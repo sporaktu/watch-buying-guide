@@ -9,6 +9,7 @@
 
 import * as THREE from '../../vendor/three.module.js';
 import { planarUV, roundPoly, rng } from '../../kit/geo.js';
+import { kept } from '../../kit/kept.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
 import {
@@ -72,8 +73,8 @@ function canvasTexture(canvas, aniso, srgb = true) {
   return t;
 }
 
-/** Which way the brushing runs at each point of the dial. */
-function sunrayMap(aniso, size = 2048) {
+/** Which way the brushing runs at each point of the dial (raw bytes, for sunrayMap() or kept()). */
+function sunrayBytes(size = 2048) {
   const r = rng(11), TABLE = 1440 * 4;   // a quarter of a degree, in four steps
   const lean = new Float32Array(TABLE);
   for (const [cells, amount] of SUNRAY.lean) {
@@ -94,6 +95,9 @@ function sunrayMap(aniso, size = 2048) {
       data[k + 3] = 255;
     }
   }
+  return data;
+}
+function sunrayTex(data, aniso, size = 2048) {
   const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.anisotropy = aniso;   // seen from the side, unfiltered rays would crawl
@@ -285,14 +289,18 @@ export async function buildDial({ M, F, renderer, report }) {
   const started = performance.now();
   const size = Math.min(4096, renderer.capabilities.maxTextureSize);
 
-  const paint = (px, pal) => {
-    const s = softCanvas(px), k = px / (2 * HALF);
-    s.x.setTransform(k, 0, 0, -k, px / 2, px / 2);   // millimetres from the centre, +Y up
-    paintGround(s.x, pal);
-    return { ...s, k, ticks: paintPrint(s.x, pal) };
-  };
-  const colour = paint(size, COLOUR), surface = paint(size / 2, SURFACE);
-  const map = canvasTexture(colour.c, M.maxAniso), surf = canvasTexture(surface.c, M.maxAniso, false), rayMap = sunrayMap(M.maxAniso);
+  const [colourC, surfaceC, rayPic, ringC, ticksPic] = await kept('glashutte-original-seaq', 'dial', [size], () => {
+    const paint = (px, pal) => {
+      const s = softCanvas(px), k = px / (2 * HALF);
+      s.x.setTransform(k, 0, 0, -k, px / 2, px / 2);   // millimetres from the centre, +Y up
+      paintGround(s.x, pal);
+      return { ...s, ticks: paintPrint(s.x, pal) };
+    };
+    const col = paint(size, COLOUR), srf = paint(size / 2, SURFACE);
+    return [col.c, srf.c, { data: sunrayBytes(2048), width: 2048, height: 2048 }, rehautCanvas(F.rehaut.color), { data: new Uint16Array([col.ticks]), width: 1, height: 1 }];
+  });
+  const colour = { c: colourC, x: colourC.getContext('2d', { willReadFrequently: true }), k: size / (2 * HALF), ticks: ticksPic.data[0] };
+  const map = canvasTexture(colourC, M.maxAniso), surf = canvasTexture(surfaceC, M.maxAniso, false), rayMap = sunrayTex(rayPic.data, M.maxAniso, rayPic.width);
   const painted = performance.now() - started;
 
   const lacquer = F.dial.clone();   // colour, metalness and roughness stay the finish's own; the maps only shape them
@@ -307,7 +315,7 @@ export async function buildDial({ M, F, renderer, report }) {
 
   const ring = F.rehaut.clone();   // its grey moves into the map, or the pale images could not be lighter than it
   ring.name = 'rehaut with the dial in it';
-  const ringMap = canvasTexture(rehautCanvas(F.rehaut.color), M.maxAniso);
+  const ringMap = canvasTexture(ringC, M.maxAniso);
   ringMap.wrapS = THREE.RepeatWrapping;
   ring.map = ringMap; ring.color.set(0xffffff);
 

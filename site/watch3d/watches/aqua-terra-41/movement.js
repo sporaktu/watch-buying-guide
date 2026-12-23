@@ -13,6 +13,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, roundPoly, merge, rng } from '../../kit/geo.js';
 import { polar, mmCanvas } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { makeFinishes, plate, wheel, jewel, screw, hairspring, beat, ringPts, gearOutline, domed } from '../../kit/finishes.js';
 import { D } from './dims.js';
 import { ceiling, RED, calm } from './finish.js';
@@ -277,11 +278,14 @@ export async function buildMovement({ M, F: WF, renderer, frozen = false, report
   // ---- materials. A movement's steel lies flat and mirrors the dark floor, so all of it is partly matt
   const F = makeFinishes(M), own = [], keep = m => { own.push(m); return m; };
   const WHITE = 0xe6e3de, GREY = 0xc6c3be;                           // rhodium, warm
-  const w = waves();
+  const [wCol, wNor, wWay] = await kept('aqua-terra-41', 'movement waves', [], () => {
+    const w = waves();
+    return [{ data: w.col, width: w.size, height: w.size }, { data: w.nor, width: w.size, height: w.size }, { data: w.way, width: w.size, height: w.size }];
+  });
   const wave = keep(new THREE.MeshPhysicalMaterial({
     color: WHITE, metalness: 1, roughness: 0.36, anisotropy: 0.72,
-    map: keep(mapOf(w.col, { size: w.size, srgb: true, aniso })), normalMap: keep(mapOf(w.nor, { size: w.size, aniso })),
-    anisotropyMap: keep(mapOf(w.way, { size: w.size, aniso })),
+    map: keep(mapOf(wCol.data, { size: wCol.width, srgb: true, aniso })), normalMap: keep(mapOf(wNor.data, { size: wNor.width, aniso })),
+    anisotropyMap: keep(mapOf(wWay.data, { size: wWay.width, aniso })),
   }));
   calm(wave, 0.4, 'waves');
   const mats = {

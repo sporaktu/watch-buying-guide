@@ -4,6 +4,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { flatRing, gridGeo, lathe, merge, planarUV } from '../../kit/geo.js';
 import { plate } from '../../kit/finishes.js';
+import { kept } from '../../kit/kept.js';
 import { D } from './dims.js';
 import { HALF, SKIN_HALF, paintColour, paintSkin } from './dial-paint.js';
 
@@ -24,17 +25,20 @@ function seed(h) {
   }, null, { closedJ: true });
 }
 
-export function buildDial({ M, F, renderer, report }) {
+export async function buildDial({ M, F, renderer, report }) {
   const group = new THREE.Group(), own = [], bare = (g) => (g.index ? g.toNonIndexed() : g);
   const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); return o; };
   const most = renderer ? renderer.capabilities.maxTextureSize : 4096, N = Math.min(4096, most), S = Math.min(2048, most);
 
-  const seeds = HOURS.map((h) => Array.from({ length: 32 }, (_, i) => turned(h)(seedAt(i / 32)))), skin = paintSkin(S, seeds), colour = paintColour(N, skin.shade);
+  const [colour, skinNormal, skinRough] = await kept('studio-underd0g-watermel0n', 'dial', [N, S], () => {
+    const seeds = HOURS.map((h) => Array.from({ length: 32 }, (_, i) => turned(h)(seedAt(i / 32)))), skin = paintSkin(S, seeds);
+    return [paintColour(N, skin.shade), skin.normal, skin.rough];
+  });
   const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = M.maxAniso; own.push(t); return t; };
   // the skin's canvas covers the pink alone, so it lies closer on the same coordinates than the colour's
   const close = (t) => { const k = HALF / SKIN_HALF; t.repeat.set(k, k); t.offset.set((1 - k) / 2, (1 - k) / 2); return t; };
   const map = tex(colour, true), mat = (o) => { const m = new THREE.MeshPhysicalMaterial({ metalness: 0, ...o }); own.push(m); return m; };
-  const pink = mat({ map, normalMap: close(tex(skin.normal)), roughnessMap: close(tex(skin.rough)), roughness: 1, specularIntensity: 0.55 });
+  const pink = mat({ map, normalMap: close(tex(skinNormal)), roughnessMap: close(tex(skinRough)), roughness: 1, specularIntensity: 0.55 });
   const green = mat({ map, roughness: 0.52, specularIntensity: 0.5 });
   const black = mat({ color: 0x0c0d0e, roughness: 0.24, clearcoat: 0.6, clearcoatRoughness: 0.12 });
 

@@ -9,6 +9,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, flatRing, merge, roundPoly, rng } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { D, dialTop } from './dims.js';
 import { drawShield, shield } from './emblem.js';
 import { FACES } from './finish.js';
@@ -534,21 +535,29 @@ export async function buildDial({ M, F, renderer, report, model }) {
   group.name = 'dial';
   const aniso = M.maxAniso ?? renderer.capabilities.getMaxAnisotropy();
 
-  const t0 = performance.now(), col = softCanvas(SIZE, SIZE, HALF);
-  grain(col, face.paint.dial, face.grain.amp, face.grain.spark, 3);
-  col.mm(); paintDial(col.x, col.k, face.paint, MARK, face.thin);
+  const t0 = performance.now(), colK = SIZE / (2 * HALF);
+  let t1 = t0, t2 = t0;
+  const [colC, srfC] = await kept('black-bay-pro-opaline', 'dial', kind, () => {
+    const col = softCanvas(SIZE, SIZE, HALF);
+    grain(col, face.paint.dial, face.grain.amp, face.grain.spark, 3);
+    col.mm(); paintDial(col.x, col.k, face.paint, MARK, face.thin);
+    t1 = performance.now();
+    const srf = softCanvas(SURF_SIZE, SURF_SIZE, HALF);
+    grain(srf, SURFACE.dial, [60, 5, 0], 0, 2);
+    srf.mm(); paintDial(srf.x, srf.k, SURFACE, MARK, face.thin);
+    t2 = performance.now();
+    return [col.c, srf.c];
+  });
+  if (t1 === t0) t1 = t2 = performance.now();
   // has the print reached the canvas? the T's stem and the block at 4 against the plain dial
-  const at = (px, py) => col.x.getImageData(Math.round(SIZE / 2 + px * col.k), Math.round(SIZE / 2 - py * col.k), 1, 1).data[0];
+  const colX = colC.getContext('2d', { willReadFrequently: true });
+  const at = (px, py) => colX.getImageData(Math.round(SIZE / 2 + px * colK), Math.round(SIZE / 2 - py * colK), 1, 1).data[0];
   const b4 = polar(13.2, 120), probe = { stem: at(TUDOR.left[0] + 0.48, 5.1), block: at(b4[0], b4[1]), plain: at(0, 2.5) };
   if (Math.min(Math.abs(probe.stem - probe.plain), Math.abs(probe.block - probe.plain)) < 130) warn(`the print did not reach the canvas (${JSON.stringify(probe)})`);
-  const t1 = performance.now(), srf = softCanvas(SURF_SIZE, SURF_SIZE, HALF);
-  grain(srf, SURFACE.dial, [60, 5, 0], 0, 2);
-  srf.mm(); paintDial(srf.x, srf.k, SURFACE, MARK, face.thin);
-  const t2 = performance.now();
   if (t1 - t0 > MAX_PAINT_MS || t2 - t1 > MAX_PAINT_MS) warn(`painting took ${Math.round(t1 - t0)} and ${Math.round(t2 - t1)} ms, over 2 s for a canvas`);
 
-  const surf = canvasTexture(srf.c, aniso, false), plate = F[face.plate].clone();
-  plate.map = canvasTexture(col.c, aniso); plate.roughnessMap = plate.bumpMap = surf; plate.bumpScale = 0.5;
+  const surf = canvasTexture(srfC, aniso, false), plate = F[face.plate].clone();
+  plate.map = canvasTexture(colC, aniso); plate.roughnessMap = plate.bumpMap = surf; plate.bumpScale = 0.5;
   const zDate = dialTop(D.dateX) - D.dateSink, [slopes, lip] = dateFrame(zDate);
   const add = (name, geometry, material, cast = false) => {
     const m = new THREE.Mesh(geometry, material);
@@ -579,7 +588,7 @@ export async function buildDial({ M, F, renderer, report, model }) {
     if (!p.array.every(Number.isFinite)) warn(`${o.name} has points that are not numbers`);
   });
   report.dial = {
-    date: null, dateChange: 'at once, at midnight', pxPerMm: +col.k.toFixed(1), triangles: tris, probe,
+    date: null, dateChange: 'at once, at midnight', pxPerMm: +colK.toFixed(1), triangles: tris, probe,
     paintMs: [Math.round(t1 - t0), Math.round(t2 - t1)], markerTopZ: +(dialTop(D.dotR) + D.markerRise).toFixed(3), dateDiscZ: +zDate.toFixed(3),
   };
   if (tris > MAX_TRIANGLES) warn(`${tris} triangles, over its ${MAX_TRIANGLES}`);

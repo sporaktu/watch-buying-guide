@@ -55,7 +55,7 @@ function asPicture({ canvas, w, h, data }) {
   return c;
 }
 
-let ahead = null;   // what expect() is reading: { watch, reads: promise of a map from key to the promise of that picture }
+let ahead = null;   // what expect() is reading: { watch, reads: promise of { map, all } }
 /**
  * Starts reading the pictures of a watch that is about to be built, while its files are still on their way. kept() then
  * finds them ready, or waits for the rest.
@@ -64,14 +64,23 @@ export function expect(watch) {
   if (!able(watch) || (ahead && ahead.watch === watch)) return;
   try {
     const read = (key) => { const p = look({ do: 'read', key }); p.catch(() => {}); return [key, p]; };
-    const mine = ahead = { watch, reads: look({ do: 'latest', watch, print: PRINTS[watch] }).then((keys) => new Map(keys.map(read))) };
+    const mine = ahead = { watch, reads: look({ do: 'latest', watch, print: PRINTS[watch] }).then(({ latest, all }) => ({ map: new Map(latest.map(read)), all: new Set(all) })) };
     mine.reads.catch(() => {});
     setTimeout(() => { if (ahead === mine) ahead = null; }, 30000);   // what the watch did not ask for is let go
   } catch { ahead = null; }
 }
 
-let writing = Promise.resolve();
+let writing = Promise.resolve(), active = 0;
+const QUIET = 300;   // wait for a watch with several kept() calls to finish building before reading canvases back
 const idle = () => new Promise((yes) => (globalThis.requestIdleCallback ? requestIdleCallback(yes, { timeout: 8000 }) : setTimeout(yes, 3000)));
+async function calm() {
+  for (;;) {
+    const left = QUIET - (performance.now() - active);
+    if (left > 0) await new Promise((yes) => setTimeout(yes, left));
+    await idle();
+    if (performance.now() - active >= QUIET) return;
+  }
+}
 
 /**
  * The pictures draw() makes, from the last visit if they are still good. watch: its id; name: which of its pictures; given:
@@ -81,17 +90,20 @@ const idle = () => new Promise((yes) => (globalThis.requestIdleCallback ? reques
  */
 export async function kept(watch, name, given, draw) {
   if (!able(watch)) return draw();
+  active = performance.now();
   const id = `${watch}/${name}/${JSON.stringify(given)}`, key = `${id}/${PRINTS[watch]}`;
   try {
-    const early = ahead && ahead.watch === watch ? await ahead.reads : null, read = (early && early.get(key)) || look({ do: 'read', key });
-    if (early) early.delete(key);   // given out once: the watch may change or free what it gets
-    const list = await read;
+    const early = ahead && ahead.watch === watch ? await ahead.reads : null;
+    const read = early ? (early.map.get(key) || (early.all.has(key) ? look({ do: 'read', key }) : null)) : look({ do: 'read', key });
+    if (early) early.map.delete(key);   // given out once: the watch may change or free what it gets
+    const list = read ? await read : null;
     if (list) return list.map(asPicture);
   } catch (err) { console.warn(`${id}: not read back, so drawn again.`, err); }
   const list = await draw();
-  // Packed and written once the page is at rest, one at a time, each let go as soon as it is packed.
+  active = performance.now();
+  // Packed and written once the build has settled and the page is at rest, one at a time, each let go as soon as it is packed.
   const todo = [...list];
-  writing = writing.then(idle).then(async () => {
+  writing = writing.then(calm).then(async () => {
     while (todo.length) {
       const p = todo.shift(), canvas = !p.data, w = p.width, h = p.height, data = canvas ? p.getContext('2d').getImageData(0, 0, w, h).data : p.data.slice();
       await ask({ do: 'pack', key, picture: { canvas, w, h, data } }, [data.buffer]).last;

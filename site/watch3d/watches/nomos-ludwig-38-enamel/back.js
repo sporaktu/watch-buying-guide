@@ -50,7 +50,10 @@ export async function buildBack({ M, F, D, model, report }) {
       x.save(); x.translate(0, 0.87); nomos(x, 1.49, { weight: 0.125 }); x.restore();
       x.save(); x.translate(0.07, -1.22); town(x, 1.01, { weight: 0.125 }); x.restore();
     } }, { w: 10.9, h: 2.9, cx: -0.33, cy: -10.75, px: 150, cells: [40, 12], draw: (x) => monoArc(x, 'LUDWIG 5027', 11.3, 181.7, 0.93, { inward: true, weight: 0.14, span: 49.6 }) }];
-  cuts.forEach((c, i) => { const { mesh } = engraving(F, { ...c, at: face, deep: 0.05, seed: 11 + i }); mesh.name = `back engraving ${i + 1}`; group.add(mesh); });
+  for (let i = 0; i < cuts.length; i++) {
+    const { mesh } = await engraving(F, { ...cuts[i], at: face, deep: 0.05, seed: 11 + i, keep: ['nomos-ludwig-38-enamel', `back engraving ${glass ? 'glass' : 'steel'} ${i + 1}`, []] });
+    mesh.name = `back engraving ${i + 1}`; group.add(mesh);
+  }
 
   const triangles = group.children.reduce((n, m) => n + m.geometry.index.count / 3, 0);
   report.back = { triangles };

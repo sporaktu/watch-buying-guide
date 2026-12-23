@@ -10,6 +10,7 @@
 // Every mesh belongs to one piece, 'strap short, ...' or 'strap long, ...': the wrist view slides the long one through the buckle.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, merge, rng } from '../../kit/geo.js';
+import { kept as saved } from '../../kit/kept.js';
 import { smooth } from './band.js';
 import { COL } from './finish.js';
 
@@ -87,7 +88,7 @@ export function sheet(ni, nj, pos, uv, out) {
   return n[k] * out[0] + n[k + 1] * out[1] + n[k + 2] * out[2] < 0 ? gridGeo(ni, nj, pos, uv, { flip: true }) : g;
 }
 
-export function buildStrap({ M, S, renderer, report }) {
+export async function buildStrap({ M, S, renderer, report }) {
   const most = renderer ? renderer.capabilities.maxTextureSize : 4096;   // the kit lowers it on phones and tablets
   const o = S.o, group = new THREE.Group(); group.name = 'strap';
   const add = (list, mat, name) => { const g = merge(list); for (const p of list) if (p !== g) p.dispose(); const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
@@ -277,42 +278,52 @@ export function buildStrap({ M, S, renderer, report }) {
   });
 
 
-  // ---------------------------------------------------------------- the grain's tile
-  const r = rng(1901), own = [];
+  // ---------------------------------------------------------------- the grain's tile and the plan of both pieces
+  const own = [], N = Math.min(2048, most), { w: W, h: H } = PLAN, Q = 512, LT = 8;
   const data = (w, h, fill, wrap = THREE.RepeatWrapping) => { const t = new THREE.DataTexture(fill, w, h); t.wrapS = t.wrapT = wrap; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; own.push(t); return t; };
-  /** A normal map from a tiling height field (mm). */
-  const relief = (size, mm, ht) => {
+  /** Normal-map bytes from a tiling height field (mm). */
+  const reliefBytes = (size, mm, ht) => {
     const n = new Uint8Array(size * size * 4), k = size / mm / 2, m = size - 1;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const a = -(ht[y * size + ((x + 1) & m)] - ht[y * size + ((x - 1) & m)]) * k, b = -(ht[((y + 1) & m) * size + x] - ht[((y - 1) & m) * size + x]) * k, l = Math.hypot(a, b, 1), e = (y * size + x) * 4;
       n[e] = (a / l * 0.5 + 0.5) * 255; n[e + 1] = (b / l * 0.5 + 0.5) * 255; n[e + 2] = (0.5 / l + 0.5) * 255; n[e + 3] = 255;
     }
-    return data(size, size, n);
+    return n;
   };
-  const N = Math.min(2048, most), { h: ht, crease } = epsom(N, TILE, r), look = new Uint8Array(N * N * 4);
-  // red: how much light reaches the place, dark in the creases. green: roughness, a pebble's top being rubbed glossier than its sides
-  for (let i = 0; i < ht.length; i++) { const c = crease[i], high = Math.min(1, Math.max(0, 1 + ht[i] / 0.22)); look[4 * i] = 255 * (0.3 + 0.26 * c + 0.44 * high); look[4 * i + 1] = 255 * (0.92 - 0.12 * c - 0.14 * high); look[4 * i + 3] = 255; }
-
-  // ---------------------------------------------------------------- the plan of both pieces: red is shade, green and blue the slopes of what is pressed in
-  const { w: W, h: H } = PLAN, deep = new Float32Array(W * H), shade = new Float32Array(W * H).fill(1), kx = W / PLAN.len, ky = H / (4 * PLAN.half), rowY = { short: H * 0.75, long: H * 0.25 };
-  /** Presses a line from a to b into the plan: deep mm at its middle, falling off over rad; dark is how much of the light it takes. */
-  const press = (piece, a, b, rad, mm, dark) => {
-    const X = (p) => (p - PLAN.p0) * kx, Y = (v) => rowY[piece] + v * ky, d = [b[0] - a[0], b[1] - a[1]], l2 = d[0] ** 2 + d[1] ** 2 || 1, reach = rad * 2.2;
-    for (let j = Math.max(0, Math.floor(Y(Math.min(a[1], b[1]) - reach))); j <= Math.min(H - 1, Y(Math.max(a[1], b[1]) + reach)); j++) for (let i = Math.max(0, Math.floor(X(Math.min(a[0], b[0]) - reach))); i <= Math.min(W - 1, X(Math.max(a[0], b[0]) + reach)); i++) {
-      const p = i / kx + PLAN.p0 - a[0], v = (j - rowY[piece]) / ky - a[1], t = Math.min(1, Math.max(0, (p * d[0] + v * d[1]) / l2)), f = Math.exp(-(((p - d[0] * t) ** 2 + (v - d[1] * t) ** 2) / rad ** 2)), k = j * W + i;
-      deep[k] = Math.max(deep[k], mm * f); shade[k] = Math.min(shade[k], 1 - dark * f);
+  const relief = (size, mm, ht) => data(size, size, reliefBytes(size, mm, ht));
+  const [grainNrm, lookPic, plannedPic, poresPic] = await saved('studio-underd0g-watermel0n', 'strap', [N, W, H], () => {
+    const r = rng(1901), { h: ht, crease } = epsom(N, TILE, r), look = new Uint8Array(N * N * 4);
+    // red: how much light reaches the place, dark in the creases. green: roughness, a pebble's top being rubbed glossier than its sides
+    for (let i = 0; i < ht.length; i++) { const c = crease[i], high = Math.min(1, Math.max(0, 1 + ht[i] / 0.22)); look[4 * i] = 255 * (0.3 + 0.26 * c + 0.44 * high); look[4 * i + 1] = 255 * (0.92 - 0.12 * c - 0.14 * high); look[4 * i + 3] = 255; }
+    // the plan of both pieces: red is shade, green and blue the slopes of what is pressed in
+    const deep = new Float32Array(W * H), shade = new Float32Array(W * H).fill(1), kx = W / PLAN.len, ky = H / (4 * PLAN.half), rowY = { short: H * 0.75, long: H * 0.25 };
+    /** Presses a line from a to b into the plan: deep mm at its middle, falling off over rad; dark is how much of the light it takes. */
+    const press = (piece, a, b, rad, mm, dark) => {
+      const X = (p) => (p - PLAN.p0) * kx, Y = (v) => rowY[piece] + v * ky, d = [b[0] - a[0], b[1] - a[1]], l2 = d[0] ** 2 + d[1] ** 2 || 1, reach = rad * 2.2;
+      for (let j = Math.max(0, Math.floor(Y(Math.min(a[1], b[1]) - reach))); j <= Math.min(H - 1, Y(Math.max(a[1], b[1]) + reach)); j++) for (let i = Math.max(0, Math.floor(X(Math.min(a[0], b[0]) - reach))); i <= Math.min(W - 1, X(Math.max(a[0], b[0]) + reach)); i++) {
+        const p = i / kx + PLAN.p0 - a[0], v = (j - rowY[piece]) / ky - a[1], t = Math.min(1, Math.max(0, (p * d[0] + v * d[1]) / l2)), f = Math.exp(-(((p - d[0] * t) ** 2 + (v - d[1] * t) ** 2) / rad ** 2)), k = j * W + i;
+        deep[k] = Math.max(deep[k], mm * f); shade[k] = Math.min(shade[k], 1 - dark * f);
+      }
+    };
+    for (const piece of ['short', 'long']) {
+      for (const path of troughs[piece]) for (let i = 1; i < path.length; i++) press(piece, path[i - 1], path[i], 0.7, 0.16, 0.35);      // the thread draws the leather down along its row
+      for (const c of holes[piece]) press(piece, c, c, 0.24, 0.12, 0.6);
     }
-  };
-  for (const piece of ['short', 'long']) {
-    for (const path of troughs[piece]) for (let i = 1; i < path.length; i++) press(piece, path[i - 1], path[i], 0.7, 0.16, 0.35);      // the thread draws the leather down along its row
-    for (const c of holes[piece]) press(piece, c, c, 0.24, 0.12, 0.6);
-  }
-  const planned = new Uint8Array(W * H * 4), byte = (v) => Math.max(0, Math.min(255, v));
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const k = j * W + i, along = (deep[i < W - 1 ? k + 1 : k] - deep[i ? k - 1 : k]) / 2 * kx, across = (deep[j < H - 1 ? k + W : k] - deep[j ? k - W : k]) / 2 * ky;
-    planned[4 * k] = byte(255 * shade[k]); planned[4 * k + 1] = byte(127.5 + 80 * along); planned[4 * k + 2] = byte(127.5 + 80 * across); planned[4 * k + 3] = 255;
-  }
-  const planMap = data(W, H, planned, THREE.ClampToEdgeWrapping); planMap.channel = 1;
+    const planned = new Uint8Array(W * H * 4), byte = (v) => Math.max(0, Math.min(255, v));
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, along = (deep[i < W - 1 ? k + 1 : k] - deep[i ? k - 1 : k]) / 2 * kx, across = (deep[j < H - 1 ? k + W : k] - deep[j ? k - W : k]) / 2 * ky;
+      planned[4 * k] = byte(255 * shade[k]); planned[4 * k + 1] = byte(127.5 + 80 * along); planned[4 * k + 2] = byte(127.5 + 80 * across); planned[4 * k + 3] = 255;
+    }
+    const nap = new Float32Array(Q * Q);
+    for (let k = 0; k < 9000; k++) { const x = Math.floor(r() * Q), y = Math.floor(r() * Q), d = 0.004 + 0.006 * r(); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) nap[((y + j + Q) % Q) * Q + (x + i + Q) % Q] -= d * Math.exp(-(i * i + j * j) / 1.6); }
+    return [
+      { data: reliefBytes(N, TILE, ht), width: N, height: N },
+      { data: look, width: N, height: N },
+      { data: planned, width: W, height: H },
+      { data: reliefBytes(Q, LT, nap), width: Q, height: Q },
+    ];
+  });
+  const planMap = data(W, H, plannedPic.data, THREE.ClampToEdgeWrapping); planMap.channel = 1;
 
   // ---------------------------------------------------------------- materials
   const mats = [], mat = (m) => { mats.push(m); return m; };
@@ -321,7 +332,7 @@ export function buildStrap({ M, S, renderer, report }) {
    *  lights the strap's lower half so little that it was lost against the case's black: there it is lifted. */
   const cool = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.0, 0.985, 1.07 ), 0.85 );\n#ifdef USE_ENVMAP\noutgoingLight *= mix( 1.7, 1.0, step( 0.6, envMapIntensity ) );\n#endif\n#include <opaque_fragment>'); };
   const cooled = (m) => { m.onBeforeCompile = cool; m.customProgramCacheKey = () => 'watermel0n cool black'; return mat(m); };
-  const calf = mat(new THREE.MeshPhysicalMaterial({ color: 0x1d1d1f, specularIntensity: 0.65, normalScale: new THREE.Vector2(1.55, 1.55), normalMap: relief(N, TILE, ht), roughnessMap: data(N, N, look), aoMap: planMap, metalness: 0, roughness: 1 }));
+  const calf = mat(new THREE.MeshPhysicalMaterial({ color: 0x1d1d1f, specularIntensity: 0.65, normalScale: new THREE.Vector2(1.55, 1.55), normalMap: data(N, N, grainNrm.data), roughnessMap: data(N, N, lookPic.data), aoMap: planMap, metalness: 0, roughness: 1 }));
   calf.onBeforeCompile = (s) => {
     cool(s);
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 pressed = texture2D( aoMap, vAoMapUv ).rgb;\nfloat open = pressed.r * texture2D( roughnessMap, vRoughnessMapUv ).r;\ndiffuseColor.rgb *= open;')
@@ -331,10 +342,9 @@ export function buildStrap({ M, S, renderer, report }) {
   };
   calf.customProgramCacheKey = () => 'watermel0n epsom';
   // the lining: smooth calf with fine pores
-  const Q = 512, LT = 8, nap = new Float32Array(Q * Q), strand = new Float32Array(64 * 64);
-  for (let k = 0; k < 9000; k++) { const x = Math.floor(r() * Q), y = Math.floor(r() * Q), d = 0.004 + 0.006 * r(); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) nap[((y + j + Q) % Q) * Q + (x + i + Q) % Q] -= d * Math.exp(-(i * i + j * j) / 1.6); }
+  const strand = new Float32Array(64 * 64);
   for (let i = 0; i < strand.length; i++) strand[i] = 0.05 * Math.abs(Math.sin(Math.PI * 2 * ((i >> 6) + (i % 64) / 2) / 64));       // two plies side by side, slowly twisted
-  const pores = relief(Q, LT, nap), smoothCalf = cooled(new THREE.MeshPhysicalMaterial({ color: 0x131314, metalness: 0, roughness: 0.8, specularIntensity: 0.4, normalMap: pores }));
+  const pores = data(Q, Q, poresPic.data), smoothCalf = cooled(new THREE.MeshPhysicalMaterial({ color: 0x131314, metalness: 0, roughness: 0.8, specularIntensity: 0.4, normalMap: pores }));
   const loopSkin = mat(new THREE.MeshStandardMaterial({ color: 0x52392a, metalness: 0, roughness: 0.8, normalMap: pores }));       // [E] a light tan shows inside the loops in the flat picture, a few pixels of it
   const paint = cooled(new THREE.MeshPhysicalMaterial({ color: 0x141416, metalness: 0, roughness: 0.5 }));
   const cord = cooled(new THREE.MeshPhysicalMaterial({ color: 0x272729, normalMap: relief(64, 0.6, strand), metalness: 0, roughness: 0.75, specularIntensity: 0.5 }));
