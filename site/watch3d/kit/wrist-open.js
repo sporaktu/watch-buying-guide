@@ -67,7 +67,7 @@ export function palmSkin({ limb, section, digits, palm: { size: [L, B, H] }, con
   // and the flesh that runs into it from the wrist: without it the hand's edge has a notch there
   const swell = cone([4, -17 * B, -4 * H], [far_(60), -48 * B, -15.5 * H], 11 * H, 14 * H), into = (d, x, y, z) => { const t = ease(0, 34, x); return t > 0 ? melt(d, swell(x, y, z) + 10 * (1 - t), 20 * t) : d; };
   // the skin between the thumb and the forefinger: a fold hung between their bones
-  const hung = [[14, 52, 8], [28, 66, 7.5], [40, 78, 6.5], [50, 86, 5.5]].map(([s, x, r]) => cone(T.at(s * G, T.C), [far_(x), K[0][1] + 4, 1], r * H, r * H));
+  const hung = [[14, 52, 8], [28, 66, 7.5], [40, 78, 6.5], [50, 87, 5.5], [57, 97, 4.5]].map(([s, x, r]) => cone(T.at(s * G, T.C), [far_(x), K[0][1] + 4, 1], r * H, r * H));
   const webs = [0, 1, 2].map((i) => { const p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 3.5); }; return cone(p(digits[i], 0.42), p(digits[i + 1], 0.42), 6.6, 6.6); });
   // where the palm ends: on the back at the knuckles, on its own side a good way out along the fingers, at the folds they bend at
   const line = (list) => (y) => { let i = 0; while (i < list.length - 2 && y > list[i + 1][0]) i++; const [a, u] = list[i], [b, v] = list[i + 1]; return u + (v - u) * ease(0, 1, (y - a) / (b - a)); };
@@ -85,14 +85,14 @@ export function palmSkin({ limb, section, digits, palm: { size: [L, B, H] }, con
     if (x <= 24) return into(limb(x, y, z), x, y, z);
     const up = section(x)[4], at = own(x), flat = ease(24, 54, at);
     // the arm's own form, drawn deeper on the palm's side and there cut off at the palm
-    let d = limb(x, y, z < up ? up + (z - up) * (1 - 0.42 * flat) : z); if (d > 45) return d;
+    let d = limb(x, y, z < up ? up + (z - up) * (1 - 0.42 * flat) : z); if (d > 64) return d;      // beyond the flesh at the root of the longest thumb
     if (flat > 0) { read(x, y, R); const cut = (-R[0] - z) / sqrt(1 + R[1] * R[1] + R[2] * R[2]); d += (-melt(-d, -cut, 27) - d) * flat; }
     if (at > 70) { const t = ease(8, -5, z); d = -melt(-d, back(y) + (front(y) - back(y)) * t - x, 14 - 5 * t); }
     const late = 9 * (1 - ease(24, 70, at));
     let b = 1e3; for (const m of bones) b = melt(b, m(x, y, z), 9); d = melt(d, b + late, 8);
     d = melt(d, first(x, y, z) + 12 * (1 - ease(26, 60, at)), 18 * ease(25, 60, at));
     d = into(d, x, y, z);
-    for (const m of hung) d = melt(d, m(x, y, z) + late, 12);
+    for (const m of hung) d = melt(d, m(x, y, z) + late, 16);
     if (at > 44) { const soon = 15 * (1 - ease(44, 70, at)); for (const m of heads) d = melt(d, m(x, y, z) + soon, 9); for (const m of webs) d = melt(d, m(x, y, z) + soon, 7); }
     return d;
   };
@@ -116,7 +116,8 @@ const FINE = [
 ];
 // The lines where it bends: across the wrist, and at the root of each finger. How strong, how wide, where.
 const BENDS = [
-  [0.28, 0.45, [[13, -31], [17, -18], [18.5, -4], [17, 12], [13, 28]]], [0.2, 0.4, [[21, -27], [24.5, -14], [25.5, -2], [23, 12], [19, 26]]],
+  [0.15, 0.42, [[13, -31], [16.6, -20], [18, -8], [18.6, 1]]], [0.13, 0.36, [[17.4, -5], [17.6, 7], [15.6, 18], [12, 29]]], [0.1, 0.36, [[21.5, -25], [24.4, -15], [25.4, -5]]], [0.09, 0.32, [[24.6, 1], [23.4, 12], [19.6, 24]]],
+  [0.12, 1.3, [[12, -32], [16.8, -18], [18, -3], [16.6, 12], [12, 30]]], [0.1, 1.2, [[21, -28], [24.6, -13], [25, 2], [20, 26]]],      // soft hollows under both
   [0.44, 0.38, [[120, -39], [123, -33], [124.5, -26], [124, -19]]], [0.44, 0.38, [[127.5, -17], [130, -11], [130, -4], [127, 2]]], [0.44, 0.38, [[124, 4], [124.5, 11], [122, 18], [118.5, 22]]], [0.44, 0.38, [[111.5, 23], [110, 30], [106.5, 36], [101, 41]]],
   [0.24, 0.32, [[116, -36], [119, -28], [119.5, -20]]], [0.26, 0.32, [[124, -15], [126, -8], [124.5, 0]]], [0.24, 0.32, [[119.5, 6], [119, 13], [116, 20]]],
 ];

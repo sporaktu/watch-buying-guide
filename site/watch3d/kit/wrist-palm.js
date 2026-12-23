@@ -146,8 +146,8 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
     for (let j = 0; j < 3; j++) { position[i + j] -= at.m[2][j] * by / k; normal[i + j] = (at.m[0][j] * m[0] + at.m[1][j] * m[1] + at.m[2][j] * m[2]) / l; }
   }
   // the soft shadow round it: how little room there is over each square of skin, spread out twice, close and wide
-  const gap = all_.map((b, i) => (Number.isFinite(b) && skin[i] > -80 ? Math.max(0, b - skin[i]) : 99)), close = blur(gap.map((h) => Math.exp(-h / 1.6)), 0.9), wide = blur(gap.map((h) => Math.exp(-h / 13)), 4.2), shade = new Uint8Array(SIDE * SIDE);
-  for (let i = 0; i < shade.length; i++) shade[i] = Math.round(255 * Math.min(1, 0.42 * close[i] + 0.66 * wide[i]));
+  const gap = all_.map((b, i) => (Number.isFinite(b) && skin[i] > -80 ? Math.max(0, b - skin[i]) : 99)), close = blur(gap.map((h) => Math.exp(-h / 1.6)), 0.9), wide = blur(gap.map((h) => Math.exp(-h / 13)), 4.2), wider = blur(gap.map((h) => Math.exp(-h / 26)), 9), shade = new Uint8Array(SIDE * SIDE);
+  for (let i = 0; i < shade.length; i++) shade[i] = Math.round(255 * Math.min(1, 0.42 * close[i] + 0.6 * wide[i] + 0.34 * wider[i]));
   // the hand's way into the watch's axes
   const m = at.m, matrix = new THREE.Matrix4().set(m[0][0], m[0][1], m[0][2], at.at[0], m[1][0], m[1][1], m[1][2], at.at[1], s * m[2][0], s * m[2][1], s * m[2][2], s * at.at[2], 0, 0, 0, 1);
   return { matrix, position, normal, finger, ring: now.ring, digits: now.digits, fitted, shade, report: { up, raised, lean: lean.map((q_) => Math.atan(q_) / D), closed: low, width, dent: deepest, at: [...worst, read(under, ...worst) <= read(low2, ...worst) ? 'head' : 'band'], band: band.map((b) => b && { deep: b.deep, end: b.end, joints: b.K, rigid: b.rigid, wide: b.wide }), thickness, how: did.how } };
