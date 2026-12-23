@@ -54,7 +54,7 @@ export default (size) => {
       [0.47, 0.84, 0.27, -0.70, 2, 0.06, y], [0.28, 1.24, 0.22, -0.60, 2, 0.05, y], [0.38, 3.45, 0.24, 0.00, 2, 0.05, y],
     ])(YELLOW) },
     // Plain black with a grey fleck [R]: on 79363n-0003_band-c.png the cloth is 1 2 2 in the middle, and an eighth of it is short grey ends, 101 101 102 and up.
-    blackFleck: { sheen: 0.15, ground: [11, 11, 12], bind: [14, 14, 15], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [118, 118, 120], many: 2300 } },
+    blackFleck: { sheen: 0.4, ground: [11, 11, 12], bind: [14, 14, 15], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [118, 118, 120], many: 2300 } },
   };
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

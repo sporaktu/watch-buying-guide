@@ -44,8 +44,8 @@ does not open, and the Easylink extension is not drawn.
 
 The display case's room is nearly black between its lamps, and the tall flat flank below the crown mirrored only that: 32 of 255, with the
 sides of the links and the clasp at 39 to 49. Rolex's side view has them pale. There, and only there, this steel keeps a dim copy of the room
-it mirrors in the studio, under the lamps (`site/watch3d/families/explorer/caselight.js`): 103 below the crown, 135 above it, 105 to 111 on the
-bracelet's sides. The studio light, night and the wrist view are as they were. The Datejust shares these parts and does not have this.
+it mirrors in the studio, under the lamps (`site/watch3d/families/datejust/caselight.js`): 103 below the crown, 135 above it, 105 to 111 on the
+bracelet's sides. The studio light, night and the wrist view are as they were. The Datejust shares these parts and this light.
 
 ## Behaviour and lume
 

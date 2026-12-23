@@ -129,7 +129,7 @@ float room( vec3 d ) {
   return v * ( 1.0 - 0.85 * strips * smoothstep( 0.1, 0.25, d.z ) );
 }`;
 
-/** Two of them as text, a function `float room( vec3 d )`, for a finish that works out a part's own light in its shader (explorer/caselight.js). */
+/** Two of them as text, a function `float room( vec3 d )`, for a finish that works out a part's own light in its shader (caselight.js). */
 export const LIGHTS = { case: COMMON + CASE, side: COMMON + SIDE };
 
 function paint(pmrem, glsl) {

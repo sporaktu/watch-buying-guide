@@ -61,9 +61,23 @@
   ]
  },
  "black-bay-chrono": {
-  "amount": 7000, "by": "dealer", "source": "Betteridge", "url": "https://www.betteridge.com/TUDOR-Black-Bay-Chrono-Flamingo-Blue-Manufacture-Calibre-MT5813-COSC-41mm-steel-case-M79360N+0024/p/17771074", "date": "2026-12-22",
+  "versions": {
+   "M79360N-0024": {"amount": 7000, "by": "dealer", "source": "Betteridge", "url": "https://www.betteridge.com/TUDOR-Black-Bay-Chrono-Flamingo-Blue-Manufacture-Calibre-MT5813-COSC-41mm-steel-case-M79360N+0024/p/17771074", "date": "2026-12-22"},
+   "M79360N-0011": {"amount": 6875, "by": "dealer", "source": "Tourneau", "url": "https://www.tourneau.com/watches/tudor/black-bay-chrono-blue-boutique-edition-m79360b-0002-TDR0122228.html", "date": "2026-12-22"},
+   "M79360N-0012": {"amount": 6875, "by": "dealer", "source": "Tourneau", "url": "https://www.tourneau.com/watches/tudor/black-bay-chrono-blue-boutique-edition-m79360b-0002-TDR0122228.html", "date": "2026-12-22"},
+   "M79360N-0013": {"amount": 7000, "by": "dealer", "source": "Tourneau", "url": "https://www.tourneau.com/watches/tudor/black-bay-chrono-blue-boutique-edition-m79360b-0002-TDR0122228.html", "date": "2026-12-22"},
+   "M79360N-0014": {"amount": 7000, "by": "dealer", "source": "Tourneau", "url": "https://www.tourneau.com/watches/tudor/black-bay-chrono-blue-boutique-edition-m79360b-0002-TDR0122228.html", "date": "2026-12-22"},
+   "M79360N-0019": {"amount": 7000, "by": "dealer", "source": "Tourneau", "url": "https://www.tourneau.com/watches/tudor/black-bay-chrono-blue-boutique-edition-m79360b-0002-TDR0122228.html", "date": "2026-12-22"},
+   "M79360B-0002": {"amount": 7000, "by": "dealer", "source": "Tourneau", "url": "https://www.tourneau.com/watches/tudor/black-bay-chrono-blue-boutique-edition-m79360b-0002-TDR0122228.html", "date": "2026-12-22"},
+   "M79363N-0001": {"amount": 10825, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260812122322/https://www.tudorwatch.com/en/watch-family/black-bay-chrono", "date": "2026-08-12"},
+   "M79363N-0002": {"amount": 8525, "by": "dealer", "source": "Eiseman Jewels", "url": "https://www.eisemanjewels.com/tudor-black-bay-chrono-m79363n-0002", "date": "2026-12-22"},
+   "M79363N-0003": {"amount": 8525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260812122322/https://www.tudorwatch.com/en/watch-family/black-bay-chrono", "date": "2026-08-12"},
+   "M79363N-0007": {"amount": 10825, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260812122322/https://www.tudorwatch.com/en/watch-family/black-bay-chrono", "date": "2026-08-12"},
+   "M79363N-0008": {"amount": 8525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260812122322/https://www.tudorwatch.com/en/watch-family/black-bay-chrono", "date": "2026-08-12"},
+   "M79363N-0006": {"amount": 8525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260812122322/https://www.tudorwatch.com/en/watch-family/black-bay-chrono", "date": "2026-08-12"}
+  },
   "market": [
-   {"grey": {"low": 9000, "high": 10150, "basis": "asking", "count": 4, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}, "used": {"low": 9580, "high": 12450, "basis": "asking", "count": 6, "source": "Bezel and The 1916 Company", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}}
+   {"for": "the Flamingo Blue dial", "match": {"metal": "steel", "dial": "turquoise"}, "grey": {"low": 9000, "high": 10150, "basis": "asking", "count": 4, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}, "used": {"low": 9580, "high": 12450, "basis": "asking", "count": 6, "source": "Bezel and The 1916 Company", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}}
   ]
  },
  "black-bay-one-41": {
@@ -558,9 +572,25 @@
   ]
  },
  "gmt-master-ii": {
-  "state": "discontinued", "amount": 11300, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20251010133239/https://www.rolex.com/en-us/watches/gmt-master-ii/m126710blro-0001", "date": "2025-10-10", "year": 2025, "note": "That is Rolex’s price of October 2025, the last one found.",
+  "versions": {
+   "126710BLRO-0001": {"state": "discontinued", "amount": 12000, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260412125204/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-04-12", "year": 2026, "note": "That is Rolex’s US price on 12 April 2026, on the last saved list that has this watch. It is gone from the list of 7 November 2026."},
+   "126710BLRO-0002": {"state": "discontinued", "amount": 11800, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260412125204/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-04-12", "year": 2026, "note": "That is Rolex’s US price on 12 April 2026, on the last saved list that has this watch. It is gone from the list of 7 November 2026."},
+   "126710BLNR-0002": {"amount": 12000, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261205134442/https://www.rolex.com/en-us/watches/gmt-master-ii/m126710blnr-0002", "date": "2026-12-05"},
+   "126710BLNR-0003": {"amount": 11800, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126710BLNR_0003.html", "date": "2026-12-22"},
+   "126710GRNR-0003": {"amount": 12000, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126710GRNR_0003.html", "date": "2026-12-22"},
+   "126710GRNR-0004": {"amount": 11800, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126710GRNR_0004.html", "date": "2026-12-22"},
+   "126720VTNR-0002": {"amount": 12500, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126720VTNR_0002.html", "date": "2026-12-22"},
+   "126720VTNR-0001": {"amount": 12300, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126720VTNR_0001.html", "date": "2026-12-22"},
+   "126711CHNR-0002": {"amount": 20050, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126711CHNR_0002.html", "date": "2026-12-22"},
+   "126713GRNR-0001": {"amount": 20450, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126713GRNR_0001.html", "date": "2026-12-22"},
+   "126715CHNR-0001": {"amount": 53100, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261107231213/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-11-07"},
+   "126715CHNR-0002": {"amount": 57500, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126715CHNR_0002.html", "date": "2026-12-22"},
+   "126718GRNR-0001": {"amount": 50800, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126718GRNR_0001.html", "date": "2026-12-22"},
+   "126718GRNR-0002": {"amount": 55200, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261107231213/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-11-07"},
+   "126729VTNR-0001": {"amount": 54700, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126729VTNR_0001.html", "date": "2026-12-22"}
+  },
   "market": [
-   {"grey": {"low": 30500, "high": 31875, "basis": "asking", "count": 2, "source": "DavidSW and Jomashop", "url": "https://davidsw.com/shop/watch/rolex/rolex-126710blro-gmt-master-ii-on-jubilee-new-old-stock-7/", "date": "2026-12-22"}, "used": {"low": 23995, "high": 27875, "basis": "asking", "count": 15, "source": "Bezel, Bob's Watches, SwissWatchExpo and DavidSW", "url": "https://shop.getbezel.com/watches/rolex/gmt-master-ii-%22pepsi%22-jubilee/ref-126710blro-0001/id-87", "date": "2026-12-22"}}
+   {"for": "the blue and red bezel on the Jubilee bracelet", "match": {"bezel": "blro", "bracelet": "jubilee"}, "grey": {"low": 30500, "high": 31875, "basis": "asking", "count": 2, "source": "DavidSW and Jomashop", "url": "https://davidsw.com/shop/watch/rolex/rolex-126710blro-gmt-master-ii-on-jubilee-new-old-stock-7/", "date": "2026-12-22"}, "used": {"low": 23995, "high": 27875, "basis": "asking", "count": 15, "source": "Bezel, Bob's Watches, SwissWatchExpo and DavidSW", "url": "https://shop.getbezel.com/watches/rolex/gmt-master-ii-%22pepsi%22-jubilee/ref-126710blro-0001/id-87", "date": "2026-12-22"}}
   ]
  },
  "gmt-master-ii-126720vtnr": {

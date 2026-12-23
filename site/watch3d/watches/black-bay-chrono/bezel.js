@@ -1,5 +1,5 @@
-// The fixed bezel: a mirror-polished steel ring with no teeth, and in its top a matt black anodised aluminium insert
-// printed in silver with a tachymeter scale. Nothing here turns.
+// The fixed bezel: a mirror-polished steel ring with no teeth, and in its top a matt anodised aluminium insert,
+// black or blue, printed in silver or gold with a tachymeter scale. Nothing here turns.
 // Shared sizes are from dims.js. Read off the photographs and kept here (they concern no other part): the scale's
 // layout (which way up each number stands, the two unnumbered dots, where the fine marks are and which are long),
 // the numerals and letters and their sizes, the dots' and marks' radii, the wall's slight belly, the lip's radius.
@@ -7,6 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, lathe, planarUV, rng } from '../../kit/geo.js';
 import { onCircle, polar } from '../../kit/type.js';
 import { D } from './dims.js';
+import { INSERTS, INSERT_INK } from './finish.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
@@ -143,8 +144,7 @@ const HALF = 20.1;                       // the maps cover +-20.1 mm
 const TEX = 4096;                        // colour: 102 pixels a millimetre
 const SURF = 2048;                       // roughness, metalness and grain: 51
 
-const BLACK = [13, 13, 14];              // the anodising: a deep black, a touch warm of neutral
-const SILVER = [204, 207, 208];
+// The anodising, a deep black a touch warm of neutral or a blue, and the print's silver or gold are finish.js's.
 // The anodised face is not a metal to the eye: a satin skin with a broad sheen. The print is a metallic silver ink,
 // smoother and brighter, so it glints apart from the black as the camera moves.
 const FINISH = { black: { rough: 0.56, metal: 0 }, print: { rough: 0.42, metal: 0.3 } };
@@ -175,13 +175,13 @@ function readCanvas(size, half) {
 
 /**
  * The insert's two maps, both from the one drawing of the scale so they cannot drift apart:
- *   color   - black with the scale in silver, darkened into the crack under the rim's lip;
+ *   color   - the ground with the scale on it, darkened into the crack under the rim's lip;
  *   surface - red: height (the grain, and the print a hair proud); green: roughness; blue: metalness.
  */
-function insertMaps(maxAniso) {
+function insertMaps(maxAniso, ground, ink) {
   const { c: cc, x: cx } = readCanvas(TEX, HALF);
-  cx.fillStyle = `rgb(${BLACK})`; cx.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
-  cx.fillStyle = cx.strokeStyle = `rgb(${SILVER})`;
+  cx.fillStyle = `rgb(${ground})`; cx.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+  cx.fillStyle = cx.strokeStyle = `rgb(${ink})`;
   const gap = paintScale(cx);
   const edge = cx.createRadialGradient(0, 0, D.insertR1 - 0.16, 0, 0, D.insertR1);
   edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,0.7)');
@@ -226,14 +226,14 @@ const CRACK = 0.05;                      // the hairline between the insert's ed
 const SEAT_Z = D.insertZ1 - 0.3;         // floor of the rebate the insert sits in
 
 /** The insert: a shallow cone, its outer edge turned down inside the rim and its inner edge rounded over. */
-function insert(M) {
+function insert(M, ground, ink) {
   const r0 = D.insertR0, r1 = D.insertR1;
   const coneZ = (r) => D.insertZ1 + (r1 - r) * (D.insertZ0 - D.insertZ1) / (r1 - r0);
   const run = [[r1, SEAT_Z], [r1, D.insertZ1 - 0.035], [r1 - 0.012, D.insertZ1 - 0.008]];
   for (const r of [r1 - 0.04, r1 - 0.2, mix(r1, r0, 0.25), mix(r1, r0, 0.5), mix(r1, r0, 0.75), r0 + 0.12, r0 + 0.07, r0 + 0.025]) run.push([r, coneZ(r)]);
   run.push([r0 + 0.002, coneZ(r0) - 0.012], [r0, D.insertZ0 - 0.05], [r0, D.insertZ0 - 0.1]);
   const geo = planarUV(lathe([run], { segs: SEGS }), HALF);
-  const maps = insertMaps(M.maxAniso);
+  const maps = insertMaps(M.maxAniso, ground, ink);
   return { mesh: part(geo, insertMaterial(maps), 'bezel insert', { cast: false }), gap: maps.gap };
 }
 
@@ -276,7 +276,7 @@ function roundPath(pts, steps = 8) {
  * The steel ring, closed all round: underside, the polished wall leaning in from its foot to the rounded lip, the
  * rebate the insert sits in, and the inner wall beside the crystal with the small land inside the insert's edge.
  */
-function body(M) {
+function body(M, gold) {
   const Z0 = D.bezelZ0, W = D.bezelInnerR, ZT = D.insertZ0 - 0.008, lipIn = D.insertR1 + CRACK;
   // the wall bellies out as one even curve from foot to lip, so a reflection crosses it without a kink
   const belly = [];
@@ -299,14 +299,16 @@ function body(M) {
     if (z < Z0 + 0.3 && r > W + 0.5) return mix(0.4, 1, smooth((z - Z0) / 0.3) * smooth((r - (D.bezelR - 0.3)) / 0.3)); // over the case top
     return 1;
   };
-  return part(lathe(runs, { segs: SEGS, shade }), M.polishedAO, 'bezel body');
+  if (!gold) return [part(lathe(runs, { segs: SEGS, shade }), M.polishedAO, 'bezel body')];
+  // On steel and gold the ring is gold, but what stands inside the insert, beside the crystal, is steel [R].
+  return [part(lathe(runs.slice(0, 3), { segs: SEGS, shade }), gold.polishedAO, 'bezel body, gold'), part(lathe(runs.slice(3), { segs: SEGS, shade }), M.polishedAO, 'bezel inner wall')];
 }
 
-export async function buildBezel({ M, renderer, frozen, report }) {
+export async function buildBezel({ M, gold, look, renderer, frozen, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
-  const ins = insert(M);
-  group.add(body(M), ins.mesh);
+  const ins = insert(M, INSERTS[look.insert], INSERT_INK[gold ? 'gold' : 'steel']);
+  group.add(...body(M, gold), ins.mesh);
 
   let triangles = 0;
   group.traverse(o => { if (o.geometry) triangles += o.geometry.index.count / 3; });

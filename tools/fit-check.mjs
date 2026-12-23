@@ -18,7 +18,7 @@ const PARTS = ['page', 'straps', 'full', 'fullstraps', 'compare', 'menu'];
 const SCREENS = [[1536, 864], [1280, 720], [1097, 617], [1366, 768], [1600, 900], [1280, 800], [1024, 768]], ZOOMS = [1, 1.1, 1.25];
 const BARS = [[1536, 756], [1280, 630], [1097, 540]];   // the first three with the browser's tabs and address over the page
 const OTHERS = [[1920, 1080], [1440, 900], [820, 1180, true], [390, 844, true], [844, 390, true]];   // true: a touch screen
-const OPTIONS = 'datejust-41-126300', STRAPS = 'portugieser-automatic-42';
+const OPTIONS = 'datejust-41-126300', STRAPS = 'portugieser-chrono';
 
 /** In the page: what is wrong with the controls in `root`, as a list of lines. first: the ones to be in sight unscrolled. */
 const AUDIT = `(root, first) => {
@@ -104,37 +104,73 @@ await lib.run(async () => {
       if (!s.ready) throw new Error(`${id} did not show: ${s.why}`);
       await until(`window.WBMPrices && ${PICK}`, 'the watch list'); await settle();
     };
+    const CONFIGURE = `[...document.querySelectorAll('.w3-more .w3-tile')].find(b => /Configure/.test(b.textContent))`, PANELF = `document.querySelector('#dialStage .watch-opts:not([hidden])')`, PANELP = `document.querySelector('#dialOptsPanel:not([hidden])')`, BTNP = `document.getElementById('dialOpts')`;
+    /** Opens or closes Configure with its button or its cross. */
+    const configure = async (panel, button, on) => { if (await ev(`!!${panel}`) !== on) await press(on ? button : `${panel}.querySelector('.wo-x')`); if (await ev(`!!${panel}`) !== on) reasons.push(`Configure did not ${on ? 'open' : 'close'}`); };
+    /** Before a size: Configure as it is for a reader who has not closed it. */
+    const fresh = async () => { await resize([1280, 720]); await configure(PANELP, BTNP, true); };
+    const beside = ([w, h]) => w >= 860 && h > 440;
+    const should = async (what, x) => { checked++; if (!await ev(`!!(${x})`)) { console.log(`FAIL ${what}`); reasons.push(what); } };
+    /** Opens or closes Wrist settings with its button; whether they are as asked. */
+    const arm = async (on) => {
+      const SET = `[...document.querySelectorAll('.w3-keys .w3-tile')].find(b => /Wrist settings/.test(b.textContent))`, IS = `!!document.querySelector('.w3-wrist')?.offsetWidth`;
+      if (await ev(IS) !== on) await press(SET);
+      const done = await ev(IS) === on; if (!done) reasons.push(`Wrist settings did not ${on ? 'open' : 'close'}`); return done;
+    };
+    /** Configure in full screen: its box, and the reference along the top, thin and in the window. On a low desktop window the
+     *  metal, bezel, bracelet and first dials are in sight without scrolling. */
+    const room = async (name, s) => {
+      await look(name, s, STAGE, { panel: PANELF });
+      await ev(`${PANELF}.querySelector('.wo-body').scrollTop = 0`);   // look has scrolled to every choice
+      const wrong = await ev(`(() => { const bar = document.querySelector('.w3-ref'), b = bar && bar.getBoundingClientRect(), box = document.querySelector('#dialStage .wo-body').getBoundingClientRect(), wrong = [];
+        if (!b || !b.height) return ['the reference bar is not there'];
+        if (b.left < 0 || b.top < 0 || b.right > innerWidth || b.height > innerHeight * .08) wrong.push('the reference bar is too large: ' + [b.left, b.top, b.right, b.bottom].map(Math.round));
+        if (document.querySelector('.watch3d-zoom').getBoundingClientRect().right > b.left && document.querySelector('.watch3d-zoom').getBoundingClientRect().top < b.bottom) wrong.push('the reference bar lies over the panel');
+        for (const v of document.querySelectorAll('.watch3d-wrist button')) if (v.getClientRects().length && v.getBoundingClientRect().top < b.bottom) { wrong.push('the reference bar lies over ' + v.textContent); break; }
+        if (innerWidth > innerHeight && innerHeight >= 600) for (const r of [...document.querySelectorAll('#dialStage .wo-row')].slice(0, 4)) { const c = [...r.querySelectorAll('.wo-set button')].find(e => e.getClientRects().length).getBoundingClientRect(); if (c.top < box.top - 1 || c.bottom > box.bottom + 1) wrong.push('not in sight before scrolling: ' + r.querySelector('.wo-axis').textContent); }
+        return wrong; })()`);
+      for (const x of wrong) { console.log(`FAIL ${s[0]}x${s[1]} ${name}: ${x}`); reasons.push(`${s[0]}x${s[1]} ${name}: ${x}`); }
+    };
     const put = () => ev(`document.activeElement && document.activeElement.blur()`);
 
     for (const part of parts) {
       if (part === 'page' || part === 'straps') {
         await open(part === 'page' ? OPTIONS : STRAPS);
         for (const s of sizes) {
+          if (part === 'page') await fresh();
           await resize(s); await put();
+          await should(`${s[0]}x${s[1]} ${part}: Configure is ${part === 'page' && beside(s) ? '' : 'not '}open to begin with`, `!!${PANELP} === ${part === 'page' && beside(s)}`);
           const first = s[0] >= 1000 && s[1] >= 500 ? '.watch3d-zoom button' : '';
           await look(part, s, WRAP, { first });
-          await canvas(); await key('w'); await until(`document.querySelector('.w3-wrist')?.offsetWidth`, 'the wrist'); await ev('scrollTo({ top: 0, behavior: "instant" })'); await settle();
-          await look(`${part} on the wrist`, s, WRAP, { first }); await canvas(); await key('w');
+          await canvas(); await key('w'); await until(`document.querySelector('.watch3d-wrist')?.offsetWidth`, 'the wrist'); await ev('scrollTo({ top: 0, behavior: "instant" })'); await settle();
+          await look(`${part} on the wrist`, s, WRAP, { first });
+          if (await arm(true)) await look(`${part} wrist settings`, s, WRAP); await arm(false);
+          await canvas(); await key('w');
           if (part === 'straps') continue;
           await ev('scrollTo({ top: 0, behavior: "instant" })');
           await press(PICK); await look('page watch list', s, LIST, { panel: LIST }); await key('Escape');
-          await press(`document.getElementById('dialOpts')`); await look('page configure', s, `document.querySelector('#dialOptsPanel')`, { panel: `document.querySelector('#dialOptsPanel')` });
-          await press(`document.querySelector('#dialOptsPanel .wo-x')`);
+          await configure(PANELP, BTNP, true); await look('page configure', s, `document.querySelector('#dialOptsPanel')`, { panel: `document.querySelector('#dialOptsPanel')` });
+          await configure(PANELP, BTNP, false);
         }
       }
       if (part === 'full' || part === 'fullstraps') {
         const id = part === 'full' ? OPTIONS : STRAPS; await open(id);
         for (const s of sizes) {
           const n = id === STRAPS ? 'full straps' : 'full'; if (await ev(`!!${FULL}`)) { await canvas(); await key('f'); }
+          if (id === OPTIONS) await fresh();
           await resize(s); await canvas(); await key('f'); if (!await until(FULL, 'full screen', 4000)) continue;
-          await resize(s); await look(n, s, STAGE, { panel: FULL });
-          await canvas(); await key('w'); await until(`document.querySelector('.w3-wrist')?.offsetWidth`, 'the wrist'); await settle();
-          await look(`${n} on the wrist`, s, STAGE, { panel: FULL }); await canvas(); await key('w');
+          await resize(s);
+          if (id === OPTIONS && s[0] >= 1000 && s[1] >= 600) { await should(`${s[0]}x${s[1]} full: Configure is open to begin with`, PANELF); await room('full to begin with', s); }
+          if (id === OPTIONS) await configure(PANELF, CONFIGURE, false);
+          await look(n, s, STAGE, { panel: FULL });
+          await canvas(); await key('w'); await until(`document.querySelector('.watch3d-wrist')?.offsetWidth`, 'the wrist'); await settle();
+          await look(`${n} on the wrist`, s, STAGE, { panel: FULL });
+          if (await arm(true)) await look(`${n} wrist settings`, s, STAGE, { panel: FULL }); await arm(false);
+          if (id === OPTIONS) { await configure(PANELF, CONFIGURE, true); await room('full configure on the wrist', s); await configure(PANELF, CONFIGURE, false); }
+          await canvas(); await key('w');
           if (id === OPTIONS) {
             await press(FULLPICK); await look('full watch list', s, LIST, { panel: LIST }); await key('Escape');
-            const B = `[...document.querySelectorAll('.w3-more .w3-tile')].find(b => /Configure/.test(b.textContent))`;
-            await press(B); await look('full configure', s, STAGE, { panel: `document.querySelector('.watch3d-zoom .watch-opts')` });
-            await press(`document.querySelector('.watch3d-zoom .wo-x')`);
+            await configure(PANELF, CONFIGURE, true); await room('full configure', s); await configure(PANELF, CONFIGURE, false);
           }
           await canvas(); await key('f'); await until(`!${FULL}`, 'the page again', 4000);
         }

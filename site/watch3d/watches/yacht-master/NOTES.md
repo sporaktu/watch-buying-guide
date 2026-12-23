@@ -58,11 +58,22 @@ stands in the wall of the 6 o'clock half on the crown side, and the coronet, ROL
 As on Rolex's pictures: the slate dial prints YACHT-MASTER in light blue, the others in red; ROLEX is in rose on the chocolate and black dials. Everything
 else is white. The rehaut's engraving and its serial number at 6 are the first build's.
 
+## The steel case from above, corrected on 22 December 2026
+
+The first build's steel case was 19.6 mm from the middle to the flank at 9 o'clock, so the bezel hid it. Rolex's fronts of the 126622 and the 126621 (one outline, to the
+pixel) show 0.7 mm of case outside the bezel there. The bezel was right, the case too narrow, and its lugs up to 0.8 mm too wide a side. The outline
+now follows Rolex's, left side, to 0.02 mm on average and 0.04 at most (`flankX()` in `families/yacht-master/size.js`); the lug's end has a crisp corner and runs back 0.22 mm to it; the
+flank's top edge is 0.42 inside the outline, not 0.7, for the band Rolex's picture shows beside the polished top.
+
+- The gold 126655 is another case: on Rolex's front its bezel hides it. It keeps the outline it was built with, as `metals` in `dims.js`.
+- On the crown side Rolex's lugs are up to 0.5 mm narrower than on the other at |y| 12 to 16. The model is the same on both sides.
+- The 37 and the 42 need no such change: on Rolex's fronts of all seven the bezel hides the case at 9 o'clock, as it does here.
+
 ## What is wrong and was kept
 
-- **The case at 9 o'clock.** Rolex's fronts of 126622 and 126621 show about 0.6 mm of case outside the bezel there. On the model the bezel hides it. The lug
-  tops also fall earlier than Rolex's side view shows, and the lugs' outer corners are rounder. The default watch was to stay as it was, so none of this
-  was changed; the 37 and the 42 were measured on their own.
+- **The lug tops** fall earlier than Rolex's side view shows. The default watch was to stay as it was, so this was not changed; the 37 and the 42 were
+  measured on their own.
+- **The gold case's lugs** are wider than on Rolex's front of the 126655: by about 0.7 mm a side at |y| 18. Its bezel hides the case at 9 o'clock there as here.
 - Everything under "Where it falls short of the photographs" below still holds for all five.
 
 ---
