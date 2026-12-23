@@ -71,6 +71,8 @@ export const SIZES = {
   'timex-q-marbella-blue': { diameter: 40.5, thickness: 9.5, lugToLug: 50 },   // M P P
   'tissot-prx-40-quartz': { diameter: 40, thickness: 10.4, lugToLug: 44.6 },   // M M P
   'tudor-royal-gold': { diameter: 40, thickness: 11.4, lugToLug: 47 },   // M P P
+  'tudor-royal-36': { diameter: 36, thickness: 9.7, lugToLug: 42.4 },   // M P P
+  'tudor-royal-30': { diameter: 30, thickness: 8.7, lugToLug: 35.8 },   // M P P
   'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
   'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
   'yacht-master': { diameter: 40, thickness: 11.6, lugToLug: 47.1 },   // M P P

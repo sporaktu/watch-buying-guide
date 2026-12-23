@@ -5,12 +5,13 @@
 // (site/watch3d/stills/still.js), and the baked model replaces it when ready: the same pictures, so the change is
 // hard to see.
 //
-//   node tools/flat-stills.mjs http://127.0.0.1:8812/site/ [size]
+//   node tools/flat-stills.mjs http://127.0.0.1:8812/site/ [size] [only=<watch>,<watch>]
 //
 // size: the stills' width in device pixels (default 800: the flat dial's 400 CSS pixels at a device scale of 2).
+// only: makes the stills of these watches and keeps the others' as they are in data.js.
 // Make them again when a watch's dial or hands change. WATCH3D_RENDERER=software (SwiftShader) is the safe choice:
 // a busy graphics card can drop a texture from a bake without saying so. Needs python3 with Pillow for the WebP.
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,16 +47,21 @@ function rateOf(m0, poses) {
 }
 
 run(async () => {
-  const [base, sizeArg] = process.argv.slice(2);
-  if (!base) throw new UsageError('usage: node tools/flat-stills.mjs <site address, e.g. http://127.0.0.1:8812/site/> [size]');
+  const args = process.argv.slice(2), onlyArg = args.find(a => a.startsWith('only='));
+  const [base, sizeArg] = args.filter(a => a !== onlyArg), only = onlyArg && onlyArg.slice(5).split(',').filter(Boolean);
+  if (!base) throw new UsageError('usage: node tools/flat-stills.mjs <site address, e.g. http://127.0.0.1:8812/site/> [size] [only=<watch>,<watch>]');
   const size = Number(sizeArg || 800);
   if (!(size >= 200 && size <= 2400)) throw new UsageError('size must be 200 to 2400');
   mkdirSync(OUT, { recursive: true });
-  const data = {};
+  const data = {}, file = path.join(OUT, 'data.js');
+  const had = only ? JSON.parse(readFileSync(file, 'utf8').match(/window\.WBMStillData = (.*);\s*$/)[1]) : {};
   await withPage({ width: 1200, height: 900, scale: 1 }, async (page) => {
     await page.goto(new URL('?gl=0', base).href);
     const ids = await page.evaluate(`new Promise(r => { const t = setInterval(() => { if (window.WBMWatchIds) { clearInterval(t); r(window.WBMWatchIds); } }, 50); })`);
+    const unknown = (only || []).filter(id => !Object.values(ids).includes(id));
+    if (unknown.length) throw new UsageError(`no watch with a flat dial is called ${unknown.join(', ')}`);
     for (const [face, id] of Object.entries(ids)) {
+      if (only && !only.includes(id)) { if (had[face]) data[face] = had[face]; continue; }
       const got = await page.evaluate(`(async () => {
         const m = await import('./watch3d/flat.js');
         const f = await m.open(${JSON.stringify(id)});
@@ -93,7 +99,7 @@ run(async () => {
     const errors = page.messages.filter(m => /error/i.test(m.type || m.level || '') || /error/i.test(String(m.text || m)));
     if (errors.length) console.log('page messages:', JSON.stringify(errors));
   });
-  writeFileSync(path.join(OUT, 'data.js'), `// Made by tools/flat-stills.mjs; do not edit. Each face with a 3D watch: its still (base, then each hand) and how
+  writeFileSync(file, `// Made by tools/flat-stills.mjs; do not edit. Each face with a 3D watch: its still (base, then each hand) and how
 // each hand turns (rate: radians a second about its pivot, from the pose m0 it was baked in at t0; utc: by UTC time).
 window.WBMStillData = ${JSON.stringify(data)};\n`);
   return 0;
