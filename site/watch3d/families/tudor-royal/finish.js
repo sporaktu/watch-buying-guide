@@ -1,22 +1,20 @@
-// This watch's own materials: yellow gold for the bezel, crown, hands, sticks, the two slim bracelet rows and the shield
-// on the clasp; the champagne of the dial; the cream lume. Steel stays the kit's. Colours read off the maker's own
+// The Royal's own materials. A trim is what the bezel, the crown, the hands, the markers, the two slim bracelet rows and the shield
+// on the clasp are made of: yellow gold, steel, or the blue of the pale blue dials' hands and markers. Also the steel of the rest,
+// and the cream lume; the dials' colours are in faces.js. The rest of the steel stays the kit's. Colours read off the maker's own
 // picture (research file): the gold's lit faces run from (255,240,194) through (220,185,116) to (185,152,85), a light
 // yellow whose blue is well under its green: not orange, not brass.
 export const GOLD = 0xe2c376;      // [R] yellow gold. Two degrees yellower than the maker's middle tone, because the page's tone curve pulls bright gold towards orange
 export const GOLD_PALE = 0xf3dc9c;  // [R] the lit cut faces: hands, sticks and bezel flats stand out paler than the dial
 export const GOLD_FLOOR = 0x4a3108; // [R] a little under the maker's darkest gold
-export const CHAMPAGNE = '#cda55c'; // [R] the dial's middle tone; its sunray runs from about (173,131,52) to (243,205,131)
-export const PRINT = '#17130c';    // [R] all print on the dial is black
-export const LUME_DAY = '#f3ead2'; // [R] the lume by day, a pale cream
 export const LUME_NIGHT = '#9dff5a'; // [E] Grade A Swiss Super-LumiNova [M]; no picture of it glowing was found, green assumed
 export const LUME_STRENGTH = 0.8;  // [E] as the kit's other Super-LumiNova watches
 
-/** One set per part is enough: call once and share. Two things keep it yellow gold in the kit's mostly dark studio: it
+/** Yellow gold. Two things keep it yellow in the kit's mostly dark studio: it
  *  returns more of the light than plain metal would, and it has a faint warm floor, because a facet that mirrors the
  *  black room turned olive where the maker's darkest gold is a deep warm (96,67,7). facet: cut faces with a softer sheen,
  *  for parts so small that a true mirror shows either a lamp or the dark. (The stage puts the floor out at night.)
  *  The gain is on the colour: three.js ignores a material's envMapIntensity while the light comes from the scene. */
-export function makeGold(M) {
+function makeGold(M) {
   const tint = (m, k, floor) => {
     const c = m.clone();
     c.color.set(GOLD).multiplyScalar(k);
@@ -25,13 +23,38 @@ export function makeGold(M) {
   };
   const facet = tint(M.polished, 1, 1.7);
   facet.color.set(GOLD_PALE); facet.roughness = 0.36;
-  return { polished: tint(M.polished, 1.2, 1), brushed: tint(M.brushed, 1.1, 0.6), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.55, 1.9), facet };
+  // The bezel's cut faces: a true mirror at 29 degrees sees the studio's dark room in two flats out of three.
+  const flat = facet.clone(), rib = facet.clone();
+  flat.roughness = 0.40; flat.color.multiplyScalar(1.5); flat.emissiveIntensity = 4.8;   // [E] tuned to the front picture: flats (255,220,149) to (255,240,194) [R]
+  rib.roughness = 0.27; rib.color.set(GOLD).multiplyScalar(1.6); rib.emissiveIntensity = 0.8; rib.vertexColors = true;   // [E] so too: ribs (180,154,98) on average, dark lines (96,67,7) [R]
+  return { polished: tint(M.polished, 1.2, 1), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.55, 1.9), facet, flat, rib, numeral: facet };
 }
 
-/** Tag a cream lume material for the night view (kit/stage.js). */
-export function makeLume(M) {
+/** The same places in steel: the polish mirrors this watch's own light room, the cut faces keep the kit's lamps and a grey floor.
+ *  numeral: the applied numerals' flat faces, greyer than the hands [R]. */
+function makeSteel(M, rooms) {
+  const cut = (hex, rough, floor) => {
+    const c = M.polished.clone();
+    c.color.set(hex); c.roughness = rough;
+    c.emissive.set(0xffffff); c.emissiveIntensity = floor;
+    return c;
+  };
+  const flat = cut(0xe4e2de, 0.40, 0.36);     // [R] the bezel's flats, neutral grey from 208 to 237 all round, never burnt out
+  const rib = cut(0xe4e6e8, 0.27, 0.03);
+  rib.vertexColors = true;
+  // [E] the slim bracelet rows: flat mirrors, which saw nothing but the dark of the display case from below and went black
+  const rows = brightSteel(M.polishedAO, rooms);
+  rows.emissive.set(0xffffff); rows.emissiveIntensity = 0.09;
+  return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: rows, facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08) };
+}
+
+/** One set of each metal, shared by the parts: a part that wants another shade clones first. */
+export function makeTrims(M, rooms) { return { gold: makeGold(M), steel: makeSteel(M, rooms) }; }
+
+/** Lume, by day in the face's own white or cream, tagged for the night view (kit/stage.js). */
+export function makeLume(M, day) {
   const m = M.lume.clone();
-  m.color.set(LUME_DAY);
+  m.color.set(day);
   m.userData.lume = { color: LUME_NIGHT, strength: LUME_STRENGTH };
   return m;
 }

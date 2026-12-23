@@ -80,7 +80,7 @@ window.WBMWatches = [
   { face: 'Black and burgundy GMT, gilt', id: 'black-bay-58-gmt', name: 'Tudor Black Bay 58 GMT', builtBy: 'Claude Opus 5.6' },
   { face: 'White lacquer, lumed batons', id: 'datejust-41-126300', name: 'Rolex Datejust 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Polar white, orange 24-hour hand', id: 'explorer-ii-226570', name: 'Rolex Explorer II', builtBy: 'Claude Opus 5.6' },
-  { face: 'Champagne sunray day and date', id: 'tudor-royal-gold', name: 'Tudor Royal 40 mm, steel and gold', builtBy: 'Claude Opus 5.6' },
+  { face: 'Champagne sunray day and date', id: 'tudor-royal-gold', name: 'Tudor Royal 40 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunburst slide rule, silver sub-dials', id: 'sinn-903-jubilaeum', name: 'Sinn 903 Ti II Jubilaeum', builtBy: 'Claude Opus 5.6' },
   { face: 'Pleated slate dial, copper batons', id: 'formex-aria', name: 'Formex Aria', builtBy: 'Claude Opus 5.6' },
   { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556 I', builtBy: 'Claude Opus 5.6' },
