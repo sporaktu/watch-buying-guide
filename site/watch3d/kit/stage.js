@@ -8,7 +8,7 @@ import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
 import { bring, join } from './load.js';
-import { makeMaterials } from './materials.js';
+import { makeMaterials, prepareBrush } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
@@ -317,6 +317,8 @@ export function freeGroup(group, shared, own) {
  * bottom, with the watch framed in the rest of the screen above it. So it never covers the watch in its own view.
  * The maximized stand-in is as tall as the visible window (100dvh), with or without the browser's own bars, and the
  * controls keep clear of a notch and a home bar (the safe-area insets).
+ * options.fullPage() may give an element round the stage, as the home page gives the page itself (js/room.js): then that fills
+ * the screen, the page draws the controls there too and frames the watch by options.frame, and the stage's own rows stay away.
  * Zoom, drag, the slow turn and the watch's own presses work as they do at the normal size.
  * Leaving puts back the container's size, the shadow map, and the camera exactly where it was on entering (the view,
  * the reader's zoom and the framing): what the reader did in full screen is not carried back to the page. A watch
@@ -488,6 +490,8 @@ export function freeGroup(group, shared, own) {
 export async function mount(container, options = {}) {
   if (typeof options.watch !== 'string' || !/^[a-z0-9-]+$/.test(options.watch)) throw new Error('mount needs a watch id');
   expect(options.watch);
+  const brush = prepareBrush();
+  brush.catch(() => {});
   const reducedMotion = !!options.reducedMotion;
   const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
   const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
@@ -608,7 +612,7 @@ export async function mount(container, options = {}) {
       night.lampsSet();   // these are the day's; night dims them from here
     }
 
-    const M = makeMaterials(renderer);
+    const M = makeMaterials(renderer, await brush);
     clearGlass(M);
     undo.push(() => { M.brushN.dispose(); M.brushC.dispose(); });
     // The kit's own materials and textures, and the studio: kept when a watch is freed, so the next one can use them.
@@ -876,6 +880,7 @@ export async function mount(container, options = {}) {
       style: null,      // the container's style attribute before, put back as it was
       rootOverflow: null,
     };
+    const ownFull = () => full.on && !full.page;   // the stage fills the screen by itself, with its own controls
     let syncFull = () => {};
     let barFoot = 0;      // the lower edge of full screen's reference bar along the top; 0 while it is not there
     let beside = false;   // full screen's picker is down the right side
@@ -1159,7 +1164,7 @@ export async function mount(container, options = {}) {
     });
     function tellControls() { if (typeof options.onControls === 'function') options.onControls(); }
     // Under the stage the row takes room of its own, which the page leaves by this property (style.css).
-    const leaveRoom = () => { if (!full.on && ui.offsetHeight) container.style.setProperty('--w3-bar', `${ui.offsetHeight + 16}px`); };
+    const leaveRoom = () => { if (!ownFull() && ui.offsetHeight) container.style.setProperty('--w3-bar', `${ui.offsetHeight + 16}px`); };
     // The side panel scrolls in itself (.tall) when its rows need more height than the screen has; the wrist's rows come and go.
     const fitTall = () => {
       const at = ui.scrollTop;
@@ -1244,8 +1249,8 @@ export async function mount(container, options = {}) {
       syncOptions = (fit) => {
         const sold = current ? current.options : null;
         if (sold) picker.show(sold, current.model());
-        if (!full.on) byHand = false;
-        choosing = !!sold && full.on && (byHand || (asked.open() && placeOf() !== 'instead'));
+        if (!ownFull()) byHand = false;
+        choosing = !!sold && ownFull() && (byHand || (asked.open() && placeOf() !== 'instead'));
         pickBtn.hidden = !sold;
         pickBtn.setAttribute('aria-expanded', choosing ? 'true' : 'false');
         if (fit) fitPicker();
@@ -1357,13 +1362,13 @@ export async function mount(container, options = {}) {
       // the watch framed beside it (see sideLayout and framed). Out of it, the controls alone, under the stage.
       syncFull = () => {
         const side = sideLayout();
-        ui.classList.toggle('full', full.on);
+        ui.classList.toggle('full', ownFull());
         ui.classList.toggle('side', !!side);
         ui.style.left = side ? `${side.left}px` : '';
         ui.style.width = side ? `${side.panel}px` : '';
-        more.hidden = !full.on;
-        if (watchRow) watchRow.hidden = !full.on;
-        if (!full.on) closeWatches();
+        more.hidden = !ownFull();
+        if (watchRow) watchRow.hidden = !ownFull();
+        if (!ownFull()) closeWatches();
         syncKeys(); syncStraps(); syncPrice(); nameShare();
         syncOptions(true);
         fitTall();
@@ -1567,7 +1572,7 @@ export async function mount(container, options = {}) {
     /** The side panel and the frame beside it (both: with the picker down the other side), in CSS pixels from the
      *  container's top left; null when there is none. */
     function sideLayout(both = beside) {
-      if (!full.on || !(width > height)) return null;
+      if (!ownFull() || !(width > height)) return null;
       const s = safeInsets();
       const left = Math.max(12, s.left);
       const panel = Math.round(Math.max(PANEL_MIN, Math.min(PANEL_MAX, width - left - PANEL_GAP - s.right - NARROW * height)));
@@ -1589,7 +1594,7 @@ export async function mount(container, options = {}) {
     function framed() {
       const side = sideLayout();
       if (side) return { ...side.frame, y: barFoot, h: height - barFoot };
-      if (!full.on) return pageFrame();
+      if (!ownFull()) return pageFrame();
       if (!(width && ui.offsetTop > 8)) return null;
       return { x: 0, y: barFoot, w: width, h: Math.max(1, ui.offsetTop - 8 - barFoot) };
     }
@@ -1634,8 +1639,8 @@ export async function mount(container, options = {}) {
     const api = {
       element: () => document.fullscreenElement || document.webkitFullscreenElement || null,
       enabled: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
-        && typeof (container.requestFullscreen || container.webkitRequestFullscreen) === 'function',
-      request: () => (container.requestFullscreen || container.webkitRequestFullscreen).call(container),
+        && typeof (target().requestFullscreen || target().webkitRequestFullscreen) === 'function',
+      request: () => (target().requestFullscreen || target().webkitRequestFullscreen).call(target()),
       exit: () => (document.exitFullscreen || document.webkitExitFullscreen).call(document),
     };
     /** The colour of what is behind the container, which it takes while it fills the screen (the canvas is clear). */
@@ -1646,6 +1651,8 @@ export async function mount(container, options = {}) {
       }
       return '#fff';
     }
+    /** The page itself, while it fills the screen with the stage in it and draws the controls (options.fullPage); else null. */
+    const target = () => full.page || container;
     function setFull(on) {
       if (!full.able || disposed) return;
       if (on && !full.on && current) enterFull();
@@ -1654,10 +1661,10 @@ export async function mount(container, options = {}) {
     function enterFull() {
       const at = flight ? { pos: flight.p1.clone(), target: flight.q1.clone() } : { pos: camera.position.clone(), target: controls.target.clone() };
       full.saved = { ...at, home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
+      full.page = (typeof options.fullPage === 'function' && options.fullPage()) || null;
       full.on = true; full.native = false;
       full.style = container.getAttribute('style');
-      container.style.background = groundColour();
-      container.style.overflow = 'hidden';
+      if (!full.page) { container.style.background = groundColour(); container.style.overflow = 'hidden'; }
       if (api.enabled()) {
         let asked;
         try { asked = api.request(); } catch (e) { asked = Promise.reject(e); }
@@ -1672,6 +1679,7 @@ export async function mount(container, options = {}) {
     }
     /** The stand-in where the API is missing or refuses: fixed over the whole window, above the page. */
     function maximize() {
+      if (full.page) { entered(); return; }   // the page fills the window already
       const st = container.style;
       st.position = 'fixed'; st.inset = '0'; st.left = '0'; st.top = '0'; st.right = '0'; st.bottom = '0';
       st.width = 'auto'; st.height = 'auto'; st.maxWidth = 'none'; st.maxHeight = 'none'; st.margin = '0';
@@ -1690,7 +1698,7 @@ export async function mount(container, options = {}) {
     }
     function leaveFull() {
       clearTimeout(full.waiting);
-      if (api.element() === container) {
+      if (api.element() === target()) {
         // The browser leaves first; its fullscreenchange finishes the job, once the container has its size again.
         full.leaving = true;
         try { const p = api.exit(); if (p && typeof p.then === 'function') p.then(null, () => left()); } catch (e) { left(); }
@@ -1703,7 +1711,7 @@ export async function mount(container, options = {}) {
       if (!full.on) return;
       full.on = false; full.native = false; full.leaving = false;
       clearTimeout(full.waiting);
-      if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
+      if (full.page) full.page = null; else if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
       if (full.rootOverflow !== null) { document.documentElement.style.overflow = full.rootOverflow; full.rootOverflow = null; }
       resize();   // first, at once: the observer's resize, later, would find nothing to do and so not move the camera again
       reframe();  // the whole canvas again, should the size not have changed
@@ -1730,7 +1738,7 @@ export async function mount(container, options = {}) {
     for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
       listen(document, type, () => {
         const el = api.element();
-        if (el === container) {
+        if (el && el === target()) {
           if (full.on) { full.native = true; clearTimeout(full.waiting); }
           else api.exit();   // the reader left before the browser had finished going full screen: finish leaving
           return;
@@ -1740,12 +1748,12 @@ export async function mount(container, options = {}) {
     }
     // Esc leaves the maximized stand-in (the browser's own full screen handles Esc itself).
     listen(document, 'keydown', (ev) => {
-      if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container && !document.querySelector('dialog[open]')) { ev.preventDefault(); setFull(false); }
+      if (ev.key === 'Escape' && full.on && !full.native && !ev.defaultPrevented && api.element() !== target() && !document.querySelector('dialog[open]')) { ev.preventDefault(); setFull(false); }
     });
     // In full screen, the left and right arrow keys ask for the previous and next watch (options.watchList), unless the
     // focus is in a field or list, whose own arrows they are.
     listen(document, 'keydown', (ev) => {
-      if (!full.on || !stepWatch || disposed || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (!ownFull() || !stepWatch || disposed || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
       // Only from the watch, its controls or nowhere in particular: not from the page under the maximized stand-in.
       const t = ev.target;
@@ -1769,9 +1777,10 @@ export async function mount(container, options = {}) {
       if (!full.on) return;
       full.on = false;
       clearTimeout(full.waiting);
-      if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
+      const filled = target();
+      if (!full.page) { if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style); }
       if (full.rootOverflow !== null) { document.documentElement.style.overflow = full.rootOverflow; full.rootOverflow = null; }
-      if (api.element() === container) { try { const p = api.exit(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* gone */ } }
+      if (api.element() === filled) { try { const p = api.exit(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* gone */ } }
       if (full.told && typeof options.onFullscreen === 'function') { full.told = false; try { options.onFullscreen(false); } catch (e) { /* the page is tearing down */ } }
     });
 

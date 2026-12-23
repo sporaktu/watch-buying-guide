@@ -1,5 +1,34 @@
 [
  {
+  "id": 214,
+  "date": "2026-12-22",
+  "title": "3D watches freeze the page far less on a first visit",
+  "notes": [
+   "The shared brushed-steel texture, the GMT-Master II bezel insert and all seven strips of the Farer Resolute III leather strap are now drawn in background workers instead of on the page's own thread, so the page stays responsive while the watch is built.",
+   "Because the Farer's seven strap strips draw in parallel, its first visit also finishes roughly a third faster on a multi-core device. Every watch looks the same."
+  ]
+ },
+ {
+  "id": 211,
+  "date": "2026-12-22",
+  "title": "Full screen and Compare look like the rest of the 3D page",
+  "notes": [
+   "Full screen keeps the same controls along the foot, with the watch's name, reference and price in one thin line along the top. Escape closes an open menu first, then leaves full screen.",
+   "Compare has the same marks and colours, and opening it from full screen no longer leaves full screen.",
+   "On a phone, a long watch name no longer pushes the price on to a row of its own.",
+   "As the watch turns, its bracelet no longer reaches behind the controls along the foot."
+  ]
+ },
+ {
+  "id": 212,
+  "date": "2026-12-22",
+  "title": "No missing links on small wrists",
+  "notes": [
+   "On small wrists, links are taken out of a bracelet so that it fits. On the Sinn 556 I, the Sinn 104 and the Oris Pointer Date one outer link too many went, which left a gap beside the clasp. The bracelets are whole now.",
+   "The light on a watch no longer depends on which wrist size you looked at first."
+  ]
+ },
+ {
   "id": 207,
   "date": "2026-12-22",
   "title": "On wrist: a coffee shop in Kyoto",

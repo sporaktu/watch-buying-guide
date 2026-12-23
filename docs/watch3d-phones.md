@@ -8,6 +8,19 @@ graphics card. A desktop is not touched by any of this.
 - Do not read or repaint a `texture.image` after the build unless the watch has `setModel`: the picture may be gone.
 - Look at the watch once with `?quality=light`. A warning about pixels to the millimetre is expected there, and only there.
 
+## The page
+
+The home page is one dark room (`site/room.css`, `site/js/room.js`). On an upright phone or tablet, under 860 px wide, the watch stands
+over its name. The list, Configure, Wrist settings and the menus are sheets from the lower edge, one at a time, at most 60 % of
+the height, and the watch is framed above the one that is open. A phone lying down, up to 440 px high, has the desktop's room, smaller.
+
+- Upright, the 3D canvas is as wide as the window and only as high as the watch's own part; the rest of the room is one flat
+  colour. With the canvas as large as the window, a phone would draw 40 MB of it in place of 24. Measured on 22 December 2026
+  with the GMT-Master II in the iPhone profile: 21 MB of canvas with the watch by itself (24 before the room), 33 MB on the wrist (24).
+- A sheet moves the watch's frame, not the canvas, so opening one does not make the canvas again.
+- What is pressed is at least 44 px high. `node tools/fit-check.mjs <site-url>` looks at every part at 29 window sizes, phones included.
+- An iPhone has no full screen for a page: Full screen there puts the site's own line away and leaves the browser's bars.
+
 ## Downloads
 
 The 3D files are brought in by `site/watch3d/kit/load.js`: it fetches a file and everything it imports, asks again for what does

@@ -1,6 +1,6 @@
 # On the wrist
 
-Every 3D watch can be put on a wrist: the blue View on wrist button, first in the row under the watch (Back to watch while it is worn), or the W key. The point of it is size, so the
+Every 3D watch can be put on a wrist: the blue View on wrist button, first on the line along the foot (Back to watch while it is worn), or the W key. The point of it is size, so the
 watch keeps its real millimetres and so does the arm. A 36 mm watch and a 42 mm one look as different here as they do in
 life. A watch needs to do nothing for it.
 
@@ -222,7 +222,9 @@ from the watch:
    (`carry`). From the lugs until it is round the side of the wrist no length changes, so the links keep their size.
 5. **Whole links are put in or taken out**, under the wrist and beside the clasp, as a jeweller would. The kit finds how far
    apart the links are from the pieces the bracelet is made of (`pitchOf`), copies or leaves out whole rows of them, and
-   shares what is left, less than one link, over the links underneath. Where the bracelet still narrows at the link that is
+   shares what is left, less than one link, over the links underneath. The stretch taken out or copied is then moved, by under a
+   third of a link, until it holds just one of every piece of a link (`whole`): the outer links often lie a little closer
+   together than the middle ones, and a stretch laid by the mean took two of one and one of the other, which left a gap. Where the bracelet still narrows at the link that is
    copied, the copies are made straight, as wide as that link is at its end towards the clasp (`straighten`, with `outline` in
    `wrist-fit.js`): copied as it is, a narrowing link would step out again at each copy, and the edge would be a saw's. The
    next link tells whether the bracelet narrows there; a link that is a wedge by design is copied as it is. The clasp
@@ -276,7 +278,8 @@ wrist needs beyond what was built; `how`, whether that was made up by `links`, b
 
 On the wrist neither the display case nor the classic studio is used: the room is the light. It is drawn once into a map,
 with a plain arm in it, and the steel, the crystal and the skin are lit by that; the arm in the map is what gives polished
-steel its warm underside. The stage's three lamps become the sun through the roof windows (`SUN`), the sky in the door and the bounce
+steel its warm underside. The map is made again when the size of the wrist or the height of the watch on it changes (`mapped`), so
+the light never depends on which size was shown first. The stage's three lamps become the sun through the roof windows (`SUN`), the sky in the door and the bounce
 from the floor. The sun's patches on the floor are worked out in the room's shader, with the shadows of the table, the
 sofa, the palm and the arm in them. Night is the same room at dusk with a lamp on. Only lume lights up: its halo is much smaller than in the ordinary
 night, because the watch is small in the picture and a wide one would lay a blue haze over the steel and the dial

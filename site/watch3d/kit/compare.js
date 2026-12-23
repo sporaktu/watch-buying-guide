@@ -318,8 +318,9 @@ export async function openCompare(page) {
   function zoom(f, seat = bench.touched, x, y) { if (seat) bench.zoomBy(seat, f, x, y); }
   function matchZoom() { const z = bench.touched.pose.zoom; for (const s of bench.seats) s.pose.zoom = z; bench.poke(); sync(); }
   function byHand() { if (viewNow()) { viewed(''); sync(); } }
-  function toggleFull() { if (document.fullscreenElement === root) document.exitFullscreen(); else root.requestFullscreen().catch(() => {}); }
-  function syncFull() { press(fullBtn, document.fullscreenElement === root); }
+  // The page may have been in full screen already, with this over it.
+  function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(() => {}); }
+  function syncFull() { press(fullBtn, !!document.fullscreenElement); }
 
   // ---- Where things go -----------------------------------------------------------------------------------------------
   function layout() {
