@@ -2,8 +2,6 @@
 // (M.polished, M.brushed and their AO twins). Colours were sampled on the maker's front picture; see the research file.
 import * as THREE from '../../vendor/three.module.js';
 
-export const WHITE = '#fbfbfb';    // the dial: 252 252 252 on the maker's picture, neutral, the same all over
-export const INK = '#17171a';      // the black print
 export const ORANGE = '#eb5f01';   // EXPLORER II and the 24-hour hand: 235 95 1
 export const LUME = { color: '#35c4e0', strength: 1 };   // Chromalight at night: cyan-blue on a real watch in the dark
 
@@ -123,6 +121,9 @@ export function makeFinish(M, renderer) {
   });
   // Matte black PVD over white gold: marker frames and the hour, minute and seconds hands.
   const pvd = new THREE.MeshPhysicalMaterial({ color: 0x141416, metalness: 0, roughness: 0.52, specularIntensity: 0.55 });
+  // The black dial's marker frames: the same white gold left bare and polished. The hands' is in hands.js.
+  const gold = M.rhodium.clone();
+  gold.color.set(0xeceded); gold.roughness = 0.06;
   // The 24-hour hand: glossy orange lacquer.
   const orange = new THREE.MeshPhysicalMaterial({
     color: ORANGE, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.08,
@@ -145,5 +146,5 @@ export function makeFinish(M, renderer) {
       '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.9 * min(1.0, envMapIntensity);');
   };
   coverInside.customProgramCacheKey = () => 'explorer-ii-226570-clasp-blade';
-  return { brushed, brushedAO, satin, bezel, rehaut, lacquer, pvd, orange, fill, lume, side, sideAO, coverInside, dispose: () => { hall.dispose(); tent.dispose(); cover.dispose(); } };
+  return { brushed, brushedAO, satin, bezel, rehaut, lacquer, pvd, gold, orange, fill, lume, side, sideAO, coverInside, dispose: () => { hall.dispose(); tent.dispose(); cover.dispose(); } };
 }

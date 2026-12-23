@@ -30,21 +30,21 @@ const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) *
 function epsom(S, mm, r) {
   const N = S / 2;
   const ACROSS = 2.0, ALONG = 1.6, NX = mm / ACROSS, NY = mm / ALONG;
-  const wave = (cells) => { const g = Float32Array.from({ length: cells * cells }, () => r() * 2 - 1); return (u, v) => { const x = u * cells, y = v * cells, i = Math.floor(x), j = Math.floor(y), s = x - i, t = y - j, a = s * s * (3 - 2 * s), b = t * t * (3 - 2 * t), q = (m, n) => g[(n % cells) * cells + m % cells]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; }; };
+  const wave = (cells) => { const g = Float32Array.from({ length: cells * cells }, () => r() * 2 - 1); return (u, v) => { const x = u * cells, y = v * cells, i = Math.floor(x), j = Math.floor(y), s = x - i, t = y - j, a = s * s * (3 - 2 * s), b = t * t * (3 - 2 * t), m = i % cells, m1 = (i + 1) % cells, n = (j % cells) * cells, n1 = ((j + 1) % cells) * cells; return (g[n + m] * (1 - a) + g[n + m1] * a) * (1 - b) + (g[n1 + m] * (1 - a) + g[n1 + m1] * a) * b; }; };
   const bendA = wave(7), bendB = wave(7), fineA = wave(23), fineB = wave(23), fold = wave(96), folds = wave(61), roll = wave(40), open = wave(11), pore = wave(260);
   // the pebbles stand on two families of diagonals: cell (a, b) has its middle at a + b half steps across and a - b along
-  const K = 12, P = 2 * NX, Q = 2 * NY, seed = new Float32Array(P * Q * K), wrap = (v, n) => ((v % n) + n) % n;
+  const K = 12, P = 2 * NX, Q = 2 * NY, seed = new Float32Array(P * Q * K), wrap = (v, n) => { const w = v % n; return w < 0 ? w + n : w; };   // v and n are whole numbers
   for (let k = 0; k < seed.length; k++) seed[k] = r();
   /** How deep the crease between two pebbles is, 0 to 1: most are full, about one in six is barely there, so that the two read as one long one. */
   const between = (k, m) => { const x = Math.sin((Math.min(k, m) + 1) * 12.9898 + (Math.max(k, m) + 1) * 0.078233) * 43758.5453, q = x - Math.floor(x); return q < 0.16 ? 0.12 + q : 0.55 + 0.45 * q; };
   const ease = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
   const h = new Float32Array(N * N), crease = new Float32Array(N * N), pts = new Float64Array(3 * 40), JIT = 0.32, PITCH = 1 / Math.hypot(1 / ACROSS, 1 / ALONG);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const u = i / N, v = j / N, along = (u + 0.016 * bendA(u, v) + 0.0035 * fineA(u, v)) * NY, across = (v + 0.016 * bendB(u, v) + 0.0035 * fineB(u, v)) * NX, a = across + along, b = across - along, ia = Math.floor(a), ib = Math.floor(b);
+    const u = i / N, v = j / N, along = (u + 0.016 * bendA(u, v) + 0.0035 * fineA(u, v)) * NY, across = (v + 0.016 * bendB(u, v) + 0.0035 * fineB(u, v)) * NX, a = across + along, b = across - along, ia = Math.floor(a) | 0, ib = Math.floor(b) | 0;      // whole numbers kept as such wrap much faster
     let n = 0, best = 0, bd = 9;
     for (let m = -1; m <= 1; m++) for (let o = -1; o <= 1; o++) {
       const ca = ia + m, cb = ib + o, k = (wrap(ca - cb, Q) * P + wrap(ca + cb, P)) * K, x = ca + 0.5 + JIT * (seed[k] - 0.5), y = cb + 0.5 + JIT * (seed[k + 1] - 0.5), split = seed[k + 2] < 0.07 ? 0.25 : 0;
-      for (const e of split ? [-1, 1] : [0]) { const px = x + e * split, py = y - e * split * (seed[k + 2] < 0.05 ? 1 : -1), d = (px - a) ** 2 + (py - b) ** 2; pts[n] = px; pts[n + 1] = py; pts[n + 2] = k; if (d < bd) { bd = d; best = n; } n += 3; }
+      for (let e = split ? -1 : 0, last = split ? 1 : 0; e <= last; e += 2) { const px = x + e * split, py = y - e * split * (seed[k + 2] < 0.05 ? 1 : -1), d = (px - a) ** 2 + (py - b) ** 2; pts[n] = px; pts[n + 1] = py; pts[n + 2] = k; if (d < bd) { bd = d; best = n; } n += 3; }
     }
     let edge = 9, second = 9, k1 = 0, k2 = 0; const x0 = pts[best], y0 = pts[best + 1], k0 = pts[best + 2];
     for (let k = 0; k < n; k += 3) if (k !== best) { const dx = pts[k] - x0, dy = pts[k + 1] - y0, l = Math.hypot(dx, dy), e = ((pts[k] + x0) / 2 - a) * dx / l + ((pts[k + 1] + y0) / 2 - b) * dy / l; if (e < edge) { second = edge; k2 = k1; edge = e; k1 = pts[k + 2]; } else if (e < second) { second = e; k2 = pts[k + 2]; } }
@@ -58,7 +58,23 @@ function epsom(S, mm, r) {
     h[k] = -0.19 * dip - 0.055 * cut - 0.13 * (p * p / 0.64 + q * q) + ((seed[k0 + 9] - 0.5) * p + (seed[k0 + 10] - 0.5) * q) * 0.14 + 0.05 * roll(u, v) + 0.03 * seed[k0 + 11];
   }
   // the ridges of the sum are worn round
-  const soft = (f, n) => { for (let t = 0; t < n; t++) for (const [p, q] of [[1, 0], [0, 1]]) { const g = f.slice(); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) f[j * N + i] = 0.5 * g[j * N + i] + 0.25 * (g[((j + q) % N) * N + (i + p) % N] + g[((j - q + N) % N) * N + (i - p + N) % N]); } };
+  // one pass along the rows and one down the columns, round the tile's edges; the two points at the ends of a row are done apart
+  const soft = (f, n) => {
+    const g = new Float32Array(N * N);
+    for (let t = 0; t < n; t++) {
+      g.set(f);
+      for (let o = 0; o < N * N; o += N) {
+        f[o] = 0.5 * g[o] + 0.25 * (g[o + 1] + g[o + N - 1]);
+        for (let k = o + 1; k < o + N - 1; k++) f[k] = 0.5 * g[k] + 0.25 * (g[k + 1] + g[k - 1]);
+        f[o + N - 1] = 0.5 * g[o + N - 1] + 0.25 * (g[o] + g[o + N - 2]);
+      }
+      g.set(f);
+      for (let j = 0; j < N; j++) {
+        const o = j * N, next = ((j + 1) % N) * N, prev = ((j - 1 + N) % N) * N;
+        for (let i = 0; i < N; i++) f[o + i] = 0.5 * g[o + i] + 0.25 * (g[next + i] + g[prev + i]);
+      }
+    }
+  };
   soft(h, 14); soft(crease, 2);
   // twice as fine, with the skin's own wrinkles of 0.2 to 0.4 mm and its pores over everything
   const twice = (f, more) => { const g = new Float32Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const x = i >> 1, y = j >> 1, x1 = (x + (i & 1)) % N, y1 = (y + (j & 1)) % N; g[j * S + i] = (f[y * N + x] + f[y * N + x1] + f[y1 * N + x] + f[y1 * N + x1]) / 4 + (more ? more(i / S, j / S) : 0); } return g; };
