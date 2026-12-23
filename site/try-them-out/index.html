@@ -31,7 +31,6 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
 <script src="../go.js" defer></script>
-<link rel="preload" href="../fonts/Jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../style.css">
 <link rel="modulepreload" href="../js/main.js">
@@ -46,6 +45,8 @@
 </head>
 <body>
 <div class="wrap">
+<!-- Asked for here, not in the head: there Chrome holds the first paint until the font is in. -->
+<link rel="preload" href="../fonts/Jost-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- nav:start -->
 <nav class="jump" aria-label="Pages"><a href="../">3D watches</a><a href="../how-to-buy/">How to buy</a><a href="../picks/">Picks</a><a href="../try-them-out/" aria-current="page">Try them out</a><a href="../brands/">Every brand</a><a href="../map/">Brand map</a><a href="../benchmarks/">Benchmarks</a></nav>
 <!-- nav:end -->
