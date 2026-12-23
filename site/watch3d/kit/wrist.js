@@ -32,6 +32,8 @@ const STOPS = {
   side: { ...FLAT, name: 'Side', dir: [0, -1, 0.09], up: [0, 0, 1], dist: 300, target: [0, 0, -4], tall: 0.364, wide: 0.313 },
 };
 export const NAMES = Object.keys(STOPS);
+// Zoomed in all the way the dial's middle is the frame's, seen through this lens, and the dial fills FILLS of the frame's shorter side.
+const CLOSE = { tall: 0.208, wide: 0.269 }, FILLS = 0.92;
 
 // The sun through the roof, the sky in the door ahead, and what the floor sends back, in the room's axes; and how strong
 // beside the stage's own three lamps.
@@ -59,6 +61,14 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const from = new THREE.Quaternion(), to = new THREE.Quaternion(), pose = new THREE.Quaternion();
   let tall = STOPS.wearer.tall, wide = STOPS.wearer.wide, lens0 = [tall, wide];   // the lens now, and what it was when the last move began
   let level = 0;                           // of the evening, 0 to 1
+  // The zoom (see zoomed()): how far out it is, 1 at the stop's own distance to 0 at the closest; the camera's distance when last seen,
+  // or 0; the frame's width for its height; the dial's middle and half its width.
+  let out = 1, stood = 0, shape = 1;
+  const dial = { at: new THREE.Vector3(0, 0, 6), r: 17 };
+  // Where the camera would be if the arm were not in its way (want: from which side, wish: how far off), from which side it is, and
+  // how far it has been turned since the last zoom.
+  const want = new THREE.Vector3(), got = new THREE.Vector3(), cur = new THREE.Vector3(); let wish = 0, swung = 0;
+  const sat = new THREE.Vector3(); let zooming = false;   // where it was before this step, and whether the step is a zoom
   let look = { ...lookOf(null), scene: sceneOf() }; try { const kept = Object.fromEntries(Object.entries(KEEPS).map(([k, at]) => [k, localStorage.getItem(at)])); look = { ...lookOf(kept), scene: sceneOf(kept) }; } catch (e) { /* no storage */ }
   /** The size of wrist an arm has: the one last used, or its own. */
   const sizeOf = (id) => { const a = ARMS[id]; try { const kept = Number(localStorage.getItem(a.kept)); if (kept >= a.least && kept <= a.most) return kept; } catch (e) { /* no storage */ } return a.home; };
@@ -93,8 +103,19 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const BINS = 90;
   /** What the fit needs to know of a watch, taken from its finished shape: the lowest point of the head, how far out its lugs
    *  reach, and the inside line of its bracelet on each side. */
+  /** The dial's middle, on the axis of the hands, and half its width: from the widest of the parts named for the dial. */
+  function findDial(group) {
+    dial.at.set(0, 0, 6); dial.r = 17; let most = 0;
+    group.traverse((o) => {
+      let q = o; while (q && q !== group && !/^dial/i.test(q.name)) q = q.parent;
+      if (!q || q === group || !shown(o)) return;
+      let r = 0, low = Infinity, high = -Infinity;
+      corners(o, (x, y, z) => { r = Math.max(r, Math.abs(x), Math.abs(y)); low = Math.min(low, z); high = Math.max(high, z); });
+      if (r > most && r < 30) { most = r; dial.r = r; dial.at.z = (low + high) / 2; }
+    });
+  }
   function measure(group, strap) {
-    group.updateMatrixWorld(true);
+    group.updateMatrixWorld(true); findDial(group);
     const meshes = []; let back = 0, rim = 0;
     group.traverse((o) => {
       if (!shown(o)) return;
@@ -942,7 +963,43 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   return {
     far: FAR,
     /** The lens for a frame this wide for its height, in degrees up and down. */
-    lens(aspect) { return 2 * Math.atan(Math.max(tall, wide / aspect)) / D; },
+    lens(aspect) { shape = aspect; return 2 * Math.atan(Math.max(tall, wide / aspect)) / D; },
+    /** The nearest the camera comes to the point it looks at: there the dial fills the frame. home: the stage's. */
+    nearest(home) { const t = Math.max(CLOSE.tall, CLOSE.wide / shape); return Math.min(home.dist || Infinity, dial.r / (FILLS * t * Math.min(1, shape))); },
+    /** The camera was put somewhere, or is on its way: what it does until the next look is no zoom. dist: how far off it was put, if
+     *  that may be nearer than the stop's own distance (back from full screen). */
+    rest(home, dist) {
+      stood = 0; out = 1; if (!dist) return;
+      const near = this.nearest(home), s = STOPS[stop]; out = home.dist > near ? Math.max(0, Math.min(1, (dist - near) / (home.dist - near))) : 1;
+      tall = CLOSE.tall + (s.tall - CLOSE.tall) * out; wide = CLOSE.wide + (s.wide - CLOSE.wide) * out;
+    },
+    /** Zoom, by whatever moved the camera nearer to the point it looks at (target) or further off: that point goes along, to the middle
+     *  of the dial as the camera comes in and back to the stop's own point as it goes out, and the lens from the stop's to CLOSE.
+     *  The camera keeps its direction and its distance; pushed aside by the arm on the way in, it goes back on the way out. The dial's place in the frame goes evenly from where the stop has it to the
+     *  middle. True when the lens changed. */
+    zoomed(target, home) {
+      const seen_ = camera.position.distanceTo(target), last = stood; stood = seen_; zooming = false;
+      cur.copy(camera.position).sub(target).normalize();
+      if (!last) { want.copy(cur); wish = seen_; swung = 0; } else if (cur.distanceTo(got) > 1e-6) { swung += cur.angleTo(got); want.applyQuaternion(q.setFromUnitVectors(got, cur)); }
+      if (swung > 4 * D) { want.copy(cur); wish = seen_; }   // a drag, not two fingers that turn a little as they pinch
+      if (!last || Math.abs(seen_ - last) < 1e-6) return false;
+      const was = wish, now = wish = seen_ > FAR - 0.01 ? FAR : Math.max(this.nearest(home), Math.min(FAR, was * seen_ / last));
+      zooming = true; swung = 0; camera.position.copy(target).addScaledVector(want, now); camera.lookAt(target);
+      const near = this.nearest(home), span = home.dist - near, s = STOPS[stop]; if (!(span > 1)) return false;
+      const along = (d) => Math.max(0, Math.min(1, (d - near) / span)), a = along(was), b = along(now), out0 = out;
+      out = now < was ? (a > 0 ? out * b / a : 0) : a < 1 ? 1 - (1 - out) * (1 - b) / (1 - a) : 1;
+      if (out === out0) return false;
+      const half = (l) => Math.max(l.tall, l.wide / shape), lensAt = (k) => half({ tall: CLOSE.tall + (s.tall - CLOSE.tall) * k, wide: CLOSE.wide + (s.wide - CLOSE.wide) * k });
+      const off = (k) => k * (near + span * k) * lensAt(k) / (home.dist * half(s));   // how much of the way from the dial to the stop's point is left
+      const aim = now < was ? dial.at : home.target, k = now < was ? off(out) / off(out0) : (1 - off(out)) / (1 - off(out0));
+      const lens = now < was ? CLOSE : s, m = now < was ? out / out0 : (1 - out) / (1 - out0);
+      v.copy(target); target.sub(aim).multiplyScalar(k).add(aim); camera.position.add(target).sub(v);
+      const t0 = tall, w0 = wide; tall = lens.tall + (tall - lens.tall) * m; wide = lens.wide + (wide - lens.wide) * m;
+      return tall !== t0 || wide !== w0;
+    },
+    get dial() { return dial; },
+    /** After the camera has been kept out of the arm and the watch: that was no zoom. */
+    stands(target) { stood = camera.position.distanceTo(target); sat.copy(camera.position); got.copy(sat).sub(target).normalize(); },
     get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, views, mood, panel, choices, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group) {
@@ -967,7 +1024,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     pose(name, k) {
       if (name !== stop || k === 0) { from.copy(pose); lens0 = [tall, wide]; stop = name; tell(); }
       to.copy(poseOf(name)); pose.slerpQuaternions(from, to, k); if (k >= 1) from.copy(pose);
-      tall = lens0[0] + (STOPS[name].tall - lens0[0]) * k; wide = lens0[1] + (STOPS[name].wide - lens0[1]) * k;
+      const s = STOPS[name], full = { tall: CLOSE.tall + (s.tall - CLOSE.tall) * out, wide: CLOSE.wide + (s.wide - CLOSE.wide) * out };
+      tall = lens0[0] + (full.tall - lens0[0]) * k; wide = lens0[1] + (full.wide - lens0[1]) * k;
       if (k >= 0.5) heldAs = name;
       room.pose(pose); mood.dir.set(...SCENES[look.scene].evening.dir).normalize().applyQuaternion(pose);
       if (dressed) hang();
@@ -982,7 +1040,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
      *  in the picture: there it is turned back about the arm just far enough, whatever the frame's shape and the zoom. */
     guard(target) {
       const p = camera.position, z = p.z - arm.position.z, need = radiusOf(held.section, p.y, z) + 16, r = Math.hypot(p.y, z);
-      if (Math.abs(p.x) < 300 && r < need) { const s = need / (r || 1); p.y *= s; p.z = arm.position.z + z * s; }
+      if (Math.abs(p.x) < 300 && r < need) {
+        const y0 = sat.y, z0 = sat.z - arm.position.z, over = zooming && p.y * y0 + z * z0 < 0;   // a zoom stays on its side of the arm
+        const y = over ? y0 : p.y, z_ = over ? z0 : z, s = need / (Math.hypot(y, z_) || 1); p.y = y * s; p.z = arm.position.z + z_ * s;
+      }
       const k = arm.scale.x;
       for (let i = 1; i < made.UPPER.length; i++) {       // the elbow and the upper arm, a length at a time
         const a = made.UPPER[i - 1], b = made.UPPER[i]; limb.start.set(a[0], a[1], a[2]).multiplyScalar(k).add(arm.position); limb.end.set(b[0], b[1], b[2]).multiplyScalar(k).add(arm.position);
@@ -990,6 +1051,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         if (far < room_) p.sub(v).multiplyScalar(room_ / (far || 1)).add(v);
       }
       stump.center.set(...made.STUMP.at).multiplyScalar(k).add(arm.position); stump.radius = made.STUMP.r * k;
+      camera.lookAt(target);   // it may have been moved
       if (!inSight()) return;
       way.copy(p).sub(target); const d = way.length(), side = Math.hypot(way.y, way.z) || 1, y = way.y / side, z_ = side === 1 && !way.y && !way.z ? 1 : way.z / side;
       const turn = (a) => { p.set(target.x + d * Math.cos(a), target.y + d * Math.sin(a) * y, target.z + d * Math.sin(a) * z_); camera.lookAt(target); return inSight(); };
