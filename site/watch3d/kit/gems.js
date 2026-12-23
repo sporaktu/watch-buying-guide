@@ -135,16 +135,17 @@ export function brilliant(R, seed) {
  * A row of stones round a bezel, the first at 12, and the beads that hold them: { stones, beads }, two geometries.
  *   stones, r, radius, girdle, lean   how many; the circle of their middles; a stone's radius; its girdle's height; the slope it lies on, degrees
  *   pairs   two beads in each gap for every [r, half width, half length], each leaning over its stone;  bead   their half height
+ *   shape   (half width, half length, half height, side: -1 or 1, inner: at the inner wall) => one bead about its own middle; left out: a round one
  */
-export function stoneRow({ stones, r, radius, girdle, lean, pairs, bead }) {
+export function stoneRow({ stones, r, radius, girdle, lean, pairs, bead, shape = null }) {
   const step = 360 / stones, hours = Array.from({ length: stones }, (_, i) => i * step);
   /** Turns a stone made at the middle, looking up, to its seat at `deg` clockwise from 12. */
   const seated = (g, deg) => xform(xform(g, { rx: -lean * DEG, t: [0, r, girdle] }), { rz: -deg * DEG });
   const beads = (deg) => {
     const list = [];
     for (const [at, wide, long] of pairs) for (const s of [-1, 1]) {
-      const g = new THREE.SphereGeometry(1, 10, 6), z = girdle - (at - r) * Math.tan(lean * DEG);
-      list.push(xform(xform(g, { s: [wide, long, bead] }), { rx: -lean * DEG, t: [s * (wide + 0.015), at, z + 0.03] }));
+      const g = shape ? shape(wide, long, bead, s, at < r) : xform(new THREE.SphereGeometry(1, 10, 6), { s: [wide, long, bead] }), z = girdle - (at - r) * Math.tan(lean * DEG);
+      list.push(xform(g, { rx: -lean * DEG, t: [s * (wide + 0.015), at, z + 0.03] }));
     }
     return list.map((g) => xform(g, { rz: -(deg + step / 2) * DEG }));
   };

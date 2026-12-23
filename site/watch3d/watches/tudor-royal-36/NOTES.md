@@ -38,3 +38,10 @@ The maker's fronts of this size are at 28.04 px a mm; the three sizes are not dr
 
 `tools/wrist-depth.mjs` passes at 160, 193 and 215 mm: nothing lies deeper than 0.25 mm in the skin (limit 0.29). From 193 mm up the bracelet
 carries the watch and the back begins to lift.
+
+## The stones
+
+- Bezel: 62 stones with one at 12, counted on all three of Tudor's fronts with diamond bezels. Centres on a circle of 16.73 mm, each stone
+  0.71 mm in radius. Dial: eight settings 1.47 mm wide, 11.735 mm from the middle. Heights and the depth of the channel are estimated.
+- Beside Tudor's pictures the channel's floor is dark grey where theirs is black, and small gaps are left between the stones. In the studio
+  light the dial's settings look dark when they are seen at an angle; in the display case they sparkle.

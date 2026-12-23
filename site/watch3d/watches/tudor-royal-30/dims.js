@@ -101,6 +101,6 @@ export const size = sizeOf({
   back: { UNREAD: [] },   // the ring reads as the 36's, where CALIBRE is in the picture
   dial, roman, hands,
   // [R] the stones of the diamond bezel and of the dial's settings; [E] how deep the channel is and how high the claws stand
-  'gem-bezel': { SET: { r: 14.0, radius: 0.57 }, RIM: { outIn: 14.65, inOut: 13.42 }, CLAWS: { out: 14.42, in: 13.58, wide: 0.142, long: 0.16, high: 0.17 }, DEEP: 0.4 },
+  'gem-bezel': { SET: { r: 14.01, radius: 0.592 }, RIM: { outIn: 14.65, inOut: 13.42 }, CLAWS: { out: 14.42, in: 13.57, wide: 0.168, long: 0.185, high: 0.145 }, DEEP: 0.4 },
   diamonds: { SET: { r: 9.76, half: 0.61, stone: 0.5 } },
 });
