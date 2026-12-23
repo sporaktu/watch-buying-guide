@@ -97,6 +97,12 @@ html[data-bar="yes"] .r-bar{display:flex;flex:1;min-width:0;align-items:center;g
 .r-bar-ref b{font-weight:400;color:var(--r-ink)}
 .r-bar .r-bar-cost{flex:none;margin-left:auto;font-size:15px;color:var(--r-muted);white-space:nowrap}
 .r-bar-cost b{font-size:18px;font-weight:500;color:var(--r-ink)}
+/* Full screen: the watch's line alone, with the way out at its end. */
+.r-exit{display:none;flex:none;gap:8px;color:var(--r-ink)}
+.r-exit span{display:inline-flex}
+html[data-full="yes"] .r-exit{display:inline-flex}
+html[data-full="yes"] .r-bar [data-nav],html[data-full="yes"] body>.wl .wl-count{display:none}
+@media (max-width:1239.98px){.r-exit .r-exit-w{display:none}.r-exit{width:44px;justify-content:center;margin-right:-10px}}
 
 /* The line along the foot */
 .r-low{display:flex;align-items:center;gap:24px;position:fixed;z-index:2;left:0;right:0;bottom:0;height:var(--r-low);padding:0 calc(var(--r-m) + var(--r-r)) calc(8px + var(--r-b)) calc(var(--r-m) + var(--r-l));overflow:hidden;color:var(--r-ink)}
@@ -224,7 +230,10 @@ html[data-page="home"] .watch-opts .wo-foot{padding-left:16px;padding-right:16px
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-name{flex-basis:140px}
 /* The watch's own line on two rows: name and price, then what it is. */
 html[data-bar="yes"] .r-bar{flex-wrap:wrap;gap:0 12px;padding:4px 0 8px}
-.r-bar :is([data-nav],.r-bar-step){display:none}
+.r-bar [data-nav],html:not([data-full="yes"]) .r-bar-step{display:none}
+html[data-full="yes"] .r-bar{flex-wrap:wrap}
+html[data-full="yes"] .r-bar-step{margin-left:-8px}
+html[data-full="yes"] .r-bar :is(.r-bar-name svg,.r-bar-cost-k){display:none}
 .r-bar-name{flex:0 1 auto;min-width:0}
 .r-bar-name span{overflow:hidden;text-overflow:ellipsis}
 .r-bar-name svg{flex:none}

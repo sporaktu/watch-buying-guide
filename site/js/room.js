@@ -33,6 +33,7 @@ const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOW
 export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), short = matchMedia('(max-width:599.98px) and (min-height:440.02px) and (max-height:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const title = document.getElementById('roomTitle'), low = document.getElementById('roomLow'), bar = document.getElementById('roomBar');
+  let filled = false;   // the page fills the screen: the site's own line, the sections and the count are away
   let now = {}, close = false, told = false;   // told: the prices' sources are open
 
   // ---- The name
@@ -54,7 +55,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const barName = button('r-t r-bar-name'), barWords = make('span'), barRef = make('p', 'r-bar-ref'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
   pages.dataset.nav = 'secs'; pages.setAttribute('aria-haspopup', 'dialog');
   barName.append(barWords); barName.insertAdjacentHTML('beforeend', svg(DOWN));
-  bar.append(pages, barName, make('div', 'r-bar-step', ...steps()), barRef, barCost);
+  const exit = button('r-t r-exit'), exitIcon = make('span'), exitWord = make('span', 'r-exit-w', 'Exit full screen');   // in full screen, at the line's right end
+  exit.append(exitIcon, exitWord); exit.addEventListener('click', () => press('full'));
+  bar.append(pages, barName, make('div', 'r-bar-step', ...steps()), barRef, barCost, exit);
 
   // ---- The list of watches, at the left edge from line to line
   const list = makeList({
@@ -127,6 +130,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       const all = [...el.querySelectorAll('.r-opt')], n = all.indexOf(document.activeElement), to = { ArrowDown: n + 1, ArrowUp: n - 1, Home: 0, End: all.length - 1 }[ev.key];
       if (to !== undefined) { ev.preventDefault(); ev.stopPropagation(); all[(to + all.length) % all.length].focus(); }
       if (ev.key === 'Tab') shut(true);
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); shut(true); }   // only the menu, not full screen with it
     });
   }
   for (const b of [viewB, strapB, moreB]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); }
@@ -150,13 +154,12 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   // ---- Keys: the watch's own, wherever on this page the focus is, as nothing else here takes letters
   document.addEventListener('keydown', (ev) => {
     if (!wide.matches || ev.defaultPrevented || document.querySelector('dialog[open],.cmp,.rail.open')) return;
-    const filled = !!now.handle && now.handle.fullscreen;   // the stage has its own arrows and Escape there
-    if (filled && (ev.key === 'Escape' || ev.key.startsWith('Arrow'))) return;
+    if (filled && ev.key === 'Escape' && !menu) return;   // the browser's, or the stage's: it leaves full screen
     if (ev.key === 'Escape') { const arm = control('wrist-set'); if (menu) { ev.preventDefault(); shut(true); } else if (now.worn && arm && arm.open && !stage.contains(ev.target)) { ev.preventDefault(); arm.act(); } return; }
     if (ev.key === '/' && list.shown && !ev.target.closest('.wl')) list.close();
-    const t = ev.target;
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || stage.contains(t) || t.closest('input,textarea,select,.wl,.watch-opts,.r-menu')) return;
-    if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && !ev.shiftKey && !ev.repeat) { ev.preventDefault(); act.step(ev.key === 'ArrowLeft' ? -1 : 1); return; }
+    const t = ev.target, sideways = ev.key === 'ArrowLeft' || ev.key === 'ArrowRight';
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || (stage.contains(t) && !(filled && sideways)) || t.closest('input,textarea,select,.wl,.watch-opts,.r-menu')) return;
+    if (sideways && !ev.shiftKey && !ev.repeat) { ev.preventDefault(); act.step(ev.key === 'ArrowLeft' ? -1 : 1); return; }
     if (now.handle && !(ev.key === ' ' && t.closest('button,a'))) now.handle.key(ev);
   });
 
@@ -170,13 +173,14 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const GAP = 24;   // kept twice between the watch and Configure: the bracelet swings wider than the frame as it turns
   function plan(narrow) {
     const W = innerWidth, H = innerHeight, top = px('--r-top'), foot = px('--r-low'), side = px('--r-side'), m = px('--r-m');
-    if (upright.matches) { const s = sheet(); return { bar: !!s || now.worn, name: !s && !now.worn, sheet: s, column: W - 2 * m }; }
+    if (upright.matches) { const s = sheet(); return { bar: !!s || now.worn || filled, name: !s && !now.worn && !filled, sheet: s, column: W - 2 * m }; }
     const h = H - top - foot, right = now.configure && !(list.shown && W < 1240) ? W - side : W;
     if (now.worn) {   // on a low window Wrist settings has a side of its own, as it would lie over the watch
       const arm = control('wrist-set'), left = list.shown ? side : 0, end = lying.matches && right === W && arm && arm.open ? W - side : right;
       return { bar: true, frame: { x: left, y: top, w: end - left, h } };
     }
-    if (list.shown) return { bar: false, name: false, frame: { x: side, y: top, w: right - side, h } };
+    if (list.shown) return { bar: filled, name: false, frame: { x: side, y: top, w: right - side, h } };
+    if (filled) return { bar: true, frame: { x: GAP, y: top, w: right - 2 * GAP, h } };
     if (right === W && W < H) return { bar: false, name: true, over: true, frame: { x: 0, y: top, w: W, h }, column: W - 2 * m };   // a tall window: the watch over its name
     if (right === W) return { bar: false, name: true, frame: { x: Math.round(W * 0.45), y: top, w: W - Math.round(W * 0.45), h }, column: Math.round(W * 0.47) - m };
     const watch = Math.round(Math.max(h * 0.8, (right - m) * 0.52)), column = right - watch - m;
@@ -194,7 +198,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const SWING = 1.14;
   function above(p) {
     const top = px('--r-top'), foot = innerHeight - px('--r-low');
-    if (now.worn) band = foot - top; else if (p.name) band = title.getBoundingClientRect().top - 8 - top; else if (!band) band = Math.round((foot - top) * 0.7);
+    if (now.worn || filled) band = foot - top; else if (p.name) band = title.getBoundingClientRect().top - 8 - top; else if (!band) band = Math.round((foot - top) * 0.7);
     band = Math.round(band); stage.style.setProperty('--band', `${band}px`);
     const y = p.bar ? Math.max(0, Math.round(bar.parentElement.getBoundingClientRect().bottom - top)) : 0;
     const end = p.sheet ? Math.min(band, p.sheet.getBoundingClientRect().top - top) : band;
@@ -241,7 +245,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (upright.matches) p.frame = above(p);
     gone.clear();
     const seen = () => {
-      for (const id of QUIET) { const c = control(id); parts[id].hidden = !c || gone.has(id) || (id === 'turn' && now.worn); }
+      for (const id of QUIET) { const c = control(id); parts[id].hidden = !c || gone.has(id) || (id === 'turn' && now.worn) || (id === 'full' && filled); }
       strapB.hidden = !(!now.flat && now.controls.length) || now.straps.length < 2 || gone.has('strap');
       parts.configure.hidden = now.configure === null || gone.has('configure');
       parts['wrist-set'].hidden = !now.worn || !control('wrist-set') || gone.has('wrist-set');
@@ -279,6 +283,10 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     // The browser's own bars take the room's colour on a phone. The pages' tags keep theirs: link cards in chats are tinted by it.
     const tint = getComputedStyle(root).getPropertyValue('--r-bg').trim(); if (hue && tint && !tint.startsWith('var')) hue.content = tint;
     const { handle } = now, up = !now.flat && now.controls.length > 0, c = Object.fromEntries(now.controls.map((x) => [x.id, x]));
+    if (handle || !now.waiting) filled = !!handle && handle.fullscreen;   // between two watches it stays as it was
+    root.dataset.full = filled ? 'yes' : 'no';
+    if (filled && c.full && !exitIcon.firstChild) exitIcon.innerHTML = c.full.icon;
+    exit.title = 'Exit full screen (F or Esc)'; exit.setAttribute('aria-label', 'Exit full screen');
     root.dataset.worn = now.worn ? 'yes' : 'no'; root.dataset.flat = now.flat ? 'yes' : 'no'; root.dataset.config = now.configure ? 'yes' : 'no'; root.dataset.near = close && !now.worn && !upright.matches ? 'yes' : 'no';
     const own = now.name.startsWith(now.brand) ? now.name.slice(now.brand.length).trim() || now.name : now.name;
     put(brand, now.brand);
@@ -286,7 +294,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     put(many, count().split(' · ')[0] || 'All watches'); many.title = count();
     put(said, now.said); put(hint, now.hint); put(barWords, now.name);
     barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), ` ${now.made}`] : [now.said]));
-    barCost.replaceChildren(...(now.price ? [make('b', '', now.price.price), ` ${now.price.kind}`] : []));
+    barCost.replaceChildren(...(now.price ? [make('b', '', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`)] : []));
     trouble.hidden = !now.fail; made.hidden = !!now.fail;
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;

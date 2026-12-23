@@ -734,6 +734,7 @@
       },
       configure: { open: optsOpen, told: open => { keepOpts(open); optsByHand = false; opts(); } },
       onCompare: () => compare(),
+      fullPage: () => (inRoom() ? document.documentElement : null),   // full screen is the room with the site's own line away
       frame: () => (room ? room.frame() : null),   // the part of the window the watch has, in the dark room
       onControls: tellRoom,
       onNear: yes => { if (room) room.near(yes); },
@@ -843,7 +844,7 @@
       mine.close = () => { comparing = null; view.close(); };
       view.el.report = view.report;   // for the tools: document.querySelector('.cmp').report()
       mine.say = view.say;
-      if (wasFull && handle && document.fullscreenElement) view.el.requestFullscreen().catch(() => {}).then(() => { if (handle && handle.fullscreen) handle.setFullscreen(false); });
+      if (wasFull && handle && document.fullscreenElement && document.fullscreenElement !== document.documentElement) view.el.requestFullscreen().catch(() => {}).then(() => { if (handle && handle.fullscreen) handle.setFullscreen(false); });
     } catch (err) {
       console.warn('The compare view could not be opened.', err);
       if (comparing === mine) { comparing = null; back(); }
