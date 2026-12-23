@@ -661,15 +661,53 @@
    {"grey": {"low": 3950, "high": 3950, "basis": "asking", "count": 1, "source": "Jomashop", "url": "https://www.jomashop.com/oris-propilot-green-dial-mens-watch-01-400-7778-7157-set.html", "date": "2026-12-22"}, "used": {"low": 3995, "high": 3995, "basis": "asking", "count": 1, "source": "Right Time", "url": "https://www.righttime.com/rt/pre-owned/01_400_7778_7157-set.htm", "date": "2026-12-22"}}
   ]
  },
- "oyster-perpetual-124300": {"same": "oyster-perpetual-41-opus56"},
- "oyster-perpetual-41-opus56": {
+ "oyster-perpetual-124300": {
   "state": "discontinued", "amount": 6500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20250319162046/https://www.rolex.com/en-us/watches/oyster-perpetual/m124300-0001", "date": "2025-03-19", "year": 2025, "note": "Read on the silver dial’s page, of the same reference.",
   "market": [
    {"grey": {"low": 10250, "high": 12675, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-oyster-perpetual-41-automatic-green-dial-mens-watch-124300gnso.html", "date": "2026-12-22"}, "used": {"low": 10065, "high": 11795, "basis": "asking", "count": 11, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/rolex/oyster-perpetual-41-green/ref-124300-0005/id-1564", "date": "2026-12-22"}}
   ]
  },
- "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-41-opus56"},
- "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-41-opus56"},
+ "oyster-perpetual-36": {
+  "versions": {
+   "126000-0014": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0014", "date": "2026-12-22"},
+   "126000-0005": {"amount": 6750, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M126000_0005.html", "date": "2026-12-22"},
+   "126000-0015": {"amount": 6750, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M126000_0015.html", "date": "2026-12-22"},
+   "126000-0001": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0001", "date": "2026-12-22"},
+   "126000-0011": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0011", "date": "2026-12-22"},
+   "126000-0012": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0013": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0008": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0006": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0016": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0016", "date": "2026-12-22"},
+   "126003-0001": {"amount": 8450, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M126003_0001.html", "date": "2026-12-22"}
+  },
+  "market": [
+   {"for": "steel, plain dials (black, blue, silver, green, beige); turquoise, pink and the letter dial not counted", "match": {"metal": "steel"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"low": 7995, "high": 10995, "basis": "asking", "count": 11, "source": "SwissWatchExpo and Bob's Watches listings", "url": "https://www.swisswatchexpo.com/watches/rolex/oyster-perpetual/", "date": "2026-12-22"}},
+   {"for": "steel and yellow gold, slate dial", "match": {"metal": "steel-yellow"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "oyster-perpetual-41-opus56": {
+  "versions": {
+   "124300-0005": {"state": "discontinued", "amount": 6500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20250319162046/https://www.rolex.com/en-us/watches/oyster-perpetual/m124300-0001", "date": "2025-03-19", "year": 2025, "note": "Read on the silver dial’s page, of the same reference."},
+   "134300-0004": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0004", "date": "2026-12-22"},
+   "134300-0008": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0008", "date": "2026-12-22"},
+   "134300-0009": {"amount": 7050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261110235501/https://www.rolex.com/en-us/watches/oyster-perpetual/m134300-0009", "date": "2026-11-10"},
+   "134300-0001": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0001", "date": "2026-12-22"},
+   "134300-0006": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0006", "date": "2026-12-22"},
+   "134300-0007": {"amount": 7050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260810023800/https://www.rolex.com/en-us/watches/oyster-perpetual/m134300-0007", "date": "2026-08-10"},
+   "134300-0012": {"amount": 7050, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M134300_0012.html", "date": "2026-12-22"},
+   "134300-0013": {"amount": 7050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "134300-0010": {"amount": 7050, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M134300_0010.html", "date": "2026-12-22"},
+   "134303-0001": {"amount": 9650, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134303-0001", "date": "2026-12-22"}
+  },
+  "market": [
+   {"for": "the discontinued gloss green 124300", "match": {"body": "124300"}, "grey": {"low": 10250, "high": 12675, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-oyster-perpetual-41-automatic-green-dial-mens-watch-124300gnso.html", "date": "2026-12-22"}, "used": {"low": 10065, "high": 11795, "basis": "asking", "count": 11, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/rolex/oyster-perpetual-41-green/ref-124300-0005/id-1564", "date": "2026-12-22"}},
+   {"for": "steel, plain dials (black, blue, silver, green, beige); pink, lavender, pistachio and the letter dial not counted", "match": {"body": "134300", "metal": "steel"}, "grey": {"low": 9950, "high": 13675, "basis": "asking", "count": 5, "source": "Jomashop (new) and DavidSW (unworn)", "url": "https://www.jomashop.com/rolex-oyster-perpetual-silver-tone-dial-unisex-watch-m134300-0001.html", "date": "2026-12-22"}, "used": {"low": 10370, "high": 11595, "basis": "asking", "count": 10, "source": "SwissWatchExpo and Bob's Watches listings", "url": "https://www.swisswatchexpo.com/watches/rolex/oyster-perpetual/", "date": "2026-12-22"}},
+   {"for": "steel and yellow gold, slate dial", "match": {"metal": "steel-yellow"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-124300"},
+ "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-124300"},
  "pelagos-39": {
   "amount": 5625, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260918114458/https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001", "date": "2026-09-18", "every": "the bracelet and the rubber strap come with the watch", "note": "The bracelet and the rubber strap both come with the watch.",
   "market": [

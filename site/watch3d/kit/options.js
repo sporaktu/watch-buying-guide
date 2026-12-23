@@ -8,6 +8,7 @@
 //     models: [{ ref: '126300-0005', bezel: 'smooth', bracelet: 'oyster', ... }, ...],
 //                      every version that is really sold, the default one first: a value for each axis, and its reference;
 //                      was: 'fabric', what addresses called it before the watch had options (the id of a strap), still found
+//                      gone: true on one the maker no longer sells, kept because the watch was built as it
 //   }
 // Only what is in models can be shown. A choice that is not sold with the rest moves to the sold version nearest to it.
 
@@ -43,14 +44,15 @@ export function readOptions({ axes, models }) {
   }
   for (const a of axes) for (const c of a.choices) if (!models.some((m) => m[a.id] === c.id)) throw new Error(`nothing is sold with ${a.id} "${c.id}"`);
 
-  /** The model to show when `axis` is set to `value` on the model `from`: the one that keeps most of the rest, earlier axes first. */
+  /** The model to show when `axis` is set to `value` on the model `from`: the one that keeps most of the rest, earlier axes first,
+   *  and of those one still sold before one that is gone. */
   function choose(from, axis, value) {
     let best = null, most = -1;
     for (const m of models) {
       if (m[axis] !== value) continue;
       // each axis outweighs all the later ones together, so a change falls on the last axes first
       const kept = axes.reduce((s, a) => s * 2 + (m[a.id] === from[a.id] ? 1 : 0), 0);
-      if (kept > most) { most = kept; best = m; }
+      if (kept > most || (kept === most && best.gone && !m.gone)) { most = kept; best = m; }
     }
     return best;
   }
