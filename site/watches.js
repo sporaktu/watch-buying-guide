@@ -36,6 +36,10 @@ window.WBMFamilies = [
     { watch: 'tudor-royal-36', name: '36 mm' },
     { watch: 'tudor-royal-30', name: '30 mm' },
   ] },
+  { id: 'oyster-perpetual', name: 'Rolex Oyster Perpetual', sizes: [
+    { watch: 'oyster-perpetual-41-opus56', name: '41 mm' },
+    { watch: 'oyster-perpetual-36', name: '36 mm' },
+  ] },
   { id: 'rolex-explorer', name: 'Rolex Explorer', sizes: [
     { watch: 'explorer', name: '36 mm' },
     { watch: 'explorer-40-224270', name: '40 mm' },
@@ -72,6 +76,7 @@ window.WBMWatches = [
   { face: 'Green lacquer double-baton', id: 'oyster-perpetual-124300', name: 'Rolex Oyster Perpetual 41', builtBy: 'Gemini Helium', benchmark: 'op41' },
   { face: 'Champagne sunray, ten diamonds', id: 'datejust-36-126233', name: 'Rolex Datejust 36', builtBy: 'Claude Opus 5.6', benchmark: 'other' },
   { face: 'Green lacquer, paired batons, Opus 5.6', id: 'oyster-perpetual-41-opus56', name: 'Rolex Oyster Perpetual 41 (Claude Opus 5.6 build)', builtBy: 'Claude Opus 5.6', benchmark: 'op41' },
+  { face: 'Black lacquer, paired batons', id: 'oyster-perpetual-36', name: 'Rolex Oyster Perpetual 36', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunray diver', id: 'glashutte-original-seaq', name: 'Glashütte Original SeaQ', builtBy: 'Claude Opus 5.6' },
   { face: 'Meadow lacquer baton', id: 'oyster-perpetual-41-sonnet56', name: 'Rolex Oyster Perpetual 41 (Claude Sonnet 5.6 build)', builtBy: 'Claude Sonnet 5.6', benchmark: 'op41' },
   { face: 'Titanium snowflake diver', id: 'pelagos-39', name: 'Tudor Pelagos 39', builtBy: 'Claude Opus 5.6' },
