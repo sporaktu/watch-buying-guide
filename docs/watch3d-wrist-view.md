@@ -133,7 +133,8 @@ the fit needs to know nothing of the arm.
 
 The 1,986 are the US Army's ANSUR II survey of 2012; the 28 are the InKreate bodies. The hand is not the first one made smaller: its fingers are longer
 for their width, its joints stand out less, the cords and the ulna's bump are lower, the muscles keep under half their height, and the
-hairs are fewer and finer. The nails are short and bare.
+hairs are fewer and finer. The nails are short and bare. The folds
+inside the finger joints are shallower and broader (`folds`): as deep and narrow as his they look like a doll's joints on a slim finger.
 
 It wears two rings, the wedding band next to the hand. The band has 19 round diamonds of 1.5 mm over its top half, 1.6 mm
 apart, held by prongs they share. The engagement ring has one of 6.45 mm, about one carat, in six prongs. The large stone keeps its
