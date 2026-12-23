@@ -175,7 +175,7 @@ export function makeArm(form) {
   const other = form.skin && form.skin({ limb, section, digits, palm, cone, ball, melt }), tuck = form.tuck || [1.6, 0.7];
   /** The distance to the skin of the arm and hand, without the fingers and thumb, which are surfaces of their own. */
   function skinAt(x, y, z) {
-    if (other && x > 24) return other(x, y, z);
+    if (other && x > 0) return other(x, y, z);
     // up to 24 the section is left exactly alone, and what stands on the hand comes in past it a little at a time
     if (x <= 24) return limb(x, y, z);
     const mid = section(x)[5], w = y < mid ? wing(x, z) : 0;
@@ -426,5 +426,5 @@ export function makeArm(form) {
     }
     return out;
   }
-  return { RING, STUMP, UPPER, digits, skinAt, armMesh, bareFinger, bend: rebent, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs };
+  return { size: form.palm.size, RING, STUMP, UPPER, digits, skinAt, armMesh, bareFinger, bend: rebent, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs };
 }

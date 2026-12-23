@@ -49,12 +49,14 @@ function palmAt(x, y) {
 }
 
 /** The skin of an open hand: form.skin of makeArm. */
-export function palmSkin({ limb, section, digits, cone, ball, melt }) {
+export function palmSkin({ limb, section, digits, palm: { size: [L, B, H] }, cone, ball, melt }) {
+  // All of it is drawn on the first arm's hand; another's is so much longer, broader and thicker (its palm.size, as its fingers have it)
+  const far_ = (x) => 24 + (x - 24) * L, own = (x) => 24 + (x - 24) / L, G = (L + B) / 2;
   const T = digits[4], four = digits.slice(0, 4), K = four.map((f) => f.joints[0]);
-  const heads = K.map((k, i) => ball([k[0] - 1.5, k[1], k[2] + 0.2], [15, 10.2 * digits[i].fat, 10.6 * digits[i].fat]));
-  const bones = K.map((k, i) => cone([40, [-13, -4.5, 5, 14][i], 7], [k[0] - 3, k[1], k[2] - 0.3], 11, 10 * digits[i].fat));
+  const heads = K.map((k, i) => ball([k[0] - 1.5, k[1], k[2] + 0.2], [15 * L, 10.2 * digits[i].fat * B, 10.6 * digits[i].fat * H]));
+  const bones = K.map((k, i) => cone([far_(40), [-13, -4.5, 5, 14][i] * B, 7 * H], [k[0] - 3, k[1], k[2] - 0.3], 11 * H, 10 * digits[i].fat * H));
   // the thumb's first bone in its flesh
-  const P = Array.from({ length: 73 }, (_, i) => { const s = i / 72 * (T.knots[1] + 21), c = T.at(s, T.C); return [...c, 10.5 + 3.5 * bell(s - 26, 15) - 5 * (1 - ease(0, 28, s)) - 2.8 * ease(T.knots[1] - 4, T.knots[1] + 21, s)]; });
+  const P = Array.from({ length: 73 }, (_, i) => { const s = i / 72 * (T.knots[1] + 21), c = T.at(s, T.C); return [...c, (10.5 + 3.5 * bell(s / G - 26, 15) - 5 * (1 - ease(0, 28, s / G)) - 2.8 * ease(T.knots[1] - 4, T.knots[1] + 21, s)) * H]; });
   const first = (x, y, z) => {
     let b = 0, best = 1e9; const n = P.length - 1, far = (i) => (x - P[i][0]) ** 2 + (y - P[i][1]) ** 2 + (z - P[i][2]) ** 2;
     for (let i = 0; i <= n; i += 6) { const q = far(i); if (q < best) { best = q; b = i; } }
@@ -62,43 +64,47 @@ export function palmSkin({ limb, section, digits, cone, ball, melt }) {
     let t = 0; if (b > 0 && b < n) { const u = far(b - 1), v = far(b + 1); t = clamp((u - v) / (2 * (u + v - 2 * best)), -0.5, 0.5); best -= (u - v) * t / 4; }
     const c = P[b], e = P[t < 0 ? b - 1 : min(n, b + 1)]; return sqrt(max(0, best)) - (c[3] + (e[3] - c[3]) * (t < 0 ? -t : t));
   };
+  // and the flesh that runs into it from the wrist: without it the hand's edge has a notch there
+  const swell = cone([4, -17 * B, -4 * H], [far_(60), -48 * B, -15.5 * H], 11 * H, 14 * H), into = (d, x, y, z) => { const t = ease(0, 34, x); return t > 0 ? melt(d, swell(x, y, z) + 10 * (1 - t), 20 * t) : d; };
   // the skin between the thumb and the forefinger: a fold hung between their bones
-  const hung = [[14, 52, 8], [28, 66, 7.5], [40, 78, 6.5], [50, 86, 5.5]].map(([s, x, r]) => cone(T.at(s, T.C), [x, K[0][1] + 4, 1], r, r));
+  const hung = [[14, 52, 8], [28, 66, 7.5], [40, 78, 6.5], [50, 86, 5.5]].map(([s, x, r]) => cone(T.at(s * G, T.C), [far_(x), K[0][1] + 4, 1], r * H, r * H));
   const webs = [0, 1, 2].map((i) => { const p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 3.5); }; return cone(p(digits[i], 0.42), p(digits[i + 1], 0.42), 6.6, 6.6); });
   // where the palm ends: on the back at the knuckles, on its own side a good way out along the fingers, at the folds they bend at
   const line = (list) => (y) => { let i = 0; while (i < list.length - 2 && y > list[i + 1][0]) i++; const [a, u] = list[i], [b, v] = list[i + 1]; return u + (v - u) * ease(0, 1, (y - a) / (b - a)); };
-  const back = line([[-60, 96], [-28, 101], [-7.5, 105], [13.5, 99], [31.5, 90], [60, 78]]), front = line([[-46, 112], [-28, 125], [-7.5, 131], [13.5, 124], [31.5, 109], [46, 96]]);
+  const drawn = ([y, x]) => [y * B, far_(x)], back = line([[-60, 96], [-28, 101], [-7.5, 105], [13.5, 99], [31.5, 90], [60, 78]].map(drawn)), front = line([[-46, 112], [-28, 125], [-7.5, 131], [13.5, 124], [31.5, 109], [46, 96]].map(drawn));
   // where it runs into the fingers it takes the height and the slope of their own pads, and covers them
   const pads = four.map((f) => { const s = f.knots[1] * 0.5, c = f.at(s, f.C), u = f.at(s, f.U), r = f.reach(s, 0, -1, true); return [c[1], -(c[2] - u[2] * r), tan(f.bend[0] * D), c[0] - u[0] * r]; });
-  const over = [1, 2, 3].map((j) => line([[-46, pads[0][j]], ...pads.map((q) => [q[0], q[j]]), [46, pads[3][j]]]));
-  const palm = (x, y) => { const p = palmAt(x, y), e = front(y), t = ease(e - 24, e - 4, x); return t > 0 ? p + (over[0](y) + 3.2 + over[1](y) * (x - over[2](y)) - p) * t : p; };
+  const over = [1, 2, 3].map((j) => line([[-46 * B, pads[0][j]], ...pads.map((q) => [q[0], q[j]]), [46 * B, pads[3][j]]]));
+  const palm = (x, y) => { const p = palmAt(own(x), y / B) * H, e = front(y), t = ease(e - 24, e - 4, x); return t > 0 ? p + (over[0](y) + 3.2 + over[1](y) * (x - over[2](y)) - p) * t : p; };
   // worked out once, every millimetre, and read from there: smooth between (its slope too)
-  const X0 = 20, Y0 = -70, W = 130, H = 130, grid = new Float32Array(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) grid[j * W + i] = palm(X0 + i, Y0 + j);
+  const X0 = 20, Y0 = -70, W = 130, N = 130, grid = new Float32Array(W * N); for (let j = 0; j < N; j++) for (let i = 0; i < W; i++) grid[j * W + i] = palm(far_(X0 + i), (Y0 + j) * B);
   const w = (t) => [0.5 * (0.5 - t) ** 2, 0.75 - t * t, 0.5 * (0.5 + t) ** 2], g = (t) => [t - 0.5, -2 * t, t + 0.5];
-  const read = (x, y, out) => { const u = clamp(x - X0, 1, W - 2.001), v = clamp(y - Y0, 1, H - 2.001), i = floor(u + 0.5), j = floor(v + 0.5), a = w(u - i), b = w(v - j), c = g(u - i), d = g(v - j); let p = 0, px = 0, py = 0; for (let n = 0; n < 3; n++) for (let m = 0; m < 3; m++) { const q = grid[(j + n - 1) * W + i + m - 1]; p += q * a[m] * b[n]; px += q * c[m] * b[n]; py += q * a[m] * d[n]; } out[0] = p; out[1] = px; out[2] = py; return out; };
+  const read = (x, y, out) => { const u = clamp(own(x) - X0, 1, W - 2.001), v = clamp(y / B - Y0, 1, N - 2.001), i = floor(u + 0.5), j = floor(v + 0.5), a = w(u - i), b = w(v - j), c = g(u - i), d = g(v - j); let p = 0, px = 0, py = 0; for (let n = 0; n < 3; n++) for (let m = 0; m < 3; m++) { const q = grid[(j + n - 1) * W + i + m - 1]; p += q * a[m] * b[n]; px += q * c[m] * b[n]; py += q * a[m] * d[n]; } out[0] = p; out[1] = px / L; out[2] = py / B; return out; };
   const R = [0, 0, 0];
   return (x, y, z) => {
-    const up = section(x)[4], flat = ease(24, 54, x);
+    if (x <= 24) return into(limb(x, y, z), x, y, z);
+    const up = section(x)[4], at = own(x), flat = ease(24, 54, at);
     // the arm's own form, drawn deeper on the palm's side and there cut off at the palm
     let d = limb(x, y, z < up ? up + (z - up) * (1 - 0.42 * flat) : z); if (d > 45) return d;
     if (flat > 0) { read(x, y, R); const cut = (-R[0] - z) / sqrt(1 + R[1] * R[1] + R[2] * R[2]); d += (-melt(-d, -cut, 27) - d) * flat; }
-    if (x > 70) { const t = ease(8, -5, z); d = -melt(-d, back(y) + (front(y) - back(y)) * t - x, 14 - 5 * t); }
-    const late = 9 * (1 - ease(24, 70, x));
+    if (at > 70) { const t = ease(8, -5, z); d = -melt(-d, back(y) + (front(y) - back(y)) * t - x, 14 - 5 * t); }
+    const late = 9 * (1 - ease(24, 70, at));
     let b = 1e3; for (const m of bones) b = melt(b, m(x, y, z), 9); d = melt(d, b + late, 8);
-    d = melt(d, first(x, y, z) + 12 * (1 - ease(26, 60, x)), 18 * ease(25, 60, x));
+    d = melt(d, first(x, y, z) + 12 * (1 - ease(26, 60, at)), 18 * ease(25, 60, at));
+    d = into(d, x, y, z);
     for (const m of hung) d = melt(d, m(x, y, z) + late, 12);
-    if (x > 44) { const soon = 15 * (1 - ease(44, 70, x)); for (const m of heads) d = melt(d, m(x, y, z) + soon, 9); for (const m of webs) d = melt(d, m(x, y, z) + soon, 7); }
+    if (at > 44) { const soon = 15 * (1 - ease(44, 70, at)); for (const m of heads) d = melt(d, m(x, y, z) + soon, 9); for (const m of webs) d = melt(d, m(x, y, z) + soon, 7); }
     return d;
   };
 }
 
 /** The measures of an arm whose hand lies open, from those of the arm on the wrist. */
 export function open(form) {
-  const { digits, finger } = form.hand, padded = (u) => { let i = 0; while (i < PADS.length - 2 && u > PADS[i + 1][0]) i++; const [a, p] = PADS[i], [b, q] = PADS[i + 1]; return p + (q - p) * clamp((u - a) / (b - a), 0, 1); };
+  const { digits, finger } = form.hand, [L, B, H] = form.palm.size, fine = L > 1 ? 0.95 : 1, padded = (u) => { let i = 0; while (i < PADS.length - 2 && u > PADS[i + 1][0]) i++; const [a, p] = PADS[i], [b, q] = PADS[i + 1]; return p + (q - p) * clamp((u - a) / (b - a), 0, 1); };
   const at = [...new Set([...finger.map((r) => r[0]), ...PADS.map((r) => r[0])])].sort((a, b) => a - b), row = (u) => { let i = 0; while (i < finger.length - 2 && u > finger[i + 1][0]) i++; const a = finger[i], b = finger[i + 1], t = clamp((u - a[0]) / (b[0] - a[0]), 0, 1); return a.map((q, k) => q + (b[k] - q) * t); };
   return { ...form, skin: palmSkin, tuck: [3.4, 1.6], grid: { ...form.grid, step: form.grid.step * 0.84, cell: form.grid.cell * 0.84 }, hand: { ...form.hand, folds: [0.62, 1.9],
-    finger: at.map((u) => { const [, wide, over] = row(u), slim = 1 - 0.13 * ease(0.7, 2.7, u); return [u, wide * slim, over * slim, padded(u) * slim]; }),
-    digits: digits.map((d) => { if (d.thumb) return { ...d, ...THUMB }; const { sink = 0, ...p } = POSE[d.name]; return { ...d, ...p, soft: 2.5, start: [d.start[0], d.start[1], d.start[2] - sink] }; }) } };
+    finger: at.map((u) => { const [, wide, over] = row(u), slim = 1 - 0.13 * ease(0.7, 2.7, u); return [u, wide * slim, over * slim, padded(u) * slim * fine]; }),
+    digits: digits.map((d) => { if (d.thumb) { const [a] = d.line, [b] = THUMB.line; return { ...d, up: THUMB.up, line: THUMB.line.map((q) => q.map((v, j) => a[j] + (v - b[j]) * [L, B, H][j])) }; } const { sink = 0, ...p } = POSE[d.name]; return { ...d, ...p, soft: 2.5, start: [d.start[0], d.start[1], d.start[2] - sink] }; }) } };
 }
 
 // ---- The palm's skin: a map laid flat over the hand, SIZE mm square from x0 and y0.

@@ -77,6 +77,7 @@ function around(far, wide, side) {
  * @param {(s: number) => number[]} built   the line down its middle as it was modelled, [y, u] at s mm from the lug, y counted outwards
  * @param {number} from, length, rigid      where its first joint is, how long it is, and from where on it is one stiff piece (its clasp)
  * @param {number} pitch                    from joint to joint; for a strap, the length it is reckoned in
+ * @param {boolean} links                   whether what is between two joints keeps its shape: links, not a strap
  * @param {{ first, least, most, own, stiff }} bends   first: how far it rises over the case at the lug; how far a joint opens (below 0) and closes, degrees; own: how much of its modelled curve a strap
  *                                          keeps by itself, stiff: how strongly
  * @param {(s: number) => number[]} thick   how far it reaches below and above that line at s, towards the inside and the outside of the loop
@@ -84,21 +85,21 @@ function around(far, wide, side) {
  * @param {(y: number, u: number) => number} far
  * Returns { at(s): [y, u, how far it is turned], line, deep: the deepest it lies in the skin }.
  */
-function hang({ built, from, length, rigid, pitch, bends, thick, back, far }) {
+function hang({ built, from, length, rigid, pitch, whole, links, bends, thick, back, far }) {
   const n = ceil(length), P = Array.from({ length: n + 2 }, (_, i) => built(i)), way = (i) => atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]), W0 = P.slice(0, -1).map((_, i) => way(i)), L = P.slice(0, -1).map((p, i) => hypot(P[i + 1][0] - p[0], P[i + 1][1] - p[1]));
   for (let i = 1; i < W0.length; i++) W0[i] -= 2 * PI * round((W0[i] - W0[i - 1]) / (2 * PI));
   const close = back ? 1 : -1, joints = []; for (let s = from; s < min(rigid, length) - pitch * 0.4 || !joints.length; s += pitch) joints.push(s);
   const K = joints.length, own = joints.map((s) => W0[min(n, round(s + pitch / 2))]), turn = new Float32Array(K);      // how far each stretch is turned from the way it was modelled
   const of = Array.from({ length: n + 1 }, (_, i) => { const f = (i - from) / pitch - 0.5; return [clamp(floor(f), -1, K - 1), clamp(f - floor(f), 0, 1)]; });
-  const angle = (i, t) => { const [k, f] = of[i], a = k < 0 ? 0 : t[k], b = t[min(K - 1, k + 1)]; return k < 0 && i < from ? 0 : a + (b - a) * (i >= rigid ? 1 : f); };
+  const angle = (i, t) => { if (links) return i < from ? 0 : t[min(K - 1, floor((min(i, rigid) - from) / pitch + 1e-6))]; const [k, f] = of[i], a = t[max(0, k)], b = t[min(K - 1, k + 1)]; return k < 0 ? t[0] : a + (b - a) * (i >= rigid ? 1 : f); };
   const line = new Float32Array(3 * (n + 1)), T = Array.from({ length: n + 1 }, (_, i) => thick(i));
-  const trace = (t, k0 = 0) => { let i = k0 ? max(1, floor(joints[k0] - pitch)) : 1; if (i === 1) { line[0] = P[0][0]; line[1] = P[0][1]; line[2] = 0; } for (; i <= n; i++) { const a = angle(i, t), w = W0[i - 1] + a; line[3 * i] = line[3 * i - 3] + L[i - 1] * cos(w); line[3 * i + 1] = line[3 * i - 2] + L[i - 1] * sin(w); line[3 * i + 2] = a; } };
+  const trace = (t, k0 = 0) => { let i = k0 ? max(1, floor(joints[k0] - pitch)) : 1; if (i === 1) { line[0] = P[0][0]; line[1] = P[0][1]; line[2] = whole ? t[0] : 0; } for (; i <= n; i++) { const a = angle(i, t), w = W0[i - 1] + a; line[3 * i] = line[3 * i - 3] + L[i - 1] * cos(w); line[3 * i + 1] = line[3 * i - 2] + L[i - 1] * sin(w); line[3 * i + 2] = a; } };
   let deep = 0;
   const cost = (t, k0) => {
     trace(t, k0); let e = 0; deep = 0;
-    for (let i = 2; i <= n; i += 2) {
+    for (let i = 1; i <= n; i += i < from + pitch ? 1 : 2) {
       const w = W0[min(n, i)] + line[3 * i + 2], [lo, hi] = T[i], m = (lo + hi) / 2, r = (hi - lo) / 2, ny = -close * -sin(w), nu = -close * cos(w);      // out of the loop
-      const y = line[3 * i] + ny * m, u = line[3 * i + 1] + nu * m, d = r - far(y, u); e += u * 0.02; if (d > -0.05) { if (i > 5) deep = max(deep, d); e += 8 * (d + 0.05) ** 2 + 2 * (d + 0.05); }
+      const y = line[3 * i] + ny * m, u = line[3 * i + 1] + nu * m, d = r - far(y, u); e += u * 0.02; if (d > -0.3) { if (i > from - 1) deep = max(deep, d); e += 8 * (d + 0.3) ** 2 + 2 * (d + 0.3); }
     }
     for (let k = 0; k < K; k++) {
       const was = k ? own[k - 1] + t[k - 1] : null, now = own[k] + t[k];
@@ -119,7 +120,7 @@ function hang({ built, from, length, rigid, pitch, bends, thick, back, far }) {
     if (!more) break;
   }
   cost(turn, 0);
-  const at = (s) => { const f = clamp(s, 0, n - 1e-3), i = floor(f), a = f - i, o = 3 * i; return [line[o] + (line[o + 3] - line[o]) * a, line[o + 1] + (line[o + 4] - line[o + 1]) * a, s >= rigid ? line[3 * min(n, ceil(rigid))+ 2] : line[o + 2] + (line[o + 5] - line[o + 2]) * a]; };
+  const at = (s) => { const f = clamp(s, 0, n - 1e-3), i = floor(f), a = f - i, o = 3 * i; return [line[o] + (line[o + 3] - line[o]) * a, line[o + 1] + (line[o + 4] - line[o + 1]) * a, s >= rigid ? line[3 * min(n, ceil(rigid)) + 2] : links ? line[3 * min(n, round(s)) + 2] : line[o + 2] + (line[o + 5] - line[o + 2]) * a]; };
   return { at, line, n, deep, built: P, K };
 }
 

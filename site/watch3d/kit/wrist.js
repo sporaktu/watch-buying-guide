@@ -621,7 +621,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           shut = 0.0; if ( abs( vArm.x ) * girth < ${(SPAN / 2).toFixed(1)} ) shut = texture2D( press, vec2( vArm.x * girth / ${SPAN.toFixed(1)} + 0.5, lay ) ).r;
           #ifdef PALM
             inside = mix( smoothstep( 0.15, -0.35, normalize( vOut ).z ) * smoothstep( 22.0, 50.0, vArm.x ), smoothstep( 2.5, -2.0, vFinger.z ), digit );
-            crease = mix( vec4( 0.50196, 0.50196, 0.35, 0.0 ), texture2D( lines, ( vArm.xy - vec2( ${PALM.x0.toFixed(1)}, ${PALM.y0.toFixed(1)} ) ) / ${PALM.size.toFixed(1)} ), max( inside, smoothstep( 0.15, -0.35, normalize( vOut ).z ) * smoothstep( 4.0, 11.0, vArm.x ) ) * hand );
+            crease = mix( vec4( 0.50196, 0.50196, 0.35, 0.0 ), texture2D( lines, ( vec2( 24.0 + ( vArm.x - 24.0 ) / ${made.size[0].toFixed(3)}, vArm.y / ${made.size[1].toFixed(3)} ) - vec2( ${PALM.x0.toFixed(1)}, ${PALM.y0.toFixed(1)} ) ) / ${PALM.size.toFixed(1)} ), max( inside, smoothstep( 0.15, -0.35, normalize( vOut ).z ) * smoothstep( 4.0, 11.0, vArm.x ) ) * hand );
             shut = texture2D( press, vLay.xy / ${SHEET.wide.toFixed(1)} + 0.5 ).r * smoothstep( -0.1, 0.35, - normalize( vOut ).z ); deep.r *= 1.0 - inside; hue.g *= 1.0 - inside; hue.r *= 1.0 - inside;
           #endif
           float at1 = vFinger.x - 40.0, at2 = vFinger.x - 80.0, top_ = smoothstep( 0.0, 4.0, vFinger.z ) * digit;
