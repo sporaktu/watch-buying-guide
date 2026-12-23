@@ -4,6 +4,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { nomos, town, monoArc } from './lettering.js';
 
 const SIZE = 4096, REACH = 17, STEP = 0.17;       // the canvas's half width in mm; half the width of the seconds dial's soft step [E: detail_2]
@@ -47,15 +48,18 @@ function paint(x, D, ink) {
   monoArc(x, 'MADE IN GERMANY', D.madeR, 180, D.madeCap, { inward: true, span: 2 * D.madeHalf, weight: 0.175 });
 }
 
-export function buildDial({ D, F, renderer, frozen, report }) {
+export async function buildDial({ D, F, renderer, frozen, report }) {
   const group = new THREE.Group(), began = performance.now(); group.name = 'dial';
-  const { c, x } = mmCanvas(SIZE, REACH);
-  x.fillStyle = '#ffffff'; x.fillRect(-REACH, -REACH, 2 * REACH, 2 * REACH);
-  // the sunk floor is a shade greyer than the dial (244 against 247 on front), a little more under the step's upper edge
-  const floor = x.createLinearGradient(-2.2, D.subY + D.subR, 1.2, D.subY - D.subR);
-  floor.addColorStop(0, '#eeeef0'); floor.addColorStop(0.22, '#f6f6f7'); floor.addColorStop(1, '#fafafa');
-  x.fillStyle = floor; x.beginPath(); x.arc(0, D.subY, D.subR, 0, 2 * Math.PI); x.fill();
-  paint(x, D, `#${F.COL.ink.toString(16).padStart(6, '0')}`);
+  const [c] = await kept('nomos-ludwig-38-enamel', 'dial', [], () => {
+    const { c: cv, x } = mmCanvas(SIZE, REACH);
+    x.fillStyle = '#ffffff'; x.fillRect(-REACH, -REACH, 2 * REACH, 2 * REACH);
+    // the sunk floor is a shade greyer than the dial (244 against 247 on front), a little more under the step's upper edge
+    const floor = x.createLinearGradient(-2.2, D.subY + D.subR, 1.2, D.subY - D.subR);
+    floor.addColorStop(0, '#eeeef0'); floor.addColorStop(0.22, '#f6f6f7'); floor.addColorStop(1, '#fafafa');
+    x.fillStyle = floor; x.beginPath(); x.arc(0, D.subY, D.subR, 0, 2 * Math.PI); x.fill();
+    paint(x, D, `#${F.COL.ink.toString(16).padStart(6, '0')}`);
+    return [cv];
+  });
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
   const lacquer = new THREE.MeshPhysicalMaterial({

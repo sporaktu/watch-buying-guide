@@ -11,6 +11,7 @@
 // correctly from behind. Heights h below are therefore measured down from the mid-case (h = -z).
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, lathe, rng } from '../../kit/geo.js';
+import { kept } from '../../kit/kept.js';
 import { D } from './dims.js';
 import { shield } from './emblem.js';
 
@@ -112,62 +113,65 @@ function engraveShield(x, h) {
 // with the kit's own brushing into a colour map and a normal map. The engraving is the same after half a turn, so the
 // maps hold half the disc, cut along the grain, and both halves use them: twice the pixels a millimetre.
 
-function centreMaps(M, renderer) {
+async function centreMaps(M, renderer) {
   const W = Math.min(4096, renderer.capabilities.maxTextureSize), T = W / 2, n = W * T;
   const k = W / (2 * (BACK.ridgeR + 0.2)), margin = 0.14;       // pixels a millimetre; how far the maps run past the cut
-  const sg = Math.sin(BACK.grain * DEG), cg = Math.cos(BACK.grain * DEG);
+  const [colPic, nrmPic, inkedPic] = await kept('black-bay-58-gmt', 'back', [W], () => {
+    const sg = Math.sin(BACK.grain * DEG), cg = Math.cos(BACK.grain * DEG);
 
-  const c = document.createElement('canvas');
-  c.width = W; c.height = T;
-  const x = c.getContext('2d', { willReadFrequently: true });   // in software: large fills can come out blank on a card
-  // Millimetres on the back (x right, y up, seen from behind) to pixels: u along the grain, v across it, row 0 lowest.
-  x.setTransform(k * sg, -k * cg, k * cg, k * sg, W / 2, k * margin);
-  x.fillStyle = x.strokeStyle = '#fff'; x.lineJoin = 'round';
-  x.lineWidth = BACK.lineW; x.beginPath(); x.arc(0, 0, D.backInnerR, 0, TAU); x.stroke();
-  const at = (deg, r, draw) => { x.save(); x.rotate(-deg * DEG); x.translate(0, r); draw(); x.restore(); };
-  for (const turn of [0, 180]) {
-    for (const [ch, a0, a1] of LETTERS) at((a0 + a1) / 2 + turn, BACK.textR, () => {
-      const [w, draw] = GLYPH[ch];
-      x.scale((a1 - a0) * DEG * BACK.textR / w, BACK.cap); x.translate(-w / 2, -0.5); draw(x);
-    });
-    x.lineWidth = BACK.shieldLine;
-    for (const deg of SHIELDS) at(deg + turn, BACK.shieldR, () => engraveShield(x, BACK.shieldH));
-  }
-
-  // Two passes of a box blur each way, then eased: 0 on the surface, 1 on a cut's floor.
-  const px = x.getImageData(0, 0, W, T).data, R = Math.max(1, Math.round(0.016 * k));
-  let a = new Float32Array(n), b = new Float32Array(n), inked = 0;
-  for (let i = 0; i < n; i++) { a[i] = px[i * 4] / 255; inked += a[i]; }
-  const blur = (from, to, lines, len, line, step) => {
-    for (let l = 0; l < lines; l++) {
-      const o = l * line, get = i => from[o + Math.min(len - 1, Math.max(0, i)) * step];
-      let sum = 0;
-      for (let i = -R; i <= R; i++) sum += get(i);
-      for (let i = 0; i < len; i++) { to[o + i * step] = sum / (2 * R + 1); sum += get(i + R + 1) - get(i - R); }
+    const c = document.createElement('canvas');
+    c.width = W; c.height = T;
+    const x = c.getContext('2d', { willReadFrequently: true });   // in software: large fills can come out blank on a card
+    // Millimetres on the back (x right, y up, seen from behind) to pixels: u along the grain, v across it, row 0 lowest.
+    x.setTransform(k * sg, -k * cg, k * cg, k * sg, W / 2, k * margin);
+    x.fillStyle = x.strokeStyle = '#fff'; x.lineJoin = 'round';
+    x.lineWidth = BACK.lineW; x.beginPath(); x.arc(0, 0, D.backInnerR, 0, TAU); x.stroke();
+    const at = (deg, r, draw) => { x.save(); x.rotate(-deg * DEG); x.translate(0, r); draw(); x.restore(); };
+    for (const turn of [0, 180]) {
+      for (const [ch, a0, a1] of LETTERS) at((a0 + a1) / 2 + turn, BACK.textR, () => {
+        const [w, draw] = GLYPH[ch];
+        x.scale((a1 - a0) * DEG * BACK.textR / w, BACK.cap); x.translate(-w / 2, -0.5); draw(x);
+      });
+      x.lineWidth = BACK.shieldLine;
+      for (const deg of SHIELDS) at(deg + turn, BACK.shieldR, () => engraveShield(x, BACK.shieldH));
     }
-  };
-  for (let pass = 0; pass < 2; pass++) { blur(a, b, T, W, W, 1); blur(b, a, W, T, 1, W); }
-  for (let i = 0; i < n; i++) a[i] = a[i] * a[i] * (3 - 2 * a[i]);
 
-  // The kit's brushing, read at the scale the satin finish uses it: BRUSH_TILE mm a tile, U along the grain.
-  const bn = M.brushN.image, bc = M.brushC.image.data, bs = bn.width, step = bs / (BRUSH_TILE * k), strength = M.satin.normalScale.x;
-  const nrm = new Uint8Array(n * 4), col = new Uint8Array(n * 4), cut = BACK.cutDepth * k / 2;
-  for (let j = 0; j < T; j++) {
-    const ty = j * step, j0 = (ty | 0) % bs, j1 = (j0 + 1) % bs, fy = ty % 1, up = Math.min(T - 1, j + 1) * W, dn = Math.max(0, j - 1) * W;
-    for (let i = 0; i < W; i++) {
-      const tx = i * step, i0 = (tx | 0) % bs, i1 = (i0 + 1) % bs, fx = tx % 1, o = j * W + i, q = o * 4;
-      const p0 = (j0 * bs + i0) * 4, p1 = (j0 * bs + i1) * 4, p2 = (j1 * bs + i0) * 4, p3 = (j1 * bs + i1) * 4;
-      const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
-      const mix = (d, e) => d[p0 + e] * w0 + d[p1 + e] * w1 + d[p2 + e] * w2 + d[p3 + e] * w3;
-      const m = a[o], fade = strength * (1 - 0.7 * m) / (mix(bn.data, 2) / 127.5 - 1);     // a cut's floor is not brushed
-      const sx = (mix(bn.data, 0) / 127.5 - 1) * fade + cut * (a[i < W - 1 ? o + 1 : o] - a[i > 0 ? o - 1 : o]);
-      const sy = (mix(bn.data, 1) / 127.5 - 1) * fade + cut * (a[up + i] - a[dn + i]);
-      const l = Math.hypot(sx, sy, 1);
-      nrm[q] = (sx / l * 0.5 + 0.5) * 255; nrm[q + 1] = (sy / l * 0.5 + 0.5) * 255; nrm[q + 2] = (1 / l * 0.5 + 0.5) * 255;
-      col[q] = col[q + 1] = col[q + 2] = Math.min(255, mix(bc, 0) * (1 + 0.6 * m * (1 - m) - 0.36 * m * m));   // light edge, dark floor
-      nrm[q + 3] = col[q + 3] = 255;
+    // Two passes of a box blur each way, then eased: 0 on the surface, 1 on a cut's floor.
+    const px = x.getImageData(0, 0, W, T).data, R = Math.max(1, Math.round(0.016 * k));
+    let a = new Float32Array(n), b = new Float32Array(n), inked = 0;
+    for (let i = 0; i < n; i++) { a[i] = px[i * 4] / 255; inked += a[i]; }
+    const blur = (from, to, lines, len, line, step) => {
+      for (let l = 0; l < lines; l++) {
+        const o = l * line, get = i => from[o + Math.min(len - 1, Math.max(0, i)) * step];
+        let sum = 0;
+        for (let i = -R; i <= R; i++) sum += get(i);
+        for (let i = 0; i < len; i++) { to[o + i * step] = sum / (2 * R + 1); sum += get(i + R + 1) - get(i - R); }
+      }
+    };
+    for (let pass = 0; pass < 2; pass++) { blur(a, b, T, W, W, 1); blur(b, a, W, T, 1, W); }
+    for (let i = 0; i < n; i++) a[i] = a[i] * a[i] * (3 - 2 * a[i]);
+
+    // The kit's brushing, read at the scale the satin finish uses it: BRUSH_TILE mm a tile, U along the grain.
+    const bn = M.brushN.image, bc = M.brushC.image.data, bs = bn.width, step = bs / (BRUSH_TILE * k), strength = M.satin.normalScale.x;
+    const nrm = new Uint8Array(n * 4), col = new Uint8Array(n * 4), cut = BACK.cutDepth * k / 2;
+    for (let j = 0; j < T; j++) {
+      const ty = j * step, j0 = (ty | 0) % bs, j1 = (j0 + 1) % bs, fy = ty % 1, up = Math.min(T - 1, j + 1) * W, dn = Math.max(0, j - 1) * W;
+      for (let i = 0; i < W; i++) {
+        const tx = i * step, i0 = (tx | 0) % bs, i1 = (i0 + 1) % bs, fx = tx % 1, o = j * W + i, q = o * 4;
+        const p0 = (j0 * bs + i0) * 4, p1 = (j0 * bs + i1) * 4, p2 = (j1 * bs + i0) * 4, p3 = (j1 * bs + i1) * 4;
+        const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
+        const mix = (d, e) => d[p0 + e] * w0 + d[p1 + e] * w1 + d[p2 + e] * w2 + d[p3 + e] * w3;
+        const m = a[o], fade = strength * (1 - 0.7 * m) / (mix(bn.data, 2) / 127.5 - 1);     // a cut's floor is not brushed
+        const sx = (mix(bn.data, 0) / 127.5 - 1) * fade + cut * (a[i < W - 1 ? o + 1 : o] - a[i > 0 ? o - 1 : o]);
+        const sy = (mix(bn.data, 1) / 127.5 - 1) * fade + cut * (a[up + i] - a[dn + i]);
+        const l = Math.hypot(sx, sy, 1);
+        nrm[q] = (sx / l * 0.5 + 0.5) * 255; nrm[q + 1] = (sy / l * 0.5 + 0.5) * 255; nrm[q + 2] = (1 / l * 0.5 + 0.5) * 255;
+        col[q] = col[q + 1] = col[q + 2] = Math.min(255, mix(bc, 0) * (1 + 0.6 * m * (1 - m) - 0.36 * m * m));   // light edge, dark floor
+        nrm[q + 3] = col[q + 3] = 255;
+      }
     }
-  }
+    return [{ data: col, width: W, height: T }, { data: nrm, width: W, height: T }, { data: new Float32Array([inked / n]), width: 1, height: 1 }];
+  });
   const tex = (data, srgb) => {
     const t = new THREE.DataTexture(data, W, T, THREE.RGBAFormat);
     t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
@@ -175,7 +179,7 @@ function centreMaps(M, renderer) {
     return t;
   };
   const uv = (u, v) => [0.5 + u * k / W, (v + margin) * k / T];   // u along the grain, v across it, mm
-  return { map: tex(col, true), normalMap: tex(nrm, false), uv, k, size: [W, T], inked: inked / n };
+  return { map: tex(colPic.data, true), normalMap: tex(nrmPic.data, false), uv, k, size: [W, T], inked: inkedPic.data[0] };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -258,7 +262,7 @@ export async function buildBack({ M, renderer, report }) {
   group.add(face);
   const top = -D.backZ, edge = D.backR, step = -D.backStepZ;
 
-  const maps = centreMaps(M, renderer);
+  const maps = await centreMaps(M, renderer);
   const plate = M.satin.clone();
   plate.name = 'case back centre';
   plate.map = maps.map; plate.normalMap = maps.normalMap;

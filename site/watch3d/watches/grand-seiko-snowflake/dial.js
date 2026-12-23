@@ -7,6 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, roundPoly, bevelPlate, merge, xform } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { D, smoothRun } from './dims.js';
 import { GS_DIAL, NAME, markShapes, plainText, plainArc, plainWidth } from './letters.js';
 import { facets, plain } from './facet.js';
@@ -87,23 +88,26 @@ function plateGeo(swell, holes) {
   return g;
 }
 
-function snowMaps(renderer) {
-  const h = snowHeights(N, HALF), swell = soften(h, N, 7), wide = soften(h, N, 22), d = 2 * HALF / N;
-  const normal = new Uint8Array(N * N * 4), sky = new Uint8Array(N * N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const k = j * N + i, i0 = i ? k - 1 : k, i1 = i < N - 1 ? k + 1 : k, j0 = j ? k - N : k, j1 = j < N - 1 ? k + N : k;
-    const gx = -(h[i1] - h[i0]) / (2 * d) * SNOW_SLOPE, gy = -(h[j1] - h[j0]) / (2 * d) * SNOW_SLOPE, l = 1 / Math.sqrt(1 + gx * gx + gy * gy);
-    normal[k * 4] = 127.5 + 127.5 * gx * l; normal[k * 4 + 1] = 127.5 + 127.5 * gy * l; normal[k * 4 + 2] = 127.5 + 127.5 * l; normal[k * 4 + 3] = 255;
-    // how open the hollow is: against its near and its wider surroundings
-    sky[k] = 255 * Math.min(1, Math.max(0.3, 1 - 16 * Math.max(0, swell[k] - h[k]) - 9 * Math.max(0, wide[k] - swell[k])));
-  }
+async function snowMaps(renderer) {
+  const [normalPic, skyPic, swellPic, print] = await kept('grand-seiko-snowflake', 'dial', [], () => {
+    const h = snowHeights(N, HALF), swell = soften(h, N, 7), wide = soften(h, N, 22), d = 2 * HALF / N;
+    const normal = new Uint8Array(N * N * 4), sky = new Uint8Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i, i0 = i ? k - 1 : k, i1 = i < N - 1 ? k + 1 : k, j0 = j ? k - N : k, j1 = j < N - 1 ? k + N : k;
+      const gx = -(h[i1] - h[i0]) / (2 * d) * SNOW_SLOPE, gy = -(h[j1] - h[j0]) / (2 * d) * SNOW_SLOPE, l = 1 / Math.sqrt(1 + gx * gx + gy * gy);
+      normal[k * 4] = 127.5 + 127.5 * gx * l; normal[k * 4 + 1] = 127.5 + 127.5 * gy * l; normal[k * 4 + 2] = 127.5 + 127.5 * l; normal[k * 4 + 3] = 255;
+      // how open the hollow is: against its near and its wider surroundings
+      sky[k] = 255 * Math.min(1, Math.max(0.3, 1 - 16 * Math.max(0, swell[k] - h[k]) - 9 * Math.max(0, wide[k] - swell[k])));
+    }
+    return [{ data: normal, width: N, height: N }, { data: sky, width: N, height: N }, { data: swell, width: N, height: N }, printCanvas()];
+  });
   const tex = (data, format) => {
     const t = new THREE.DataTexture(data, N, N, format);
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
     t.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1; t.unpackAlignment = 1; t.needsUpdate = true;
     return t;
   };
-  return { normal: tex(normal, THREE.RGBAFormat), sky: tex(sky, THREE.RedFormat), swell };
+  return { normal: tex(normalPic.data, THREE.RGBAFormat), sky: tex(skyPic.data, THREE.RedFormat), swell: swellPic.data, print };
 }
 
 /** Everything printed flat on the snow: the minute track, SPRING DRIVE and the line at the lower edge. */
@@ -266,14 +270,14 @@ function white(m, uSnow, uCase) {
   m.customProgramCacheKey = () => 'snowflake white';
 }
 
-export function buildDial({ F, renderer, report }) {
+export async function buildDial({ F, renderer, report }) {
   const group = new THREE.Group(), out = [];
   group.name = 'dial';
   const add = (geo, mat, name, { cast = false, receive = true } = {}) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = receive; group.add(m); return m; };
 
   const fan = fanOutline(), fanIn = fanOutline(-0.13), [hx0, hx1, hh] = D.dateHole;
   const windowHole = [[hx0 - 0.12, -hh - 0.12], [hx1 + 0.12, -hh - 0.12], [hx1 + 0.12, hh + 0.12], [hx0 - 0.12, hh + 0.12]];
-  const maps = snowMaps(renderer), map = new THREE.CanvasTexture(printCanvas());
+  const maps = await snowMaps(renderer), map = new THREE.CanvasTexture(maps.print);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
   // silver plating under thin clear lacquer: white, with a broad soft shine that the grain breaks up
   const snow = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.71, 0.71, 0.71), normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.46, metalness: 0.4, specularIntensity: 1 });

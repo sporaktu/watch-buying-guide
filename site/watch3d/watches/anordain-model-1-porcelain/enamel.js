@@ -24,8 +24,8 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, rng } from '../../kit/geo.js';
 
-/** A tiling map of gentle waves: slopes in r and g, height in b. waves: [[cycles from, cycles to, rms slope]...] per tile. */
-export function waveMap(size, mm, waves, seed = 7) {
+/** Raw half-float slope/height bytes of gentle waves, for waveMap() or kept(). */
+export function waveData(size, mm, waves, seed = 7) {
   const rand = rng(seed), data = new Uint16Array(size * size * 4), H = new Float32Array(size * size * 3), half = THREE.DataUtils.toHalfFloat;
   for (const [from, to, slope] of waves) {
     const n = 26, list = [];
@@ -42,8 +42,10 @@ export function waveMap(size, mm, waves, seed = 7) {
     }
   }
   for (let k = 0; k < size * size; k++) { for (let c = 0; c < 3; c++) data[k * 4 + c] = half(H[k * 3 + c]); data[k * 4 + 3] = half(1); }
-  return slopes(data, size);
+  return data;
 }
+/** A tiling map of gentle waves: slopes in r and g, height in b. waves: [[cycles from, cycles to, rms slope]...] per tile. */
+export function waveMap(size, mm, waves, seed = 7) { return slopes(waveData(size, mm, waves, seed), size); }
 /** A texture of such a map from half-float data. */
 export function slopes(data, size) {
   const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.HalfFloatType);
@@ -52,8 +54,8 @@ export function slopes(data, size) {
   return t;
 }
 
-/** The print's height as a map of its own: the cover at half the size, smoothed so that its slope has no steps. */
-function moundOf(art, mm, sigma) {
+/** The print's height bytes at half size, smoothed so that its slope has no steps. */
+export function moundData(art, mm, sigma) {
   const n = art.width / 2, small = document.createElement('canvas');
   small.width = small.height = n;
   const g = small.getContext('2d', { willReadFrequently: true });
@@ -72,10 +74,14 @@ function moundOf(art, mm, sigma) {
     for (let i = -R; i <= R; i++) { const k = y + i; if (k >= 0 && k < n) b[k * n + x] += c * W[i + R]; }
   }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[(n - 1 - y) * n + x] = Math.min(255, b[y * n + x] * k2 + 0.5);   // a data texture's rows run upward
+  return { data: out, width: n, height: n };
+}
+export function moundTex(out, n) {
   const t = new THREE.DataTexture(out, n, n, THREE.RedFormat, THREE.UnsignedByteType);
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
   return t;
 }
+function moundOf(art, mm, sigma) { const { data, width } = moundData(art, mm, sigma); return moundTex(data, width); }
 
 const DECLARE = `
   varying vec3 vAt, vEye, vUp;
@@ -137,7 +143,7 @@ export function makeEnamel(spec) {
   const { R, hole, top, thick, absorb, base, peel, art, artR, print } = spec, own = [];
   const map = new THREE.CanvasTexture(art);
   map.colorSpace = THREE.NoColorSpace; map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter; map.anisotropy = 8; own.push(map);
-  const mound = moundOf(art, 2 * artR, print.edge); own.push(mound);
+  const mound = spec.mound || moundOf(art, 2 * artR, print.edge); own.push(mound);
   const lin = (c) => new THREE.Color(c), v3 = (a) => new THREE.Vector3(...a);
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: base.metal ? 1 : 0, roughness: base.roughness, clearcoat: 1, clearcoatRoughness: 0.03 });
   const uniforms = {

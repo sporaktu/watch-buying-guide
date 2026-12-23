@@ -28,4 +28,4 @@ const look = {
   strap: { width: 20, end: 18 },
 };
 
-export const build = (given) => assemble({ D: makeDims(LARGE), look, models, dial: ['dial', () => import('./dial.js'), 'buildDial'] }, given);
+export const build = (given) => assemble({ id: about.id, D: makeDims(LARGE), look, models, dial: ['dial', () => import('./dial.js'), 'buildDial'] }, given);
