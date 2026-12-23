@@ -29,11 +29,19 @@ const DIGITS = [
 // The two rings side by side, the wedding band nearer the hand: widths and the gap in true millimetres.
 const WED = 2.2, ENG = 1.8, GAP = 0.08, HALF = (WED + ENG + GAP) / 2 * K;
 
+// Lightly toned: the same muscles as his (wrist-arm.js says what each number is), broader, softer and less than half as high.
+const MUSCLES = [
+  [-90, -215, -400, -86, 4, 20, 7], [-75, -195, -310, -6, 30, 24, 4], [-115, -200, -290, -46, 6, 10, -2.3],
+  [-62, -190, -310, 172, 206, 36, 5.6], [-105, -205, -285, 104, 113, 12, -2.4], [-105, -225, -310, -122, -94, 14, -2.8],
+  [-215, -300, -385, -64, -64, 30, -2.6], [-262, -292, -324, 118, 118, 16, 5.5], [-264, -292, -320, 206, 206, 15, 3], [-262, -290, -320, 50, 50, 14, -2.2],
+  [-318, -418, -560, -64, -64, 33, 11.5], [-335, -445, -640, 72, 60, 25, 7], [-335, -470, -650, 160, 168, 26, 7],
+  [-312, -385, -480, 114, 114, 16, -4], [-335, -420, -560, 20, 12, 13, -4.4], [-335, -430, -570, -142, -136, 14, -4.4],
+].map(([a, b, c, t0, t1, wide, high]) => [a, b, c, t0, t1, wide * 1.15, high * 0.46]);
+
 export const WOMAN = {
   last: -880,      // on the smallest wrist an upper arm of the first one's length ended within a wide picture
   along: ALONG,
-  // lightly toned: his muscles, broader, softer and less than half as high
-  muscles: MAN.muscles.map(([a, b, c, t0, t1, wide, high]) => [a, b, c, t0, t1, wide * 1.15, high * 0.46]),
+  muscles: MUSCLES,
   hand: { digits: DIGITS, finger: FINGER, thumb: THUMB, band: { at: 0.665, flat: HALF + 0.5, swell: HALF + 2.1, loose: 0.24, half: HALF, near: [12, 16.5] }, folds: [0.6, 1.7] },
   palm: { size: [LONG, BROAD, THICK], bone: 0.96, ball: 0.98, wing: 25, web: 6.6, end: MAN.palm.end.map(([y, x]) => [y * BROAD, out(x)]), cords: [0.22, 0.34, 0.3, 0.18, 0.2], ulna: 1.1 },
   grid: { to: 158, step: 2.5, cell: 2.5, y: [-90, 74], z: [-64, 58] },

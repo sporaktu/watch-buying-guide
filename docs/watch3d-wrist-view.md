@@ -157,16 +157,20 @@ the skin's soft light hides them otherwise. They follow the real courses: the lo
 side comes over the outside of the elbow and runs out into the wrist, the flexors lie underneath, the biceps is on the side the
 elbow bends to and the triceps' two heads opposite, with the flat of its tendon between them.
 
-| Girth, in wrists | Before | Now | 28 scanned men |
-|---|---|---|---|
-| Fullest part of the forearm | 1.47 | 1.58 | 1.67 |
-| Elbow | 1.46 | 1.56 | 1.62 |
-| Fullest part of the biceps | 1.59 | 1.76 | about 1.9 |
+The upper arm is set by its owner's own: 368 mm (14.5 in) round at its fullest on the 193 mm wrist. The forearm and the elbow grew
+in step, about 5% each, or it would look like a ball on a stick. One row of `MUSCLES` goes all the way round: the flesh that fills
+the arm from the middle of the forearm up.
 
-The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them is in the site. Their wrists are mostly
-thinner than 193 mm, and a thick wrist goes with a lower number, so ours stays under theirs. The whole arm scales with the
-wrist, so the numbers are the same at every size. No muscle comes nearer the watch than x = -60, and between -28 and 24 the
-section is still exactly the one bracelets are fitted to.
+| Girth on the 193 mm wrist | Before | Now | In wrists | 28 scanned men, in wrists |
+|---|---|---|---|---|
+| Fullest part of the forearm | 305 mm | 321 mm | 1.66 | 1.67 |
+| Elbow | 297 mm | 313 mm | 1.62 | 1.62 |
+| Fullest part of the biceps | 339 mm | 368 mm | 1.91 | about 1.9 |
+
+These are measured on the triangles, cut square to the arm's middle line. The whole arm scales with the wrist, so the upper arm is
+305 mm on a wrist of 160 and 410 on one of 215. The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them
+is in the site. No muscle comes nearer the watch than x = -60, and between -28 and 24 the section is still exactly the one
+bracelets are fitted to. The feminine arm has a table of its own in `wrist-woman.js`, so a change here does not reach it.
 
 ### The end of the arm
 
