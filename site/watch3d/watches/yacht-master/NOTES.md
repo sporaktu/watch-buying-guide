@@ -66,7 +66,7 @@ now follows Rolex's, left side, to 0.02 mm on average and 0.04 at most (`flankX(
 flank's top edge is 0.42 inside the outline, not 0.7, for the band Rolex's picture shows beside the polished top.
 
 - The gold 126655 is another case: on Rolex's front its bezel hides it. It keeps the outline it was built with, as `metals` in `dims.js`.
-- On the crown side Rolex's lugs are up to 0.4 mm narrower than on the other at |y| 12 to 16. The model is the same on both sides.
+- On the crown side Rolex's lugs are up to 0.5 mm narrower than on the other at |y| 12 to 16. The model is the same on both sides.
 - The 37 and the 42 need no such change: on Rolex's fronts of all seven the bezel hides the case at 9 o'clock, as it does here.
 
 ## What is wrong and was kept
