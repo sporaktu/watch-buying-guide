@@ -1,5 +1,14 @@
 [
  {
+  "id": 215,
+  "date": "2026-12-23",
+  "title": "On a phone, a watch's versions are there when the page opens",
+  "notes": [
+   "On phones and tablets the dials, metals and bracelets of a watch now stand under its name from the start, with the watch above them, its reference and its price in sight. Each row moves sideways. Close it and it stays closed for the visit.",
+   "Configure now comes before Wrist settings in the line of controls. When only one of them fits, Wrist settings goes under More."
+  ]
+ },
+ {
   "id": 213,
   "date": "2026-12-22",
   "title": "Zoom goes to the dial on the wrist",
