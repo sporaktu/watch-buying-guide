@@ -42,7 +42,10 @@ function makeSteel(M, rooms) {
   const flat = cut(0xe4e2de, 0.40, 0.36);     // [R] the bezel's flats, neutral grey from 208 to 237 all round, never burnt out
   const rib = cut(0xe4e6e8, 0.27, 0.03);
   rib.vertexColors = true;
-  return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: brightSteel(M.polishedAO, rooms), facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08) };
+  // [E] the slim bracelet rows: flat mirrors, which saw nothing but the dark of the display case from below and went black
+  const rows = brightSteel(M.polishedAO, rooms);
+  rows.emissive.set(0xffffff); rows.emissiveIntensity = 0.09;
+  return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: rows, facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08) };
 }
 
 /** The blue of the light blue dials' markers and hands: polished metal under a deep blue coat. Only a face wears it. */
