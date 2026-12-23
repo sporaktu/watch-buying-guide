@@ -29,9 +29,10 @@ export const axes = [
 ];
 
 const of = (ref, material, bezel, bracelet, dial = 'black') => ({ ref, material, bezel, bracelet, dial });
+// gone: Rolex no longer lists it (kit/options.js: a choice that has to move goes to one still sold first).
 export const models = [
-  of('126710BLRO-0001', 'steel', 'blro', 'jubilee'),
-  of('126710BLRO-0002', 'steel', 'blro', 'oyster'),
+  { ...of('126710BLRO-0001', 'steel', 'blro', 'jubilee'), gone: true },
+  { ...of('126710BLRO-0002', 'steel', 'blro', 'oyster'), gone: true },
   of('126710BLNR-0002', 'steel', 'blnr', 'jubilee'),
   of('126710BLNR-0003', 'steel', 'blnr', 'oyster'),
   of('126710GRNR-0003', 'steel', 'grnr', 'jubilee'),
