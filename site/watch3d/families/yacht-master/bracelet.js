@@ -17,7 +17,7 @@
 // moved to its screw, and merged with the others of its finish: one geometry a finish for a half, drawn twice (the
 // second half is the first turned half a turn about Z). So the links are not separate objects; the pose is baked.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, lathe, merge, rng } from '../../kit/geo.js';
+import { BRUSH_TILE, DEG, lathe, merge, rng } from '../../kit/geo.js';
 import { OYSTER, linkSizes, smooth, occl, roundCorners, densify, insetPoly2 as insetPoly, polyGap, piece, domeAt, sideHair, sideBright as brightSide } from '../../kit/link.js';
 import { checkBand, knuckleLink, linkBends, placeLink } from '../../kit/knuckle.js';
 import band from './band.js';
@@ -112,6 +112,29 @@ export default (size) => {
   /** A kit geometry made fit to merge with the prisms: no index, no colours. */
   function plain(g) { const o = g.index ? g.toNonIndexed() : g; o.deleteAttribute('color'); return o; }
 
+  /**
+   * Brushed side faces (titanium). The kit runs a side's grain round the link's outline, which no mirror shows and satin shows as a
+   * ring; the real ones are brushed straight along the link. s0: the link's distance along the chain. The face gets vertices of
+   * its own, so that no triangle has two directions.
+   */
+  function straightGrain(g, s0) {
+    const A = g.attributes, idx = g.index.array, flat = (k) => Math.abs(A.normal.getX(k)) > 0.8;
+    const list = Object.fromEntries(Object.keys(A).map(n => [n, Array.from(A[n].array)])), own = new Map();
+    const copy = (k) => {
+      if (!own.has(k)) {
+        own.set(k, list.position.length / 3);
+        for (const n of Object.keys(A)) if (n !== 'uv') list[n].push(...A[n].array.slice(k * A[n].itemSize, (k + 1) * A[n].itemSize));
+        list.uv.push((s0 + A.position.getY(k)) / BRUSH_TILE, A.position.getZ(k) / BRUSH_TILE);
+      }
+      return own.get(k);
+    };
+    const out = [];
+    for (let i = 0; i < idx.length; i += 3) { const t = [idx[i], idx[i + 1], idx[i + 2]]; out.push(...(t.every(flat) ? t.map(copy) : t)); }
+    for (const n of Object.keys(A)) g.setAttribute(n, new THREE.Float32BufferAttribute(list[n], A[n].itemSize));
+    g.setIndex(out);
+    return g;
+  }
+
   const boxYZ = (y0, y1, z0, z1) => [[y0, z0], [y1, z0], [y1, z1], [y0, z1]];
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -136,9 +159,9 @@ export default (size) => {
 
   /**
    * Geometry of link k (screw k to screw k + 1) in its own frame, by finish. s0 is screw k's distance along the chain,
-   * `last` the number of links.
+   * `last` the number of links; brushedSides, whether the bracelet's sides are brushed and not polished.
    */
-  function linkGeometry(k, s0, prof, last, rand) {
+  function linkGeometry(k, s0, prof, last, rand, brushedSides = false) {
     const at = (y) => rowsAt(bandWidth(s0 + y));
     const out = { brushed: [], polished: [], centre: [], centreUnder: [], dark: [] };
     const hair = (y, side) => { const r = at(y); return side * (r[1].x1 + r[2].x0) / 2; };
@@ -153,7 +176,7 @@ export default (size) => {
       });
       out[outer ? ROW_FINISH[i] : 'centre'].push(...g.skin);
       out[outer ? 'brushed' : 'centreUnder'].push(...g.under);
-      out[outer ? 'polished' : 'centre'].push(...g.polished);
+      out[outer ? 'polished' : 'centre'].push(...(outer && brushedSides ? g.polished.map(o => straightGrain(o, s0)) : g.polished));
       // screws: on the links nearest the clasp, each in the middle of its link's round end
       if (outer && k >= last - SCREW_LINKS && k > 0) {
         const face = (side < 0 ? at(0)[i].x0 : at(0)[i].x1) + side * (domeAt(g.G, side, 0, 0, bright.dome) + 0.012);
@@ -290,7 +313,7 @@ export default (size) => {
     const profs = linkProfiles(L, E.turn0);
     const parts = endLink(E);
     for (let k = 0; k < N; k++) {
-      const g = linkGeometry(k, L.s[k], profs[k], N, rand);
+      const g = linkGeometry(k, L.s[k], profs[k], N, rand, !!F.case.sides);
       for (const f of Object.keys(parts)) for (const one of g[f]) parts[f].push(place(one, k));
     }
 
