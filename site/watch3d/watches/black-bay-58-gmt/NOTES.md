@@ -24,7 +24,8 @@ Nothing in the reference: every detail the task gave was right.
 
 Lead: Claude Opus 5.6 (research, dimensions, the bracelet's loop, finishes, emblems, assembly, all fixes). Part files:
 Claude Opus 5.6 builders, no more than three at a time. Searches and downloads: Claude Haiku runners.
-About two hours and a quarter from start to the first submission on 21 December 2026, then one review round.
+About two hours and a quarter from start to the first submission on 21 December 2026, then one review round. The two other
+bands were added on 22 December 2026 by one Claude Opus 5.6 builder in about an hour.
 
 ## Straps
 
@@ -144,7 +145,8 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 
 ## Light
 
-Unchanged. The display-case light (`?display=1`) came to the site after this watch was tuned; nothing was set for it.
+Unchanged for the head and the three-link bracelet: the display-case light (`?display=1`) came to the site after they were tuned.
+Only the polished cover of the five-link's clasp is set for it ("Tricks").
 
 ## Estimates
 
@@ -189,12 +191,12 @@ No source gives these; they were chosen to look right against the pictures. In t
 
 ## Measures
 
-Triangles count the shadow pass.
+Triangles count the shadow pass. 3,144 lines of code in 19 files here, and 1,007 in the four shared ones in `families/tudor/`.
 
 | Version | Triangles | Draw calls | Textures |
 |---|---|---|---|
 | M7939G1A0NRU-0001, three-link | 627,322 | 155 | 19 |
-| M7939G1A0NRU-0002, rubber | 456,730 | 139 | 20 |
+| M7939G1A0NRU-0002, rubber | 457,958 | 141 | 20 |
 | M7939G1A0NRU-0003, five-link | 778,942 | 310 | 19 |
 
 A change of band takes 0.1 to 0.2 s. The first version by part:
@@ -221,7 +223,7 @@ All on one machine: headless Chromium, NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES
 | Six views by day, strict | exit 0, no warning, no console message |
 | Six views at night, strict | exit 0; only the markers, the hands and the seconds disc glow |
 | Dimensions (`checkDims`) | no failure; a crystal set 0.3 too high was reported, then put back |
-| Six views in the display case (`display=1`), strict | exit 0; the dial stays readable, and no part needed a sparkle tag |
+| Six views in the display case (`display=1`), strict | exit 0; the dial stays readable, and no part of the first version needed a sparkle tag |
 | Bracelet loop (`tools/watch3d-loopcheck.mjs`) | pass: 13 links, seam level, largest joint 36.3 degrees; the trials `head12=11` and `head6=20` fail |
 | Bezel with real pointer events | one click on from 3 o'clock, one click back from 9, a drag of 45 degrees turns it 45, a drag on the insert turns the whole watch |
 | Live clock, no held time | hour, minute and 24-hour hand and the date agree with the machine's clock |
@@ -233,11 +235,12 @@ The two bands added on 22 December 2026, through the render queue (NVIDIA GeForc
 
 | Check | Result |
 |---|---|
-| The first version, nine pictures against those from before | no pixel differs by more than 1 of 255, also after changing to another band and back |
+| The first version, nine pictures against those from before | no pixel differs by more than 1 of 255; three views again after changing to another band and back |
 | The Black Bay Chrono, whose links are now shared, nine pictures | the same; its bracelet and clasp shapes are identical number for number |
-| Loops | five-link 178.9 mm, largest joint 17.8 degrees; rubber 169.5 mm, 4.2 degrees for each millimetre; no failure |
+| Loops | five-link 178.9 mm, largest joint 17.8 degrees; rubber 173.5 mm, 3.9 degrees for each millimetre; the three clasps hang within 0.1 mm of each other; no failure |
+| The site's page | each reference opens with its own line and price; the picker changes the band; `?parts=` works; a phone's width |
 | Wrists of 160, 193 and 215 mm, each new band | both are lengthened by whole links or lengths; lugs, clasp and undersides looked at |
-| Display case, night, light quality | no black steel; nothing on the bands glows; at light quality the back's engraving warns that it is coarse, which has nothing to do with the bands |
+| Display case, night, light quality | no black steel; nothing on the bands glows; at light quality the back's engraving warns that it is coarse, as it did before |
 
 Close-up cameras besides the page's six views, as azimuth, elevation, distance, then the point looked at (x, y, z):
 dial 0,0,40,0,0,7 · print 0,0,30,0,5.4,7.4 · date 0,0,30,10,0,7.4 · hand stack 40,62,30,0,0,8 · numerals
@@ -253,5 +256,6 @@ ratios, and 5 to 16 levels (of 255) darker in red.
 ## Not checked
 
 - Firefox, Safari, a phone, and the frame rate.
-- The inside of the steel bracelet's clasp, against a picture of that clasp.
+- The inside of the clasps part by part: they were only looked at beside Tudor's picture of the open five-link clasp.
+- The bezel with a pointer again since the bands can be changed; its code was not touched.
 - The number of bezel clicks and of bezel teeth, against the maker.

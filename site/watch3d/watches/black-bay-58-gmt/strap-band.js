@@ -10,13 +10,13 @@ import { claspArc } from './band.js';
 
 export const STRAP = {
   pitch: 1,             // the line is solved in steps of this
-  segments: 66,         // [E] length of a half, lug to the clasp's pin: about as long round as the three-link bracelet
+  segments: 68,         // [E] length of a half, lug to the clasp's pin: 4 longer round than the three-link bracelet, so that the clasp hangs as deep
   straight: 9,          // [E] its last stretch is straight, over the clasp's folded blades
   head: 18.75,          // [R] half the clasp, pin to pin: its cover is 2 longer than the three-link bracelet's
   headTurn: 11.7 * DEG, // [E] the clasp is curved: it meets the strap at this angle
   pin0: [D.lugTipY - 0.03, -1.25],   // [E] (y, z): the wings then end level with the lugs' tips
   heading0: -56 * DEG,  // [E] from the slope of the centre band between the lugs in the wrist pictures
-  peak: 0.78, spread: 0.3, base: 0.25,    // [E] the wrist's shape
+  peak: 0.82, spread: 0.34, base: 0.25,    // [E] the wrist's shape
   thick: [[0, 2.8], [30, 2.7], [99, 2.7]],                                      // [E]
   width: [[0, 19.7], [1.9, 19.3], [4, 19], [6.6, 18.4], [8.7, 17.9], [10.75, 17.4], [12.8, 17], [15.9, 16.4], [19.1, 16.05], [22.2, 15.88], [25, 15.8], [99, 15.8]],   // [R]
   band: 8.86,           // [R] the raised centre band

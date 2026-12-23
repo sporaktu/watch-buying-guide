@@ -1,4 +1,4 @@
-// The three versions Tudor sells of this watch (its own pages, read 2026-12-22; research in NOTES.md). Only what holds it on the
+// The three versions Tudor sells of this watch (its product pages, as the Internet Archive saved them in August and September 2026). Only what holds it on the
 // wrist differs: the head, the dial and the bezel are the same. The first is the one shown until another is chosen.
 export const axes = [
   { id: 'band', name: 'Bracelet or strap', choices: [
