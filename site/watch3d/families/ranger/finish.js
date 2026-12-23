@@ -15,7 +15,7 @@ export const RANGER_COLORS = {
   handLume: '#f7e7d0',        // [R] 247 231 208: a touch lighter than the dial
   dotLume: '#e2d2ba',         // [R] 224 208 185: the twelve dots are a little darker than the dial round them
   // The black dial: paints that come out as Tudor's fronts show them, 33 33 33, 241 235 193 and 247 244 214 (set on rendered pictures).
-  blackDial: '#2e2c2a',
+  blackDial: '#2d2c2c',
   blackInk: '#cdc6a4',
   blackLume: '#d3cfb3',
   blackHandLume: '#d6c9b4',   // the hands' fill is a warmer cream than the numerals: 245 231 207 on both sizes

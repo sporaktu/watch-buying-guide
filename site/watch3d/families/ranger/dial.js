@@ -30,7 +30,7 @@ export default (size) => {
     black: {
       paint: RANGER_COLORS.blackDial, ink: RANGER_COLORS.blackInk, grain: 44, base: 'rgb(90,215,0)', print: 'rgb(200,170,0)', bump: 0.5, sheen: 0.3,
       edge: ['0,0,0', [[0, 0], [0.55, 0.02], [0.72, 0.1], [0.88, 0.25], [1, 0.45]]],
-      track: [D.trackR0, own('dial', 'BLACK_R1', 15.17), 0.09], bars: 0.42, pen: 0.87, mottle: 0.2, glow: RANGER_COLORS.blackLume,
+      track: [D.trackR0, own('dial', 'BLACK_R1', 15.17), 0.09], bars: 0.42, pen: 0.87, mottle: 0.18, glow: RANGER_COLORS.blackLume,
       rehaut: { steel: [[0, '#181818'], [0.36, '#0e0e0e'], [0.5, '#6a6a6a'], [1, '#747474']], marks: '236,226,180', strength: 0.3 },
       lines: own('dial', 'BLACK_PRINT', { RANGER: { ...PRINT.RANGER, cy: -6.85 } }),   // on the 39 RANGER stands 0.28 higher than on the Dune dial
     },
@@ -80,13 +80,13 @@ export default (size) => {
     const { c, x, k } = canvas(COLOUR_SIZE);
     x.fillStyle = dial.paint;
     x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
-    if (dial.mottle) {   // the grain of the black paint, about 0.05 mm across, light and dark specks alike
+    if (dial.mottle) {   // the grain of the black paint, about 0.05 mm across, light specks as strong as dark ones, so that it does not lift the paint
       const t = document.createElement('canvas'), n = 512; t.width = t.height = n;
       const y = t.getContext('2d', { willReadFrequently: true }), img = y.createImageData(n, n), rnd = rng(79930), raw = Float32Array.from({ length: n * n }, () => rnd() - 0.5);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         let s = 0;
         for (let v = 0; v < 6; v++) for (let u = 0; u < 6; u++) s += raw[((j + v) % n) * n + (i + u) % n];
-        const o = (j * n + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = s > 0 ? 255 : 0; img.data[o + 3] = Math.min(255, Math.abs(s) / 6 * dial.mottle * 255 * 2);
+        const o = (j * n + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = s > 0 ? 100 : 0; img.data[o + 3] = Math.min(255, Math.abs(s) / 6 * dial.mottle * 255 * 2);
       }
       y.putImageData(img, 0, 0);
       x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, COLOUR_SIZE, COLOUR_SIZE); x.restore();
