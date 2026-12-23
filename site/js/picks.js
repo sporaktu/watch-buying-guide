@@ -1,5 +1,5 @@
 // The picks page: the cards, their filter, and their pages.
-import { $, esc, SITE_BASE } from './util.js';
+import { $, esc, quietFocus, SITE_BASE } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
@@ -68,7 +68,7 @@ PICKS.forEach(tagPick);
 PICKS.forEach(p => { p.row = PICK_ROW[p.brandKey] || p.brandKey; });
 
 const SIZE = 12;          // cards to a page
-let pf = 'all', pages = {a: 1, b: 1}, on = false;
+let pf = 'all', pages = {a: 1, b: 1}, on = false, end = null;   // end: what is under the list (pager.js)
 try { pf = localStorage.getItem('wbm-pf') || 'all'; } catch(e) {}
 if (!PF.some(([k]) => k === pf)) pf = 'all';
 // The picks the filter keeps, in the order they are shown: the core picks, then the ones worth stretching for.
@@ -77,9 +77,9 @@ export function list(){
   return l.filter(p => p.tier !== 'step-up').concat(l.filter(p => p.tier === 'step-up'));
 }
 export const params = () => ({f: pf === 'all' ? '' : pf, page: pageText(pages)});
-// A page link always names its page, so the link to page 1 shows page 1 rather than keeping the pages shown now.
+// A link always names its pages, so the one to page 1 shows page 1 rather than keeping the pages shown now.
 const href = page => urlOf('picks', {f: pf === 'all' ? '' : pf, page});
-// grow: "Show more" added a page at the end, so only its cards are added, and the ones above stay as the reader left them
+// grow: a page was added at the end, so only its cards are added, and the ones above stay as the reader left them
 // (a "Where to buy" opened, a photo loaded).
 function draw(grow){
   grow = grow === true;
@@ -100,9 +100,8 @@ function draw(grow){
   }
   $('stepHead').hidden = !$('stepGrid').children.length;
   $('pickEmpty').hidden = !!all.length;
-  const box = $('pickPager');
-  if (box) pager(box, {total: all.length, size: SIZE, pages, href, noun: 'picks'});
-  document.dispatchEvent(new Event('wbm-picks'));
+  end.draw(all.length, grow);
+  document.dispatchEvent(new Event(grow ? 'wbm-grown' : 'wbm-picks'));
 }
 const card$ = key => document.querySelector(`#picks .card[data-key="${CSS.escape(key)}"]`);
 
@@ -117,16 +116,9 @@ export function init(){
     try { localStorage.setItem('wbm-pf', pf); } catch(e) {}
     draw(); setAddress('picks', params());
   });
-  // "Show more" adds the next page under the cards shown, and the keyboard moves to the first new card.
-  const box = $('pickPager');
-  if (box) box.addEventListener('click', e => {
-    if (!e.target.closest('[data-more]')) return;
-    const first = pages.b * SIZE;
-    pages = {a: pages.a, b: pages.b + 1};
-    draw(true); setAddress('picks', params());
-    const c = card$(list()[first].key);
-    if (c) { c.tabIndex = -1; c.addEventListener('blur', () => c.removeAttribute('tabindex'), {once: true}); c.focus({preventScroll: true}); }
-  });
+  end = pager($('pickPager'), {above: $('pickGrid'), size: SIZE, noun: 'picks', href, run: () => pages,
+    more(){ pages = {a: pages.a, b: pages.b + 1}; draw(true); setAddress('picks', params()); },
+    focus(){ const p = list()[(pages.b - 1) * SIZE], c = p && card$(p.key); if (c) quietFocus(c); }});
   if (windows) document.addEventListener('click', e => {
     const z = e.target.closest('.zoom[data-pick]'); if (!z) return;
     const p = PICKS.find(q => q.key === z.dataset.pick); if (!p) return;
@@ -137,12 +129,14 @@ export function init(){
   draw();
   $('foot').textContent = FOOT;
 }
-// Show what an address says (/picks/?f=chrono&page=2). A filter the buttons don't have is All.
+// Show what an address says (/picks/?f=chrono&page=1-2). It is done when every page the address names is there. A filter the buttons don't have is All.
 export function apply(q){
   const f = q.get('f') || 'all';
   pf = PF.some(([k]) => k === f) ? f : 'all';
-  pages = readPage(q.get('page'));
+  const {a, b} = readPage(q.get('page'));
+  pages = {a, b: a};
   draw();
+  return end.fill(b);
 }
 // Show one pick's card: the filter goes back to All if it hides the pick, and the page with the card is shown. Returns the card.
 export function show(p){

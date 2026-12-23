@@ -62,4 +62,10 @@
   }
   go();
   addEventListener('hashchange', go);
+
+  // The home page keeps the 3D watch's room from the start (.soon, style.css). An address that asks for a flat dial says so
+  // already, as watch3d.js reads it, so the room goes now and not when the last script has run: less of the page moves.
+  const stage = document.getElementById('dialStage'), q = new URLSearchParams(location.search);
+  const flat = q.get('full') !== '1' && !q.has('compare') && !location.pathname.startsWith(BASE + 'watch/') && (q.has('dial') || q.get('gl') === '0');
+  if (stage && flat) stage.classList.remove('soon');
 })();

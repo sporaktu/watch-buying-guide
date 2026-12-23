@@ -103,6 +103,7 @@ window.WBMWatches = [
   { face: 'Black octagon, day pointer and display', id: 'casio-ga2100', name: 'Casio G-Shock GA-2100-1A1', builtBy: 'Claude Opus 5.6' },
   { face: 'All gold, grooved dial, four bolts', id: 'timex-q-marbella-gold', name: 'Timex Q Marbella 34 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Dark blue sunray, slim lit batons', id: 'tissot-prx-40-quartz', name: 'Tissot PRX 40 Quartz', builtBy: 'Claude Opus 5.6' },
+  { face: 'Black cushion chronograph, teal ring', id: 'brew-metric', name: 'Brew Metric', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
