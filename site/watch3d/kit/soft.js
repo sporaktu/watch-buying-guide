@@ -9,7 +9,7 @@ const BLUR = /blur\(\s*([\d.]+)px\s*\)/;
 
 /**
  * Makes a canvas's context x blur only where it draws; call it once, right after getContext, and draw as usual. The
- * picture is the same but for a few levels in 255 on the edges of curves. Path points are followed through whatever
+ * picture is the same but for the smoothing of some curved edges, by a pixel's worth. Path points are followed through whatever
  * transform is set. A path made with a method not listed here (arcTo, roundRect), a fill of a Path2D, and a shadow are
  * drawn the slow way. Browsers without ctx.filter draw as they did.
  */
