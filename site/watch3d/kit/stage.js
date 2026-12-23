@@ -1227,7 +1227,7 @@ export async function mount(container, options = {}) {
       // Where the picker goes: down the right side ('right'), under the reference, when that leaves the watch BETWEEN of the
       // height between it and the controls; or above the controls ('above') on a screen wider than tall that has the room;
       // otherwise in their place ('instead'). Upright, its height is held while it is open and the watch is framed above it.
-      const ROOM = 740, BETWEEN = 0.55;
+      const ROOM = 740, BETWEEN = 0.5;
       const placeOf = () => {
         const side = sideLayout(true);
         return side && side.frame.w >= BETWEEN * height ? 'right' : side && height >= ROOM ? 'above' : 'instead';
