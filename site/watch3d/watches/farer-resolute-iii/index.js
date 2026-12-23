@@ -87,8 +87,21 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
     }
   };
 
+  const wear = async (id) => {
+    const g = new THREE.Group();
+    g.name = `strap: ${id}`;
+    const worn = { id, group: g, parts: {}, own: { warnings: [] } };
+    const F2 = { ...F, ...leatherFinish(id) };
+    await make(STRAP_PARTS, { M, F: F2, renderer, frozen, report: worn.own, look: id }, worn, worn.own.warnings);
+    return worn;
+  };
+  const known = (id) => about.straps.some(s => s.id === id);
   const head = { group, parts: {} };
-  await make(PARTS, { M, F, renderer, frozen, report }, head, report.warnings);
+  // Build the strap alongside the head so the strap's worker strips overlap the head's parts; add order stays head then strap.
+  const [, firstWorn] = await Promise.all([
+    make(PARTS, { M, F, renderer, frozen, report }, head, report.warnings),
+    wear(known(strap) ? strap : about.straps[0].id),
+  ]);
   const built = head.parts;
   const headWarnings = report.warnings.slice();
   const headEntries = Object.keys(report);
@@ -115,14 +128,6 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
       }
     });
   };
-  const wear = async (id) => {
-    const g = new THREE.Group();
-    g.name = `strap: ${id}`;
-    const worn = { id, group: g, parts: {}, own: { warnings: [] } };
-    const F2 = { ...F, ...leatherFinish(id) };
-    await make(STRAP_PARTS, { M, F: F2, renderer, frozen, report: worn.own, look: id }, worn, worn.own.warnings);
-    return worn;
-  };
   // The strap's entries in the report replace the last one's; the head's stay.
   const account = (worn) => {
     for (const key of Object.keys(report)) if (!headEntries.includes(key)) delete report[key];
@@ -132,8 +137,7 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
     report.strapWorn = worn.id;
     report.parts = [...Object.keys(built), ...Object.keys(worn.parts)];
   };
-  const known = (id) => about.straps.some(s => s.id === id);
-  let worn = await wear(known(strap) ? strap : about.straps[0].id);
+  let worn = firstWorn;
   group.add(worn.group);
   account(worn);
   let asked = 0, disposed = false;
