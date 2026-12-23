@@ -34,7 +34,7 @@ The four stops are at the top right of the picture. The scene, the arm, the size
 are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
 closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
-dragging, zoom, night, full screen, another strap and another watch all work. Zoom stops at 52 cm, as it does off the wrist.
+dragging, zoom, night, full screen, another strap and another watch all work. Zoom out stops at 52 cm, as it does off the wrist.
 The turn has one limit, towards the fingertips' end: see The end of the arm. Choosing one of the watch's own views takes it
 off.
 
@@ -45,6 +45,16 @@ one the same case is 19% of a 3:2 picture. `far`, the Room stop, steps back and
 looks along the arm, to show the room, the elbow and the start of the upper arm. Each stop has its own lens
 (`tall` and `wide` in `STOPS`): on a narrow screen the lens widens and the camera stays where it is, so the watch keeps its share
 of the width.
+
+**Every zoom goes to the middle of the dial**, from every stop and after any drag: a pinch, the wheel wherever the pointer is,
+the buttons and the keys. The camera keeps its direction. As it comes in, the point it looks at slides from the stop's own point
+(on the forearm for the Room stop, 14 cm from the dial) to the middle of the dial, and the lens from the stop's to one lens for
+all, `CLOSE`. The dial's place in the picture moves evenly to the middle. All the way in the dial fills 92% of the picture's
+shorter side (`FILLS`), from 2 dial widths away in a narrow picture to 2.6 in a wide one (62 to 80 mm for a 31 mm dial). Zooming out runs the same way back to the stop's framing. On a
+phone the picture is the part of the window the page gives the stage, so its middle is that part's. The work is in `zoomed()` in
+`wrist.js`, called from `guard()` in `stage.js`; it looks only at how far the camera is, so a new way to zoom needs nothing more.
+The dial is found by name: the widest part named `dial...`. After a drag to beneath the arm the camera is turned round the arm to
+stay out of it on the way in, and zooming out does not turn it back.
 
 ## The files
 
@@ -259,6 +269,7 @@ wrist needs beyond what was built; `how`, whether that was made up by `links`, b
 - A clasp or buckle that is named so, by its group or its meshes: it is told by that name.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
 - Nothing that moves a bracelet's corners in `tick`.
+- A dial whose part, or the group it is in, has a name that begins with `dial`: every zoom goes to its middle.
 - A strap with soft pads or cushions under it: the attribute `give` on its shape, as `kit/oysterflex.js` makes it.
 
 ## Light, day and dusk
