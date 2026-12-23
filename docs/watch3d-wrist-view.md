@@ -280,7 +280,7 @@ garden ahead (y), the ochre earthen wall on the right, and paper screens and a s
 there for the steel, and so are the ceiling's boards of aged cedar between the dark joists.
 
 **Dark rooms and steel.** The first ceiling was nearly black, as such ceilings are, and it turned the sides of every polished bezel
-black. So in the map the steel mirrors, and only there, nothing indoors is darker than `LEAST`, and colours are calmer, or the ochre
+black. So in the map the steel mirrors, and only there, nothing is darker than `LEAST`, and colours are calmer, or the ochre
 wall gilds a steel bezel. The picture of the room is not touched by it. A new scene should be checked the same way: every polished
 face in it against the same face in the beach home.
 
