@@ -14,7 +14,7 @@
 // from 12. up 'z': the watch lies on its back, dial up, so thickness is height; az 0 looks from 6, 90 from 3.
 import { join } from './load.js';
 import * as THREE from '../vendor/three.module.js';
-import { makeEnvironment } from './env.js';
+import { makeEnvironment, roomFor } from './env.js';
 import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
@@ -79,11 +79,12 @@ export async function makeBench(canvas, options) {
   const deaf = Object.create(renderer, { domElement: { value: document.createElement('canvas') } });
 
   const scene = new THREE.Scene(), root = new THREE.Group();
-  const dayRoom = scene.environment = makeEnvironment(renderer, quality.room);
+  const room = roomFor(renderer, quality);
+  const dayRoom = scene.environment = makeEnvironment(renderer, room);
   scene.add(root);
   const camera = new THREE.PerspectiveCamera(4, 1, FAR - DEPTH, FAR + DEPTH);
   const { lamps, kitLight } = makeLamps(scene, Math.min(2048, quality.shadow || 2048));
-  const night = makeNight({ renderer, scene, camera, lamps }), display = makeDisplay({ renderer, scene, room: quality.room });
+  const night = makeNight({ renderer, scene, camera, lamps }), display = makeDisplay({ renderer, scene, room });
   display.allowGlare(options.glare !== false && quality.glare);
   const M = makeMaterials(renderer);
   clearGlass(M);
