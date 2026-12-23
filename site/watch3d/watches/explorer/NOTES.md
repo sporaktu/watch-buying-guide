@@ -40,6 +40,13 @@ on the Datejust, so they stay put when the watch turns. The bracelet is the thre
 the 124273's gold centre links are polished on top as well. The clasp is the folding Oysterlock with its safety catch and coronet. It
 does not open, and the Easylink extension is not drawn.
 
+## Polished flanks in the display case
+
+The display case's room is nearly black between its lamps, and the tall flat flank below the crown mirrored only that: 32 of 255, with the
+sides of the links and the clasp at 39 to 49. Rolex's side view has them pale. There, and only there, this steel keeps a dim copy of the room
+it mirrors in the studio, under the lamps (`site/watch3d/families/explorer/caselight.js`): 103 below the crown, 135 above it, 105 to 111 on the
+bracelet's sides. The studio light, night and the wrist view are as they were. The Datejust shares these parts and does not have this.
+
 ## Behaviour and lume
 
 Eight beats a second (calibre 3230). No date, and the crown is screwed down, so nothing on the watch is worked by the reader. The lume is
