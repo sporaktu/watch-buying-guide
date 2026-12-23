@@ -1,10 +1,10 @@
 // The eight diamonds that stand in the round markers' places: a round collet with four small claws, and the stone in it. Loaded only
 // with a version that has them. The stone is the Datejust's (families/datejust/diamonds.js), scaled; the collet is this watch's own.
-// Everything that comes from the Datejust is asked for here and nowhere else.
+// Everything that comes from the Datejust is asked for here and nowhere else; the light on small faces is the kit's (kit/gems.js).
 import { DEG, TAU, bevelPlate, merge, xform } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
 import datejustDiamonds from '../../families/datejust/diamonds.js';
-import { relief } from '../../families/datejust/relief.js';
+import { relief } from '../../kit/gems.js';
 import { D } from './dims.js';
 
 // [R] Tudor's fronts of the six versions with stones, 18.9 px a mm, against the dots' 1.2 on the same picture. Heights [E].
@@ -42,4 +42,4 @@ export function stones(z) {
   return merge(HOURS.map((h) => xform(diamonds.roundStone(COLLET.stone), { rz: (h * 0.37 % 1) * TAU, t: [...polar(D.dotR, h * 30), z + COLLET.girdle] })));
 }
 
-export const stoneMaterial = (M) => diamonds.stoneMaterial(M, relief);
+export const stoneMaterial = (M) => diamonds.stoneMaterial(M);

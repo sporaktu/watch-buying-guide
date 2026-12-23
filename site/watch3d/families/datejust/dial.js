@@ -10,7 +10,9 @@ import { mmCanvas, onCircle } from '../../kit/type.js';
 import { coronetSolid, drawCoronet } from './coronet.js';
 import { faceOf } from './faces.js';
 import { PRINT, WHITE } from './finish.js';
-import { relief } from './relief.js';
+import { relief } from '../../kit/gems.js';
+import { PEARL_SHINE, pearlTexture } from '../../kit/pearl.js';
+import { DAY, LAMP, SENT, sent, seenPlate, sunrayGround } from '../rolex-sunray.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -606,59 +608,17 @@ export default (size) => {
     return m;
   }
 
-  // The other dials. Their colours are Rolex's own, read off its pictures, so the shader is told what must be seen and works back from it:
-  // through the stage's tone curve (three's Neutral) and through the light that falls on a matt white dial by day, DAY.
-  const DAY = '1.630';                      // [R] that light, from the white dial with numerals and the middle of the ombré one, which agree within 1%
-  // The lamp the brushed dials mirror stands at the upper left, so the pale fans run to 1:30 and to 7:30 as on Rolex's fronts, which are seen from 6.2
-  // degrees under square on. It stands near: that bends both fans toward it (`bend`), leaves its own side of the dial lighter (`side`) and lays a weak
-  // glare there (`glare`), all three counted at the dial's edge. Half of a fan's light is its narrow core, five times as steep as the rest (`core`).
-  // One set of figures for all 19 brushed dials, fitted to about 8,500 spots on the fronts [R].
-  const LAMP = 'vec3( -0.5236, 0.6896, 0.5 )';
-  const NEAR = { bend: 0.24, side: 0.2, glare: 0.12, core: 5 };
+  // The other dials show the colours of Rolex's own pictures (rolex-sunray.js).
   // The bezel's edge throws a shadow on the dial, a sickle from 10 to 1 on Rolex's fronts: `r` the edge, `high` over the dial, `key` the way to the
   // light [R, off nine fronts: the shadow's edge is a circle of 17.55 set 4.05 off the middle]. In it a brushed dial keeps 0.2 of its light, a
   // lacquered one 0.62 and the print 0.45. The approved white dial was made without it and stays so.
   const RIM = size.own('dial', 'RIM', { r: 17.55, high: 3, key: 'vec3( -0.3135, 0.740, 0.595 )', brushed: 0.2, lacquer: 0.62, ink: 0.45 });
-  const STROKE = { lean: 0.04, tone: 0.32 }; // [E] how much one stroke of the brushing turns from the next, and differs in tone
   const OMBRE = size.own('dial', 'OMBRE', [4.5, 8.6, 13.8]);           // [R] the green is even out to the first radius, half way at the second, black from the third
   const OMBRE_LOW = size.own('dial', 'OMBRE_LOW', 0.33);                   // [R] its middle lies this much under the dial's, mm
 
-  /** The light that has to leave a surface for the screen to show a linear colour: three's Neutral tone curve turned back. White is out of reach, it stops at 247 of 255. */
-  const SENT = `vec3 sent( vec3 c ) {
-    float top = max( c.r, max( c.g, c.b ) );
-    if ( top > 0.76 ) {
-      float seen = min( top, 0.93 ), peak = 0.0576 / ( 1.0 - seen ) + 0.52, grey = 1.0 - 1.0 / ( 0.15 * ( peak - seen ) + 1.0 );
-      c = max( ( c * seen / top - seen * grey ) / ( 1.0 - grey ), 0.0 ) * peak / seen;
-    }
-    float low = min( c.r, min( c.g, c.b ) );
-    return c + ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 );
-  }`;
-  /** The same for a colour named here. */
-  function sent(hex) {
-    let c = new THREE.Color(hex).toArray();
-    const top = Math.max(...c);
-    if (top > 0.76) {
-      const seen = Math.min(top, 0.93), peak = 0.0576 / (1 - seen) + 0.52, grey = 1 - 1 / (0.15 * (peak - seen) + 1);
-      c = c.map((v) => Math.max((v * seen / top - seen * grey) / (1 - grey), 0) * peak / seen);
-    }
-    const low = Math.min(...c), add = low < 0.04 ? Math.sqrt(low / 6.25) - low : 0.04;
-    return new THREE.Color(...c.map((v) => v + add));
-  }
-
-  // The ground's colour, as it is seen, at a point `at` of the dial (mm; `ray` is the way there from the middle), seen from `eye` under `lamp`, all along
-  // the dial's axes. Sunray: the dial is brushed in rays, and a groove mirrors a lamp when it lies square to the way half between lamp and
-  // eye. So there are two pale fans, across that way, and they swing round as the watch turns. Their width does not grow as the lamp
-  // comes to stand in the mirror, where a real dial would flash white all over. The eye is taken from the dial's centre: Rolex's pictures are shot
-  // from afar, and from close by the way to it would bend both fans once more.
+  // The ground's colour, as it is seen, at a point `at` of the dial: what groundAt() is given, and the sunray one, is told in rolex-sunray.js.
   const GROUND = {
-    sunray: `uniform vec3 uDark; uniform vec3 uPale; uniform float uFan;
-    vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
-      vec2 lean = normalize( eye + lamp ).xy;
-      float out_ = min( length( at ) / ${D.dialR.toFixed(2)}, 1.0 ), toward = dot( lean, ray ) / max( length( lean ), 0.12 ), across = toward - ${NEAR.bend.toFixed(3)} * out_;
-      float square_ = pow( max( 1e-5, 1.0 - across * across ), uFan ), fan = 0.5 * square_ + 0.5 * pow( square_, ${NEAR.core.toFixed(1)} );
-      fan += ${NEAR.glare.toFixed(3)} * out_ * pow( max( toward, 0.0 ), 2.0 );
-      return mix( uDark, uPale, fan ) * ( 1.0 + ${NEAR.side.toFixed(3)} * out_ * toward );
-    }`,
+    sunray: sunrayGround(D.dialR),
     ombre: `uniform vec3 uGround; uniform vec3 uHalf; uniform vec3 uEdge;
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
       float far = length( at + vec2( 0.0, ${OMBRE_LOW.toFixed(2)} ) );
@@ -669,57 +629,16 @@ export default (size) => {
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) { return uGround; }`,
     // Mother-of-pearl: pearlMap()'s clouds, each lighting up and dying down on its own as the light and the eye move over it.
     pearl: `uniform vec3 uGround; uniform sampler2D uPearl;
+    ${PEARL_SHINE}
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
       vec3 p = texture2D( uPearl, at / ${(2 * HALF).toFixed(4)} + 0.5 ).rgb;
       vec2 lean = normalize( eye + lamp ).xy;
-      float shine = sin( 31.0 * p.r + 19.0 * p.g + 11.0 * lean.x + 7.0 * lean.y );
-      return uGround * ( 2.0 * p ) * ( 1.0 + 0.09 * shine );
+      return uGround * ( 2.0 * p ) * pearlShine( p, lean );
     }`,
   };
 
-  /**
-   * Mother-of-pearl as data, drawn once with a fixed seed: soft clouds of white with faint grey, pink and green, flat along the shell's growth.
-   * Half grey is the ground's own colour; the shares are read by eye off 126234-0019 [E].
-   */
   let pearl = null;
-  function pearlMap() {
-    if (pearl) return pearl;
-    const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
-    const x = c.getContext('2d');
-    let seed = 126234;
-    const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    x.fillStyle = 'rgb(128,128,128)'; x.fillRect(0, 0, S, S);
-    const TINTS = [[152, 151, 148], [146, 147, 145], [111, 113, 110], [147, 124, 122], [110, 140, 118], [114, 128, 146], [136, 135, 122]];
-    for (const [count, size_, alpha] of [[70, 200, 0.5], [260, 85, 0.26], [350, 40, 0.1]]) for (let i = 0; i < count; i++) {
-      const [r, g, b] = TINTS[Math.floor(next() * TINTS.length)], w = size_ * (0.5 + next());
-      x.save(); x.translate(next() * S, next() * S); x.rotate(-0.35 + 0.5 * (next() - 0.5)); x.scale(1, 0.45);
-      // a scallop: thickest at its upper edge, which stays crisp, and fading below
-      const fade = x.createRadialGradient(0, w * 0.45, w * 0.1, 0, w * 0.2, w);
-      fade.addColorStop(0, `rgba(${r},${g},${b},0)`); fade.addColorStop(0.68, `rgba(${r},${g},${b},${alpha})`); fade.addColorStop(1, `rgba(${r},${g},${b},0)`);
-      x.fillStyle = fade; x.beginPath(); x.arc(0, w * 0.2, w, 0, TAU); x.fill();
-      x.restore();
-    }
-    pearl = new THREE.CanvasTexture(c);
-    pearl.colorSpace = THREE.NoColorSpace;
-    return pearl;
-  }
-  // The strokes of the brushing, three sizes of them: as wide at the edge as in the middle (their number doubles outward, one count fading into
-  // the next) and a mm or two long, each starting where it likes. Strokes finer than a screen dot fade out.
-  const BRUSHED = `
-  float chance( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 43.7 ); }
-  float stroke( float id, float level, float far, float longer ) {
-    float s = far / longer + 7.0 * chance( vec2( id, level * 31.0 + longer ) ), i = floor( s );
-    return mix( chance( vec2( id + 0.5, i + level * 57.0 ) ), chance( vec2( id + 0.5, i + 1.0 + level * 57.0 ) ), smoothstep( 0.0, 1.0, s - i ) ) - 0.5;
-  }
-  float strokes( float turn, float far, float wide, float longer, float dot_ ) {
-    float level = log2( max( far, 0.4 ) * 6.2832 / wide ), low = floor( level ), up = level - low, sum = 0.0;
-    for ( int u = 0; u < 2; u ++ ) {
-      float at = low + float( u ), n = floor( exp2( at ) + 0.5 ), p = turn * n, i = floor( p );
-      sum += mix( stroke( mod( i, n ), at, far, longer ), stroke( mod( i + 1.0, n ), at, far, longer ), smoothstep( 0.0, 1.0, p - i ) ) * ( u == 0 ? 1.0 - up : up );
-    }
-    return sum * ( 1.0 - smoothstep( 0.45, 1.3, dot_ / wide ) );
-  }`;
-
+  const pearlMap = () => (pearl ??= pearlTexture());     // the shell's clouds (kit/pearl.js)
   /** A face's ground for the shaders: its name, its GLSL and the colours that go with it. */
   function groundOf(face) {
     const uniforms = { uInk: { value: sent(face.print) } };
@@ -730,48 +649,15 @@ export default (size) => {
     return { name: `${face.finish} ${face.within ? 'within' : ''}`, uniforms, glsl: `uniform vec3 uInk;\n${face.finish === 'pearl' ? 'uniform vec3 uFrame;\n' : ''}${SENT}\n${GROUND[face.finish]}\n` };
   }
 
-  /** The plate of any dial but the white one: `plan` is paintPlan()'s. It has no gloss of its own: that washed a tipped dial out, and the crystal has some. */
+  /** The plate of any dial but the white one: `plan` is paintPlan()'s. */
   function plateOf(F, face, ground, plan) {
-    const m = F.lacquer.clone(), sunray = face.finish === 'sunray', dark = new THREE.Color(face.print).g < 0.2;
-    Object.assign(m, { map: plan, clearcoat: 0, specularIntensity: 0, roughness: 1 });
-    const vary = 'varying vec3 vDialX; varying vec3 vDialY; varying vec3 vDialN; varying vec3 vDialEye;\n';
-    m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, ground.uniforms);
-      s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vDialX = ( modelMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz; vDialY = ( modelMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; vDialN = normal;
-      vDialEye = cameraPosition - ( modelMatrix * vec4( 0.0, 0.0, ${D.dialZ.toFixed(2)}, 1.0 ) ).xyz;`);
-      s.fragmentShader = `${vary}${ground.glsl}${face.within ? 'uniform vec3 uWithin;\n' : ''}${sunray ? BRUSHED : ''}\n${s.fragmentShader
-      .replace('#include <map_fragment>', 'vec4 plan = texture2D( map, vMapUv, - 0.8 );')
-      .replace('#include <opaque_fragment>', `{
-          vec2 at = ( vMapUv - 0.5 ) * ${(2 * HALF).toFixed(4)}, ray = normalize( at + 1e-4 );
-          float far = length( at ), dots = length( fwidth( at ) ) * 0.7071;
-          vec3 dialZ = cross( vDialX, vDialY ), look = normalize( vDialEye ), lamp = ${LAMP};
-          vec3 eye = vec3( dot( look, vDialX ), dot( look, vDialY ), dot( look, dialZ ) );
-          lamp = vec3( dot( lamp, vDialX ), dot( lamp, vDialY ), dot( lamp, dialZ ) );
-          vec3 facing = normalize( vDialN );
-          float cut = 1.0 - smoothstep( 0.9, 0.985, facing.z );       // the sides of the date window
-          ${sunray ? `
-        float turn = atan( at.y, at.x ) / 6.2832 + 0.5;
-        float brush = 0.7 * strokes( turn, far, 0.035, 0.8, dots ) + 0.3 * strokes( turn, far, 0.06, 1.3, dots ) + 0.16 * strokes( turn, far, 0.15, 4.0, dots );
-        vec3 tone = groundAt( at, normalize( ray + vec2( - ray.y, ray.x ) * brush * ${STROKE.lean.toFixed(3)} ), eye, lamp ) * ( 1.0 + ${STROKE.tone.toFixed(3)} * brush );
-        // its frame: the upper and the lower side are pale, the lower more, the left and the right one dark [R]
-        tone = mix( tone, mix( uDark, uPale, facing.z < 0.2 ? 0.1 : 0.12 + 0.9 * abs( facing.y ) + 0.25 * facing.y ), cut );` : `
-        vec3 tone = groundAt( at, ray, eye, lamp );
-        ${face.within ? 'tone = mix( tone, uWithin * ( 0.75 - 0.35 * facing.y ), cut * abs( facing.y ) );' : ''}
-        ${face.finish === 'pearl' ? 'tone = mix( tone, uFrame * ( facing.z < 0.2 ? 0.2 : 0.35 + 0.8 * abs( facing.y ) + 0.2 * facing.y ), cut );     // the window has a frame of the metal' : ''}`}
-          vec3 key = ${RIM.key};
-          key = vec3( dot( key, vDialX ), dot( key, vDialY ), dot( key, dialZ ) );
-          float rim = smoothstep( -0.16, 0.16, length( at + key.xy / max( key.z, 0.25 ) * ${RIM.high.toFixed(1)} ) - ${RIM.r.toFixed(2)} );
-          tone *= 1.0 - ${(1 - (face.finish === 'sunray' || face.finish === 'ombre' ? RIM.brushed : RIM.lacquer)).toFixed(3)} * rim;
-          // The light on a matt white dial, which has the hands' shadows and the night in it, over that of the day.
-          float lit = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${DAY};
-          // The ink lies over the brushing. A thin dark line, averaged in light with the ground beside it, would come out pale.
-          outgoingLight = mix( uInk * ( 1.0 - ${(1 - RIM.ink).toFixed(3)} * rim ), sent( tone ) * plan.g, pow( plan.r, ${dark ? '1.5' : '1.0'} ) ) * lit;
-        }
-        #include <opaque_fragment>`)}`;
-    };
-    m.customProgramCacheKey = () => `dj41 dial ${ground.name} ${dark}`;       // a ground's name begins with its finish
-    return m;
+    const brushed = face.finish === 'sunray' || face.finish === 'ombre';
+    return seenPlate(F.lacquer.clone(), {
+      map: plan, ground, sunray: face.finish === 'sunray', dark: new THREE.Color(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: 'dj41 dial',
+      rim: { ...RIM, soft: 0.16, ground: brushed ? RIM.brushed : RIM.lacquer }, declare: face.within ? 'uniform vec3 uWithin;\n' : '',
+      window: [face.within ? 'tone = mix( tone, uWithin * ( 0.75 - 0.35 * facing.y ), cut * abs( facing.y ) );' : '',
+        face.finish === 'pearl' ? 'tone = mix( tone, uFrame * ( facing.z < 0.2 ? 0.2 : 0.35 + 0.8 * abs( facing.y ) + 0.2 * facing.y ), cut );     // the window has a frame of the metal' : ''],
+    });
   }
 
   async function buildDial({ M, F, renderer, report, model }) {
