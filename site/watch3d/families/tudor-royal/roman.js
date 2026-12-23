@@ -13,7 +13,8 @@ export default (size) => {
   // letter's middle stands from the hour. top, foot: the serifs, from t to t. cut: the numeral's strokes end here, by the date.
   const NUMERALS = size.own('roman', 'NUMERALS', {
     r0: 11.13, r1: 13.89, serif: 0.21, stem: 0.65, high: 0.3, bevel: 0.05,      // high [E]
-    // corners of the two letters alone, r 0 at the foot and 1 at the top
+    // corners of the two letters alone, r 0 at the foot and 1 at the top; wide: their width as a share of the 40's
+    wide: 1,
     V: [[-0.08, 0], [0.04, 0], [1.02, 0.97], [0.62, 0.97], [0.13, 0.47], [-0.46, 0.97], [-1.28, 0.97]],
     X: [[[-1.22, 0.97], [0.62, 0.03], [1.4, 0.03], [-0.48, 0.97]], [[0.29, 0.97], [-0.98, 0.03], [-0.6, 0.03], [0.66, 0.97]]],
     at: {
@@ -59,8 +60,8 @@ export default (size) => {
       const a = t - N.stem / 2, b = t + N.stem / 2, low = (x) => (cut ? cut : over(N.r0, x) + inside);
       polys.push([[a, low(a)], [b, low(b)], [b, over(N.r1, b) - inside], [a, over(N.r1, a) - inside]]);
     }
-    if (V !== undefined) polys.push(N.V.map(([t, k]) => [t + V, rise(t + V, k)]));
-    if (X !== undefined) polys.push(...N.X.map((leg) => leg.map(([t, k]) => [t + X, rise(t + X, k)])));
+    if (V !== undefined) polys.push(N.V.map(([t, k]) => [t * N.wide + V, rise(t * N.wide + V, k)]));
+    if (X !== undefined) polys.push(...N.X.map((leg) => leg.map(([t, k]) => [t * N.wide + X, rise(t * N.wide + X, k)])));
     for (const [a, b] of top) polys.push(bow(a, b, N.r1 - N.serif, N.r1));
     for (const [a, b] of foot) polys.push(bow(a, b, N.r0, N.r0 + N.serif));
     return polys;
@@ -79,5 +80,5 @@ export default (size) => {
     }
   }
 
-  return { numerals, railroad, ROMAN_SWISS: SWISS };
+  return { numerals, railroad, ROMAN_SWISS: SWISS, TRACK_MID: (TRACK.inner + TRACK.outer) / 2 };
 };

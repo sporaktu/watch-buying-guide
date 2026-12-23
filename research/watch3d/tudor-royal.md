@@ -37,3 +37,54 @@ Scale 28.67 px a mm. The maker drew the dials with numerals about (896.95, 1200.
   (243,243,243); blue (4,45,76) to (52,86,120); green (22,26,0) to (72,88,34); brown (60,37,28) to (118,92,80).
 - **Metal.** Gold markers and hands on black, silver, brown and champagne, also in the all-steel watch; steel ones on blue and green.
 - **The steel bezel's flats** are a neutral grey of 208 to 237 all the way round, never burnt out.
+
+## Published sizes
+
+| Size | Across | Thick | End to end | Movement | Source |
+|---|---|---|---|---|---|
+| 40 mm | 40 [M] | 11.4 [M] | 47 [P] | MT5633, about 70 h | maker; Watch Advice |
+| 36 mm | 36 [M] | 9.7 [M] | 42.4 [P] (another magazine says 42.2) | MT5412, about 70 h | maker; Watch Advice, Fratello |
+| 30 mm | 30 [M] | 8.7 [M] | 35.8 [P] | MT5201, about 50 h | maker; Watch Advice's text (its table repeats the 36's 42.4) |
+
+All three run at 4 Hz, are chronometers, are good for 100 m and have a closed screw-in back. The maker's page data also gives 9 mm (40, 36)
+and 7 mm (30) across the two slim rows of the bracelet, which the pictures bear out.
+
+## Measured on the 36 mm [R]
+
+Scale 28.04 px a mm: the bezel's edge fitted at 504.8 px and set to 18.0 mm. The fronts of the three sizes are not drawn at one scale.
+
+- **Dial with numerals** (M2836C1A0-0104, centre 899.6, 1203.1): track circles at r 12.95 and 13.49, numerals r 10.03 to 12.52, stems 0.61;
+  no III, the date is there. **Dial with bars** (M2836C1A0-0102, centre 895.15, 1207.1): bars r 9.05 to 12.9, 1.0 wide, lume dots at r 13.37;
+  at 3 only the dot.
+- **Date:** opening 2.53 by 1.85, its bevel 3.45 by 2.8, figures 1.43 high.
+- **Hands** from the centre: hour 7.8, minute 13.05, seconds 13.2.
+- **Diamonds** on the dial: square settings of 1.47, turned to the centre, from r 11.0 to 12.47, on the eight hours without a numeral or the date.
+- **Bracelet:** 21.75 at the case, 15.85 at the clasp. No picture shows the whole bracelet, so its number of links is the 40's [E].
+
+## Measured on the 30 mm [R]
+
+Scale 28.99 px a mm: the bezel's edge fitted at 434.9 px and set to 15.0 mm.
+
+- **Dial with numerals** (M2830A1A0-0004, centre 896.35, 1197.5): track circles at r 10.77 and 11.22, numerals r 8.36 to 10.36, stems 0.51, all
+  twelve. **Dial with bars** (M2830A1A0-0002, centre 896.15, 1199.1): bars r 7.45 to 10.64, 0.92 wide, one at every hour.
+- **Hands** from the centre: hour 6.45, minute 10.9, seconds 10.95.
+- **Diamonds** on the dial: square settings of 1.22 from r 9.15 to 10.37, on the eight hours between XII, III, VI and IX.
+- **Bracelet:** 17.85 at the case, 11.55 at the clasp, 9 and 7 steel links in the picture of the open watch.
+- The X of M2830A1A0-0004 is drawn larger than its neighbours in the maker's picture. It is taken for a slip there and not copied.
+
+## Colours that differ between the sizes
+
+Tudor's fronts show most dial colours alike in every size (the middle tones are within a few steps of 255). Two are not, and have an
+entry of their own in `faces.js`: the blue of the 36 and 30 mm is darker than the 40's (middle tone (3,35,62) and (0,36,65) against
+(13,52,83)), and the 30 mm ivory with bars is paler and pinker than the 36 mm ivory with diamonds ((197,180,160) against (184,167,140)).
+
+## The diamond bezels [R]
+
+62 stones on both sizes, one at 12: even spacing was fitted to the light round the ring in all three fronts, and 62 fits seven times better than
+61 or 63. The maker's text names no number and no carat weight. The stones stand in a channel with a
+plain polished rim outside it, so the bezel is as wide as the notched one.
+
+## Not found
+
+A picture of the maker's own case back, a side view of the 30 mm, the lume glowing, the weight, and the stones' number or carats in words.
+The heights inside the 36 and 30 mm are the 40's, scaled to the published thickness [E].

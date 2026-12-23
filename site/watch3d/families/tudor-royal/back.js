@@ -2,11 +2,10 @@
 // cone; the ring of pointed teeth the opening tool grips; and a flat centre brushed in straight lines, with Tudor's
 // lettering engraved in a ring between two fine circles.
 //
-// Radii: read off fratello_caseback_01.jpg (the 36 mm steel Royal, the only 2026 back in the press pictures), unrolled
-// and scaled to the 40. The clasp hides most of that back. What can be read is "...CTURE", a shield, "TUDOR GE..." and the
-// same shield and "TUDOR" again half a turn on, so the ring repeats twice. That is TUDOR GENEVE and MANUFACTURE. The clasp
-// hides what stands before MANUFACTURE: Tudor's other backs have CALIBRE there, and with it each half of the ring closes
-// to within a few degrees, but no photograph shows it on this watch, so its place is kept and left plain (UNREAD).
+// Radii: read off fratello_caseback_01.jpg (a 36 mm steel Royal), unrolled and scaled to the 40. The whole ring is read off a
+// second picture, teddy_Tudor_Royal_36mm_TT_M2836C1A3_0002_6.jpg: shield, TUDOR GENEVE, shield, CALIBRE MANUFACTURE, twice
+// round. No picture shows the back of a 40, where the clasp hid the word CALIBRE in the one first read: there its place is
+// kept and left plain (UNREAD).
 //
 // Built facing +Z in a group turned half a turn about the 12-6 line, so here +X is on the right as you look at the back
 // with 12 up, and a height h is -z on the watch.
@@ -16,14 +15,16 @@ import { drawShield } from './emblem.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
-  const { D } = size;
+  const { D, own } = size;
 
   const TOP = -D.backZ;             // height of the flat centre, the lowest point of the watch
-  const BAND_R = 15.0, BAND_H = 1.65;   // [R] inner edge of the brushed band; [E] its height
-  const FOOT_H = 1.95;              // [E] where the cone meets the teeth
-  const TEETH = 132;                // [R] counted over 91 degrees in view: 128 to 136
-  const VALLEY_R = D.backCoinR0 + 0.12;
-  const PEAK_H = 2.42, VALLEY_H = TOP - 0.05;   // [E] each tooth's end slopes in from its point to the flat centre
+  // One design in all sizes: radii and lettering are given for the 40 and go with the ring of teeth, heights with the depth of the back.
+  const K = D.backCoinR / 14, V = TOP / 2.8;
+  const BAND_R = 15.0 * K, BAND_H = 1.65 * V;   // [R] inner edge of the brushed band; [E] its height
+  const FOOT_H = 1.95 * V;              // [E] where the cone meets the teeth
+  const TEETH = own('back', 'TEETH', 132);                // [R] counted over 91 degrees in view: 128 to 136
+  const VALLEY_R = D.backCoinR0 + 0.12 * K;
+  const PEAK_H = 2.42 * V, VALLEY_H = TOP - 0.05;   // [E] each tooth's end slopes in from its point to the flat centre
   const GRAIN = 19 * DEG;           // [R] the straight grain, anticlockwise from 3 o'clock
 
   // ---- lettering: an engraver's roman, wide, with slab serifs. Box 1 high, w wide, +Y up.
@@ -88,15 +89,15 @@ export default (size) => {
   };
 
   // ---- the engraved ring, unrolled: half a turn, laid down twice
-  const CAP = 1.03;                 // [R] letter height
-  const SHIELD_H = 1.44;            // [R]
+  const CAP = 1.03 * K;                 // [R] letter height
+  const SHIELD_H = 1.44 * K;            // [R]
   const HALF_LEN = Math.PI * D.backTextR;
-  const R0 = 10.3, R1 = D.backCoinR0;
-  const CIRCLES = [10.5, 13.08];    // [R] the two fine circles
+  const R0 = 10.3 * K, R1 = D.backCoinR0;
+  const CIRCLES = [10.5 * K, 13.08 * K];    // [R] the two fine circles
   const FIRST = 264;                // [R] degrees clockwise from 12, seen from behind, to the centre of the first shield
   const PHRASES = ['TUDOR GENEVE', 'CALIBRE MANUFACTURE'];
-  const UNREAD = ['CALIBRE'];       // spaced but not engraved; empty this list if a photograph confirms the word
-  const WORD = 0.55, BESIDE = 0.49; // [R] mm: word space, and shield edge to letter
+  const UNREAD = own('back', 'UNREAD', ['CALIBRE']);   // spaced but not engraved: a word no photograph of the size confirms
+  const WORD = 0.55 * K, BESIDE = 0.49 * K; // [R] mm: word space, and shield edge to letter
 
   /** Letter centres in mm along the half ring, with one letter space chosen so that the half closes. */
   function layout() {
@@ -231,7 +232,7 @@ export default (size) => {
     const run = (...p) => p;
     add('back-band', merge([
       lathe([run([D.backR, -0.02], [D.backR - 0.03, 0.08])], { segs: 384 }),
-      lathe([run([D.backR - 0.03, 0.08], [16.2, 0.89], [BAND_R + 0.05, BAND_H - 0.03])], { segs: 384 }),
+      lathe([run([D.backR - 0.03, 0.08], [16.2 * K, 0.89 * V], [BAND_R + 0.05, BAND_H - 0.03])], { segs: 384 }),
       lathe([run([BAND_R + 0.05, BAND_H - 0.03], [BAND_R - 0.05, BAND_H + 0.03])], { segs: 384 }),
       lathe([run([BAND_R - 0.05, BAND_H + 0.03], [D.backCoinR - 0.1, FOOT_H + 0.03], [VALLEY_R - 0.02, FOOT_H + 0.03])], { segs: 384 }),
     ]), M.brushed, true);
@@ -240,7 +241,7 @@ export default (size) => {
     toothSteel.roughness = 0.2;
     add('back-teeth', teeth(), toothSteel);
 
-    const flat = lathe([run([R1 + 0.13, TOP - 0.06], [R1, TOP], [6, TOP], [0.001, TOP])], { segs: 128 });
+    const flat = lathe([run([R1 + 0.13, TOP - 0.06], [R1, TOP], [6 * K, TOP], [0.001, TOP])], { segs: 128 });
     const p = flat.attributes.position, uv = flat.attributes.uv, cs = Math.cos(GRAIN), sn = Math.sin(GRAIN);
     for (let i = 0; i < p.count; i++) {
       const a = p.getX(i), b = p.getY(i);
