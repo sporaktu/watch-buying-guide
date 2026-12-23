@@ -18,7 +18,7 @@ const PARTS = ['page', 'straps', 'full', 'fullstraps', 'compare', 'menu'];
 const SCREENS = [[1536, 864], [1280, 720], [1097, 617], [1366, 768], [1600, 900], [1280, 800], [1024, 768]], ZOOMS = [1, 1.1, 1.25];
 const BARS = [[1536, 756], [1280, 630], [1097, 540]];   // the first three with the browser's tabs and address over the page
 const OTHERS = [[1920, 1080], [1440, 900], [820, 1180, true], [390, 844, true], [844, 390, true]];   // true: a touch screen
-const OPTIONS = 'datejust-41-126300', STRAPS = 'portugieser-automatic-42';
+const OPTIONS = 'datejust-41-126300', STRAPS = 'portugieser-chrono';
 
 /** In the page: what is wrong with the controls in `root`, as a list of lines. first: the ones to be in sight unscrolled. */
 const AUDIT = `(root, first) => {
