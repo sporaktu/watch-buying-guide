@@ -852,10 +852,55 @@
    "T137.410.11.421.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101142100.html", "date": "2026-12-22"}
   }
  },
- "tudor-royal-gold": {
-  "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",
+ "tudor-royal-30": {
+  "versions": {
+   "M2830A1A0-0002": {"amount": 3250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516181318/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0002", "date": "2026-05-16"},
+   "M2830A1A0-0001": {"amount": 4100, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516172352/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0001", "date": "2026-05-16"},
+   "M2830A1A0-0003": {"amount": 3250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260511204758/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0003", "date": "2026-05-11"},
+   "M2830A1A0-0004": {"amount": 3250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260513072604/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0004", "date": "2026-05-13"},
+   "M2830A1S0-0001": {"amount": 5500, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516202001/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1s0-0001", "date": "2026-05-16"},
+   "M2830A1S0-0002": {"amount": 5375, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260511061411/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1s0-0002", "date": "2026-05-11"},
+   "M2830A1A3-0001": {"amount": 6250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260511055747/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a3-0001", "date": "2026-05-11"},
+   "M2830A1A3-0003": {"amount": 5400, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516181318/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0002", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2830A1A0-0002."}
+  },
   "market": [
-   {"grey": {"low": 5500, "high": 6325, "basis": "asking", "count": 2, "source": "Jomashop and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+   {"for": "the steel versions without diamonds", "match": {"metal": "steel", "bezel": "notched", "dial": ["silver-sticks", "salmon-sticks", "light-blue-roman"]}, "grey": {"low": 2795, "high": 2895, "basis": "asking", "count": 2, "source": "Reference in Time", "url": "https://www.referenceintime.com/products/2026-tudor-royal-30mm-stainless-steel-m2830a1a0-3", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2830A1A0-0001 with diamonds on the dial", "match": {"metal": "steel", "bezel": "notched", "dial": "blue-roman-diamonds"}, "grey": {"low": 3750, "high": 3750, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abc0a6e1153562997d2c8d3", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the steel and gold versions", "match": {"metal": "gold"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the versions with the diamond bezel", "match": {"bezel": "diamonds"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "tudor-royal-36": {
+  "versions": {
+   "M2836C1A0-0104": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260519064428/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0104", "date": "2026-05-19"},
+   "M2836C1A0-0101": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516212251/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0101", "date": "2026-05-16"},
+   "M2836C1A0-0102": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516172745/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0102", "date": "2026-05-16"},
+   "M2836C1A0-0103": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260519064428/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0104", "date": "2026-05-19", "note": "Read in the list of versions on the page of M2836C1A0-0104."},
+   "M2836C1A0-0105": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516181539/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0105", "date": "2026-05-16"},
+   "M2836C1A0-0106": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260521012949/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0106", "date": "2026-05-21"},
+   "M2836C1S0-0001": {"amount": 6300, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260513062919/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1s0-0001", "date": "2026-05-13"},
+   "M2836C1A3-0001": {"amount": 5900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516174628/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a3-0001", "date": "2026-05-16"},
+   "M2836C1A3-0002": {"amount": 5900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260513080620/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a3-0002", "date": "2026-05-13"}
+  },
+  "market": [
+   {"for": "the steel versions without diamonds", "match": {"metal": "steel", "bezel": "notched"}, "grey": {"low": 2995, "high": 3095, "basis": "asking", "count": 3, "source": "Reference in Time", "url": "https://www.referenceintime.com/products/2026-tudor-royal-36mm-stainless-steel-m2836c1a0-113", "date": "2026-12-22"}, "used": {"low": 2995, "high": 3595, "basis": "asking", "count": 3, "source": "Bob's Watches", "url": "https://www.bobswatches.com/tudor/pre-owned-tudor-royal-ref-m2836c1a0-36mm-blue-index-dial.html", "date": "2026-12-22"}},
+   {"for": "the steel and gold versions", "match": {"metal": "gold"}, "grey": {"low": 4425, "high": 4995, "basis": "asking", "count": 2, "source": "Reference in Time and Dialist", "url": "https://dialist.com/marketplace/listing/6abacb021153562997d2c546", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2836C1S0-0001 with the diamond bezel", "match": {"bezel": "diamonds"}, "grey": {"low": 5500, "high": 5500, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abc0e331153562997d2c8df", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "tudor-royal-gold": {
+  "versions": {
+   "M2840D1A3-0002": {"amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31"},
+   "M2840D1A3-0001": {"amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260519071725/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0001", "date": "2026-05-19"},
+   "M2840D1A0-0001": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16"},
+   "M2840D1A0-0002": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2840D1A0-0001."},
+   "M2840D1A0-0003": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173202/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0003", "date": "2026-05-16"},
+   "M2840D1A0-0004": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2840D1A0-0001."}
+  },
+  "market": [
+   {"for": "the steel versions", "match": {"metal": "steel"}, "grey": {"low": 3495, "high": 3495, "basis": "asking", "count": 2, "source": "Reference in Time", "url": "https://www.referenceintime.com/products/2026-tudor-royal-40mm-stainless-steel-m2840d1a0-7", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2840D1A3-0002, steel and gold with the champagne dial", "match": {"metal": "gold", "dial": "champagne-sticks"}, "grey": {"low": 5500, "high": 5595, "basis": "asking", "count": 2, "source": "Reference in Time and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2840D1A3-0001, steel and gold with the brown dial", "match": {"metal": "gold", "dial": "brown-roman"}, "grey": {"low": 5950, "high": 5950, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abbe33aae664bb2d4c84ab2", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "ug-polerouter": {

@@ -65,8 +65,8 @@
    "sha": "f2b3f5ebd7c7f4ec"
   },
   "tudor-royal-gold": {
-   "input": "9a635cb1cb7d6d2b",
-   "sha": "260a8efd6822a3a0"
+   "input": "03e46aa5aceb5599",
+   "sha": "f2269bf2c5cd1435"
   },
   "oyster-perpetual-41-sonnet56": {
    "input": "bfc37c011d84e56c",
@@ -295,6 +295,14 @@
   "oyster-perpetual-36": {
    "input": "e3fa54cfadb6c9d4",
    "sha": "46bfee2bffd97452"
+  },
+  "tudor-royal-36": {
+   "input": "fca6ea216713be8f",
+   "sha": "ce53738492ac10b2"
+  },
+  "tudor-royal-30": {
+   "input": "c284f113a84ac464",
+   "sha": "3d9fffacebf12cc8"
   }
  },
  "brands": {
