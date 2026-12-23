@@ -2,19 +2,20 @@
 // the first time the view is asked for, and makes one of these. It owns
 //   - the arm (wrist-arm.js, or for the feminine one wrist-woman.js as well) and its skin, with the soft shadow the watch lays on it;
 //   - the fit: the watch's bracelet or strap laid round this wrist (wrist-fit.js), and put back as it was on leaving;
-//   - the room (wrist-room.js): drawn small, put out of focus and laid behind the watch, and mirrored by its steel;
+//   - the room (wrist-room.js, or wrist-kyoto.js): drawn small, put out of focus and laid behind the watch, and mirrored by its steel;
 //   - the camera stops, and the controls: the stops over the picture; which arm, the wrist's size, the skin's tone and the
 //     wedding band (wrist-look.js) in a group the stage puts among its own.
 // Nothing of a watch is scaled, and a watch needs to do nothing for it.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 import { join } from './load.js';
-import { GIRTH, sectionOf, radiusOf, innerLine, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
+import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
 import { ARMS, TONES, BANDS, lookOf } from './wrist-look.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
+import * as KYOTO from './wrist-kyoto.js';
 
-const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
+const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
 const FAR = 520;                                 // how far off the camera may go
 
 // How the arm is held at each stop: tipped towards the wearer, slanting away from him, and the hand a little higher than
@@ -42,8 +43,14 @@ const LIGHT = {
 /** What night keeps here: a room at dusk with a lamp on, not the dark (kit/night.js). */
 // The lume's glow is small: it lights itself and a hair's breadth round it, not the steel and the dial.
 const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.24, 0.035, 0, 0] };
+/** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. */
+const SCENES = {
+  kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING },
+  beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING },
+};
+const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
-/** ask: { stop(name), size(mm), look({ arm, skin or ring }) }, called for a press; look: the arm, tone and band asked for (wrist-look.js). */
+/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }) }, called for a press; look: the scene, and the arm, tone and band asked for (wrist-look.js). */
 export function makeWrist({ renderer, scene, camera, container, ask, look: asked }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman: wrist-woman.js, once it is wanted
@@ -52,7 +59,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const from = new THREE.Quaternion(), to = new THREE.Quaternion(), pose = new THREE.Quaternion();
   let tall = STOPS.wearer.tall, wide = STOPS.wearer.wide, lens0 = [tall, wide];   // the lens now, and what it was when the last move began
   let level = 0;                           // of the evening, 0 to 1
-  let look = lookOf(null); try { look = lookOf(Object.fromEntries(Object.entries(KEEPS).map(([k, at]) => [k, localStorage.getItem(at)]))); } catch (e) { /* no storage */ }
+  let look = { ...lookOf(null), scene: sceneOf() }; try { const kept = Object.fromEntries(Object.entries(KEEPS).map(([k, at]) => [k, localStorage.getItem(at)])); look = { ...lookOf(kept), scene: sceneOf(kept) }; } catch (e) { /* no storage */ }
   /** The size of wrist an arm has: the one last used, or its own. */
   const sizeOf = (id) => { const a = ARMS[id]; try { const kept = Number(localStorage.getItem(a.kept)); if (kept >= a.least && kept <= a.most) return kept; } catch (e) { /* no storage */ } return a.home; };
   let mm = sizeOf(look.arm);
@@ -138,6 +145,72 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (let i = 0; i < n; i++) { if (!used[i]) continue; const r = root(i); if (!number.has(r)) number.set(r, number.size); of[i] = number.get(r); }
     return { of, count: number.size };
   }
+  /** Makes the copies of a link straight. A bracelet narrows on its way to the clasp, and a copied link would narrow again and again: a
+   *  saw's edge. Links that are added on a real one are as wide as the bracelet is there, so each copy gets the width of its link's own
+   *  end towards the clasp. copied: the pieces copied on one side, `copies` times; way: 1 where u grows towards the clasp, else -1. Each
+   *  gets `even`: for a corner of copy c (0: the piece itself), how much less x now grows along the link there, how far the corner is
+   *  moved, and the link's direction. A link that is a wedge itself, with the next one as wide again, stays one. */
+  function straighten(copied, all, W, pitch, way, copies) {
+    const seen = (q) => (q.seen ||= outline((fn) => q.part.each(q, fn), W.locate)), LESS = 0.02;
+    const on = (o, y, z) => (y - o.y) * o.ty + (z - o.z) * o.tz, edge = (o, k, w) => o.edges[k][0] + o.edges[k][1] * w, start = (o, k) => edge(o, k, -way * o.long * 0.35);
+    const links = copied.filter(q => q.long > pitch * 0.6 && q.long < pitch * 1.7 && !q.part.o.isInstancedMesh).map((q) => {
+      // the same piece of the next link and of the one before: they tell whether the bracelet narrows here
+      const miss = (r) => Math.abs(r.x0 - q.x0) + Math.abs(r.x1 - q.x1);
+      const [next, last] = [way, -way].map(w => all.filter(r => r.part === q.part && r.off !== null && Math.abs(r.u - q.u - w * pitch) < pitch * 0.2 && Math.abs(r.long / q.long - 1) < 0.3 && miss(r) < 4).sort((a, b) => miss(a) - miss(b))[0]).map(r => r && seen(r));
+      const o = seen(q), whole = pitch * o.long / q.long;
+      const lean = o.edges.map(([, s], k) => {
+        const by = way * s * whole, step = next ? start(next, k) - start(o, k) : last ? start(o, k) - start(last, k) : 0;
+        return Math.abs(by) > LESS && step * by > 0 && Math.abs(step) > 0.35 * Math.abs(by);
+      });
+      // as wide as it is at its end towards the clasp, or as the next link begins, where the narrowing stops within this one
+      const end = way * whole / 2, goal = [-1, 1].map((s, k) => { const a = edge(o, k, end), b = next ? edge(next, k, -end) : a; return s * (b - a) > 0 && Math.abs(b - a) < Math.abs(o.edges[k][1] * whole) ? b : a; });
+      return { q, o, next, last, lean, goal, end };
+    });
+    if (!links.some(l => l.lean[0] || l.lean[1])) return;
+    const NONE = [0, 0, 0, 0], leans = links.filter(l => l.lean[0] || l.lean[1]);
+    for (const q of copied) {
+      let own = links.filter(l => l.q === q), on_it = links;
+      // a wedge that lies under a link as wide as itself is part of that link, and goes with it as its screws do
+      const over = own.length && !leans.includes(own[0]) ? leans.filter(l => Math.abs(l.q.x0 - q.x0) < 0.5 && Math.abs(l.q.x1 - q.x1) < 0.5 && Math.abs(l.q.u - q.u) < pitch * 0.5) : [];
+      if (over.length) { own = []; on_it = over; }
+      q.even = (x, y, z, c) => {
+        if (own.length && !c) return NONE;
+        // The link this corner is on: its own, or for a screw or a pin the nearest one, which can be the next or the last but one.
+        let least = Infinity, l, o, w, past, a, b;
+        for (const k of own.length ? own : on_it) {
+          let on_ = k.o, w_ = on(k.o, y, z), past_ = own.length ? 0 : way * (w_ - k.end) > 0 ? 1 : way * (w_ + k.end) < 0 ? -1 : 0;
+          if (past_) { on_ = past_ > 0 ? k.next : k.last; if (on_) w_ = on(on_, y, z); else { on_ = k.o; past_ = 0; } }
+          const a_ = edge(on_, 0, w_), b_ = edge(on_, 1, w_), d = Math.max(a_ - x, x - b_, 0);
+          if (d < least) { least = d; l = k; o = on_; w = w_; past = past_; a = a_; b = b_; }
+        }
+        // and the one its copy comes to lie on: a straight one, or the first or the last of them, which stay as they are
+        if (past > 0 ? c === copies : !c) return NONE;
+        const first = past < 0 && c === 1, to = [a, b].map((e, k) => (l.lean[k] ? (first ? edge(l.o, k, w) : l.goal[k]) - e : 0)), less = l.lean.map((yes, k) => (yes ? o.edges[k][1] - (first ? l.o.edges[k][1] : 0) : 0));
+        const t = b > a ? Math.max(0, Math.min(1, (x - a) / (b - a))) : 0.5, mix = (e) => e[0] + (e[1] - e[0]) * t;
+        return [mix(less), mix(to), o.ty, o.tz];
+      };
+    }
+  }
+  /** The stretch [from, to] of links to copy or take out, moved a little where it must be so that it holds as many of the outer links as
+   *  of the middle ones. Links lie a little closer together or further apart than the pitch, which is a mean: a stretch that begins just
+   *  before one outer link can end just after the next, and one pair too many would go. list: the pieces of this half; at(q): how far
+   *  one is from its lug; n: the links put on, or (below nought) taken off. */
+  function whole([from, to], list, at, pitch, n) {
+    if (!n) return [from, to];
+    const k = Math.max(1, -n), near = new Map(), pairs = [];
+    for (const q of list) if (q.long > 1) { if (!near.has(q.part)) near.set(q.part, []); near.get(q.part).push(q); }
+    const next = (q) => {
+      let best = null, least = pitch * 0.2;
+      for (const r of near.get(q.part)) { const d = Math.abs(at(r) - at(q) - pitch) + (Math.abs(r.x0 - q.x0) + Math.abs(r.x1 - q.x1)) * 0.2; if (d < least && Math.abs(r.long / q.long - 1) < 0.3) { least = d; best = r; } }
+      return best;
+    };
+    // each piece and the one like it k links on: the stretch must hold just one of the two
+    for (const q of [...near.values()].flat()) { let r = q; for (let i = 0; i < k && r; i++) r = next(r); if (r) pairs.push([at(q), at(r), q.size * q.long]); }
+    const wrong = (by) => { let w = 0; for (const [a, b, size] of pairs) if (a >= from + by ? b < to + by : b >= to + by) w += size; return w; };
+    let best = 0, least = wrong(0);
+    for (let i = 1; i <= 30 && least; i++) for (const by of [-i, i]) { const w = wrong(by * pitch / 100); if (w < least) { least = w; best = by * pitch / 100; } }
+    return [from + best, to + best];
+  }
   /** What is put on, taken off and slid along so that the bracelet is as long as this wrist is round. Each piece gets `off`, how
    *  far it slides, and `more`, the slides of its copies; off null: it is taken out. Returns what was done. */
   function lengthen(parts, W, lines, section, top, lug) {
@@ -202,7 +275,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const n12 = right.last / pitch > left.last / pitch ? Math.floor(n / 2) : Math.ceil(n / 2), n6 = n - n12, sum = n * pitch;
       // The link that is copied is the last but one before the clasp; those taken out are the ones from there up.
       const cut = (e, k) => { const to_ = Math.max(e - pitch, pitch); return k >= 0 ? [to_ - pitch, to_] : [to_ + k * pitch, to_]; };
-      const [a0, a1] = cut(e12, n12), [b0, b1] = cut(e6, n6);
+      const ours = (q, six) => (q.u >= has / 2) === six && q.long < pitch * 1.7;
+      const [a0, a1] = whole(cut(e12, n12), all.filter(q => ours(q, false)), q => q.u, pitch, n12), [b0, b1] = whole(cut(e6, n6), all.filter(q => ours(q, true)), q => has - q.u, pitch, n6);
       for (const q of all) {
         const v = has - q.u;
         if (q.u < has / 2) {
@@ -213,6 +287,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           if (q.long < pitch * 1.7 && v >= b0 && v < b1) { if (n6 < 0) q.off = null; else for (let i = 1; i <= n6; i++) q.more.push(sum - i * pitch); }
         }
       }
+      const twice = all.filter(q => q.more.length);
+      straighten(twice.filter(q => q.u < has / 2), all, W, pitch, 1, n12); straighten(twice.filter(q => q.u >= has / 2), all, W, pitch, -1, n6);
       const w = loose > 0 ? wrap(lines, section, top, lug, loose) : W, z12 = e12 + n12 * pitch, z6 = e6 + n6 * pitch;
       const drawn = w.ease([[Math.min(w.sides[1], z12 - 8), z12], [has + sum - z6, has + sum - Math.min(w.sides[0], z6 - 8)]], sum);
       return { W: w, how: 'links', links: n, pitch, drawn, loose };
@@ -226,14 +302,14 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const ix = g.index, n = ix ? ix.count : g.getAttribute('position').count;
     for (let i = 0; i + 2 < n; i += 3) { const t = [i, i + 1, i + 2].map(j => (ix ? ix.getX(j) : j)); if (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[0]) fn(t); }
   }
-  /** A shape with its pieces slid, copied and taken out: the corners to make, [corner, slide], and the triangles over them. */
+  /** A shape with its pieces slid, copied and taken out: the corners to make, [corner, slide, which copy], and the triangles over them. */
   function relaid(g, part) {
-    const n = part.of.length, ix = g.index, from_ = [], off = [], first = part.pieces.map(() => []);
-    for (let i = 0; i < n; i++) { from_.push(i); off.push(part.of[i] < 0 ? 0 : part.pieces[part.of[i]].off || 0); }
+    const n = part.of.length, ix = g.index, from_ = [], off = [], copy = [], first = part.pieces.map(() => []);
+    for (let i = 0; i < n; i++) { from_.push(i); off.push(part.of[i] < 0 ? 0 : part.pieces[part.of[i]].off || 0); copy.push(0); }
     part.pieces.forEach((q, k) => { if (!q.more.length) return; const mine = []; for (let i = 0; i < n; i++) if (part.of[i] === k) mine.push(i);
-      for (const m of q.more) { const at = new Map(); for (const i of mine) { at.set(i, from_.length); from_.push(i); off.push(m); } first[k].push(at); } });
+      q.more.forEach((m, c) => { const at = new Map(); for (const i of mine) { at.set(i, from_.length); from_.push(i); off.push(m); copy.push(c + 1); } first[k].push(at); }); });
     const plain = from_.length === n && part.pieces.every(q => q.off !== null);
-    if (plain) return { now: g.clone(), from: from_, off };
+    if (plain) return { now: g.clone(), from: from_, off, copy };
     const now = new THREE.BufferGeometry(), index = [], groups = g.groups.length ? g.groups : [{ start: 0, count: ix ? ix.count : n, materialIndex: 0 }];
     for (const [name, a] of Object.entries(g.attributes)) {
       const s = a.itemSize, src = a.isInterleavedBufferAttribute ? a.clone() : a, d = new src.array.constructor(from_.length * s);
@@ -250,7 +326,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (g.groups.length) now.addGroup(start, index.length - start, r.materialIndex);
     }
     now.setIndex(index);
-    return { now, from: from_, off };
+    return { now, from: from_, off, copy };
   }
   function fit(group, strap = false) {
     unfit();
@@ -309,13 +385,16 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const moved = [], RISE = new Float32Array(Math.ceil(W.place(W.needs + 60)) + 80), EASE = 5;
     for (const part of parts) {
       const o = part.o; if (o.isInstancedMesh) continue;
-      const { now, from: src, off } = relaid(o.geometry, part), p = now.getAttribute('position'), n = p.count, xyz = new Float32Array(3 * n), turn = new Float32Array(n), at = new Float32Array(n), same = new Uint8Array(n);
+      const { now, from: src, off, copy } = relaid(o.geometry, part), p = now.getAttribute('position'), n = p.count, xyz = new Float32Array(3 * n), turn = new Float32Array(n), at = new Float32Array(n), same = new Uint8Array(n);
+      const leans = part.pieces.some(q => q.even) ? new Float32Array(3 * n) : null;   // of the copies that are made straight: straighten, above
       const soft = now.getAttribute('give'), full = new THREE.Vector3(); now.deleteAttribute('give');
       for (let i = 0; i < n; i++) {
         v.fromBufferAttribute(p, i); const gives = soft && (soft.getY(i) || soft.getZ(i));
         if (gives) { full.copy(v).applyMatrix4(o.matrixWorld); v.x += soft.getX(i) * (1 - PRESSED); v.y += soft.getY(i) * (1 - PRESSED); v.z += soft.getZ(i) * (1 - PRESSED); }
         v.applyMatrix4(o.matrixWorld);
-        const k = part.of[src[i]], u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip));
+        const k = part.of[src[i]], even = leans && k >= 0 && part.pieces[k].even; let by = 0;
+        if (even) { let ty, tz; [leans[3 * i], by, ty, tz] = even(v.x, v.y, v.z, copy[i]); v.x += by; leans[3 * i + 1] = ty; leans[3 * i + 2] = tz; }
+        const u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip));
         let [y, z, a] = put(v);
         // a cushion stands as far out of the strap as there is room for between it and the skin
         if (gives) {
@@ -324,10 +403,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           y += (fy - y) * lo; z += (fz - z) * lo;
         }
         const l = k < 0 ? 1 : lie(y, z);
-        same[i] = k < 0 || (!gives && a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
+        same[i] = k < 0 || (!gives && !by && a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
         xyz[3 * i] = v.x; xyz[3 * i + 1] = y * l; xyz[3 * i + 2] = (z - mid) * l;
       }
-      moved.push({ part, now, xyz, turn, at, same });
+      moved.push({ part, now, xyz, turn, at, same, leans });
     }
     const rise = (w) => { const i = Math.floor(w); return i < 0 || i + 1 >= RISE.length ? 0 : RISE[i] + (RISE[i + 1] - RISE[i]) * (w - i); };
     // (more than once: the middle of a plate rises less than its ends do)
@@ -367,7 +446,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         continue;
       }
     }
-    for (const { part: { o }, now, xyz, turn, at, same } of moved) {
+    for (const { part: { o }, now, xyz, turn, at, same, leans } of moved) {
       const was = o.geometry, p = now.getAttribute('position'), n = now.getAttribute('normal'), inv = o.matrixWorld.clone().invert(), i3 = new THREE.Matrix3().setFromMatrix4(inv), w3 = new THREE.Matrix3().setFromMatrix4(o.matrixWorld);
       for (let i = 0; i < p.count; i++) {
         const up = same[i] ? 0 : rise(at[i]); if (same[i] && !up) continue;
@@ -375,6 +454,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         v.set(xyz[3 * i], y * k, mid + z * k).applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z);
         if (!n) continue;
         v.fromBufferAttribute(n, i).applyMatrix3(w3);
+        if (leans && leans[3 * i]) { const s = leans[3 * i] * v.x; v.y += s * leans[3 * i + 1]; v.z += s * leans[3 * i + 2]; }
         const c = Math.cos(a), s = Math.sin(a), ny = v.y, nz = v.z;
         v.y = ny * c - nz * s; v.z = ny * s + nz * c; v.applyMatrix3(i3).normalize(); n.setXYZ(i, v.x, v.y, v.z);
       }
@@ -655,6 +735,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** Draws the room as the camera sees it now, ready for the frame. */
   function backdrop() {
+    if (moved) lamps();
     renderer.getDrawingBufferSize(size);
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
     if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
@@ -663,7 +744,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const was = { target: renderer.getRenderTarget(), clear: renderer.autoClear, shadows: renderer.shadowMap.autoUpdate };
     room.state.gain.value = 1; room.state.dusk.value = level;
     const h_ = hair.material.uniforms; h_.pixel.value = 2 * Math.tan(camera.fov * D / 2) / camera.zoom / size.y; h_.day.value = DUSK ** level;
-    h_.sun.value.set(...LIGHT.key.dir).applyQuaternion(pose); h_.sky.value.set(...LIGHT.rim.dir).normalize().applyQuaternion(pose);
+    h_.sun.value.set(...SCENES[look.scene].light.key.dir).applyQuaternion(pose); h_.sky.value.set(...SCENES[look.scene].light.rim.dir).normalize().applyQuaternion(pose);
     renderer.shadowMap.autoUpdate = false; renderer.autoClear = true;
     renderer.setRenderTarget(sharp); renderer.render(room.scene, eye);
     drawn.calls = renderer.info.render.calls; drawn.triangles = renderer.info.render.triangles;
@@ -672,12 +753,16 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     renderer.setRenderTarget(blurred); renderer.render(quadScene, flat);
     renderer.setRenderTarget(was.target); renderer.autoClear = was.clear; renderer.shadowMap.autoUpdate = was.shadows;
   }
-  const drawn = { calls: 0, triangles: 0 };
+  const drawn = { calls: 0, triangles: 0 }, rooms = {};      // rooms: those made so far
+  function enterRoom() { room = rooms[look.scene] || (rooms[look.scene] = SCENES[look.scene].make()); room.pose(pose); room.state.own.value = is === 'f' ? mm / GIRTH : 1; }
 
   // ---- Light -----------------------------------------------------------------------------------------------------------
   let heldAs = 'wearer';                   // the stop whose pose the map now worn was made for
+  let mapped = '';                         // the wrist and the height of the watch over it that the maps were made for
+  function freeMaps() { for (const k in maps) { maps[k].dispose(); delete maps[k]; } }
   function mapOf(name, dusk) {
-    const key = (STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day');
+    const key = (STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day'), now = `${mm}|${held.top}`;
+    if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk ? 1 / DUSK : 1;
       maps[key] = room.bake(renderer, arm, held.top + 14);
@@ -726,14 +811,28 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     scene.environment = map; scene.environmentRotation.copy(spin);
     if (dressed) for (const m of dressed.keys()) { m.envMap = map; m.envMapRotation.copy(spin); }
   }
-  function light(lamps) {
-    for (const [k, l] of Object.entries(lamps)) {
-      const w = LIGHT[k], far = l.position.distanceTo(l.target.position);
-      l.intensity *= w.share; l.color.set(w.color);
-      l.position.copy(l.target.position).addScaledVector(v.set(...w.dir).normalize().applyQuaternion(pose), far);
+  let lit = null, moved = false;           // the stage's lamps as it last set them; whether the room has changed since
+  function light(lamps_) {
+    lit = Object.entries(lamps_).map(([k, l]) => ({ k, l, full: l.intensity, far: l.position.distanceTo(l.target.position) })); moved = false;
+    for (const one of lit) place(one);
+  }
+  function place({ k, l, full, far }) {
+    const w = SCENES[look.scene].light[k];
+    l.intensity = full * w.share; l.color.set(w.color);
+    l.position.copy(l.target.position).addScaledVector(v.set(...w.dir).normalize().applyQuaternion(pose), far);
+  }
+  /** The lamps for a room chosen while the watch is worn, at the hour it is. The stage sets them for a new pose or watch, and
+   *  night.js dims what it was given then; until it is given new ones, this does to the new room's lamps what it would. */
+  function lamps() {
+    for (const one of lit || []) {
+      const { l, k, far } = one; place(one);
+      if (k !== 'rim') l.intensity *= mood.lamp ** level;
+      else if (level) { l.intensity += (mood.strength - l.intensity) * level; l.color.lerp(mood.color, level); l.position.lerp(v.copy(l.target.position).addScaledVector(mood.dir, far), level); }
     }
   }
-  const mood = { ...EVENING, color: new THREE.Color(EVENING.color), dir: new THREE.Vector3() };
+  const mood = { color: new THREE.Color(), dir: new THREE.Vector3() };       // the stage and night.js hold this one
+  function dusken() { const { color, dir, ...rest } = SCENES[look.scene].evening; Object.assign(mood, rest); mood.color.set(color); mood.dir.set(...dir).normalize().applyQuaternion(pose); }
+  dusken();
 
   // ---- The panel ----------------------------------------------------------------------------------------------------------
   const panel = document.createElement('div'), keys = {}, note = document.createElement('span');
@@ -751,7 +850,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   // The wrist itself: which arm, its size, its skin and the ring, each with its name and what is chosen now in words. In the stage's
   // row of controls, not over the picture.
-  const choices = document.createElement('div'), swatches = { arm: {}, skin: {}, ring: {} }, chosen = {};
+  const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {} }, chosen = {};
   {
     const el = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside); return e; };
     choices.className = 'w3-wrist'; choices.style.display = 'none';
@@ -761,6 +860,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(keys_); choices.append(g); return [keys_, now];
     };
     const press = (to, label, title, act) => { const b = el('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', label); b.addEventListener('click', act); to.append(b); return b; };
+    const [scenes, sceneNow] = group('Scene', Object.values(SCENES).map((s) => s.said)); chosen.scene = sceneNow; scenes.parentElement.classList.add('w3-size');
+    for (const [id, s] of Object.entries(SCENES)) (swatches.scene[id] = press(scenes, `Scene: ${s.name}`, s.name, () => ask.look({ scene: id }))).textContent = s.name.split(' ')[0];
     const [arms, armNow] = group('Arm', Object.values(ARMS).map((a) => a.name)); chosen.arm = armNow; arms.parentElement.classList.add('w3-size');
     for (const [id, a] of Object.entries(ARMS)) (swatches.arm[id] = press(arms, `Arm: ${a.name}`, `${a.name} arm`, () => ask.look({ arm: id }))).textContent = a.name;
     const [size, said] = group('Wrist size', []); said.append(note); note.setAttribute('role', 'status'); size.parentElement.classList.add('w3-size');
@@ -782,17 +883,18 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (const n of NAMES) { const here = n === stop; keys[n].setAttribute('aria-pressed', here ? 'true' : 'false'); }
     for (const k in swatches) Object.entries(swatches[k]).forEach(([id, b], i) => { const here = id === String(look[k]); b.setAttribute('aria-pressed', here ? 'true' : 'false'); chosen[k].children[i].classList.toggle('w3-not', !here); });
   }
-  /** Another arm, tone or band, remembered on this device as the size is. Returns whether anything changed. An arm that is not
+  /** Another scene, arm, tone or band, remembered on this device as the size is. Returns whether anything changed. An arm that is not
    *  here yet is put on by fetched(), once ready() has it. */
   function setLook(l) {
-    const was = look; look = lookOf(l, was); const skin = look.skin !== was.skin, other = look.arm !== was.arm;
-    if (!skin && !other && look.ring === was.ring) return false;
+    const was = look; look = { ...lookOf(l, was), scene: sceneOf(l, was.scene) }; const skin = look.skin !== was.skin, other = look.arm !== was.arm, scene_ = look.scene !== was.scene;
+    if (!skin && !other && !scene_ && look.ring === was.ring) return false;
     if (other) mm = sizeOf(look.arm);
     for (const k in KEEPS) try { localStorage.setItem(KEEPS[k], String(look[k])); } catch (e) { /* no storage */ }
+    if (scene_) { dusken(); moved = true; if (room) enterRoom(); }
     if (other) fetched();
     else if (arm && is === look.arm) {
       wearLook();
-      if (skin) { for (const k in maps) { maps[k].dispose(); delete maps[k]; } if (on) hang(); }   // the steel mirrors the arm
+      if (skin || scene_) { freeMaps(); if (on) hang(); }   // the steel mirrors the arm
     }
     tell(); return true;
   }
@@ -822,7 +924,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (const t of [u.under, u.tone, u.grain, u.press]) if (t.value) t.value.dispose();
     for (const o of [arm, hair]) { o.geometry.dispose(); o.material.dispose(); }
     ring.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
-    for (const k in maps) { maps[k].dispose(); delete maps[k]; }      // the steel mirrors the arm
+    freeMaps();      // the steel mirrors the arm
     arm = hair = ring = plain = press = null;
   }
   /** What the chosen arm still needs, as a promise, or null. If it cannot be had the arm goes back to the first one. */
@@ -844,7 +946,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, views, mood, panel, choices, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group) {
-      if (!room) { room = makeRoom(); makeBackdrop(); }
+      if (!room) { enterRoom(); makeBackdrop(); }
       build();
       on = true; scene.add(arm, behind); panel.style.display = choices.style.display = 'flex';
       this.pose(stop, 1); if (group) fit(group);
@@ -858,7 +960,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const a = ARMS[look.arm], n = Math.round(Math.max(a.least, Math.min(a.most, Number(to_) || a.home)));
       if (n === mm) return false;
       mm = n; try { localStorage.setItem(a.kept, String(mm)); } catch (e) { /* no storage */ }
-      if (arm && is === look.arm) { girth(); if (on && worn) fit(worn); }
+      if (arm && is === look.arm) { girth(); if (on && worn) fit(worn); if (dressed) hang(); }
       tell(); return true;
     },
     /** The arm on its way to the way it is held at a stop: k from 0 to 1. The stage moves the camera with it. */
@@ -867,7 +969,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       to.copy(poseOf(name)); pose.slerpQuaternions(from, to, k); if (k >= 1) from.copy(pose);
       tall = lens0[0] + (STOPS[name].tall - lens0[0]) * k; wide = lens0[1] + (STOPS[name].wide - lens0[1]) * k;
       if (k >= 0.5) heldAs = name;
-      room.pose(pose); mood.dir.set(...EVENING.dir).normalize().applyQuaternion(pose);
+      room.pose(pose); mood.dir.set(...SCENES[look.scene].evening.dir).normalize().applyQuaternion(pose);
       if (dressed) hang();
     },
     /** The hour: 0 day to 1 dusk. */
@@ -901,7 +1003,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     },
     dispose() {
       this.close(); panel.remove(); choices.remove(); dark.dispose(); drop();
-      if (room) { room.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); behind.material.dispose(); soften.dispose(); }
+      if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); behind.material.dispose(); soften.dispose(); }
     },
   };
 }

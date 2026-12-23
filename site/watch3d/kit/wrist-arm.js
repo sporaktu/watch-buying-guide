@@ -38,8 +38,9 @@ const MUSCLES = [
   [-90, -215, -400, -86, 4, 20, 7], [-75, -195, -310, -6, 30, 24, 4], [-115, -200, -290, -46, 6, 10, -2.3],      // the long one of the thumb's side, the straighteners on the back, and between them
   [-62, -190, -310, 172, 206, 36, 5.6], [-105, -205, -285, 104, 113, 12, -2.4], [-105, -225, -310, -122, -94, 14, -2.8], // the flexors, the edge of the ulna, the hollow that runs up to the bend
   [-215, -300, -385, -64, -64, 30, -2.6], [-262, -292, -324, 118, 118, 16, 5.5], [-264, -292, -320, 206, 206, 15, 3], [-262, -290, -320, 50, 50, 14, -2.2], // the bend of the elbow, its point, the bone inside, the dimple outside
-  [-318, -418, -560, -64, -64, 33, 11.5], [-335, -445, -640, 72, 60, 25, 7], [-335, -470, -650, 160, 168, 26, 7], // biceps, and the two heads of the triceps
+  [-318, -425, -580, -64, -64, 34, 15], [-335, -450, -660, 72, 60, 26, 9.4], [-335, -470, -670, 160, 168, 27, 9.4], // biceps, and the two heads of the triceps
   [-312, -385, -480, 114, 114, 16, -4], [-335, -420, -560, 20, 12, 13, -4.4], [-335, -430, -570, -142, -136, 14, -4.4], // the flat of the triceps' tendon, and the grooves either side of the biceps
+  [-150, -245, -1500, 0, 0, 999, 2.6],     // and flesh all the way round, from the middle of the forearm up: the upper arm is 368 mm round at its fullest
 ];
 /** Veins: [how strongly it shows, thickness in mm, points]. Its owner's hardly show: a faint cool shadow or two on the back
  *  of the hand, nothing on the forearm, and a little on the inside of the wrist. */
@@ -53,6 +54,7 @@ const VEINS = (back) => [
 ];
 /** An arm's measures. Millimetres on a wrist 193 round.
  *    along, muscles   as above
+ *    over     how far the muscles stand out past the elbow, for the camera, if more than 8
  *    last   where the upper arm is cut off, if not at -800: far enough up that no picture reaches it
  *    hand     what makeHand takes: the digits, their cross-sections and what the ring finger wears
  *    palm     size: how much longer, broader and thicker the palm is than this one; bone: how stout its bones and knuckles are; ball: the
@@ -61,7 +63,7 @@ const VEINS = (back) => [
  *    grid     where the skin is looked for: to x = to, in steps of step over the hand, cell across it
  *    veins, hairs [how many, how long], and how much there is of: pink places, lines in the skin; marks: its owner's mole */
 export const MAN = {
-  along: ALONG, muscles: MUSCLES, hand: { digits: DIGITS, finger: FINGER, thumb: THUMB, band: BAND },
+  along: ALONG, muscles: MUSCLES, over: 15, hand: { digits: DIGITS, finger: FINGER, thumb: THUMB, band: BAND },
   palm: { size: [1, 1, 1], bone: 1, ball: 1, wing: 23, web: 6.2, end: [[-60, 96], [-28, 101], [-7.5, 105], [13.5, 99], [31.5, 90], [60, 78]], cords: [0.4, 0.55, 0.5, 0.35, 0.35], ulna: 1.4 },
   grid: { to: 136, step: 1.9, cell: 2, y: [-80, 66], z: [-62, 56] },
   veins: VEINS, hairs: [900, 1], pink: 1, lines: 1, marks: true,
@@ -101,7 +103,7 @@ export function makeArm(form) {
   }
   const middle = (x) => { const s = section(x), p = [x, s[5], s[4]]; bend(p, [0, 0, 0]); return p; };
   /** The end of the arm, as a ball that holds it, and the arm's middle line past the forearm with its thickness: for the camera. */
-  const STUMP = { at: middle(LAST), r: 58 }, UPPER = [-90, -160, -240, -285, -330, -430, -540, LAST].map(x => [...middle(x), max(section(x)[1], section(x)[2]) + (x === LAST ? 0 : x === -90 ? 2 : 8)]);   // and what the muscles add
+  const STUMP = { at: middle(LAST), r: 58 }, UPPER = [-90, -160, -240, -285, -330, -430, -540, LAST].map(x => [...middle(x), max(section(x)[1], section(x)[2]) + (x === LAST ? 0 : x === -90 ? 2 : x > -240 ? 8 : form.over || 8)]);   // and what the muscles add
   /** How far the muscles lift the skin at x, t degrees round the arm; with a sign, only what lifts it (1) or lowers it (-1). */
   function muscle(x, t, sign = 0) {
     let sum = 0;

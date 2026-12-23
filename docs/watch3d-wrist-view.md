@@ -20,16 +20,17 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230, or 125 to 200 on the feminine arm. With no `&arm=` it is the masculine arm, whatever this browser remembers |
 | `&arm=f` | The feminine arm. Left out, it is the masculine one, or the one last used in this browser |
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
+| `&scene=kyoto`, `&scene=beach` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), or the beach home |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
 localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, so each arm keeps its own. The arm is remembered as
 `wbm-wrist-arm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
+`wbm-wrist-ring`, and the scene as `wbm-wrist-scene`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
-The four stops are at the top right of the picture. The arm, the size (in inches and centimetres), the skin tone and the wedding band
+The four stops are at the top right of the picture. The scene, the arm, the size (in inches and centimetres), the skin tone and the wedding band
 are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
 closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
@@ -55,7 +56,8 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
 | `wrist-hand.js` | The four fingers and the thumb, each a closed surface of its own, and where the ring sits. Numbers only |
 | `wrist-arm.js` | The forearm, wrist, palm and knuckles as one form, the elbow and upper arm, how open each part of it all is to the light, the skin's maps (veins, pink and pale places, creases, pores) and where the fine hairs grow. Numbers only |
-| `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
 | `wrist-look.js` | The arms, the skin tones and the wedding bands: one table each |
 | `wrist-woman.js` | The feminine arm: its measures, its two rings and the light in their diamonds. Fetched only when that arm is chosen |
@@ -155,16 +157,20 @@ the skin's soft light hides them otherwise. They follow the real courses: the lo
 side comes over the outside of the elbow and runs out into the wrist, the flexors lie underneath, the biceps is on the side the
 elbow bends to and the triceps' two heads opposite, with the flat of its tendon between them.
 
-| Girth, in wrists | Before | Now | 28 scanned men |
-|---|---|---|---|
-| Fullest part of the forearm | 1.47 | 1.58 | 1.67 |
-| Elbow | 1.46 | 1.56 | 1.62 |
-| Fullest part of the biceps | 1.59 | 1.76 | about 1.9 |
+The upper arm is set by its owner's own: 368 mm (14.5 in) round at its fullest on the 193 mm wrist. The forearm and the elbow grew
+in step, about 5% each, or it would look like a ball on a stick. One row of `MUSCLES` goes all the way round: the flesh that fills
+the arm from the middle of the forearm up.
 
-The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them is in the site. Their wrists are mostly
-thinner than 193 mm, and a thick wrist goes with a lower number, so ours stays under theirs. The whole arm scales with the
-wrist, so the numbers are the same at every size. No muscle comes nearer the watch than x = -60, and between -28 and 24 the
-section is still exactly the one bracelets are fitted to.
+| Girth on the 193 mm wrist | Before | Now | In wrists | 28 scanned men, in wrists |
+|---|---|---|---|---|
+| Fullest part of the forearm | 305 mm | 321 mm | 1.66 | 1.67 |
+| Elbow | 297 mm | 313 mm | 1.62 | 1.62 |
+| Fullest part of the biceps | 339 mm | 368 mm | 1.91 | about 1.9 |
+
+These are measured on the triangles, cut square to the arm's middle line. The whole arm scales with the wrist, so the upper arm is
+305 mm on a wrist of 160 and 410 on one of 215. The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them
+is in the site. No muscle comes nearer the watch than x = -60, and between -28 and 24 the section is still exactly the one
+bracelets are fitted to. The feminine arm has a table of its own in `wrist-woman.js`, so a change here does not reach it.
 
 ### The end of the arm
 
@@ -206,7 +212,12 @@ from the watch:
    (`carry`). From the lugs until it is round the side of the wrist no length changes, so the links keep their size.
 5. **Whole links are put in or taken out**, under the wrist and beside the clasp, as a jeweller would. The kit finds how far
    apart the links are from the pieces the bracelet is made of (`pitchOf`), copies or leaves out whole rows of them, and
-   shares what is left, less than one link, over the links underneath. The clasp
+   shares what is left, less than one link, over the links underneath. The stretch taken out or copied is then moved, by under a
+   third of a link, until it holds just one of every piece of a link (`whole`): the outer links often lie a little closer
+   together than the middle ones, and a stretch laid by the mean took two of one and one of the other, which left a gap. Where the bracelet still narrows at the link that is
+   copied, the copies are made straight, as wide as that link is at its end towards the clasp (`straighten`, with `outline` in
+   `wrist-fit.js`): copied as it is, a narrowing link would step out again at each copy, and the edge would be a saw's. The
+   next link tells whether the bracelet narrows there; a link that is a wedge by design is copied as it is. The clasp
    moves as one, with the links whose middle lies under its lid (where it has no lid, or a short one: beside anything in
    the group named `clasp`), and keeps its length to within a tenth: it bends to the wrist.
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
@@ -256,7 +267,8 @@ wrist needs beyond what was built; `how`, whether that was made up by `links`, b
 
 On the wrist neither the display case nor the classic studio is used: the room is the light. It is drawn once into a map,
 with a plain arm in it, and the steel, the crystal and the skin are lit by that; the arm in the map is what gives polished
-steel its warm underside. The stage's three lamps become the sun through the roof windows (`SUN`), the sky in the door and the bounce
+steel its warm underside. The map is made again when the size of the wrist or the height of the watch on it changes (`mapped`), so
+the light never depends on which size was shown first. The stage's three lamps become the sun through the roof windows (`SUN`), the sky in the door and the bounce
 from the floor. The sun's patches on the floor are worked out in the room's shader, with the shadows of the table, the
 sofa, the palm and the arm in them. Night is the same room at dusk with a lamp on. Only lume lights up: its halo is much smaller than in the ordinary
 night, because the watch is small in the picture and a wide one would lay a blue haze over the steel and the dial
@@ -264,6 +276,28 @@ night, because the watch is small in the picture and a wide one would lay a blue
 
 Matt paint takes more of the room's light here than polished parts do (`PAINT` in `wrist.js`), or cream and beige dials come out
 tan. At dusk every paint also takes the lamp's colour (`LAMPLIT`), or a white dial looks lit from within.
+
+### The two scenes
+
+`SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps and its evening. A third is one more file
+with those four things and one more line there; the panel, the address and the memory follow. `DUSK` must be the same for all,
+because `night.js` has read it by the time a scene is changed.
+
+**The Kyoto coffee shop** is the owner's: "Let's make the scene background based on this amazing Kyoto coffee shop that's in an
+old noble house with an enclosed courtyard filled with plants". The photograph is private, like the one of the wrist: it is not in this
+repository, and no part of it should ever be. The wearer sits at a pale table, with the raised step, the glass doors and the
+garden ahead (y), the ochre earthen wall on the right, and paper screens and a skylight behind, which no stop shows. Those two are
+there for the steel, and so are the ceiling's boards of aged cedar between the dark joists.
+
+**Dark rooms and steel.** The first ceiling was nearly black, as such ceilings are, and it turned the sides of every polished bezel
+black. So in the map the steel mirrors, and only there, nothing is darker than `LEAST`, and colours are calmer, or the ochre
+wall gilds a steel bezel. The picture of the room is not touched by it. A new scene should be checked the same way: every polished
+face in it against the same face in the beach home.
+
+The pale table's near edge is where Above shows it.
+
+A scene chosen while the watch is worn changes the stage's lamps too. The stage only sets those for a new pose or watch, so until it
+does, `lamps()` in `wrist.js` sets them for the new room before each frame.
 
 Behind the watch the room is drawn at half size and put out of focus by its distance, in two passes, as a phone focused on
 the watch would. The room is a backdrop: it is modelled only where these cameras look.
