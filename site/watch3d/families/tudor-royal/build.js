@@ -3,7 +3,7 @@
 // parts are put together and changed is the kit's (kit/versions.js). Nothing on the watch is pressed or turned by the reader: the
 // bezel is fixed and the crown is screwed down. What moves: the hands, and the day and date discs.
 //
-// Built once: case, back, crystal. Built again when a version needs another one: the face (dial, hands), the ring (bezel, crown)
+// Built once: case, back, crystal. Built again when a version needs another one: the face (dial), the hands, the ring (bezel, crown)
 // and the band (bracelet, clasp).
 //
 // Who builds what (the seams). Every size comes from dims.js by way of size.js, and from band.js for the bracelet:
@@ -31,7 +31,9 @@ const FIXED = [
   ['crystal', () => import('./bezel.js'), 'buildCrystal'],
 ];
 const UNITS = {
-  face: { key: (m) => m.dial, parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
+  face: { key: (m) => m.dial, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
+  // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
+  hands: { key: (m) => { const f = faceOf(m.dial); return `${f.metal} ${f.lume}`; }, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
   ring: { key: (m) => m.metal, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./case.js'), 'buildCrown']] },
   band: { key: (m) => m.metal, parts: () => [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']] },
 };
