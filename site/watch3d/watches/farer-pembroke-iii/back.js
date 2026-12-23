@@ -16,6 +16,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, lathe } from '../../kit/geo.js';
 import { letters, arcLetters } from '../../kit/type.js';
+import { soft } from '../../kit/soft.js';
 import { D } from './dims.js';
 
 const H = -D.backZ;        // the face, in this file's frame (+Z is out of the back)
@@ -55,7 +56,7 @@ const DISC = {
 function mmCanvas(size, half) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  const x = c.getContext('2d', { willReadFrequently: true });
+  const x = soft(c.getContext('2d', { willReadFrequently: true }));
   const k = size / (2 * half);
   x.setTransform(k, 0, 0, -k, size / 2, size / 2);
   return { c, x, k };
