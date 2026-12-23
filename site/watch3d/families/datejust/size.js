@@ -114,6 +114,7 @@ export function sizeOf({ D, over, ...tables }) {
   const made = new Map();
   /** The part file made for this size: make is its default export. */
   const part = (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); };
-  const size = { D, over, own, lugTop, lugSlope, topAt, underLugTop, lugUnder, flankX, lensDepth, lensPower, checkDims, part };
+  // Another family built from these parts (site/watch3d/families/explorer/) has other things to check: it gives its own checks(size).
+  const size = { D, over, own, lugTop, lugSlope, topAt, underLugTop, lugUnder, flankX, lensDepth, lensPower, checkDims: tables.checks ? () => tables.checks(size) : checkDims, part };
   return size;
 }
