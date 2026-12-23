@@ -1,11 +1,43 @@
-# Tudor Black Bay One 41 mm, blue dial, ref. M79680-0002: notes on the 3D model
+# Tudor Black Bay One 41 mm, refs. M79680 and M79683: notes on the 3D model
 
 Built by Claude Opus 5.6 on 2026-12-22, branch `sporaktu/bb-one-41-blue`. Picker name "Tudor Black Bay One 41", address
 `?dial=blue-sunray-snowflake-hand&full=1`. Every source and figure is in `research/watch3d/black-bay-one-41.md`; every
 figure in `dims.js` and `band.js` carries its mark: [P] a dealer or the press, [R] read off a picture of this watch, [S] read off
 a picture of its sibling, [E] estimated.
 
-## Which watch
+The other eleven versions were added later on 2026-12-22 (Claude Opus 5.6, branch `sporaktu/tudor-small-families-one`); they are under
+"The twelve versions". What the rest of this file says of the blue watch holds for all of them unless that section says otherwise.
+
+## The twelve versions
+
+Read from Tudor's own pages (Internet Archive copies, January to September 2026). One bracelet, one clasp, no strap.
+
+| Metal | Dial | Print and track | Hands and marker frames | Lume | Lume dots | Eight diamonds |
+| --- | --- | --- | --- | --- | --- | --- |
+| Steel (79680) | blue, the default | white | steel | white | -0002 | -0005 |
+| Steel | anthracite | gilt | yellow gold | cream | -0001 | -0004 |
+| Steel | light champagne | black | steel | white | -0003 | -0006 |
+| Steel and yellow gold (79683) | black | gilt | yellow gold | cream | -0001 | -0006 |
+| Steel and yellow gold | silver | black | yellow gold | cream | -0002 | -0007 |
+| Steel and yellow gold | champagne | black | yellow gold | cream | -0005 | -0008 |
+
+- **What is shared.** Case, back and crystal are built once; dial and hands, bezel and crown, bracelet and clasp are three units, built again only
+  when a version needs another one. Every version has the same shapes. The blue plain watch is mesh for mesh what it was before.
+- **Same places, proved.** Tudor's fronts lie on each other: all six of 79680 to 0.3 px of 18.9 a mm. On those of 79683 the dial lies 3 px (0.16 mm) nearer
+  12 and is 0.4 to 0.8% larger, which is the picture's own (the two pictures of the black dial differ by half of that too). The bezel's inner edge is at radius 332.3 to
+  332.9 px in gold and 332.6 in steel: one shape.
+- **Dials.** A row each in `finish.js` (`DIALS`): the ends of the sunray, the print, the rehaut, the metal of the frames, the lume.
+- **Gold.** `families/datejust/finish.js` turns this watch's steel into gold (`twin`, `golden`), with a curve of Tudor's own, fitted on 225,000 pixels of bezel and
+  links of M79683-0001 against M79680-0002. Gold are the bezel, the crown, rows 2 and 4 of the bracelet and end links with what lies in their valleys, and the
+  shield on the catch, which is laid over the cut one. The wrist side of rows 2 and 4 stays satin steel: Tudor caps a steel core.
+- **Diamonds.** `stones.js`: a round collet with four claws, the stone the Datejust's, at 1, 2, 4, 5, 7, 8, 10 and 11. The collet takes most of its
+  light from a plain room painted for it, as the Datejust's settings do. Stones do not glow; at night only triangle, bars and hands do.
+- **The blue is not Tudor's web picture's.** It follows a launch photograph (below), so it is lighter and more violet than the front picture beside it. The other
+  dials follow the front pictures.
+- **Estimates.** Heights of collet, claws and stone (0.1 mm); the gold's darkest tones, made redder than the picture's; the cream lume's glow, taken as
+  the white's.
+
+## Which watch (the default)
 
 - **Tudor Black Bay One 41 mm, M79680-0002**: blue sunray dial without stones, fixed polished steel bezel, five-row steel
   bracelet with the T-fit clasp, calibre MT5601. Named by Watches of Switzerland and Dickson Watch.
@@ -51,7 +83,7 @@ come through the queue; both that run and the one that must fail came back as th
 
 ## Straps
 
-One: the steel bracelet the watch is sold on.
+One: the bracelet the watch is sold on, in steel or in steel and gold.
 
 ## Behaviour
 
@@ -124,6 +156,7 @@ What a reader could see, with how far off it might be. The rest is marked [E] in
 - The clasp does not open, and its five positions cannot be chosen.
 - The crown does not unscrew or pull.
 - The movement is not built: the back is solid.
+- The stones are cut in fewer and larger facets than Tudor's.
 
 ## Measures
 
