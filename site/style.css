@@ -174,36 +174,50 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 
 /* The home page: the 3D watch has the room. Its name and one line, then the watch as large as leaves its controls in sight,
    with the controls, the caption and the prices in a column beside it on a wide window and under it on a narrow one. This only
-   places the viewer: how its parts look, and what a phone or a tablet changes in them, is with the .dial- and .w3- rules. */
-html[data-page="home"] .mast{--view:min(62vh,100vw - 2*var(--gutter));grid-template-columns:minmax(0,1fr);gap:14px;padding:22px 0 28px;margin-inline:0}
-html[data-page="home"] .mast>div:first-child{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;container-type:normal}
-html[data-page="home"] .mast h1{flex:none;font-size:clamp(34px,3.4vw,52px);line-height:1;letter-spacing:-.035em;margin-left:-.03em}
-html[data-page="home"] .lead{flex:1 1 20em;max-width:62ch;margin:0;font-size:17px;line-height:1.4;color:var(--muted)}
+   places the viewer: how its parts look, and what a phone or a tablet changes in them, is with the .dial- and .w3- rules.
+   Everything is measured from the window, because a screen set to 150 per cent has two thirds of its pixels: --room is what
+   the window has under the heading and over the bar along the bottom (--low), and the watch gets what its own controls leave
+   of that, however many rows they take (--w3-bar). tools/fit-check.mjs tries it at the sizes readers have. */
+html[data-page="home"] .mast{--low:var(--dock);--pad:clamp(8px,2.6vh,22px);--gap:clamp(8px,1.8vh,14px);--head:clamp(38px,7.2vh,52px);
+  --room:calc(100vh - var(--low) - var(--pad) - var(--head) - var(--gap) - 12px);--room:calc(100dvh - var(--low) - var(--pad) - var(--head) - var(--gap) - 12px);
+  --most:min(62vh,100vw - 2*var(--gutter));--view:max(200px,min(var(--most),var(--room) - 65px));
+  grid-template-columns:minmax(0,1fr);gap:var(--gap);padding:var(--pad) 0 28px;margin-inline:0}
+html[data-page="home"] .mast>div:first-child{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;container-type:normal;min-height:var(--head)}   /* feet level: by the first line, the second would hang under --head */
+html[data-page="home"] .mast h1{flex:none;font-size:clamp(30px,min(3.4vw,7vh),52px);line-height:1;letter-spacing:-.035em;margin-left:-.03em}
+html[data-page="home"] .lead{flex:1 1 20em;max-width:62ch;margin:0;font-size:clamp(14px,2.4vh,17px);line-height:1.35;color:var(--muted)}
 html[data-page="home"] .dial-wrap{order:0;max-width:none;justify-self:stretch}
+@media (min-width:1200px){html[data-page="home"] .mast{--low:0px}}
 @media (max-width:599.98px){
   html[data-page="home"] .mast{padding-top:16px}
+  html[data-page="home"] .mast h1{font-size:34px}
+  html[data-page="home"] .lead{font-size:17px;line-height:1.4}
   /* From edge to edge, with or without the 3D watch. A face on its own keeps its margins. */
   html[data-page="home"] .dial-stage{margin-inline:calc(-1*var(--gutter))}
   html[data-page="home"] .dial-stage:not(.full,.loading,.soon){padding-inline:var(--gutter)}
 }
 @media (min-width:600px){
-  html[data-page="home"] .dial-stage:is(.full,.loading,.soon){aspect-ratio:auto;height:var(--view)}
+  html[data-page="home"] .dial-stage:is(.full,.loading,.soon){aspect-ratio:auto;height:max(200px,min(var(--most),var(--room) - var(--w3-bar,65px)))}
   html[data-page="home"] .dial-stage:not(.full,.loading,.soon){width:min(400px,var(--view));margin:calc((var(--view) - min(400px,var(--view)))/2) auto}
   html[data-page="home"] .dial-stage:is(.full,.loading,.soon) .dial{position:absolute;inset:auto;left:calc(50% - min(200px,var(--view)/2));top:calc(50% - min(200px,var(--view)/2));width:min(400px,var(--view));height:min(400px,var(--view))}
   html[data-page="home"] .dial-wrap>.watch-opts{position:static;width:auto;margin-top:-1px;max-height:min(420px,50vh)}
 }
-@media (min-width:1000px) and (min-height:500.02px){
-  html[data-page="home"] .mast{--view:max(400px,100vh - 190px)}
-  html[data-page="home"] .dial-wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,400px);grid-template-rows:repeat(9,auto) 1fr;column-gap:28px;align-items:start}
+@media (min-width:860px) and (min-height:440.02px){
+  html[data-page="home"] .mast{--most:100vh;--side:clamp(270px,24vw,400px)}
+  html[data-page="home"] .dial-wrap{display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:repeat(9,auto) 1fr;column-gap:28px;align-items:start}
   html[data-page="home"] .dial-wrap>*{grid-column:2;min-width:0}
   html[data-page="home"] .dial-wrap>.dial-stage{grid-column:1;grid-row:1/-1}
   html[data-page="home"] .dial-wrap>.dial-ctl:not(.dial-wear){margin-top:0}
   html[data-page="home"] .dial-stage:not(.full,.loading,.soon) ~ :is(.dial-ctl,.dial-name,.dial-price,.news-row){max-width:none;margin-left:0;margin-right:0}
   html[data-page="home"] .dial-wrap>.watch-opts{max-height:max(300px,100vh - 300px)}
 }
+/* Too low for Configure under the lists: it takes their place, from the column's top to the window's foot, until it is closed. */
+@media (min-width:860px) and (min-height:440.02px) and (max-height:760px){
+  html[data-page="home"] .dial-wrap>.watch-opts{position:absolute;top:0;right:0;width:var(--side);margin-top:0;max-height:var(--room)}
+}
 /* A phone lying down: the whole watch between the top of the screen and the bar, and the Configure panel beside it. */
-@media (max-height:500px) and (orientation:landscape){
+@media (max-height:440px) and (orientation:landscape),(max-width:859.98px) and (max-height:500px) and (orientation:landscape){
   html[data-page="home"] .mast{--view:max(200px,100vh - var(--dock) - 12px);--view:max(200px,100dvh - var(--dock) - 12px);padding-top:12px}
+  html[data-page="home"] .dial-stage:is(.full,.loading,.soon){height:var(--view)}
   html[data-page="home"] .dial-wrap:has(>.watch-opts:not([hidden])){justify-self:end;max-width:46vw}
   html[data-page="home"] .dial-wrap>.watch-opts{position:absolute;right:calc(100% + 12px);width:calc(54vw - 52px);max-width:340px;margin-top:0;max-height:calc(100vh - var(--dock) - 24px)}
 }
@@ -602,7 +616,8 @@ html[data-page="map"]:not(.no-map) #index:has(#map[hidden]) :is(.controls,.contr
 .w3-tile.w3-main:hover,.w3-tile[aria-expanded="true"],.w3-tile.copied{background:var(--ink);color:var(--ground)}
 .w3-share{min-width:78px}
 /* Where one row is just too short for them all, four to a row, so that none is left alone on the second. */
-@container (min-width:400px) and (max-width:600px){.w3-keys>.w3-tile{min-width:23%}}
+@container (min-width:400px) and (max-width:624px){.w3-keys>.w3-tile{min-width:23%}}
+@container (min-width:624.02px) and (max-width:700px){.w3-keys>.w3-tile{padding:0 4px}.w3-keys>.w3-tile.w3-main{padding:0 8px;gap:6px;font-size:14px}}
 .wl-btn:focus-visible{z-index:2}
 .watch3d-zoom button:focus-visible,.watch3d-zoom select:focus-visible,.watch3d-wrist button:focus-visible,.w3-wrist button:focus-visible{position:relative;z-index:2}
 /* A list with its name over the value it shows; the list fills the box, so a press anywhere in it opens it. */
@@ -683,7 +698,7 @@ html:has(.wl.sheet){overflow:hidden}
 .w3-now>span{grid-area:1/1}
 .w3-swatches{flex:1 1 auto;min-width:0;display:flex}
 .w3-swatches button{flex:1 1 34px;min-width:0;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 14px/1 var(--font);cursor:pointer}
-.w3-size .w3-swatches button{flex-basis:66px;border-left:1px solid var(--ink)}
+.w3-size .w3-swatches button{flex-basis:66px;min-width:max-content;padding:0 5px;border-left:1px solid var(--ink)}
 .w3-swatches button:hover{background:var(--ground)}
 .w3-swatches button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 .w3-tone,.w3-band{display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%}
@@ -697,6 +712,11 @@ html:has(.wl.sheet){overflow:hidden}
 /* Full screen on a screen wider than tall (watch3d/kit/stage.js, sideLayout): the controls are a panel down the left
    side and Share sits at its right edge, so the link to copy lies over the panel's top instead of reaching off the
    screen's left edge (or, on a short screen with browser bars, off its top). */
+/* With more rows than the window is high the panel scrolls in itself (.tall, kit/stage.js), and View, Configure and the
+   link stay at its foot. The one pixel is for the rows' right edge, which reaches past them. */
+.watch3d-zoom.side.tall{max-height:calc(100% - 24px);align-content:flex-start;padding-right:1px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.watch3d-zoom.side.tall>.w3-more{position:sticky;bottom:0;z-index:3}
+.watch3d-zoom.side.tall>.w3-foot{position:static;flex-direction:row}
 .watch3d-zoom.side>.share-pop.in-stage{left:0;right:0;top:0;bottom:auto;width:auto}
 /* The picker for a watch's options (watch3d/kit/picker.js): metal, bezel, dial and so on, a row each, and the reference.
    The page opens it beside the watch, level with its top, so both are in sight; with one column it opens under the
@@ -778,9 +798,9 @@ html:has(.wl.sheet){overflow:hidden}
   .w3-swatches button{min-width:44px}
   /* One column on a phone: two rows of four, or three to a row where four are too narrow for their names. */
   @container (max-width:399.98px){
-    .w3-keys>.w3-tile{flex:1 0 23%;min-width:23%;padding:0 2px}
+    .w3-keys>.w3-tile{flex:1 0 23%;min-width:23%;padding:0;letter-spacing:-.02em}
     .w3-keys>.w3-tile.w3-main{flex-direction:column;gap:5px;font-size:13px}
-    .w3-choice{flex:1 0 100%;flex-wrap:wrap;height:auto}
+    .w3-choice,.watch3d-zoom.full .w3-choice{flex:1 0 100%;flex-wrap:wrap;height:auto}   /* in full screen on a low window too: the panel scrolls, the rows do not overlap */
     .w3-name{flex:1 0 100%;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;height:28px}
     .w3-swatches{flex:1 0 100%;height:45px}
     .w3-size .w3-swatches{border-top:1px solid var(--ink)}
