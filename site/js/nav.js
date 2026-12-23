@@ -463,7 +463,7 @@ export function start(){
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && rail.classList.contains('open')) { e.preventDefault(); close(); return; }
     // "/" goes to the search box from anywhere, unless the reader is typing in a field or has a window open over the page.
-    if (e.key !== '/' || document.querySelector('.watch3d-zoom.full') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (e.key !== '/' || document.querySelector('.watch3d-zoom.full,html[data-full="yes"]') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (wide.matches) { rq.focus(); rq.select(); } else open('find');

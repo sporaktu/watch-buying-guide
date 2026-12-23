@@ -97,6 +97,12 @@ html[data-bar="yes"] .r-bar{display:flex;flex:1;min-width:0;align-items:center;g
 .r-bar-ref b{font-weight:400;color:var(--r-ink)}
 .r-bar .r-bar-cost{flex:none;margin-left:auto;font-size:15px;color:var(--r-muted);white-space:nowrap}
 .r-bar-cost b{font-size:18px;font-weight:500;color:var(--r-ink)}
+/* Full screen: the watch's line alone, with the way out at its end. */
+.r-exit{display:none;flex:none;gap:8px;color:var(--r-ink)}
+.r-exit span{display:inline-flex}
+html[data-full="yes"] .r-exit{display:inline-flex}
+html[data-full="yes"] .r-bar [data-nav],html[data-full="yes"] body>.wl .wl-count{display:none}
+@media (max-width:1239.98px){.r-exit .r-exit-w{display:none}.r-exit{width:44px;justify-content:center;margin-right:-10px}}
 
 /* The line along the foot */
 .r-low{display:flex;align-items:center;gap:24px;position:fixed;z-index:2;left:0;right:0;bottom:0;height:var(--r-low);padding:0 calc(var(--r-m) + var(--r-r)) calc(8px + var(--r-b)) calc(var(--r-m) + var(--r-l));overflow:hidden;color:var(--r-ink)}
@@ -221,13 +227,19 @@ html[data-page="home"] .watch-opts .wo-body{padding:0 16px 12px}
 html[data-page="home"] .watch-opts .wo-foot{padding-left:16px;padding-right:16px}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:114px;padding-left:16px}
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-name{flex-basis:140px}
-/* The watch's own line on two rows: name and price, then what it is. */
+/* The watch's own line on two rows, never three: the name, cut short if it must be, then the reference and the price. */
 html[data-bar="yes"] .r-bar{flex-wrap:wrap;gap:0 12px;padding:4px 0 8px}
-.r-bar :is([data-nav],.r-bar-step){display:none}
-.r-bar-name{flex:0 1 auto;min-width:0}
+.r-bar::after{content:"";order:5;flex:1 0 100%}
+.r-bar [data-nav],html:not([data-full="yes"]) .r-bar-step{display:none}
+.r-exit{margin-left:auto}
+html[data-full="yes"] .r-bar-name{max-width:calc(100% - 146px)}   /* what Previous, Next and the way out leave */
+html[data-full="yes"] .r-bar-step{margin-left:-8px}
+html[data-full="yes"] .r-bar :is(.r-bar-name svg,.r-bar-cost-k){display:none}
+.r-bar-name{flex:0 1 auto;min-width:0;max-width:100%}
 .r-bar-name span{overflow:hidden;text-overflow:ellipsis}
 .r-bar-name svg{flex:none}
-.r-bar .r-bar-ref{order:9;flex:1 0 100%;-webkit-line-clamp:1}
+.r-bar .r-bar-ref{order:8;flex:1 1 0;-webkit-line-clamp:1}
+.r-bar .r-bar-cost{order:9;line-height:20px}
 }
 @media (max-width:379.98px) and (min-height:440.02px) and (scripting:enabled){html[data-page="home"] .wrap{gap:10px}html[data-page="home"] .mast h1{letter-spacing:-.01em}.r-main{padding:0 12px}.r-main-i{display:none}}
 /* A phone with the browser's own bars in sight: the watch keeps its size, and the grey and used prices are with their sources. */
