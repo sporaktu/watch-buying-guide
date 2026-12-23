@@ -268,13 +268,23 @@ function dataTexture(data, size, { repeat = false, mip = true } = {}) {
   return t;
 }
 
-/** A normal map packed from slopes: slope(i, j, out) gives the surface's rise along U and along V at a pixel. */
+// True where a value is so close to halfway that the last bit of the arithmetic could tip the byte it rounds to.
+const nearHalf = (v) => (v + 0.5 + 1e-9 | 0) !== (v + 0.5 - 1e-9 | 0);
+
+/** A normal map packed from slopes: slope(i, j, out, exact) gives the surface's rise along U and along V at a pixel. It may take
+ *  its roots the quick way unless `exact` asks for Math.hypot's, which can differ in the last bit and is asked only where that
+ *  would show. */
 function normalData(size, slope) {
   const d = new Uint8Array(size * size * 4), s = [0, 0];
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
-      slope(i, j, s);
-      const l = Math.hypot(s[0], s[1], 1), k = (j * size + i) * 4;
+      slope(i, j, s, false);
+      let l = Math.sqrt(s[0] * s[0] + s[1] * s[1] + 1);
+      const k = (j * size + i) * 4;
+      if ((s[0] !== 0 && nearHalf(127.5 - 127.5 * s[0] / l)) || (s[1] !== 0 && nearHalf(127.5 - 127.5 * s[1] / l)) || nearHalf(127.5 + 127.5 / l)) {
+        slope(i, j, s, true);
+        l = Math.hypot(s[0], s[1], 1);
+      }
       d[k] = Math.round(127.5 - 127.5 * s[0] / l);
       d[k + 1] = Math.round(127.5 - 127.5 * s[1] / l);
       d[k + 2] = Math.round(127.5 + 127.5 / l);
@@ -312,9 +322,9 @@ function grainMap(size = 512) {
 
 /** The floors' concentric grooves as a normal map over +-SUB_HALF. Row 0 is the bottom, as the floors' UVs run. */
 function grooveMap(size) {
-  return dataTexture(normalData(size, (i, j, s) => {
+  return dataTexture(normalData(size, (i, j, s, exact) => {
     const xm = ((i + 0.5) / size * 2 - 1) * SUB_HALF, ym = ((j + 0.5) / size * 2 - 1) * SUB_HALF;
-    const r = Math.hypot(xm, ym) || 1e-6, fall = 0.38 * Math.sin(TAU * r / GROOVE_PITCH);
+    const r = (exact ? Math.hypot(xm, ym) : Math.sqrt(xm * xm + ym * ym)) || 1e-6, fall = 0.38 * Math.sin(TAU * r / GROOVE_PITCH);
     s[0] = fall * xm / r; s[1] = fall * ym / r;
   }), size);
 }
