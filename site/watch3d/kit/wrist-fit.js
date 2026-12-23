@@ -120,6 +120,30 @@ export function pitchOf(pieces, from, to) {
 }
 
 /**
+ * A link seen from above: which way it lies, and its two long edges. each(fn) calls fn(x, y, z) for its corners; way(y, z) is where
+ * along the bracelet a point is. Returns { y, z, ty, tz, long, edges }: its middle, its own direction, how long it is that way,
+ * and its edges at the least and the greatest x, each [x at the middle, how much x grows for a millimetre along it].
+ */
+export function outline(each, way) {
+  let n = 0, y0 = 0, z0 = 0, u0 = 0, ty = 0, tz = 0, w0 = Infinity, w1 = -Infinity;
+  each((x, y, z) => { n++; y0 += y; z0 += z; u0 += way(y, z); }); y0 /= n; z0 /= n; u0 /= n;
+  each((x, y, z) => { const u = way(y, z) - u0; ty += u * (y - y0); tz += u * (z - z0); });
+  const l = Math.hypot(ty, tz) || 1, on = (y, z) => (y - y0) * ty + (z - z0) * tz; ty /= l; tz /= l;
+  each((x, y, z) => { const w = on(y, z); w0 = Math.min(w0, w); w1 = Math.max(w1, w); });
+  // The furthest corners out, in 16 steps along it, and a string pulled tight round them: rounded ends do not touch it.
+  const STEPS = 16, long = w1 - w0, far = [-1, 1].map(() => new Array(STEPS).fill(null));
+  each((x, y, z) => { const w = on(y, z), i = Math.min(STEPS - 1, Math.floor((w - w0) / (long || 1) * STEPS)); far.forEach((f, k) => { const s = k ? 1 : -1; if (!f[i] || s * x > s * f[i][1]) f[i] = [w, x]; }); });
+  const edges = far.map((f, k) => {
+    const s = k ? 1 : -1, h = [];
+    for (const p of f) { if (!p) continue; while (h.length > 1) { const [a, b] = h.slice(-2); if (s * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) < 0) break; h.pop(); } h.push(p); }
+    const read = (w) => { let i = 0; while (i < h.length - 2 && h[i + 1][0] < w) i++; const a = h[i], b = h[i + 1] || a; return a[1] + (b[1] - a[1]) * (b[0] > a[0] ? (w - a[0]) / (b[0] - a[0]) : 0); };
+    const a = w0 + long * 0.15, b = w1 - long * 0.15, slope = b > a ? (read(b) - read(a)) / (b - a) : 0;
+    return [read(a) - slope * a, slope];
+  });
+  return { y: y0, z: z0, ty, tz, long, edges };
+}
+
+/**
  * How a bracelet goes round this wrist. Everything is counted along the loop: u from the lug at 12, down that side, under the
  * wrist and up to the lug at 6.
  * @param {{ p, step, length }[]} lines  the inside line of its 6 o'clock and its 12 o'clock side, as modelled (innerLine)

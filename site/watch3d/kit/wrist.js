@@ -9,7 +9,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 import { join } from './load.js';
-import { GIRTH, sectionOf, radiusOf, innerLine, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
+import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
 import { ARMS, TONES, BANDS, lookOf } from './wrist-look.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
@@ -138,6 +138,49 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (let i = 0; i < n; i++) { if (!used[i]) continue; const r = root(i); if (!number.has(r)) number.set(r, number.size); of[i] = number.get(r); }
     return { of, count: number.size };
   }
+  /** Makes the copies of a link straight. A bracelet narrows on its way to the clasp, and a copied link would narrow again and again: a
+   *  saw's edge. Links that are added on a real one are as wide as the bracelet is there, so each copy gets the width of its link's own
+   *  end towards the clasp. copied: the pieces copied on one side, `copies` times; way: 1 where u grows towards the clasp, else -1. Each
+   *  gets `even`: for a corner of copy c (0: the piece itself), how much less x now grows along the link there, how far the corner is
+   *  moved, and the link's direction. A link that is a wedge itself, with the next one as wide again, stays one. */
+  function straighten(copied, all, W, pitch, way, copies) {
+    const seen = (q) => (q.seen ||= outline((fn) => q.part.each(q, fn), W.locate)), LESS = 0.02;
+    const on = (o, y, z) => (y - o.y) * o.ty + (z - o.z) * o.tz, edge = (o, k, w) => o.edges[k][0] + o.edges[k][1] * w, start = (o, k) => edge(o, k, -way * o.long * 0.35);
+    const links = copied.filter(q => q.long > pitch * 0.6 && q.long < pitch * 1.7 && !q.part.o.isInstancedMesh).map((q) => {
+      // the same piece of the next link and of the one before: they tell whether the bracelet narrows here
+      const miss = (r) => Math.abs(r.x0 - q.x0) + Math.abs(r.x1 - q.x1);
+      const [next, last] = [way, -way].map(w => all.filter(r => r.part === q.part && r.off !== null && Math.abs(r.u - q.u - w * pitch) < pitch * 0.2 && Math.abs(r.long / q.long - 1) < 0.3 && miss(r) < 4).sort((a, b) => miss(a) - miss(b))[0]).map(r => r && seen(r));
+      const o = seen(q), whole = pitch * o.long / q.long;
+      const lean = o.edges.map(([, s], k) => {
+        const by = way * s * whole, step = next ? start(next, k) - start(o, k) : last ? start(o, k) - start(last, k) : 0;
+        return Math.abs(by) > LESS && step * by > 0 && Math.abs(step) > 0.35 * Math.abs(by);
+      });
+      // as wide as it is at its end towards the clasp, or as the next link begins, where the narrowing stops within this one
+      const end = way * whole / 2, goal = [-1, 1].map((s, k) => { const a = edge(o, k, end), b = next ? edge(next, k, -end) : a; return s * (b - a) > 0 && Math.abs(b - a) < Math.abs(o.edges[k][1] * whole) ? b : a; });
+      return { q, o, next, last, lean, goal, end };
+    });
+    if (!links.some(l => l.lean[0] || l.lean[1])) return;
+    const NONE = [0, 0, 0, 0];
+    for (const q of copied) {
+      const own = links.filter(l => l.q === q);
+      q.even = (x, y, z, c) => {
+        if (own.length && !c) return NONE;
+        // The link this corner is on: its own, or for a screw or a pin the nearest one, which can be the next or the last but one.
+        let least = Infinity, l, o, w, past, a, b;
+        for (const k of own.length ? own : links) {
+          let on_ = k.o, w_ = on(k.o, y, z), past_ = own.length ? 0 : way * (w_ - k.end) > 0 ? 1 : way * (w_ + k.end) < 0 ? -1 : 0;
+          if (past_) { on_ = past_ > 0 ? k.next : k.last; if (on_) w_ = on(on_, y, z); else { on_ = k.o; past_ = 0; } }
+          const a_ = edge(on_, 0, w_), b_ = edge(on_, 1, w_), d = Math.max(a_ - x, x - b_, 0);
+          if (d < least) { least = d; l = k; o = on_; w = w_; past = past_; a = a_; b = b_; }
+        }
+        // and the one its copy comes to lie on: a straight one, or the first or the last of them, which stay as they are
+        if (past > 0 ? c === copies : !c) return NONE;
+        const first = past < 0 && c === 1, to = [a, b].map((e, k) => (l.lean[k] ? (first ? edge(l.o, k, w) : l.goal[k]) - e : 0)), less = l.lean.map((yes, k) => (yes ? o.edges[k][1] - (first ? l.o.edges[k][1] : 0) : 0));
+        const t = b > a ? Math.max(0, Math.min(1, (x - a) / (b - a))) : 0.5, mix = (e) => e[0] + (e[1] - e[0]) * t;
+        return [mix(less), mix(to), o.ty, o.tz];
+      };
+    }
+  }
   /** What is put on, taken off and slid along so that the bracelet is as long as this wrist is round. Each piece gets `off`, how
    *  far it slides, and `more`, the slides of its copies; off null: it is taken out. Returns what was done. */
   function lengthen(parts, W, lines, section, top, lug) {
@@ -213,6 +256,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           if (q.long < pitch * 1.7 && v >= b0 && v < b1) { if (n6 < 0) q.off = null; else for (let i = 1; i <= n6; i++) q.more.push(sum - i * pitch); }
         }
       }
+      const twice = all.filter(q => q.more.length);
+      straighten(twice.filter(q => q.u < has / 2), all, W, pitch, 1, n12); straighten(twice.filter(q => q.u >= has / 2), all, W, pitch, -1, n6);
       const w = loose > 0 ? wrap(lines, section, top, lug, loose) : W, z12 = e12 + n12 * pitch, z6 = e6 + n6 * pitch;
       const drawn = w.ease([[Math.min(w.sides[1], z12 - 8), z12], [has + sum - z6, has + sum - Math.min(w.sides[0], z6 - 8)]], sum);
       return { W: w, how: 'links', links: n, pitch, drawn, loose };
@@ -226,14 +271,14 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const ix = g.index, n = ix ? ix.count : g.getAttribute('position').count;
     for (let i = 0; i + 2 < n; i += 3) { const t = [i, i + 1, i + 2].map(j => (ix ? ix.getX(j) : j)); if (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[0]) fn(t); }
   }
-  /** A shape with its pieces slid, copied and taken out: the corners to make, [corner, slide], and the triangles over them. */
+  /** A shape with its pieces slid, copied and taken out: the corners to make, [corner, slide, which copy], and the triangles over them. */
   function relaid(g, part) {
-    const n = part.of.length, ix = g.index, from_ = [], off = [], first = part.pieces.map(() => []);
-    for (let i = 0; i < n; i++) { from_.push(i); off.push(part.of[i] < 0 ? 0 : part.pieces[part.of[i]].off || 0); }
+    const n = part.of.length, ix = g.index, from_ = [], off = [], copy = [], first = part.pieces.map(() => []);
+    for (let i = 0; i < n; i++) { from_.push(i); off.push(part.of[i] < 0 ? 0 : part.pieces[part.of[i]].off || 0); copy.push(0); }
     part.pieces.forEach((q, k) => { if (!q.more.length) return; const mine = []; for (let i = 0; i < n; i++) if (part.of[i] === k) mine.push(i);
-      for (const m of q.more) { const at = new Map(); for (const i of mine) { at.set(i, from_.length); from_.push(i); off.push(m); } first[k].push(at); } });
+      q.more.forEach((m, c) => { const at = new Map(); for (const i of mine) { at.set(i, from_.length); from_.push(i); off.push(m); copy.push(c + 1); } first[k].push(at); }); });
     const plain = from_.length === n && part.pieces.every(q => q.off !== null);
-    if (plain) return { now: g.clone(), from: from_, off };
+    if (plain) return { now: g.clone(), from: from_, off, copy };
     const now = new THREE.BufferGeometry(), index = [], groups = g.groups.length ? g.groups : [{ start: 0, count: ix ? ix.count : n, materialIndex: 0 }];
     for (const [name, a] of Object.entries(g.attributes)) {
       const s = a.itemSize, src = a.isInterleavedBufferAttribute ? a.clone() : a, d = new src.array.constructor(from_.length * s);
@@ -250,7 +295,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (g.groups.length) now.addGroup(start, index.length - start, r.materialIndex);
     }
     now.setIndex(index);
-    return { now, from: from_, off };
+    return { now, from: from_, off, copy };
   }
   function fit(group, strap = false) {
     unfit();
@@ -309,13 +354,16 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const moved = [], RISE = new Float32Array(Math.ceil(W.place(W.needs + 60)) + 80), EASE = 5;
     for (const part of parts) {
       const o = part.o; if (o.isInstancedMesh) continue;
-      const { now, from: src, off } = relaid(o.geometry, part), p = now.getAttribute('position'), n = p.count, xyz = new Float32Array(3 * n), turn = new Float32Array(n), at = new Float32Array(n), same = new Uint8Array(n);
+      const { now, from: src, off, copy } = relaid(o.geometry, part), p = now.getAttribute('position'), n = p.count, xyz = new Float32Array(3 * n), turn = new Float32Array(n), at = new Float32Array(n), same = new Uint8Array(n);
+      const leans = part.pieces.some(q => q.even) ? new Float32Array(3 * n) : null;   // of the copies that are made straight: straighten, above
       const soft = now.getAttribute('give'), full = new THREE.Vector3(); now.deleteAttribute('give');
       for (let i = 0; i < n; i++) {
         v.fromBufferAttribute(p, i); const gives = soft && (soft.getY(i) || soft.getZ(i));
         if (gives) { full.copy(v).applyMatrix4(o.matrixWorld); v.x += soft.getX(i) * (1 - PRESSED); v.y += soft.getY(i) * (1 - PRESSED); v.z += soft.getZ(i) * (1 - PRESSED); }
         v.applyMatrix4(o.matrixWorld);
-        const k = part.of[src[i]], u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip));
+        const k = part.of[src[i]], even = leans && k >= 0 && part.pieces[k].even; let by = 0;
+        if (even) { let ty, tz; [leans[3 * i], by, ty, tz] = even(v.x, v.y, v.z, copy[i]); v.x += by; leans[3 * i + 1] = ty; leans[3 * i + 2] = tz; }
+        const u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip));
         let [y, z, a] = put(v);
         // a cushion stands as far out of the strap as there is room for between it and the skin
         if (gives) {
@@ -324,10 +372,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           y += (fy - y) * lo; z += (fz - z) * lo;
         }
         const l = k < 0 ? 1 : lie(y, z);
-        same[i] = k < 0 || (!gives && a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
+        same[i] = k < 0 || (!gives && !by && a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
         xyz[3 * i] = v.x; xyz[3 * i + 1] = y * l; xyz[3 * i + 2] = (z - mid) * l;
       }
-      moved.push({ part, now, xyz, turn, at, same });
+      moved.push({ part, now, xyz, turn, at, same, leans });
     }
     const rise = (w) => { const i = Math.floor(w); return i < 0 || i + 1 >= RISE.length ? 0 : RISE[i] + (RISE[i + 1] - RISE[i]) * (w - i); };
     // (more than once: the middle of a plate rises less than its ends do)
@@ -367,7 +415,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         continue;
       }
     }
-    for (const { part: { o }, now, xyz, turn, at, same } of moved) {
+    for (const { part: { o }, now, xyz, turn, at, same, leans } of moved) {
       const was = o.geometry, p = now.getAttribute('position'), n = now.getAttribute('normal'), inv = o.matrixWorld.clone().invert(), i3 = new THREE.Matrix3().setFromMatrix4(inv), w3 = new THREE.Matrix3().setFromMatrix4(o.matrixWorld);
       for (let i = 0; i < p.count; i++) {
         const up = same[i] ? 0 : rise(at[i]); if (same[i] && !up) continue;
@@ -375,6 +423,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         v.set(xyz[3 * i], y * k, mid + z * k).applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z);
         if (!n) continue;
         v.fromBufferAttribute(n, i).applyMatrix3(w3);
+        if (leans && leans[3 * i]) { const s = leans[3 * i] * v.x; v.y += s * leans[3 * i + 1]; v.z += s * leans[3 * i + 2]; }
         const c = Math.cos(a), s = Math.sin(a), ny = v.y, nz = v.z;
         v.y = ny * c - nz * s; v.z = ny * s + nz * c; v.applyMatrix3(i3).normalize(); n.setXYZ(i, v.x, v.y, v.z);
       }
