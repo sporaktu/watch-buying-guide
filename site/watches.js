@@ -35,6 +35,11 @@ window.WBMFamilies = [
     { watch: 'explorer', name: '36 mm' },
     { watch: 'explorer-40-224270', name: '40 mm' },
   ] },
+  { id: 'rolex-yacht-master', name: 'Rolex Yacht-Master', sizes: [
+    { watch: 'yacht-master', name: '40 mm' },
+    { watch: 'yacht-master-37-268622', name: '37 mm' },
+    { watch: 'yacht-master-42-226627', name: '42 mm' },
+  ] },
   { id: 'ranger', name: 'Tudor Ranger', sizes: [
     { watch: 'ranger-79950', name: '39 mm' },
     { watch: 'ranger-36-79930', name: '36 mm' },
@@ -51,6 +56,8 @@ window.WBMWatches = [
   { face: 'Turquoise chronograph', id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue', builtBy: 'Claude Fable 5.2' },
   { face: 'Silver Portugieser', id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph', builtBy: 'Claude Fable 5.2' },
   { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40', builtBy: 'Claude Fable 5.2' },
+  { face: 'Slate dial, platinum bezel, 37 mm', id: 'yacht-master-37-268622', name: 'Rolex Yacht-Master 37', builtBy: 'Claude Opus 5.6' },
+  { face: 'Matte black, raised ceramic scale', id: 'yacht-master-42-226627', name: 'Rolex Yacht-Master 42', builtBy: 'Claude Opus 5.6' },
   { face: 'Ivory pointer date', id: 'farer-pembroke-iii', name: 'Farer Pembroke III', builtBy: 'Claude Fable 5.2' },
   { face: 'Stacked lume numerals', id: 'farer-resolute-iii', name: 'Farer Resolute III', builtBy: 'Claude Fable 5.2' },
   { face: 'Left-handed green-black GMT', id: 'gmt-master-ii-126720vtnr', name: 'Rolex GMT-Master II 126720VTNR', builtBy: 'Gemini 4 Neon', benchmark: 'other' },
