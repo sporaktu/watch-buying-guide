@@ -746,7 +746,7 @@ export async function mount(container, options = {}) {
       const u = v.up ? new THREE.Vector3(...v.up) : worn ? camera.up.clone() : new THREE.Vector3(0, 1, 0);
       home.target.copy(target); home.dist = v.dist * fit;
       syncList('');   // a cam; place() names the view when it is one
-      zoomLeft = 0;
+      zoomLeft = 0; if (worn) wrist.rest(home);
       if (instant) settle(); else hold();   // instant: the page placing it (on load, from the address); else the reader
       if (instant || reducedMotion) {
         upright(u); if (worn) { wrist.pose(home.name, 1); reframe(); relit(); }
@@ -904,8 +904,8 @@ export async function mount(container, options = {}) {
     let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
     let syncOptions = () => {}; // (fit): the full-screen picker follows the watch showing and its model; fit: and finds its place
 
-    // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
-    // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
+    // Zoom. On the wrist all of it goes to the middle of the dial (see guard). Off it the wheel zooms towards the pointer, the
+    // buttons and keys towards the middle, and a two-finger pinch (the controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
     // than REACH mm from the view's own point; zooming out brings it back there by the view's own distance. However
     // the reader then turns the watch, guard() keeps the camera out of the watch.
     const REACH = 16;
@@ -917,9 +917,10 @@ export async function mount(container, options = {}) {
     function zoomBy(factor, x, y) {
       const off = camera.position.clone().sub(controls.target);
       const d = off.length();
-      const d2 = Math.max(NEAREST, Math.min(controls.maxDistance, d * factor));
+      const d2 = Math.max(controls.minDistance, Math.min(controls.maxDistance, d * factor));
       if (!(Math.abs(d2 - d) > 1e-6)) return false;
-      if (d2 < d && x != null) {
+      if (worn) camera.position.copy(controls.target).addScaledVector(off.setLength(1), d2);   // about the dial: see guard()
+      else if (d2 < d && x != null) {
         // Along the ray through the pointer, so what is under it stays there; the camera does not turn.
         const r = canvas.getBoundingClientRect();
         ndcZ.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1, 0.5).unproject(camera);
@@ -992,7 +993,13 @@ export async function mount(container, options = {}) {
       if (!keepOut.isEmpty()) keepOut.expandByScalar(CLEAR);
     }
     function guard() {
-      if (worn) wrist.guard(controls.target);
+      if (!worn) { keepClear(); return; }
+      // On the wrist every zoom, a pinch too, goes to the middle of the dial and back to the stop's own framing (kit/wrist.js).
+      if (!flight && wrist.zoomed(controls.target, home)) reframe();
+      controls.minDistance = wrist.nearest(home);
+      wrist.guard(controls.target); keepClear(); wrist.stands(controls.target);
+    }
+    function keepClear() {
       if (!measured) {
         if (!current || camera.position.distanceTo(controls.target) > 120) return;
         measured = true;
@@ -1712,6 +1719,7 @@ export async function mount(container, options = {}) {
         home.name = s.home.name; home.target.copy(s.home.target); home.dist = s.home.dist * k;
         controls.target.copy(s.target);
         camera.position.copy(s.pos).sub(s.target).multiplyScalar(k).add(s.target);
+        if (worn) { wrist.rest(home, camera.position.distanceTo(s.target)); reframe(); }
         controls.update();
         hold();
       }
@@ -1788,7 +1796,7 @@ export async function mount(container, options = {}) {
         camera.position.copy(tgt).addScaledVector(dirNow, la + (lb - la) * k);
         controls.target.copy(tgt);
         upright(flight.u0.clone().lerp(flight.u1, k));
-        if (worn) { wrist.pose(home.name, k); reframe(); relit(); }
+        if (worn) { wrist.rest(home); wrist.pose(home.name, k); reframe(); relit(); }
         if (flight.t >= 1) flight = null;
       }
       zoomStep(dt);
@@ -2111,7 +2119,7 @@ export async function mount(container, options = {}) {
         flight = null; night.adopt(null); display.bare();
         worn = on;
         if (on) wrist.open(current && current.group); else wrist.close();
-        controls.maxDistance = on ? wrist.far : FARTHEST;
+        controls.maxDistance = on ? wrist.far : FARTHEST; controls.minDistance = NEAREST;   // guard() sets the wrist's own
         views = on ? wrist.views : current ? viewsOf(current.about) : VIEWS;
         keepOut.makeEmpty(); measured = false;
         relight(true); reframe();
