@@ -10,8 +10,7 @@
 // Case, back and crystal are built once. What changes with the metal is in three units: the face, the ring (bezel and crown) and the band.
 import { assemble } from '../assemble.js';
 import { makeFinish, inMetal } from '../datejust/finish.js';
-import { makeRooms, LIGHTS } from '../datejust/rooms.js';
-import { keepLight } from './caselight.js';
+import { makeRooms } from '../datejust/rooms.js';
 
 const PARTS = [
   ['case', () => import('../datejust/case.js'), 'buildCase'],
@@ -29,8 +28,6 @@ const UNITS = {
 const finish = (M, renderer) => {
   const rooms = makeRooms(renderer), F = makeFinish(M, rooms), steel = Object.create(F);
   steel.linkTop = M.brushedAO;
-  keepLight(F.case, LIGHTS.case, 'case');       // the flanks and the lugs' bright edges
-  keepLight(F.linkSide, LIGHTS.side, 'side');   // the sides of the links and of the clasp
   return { F, dress: (metal) => (metal === 'steel' ? steel : inMetal(F, metal)), dispose: () => rooms.dispose() };
 };
 
