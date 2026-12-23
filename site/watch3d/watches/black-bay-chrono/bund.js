@@ -34,7 +34,7 @@ export const PAD = {
   air: 0.06, thick: 2.0,                  // [E] two leathers, a felt between: 2 mm
   flat: 16.5, meets: 5.5,                 // it is flat under the back out to `flat`, and lies against the strap from `meets` mm past the bar
   split: 21.5,                            // the wrist view moves what is beyond this
-  strip: [31.7, 38.3], stripT: 1.3,       // [R] from, to; [E] thickness
+  strip: [31.7, 38.3], stripT: 1.1,       // [R] from, to; [E] thickness
   cross: [33.4, 36.3],                    // [R] the double stitches at each end of a strip
 };
 const STITCH = { pitch: 3.35, len: 2.75, r: 0.27, inset: 2.0, from: 5.6, padInset: 1.8 };   // [R] band picture
@@ -168,7 +168,7 @@ function hoop(at, line, u0, u1, t, closed) {
   const put = (i, j, q) => { const n = line[j], k = cross[i][1] * thin(n), p = at(u0 + cross[i][0], n[1] + n[3] * k); q[0] = n[0] + n[2] * k; q[1] = p[0]; q[2] = p[1]; };
   const tone = (i) => (cross[i][1] < 0.05 ? 0.35 : cross[i][1] < t - 0.2 ? 0.65 : 1);
   const list = [gridGeo(cross.length, line.length, put, (i, j, q) => { q[0] = run[j] / TILE; q[1] = (cross[i][0] + cross[i][1]) / TILE; }, { closedJ: closed, color: (i, j, q) => { q[0] = q[1] = q[2] = tone(i); } })];
-  if (!closed) for (const [j, flip] of [[0, false], [line.length - 1, true]]) {
+  if (!closed) for (const [j, flip] of [[0, true], [line.length - 1, false]]) {
     const n = line[j], c = at(u0 + W / 2, n[1] + n[3] * t / 2);
     list.push(gridGeo(2, cross.length, (k, i, q) => { put(i, j, q); if (!k) { q[0] = mix(n[0] + n[2] * t / 2, q[0], 0.02); q[1] = mix(c[0], q[1], 0.02); q[2] = mix(c[1], q[2], 0.02); } }, (k, i, q) => { q[0] = cross[i][0] / TILE; q[1] = cross[i][1] / TILE; }, { flip, color: (k, i, q) => { q[0] = q[1] = q[2] = 0.6; } }));
   }
@@ -229,13 +229,17 @@ export async function buildStrap({ M, report }) {
   for (const q of [1, -1]) {
     const edge = (v) => q * (L.padHalf(clamp(v, -P.end + P.corner, P.end - P.corner)) - STITCH.padInset);
     along(path(-P.end + 1.2, P.end - 1.2, edge), (a, b) => { const v = (a[0] + b[0]) / 2; stitch(L.padAt, () => lies(v, 14), a, b, R, threads[v < -P.split ? 0 : v > P.split ? 2 : 1]); });
-    for (const s of [-1, 1]) for (const v of P.cross) stitch(L.padAt, () => P.stripT, [s * v, q * 14.3], [s * v, q * 11.6], R, threads[s < 0 ? 0 : 2]);
+    for (const s of [-1, 1]) for (const v of P.cross) stitch(L.padAt, () => P.stripT, [s * v, q * 14.3], [s * v, q * 12.2], R, threads[s < 0 ? 0 : 2]);
   }
   // the strips: from one edge of the pad over the strap to the other
   const um = (stripIn + stripOut) / 2, over = L.top(um) + L.crown(um) + o.down + P.air + 0.1, w0 = L.width(um) / 2 + 0.25, arch = [];
-  const wave = [[14.45, 0.02], [13.2, 0.02], [12.5, 0.05], [w0 + 0.9, 0.35], [w0 + 0.3, over * 0.55], [w0 - 0.15, over - 0.2], [w0 - 0.8, over], [6, over + 0.03], [0, over + 0.05]];
-  const curve = new THREE.CatmullRomCurve3([...wave, ...wave.slice(0, -1).reverse().map(([x, h]) => [-x, h])].map(([x, h]) => new THREE.Vector3(x, h, 0)), false, 'centripetal');
-  for (let k = 0; k <= 90; k++) { const p = curve.getPoint(k / 90), t = curve.getTangent(k / 90); arch.push([p.x, p.y, t.y, -t.x]); }
+  // flat on the pad, up beside the strap round a hollow wider than the strip is thick (or its upper face would fold into itself), and over
+  const foot = P.stripT + 0.15, brow = 0.8, wall = w0 + 0.35, h0 = 0.02;
+  for (let k = 0; k <= 4; k++) arch.push([mix(14.45, wall + foot, k / 4), h0, 0, 1]);
+  for (let k = 1; k <= 8; k++) { const t = Math.PI / 2 * k / 8; arch.push([wall + foot - foot * Math.sin(t), h0 + foot * (1 - Math.cos(t)), Math.sin(t), Math.cos(t)]); }
+  for (let k = 0; k <= 8; k++) { const t = Math.PI / 2 * k / 8; arch.push([wall - brow + brow * Math.cos(t), over - brow + brow * Math.sin(t), Math.cos(t), Math.sin(t)]); }
+  for (let k = 1; k <= 8; k++) arch.push([(wall - brow) * (1 - k / 8), over, 0, 1]);
+  arch.push(...arch.slice(0, -1).reverse().map(([x, h, nx, nh]) => [-x, h, -nx, nh]));
   for (const s of [0, 2]) strips[s] = hoop(L.padAt, arch, ...(s ? P.strip : [-P.strip[1], -P.strip[0]]), P.stripT, false);
   for (let k = 0; k < 3; k++) {
     const i0 = cut[k], i1 = cut[k + 1], g = new THREE.BufferGeometry(), ix = [];

@@ -35,6 +35,7 @@ notes are those of the watch as it was first built, and still hold for it unless
 
 - **The pad's thickness, 2.0 mm, and everything about its underside.** No picture shows it from beneath or from the side. Its outline is
   measured from the upright picture of 79363N-0002. The strap's thickness (3.2 to 2.3 mm) is an estimate too.
+- The cross strips' thickness (1.1 mm) and how they rise beside the strap.
 - The older gold clasp's heights, its sides and its inside.
 - The rivets' and links' thickness, and the inside of every folding clasp.
 - Under Tudor's lens the case measures 47.4 mm from lug tip to lug tip and here it is 50. What lies beyond the lugs is therefore 1.3 mm
