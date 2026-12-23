@@ -14,7 +14,7 @@ const RAD = Math.PI / 180;
 export const DEG = 180 / Math.PI;
 
 export const BAND = {
-  links: [5, 5],          // [R] H links in each half: the maker's Quick Adjust diagram shows six centre pieces from clasp to case
+  links: [6, 6],          // [R] H links in each half, as sold: counted on WatchBuys' picture of the bracelet laid flat (seven centre pieces)
   pin0: [21.2, -0.69],    // [R] the spring bar itself: in the side picture the first centre piece turns about the lug hole
   heading0: -28,          // [E] deg: the way the end link points; its face falls away to the tip in the photographs
   spanH: 6.9,             // [R] an H link's two pins
@@ -23,13 +23,13 @@ export const BAND = {
   lenC: 7.25,             // [R] a centre piece
   thickness: 2.7,         // [R] an H link (2.6 to 2.9)
   archR: 34,              // [R] the links are bowed along the band; the H link's middle line
-  widthLug: 19.85, widthClasp: 18.0,   // [M] 20 at the lugs; [E] at the clasp, from the Quick Adjust diagram
-  taperLength: 62,
+  widthLug: 19.85, widthClasp: 17.8,   // [M] 20 at the lugs; [R] at the clasp, the same picture
+  taperLength: 36,        // [R] it narrows over the first three links and then stays one width
   cut: 9.6,               // [R] width of the cut-outs in an H link
   centre: 9.35,           // [R] width of a centre piece
   bridge: 2.1,            // [R] the H's crossbar, along the band
   proud: 0.3,             // [R] a centre piece stands this much higher than the H links
-  claspPins: 45.6,        // [E] the clasp's two end pins, along its arc
+  claspPins: 35.4,        // [R] the clasp's two end pins, along its arc: both lie under its cover, the adjustment drawn right in (clasp.js)
   claspR: 62,             // [E] the clasp's bow (its cover is plainly curved in the maker's picture)
   maxTurn: 15,            // deg at one pin
   maxKink: 10,            // deg between two H links, over the centre piece between them, less their own bow

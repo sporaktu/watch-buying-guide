@@ -1,4 +1,4 @@
-// The solid H-link bracelet, satin all over: the end links between the lugs, five H links and six centre pieces in each
+// The solid H-link bracelet, satin all over: the end links between the lugs, six H links and seven centre pieces in each
 // half, hinged as on the watch (band.js), and the screws at the joints. Not async and no canvas: node runs it for the
 // loop check (tools/watch3d-loopcheck.mjs).
 import * as THREE from '../../vendor/three.module.js';

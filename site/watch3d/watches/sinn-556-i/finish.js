@@ -1,4 +1,4 @@
-// The Sinn 556 I's own finishes, beside the kit's steels (M): its gloss black dial, the white of its print and markers,
+// The Sinn 556's own finishes, beside the kit's steels (M): its black dials, gloss and matte, the white of print and markers,
 // the matt black of its hands, and its satin steel, which covers all of case and bracelet: finer and quieter lines than
 // the kit's M.brushed, so that the lamps show in it as wide soft bands. Coordinates as for M.brushed.
 // A part that needs a map of its own clones the material here and adds the map.
@@ -7,10 +7,12 @@ import { rng } from '../../kit/geo.js';
 
 // Colours as sRGB hex; where each was read is in research/watch3d/sinn-556-i.md.
 export const COL = {
-  dial: '#050506',      // the gloss black lacquer
+  gloss: '#050506',     // the 556 I's black lacquer
+  matte: '#28292a',     // the 556 A's matte black, never quite black: 23 to 30 of 255 on photographs, 43 on Sinn's drawing
   print: '#eef1f1',     // white print: the script, the minute marks, the lines of text
   lume: 0xf0f4f2,       // the hour markers and hands by day: white, a breath of green in it
   glow: '#1fd88f',      // their glow: green, (7, 208, 139) on the press picture of the lit dial, (50, 158, 120) on Sinn's own
+  red: 0xa50a24,        // the 556 A RS's seconds hand: (192, 12, 48) on Sinn's picture
   black: 0x0c0c0d,      // the hands' middles: matt black
 };
 
@@ -54,6 +56,9 @@ function coated(kit, name, most) {
   return m;
 }
 
+/** How wide a painted canvas may be: 4096, or less where the page has lowered the renderer's limit for a phone or tablet. */
+export const widest = (renderer) => Math.min(4096, (renderer && renderer.capabilities && renderer.capabilities.maxTextureSize) || 4096);
+
 export function makeFinish(M) {
   const F = {};
   const { normal, color } = satinMaps(); normal.anisotropy = color.anisotropy = M.maxAniso;
@@ -73,11 +78,15 @@ export function makeFinish(M) {
   // at full strength a softbox lay over the tipped dial as a grey panel. (clone() drops this, so dial.js uses F.dial itself.)
   F.dial.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  clearcoatSpecularIndirect *= 0.08;'); };
   F.dial.customProgramCacheKey = () => 'sinn-556-i-lacquer';
+  // The matte dial: a flat paint with no coat, so it spreads the lamps into an even, very dark grey and mirrors nothing.
+  F.matte = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.94, specularIntensity: 0.18 });
   F.glass = coated(M.crystal, 'coated sapphire', 0.014); F.glassInner = coated(M.crystalInner, 'coated sapphire, inside', 0.006);
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lume, metalness: 0, roughness: 0.62 });
   // Full strength drives green and blue both to the top of the screen's range, and the green turns cyan.
   F.lume.userData.lume = { color: COL.glow, strength: 0.42 };
   F.white = new THREE.MeshStandardMaterial({ color: 0xe9ecec, metalness: 0, roughness: 0.55 });
+  // little gloss, or the lamps wash it to pink when the watch is tipped
+  F.red = new THREE.MeshPhysicalMaterial({ color: COL.red, metalness: 0, roughness: 0.72, specularIntensity: 0.3 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.62, specularIntensity: 0.5 });
   F.pin = new THREE.MeshPhysicalMaterial({ color: 0x3a3b3d, metalness: 1, roughness: 0.3 });
   F.deep = new THREE.MeshStandardMaterial({ color: 0x030303, metalness: 0, roughness: 0.9 });

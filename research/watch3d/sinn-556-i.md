@@ -1,4 +1,4 @@
-# Sinn 556 I, ref. 556.010: what the 3D model is built from
+# Sinn 556 I (556.010) and 556 A RS (556.0141): what the 3D model is built from
 
 Gathered 2026-12-21. Marks: **[M]** the maker's (sinn.de, its catalogue, or Sellita for the movement), **[P]** press or
 Sinn's US seller WatchBuys, **[R]** read off a named picture at a stated scale, **[E]** estimate. The numbers the parts
@@ -33,7 +33,7 @@ look the same from the back. The model shows what Sinn's picture shows, a silver
 | 556 I WT | 556.0158 | red to black gradient, applied markers, no date |
 | 556 I FAZ II G / FAZ II O | 556.0161 / 556.0162 | silver, with green or orange |
 | 556 A | 556.014 | matt black with numerals |
-| 556 A RS | 556.0141 | the same with a red seconds hand |
+| **556 A RS** (built) | 556.0141 | the same with a red seconds hand |
 | 556 Sand, Ice Blue, Mauve, Sage | 556.0122, .0121, .0124, .0123 | guilloché in that colour, applied markers |
 
 **What it ships on.** Sinn sells the 556 I on its own page with a black cowhide strap first and offers 37 straps in 20 mm.
@@ -73,9 +73,9 @@ There are two steel bracelets: the five-row fine link (BMT356.001.002, 360 EUR) 
 | Quick Adjust | six positions 2.05 apart, 10.25 in all, opened by two side buttons, 39 parts | P |
 | H link, its two pins | 6.9 apart; the link 9.6 long, 2.7 thick | R |
 | Centre piece, its two pins | 3.0 apart; the piece 7.2 long, 9.35 wide, corners of 1.0, standing 0.3 proud | R |
-| Links in each half | 5 H links and 6 centre pieces | R, from the clasp diagram |
-| Bracelet at the clasp | 18 | E, from the diagram's proportions |
-| Clasp cover | 42 x 20.2, 3.2 deep | E, from the diagram's proportions |
+| Links in each half, as sold | 6 H links and 7 centre pieces | R, WatchBuys' picture of the bracelet laid flat |
+| Bracelet at the clasp | 17.8, reached after the third link | R, the same picture |
+| Clasp cover | 39.4 x 20.05 as seen, 40.1 along its bow | R, Sinn's picture of it closed; its depth is E |
 
 ## Measured on the pictures
 
@@ -123,8 +123,38 @@ lettering, the date and the seconds hand do not [M: Sinn's night picture; P: Ted
 
 ## Not found
 
-- What, if anything, is engraved on the outside of the Quick Adjust clasp's cover. Every picture shows it open. The older
-  clasp's cover, on a Sinn 240, carries "Sinn"; this one is left plain.
-- The number of links Sinn delivers, the width at the clasp, the thickness of a link, the clasp's size.
+- The number of links Sinn delivers (counted on the dealer's picture), the thickness of a link, the depth of the clasp.
+- A picture of the 556 A's dial from the named press: the two reviews found refused the runner (403).
 - A picture of the movement without its rotor in Sinn's finish. The half under the rotor is plain plate in the model.
 - Heights inside the case and inside the movement: all estimates.
+
+## The 556 A RS, ref. 556.0141
+
+Gathered 2026-12-23. Sinn: "Matte black dial", "Red second hand", "Numbers and indices coated with luminescent colour"; SW200-2,
+38.5 mm, 20 mm between the lugs, 11 mm thick, 65 g, 20 bar; 1,640 EUR on the solid steel bracelet [M]. WatchBuys, Sinn's importer
+for North America: $2,070 with the same bracelet, SKU SI-515; the 556 I on it costs the same [P]. "A" is for Arabic numerals [P].
+
+| What | Where |
+| --- | --- |
+| Sinn's page | https://www.sinn.de/en/watches/series/series-556/556-a-rs.html |
+| WatchBuys, 556 A RS on the H-link Quick Adjust bracelet | https://www.watchbuys.com/store/pc/Sinn-556-A-RS-on-H-Link-Quick-Adjust-Bracelet-74p4880.htm |
+
+**The same watch but for the dial [M].** Sinn's pictures of the side and the back are one file for both references. Its two front
+pictures have one scale and one middle, and their difference is only inside the dial (and its reflection in the ring).
+
+**Dial, on Sinn's front picture (1640 x 2540, 23.12 px/mm, middle (817.2, 1268.0) px) [R].**
+
+- Minute marks r 13.55 to 15.0, 0.425 wide. Hour blocks r 10.95 to 15.02, 0.93 wide; those at 12, 3, 6 and 9 begin at 12.85.
+- Numerals about 3.85 tall, middles (x, y): the 1 of 12 (-1.945, 10.25), 0.66 wide; its 2 (0.457, 10.308); 3 (10.22, 0.054);
+  6 (0.045, -10.207); 9 (-10.33, -0.064), which is the 6 turned round.
+- Date window x 6.17 to 8.27, y -8.05 to -6.45, upright; figures 1.21 tall. Script 6.01 wide on a baseline at y 4.77.
+- Hands as on the 556 I, to 0.04 mm across and 0.1 along; the seconds hand is red beyond its black middle.
+- Night [M]: numerals, all twelve blocks and the hour and minute hands glow green; nothing else does.
+
+**Bracelet and clasp, measured again [R].** Sinn's picture of BMT356.001.004 from behind, closed (24.6 px/mm), and WatchBuys' of the
+Quick Adjust bracelet laid flat (4.045 px/mm, SI-919A) and of the clasp (SI-900A). These replace the first build's figures, which were
+read off a schematic diagram.
+
+- Six H links and seven centre pieces a half; one link and one piece take 9.92 mm; 19.85 wide at the lugs, 17.8 after 36 mm.
+- Clasp cover 39.4 long, 20.05 wide. Buttons 2.78 across, standing out 1.42, 9.1 from the button end. Pin ends in the walls at
+  4.95, 13.7, 27.7 and 34.9. "Sinn" script 11.1 wide, its foot 10.8 from the button end, its tops toward that end.

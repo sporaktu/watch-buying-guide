@@ -828,7 +828,10 @@
   ]
  },
  "sinn-556-i": {
-  "amount": 1830, "by": "press", "source": "Teddy Baldassarre", "url": "https://teddybaldassarre.com/blogs/watches/sinn-556-review", "date": "2025-07-17", "note": "That is an older figure, and it may be higher now.",
+  "versions": {
+   "556.010": {"amount": 2070, "by": "dealer", "source": "WatchBuys", "url": "https://www.watchbuys.com/store/pc/Sinn-556-I-on-H-Link-Quick-Adjust-Bracelet-p754.htm", "date": "2026-12-23", "note": "WatchBuys is Sinn's importer for North America, so this is the US list price."},
+   "556.0141": {"amount": 2070, "by": "dealer", "source": "WatchBuys", "url": "https://www.watchbuys.com/store/pc/Sinn-556-A-RS-on-H-Link-Quick-Adjust-Bracelet-74p4880.htm", "date": "2026-12-23", "note": "WatchBuys is Sinn's importer for North America, so this is the US list price."}
+  },
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey dealer page found or opened (Jomashop search returned no Sinn). Chrono24 refused (403)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403). Also SeriousWatches and Topper 429."}}
   ]
