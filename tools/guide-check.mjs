@@ -8,7 +8,7 @@
 //   old      every kind of link from when the guide was one page opens the page and the state it named (--table writes them
 //            as a Markdown table)
 //   search   how many results of each kind a few searches give, and going from a result to its pick, brand or model line
-//   lists    page numbers, Show more, Back and Forward, a reload part-way down, and filters kept in the address
+//   lists    the lists growing by themselves, the link under them, Back and Forward, a reload part-way down, and filters kept in the address
 //   rest     the "Try it" links on the picks, the bar's brand filters, the map's links, and What's new
 //
 // On the phone profile the bar is the dock at the foot of the screen: the search and the filters are used through its sheets.
@@ -204,19 +204,62 @@ const PARTS = {
 
   async lists(t) {
     const P = '#pickPager', R = '#rowPager', first = (s) => `${at(P)}.startsWith(${J(s)})`, rows = (s) => `${at(R)}.startsWith(${J(s)})`;
-    const more = (box) => `document.querySelector('${box} [data-more]').click()`, link = (label) => `document.querySelector('#pickPager a[aria-label=${J(label)}]').click()`;
+    const more = (box) => `document.querySelector('${box} [data-more]').click()`, before = (rel) => `document.querySelector('.pg-before a${rel}').click()`;
+    const count = (sel) => t.page.evaluate(`document.querySelectorAll(${J(sel)}).length`), ROWS = '#rows .row[data-b]', CARDS = '#picks .card';
+    const end = 'scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })';
+
+    // The end of the list comes near: the next page is there, in the address, with nobody pressing anything. One jump to the
+    // foot of the page adds what fits under it, not the whole list, and the keyboard stays where it was.
+    await t.open('brands/?show=all', rows('1–24')); await t.still();
+    if (await count(ROWS) !== 24) t.fail(`brands: ${await count(ROWS)} rows before any scrolling`);
+    await t.expect('brands, the end of the list', end, /^brands\/\?show=all&page=1-[23]$/, `!${at(R)}.startsWith('1–24 ')`); await t.still(); await sleep(400);
+    const jump = await count(ROWS);
+    console.log(`  one jump to the foot of the page: ${jump} rows of 440`);
+    if (jump > 96) t.fail(`brands: one jump to the foot of the page added ${jump - 24} rows`);
+    const calm = await t.page.evaluate(`({ focus: document.activeElement === document.body, said: document.querySelector('#rowPager + [aria-live]').textContent, up: document.getElementById('rowPager').getBoundingClientRect().top > innerHeight })`);
+    if (!calm.focus) t.fail('brands: the keyboard moved when a page was added by itself');
+    if (!/^24 more brands\. \d+ of 440 shown\.$/.test(calm.said)) t.fail(`brands: a screen reader is told "${calm.said}"`);
+    if (!calm.up) t.fail('brands: the end of the list is still on the screen');
+    // Read on, a screen at a time, then reload: the same rows and the same place.
+    for (let i = 0; i < 12; i++) { await t.page.evaluate(`(scrollBy({ top: innerHeight * .9, behavior: 'instant' }), true)`); await sleep(60); }
+    await t.still(); await sleep(400);
+    const was = await t.page.evaluate(`({ y: Math.round(scrollY), n: document.querySelectorAll('${ROWS}').length, at: location.search })`);
+    await t.page.send('Page.reload', {});
+    const same = await t.until(`document.querySelectorAll('${ROWS}').length === ${was.n} && Math.abs(scrollY - ${was.y}) <= 4 && location.search === ${J(was.at)}`);
+    console.log(`  reload part-way down ${was.at}: ${was.n} rows at ${was.y}, then ${await count(ROWS)} at ${await t.page.evaluate('Math.round(scrollY)')}`);
+    if (!same) t.fail(`brands: reload did not go back to ${J(was)}`);
+    const tiers = await t.page.evaluate(`(() => { const n = [...document.querySelectorAll('#rows .tiername')].map(t => t.textContent); return new Set(n).size === n.length ? '' : n.join(); })()`);
+    if (tiers) t.fail(`brands: a tier is named twice: ${tiers}`);
+    // To the very end, where there is no more to load and the link is gone.
     await t.open('brands/', rows('1–24'));
-    await t.expect('brands, more', more(R), 'brands/?page=1-2', rows('1–48'));
-    const tiers = await t.page.evaluate(`(() => { const n = [...document.querySelectorAll('#rows .tiername')].map(t => t.textContent); return document.querySelectorAll('#rows .row[data-b]').length + (new Set(n).size === n.length ? '' : ' with a tier named twice'); })()`);
-    if (tiers !== '48') t.fail(`brands, more: ${tiers} rows`);
-    await t.open('picks/', first('1–12'));
-    await t.page.evaluate(`(document.querySelector('#picks .card details').open = true, true)`);
-    await t.expect('picks, more', more(P), 'picks/?page=1-2', `${first('1–24')} && document.querySelectorAll('#picks .card').length === 24`);
-    if (!await t.page.evaluate(`document.querySelector('#picks .card details').open`)) t.fail('more closed a card opened above');
-    await t.expect('page 4', link('Page 4'), 'picks/?page=4', `${first('37–48')} && ${seen(el('#pickGrid'))}`);
-    await t.expect('next', `document.querySelector('#pickPager a[rel="next"]').click()`, 'picks/?page=5', first('49–60'));
-    await t.expect('back', 'history.back()', 'picks/?page=4', first('37–48'));
-    await t.expect('back again', 'history.back()', 'picks/?page=1-2', first('1–24'));
+    for (let i = 0; i < 12 && await count(ROWS) < 98; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
+    if (!await t.until(`document.querySelectorAll('${ROWS}').length === 98 && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the 98 recommended`);
+    // The whole list from an address, built a page at a time.
+    await t.open('brands/?show=all&page=1-19', `document.querySelectorAll('${ROWS}').length === 440`);
+    // A brand's own page: the list grows and the address stays the brand's.
+    await t.open('brand/tudor/', `document.querySelector('#rows .row.found, #rows .row[data-b]')`); await t.still(); const b0 = await count(ROWS);
+    await t.expect("a brand's page, the end of the list", end, 'brand/tudor/', `document.querySelectorAll('${ROWS}').length > ${b0}`);
+
+    // The link: for the keyboard, which moves to the first new card. While it has the focus nothing is added.
+    await t.open('picks/', first('1–12')); await t.still();
+    await t.page.evaluate(`(document.querySelector('#picks .card details').open = true, document.querySelector('${P} [data-more]').focus({ preventScroll: true }), ${end}, true)`);
+    await sleep(500);
+    if (await count(CARDS) !== 12) t.fail('picks: a page was added while the keyboard was on the link');
+    await t.expect('picks, the link', more(P), /^picks\/\?page=1-[23]$/, `document.activeElement === document.querySelectorAll('${CARDS}')[12]`);
+    if (!await t.page.evaluate(`document.querySelector('#picks .card details').open`)) t.fail('a new page closed a card opened above');
+    // Without the observer the link is the way on, and scrolling adds nothing.
+    const { identifier } = await t.page.send('Page.addScriptToEvaluateOnNewDocument', { source: 'delete window.IntersectionObserver;' });
+    await t.open('picks/', first('1–12')); await t.page.evaluate(`(${end}, true)`); await sleep(300);
+    if (await count(CARDS) !== 12) t.fail('picks: a page was added without the observer');
+    await t.expect('the link alone', more(P), 'picks/?page=1-2', first('1–24'));
+    await t.page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+
+    // An old link part-way in has the way back to what comes before.
+    await t.open('picks/?page=5', first('49–60'));
+    await t.expect('the ones before', before('[rel="prev"]'), 'picks/?page=4', `${first('37–48')} && ${seen(el('#pickGrid'))}`);
+    await t.open('picks/?page=1-2', first('1–24'));
+    await t.expect('a new step', `history.pushState({}, '', ${J(t.base + 'picks/?page=4')}); dispatchEvent(new PopStateEvent('popstate', { state: null }))`, 'picks/?page=4', first('37–48'));
+    await t.expect('back', 'history.back()', 'picks/?page=1-2', first('1–24'));
     await t.expect('forward', 'history.forward()', 'picks/?page=4', first('37–48'));
     await t.still();
     const y0 = await t.page.evaluate(`(scrollBy(0, 300), Math.round(scrollY))`); await t.still();
@@ -224,7 +267,7 @@ const PARTS = {
     const y1 = await t.until(`${first('37–48')} && Math.abs(scrollY - ${y0}) <= 4 && scrollY`);
     console.log(`  reload: ${y0} -> ${y1}`);
     if (!y1) t.fail(`reload: from ${y0} to ${await t.page.evaluate('scrollY')}`);
-    await t.expect('page 1', link('Page 1'), 'picks/', `${first('1–12')} && document.activeElement === document.querySelector('#picks .card')`);
+    await t.expect('start of the list', before(':not([rel])'), 'picks/', `${first('1–12')} && document.activeElement === document.querySelector('#picks .card')`);
     await t.expect('a filter', `document.querySelector('#pfilter [data-k="chrono"]').click()`, 'picks/?f=chrono', first('1–12'));
     // Away to another page and back: the same filter, and the same place.
     await t.still();

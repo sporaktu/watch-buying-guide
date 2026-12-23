@@ -478,6 +478,8 @@ export function start(){
   for (const ev of ['wbm-index', 'wbm-picks', 'wbm-section', 'wbm-lab']) document.addEventListener(ev, rebuild);
   // Another working model chosen: the marker moves to it.
   if ($('labTabs')) $('labTabs').addEventListener('click', () => { if (!part) return; part.items.forEach(i => { i.target = i.node(); }); part.live = part.items.filter(i => i.target); showHere(); });
+  // A list grew at its end: its places are the same, and some of them are on the page now.
+  document.addEventListener('wbm-grown', () => { if (!part) return; part.items.forEach(i => { i.target = i.target || i.node(); }); part.live = part.items.filter(i => i.target); track(); });
   const watch = new MutationObserver(rebuild);
   for (const id of ['map']) if ($(id)) watch.observe($(id), {attributes: true, attributeFilter: ['hidden']});
   addEventListener('scroll', track, {passive: true});
