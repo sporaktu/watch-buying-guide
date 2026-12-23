@@ -168,8 +168,14 @@ function roomMaterial(state) {
       float off( vec2 p, vec4 b ) { vec2 q = max( b.xz - p, p - b.yw ); return length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 ); }
       float under( float d, float r ) { return 1.0 - 0.62 * ( 1.0 - smoothstep( - 0.1, r, d ) ); }
       // the sun: does the way from p to it pass the roof windows, and miss the arm, the table and the palm?
+      uniform float own;      // the arm's size, of the first one's on its own wrist
       uniform mat3 toRoom;
       float band( float v, float a, float b, float s ) { return smoothstep( a - s, a + s, v ) * smoothstep( b + s, b - s, v ); }
+      // what a limb from A to B leaves of the sun S: its radius goes from ra to rb at the share m of its length, and is rc past that
+      float limb( vec3 A, vec3 B, vec3 S, float ra, float rb, float m, float rc ) {
+        A -= dot( A, S ) * S; B -= dot( B, S ) * S; vec3 w = B - A; float u = clamp( - dot( A, w ) / dot( w, w ), 0.0, 1.0 ), r = u < m ? mix( ra, rb, u / m ) : rc;
+        return mix( 0.08, 1.0, smoothstep( r - 0.016, r + 0.02, length( A + u * w ) ) );
+      }
       float sunAt( vec3 p ) {
         const vec3 S = ${v3(SUN.toArray())}; float t = ( ${f(CEILING)} - p.z ) / S.z; if ( t < 0.0 ) return 0.0;
         vec3 q = p + t * S; float s = 0.01 + 0.0055 * t;
@@ -180,10 +186,8 @@ function roomMaterial(state) {
         if ( k > 0.02 ) { vec3 c = p + k * S; a *= smoothstep( ${f(TABLE[2] - 0.02)}, ${f(TABLE[2] + 0.02)}, length( c.xy - ${`vec2( ${f(TABLE[0])}, ${f(TABLE[1])} )`} ) ); }
         // the sofa, as a low box: the way in over its front and its left end
         k = ( ${f(FLOOR + 0.5)} - p.z ) / S.z; if ( k > 0.02 ) { vec2 c = ( p + k * S ).xy; a *= 1.0 - band( c.x, ${f(SOFA[0])}, ${f(SOFA[1])}, 0.03 ) * band( c.y, ${f(SOFA[2])}, ${f(SOFA[3])}, 0.03 ); }
-        // the arm that wears the watch, elbow to fingers, and the sleeve above it
-        vec3 A = toRoom * vec3( -0.42, 0.0, -0.05 ) - p, B = toRoom * vec3( 0.15, -0.005, -0.012 ) - p;
-        if ( p.z < -0.3 ) { A -= dot( A, S ) * S; B -= dot( B, S ) * S; vec3 w = B - A; float u = clamp( - dot( A, w ) / dot( w, w ), 0.0, 1.0 ), r = u < 0.72 ? mix( 0.055, 0.031, u / 0.72 ) : 0.042;
-          a *= mix( 0.08, 1.0, smoothstep( r - 0.016, r + 0.02, length( A + u * w ) ) ); }
+        // the arm that wears the watch: fingers to elbow, and from there bent up to the shoulder
+        if ( p.z < -0.3 ) { vec3 E = toRoom * own * vec3( -0.285, -0.001, -0.041 ) - p; a *= min( limb( E, toRoom * own * vec3( 0.15, -0.005, -0.012 ) - p, S, 0.047 * own, 0.031 * own, 0.633, 0.042 * own ), limb( E, toRoom * own * vec3( -0.76, -0.181, 0.059 ) - p, S, 0.047 * own, 0.06 * own, 1.0, 0.06 * own ) ); }
         vec3 l = vec3( ${f(POT[0])}, ${f(POT[1])}, ${f(FLOOR + 1.1)} ) - p; float m = dot( l, S ); vec3 o = l - m * S;
         if ( m > 0.1 ) a *= 1.0 - smoothstep( 0.85, 0.25, length( o ) ) * smoothstep( 0.35, 0.6, noise( o.xz * 9.0 + o.y * 4.0 ) ) * 0.85;
         return a;
@@ -255,7 +259,7 @@ function plainArm(state) {
 /** The room: { scene, group, state, triangles, bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
  *  the arm is held); state holds the shader's dusk (0 day to 1) and gain, and the skin's colour as the steel mirrors it. */
 export function makeRoom() {
-  const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, toRoom: { value: new THREE.Matrix3() }, skin: { value: new THREE.Vector3() } };
+  const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, own: { value: 1 }, toRoom: { value: new THREE.Matrix3() }, skin: { value: new THREE.Vector3() } };
   const geometry = buildMesh(), mesh = new THREE.Mesh(geometry, roomMaterial(state)), scene = new THREE.Scene(), armSkin = plainArm(state);
   mesh.frustumCulled = false; scene.add(mesh);
   const turn = new THREE.Matrix4();

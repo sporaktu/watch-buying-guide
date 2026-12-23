@@ -227,16 +227,20 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
 
   const ROUND = 0.4, start = [[0, 0.1], [0.1, 0.03], [0.25, 0]];   // the end face's edge: [s, how far the section is drawn in]
   const fine = [[0.3, 2.2], [S.hollow[0] - 1.4, S.hollow[0] + 2], [S.hollow[1] - 2, S.hollow[1] + 2]];
+  // The body and its cushions are soft: `give` is the way from each point of them to the edge of the walls, where the strap ends once
+  // they are pressed quite flat (kit/wrist.js presses them on the wrist).
+  const giveOf = (s, h, x) => { const low = -S.down(s); if (h >= low) return [0, 0, 0]; const a = S.at(s, h, x), b = S.at(s, low, x); return [0, b[0] - a[0], b[1] - a[1]]; };
+  const soft = (g, G) => g.setAttribute('give', new THREE.BufferAttribute(new Float32Array(G), 3));
   /** A run of rings as an indexed shape with its own normals; `skip` leaves out cells, `uv` replaces the grain's. */
   const loft = (rows, { skip = null, only = null, uv = null } = {}) => {
-    const n = rows[0].ring.length, P = new Float32Array(rows.length * (n + 1) * 3), U = new Float32Array(rows.length * (n + 1) * 2), index = [], all = [];
+    const n = rows[0].ring.length, P = new Float32Array(rows.length * (n + 1) * 3), U = new Float32Array(rows.length * (n + 1) * 2), index = [], all = [], G = [];
     rows.forEach(({ s, ring, draw = 0 }, j) => {
       let run = 0;
       for (let i = 0; i <= n; i++) {
         const [x0, h0] = ring[i % n], cx = 0, ch = (S.up(s) - S.down(s)) / 2, x = x0 - Math.sign(x0 - cx) * Math.min(Math.abs(x0), draw), h = h0 - Math.sign(h0 - ch) * Math.min(Math.abs(h0 - ch), draw);
         if (i) run += Math.hypot(x0 - ring[i - 1][0], h0 - ring[i - 1][1]);
         const [y, z] = S.at(s, h, x), k = j * (n + 1) + i, t = uv ? uv(x0, h0, s) : [run / GRAIN, s / GRAIN];
-        P.set([x, y, z], k * 3); U.set(t, k * 2);
+        P.set([x, y, z], k * 3); U.set(t, k * 2); G.push(...giveOf(s, h, x));
       }
     });
     for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i < n; i++) {
@@ -247,7 +251,7 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
       index.push(a, d, b, a, c, d);
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); soft(g, G);
     // normals from every cell, those left out too, so that a lettered part joins the rest without a seam; and across the ring's own
     g.setIndex(all); g.computeVertexNormals();
     const N = g.attributes.normal;
@@ -258,24 +262,24 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
   /** A flat end: the ring at s filled in; way 1 faces on along the strap, -1 back towards the case. */
   const cap = ({ s, ring, draw = 0 }, way) => {
     const ch = (S.up(s) - S.down(s)) / 2, pts = ring.map(([x, h]) => [x - Math.sign(x) * Math.min(Math.abs(x), draw), h - Math.sign(h - ch) * Math.min(Math.abs(h - ch), draw)]);
-    const g = new THREE.BufferGeometry(), P = [], U = [];
-    for (const [x, h] of pts) { const [y, z] = S.at(s, h, x); P.push(x, y, z); U.push(x / GRAIN, h / GRAIN); }
+    const g = new THREE.BufferGeometry(), P = [], U = [], G = [];
+    for (const [x, h] of pts) { const [y, z] = S.at(s, h, x); P.push(x, y, z); U.push(x / GRAIN, h / GRAIN); G.push(...giveOf(s, h, x)); }
     const idx = THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(...p)), []).flatMap(([a, b, c]) => (way > 0 ? [a, c, b] : [a, b, c]));
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); soft(g, G);
     g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
 
   /** The end by the case follows its round wall, so it is filled in rows across, from each point of the ring to its mirror image. */
   const seat = ({ s, ring, draw = 0 }) => {
-    const n = ring.length, half = n / 2, K = 24, ch = (S.up(s) - S.down(s)) / 2, P = [], U = [], idx = [];
+    const n = ring.length, half = n / 2, K = 24, ch = (S.up(s) - S.down(s)) / 2, P = [], U = [], G = [], idx = [];
     for (let i = 0; i <= half; i++) for (let k = 0; k <= K; k++) {
       const [x0, h0] = ring[i], x = Math.max(0, x0 - draw) * (1 - 2 * k / K), h = h0 - Math.sign(h0 - ch) * Math.min(Math.abs(h0 - ch), draw), [y, z] = S.at(s, h, x);
-      P.push(x, y, z); U.push(x / GRAIN, h / GRAIN);
+      P.push(x, y, z); U.push(x / GRAIN, h / GRAIN); G.push(...giveOf(s, h, x));
     }
     for (let i = 0; i < half; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + 1, c = a + K + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); soft(g, G);
     g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
@@ -296,7 +300,7 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
   const bodyRows = (extra) => { const set = [...body, ...extra.filter((s) => !body.some((r) => Math.abs(r.s - s) < 1e-6)).map((s) => row(s, false))]; return set.sort((a, b) => a.s - b.s); };
   const rows6 = bodyRows([w.from, w.to, n0, n1]);
 
-  const turned = (g) => g.rotateZ(Math.PI);
+  const turned = (g) => { const w = g.getAttribute('give'); for (let i = 0; i < w.count; i++) w.setXYZ(i, -w.getX(i), -w.getY(i), w.getZ(i)); return g.rotateZ(Math.PI); };
   const mesh = (g, m, name) => { const k = new THREE.Mesh(g, m); k.name = name; k.castShadow = k.receiveShadow = true; k.userData.cut = true; return k; };   // cut: sold in lengths (kit/wrist.js)
   const ends = () => [seat(body[0]), cap(body[body.length - 1], 1), loft(tongue), cap(tongue[tongue.length - 1], 1)];
   group.add(mesh(merge([loft(body), ...ends()]), rubber, 'strap, 12'));

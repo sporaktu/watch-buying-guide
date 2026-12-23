@@ -16,21 +16,23 @@ looks like its broken and the fingers are one stuck together mass", which is why
 
 | In the address | What it does |
 |---|---|
-| `?wrist=1` | Opens on the wrist, at the size last used in this browser, or 193 mm |
-| `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230 |
+| `?wrist=1` | Opens on the wrist, at the size last used in this browser, or the arm's own: 193 mm, 150 for the feminine one |
+| `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230, or 125 to 200 on the feminine arm. With no `&arm=` it is the masculine arm, whatever this browser remembers |
+| `&arm=f` | The feminine arm. Left out, it is the masculine one, or the one last used in this browser |
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
-localStorage under `wbm-wrist-mm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
+localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, so each arm keeps its own. The arm is remembered as
+`wbm-wrist-arm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
 `wbm-wrist-ring`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
-The four stops are at the top right of the picture. The size (in inches and centimetres), the skin tone and the wedding band
+The four stops are at the top right of the picture. The arm, the size (in inches and centimetres), the skin tone and the wedding band
 are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
-closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
+closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
 dragging, zoom, night, full screen, another strap and another watch all work. Zoom stops at 52 cm, as it does off the wrist.
 The turn has one limit, towards the fingertips' end: see The end of the arm. Choosing one of the watch's own views takes it
 off.
@@ -38,7 +40,8 @@ off.
 **The wearer's stop is the owner's photograph.** The camera's place was worked out from the marks on the dial in it: 34 cm
 away, 13 degrees round towards 6 o'clock and 11 towards the elbow, the watch turned 12 degrees in the picture and a little left
 of the middle. In a picture 3 wide and 4 high the framing is the photograph's, with a 40 mm case 22% of the width; in a wide
-one the same case is 19% of a 3:2 picture. `far` steps back and looks further up, to show the room. Each stop has its own lens
+one the same case is 19% of a 3:2 picture. `far`, the Room stop, steps back and
+looks along the arm, to show the room, the elbow and the start of the upper arm. Each stop has its own lens
 (`tall` and `wide` in `STOPS`): on a narrow screen the lens widens and the camera stays where it is, so the watch keeps its share
 of the width.
 
@@ -54,7 +57,8 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-arm.js` | The forearm, wrist, palm and knuckles as one form, the elbow and upper arm, how open each part of it all is to the light, the skin's maps (veins, pink and pale places, creases, pores) and where the fine hairs grow. Numbers only |
 | `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
-| `wrist-look.js` | The skin tones and the wedding bands: one table each |
+| `wrist-look.js` | The arms, the skin tones and the wedding bands: one table each |
+| `wrist-woman.js` | The feminine arm: its measures, its two rings and the light in their diamonds. Fetched only when that arm is chosen |
 
 ## The wrist
 
@@ -111,6 +115,36 @@ reflection made again (about 60 ms on the PC this was built on).
 A band presses its finger in and swells the skin beside it, and the shader darkens the skin at its edge. With `none` the ring
 is not drawn, the finger's corners are put to those of a finger that never wore one (`bareFinger`), and that shading is left
 out (`BARE`). The triangles are the same ones, and putting a band back on restores the corners exactly.
+
+### The feminine arm
+
+`makeArm` in `wrist-arm.js` makes an arm from a set of measures: `MAN` is the first arm, `WOMAN` in `wrist-woman.js` the second.
+They share the method and nothing else, so changing one cannot change the other. Only the chosen arm is built; choosing the other
+frees it. Both are drawn for a 193 mm wrist and scaled by the size asked for, so the section under the watch is the same curve and
+the fit needs to know nothing of the arm.
+
+| | Feminine arm, 150 mm wrist | Women measured |
+|---|---|---|
+| Wrist, round | 150 mm to begin with | 154 mm in the middle of 1,986 women (5th to 95th: 142 to 168), 150.5 in the middle of 28 scanned |
+| Smallest and largest | 125 and 200 mm | 124 and 183 mm among the 1,986 |
+| Forearm at its fullest, in wrists | 1.56 | 1.62 |
+| Elbow, in wrists | 1.53 | 1.63 |
+| Hand across the knuckles | 72 to 75 mm | 76.6 mm at this wrist |
+
+The 1,986 are the US Army's ANSUR II survey of 2012; the 28 are the InKreate bodies. The hand is not the first one made smaller: its fingers are longer
+for their width, its joints stand out less, the cords and the ulna's bump are lower, the muscles keep under half their height, and the
+hairs are fewer and finer. The nails are short and bare. Its upper arm is cut off further up (`last`): on the smallest wrist one of the
+first arm's length ended within a wide picture. The arm's shadow on the floor is scaled with it (`own` in `wrist-room.js`). The folds
+inside the finger joints are shallower and broader (`folds`): as deep and narrow as his they look like a doll's joints on a slim finger.
+
+It wears two rings, the wedding band next to the hand. The band has 19 round diamonds of 1.5 mm over its top half, 1.6 mm
+apart, held by prongs they share. The engagement ring has one of 6.45 mm, about one carat, in six prongs. The large stone keeps its
+size on any wrist (`head`); the rest of the rings follow the finger, so the small stones are about 1.25 mm on a 125 mm wrist and 2.0 on a 200 mm one. The metal follows the wedding band chosen, and `none` takes off both.
+
+**A diamond is not a mirror or a light grey facet.** What makes it a diamond is light that goes in, turns round between the facets behind
+and comes out somewhere else. `gem` in `wrist-woman.js` does that for each pixel of a stone: it follows the ray through the
+stone's own 57 planes, a little differently for red, green and blue, and reads the room where it leaves. The small stones are cut the same way, and no
+two sit quite alike, or the row flashes as one.
 
 ### The muscles
 
@@ -184,6 +218,11 @@ from the watch:
    that would lie deeper than 0.27 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
    A flat face with corners at its ends only, such as a blade of a folding clasp, can lie deeper in its middle: everything along
    it is then lifted together.
+8. Soft cushions under a strap are pressed flat between it and the skin. A strap's shape says where it is soft: `give`, for each
+   corner the way to where it lies once pressed quite flat (nought where it is hard). The watch is set down with the cushions a
+   quarter of their height, and each then stands as far out as there is room for. Without this the Oysterflex's cushions, up to
+   5 mm deep, held the watch 3 mm off the skin. A strap sold in lengths (`userData.cut`, the Oysterflex) gets another length on
+   each side of its clasp.
 
 At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.07), and every strap within 12%.
 The sides that the cameras see keep their true length.
@@ -211,6 +250,7 @@ wrist needs beyond what was built; `how`, whether that was made up by `links`, b
 - A clasp or buckle that is named so, by its group or its meshes: it is told by that name.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
 - Nothing that moves a bracelet's corners in `tick`.
+- A strap with soft pads or cushions under it: the attribute `give` on its shape, as `kit/oysterflex.js` makes it.
 
 ## Light, day and dusk
 

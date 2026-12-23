@@ -33,6 +33,9 @@
 <script src="go.js" defer></script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="room.css">
+<link rel="modulepreload" href="js/room.js">
+<link rel="modulepreload" href="js/watch-list.js">
 <link rel="modulepreload" href="js/main.js">
 <link rel="modulepreload" href="js/sections.js">
 <link rel="modulepreload" href="js/nav.js">
@@ -57,6 +60,9 @@
       <button type="button" class="dial" id="dial" aria-label="Show the next dial design"></button>
       <p class="dial-wait" id="dialWait"></p>
     </div>
+    <!-- One dark room (room.css, js/room.js), on a window wide enough: the watch's name, and the line along the foot. -->
+    <section class="r-title" id="roomTitle" aria-label="The watch showing"></section>
+    <div class="r-low" id="roomLow" role="toolbar" aria-label="Controls of the watch"></div>
     <div class="dial-ctl">
       <select id="dialPick" aria-label="Choose a dial for this visit"></select>
       <button type="button" id="dialPin" aria-pressed="false">Pin</button>
@@ -86,6 +92,9 @@
 <!-- nav:start -->
 <nav class="jump" aria-label="Pages"><a href="./" aria-current="page">3D watches</a><a href="how-to-buy/">How to buy</a><a href="picks/">Picks</a><a href="try-them-out/">Try them out</a><a href="brands/">Every brand</a><a href="map/">Brand map</a><a href="benchmarks/">Benchmarks</a></nav>
 <!-- nav:end -->
+<button type="button" class="r-pages" data-nav="secs" aria-haspopup="dialog">Pages</button>
+<button type="button" class="r-find" data-nav="find" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L21 21"/></svg><span>Search the guide</span><kbd>/</kbd></button>
+<div class="r-bar" id="roomBar"></div>
 </div>
 <script src="dial3d.js" defer></script>
 <script src="watch3d/stills/data.js" defer></script>
