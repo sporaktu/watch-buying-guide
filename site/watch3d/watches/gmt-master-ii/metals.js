@@ -20,7 +20,7 @@ const STEEL = ['polished', 'polishedAO', 'brushed', 'brushedAO', 'satin', 'rhodi
  * the painted shade, so that seams stay dark; the lamps flash far over it. Nothing changes in the classic light, at night or on the
  * wrist. (The method is the Aqua Terra 41's, watches/aqua-terra-41/finish.js, cased.) Call it before golden(), which then colours it.
  */
-const LEAST = '0.085 + 0.12 * smoothstep(-0.7, 0.8, 0.8 * to.y + 0.5 * to.z)', LIT = 1.1;   // by eye against Rolex's fronts, where these links are pale
+const LEAST = '0.18 + 0.17 * smoothstep(-0.7, 0.8, 0.8 * to.y + 0.5 * to.z)', LIT = 1.1;   // by eye against Rolex's fronts, where these links are pale
 function litInCase(m) {
   const home = m.envMap, shop = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.userData.sparkle = { room: 'sharp', strength: LIT };
