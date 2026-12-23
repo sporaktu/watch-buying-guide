@@ -12,7 +12,7 @@ export const COL = {
   print: '#eef1f1',     // white print: the script, the minute marks, the lines of text
   lume: 0xf0f4f2,       // the hour markers and hands by day: white, a breath of green in it
   glow: '#1fd88f',      // their glow: green, (7, 208, 139) on the press picture of the lit dial, (50, 158, 120) on Sinn's own
-  red: 0xb60a2a,        // the 556 A RS's seconds hand: (192, 12, 48) on Sinn's picture
+  red: 0xa50a24,        // the 556 A RS's seconds hand: (192, 12, 48) on Sinn's picture
   black: 0x0c0c0d,      // the hands' middles: matt black
 };
 
@@ -82,7 +82,8 @@ export function makeFinish(M) {
   // Full strength drives green and blue both to the top of the screen's range, and the green turns cyan.
   F.lume.userData.lume = { color: COL.glow, strength: 0.42 };
   F.white = new THREE.MeshStandardMaterial({ color: 0xe9ecec, metalness: 0, roughness: 0.55 });
-  F.red = new THREE.MeshStandardMaterial({ color: COL.red, metalness: 0, roughness: 0.5 });
+  // little gloss, or the lamps wash it to pink when the watch is tipped
+  F.red = new THREE.MeshPhysicalMaterial({ color: COL.red, metalness: 0, roughness: 0.72, specularIntensity: 0.3 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.62, specularIntensity: 0.5 });
   F.pin = new THREE.MeshPhysicalMaterial({ color: 0x3a3b3d, metalness: 1, roughness: 0.3 });
   F.deep = new THREE.MeshStandardMaterial({ color: 0x030303, metalness: 0, roughness: 0.9 });
