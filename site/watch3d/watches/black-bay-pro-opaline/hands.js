@@ -1,10 +1,13 @@
-// The hands of the Black Bay Pro (opaline): from the dial up the yellow 24-hour hand with its lozenge, the snowflake hour
-// hand, the pointed minute hand and the seconds hand with its small lozenge, on a tall stack of black turned hubs.
+// The hands of the Black Bay Pro: from the dial up the yellow 24-hour hand with its lozenge, the snowflake hour
+// hand, the pointed minute hand and the seconds hand with its small lozenge, on a tall stack of black turned hubs. On both dials the
+// shapes, the yellow and the hubs are the same (Tudor's two upright fronts, outlines to 0.05). The opaline's frames are black; the black
+// dial's are cream paint, black from the hub out to ROOT, and so are the hub's cap and the seconds hand's tail.
 // Millimetres. Every hand is drawn pointing at 12 (+Y) and turned about Z. Lengths, heights and hubs come from dims.js.
 // The time comes from the Date given to tick(); nothing here moves by dt.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, arc, roundPoly, insetPoly, polyArea, merge, rng } from '../../kit/geo.js';
 import { D, dialTop, glassUnder } from './dims.js';
+import { FACES } from './finish.js';
 
 const BEAT = 8;                    // MT5652: 28,800 beats an hour, eight steps of the seconds hand a second
 const BEVEL = 0.025;               // [E] hairline bevel along the frames' edges
@@ -41,6 +44,9 @@ const HUB = {
   minute: { r: D.hubMinuteR, z0: 8.19, z1: D.minuteZ + 0.02 },
   cap: { r: D.capR, z0: 8.56, z1: CAP_Z },
 };
+// Cream hands only. NOT IN DIMS: [R] where the cream begins, on Tudor's front x 1.005 (a photograph gives the same order).
+const ROOT = { hour: 1.72, minute: 1.72, seconds: 1.77 };
+const GROOVE = 0.07;               // [R] width of the frame's shadow on the lume, painted there: 0.06 to 0.1 on the same picture
 const POST_R = 0.86;               // [E] the still post inside them
 const PIN = { r: 0.1, hole: 0.22, deep: 0.07 };      // [R] the bright pin in the cap and the dimple round it
 
@@ -112,8 +118,32 @@ function plate({ edge, lume }, z0, z1, faults) {
       sweep(ring, [[0, z0], [0, z1 - b], [b, z1]]), face(ring(0), z0, faults, null, false),
       face(ring(b), z1, faults, hole(-b * 0.6)), sweep(hole, [[-b * 0.6, z1], [0, z1 - b * 0.6], [0, low - 0.03]]),
     ]),
+    groove: sweep(hole, [[-0.004, low + 0.003], [GROOVE, low + 0.003]]),
     lume: merge([sweep(hole, [[-0.004, low - 0.012], [0.03, low]]), face(hole(0.03), low, faults)]),
   };
+}
+
+/** A geometry cut in two at height y along the hand: [what lies below, what lies above]. */
+function cutAt(geometry, y) {
+  const g = geometry.index ? geometry.toNonIndexed() : geometry, names = ['position', 'normal', 'uv'], from = names.map(n => g.attributes[n]);
+  const parts = [[[], [], []], [[], [], []]], point = i => from.map(a => Array.from({ length: a.itemSize }, (_, k) => a.array[i * a.itemSize + k]));
+  for (let i = 0; i < from[0].count; i += 3) {
+    const tri = [point(i), point(i + 1), point(i + 2)];
+    parts.forEach((out, above) => {
+      const depth = p => (above ? p[0][1] - y : y - p[0][1]), poly = [];
+      tri.forEach((p, k) => {
+        const q = tri[(k + 1) % 3], a = depth(p), b = depth(q);
+        if (a >= 0) poly.push(p);
+        if ((a > 0 && b < 0) || (a < 0 && b > 0)) poly.push(p.map((v, n) => v.map((c, m) => c + (q[n][m] - c) * a / (a - b))));
+      });
+      for (let k = 2; k < poly.length; k++) for (const p of [poly[0], poly[k - 1], poly[k]]) p.forEach((v, n) => out[n].push(...v));
+    });
+  }
+  return parts.map((out) => {
+    const h = new THREE.BufferGeometry();
+    names.forEach((n, k) => h.setAttribute(n, new THREE.Float32BufferAttribute(out[k], from[k].itemSize)));
+    return h;
+  });
 }
 
 /** A turned black disc with a rounded upper rim, its underside open where the post fills it; r0 leaves a hole in the top. */
@@ -154,11 +184,12 @@ function grainMap(aniso) {
   return t;
 }
 
-export function buildHands({ M, F, renderer, report }) {
+export function buildHands({ M, F, renderer, report, model }) {
+  const look = FACES[model ? model.dial : 'opaline'], cream = look.frame !== 'black', lit = F[look.lume];
   const faults = [], group = new THREE.Group();
   group.name = 'hands';
   const grain = grainMap(M.maxAniso ?? renderer?.capabilities.getMaxAnisotropy() ?? 8);
-  const [black, yellow] = [F.black, F.yellow].map((m) => { const c = m.clone(); c.normalMap = grain; c.normalScale = new THREE.Vector2(0.5, 0.5); return c; });
+  const [black, yellow, paint] = [F.black, F.yellow, ...(cream ? [F[look.frame]] : [])].map((m) => { const c = m.clone(); c.normalMap = grain; c.normalScale = new THREE.Vector2(0.5, 0.5); return c; });
 
   const hand = (name, meshes) => {
     const g = new THREE.Group();
@@ -174,17 +205,23 @@ export function buildHands({ M, F, renderer, report }) {
   const gmtPlate = plate(GMT, D.gmtZ - D.handThick, D.gmtZ, faults), hourPlate = plate(HOUR, D.hourZ - D.handThick, D.hourZ, faults);
   const minutePlate = plate(MINUTE, D.minuteZ - D.handThick, D.minuteZ, faults), secondsPlate = plate(SECONDS, SECONDS_Z - D.secondsThick, SECONDS_Z, faults);
 
+  // A hand's frame with the turned pieces that belong to it, and its lume: all of the frame black, or cream from ROOT outward.
+  const dressed = (name, made, turned) => {
+    const [root, frame] = cream ? cutAt(made.frame, ROOT[name]) : [made.frame, null];
+    return [['frame', merge([root, ...turned]), black], ...(frame ? [['paint', frame, paint]] : []), ...lumeOf(made)];
+  };
+  const lumeOf = made => [['lume', made.lume, lit, false], ...(look.groove ? [['groove', made.groove, F[look.groove], false]] : [])];
+
   // The still post stands in the GMT hand's group: it is round, so its turning never shows.
   const foot = D.dialZ - 0.05, post = lathe([[[1.02, foot], [1.02, HUB.collar.z0 + 0.02]], [[POST_R, HUB.collar.z0], [POST_R, HUB.cap.z0 + 0.04]]], { segs: 64 });
-  const gmt = hand('gmt', [['bar', gmtPlate.frame, yellow], ['lume', gmtPlate.lume, F.lume, false],
+  const gmt = hand('gmt', [['bar', gmtPlate.frame, yellow], ...lumeOf(gmtPlate),
     ['hubs', merge([inMm(disc(HUB.collar)), inMm(post)]), black]]);
-  const hour = hand('hour', [['frame', merge([hourPlate.frame, inMm(disc(HUB.hour))]), black], ['lume', hourPlate.lume, F.lume, false]]);
-  const minute = hand('minute', [['frame', merge([minutePlate.frame, inMm(disc(HUB.minute))]), black], ['lume', minutePlate.lume, F.lume, false]]);
+  const hour = hand('hour', dressed('hour', hourPlate, [inMm(disc(HUB.hour))]));
+  const minute = hand('minute', dressed('minute', minutePlate, [inMm(disc(HUB.minute))]));
   // The cap is flat with a rounded rim; in its middle a dimple, and in that the bright end of the pin.
   const top = CAP_Z, low = top - PIN.deep, dimple = lathe([[[PIN.hole + 0.02, top], [PIN.hole, top - 0.02]], [[PIN.hole, top - 0.02], [PIN.hole, low]], [[PIN.hole, low], [0, low]]], { segs: 40 });
   const pin = lathe([[[PIN.r, low - 0.01], [PIN.r, top - 0.03]], [[PIN.r, top - 0.03], [PIN.r * 0.75, top - 0.012], [PIN.r * 0.4, top - 0.003], [0, top]]], { segs: 32 });
-  const seconds = hand('seconds', [['frame', merge([secondsPlate.frame, inMm(disc(HUB.cap, { rim: 0.06, r0: PIN.hole + 0.02 })), inMm(dimple)]), black],
-    ['lume', secondsPlate.lume, F.lume, false], ['pin', pin, F.steel, false]]);
+  const seconds = hand('seconds', [...dressed('seconds', secondsPlate, [inMm(disc(HUB.cap, { rim: 0.06, r0: PIN.hole + 0.02 })), inMm(dimple)]), ['pin', pin, F.steel, false]]);
 
   // The stack as built, beside the hubs and inside them: markers, each hand over the one below, the crystal over all.
   const measure = (h) => {

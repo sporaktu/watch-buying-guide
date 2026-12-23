@@ -110,6 +110,29 @@ const table = (f) => Float32Array.from({ length: LUT }, (_, i) => f(i / PER));
 const ACROSS = table((d) => 0.16 * rise(d, 0.6) - 0.12 * bell(d, 0.12)), ALONG = table((d) => 0.034 * rise(d, 0.42) - 0.034 * bell(d, 0.06));        // the rungs are a third as deep as the furrows
 const SHADE_A = table((d) => 0.88 * bell(d, 0.17)), SHADE_B = table((d) => 0.42 * bell(d, 0.075)), ROUND = table((d) => 0.1 * Math.max(0, 1 - d / 0.22) ** 2), MID = table((d) => smooth(d / 0.35)), CLOSE = table((d) => 0.2 - 0.12 * bell(d, 0.11) - 0.05 * (1 - rise(d, 0.35)));      // the last: across a row's rounded end
 
+/** The rounded end of a row, U as [p, x] points, pressed into a map by the true distance to it. The patch's middle line lies at x0 and its p = 0 at y. */
+function rowEnd(U, x0, y, i0, i1, j0, j1, kx, ky, W, Z, shade) {
+  const ps = U.map((v) => v[0]), xs = U.map((v) => v[1]), far = 0.6;
+  const top = Math.max(j0, Math.floor((y + Math.min(...ps) - far) * ky)), bottom = Math.min(j1, (y + Math.max(...ps) + far) * ky), left = Math.max(i0, Math.floor((x0 + Math.min(...xs) - far) * kx)), right = Math.min(i1, (x0 + Math.max(...xs) + far) * kx);
+  const bw = Math.max(0, Math.ceil(right - left)), bh = Math.max(0, Math.ceil(bottom - top)), near = new Float64Array(bw * bh).fill(far);
+  // the distance to the line, one stretch of it after another: only the texels within reach of that stretch are looked at
+  for (let k = 1; k < U.length; k++) {
+    const pa = ps[k - 1], xa = xs[k - 1], c = ps[k] - pa, e = xs[k] - xa, l2 = c * c + e * e || 1;
+    const from = Math.max(left, Math.floor((x0 + Math.min(xa, xs[k]) - far) * kx) - 1), to = Math.min(right, (x0 + Math.max(xa, xs[k]) + far) * kx + 1), last = Math.min(bottom, (y + Math.max(pa, ps[k]) + far) * ky + 1);
+    for (let j = Math.max(top, Math.floor((y + Math.min(pa, ps[k]) - far) * ky) - 1); j < last; j++) {
+      const a = (j + 0.5) / ky - y - pa, row = (j - top) * bw - left;
+      for (let i = from; i < to; i++) {
+        const b = (i + 0.5) / kx - x0 - xa, t = Math.max(0, Math.min(1, (a * c + b * e) / l2)), u = a - t * c, v = b - t * e, d = near[row + i];
+        if (Math.abs(u) < d && Math.abs(v) < d) near[row + i] = Math.min(d, Math.hypot(u, v));      // no nearer unless both are: the root is only taken then
+      }
+    }
+  }
+  for (let j = top; j < bottom; j++) for (let i = left; i < right; i++) {
+    const d = near[(j - top) * bw + i - left];
+    if (d >= far) continue; const at = j * W + i, k = d * PER | 0; Z[at] = Math.min(Z[at], CLOSE[k] + 0.1 * smooth((d - 0.35) / 0.2)); shade[at] = Math.max(shade[at], 0.9 * SHADE_A[k]);
+  }
+}
+
 /**
  * Paints a map: `patches` lie on a sheet of w by h mm, each { x0, y0, half, p0, p1, scales, spots }: its middle line at x0, its p0 at y0.
  * A spot is [p, x, ru, rv, turn, deep, dark]: a hollow pressed into the leather.
@@ -137,14 +160,7 @@ function relief(r, w, h, px, patches, aniso) {
         }
       }
     }
-    for (const U of S.scars) {             // the rounded ends of rows, by their true distance
-      const ps = U.map((v) => v[0]), xs = U.map((v) => v[1]), far = 0.6, y = q.y0 - q.p0;
-      for (let j = Math.max(j0, Math.floor((y + Math.min(...ps) - far) * ky)); j < Math.min(j1, (y + Math.max(...ps) + far) * ky); j++) for (let i = Math.max(i0, Math.floor((q.x0 + Math.min(...xs) - far) * kx)); i < Math.min(i1, (q.x0 + Math.max(...xs) + far) * kx); i++) {
-        const x = (i + 0.5) / kx - q.x0, p = (j + 0.5) / ky - y; let d = far;
-        for (let k = 1; k < U.length; k++) { const a = p - ps[k - 1], b = x - xs[k - 1], c = ps[k] - ps[k - 1], e = xs[k] - xs[k - 1], t = Math.max(0, Math.min(1, (a * c + b * e) / (c * c + e * e || 1))); d = Math.min(d, Math.hypot(a - t * c, b - t * e)); }
-        if (d >= far) continue; const at = j * W + i, k = d * PER | 0; Z[at] = Math.min(Z[at], CLOSE[k] + 0.1 * smooth((d - 0.35) / 0.2)); shade[at] = Math.max(shade[at], 0.9 * SHADE_A[k]);
-      }
-    }
+    for (const U of S.scars) rowEnd(U, q.x0, q.y0 - q.p0, i0, i1, j0, j1, kx, ky, W, Z, shade);
     for (const [p, x, ru, rv, turn, deep, dark] of q.spots || []) {
       const R = Math.max(ru, rv), cx = (q.x0 + x) * kx, cy = (q.y0 + p - q.p0) * ky, c = Math.cos(turn), n = Math.sin(turn); if (p < q.p0 - R || p > q.p1 + R) continue;
       for (let j = Math.max(j0, Math.ceil(cy - R * ky)); j <= Math.min(j1 - 1, cy + R * ky); j++) for (let i = Math.max(i0, Math.ceil(cx - R * kx)); i <= Math.min(i1 - 1, cx + R * kx); i++) {
