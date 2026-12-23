@@ -7,6 +7,7 @@
 // lines that the maker's low view shows in it. It is there from the side and thins out as the eye rises.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, DEG, TAU, lathe } from '../../kit/geo.js';
+import { FACES } from './finish.js';
 import { D, bezelFace } from './dims.js';
 import { area, numeral } from './numerals.js';
 
@@ -255,10 +256,15 @@ function seat(M, F) {
 export function buildBezel({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
-  group.add(...steel(M, F, report), ...seat(M, F), crystal(M));
+  const glass = crystal(M);
+  group.add(...steel(M, F, report), ...seat(M, F), glass);
   let triangles = 0;
   group.traverse(o => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   report.bezel = { triangles, faceDegrees: +(lean / DEG).toFixed(1), numerals: 12 };
   if (triangles > 80000) report.warnings.push(`bezel: ${triangles} triangles, over its 80000`);
-  return { group };
+  /** The crystal stays when the dial changes, but not the way its reflection is laid over it (FACES in finish.js). */
+  const wear = (model) => glass.traverse(({ material: m }) => {
+    if (m && m.isMeshPhysicalMaterial) m.blendDst = FACES[model.dial].glass === 'screen' ? THREE.OneMinusSrcColorFactor : THREE.OneFactor;
+  });
+  return { group, wear };
 }

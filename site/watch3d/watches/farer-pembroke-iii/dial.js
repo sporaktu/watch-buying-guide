@@ -166,9 +166,10 @@ function inkBox(weight, ch) {
   x.fillText(ch, P, 2 * P);
   const d = x.getImageData(0, 0, c.width, c.height).data;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (let j = 0; j < c.height; j++) {
-    for (let i = 0; i < c.width; i++) {
-      if (d[(j * c.width + i) * 4 + 3] < 128) continue;
+  const W = c.width, H = c.height;                  // asked of the canvas once: asking at every point costs most of the scan
+  for (let j = 0, o = 3; j < H; j++) {
+    for (let i = 0; i < W; i++, o += 4) {
+      if (d[o] < 128) continue;
       if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j;
     }
   }
@@ -441,6 +442,8 @@ function dataTexture(data, size, { repeat = false } = {}) {
 
 /** Pack slopes (rise along U, rise along V) into a normal map's pixel. */
 function packNormal(d, k, su, sv) {
+  // flat ground, which is most of both maps: no root to take
+  if (su === 0 && sv === 0) { d[k] = 128; d[k + 1] = 128; d[k + 2] = 255; d[k + 3] = 255; return; }
   const l = Math.hypot(su, sv, 1);
   d[k] = Math.round(127.5 - 127.5 * su / l);
   d[k + 1] = Math.round(127.5 - 127.5 * sv / l);
@@ -487,11 +490,15 @@ function reliefMap(surface) {
   const size = surface.size, src = surface.x.getImageData(0, 0, size, size).data, n = size * size;
   const split = PAINT_R0 * surface.k, mid = size / 2;
   let h = new Float32Array(n);
-  const ring = new Uint8Array(n);
+  const ring = new Uint8Array(n), over = (split + 2) ** 2, under = (split - 2) ** 2;
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
-      const k = j * size + i, rr = Math.hypot(i + 0.5 - mid, j + 0.5 - mid);
-      ring[k] = rr > split + 2 ? 1 : rr < split - 2 ? 0 : 2;
+      // the squares are compared, which needs no root; only a point all but on a line takes the distance itself
+      const k = j * size + i, dx = i + 0.5 - mid, dy = j + 0.5 - mid, q = dx * dx + dy * dy;
+      if (Math.abs(q - over) < 1e-6 || Math.abs(q - under) < 1e-6) {
+        const rr = Math.hypot(dx, dy);
+        ring[k] = rr > split + 2 ? 1 : rr < split - 2 ? 0 : 2;
+      } else ring[k] = q > over ? 1 : q < under ? 0 : 2;
       h[k] = ring[k] === 1 ? (src[k * 4] / 255) * RING_RISE : ring[k] === 0 ? (src[k * 4 + 1] / 255) * INK_RISE : 0;
     }
   }
