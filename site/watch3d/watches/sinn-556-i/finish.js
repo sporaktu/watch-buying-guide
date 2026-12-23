@@ -8,11 +8,11 @@ import { rng } from '../../kit/geo.js';
 // Colours as sRGB hex; where each was read is in research/watch3d/sinn-556-i.md.
 export const COL = {
   gloss: '#050506',     // the 556 I's black lacquer
-  matte: '#1b1a1b',     // the 556 A's matte black, which is never quite black: (44, 42, 44) on Sinn's picture of it
+  matte: '#28292a',     // the 556 A's matte black, never quite black: 23 to 30 of 255 on photographs, 43 on Sinn's drawing
   print: '#eef1f1',     // white print: the script, the minute marks, the lines of text
   lume: 0xf0f4f2,       // the hour markers and hands by day: white, a breath of green in it
   glow: '#1fd88f',      // their glow: green, (7, 208, 139) on the press picture of the lit dial, (50, 158, 120) on Sinn's own
-  red: 0xb80a26,        // the 556 A RS's seconds hand: (192, 12, 48) on Sinn's picture
+  red: 0xb60a2a,        // the 556 A RS's seconds hand: (192, 12, 48) on Sinn's picture
   black: 0x0c0c0d,      // the hands' middles: matt black
 };
 
