@@ -200,8 +200,7 @@ html[data-page="home"] body>.wl{border-width:1px 0 0;padding-bottom:var(--r-b)}
 html[data-page="home"]{--r-m:16px;--r-top:calc(52px + var(--r-t));--r-low:calc(72px + var(--r-b))}
 html[data-page="home"] .wrap{gap:14px}
 html[data-page="home"] .mast h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:16px}
-.r-find{width:24px;justify-content:center}
-.r-find::after{content:"";position:absolute;inset:0 -10px}
+.r-find{width:44px;margin:0 -10px;justify-content:center}
 .r-hint{display:none}
 .r-made{margin-top:12px}
 .r-figures{display:grid;gap:0;margin-top:12px}
