@@ -170,8 +170,12 @@ export function makeArm(form) {
     return h;
   }
 
+  // form.skin: another hand on this arm (the open one, wrist-open.js), made from the same parts. It takes over where the hand begins. tuck: how
+  // deep a finger's root and the hand must lie in one another before what is out of sight there is left out.
+  const other = form.skin && form.skin({ limb, section, digits, cords, cone, ball, melt, ease, bell, clamp }), tuck = form.tuck || [1.6, 0.7];
   /** The distance to the skin of the arm and hand, without the fingers and thumb, which are surfaces of their own. */
   function skinAt(x, y, z) {
+    if (other && x > 24) return other(x, y, z);
     // up to 24 the section is left exactly alone, and what stands on the hand comes in past it a little at a time
     if (x <= 24) return limb(x, y, z);
     const mid = section(x)[5], w = y < mid ? wing(x, z) : 0;
@@ -272,7 +276,7 @@ export function makeArm(form) {
         const d = clamp(skinAt(x, y, z) / max(0.5, l / (2 * E)), -cell, cell); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
       }
       pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; for (let j = 0; j < 3; j++) nor[i + j] = g[j];
-      if (x > 40) for (const f of digits) if (f.near(x, y, z) < -1.6) { sunk[i / 3] = 1; break; }
+      if (x > 40) for (const f of digits) if (f.near(x, y, z) < -tuck[0]) { sunk[i / 3] = 1; break; }
     }
     // what lies inside a finger's root is never seen
     const to = { pos, nor, fin, index: [] };
@@ -280,7 +284,7 @@ export function makeArm(form) {
     upper(to, face);
     const own = pos.length / 3, from = to.index.length; const banded = [0, 0];
     for (const f of digits) { if (f.band !== null) banded[0] = pos.length / 3; sweep(f, skinAt, to); if (f.band !== null) banded[1] = pos.length / 3; }
-    const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -0.7 ? 1 : 0; }
+    const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -tuck[1] ? 1 : 0; }
     const roots = to.index.splice(from); for (let i = 0; i < roots.length; i += 3) { const [a, b, c] = [roots[i], roots[i + 1], roots[i + 2]]; if (!(under[a - own] && under[b - own] && under[c - own])) to.index.push(a, b, c); }
     const n = pos.length / 3, position = new Float32Array(pos), normal = new Float32Array(nor), open = new Float32Array(n);
     for (let i = 0; i < n; i++) {
