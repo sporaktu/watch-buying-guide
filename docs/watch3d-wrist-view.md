@@ -155,16 +155,20 @@ the skin's soft light hides them otherwise. They follow the real courses: the lo
 side comes over the outside of the elbow and runs out into the wrist, the flexors lie underneath, the biceps is on the side the
 elbow bends to and the triceps' two heads opposite, with the flat of its tendon between them.
 
-| Girth, in wrists | Before | Now | 28 scanned men |
-|---|---|---|---|
-| Fullest part of the forearm | 1.47 | 1.58 | 1.67 |
-| Elbow | 1.46 | 1.56 | 1.62 |
-| Fullest part of the biceps | 1.59 | 1.76 | about 1.9 |
+The upper arm is set by its owner's own: 368 mm (14.5 in) round at its fullest on the 193 mm wrist. The forearm and the elbow grew
+in step, about 5% each, or it would look like a ball on a stick. One row of `MUSCLES` goes all the way round: the flesh that fills
+the arm from the middle of the forearm up.
 
-The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them is in the site. Their wrists are mostly
-thinner than 193 mm, and a thick wrist goes with a lower number, so ours stays under theirs. The whole arm scales with the
-wrist, so the numbers are the same at every size. No muscle comes nearer the watch than x = -60, and between -28 and 24 the
-section is still exactly the one bracelets are fitted to.
+| Girth on the 193 mm wrist | Before | Now | In wrists | 28 scanned men, in wrists |
+|---|---|---|---|---|
+| Fullest part of the forearm | 305 mm | 321 mm | 1.66 | 1.67 |
+| Elbow | 297 mm | 313 mm | 1.62 | 1.62 |
+| Fullest part of the biceps | 339 mm | 368 mm | 1.91 | about 1.9 |
+
+These are measured on the triangles, cut square to the arm's middle line. The whole arm scales with the wrist, so the upper arm is
+305 mm on a wrist of 160 and 410 on one of 215. The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them
+is in the site. No muscle comes nearer the watch than x = -60, and between -28 and 24 the section is still exactly the one
+bracelets are fitted to. The feminine arm has a table of its own in `wrist-woman.js`, so a change here does not reach it.
 
 ### The end of the arm
 
@@ -206,7 +210,10 @@ from the watch:
    (`carry`). From the lugs until it is round the side of the wrist no length changes, so the links keep their size.
 5. **Whole links are put in or taken out**, under the wrist and beside the clasp, as a jeweller would. The kit finds how far
    apart the links are from the pieces the bracelet is made of (`pitchOf`), copies or leaves out whole rows of them, and
-   shares what is left, less than one link, over the links underneath. The clasp
+   shares what is left, less than one link, over the links underneath. Where the bracelet still narrows at the link that is
+   copied, the copies are made straight, as wide as that link is at its end towards the clasp (`straighten`, with `outline` in
+   `wrist-fit.js`): copied as it is, a narrowing link would step out again at each copy, and the edge would be a saw's. The
+   next link tells whether the bracelet narrows there; a link that is a wedge by design is copied as it is. The clasp
    moves as one, with the links whose middle lies under its lid (where it has no lid, or a short one: beside anything in
    the group named `clasp`), and keeps its length to within a tenth: it bends to the wrist.
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is

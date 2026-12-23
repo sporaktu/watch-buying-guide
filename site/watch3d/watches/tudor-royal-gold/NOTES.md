@@ -132,6 +132,9 @@ towards 6, and from the stage's own cameras the bottom of the bracelet sat behin
 - **The clasp's arc, wall height, cover thickness and blades.** Length, width, plate positions and shield were measured.
 - **The day names other than MONDAY** are drawn in the same hand; only MONDAY was seen.
 - **The slots' depth, the flanks' slight bow, the nose of the case, the crown's relief** (0.13).
+- **On the wrist** links are added on the 6 o'clock half, where the bracelet still narrows. Until 22 December 2026 the wrist view
+  copied that narrowing link as it was, so on wrists from about 170 mm the outer edge stepped out by 0.4 to 0.5 mm at each copy, like
+  a saw. The bracelet itself was right: off the wrist its edge is one line, to 0.05 mm. `kit/wrist.js` now makes the copies straight.
 - **How the bracelet hangs:** the largest turn at one joint is 17.9 degrees. The clasp sits 7.5 mm towards 6 from the middle,
   level, and curved by about 16 degrees at each end (read off angled photographs). With eight links above, six below and two
   long rigid parts, no rounder loop closes.
