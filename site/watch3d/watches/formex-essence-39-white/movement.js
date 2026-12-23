@@ -7,6 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { insetPoly, lathe, merge, gridGeo, roundPoly } from '../../kit/geo.js';
 import { makeFinishes, plate, wheel, jewel, centred, hairspring, beat, rotorSwing } from '../../kit/finishes.js';
+import { soft } from '../../kit/soft.js';
 import { textRing } from './letters.js';
 import { MARK } from './logo.js';
 import * as S from './movement-shapes.js';
@@ -103,7 +104,7 @@ export function strips(lines, w, z) {
  *  (willReadFrequently), as a graphics card's canvas can come back blank. clip: draw only inside; wipe: clear it first. */
 function dusk(layers, aniso, half, size) {
   const c = document.createElement('canvas'); c.width = c.height = size;
-  const x = c.getContext('2d', { willReadFrequently: true }), k = size / (2 * half);
+  const x = soft(c.getContext('2d', { willReadFrequently: true })), k = size / (2 * half);
   x.setTransform(k, 0, 0, -k, size / 2, size / 2);
   const trace = (l) => { l.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); };
   for (const { shapes, holes = [], blur = 0.4, dark = 0.6, clip = null, wipe = false } of layers) {
