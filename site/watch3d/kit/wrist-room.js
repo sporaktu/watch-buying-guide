@@ -22,8 +22,10 @@ const GLARE = 2.4;
 
 const KIND = { wood: 1, wall: 2, linen: 3, jute: 4, table: 5, leaf: 6, plain: 7, out: 8, shade: 9, sky: 10 };
 
-function buildMesh() {
-  const P = [], N = [], C = [], K = [], I = [], rand = rng(12);
+/** What a room is put together from: pieces with a colour and a kind (what the shader draws on them), and done(), the one
+ *  shape they all make. */
+export function builder() {
+  const P = [], N = [], C = [], K = [], I = [];
   const add = (pts, nrm, idx, colour, kind) => {
     const o = P.length / 3;
     pts.forEach((p, i) => { P.push(...p); N.push(...nrm[i]); C.push(...colour); K.push(kind); });
@@ -56,6 +58,17 @@ function buildMesh() {
       add(pts, nrm, idx, colour, kind);
     }
   };
+  const done = () => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('kind', new THREE.Float32BufferAttribute(K, 1)); g.setIndex(I);
+    return g;
+  };
+  return { add, quad, box, soft, turned, done };
+}
+
+function buildMesh() {
+  const { add, quad, box, soft, turned, done } = builder(), rand = rng(12);
   const WALL = [0.90, 0.88, 0.84], LINEN = [0.78, 0.73, 0.65], OAK = [0.62, 0.505, 0.37], F = FLOOR;
   quad([LEFT, BEHIND, F], [RIGHT, BEHIND, F], [RIGHT, AHEAD, F], [LEFT, AHEAD, F], [0, 0, 1], OAK, KIND.wood);
   quad([LEFT, AHEAD, CEILING], [RIGHT, AHEAD, CEILING], [RIGHT, BEHIND, CEILING], [LEFT, BEHIND, CEILING], [0, 0, -1], WALL, KIND.wall);
@@ -123,13 +136,25 @@ function buildMesh() {
     }
     add(pts, nrm, idx, [0.085 * hue, 0.19 * hue, 0.06 * hue], KIND.leaf);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('kind', new THREE.Float32BufferAttribute(K, 1)); g.setIndex(I);
-  return g;
+  return done();
 }
 
-const v3 = (a) => `vec3( ${a.map(x => x.toFixed(4)).join(', ')} )`, f = (x) => x.toFixed(4);
+export const v3 = (a) => `vec3( ${a.map(x => x.toFixed(4)).join(', ')} )`, f = (x) => x.toFixed(4);
+/** For any room's shader: what each corner hands on, and the noise that grain and weave are drawn with. */
+export const VERTEX = `attribute vec3 color; attribute float kind; varying vec3 vP, vN, vC, vEye; varying float vK;
+      uniform mat3 toRoom;
+      void main() {
+        vP = position; vN = normal; vC = color; vK = kind;
+        vec4 w = modelMatrix * vec4( position, 1.0 );
+        vEye = toRoom * ( cameraPosition - modelMatrix[ 3 ].xyz ) / length( modelMatrix[ 0 ].xyz );
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`;
+export const NOISE = `float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+      float noise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+        return mix( mix( hash( i ), hash( i + vec2( 1, 0 ) ), f.x ), mix( hash( i + vec2( 0, 1 ) ), hash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+      // how far p is outside a box on the floor, and the soft darkness under what stands there
+      float off( vec2 p, vec4 b ) { vec2 q = max( b.xz - p, p - b.yw ); return length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 ); }
+      float under( float d, float r ) { return 1.0 - 0.62 * ( 1.0 - smoothstep( - 0.1, r, d ) ); }`;
 // How anything in the room is lit: by the sky in the door, by the light the walls and floor pass round, and at dusk by the
 // lamp. Shared by the room and by the plain arm that is drawn into the map the steel mirrors.
 const LIT = `
@@ -152,21 +177,9 @@ const LIT = `
 function roomMaterial(state) {
   return new THREE.ShaderMaterial({
     uniforms: state, side: THREE.DoubleSide, toneMapped: false,
-    vertexShader: `attribute vec3 color; attribute float kind; varying vec3 vP, vN, vC, vEye; varying float vK;
-      uniform mat3 toRoom;
-      void main() {
-        vP = position; vN = normal; vC = color; vK = kind;
-        vec4 w = modelMatrix * vec4( position, 1.0 );
-        vEye = toRoom * ( cameraPosition - modelMatrix[ 3 ].xyz ) / length( modelMatrix[ 0 ].xyz );
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }`,
+    vertexShader: VERTEX,
     fragmentShader: `varying vec3 vP, vN, vC, vEye; varying float vK; ${LIT}
-      float hash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
-      float noise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
-        return mix( mix( hash( i ), hash( i + vec2( 1, 0 ) ), f.x ), mix( hash( i + vec2( 0, 1 ) ), hash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
-      // how far p is outside a box on the floor, and the soft darkness under what stands there
-      float off( vec2 p, vec4 b ) { vec2 q = max( b.xz - p, p - b.yw ); return length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 ); }
-      float under( float d, float r ) { return 1.0 - 0.62 * ( 1.0 - smoothstep( - 0.1, r, d ) ); }
+      ${NOISE}
       // the sun: does the way from p to it pass the roof windows, and miss the arm, the table and the palm?
       uniform float own;      // the arm's size, of the first one's on its own wrist
       uniform mat3 toRoom;
@@ -247,7 +260,7 @@ function roomMaterial(state) {
 
 /** The arm as the steel mirrors it: plain skin under the room's light, darker where the watch covers it. Its geometry is
  *  the arm's own, in millimetres and in the watch's axes. */
-function plainArm(state) {
+function plainArm(state, LIT) {
   return new THREE.ShaderMaterial({
     uniforms: { ...state }, toneMapped: false, side: THREE.DoubleSide,
     vertexShader: `uniform mat3 toRoom; varying vec3 vP, vN, vArm; void main() { vArm = ( modelMatrix * vec4( position, 1.0 ) ).xyz * 1000.0; vP = toRoom * vArm / 1000.0; vN = toRoom * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
@@ -256,11 +269,11 @@ function plainArm(state) {
   });
 }
 
-/** The room: { scene, group, state, triangles, bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
+/** A room made of one shape and one shader: { scene, group, state, triangles, bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
  *  the arm is held); state holds the shader's dusk (0 day to 1) and gain, and the skin's colour as the steel mirrors it. */
-export function makeRoom() {
+export function roomOf(geometry, material, LIT, GLARE) {
   const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, own: { value: 1 }, toRoom: { value: new THREE.Matrix3() }, skin: { value: new THREE.Vector3() } };
-  const geometry = buildMesh(), mesh = new THREE.Mesh(geometry, roomMaterial(state)), scene = new THREE.Scene(), armSkin = plainArm(state);
+  const mesh = new THREE.Mesh(geometry, material(state)), scene = new THREE.Scene(), armSkin = plainArm(state, LIT);
   mesh.frustumCulled = false; scene.add(mesh);
   const turn = new THREE.Matrix4();
   return {
@@ -278,3 +291,6 @@ export function makeRoom() {
     dispose() { geometry.dispose(); mesh.material.dispose(); armSkin.dispose(); },
   };
 }
+
+/** The beach home. */
+export const makeRoom = () => roomOf(buildMesh(), roomMaterial, LIT, GLARE);
