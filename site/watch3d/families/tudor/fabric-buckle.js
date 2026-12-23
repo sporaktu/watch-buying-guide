@@ -200,8 +200,8 @@ export default (size) => {
     const m = rings[0].length, P = [], N = [], U = [], idx = [];
     for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) {
       const a = rings[Math.max(0, i - 1)][j], b = rings[Math.min(n, i + 1)][j], c = rings[i][(j + m - 1) % m], d = rings[i][(j + 1) % m];
-      P.push(...rings[i][j]); N.push(...unit(cross(sub(d, c), sub(b, a)))); U.push(rings[i][j][1] / BRUSH_TILE, rings[i][j][0] / BRUSH_TILE);
-      if (i < n) { const k = (j + 1) % m, q = i * m; idx.push(q + j, q + k, q + m + k, q + j, q + m + k, q + m + j); }
+      P.push(...rings[i][j]); N.push(...unit(cross(sub(b, a), sub(d, c)))); U.push(rings[i][j][1] / BRUSH_TILE, rings[i][j][0] / BRUSH_TILE);
+      if (i < n) { const k = (j + 1) % m, q = i * m; idx.push(q + j, q + m + k, q + k, q + j, q + m + j, q + m + k); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
@@ -223,9 +223,9 @@ export default (size) => {
     const outer = [[KEEPER, base], [KEEPER, bot + 0.5], [KEEPER - 0.15, bot + 0.15], [KEEPER - 0.5, bot], [-KEEPER + 0.5, bot], [-KEEPER + 0.15, bot + 0.15], [-KEEPER, bot + 0.5], [-KEEPER, base]];
     const inner = [[w, in1], [w, in0 + 0.2], [w - 0.06, in0 + 0.06], [w - 0.2, in0], [-w + 0.2, in0], [-w + 0.06, in0 + 0.06], [-w, in0 + 0.2], [-w, in1]];
     const lay = (s, a) => s.map(([x, o]) => [x, a, o]);
-    out.band(lay(outer, l), lay(outer, -l), false);
-    out.band(lay(inner, -l), lay(inner, l), true);
-    out.band(lay(outer, -l), lay(inner, -l), true); out.band(lay(inner, l), lay(outer, l), true);
+    out.band(lay(outer, -l), lay(outer, l), false);
+    out.band(lay(inner, l), lay(inner, -l), true);
+    out.band(lay(inner, -l), lay(outer, -l), true); out.band(lay(outer, l), lay(inner, l), true);
     return { satin: out.done(), shine: shine.done() };
   }
 
