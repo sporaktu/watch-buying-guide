@@ -4,7 +4,8 @@
 // hardly a change. No WebGL, no three.js: one WebP a watch, and its hands turned on a Canvas 2D for the time.
 //
 // window.WBMStill(face name, ready) -> a face for dials.js's flat renderer (its model()), or null: null when the face
-// has no still, or while its picture is still loading (ready() is called, once, when it has loaded).
+// has no still, or while its picture is still loading (ready(true) is called, once, when it has loaded, or ready(false)
+// when it could not be).
 // A face is { size, bake(px), draw(ctx, date, still, scale), key(date, still) }, as watch3d/flat.js's faces are.
 (function () {
   'use strict';
@@ -53,8 +54,8 @@
     if (!l) {
       l = loaded[name] = { img: new Image(), face: null, waiting: [] };
       l.img.decoding = 'async';
-      l.img.onload = () => { l.face = face(s, l.img); const w = l.waiting; l.waiting = []; w.forEach(f => f()); };
-      l.img.onerror = () => { l.waiting = []; };
+      l.img.onload = () => { l.face = face(s, l.img); const w = l.waiting; l.waiting = []; w.forEach(f => f(true)); };
+      l.img.onerror = () => { const w = l.waiting; l.waiting = []; delete loaded[name]; w.forEach(f => f(false)); };
       l.img.src = (window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname) + s.src;
     }
     if (l.face) return l.face;
