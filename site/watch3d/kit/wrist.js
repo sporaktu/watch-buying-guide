@@ -816,9 +816,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const greyed = (m) => m.metalness > 0.5 && String(m.onBeforeCompile).includes('0.7152') && Math.max(m.color.r, m.color.g, m.color.b) - Math.min(m.color.r, m.color.g, m.color.b) < 0.12;
   // Matt paint gives back what light falls on it, and this room's maps give it less of that than the studio does: a cream dial
   // went tan. And at dusk paint made to look white by daylight must take the lamp's colour, or it seems lit from within.
-  const PAINT = 1.35, LAMPLIT = new THREE.Color(0.62, 0.5, 0.38);
+  const PAINT = 1.35, LAMPLIT = new THREE.Color(0.62, 0.5, 0.38), CLOTHLIT = new THREE.Color(1.5, 1.12, 0.68);   // CLOTHLIT: cloth is matt and nearer the lamp; white must stay lighter than the skin
   const painted = (m) => m.metalness < 0.5 && !m.transparent && !(m.userData && m.userData.lume);
-  const warm = () => { if (dressed) for (const [m, was] of dressed) if (was.color) m.color.copy(white).lerp(was.paint ? LAMPLIT : WARM, level).multiply(was.color); };
+  const warm = () => { if (dressed) for (const [m, was] of dressed) if (was.color) m.color.copy(white).lerp(was.paint ? LAMPLIT : WARM, level).multiply(was.color); if (sleeve) sleeve.tint.copy(white).lerp(CLOTHLIT, level); };
   const spin = new THREE.Euler();
   let dressed = null;                      // Map(material -> what it had)
   /** Puts the room on the watch's materials that carry a room of their own, and turns down what a bright one would wash out. */
@@ -985,7 +985,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       let edge = Infinity; if (worn) worn.traverse((o) => { if (shown(o)) corners(o, (x) => { if (x < edge) edge = x; }); });
       edge = Math.max(-45, Math.min(-15, edge === Infinity ? -21 : edge)) - GAP;
       sleeve.wear(shirt, long, mm / GIRTH, edge); sleeve.as = `${is} ${shirt} ${long}`; sleeve.mesh.position.copy(arm.position); scene.add(sleeve.mesh);
-      m.userData.hemAt.value.set(...sleeve.cut.hem.at); m.userData.hemWay.value.set(...sleeve.cut.hem.way);
+      warm(); m.userData.hemAt.value.set(...sleeve.cut.hem.at); m.userData.hemWay.value.set(...sleeve.cut.hem.way);
     }
     if (arm) for (const o of [arm, hair]) if (!!sleeve !== 'SLEEVED' in (o.material.defines ||= {})) { if (sleeve) o.material.defines.SLEEVED = ''; else delete o.material.defines.SLEEVED; o.material.needsUpdate = true; }
   }

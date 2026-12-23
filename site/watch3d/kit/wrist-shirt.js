@@ -11,11 +11,11 @@ import { GARMENTS, PART, makeTailor } from './wrist-cloth.js';
 const CLOTHS = {
   tee: { color: [0.40, 0.405, 0.42], second: [0.23, 0.235, 0.25], weave: 0, pitch: 0.85, deep: 0.13, fuzz: 0.5, stitch: 0.8, button: [0.8, 0.8, 0.8] },
   polo: { color: [0.020, 0.075, 0.048], second: [0.012, 0.050, 0.032], weave: 1, pitch: 1.5, deep: 0.24, fuzz: 0.7, stitch: 0.8, button: [0.1, 0.1, 0.1] },
-  oxford: { color: [0.29, 0.43, 0.66], second: [0.74, 0.78, 0.82], weave: 2, pitch: 0.75, deep: 0.1, fuzz: 0.25, stitch: 1.12, button: [0.78, 0.77, 0.72] },
-  dress: { color: [0.80, 0.80, 0.80], second: [0.75, 0.76, 0.775], weave: 3, pitch: 0.42, deep: 0.035, fuzz: 0.15, stitch: 0.9, button: [0.80, 0.79, 0.75] },
+  oxford: { color: [0.27, 0.40, 0.62], second: [0.60, 0.67, 0.76], weave: 2, pitch: 0.52, deep: 0.07, fuzz: 0.25, stitch: 1.05, button: [0.78, 0.77, 0.72] },
+  dress: { color: [0.72, 0.745, 0.785], second: [0.70, 0.725, 0.77], weave: 3, pitch: 0.3, deep: 0.02, fuzz: 0.15, stitch: 0.96, button: [0.80, 0.79, 0.75] },
 };
 CLOTHS.suit = CLOTHS.dress;
-const WOOL = { color: [0.0185, 0.026, 0.052], second: [0.010, 0.0145, 0.031], weave: 4, pitch: 0.8, deep: 0.1, fuzz: 1.1, stitch: 0.7, button: [0.030, 0.022, 0.018] };
+const WOOL = { color: [0.0250, 0.0295, 0.0430], second: [0.0125, 0.0155, 0.0250], weave: 4, pitch: 0.8, deep: 0.1, fuzz: 1.1, stitch: 0.7, button: [0.030, 0.022, 0.018] };
 
 /** The files a garment needs, all of them here when the promise is. */
 const tables = {};
@@ -40,6 +40,7 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
       varying vec3 vCloth; flat varying float vPart; uniform vec3 ink, second, dots, inkOver, secondOver, dotsOver; uniform vec4 weave, weaveOver, more, sewn; uniform float ribs;
       float dice( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
       float mist( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); return mix( mix( dice( i ), dice( i + vec2( 1, 0 ) ), f.x ), mix( dice( i + vec2( 0, 1 ) ), dice( i + 1.0 ), f.x ), f.y ); }
+      const vec2 MEAN[ 5 ] = vec2[ 5 ]( vec2( 0.438, 0.0 ), vec2( 0.636, 0.327 ), vec2( 0.626, 0.5 ), vec2( 0.628, 0.5 ), vec2( 0.534, 0.5 ) );   // thread()'s means: cloth too far off for its weave
       // The surface of the cloth at p, mm (along, round): x how high, 0 to 1, y how much of the second colour.
       vec2 thread( vec2 p, vec4 w ) {
         vec2 q = p / w.y;
@@ -60,7 +61,7 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
       .replace('#include <shadowmap_pars_fragment>', shadow)
       .replace('#include <color_fragment>', `
         vec2 at = vCloth.xy; vec2 wide = fwidth( at ); float px = max( wide.x, wide.y ); bool jacket = vPart > 2.5 && vPart < 4.5 || vPart > 5.5;
-        vec4 w = jacket ? weaveOver : weave; vec3 one = jacket ? inkOver : ink, two = jacket ? secondOver : second; bump = 0.0; rise = vec2( 0.0 ); sheen = w.w; shade = vCloth.z;
+        vec4 w = jacket ? weaveOver : weave; vec3 one = jacket ? inkOver : ink, two = jacket ? secondOver : second; bump = 0.0; rise = vec2( 0.0 ); sheen = w.w; shade = pow( clamp( vCloth.z, 0.0, 1.0 ), 1.7 );
         bool button = vPart > 1.5 && vPart < 2.5 || vPart > 3.5 && vPart < 4.5; bool ribbed = vPart > 4.5 && vPart < 5.5;
         if ( button ) {
           // four holes, the thread through them, and a turned rim
@@ -68,21 +69,21 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
           float sewn_ = max( 1.0 - smoothstep( 0.22, 0.4, abs( x.x ) ), 1.0 - smoothstep( 0.22, 0.4, abs( x.y ) ) ) * ( 1.0 - smoothstep( 1.2, 1.6, length( h ) ) );
           diffuseColor.rgb = d * ( 0.93 + 0.14 * mist( at * vec2( 0.5, 1.6 ) + 7.0 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, d * 0.12, 1.0 - smoothstep( 0.32, 0.48, hole ) ); diffuseColor.rgb = mix( diffuseColor.rgb, one * 0.9, sewn_ ); sheen = 0.0;
         } else {
-          float seen = 1.0 - smoothstep( 0.22, 0.5, px / w.y ), e = 0.07 * w.y; vec2 t = vec2( 0.5 );
+          float seen = 1.0 - smoothstep( 0.22, 0.5, px / w.y ), e = 0.07 * w.y; vec2 mean = MEAN[ int( w.x + 0.5 ) ], t = mean;
           if ( ribbed ) {
             float r = at.y / 2.1, far = 1.0 - smoothstep( 0.2, 0.5, px / 2.1 ); bump = 0.0; rise.y = - 0.62 * sin( 6.2832 * r ) * far; shade *= 1.0 - 0.32 * far * ( 0.5 - 0.5 * cos( 6.2832 * r ) );
-            t = mix( vec2( 0.5 ), thread( at, vec4( 0.0, 0.7, w.zw ) ), 1.0 - smoothstep( 0.22, 0.5, px / 0.7 ) );
+            t = mix( MEAN[ 0 ], thread( at, vec4( 0.0, 0.7, w.zw ) ), 1.0 - smoothstep( 0.22, 0.5, px / 0.7 ) );
           } else if ( seen > 0.0 ) {
             t = thread( at, w ); vec2 tx = thread( at + vec2( e, 0.0 ), w ), ty = thread( at + vec2( 0.0, e ), w );
-            rise = vec2( tx.x - t.x, ty.x - t.x ) / e * w.z * seen; rise = clamp( rise, -1.2, 1.2 ); t = mix( vec2( 0.62, 0.5 ), t, seen );
-          } else t = vec2( 0.62, 0.5 );
+            rise = vec2( tx.x - t.x, ty.x - t.x ) / e * w.z * seen; rise = clamp( rise, -1.2, 1.2 ); t = mix( mean, t, seen );
+          }
           // yarn is not even: a little lighter and darker along each thread, and a mixture of fibres in the grey and the wool
           float yarn = mist( at * vec2( 0.35, 3.1 ) ) + mist( at * vec2( 2.7, 0.3 ) + 40.0 ) - 1.0, flecks = mist( at * vec2( 0.9, 4.6 ) + 9.0 ) * 0.6 + mist( at * vec2( 0.45, 2.2 ) + 70.0 ) * 0.4, mixed = w.x < 0.5 ? smoothstep( 0.42, 0.72, flecks ) * 0.62 : w.x > 3.5 ? 0.35 * t.y + 0.5 * smoothstep( 0.4, 0.75, flecks ) : t.y;
           float near_ = 1.0 - smoothstep( 0.25, 0.8, px ); mixed = w.x < 0.5 || w.x > 3.5 ? mix( w.x < 0.5 ? 0.26 : 0.4, mixed, near_ ) : mixed;
-          diffuseColor.rgb = mix( one, two, clamp( mixed, 0.0, 1.0 ) ) * ( 1.0 + 0.09 * yarn * near_ ); shade *= 0.80 + 0.32 * t.x;
+          diffuseColor.rgb = mix( one, two, clamp( mixed, 0.0, 1.0 ) ) * ( 1.0 + ( w.x > 2.5 && w.x < 3.5 ? 0.025 : 0.08 ) * yarn * near_ ); shade *= 1.0 + 0.32 * ( t.x - ( ribbed ? 0.438 : mean.x ) );
           // sewing: rows of stitches, and the cloth drawn in a little along them
           float sew = 0.0, pull = 0.0, u_ = at.x, v_ = at.y; float close_ = 1.0 - smoothstep( 0.2, 0.55, px );
-          #define ROW( d, a ) { float d_ = ( d ), a_ = ( a ); sew = max( sew, dash( d_, a_ ) ); pull += exp( - d_ * d_ / 5.0 ) * ( mist( vec2( a_ * 0.55, 3.0 ) ) - 0.5 ) - 0.9 * exp( - d_ * d_ / 0.12 ) * close_; }
+          #define ROW( d, a ) { float d_ = ( d ), a_ = ( a ); sew = max( sew, dash( d_, a_ ) ); pull += ( 0.7 * exp( - d_ * d_ / 5.0 ) * ( mist( vec2( a_ * 0.55, 3.0 ) ) - 0.5 ) - 0.5 * exp( - d_ * d_ / 0.12 ) ) * close_; }
           if ( vPart > 0.5 && vPart < 1.5 || ribbed && sewn.w > 0.0 ) {
             if ( sewn.w > 0.0 ) { if ( ! ribbed ) { ROW( u_ - sewn.x + 2.2, v_ ) ROW( u_ - sewn.x + 5.4, v_ ) } }     // a hem: two needles
             else { ROW( u_ - 5.5, v_ ) ROW( u_ - sewn.x + 2.0, v_ ) ROW( v_ - sewn.y + 5.5, u_ ) }                      // a cuff: round its edges
@@ -91,11 +92,11 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
             float in_ = 1.0 - smoothstep( 128.0, 129.0, u_ ); if ( in_ > 0.0 ) { ROW( v_ - sewn.z + 3.0, u_ ) ROW( v_ - sewn.z + 22.0, u_ ) float d = v_ - sewn.z - 0.8; shade *= 1.0 - 0.4 * exp( - d * d / 0.5 ) * step( 0.0, d + 0.8 ); }
           }
           if ( vPart > 5.5 ) diffuseColor.rgb = vec3( 0.05, 0.055, 0.075 ) * ( 0.9 + 0.2 * mist( at * vec2( 0.2, 6.0 ) ) );   // the jacket's lining
-          diffuseColor.rgb *= mix( 1.0, jacket ? 0.7 : more.x, sew * close_ * 0.55 ); shade *= 1.0 - 0.2 * sew * close_;
+          diffuseColor.rgb *= mix( 1.0, jacket ? 0.7 : more.x, sew * close_ * 0.55 ); shade *= 1.0 - 0.12 * sew * close_;
           // creases too small for the mesh: where it is worn it is never pressed quite flat
           float s1 = mist( at / vec2( 19.0, 26.0 ) + 3.0 ) + 0.5 * mist( at / vec2( 7.0, 12.0 ) + 11.0 ); bump = 0.42 * pull + ( ribbed ? 0.25 : jacket ? 0.55 : vPart > 0.5 ? 0.35 : 1.0 ) * more.y * s1;
         }
-        shade = clamp( shade, 0.0, 1.05 );`)
+        diffuseColor.rgb *= diffuse; shade = clamp( shade, 0.0, 1.05 );`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = button ? 0.32 : roughness;')
       .replace('#include <normal_fragment_maps>', `{
         vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ), rx = cross( dy, normal ), ry = cross( normal, dx ); float det = dot( dx, rx );
@@ -109,6 +110,10 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
           #if NUM_DIR_LIGHTS > 0
             float nl = dot( geometryNormal, directionalLights[ 0 ].direction ), soft = saturate( ( nl + 0.3 ) / 1.3 ); reflectedLight.directDiffuse += material.diffuseColor * RECIPROCAL_PI * directionalLights[ 0 ].color * max( soft * soft - max( nl, 0.0 ), 0.0 ) * ( button ? 0.0 : 0.8 );
           #endif
+          // what is turned from the window gets less of the room's light than its map says: folds would hardly show
+          #if NUM_DIR_LIGHTS > 0
+            shade *= 0.80 + 0.26 * dot( geometryNormal, directionalLights[ 0 ].direction );
+          #endif
           float lit_ = shade * ( gl_FrontFacing ? 1.0 : 0.5 );
           reflectedLight.indirectDiffuse *= lit_ * ( 1.0 + sheen * edge ); reflectedLight.directDiffuse *= mix( 1.0, lit_, 0.7 ) * ( 1.0 + 0.5 * sheen * edge ); reflectedLight.indirectSpecular *= lit_ * ( button ? 1.0 : 0.6 ); reflectedLight.directSpecular *= lit_;
         }`);
@@ -116,7 +121,8 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m); mesh.name = 'wrist sleeve'; mesh.receiveShadow = true; mesh.raycast = () => {};
   const put = (t, C) => { t.value.set(...C); };
   return {
-    mesh, as: '', cut: null, plain: new THREE.Vector3(),      // cut: what the tailor said of it; plain: its colour as steel mirrors it
+    mesh, as: '', cut: null, tint: m.color,                    // tint: the lamp's colour at dusk
+    plain: new THREE.Vector3(),      // cut: what the tailor said of it; plain: its colour as steel mirrors it
     /** Cuts it for a wrist k times the drawn one, its cuff ending at edge (mm along the arm from the middle of the watch). */
     wear(which, sleeve, k, edge) {
       const long = sleeve === 'long', G = GARMENTS[which], C = CLOTHS[which], c = this.cut = tailor.cut({ which, long, k, edge, drapes: tables, fine }), g = new THREE.BufferGeometry();
