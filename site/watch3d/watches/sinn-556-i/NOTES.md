@@ -160,7 +160,8 @@ setting positions of the crown.
 ## Checks run
 
 Renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2); window 1440 x 900 at scale 2; clock 10:08:30 on
-26 November 2026. 556 A RS 446,364 triangles, 105 draw calls, 17 textures; 556 I 432,636, 103 and 17.
+26 November 2026. 556 A RS 446,828 triangles, 105 draw calls, 17 textures; 556 I 433,100, 103 and 17. The strict sets of the A
+RS were shot with a copy of `tools/watch3d-shots.sh` that lets a full stop through in `--query ref=556.0141`; the tool itself refuses it.
 
 | Check | Result |
 | --- | --- |
@@ -169,6 +170,8 @@ Renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES
 | On the wrist at 160, 193 and 215 mm, both versions | deepest part 0.25 mm (the glass back), bracelet and clasp 0.00 at most |
 | In the hand, both arms, both ways up, both versions | clear of the skin |
 | Configure, pressed with a real mouse three times each way | the version, address, reference and price follow; triangles, geometries and textures come back |
+| The same in WebKit, iPhone 15 profile (`tools/webkit-options-check.mjs sinn-556-i`), and at the phone's quality level | passes; the change takes 123 ms |
+| Watch lists and random pick (`tools/random-pick-check.mjs`, COUNT=100 LOADS=8), both versions in the compare view | pass |
 | Clock running | hands and date follow the machine's clock |
 | Page console by day, at night, and at the full, tablet and light levels | clean. At the lightest the browser halves one small movement label itself and says so |
 | Flat dial, with and without WebGL | clean |
