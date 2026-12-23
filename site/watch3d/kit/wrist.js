@@ -445,6 +445,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 finger; attribute float open; varying float vOpen; varying vec4 vFinger; varying vec3 vArm; varying vec3 vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArm = position; vOut = normal; vFinger = finger; vOpen = open;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying float vOpen; varying vec4 vFinger; varying vec3 vArm; varying vec3 vOut; uniform sampler2D under, tone, grain, press; uniform float girth;
+        float speck( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
+        float cloud( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); const vec2 o = vec2( 0.0, 1.0 );
+          return mix( mix( mix( speck( i ), speck( i + o.yxx ), f.x ), mix( speck( i + o.xyx ), speck( i + o.yyx ), f.x ), f.y ), mix( mix( speck( i + o.xxy ), speck( i + o.yxy ), f.x ), mix( speck( i + o.xyy ), speck( i + o.yyy ), f.x ), f.y ), f.z ); }
         #ifdef TONED
           uniform vec3 base, palm, flush, bed0; uniform vec2 shows;   // one of the other tones (wrist-look.js)
         #endif
@@ -471,6 +474,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           float at0 = vArm.x < ${MAP.x0.toFixed(1)} ? ${MAP.x0.toFixed(1)} + 240.0 * abs( fract( ( vArm.x - ${MAP.x0.toFixed(1)} ) / 480.0 + 0.5 ) * 2.0 - 1.0 ) : vArm.x;   // past the elbow the forearm's maps again, there and back
           vec2 on_ = vec2( ( at0 - ${MAP.x0.toFixed(1)} ) / ${(MAP.x1 - MAP.x0).toFixed(1)}, lay ); float digit = clamp( vFinger.w, 0.0, 1.0 ), hand = 1.0 - digit;
           vec4 deep = mix( texture2D( under, on_ ), vec4( 0.0, 0.35, 0.50196, 0.50196 ), digit ), hue = mix( texture2D( tone, on_ ), vec4( 0.0, 0.0, 0.5, 0.0 ), digit );
+          // the maps are drawn for the wrist's girth: up the arm they would be stretched round it, so the blotches there are a noise in space
+          float up_ = smoothstep( -70.0, -150.0, vArm.x );
+          if ( up_ > 0.0 ) { deep.g = mix( deep.g, 0.35 + 0.16 * ( cloud( vArm / 24.0 ) - 0.5 ), up_ ); hue.b = mix( hue.b, 0.5 + 0.7 * ( 0.45 * cloud( vArm / 13.0 ) + 0.35 * cloud( vArm / 6.4 + 9.0 ) + 0.2 * cloud( vArm / 3.1 + 5.0 ) - 0.5 ), up_ ); }
           vec3 side = pow( abs( normalize( vOut ) ), vec3( 4.0 ) ); side /= side.x + side.y + side.z;
           vec4 gx = texture2D( grain, vArm.yz / 14.0 ), gy = texture2D( grain, vArm.xz / 14.0 ), gz = texture2D( grain, vArm.xy / 14.0 ), fine = gx * side.x + gy * side.y + gz * side.z;
           vec4 broad = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 73.0 );
