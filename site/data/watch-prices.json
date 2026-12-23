@@ -510,9 +510,13 @@
  },
 
  "explorer-ii-226570": {
-  "amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260928131230/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001", "date": "2026-09-28",
+  "versions": {
+   "226570-0001": {"amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260928131230/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001", "date": "2026-09-28"},
+   "226570-0002": {"amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261011121953/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0002", "date": "2026-10-11"}
+  },
   "market": [
-   {"grey": {"low": 13850, "high": 15875, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-eexplorer-ii-automatic-chronometer-white-dial-mens-watch-226570wso.html", "date": "2026-12-22"}, "used": {"low": 13395, "high": 13865, "basis": "asking", "count": 5, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/rolex/explorer-mens-stainless_steel", "date": "2026-12-22"}}
+   {"for": "the white dial", "match": {"dial": "white"}, "grey": {"low": 13850, "high": 15875, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-eexplorer-ii-automatic-chronometer-white-dial-mens-watch-226570wso.html", "date": "2026-12-22"}, "used": {"low": 13395, "high": 13865, "basis": "asking", "count": 5, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/rolex/explorer-mens-stainless_steel", "date": "2026-12-22"}},
+   {"for": "the black dial", "match": {"dial": "black"}, "grey": {"low": 12195, "high": 17515, "basis": "asking", "count": 22, "source": "Bezel (marketplace) and WatchGuys", "url": "https://shop.getbezel.com/watches/rolex/explorer-ii-black/ref-226570-0002/id-259", "date": "2026-12-22"}, "used": {"low": 9995, "high": 14900, "basis": "asking", "count": 31, "source": "Bezel (marketplace) and SwissWatchExpo", "url": "https://shop.getbezel.com/watches/rolex/explorer-ii-black/ref-226570-0002/id-259", "date": "2026-12-22"}}
   ]
  },
  "farer-pembroke-iii": {
