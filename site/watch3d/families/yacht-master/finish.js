@@ -38,8 +38,9 @@ export function makeFinish(M) {
       own(blasted);
       const bright = (m) => { const b = own(twin(m)); b.color.multiplyScalar(POLISHED_TITANIUM).multiply(new THREE.Color(TITANIUM_TINT)); b.name = 'titanium, polished'; return b; };
       const fine = (m) => { const f = own(twin(m)); f.roughness *= 0.6; f.color.multiplyScalar(1.15); f.name = 'titanium, fine satin'; return f; };   // the lugs' chamfer [R, Fratello's close-up]
-      const o = { metal: 'titanium', brushedCase: true, chamfer: fine(satin), polished: bright(M.polished), polishedAO: bright(M.polishedAO), brushed: own(satin), brushedAO: own(satinAO), satin };
+      const o = { metal: 'titanium', brushedCase: true, chamfer: fine(satin), polished: bright(M.polished), polishedAO: bright(M.polishedAO), brushed: own(satin), brushedAO: own(satinAO), sides: satinAO, satin };   // sides: the bracelet's, brushed too [R, Fratello]
       satin.name = satinAO.name = 'titanium, brushed';
+      for (const m of [satin, satinAO, o.chamfer]) m.color.multiply(new THREE.Color().setRGB(1, 1.01, 1.036));   // the kit's is browner than Rolex's picture of the 226627
       return { titanium: o, 'titanium, brushed': { ...o, polished: satin, polishedAO: satinAO } };
     })();
     return ti[name];

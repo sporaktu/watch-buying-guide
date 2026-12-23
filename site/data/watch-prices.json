@@ -771,5 +771,20 @@
    {"for": "the steel and Everose gold watch, either dial", "match": {"metal": "rolesor"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $18,250 at Jomashop, with the chocolate dial."}, "used": {"low": 15220, "high": 17065, "basis": "asking", "count": 5, "source": "SwissWatchExpo", "url": "https://www.swisswatchexpo.com/watches/rolex/yachtmaster/", "date": "2026-12-22"}},
    {"for": "the Everose gold watch", "match": {"metal": "everose"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $36,900 at Jomashop."}, "used": {"low": 29965, "high": 36175, "basis": "asking", "count": 3, "source": "SwissWatchExpo, DavidSW and Jomashop", "url": "https://davidsw.com/?s=126655&post_type=product", "date": "2026-12-22"}}
   ]
+ },
+ "yacht-master-37-268622": {
+  "versions": {
+   "268622-0002": {"amount": 12500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261110115704/https://www.rolex.com/en-us/watches/yacht-master/m268622-0002", "date": "2026-11-10"},
+   "268621-0003": {"amount": 17750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260813033229/https://www.rolex.com/en-us/watches/yacht-master/m268621-0003", "date": "2026-08-13"},
+   "268621-0004": {"amount": 17750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260817232008/https://www.rolex.com/en-us/watches/yacht-master/m268621-0004", "date": "2026-08-17"},
+   "268655-0017": {"amount": 32500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260718083632/https://www.rolex.com/en-us/watches/yacht-master/m268655-0017", "date": "2026-07-18"}
+  }
+ },
+ "yacht-master-42-226627": {
+  "versions": {
+   "226627-0001": {"amount": 16050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261121190745/https://www.rolex.com/en-us/watches/yacht-master/m226627-0001", "date": "2026-11-21"},
+   "226658-0001": {"amount": 38100, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260719041428/https://www.rolex.com/en-us/watches/yacht-master/all-models", "date": "2026-07-19", "note": "From Rolex's list of the whole range."},
+   "226659-0002": {"amount": 40000, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260701224832/https://www.rolex.com/en-us/watches/yacht-master/m226659-0002", "date": "2026-07-01"}
+  }
  }
 }

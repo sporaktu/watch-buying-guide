@@ -318,7 +318,7 @@ export default (size) => {
       parts.polished.push(...parts.centre); parts.brushed.push(...parts.centreUnder);
       delete parts.centre; delete parts.centreUnder;
     }
-    const mats = { brushed: F.case.brushedAO, polished: F.case.polishedAO, centre: F.centre.polishedAO, centreUnder: F.centre.brushedAO, dark: M.dark };
+    const mats = { brushed: F.case.brushedAO, polished: F.case.sides ?? F.case.polishedAO, centre: F.centre.polishedAO, centreUnder: F.centre.brushedAO, dark: M.dark };
     const geo = {}, count = {};
     for (const f of Object.keys(parts)) { geo[f] = merge(parts[f]); count[f] = geo[f] ? Math.round(tris(geo[f])) : 0; }
     for (const f of Object.keys(geo)) if (!geo[f]) fail(`the ${f} pieces could not be merged into one geometry`);
