@@ -1,5 +1,5 @@
 // The three hands of the Black Bay One 41: snowflake hour hand, pointed minute hand, seconds hand with its lume disc.
-// Polished steel with bevelled edges and white lume a hair below the rim. Each hand is a child of the group and turns
+// Polished steel or yellow gold with bevelled edges and white or cream lume a hair below the rim. Each hand is a child of the group and turns
 // about Z; the post they stand on is still.
 // The front picture draws the hands about an axle 0.27 mm above the dial's centre (the camera looked from a little above),
 // so every length here is taken from that axle, found by crossing the middle lines of the hour and minute hands.
@@ -123,8 +123,8 @@ class Faces {
   }
 }
 
-export async function buildHands({ M, frozen = false, report }) {
-  const group = new THREE.Group(), own = [];
+export async function buildHands({ M, gold, lume: glow = M.lume, frozen = false, report }) {
+  const group = new THREE.Group(), own = [], metal = (gold || M).polished;
   group.name = 'hands';
   // the opening is a LIP wider than the lume, so that the step down ends where the lume was measured to begin
   const opening = (right, l) => filling(right, { rim: l.rim - LIP, from: l.from - LIP });
@@ -133,7 +133,7 @@ export async function buildHands({ M, frozen = false, report }) {
     const g = new THREE.Group(), steel = new Faces(), lume = new Faces();
     g.name = name;
     const extra = draw(steel, lume) || [];
-    for (const [part, geometry, material] of [['steel', merge([steel.geometry(), ...extra]), M.polished], ['lume', lume.geometry(), M.lume]]) {
+    for (const [part, geometry, material] of [['steel', merge([steel.geometry(), ...extra]), metal], ['lume', lume.geometry(), glow]]) {
       const m = new THREE.Mesh(geometry, material);
       m.name = `${name} ${part}`;
       m.castShadow = part === 'steel';
@@ -170,7 +170,7 @@ export async function buildHands({ M, frozen = false, report }) {
     [[1.15, D.dialZ - 0.05], [1.15, D.hourZ - D.handThick + 0.02]],
     [[0.95, D.hourZ - 0.02], [0.95, D.minuteZ - D.handThick + 0.02]],
     [[0.6, D.minuteZ - 0.02], [0.6, D.secondsZ - D.handThick + 0.02]],
-  ], { segs: 64 }), M.polished);
+  ], { segs: 64 }), metal);
   post.name = 'hand post';
   group.add(post);
   own.push(post.geometry);

@@ -166,9 +166,16 @@ const GOLD = {
   yellow: { dark: [0.98, 0.89, 0.77], low: [1.65, 1.07, 0.49], high: [1.06, 0.97, 0.73], from: [0.2, 0.2, 0.5] },
   everose: { dark: [1.06, 0.96, 0.9], low: [1.85, 0.92, 0.55], high: [1.05, 0.97, 0.93], from: [0.2, 0.2, 0.1] },
 };
+/** A copy of a material with what was written into its shader, which clone() leaves out. */
+export function twin(from) {
+  const m = from.clone();
+  m.onBeforeCompile = from.onBeforeCompile; m.customProgramCacheKey = from.customProgramCacheKey;
+  return m;
+}
 const vec3 = (a) => `vec3(${a.map((v) => v.toFixed(3)).join(', ')})`;
-function golden(m, metal, bright) {
-  const { dark, low, from } = GOLD[metal], high = bright || GOLD[metal].high, before = m.onBeforeCompile, k = m.customProgramCacheKey();
+/** Turns a steel material into gold. `bright`: its brightest places, if not the metal's own. `own`: another family's curve, as a row of GOLD. */
+export function golden(m, metal, bright, own) {
+  const curve = own || GOLD[metal], { dark, low, from } = curve, high = bright || curve.high, before = m.onBeforeCompile, k = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     before.call(m, sh, r);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
@@ -177,7 +184,7 @@ function golden(m, metal, bright) {
     }
     #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${k}|dj41 ${metal}${bright || ''}`;
+  m.customProgramCacheKey = () => (own ? `${k}|gold ${[dark, low, high, from].join(' ')}` : `${k}|dj41 ${metal}${bright || ''}`);
   return m;
 }
 // What is gold in each: on white Rolesor only the bezel (crown and bracelet are steel; hands and markers are white gold on all steel ones).
@@ -194,9 +201,7 @@ export function inMetal(F, metal, applied = {}) {
   if (!WORN[metal]) return F;
   const G = Object.create(F);
   G.made = WORN[metal].map((key) => {
-    const from = F[key], m = from.clone();      // clone() leaves out what was written into the shader
-    m.onBeforeCompile = from.onBeforeCompile; m.customProgramCacheKey = from.customProgramCacheKey;
-    return (G[key] = golden(m, metal, key === 'gold' ? applied[metal] : null));
+    return (G[key] = golden(twin(F[key]), metal, key === 'gold' ? applied[metal] : null));
   });
   return G;
 }
