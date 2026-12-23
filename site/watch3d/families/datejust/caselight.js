@@ -10,7 +10,7 @@ const FILL = 0.3;            // how much of its own room it keeps: by eye, a ste
 const LEAST = 0.4;           // that room's dark lines are lifted to this, or a flank that meets one goes black from edge to edge
 const CASE_DAY = 1 / 8;      // envMapIntensity the case gives this steel by day (kit/display.js, GAIN)
 
-/** Changes `m` in place. light: its own room as text (datejust/rooms.js, LIGHTS). A clone() of m loses this. */
+/** Changes `m` in place. light: its own room as text (rooms.js, LIGHTS). A clone() of m loses this. */
 export function keepLight(m, light, name) {
   const own = m.envMap, fill = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey();
   const onWrist = (scene) => scene.children.some((o) => o.name === 'wrist room');
@@ -25,6 +25,6 @@ export function keepLight(m, light, name) {
         vec3 least = caseFill * max( ${LEAST.toFixed(2)}, room( ray ) ) * diffuseColor.rgb;
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least ); }`);
   };
-  m.customProgramCacheKey = () => `${key}|explorer case light ${name}`;
+  m.customProgramCacheKey = () => `${key}|case light ${name}`;
   return m;
 }
