@@ -157,6 +157,10 @@ html[data-page="home"] .rail-shade[hidden]{display:none}
 /* Lying down: the wide room, smaller. The hint and the panel's spare lines go. */
 @media (max-height:440.01px) and (scripting:enabled){
 html[data-page="home"]{--r-m:24px;--r-top:calc(48px + var(--r-t));--r-low:calc(56px + var(--r-b));--r-side:min(400px,54vw);--r-hit:44px}
+html[data-page="home"][data-config="yes"]{--r-side:min(340px,54vw)}
+html[data-page="home"] .dial-wrap>.watch-opts{max-width:none}
+html[data-config="yes"] .r-low [aria-haspopup]>b{display:none}
+html[data-config="yes"] .r-low .r-lbl{color:inherit}
 .r-main{height:44px}
 .r-low{gap:20px;padding-bottom:calc(4px + var(--r-b))}
 html[data-page="home"] .r-low .r-gap{margin-left:-20px}
@@ -190,16 +194,41 @@ html[data-sheet="yes"] .r-low{visibility:hidden}
 .r-menu{left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;align-content:start;max-height:60%;overflow-y:auto;padding:0 0 calc(12px + var(--r-b));border-width:1px 0 0}
 .r-menu .r-head{grid-column:1/-1;margin-bottom:8px}
 .r-opt kbd{display:none}
-html[data-page="home"] .dial-wrap>.watch-opts{inset:auto 0 0;width:auto;max-width:none;max-height:60%;padding-bottom:var(--r-b);border-width:1px 0 0}
-html[data-page="home"] .watch-opts .wo-head{min-height:52px;padding-left:24px}
-html[data-page="home"] .watch-opts .wo-body{padding:0 24px 12px}
-html[data-page="home"] .watch-opts .wo-foot{padding-left:24px;padding-right:24px}
+/* Configure is no sheet: it stands in the page between the watch's name and the foot line, a row for each choice that runs
+   sideways when it is longer than the window, so that the watch, its reference and its price stay in sight above it. */
+html[data-page="home"] .dial-wrap>.watch-opts{inset:auto 0 var(--r-low);width:auto;max-width:none;max-height:calc(100dvh - var(--r-top) - var(--r-low) - 84px - min(88vw,35dvh));border-width:1px 0}
+html[data-sheet="yes"] .dial-wrap>.watch-opts{visibility:hidden}
+html[data-page="home"] .watch-opts .wo-head{min-height:44px;height:44px;padding-left:var(--r-m);border:0}
+html[data-page="home"] .watch-opts .wo-body{padding:0 0 8px var(--r-m)}
+.watch-opts .wo-row{display:flex;align-items:center;min-height:52px}
+.watch-opts .wo-axis{flex:0 0 88px;margin:0;padding-right:8px}
+.watch-opts .wo-top{flex:0 0 88px;flex-direction:column;gap:0;min-width:0;padding-right:8px;line-height:1.25}
+.watch-opts .wo-top>*{flex:none;max-width:100%;padding:0}
+.watch-opts .wo-named{font-size:14px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.watch-opts .wo-key{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.watch-opts .wo-set{display:flex;flex:1;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;padding:0 24px 0 6px;margin-left:-6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.watch-opts .wo-set>*{flex:none}
+.watch-opts .wo-set button{white-space:nowrap}
+.watch-opts .wo-dots{display:flex;margin:0}
+.watch-opts .wo-dots[hidden]{display:none}
+.watch-opts .wo-group{margin:0 -2px 0 6px}
+.watch-opts .wo-group:first-child{margin-left:0}
+/* What else a choice changed, in the head's place for how many there are: a line of its own would push the watch about. */
+html[data-page="home"] .dial-wrap>.watch-opts .wo-foot{position:absolute;top:0;left:0;right:52px;height:44px;padding:0 0 0 var(--r-m);border:0;background:var(--paper);line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Over it the name is one line, with the reference and the price under it. */
+html[data-dock="name"] .r-title{bottom:calc(var(--r-low) + var(--dock) + 8px)}
+html[data-dock="name"] .r-sources{max-height:22vh}
 html[data-page="home"] body>.wl{border-width:1px 0 0;padding-bottom:var(--r-b)}
 @media (max-height:760px){body>.wl .wl-rail{padding:0}body>.wl .wl-rail button{font-size:9.5px}}
 #dialStage>.watch3d-zoom:not(.full),html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full){position:fixed;inset:auto 0 0;width:auto}
 #dialStage>.watch3d-zoom:not(.full)>.w3-wrist,html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:0 0 calc(8px + var(--r-b));border-width:1px 0 0}
 #dialStage>.watch3d-zoom:not(.full) .r-head{flex:0 0 100%;margin-bottom:4px}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:152px;padding-left:24px}
+}
+/* A small tablet has the width for both: the name at the left, Configure beside it. On the wrist and in full screen it runs across. */
+@media (min-width:600px) and (max-width:859.98px) and (min-height:440.02px) and (scripting:enabled){
+html[data-dock="name"] .r-title{right:calc(54% + var(--r-m));bottom:calc(var(--r-low) + 16px)}
+html[data-dock="name"] .dial-wrap>.watch-opts{left:46%;max-height:42dvh;border-left-width:1px}
 }
 /* An upright phone. */
 @media (max-width:599.98px) and (min-height:440.02px) and (scripting:enabled){
@@ -214,17 +243,30 @@ html[data-page="home"] .mast h1{flex:0 1 auto;min-width:0;overflow:hidden;text-o
 .r-figures dt{width:176px}
 .r-figures dd{font-size:18px;line-height:26px}
 .r-link{margin-top:0}
-.r-low{gap:16px}
-html[data-page="home"] .r-low .r-gap{margin-left:-16px}
+.r-low{gap:20px}
+.r-low[data-gaps="small"]{gap:14px}
+html[data-page="home"] .r-low .r-gap{margin-left:-20px}
+html[data-page="home"] .r-low[data-gaps="small"] .r-gap{margin-left:-14px}
+.r-t:is(.r-low>[aria-expanded="true"])::before{left:-9px}
 .r-main{padding:0 14px 0 10px}
 .r-low [aria-haspopup]>:is(b,svg){display:none}
 .r-low .r-lbl{color:inherit}
 .r-head{padding-left:16px}
 .r-opt{padding:0 16px 0 20px;gap:12px}
 .r-opt[aria-pressed="true"]::before{left:8px}
-html[data-page="home"] .watch-opts .wo-head{padding-left:16px}
-html[data-page="home"] .watch-opts .wo-body{padding:0 16px 12px}
-html[data-page="home"] .watch-opts .wo-foot{padding-left:16px;padding-right:16px}
+html[data-dock="name"] .r-title{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:10px;bottom:calc(var(--r-low) + var(--dock) + 2px)}
+html[data-dock="name"] .r-title[hidden]{display:none}
+html[data-dock="name"] .r-name{grid-row:1;grid-column:1;margin:0;font-size:22px;font-weight:500;line-height:44px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-dock="name"] :is(.r-brand,.r-model){display:inline}
+html[data-dock="name"] .r-title .r-step{position:static;grid-row:1;grid-column:2/4;justify-self:end;margin:0 -10px 0 0}
+html[data-dock="name"] .r-many{margin:0 -6px;font-size:14px}
+html[data-dock="name"] .r-title[data-long="yes"] .r-name{font-size:17px;line-height:20px;white-space:normal}
+html[data-dock="name"] .r-made{grid-row:2;grid-column:1;margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-dock="name"] .r-trouble{grid-column:1/-1;margin:0 0 8px}
+html[data-dock="name"] .r-figures{grid-row:2;grid-column:2;margin:0}
+html[data-dock="name"] .r-figures dt,html[data-dock="name"] .r-figures div+div{display:none}
+html[data-dock="name"] .r-title>.r-link{position:static;grid-row:2;grid-column:3;margin:0;font-size:14px}
+html[data-dock="name"] .r-sources{grid-row:3;grid-column:1/-1;margin:4px 0 8px}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:114px;padding-left:16px}
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-name{flex-basis:140px}
 /* The watch's own line on two rows, never three: the name, cut short if it must be, then the reference and the price. */

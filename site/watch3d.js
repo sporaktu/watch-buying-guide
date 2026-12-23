@@ -300,10 +300,11 @@
       view.closest('.dial-ctl').after(optPicker.el);
     }
     optPicker.show(sold, handle.model);
-    openOpts(optsByHand || (optsOpen() && beside.matches));
+    openOpts(optsByHand || (optsOpen() && (beside.matches || inRoom())));
   }
   // Configure is open to begin with where it stands beside the watch (style.css), under the lists; where it would push the watch
-  // or itself off the first screen, only once its button is pressed. Closed, it stays closed for the visit.
+  // or itself off the first screen, only once its button is pressed. The dark room (js/room.js) has a place for it at every size.
+  // Closed, it stays closed for the visit.
   const SHUT = 'wbm-configure-closed', beside = matchMedia('(min-width:860px) and (min-height:440.02px)');
   let optsByHand = false, optsShut = false;
   try { optsShut = sessionStorage.getItem(SHUT) === '1'; } catch (e) { /* no storage */ }
@@ -918,7 +919,7 @@
       said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref: model ? `Reference ${model.ref}` : '', made,
       price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
-      configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden,
+      configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && / versions$/.test(rowOf(id).choices),
       straps: up && about.straps || [], strap: up && up.strap, pinned: dials.pinned() === face, share: copyBtn && copyBtn.dataset.label || 'Copy link',
     };
   }
@@ -936,6 +937,7 @@
         configure: wantOpts, pin: () => $('dialPin').click(), random: () => $('dialRandom').click(),
       },
     });
+    opts();   // on a phone, open to begin with now that it has a place
     if (handle) handle.reframe();
   }).catch(err => {   // without it the room's look would hide the plain controls and put nothing in their place
     console.warn('The page keeps its plain layout.', err);
