@@ -286,7 +286,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         now.premultiply(M.makeTranslation(0, -v.y, -v.z)).premultiply(M.makeRotationX(a)).premultiply(M.makeTranslation(0, y, z));
         let deep = 0;
         for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(now); deep = Math.max(deep, radiusOf(section, v.y, v.z - mid) - Math.hypot(v.y, v.z - mid)); }
-        const link = { i, now, y, z: z - mid, at: u + off, lift: Math.max(0, deep - 0.28) };
+        const link = { i, now, y, z: z - mid, at: u + off, lift: Math.max(0, deep - 0.27) };
         part.links.push(link); links.push(link);
       } });
     }

@@ -160,7 +160,7 @@ from the watch:
    by its group or its mesh, stays with the short half and is never drawn out.
 7. Nothing of the bracelet may lie deeper than a quarter of a millimetre in the skin; a corner that would is moved out to it.
    Links drawn as copies of one shape (`InstancedMesh`, such as the rows of a woven mesh) cannot be moved corner by corner: one
-   that would lie deeper than 0.28 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
+   that would lie deeper than 0.27 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
    A flat face with corners at its ends only, such as a blade of a folding clasp, can lie deeper in its middle: everything along
    it is then lifted together.
 

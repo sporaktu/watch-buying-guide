@@ -48,11 +48,12 @@ async function inPage() {
   let H = null, watch = null, mm = 0;
 
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return [].concat(o.material).some(m => m && m.visible); };
-  /** The part a mesh belongs to: the outermost group with just a part's name, else the outermost whose name begins with one (a strap
-   *  and its clasp can stand together in "strap: blue"), else whatever stands at the top. */
+  /** The part a mesh belongs to: the clasp or buckle it is in, which can itself stand in the bracelet; else the outermost group with
+   *  just a part's name; else the outermost whose name begins with one (a strap and its clasp can stand together in "strap: blue");
+   *  else whatever stands at the top. */
   function partOf(o) {
     const up = []; for (let q = o; q && q !== watch; q = q.parent) up.unshift(q);
-    const at = up.find(q => (PART.exec(q.name) || [])[0] === q.name && q.name) || up.find(q => PART.test(q.name)); return { name: at ? PART.exec(at.name)[1] : up[0].name || '(no name)', top: at || up[0] };
+    const at = up.find(q => /^(clasp|buckle)$/.test(q.name)) || up.find(q => (PART.exec(q.name) || [])[0] === q.name && q.name) || up.find(q => PART.test(q.name)); return { name: at ? PART.exec(at.name)[1] : up[0].name || '(no name)', top: at || up[0] };
   }
 
   function measure(only) {
