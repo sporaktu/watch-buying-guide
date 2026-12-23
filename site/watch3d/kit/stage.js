@@ -270,6 +270,9 @@ export function freeGroup(group, shared, own) {
  *                out, what this device last had
  *        onCompare: called when the reader presses the Compare button or C, to open the compare view (kit/compare.js). The
  *                button is there only when this is given
+ *        frame: () => ({ x, y, w, h }) or null: the part of the container, in CSS pixels from its top left, that the page
+ *                leaves free for the watch outside full screen, whose views are then framed in it; the canvas still draws
+ *                the whole container. Asked at each change of size, and when the page calls the handle's reframe()
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
  *
@@ -1548,13 +1551,21 @@ export async function mount(container, options = {}) {
       const x = left + panel + PANEL_GAP;
       return { left, panel, frame: { x, y: 0, w: Math.max(1, width - x - (both ? Math.max(12, s.right) + panel + PANEL_GAP : s.right)), h: height } };
     }
+    /** The part of the canvas the page leaves free (options.frame), kept inside the canvas; null for all of it. */
+    function pageFrame() {
+      const f = typeof options.frame === 'function' ? options.frame() : null;
+      if (!f || !(f.w > 0 && f.h > 0)) return null;
+      const x = Math.max(0, Math.min(width - 1, f.x)), y = Math.max(0, Math.min(height - 1, f.y));
+      return { x, y, w: Math.max(1, Math.min(width - x, f.w)), h: Math.max(1, Math.min(height - y, f.h)) };
+    }
     /** The part of the canvas the views are framed in, or null for all of it: beside the side panel, or on a screen taller
      *  than wide, above the controls (or the picker, while it is open in their place), whose width sets the watch's size, so
      *  that costs it nothing. The reference along the top is left out too, so it never lies over a dial. */
     function framed() {
       const side = sideLayout();
       if (side) return { ...side.frame, y: barFoot, h: height - barFoot };
-      if (!full.on || !(width && ui.offsetTop > 8)) return null;
+      if (!full.on) return pageFrame();
+      if (!(width && ui.offsetTop > 8)) return null;
       return { x: 0, y: barFoot, w: width, h: Math.max(1, ui.offsetTop - 8 - barFoot) };
     }
     /** Frame the views in the frame (all of the canvas unless framed gives a part): the camera's lens is shifted so
@@ -2114,6 +2125,8 @@ export async function mount(container, options = {}) {
       get turning() { return turn.moving; },
       get fullscreen() { return full.on; },
       setFullscreen: setFull,
+      /** The page's frame (options.frame) has changed: the watch is framed in it anew. */
+      reframe: () => { if (!disposed && reframe() && ready && !raf) redraw(); },
       get night() { return night.on; },
       setNight,
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
