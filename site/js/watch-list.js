@@ -30,6 +30,7 @@ let made = 0;   // for ids no other list on the page has
  *        anchor: the button that opens it, which gets the focus back; frame: what it opens at, the button if left out
  *        host: where the panel goes: the body, or whatever covers it (the full-screen stage, the compare view)
  *        beside: something to keep in sight; where there is room to its left the list stands there, level with its top
+ *        fixed: where it stands, as CSS, or '' to find its own place
  *        find: with a field to search in; hold: true keeps it open when the reader presses elsewhere
  *        onClose: it was closed without a choice; why is 'escape', 'button' or 'away'
  * @returns {{ el: HTMLElement, open(): void, close(): void, refresh(): void, readonly shown: boolean, dispose(): void }}
@@ -162,6 +163,8 @@ export function makeList(owner) {
   // over the button, wherever there is more room; with little of either, from the top of the screen to its foot.
   const WIDE = 420, TALL = 660, LEAST = 360, GAP = 8;
   function place() {
+    const own = owner.fixed ? owner.fixed() : '';
+    if (own) { el.classList.remove('sheet'); el.style.cssText = own; return; }
     const w = innerWidth, h = innerHeight, sheet = w <= 600;
     el.classList.toggle('sheet', sheet);
     if (sheet) { el.style.cssText = ''; return; }

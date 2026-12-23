@@ -27,13 +27,14 @@ Read from Tudor's own pages (Internet Archive copies, January to September 2026)
   12 and is 0.4 to 0.8% larger, which is the picture's own (the two pictures of the black dial differ by half of that too). The bezel's inner edge is at radius 332.3 to
   332.9 px in gold and 332.6 in steel: one shape.
 - **Dials.** A row each in `finish.js` (`DIALS`): the ends of the sunray, the print, the rehaut, the metal of the frames, the lume.
+- **Steel.** `steel.js`, on the Tudors' shared `families/tudor/steel.js`: see "The steel".
 - **Gold.** `families/datejust/finish.js` turns this watch's steel into gold (`twin`, `golden`), with a curve of Tudor's own, fitted on 225,000 pixels of bezel and
   links of M79683-0001 against M79680-0002. Gold are the bezel, the crown, rows 2 and 4 of the bracelet and end links with what lies in their valleys, and the
   shield on the catch, which is laid over the cut one. The wrist side of rows 2 and 4 stays satin steel: Tudor caps a steel core.
 - **Diamonds.** `stones.js`: a round collet with four claws, the stone the Datejust's, at 1, 2, 4, 5, 7, 8, 10 and 11. The collet takes most of its
   light from a plain room painted for it, as the Datejust's settings do. Stones do not glow; at night only triangle, bars and hands do.
-- **The blue is not Tudor's web picture's.** It follows a launch photograph (below), so it is lighter and more violet than the front picture beside it. The other
-  dials follow the front pictures.
+- **The blue is Tudor's front picture's**, a dark navy, like the other dials. The first version followed a launch photograph (its number 7) and was lighter and
+  more violet than the watch: Tudor's front and upright pictures, its beauty shot and a dealer's photograph all have the navy.
 - **Estimates.** Heights of collet, claws and stone (0.1 mm); the gold's darkest tones, made redder than the picture's; the cream lume's glow, taken as
   the white's.
 
@@ -103,8 +104,8 @@ Nothing else glows. No lume picture of a 79680 was found, so the colour is infer
 ## Tricks, stated
 
 - **The sunray is worked out, not lit.** The dial's shader places the bright wedges from the real directions of the eye and the
-  main lamp, and paints them between three blues read off the launch photographs (shade 37 43 77, wedge 92 118 169, flare 150 180
-  208, as seen on screen). A plain metal would wash out or go black as the watch turns.
+  main lamp, and paints them between three blues (shade 6 21 39, wedge 46 72 103, as seen on screen in Tudor's front picture; flare 98
+  128 162, by eye). A plain metal would wash out or go black as the watch turns.
 - **The rehaut mirrors the dial by sums.** Each point of the polished ring follows its mirror line down to the dial and shows the
   print it meets, so the minute marks slide as on the real ring. It does not mirror the hands or the markers.
 - **The crystal lightens and never adds.** Real glass adds the light it mirrors; here each of its two shells moves
@@ -116,9 +117,22 @@ Nothing else glows. No lume picture of a 79680 was found, so the colour is infer
 - **The case back is flat but lit as if very slightly domed** (6 degrees at its edge), so that light rolls across the brushing.
 - **Unseen solids cast the shadows** of the links and the clasp. Those under the links are tied together in pairs, which is what lets
   the wrist view find a whole link: the visible rows are laid like bricks, half a link apart.
-- **The lower flank mirrors a wall that is not in the room.** The studio's side walls stop just under the crown, so the lower half of the
-  flank read 40 of 255. For the flanks alone `case.js` draws the wall on downwards with a slim strip light in it. It moves with the mirror
-  line, is weak in the display case and at night, and is off on the wrist.
+- **The steel mirrors rooms that are not there.** See "The steel".
+
+## The steel
+
+Until 22 December 2026 the watch wore the kit's steel unchanged, and read as titanium. The metal's numbers were not at fault; what it mirrored was. Most of what
+one sees of this watch is mirror polish (flanks, bevels, bezel, crown, rows 2 to 4, the sides of links and clasp), and a mirror shows one patch of the room: dark
+blue-grey in the studio, nearly black between the lamps of the display case. Brushed steel gathers light from all round, so the mostly brushed Ranger did not suffer.
+
+- **Every kind of polish has a small room of its own**, painted by direction (`families/tudor/steel.js`): panes of light to either side for the flanks, white falling
+  to grey and a hard black band three times round for the links. The bezel's is in `steel.js`: the 144 greys of Tudor's front picture, round the clock, so
+  that seen from the front its black wedge stands from 1.10 to 2.20 and its dark side from 8 to 9.10, as there. The rooms stand still while the camera goes
+  round, so the bands run over the metal as the watch turns.
+- **In the display case the polish keeps a share of that room** under the case's lamps (`keepRoom`). On the wrist it mirrors the wrist's room and nothing else.
+- **Brushed steel** is lighter and neutral (`#d4d7db`), in a room painted for it.
+- **The hands and the frames on the dial keep the kit's polish**, which was right on the dial.
+- Compared with Tudor's front and upright pictures and with photographs of used watches by The Calibrated Wrist, Bare Watches, Solent Watches and Bob's Watches.
 
 ## Light
 
@@ -143,7 +157,7 @@ What a reader could see, with how far off it might be. The rest is marked [E] in
 
 1. When a lamp is met head on (seen from about 30 degrees right and 32 below, in the display case) the flat hub and the root of the
    hour hand flash plain white, and a little of the glow reaches GENEVE.
-2. In the display case the lower half of the polished flank stays dark between its streaks of light, as that room is dark there.
+2. In the display case the bezel is a little darker from the front than in Tudor's picture, as the case's own lamps lie over its room.
 3. The upright walls of the round markers show short light and dark blocks when the watch is tipped steeply.
 4. The lugs' undersides go pale and nearly even when tipped in the studio light.
 5. The marks mirrored in the rehaut stretch into long lines at the top and bottom of the dial when the watch is tipped, and a white
@@ -190,6 +204,18 @@ time. The last merge after it only added two other watches.
 | GMT-Master II | the same 736,705 triangles and 253 draw calls as before the work, exit 0 |
 | Flat dial | clean console |
 | `node tools/embeds.mjs --check`, data check, syntax | pass |
+
+After the new steel and the navy dial (22 December 2026, the same evening):
+
+| Check | Result |
+|---|---|
+| All twelve versions, display case and classic light | no warnings; every one reads as steel, or steel and gold, by eye |
+| Dial and hands against main, all twelve from the front | equal to within 1 of 255, but for the plate of the two blue ones and 0.02 % of single edge pixels beside it |
+| Levels, before and after, display case / classic light | polished flank, lower half 21 to 165 / 36 to 211; its upper half 128 to 193 / 251 to 215; satin link top 152 to 188 / 101 to 171; lug top 214 to 212 / 223 to 208 |
+| Bezel's slope from the front, classic light | median 182; Tudor's front picture 182, its upright one 202 |
+| A version reached by switching in the display case | the same picture as a fresh load (a few single pixels on the gold) |
+| Night | the lume is unchanged; the polished steel is a little dimmer than before (90th percentile 25 of 255, was 30) |
+| Wrist at 160, 193 and 215 mm | no warnings; the steel mirrors the wrist's room, not its own |
 
 Close-up cameras: dial, text, hub, snow (the snowflake), crown, lug, endlink, side3 (the links from the side), clasp-top, back2.
 

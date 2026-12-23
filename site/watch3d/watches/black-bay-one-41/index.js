@@ -6,9 +6,9 @@
 // gold is steel turned gold there, and only the diamonds bring a file of their own.
 //
 // THE PART CONTRACT. Every part file exports build functions that take { M, renderer, frozen, report } and, for a unit's part, also
-//   gold    the yellow gold twins of M.polished and M.polishedAO where this part has gold on this version, else null
+//   gold    the yellow gold twins of M.polished, M.polishedAO and M.bezel where this part has gold on this version, else null
 //   look    the dial's row of DIALS;  lume  the lume of hands and markers;  stones  whether diamonds stand in the dots' places
-// and return { group, tick?, dispose? }. Parts take their sizes from dims.js, the bracelet and the clasp from band.js, colours from
+// and return { group, tick?, dispose? }. M is the kit's with the watch's own steel in it (steel.js), also as M.flank and M.bezel. Parts take their sizes from dims.js, the bracelet and the clasp from band.js, colours from
 // finish.js, the shield, the rose and the letters from emblem.js. stones.js is dial.js's. No other part reads another part's file.
 //   file         group      what is its own
 //   case.js      case       mid-case, four lugs, the underside out from backR - 0.4, crown and its tube (group crown). Steel from z = 0 to
@@ -35,6 +35,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { DIALS, applyLume, makeExtras } from './finish.js';
 import { axes, models } from './models.js';
+import { makeSteel } from './steel.js';
 
 export const about = {
   id: 'black-bay-one-41',
@@ -65,6 +66,8 @@ const UNITS = {
     ['clasp', () => import('./clasp.js'), 'buildClasp'],
   ] },
 };
+// The hands and the frames on the dial keep the kit's steel; all other steel is steel.js's.
+const KIT_STEEL = new Set(['dial', 'hands']);
 // For looking at a part by itself (the case back without the clasp in the way): ?parts=case,back builds only those. The crown comes
 // with the case and the crystal with the bezel, unless they are named themselves.
 const WITH = { crown: 'case', crystal: 'bezel' };
@@ -81,7 +84,7 @@ export async function build({ M, renderer, frozen = false, model }) {
   // The kit's materials and the gold and cream ones stay when a unit is taken off; what a part made for itself goes with it.
   const shared = new Set(), keep = (m) => { shared.add(m); for (const t of Object.values(m)) if (t && t.isTexture) shared.add(t); };
   for (const v of Object.values(M)) if (v && v.isMaterial) keep(v); else if (v && v.isTexture) shared.add(v);
-  const extras = makeExtras(M, keep);
+  const extras = makeExtras(M, keep), steel = makeSteel(M, renderer, keep);
 
   const make = async (parts, into, own, more = {}) => {
     const built = {};
@@ -89,7 +92,7 @@ export async function build({ M, renderer, frozen = false, model }) {
       if (!wanted(name)) continue;
       // A part that fails is left out and named, so one bad file never blanks the watch; the checks fail on the warning.
       try {
-        const part = await (await load())[fn]({ M, renderer, frozen, report: own, ...more });
+        const part = await (await load())[fn]({ M: KIT_STEEL.has(name) ? M : steel.M, renderer, frozen, report: own, ...more });
         if (!part || !part.group) throw new Error('it built nothing');
         part.group.name = name;
         into.add(part.group);
@@ -104,7 +107,7 @@ export async function build({ M, renderer, frozen = false, model }) {
     const { key, gilt, parts } = UNITS[name], look = DIALS[m.dial], unit = { name, key: key(m), group: new THREE.Group(), own: { warnings: [] } };
     unit.group.name = `${name}: ${unit.key}`;
     unit.parts = await make(parts, unit.group, unit.own, {
-      gold: gilt(m) ? await extras.gold() : null, look, lume: look.cream ? extras.cream() : M.lume, stones: m.markers === 'diamonds',
+      gold: gilt(m) ? steel.gold() : null, look, lume: look.cream ? extras.cream() : M.lume, stones: m.markers === 'diamonds',
     });
     return unit;
   };
@@ -149,7 +152,7 @@ export async function build({ M, renderer, frozen = false, model }) {
   const dispose = () => {
     disposed = true; wish++;
     for (const p of all()) if (p.dispose) p.dispose();
-    extras.dispose();
+    extras.dispose(); steel.dispose();
   };
   return { group, tick, press: [], dispose, report, setModel, get model() { return wears.ref; } };
 }

@@ -3,6 +3,7 @@
 // A part that needs a map of its own (the dial's print, the insert) clones the material here and adds the map.
 import * as THREE from '../../vendor/three.module.js';
 import { buildStudio } from '../../kit/env.js';
+import { FLANK, keepRoom } from '../../families/tudor/steel.js';
 
 export const COL = {
   gilt: 0xe2be97,        // hands, applied markers' rings: a pale rose gold (blue 0.6 of red, as in the maker's pictures)
@@ -31,7 +32,8 @@ const smooth = (v) => { const u = Math.min(1, Math.max(0, v)); return u * u * (3
  * half of the flank towards 6 looked into the dark between wall and floor and went black. The card is graded so
  * that the flank shows what it does in photographs: pale beside the crown, a soft dark band on each side of that, then the
  * lugs' long flat sides bright towards 12 and a middle grey towards 6. It darkens outward, more so above, because from
- * three-quarters the flank mirrors its rim. The display-case light puts its own room in place of this one.
+ * three-quarters the flank mirrors its rim. The display-case light puts its own room in place of this one, dark between its lamps: there
+ * the flank keeps a share of the Tudors' pale walls (families/tudor/steel.js).
  */
 function flankRoom(renderer) {
   const studio = buildStudio(), R = 34, RINGS = 36, SEGS = 48, FAR = 78 * Math.PI / 180;
@@ -69,6 +71,7 @@ export function makeFinish(M, renderer) {
   const room = flankRoom(renderer);
   F.flank = M.polishedAO.clone();
   F.flank.name = 'flankMirror'; F.flank.roughness = 0.12; F.flank.envMap = room.texture;
+  keepRoom(F.flank, FLANK, { share: 0.6, least: 0.1, name: 'tudor flank' });
   F.dispose = () => room.dispose();
   return F;
 }

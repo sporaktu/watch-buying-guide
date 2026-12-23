@@ -118,7 +118,8 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 - The polished sides (case flanks, link sides, clasp sides) mirror the kit's studio with a round pale card added at each
   side of the watch (`flankRoom` in `finish.js`). The studio's own walls end just below the crown, which left the half of
   the flank towards 6 o'clock black. In that room the studio's strong strip behind the watch is turned down to 14%, because
-  from three-quarters it filled the whole flat flank and burned it white. The display-case light puts its own room in place.
+  from three-quarters it filled the whole flat flank and burned it white. The display-case light puts its own room in place,
+  dark between its lamps; there these sides keep a share of the Tudors' pale walls (`families/tudor/steel.js`), or the lower flank goes black.
 - The fine dial lettering is painted paler than the large, and both paler than they look, because a thin stroke loses
   light to the black round it. Each was set by comparing it with the maker's front picture.
 - The opening view is this watch's own (13 degrees round, 14 up). The kit's looks through the loop at the wrist side of the
