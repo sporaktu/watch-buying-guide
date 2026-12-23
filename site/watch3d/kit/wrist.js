@@ -36,8 +36,8 @@ const STOPS = {
   side: { ...FLAT, name: 'Side', dir: [0, -1, 0.09], up: [0, 0, 1], dist: 300, target: [0, 0, -4], tall: 0.364, wide: 0.313 },
   // Off the wrist, in the open hand: held out in front, the fingers to the right and a little away, the palm tipped towards whoever holds it.
   // eye is the way to the camera in the room's axes. In the second the watch is turned over, so all the rest is turned round it.
-  hand: { tip: 24, slant: 17, lift: 0, name: 'In hand', eye: [0.02, -0.5, 0.86], dist: 380, target: [2, 13, 0], tall: 0.24, wide: 0.225, lies: LIES.hand },
-  handback: { tip: 24, slant: 17, lift: 0, over: true, name: 'Case back', eye: [0.02, -0.5, 0.86], dist: 380, target: [-2, 13, 0], tall: 0.24, wide: 0.225, lies: LIES.handback },
+  hand: { tip: 24, slant: 17, lift: 0, name: 'In hand', eye: [0.02, -0.5, 0.86], dist: 380, target: [2, 13, 0], tall: 0.24, wide: 0.238, lies: LIES.hand },
+  handback: { tip: 24, slant: 17, lift: 0, over: true, name: 'Case back', eye: [0.02, -0.5, 0.86], dist: 380, target: [-2, 13, 0], tall: 0.24, wide: 0.238, lies: LIES.handback },
 };
 export const NAMES = Object.keys(STOPS);
 // Zoomed in all the way the dial's middle is the frame's, seen through this lens, and the dial fills FILLS of the frame's shorter side.
@@ -642,7 +642,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           vec2 run = fwidth( vFinger.xy ); float px = length( fwidth( vViewPosition ) ), whole = 1.0 - smoothstep( 1.5, 2.2, max( run.x, run.y ) / px ); top_ *= whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
           fold = 0.45 * ( folds( at1, vFinger.y, 1.0 ) + 0.8 * folds( at2, vFinger.y, 3.0 ) ) * top_;
           #ifdef PALM
-            fold += ( rule( at1 + 1.6, vFinger.y, 1.0 ) + 0.7 * rule( at1 - 1.5, vFinger.y, 1.4 ) + 0.9 * rule( at2 + 0.3, vFinger.y, 2.0 ) ) * smoothstep( 1.0, -3.0, vFinger.z ) * digit * whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
+            fold += ( rule( at1 + 1.6, vFinger.y, 1.0 ) + 0.7 * rule( at1 - 1.5, vFinger.y, 1.4 ) + 0.6 * rule( at2 + 0.3, vFinger.y, 2.0 ) ) * smoothstep( 1.0, -3.0, vFinger.z ) * digit * whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
           #endif
           float fleck = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 41.0 ).b * hand;      // the blood under it lies in a faint net
           float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 1.1 + 0.09 * ( fleck - 0.3 ) + digit * ( 0.30 * exp( - at1 * at1 / 60.0 ) + 0.2 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.10 );
@@ -661,7 +661,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
             rosy = vec3( 0.985, 0.73, 0.735 ), shade_ = vec3( 0.36, 0.10, 0.055 );
           #endif
           #ifdef PALM
-            pink = mix( pink, ( crease.b - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 0.9 + 0.12 * ( fleck - 0.3 ) + digit * ( 0.12 + 0.34 * smoothstep( 98.0, 116.0, vFinger.x ) + 0.12 * exp( - pow( at1 - 14.0, 2.0 ) / 60.0 ) - 0.16 * exp( - at1 * at1 / 10.0 ) - 0.14 * exp( - at2 * at2 / 8.0 ) ) + 0.62 * ( 0.4 * cloud( vArm / 7.0 + 3.0 ) + 0.35 * cloud( vArm / 3.4 + 7.0 ) + 0.25 * cloud( vArm / 1.5 ) - 0.5 ), inside );
+            pink = mix( pink, ( crease.b - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 0.9 + 0.12 * ( fleck - 0.3 ) + digit * ( 0.12 + 0.3 * smoothstep( 82.0, 120.0, vFinger.x ) + 0.12 * exp( - pow( at1 - 14.0, 2.0 ) / 60.0 ) - 0.16 * exp( - at1 * at1 / 10.0 ) - 0.08 * exp( - at2 * at2 / 14.0 ) ) + 0.62 * ( 0.4 * cloud( vArm / 7.0 + 3.0 ) + 0.35 * cloud( vArm / 3.4 + 7.0 ) + 0.25 * cloud( vArm / 1.5 ) - 0.5 ), inside );
           #endif
           vec3 pale = own_ * ( 0.98 + 0.04 * broad.a );
           pale *= mix( vec3( 1.0 ), rosy, clamp( pink, -0.35, 1.0 ) );                      // pinker over the knuckles, blotched elsewhere

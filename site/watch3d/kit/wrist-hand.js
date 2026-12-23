@@ -139,7 +139,7 @@ export function sweep(f, hand, to, bare) {
       } else if (s < last) {
         // where it leaves the hand the two melt together; deeper than this it is out of sight
         const own = r;
-        for (let pass = 0; pass < 10; pass++) { away = hand(c[0] + r * dir[0], c[1] + r * dir[1], c[2] + r * dir[2]); meld(away, r - own, k, m2); r = min(own + 7, r - m2[0]); if (abs(m2[0]) < 0.004) break; }
+        for (let pass = 0; pass < 10; pass++) { away = hand(c[0] + r * dir[0], c[1] + r * dir[1], c[2] + r * dir[2]); meld(away, r - own, k, m2); r = min(own + (f.soft || 7), r - m2[0]); if (abs(m2[0]) < 0.004) break; }
         mine = m2[1];
       }
       const p = [c[0] + r * dir[0], c[1] + r * dir[1], c[2] + r * dir[2]];
