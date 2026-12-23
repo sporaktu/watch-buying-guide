@@ -49,7 +49,7 @@ function oldClasp({ M, report }) {
   const bar = (bin, pts, x0, x1, { tone = 1, ends = 'shine' } = {}) => {
     for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length]; put(bin, 2, 2, (i, j) => [i ? x1 : x0, ...(j ? q : p)], { flip: true, tone }); }
     const mid = pts.reduce((m, p) => [m[0] + p[0] / pts.length, m[1] + p[1] / pts.length], [0, 0]);
-    for (const [x, flip] of [[x1, false], [x0, true]]) put(ends, 2, pts.length + 1, (i, j) => [x, ...(i ? pts[j % pts.length] : mid)], { flip: !flip, tone: 0.8 });
+    for (const [x, flip] of [[x1, false], [x0, true]]) put(ends, 2, pts.length + 1, (i, j) => [x, ...(i ? pts[j % pts.length] : mid)], { flip, tone: 0.8 });
   };
   const round = (a, rad, from, to, n = 14) => Array.from({ length: n + 1 }, (_, k) => { const t = mix(from, to, k / n); return [a + rad * Math.cos(t), rad * Math.sin(t)]; });
 

@@ -574,6 +574,9 @@ export async function buildDial({ M, gold, look, renderer, frozen, report }) {
 
   const dialMat = new THREE.MeshStandardMaterial({ map, roughnessMap: surf, roughness: 1, bumpMap: surf, bumpScale: 0.35, metalness: 0 });
   if (look.shade) sunray(dialMat, look);
+  // the display case gives matt parts about half of its room: these dials take all of it, or white and champagne would stand there dull. The
+  // turquoise one keeps the look it was matched with.
+  if (look.room) dialMat.userData.sparkle = { room: 'soft', strength: 1 };
   const dark = M.gasket;
 
   // the plate, the chamfers at the sub-dials' rims, and the date's frame: all the dial's own lacquer
