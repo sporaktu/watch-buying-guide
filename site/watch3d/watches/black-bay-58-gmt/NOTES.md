@@ -8,7 +8,8 @@ Sources, picture list and every measured figure: `research/watch3d/black-bay-58-
 from the maker's own product page and from its transparent product pictures (59.08 pixels to the millimetre), the side
 heights and the link shapes from a side-on press photograph.
 
-The same head is also sold on a rubber strap (-0002) and on a five-row bracelet (-0003). The 41 mm Black Bay GMT
+The same head is also sold on a black rubber strap (-0002) and on a five-link bracelet (-0003). All three are built and can be
+chosen ("Straps", below). The 41 mm Black Bay GMT
 (M79830RB, blue and burgundy bezel) is another watch.
 
 ## What differs from the task
@@ -23,11 +24,37 @@ Nothing in the reference: every detail the task gave was right.
 
 Lead: Claude Opus 5.6 (research, dimensions, the bracelet's loop, finishes, emblems, assembly, all fixes). Part files:
 Claude Opus 5.6 builders, no more than three at a time. Searches and downloads: Claude Haiku runners.
-About two hours and a quarter from start to the first submission on 21 December 2026, then one review round.
+About two hours and a quarter from start to the first submission on 21 December 2026, then one review round. The two other
+bands were added on 22 December 2026 by one Claude Opus 5.6 builder in about an hour.
 
 ## Straps
 
-One: the riveted steel bracelet it is sold on. The rubber strap and the five-row bracelet are not built.
+The three Tudor sells, one axis in `models.js`; the first is shown until another is chosen. The head is built once, and only the
+band and its clasp are changed (`setModel` in `index.js`).
+
+| Reference | Band | Clasp | Tudor's US price, 11 August 2026 |
+|---|---|---|---|
+| M7939G1A0NRU-0001 | three-link steel bracelet with rivets | T-fit, satin | $5,525 |
+| M7939G1A0NRU-0002 | black rubber | T-fit, satin | $5,275 |
+| M7939G1A0NRU-0003 | five-link steel, the middle three rows polished | T-fit, middle plate polished | $5,650 |
+
+**Five-link bracelet.** The same construction as the Black Bay Chrono's, so the links come from one file, `families/tudor/five-link.js`:
+rows laid like bricks (1, 3 and 5 in step, 2 and 4 half a link off), the three middle rows polished, all of the taper in the
+outer two. The figures are its own (`five-band.js`):
+
+| Measure | Here | Chrono | How read |
+|---|---|---|---|
+| Visible link | 8.05 mm | 5.6 mm | 156 px at 19.44 px/mm on the front picture; 227 px at 28.3 on the flat clasp picture |
+| A middle row, share of the width at the lugs | 0.148 | 0.145 | front picture |
+| Width at the lugs, at the clasp | 19.85, 17.85 mm | 22, 18 mm | the picture reads 20.3 and 17.7 to 17.9; kept inside the lugs' 20 |
+| Clasp, width and length | 19.7, 41.1 mm | - | flat picture |
+
+**Rubber strap.** A raised centre band 8.86 mm wide between two flat wings, each behind a narrow groove. The wings widen from
+15.8 mm to 19.7 and end square at the lugs' tips; the band alone runs on between the lugs to just outside the bezel, over a steel
+end piece. No stitching and no holes. It closes with the same clasp as the three-link bracelet, with a cover 2 mm longer
+(29.8 mm against 27.7, on the flat pictures at 28.7 and 28.3 px/mm).
+
+**Clasp.** One file for the three, `families/tudor/tfit-clasp.js`. The rivet heads and screws are in `families/tudor/heads.js`.
 
 ## Behaviour
 
@@ -101,6 +128,15 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
   are all alike.
 - Dark fillers behind the gaps between links stop daylight from showing through. From the side a steel-grey one shows
   between the rounds of two links, where the real bracelet shows its centre row.
+- The rubber gives off a very little light of its own by day. The stage's tone mapping crushes near-black, and Tudor's pictures show
+  the band at 27 of 255, not at 0. A fine soft grain keeps it from looking like plastic film.
+- The rubber is cut into lengths of 6 mm. The wrist view then adds or takes out whole lengths, as it does with links. No piece may be
+  longer than 25 mm: it would take the band for one with a pin buckle and slide one half through the other. Each length is closed at
+  its ends and runs 1 mm on inside the next, since on the wrist they are drawn a little apart.
+- The polished middle of the five-link's clasp is one broad mirror and went black in the display case. There it wears the case's soft
+  room (`sparkle` in `tfit-clasp.js`).
+- Where the five-link's end link is cut to the round of the case, its brushing is laid by the true width and its shading is
+  levelled; as built, both ran askew and showed rows of small triangles.
 - The recess behind the end links' centre row is lined dark, because the lit bezel shone through it from the wrist side.
 - The catch's lip and slope carry some painted shading, because the room's reflections cut them into hard bands.
 - The crown's teeth are polished softer and lit brighter than the rest of the polished steel.
@@ -109,7 +145,8 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 
 ## Light
 
-Unchanged. The display-case light (`?display=1`) came to the site after this watch was tuned; nothing was set for it.
+Unchanged for the head and the three-link bracelet: the display-case light (`?display=1`) came to the site after they were tuned.
+Only the polished cover of the five-link's clasp is set for it ("Tricks").
 
 ## Estimates
 
@@ -120,12 +157,20 @@ No source gives these; they were chosen to look right against the pictures. In t
 - The case: the slope of the polished bevel, the thin polished edge under the flank, the round on the crystal's shoulder.
 - The bracelet: the angle at which it leaves the case (40 degrees down), the share of the clasp on each side of the
   centre (chosen so the two unequal halves meet level), the gaps between links and rows.
+- The five-link bracelet: which links have a screw (four in each half are drawn), the thickness (3.4 mm, from the side views), and
+  whether Tudor's flat picture of its clasp is at the same scale across as along: the catch looks 8% wider than the three-link's
+  at the same length. It was taken at face value, because a 17.85 mm band needs a wider clasp than 18.1.
+- The rubber strap: its thickness (2.7 to 2.8 mm), its length (cut to measure on the real one), how far the wings lie below the band
+  (0.32 mm), the depth of the groove, and the steel behind the band's end, of which the pictures show only the edge.
+- How each band hangs: the angle at the lugs and where it bends.
 - The shapes of the date figures other than 2, 7 and 8, which are the ones the pictures show.
 
 ## Known faults
 
-- The inside of the clasp follows a photograph of the rubber-strap version, the only clear one found. The steel
-  bracelet's clasp may differ inside.
+- The inside of the clasp follows a photograph of the rubber-strap version. The steel bracelets' clasps may differ inside.
+- On a wrist of 215 mm the rubber's lengths do not follow one curve exactly: from beneath, one stands about 0.4 mm proud of the next at
+  the bend, and at 160 mm a faint line crosses the strap near the clasp.
+- The five-link's polished links show the room's panels as hard patches from close by.
 - The folded blades show for about 7 mm past the end of the clasp cover, under the last link.
 - Seen straight on, the sunk fields of the shield on the catch look a little lighter than the plate round them; on the
   maker's picture they are darker. A dark strip about 0.6 mm wide beside the catch is left out.
@@ -143,11 +188,18 @@ No source gives these; they were chosen to look right against the pictures. In t
 ## Not done
 
 - The clasp does not open, and the crown does not pull out or set the hands.
-- The rubber strap and the five-row bracelet.
 
 ## Measures
 
-3,271 lines of code in 12 files. 627,322 triangles counting the shadow pass, 155 draw calls, 19 textures.
+Triangles count the shadow pass. 3,144 lines of code in 19 files here, and 1,007 in the four shared ones in `families/tudor/`.
+
+| Version | Triangles | Draw calls | Textures |
+|---|---|---|---|
+| M7939G1A0NRU-0001, three-link | 627,322 | 155 | 19 |
+| M7939G1A0NRU-0002, rubber | 457,958 | 141 | 20 |
+| M7939G1A0NRU-0003, five-link | 778,942 | 310 | 19 |
+
+A change of band takes 0.1 to 0.2 s. The first version by part:
 
 | Part | Triangles | Draw calls |
 |---|---|---|
@@ -159,7 +211,7 @@ No source gives these; they were chosen to look right against the pictures. In t
 | Bracelet | 219,540 | 64 |
 | Clasp | 90,252 | 13 |
 
-The rows add up to the whole. The page is ready 2.5 to 2.7 s after it is opened (three fresh pages, on a busy machine).
+The rows add up to the first version. The page is ready 2.5 to 2.7 s after it is opened (three fresh pages, on a busy machine).
 
 ## Checks run on the finished watch
 
@@ -171,13 +223,24 @@ All on one machine: headless Chromium, NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES
 | Six views by day, strict | exit 0, no warning, no console message |
 | Six views at night, strict | exit 0; only the markers, the hands and the seconds disc glow |
 | Dimensions (`checkDims`) | no failure; a crystal set 0.3 too high was reported, then put back |
-| Six views in the display case (`display=1`), strict | exit 0; the dial stays readable, and no part needed a sparkle tag |
+| Six views in the display case (`display=1`), strict | exit 0; the dial stays readable, and no part of the first version needed a sparkle tag |
 | Bracelet loop (`tools/watch3d-loopcheck.mjs`) | pass: 13 links, seam level, largest joint 36.3 degrees; the trials `head12=11` and `head6=20` fail |
 | Bezel with real pointer events | one click on from 3 o'clock, one click back from 9, a drag of 45 degrees turns it 45, a drag on the insert turns the whole watch |
 | Live clock, no held time | hour, minute and 24-hour hand and the date agree with the machine's clock |
 | Flat dial, with and without `gl=0` | clean console, hands at 10:08:30 |
 | GMT-Master II | exit 0, 736,705 triangles and 253 draw calls, as before this build |
 | `node tools/data.mjs --check`, `node tools/embeds.mjs --check` | exit 0 |
+
+The two bands added on 22 December 2026, through the render queue (NVIDIA GeForce RTX 5090), 1,400 x 1,400 pixels:
+
+| Check | Result |
+|---|---|
+| The first version, nine pictures against those from before | no pixel differs by more than 1 of 255; three views again after changing to another band and back |
+| The Black Bay Chrono, whose links are now shared, nine pictures | the same; its bracelet and clasp shapes are identical number for number |
+| Loops | five-link 178.9 mm, largest joint 17.8 degrees; rubber 173.5 mm, 3.9 degrees for each millimetre; the three clasps hang within 0.1 mm of each other; no failure |
+| The site's page | each reference opens with its own line and price; the picker changes the band; `?parts=` works; a phone's width |
+| Wrists of 160, 193 and 215 mm, each new band | both are lengthened by whole links or lengths; lugs, clasp and undersides looked at |
+| Display case, night, light quality | no black steel; nothing on the bands glows; at light quality the back's engraving warns that it is coarse, as it did before |
 
 Close-up cameras besides the page's six views, as azimuth, elevation, distance, then the point looked at (x, y, z):
 dial 0,0,40,0,0,7 · print 0,0,30,0,5.4,7.4 · date 0,0,30,10,0,7.4 · hand stack 40,62,30,0,0,8 · numerals
@@ -193,5 +256,6 @@ ratios, and 5 to 16 levels (of 255) darker in red.
 ## Not checked
 
 - Firefox, Safari, a phone, and the frame rate.
-- The inside of the steel bracelet's clasp, against a picture of that clasp.
+- The inside of the clasps part by part: they were only looked at beside Tudor's picture of the open five-link clasp.
+- The bezel with a pointer again since the bands can be changed; its code was not touched.
 - The number of bezel clicks and of bezel teeth, against the maker.

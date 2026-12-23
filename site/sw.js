@@ -70,6 +70,7 @@ const asBrand = html => html.replace(/data-root="[^"]*"/, 'data-root="../../"').
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(ROOT)) return;
+  if (req.cache === 'no-store') return;   // asked past every cache: which version the site has now (watch3d/kit/load.js)
   const url = new URL(req.url), path = url.pathname.slice(new URL(ROOT).pathname.length);
   if (req.mode === 'navigate') {
     // Handle the site's pages and every watch's and brand's (watch/<id>/, brand/<slug>/); photos opened in a tab go past.
@@ -125,7 +126,7 @@ async function keepSeen(urls){
     if (await c.match(u, {ignoreVary: true})) continue;
     try {
       const r = await fetch(u, {cache: 'force-cache'});
-      if (r.status === 200) { await c.put(u, r); if (c === photos) added++; }
+      if (r.status === 200 && await ours(r)) { await c.put(u, r); if (c === photos) added++; }
     } catch { /* gone offline: the rest waits for the next visit */ }
   }
   if (added) await trim(photos);
@@ -172,6 +173,16 @@ async function page(e, path = ''){
   }
 }
 
+// An address with ?v= is of one deploy, so what the browser holds for it needs no checking with the server: the 3D watch's
+// files are fetched and then imported (watch3d/kit/load.js), and both must get the same.
+const fresh = url => /[?&]v=/.test(url) ? 'default' : 'no-cache';
+// The deploy ends the 3D watch's scripts with their version. One of another deploy (while a deploy lands the server can still
+// have the old file) is not kept: it would stay wrong until the next version.
+async function ours(r){
+  if (!/\/watch3d\/.*\.js$/.test(decodeURIComponent(new URL(r.url).pathname)) || VERSION === 'dev') return true;
+  return (await r.clone().text()).trimEnd().endsWith(`\n//v=${VERSION}`);
+}
+
 // ---- The page's code and data: from the cache of the version the page was loaded at.
 async function code(e){
   const v = await versionOf(e.clientId);
@@ -182,8 +193,8 @@ async function code(e){
     const hit = await c.match(e.request, {ignoreVary: true, ignoreSearch: true});
     if (hit) return hit;
     // Not part of the shell (the 3D watch's files, the stills): kept once used, for this version only.
-    const r = await fetch(e.request, {cache: 'no-cache'});
-    if (r.status === 200 && v === VERSION) e.waitUntil(c.put(e.request, r.clone()));
+    const r = await fetch(e.request, {cache: fresh(e.request.url)});
+    if (r.status === 200 && v === VERSION) { const copy = r.clone(); e.waitUntil(ours(copy).then(ok => ok && c.put(e.request, copy))); }
     return r;
   }
   // A page this worker doesn't know the version of, or a preview: the server, then any cached copy.
@@ -192,7 +203,7 @@ async function code(e){
     early.get(e.clientId).add(e.request.url);
   }
   try {
-    const r = await fetch(e.request, {cache: 'no-cache'});
+    const r = await fetch(e.request, {cache: fresh(e.request.url)});
     if (r.status === 200 && VERSION === 'dev') e.waitUntil(caches.open(SHELL).then(c => c.put(e.request, r.clone())));
     return r;
   } catch (err) {
