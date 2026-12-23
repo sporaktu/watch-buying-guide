@@ -1394,6 +1394,19 @@ export async function mount(container, options = {}) {
       if (current) current.tick(clock(), 0, camera);
       draw();
     }
+    /** Has the shaders of all that shows compiled, side by side and with the page free, before the first frame needs them. Drawn
+     *  straight away, they are compiled one after another while the page waits: a third of the time to the first picture. */
+    async function compiled() {
+      controls.update();
+      guard();
+      if (current) current.tick(clock(), 0, camera);
+      // Only what shows: a watch's hidden parts would be compiled too. The lights are taken from the scene itself.
+      const shown = { traverse: f => scene.traverseVisible(f), traverseVisible() {} };
+      renderer.compile(shown, camera, scene);
+      // Not renderer.compileAsync: it goes on asking after a watch that has been freed, and throws. Nor for ever.
+      const mine = current, until = performance.now() + 20000;
+      while (!disposed && current === mine && performance.now() < until && !renderer.info.programs.every(p => p.isReady())) await new Promise(done => setTimeout(done, 8));
+    }
     /** The error, marked with the code if the context is gone: that is then why (three.js fails in ways of its own). */
     function gone(err, code) {
       if (err && !err.code3d && !disposed && renderer.getContext().isContextLost()) err.code3d = code;
@@ -1864,7 +1877,10 @@ export async function mount(container, options = {}) {
           full.saved = { pos: camera.position.clone(), target: controls.target.clone(),
             home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
         }
-        renderOnce();   // the first frame, which also compiles the shaders
+        const mine = current;
+        await compiled();
+        if (disposed || current !== mine) return;   // freed meanwhile
+        renderOnce();
       } catch (err) {
         unload();
         throw err;

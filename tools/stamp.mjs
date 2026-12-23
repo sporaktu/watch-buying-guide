@@ -115,4 +115,14 @@ const list = path.join(SITE, 'data', 'shell.json');
 const shell = JSON.parse(readFileSync(list, 'utf8'));
 shell.shell = shell.shell.map((f) => (tagged.has(f) ? tag(f) : f));
 writeFileSync(list, JSON.stringify(shell, null, 1) + '\n');
+// What is in each file of the 3D watch apart from the version, as a hash, for sw.js: a file whose hash is the same in the next deploy
+// is not downloaded again. Last, when nothing more is written into them.
+const files = {};
+for (const e of readdirSync(path.join(SITE, 'watch3d'), { recursive: true, withFileTypes: true })) {
+  if (!e.isFile() || !/\.(?:js|css|webp)$/.test(e.name)) continue;
+  const p = path.join(e.parentPath, e.name), b = readFileSync(p);
+  files[path.relative(SITE, p).split(path.sep).join('/')] = createHash('sha256').update(/\.webp$/.test(p) ? b : b.toString('utf8').replaceAll(version, '')).digest('hex').slice(0, 12);
+}
+writeFileSync(path.join(SITE, 'watch3d', 'files.json'), JSON.stringify({ version, files: Object.fromEntries(Object.entries(files).sort()) }));
+console.log(`watch3d/files.json: ${Object.keys(files).length} files`);
 console.log(`${pages.length} pages stamped, ?v= on their ${n} scripts and style sheets; js/: ?v= on ${m} imports; data/shell.json: ?v= on ${shell.shell.filter((f) => f.includes('?v=')).length} files`);

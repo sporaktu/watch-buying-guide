@@ -11,6 +11,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, roundPoly, merge } from '../../kit/geo.js';
 import { arcLetters, polar } from '../../kit/type.js';
 import { makeFinishes, CALIBRE, plate, wheel, jewel, screw, hairspring, beat, rotorSwing, ringPts, gearOutline } from '../../kit/finishes.js';
+import { soft } from '../../kit/soft.js';
 import { D } from './dims.js';
 import { mmCanvas, mmTexture, serifIWC } from './engrave.js';
 
@@ -281,7 +282,7 @@ function engraving(paint, half, aniso, size = 2048) {
  */
 function dusk(shapes, aniso, { half = 13, size = 1024, blur = 0.42, dark = 0.62 } = {}) {
   const { c, x, k } = mmCanvas(size, half);
-  x.filter = `blur(${(blur * k).toFixed(1)}px)`;
+  soft(x).filter = `blur(${(blur * k).toFixed(1)}px)`;
   x.fillStyle = `rgba(6,7,9,${dark})`;
   for (const s of shapes) {
     x.beginPath();
