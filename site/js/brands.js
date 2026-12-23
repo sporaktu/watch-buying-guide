@@ -2,7 +2,7 @@
 // is worked out when this file loads. init() draws the list, on its page and on a brand's own page; the Brand map's page has
 // the filters without the list, drawn by controls().
 import { PICKS } from './picks.js';
-import { $, esc, still, brandSlug, shareBase, SHARE_ICON, shareMeta, shareLink, SITE_BASE } from './util.js';
+import { $, esc, still, brandSlug, shareBase, SHARE_ICON, shareMeta, shareLink, quietFocus, parseSharePath, SITE_BASE } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
@@ -97,13 +97,13 @@ let tier = 'all', sort = 'tier', show = SHOW0, pages = {a: 1, b: 1};
 try { tier = localStorage.getItem('wbm-tier') || 'all'; } catch(e) {}
 if (!TIERS.some(t => t.id === tier)) tier = 'all';
 const saveTier = () => { try { localStorage.setItem('wbm-tier', tier); } catch(e) {} };
-let tabs, showEl, sortEl, minEl, maxEl, qEl, sel, made = false, listed = false;
+let tabs, showEl, sortEl, minEl, maxEl, qEl, sel, made = false, listed = false, end = null;   // end: what is under the list (pager.js)
 
 // What the list shows, as the address says it (sections.js). Anything as the page opens is left out.
 const num = s => /^\d+$/.test(s || '') ? s : '';
 export const params = () => ({show: show === SHOW0 ? '' : show, tier: tier === 'all' ? '' : tier, sort: sort === 'tier' ? '' : sort,
   country: sel.value, min: num(minEl.value), max: num(maxEl.value), q: qEl.value.trim(), page: listed ? pageText(pages) : ''});
-// A page link always names its page, so the link to page 1 shows page 1 rather than keeping the pages shown now.
+// A link always names its pages, so the one to page 1 shows page 1 rather than keeping the pages shown now.
 const href = page => urlOf('brands', {...params(), page});
 // Typing in the search box puts it in the address once the reader pauses.
 let writeT = 0;
@@ -176,8 +176,16 @@ function rowHtml(x){
   const r = x.r, sl = brandSlug(r[0]), sm = shareMeta(r[0]);
   return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'Our take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
 }
-function render(grow){
-  grow = grow === true;
+// The rows after the last page: what they depend on is as the last drawing left it.
+let tail = [0, ''];
+function grow(){
+  pages = {a: pages.a, b: pages.b + 1};
+  rows(BRAND_INDEX.order, ...tail, true);
+  // A brand's own page keeps its address until the reader changes a filter; main.js keeps the run with the step instead.
+  if (parseSharePath().kind !== 'brand') write();
+  document.dispatchEvent(new Event('wbm-grown'));
+}
+function render(){
   const q = qEl.value.trim().toLowerCase();
   // A search looks through every brand: someone typing a name wants that brand, recommended or not. While it lasts the
   // Show buttons read All brands, and the Show choice comes back when the search is cleared.
@@ -207,11 +215,12 @@ function render(grow){
   // The way to the same brands on the other page: the list from the map, and the map from the list.
   const other = $('otherView');
   if (other) other.href = urlOf(listPage() === 'map' ? 'brands' : 'map', {...params(), page: ''});
-  if (listed) rows(order, wide.length - list.length, SHOWS.find(s => s[0] === shown)[1].toLowerCase(), grow);
+  tail = [wide.length - list.length, SHOWS.find(s => s[0] === shown)[1].toLowerCase()];
+  if (listed) rows(order, ...tail);
   document.dispatchEvent(new Event('wbm-index'));
 }
 // The rows on the pages shown. A page that starts part-way through a price tier repeats the tier's name.
-// grow: "Show more" added a page at the end, so only its rows are added, and the ones above stay as the reader left them
+// grow: a page was added at the end, so only its rows are added, and the ones above stay as the reader left them
 // (a brand's Main models opened, its photo loaded).
 function rows(order, more, label, grow){
   const from = grow ? (pages.b - 1) * SIZE : (pages.a - 1) * SIZE;
@@ -225,8 +234,7 @@ function rows(order, more, label, grow){
   if (more && pages.b * SIZE >= order.length) html += `<div class="more"><p>${order.length ? `These are the ${label} brands only.` : `No ${label} brands match.`} ${more} more ${more === 1 ? 'brand matches' : 'brands match'} in the full list.</p><button type="button" data-show="all">Show all brands</button></div>`;
   else if (!order.length) html += `<div class="empty">No brands match. Widen the dollar range, clear the search, or choose another price tier.</div>`;
   if (grow) $('rows').insertAdjacentHTML('beforeend', html); else $('rows').innerHTML = html;
-  const box = $('rowPager');
-  if (box) pager(box, {total: order.length, size: SIZE, pages, href, noun: 'brands'});
+  end.draw(order.length, grow);
 }
 const rowOf = x => document.querySelector(`#rows .row[data-b="${x.i}"]`);
 // Everything the brand map (map.js) and the floating bar (nav.js) read from this file, in one place. The list never
@@ -272,7 +280,9 @@ export const BRAND_INDEX = {
     row.tabIndex = -1;      // focusable just for this, so the keyboard carries on from the row
     row.addEventListener('blur', () => row.removeAttribute('tabindex'), {once:true});
     if (!quiet) row.focus({preventScroll:true});
-    row.scrollIntoView({block:'center', behavior: still() ? 'auto' : 'smooth'});
+    // opts.now: the page has just been opened at this brand, so it goes straight there; gliding would pass every brand above.
+    // A row taller than the screen (a small phone) starts at the top, so that the brand's name is in sight.
+    row.scrollIntoView({block: row.offsetHeight > innerHeight - 90 ? 'start' : 'center', behavior: opts.now || still() ? 'auto' : 'smooth'});
     row.classList.add('found');
     setTimeout(() => row.classList.remove('found'), 2600);
   },
@@ -299,15 +309,8 @@ export function init(){
     const b = e.target.closest('button[data-show]'); if (!b) return;
     show = b.dataset.show; changed(); showEl.querySelector(`[data-k="${show}"]`).focus();
   });
-  // "Show more" adds the next page under the rows shown, and the keyboard moves to the first new row.
-  const box = $('rowPager');
-  if (box) box.addEventListener('click', e => {
-    if (!e.target.closest('[data-more]')) return;
-    const first = BRAND_INDEX.order[pages.b * SIZE];
-    pages = {a: pages.a, b: pages.b + 1}; render(true); write();
-    const row = first && rowOf(first);
-    if (row) { row.tabIndex = -1; row.addEventListener('blur', () => row.removeAttribute('tabindex'), {once: true}); row.focus({preventScroll: true}); }
-  });
+  end = pager($('rowPager'), {above: $('rows'), size: SIZE, noun: 'brands', href, run: () => pages, more: grow,
+    focus(){ const x = BRAND_INDEX.order[(pages.b - 1) * SIZE], row = x && rowOf(x); if (row) quietFocus(row); }});
   // A brand's photo opens the inspector, and a main model's photo opens its window.
   if (windows) document.addEventListener('click', e => {
     const bt = e.target.closest('.row .t img, .md .t img');
@@ -337,6 +340,12 @@ export function apply(q){
   sel.value = pick(q.get('country'), v => countries.includes(v), '');
   minEl.value = num(q.get('min')); maxEl.value = num(q.get('max'));
   qEl.value = q.get('q') || '';
-  pages = readPage(q.get('page'));
+  return run(q.get('page'));
+}
+// Show a run of pages, as an address writes it. It is done when all of them are there.
+export function run(text){
+  const {a, b} = readPage(text);
+  pages = {a, b: a};
   render();
+  return listed ? end.fill(b) : null;
 }

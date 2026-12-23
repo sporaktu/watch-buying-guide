@@ -1,10 +1,14 @@
-// Page controls under a long list (the picks, the brand list): a button that adds the next page under the ones shown,
-// links to the pages, and where the reader is ("13–24 of 68 picks"). The pages shown are a run, first to last, so
-// "Show more" can grow it. A page link is an ordinary link to the section's address with page=N, so the browser keeps
-// each page in its history and Back goes to the page before.
+// A long list (the picks, the brand list), a page at a time. The next page is added by itself when the end of the list comes
+// within a screen's height of the window, so a reader only scrolls. The pages shown are a run, first to last, and the run is
+// in the list's address (page=1-3), so a reload, or Back from another page, builds the same run again and goes back to the
+// same place; it is built a page at a time, so a long one never holds the page up.
+//
+// Under the list is a link for the next page. It is for a browser that can't tell when the end is near, and for the keyboard:
+// while it (or anything beside it) has the focus nothing is added, so it doesn't move away from the reader. A list opened
+// part-way through (an old link to page=4) has a line above it with the way to what comes before.
 import { esc } from './util.js';
 
-// "3" is page 3; "1-3" is pages 1 to 3, after "Show more" twice. Anything else is page 1.
+// "3" is page 3; "1-3" is pages 1 to 3. Anything else is page 1.
 export function readPage(s){
   const m = /^(\d+)(?:-(\d+))?$/.exec(s || '');
   if (!m) return {a: 1, b: 1};
@@ -18,28 +22,56 @@ export function clampPages({a, b}, n){
   b = Math.min(b, n); a = Math.min(a, b);
   return {a, b};
 }
-// The pages a link is offered for: the first, the last, and the two either side of the pages shown, with a gap
-// marked where pages are left out.
-function nums(n, a, b){
-  const want = new Set([1, n]);
-  for (let i = a - 2; i <= b + 2; i++) if (i >= 1 && i <= n) want.add(i);
-  const out = [];
-  [...want].sort((x, y) => x - y).forEach((i, k, all) => { if (k && i - all[k - 1] > 1) out.push(0); out.push(i); });
-  return out;
-}
-// total items, size per page, the run of pages shown {a, b}, href(page) for a page's address, noun for the count.
-export function pager(box, {total, size, pages, href, noun}){
-  const n = Math.ceil(total / size);
-  box.hidden = n <= 1;
-  if (box.hidden) { box.textContent = ''; return; }
-  const {a, b} = pages, from = (a - 1) * size + 1, to = Math.min(total, b * size), left = total - to;
-  const link = (i, text, rel) => `<a href="${esc(href(i))}"${rel ? ` rel="${rel}"` : ''}${text ? ` aria-label="${rel === 'prev' ? 'Previous' : 'Next'} page"` : ` aria-label="Page ${i}"`}>${text || i}</a>`;
-  box.innerHTML =
-    (left ? `<button type="button" class="pg-more" data-more>Show ${Math.min(size, left)} more</button>` : '') +
-    `<div class="pg-n">` +
-      (a > 1 ? link(a - 1, 'Previous', 'prev') : '') +
-      nums(n, a, b).map(i => !i ? `<span class="pg-gap" aria-hidden="true">…</span>` : i >= a && i <= b ? `<a href="${esc(href(i))}" aria-current="page" aria-label="Page ${i}, shown">${i}</a>` : link(i)).join('') +
-      (b < n ? link(b + 1, 'Next', 'next') : '') +
-    `</div>` +
-    `<p class="pg-at">${from}–${to} of ${total} ${esc(noun)}</p>`;
+
+// box     the <nav> under the list
+// above   the list: the way to what comes before it goes over this
+// size    how many to a page, and noun what they are
+// href(p) a page's address, or a run's
+// run()   the pages shown now, {a, b}
+// more()  add the next page to the end of the list, and draw() here again
+// focus() move the keyboard to the first item of the page more() added
+// It gives back draw(total, grew), for after each drawing of the list, and fill(b), which adds pages up to page b.
+export function pager(box, {above, size, noun, href, run, more, focus}){
+  box.innerHTML = '<a class="pg-more" data-more></a><p class="pg-at"></p>';
+  const next = box.firstChild, at = box.lastChild, said = document.createElement('p'), before = document.createElement('nav');
+  said.className = 'vh'; said.setAttribute('aria-live', 'polite'); box.after(said);
+  before.className = 'pager pg-before'; before.setAttribute('aria-label', `Earlier ${noun}`); before.hidden = true; above.before(before);
+  let total = 0, filling = 0;
+  const left = () => total - run().b * size;
+
+  const near = 'IntersectionObserver' in window ? new IntersectionObserver(all => {
+    if (all[all.length - 1].isIntersecting && left() > 0 && !filling && !box.contains(document.activeElement)) more();
+  }, {rootMargin: '0px 0px 100% 0px'}) : null;
+  // Look again, as if the end of the list had just come near: a page shorter than the distance looked ahead needs another.
+  const look = () => { if (near) { near.unobserve(box); if (left() > 0) near.observe(box); } };
+  box.addEventListener('focusout', () => setTimeout(look));
+  next.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); more(); focus();
+  });
+
+  return {
+    draw(n, grew){
+      total = n;
+      if (!grew) { filling = 0; said.textContent = ''; }
+      const {a, b} = run(), from = (a - 1) * size + 1, to = Math.min(total, b * size);
+      box.hidden = total <= size;
+      next.hidden = left() <= 0;
+      if (!next.hidden) { next.textContent = `Load ${Math.min(size, left())} more`; next.href = href(`${a}-${b + 1}`); }
+      at.textContent = `${from}–${to} of ${total} ${noun}`;
+      before.hidden = a <= 1;
+      before.innerHTML = a > 1 ? `<p class="pg-at">This starts at number ${from} of ${total} ${esc(noun)}.</p><p><a href="${esc(href(a - 1))}" rel="prev">The ${size} before</a><a href="${esc(href(1))}">Start of the list</a></p>` : '';
+      if (grew && !filling) said.textContent = `${to - (b - 1) * size} more ${noun}. ${to - from + 1} of ${total} shown.`;
+      look();
+    },
+    async fill(b){
+      const mine = filling = Math.random();
+      while (run().b < b && left() > 0) {
+        await new Promise(r => setTimeout(r));
+        if (filling !== mine) return;       // the list was drawn afresh meanwhile
+        more();
+      }
+      filling = 0; look();
+    },
+  };
 }

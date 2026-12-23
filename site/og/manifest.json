@@ -271,6 +271,10 @@
   "tissot-prx-40-quartz": {
    "input": "cf8bb97c15d80979",
    "sha": "ff77fe2c0206f7f1"
+  },
+  "brew-metric": {
+   "input": "f9c5f200432dcfb9",
+   "sha": "e5caaeeb2877856b"
   }
  },
  "brands": {
