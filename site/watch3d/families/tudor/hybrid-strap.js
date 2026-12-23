@@ -9,7 +9,8 @@ import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { foldingClasp } from './folding-clasp.js';
 import hybrid from './hybrid-line.js';
 
-const GRAIN = 0.92, CELLS = 6, PX = 768;        // [R] band: a pyramid is 38 px at 41.8 px a mm, both ways; cells and pixels of the repeating tile
+// [R] band and keepers: tips repeat at (39, 0), (19, 18) and (-19, 18) px, 41.8 px a mm: pyramids 0.65 on a side, their rows at 45 degrees to the strap
+const GRAIN = 0.65, CELLS = 8, PX = 768;        // a pyramid's side; cells and pixels of the repeating tile
 const TILE = GRAIN * CELLS;
 const THREAD = [204, 196, 162];                 // [R] the stitches' middle tone on the band picture
 const ROUND = 0.3;                              // [E] the leather's edge
@@ -26,13 +27,13 @@ function paintGrain() {
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
     const cx = Math.floor(x / q), cy = Math.floor(y / q), [tall, ox, oy] = cell[cy * CELLS + cx], u = (x / q - cx) * 2 - 1, v = (y / q - cy) * 2 - 1;
     const slope = (t, o) => (t < o ? (t + 1) / (1 + o) : (1 - t) / (1 - o)), p = Math.min(slope(u, ox), slope(v, oy));   // 0 in the groove, 1 at the tip
-    H[y * PX + x] = 0.2 * tall * (p < 0.8 ? p : 0.8 + 0.1 * (1 - ((1 - p) / 0.2) ** 2)) + 0.022 * pore(x, y);
+    H[y * PX + x] = 0.15 * tall * (p < 0.8 ? p : 0.8 + 0.1 * (1 - ((1 - p) / 0.2) ** 2)) + 0.018 * pore(x, y);
   }
   const k = PX / TILE / 2;
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
     const i = y * PX + x, nx = -(H[y * PX + (x + 1) % PX] - H[y * PX + (x + PX - 1) % PX]) * k, ny = -(H[((y + 1) % PX) * PX + x] - H[((y + PX - 1) % PX) * PX + x]) * k, l = 1 / Math.hypot(nx, ny, 1);
     normal[4 * i] = 127.5 + 127.5 * nx * l; normal[4 * i + 1] = 127.5 + 127.5 * ny * l; normal[4 * i + 2] = 127.5 + 127.5 * l; normal[4 * i + 3] = 255;
-    const v = 16 + 30 * Math.min(1, H[i] / 0.13);        // dark in the grooves. [R] median 34, brightest tenth 75, darkest 0
+    const v = 16 + 30 * Math.min(1, H[i] / 0.1);        // dark in the grooves. [R] median 34, brightest tenth 75, darkest 0
     colour[4 * i] = v; colour[4 * i + 1] = v; colour[4 * i + 2] = v + 1; colour[4 * i + 3] = 255;
   }
   return { colour, normal };
@@ -41,6 +42,7 @@ function texture(data, aniso, srgb) {
   const t = new THREE.DataTexture(data, PX, PX, THREE.RGBAFormat);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = aniso;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.rotation = Math.PI / 4;                     // the rows' slant
   t.needsUpdate = true;
   return t;
 }
@@ -177,7 +179,8 @@ export default (size) => {
   async function buildStrap({ M, report }) {
     const L = solveHybrid(), group = new THREE.Group(), t0 = performance.now(), grain = paintGrain(), paintMs = Math.round(performance.now() - t0);
     group.name = 'strap';
-    const top = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0, vertexColors: true, map: texture(grain.colour, M.maxAniso, true), normalMap: texture(grain.normal, M.maxAniso, false) });
+    const top = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0, specularIntensity: 0.4,     // pressed leather this black has little gloss of its own
+      vertexColors: true, map: texture(grain.colour, M.maxAniso, true), normalMap: texture(grain.normal, M.maxAniso, false) });
     const body = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.6, metalness: 0, vertexColors: true });
     const thread = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...THREAD.map((v) => v / 255), THREE.SRGBColorSpace), roughness: 0.8, metalness: 0, vertexColors: true });
     top.name = 'strap leather'; body.name = 'strap rubber'; thread.name = 'strap thread';

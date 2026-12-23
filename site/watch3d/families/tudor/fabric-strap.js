@@ -33,7 +33,7 @@ export default (size) => {
   // ground: the plain cloth's yarn; bind: the cord round the tail's end; bare: half the width in the middle that the ground
   // leaves to the stripe; seed: of the small unevennesses. stripe: one repeat as read off the picture, each stitch its middle x,
   // middle y, half length, lean, threads, height, colour; a `thick` yarn is thicker and smoother; edge: how far out the
-  // ground's own ends show beside the stripe.
+  // ground's own ends show beside the stripe. A cloth without a stripe has null there, and may have a fleck: many short ends of yarn to a tile.
   const SAND = [188, 148, 97], RED = [188, 17, 24], YELLOW = [228, 192, 24];
   const CLOTHS = {
     green: { ground: [101, 100, 67], bind: [104, 103, 71], bare: 1.5, edge: 1.55, seed: 79950, thick: [RED], stripe: ((s, d) => [ // [R]
@@ -47,12 +47,14 @@ export default (size) => {
     ])(SAND, RED) },
     // The Black Bay Pro's. [R] stitches off btd_fabric-black-16.jpg (65 px a mm), width 1.8 there and 1.76 on m79470-0002's band picture;
     // yellow 221 189 32 on the photograph, 246 201 0 on Tudor's picture; the black yarn's lit tops 70, its middle 9 to 40. Same weave as the green one.
-    black: { ground: [50, 50, 53], bind: [38, 39, 43], bare: 1.0, edge: 0.98, seed: 79470, thick: [YELLOW], stripe: ((y) => [
+    black: { sheen: 0.35, ground: [38, 38, 41], bind: [30, 31, 34], bare: 1.0, edge: 0.98, seed: 79470, thick: [YELLOW], stripe: ((y) => [
       [-0.46, 0.67, 0.68, -0.20, 4, 0.10, y], [0.05, 2.94, 0.68, -0.15, 4, 0.11, y], [0.58, 2.32, 0.68, -0.18, 4, 0.10, y],
       [-0.65, 1.45, 0.42, -0.12, 2, 0.06, y], [-0.50, 2.44, 0.28, -0.70, 2, 0.06, y], [-0.68, 2.86, 0.24, -0.60, 2, 0.05, y],
       [0.00, 1.55, 0.25, 0.00, 2, 0.05, y], [-0.28, 2.04, 0.28, 0.00, 2, 0.05, y], [0.70, 0.36, 0.32, 0.00, 2, 0.06, y],
       [0.47, 0.84, 0.27, -0.70, 2, 0.06, y], [0.28, 1.24, 0.22, -0.60, 2, 0.05, y], [0.38, 3.45, 0.24, 0.00, 2, 0.05, y],
     ])(YELLOW) },
+    // Plain black with a grey fleck [R]: on 79363n-0003_band-c.png the cloth is 1 2 2 in the middle, and an eighth of it is short grey ends, 101 101 102 and up.
+    blackFleck: { sheen: 0.15, ground: [11, 11, 12], bind: [14, 14, 15], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [118, 118, 120], many: 2300 } },
   };
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -175,8 +177,9 @@ export default (size) => {
       const y = k * pitch + j(0.03);
       S.yarn({ x0: X0 + side * (HW - 0.1 + j(0.10)), y0: y + 0.10 * side, x1: X0 + side * (HW + 0.55), y1: y - 0.10 * side, r: 0.095, z: 0.02, dip: 0.08, col: GREEN, tone: 0.95 + j(0.14), fibres: 1.4, lay: 0.6, phase: R() });
     }
+    if (cloth.fleck) for (let q = 0; q < cloth.fleck.many; q++) put(j(HW), R() * TILE_L, 0.07 + 0.09 * R(), j(1.1), { r: 0.034 + j(0.01), z: 0.16, dip: 0.1, col: cloth.fleck.col, tone: 0.75 + j(0.4), fibres: 1, sq: 2.6 });
     // --- the stripe
-    for (let r = 0; r < 4; r++) {
+    if (stripe) for (let r = 0; r < 4; r++) {
       for (const [x, y, half, lean, n, z, col] of stripe) {
         const red = thick.includes(col);
         stitch(x + j(0.03), y + r * REPEAT + j(0.03), half, lean + j(0.05), n, red ? 0.135 : 0.14, { r: red ? 0.082 : 0.077, z, col, dip: 0.12 });
@@ -344,7 +347,9 @@ export default (size) => {
     const t0 = performance.now(), worn = CLOTHS[model && model.cloth] || CLOTHS.green, cloth = paintCloth(worn), bound = paintBinding(worn.bind), paintMs = Math.round(performance.now() - t0);
 
     const fabric = (maps, name) => {
-      const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, vertexColors: true });
+      const paint = { color: 0xffffff, roughness: 0.92, metalness: 0, vertexColors: true };
+      // sheen: a row whose cloth is so black that a common surface's own grey gloss would show over it says how much of that is left
+      const m = worn.sheen == null ? new THREE.MeshStandardMaterial(paint) : new THREE.MeshPhysicalMaterial({ ...paint, specularIntensity: worn.sheen });
       m.name = name;
       m.map = texture(maps.colour, maps.w, maps.h, M.maxAniso, true);
       m.normalMap = texture(maps.normal, maps.w, maps.h, M.maxAniso, false);

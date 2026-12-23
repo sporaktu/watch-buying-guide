@@ -110,7 +110,7 @@ export function foldingClasp({ M, width, place, low, top, steel = {}, name = 'cl
 
   // TUDOR, cut into the bar: shown as its satin floor, a hair over the polished face
   const words = wordmark(C.text[0], C.text[1]).map((g) => {
-    const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, c = new Float32Array(3 * p.count).fill(0.2), up = face + 0.02;
+    const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, c = new Float32Array(3 * p.count).fill(0.42), up = face + 0.02;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), a = p.getY(i) + C.text[2], q = place(a, up), o = place(a, up + 1);
       p.setXYZ(i, x, q[0], q[1]); n.setXYZ(i, 0, o[0] - q[0], o[1] - q[1]); uv.setXY(i, a / T, x / T);

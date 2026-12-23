@@ -18,7 +18,8 @@ export default (size) => {
   const { STRAP, solveStrap } = size.part(strapband);
 
   const O = STRAP, T = O.thick, OWN = size.own('buckle', 'FRAME', null);
-  const HALF = O.width / 2 + (OWN ? OWN.rim : 1.86);    // [R] half the frame's width, px 446 to 746: 11.76 on the 20 mm strap, and the same rim on another
+  const E = O.longer || 0;     // a longer frame than the Ranger's: everything from the middle bar to the shield edge lies this much further on
+  const HALF = O.width / 2 + (OWN ? OWN.rim : O.rim ?? 1.86);    // [R] half the frame's width, px 446 to 746: 11.76 on the 20 mm strap, and the same rim on another
   const WINDOW = O.width / 2 + 0.2;   // [R] half the window's, px 467 to 726
   const CORNER = 1.3;           // [R] all four outer corners
   const BEVEL = 0.40;           // [R] the bright line down the sides, 5 px
@@ -26,15 +27,15 @@ export default (size) => {
   const ARM_UNDER = -0.35;      // [E] the arms reach this low beside the cloth, to hold the bars
   const LIP = 0.52;             // [R] the top bar's inner wall leans this much, the grey line under it, py 460 to 467
   const SLOT = OWN ? OWN.slot : 1.15;            // [R] half the tongue's slot, 29 px
-  const SLOT_END = OWN ? OWN.slotEnd : 25.1;        // [R] py 438
+  const SLOT_END = OWN ? OWN.slotEnd : 25.1 + E;        // [R] py 438
   const TONGUE = OWN ? OWN.tongue : 1.05;          // [R] half the tongue, 27 px
   const TONGUE_T = 0.72;        // [E]
-  const TIP = OWN ? OWN.tip : 24.92;            // [R] its tip, a hair short of the slot's end
-  const KEEPER = O.width / 2 + 1.3;          // [R] half a keeper's width, px 454 to 740
+  const TIP = OWN ? OWN.tip : 24.92 + E;            // [R] its tip, a hair short of the slot's end
+  const KEEPER = O.width / 2 + (O.keeperRim ?? 1.3);          // [R] half a keeper's width, px 454 to 740
   const KEEPER_EDGE = 0.38, KEEPER_END = 0.5; // [R] its bevels, along the strap and at the ends
   // [R] the shield edge: |x| mm, a mm. py 403 in the middle, 420 in the scoop, 416 at the shoulder
   const SHIELD = OWN ? OWN.edge : [[0, 403], [10, 405.3], [20, 409], [30, 412.5], [40, 415], [50, 417], [60, 418.5], [70, 419.7], [80, 420.2], [90, 420.2], [100, 419.8], [110, 419], [120, 417.5], [128, 416.4]]
-    .map(([x, py]) => [x / 12.75 * HALF / 11.76, (758 - py) / 12.75]);
+    .map(([x, py]) => [x / 12.75 * HALF / 11.76, (758 - py) / 12.75 + E]);
 
   const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -116,7 +117,7 @@ export default (size) => {
     const top = O.frameTop, out = skin(), shine = skin();
     // the outline, anticlockwise seen from outside: a U, open at the lower edge where the bottom bar joins the arms
     const right = SHIELD.slice(1).reverse(), left = SHIELD.slice(1).map(([x, a]) => [-x, a, 0]), in0 = O.topBar0;
-    const shoulder = OWN ? OWN.shoulder : (758 - 416) / 12.75;                // [R] top of the outer corners
+    const shoulder = OWN ? OWN.shoulder : (758 - 416) / 12.75 + E;                // [R] top of the outer corners
     const bend = (sx, a, from) => Array.from({ length: 9 }, (_, k) => { const w = (from + 90 * k / 8) * Math.PI / 180; return [sx * (HALF - CORNER) + CORNER * Math.cos(w), (a ? a - CORNER : CORNER) + CORNER * Math.sin(w), 0]; });
     const raw = [
       [WINDOW, 0, 0.05], ...bend(1, 0, -90), ...bend(1, shoulder, 0), ...right.map(([x, a]) => [x, a, 0]), [0, SHIELD[0][1], 0], ...left,
@@ -134,7 +135,7 @@ export default (size) => {
     });
     const isLip = back.map((b, i) => b > 0.06 && Math.abs(line[i][0]) < WINDOW + 0.3 && line[i][1] > in0 - 0.5 && line[i][1] < in0 + 0.6);
     const face = line.map((p, i) => [p[0] + (near[i][0] - p[0]) * back[i], p[1] + (near[i][1] - p[1]) * back[i], top]);
-    const under = (a) => ARM_UNDER + (O.steelO - ARM_UNDER) * smooth((a - 19.5) / 2.6);
+    const under = (a) => ARM_UNDER + (O.steelO - ARM_UNDER) * smooth((a - 19.5 - E) / 2.6);
     const drop = (i) => (isLip[i] ? top - under(line[i][1]) - 0.15 : back[i] * FALL / BEVEL);
     const rim = line.map((p, i) => [p[0], p[1], top - drop(i)]);
     const low = line.map((p) => [p[0], p[1], under(p[1]) + 0.1]);
@@ -177,7 +178,7 @@ export default (size) => {
   }
 
   /** The tongue's middle line from the middle bar to its tip, [a, o]; it climbs through the hole in the cloth. */
-  const TONGUE_LINE = [[17.2, -0.24], [18.4, -0.27], [19.6, -0.36], [20.5, -0.28], [21.15, 0.08], [21.8, 0.72], [22.45, 1.32], [23.1, 1.66], [23.9, 1.78], [TIP, 1.80]]; // [E]
+  const TONGUE_LINE = [[17.2, -0.24], [18.4, -0.27], [19.6, -0.36], [20.5, -0.28], [21.15, 0.08], [21.8, 0.72], [22.45, 1.32], [23.1, 1.66], [23.9, 1.78], [TIP, 1.80]].map(([a, o], i, all) => (i < all.length - 1 ? [a + E, o] : [a, o])); // [E]
 
   function buildTongue() {
     const lift = (a) => (OWN ? OWN.plate.up * smooth((a - 21.5) / 1.6) : 0);     // it lies in the raised plate's slot
@@ -206,7 +207,7 @@ export default (size) => {
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
     g.setIndex(idx);
     // [R] it goes from black where it dives into the cloth to bright on the top bar
-    const loose = g.toNonIndexed(), flat = shade(loose, (_, k) => 0.05 + 0.95 * smooth((loose.attributes.position.getY(k) - 21.7) / 2.4)), cap = skin().band(rings[n], rings[n].map(() => curve.getPointAt(1).toArray())).done();
+    const loose = g.toNonIndexed(), flat = shade(loose, (_, k) => 0.05 + 0.95 * smooth((loose.attributes.position.getY(k) - 21.7 - E) / 2.4)), cap = skin().band(rings[n], rings[n].map(() => curve.getPointAt(1).toArray())).done();
     // it is bent round the middle bar, between two sleeves
     return merge([flat, cap, barAcross(O.midBar, O.midO, O.midR, -TONGUE, TONGUE)]);
   }
