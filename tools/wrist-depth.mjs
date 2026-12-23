@@ -1,12 +1,12 @@
 // How deep does each part of a watch lie in the skin, on a small, a middling and a large wrist? It puts the watch on the
 // wrist as the page does (site/watch3d/kit/wrist.js), then measures the finished bracelet, part by part.
 //
-//   watch3d-render 170 node tools/wrist-depth.mjs [--root DIR] [--shots DIR] <watch>[=<strap or version>] ... [mm ...]
+//   watch3d-render 170 node tools/wrist-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]
 //   e.g. watch3d-render 170 node tools/wrist-depth.mjs pelagos-39 pelagos-39=rubber
 //
 // <watch> is the folder's name in site/watch3d/watches/. =<strap or version> picks one of its about.straps or about.options
-// models; left out, it is measured as it opens. mm are the wrists, 160 193 215 if none are given. --root measures another
-// checkout than this file's own. --shots also saves a picture from beneath each wrist, to look at. It serves the site itself.
+// models; left out, it is measured as it opens. mm are the wrists, 160 193 215 if none are given. --arm f measures on the
+// feminine arm, on its smallest, its own and its largest wrist if none are given. --root measures another checkout than this file's own. --shots also saves a picture from beneath each wrist, to look at. It serves the site itself.
 //
 // Depth is in millimetres into the skin; below 0 the part is clear of it. It is taken at every corner and on the faces between
 // them, every 0.4 mm (a flat face lies deeper in a round wrist than its corners do), copies (InstancedMesh) included.
@@ -22,7 +22,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import path from 'node:path';
 import { run, withPage, UsageError } from './watch3d-browser.mjs';
 
-const LIMIT = 0.29, SIZES = [160, 193, 215], USAGE = 'usage: node tools/wrist-depth.mjs [--root DIR] [--shots DIR] <watch>[=<strap or version>] ... [mm ...]';
+const LIMIT = 0.29, SIZES = [160, 193, 215], USAGE = 'usage: node tools/wrist-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]';
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 /** The site's files on a free port, and an empty page at /blank. */
@@ -89,9 +89,9 @@ async function inPage() {
   }
 
   window.DEPTH = {
-    async open(id, choice, size) {
+    async open(id, choice, size, arm) {
       if (H) H.dispose(); document.body.innerHTML = '<div id="s"></div>'; scene = null; mm = size;
-      H = await mount(document.getElementById('s'), { watch: id, strap: choice, model: choice, wrist: mm, time: '10:08:30', date: '2026-11-26', fullscreen: false });
+      H = await mount(document.getElementById('s'), { watch: id, strap: choice, model: choice, wrist: mm, wristLook: { arm }, time: '10:08:30', date: '2026-11-26', fullscreen: false });
       const groups = scene.children.filter(o => !o.isMesh && !o.isLight && o.children.length); if (groups.length !== 1) throw new Error(`${groups.length} groups in the scene where the watch alone was expected`);
       watch = groups[0]; return { strap: H.strap, model: H.model };
     },
@@ -112,13 +112,14 @@ async function inPage() {
 
 await run(async () => {
   const args = process.argv.slice(2), take = (flag) => { const i = args.indexOf(flag); return i < 0 ? null : args.splice(i, 2)[1] || (() => { throw new UsageError(USAGE); })(); };
-  const root = path.resolve(take('--root') || path.join(import.meta.dirname, '..')), shots = take('--shots');
+  const root = path.resolve(take('--root') || path.join(import.meta.dirname, '..')), shots = take('--shots'), arm = take('--arm') || 'm';
   const sizes = args.filter(a => /^\d+$/.test(a)).map(Number), watches = args.filter(a => !/^\d+$/.test(a)).map(a => a.split('='));
   if (!watches.length) throw new UsageError(USAGE);
   for (const [id] of watches) if (!existsSync(path.join(root, 'site/watch3d/watches', id, 'index.js'))) throw new UsageError(`there is no watch "${id}" in ${root}/site/watch3d/watches\n${USAGE}`);
-  if (sizes.some(n => n < 130 || n > 230)) throw new UsageError('a wrist is 130 to 230 mm round');
+  const { ARMS } = await import('../site/watch3d/kit/wrist-look.js'), { least, most, name: whose } = ARMS[arm] || (() => { throw new UsageError(`--arm is one of ${Object.keys(ARMS).join(', ')}`); })();
+  if (sizes.some(n => n < least || n > most)) throw new UsageError(`the ${whose.toLowerCase()} arm's wrist is ${least} to ${most} mm round`);
   if (shots) mkdirSync(shots, { recursive: true });
-  const { server, base } = await serve(path.join(root, 'site')), mms = sizes.length ? sizes : SIZES, bad = [], n2 = (x) => x.toFixed(2);
+  const { server, base } = await serve(path.join(root, 'site')), mms = sizes.length ? sizes : arm === 'm' ? SIZES : [least, ARMS[arm].home, most], bad = [], n2 = (x) => x.toFixed(2);
 
   await withPage({ width: 900, height: 900 }, async (page) => {
     await page.goto(`${base}/blank`);
@@ -126,7 +127,7 @@ await run(async () => {
     const ask = (call) => page.evaluate(`Promise.resolve(DEPTH.${call}).then(r => JSON.stringify(r) || 'null')`).then(JSON.parse);
     for (const [id, choice] of watches) {
       const name = choice ? `${id}=${choice}` : id, fail = (mm, why) => { bad.push(`${name}, ${mm} mm: ${why}`); console.log(`      FAIL: ${why}`); };
-      const worn = await ask(`open(${JSON.stringify(id)}, ${JSON.stringify(choice)}, ${mms[0]})`);
+      const worn = await ask(`open(${JSON.stringify(id)}, ${JSON.stringify(choice)}, ${mms[0]}, '${arm}')`);
       if (choice && worn.strap !== choice && worn.model !== choice) throw new UsageError(`${id} has no strap or version "${choice}" (it opens as ${worn.strap || worn.model || 'the only one'})`);
       console.log(`\n${name}${worn.strap || worn.model ? `, wearing ${worn.strap || worn.model}` : ''}: depth in the skin in mm, below 0 clear of it, limit ${LIMIT}`);
       for (const mm of mms) {
