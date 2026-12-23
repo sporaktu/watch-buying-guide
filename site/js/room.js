@@ -22,6 +22,7 @@ const button = (cls, ...kids) => { const b = make('button', cls, ...kids); b.typ
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
 const svg = (d, size = 16) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="${d}"/></svg>`;
 const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOWN = 'M5 9l7 7 7-7';
+const SHUFFLE = 'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3';
 
 /**
  * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, act: object }} o
@@ -42,13 +43,15 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     const one = (by, d, name) => { const b = button('r-t r-ic'); b.innerHTML = svg(d, 20); b.title = name; b.setAttribute('aria-label', name); b.addEventListener('click', () => act.step(by)); return b; };
     return [one(-1, LEFT, 'Previous watch'), one(1, RIGHT, 'Next watch')];
   };
-  /** The watch picker, one box in three parts: Previous, the button that opens the list, Next. Beside the large name it says what it
+  /** The watch picker, one box in four parts: Previous, the button that opens the list, Next, Random (its word under its mark where the line is short: data-small). Beside the large name it says what it
    *  does; where the name is small, the name itself stands in it (label()). Its two copies are never in sight together. */
   const picker = () => {
     const word = make('span', 'r-pick-w'), note = make('span', 'r-pick-n'), b = button('r-t r-pick-b', make('span', 'r-pick-t', word, note)), [before, after] = steps();
     b.insertAdjacentHTML('beforeend', svg(DOWN)); b.addEventListener('click', () => openList());
-    const el = make('div', 'r-pick', before, b, after); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Switch watch');
-    return { el, b, word, label(big, little, said = `${big}. ${little}`) { put(word, big); put(note, little); b.setAttribute('aria-label', said); } };
+    const any = button('r-t r-any'); any.innerHTML = svg(SHUFFLE, 18); any.append(make('span', '', 'Random')); any.title = 'Random watch (R)'; any.setAttribute('aria-label', 'Random watch'); any.setAttribute('aria-keyshortcuts', 'R');
+    any.addEventListener('click', () => act.random());
+    const el = make('div', 'r-pick', before, b, after, any); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Switch watch');
+    return { el, b, word, note, small(yes) { el.dataset.small = yes ? 'yes' : 'no'; }, label(big, little, said = `${big}. ${little}`) { put(word, big); put(note, little); b.setAttribute('aria-label', said); } };
   };
   const pick = picker(), barPick = picker(), tally = make('p', 'r-count');   // tally: how many there are, to know, not to press
   const brand = make('span', 'r-brand'), model = make('span', 'r-model'), name = make('h2', 'r-name', brand, ' ', model);
@@ -76,7 +79,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     },
     host: () => document.body, title: 'Choose a watch', rows, current, count, find: true,
     fixed: () => (upright.matches ? 'left:0;right:0;top:auto;bottom:0;width:auto;height:max(60%,400px)' : lying.matches ? 'left:0;top:0;bottom:0;width:var(--r-side);height:auto' : 'left:0;top:var(--r-top);bottom:var(--r-low);width:var(--r-side);height:auto'),
-    onPick: (id) => { settle(); act.pick(id); }, onClose: () => settle(),
+    onPick: (id) => { settle(); act.pick(id); }, random: { mark: svg(SHUFFLE, 18), act: () => { settle(); act.random(); } }, onClose: () => settle(),
   });
   const settle = () => layout();
   function openList() {
@@ -99,8 +102,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   line('wrist-set').addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
   const strapB = line('strap'); strapB.append('Strap'); strapB.insertAdjacentHTML('beforeend', svg(UP, 14));
   line('pin').addEventListener('click', () => act.pin());
-  line('random').addEventListener('click', () => act.random());
-  parts.random.textContent = 'Randomize'; parts.configure.textContent = 'Configure';
+  parts.configure.textContent = 'Configure';
   low.append(make('span', 'r-gap'));
   const QUIET = ['turn', 'night', 'compare', 'full'];
   // What gives way when the line is short, in this order: a control goes into More, the places to look from become a menu, the gaps close.
@@ -170,7 +172,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (ev.key === 'Escape') { const arm = control('wrist-set'); if (menu) { ev.preventDefault(); shut(true); } else if (now.worn && arm && arm.open && !stage.contains(ev.target)) { ev.preventDefault(); arm.act(); } return; }
     if (ev.key === '/' && list.shown && !ev.target.closest('.wl')) list.close();
     const t = ev.target, sideways = ev.key === 'ArrowLeft' || ev.key === 'ArrowRight';
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || (stage.contains(t) && !(filled && sideways)) || t.closest('input,textarea,select,.wl,.watch-opts,.r-menu')) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || t.closest('input,textarea,select,.wl,.watch-opts,.r-menu')) return;
+    if (ev.key.toLowerCase() === 'r') { if (!ev.repeat) { ev.preventDefault(); act.random(); } return; }   // on the watch too, which has no such key of its own
+    if (stage.contains(t) && !(filled && sideways)) return;
     if (sideways && !ev.shiftKey && !ev.repeat) { ev.preventDefault(); act.step(ev.key === 'ArrowLeft' ? -1 : 1); return; }
     if (now.handle && !(ev.key === ' ' && t.closest('button,a'))) now.handle.key(ev);
   });
@@ -251,16 +255,22 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     const many = count().split(' \u00b7 ')[0], from = many ? `Choose from ${many}` : 'Choose a watch', inside = p.name && (low || lying.matches || (p.dock && innerWidth < 600));
     title.dataset.long = bar.dataset.long = 'no'; title.dataset.inside = inside ? 'yes' : 'no';
     if (now.worn || filled) barPick.label(now.name, '', `${now.name}. Choose a watch`); else barPick.label(now.name, from);
-    if (!p.name && upright.matches && innerWidth < 600 && barPick.word.scrollWidth > barPick.word.clientWidth) bar.dataset.long = 'yes';   // the same, on the wrist and in full screen
+    const tiny = lying.matches || (upright.matches && innerWidth < 600), cut = (w) => w.scrollWidth > w.clientWidth || w.scrollHeight > w.clientHeight + 8;   // 8: letters reach a little out of their line
+    barPick.small(tiny || upright.matches); pick.small(tiny);
+    if (!p.name && upright.matches && innerWidth < 600) for (const as of ['no', 'small', 'yes', 'bare', 'three']) { bar.dataset.long = as; if (!cut(barPick.word)) break; }   // the same, on the wrist and in full screen
+    if (bar.dataset.long === 'three' && cut(barPick.word) && now.brand && now.name.startsWith(`${now.brand} `)) put(barPick.word, now.name.slice(now.brand.length + 1));   // the smallest phones: without the maker, who is still in what a screen reader hears
+    if (!p.name && !now.worn && !filled && many && cut(barPick.note)) barPick.label(now.name, many, `${now.name}. ${from}`);
     if (inside) {
       pick.label(now.name, from);
-      for (const as of ['no', 'small', 'yes']) { title.dataset.long = as; if (pick.word.scrollWidth <= pick.word.clientWidth) break; }   // smaller, then on two lines
+      for (const as of ['no', 'small', 'yes', 'three']) { title.dataset.long = as; if (!cut(pick.word)) break; }   // smaller, then on two lines, the longest on three
+      if (cut(pick.note)) pick.label(now.name, many, `${now.name}. ${from}`);
       if (!now.ref && now.said.startsWith(now.name)) made.hidden = true;   // a caption that would only say the name again
       return;
     }
     pick.label('Choose a watch', '', 'Choose a watch');
     for (const words of [count(), many, '']) { put(tally, words); if (stepper.scrollWidth <= stepper.clientWidth) break; }   // the versions go first
     if (many && !tally.textContent) pick.label('Choose a watch', many);   // no room beside the box: in it, under the words
+    if (cut(pick.word)) pick.small(true);
   }
   /** On a low window with a message or prices on two lines, the name gives way until the whole stands under the top line. */
   function lower(from) {
@@ -271,6 +281,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   }
   function layout() {
     if (!wide.matches) { at = goal = null; return; }
+    const held = document.activeElement;
     let p = plan();
     title.hidden = !p.name;
     root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = p.sheet ? 'yes' : 'no'; root.dataset.dock = !p.dock ? '' : p.name ? 'name' : 'line';   // before anything is measured
@@ -303,6 +314,8 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     seen();
     for (const id of GO) { if (low.scrollWidth <= low.clientWidth) break; if (id === 'gaps' || id === 'stops' || !parts[id].hidden) { gone.add(id); seen(); } }
     if (gone.delete('gaps')) { seen(); if (low.scrollWidth > low.clientWidth) { gone.add('gaps'); seen(); } }   // what went after them may have left room for them
+    // The next watch may have its picker in the other place: the part that was pressed keeps the focus there.
+    for (const [one, other] of [[pick, barPick], [barPick, pick]]) if (one.el.contains(held) && !held.offsetWidth && other.el.offsetWidth) other.el.children[[...one.el.children].indexOf(held)].focus({ preventScroll: true });
     reveal();
     goTo(p.frame);
   }
@@ -371,7 +384,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     for (const b of stops.children) b.setAttribute('aria-pressed', String(b.dataset.stop === stop));
     const arm = c['wrist-set']; if (arm) { put(parts['wrist-set'], arm.label); parts['wrist-set'].title = arm.title; parts['wrist-set'].setAttribute('aria-expanded', String(arm.open)); }
     parts.configure.setAttribute('aria-expanded', String(!!now.configure));
-    parts.pin.hidden = parts.random.hidden = !now.flat; put(parts.pin, now.pinned ? 'Pinned' : 'Pin'); parts.pin.setAttribute('aria-pressed', String(!!now.pinned));
+    parts.pin.hidden = !now.flat; put(parts.pin, now.pinned ? 'Pinned' : 'Pin'); parts.pin.setAttribute('aria-pressed', String(!!now.pinned));
     const rows = stage.querySelector('.w3-wrist'), tall = arm && arm.open && !arm.hidden && rows ? rows.offsetHeight : 0;   // Wrist settings, under Configure when both are open
     // On a window too low for both, Wrist settings takes the edge alone, and Configure is back when it closes.
     const over = tall > 0 && innerHeight - px('--r-top') - tall < 280;

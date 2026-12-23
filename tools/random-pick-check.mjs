@@ -5,6 +5,8 @@
 //   1. reads both watch lists on the page,
 //   2. clicks Randomize COUNT times (default 300), reading the face each time,
 //   3. calls the 3D arrival's random choice (window.WBMRandomFace) COUNT times,
+//      also with each watch in turn as the one showing, which must not come again, nor another size of it, and presses the
+//      page's own Random button PRESSES times (default 40) with the 3D watches on, reading the face and the address,
 //   4. loads the page afresh LOADS times (default 25) with empty storage, reading the face it opens on,
 //   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does,
 //      or under its family's line, which is always there.
@@ -19,7 +21,7 @@ const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 await lib.run(async () => {
   const [url] = process.argv.slice(2);
   if (!url) throw new lib.UsageError('usage: node tools/random-pick-check.mjs <site-url>');
-  const COUNT = lib.envNumber('COUNT', 300), LOADS = lib.envNumber('LOADS', 25);
+  const COUNT = lib.envNumber('COUNT', 300), LOADS = lib.envNumber('LOADS', 25), PRESSES = lib.envNumber('PRESSES', 40);
   return lib.withPage({ width: 1400, height: 900 }, async (page) => {
     const reasons = [];
     const base = url + (url.includes('?') ? '&' : '?') + 'gl=0';   // flat page: arrival and Randomize are the flat list's
@@ -73,6 +75,24 @@ await lib.run(async () => {
       return JSON.stringify(out);
     })()`));
     const arrival3d = JSON.parse(await page.evaluate(`JSON.stringify(Array.from({ length: ${COUNT} }, () => window.WBMRandomFace && window.WBMRandomFace()))`));
+    const line = `(f => (w => w.line || w.id)(window.WBMWatches.find(w => w.face === f)))`;
+    const again = JSON.parse(await page.evaluate(`JSON.stringify(window.WBMWatches.flatMap(w => Array.from({ length: 20 }, () => window.WBMRandomFace(w.face)).filter(f => ${line}(f) === ${line}(w.face)).map(f => [w.face, f])))`));
+    console.log(`with each watch showing: it came again ${again.length} times`);
+    if (again.length) reasons.push(`the random choice gave the watch already showing (${again[0].join(' -> ')})`);
+    // The button itself, in the 3D page. The face and the address change at once; the watch is built after.
+    const pressed = [];
+    await page.goto(url);
+    const B = `[...document.querySelectorAll('.r-any')].find(b => b.offsetWidth)`;
+    for (let i = 0; i < 100 && !(await page.evaluate(`!!document.querySelector('#dialStage.full') && !!${B}`)); i++) await lib.sleep(200);
+    if (!(await page.evaluate(`!!${B}`))) reasons.push('the page shows no Random button');
+    else for (let i = 0; i < PRESSES; i++) {
+      const [was, is, sameLine, at] = JSON.parse(await page.evaluate(`(() => { const was = window.WBMDials.current(); ${B}.click(); const is = window.WBMDials.current(); return JSON.stringify([was, is, ${line}(was) === ${line}(is), location.pathname]); })()`));
+      pressed.push(is);
+      if (sameLine) reasons.push(`the Random button gave the watch already showing (${was} -> ${is})`);
+      const id = info.ids[info.all.indexOf(is)];
+      if (!at.endsWith(`/watch/${id}/`)) reasons.push(`the Random button opened ${id}, but the address is ${at}`);
+      await lib.sleep(60);
+    }
     const loads = [];
     for (let i = 0; i < LOADS; i++) {
       await page.evaluate('localStorage.clear(); sessionStorage.clear()');
@@ -88,6 +108,7 @@ await lib.run(async () => {
     };
     report('Randomize', clicks);
     report('3D arrival (WBMRandomFace)', arrival3d);
+    if (pressed.length) report('the Random button', pressed);
     report('fresh page loads', loads);
 
     // A watch that isn't listed still opens by name, and is in the lists while it shows.

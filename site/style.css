@@ -645,6 +645,10 @@ html:has(.wl.sheet){overflow:hidden}
 .wl-count{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
 .wl .wl-x{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;background:transparent;color:var(--ink);font:400 22px/1 var(--font);cursor:pointer}
 .wl .wl-x:hover{background:var(--ground)}
+.wl-top{flex:none;display:flex;gap:8px;margin:10px 14px}
+.wl .wl-top .wl-find{flex:1;min-width:0;margin:0}
+.wl .wl-any{flex:none;display:flex;align-items:center;gap:8px;height:44px;min-height:0;padding:0 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 15px/1 var(--font);cursor:pointer}
+.wl .wl-any:hover{background:var(--ground)}
 .wl .wl-find{flex:none;height:44px;margin:10px 14px;padding:8px 10px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 16px var(--font)}
 .wl-body{position:relative;flex:1;min-height:0;display:flex}
 .wl-rows{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;outline:0}
