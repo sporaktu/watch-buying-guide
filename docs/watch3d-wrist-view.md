@@ -115,7 +115,8 @@ out (`BARE`). The triangles are the same ones, and putting a band back on restor
 
 It is the arm of someone who has trained for years, not a bodybuilder's: soft swellings, no hard cuts, no veins of their own.
 Each is a row in `MUSCLES` in `wrist-arm.js`: where along the arm it starts, is fullest and ends, which way round it lies at both
-ends, how wide and how high it is; a height below nought is a hollow. They follow the real courses: the long one of the thumb's
+ends, how wide and how high it is; a height below nought is a hollow. The hollows are also shaded a little, because
+the skin's soft light hides them otherwise. They follow the real courses: the long one of the thumb's
 side comes over the outside of the elbow and runs out into the wrist, the flexors lie underneath, the biceps is on the side the
 elbow bends to and the triceps' two heads opposite, with the flat of its tendon between them.
 

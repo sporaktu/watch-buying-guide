@@ -49,12 +49,22 @@ export const STUMP = { at: middle(LAST), r: 58 }, UPPER = [-90, -160, -240, -285
 // thumb's side, 180 the palm's); how wide it is in degrees; how high in millimetres. The elbow bends towards -64, so the
 // biceps lies there and the triceps opposite. None of them comes nearer the wrist than x = -60.
 const MUSCLES = [
-  [-90, -215, -400, -86, 4, 20, 7], [-75, -195, -310, -6, 30, 24, 4], [-115, -200, -290, -46, 6, 9, -1.7],      // the long one of the thumb's side, the straighteners on the back, and between them
-  [-62, -190, -310, 172, 206, 36, 5.6], [-105, -205, -285, 104, 113, 11, -1.8], [-105, -225, -310, -122, -94, 14, -2.2], // the flexors, the edge of the ulna, the hollow that runs up to the bend
+  [-90, -215, -400, -86, 4, 20, 7], [-75, -195, -310, -6, 30, 24, 4], [-115, -200, -290, -46, 6, 10, -2.3],      // the long one of the thumb's side, the straighteners on the back, and between them
+  [-62, -190, -310, 172, 206, 36, 5.6], [-105, -205, -285, 104, 113, 12, -2.4], [-105, -225, -310, -122, -94, 14, -2.8], // the flexors, the edge of the ulna, the hollow that runs up to the bend
   [-215, -300, -385, -64, -64, 30, -2.6], [-262, -292, -324, 118, 118, 16, 5.5], [-264, -292, -320, 206, 206, 15, 3], [-262, -290, -320, 50, 50, 14, -2.2], // the bend of the elbow, its point, the bone inside, the dimple outside
   [-318, -418, -560, -64, -64, 33, 11.5], [-335, -445, -640, 72, 60, 25, 7], [-335, -470, -650, 160, 168, 26, 7], // biceps, and the two heads of the triceps
-  [-312, -385, -480, 114, 114, 15, -3.2], [-335, -420, -560, 20, 12, 12, -3.4], [-335, -430, -570, -142, -136, 13, -3.4], // the flat of the triceps' tendon, and the grooves either side of the biceps
+  [-312, -385, -480, 114, 114, 16, -4], [-335, -420, -560, 20, 12, 13, -4.4], [-335, -430, -570, -142, -136, 14, -4.4], // the flat of the triceps' tendon, and the grooves either side of the biceps
 ];
+/** How far the muscles lift the skin at x, t degrees round the arm; with a sign, only what lifts it (1) or lowers it (-1). */
+function muscle(x, t, sign = 0) {
+  let sum = 0;
+  for (const [a0, at, a1, t0, t1, wide, high] of MUSCLES) {
+    if (x >= a0 || x <= a1 || sign * high < 0) continue;
+    const off = t - t0 - (t1 - t0) * (x - a0) / (a1 - a0), o = off - 360 * Math.round(off / 360);
+    sum += high * bell(o, wide) * (x > at ? ease(a0, at, x) : ease(a1, at, x));
+  }
+  return sum;
+}
 function limb(x, y, z) {
   const f0 = clamp((x + 820) * 2, 0, 1829.999), i = f0 | 0, w = f0 - i, S = SECTIONS[i], T = SECTIONS[i + 1], mix = (j) => S[j] + (T[j] - S[j]) * w;
   y -= mix(5); const a = mix(1), b = mix(2), n = mix(3), u = abs(y) / a, v = abs(z - mix(4)) / b;
@@ -63,12 +73,7 @@ function limb(x, y, z) {
   const f = q ** (1 / n), g = f / q;                       // |grad f| = f^(1-n) (u^(n-1)/a, v^(n-1)/b)
   let d = (f - 1) / hypot(g * un / a, g * vn / b);
   if (x < -60 && d < 30) {
-    const t = Math.atan2(y, z) / D;
-    for (const [a0, at, a1, t0, t1, wide, high] of MUSCLES) {
-      if (x >= a0 || x <= a1) continue;
-      const off = t - t0 - (t1 - t0) * (x - a0) / (a1 - a0), o = off - 360 * Math.round(off / 360);
-      d -= high * bell(o, wide) * (x > at ? ease(a0, at, x) : ease(a1, at, x));
-    }
+    d -= muscle(x, Math.atan2(y, z) / D);
   }
   return d;
 }
@@ -239,6 +244,7 @@ export function armMesh(k = 1, cell = 2) {
   for (let i = 0; i < n; i++) {
     const [x, y, z] = [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], [gx, gy, gz] = [nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]];
     open[i] = openAt(x, y, z, gx, gy, gz);
+    if (x < -60) open[i] *= 1 + 0.06 * max(-5, muscle(x, Math.atan2(y - section(x)[5], z) / D, -1));   // the hollows between the muscles are a little darker
     if (x < B0) { const p = [x, y, z], g = [gx, gy, gz]; bend(p, g); position.set(p, 3 * i); normal.set(g, 3 * i); }
     if (k !== 1) for (let j = 0; j < 3; j++) position[3 * i + j] *= k;
   }
