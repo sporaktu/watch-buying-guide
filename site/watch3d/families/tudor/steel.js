@@ -59,10 +59,11 @@ export function keepRoom(m, text, { share, least, name }) {
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + under * under ); }`);
   };
   m.customProgramCacheKey = () => `${key}|kept room ${name}`;
-  m.clone = () => {
+  // On a prototype of its own: the stage gives a material it has dressed another clone(), which asks the prototype for the copy.
+  Object.setPrototypeOf(m, Object.create(Object.getPrototypeOf(m), { clone: { value() {
     const c = Object.assign(new m.constructor().copy(m), { envMap: own, envMapIntensity: by, onBeforeCompile: before, customProgramCacheKey: () => key });
     return keepRoom(c, text, { share, least, name });
-  };
+  }, writable: true } }));
   return m;
 }
 
