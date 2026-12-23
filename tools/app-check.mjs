@@ -13,7 +13,8 @@
 //   3. Back online, a check-1 brand page is opened. check-2 is deployed while it is open, and the worker updates. Then the
 //      page draws the search for the first time: still all check-1. A page open across a deploy keeps its version.
 //   4. The next page opened: it and every script are check-2, never the old ones.
-//   5. Offline again: check-2 from the cache, and check-1's cache is gone.
+//   5. Offline again: check-2 from the cache, and check-1's cache is gone. A 3D file fetched in step 1 and the same in check-2
+//      is still there, as check-2's.
 //   6. check-3 is deployed and a page opened at once, before the browser has the new worker: still all check-3.
 // Steps 1, 3, 4 and 6 must also leave nothing in the console. Prints each step, then "ok" or FAIL with the reasons.
 import { spawn } from 'node:child_process';
@@ -114,7 +115,9 @@ async function main() {
       const cards = await show('picks/');
       const found = await search('seiko');
       const img = await page.evaluate(`(async () => { const i = document.querySelector('#picks .card img'); i.scrollIntoView(); for (let n = 0; n < 50 && !(i.complete && i.naturalWidth); n++) await new Promise(r => setTimeout(r, 100)); return i.currentSrc.split('/').pop(); })()`);
-      await sleep(1000); // the photo reaches the cache behind the page
+      const file3d = (v) => page.evaluate(`fetch(new URL('watch3d/kit/geo.js?v=${v}', ${JSON.stringify(url)})).then((r) => r.text()).then((t) => t.trimEnd().split('\\n//v=').pop(), String)`);   // the version it ends with
+      const kept1 = await file3d('check-1');
+      await sleep(1000); // the photo and the 3D file reach the cache behind the page
       const v1 = await versions();
       expect('1 first visit', v1, { page: 'check-1', main: 'check-1', picks: 'check-1' });
       const app = await page.evaluate(`(async () => {
@@ -182,9 +185,11 @@ async function main() {
       const v5 = await versions();
       await sleep(500);
       const keys5 = await caches();
+      const kept5 = await file3d('check-2');
+      if (kept1 !== 'check-1' || kept5 !== 'check-2') bad.push(`5 offline: the 3D file was of version ${kept1} in step 1 and is ${kept5} now`);
       expect('5 offline', v5, { page: 'check-2', main: 'check-2', picks: 'check-2' });
       if (keys5.includes('wbm-shell-check-1') || !keys5.includes('wbm-shell-check-2') || !keys5.includes('shell-elsewhere')) bad.push(`5 offline: caches ${JSON.stringify(keys5)}`);
-      log('5 offline', `${JSON.stringify(v5)}, ${cards5} cards, caches ${JSON.stringify(keys5)}`);
+      log('5 offline', `${JSON.stringify(v5)}, ${cards5} cards, a 3D file of check-1 now ${kept5}, caches ${JSON.stringify(keys5)}`);
       skip();
 
       // 6. A deploy, and a reload before the new worker is in.

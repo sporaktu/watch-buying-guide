@@ -14,13 +14,15 @@
 // - Each open page is remembered with the version it was loaded at, and its scripts and data come from that version's
 //   cache. A page open across a deploy keeps loading its own version's sections and data; a page newer than this worker
 //   (the server had the next deploy before the browser had its worker) gets everything from the server.
+// - The 3D watch's files are the largest part of the site and seldom change, so they are kept by what is in them, not by
+//   version: a deploy that leaves a file alone does not make anyone download it again (see "The 3D watch's files" below).
 // - Photos come from the cache at once and are refreshed from the server behind it (stale-while-revalidate).
 // - With VERSION 'dev' (a local preview) everything comes from the server first, so an edit shows on the next load.
 const VERSION = 'dev';
 // The guide shares its origin (sporaktu.github.io) with the owner's other Pages sites, and so the browser's store of
 // caches: every name here starts with NS, and the worker only ever deletes names that do.
 const NS = 'wbm-', shellOf = v => NS + 'shell-' + v;
-const SHELL = shellOf(VERSION), PHOTOS = NS + 'photos', META = NS + 'meta';
+const SHELL = shellOf(VERSION), PHOTOS = NS + 'photos', META = NS + 'meta', KEPT3D = NS + '3d';
 const ROOT = new URL('./', self.location).href, PAGES = ROOT + 'sw-pages';
 const at = path => new URL(path, ROOT).href;
 const MAX_PHOTOS = 600;
@@ -45,6 +47,7 @@ async function precache(){
     const held = await Promise.all(OWN.map(async p => versionIn(await (await c.match(at(p + 'index.html'))).text())));
     const wrong = [...held, versionIn(await (await get('index.html')).text())].find(v => v !== VERSION);
     if (wrong !== undefined) throw new Error(`a page is version ${wrong}, not ${VERSION}`);
+    if (VERSION !== 'dev') await tableOf(VERSION);   // so the 3D files kept from earlier deploys serve this one offline too; without it they wait
   } catch (err) {
     await caches.delete(SHELL);
     throw err;
@@ -123,10 +126,10 @@ async function keepSeen(urls){
     const path = u.slice(ROOT.length).split(/[?#]/)[0];
     if (!path || path === 'index.html' || path === 'sw.js' || path.endsWith('/') || path.endsWith('/index.html')) continue;
     const c = path.startsWith('img/') ? photos : shell;
-    if (await c.match(u, {ignoreVary: true})) continue;
     try {
+      if (await c.match(u, {ignoreVary: true}) || await kept3d(path, VERSION)) continue;
       const r = await fetch(u, {cache: 'force-cache'});
-      if (r.status === 200 && await ours(r)) { await c.put(u, r); if (c === photos) added++; }
+      if (r.status === 200 && !await keep3d(path, VERSION, r) && await ours(r)) { await c.put(u, r); if (c === photos) added++; }
     } catch { /* gone offline: the rest waits for the next visit */ }
   }
   if (added) await trim(photos);
@@ -146,6 +149,78 @@ async function sweep(current){
   const keep = new Set([SHELL, ...Object.values(p).map(shellOf)]);
   const names = await caches.keys();
   for (const n of names) if (n.startsWith(shellOf('')) && !keep.has(n)) await caches.delete(n);
+  await sweep3d(new Set([VERSION, ...Object.values(p)]));
+}
+
+// ---- The 3D watch's files, kept from one deploy to the next. A deploy writes its version into every one of them (in the
+// addresses they import, and in their last line), so none is ever the same twice; watch3d/files.json, written by the same
+// deploy (tools/stamp.mjs), has for each a hash of what is in it apart from the version. A file is kept under that hash.
+// When a page of another version asks for a file whose hash is still the same, it gets the kept one with its own version
+// written in: what the server would have sent, letter for letter. Whatever is missing or does not fit comes from the server.
+const TABLE = 'watch3d/files.json', tables = new Map();   // version -> { path: hash }, as a promise; null when there is none
+const tableAt = v => `${at(TABLE)}?v=${encodeURIComponent(v)}`;
+const keptAt = (path, hash) => `${at(path)}?is=${hash}`;
+const is3d = (path, v) => VERSION !== 'dev' && !!v && v !== 'dev' && path.startsWith('watch3d/') && path !== TABLE;
+function tableOf(v){
+  if (!tables.has(v)) {
+    const job = (async () => {
+      const meta = await caches.open(META), held = await meta.match(tableAt(v));
+      if (held) return (await held.json()).files;
+      const r = await fetch(tableAt(v), {cache: 'default'});
+      if (!r.ok) return null;
+      const t = await r.clone().json();
+      if (t.version !== v) return null;   // the server is between two deploys
+      await meta.put(tableAt(v), r);
+      return t.files;
+    })().catch(() => null);
+    tables.set(v, job);
+    job.then(t => t || setTimeout(() => tables.delete(v), 5000));   // asked for again a little later
+  }
+  return tables.get(v);
+}
+async function hashOf(r, v){
+  const d = r.headers.get('content-type') || '', text = /javascript|css|json/.test(d);
+  const b = await crypto.subtle.digest('SHA-256', text ? new TextEncoder().encode((await r.text()).replaceAll(v, '')) : await r.arrayBuffer());
+  return [...new Uint8Array(b)].slice(0, 6).map(n => n.toString(16).padStart(2, '0')).join('');
+}
+/** The kept copy of a file as version v has it, or nothing. */
+async function kept3d(path, v){
+  try {
+    if (!is3d(path, v)) return;
+    const hash = (await tableOf(v))?.[path];
+    const hit = hash && await (await caches.open(KEPT3D)).match(keptAt(path, hash));
+    if (!hit) return;
+    const was = hit.headers.get('x-version'), type = hit.headers.get('content-type');
+    return was ? new Response((await hit.text()).replaceAll(was, v), {headers: {'content-type': type}}) : hit;
+  } catch { /* a cache the browser has emptied or will not open */ }
+}
+/** Keeps a file that has come from the server for version v; false when it is not the one that version's table names. */
+async function keep3d(path, v, r){
+  try {
+    if (!is3d(path, v)) return false;
+    const hash = (await tableOf(v))?.[path];
+    if (!hash || await hashOf(r.clone(), v) !== hash) return false;
+    const type = r.headers.get('content-type') || '', headers = {'content-type': type};
+    if (/javascript|css|json/.test(type)) headers['x-version'] = v;
+    await (await caches.open(KEPT3D)).put(keptAt(path, hash), new Response(await r.clone().arrayBuffer(), {headers}));
+    return true;
+  } catch { return false; }   // no room, say: the version's own cache may still take it
+}
+/** Drops the kept files that none of these versions has, once the tables of all of them are here. */
+async function sweep3d(versions){
+  try {
+    if (VERSION === 'dev' || !await caches.has(KEPT3D)) return;
+    const meta = await caches.open(META), wanted = new Set();
+    for (const v of versions) {
+      const held = await meta.match(tableAt(v));
+      if (!held) return;
+      for (const [path, hash] of Object.entries((await held.json()).files)) wanted.add(keptAt(path, hash));
+    }
+    const c = await caches.open(KEPT3D);
+    for (const k of await c.keys()) if (!wanted.has(k.url)) await c.delete(k);
+    const now = new Set([...versions].map(tableAt));
+    for (const k of await meta.keys()) if (k.url.startsWith(at(TABLE)) && !now.has(k.url)) await meta.delete(k);
+  } catch { /* the next page tries again */ }
 }
 
 // ---- The page: from the server, checked against the browser's cache; offline, this version's copy (for a watch's
@@ -186,6 +261,11 @@ async function ours(r){
 // ---- The page's code and data: from the cache of the version the page was loaded at.
 async function code(e){
   const v = await versionOf(e.clientId);
+  // A 3D file's address says which version it is wanted of; a still's does not, so it is the page's. (load.js asks again with
+  // more slashes after a bad answer: the same file.)
+  const url = new URL(e.request.url), path = url.pathname.slice(new URL(ROOT).pathname.length).replace(/^\/+/, '');
+  const of = url.searchParams.get('v') || v, held = await kept3d(path, of);
+  if (held) return held;
   if (VERSION !== 'dev' && v && await caches.has(shellOf(v))) {
     const c = await caches.open(shellOf(v));
     // ignoreSearch: the deploy adds ?v=<version> to the scripts' addresses (tools/stamp.mjs), and this cache is that
@@ -194,7 +274,8 @@ async function code(e){
     if (hit) return hit;
     // Not part of the shell (the 3D watch's files, the stills): kept once used, for this version only.
     const r = await fetch(e.request, {cache: fresh(e.request.url)});
-    if (r.status === 200 && v === VERSION) { const copy = r.clone(); e.waitUntil(ours(copy).then(ok => ok && c.put(e.request, copy))); }
+    if (r.status === 200 && v === VERSION) { const copy = r.clone(); e.waitUntil(keep3d(path, of, copy).then(async done => !done && await ours(copy) && c.put(e.request, copy))); }
+    else if (r.status === 200) { const copy = r.clone(); e.waitUntil(keep3d(path, of, copy)); }
     return r;
   }
   // A page this worker doesn't know the version of, or a preview: the server, then any cached copy.
@@ -204,6 +285,7 @@ async function code(e){
   }
   try {
     const r = await fetch(e.request, {cache: fresh(e.request.url)});
+    if (r.status === 200 && is3d(path, of)) { const copy = r.clone(); e.waitUntil(keep3d(path, of, copy)); }
     if (r.status === 200 && VERSION === 'dev') e.waitUntil(caches.open(SHELL).then(c => c.put(e.request, r.clone())));
     return r;
   } catch (err) {
