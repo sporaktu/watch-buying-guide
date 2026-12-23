@@ -3,10 +3,10 @@
 // hands) and the band are two units, each built again only when a new version needs another one, and loaded only then.
 //
 // Part contract. Every part file exports one function, `buildX({ M, F, renderer, frozen, report, model })`, returning
-// { group, tick?(date, dt, camera), dispose?() }. M is the kit's materials, F this watch's own (finish.js). Units are mm, the
+// { group, tick?(date, dt, camera), dispose?(), wear?(model) }. M is the kit's materials, F this watch's own (finish.js). Units are mm, the
 // dial faces +Z, 12 o'clock is +Y, 3 o'clock is +X, z = 0 is the underside of the mid-case. Shared sizes come from dims.js
 // (band.js for the bracelet) and are never repeated or changed in a part file. Every failed check goes to report.warnings.
-// model is the version, a row of models.js; null for the parts built once. M and F are shared by every version: a part that
+// model is the version, a row of models.js; null for the parts built once: what a version changes on them is done in wear(model). M and F are shared by every version: a part that
 // wants another colour clones first.
 //
 // Which file builds which steel, so nothing is made twice or left out:
@@ -131,6 +131,7 @@ export async function build({ M, renderer, frozen = false, model }) {
     const next = await Promise.all(Object.keys(UNITS).filter((n) => !worn[n] || worn[n].key !== UNITS[n].key(m)).map((n) => makeUnit(n, m)));
     if (ticket !== asked || disposed) { next.forEach(release); return false; }
     for (const u of next) { if (worn[u.name]) release(worn[u.name]); worn[u.name] = u; group.add(u.group); }
+    for (const p of Object.values(built)) if (p.wear) p.wear(m);
     wears = m;
     account();
     return true;

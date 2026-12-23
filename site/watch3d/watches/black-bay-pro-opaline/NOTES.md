@@ -1,16 +1,26 @@
-# Tudor Black Bay Pro, opaline dial (black-bay-pro-opaline)
+# Tudor Black Bay Pro (black-bay-pro-opaline)
 
 ## Which watch
 
 Tudor Black Bay Pro, ref. M79470-0004: opaline dial, yellow 24-hour hand, fixed steel 24-hour bezel, riveted steel bracelet with the
 T-fit clasp. 39 mm across, 14.6 thick, 20 between the lugs, calibre MT5652. Sources and measurements: `research/watch3d/black-bay-pro-opaline.md`.
-Ruled out: 0001 to 0003 (black dial), 0005 (opaline on fabric), 0006 (opaline on rubber and leather).
+That is the version it opens with. `models.js` lists what can be chosen; Tudor sells six (two dials on three bands):
+
+| Reference | Dial | Band | Built |
+| --- | --- | --- | --- |
+| M79470-0004 | opaline | riveted steel bracelet | yes, the first |
+| M79470-0001 | black | riveted steel bracelet | yes |
+| M79470-0002, -0005 | black, opaline | black fabric strap | not yet |
+| M79470-0003, -0006 | black, opaline | hybrid leather and rubber strap | not yet |
+
+Case, bezel and back are built once. The face (dial, hands) and the band are units of their own, built again only when a version needs
+another (`index.js`). What the dials differ in is a row each in `FACES` (`finish.js`: paints, materials, rehaut) and `MARKS` (`dial.js`: sizes).
 
 ## What differs from the task
 
 - The reference, size, fixed bezel and yellow hand in the task line were right.
 - The back is solid steel, so there is no display back and no movement to build.
-- The straps are separate references (0005, 0006), not options of this one.
+- The straps are separate references, so they are versions of the watch, not straps to swap.
 
 ## How it was built
 
@@ -36,6 +46,31 @@ The lead (Claude Opus 5.6) measured the pictures and wrote `dims.js`, `band.js`,
 - **Clasp** (`clasp.js`): the T-fit clasp closed: cover with two rails and a centre panel, end piece with the shield and its polished lip,
   and inside it the slide with its spring, four sprung pins and four slots, and the two folding blades.
 
+## The black dial
+
+Measured the same way on Tudor's two upright fronts (0001 and 0004, both at the scale of the minute ring), then on the press photographs of
+the black one; Beyond the Dial's picture 11 was laid flat on its eight round markers.
+
+- **The same on both, so one drawing:** every line of print (0.02 or less), the minute ring, minute marks and hour blocks (0.01), the date
+  window, the hands' outlines (0.05), the yellow, the hubs. Only the paints differ: cream print, and the depth line in yellow.
+- **The markers are raised blocks of the same luminous ceramic, not print**, with nothing round them. The round ones are as big as the
+  opaline's ceramic without its black ring (radius 1.01). The long ones have ends of their own: 9.49 to 13.17 from the middle.
+- **The hands' frames are cream paint, grainy like the black, not bright steel.** On Tudor's front the frame is 248 247 210, the lume's own
+  hue, and in the press macros it is warm and matt beside the grey steel of the bezel. The roots are black out to 1.7 from the middle, and
+  so are the cap and the seconds hand's tail. A darker line on the lume along the frame is the frame's shadow, painted.
+- **The date disc is cream** (243 242 212 on Tudor's front, 230 231 230 with the opaline dial), the window's slopes are the dial's black.
+- **The rehaut is darker** and mirrors the cream marks: 121 on Tudor's front where the opaline's is 147. Estimate: its painted tones.
+- **The lettering is taken in by 0.015** all round (`thin`): pale ink on black spreads when the texture is blended. The share of ink in the
+  lines of print is 0.36 to 0.43 so, against 0.37 to 0.42 on the photograph; the shield is thinner, 0.30 against 0.37.
+- **The crystal's reflection is screened over this dial, not added** (`glass` in `FACES`, `wear` in `bezel.js`). Added, a cream hand under a
+  lamp's reflection went past white and the display case drew a flare on it.
+- **Measured on the render**, front view, against Tudor's front: plate 26 30 34 (33 35 38; the photographs are darker, 16 15 18), markers
+  238 233 203 (239 238 209), hour blocks 235 231 200 (230 229 202), yellow hand 224 182 22 (220 179 33).
+- **Still different**: the date window's lower slope is 47 where Tudor's front has 89, and the rehaut is 90 to 115 at four places
+  where Tudor's has 150 to 168 (its median round the ring is 121).
+- **The glow** is seen on Tudor's own night close-up of 0001 and on Beyond the Dial's: the eleven markers and the lume in all four hands. The
+  hour blocks, the print, the date and the hands' frames stay dark there, although they are the same cream by day.
+
 ## Wording on the watch
 
 - Dial: shield, TUDOR, GENEVE; 200m:660ft, CHRONOMETER, OFFICIALLY CERTIFIED; SWISS and MADE either side of 6 o'clock.
@@ -47,7 +82,7 @@ The lead (Claude Opus 5.6) measured the pictures and wrote `dims.js`, `band.js`,
 
 ## Straps
 
-One, the steel bracelet.
+The steel bracelet. The fabric and the hybrid strap are versions still to be built.
 
 ## Behaviour
 
@@ -60,12 +95,12 @@ One, the steel bracelet.
 | Part | Glows |
 | --- | --- |
 | Triangle, two batons, eight dots | yes |
-| Hour, minute and seconds hands | yes, inside their black frames |
+| Hour, minute and seconds hands | yes, inside their frames |
 | Yellow hand | its lozenge only |
 | Dial, bezel numerals, date, yellow paint | no |
 
-All one green, `#3fe585` at strength 0.3 (`GLOW` in `finish.js`). The colour is inferred: the only night picture found is of the black-dial
-version, which has the same markers and hands (Gear Patrol, 2022).
+All one green, `#3fe585` at strength 0.3 (`GLOW` in `finish.js`). The colour is read from pictures of the
+black-dial version (Gear Patrol, 2022; Tudor's night close-up of 0001 has 78 207 127); for the opaline it is inferred from them.
 
 ## Tricks, stated
 
@@ -123,7 +158,8 @@ of the clasp.
 
 ## Measures
 
-- 756,155 triangles, 86 draw calls, 61 geometries, 18 textures (the three-quarter view, shadow pass included). By part: bracelet
+- With the black dial: 740,456 triangles, 95 draw calls, 67 geometries, 18 textures (a close view).
+- With the opaline: 756,155 triangles, 86 draw calls, 61 geometries, 18 textures (the three-quarter view, shadow pass included). By part: bracelet
   188,724 triangles, clasp 68,386, case and crown 67,860, dial 32,523, hands 10,214; the rest is bezel, crystal and back.
 - Ready in 2.7, 2.2 and 2.3 seconds on three fresh pages, and 60 frames a second at 1440 by 900 in the display case.
 - Front view against the maker's front picture, both scaled on the minute ring: half width of the case at 12.5, 17, 20 and 22 from the
@@ -148,6 +184,14 @@ On the graphics card (ANGLE, NVIDIA GeForce RTX 5090).
 - GMT-Master II: exit 0, 736,705 triangles and 253 draw calls, the same as before this branch.
 - `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
 
+## Checks run when the versions came
+
+- M79470-0004 against pictures of the watch before the change: hero and front in the studio light, the display case and at night differ by at most
+  1 of 255; so does the same version after a switch from M79470-0001. Side, back, bracelet and clasp were compared one build earlier.
+- `&quality=light` warns that the back's engraving has only 71 pixels a millimetre; it did before the change too.
+
 ## Not checked
+
+- `?parts=` in a browser since the parts are built in units, and two quick changes of version overtaking each other.
 
 - Firefox, Safari, and a phone.

@@ -16,32 +16,36 @@ export const COL = {
   dateInk: '#101114',
   engraved: 0x0b0b0d,    // the bezel's cut numerals, filled matt black
   // the black dial's own
-  cream: 0xc1c6b1,       // its luminous ceramic by day: 240 238 209 on Tudor's front, the opaline's is 226 227 226 there
-  creamPaint: 0xc6c9b2,  // the frames of its hands: grainy paint of the same cream, a shade lighter (press macros), not steel
-  creamShade: 0xa2a690,  // the lume in the shadow of those frames: 186 186 163
+  cream: 0xc6c5ad,       // its luminous ceramic by day: 240 238 209 on Tudor's front, the opaline's is 226 227 226 there
+  creamPaint: 0xcbc8ae,  // the frames of its hands: grainy paint of the same cream, a shade lighter (press macros), not steel
+  creamShade: 0xa6a58d,  // the lume in the shadow of those frames: 186 186 163
 };
 
 /**
  * What one dial has and the other has not. dial.js and hands.js read their row and know no dial by name.
  *   plate, lume, frame, groove, disc   materials of makeFinish(); groove: the shadow drawn round the lume in the hands, or null
  *   paint     the dial's colour canvas; depth is the line 200m:660ft; shade what the markers keep off the plate
+ *   thin      millimetres taken off the lettering all round: pale ink on black spreads when the texture is blended, dark on white shrinks
  *   grain     strength of the plate's grain in steps of 255, and what its bright points add
  *   paper, figures   the date disc; lip the upright edge at the foot of the date window
+ *   glass     how the crystal's reflection lies over the dial: 'add', or 'screen', which never passes white: a cream hand under
+ *             a lamp's reflection did, and the display case then drew a flare on it
  *   rehaut    the painted ring, foot to top, and the red, green, blue of the marks it mirrors
  */
 export const FACES = {
   opaline: {
     plate: 'opaline', lume: 'lume', frame: 'black', groove: null, disc: 'dateDisc',
     paint: { dial: COL.dial, ink: COL.ink, depth: COL.ink, shade: 'rgba(24,27,34,0.5)' }, grain: { amp: [7, 7, 7], spark: 14 },
-    paper: COL.dateDisc, figures: COL.dateInk, lip: 0x9da0a3,
+    thin: 0, paper: COL.dateDisc, figures: COL.dateInk, lip: 0x9da0a3, glass: 'add',
     rehaut: { tones: [[0, '#8d9093'], [0.05, '#c9cbcd'], [0.3, '#dcdddf'], [0.5, '#c6c8ca'], [0.75, '#b2b5b8'], [1, '#d6d8da']], marks: '40,44,52' },
   },
   black: {
     plate: 'matt', lume: 'cream', frame: 'creamPaint', groove: 'creamShade', disc: 'dateDisc',
-    paint: { dial: '#1d2023', ink: '#faf9d8', depth: '#e0ba24', shade: 'rgba(0,0,0,0.6)' }, grain: { amp: [4, 4, 4], spark: 12 },
-    paper: '#fefddc', figures: COL.dateInk, lip: 0x202326,         // the disc is cream, not white: 243 242 212 on Tudor's front
+    paint: { dial: '#27282a', ink: '#f6f3d2', depth: '#e0ba24', shade: 'rgba(0,0,0,0.6)' }, grain: { amp: [4, 4, 4], spark: 12 },
+    thin: 0.015,           // the share of ink on a press photograph laid flat is 0.37 to 0.42, ours was 0.48 to 0.58 without it
+    paper: '#fefddc', figures: COL.dateInk, lip: 0x202326, glass: 'screen',         // the disc is cream, not white: 243 242 212 on Tudor's front
     // [E] It mirrors a black dial, so it is darker: 121 on Tudor's front where the opaline's is 147, darker still on photographs.
-    rehaut: { tones: [[0, '#1c1e21'], [0.05, '#3c3f42'], [0.3, '#6e7174'], [0.5, '#85888b'], [0.75, '#8c8f92'], [1, '#a9acaf']], marks: '238,236,207' },
+    rehaut: { tones: [[0, '#2a2c2f'], [0.05, '#55585b'], [0.3, '#84878a'], [0.5, '#8f9295'], [0.75, '#909396'], [1, '#a9acaf']], marks: '238,236,207' },
   },
 };
 

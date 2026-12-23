@@ -228,8 +228,34 @@ const batons = MARK => [Math.PI, -Math.PI / 2].map((a) => {
   return [at(MARK.batonR0, -w), at(MARK.batonR1, -w), at(MARK.batonR1, w), at(MARK.batonR0, w)];
 });
 
+function lettering(x, pal) {
+  x.strokeStyle = x.fillStyle = pal.ink;
+  emblem(x);
+  [...'TUDOR'].forEach((ch, i) => { x.save(); x.translate(TUDOR.left[i], TUDOR.base); x.scale(TUDOR.sx, TUDOR.sy); SLAB[ch](x); x.restore(); });
+  // [R] baselines, cap heights and strokes, the strokes a touch heavier than read so that they hold at page size.
+  capitals(x, 'GENEVE', 3.78, 0.715, 0.138, GENEVE);
+  x.strokeStyle = x.fillStyle = pal.depth;
+  depthLine(x);
+  x.strokeStyle = x.fillStyle = pal.ink;
+  capitals(x, 'CHRONOMETER', -6.09, 0.6, 0.13, CHRONOMETER);
+  capitals(x, 'OFFICIALLY CERTIFIED', -7.09, 0.605, 0.13, CERTIFIED);
+  word(x, 'SWISS', SWISS); word(x, 'MADE', MADE);
+}
+const PRINT = { x0: -5.3, x1: 5.3, y0: -14.5, y1: 7.8 };         // the lettering lies inside this
+/** The lettering drawn aside, taken in by e all round and laid on: what is left where it covers itself shifted every way by e. */
+function thinned(x, k, e, draw) {
+  const W = Math.ceil((PRINT.x1 - PRINT.x0) * k), H = Math.ceil((PRINT.y1 - PRINT.y0) * k);
+  const [a, b] = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); });
+  a.setTransform(k, 0, 0, -k, -PRINT.x0 * k, PRINT.y1 * k); draw(a);
+  b.drawImage(a.canvas, 0, 0);
+  b.globalCompositeOperation = 'destination-in';
+  for (let i = 0; i < 12; i++) b.drawImage(a.canvas, e * k * Math.cos(TAU * i / 12), e * k * Math.sin(TAU * i / 12));
+  x.save(); x.scale(1, -1); x.drawImage(b.canvas, PRINT.x0, -PRINT.y1, W / k, H / k); x.restore();
+  a.canvas.width = b.canvas.width = 0;                            // the memory at once: phones have little
+}
+
 /** Paint the dial over its grain. `pal` supplies the paints, so one drawing gives the colour texture and the surface texture. */
-function paintDial(x, k, pal, MARK) {
+function paintDial(x, k, pal, MARK, thin) {
   if (pal.shade) {                 // light that the markers keep off the dial close beside them
     x.save(); x.fillStyle = pal.dial; x.shadowColor = pal.shade; x.shadowBlur = 0.42 * k;
     for (const s of markerShapes(MARK)) { x.beginPath(); trace(x, s); x.fill(); }
@@ -242,16 +268,7 @@ function paintDial(x, k, pal, MARK) {
     else if (i % 5 === 0) radial(x, i * 6, D.hourR0, D.trackR, D.hourW, 0.03);
     else radial(x, i * 6, [1, 59, 14, 16].includes(i) ? D.shortTickR0 : D.tickR0, D.trackR, D.tickW, 0.045);
   }
-  emblem(x);
-  [...'TUDOR'].forEach((ch, i) => { x.save(); x.translate(TUDOR.left[i], TUDOR.base); x.scale(TUDOR.sx, TUDOR.sy); SLAB[ch](x); x.restore(); });
-  // [R] baselines, cap heights and strokes, the strokes a touch heavier than read so that they hold at page size.
-  capitals(x, 'GENEVE', 3.78, 0.715, 0.138, GENEVE);
-  x.strokeStyle = x.fillStyle = pal.depth;
-  depthLine(x);
-  x.strokeStyle = x.fillStyle = pal.ink;
-  capitals(x, 'CHRONOMETER', -6.09, 0.6, 0.13, CHRONOMETER);
-  capitals(x, 'OFFICIALLY CERTIFIED', -7.09, 0.605, 0.13, CERTIFIED);
-  word(x, 'SWISS', SWISS); word(x, 'MADE', MADE);
+  if (thin) thinned(x, k, thin, c => lettering(c, pal)); else lettering(x, pal);
 }
 
 /** A canvas in millimetres drawn in software: a canvas this large on the graphics card can come out blank. */
@@ -519,14 +536,14 @@ export async function buildDial({ M, F, renderer, report, model }) {
 
   const t0 = performance.now(), col = softCanvas(SIZE, SIZE, HALF);
   grain(col, face.paint.dial, face.grain.amp, face.grain.spark, 3);
-  col.mm(); paintDial(col.x, col.k, face.paint, MARK);
+  col.mm(); paintDial(col.x, col.k, face.paint, MARK, face.thin);
   // has the print reached the canvas? the T's stem and the block at 4 against the plain dial
   const at = (px, py) => col.x.getImageData(Math.round(SIZE / 2 + px * col.k), Math.round(SIZE / 2 - py * col.k), 1, 1).data[0];
   const b4 = polar(13.2, 120), probe = { stem: at(TUDOR.left[0] + 0.48, 5.1), block: at(b4[0], b4[1]), plain: at(0, 2.5) };
   if (Math.min(Math.abs(probe.stem - probe.plain), Math.abs(probe.block - probe.plain)) < 130) warn(`the print did not reach the canvas (${JSON.stringify(probe)})`);
   const t1 = performance.now(), srf = softCanvas(SURF_SIZE, SURF_SIZE, HALF);
   grain(srf, SURFACE.dial, [60, 5, 0], 0, 2);
-  srf.mm(); paintDial(srf.x, srf.k, SURFACE, MARK);
+  srf.mm(); paintDial(srf.x, srf.k, SURFACE, MARK, face.thin);
   const t2 = performance.now();
   if (t1 - t0 > MAX_PAINT_MS || t2 - t1 > MAX_PAINT_MS) warn(`painting took ${Math.round(t1 - t0)} and ${Math.round(t2 - t1)} ms, over 2 s for a canvas`);
 
