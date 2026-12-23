@@ -1,6 +1,6 @@
 // Dimensions of the Yacht-Master 37 model, mm. Where each figure comes from, and which are estimates: research/watch3d/yacht-master-family.md.
 // Axes: the dial faces +Z, 12 o'clock is +Y, 3 o'clock is +X; z = 0 is the underside of the mid-case.
-// Overall: 37.0 across the bezel's grip, 10.5 from the case back to the top of the flat crystal, 43.1 from lug tip to lug tip, 18 between the lugs.
+// Overall: 37.0 across the bezel's grip, 10.5 from the case back to the top of the flat crystal, 43.6 from lug tip to lug tip, 18 between the lugs.
 // Read off Rolex's front and side views beside the 40's, so a figure here is as good as the 40's it was compared with.
 import { sizeOf } from '../../families/yacht-master/size.js';
 
