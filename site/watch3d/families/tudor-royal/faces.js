@@ -11,6 +11,7 @@
 //   markers               'sticks' (with lume dots and minute strokes), 'roman' (with a railroad track, no lume) or 'roman-diamonds'
 //                         (numerals at the quarters, a set diamond at every other hour)
 //   pearl                 a dial of mother-of-pearl (kit/pearl.js) in place of the sunray
+//   bright                the steel numerals are nearly white: about 228 of 255 where they are about 195 on the other dials [R]
 //   metal                 'gold', 'steel' or 'blue': markers and hands. lume: what the hands are filled with, by day
 //
 // Colours read off the maker's own fronts, all lit alike [R]. The page's lamps and tone curve are not the studio's, so the
@@ -68,7 +69,7 @@ const COLOURS = {
     edge: ['34,48,70', '28,40,60'], mirror: { tone: '#33383e', veil: 0.84 }, frames: '#a4bcd2',
   },
   ivory: {
-    print: '#16130e', ink: 'black',
+    print: '#16130e', ink: 'black', bright: true,
     ground: '#c4b295', light: '#fff0d6', dark: '#7e6d52', sun: PALE_SUN,      // [R] (159,142,117) to (236,219,192)
     edge: ['58,46,26', '50,40,22'], mirror: { tone: '#39342c', veil: 0.84 }, frames: '#c4b194',
   },
@@ -84,7 +85,7 @@ const COLOURS = {
   },
   pearl: {      // mother-of-pearl: a real shell, so no brushing; kit/pearl.js draws its clouds and their colours
     print: '#141414', ink: 'black',
-    ground: '#adb1b4', light: '#ffffff', dark: '#9aa0a0', pearl: { gain: 4.2, seed: 30, tint: 0.5 },      // [R] (163,163,163) to (222,222,222), with hints of green and pink
+    ground: '#a1a5a8', light: '#ffffff', dark: '#9aa0a0', pearl: { gain: 4.2, seed: 30, tint: 0.5 },      // [R] (163,163,163) to (222,222,222), with hints of green and pink
     sun: { metal: 0, rough: 0.35, ior: 1.5, sheen: EVEN },
     edge: ['60,60,60', '50,50,50'], mirror: { tone: '#3b3b3b', veil: 0.84 }, frames: '#cfcfce',
   },

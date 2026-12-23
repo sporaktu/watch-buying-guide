@@ -479,7 +479,7 @@ export default (size) => {
     // --- the applied markers: numerals, on some dials with diamonds between them, or sticks with a lume dot at every hour
     if (roman) {
       const set = face.markers === 'roman-diamonds';
-      add('numerals', numerals(set ? SET_HOURS : undefined), metal.numeral, true);
+      add('numerals', numerals(set ? SET_HOURS : undefined), (face.bright ? metal.bright : metal.numeral), true);
       if (set) {
         const { default: diamondsOf } = await import('./diamonds.js');
         for (const [g, m, name] of size.part(diamondsOf).diamonds({ M, metal })) add(name, g, m, false);

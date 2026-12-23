@@ -31,7 +31,7 @@ function makeGold(M) {
 }
 
 /** The same places in steel: the polish mirrors this watch's own light room, the cut faces keep the kit's lamps and a grey floor.
- *  numeral: the applied numerals' flat faces, greyer than the hands [R]. */
+ *  numeral: the applied numerals' flat faces, greyer than the hands [R]; bright: the same on the ivory dial, where they are nearly white [R]. */
 function makeSteel(M, rooms) {
   const cut = (hex, rough, floor) => {
     const c = M.polished.clone();
@@ -45,7 +45,7 @@ function makeSteel(M, rooms) {
   // [E] the slim bracelet rows: flat mirrors, which saw nothing but the dark of the display case from below and went black
   const rows = brightSteel(M.polishedAO, rooms);
   rows.emissive.set(0xffffff); rows.emissiveIntensity = 0.09;
-  return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: rows, facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08) };
+  return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: rows, facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08), bright: cut(0xdcdcdc, 0.36, 0.26) };
 }
 
 /** The blue of the light blue dials' markers and hands: polished metal under a deep blue coat. Only a face wears it. */
