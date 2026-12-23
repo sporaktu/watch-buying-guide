@@ -134,7 +134,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
 
   // ---- Keys: the watch's own, wherever on this page the focus is, as nothing else here takes letters
   document.addEventListener('keydown', (ev) => {
-    if (!wide.matches || ev.defaultPrevented || (now.handle && now.handle.fullscreen) || document.querySelector('dialog[open],.cmp,.rail.open')) return;
+    if (!wide.matches || ev.defaultPrevented || document.querySelector('dialog[open],.cmp,.rail.open')) return;
+    const filled = !!now.handle && now.handle.fullscreen;   // the stage has its own arrows and Escape there
+    if (filled && (ev.key === 'Escape' || ev.key.startsWith('Arrow'))) return;
     if (ev.key === 'Escape') { const arm = control('wrist-set'); if (menu) { ev.preventDefault(); shut(true); } else if (now.worn && arm && arm.open && !stage.contains(ev.target)) { ev.preventDefault(); arm.act(); } return; }
     const t = ev.target;
     if (ev.ctrlKey || ev.metaKey || ev.altKey || stage.contains(t) || t.closest('input,textarea,select,.wl,.watch-opts,.r-menu')) return;
@@ -146,6 +148,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const px = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name)) || 0;
   let at = null, goal = null, moving = 0;   // the frame as it is, where it is going, and the animation between them
   /** The part of the window the watch has, and what the name gets beside it. */
+  const GAP = 24;   // between the watch, as wide as it gets when it turns, and Configure
   function plan(narrow) {
     const W = innerWidth, H = innerHeight, top = px('--r-top'), foot = px('--r-low'), side = px('--r-side'), m = px('--r-m');
     const h = H - top - foot, right = now.configure && !(list.shown && W < 1240) ? W - side : W;
@@ -154,7 +157,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (right === W) return { bar: false, name: true, frame: { x: Math.round(W * 0.45), y: top, w: W - Math.round(W * 0.45), h }, column: Math.round(W * 0.47) - m };
     const watch = Math.round(Math.max(h * 0.8, (right - m) * 0.52)), column = right - watch - m;
     if (narrow || column < LEAST) return { bar: true, frame: { x: 0, y: top, w: right, h } };
-    return { bar: false, name: true, frame: { x: right - watch, y: top, w: watch, h }, column };
+    return { bar: false, name: true, frame: { x: right - watch, y: top, w: watch - GAP, h }, column };
   }
   /** The name as large as its column and the height allow; a long one goes on to a second and a third line. */
   let fitted = '', brandWide = 0;
