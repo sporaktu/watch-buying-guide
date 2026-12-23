@@ -19,6 +19,7 @@ import { letters } from '../../kit/type.js';
 import { D, lugTop, lugUnder } from './dims.js';
 import { STRAP, solveStrap } from './band.js';
 import { COL, LEATHERS } from './finish.js';
+import { kept } from '../../kit/kept.js';
 
 // Estimates of this file (not in band.js or dims.js), mm. What differs between the two kinds of leather:
 const KIND = {
@@ -831,27 +832,34 @@ export async function buildStrap({ M, F, report, look }) {
   const leatherP = (seed) => ({ base: leatherBase(seed), deep: ratio(L.deep, L.leather), pressDark: K.pressDark, flatten: K.flatten, flattenWide: K.flattenWide, grooveD: K.grooveD, soft: suede ? 0 : PEBBLE_SOFT, valley: suede ? null : VALLEY });
   const liningP = (seed) => ({ base: liningBase(seed, LF), deep: ratio(COL.liningDeep, COL.lining), pressDark: 0.5, flatten: 0.9, grooveD: LINING_GROOVE, sFrom: LF - 0.6 });
   const leatherRows = LEATHER_ROWS * 4, liningRows = LINING_ROWS * 3;
-  const leatherOut = { colour: new Uint8Array(ATLAS_W * leatherRows * 4), normal: new Uint8Array(ATLAS_W * leatherRows * 4), shadow: new Uint8Array(ATLAS_W * leatherRows) };
-  const liningOut = { colour: new Uint8Array(LINING_W * liningRows * 4), normal: new Uint8Array(LINING_W * liningRows * 4), shadow: null };
   const started = performance.now();
-  const pL = leatherP(11), pS = leatherP(23), pK = { ...leatherP(37), xMost: STRAP.keeperWidth / 2 + 0.6 }, qL = liningP(51), qS = liningP(67);
-  const jobs = [
-    [strips.longA, marks.long, leatherOut, pL], [strips.longB, marks.long, leatherOut, pL], [strips.short, marks.short, leatherOut, pS], [strips.keeper, marks.keeper, leatherOut, pK],
-    [linings.longA, marks.longLining, liningOut, qL], [linings.longB, marks.longLining, liningOut, qL], [linings.short, marks.shortLining, liningOut, qS],
-  ];
-  for (const [st, mk, out, P] of jobs) {
-    paintStrip(st, mk, out, P, toSRGB);
-    await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
-  }
+  // the maps, and what the skin is moved by: drawn on the first visit, read back after that
+  const top = Object.values(strips), [lc, ln, ls, ic, inn, ...pressed] = await kept('farer-resolute-iii', 'strap', LEATHERS[look] ? look : 'petrol', async () => {
+    const leatherOut = { colour: new Uint8Array(ATLAS_W * leatherRows * 4), normal: new Uint8Array(ATLAS_W * leatherRows * 4), shadow: new Uint8Array(ATLAS_W * leatherRows) };
+    const liningOut = { colour: new Uint8Array(LINING_W * liningRows * 4), normal: new Uint8Array(LINING_W * liningRows * 4), shadow: null };
+    const pL = leatherP(11), pS = leatherP(23), pK = { ...leatherP(37), xMost: STRAP.keeperWidth / 2 + 0.6 }, qL = liningP(51), qS = liningP(67);
+    const jobs = [
+      [strips.longA, marks.long, leatherOut, pL], [strips.longB, marks.long, leatherOut, pL], [strips.short, marks.short, leatherOut, pS], [strips.keeper, marks.keeper, leatherOut, pK],
+      [linings.longA, marks.longLining, liningOut, qL], [linings.longB, marks.longLining, liningOut, qL], [linings.short, marks.shortLining, liningOut, qS],
+    ];
+    for (const [st, mk, out, P] of jobs) {
+      paintStrip(st, mk, out, P, toSRGB);
+      await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
+    }
+    const pic = (data, width, height) => ({ data, width, height });
+    return [pic(leatherOut.colour, ATLAS_W, leatherRows), pic(leatherOut.normal, ATLAS_W, leatherRows), pic(leatherOut.shadow, ATLAS_W, leatherRows), pic(liningOut.colour, LINING_W, liningRows), pic(liningOut.normal, LINING_W, liningRows),
+      ...top.map(st => pic(st.G, st.W, st.rows))];
+  });
+  top.forEach((st, i) => { st.G = pressed[i].data; });
   for (const st of Object.values(linings)) st.G = null;      // the lining's skin is not moved by what is pressed into it
   const paintMs = Math.round(performance.now() - started);
   const textures = [];
   const texture = (...args) => { const t = dataTexture(...args); textures.push(t); return t; };
-  const colourMap = texture(leatherOut.colour, ATLAS_W, leatherRows, { srgb: true, aniso: M.maxAniso });
-  const normalMap = texture(leatherOut.normal, ATLAS_W, leatherRows, { aniso: M.maxAniso });
-  const shadowMap = texture(leatherOut.shadow, ATLAS_W, leatherRows, { aniso: M.maxAniso, format: THREE.RedFormat });
-  const liningColour = texture(liningOut.colour, LINING_W, liningRows, { srgb: true, aniso: M.maxAniso });
-  const liningNormal = texture(liningOut.normal, LINING_W, liningRows, { aniso: M.maxAniso });
+  const colourMap = texture(lc.data, ATLAS_W, leatherRows, { srgb: true, aniso: M.maxAniso });
+  const normalMap = texture(ln.data, ATLAS_W, leatherRows, { aniso: M.maxAniso });
+  const shadowMap = texture(ls.data, ATLAS_W, leatherRows, { aniso: M.maxAniso, format: THREE.RedFormat });
+  const liningColour = texture(ic.data, LINING_W, liningRows, { srgb: true, aniso: M.maxAniso });
+  const liningNormal = texture(inn.data, LINING_W, liningRows, { aniso: M.maxAniso });
   // the thread's twist: two plies wound round each other
   const ply = (u, v) => Math.sqrt(Math.abs(Math.sin(Math.PI * (u + 2 * v))));
   const twist = tileNormal(64, ply, 5, M.maxAniso);

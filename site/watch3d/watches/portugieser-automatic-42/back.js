@@ -11,6 +11,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, lathe, gridGeo, merge, roundPoly, insetPoly } from '../../kit/geo.js';
 import { finishMaterial } from '../../kit/finishes.js';
+import { soft } from '../../kit/soft.js';
 import { D, backGlass } from './dims.js';
 import { H } from './calibre.js';
 import { neverBlack } from './case.js';
@@ -354,7 +355,7 @@ function paint(x, ink) {
 /** The slope's polished steel with the lettering cut into it: sunk, matt and dark. */
 function engravedSteel(M) {
   const c = document.createElement('canvas'); c.width = STRIP.w; c.height = 2 * STRIP.h;
-  const x = c.getContext('2d', { willReadFrequently: true });
+  const x = soft(c.getContext('2d', { willReadFrequently: true }));
   // red: height, green: roughness, blue: 1 on bare steel
   x.fillStyle = 'rgb(255,14,255)'; x.fillRect(0, 0, c.width, c.height); x.filter = 'blur(1.2px)'; paint(x, 'rgb(0,122,0)'); x.filter = 'none';
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = M.maxAniso || 8;

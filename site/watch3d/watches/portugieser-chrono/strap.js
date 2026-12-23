@@ -19,6 +19,7 @@ import { D, lugTop, lugUnder } from './dims.js';
 import { STRAP, solveStrap } from './band.js';
 import { STRAP as PIN_STRAP, FOLD_STRAP } from './band.js';
 import { COL } from './finish.js';
+import { kept } from '../../kit/kept.js';
 
 /** The looks: band.js's numbers, the lit and creased leather the scales are painted between, and the colour the
  *  stitching leans towards (by threadMix). The leather's own materials come in F (finish.js's leatherFinish). */
@@ -631,20 +632,27 @@ export async function buildStrap({ M, F, report, look = LOOKS.brown }) {
     long: { pattern: scalePattern(11, -6, 118), grooves: lines.long, pits: pits(stitches.long), holes: S.holes },
     short: { pattern: scalePattern(23, -6, 81), grooves: lines.short, pits: pits(stitches.short), holes: [] },
   };
-  const colour = new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), normal = new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), shadow = new Uint8Array(ATLAS_W * STRIP_H * 3);
   const lit = new THREE.Color(look.leather), dark = new THREE.Color(look.leatherDeep);
   const deep = [dark.r / lit.r, dark.g / lit.g, dark.b / lit.b];
   const toSRGB = new Uint8Array(1024);
   for (let i = 0; i < 1024; i++) { const v = i / 1023; toSRGB[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }
   const started = performance.now();
-  for (const [st, mk] of [[strips.longA, marks.long], [strips.longB, marks.long], [strips.short, marks.short]]) {
-    paintStrip(st, mk, colour, normal, shadow, deep, toSRGB);
-    await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
-  }
+  // the maps, and what the skin is moved by: drawn on the first visit, read back after that
+  const W = ATLAS_W, H = STRIP_H * 3;
+  const [colour, normal, shadow, ...pressed] = await kept('portugieser-chrono', 'strap', look, async () => {
+    const colour = new Uint8Array(W * H * 4), normal = new Uint8Array(W * H * 4), shadow = new Uint8Array(W * H);
+    for (const [st, mk] of [[strips.longA, marks.long], [strips.longB, marks.long], [strips.short, marks.short]]) {
+      paintStrip(st, mk, colour, normal, shadow, deep, toSRGB);
+      await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
+    }
+    return [{ data: colour, width: W, height: H }, { data: normal, width: W, height: H }, { data: shadow, width: W, height: H },
+      ...Object.values(strips).map(st => ({ data: st.H, width: W, height: STRIP_H }))];
+  });
+  Object.values(strips).forEach((st, i) => { st.H = pressed[i].data; });
   const paintMs = Math.round(performance.now() - started);
-  const colourMap = dataTexture(colour, ATLAS_W, STRIP_H * 3, { srgb: true, aniso: M.maxAniso });
-  const normalMap = dataTexture(normal, ATLAS_W, STRIP_H * 3, { aniso: M.maxAniso });
-  const shadowMap = dataTexture(shadow, ATLAS_W, STRIP_H * 3, { aniso: M.maxAniso, format: THREE.RedFormat });
+  const colourMap = dataTexture(colour.data, ATLAS_W, STRIP_H * 3, { srgb: true, aniso: M.maxAniso });
+  const normalMap = dataTexture(normal.data, ATLAS_W, STRIP_H * 3, { aniso: M.maxAniso });
+  const shadowMap = dataTexture(shadow.data, ATLAS_W, STRIP_H * 3, { aniso: M.maxAniso, format: THREE.RedFormat });
 
   const gator = F.leather.clone();
   gator.map = colourMap; gator.normalMap = normalMap; gator.clearcoatNormalMap = normalMap; gator.aoMap = shadowMap;

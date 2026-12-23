@@ -20,6 +20,7 @@ import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { D, flankR, lugTop, lugUnder } from './dims.js';
 import { STRAPS, solveStrap } from './band.js';
 import { STRAP_COL } from './finish.js';
+import { kept } from '../../kit/kept.js';
 
 // NOT IN DIMS: everything in LOOKS and the constants under it is this file's own estimate, mm. [R] = read on the
 // maker's front renders (25.6 px to the mm), [P] = on the press pictures, the rest [E].
@@ -798,7 +799,6 @@ export async function buildStrap({ M, F, report, look = 'sailcloth' }) {
     short: { surface: cloth ? weave(false) : hide(23), hw: (s) => short.hw(clamp(s, 0, uP)), grooves: [...lines.short, ...wraps(short)], pits: pits(stitches.short), holes: [] },
   };
   const W2 = ATLAS_W / 2, H2 = STRIP_H * 3 / 2;
-  const maps = { colour: new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), normal: new Uint8Array(W2 * H2 * 4), shadow: new Uint8Array(W2 * H2) };
   const rgb = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
   const toSRGB = new Uint8Array(4096);
   for (let i = 0; i < toSRGB.length; i++) { const v = i / (toSRGB.length - 1); toSRGB[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }
@@ -807,14 +807,21 @@ export async function buildStrap({ M, F, report, look = 'sailcloth' }) {
   // the cloth's yarns are a little lighter on their crowns than the render's median, which takes in the dark between them
   const tones = { top: topTone.map((v, i) => v * K.crownTone[i]), deep: rgb(C.deep).map(v => v * K.deepTone), patchTone: rgb(C.lining).map((v, i) => 0.9 * v + 0.1 * topTone[i]), thread: [thread0.r, thread0.g, thread0.b], toSRGB };
   const started = performance.now();
-  for (const [st, mk] of [[strips.longA, marks.long], [strips.longB, marks.long], [strips.short, marks.short]]) {
-    paintStrip(st, mk, K, o, tones, maps);
-    await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
-  }
+  // the maps, and what the skin is moved by: drawn on the first visit, read back after that
+  const [colour, normal, shadow, ...pressed] = await kept('farer-pembroke-iii', 'strap', id, async () => {
+    const maps = { colour: new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), normal: new Uint8Array(W2 * H2 * 4), shadow: new Uint8Array(W2 * H2) };
+    for (const [st, mk] of [[strips.longA, marks.long], [strips.longB, marks.long], [strips.short, marks.short]]) {
+      paintStrip(st, mk, K, o, tones, maps);
+      await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
+    }
+    return [{ data: maps.colour, width: ATLAS_W, height: STRIP_H * 3 }, { data: maps.normal, width: W2, height: H2 }, { data: maps.shadow, width: W2, height: H2 },
+      ...Object.values(strips).map(st => ({ data: st.H, width: ATLAS_W, height: STRIP_H }))];
+  });
+  Object.values(strips).forEach((st, i) => { st.H = pressed[i].data; });
   const paintMs = Math.round(performance.now() - started);
-  const colourMap = dataTexture(maps.colour, ATLAS_W, STRIP_H * 3, { srgb: true, aniso: M.maxAniso });
-  const normalMap = dataTexture(maps.normal, W2, H2, { aniso: M.maxAniso });
-  const shadowMap = dataTexture(maps.shadow, W2, H2, { aniso: M.maxAniso, format: THREE.RedFormat });
+  const colourMap = dataTexture(colour.data, ATLAS_W, STRIP_H * 3, { srgb: true, aniso: M.maxAniso });
+  const normalMap = dataTexture(normal.data, W2, H2, { aniso: M.maxAniso });
+  const shadowMap = dataTexture(shadow.data, W2, H2, { aniso: M.maxAniso, format: THREE.RedFormat });
 
   const top = F.strapTop.clone();
   top.name = `strap top (${id})`;

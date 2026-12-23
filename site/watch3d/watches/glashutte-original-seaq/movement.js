@@ -7,6 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { insetPoly, merge } from '../../kit/geo.js';
 import { makeFinishes, CALIBRE, plate, wheel, jewel, screw, domed, hairspring, beat, rotorSwing } from '../../kit/finishes.js';
+import { soft } from '../../kit/soft.js';
 import * as S from './movement-shapes.js';
 import { SERIF } from './movement-glyphs.js';
 import { RING } from './back-glyphs.js';
@@ -78,7 +79,7 @@ export function engraved(sets, z, lip = 0.035) {
 // Drawn by the processor (willReadFrequently): a graphics card's canvas can come back blank.
 function dusk(layers, aniso, half = 13.4, size = 1024) {
   const c = document.createElement('canvas'); c.width = c.height = size;
-  const x = c.getContext('2d', { willReadFrequently: true }), k = size / (2 * half);
+  const x = soft(c.getContext('2d', { willReadFrequently: true })), k = size / (2 * half);
   x.setTransform(k, 0, 0, -k, size / 2, size / 2);
   for (const { shapes, holes = [], blur = 0.4, dark = 0.6 } of layers) {
     x.filter = `blur(${(blur * k).toFixed(1)}px)`; x.fillStyle = `rgba(7,8,11,${dark})`;
