@@ -44,6 +44,7 @@ notes are those of the watch as it was first built, and still hold for it unless
 
 - The clasps do not open, and the T-fit does not slide.
 - The leather is one repeating picture of 24 mm. It has no creases or wear.
+- The rehaut of the pale dials mirrors them from the front, where Tudor shows it as bright steel (as on the first version).
 - On a wrist the middle of the pad stays flat: only its two ends bend round.
 
 ## The first version, M79360N-0024 "Flamingo Blue"
