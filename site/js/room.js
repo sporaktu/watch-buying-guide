@@ -302,7 +302,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     parts.configure.setAttribute('aria-expanded', String(!!now.configure));
     parts.pin.hidden = parts.random.hidden = !now.flat; put(parts.pin, now.pinned ? 'Pinned' : 'Pin'); parts.pin.setAttribute('aria-pressed', String(!!now.pinned));
     const rows = stage.querySelector('.w3-wrist'), tall = arm && arm.open && !arm.hidden && rows ? rows.offsetHeight : 0;   // Wrist settings, under Configure when both are open
-    root.style.setProperty('--r-arm', `${tall}px`);
+    // On a window too low for both, Wrist settings takes the edge alone, and Configure is back when it closes.
+    const over = tall > 0 && innerHeight - px('--r-top') - tall < 280;
+    root.dataset.arm = over ? 'alone' : ''; root.style.setProperty('--r-arm', `${over ? 0 : tall}px`);
     if (rows && !rows.querySelector('.r-head')) {   // as a sheet, Wrist settings has a name and a cross of its own
       const x = button('r-x', '\u00d7'); x.setAttribute('aria-label', 'Close'); x.addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
       rows.prepend(make('div', 'r-head', make('b', '', 'Wrist settings'), x));
