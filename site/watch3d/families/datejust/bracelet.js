@@ -133,6 +133,8 @@ export default (size) => {
   // Bars
 
   const bin = () => ({ brushed: [], top: [], side: [], dark: [] });
+  /** Marks brushed metal of the centre row: its wrist side and the pins between its bars (buildBracelet, G). */
+  const inCentre = (g) => { g.userData.centre = true; return g; };
 
   /**
    * One bar of row i (0, 1, 2), its geometry put in `out` by finish. down: the direction [y, z] that is toward the wrist, for
@@ -146,7 +148,7 @@ export default (size) => {
     const crown = open < 0 ? [CROWN_OUTER, 0.02] : open > 0 ? [0.02, CROWN_OUTER] : CROWN_CENTRE;
     const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : hair, b: open > 0 ? bright : hair, crown, nTop: 4, hairGrey: 0.42, uRef, satinUnder: centre ? down : null });
     out[centre ? 'top' : 'brushed'].push(...g.skin);
-    out.brushed.push(...g.under);
+    out.brushed.push(...g.under.map(inCentre));
     // Sides inside a hairline are matt: polished steel seen edge-on mirrors the studio however dark its vertex colour.
     g.polished.forEach((side, k) => {
       const mine = open === (k ? 1 : -1), pos = side.attributes.position, col = side.attributes.color;
@@ -248,7 +250,7 @@ export default (size) => {
     }
     // The pin in the open gap between the centre bars, and a dark sheet through its middle that shuts the slits beside it.
     const yo = P - R - GAP, yc = R + CENTRE_GAP, r0 = at(0), rm = at(P / 2), re = at(yo), strip = (a, b, h) => [[a, -h], [b, -h], [b, h], [a, h]];
-    for (const [y, z] of PINS) out.brushed.push(rod(y, z, PIN_R, r0[1].x0 - BURY, r0[1].x1 + BURY, 0.9));
+    for (const [y, z] of PINS) out.brushed.push(inCentre(rod(y, z, PIN_R, r0[1].x0 - BURY, r0[1].x1 + BURY, 0.9)));
     out.dark.push(prism(strip(R - 0.4, yc + 0.4, 0.05), r0[1].x0 - BURY, r0[1].x1 + BURY));
     // Fillers. A joint's gap is centred on its pin whatever the turn, so they are fixed shapes: a disc about the pin between
     // the rows, a web along the link between them, and a tongue across each outer gap into the next round.
@@ -383,7 +385,8 @@ export default (size) => {
 
   // ---------------------------------------------------------------------------------------------------------------
 
-  function buildBracelet({ M, F, report }) {
+  /** G: the metal of the centre row, on a watch that has its wrist side and pins in that metal too; left out, they are M's. */
+  function buildBracelet({ M, G = M, F, report }) {
     const { halves, failures, summary } = solveBand();
     if (report) {
       report.bracelet = summary;
@@ -412,10 +415,11 @@ export default (size) => {
     group.name = 'bracelet';
     const darkMat = new THREE.MeshStandardMaterial({ color: 0x585858, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
     const finishes = [['brushed', M?.brushedAO, 'brushed steel'], ['top', F?.linkTop, 'polished centre row'], ['side', F?.linkSide, 'polished sides and screws'], ['dark', darkMat, 'joint shadows']];
+    if (G !== M) finishes.push(['centre', G.brushedAO, 'brushed centre row']);
     let tris = 0;
     halves.forEach((L, h) => {
-      const all = bin(), turn = new THREE.Matrix4().makeRotationZ(h * Math.PI);
-      const put = (made, m) => { for (const key of Object.keys(all)) for (const g of made[key]) all[key].push(g.applyMatrix4(m)); };
+      const all = G !== M ? { ...bin(), centre: [] } : bin(), turn = new THREE.Matrix4().makeRotationZ(h * Math.PI);
+      const put = (made, m) => { for (const key of Object.keys(made)) for (const g of made[key]) all[all.centre && g.userData.centre ? 'centre' : key].push(g.applyMatrix4(m)); };
       put(endLinkGeometry(E), turn);
       profs[h].forEach((q, k) => put(linkGeometry(k, q, k < FIRST_SCREW[h] ? 0 : HEAD_SIDE),
         turn.clone().multiply(new THREE.Matrix4().makeTranslation(0, L.pins[k][0], L.pins[k][1])).multiply(new THREE.Matrix4().makeRotationX(L.heading[k]))));
