@@ -7,7 +7,8 @@
 //   D            caseUnderR, caseTop, backR, backEdgeR, backZ, bezelR, lugGap (mm, as in the Ranger's dims.js)
 //   lugTop(y), lugUnder(y)      the lug's height above the middle plane and below it, y mm from the watch's middle
 //   wrist()      { inside, widest }: how deep and how wide the watch's bracelet leaves the wrist, so both fit the same one
-//   own('strapband', 'STRAP', {...})  the figures below, with the watch's own laid over them: width, barY and the ring's
+//   own('strapband', 'STRAP', {...})  the figures below, with the watch's own laid over them: width, barY and the ring's; a buckle of
+//                other proportions gives longer, rim and keeperRim too (fabric-buckle.js)
 //   part(make)   makes a part file once
 //
 // ONE length of cloth, s mm from its folded end:

@@ -33,7 +33,7 @@ export default (size) => {
   // ground: the plain cloth's yarn; bind: the cord round the tail's end; bare: half the width in the middle that the ground
   // leaves to the stripe; seed: of the small unevennesses. stripe: one repeat as read off the picture, each stitch its middle x,
   // middle y, half length, lean, threads, height, colour; a `thick` yarn is thicker and smoother; edge: how far out the
-  // ground's own ends show beside the stripe.
+  // ground's own ends show beside the stripe. A cloth without a stripe has null there, and may have a fleck: many short ends of yarn to a tile.
   const SAND = [188, 148, 97], RED = [188, 17, 24];
   const CLOTHS = {
     green: { ground: [101, 100, 67], bind: [104, 103, 71], bare: 1.5, edge: 1.55, seed: 79950, thick: [RED], stripe: ((s, d) => [ // [R]
@@ -45,6 +45,8 @@ export default (size) => {
       [-1.27, 1.78, 0.36, -0.24, 2, 0.04, d], [1.30, 0.61, 0.60, 0.08, 3, 0.08, d], [1.09, 1.36, 0.25, 0.25, 2, 0.08, d],
       [1.38, 1.90, 0.30, 0.25, 2, 0.06, d], [1.05, 2.92, 0.70, 0.18, 3, 0.09, d],
     ])(SAND, RED) },
+    // Plain black with a grey fleck [R]: on 79363n-0003_band-c.png the cloth is 1 2 2 in the middle, and an eighth of it is short grey ends, 101 101 102 and up.
+    black: { ground: [21, 21, 22], bind: [26, 26, 27], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [150, 150, 151], many: 2300 } },
   };
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -167,8 +169,9 @@ export default (size) => {
       const y = k * pitch + j(0.03);
       S.yarn({ x0: X0 + side * (HW - 0.1 + j(0.10)), y0: y + 0.10 * side, x1: X0 + side * (HW + 0.55), y1: y - 0.10 * side, r: 0.095, z: 0.02, dip: 0.08, col: GREEN, tone: 0.95 + j(0.14), fibres: 1.4, lay: 0.6, phase: R() });
     }
+    if (cloth.fleck) for (let q = 0; q < cloth.fleck.many; q++) put(j(HW), R() * TILE_L, 0.07 + 0.09 * R(), j(1.1), { r: 0.034 + j(0.01), z: 0.16, dip: 0.1, col: cloth.fleck.col, tone: 0.75 + j(0.4), fibres: 1, sq: 2.6 });
     // --- the stripe
-    for (let r = 0; r < 4; r++) {
+    if (stripe) for (let r = 0; r < 4; r++) {
       for (const [x, y, half, lean, n, z, col] of stripe) {
         const red = thick.includes(col);
         stitch(x + j(0.03), y + r * REPEAT + j(0.03), half, lean + j(0.05), n, red ? 0.135 : 0.14, { r: red ? 0.082 : 0.077, z, col, dip: 0.12 });
