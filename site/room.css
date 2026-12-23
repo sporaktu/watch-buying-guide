@@ -125,6 +125,9 @@ html[data-page="home"] .dial-wrap>.watch-opts{position:fixed;z-index:3;inset:var
 html[data-page="home"] .dial-wrap>.watch-opts[hidden]{display:none}
 html[data-page="home"] .watch-opts .wo-body{flex:1 1 auto;padding:0 20px 16px}
 html[data-page="home"] .watch-opts :is(.wo-head,.wo-foot){padding-left:20px}
+/* The page has the reference and the price beside the watch or along the top; what is left for here is what else a choice changed. */
+html[data-page="home"] .dial-wrap>.watch-opts :is(.wo-ref,.wo-name),html[data-page="home"] .dial-wrap>.watch-opts .wo-foot:has(.wo-moved:empty){display:none}
+html:has(.dial-wrap>.watch-opts[aria-busy="true"]) :is(.r-bar-ref>b,.r-said)::after{content:" (changing\2026)";font-weight:400;color:var(--r-muted);opacity:0;animation:wo-late 0s .3s forwards}
 html[data-page="home"] body>.wl{border-width:1px 1px 1px 0;box-shadow:none}
 }
 @media (min-width:1240px) and (min-height:440.02px){html[data-page="home"]{--r-m:48px}.r-low{gap:32px}html[data-page="home"] .r-low .r-gap{margin-left:-32px}}
@@ -160,7 +163,6 @@ html[data-page="home"] .r-low .r-gap{margin-left:-20px}
 .r-link{margin-top:0}
 .r-menu{max-height:calc(100% - var(--r-low));overflow-y:auto}
 html[data-page="home"] .dial-wrap>.watch-opts{padding-right:var(--r-r)}
-html[data-page="home"] .watch-opts :is(.wo-name,.wo-moved){display:none}
 html[data-page="home"] body>.wl{padding-left:var(--r-l)}
 #dialStage>.watch3d-zoom:not(.full){width:var(--r-side);max-width:none}
 #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{box-sizing:border-box;padding-right:var(--r-r)}
@@ -186,7 +188,6 @@ html[data-page="home"] .dial-wrap>.watch-opts{inset:auto 0 0;width:auto;max-widt
 html[data-page="home"] .watch-opts .wo-head{min-height:52px;padding-left:24px}
 html[data-page="home"] .watch-opts .wo-body{padding:0 24px 12px}
 html[data-page="home"] .watch-opts .wo-foot{padding-left:24px;padding-right:24px}
-html[data-page="home"] .watch-opts :is(.wo-name,.wo-moved){display:none}
 html[data-page="home"] body>.wl{border-width:1px 0 0;padding-bottom:var(--r-b)}
 @media (max-height:760px){body>.wl .wl-rail{padding:0}body>.wl .wl-rail button{font-size:9.5px}}
 #dialStage>.watch3d-zoom:not(.full),html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full){position:fixed;inset:auto 0 0;width:auto}

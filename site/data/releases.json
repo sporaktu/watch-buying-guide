@@ -1,5 +1,14 @@
 [
  {
+  "id": 206,
+  "date": "2026-12-22",
+  "title": "The 3D page on phones and tablets is one dark room too",
+  "notes": [
+   "On a phone or an upright tablet, the watch stands over its name. The watch list, Configure and Wrist settings open from the lower edge, and the watch stays in sight above them.",
+   "The reference and the price stand in one place while Configure is open."
+  ]
+ },
+ {
   "id": 205,
   "date": "2026-12-22",
   "title": "The 3D watches have the whole window",
@@ -8,6 +17,16 @@
    "Configure opens at the right edge, the list of watches at the left. Press Escape to close a menu.",
    "The left and right arrow keys go to the previous and next watch; N is night, W the wrist and F full screen, wherever you are on the page.",
    "Phones keep the page they had, for now."
+  ]
+ },
+ {
+  "id": 204,
+  "date": "2026-12-22",
+  "title": "The Tudor Black Bay One 41 looks like steel, not titanium",
+  "notes": [
+   "Its polished case sides, bezel, crown and bracelet were dark grey. They now shine white with hard dark lines, as polished steel does, and the brushed steel is lighter. All twelve versions have it.",
+   "The blue dial is the dark navy of Tudor's own pictures.",
+   "The Black Bay Chrono had the same dull steel and has the new one too. On the Black Bay 58 GMT the side of the case no longer goes black in the display-case light."
   ]
  },
  {
