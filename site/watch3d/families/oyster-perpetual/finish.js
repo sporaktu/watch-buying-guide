@@ -92,6 +92,7 @@ export function makeRoom(renderer, light, w = 128, h = 64) {
  * dark one there, and a face turned from every lamp went black from edge to edge: the flank under the crown 32 of 255, the sides of the links.
  * In the case, and only there, it keeps at least `least` of white, written in GLSL of `to`, the way it mirrors: a dim copy of the room it has in
  * the classic light. What a lamp makes brighter stays. Fades with the case at nightfall; the wrist (its arm is a child of the scene) is lit all round.
+ * Not weighed with the number for green spelled out: kit/wrist.js takes a metal whose shader has that for a greyed one, and warms it by lamplight.
  * A class, because clones must keep it. One that gives a clone an onBeforeCompile of its own calls the clone's first, and adds to its key.
  */
 const SHOP = { value: 0 }, DAY = 1 / 8;   // how far it is on, set by each material just before it is drawn; the room's strength by day in the case (GAIN in kit/display.js)
@@ -106,7 +107,7 @@ class Polished extends THREE.MeshPhysicalMaterial {
     sh.uniforms.shop = SHOP;
     sh.fragmentShader = `uniform float shop;\n${sh.fragmentShader}`.replace('#include <opaque_fragment>', `if (shop > 0.0) {
       vec3 to = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, geometryNormal), viewMatrix);
-      float least = shop * (${this.least}), lit = max(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+      float least = shop * (${this.least}), lit = max(dot(outgoingLight, vec3(0.21, 0.72, 0.07)), 1e-4);
       outgoingLight += diffuseColor.rgb * (pow(lit * lit * lit + least * least * least, 1.0 / 3.0) - lit);
     }
     #include <opaque_fragment>`);
@@ -143,6 +144,9 @@ const GOLDS = { yellow: YELLOW, pink: YELLOW };
 const WORN = { 'steel-yellow': { bezel: 'yellow', crown: 'yellow' } };
 
 export function makeFinish(M, renderer) {
+  // The crown and the flutes of the back: the kit's steel, which mirrors the shared studio. Made first: metals are
+  // drawn in the order they were made, and where the flutes touch the step beside them the last one drawn shows.
+  const fluted = polished(M.polishedAO, LEAST.flutes), backFluted = polished(M.polishedAO, LEAST.backFlutes);
   // The bezel's dome: a wide mirror. Brighter than the kit's steel, because a dome shows mostly the dark floor of the room.
   const bezel = polished(M.polished, LEAST.bezel);
   bezel.color.set(0xe6e8ea); bezel.roughness = 0.04; bezel.envMapIntensity = 1.15;
@@ -164,8 +168,6 @@ export function makeFinish(M, renderer) {
   // The polished sides of the case (side) and of the links and the clasp (sideAO, the kit's twin with shaded corners).
   const tent = makeRoom(renderer, sideLight), side = polished(M.polished, LEAST.side), sideAO = polished(M.polishedAO, LEAST.links);
   for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xf1f2f3); m.roughness = 0.035; }
-  // The crown and the flutes of the back: the kit's steel, which mirrors the shared studio.
-  const fluted = polished(M.polishedAO, LEAST.flutes), backFluted = polished(M.polishedAO, LEAST.backFlutes);
   // The clasp's own steel: polished for its edges and flanks, satin for the faces of the blades.
   const shop = makeRoom(renderer, claspLight), claspEdge = polished(M.polishedAO, LEAST.side), claspBlade = M.satin.clone();
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
