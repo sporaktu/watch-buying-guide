@@ -9,6 +9,33 @@
   ]
  },
  {
+  "id": 187,
+  "date": "2026-12-22",
+  "title": "Some 3D watches open faster the second time",
+  "notes": [
+   "The GMT-Master II's bezel and four of the straps are kept in your browser once they are drawn, so your next visit does not draw them again."
+  ]
+ },
+ {
+  "id": 176,
+  "date": "2026-12-22",
+  "title": "Nothing cut off on scaled and zoomed screens",
+  "notes": [
+   "On a screen set to 125, 150 or 175 per cent, or with the browser zoomed in, the 3D watch now takes the height that is left, so its buttons stay in sight under it, on the wrist too.",
+   "Configure opens beside the watch at those sizes, no taller than the window.",
+   "The bar over a comparison keeps its Close button in the window, and the buttons in the overlay's panel fit their words."
+  ]
+ },
+ {
+  "id": 186,
+  "date": "2026-12-22",
+  "title": "3D watches stay on your device when the site is updated",
+  "notes": [
+   "After an update, only the 3D files that changed are downloaded again.",
+   "A watch you have opened before also opens offline after an update."
+  ]
+ },
+ {
   "id": 190,
   "date": "2026-12-22",
   "title": "Pages appear sooner on a slow connection",
