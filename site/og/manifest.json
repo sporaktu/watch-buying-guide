@@ -13,8 +13,8 @@
    "sha": "6153d2f6c813d822"
   },
   "explorer": {
-   "input": "56f85a180b16b535",
-   "sha": "222ad85323105c02"
+   "input": "ec82d60cc6718d2f",
+   "sha": "a2b34c116afdf6a4"
   },
   "black-bay-chrono": {
    "input": "dc7dea615c06b470",
@@ -287,6 +287,10 @@
   "yacht-master-42-226627": {
    "input": "2b7c2f0415ece30b",
    "sha": "59da0646ae361f73"
+  },
+  "explorer-40-224270": {
+   "input": "195ba1a363b02692",
+   "sha": "cdbddd7a6be0992e"
   },
   "tudor-royal-36": {
    "input": "fca6ea216713be8f",

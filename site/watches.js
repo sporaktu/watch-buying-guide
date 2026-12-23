@@ -36,6 +36,10 @@ window.WBMFamilies = [
     { watch: 'tudor-royal-36', name: '36 mm' },
     { watch: 'tudor-royal-30', name: '30 mm' },
   ] },
+  { id: 'rolex-explorer', name: 'Rolex Explorer', sizes: [
+    { watch: 'explorer', name: '36 mm' },
+    { watch: 'explorer-40-224270', name: '40 mm' },
+  ] },
   { id: 'rolex-yacht-master', name: 'Rolex Yacht-Master', sizes: [
     { watch: 'yacht-master', name: '40 mm' },
     { watch: 'yacht-master-37-268622', name: '37 mm' },
@@ -52,7 +56,8 @@ window.WBMBrands = ['Audemars Piguet', 'Glashütte Original', 'Grand Seiko', 'St
 window.WBMWatches = [
   { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer', builtBy: 'Claude Fable 5.2' },
   { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II', builtBy: 'Claude Fable 5.2' },
-  { face: 'Expedition 3-6-9', id: 'explorer', name: 'Rolex Explorer', builtBy: 'Claude Fable 5.2' },
+  { face: 'Expedition 3-6-9', id: 'explorer', name: 'Rolex Explorer 36', builtBy: 'Claude Opus 5.6' },
+  { face: 'Expedition 3-6-9, broad hour marks', id: 'explorer-40-224270', name: 'Rolex Explorer 40', builtBy: 'Claude Opus 5.6' },
   { face: 'Turquoise chronograph', id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue', builtBy: 'Claude Fable 5.2' },
   { face: 'Silver Portugieser', id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph', builtBy: 'Claude Fable 5.2' },
   { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40', builtBy: 'Claude Fable 5.2' },
