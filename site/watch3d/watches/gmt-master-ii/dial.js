@@ -6,7 +6,7 @@ import { TAU, lathe, bevelPlate, roundPoly, insetPoly, merge, xform } from '../.
 import { DEG, polar, letters, arcLetters, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
 import { coronetShapes, drawCoronet } from './coronet.js';
-import { cloneOf } from './metals.js';
+import { twin } from '../../families/datejust/finish.js';
 import { METALS, crownSide } from './models.js';
 import { DATE_SEEN, GREEN, dateBevel, dateBevelHole, dateFrame, dateFrameHole, paintTigerIron, tigerIronMaterial, tigerIronSurface } from './stone.js';
 
@@ -445,7 +445,7 @@ export function buildDial({ M, G = M, renderer, report, model }) {
   group.add(date.group);
 
   // rehaut: a bright polished cone, a touch bowed so its reflection turns across the width, engraved all round
-  const steel = cloneOf(M.polished);
+  const steel = twin(M.polished);
   steel.name = 'rehaut';
   steel.map = map; steel.roughnessMap = surf; steel.roughness = 1; steel.bumpMap = surf; steel.bumpScale = 0.05;
   const tent = tentMap(renderer);

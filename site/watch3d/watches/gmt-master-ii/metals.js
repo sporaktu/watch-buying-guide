@@ -7,20 +7,12 @@
 //     G  the same in the second metal: gold on a two-tone watch, otherwise the very same object as M
 //     F  what the shared Oyster parts ask for by name (oyster.js, oyster-clasp.js): made when a version on that bracelet is first asked for
 //   metals.shared  every material made here, which the parts use together: it is not freed with a part
-import { calm, golden } from '../../families/datejust/finish.js';
+import { calm, golden, twin } from '../../families/datejust/finish.js';
 import { makeRooms } from '../../families/datejust/rooms.js';
 import { METALS } from './models.js';
 
 // The kit's materials that are metal on this watch.
 const STEEL = ['polished', 'polishedAO', 'brushed', 'brushedAO', 'satin', 'rhodium'];
-
-/** A copy of a material with the shader code written into it, which three.js's clone() leaves out. */
-export function cloneOf(from) {
-  const m = from.clone();
-  if (Object.hasOwn(from, 'onBeforeCompile')) m.onBeforeCompile = from.onBeforeCompile;
-  if (Object.hasOwn(from, 'customProgramCacheKey')) m.customProgramCacheKey = from.customProgramCacheKey;
-  return m;
-}
 
 /**
  * Polished links that the display case does not turn black. The case takes their own room away and brings one that is nearly black
@@ -62,7 +54,7 @@ export function makeMetals(M, renderer) {
   const inMetal = (metal) => {
     if (!sets.has(metal)) {
       const set = Object.create(M);
-      for (const key of STEEL) { set[key] = golden(cloneOf(M[key]), metal); shared.add(set[key]); }
+      for (const key of STEEL) { set[key] = golden(twin(M[key]), metal); shared.add(set[key]); }
       sets.set(metal, set);
     }
     return sets.get(metal);
@@ -73,7 +65,7 @@ export function makeMetals(M, renderer) {
     if (!oyster.has(metal)) {
       rooms = rooms || makeRooms(renderer);
       const make = (base, room, roughness, color, cut) => {
-        const m = Object.assign(cloneOf(base), { envMap: rooms[room], envMapIntensity: 1, roughness });
+        const m = Object.assign(twin(base), { envMap: rooms[room], envMapIntensity: 1, roughness });
         m.color.set(color);
         if (cut) calm(m, cut);
         litInCase(m);
