@@ -35,7 +35,7 @@ const SITE = path.join(ROOT, 'site');
 const OG_DIR = path.join(SITE, 'og');
 const MANIFEST_PATH = path.join(OG_DIR, 'manifest.json');
 const SITE_URL = 'https://sporaktu.github.io/watch-buying-guide/';
-const SITE_NAME = 'Watch Brand Map';
+const SITE_NAME = "Gray's watch box";
 const CARD_W = 1200, CARD_H = 630;
 const CARD_VERSION = 'v1';
 
@@ -316,7 +316,7 @@ function buildPages(data) {
       ? `${b.name} — 3D render of the ${b.previewWatch.shareName}`
       : b.previewKind === 'pick'
         ? `${b.name} — featured pick ${b.previewPick.model}`
-        : `${b.name} — ratings and position on the Watch Brand Map`;
+        : `${b.name} — ratings and position on the brand map`;
     files.set(`brand/${b.slug}/index.html`, between(titled(brandShell, b.name, desc), 'og', `<!-- og:start -->\n${ogTags({
       title: b.name,
       description: desc,
@@ -339,13 +339,14 @@ function inputHashes(data) {
   const { watches, brands, tierBands } = data;
   const mapPayload = {
     v: CARD_VERSION,
+    site: SITE_NAME,
     brands: brands.map((b) => [b.name, b.cost && Math.round(b.cost), b.open, b.des, b.value, b.skip, b.worth, b.picks.length > 0, b.steel ? b.steel.level : '']),
     tiers: tierBands.map((t) => [t.name, t.band]),
   };
   const out = {
     map: sha(JSON.stringify(mapPayload)),
-    benchmarks: sha(JSON.stringify({ v: CARD_VERSION, line: BENCH_LINE, watch: BENCH_WATCH })),
-    pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, big: c.big, line: c.line,
+    benchmarks: sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, line: BENCH_LINE, watch: BENCH_WATCH })),
+    pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, big: c.big, line: c.line,
       ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES } }[id] || {}) }))])),
     watches: {},
     brands: {},
@@ -359,7 +360,7 @@ function inputHashes(data) {
       ? { img: b.previewPick.img, model: b.previewPick.model, price: b.previewPick.price, file: sha(readFileSync(path.join(SITE, 'img', `${b.previewPick.img}.webp`))) }
       : null;
     out.brands[b.slug] = sha(JSON.stringify({
-      v: CARD_VERSION, ...(b.open ? { label: 'from' } : {}), kind: b.previewKind, name: b.name, country: b.country, knownFor: b.knownFor,
+      v: CARD_VERSION, site: SITE_NAME, ...(b.open ? { label: 'from' } : {}), kind: b.previewKind, name: b.name, country: b.country, knownFor: b.knownFor,
       priceText: b.priceText, known: b.known, value: b.value, cred: b.cred, cool: b.cool,
       des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip,
       unusual: b.unusual, micro: b.micro, steel: b.steel ? b.steel.level : '', pickCount: b.picks.length,
@@ -539,8 +540,8 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:'Jost','Futura','Avenir Next',system-ui,sans-serif;background:#e7e7e2">
   <rect x="0" y="0" width="${W}" height="${H}" fill="#e7e7e2"/>
   <rect x="18" y="18" width="${W - 36}" height="${H - 36}" fill="#fbfbf8" stroke="#18181a" stroke-width="1.5"/>
-  <text x="42" y="54" font-size="28" font-weight="500" fill="#18181a" letter-spacing="-0.02em">Watch brand map</text>
-  <text x="278" y="54" font-size="15.5" fill="#5d5d59">${brands.length} brands · ${picks.length} picks · cost vs desirability</text>
+  <text x="42" y="54" font-size="28" font-weight="500" fill="#18181a" letter-spacing="-0.02em">Brand map</text>
+  <text x="194" y="54" font-size="15.5" fill="#5d5d59">${brands.length} brands · ${picks.length} picks · cost vs desirability · ${esc(SITE_NAME)}</text>
   <text x="844" y="54" text-anchor="end" font-size="12.5" fill="#5d5d59">Value:</text>
   ${swatches}
   <circle cx="1018" cy="50" r="6.5" fill="#4365ba" stroke="#f0b90b" stroke-width="2.6"/>
@@ -681,7 +682,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
         <div class="photo"><img src="${fontBaseUrl}img/${p.img}.webp" alt=""></div>
         <div class="body">
           <div>
-            <p class="eyebrow">Watch Brand Map</p>
+            <p class="eyebrow">${esc(SITE_NAME)}</p>
             <div class="tags">${tagsHtml(b)}</div>
             <h1>${esc(b.name)}</h1>
             <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
@@ -701,7 +702,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
     <div class="frame card-plain">
       <div class="body">
         <div>
-          <p class="eyebrow">Watch Brand Map</p>
+          <p class="eyebrow">${esc(SITE_NAME)}</p>
           <div class="tags">${tagsHtml(b)}</div>
           <h1>${esc(b.name)}</h1>
           <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
