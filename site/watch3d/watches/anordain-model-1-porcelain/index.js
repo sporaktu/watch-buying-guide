@@ -28,4 +28,4 @@ const look = {
 };
 
 /** frozen: the time is pinned for a screenshot. model: the version to wear, one of models (the first by default). */
-export const build = (given) => assemble({ D: makeDims(MEDIUM), look, models, dial: ['dial', () => import('./dial.js'), 'buildDial'] }, given);
+export const build = (given) => assemble({ id: about.id, D: makeDims(MEDIUM), look, models, dial: ['dial', () => import('./dial.js'), 'buildDial'] }, given);

@@ -4,7 +4,8 @@
 // and back, and the colour is what the glass on that way lets through.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, rng } from '../../kit/geo.js';
-import { makeEnamel, slopes, waveMap } from '../anordain-model-1-porcelain/enamel.js';
+import { makeEnamel, moundData, moundTex, slopes, waveData } from '../anordain-model-1-porcelain/enamel.js';
+import { kept } from '../../kit/kept.js';
 import { paintPlum } from './plum-print.js';
 
 // NOT IN DIMS, [E] from DSC07649.webp (the loose dial) and the page's front picture: the disc's edge and how its rim rounds off
@@ -37,20 +38,28 @@ function hammered(size, mm) {
     }
     out[o] = half(sx / sum); out[o + 1] = half(sy / sum); out[o + 2] = half(up / sum); out[o + 3] = half(1);
   }
-  return slopes(out, size);
+  return out;
 }
 
 export async function buildDial({ D, F, frozen, report }) {
-  const group = new THREE.Group(), art = document.createElement('canvas');
-  art.width = art.height = 4096;
+  const group = new THREE.Group();
   const began = performance.now();
-  paintPlum(art, REACH);
+  const [art, moundPic, peelPic, reliefPic] = await kept('anordain-model-1-plum-fume', 'dial', [], () => {
+    const c = document.createElement('canvas'); c.width = c.height = 4096;
+    paintPlum(c, REACH);
+    return [
+      c,
+      moundData(c, 2 * REACH, 0.03),
+      { data: waveData(256, 11, [[1, 3, 0.002], [6, 14, 0.0018]]), width: 256, height: 256 },
+      { data: hammered(1024, 13), width: 1024, height: 1024 },
+    ];
+  });
   const top = (r) => D.dialTop - DROP * Math.pow(Math.max(0, r - FALL) / (EDGE - FALL), 2);
   const enamel = makeEnamel({
     R: EDGE, hole: D.centreHole, top, thick: [MIDDLE, 0.5 * (RIM - MIDDLE), 0.5 * (RIM - MIDDLE)], absorb: GARNET,
-    base: { color: FIRST, metal: true, roughness: 0.17, relief: hammered(1024, 13), reliefMm: 13, reliefUp: 1 },
-    peel: { texture: waveMap(256, 11, [[1, 3, 0.002], [6, 14, 0.0018]]), mm: 11, amount: 1 },
-    coat: 0.8, studio: 0.18, art, artR: REACH, print: { color: 0xcdb083, metal: 0.55, roughness: 0.46, coat: 0.35, height: 0.045, edge: 0.03, shade: 0.75 },
+    base: { color: FIRST, metal: true, roughness: 0.17, relief: slopes(reliefPic.data, reliefPic.width), reliefMm: 13, reliefUp: 1 },
+    peel: { texture: slopes(peelPic.data, peelPic.width), mm: 11, amount: 1 },
+    coat: 0.8, studio: 0.18, art, mound: moundTex(moundPic.data, moundPic.width), artR: REACH, print: { color: 0xcdb083, metal: 0.55, roughness: 0.46, coat: 0.35, height: 0.045, edge: 0.03, shade: 0.75 },
   });
   const low = top(EDGE), silver = new THREE.MeshPhysicalMaterial({ color: 0xd8d6d2, metalness: 1, roughness: 0.3 });
   const disc = new THREE.Mesh(lathe([[[D.centreHole, D.moveTop], [EDGE, D.moveTop]], [[EDGE, D.moveTop], [EDGE, low]], [[D.centreHole, top(D.centreHole)], [D.centreHole, D.moveTop]]], { segs: 128 }), silver);
