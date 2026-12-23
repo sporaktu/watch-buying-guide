@@ -8,7 +8,7 @@
 // anything has changed. The stage's buttons are drawn from its own table of controls (handle.controls).
 import { makeList } from './watch-list.js';
 
-export const ROOM = '(min-width:860px) and (min-height:440.02px)';
+export const ROOM = '(min-width:860px) and (min-height:440.02px) and (scripting:enabled)';   // a browser too old to know the last part (Safari before 17) keeps the page of style.css, in both files
 const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side']];
 const LEAST = 280;   // px: with less than this beside the watch, an open Configure takes the name's place
 
