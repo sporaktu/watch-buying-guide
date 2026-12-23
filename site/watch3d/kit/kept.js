@@ -25,12 +25,22 @@ const open = () => (opened ||= new Promise((yes, no) => {
 const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const opaque = (d) => { for (let i = 3; i < d.length; i += 4) if (d[i] !== 255) return false; return true; };
 
+const through = async (blob, stream) => new Response(blob.stream().pipeThrough(stream)).arrayBuffer();
+/** Plain numbers, made small where the browser can (Safari from 16.4). */
+async function small(d) {
+  const type = d.constructor.name;
+  if (!globalThis.CompressionStream) return { type, plain: d.slice(), size: d.byteLength };
+  const zip = new Blob([await through(new Blob([d]), new CompressionStream('gzip'))]);
+  return { type, zip, size: zip.size };
+}
+const TYPES = { Uint8Array, Uint8ClampedArray, Float32Array, Uint16Array, Int16Array, Float64Array };
+const full = async ({ type, plain, zip }) => plain || new TYPES[type](await through(zip, new DecompressionStream('gzip')));
+
 /** A picture as it is stored: a PNG if nothing in it is see-through (a canvas would change the colours under those), else its bytes. */
 async function pack(p) {
   const canvas = !p.data, w = p.width, h = p.height;
   const d = canvas ? p.getContext('2d').getImageData(0, 0, w, h).data : p.data;
-  if (d.length !== w * h * 4 || !(d instanceof Uint8Array || d instanceof Uint8ClampedArray)) return { canvas, w, h, raw: d.slice(), size: d.byteLength };
-  if (!opaque(d)) return { canvas, w, h, raw: d.slice(), size: d.byteLength };
+  if (d.length !== w * h * 4 || !(d instanceof Uint8Array || d instanceof Uint8ClampedArray) || !opaque(d)) { const raw = await small(d); return { canvas, w, h, raw, size: raw.size }; }
   let c = p;
   if (!canvas) { const [k, x] = canvasOf(w, h); x.putImageData(new ImageData(new Uint8ClampedArray(d.buffer, d.byteOffset, d.length), w, h), 0, 0); c = k; }
   const png = await new Promise((yes) => c.toBlob(yes, 'image/png'));
@@ -39,9 +49,9 @@ async function pack(p) {
 }
 
 async function unpack({ canvas, w, h, png, raw, clamped }) {
-  if (raw && !canvas) return { data: raw, width: w, height: h };
+  if (raw && !canvas) return { data: await full(raw), width: w, height: h };
   const [c, x] = canvasOf(w, h);
-  if (raw) x.putImageData(new ImageData(raw, w, h), 0, 0);
+  if (raw) x.putImageData(new ImageData(await full(raw), w, h), 0, 0);
   else { const m = await createImageBitmap(png, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); x.drawImage(m, 0, 0); m.close(); }
   if (canvas) return c;
   const d = x.getImageData(0, 0, w, h).data;
@@ -80,8 +90,9 @@ export async function kept(watch, name, given, draw) {
   } catch (err) { console.warn(`${id}: not read back, so drawn again.`, err); }
   const list = await draw();
   // Packed and written once the page is at rest, one at a time, so that this visit does not wait for it.
+  const todo = [...list];
   writing = writing.then(idle).then(async () => {
-    const packed = []; for (const p of list) packed.push(await pack(p));
+    const packed = []; while (todo.length) packed.push(await pack(todo.shift()));   // each let go as soon as it is packed
     const size = packed.reduce((q, p) => q + p.size, 0);
     if (size > MOST / 2) return;
     const db = await open(); await makeRoom(db, id, key, size);
