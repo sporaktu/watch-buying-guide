@@ -1567,6 +1567,8 @@ export async function mount(container, options = {}) {
     function pageFrame() {
       const f = typeof options.frame === 'function' ? options.frame() : null;
       if (!f || !(f.w > 0 && f.h > 0)) return null;
+      // A frame of another window than the canvas is of yet: a sliver of it would send the camera to its limit, and it would not come all the way back.
+      if (f.x + f.w > width * 1.25 || f.y + f.h > height * 1.25) return null;
       const x = Math.max(0, Math.min(width - 1, f.x)), y = Math.max(0, Math.min(height - 1, f.y));
       return { x, y, w: Math.max(1, Math.min(width - x, f.w)), h: Math.max(1, Math.min(height - y, f.h)) };
     }
@@ -2159,7 +2161,7 @@ export async function mount(container, options = {}) {
       /** A key pressed elsewhere in the page, done as if the watch had the focus. */
       key: (ev) => onKey(ev, true),
       /** The page's frame (options.frame) has changed: the watch is framed in it anew. */
-      reframe: () => { if (!disposed && reframe() && ready && !raf) redraw(); },
+      reframe: () => { if (!disposed && (resize() || reframe()) && ready && !raf) redraw(); },   // the size first: the page may hear of a new window before the stage does
       get night() { return night.on; },
       setNight,
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
