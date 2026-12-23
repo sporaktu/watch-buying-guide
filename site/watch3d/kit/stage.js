@@ -264,7 +264,7 @@ export function freeGroup(group, shared, own) {
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
  *        wrist: true, or the wrist's size in mm (130 to 230; 125 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
- *                stop to open at, 'wearer', 'far', 'above' or 'side'
+ *                stop to open at, 'wearer', 'far', 'above', 'side', 'hand' or 'handback'
  *        onWrist: called with { on, mm, stop, arm, skin, ring } when the reader goes in or out of that view, or changes any of them
  *        wristLook: { arm, skin, ring }, which arm (m or f), its skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left
  *                out, what this device last had
@@ -743,6 +743,7 @@ export async function mount(container, options = {}) {
     }
     function placeAt(v, instant, name) {
       if (!v || disposed) return false;
+      if (worn && name && wrist.cuts(name)) { instant = true; keepOut.makeEmpty(); measured = false; again(); }   // off the wrist into the hand, or back: no way between
       const dir = new THREE.Vector3(...v.dir).normalize();
       const target = new THREE.Vector3(...v.target);
       const pos = target.clone().addScaledVector(dir, v.dist * fit);
@@ -760,6 +761,12 @@ export async function mount(container, options = {}) {
         if (worn) wrist.pose(home.name, 0);
       }
       return true;
+    }
+    /** The picture once more when all that is new in it can be drawn: the first frame after the hand comes in leaves out what is not ready. */
+    async function again() {
+      const until = performance.now() + 5000;
+      do await new Promise(done => setTimeout(done, 40)); while (!disposed && performance.now() < until && !renderer.info.programs.every(p => p.isReady()));
+      if (!disposed && worn && ready && !raf) redraw();
     }
     /** Which way is up for the camera and for a drag: 12 o'clock, but the room's own up at some stops on the wrist. */
     function upright(u) {
@@ -2127,7 +2134,7 @@ export async function mount(container, options = {}) {
         if (full.saved) full.saved.watch = null;   // leaving full screen then has no camera to go back to
         flight = null; night.adopt(null); display.bare();
         worn = on;
-        if (on) wrist.open(current && current.group); else wrist.close();
+        if (on) wrist.open(current && current.group, stop || 'wearer'); else wrist.close();
         controls.maxDistance = on ? wrist.far : FARTHEST; controls.minDistance = NEAREST;   // guard() sets the wrist's own
         views = on ? wrist.views : current ? viewsOf(current.about) : VIEWS;
         keepOut.makeEmpty(); measured = false;

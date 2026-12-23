@@ -13,7 +13,7 @@ const POSE = {
   ring: { bend: [18, 47, 65], lean: 6.5, sink: 1.2 },
   little: { bend: [20, 47, 64], lean: 11.5, sink: 3.4 },
 };
-const THUMB = { line: [[31, -21, -7], [70, -50, -20], [96.5, -64, -34], [122.8, -72.5, -47]], up: [-0.1, -0.9, 0.35] };
+const THUMB = { line: [[31, -21, -7], [64, -55, -19], [80.5, -81, -29.5], [98.5, -104.5, -37]], up: [-0.5, -0.55, 0.67] };
 // Open, the pad of each bone stands out between two folds, which are broader and softer than in a bent finger. The palm's side of FINGER.
 const PADS = [[-0.6, 4], [-0.28, 5], [-0.08, 8], [0.12, 10.2], [0.4, 10.6], [0.6, 11.3], [0.82, 10.6], [1, 8.8], [1.2, 9.7], [1.46, 10.4], [1.78, 9.4], [2, 7.9], [2.2, 8.9], [2.5, 9.6], [2.8, 8.9], [3, 7.8]];
 
@@ -97,6 +97,43 @@ export function open(form) {
   const { digits, finger } = form.hand, padded = (u) => { let i = 0; while (i < PADS.length - 2 && u > PADS[i + 1][0]) i++; const [a, p] = PADS[i], [b, q] = PADS[i + 1]; return p + (q - p) * clamp((u - a) / (b - a), 0, 1); };
   const at = [...new Set([...finger.map((r) => r[0]), ...PADS.map((r) => r[0])])].sort((a, b) => a - b), row = (u) => { let i = 0; while (i < finger.length - 2 && u > finger[i + 1][0]) i++; const a = finger[i], b = finger[i + 1], t = clamp((u - a[0]) / (b[0] - a[0]), 0, 1); return a.map((q, k) => q + (b[k] - q) * t); };
   return { ...form, skin: palmSkin, tuck: [3.4, 1.6], grid: { ...form.grid, step: form.grid.step * 0.84, cell: form.grid.cell * 0.84 }, hand: { ...form.hand, folds: [0.62, 1.9],
-    finger: at.map((u) => { const [, wide, over] = row(u); return [u, wide, over, padded(u)]; }),
+    finger: at.map((u) => { const [, wide, over] = row(u), slim = 1 - 0.13 * ease(0.7, 2.7, u); return [u, wide * slim, over * slim, padded(u) * slim]; }),
     digits: digits.map((d) => { if (d.thumb) return { ...d, ...THUMB }; const { sink = 0, ...p } = POSE[d.name]; return { ...d, ...p, soft: 2.5, start: [d.start[0], d.start[1], d.start[2] - sink] }; }) } };
+}
+
+// ---- The palm's skin: a map laid flat over the hand, SIZE mm square from x0 and y0.
+export const PALM = { x0: 0, y0: -80, size: 150 };
+// The finer lines: how strongly each shows, and where it runs. They cross the hollow and the pads between the folds.
+const FINE = [
+  [0.6, [[56, 4], [70, 6], [86, 8], [100, 10]]], [0.45, [[62, 14], [76, 20], [92, 24]]], [0.4, [[90, -24], [84, -14], [76, -8]]], [0.42, [[104, -30], [106, -22], [105, -14]]], [0.36, [[48, 18], [60, 24], [72, 34]]],
+  [0.4, [[60, -8], [68, 4], [70, 14]]], [0.34, [[88, 2], [96, -4], [104, -8]]], [0.3, [[112, 4], [104, 6], [96, 4]]], [0.36, [[80, 30], [90, 34], [98, 38]]], [0.3, [[44, 8], [52, 16], [56, 28]]], [0.3, [[72, -40], [66, -30], [58, -22]]], [0.26, [[80, -44], [74, -32], [66, -22]]], [0.26, [[58, -46], [54, -34], [48, -24]]], [0.24, [[88, -42], [84, -32], [78, -24]]],
+];
+// The lines where it bends: across the wrist, and at the root of each finger. How strong, how wide, where.
+const BENDS = [
+  [0.28, 0.45, [[13, -31], [17, -18], [18.5, -4], [17, 12], [13, 28]]], [0.2, 0.4, [[21, -27], [24.5, -14], [25.5, -2], [23, 12], [19, 26]]],
+  [0.44, 0.38, [[120, -39], [123, -33], [124.5, -26], [124, -19]]], [0.44, 0.38, [[127.5, -17], [130, -11], [130, -4], [127, 2]]], [0.44, 0.38, [[124, 4], [124.5, 11], [122, 18], [118.5, 22]]], [0.44, 0.38, [[111.5, 23], [110, 30], [106.5, 36], [101, 41]]],
+  [0.24, 0.32, [[116, -36], [119, -28], [119.5, -20]]], [0.26, 0.32, [[124, -15], [126, -8], [124.5, 0]]], [0.24, 0.32, [[119.5, 6], [119, 13], [116, 20]]],
+];
+/** { data, w, h }: RGBA bytes: the slope of the skin along x and y; how pink it is (0.35 as elsewhere); how much blood shows in a line. */
+export function palmMap(rand) {
+  const N = 512, mm = PALM.size / N, high = new Float32Array(N * N), pink = new Float32Array(N * N), red = new Float32Array(N * N);
+  const dab = (map, x, y, r, v) => { const cx = (x - PALM.x0) / mm, cy = (y - PALM.y0) / mm, n = Math.ceil(3 * r / mm); for (let j = max(0, floor(cy) - n); j <= min(N - 1, floor(cy) + n); j++) for (let i = max(0, floor(cx) - n); i <= min(N - 1, floor(cx) + n); i++) map[j * N + i] += v * exp(-0.5 * ((i - cx) ** 2 + (j - cy) ** 2) * mm * mm / r / r); };
+  const wander = (step) => { const p = Array.from({ length: 200 }, rand); return (s) => { const i = floor(s / step), t = s / step - i, k = t * t * (3 - 2 * t); return p[i % 200] + (p[(i + 1) % 200] - p[i % 200]) * k - 0.5; }; };
+  const line = (points, v, r, sway, blood) => {
+    const l = through(points, 24), bow = wander(5), side = wander(2.2), deep = wander(6); let along = 0;
+    for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], d = hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / (r * 0.5)), t = i / l.length, end = ease(0, 0.14, t) * (1 - ease(0.7, 1, t)), nx = -(b[1] - a[1]) / (d || 1), ny = (b[0] - a[0]) / (d || 1);
+      for (let k = 0; k < n; k++) { const f = k / n, s = along + d * f, o = sway * (bow(s) + 0.4 * side(s)), x = a[0] + (b[0] - a[0]) * f + nx * o, y = a[1] + (b[1] - a[1]) * f + ny * o, w = end * (0.75 + 0.7 * deep(s)); dab(high, x, y, r, -v * w * 0.36); dab(red, x, y, r * 1.5, blood * w * 0.17); }
+      along += d; }
+  };
+  for (const [deep, points] of FOLDS) { line(points, 0.4 * deep, 0.42, 0.7, 0.85); line(points.map(([x, y], i) => [x + 1.1 + 0.6 * (i % 2), y + 0.9]), 0.12, 0.24, 1.2, 0.3); }
+  for (const [v, r, points] of BENDS) line(points, v, r, 0.5, 1.5 * v);
+  for (const [v, points] of FINE) line(points, 0.11 * v, 0.28, 2.2, 0.34 * v);
+  // fine short lines all over, most of them across the hand
+  for (let i = 0; i < 150; i++) { const x = 34 + rand() * 90, y = -58 + rand() * 98, a = (y < -18 ? 0.9 : 1.5) + (rand() + rand() - 1) * 1.1, l = 3 + rand() * 7; line([[x, y], [x + Math.cos(a) * l / 2 + rand() - 0.5, y + Math.sin(a) * l / 2 + rand() - 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], 0.016 + 0.018 * rand(), 0.22, 0.6, 0.05 + 0.06 * rand()); }
+  // the heel, the ball of the thumb and the pads are red, the hollow is pale and a little yellow; blotches over all of it
+  for (const [x, y, r, v] of [[52, 30, 13, 0.34], [70, 34, 12, 0.3], [88, 36, 10, 0.24], [54, -40, 13, 0.24], [72, -46, 11, 0.24], [112, -18, 7, 0.26], [116, 3, 7, 0.26], [110, 23, 7, 0.28], [104, 36, 7, 0.26], [110, -34, 8, 0.18], [82, -2, 15, -0.2], [66, -4, 11, -0.12]]) dab(pink, x, y, r, v);
+  for (let i = 0; i < 420; i++) dab(pink, PALM.x0 + rand() * PALM.size, PALM.y0 + rand() * PALM.size, 1.6 + rand() * rand() * 7, (rand() - 0.5) * 0.26);
+  const data = new Uint8Array(4 * N * N), byte = (v) => max(0, min(255, Math.round(v * 255))), at = (x, y) => high[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = 4 * (j * N + i), edge = min(i, j, N - 1 - i, N - 1 - j) < 2 ? 0 : 1; data[o] = byte(0.50196 + edge * (at(i + 1, j) - at(i - 1, j)) / (2 * mm) / 2); data[o + 1] = byte(0.50196 + edge * (at(i, j + 1) - at(i, j - 1)) / (2 * mm) / 2); data[o + 2] = byte(0.35 + edge * pink[j * N + i] * 0.5); data[o + 3] = byte(edge * min(1, red[j * N + i])); }
+  return { data, w: N, h: N };
 }

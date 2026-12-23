@@ -172,7 +172,7 @@ export function makeArm(form) {
 
   // form.skin: another hand on this arm (the open one, wrist-open.js), made from the same parts. It takes over where the hand begins. tuck: how
   // deep a finger's root and the hand must lie in one another before what is out of sight there is left out.
-  const other = form.skin && form.skin({ limb, section, digits, cords, cone, ball, melt, ease, bell, clamp }), tuck = form.tuck || [1.6, 0.7];
+  const other = form.skin && form.skin({ limb, section, digits, palm, cone, ball, melt }), tuck = form.tuck || [1.6, 0.7];
   /** The distance to the skin of the arm and hand, without the fingers and thumb, which are surfaces of their own. */
   function skinAt(x, y, z) {
     if (other && x > 24) return other(x, y, z);
@@ -283,7 +283,7 @@ export function makeArm(form) {
     for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [index[i], index[i + 1], index[i + 2]]; if (!(sunk[a] && sunk[b] && sunk[c])) to.index.push(a, b, c); }
     upper(to, face);
     const own = pos.length / 3, from = to.index.length; const banded = [0, 0];
-    for (const f of digits) { if (f.band !== null) banded[0] = pos.length / 3; sweep(f, skinAt, to); if (f.band !== null) banded[1] = pos.length / 3; }
+    const ranges = digits.map((f) => { const a = pos.length / 3; if (f.band !== null) banded[0] = a; sweep(f, skinAt, to); if (f.band !== null) banded[1] = pos.length / 3; return [a, pos.length / 3]; });
     const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -tuck[1] ? 1 : 0; }
     const roots = to.index.splice(from); for (let i = 0; i < roots.length; i += 3) { const [a, b, c] = [roots[i], roots[i + 1], roots[i + 2]]; if (!(under[a - own] && under[b - own] && under[c - own])) to.index.push(a, b, c); }
     const n = pos.length / 3, position = new Float32Array(pos), normal = new Float32Array(nor), open = new Float32Array(n);
@@ -294,7 +294,7 @@ export function makeArm(form) {
       if (x < B0) { const p = [x, y, z], g = [gx, gy, gz]; bend(p, g); position.set(p, 3 * i); normal.set(g, 3 * i); }
       if (k !== 1) for (let j = 0; j < 3; j++) position[3 * i + j] *= k;
     }
-    return { position, normal, finger: new Float32Array(fin), open, index: new Uint32Array(to.index), banded };
+    return { position, normal, finger: new Float32Array(fin), open, index: new Uint32Array(to.index), banded, ranges };
   }
 
   /** The finger that wears the band as it is without one: position, normal, finger and open for the corners from banded[0] to
@@ -304,6 +304,13 @@ export function makeArm(form) {
     const { pos: p, nor: g } = to, open = new Float32Array(p.length / 3);
     for (let i = 0; i < open.length; i++) open[i] = openAt(p[3 * i], p[3 * i + 1], p[3 * i + 2], g[3 * i], g[3 * i + 1], g[3 * i + 2]);
     return { position: new Float32Array(p), normal: new Float32Array(g), finger: new Float32Array(to.fin), open };
+  }
+
+  /** The digits again, bent otherwise: list as form.hand.digits. For each: position, normal and finger for its own corners of the mesh
+   *  (ranges), whose triangles stay; and where the ring is then. bare: without what a band does to its finger. */
+  function rebent(list, bare) {
+    const now = makeHand({ ...form.hand, digits: list });
+    return { digits: now.digits, ring: now.ring, corners: now.digits.map((f, i) => { if (list[i] === form.hand.digits[i]) return null; const to = { pos: [], nor: [], fin: [], index: [] }; sweep(f, skinAt, to, bare); return { position: new Float32Array(to.pos), normal: new Float32Array(to.nor), finger: new Float32Array(to.fin) }; }) };
   }
 
   // ---- Skin. The first two maps are laid round the arm: across them x from MAP.x0 to MAP.x1, up them the angle round from the
@@ -419,5 +426,5 @@ export function makeArm(form) {
     }
     return out;
   }
-  return { RING, STUMP, UPPER, skinAt, armMesh, bareFinger, skinMaps, hairs };
+  return { RING, STUMP, UPPER, digits, skinAt, armMesh, bareFinger, bend: rebent, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs };
 }
