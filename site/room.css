@@ -1,33 +1,36 @@
-/* The home page on a wide window: one dark room (js/room.js). The 3D picture is the whole window. The site's name and pages are
-   along the top, the watch's name and prices at the lower left, and everything to press on one line along the foot, where only
-   View on wrist is filled. What opens (Configure, the list, the wrist's settings, menus) keeps the site's own paper.
-   Distances are 8 px or a multiple. The query is ROOM in js/room.js: change both. On a smaller window none of this applies. */
-.r-title,.r-low,.r-bar,.r-find,.r-pages{display:none}
-@media (min-width:860px) and (min-height:440.02px) and (scripting:enabled){
-html[data-page="home"]{--r-bg:#0b0b0e;--r-ink:#eeeee8;--r-muted:#a3a39c;--r-rule:#3b3b3a;--r-blue:#93a9ee;--r-m:24px;--r-top:56px;--r-low:72px;--r-side:432px;overflow:hidden;background:var(--r-bg)}
+/* The home page: one dark room (js/room.js). The site's name and pages are along the top, the watch's name and prices at the lower
+   left, and everything to press on one line along the foot, where only View on wrist is filled. What opens (Configure, the list,
+   the wrist's settings, menus) keeps the site's own paper. Distances are 8 px or a multiple.
+   Three shapes: wide, where the 3D picture is the whole window and what opens stands at its edges; a phone lying down, the same
+   but smaller; and upright, where the picture is only as high as the watch's part and what opens is a sheet from the lower edge.
+   js/room.js has the same queries (UPRIGHT, LOW). Where scripts don't run, none of this applies. */
+.r-title,.r-low,.r-bar,.r-find,.r-pages,.r-head{display:none}
+@media (scripting:enabled){
+.r-rule{position:fixed;bottom:var(--r-low);width:var(--r-side);height:var(--r-top);padding-left:var(--r-m);visibility:hidden;pointer-events:none}
+html[data-page="home"]{--r-bg:#0b0b0e;--r-ink:#eeeee8;--r-muted:#a3a39c;--r-rule:#3b3b3a;--r-blue:#93a9ee;--r-m:24px;--r-l:env(safe-area-inset-left,0px);--r-r:env(safe-area-inset-right,0px);--r-b:env(safe-area-inset-bottom,0px);--r-t:env(safe-area-inset-top,0px);--r-top:calc(56px + var(--r-t));--r-low:calc(72px + var(--r-b));--r-side:432px;--r-hit:40px;overflow:hidden;background:var(--r-bg)}
 /* The studio's light has no dark ground: the page's own shows, and the words take its colours. */
 html[data-page="home"]:has(#dialStage.classic){--r-bg:var(--ground);--r-ink:var(--ink);--r-muted:var(--muted);--r-rule:var(--rule);--r-blue:var(--blue)}
 html[data-page="home"] body{height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;background:var(--r-bg)}
 html[data-page="home"] :is(.dock,.lead,.dial-ctl,.dial-name,.dial-price){display:none}
 
 /* The line along the top */
-html[data-page="home"] .wrap{position:fixed;inset:0 0 auto;z-index:1;display:flex;align-items:center;gap:20px;width:auto;max-width:none;height:var(--r-top);margin:0;padding:0 var(--r-m);color:var(--r-ink);font-size:16px;line-height:24px}
+html[data-page="home"] .wrap{position:fixed;inset:0 0 auto;z-index:1;display:flex;align-items:center;gap:20px;width:auto;max-width:none;height:var(--r-top);margin:0;padding:var(--r-t) calc(var(--r-m) + var(--r-r)) 0 calc(var(--r-m) + var(--r-l));color:var(--r-ink);font-size:16px;line-height:24px}
 html[data-page="home"] :is(.mast,.mast>div:first-child,.dial-wrap){display:contents}
 html[data-page="home"] .mast h1{order:1;position:relative;z-index:2;margin:0 auto 0 0;font-size:18px;font-weight:500;line-height:24px;letter-spacing:0;text-transform:none;white-space:nowrap}
 html[data-page="home"] .jump{order:2;position:relative;z-index:2;display:flex;flex-wrap:nowrap;gap:20px;background:none}
-html[data-page="home"] .jump a{position:relative;display:flex;align-items:center;min-height:40px;padding:0;background:none;color:var(--r-muted);font-weight:400;white-space:nowrap}
+html[data-page="home"] .jump a{position:relative;display:flex;align-items:center;min-height:var(--r-hit);padding:0;background:none;color:var(--r-muted);font-weight:400;white-space:nowrap}
 html[data-page="home"] .jump a[aria-current]{color:var(--r-ink)}
-html[data-page="home"] .news-row{order:3;position:relative;z-index:2;margin:0;white-space:nowrap}
-html[data-page="home"] .news-row .news-btn{min-height:40px;color:var(--r-muted);font-size:16px}
+html[data-page="home"] .news-row{order:3;position:relative;z-index:2;max-width:none;margin:0!important;white-space:nowrap}
+html[data-page="home"] .news-row .news-btn{min-height:var(--r-hit);color:var(--r-muted);font-size:16px}
 .r-pages{order:2}
 .r-find{order:4;display:flex;color:var(--r-muted)}
-.r-t,.r-find,.r-pages{position:relative;z-index:2;align-items:center;gap:8px;min-height:40px;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:400 16px/24px var(--font);text-align:left;white-space:nowrap;cursor:pointer}
+.r-t,.r-find,.r-pages{position:relative;z-index:2;align-items:center;gap:8px;min-height:var(--r-hit);margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:400 16px/24px var(--font);text-align:left;white-space:nowrap;cursor:pointer}
 .r-t{display:inline-flex}
 .r-find{color:var(--r-muted)}
 .r-find kbd,.r-opt kbd{font:inherit;color:var(--muted)}
 .r-find kbd{color:var(--r-muted)}
 :is(.r-t,.r-find,.r-pages):hover,html[data-page="home"] .jump a:hover{background:none;color:var(--r-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
-.r-ic{width:40px;justify-content:center;flex:none}
+.r-ic{width:var(--r-hit);justify-content:center;flex:none}
 /* The baton: one stroke of an hour marker before what is chosen or open. */
 html[data-page="home"] .jump a[aria-current]::before,.r-t:is([aria-pressed="true"],.r-low>[aria-expanded="true"])::before,.r-opt[aria-pressed="true"]::before{content:"";position:absolute;left:-11px;top:calc(50% - 8px);width:3px;height:16px;background:currentColor}
 [hidden]:is(.r-t,.r-title,.r-main,.r-stops){display:none!important}
@@ -44,9 +47,13 @@ html[data-page="home"] .jump a[aria-current]::before,.r-t:is([aria-pressed="true
 /* With Configure open it is under it, as wide, so both and the watch are in sight. --r-arm is its height, from room.js. */
 html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full){bottom:0;width:var(--r-side)}
 html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{border-width:1px 0 0 1px}
+html[data-arm="alone"] .dial-wrap>.watch-opts{visibility:hidden}
 #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:8px 0;border:1px solid var(--ink);background:var(--paper)}
-#dialStage>.watch3d-zoom:not(.full) .w3-choice{flex:0 0 100%;height:56px;margin:0;border:0}
-#dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:128px;padding-left:16px}
+/* One line a choice at every width: its name and what is chosen, then the choices. A further choice is a further line. */
+#dialStage>.watch3d-zoom:not(.full) .w3-choice{flex:0 0 100%;flex-wrap:nowrap;height:56px;margin:0;border:0}
+#dialStage>.watch3d-zoom:not(.full) .w3-name{flex:0 0 128px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;height:auto;padding-left:16px}
+#dialStage>.watch3d-zoom:not(.full) .w3-swatches{flex:1 1 0;height:44px;border:0}
+#dialStage>.watch3d-zoom:not(.full) .w3-swatches button{flex:1 1 0;min-width:0;max-width:64px;padding:0}
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button{max-width:none;border:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 /* Of two arms, the one worn has the mark every chosen thing here has. */
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button[aria-pressed]{position:relative;padding-left:12px;background:none;color:var(--muted);text-decoration:none;outline-offset:-2px;box-shadow:none}
@@ -54,7 +61,7 @@ html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{border-wid
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button[aria-pressed="true"]::before{content:"";position:absolute;left:2px;top:50%;width:3px;height:16px;margin-top:-8px;background:currentColor}
 
 /* The watch's name */
-.r-title{display:block;position:fixed;z-index:2;left:var(--r-m);bottom:calc(var(--r-low) + 16px);width:47vw;color:var(--r-ink);transition:opacity .2s,visibility .2s}
+.r-title{display:block;position:fixed;z-index:2;left:calc(var(--r-m) + var(--r-l));bottom:calc(var(--r-low) + 16px);width:47vw;color:var(--r-ink);transition:opacity .2s,visibility .2s}
 html[data-near="yes"] .r-title{opacity:0;visibility:hidden}
 .r-name{margin:0 0 0 -.055em;font-size:var(--size,96px);font-weight:300;line-height:.96;letter-spacing:-.035em;text-transform:none}
 .r-brand,.r-model{display:block}
@@ -92,7 +99,7 @@ html[data-bar="yes"] .r-bar{display:flex;flex:1;min-width:0;align-items:center;g
 .r-bar-cost b{font-size:18px;font-weight:500;color:var(--r-ink)}
 
 /* The line along the foot */
-.r-low{display:flex;align-items:center;gap:24px;position:fixed;z-index:2;left:0;right:0;bottom:0;height:var(--r-low);padding:0 var(--r-m) 8px;overflow:hidden;color:var(--r-ink)}
+.r-low{display:flex;align-items:center;gap:24px;position:fixed;z-index:2;left:0;right:0;bottom:0;height:var(--r-low);padding:0 calc(var(--r-m) + var(--r-r)) calc(8px + var(--r-b)) calc(var(--r-m) + var(--r-l));overflow:hidden;color:var(--r-ink)}
 html[data-worn="yes"] .r-low{background:var(--r-bg)}
 html[data-config="yes"] .r-low{right:var(--r-side)}
 .r-low>*{flex:none}
@@ -109,7 +116,7 @@ html[data-page="home"] .r-low[data-gaps="small"] .r-gap{margin-left:-16px}
 .r-stops .r-t{color:var(--r-muted)}
 .r-stops .r-t[aria-pressed="true"]{color:var(--r-ink)}
 .r-menu{position:fixed;z-index:60;bottom:var(--r-low);min-width:216px;padding:8px 0;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
-.r-opt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;width:100%;min-height:40px;padding:0 24px;border:0;border-radius:0;background:none;color:inherit;font:400 16px/24px var(--font);text-align:left;white-space:nowrap;cursor:pointer}
+.r-opt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;width:100%;min-height:var(--r-hit);padding:0 24px;border:0;border-radius:0;background:none;color:inherit;font:400 16px/24px var(--font);text-align:left;white-space:nowrap;cursor:pointer}
 .r-opt[aria-pressed="true"]::before{left:12px}
 .r-opt:hover{background:var(--ground)}
 
@@ -118,16 +125,20 @@ html[data-page="home"] .dial-wrap>.watch-opts{position:fixed;z-index:3;inset:var
 html[data-page="home"] .dial-wrap>.watch-opts[hidden]{display:none}
 html[data-page="home"] .watch-opts .wo-body{flex:1 1 auto;padding:0 20px 16px}
 html[data-page="home"] .watch-opts :is(.wo-head,.wo-foot){padding-left:20px}
+/* The page has the reference and the price beside the watch or along the top; what is left for here is what else a choice changed. */
+html[data-page="home"] .dial-wrap>.watch-opts :is(.wo-ref,.wo-name),html[data-page="home"] .dial-wrap>.watch-opts .wo-foot:has(.wo-moved:empty){display:none}
+html:has(.dial-wrap>.watch-opts[aria-busy="true"]) :is(.r-bar-ref>b,.r-said)::after{content:" (changing\2026)";font-weight:400;color:var(--r-muted);opacity:0;animation:wo-late 0s .3s forwards}
 html[data-page="home"] body>.wl{border-width:1px 1px 1px 0;box-shadow:none}
 }
 @media (min-width:1240px) and (min-height:440.02px){html[data-page="home"]{--r-m:48px}.r-low{gap:32px}html[data-page="home"] .r-low .r-gap{margin-left:-32px}}
-@media (min-width:860px) and (min-height:440.02px) and (max-height:700px){html[data-page="home"]{--r-low:64px}}
+@media (min-width:860px) and (min-height:440.02px) and (max-height:700px){html[data-page="home"]{--r-low:calc(64px + var(--r-b))}}
+@media (pointer:coarse){html[data-page="home"]{--r-hit:44px}}
 /* Too narrow for the pages by name: they go behind Pages. */
-@media (min-width:860px) and (max-width:1079.98px) and (min-height:440.02px) and (scripting:enabled){html[data-page="home"] .jump{display:none}html[data-bar="no"] .r-pages{display:inline-flex}}
+@media (max-width:1079.98px) and (scripting:enabled){html[data-page="home"] .jump{display:none}html[data-bar="no"] .r-pages{display:inline-flex}}
 @media (max-width:1239.98px){.r-find span,.r-find kbd{display:none}}
 @media (min-width:860px) and (max-width:1000px) and (min-height:440.02px){html[data-page="home"]{--r-side:352px}}
-/* Pages and search: the rail as a panel at the right edge, over the room. */
-@media (min-width:860px) and (min-height:440.02px) and (scripting:enabled){
+/* Pages and search: the rail as a panel at the right edge, over the room. Upright it is the sheet of style.css. */
+@media (min-width:860px) and (scripting:enabled),(max-height:440.01px) and (scripting:enabled){
 html[data-page="home"] .rail,html[data-page="home"] .rail.find{inset:0 0 0 auto;width:var(--r-side);height:auto;max-height:none;transform:none;transition:none;border-width:0 0 0 1px;border-color:var(--ink);border-style:solid;visibility:hidden}
 html[data-page="home"] .rail.open{visibility:visible}
 html[data-page="home"] .rail .rail-key,html[data-page="home"] .rail.find .rail-secs{display:none}
@@ -135,4 +146,98 @@ html[data-page="home"] .rail.find:not(.finding) .rail-hint{display:block;padding
 html[data-page="home"] .rail .rail-cancel{display:block;flex:0 0 auto;min-height:44px;padding:0 10px;border:0;background:none;color:var(--blue);font:500 16px var(--font);cursor:pointer}
 html[data-page="home"] .rail-shade{display:block;position:fixed;inset:0;z-index:45;background:rgba(11,11,14,.6)}
 html[data-page="home"] .rail-shade[hidden]{display:none}
+}
+
+/* Lying down: the wide room, smaller. The hint and the panel's spare lines go. */
+@media (max-height:440.01px) and (scripting:enabled){
+html[data-page="home"]{--r-m:24px;--r-top:calc(48px + var(--r-t));--r-low:calc(56px + var(--r-b));--r-side:min(400px,54vw);--r-hit:44px}
+.r-main{height:44px}
+.r-low{gap:20px;padding-bottom:calc(4px + var(--r-b))}
+html[data-page="home"] .r-low .r-gap{margin-left:-20px}
+.r-title{bottom:calc(var(--r-low) + 4px)}
+.r-hint{display:none}
+.r-made,.r-figures,.r-sources,.r-trouble{margin-top:8px}
+.r-made{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-figures{gap:0 16px}
+.r-figures dd{font-size:18px;line-height:24px}
+.r-link{margin-top:0}
+.r-menu{max-height:calc(100% - var(--r-low));overflow-y:auto}
+html[data-page="home"] .dial-wrap>.watch-opts{padding-right:var(--r-r)}
+html[data-page="home"] body>.wl{padding-left:var(--r-l)}
+#dialStage>.watch3d-zoom:not(.full){width:var(--r-side);max-width:none}
+#dialStage>.watch3d-zoom:not(.full)>.w3-wrist{box-sizing:border-box;padding-right:var(--r-r)}
+}
+
+/* Upright: the watch over its name, and sheets. */
+@media (max-width:859.98px) and (min-height:440.02px) and (scripting:enabled){
+html[data-page="home"]{--r-low:calc(80px + var(--r-b));--r-side:0px;--r-hit:44px}
+html[data-page="home"] .wrap{height:auto;min-height:var(--r-top)}
+#dialStage:not(:has(>.watch3d-zoom.full)){--fx:0px;--fy:0px;--fw:100vw;--fh:var(--band);inset:var(--r-top) 0 auto;height:var(--band,58vh)}
+.r-title{right:calc(var(--r-m) + var(--r-r));width:auto!important}
+html[data-page="home"] .r-low{right:0}
+html[data-sheet="yes"] .r-low{visibility:hidden}
+.r-main{height:48px}
+/* A sheet: over the name and the foot line, never over the watch. */
+.r-head{color:var(--ink);display:flex;flex:none;align-items:center;justify-content:space-between;height:52px;padding:0 4px 0 24px;border-bottom:1px solid var(--rule);font-size:16px}
+.r-head b{font-weight:500}
+.r-x{width:44px;height:44px;padding:0;border:0;border-radius:0;background:none;color:inherit;font:400 24px/1 var(--font);cursor:pointer}
+.r-menu{left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;align-content:start;max-height:60%;overflow-y:auto;padding:0 0 calc(12px + var(--r-b));border-width:1px 0 0}
+.r-menu .r-head{grid-column:1/-1;margin-bottom:8px}
+.r-opt kbd{display:none}
+html[data-page="home"] .dial-wrap>.watch-opts{inset:auto 0 0;width:auto;max-width:none;max-height:60%;padding-bottom:var(--r-b);border-width:1px 0 0}
+html[data-page="home"] .watch-opts .wo-head{min-height:52px;padding-left:24px}
+html[data-page="home"] .watch-opts .wo-body{padding:0 24px 12px}
+html[data-page="home"] .watch-opts .wo-foot{padding-left:24px;padding-right:24px}
+html[data-page="home"] body>.wl{border-width:1px 0 0;padding-bottom:var(--r-b)}
+@media (max-height:760px){body>.wl .wl-rail{padding:0}body>.wl .wl-rail button{font-size:9.5px}}
+#dialStage>.watch3d-zoom:not(.full),html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full){position:fixed;inset:auto 0 0;width:auto}
+#dialStage>.watch3d-zoom:not(.full)>.w3-wrist,html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:0 0 calc(8px + var(--r-b));border-width:1px 0 0}
+#dialStage>.watch3d-zoom:not(.full) .r-head{flex:0 0 100%;margin-bottom:4px}
+#dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:152px;padding-left:24px}
+}
+/* An upright phone. */
+@media (max-width:599.98px) and (min-height:440.02px) and (scripting:enabled){
+html[data-page="home"]{--r-m:16px;--r-top:calc(52px + var(--r-t));--r-low:calc(72px + var(--r-b))}
+html[data-page="home"] .wrap{gap:14px}
+html[data-page="home"] .mast h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.r-find{width:44px;margin:0 -10px;justify-content:center}
+.r-hint{display:none}
+.r-made{margin-top:12px}
+.r-figures{display:grid;gap:0;margin-top:12px}
+.r-figures div{display:flex;align-items:baseline}
+.r-figures dt{width:176px}
+.r-figures dd{font-size:18px;line-height:26px}
+.r-link{margin-top:0}
+.r-low{gap:16px}
+html[data-page="home"] .r-low .r-gap{margin-left:-16px}
+.r-main{padding:0 14px 0 10px}
+.r-low [aria-haspopup]>:is(b,svg){display:none}
+.r-low .r-lbl{color:inherit}
+.r-head{padding-left:16px}
+.r-opt{padding:0 16px 0 20px;gap:12px}
+.r-opt[aria-pressed="true"]::before{left:8px}
+html[data-page="home"] .watch-opts .wo-head{padding-left:16px}
+html[data-page="home"] .watch-opts .wo-body{padding:0 16px 12px}
+html[data-page="home"] .watch-opts .wo-foot{padding-left:16px;padding-right:16px}
+#dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:114px;padding-left:16px}
+#dialStage>.watch3d-zoom:not(.full) .w3-size .w3-name{flex-basis:140px}
+/* The watch's own line on two rows: name and price, then what it is. */
+html[data-bar="yes"] .r-bar{flex-wrap:wrap;gap:0 12px;padding:4px 0 8px}
+.r-bar :is([data-nav],.r-bar-step){display:none}
+.r-bar-name{flex:0 1 auto;min-width:0}
+.r-bar-name span{overflow:hidden;text-overflow:ellipsis}
+.r-bar-name svg{flex:none}
+.r-bar .r-bar-ref{order:9;flex:1 0 100%;-webkit-line-clamp:1}
+}
+@media (max-width:379.98px) and (min-height:440.02px) and (scripting:enabled){html[data-page="home"] .wrap{gap:10px}html[data-page="home"] .mast h1{letter-spacing:-.01em}.r-main{padding:0 12px}.r-main-i{display:none}}
+/* A phone with the browser's own bars in sight: the watch keeps its size, and the grey and used prices are with their sources. */
+@media (max-width:599.98px) and (min-height:440.02px) and (max-height:760px) and (scripting:enabled){
+html[data-page="home"]{--r-low:calc(64px + var(--r-b))}
+.r-title{bottom:calc(var(--r-low) + 4px)}
+.r-made{margin-top:8px}
+.r-figures{margin-top:4px}
+.r-figures div+div{display:none}
+.r-figures:not([hidden])+.r-sources+.r-link{position:absolute;right:0;bottom:0;margin:0;font-size:14px}
+.r-figures{min-height:44px;align-items:center}
+.r-figures dt{order:2;width:auto;margin-left:8px;font-size:14px}
 }

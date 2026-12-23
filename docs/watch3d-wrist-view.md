@@ -210,7 +210,10 @@ from the watch:
    (`carry`). From the lugs until it is round the side of the wrist no length changes, so the links keep their size.
 5. **Whole links are put in or taken out**, under the wrist and beside the clasp, as a jeweller would. The kit finds how far
    apart the links are from the pieces the bracelet is made of (`pitchOf`), copies or leaves out whole rows of them, and
-   shares what is left, less than one link, over the links underneath. The clasp
+   shares what is left, less than one link, over the links underneath. Where the bracelet still narrows at the link that is
+   copied, the copies are made straight, as wide as that link is at its end towards the clasp (`straighten`, with `outline` in
+   `wrist-fit.js`): copied as it is, a narrowing link would step out again at each copy, and the edge would be a saw's. The
+   next link tells whether the bracelet narrows there; a link that is a wedge by design is copied as it is. The clasp
    moves as one, with the links whose middle lies under its lid (where it has no lid, or a short one: beside anything in
    the group named `clasp`), and keeps its length to within a tenth: it bends to the wrist.
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
