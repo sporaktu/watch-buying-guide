@@ -12,19 +12,19 @@ const GLASS = [-3, 1.13, STEP[1] + 0.15, 0.6], RANMA = [0.67, 0.95];   // the do
 const TABLE = [-0.98, -0.2, 0.27, 1.5], TOP = FLOOR + 0.57;
 const STOVE = [0.36, 2.32], CHAIRS = [[0.82, 1.4, 2.75], [-1.72, 1.2, -0.25]];   // x, y, and which way each faces
 const LAMPS = [[-0.74, 1.62, 0.4], [0.82, 1.98, 0.52], [-0.5, -1.25, 0.62]];
-const ROOF = [-1.35, 0.15, -1.05, 0.2];           // the skylight, over and behind the wearer: x from, to, y from, to
+const ROOF = [-1.35, 0.15, -2.0, -0.85];          // the skylight, behind the wearer, where no crystal throws it at the eye: x from, to, y from, to
 const GROUND = -1.34, WALL = 5.4, BULB = [0.98, 4.35, 0.3];        // the garden: its ground, the wall at its end, the lamp under the eave
-/** How much brighter the doors, the skylight and the lamps are in what the steel mirrors, as in the beach home. */
-const GLARE = 2.4;
-/** And the least light anything indoors gives there, above the watch and below it. Old timber is nearly black, and polished steel
+/** How much brighter the doors, the skylight and the lamps are in what the steel mirrors: less than in the beach home, for there are more of them. */
+const GLARE = 1.8;
+/** And the least light anything gives there, above the watch and below it. Old timber is nearly black, and polished steel
  *  that mirrored it as it is would have black sides, which no eye used to a dim room sees. The picture of the room is not touched. */
-const LEAST = [0.56, 0.32];
+const LEAST = [0.46, 0.36];
 
 /** The stage's three lamps in this room (wrist.js): the day from the garden, the lamps' warmth from over the shoulder, and
  *  what the earthen wall throws back. And the evening, which keeps DUSK of the light as the beach home's does. */
 export const LIGHT = {
-  key: { dir: [-0.34, 0.6, 0.72], share: 0.66, color: 0xf2f6f0 },
-  rim: { dir: [0.3, -0.42, 0.72], share: 0.62, color: 0xffe4c8 },
+  key: { dir: [-0.34, 0.6, 0.72], share: 0.56, color: 0xf2f6f0 },
+  rim: { dir: [0.3, -0.42, 0.72], share: 0.5, color: 0xffe4c8 },
   back: { dir: [0.75, 0.1, -0.12], share: 0.3, color: 0xffcf96 },
 };
 export const EVENING = { env: DUSK, lamp: 0.04, color: 0xffc48a, strength: 0.2, dir: [-0.36, 0.76, 0.5], core: 0.8, halo: [0.24, 0.035, 0, 0] };
@@ -134,6 +134,7 @@ function buildMesh() {
   quad([0.02, AHEAD + 0.35, roof(0.02) + 0.05], [2.3, AHEAD + 0.35, roof(2.3) + 0.05], [2.3, WALL + 0.2, roof(2.3) + 0.05], [0.02, WALL + 0.2, roof(0.02) + 0.05], [0.34, 0, -0.94], [0.20, 0.105, 0.052], KIND.timber);
   for (let y = AHEAD + 0.42; y < WALL + 0.1; y += 0.27) tube([[0.0, y, roof(0.0) + 0.01], [2.2, y, roof(2.2) + 0.01]], 0.03, [0.17, 0.085, 0.04], KIND.timber, 4);
   for (let x = 0.12; x < 1.8; x += 0.3) box(x, x + 0.045, AHEAD + 0.35, WALL, roof(x) + 0.03, roof(x) + 0.05, [0.24, 0.13, 0.062], KIND.timber);
+  quad([0.44, WALL - 0.03, 0.02], [2.3, WALL - 0.03, 0.02], [2.3, WALL - 0.03, roof(2.3) + 0.05], [0.44, WALL - 0.03, roof(0.44) + 0.05], [0, -1, 0], [0.62, 0.45, 0.23], KIND.plaster); box(0.44, 2.3, WALL - 0.07, WALL - 0.03, 0.34, 0.42, [0.17, 0.10, 0.055], KIND.timber);      // the wall it ends at
   tube([[0.42, AHEAD + 0.3, roof(0.42) - 0.05], [0.42, WALL, roof(0.42) - 0.03]], 0.055, [0.30, 0.18, 0.09], KIND.timber, 9); tube([[0.42, 4.0, GROUND], [0.44, 4.0, 0.55]], [0.062, 0.05], [0.25, 0.155, 0.085], KIND.timber, 10);
   turned(BULB[0], BULB[1], [[0, BULB[2] - 0.06], [0.06, BULB[2]], [0, BULB[2] + 0.07]], [3.6, 2.5, 1.2], KIND.glow, 16);
   // the stone lantern, from the ground: foot, post, table, fire box, a roof with turned-up corners, a bud
@@ -205,6 +206,7 @@ const LIT = `
     e += mix( vec3( 3.1, 3.4, 3.5 ), vec3( 0.07, 0.09, 0.17 ), dusk ) * max( dot( n, w ), 0.0 ) * max( w.z, 0.0 ) / d2 * ${f((ROOF[1] - ROOF[0]) * (ROOF[3] - ROOF[2]) / Math.PI)};
     e += mix( vec3( 0.24, 0.205, 0.155 ), vec3( 0.058, 0.044, 0.031 ), dusk ) * ( 1.0 - 0.25 * n.z );
     e += max( - n.z, 0.0 ) * mix( vec3( 0.95, 0.90, 0.80 ), vec3( 0.045, 0.034, 0.022 ), dusk );      // off the table and the boards, up to the ceiling
+    if ( glare > 1.0 ) e += mix( 0.2, 0.01, dusk );      // and for the arm in what the steel mirrors (LEAST)
     vec3 l; float lamp = mix( 0.36, 0.46, dusk );
     ${sum(LAMPS, (p) => `l = ${v3(p)} - p; d2 = dot( l, l ) + 0.03; e += lamp * vec3( 1.0, 0.71, 0.45 ) * ( 0.3 + 0.7 * max( dot( n, l * inversesqrt( d2 ) ), 0.0 ) ) / d2;`)}
     l = ${v3([STOVE[0], STOVE[1] - 0.3, STEP[1] + 0.34])} - p; d2 = dot( l, l ) + 0.12; e += vec3( 0.105, 0.042, 0.010 ) * ( 0.25 + 0.75 * max( dot( n, l * inversesqrt( d2 ) ), 0.0 ) ) / d2;
@@ -234,8 +236,8 @@ const material = (state) => new THREE.ShaderMaterial({
       void main() {
         vec3 n = normalize( vN ), e = normalize( vEye - vP ), c = vC, extra = vec3( 0.0 ); float k = floor( vK + 0.5 ), shine = 0.0, far = length( vEye - vP );
         if ( dot( n, e ) < 0.0 && k != ${KIND.leaf.toFixed(1)} ) n = - n;
-        if ( ${is(KIND.sky)} ) { gl_FragColor = vec4( mix( mix( vec3( 1.55, 1.85, 1.95 ), vec3( 1.25, 1.7, 2.1 ), smoothstep( 0.8, 4.0, vP.z ) ), mix( vec3( 0.062, 0.095, 0.195 ), vec3( 0.03, 0.048, 0.125 ), smoothstep( 0.6, 3.0, vP.z ) ), dusk ) * gain * glare, 20.0 ); return; }
-        if ( ${is(KIND.roof)} ) { gl_FragColor = vec4( mix( vec3( 3.1, 3.4, 3.5 ), vec3( 0.07, 0.09, 0.17 ), dusk ) * gain * glare, far ); return; }
+        if ( ${is(KIND.sky)} ) { gl_FragColor = vec4( mix( mix( vec3( 1.55, 1.85, 1.95 ), vec3( 1.25, 1.7, 2.1 ), smoothstep( 0.8, 4.0, vP.z ) ), mix( vec3( 0.055, 0.100, 0.185 ), vec3( 0.026, 0.052, 0.118 ), smoothstep( 0.6, 3.0, vP.z ) ), dusk ) * gain * glare, 20.0 ); return; }
+        if ( ${is(KIND.roof)} ) { gl_FragColor = vec4( mix( vec3( 2.4, 2.65, 2.75 ), vec3( 0.07, 0.09, 0.17 ), dusk ) * gain * glare, far ); return; }
         if ( ${is(KIND.glow)} ) { gl_FragColor = vec4( c * mix( 0.85, 1.0, dusk ) * mix( 1.0, glare, 0.6 ) * gain, far ); return; }
         if ( ${is(KIND.paper)} ) {     // paper screens with the street's day behind them
           vec2 g = abs( fract( vec2( vP.x / 0.215, vP.z / 0.3 ) ) - 0.5 ); float bars = max( smoothstep( 0.455, 0.475, g.x ), smoothstep( 0.465, 0.482, g.y ) );
@@ -246,7 +248,7 @@ const material = (state) => new THREE.ShaderMaterial({
         if ( ${is(KIND.timber)} ) { vec3 a = abs( n ); vec2 v = a.z > 0.7 ? vP.xy : a.x > 0.7 ? vP.yz : vP.xz; c *= 0.72 + 0.6 * noise( v * vec2( 60.0, 5.0 ) ) * noise( v * vec2( 7.0, 30.0 ) + 4.0 ) + 0.12 * noise( v * 4.0 ); if ( ! outside ) shine = 0.012; }
         else if ( ${is(KIND.floor)} ) { c *= boards( vP.xy, 0.155, 2.6 ); shine = 0.07; }
         else if ( ${is(KIND.step)} ) { c *= boards( vP.yx, 0.165, 2.9 ); shine = 0.085; }
-        else if ( ${is(KIND.cedar)} ) c *= boards( vP.yx, 0.24, 3.1 ) * mix( 1.0, glare, 0.45 );      // the steel mirrors it, as it does the doors
+        else if ( ${is(KIND.cedar)} ) c *= boards( vP.yx, 0.24, 3.1 ) * mix( 1.0, glare, 0.3 );      // the steel mirrors it, as it does the doors
         else if ( ${is(KIND.table)} ) { c *= 0.80 + 0.34 * noise( vec2( vP.x * 75.0, vP.y * 5.0 ) ) * ( 0.5 + noise( vP.xy * vec2( 22.0, 1.7 ) ) ); shine = 0.022; }
         else if ( ${is(KIND.plaster)} ) {     // earth, trowelled by hand, with straw in it
           vec2 v = abs( n.x ) > 0.5 ? vP.yz : vP.xz; float straw = 0.0;
@@ -272,13 +274,13 @@ const material = (state) => new THREE.ShaderMaterial({
           vec3 r = reflect( - e, n ); float fr = shine + ( 0.75 - shine ) * pow( 1.0 - max( dot( e, n ), 0.0 ), 5.0 ), t = ( ${f(AHEAD)} - vP.y ) / max( r.y, 1e-3 ); vec3 q = vP + r * t; float s = 0.06 + 0.05 * t;
           float in_ = smoothstep( ${f(GLASS[2])} - s, ${f(GLASS[2])} + s, q.z ) * smoothstep( ${f(RANMA[1])} + s, ${f(RANMA[1])} - s, q.z ) * smoothstep( ${f(GLASS[1])} + s, ${f(GLASS[1])} - s, q.x ) * step( 0.0, r.y );
           float stile = abs( fract( ( ${f(GLASS[1])} - q.x ) / 0.86 + 0.5 ) - 0.5 ) * 0.86; in_ *= mix( 0.55, 1.0, smoothstep( 0.0, 0.07 + s, stile ) );
-          o += ao * fr * in_ * mix( mix( vec3( 0.75, 1.02, 0.72 ), vec3( 1.9, 2.25, 2.2 ), smoothstep( -0.35, 0.65, q.z ) ), mix( vec3( 0.03, 0.04, 0.05 ), vec3( 0.07, 0.10, 0.2 ), smoothstep( -0.35, 0.65, q.z ) ), dusk );
+          o += ao * fr * in_ * mix( mix( vec3( 0.75, 1.02, 0.72 ), vec3( 1.9, 2.25, 2.2 ), smoothstep( -0.35, 0.65, q.z ) ), mix( vec3( 0.03, 0.036, 0.034 ), vec3( 0.055, 0.075, 0.095 ), smoothstep( -0.35, 0.65, q.z ) ), dusk );
           vec3 a = normalize( r * vec3( 1.0, 0.45, 0.45 ) ); float lamps = 0.0;
           ${sum(LAMPS, (p) => `lamps += pow( max( dot( a, normalize( ( ${v3(p)} - vP ) * vec3( 1.0, 0.45, 0.45 ) ) ), 0.0 ), 420.0 );`)}
           o += ao * fr * lamps * vec3( 3.2, 2.0, 0.95 ) * mix( 0.6, 1.0, dusk );
         }
         o += extra;
-        if ( glare > 1.0 && ! outside ) {      // for the steel: calmer in colour, and never black
+        if ( glare > 1.0 ) {      // for the steel: calmer in colour, and never black
           float l = dot( o, vec3( 0.2126, 0.7152, 0.0722 ) ); o = mix( o, vec3( l ), 0.45 * ( 1.0 - dusk ) );
           o += max( mix( ${f(LEAST[1])}, ${f(LEAST[0])}, smoothstep( -0.6, 0.1, vP.z ) ) * mix( 1.0, 0.05, dusk ) - l, 0.0 ) * vec3( 1.0, 0.985, 0.95 );
         }
