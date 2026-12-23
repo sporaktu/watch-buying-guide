@@ -17,7 +17,7 @@ export const WORN = {
   white: { case: 'white', centre: 'white', applied: 'white', grip: 'white', bezel: 'ceramic' },
 };
 const SET = ['polished', 'polishedAO', 'brushed', 'brushedAO', 'satin'];
-// RLX titanium: brushed almost everywhere, the kit's titanium; polished only on the chamfers, the bezel's grip and small edges, there the
+// RLX titanium: brushed almost everywhere, the kit's titanium; polished only on the crown, the bezel's grip and small edges, there the
 // kit's polished steel made darker and a little warmer.
 const POLISHED_TITANIUM = 0.62, TITANIUM_TINT = 0xfff8f0;
 const WHITE_GOLD = 0xe7e5df;   // polished white gold: a slightly warm white metal
@@ -37,8 +37,10 @@ export function makeFinish(M) {
       const { satin, satinAO, blasted } = makeTitanium(M);
       own(blasted);
       const bright = (m) => { const b = own(twin(m)); b.color.multiplyScalar(POLISHED_TITANIUM).multiply(new THREE.Color(TITANIUM_TINT)); b.name = 'titanium, polished'; return b; };
-      const o = { metal: 'titanium', brushedCase: true, polished: bright(M.polished), polishedAO: bright(M.polishedAO), brushed: own(satin), brushedAO: own(satinAO), satin };
+      const fine = (m) => { const f = own(twin(m)); f.roughness *= 0.6; f.color.multiplyScalar(1.15); f.name = 'titanium, fine satin'; return f; };   // the lugs' chamfer [R, Fratello's close-up]
+      const o = { metal: 'titanium', brushedCase: true, chamfer: fine(satin), polished: bright(M.polished), polishedAO: bright(M.polishedAO), brushed: own(satin), brushedAO: own(satinAO), sides: satinAO, satin };   // sides: the bracelet's, brushed too [R, Fratello]
       satin.name = satinAO.name = 'titanium, brushed';
+      for (const m of [satin, satinAO, o.chamfer]) m.color.multiply(new THREE.Color().setRGB(1, 1.01, 1.036));   // the kit's is browner than Rolex's picture of the 226627
       return { titanium: o, 'titanium, brushed': { ...o, polished: satin, polishedAO: satinAO } };
     })();
     return ti[name];

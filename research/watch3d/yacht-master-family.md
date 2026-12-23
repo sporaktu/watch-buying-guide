@@ -76,3 +76,26 @@ An elastomer strap over a blade of titanium and nickel, in lengths, screwed to t
 
 Rolex's own fronts of 126622 and 126621 and a dealer's photograph show about 0.6 mm of case outside the bezel at 9 o'clock. The model's bezel hides it. The watch was
 to stay as it is, so it was not changed; see the notes of `site/watch3d/watches/yacht-master/`.
+
+## The 37 and the 42
+
+Measured on Rolex's fronts and the dealer Hausmann's side views (above), each beside the same view of the 40, so that one known watch sets the scale. Rolex's fronts are not all
+at one scale: against the 40's 45.81 px a mm the 37's are 1.0087 times smaller and the 42's 0.9878 times, found by fitting the bezel's edge to 37 and 42 mm. [R]
+
+| | 37 as built | 37 published | 42 as built | 42 published |
+|---|---|---|---|---|
+| Thickness | 10.5 | 10.8, 10.7 (The 1916 Company); "approximately 11.5" (Bob's); 12 (SwissWatchExpo) | 11.8 | 11.6 (Monochrome, Fratello, ScrewDownCrown); 11.7 (aBlogtoWatch); 11.8 (The 1916 Company); 11.5 (Watchya); 12 (WatchGuys) |
+| Lug to lug | 43.6 | 43.6, 43.7 (The 1916 Company); 43 (lugtolugfinder); 44 (Bob's) | 49.7 | 50.3 (Monochrome, Fratello, The 1916 Company); 49.6 (Watches Off 5th); 49.75 (WatchGuys) |
+| Between the lugs | 18 | 18 (Moda, lugtolugfinder, Watch Collecting Lifestyle); 17 (Horlobase); 19 (Bob's) | 21 | 21 (Moda) |
+| Weight | | 122 to 126 g (Superlative) | | titanium 105.0 and 106.2 g, weighed; gold 170 to 173 g (Superlative) |
+
+All figures in mm, all [P]. The compare view's label uses 10.8 and 43.6 for the 37, 11.6 and 50.3 for the 42.
+
+- **The 37's date window** reaches into the minute track; there is no mark at 3. [M, R]
+- **The 42 prints YACHT-MASTER in white** in all three metals. [M]
+- **The titanium 226627, part by part** [P, Fratello, Monochrome, Everest Bands; close-ups seen]: all rows of the bracelet, the links' sides, the whole clasp cover, the case's flank and lug
+  tops and the back are brushed; the coronet on the clasp, the crown, the flat between the crown guards and the clasp's blade are polished; the grip's hollows are polished and its
+  band brushed. The lugs' chamfer is wide and bright: Monochrome calls it satin, Time+Tide and Everest Bands polished. Inside the clasp stands RLX TITANIUM.
+- **The crown's dots:** three alike on steel, a larger middle one on gold, a bar in the middle on titanium. [M]
+- **Oysterflex:** 18 mm wide between the lugs on the 37, part number 350557; 21 on the 42, whose part number was not found, so it carries the 40's. [P]
+- **Not found:** any clasp width, an open clasp of the 268622 or 268621, a side view of the 226627 beside a caliper.

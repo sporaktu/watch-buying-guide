@@ -386,7 +386,7 @@ export default (size) => {
       // the two prongs each wing slides on, in the gap beside the cover
       add('clasp prongs', F.case.satin, [-1, 1].flatMap(s => [rows[0], rows[2]].flatMap(r => [-1, 1].map(k => slab(s * (C.end - 0.7), s * (C.end + 0.6), -0.55, 0.35, 0.8, { r: 0.08, edge: 0.05, center: (r.x0 + r.x1) / 2 + k * 0.95, flat: true })))));
     } else add('clasp knuckles', F.centre.polished, polished);
-    add('clasp coronet and lip', F.centre.polished, [coronet(emblemY, crownTop), tab]);
+    add('clasp coronet and lip', F.case.brushedCase ? F.case.polished : F.centre.polished, [coronet(emblemY, crownTop), tab]);
 
     // --- the wrist side: two blades, their hinges and the Easylink link ---
     const A = C.bladeA, Bl = C.bladeB, E = C.easylink;
