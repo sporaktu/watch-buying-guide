@@ -23,14 +23,16 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&scene=kyoto`, `&scene=beach` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), or the beach home |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
+| `&shirt=tee`, `polo`, `oxford`, `dress`, `suit`, `none` | What the arm wears. With a size and no `&shirt=` it is the T-shirt, whatever this browser remembers |
+| `&sleeve=short`, `&sleeve=long` | The sleeve, where it is not the garment's usual one |
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
 localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, so each arm keeps its own. The arm is remembered as
 `wbm-wrist-arm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`, and the scene as `wbm-wrist-scene`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
+`wbm-wrist-ring`, the scene as `wbm-wrist-scene`, the garment and its sleeve as `wbm-wrist-shirt` and `wbm-wrist-sleeve`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
-The four stops are at the top right of the picture. The scene, the arm, the size (in inches and centimetres), the skin tone and the wedding band
+The four stops are at the top right of the picture. The scene, the arm, the size (in inches and centimetres), the skin tone, the wedding band and the shirt
 are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
 closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
@@ -69,7 +71,10 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
-| `wrist-look.js` | The arms, the skin tones and the wedding bands: one table each |
+| `wrist-look.js` | The arms, the skin tones, the wedding bands and the garments: one table each |
+| `wrist-shirt.js` | The sleeve's mesh and its cloth: colours, weave, stitches. Fetched only when something is worn |
+| `wrist-cloth.js` | Cuts a garment over an arm: sleeve, cuff, hem, buttons. Numbers only |
+| `wrist-drape-*.js` | How far each sleeve stands off the arm, written by `tools/drape.mjs` |
 | `wrist-woman.js` | The feminine arm: its measures, its two rings and the light in their diamonds. Fetched only when that arm is chosen |
 
 ## The wrist
@@ -157,6 +162,43 @@ size on any wrist (`head`); the rest of the rings follow the finger, so the smal
 and comes out somewhere else. `gem` in `wrist-woman.js` does that for each pixel of a stone: it follows the ray through the
 stone's own 57 planes, a little differently for red, green and blue, and reads the room where it leaves. The small stones are cut the same way, and no
 two sit quite alike, or the row flashes as one.
+
+### What the arm wears
+
+Five garments, or the bare arm. They are a table in `wrist-look.js` (`SHIRTS`); the buttons, the address and the memory follow from it.
+
+| | Colour | Sleeves (the usual one first) | At the wrist, or at the hem |
+|---|---|---|---|
+| T-shirt | Heather grey jersey | Short, long | A hem with two rows of stitches; long: a ribbed cuff |
+| Polo | Bottle green pique | Short, long | A ribbed band; long: a ribbed cuff |
+| Oxford shirt | Pale blue oxford cloth | Long, short | A buttoned barrel cuff, a little soft |
+| Dress shirt | White poplin | Long | A crisp barrel cuff, its button, the slit above it sewn down |
+| Suit jacket | Navy wool over the dress shirt | Long | The shirt's cuff shows 11 mm; four buttons on the jacket |
+
+The T-shirt is what the arm wears first. Choosing a garment gives it its usual sleeve; Sleeves changes it where there are two. Each has
+one colour. There is no rolled sleeve: it would need folds of its own. Both arms wear the same five, each cut over its own shape; on the
+feminine arm the dress shirt has the same barrel cuff, cut to its wrist, not a blouse's.
+
+**The cuff always ends behind the watch.** `clothe()` in `wrist.js` looks for whatever of the worn watch, its crown or its bracelet comes
+nearest the elbow, all the way round, and ends the cuff 3 mm short of it (`GAP`). So it never lies on a watch, thin or thick: it is
+pushed back, as a cuff is when one looks at the time. A new watch needs nothing for this. It is cut again when the watch, the strap or the wrist changes.
+
+**The folds are from a cloth that was let fall.** `tools/drape.mjs` hangs five sleeves on the arm (a net of threads that may bend and hardly
+stretch, pulled down, sliding on the skin; the jacket on the shirt) and writes how far each stands off the skin, 144 by 112 heights, into
+`wrist-drape-*.js`, about 5 KB each. It takes about a minute a sleeve and is run only when an arm or a pattern changes:
+`node tools/drape.mjs shirt dress jacket knit short --out site/watch3d/kit`. `wrist-cloth.js` lays that over the arm being worn, at the wrist's own size, and adds what is sewn: cuffs with
+a thickness and an inside, hems, buttons. Cuff height, buttons, stitches and weave are true millimetres at every wrist size.
+
+`wrist-shirt.js` draws the cloth: one mesh, one draw call. The weave, the stitches and the buttons are worked out in the shader from
+where on the cloth a point is, so nothing is stretched, and fade to their own average (`MEAN`) where they are finer than the picture.
+At dusk the cloth takes the lamp's colour (`CLOTHLIT` in `wrist.js`): else a white cuff looks grey-blue beside warm skin.
+
+The sleeve is in the room's reflection in the steel, goes black while the lume's glow is drawn (`mute`), keeps the camera out of it
+(`guard`), hides the hairs under it, and lays a shade on the skin at its edge (`SLEEVED` in the skin's shader). With `&shirt=none` none
+of its files are fetched and the skin's shader is the one there was before.
+
+**The Room stop steps back a little for a short sleeve** (`far.short` in `STOPS`), or its hem would be out of the picture. With a long sleeve or
+the bare arm it stands where it stood. No other stop changes, and a short sleeve is not in them: only a drag shows it there.
 
 ### The muscles
 

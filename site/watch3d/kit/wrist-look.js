@@ -1,5 +1,5 @@
-// What can be chosen for the arm of the wrist view: which arm, the tone of its skin and the wedding band. Numbers only (wrist.js
-// uses them). To add one, add an entry; the swatches, the address (?arm=, ?skin=, ?ring=) and what is remembered follow from it.
+// What can be chosen for the arm of the wrist view: which arm, the tone of its skin, the wedding band and what it wears. Numbers only (wrist.js
+// uses them). To add one, add an entry; the swatches, the address (?arm=, ?skin=, ?ring=, ?shirt=, ?sleeve=) and what is remembered follow from it.
 
 /** The arms, by the word the address has for each: the size of wrist it opens at, and its smallest and largest, millimetres round.
  *  kept: where its size is remembered. file: what it needs beyond wrist-arm.js, fetched when it is first chosen. */
@@ -33,10 +33,22 @@ export const BANDS = {
   black: { name: 'Black', swatch: '#26272a', color: 0x3b3b3f, roughness: 0.2 },
   none: { name: 'None', swatch: null },
 };
-export const FIRST = { arm: 'm', skin: 1, ring: 'gold' };
+/** What the arm wears, by the word the address has for each, from casual to formal: the sleeves it comes with, the usual one first.
+ *  How each is cut and what it is made of is in wrist-cloth.js and wrist-shirt.js, fetched when one is worn. */
+export const SHIRTS = {
+  none: { name: 'Bare arm', sleeves: [], swatch: null },
+  tee: { name: 'T-shirt', sleeves: ['short', 'long'], swatch: '#a9aaae' },
+  polo: { name: 'Polo', sleeves: ['short', 'long'], swatch: '#24513f' },
+  oxford: { name: 'Oxford shirt', sleeves: ['long', 'short'], swatch: '#a9c0dd' },
+  dress: { name: 'Dress shirt', sleeves: ['long'], swatch: '#f2f2f1' },
+  suit: { name: 'Suit jacket', sleeves: ['long'], swatch: '#272f47' },
+};
+export const FIRST = { arm: 'm', skin: 1, ring: 'gold', shirt: 'tee', sleeve: 'short', usual: true };
 
 /** The choices in `asked`, or `now`'s where it has none that is offered. A tone goes by its place in the list, from 1. */
 export function lookOf(asked, now = FIRST) {
   const a = asked || {}, n = Number(a.skin), has = (list, k) => Object.prototype.hasOwnProperty.call(list, k);
-  return { arm: has(ARMS, a.arm) ? a.arm : now.arm, skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: has(BANDS, a.ring) ? a.ring : now.ring };
+  const shirt = has(SHIRTS, a.shirt) ? a.shirt : now.shirt, S = SHIRTS[shirt].sleeves;       // another shirt comes with its usual sleeve, and so does ?sleeve= with any other word
+  const sleeve = S.includes(a.sleeve) ? a.sleeve : a.sleeve || shirt !== now.shirt || !S.includes(now.sleeve) ? S[0] || now.sleeve : now.sleeve;
+  return { shirt, sleeve, usual: !S.length || sleeve === S[0], arm: has(ARMS, a.arm) ? a.arm : now.arm, skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: has(BANDS, a.ring) ? a.ring : now.ring };
 }
