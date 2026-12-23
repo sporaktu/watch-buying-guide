@@ -1,5 +1,5 @@
 // The store behind kept.js, on a thread of its own: opens the database, and packs and unpacks the pictures (gzip, where the browser has it).
-// Each message has a number, n, and what to do; each answer has that number.
+// Each message has a number, n, and what to do; it is answered twice under that number: at once, and when it is done.
 
 const DB = 'watch3d-pictures', FORMAT = 2, STORE = 'pictures';
 const MOST = 160 * 1024 * 1024;   // bytes over all watches; the longest unused go first
@@ -40,10 +40,9 @@ const DO = {
     }
     return [...last.values()].map((e) => e.key);
   },
-  /** Answers at once whether there is one, then with the pictures. */
-  async read({ key }, tell) {
+  /** The pictures under this key, or null. */
+  async read({ key }) {
     const db = await open(), found = await done(db.transaction(STORE).objectStore(STORE).get(key));
-    tell(!!found);
     if (!found) return null;
     const list = []; for (const p of found.list) list.push(await unpack(p));
     const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put({ ...found, used: Date.now() }); ended(t).catch(() => {});
@@ -61,7 +60,8 @@ const DO = {
 
 onmessage = async ({ data: m }) => {
   try {
-    const r = await DO[m.do](m, (first) => postMessage({ n: m.n, first }));
+    postMessage({ n: m.n, first: true });   // it is at work: a big picture can take a while
+    const r = await DO[m.do](m);
     postMessage({ n: m.n, last: r }, Array.isArray(r) ? r.filter((p) => p && p.data).map((p) => p.data.buffer) : []);
   } catch (err) { postMessage({ n: m.n, fault: String(err) }); }
 };

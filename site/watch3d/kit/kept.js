@@ -7,13 +7,13 @@
 // has them drawn afresh. A copy of the site that has not been stamped (a local server) has no prints and keeps nothing.
 
 const PRINTS = {};   // watch: print. Written by tools/stamp.mjs
-const ANSWER = 1500, UNPACKED = 15000;   // ms for the store to say whether it has a picture, and to hand it over, before it is drawn after all
+const ANSWER = 2500, READ = 15000;   // ms for the store to show that it is at work, and to hand a picture over, before it is drawn after all
 
 const late = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('the store did not answer')), ms); })]).finally(() => clearTimeout(t)); };
 
 let worker = null, asked = 0;
 const waiting = new Map();
-/** Asks the worker for something: { first, last }, promises of its two answers. */
+/** Asks the worker for something: { first, last }, promises of its two answers: that it is at work, and what came of it. */
 function ask(what, move = []) {
   if (!worker) {
     worker = new Worker(new URL(`./kept-worker.js${new URL(import.meta.url).search}`, import.meta.url));
@@ -22,7 +22,7 @@ function ask(what, move = []) {
       if (!w) return;
       if ('first' in m) return w.first[0](m.first);
       waiting.delete(m.n);
-      if ('fault' in m) { w.first[1](new Error(m.fault)); w.last[1](new Error(m.fault)); } else { w.first[0](m.last); w.last[0](m.last); }
+      if ('fault' in m) { w.first[1](new Error(m.fault)); w.last[1](new Error(m.fault)); } else { w.last[0](m.last); }
     };
     worker.onerror = (e) => { e.preventDefault?.(); for (const w of waiting.values()) { w.first[1](new Error('the store failed')); w.last[1](new Error('the store failed')); } waiting.clear(); };
   }
@@ -49,7 +49,8 @@ let ahead = null;   // what expect() is reading: { watch, reads: promise of a ma
 export function expect(watch) {
   if (!able(watch) || (ahead && ahead.watch === watch)) return;
   try {
-    const mine = ahead = { watch, reads: ask({ do: 'latest', watch, print: PRINTS[watch] }).last.then((keys) => new Map(keys.map((key) => [key, ask({ do: 'read', key })]))) };
+    const keys = ask({ do: 'latest', watch, print: PRINTS[watch] });
+    const mine = ahead = { watch, reads: late(keys.first, ANSWER).then(() => keys.last).then((keys) => new Map(keys.map((key) => [key, ask({ do: 'read', key })]))) };
     mine.reads.catch(() => {});
     setTimeout(() => { if (ahead === mine) ahead = null; }, 30000);   // what the watch did not ask for is let go
   } catch { ahead = null; }
@@ -68,9 +69,11 @@ export async function kept(watch, name, given, draw) {
   if (!able(watch)) return draw();
   const id = `${watch}/${name}/${JSON.stringify(given)}`, key = `${id}/${PRINTS[watch]}`;
   try {
-    const early = ahead && ahead.watch === watch ? await late(ahead.reads, ANSWER) : null, read = (early && early.get(key)) || ask({ do: 'read', key });
+    const early = ahead && ahead.watch === watch ? await late(ahead.reads, READ) : null, read = (early && early.get(key)) || ask({ do: 'read', key });
     if (early) early.delete(key);   // given out once: the watch may change or free what it gets
-    if (await late(read.first, ANSWER)) return (await late(read.last, UNPACKED)).map(asPicture);
+    await late(read.first, ANSWER);
+    const list = await late(read.last, READ);
+    if (list) return list.map(asPicture);
   } catch (err) { console.warn(`${id}: not read back, so drawn again.`, err); }
   const list = await draw();
   // Packed and written once the page is at rest, one at a time, each let go as soon as it is packed.
