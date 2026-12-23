@@ -224,13 +224,34 @@ async function sweep3d(versions){
   } catch { /* the next page tries again */ }
 }
 
+// If the site's root itself now redirects (e.g. GitHub Pages forwarding github.io/<repo>/ to a custom domain),
+// drop this address's entries from wbm-* caches and unregister this worker so offline visits do not stay on a stale copy.
+async function retire(){
+  try {
+    const probe = await fetch(at('index.html'), {method: 'HEAD', cache: 'no-cache', credentials: 'same-origin', redirect: 'manual'});
+    if (probe.type !== 'opaqueredirect') return;
+    for (const n of await caches.keys()) {
+      if (!n.startsWith(NS)) continue;
+      const c = await caches.open(n);
+      const ks = await c.keys();
+      await Promise.all(ks.filter(k => k.url.startsWith(ROOT)).map(k => c.delete(k)));
+      if ((await c.keys()).length === 0) await caches.delete(n);
+    }
+    await self.registration.unregister();
+  } catch { /* offline or transient error: leave the offline copy intact */ }
+}
+
 // ---- The page: from the server, checked against the browser's cache; offline, this version's copy (for a watch's
 // or a brand's page, made from the page it is a copy of).
 async function page(e, path = ''){
   const id = e.resultingClientId;
   try {
-    const r = await fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin'});
-    if (r.redirected) return fetch(e.request);
+    // redirect: 'manual' lets a cross-origin 301 (such as a custom-domain switch) forward without needing CORS on the destination.
+    const r = await fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin', redirect: 'manual'});
+    if (r.type === 'opaqueredirect') {
+      e.waitUntil(retire());
+      return r;
+    }
     if (r.ok) {
       const v = versionIn(await r.clone().text());
       // A newer page than this worker means a deploy: fetch the new worker. Closed pages' caches go now too.

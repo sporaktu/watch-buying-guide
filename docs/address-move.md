@@ -1,283 +1,256 @@
-# Moving the site to a new address (runbook)
+# Moving the site to a custom domain (runbook)
 
-This runbook covers moving **Gray's watch box** from `https://sporaktu.github.io/watch-buying-guide/` to `https://sporaktu.github.io/grays-watch-box/` (or to a custom domain) while keeping every shared link, Discord/iMessage preview card, and offline/installed copy working.
+This runbook covers moving **Gray's watch box** from `https://sporaktu.github.io/watch-buying-guide/` to a custom domain registered at Cloudflare (for example `https://grayswatchbox.com/` — replace `grayswatchbox.com` below with the confirmed domain if different) while keeping the repository named `sporaktu/watch-buying-guide` so GitHub Pages forwards every old link automatically.
+
+Steps marked **[Owner only]** require the Cloudflare dashboard or the owner's GitHub personal account settings. Steps marked **[Devy]** can be run from the repository checkout with repo push/admin access.
 
 ---
 
-## 1. Facts from GitHub's documentation
+## 1. Facts established first (GitHub Docs + live checks)
 
-### Does renaming a repository forward old GitHub Pages project site URLs?
+### Does GitHub Pages forward old `sporaktu.github.io/watch-buying-guide/...` links once a custom domain is set?
 
-**No.** GitHub's [Renaming a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository) documentation states:
+- **What GitHub's docs explicitly say:** GitHub's [Managing a custom domain for your GitHub Pages site](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and [About custom domains and GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages) explicitly document automatic redirects between apex (`example.com`) and `www` (`www.example.com`), and [Securing your GitHub Pages site with HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https) documents automatic `http://` → `https://` redirects. GitHub's docs state that configuring a custom domain *"points the default domain for your GitHub Pages site to a custom domain"*, though they do not include a dedicated sentence spelling out the exact HTTP status code for `github.io/<repo>/` → custom domain.
+- **Live empirical verification (very high confidence):** Tested directly against live GitHub Pages project sites with custom domains:
+  - `https://mrdoob.github.io/three.js/` → `HTTP/2 301` → `location: https://threejs.org/`
+  - `https://mrdoob.github.io/three.js/examples/?q=watch&ref=126334` → `HTTP/2 301` → `location: https://threejs.org/examples/?q=watch&ref=126334`
+  - `https://mrdoob.github.io/three.js/build/three.module.js` → `HTTP/2 301` → `location: https://threejs.org/build/three.module.js`
+  - `https://twbs.github.io/bootstrap/docs/5.3/getting-started/introduction/?a=1&b=2` → `HTTP/2 301` → `location: http://getbootstrap.com/docs/5.3/getting-started/introduction/?a=1&b=2`
+  - `https://jekyll.github.io/jekyll/docs/pages/?foo=bar` → `HTTP/2 301` → `location: http://jekyllrb.com/docs/pages/?foo=bar`
+- **Takeaway:** GitHub Pages automatically returns `HTTP/2 301` from `https://sporaktu.github.io/watch-buying-guide/<path>?<query>` to `https://<domain>/<path>?<query>`, keeping the full path and query string (and browsers keep `#hash` across HTTP 301). **No stand-in repository is needed.** Notice also that `threejs.org` redirects directly to `https://` while `getbootstrap.com` and `jekyllrb.com` redirect to `http://` when **Enforce HTTPS** is off — so **Enforce HTTPS must be enabled** on GitHub Pages so the 301 lands straight on `https://<domain>/...` in one hop.
 
-> When you rename a repository, all existing information, **with the exception of project site URLs**, is automatically redirected to the new name, including: Issues, Wikis, Stars, Followers.
+### Do link-preview crawlers (Discord, iMessage, Slack) follow that HTTP 301?
 
-After renaming `sporaktu/watch-buying-guide` to `sporaktu/grays-watch-box`, GitHub Pages moves the site to `https://sporaktu.github.io/grays-watch-box/` and leaves `https://sporaktu.github.io/watch-buying-guide/` returning `404` unless a separate stand-in repository is published under the old name.
+- **Newly pasted old links:** Yes. Discord (`Discordbot`), Apple iMessage (`LinkPresentation` on the sender's device), and Slack (`Slackbot-LinkExpanding`) all follow standard HTTP `301` redirects on the page URL and read `<title>`, `og:*`, and `twitter:*` tags from the destination `200` page at `https://<domain>/...`. Because the destination pages point `og:image` and `twitter:image` directly at `https://<domain>/og/...` (which answers `200 OK` with no redirect), newly shared old links unfurl cleanly.
+- **Already-posted links in older chats:** iMessage saves preview thumbnails inside the sent message, so old iMessage bubbles stay intact. Discord caches previews and images through its image proxy (`images-ext-*.discordapp.net`) using the `og:image` URL recorded when the message was posted; if Discord's proxy later expires and re-fetches `https://sporaktu.github.io/watch-buying-guide/og/...`, GitHub returns `301` → `https://<domain>/og/...` (`200 image/webp`). Most HTTP image proxies follow 301s, though some embed fetchers are stricter about redirected images; this can only be confirmed live on Discord after cutover.
 
-### Can a new repository be created under the old name, and what breaks?
+### If the repo is later renamed, does the old `github.io/watch-buying-guide/` path still forward?
 
-**Yes — and doing so permanently disables GitHub's automatic web and git redirects from the old repository name.** From [Renaming a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository):
+**No — keep the repository name `sporaktu/watch-buying-guide`.** GitHub's [Renaming a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository) docs state:
 
-> **Warning:** If you create a new repository under your account in the future, do not reuse the original name of the renamed repository. If you do, redirects to the renamed repository will no longer work.
+> When you rename a repository, all existing information, **with the exception of project site URLs**, is automatically redirected to the new name.
 
-The moment you create the stand-in `sporaktu/watch-buying-guide` repository:
+GitHub recommends a custom domain before renaming so the *custom domain* stays unaffected across a rename — it does **not** preserve the old `sporaktu.github.io/watch-buying-guide/` URL. If you renamed the repo later, `sporaktu.github.io/watch-buying-guide/` would detach from this repo and return `404` while GitHub only redirected `sporaktu.github.io/<new-repo-name>/` to the custom domain. Keeping the repo name `watch-buying-guide` keeps GitHub's 301 from `sporaktu.github.io/watch-buying-guide/` working permanently and avoids breaking any git remotes, worktrees, or GitHub PR/issue links.
 
-1. **GitHub web redirects break.** Old links to `https://github.com/sporaktu/watch-buying-guide/pull/<n>`, `/issues/<n>`, or `/blob/main/...` stop redirecting to `sporaktu/grays-watch-box` and return `404` on the stand-in repository. The stand-in repo's `README.md` (written by `tools/old-address.mjs`) tells anyone visiting `https://github.com/sporaktu/watch-buying-guide` where the real repo moved.
-2. **Git remote redirects break for open worktrees and workers.** Any checkout, worktree, or running worker whose `origin` remote is still `git@github.com:sporaktu/watch-buying-guide.git` (or the HTTPS equivalent) will stop transparently reaching `grays-watch-box`. `git fetch` will pull the stand-in repo's unrelated history, and `git push` would push main-repo branches into the stand-in redirect repo.
-3. **The fix:** All local worktrees under `/home/gray/orca/workspaces/watch-buying-guide/*` share one git config at `/home/gray/Projects/watch-buying-guide/.git/config`, so **one command updates `origin` for every worktree at once**:
+---
 
+## 2. Existing visitors: service worker, installed apps, and stored settings
+
+### Service worker & installed apps on `sporaktu.github.io/watch-buying-guide/`
+
+Once the custom domain is turned on, GitHub Pages serves only HTTP `301` redirects at `https://sporaktu.github.io/watch-buying-guide/...` (including for `sw.js`). We can no longer deploy a replacement `sw.js` to the old origin after the switch, and browsers treat a `301` on `sw.js` as a failed update rather than an unregistration.
+
+- **Visitors still on today's older `site/sw.js` (who do not revisit before the switch):**
+  - **Online:** Today's `site/sw.js` (`fetch(e.request.url); if (r.redirected) return fetch(e.request);`) **does forward them** to `https://<domain>/...` (proved locally in both headless Chromium and WebKit), *provided* the custom domain keeps GitHub Pages' `Access-Control-Allow-Origin: *` header (another reason to keep Cloudflare Proxy OFF / Grey Cloud).
+  - **Offline / old installed PWA offline:** Their older worker stays registered on `sporaktu.github.io/watch-buying-guide/` and serves the frozen cached copy from `wbm-shell-*` until they visit online (which forwards them) or uninstall the old app.
+  - **Old installed PWA online:** Opening the old app icon forwards to `https://<domain>/...`, which is outside the old app's origin/scope, so Chrome/iOS Safari opens it in an in-app browser sheet with an address bar rather than native standalone mode until the user installs the app fresh from the new domain.
+- **What this PR fixes *before* the switch (`site/sw.js`):**
+  - `site/sw.js` now fetches navigations with `redirect: 'manual'`. On any `opaqueredirect` (HTTP 301), it immediately passes the redirect straight to the browser — **working even without CORS headers on the destination** — and runs a background `HEAD` probe to `index.html` (`redirect: 'manual'`).
+  - If `index.html` answers `200` (a normal missing-trailing-slash redirect such as `/picks` → `/picks/`), nothing is touched.
+  - If `index.html` itself answers `opaqueredirect` (meaning the site has moved to another origin), `site/sw.js` deletes all entries under `ROOT` from `wbm-*` caches (deleting empty `wbm-*` caches while leaving any other `sporaktu.github.io` site untouched) and calls **`self.registration.unregister()`**.
+  - **Operational tip:** Merge this PR to `main` *before* enabling the custom domain (ideally a day or more earlier if there is no rush) so returning visitors pick up the self-retiring `site/sw.js` while the site is still on `github.io`.
+
+### Stored settings (`localStorage` and `IndexedDB`)
+
+- **Stored settings will NOT carry over to the custom domain.** Browsers isolate `localStorage` (`wbm-tier`, `wbm-pf`, `wbm-map`, `wbm-news`, `wbm-dial-pin`, `wbm-dial-seen`, `wbm-wrist-*`, `wbm-3d-quality`, `wbm-3d-room`), `sessionStorage`, `IndexedDB` (`watch3d-pictures`), and `CacheStorage` strictly by origin (`https://sporaktu.github.io` vs `https://<domain>`).
+- **Can anything cheap move them?** No, not cleanly. Once GitHub Pages returns HTTP `301` for `sporaktu.github.io/watch-buying-guide/`, no JavaScript ever executes on the old origin again to read `localStorage` and pass it across origins. Building a temporary cross-origin migration page or URL-token handoff before the switch would delay cutover, leak preferences into URLs/history, still miss anyone who arrives after the 301 switch, and cannot cheaply transfer `IndexedDB` textures. Because every stored item is lightweight convenience state or an automatically regenerated cache/GPU probe, a clean slate on the new domain is the right tradeoff.
+
+---
+
+## 3. One-line address setting in the repository
+
+`site/js/site.js` is the single setting for the site's published address (`SITE_URL`), name (`SITE_NAME`), and GitHub repository (`REPO_URL`). Everything at runtime (`site/go.js`, `site/js/util.js`, `site/manifest.webmanifest` with `"./"`, and `site/sw.js` with `new URL('./', self.location)`) is already relative and works at both `/` (custom domain root) and `/watch-buying-guide/` (project-site subpath).
+
+When `SITE_URL` is changed to a custom domain such as `'https://grayswatchbox.com/'`:
+- `REPO_URL` stays `'https://github.com/sporaktu/watch-buying-guide/'` automatically (because the repo is not renamed).
+- Running `node tools/embeds.mjs --pages` updates all 522 pages' `og:url`, `og:image`, `twitter:image`, `<link rel="canonical">`, and `site/404.html` (rooting 404 links at `/`) in under a second with no image re-renders.
+
+---
+
+## 4. Exact Cloudflare DNS records (and why Proxy must stay OFF)
+
+Reference: [Managing a custom domain for your GitHub Pages site](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and [Securing your GitHub Pages site with HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).
+
+Replace `<domain>` with the registered domain (e.g. `grayswatchbox.com`). Remove any default parked `A`, `AAAA`, or `CNAME` records on `@` or `www` first.
+
+| Type | Name | Target / Content | Proxy status | Purpose |
+|---|---|---|---|---|
+| `TXT` | `_github-pages-challenge-sporaktu` | *(token shown by GitHub Account Settings → Pages)* | DNS only | Account-level domain verification (keep permanently) |
+| `A` | `@` | `185.199.108.153` | **DNS only (Grey Cloud)** | Apex IPv4 → GitHub Pages |
+| `A` | `@` | `185.199.109.153` | **DNS only (Grey Cloud)** | Apex IPv4 → GitHub Pages |
+| `A` | `@` | `185.199.110.153` | **DNS only (Grey Cloud)** | Apex IPv4 → GitHub Pages |
+| `A` | `@` | `185.199.111.153` | **DNS only (Grey Cloud)** | Apex IPv4 → GitHub Pages |
+| `AAAA` | `@` | `2606:50c0:8000::153` | **DNS only (Grey Cloud)** | Apex IPv6 → GitHub Pages |
+| `AAAA` | `@` | `2606:50c0:8001::153` | **DNS only (Grey Cloud)** | Apex IPv6 → GitHub Pages |
+| `AAAA` | `@` | `2606:50c0:8002::153` | **DNS only (Grey Cloud)** | Apex IPv6 → GitHub Pages |
+| `AAAA` | `@` | `2606:50c0:8003::153` | **DNS only (Grey Cloud)** | Apex IPv6 → GitHub Pages |
+| `CNAME` | `www` | `sporaktu.github.io` | **DNS only (Grey Cloud)** | `www.<domain>` → GitHub Pages (automatically redirects to apex) |
+
+- **CAA check:** If the zone has any `CAA` records, make sure `0 issue "letsencrypt.org"` is present (or have no `CAA` records at all).
+- **Important:** The `www` `CNAME` points strictly to `sporaktu.github.io` — **do not** include `/watch-buying-guide`.
+- **Why Cloudflare Proxy MUST be OFF (Grey Cloud / DNS only) — permanently:**
+  1. **Certificate issuance and 90-day renewals:** GitHub Pages checks that DNS points directly to GitHub's IPs and obtains/renews a Let's Encrypt certificate via HTTP-01 challenge every 90 days. With Cloudflare Proxy ON (Orange Cloud), DNS resolves to Cloudflare's edge IPs instead of GitHub's, so GitHub's DNS check and Let's Encrypt provisioning/renewals fail (causing SSL 525 outages every 90 days even if temporarily disabled for initial setup).
+  2. **Headers and CDN:** GitHub Pages already serves through Fastly's global CDN and sends `Access-Control-Allow-Origin: *` (needed by older installed `sw.js` clients to follow the 301 redirect cleanly). Leaving Cloudflare as DNS Only avoids double-CDN caching surprises and Cloudflare "Flexible" SSL redirect loops.
+
+---
+
+## 5. Zero-downtime cutover order
+
+This order keeps the existing `https://sporaktu.github.io/watch-buying-guide/` site live with zero downtime during DNS setup and avoids ever pointing `og:image`/`canonical` at an uncertified domain.
+
+### Step 1 — Verify the domain on the GitHub account **[Owner only]**
+
+Reference: [Verifying your custom domain for GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages). Do this **before** adding the `A`/`AAAA`/`CNAME` records so no other GitHub account can claim the domain.
+
+1. In GitHub **personal account settings** (click profile avatar → **Settings**, *not* repository settings) → **Code, planning, and automation → Pages** → **Add a domain**.
+2. Enter `<domain>` (e.g. `grayswatchbox.com`) and click **Add domain**.
+3. **[Owner only — Cloudflare dashboard]** Go to **DNS → Records** for `<domain>` and add the `TXT` record GitHub shows (`Name`: `_github-pages-challenge-sporaktu`, `Content`: the token GitHub displays).
+4. Verify propagation from any terminal:
    ```sh
-   git -C /home/gray/Projects/watch-buying-guide remote set-url origin git@github.com:sporaktu/grays-watch-box.git
+   dig _github-pages-challenge-sporaktu.grayswatchbox.com +nostats +nocomments +nocmd TXT
+   ```
+5. Back in GitHub account **Settings → Pages**, click **Verify**. **Keep the `TXT` record permanently** in Cloudflare DNS.
+
+### Step 2 — Merge the prep PR and let `site/sw.js` deploy **[Devy]**
+
+1. Review and merge PR #223 (`sporaktu/address-move`) into `main`. (`SITE_URL` is still `https://sporaktu.github.io/watch-buying-guide/`, so nothing breaks.)
+2. Confirm `.github/workflows/pages.yml` finishes green on `main`. Every visitor who loads the site from now until Step 4 picks up the self-retiring `site/sw.js`.
+
+### Step 3 — Add Cloudflare DNS records (Grey Cloud / DNS only) **[Owner only]**
+
+1. In Cloudflare dashboard → **DNS → Records** for `<domain>`, remove any default parked `@` or `www` records.
+2. Add the 4 `A` records, 4 `AAAA` records on `@`, and the `CNAME` record for `www` → `sporaktu.github.io` from Section 4, all with **Proxy status = DNS only (Grey Cloud)**.
+3. Verify DNS propagation before touching GitHub repo settings:
+   ```sh
+   dig grayswatchbox.com +noall +answer A
+   dig grayswatchbox.com +noall +answer AAAA
+   dig www.grayswatchbox.com +noall +answer CNAME
+   ```
+   *(The live site on `sporaktu.github.io/watch-buying-guide/` is still completely unaffected during Steps 1–3.)*
+
+### Step 4 — Attach the custom domain in GitHub Pages and enforce HTTPS **[Owner or Devy with repo admin]**
+
+> **Actions workflow note:** Because this repo deploys via `.github/workflows/pages.yml` (`build_type: "workflow"`), GitHub **does not create a `CNAME` file in the repo and ignores any `CNAME` file**. Always set the custom domain through Repo Settings or the Pages REST API ([Configuring a publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)).
+
+1. In GitHub repo `sporaktu/watch-buying-guide` → **Settings → Pages → Custom domain**, type `grayswatchbox.com` and click **Save** (or via API: `gh api -X PUT repos/sporaktu/watch-buying-guide/pages -f cname=grayswatchbox.com`).
+   - Because DNS is already propagated from Step 3, GitHub's DNS check runs immediately and queues the Let's Encrypt certificate for both `grayswatchbox.com` and `www.grayswatchbox.com`.
+   - Wait for the certificate to finish provisioning (typically 1–5 minutes; GitHub Docs note up to an hour; if stuck after ~15 min, click **Remove**, re-enter the domain, and click **Save** to restart provisioning).
+   - *Note:* During these brief few minutes while the TLS cert provisions, `http://grayswatchbox.com/` responds, and the site already renders cleanly at `/` because all runtime links, assets, `manifest.webmanifest`, and `sw.js` are relative!
+2. Once the TLS check mark appears, check **Enforce HTTPS** in **Settings → Pages** (or `gh api -X PUT repos/sporaktu/watch-buying-guide/pages -F https_enforced=true`).
+3. Confirm `https://grayswatchbox.com/` responds `HTTP/2 200` with a valid certificate before Step 5:
+   ```sh
+   curl -sI https://grayswatchbox.com/ | head -n 15
    ```
 
-   Run that immediately after renaming — **before** creating the stand-in repo — and pause or drain any active agents/workers first. Any standalone clone on another machine needs the same `git remote set-url origin git@github.com:sporaktu/grays-watch-box.git` (plus `gh repo set-default sporaktu/grays-watch-box` if you use a default repo with `gh`).
-
-### What a custom domain does instead
-
-Relevant GitHub Docs:
-- [About custom domains and GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages)
-- [Managing a custom domain for your GitHub Pages site](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
-- [Configuring a publishing source for your GitHub Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-- [Securing your GitHub Pages site with HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
-- [Verifying your custom domain for GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-your-github-pages-site)
-
-If the owner buys a custom domain (for example `https://grayswatchbox.com/`) and attaches it to the existing `sporaktu/watch-buying-guide` repository **without renaming the repo**:
-
-- GitHub Pages serves the site at the custom domain root (`https://grayswatchbox.com/`) and automatically answers requests to `https://sporaktu.github.io/watch-buying-guide/<path>?<query>` with an **HTTP 301 Permanent Redirect** to `https://grayswatchbox.com/<path>?<query>` (empirically verified against live GitHub Pages project sites, e.g. `mrdoob.github.io/three.js/examples/?q=test` -> `301 https://threejs.org/examples/?q=test`).
-- No stand-in repo is needed, and GitHub web/git/PR redirects are never disturbed.
-- Because this repository deploys via a custom GitHub Actions workflow (`.github/workflows/pages.yml`), GitHub **does not create a `CNAME` file and ignores any `CNAME` file in the repo**. Configure the domain in **Settings → Pages → Custom domain** (or via the Pages REST API), verify the domain first to prevent subdomain takeover, set DNS (`A`/`AAAA`/`ALIAS`/`ANAME` for an apex domain, `CNAME` to `sporaktu.github.io.` for `www` or a subdomain), and enable **Enforce HTTPS** once the Let's Encrypt certificate provisions (up to an hour).
-- In this repository, switching to a custom domain is the exact same **one-line edit** in `site/js/site.js` (`SITE_URL = 'https://grayswatchbox.com/'`) plus `node tools/embeds.mjs --pages`. When `SITE_URL` is not a `*.github.io/<repo>/` address, `REPO_URL` stays pointed at the current repository automatically.
-- **Two tradeoffs to keep in mind for a custom domain:**
-  1. Changing from `sporaktu.github.io` to a custom domain changes the browser **origin**, so existing visitors' `localStorage` (`wbm-*`) preferences and `IndexedDB` (`watch3d-pictures`) do not carry over (whereas moving from `sporaktu.github.io/watch-buying-guide/` to `sporaktu.github.io/grays-watch-box/` stays on the same origin and preserves both).
-  2. GitHub's note in [Renaming a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository) (*"we recommend using a custom domain... This ensures that the site's URL isn't impacted by renaming the repository"*) protects the *custom domain* across a rename, **not** old `sporaktu.github.io/watch-buying-guide/` links. If you configure a custom domain *and* later rename the repo, old `sporaktu.github.io/watch-buying-guide/` links still need a stand-in repo forwarding to the custom domain.
-
----
-
-## 2. How the repo and stand-in site are set up
-
-### One setting in the main repo (`site/js/site.js`)
-
-`site/js/site.js` is the single place that defines `SITE_URL`, `SITE_NAME`, and `REPO_URL`. Runtime routing, asset paths, `site/manifest.webmanifest` (`"./"`), and `site/sw.js` (`new URL('./', self.location)`) are all relative to wherever the site is served. Stored settings (`localStorage`/`sessionStorage` `wbm-*`), Cache Storage names (`wbm-shell-*`, `wbm-photos`, `wbm-meta`, `wbm-3d`), IndexedDB (`watch3d-pictures`), and internal JS identifiers stay untouched.
-
-To move the site to any new address (a renamed GitHub Pages repo or a custom domain):
-
-1. Change the single `SITE_URL` line in `site/js/site.js`. (If you move to a custom domain *and* rename the repo, also update the fallback in `REPO_URL`.)
-2. Run `node tools/embeds.mjs --pages` (regenerates all 522 pages' `og:url`, `og:image`, `twitter:image`, `<link rel="canonical">`, `site/benchmarks/index.html`'s repo link, and `site/404.html`; `site/js/benchmarks.js` imports `REPO_URL` directly from `site/js/site.js`). No OG `.webp` images need re-rendering.
-3. Verify with `node tools/data.mjs --check && node tools/embeds.mjs --check`.
-
-### Stand-in site (`tools/old-address.mjs`)
-
-`tools/old-address.mjs` generates the static stand-in folder to push to the recreated `sporaktu/watch-buying-guide` repo:
-
-- **522 real HTTP 200 pages** (home, `how-to-buy/`, `picks/`, `try-them-out/`, `brands/`, `map/`, `benchmarks/`, all 75 `watch/<id>/`, all 440 `brand/<slug>/`): each preserves its `<title>`, `<meta name="description">`, and Open Graph / Twitter tags with `og:url`, `og:image`, `twitter:image`, and `<link rel="canonical">` pointing at the new address, and forwards immediately via inline script (strict SHA-256 CSP) plus `<noscript><meta http-equiv="refresh" content="0;url=...">`, keeping `?query` (`?ref=`, `?wrist=`, `?compare=`, etc.) and `#hash` (including legacy single-page hashes like `#picks?f=chrono`).
-- **`404.html`**: forwards any other path under `/watch-buying-guide/` to the matching path under the new address with query and hash preserved, stripping leading slashes to block open redirects.
-- **`sw.js`**: replaces the old offline service worker, removes only entries under `/watch-buying-guide/` from `wbm-*` caches (deleting empty `wbm-*` caches while leaving other `sporaktu.github.io` sites and any `/grays-watch-box/` caches untouched), unregisters itself, and reloads open old-site tabs into the redirect page. The redirect script in every stand-in HTML page also unregisters any old `/watch-buying-guide/` service worker and clears its `wbm-*` entries before navigating away.
-- **Old `og/*.webp` copies (489 files, ~10.7 MB; ~16 MB total stand-in folder)**: kept on purpose. Already-posted Discord embeds store the original `og:image` URL and re-fetch it when Discord's image proxy expires or a reader clicks "Open original". Keeping copies is 1.6% of GitHub Pages' 1 GB limit and guarantees old chat previews do not lose their image, while all newly unfurled old links pull fresh `og:image` URLs from the new address. Pass `--no-og` only if you intentionally want to omit them.
-- **`.nojekyll` and `README.md`**: skips Jekyll so GitHub Pages deploys fast and verbatim, and points GitHub visitors to the renamed repository.
-
----
-
-## 3. Cutover plan (exact ordered commands)
-
-### Downtime window and how we keep it to seconds
-
-Old links (`https://sporaktu.github.io/watch-buying-guide/...`) return `404` only between **renaming the repo** and **the stand-in Pages deployment going live**.
-
-To keep that dead window as short as possible:
-- Do all generation, verification, and git commits **before** renaming the repository (zero downtime during prep).
-- Push the pre-committed 1-line `SITE_URL` update and push the pre-committed stand-in repo back-to-back within ~5 seconds of the rename.
-- **Recommended (safest, ~30–90 seconds dead window):** wait until `https://sporaktu.github.io/grays-watch-box/og/home.webp` returns `200`, then turn on Pages for the stand-in repo (already pushed, `.nojekyll` skips Jekyll, deploys in ~20–45 s). Nobody and no Discord crawler is ever redirected to a `404` on the new URL.
-- **Fastest parallel option (~20–45 seconds dead window):** enable Pages on the stand-in repo immediately after pushing it (Step 1.4), overlapping both Pages deployments. Small risk (~5–15 s) that the stand-in finishes before `grays-watch-box` and briefly forwards a visitor to a `404` on the new URL.
-- Note: GitHub Pages serves `Cache-Control: max-age=600` (10 minutes). Warm edge caches may keep serving old pages briefly during the transition (cushioning popular URLs) and may take up to 10 minutes to age out on every POP.
-
-### Phase 0 — Prepare locally (zero downtime)
-
-Run from `/home/gray/Projects/watch-buying-guide` once the prep PR (`sporaktu/address-move`) has been reviewed and merged to `main`:
+### Step 5 — One-line `SITE_URL` update and deploy **[Devy]**
 
 ```sh
-# 1. Make sure no other workers are actively pushing to origin, and sync main.
 cd /home/gray/Projects/watch-buying-guide
 git checkout main
 git pull --ff-only origin main
 
-# 2. Build and pre-commit the stand-in repository locally (NOT pushed yet).
-STANDIN=/tmp/watch-buying-guide-standin
-rm -rf "$STANDIN"
-node tools/old-address.mjs \
-  --from https://sporaktu.github.io/watch-buying-guide/ \
-  --to https://sporaktu.github.io/grays-watch-box/ \
-  --out "$STANDIN"
-git -C "$STANDIN" init -b main
-git -C "$STANDIN" add -A
-git -C "$STANDIN" commit -m "Forward watch-buying-guide Pages URLs to grays-watch-box"
-
-# 3. Make the ONE-LINE address change in the main repo and pre-commit locally (NOT pushed yet).
+# Change ONE LINE in site/js/site.js to the confirmed custom domain (keep trailing "/"):
 node -e "
   const fs = require('node:fs');
   const p = 'site/js/site.js';
   const s = fs.readFileSync(p, 'utf8').replace(
     'https://sporaktu.github.io/watch-buying-guide/',
-    'https://sporaktu.github.io/grays-watch-box/'
+    'https://grayswatchbox.com/'
   );
   fs.writeFileSync(p, s);
 "
+
+# Regenerate canonical/og/twitter tags on all 522 pages and site/404.html, then check:
 node tools/embeds.mjs --pages
 node tools/data.mjs --check
 node tools/embeds.mjs --check
+
+# Review the diff (site/js/site.js, site/404.html, and canonical/og/twitter lines only):
+git diff -- site/js/site.js site/404.html site/benchmarks/index.html
+
 git add site/js/site.js site/404.html site/index.html site/how-to-buy/index.html \
   site/picks/index.html site/try-them-out/index.html site/brands/index.html \
   site/map/index.html site/benchmarks/index.html site/watch site/brand
-git commit -m "Move site address to https://sporaktu.github.io/grays-watch-box/"
-```
-
-Double-check `git diff HEAD~1 -- site/js/site.js site/404.html site/benchmarks/index.html` and `git status` before starting Phase 1.
-
-### Phase 1 — Cutover (run straight through)
-
-```sh
-# 1. Rename the main repository (T = 0s).
-gh repo rename grays-watch-box -R sporaktu/watch-buying-guide --yes
-
-# 2. Immediately update origin BEFORE creating the stand-in repo
-#    (updates all 51 local worktrees sharing /home/gray/Projects/watch-buying-guide/.git/config).
-git -C /home/gray/Projects/watch-buying-guide remote set-url origin git@github.com:sporaktu/grays-watch-box.git
-
-# 3. Push the pre-committed 1-line address commit to trigger pages.yml on grays-watch-box,
-#    and update the repo's homepage metadata.
-git -C /home/gray/Projects/watch-buying-guide push origin main
-gh repo edit sporaktu/grays-watch-box --homepage https://sporaktu.github.io/grays-watch-box/
-
-# 4. Create the stand-in repository under the old name and push the pre-committed stand-in files.
-gh repo create sporaktu/watch-buying-guide \
-  --public \
-  --description "Redirect stand-in for https://sporaktu.github.io/grays-watch-box/ (repo moved to sporaktu/grays-watch-box)" \
-  --homepage https://sporaktu.github.io/grays-watch-box/ \
-  --disable-issues \
-  --disable-wiki \
-  --source /tmp/watch-buying-guide-standin \
-  --remote origin \
-  --push
-
-# 5. Wait for grays-watch-box Pages deploy to finish and answer 200 (usually ~30-60s).
-#    (Skip this wait only if you prefer the parallel option noted above.)
-until [ "$(curl -s -o /dev/null -w '%{http_code}' "https://sporaktu.github.io/grays-watch-box/og/home.webp?cb=$(date +%s)")" = "200" ]; do
-  echo "waiting for grays-watch-box Pages..."
-  sleep 3
-done
-
-# 6. Enable GitHub Pages on the stand-in repo (branch main, root /, skips Jekyll via .nojekyll).
-gh api -X POST repos/sporaktu/watch-buying-guide/pages \
-  -f build_type=legacy \
-  -f 'source[branch]=main' \
-  -f 'source[path]=/'
-
-# 7. Wait for the stand-in Pages deploy to answer 200, then enforce HTTPS.
-until [ "$(curl -s -o /dev/null -w '%{http_code}' "https://sporaktu.github.io/watch-buying-guide/sw.js?cb=$(date +%s)")" = "200" ]; do
-  echo "waiting for stand-in Pages..."
-  sleep 3
-done
-gh api -X PUT repos/sporaktu/watch-buying-guide/pages -F https_enforced=true
-```
-
-Optional hygiene after Phase 1: check any standalone clones on other machines (`git remote -v`) and update `origin` to `git@github.com:sporaktu/grays-watch-box.git`.
-
----
-
-## 4. How to verify the live cutover worked
-
-Run these checks right after Phase 1 finishes (using `?cb=` to bypass any warm Fastly edge cache):
-
-```sh
-# 1. Pages API status on both repos (check html_url and https_enforced: true).
-gh api repos/sporaktu/grays-watch-box/pages
-gh api repos/sporaktu/watch-buying-guide/pages
-
-# 2. New site answers 200 with canonical and og tags pointing to grays-watch-box.
-curl -sS "https://sporaktu.github.io/grays-watch-box/watch/explorer/?cb=$(date +%s)" \
-  | grep -E 'rel="canonical"|og:url|og:image|twitter:image'
-
-# 3. Old site answers 200 (NOT 404 or 301) with preview tags and canonical pointing to grays-watch-box.
-curl -sS -D - "https://sporaktu.github.io/watch-buying-guide/watch/explorer/?cb=$(date +%s)" \
-  | head -n 35
-
-# 4. Old OG preview image still answers 200 image/webp.
-curl -sI "https://sporaktu.github.io/watch-buying-guide/og/watch/explorer.webp?cb=$(date +%s)" \
-  | grep -iE '^HTTP/|content-type'
-
-# 5. Old sw.js is the self-unregistering stand-in worker.
-curl -sS "https://sporaktu.github.io/watch-buying-guide/sw.js?cb=$(date +%s)" | head -n 25
-
-# 6. Unknown path on old site returns 404 with forwarding 404.html.
-curl -sS -D - "https://sporaktu.github.io/watch-buying-guide/no-such-page/?cb=$(date +%s)" | head -n 25
-```
-
-Then verify manually in a real browser (and on a phone that previously visited or installed the old site):
-1. Open `https://sporaktu.github.io/watch-buying-guide/watch/datejust-41-126300/?ref=126334-blue-jubilee#check` — confirm it lands on `https://sporaktu.github.io/grays-watch-box/watch/datejust-41-126300/?ref=126334-blue-jubilee#check`, loads the right watch/reference, and preserves saved `localStorage` preferences.
-2. Open `https://sporaktu.github.io/watch-buying-guide/#picks?f=chrono` — confirm it lands on `https://sporaktu.github.io/grays-watch-box/picks/?f=chrono`.
-3. In DevTools → Application on `https://sporaktu.github.io`, confirm no service worker remains registered for `/watch-buying-guide/` and only `/grays-watch-box/` has an active worker.
-4. Paste one old link (e.g. `https://sporaktu.github.io/watch-buying-guide/watch/explorer/`) and one new link into a private Discord channel or iMessage thread and confirm the title, description, and 3D watch image render properly; check an older Discord message posted *before* the move to confirm its image still loads.
-
----
-
-## 5. Rollback plan (exact commands to return to today's state)
-
-### Note on `gh` token permissions
-
-`gh repo delete` requires the `delete_repo` scope (the current token has `repo`, `read:org`, `gist`, `admin:public_key`, not `delete_repo`). Either run `gh auth refresh -h github.com -s delete_repo` first, or delete the stand-in `sporaktu/watch-buying-guide` repository in the GitHub web UI (**Settings → Danger Zone → Delete this repository**).
-
-### Exact rollback steps
-
-```sh
-# 1. Delete the stand-in repository to free the name "watch-buying-guide".
-#    (If gh reports missing delete_repo scope, run `gh auth refresh -h github.com -s delete_repo`
-#     or delete sporaktu/watch-buying-guide in GitHub Settings -> Danger Zone.)
-gh repo delete sporaktu/watch-buying-guide --yes
-
-# 2. Rename the main repository back to watch-buying-guide.
-gh repo rename watch-buying-guide -R sporaktu/grays-watch-box --yes
-
-# 3. Point local origin back to watch-buying-guide (updates all 51 shared worktrees).
-cd /home/gray/Projects/watch-buying-guide
-git remote set-url origin git@github.com:sporaktu/watch-buying-guide.git
-
-# 4. Revert the 1-line address-move commit on main and push so pages.yml redeploys
-#    to https://sporaktu.github.io/watch-buying-guide/.
-git checkout main
-git pull --ff-only origin main
-# Verify HEAD is the "Move site address to https://sporaktu.github.io/grays-watch-box/" commit:
-git log -n 2 --oneline
-git revert --no-edit HEAD
-node tools/data.mjs --check
-node tools/embeds.mjs --check
+git commit -m "Switch site URL to https://grayswatchbox.com/"
 git push origin main
 
-# 5. Restore repo homepage metadata and verify live Pages.
-gh repo edit sporaktu/watch-buying-guide --homepage https://sporaktu.github.io/watch-buying-guide/
-until [ "$(curl -s -o /dev/null -w '%{http_code}' "https://sporaktu.github.io/watch-buying-guide/index.html?cb=$(date +%s)")" = "200" ]; do
-  sleep 3
-done
-gh api repos/sporaktu/watch-buying-guide/pages
-curl -sS "https://sporaktu.github.io/watch-buying-guide/?cb=$(date +%s)" | grep -E 'rel="canonical"|og:url'
+# Update GitHub repository homepage link:
+gh repo edit sporaktu/watch-buying-guide --homepage https://grayswatchbox.com/
 ```
 
-### What cannot be undone (or lingers after rollback)
-
-- **Links already shared under `grays-watch-box`:** Any link to `https://sporaktu.github.io/grays-watch-box/...` shared during the cutover will return `404` once renamed back (GitHub does not redirect project Pages URLs on the rollback rename either), unless you publish a temporary reverse stand-in repo at `sporaktu/grays-watch-box`.
-- **Platform preview caches:** Discord, iMessage, Slack, or search engines that crawled an old or new link *during* the cutover window keep their cached embed (including any transient `404` during the dead window) until their cache expires or the link is re-shared.
-- **Unregistered service workers on visitors who visited during the cutover:** Visitors who hit the stand-in site had their `/watch-buying-guide/` service worker unregistered and their `wbm-*` caches cleared. On rollback, they will re-install `sw.js` automatically on their next online visit, but will not have offline access until then. (Their `localStorage` settings and `watch3d-pictures` IndexedDB stayed intact on `sporaktu.github.io` throughout.)
-- **Any branches accidentally pushed to the stand-in repo before `origin` was updated:** Deleting the stand-in repo discards anything pushed there — confirm `git remote set-url` ran before creating the stand-in repo (or check `git ls-remote` on the stand-in repo before deleting it).
-- **Local remote URLs on other machines:** Any separate clone updated to `grays-watch-box` during the cutover still redirects via GitHub back to `watch-buying-guide` (as long as no new `grays-watch-box` repo is created), though setting `origin` back to `watch-buying-guide` is cleaner.
+Wait for `.github/workflows/pages.yml` on `main` to finish (`gh run watch` or `gh run list -w pages.yml -L 3`).
 
 ---
 
-## 6. What could not be proved locally without doing the real thing
+## 6. Checks after cutover
 
-Local tests (`tools/address-move-check.mjs`) verified the one-line cutover, custom-domain dry run, all 522 old addresses + `404.html` + `sw.js` + 489 old `og/*.webp` copies, Chromium and WebKit forwarding with query/hash and no-JS meta refresh, service-worker unregistration and cache cleanup (including same-origin coexistence), and the new site's own `app-check.mjs` and `guide-check.mjs` suites at `/grays-watch-box/`.
+Run these once Step 5's `pages.yml` run finishes:
 
-The following can only be observed on GitHub's live infrastructure during the real cutover:
+```sh
+# 1. Pages API reports custom domain + https_enforced: true.
+gh api repos/sporaktu/watch-buying-guide/pages
 
-1. **Exact GitHub Pages behavior in the seconds right after `gh repo rename`:** whether GitHub immediately serves the previous workflow artifact at `https://sporaktu.github.io/grays-watch-box/` or returns `404` until `pages.yml` finishes, and whether `build_type: workflow` + `https_enforced: true` stay active without re-saving Settings → Pages.
-2. **Fastly CDN edge propagation time:** GitHub Pages sends `Cache-Control: max-age=600`, so some CDN edge caches may serve stale pre-cutover responses on `watch-buying-guide` for up to 10 minutes after the stand-in deploys.
-3. **Live Discord and Apple iMessage (`LinkPresentation`) unfurlers:** local tests proved HTTP 200 status, exact HTML/OG/Twitter/canonical tags, and reachable `image/webp` `og:image` targets on both old and new addresses, but could not run Discord's or Apple's live crawlers against `127.0.0.1` — including Discord's proxy re-validation of already-posted embeds and how iMessage displays the subtitle when `og:url` points to the new address.
-4. **Real iOS Safari Home Screen Web App and Android Chrome WebAPK:** local tests used headless Chromium and WPE WebKit on Linux, not a physical iPhone or Android device. On real iOS, a Home Screen PWA launched on `/watch-buying-guide/` that redirects out of scope to `/grays-watch-box/` is expected to open the new URL in iOS's in-app Safari view bar rather than staying trapped in the old standalone shell, until the user re-adds the new address to Home Screen.
-5. **Orca workspace display metadata:** updating `origin` in `/home/gray/Projects/watch-buying-guide/.git/config` fixes git operations across all 51 worktrees, but the local directory path (`/home/gray/Projects/watch-buying-guide`) and Orca's UI repo label stay named `watch-buying-guide` unless separately renamed in Orca.
+# 2. Old github.io URLs return HTTP/2 301 directly to https://<domain>/ keeping path and query.
+curl -sI "https://sporaktu.github.io/watch-buying-guide/" | grep -iE '^(HTTP/|location:)'
+curl -sI "https://sporaktu.github.io/watch-buying-guide/watch/datejust-41-126300/?ref=126334-blue-jubilee" | grep -iE '^(HTTP/|location:)'
+curl -sI "https://sporaktu.github.io/watch-buying-guide/og/watch/explorer.webp" | grep -iE '^(HTTP/|location:)'
+
+# 3. www redirects to apex over HTTPS, and http redirects to https.
+curl -sI "https://www.grayswatchbox.com/watch/explorer/" | grep -iE '^(HTTP/|location:)'
+curl -sI "http://grayswatchbox.com/" | grep -iE '^(HTTP/|location:)'
+
+# 4. New pages answer 200 with canonical + og + twitter tags on the custom domain, and Access-Control-Allow-Origin: *.
+curl -sI "https://grayswatchbox.com/watch/explorer/" | grep -iE '^(HTTP/|access-control-allow-origin:|strict-transport-security:)'
+curl -sS "https://grayswatchbox.com/watch/explorer/?cb=$(date +%s)" \
+  | grep -E 'rel="canonical"|og:url|og:image|twitter:image'
+
+# 5. Custom 404 returns 404 with links rooted at "/".
+curl -sS -D - "https://grayswatchbox.com/no-such-page" | head -n 30
+```
+
+Then verify in a real browser and chat apps:
+1. Open `https://sporaktu.github.io/watch-buying-guide/watch/datejust-41-126300/?ref=126334-blue-jubilee#check` — confirm it redirects to `https://grayswatchbox.com/watch/datejust-41-126300/?ref=126334-blue-jubilee#check`, loads the right reference, and installs the new service worker at scope `/`.
+2. Open `https://sporaktu.github.io/watch-buying-guide/#picks?f=chrono` — confirm it lands on `https://grayswatchbox.com/picks/?f=chrono`.
+3. Paste an old `sporaktu.github.io/watch-buying-guide/watch/explorer/` link and a new `grayswatchbox.com/watch/explorer/` link in Discord, iMessage, and Slack — confirm title, description, and 3D watch image preview render. Check an older pre-cutover Discord message to confirm its preview image still renders.
+
+---
+
+## 7. Rollback plan (return to today's state)
+
+Because the repository was never renamed and no stand-in repo was created, rollback is fast and clean:
+
+1. **[Owner or Devy with repo admin]** Remove the custom domain from GitHub Pages:
+   - In GitHub repo `sporaktu/watch-buying-guide` → **Settings → Pages → Custom domain**, click **Remove** (or via API: `gh api -X PUT repos/sporaktu/watch-buying-guide/pages -f cname=""`).
+2. **[Devy]** Revert the Step 5 `SITE_URL` commit on `main` and push so `pages.yml` redeploys `og:*`, `canonical`, and `site/404.html` pointing back to `https://sporaktu.github.io/watch-buying-guide/`:
+   ```sh
+   cd /home/gray/Projects/watch-buying-guide
+   git checkout main
+   git pull --ff-only origin main
+   git log -n 2 --oneline   # confirm HEAD is the "Switch site URL to https://grayswatchbox.com/" commit
+   git revert --no-edit HEAD
+   node tools/data.mjs --check
+   node tools/embeds.mjs --check
+   git push origin main
+   gh repo edit sporaktu/watch-buying-guide --homepage https://sporaktu.github.io/watch-buying-guide/
+   ```
+3. **[Owner only — Cloudflare dashboard]** Remove the `A`, `AAAA`, and `www` `CNAME` records from Cloudflare DNS so the domain does not point at an unclaimed GitHub Pages endpoint (keep the `_github-pages-challenge-sporaktu` `TXT` record if you plan to re-attach the domain later).
+4. **[Devy]** Verify `https://sporaktu.github.io/watch-buying-guide/` returns `HTTP/2 200` with `https_enforced: true` and `og:url` back on `sporaktu.github.io/watch-buying-guide/`.
+
+### What lingers after rollback
+
+- **Browser 301 caches:** Browsers cache `HTTP 301 Moved Permanently` aggressively; anyone who visited `sporaktu.github.io/watch-buying-guide/` while the custom domain was active may need a hard refresh / browser cache clear before their browser stops redirecting (explicitly noted in GitHub's [Troubleshooting custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/troubleshooting-custom-domains-and-github-pages)).
+- **Links shared under the custom domain** stop resolving once the custom domain and DNS records are removed.
+- **Unregistered service workers:** Visitors whose self-retiring `sw.js` unregistered itself during the cutover simply re-install `sw.js` automatically on their next online visit to `sporaktu.github.io/watch-buying-guide/`.
+
+---
+
+## 8. What could not be proved locally without doing the real thing
+
+Local verification (`tools/address-move-check.mjs`) proved the one-line `SITE_URL` change to `/` (`https://grayswatchbox.com/`), all 522 pages + 489 `og/*.webp` + `404.html` at both `/` and `/watch-buying-guide/`, `app-check.mjs` and `guide-check.mjs` at both `/` and `/watch-buying-guide/`, HTTP 301 forwarding with query/hash preservation in headless Chromium and WebKit, and `site/sw.js` self-retirement without CORS on the destination.
+
+The following still require the live cutover to observe directly:
+
+1. **Exact DNS propagation and Let's Encrypt certificate provisioning time** for the owner's actual Cloudflare domain (typically 1–5 minutes, up to an hour per GitHub Docs), and verifying Cloudflare DNS has no conflicting parked or `CAA` records.
+2. **GitHub Pages' live 301 target scheme during the brief pre-HTTPS window** (before **Enforce HTTPS** is checked, GitHub's 301 uses `http://`; once checked, it switches to `https://`, as seen live on `threejs.org`).
+3. **Live Discord, Slack, and Apple iMessage crawlers** following GitHub's 301 on newly shared old links and Discord's image proxy re-fetching old `og:image` URLs across a 301.
+4. **Real iOS Safari Home Screen Web App and Android Chrome WebAPK behavior** when an installed `sporaktu.github.io/watch-buying-guide/` app follows the cross-origin 301 to the custom domain (tested locally in headless Chromium and Linux WPE WebKit, not physical phones).

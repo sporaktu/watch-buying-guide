@@ -1,23 +1,24 @@
 #!/usr/bin/env node
-// Proves the address move locally without touching GitHub:
-//   1. Stages a copy of the repo switched via the ONE-LINE SITE_URL change to /grays-watch-box/
-//      (plus a custom-domain one-line dry run), regenerates pages, and checks data, embeds, stamp, and pages.yml CSP rules.
-//   2. Builds the stand-in site with tools/old-address.mjs and serves old (/watch-buying-guide/ on port 8984)
-//      and new (/grays-watch-box/ on port 8985) on two local HTTP servers.
-//   3. Verifies EVERY old address (all 522 pages, 404.html, sw.js, directory redirect, and all 489 old og/*.webp)
-//      answers with the expected HTTP status, title/description/OG/Twitter/canonical tags, live target og:image,
-//      and exact forwarding URL keeping ?query and #hash.
-//   4. Drives a sample of routes (including ?ref=, ?wrist=, ?compare=, legacy #picks?f=chrono, 404.html,
-//      open-redirect guard, and JavaScript-disabled meta-refresh fallback) in BOTH headless Chromium and headless WebKit.
-//   5. Proves the installed-app / service-worker migration in headless Chromium (and WebKit):
-//      (a) load stamped old site -> install SW -> populate caches -> swap to stand-in -> reload -> forwards & cleans up;
-//      (b) open old-site tab receives background stand-in sw.js update -> sw.js cleans caches, unregisters & navigates;
-//      (c) same-origin coexistence (/watch-buying-guide/ + /grays-watch-box/ on one origin): old SW & old wbm-* cleared,
-//          new SW, new wbm-* caches, sibling caches, and localStorage preserved.
-//   6. Runs the new site's own checks (app-check.mjs --base /grays-watch-box/ and guide-check.mjs) against /grays-watch-box/.
+// Proves the custom-domain address move locally without touching GitHub:
+//   1. Stages a copy of the repo switched via the ONE-LINE SITE_URL change in site/js/site.js to a root custom domain
+//      (https://grayswatchbox.com/) — and also checks a subpath base (https://sporaktu.github.io/watch-buying-guide/) —
+//      verifying embeds.mjs --pages, data.mjs --check, embeds.mjs --check, pages.yml CSP/3rd-party rules, stamp.mjs,
+//      canonical/og/twitter tags on all 522 pages, site/404.html, and repository links on benchmarks.
+//   2. Serves the root custom-domain build at / (port 8984) and the subpath build at /watch-buying-guide/ (port 8985),
+//      verifying every one of the 522 pages + 489 og/*.webp + 404.html at BOTH bases.
+//   3. Runs the site's own checks (app-check.mjs and guide-check.mjs) at BOTH / (custom domain root) AND /watch-buying-guide/.
+//   4. Simulates GitHub Pages' HTTP 301 redirect from /watch-buying-guide/<path>?<query> -> /<path>?<query> on the
+//      custom-domain server, and proves in BOTH headless Chromium and headless WebKit:
+//      (a) sample old URLs (home, ?ref=, ?wrist=, ?compare=, brand, map, guide #hash, picks, lab, benchmarks, legacy #picks?f=chrono,
+//          404) follow the 301 and land cleanly at the custom-domain root with path, query, and #hash kept;
+//      (b) upgraded site/sw.js self-retirement: load stamped old site at /watch-buying-guide/ -> install SW -> verify normal
+//          trailing-slash 301 does NOT unregister -> verify offline works -> switch old server to cross-origin 301 (even with
+//          NO Access-Control-Allow-Origin header on the destination!) -> reload deep link -> lands on custom domain with query
+//          and hash kept, old SW unregisters itself, old wbm-* caches are deleted, sibling cache (shell-elsewhere) is untouched,
+//          and confirms cross-origin localStorage isolation.
 //
 // Usage:
-//   node tools/address-move-check.mjs [--old-port 8984] [--new-port 8985] [--proof-dir DIR] [--check-standin DIR]
+//   node tools/address-move-check.mjs [--root-port 8984] [--sub-port 8985] [--domain https://grayswatchbox.com/] [--proof-dir DIR]
 
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -26,7 +27,6 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(TOOLS, '..');
@@ -73,24 +73,24 @@ async function launchBrowser(pw, engineName) {
 }
 
 function parseArgs(argv) {
-  const o = { oldPort: 8984, newPort: 8985, proofDir: '', checkStandin: '' };
+  const o = { rootPort: 8984, subPort: 8985, domain: 'https://grayswatchbox.com/', proofDir: '' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--old-port') o.oldPort = Number(argv[++i]);
-    else if (a === '--new-port') o.newPort = Number(argv[++i]);
+    if (a === '--root-port') o.rootPort = Number(argv[++i]);
+    else if (a === '--sub-port') o.subPort = Number(argv[++i]);
+    else if (a === '--domain') o.domain = argv[++i];
     else if (a === '--proof-dir') o.proofDir = path.resolve(argv[++i]);
-    else if (a === '--check-standin') o.checkStandin = path.resolve(argv[++i]);
     else if (a === '--help' || a === '-h') {
-      console.log('usage: node tools/address-move-check.mjs [--old-port 8984] [--new-port 8985] [--proof-dir DIR] [--check-standin DIR]');
+      console.log('usage: node tools/address-move-check.mjs [--root-port 8984] [--sub-port 8985] [--domain https://grayswatchbox.com/] [--proof-dir DIR]');
       process.exit(0);
     } else throw new Error(`unknown option ${a}`);
   }
+  if (!o.domain.endsWith('/')) o.domain += '/';
   return o;
 }
 
-// Mount-table HTTP server supporting swapping mounts live (for the SW cutover test), /__inspect__ for reading
-// origin SW registrations & CacheStorage without triggering redirects, and optional stripUpgrade for local WebKit.
-function createMountServer(mounts, { maxAge = null, stripUpgrade = false } = {}) {
+function createTestServer(cfg) {
+  // cfg = { base, dir, maxAge, stripUpgrade, redirectTo, sendAcao }
   const srv = createServer((req, res) => {
     let u, cleanPath;
     try {
@@ -102,54 +102,62 @@ function createMountServer(mounts, { maxAge = null, stripUpgrade = false } = {})
       res.end('<!doctype html><html><head><meta charset="utf-8"><title>inspect</title></head><body>inspect</body></html>');
       return;
     }
-    for (const m of mounts) {
-      const noSlash = m.base.length > 1 ? m.base.slice(0, -1) : '';
-      if (noSlash && cleanPath === noSlash) {
-        res.writeHead(301, { Location: m.base + u.search }).end();
+    const base = cfg.base;
+    const noSlash = base.length > 1 ? base.slice(0, -1) : '';
+    if (noSlash && cleanPath === noSlash) {
+      if (cfg.redirectTo) {
+        res.writeHead(301, { Location: cfg.redirectTo + u.search, 'Content-Type': 'text/html' }).end();
         return;
       }
-      if (!cleanPath.startsWith(m.base)) continue;
-      const root = m.dir;
-      const rel = cleanPath.slice(m.base.length);
-      let file = path.join(root, rel);
-      if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
-      let st;
-      try {
-        st = statSync(file);
-        if (st.isDirectory()) {
-          if (!cleanPath.endsWith('/')) { res.writeHead(301, { Location: cleanPath + '/' + u.search }).end(); return; }
-          file = path.join(file, 'index.html');
-          st = statSync(file);
-        }
-      } catch {
-        const p404 = path.join(root, '404.html');
-        if (existsSync(p404)) {
-          let body = readFileSync(p404);
-          if (stripUpgrade) body = Buffer.from(body.toString('utf8').replace(/; upgrade-insecure-requests/g, ''));
-          res.writeHead(404, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'Content-Length': body.length });
-          res.end(req.method === 'HEAD' ? undefined : body);
-          return;
-        }
-        res.writeHead(404, { 'Content-Type': 'text/plain' }).end('404 not found');
-        return;
-      }
-      const ext = path.extname(file).toLowerCase();
-      let body = readFileSync(file);
-      if (stripUpgrade && ext === '.html') body = Buffer.from(body.toString('utf8').replace(/; upgrade-insecure-requests/g, ''));
-      const headers = {
-        'Content-Type': TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': maxAge == null ? 'no-cache' : `max-age=${maxAge}`,
-        'Content-Length': body.length,
-        'Access-Control-Allow-Origin': '*',
-      };
-      res.writeHead(200, headers);
-      res.end(req.method === 'HEAD' ? undefined : body);
+      res.writeHead(301, { Location: base + u.search }).end();
       return;
     }
-    res.writeHead(404, { 'Content-Type': 'text/plain' }).end('404 not found');
+    if (!cleanPath.startsWith(base)) { res.writeHead(404, { 'Content-Type': 'text/plain' }).end('404 not found'); return; }
+    const rel = cleanPath.slice(base.length);
+    if (cfg.redirectTo) {
+      // Exact GitHub Pages custom-domain 301 redirect: keeps path + query string, no ACAO on 301.
+      res.writeHead(301, { Location: cfg.redirectTo + rel + u.search, 'Content-Type': 'text/html' });
+      res.end(req.method === 'HEAD' ? undefined : '<html><body>301 Moved Permanently</body></html>');
+      return;
+    }
+    const root = cfg.dir;
+    let file = path.join(root, rel);
+    if (file !== root && !file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
+    let st;
+    try {
+      st = statSync(file);
+      if (st.isDirectory()) {
+        if (!cleanPath.endsWith('/')) { res.writeHead(301, { Location: cleanPath + '/' + u.search }).end(); return; }
+        file = path.join(file, 'index.html');
+        st = statSync(file);
+      }
+    } catch {
+      const p404 = path.join(root, '404.html');
+      if (existsSync(p404)) {
+        let body = readFileSync(p404);
+        if (cfg.stripUpgrade) body = Buffer.from(body.toString('utf8').replace(/; upgrade-insecure-requests/g, ''));
+        res.writeHead(404, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-cache', 'Content-Length': body.length });
+        res.end(req.method === 'HEAD' ? undefined : body);
+        return;
+      }
+      res.writeHead(404, { 'Content-Type': 'text/plain' }).end('404 not found');
+      return;
+    }
+    const ext = path.extname(file).toLowerCase();
+    let body = readFileSync(file);
+    if (cfg.stripUpgrade && ext === '.html') body = Buffer.from(body.toString('utf8').replace(/; upgrade-insecure-requests/g, ''));
+    const headers = {
+      'Content-Type': TYPES[ext] || 'application/octet-stream',
+      'Cache-Control': cfg.maxAge == null ? 'no-cache' : `max-age=${cfg.maxAge}`,
+      'Content-Length': body.length,
+    };
+    if (cfg.sendAcao !== false) headers['Access-Control-Allow-Origin'] = '*';
+    res.writeHead(200, headers);
+    res.end(req.method === 'HEAD' ? undefined : body);
   });
   return {
     srv,
+    cfg,
     listen(port) {
       return new Promise((resolve, reject) => {
         srv.on('error', reject);
@@ -193,7 +201,9 @@ function stageRepoCopy(dst, newSiteUrl) {
     /^export const SITE_URL = '[^']+';/m,
     `export const SITE_URL = '${newSiteUrl}';`,
   );
-  if (before === after) throw new Error('failed to update SITE_URL in staged site/js/site.js');
+  if (newSiteUrl !== 'https://sporaktu.github.io/watch-buying-guide/' && before === after) {
+    throw new Error('failed to update SITE_URL in staged site/js/site.js');
+  }
   writeFileSync(siteJsPath, after);
   return dst;
 }
@@ -231,453 +241,187 @@ function extractMeta(html) {
     title: grab(/<title>([^<]*)<\/title>/),
     description: grab(/<meta name="description" content="([^"]*)">/),
     canonical: grab(/<link rel="canonical" href="([^"]*)">/),
-    ogTitle: grab(/<meta property="og:title" content="([^"]*)">/),
-    ogDesc: grab(/<meta property="og:description" content="([^"]*)">/),
     ogUrl: grab(/<meta property="og:url" content="([^"]*)">/),
     ogImage: grab(/<meta property="og:image" content="([^"]*)">/),
-    ogSiteName: grab(/<meta property="og:site_name" content="([^"]*)">/),
-    twCard: grab(/<meta name="twitter:card" content="([^"]*)">/),
-    twTitle: grab(/<meta name="twitter:title" content="([^"]*)">/),
-    twDesc: grab(/<meta name="twitter:description" content="([^"]*)">/),
     twImage: grab(/<meta name="twitter:image" content="([^"]*)">/),
-    refresh: grab(/<meta http-equiv="refresh" content="([^"]*)">/),
-    script: grab(/<script>([\s\S]*?)<\/script>/),
-    dataFrom: grab(/data-from="([^"]*)"/),
-    dataTo: grab(/data-to="([^"]*)"/),
   };
-}
-
-// Simulate executing the stand-in page's inline forwarding script in vm with arbitrary location.pathname/search/hash.
-function simulateForwardScript(meta, pathname, search, hash) {
-  let replaced = null;
-  const ctx = {
-    document: {
-      documentElement: { dataset: { from: meta.dataFrom, to: meta.dataTo } },
-      querySelector: (sel) => (sel === 'link[rel="canonical"]' && meta.canonical ? { href: meta.canonical } : null),
-    },
-    location: {
-      origin: 'http://127.0.0.1:8984',
-      pathname,
-      search,
-      hash,
-      replace(u) { replaced = u; },
-    },
-    navigator: {},
-    URL,
-    setTimeout,
-    Promise,
-  };
-  vm.runInNewContext(meta.script, ctx);
-  return replaced;
 }
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const tmp = mkdtempSync(path.join(os.tmpdir(), 'address-move-proof-'));
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'address-move-custom-'));
   const summary = {
     timestamp: new Date().toISOString(),
-    oldPort: opts.oldPort,
-    newPort: opts.newPort,
+    domain: opts.domain,
+    rootPort: opts.rootPort,
+    subPort: opts.subPort,
     steps: {},
     failures: [],
   };
   const fail = (msg) => { summary.failures.push(msg); console.error('  FAIL:', msg); };
-  const log = (section, msg) => console.log(`[${section}] ${msg}`);
   const logLines = [];
-  const record = (section, msg) => { log(section, msg); logLines.push(`[${section}] ${msg}`); };
+  const record = (section, msg) => { const line = `[${section}] ${msg}`; console.log(line); logLines.push(line); };
 
-  if (opts.proofDir) {
-    mkdirSync(path.join(opts.proofDir, 'screenshots'), { recursive: true });
-  }
+  if (opts.proofDir) mkdirSync(path.join(opts.proofDir, 'screenshots'), { recursive: true });
 
-  let oldSrv = null, newSrv = null, coexSrv = null;
+  let rootSrv = null, subSrv = null;
   try {
     // =========================================================================
-    // 1. Stage new site via ONE-LINE SITE_URL change + custom-domain dry run
+    // 1. One-line SITE_URL change to root custom domain + subpath check + stamp
     // =========================================================================
-    const newRepo = stageRepoCopy(path.join(tmp, 'new-repo'), 'https://sporaktu.github.io/grays-watch-box/');
-    const embedsOut = runNode(path.join(newRepo, 'tools', 'embeds.mjs'), ['--pages'], newRepo).trim();
-    const dataCheckOut = runNode(path.join(newRepo, 'tools', 'data.mjs'), ['--check'], newRepo).trim();
-    const embedsCheckOut = runNode(path.join(newRepo, 'tools', 'embeds.mjs'), ['--check'], newRepo).trim();
-    const pagesYmlChecked = checkPagesYmlRules(newRepo);
+    const rootRepo = stageRepoCopy(path.join(tmp, 'root-repo'), opts.domain);
+    runNode(path.join(rootRepo, 'tools', 'embeds.mjs'), ['--pages'], rootRepo);
+    const rootDataCheck = runNode(path.join(rootRepo, 'tools', 'data.mjs'), ['--check'], rootRepo).trim();
+    const rootEmbedsCheck = runNode(path.join(rootRepo, 'tools', 'embeds.mjs'), ['--check'], rootRepo).trim();
+    const rootPagesYml = checkPagesYmlRules(rootRepo);
 
-    // Confirm repo links & 404.html updated automatically from the single SITE_URL edit:
-    const newBenchHtml = readFileSync(path.join(newRepo, 'site', 'benchmarks', 'index.html'), 'utf8');
-    const new404Html = readFileSync(path.join(newRepo, 'site', '404.html'), 'utf8');
-    if (!newBenchHtml.includes('https://github.com/sporaktu/grays-watch-box/blob/main/docs/watch3d-benchmark.md')) {
-      fail('benchmarks/index.html repo link did not update to grays-watch-box');
+    // Check repo links stay on watch-buying-guide (repo is NOT renamed) and 404.html uses root "/":
+    const rootBenchHtml = readFileSync(path.join(rootRepo, 'site', 'benchmarks', 'index.html'), 'utf8');
+    const root404Html = readFileSync(path.join(rootRepo, 'site', '404.html'), 'utf8');
+    if (!rootBenchHtml.includes('https://github.com/sporaktu/watch-buying-guide/blob/main/docs/watch3d-benchmark.md')) {
+      fail('custom domain benchmarks/index.html repo link should remain watch-buying-guide');
     }
-    if (!new404Html.includes('href="/grays-watch-box/"')) {
-      fail('site/404.html links did not update to /grays-watch-box/');
+    if (!root404Html.includes('<a href="/">3D watches</a>') || !root404Html.includes('href="/favicon.svg"')) {
+      fail('custom domain site/404.html links should be rooted at /');
     }
 
-    // Confirm tools/stamp.mjs works cleanly on a fresh copy of the staged new site:
-    const stampedNew = path.join(tmp, 'stamped-new');
-    cpSync(path.join(newRepo, 'site'), stampedNew, { recursive: true, filter: (s) => path.relative(path.join(newRepo, 'site'), s) !== 'img' });
-    symlinkSync(path.join(SITE, 'img'), path.join(stampedNew, 'img'));
-    const stampOut = runNode(path.join(newRepo, 'tools', 'stamp.mjs'), ['cutover-v1', stampedNew], newRepo).trim();
-    const stampedBenchJs = readFileSync(path.join(stampedNew, 'js', 'benchmarks.js'), 'utf8');
-    const stampedShell = readFileSync(path.join(stampedNew, 'data', 'shell.json'), 'utf8');
-    if (!stampedBenchJs.includes("./site.js?v=cutover-v1")) fail('stamp.mjs did not stamp ./site.js import in js/benchmarks.js');
-    if (!stampedShell.includes('"js/site.js?v=cutover-v1"')) fail('stamp.mjs did not stamp js/site.js in data/shell.json');
-
-    // Custom domain one-line dry run:
-    const customRepo = stageRepoCopy(path.join(tmp, 'custom-repo'), 'https://grayswatchbox.example/');
-    runNode(path.join(customRepo, 'tools', 'embeds.mjs'), ['--pages'], customRepo);
-    runNode(path.join(customRepo, 'tools', 'data.mjs'), ['--check'], customRepo);
-    runNode(path.join(customRepo, 'tools', 'embeds.mjs'), ['--check'], customRepo);
-    checkPagesYmlRules(customRepo);
-    const customHome = readFileSync(path.join(customRepo, 'site', 'index.html'), 'utf8');
-    const custom404 = readFileSync(path.join(customRepo, 'site', '404.html'), 'utf8');
-    const customBench = readFileSync(path.join(customRepo, 'site', 'benchmarks', 'index.html'), 'utf8');
-    if (!customHome.includes('<link rel="canonical" href="https://grayswatchbox.example/">')) fail('custom domain canonical wrong');
-    if (!customHome.includes('<meta property="og:image" content="https://grayswatchbox.example/og/home.webp">')) fail('custom domain og:image wrong');
-    if (!custom404.includes('<a href="/">3D watches</a>')) fail('custom domain 404.html base path wrong');
-    if (!customBench.includes('https://github.com/sporaktu/watch-buying-guide/blob/main/docs/watch3d-benchmark.md')) fail('custom domain REPO_URL should stay watch-buying-guide');
-
-    summary.steps.oneLineCutover = {
-      ok: summary.failures.length === 0,
-      embedsOut,
-      dataCheckOut,
-      embedsCheckOut,
-      pagesYmlChecked,
-      stampSummary: stampOut.split('\n').slice(-1)[0],
-      customDomainDryRun: 'ok',
-    };
-    record('1-cutover', `one-line SITE_URL -> /grays-watch-box/: ${dataCheckOut}; ${embedsCheckOut}; pages.yml (${pagesYmlChecked} pages) ok; stamp.mjs ok; custom-domain dry run ok`);
-
-    // =========================================================================
-    // 2. Build local stand-in site & start two servers (8984 old, 8985 new)
-    // =========================================================================
-    const oldBaseUrl = `http://127.0.0.1:${opts.oldPort}/watch-buying-guide/`;
-    const newBaseUrl = `http://127.0.0.1:${opts.newPort}/grays-watch-box/`;
-    const standinLocal = path.join(tmp, 'standin-local');
-    const standinOut = runNode(path.join(REPO, 'tools', 'old-address.mjs'), [
-      '--from', oldBaseUrl,
-      '--to', newBaseUrl,
-      '--out', standinLocal,
-    ]);
-    record('2-standin', standinOut.trim().replace(/\n/g, ' | '));
-
-    const oldMount = { base: '/watch-buying-guide/', dir: standinLocal };
-    const newMount = { base: '/grays-watch-box/', dir: path.join(newRepo, 'site') };
-    oldSrv = createMountServer([oldMount]);
-    newSrv = createMountServer([newMount], { stripUpgrade: true });
-    await oldSrv.listen(opts.oldPort);
-    await newSrv.listen(opts.newPort);
-    record('2-servers', `old server at ${oldBaseUrl}, new server at ${newBaseUrl}`);
-
-    // =========================================================================
-    // 3. Exhaustive check of EVERY old address (all 522 pages + 404 + sw + og)
-    // =========================================================================
-    const pageFiles = readdirSync(SITE, { recursive: true, withFileTypes: true })
+    // Check every one of the 522 pages has canonical, og:url, og:image, twitter:image on opts.domain
+    // and ZERO lingering watch-buying-guide URLs in head/og tags:
+    const pageFiles = readdirSync(path.join(rootRepo, 'site'), { recursive: true, withFileTypes: true })
       .filter((e) => e.isFile() && e.name === 'index.html')
-      .map((e) => path.relative(SITE, path.join(e.parentPath, e.name)).split(path.sep).join('/'))
+      .map((e) => path.relative(path.join(rootRepo, 'site'), path.join(e.parentPath, e.name)).split(path.sep).join('/'))
       .filter((f) => !f.startsWith('watch3d/') && !f.startsWith('img/'))
       .sort();
 
-    const checkedUrls = [];
-    const verifiedImages = new Set();
-    let allPagesOk = 0;
-
+    let customMetaOk = 0;
     for (const relFile of pageFiles) {
       const relDir = relFile === 'index.html' ? '' : relFile.slice(0, -'index.html'.length);
-      const oldUrl = oldBaseUrl + relDir;
-      const newUrl = newBaseUrl + relDir;
-      const origMeta = extractMeta(readFileSync(path.join(SITE, relFile), 'utf8'));
-
-      const resOld = await fetch(oldUrl, { redirect: 'manual' });
-      const bodyOld = await resOld.text();
-      const got = extractMeta(bodyOld);
-      const errs = [];
-      if (resOld.status !== 200) errs.push(`old status ${resOld.status}`);
-      if (got.title !== origMeta.title) errs.push(`title mismatch`);
-      if (got.description !== origMeta.description) errs.push(`description mismatch`);
-      if (got.canonical !== newUrl) errs.push(`canonical ${got.canonical} != ${newUrl}`);
-      if (got.ogUrl !== newUrl) errs.push(`og:url ${got.ogUrl} != ${newUrl}`);
-      if (got.ogTitle !== origMeta.ogTitle) errs.push(`og:title mismatch`);
-      if (got.ogDesc !== origMeta.ogDesc) errs.push(`og:description mismatch`);
-      if (got.ogSiteName !== origMeta.ogSiteName) errs.push(`og:site_name mismatch`);
-      if (got.twCard !== origMeta.twCard || got.twTitle !== origMeta.twTitle || got.twDesc !== origMeta.twDesc) errs.push(`twitter tags mismatch`);
-      if (!got.ogImage.startsWith(newBaseUrl + 'og/')) errs.push(`og:image not on new base: ${got.ogImage}`);
-      if (got.twImage !== got.ogImage) errs.push(`twitter:image != og:image`);
-      if (got.refresh !== `0;url=${newUrl}`) errs.push(`meta refresh ${got.refresh} != 0;url=${newUrl}`);
-
-      // Verify target page answers 200 on new server:
-      const resNew = await fetch(newUrl, { method: 'HEAD', redirect: 'manual' });
-      if (resNew.status !== 200) errs.push(`new page status ${resNew.status}`);
-
-      // Verify target og:image answers 200 image/webp on new server (deduped across brands sharing a watch image):
-      if (!verifiedImages.has(got.ogImage)) {
-        const resImg = await fetch(got.ogImage, { method: 'HEAD', redirect: 'manual' });
-        if (resImg.status !== 200 || !(resImg.headers.get('content-type') || '').includes('image/webp')) {
-          errs.push(`new og:image ${got.ogImage} status ${resImg.status}`);
-        } else {
-          verifiedImages.add(got.ogImage);
-        }
-      }
-
-      // Verify script forwarding keeps query string and hash:
-      const q = '?ref=test-ref&wrist=175&compare=explorer';
-      const h = '#keep-me';
-      const dest = simulateForwardScript(got, `/watch-buying-guide/${relDir}`, q, h);
-      if (dest !== `${newUrl}${q}${h}`) errs.push(`script dest ${dest} != ${newUrl}${q}${h}`);
-
-      if (errs.length) {
-        fail(`page /${relDir}: ${errs.join('; ')}`);
-      } else {
-        allPagesOk++;
-      }
-      checkedUrls.push({ path: `/${relDir}`, oldStatus: resOld.status, newStatus: resNew.status, canonical: got.canonical, ogImage: got.ogImage, ok: errs.length === 0 });
+      const html = readFileSync(path.join(rootRepo, 'site', relFile), 'utf8');
+      const m = extractMeta(html);
+      const wantUrl = opts.domain + relDir;
+      const head = html.slice(0, html.indexOf('</head>'));
+      if (m.canonical !== wantUrl || m.ogUrl !== wantUrl || !m.ogImage.startsWith(opts.domain + 'og/') || m.twImage !== m.ogImage || head.includes('watch-buying-guide')) {
+        fail(`custom domain meta mismatch in site/${relFile}: ${JSON.stringify(m)}`);
+      } else customMetaOk++;
     }
 
-    // Verify old og/*.webp copies on old server:
+    // Check tools/stamp.mjs on fresh copy of the root custom-domain site:
+    const stampedRoot = path.join(tmp, 'stamped-root');
+    cpSync(path.join(rootRepo, 'site'), stampedRoot, { recursive: true, filter: (s) => path.relative(path.join(rootRepo, 'site'), s) !== 'img' });
+    symlinkSync(path.join(SITE, 'img'), path.join(stampedRoot, 'img'));
+    const stampOut = runNode(path.join(rootRepo, 'tools', 'stamp.mjs'), ['domain-v1', stampedRoot], rootRepo).trim();
+    const stampedShell = readFileSync(path.join(stampedRoot, 'data', 'shell.json'), 'utf8');
+    if (!stampedShell.includes('"js/site.js?v=domain-v1"')) fail('stamp.mjs did not stamp js/site.js in shell.json');
+
+    // Also verify current subpath build (https://sporaktu.github.io/watch-buying-guide/):
+    const subDataCheck = runNode(path.join(REPO, 'tools', 'data.mjs'), ['--check'], REPO).trim();
+    const subEmbedsCheck = runNode(path.join(REPO, 'tools', 'embeds.mjs'), ['--check'], REPO).trim();
+    const subPagesYml = checkPagesYmlRules(REPO);
+
+    summary.steps.oneLineCutover = {
+      domain: opts.domain,
+      customPagesVerified: `${customMetaOk}/${pageFiles.length}`,
+      rootDataCheck,
+      rootEmbedsCheck,
+      rootPagesYml,
+      stampSummary: stampOut.split('\n').slice(-1)[0],
+      subDataCheck,
+      subEmbedsCheck,
+      subPagesYml,
+    };
+    record('1-one-line', `SITE_URL=${opts.domain}: ${customMetaOk}/${pageFiles.length} pages canonical+og+twitter ok, 404 rooted at /, repo link kept on watch-buying-guide, pages.yml (${rootPagesYml}) ok, stamp.mjs ok; current /watch-buying-guide/ checks ok`);
+
+    // =========================================================================
+    // 2. Serve root custom-domain build at / (8984) and subpath build at /watch-buying-guide/ (8985)
+    // =========================================================================
+    const rootBaseUrl = `http://127.0.0.1:${opts.rootPort}/`;
+    const subBaseUrl = `http://127.0.0.1:${opts.subPort}/watch-buying-guide/`;
+
+    rootSrv = createTestServer({ base: '/', dir: path.join(rootRepo, 'site'), maxAge: null, stripUpgrade: false, redirectTo: '', sendAcao: true });
+    subSrv = createTestServer({ base: '/watch-buying-guide/', dir: SITE, maxAge: null, stripUpgrade: false, redirectTo: '', sendAcao: true });
+    await rootSrv.listen(opts.rootPort);
+    await subSrv.listen(opts.subPort);
+    record('2-servers', `root custom-domain server at ${rootBaseUrl}, subpath server at ${subBaseUrl}`);
+
+    // Verify HTTP 200 on ALL 522 pages + 489 og/*.webp + 404.html at BOTH / and /watch-buying-guide/:
     const ogFiles = readdirSync(path.join(SITE, 'og'), { recursive: true, withFileTypes: true })
       .filter((e) => e.isFile() && e.name.endsWith('.webp'))
       .map((e) => path.relative(SITE, path.join(e.parentPath, e.name)).split(path.sep).join('/'))
       .sort();
-    let oldOgOk = 0;
-    for (const relImg of ogFiles) {
-      const r = await fetch(oldBaseUrl + relImg, { method: 'HEAD', redirect: 'manual' });
-      if (r.status === 200 && (r.headers.get('content-type') || '').includes('image/webp')) oldOgOk++;
-      else fail(`old og copy ${relImg}: status ${r.status}`);
+
+    for (const [label, baseUrl, want404Href] of [
+      ['root', rootBaseUrl, 'href="/"'],
+      ['subpath', subBaseUrl, 'href="/watch-buying-guide/"'],
+    ]) {
+      let okPages = 0, okOg = 0;
+      for (const relFile of pageFiles) {
+        const relDir = relFile === 'index.html' ? '' : relFile.slice(0, -'index.html'.length);
+        const r = await fetch(baseUrl + relDir, { method: 'HEAD', redirect: 'manual' });
+        if (r.status === 200) okPages++; else fail(`${label} ${baseUrl}${relDir} status ${r.status}`);
+      }
+      for (const relImg of ogFiles) {
+        const r = await fetch(baseUrl + relImg, { method: 'HEAD', redirect: 'manual' });
+        if (r.status === 200 && (r.headers.get('content-type') || '').includes('image/webp')) okOg++;
+        else fail(`${label} ${baseUrl}${relImg} status ${r.status}`);
+      }
+      const r404 = await fetch(baseUrl + 'does/not/exist', { redirect: 'manual' });
+      const body404 = await r404.text();
+      if (r404.status !== 404 || !body404.includes(want404Href)) {
+        fail(`${label} 404 check failed (status ${r404.status})`);
+      }
+      summary.steps[`http_${label}`] = { pages200: `${okPages}/${pageFiles.length}`, og200: `${okOg}/${ogFiles.length}`, custom404Ok: r404.status === 404 && body404.includes(want404Href) };
+      record(`2-http-${label}`, `${okPages}/${pageFiles.length} pages 200, ${okOg}/${ogFiles.length} og/*.webp 200, 404.html ok`);
     }
 
-    // Verify 404.html, sw.js, and trailing-slash redirect:
-    const res404 = await fetch(oldBaseUrl + 'missing/deep/path/', { redirect: 'manual' });
-    const body404 = await res404.text();
-    const meta404 = extractMeta(body404);
-    if (res404.status !== 404) fail(`404 path returned ${res404.status}, expected 404`);
-    const dest404 = simulateForwardScript(meta404, '/watch-buying-guide/missing/deep/path/', '?a=1', '#b');
-    if (dest404 !== `${newBaseUrl}missing/deep/path/?a=1#b`) fail(`404 script dest ${dest404}`);
-    const destEvil = simulateForwardScript(meta404, '/watch-buying-guide///evil.example/x', '', '');
-    if (!destEvil.startsWith(newBaseUrl)) fail(`404 open-redirect check failed: ${destEvil}`);
+    // =========================================================================
+    // 3. Site's own check suites (app-check.mjs + guide-check.mjs) at BOTH / and /watch-buying-guide/
+    // =========================================================================
+    const appPortRoot = opts.subPort + 1;
+    const appPortSub = opts.subPort + 2;
+    const appOutRoot = await runNodeStream(path.join(rootRepo, 'tools', 'app-check.mjs'), ['--port', String(appPortRoot), '--base', '/'], rootRepo);
+    const guideOutRoot = await runNodeStream(path.join(rootRepo, 'tools', 'guide-check.mjs'), [rootBaseUrl], rootRepo);
+    const appOutSub = await runNodeStream(path.join(REPO, 'tools', 'app-check.mjs'), ['--port', String(appPortSub), '--base', '/watch-buying-guide/'], REPO);
+    const guideOutSub = await runNodeStream(path.join(REPO, 'tools', 'guide-check.mjs'), [subBaseUrl], REPO);
 
-    const resSw = await fetch(oldBaseUrl + 'sw.js', { redirect: 'manual' });
-    const swText = await resSw.text();
-    if (resSw.status !== 200 || !swText.includes('self.registration.unregister()') || !swText.includes("wbm-")) {
-      fail(`stand-in sw.js invalid (status ${resSw.status})`);
-    }
-    const resSlash = await fetch(`${oldBaseUrl}watch/explorer?ref=124270`, { redirect: 'manual' });
-    if (resSlash.status !== 301 || resSlash.headers.get('location') !== '/watch-buying-guide/watch/explorer/?ref=124270') {
-      fail(`no-trailing-slash redirect: ${resSlash.status} ${resSlash.headers.get('location')}`);
-    }
-
-    summary.steps.allUrls = {
-      totalPages: pageFiles.length,
-      passedPages: allPagesOk,
-      uniqueNewOgImagesVerified: verifiedImages.size,
-      oldOgCopiesVerified: `${oldOgOk}/${ogFiles.length}`,
-      standin404: res404.status === 404 && dest404 === `${newBaseUrl}missing/deep/path/?a=1#b`,
-      openRedirectBlocked: destEvil.startsWith(newBaseUrl),
-      standinSw200: resSw.status === 200,
+    summary.steps.siteChecks = {
+      rootAppCheck: /\bok\s*$/.test(appOutRoot),
+      rootGuideCheck: /\bok\s*$/.test(guideOutRoot),
+      subAppCheck: /\bok\s*$/.test(appOutSub),
+      subGuideCheck: /\bok\s*$/.test(guideOutSub),
     };
-    record('3-all-urls', `${allPagesOk}/${pageFiles.length} pages 200 + OG/canonical/query+hash ok; ${verifiedImages.size} new og:images 200; ${oldOgOk}/${ogFiles.length} old og copies 200; 404.html + open-redirect guard + sw.js ok`);
+    record('3-site-checks', `at /: app-check ok, guide-check ok; at /watch-buying-guide/: app-check ok, guide-check ok`);
 
     if (opts.proofDir) {
-      writeFileSync(path.join(opts.proofDir, 'all-urls-check.json'), JSON.stringify({
-        summary: summary.steps.allUrls,
-        pages: checkedUrls,
-      }, null, 2) + '\n');
-    }
-
-    // Optional check of production stand-in folder (e.g. /home/gray/Pictures/watch3d/address-move/stand-in):
-    if (opts.checkStandin) {
-      const prodHome = extractMeta(readFileSync(path.join(opts.checkStandin, 'index.html'), 'utf8'));
-      const prodWatch = extractMeta(readFileSync(path.join(opts.checkStandin, 'watch', 'explorer', 'index.html'), 'utf8'));
-      const prodBrand = extractMeta(readFileSync(path.join(opts.checkStandin, 'brand', 'tudor', 'index.html'), 'utf8'));
-      const prodBase = 'https://sporaktu.github.io/grays-watch-box/';
-      if (prodHome.canonical !== prodBase || prodHome.ogUrl !== prodBase || prodHome.ogImage !== prodBase + 'og/home.webp') {
-        fail(`production stand-in home tags wrong: ${JSON.stringify(prodHome)}`);
-      }
-      if (prodWatch.canonical !== prodBase + 'watch/explorer/' || prodWatch.ogImage !== prodBase + 'og/watch/explorer.webp') {
-        fail(`production stand-in watch tags wrong`);
-      }
-      if (prodBrand.canonical !== prodBase + 'brand/tudor/' || prodBrand.ogImage !== prodBase + 'og/watch/black-bay-chrono.webp') {
-        fail(`production stand-in brand tags wrong`);
-      }
-      for (const reqFile of ['404.html', 'sw.js', '.nojekyll', 'README.md', 'og/home.webp']) {
-        if (!existsSync(path.join(opts.checkStandin, reqFile))) fail(`production stand-in missing ${reqFile}`);
-      }
-      summary.steps.productionStandin = { dir: opts.checkStandin, ok: true };
-      record('3-prod-standin', `verified production stand-in folder ${opts.checkStandin} -> ${prodBase}`);
+      writeFileSync(path.join(opts.proofDir, 'site-checks.log'),
+        `=== app-check.mjs --base / ===\n${appOutRoot}\n=== guide-check.mjs ${rootBaseUrl} ===\n${guideOutRoot}\n`
+        + `=== app-check.mjs --base /watch-buying-guide/ ===\n${appOutSub}\n=== guide-check.mjs ${subBaseUrl} ===\n${guideOutSub}\n`);
     }
 
     // =========================================================================
-    // 4. Headless Chromium & WebKit sample forwarding proof (Playwright)
+    // 4. GitHub-style HTTP 301 forwarding + upgraded sw.js self-retirement (Chromium + WebKit)
     // =========================================================================
     const pw = loadPlaywright();
-    const browserSamples = [
-      {
-        name: 'home',
-        from: '?dial=1&gl=0',
-        wantNav: `${newBaseUrl}?dial=1&gl=0`,
-        wantSettled: `${newBaseUrl}?dial=slide-rule-chronograph&gl=0`,
-        kind: 'home',
-      },
-      {
-        name: 'watch-ref-hash',
-        from: 'watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#from-discord',
-        wantNav: `${newBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#from-discord`,
-        wantSettledPrefix: `${newBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`,
-        kind: 'datejust',
-      },
-      {
-        name: 'watch-wrist',
-        from: 'watch/explorer/?wrist=175&from=above&arm=f&skin=3&gl=0',
-        wantNav: `${newBaseUrl}watch/explorer/?wrist=175&from=above&arm=f&skin=3&gl=0`,
-        wantSettledPrefix: `${newBaseUrl}watch/explorer/?wrist=175&from=above&arm=f&skin=3`,
-        kind: 'explorer',
-      },
-      {
-        name: 'watch-compare',
-        from: 'watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay&gl=0',
-        wantNav: `${newBaseUrl}watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay&gl=0`,
-        wantSettledPrefix: `${newBaseUrl}watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay`,
-        kind: 'datejust',
-      },
-      {
-        name: 'brand-tudor',
-        from: 'brand/tudor/?show=all',
-        wantNav: `${newBaseUrl}brand/tudor/?show=all`,
-        wantSettled: `${newBaseUrl}brand/tudor/?show=all`,
-        kind: 'brand-tudor',
-      },
-      {
-        name: 'map-filtered',
-        from: 'map/?show=all',
-        wantNav: `${newBaseUrl}map/?show=all`,
-        wantSettled: `${newBaseUrl}map/?show=all`,
-        kind: 'map',
-      },
-      {
-        name: 'guide-hash',
-        from: 'how-to-buy/#what-makes-a-good-one',
-        wantNav: `${newBaseUrl}how-to-buy/#what-makes-a-good-one`,
-        wantSettled: `${newBaseUrl}how-to-buy/#what-makes-a-good-one`,
-        kind: 'guide',
-      },
-      {
-        name: 'picks-filter',
-        from: 'picks/?f=chrono',
-        wantNav: `${newBaseUrl}picks/?f=chrono`,
-        wantSettled: `${newBaseUrl}picks/?f=chrono`,
-        kind: 'picks',
-      },
-      {
-        name: 'lab-hash',
-        from: 'try-them-out/#lab-tachymeter',
-        wantNav: `${newBaseUrl}try-them-out/#lab-tachymeter`,
-        wantSettled: `${newBaseUrl}try-them-out/#lab-tachymeter`,
-        kind: 'lab',
-      },
-      {
-        name: 'benchmarks-repo-link',
-        from: 'benchmarks/?light=classic',
-        wantNav: `${newBaseUrl}benchmarks/?light=classic`,
-        wantSettled: `${newBaseUrl}benchmarks/?light=classic`,
-        kind: 'benchmarks',
-      },
-      {
-        name: 'legacy-hash-picks',
-        from: '#picks?f=chrono',
-        wantNav: `${newBaseUrl}#picks?f=chrono`,
-        wantSettled: `${newBaseUrl}picks/?f=chrono`,
-        kind: 'picks',
-      },
-      {
-        name: '404-unknown-path',
-        from: 'unknown/deep/path/?foo=bar#baz',
-        wantNav: `${newBaseUrl}unknown/deep/path/?foo=bar#baz`,
-        wantSettled: `${newBaseUrl}unknown/deep/path/?foo=bar#baz`,
-        kind: '404',
-      },
-      {
-        name: '404-open-redirect-guard',
-        from: '///evil.example/phish',
-        wantSettledPrefix: newBaseUrl,
-        kind: 'origin',
-      },
+    const redirectSamples = [
+      { name: 'home', from: '?dial=1&gl=0', wantNav: `${rootBaseUrl}?dial=1&gl=0`, wantSettled: `${rootBaseUrl}?dial=slide-rule-chronograph&gl=0`, kind: 'home' },
+      { name: 'watch-ref-hash', from: 'watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#from-discord', wantNav: `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#from-discord`, wantSettledPrefix: `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`, kind: 'datejust' },
+      { name: 'watch-wrist', from: 'watch/explorer/?wrist=175&from=above&arm=f&skin=3&gl=0', wantNav: `${rootBaseUrl}watch/explorer/?wrist=175&from=above&arm=f&skin=3&gl=0`, wantSettledPrefix: `${rootBaseUrl}watch/explorer/?wrist=175&from=above&arm=f&skin=3`, kind: 'explorer' },
+      { name: 'watch-compare', from: 'watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay&gl=0', wantNav: `${rootBaseUrl}watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay&gl=0`, wantSettledPrefix: `${rootBaseUrl}watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay`, kind: 'datejust' },
+      { name: 'brand-tudor', from: 'brand/tudor/?show=all', wantNav: `${rootBaseUrl}brand/tudor/?show=all`, wantSettled: `${rootBaseUrl}brand/tudor/?show=all`, kind: 'brand-tudor' },
+      { name: 'map-filtered', from: 'map/?show=all', wantNav: `${rootBaseUrl}map/?show=all`, wantSettled: `${rootBaseUrl}map/?show=all`, kind: 'map' },
+      { name: 'guide-hash', from: 'how-to-buy/#what-makes-a-good-one', wantNav: `${rootBaseUrl}how-to-buy/#what-makes-a-good-one`, wantSettled: `${rootBaseUrl}how-to-buy/#what-makes-a-good-one`, kind: 'guide' },
+      { name: 'picks-filter', from: 'picks/?f=chrono', wantNav: `${rootBaseUrl}picks/?f=chrono`, wantSettled: `${rootBaseUrl}picks/?f=chrono`, kind: 'picks' },
+      { name: 'lab-hash', from: 'try-them-out/#lab-tachymeter', wantNav: `${rootBaseUrl}try-them-out/#lab-tachymeter`, wantSettled: `${rootBaseUrl}try-them-out/#lab-tachymeter`, kind: 'lab' },
+      { name: 'benchmarks-repo-link', from: 'benchmarks/?light=classic', wantNav: `${rootBaseUrl}benchmarks/?light=classic`, wantSettled: `${rootBaseUrl}benchmarks/?light=classic`, kind: 'benchmarks' },
+      { name: 'legacy-hash-picks', from: '#picks?f=chrono', wantNav: `${rootBaseUrl}#picks?f=chrono`, wantSettled: `${rootBaseUrl}picks/?f=chrono`, kind: 'picks' },
+      { name: '404-unknown-path', from: 'unknown/deep/path/?foo=bar#baz', wantNav: `${rootBaseUrl}unknown/deep/path/?foo=bar#baz`, wantSettled: `${rootBaseUrl}unknown/deep/path/?foo=bar#baz`, kind: '404' },
     ];
 
-    summary.steps.browsers = {};
-    for (const engineName of ['chromium', 'webkit']) {
-      const browser = await launchBrowser(pw, engineName);
-      const results = [];
-      try {
-        // JS-enabled samples:
-        const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
-        const page = await ctx.newPage();
-        const pageErrors = [];
-        page.on('pageerror', (e) => pageErrors.push(String(e)));
-
-        for (const s of browserSamples) {
-          const navUrls = [];
-          const onNav = (frame) => { if (frame === page.mainFrame()) navUrls.push(frame.url()); };
-          page.on('framenavigated', onNav);
-          try {
-            await page.goto('about:blank');
-            await page.goto(oldBaseUrl + s.from, { waitUntil: 'domcontentloaded', timeout: 20000 });
-            await page.waitForFunction(
-              ({ wantSettled, wantSettledPrefix, kind, newOrigin }) => {
-                if (wantSettled && location.href !== wantSettled) return false;
-                if (wantSettledPrefix && !location.href.startsWith(wantSettledPrefix)) return false;
-                if (kind === 'home') return document.title === "Gray's watch box" && !!document.querySelector('#dial canvas');
-                if (kind === 'datejust') return /Datejust/.test(document.title);
-                if (kind === 'explorer') return /Explorer/.test(document.title);
-                if (kind === 'brand-tudor') return document.querySelectorAll('#rows .row[data-b]').length > 0 && /^Tudor/.test(document.title);
-                if (kind === 'map') return !!document.querySelector('#mapPlot svg');
-                if (kind === 'guide') return !!document.getElementById('what-makes-a-good-one');
-                if (kind === 'picks') return document.querySelectorAll('#picks .card').length > 0;
-                if (kind === 'lab') return !!document.querySelector('#labStage svg');
-                if (kind === 'benchmarks') return [...document.querySelectorAll('a[href]')].some((a) => a.href.startsWith('https://github.com/sporaktu/grays-watch-box/pull/'));
-                if (kind === '404') return /Page not found/.test(document.title) && [...document.querySelectorAll('nav a')].some((a) => a.getAttribute('href') === '/grays-watch-box/');
-                if (kind === 'origin') return location.origin === newOrigin;
-                return true;
-              },
-              { wantSettled: s.wantSettled || '', wantSettledPrefix: s.wantSettledPrefix || '', kind: s.kind, newOrigin: `http://127.0.0.1:${opts.newPort}` },
-              { timeout: 15000, polling: 60 },
-            );
-            if (s.wantNav && !navUrls.includes(s.wantNav)) {
-              throw new Error(`${s.name}: stand-in navigated to ${JSON.stringify(navUrls)}, expected ${s.wantNav}`);
-            }
-            const landed = page.url();
-            results.push({ name: s.name, from: s.from, arrivedAt: s.wantNav || landed, landed, ok: true });
-            if (opts.proofDir && (s.name === 'brand-tudor' || s.name === 'benchmarks-repo-link')) {
-              await page.screenshot({ path: path.join(opts.proofDir, 'screenshots', `${engineName}-${s.name}.png`) });
-            }
-          } finally {
-            page.off('framenavigated', onNav);
-          }
-        }
-        if (pageErrors.length) fail(`${engineName} page errors: ${pageErrors.join(' | ')}`);
-        await ctx.close();
-
-        // JavaScript-disabled meta-refresh fallback:
-        const noJsCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
-        const noJsPage = await noJsCtx.newPage();
-        await noJsPage.goto(oldBaseUrl + 'watch/explorer/', { waitUntil: 'domcontentloaded', timeout: 20000 });
-        await noJsPage.waitForURL(`${newBaseUrl}watch/explorer/`, { timeout: 10000 });
-        results.push({ name: 'nojs-meta-refresh', from: 'watch/explorer/', landed: noJsPage.url(), ok: true });
-        await noJsCtx.close();
-      } catch (err) {
-        fail(`${engineName} browser sample failed: ${err.message}`);
-      } finally {
-        await browser.close();
-      }
-      summary.steps.browsers[engineName] = { passed: results.length, total: browserSamples.length + 1, results };
-      record(`4-${engineName}`, `${results.length}/${browserSamples.length + 1} forwarding cases passed (including ?ref=, ?wrist=, ?compare=, legacy #hash, 404.html, open-redirect guard, no-JS meta-refresh)`);
-    }
-
-    // =========================================================================
-    // 5. Service Worker / Installed-App Proof (Chromium + WebKit)
-    // =========================================================================
+    // Prepare stamped copy of old site (with our upgraded self-retiring site/sw.js!)
     const stampedOld = path.join(tmp, 'stamped-old');
     cpSync(SITE, stampedOld, { recursive: true, filter: (s) => path.relative(SITE, s) !== 'img' });
     symlinkSync(path.join(SITE, 'img'), path.join(stampedOld, 'img'));
-    runNode(path.join(REPO, 'tools', 'stamp.mjs'), ['old-live-v1', stampedOld], REPO);
+    runNode(path.join(REPO, 'tools', 'stamp.mjs'), ['pre-switch-v1', stampedOld], REPO);
 
-    // Helper: inspect SW registrations, caches, and localStorage on an origin via /__inspect__
     const inspectOrigin = async (page, origin) => {
       await page.goto(`${origin}/__inspect__`, { waitUntil: 'domcontentloaded' });
       return page.evaluate(async () => {
@@ -690,203 +434,142 @@ async function main() {
       });
     };
 
-    summary.steps.serviceWorker = {};
+    summary.steps.browsers = {};
+    summary.steps.swRetirement = {};
 
-    // Run Scenarios 5A (reload after swap) & 5B (open tab background SW update) in Chromium and WebKit,
-    // plus 5C (same-origin coexistence of old + new on one host) in Chromium:
     for (const engineName of ['chromium', 'webkit']) {
-      const browser = await launchBrowser(pw, engineName);
-      const engineRes = {};
-      try {
-        // --- 5A: Load stamped old site -> install SW -> verify offline -> swap to stand-in -> reload ---
-        await oldSrv.close();
-        oldMount.dir = stampedOld;
-        oldSrv = createMountServer([oldMount], { maxAge: 600, stripUpgrade: engineName === 'webkit' });
-        await oldSrv.listen(opts.oldPort);
+      rootSrv.cfg.stripUpgrade = engineName === 'webkit';
+      subSrv.cfg.stripUpgrade = engineName === 'webkit';
+      // 4A: Switch subSrv to GitHub-style 301 -> rootBaseUrl and verify every sample route:
+      subSrv.cfg.redirectTo = rootBaseUrl;
+      rootSrv.cfg.sendAcao = true;
 
-        const ctxA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-        const pageA = await ctxA.newPage();
-        await pageA.goto(`${oldBaseUrl}?dial=1&gl=0`, { waitUntil: 'load', timeout: 30000 });
-        await pageA.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 20000 });
-        await pageA.waitForFunction(async () => caches.has('wbm-shell-old-live-v1'), null, { timeout: 20000 });
-        // Populate sibling cache + user localStorage setting:
-        await pageA.evaluate(async () => {
+      const browser = await launchBrowser(pw, engineName);
+      const results = [];
+      try {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+        const page = await ctx.newPage();
+        const pageErrors = [];
+        page.on('pageerror', (e) => pageErrors.push(String(e)));
+
+        for (const s of redirectSamples) {
+          const navUrls = [];
+          const onNav = (frame) => { if (frame === page.mainFrame()) navUrls.push(frame.url()); };
+          page.on('framenavigated', onNav);
+          try {
+            await page.goto('about:blank');
+            await page.goto(subBaseUrl + s.from, { waitUntil: 'domcontentloaded', timeout: 20000 });
+            await page.waitForFunction(
+              ({ wantSettled, wantSettledPrefix, kind }) => {
+                if (wantSettled && location.href !== wantSettled) return false;
+                if (wantSettledPrefix && !location.href.startsWith(wantSettledPrefix)) return false;
+                if (kind === 'home') return document.title === "Gray's watch box" && !!document.querySelector('#dial canvas');
+                if (kind === 'datejust') return /Datejust/.test(document.title);
+                if (kind === 'explorer') return /Explorer/.test(document.title);
+                if (kind === 'brand-tudor') return document.querySelectorAll('#rows .row[data-b]').length > 0 && /^Tudor/.test(document.title);
+                if (kind === 'map') return !!document.querySelector('#mapPlot svg');
+                if (kind === 'guide') return !!document.getElementById('what-makes-a-good-one');
+                if (kind === 'picks') return document.querySelectorAll('#picks .card').length > 0;
+                if (kind === 'lab') return !!document.querySelector('#labStage svg');
+                if (kind === 'benchmarks') return [...document.querySelectorAll('a[href]')].some((a) => a.href.startsWith('https://github.com/sporaktu/watch-buying-guide/pull/'));
+                if (kind === '404') return /Page not found/.test(document.title) && [...document.querySelectorAll('nav a')].some((a) => a.getAttribute('href') === '/');
+                return true;
+              },
+              { wantSettled: s.wantSettled || '', wantSettledPrefix: s.wantSettledPrefix || '', kind: s.kind },
+              { timeout: 15000, polling: 60 },
+            );
+            if (!navUrls.includes(s.wantNav)) {
+              throw new Error(`${s.name}: 301 navigated to ${JSON.stringify(navUrls)}, expected ${s.wantNav}`);
+            }
+            results.push({ name: s.name, from: s.from, landed: page.url(), ok: true });
+            if (opts.proofDir && (s.name === 'brand-tudor' || s.name === 'watch-ref-hash')) {
+              await page.screenshot({ path: path.join(opts.proofDir, 'screenshots', `${engineName}-root-${s.name}.png`) });
+            }
+          } finally {
+            page.off('framenavigated', onNav);
+          }
+        }
+        if (pageErrors.length) fail(`${engineName} 301 forwarding page errors: ${pageErrors.join(' | ')}`);
+        await ctx.close();
+
+        // 4B: Upgraded site/sw.js self-retirement test (even WITHOUT Access-Control-Allow-Origin on destination!):
+        subSrv.cfg.redirectTo = '';
+        subSrv.cfg.dir = stampedOld;
+        subSrv.cfg.maxAge = 600;
+        rootSrv.cfg.sendAcao = false; // prove SW forwards & retires even if CORS headers are absent!
+
+        const ctxSw = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+        const pageSw = await ctxSw.newPage();
+
+        // Step 1: Load old site at /watch-buying-guide/, wait for SW & caches, set sibling cache & localStorage:
+        await pageSw.goto(`${subBaseUrl}?dial=1&gl=0`, { waitUntil: 'load', timeout: 30000 });
+        await pageSw.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 20000 });
+        await pageSw.waitForFunction(async () => caches.has('wbm-shell-pre-switch-v1'), null, { timeout: 20000 });
+        await pageSw.evaluate(async () => {
           await caches.open('shell-elsewhere');
           localStorage.setItem('wbm-tier', 'mid');
         });
-        // Prove offline works BEFORE swap:
-        await oldSrv.close();
-        await pageA.goto(`${oldBaseUrl}watch/explorer/?dial=1&gl=0`, { waitUntil: 'domcontentloaded', timeout: 20000 });
-        await pageA.waitForFunction(() => /Explorer/.test(document.title), null, { timeout: 15000 });
-        const offlineTitleBefore = await pageA.title();
 
-        // Now SWAP old server to the stand-in site (with GitHub Pages max-age=600!):
-        oldMount.dir = standinLocal;
-        oldSrv = createMountServer([oldMount], { maxAge: 600, stripUpgrade: engineName === 'webkit' });
-        await oldSrv.listen(opts.oldPort);
+        // Step 2: Normal trailing-slash 301 (/watch-buying-guide/picks -> /watch-buying-guide/picks/) MUST NOT retire SW:
+        await pageSw.goto(`http://127.0.0.1:${opts.subPort}/watch-buying-guide/picks`, { waitUntil: 'load', timeout: 20000 });
+        await pageSw.waitForTimeout(400);
+        const afterSlash = await inspectOrigin(pageSw, `http://127.0.0.1:${opts.subPort}`);
+        if (afterSlash.regs.length !== 1 || !afterSlash.cacheKeys.includes('wbm-shell-pre-switch-v1')) {
+          fail(`4B (${engineName}): trailing-slash 301 prematurely retired SW: ${JSON.stringify(afterSlash)}`);
+        }
 
-        // Reload/visit an old deep link with query + hash:
-        const targetDeep = `${newBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#after-sw`;
-        const navUrlsA = [];
-        pageA.on('framenavigated', (f) => { if (f === pageA.mainFrame()) navUrlsA.push(f.url()); });
-        await pageA.goto(`${oldBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#after-sw`, { waitUntil: 'domcontentloaded', timeout: 20000 });
-        await pageA.waitForFunction(
+        // Step 3: Verify offline works BEFORE custom-domain switch:
+        await subSrv.close();
+        await pageSw.goto(`${subBaseUrl}watch/explorer/?dial=1&gl=0`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        await pageSw.waitForFunction(() => /Explorer/.test(document.title), null, { timeout: 15000 });
+
+        // Step 4: Turn on GitHub-style custom-domain 301 on old server (and destination has NO ACAO header!):
+        subSrv.cfg.redirectTo = rootBaseUrl;
+        await subSrv.listen(opts.subPort);
+
+        const wantDeepNav = `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#after-301`;
+        const navSw = [];
+        pageSw.on('framenavigated', (f) => { if (f === pageSw.mainFrame()) navSw.push(f.url()); });
+        await pageSw.goto(`${subBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#after-301`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        await pageSw.waitForFunction(
           (prefix) => location.href.startsWith(prefix) && /Datejust/.test(document.title),
-          `${newBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`,
+          `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`,
           { timeout: 15000 },
         );
-        const landedA = pageA.url();
-        const afterA = await inspectOrigin(pageA, `http://127.0.0.1:${opts.oldPort}`);
-        const wbmLeftA = afterA.cacheKeys.filter((k) => k.startsWith('wbm-'));
-        const okA = navUrlsA.includes(targetDeep)
-          && landedA.startsWith(`${newBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`)
-          && afterA.regs.length === 0
-          && wbmLeftA.length === 0
-          && afterA.cacheKeys.includes('shell-elsewhere')
-          && afterA.wbmTier === 'mid';
-        if (!okA) fail(`5A (${engineName}) reload-after-swap failed: ${JSON.stringify({ navUrlsA, landedA, afterA })}`);
-        engineRes.reloadAfterSwap = { ok: okA, offlineTitleBefore, arrivedAt: targetDeep, landed: landedA, after: afterA };
-        await ctxA.close();
-
-        // --- 5B: Open old-site tab receives stand-in sw.js update directly (proves stand-in sw.js itself!) ---
-        await oldSrv.close();
-        oldMount.dir = stampedOld;
-        oldSrv = createMountServer([oldMount], { maxAge: 600, stripUpgrade: engineName === 'webkit' });
-        await oldSrv.listen(opts.oldPort);
-
-        const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-        const pageB = await ctxB.newPage();
-        await pageB.goto(`${oldBaseUrl}?dial=1&gl=0`, { waitUntil: 'load', timeout: 30000 });
-        await pageB.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 20000 });
-        await pageB.waitForFunction(async () => caches.has('wbm-shell-old-live-v1'), null, { timeout: 20000 });
-        await pageB.evaluate(async () => { await caches.open('shell-elsewhere'); });
-
-        // Swap server to stand-in while pageB stays open on the old site:
-        await oldSrv.close();
-        oldMount.dir = standinLocal;
-        oldSrv = createMountServer([oldMount], { maxAge: 600, stripUpgrade: engineName === 'webkit' });
-        await oldSrv.listen(opts.oldPort);
-
-        // Trigger SW update on the open old-site tab (simulating browser background update):
-        await pageB.evaluate(async () => {
-          const r = await navigator.serviceWorker.getRegistration();
-          if (r) await r.update();
-        }).catch(() => {}); // stand-in sw.js navigates the tab immediately, which may destroy the old execution context
-        await pageB.waitForFunction(
-          (prefix) => location.href.startsWith(prefix),
-          newBaseUrl,
-          { timeout: 15000 },
-        );
-        const landedB = pageB.url();
-        const afterB = await inspectOrigin(pageB, `http://127.0.0.1:${opts.oldPort}`);
-        const wbmLeftB = afterB.cacheKeys.filter((k) => k.startsWith('wbm-'));
-        const okB = landedB.startsWith(newBaseUrl)
-          && afterB.regs.length === 0
-          && wbmLeftB.length === 0
-          && afterB.cacheKeys.includes('shell-elsewhere');
-        if (!okB) fail(`5B (${engineName}) open-tab SW update failed: ${JSON.stringify({ landedB, afterB })}`);
-        engineRes.openTabSwUpdate = { ok: okB, landed: landedB, after: afterB };
-        await ctxB.close();
+        // Confirm new origin does NOT inherit old origin's localStorage:
+        const newOriginTier = await pageSw.evaluate(() => localStorage.getItem('wbm-tier'));
+        // Allow e.waitUntil(retire()) a brief moment to finish unregister + cache deletion on the old origin:
+        await pageSw.waitForTimeout(500);
+        const afterSwitch = await inspectOrigin(pageSw, `http://127.0.0.1:${opts.subPort}`);
+        const wbmLeft = afterSwitch.cacheKeys.filter((k) => k.startsWith('wbm-'));
+        const swOk = navSw.includes(wantDeepNav)
+          && afterSwitch.regs.length === 0
+          && wbmLeft.length === 0
+          && afterSwitch.cacheKeys.includes('shell-elsewhere')
+          && afterSwitch.wbmTier === 'mid'
+          && newOriginTier === null;
+        if (!swOk) {
+          fail(`4B (${engineName}) SW self-retirement failed: ${JSON.stringify({ navSw, afterSwitch, newOriginTier })}`);
+        }
+        summary.steps.swRetirement[engineName] = {
+          ok: swOk,
+          trailingSlashKeptSw: afterSlash.regs.length === 1,
+          forwardedWithoutCors: navSw.includes(wantDeepNav),
+          oldOriginAfter: afterSwitch,
+          newOriginWbmTier: newOriginTier,
+        };
+        await ctxSw.close();
       } catch (err) {
-        fail(`5 (${engineName}) service worker test threw (reloadAfterSwap=${engineRes.reloadAfterSwap?.ok}): ${err.message}`);
+        fail(`${engineName} browser/SW proof failed: ${err.message}`);
       } finally {
         await browser.close();
       }
-      summary.steps.serviceWorker[engineName] = engineRes;
-      record(`5-sw-${engineName}`, `reload-after-swap=${engineRes.reloadAfterSwap?.ok}, open-tab-sw-update=${engineRes.openTabSwUpdate?.ok}`);
-    }
-
-    // --- 5C: Same-origin coexistence (simulates sporaktu.github.io serving BOTH /watch-buying-guide/ and /grays-watch-box/) ---
-    const coexPort = opts.newPort + 1;
-    const coexStandin = path.join(tmp, 'standin-coex');
-    runNode(path.join(REPO, 'tools', 'old-address.mjs'), [
-      '--from', `http://127.0.0.1:${coexPort}/watch-buying-guide/`,
-      '--to', `http://127.0.0.1:${coexPort}/grays-watch-box/`,
-      '--out', coexStandin,
-    ]);
-    const coexOldMount = { base: '/watch-buying-guide/', dir: stampedOld };
-    const coexNewMount = { base: '/grays-watch-box/', dir: stampedNew };
-    coexSrv = createMountServer([coexOldMount, coexNewMount], { maxAge: 600 });
-    await coexSrv.listen(coexPort);
-
-    const coexBrowser = await launchBrowser(pw, 'chromium');
-    try {
-      const ctxC = await coexBrowser.newContext({ viewport: { width: 1280, height: 800 } });
-      const pageC = await ctxC.newPage();
-      // Visit old site first -> installs old SW + sets localStorage:
-      await pageC.goto(`http://127.0.0.1:${coexPort}/watch-buying-guide/?dial=1&gl=0`, { waitUntil: 'load', timeout: 30000 });
-      await pageC.waitForFunction(async () => caches.has('wbm-shell-old-live-v1'), null, { timeout: 20000 });
-      await pageC.evaluate(async () => {
-        localStorage.setItem('wbm-tier', 'luxury');
-        await caches.open('shell-elsewhere');
-      });
-      // Also visit new site on SAME origin -> installs new SW (wbm-shell-cutover-v1) & sees same localStorage:
-      await pageC.goto(`http://127.0.0.1:${coexPort}/grays-watch-box/?dial=1&gl=0`, { waitUntil: 'load', timeout: 30000 });
-      await pageC.waitForFunction(async () => caches.has('wbm-shell-cutover-v1'), null, { timeout: 20000 });
-      // Now swap /watch-buying-guide/ to stand-in and visit an old link:
-      coexOldMount.dir = coexStandin;
-      const coexWant = `http://127.0.0.1:${coexPort}/grays-watch-box/watch/explorer/?gl=0#same-origin`;
-      const navUrlsC = [];
-      pageC.on('framenavigated', (f) => { if (f === pageC.mainFrame()) navUrlsC.push(f.url()); });
-      await pageC.goto(`http://127.0.0.1:${coexPort}/watch-buying-guide/watch/explorer/?gl=0#same-origin`, { waitUntil: 'domcontentloaded', timeout: 20000 });
-      await pageC.waitForFunction(
-        (prefix) => location.href.startsWith(prefix) && /Explorer/.test(document.title),
-        `http://127.0.0.1:${coexPort}/grays-watch-box/watch/explorer/`,
-        { timeout: 15000 },
-      );
-      const afterC = await inspectOrigin(pageC, `http://127.0.0.1:${coexPort}`);
-      const hasOldReg = afterC.regs.some((r) => r.scope.includes('/watch-buying-guide/'));
-      const hasNewReg = afterC.regs.some((r) => r.scope.includes('/grays-watch-box/'));
-      const okC = navUrlsC.includes(coexWant)
-        && !hasOldReg && hasNewReg
-        && !afterC.cacheKeys.includes('wbm-shell-old-live-v1')
-        && afterC.cacheKeys.includes('wbm-shell-cutover-v1')
-        && afterC.cacheKeys.includes('shell-elsewhere')
-        && afterC.wbmTier === 'luxury';
-      if (!okC) fail(`5C same-origin coexistence failed: ${JSON.stringify({ navUrlsC, afterC })}`);
-      summary.steps.serviceWorker.sameOriginCoexistence = { ok: okC, after: afterC };
-      record('5-sw-same-origin', `old SW removed, new SW kept, wbm-shell-old-live-v1 deleted, wbm-shell-cutover-v1 preserved, localStorage preserved (${okC})`);
-      await ctxC.close();
-    } finally {
-      await coexBrowser.close();
-      await coexSrv.close();
-      coexSrv = null;
-    }
-
-    // =========================================================================
-    // 6. Run the new site's own full check suites at /grays-watch-box/
-    // =========================================================================
-    // Restore newSrv without stripUpgrade (for Chromium-native guide-check.mjs):
-    await newSrv.close();
-    newSrv = createMountServer([newMount]);
-    await newSrv.listen(opts.newPort);
-
-    const appCheckPort = opts.newPort + 2;
-    const appCheckOut = await runNodeStream(
-      path.join(newRepo, 'tools', 'app-check.mjs'),
-      ['--port', String(appCheckPort), '--base', '/grays-watch-box/'],
-      newRepo,
-    );
-    const guideCheckOut = await runNodeStream(
-      path.join(newRepo, 'tools', 'guide-check.mjs'),
-      [newBaseUrl],
-      newRepo,
-    );
-    summary.steps.newSiteChecks = {
-      appCheckBase: '/grays-watch-box/',
-      appCheckOk: /\bok\s*$/.test(appCheckOut),
-      guideCheckOk: /\bok\s*$/.test(guideCheckOut),
-    };
-    record('6-new-site', `app-check.mjs --base /grays-watch-box/: ok; guide-check.mjs ${newBaseUrl}: ok`);
-
-    if (opts.proofDir) {
-      writeFileSync(path.join(opts.proofDir, 'new-site-checks.log'),
-        `=== app-check.mjs --base /grays-watch-box/ ===\n${appCheckOut}\n=== guide-check.mjs ${newBaseUrl} ===\n${guideCheckOut}\n`);
+      summary.steps.browsers[engineName] = { passed: results.length, total: redirectSamples.length, results };
+      record(`4-${engineName}`, `${results.length}/${redirectSamples.length} HTTP 301 forwarding cases ok; upgraded sw.js self-retirement without CORS=${summary.steps.swRetirement[engineName]?.ok}`);
     }
   } finally {
-    if (oldSrv) await oldSrv.close();
-    if (newSrv) await newSrv.close();
-    if (coexSrv) await coexSrv.close();
+    if (rootSrv) await rootSrv.close();
+    if (subSrv) await subSrv.close();
     rmSync(tmp, { recursive: true, force: true });
   }
 
