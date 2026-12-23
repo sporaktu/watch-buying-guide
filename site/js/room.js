@@ -31,7 +31,7 @@ const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOW
  * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void }}
  */
 export function makeRoom({ stage, view, info, rows, current, count, act }) {
-  const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), short = matchMedia('(max-width:599.98px) and (min-height:440.02px) and (max-height:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const title = document.getElementById('roomTitle'), low = document.getElementById('roomLow'), bar = document.getElementById('roomBar');
   let now = {}, close = false, told = false;   // told: the prices' sources are open
 
@@ -191,13 +191,15 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   /** On an upright window the picture is only as high as the watch's own part, so a phone draws no more than it did: from the top
    *  line to the name, and on the wrist to the foot. A sheet moves the watch up in it and leaves its size. */
   let band = 0;
+  const SWING = 1.14;
   function above(p) {
     const top = px('--r-top'), foot = innerHeight - px('--r-low');
     if (now.worn) band = foot - top; else if (p.name) band = title.getBoundingClientRect().top - 8 - top; else if (!band) band = Math.round((foot - top) * 0.7);
     band = Math.round(band); stage.style.setProperty('--band', `${band}px`);
     const y = p.bar ? Math.max(0, Math.round(bar.parentElement.getBoundingClientRect().bottom - top)) : 0;
     const end = p.sheet ? Math.min(band, p.sheet.getBoundingClientRect().top - top) : band;
-    return { x: 0, y, w: innerWidth, h: Math.max(80, end - y) };
+    const h = Math.max(80, end - y), most = now.worn ? h : Math.min(h, innerWidth / SWING);   // no taller than leaves the turning bracelet inside the window
+    return { x: 0, y: y + Math.round((h - most) / 2), w: innerWidth, h: Math.round(most) };
   }
   /** The name as large as its column and the height allow; a long one goes on to a second and a third line. */
   let fitted = '', brandWide = 0;
@@ -222,7 +224,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   /** On a low window with a message or prices on two lines, the name gives way until the whole stands under the top line. */
   function lower(from) {
     for (let n = 0; n < 40 && title.getBoundingClientRect().top < from; n++) {
-      const size = parseFloat(title.style.getPropertyValue('--size')); if (size <= 30) break;
+      const size = parseFloat(title.style.getPropertyValue('--size')); if (size <= (lying.matches ? 22 : 30)) break;
       title.style.setProperty('--size', `${size - 2}px`); title.style.setProperty('--brand', `${brandWide * (size - 2)}px`); fitted = '';
     }
   }
@@ -290,7 +292,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;
     figures.replaceChildren(...(now.price ? [[now.price.kind, now.price.price], ...now.market.filter((m) => m.range).map((m) => [`${m.name}, about`, m.range])] : []).map(([a, b]) => make('div', '', make('dt', '', a), make('dd', '', b))));
     if (told) sources.replaceChildren(...now.sources());
-    put(more, told ? 'Only the prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
+    put(more, told ? 'Only the prices' : short.matches ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
     // the foot
     const w = c.wrist; main.hidden = !w && !now.flat;
     if (w || now.flat) { const want = now.flat ? 'watch' : w.label; if (mainIcon.dataset.is !== want) { mainIcon.dataset.is = want; mainIcon.innerHTML = w && !now.flat ? w.icon : ''; mainIcon.hidden = !mainIcon.innerHTML; } put(mainWord, now.flat ? '3D watch' : w.label); main.title = w ? `${w.title} (${w.hint})` : 'Show a whole watch in 3D, to turn'; }
@@ -314,6 +316,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   function sync() { if (due) return; due = true; queueMicrotask(() => { due = false; if (wide.matches) draw(); }); }
   addEventListener('resize', () => { if (!wide.matches) { shut(); return; } shut(); resizing = true; draw(); resizing = false; });
   wide.addEventListener('change', () => { list.close(); shut(); at = goal = null; if (wide.matches) draw(); else if (now.handle) now.handle.reframe(); });
+  short.addEventListener('change', () => draw());   // it shows the list price alone (room.css), and the rest under All prices
   for (const m of [upright, lying]) m.addEventListener('change', () => { list.close(); shut(); at = goal = null; fitted = ''; stage.style.removeProperty('--band'); if (wide.matches) draw(); });
   document.fonts.ready.then(sync);
   document.addEventListener('wbm-prices', () => list.refresh());
