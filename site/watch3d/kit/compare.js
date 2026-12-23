@@ -64,9 +64,9 @@ const icon = (d, more = '') => {
 const PLAY = 'M3 1l8 5-8 5z', PAUSE = 'M2 1h3v10H2zM7 1h3v10H7z', SOLID = 'fill="currentColor" stroke="none" style="fill:currentColor;stroke:none"';
 const MOON = 'M7.6 1.1A5 5 0 1 0 10.9 8.4A4.1 4.1 0 0 1 7.6 1.1z';
 
-/** A watch's sizes in words, or '' when they are not known. */
-function sizeWords(id) {
-  const s = SIZES[id];
+/** A watch's sizes in words, or '' when they are not known. ref: the version it wears, for a watch whose references differ in size. */
+function sizeWords(id, ref) {
+  const s = SIZES[id] && { ...SIZES[id], ...SIZES[id].of?.[String(ref).split('-')[0]] };
   if (!s) return '';
   return [s.diameter && `${s.diameter} mm`, s.thickness && `${s.thickness} thick`, s.lugToLug && `${s.lugToLug} lug to lug`].filter(Boolean).join(' · ');
 }
@@ -215,6 +215,7 @@ export async function openCompare(page) {
   function told(seat) {
     const p = ui.get(seat), worn = { ref: seat.ref, strap: seat.strap, ...seat.want };
     const model = seat.sold && seat.sold.model(worn.ref), strap = seat.straps && seat.straps.find(s => s.id === worn.strap);
+    for (const h of [p.t, p.r]) h.size.textContent = sizeWords(seat.id, model && model.ref);
     for (const h of [p.t, p.r]) h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model, 'size')}` : strap ? strap.name : '';
     cost(seat);
   }

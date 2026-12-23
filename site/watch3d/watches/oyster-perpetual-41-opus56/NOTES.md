@@ -1,4 +1,51 @@
-# Rolex Oyster Perpetual 41, green dial: notes on the 3D model
+# Rolex Oyster Perpetual 41, all versions: notes on the 3D model
+
+This watch is the 41 mm size of the Oyster Perpetual family (`site/watches.js`), with the 36 in `../oyster-perpetual-36/`. It began as
+one watch, the green 124300-0005, built for the benchmark. The first part of this file is about the family; from "The first build"
+on, it describes that green watch as it was built, and holds for the parts all versions share.
+
+## The family's parts
+
+They are in `site/watch3d/families/oyster-perpetual/`. Each part file is a function of a size (`size.js`): it takes its measurements
+from the size's `D`, and any figure written into it goes through `size.own(part, name, value)`, where value is the first watch's. A
+new size is a `dims.js`, a `models.js`, an `index.js` and a `bracelet.js` of its own.
+
+- `build.js` keeps two groups of parts and makes a group again only when the version needs it: the body (case, back, bezel, crystal,
+  rehaut, bracelet, clasp) and the face (dial and hands). Changing the dial leaves the body standing.
+- `faces.js` lists the dials, `mosaic.js` the letter dial, `finish.js` the metals and the light rooms they mirror. The yellow gold's
+  curve and the brushed dial's shader are shared with the Datejust family (`families/datejust/finish.js`, `families/rolex-sunray.js`).
+
+## Two bodies in one size
+
+Rolex recut the 41 in 2025 (124300 to 134300): narrower lugs that end in a sharper point, a slightly narrower bezel and case, a crown
+about a sixth larger with a hollow shoulder, and "Superlative Chronometer" a little higher on the dial. So this size has two sets of
+measurements: `dims.js` for the discontinued green, which stays as it was built, and `dims-134300.js` with `dial-134300.js` for the
+ten current versions. A row of `models.js` names its body.
+
+The watch opens as the green 124300-0005, marked discontinued with its last price (`gone: true`: a choice never moves to it by itself
+while one still sold fits as well).
+
+## The bezel
+
+The first build's bezel is a quarter of an ellipse. On a retailer's side view of the current 41 it is a slope of about 54 degrees at the
+foot, slightly bowed, over a thin rim, and the 36's is the same at 50 degrees (`SLOPE` in the two size tables). The crystal is narrower
+than the opening, with a white seat round it: that is the even pale ring on Rolex's front pictures. The black reflection is placed where
+those pictures have it (`BAND` in `bezel.js`), so it is right from the front and drifts as any reflection would when the watch turns.
+The first build keeps its dome, because it is a benchmark build: a retailer's side view of the 124300 shows a slope there too, so this is a
+known fault of the green one.
+
+## In the display case
+
+The display case takes a material's own light room away, and polished steel turned from its lamps went black there. The family's polished
+metals keep a floor of light in the case, and only there (`Polished` and `LEAST` in `finish.js`). This holds for the green one too.
+
+## Estimates in the current body
+
+- Heights inside the case (dial, hands, rehaut), and all of the clasp: no picture shows them. The press calls the new clasp slimmer
+  and gives no figure, so it is the first watch's.
+- The case's heights are read off a retailer's side view 1,080 pixels wide, good to about 0.1 mm.
+
+# The first build: the green 124300-0005
 
 A tribute model for a site that makes no money. Every shape is drawn in code; no picture, font file or outline of the
 maker's is in it.
@@ -56,7 +103,7 @@ polished steel, and the hands' dark facets were softened.
 - Dial: the applied coronet, `ROLEX`, `OYSTER PERPETUAL`, `SUPERLATIVE CHRONOMETER`, `OFFICIALLY CERTIFIED`, and
   `SWISS`, a small coronet, `MADE` on the edge at 6.
 - Rehaut: `ROLEX` over and over, a letter to a minute, with a coronet at 12.
-- Crown: the coronet over one short bar. Clasp cover: the coronet, its points toward the split.
+- Crown: the coronet over one short bar; over 100 on the two-tone (134303), as a retailer's side view shows it. Clasp cover: the coronet, its points toward the split.
 - Between the lugs at 12: `124300`, and `ORIG. ROLEX DESIGN` under a milled slot. The end link covers all of it, as on
   the real watch, so it shows only with the bracelet hidden.
 - Case back: nothing, as on two photographed 124300s.
