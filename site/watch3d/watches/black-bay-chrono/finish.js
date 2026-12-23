@@ -1,5 +1,5 @@
-// What the thirteen versions differ in, apart from the band: the dials and bezel inserts, a row each, and the yellow gold. Steel is the
-// kit's own, unchanged. Everything here is colour: every version has the same shapes and the same places of print.
+// What the thirteen versions differ in, apart from the band: the dials and bezel inserts, a row each, and the yellow gold of its hands and
+// frames. The steel is families/tudor/steel.js's. Everything here is colour: every version has the same shapes and the same places of print.
 
 /**
  * The paint that shows as the colour [r, g, b] on screen under the stage's daylight. The studio and its lamps give a matt face lying
@@ -42,9 +42,9 @@ export function makeExtras(M, keep) {
   let gold = null;
   const made = [];
   return {
-    /** What is steel or rhodium on the steel watch, in yellow gold: { polished, polishedAO, satin, brushedAO, rhodium }. */
+    /** The hands and the dial's frames in yellow gold: { polished, rhodium }. The rest of the gold is steel.gold()'s. */
     gold: () => (gold ||= Promise.all([import('../../families/datejust/finish.js'), import('../../families/tudor/gold.js')]).then(([{ twin, golden }, { YELLOW }]) =>
-      Object.fromEntries(['polished', 'polishedAO', 'satin', 'brushedAO', 'rhodium'].map((k) => { const m = golden(twin(M[k]), 'yellow', null, YELLOW); made.push(m); keep(m); return [k, m]; })))),
+      Object.fromEntries(['polished', 'rhodium'].map((k) => { const m = golden(twin(M[k]), 'yellow', null, YELLOW); made.push(m); keep(m); return [k, m]; })))),
     dispose() { for (const m of made) m.dispose(); },
   };
 }

@@ -1,13 +1,13 @@
 // The Tudor Black Bay One 41 as it is sold: 12 versions, read from Tudor's own pages (Internet Archive copies, January to September
 // 2026). Ref. 79680 is steel, 79683 steel and yellow gold. No strap is sold on either. The first row is the watch the page opens with.
-// A swatch is the dial's mean colour on Tudor's front picture; the blue's is the middle blue of the model, which follows a photograph.
+// A swatch is the dial's mean colour on Tudor's front picture.
 export const axes = [
   { id: 'metal', name: 'Metal', choices: [
     { id: 'steel', name: 'Steel', phrase: 'steel' },
     { id: 'gold', name: 'Steel and yellow gold', phrase: 'steel and yellow gold' },
   ] },
   { id: 'dial', name: 'Dial', choices: [
-    { id: 'blue', name: 'Blue', swatch: '#364370' },
+    { id: 'blue', name: 'Blue', swatch: '#10283e' },
     { id: 'anthracite', name: 'Anthracite', swatch: '#2b2a27' },
     { id: 'light-champagne', name: 'Light champagne', swatch: '#b9b49c' },
     { id: 'black', name: 'Black', swatch: '#0d0e0e' },

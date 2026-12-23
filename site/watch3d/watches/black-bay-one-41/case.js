@@ -43,29 +43,6 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth01 = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-/**
- * The flanks' steel. The studio's pale side walls stop a little below the crown's height, so the lower half of a flat flank mirrored
- * only the dark room under them (40 of 255). For these faces alone the walls go on downwards, with a slim strip light in them that runs
- * along the flank as the watch turns. Drawn light: it follows the mirror line, is scaled by the room's own strength (so the display
- * case and the night take it down) and is off on the wrist, which has its own surroundings.
- */
-function flankSteel(M) {
-  const m = M.polished.clone(), own = m.envMap, on = { value: 1 };
-  m.name = 'flank steel';
-  m.onBeforeCompile = (s) => {
-    s.uniforms.lowWall = on;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float lowWall;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-      { vec3 d = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).xyz;
-        vec2 q = d.yz / max( abs( d.x ), 0.05 );
-        float wall = smoothstep( 0.22, 0.34, - q.x ) * ( 1.0 - smoothstep( 1.6, 2.6, - q.x ) ) * ( 1.0 - smoothstep( 0.7, 1.1, abs( q.y ) ) );
-        float strip = smoothstep( 0.008, 0.014, q.y ) * ( 1.0 - smoothstep( 0.05, 0.056, q.y ) );
-        radiance += lowWall * envMapIntensity * wall * ( 0.42 + 3.2 * strip ) * vec3( 0.96, 0.98, 1.04 ); }`);
-  };
-  m.customProgramCacheKey = () => 'bb-one-flank';
-  // The studio leaves the material its own map; the display case gives it one at an eighth of the strength; the wrist one at full strength.
-  return { m, tell: () => { on.value = m.envMap === own || m.envMapIntensity < 0.3 ? 1 : 0; } };
-}
-
 /** A mirror shows no shadow, so the polished parts take none. */
 function part(geo, mat, name, mirror = false) {
   const m = new THREE.Mesh(geo, mat);
@@ -283,10 +260,8 @@ function body(M) {
     satin.push(lathe([[[D.backR - 0.4, 0.01], [WALL_R - 0.12, 0.01]], [[WALL_R - 0.12, 0.01], [WALL_R, 0.13]], [[WALL_R, 0.13], [WALL_R, z1]], [[WALL_R, z1], [BORE_R, z1]]], at));
   }
   const bore = lathe([[[BORE_R, D.caseTop], [BORE_R, FLOOR_Z]], [[BORE_R, FLOOR_Z], [0, FLOOR_Z]]], { segs: 120 });
-  const steel = flankSteel(M), flanks = part(merge(bright), steel.m, 'case flanks and bevels', true);
-  flanks.onBeforeRender = steel.tell;
   return { q, meshes: [
-    flanks,
+    part(merge(bright), M.flank, 'case flanks and bevels', true),
     part(grained(merge(satin)), M.brushed, 'case satin faces'),
     part(bore, M.dark, 'case bore'),
   ] };

@@ -40,6 +40,9 @@ notes are those of the watch as it was first built, and still hold for it unless
 - The rivets' and links' thickness, and the inside of every folding clasp.
 - Under Tudor's lens the case measures 47.4 mm from lug tip to lug tip and here it is 50. What lies beyond the lugs is therefore 1.3 mm
   further from the middle here than in the picture.
+- **Steel.** Since 22 December 2026 all steel but the hands' and the frames' on the dial is the Tudors' shared `families/tudor/steel.js`: its polish mirrors pale
+  painted rooms with dark bands and keeps a share of them in the display case. With the kit's own, flanks and link sides were nearly black in both lights and
+  the watch read as titanium. The Black Bay One 41's notes ("The steel") say how it works.
 
 ## Known faults in the versions
 

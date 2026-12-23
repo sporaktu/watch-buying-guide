@@ -474,7 +474,7 @@ export function tfitClasp({ width, thickness, centre, claspOut, arc: curve, ends
 
     // The lip and the slope are polished across a slight curve: softer than the flanks' mirror and shaded towards their low
     // side, since the room's plain panels would leave them one flat tone.
-    const sheen = M.polishedAO.clone(); sheen.name = 'clasp, curved polish'; sheen.roughness = 0.26; sheen.envMapIntensity = 1.35 * M.polishedAO.envMapIntensity;
+    const sheen = M.polishedAO.clone(); sheen.name = 'clasp, curved polish'; sheen.roughness = 0.26; sheen.envMapIntensity *= 1.35;   // the copy's own: M's is an eighth while the display case has it
 
     // the blades are flat, so a full mirror shows the studio picture's own pixels as steps: a touch softer
     const bladePolish = M.polishedAO.clone(); bladePolish.name = 'clasp, blade polish'; bladePolish.roughness = 0.13;
