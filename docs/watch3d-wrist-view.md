@@ -19,12 +19,13 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `?wrist=1` | Opens on the wrist, at the size last used in this browser, or 193 mm |
 | `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230 |
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
+| `&scene=kyoto`, `&scene=beach` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), or the beach home |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
 localStorage under `wbm-wrist-mm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
+`wbm-wrist-ring`, and the scene as `wbm-wrist-scene`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
 The four stops are at the top right of the picture. The size (in inches and centimetres), the skin tone and the wedding band
@@ -53,7 +54,8 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
 | `wrist-hand.js` | The four fingers and the thumb, each a closed surface of its own, and where the ring sits. Numbers only |
 | `wrist-arm.js` | The forearm, wrist, palm and knuckles as one form, the elbow and upper arm, how open each part of it all is to the light, the skin's maps (veins, pink and pale places, creases, pores) and where the fine hairs grow. Numbers only |
-| `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
 | `wrist-look.js` | The skin tones and the wedding bands: one table each |
 
@@ -231,6 +233,22 @@ night, because the watch is small in the picture and a wide one would lay a blue
 
 Matt paint takes more of the room's light here than polished parts do (`PAINT` in `wrist.js`), or cream and beige dials come out
 tan. At dusk every paint also takes the lamp's colour (`LAMPLIT`), or a white dial looks lit from within.
+
+### The two scenes
+
+`SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps and its evening. A third is one more file
+with those four things and one more line there; the panel, the address and the memory follow. `DUSK` must be the same for all,
+because `night.js` has read it by the time a scene is changed.
+
+**The Kyoto coffee shop** is the owner's: "Let's make the scene background based on this amazing Kyoto coffee shop that's in an
+old noble house with an enclosed courtyard filled with plants". The photograph is private, like the one of the wrist: it is not in this
+repository, and no part of it should ever be. The wearer sits at a pale table, with the raised step, the glass doors and the
+garden ahead (y), the ochre earthen wall on the right, and paper screens and a skylight behind, which no stop shows. Those two are
+there for the steel: the ceiling is nearly black, and polished steel facing up would mirror only that.
+The pale table's near edge is where Above shows it.
+
+A scene chosen while the watch is worn changes the stage's lamps too. The stage only sets those for a new pose or watch, so until it
+does, `lamps()` in `wrist.js` sets them for the new room before each frame.
 
 Behind the watch the room is drawn at half size and put out of focus by its distance, in two passes, as a phone focused on
 the watch would. The room is a backdrop: it is modelled only where these cameras look.

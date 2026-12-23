@@ -149,7 +149,7 @@
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
     wristStop = wristAsked && ['far', 'above', 'side'].includes(from) ? from : null;
-    wristLook = {}; if (wristAsked) for (const k of ['skin', 'ring']) if (q.get(k)) wristLook[k] = q.get(k);
+    wristLook = {}; if (wristAsked) for (const k of ['scene', 'skin', 'ring']) if (q.get(k)) wristLook[k] = q.get(k);
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
   // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three
@@ -518,7 +518,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, skin: null, ring: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -717,7 +717,7 @@
       wristLook,
       onWrist: w => {
         const was = !!wristAsked;
-        wristAsked = w.on && w.mm; wristStop = w.on && w.stop !== 'wearer' ? w.stop : null; wristLook = { skin: w.skin, ring: w.ring };
+        wristAsked = w.on && w.mm; wristStop = w.on && w.stop !== 'wearer' ? w.stop : null; wristLook = { scene: w.scene, skin: w.skin, ring: w.ring };
         if (w.on !== was) { wasListed = null; unturn(); if (w.on) view.value = ''; else if (!view.value) view.value = 'hero'; }
         if (inPop) return;
         act(); if (on) mark();
@@ -767,7 +767,7 @@
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
       // A camera from the address, if it is well formed, takes the place of the view; the list then reads Turned by hand.
       if (camAsked && h.setCamera(camAsked, true)) view.value = ''; else if (!h.wrist) h.setView(view.value, true);
-      if (h.wrist) { wristAsked = h.wrist.mm; wristLook = { skin: h.wrist.skin, ring: h.wrist.ring }; unturn(); view.value = ''; } else wristAsked = false;
+      if (h.wrist) { wristAsked = h.wrist.mm; wristLook = { scene: h.wrist.scene, skin: h.wrist.skin, ring: h.wrist.ring }; unturn(); view.value = ''; } else wristAsked = false;
       camAsked = null;
       sized(first);
       if (on) mark();
@@ -852,7 +852,7 @@
     if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
     freed = null;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, skin: null, ring: null }); return; }
     controls(true);
     mark(false);
     open();
