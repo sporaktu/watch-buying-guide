@@ -24,7 +24,8 @@ const BACK = 3;        // how far a thumb's tip bends back off the line of its l
 // The hand hangs loosely half closed, as it does when its owner reads the time: each finger more curled than the one before
 // it, from the forefinger out, all leaning a little to the little finger's side. start: the knuckle, inside the hand;
 // bones: from joint to joint, the last to the very tip; bend: how far down each points, degrees; lean: how far to the
-// side; draw: how far the bent part comes in towards the middle of the palm; fat: its thickness; nail: half its length and width.
+// side; draw: how far the bent part comes in towards the middle of the palm; fat: its thickness; nail: half its length and width;
+// soft: over how many millimetres it runs into the hand, if not 9.
 export const DIGITS = [
   { name: 'fore', start: [103, -28, 9.3], bones: [44, 26, 24.5], bend: [25, 66, 90], lean: 9, draw: 0.05, fat: 1, nail: [6.3, 5.7] },
   { name: 'middle', start: [108, -7.5, 10.6], bones: [48, 30, 26], bend: [31, 80, 107], lean: 14, draw: 0, fat: 1.03, nail: [6.7, 6] },
@@ -114,7 +115,7 @@ export function makeHand({ digits: list, finger, thumb, band, folds = [1, 1] }) 
 /** One digit as triangles, added to `to` ({ pos, nor, fin, index }). hand(x, y, z): the distance to the skin of the hand it
  *  grows from. bare: with no wedding band, so without what a band does to its finger; the corners are the same ones. */
 export function sweep(f, hand, to, bare) {
-  const { knots, L, S0, sn } = f, COL = f.thumb ? 60 : 34, rows = [], m2 = [0, 0], soft = 9, last = f.thumb ? knots[1] + 27 : knots[1] * 0.82, first = f.thumb ? knots[1] - 7 : S0 + 3;
+  const { knots, L, S0, sn } = f, COL = f.thumb ? 60 : 34, rows = [], m2 = [0, 0], soft = f.soft || 9, last = f.thumb ? knots[1] + 27 : knots[1] * 0.82, first = f.thumb ? knots[1] - 7 : S0 + 3;
   // rings: closest at the joints, on the nail and round the tip
   const cap = f.cap;
   for (let s = first; s < cap;) { rows.push(s); const j = min(...knots.slice(f.thumb ? 1 : 1, 3).map(k => abs(s - k))), nail = s > sn - f.nail[0] - 2.5; s += f.thumb && abs(s - knots[2]) < 6.5 ? 0.6 : nail ? 0.95 : j < 5 ? 0.95 : j < 9 ? 1.5 : 2.3; }
@@ -138,7 +139,7 @@ export function sweep(f, hand, to, bare) {
       } else if (s < last) {
         // where it leaves the hand the two melt together; deeper than this it is out of sight
         const own = r;
-        for (let pass = 0; pass < 10; pass++) { away = hand(c[0] + r * dir[0], c[1] + r * dir[1], c[2] + r * dir[2]); meld(away, r - own, k, m2); r = min(own + 7, r - m2[0]); if (abs(m2[0]) < 0.004) break; }
+        for (let pass = 0; pass < 10; pass++) { away = hand(c[0] + r * dir[0], c[1] + r * dir[1], c[2] + r * dir[2]); meld(away, r - own, k, m2); r = min(own + (f.soft || 7), r - m2[0]); if (abs(m2[0]) < 0.004) break; }
         mine = m2[1];
       }
       const p = [c[0] + r * dir[0], c[1] + r * dir[1], c[2] + r * dir[2]];

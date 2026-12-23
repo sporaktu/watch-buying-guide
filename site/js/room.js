@@ -10,7 +10,7 @@
 import { makeList } from './watch-list.js';
 
 export const ROOM = '(scripting:enabled)';   // a browser too old to know the last part (Safari before 17) keeps the page of style.css, in both files
-const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side']];
+const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side'], ['hand', 'In hand'], ['handback', 'Case back']];
 // The room's three shapes, as in room.css. wide: what opens stands at the edges. low, a phone lying down: the same, smaller.
 // upright, a phone or a small tablet: the watch over its name, Configure in the page between the name and the foot line (the
 // dock), and what else opens is a sheet from the lower edge.
@@ -92,7 +92,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   parts.random.textContent = 'Randomize'; parts.configure.textContent = 'Configure';
   low.append(make('span', 'r-gap'));
   const QUIET = ['turn', 'night', 'compare', 'full'];
-  // What gives way when the line is short, in this order: a control goes into More, the four places to look from become a menu, the gaps close.
+  // What gives way when the line is short, in this order: a control goes into More, the places to look from become a menu, the gaps close.
   const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
   for (const id of QUIET) line(id).addEventListener('click', () => press(id));
   const moreB = line('more'); moreB.append('More'); moreB.insertAdjacentHTML('beforeend', svg(UP, 14));

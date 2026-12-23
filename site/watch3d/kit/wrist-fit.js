@@ -205,6 +205,7 @@ export function wrap(lines, section, top, lug, loose = 0) {
   const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
   return {
     has, needs, sides, worn, locate, place: along,
+    built: (u) => at(loop, Math.max(0, Math.min(loop.length, u + u0))),      // the inside line as it was modelled: [y, z, and the way out of the loop]
     height(y, z, u) { const b = at(loop, u + u0); return (y - b[0]) * b[2] + (z - b[1]) * b[3]; },
     ease(parts, extra) {
       zones = parts.filter(([f, e]) => e > f);

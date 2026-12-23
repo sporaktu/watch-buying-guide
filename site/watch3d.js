@@ -146,7 +146,7 @@
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
-  // wrist (130 to 230); ?from=far, above or side is the camera stop. Kept in the address while the watch is worn.
+  // wrist (130 to 230); ?from=far, above, side, hand or handback is the camera stop. Kept in the address while the watch is worn.
   // ?arm=, ?skin=, ?ring=, ?shirt= and ?sleeve= are which arm, its skin tone, wedding band and shirt (kit/wrist-look.js); the stage says what they came to.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   let wristAsked = false, wristStop = null, wristLook = {};
@@ -154,7 +154,7 @@
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
-    wristStop = wristAsked && ['far', 'above', 'side'].includes(from) ? from : null;
+    wristStop = wristAsked && ['far', 'above', 'side', 'hand', 'handback'].includes(from) ? from : null;
     wristLook = {}; if (wristAsked) for (const k of ['scene', 'arm', 'skin', 'ring', 'shirt', 'sleeve']) if (q.get(k)) wristLook[k] = q.get(k);
     if (wristAsked > 1 && !wristLook.arm) wristLook.arm = 'm';   // an address with a size and no arm was copied from the first one,
     if (wristAsked > 1 && !wristLook.shirt) wristLook.shirt = 'tee';   // and one with no shirt before there were any

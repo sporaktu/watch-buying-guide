@@ -1,5 +1,14 @@
 [
  {
+  "id": 219,
+  "date": "2026-12-23",
+  "title": "Hold the watch in your hand",
+  "notes": [
+   "The wrist view has two new places to look from: In hand shows the watch lying in an open palm, dial up, and Case back turns it over to show the movement or the engraved back.",
+   "Both work for every watch, with every skin tone, ring and scene, on both arms. Zoom goes to the middle of the dial or the back."
+  ]
+ },
+ {
   "id": 216,
   "date": "2026-12-23",
   "title": "3D watches open faster on slower graphics hardware",
