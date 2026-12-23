@@ -11,6 +11,7 @@
 // Angles called clock are degrees clockwise from 12.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, merge, rng, polyArea, BRUSH_TILE } from '../../kit/geo.js';
+import { soft } from '../../kit/soft.js';
 import { makeFinishes, CALIBRE, plate, wheel, jewel, screw, hairspring, beat, rotorSwing, ringPts, gearOutline } from '../../kit/finishes.js';
 import { COL } from './finish.js';
 import { crossOutline } from './emblem.js';
@@ -171,7 +172,7 @@ const SPIKES = [[180, 9.65, 3.85, 0.85], [90, 8.9, 3.8, 0.72], [270, 8.9, 3.85, 
 function carve(aniso) {
   const K = 120, X0 = -12.6, Y0 = -12.6, W = Math.round(25.2 * K), H = Math.round(18.6 * K);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d', { willReadFrequently: true });
+  const x = soft(c.getContext('2d', { willReadFrequently: true }));
   x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
   // row 0 is the lowest y, so the rows can go to the texture as they are
   x.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K);
