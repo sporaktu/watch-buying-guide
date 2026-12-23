@@ -126,6 +126,11 @@ the picture. The dial reads 247 to 248 of 255 from three angles; the maker's pic
 In the display case, the page's light by day, the kit's lamps take over from the painted rooms. The drawn light on numerals and settings
 fades out there, so that the metal flashes, and the stones carry the kit's gem tag, which adds glints and fire.
 
+That room is nearly black between its lamps. The tall flat flank beside the crown mirrored only that (32 of 255 below the crown), and so did the
+sides of the links and the clasp. There, and only there, these two steels keep a dim copy of the room they mirror in the studio, under the
+lamps (`site/watch3d/families/datejust/caselight.js`). They are steel in every metal the watch is sold in; the gold is as it was. The 36 and
+the Explorers wear the same.
+
 ## Estimates
 
 Marked [E] in `dims.js`, `band.js` and the part files. The larger ones: height of the dial's parts under the crystal, the lens's focal

@@ -1,6 +1,8 @@
 // This watch's own finishes, made once by index.js and handed to every part as F. The rest (M) is the kit's: brushed steel,
 // darks, glass. Colours were judged against the maker's pictures; see the research file. What the polish mirrors: rooms.js.
 import * as THREE from '../../vendor/three.module.js';
+import { LIGHTS } from './rooms.js';
+import { keepLight } from './caselight.js';
 
 export const WHITE = '#f8f8f6';   // the lacquer: the maker's picture has it at 253, 253, 253 beside a page of 231, 231, 226
 export const PRINT = '#141414';   // the print
@@ -154,6 +156,9 @@ export function makeFinish(M, rooms) {
   F.lume = grain(M.lume.clone(), 0.09);
   F.lume.color.set(0xedf1f3);
   F.lume.userData.lume = { ...LUME };
+  // In the display case these two went all but black (caselight.js). They are steel in every metal the watch is sold in.
+  keepLight(F.case, LIGHTS.case, 'case');       // the flanks and the lugs' bright edges
+  keepLight(F.linkSide, LIGHTS.side, 'side');   // the sides of the links and of the clasp
   return F;
 }
 
