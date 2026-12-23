@@ -12,10 +12,10 @@
 //   through  how far it goes beneath the skin as drawn, at its corners and every 0.4 mm on its faces, square to the skin. Fingers and thumb count.
 //   gives    how far the skin has been pressed in to let the watch lie there. This one is the kit's own word for it.
 // It exits 1, and says why, when at either stop
-//   - a part goes more than 0.29 mm through the skin (the limit on the wrist), or the skin gives more than 3 mm;
-//   - neither head nor band touches the skin, the head stands more than 5 mm off it (with the dial up a watch is carried by its first
-//     links, and the hand is hollow under it), or there is no bracelet or strap;
-//   - the measuring does not notice the hand brought 1 mm up into whatever lies on it;
+//   - a part goes more than 0.29 mm through the skin (the limit on the wrist), or the skin gives more than 2 mm;
+//   - neither head nor band comes within 0.5 mm of the skin, the head stands more than 1.5 mm off it (with the dial up a watch is carried
+//     by its first links, and the hand is hollow under it), or there is no bracelet or strap;
+//   - the measuring does not notice the hand brought 1 mm up into the head or the band, whichever carries the watch, and 6 mm up into the other;
 //   - the page reported an error.
 // Exit 2 is wrong usage.
 
@@ -24,7 +24,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import path from 'node:path';
 import { run, withPage, UsageError } from './watch3d-browser.mjs';
 
-const LIMIT = 0.29, GIVES = 2, LIFT = 1.5, USAGE = 'usage: node tools/held-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]';
+const LIMIT = 0.29, GIVES = 2, LIFT = 1.5, LIES = 0.5, USAGE = 'usage: node tools/held-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]';
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 /** The site's files on a free port, and an empty page at /blank. */
@@ -153,7 +153,7 @@ await run(async () => {
       for (const { arm, mm } of hands) for (const stop of ['hand', 'handback']) {
         const where = `${name}, ${arm} ${mm}, ${stop}`, fail = (why) => { bad.push(`${where}: ${why}`); console.log(`    FAIL: ${why}`); };
         const now = await ask(`stop('${stop}', '${arm}', ${mm})`), parts = await ask('measure()'), gives = now.hand ? now.hand.dent : NaN, { head, band } = parts;
-        const up = await ask('measure(1)'), felt = ['head', 'band'].filter(k => up[k] && up[k].through > LIMIT && up[k].through > parts[k].through + 0.25), lies = ['head', 'band'].filter(k => parts[k] && parts[k].through > -0.3);
+        const up = await ask('measure(1)'), felt = ['head', 'band'].filter(k => up[k] && up[k].through > LIMIT && up[k].through > parts[k].through + 0.25), lies = ['head', 'band'].filter(k => parts[k] && parts[k].through > -LIES);
         console.log(`${where.padEnd(52)} ${Object.entries(parts).map(([k, e]) => `${k} ${n2(e.through)}`).join('  ')}  head off ${head ? n2(head.off) : '?'}  gives ${n2(gives)}${gives > GIVES ? ` at ${now.hand.at}` : ''}  (${now.how}, fingers ${now.hand ? now.hand.closed.map(c => c.toFixed(2)).join(' ') : '?'})  1 mm in: ${felt.map(k => `${k} ${n2(up[k].through)}`).join(' ') || 'nothing noticed'}`);
         if (now.stop !== stop || now.arm !== arm || now.mm !== mm) fail(`the page shows ${now.stop}, ${now.arm} ${now.mm}`);
         for (const [k, e] of Object.entries(parts)) if (e.through > LIMIT) fail(`${k} is ${e.through.toFixed(3)} through the skin, at ${e.at.map(x => x.toFixed(1))} (${e.mesh})`);

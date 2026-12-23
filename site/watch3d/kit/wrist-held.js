@@ -55,12 +55,22 @@ export const put = ({ m, at }, x, y, z, out = []) => { for (let i = 0; i < 3; i+
 
 /** How the head comes to rest: the plane it can lie on lowest, [lean along x, along y, height]. skin: the palm's sheet, under: the head's
  *  underside. gives: how far the skin gives where it carries it. */
+const WEIGHT = 150;      // in mm pressed in times mm² of skin
 export function rest(skin, under, gives) {
   const at = []; for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) { const o = j * SIDE + i; if (Number.isFinite(under[o]) && skin[o] > -60) at.push([i * CELL - HALF, j * CELL - HALF, skin[o] - under[o]]); }
-  const high = (a, b) => { let m = -1e9; for (const [x, y, h] of at) { const v = h - a * x - b * y; if (v > m) m = v; } return m; };
-  // it is a valley with flat sides: go down it with ever smaller steps
-  let a = 0, b = 0, h = high(0, 0);
-  for (let step = 0.08; step > 0.0008; step /= 2) for (let more = true, n = 0; more && n < 30; n++) { more = false; for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const v = high(a + p * step, b + q * step); if (v < h - 1e-5) { h = v; a += p * step; b += q * step; more = true; break; } } }
+  // The palm is a soft bed: every square millimetre pushes back by as much as it is pressed in, and the watch lies where those pushes carry its
+  // weight evenly round its middle. That has one answer, and a hair's change of the skin changes it by a hair. (On hard ground it would stand
+  // on three points, and tip from one three to another.) Newton's way to it, from lying level.
+  let a = 0, b = 0, h = at.reduce((m, q) => max(m, q[2]), -1e9) - 1;
+  for (let n = 0; n < 40; n++) {
+    const S = [[1e-3, 0, 0], [0, 1e-3, 0], [0, 0, 1e-3]], f = [0, 0, -WEIGHT];
+    for (const [x, y, z] of at) { const d = z - a * x - b * y - h; if (d <= 0) continue; const e = [x, y, 1]; for (let i = 0; i < 3; i++) { f[i] += d * e[i]; for (let j = 0; j < 3; j++) S[i][j] += e[i] * e[j]; } }
+    if (S[2][2] < 1) { h -= 0.5; continue; }      // not down on it yet
+    const det = (A) => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]), D0 = det(S);
+    const by = [0, 1, 2].map((k) => det(S.map((r, i) => r.map((q, j) => (j === k ? f[i] : q)))) / D0), slow = min(1, 0.06 / max(abs(by[0]), abs(by[1]), 1e-9), 2 / max(abs(by[2]), 1e-9));
+    a += by[0] * slow; b += by[1] * slow; h += by[2] * slow; if (max(abs(by[0]), abs(by[1])) < 1e-5 && abs(by[2]) < 1e-3) break;
+  }
+  h = at.reduce((m, q) => max(m, q[2] - a * q[0] - b * q[1]), -1e9);
   return [a, b, h - gives];
 }
 
@@ -94,12 +104,14 @@ function hang({ built, from, length, rigid, pitch, whole, links, bends, thick, b
   const angle = (i, t) => { if (links) return i < from ? 0 : t[min(K - 1, floor((min(i, rigid) - from) / pitch + 1e-6))]; const [k, f] = of[i], a = t[max(0, k)], b = t[min(K - 1, k + 1)]; return k < 0 ? t[0] : a + (b - a) * (i >= rigid ? 1 : f); };
   const line = new Float32Array(3 * (n + 1)), T = Array.from({ length: n + 1 }, (_, i) => thick(i));
   const trace = (t, k0 = 0) => { let i = k0 ? max(1, floor(joints[k0] - pitch)) : 1; if (i === 1) { line[0] = P[0][0]; line[1] = P[0][1]; line[2] = whole ? t[0] : 0; } for (; i <= n; i++) { const a = angle(i, t), w = W0[i - 1] + a; line[3 * i] = line[3 * i - 3] + L[i - 1] * cos(w); line[3 * i + 1] = line[3 * i - 2] + L[i - 1] * sin(w); line[3 * i + 2] = a; } };
+  // The room it keeps from the skin: hardly any where it lies on the palm, more over the hand's edge, where the distance is less exact and a stiff link cuts the corner.
+  const room = Array.from({ length: n + 1 }, (_, i) => 0.3 + 0.6 * clamp((i - from - 1.5 * pitch) / 12, 0, 1));
   let deep = 0;
   const cost = (t, k0) => {
     trace(t, k0); let e = 0; deep = 0;
     for (let i = 1; i <= n; i += i < from + pitch ? 1 : 2) {
       const w = W0[min(n, i)] + line[3 * i + 2], [lo, hi] = T[i], m = (lo + hi) / 2, r = (hi - lo) / 2, ny = -close * -sin(w), nu = -close * cos(w);      // out of the loop
-      const y = line[3 * i] + ny * m, u = line[3 * i + 1] + nu * m, d = r - far(y, u); e += u * 0.02; if (d > -0.3) { if (i > from - 1) deep = max(deep, d); e += 8 * (d + 0.3) ** 2 + 2 * (d + 0.3); }
+      const y = line[3 * i] + ny * m, u = line[3 * i + 1] + nu * m, d = r - far(y, u), c = room[i]; e += u * 0.02; if (d > -c) { if (i > from - 1) deep = max(deep, d); e += 8 * (d + c) ** 2 + 2 * (d + c); }
     }
     for (let k = 0; k < K; k++) {
       const was = k ? own[k - 1] + t[k - 1] : null, now = own[k] + t[k];

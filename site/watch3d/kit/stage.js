@@ -2119,7 +2119,7 @@ export async function mount(container, options = {}) {
         if (disposed) return false;
         if (!wrist) {
           wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, ask: {
-            stop: (name) => { place(name); if (ready && !raf) redraw(); toldWrist(); },
+            stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook,
           } });
@@ -2127,7 +2127,7 @@ export async function mount(container, options = {}) {
           undo.push(() => { worn = false; night.adopt(null); wrist.dispose(); });
         }
       }
-      if (to !== false) await wrist.ready();      // the feminine arm's own file and the shirt's, if they are chosen
+      if (to !== false) await wrist.ready(stop);      // the feminine arm's own file and the shirt's, if they are chosen, and the open hand for the stops in it
       if (mine !== wristAsked || disposed) return false;
       if (typeof to === 'number') wrist.resize(to);
       const on = to !== false, was = worn;
