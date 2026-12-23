@@ -275,12 +275,12 @@
   function opts() {
     const sold = on && handle && !pending && handle.options || null;
     optBtn.hidden = !sold;
-    if (!sold) { openOpts(false); return; }
+    if (!sold) { openOpts(false); optsByHand = false; return; }
     if (!optPicker) {
       optPicker = kit.makePicker({
         onPick: (ref, words) => toModel(ref, words),
         worn: () => handle && handle.model,
-        onClose: () => { openOpts(false); optBtn.focus({ preventScroll: true }); },
+        onClose: () => { wantOpts(false); optBtn.focus({ preventScroll: true }); },
         priceOf: ref => {   // of the size the reference is one of
           const m = handle && handle.options && handle.options.model(ref);
           return m && prices() ? prices().short(m.watch || idOf(dials.current()), { ref }) : '';
@@ -291,16 +291,32 @@
       view.closest('.dial-ctl').after(optPicker.el);
     }
     optPicker.show(sold, handle.model);
+    openOpts(optsByHand || (optsOpen() && beside.matches));
   }
-  function openOpts(open) {
-    if (!optPicker || optPicker.el.hidden === !open) return;
-    optPicker.el.hidden = !open;
-    optBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  // Configure is open to begin with where it stands beside the watch (style.css), under the lists; where it would push the watch
+  // or itself off the first screen, only once its button is pressed. Closed, it stays closed for the visit.
+  const SHUT = 'wbm-configure-closed', beside = matchMedia('(min-width:860px) and (min-height:440.02px)');
+  let optsByHand = false, optsShut = false;
+  try { optsShut = sessionStorage.getItem(SHUT) === '1'; } catch (e) { /* no storage */ }
+  const optsOpen = () => !optsShut;
+  function keepOpts(open) {
+    optsShut = !open;
+    try { if (open) sessionStorage.removeItem(SHUT); else sessionStorage.setItem(SHUT, '1'); } catch (e) { /* no storage */ }
+  }
+  /** The reader opens or closes it. */
+  function wantOpts(open) {
+    keepOpts(open); optsByHand = open; openOpts(open);
     if (!open) return;
     optPicker.focus();
     optPicker.el.scrollIntoView({ block: 'nearest' });
   }
-  optBtn.addEventListener('click', () => openOpts(optBtn.getAttribute('aria-expanded') !== 'true'));
+  beside.addEventListener('change', () => { optsByHand = false; opts(); });
+  function openOpts(open) {
+    if (!optPicker || optPicker.el.hidden === !open) return;
+    optPicker.el.hidden = !open;
+    optBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  optBtn.addEventListener('click', () => wantOpts(optBtn.getAttribute('aria-expanded') !== 'true'));
   // Puts a model on the watch showing. A model that fails to build stops the watch through the stage's onError.
   function toModel(ref, words) {
     if (!handle || pending) return Promise.resolve(false);
@@ -706,8 +722,8 @@
         if (inPop) return;
         act(); if (on) mark();
       },
+      configure: { open: optsOpen, told: open => { keepOpts(open); optsByHand = false; opts(); } },
       onCompare: () => compare(),
-      onNews: () => { const link = $('newsBtn'); if (link) link.click(); },   // the page's own link, out of reach in full screen
       onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -725,7 +741,6 @@
       watchList: {
         items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, also: sizesOf(f).map(s => s.watch) })), onPick: id => pickFace(faceOf(id)),
         words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
-        count: countWords,
         dress: (select, o) => listKit.then(m => m.dressSelect(select, { row: rowOf, count: countWords, ...o })),
       },
       priceOf: (id, worn) => (prices() ? prices().short(id, worn) : ''),
