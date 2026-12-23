@@ -16,7 +16,7 @@ const bell = (v, s) => exp(-0.5 * (v / s) ** 2);
 // there it is exactly the section the bracelet is fitted to. The line down its middle runs straight from the elbow into the
 // hand, and the back of it goes on into the back of the hand without a step.
 const ALONG = [
-  [-820, 52, 54, 2, 0, -8], [-560, 50, 53, 2, 0, -8], [-400, 45.5, 48, 2, 0, -8], [-300, 46.5, 40.5, 2.1, 0, -9], [-215, 46, 40, 2.1, 0, -8], [-130, 39.5, 33.2, 2.25, 0, -5.6], [-76, 34.4, 28.6, 2.5, 0, -3], [-52, 32.2, 26.6, 2.85, 0, -1.2], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
+  [-820, 52, 54, 2, 0, -8], [-560, 49.5, 52.5, 2, 0, -8], [-430, 48, 50, 2, 0, -8], [-300, 48.5, 44.5, 2.1, 0, -9], [-215, 48.5, 42.5, 2.1, 0, -8], [-130, 42, 35.5, 2.2, 0, -5.6], [-76, 34.8, 29, 2.5, 0, -3], [-52, 32.2, 26.6, 2.85, 0, -1.2], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
   [26, WIDE / 2, DEEP / 2, SQUARE, 0, 0], [46, 32.4, 25.2, 2.9, 0, 0.2], [64, 34.6, 22.8, 2.6, 0.6, 1], [81, 36.8, 18.4, 2.5, 2.2, 1.8], [98, 39, 15, 2.5, 3.2, 2], [130, 39, 14, 2.5, 3.2, 2],
 ];
 function section(x) {
@@ -29,7 +29,7 @@ const SECTIONS = Array.from({ length: 1831 }, (_, i) => section(-820 + i * 0.5))
 // Past the forearm comes the elbow, a little bent, and an upper arm that goes on until it is out of every picture (END is
 // where it stops; wrist.js keeps the camera from turning to where that could be seen). All of it is worked out straight and
 // bent last: BEND degrees between x = -245 and -325, towards the thumb's side and up.
-const BEND = 22 * D, B0 = -245, B1 = -325, HINGE = [0, -0.9, 0.436], LAST = -800, JOIN = -200;
+const BEND = 22 * D, B0 = -245, B1 = -325, HINGE = [0, -0.9, 0.436], LAST = -800, JOIN = -140;
 function bent(x) {       // how far it has turned at x, and where the middle line is
   const w = B0 - B1, t = clamp((B0 - x) / w, 0, 1), a = BEND * t * t * (3 - 2 * t); let along = 0, off = 0; const n = 24;
   for (let i = 0; i < n; i++) { const s = t * (i + 0.5) / n, b = BEND * s * s * (3 - 2 * s); along += cos(b) * t * w / n; off += sin(b) * t * w / n; }
@@ -43,7 +43,28 @@ function bend(p, n) {
 }
 const middle = (x) => { const s = section(x), p = [x, s[5], s[4]]; bend(p, [0, 0, 0]); return p; };
 /** The end of the arm, as a ball that holds it, and the arm's middle line past the forearm with its thickness: for the camera. */
-export const STUMP = { at: middle(LAST), r: 58 }, UPPER = [-240, -285, -330, -480, LAST].map(x => [...middle(x), max(section(x)[1], section(x)[2])]);
+export const STUMP = { at: middle(LAST), r: 58 }, UPPER = [-90, -160, -240, -285, -330, -430, -540, LAST].map(x => [...middle(x), max(section(x)[1], section(x)[2]) + (x === LAST ? 0 : x === -90 ? 2 : 8)]);   // and what the muscles add
+// The muscles, each a soft swelling (or, below nought, a hollow between two) that follows its own course: where along x it starts,
+// is fullest and ends; which way round the arm it lies at the start and at the end, in degrees (0 the back of the hand, -90 the
+// thumb's side, 180 the palm's); how wide it is in degrees; how high in millimetres. The elbow bends towards -64, so the
+// biceps lies there and the triceps opposite. None of them comes nearer the wrist than x = -60.
+const MUSCLES = [
+  [-90, -215, -400, -86, 4, 20, 7], [-75, -195, -310, -6, 30, 24, 4], [-115, -200, -290, -46, 6, 10, -2.3],      // the long one of the thumb's side, the straighteners on the back, and between them
+  [-62, -190, -310, 172, 206, 36, 5.6], [-105, -205, -285, 104, 113, 12, -2.4], [-105, -225, -310, -122, -94, 14, -2.8], // the flexors, the edge of the ulna, the hollow that runs up to the bend
+  [-215, -300, -385, -64, -64, 30, -2.6], [-262, -292, -324, 118, 118, 16, 5.5], [-264, -292, -320, 206, 206, 15, 3], [-262, -290, -320, 50, 50, 14, -2.2], // the bend of the elbow, its point, the bone inside, the dimple outside
+  [-318, -418, -560, -64, -64, 33, 11.5], [-335, -445, -640, 72, 60, 25, 7], [-335, -470, -650, 160, 168, 26, 7], // biceps, and the two heads of the triceps
+  [-312, -385, -480, 114, 114, 16, -4], [-335, -420, -560, 20, 12, 13, -4.4], [-335, -430, -570, -142, -136, 14, -4.4], // the flat of the triceps' tendon, and the grooves either side of the biceps
+];
+/** How far the muscles lift the skin at x, t degrees round the arm; with a sign, only what lifts it (1) or lowers it (-1). */
+function muscle(x, t, sign = 0) {
+  let sum = 0;
+  for (const [a0, at, a1, t0, t1, wide, high] of MUSCLES) {
+    if (x >= a0 || x <= a1 || sign * high < 0) continue;
+    const off = t - t0 - (t1 - t0) * (x - a0) / (a1 - a0), o = off - 360 * Math.round(off / 360);
+    sum += high * bell(o, wide) * (x > at ? ease(a0, at, x) : ease(a1, at, x));
+  }
+  return sum;
+}
 function limb(x, y, z) {
   const f0 = clamp((x + 820) * 2, 0, 1829.999), i = f0 | 0, w = f0 - i, S = SECTIONS[i], T = SECTIONS[i + 1], mix = (j) => S[j] + (T[j] - S[j]) * w;
   y -= mix(5); const a = mix(1), b = mix(2), n = mix(3), u = abs(y) / a, v = abs(z - mix(4)) / b;
@@ -51,11 +72,8 @@ function limb(x, y, z) {
   if (q < 1e-6) return -b;
   const f = q ** (1 / n), g = f / q;                       // |grad f| = f^(1-n) (u^(n-1)/a, v^(n-1)/b)
   let d = (f - 1) / hypot(g * un / a, g * vn / b);
-  if (x < -30 && d < 30) {
-    // the muscles, all of them soft: the long one down the thumb's side, the straighteners on the back, the flexors inside (these reach
-    // past straight down, where t goes from 180 to -180)
-    const t = Math.atan2(y, z) / D, on = ease(-34, -110, x), up = ease(-90, -230, x) * (1 - ease(-235, -320, x));
-    d -= on * (0.4 * bell(t + 62, 16) - 0.4 * bell(t + 34, 16) - 0.4 * bell(t - 74, 14)) + up * (2.6 * bell(t + 74, 28) + 1.8 * bell(t - 22, 30) + 1.8 * bell(t < -52 ? t + 232 : t - 128, 32) - 0.6 * bell(t + 22, 18)) + 5 * bell(x + 292, 15) * bell(t - 118, 15);   // and the point of the elbow
+  if (x < -60 && d < 30) {
+    d -= muscle(x, Math.atan2(y, z) / D);
   }
   return d;
 }
@@ -147,7 +165,7 @@ function steps() {
 }
 /** The elbow and the upper arm: rings round the middle line, the first of them just under the end of the grid's skin. */
 function upper(to, face) {
-  const xs = [], N = 72; for (let x = JOIN; x > -345; x -= 7.25) xs.push(x); for (let i = 1; i <= 12; i++) xs.push(-345 + (LAST + 345) * (i / 12) ** 1.25);
+  const xs = [], N = 84; for (let x = JOIN; x > -345; x -= 6.8) xs.push(x); for (let i = 1; i <= 18; i++) xs.push(-345 + (LAST + 345) * (i / 18) ** 1.4);
   const from = to.pos.length / 3;
   xs.forEach((x, k) => {
     for (let i = 0; i < N; i++) {
@@ -226,6 +244,7 @@ export function armMesh(k = 1, cell = 2) {
   for (let i = 0; i < n; i++) {
     const [x, y, z] = [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], [gx, gy, gz] = [nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]];
     open[i] = openAt(x, y, z, gx, gy, gz);
+    if (x < -60) open[i] *= 1 + 0.06 * max(-5, muscle(x, Math.atan2(y - section(x)[5], z) / D, -1));   // the hollows between the muscles are a little darker
     if (x < B0) { const p = [x, y, z], g = [gx, gy, gz]; bend(p, g); position.set(p, 3 * i); normal.set(g, 3 * i); }
     if (k !== 1) for (let j = 0; j < 3; j++) position[3 * i + j] *= k;
   }
