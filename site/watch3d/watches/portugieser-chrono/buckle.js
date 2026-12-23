@@ -4,6 +4,7 @@
 // `a` along it from the pivot bar towards the far bar, `o` outward (away from the wrist).
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, arc, roundPoly, merge, xform } from '../../kit/geo.js';
+import { soft } from '../../kit/soft.js';
 import { STRAP, solveStrap } from './band.js';
 
 const ARM_W = 1.5;            // an arm's width in plan
@@ -81,7 +82,7 @@ function lettering(aniso) {
     const k = 400, c = document.createElement('canvas');
     c.width = DECAL[0] * k; c.height = DECAL[1] * k;
     // drawn by the processor, as the back's canvases are
-    const x = c.getContext('2d', { willReadFrequently: true });
+    const x = soft(c.getContext('2d', { willReadFrequently: true }));
     x.fillStyle = base; x.fillRect(0, 0, c.width, c.height);
     x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
     if (blur) x.filter = `blur(${blur}px)`;
