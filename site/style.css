@@ -757,6 +757,7 @@ html:has(.wl.sheet){overflow:hidden}
 .wo-foot{flex:none;padding:8px 12px 10px;border-top:1px solid var(--rule);line-height:1.35}
 .wo-ref{font-weight:500}
 .wo-price{float:right;margin-left:12px;font-variant-numeric:lining-nums tabular-nums}
+.wo-name{clear:both}
 .wo-moved{color:var(--muted)}
 .wo-moved:empty{display:none}
 .watch-opts[aria-busy="true"] .wo-ref::after{content:" (changing\2026)";font-weight:400;color:var(--muted);opacity:0;animation:wo-late 0s .3s forwards}

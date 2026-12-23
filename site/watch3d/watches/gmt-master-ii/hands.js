@@ -136,13 +136,17 @@ function gmtHand(M, red) {
   return g;
 }
 
-export function buildHands({ M, frozen = false, report }) {
+// The 24-hour hand's stem, by the bezel: in gold on the gold and two-tone watches and in white gold on the green dial, else lacquered.
+const STEM = { blro: 0xb0121a, blnr: 0x0a55b5, grnr: 0x04642f, vtnr: 0x04642f };
+
+/** The hands are in the second metal, G: gold on a two-tone watch. On steel they are white gold, the kit's rhodium. */
+export function buildHands({ G: M, frozen = false, report, model }) {
   const group = new THREE.Group();
   group.name = 'hands';
 
-  // Gloss red lacquer: strong and a little dark.
-  const red = new THREE.MeshPhysicalMaterial({ color: 0xb0121a, metalness: 0, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.07 });
-  red.name = 'red lacquer';
+  // Gloss lacquer: strong and a little dark.
+  const red = model.material !== 'steel' ? M.rhodium : new THREE.MeshPhysicalMaterial({ color: STEM[model.bezel], metalness: 0, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.07 });
+  if (red !== M.rhodium) red.name = model.bezel === 'blro' ? 'red lacquer' : '24-hour hand lacquer';
 
   // Near white lume, as dial.js makes it for the markers (the kit's is cream).
   const white = M.lume.clone();

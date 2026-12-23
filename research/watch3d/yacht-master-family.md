@@ -72,10 +72,18 @@ An elastomer strap over a blade of titanium and nickel, in lengths, screwed to t
   underside: `https://timeandtidewatches.com/wp-content/uploads/2025/08/Rolex-Oysterflex-Strap-1.jpg`.
 - Not found: the thickness as a published figure, the width at the clasp, the clasp's measurements, a strap laid flat.
 
-## Known to be wrong in the 40, and kept
+## The case beside the bezel at 9 o'clock
 
-Rolex's own fronts of 126622 and 126621 and a dealer's photograph show about 0.6 mm of case outside the bezel at 9 o'clock. The model's bezel hides it. The watch was
-to stay as it is, so it was not changed; see the notes of `site/watch3d/watches/yacht-master/`.
+From the middle to the edge at 9 o'clock on Rolex's fronts (45.81 px a mm for the 40; the lug gap measures 10.03 to 10.08 a side, so the scale holds). [R]
+
+| | the bezel's grip | the case | case outside the bezel |
+|---|---|---|---|
+| 40 steel, 126622 and 126621 | 20.04 to 20.06 | 20.75 | 0.7 |
+| 40 gold, 126655 | 20.17 | behind the bezel | none |
+| 37, 268622, 268621 and 268655 | 18.36 to 18.49 | behind the bezel | none |
+| 42, 226627, 226658 and 226659 | 21.28 | behind the bezel | none |
+
+A dealer's photograph of the 126622 shows it too. The model's steel 40 was corrected to this on 22 December 2026; see the notes of `site/watch3d/watches/yacht-master/`.
 
 ## The 37 and the 42
 
