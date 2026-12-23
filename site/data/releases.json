@@ -9,6 +9,14 @@
   ]
  },
  {
+  "id": 197,
+  "date": "2026-12-22",
+  "title": "3D watches open faster on every visit",
+  "notes": [
+   "The 3D viewer now draws the studio reflection map only when a view asks for it, instead of on every start. The default display case uses its own reflections and skips the extra work."
+  ]
+ },
+ {
   "id": 205,
   "date": "2026-12-22",
   "title": "The 3D watches have the whole window",
