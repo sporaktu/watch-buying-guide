@@ -32,7 +32,7 @@ const MAX_GL = 4096;        // and never more than this across
 const LIGHTS = [-1, -0.5, 0, 0.5, 1];   // the turns of the lamps the dial is baked under, as fractions of SWING
 const SWING = 9 * Math.PI / 180;        // the most the lamps turn either way about the line of sight
 const GLASS = /crystal|lens|glass/i, NOT_GLASS = /seat|gasket/i;
-const OFF_HEAD = /bracelet|clasp|strap|buckle|back/i;   // parts of the watch (children of its group) not seen on the flat dial
+const OFF_HEAD = /^(band|worn)\b|bracelet|clasp|strap|buckle|back/i;   // parts of the watch (children of its group) not seen on the flat dial
 
 /** An affine map of the XY plane from an object's world matrix (dropping z): [a, b, c, d, e, f] as Canvas takes it. */
 const flat = m => { const e = m.elements; return [e[0], e[1], e[4], e[5], e[12], e[13]]; };
@@ -214,7 +214,8 @@ export async function open(id) {
       const pics = [];
       if (hands) {
         hands.visible = true;
-        for (const c of group.children) c.visible = c === hands || c.getObjectByName('hands') === hands;
+        // what stands beside the hands is hidden at every level: a family's build may keep the dial and the hands in one group
+        for (let o = hands; o !== group; o = o.parent) for (const c of o.parent.children) c.visible = c === o;
         for (const s of sprites) {
           for (const o of handList) o.visible = o === s.hand;
           pics.push(picture(over, s.x, s.y, s.w, s.h));
