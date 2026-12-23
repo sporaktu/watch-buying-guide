@@ -245,10 +245,10 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     }
     probe.remove(); title.style.setProperty('--size', `${size}px`);
   }
-  /** What the pickers say. A phone lying down, or one with Configure docked, has no room for the large name, so the name stands in the
+  /** What the pickers say. A phone lying down, one with Configure docked, or too low a window (low) has no room for the large name, so the name stands in the
    *  picker, on one line, or a long one on two smaller ones, so that all of it is there to read. */
-  function label(p) {
-    const many = count().split(' \u00b7 ')[0], from = many ? `Choose from ${many}` : 'Choose a watch', inside = p.name && (lying.matches || (p.dock && innerWidth < 600));
+  function label(p, low) {
+    const many = count().split(' \u00b7 ')[0], from = many ? `Choose from ${many}` : 'Choose a watch', inside = p.name && (low || lying.matches || (p.dock && innerWidth < 600));
     title.dataset.long = bar.dataset.long = 'no'; title.dataset.inside = inside ? 'yes' : 'no';
     if (now.worn || filled) barPick.label(now.name, '', `${now.name}. Choose a watch`); else barPick.label(now.name, from);
     if (!p.name && upright.matches && innerWidth < 600 && barPick.word.scrollWidth > barPick.word.clientWidth) bar.dataset.long = 'yes';   // the same, on the wrist and in full screen
@@ -282,6 +282,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       title.style.width = `${Math.round(p.column)}px`; label(p); fitName(p.column); lower(upright.matches || p.over ? innerHeight * 0.45 : px('--r-top') + 8);
       if (p.over) p.frame = hung({ ...p.frame, h: title.getBoundingClientRect().top - p.frame.y });
       if (now.configure && !upright.matches && title.getBoundingClientRect().top < px('--r-top')) { p = plan(true); title.hidden = true; }   // too low a window for the name beside Configure
+      else if (!upright.matches && title.getBoundingClientRect().top < px('--r-top')) label(p, true);   // nor on its own: it goes into the picker
     }
     root.dataset.bar = p.bar ? 'yes' : 'no';
     if (!p.name) label(p);
