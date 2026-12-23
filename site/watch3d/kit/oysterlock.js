@@ -44,6 +44,7 @@ export const OYSTERLOCK = {
   bulge: 0.05,         // [E] the walls stand out this much in their middle...
   lean: [0.2, 0.1],    // ...and are shaded as if by this much more, up and down and along: truly flat, a wall is one flat tone
   cover: [-4.6, 17.98],
+  endLow: -1.3,        // [E] the cover's far end comes down to here at the last link's outer bars, which stop short of it
   catch: [-14.9, -4.85],
   window: -10.0,       // [R] the catch's window starts here: 5.2 of it carry the coronet
   windowGap: 0.13,
@@ -228,7 +229,6 @@ export function oysterlock({ band: { BAND, rowsAt, solveBand }, CLASP = OYSTERLO
   /** A wall across the clasp: in one piece, or with its centre section apart where the watch asks for that. */
   const across3 = (wall) => (split ? [centred(wall(x => Math.abs(x) <= FOOT + 1e-9)), wall(x => x >= FOOT - 1e-9), wall(x => x <= 1e-9 - FOOT)] : [wall(() => true)]);
 
-  const END_LOW = -1.3;   // [E] how far the cover's end wall comes down behind the last link's outer bars
   /** The cover, the catch and the block: lists of flat geometries by finish. gleam: the fine bright edges in the outer face. */
   function buildShells() {
     const [a0, a1] = C.cover, [b0, b1] = C.catch, r = C.rollEnd, j = C.rollJoint, inBowl = (x) => Math.abs(x) < BOWL.half + 1e-9;
@@ -267,8 +267,8 @@ export function oysterlock({ band: { BAND, rowsAt, solveBand }, CLASP = OYSTERLO
     const open = rowsAt(BAND.widthClasp)[1].x1 + 0.09, col = COLS.map(q => q.x).filter(x => x > open)[0], cut12 = (k) => 0.3 + 0.7 * smooth(0.45, 0.85, k);
     edges.push(centred(wallAlong(endPath(1, a1, r, topAt, x => Math.abs(x) <= col + 1e-9), C.under, () => 0.95, 0.5, 2)));
     for (const sg of [-1, 1]) {
-      edges.push(wallAlong(endPath(1, a1, r, topAt, x => sg * x >= col - 1e-9), END_LOW, (q, k) => cut12(k), 0.5, 5));
-      dark.push(face(1, 1, (u, v) => [sg * col, a1 - 0.5 + 0.5 * u, END_LOW + (C.under - END_LOW) * v], [-sg, 0, 0]));
+      edges.push(wallAlong(endPath(1, a1, r, topAt, x => sg * x >= col - 1e-9), C.endLow, (q, k) => cut12(k), 0.5, 5));
+      dark.push(face(1, 1, (u, v) => [sg * col, a1 - 0.5 + 0.5 * u, C.endLow + (C.under - C.endLow) * v], [-sg, 0, 0]));
     }
 
     inside.push(...hollow(a0 + 0.1, a1 - 0.1), lidUnder(a0 + 0.1, a1 - 0.1), ...hollow(C.window, b1 - 0.1), lidUnder(C.window, b1 - 0.1), ...hollow(b0 + 0.1, C.window));
