@@ -44,7 +44,8 @@ export default (size) => {
   const SINK = 0.25;          // the plate's edge and the rehaut's foot run on this far past the line where they meet
 
   const HALF = D.dialR + SINK + 0.05;   // half the width of the dial's canvases
-  const COLOUR_SIZE = 4096, SURFACE_SIZE = 2048;
+  const SURFACE_SIZE = 2048;
+  let COLOUR_SIZE = 4096;   // less on a phone: set by buildDial
 
   // ---------------------------------------------------------------------------------------------------------------
   // paint
@@ -81,12 +82,12 @@ export default (size) => {
     x.fillStyle = dial.paint;
     x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
     if (dial.mottle) {   // the grain of the black paint, about 0.05 mm across, light specks as strong as dark ones, so that it does not lift the paint
-      const t = document.createElement('canvas'), n = 512; t.width = t.height = n;
+      const t = document.createElement('canvas'), n = 512, wide = Math.max(2, Math.round(6 * COLOUR_SIZE / 4096)); t.width = t.height = n;
       const y = t.getContext('2d', { willReadFrequently: true }), img = y.createImageData(n, n), rnd = rng(79930), raw = Float32Array.from({ length: n * n }, () => rnd() - 0.5);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         let s = 0;
-        for (let v = 0; v < 6; v++) for (let u = 0; u < 6; u++) s += raw[((j + v) % n) * n + (i + u) % n];
-        const o = (j * n + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = s > 0 ? 100 : 0; img.data[o + 3] = Math.min(255, Math.abs(s) / 6 * dial.mottle * 255 * 2);
+        for (let v = 0; v < wide; v++) for (let u = 0; u < wide; u++) s += raw[((j + v) % n) * n + (i + u) % n];
+        const o = (j * n + i) * 4; img.data[o] = img.data[o + 1] = img.data[o + 2] = s > 0 ? 100 : 0; img.data[o + 3] = Math.min(255, Math.abs(s) / wide * dial.mottle * 255 * 2);
       }
       y.putImageData(img, 0, 0);
       x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, COLOUR_SIZE, COLOUR_SIZE); x.restore();
@@ -315,14 +316,14 @@ export default (size) => {
   // warmth and a blurred image of the minute marks) is painted on, very faintly.
   function rehautCanvas({ steel, marks, strength }) {
     const c = document.createElement('canvas');
-    c.width = 4096; c.height = 64;
+    c.width = COLOUR_SIZE; c.height = 64;
     const x = c.getContext('2d', { willReadFrequently: true }), g = x.createLinearGradient(0, 64, 0, 0);
     for (const [t, colour] of steel) g.addColorStop(t, colour);
     x.fillStyle = g;
-    x.fillRect(0, 0, 4096, 64);
+    x.fillRect(0, 0, COLOUR_SIZE, 64);
     for (let i = 0; i < 60; i++) {
       if (i % 5 === 0) continue;
-      const u = i / 60 * 4096, w = 13, s = x.createLinearGradient(u - w, 0, u + w, 0);
+      const u = i / 60 * COLOUR_SIZE, w = 13 * COLOUR_SIZE / 4096, s = x.createLinearGradient(u - w, 0, u + w, 0);
       s.addColorStop(0, `rgba(${marks},0)`); s.addColorStop(0.5, `rgba(${marks},${strength})`); s.addColorStop(1, `rgba(${marks},0)`);
       x.fillStyle = s;
       x.fillRect(u - w, 14, 2 * w, 34);
@@ -349,6 +350,7 @@ export default (size) => {
 
   async function buildDial({ M, renderer, report, model }) {
     const dial = DIALS[model.dial];
+    COLOUR_SIZE = Math.min(4096, renderer.capabilities.maxTextureSize || 4096);
     const group = new THREE.Group();
     group.name = 'dial';
     const aniso = M.maxAniso ?? renderer.capabilities.getMaxAnisotropy();
