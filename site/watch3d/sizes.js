@@ -11,6 +11,7 @@ export const SIZES = {
   'black-bay-chrono': { diameter: 41, thickness: 14.4, lugToLug: 49.9 },   // P P P
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
   'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
+  'brew-metric': { diameter: 36, thickness: 10.75, lugToLug: 41.5 },   // M P P
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P
@@ -50,6 +51,7 @@ export const SIZES = {
   'portugieser-automatic-42': { diameter: 42.4, thickness: 13 },   // M M; lug to lug: a review's 48 and the maker's pictures' 52 disagree
   'portugieser-chrono': { diameter: 41, thickness: 13.1, lugToLug: 47 },   // P P P
   'ranger-79950': { diameter: 39, thickness: 12, lugToLug: 47 },   // M M P
+  'ranger-36-79930': { diameter: 36, thickness: 11, lugToLug: 44 },   // M M P
   'royal-oak-jumbo': { diameter: 39, thickness: 8.1 },   // M M
   'royal-oak-jumbo-gold': { diameter: 39, thickness: 8.1 },   // M M
   'seamaster-007': { diameter: 42, thickness: 13.48, lugToLug: 49.6 },   // M M M
