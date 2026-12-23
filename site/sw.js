@@ -190,8 +190,9 @@ async function kept3d(path, v){
     const hash = (await tableOf(v))?.[path];
     const hit = hash && await (await caches.open(KEPT3D)).match(keptAt(path, hash));
     if (!hit) return;
-    const was = hit.headers.get('x-version'), type = hit.headers.get('content-type');
-    return was ? new Response((await hit.text()).replaceAll(was, v), {headers: {'content-type': type}}) : hit;
+    const was = hit.headers.get('x-version'), type = hit.headers.get('content-type'), body = await hit.arrayBuffer();
+    if (body.byteLength !== Number(hit.headers.get('x-size'))) return;   // cut short: the server's takes its place
+    return new Response(was ? new TextDecoder().decode(body).replaceAll(was, v) : body, {headers: {'content-type': type}});
   } catch { /* a cache the browser has emptied or will not open */ }
 }
 /** Keeps a file that has come from the server for version v; false when it is not the one that version's table names. */
@@ -200,9 +201,9 @@ async function keep3d(path, v, r){
     if (!is3d(path, v)) return false;
     const hash = (await tableOf(v))?.[path];
     if (!hash || await hashOf(r.clone(), v) !== hash) return false;
-    const type = r.headers.get('content-type') || '', headers = {'content-type': type};
+    const type = r.headers.get('content-type') || '', body = await r.clone().arrayBuffer(), headers = {'content-type': type, 'x-size': String(body.byteLength)};
     if (/javascript|css|json/.test(type)) headers['x-version'] = v;
-    await (await caches.open(KEPT3D)).put(keptAt(path, hash), new Response(await r.clone().arrayBuffer(), {headers}));
+    await (await caches.open(KEPT3D)).put(keptAt(path, hash), new Response(body, {headers}));
     return true;
   } catch { return false; }   // no room, say: the version's own cache may still take it
 }
@@ -261,10 +262,10 @@ async function ours(r){
 // ---- The page's code and data: from the cache of the version the page was loaded at.
 async function code(e){
   const v = await versionOf(e.clientId);
-  // A 3D file's address says which version it is wanted of; a still's does not, so it is the page's. (load.js asks again with
-  // more slashes after a bad answer: the same file.)
+  // A 3D file's address says which version it is wanted of; a still's does not, so it is the page's. load.js asks again with
+  // more slashes after a bad answer: the same file, but the kept copy may be what was bad, so the server's is fetched and kept instead.
   const url = new URL(e.request.url), path = url.pathname.slice(new URL(ROOT).pathname.length).replace(/^\/+/, '');
-  const of = url.searchParams.get('v') || v, held = await kept3d(path, of);
+  const of = url.searchParams.get('v') || v, held = url.pathname.includes('//') ? undefined : await kept3d(path, of);
   if (held) return held;
   if (VERSION !== 'dev' && v && await caches.has(shellOf(v))) {
     const c = await caches.open(shellOf(v));
@@ -289,7 +290,7 @@ async function code(e){
     if (r.status === 200 && VERSION === 'dev') e.waitUntil(caches.open(SHELL).then(c => c.put(e.request, r.clone())));
     return r;
   } catch (err) {
-    const hit = await caches.match(e.request, {cacheName: SHELL, ignoreVary: true, ignoreSearch: true});
+    const hit = await caches.match(e.request, {cacheName: SHELL, ignoreVary: true, ignoreSearch: true}) || await kept3d(path, of || VERSION);
     if (hit) return hit;
     throw err;
   }

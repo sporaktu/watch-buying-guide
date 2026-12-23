@@ -118,6 +118,18 @@ async function main() {
       const file3d = (v) => page.evaluate(`fetch(new URL('watch3d/kit/geo.js?v=${v}', ${JSON.stringify(url)})).then((r) => r.text()).then((t) => t.trimEnd().split('\\n//v=').pop(), String)`);   // the version it ends with
       const kept1 = await file3d('check-1');
       await sleep(1000); // the photo and the 3D file reach the cache behind the page
+      // A kept 3D file that is damaged: cut short, it is never used; wrong in another way, the next spelling load.js asks under gets the server's.
+      const hurt = (size) => page.evaluate(`(async () => {
+        const c = await caches.open('wbm-3d'), k = (await c.keys()).find((q) => q.url.includes('kit/geo.js')), was = await c.match(k), headers = new Headers(was.headers);
+        ${size ? "headers.set('x-size', '1');" : ''}
+        await c.put(k, new Response(${size ? "'x'" : "''"}, { headers }));
+        const ask = async (slash) => (await (await fetch(new URL(slash + 'watch3d/kit/geo.js?v=check-1', ${JSON.stringify(url)}))).text()).trimEnd().split('\\n//v=').pop();
+        const got = [await ask(''), await ask('.//')]; await new Promise((r) => setTimeout(r, 500));
+        return [...got, await ask('')].join(' ');
+      })()`);
+      const short = await hurt(false), wrong = await hurt(true);
+      if (short !== 'check-1 check-1 check-1') bad.push(`1 a kept 3D file cut short: ${short}`);
+      if (wrong !== 'x check-1 check-1') bad.push(`1 a kept 3D file gone wrong: ${wrong}`);
       const v1 = await versions();
       expect('1 first visit', v1, { page: 'check-1', main: 'check-1', picks: 'check-1' });
       const app = await page.evaluate(`(async () => {
