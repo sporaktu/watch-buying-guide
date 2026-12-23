@@ -5,7 +5,7 @@ import line from '../../families/tudor/fabric-line.js';
 import strap from '../../families/tudor/fabric-strap.js';
 import buckle from '../../families/tudor/fabric-buckle.js';
 import { DEG } from '../../kit/loop.js';
-import { BAND, solveBand } from './band.js';
+import { GOLD, rivetBand } from './rivet-band.js';
 import { BACK } from './back.js';
 import { D, lugTop, lugUnder } from './dims.js';
 
@@ -13,13 +13,14 @@ const FIGURES = {
   width: 21.8, barY: 22.5, barZ: 1.3,
   longer: 4.5, rim: 1.1, keeperRim: 1.0, frameLen: 32.34, topBar0: 27.35, midBar: 21.2, foldEdge: 19.0,
   hole: 26.5, holePitch: 8.05, keepers: [-8.4, -16.8], keeperLen: 3.4, tip: -34,
-  heading0: -38 * DEG, segments: 62, head: 20, peak: 0.2, spread: 0.4, base: 0.3,
+  heading0: -38 * DEG, segments: 61, head: 20, peak: 0.2, spread: 0.4, base: 0.3,
 };
 const made = new Map();
 export const size = {
   D: { ...D, caseUnderR: 20.3, backEdgeR: BACK.plateauR + 0.1 }, lugTop, lugUnder,
   own: (part, name, value) => ({ ...value, ...FIGURES }),
-  wrist: () => { const { seam, widest } = solveBand().summary; return { inside: seam[1] + BAND.thicknessDown, widest: widest - BAND.thicknessDown }; },
+  // the wrist the steel and gold watch's own bracelet closes round
+  wrist: () => { const { seam, widest } = rivetBand(GOLD).solveBand().summary; return { inside: seam[1] + GOLD.thickness / 2, widest: widest - GOLD.thickness / 2 }; },
   part: (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); },
 };
 export const solveStrap = (o) => { const p = size.part(line); return p.solveStrap({ ...p.STRAP, ...o }); };

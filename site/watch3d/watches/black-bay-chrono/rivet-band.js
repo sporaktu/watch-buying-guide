@@ -28,8 +28,8 @@ export const STEEL = {
 };
 export const GOLD = {
   ...COMMON, links12: 6, links6: 6,                      // [E]
-  heading0: -37.122 * DEG,
-  claspSpan: 28.6, head12: 14.3, head6: 14.3,             // [R] pin to pin, by the joints that show above and below it
+  heading0: -42.0143 * DEG,
+  claspSpan: 25.2, head12: 12.6, head6: 12.6,             // [R] pin to pin: the rod shows at one end, at the other the next joint less one pitch
   widths: [20.9, 19.8, 19.0, 18.6, 18.6, 18.6],     // [R] 18.6 beside the clasp
   centres: [10.1, 10.1, 10.1, 10.1, 10.1, 10.1],    // [R]
   claspWidth: 19.0, claspR: 70, claspOut: 2.0, claspIn: 2.2,
@@ -54,8 +54,8 @@ const SHAPE = {
     6: { peak: 0.171829, spread: 0.325351, second: -0.001772, peak2: 1.066845, spread2: 0.153317, base: 0.3 },
   },
   gold: {
-    12: { peak: 0.846384, spread: 0.143131, second: 0.063923, peak2: 0.97325, spread2: 0.221138, base: 0.3 },
-    6: { peak: 0.846384, spread: 0.143131, second: 0.063923, peak2: 0.97325, spread2: 0.221138, base: 0.3 },
+    12: { peak: 0.839435, spread: 0.168381, second: 0.036968, peak2: 1.296874, spread2: 0.40855, base: 0.3 },
+    6: { peak: 0.839435, spread: 0.168381, second: 0.036968, peak2: 1.296874, spread2: 0.40855, base: 0.3 },
   },
 };
 const TURN0 = -14 * DEG;    // the turn at the first pin, for the first link's shape only
