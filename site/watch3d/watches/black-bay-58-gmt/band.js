@@ -43,10 +43,6 @@ export const LINK = {
   BEVEL: 0.36,      // [R] polished rounded edge between brushed top and mirror flank
   DOME: 0.13,       // [E] the flank is domed, so its reflection runs from light to dark round the edge
   HAIR: 0.09,       // [E] eased edge along the gaps between the rows
-  CUP_R: 1.08,      // [R] bright ring round a rivet, 2.2 across
-  HEAD_R: 0.76,     // [R] the domed head, 1.5 across...
-  HEAD_H: 0.46,     // [R] ...and how far it stands out
-  FLAT_R: 0.8,      // [R] ring of a flat pin end or a screw
   CREASE_Y: 22.4,   // [R] where the end link's plate stops and its short centre piece starts (two views compared)
   CREASE_GAP: 0.11, // [R]
   TOP_DEPTH: 0.04,  // [E] the end link lies this far under the lugs' top line
