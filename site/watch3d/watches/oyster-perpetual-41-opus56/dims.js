@@ -1,15 +1,19 @@
-// Shared dimensions of the Oyster Perpetual 41 model (ref. 124300, green dial 124300-0005), mm. Where each figure comes
+// Dimensions of the Oyster Perpetual 41 (first built as ref. 124300, green dial 124300-0005), mm. Where each figure comes
 // from, and which are estimates: research/watch3d/oyster-perpetual-41-opus56.md.
 // Axes: the dial faces +Z, 12 o'clock is +Y, 3 o'clock is +X; z = 0 is the underside of the mid-case.
 // Overall: 39.8 across the case at 9 to 3 (measured; the maker's nominal is 41), 11.7 from the back to the top of the
 // flat crystal, 47.4 from lug tip to lug tip, 21.0 between the lugs.
 //
-// Every part file reads its sizes from here, so that parts built separately meet. Each group names the file that owns
-// it; where two parts meet, the figure on the seam is here and neither part invents its own.
+// The part files (site/watch3d/families/oyster-perpetual/) are the family's and read their sizes from here, so that parts built
+// separately meet. Each group names the file that owns it; where two parts meet, the figure on the seam is here and neither part
+// invents its own. A figure that stands in a part file itself is this size's too: another size gives its own there (size.js).
+import { sizeOf } from '../../families/oyster-perpetual/size.js';
 
-export const D = {
+const D = {
   // --- mid-case, lugs, crown (case.js) ---
-  caseR: 19.9,          // flank at 3 and 9 o'clock; the plan outline is flankX() below
+  caseR: 19.9,          // flank at 3 and 9 o'clock; the plan outline is flankX() of size.js...
+  flankBend: 0.41557, flankFrom: 7,   // ...caseR - bend * (hypot(y, from) - from) ^ 0.99, fitted to the maker's front picture within 0.03 mm:
+                        // 19.9 at 3 and 9 o'clock, 18.35 at |y| 8.2, 15.2 at 17.2, 13.5 at 21.8 and 12.9 at the tip
   caseTop: 6.0,         // top of the mid-case, where the bezel sits; the lug tops fall away from it
   lugGap: 21,           // between the lugs' inner faces, x = +-10.5
   wallY: 16.3,          // the flat case wall between the lugs; it stays hidden under the bezel's edge
@@ -17,7 +21,8 @@ export const D = {
   lugTipOuterY: 23.25,  // and at its outer corner: the tip is cut slightly slanted
   lugRootY: 14.4,       // the lug top starts to fall from the case top here (the bezel's edge crosses the lug)
   lugDrop: 4.3,         // how far the lug top has fallen at the tip: 1.7 there
-  lugTipUnder: -1.6,    // underside of the lug at its tip: the tip is 3.3 thick, a little more than a link (2.85)
+  lugUnderY: 15.5,      // the underside is level with the case's to here, then falls...
+  lugTipUnder: -1.6,    // ...to this at the lug's tip: the tip is 3.3 thick, a little more than a link (2.85)
   crownZ: 3.1,          // crown axis height; the crown points along +X. No crown guards
   crownR: 2.96,         // 5.92 across the flutes
   crownX0: 20.32,       // fluted body from here (a dark tube closes the gap to the flank)...
@@ -67,78 +72,5 @@ export const D = {
   secondsLen: 14.65, secondsTail: 3.84,
 };
 
-const clamp0 = (v) => Math.max(0, v);
-const LUG_POWER = 1.7;
-
-/** Height of the top of a lug, and of the case top it continues, at a distance |y| from the centre. 1.7 at the tip. */
-export function lugTop(y) {
-  const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
-  return D.caseTop - D.lugDrop * Math.pow(t, LUG_POWER);
-}
-
-/** Slope dz/d|y| of the lug top. */
-export function lugSlope(y) {
-  const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
-  return -(D.lugDrop * LUG_POWER / (D.lugTipY - D.lugRootY)) * Math.pow(t, LUG_POWER - 1);
-}
-
-/** A point `depth` below the lug-top curve at y (y > 0), measured square to the curve. Returns [y, z]. */
-export function underLugTop(y, depth) {
-  const s = lugSlope(y), l = Math.hypot(1, s);
-  return [y + (s / l) * depth, lugTop(y) - (1 / l) * depth];
-}
-
-/** Underside of a lug: level with the case's underside to |y| 15.5, then down to lugTipUnder at the tip. */
-export function lugUnder(y) {
-  const u = clamp0((Math.abs(y) - 15.5) / (D.lugTipY - 15.5));
-  return D.lugTipUnder * Math.pow(u, 1.5);
-}
-
-/**
- * Outer edge of the case seen from above, as a positive x at y. Fitted to the maker's front picture within 0.03 mm:
- * 19.9 at 3 and 9 o'clock, 18.35 at |y| 8.2, 15.2 at 17.2, 13.5 at 21.8 and 12.9 at the tip.
- */
-export function flankX(y) {
-  return D.caseR - 0.41557 * Math.pow(Math.hypot(y, 7) - 7, 0.99);
-}
-
-/** The bezel's two width ratios to the dial's diameter: the polished dome alone, and everything steel from the dial's edge out. */
-export const bezelRatios = () => ({
-  dome: (D.bezelR - D.bezelInnerR) / (2 * D.dialR),    // 0.077 measured
-  ring: (D.bezelR - D.dialR) / (2 * D.dialR),          // 0.1355 measured
-});
-
-/** Checks of the height stack and the seams between parts. Returns a list of failures (empty when all hold). */
-export function checkDims() {
-  const bad = [];
-  const need = (ok, text) => { if (!ok) bad.push(text); };
-  need(Math.abs((D.glassTop - D.backZ) - 11.7) < 0.05, `thickness is ${(D.glassTop - D.backZ).toFixed(2)}, not 11.70`);
-  need(Math.abs(2 * D.lugTipY - 47.4) < 0.05, `lug to lug is ${(2 * D.lugTipY).toFixed(2)}, not 47.40`);
-  const q = bezelRatios();
-  need(Math.abs(q.ring - 0.1355) < 0.004, `the steel ring is ${q.ring.toFixed(4)} of the dial's diameter, not 0.1355`);
-  need(Math.abs(q.dome - 0.077) < 0.004, `the bezel's dome is ${q.dome.toFixed(4)} of the dial's diameter, not 0.077`);
-  need(D.bezelZ0 >= D.caseTop + 0.02, 'the bezel does not clear the case top');
-  need(D.crownX0 >= D.bezelR + 0.2, 'the crown reaches the bezel');
-  need(D.crownZ - D.crownR > 0 && D.crownZ + D.crownR < D.caseTop + 0.2, 'the crown is not centred on the mid-case');
-  for (let y = 0; y <= D.lugRootY; y += 0.2) {
-    if (Math.hypot(flankX(y), y) < D.bezelR - 0.05) { bad.push(`the bezel overhangs the flank at y ${y.toFixed(1)}`); break; }
-  }
-  need(Math.hypot(D.lugGap / 2, D.wallY) < D.bezelR - 0.2, 'the wall between the lugs shows outside the bezel');
-  need(D.bezelBaseR <= D.bezelR && D.bezelCrestR < D.bezelR && D.bezelInnerR < D.bezelCrestR, 'the bezel radii are out of order');
-  need(D.bezelZ0 < D.bezelEdgeZ && D.bezelEdgeZ < D.bezelTop, 'the bezel heights are out of order');
-  need(D.glassR < D.bezelInnerR, 'the crystal is wider than the bezel opening');
-  need(D.glassTop - D.bezelTop >= 0.5, 'the crystal does not stand proud of the bezel');
-  need(D.dialZ < D.rehautZ && D.rehautZ < D.ledgeZ && D.ledgeZ <= D.glassUnder - 0.05, 'dial, rehaut, ledge and crystal are out of order');
-  need(D.dialR < D.rehautR && D.rehautR < D.ledgeR && D.ledgeR < D.bezelInnerR, 'dial, rehaut, ledge and bezel radii are out of order');
-  need(D.trackR1 < D.dialR && D.doubleR1 < D.trackR0 && D.batonR1 < D.trackR0, 'the minute track and the markers overlap or leave the dial');
-  need(D.markerTop <= D.hourZ - 0.2, 'the hour hand does not clear the markers');
-  const z = [D.hourZ, D.minuteZ, D.secondsZ, D.capZ];
-  for (let i = 1; i < z.length; i++) need(z[i] - z[i - 1] >= 0.15, 'two hands are closer than 0.15 mm');
-  need(D.glassUnder - D.capZ >= 0.2, 'under 0.2 mm between the hands and the crystal');
-  need(D.minuteLen < D.trackR1 && D.secondsLen < D.dialR, 'a hand is longer than the dial');
-  need(lugTop(D.lugTipY) - lugUnder(D.lugTipY) >= 2.85, 'the lug tip is thinner than a link');
-  need(Math.abs(flankX(0) - D.caseR) < 1e-9 && flankX(D.lugTipY) > D.lugGap / 2 + 1.5, 'the lug is too narrow at its tip');
-  for (let y = 0; y < D.backRingR; y += 0.5) need(Math.sqrt(D.backRingR ** 2 - y * y) < flankX(y) - 0.6, `the back's ring is wider than the case at y ${y}`);
-  need(D.backR < D.backRingR - 1 && D.backR < flankX(D.backR * 0.7) && D.backR < D.wallY && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backR && D.backFlatR < D.backFluteR0, 'the case back radii are out of order');
-  return bad;
-}
+/** This size, for the part files. over: what it measures over all, which the heights and radii above must add up to. */
+export const size = sizeOf({ D, over: { thick: 11.7, lugToLug: 47.4, across: 39.8, ring: 0.1355, dome: 0.077, link: 2.85 } });
