@@ -308,7 +308,7 @@ export function makeArm(form) {
 
   /** The digits again, bent otherwise: list as form.hand.digits. For each: position, normal and finger for its own corners of the mesh
    *  (ranges), whose triangles stay; and where the ring is then. bare: without what a band does to its finger. */
-  function rebent(list, bare) {
+  function rebend(list, bare) {
     const now = makeHand({ ...form.hand, digits: list });
     return { digits: now.digits, ring: now.ring, corners: now.digits.map((f, i) => { if (list[i] === form.hand.digits[i]) return null; const to = { pos: [], nor: [], fin: [], index: [] }; sweep(f, skinAt, to, bare); return { position: new Float32Array(to.pos), normal: new Float32Array(to.nor), finger: new Float32Array(to.fin) }; }) };
   }
@@ -426,5 +426,5 @@ export function makeArm(form) {
     }
     return out;
   }
-  return { size: form.palm.size, RING, STUMP, UPPER, digits, skinAt, armMesh, bareFinger, bend: rebent, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs };
+  return { size: form.palm.size, RING, STUMP, UPPER, LAST, digits, skinAt, skinOut, bend, armMesh, bareFinger, rebend, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs };
 }

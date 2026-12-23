@@ -280,12 +280,14 @@ export function roomOf(geometry, material, LIT, GLARE) {
     scene, state, triangles: geometry.index.count / 3,
     pose(q) { mesh.quaternion.copy(q); mesh.updateMatrixWorld(true); state.toRoom.value.setFromMatrix4(turn.makeRotationFromQuaternion(q).transpose()); },
     /** The room all round the watch, the arm in it, as a map to light things by. */
-    bake(renderer, arm, at) {
+    bake(renderer, arm, at, over = null) {      // over: a sleeve, { mesh, plain: its colour }
       const stand = new THREE.Mesh(arm.geometry, armSkin), pmrem = new THREE.PMREMGenerator(renderer);
       stand.position.copy(arm.position).multiplyScalar(0.001); stand.scale.copy(arm.scale).multiplyScalar(0.001); stand.quaternion.copy(arm.quaternion); state.turned.value.setFromMatrix4(turn.makeRotationFromQuaternion(arm.quaternion)); stand.frustumCulled = false; scene.add(stand);
+      const sleeve = over && new THREE.Mesh(over.mesh.geometry, plainArm({ ...state, skin: { value: over.plain } }, LIT));
+      if (sleeve) { sleeve.position.copy(stand.position); sleeve.quaternion.copy(stand.quaternion); sleeve.scale.setScalar(0.001); sleeve.frustumCulled = false; scene.add(sleeve); }
       state.glare.value = GLARE;
       const map = pmrem.fromScene(scene, 0, 0.002, 40, { size: 512, position: new THREE.Vector3(0, 0, at / 1000) });
-      state.glare.value = 1; stand.removeFromParent(); pmrem.dispose();
+      state.glare.value = 1; stand.removeFromParent(); pmrem.dispose(); if (sleeve) { sleeve.removeFromParent(); sleeve.material.dispose(); }
       return map;
     },
     dispose() { geometry.dispose(); mesh.material.dispose(); armSkin.dispose(); },

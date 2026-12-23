@@ -1,5 +1,42 @@
 [
  {
+  "id": 216,
+  "date": "2026-12-23",
+  "title": "3D watches open faster on slower graphics hardware",
+  "notes": [
+   "On laptops or devices with slow graphics hardware, the 3D viewer now measures its reflection-map speed once, remembers the result for a week, and uses 256 px reflection maps instead of 512 px when blurring them is slow — cutting software-rendered load times by roughly a fifth to a quarter.",
+   "Devices with fast graphics keep the full 512 px reflection maps with no visual change."
+  ]
+ },
+ {
+  "id": 218,
+  "date": "2026-12-23",
+  "title": "Changing Datejust and Explorer versions no longer freezes WebKit",
+  "notes": [
+   "Switching bezel, bracelet, metal or dial on the Datejust 41, Datejust 36 and Explorer 36 no longer hangs WebKit browsers (such as Safari on iPhone/iPad).",
+   "The engraved case wall between the lugs is now skipped when the six-digit reference has not changed and drawn on fresh canvases when it has, keeping every watch visually identical."
+  ]
+ },
+ {
+  "id": 217,
+  "date": "2026-12-23",
+  "title": "The arm wears a shirt",
+  "notes": [
+   "On the wrist, the arm now wears one of five garments: a T-shirt, a polo, an Oxford shirt, a dress shirt, or a dress shirt under a suit jacket. Choose one in Wrist settings, or the bare arm. The T-shirt, polo and Oxford shirt come with short or long sleeves.",
+   "A long sleeve always ends just behind the watch, on every watch, strap and wrist size, so nothing of the watch is covered. Your choice is remembered, and a copied link keeps it.",
+   "With short sleeves, the Room view looks a little further up the arm so that the sleeve is in the picture."
+  ]
+ },
+ {
+  "id": 215,
+  "date": "2026-12-23",
+  "title": "On a phone, a watch's versions are there when the page opens",
+  "notes": [
+   "On phones and tablets the dials, metals and bracelets of a watch now stand under its name from the start, with the watch above them, its reference and its price in sight. Each row moves sideways. Close it and it stays closed for the visit.",
+   "Configure now comes before Wrist settings in the line of controls. When only one of them fits, Wrist settings goes under More."
+  ]
+ },
+ {
   "id": 213,
   "date": "2026-12-22",
   "title": "Zoom goes to the dial on the wrist",

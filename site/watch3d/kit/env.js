@@ -63,6 +63,79 @@ export function makeEnvironment(renderer, size = 512) {
   return rt.texture;
 }
 
+// Adaptive reflection map size on weak GPUs (256 px instead of 512 px when PMREM blurs slowly).
+// Enabled by default; pass ?adapt-room=0 to force it off (?adapt-room=1 forces it on).
+const ADAPT_ROOM = true;
+const PROBE_SIZE = 64, SLOW_ROOM_MS = 120, ROOM_KEY = 'wbm-3d-room', ROOM_DAYS = 7;
+const adaptAsked = (() => {
+  try {
+    const url = (performance.getEntriesByType('navigation')[0] || location).name || location.href;
+    return new URL(url).searchParams.get('adapt-room');
+  } catch { return null; }
+})();
+
+export function adaptRoomEnabled() {
+  return adaptAsked === '1' ? true : adaptAsked === '0' ? false : ADAPT_ROOM;
+}
+
+function gpuName(gl) {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '').slice(0, 120);
+  } catch { return ''; }
+}
+
+/**
+ * The reflection map size (quality.room, or 256 on a weak GPU when adaptive rooms are enabled).
+ * Measures a single 64 px PMREM pass once per GPU and remembers the answer in localStorage for ROOM_DAYS,
+ * separating GPU fill time from first-time shader compilation so a fast card with a slow CPU stays at 512.
+ */
+export function roomFor(renderer, quality) {
+  const want = (quality && quality.room) || 512;
+  if (!adaptRoomEnabled() || want <= 256) return want;
+  try {
+    const gl = renderer.getContext();
+    if (!gl || (gl.isContextLost && gl.isContextLost())) return want;
+    const gpu = gpuName(gl);
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(ROOM_KEY) || 'null');
+      if (saved && saved.gpu === gpu && (saved.room === 256 || saved.room === 512) && Date.now() - saved.at < ROOM_DAYS * 864e5) {
+        return Math.min(want, saved.room);
+      }
+    } catch { /* no storage */ }
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const scene = new THREE.Scene();
+    const geom = new THREE.SphereGeometry(10, 12, 8);
+    const mat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0x445566 });
+    scene.add(new THREE.Mesh(geom, mat));
+    const px = new Uint8Array(4);
+    const sync = () => { renderer.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+    pmrem.compileCubemapShader();
+    sync();
+    const t0 = performance.now();
+    const r1 = pmrem.fromScene(scene, 0, 0.1, 200, { size: PROBE_SIZE });
+    const t1 = performance.now();
+    sync();
+    const t2 = performance.now();
+    r1.dispose();
+    let ms = t2 - t1;   // GPU wait after submission; excludes first-time blur shader compilation on slow CPUs
+    // If a driver blocked inside fromScene() itself (ms small, submit slow), time one warm pass to separate GPU from shader compile.
+    if (ms < SLOW_ROOM_MS && t1 - t0 >= SLOW_ROOM_MS) {
+      const t3 = performance.now();
+      const r2 = pmrem.fromScene(scene, 0, 0.1, 200, { size: PROBE_SIZE });
+      sync();
+      ms = performance.now() - t3;
+      r2.dispose();
+    }
+    pmrem.dispose(); geom.dispose(); mat.dispose();
+    const room = ms >= SLOW_ROOM_MS ? 256 : want;
+    try { window.localStorage.setItem(ROOM_KEY, JSON.stringify({ gpu, room, ms: Math.round(ms), at: Date.now() })); } catch { /* no storage */ }
+    return room;
+  } catch {
+    return want;
+  }
+}
+
 /** Screen-space backdrop: a dark neutral vignette, slightly lifted behind the watch. */
 export function makeBackdrop() {
   const c = document.createElement('canvas');

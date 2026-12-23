@@ -275,11 +275,18 @@ export default (size) => {
   /** The engraved wall's steel: brushed along the wall, with dark-filled cuts. Its picture covers the wall from corner to corner.
    *  engrave(ref) cuts the reference, which differs from version to version. */
   function engraved(M) {
-    const c = document.createElement('canvas'), h = document.createElement('canvas'), k = 2048 / D.lugGap;
-    for (const q of [c, h]) { q.width = 2048; q.height = Math.round(D.seatZ * k); }
-    const x = c.getContext('2d'), y = h.getContext('2d');
+    const k = 2048 / D.lugGap, H = Math.round(D.seatZ * k);
+    const steel = M.brushed.clone(), picture = (q, colour) => { const t = new THREE.CanvasTexture(q); t.anisotropy = M.maxAniso; if (colour) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    steel.name = 'engraved wall';
+    steel.map = null; steel.normalMap = null; steel.bumpMap = null; steel.bumpScale = 1.5;
+    let cut = '';
     const engrave = (ref) => {
-      for (const q of [x, y]) q.setTransform(1, 0, 0, 1, 0, 0);
+      if (ref === cut) return;
+      cut = ref;
+      // Fresh canvases per distinct reference: in WebKit, repainting a 2D canvas after WebGL has read it freezes the page.
+      const c = document.createElement('canvas'), h = document.createElement('canvas');
+      for (const q of [c, h]) { q.width = 2048; q.height = H; }
+      const x = c.getContext('2d'), y = h.getContext('2d');
       x.fillStyle = '#d2d2d2'; x.fillRect(0, 0, c.width, c.height);
       y.fillStyle = '#fff'; y.fillRect(0, 0, c.width, c.height);
       let seed = 11;
@@ -299,11 +306,10 @@ export default (size) => {
         });
         q.save(); q.translate(0, 0.68); letters(q, 'ORIG.ROLEX DESIGN', 0.76, { weight: 400, fit: 9.87 }); q.restore();
       }
-      for (const t of [steel.map, steel.bumpMap]) t.needsUpdate = true;
+      const old = [steel.map, steel.bumpMap];
+      steel.map = picture(c, true); steel.bumpMap = picture(h);
+      for (const t of old) if (t) t.dispose();
     };
-    const steel = M.brushed.clone(), picture = (q, colour) => { const t = new THREE.CanvasTexture(q); t.anisotropy = M.maxAniso; if (colour) t.colorSpace = THREE.SRGBColorSpace; return t; };
-    steel.name = 'engraved wall';
-    steel.map = picture(c, true); steel.normalMap = null; steel.bumpMap = picture(h); steel.bumpScale = 1.5;
     return { steel, engrave };
   }
 

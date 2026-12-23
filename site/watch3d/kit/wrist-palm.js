@@ -71,7 +71,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
   const hits = (f) => { const v = [0, 0, 0]; for (let q = f.knots[1] * 0.75; q < f.L; q += 2.5) { const c = f.at(q, f.C), u = f.at(q, f.U), e = f.at(q, f.E); for (const a of [-1.3, -0.85, -0.4, 0, 0.4, 0.85, 1.3]) { const sn = Math.sin(a), cs = -Math.cos(a), r = f.reach(q, sn, cs, true) + CLEAR / k; put(at, (c[0] + r * (cs * u[0] + sn * e[0])) * k, (c[1] + r * (cs * u[1] + sn * e[1])) * k, (c[2] + r * (cs * u[2] + sn * e[2])) * k, v); const lo = read(under, v[0], v[1]), hi = read(over, v[0], v[1]); if (v[2] > lo && v[2] < hi + CLEAR) return true; } } return false; };
   const hi = [round, round, round, round]; { const d = made.hands(digitsAt(hi)); for (let i = 0; i < 4; i++) if (!hits(d[i])) low[i] = round; }
   for (let n = 0; n < 5; n++) { if (low.every((q, i) => q === hi[i])) break; const m = low.map((q, i) => (q + hi[i]) / 2), d = made.hands(digitsAt(m)); for (let i = 0; i < 4; i++) if (low[i] !== hi[i]) { if (hits(d[i])) hi[i] = m[i]; else low[i] = m[i]; } }
-  const now = made.bend(digitsAt(low), bare), position = mesh.position.slice(), normal = mesh.normal.slice(), finger = mesh.finger.slice();
+  const now = made.rebend(digitsAt(low), bare), position = mesh.position.slice(), normal = mesh.normal.slice(), finger = mesh.finger.slice();
   now.corners.forEach((c, i) => { if (!c) return; const [a] = mesh.ranges[i]; position.set(c.position, 3 * a); normal.set(c.normal, 3 * a); finger.set(c.finger, 4 * a); });
 
   // ---- The band's shape: how high its underside was at u where its long half climbs over the buckle
