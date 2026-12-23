@@ -63,7 +63,7 @@ export default (size) => {
    */
   function sweep(L, P, st, section, tone, { closeA = true, closeB = true, pairs = [] } = {}) {
     const rows = st.map(section), n = rows[0].length, point = (s, x, h, o) => { const p = L.at(P.u(s), h + P.lift(s)); o[0] = x; o[1] = p[0]; o[2] = p[1]; };
-    const g = gridGeo(st.length, n, (i, j, o) => point(st[i], rows[i][j][0], rows[i][j][1], o), (i, j, o) => { const [x, h] = rows[i][j % n]; o[0] = (x + (Math.abs(x) > 4 ? Math.sign(x) * (3 - h) : 0)) / TILE; o[1] = st[i] / TILE; },
+    const g = gridGeo(st.length, n, (i, j, o) => point(st[i], rows[i][j][0], rows[i][j][1], o), (i, j, o) => { const [x] = rows[i][j % n]; o[0] = x / TILE; o[1] = st[i] / TILE; },
       { closedJ: true, flip: !P.long, color: (i, j, o) => { o[0] = o[1] = o[2] = tone(st[i], rows[i][j]); } });
     if (P.holes.length) {
       const gone = new Set(), r = 1.1;

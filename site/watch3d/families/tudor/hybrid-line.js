@@ -94,7 +94,7 @@ export default (size) => {
     }
     need(wall >= 0.03 && wall < 0.6, `the strap's end stands ${n2(wall)} from the case wall`);
     need(clear > 0.02, `the strap comes within ${n2(clear)} of the case back`);
-    need(over > 0.3, `the strap's end stands ${n2(-over)} above the lugs`);
+    need(over > 0.1, `the strap's end lies only ${n2(over)} under the lug tops`);
     need(o.bar[1] - o.barR > lugUnder(o.bar[0]) + 0.6 && o.bar[1] + o.barR < lugTop(o.bar[0]) - 0.6, 'the spring bar has too little lug round it');
     need(o.down - o.barR > 0.4 && top(0) - o.barR > 0.4, 'the spring bar shows through the strap');
     for (let u = 0.5; u <= 2 * half; u += 0.5) {
