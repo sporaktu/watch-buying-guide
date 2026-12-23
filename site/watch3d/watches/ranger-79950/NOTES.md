@@ -87,7 +87,9 @@ Four, chosen under Configure; all on Tudor's own pages in 2026 (Internet Archive
 
 A row of `DIALS` in the family's `dial.js`, read off Tudor's upright fronts (at the Dune dial's scale) and the press's macros:
 
-- **Plate:** near-black, matt, with a fine grain.
+- **Plate:** near-black, matt, with a fine grain painted into the colour (`mottle`), light specks as strong as dark ones.
+- **Print:** the Dune dial's outlines with a pen 0.87 as wide (`pen`), minute marks 0.09 mm against 0.17: pale print on black looks
+  heavier than it is, and Tudor's is thinner.
 - **Numerals and bars are cream lume, and glow.** On the Dune dial they are black paint and do not. The print (shield, words,
   minute marks) is pale cream and does not glow.
 - **At the hours the track has a short wider bar, not a dot**, printed like the rest: in the press's night pictures it stays dark.
@@ -197,6 +199,16 @@ Close-up cameras (`az,el,dist[,x,y,z]`): face 0,0,75; face-tip 0,40,75; face-tur
 70,15,45,20,0,3; lug-top 25,40,55,12,20,3; lug-side 80,8,60,14,18,2; drape 90,0,190; drape-left -90,0,190; links-top
 0,50,70,0,34,-8; links-six 15,-45,75,0,-34,-8; catch 180,-20,60,0,-14,-46; clasp-in 40,12,60,0,0,-44; back-text
 215,5,75,0,0,-2; back-teeth 235,-12,60,0,0,-1.
+
+**The family, 22 December 2026** (same browser and card):
+
+- The two versions that were here before match `main` in 18 pictures (six views, night, display case) to within 1 level of
+  255. So does the default after switching 0008, 0003, 0011, 0001, 0008.
+- All eight versions rendered with 0 warnings and compared with Tudor's fronts at one scale. Black dial, ours against Tudor's:
+  plate 31 against 32, numerals 242 237 205 against 247 244 214, hands' fill 243 228 204 against 242 232 208.
+- Wrist view at 160, 193 and 215 mm for both sizes on both bands; night; `?quality=light`; Configure, old `?strap=` and compare
+  addresses, compare with two and four watches, a 390 px screen.
+- The bracelet's and the strap's loop checks for both sizes.
 
 ## Not checked
 

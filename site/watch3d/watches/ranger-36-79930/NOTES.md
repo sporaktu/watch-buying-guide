@@ -34,3 +34,8 @@ All four are on Tudor's own pages in 2026 (Internet Archive copies).
 
 - The 39's, where the parts are the same.
 - Six links a half, as on the 39: the joints turn 24.2 degrees, just over the 39's 23.8, because the head is shorter.
+
+## Measures and checks
+
+- 605,416 triangles in 86 draw calls (Dune, bracelet), 584,296 in 84 (black, bracelet), about 450,000 in 76 on the fabric strap.
+- The checks are listed in `../ranger-79950/NOTES.md`, under "The family".
