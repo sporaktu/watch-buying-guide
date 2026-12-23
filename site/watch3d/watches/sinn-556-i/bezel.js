@@ -2,13 +2,14 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, lathe, arc, flatRing, merge, gridGeo } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { widest } from './finish.js';
 
 const mesh = (g, m, name, shadow = true) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = shadow; return o; };
 
 /** The brushed ring round the dial mirrors every mark beside it as a pale bar [R]. The studio's steel cannot mirror the
  *  dial, so the bars are painted on it: a strip of colour, and beside it how metallic each place is. */
-function ringMaps(aniso, mark, hour) {
-  const w = 4096, h = 8, paint = (base, bar) => {
+function ringMaps(aniso, mark, hour, w) {
+  const h = 8, paint = (base, bar) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, w, h); x.fillStyle = bar;
     for (let k = 0; k < 60; k++) {
@@ -21,7 +22,7 @@ function ringMaps(aniso, mark, hour) {
   return { map, metalnessMap: paint('#ffffff', '#555555') };
 }
 
-export async function buildBezel({ M, F, look }) {
+export async function buildBezel({ M, F, look, renderer }) {
   const group = new THREE.Group();
   group.name = 'bezel';
   const t = D.glassTop, e = 0.07;
@@ -42,7 +43,7 @@ export async function buildBezel({ M, F, look }) {
     const a = TAU * j / segs, f = i / H, r = D.dialR - 0.03 + (D.rehautR - D.dialR + 0.03) * f;
     o[0] = r * Math.sin(a); o[1] = r * Math.cos(a); o[2] = D.dialZ - 0.05 + (D.rehautZ - D.dialZ + 0.05) * f;
   }, (i, j, o) => { o[0] = j / segs; o[1] = i / H; }, { closedJ: true, flip: true });
-  const rehaut = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.4, envMapIntensity: 0.8, ...ringMaps(aniso, look.mark, look.hour) });
+  const rehaut = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.4, envMapIntensity: 0.8, ...ringMaps(aniso, look.mark, look.hour, widest(renderer)) });
   group.add(mesh(ring, rehaut, 'dial ring', false));
 
   // the crystal's seat: a thin bright line, then the dark seal seen through the crystal's edge

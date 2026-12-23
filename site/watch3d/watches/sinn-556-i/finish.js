@@ -56,6 +56,9 @@ function coated(kit, name, most) {
   return m;
 }
 
+/** How wide a painted canvas may be: 4096, or less where the page has lowered the renderer's limit for a phone or tablet. */
+export const widest = (renderer) => Math.min(4096, (renderer && renderer.capabilities && renderer.capabilities.maxTextureSize) || 4096);
+
 export function makeFinish(M) {
   const F = {};
   const { normal, color } = satinMaps(); normal.anisotropy = color.anisotropy = M.maxAniso;

@@ -1,25 +1,39 @@
-# Sinn 556 I: notes on the 3D model
+# Sinn 556: notes on the 3D model
 
-Built by Claude Opus 5.6 on branch `sporaktu/sinn-556`. Research, every source and every figure's mark:
-`research/watch3d/sinn-556-i.md`. The numbers the parts use: `dims.js` (head) and `band.js` (bracelet).
+Two versions of one watch, chosen under Configure: the 556 I and the 556 A RS. The 556 I was built first, by Claude Opus 5.6 on
+branch `sporaktu/sinn-556`; the 556 A RS, and the bracelet and clasp both now wear, by Claude Opus 5.6 on `sporaktu/sinn-556-a-rs`,
+23 December 2026. Research, every source and every figure's mark: `research/watch3d/sinn-556-i.md`. The numbers the parts use:
+`dims.js` (head), `band.js` (bracelet), `faces.js` (all that tells the versions apart).
 
 ## Which watch
 
-- Sinn 556 I, ref. 556.010: glossy black dial, white batons, date at 3, 38.5 mm satinised steel, glass back, on Sinn's
-  solid H-link bracelet BMT356.001.004 with the Quick Adjust folding clasp.
+- **556 I, ref. 556.010**: glossy black dial, white bars, AUTOMATIK, date at 3, white seconds hand.
+- **556 A RS, ref. 556.0141**: matte black dial, numerals at 12, 3, 6 and 9, no AUTOMATIK, a small date between 4 and 5, a
+  seconds hand red beyond its black middle.
+- Both: 38.5 mm satinised steel, glass back, on Sinn's solid H-link bracelet BMT356.001.004 with the Quick Adjust clasp.
 - sinn.de turns plain requests away with a bot check; its pages and pictures were read in Orca's built-in browser.
+- Case, crystal, back, movement, bracelet and clasp are the same objects on both. Sinn's side and back pictures of the two are
+  the same files byte for byte, and its two front pictures laid over each other differ only inside the dial.
 
 ## What differs from the task
 
-- The task said a matt dial. Sinn says "Glossy black dial"; the matt one is the 556 A's. Built glossy.
-- The task said SW200-1. Sinn's page now says SW200-2, while Sinn's own picture of the back shows a movement marked
-  SW200-1. The model follows the picture.
+For the 556 A RS:
+
+- The task asked for a family. A family here (`WBMFamilies`) is one model in several *sizes*: its first choice is called Size and
+  `tools/data.mjs` wants each member named by its diameter. Both versions are 38.5 mm, so the watch uses `about.options`, as the
+  other one-size watches with several references do: one list entry, "Sinn 556", and Version under Configure.
+- So the folder and address stay `sinn-556-i` (old links work), the A RS is `?ref=556.0141`, and there is no
+  `/watch/sinn-556-a-rs/`. The entry opens on the 556 I.
+- The numerals are only at 12, 3, 6 and 9. The task said "Arabic numerals".
+
+For the 556 I: the task said a matt dial, Sinn says "Glossy black dial". Sinn's page now says SW200-2, while its own picture of the
+back shows a movement marked SW200-1; the model follows the picture.
 
 ## How it was built
 
-- One model did all of it after a pause for an overheating PC: the second dispatch asked for no helpers. Before the pause
-  cheap runners did the web searches and picture downloads.
-- Shapes were checked with a small previewer that needs no browser, and laid over Sinn's front, side and back pictures.
+- The lead wrote every part of both builds; a cheap runner fetched the pages and pictures.
+- For the 556 A RS the folder was first changed to build either version, and the 556 I shown to come out the same to the pixel in
+  five repeats. Then its dial, then the bracelet and clasp, which were measured again on pictures the first build did not have.
 - Nothing in `site/watch3d/kit/` was changed.
 
 ## What is modelled
@@ -28,16 +42,18 @@ Built by Claude Opus 5.6 on branch `sporaktu/sinn-556`. Research, every source a
   stepped lower ring. Satin all over.
 - **Bezel:** fixed; a flat ring and an outer slope, both satin round the watch.
 - **Crown:** 24 pointed teeth, a satin domed end with Sinn's raised S, traced from Sinn's side picture.
-- **Dial:** gloss black, 60 minute marks, 12 hour blocks (the one at 3 shortened), a bevelled date window with a black disc.
-- **Hands:** white hour and minute hands with black shafts and hubs; a white seconds hand with a black tail.
+- **Dial, 556 I:** gloss black, 60 minute marks, 12 hour blocks (the one at 3 shortened), a bevelled date window with a black disc.
+- **Dial, 556 A RS:** matte black, raised luminous numerals at 12, 3, 6 and 9 drawn as outlines from Sinn's picture (`numerals.js`),
+  short blocks beside them, and an upright date between 4 and 5.
+- **Hands:** white hour and minute hands with black shafts and hubs; a seconds hand with a black tail, white on the 556 I and red on the A RS.
 - **Back:** domed satin ring, six key slots, engraved lettering cut as grooves, sapphire window.
 - **Movement:** real parts: main plate, sunray plates, balance cock, regulator and stud, shock setting, gilt three-arm
   balance with its spring, self-winding bridge with both reversing wheels, blued screws, ball bearing, and Sinn's rotor
   with Geneva stripes, black script and heavy brushed rim.
-- **Bracelet:** end links, five H links and six domed centre pieces in each half, hex-socket screws in the sides, 20 mm
-  at the lugs and 18 at the clasp. Every link is one solid shape with its edges rolled over.
-- **Clasp:** closed; bowed cover with side walls, a round button on each side, and the blades and sliding rack folded
-  under it.
+- **Bracelet:** end links, six H links and seven domed centre pieces in each half as sold, hex-socket screws in the sides, 19.85 mm
+  at the lugs and 17.8 from the third link on. Every link is one solid shape with its edges rolled over.
+- **Clasp:** closed, its adjustment drawn right in; a bowed cover with side walls and Sinn's script cut into it, a round button and
+  four pin ends in each side, and folded under it the two blades, the toothed rack and the block that locks it.
 
 ## Wording on the watch
 
@@ -47,7 +63,8 @@ Built by Claude Opus 5.6 on branch `sporaktu/sinn-556`. Research, every source a
   model follows the back picture, the only one that shows the whole ring.
 - Movement, beside the balance: SW200-1 and, in gold, DM18.2/166. The balance hides the tops of that line's last two
   figures on the only picture, so either could be an 8.
-- **Clasp cover: left plain.** Every picture found shows this clasp open. An older Sinn clasp says "Sinn" there.
+- 556 A RS dial: Sinn (script), Made in, Germany.
+- Clasp cover: Sinn (script), its tops toward the end with the buttons.
 
 ## Straps
 
@@ -65,10 +82,10 @@ link bracelet (BMT356.001.002) and 37 straps; none of those is built.
 
 | Part | Material | Colour | Strength | Source |
 | --- | --- | --- | --- | --- |
-| Hour markers | F.lume | green, `#1fd88f` | 0.42 | Sinn's night picture, Teddy Baldassarre's |
+| Hour markers, and the 556 A RS's numerals | F.lume | green, `#1fd88f` | 0.42 | Sinn's night picture, Teddy Baldassarre's |
 | Hour and minute hands | F.lume | the same | 0.42 | the same |
 
-Minute marks, lettering, date and seconds hand do not glow. The strength is under a half because at 1 the glow and its halo
+Minute marks, lettering, date and seconds hand do not glow, on either version (Sinn's night picture of each). The strength is under a half because at 1 the glow and its halo
 clip on the screen and the green turns cyan.
 
 ## Tricks, stated
@@ -90,28 +107,44 @@ Unchanged. No sparkle tag: in the display-case light the default choice (sharp r
 
 ## Estimates
 
-- Every height inside the case and in the movement.
-- Width at the clasp (18), the clasp's size (42 x 20.2 x 3.2) and its bow: proportions of a diagram, perhaps 1 mm out.
-- Links in each half (5): counted on the clasp diagram, which may cut the bracelet short.
+- Every height inside the case, in the movement and in the clasp.
+- Which half of the bracelet carries the button end of the clasp (6 o'clock here).
+- How deep the script is cut into the clasp (0.09 mm).
 - The slope at which the bracelet leaves the lugs (28 degrees). The first centre piece turns about the spring bar, as in
   Sinn's side picture.
+- The matte dial's grey: photographs give 23 to 30 of 255, Sinn's own drawing 43. Built to the photographs.
+- The red: Sinn's drawing (192, 12, 48), photographs (164, 25, 53) and (202, 29, 36). The model shows (206, 9, 49) in the studio light
+  and (174, 3, 33) in the display case.
 
 ## Known faults
 
-- The outside of the clasp cover is plain because no picture of it was found.
 - The last two figures of the gold movement number are a reading of half-hidden digits.
+- The clasp's buttons are bright polished steel on Sinn's picture and satin here: polished, they went black in the studio.
 - The end link's cut-out follows real photographs (about 4 mm deep). Sinn's own front picture shows it far shallower.
 - The marks' reflections on the steel ring are painted, so they do not shift as the watch turns.
+- The numeral outlines are read off one picture at 23 px/mm: right to about 0.05 mm.
 
 ## Not done
 
-Other 556 versions, other straps, an opening clasp, the setting positions of the crown.
+Other 556 versions (the 556 A without the red hand is the nearest), other straps, an opening clasp, its adjustment let out, the
+setting positions of the crown.
 
 ## Measures
 
-- Bracelet: 193 mm round, five links and six centre pieces a half, two joints a pitch (3.0 and 6.9 mm apart), largest turn
-  12.7 degrees, clasp level under the wrist.
-- Front view against Sinn's own front picture, each length as a share of the 12-to-6 marker span:
+- Bracelet as sold: 202.6 mm round along its pins, six links and seven centre pieces a half, two joints a pitch (3.0 and 6.9 mm
+  apart), largest turn 10.2 degrees, clasp level under the wrist. On a wrist the page takes links out.
+- 556 A RS dial against Sinn's own front picture (`556.0141`), width and height of the ink:
+
+| What | Width | Height | Middle, mm |
+| --- | --- | --- | --- |
+| 12 | -0.7% | -0.3% | within 0.02 |
+| 3 | +0.8% | -1.0% | within 0.03 |
+| 9 | -0.5% | 0.0% | within 0.01 |
+| Sinn script | 0.0% | +1.9% | within 0.03 |
+| Hour blocks: length, inner end | | 0.0 to 1.1% | within 0.05 |
+| Date figures | | 0.03 mm | within 0.03 |
+
+- 556 I front view against Sinn's own front picture, each length as a share of the 12-to-6 marker span:
 
 | What | Off by |
 | --- | --- |
@@ -125,23 +158,26 @@ Other 556 versions, other straps, an opening clasp, the setting positions of the
 
 ## Checks run
 
-Renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2); window 1440 x 900 at scale 2; clock 10:08:30 on 26 November 2026. 402,940 triangles, 102 draw calls, 15 textures.
+Renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2); window 1440 x 900 at scale 2; clock 10:08:30 on
+26 November 2026. 556 A RS 446,364 triangles, 105 draw calls, 17 textures; 556 I 432,636, 103 and 17.
 
 | Check | Result |
 | --- | --- |
-| Six views, strict: classic light, display-case light and night | exit 0, no warnings |
-| Fifteen close-ups (cameras in the list below) | exit 0 |
-| Dimensions (`checkDims`), and a deliberately broken copy | hold; the broken copy fails all six views |
-| Bracelet loop (`tools/watch3d-loopcheck.mjs`), and with a wrong link length | pass; the wrong one fails |
-| Behaviour: clock, date, press on the back, 8 beats a second | pass, in a browser and in node |
-| Page console, day and night | clean |
+| Six views, strict: A RS in the studio, in the display case and at night; 556 I in the studio | exit 0, no warnings, the whole watch in every view |
+| Bracelet loop (`tools/watch3d-loopcheck.mjs`), and with `spanH=8.5` | passes; the wrong length fails |
+| On the wrist at 160, 193 and 215 mm, both versions | deepest part 0.25 mm (the glass back), bracelet and clasp 0.00 at most |
+| In the hand, both arms, both ways up, both versions | clear of the skin |
+| Configure, pressed with a real mouse three times each way | the version, address, reference and price follow; triangles, geometries and textures come back |
+| Clock running | hands and date follow the machine's clock |
+| Page console by day, at night, and at the full, tablet and light levels | clean. At the lightest the browser halves one small movement label itself and says so |
 | Flat dial, with and without WebGL | clean |
-| Flat still | baked for this watch alone with a one-watch copy of `tools/flat-stills.mjs`; the full bake was stopped twice by the heat guard, and in it six other watches' stills came out slightly different, most likely because the kit's steel changed after they were baked; those were left alone |
-| GMT-Master II unchanged | 736,705 triangles, 253 draw calls, the figures in its own notes |
+| Flat still | baked for this watch alone (`tools/flat-stills.mjs ... only=sinn-556-i`); only its steel changed, with the kit's |
+| GMT-Master II | 736,705 triangles, 253 draw calls, as before |
 | `tools/data.mjs --check`, `tools/embeds.mjs --check` | pass |
-| On the wrist, all three stops | the bracelet follows the arm |
-| Main merged twice after the first full round (Sinn 903, then the wrist view, which changes the stage) | six views, night, behaviour, page console by day, flat dial without WebGL and the checks without a browser were run again afterwards; the display-case views, close-ups, night console, flat dial with WebGL and the GMT-Master II are from before the wrist view |
 | Kit, tools and other watches | no change against main |
+
+A busy graphics card can lose a part from a single frame: one of eight pictures in the hand showed the bracelet black, and the
+same code drew it rightly in the next three. Shoot again before looking for a fault.
 
 Close-up cameras (azimuth, elevation, distance, x, y, z):
 `dial=0,0,45,0,0,4`

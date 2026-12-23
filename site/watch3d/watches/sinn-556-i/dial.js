@@ -6,7 +6,7 @@ import { mmCanvas, DEG } from '../../kit/type.js';
 import { fillSinn, typeLine, strokeArc } from './logo.js';
 import { numeral, raised } from './numerals.js';
 import { D } from './dims.js';
-import { COL } from './finish.js';
+import { COL, widest } from './finish.js';
 
 const HALF = 15.4;                                   // half-extent of the painted canvas, mm
 
@@ -29,12 +29,12 @@ function paint(x, look) {
   }
 }
 
-export async function buildDial({ M, F, look }) {
+export async function buildDial({ M, F, look, renderer }) {
   const { hour: HOUR, date: DATE } = look, matte = look.sheen === 'matte';
   const group = new THREE.Group();
   group.name = 'dial';
   const aniso = M.maxAniso || 8;
-  const { c, x } = mmCanvas(4096, HALF);
+  const { c, x } = mmCanvas(widest(renderer), HALF);
   paint(x, look);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
   const face = matte ? F.matte : F.dial; face.map = map; face.needsUpdate = true;
