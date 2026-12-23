@@ -9,19 +9,21 @@ import { coronet, coronetSolid } from './coronet.js';
 export default (size) => {
   const { D } = size;
 
-  const TAU = 2 * Math.PI, R = D.crownR;
+  // The one crown of the 36 and 41 mm cases, 5.94 across; the Explorer 40's is the next size up, SCALE times as large in every direction.
+  const SCALE = size.own('crown', 'SCALE', 1);
+  const TAU = 2 * Math.PI, R = D.crownR / SCALE;
   // NOT IN DIMS: 22 teeth, counted on the maker's side view (crests every 16.4 degrees, one of them at the top); the front view's
   // teeth are 0.83 apart at the middle, which gives 22 as well.
-  const TEETH = 22;
+  const TEETH = size.own('crown', 'TEETH', 22);
   // NOT IN DIMS: the valleys, from the notches of the outline on the side view: 0.92 of the crest's radius.
   const VALLEY = 2.72;
   const LAND = 0.045;             // [E] the worn line along a crest
   // NOT IN DIMS: the turned ends, [radius, x], off the outline on the front view.
   // They are the 41's; another size has the same crown nearer the middle.
-  const OUT = D.crownX1 - 22.45, moved = (rows) => rows.map(([r, x]) => [r, x + OUT]);
+  const OUT = D.crownX1 / SCALE - 22.45, moved = (rows) => rows.map(([r, x]) => [r, x + OUT]);
   const BACK = moved([[2.2, 19.95], [2.42, 19.95], [2.58, 19.97], [2.7, 20.02], [2.83, 20.09], [R, 20.19]]);
   const FRONT = moved([[R, 21.42], [2.84, 21.5], [2.72, 21.6], [2.6, 21.71], [2.5, 21.83], [2.42, 21.97], [2.375, 22.08], [2.33, 22.15], [2.26, 22.19], [2.17, 22.205]]);
-  const FACE_R = 2.17, FACE_X = 22.205 + OUT, DOME = 0.05;
+  const FACE_R = 2.17, FACE_X = 22.205 + OUT, X1 = D.crownX1 / SCALE, DOME = 0.05;
   // NOT IN DIMS: the coronet and the bar, off the side view: 25.5 degrees clockwise, its middle 0.4 up its own axis.
   const LEAN = 25.5 * Math.PI / 180, CREST_H = 3.0, CREST_UP = 0.4, BALL_R = 0.235, BAR = { up: -1.75, half: 0.62, r: 0.135 };
   // Under the coronet: one bar on a steel crown, two dots on a gold one [R, the side view of 126333-0010].
@@ -100,9 +102,9 @@ export default (size) => {
 
   /** The coronet with full balls, and under it the bar or the two dots, about the face's middle with +Y up. */
   function emblem(gold) {
-    const z0 = FACE_X - 0.03, z1 = D.crownX1 - 0.03, list = [], plain = (g) => (g.index ? g.toNonIndexed() : g);
+    const z0 = FACE_X - 0.03, z1 = X1 - 0.03, list = [], plain = (g) => (g.index ? g.toNonIndexed() : g);
     list.push(coronetSolid({ h: CREST_H, z0, z1: z1 - 0.05, shoulder: 0.09, grow: 0.045, n: 8, steps: 3 }).translate(0, CREST_UP, 0));
-    const dome = [[BALL_R, z0], [BALL_R * 0.99, z0 + 0.1], [BALL_R * 0.9, z1 - 0.07], [BALL_R * 0.68, z1 - 0.01], [BALL_R * 0.36, D.crownX1 - 0.005], [0, D.crownX1]];
+    const dome = [[BALL_R, z0], [BALL_R * 0.99, z0 + 0.1], [BALL_R * 0.9, z1 - 0.07], [BALL_R * 0.68, z1 - 0.01], [BALL_R * 0.36, X1 - 0.005], [0, X1]];
     const ball = curve(dome, 14);
     for (const [x, y] of coronet(CREST_H).balls) list.push(plain(lathe([ball], { segs: 28 })).translate(x, y + CREST_UP, 0));
     if (gold) for (const side of [-1, 1]) list.push(plain(lathe([ball], { segs: 28 })).scale(DOTS.r / BALL_R, DOTS.r / BALL_R, 1).translate(side * DOTS.x, DOTS.up, 0));
@@ -132,7 +134,7 @@ export default (size) => {
   }
 
   /** From +Z to +X. Seen from outside, the build's +Y is toward the dial and its +X toward 12. */
-  const place = (g) => g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))).translate(0, 0, D.crownZ);
+  const place = (g) => g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))).scale(SCALE, SCALE, SCALE).translate(0, 0, D.crownZ);
 
   async function buildCrown({ M, F, report, model }) {
     const group = new THREE.Group();

@@ -13,6 +13,7 @@ export default (size) => {
   const { D, lugTop, lugUnder, flankX } = size;
 
   const IN = D.lugGap / 2;
+  const TOPS = size.own('case', 'TOPS', 'polished');   // the case top and the lug tops: the Explorer's are brushed along the bracelet
 
   // NOT IN DIMS: the seat's wall. The flank leans in 0.2 at its top, which leaves no rim outside seatR (19.72); the bezel's
   // skirt is only 19.47 wide at the case top, so the wall can stand here.
@@ -200,7 +201,7 @@ export default (size) => {
     polished.push(bevel(E.under.map(e => e.a), E.under.map(e => e.b)));
 
     const lid = across(top, E.top, innerX, 14), nose = across(tip, E.tip, () => IN + EDGE, 14), roll = across(turn, E.turn, () => IN + EDGE, 14);
-    polished.push(lid, nose, roll);
+    (TOPS === 'brushed' ? brushed : polished).push(lid, nose, roll);
     // the underside: beside the back's cone as far as the wall, then across the lug
     brushed.push(across(under.slice(0, MID + 1), E.under, (y) => { const r = coneR(y); return Math.sqrt(Math.max(0, r * r - y * y)); }, 10));
     const belly = across(under.slice(MID), E.under.slice(MID), () => IN + EDGE, 10);
@@ -266,6 +267,7 @@ export default (size) => {
     3: (x) => { x.moveTo(0.05, 1); x.lineTo(0.57, 1); x.lineTo(0.29, 0.62); x.bezierCurveTo(0.72, 0.62, 0.72, 0, 0.31, 0); x.bezierCurveTo(0.14, 0, 0.04, 0.09, 0.01, 0.22); },
     4: (x) => { x.moveTo(0.46, 0); x.lineTo(0.46, 1); x.lineTo(0, 0.28); x.lineTo(0.62, 0.28); },
     6: (x) => { x.moveTo(0.55, 0.88); x.bezierCurveTo(0.4, 1.08, 0.02, 1.05, 0.02, 0.42); x.bezierCurveTo(0.02, -0.14, 0.6, -0.14, 0.6, 0.31); x.bezierCurveTo(0.6, 0.7, 0.08, 0.7, 0.03, 0.33); },
+    7: (x) => { x.moveTo(0.02, 1); x.lineTo(0.61, 1); x.bezierCurveTo(0.4, 0.68, 0.24, 0.36, 0.2, 0); },
     8: (x) => { x.ellipse(0.31, 0.75, 0.24, 0.25, 0, 0, 2 * Math.PI); x.moveTo(0.6, 0.25); x.ellipse(0.31, 0.25, 0.29, 0.25, 0, 0, 2 * Math.PI); },
     0: (x) => { x.ellipse(0.31, 0.5, 0.29, 0.5, 0, 0, 2 * Math.PI); },
   };
