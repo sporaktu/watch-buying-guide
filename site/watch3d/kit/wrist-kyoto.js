@@ -16,12 +16,15 @@ const ROOF = [-1.35, 0.15, -1.05, 0.2];           // the skylight, over and behi
 const GROUND = -1.34, WALL = 5.4, BULB = [0.98, 4.35, 0.3];        // the garden: its ground, the wall at its end, the lamp under the eave
 /** How much brighter the doors, the skylight and the lamps are in what the steel mirrors, as in the beach home. */
 const GLARE = 2.4;
+/** And the least light anything indoors gives there, above the watch and below it. Old timber is nearly black, and polished steel
+ *  that mirrored it as it is would have black sides, which no eye used to a dim room sees. The picture of the room is not touched. */
+const LEAST = [0.56, 0.32];
 
 /** The stage's three lamps in this room (wrist.js): the day from the garden, the lamps' warmth from over the shoulder, and
  *  what the earthen wall throws back. And the evening, which keeps DUSK of the light as the beach home's does. */
 export const LIGHT = {
-  key: { dir: [-0.34, 0.6, 0.72], share: 0.76, color: 0xf2f6f0 },
-  rim: { dir: [0.3, -0.42, 0.72], share: 0.75, color: 0xffe4c8 },
+  key: { dir: [-0.34, 0.6, 0.72], share: 0.66, color: 0xf2f6f0 },
+  rim: { dir: [0.3, -0.42, 0.72], share: 0.62, color: 0xffe4c8 },
   back: { dir: [0.75, 0.1, -0.12], share: 0.3, color: 0xffcf96 },
 };
 export const EVENING = { env: DUSK, lamp: 0.04, color: 0xffc48a, strength: 0.2, dir: [-0.36, 0.76, 0.5], core: 0.8, halo: [0.24, 0.035, 0, 0] };
@@ -59,8 +62,8 @@ function buildMesh() {
   for (let x = LEFT + 0.24; x < RIGHT; x += 0.5) if (x + 0.1 < ROOF[0] || x > ROOF[1]) box(x, x + 0.1, BEHIND, AHEAD, CEILING - 0.15, CEILING, DARK, KIND.timber);
     else { box(x, x + 0.1, BEHIND, ROOF[2], CEILING - 0.15, CEILING, DARK, KIND.timber); box(x, x + 0.1, ROOF[3], AHEAD, CEILING - 0.15, CEILING, DARK, KIND.timber); }
   flat(ROOF[0], ROOF[1], ROOF[2], ROOF[3], CEILING - 0.01, -1, [1, 1, 1], KIND.roof);
-  box(RIGHT - 0.24, RIGHT, AHEAD - 0.14, AHEAD + 0.08, F, CEILING, DARK, KIND.timber);      // the corner post, and one in the wall
-  box(RIGHT - 0.04, RIGHT, 0.2, 0.36, F, CEILING, DARK, KIND.timber); box(RIGHT - 0.02, RIGHT, BEHIND, AHEAD, F, F + 0.1, DARK, KIND.timber);
+  box(RIGHT - 0.24, RIGHT, AHEAD - 0.14, AHEAD + 0.08, F, CEILING, DARK, KIND.timber);      // the corner post, and a skirting
+  box(RIGHT - 0.02, RIGHT, BEHIND, AHEAD, F, F + 0.1, DARK, KIND.timber);
   box(LEFT, LEFT + 0.05, 0.3, 0.48, F, CEILING, DARK, KIND.timber);
 
   // ---- The doors: five leaves of eight panes, the beam over them, the lattice, and the round beam above
@@ -274,7 +277,12 @@ const material = (state) => new THREE.ShaderMaterial({
           ${sum(LAMPS, (p) => `lamps += pow( max( dot( a, normalize( ( ${v3(p)} - vP ) * vec3( 1.0, 0.45, 0.45 ) ) ), 0.0 ), 420.0 );`)}
           o += ao * fr * lamps * vec3( 3.2, 2.0, 0.95 ) * mix( 0.6, 1.0, dusk );
         }
-        gl_FragColor = vec4( ( o + extra ) * gain, far );
+        o += extra;
+        if ( glare > 1.0 && ! outside ) {      // for the steel: calmer in colour, and never black
+          float l = dot( o, vec3( 0.2126, 0.7152, 0.0722 ) ); o = mix( o, vec3( l ), 0.45 * ( 1.0 - dusk ) );
+          o += max( mix( ${f(LEAST[1])}, ${f(LEAST[0])}, smoothstep( -0.6, 0.1, vP.z ) ) * mix( 1.0, 0.05, dusk ) - l, 0.0 ) * vec3( 1.0, 0.985, 0.95 );
+        }
+        gl_FragColor = vec4( o * gain, far );
       }`,
 });
 

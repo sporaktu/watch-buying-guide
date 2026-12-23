@@ -277,7 +277,13 @@ because `night.js` has read it by the time a scene is changed.
 old noble house with an enclosed courtyard filled with plants". The photograph is private, like the one of the wrist: it is not in this
 repository, and no part of it should ever be. The wearer sits at a pale table, with the raised step, the glass doors and the
 garden ahead (y), the ochre earthen wall on the right, and paper screens and a skylight behind, which no stop shows. Those two are
-there for the steel: the ceiling is nearly black, and polished steel facing up would mirror only that.
+there for the steel, and so are the ceiling's boards of aged cedar between the dark joists.
+
+**Dark rooms and steel.** The first ceiling was nearly black, as such ceilings are, and it turned the sides of every polished bezel
+black. So in the map the steel mirrors, and only there, nothing indoors is darker than `LEAST`, and colours are calmer, or the ochre
+wall gilds a steel bezel. The picture of the room is not touched by it. A new scene should be checked the same way: every polished
+face in it against the same face in the beach home.
+
 The pale table's near edge is where Above shows it.
 
 A scene chosen while the watch is worn changes the stage's lamps too. The stage only sets those for a new pose or watch, so until it
