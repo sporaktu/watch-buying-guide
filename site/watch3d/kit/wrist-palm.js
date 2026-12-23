@@ -19,7 +19,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
 
   // ---- The band: its two halves, from the lug to where they part. s is how far along a half a place is, from its lug.
   const { W, did } = t, has = W.has, all = t.parts.flatMap((p) => p.pieces).filter((q) => q.n), strap = did.how === 'strap';
-  const isClasp = (o) => { for (; o && o !== t.group; o = o.parent) if (/clasp|buckle/i.test(o.name)) return true; return false; };
+  const named = (o, is) => { for (; o && o !== t.group; o = o.parent) if (is.test(o.name)) return true; return false; }, isClasp = (o) => named(o, /clasp|buckle/i);
   const own = all.filter((q) => (q.clasp = isClasp(q.part.o))), u0 = own.length ? Math.min(...own.map((q) => q.u0)) : has / 2, u1 = own.length ? Math.max(...own.map((q) => q.u1)) : has / 2;
   // A bracelet parts at one end of its clasp, which stays whole on the half from 6. A strap comes out of its buckle, which stays on its short half;
   // lengthen() has told the two apart: what belongs to the long one has a `tip`. half: 0 the one from 6, 1 the one from 12, -1 both (one piece: it is cut).
@@ -28,8 +28,10 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
   const halfOf = (q, u) => (q.half < 0 ? (u > (u0 + u1) / 2 ? 0 : 1) : q.half), alongOf = (h, u) => (h ? u : has - u), clamped = (v, a, b) => Math.max(a, Math.min(b, v));
   // Where a half's first joint is, often before the loop leaves the lugs (below 0). A strap turns round its bar, 2 mm from its end, and so does a mesh,
   // which is all small pieces there. A bracelet's first link begins there; what is before it is an end piece, part of the case, and stays (still).
-  const links = did.how === 'links', pitch = links ? did.pitch : 6, middle = (q) => alongOf(halfOf(q, (q.u0 + q.u1) / 2), (q.u0 + q.u1) / 2);
-  const ofCase = (q) => { for (let o = q.part.o; o && o !== t.group; o = o.parent) if (/\blugs?\b/i.test(o.name)) return true; return false; };      // lugs drawn with the strap
+  // Rubber modelled in pieces is a strap all the same: its name says so.
+  const rubber = all.filter((q) => !q.clasp && named(q.part.o, /\bstrap\b/i)).length > 4 && !all.some((q) => named(q.part.o, /bracelet/i));
+  const links = did.how === 'links' && !rubber, pitch = links ? did.pitch : 6, middle = (q) => alongOf(halfOf(q, (q.u0 + q.u1) / 2), (q.u0 + q.u1) / 2);
+  const ofCase = (q) => named(q.part.o, /\blugs?\b/i);      // lugs drawn with the strap
   const roots = [0, 1].map((h) => {
     const mine = all.filter((q) => !q.clasp && (q.half === h || q.half < 0)), end = (q) => alongOf(h, h ? q.u0 : q.u1), root = mine.filter((q) => (links ? middle(q) < -0.25 * pitch : !ofCase(q))), least = Math.min(...root.map(end));
     if (root.length && (!links || (root.length > 40 && root.every((q) => q.long < pitch * 0.9)))) return { bar: true, least, start: clamped(least + 2, -6, 3), tongue: least < -8.5, near: [] };      // tongue: it goes on under the case, and that stays there
@@ -110,7 +112,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
   const move = (h, l, whole) => { const b = band[h]; l -= b.zero; const g = whole ? Math.min(l, b.rigid) : l, i = clamped(g, 0, b.n), [y, u, a] = b.at(i), j = Math.floor(Math.min(i, b.n - 1e-3)), f = i - j, p = b.built[j], q = b.built[j + 1]; return { y0: p[0] + (q[0] - p[0]) * f, u0: p[1] + (q[1] - p[1]) * f, y, u, a }; };
   const lay2 = (m, h, y, z) => { const side = h ? 1 : -1, dy = y * side - m.y0, du = z * s - m.u0, c = Math.cos(m.a), d = Math.sin(m.a); return [(m.y + dy * c - du * d) * side, (m.u + dy * d + du * c) * s]; };
   for (const part of t.parts) {
-    const o = part.o, rigid = part.pieces.map((q) => { if (!q.n || q.half < 0) return null; if (!q.clasp && did.how !== 'links') return null; if (did.how === 'links' && !q.clasp && q.long > did.pitch * 1.8) return null; return band[q.half] && move(q.half, alongOf(q.half, (q.u0 + q.u1) / 2), true); });
+    const o = part.o, rigid = part.pieces.map((q) => { if (!q.n || q.half < 0) return null; if (!q.clasp && (!links || q.long > did.pitch * 1.8)) return null; return band[q.half] && move(q.half, alongOf(q.half, (q.u0 + q.u1) / 2), true); });
     if (o.isInstancedMesh) {
       const was = o.instanceMatrix, matrix = was.clone(), inv_ = o.matrixWorld.clone().invert();
       part.pieces.forEach((q, i) => {

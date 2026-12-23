@@ -14,7 +14,7 @@
 // It exits 1, and says why, when at either stop
 //   - a part goes more than 0.29 mm through the skin (the limit on the wrist), or the skin gives more than 2 mm;
 //   - neither head nor band comes within 0.5 mm of the skin, the head stands more than 1.5 mm off it (with the dial up a watch is carried
-//     by its first links, and the hand is hollow under it), or there is no bracelet or strap;
+//     by its first links, and the hand is hollow under it) and not on a strap that runs beneath it, or there is no bracelet or strap;
 //   - the measuring does not notice the hand brought 1 mm up into the head or the band, whichever carries the watch, and 6 mm up into the other;
 //   - the page reported an error.
 // Exit 2 is wrong usage.
@@ -97,10 +97,10 @@ async function inPage() {
     const skin = skinOf(raise), parts = {}, one = new THREE.Matrix4(), m = new THREE.Matrix4(), v = new THREE.Vector3(); watch.updateMatrixWorld(true);
     watch.traverse((o) => {
       const p = o.isMesh && o.geometry && o.geometry.getAttribute('position'); if (!p || o.name === 'glints' || !shown(o)) return;
-      const e = parts[partOf(o)] ||= { through: -99, off: 99, at: null, mesh: '', triangles: 0 }, ix = o.geometry.index, n = ix ? ix.count : p.count, P = new Float32Array(3 * p.count);
+      const e = parts[partOf(o)] ||= { through: -99, off: 99, under: 99, at: null, mesh: '', triangles: 0 }, ix = o.geometry.index, n = ix ? ix.count : p.count, P = new Float32Array(3 * p.count);
       for (let c = 0; c < (o.isInstancedMesh ? o.count : 1); c++) {
         m.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(c, one); m.multiply(one); }
-        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P[3 * i] = v.x; P[3 * i + 1] = v.y; P[3 * i + 2] = v.z * s; e.off = Math.min(e.off, v.z * s - skin.top(v.x, v.y)); }
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P[3 * i] = v.x; P[3 * i + 1] = v.y; P[3 * i + 2] = v.z * s; const off = v.z * s - skin.top(v.x, v.y); e.off = Math.min(e.off, off); if (Math.hypot(v.x, v.y) < 14) e.under = Math.min(e.under, off); }
         for (let t = 0; t + 2 < n; t += 3) {
           const [a, b, d] = [0, 1, 2].map(j => 3 * (ix ? ix.getX(t + j) : t + j)); if (a === b || b === d || d === a) continue;   // it has no area and is never drawn
           e.triangles++;
@@ -158,7 +158,7 @@ await run(async () => {
         if (now.stop !== stop || now.arm !== arm || now.mm !== mm) fail(`the page shows ${now.stop}, ${now.arm} ${now.mm}`);
         for (const [k, e] of Object.entries(parts)) if (e.through > LIMIT) fail(`${k} is ${e.through.toFixed(3)} through the skin, at ${e.at.map(x => x.toFixed(1))} (${e.mesh})`);
         if (!(gives <= GIVES)) fail(`the skin gives ${n2(gives)}`);
-        if (!lies.length || !head || head.off > LIFT) fail(`the watch does not lie in the hand: its head is ${head ? n2(head.off) : '?'} off the skin`); if (!band) fail('no part named bracelet or strap was measured');
+        if (!lies.length || !head || (head.off > LIFT && !(band && band.under < LIFT))) fail(`the watch does not lie in the hand: its head is ${head ? n2(head.off) : '?'} off the skin`); if (!band) fail('no part named bracelet or strap was measured');
         // the head or the band carries the watch, and that one must be felt at once; the other may only pass a steep side of the hand, and is felt a little later
         if (!felt.length) fail('the self-test did not notice the hand 1 mm up into the watch');
         for (const k of ['head', 'band'].filter(k => !felt.includes(k))) { const d = (await ask('measure(6)'))[k]; if (!d || d.through < LIMIT) fail(`the self-test did not notice the hand 6 mm up into the ${k}: ${d ? n2(d.through) : 'not measured'}`); }
