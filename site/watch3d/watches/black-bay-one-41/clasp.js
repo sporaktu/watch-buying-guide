@@ -382,7 +382,8 @@ export async function buildClasp({ M, gold, report } = {}) {
     const bend = S.outer.map((p, i, all) => { const o = all[(i + all.length - 1) % all.length], q = all[(i + 1) % all.length], t = Math.atan2(q[1] - p[1], q[0] - p[0]) - Math.atan2(p[1] - o[1], p[0] - o[0]); return Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); });
     const sharp = S.outer.filter((_, i) => bend[i] > 0.6), body = S.outer.filter((p) => sharp.every((c) => c === p || Math.hypot(p[0] - c[0], p[1] - c[1]) > SHIELD.clear));
     const lay = plate(flip(insetPoly(ccw(body), SHIELD.in)), plateTop - 0.05, plateTop + SHIELD.high, { bevel: SHIELD.bevel, cuts: shield(h, 0, 0, SHIELD.fields).holes.map(flip), sink: SHIELD.sink });
-    add('gold', [lay.face, lay.rim, lay.floor]);
+    add('gold', [lay.face, lay.rim]);
+    add('gold', lay.floor, { grey: 0.7 });       // or the fields could not be told from the lines
   }
   // the strip in the cover's pocket, with a notch round the point
   const gap = 0.62, notch = tip.map(([x, y], i) => { const a = tip[Math.max(0, i - 1)], b = tip[Math.min(tip.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x - (b[1] - a[1]) / l * -gap, y + (b[0] - a[0]) / l * -gap]; }).filter((p) => p[1] > C.stripY[0] + 0.02);

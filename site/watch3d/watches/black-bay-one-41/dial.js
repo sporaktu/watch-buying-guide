@@ -389,16 +389,16 @@ function markerShapes(gems) {
 }
 
 function markers(shapes, gems) {
-  const steel = new Faces(), lume = new Faces(), top = D.dialZ + D.markerH;
+  const steel = new Faces(), collets = new Faces(), lume = new Faces(), top = D.dialZ + D.markerH;
   for (const [at, wide, circle, stone] of shapes) {
-    if (stone) { steel.sweep(at, gems.colletProfile(D.dialZ)); continue; }
+    if (stone) { collets.sweep(at, gems.colletProfile(D.dialZ)); continue; }
     const foot = [0, D.dialZ - 0.04], sunk = LUME_SINK + 0.01;
     steel.sweep(at, circle
       ? [foot, ...quarter(0, ROUND_BEVEL, top, ROUND_BEVEL), ...quarter(wide - LIP, wide, top, sunk, { down: true, steps: 4 })]
       : [foot, [0, top - BEVEL], [BEVEL, top], [wide - LIP, top], [wide, top - sunk]]);
     lume.face(at(wide - LIP / 2), top - LUME_SINK);
   }
-  return { steel: gems ? merge([steel.geometry(), gems.claws(D.dialZ)]) : steel.geometry(), lume: lume.geometry(), top };
+  return { steel: steel.geometry(), collets: gems && merge([collets.geometry(), gems.claws(D.dialZ)]), lume: lume.geometry(), top };
 }
 
 // ----------------------------------------------------------------------------------------------------------------------
@@ -433,8 +433,8 @@ export async function buildDial({ M, gold, lume = M.lume, look, stones = false, 
   const set = markers(shapes, gems);
   add('dial marker surrounds', set.steel, (gold || M).polished, { cast: true });
   add('dial marker lume', set.lume, lume, { take: true });
-  const gem = gems && gems.stoneMaterial(M);
-  if (gems) add('dial marker stones', gems.stones(D.dialZ), gem);
+  const gem = gems && gems.stoneMaterial(M), collet = gems && gems.colletMaterial((gold || M).polished);
+  if (gems) { add('dial marker collets', set.collets, collet, { cast: true }); add('dial marker stones', gems.stones(D.dialZ), gem); }
 
   const slant = RUN / RISE, cone = [];
   for (let i = 0; i <= 8; i++) { const z = D.dialZ - SINK + (RISE + SINK) * i / 8; cone.push([D.dialR + (z - D.dialZ) * slant, z]); }
@@ -449,6 +449,6 @@ export async function buildDial({ M, gold, lume = M.lume, look, stones = false, 
   if (triangles > 90000) report.warnings.push(`dial: ${triangles} triangles, over its 90,000`);
   return {
     group,
-    dispose() { for (const o of [plan, surface, plate, wall, gem, ...own]) if (o) o.dispose(); },
+    dispose() { for (const o of [plan, surface, plate, wall, gem, collet, ...own]) if (o) o.dispose(); },
   };
 }

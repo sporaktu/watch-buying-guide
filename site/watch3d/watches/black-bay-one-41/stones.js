@@ -16,7 +16,7 @@ export const HOURS = Object.keys(TURN).map(Number);
 
 const { diamonds } = datejustDiamonds({ D, own: (part, name, value) => value });
 
-/** The collet's section for dial.js to sweep: [drawn in by, height], from the dial up the wall, over the slope and down to the stone. */
+/** The collet's section for dial.js's Faces to sweep: [drawn in by, height], from the dial up the wall, over the slope and down to the stone. */
 export function colletProfile(z) {
   const c = COLLET, top = z + c.high, hole = c.r - c.hole;
   return [[0, z - 0.04], [0, top - c.drop], [c.slope, top - 0.012], [c.land, top], [hole, top], [hole + 0.015, z + 0.1], [hole + 0.14, z + 0.08]];
@@ -31,6 +31,11 @@ export function claws(z) {
   }
   return merge(list);
 }
+
+// In the studio a slope this small mirrors one dark patch of the room, and the collet looked like a black ring. On Tudor's fronts it is pale
+// at the lower left and a middle tone at the upper right, so it takes most of its light from this plain room.
+const COLLET_ROOM = `return mix( 0.42, 0.98, smoothstep( - 0.75, 0.6, dot( d.xy, vec2( - 0.77, - 0.64 ) ) ) ) * mix( 0.3, 1.0, smoothstep( - 0.45, 0.05, d.z ) );`;
+export const colletMaterial = (metal) => relief(metal, { room: COLLET_ROOM, share: 0.8, name: 'collet' });
 
 /** The eight stones, no two turned alike. */
 export function stones(z) {
