@@ -8,7 +8,7 @@ import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
 import { bring, join } from './load.js';
-import { makeMaterials } from './materials.js';
+import { makeMaterials, prepareBrush } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
@@ -488,6 +488,8 @@ export function freeGroup(group, shared, own) {
 export async function mount(container, options = {}) {
   if (typeof options.watch !== 'string' || !/^[a-z0-9-]+$/.test(options.watch)) throw new Error('mount needs a watch id');
   expect(options.watch);
+  const brush = prepareBrush();
+  brush.catch(() => {});
   const reducedMotion = !!options.reducedMotion;
   const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
   const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
@@ -608,7 +610,7 @@ export async function mount(container, options = {}) {
       night.lampsSet();   // these are the day's; night dims them from here
     }
 
-    const M = makeMaterials(renderer);
+    const M = makeMaterials(renderer, await brush);
     clearGlass(M);
     undo.push(() => { M.brushN.dispose(); M.brushC.dispose(); });
     // The kit's own materials and textures, and the studio: kept when a watch is freed, so the next one can use them.

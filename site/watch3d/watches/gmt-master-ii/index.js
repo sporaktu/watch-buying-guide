@@ -85,14 +85,17 @@ export async function build({ M, renderer, frozen = false, model }) {
   const setModel = async (ref) => {
     const m = find(ref);
     if (!m) return false;
-    const ticket = ++asked, next = [];
-    try {
-      for (const [i, spec] of PARTS.entries()) {
-        if (slots[i] && slots[i].key === spec[2](m)) continue;
-        next.push([i, await make(spec, m)]);
-        if (ticket !== asked || disposed) break;
-      }
-    } catch (err) { for (const [, slot] of next) release(slot); throw err; }
+    const ticket = ++asked;
+    const todo = PARTS.map((spec, i) => [i, spec]).filter(([i, spec]) => !(slots[i] && slots[i].key === spec[2](m)));
+    // Start the bezel first so its texture worker overlaps the other parts; results still land in PARTS order.
+    const jobs = new Map();
+    const bezelJob = todo.find(([, spec]) => spec[0] === 'bezel');
+    if (bezelJob) jobs.set(bezelJob[0], make(bezelJob[1], m));
+    for (const [i, spec] of todo) if (!jobs.has(i)) jobs.set(i, make(spec, m));
+    const settled = await Promise.allSettled(todo.map(async ([i]) => [i, await jobs.get(i)]));
+    const next = [], failed = [];
+    for (const r of settled) if (r.status === 'fulfilled') next.push(r.value); else failed.push(r.reason);
+    if (failed.length) { for (const [, slot] of next) release(slot); throw failed[0]; }
     if (ticket !== asked || disposed) { for (const [, slot] of next) release(slot); return false; }
     for (const [i, slot] of next) {
       const old = slots[i], at = old ? group.children.indexOf(old.part.group) : i;

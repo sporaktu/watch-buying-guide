@@ -20,6 +20,12 @@ import { D, lugTop, lugUnder } from './dims.js';
 import { STRAP, solveStrap } from './band.js';
 import { COL, LEATHERS } from './finish.js';
 import { kept } from '../../kit/kept.js';
+import { work, moduleAt } from '../../kit/work.js';
+import {
+  boxBlur, paintStripJob, GROOVE_W, HOLE_DISH, HOLE_RIM, XH, LEATHER_ROWS, NAP_TILE, NAP_PX,
+} from './strap-paint.js';
+
+const PAINT_MOD = moduleAt('./strap-paint.js', import.meta.url);
 
 // Estimates of this file (not in band.js or dims.js), mm. What differs between the two kinds of leather:
 const KIND = {
@@ -43,11 +49,8 @@ const PLY_SHADE = 0.45;       // how dark the thread is down between its two pli
 const MAP_FROM = -12.5;      // the maps of a piece start this far "before" its spring bar: the wrap and the flap under it
 const STITCH_LEN = 3.5, STITCH_GAP = 0.25;
 const STITCH_LEAN = 0.09;    // a stitch leans across its row by this much at each end
-const GROOVE_W = 0.5;        // the groove the thread lies half sunk in: half its width (its depth is the kind's grooveD)
 const LINING_GROOVE = 0.12;  // ...and its depth on the lining
 const PRESS_MOST = 0.3;      // the skin's own points are moved in by no more than this
-const PIT_R = 0.34, PIT_D = 0.26;        // where the thread goes down into the leather
-const CREASE_W = 0.36, CREASE_D = 0.1;   // a pressed line beside the welt: half-width and depth
 const STATION = 0.75;        // the pieces are built from stations this far apart along them
 const TWIST = 0.48;          // one turn of the thread's twist, along it
 const TIP_POWER = 1.7;       // the tip's outline is a superellipse of this power (no picture shows the tip: an estimate)
@@ -57,7 +60,6 @@ const SEAM_PAST = 1.6;       // the row of stitches across the short piece is th
 const TAIL_PAST = 1.2;       // ...and the folded end comes back this far beyond that row, thinning to nothing
 const SLOT_HALF = 1.2;       // half the width of the slot for the tang...
 const SLOT_BACK = 2.0;       // ...which starts this far before the pivot bar
-const HOLE_DISH = 0.07, HOLE_RIM = 0.7;   // a hole's rim is pressed in this far, over this width round it
 const KEEPER_AIR = 0.15;     // room between a keeper and the leather it holds
 const KEEPER_EDGE = 0.3;     // rounding of a keeper's edges
 const KEEPER_CREASE = 0.75;  // a granolo keeper's crease lines, this far inside its edges
@@ -74,20 +76,12 @@ const STAMPS = {
   short: { lines: [['FARER', 2.9, 1.64], ['UNIVERSAL', 1.48, -2.35]], width: 19.3, height: 6.2, from: 12.9, read: 1, up: 1 },
   long: { lines: [['LEATHER', 2.17, 0]], width: 12.1, height: 2.2, from: 6.6, read: -1, up: 1 },
 };
-const STAMP_D = 0.11;        // how deep the letters are pressed
 const STAMP_PX = 56;         // the letters are drawn at this many pixels to the millimetre
 
 // The maps. Each atlas is strips side by side, each XH mm to either side of a piece's centre line: the leather's
 // ATLAS_W long, the lining's (finer grained, and seen less) LINING_W.
-const ATLAS_W = 4096, LINING_W = 2048, XH = 10.75, LEATHER_ROWS = 768, LINING_ROWS = 512;
-const RELIEF = 1.0;          // the normal map's slopes are the height field's times this
-// A granolo pebble, from Farer's front picture enlarged: a soft pillow lying across the strap.
-const PEBBLE = 0.56, PEBBLE_X = 1.26;    // along the strap, and across it
-const PEBBLE_D = 0.1;        // the valley between two pillows is this deep...
-const PEBBLE_EDGE = 0.27;    // ...and a pillow falls away to each valley round it from this far in: a dome
+const ATLAS_W = 4096, LINING_W = 2048, LINING_ROWS = 512;
 const PEBBLE_SOFT = 0.07;    // the whole is softened over this radius: no ridge between two slopes
-const PEBBLE_STEP = 0.05;    // ...so it is worked out only this far apart, and spread between
-const PEBBLE_PORE = 0.008;   // the skin's own fine grain on the pillows (not softened)
 const VALLEY = { dark: 0.39, from: 0.035, over: 0.055 };   // how far towards the deep colour a valley is, by its depth
 
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
@@ -135,112 +129,11 @@ function tubeGeo(rings, around) {
   });
 }
 
-/** Smooth noise, 0..1, the same on every load: f(x, y), and f.row(y) for the same along one row, which is faster. */
-function makeNoise(seed) {
-  const r = rng(seed), n = 64, g = new Float32Array(n * n);
-  for (let i = 0; i < g.length; i++) g[i] = r();
-  const f = (x, y) => {
-    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
-    const x0 = xi & 63, x1 = (xi + 1) & 63, y0 = (yi & 63) * n, y1 = ((yi + 1) & 63) * n;
-    return (g[y0 + x0] * (1 - u) + g[y0 + x1] * u) * (1 - v) + (g[y1 + x0] * (1 - u) + g[y1 + x1] * u) * v;
-  };
-  f.row = (y) => {
-    const yi = Math.floor(y), fy = y - yi, v = fy * fy * (3 - 2 * fy), y0 = (yi & 63) * n, y1 = ((yi + 1) & 63) * n, line = new Float64Array(n + 1);
-    for (let k = 0; k < n; k++) line[k] = g[y0 + k] * (1 - v) + g[y1 + k] * v;
-    line[n] = line[0];
-    return (x) => { const xi = Math.floor(x), fx = x - xi, u = fx * fx * (3 - 2 * fx), k = xi & 63; return line[k] * (1 - u) + line[k + 1] * u; };
-  };
-  return f;
-}
-
-/**
- * Pebbles: cells cs by cx mm, one point somewhere in each. Returns f(s, x): the distance in mm from (s, x) to the
- * nearest crease between two pebbles, leaving the pebble's own shade (0..1) in f.tint. With `edge`, f.dome is also
- * left: 1 on the pebble's top, falling to 0 at the creases round it over `edge` mm, with no ridge anywhere on it
- * (the product of a rounded ramp from each crease, where the distance to the nearest alone would leave a roof's
- * ridges).
- */
-function pebbleField(seed, cs, cx, edge = 0) {
-  const N = 128, r = rng(seed), jx = new Float32Array(N * N), jy = new Float32Array(N * N), tint = new Float32Array(N * N);
-  for (let i = 0; i < N * N; i++) { jx[i] = 0.1 + 0.8 * r(); jy[i] = 0.1 + 0.8 * r(); tint[i] = r(); }
-  const PX = new Float32Array(9), PY = new Float32Array(9), DD = new Float32Array(9);
-  // the points and shades of the nine cells round the last one asked for: the next texel is nearly always in it
-  const CU = new Float64Array(9), CV = new Float64Array(9), CT = new Float32Array(9);
-  let lastU = NaN, lastV = NaN;
-  const field = (s, x) => {
-    const u = s / cs, v = x / cx, iu = Math.floor(u), iv = Math.floor(v);
-    if (iu !== lastU || iv !== lastV) {
-      lastU = iu; lastV = iv;
-      for (let dj = -1, q = 0; dj <= 1; dj++) {
-        const row = ((iv + dj) & 127) * N;
-        for (let di = -1; di <= 1; di++, q++) {
-          const k = row + ((iu + di) & 127);
-          CU[q] = iu + di + jx[k]; CV[q] = iv + dj + jy[k]; CT[q] = tint[k];
-        }
-      }
-    }
-    let d1 = 1e9, at = 0;
-    for (let q = 0; q < 9; q++) {
-      const px = (CU[q] - u) * cs, py = (CV[q] - v) * cx, d = px * px + py * py;
-      PX[q] = px; PY[q] = py; DD[q] = d;
-      if (d < d1) { d1 = d; at = q; }
-    }
-    let e = 1e9, dome = 1;
-    for (let q = 0; q < 9; q++) {
-      if (q === at) continue;
-      const ax = PX[q] - PX[at], ay = PY[q] - PY[at], d = (DD[q] - d1) / (2 * Math.sqrt(ax * ax + ay * ay) + 1e-9);
-      if (d < e) e = d;
-      if (edge && d < edge) { const w = 1 - d / edge; dome *= 1 - w * w; }
-    }
-    field.tint = CT[at]; field.dome = dome;
-    return e;
-  };
-  field.tint = 0; field.dome = 1;
-  return field;
-}
-
-// What a leather is before anything is pressed into it, in two parts, so that only what needs every texel is worked
-// out at every texel:
-//   step, coarse(s, x, o): what is smooth over `step` mm, worked out on a grid that far apart and spread between:
-//     o.h its height (mm, 0 at the face, negative below it), o.m its shade (the colour's multiplier), o.k how far
-//     towards the deep colour it is. paintStrip softens o.h (P.soft) and darkens its valleys (P.valley).
-//   fineRow(x) -> fine(s, o): what is fine, at every texel of the row at x: o.f is added to the height, o.t
-//     multiplies the shade, o.d is added to o.k (each left alone where the leather has none: 0, 1, 0).
-//   fill: the shade to give texels no part of the strap shows (the mean, so nothing paler bleeds in from them).
-
-/** Granolo: soft pillows lying across the strap with narrow valleys between them, as Farer's close-ups show. */
-function granoloBase(seed) {
-  const cells = pebbleField(seed, PEBBLE, PEBBLE_X, PEBBLE_EDGE), grain = makeNoise(seed + 1), cloud = makeNoise(seed + 2);
-  const warpA = makeNoise(seed + 3), warpB = makeNoise(seed + 4), fineA = makeNoise(seed + 5), fineB = makeNoise(seed + 6);
-  return {
-    step: PEBBLE_STEP, fill: 0.95,
-    coarse: (s, x, o) => {
-      // the valleys wander, so no pillow has a straight side
-      const ws = s + 0.21 * (warpA(s * 1.57, x) - 0.5) + 0.1 * (fineA(s * 4.1, x * 4.1) - 0.5);
-      const wx = x + 0.32 * (warpB(s * 1.57, x) - 0.5) + 0.1 * (fineB(s * 4.1, x * 4.1) - 0.5);
-      cells(ws, wx);
-      // A dome that rolls off into the valleys round it (paintStrip softens it, and darkens the valleys by their
-      // depth). The valleys are not all as deep: here one is a dark cleft, there it nearly closes.
-      const depth = 0.5 + 0.5 * smooth(1.7 * cloud(s * 1.3 + 9, x * 0.9) - 0.3);
-      o.h = -PEBBLE_D * depth * (1 - cells.dome);
-      o.m = 0.9 + 0.1 * (0.5 * cells.tint + 0.5 * cloud(s * 0.14, x * 0.14));
-      o.k = 0;
-    },
-    // the skin's own fine grain on the pillows
-    fineRow: (x) => {
-      const a = grain.row(x * 7.3), b = grain.row(x * 17.1);
-      return (s, o) => { o.f = -PEBBLE_PORE * (0.6 * a(s * 7.3) + 0.4 * b(s * 17.1)); };
-    },
-  };
-}
-
 /**
  * The nap's fibres, as one square that repeats: short strokes lying every way, a few more of them along the strap
  * than across it, some paler and some darker than the leather. NAP_TILE texels of NAP_PX mm each way (the leather
  * maps' own texel across the strap, so a row of it is a row of theirs); -1..1 about a mean of 0.
  */
-const NAP_TILE = 512, NAP_PX = 2 * XH / LEATHER_ROWS;
 const NAP_STROKE = { from: 0.15, to: 0.3, width: 0.05, along: 0.35, cover: 1.4 };   // mm; `along`: the share lying along the strap
 let napTile = null;
 function napFibres() {
@@ -279,61 +172,6 @@ function napFibres() {
   return f;
 }
 
-/**
- * Suede: no cells and no cracks, only a nap. Its colour is the leather's own, a little paler or darker in broad soft
- * patches a few millimetres across where the nap lies one way or the other (longer along the strap than across
- * it), and finer still in its fibres. Nothing has an outline and nothing is darker than about nine tenths of the
- * colour. Only the fibres stand in relief, and barely: the surface is matt and soft.
- */
-const NAP_BASE = 0.898;      // the shade at the middle of its range: the palest fibre on the palest patch is just 1
-const NAP_PATCH = 0.06, NAP_FIBRE = 0.05;   // how far the patches, and the fibres, move the shade either way
-const NAP_RELIEF = 0.012;    // how far a fibre stands above or lies below the face, mm
-function suedeBase(seed) {
-  const lay = makeNoise(seed + 1), lie = makeNoise(seed + 2), fibres = napFibres(), N = NAP_TILE, shift = rng(seed + 3);
-  const offS = N * shift(), offX = Math.floor(N * shift());
-  return {
-    step: 0.25, fill: NAP_BASE,
-    coarse: (s, x, o) => {
-      const p = 0.6 * (lay(s / 7 + 3.1, x / 4.5 + 1.7) - 0.5) + 0.4 * (lie(s / 3.3, x / 2.4) - 0.5);
-      o.h = 0; o.k = 0;
-      o.m = NAP_BASE * (1 + NAP_PATCH * clamp(p / 0.22, -1, 1));
-    },
-    fineRow: (x) => {
-      const row = (((Math.round((x + XH) / NAP_PX - 0.5) + offX) % N) + N) % N * N;
-      return (s, o) => {
-        const u = s / NAP_PX + offS, iu = Math.floor(u), w = u - iu, k = ((iu % N) + N) % N;
-        const f = fibres[row + k] * (1 - w) + fibres[row + (k + 1) % N] * w;
-        o.f = NAP_RELIEF * f; o.t = 1 + NAP_FIBRE * f;
-      };
-    },
-  };
-}
-
-/** The lining: a tan calf with a fine grain. `from` is where it starts on its piece: its cut edge is paler. */
-function liningBase(seed, from) {
-  const cells = pebbleField(seed, 0.3, 0.27), cloud = makeNoise(seed + 1), fine = makeNoise(seed + 2);
-  return {
-    step: 0, fill: 0.95,
-    fineRow: (x) => {
-      const grain = fine.row(x * 14), shade = cloud.row(x * 0.2);
-      return (s, o) => {
-        const e = cells(s, x), q = e / 0.05, c = 1 / (1 + q * q);
-        o.f = -0.016 * c - 0.004 * grain(s * 14);
-        o.t = s < from ? 1 : 0.92 + 0.06 * shade(s * 0.2) + 0.02 * cells.tint;
-        o.d = 0.1 * c * c;
-      };
-    },
-  };
-}
-
-/** Distance from (s, x) to the segment a-b. */
-function segDist(s, x, a, b) {
-  const us = b[0] - a[0], ux = b[1] - a[1], l2 = us * us + ux * ux;
-  const t = l2 > 0 ? clamp(((s - a[0]) * us + (x - a[1]) * ux) / l2, 0, 1) : 0;
-  const ds = s - a[0] - us * t, dx = x - a[1] - ux * t;
-  return Math.sqrt(ds * ds + dx * dx);
-}
-
 /** One strip of an atlas of `count` strips, each W long and `rows` rows: the stretch s0..s1 of a piece. */
 function makeStrip(index, count, rows, W, s0, s1) {
   const perU = 1 / (s1 - s0), perV = 1 / (count * 2 * XH), most = Math.max(perU, perV);
@@ -359,222 +197,6 @@ function stampMask(lines, width, height) {
   // a die's shoulders are not square: soften the mask (a box blur each way, twice)
   boxBlur(a, w, h, 3, 3); boxBlur(a, w, h, 3, 3);
   return { a, w, h, k };
-}
-
-/**
- * Paint one strip of an atlas, from strip.s0 to strip.s1 along its piece.
- * marks: { grooves, creases: [polylines of [s, x]], pits: [[s, x]], holes: [s], cuts: [{ a, b, r }], stamps }.
- * out: { colour, normal, shadow? } for the whole atlas; shadow is how open each point is to the light around it.
- * P: { base, deep: the deep colour over the lit one, pressDark, flatten, flattenWide?, soft?, valley?, xMost?, sFrom? }.
- *    soft: the radius (mm) the base's height is softened over; valley: { dark, from, over }, the deep colour by
- *    depth; xMost, sFrom: no part of the strap shows a texel further from the centre line, or before, than these.
- * Leaves in strip.G what is pressed into the leather (mm, positive down) for the skin to be moved by.
- */
-function paintStrip(strip, marks, out, P, toSRGB) {
-  const W = strip.W, RH = strip.rows, { mmU, mmV, s0, s1 } = strip, n = W * RH;
-  const H = new Float32Array(n), G = new Float32Array(n), tone = new Float32Array(n), dark = new Float32Array(n);
-  const base = P.base, fill = base.fill;
-  // the rows and columns that show
-  const pyA = clamp(Math.floor((XH - (P.xMost || XH)) / mmV), 0, RH), pyB = RH - pyA;
-  const pxA = clamp(Math.floor(((P.sFrom === undefined ? s0 : P.sFrom) - s0) / mmU), 0, W);
-
-  // What is pressed in: the stitching's groove, the lines beside the welt, the pits at each stitch's ends, the dish
-  // round each hole and the stamped letters. G is the deepest of them.
-  const box = (a, b, half) => {
-    if (Math.max(a[0], b[0]) + half < s0 || Math.min(a[0], b[0]) - half > s1) return null;
-    return [clamp(Math.floor((Math.min(a[0], b[0]) - half - s0) / mmU), 0, W - 1), clamp(Math.ceil((Math.max(a[0], b[0]) + half - s0) / mmU), 0, W - 1),
-      clamp(Math.floor((Math.min(a[1], b[1]) - half + XH) / mmV), 0, RH - 1), clamp(Math.ceil((Math.max(a[1], b[1]) + half + XH) / mmV), 0, RH - 1)];
-  };
-  const press = (a, b, half, depth, flat = 0) => {
-    const q = box(a, b, half);
-    if (!q) return;
-    for (let py = q[2]; py <= q[3]; py++) {
-      for (let px = q[0]; px <= q[1]; px++) {
-        const d = segDist(s0 + (px + 0.5) * mmU, -XH + (py + 0.5) * mmV, a, b);
-        const g = depth * (1 - smooth((d - flat) / (half - flat)));
-        if (g > G[py * W + px]) G[py * W + px] = g;
-      }
-    }
-  };
-  for (const line of marks.grooves || []) for (let k = 1; k < line.length; k++) press(line[k - 1], line[k], GROOVE_W, P.grooveD);
-  for (const line of marks.creases || []) for (let k = 1; k < line.length; k++) press(line[k - 1], line[k], CREASE_W, CREASE_D);
-  for (const p of marks.pits || []) press(p, p, PIT_R, PIT_D);
-  for (const s of marks.holes || []) press([s, 0], [s, 0], STRAP.holeR + HOLE_RIM, HOLE_DISH, STRAP.holeR);
-  for (const st of marks.stamps || []) {
-    const m = st.mask, hs = m.w / (2 * m.k), hx = m.h / (2 * m.k), q = box([st.sc - hs, st.xc - hx], [st.sc + hs, st.xc + hx], 0);
-    if (!q) continue;
-    for (let py = q[2]; py <= q[3]; py++) {
-      for (let px = q[0]; px <= q[1]; px++) {
-        const r = st.read * (s0 + (px + 0.5) * mmU - st.sc), up = st.up * (-XH + (py + 0.5) * mmV - st.xc);
-        const fx = m.w / 2 + r * m.k - 0.5, fy = m.h / 2 - up * m.k - 0.5, ix = Math.floor(fx), iy = Math.floor(fy);
-        if (ix < 0 || iy < 0 || ix >= m.w - 1 || iy >= m.h - 1) continue;
-        const u = fx - ix, v = fy - iy, k = iy * m.w + ix;
-        const g = STAMP_D * smooth(((m.a[k] * (1 - u) + m.a[k + 1] * u) * (1 - v) + (m.a[k + m.w] * (1 - u) + m.a[k + m.w + 1] * u) * v) * 1.15);
-        if (g > G[py * W + px]) G[py * W + px] = g;
-      }
-    }
-  }
-
-  // The grid for what is smooth: every cu-th texel along and every cv-th across, the texels between taking theirs
-  // from the four round them.
-  const pitch = base.step || 0.1, cu = Math.max(1, Math.round(pitch / mmU)), cv = Math.max(1, Math.round(pitch / mmV));
-  const Wc = Math.ceil((W - 1) / cu) + 2, Rc = Math.ceil((RH - 1) / cv) + 2, nc = Wc * Rc;
-  let Hc = null, Mc = null, Kc = null, wide = null;
-  if (base.step) {
-    Hc = new Float32Array(nc); Mc = new Float32Array(nc).fill(fill); Kc = new Float32Array(nc);
-    const o = { h: 0, m: 1, k: 0 }, iA = Math.max(0, Math.floor(pyA / cv) - 1), iB = Math.min(Rc, Math.ceil(pyB / cv) + 2);
-    for (let i = iA; i < iB; i++) {
-      const x = -XH + (i * cv + 0.5) * mmV;
-      for (let j = 0, q = i * Wc; j < Wc; j++, q++) { base.coarse(s0 + (j * cu + 0.5) * mmU, x, o); Hc[q] = o.h; Mc[q] = o.m; Kc[q] = o.k; }
-    }
-    if (P.soft) {
-      // As soft as two passes of a box P.soft each way were on the full map (whole texels there, so each strip has
-      // its own figure), less what spreading the grid between its points already softens.
-      const sd = (mm, c) => { const r = Math.round(P.soft / mm), full = ((2 * r + 1) ** 2 - 1) / 6 - c * c / 6; return Math.sqrt(Math.max(0, full)) / c; };
-      gaussBlur(Hc, Wc, Rc, sd(mmU, cu), sd(mmV, cv));
-    }
-  }
-  // the grain dies away towards what is pressed (flattenWide), over a width much greater than the grid's pitch
-  if (P.flattenWide) {
-    wide = new Float32Array(nc);
-    for (let i = 0; i < Rc; i++) { const row = Math.min(RH - 1, i * cv) * W; for (let j = 0; j < Wc; j++) wide[i * Wc + j] = G[row + Math.min(W - 1, j * cu)]; }
-    boxBlur(wide, Wc, Rc, Math.round(0.3 / (cu * mmU)), Math.round(0.3 / (cv * mmV)));
-  }
-
-  // Every texel that shows: the smooth part from the grid, the fine part on top, less what is pressed in. Pressed
-  // leather loses its grain.
-  const jx = new Int32Array(W), wx = new Float32Array(W);
-  for (let px = 0; px < W; px++) { jx[px] = Math.floor(px / cu); wx[px] = px / cu - jx[px]; }
-  const rowH = new Float32Array(Wc), rowM = new Float32Array(Wc), rowK = new Float32Array(Wc), rowW = new Float32Array(Wc);
-  const o = { f: 0, t: 1, d: 0 }, valley = P.valley, flatten = P.flatten, flattenWide = P.flattenWide || 0;
-  tone.fill(fill);
-  for (let py = pyA; py < pyB; py++) {
-    const x = -XH + (py + 0.5) * mmV, i0 = Math.floor(py / cv), wy = py / cv - i0, a = i0 * Wc, b = a + Wc;
-    if (Hc) for (let j = 0; j < Wc; j++) { rowH[j] = Hc[a + j] * (1 - wy) + Hc[b + j] * wy; rowM[j] = Mc[a + j] * (1 - wy) + Mc[b + j] * wy; rowK[j] = Kc[a + j] * (1 - wy) + Kc[b + j] * wy; }
-    if (wide) for (let j = 0; j < Wc; j++) rowW[j] = wide[a + j] * (1 - wy) + wide[b + j] * wy;
-    const fine = base.fineRow ? base.fineRow(x) : null;
-    for (let px = pxA, i = py * W + pxA; px < W; px++, i++) {
-      const j = jx[px], w = wx[px];
-      let h = 0, m = 1, k = 0;
-      if (Hc) { h = rowH[j] * (1 - w) + rowH[j + 1] * w; m = rowM[j] * (1 - w) + rowM[j + 1] * w; k = rowK[j] * (1 - w) + rowK[j + 1] * w; }
-      if (valley) k = Math.max(k, valley.dark * smooth((-h - valley.from) / valley.over));
-      if (fine) { fine(s0 + (px + 0.5) * mmU, o); h += o.f; m *= o.t; k += o.d; }
-      const g = G[i], keep = 1 - flatten * Math.min(1, (g + (wide ? flattenWide * (rowW[j] * (1 - w) + rowW[j + 1] * w) : 0)) / 0.08);
-      H[i] = h * keep - g; tone[i] = m; dark[i] = valley ? k * keep : k;
-    }
-  }
-  // Right at a hole's rim the leather is pressed level, so the hole's wall meets it all the way round.
-  for (const s of marks.holes || []) {
-    const reach = STRAP.holeR + 0.5;
-    if (s + reach < s0 || s - reach > s1) continue;
-    for (let py = Math.floor((XH - reach) / mmV); py <= Math.ceil((XH + reach) / mmV); py++) {
-      for (let px = clamp(Math.floor((s - reach - s0) / mmU), 0, W - 1); px <= clamp(Math.ceil((s + reach - s0) / mmU), 0, W - 1); px++) {
-        const ds = s0 + (px + 0.5) * mmU - s, dx = -XH + (py + 0.5) * mmV, d = Math.sqrt(ds * ds + dx * dx), w = 1 - smooth((d - STRAP.holeR - 0.15) / 0.35);
-        H[py * W + px] += (-HOLE_DISH - H[py * W + px]) * w;
-      }
-    }
-  }
-
-  const { colour, normal, shadow } = out, deep = P.deep, d0 = deep[0], d1 = deep[1], d2 = deep[2];
-  const row0 = strip.index * RH, gU = RELIEF * strip.kU / (2 * mmU), gV = RELIEF * strip.kV / (2 * mmV);
-  const flat = toSRGB[Math.round(1023 * fill)];
-  for (let py = 0; py < RH; py++) {
-    if (py < pyA || py >= pyB) {
-      // nothing shows here: the leather's mean colour, level
-      for (let px = 0, q = (row0 + py) * W * 4; px < W; px++, q += 4) { colour[q] = colour[q + 1] = colour[q + 2] = flat; colour[q + 3] = 255; normal[q] = normal[q + 1] = 127; normal[q + 2] = normal[q + 3] = 255; }
-      if (shadow) shadow.fill(255, (row0 + py) * W, (row0 + py + 1) * W);
-      continue;
-    }
-    const up = Math.min(RH - 1, py + 1) * W, down = Math.max(0, py - 1) * W;
-    for (let px = 0; px < W; px++) {
-      const i = py * W + px, q = ((row0 + py) * W + px) * 4;
-      const du = (H[py * W + Math.min(W - 1, px + 1)] - H[py * W + Math.max(0, px - 1)]) * gU;
-      const dv = (H[up + px] - H[down + px]) * gV;
-      const l = 127.5 / Math.sqrt(du * du + dv * dv + 1);
-      normal[q] = 127.5 - du * l; normal[q + 1] = 127.5 - dv * l; normal[q + 2] = 127.5 + l; normal[q + 3] = 255;
-      // the leather's own colour on its face, the deep colour down in a crease, a groove or a pit
-      const pressed = Math.min(1, 3 * G[i]), k = Math.min(1, dark[i] + P.pressDark * pressed), m = 1023 * Math.min(1, tone[i]);
-      if (k === 0) colour[q] = colour[q + 1] = colour[q + 2] = toSRGB[Math.round(m)];   // most of the leather: none of the deep colour
-      else { colour[q] = toSRGB[Math.round(m * (1 - k + k * d0))]; colour[q + 1] = toSRGB[Math.round(m * (1 - k + k * d1))]; colour[q + 2] = toSRGB[Math.round(m * (1 - k + k * d2))]; }
-      colour[q + 3] = 255;
-      if (shadow) shadow[(row0 + py) * W + px] = 255 * (1 - Math.min(0.8, 0.35 * dark[i] + 0.8 * pressed));
-    }
-  }
-  // What is cut right through (the holes, the slots for the quick-release knobs): nothing is drawn there.
-  const cuts = [...(marks.cuts || []), ...(marks.holes || []).map(s => ({ a: [s, 0], b: [s, 0], r: STRAP.holeR }))];
-  for (const cut of cuts) {
-    const q = box(cut.a, cut.b, cut.r + 0.2);
-    if (!q) continue;
-    for (let py = q[2]; py <= q[3]; py++) {
-      for (let px = q[0]; px <= q[1]; px++) {
-        const d = segDist(s0 + (px + 0.5) * mmU, -XH + (py + 0.5) * mmV, cut.a, cut.b);
-        const at = ((row0 + py) * W + px) * 4 + 3;
-        colour[at] = Math.min(colour[at], 255 * clamp(0.5 + (d - cut.r) / 0.08, 0, 1));
-      }
-    }
-  }
-  strip.G = G;
-}
-
-/** Soften a field a (w by h) in place by a bell sx texels wide along and sy across (standard deviations). */
-function gaussBlur(a, w, h, sx, sy) {
-  const bell = (sd) => {
-    const r = Math.max(1, Math.ceil(3 * sd)), k = new Float32Array(2 * r + 1);
-    let t = 0;
-    for (let q = -r; q <= r; q++) t += k[q + r] = sd > 0.05 ? Math.exp(-q * q / (2 * sd * sd)) : q ? 0 : 1;
-    for (let q = 0; q < k.length; q++) k[q] /= t;
-    return k;
-  };
-  // The sums are kept a whole row at a time and four taps are taken together, so that memory is walked in order.
-  const kx = bell(sx), ky = bell(sy), nx = kx.length, ny = ky.length, rx = (nx - 1) / 2, ry = (ny - 1) / 2;
-  const b = new Float32Array(a.length), t = new Float64Array(w), wide = w + 2 * rx, row = new Float32Array(wide);
-  for (let y = 0; y < h; y++) {
-    const o = y * w;
-    for (let i = 0; i < wide; i++) row[i] = a[o + clamp(i - rx, 0, w - 1)];
-    t.fill(0);
-    let q = 0;
-    for (; q + 3 < nx; q += 4) {
-      const k0 = kx[q], k1 = kx[q + 1], k2 = kx[q + 2], k3 = kx[q + 3];
-      for (let x = 0, i = q; x < w; x++, i++) t[x] = t[x] + k0 * row[i] + k1 * row[i + 1] + k2 * row[i + 2] + k3 * row[i + 3];
-    }
-    for (; q < nx; q++) { const k0 = kx[q]; for (let x = 0, i = q; x < w; x++, i++) t[x] += k0 * row[i]; }
-    b.set(t, o);
-  }
-  const line = (y) => clamp(y, 0, h - 1) * w;
-  for (let y = 0; y < h; y++) {
-    t.fill(0);
-    let q = 0;
-    for (; q + 3 < ny; q += 4) {
-      const k0 = ky[q], k1 = ky[q + 1], k2 = ky[q + 2], k3 = ky[q + 3];
-      const i0 = line(y - ry + q), i1 = line(y - ry + q + 1), i2 = line(y - ry + q + 2), i3 = line(y - ry + q + 3);
-      for (let x = 0; x < w; x++) t[x] = t[x] + k0 * b[i0 + x] + k1 * b[i1 + x] + k2 * b[i2 + x] + k3 * b[i3 + x];
-    }
-    for (; q < ny; q++) { const k0 = ky[q], i0 = line(y - ry + q); for (let x = 0; x < w; x++) t[x] += k0 * b[i0 + x]; }
-    a.set(t, y * w);
-  }
-}
-
-/** Soften a field a (w by h) in place: the mean over rx to either side, then over ry up and down. The columns are summed side by side, a row at a time: walked one by one, each step is a new line of memory. */
-function boxBlur(a, w, h, rx, ry) {
-  const b = new Float32Array(a.length), kx = 1 / (2 * rx + 1), ky = 1 / (2 * ry + 1), sum = new Float64Array(w);
-  for (let y = 0; y < h; y++) {
-    const o = y * w;
-    let t = 0;
-    for (let q = -rx; q <= rx; q++) t += a[o + clamp(q, 0, w - 1)];
-    for (let x = 0; x < w; x++) { b[o + x] = t * kx; t += a[o + Math.min(w - 1, x + rx + 1)] - a[o + Math.max(0, x - rx)]; }
-  }
-  for (let q = -ry; q <= ry; q++) {
-    const o = clamp(q, 0, h - 1) * w;
-    for (let x = 0; x < w; x++) sum[x] += b[o + x];
-  }
-  for (let y = 0; y < h; y++) {
-    const o = y * w, next = Math.min(h - 1, y + ry + 1) * w, past = Math.max(0, y - ry) * w;
-    for (let x = 0; x < w; x++) {
-      const t = sum[x];
-      a[o + x] = t * ky;
-      sum[x] = t + (b[next + x] - b[past + x]);
-    }
-  }
 }
 
 /** How far the leather is pressed in at (s, x) of a strip: its grooves and dishes, not the pits of single stitches. */
@@ -822,30 +444,35 @@ export async function buildStrap({ M, F, report, look }) {
     long: { grooves: [...lines.long, ...crossGrooves(long)], creases: creases.long, pits: pits(stitches.long), holes: S.holes, cuts: [slotCut(long, QR_SIDE.long)] },
     short: { grooves: [...lines.short, ...crossGrooves(short), ...tailRows], creases: creases.short, pits: pits(stitches.short), holes: [], cuts: [slotCut(short, QR_SIDE.short)] },
     keeper: { creases: creases.keeper },
-    longLining: { grooves: [...lines.long, ...crossGrooves(long)], pits: pits(stitches.long), holes: S.holes, stamps: [stampAt(STAMPS.long)] },
-    shortLining: { grooves: [...lines.short, ...crossGrooves(short)], pits: pits(stitches.short), holes: [], stamps: [stampAt(STAMPS.short)] },
   };
-  const toSRGB = new Uint8Array(1024);
-  for (let i = 0; i < 1024; i++) { const v = i / 1023; toSRGB[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }
   const ratio = (deep, lit) => { const a = new THREE.Color(deep), b = new THREE.Color(lit); return [a.r / b.r, a.g / b.g, a.b / b.b]; };
-  const leatherBase = suede ? suedeBase : granoloBase;
-  const leatherP = (seed) => ({ base: leatherBase(seed), deep: ratio(L.deep, L.leather), pressDark: K.pressDark, flatten: K.flatten, flattenWide: K.flattenWide, grooveD: K.grooveD, soft: suede ? 0 : PEBBLE_SOFT, valley: suede ? null : VALLEY });
-  const liningP = (seed) => ({ base: liningBase(seed, LF), deep: ratio(COL.liningDeep, COL.lining), pressDark: 0.5, flatten: 0.9, grooveD: LINING_GROOVE, sFrom: LF - 0.6 });
   const leatherRows = LEATHER_ROWS * 4, liningRows = LINING_ROWS * 3;
   const started = performance.now();
-  // the maps, and what the skin is moved by: drawn on the first visit, read back after that
+  // the maps, and what the skin is moved by: drawn off the main thread in parallel on the first visit, read back after that
   const top = Object.values(strips), [lc, ln, ls, ic, inn, ...pressed] = await kept('farer-resolute-iii', 'strap', LEATHERS[look] ? look : 'petrol', async () => {
     const leatherOut = { colour: new Uint8Array(ATLAS_W * leatherRows * 4), normal: new Uint8Array(ATLAS_W * leatherRows * 4), shadow: new Uint8Array(ATLAS_W * leatherRows) };
     const liningOut = { colour: new Uint8Array(LINING_W * liningRows * 4), normal: new Uint8Array(LINING_W * liningRows * 4), shadow: null };
+    const fibres = suede ? napFibres() : null;
+    const leatherP = (seed) => ({ kind: suede ? 'suede' : 'granolo', seed, fibres, deep: ratio(L.deep, L.leather), pressDark: K.pressDark, flatten: K.flatten, flattenWide: K.flattenWide, grooveD: K.grooveD, soft: suede ? 0 : PEBBLE_SOFT, valley: suede ? null : VALLEY });
+    const liningP = (seed) => ({ kind: 'lining', seed, from: LF, deep: ratio(COL.liningDeep, COL.lining), pressDark: 0.5, flatten: 0.9, grooveD: LINING_GROOVE, sFrom: LF - 0.6 });
+    const longLining = { grooves: [...lines.long, ...crossGrooves(long)], pits: pits(stitches.long), holes: S.holes, stamps: [stampAt(STAMPS.long)] };
+    const shortLining = { grooves: [...lines.short, ...crossGrooves(short)], pits: pits(stitches.short), holes: [], stamps: [stampAt(STAMPS.short)] };
     const pL = leatherP(11), pS = leatherP(23), pK = { ...leatherP(37), xMost: STRAP.keeperWidth / 2 + 0.6 }, qL = liningP(51), qS = liningP(67);
     const jobs = [
-      [strips.longA, marks.long, leatherOut, pL], [strips.longB, marks.long, leatherOut, pL], [strips.short, marks.short, leatherOut, pS], [strips.keeper, marks.keeper, leatherOut, pK],
-      [linings.longA, marks.longLining, liningOut, qL], [linings.longB, marks.longLining, liningOut, qL], [linings.short, marks.shortLining, liningOut, qS],
+      [strips.longA, marks.long, leatherOut, pL, true, true], [strips.longB, marks.long, leatherOut, pL, true, true],
+      [strips.short, marks.short, leatherOut, pS, true, true], [strips.keeper, marks.keeper, leatherOut, pK, true, true],
+      [linings.longA, longLining, liningOut, qL, false, false], [linings.longB, longLining, liningOut, qL, false, false],
+      [linings.short, shortLining, liningOut, qS, false, false],
     ];
-    for (const [st, mk, out, P] of jobs) {
-      paintStrip(st, mk, out, P, toSRGB);
-      await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
-    }
+    await Promise.all(jobs.map(async ([st, mk, out, P, wantShadow, wantG]) => {
+      const arg = { strip: { rows: st.rows, W: st.W, s0: st.s0, s1: st.s1, mmU: st.mmU, mmV: st.mmV, kU: st.kU, kV: st.kV }, marks: mk, P, holeR: STRAP.holeR, wantShadow, wantG };
+      const res = await work(PAINT_MOD, 'paintStripJob', [arg], { fallback: () => paintStripJob(arg).value });
+      const off = st.index * st.rows * st.W;
+      out.colour.set(res.colour, off * 4);
+      out.normal.set(res.normal, off * 4);
+      if (out.shadow && res.shadow) out.shadow.set(res.shadow, off);
+      if (wantG) st.G = res.G;
+    }));
     const pic = (data, width, height) => ({ data, width, height });
     return [pic(leatherOut.colour, ATLAS_W, leatherRows), pic(leatherOut.normal, ATLAS_W, leatherRows), pic(leatherOut.shadow, ATLAS_W, leatherRows), pic(liningOut.colour, LINING_W, liningRows), pic(liningOut.normal, LINING_W, liningRows),
       ...top.map(st => pic(st.G, st.W, st.rows))];
