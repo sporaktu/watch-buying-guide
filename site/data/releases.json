@@ -1,5 +1,14 @@
 [
  {
+  "id": 201,
+  "date": "2026-12-22",
+  "title": "Nine more 3D watches open faster the second time",
+  "notes": [
+   "The Aqua Terra 41, Studio Underd0g Watermel0n, Grand Seiko Snowflake, NOMOS Ludwig 38, both anOrdain Model 1 watches, Black Bay Pro, Black Bay 58 GMT and Glashütte Original SeaQ now keep their drawn textures in your browser after your first visit.",
+   "On a repeat visit, or after a site update that leaves a watch unchanged, those textures are read back instead of drawn again. They look the same."
+  ]
+ },
+ {
   "id": 197,
   "date": "2026-12-22",
   "title": "3D watches open faster on every visit",

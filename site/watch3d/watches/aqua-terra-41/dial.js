@@ -10,6 +10,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, lathe, insetPoly, polyArea, rng } from '../../kit/geo.js';
 import { mmCanvas, onCircle } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { D } from './dims.js';
 import { INK, ORANGE, calm, crisp, makeRoom, soft } from './finish.js';
 import { OMEGA, WORDMARK_JOINED, strokeScript } from './emblem.js';
@@ -340,15 +341,16 @@ export async function buildDial({ M, F, renderer, report }) {
   // --- the painted canvases
   const inked = performance.now(), size = Math.min(4096, renderer.capabilities.maxTextureSize), low = Math.min(2048, size);
   const grey = (v) => { const e = Math.min(255, Math.round(v)); return `rgb(${Math.round(e * COOL)},${e},${e})`; };
-  const canvas = (n, c, seed, alpha, srgb) => {
-    const { c: cv, x } = mmCanvas(n, HALF);
-    paint(x, n, c, noiseTile(512, seed), alpha);
-    const t = new THREE.CanvasTexture(cv); t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-    own.push(t); return t;
-  };
-  const map = canvas(size, { field: grey(GROUND), ring: grey(RING_GREY), ink: INK, orange: PRINT_ORANGE, hair: [[HF / 2, grey(GROUND * 0.86)], [-HF / 2, grey(GROUND * 1.1)]] }, 11, 0.075, true);
   const flat = 'rgb(150,150,90)', print = 'rgb(165,150,0)';
-  const surface = canvas(low, { field: flat, ring: flat, ink: print, orange: print, hair: [[HF / 2, 'rgb(110,150,90)'], [-HF / 2, 'rgb(110,150,90)']] }, 12, 0.12, false);
+  const [mapCv, surfCv] = await kept('aqua-terra-41', 'dial', [size, low], () => {
+    const draw = (n, c, seed, alpha) => { const { c: cv, x } = mmCanvas(n, HALF); paint(x, n, c, noiseTile(512, seed), alpha); return cv; };
+    return [
+      draw(size, { field: grey(GROUND), ring: grey(RING_GREY), ink: INK, orange: PRINT_ORANGE, hair: [[HF / 2, grey(GROUND * 0.86)], [-HF / 2, grey(GROUND * 1.1)]] }, 11, 0.075),
+      draw(low, { field: flat, ring: flat, ink: print, orange: print, hair: [[HF / 2, 'rgb(110,150,90)'], [-HF / 2, 'rgb(110,150,90)']] }, 12, 0.12),
+    ];
+  });
+  const tex = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; own.push(t); return t; };
+  const map = tex(mapCv, true), surface = tex(surfCv, false);
   const paintMs = Math.round(performance.now() - inked);
 
   // --- plate and ring
