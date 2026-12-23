@@ -4,6 +4,7 @@
 // Built looking along +Z with +Y towards the crystal, then turned to look out along the watch's +X.
 import * as THREE from '../../vendor/three.module.js';
 import { merge, rng, TAU } from '../../kit/geo.js';
+import { kept } from '../../kit/kept.js';
 import { surf } from './case.js';
 import { nomos } from './lettering.js';
 
@@ -13,24 +14,28 @@ const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * 
  * Letters cut into polished steel: a thin sheet that lies on the face and shows only the letters, matt and grey like their floors, with the
  * cut's sides in a normal map. at(x, y) -> [point, normal] is the face; draw(ctx) paints the letters in mm, +Y up, about (cx, cy).
  */
-export function engraving(F, { w, h, cx = 0, cy = 0, px = 150, seed = 1, cells = [32, 8], deep = 0.05, at, draw }) {
-  const W = Math.round(w * px), H = Math.round(h * px), sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d', { willReadFrequently: true })]; };
-  const [ca, xa] = sheet(), [cc, xc] = sheet(), [cn, xn] = sheet();
-  xa.fillStyle = '#000'; xa.fillRect(0, 0, W, H); xa.setTransform(px, 0, 0, -px, W / 2 - cx * px, H / 2 + cy * px); xa.fillStyle = '#fff'; draw(xa); xa.setTransform(1, 0, 0, 1, 0, 0);
-  const ink = xa.getImageData(0, 0, W, H).data, n = W * H; let d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = ink[i * 4] / 255;
-  const R = Math.max(1, Math.round(0.012 * px)), t = new Float32Array(n), at2 = (a, x, y) => a[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
-  for (let pass = 0; pass < 2; pass++) {
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -R; k <= R; k++) s += at2(d, x + k, y); t[y * W + x] = s / (2 * R + 1); }
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -R; k <= R; k++) s += at2(t, x, y + k); d[y * W + x] = s / (2 * R + 1); }
-  }
-  const r = rng(seed), col = xc.createImageData(W, H), nrm = xn.createImageData(W, H), grit = Float32Array.from({ length: n }, () => r());
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, e = i * 4, sx = deep * px * (at2(d, x + 1, y) - at2(d, x - 1, y)) / 2, sy = -deep * px * (at2(d, x, y + 1) - at2(d, x, y - 1)) / 2, wall = Math.min(1, Math.hypot(sx, sy));
-    const g = (at2(grit, x, y) + at2(grit, x + 1, y) + at2(grit, x, y + 1) + at2(grit, x + 1, y + 1)) / 4 - 0.5, nx = sx + g * 0.5, ny = sy + (at2(grit, x + 2, y) - 0.5) * 0.25, l = Math.hypot(nx, ny, 1);
-    col.data[e] = col.data[e + 1] = col.data[e + 2] = 255 * Math.min(1, Math.max(0, 0.74 + 0.5 * g - 0.3 * wall)); nrm.data[e] = (nx / l * 0.5 + 0.5) * 255; nrm.data[e + 1] = (ny / l * 0.5 + 0.5) * 255; nrm.data[e + 2] = (0.5 / l + 0.5) * 255;
-    col.data[e + 3] = nrm.data[e + 3] = 255;
-  }
-  xc.putImageData(col, 0, 0); xn.putImageData(nrm, 0, 0);
+export async function engraving(F, { w, h, cx = 0, cy = 0, px = 150, seed = 1, cells = [32, 8], deep = 0.05, at, draw, keep }) {
+  const make = () => {
+    const W = Math.round(w * px), H = Math.round(h * px), sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+    const [ca, xa] = sheet(), [cc, xc] = sheet(), [cn, xn] = sheet();
+    xa.fillStyle = '#000'; xa.fillRect(0, 0, W, H); xa.setTransform(px, 0, 0, -px, W / 2 - cx * px, H / 2 + cy * px); xa.fillStyle = '#fff'; draw(xa); xa.setTransform(1, 0, 0, 1, 0, 0);
+    const ink = xa.getImageData(0, 0, W, H).data, n = W * H; let d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = ink[i * 4] / 255;
+    const R = Math.max(1, Math.round(0.012 * px)), t = new Float32Array(n), at2 = (a, x, y) => a[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))];
+    for (let pass = 0; pass < 2; pass++) {
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -R; k <= R; k++) s += at2(d, x + k, y); t[y * W + x] = s / (2 * R + 1); }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let k = -R; k <= R; k++) s += at2(t, x, y + k); d[y * W + x] = s / (2 * R + 1); }
+    }
+    const r = rng(seed), col = xc.createImageData(W, H), nrm = xn.createImageData(W, H), grit = Float32Array.from({ length: n }, () => r());
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, e = i * 4, sx = deep * px * (at2(d, x + 1, y) - at2(d, x - 1, y)) / 2, sy = -deep * px * (at2(d, x, y + 1) - at2(d, x, y - 1)) / 2, wall = Math.min(1, Math.hypot(sx, sy));
+      const g = (at2(grit, x, y) + at2(grit, x + 1, y) + at2(grit, x, y + 1) + at2(grit, x + 1, y + 1)) / 4 - 0.5, nx = sx + g * 0.5, ny = sy + (at2(grit, x + 2, y) - 0.5) * 0.25, l = Math.hypot(nx, ny, 1);
+      col.data[e] = col.data[e + 1] = col.data[e + 2] = 255 * Math.min(1, Math.max(0, 0.74 + 0.5 * g - 0.3 * wall)); nrm.data[e] = (nx / l * 0.5 + 0.5) * 255; nrm.data[e + 1] = (ny / l * 0.5 + 0.5) * 255; nrm.data[e + 2] = (0.5 / l + 0.5) * 255;
+      col.data[e + 3] = nrm.data[e + 3] = 255;
+    }
+    xc.putImageData(col, 0, 0); xn.putImageData(nrm, 0, 0);
+    return [cc, ca, cn];
+  };
+  const [cc, ca, cn] = keep ? await kept(...keep, make) : make();
   const tex = (c, space) => { const k = new THREE.CanvasTexture(c); k.colorSpace = space; k.anisotropy = 8; return k; };
   const m = F.engraved.clone(); Object.assign(m, { map: tex(cc, THREE.SRGBColorSpace), alphaMap: tex(ca, THREE.NoColorSpace), normalMap: tex(cn, THREE.NoColorSpace), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const [nx, ny] = cells, us = span(-0.5, 0.5, nx), vs = span(-0.5, 0.5, ny), g = surf(us.map((u) => vs.map((v) => { const [p, q] = at(cx + u * w, cy + v * h); return [p.map((c, k) => c + 0.006 * q[k]), q]; })));
@@ -72,7 +77,7 @@ export async function buildCrown({ F, D, report }) {
   // --- NOMOS. The letters are the wordmark's own, but on the crown they stand closer. NOT IN DIMS: [R] the side picture: 4.04 wide where the crown is 5.03,
   // 0.51 high, and each letter's left side in caps from the N's
   const cap = 0.51 * R / 2.514, LEFT = [[-0.095, 0], [1.559, 1.542], [3.354, 3.195], [5.938, 5.551], [7.66, 7.076]], ends = [1.2, 2.95, 5.55, 7.3, 8.9], wide = 8.0;
-  const cut = engraving(F, { w: 4.3, h: 0.8, px: 280, seed: 5, cells: [24, 6], deep: 0.04,
+  const cut = await engraving(F, { w: 4.3, h: 0.8, px: 280, seed: 5, cells: [24, 6], deep: 0.04, keep: ['nomos-ludwig-38-enamel', 'crown engraving', []],
     at: (x, y) => [[x, y, face(Math.hypot(x, y))], [x / ball, y / ball, Math.sqrt(1 - (x * x + y * y) / ball ** 2)]],
     draw: (x) => LEFT.forEach(([from, to], i) => {
       x.save(); x.translate((to - wide / 2 - from) * cap, 0); x.beginPath(); x.rect((from - 0.25) * cap, -cap, (ends[i] - from + 0.25) * cap, 2 * cap); x.clip(); x.translate(8.496 / 2 * cap, 0); nomos(x, cap, { weight: 0.19 }); x.restore();

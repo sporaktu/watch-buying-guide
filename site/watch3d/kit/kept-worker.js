@@ -25,14 +25,16 @@ const unpack = async ({ zip, plain, type, ...p }) => ({ ...p, data: new TYPES[ty
 const packed = new Map();   // key: what is packed so far of an entry that is still to be written
 
 export const DO = {
-  /** The keys of a watch's pictures with this print, of each picture the one used last (a strap has one for every color). */
+  /** The keys of a watch's pictures with this print: `latest` (one per part, used last) and `all` (every matching key, so misses need no read). */
   async latest({ watch, print }) {
-    const db = await open(), last = new Map();
+    const db = await open(), last = new Map(), all = [];
     for (const e of await done(db.transaction(LIST).objectStore(LIST).getAll(IDBKeyRange.bound(`${watch}/`, `${watch}0`)))) {   // '0' comes right after '/'
+      if (e.key !== `${e.name}/${print}`) continue;
+      all.push(e.key);
       const part = e.name.split('/')[1];
-      if (e.key === `${e.name}/${print}` && !(last.has(part) && last.get(part).used > e.used)) last.set(part, e);
+      if (!(last.has(part) && last.get(part).used > e.used)) last.set(part, e);
     }
-    return [...last.values()].map((e) => e.key);
+    return { latest: [...last.values()].map((e) => e.key), all };
   },
   /** The pictures under this key, or null. */
   async read({ key }) {

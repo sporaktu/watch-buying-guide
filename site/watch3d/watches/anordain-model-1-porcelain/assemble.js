@@ -51,8 +51,8 @@ function askedParts() {
   return list ? list.split(',') : null;
 }
 
-/** spec: { D, look, models, dial: [name, loader, function] }; the rest is what the stage gives build(). */
-export async function assemble({ D, look, models, dial }, { M, renderer, frozen = false, model }) {
+/** spec: { id, D, look, models, dial: [name, loader, function] }; the rest is what the stage gives build(). */
+export async function assemble({ id, D, look, models, dial }, { M, renderer, frozen = false, model }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const base = checkDims(D).map((f) => `dims: ${f}`), report = { warnings: [] };
@@ -83,7 +83,7 @@ export async function assemble({ D, look, models, dial }, { M, renderer, frozen 
     for (const [name, load, fn] of list) {
       if (asked && !asked.includes(name)) continue;
       try {
-        const part = await (await load())[fn]({ M, F, D, S, look, model: m, renderer, frozen, report: own });
+        const part = await (await load())[fn]({ id, M, F, D, S, look, model: m, renderer, frozen, report: own });
         if (!part || !part.group) throw new Error('built nothing');
         part.group.name = part.group.name || name;
         into.add(part.group);

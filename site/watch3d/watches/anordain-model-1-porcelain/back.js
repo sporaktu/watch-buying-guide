@@ -11,6 +11,7 @@
 // sheet that covers only the band of the letters, a third of the ring to a row.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, flatRing, merge, rng } from '../../kit/geo.js';
+import { kept } from '../../kit/kept.js';
 
 const LAYOUTS = {
   // NOT IN DIMS: slot, where a key slot begins and runs out; name, the middle and the size of the O of "anOrdain"; caps, the
@@ -85,54 +86,57 @@ export function soften(d, w, h, radii) {
 }
 
 /** Colour, normal and roughness of the lettered band: the kit's grain with the cuts' slopes added. */
-function engrave(M, D, L, sheet) {
-  const { w: W, h: H, rows, per, round } = sheet, R = D.backR;
-  const canvas = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d', { willReadFrequently: true })]; };
-  const [, x] = canvas();
-  /** Every row's share of a drawing: put(angle, radius, fn) gives fn millimetres about that place, +y outward. */
-  const layer = (draw) => {
-    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
-    for (let q = 0; q < 3; q++) {
-      x.save(); x.beginPath(); x.rect(0, q * rows, W, rows); x.clip();
-      draw((deg, r, fn) => { for (const turn of [-1, 0, 1, 2]) {
-        const px = (-deg * DEG + turn * TAU - sheet.begin(q)) / TAU * round + LEAD; if (px < -W || px > 2 * W) continue;
-        x.save(); x.translate(px, q * rows + (sheet.r1 - r) * per); x.scale(round / TAU / r, -per); fn(); x.restore();
-      } });
-      x.restore();
+async function engrave(id, M, D, L, sheet, glass) {
+  const [cc, cn, cr] = await kept(id, 'back', [D.backR, glass], () => {
+    const { w: W, h: H, rows, per, round } = sheet, R = D.backR;
+    const canvas = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+    const [, x] = canvas();
+    /** Every row's share of a drawing: put(angle, radius, fn) gives fn millimetres about that place, +y outward. */
+    const layer = (draw) => {
+      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round';
+      for (let q = 0; q < 3; q++) {
+        x.save(); x.beginPath(); x.rect(0, q * rows, W, rows); x.clip();
+        draw((deg, r, fn) => { for (const turn of [-1, 0, 1, 2]) {
+          const px = (-deg * DEG + turn * TAU - sheet.begin(q)) / TAU * round + LEAD; if (px < -W || px > 2 * W) continue;
+          x.save(); x.translate(px, q * rows + (sheet.r1 - r) * per); x.scale(round / TAU / r, -per); fn(); x.restore();
+        } });
+        x.restore();
+      }
+      const ink = x.getImageData(0, 0, W, H).data, d = new Float32Array(W * H); for (let i = 0; i < d.length; i++) d[i] = ink[i * 4] / 255;
+      return d;
+    };
+    const bold = soften(layer((put) => { for (const deg of NAMES) put(deg, L.name.r * R, () => drawWordmark(x, L.name.o * R / WORDMARK.o)); }), W, H, [5, 4, 3]);
+    const thin = soften(layer((put) => {
+      for (const [text, deg] of CAPS) {
+        const c = L.caps, h = c.h * R, chars = [...text], gap = GAPS[text], span = (c.span * DEG * c.r - c.line) / c.h;
+        const extra = (span - chars.reduce((s, k) => s + CAPITALS[k][0], 0) - gap.reduce((s, g) => s + g, 0)) / gap.length;
+        put(deg, c.r * R, () => { x.scale(h, h); x.lineWidth = c.line / c.h; x.translate(-span / 2, -0.5); chars.forEach((k, i) => { if (k !== ' ') x.stroke(new Path2D(CAPITALS[k][1])); x.translate(CAPITALS[k][0] + (gap[i] || 0) + extra, 0); }); });
+      }
+      if (L.arc) for (const deg of ARCS) put(deg, L.arc.r * R, () => { const l = L.arc.half * DEG * L.arc.r * R; x.lineWidth = L.arc.line * R; x.beginPath(); x.moveTo(-l, 0); x.lineTo(l, 0); x.stroke(); });
+    }), W, H, [3, 2]);
+    const DEEP = 0.0085 * R, CUT = 0.0045 * R;                  // [E] 0.16 and 0.085 mm: the name is cut about twice as deep
+    const bn = M.brushN.image.data, bc = M.brushC.image.data, S = M.brushN.image.width;
+    const soft = M.brushed.normalScale.x, laid = M.brushN.repeat.y;       // the grain as strong as F.satin's, and laid as often to a BRUSH_TILE across it
+    const [cn, xn] = canvas(), [cc, xc] = canvas(), [cr, xr] = canvas(), nrm = xn.createImageData(W, H), col = xc.createImageData(W, H), rough = xr.createImageData(W, H);
+    const height = (k) => bold[k] * DEEP + thin[k] * CUT;
+    for (let y = 0; y < H; y++) {
+      const q = Math.floor(y / rows), v = (((sheet.top * laid - Math.floor((y % rows) * laid / FINE) - 1) % S) + S) % S * S;
+      const start = Math.round(sheet.begin(q) / TAU * round) - LEAD + 4 * round, up = y ? -W : 0, down = y < H - 1 ? W : 0;
+      for (let i = 0; i < W; i++) {
+        const k = y * W + i, g = (v + Math.floor((start + i) / FINE) % S) * 4, l = i ? -1 : 0, r = i < W - 1 ? 1 : 0;
+        const cut = Math.min(1, bold[k] + thin[k]), keep = soft * (1 - 0.8 * cut);
+        const sx = -(height(k + r) - height(k + l)) / 2 * per, sy = -(height(k + up) - height(k + down)) / 2 * per;
+        let nx = (bn[g] / 127.5 - 1) * keep - sx, ny = (bn[g + 1] / 127.5 - 1) * keep - sy;
+        const m = Math.hypot(nx, ny, 1), e = k * 4, wall = Math.min(1, Math.hypot(sx, sy));
+        nrm.data[e] = (nx / m * 0.5 + 0.5) * 255; nrm.data[e + 1] = (ny / m * 0.5 + 0.5) * 255; nrm.data[e + 2] = (0.5 / m + 0.5) * 255;
+        col.data[e] = col.data[e + 1] = col.data[e + 2] = (bc[g] * (1 - cut) + 236 * cut) * (1 - 0.45 * wall);
+        rough.data[e] = rough.data[e + 1] = rough.data[e + 2] = 255 * (0.5 + 0.5 * cut);
+        nrm.data[e + 3] = col.data[e + 3] = rough.data[e + 3] = 255;
+      }
     }
-    const ink = x.getImageData(0, 0, W, H).data, d = new Float32Array(W * H); for (let i = 0; i < d.length; i++) d[i] = ink[i * 4] / 255;
-    return d;
-  };
-  const bold = soften(layer((put) => { for (const deg of NAMES) put(deg, L.name.r * R, () => drawWordmark(x, L.name.o * R / WORDMARK.o)); }), W, H, [5, 4, 3]);
-  const thin = soften(layer((put) => {
-    for (const [text, deg] of CAPS) {
-      const c = L.caps, h = c.h * R, chars = [...text], gap = GAPS[text], span = (c.span * DEG * c.r - c.line) / c.h;
-      const extra = (span - chars.reduce((s, k) => s + CAPITALS[k][0], 0) - gap.reduce((s, g) => s + g, 0)) / gap.length;
-      put(deg, c.r * R, () => { x.scale(h, h); x.lineWidth = c.line / c.h; x.translate(-span / 2, -0.5); chars.forEach((k, i) => { if (k !== ' ') x.stroke(new Path2D(CAPITALS[k][1])); x.translate(CAPITALS[k][0] + (gap[i] || 0) + extra, 0); }); });
-    }
-    if (L.arc) for (const deg of ARCS) put(deg, L.arc.r * R, () => { const l = L.arc.half * DEG * L.arc.r * R; x.lineWidth = L.arc.line * R; x.beginPath(); x.moveTo(-l, 0); x.lineTo(l, 0); x.stroke(); });
-  }), W, H, [3, 2]);
-  const DEEP = 0.0085 * R, CUT = 0.0045 * R;                  // [E] 0.16 and 0.085 mm: the name is cut about twice as deep
-  const bn = M.brushN.image.data, bc = M.brushC.image.data, S = M.brushN.image.width;
-  const soft = M.brushed.normalScale.x, laid = M.brushN.repeat.y;       // the grain as strong as F.satin's, and laid as often to a BRUSH_TILE across it
-  const [cn, xn] = canvas(), [cc, xc] = canvas(), [cr, xr] = canvas(), nrm = xn.createImageData(W, H), col = xc.createImageData(W, H), rough = xr.createImageData(W, H);
-  const height = (k) => bold[k] * DEEP + thin[k] * CUT;
-  for (let y = 0; y < H; y++) {
-    const q = Math.floor(y / rows), v = (((sheet.top * laid - Math.floor((y % rows) * laid / FINE) - 1) % S) + S) % S * S;
-    const start = Math.round(sheet.begin(q) / TAU * round) - LEAD + 4 * round, up = y ? -W : 0, down = y < H - 1 ? W : 0;
-    for (let i = 0; i < W; i++) {
-      const k = y * W + i, g = (v + Math.floor((start + i) / FINE) % S) * 4, l = i ? -1 : 0, r = i < W - 1 ? 1 : 0;
-      const cut = Math.min(1, bold[k] + thin[k]), keep = soft * (1 - 0.8 * cut);
-      const sx = -(height(k + r) - height(k + l)) / 2 * per, sy = -(height(k + up) - height(k + down)) / 2 * per;
-      let nx = (bn[g] / 127.5 - 1) * keep - sx, ny = (bn[g + 1] / 127.5 - 1) * keep - sy;
-      const m = Math.hypot(nx, ny, 1), e = k * 4, wall = Math.min(1, Math.hypot(sx, sy));
-      nrm.data[e] = (nx / m * 0.5 + 0.5) * 255; nrm.data[e + 1] = (ny / m * 0.5 + 0.5) * 255; nrm.data[e + 2] = (0.5 / m + 0.5) * 255;
-      col.data[e] = col.data[e + 1] = col.data[e + 2] = (bc[g] * (1 - cut) + 236 * cut) * (1 - 0.45 * wall);
-      rough.data[e] = rough.data[e + 1] = rough.data[e + 2] = 255 * (0.5 + 0.5 * cut);
-      nrm.data[e + 3] = col.data[e + 3] = rough.data[e + 3] = 255;
-    }
-  }
-  xn.putImageData(nrm, 0, 0); xc.putImageData(col, 0, 0); xr.putImageData(rough, 0, 0);
+    xn.putImageData(nrm, 0, 0); xc.putImageData(col, 0, 0); xr.putImageData(rough, 0, 0);
+    return [cc, cn, cr];
+  });
   const tex = (c, space) => { const t = new THREE.CanvasTexture(c); t.colorSpace = space; t.anisotropy = M.maxAniso; return t; };
   return { map: tex(cc, THREE.SRGBColorSpace), normalMap: tex(cn, THREE.NoColorSpace), roughnessMap: tex(cr, THREE.NoColorSpace) };
 }
@@ -141,7 +145,7 @@ function engrave(M, D, L, sheet) {
 
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
-export async function buildBack({ M, F, D, model, report }) {
+export async function buildBack({ id, M, F, D, model, report }) {
   const group = new THREE.Group(); group.name = 'back';
   const glass = !!(model && model.glass), L = LAYOUTS[glass ? 'glass' : 'closed'], R = D.backR;
   const add = (g, mat, name, shadow = true) => { const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = m.receiveShadow = shadow; group.add(m); return m; };
@@ -218,7 +222,7 @@ export async function buildBack({ M, F, D, model, report }) {
 
   // ---- materials of its own: the lettered band, and the slots' floors with the tooth that blasting leaves
   const ring = F.satin.clone();
-  Object.assign(ring, engrave(M, D, L, sheet), { roughness: F.satin.roughness * 2 });            // the map halves it again outside the cuts
+  Object.assign(ring, await engrave(id, M, D, L, sheet, glass), { roughness: F.satin.roughness * 2 });            // the map halves it again outside the cuts
   ring.normalScale = new THREE.Vector2(1, 1);
   const r = rng(38), T = 128, tooth = new Uint8Array(T * T * 4);
   for (let i = 0; i < T * T; i++) tooth.set([128 + (r() - 0.5) * 150, 128 + (r() - 0.5) * 150, 235, 255], i * 4);
