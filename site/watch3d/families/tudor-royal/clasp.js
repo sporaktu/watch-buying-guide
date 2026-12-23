@@ -238,9 +238,7 @@ export default (size) => {
       parts.dark.push(turn(lathe([[[0.45, 0.012], [0.35, 0.012]]], { segs: 24 }).toNonIndexed()));
     }
 
-    const groove = metal.polished.clone();
-    groove.color.multiplyScalar(0.42);
-    const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), sides: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: metal.satin, groove, dark: M.dark };
+    const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), sides: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: metal.satin, groove: metal.groove, dark: M.dark };
     const names = { brushed: 'satin steel', polished: 'polished steel', sides: 'polished sides', bright: 'safety catch', gold: 'shield', groove: 'engraved lines of the shield', dark: 'gaps' };
     const inner = new THREE.Group();
     let total = 0;
