@@ -45,8 +45,8 @@ const LIGHT = {
 const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.24, 0.035, 0, 0] };
 /** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. */
 const SCENES = {
-  kyoto: { name: 'Kyoto coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING },
-  beach: { name: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING },
+  kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING },
+  beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING },
 };
 const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
@@ -784,7 +784,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(keys_); choices.append(g); return [keys_, now];
     };
     const press = (to, label, title, act) => { const b = el('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', label); b.addEventListener('click', act); to.append(b); return b; };
-    const [scenes, sceneNow] = group('Scene', Object.values(SCENES).map((s) => s.name)); chosen.scene = sceneNow; scenes.parentElement.classList.add('w3-size');
+    const [scenes, sceneNow] = group('Scene', Object.values(SCENES).map((s) => s.said)); chosen.scene = sceneNow; scenes.parentElement.classList.add('w3-size');
     for (const [id, s] of Object.entries(SCENES)) (swatches.scene[id] = press(scenes, `Scene: ${s.name}`, s.name, () => ask.look({ scene: id }))).textContent = s.name.split(' ')[0];
     const [arms, armNow] = group('Arm', Object.values(ARMS).map((a) => a.name)); chosen.arm = armNow; arms.parentElement.classList.add('w3-size');
     for (const [id, a] of Object.entries(ARMS)) (swatches.arm[id] = press(arms, `Arm: ${a.name}`, `${a.name} arm`, () => ask.look({ arm: id }))).textContent = a.name;
