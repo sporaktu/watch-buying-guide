@@ -184,6 +184,26 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       };
     }
   }
+  /** The stretch [from, to] of links to copy or take out, moved a little where it must be so that it holds as many of the outer links as
+   *  of the middle ones. Links lie a little closer together or further apart than the pitch, which is a mean: a stretch that begins just
+   *  before one outer link can end just after the next, and one pair too many would go. list: the pieces of this half; at(q): how far
+   *  one is from its lug; n: the links put on, or (below nought) taken off. */
+  function whole([from, to], list, at, pitch, n) {
+    if (!n) return [from, to];
+    const k = Math.max(1, -n), near = new Map(), pairs = [];
+    for (const q of list) if (q.long > 1) { if (!near.has(q.part)) near.set(q.part, []); near.get(q.part).push(q); }
+    const next = (q) => {
+      let best = null, least = pitch * 0.2;
+      for (const r of near.get(q.part)) { const d = Math.abs(at(r) - at(q) - pitch) + (Math.abs(r.x0 - q.x0) + Math.abs(r.x1 - q.x1)) * 0.2; if (d < least && Math.abs(r.long / q.long - 1) < 0.3) { least = d; best = r; } }
+      return best;
+    };
+    // each piece and the one like it k links on: the stretch must hold just one of the two
+    for (const q of [...near.values()].flat()) { let r = q; for (let i = 0; i < k && r; i++) r = next(r); if (r) pairs.push([at(q), at(r), q.size * q.long]); }
+    const wrong = (by) => { let w = 0; for (const [a, b, size] of pairs) if (a >= from + by ? b < to + by : b >= to + by) w += size; return w; };
+    let best = 0, least = wrong(0);
+    for (let i = 1; i <= 30 && least; i++) for (const by of [-i, i]) { const w = wrong(by * pitch / 100); if (w < least) { least = w; best = by * pitch / 100; } }
+    return [from + best, to + best];
+  }
   /** What is put on, taken off and slid along so that the bracelet is as long as this wrist is round. Each piece gets `off`, how
    *  far it slides, and `more`, the slides of its copies; off null: it is taken out. Returns what was done. */
   function lengthen(parts, W, lines, section, top, lug) {
@@ -248,7 +268,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const n12 = right.last / pitch > left.last / pitch ? Math.floor(n / 2) : Math.ceil(n / 2), n6 = n - n12, sum = n * pitch;
       // The link that is copied is the last but one before the clasp; those taken out are the ones from there up.
       const cut = (e, k) => { const to_ = Math.max(e - pitch, pitch); return k >= 0 ? [to_ - pitch, to_] : [to_ + k * pitch, to_]; };
-      const [a0, a1] = cut(e12, n12), [b0, b1] = cut(e6, n6);
+      const ours = (q, six) => (q.u >= has / 2) === six && q.long < pitch * 1.7;
+      const [a0, a1] = whole(cut(e12, n12), all.filter(q => ours(q, false)), q => q.u, pitch, n12), [b0, b1] = whole(cut(e6, n6), all.filter(q => ours(q, true)), q => has - q.u, pitch, n6);
       for (const q of all) {
         const v = has - q.u;
         if (q.u < has / 2) {
@@ -728,8 +749,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
 
   // ---- Light -----------------------------------------------------------------------------------------------------------
   let heldAs = 'wearer';                   // the stop whose pose the map now worn was made for
+  let mapped = '';                         // the wrist and the height of the watch over it that the maps were made for
+  function freeMaps() { for (const k in maps) { maps[k].dispose(); delete maps[k]; } }
   function mapOf(name, dusk) {
-    const key = (STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day');
+    const key = (STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day'), now = `${mm}|${held.top}`;
+    if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk ? 1 / DUSK : 1;
       maps[key] = room.bake(renderer, arm, held.top + 14);
@@ -844,7 +868,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (other) fetched();
     else if (arm && is === look.arm) {
       wearLook();
-      if (skin) { for (const k in maps) { maps[k].dispose(); delete maps[k]; } if (on) hang(); }   // the steel mirrors the arm
+      if (skin) { freeMaps(); if (on) hang(); }   // the steel mirrors the arm
     }
     tell(); return true;
   }
@@ -874,7 +898,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (const t of [u.under, u.tone, u.grain, u.press]) if (t.value) t.value.dispose();
     for (const o of [arm, hair]) { o.geometry.dispose(); o.material.dispose(); }
     ring.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
-    for (const k in maps) { maps[k].dispose(); delete maps[k]; }      // the steel mirrors the arm
+    freeMaps();      // the steel mirrors the arm
     arm = hair = ring = plain = press = null;
   }
   /** What the chosen arm still needs, as a promise, or null. If it cannot be had the arm goes back to the first one. */
@@ -910,7 +934,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const a = ARMS[look.arm], n = Math.round(Math.max(a.least, Math.min(a.most, Number(to_) || a.home)));
       if (n === mm) return false;
       mm = n; try { localStorage.setItem(a.kept, String(mm)); } catch (e) { /* no storage */ }
-      if (arm && is === look.arm) { girth(); if (on && worn) fit(worn); }
+      if (arm && is === look.arm) { girth(); if (on && worn) fit(worn); if (dressed) hang(); }
       tell(); return true;
     },
     /** The arm on its way to the way it is held at a stop: k from 0 to 1. The stage moves the camera with it. */
