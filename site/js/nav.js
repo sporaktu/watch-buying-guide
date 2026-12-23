@@ -18,7 +18,7 @@ export function start(){
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   // On the home page a wide window is one dark room (room.css), with the pages along its top: there the rail is a panel, opened
   // by the buttons that carry data-nav.
-  const wideOnes = matchMedia('(min-width:1200px)'), room = PAGE === 'home' ? matchMedia('(min-width:860px) and (min-height:440.02px) and (scripting:enabled)') : null;
+  const wideOnes = matchMedia('(min-width:1200px)'), room = PAGE === 'home' ? matchMedia('(scripting:enabled)') : null;
   const wide = {get matches(){ return wideOnes.matches && !(room && room.matches); }, addEventListener(type, f){ wideOnes.addEventListener(type, f); if (room) room.addEventListener(type, f); }};
   // The page the navigation marks: a brand's own page is under Every brand.
   const HERE = PAGE === 'brand' ? 'brands' : PAGE, FILTERS = !!$('index'), LIST = FILTERS && PAGE !== 'map';
@@ -463,7 +463,7 @@ export function start(){
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && rail.classList.contains('open')) { e.preventDefault(); close(); return; }
     // "/" goes to the search box from anywhere, unless the reader is typing in a field or has a window open over the page.
-    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (e.key !== '/' || document.querySelector('.watch3d-zoom.full') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (wide.matches) { rq.focus(); rq.select(); } else open('find');
