@@ -54,6 +54,10 @@ html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{border-wid
 #dialStage>.watch3d-zoom:not(.full) .w3-swatches{flex:1 1 0;height:44px;border:0}
 #dialStage>.watch3d-zoom:not(.full) .w3-swatches button{flex:1 1 0;min-width:0;max-width:64px;padding:0}
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button{border:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+/* Of two arms, the one worn has the mark every chosen thing here has. */
+#dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button[aria-pressed]{position:relative;padding-left:12px;background:none;color:var(--muted);text-decoration:none;outline-offset:-2px;box-shadow:none}
+#dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button[aria-pressed="true"]{color:var(--ink)}
+#dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button[aria-pressed="true"]::before{content:"";position:absolute;left:2px;top:50%;width:3px;height:16px;margin-top:-8px;background:currentColor}
 
 /* The watch's name */
 .r-title{display:block;position:fixed;z-index:2;left:calc(var(--r-m) + var(--r-l));bottom:calc(var(--r-low) + 16px);width:47vw;color:var(--r-ink);transition:opacity .2s,visibility .2s}
