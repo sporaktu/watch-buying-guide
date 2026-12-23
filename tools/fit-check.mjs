@@ -108,7 +108,6 @@ await lib.run(async () => {
     const configure = async (on) => { if (await ev(`!!${PANELP}`) !== on) { if (on) await roomPress('Configure'); else await press(`${PANELP}.querySelector('.wo-x')`); } if (await ev(`!!${PANELP}`) !== on) reasons.push(`Configure did not ${on ? 'open' : 'close'}`); };
     /** Before a size: Configure as it is for a reader who has not closed it. */
     const fresh = async () => { await resize([1280, 720]); await configure(true); };
-    const beside = ([w, h]) => w >= 860 && h > 440;   // Configure has a side of its own; on a smaller window it is a sheet, opened with its button
     // The room's own controls: on the line along the foot, or in More when the line is short.
     const ROOMLIST = `[...document.querySelectorAll('.r-many,.r-bar-name')].find(b => b.offsetWidth)`, MENU = `document.querySelector('.r-menu')`;
     const foot = (words) => `[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth && b.textContent.trim().startsWith('${words}'))`;
@@ -120,7 +119,7 @@ await lib.run(async () => {
     /** Opens or closes Wrist settings with its button; whether they are as asked. */
     const arm = async (on) => {
       const IS = `!!document.querySelector('.w3-wrist')?.offsetWidth`;
-      if (await ev(IS) !== on) { if (!on && await ev(`!!document.querySelector('.w3-wrist .r-x')?.offsetWidth`)) await press(`document.querySelector('.w3-wrist .r-x')`); else await roomPress('Wrist settings'); }
+      if (await ev(IS) !== on) { if (!on && await ev(`!!document.querySelector('.w3-wrist .r-x')?.offsetWidth`)) await press(`document.querySelector('.w3-wrist .r-x')`); else if (on || await ev(`!!(${foot('Wrist settings')})`)) await roomPress('Wrist settings'); else { await press(foot('More')); await key('Escape'); } }   // under More: opening More closes them already
       const done = await ev(IS) === on; if (!done) reasons.push(`Wrist settings did not ${on ? 'open' : 'close'}`); return done;
     };
     /** Full screen: the watch's own line along the top, thin, with the way out; and none of the site's own. */
@@ -140,9 +139,9 @@ await lib.run(async () => {
           await resize(s);
           if (full) { await canvas(); await key('f'); if (!await until(IS, 'full screen', 4000)) continue; await resize(s); }
           await put();
-          await should(`${s[0]}x${s[1]} ${n}: Configure is ${sold && beside(s) ? '' : 'not '}open to begin with`, `!!${PANELP} === ${sold && beside(s)}`);
+          await should(`${s[0]}x${s[1]} ${n}: Configure is ${sold ? '' : 'not '}open to begin with`, `!!${PANELP} === ${sold}`);
           if (full) await line(n, s);
-          await look(n, s, AREA, { first: '.r-low button,.r-bar button,.wrap button:not(.wo-dots *),.wrap a[href],.r-title button' });
+          await look(n, s, AREA, { first: '.r-low button,.r-bar button,.wrap button:not(.wo-body *),.wrap a[href],.r-title button' });
           for (const m of ['View', 'Strap', 'More']) {
             const b = m === 'View' ? foot('View').replace("startsWith('View')", "startsWith('View ') && !b.matches('.r-main')") : foot(m);
             if (!await ev(`!!(${b})`)) continue;
@@ -157,7 +156,7 @@ await lib.run(async () => {
           await ev('scrollTo({ top: 0, behavior: "instant" })');
           await press(ROOMLIST); await look(`${n} watch list`, s, LIST, { panel: LIST }); if (full) await line(`${n} watch list`, s); await key('Escape');
           await configure(true); await look(`${n} configure`, s, PANELP, { panel: PANELP });
-          await configure(false);
+          await configure(false); await put(); await look(`${n} configure closed`, s, AREA, { first });
         }
       }
       if (part === 'compare') {

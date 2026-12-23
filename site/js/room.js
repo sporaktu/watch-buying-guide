@@ -12,7 +12,8 @@ import { makeList } from './watch-list.js';
 export const ROOM = '(scripting:enabled)';   // a browser too old to know the last part (Safari before 17) keeps the page of style.css, in both files
 const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side']];
 // The room's three shapes, as in room.css. wide: what opens stands at the edges. low, a phone lying down: the same, smaller.
-// upright, a phone or a small tablet: the watch over its name, and what opens is a sheet from the lower edge.
+// upright, a phone or a small tablet: the watch over its name, Configure in the page between the name and the foot line (the
+// dock), and what else opens is a sheet from the lower edge.
 const UPRIGHT = '(max-width:859.98px) and (min-height:440.02px)', LOW = '(max-height:440.01px)';
 const LEAST = 280;   // px: with less than this beside the watch, an open Configure takes the name's place
 
@@ -25,7 +26,7 @@ const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOW
 /**
  * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, act: object }} o
  *        info(): { handle (null while a watch is being built, and then waiting is true), waiting, flat, worn, brand, name, said, hint, ref, made, price: { kind, price } | null,
- *                market: [{ name, range }], sources(): Node[], fail: { words, buttons: [{ label, act }] } | null, configure: true, false or null (none),
+ *                market: [{ name, range }], sources(): Node[], fail: { words, buttons: [{ label, act }] } | null, configure: true, false or null (none), soon (Configure will be open once the watch is built),
  *                straps: [{ id, name }], strap, pinned, share }
  *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), configure(open), pin(), random() }
  * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void }}
@@ -69,7 +70,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const openList = () => {
     if (list.shown) { list.close(); settle(); return; }
     shut();
-    if (upright.matches) { const arm = control('wrist-set'); if (now.configure) act.configure(false); if (arm && arm.open) arm.act(); }   // one sheet at a time
+    if (upright.matches) { const arm = control('wrist-set'); if (arm && arm.open) arm.act(); }   // one sheet at a time
     list.open(); settle();
   };
   for (const b of [many, barName]) b.addEventListener('click', openList);
@@ -82,9 +83,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const viewB = line('view'), viewNow = make('b'); viewB.append(make('span', 'r-lbl', 'View'), ' ', viewNow); viewB.insertAdjacentHTML('beforeend', svg(UP, 14));
   const stops = make('div', 'r-stops'); stops.setAttribute('role', 'group'); stops.setAttribute('aria-label', 'Where you look from'); low.append(stops);
   for (const [id, words] of STOPS) { const b = button('r-t', words); b.dataset.stop = id; b.addEventListener('click', (ev) => { ev.stopPropagation(); stopAt(id); }); stops.append(b); }
+  line('configure').addEventListener('click', () => { shut(); act.configure(!now.configure); });
   // The stage closes Wrist settings at a click outside them: these are not outside.
   line('wrist-set').addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
-  line('configure').addEventListener('click', () => { shut(); act.configure(!now.configure); });
   const strapB = line('strap'); strapB.append('Strap'); strapB.insertAdjacentHTML('beforeend', svg(UP, 14));
   line('pin').addEventListener('click', () => act.pin());
   line('random').addEventListener('click', () => act.random());
@@ -92,7 +93,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   low.append(make('span', 'r-gap'));
   const QUIET = ['turn', 'night', 'compare', 'full'];
   // What gives way when the line is short, in this order: a control goes into More, the four places to look from become a menu, the gaps close.
-  const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'strap', 'configure', 'wrist-set'];
+  const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
   for (const id of QUIET) line(id).addEventListener('click', () => press(id));
   const moreB = line('more'); moreB.append('More'); moreB.insertAdjacentHTML('beforeend', svg(UP, 14));
   const stopNow = () => (now.handle && now.handle.wrist ? now.handle.wrist.stop : '');
@@ -134,15 +135,15 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     });
   }
   for (const b of [viewB, strapB, moreB]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); }
-  viewB.addEventListener('click', () => open(viewB, 'View of the watch', () => (now.worn ? STOPS.map(([id, words]) => ({ words, on: id === stopNow(), act: () => stopAt(id) }))
+  viewB.addEventListener('click', () => open(viewB, now.worn ? 'Where you look from' : 'View of the watch', () => (now.worn ? STOPS.map(([id, words]) => ({ words, on: id === stopNow(), act: () => stopAt(id) }))
     : [...view.options].filter((x) => x.value).map((x) => ({ words: x.textContent, on: x.value === view.value, act: () => act.view(x.value) })))));
   const straps = () => open(strapB, 'Strap of the watch', () => now.straps.map((s) => ({ words: s.name, on: s.id === now.strap, act: () => act.strap(s.id) })));
   strapB.addEventListener('click', straps);
   moreB.addEventListener('click', () => open(moreB, 'More', () => {
     const all = [];
-    if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
     if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => act.configure(!now.configure) });
+    if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
     for (const id of ['zoom-in', 'zoom-out', 'reset', ...QUIET.filter((q) => gone.has(q))]) { const c = control(id); if (c && !(c.id === 'turn' && now.worn)) all.push({ words: c.label, key: c.hint, stay: /^zoom/.test(id), act: () => press(id) }); }
     all.push({ words: now.share, stay: true, mark: 'share-lbl', act: (b) => act.share(b) });
     if (!now.flat) all.push({ words: 'Flat dials', act: () => act.flat() });
@@ -178,7 +179,10 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const hung = (f) => { const h = Math.round(Math.min(f.h * (1 - 2 * HANG), f.w)); return { ...f, y: Math.round(f.y + (f.h - h) / 2), h }; };
   function plan(narrow) {
     const W = innerWidth, H = innerHeight, top = px('--r-top'), foot = px('--r-low'), side = px('--r-side'), m = px('--r-m');
-    if (upright.matches) { const s = sheet(); return { bar: !!s || now.worn || filled, name: !s && !now.worn && !filled, sheet: s, column: W - 2 * m }; }
+    if (upright.matches) {
+      const s = sheet(), d = !s && (now.configure || (now.waiting && now.soon)), name = !s && !now.worn && !filled;
+      return { bar: !name, name, sheet: s, dock: !!d, column: (d && name && W >= 600 ? Math.round(W * 0.46) : W) - 2 * m };
+    }
     const h = H - top - foot, right = now.configure && !(list.shown && W < 1240) ? W - side : W;
     if (now.worn) {   // on a low window Wrist settings has a side of its own, as it would lie over the watch
       const arm = control('wrist-set'), left = list.shown ? side : 0, end = lying.matches && right === W && arm && arm.open ? W - side : right;
@@ -195,19 +199,20 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   /** The sheet that is open on an upright window, or null. */
   function sheet() {
     const arm = control('wrist-set');
-    return menu ? menu.el : list.shown ? list.el : now.configure ? document.getElementById('dialOptsPanel') : now.worn && arm && arm.open ? stage.querySelector('.w3-wrist') : null;
+    return menu ? menu.el : list.shown ? list.el : now.worn && arm && arm.open ? stage.querySelector('.w3-wrist') : null;
   }
+  const panel = () => document.getElementById('dialOptsPanel');
   /** On an upright window the picture is only as high as the watch's own part, so a phone draws no more than it did: from the top
    *  line to the name, and on the wrist to the foot. A sheet moves the watch up in it and leaves its size. */
-  let band = 0;
+  let band = 0, docked = 0;   // docked: Configure's height
   const SWING = 1.14;
   function above(p) {
-    const top = px('--r-top'), foot = innerHeight - px('--r-low');
-    if (now.worn || filled) band = foot - top; else if (p.name) band = title.getBoundingClientRect().top - 8 - top; else if (!band) band = Math.round((foot - top) * 0.7);
+    const top = px('--r-top'), foot = innerHeight - px('--r-low') - (p.dock ? docked : 0);
+    if (now.worn || filled) band = foot - top; else if (p.name) band = Math.min(foot, title.getBoundingClientRect().top - 8) - top; else if (!band) band = Math.round((foot - top) * 0.7);
     band = Math.round(band); stage.style.setProperty('--band', `${band}px`);
     const y = p.bar ? Math.max(0, Math.round(bar.parentElement.getBoundingClientRect().bottom - top)) : 0;
     const end = p.sheet ? Math.min(band, p.sheet.getBoundingClientRect().top - top) : band;
-    const h = Math.max(80, end - y), most = now.worn ? h : Math.min(h, innerWidth / SWING);   // no taller than leaves the turning bracelet inside the window
+    const h = Math.max(80, end - y), most = now.worn ? h : Math.min(h * (1 - 2 * HANG), innerWidth / SWING);   // no taller than leaves the turning bracelet inside the window
     return { x: 0, y: y + Math.round((h - most) / 2), w: innerWidth, h: Math.round(most) };
   }
   /** The name as large as its column and the height allow; a long one goes on to a second and a third line. */
@@ -230,6 +235,11 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     probe.remove(); brandWide = own; title.style.setProperty('--size', `${size}px`); title.style.setProperty('--brand', `${Math.round(own * size)}px`);
     title.dataset.step = own * size + 210 <= column ? 'beside' : 'above';   // Previous, the list and Next: after the maker's name, or over it
   }
+  /** Docked on a phone the name has one line: a long one takes two smaller ones, so that all of it is there to read. */
+  function oneLine() {
+    title.dataset.long = 'no';
+    if (root.dataset.dock && innerWidth < 600 && name.scrollWidth > name.clientWidth) title.dataset.long = 'yes';
+  }
   /** On a low window with a message or prices on two lines, the name gives way until the whole stands under the top line. */
   function lower(from) {
     for (let n = 0; n < 40 && title.getBoundingClientRect().top < from; n++) {
@@ -241,12 +251,20 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (!wide.matches) { at = goal = null; return; }
     let p = plan();
     title.hidden = !p.name;
+    root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = p.sheet ? 'yes' : 'no'; root.dataset.dock = !p.dock ? '' : p.name ? 'name' : 'line';   // before anything is measured
+    if (p.dock) {   // while a watch is being built its panel is away, and its place stays
+      const el = panel(); docked = (el && el.offsetHeight) || docked;
+      root.style.setProperty('--dock', `${docked}px`);
+    }
     if (p.name) {
-      title.style.width = `${Math.round(p.column)}px`; fitName(p.column); lower(upright.matches || p.over ? innerHeight * 0.45 : px('--r-top'));
+      title.style.width = `${Math.round(p.column)}px`; fitName(p.column); oneLine(); lower(upright.matches || p.over ? innerHeight * 0.45 : px('--r-top'));
       if (p.over) p.frame = hung({ ...p.frame, h: title.getBoundingClientRect().top - p.frame.y });
       if (now.configure && !upright.matches && title.getBoundingClientRect().top < px('--r-top')) { p = plan(true); title.hidden = true; }   // too low a window for the name beside Configure
     }
-    root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = p.sheet ? 'yes' : 'no';
+    root.dataset.bar = p.bar ? 'yes' : 'no';
+    // Where the watch's own line is too long for one row, the price goes without its words, and then the name is cut short.
+    bar.dataset.tight = '';
+    if (p.bar) for (const t of ['price', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
     if (upright.matches) p.frame = above(p);
     gone.clear();
     const seen = () => {
@@ -260,7 +278,21 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     };
     seen();
     for (const id of GO) { if (low.scrollWidth <= low.clientWidth) break; if (id === 'gaps' || id === 'stops' || !parts[id].hidden) { gone.add(id); seen(); } }
+    if (gone.delete('gaps')) { seen(); if (low.scrollWidth > low.clientWidth) { gone.add('gaps'); seen(); } }   // what went after them may have left room for them
+    reveal();
     goTo(p.frame);
+  }
+  /** Docked, a choice's row runs sideways: what is chosen is brought into it when another watch or version is on. */
+  let shownAs = '';
+  function reveal() {
+    const p = panel(), key = root.dataset.dock && p ? `${now.name}|${now.ref}|${root.dataset.dock}|${innerWidth}` : '';
+    if (key === shownAs) return;
+    shownAs = key;
+    if (key) for (const set of p.querySelectorAll('.wo-set')) {
+      const on = set.querySelector('[aria-checked="true"]'); if (!on || set.scrollWidth <= set.clientWidth) continue;
+      const a = on.getBoundingClientRect(), b = set.getBoundingClientRect();
+      if (a.left < b.left + 4 || a.right > b.right - 24) set.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+    }
   }
   const same = (a, b) => a && b && ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) < 0.5);
   function goTo(to) {
@@ -297,17 +329,18 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     put(brand, now.brand);
     if (model.textContent !== own) model.replaceChildren(...own.split(' ').flatMap((w, i) => [i ? ' ' : null, make('span', '', w)]).filter(Boolean));   // a word keeps its hyphen's two halves together
     put(many, count().split(' · ')[0] || 'All watches'); many.title = count();
-    put(said, now.said); put(hint, now.hint); put(barWords, now.name);
+    const brief = upright.matches && innerWidth < 600 && now.configure && now.ref;   // the choices right under it say the rest
+    put(said, brief || now.said); put(hint, now.hint); put(barWords, now.name);
     // The name is on this line already, so a caption gives only its reference and what follows; one with nothing but the name, nothing.
     const [, one, rest] = /\bref\. (.+?)(?=, | \(|\. |\.?$)(.*)$/.exec(now.said) || [];
-    barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), ` ${now.made}`] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
+    barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), brief ? '' : ` ${now.made}`] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
     barCost.replaceChildren(...(now.price ? [make('b', '', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`)] : []));
     trouble.hidden = !now.fail; made.hidden = !!now.fail;
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;
     figures.replaceChildren(...(now.price ? [[now.price.kind, now.price.price], ...now.market.filter((m) => m.range).map((m) => [`${m.name}, about`, m.range])] : []).map(([a, b]) => make('div', '', make('dt', '', a), make('dd', '', b))));
     if (told) sources.replaceChildren(...now.sources());
-    put(more, told ? 'Only the prices' : short.matches ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
+    put(more, told ? 'Only the prices' : short.matches || (now.configure && upright.matches && innerWidth < 600) ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
     // the foot
     const w = c.wrist; main.hidden = !w && !now.flat;
     if (w || now.flat) { const want = now.flat ? 'watch' : w.label; if (mainIcon.dataset.is !== want) { mainIcon.dataset.is = want; mainIcon.innerHTML = w && !now.flat ? w.icon : ''; mainIcon.hidden = !mainIcon.innerHTML; } put(mainWord, now.flat ? '3D watch' : w.label); main.title = w ? `${w.title} (${w.hint})` : 'Show a whole watch in 3D, to turn'; }

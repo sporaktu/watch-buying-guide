@@ -1110,7 +1110,7 @@ export async function mount(container, options = {}) {
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to the watch by itself' } },
-      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, skin tone and wedding band', name: 'Wrist settings: arm, size, skin tone and wedding band', act: () => openArm(!armOpen) },
+      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, shirt, wrist size, skin tone and wedding band', name: 'Wrist settings: arm, shirt, size, skin tone and wedding band', act: () => openArm(!armOpen) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
       { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view: back to where it started' },
@@ -2111,7 +2111,7 @@ export async function mount(container, options = {}) {
         const kit = await join('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, ask: {
+          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, ask: {
             stop: (name) => { place(name); if (ready && !raf) redraw(); toldWrist(); },
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook,
@@ -2120,7 +2120,7 @@ export async function mount(container, options = {}) {
           undo.push(() => { worn = false; night.adopt(null); wrist.dispose(); });
         }
       }
-      if (to !== false) await wrist.ready();      // the feminine arm's own file, if that is the one chosen
+      if (to !== false) await wrist.ready();      // the feminine arm's own file and the shirt's, if they are chosen
       if (mine !== wristAsked || disposed) return false;
       if (typeof to === 'number') wrist.resize(to);
       const on = to !== false, was = worn;
@@ -2141,15 +2141,16 @@ export async function mount(container, options = {}) {
       if (ready) toldWrist();
       return true;
     }
-    /** Which arm, its skin tone and wedding band (kit/wrist-look.js): { arm, skin, ring }, any of them. Kept until the wrist is asked for. */
+    /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, ring, shirt, sleeve }, any of them. Kept until the wrist is asked for. */
     function setWristLook(look) {
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
-      const was = wrist.look.arm;
+      const was = wrist.look.arm, aim = wrist.views.far.target;
       if (!wrist.setLook(look)) return;
       const coming = wrist.ready(), put = () => {
         if (disposed) return;
         wrist.fetched();
         if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
+        if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();
         toldWrist();
       };

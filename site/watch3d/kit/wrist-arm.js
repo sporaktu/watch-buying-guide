@@ -415,5 +415,5 @@ export function makeArm(form) {
     }
     return out;
   }
-  return { RING, STUMP, UPPER, skinAt, armMesh, bareFinger, skinMaps, hairs };
+  return { RING, STUMP, UPPER, LAST, skinAt, skinOut, bend, armMesh, bareFinger, skinMaps, hairs };
 }
