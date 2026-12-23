@@ -15,6 +15,8 @@ function ballsAt(h, w, cy) {
 
 const own = size.part(band), CLASP = {
   ...OYSTERLOCK, bandHalf: own.BAND.rowCentre / 2 - 0.04,
+  cover: [OYSTERLOCK.cover[0], 18.55],          // [R] frame 0104: 0.4 to 0.6 longer than the Explorer II's, and past the ends of the last link's outer bars (18.2)
+  endLow: 1.62, wall: 0.48, corner: 0.14,       // [R] same frame: those bars run in under the cover's end; [E] so the end stops just above them, and the walls stand outside the 15.6 wide band
   raise: 0.45,                                  // [R] turning view, frame 0104: the wall of the polished centre is 0.45 to 0.5 tall
   scoop: { half: 4.1, long: 2.3, deep: 1.0 },   // [R] the hollow is nearly as wide as the polished centre, and 2.0 to 2.3 long
 };
