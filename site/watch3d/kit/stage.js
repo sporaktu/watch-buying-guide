@@ -263,10 +263,10 @@ export function freeGroup(group, shared, own) {
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
- *        wrist: true, or the wrist's size in mm (130 to 230), to open on the wrist (see On the wrist, below); wristStop: the
+ *        wrist: true, or the wrist's size in mm (130 to 230; 125 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
  *                stop to open at, 'wearer', 'far', 'above' or 'side'
- *        onWrist: called with { on, mm, stop, skin, ring } when the reader goes in or out of that view, or changes any of them
- *        wristLook: { skin, ring }, the arm's skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left
+ *        onWrist: called with { on, mm, stop, arm, skin, ring } when the reader goes in or out of that view, or changes any of them
+ *        wristLook: { arm, skin, ring }, which arm (m or f), its skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left
  *                out, what this device last had
  *        onCompare: called when the reader presses the Compare button or C, to open the compare view (kit/compare.js). The
  *                button is there only when this is given
@@ -1084,7 +1084,7 @@ export async function mount(container, options = {}) {
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to the watch by itself' } },
-      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Wrist size, skin tone and wedding band', name: 'Wrist settings: size, skin tone and wedding band', act: () => openArm(!armOpen) },
+      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, skin tone and wedding band', name: 'Wrist settings: arm, size, skin tone and wedding band', act: () => openArm(!armOpen) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
       { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view: back to where it started' },
@@ -2068,6 +2068,7 @@ export async function mount(container, options = {}) {
           undo.push(() => { worn = false; night.adopt(null); wrist.dispose(); });
         }
       }
+      if (to !== false) await wrist.ready();      // the feminine arm's own file, if that is the one chosen
       if (mine !== wristAsked || disposed) return false;
       if (typeof to === 'number') wrist.resize(to);
       const on = to !== false, was = worn;
@@ -2088,10 +2089,19 @@ export async function mount(container, options = {}) {
       if (ready) toldWrist();
       return true;
     }
-    /** The arm's skin tone and wedding band (kit/wrist-look.js): { skin, ring }, either or both. Kept until the wrist is asked for. */
+    /** Which arm, its skin tone and wedding band (kit/wrist-look.js): { arm, skin, ring }, any of them. Kept until the wrist is asked for. */
     function setWristLook(look) {
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
-      if (wrist.setLook(look)) { if (worn && ready && !raf) redraw(); toldWrist(); }
+      const was = wrist.look.arm;
+      if (!wrist.setLook(look)) return;
+      const coming = wrist.ready(), put = () => {
+        if (disposed) return;
+        wrist.fetched();
+        if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
+        if (worn && ready && !raf) redraw();
+        toldWrist();
+      };
+      if (coming) coming.then(put); else put();
     }
     function toldWrist() { if (typeof options.onWrist === 'function') options.onWrist({ on: worn, mm: wrist ? wrist.mm : 0, stop: worn ? home.name : '', ...(wrist && wrist.look) }); }
 
