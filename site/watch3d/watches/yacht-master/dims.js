@@ -10,11 +10,12 @@ import { sizeOf } from '../../families/yacht-master/size.js';
 
 const D = {
   // --- mid-case, lugs, crown guards, crown (case.js). Polished all over, lug tops included. ---
-  caseR: 19.6,          // flank at 3 and 9 o'clock, 0.4 inside the bezel's grip; the plan outline is flankX() below
+  caseR: 20.74,         // flank at 3 and 9 o'clock, 0.74 outside the bezel's grip [R, fronts of 126622 and 126621]; the plan outline is flankX() in size.js
+  caseShows: true,      // so the case shows beside the bezel at 9 o'clock
   caseTop: 5.1,         // top of the mid-case; the bezel sits 0.06 above it
   lugGap: 20,           // between the lugs' inner faces, x = +-10
   lugTipY: 23.55,       // lug tip; 47.1 tip to tip
-  lugTipX: 13.2,        // outer corner of the lug at its tip (16.0 at |y| 15)
+  lugTipX: 12.3,        // outer corner of the lug at its tip (15.9 at |y| 15)
   lugRootY: 14.5,       // the lug top starts to fall from the case top here
   lugCrown: 0.22,       // how far the middle of a lug top stands above its two edges: polished, so never flat
   crownZ: 2.8,          // crown axis height; the crown points along +X
@@ -96,5 +97,10 @@ const D = {
   secondsDotR: 7.2,     // centre of the lume disc in its blue ring (1.6 across, lume 1.2)
 };
 
+// The gold case is not the steel one: on Rolex's front of the 126655 it is hidden behind the bezel at 9 o'clock. It keeps the outline it was built with.
+const metals = {
+  everose: { D: { caseR: 19.6, caseShows: false, lugTipX: 13.2 }, case: { FLANK: { soft: 3, fall: 0.1566, power: 1.22 } } },
+};
+
 /** This size, for the part files. over: what it measures over all, which the heights and radii above must add up to. */
-export const size = sizeOf({ D, over: { thick: 11.6, lugToLug: 47.1, across: 40 } });
+export const size = sizeOf({ D, over: { thick: 11.6, lugToLug: 47.1, across: 40 }, metals });

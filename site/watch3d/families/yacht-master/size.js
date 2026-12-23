@@ -6,7 +6,7 @@
 // own() looks up. A part file's default export is a function of the size; part() calls it once for each size, so two sizes can
 // stand side by side.
 
-export function sizeOf({ D, over, ...tables }) {
+export function sizeOf({ D, over, metals = {}, ...tables }) {
   /**
    * A measured figure or table of a part file: the size's own where its watch gives one (tables[part][name]), else the 40's, which
    * stands in the part file beside the note of where it was read. A table given in part keeps the rest of the 40's.
@@ -22,7 +22,8 @@ export function sizeOf({ D, over, ...tables }) {
 
   const LUG_POWER = own('case', 'LUG_POWER', 1.7);
   const UNDER = own('case', 'UNDER', { from: 15, drop: 1.5 });              // the underside of a lug, see lugUnder()
-  const FLANK = own('case', 'FLANK', { soft: 3, fall: 0.1566, power: 1.22 });   // the case's outer edge from above, see flankX()
+  // The case's outer edge from above, see flankX(). Read off Rolex's fronts of the 126622 and the 126621, left side, to 0.03 mm.
+  const FLANK = own('case', 'FLANK', { round: 21.4, from: 22.22, slope: 0.4229, eased: 20 });
 
   /** Height of the edges of a lug top, and of the case top it continues, at a distance |y| from the centre. */
   function lugTop(y) {
@@ -52,10 +53,16 @@ export function sizeOf({ D, over, ...tables }) {
   }
 
   /**
-   * Outer edge of the case seen from above, without the crown guards, as a positive x at y: 19.6 at 3 and 9 o'clock,
-   * 16.8 at |y| 13.3, 15.1 at 19 and 13.3 at the tip, before the tip's corner is rounded. Smooth everywhere.
+   * Outer edge of the case seen from above, without the crown guards, as a positive x at y: 20.74 at 3 and 9 o'clock,
+   * 18.2 at |y| 10, 15.4 at 16 and 12.3 at the tip, before the tip's corner is rounded. It leaves 9 o'clock round (`round` is the
+   * radius) and by |y| `eased` has become the lug's straight side (`from` - `slope` |y|). Smooth everywhere. A table with `soft` is the
+   * older curve, which has no straight side; the sizes and metals whose bezel hides the case at 9 o'clock keep it.
    */
   function flankX(y) {
+    if (!FLANK.soft) {
+      const a = Math.abs(y), t = Math.min(1, a / FLANK.eased), k = t * t * t * (10 - 15 * t + 6 * t * t);
+      return (D.caseR - a * a / (2 * FLANK.round)) * (1 - k) + (FLANK.from - FLANK.slope * a) * k;
+    }
     const s = Math.hypot(y, FLANK.soft) - FLANK.soft;
     return D.caseR - FLANK.fall * Math.pow(s, FLANK.power);
   }
@@ -74,7 +81,7 @@ export function sizeOf({ D, over, ...tables }) {
     need(Math.abs(2 * D.lugTipY - over.lugToLug) < 0.05, `lug to lug is not ${over.lugToLug}`);
     need(Math.abs(2 * D.gripR - over.across) < 0.01, `the bezel is not ${over.across} across`);
     need(D.bezelZ0 > D.caseTop + 0.02, 'the bezel does not clear the case top');
-    need(D.caseR < D.gripR, 'the case flank stands outside the bezel');
+    need(D.caseR < D.gripR || D.caseShows, 'the case flank stands outside the bezel');
     need(D.crownZ + D.crownR < D.bezelZ0 || D.crownX0 >= D.gripR + 0.2, 'the crown reaches the bezel');
     need(D.guardInnerY - D.crownR >= 0.15, 'under 0.15 mm of air between the crown and its guards');
     need(D.gripValleyR < D.gripR && D.rimR1 < D.gripValleyR + 1e-9, 'the scallops cut into the rim');
@@ -101,6 +108,14 @@ export function sizeOf({ D, over, ...tables }) {
   const made = new Map();
   /** The part file made for this size: make is its default export. */
   const part = (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); };
-  const size = { D, over, own, lugTop, lugSlope, underLugTop, lugUnder, flankX, groundZ, checkDims, part };
+  const cased = new Map();
+  /** This size as its case is in one metal: metals[metal] = { D, case } gives what that case measures otherwise. The size itself where it gives nothing. */
+  function inMetal(metal) {
+    const m = metals[metal];
+    if (!m) return size;
+    if (!cased.has(metal)) cased.set(metal, sizeOf({ D: { ...D, ...m.D }, over, ...tables, case: { ...tables.case, ...m.case } }));
+    return cased.get(metal);
+  }
+  const size = { D, over, own, lugTop, lugSlope, underLugTop, lugUnder, flankX, groundZ, checkDims, part, inMetal };
   return size;
 }
