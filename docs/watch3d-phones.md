@@ -17,6 +17,9 @@ sideways. On a tablet it stands beside the name. Closed, it stays closed for the
 sheets from the lower edge, one at a time, at most 60 % of the height, and the watch is framed above the one that is open.
 A phone lying down, up to 440 px high, has the desktop's room, smaller, with Configure at the right edge.
 
+- The watch picker is one box: Previous, the button that opens the list, Next. Over the large name it says "Choose a watch", with how
+  many there are beside it, or in it where there is no room beside. With Configure in the page on an upright phone, on a phone lying
+  down or in another window too low for the large name, and in the watch's own line along the top, the name itself stands in the box, a long one on two smaller lines.
 - Configure comes before Wrist settings along the foot. Where one of them has to go into More, it is Wrist settings.
 - Upright, the 3D canvas is as wide as the window and only as high as the watch's own part; the rest of the room is one flat
   colour. With the canvas as large as the window, a phone would draw 40 MB of it in place of 24. Measured on 22 December 2026

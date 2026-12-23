@@ -1,5 +1,15 @@
 [
  {
+  "id": 220,
+  "date": "2026-12-23",
+  "title": "Choosing another watch is easier to see",
+  "notes": [
+   "The small grey \"62 watches\" is now a box with Previous, Choose a watch and Next. The middle opens the list of all the watches.",
+   "On a phone with Configure open, the watch's name stands in that box: press it to choose another. It is the same in the line along the top, on the wrist and in full screen.",
+   "On a phone lying down, Wrist settings scrolls, so the scene and the arm can be reached again."
+  ]
+ },
+ {
   "id": 219,
   "date": "2026-12-23",
   "title": "Hold the watch in your hand",
