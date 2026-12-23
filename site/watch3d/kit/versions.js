@@ -7,6 +7,7 @@
 //   fixed    [[name, load, fn], ...]: the parts that never change. load() imports the part file, whose default export is a function of
 //            the size that returns { [fn] }. Spell the loaders out, so that the browser resolves each address itself.
 //   units    { name: { key(model), parts(model) } }: parts(model) is such a list; the unit is built again when key(model) changes
+//            the hands are a unit of their own: watch3d/flat.js takes their pictures by hiding every other group of the watch
 //   dress    ({ M, renderer }) => { ...what every part is handed besides the usual, keep: [materials and sets of them that outlive a
 //            unit], dispose() }
 //
