@@ -6,7 +6,8 @@
 //     axes: [{ id: 'bezel', name: 'Bezel', choices: [{ id: 'smooth', name: 'Smooth', swatch?: '#rrggbb' }, ...] }, ...],
 //                      the axes in the order the picker shows them; the first ones are the ones kept when a choice forces a change
 //     models: [{ ref: '126300-0005', bezel: 'smooth', bracelet: 'oyster', ... }, ...],
-//                      every version that is really sold, the default one first: a value for each axis, and its reference.
+//                      every version that is really sold, the default one first: a value for each axis, and its reference;
+//                      was: 'fabric', what addresses called it before the watch had options (the id of a strap), still found
 //                      gone: true on one the maker no longer sells, kept because the watch was built as it
 //   }
 // Only what is in models can be shown. A choice that is not sold with the rest moves to the sold version nearest to it.
@@ -36,6 +37,11 @@ export function readOptions({ axes, models }) {
     if (seen.has(key)) throw new Error(`${m.ref} and ${seen.get(key)} are the same choices`);
     seen.set(key, m.ref);
   }
+  for (const m of models) {
+    if (m.was == null) continue;
+    if (byRef.has(plain(m.was))) throw new Error(`${m.ref}: "${m.was}" is another version's name already`);
+    byRef.set(plain(m.was), m);
+  }
   for (const a of axes) for (const c of a.choices) if (!models.some((m) => m[a.id] === c.id)) throw new Error(`nothing is sold with ${a.id} "${c.id}"`);
 
   /** The model to show when `axis` is set to `value` on the model `from`: the one that keeps most of the rest, earlier axes first,
@@ -56,7 +62,7 @@ export function readOptions({ axes, models }) {
     first: models[0],
     /** The model the watch opens with; a family's table (kit/family.js) has one for each size. */
     firstOf: () => models[0],
-    /** The model with that reference, or null. */
+    /** The model with that reference, or with that older name (was), or null. */
     model: (ref) => byRef.get(plain(ref)) || null,
     choose,
     /** The axes, other than the one just set, on which the two models differ. */
