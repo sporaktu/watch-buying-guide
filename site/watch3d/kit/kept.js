@@ -79,12 +79,11 @@ export async function kept(watch, name, given, draw) {
   // Packed and written once the page is at rest, one at a time, each let go as soon as it is packed.
   const todo = [...list];
   writing = writing.then(idle).then(async () => {
-    const packed = [];
     while (todo.length) {
       const p = todo.shift(), canvas = !p.data, w = p.width, h = p.height, data = canvas ? p.getContext('2d').getImageData(0, 0, w, h).data : p.data.slice();
-      packed.push({ canvas, w, h, type: data.constructor.name, ...await ask({ do: 'pack', data }, [data.buffer]).last });
+      await ask({ do: 'pack', key, picture: { canvas, w, h, data } }, [data.buffer]).last;
     }
-    await ask({ do: 'write', key, name: id, list: packed }).last;
+    await ask({ do: 'write', key, name: id }).last;
   }).catch((err) => console.warn(`${id}: not kept for the next visit.`, err));
   return list;
 }
