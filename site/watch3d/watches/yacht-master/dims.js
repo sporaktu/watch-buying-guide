@@ -15,7 +15,7 @@ const D = {
   caseTop: 5.1,         // top of the mid-case; the bezel sits 0.06 above it
   lugGap: 20,           // between the lugs' inner faces, x = +-10
   lugTipY: 23.55,       // lug tip; 47.1 tip to tip
-  lugTipX: 12.3,        // outer corner of the lug at its tip (15.9 at |y| 15)
+  lugTipX: 12.4,        // outer corner of the lug at its tip (15.9 at |y| 15)
   lugRootY: 14.5,       // the lug top starts to fall from the case top here
   lugCrown: 0.22,       // how far the middle of a lug top stands above its two edges: polished, so never flat
   crownZ: 2.8,          // crown axis height; the crown points along +X

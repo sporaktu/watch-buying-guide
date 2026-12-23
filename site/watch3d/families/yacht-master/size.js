@@ -23,7 +23,7 @@ export function sizeOf({ D, over, metals = {}, ...tables }) {
   const LUG_POWER = own('case', 'LUG_POWER', 1.7);
   const UNDER = own('case', 'UNDER', { from: 15, drop: 1.5 });              // the underside of a lug, see lugUnder()
   // The case's outer edge from above, see flankX(). Read off Rolex's fronts of the 126622 and the 126621, left side, to 0.03 mm.
-  const FLANK = own('case', 'FLANK', { round: 21.4, from: 22.22, slope: 0.4229, eased: 20 });
+  const FLANK = own('case', 'FLANK', { round: 39.67, side: 3.557, slope: 0.6629, ease: 0.00694, blend: 1.2 });
 
   /** Height of the edges of a lug top, and of the case top it continues, at a distance |y| from the centre. */
   function lugTop(y) {
@@ -53,15 +53,18 @@ export function sizeOf({ D, over, metals = {}, ...tables }) {
   }
 
   /**
-   * Outer edge of the case seen from above, without the crown guards, as a positive x at y: 20.74 at 3 and 9 o'clock,
-   * 18.2 at |y| 10, 15.4 at 16 and 12.3 at the tip, before the tip's corner is rounded. It leaves 9 o'clock round (`round` is the
-   * radius) and by |y| `eased` has become the lug's straight side (`from` - `slope` |y|). Smooth everywhere. A table with `soft` is the
-   * older curve, which has no straight side; the sizes and metals whose bezel hides the case at 9 o'clock keep it.
+   * Outer edge of the case seen from above, without the crown guards, as a positive x at y: `caseR` at 3 and 9 o'clock,
+   * 18.2 at |y| 10, 15.4 at 16 and 12.4 at the tip, before the tip's corner is rounded. It is the smooth minimum of two curves: a
+   * round case (`round` is its radius) and a lug side that starts `side` further out, falls by `slope` and eases off by `ease`.
+   * `blend` is how sharply the one takes over from the other. Fitted to Rolex's fronts; its slope is steepest at |y| 11 and then only
+   * eases, because polished steel shows any swing as a pinched reflection. A table with `soft` is the older curve; the sizes and
+   * metals whose bezel hides the case at 9 o'clock keep it.
    */
   function flankX(y) {
     if (!FLANK.soft) {
-      const a = Math.abs(y), t = Math.min(1, a / FLANK.eased), k = t * t * t * (10 - 15 * t + 6 * t * t);
-      return (D.caseR - a * a / (2 * FLANK.round)) * (1 - k) + (FLANK.from - FLANK.slope * a) * k;
+      const a = Math.abs(y), k = FLANK.blend;
+      const fall = (b) => Math.log(Math.exp(k * b * b / (2 * FLANK.round)) + Math.exp(-k * (FLANK.side - FLANK.slope * b + FLANK.ease * b * b))) / k;
+      return D.caseR - fall(a) + fall(0);
     }
     const s = Math.hypot(y, FLANK.soft) - FLANK.soft;
     return D.caseR - FLANK.fall * Math.pow(s, FLANK.power);

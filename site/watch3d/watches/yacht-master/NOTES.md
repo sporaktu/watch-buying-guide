@@ -62,7 +62,7 @@ else is white. The rehaut's engraving and its serial number at 6 are the first b
 
 The first build's steel case was 19.6 mm from the middle to the flank at 9 o'clock, so the bezel hid it. Rolex's fronts of the 126622 and the 126621 (one outline, to the
 pixel) show 0.7 mm of case outside the bezel there. The bezel was right, the case too narrow, and its lugs up to 0.8 mm too wide a side. The outline
-now follows Rolex's, left side, to 0.03 mm (`flankX()` in `families/yacht-master/size.js`); the lug's end has a crisp corner and runs back 0.22 mm to it; the
+now follows Rolex's, left side, to 0.02 mm on average and 0.04 at most (`flankX()` in `families/yacht-master/size.js`); the lug's end has a crisp corner and runs back 0.22 mm to it; the
 flank's top edge is 0.42 inside the outline, not 0.7, for the band Rolex's picture shows beside the polished top.
 
 - The gold 126655 is another case: on Rolex's front its bezel hides it. It keeps the outline it was built with, as `metals` in `dims.js`.
