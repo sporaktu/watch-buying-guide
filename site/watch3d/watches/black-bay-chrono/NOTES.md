@@ -1,4 +1,54 @@
-# Black Bay Chrono "Flamingo Blue", ref. M79360N-0024: notes on the 3D model
+# Black Bay Chrono 41: notes on the 3D model
+
+Thirteen versions since 2026-12-22 (`models.js`), all on one head. This first part is about them; from "The first version" on, the
+notes are those of the watch as it was first built, and still hold for it unless this part says otherwise.
+
+## The versions
+
+| References | Case | Dial | Band |
+| --- | --- | --- | --- |
+| M79360N-0024 (opens first), -0013, -0014, -0019, M79360B-0002 | steel | turquoise, black, white, pink, blue | five-link, T-fit |
+| M79360N-0011, -0012 | steel | black, white | riveted, T-fit |
+| M79363N-0001, -0007 | steel and gold | black, champagne | riveted, gold middle row |
+| M79363N-0003, -0006 | steel and gold | black, champagne | black fabric |
+| M79363N-0002, -0008 | steel and gold | black, champagne | brown leather with a pad |
+
+- **What a change of version rebuilds:** `index.js` has three units, the face (dial, hands), the ring (bezel) and the band. Case, back,
+  crystal, crown and pushers stay. The crown and pushers only change metal, because the stage holds on to them as what the reader presses.
+- **The stopwatch belongs to `index.js`,** not to the hands, so it runs on through a change of version.
+- **Dials** are rows of one table, `DIALS` in `finish.js`. Colours are medians of Tudor's front pictures, put through `seen()`, which
+  gives the paint that shows as that colour under the stage's light. The print and the track lie in the same place on all thirteen fronts.
+- **Gold** is the family's curve in `families/tudor/gold.js`, shared with the Black Bay One 41.
+- **The turquoise dial** keeps every value it had. Its meshes are the same to the vertex and nine pictures were the same to one level.
+
+## The bands
+
+- **Riveted** (`rivet-band.js`, `rivet-bracelet.js`, on `families/tudor/rivet-link.js`): 7 and 6 links in steel, 6 and 6 with the gold
+  middle row. Pitch 10.4 mm. The steel one has the shared T-fit clasp. The gold one has the older clasp in Tudor's band pictures: a plain
+  brushed cover with a pointed end and a flip lock with TUDOR.
+- **Black fabric** (`fabric.js`): the family's fabric strap with its own row of cloth and a longer frame.
+- **Brown leather** (`bund.js`): nap leather with cream stitches, a shaped pad under the case, a strip across each end of the pad that the
+  strap runs under, two keepers, a pointed tail, and the family's folding clasp. The loop is the family's `hybrid-line.js` turned half
+  round, because here the short piece with the clasp hangs at 12.
+
+## Estimates in the versions
+
+- **The pad's thickness, 2.0 mm, and everything about its underside.** No picture shows it from beneath or from the side. Its outline is
+  measured from the upright picture of 79363N-0002. The strap's thickness (3.2 to 2.3 mm) is an estimate too.
+- The cross strips' thickness (1.1 mm) and how they rise beside the strap.
+- The older gold clasp's heights, its sides and its inside.
+- The rivets' and links' thickness, and the inside of every folding clasp.
+- Under Tudor's lens the case measures 47.4 mm from lug tip to lug tip and here it is 50. What lies beyond the lugs is therefore 1.3 mm
+  further from the middle here than in the picture.
+
+## Known faults in the versions
+
+- The clasps do not open, and the T-fit does not slide.
+- The leather is one repeating picture of 24 mm. It has no creases or wear.
+- The rehaut of the pale dials mirrors them from the front, where Tudor shows it as bright steel (as on the first version).
+- On a wrist the middle of the pad stays flat: only its two ends bend round.
+
+## The first version, M79360N-0024 "Flamingo Blue"
 
 The Fable 5.2 build, on branch `sporaktu/bbchrono-fable`. Built on 2026-12-10, started 17:32 EST. Research and
 every source: `research/watch3d/black-bay-chrono-m79360n-0024.md`.
