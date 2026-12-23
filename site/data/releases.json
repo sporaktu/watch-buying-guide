@@ -10,6 +10,37 @@
   ]
  },
  {
+  "id": 172,
+  "date": "2026-12-22",
+  "title": "The 3D watch gets over a failed download by itself",
+  "notes": [
+   "When a file of the 3D watch does not arrive, or an old one comes while the site is being updated, it is now asked for again a few times before the page gives up (code W5).",
+   "If the site has moved on to a new version meanwhile, the page loads itself again, once."
+  ]
+ },
+ {
+  "id": 168,
+  "date": "2026-12-22",
+  "title": "The lists load more as you scroll",
+  "notes": [
+   "The picks and the brand list add more by themselves as you near the end, with no button to press.",
+   "Reload, or come back from another page, and the list is as long as it was and in the same place.",
+   "The notes that were under each list are now at the top of its page."
+  ]
+ },
+ {
+  "id": 157,
+  "date": "2026-12-22",
+  "title": "A new 3D watch: the Brew Metric",
+  "notes": [
+   "The Brew Metric Retro Dial in full 3D: a 36 mm steel chronograph with a rounded-square case and a black dial, designed around espresso machines. It costs $475.",
+   "The yellow part of the teal ring marks 25 to 35 seconds, the time a good espresso shot takes. Press the upper button to start and stop the stopwatch, and the lower one to set it back to zero.",
+   "Look for the coffee bean: there is one on the dial, the crown, the clasp and the back, where it sits on a drip tray.",
+   "Open Configure to wear the other one: the brushed Steel Dial with blue stopwatch hands, also $475.",
+   "It is in the watch list and comes up in the random choice."
+  ]
+ },
+ {
   "id": 161,
   "date": "2026-12-22",
   "title": "A new 3D watch: the Tissot PRX 40 Quartz",
