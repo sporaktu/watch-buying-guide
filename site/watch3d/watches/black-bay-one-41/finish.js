@@ -1,17 +1,7 @@
-// The Black Bay One's own colours and what glows at night. The steel is the kit's, unchanged: M.polished for the bezel's
-// slope, the flanks, the lug bevels, the crown and rows 2 to 4; M.brushed for the lug tops and rows 1 and 5. What is yellow gold
-// on a version is the same steel turned gold by the Datejust's own function (families/datejust/finish.js), with Tudor's curve (families/tudor/gold.js). Sources in
-// research/watch3d/black-bay-one-41.md: [R] sampled from Tudor's launch photographs, [S] from the sibling's.
-
-import { YELLOW } from '../../families/tudor/gold.js';
+// The Black Bay One's own colours and what glows at night. Its steel and its gold are in steel.js. Sources in
+// research/watch3d/black-bay-one-41.md: [R] sampled from Tudor's pictures, [S] from the sibling's.
 
 export const COL = {
-  // The dial is a blue sunray: navy in shade, royal blue where the rays catch the light. Tudor's launch photograph 7 reads
-  // 37 43 77 in shade, 54 67 112 between and 92 118 169 in the bright wedge. (The dealers' copy of the front picture reads
-  // teal, 4 49 70: it has lost its colour profile and its red is cut off at 0, so it is not a colour source.)
-  dialShade: [37, 43, 77],   // [R] targets on screen, straight on, 10% a channel
-  dialMid: [54, 67, 112],
-  dialBright: [92, 118, 169],
   print: '#eef0f4',          // [R] white print with a faint silver sheen
   lume: '#eeefee',           // [R] 222 221 225 in a dim photograph, 225 226 225 on the front picture: neutral white
   night: '#55edb0',          // [S] green, 126 229 195 at the exposed core of the sibling's glow; Tudor's own Ranger lume picture is the same mint
@@ -23,13 +13,14 @@ export const CRYSTAL = { outer: 0.12, inner: 0.05, capOuter: 0.1, capInner: 0.04
 
 // The dials, a row each. shade and bright: the sunray's two ends; hot: the flare no ray goes past; ink: the print; wall and wallInk: the
 // rehaut and the marks mirrored in it; grain: how much the strokes of the brushing show; gilt: hands and marker frames are yellow gold;
-// cream: so is the lume's tint. All as the screen shows them. The blue is from photograph 7 (above). The others are [R] from Tudor's front
-// pictures (18.9 px a mm, 5th to 95th percentile of the plate between the markers), hot [E]. The two dark ones are a trace warmer than
+// cream: so is the lume's tint. All as the screen shows them, [R] from Tudor's front
+// pictures (18.9 px a mm, 5th to 95th percentile of the plate between the markers), hot [E]. The blue's middle there is 12 33 53, a navy; Tudor's
+// beauty shot has 23 43 75. (Launch photograph 7, 37 43 77 to 92 118 169, is the odd one out: this dial followed it at first and was too royal.) The two dark ones are a trace warmer than
 // measured, because the crystal lays a cool veil of about 4 to 8 over them. A dark dial's wall is set as far under
 // the picture's as the blue's is; a pale dial's is the picture's own.
 const GILT = [230, 196, 126], BLACK = [22, 22, 22];
 export const DIALS = {
-  blue: { shade: COL.dialShade, bright: COL.dialBright, hot: [150, 180, 208], ink: [234, 236, 242], wall: [27, 29, 35], wallInk: [84, 88, 98], grain: 1 },
+  blue: { shade: [6, 21, 39], bright: [46, 72, 103], hot: [98, 128, 162], ink: [234, 236, 242], wall: [27, 29, 35], wallInk: [84, 88, 98], grain: 1 },
   anthracite: { shade: [22, 19, 14], bright: [79, 75, 68], hot: [122, 120, 114], ink: GILT, wall: [38, 35, 31], wallInk: [98, 86, 62], grain: 1, gilt: true, cream: true },
   'light-champagne': { shade: [141, 136, 110], bright: [219, 215, 193], hot: [246, 243, 228], ink: BLACK, wall: [100, 97, 88], wallInk: [46, 45, 42], grain: 0.5 },
   black: { shade: [5, 3, 1], bright: [32, 29, 26], hot: [94, 95, 97], ink: GILT, wall: [38, 33, 27], wallInk: [98, 86, 62], grain: 1, gilt: true, cream: true },
@@ -39,18 +30,13 @@ export const DIALS = {
 
 const CREAM = '#f7f4da';           // [R] 244 242 215 beside the white lume's 232 232 232 on the fronts
 
-/** What some versions have and the others do not, made when a version first asks and then shared by its parts: gold(), cream(). */
+/** The lume's cream tint, made when a version first asks and then shared by its parts: cream(). */
 export function makeExtras(M, keep) {
-  let gold = null, cream = null;
-  const made = [], own = (m) => { made.push(m); keep(m); return m; };
+  let cream = null;
   return {
-    /** M.polished and M.polishedAO in yellow gold. */
-    gold: () => (gold ||= import('../../families/datejust/finish.js').then(({ twin, golden }) => ({
-      polished: own(golden(twin(M.polished), 'yellow', null, YELLOW)), polishedAO: own(golden(twin(M.polishedAO), 'yellow', null, YELLOW)),
-    }))),
     /** The cream lume: glows as the white does. */
-    cream: () => { if (!cream) { cream = own(M.lume.clone()); cream.color.set(CREAM); } return cream; },
-    dispose() { for (const m of made) m.dispose(); },
+    cream: () => { if (!cream) { cream = M.lume.clone(); keep(cream); cream.color.set(CREAM); } return cream; },
+    dispose() { if (cream) cream.dispose(); },
   };
 }
 
