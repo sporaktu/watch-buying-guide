@@ -14,6 +14,7 @@ import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
 import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
+import { expect } from './kept.js';
 import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
 export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
 
@@ -480,6 +481,7 @@ export function freeGroup(group, shared, own) {
  */
 export async function mount(container, options = {}) {
   if (typeof options.watch !== 'string' || !/^[a-z0-9-]+$/.test(options.watch)) throw new Error('mount needs a watch id');
+  expect(options.watch);
   const reducedMotion = !!options.reducedMotion;
   const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
   const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
@@ -1095,6 +1097,12 @@ export async function mount(container, options = {}) {
     syncKeys = () => { for (const b of tiles) b.sync(); };
     // Under the stage the row takes room of its own, which the page leaves by this property (style.css).
     const leaveRoom = () => { if (!full.on && ui.offsetHeight) container.style.setProperty('--w3-bar', `${ui.offsetHeight + 16}px`); };
+    // The side panel scrolls in itself (.tall) when its rows need more height than the screen has; the wrist's rows come and go.
+    const fitTall = () => {
+      const at = ui.scrollTop;
+      ui.classList.remove('tall');
+      if (ui.classList.contains('side') && !ui.classList.contains('choosing') && ui.offsetHeight > height - 16) { ui.classList.add('tall'); ui.scrollTop = at; }
+    };
     if (full.able) {
       // The named views, shown only in full screen, where the page's own list is out of reach.
       const more = make('div', 'w3-more');
@@ -1274,13 +1282,14 @@ export async function mount(container, options = {}) {
         if (!full.on) closeWatches();
         syncKeys(); syncStraps(); syncPrice(); nameShare();
         syncOptions(true);
+        fitTall();
         leaveRoom();
         if (reframe() && ready && !raf && !disposed) redraw();
       };
       syncFull();
     }
     const barSize = new ResizeObserver(() => {
-      leaveRoom();
+      leaveRoom(); fitTall();
       if (full.on && ready && !disposed && reframe() && !raf) redraw();
     });
     barSize.observe(ui);
@@ -1777,6 +1786,7 @@ export async function mount(container, options = {}) {
     async function load(id, ticket, strap, model, keep) {
       if (disposed) throw new Error('The 3D watch has been disposed');
       if (ticket !== latest) return;
+      expect(id);
       stop();
       unload();
       const mod = await bring(`../watches/${id}/index.js`);
