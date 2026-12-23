@@ -205,6 +205,18 @@ time. The last merge after it only added two other watches.
 | Flat dial | clean console |
 | `node tools/embeds.mjs --check`, data check, syntax | pass |
 
+After the new steel and the navy dial (22 December 2026, the same evening):
+
+| Check | Result |
+|---|---|
+| All twelve versions, display case and classic light | no warnings; every one reads as steel, or steel and gold, by eye |
+| Dial and hands against main, all twelve from the front | equal to within 1 of 255, but for the plate of the two blue ones and 0.02 % of single edge pixels beside it |
+| Levels, before and after, display case / classic light | polished flank, lower half 21 to 165 / 36 to 211; its upper half 128 to 193 / 251 to 215; satin link top 152 to 188 / 101 to 171; lug top 214 to 212 / 223 to 208 |
+| Bezel's slope from the front, classic light | median 182; Tudor's front picture 182, its upright one 202 |
+| A version reached by switching in the display case | the same picture as a fresh load (a few single pixels on the gold) |
+| Night | the lume is unchanged; the polished steel is a little dimmer than before (90th percentile 25 of 255, was 30) |
+| Wrist at 160, 193 and 215 mm | no warnings; the steel mirrors the wrist's room, not its own |
+
 Close-up cameras: dial, text, hub, snow (the snowflake), crown, lug, endlink, side3 (the links from the side), clasp-top, back2.
 
 ## Not checked
