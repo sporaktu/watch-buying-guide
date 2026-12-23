@@ -44,6 +44,9 @@ export const CLASP = {
   lipY: [-15.72, -13.04],
   pinHead: [-4.9, 2.75],        // the blade's pin through the walls: y, and height before the bow
 };
+// [R] the gold shield on the closed clasp of the 79683 (Tudor's bracelet picture): how far inside the cut outline it ends, how proud it stands,
+// its bevel, how much smaller its fields are than the printed shield's (in shield heights), and how deep they are let in; heights [E]
+const SHIELD = { in: 0.05, high: 0.07, bevel: 0.05, fields: -0.02, sink: 0.05, clear: 0.3 };
 const C = CLASP, PIN = BAND.head, W = C.half, Q = Math.PI / 2;
 const bow = (y) => (y - C.bowY) ** 2 / (2 * C.bowR);
 
@@ -290,11 +293,12 @@ function body(y0, y1, { solid = false, under = C.roof, dip = () => 0, lift = () 
 
 // ---------------------------------------------------------------------------------------------------------------
 
-export async function buildClasp({ M, report } = {}) {
+/** gold: the gold metals of finish.js. The catch then carries a gold shield. */
+export async function buildClasp({ M, gold, report } = {}) {
   const group = new THREE.Group();
   group.name = 'clasp';
   const { L } = solveBand(), pin = L.pins[BAND.segments], rows = rowsAt(BAND.widthClasp), warn = [];
-  const made = { satin: [], polished: [] }, casts = [];   // casts: plain solids inside the parts, which throw the clasp's shadow for them
+  const made = { satin: [], polished: [], ...(gold && { gold: [] }) }, casts = [];   // casts: plain solids inside the parts, which throw the clasp's shadow for them
   torn.length = 0;
   const isBowed = (x, y, o) => [x, y, o - bow(y)];
   /** Take geometries in: finish, grey, grain, and the map that lays them in place. */
@@ -372,6 +376,15 @@ export async function buildClasp({ M, report } = {}) {
   add('satin', [cut.back], { grey: 0.2 });
   add('satin', cut.floor[0], { grey: 0.12 });
   add('satin', cut.floor.slice(1), { grey: 0.5, fine: 6 });   // blasted, not brushed: grain too fine to see
+  // On steel and gold the shield is a piece of gold laid over the cut one: its outline a line's width in, its three fields let into it.
+  if (gold) {
+    // no points beside a sharp corner, where the bevel would make the outline cross itself
+    const bend = S.outer.map((p, i, all) => { const o = all[(i + all.length - 1) % all.length], q = all[(i + 1) % all.length], t = Math.atan2(q[1] - p[1], q[0] - p[0]) - Math.atan2(p[1] - o[1], p[0] - o[0]); return Math.abs(Math.atan2(Math.sin(t), Math.cos(t))); });
+    const sharp = S.outer.filter((_, i) => bend[i] > 0.6), body = S.outer.filter((p) => sharp.every((c) => c === p || Math.hypot(p[0] - c[0], p[1] - c[1]) > SHIELD.clear));
+    const lay = plate(flip(insetPoly(ccw(body), SHIELD.in)), plateTop - 0.05, plateTop + SHIELD.high, { bevel: SHIELD.bevel, cuts: shield(h, 0, 0, SHIELD.fields).holes.map(flip), sink: SHIELD.sink });
+    add('gold', [lay.face, lay.rim]);
+    add('gold', lay.floor, { grey: 0.7 });       // or the fields could not be told from the lines
+  }
   // the strip in the cover's pocket, with a notch round the point
   const gap = 0.62, notch = tip.map(([x, y], i) => { const a = tip[Math.max(0, i - 1)], b = tip[Math.min(tip.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x - (b[1] - a[1]) / l * -gap, y + (b[0] - a[0]) / l * -gap]; }).filter((p) => p[1] > C.stripY[0] + 0.02);
   const strip = plate(roundPoly([[P, C.stripY[0], 0.12], [P, C.stripY[1], 0.12], [-P, C.stripY[1], 0.12], [-P, C.stripY[0], 0.12], [Math.min(...notch.map((p) => p[0])), C.stripY[0]], ...notch.slice().sort((a, b) => a[0] - b[0]), [Math.max(...notch.map((p) => p[0])), C.stripY[0]]], 0, 4), C.pocket - 0.12, C.top - 0.05, { bevel: 0.035, dome: 0.015, soft: true });
@@ -488,7 +501,7 @@ export async function buildClasp({ M, report } = {}) {
   if (oMax > 5.7 || oMin < -3.6) warn.push(`it reaches from ${oMin.toFixed(2)} to ${oMax.toFixed(2)} about the pins' line, outside -3.6 to 5.7`);
 
   // --- into the watch's frame ---
-  const plain = new THREE.MeshBasicMaterial(), mats = { satin: (M && M.brushedAO) || plain, polished: (M && M.polishedAO) || plain };
+  const plain = new THREE.MeshBasicMaterial(), mats = { satin: (M && M.brushedAO) || plain, polished: (M && M.polishedAO) || plain, gold: gold && gold.polishedAO };
   const place = (g) => g.rotateY(Math.PI).translate(0, 0, pin[1]);
   for (const [finish, geos] of Object.entries(made)) {
     const m = new THREE.Mesh(place(merge(geos.map(tidy))), mats[finish]);
