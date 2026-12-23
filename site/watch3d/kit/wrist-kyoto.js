@@ -27,7 +27,7 @@ export const LIGHT = {
   rim: { dir: [0.3, -0.42, 0.72], share: 0.5, color: 0xffe4c8 },
   back: { dir: [0.75, 0.1, -0.12], share: 0.3, color: 0xffcf96 },
 };
-export const EVENING = { env: DUSK, lamp: 0.04, color: 0xffc48a, strength: 0.2, dir: [-0.36, 0.76, 0.5], core: 0.8, halo: [0.24, 0.035, 0, 0] };
+export const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.2, dir: [-0.36, 0.76, 0.5], core: 0.8, halo: [0.24, 0.035, 0, 0] };
 
 const KIND = { timber: 1, floor: 2, step: 3, plaster: 4, table: 5, plain: 6, paper: 7, sky: 8, roof: 9, glow: 10, glass: 11, leaf: 12, ground: 13, stone: 14, tiles: 15, drink: 16, cedar: 17 };
 
@@ -281,7 +281,7 @@ const material = (state) => new THREE.ShaderMaterial({
         }
         o += extra;
         if ( glare > 1.0 ) {      // for the steel: calmer in colour, and never black
-          float l = dot( o, vec3( 0.2126, 0.7152, 0.0722 ) ); o = mix( o, vec3( l ), 0.45 * ( 1.0 - dusk ) );
+          float l = dot( o, vec3( 0.2126, 0.7152, 0.0722 ) ); o = mix( o, vec3( l ), mix( 0.45, 0.6, dusk ) );
           o += max( mix( ${f(LEAST[1])}, ${f(LEAST[0])}, smoothstep( -0.6, 0.1, vP.z ) ) * mix( 1.0, 0.05, dusk ) - l, 0.0 ) * vec3( 1.0, 0.985, 0.95 );
         }
         gl_FragColor = vec4( o * gain, far );
