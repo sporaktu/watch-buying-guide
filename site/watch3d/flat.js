@@ -34,6 +34,7 @@ const LIGHTS = [-1, -0.5, 0, 0.5, 1];   // the turns of the lamps the dial is ba
 const SWING = 9 * Math.PI / 180;        // the most the lamps turn either way about the line of sight
 const GLASS = /crystal|lens|glass/i, NOT_GLASS = /seat|gasket/i;
 const OFF_HEAD = /bracelet|clasp|strap|buckle|back/i;   // parts of the watch (children of its group) not seen on the flat dial
+const OFF_PART = /^(bracelet|clasp|strap|buckle|back)$/i;   // the same one level down, by the whole name
 
 /** An affine map of the XY plane from an object's world matrix (dropping z): [a, b, c, d, e, f] as Canvas takes it. */
 const flat = m => { const e = m.elements; return [e[0], e[1], e[4], e[5], e[12], e[13]]; };
@@ -126,7 +127,11 @@ export async function open(id) {
   group.traverse(o => { if (o.isMesh && GLASS.test(o.name) && !NOT_GLASS.test(o.name)) glass.push(o); });
   for (const o of glass) o.visible = false;
   // Nor the bracelet or strap and its fastening, or the back: the flat dial is the head alone.
-  for (const c of group.children) if (OFF_HEAD.test(c.name)) c.visible = false;
+  // A watch sold in versions may keep its parts one level down, in the units it changes together (families/assemble.js).
+  for (const c of group.children) {
+    if (OFF_HEAD.test(c.name)) c.visible = false;
+    else for (const o of c.children) if (OFF_PART.test(o.name)) o.visible = false;
+  }
 
   // The case's radius: how far the head reaches at 9 o'clock (no crown or lug there), a hair over.
   let reach = 0;
@@ -215,7 +220,8 @@ export async function open(id) {
       const pics = [];
       if (hands) {
         hands.visible = true;
-        for (const c of group.children) c.visible = c === hands || c.getObjectByName('hands') === hands;
+        // all that stands beside the hands, at every level up to the watch: the dial may share a group with them
+        for (let o = hands; o !== group; o = o.parent) for (const c of o.parent.children) c.visible = c === o;
         for (const s of sprites) {
           for (const o of handList) o.visible = o === s.hand;
           pics.push(picture(over, s.x, s.y, s.w, s.h));
