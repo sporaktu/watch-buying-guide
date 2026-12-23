@@ -1,5 +1,13 @@
-// What can be chosen for the arm of the wrist view: the tone of its skin and the wedding band. Numbers only (wrist.js uses
-// them). To add one, add an entry; the swatches, the address (?skin=, ?ring=) and what is remembered follow from it.
+// What can be chosen for the arm of the wrist view: which arm, the tone of its skin and the wedding band. Numbers only (wrist.js
+// uses them). To add one, add an entry; the swatches, the address (?arm=, ?skin=, ?ring=) and what is remembered follow from it.
+
+/** The arms, by the word the address has for each: the size of wrist it opens at, and its smallest and largest, millimetres round.
+ *  kept: where its size is remembered. file: what it needs beyond wrist-arm.js, fetched when it is first chosen. */
+export const ARMS = {
+  m: { name: 'Masculine', home: 193, least: 130, most: 230, kept: 'wbm-wrist-mm' },
+  f: { name: 'Feminine', home: 150, least: 125, most: 200, kept: 'wbm-wrist-mm-f', file: './wrist-woman.js' },
+};
+
 //
 // Colours are linear. The first tone is the owner's own and has no numbers: its colours are the ones written in the skin's
 // shader, which runs for it untouched. The others are evenly spaced in lightness from it (CIE L* 85, then 74, 63, 52, 41
@@ -25,10 +33,10 @@ export const BANDS = {
   black: { name: 'Black', swatch: '#26272a', color: 0x3b3b3f, roughness: 0.2 },
   none: { name: 'None', swatch: null },
 };
-export const FIRST = { skin: 1, ring: 'gold' };
+export const FIRST = { arm: 'm', skin: 1, ring: 'gold' };
 
 /** The choices in `asked`, or `now`'s where it has none that is offered. A tone goes by its place in the list, from 1. */
 export function lookOf(asked, now = FIRST) {
-  const a = asked || {}, n = Number(a.skin);
-  return { skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: Object.prototype.hasOwnProperty.call(BANDS, a.ring) ? a.ring : now.ring };
+  const a = asked || {}, n = Number(a.skin), has = (list, k) => Object.prototype.hasOwnProperty.call(list, k);
+  return { arm: has(ARMS, a.arm) ? a.arm : now.arm, skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: has(BANDS, a.ring) ? a.ring : now.ring };
 }

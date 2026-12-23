@@ -15,11 +15,11 @@ export function meld(a, b, k, out) {
 
 // Half its width, how far its back and its pad stand off the line of the bones, by joints: 0 the knuckle, 1 and 2 the next
 // two, 3 the tip; for a finger 20.6 mm across its middle joint. The thumb has a joint fewer and starts at 1.
-const FINGER = [[-0.6, 4, 4, 4], [-0.28, 5, 5, 5], [-0.08, 7.6, 7.4, 8], [0.12, 9.4, 9, 10.2], [0.35, 9.8, 9, 10.9], [0.68, 9.5, 8.7, 10.2], [0.88, 10, 9.1, 9.2], [1, 10.3, 9.6, 8.5], [1.14, 9.9, 8.9, 8.9], [1.45, 9.0, 7.7, 9.3], [1.78, 8.8, 7.4, 8.5], [2, 9.1, 7.6, 7.6], [2.2, 8.8, 6.9, 8.0], [2.5, 8.5, 5.9, 8.8], [2.8, 8.2, 5.5, 8.4], [3, 7.9, 5.2, 7.8]];
+export const FINGER = [[-0.6, 4, 4, 4], [-0.28, 5, 5, 5], [-0.08, 7.6, 7.4, 8], [0.12, 9.4, 9, 10.2], [0.35, 9.8, 9, 10.9], [0.68, 9.5, 8.7, 10.2], [0.88, 10, 9.1, 9.2], [1, 10.3, 9.6, 8.5], [1.14, 9.9, 8.9, 8.9], [1.45, 9.0, 7.7, 9.3], [1.78, 8.8, 7.4, 8.5], [2, 9.1, 7.6, 7.6], [2.2, 8.8, 6.9, 8.0], [2.5, 8.5, 5.9, 8.8], [2.8, 8.2, 5.5, 8.4], [3, 7.9, 5.2, 7.8]];
 // Widest at its last joint and slimmer either side of it; from there the back steps down to the root of the nail and then runs
 // level, while the pad curves up to a tip that stands high, just under the nail. An even tube with a round end is a toe.
-const THUMB = [[0, 4, 4, 4], [0.6, 7, 7, 7], [0.8, 8.6, 8.2, 8.6], [1, 10.8, 10.1, 10.7], [1.2, 10.5, 9.9, 11.1], [1.4, 9.9, 9.4, 11.1], [1.62, 9.4, 9, 10.7], [1.8, 9.7, 9.4, 10.4], [1.93, 10.8, 10.2, 10.2], [2.05, 11, 9.7, 10.2], [2.2, 10.4, 8, 10.8], [2.33, 9.9, 6.8, 10.7], [2.45, 9.5, 6.1, 10.2], [2.6, 9, 5.7, 9.2], [2.72, 8.4, 5.4, 8.2], [2.85, 7.5, 4.9, 7], [3, 6.3, 4.3, 5.6]];
-const BACK = 3;        // how far its tip bends back off the line of its last bone
+export const THUMB = [[0, 4, 4, 4], [0.6, 7, 7, 7], [0.8, 8.6, 8.2, 8.6], [1, 10.8, 10.1, 10.7], [1.2, 10.5, 9.9, 11.1], [1.4, 9.9, 9.4, 11.1], [1.62, 9.4, 9, 10.7], [1.8, 9.7, 9.4, 10.4], [1.93, 10.8, 10.2, 10.2], [2.05, 11, 9.7, 10.2], [2.2, 10.4, 8, 10.8], [2.33, 9.9, 6.8, 10.7], [2.45, 9.5, 6.1, 10.2], [2.6, 9, 5.7, 9.2], [2.72, 8.4, 5.4, 8.2], [2.85, 7.5, 4.9, 7], [3, 6.3, 4.3, 5.6]];
+const BACK = 3;        // how far a thumb's tip bends back off the line of its last bone
 
 // The hand hangs loosely half closed, as it does when its owner reads the time: each finger more curled than the one before
 // it, from the forefinger out, all leaning a little to the little finger's side. start: the knuckle, inside the hand;
@@ -32,9 +32,12 @@ export const DIGITS = [
   { name: 'little', start: [92, 31.5, 5.2], bones: [35.5, 21, 23], bend: [35, 88, 117], lean: 25, draw: -0.1, fat: 0.85, nail: [5.2, 4.6] },
   { name: 'thumb', thumb: true, line: [[31, -21, -5], [71, -51.5, -9], [98.8, -68.5, -14.7], [126.2, -80.1, -22.6]], up: [0.1, -0.62, 0.78], fat: 1, nail: [7.7, 6.5] },
 ];
-const BAND = 0.66;       // where on its finger's first bone the wedding band sits
+// Where on its finger's first bone what the ring finger wears sits, how far to either side of that it presses the finger in, how far
+// off it the skin swells, how much larger it is round than the finger under it, half its width, and how far from its middle its shade reaches.
+export const BAND = { at: 0.66, flat: 3, swell: 4.6, loose: 0.24, half: 2.4, near: [11, 15] };
 
-function make(d) {
+/** One digit of DIGITS as a surface; table: its cross-sections, FINGER's or THUMB's; b: what it wears (BAND), or null. */
+function make(d, table, b, [deep_, broad_]) {
   // the way each stretch points; the first is the bone inside the hand, on which the digit's first rings lie
   let ways, bones, start;
   if (d.thumb) { ways = d.line.slice(1).map((p, i) => unit(p.map((q, j) => q - d.line[i][j]))); bones = d.line.slice(1).map((p, i) => hypot(...p.map((q, j) => q - d.line[i][j]))); start = d.line[0]; ways.unshift(ways[0]); }
@@ -52,22 +55,22 @@ function make(d) {
     C.push(p); T.push(t); U.push(u); E.push(cross(u, t));
   }
   // the cross-section at each step, smoothed so that no ring shows where the table has a corner
-  const table = d.thumb ? THUMB : FINGER, along = (s) => { let j = 0; while (j < 2 && s > knots[j + 1]) j++; return j + (s - knots[j]) / (knots[j + 1] - knots[j]); };
+  const along = (s) => { let j = 0; while (j < 2 && s > knots[j + 1]) j++; return j + (s - knots[j]) / (knots[j + 1] - knots[j]); };
   const raw = (u) => { u = clamp(u, table[0][0], 3); let i = 0; while (i < table.length - 2 && u > table[i + 1][0]) i++; const [a, ...p_] = table[i], [b, ...q_] = table[i + 1], t = (u - a) / (b - a); return p_.map((v, k) => v + (q_[k] - v) * t); };
   const size = Array.from({ length: n + 1 }, (_, i) => { const o = [0, 0, 0]; let w = 0; for (let k = -9; k <= 9; k++) { const g = bell(k, 4.2), v = raw(along(S0 + (i + k) * STEP)); w += g; for (let c = 0; c < 3; c++) o[c] += v[c] * g; } return o.map(q => q / w * d.fat); });
-  const cap = d.thumb ? 9.5 : 9.5 * d.fat, sn = L - (d.thumb ? 1.7 : 1.1) - d.nail[0], band = d.name === 'ring' ? knots[1] * BAND : null;
+  const cap = d.thumb ? 9.5 : 9.5 * d.fat, sn = L - (d.thumb ? 1.7 : 1.1) - d.nail[0], band = b ? knots[1] * b.at : null;
   const wide = band === null ? 0 : (() => { const z = size[Math.round((band - S0) / STEP)]; return { r: (z[0] * 2 + z[1] + z[2]) / 4, off: (z[1] - z[2]) / 2 }; })();
   // how far the skin is from the line of the bones, s along it, in the direction round it whose sine and cosine are given (cosine 1: the back)
   const at = (s, A) => { const f = clamp((s - S0) / STEP, 0, n - 1e-6), i = f | 0, w = f - i; return A[i].map((q, c) => q + (A[i + 1][c] - q) * w); };
   const reach = (s, sn_, cs, plain, bare) => {
     const [w, hd, hp] = at(s, size), h = cs > 0 ? hd : hp, m = cs > 0 ? (d.thumb ? 2.25 - 0.25 * ease(knots[2] + 4, sn, s) : 2.25) : 2.15;
     let r = (abs(sn_ / w) ** m + abs(cs / h) ** m) ** (-1 / m);
-    if (band !== null && !bare) { const o = wide.off, b = o * cs + sqrt(max(0, wide.r * wide.r - o * o * sn_ * sn_)), k = 1 - ease(3, 7, abs(s - band)); r += (b - r) * k + 0.4 * (bell(s - band - 4.6, 1.3) + bell(s - band + 4.6, 1.3)); }
+    if (band !== null && !bare) { const o = wide.off, q = o * cs + sqrt(max(0, wide.r * wide.r - o * o * sn_ * sn_)), k = 1 - ease(b.flat, b.flat + 4, abs(s - band)); r += (q - r) * k + 0.4 * (bell(s - band - b.swell, 1.3) + bell(s - band + b.swell, 1.3)); }
     const t = (s - (L - cap)) / cap; if (t > 0) r *= max(0, 1 - min(1, t) ** (d.thumb ? 2.5 + 2 * ease(-0.2, 0.7, cs) : 2.5)) ** 0.5;
     if (plain) return r;
     // the creases inside each joint, and at the root
     const in_ = ease(0.15, -0.55, cs);
-    if (in_ > 0) { const u = d.thumb ? [knots[2]] : [knots[1] - 1.2, knots[1] + 2, knots[2]], v = [d.thumb ? 0.5 : 0.75, 0.5, 0.6]; u.forEach((q, i) => { r -= v[i] * in_ * bell(s - q, 0.85); }); if (!d.thumb) r -= 0.8 * in_ * bell(s - knots[1] * 0.5, 1); }
+    if (in_ > 0) { const u = d.thumb ? [knots[2]] : [knots[1] - 1.2, knots[1] + 2, knots[2]], v = [d.thumb ? 0.5 : 0.75, 0.5, 0.6]; u.forEach((q, i) => { r -= deep_ * v[i] * in_ * bell(s - q, 0.85 * broad_); }); if (!d.thumb) r -= deep_ * 0.8 * in_ * bell(s - knots[1] * 0.5, broad_); }
     // the knuckle's skin lies in loose rolls across its back
     if (cs > 0) {
       const over = ease(0.35, 0.9, cs), q = s - knots[d.thumb ? 2 : 1], q2 = s - knots[d.thumb ? 1 : 2];
@@ -99,10 +102,14 @@ function make(d) {
   };
   return { ...d, knots, L, S0, cap: L - cap, C, T, U, E, at, reach, near, sn, band, wide, joints: knots.map(s => at(s, C)) };
 }
-export const digits = DIGITS.map(make);
-
-/** The wedding band: its middle, the way the finger runs there, and its radius. */
-export const RING = (() => { const f = digits[2], c = f.at(f.band, f.C), u = f.at(f.band, f.U), t = unit(f.at(f.band, f.T)); return { at: c.map((q, i) => q + u[i] * f.wide.off), way: t, r: f.wide.r + 0.24 }; })();
+/** The four fingers and the thumb of a hand, and where its ring sits: its middle, the way the finger runs there, which way its back
+ *  is, and its radius. hand: { digits, finger, thumb, band }, as DIGITS, FINGER, THUMB and BAND, and
+ *  folds: how deep and how broad the creases inside the joints are, against his. */
+export function makeHand({ digits: list, finger, thumb, band, folds = [1, 1] }) {
+  const digits = list.map((d) => make(d, d.thumb ? thumb : finger, d.name === 'ring' ? band : null, folds));
+  const f = digits.find((d) => d.band !== null), c = f.at(f.band, f.C), u = f.at(f.band, f.U), t = unit(f.at(f.band, f.T));
+  return { digits, ring: { at: c.map((q, i) => q + u[i] * f.wide.off), way: t, up: unit(u), r: f.wide.r + band.loose, half: band.half, near: band.near } };
+}
 
 /** One digit as triangles, added to `to` ({ pos, nor, fin, index }). hand(x, y, z): the distance to the skin of the hand it
  *  grows from. bare: with no wedding band, so without what a band does to its finger; the corners are the same ones. */
