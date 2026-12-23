@@ -422,7 +422,7 @@ export function buildDial({ M, G = M, renderer, report, model }) {
 
   // date: a bevelled opening, its walls, and the white disc below
   if (stone || green) {
-    const metal = stone ? G.polished : new THREE.MeshPhysicalMaterial({ color: GREEN.bevel, roughness: 0.18, metalness: 0 });
+    const metal = stone ? G.frame : new THREE.MeshPhysicalMaterial({ color: GREEN.bevel, roughness: 0.18, metalness: 0 });
     if (green) metal.name = 'date window bevel, green';
     const rim = new THREE.Mesh(stone ? dateFrame(seen) : dateBevel(seen), metal);
     rim.name = stone ? 'date window frame' : 'date window bevel and walls';

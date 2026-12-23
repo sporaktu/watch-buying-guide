@@ -15,7 +15,7 @@ import { METALS } from './models.js';
 const STEEL = ['polished', 'polishedAO', 'brushed', 'brushedAO', 'satin', 'rhodium'];
 
 /**
- * Polished links that the display case does not turn black. The case takes their own room away and brings one that is nearly black
+ * Polished links, and a flat gold frame, that the display case does not turn black. The case takes their own room away and brings one that is nearly black
  * between its lamps, where a broad flat link goes dead. There they keep at least this much light, more toward 12 and the front, times
  * the painted shade, so that seams stay dark; the lamps flash far over it. Nothing changes in the classic light, at night or on the
  * wrist. (The method is the Aqua Terra 41's, watches/aqua-terra-41/finish.js, cased.) Call it before golden(), which then colours it.
@@ -55,6 +55,8 @@ export function makeMetals(M, renderer) {
     if (!sets.has(metal)) {
       const set = Object.create(M);
       for (const key of STEEL) { set[key] = golden(twin(M[key]), metal); shared.add(set[key]); }
+      // the frame round the date on a stone dial: a flat face to the front, which the display case would leave dark
+      set.frame = golden(litInCase(twin(M.polished)), metal); shared.add(set.frame);
       sets.set(metal, set);
     }
     return sets.get(metal);
