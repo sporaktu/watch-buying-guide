@@ -111,7 +111,7 @@ export function buildCrystal({ M, report }) {
 export function buildBezel({ M, gold, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
-  group.add(part(lathe(section(), { segs: SEGS, shade: edgeShade }), (gold || M).polishedAO, gold ? 'bezel gold' : 'bezel steel', { receive: false }));
+  group.add(part(lathe(section(), { segs: SEGS, shade: edgeShade }), (gold || M).bezel, gold ? 'bezel gold' : 'bezel steel', { receive: false }));
 
   if (report) {
     const triangles = count(group);

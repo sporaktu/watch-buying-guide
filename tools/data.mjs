@@ -54,7 +54,7 @@ function shellFiles(PAGES, bad) {
     .map((e) => path.relative(site, path.join(e.parentPath, e.name)).split(path.sep).join('/'));
   const pages = PAGES.map((p) => p.path + 'index.html');
   const files = [
-    ...pages, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'benchmarks.css',
+    ...pages, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'room.css', 'benchmarks.css',
     'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
     ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
     ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),

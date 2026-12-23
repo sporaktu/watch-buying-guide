@@ -264,7 +264,7 @@ function body(M, report, checks) {
     [[TOP_IN_R, INNER_FLOOR_Z], [TOP_IN_R, D.seatZ - 0.02]],
   ], { segs: 96 });
   return [
-    part(merge([right.flank, left.flank]), M.polished, 'case flanks and bevels'),
+    part(merge([right.flank, left.flank]), M.flank, 'case flanks and bevels'),
     part(merge([right.top, left.top]), M.brushed, 'case and lug tops'),
     part(merge([right.under, left.under, mid.floor]), M.brushed, 'case underside'),
     part(merge([right.faces, left.faces]), M.satin, 'lug inner faces'),
