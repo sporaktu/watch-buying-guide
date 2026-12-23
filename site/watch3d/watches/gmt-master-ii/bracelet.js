@@ -31,7 +31,7 @@ export function buildBracelet({ M, G, report }) {
   const out = buildJubilee({
     band: BAND, rowsAt, rowsOf, bandWidth, loop: L, dims: { underLugTop, lugUnder, lugSlope }, end: END, screwLinks: SCREW_LINKS,
     // the wrist side of a polished centre piece is satin, as the outer rows' is; the joint shadow rides with it
-    materials: { outerTop: M.brushedAO, outerEdge: M.polishedAO, centreTop: G.polishedAO, centreUnder: G.brushedAO },
+    materials: { outerTop: M.brushedAO, outerEdge: M.litAO || M.polishedAO, centreTop: G.litAO || G.polishedAO, centreUnder: G.brushedAO },
   });
   if (report) {
     Object.assign(report.bracelet, out.checks, { warnings: undefined });

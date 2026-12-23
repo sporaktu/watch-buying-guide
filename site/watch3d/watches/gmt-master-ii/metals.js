@@ -5,6 +5,7 @@
 //   metals.of(model) -> { M, G, F }
 //     M  the kit's materials with the steel ones in the metal of the case: M itself for steel and two-tone
 //     G  the same in the second metal: gold on a two-tone watch, otherwise the very same object as M
+//        a gold also has lit and litAO: polished and polishedAO, never dark in the display case
 //     F  what the shared Oyster parts ask for by name (oyster.js, oyster-clasp.js): made when a version on that bracelet is first asked for
 //   metals.shared  every material made here, which the parts use together: it is not freed with a part
 import { calm, golden, twin } from '../../families/datejust/finish.js';
@@ -15,10 +16,11 @@ import { METALS } from './models.js';
 const STEEL = ['polished', 'polishedAO', 'brushed', 'brushedAO', 'satin', 'rhodium'];
 
 /**
- * Polished links, and a flat gold frame, that the display case does not turn black. The case takes their own room away and brings one that is nearly black
- * between its lamps, where a broad flat link goes dead. There they keep at least this much light, more toward 12 and the front, times
- * the painted shade, so that seams stay dark; the lamps flash far over it. Nothing changes in the classic light, at night or on the
- * wrist. (The method is the Aqua Terra 41's, watches/aqua-terra-41/finish.js, cased.) Call it before golden(), which then colours it.
+ * Polished links, and a flat gold frame, that the display case does not turn black. The case takes their own room away and
+ * brings one that is nearly black between its lamps, where a broad flat link goes dead. There they keep at least this much
+ * light, more toward 12 and the front, times the painted shade, so that seams stay dark; the lamps flash far over it. Nothing
+ * changes in the classic light, at night or on the wrist. (The method is the Aqua Terra 41's, watches/aqua-terra-41/finish.js,
+ * cased.) Call it before golden(), which then colours it.
  */
 const LEAST = '0.18 + 0.17 * smoothstep(-0.7, 0.8, 0.8 * to.y + 0.5 * to.z)', LIT = 1.1;   // by eye against Rolex's fronts, where these links are pale
 function litInCase(m) {
@@ -55,8 +57,10 @@ export function makeMetals(M, renderer) {
     if (!sets.has(metal)) {
       const set = Object.create(M);
       for (const key of STEEL) { set[key] = golden(twin(M[key]), metal); shared.add(set[key]); }
-      // the frame round the date on a stone dial: a flat face to the front, which the display case would leave dark
-      set.frame = golden(litInCase(twin(M.polished)), metal); shared.add(set.frame);
+      // polished gold that the display case would leave dark: the frame round the date on a stone dial, the Jubilee's rows and
+      // its clasp. The steel has none of these, and those parts then take its own polished, as the first version was built.
+      set.lit = golden(litInCase(twin(M.polished)), metal); shared.add(set.lit);
+      set.litAO = golden(litInCase(twin(M.polishedAO)), metal); shared.add(set.litAO);
       sets.set(metal, set);
     }
     return sets.get(metal);

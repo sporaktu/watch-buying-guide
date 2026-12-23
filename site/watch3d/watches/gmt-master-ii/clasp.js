@@ -256,11 +256,11 @@ export function buildClasp({ M, G = M, renderer, frozen, report }) {
   const pick = (s, ...names) => names.flatMap(n => s[n] || []);
   if (C.centreBand && G !== M) {
     add('clasp cover, brushed bands', M.brushed, [pick(cover, 'band'), pick(catchCap, 'band')]);
-    add('clasp cover, polished band', G.polished, [pick(cover, 'centre', 'bevel'), pick(catchCap, 'centre', 'bevel')]);
+    add('clasp cover, polished band', G.lit || G.polished, [pick(cover, 'centre', 'bevel'), pick(catchCap, 'centre', 'bevel')]);
     add('clasp cover, polished edges', M.polished, [pick(cover, 'chamfer', 'wall', 'end'), pick(catchCap, 'chamfer', 'wall', 'end')]);
   } else if (C.centreBand) {
     add('clasp cover, brushed bands', M.brushed, [pick(cover, 'band'), pick(catchCap, 'band')]);
-    add('clasp cover, polished band and edges', M.polished, [pick(cover, 'centre', 'bevel', 'chamfer', 'wall', 'end'), pick(catchCap, 'centre', 'bevel', 'chamfer', 'wall', 'end')]);
+    add('clasp cover, polished band and edges', M.lit || M.polished, [pick(cover, 'centre', 'bevel', 'chamfer', 'wall', 'end'), pick(catchCap, 'centre', 'bevel', 'chamfer', 'wall', 'end')]);
   } else {
     add('clasp cover face', M.brushed, [pick(cover, 'face')]);
     add('clasp cover edges and catch', M.polished, [pick(cover, 'chamfer', 'wall', 'end'), pick(catchCap, 'face', 'chamfer', 'wall', 'end')]);
@@ -298,8 +298,8 @@ export function buildClasp({ M, G = M, renderer, frozen, report }) {
   const coverCrown = C.coverTop + (C.centreBand ? C.bandRaise + C.bandCrown : 0.05);
   polished.push(slab(C.catchY1 - 0.6, C.catchY1 + 0.6, coverCrown + 0.06, crownTop + 0.1, bandBox[1] - bandBox[0] + 0.5, { r: 0.08, edge: 0.08 }));
   add('clasp knuckles and catch arms, brushed', M.brushed, brushed);
-  add('clasp knuckles, end block and lip, polished', G.polished, polished);
-  add('clasp coronet', G.polished, [coronet(emblemY, crownTop)]);
+  add('clasp knuckles, end block and lip, polished', G.lit || G.polished, polished);
+  add('clasp coronet', G.lit || G.polished, [coronet(emblemY, crownTop)]);
 
   // --- the wrist side: two blades, their hinges and the Easylink link ---
   const A = C.bladeA, Bl = C.bladeB, E = C.easylink;
