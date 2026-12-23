@@ -31,6 +31,10 @@ window.WBMFamilies = [
     { watch: 'datejust-41-126300', name: '41 mm' },
     { watch: 'datejust-36-126233', name: '36 mm' },
   ] },
+  { id: 'ranger', name: 'Tudor Ranger', sizes: [
+    { watch: 'ranger-79950', name: '39 mm' },
+    { watch: 'ranger-36-79930', name: '36 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -55,6 +59,7 @@ window.WBMWatches = [
   { face: 'Meadow lacquer baton', id: 'oyster-perpetual-41-sonnet56', name: 'Rolex Oyster Perpetual 41 (Claude Sonnet 5.6 build)', builtBy: 'Claude Sonnet 5.6', benchmark: 'op41' },
   { face: 'Titanium snowflake diver', id: 'pelagos-39', name: 'Tudor Pelagos 39', builtBy: 'Claude Opus 5.6' },
   { face: 'Dune white expedition dial', id: 'ranger-79950', name: 'Tudor Ranger 39', builtBy: 'Claude Opus 5.6' },
+  { face: 'Black expedition dial', id: 'ranger-36-79930', name: 'Tudor Ranger 36', builtBy: 'Claude Opus 5.6' },
   { face: 'Black and burgundy GMT, gilt', id: 'black-bay-58-gmt', name: 'Tudor Black Bay 58 GMT', builtBy: 'Claude Opus 5.6' },
   { face: 'White lacquer, lumed batons', id: 'datejust-41-126300', name: 'Rolex Datejust 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Polar white, orange 24-hour hand', id: 'explorer-ii-226570', name: 'Rolex Explorer II', builtBy: 'Claude Opus 5.6' },
@@ -102,6 +107,8 @@ window.WBMWatches = [
   { face: 'Watermelon chronograph', id: 'studio-underd0g-watermel0n', name: 'Studio Underd0g 01Series Watermel0n', builtBy: 'Claude Opus 5.6' },
   { face: 'Black octagon, day pointer and display', id: 'casio-ga2100', name: 'Casio G-Shock GA-2100-1A1', builtBy: 'Claude Opus 5.6' },
   { face: 'All gold, grooved dial, four bolts', id: 'timex-q-marbella-gold', name: 'Timex Q Marbella 34 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Dark blue sunray, slim lit batons', id: 'tissot-prx-40-quartz', name: 'Tissot PRX 40 Quartz', builtBy: 'Claude Opus 5.6' },
+  { face: 'Black cushion chronograph, teal ring', id: 'brew-metric', name: 'Brew Metric', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
