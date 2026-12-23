@@ -9,7 +9,8 @@
 // moves: it counts as the case back, for it is what lies on the wrist.
 //
 // [R] 79363n-0002_upright-ob.png at 18.42 px a mm, set by the 22 mm between the lugs; 79363n-0002_band-c.png at 28.4. The case there is 47.4
-// from lug tip to lug tip, ours 50, so all that lies beyond the lugs is 1.3 further out here. [E] estimate: every thickness, and the pad's inside.
+// from lug tip to lug tip, ours 50, so all that lies beyond the lugs is 1.3 further out here. The nap's contrast is set by eye against the front, where Tudor's leather is an even 50 39 34.
+// [E] estimate: every thickness, and the pad's inside.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { DEG } from '../../kit/loop.js';
@@ -88,14 +89,14 @@ export function solveBund(o) {
 /** The leather: a short uneven nap, dark between and paler where it is rubbed. [R] median 54 41 34, darkest tenth 20 11 4, palest 95 74 63. */
 function nap() {
   const n = PX * PX, R = rng(79363), H = new Float32Array(n), colour = new Uint8Array(4 * n), normal = new Uint8Array(4 * n);
-  for (const [cells, much] of [[12, 0.16], [48, 0.2], [128, 0.45], [256, 0.5]]) {
+  for (const [cells, much] of [[12, 0.08], [64, 0.1], [192, 0.4], [384, 0.7]]) {
     const g = Float32Array.from({ length: cells * cells }, () => R() + R() - 1), at = (i, j) => g[(j % cells) * cells + i % cells], e = (t) => t * t * (3 - 2 * t);
     for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) { const fx = x / PX * cells, fy = y / PX * cells, i = Math.floor(fx), j = Math.floor(fy), u = e(fx - i), v = e(fy - j); H[y * PX + x] += much * mix(mix(at(i, j), at(i + 1, j), u), mix(at(i, j + 1), at(i + 1, j + 1), u), v); }
   }
   const order = Float32Array.from(H).sort(), lo = order[n * 0.1 | 0], hi = order[n * 0.9 | 0], me = order[n / 2 | 0];
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
     const i = y * PX + x, h = H[i], t = h < me ? -Math.min(1.25, (me - h) / (me - lo)) : Math.min(1.4, (h - me) / (hi - me));
-    [[54, 34, 41], [41, 30, 33], [34, 29, 29]].forEach(([m, d, p], k) => { colour[4 * i + k] = 0.86 * Math.max(3, t < 0 ? m + t * d : m + t * p); });
+    [[50, 20, 24], [39, 17, 19], [34, 16, 17]].forEach(([m, d, p], k) => { colour[4 * i + k] = 0.8 * Math.max(3, t < 0 ? m + t * d : m + t * p); });
     const dx = (H[y * PX + (x + 1) % PX] - H[y * PX + (x + PX - 1) % PX]) * 1.5, dy = (H[((y + 1) % PX) * PX + x] - H[((y + PX - 1) % PX) * PX + x]) * 1.5, l = 1 / Math.hypot(dx, dy, 1);
     normal[4 * i] = 127.5 - 127.5 * dx * l; normal[4 * i + 1] = 127.5 - 127.5 * dy * l; normal[4 * i + 2] = 127.5 + 127.5 * l; normal[4 * i + 3] = colour[4 * i + 3] = 255;
   }
@@ -197,7 +198,7 @@ const solve = () => (solved ||= solveBund());
 export async function buildStrap({ M, report }) {
   const L = solve(), o = L.o, P = PAD, group = new THREE.Group(), grain = nap(), R = rng(8);
   group.name = 'strap';
-  const leather = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, vertexColors: true, map: texture(grain.colour, M.maxAniso, true), normalMap: texture(grain.normal, M.maxAniso, false) });
+  const leather = new THREE.MeshPhysicalMaterial({ color: 0xffffff, specularIntensity: 0.2, roughness: 0.9, metalness: 0, vertexColors: true, map: texture(grain.colour, M.maxAniso, true), normalMap: texture(grain.normal, M.maxAniso, false) });
   const thread = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xd9d2ba), roughness: 0.8, metalness: 0, vertexColors: true });
   leather.name = 'strap leather'; thread.name = 'strap thread';
   const add = (list, m, name) => { const mesh = new THREE.Mesh(turned(Array.isArray(list) ? merge(list) : list), m); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); };
@@ -228,7 +229,7 @@ export async function buildStrap({ M, report }) {
   for (const q of [1, -1]) {
     const edge = (v) => q * (L.padHalf(clamp(v, -P.end + P.corner, P.end - P.corner)) - STITCH.padInset);
     along(path(-P.end + 1.2, P.end - 1.2, edge), (a, b) => { const v = (a[0] + b[0]) / 2; stitch(L.padAt, () => lies(v, 14), a, b, R, threads[v < -P.split ? 0 : v > P.split ? 2 : 1]); });
-    for (const s of [-1, 1]) for (const v of P.cross) stitch(L.padAt, () => P.stripT, [s * v, q * 14.62], [s * v, q * 11.75], R, threads[s < 0 ? 0 : 2]);
+    for (const s of [-1, 1]) for (const v of P.cross) stitch(L.padAt, () => P.stripT, [s * v, q * 14.3], [s * v, q * 11.6], R, threads[s < 0 ? 0 : 2]);
   }
   // the strips: from one edge of the pad over the strap to the other
   const um = (stripIn + stripOut) / 2, over = L.top(um) + L.crown(um) + o.down + P.air + 0.1, w0 = L.width(um) / 2 + 0.25, arch = [];

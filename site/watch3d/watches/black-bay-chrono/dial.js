@@ -159,7 +159,7 @@ function strokes(x) {
   x.lineCap = 'butt';
   for (let i = 0; i < 5200; i++) {
     const v = r(), r0 = 0.5 + 13 * Math.sqrt(r()), long = 1.5 + 5 * r();
-    x.strokeStyle = v < 0.5 ? `rgba(0,0,0,${0.02 + 0.09 * r()})` : `rgba(255,255,255,${0.01 + 0.06 * r()})`;
+    x.strokeStyle = v < 0.5 ? `rgba(0,0,0,${0.015 + 0.065 * r()})` : `rgba(255,255,255,${0.01 + 0.06 * r()})`;
     tick(x, 360 * r(), r0, Math.min(HALF, r0 + long), 0.012 + 0.03 * r());
   }
 }
@@ -180,14 +180,16 @@ function paintDial(x, pal) {
     }
   }
 
+  // `bold`: dark print on a pale plate shows thinner than it is, for the light plate runs over its edges in the picture; Tudor's is as black there
+  const wide = 1.4 * (pal.bold || 0);
   // minute track: a ring line, 60 minute marks, three quarter marks between each pair, twelve heavy hour marks
   x.strokeStyle = pal.print;
   x.lineWidth = TRACK.ringW; x.beginPath(); x.arc(0, 0, TRACK.ring - TRACK.ringW / 2, 0, TAU); x.stroke();
   for (let i = 0; i < 240; i++) {
     const deg = i * 1.5;
-    if (i % 20 === 0) tick(x, deg, i % 60 === 0 && i !== 0 ? TRACK.minute : TRACK.hour, TRACK.ring - 0.01, TRACK.hourW);
-    else if (i % 4 === 0) tick(x, deg, TRACK.minute, TRACK.ring - 0.01, TRACK.minuteW);
-    else tick(x, deg, TRACK.quarter, TRACK.ring - 0.01, TRACK.quarterW);
+    if (i % 20 === 0) tick(x, deg, i % 60 === 0 && i !== 0 ? TRACK.minute : TRACK.hour, TRACK.ring - 0.01, TRACK.hourW + wide);
+    else if (i % 4 === 0) tick(x, deg, TRACK.minute, TRACK.ring - 0.01, TRACK.minuteW + wide);
+    else tick(x, deg, TRACK.quarter, TRACK.ring - 0.01, TRACK.quarterW + wide);
   }
 
   x.fillStyle = pal.print;
@@ -198,19 +200,24 @@ function paintDial(x, pal) {
     x.save(); x.translate(-3.65 / 2 + 0.62 * 1.12 * gen.stretch + 0.3, 5.26 + 0.31 + 0.14); x.rotate(0.5);
     box(x, -0.14, -0.035, 0.14, 0.035); x.restore();
   }
-  line(x, 'CHRONOMETER', 0, -6.6, 0.48, 6.5, 600);
-  line(x, 'OFFICIALLY CERTIFIED', 0, -7.49, 0.48, 9.15, 600);
+  const heavy = (draw) => { for (const d of pal.bold ? [-pal.bold, pal.bold] : [0]) { x.save(); x.translate(d, 0); draw(); x.restore(); } };
+  heavy(() => {
+    line(x, 'CHRONOMETER', 0, -6.6, 0.48, 6.5, 600);
+    line(x, 'OFFICIALLY CERTIFIED', 0, -7.49, 0.48, 9.15, 600);
+  });
   arcLetters(x, 'SWISS', SWISS.r, 185.05, SWISS.cap, { weight: 600, inward: true, fit: 2.2 });
   arcLetters(x, 'MADE', SWISS.r, 174.9, SWISS.cap, { weight: 600, inward: true, fit: 1.86 });
 
   // the depth rating in red: upright figures, sloped units, spaced as printed
   x.fillStyle = pal.red;
   const y = -5.63, cap = 0.59, lean = 0.21;
-  line(x, '200', -1.735, y, cap, 1.53, 600, 0.1);
-  line(x, 'm', -0.42, y, cap, 0.64, 600, 0.1, lean);
-  for (const dy of [0.05, 0.36]) { x.beginPath(); x.arc(0.15, y - cap / 2 + dy, 0.055, 0, TAU); x.fill(); }
-  line(x, '660', 1.03, y, cap, 1.54, 600, 0.1);
-  line(x, 'ft', 2.25, y, cap, 0.5, 600, 0.1, lean);
+  heavy(() => {
+    line(x, '200', -1.735, y, cap, 1.53, 600, 0.1);
+    line(x, 'm', -0.42, y, cap, 0.64, 600, 0.1, lean);
+    for (const dy of [0.05, 0.36]) { x.beginPath(); x.arc(0.15, y - cap / 2 + dy, 0.055, 0, TAU); x.fill(); }
+    line(x, '660', 1.03, y, cap, 1.54, 600, 0.1);
+    line(x, 'ft', 2.25, y, cap, 0.5, 600, 0.1, lean);
+  });
 
   // the sub-dials: running seconds at 9, the 45-minute counter at 3
   x.fillStyle = x.strokeStyle = pal.white;
@@ -563,7 +570,7 @@ export async function buildDial({ M, gold, look, renderer, frozen, report }) {
   const col = softCanvas(SIZE, HALF);
   paintDial(col.x, { ...look, white: look.subPrint, shade: look.rim, rays: !!look.shade });
   const srf = softCanvas(SURF_SIZE, HALF);
-  paintDial(srf.x, look.shade ? { ...SURFACE, dial: SURFACE.dial.replace(',0)', ',255)') } : SURFACE);
+  paintDial(srf.x, { ...SURFACE, bold: look.bold, ...(look.shade && { dial: SURFACE.dial.replace(',0)', ',255)') }) });
   grain(srf.x, SURF_SIZE);
   // has the print reached the canvas? the T's stem and a sub-dial's 12 o'clock mark against the plain dial
   const at = (px, py) => col.x.getImageData(Math.round(SIZE / 2 + px * col.k), Math.round(SIZE / 2 - py * col.k), 1, 1).data;

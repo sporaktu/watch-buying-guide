@@ -54,7 +54,7 @@ export default (size) => {
       [0.47, 0.84, 0.27, -0.70, 2, 0.06, y], [0.28, 1.24, 0.22, -0.60, 2, 0.05, y], [0.38, 3.45, 0.24, 0.00, 2, 0.05, y],
     ])(YELLOW) },
     // Plain black with a grey fleck [R]: on 79363n-0003_band-c.png the cloth is 1 2 2 in the middle, and an eighth of it is short grey ends, 101 101 102 and up.
-    blackFleck: { ground: [11, 11, 12], bind: [14, 14, 15], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [118, 118, 120], many: 2300 } },
+    blackFleck: { sheen: 0.15, ground: [11, 11, 12], bind: [14, 14, 15], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [118, 118, 120], many: 2300 } },
   };
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -347,7 +347,9 @@ export default (size) => {
     const t0 = performance.now(), worn = CLOTHS[model && model.cloth] || CLOTHS.green, cloth = paintCloth(worn), bound = paintBinding(worn.bind), paintMs = Math.round(performance.now() - t0);
 
     const fabric = (maps, name) => {
-      const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, vertexColors: true });
+      const paint = { color: 0xffffff, roughness: 0.92, metalness: 0, vertexColors: true };
+      // sheen: a row whose cloth is so black that a common surface's own grey gloss would show over it says how much of that is left
+      const m = worn.sheen == null ? new THREE.MeshStandardMaterial(paint) : new THREE.MeshPhysicalMaterial({ ...paint, specularIntensity: worn.sheen });
       m.name = name;
       m.map = texture(maps.colour, maps.w, maps.h, M.maxAniso, true);
       m.normalMap = texture(maps.normal, maps.w, maps.h, M.maxAniso, false);

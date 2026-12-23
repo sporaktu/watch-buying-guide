@@ -21,15 +21,15 @@ const DARK = { floor: '#1b1c1e', subPrint: PALE, subHand: 'steel', rim: 0.6 };
 
 // dial: the plate's paint, and with `shade` the bright end of a sunray whose dark end that is; print: track, words; floor, subPrint, subHand
 // ('steel', 'gold', 'black'), rim: the sub-dials, their print and hands, and how dark the step's shadow on their floor is; edge: the
-// shadow on the date disc; insert: the bezel's; room: see dial.js. All but the first row are [R] from Tudor's fronts (27.5 px a mm, medians).
+// shadow on the date disc; insert: the bezel's; room, bold: see dial.js. All but the first row are [R] from Tudor's fronts (27.5 px a mm, medians).
 export const DIALS = {
   turquoise: { dial: '#61a4ac', print: INK, red: RED, ...DARK, ...WHITE, edge: '24,40,48', insert: 'black' },   // set for -0024 by review photographs, which are deeper than Tudor's front
   black: { room: true, dial: seen([22, 22, 23]), print: PALE, red: '#b01c25', floor: seen([190, 190, 189]), subPrint: INK, subHand: 'black', rim: 0.3, ...WHITE, edge: '20,20,22', insert: 'black' },
-  white: { room: true, dial: seen([237, 239, 237]), print: INK, red: RED, ...DARK, ...WHITE, edge: '40,40,40', insert: 'black' },
-  pink: { room: true, dial: seen([205, 169, 186]), print: INK, red: RED, ...DARK, ...WHITE, edge: '48,32,40', insert: 'black' },
+  white: { room: true, bold: 0.022, dial: seen([238, 236, 232]), print: INK, red: RED, ...DARK, ...WHITE, edge: '40,40,40', insert: 'black' },
+  pink: { room: true, bold: 0.022, dial: seen([205, 169, 186]), print: INK, red: RED, ...DARK, ...WHITE, edge: '48,32,40', insert: 'black' },
   blue: { room: true, dial: seen([15, 63, 97]), shade: seen([1, 42, 71]), print: PALE, red: '#b01c25', floor: seen([220, 220, 220]), subPrint: INK, subHand: 'steel', rim: 0.25, ...WHITE, edge: '14,32,48', insert: 'blue' },
   blackGold: { room: true, dial: seen([28, 28, 29]), print: GILT, red: '#b01c25', floor: seen([204, 164, 92]), subPrint: INK, subHand: 'black', rim: 0.3, ...CREAM, edge: '30,28,20', insert: 'black' },
-  champagne: { room: true, dial: seen([236, 206, 138]), shade: seen([186, 154, 90]), print: INK, red: RED, ...DARK, subPrint: GILT, subHand: 'gold', ...CREAM, edge: '48,38,18', insert: 'black' },
+  champagne: { room: true, bold: 0.022, dial: seen([236, 206, 138]), shade: seen([186, 154, 90]), print: INK, red: RED, ...DARK, subPrint: GILT, subHand: 'gold', ...CREAM, edge: '48,38,18', insert: 'black' },
 };
 export const dialOf = (m) => DIALS[m.metal === 'gold' && m.dial === 'black' ? 'blackGold' : m.dial];
 
