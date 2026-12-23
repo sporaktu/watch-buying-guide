@@ -215,7 +215,7 @@ export function wrap(lines, section, top, lug, loose = 0) {
 export function layers(long, short, has, end) {
   const n = Math.ceil(has) + 1, bin = (list, start, best) => { const r = new Array(n).fill(start); for (const [u, h] of list) { const i = Math.round(u); if (i >= 0 && i < n) r[i] = best(r[i], h); } return r; };
   const under = bin(long, Infinity, Math.min), over = bin(short, -Infinity, Math.max), up = end ? 1 : -1;
-  let tail = end ? 0 : n - 1; while (tail > 0 - !end && tail < n && !Number.isFinite(under[tail])) tail += up;
+  let tail = end ? 0 : n - 1; while (tail >= 0 && tail < n && !Number.isFinite(under[tail])) tail += up;
   for (let i = tail; i >= 0 && i < n; i += up) if (!Number.isFinite(under[i])) under[i] = under[i - up];
   // past its free end it would go on over the short half, as far off it as it lies at the end
   const k = tail + 3 * up, rest = under[k] - (Number.isFinite(over[k]) ? over[k] : under[k]);
