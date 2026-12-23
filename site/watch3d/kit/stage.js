@@ -270,6 +270,12 @@ export function freeGroup(group, shared, own) {
  *                out, what this device last had
  *        onCompare: called when the reader presses the Compare button or C, to open the compare view (kit/compare.js). The
  *                button is there only when this is given
+ *        frame: () => ({ x, y, w, h }) or null: the part of the container, in CSS pixels from its top left, that the page
+ *                leaves free for the watch outside full screen, whose views are then framed in it; the canvas still draws
+ *                the whole container. Asked at each change of size, and when the page calls the handle's reframe()
+ *        onControls: called whenever a control's name, picture or state has changed, for a page that draws a line of its own
+ *                from the handle's controls. The stage's own row is still made; the page may leave it unseen
+ *        onNear: called with true when the reader has come closer than the view they chose by a fifth, and with false when back
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
  *
@@ -1131,7 +1137,13 @@ export async function mount(container, options = {}) {
       if (wrist.choices.contains(document.activeElement)) armBtn.focus({ preventScroll: true });
       openArm(false);
     });
-    syncKeys = () => { for (const b of tiles) b.sync(); };
+    syncKeys = () => { for (const b of tiles) b.sync(); tellControls(); };
+    /** The controls as they stand now, for a page that draws a line of its own from them (options.onControls). */
+    const controlsNow = () => CONTROLS.map((c, i) => {
+      const on = !!(c.state && c.state()), f = c.state ? (on ? c.on : c.off) : c;
+      return { id: c.id, icon: drawing(f.icon), label: f.label, name: f.name || f.label, title: f.title, hint: f.hint || c.hint || '', on, hidden: tiles[i].hidden, open: tiles[i].getAttribute('aria-expanded') === 'true', act: c.act };
+    });
+    function tellControls() { if (typeof options.onControls === 'function') options.onControls(); }
     // Under the stage the row takes room of its own, which the page leaves by this property (style.css).
     const leaveRoom = () => { if (!full.on && ui.offsetHeight) container.style.setProperty('--w3-bar', `${ui.offsetHeight + 16}px`); };
     // The side panel scrolls in itself (.tall) when its rows need more height than the screen has; the wrist's rows come and go.
@@ -1369,11 +1381,11 @@ export async function mount(container, options = {}) {
     // browser's own page zoom, and are left to it.
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-keyshortcuts', CONTROLS.map((c) => c.hint).filter(Boolean).join(' '));
-    const onKey = (ev) => {
+    const onKey = (ev, asWatch) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.target.closest && ev.target.closest('.share-pop,.watch-opts')) return;   // the link to copy, opened over the side panel; the picker
       const c = CONTROLS.find((x) => x.keys && x.keys.includes(ev.key.toLowerCase()));
-      if (!c || (c.onWatch && ev.target !== canvas) || (!c.inLists && ev.target.tagName === 'SELECT')) return;
+      if (!c || (c.onWatch && ev.target !== canvas && asWatch !== true) || (!c.inLists && ev.target.tagName === 'SELECT')) return;
       if (!current && !(c.always && c.always())) return;
       c.act();
       ev.preventDefault();
@@ -1548,13 +1560,21 @@ export async function mount(container, options = {}) {
       const x = left + panel + PANEL_GAP;
       return { left, panel, frame: { x, y: 0, w: Math.max(1, width - x - (both ? Math.max(12, s.right) + panel + PANEL_GAP : s.right)), h: height } };
     }
+    /** The part of the canvas the page leaves free (options.frame), kept inside the canvas; null for all of it. */
+    function pageFrame() {
+      const f = typeof options.frame === 'function' ? options.frame() : null;
+      if (!f || !(f.w > 0 && f.h > 0)) return null;
+      const x = Math.max(0, Math.min(width - 1, f.x)), y = Math.max(0, Math.min(height - 1, f.y));
+      return { x, y, w: Math.max(1, Math.min(width - x, f.w)), h: Math.max(1, Math.min(height - y, f.h)) };
+    }
     /** The part of the canvas the views are framed in, or null for all of it: beside the side panel, or on a screen taller
      *  than wide, above the controls (or the picker, while it is open in their place), whose width sets the watch's size, so
      *  that costs it nothing. The reference along the top is left out too, so it never lies over a dial. */
     function framed() {
       const side = sideLayout();
       if (side) return { ...side.frame, y: barFoot, h: height - barFoot };
-      if (!full.on || !(width && ui.offsetTop > 8)) return null;
+      if (!full.on) return pageFrame();
+      if (!(width && ui.offsetTop > 8)) return null;
       return { x: 0, y: barFoot, w: width, h: Math.max(1, ui.offsetTop - 8 - barFoot) };
     }
     /** Frame the views in the frame (all of the canvas unless framed gives a part): the camera's lens is shifted so
@@ -1742,6 +1762,7 @@ export async function mount(container, options = {}) {
       raf = requestAnimationFrame(frame);
       try { step(now); } catch (err) { broken(err); }
     }
+    let near = false;   // told by onNear
     function step(now) {
       const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
       if (flight) {
@@ -1763,6 +1784,8 @@ export async function mount(container, options = {}) {
       turnStep(dt);
       controls.update();
       guard();
+      const close = !flight && camera.position.distanceTo(controls.target) < home.dist * 0.8;
+      if (close !== near && !flight) { near = close; if (typeof options.onNear === 'function') options.onNear(near); }
       if (current) current.tick(clock(), dt, camera);
       if (night.step(dt)) relight();   // out of the case once it is dark
       if (!frozen) { display.pace(dt); if (!reducedMotion) display.drift(dt); }
@@ -2124,6 +2147,12 @@ export async function mount(container, options = {}) {
       get turning() { return turn.moving; },
       get fullscreen() { return full.on; },
       setFullscreen: setFull,
+      /** The controls as they stand: { id, icon (SVG), label, name, title, hint, on, hidden, open, act() }. */
+      get controls() { return controlsNow(); },
+      /** A key pressed elsewhere in the page, done as if the watch had the focus. */
+      key: (ev) => onKey(ev, true),
+      /** The page's frame (options.frame) has changed: the watch is framed in it anew. */
+      reframe: () => { if (!disposed && reframe() && ready && !raf) redraw(); },
       get night() { return night.on; },
       setNight,
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
