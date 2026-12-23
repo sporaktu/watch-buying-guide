@@ -51,9 +51,13 @@
   ]
  },
  "black-bay-58-gmt": {
-  "amount": 5525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11",
+  "versions": {
+   "M7939G1A0NRU-0001": {"amount": 5525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11"},
+   "M7939G1A0NRU-0002": {"amount": 5275, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11"},
+   "M7939G1A0NRU-0003": {"amount": 5650, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11"}
+  },
   "market": [
-   {"grey": {"low": 4690, "high": 5060, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}, "used": {"low": 4595, "high": 5095, "basis": "asking", "count": 5, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}}
+   {"for": "the three-link bracelet", "match": {"band": "rivet"}, "grey": {"low": 4690, "high": 5060, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}, "used": {"low": 4595, "high": 5095, "basis": "asking", "count": 5, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}}
   ]
  },
  "black-bay-chrono": {
@@ -63,9 +67,22 @@
   ]
  },
  "black-bay-one-41": {
-  "amount": 4825, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260105025601/https://www.tudorwatch.com/en/watches/black-bay-one/m79680-0002", "date": "2026-01-05",
+  "versions": {
+   "M79680-0002": {"amount": 4975, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0001": {"amount": 4975, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0003": {"amount": 4975, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0005": {"amount": 5950, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0004": {"amount": 5950, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0006": {"amount": 5950, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0001": {"amount": 7450, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0002": {"amount": 7450, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0005": {"amount": 7450, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0006": {"amount": 8425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0007": {"amount": 8425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0008": {"amount": 8425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"}
+  },
   "market": [
-   {"grey": {"low": 4199, "high": 4625, "basis": "asking", "count": 2, "source": "NYC Watcher and Seth and Co", "url": "https://nycwatcher.com/products/tudor-black-bay-41-41-mm-steel-blue-dial-m79680-0002", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+   {"for": "the blue dial in steel, without diamonds", "match": {"metal": "steel", "dial": "blue", "markers": "plain"}, "grey": {"low": 4199, "high": 4625, "basis": "asking", "count": 2, "source": "NYC Watcher and Seth and Co", "url": "https://nycwatcher.com/products/tudor-black-bay-41-41-mm-steel-blue-dial-m79680-0002", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "black-bay-pro-opaline": {
@@ -660,10 +677,20 @@
    {"for": "the blue strap it is sold on", "match": {"strap": "blue"}, "grey": {"low": 7360, "high": 8000, "basis": "asking", "count": 2, "source": "WatchMaxx and Prestige Time", "url": "https://www.watchmaxx.com/iwc-watch-iw371605", "date": "2026-12-22"}, "used": {"low": 6495, "high": 6785, "basis": "asking", "count": 2, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.swisswatchexpo.com/watches/iwc-portuguese-chrono-silver-dial-blue-hands-steel-mens-watch-iw371605-box-card-85629/", "date": "2026-12-22"}}
   ]
  },
+ "ranger-36-79930": {
+  "versions": {
+   "M79930-0001": {"amount": 3900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"},
+   "M79930-0003": {"amount": 3550, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"},
+   "M79930-0007": {"amount": 3900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"},
+   "M79930-0008": {"amount": 3550, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"}
+  }
+ },
  "ranger-79950": {
   "versions": {
-   "steel": {"amount": 3900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260115205932/https://www.tudorwatch.com/en/watches/ranger/m79950-0008", "date": "2026-01-15"},
-   "fabric": {"amount": 3550, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260115205904/https://www.tudorwatch.com/en/watches/ranger/m79950-0011", "date": "2026-01-15"}
+   "M79950-0008": {"amount": 4025, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"},
+   "M79950-0011": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"},
+   "M79950-0001": {"amount": 4025, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"},
+   "M79950-0003": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260408105659/https://www.tudorwatch.com/en/watches/ranger/m79930-0007", "date": "2026-04-08"}
   },
   "market": [
    {"for": "the steel bracelet", "match": {"strap": "steel"}, "grey": {"low": 3695, "high": 4110, "basis": "asking", "count": 6, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/ranger-39-steel-dune-white-arabic-bracelet/ref-m79950-0008/id-44631", "date": "2026-12-22"}, "used": {"low": 3750, "high": 3850, "basis": "asking", "count": 3, "source": "Bezel and TNS Diamonds", "url": "https://shop.getbezel.com/watches/tudor/ranger-39-steel-dune-white-arabic-bracelet/ref-m79950-0008/id-44631", "date": "2026-12-22"}}
