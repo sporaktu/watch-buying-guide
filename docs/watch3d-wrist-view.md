@@ -38,7 +38,8 @@ off.
 **The wearer's stop is the owner's photograph.** The camera's place was worked out from the marks on the dial in it: 34 cm
 away, 13 degrees round towards 6 o'clock and 11 towards the elbow, the watch turned 12 degrees in the picture and a little left
 of the middle. In a picture 3 wide and 4 high the framing is the photograph's, with a 40 mm case 22% of the width; in a wide
-one the same case is 19% of a 3:2 picture. `far` steps back and looks further up, to show the room. Each stop has its own lens
+one the same case is 19% of a 3:2 picture. `far`, the Room stop, steps back and
+looks along the arm, to show the room, the elbow and the start of the upper arm. Each stop has its own lens
 (`tall` and `wide` in `STOPS`): on a narrow screen the lens widens and the camera stays where it is, so the watch keeps its share
 of the width.
 
@@ -184,6 +185,11 @@ from the watch:
    that would lie deeper than 0.27 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
    A flat face with corners at its ends only, such as a blade of a folding clasp, can lie deeper in its middle: everything along
    it is then lifted together.
+8. Soft cushions under a strap are pressed flat between it and the skin. A strap's shape says where it is soft: `give`, for each
+   corner the way to where it lies once pressed quite flat (nought where it is hard). The watch is set down with the cushions a
+   quarter of their height, and each then stands as far out as there is room for. Without this the Oysterflex's cushions, up to
+   5 mm deep, held the watch 3 mm off the skin. A strap sold in lengths (`userData.cut`, the Oysterflex) gets another length on
+   each side of its clasp.
 
 At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.07), and every strap within 12%.
 The sides that the cameras see keep their true length.
@@ -211,6 +217,7 @@ wrist needs beyond what was built; `how`, whether that was made up by `links`, b
 - A clasp or buckle that is named so, by its group or its meshes: it is told by that name.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
 - Nothing that moves a bracelet's corners in `tick`.
+- A strap with soft pads or cushions under it: the attribute `give` on its shape, as `kit/oysterflex.js` makes it.
 
 ## Light, day and dusk
 
