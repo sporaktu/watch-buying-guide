@@ -84,7 +84,7 @@ const COLOURS = {
   },
   pearl: {      // mother-of-pearl: a real shell, so no brushing; kit/pearl.js draws its clouds and their colours
     print: '#141414', ink: 'black',
-    ground: '#d6d8d8', light: '#ffffff', dark: '#9aa0a0', pearl: { gain: 1, seed: 30 },
+    ground: '#adb1b4', light: '#ffffff', dark: '#9aa0a0', pearl: { gain: 4.2, seed: 30, tint: 0.5 },      // [R] (163,163,163) to (222,222,222), with hints of green and pink
     sun: { metal: 0, rough: 0.35, ior: 1.5, sheen: EVEN },
     edge: ['60,60,60', '50,50,50'], mirror: { tone: '#3b3b3b', veil: 0.84 }, frames: '#cfcfce',
   },

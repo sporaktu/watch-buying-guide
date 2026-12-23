@@ -38,14 +38,18 @@ export function pearlTexture(seed) {
 /** What each cloud does by itself as the light and the eye move: p its three numbers, lean where the two meet, in the dial's own plane. */
 export const PEARL_SHINE = 'float pearlShine( vec3 p, vec2 lean ) { return 1.0 + 0.09 * sin( 31.0 * p.r + 19.0 * p.g + 11.0 * lean.x + 7.0 * lean.y ); }\n';
 
-/** Paints the shell over a dial's canvas, whose unit is the mm: from -half to half, in the ground's colour. gain: how much louder than the plain clouds. */
-export function pearlOver(x, half, { seed, ground, gain = 1 }) {
+/** Paints the shell over a dial's canvas, whose unit is the mm: from -half to half, in the ground's colour. gain: how much louder than the plain clouds;
+ *  tint: how much of their pink, green and blue is kept, the rest being plain light and dark. */
+export function pearlOver(x, half, { seed, ground, gain = 1, tint = 1 }) {
   const c = pearlCanvas(seed), q = c.getContext('2d'), d = q.getImageData(0, 0, PX, PX), base = new THREE.Color(ground);
   const table = ['r', 'g', 'b'].map((k) => Uint8ClampedArray.from({ length: 256 }, (_, v) => {
     const l = Math.min(1, base[k] * Math.max(0, 1 + gain * (v / 127.5 - 1)));
     return 255 * (l <= 0.0031308 ? 12.92 * l : 1.055 * l ** (1 / 2.4) - 0.055);
   }));
-  for (let i = 0; i < d.data.length; i += 4) for (let k = 0; k < 3; k++) d.data[i + k] = table[k][d.data[i + k]];
+  for (let i = 0; i < d.data.length; i += 4) {
+    const grey = (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 3;
+    for (let k = 0; k < 3; k++) d.data[i + k] = table[k][Math.round(grey + tint * (d.data[i + k] - grey))];
+  }
   q.putImageData(d, 0, 0);
   x.imageSmoothingQuality = 'high';
   x.drawImage(c, -half, -half, 2 * half, 2 * half);

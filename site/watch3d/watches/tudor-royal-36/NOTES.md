@@ -12,7 +12,8 @@ All nine that Tudor sells, by default M2836C1A0-0104, steel with the silver dial
 | Unit | Parts | Changes with |
 |---|---|---|
 | once | case, back, crystal | never |
-| face | dial, hands | dial |
+| face | dial | dial |
+| hands | hands | the dial's metal and lume |
 | ring | bezel, crown | bezel, metal |
 | band | bracelet, clasp | metal |
 

@@ -50,11 +50,11 @@ function makeBlue(M) {
   const coat = (hex, rough, floor) => {
     const c = M.polished.clone();
     c.color.set(hex); c.roughness = rough;
-    c.emissive.set(0x0b4f86); c.emissiveIntensity = floor;
+    c.emissive.set(0x0b3f70); c.emissiveIntensity = floor;
     return c;
   };
-  const facet = coat(0x2f7ab4, 0.36, 0.30);      // [R] from (8,60,105) on the dark side to (74,131,178) on the lit one
-  return { polished: coat(0x2f7ab4, 0.2, 0.25), satin: facet, polishedAO: facet, facet, flat: facet, rib: facet, numeral: coat(0x2b6ea6, 0.36, 0.28) };
+  const facet = coat(0x2a6288, 0.36, 0.16);      // [R] the bars run from (0,52,98) on the dark side to (67,149,204) on the lit one
+  return { polished: coat(0x2a6288, 0.2, 0.16), satin: facet, polishedAO: facet, facet, flat: facet, rib: facet, numeral: coat(0x3d6f9c, 0.36, 0.16) };
 }
 
 /** One set of each metal, shared by the parts: a part that wants another shade clones first. */

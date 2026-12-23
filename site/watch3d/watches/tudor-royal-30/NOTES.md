@@ -12,7 +12,8 @@ All eight that Tudor sells, by default M2830A1A0-0002, steel with the silver dia
 | Unit | Parts | Changes with |
 |---|---|---|
 | once | case, back, crystal | never |
-| face | dial, hands | dial |
+| face | dial | dial |
+| hands | hands | the dial's metal and lume |
 | ring | bezel, crown | bezel, metal |
 | band | bracelet, clasp | metal |
 
