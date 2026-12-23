@@ -1094,6 +1094,12 @@ export async function mount(container, options = {}) {
     syncKeys = () => { for (const b of tiles) b.sync(); };
     // Under the stage the row takes room of its own, which the page leaves by this property (style.css).
     const leaveRoom = () => { if (!full.on && ui.offsetHeight) container.style.setProperty('--w3-bar', `${ui.offsetHeight + 16}px`); };
+    // The side panel scrolls in itself (.tall) when its rows need more height than the screen has; the wrist's rows come and go.
+    const fitTall = () => {
+      const at = ui.scrollTop;
+      ui.classList.remove('tall');
+      if (ui.classList.contains('side') && !ui.classList.contains('choosing') && ui.offsetHeight > height - 16) { ui.classList.add('tall'); ui.scrollTop = at; }
+    };
     if (full.able) {
       // The named views, shown only in full screen, where the page's own list is out of reach.
       const more = make('div', 'w3-more');
@@ -1268,20 +1274,19 @@ export async function mount(container, options = {}) {
         ui.classList.toggle('side', !!side);
         ui.style.left = side ? `${side.left}px` : '';
         ui.style.width = side ? `${side.panel}px` : '';
-        ui.classList.remove('tall');
         more.hidden = !full.on;
         if (watchRow) watchRow.hidden = !full.on;
         if (!full.on) closeWatches();
         syncKeys(); syncStraps(); syncPrice(); nameShare();
         syncOptions(true);
-        if (side && !choosing) ui.classList.toggle('tall', ui.offsetHeight > height - 16);
+        fitTall();
         leaveRoom();
         if (reframe() && ready && !raf && !disposed) redraw();
       };
       syncFull();
     }
     const barSize = new ResizeObserver(() => {
-      leaveRoom();
+      leaveRoom(); fitTall();
       if (full.on && ready && !disposed && reframe() && !raf) redraw();
     });
     barSize.observe(ui);

@@ -711,7 +711,7 @@ html:has(.wl.sheet){overflow:hidden}
    side and Share sits at its right edge, so the link to copy lies over the panel's top instead of reaching off the
    screen's left edge (or, on a short screen with browser bars, off its top). */
 /* With more rows than the window is high the panel scrolls in itself (.tall, kit/stage.js). */
-.watch3d-zoom.side.tall{top:12px;bottom:12px;align-content:flex-start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.watch3d-zoom.side.tall{max-height:calc(100% - 24px);align-content:flex-start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .watch3d-zoom.side.tall>.w3-foot{position:static;flex-direction:row}
 .watch3d-zoom.side>.share-pop.in-stage{left:0;right:0;top:0;bottom:auto;width:auto}
 /* The picker for a watch's options (watch3d/kit/picker.js): metal, bezel, dial and so on, a row each, and the reference.
