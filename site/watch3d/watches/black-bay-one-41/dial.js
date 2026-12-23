@@ -1,11 +1,11 @@
-// The dial of the Black Bay One 41: the blue sunray plate with its white print, the applied markers in their polished
+// The dial of the Black Bay One 41: the sunray plate with its print, the applied markers in their polished
 // surrounds, and the polished rehaut that mirrors the minute track. Nothing here moves by itself.
 // Shapes were read off the front picture (19.06 px a mm), the blue off Tudor's launch photograph 7: research/watch3d/black-bay-one-41.md.
+// The twelve versions share every shape; what differs is a row of finish.js's DIALS, and the stones of stones.js in place of the dots.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, lathe, roundPoly, planarUV } from '../../kit/geo.js';
+import { TAU, DEG, lathe, merge, roundPoly, planarUV } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
 import { D } from './dims.js';
-import { COL } from './finish.js';
 import { SHIELD_W, drawShield, drawGlyph, drawArcText, textWidth } from './emblem.js';
 
 const SINK = 0.25;                        // the plate's edge and the rehaut's foot run on this far past the line where they meet
@@ -14,11 +14,8 @@ const PLAN_SIZE = 4096, SURFACE_SIZE = 2048;
 const RISE = D.rehautZ - D.dialZ, RUN = D.rehautR - D.dialR;
 
 // --- colours, all as the screen shows them -----------------------------------------------------------------------
-// NOT IN DIMS: the sunray has no single metal colour. It runs from one blue to another, so finish.js's COL.dial drives nothing here.
-const SHADE = COL.dialShade, BRIGHT = COL.dialBright;
-const HOT = [150, 180, 208];              // the flare, only where the lamp itself would stand in the mirror; no ray goes past it
-const INK = [234, 236, 242];              // NOT IN DIMS: the print, COL.print less a trace, which its sheen gives back
-const WALL = [27, 29, 35], WALL_INK = [84, 88, 98];   // [R] the rehaut and the marks in it: 25 to 45 and 70 to 95 on photograph 7
+// The sunray has no single metal colour: it runs from `shade` to `bright`, and only where the lamp itself would stand in the mirror on to
+// `hot`. These, the print's ink and the rehaut's tones are a row of finish.js's DIALS, handed to buildDial as `look`.
 // The light on a matt white dial by day: what the stage's lamps and studio give, so that the colours above land as named.
 const DAY = 1.63;
 
@@ -100,8 +97,8 @@ function paintPrint(x) {
 }
 
 /** Red is ink, green the light that reaches the plate: less beside the markers and under the rehaut. */
-function planCanvas(outlines) {
-  const { c, x, k } = canvas(PLAN_SIZE);
+function planCanvas(outlines, size) {
+  const { c, x, k } = canvas(size);
   x.fillStyle = 'rgb(0,255,0)';
   x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
   x.lineJoin = 'round';
@@ -146,8 +143,8 @@ function texture(c, aniso) {
 // The plate is brushed in rays from the centre. A groove mirrors a lamp when it lies square to the way half between lamp
 // and eye, so two opposite wedges light up, across that way, and swing round as the watch turns. The lamp is the stage's
 // key lamp, wherever it stands. The wedges' shape is Tudor's launch photograph 7, sampled every 10 degrees: half as bright
-// 32 degrees off their middle, which is the fourth power of the cosine. Working in screen colours keeps the dial blue at
-// every angle: it runs between SHADE and BRIGHT and can neither bleach nor go black.
+// 32 degrees off their middle, which is the fourth power of the cosine. Working in screen colours keeps the dial its colour at
+// every angle: it runs between shade and bright and can neither bleach nor go black.
 const screen = ([r, g, b]) => new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
 const f = (v) => v.toFixed(4);
 const SUNRAY = `
@@ -240,13 +237,13 @@ function hook(material, name, uniforms, head, swaps) {
   return material;
 }
 
-const blues = () => ({ uShade: { value: screen(SHADE) }, uBright: { value: screen(BRIGHT) }, uHot: { value: screen(HOT) } });
+const rays = (look) => ({ uShade: { value: screen(look.shade) }, uBright: { value: screen(look.bright) }, uHot: { value: screen(look.hot) } });
 
-function plateMaterial(plan, surface) {
+function plateMaterial(plan, surface, look) {
   const m = new THREE.MeshPhysicalMaterial({ map: plan, bumpMap: surface, bumpScale: 0.6, roughness: 1, metalness: 0, specularIntensity: 0 });
   // the display case gives matt parts about half of its room; the dial takes all of it, or it would be darker there
   m.userData.sparkle = { room: 'soft', strength: 1 };
-  return hook(m, 'plate', { ...blues(), uInk: { value: screen(INK) } }, `uniform vec3 uInk;\n${SUNRAY}${BRUSHING}`, [
+  return hook(m, 'plate', { ...rays(look), uInk: { value: screen(look.ink) }, uGrain: { value: look.grain } }, `uniform vec3 uInk; uniform float uGrain;\n${SUNRAY}${BRUSHING}`, [
     ['#include <map_fragment>', ''],
     ['#include <opaque_fragment>', `{
       ${PLACES}
@@ -255,7 +252,7 @@ function plateMaterial(plan, surface) {
       float dot_ = length( fwidth( at ) ) * 0.7071, fan;
       float fine = brushing( at, 0.025, 0.9, 0, dot_ ), broad = brushing( at, 0.065, 2.2, 40, dot_ ), soft = brushing( at, 0.3, 7.0, 80, dot_ );
       float stroke = 0.55 * fine + 0.5 * broad + 0.35 * soft;
-      vec3 blue = sunray( at, eye, lamp, 0.06 * stroke, fan ) * ( 1.0 + 0.25 * stroke ), over = blue / uHot;
+      vec3 blue = sunray( at, eye, lamp, 0.06 * stroke, fan ) * ( 1.0 + 0.25 * uGrain * stroke ), over = blue / uHot;
       blue /= max( max( over.r, max( over.g, over.b ) ), 1.0 );       // a bright stroke in the flare stays under it, and stays blue
       vec3 plan = texture2D( map, vMapUv, - 0.7 ).rgb;
       vec3 ink = uInk * ( 0.9 + 0.1 * fan + 0.06 * broad );
@@ -273,10 +270,10 @@ function plateMaterial(plan, surface) {
 // line down to the plate and shows what is printed there: the ring, the marks, the foot of SWISS MADE. It is worked out
 // from where the eye is, so the marks slide and stretch as on a real mirror when the watch turns; where the line goes
 // up instead, the wall mirrors the studio like any polished steel.
-function rehautMaterial(M, plan) {
+function rehautMaterial(M, plan, look) {
   const m = M.polished.clone();
   m.vertexColors = false;
-  return hook(m, 'rehaut', { ...blues(), uPlan: { value: plan }, uWall: { value: screen(WALL) }, uWallInk: { value: screen(WALL_INK) } },
+  return hook(m, 'rehaut', { ...rays(look), uPlan: { value: plan }, uWall: { value: screen(look.wall) }, uWallInk: { value: screen(look.wallInk) } },
     `uniform sampler2D uPlan; uniform vec3 uWall; uniform vec3 uWallInk;\n${SUNRAY}`, [
       ['#include <lights_fragment_end>', `#include <lights_fragment_end>
       {
@@ -377,36 +374,39 @@ function quarter(d0, d1, top, drop, { down = false, steps = 7 } = {}) {
   });
 }
 
-/** The outlines of the twelve markers: [at(d), width of the surround, is it round]. */
-function markerShapes() {
+/** The outlines of the twelve markers: [at(d), width of the surround, is it round, is it a stone's]. gems: stones.js, if it has the dots' places. */
+function markerShapes(gems) {
   const shapes = [];
   const turned = (at, x, y, deg) => { const c = Math.cos(deg * DEG), s = Math.sin(deg * DEG); return (d) => at(d).map(([a, b]) => [x + a * c + b * s, y - a * s + b * c]); };
   shapes.push([outline([[0, APEX, 0.1], [D.triHalf, D.triBase, 0.06], [-D.triHalf, D.triBase, 0.06]], 8), D.surround]);
   const w = D.batonW / 2, l = (D.batonR1 - D.batonR0) / 2, bar = outline([[-w, -l, 0.05], [w, -l, 0.05], [w, l, 0.05], [-w, l, 0.05]]);
   for (let h = 1; h < 12; h++) {
-    if (h % 3) shapes.push([turned(round(D.dotOuter, 128), ...polar(D.dotR, h * 30), 0), D.dotOuter - D.dotLume, true]);
+    if (h % 3 && gems) shapes.push([turned(round(gems.COLLET.r, 128), ...polar(D.dotR, h * 30), 0), 0, true, true]);
+    else if (h % 3) shapes.push([turned(round(D.dotOuter, 128), ...polar(D.dotR, h * 30), 0), D.dotOuter - D.dotLume, true]);
     else shapes.push([turned(bar, ...polar((D.batonR0 + D.batonR1) / 2, h * 30), h * 30), D.surround]);
   }
   return shapes;
 }
 
-function markers(shapes) {
-  const steel = new Faces(), lume = new Faces(), top = D.dialZ + D.markerH;
-  for (const [at, wide, circle] of shapes) {
+function markers(shapes, gems) {
+  const steel = new Faces(), collets = new Faces(), lume = new Faces(), top = D.dialZ + D.markerH;
+  for (const [at, wide, circle, stone] of shapes) {
+    if (stone) { collets.sweep(at, gems.colletProfile(D.dialZ)); continue; }
     const foot = [0, D.dialZ - 0.04], sunk = LUME_SINK + 0.01;
     steel.sweep(at, circle
       ? [foot, ...quarter(0, ROUND_BEVEL, top, ROUND_BEVEL), ...quarter(wide - LIP, wide, top, sunk, { down: true, steps: 4 })]
       : [foot, [0, top - BEVEL], [BEVEL, top], [wide - LIP, top], [wide, top - sunk]]);
     lume.face(at(wide - LIP / 2), top - LUME_SINK);
   }
-  return { steel: steel.geometry(), lume: lume.geometry(), top };
+  return { steel: steel.geometry(), collets: gems && merge([collets.geometry(), gems.claws(D.dialZ)]), lume: lume.geometry(), top };
 }
 
 // ----------------------------------------------------------------------------------------------------------------------
 
-export async function buildDial({ M, renderer, report }) {
+export async function buildDial({ M, gold, lume = M.lume, look, stones = false, renderer, report }) {
   const group = new THREE.Group(), own = [];
   group.name = 'dial';
+  const gems = stones ? await import('./stones.js') : null, size = Math.min(PLAN_SIZE, renderer.capabilities.maxTextureSize || PLAN_SIZE);
   const aniso = M.maxAniso ?? renderer.capabilities.getMaxAnisotropy();
   const add = (name, geometry, material, { cast = false, take = false } = {}) => {
     const m = new THREE.Mesh(geometry, material);
@@ -416,23 +416,25 @@ export async function buildDial({ M, renderer, report }) {
     return m;
   };
 
-  const shapes = markerShapes(), t0 = performance.now();
-  const drawn = planCanvas(shapes.map(([at]) => at(0))), t1 = performance.now();
+  const shapes = markerShapes(gems), t0 = performance.now();
+  const drawn = planCanvas(shapes.map(([at]) => at(0)), size), t1 = performance.now();
   const plan = texture(drawn.c, aniso), surface = texture(surfaceCanvas(), aniso), t2 = performance.now();
   // has the print reached the canvas? the block at 12 and TUDOR's T against the plain plate
-  const ink = (a, b) => drawn.x.getImageData(Math.round(PLAN_SIZE / 2 + a * drawn.k), Math.round(PLAN_SIZE / 2 - b * drawn.k), 1, 1).data[0];
+  const ink = (a, b) => drawn.x.getImageData(Math.round(size / 2 + a * drawn.k), Math.round(size / 2 - b * drawn.k), 1, 1).data[0];
   const probe = { block: ink(0, 14.2), T: ink(-2.32, 4.8), plain: ink(3, 0) };
   if (probe.block < 200 || probe.T < 200 || probe.plain > 20) report.warnings.push(`dial: the print did not reach the canvas (${Object.values(probe)})`);
 
   const edge = D.dialR + SINK, rings = [];
   for (let i = 0; i <= 6; i++) rings.push([edge * (1 - i / 6), D.dialZ]);
-  const plate = plateMaterial(plan, surface), wall = rehautMaterial(M, plan);
+  const plate = plateMaterial(plan, surface, look), wall = rehautMaterial(M, plan, look);
   add('dial plate', planarUV(lathe([rings], { segs: 128 }), HALF), plate, { take: true });
 
   // the surrounds throw a shadow but take none: the shadow map is too coarse for faces 0.1 wide and leaves teeth on them
-  const set = markers(shapes);
-  add('dial marker surrounds', set.steel, M.polished, { cast: true });
-  add('dial marker lume', set.lume, M.lume, { take: true });
+  const set = markers(shapes, gems);
+  add('dial marker surrounds', set.steel, (gold || M).polished, { cast: true });
+  add('dial marker lume', set.lume, lume, { take: true });
+  const gem = gems && gems.stoneMaterial(M), collet = gems && gems.colletMaterial((gold || M).polished);
+  if (gems) { add('dial marker collets', set.collets, collet, { cast: true }); add('dial marker stones', gems.stones(D.dialZ), gem); }
 
   const slant = RUN / RISE, cone = [];
   for (let i = 0; i <= 8; i++) { const z = D.dialZ - SINK + (RISE + SINK) * i / 8; cone.push([D.dialR + (z - D.dialZ) * slant, z]); }
@@ -447,6 +449,6 @@ export async function buildDial({ M, renderer, report }) {
   if (triangles > 90000) report.warnings.push(`dial: ${triangles} triangles, over its 90,000`);
   return {
     group,
-    dispose() { for (const o of [plan, surface, plate, wall, ...own]) o.dispose(); },
+    dispose() { for (const o of [plan, surface, plate, wall, gem, collet, ...own]) if (o) o.dispose(); },
   };
 }
