@@ -13,6 +13,7 @@
 // its sides. Thicknesses, the blades and anything under the leather: [E].
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, roundPoly, merge } from '../../kit/geo.js';
+import { soft } from '../../kit/soft.js';
 import { D } from './dims.js';
 import { FOLD_STRAP, solveStrap } from './band.js';
 
@@ -83,7 +84,7 @@ function engraving(aniso) {
   const draw = (base, ink, blur) => {
     const k = 180, c = document.createElement('canvas');
     c.width = c.height = Math.round(2 * MEDAL_R * k);
-    const x = c.getContext('2d', { willReadFrequently: true });
+    const x = soft(c.getContext('2d', { willReadFrequently: true }));
     x.fillStyle = base; x.fillRect(0, 0, c.width, c.height);
     x.setTransform(k, 0, 0, k, c.width / 2, c.height / 2);   // mm, y down: the top of the canvas faces the cover's straight edge
     if (blur) x.filter = `blur(${blur}px)`;

@@ -9,6 +9,41 @@
   ]
  },
  {
+  "id": 190,
+  "date": "2026-12-22",
+  "title": "Pages appear sooner on a slow connection",
+  "notes": [
+   "The page no longer waits for its font before showing anything."
+  ]
+ },
+ {
+  "id": 179,
+  "date": "2026-12-22",
+  "title": "The 3D watch starts sooner on slower devices",
+  "notes": [
+   "The 3D library is a smaller download.",
+   "The page stays usable while the graphics card gets ready for a watch.",
+   "The flat drawing behind a watch's still is made only when the still is missing."
+  ]
+ },
+ {
+  "id": 177,
+  "date": "2026-12-22",
+  "title": "Watches with blurred engraving load faster",
+  "notes": [
+   "The 3D watch now blurs only the part of a texture it is drawing. The Farer Resolute gains the most."
+  ]
+ },
+ {
+  "id": 188,
+  "date": "2026-12-22",
+  "title": "The Tudor Black Bay 58 GMT comes on all three of its bands",
+  "notes": [
+   "Press Configure on the Tudor Black Bay 58 GMT for the five-link steel bracelet or the black rubber strap, next to the three-link bracelet it opens with. Each version shows its price, from $5,275 on rubber.",
+   "The rubber strap closes with the same folding clasp as the bracelets."
+  ]
+ },
+ {
   "id": 185,
   "date": "2026-12-22",
   "title": "The Tudor Black Bay One 41 comes in all twelve versions",
