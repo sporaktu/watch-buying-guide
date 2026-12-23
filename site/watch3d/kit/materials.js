@@ -40,13 +40,17 @@ function brushMaps(size = 512, seed = 7) {
   const r = rng(seed);
   const raw = new Float32Array(size * size), h = new Float32Array(size * size);
   const streaks = size * 70;
+  // How a scratch swells and fades along its length, worked out once for each length: there are millions of steps here and
+  // every watch waits for them.
+  const swells = [];
+  const swell = len => swells[len] || (swells[len] = Float64Array.from({ length: len }, (_, k) => Math.sin(Math.PI * k / len)));
   for (let n = 0; n < streaks; n++) {
     const y = (r() * size) | 0, x0 = (r() * size) | 0;
     const len = ((0.12 + r() * r() * 0.88) * size) | 0;
-    const a = (r() - 0.5) * (0.4 + r());
-    for (let k = 0; k < len; k++) {
-      const w = Math.sin(Math.PI * k / len);
-      raw[y * size + ((x0 + k) % size)] += a * w;
+    const a = (r() - 0.5) * (0.4 + r()), w = swell(len), row = y * size;
+    for (let k = 0, x = x0; k < len; k++) {
+      raw[row + x] += a * w[k];
+      if (++x === size) x = 0;
     }
   }
   // the rows near a row, the nearest counting most
@@ -54,24 +58,26 @@ function brushMaps(size = 512, seed = 7) {
   for (let j = -LEVEL; j <= LEVEL; j++) weights += LEVEL + 1 - Math.abs(j);
   for (let y = 0; y < size; y++) for (let j = -LEVEL; j <= LEVEL; j++) {
     const from = ((y + j + size) % size) * size, w = (j ? 0 : 1) - (LEVEL + 1 - Math.abs(j)) / weights;
-    for (let x = 0; x < size; x++) h[y * size + x] += raw[from + x] * w;
+    for (let x = 0, to = y * size; x < size; x++) h[to + x] += raw[from + x] * w;
   }
   const nrm = new Uint8Array(size * size * 4);
   const col = new Uint8Array(size * size * 4);
-  const H = (x, y) => h[((y + size) % size) * size + ((x + size) % size)];
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { tone += H(x, y) ** 2; steep += (H(x, y + 1) - H(x, y - 1)) ** 2; }
+  // The rows above and below a row, and the columns beside a column, round the edge of the tile.
+  const up = y => ((y + 1) % size) * size, down = y => ((y + size - 1) % size) * size;
+  for (let y = 0; y < size; y++) for (let x = 0, at = y * size, a = up(y), b = down(y); x < size; x++) { tone += h[at + x] ** 2; steep += (h[a + x] - h[b + x]) ** 2; }
   tone = TONE / Math.sqrt(tone / h.length); steep = SLOPE / Math.sqrt(steep / h.length);
   for (let y = 0; y < size; y++) {
+    const at = y * size, a = up(y), b = down(y);
     for (let x = 0; x < size; x++) {
-      const dx = (H(x + 1, y) - H(x - 1, y)) * steep / 2;
-      const dy = (H(x, y + 1) - H(x, y - 1)) * steep;
+      const dx = (h[at + (x + 1 === size ? 0 : x + 1)] - h[at + (x ? x - 1 : size - 1)]) * steep / 2;
+      const dy = (h[a + x] - h[b + x]) * steep;
       const l = Math.hypot(dx, dy, 1);
-      const k = (y * size + x) * 4;
+      const k = (at + x) * 4;
       nrm[k] = (-dx / l * 0.5 + 0.5) * 255;
       nrm[k + 1] = (-dy / l * 0.5 + 0.5) * 255;
       nrm[k + 2] = (1 / l * 0.5 + 0.5) * 255;
       nrm[k + 3] = 255;
-      col[k] = col[k + 1] = col[k + 2] = Math.max(0, Math.min(255, 222 + H(x, y) * tone)); col[k + 3] = 255;
+      col[k] = col[k + 1] = col[k + 2] = Math.max(0, Math.min(255, 222 + h[at + x] * tone)); col[k + 3] = 255;
     }
   }
   const maps = { normal: dataTexture(nrm, size, false), color: dataTexture(col, size, true) };

@@ -1,5 +1,15 @@
 [
  {
+  "id": 179,
+  "date": "2026-12-22",
+  "title": "The 3D watch starts sooner on slower devices",
+  "notes": [
+   "The 3D library is a smaller download.",
+   "The page stays usable while the graphics card gets ready for a watch.",
+   "The flat drawing behind a watch's still is made only when the still is missing."
+  ]
+ },
+ {
   "id": 177,
   "date": "2026-12-22",
   "title": "Watches with blurred engraving load faster",
