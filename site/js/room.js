@@ -276,7 +276,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = p.sheet ? 'yes' : 'no'; root.dataset.dock = !p.dock ? '' : p.name ? 'name' : 'line';   // before anything is measured
     if (p.dock) {   // while a watch is being built its panel is away, and its place stays
       const el = panel(); docked = (el && el.offsetHeight) || docked;
-      root.style.setProperty('--dock', `${docked}px`);
+      root.style.setProperty('--r-dock', `${docked}px`);
     }
     if (p.name) {
       title.style.width = `${Math.round(p.column)}px`; label(p); fitName(p.column); lower(upright.matches || p.over ? innerHeight * 0.45 : px('--r-top') + 8);
