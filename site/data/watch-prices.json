@@ -77,7 +77,7 @@
    "M79363N-0006": {"amount": 8525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260812122322/https://www.tudorwatch.com/en/watch-family/black-bay-chrono", "date": "2026-08-12"}
   },
   "market": [
-   {"grey": {"low": 9000, "high": 10150, "basis": "asking", "count": 4, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}, "used": {"low": 9580, "high": 12450, "basis": "asking", "count": 6, "source": "Bezel and The 1916 Company", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}}
+   {"for": "the Flamingo Blue dial", "match": {"metal": "steel", "dial": "turquoise"}, "grey": {"low": 9000, "high": 10150, "basis": "asking", "count": 4, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}, "used": {"low": 9580, "high": 12450, "basis": "asking", "count": 6, "source": "Bezel and The 1916 Company", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}}
   ]
  },
  "black-bay-one-41": {

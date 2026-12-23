@@ -96,7 +96,7 @@ function nap() {
   const order = Float32Array.from(H).sort(), lo = order[n * 0.1 | 0], hi = order[n * 0.9 | 0], me = order[n / 2 | 0];
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
     const i = y * PX + x, h = H[i], t = h < me ? -Math.min(1.25, (me - h) / (me - lo)) : Math.min(1.4, (h - me) / (hi - me));
-    [[49, 20, 26], [46, 19, 24], [50, 20, 25]].forEach(([m, d, p], k) => { colour[4 * i + k] = 0.8 * Math.max(3, t < 0 ? m + t * d : m + t * p); });
+    [[53, 21, 27], [47, 19, 24], [44, 18, 22]].forEach(([m, d, p], k) => { colour[4 * i + k] = 0.8 * Math.max(3, t < 0 ? m + t * d : m + t * p); });
     const dx = (H[y * PX + (x + 1) % PX] - H[y * PX + (x + PX - 1) % PX]) * 1.5, dy = (H[((y + 1) % PX) * PX + x] - H[((y + PX - 1) % PX) * PX + x]) * 1.5, l = 1 / Math.hypot(dx, dy, 1);
     normal[4 * i] = 127.5 - 127.5 * dx * l; normal[4 * i + 1] = 127.5 - 127.5 * dy * l; normal[4 * i + 2] = 127.5 + 127.5 * l; normal[4 * i + 3] = colour[4 * i + 3] = 255;
   }
