@@ -11,13 +11,18 @@ graphics card. A desktop is not touched by any of this.
 ## The page
 
 The home page is one dark room (`site/room.css`, `site/js/room.js`). On an upright phone or tablet, under 860 px wide, the watch stands
-over its name. The list, Configure, Wrist settings and the menus are sheets from the lower edge, one at a time, at most 60 % of
-the height, and the watch is framed above the one that is open. A phone lying down, up to 440 px high, has the desktop's room, smaller.
+over its name. Configure is open in the page for a watch sold in versions: a row for each choice, between the name and the foot line,
+so that the watch, its reference and its price are in sight above it (on the wrist, the arm). A row longer than the window runs
+sideways. On a tablet it stands beside the name. Closed, it stays closed for the visit. The list, Wrist settings and the menus are
+sheets from the lower edge, one at a time, at most 60 % of the height, and the watch is framed above the one that is open.
+A phone lying down, up to 440 px high, has the desktop's room, smaller, with Configure at the right edge.
 
+- Configure comes before Wrist settings along the foot. Where one of them has to go into More, it is Wrist settings.
 - Upright, the 3D canvas is as wide as the window and only as high as the watch's own part; the rest of the room is one flat
   colour. With the canvas as large as the window, a phone would draw 40 MB of it in place of 24. Measured on 22 December 2026
   with the GMT-Master II in the iPhone profile: 21 MB of canvas with the watch by itself (24 before the room), 33 MB on the wrist (24).
-- A sheet moves the watch's frame, not the canvas, so opening one does not make the canvas again.
+- A sheet moves the watch's frame, not the canvas. Configure takes its height from the canvas, so opening or closing it makes the
+  canvas again, once.
 - What is pressed is at least 44 px high. `node tools/fit-check.mjs <site-url>` looks at every part at 29 window sizes, phones included.
 - An iPhone has no full screen for a page: Full screen there puts the site's own line away and leaves the browser's bars.
 
