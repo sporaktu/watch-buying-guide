@@ -1,10 +1,10 @@
-# Rolex Explorer II, white dial (226570): build notes
+# Rolex Explorer II (226570), white and black dial: build notes
 
 ## Which watch
 
-Rolex Explorer II, reference 226570, catalogue code M226570-0001: white dial ("Polar"), 42 mm Oystersteel, calibre 3285, on its only
-bracelet, the three-row Oyster with the Oysterlock clasp. Launched in April 2021 and still current. Ruled out: M226570-0002 (the same
-watch with a black dial), 216570 (calibre 3187, glossy black hands and marker frames), 16570 and 16550 (40 mm).
+Rolex Explorer II, reference 226570: 42 mm Oystersteel, calibre 3285, on its only bracelet, the three-row Oyster with the Oysterlock
+clasp. Launched in April 2021 and still current. Rolex sells it in two versions, and both are here as choices under Configure:
+M226570-0001 with the white dial ("Polar"), which the watch opens with, and M226570-0002 with the black one. Ruled out: 216570 (calibre 3187, glossy black hands and marker frames), 16570 and 16550 (40 mm).
 
 Sources, what each gave and what could not be fetched are in `research/watch3d/explorer-ii-226570.md`. The maker's own site refused
 direct requests (403); its product page was read through the Internet Archive's public copy.
@@ -21,6 +21,25 @@ review). Six builders on Claude Opus 5.6, three at a time: dial; bezel with crys
 lens; clasp. Claude Haiku runners did the searches, downloads and baseline pictures. Started 2026-12-21 18:24; stopped from 20:53 to 21:43 because the PC
 overheated.
 
+The black dial was added on 2026-12-22 by the lead alone (Claude Opus 5.6), from Rolex's own front, dial and night pictures of M226570-0002.
+
+## The two dials
+
+`models.js` has the two versions, `faces.js` what differs between them; case, bezel, crystal, bracelet, clasp and back are built once and
+stay when the dial changes. Dial, hands and date lens are built again.
+
+| | White, 0001 | Black, 0002 |
+|---|---|---|
+| Ground | white lacquer | black lacquer, 35 to 50 of 255 on Rolex's picture |
+| Print and minute track | black | white |
+| `EXPLORER II` | orange | orange, a little lighter |
+| Marker frames, hour, minute and seconds hands | matte black over white gold | polished white gold |
+| 24-hour hand, date disc, lume, inner ring's engraving | the same on both | |
+
+On Rolex's picture the hour and minute hands of the black watch are white on the side toward 12 and black on the other, split along the middle.
+A flat polished hand would mirror one thing all over, so that split is drawn by the hands' material (`whiteGold` in `hands.js`). In the
+display-case light the lamps show in it as well, and the drawn light is only the least it may have.
+
 ## What is modelled
 
 - `case.js`, `crown.js`: monobloc case with brushed lug tops, one tall polished flank, crown guards with their hollow, spring-bar slots; the
@@ -28,7 +47,7 @@ overheated.
 - `bezel.js`: the fixed bezel, brushed outward from the centre, a polished ring inside and a polished wall outside; figures and triangles are
   cut 0.14 mm into the steel and filled black.
 - `crystal.js`, `lens.js`: the sapphire with its edge and the Cyclops, which enlarges what is seen through it.
-- `dial.js`, `coronet.js`: white dial with printed track and text, twelve o'clock triangle, rounds and batons standing in black frames, the
+- `dial.js`, `coronet.js`: the dial with printed track and text, twelve o'clock triangle, rounds and batons standing in their frames, the
   sunk date window, and the engraved inner ring.
 - `hands.js`: hour hand with the three-part disc, orange 24-hour hand, minute and seconds hands, each a separate solid with its lume.
 - `bracelet.js`, `end-link.js`: three-row Oyster, six full links and a short one on the 12 side, five on the 6 side, solid end links, slotted
@@ -130,7 +149,7 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
 - The serial number on the inner ring at 6 and between the lugs at 6: each watch has its own, so both places are plain.
 - The oval stamp and short code inside the clasp: not readable in the picture found.
 
-## Measures
+## Measures (white dial)
 
 Our front, tipped 6.7 degrees as the maker's picture is, and the maker's front, measured by one script at the same tone, with the bezel 42.0 wide on
 both. The page draws the watch at 13.8 pixels a millimetre, so one pixel is 0.07 mm, or 3% of a 2 mm feature: small features were measured again on
@@ -158,6 +177,11 @@ model's own outline seen from 700 mm is within 0.4% of the maker's above and 0.5
 it is our picture within 0.2 mm. The bezel's slope makes the 24 look shorter from close by for the same reason: worked out from afar the
 model's 24 and 12 are 1.99 and 2.23 high, against 2.06 and 2.26 on the maker's picture. The height of the triangle at 12 was not measured: at this size its point runs into the coronet.
 
+Looked at again when the black dial was added, and left as it is. A second shot from half a metre, laid over Rolex's front of the black
+watch, has the lugs within 1% of its width at every height, so what makes them look narrow is the page's near camera, not the shape. And
+the case is 42.6 mm across at its foot because the flank leans out below the bezel: on Rolex's front it shows, a tenth of a millimetre
+wide, outside the bezel at 9 o'clock.
+
 Size: 765,121 triangles as the page counts them (shadow passes included), 95 draw calls, 22 textures; 766,867 to 768,067 and 97 when the minute
 hand passes under the lens. The code is 3,956 lines in 16 files. The watch showed 2.0 seconds after the page was opened,
 on an RTX 5090.
@@ -184,7 +208,7 @@ All on an RTX 5090 through ANGLE (OpenGL ES 3.2), window 1440 x 900 at scale 2, 
 
 ## Not checked
 
-- Firefox, Safari and a phone.
+- Firefox, Safari and a real phone.
 - Frame rate.
 - The lens past 24 degrees of tilt against a photograph: none was found that shows it untouched.
 - The height of anything against a true side-on photograph of this watch: none was found.

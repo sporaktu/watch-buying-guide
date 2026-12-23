@@ -131,6 +131,9 @@ async function checkFamilies(bad) {
   vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
   const [{ joinSizes }, { SIZES }] = await Promise.all([kit('kit/family.js'), kit('sizes.js')]);
   const ids = new Set(w.window.WBMWatches.map((x) => x.id)), seen = new Set(), names = new Set();
+  // A watch whose face isn't drawn can't be chosen: its own address silently opens another watch.
+  const drawn = readFileSync(path.join(repo, 'site', 'dials.js'), 'utf8');
+  for (const x of w.window.WBMWatches) if (!drawn.includes(`{ n: '${x.face.replace(/'/g, "\\'")}'`)) bad(`watches.js: ${x.id} has the face "${x.face}", which isn't in the list D of site/dials.js, so its page would open another watch`);
   for (const f of w.window.WBMFamilies) {
     const at = `watches.js: family "${f.id}"`;
     if (names.has(f.id) || ids.has(f.id)) bad(`${at}: another family or watch has that id`);
