@@ -18,7 +18,7 @@ export default (size) => {
   // Shapes this file chooses (estimates, by eye from the photographs; none is in dims.js).
   // The flank's section is widest below mid-height and leans in towards the bezel. Its edges are inset from the
   // outline by these on the full-height case; thinner parts keep the same slopes, so the bands run on to the lug tips.
-  const BULGE_TOP = own('case', 'BULGE_TOP', 0.7);         // inset of the flank's top edge (the corner the soft radius rounds)
+  const BULGE_TOP = own('case', 'BULGE_TOP', 0.42);        // inset of the flank's top edge (the corner the soft radius rounds) [R: the band beside the polished top is 0.58 wide]
   const BULGE_BOT = own('case', 'BULGE_BOT', 0.37);        // inset of its bottom edge
   const SECTION_MIN = 0.36;      // the section is never scaled below this share of the full one
   const EDGE_T = 0.34;           // the soft radius between flank and top takes this much of each, on the full section
@@ -31,9 +31,9 @@ export default (size) => {
   const CHAMFER = own('case', 'CHAMFER', { by: 0.2, tip: 0.62, from: 11, guard: 0.16 });
   const LIFT_IN = 0.3;           // the guards' tops begin to fall this far inside the plain flank's outline
   const STEP = 0.12;             // spacing of the outline's points, mm (even, so the flank's normals are true)
-  const TIP_R = own('case', 'TIP_R', 1.3);             // radius of the lug tip's outer corner
-  const TIP_BOW = own('case', 'TIP_BOW', 0.13);          // the lug's end is this much further back at its inner corner
-  const TIP_SLANT = own('case', 'TIP_SLANT', 0);          // the lug's end runs straight, its outer corner this much further back than its inner one
+  const TIP_R = own('case', 'TIP_R', 0.4);             // radius of the lug tip's outer corner [R, fronts of the steel 40]
+  const TIP_BOW = own('case', 'TIP_BOW', 0);          // the lug's end is this much further back at its inner corner
+  const TIP_SLANT = own('case', 'TIP_SLANT', 0.22);          // the lug's end runs straight, its outer corner this much further back than its inner one
   const GUARD_P = own('case', 'GUARD_P', 3.5);           // how long the guard holds its width before its shoulder
   const GUARD_FACE_CURVE = own('case', 'GUARD_FACE_CURVE', 0.045); // the guard's outer face leans in by this times (|y| - guardY)^2
   const GUARD_DROP = own('case', 'GUARD_DROP', 0.8);        // the guard's top falls, and its underside rises, by this at its outer end

@@ -99,7 +99,7 @@ const D = {
 
 // The gold case is not the steel one: on Rolex's front of the 126655 it is hidden behind the bezel at 9 o'clock. It keeps the outline it was built with.
 const metals = {
-  everose: { D: { caseR: 19.6, caseShows: false, lugTipX: 13.2 }, case: { FLANK: { soft: 3, fall: 0.1566, power: 1.22 } } },
+  everose: { D: { caseR: 19.6, caseShows: false, lugTipX: 13.2 }, case: { FLANK: { soft: 3, fall: 0.1566, power: 1.22 }, BULGE_TOP: 0.7, TIP_R: 1.3, TIP_BOW: 0.13, TIP_SLANT: 0 } },
 };
 
 /** This size, for the part files. over: what it measures over all, which the heights and radii above must add up to. */
