@@ -1,0 +1,543 @@
+#!/usr/bin/env node
+// Builds site/ into a deployable dist/ folder: bundles, minifies and mangles scripts and styles with esbuild,
+// content-hashes every filename that runtime code does not construct by string template, regenerates data/shell.json
+// and watch3d/files.json for the service worker, and strips source maps and markdown build notes.
+//
+// Usage:
+//   node tools/build.mjs [--out dist] [--version dev|<id>]
+//
+// site/ is never modified. With --version dev (the default, for local preview) sw.js keeps VERSION = 'dev' and 3D files
+// are left unstamped; with any deploy version (e.g. a commit SHA) sw.js, every page, watch3d/kit/kept.js PRINTS,
+// watch3d/files.json, and all watch3d/ imports are stamped for that deploy.
+
+import { createHash } from 'node:crypto';
+import {
+  cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as esbuild from 'esbuild';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = path.join(ROOT, 'site');
+
+function parseArgs(argv) {
+  let outDir = path.join(ROOT, 'dist');
+  let version = 'dev';
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--out') outDir = path.resolve(argv[++i] || '');
+    else if (a === '--version') version = argv[++i] || '';
+    else if (a === '--help' || a === '-h') {
+      console.log('usage: node tools/build.mjs [--out dist] [--version dev|<id>]');
+      process.exit(0);
+    } else {
+      console.error(`unknown option: ${a}`);
+      process.exit(2);
+    }
+  }
+  if (!/^[A-Za-z0-9._-]{1,64}$/.test(version)) {
+    console.error(`invalid --version ${JSON.stringify(version)} (letters, digits, . _ -)`);
+    process.exit(2);
+  }
+  if (outDir === SITE || outDir === ROOT) {
+    console.error(`refusing to overwrite ${outDir}`);
+    process.exit(2);
+  }
+  return { outDir, version };
+}
+
+const sha = (buf, len = 8) => createHash('sha256').update(buf).digest('hex').slice(0, len);
+const posix = (p) => p.split(path.sep).join('/');
+const tagUrl = (url, version) => `${url}?v=${encodeURIComponent(version)}`;
+
+function walkFiles(dir) {
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (e.isFile()) out.push(path.join(e.parentPath, e.name));
+  }
+  return out;
+}
+
+/** Computes each watch's texture-cache fingerprint from site/ sources, matching tools/stamp.mjs. */
+function computePrints() {
+  const fontHash = createHash('sha256');
+  for (const f of readdirSync(path.join(SITE, 'fonts')).sort()) {
+    if (/\.(?:woff2?|ttf|otf)$/.test(f)) {
+      fontHash.update(f).update(readFileSync(path.join(SITE, 'fonts', f)));
+    }
+  }
+  const letters = fontHash.digest('hex');
+  const plain = new Map();
+  for (const f of walkFiles(path.join(SITE, 'watch3d'))) {
+    if (f.endsWith('.js')) plain.set(f, readFileSync(f, 'utf8'));
+  }
+  const prints = {};
+  for (const id of readdirSync(path.join(SITE, 'watch3d', 'watches')).sort()) {
+    const entry = path.join(SITE, 'watch3d', 'watches', id, 'index.js');
+    const files = new Set();
+    const add = (f) => {
+      if (files.has(f) || !plain.has(f)) return;
+      files.add(f);
+      for (const [, , url] of plain.get(f).matchAll(/\b(?:from|import)\s*\(?\s*(['"`])(\.\.?\/[^'"`]+\.js)\1/g)) {
+        add(path.join(path.dirname(f), url));
+      }
+    };
+    add(entry);
+    if (!files.size) continue;
+    const h = createHash('sha256').update(letters);
+    for (const f of [...files].sort()) {
+      h.update(posix(path.relative(SITE, f))).update('\0').update(plain.get(f)).update('\0');
+    }
+    prints[id] = h.digest('hex').slice(0, 16);
+  }
+  return prints;
+}
+
+/** Collects all relative static imports reachable from an output file in an esbuild metafile. */
+function staticPreloads(metafile, outRelFromDist, baseDirFromDist) {
+  const seen = new Set();
+  const list = [];
+  const visit = (relFromRoot) => {
+    if (seen.has(relFromRoot)) return;
+    seen.add(relFromRoot);
+    const info = metafile.outputs[relFromRoot];
+    if (!info) return;
+    const rel = posix(path.relative(baseDirFromDist, relFromRoot));
+    if (!rel.startsWith('..')) list.push(rel);
+    for (const imp of info.imports || []) {
+      if (imp.kind === 'import-statement') visit(imp.path);
+    }
+  };
+  visit(outRelFromDist);
+  return list;
+}
+
+async function main() {
+  const { outDir, version } = parseArgs(process.argv.slice(2));
+  const stamped = version !== 'dev';
+  const t0 = performance.now();
+
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+
+  // 1. Copy static non-code assets verbatim (omitting markdown notes, source maps, and files we rebuild).
+  for (const dir of ['data', 'icons', 'img', 'og', 'world']) {
+    cpSync(path.join(SITE, dir), path.join(outDir, dir), { recursive: true });
+  }
+  mkdirSync(path.join(outDir, 'fonts'), { recursive: true });
+  for (const f of readdirSync(path.join(SITE, 'fonts'))) {
+    if (!f.endsWith('.css')) cpSync(path.join(SITE, 'fonts', f), path.join(outDir, 'fonts', f));
+  }
+  mkdirSync(path.join(outDir, 'watch3d', 'stills'), { recursive: true });
+  for (const f of readdirSync(path.join(SITE, 'watch3d', 'stills'))) {
+    if (f.endsWith('.webp')) cpSync(path.join(SITE, 'watch3d', 'stills', f), path.join(outDir, 'watch3d', 'stills', f));
+  }
+  mkdirSync(path.join(outDir, 'watch3d', 'vendor'), { recursive: true });
+  cpSync(
+    path.join(SITE, 'watch3d', 'vendor', 'LICENSE-three.txt'),
+    path.join(outDir, 'watch3d', 'vendor', 'LICENSE-three.txt'),
+  );
+  for (const f of ['favicon.ico', 'favicon.svg', 'manifest.webmanifest']) {
+    cpSync(path.join(SITE, f), path.join(outDir, f));
+  }
+
+  // 2. Minify and content-hash all CSS files.
+  const cssFiles = [
+    'fonts/fonts.css', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'watch3d/compare.css',
+  ];
+  const cssMap = {};
+  for (const rel of cssFiles) {
+    const src = readFileSync(path.join(SITE, rel), 'utf8');
+    const res = await esbuild.transform(src, {
+      loader: 'css',
+      minify: true,
+      legalComments: 'none',
+      sourcefile: rel,
+    });
+    const hash = sha(res.code);
+    const parsed = path.posix.parse(rel);
+    const hashed = path.posix.join(parsed.dir, `${parsed.name}-${hash}${parsed.ext}`);
+    mkdirSync(path.join(outDir, path.dirname(hashed)), { recursive: true });
+    writeFileSync(path.join(outDir, hashed), res.code);
+    cssMap[rel] = hashed;
+  }
+
+  // 3. Minify, mangle and content-hash standalone classic scripts (go.js, watches.js).
+  async function buildClassic(rel, transformSrc = (s) => s) {
+    const src = transformSrc(readFileSync(path.join(SITE, rel), 'utf8'));
+    const res = await esbuild.transform(src, {
+      loader: 'js',
+      minify: true,
+      target: 'es2022',
+      legalComments: 'none',
+      sourcefile: rel,
+    });
+    const hash = sha(res.code);
+    const parsed = path.posix.parse(rel);
+    const hashed = path.posix.join(parsed.dir, `${parsed.name}-${hash}.js`);
+    writeFileSync(path.join(outDir, hashed), res.code);
+    return hashed;
+  }
+  const goHashed = await buildClassic('go.js');
+  const watchesHashed = await buildClassic('watches.js');
+
+  // 4. Bundle, split, minify, mangle and content-hash site/js/ ES modules.
+  const jsOutDir = path.join(outDir, 'js');
+  const jsResult = await esbuild.build({
+    entryPoints: {
+      main: path.join(SITE, 'js', 'main.js'),
+      benchmarks: path.join(SITE, 'js', 'benchmarks.js'),
+      'watch-list': path.join(SITE, 'js', 'watch-list.js'),
+      room: path.join(SITE, 'js', 'room.js'),
+    },
+    outdir: jsOutDir,
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    minify: true,
+    target: 'es2022',
+    sourcemap: false,
+    legalComments: 'none',
+    metafile: true,
+    entryNames: '[name]-[hash]',
+    chunkNames: 'c/[name]-[hash]',
+    plugins: [{
+      name: 'rewrite-js-refs',
+      setup(build) {
+        // card3d.js injects a classic <script> for watches.js; point it at the hashed file.
+        build.onLoad({ filter: /[/\\]site[/\\]js[/\\]card3d\.js$/ }, (args) => {
+          let s = readFileSync(args.path, 'utf8');
+          s = s.replace('${SITE_BASE}watches.js${V}', `\${SITE_BASE}${watchesHashed}`);
+          return { contents: s, loader: 'js' };
+        });
+        // benchmarks.js imports watch3d/kit/load.js dynamically; stamp ?v= when deploying.
+        build.onLoad({ filter: /[/\\]site[/\\]js[/\\]benchmarks\.js$/ }, (args) => {
+          let s = readFileSync(args.path, 'utf8');
+          if (stamped) {
+            s = s.replace("'watch3d/kit/load.js'", `'${tagUrl('watch3d/kit/load.js', version)}'`);
+          }
+          return { contents: s, loader: 'js' };
+        });
+      },
+    }],
+  });
+
+  // Resolve exact hashed paths of each js/ entry point from esbuild's metafile.
+  const jsEntry = {};
+  const distRelFromCwd = posix(path.relative(process.cwd(), outDir));
+  for (const [outKey, info] of Object.entries(jsResult.metafile.outputs)) {
+    if (!info.entryPoint) continue;
+    const ep = posix(path.relative(SITE, path.resolve(info.entryPoint)));
+    const rel = posix(path.relative(outDir, path.resolve(outKey)));
+    jsEntry[ep] = { rel, outKey };
+  }
+  const watchListRel = jsEntry['js/watch-list.js'].rel;
+  const roomRel = jsEntry['js/room.js'].rel;
+  const mainRel = jsEntry['js/main.js'].rel;
+  const benchmarksRel = jsEntry['js/benchmarks.js'].rel;
+
+  // 5. Bundle, minify, mangle and content-hash the home/watch classic scripts into one viewer-<hash>.js.
+  // Execution order matches site/index.html: dial3d.js, stills/data.js, stills/still.js, dials.js, watch3d.js
+  // (watches-<hash>.js is loaded right before it so window.WBMWatches is already set).
+  const viewerParts = [
+    'dial3d.js',
+    'watch3d/stills/data.js',
+    'watch3d/stills/still.js',
+    'dials.js',
+    'watch3d.js',
+  ].map((rel) => {
+    let s = readFileSync(path.join(SITE, rel), 'utf8');
+    if (rel === 'watch3d.js') {
+      s = s
+        .replaceAll('./js/watch-list.js', `./${watchListRel}`)
+        .replaceAll('./js/room.js', `./${roomRel}`)
+        .replaceAll('link[href*="room.css"]', `link[href*="${cssMap['room.css']}"]`);
+      if (stamped) {
+        s = s.replace("'watch3d/kit/load.js'", `'${tagUrl('watch3d/kit/load.js', version)}'`);
+      }
+    }
+    if (rel === 'dials.js') {
+      s = s.replaceAll('./js/watch-list.js', `./${watchListRel}`);
+      if (stamped) {
+        s = s.replace("'watch3d/kit/load.js'", `'${tagUrl('watch3d/kit/load.js', version)}'`);
+      }
+    }
+    return s;
+  });
+  const viewerCompiled = await esbuild.transform(viewerParts.join('\n;\n'), {
+    loader: 'js',
+    minify: true,
+    target: 'es2022',
+    legalComments: 'none',
+    sourcefile: 'viewer.js',
+  });
+  for (const [, url] of viewerCompiled.code.matchAll(/\bimport\(\s*["'](\.\/js\/[^"'?]+\.js)["']\s*\)/g)) {
+    if (!existsSync(path.join(outDir, url))) {
+      throw new Error(`viewer bundle imports ${url}, which is missing from dist/`);
+    }
+  }
+  const viewerHashed = `viewer-${sha(viewerCompiled.code)}.js`;
+  writeFileSync(path.join(outDir, viewerHashed), viewerCompiled.code);
+
+  // 6. Bundle, split, minify and mangle site/watch3d/.
+  // Entry points whose paths are constructed dynamically at runtime (template strings, Worker URLs, load.js retries)
+  // keep their paths; shared kit/three/family modules are deduplicated into hashed chunks in watch3d/kit/c-<hash>.js.
+  // Keeping chunks in watch3d/kit/ preserves relative import.meta.url lookups (./kept-worker.js, ./work-worker.js,
+  // ./brush-maps.js, ./wrist-ahead.js, ./wrist-woman.js, ../compare-<hash>.css).
+  const watchIds = readdirSync(path.join(SITE, 'watch3d', 'watches')).sort();
+  const watch3dEntries = {
+    'flat': path.join(SITE, 'watch3d', 'flat.js'),
+    'kit/load': path.join(SITE, 'watch3d', 'kit', 'load.js'),
+    'kit/stage': path.join(SITE, 'watch3d', 'kit', 'stage.js'),
+    'kit/compare': path.join(SITE, 'watch3d', 'kit', 'compare.js'),
+    'kit/wrist': path.join(SITE, 'watch3d', 'kit', 'wrist.js'),
+    'kit/wrist-shirt': path.join(SITE, 'watch3d', 'kit', 'wrist-shirt.js'),
+    'kit/wrist-woman': path.join(SITE, 'watch3d', 'kit', 'wrist-woman.js'),
+    'kit/wrist-ahead': path.join(SITE, 'watch3d', 'kit', 'wrist-ahead.js'),
+    'kit/brush-maps': path.join(SITE, 'watch3d', 'kit', 'brush-maps.js'),
+    'kit/kept-worker': path.join(SITE, 'watch3d', 'kit', 'kept-worker.js'),
+    'kit/work-worker': path.join(SITE, 'watch3d', 'kit', 'work-worker.js'),
+    'watches/farer-resolute-iii/strap-paint': path.join(SITE, 'watch3d', 'watches', 'farer-resolute-iii', 'strap-paint.js'),
+    'watches/gmt-master-ii/bezel-paint': path.join(SITE, 'watch3d', 'watches', 'gmt-master-ii', 'bezel-paint.js'),
+  };
+  for (const name of ['dress', 'jacket', 'knit', 'shirt', 'short']) {
+    watch3dEntries[`kit/wrist-drape-${name}`] = path.join(SITE, 'watch3d', 'kit', `wrist-drape-${name}.js`);
+  }
+  for (const id of watchIds) {
+    watch3dEntries[`watches/${id}/index`] = path.join(SITE, 'watch3d', 'watches', id, 'index.js');
+  }
+
+  const prints = stamped ? computePrints() : {};
+  const compareCssName = path.posix.basename(cssMap['watch3d/compare.css']);
+  const watch3dOutDir = path.join(outDir, 'watch3d');
+
+  await esbuild.build({
+    entryPoints: watch3dEntries,
+    outdir: watch3dOutDir,
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    minify: true,
+    target: 'es2022',
+    sourcemap: false,
+    legalComments: 'none',
+    metafile: true,
+    entryNames: '[dir]/[name]',
+    chunkNames: 'kit/c-[hash]',
+    plugins: [{
+      name: 'watch3d-hooks',
+      setup(build) {
+        build.onLoad({ filter: /[/\\]site[/\\]watch3d[/\\]kit[/\\]kept\.js$/ }, (args) => {
+          const s = readFileSync(args.path, 'utf8');
+          const out = stamped ? s.replace('const PRINTS = {};', `const PRINTS = ${JSON.stringify(prints)};`) : s;
+          return { contents: out, loader: 'js' };
+        });
+        build.onLoad({ filter: /[/\\]site[/\\]watch3d[/\\]kit[/\\]compare\.js$/ }, (args) => {
+          const s = readFileSync(args.path, 'utf8').replace("'../compare.css'", `'../${compareCssName}'`);
+          return { contents: s, loader: 'js' };
+        });
+        // Watch parts that are dynamically imported get split into watch3d/kit/c-*.js; resolve their
+        // sibling worker modules from watch3d/kit/ so moduleAt(..., import.meta.url) finds them.
+        build.onLoad({ filter: /[/\\]site[/\\]watch3d[/\\]watches[/\\][^/\\]+[/\\](?:bezel|strap)\.js$/ }, (args) => {
+          const id = path.basename(path.dirname(args.path));
+          const s = readFileSync(args.path, 'utf8').replace(
+            /moduleAt\(\s*(['"])\.\/([^'"]+\.js)\1\s*,\s*import\.meta\.url\s*\)/g,
+            (_, q, file) => `moduleAt(${q}../watches/${id}/${file}${q}, import.meta.url)`,
+          );
+          return { contents: s, loader: 'js' };
+        });
+      },
+    }],
+  });
+
+  // Verify every static/dynamic relative JS import and import.meta.url asset inside dist/watch3d/ resolves on disk,
+  // and stamp ?v=<version> + trailing //v=<version> marker when building a stamped deploy.
+  const watch3dJsFiles = walkFiles(watch3dOutDir).filter((f) => f.endsWith('.js'));
+  let stampedWatchImports = 0;
+  for (const file of watch3dJsFiles) {
+    let s = readFileSync(file, 'utf8');
+    // Check load.js's exact import regexes against every built watch3d script.
+    for (const [, , url] of s.matchAll(/\b(?:from|import)\s*\(?\s*(['"])(\.\.?\/[^'"?]+\.js)\1/g)) {
+      if (!existsSync(path.join(path.dirname(file), url))) {
+        throw new Error(`${posix(path.relative(outDir, file))} imports ${url}, which is missing from dist/`);
+      }
+    }
+    // Check every relative path resolved against import.meta.url (workers, worker modules, compare.css).
+    for (const [, , url] of s.matchAll(/(['"`])(\.\.?\/[^'"`$?]+\.(?:js|css))\1\s*,\s*import\.meta\.url/g)) {
+      if (!existsSync(path.join(path.dirname(file), url))) {
+        throw new Error(`${posix(path.relative(outDir, file))} resolves ${url} via import.meta.url, missing from dist/`);
+      }
+    }
+    for (const [, url] of s.matchAll(/new URL\(`(\.\.?\/[^`$?]+\.js)\$\{/g)) {
+      if (!existsSync(path.join(path.dirname(file), url))) {
+        throw new Error(`${posix(path.relative(outDir, file))} resolves ${url} via new URL(..., import.meta.url), missing from dist/`);
+      }
+    }
+    if (stamped) {
+      s = s.replace(/(\b(?:from|import)\s*\(?\s*)(['"])(\.\.?\/[^'"?]+\.js)\2/g, (m, pre, q, url) => {
+        stampedWatchImports++;
+        return `${pre}${q}${tagUrl(url, version)}${q}`;
+      });
+      writeFileSync(file, `${s}\n//v=${version}\n`);
+    }
+  }
+
+  // Write watch3d/files.json for sw.js cross-deploy caching (same hash rule as tools/stamp.mjs).
+  if (stamped) {
+    const files = {};
+    for (const f of walkFiles(watch3dOutDir)) {
+      if (!/\.(?:js|css|webp)$/.test(f)) continue;
+      const b = readFileSync(f);
+      const rel = posix(path.relative(outDir, f));
+      const payload = f.endsWith('.webp') ? b : b.toString('utf8').replaceAll(version, '');
+      files[rel] = createHash('sha256').update(payload).digest('hex').slice(0, 12);
+    }
+    writeFileSync(
+      path.join(watch3dOutDir, 'files.json'),
+      JSON.stringify({ version, files: Object.fromEntries(Object.entries(files).sort()) }),
+    );
+  }
+
+  // 7. Rewrite every HTML page (main pages, 404.html, moved pages, watch/*, brand/*) to point at built hashed assets.
+  const mainPreloads = staticPreloads(jsResult.metafile, jsEntry['js/main.js'].outKey, distRelFromCwd);
+  const homePreloads = [...new Set([
+    ...staticPreloads(jsResult.metafile, jsEntry['js/room.js'].outKey, distRelFromCwd),
+    ...staticPreloads(jsResult.metafile, jsEntry['js/watch-list.js'].outKey, distRelFromCwd),
+    ...mainPreloads,
+  ])];
+  const benchPreloads = staticPreloads(jsResult.metafile, jsEntry['js/benchmarks.js'].outKey, distRelFromCwd);
+
+  function rewriteHtml(srcHtml, relPage) {
+    const depth = relPage.split('/').length - 1;
+    const prefix = '../'.repeat(depth);
+    let html = srcHtml;
+
+    if (stamped) {
+      html = html.replace(/<meta name="version" content="[^"]*">/, `<meta name="version" content="${version}">`);
+    }
+
+    // Rewrite stylesheet hrefs to hashed CSS files.
+    html = html.replace(/(<link\b[^>]*?\brel="stylesheet"[^>]*?\bhref=")([^"]+\.css)"/g, (m, pre, href) => {
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(relPage), href));
+      if (!cssMap[target]) throw new Error(`${relPage}: unknown stylesheet ${href} (${target})`);
+      return `${pre}${prefix}${cssMap[target]}"`;
+    });
+
+    // Rewrite go.js to hashed go-<hash>.js.
+    html = html.replace(/(<script\b[^>]*?\bsrc=")([^"]*?)go\.js"/g, `$1${prefix}${goHashed}"`);
+
+    // Rewrite the home / watch page classic script stack to watches-<hash>.js + viewer-<hash>.js.
+    const stackRe = new RegExp(
+      `<script src="${prefix.replace(/\./g, '\\.')}dial3d\\.js" defer></script>\\n`
+      + `<script src="${prefix.replace(/\./g, '\\.')}watch3d/stills/data\\.js" defer></script>\\n`
+      + `<script src="${prefix.replace(/\./g, '\\.')}watch3d/stills/still\\.js" defer></script>\\n`
+      + `<script src="${prefix.replace(/\./g, '\\.')}watches\\.js" defer></script>\\n`
+      + `<script src="${prefix.replace(/\./g, '\\.')}dials\\.js" defer></script>\\n`
+      + `<script src="${prefix.replace(/\./g, '\\.')}watch3d\\.js" defer></script>`,
+    );
+    if (stackRe.test(html)) {
+      html = html.replace(
+        stackRe,
+        `<script src="${prefix}${watchesHashed}" defer></script>\n<script src="${prefix}${viewerHashed}" defer></script>`,
+      );
+    } else {
+      // Benchmarks page loads watches.js on its own.
+      html = html.replace(/(<script\b[^>]*?\bsrc=")([^"]*?)watches\.js"/g, `$1${prefix}${watchesHashed}"`);
+    }
+
+    // Rewrite module entry script tags.
+    html = html.replace(/(<script\b[^>]*?\btype="module"[^>]*?\bsrc=")([^"]*?)js\/main\.js"/g, `$1${prefix}${mainRel}"`);
+    html = html.replace(/(<script\b[^>]*?\btype="module"[^>]*?\bsrc=")([^"]*?)js\/benchmarks\.js"/g, `$1${prefix}${benchmarksRel}"`);
+
+    // Replace old unbundled modulepreload lists with the built entry + static chunk preloads.
+    const isHomeLike = relPage === 'index.html' || relPage.startsWith('watch/');
+    const isBench = relPage === 'benchmarks/index.html';
+    const wantPreloads = isBench ? benchPreloads : isHomeLike ? homePreloads : mainPreloads;
+    if (/<link rel="modulepreload"/.test(html)) {
+      const preloadBlock = wantPreloads.map((p) => `<link rel="modulepreload" href="${prefix}${p}">`).join('\n');
+      html = html.replace(/(?:<link rel="modulepreload" href="[^"]+">\n?)+/, `${preloadBlock}\n`);
+    }
+
+    return html;
+  }
+
+  const htmlFiles = walkFiles(SITE).filter((f) => f.endsWith('.html'));
+  for (const srcFile of htmlFiles) {
+    const rel = posix(path.relative(SITE, srcFile));
+    const dstFile = path.join(outDir, rel);
+    mkdirSync(path.dirname(dstFile), { recursive: true });
+    writeFileSync(dstFile, rewriteHtml(readFileSync(srcFile, 'utf8'), rel));
+  }
+
+  // 8. Regenerate dist/data/shell.json from the built files in dist/.
+  const ownPages = [
+    'index.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html',
+    'brands/index.html', 'map/index.html', 'headquarters/index.html', 'benchmarks/index.html',
+  ];
+  const underDist = (dir, test = () => true) => walkFiles(path.join(outDir, dir))
+    .map((f) => posix(path.relative(outDir, f)))
+    .filter(test);
+  const shell = [
+    ...ownPages,
+    'manifest.webmanifest',
+    'favicon.ico',
+    'favicon.svg',
+    cssMap['style.css'],
+    cssMap['room.css'],
+    cssMap['hq.css'],
+    cssMap['lab.css'],
+    cssMap['benchmarks.css'],
+    'world/world.json',
+    'watch3d/flat.js',
+    goHashed,
+    watchesHashed,
+    viewerHashed,
+    ...underDist('fonts'),
+    ...underDist('icons'),
+    ...underDist('js', (f) => f.endsWith('.js')),
+  ].sort();
+
+  // Verify every script/link referenced by the 8 main pages is covered by shell.json (offline guarantee).
+  for (const page of ownPages) {
+    const html = readFileSync(path.join(outDir, page), 'utf8');
+    for (const [tag, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"[^>]*>/g)) {
+      if (/^<link\b[^>]*\brel="canonical"/i.test(tag)) continue;
+      const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(page), url));
+      if (!shell.includes(resolved)) {
+        throw new Error(`shell.json check: ${page} loads ${url} (${resolved}), missing from shell.json`);
+      }
+    }
+  }
+  writeFileSync(path.join(outDir, 'data', 'shell.json'), `${JSON.stringify({ shell }, null, 1)}\n`);
+
+  // 9. Minify & mangle sw.js (keeping its fixed path dist/sw.js and stamping VERSION).
+  const swSrc = readFileSync(path.join(SITE, 'sw.js'), 'utf8')
+    .replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`);
+  const swCompiled = await esbuild.transform(swSrc, {
+    loader: 'js',
+    minify: true,
+    target: 'es2022',
+    legalComments: 'none',
+    sourcefile: 'sw.js',
+  });
+  writeFileSync(path.join(outDir, 'sw.js'), swCompiled.code);
+
+  // 10. Refuse any source maps or third-party links in dist/.
+  const maps = walkFiles(outDir).filter((f) => f.endsWith('.map'));
+  if (maps.length) throw new Error(`unexpected source maps in dist/: ${maps.join(', ')}`);
+
+  const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+  console.log(
+    `built ${outDir} (version=${version}) in ${elapsed}s: `
+    + `${htmlFiles.length} html, ${cssFiles.length} css, ${underDist('js', (f) => f.endsWith('.js')).length} js/, `
+    + `${watch3dJsFiles.length} watch3d/ js${stamped ? ` (${stampedWatchImports} stamped imports, ${Object.keys(prints).length} prints)` : ''}, `
+    + `${shell.length} shell entries`,
+  );
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

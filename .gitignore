@@ -1,3 +1,6 @@
 .DS_Store
 *.tar.gz
 __pycache__/
+node_modules/
+dist/
+
