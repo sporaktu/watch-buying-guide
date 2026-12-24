@@ -230,7 +230,7 @@ const CARD_LINES = {
   lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a watch with a moonphase',
     line: 'Working models of the date, the GMT, the chronograph, the moonphase and more. Turn the crowns and press the buttons.' },
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
-    line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
+    line: 'More than 750 watch brands, with ratings for fame, value, credibility and character on the ones I know.' },
   hq: { title: 'Brand headquarters on a world map', big: 'headquarters', alt: 'A world map with a pin on each watch brand\'s head office',
     line: "A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name." },
 };
