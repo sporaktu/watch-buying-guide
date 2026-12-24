@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-root="../" data-page="hq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brand headquarters on a world map — Gray's watch box</title>
+<meta name="description" content="A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="version" content="dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<!-- og:start -->
+<link rel="canonical" href="https://grayswatchbox.com/headquarters/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gray's watch box">
+<meta property="og:title" content="Brand headquarters on a world map">
+<meta property="og:description" content="A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name.">
+<meta property="og:url" content="https://grayswatchbox.com/headquarters/">
+<meta property="og:image" content="https://grayswatchbox.com/og/headquarters.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A world map with a pin on each watch brand's head office">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Brand headquarters on a world map">
+<meta name="twitter:description" content="A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name.">
+<meta name="twitter:image" content="https://grayswatchbox.com/og/headquarters.webp">
+<meta name="twitter:image:alt" content="A world map with a pin on each watch brand's head office">
+<meta name="theme-color" content="#24408e">
+<!-- og:end -->
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script src="../go.js" defer></script>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../hq.css">
+<link rel="modulepreload" href="../js/main.js">
+<link rel="modulepreload" href="../js/sections.js">
+<link rel="modulepreload" href="../js/nav.js">
+<link rel="modulepreload" href="../js/find.js">
+<link rel="modulepreload" href="../js/util.js">
+<link rel="modulepreload" href="../js/pages.js">
+<link rel="modulepreload" href="../js/data.js">
+<link rel="modulepreload" href="../js/data/labs.js">
+<link rel="modulepreload" href="../js/hq.js">
+<link rel="modulepreload" href="../js/hq-geo.js">
+</head>
+<body>
+<div class="wrap">
+<!-- Asked for here, not in the head: there Chrome holds the first paint until the font is in. -->
+<link rel="preload" href="../fonts/Jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- nav:start -->
+<nav class="jump" aria-label="Pages"><a href="../">3D watches</a><a href="../how-to-buy/">How to buy</a><a href="../picks/">Picks</a><a href="../common-complications/">Common complications</a><a href="../brands/">Every brand</a><a href="../map/">Brand map</a><a href="../headquarters/" aria-current="page">Headquarters</a><a href="../benchmarks/">Benchmarks</a></nav>
+<!-- nav:end -->
+<main>
+<section id="hq">
+  <div class="hq-top">
+    <h1>Headquarters</h1>
+    <p>Where each brand's head office is today, which isn't always the place on the dial.</p>
+    <div class="hq-find">
+      <input id="hqQ" type="search" disabled placeholder="Find a brand or a town" aria-label="Find a brand or a town" role="combobox" aria-expanded="false" aria-controls="hqFound" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="hq-found" id="hqFound" role="listbox" aria-label="Brands and towns" hidden></div>
+    </div>
+  </div>
+  <div class="hq-map" id="hqMap" tabindex="0" role="group" aria-label="World map of head offices" aria-describedby="hqDesc">
+    <canvas aria-hidden="true"></canvas>
+    <p class="vh" id="hqDesc">The list of brands by country, after the map, holds everything on it. Arrow keys move the map, plus and minus zoom, and 0 shows the whole world.</p>
+    <p class="hq-fail" id="hqFail" hidden>The outlines didn't load, so the pins stand alone. Reload the page when you're back online.</p>
+    <div class="hq-tip" id="hqTip" aria-hidden="true" hidden></div>
+    <div class="hq-zoom">
+      <button type="button" id="hqIn" aria-label="Zoom in">+</button>
+      <button type="button" id="hqOut" aria-label="Zoom out">−</button>
+      <button type="button" id="hqWhole">Whole map</button>
+    </div>
+    <p class="hq-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">GeoNames</a></p>
+  </div>
+  <div class="hq-side"><div class="hq-list" id="hqList"></div></div>
+  <section class="hq-card" id="hqCard" hidden></section>
+  <p class="vh" id="hqLive" aria-live="polite"></p>
+</section>
+</main>
+</div>
+<script type="module" src="../js/main.js"></script>
+</body>
+</html>

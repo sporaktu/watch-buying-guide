@@ -1,5 +1,13 @@
 [
  {
+  "id": 231,
+  "date": "2026-12-24",
+  "title": "New page: Headquarters",
+  "notes": [
+   "A world map with a pin on every brand's head office. Zoom in, search for a brand or a town, or go by country."
+  ]
+ },
+ {
   "id": 232,
   "date": "2026-12-24",
   "title": "Common complications",
