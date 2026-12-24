@@ -12,7 +12,7 @@ import { TAU, DEG, gridGeo, merge, rng } from '../../kit/geo.js';
 import { kept } from '../../kit/kept.js';
 import { smooth } from './band.js';
 import { crossOutline, crossRidges } from './lettering.js';
-import { scattered } from './finish.js';
+import { scattered, widest } from './finish.js';
 
 export const NOSE = 2.4;                 // [E] the fold at the buckle reaches this far past its bar
 const RT = 0.36, RB = 0.25;              // [E] the rounded edges of hide and lining
@@ -89,7 +89,7 @@ function drawAll(PLAN, holes, furrows, plain) {
   const f1 = noise(r, N, N, 30, 9), f2 = noise(r, N, N, 70, 20), f3 = noise(r, N, N, 150, 60);
 
   // the plan: r shade, g and b slopes along and across, a how pale a crease is
-  const { w: W, h: H } = PLAN, kx = W / PLAN.len, ky = H / (4 * PLAN.half), down = new Float32Array(W * H), shade = new Float32Array(W * H), pale = new Float32Array(W * H), out = [0, 0, 0, 0], low = 6;
+  const { w: W, h: H } = PLAN, kx = W / PLAN.len, ky = H / (4 * PLAN.half), down = new Float32Array(W * H), shade = new Float32Array(W * H), pale = new Float32Array(W * H), out = [0, 0, 0, 0], low = 6 * W / 4096, step = 8192 / W;      // step: the folds keep their size however fine the picture is
   for (const piece of ['short', 'long']) {
     const row = piece === 'short' ? H / 2 : 0, rows = H / 2, lw = Math.ceil(W / low) + 2, lh = Math.ceil(rows / low) + 2, F = [0, 1, 2].map(() => new Float32Array(lw * lh));
     const field = scales(FIRST[piece], PLAN.p0, PLAN.p0 + PLAN.len, piece === 'short' ? plain : 1e3, piece === 'short' ? 77 : 41);
@@ -100,7 +100,7 @@ function drawAll(PLAN, holes, furrows, plain) {
         const u = x / low, i0 = u | 0, s = u - i0, at = (f) => (f[a0 + i0] * (1 - s) + f[a0 + i0 + 1] * s) * (1 - t) + (f[b0 + i0] * (1 - s) + f[b0 + i0 + 1] * s) * t;
         const c = at(F[0]), d = at(F[2]);
         if (c > 6 && d > 4) continue;
-        const wide = at(F[1]) * 0.5, k = (row + y) * W + x, q = ((y * 2) & (N - 1)) * N + ((x * 2) & (N - 1)), ragged = 0.12 * f2[q] + 0.05 * f3[q];
+        const wide = at(F[1]) * 0.5, k = (row + y) * W + x, q = ((y * step) & (N - 1)) * N + ((x * step) & (N - 1)), ragged = 0.12 * f2[q] + 0.05 * f3[q];
         // a crossways crease: the scales roll over into a sunk band of folded skin, edged with a pale line
         const cr = c + ragged, inside = smooth((wide - cr) / 0.35), roll = Math.exp(-Math.max(0, cr - wide) / 0.42), fold = Math.max(0, 1 - Math.abs(f1[q] + 0.3 * f2[q]) / 0.3), lip = Math.exp(-(((cr - wide) / 0.1) ** 2));
         // a split: a V cut with a pale edge on it
@@ -143,7 +143,7 @@ function drawAll(PLAN, holes, furrows, plain) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ the strap
-export async function buildStrap({ M, F, S, report }) {
+export async function buildStrap({ M, F, S, renderer, report }) {
   const o = S.o, group = new THREE.Group(), own = []; group.name = 'strap';
   const lists = {}, into = (name) => (lists[name] ||= []);
 
@@ -194,7 +194,7 @@ export async function buildStrap({ M, F, S, report }) {
   const inset = (q, d) => [q.s - q.ns * d, Math.max(0.004, q.h - q.nx * d)];
 
   // ---- the maps' coordinates: uv in mm along p and across, uv1 on the plan (or on the lining's stamp)
-  const PLAN = { w: 4096, h: 1536, p0: -(wraps.bar.len + TURN + 0.6), half: o.width / 2 + 0.6 }; PLAN.len = o.long + 1 - PLAN.p0;
+  const wide = widest(renderer), PLAN = { w: wide, h: wide * 3 / 8, p0: -(wraps.bar.len + TURN + 0.6), half: o.width / 2 + 0.6 }; PLAN.len = o.long + 1 - PLAN.p0;
   const PLAIN = S.uP + wraps.buckle.len + TURN2 + 1;                       // the loops' hide is taken from the short piece's row past this
   const mm = (p, x, t) => { t[0] = p; t[1] = x; };
   const second = (g, fn) => { const uv = g.attributes.uv, b = new Float32Array(uv.count * 2); for (let i = 0; i < uv.count; i++) { const [u, v] = fn(uv.getX(i), uv.getY(i)); b[2 * i] = u; b[2 * i + 1] = v; uv.setXY(i, uv.getX(i) / TILE, uv.getY(i) / TILE); } g.setAttribute('uv1', new THREE.BufferAttribute(b, 2)); return g; };
@@ -308,7 +308,7 @@ export async function buildStrap({ M, F, S, report }) {
   });
 
   // ---- the materials
-  const began = performance.now(), [tilePic, planPic, calfPic, stampPic, threadPic] = await kept('patek-6119', 'strap', [S.uP, o.long, o.width, PLAN.len], () => drawAll(PLAN, holes, furrows, PLAIN - 2));
+  const began = performance.now(), [tilePic, planPic, calfPic, stampPic, threadPic] = await kept('patek-6119', 'strap', [S.uP, o.long, o.width, PLAN.len, PLAN.w], () => drawAll(PLAN, holes, furrows, PLAIN - 2));
   const tex = (p, wrap = true) => { const t = new THREE.DataTexture(p.data, p.width, p.height); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; own.push(t); return t; };
   const tile = tex(tilePic), plan = tex(planPic, false), calf = tex(calfPic), stamp = tex(stampPic, false), twist = tex(threadPic), black = F.metal === 'white';
   report.strap = { paintMs: Math.round(performance.now() - began) };

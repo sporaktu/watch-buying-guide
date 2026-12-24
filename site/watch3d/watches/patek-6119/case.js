@@ -192,10 +192,11 @@ export function buildCase({ F, D, report }) {
   const ring = span(0, TAU, 48).slice(0, -1), onBand = (r, a) => { const y = r * Math.cos(a), x = Math.sqrt((R + 0.012) ** 2 - y * y); return [[x, y, D.crownZ + r * Math.sin(a)], [x, y, 0]]; };
   dark.push(surf([1.0, 1.3].map((r) => ring.map((a) => onBand(r, a))), { closedJ: true }));
   const well = D.moveFitR + 0.09, roof = D.dialTop - D.dialT - 0.06, floor = -0.68, out = D.backJoint + 0.1;
-  dark.push(lathe([[[well, roof], [well, floor]], [[well, floor], [out, floor]], [[out, roof], [well, roof]], [[out, TOP + 0.02], [out, roof]]], { segs: 120 }));
+  dark.push(lathe([[[well, floor], [out, floor]], [[out, roof], [well, roof]], [[out, TOP + 0.02], [out, roof]]], { segs: 120 }));
 
   const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); return o; };
   const metal = roomy(F.gold.clone()); add(merge(gold.map((g) => (g.attributes.glow ? g : glow(g)))), metal, 'case and lugs'); add(merge(dark), F.dark, 'case inside'); add(stamps(D, S), F.engraved, 'stamps under the lugs').castShadow = false;
+  add(lathe([[[well, roof], [well, floor]]], { segs: 120 }), F.goldSatin, 'case well').castShadow = false;      // the gold wall one sees past the movement's edge when the back is tipped
 
   const triangles = group.children.reduce((n, m) => n + m.geometry.index.count / 3, 0), box = new THREE.Box3().setFromBufferAttribute(surf(q[1]).attributes.position), low = S.under.reduce((m, p) => Math.min(m, p[1]), 0);
   const need = (ok, text) => { if (!ok) report.warnings.push(`case: ${text}`); };

@@ -8,15 +8,16 @@ import { lathe, merge, rng } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
 import { kept } from '../../kit/kept.js';
 import { printLine } from './lettering.js';
+import { widest } from './finish.js';
 
-const SIZE = 4096, REACH = 16.6, RAD = Math.PI / 180;    // 123 pixels a mm
+const REACH = 16.6, RAD = Math.PI / 180;
 const SNAIL = 0.1011;      // [R] the white gold picture: mm from groove to groove in its seconds dial
 const RAISE = 0.13;        // [E] the upright side of a marker under its facets
 const BALL = 0.07;         // [E] a ball's middle stands this far over the dial
 
 /** All print, black on white. */
-function print(D) {
-  const { c, x } = mmCanvas(SIZE, REACH);
+function print(D, size) {
+  const { c, x } = mmCanvas(size, REACH);
   x.fillStyle = '#fff'; x.fillRect(-REACH, -REACH, 2 * REACH, 2 * REACH);
   x.fillStyle = x.strokeStyle = '#000';
   const at = (deg, fn) => { x.save(); x.rotate(-deg * RAD); fn(); x.restore(); };
@@ -76,7 +77,8 @@ function metalOf(F, D, map, grain, white) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vAt; varying vec3 vAtX, vAtY; uniform sampler2D uGrain; uniform vec3 uInk;')
       .replace('#include <map_fragment>', `
-        float inked = 1.0 - texture2D( map, vMapUv ).r;
+        float inked = 1.0 - texture2D( map, vMapUv, -0.8 ).r;      // read a little finer than the distance asks for: the print keeps its edge
+        ${white ? '' : 'inked = 1.0 - pow( 1.0 - inked, 1.7 );      // thin black strokes seen from afar stay black, as in the maker\'s pictures, and do not thin out to grey'}
         vec2 dGrad = vec2( 0.0 ), dAcross = vec2( 1.0, 0.0 ); float dAni = 1.0;
         ${white ? `
         vec2 sub = vAt - vec2( 0.0, ${f(D.subY)} ); float sr = length( sub ), inSub = 1.0 - smoothstep( ${f(D.subR - D.subRing - 0.03)}, ${f(D.subR - D.subRing)}, sr );
@@ -134,7 +136,7 @@ function pyramid(y0, y1, w, h) {
 
 export async function buildDial({ D, F, renderer, frozen, report }) {
   const group = new THREE.Group(), began = performance.now(), white = F.metal === 'white'; group.name = 'dial';
-  const [c] = await kept('patek-6119', 'dial', [], () => [print(D)]);
+  const size = widest(renderer), [c] = await kept('patek-6119', 'dial', [size], () => [print(D, size)]);      // 4096: 123 pixels a mm
   const map = new THREE.CanvasTexture(c); map.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
   const grain = white ? tile(512, 26, 6119, 0) : tile(512, 1, 611, 0), z = D.dialTop;
   // the plate, its edge rounded over
@@ -159,7 +161,7 @@ export async function buildDial({ D, F, renderer, frozen, report }) {
   // the ring round the seconds: a fine half-round wire let into the dial
   const mid = D.subR - D.subRing / 2, w = D.subRing / 2, wire = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * i / 8; return [mid + w * Math.cos(a), z + 0.002 + 0.055 * Math.sin(a)]; });
   const ring = lathe([wire], { segs: 144 }); ring.translate(0, D.subY, 0);
-  const round = new THREE.Mesh(merge([...balls, ring]), F.gold); round.name = 'balls and ring'; round.castShadow = round.receiveShadow = true; group.add(round);
-  report.dial = { texture: SIZE, pixelsPerMm: +(SIZE / (2 * REACH)).toFixed(1), paintedInMs: frozen ? null : Math.round(performance.now() - began) };
+  for (const [g, m, name] of [[merge(balls), F.goldBall, 'balls'], [ring, F.gold, 'ring round the seconds']]) { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); }
+  report.dial = { texture: size, pixelsPerMm: +(size / (2 * REACH)).toFixed(1), paintedInMs: frozen ? null : Math.round(performance.now() - began) };
   return { group, dispose: () => { map.dispose(); grain.dispose(); } };
 }

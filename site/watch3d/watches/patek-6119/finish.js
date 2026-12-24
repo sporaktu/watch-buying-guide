@@ -62,6 +62,9 @@ export const scattered = (keep = '1.0', studio = 0.24, box = 0.3) => `
   #endif
   #include <opaque_fragment>`;
 
+/** How wide a painted picture may be: 4096 pixels, or less where the page has lowered the renderer's limit for a phone. */
+export const widest = (renderer) => Math.min(4096, renderer?.capabilities?.maxTextureSize || 4096);
+
 /** model: one of dims.js's MODELS. */
 export function makeFinish(M, model) {
   const L = LOOKS[model.metal], F = { L, metal: model.metal }, own = [];
@@ -73,6 +76,7 @@ export function makeFinish(M, model) {
   mat('goldFlat', lifted(metal(L.gold, 0.1), 0.34, 0.2));                            // broad flat mirrors that show one spot of the room: the back's ring
   mat('goldSharp', lifted(metal(L.gold, 0.045), 0.1, 0.09, { lo: 0.15, hi: 1.2, box: 0.72 }));                       // small facets: hobnails, markers, hands
   mat('goldSatin', lifted(metal(L.gold, 0.3), 0.1, 0.1));                            // the buckle's underside, spring bars
+  mat('goldBall', lifted(metal(L.gold, 0.24), 0.16, 0.12));                           // the balls on the minute track: softer, or each mirrors the whole room in small as rings
   mat('engraved', metal(L.goldDeep, 0.45));                                          // the floor of an engraved or stamped mark
   // --- steel and what is dark
   mat('steel', lifted(M.polished.clone()));                                          // the pinion's tip in the hands' middle
