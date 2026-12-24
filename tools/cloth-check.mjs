@@ -6,6 +6,7 @@
 // measured is the cloth's own triangles against the watch's.
 //   back, and a sleeve that ends higher up: all of the cloth stays GAP mm or more behind the watch, its crown and its band.
 //   half and over: wherever cloth is over the watch it is outside it, by at least TOUCH mm. It may lie on it; it may not cut into it.
+//   The room's light on the arm is taken in from over the cloth, never from inside the cuff.
 //   All the way up, hair at its heaviest ends before the watch does.
 // On every watch one cuff is measured again with its cloth let in by 1 mm, which has to be found.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -72,6 +73,8 @@ for (const id of ids) {
         else {
           const [d, at] = air(mine);
           if (d < low) low = d; if (d < least) least = d; if (d < TOUCH) say(`the cloth is ${d.toFixed(2)} mm off the watch at x ${(X0 + STEP * Math.floor(at / COLS)).toFixed(1)}, ${at % COLS} degrees`);
+          let top = -Infinity; walk(sleeve, z0, 1, (x, y, z) => { if (Math.abs(x) < 4 && Math.abs(y) < 4 && z > top) top = z; }, -4); const over = w.report.eye - z0 - top;
+          if (over < 1) say(`the room would be taken in from ${(-over).toFixed(1)} mm under the cloth, and the arm go dark`);
           if (found === null && shirt === 'long') found = air(cut(1))[0] < TOUCH;
         }
         if (under) { if (under.stops) stops++; else overs++; const k = `${arm} ${mm} ${shirt}/${cloth}`; if (cuff === 'over') { const g = went[k] ||= [0, 0]; g[under.stops ? 1 : 0]++; } }

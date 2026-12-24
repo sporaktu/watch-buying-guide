@@ -891,12 +891,14 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   let heldAs = 'wearer';                   // the stop whose pose the map now worn was made for
   let mapped = '';                         // the wrist and the height of the watch over it that the maps were made for
   function freeMaps() { for (const k in maps) { maps[k].dispose(); delete maps[k]; } }
+  /** How high over the watch's middle the room is taken in from: over the glass, and over the cloth where a cuff lies on it. */
+  const eyeOver = () => Math.max(held.top + 14, under && sleeve ? sleeve.cut.wrap(Math.min(0, sleeve.cut.from) - 2, 0) + arm.position.z + 4 : -Infinity);
   function mapOf(name, dusk) {
     const key = (STOPS[name].lies ? name : STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day'), now = `${mm}|${held.top}|${holds}|${sleeve ? sleeve.as : ''}`;
     if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk ? 1 / DUSK : 1;
-      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : Math.max(held.top + 14, under ? sleeve.cut.wrap(Math.min(0, sleeve.cut.from) - 2, 0) + arm.position.z + 4 : -Infinity), sleeve);      // from over the cloth, where a cuff lies on the watch
+      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve);
       room.state.gain.value = 1; room.pose(pose);
     }
     return maps[key].texture;
@@ -1319,7 +1321,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     },
     get report() {
       return { mm, ...look, ...(held && held.hand ? { hand: held.hand } : {}), top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
-        triangles: room && arm ? (arm.geometry.index.count + hair.geometry.index.count) / 3 + trisOf(ring) + (sleeve ? trisOf(sleeve.mesh) : 0) + room.triangles + 2 : 0, passes: drawn.calls + (is === 'f' ? 6 : 5) + (sleeve ? 1 : 0), cuffAt: sleeve && +sleeve.cut.from.toFixed(1), under: under && { stops: under.stops, girth: +under.girth.toFixed(1), cuff: +under.cuff.toFixed(1) } };
+        triangles: room && arm ? (arm.geometry.index.count + hair.geometry.index.count) / 3 + trisOf(ring) + (sleeve ? trisOf(sleeve.mesh) : 0) + room.triangles + 2 : 0, passes: drawn.calls + (is === 'f' ? 6 : 5) + (sleeve ? 1 : 0), cuffAt: sleeve && +sleeve.cut.from.toFixed(1), eye: held && !holds && arm ? +eyeOver().toFixed(1) : null, under: under && { stops: under.stops, girth: +under.girth.toFixed(1), cuff: +under.cuff.toFixed(1) } };
     },
     dispose() {
       this.close(); panel.remove(); choices.remove(); dark.dispose(); drop(true);

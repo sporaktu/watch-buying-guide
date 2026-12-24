@@ -128,7 +128,7 @@ export function makeTailor(arm) {
         if (least) { const m = least(X * k, t); if (r < m + 2) { const e = clamp((m + 2 - r) / 4, 0, 1); r = max(r, m) + e * 0.6; } }
         put(X, t, max(r, k * skinAt(X, t) + 1.3) + (off.at ? off.at(X * k, t) : off)); return [mm + (start ? 0 : 0), open, part];
       });
-      return (x, t) => { const X = worldOf(x), w = 1 - ease(0, 170, X0 - X); return k * (skinAt(X, t) + at(X + slide * w, t)[0]) + off; };
+      return (x, t) => { const X = worldOf(x), w = 1 - ease(0, 170, X0 - X); return max(k * (skinAt(X, t) + at(X + slide * w, t)[0]), least ? least(x, t) + 0.6 : 0) + off; };      // over a watch, as high as it lies on that
     };
     if (!long) {
       const T = drapes[G.short], X0 = T.from, x0 = X0 * k, at = heights(T), out = (x, t) => k * (skinAt(worldOf(x), t) + at(worldOf(x), t)[0]);
