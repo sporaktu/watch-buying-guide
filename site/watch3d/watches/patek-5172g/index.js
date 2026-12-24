@@ -42,6 +42,14 @@ export const about = {
   hint: 'Drag to turn. The upper pusher starts and stops the stopwatch, the lower one sets it back to zero: turn the watch over and watch the levers work.',
   caption: 'After the Patek Philippe 5172G.',
   options: { axes, models },
+  // the whole watch in every view; the back from as far round as it takes for the clasp to leave the calibre free
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 178, target: [0, 1.5, -21] },
+    side: { dir: [1, 0.06, 0.03], dist: 182, target: [0, 0, -23] },
+    back: { dir: [0.62, 0.06, -0.78], dist: 196, target: [-6, 0, -19] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 190, target: [1, -1.5, -30] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 178, target: [0, -4, -21] },
+  },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.

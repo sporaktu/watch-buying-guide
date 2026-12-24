@@ -74,7 +74,8 @@ function rays() {
 
 export async function buildCrown({ F, report }) {
   const group = new THREE.Group(), pushers = {}, own = []; group.name = 'crown';
-  const add = (to, name, m) => { const g = geometry(m), o = new THREE.Mesh(g, F.gold); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); to.add(o); return o; };
+  const add = (to, name, m) => { const g = geometry(m), o = new THREE.Mesh(g, F.gold); o.name = name; o.receiveShadow = true;   // no shadow of its own: the lamp stands on the far side of the watch
+     own.push(g); to.add(o); return o; };
   const toward = (g, at, dir, up = [0, 0, 1]) => { const z = new THREE.Vector3(...dir), y = new THREE.Vector3(...up), x = new THREE.Vector3().crossVectors(y, z); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); g.position.set(...at); };
 
   const crown = new THREE.Group(), turn = new THREE.Group(); toward(crown, [0, 0, CASE.crownZ], [1, 0, 0]); crown.userData.moving = turn; crown.add(turn); group.add(crown);

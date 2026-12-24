@@ -24,6 +24,8 @@ export async function buildMovement({ M, F, D, frozen, report }) {
   inner.traverse((o) => { for (const q of o.userData.outlines || []) { m.multiplyMatrices(home, o.matrixWorld); const lay = (l) => l.map((p) => { v.set(p[0], p[1], q.h).applyMatrix4(m); return [v.x, v.y]; }); parts.push({ outline: lay(q.outline), holes: q.holes.map(lay), h: q.h }); } delete o.userData.outlines; });
   S.shade.map.value = shadeMap(parts);
   const update = inner.updateMatrixWorld; inner.updateMatrixWorld = function (force) { update.call(this, force); S.shade.frame.value.copy(this.matrixWorld).invert(); };
+  // The one lamp that throws shadows stands before the dial, whose underside keeps it off all this: the shade above is the only one there is.
+  inner.traverse((o) => { if (o.isMesh) o.castShadow = false; });
   return {
     group,
     follow(chrono) { for (const p of built) if (p.follow) p.follow(chrono); },

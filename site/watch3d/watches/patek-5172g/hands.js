@@ -5,7 +5,7 @@
 // Every outline was read off the maker's straight front picture, each hand turned upright and enlarged to 90 to 240 px a mm (the hands stand at 10:09,
 // the stopwatch at zero). An outline is [distance from the pivot, half width]; both sides are the same.
 import * as THREE from '../../vendor/three.module.js';
-import { arc, lathe, merge } from '../../kit/geo.js';
+import { arc, lathe, merge, rng } from '../../kit/geo.js';
 import { plate, ringPts } from '../../kit/finishes.js';
 import { BEAT } from './chrono.js';
 
@@ -41,16 +41,21 @@ function handOutline(head, tail, boss) {
 }
 const windowOutline = (w) => [...w.map(([d, x]) => [x, d]), ...w.slice(1, -1).reverse().map(([d, x]) => [-x, d])];
 
-export async function buildHands({ M, D, look, frozen, report }) {
+export async function buildHands({ M, F, D, look, frozen, report }) {
   const group = new THREE.Group(), more = new THREE.Group(), made = []; more.name = 'stopwatch hands';
   const c = look.hands, charcoal = look.ref === '5172G-010';
   const mat = (o) => { const m = new THREE.MeshPhysicalMaterial(o); made.push(m); return m; };
-  const flat = mat({ name: 'hands, flat', color: c.metal, metalness: 1, roughness: charcoal ? 0.3 : 0.26 });
-  const edge = mat({ name: 'hands, edge', color: c.metal, metalness: 1, roughness: 0.09 });
-  const lume = mat({ name: 'hands, lume', color: c.lume, metalness: 0, roughness: 0.75 }); lume.userData.lume = { color: look.glow.color, strength: look.glow.strength };
-  const sweepM = mat({ name: 'stopwatch hand', color: c.chrono, metalness: charcoal ? 1 : 0.75, roughness: charcoal ? 0.3 : 0.42 });
+  const flat = mat({ name: 'hands, flat', color: c.metal, metalness: 1, roughness: charcoal ? 0.36 : 0.26, envMapIntensity: charcoal ? 1.7 : 1.25 });
+  const edge = mat({ name: 'hands, edge', color: c.metal, metalness: 1, roughness: 0.09, envMapIntensity: charcoal ? 1.9 : 1.2 });
+  // the paste is a little cloudy: soft grey patches of about a third of a millimetre
+  const N = 64, px = new Uint8Array(N * N * 4), rnd = rng(5172), cell = Array.from({ length: 256 }, () => rnd());
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i / 4, y = j / 4, a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b, q = (u, v) => cell[(u % 16) + 16 * (v % 16)], k = (q(a, b) * (1 - f) + q(a + 1, b) * f) * (1 - g) + (q(a, b + 1) * (1 - f) + q(a + 1, b + 1) * f) * g, w = Math.round(255 * (0.9 + 0.07 * k + 0.03 * rnd())); px.set([w, w, w, 255], 4 * (j * N + i)); }
+  const cloud = new THREE.DataTexture(px, N, N); cloud.wrapS = cloud.wrapT = THREE.RepeatWrapping; cloud.magFilter = THREE.LinearFilter; cloud.minFilter = THREE.LinearMipmapLinearFilter; cloud.generateMipmaps = true; cloud.colorSpace = THREE.SRGBColorSpace; cloud.needsUpdate = true;
+  const lume = mat({ name: 'hands, lume', color: c.lume, metalness: 0, roughness: 0.75, map: cloud }); lume.userData.lume = { color: look.glow.color, strength: look.glow.strength };
+  const sweepM = mat({ name: 'stopwatch hand', color: c.chrono, metalness: charcoal ? 1 : 0.75, roughness: charcoal ? 0.38 : 0.42, envMapIntensity: charcoal ? 1.7 : 1.15 });
   const smallM = charcoal ? sweepM : mat({ name: 'small hands', color: c.small, metalness: 0, roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.15 });
   const mesh = (g, m, to, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; to.add(o); return o; };
+  const laid = (g) => { const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[2 * i] = p.getX(i) / 5; u[2 * i + 1] = p.getY(i) / 5; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); };
   const hand = (name, to, x = 0, y = 0) => { const h = new THREE.Group(); h.name = name; h.position.set(x, y, 0); to.add(h); return h; };
   const tube = (r, z0, z1) => lathe([[[r, z0], [r, z1]]], { segs: 48 });
   const T = D.dialTop;
@@ -61,17 +66,18 @@ export async function buildHands({ M, D, look, frozen, report }) {
     const b = plate(handOutline(spec.side, null, spec.boss), { holes: [hole, ringPts(bore, 32)], z0, z1, bevel: 0.06, holeBevel: 0.035 });
     mesh(b.top, flat, h, `${name}, flat`);
     mesh(merge([b.edge, tube(foot, T - 0.3, z0 + 0.02).toNonIndexed()].map((g) => { const k = g.index ? g.toNonIndexed() : g; return k; })), edge, h, `${name}, edge`);
-    mesh(plate(hole.map(([x, y]) => [x * 1.06, y]), { z0: z0 + 0.03, z1: z1 - 0.05, bevel: 0 }).top, lume, h, `${name}, lume`);
+    mesh(plate(hole.map(([x, y]) => [x * 1.06, y]), { z0: z0 + 0.03, z1: z1 - 0.05, bevel: 0 }).top, lume, h, `${name}, lume`); laid(h.children[h.children.length - 1].geometry);
     return h;
   };
   const hour = syringe(HOUR, D.hourUp, 0.8, 0.95, 'hour'), minute = syringe(MINUTE, D.minuteUp, 0.52, 0.78, 'minute');
 
   // the stopwatch hand: flat, sharp-edged and dull, with a small polished pin through it
-  const pin = (r, z0, z1) => lathe([[[r + 0.1, z0], [r + 0.1, z0 + 0.05], [r + 0.03, z0 + 0.1], [r, z1 - 0.05], [r - 0.05, z1], [0.1, z1]], [[0.1, z1], [0.085, z1 - 0.06], [0, z1 - 0.07]]], { segs: 40 });
+  const pin = (r, z0, z1) => lathe([[[r + 0.1, z0], [r + 0.1, z0 + 0.05], [r + 0.03, z0 + 0.1], [r, z1 - 0.05], [r - 0.05, z1], [0.075, z1]]], { segs: 40 });
+  const eye = (z) => lathe([[[0.08, z - 0.02], [0, z - 0.02]]], { segs: 24 });       // the dark hollow in the pin's end
   const flatHand = (spec, z0, t, bore, m, bevel) => { const b = plate(handOutline(spec.head, spec.tail, spec.boss), { holes: bore ? [ringPts(bore, 28)] : [], z0, z1: z0 + t, bevel, holeBevel: 0.02 }); return merge([b.top, b.edge]); };
   const sweep = hand('stopwatch', more), zs = T + D.chronoUp;
   mesh(flatHand(SWEEP, zs, D.chronoT, 0.2, sweepM, 0.03), sweepM, sweep, 'stopwatch, blade');
-  mesh(merge([pin(0.13, zs + D.chronoT - 0.02, T + D.pinTop), tube(0.5, T + D.minuteUp, zs + 0.01)]), edge, sweep, 'stopwatch, pin');
+  mesh(merge([pin(0.13, zs + D.chronoT - 0.02, T + D.pinTop), tube(0.5, T + D.minuteUp, zs + 0.01)]), edge, sweep, 'stopwatch, pin'); mesh(eye(T + D.pinTop), F.dark, sweep, 'stopwatch, pin end');
 
   // the two small hands: lacquered leaves with a rounded edge, their boss a soft dome with the pin's end sunk in it
   const small = (name, to, x) => {
@@ -101,6 +107,6 @@ export async function buildHands({ M, D, look, frozen, report }) {
       const r = chrono ? chrono.read() : { seconds: 0, minutes: 0 };
       turn(sweep, r.seconds); turn(counter, r.minutes);
     },
-    dispose() { for (const m of made) m.dispose(); },
+    dispose() { for (const m of made) m.dispose(); cloud.dispose(); },
   };
 }

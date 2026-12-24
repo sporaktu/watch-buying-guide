@@ -9,7 +9,8 @@ const BACK_GLASS = { out: 0.03, under: 0.012, edge: 0.16 };   // a flat glass mi
 
 export function buildBack({ M, F, report }) {
   const group = new THREE.Group(), own = [];
-  const mesh = (geo, mat, name, order = 0) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = !order; m.renderOrder = order; group.add(m); return m; };
+  // no castShadow: the one lamp that throws shadows stands before the dial, so nothing back here can throw one
+  const mesh = (geo, mat, name, order = 0) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.receiveShadow = !order; m.renderOrder = order; group.add(m); return m; };
   const [lipIn, lipOut, brink, edge, neck, joint] = D.cover, G = D.backGlassR, seat = D.backZ + D.backGlassT + 0.03;
   // lathe() wants its line walked so that the metal lies to the left; the back is walked from the joint outward and in towards the glass
   const bow = (a, b, sag, n) => { const dr = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dr, dz); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, s = 4 * sag * t * (1 - t); return [a[0] + dr * t - dz / l * s, a[1] + dz * t + dr / l * s]; }); };

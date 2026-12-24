@@ -26,7 +26,7 @@ Price: **US$97,150 before tax, for each** [M: the price service of the maker's p
 | Diameter | 41 mm | [M] |
 | Thickness | 11.45 mm | [M] |
 | Lug width | 20 mm | [R] front 738 px at 73.85 px a mm between the tips, a little farther from the camera than the case; back 746 px, a little nearer |
-| Lug to lug | 49.4 mm | [R] front and side pictures agree at this once the camera is put at 300 mm |
+| Lug to lug | 49.3 mm | [R] one camera fitted over the front and both side pictures, perspective taken out |
 | Water resistance | 30 m | [M] |
 | Crystal | box sapphire; sapphire back | [M] |
 | Calibre | CH 29-535 PS, hand-wound, 29.6 by 5.35 mm, 270 parts, 33 jewels | [M] |

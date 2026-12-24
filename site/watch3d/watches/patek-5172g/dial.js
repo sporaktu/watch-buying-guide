@@ -311,7 +311,7 @@ export async function buildDial({ M, F, D, look, renderer, report }) {
   timed('shapes', () => {
     add('dial plate', plate(D, kind.soft), face);
     add('sub-dial floors', floors(D, kind.soft), floor);
-    add('dial underside', underside(D), F.dark);
+    add('dial underside', underside(D), F.dark, true);   // it keeps the lamp off everything behind the dial
     const { rims, paste } = applied(D, blue, kind.crown);
     add('applied numerals', rims, metal, true);
     add('numeral paste', paste, lume);

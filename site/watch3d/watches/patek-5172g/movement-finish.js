@@ -60,7 +60,7 @@ export function makeCalibre(M) {
   S.mirror = keep(M.polished.clone(), 'calibre mirror'); S.mirror.color.set(0xeeeeef);
   S.cap = keep(M.polished.clone(), 'calibre cap'); S.cap.color.set(0xffffff); S.cap.roughness = 0.24; S.cap.envMapIntensity = 1.5;   // black polish as the maker shows it, white: it must not go black where the room is dark
   S.rim = keep(K.grain({ ownCentre: true, color: 0xe6e6e8, roughness: 0.32, tone: 0.1 }), 'calibre rim');
-  S.gilt = keep(K.grain({ ownCentre: true, color: 0xebc67c, roughness: 0.27, tone: 0.16, fine: 0.028 }), 'calibre gilt wheel');
+  S.gilt = keep(K.grain({ ownCentre: true, color: 0xf3c981, roughness: 0.27, tone: 0.16, fine: 0.028 }), 'calibre gilt wheel');
   S.giltEdge = keep(new THREE.MeshPhysicalMaterial({ color: 0xf0c56e, metalness: 1, roughness: 0.14 }), 'calibre gilt edge');
   S.cut = keep(new THREE.MeshPhysicalMaterial({ color: 0xffc658, metalness: 1, roughness: 0.27 }), 'calibre gilt engraving');
   S.rose = keep(new THREE.MeshPhysicalMaterial({ color: 0xe8a878, metalness: 1, roughness: 0.16 }), 'calibre red gold');
@@ -70,6 +70,8 @@ export function makeCalibre(M) {
   S.pit = keep(new THREE.MeshPhysicalMaterial({ color: 0xd29c44, metalness: 1, roughness: 0.46 }), 'calibre gilt recess');
   S.blast = keep(new THREE.MeshPhysicalMaterial({ color: 0xb9babd, metalness: 1, roughness: 0.52 }), 'calibre blasted steel');
   S.dark = keep(new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.6 }), 'calibre shadow');
+  // on the maker's pictures the calibre stands in a bright white room: his bridges measure about a quarter lighter than the same metal does in ours
+  for (const m of own) if (/stripes|steel|pearled|rim/.test(m.name)) m.envMapIntensity = 1.32; else if (/gilt|counter/.test(m.name)) m.envMapIntensity = 1.24;
   S.dispose = () => { for (const m of own) m.dispose(); if (S.shade.map.value) S.shade.map.value.dispose(); };
   return S;
 }

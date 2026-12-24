@@ -21,10 +21,10 @@ export function curve(table, k) {
 }
 
 export const D = {
-  caseD: 41, thick: 11.45, lugWidth: 20, lugToLug: 49.4,   // [M] [M] [R] front 738 px between the lugs, back 746 [R] front and side agree at 49.4
+  caseD: 41, thick: 11.45, lugWidth: 20, lugToLug: 49.3,   // [M] [M] [R] front 738 px between the lugs, back 746 [R] one camera fitted to the front and both side pictures
 
   // --- the mid-case, all polished. [R] side: a lower bevel, an upright band, an upper bevel. [radius, z]
-  body: [[19.7, 0], [20.5, 1.18], [20.5, 5.09], [19.75, 5.96]],
+  body: [[19.1, 0.1], [20.5, 1.1], [20.5, 4.77], [19.36, 5.65]],
   caseR: 20.5,
   // --- the bezel: a polished slope from the mid-case up to the crystal [R] side
   bezelR: 19.35, bezelZ: 5.65, bezelTopR: 17.64, bezelTopZ: 6.82,  // [R] three pictures fitted with one camera (case.js). A dark line parts it from the mid-case at bezelZ
@@ -37,7 +37,7 @@ export const D = {
   seenR: 16.6,                                             // [R] where the ring round the dial begins
   tachR: 15.4, trackR: 14.62,                              // [R] the two printed circles: 1144.7 and 1086.4 px
   subX: 8.05, subY: -1.77,                                 // [R] both sub-dials, 9 and 3 o'clock; front, the back's jewels and the dial side of the calibre agree to 0.05
-  subOut: 4.99, subIn: 4.49, subStep: 5.4, subDeep: 0.08,  // [R] the railway ring's two circles; the sunk step's radius; [E] its depth
+  subOut: 4.99, subIn: 4.49, subStep: 5.45, subDeep: 0.16,  // [R] the railway ring's two circles; the sunk step's outer radius; its depth, from the step's near and far edges in a tilted macro
   raise: 0.32,                                             // [E] how high the applied numerals stand
 
   // --- hands: the underside's height over the dial, thickness, lengths from the pivot [R] front
@@ -46,13 +46,13 @@ export const D = {
 
   // --- lugs, one corner (x towards 3 o'clock, y towards 12); mirror for the rest. The case's builder measures them again
   lugIn: 10.05,                                            // [R] front: the straight inner face
-  lugTip: 24.7,                                            // [R]
+  lugTip: 24.66,                                           // [R]
   lugTop: [[17.5, 6.0], [19.0, 5.6], [19.8, 5.2], [20.7, 4.6], [21.5, 3.9], [22.4, 3.0], [23.2, 2.05], [24.06, 1.05], [24.7, 0.45]],   // [R] side: the outline's crest, [y, z]
   barY: 22.35, barZ: -0.35, barR: 0.75,                    // [E] the spring bar: where the strap leaves the lugs in the side view
 
   // --- crown and pushers, on the band's middle line
-  crownZ: 3.1, crownX0: 20.6, crownX1: 24.7, crownR: 3.1,  // [R] side: 219 px across the teeth at the crown's end; front: to 24.7
-  pusherAt: 28.5, pusherZ: 3.1, pusherR: 2.0, pusherX1: 25.1, pusherTravel: 0.5,    // [R] front: degrees either side of 3 o'clock to the pusher's end, seen from the middle; the end's distance; [E] travel
+  crownZ: 3.45, crownX0: 19.75, crownX1: 22.6, crownR: 2.93,  // [R] side: 219 px across the teeth at the crown's end; front: to 24.7
+  pusherAt: 24.5, pusherZ: 3.0, pusherR: 1.97, pusherX1: 24.5, pusherTravel: 0.5,    // [R] front: degrees either side of 3 o'clock to the pusher's end, seen from the middle; the end's distance; [E] travel
 
   // --- the back: a polished cover with a sapphire in it [R] side, back. [radius, z] from the glass out
   backZ: -2.49, backGlassR: 15.4,                          // the glass stands proud: its outer face is the watch's lowest
