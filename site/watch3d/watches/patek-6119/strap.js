@@ -60,7 +60,7 @@ function slopes(size, mm, ht, tone, r) {
 /** The creases of one piece from p0 to p1; none after `plain`. field(p, x) gives [distance to the nearest crossways crease, its width, distance
  *  to the nearest split, its own share]. */
 function scales(first, p0, p1, plain, seed) {
-  const r = rng(seed), rows = first.map((f) => ({ splits: [], ...f }));
+  const r = rng(seed), rows = [{ at: p0 - 40, splits: [] }, ...first.map((f) => ({ splits: [[-1.0, 0.02]], ...f }))];
   while (rows[rows.length - 1].at < plain) {
     const last = rows[rows.length - 1], gap = mix(12.4, 8.6, clamp((last.at - 30) / 45, 0, 1)) + 2.6 * (r() - 0.5), mid = [(r() - 0.5) * 6.4, (r() - 0.5) * 0.12];
     const side = (r() < 0.5 ? -1 : 1) * (7.0 + 1.4 * r()), splits = [mid]; if (r() < 0.62) splits.push([side, (r() - 0.5) * 0.06]); if (r() < 0.25) splits.push([-side, 0]);

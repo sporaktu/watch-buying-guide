@@ -30,7 +30,7 @@
 //                countersinks, pins, shock setting, barrels, wheels, pinions, lever, escape wheel, balance, spring, its stud and small bridges
 //   dial.js      the dial with its print, applied markers and balls, the seconds dial, D.dialT thick under D.dialTop
 //   hands.js     group 'hands' with exactly the children 'hour', 'minute', 'seconds'; the small seconds at (0, D.subY)
-//   strap.js     both leathers, loops, stitches (meshes 'strap short, ...' and 'strap long, ...'); buckle.js the pin buckle, its bar and tang
+//   strap.js     both leathers, loops, stitches (meshes 'strap-short, ...' and 'strap-long, ...'); buckle.js the pin buckle, its bar and tang
 // A part that fails to load or build is left out and named in report.warnings, so the others can still be looked at.
 import * as THREE from '../../vendor/three.module.js';
 import { MODELS, D, checkDims } from './dims.js';
@@ -42,6 +42,12 @@ export const about = {
   label: '3D model of a slim polished gold dress watch with two rows of small pyramids round its bezel, faceted gold hour markers and hands, a small seconds dial at 6 and a glass back over a finely finished hand-wound movement, on an alligator strap. The line under it says which metal it is in. Drag to turn.',
   hint: 'Drag to turn: the movement is behind the glass back. Scroll or pinch to come closer.',
   caption: 'After the Patek Philippe Calatrava 6119.',
+  // moved a little so that the whole strap is in the picture; the back is seen more nearly straight on, for the movement
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 186, target: [0, 4.8, -13] },
+    back: { dir: [0.497, 0.105, -0.861], dist: 194, target: [0, 0, -22] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 179, target: [0, 0, -30] },
+  },
   options: {
     axes: [{ id: 'metal', name: 'Metal and dial', choices: [
       { id: 'rose', name: 'Rose gold', swatch: '#d9a077', phrase: 'rose gold with a silvery dial' },
