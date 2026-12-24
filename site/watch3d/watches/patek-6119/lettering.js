@@ -110,8 +110,9 @@ export function printLine(text, x, y, cap, wide, weight = 0.15) {
 }
 
 // --- the Calatrava cross of the crown and the strap's lining  [R] side picture. Four equal arms; an arm points up, its tip at y 1
-const petal = [[0.05, 0.74], [0.13, 0.725], [0.24, 0.7], [0.33, 0.63], [0.375, 0.54], [0.365, 0.45], [0.32, 0.375], [0.275, 0.315], [0.245, 0.33], [0.262, 0.4], [0.285, 0.47], [0.27, 0.55], [0.21, 0.605], [0.135, 0.61], [0.09, 0.565], [0.075, 0.48], [0.07, 0.3], [0.062, 0.062]];
-const drop = [[0, 1], [0.04, 0.965], [0.085, 0.9], [0.092, 0.85], [0.07, 0.8], [0.05, 0.74]];
+const petal = [[0.05, 0.73], [0.11, 0.747], [0.2, 0.765], [0.285, 0.735], [0.35, 0.65], [0.37, 0.56], [0.352, 0.475], [0.305, 0.395], [0.262, 0.34], [0.247, 0.29], [0.24, 0.25], [0.19, 0.252],
+  [0.186, 0.31], [0.202, 0.38], [0.227, 0.44], [0.24, 0.505], [0.235, 0.57], [0.203, 0.622], [0.155, 0.64], [0.102, 0.625], [0.068, 0.575], [0.057, 0.5], [0.055, 0.3], [0.04, 0.04]];
+const drop = [[0, 0.99], [0.045, 0.95], [0.082, 0.9], [0.092, 0.86], [0.078, 0.805], [0.05, 0.73]];
 /** One arm's right half from the tip down to the middle, and the whole cross's outline, turned `deg` and `r` from the middle to a tip. */
 export const crossHalf = [...drop, ...petal.slice(1)];
 export function crossOutline(r = 1, deg = 0) {
