@@ -4669,7 +4669,9 @@
   ["nolimit","Money no object"]
  ],
  "notes": {
-  "travel": "<b>GMT</b> means a fourth hand that goes around once a day and shows the time somewhere else, usually home. Most of these are the true (or flyer) kind, where the regular hour hand jumps an hour at a time on its own and the date follows, so resetting to local time when you land takes seconds. On the caller kind (marked Caller GMT) you set the 24-hour hand on its own instead. That's easy for keeping an eye on one other place, but slower when you're the one changing zones. Each card's How to use it section says which kind you're getting. A 12-hour bezel, like the Damasko DK47's, can also track a second time zone, but I haven't counted those here.",
+  "chrono": "A <b>chronograph</b> is a watch with a stopwatch built in, worked by the pushers beside the crown. <a href=\"../common-complications/#lab-stopwatch\">Try one on a working model</a>.",
+  "travel": "<b>GMT</b> means a fourth hand that goes around once a day and shows the time somewhere else, usually home. Most of these are the true (or flyer) kind, where the regular hour hand jumps an hour at a time on its own and the date follows, so resetting to local time when you land takes seconds. On the caller kind (marked Caller GMT) you set the 24-hour hand on its own instead. That's easy for keeping an eye on one other place, but slower when you're the one changing zones. Each card's How to use it section says which kind you're getting. A 12-hour bezel, like the Damasko DK47's, can also track a second time zone, but I haven't counted those here. <a href=\"../common-complications/#lab-gmt\">Try each kind on a working model</a>.",
+  "long": "The <b>power reserve</b> is how long a fully wound watch runs once you take it off. At 65 hours or more, one you leave on Friday evening is still going on Monday morning. <a href=\"../common-complications/#lab-reserve\">See how it works on a working model</a>.",
   "easy": "<b>Micro-adjust clasp</b> means the clasp itself lengthens or shortens in small steps with no tools, the way Tudor's T-fit does. You can let it out when your wrist swells and tighten it again later. Each card's Micro-adjust line gives the travel and the number of steps where the maker states them. Some don't move far (the Omega gets 2.3mm), and on a few the adjusting clasp only comes with the bracelet option or with one strap, which the line says. A bracelet that unclips without tools doesn't count, and neither does a diver's extension that folds out in one big step.",
   "fold": "<b>Deployant strap</b> means the maker sells this watch on a strap with a folding clasp, like a bracelet's, in place of a pin buckle, or lists one for this model as an extra. You set the length once, and the strap no longer gets bent sharply through a buckle every day, so it lasts longer. The watch also can't slip off your hand while you fasten it. Each card's Strap and clasp line says whether the clasp is included or costs extra. Other cards mention a folding clasp the maker sells separately for its straps in general.",
   "tough": "<b>Hardened case</b> means the maker hardens the case and says by how much. Hardness is measured on the Vickers scale (HV), and ordinary watch steel is about 200 HV, soft enough for a door frame, a zipper or a desk edge to mark it. These cases run from about 700 to 1,200 HV, so they still look new after years of daily knocks. Each card's Hardening line says what's hardened and how. They aren't unbreakable, though. A hard enough blow can still dent a case or crack a crystal.",
@@ -4897,8 +4899,17 @@
   ],
   "tudor-black-bay-58-bronze": [["dive",""]],
   "grand-seiko-sbga211-snowflake": [["reserve","The gauge is the small hand at about 8 o'clock."],["date","The date is at 3 o'clock."]],
-  "oris-big-crown-473": [["pointer","The red-tipped hand is the date hand. The subdial at 6 o'clock shows the seconds."]],
-  "nomos-tangente-gold-38-update": [["ringdate","The crown's middle position sets the date."]],
+  "seagull-1963-42": [["chrono",""]],
+  "hanhart-417-es-heritage-flyback-42": [["flyback",""],["chrono",""]],
+  "stowa-marine-original-41": [["seconds","The small dial is at 6 o'clock."]],
+  "tutima-patria-admiral-blue": [["seconds","The small dial is at 6 o'clock."]],
+  "nomos-tangente-38": [["seconds","The small dial is at 6 o'clock."]],
+  "nomos-ludwig-38": [["seconds","The small dial is at 6 o'clock."]],
+  "nomos-orion-38": [["seconds","The small dial is at 6 o'clock."]],
+  "nomos-metro-neomatik-39": [["seconds","The small dial is at 6 o'clock."]],
+  "oris-propilot-x-calibre-115": [["reserve","Full is ten days."],["seconds",""]],
+  "oris-big-crown-473": [["pointer","The red-tipped hand is the date hand. The subdial at 6 o'clock shows the seconds."],["seconds",""]],
+  "nomos-tangente-gold-38-update": [["ringdate","The crown's middle position sets the date."],["seconds","The small dial is at 6 o'clock."]],
   "omega-aqua-terra-41-silver": [["jumphour","The date is at 6 o'clock."]],
   "tudor-black-bay-chrono-flamingo-blue": [
    [
@@ -4995,7 +5006,8 @@
   ],
   "iwc-portugieser-automatic-42": [
    ["reserve","The scale at 3 o'clock shows how many days are left, so you know when it needs winding."],
-   ["date","The date window sits at 6 o'clock."]
+   ["date","The date window sits at 6 o'clock."],
+   ["seconds","The small dial is at 9 o'clock."]
   ],
   "glashutte-original-seaq-39-5-blue": [
    ["dive","Line the zero marker up with the minute hand before you start. The bezel only turns one way, so a knock can't make a dive look shorter than it is."],
@@ -5094,7 +5106,18 @@
   ],
   "jlc-master-control-chronograph-calendar": [
    ["chrono","Running seconds are at 9 o'clock and a 30-minute counter at 3. The flange scale is a pulsometer: start it, count 30 beats, then stop and read the rate. Day and month sit in the two windows under 12."],
-   ["pointer","A small hand points to the date on the ring around the moon at 6. The calendar is set with correctors in the case sides."]
+   ["pointer","A small hand points to the date on the ring around the moon at 6."],
+   ["calendar","The calendar is set with correctors in the case sides."],
+   ["moon","The moon is in the subdial at 6 o'clock, inside the date ring."]
+  ],
+  "patek-philippe-calatrava-6119r": [
+   ["seconds","The small dial is at 6 o'clock."]
+  ],
+  "formex-aria-ardesia-grey": [
+   ["seconds","The small dial is at 6 o'clock."]
+  ],
+  "bulgari-octo-finissimo-automatic": [
+   ["seconds","The small dial sits between 7 and 8 o'clock."]
   ],
   "jlc-master-control-chronometre-date": [
    ["date","The date is at 3 o'clock on a dark disc that matches the dial."]
@@ -5134,7 +5157,8 @@
   "marker": {
    "n": "Rotating bezel with a marker",
    "how": "Turn the bezel so its mark sits at the minute hand, or at the point the minute hand will reach when time is up. It stays there as a reminder, with nothing to press or reset.",
-   "eg": "You pay for 40 minutes of parking, so put the mark 40 minutes ahead of the minute hand. You're due back when the hand reaches it. Or put the mark on the minute hand when the roast goes in, to see later how long it's had."
+   "eg": "You pay for 40 minutes of parking, so put the mark 40 minutes ahead of the minute hand. You're due back when the hand reaches it. Or put the mark on the minute hand when the roast goes in, to see later how long it's had.",
+   "demo": "bezel-marker"
   },
   "timing": {
    "n": "Timing bezel",
@@ -5163,7 +5187,8 @@
   "compass": {
    "n": "Compass bezel",
    "how": "Hold the watch flat and point the hour hand at the sun. In the northern hemisphere, south lies halfway between the hour hand and 12 o'clock (use 1 o'clock during daylight saving time). Turn the bezel so S sits there, and the other letters show north, east and west.",
-   "eg": "On a hike with no phone signal, it's a quick check that you're still heading roughly the right way. Treat it as a rough guide for a clear day, not a substitute for a real compass."
+   "eg": "On a hike with no phone signal, it's a quick check that you're still heading roughly the right way. Treat it as a rough guide for a clear day, not a substitute for a real compass.",
+   "demo": "bezel-compass"
   },
   "gmt": {
    "n": "GMT (second time zone)",
@@ -5174,42 +5199,68 @@
   "gmtcaller": {
    "n": "GMT, caller type",
    "how": "A fourth hand goes around once every 24 hours and points at the 24-hour scale. On a caller GMT that's the hand you set on its own, in one-hour jumps, while the hour and minute hands keep running. The regular hour hand doesn't jump.",
-   "eg": "Set the 24-hour hand to home or the office once and leave the main hands on local time. When you travel and want local time on the main hands, set them the usual way, then move the date and the 24-hour hand back to where they were. The working model shows the other kind of GMT, so there's no Try it link here."
+   "eg": "Set the 24-hour hand to home or the office once and leave the main hands on local time. When you travel and want local time on the main hands, set them the usual way, then move the date and the 24-hour hand back to where they were.",
+   "demo": "gmt-caller"
   },
   "hours12": {
    "n": "12-hour bezel (second time zone)",
    "how": "The bezel carries a second set of hour numbers and turns both ways. Turn it until the hour it is somewhere else sits at the hour hand. From then on the hour hand shows the time there on the bezel and your own time on the dial. The minutes are the same in both.",
-   "eg": "It's 3 o'clock at home and 8 o'clock in London. Turn the bezel until its 8 sits at the hour hand, and leave it. Later, when the hour hand reaches the bezel's 11, it's 11 in London. It can't tell morning from evening, so you have to keep track of that yourself."
+   "eg": "It's 3 o'clock at home and 8 o'clock in London. Turn the bezel until its 8 sits at the hour hand, and leave it. Later, when the hour hand reaches the bezel's 11, it's 11 in London. It can't tell morning from evening, so you have to keep track of that yourself.",
+   "demo": "gmt-hours"
   },
   "jumphour": {
    "n": "Jumping local hour hand",
    "how": "Pull the crown out one step and the hour hand moves in one-hour jumps, forward or back, while the minutes and seconds keep running. The date changes with it each time the hand passes midnight.",
-   "eg": "Landing in a new time zone or changing the clocks takes a few seconds, and the watch stays right to the second. It's also how you set the date, by taking the hour hand twice around the dial for each day."
+   "eg": "Landing in a new time zone or changing the clocks takes a few seconds, and the watch stays right to the second. It's also how you set the date, by taking the hour hand twice around the dial for each day.",
+   "demo": "gmt-local"
+  },
+  "seconds": {
+   "n": "Small seconds",
+   "how": "The seconds run on a small dial of their own instead of on a long hand in the middle. It turns once a minute, like any seconds hand.",
+   "eg": "If it's moving, the watch is running, which is worth a glance each morning on one you wind by hand.",
+   "demo": "seconds"
   },
   "reserve": {
    "n": "Power reserve indicator",
-   "how": "A small hand on the dial works like a fuel gauge for the mainspring. It shows full when the watch is fully wound and drops toward empty over about three days if you're not wearing it.",
-   "eg": "Before you leave the watch at home for the weekend, a glance tells you whether it'll still be running on Monday. If it's low, wear it or wind the crown to top it up."
+   "how": "A small hand on the dial works like a fuel gauge for the mainspring. It shows full when the watch is fully wound and drops toward empty as the spring runs down.",
+   "eg": "Before you leave the watch at home for the weekend, a glance tells you whether it'll still be running on Monday. If it's low, wear it or wind the crown to top it up.",
+   "demo": "reserve"
   },
   "pointer": {
    "n": "Pointer date",
    "how": "Instead of a small window, a central hand points at the date on a ring numbered 1 to 31 around the edge of the dial.",
-   "eg": "It's easier to read at a glance than a window, and it shows how far through the month you are. After a month with fewer than 31 days, move it on to the 1st yourself."
+   "eg": "It's easier to read at a glance than a window, and it shows how far through the month you are. After a month with fewer than 31 days, move it on to the 1st yourself.",
+   "demo": "date-pointer"
   },
   "ringdate": {
    "n": "Ring date",
    "how": "The dates 1 to 31 run around the edge of the dial, and two red marks sit on either side of today's.",
-   "eg": "It reads at a glance without a magnified window. The crown sets it backward as well as forward, so if you go one day too far you don't have to wind through a whole month."
+   "eg": "It reads at a glance without a magnified window. The crown sets it backward as well as forward, so if you go one day too far you don't have to wind through a whole month.",
+   "demo": "date-ring"
   },
   "date": {
    "n": "Date",
    "how": "A numbered disc under the dial clicks over once a day at about midnight. The watch treats every month as 31 days long, so you have to move it on yourself after a shorter one, five times a year. On most watches you pull the crown out one step (unscrewing it first if it screws down) and turn it.",
-   "eg": "On the morning of May 1 the watch says 31, so move it on one day. Don't change the date when the hands show between about 9pm and 3am. The mechanism is already in gear then, and on many watches forcing it does damage. If in doubt, move the hands to 6 o'clock first."
+   "eg": "On the morning of May 1 the watch says 31, so move it on one day. Don't change the date when the hands show between about 9pm and 3am. The mechanism is already in gear then, and on many watches forcing it does damage. If in doubt, move the hands to 6 o'clock first.",
+   "demo": "date"
   },
   "daydate": {
    "n": "Day and date",
-   "how": "Two discs show the day of the week and the date, and both click over at about midnight. With the crown pulled out one step, turning it one way changes the date and the other way changes the day.",
-   "eg": "After a month with fewer than 31 days, move the date on yourself. As with any date, don't change either one when the hands show between about 9pm and 3am. Move the hands to 6 o'clock first."
+   "how": "Two discs show the day of the week and the date. The date changes at about midnight and the day follows, on some watches as late as 4am. With the crown pulled out one step, turning it one way changes the date and the other way changes the day.",
+   "eg": "After a month with fewer than 31 days, move the date on yourself. As with any date, don't change either one when the hands show between about 9pm and 4am. Move the hands to 6 o'clock first.",
+   "demo": "daydate"
+  },
+  "calendar": {
+   "n": "Complete calendar",
+   "how": "The dial shows the day, the date and the month. A complete calendar gives every month 31 days, so it needs setting by hand after a shorter one, five times a year. An annual calendar needs it once a year, and a perpetual calendar not until 2100.",
+   "eg": "On the morning of May 1 the date still says 31, so press the date on by one and check that the month says May.",
+   "demo": "calendar"
+  },
+  "moon": {
+   "n": "Moonphase",
+   "how": "A disc under the dial carries two moons and turns a little every day, so the window shows the moon as it looks in the sky. Most are a day out after about two years and eight months.",
+   "eg": "To set it, press the corrector until the moon is full, look up the date of the last full moon, and press once more for each day since.",
+   "demo": "moon"
   }
  }
 }

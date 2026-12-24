@@ -6,7 +6,7 @@
 // else lies over it, when its words do not fit it, or when a panel is larger than the window. A control in something that
 // scrolls is scrolled to first. On a window at least 1000 x 500 the 3D watch's own buttons must be in sight before any scrolling.
 //
-//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps compare menu (all, if none is named)
+//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps compare menu lab hq (all, if none is named)
 //   SIZES=1280x720,1097x617 node tools/fit-check.mjs <site-url> full           only these sizes
 //   SHARE=1/3 node tools/fit-check.mjs <site-url> page                          the first of three shares of the sizes
 //   SHOTS=/some/folder node tools/fit-check.mjs <site-url>                      a picture of each part at each size, too
@@ -14,7 +14,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 
-const PARTS = ['page', 'straps', 'full', 'fullstraps', 'compare', 'menu'];
+const PARTS = ['page', 'straps', 'full', 'fullstraps', 'compare', 'menu', 'lab', 'hq'];
 const SCREENS = [[1536, 864], [1280, 720], [1097, 617], [1366, 768], [1600, 900], [1280, 800], [1024, 768]], ZOOMS = [1, 1.1, 1.25];
 const BARS = [[1536, 756], [1280, 630], [1097, 540]];   // the first three with the browser's tabs and address over the page
 const OTHERS = [[1920, 1080], [1440, 900], [820, 1180, true], [390, 844, true], [844, 390, true]];   // true: a touch screen
@@ -27,7 +27,7 @@ const AUDIT = `(root, first) => {
   const at = (b) => n(b.left) + ',' + n(b.top) + ' to ' + n(b.right) + ',' + n(b.bottom);
   const inside = (b, o) => b.left >= o.left - 1 && b.top >= o.top - 1 && b.right <= o.right + 1 && b.bottom <= o.bottom + 1;
   const win = { left: 0, top: 0, right: W, bottom: H };
-  const shows = (e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && !e.closest('.vh');
+  const shows = (e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && (!e.checkVisibility || e.checkVisibility()) && !e.closest('.vh');
   const all = [...root.querySelectorAll('button,a[href],select,input,summary,[role="slider"]')].filter(shows);
   const was = scrollY, dock = document.querySelector('.dock'), low = dock && dock.getClientRects().length ? box(dock).top : H;   // what the bar along the bottom leaves
   if (first) for (const e of root.querySelectorAll(first)) if (shows(e) && !inside(box(e), { ...win, bottom: low })) wrong.push('not in sight before scrolling: ' + word(e) + ' at ' + at(box(e)));
@@ -129,7 +129,7 @@ await lib.run(async () => {
     const put = () => ev(`document.activeElement && document.activeElement.blur()`);
 
     for (const part of parts) {
-      if (part !== 'compare' && part !== 'menu') {
+      if (!['compare', 'menu', 'lab', 'hq'].includes(part)) {
         const full = part.startsWith('full'), sold = part === 'page' || part === 'full', IS = `document.documentElement.dataset.full === 'yes'`;
         const n = { page: 'page', straps: 'straps', full: 'full', fullstraps: 'full straps' }[part], AREA = 'document.body', first = '.r-low button,.r-bar button';
         await open(sold ? OPTIONS : STRAPS);
@@ -172,6 +172,27 @@ await lib.run(async () => {
           const mode = (w) => press(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => /${w}/i.test(b.textContent))`);
           await mode('overlay|over'); await look('compare overlay', s, ROOT, { panel: ROOT }); await mode('side');
         }
+      }
+      // The Headquarters page: the world, a country's list, a brand's card and the search, each with nothing cut off or covered.
+      if (part === 'hq') {
+        const ROOT = `document.getElementById('hq')`, CARD = `document.querySelector('#hqCard:not([hidden])')`, FOUND = `document.querySelector('#hqFound:not([hidden])')`;
+        await page.goto(`${base}headquarters/`); await until(`document.querySelector('#hqList h2')`, 'the list of head offices'); await lib.sleep(600);
+        const some = await ev(`document.querySelectorAll('.hq-lands button').length`);
+        // The audit scrolls the list to look at all of it; a press starts from its top.
+        const row = async (sel) => { await ev(`document.getElementById('hqList').scrollTop = 0`); await press(`document.querySelector('${sel}')`); await lib.sleep(900); };
+        for (const s of sizes) {
+          await resize(s); await look('hq', s, ROOT, { first: '.hq-zoom button,.hq-find input' });
+          if (!some) continue;
+          await row('.hq-lands button'); await look('hq country', s, ROOT);
+          await row('.hq-b'); await look('hq card', s, CARD, { panel: CARD }); await press(`document.querySelector('.hq-x')`);
+          await ev(`(() => { const i = document.getElementById('hqQ'); i.focus(); i.value = 'ge'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle(); await look('hq search', s, FOUND, { panel: FOUND });
+          await ev(`(() => { const i = document.getElementById('hqQ'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.blur(); [...document.querySelectorAll('.hq-acts button')].at(-1)?.click(); })()`); await lib.sleep(900);
+        }
+      }
+      if (part === 'lab') {   // Common complications: opening the last model draws every one above it
+        await page.goto(base + 'common-complications/#lab-alarm');
+        await until(`!!document.querySelector('#lab-alarm svg.lab-dial')`, 'every working model', 20000);
+        for (const s of sizes) { await resize(s); await look('common complications', s, `document.getElementById('lab')`); }
       }
       if (part === 'menu') for (const [n, path] of [['menu', ''], ['menu brands', 'brands/']]) {
         await page.goto(base + path); await until(`document.querySelector('.rail .rs-h')`, 'the menu'); await lib.sleep(600);

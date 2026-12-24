@@ -109,7 +109,7 @@ export function start(){
         out.push(item(list, p.brand + ' ' + p.model, () => P.cardOf(p), '', show));
       }
     }
-    if (HERE === 'lab') LAB.forEach(([key, name]) => out.push(item(list, name, () => { const b = labTab(key); return b && b.getAttribute('aria-pressed') === 'true' ? $('lab') : null; }, '', () => draw('lab').then(() => { const b = labTab(key); if (b) b.click(); }))));
+    if (HERE === 'lab') LAB.forEach(([id, name]) => out.push(item(list, name, () => $('lab-' + id), '', () => openLab(id))));
     const B = mod.brands && mod.brands.BRAND_INDEX;
     if (LIST && B && drawn('index')) {
       out.push(item(list, 'Search and filters', () => document.querySelector('#index .controls'), 'sub'));
@@ -206,7 +206,7 @@ export function start(){
     for (const [name, id] of S.guide) add('guide', name, '', 0, () => { const h = $(id); if (HERE === 'guide' && h) land(h); else away(pathOf('guide') + '#' + id); });
     // A pick is found by its brand and name, and by its chips and the filters it belongs to.
     for (const [name, sub, key] of S.picks) add('pick', name, sub, 0, () => (HERE === 'picks' ? toPick(key) : away(`${pathOf('picks')}?pick=${encodeURIComponent(key)}`)));
-    // A working model is found by its tab, and by the names the cards use for what it shows ("GMT" for the second time zone).
+    // A working model is found by its name, and by the names the cards use for what it shows ("GMT" for the second time zone).
     LAB.forEach(([id, name]) => add('lab', name, (S.lab[id] || []).join(SEP), 0, () => (HERE === 'lab' ? toLab(id) : away(`${pathOf('lab')}#lab-${id}`))));
     // A brand is found by its name, its country and its standout watch ("royal oak"), which its row shows; a model line
     // by its name, with its brand beside it.
@@ -257,12 +257,12 @@ export function start(){
     const c = p && mod.picks.show(p);
     if (c) land(c);
   }
-  const labTab = id => document.querySelector(`#labTabs button[data-id="${CSS.escape(id)}"]`);
+  // Every model above the one asked for is drawn first (lab.js), so the page doesn't grow while it scrolls there.
+  const openLab = async id => { await draw('lab'); return mod.lab && mod.lab.open(id, null, {quiet: true}); };
   async function toLab(id){
-    await draw('lab');
-    const b = labTab(id);
-    if (!b) return;
-    b.click(); land($('lab'), b);
+    await openLab(id);
+    const s = $('lab-' + id);
+    if (s) land(s, s.querySelector('h2'));
   }
   // reveal() in brands.js clears the filters that hide a brand, shows its page, scrolls to its row and focuses it. Its
   // own mark starts at once and can be over before a long scroll ends, so the bar's mark takes its place. Returns the row.
@@ -479,9 +479,7 @@ export function start(){
   // in the picks or the brand list, the map arriving or giving up.
   let again = 0;
   const rebuild = () => { clearTimeout(again); again = setTimeout(() => { syncTools(); build(); }, 60); };
-  for (const ev of ['wbm-index', 'wbm-picks', 'wbm-section', 'wbm-lab']) document.addEventListener(ev, rebuild);
-  // Another working model chosen: the marker moves to it.
-  if ($('labTabs')) $('labTabs').addEventListener('click', () => { if (!part) return; part.items.forEach(i => { i.target = i.node(); }); part.live = part.items.filter(i => i.target); showHere(); });
+  for (const ev of ['wbm-index', 'wbm-picks', 'wbm-section']) document.addEventListener(ev, rebuild);
   // A list grew at its end: its places are the same, and some of them are on the page now.
   document.addEventListener('wbm-grown', () => { if (!part) return; part.items.forEach(i => { i.target = i.target || i.node(); }); part.live = part.items.filter(i => i.target); track(); });
   const watch = new MutationObserver(rebuild);
