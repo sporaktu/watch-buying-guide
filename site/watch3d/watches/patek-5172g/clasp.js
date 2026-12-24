@@ -90,7 +90,9 @@ export async function buildClasp({ F, S, report }) {
   // ---------------------------------------------------------------- the two ears and the cross pin
   const high = seat + 0.32, drop = high - PIN.o;
   // the ear's outline round the pin: how far it reaches in the direction w (0 along the strap, 90 up to the ring)
-  const reach = (w) => { const c = Math.cos(w), s = Math.sin(w); let d = s > 1e-6 ? drop / s : 99; for (const e of [1, -1]) { const l = Math.hypot(drop, EAR.top), k = Math.acos(EAR.end / l), g = Math.atan2(drop, EAR.top) - k, nx = Math.cos(g), ny = Math.sin(g), v = c * e * nx + s * ny; if (v > 1e-6) d = Math.min(d, EAR.end / v); } return s < 0 || d > 90 ? Math.max(EAR.end, d > 90 ? 0 : EAR.end) : d; };
+  // round the pin at its low end, and from where a straight side touches that round, along the side up to the ring
+  const slant = Math.hypot(drop, EAR.top), touch = Math.atan2(drop, EAR.top) - Math.acos(EAR.end / slant);
+  const reach = (w) => { let v = ((w % TAU) + TAU) % TAU; if (v > 1.5 * Math.PI) v -= TAU; if (v > Math.PI / 2) v = Math.PI - v; const c = Math.cos(v - touch); return v <= touch ? EAR.end : Math.min(c > 1e-6 ? EAR.end / c : 99, v > 1e-6 ? drop / Math.sin(v) : 99); };
   const TN = 145, turn = Array.from({ length: TN }, (_, i) => i * 2.5 * DEG), corner = Math.atan2(drop, EAR.top); for (const w of [corner, Math.PI - corner]) { const i = turn.reduce((b, v, k) => (Math.abs(v - w) < Math.abs(turn[b] - w) ? k : b), 0); turn[i] = w; }
   for (const e of [1, -1]) {
     // the outer face follows the ring's round wall at the top and is flat at the pin
@@ -98,8 +100,8 @@ export async function buildClasp({ F, S, report }) {
     const spot = (w, d) => [d * Math.cos(w), PIN.o + d * Math.sin(w)], put = (a, h, x) => at(o.pinAt + a, e * x, h), B = 0.14;
     const nf = (a, h) => { const s = 0.05, da = (face(a + s, h) - face(a - s, h)) / (2 * s), dh = (face(a, h + s) - face(a, h - s)) / (2 * s); return way(o.pinAt + a, e, -da, -dh); };
     const rim = (w) => { const s = 0.01, p = spot(w - s, reach(w - s)), q = spot(w + s, reach(w + s)); return unit([q[1] - p[1], p[0] - q[0]]); };
-    const ds = [0, 0.3, 0.65, 1];
-    bright.grid(TN, 4, (i, j) => { const w = turn[i], [a, h] = spot(w, mix(PIN.hole + 0.12, reach(w) - B, ds[j])); return [put(a, h, face(a, h)), nf(a, h)]; });
+    const ds = Array.from({ length: 11 }, (_, i) => i / 10);
+    bright.grid(TN, ds.length, (i, j) => { const w = turn[i], [a, h] = spot(w, mix(PIN.hole + 0.12, reach(w) - B, ds[j])); return [put(a, h, face(a, h)), nf(a, h)]; });
     bright.grid(TN, 5, (i, j) => { const w = turn[i], g = j * 22.5 * DEG, r = rim(w), [a, h] = spot(w, reach(w) - B + B * Math.sin(g)), f = nf(a, h), s = way(o.pinAt, 0, r[0], r[1]); return [put(a, h, face(...spot(w, reach(w) - B)) - B * (1 - Math.cos(g))), unit(f.map((v, k) => v * Math.cos(g) + s[k] * Math.sin(g)))]; });
     bright.grid(TN, 2, (i, j) => { const w = turn[i], r = rim(w), [a, h] = spot(w, reach(w)); return [put(a, h, j ? EAR.in : face(...spot(w, reach(w) - B)) - B), way(o.pinAt, 0, r[0], r[1])]; });
     bright.grid(TN, 2, (i, j) => { const [a, h] = spot(turn[i], j ? PIN.hole : reach(turn[i])); return [put(a, h, EAR.in), way(o.pinAt + a, -e, 0, 0)]; });
@@ -150,7 +152,7 @@ export async function buildClasp({ F, S, report }) {
   // ---------------------------------------------------------------- the maker's name, cut into the long blade's outer face: the leather and the short blade hide it while the clasp is closed
   const EN = { a: 17.5, long: 17, wide: 6 }, px = 48, cv = document.createElement('canvas'); cv.width = EN.long * px; cv.height = EN.wide * px;
   const c2 = cv.getContext('2d', { willReadFrequently: true }); c2.fillStyle = '#000'; c2.fillRect(0, 0, cv.width, cv.height); c2.fillStyle = '#fff';
-  c2.setTransform(px, 0, 0, -px, cv.width / 2, cv.height / 2 - 0.95 * px); letters(c2, 'PATEK PHILIPPE', 1.35, { weight: 500, fit: 14.6 }); c2.setTransform(px, 0, 0, -px, cv.width / 2, cv.height / 2 + 1.15 * px); letters(c2, 'GENÈVE', 1.0, { weight: 500, fit: 5.6 });
+  c2.setTransform(px, 0, 0, -px, cv.width / 2, cv.height / 2 - 0.95 * px); letters(c2, 'PATEK PHILIPPE', 1.35, { weight: 500, fit: 14.6 }); c2.setTransform(px, 0, 0, -px, cv.width / 2, cv.height / 2 + 1.15 * px); letters(c2, 'GENEVE', 1.0, { weight: 500, fit: 5.6 });
   const ink = c2.getImageData(0, 0, cv.width, cv.height).data, wd = cv.width, hg = cv.height, tone = new Uint8Array(wd * hg * 4), val = (i, j) => ink[(Math.min(hg - 1, Math.max(0, j)) * wd + Math.min(wd - 1, Math.max(0, i))) * 4] / 255;
   for (let j = 0; j < hg; j++) for (let i = 0; i < wd; i++) { const e = ((hg - 1 - j) * wd + i) * 4, v = val(i, j), lit = 0.5 + 0.5 * Math.max(-1, Math.min(1, val(i + 2, j + 2) - val(i - 2, j - 2))); tone[e] = tone[e + 1] = tone[e + 2] = 40 + 60 * lit; tone[e + 3] = 215 * v; }
   const tex = new THREE.DataTexture(tone, wd, hg); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.anisotropy = 4; tex.needsUpdate = true;
