@@ -984,7 +984,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   // The wrist itself: which arm, its size, its skin and the ring, each with its name and what is chosen now in words. In the stage's
   // row of controls, not over the picture.
-  const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {}, shirt: {}, cuff: {} }, chosen = {}, cloths = { of: '', keys: null, now: null, all: {} }; let hairs = null;
+  const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {}, shirt: {}, cuff: {} }, chosen = {}, cloths = { of: '', keys: null, now: null, all: {} }; let hairs = null, styles_ = null;
   const makePress = (to, label, title, act) => { const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', label); b.addEventListener('click', act); to.append(b); return b; };
   {
     const el = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside); return e; };
@@ -1002,19 +1002,20 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const [size, said] = group('Wrist size', []); said.append(note); note.setAttribute('role', 'status'); size.parentElement.classList.add('w3-size');
     press(size, 'Smaller wrist', 'Smaller wrist', () => ask.size(step(-1))).textContent = 'Smaller';
     press(size, 'Larger wrist', 'Larger wrist', () => ask.size(step(1))).textContent = 'Larger';
-    const [styles, styleNow] = group('Sleeve', Object.values(STYLES).map((t) => t.name)); chosen.shirt = styleNow; styles.parentElement.classList.add('w3-size', 'w3-styles');
+    const [styles, styleNow] = group('Sleeve', Object.values(STYLES).map((t) => t.name)); chosen.shirt = styleNow; styles_ = styles; styles.parentElement.classList.add('w3-size', 'w3-styles');
     for (const [id, t] of Object.entries(STYLES)) (swatches.shirt[id] = press(styles, `Sleeve: ${t.name}`, t.name, () => ask.look({ shirt: id }))).textContent = t.word;
     [cloths.keys, cloths.now] = group('Color', ['']); cloths.keys.parentElement.classList.add('w3-cloths');
     const [cuffs, cuffNow] = group('Cuff', [...Object.values(CUFFS).map((c) => c.said), 'Stops at the case', 'No cuff']); chosen.cuff = cuffNow; cuffs.parentElement.classList.add('w3-size', 'w3-cuffs'); cuffNow.setAttribute('role', 'status');
     for (const [id, c] of Object.entries(CUFFS)) (swatches.cuff[id] = press(cuffs, `Cuff: ${c.said}`, c.said, () => ask.look({ cuff: id }))).textContent = c.name;
-    const [skins, skinNow] = group('Skin tone', TONES.map((t) => t.name)), [rings, ringNow] = group('Wedding band', Object.values(BANDS).map((b) => b.name));
-    chosen.skin = skinNow; chosen.ring = ringNow;
-    TONES.forEach((t, i) => { const b = swatches.skin[i + 1] = press(skins, `Skin tone: ${t.name}`, t.name, () => ask.look({ skin: i + 1 })), dot = el('i', 'w3-tone'); dot.style.background = t.swatch; b.append(dot); });
+    const [skins, skinNow] = group('Skin tone', TONES.map((t) => t.name));
     {
       const [row, now] = group('Arm hair', ['None', 'Very light', 'Light', 'Medium', 'Thick', 'Heavy']), s = hairs = el('input', 'w3-slide'); hairs.now = now; s.type = 'range'; s.min = 0; s.max = 100; s.step = 5; s.setAttribute('aria-label', 'Arm hair'); s.title = 'Arm hair, from none to heavy';
       let due = 0; s.addEventListener('input', () => { if (!due) due = requestAnimationFrame(() => { due = 0; ask.look({ hair: Number(s.value) }, true); }); }); s.addEventListener('change', () => { cancelAnimationFrame(due); due = 0; ask.look({ hair: Number(s.value) }, false); });
-      row.append(s); rings.parentElement.before(row.parentElement);
+      row.append(s);
     }
+    const [rings, ringNow] = group('Wedding band', Object.values(BANDS).map((b) => b.name));
+    chosen.skin = skinNow; chosen.ring = ringNow;
+    TONES.forEach((t, i) => { const b = swatches.skin[i + 1] = press(skins, `Skin tone: ${t.name}`, t.name, () => ask.look({ skin: i + 1 })), dot = el('i', 'w3-tone'); dot.style.background = t.swatch; b.append(dot); });
     for (const [id, t] of Object.entries(BANDS)) { const b = swatches.ring[id] = press(rings, `Wedding band: ${t.name}`, t.name, () => ask.look({ ring: id })), dot = el('i', t.swatch ? 'w3-band' : 'w3-band w3-none'); if (t.swatch) dot.style.borderColor = t.swatch; b.append(dot); }
   }
   /** The next size up or down: every 5 mm, and the wrist this arm was made for, so that one can always be come back to. */
@@ -1029,8 +1030,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       cloths.of = look.shirt; cloths.all = {}; cloths.keys.replaceChildren();
       for (const [id, c] of Object.entries(style.cloths)) { const b = cloths.all[id] = makePress(cloths.keys, `Color: ${c.name}`, c.name, () => ask.look({ cloth: id })), dot = document.createElement('i'); dot.className = 'w3-tone'; dot.style.background = c.swatch; b.append(dot); }
     }
+    { const row = styles_, b = swatches.shirt[look.shirt]; if (row && b && row.scrollWidth > row.clientWidth && row.clientWidth) { const x = b.offsetLeft - row.offsetLeft; if (x < row.scrollLeft || x + b.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = x - 24; } }
     for (const id in cloths.all) cloths.all[id].setAttribute('aria-pressed', String(id === look.cloth));
-    cloths.now.textContent = style.cloths[look.cloth] ? style.cloths[look.cloth].name : 'None';
+    const c = style.cloths[look.cloth]; cloths.now.textContent = c ? c.word || c.name : 'None';
     hairs.value = look.hair; hairs.style.setProperty('--at', `${look.hair}%`); const said = hairSaid(look.hair); hairs.setAttribute('aria-valuetext', said); for (const w of hairs.now.children) w.classList.toggle('w3-not', w.textContent !== said);
     note.textContent = `${(mm / 25.4).toFixed(1)} in · ${(mm / 10).toFixed(1)} cm`;
     for (const n of NAMES) { const here = n === stop; keys[n].setAttribute('aria-pressed', here ? 'true' : 'false'); }

@@ -23,13 +23,13 @@ const NAVY = { ...WHITE, wool: { ...WOOLLEN, color: [0.0250, 0.0295, 0.0430], se
 const TATTERSALL = on(plain(POPLIN, 0xefe8d4, 0.97), 3, 9, 0.8, 0x33603f, 0x98352f), SNOW = plain(JERSEY, 0xe9e9e6, 0.86, { stitch: 0.93 });
 const all = (as, list) => Object.fromEntries(Object.entries(list).map(([k, c]) => [k, { as, ...c }]));
 export const CLOTHS = {
-  short: all('tee', { grey: GREY, white: SNOW, navy: plain(JERSEY, 0x252f4c, 0.6), breton: on(plain(JERSEY, 0xe8e4d9, 0.86), 5, 15, 5, 0x252f50), green: { ...GREEN, as: 'polo' }, oxford: { ...BLUE, as: 'oxford' } }),
-  long: all('tee', { grey: GREY, black: plain(JERSEY, 0x2a2a2d, 0.55), olive: plain(JERSEY, 0x64634f, 0.62), breton: on(plain(JERSEY, 0xe6decb, 0.86), 5, 15, 5, 0x252f50), green: { ...GREEN, as: 'polo' }, oxford: { ...BLUE, as: 'oxford' } }),
+  short: all('tee', { gray: GREY, white: SNOW, navy: plain(JERSEY, 0x252f4c, 0.6), breton: on(plain(JERSEY, 0xe8e4d9, 0.86), 5, 15, 5, 0x252f50), green: { ...GREEN, as: 'polo' }, oxford: { ...BLUE, as: 'oxford' } }),
+  long: all('tee', { gray: GREY, black: plain(JERSEY, 0x2a2a2d, 0.55), olive: plain(JERSEY, 0x64634f, 0.62), breton: on(plain(JERSEY, 0xe6decb, 0.86), 5, 15, 5, 0x252f50), green: { ...GREEN, as: 'polo' }, oxford: { ...BLUE, as: 'oxford' } }),
   dress: all('dress', { white: WHITE, blue: plain(POPLIN, 0xafc5e4, 1.06), bengal: on(WHITE, 1, 6.4, 3.2, 0x4f7ab8), fine: on(WHITE, 1, 3.2, 0.8, 0x7d828f), gingham: on(WHITE, 2, 6.4, 3.2, 0x22335f), black: plain(POPLIN, 0x26262a, 0.75, { button: [0.03, 0.03, 0.032], stitch: 0.8 }) }),
   rolled: all('rolled', { chambray: { ...OXFORD, pitch: 0.42, color: lin(0x5b7ca8), second: lin(0xc3cfdf), stitch: 1.25 }, white: { ...OXFORD, color: [0.72, 0.74, 0.77], second: [0.68, 0.70, 0.735], stitch: 0.95 }, olive: plain(FLANNEL, 0x6a6953, 0.7, { fuzz: 0.4 }), bengal: on(WHITE, 1, 6.4, 3.2, 0x4f7ab8), tattersall: TATTERSALL, plaid: on(plain(FLANNEL, 0xa62f2f, 0.75), 4, 46, 15, 0x1a2140, 0xe9dfc8) }),
   blouse: all('blouse', { ivory: plain(CREPE, 0xefe3cd, 0.97), blush: plain(CREPE, 0xe3b9b0, 0.95), black: plain(CREPE, 0x29282b, 0.8, { button: [0.03, 0.03, 0.032] }), dots: on(plain(CREPE, 0x222e55, 0.9, { button: [0.03, 0.035, 0.07] }), 7, 9, 2.3, 0xf0eee6), flowers: on(plain(CREPE, 0xf1e6d0, 0.97), 6, 13, 5.4, 0xc4506a, 0x5d7f52), stripe: on(plain(CREPE, 0xf1f0ea, 0.98), 1, 9, 2.4, 0x86aed6) }),
-  suit: all('suit', { navy: NAVY, charcoal: wool(0x3a3b40, 0.5), grey: wool(0x94959b, 0.62, [0.16, 0.15, 0.14]), brown: wool(0x5e4b3d, 0.55, [0.06, 0.035, 0.02]), pinstripe: { ...NAVY, wool: on(NAVY.wool, 8, 11, 0.7, 0xb9bfd0) }, glen: wool(0x9c9c9b, 0.72, [0.05, 0.05, 0.052], { figure: [9, 34, 17, 0], one: lin(0x2c2c30), two: lin(0x50617f) }) }),
-  fleece: all('fleece', { oatmeal: plain(PILE, 0xcfc4ae, 0.86), grey: plain(PILE, 0x7f8287, 0.8), navy: plain(PILE, 0x27304a, 0.75), forest: plain(PILE, 0x35483c, 0.75), rust: plain(PILE, 0x91563c, 0.8), black: plain(PILE, 0x2b2b2d, 0.7) }),
+  suit: all('suit', { navy: NAVY, charcoal: wool(0x3a3b40, 0.5), gray: wool(0x94959b, 0.62, [0.16, 0.15, 0.14]), brown: wool(0x5e4b3d, 0.55, [0.06, 0.035, 0.02]), pinstripe: { ...NAVY, wool: on(NAVY.wool, 8, 11, 0.7, 0xb9bfd0) }, glen: wool(0x9c9c9b, 0.72, [0.05, 0.05, 0.052], { figure: [9, 34, 17, 0], one: lin(0x2c2c30), two: lin(0x50617f) }) }),
+  fleece: all('fleece', { oatmeal: plain(PILE, 0xcfc4ae, 0.86), gray: plain(PILE, 0x7f8287, 0.8), navy: plain(PILE, 0x27304a, 0.75), forest: plain(PILE, 0x35483c, 0.75), rust: plain(PILE, 0x91563c, 0.8), black: plain(PILE, 0x2b2b2d, 0.7) }),
 };
 
 /** The files a cloth needs, all of them here when the promise is. */
@@ -203,7 +203,7 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m); mesh.name = 'wrist sleeve'; mesh.receiveShadow = true; mesh.raycast = () => {};
   const put = (t, C) => { t.value.set(...C); };
   // Inside a cuff that lies over a watch it is dark: thin veils stand across it, one behind another, so that whatever is further in is darker.
-  const veil = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x0a0807, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); veil.name = 'wrist cuff dark'; veil.renderOrder = 4; veil.raycast = () => {}; veil.visible = false; mesh.add(veil);
+  const veil = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x0a0807, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); veil.geometry.setAttribute('position', new THREE.Float32BufferAttribute([], 3)); veil.name = 'wrist cuff dark'; veil.renderOrder = 4; veil.raycast = () => {}; veil.visible = false; mesh.add(veil);
   let was = {}; const G4 = (t, v) => t.value.set(...(v || [0, 0, 0, 0]));
   return {
     mesh, veil, as: '', cut: null, tint: m.color,                    // tint: the lamp's colour at dusk
