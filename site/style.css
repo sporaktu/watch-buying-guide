@@ -347,9 +347,9 @@ html[data-page="map"] #mapToggle{display:none}
   .rail-head{position:sticky;top:0;z-index:2;background:var(--paper)}
   .rail-secs,.rs.on,.rs.on:has(.rs-list){flex:0 0 auto}
   .rs-h{display:flex;align-items:center;min-height:52px;padding:8px 16px;font-size:18px}
-  /* 523px is what else is in the sheet: its top border (4), its heading (49), seven pages (7 x 53) and the closed filters block
+  /* 576px is what else is in the sheet: its top border (4), its heading (49), eight pages (8 x 53) and the closed filters block
      with one line of count (about 96), and a little spare. A page without filters has a list a little shorter than it could be. */
-  .rs-list{flex:0 0 auto;max-height:max(104px,calc(88vh - 523px));max-height:max(104px,calc(88dvh - 523px - env(safe-area-inset-bottom,0px)));padding:0 0 8px}
+  .rs-list{flex:0 0 auto;max-height:max(104px,calc(88vh - 576px));max-height:max(104px,calc(88dvh - 576px - env(safe-area-inset-bottom,0px)));padding:0 0 8px}
   .rs-list a{display:flex;align-items:center;min-height:48px;padding:6px 16px 6px 24px}
   .rs-list a.sub{align-items:flex-end;padding-top:6px}
   .rail-tools{flex:0 0 auto;max-height:none;overflow-y:visible;border-bottom:0}

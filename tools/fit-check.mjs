@@ -6,7 +6,7 @@
 // else lies over it, when its words do not fit it, or when a panel is larger than the window. A control in something that
 // scrolls is scrolled to first. On a window at least 1000 x 500 the 3D watch's own buttons must be in sight before any scrolling.
 //
-//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps compare menu lab (all, if none is named)
+//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps compare menu lab hq (all, if none is named)
 //   SIZES=1280x720,1097x617 node tools/fit-check.mjs <site-url> full           only these sizes
 //   SHARE=1/3 node tools/fit-check.mjs <site-url> page                          the first of three shares of the sizes
 //   SHOTS=/some/folder node tools/fit-check.mjs <site-url>                      a picture of each part at each size, too
@@ -14,7 +14,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 
-const PARTS = ['page', 'straps', 'full', 'fullstraps', 'compare', 'menu', 'lab'];
+const PARTS = ['page', 'straps', 'full', 'fullstraps', 'compare', 'menu', 'lab', 'hq'];
 const SCREENS = [[1536, 864], [1280, 720], [1097, 617], [1366, 768], [1600, 900], [1280, 800], [1024, 768]], ZOOMS = [1, 1.1, 1.25];
 const BARS = [[1536, 756], [1280, 630], [1097, 540]];   // the first three with the browser's tabs and address over the page
 const OTHERS = [[1920, 1080], [1440, 900], [820, 1180, true], [390, 844, true], [844, 390, true]];   // true: a touch screen
@@ -129,7 +129,7 @@ await lib.run(async () => {
     const put = () => ev(`document.activeElement && document.activeElement.blur()`);
 
     for (const part of parts) {
-      if (!['compare', 'menu', 'lab'].includes(part)) {
+      if (!['compare', 'menu', 'lab', 'hq'].includes(part)) {
         const full = part.startsWith('full'), sold = part === 'page' || part === 'full', IS = `document.documentElement.dataset.full === 'yes'`;
         const n = { page: 'page', straps: 'straps', full: 'full', fullstraps: 'full straps' }[part], AREA = 'document.body', first = '.r-low button,.r-bar button';
         await open(sold ? OPTIONS : STRAPS);
@@ -171,6 +171,22 @@ await lib.run(async () => {
           await press(`document.querySelector('.cmp>.watch-opts:not([hidden]) .wo-x')`);
           const mode = (w) => press(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => /${w}/i.test(b.textContent))`);
           await mode('overlay|over'); await look('compare overlay', s, ROOT, { panel: ROOT }); await mode('side');
+        }
+      }
+      // The Headquarters page: the world, a country's list, a brand's card and the search, each with nothing cut off or covered.
+      if (part === 'hq') {
+        const ROOT = `document.getElementById('hq')`, CARD = `document.querySelector('#hqCard:not([hidden])')`, FOUND = `document.querySelector('#hqFound:not([hidden])')`;
+        await page.goto(`${base}headquarters/`); await until(`document.querySelector('#hqList h2')`, 'the list of head offices'); await lib.sleep(600);
+        const some = await ev(`document.querySelectorAll('.hq-lands button').length`);
+        // The audit scrolls the list to look at all of it; a press starts from its top.
+        const row = async (sel) => { await ev(`document.getElementById('hqList').scrollTop = 0`); await press(`document.querySelector('${sel}')`); await lib.sleep(900); };
+        for (const s of sizes) {
+          await resize(s); await look('hq', s, ROOT, { first: '.hq-zoom button,.hq-find input' });
+          if (!some) continue;
+          await row('.hq-lands button'); await look('hq country', s, ROOT);
+          await row('.hq-b'); await look('hq card', s, CARD, { panel: CARD }); await press(`document.querySelector('.hq-x')`);
+          await ev(`(() => { const i = document.getElementById('hqQ'); i.focus(); i.value = 'ge'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle(); await look('hq search', s, FOUND, { panel: FOUND });
+          await ev(`(() => { const i = document.getElementById('hqQ'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.blur(); [...document.querySelectorAll('.hq-acts button')].at(-1)?.click(); })()`); await lib.sleep(900);
         }
       }
       if (part === 'lab') {   // Common complications: opening the last model draws every one above it

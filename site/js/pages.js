@@ -13,6 +13,7 @@ export const PAGES = [
   {id: 'lab', path: 'common-complications/', label: 'Common complications', title: 'Common complications'},
   {id: 'brands', path: 'brands/', label: 'Every brand', title: 'Every brand'},
   {id: 'map', path: 'map/', label: 'Brand map', title: 'Brand map: cost vs. desirability'},
+  {id: 'hq', path: 'headquarters/', label: 'Headquarters', title: 'Brand headquarters on a world map'},
   {id: 'benchmarks', path: 'benchmarks/', label: 'Benchmarks', title: 'Benchmarks'},
 ];
 // Addresses a page used to have. tools/embeds.mjs writes a small page at each that sends the reader on, keeping the rest of the

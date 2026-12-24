@@ -170,9 +170,10 @@ html[data-page="home"] body>.wl{border-width:1px 1px 1px 0;box-shadow:none}
 @media (min-width:1240px) and (min-height:440.02px){html[data-page="home"]{--r-m:48px}.r-low{gap:32px}html[data-page="home"] .r-low .r-gap{margin-left:-32px}}
 @media (min-width:860px) and (min-height:440.02px) and (max-height:700px){html[data-page="home"]{--r-low:calc(64px + var(--r-b))}}
 @media (pointer:coarse){html[data-page="home"]{--r-hit:44px}}
-/* Too narrow for the pages by name: they go behind Pages. */
-@media (max-width:1079.98px) and (scripting:enabled){html[data-page="home"] .jump{display:none}html[data-bar="no"] .r-pages{display:inline-flex}}
-@media (max-width:1239.98px){.r-find span,.r-find kbd{display:none}}
+/* Eight pages by name need 1361px beside the search button, and 1174px beside its glass alone, with "Common complications" among
+   them. Narrower than that they go behind Pages. */
+@media (max-width:1189.98px) and (scripting:enabled){html[data-page="home"] .jump{display:none}html[data-bar="no"] .r-pages{display:inline-flex}}
+@media (max-width:1379.98px){.r-find span,.r-find kbd{display:none}}
 @media (min-width:860px) and (max-width:1000px) and (min-height:440.02px){html[data-page="home"]{--r-side:352px}}
 /* Pages and search: the rail as a panel at the right edge, over the room. Upright it is the sheet of style.css. */
 @media (min-width:860px) and (scripting:enabled),(max-height:440.01px) and (scripting:enabled){
