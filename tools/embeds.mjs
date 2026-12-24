@@ -90,6 +90,7 @@ function loadData() {
       const des = cred + cool;
       const worth = sum >= 12 && value >= 4;
       const skip = sum > 0 && sum <= 6;
+      const rated = sum > 0;
       const link = brandsData.links[name] || {};
       const steel = brandsData.steel && brandsData.steel[name] ? brandsData.steel[name] : null;
       brands.push({
@@ -103,7 +104,7 @@ function loadData() {
         standout: r[4],
         note: r[5] || '',
         known, value, cred, cool, lines, unusual: !!unusual,
-        sum, rng, open, cost, des, worth, skip,
+        sum, rng, open, cost, des, worth, skip, rated,
         steel: steel ? { level: steel[0], line: steel[1] } : null,
         why: (brandsData.why && brandsData.why[name]) || '',
         micro: (brandsData.micro || []).includes(name) && des >= 7,
@@ -229,7 +230,7 @@ const CARD_LINES = {
   lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a watch with a moonphase',
     line: 'Working models of the date, the GMT, the chronograph, the moonphase and more. Turn the crowns and press the buttons.' },
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
-    line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
+    line: 'More than 750 watch brands, with ratings for fame, value, credibility and character on the ones I know.' },
   hq: { title: 'Brand headquarters on a world map', big: 'headquarters', alt: 'A world map with a pin on each watch brand\'s head office',
     line: "A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name." },
 };
@@ -374,7 +375,7 @@ function buildPages(data) {
   if (!notes || !brandsPage.includes('</section>')) throw new Error('site/brands/index.html has no <!-- key:start --> ... <!-- key:end --> in its section');
   const mapFirst = brandsPage.replace(notes, '').replace('</section>', () => notes + '</section>');
   const mapTitle = 'Brand map: cost vs. desirability';
-  const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`;
+  const mapDesc = `${brands.filter((b) => b.rated).length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`;
   const [, mapWords] = /<div class="sub-head"><h2>Brand map<\/h2><p>([\s\S]*?)<\/p><\/div>/.exec(brandsPage) || [];
   if (!mapWords) throw new Error('site/brands/index.html has no heading over the map');
   // On its own page the map's heading is the page's, and its filters have no list to speak of.
@@ -392,7 +393,7 @@ function buildPages(data) {
     description: mapDesc,
     url: `${SITE_URL}map/`,
     imageRel: 'og/map.webp',
-    imageAlt: `Brand map plotting ${brands.length} watch brands by cost, desirability, and value`,
+    imageAlt: `Brand map plotting ${brands.filter((b) => b.rated).length} watch brands by cost, desirability, and value`,
     themeColor: '#24408e',
   })}\n<!-- og:end -->`, 'the map page'));
   const brandShell = deeper(mapFirst).replace('data-page="brands"', 'data-page="brand"');
@@ -417,7 +418,7 @@ function buildPages(data) {
 
   // Brand pages (the map and the list, with the brand's share tags)
   for (const b of brands) {
-    const ratingStr = `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5`;
+    const ratingStr = b.rated ? `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5` : 'Not rated yet';
     const parts = [b.country, b.priceText, ratingStr];
     if (b.worth) parts.push('Worth a look');
     if (b.picks.length) parts.push(`${b.picks.length} ${b.picks.length === 1 ? 'pick' : 'picks'}`);
@@ -429,7 +430,7 @@ function buildPages(data) {
       ? `${b.name} — 3D render of the ${b.previewWatch.shareName}`
       : b.previewKind === 'pick'
         ? `${b.name} — featured pick ${b.previewPick.model}`
-        : `${b.name} — ratings and position on the brand map`;
+        : b.rated ? `${b.name} — ratings and position on the brand map` : `${b.name} — price and country`;
     files.set(`brand/${b.slug}/index.html`, between(titled(brandShell, b.name, desc), 'og', `<!-- og:start -->\n${ogTags({
       title: b.name,
       description: desc,
@@ -453,7 +454,7 @@ function inputHashes(data) {
   const mapPayload = {
     v: CARD_VERSION,
     site: SITE_NAME,
-    brands: brands.map((b) => [b.name, b.cost && Math.round(b.cost), b.open, b.des, b.value, b.skip, b.worth, b.picks.length > 0, b.steel ? b.steel.level : '']),
+    brands: brands.filter((b) => b.rated).map((b) => [b.name, b.cost && Math.round(b.cost), b.open, b.des, b.value, b.skip, b.worth, b.picks.length > 0, b.steel ? b.steel.level : '']),
     tiers: tierBands.map((t) => [t.name, t.band]),
   };
   const out = {
@@ -529,7 +530,7 @@ function startStaticServer() {
 
 function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   const { brands, picks, tierBands } = data;
-  const priced = brands.filter((b) => b.cost != null);
+  const priced = brands.filter((b) => b.rated && b.cost != null);
   const LO = Math.min(...priced.map((b) => b.rng[0]));
   const HI = Math.max(...priced.map((b) => (b.open ? b.cost : b.rng[1])), ...priced.map((b) => b.cost));
   const cuts = tierBands.map((t) => t.band[0]).filter((c) => c > 0);
@@ -545,7 +546,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   const cy = (des) => yBot - ((des - 1.5) / 9.0) * (yBot - yTop);
 
   // Deterministic jitter inside each desirability row so overlapping dots fan cleanly like a beeswarm.
-  const sorted = [...brands].sort((a, b) => (a.cost || 1e9) - (b.cost || 1e9) || a.name.localeCompare(b.name));
+  const sorted = brands.filter((b) => b.rated).sort((a, b) => (a.cost || 1e9) - (b.cost || 1e9) || a.name.localeCompare(b.name));
   const placed = [];
   const r = 5.4;
   const pts = [];
@@ -655,7 +656,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   <rect x="0" y="0" width="${W}" height="${H}" fill="#e7e7e2"/>
   <rect x="18" y="18" width="${W - 36}" height="${H - 36}" fill="#fbfbf8" stroke="#18181a" stroke-width="1.5"/>
   <text x="42" y="54" font-size="28" font-weight="500" fill="#18181a" letter-spacing="-0.02em">Brand map</text>
-  <text x="194" y="54" font-size="15.5" fill="#5d5d59">${brands.length} brands · ${picks.length} picks · cost vs. desirability · ${esc(SITE_NAME)}</text>
+  <text x="194" y="54" font-size="15.5" fill="#5d5d59">${brands.filter((b) => b.rated).length} brands · ${picks.length} picks · cost vs. desirability · ${esc(SITE_NAME)}</text>
   <text x="844" y="54" text-anchor="end" font-size="12.5" fill="#5d5d59">Value:</text>
   ${swatches}
   <circle cx="1018" cy="50" r="6.5" fill="#4365ba" stroke="#f0b90b" stroke-width="2.6"/>
@@ -694,6 +695,7 @@ function worldSvgMarkup(pins, W = CARD_W, H = 440) {
 }
 
 function ratingRowsHtml(b) {
+  if (!b.rated) return '<div class="mr"><span class="ml" style="grid-column:1/-1">Not rated yet</span></div>';
   const rows = [['Known', b.known], ['Value', b.value], ['Cred', b.cred], ['Cool', b.cool]];
   return rows.map(([label, val]) => {
     const pips = [1, 2, 3, 4, 5].map((i) => `<span class="pip${i <= val ? ' on' : ''}"></span>`).join('');
@@ -714,7 +716,7 @@ function tagsHtml(b) {
 
 function miniMapSvg(data, b, W = 500, H = 370) {
   const { brands } = data;
-  const priced = brands.filter((x) => x.cost != null);
+  const priced = brands.filter((x) => x.rated && x.cost != null);
   const LO = Math.min(...priced.map((x) => x.rng[0]));
   const HI = Math.max(...priced.map((x) => (x.open ? x.cost : x.rng[1])), ...priced.map((x) => x.cost));
   const padL = 44, padR = 34, padT = 26, padB = 46;
@@ -727,7 +729,7 @@ function miniMapSvg(data, b, W = 500, H = 370) {
   const valCol = ['', '#9ab4eb', '#819ee2', '#6587d5', '#4365ba', '#24408e'];
 
   const dots = brands.map((x) => {
-    if (x.name === b.name) return '';
+    if (x.name === b.name || !x.rated) return '';
     const px = x.cost == null ? slotX : cx(x.cost);
     const py = cy(x.des);
     return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="${x.skip ? 'none' : '#c6c6bf'}" stroke="${x.skip ? '#b2b2aa' : 'none'}" stroke-width="0.9" opacity="0.8"/>`;
@@ -747,7 +749,7 @@ function miniMapSvg(data, b, W = 500, H = 370) {
   }).join('');
 
   const hlColor = b.worth || b.picks.length ? '#d3311f' : (valCol[b.value] || '#24408e');
-  const marker = `
+  const marker = !b.rated ? '' : `
     <line x1="${bx.toFixed(1)}" y1="${yTop}" x2="${bx.toFixed(1)}" y2="${yBot}" stroke="${hlColor}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
     <line x1="${padL}" y1="${by.toFixed(1)}" x2="${W - 14}" y2="${by.toFixed(1)}" stroke="${hlColor}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
     <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="${hlColor}" opacity="0.16"/>
@@ -755,7 +757,7 @@ function miniMapSvg(data, b, W = 500, H = 370) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:'Jost','Futura',sans-serif">
     <rect x="0" y="0" width="${W}" height="${H}" fill="#fbfbf8"/>
-    <text x="${padL}" y="15" font-size="12" font-weight="500" fill="#5d5d59" letter-spacing="0.06em">POSITION ON THE BRAND MAP</text>
+    <text x="${padL}" y="15" font-size="12" font-weight="500" fill="#5d5d59" letter-spacing="0.06em">${b.rated ? 'POSITION ON THE BRAND MAP' : 'THE BRAND MAP'}</text>
     ${yTicks}
     <line x1="${padL}" y1="${yBot}" x2="${W - 14}" y2="${yBot}" stroke="#18181a" stroke-width="1.2"/>
     <line x1="${padL}" y1="${yTop}" x2="${padL}" y2="${yBot}" stroke="#18181a" stroke-width="1.2"/>
@@ -823,7 +825,9 @@ function brandCardHtml(data, b, fontBaseUrl) {
       </div>
     </body></html>`;
   }
-  const mapSub = b.cost == null
+  const mapSub = !b.rated
+    ? 'Not rated yet, so it has no dot'
+    : b.cost == null
     ? `No list price · Desirability <b>${b.des}/10</b> · Value <b>${b.value}/5</b>`
     : b.open
       ? `From <b>$${Math.round(b.cost).toLocaleString('en-US')}+</b> · Desirability <b>${b.des}/10</b> · Value <b>${b.value}/5</b>`
