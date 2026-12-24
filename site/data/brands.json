@@ -96,7 +96,9 @@
     ["Vario","Singapore","Art Deco and trench-watch styles","$300–500","Empire",""],
     ["Momentum","Canada","Tough, cheap outdoor watches","$150–500","Sea Quartz 30",""],
     ["Hemel","USA","Affordable takes on historic military and pilot watches","$300–1,000","HFT20 Chronograph",""],
-    ["Locke & King","Canada","Hamilton, Ontario watches named after city streets","$370–580","The James",""]
+    ["Locke & King","Canada","Hamilton, Ontario watches named after city streets","$370–580","The James",""],
+    ["Armani Exchange","Italy","Fashion label; licensed quartz and some automatics","$150–315","A|X Sync Automatic Chronograph",""],
+    ["Boccia Titanium","Germany","Pure titanium watches at low prices","$90–275","3676-03 automatic",""]
    ]
   },
   {
@@ -326,7 +328,8 @@
     ["Aera","UK","Clean modern tool watches in 904L steel","$1,300–3,000","P-1 Pilot",""],
     ["Lebois & Co","Switzerland","Revived 1930s brand with column-wheel chronographs","$3,200–11,000","Heritage Chronograph",""],
     ["Elka Watch Co.","Switzerland","Revived 1960s instrument-style watches","$1,950–3,000","X-Series",""],
-    ["Bravur","Sweden","Cycling-themed chronographs assembled in Sweden","$1,200–2,600","Grand Tour III",""]
+    ["Bravur","Sweden","Cycling-themed chronographs assembled in Sweden","$1,200–2,600","Grand Tour III",""],
+    ["Alexander Shorokhoff","Germany","Hand-engraved, art-themed limited editions","$1,800–5,500","Wintergenta",""]
    ]
   },
   {
@@ -361,7 +364,8 @@
     ["Horage","Switzerland","Own movements and tourbillons at low prices","$3,500–10,000","Supersede",""],
     ["Carl Suchy & Söhne","Austria","Viennese dress watch with a rotating seconds disc","$8,000–12,000","Waltz N°1",""],
     ["Linde Werdelin","Denmark","Angular sport watches in small numbers","$10,000–20,000","Oktopus",""],
-    ["B.R.M","France","Hand-built motorsport watches","$4,000–15,000","V12",""]
+    ["B.R.M","France","Hand-built motorsport watches","$4,000–15,000","V12",""],
+    ["Triton","France","Revived 1960s dive watches with the crown at 12","$5,200–5,700","Spirotechnique Sport Black",""]
    ]
   },
   {
@@ -987,7 +991,11 @@
   "Nicholas Hacko": {"site":"https://nicholashacko.com.au/","img":"b-nicholas-hacko"},
   "Kikuchi Nakagawa": {"site":"https://kikuchi-nakagawa.com/","img":"b-kikuchi-nakagawa"},
   "Masahiro Kikuno": {"site":"https://www.masahirokikuno.jp/","img":"b-masahiro-kikuno"},
-  "Otsuka Lotec": {"site":"https://otsuka-lotec.com/","img":"b-otsuka-lotec"}
+  "Otsuka Lotec": {"site":"https://otsuka-lotec.com/","img":"b-otsuka-lotec"},
+  "Armani Exchange": {"site":"https://www.armani.com/en-us/armani-exchange/man/watches/","model_url":"https://www.armani.com/en-us/armani-exchange/a-x-sync-automatic-chronograph-watch-cod-AX4297-NLP-NLC/"},
+  "Boccia Titanium": {"site":"https://www.bocciatitanium.com/de/","model_url":"https://www.bocciatitanium.com/de/produkt/herrenuhr-73/"},
+  "Alexander Shorokhoff": {"site":"https://alexander-shorokhoff.com/","model_url":"https://alexander-shorokhoff.com/boutique/wintergenta/"},
+  "Triton": {"site":"https://tritonwatch.ch/","model_url":"https://tritonwatch.ch/produit/spirotechnique-sport-black/"}
  },
  "ratings": {
   "Casio and G-Shock": [5,5,5,5,30,0],
@@ -1429,7 +1437,11 @@
   "Nicholas Hacko": [1,3,4,3,3,0],
   "Kikuchi Nakagawa": [1,3,5,5,2,0],
   "Masahiro Kikuno": [1,3,5,5,0,1],
-  "Otsuka Lotec": [1,5,5,5,4,1]
+  "Otsuka Lotec": [1,5,5,5,4,1],
+  "Armani Exchange": [4,1,1,1,3,0],
+  "Boccia Titanium": [2,3,2,2,5,0],
+  "Alexander Shorokhoff": [0,0,0,0,5,0],
+  "Triton": [0,0,0,0,2,0]
  },
  "micro": [
   "Zelos",
@@ -1569,7 +1581,8 @@
   "Gorilla",
   "Lebois & Co",
   "Elka Watch Co.",
-  "Bravur"
+  "Bravur",
+  "Triton"
  ],
  "why": {
   "Seagull": "Tianjin Sea-Gull is one of the world's biggest movement makers, and it sells watches under its own name too. The one to know is the 1963 Chronograph, a reissue of a watch made for the Chinese air force. It puts a hand-wound column-wheel chronograph movement on show for a few hundred dollars. Copies are common, so buy from a known importer.",
@@ -1821,6 +1834,8 @@
   "Momentum": {"city": "Vancouver", "region": "British Columbia", "country": "Canada", "lat": 49.26498, "lon": -123.12999, "precise": "address", "source": "https://momentumwatch.com/pages/contact-us", "checked": "2026-12-24"},
   "Hemel": {"city": "Manhasset", "region": "New York", "country": "USA", "lat": 40.79756, "lon": -73.69895, "precise": "address", "source": "https://hemelwatches.com/policies/terms-of-service", "checked": "2026-12-24"},
   "Locke & King": {"city": "Hamilton", "region": "Ontario", "country": "Canada", "lat": 43.2501, "lon": -79.8496, "precise": "city", "source": "https://ca.linkedin.com/company/locke-king", "checked": "2026-12-24"},
+  "Armani Exchange": {"city": "Milan", "region": "Lombardy", "country": "Italy", "lat": 45.47123, "lon": 9.19072, "precise": "address", "source": "https://www.armani.com/en-us/legal/", "checked": "2026-12-24", "note": "Watches are made under license by Fossil Group of Richardson, Texas."},
+  "Boccia Titanium": {"city": "Ganderkesee", "region": "Lower Saxony", "country": "Germany", "lat": 53.06862, "lon": 8.57612, "precise": "address", "source": "https://www.bocciatitanium.com/de/kontakt/", "checked": "2026-12-24"},
   "Tissot": {"city": "Le Locle", "region": "Neuchâtel", "country": "Switzerland", "lat": 47.05653, "lon": 6.75293, "precise": "address", "source": "https://www.tissotwatches.com/en-us/terms-of-use.html", "checked": "2026-12-24"},
   "Hamilton": {"city": "Biel/Bienne", "region": "Bern", "country": "Switzerland", "lat": 47.15059, "lon": 7.27782, "precise": "address", "source": "https://www.zefix.ch/ZefixREST/api/v1/firm/658163.json", "checked": "2026-12-24"},
   "Certina": {"city": "Le Locle", "region": "Neuchâtel", "country": "Switzerland", "lat": 47.05653, "lon": 6.75293, "precise": "address", "source": "https://www.zefix.ch/ZefixREST/api/v1/firm/33221.json", "checked": "2026-12-24"},
@@ -2039,6 +2054,7 @@
   "Lebois & Co": {"city": "Reuver", "region": "Limburg", "country": "Netherlands", "lat": 51.28357, "lon": 6.07641, "precise": "address", "source": "https://www.lebois.com/contact-us/", "checked": "2026-12-24", "note": "Revived Swiss name, run from the Netherlands by CDMLEC."},
   "Elka Watch Co.": {"city": "Neuchâtel", "region": "Neuchâtel", "country": "Switzerland", "lat": 46.98951, "lon": 6.93021, "precise": "address", "source": "https://www.elkawatch.ch/", "checked": "2026-12-24"},
   "Bravur": {"city": "Båstad", "region": "Skåne", "country": "Sweden", "lat": 56.4269, "lon": 12.8534, "precise": "city", "source": "https://smallseconds.io/brands/bravur/", "checked": "2026-12-24"},
+  "Alexander Shorokhoff": {"city": "Alzenau", "region": "Bavaria", "country": "Germany", "lat": 50.08693, "lon": 9.07094, "precise": "address", "source": "https://alexander-shorokhoff.com/impressum/", "checked": "2026-12-24"},
   "Rolex": {"city": "Geneva", "region": "Geneva", "country": "Switzerland", "lat": 46.1941, "lon": 6.13238, "precise": "address", "source": "https://api.gleif.org/api/v1/lei-records/506700KOZ1A1V0IY7741", "checked": "2026-12-24"},
   "Omega": {"city": "Biel/Bienne", "region": "Bern", "country": "Switzerland", "lat": 47.14362, "lon": 7.25999, "precise": "address", "source": "https://www.zefix.admin.ch/ZefixREST/api/v1/firm/130132.json", "checked": "2026-12-24"},
   "Breitling": {"city": "Grenchen", "region": "Solothurn", "country": "Switzerland", "lat": 47.18814, "lon": 7.39675, "precise": "address", "source": "https://www.zefix.admin.ch/ZefixREST/api/v1/firm/327625.json", "checked": "2026-12-24"},
@@ -2068,6 +2084,7 @@
   "Carl Suchy & Söhne": {"city": "Vienna", "region": "Vienna", "country": "Austria", "lat": 48.2085, "lon": 16.3721, "precise": "city", "source": "https://www.carlsuchy.com/terms-and-conditions-1-1", "checked": "2026-12-24"},
   "Linde Werdelin": {"city": "London", "region": "Greater London", "country": "UK", "lat": 51.51009, "lon": -0.1475, "precise": "address", "source": "https://lindewerdelin.com/terms-and-conditions/", "checked": "2026-12-24", "note": "Danish-founded, run from London; watches made in Switzerland."},
   "B.R.M": {"city": "Magny-en-Vexin", "region": "Val-d'Oise", "country": "France", "lat": 49.15793, "lon": 1.79886, "precise": "address", "source": "https://brm-chronographes.com/mentions-legales", "checked": "2026-12-24"},
+  "Triton": {"city": "Langenthal", "region": "Bern", "country": "Switzerland", "lat": 47.21238, "lon": 7.79727, "precise": "address", "source": "https://tritonwatch.ch/mentions-legales/", "checked": "2026-12-24", "note": "French name, run from Switzerland."},
   "Patek Philippe": {"city": "Plan-les-Ouates", "region": "Geneva", "country": "Switzerland", "lat": 46.16805, "lon": 6.11139, "precise": "address", "source": "https://www.patek.com/en/legal-notices", "checked": "2026-12-24"},
   "Audemars Piguet": {"city": "Le Brassus", "region": "Vaud", "country": "Switzerland", "lat": 46.58041, "lon": 6.20833, "precise": "address", "source": "https://www.zefix.ch/ZefixREST/api/v1/firm/525697.json", "checked": "2026-12-24"},
   "Vacheron Constantin": {"city": "Plan-les-Ouates", "region": "Geneva", "country": "Switzerland", "lat": 46.16611, "lon": 6.10014, "precise": "address", "source": "https://www.zefix.ch/ZefixREST/api/v1/firm/696351.json", "checked": "2026-12-24"},

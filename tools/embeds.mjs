@@ -600,7 +600,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
 }
 
 function ratingRowsHtml(b) {
-  if (!b.rated) return '<div class="mr"><span class="ml">Not rated yet</span></div>';
+  if (!b.rated) return '<div class="mr"><span class="ml" style="grid-column:1/-1">Not rated yet</span></div>';
   const rows = [['Known', b.known], ['Value', b.value], ['Cred', b.cred], ['Cool', b.cool]];
   return rows.map(([label, val]) => {
     const pips = [1, 2, 3, 4, 5].map((i) => `<span class="pip${i <= val ? ' on' : ''}"></span>`).join('');
