@@ -5,7 +5,7 @@
 //   S.stripes   striped bridges          S.steel(angle)  levers and springs, straight grain (degrees)     S.perlage  the main plate
 //   S.bevel     polished anglage, countersinks, pins     S.mirror   flat black-polished caps and screw heads
 //   S.gilt      wheels, grained round their own middle (kit centred())     S.giltEdge  their teeth and bevels     S.giltFlat(angle)  the gilt cocks
-//   S.cut       engraving, gilt          S.rose      chatons and the red gold springs     S.ruby     S.cream  the counter's wheel     S.pit  gilt recesses
+//   S.cut       engraving, gilt          S.roseSteel  the red gold levers' grained tops     S.rose      chatons and the red gold springs     S.ruby     S.cream  the counter's wheel     S.pit  gilt recesses
 //   S.blast     the clamps that hold the calibre in the case
 //   S.dark      floors of slots and holes
 import * as THREE from '../../vendor/three.module.js';
@@ -61,6 +61,7 @@ export function makeCalibre(M) {
   S.giltEdge = keep(new THREE.MeshPhysicalMaterial({ color: 0xf0c56e, metalness: 1, roughness: 0.14 }), 'calibre gilt edge');
   S.cut = keep(new THREE.MeshPhysicalMaterial({ color: 0xffc658, metalness: 1, roughness: 0.27 }), 'calibre gilt engraving');
   S.rose = keep(new THREE.MeshPhysicalMaterial({ color: 0xe8a878, metalness: 1, roughness: 0.16 }), 'calibre red gold');
+  S.roseSteel = keep(K.brushed({ angle: -60 * DEG, fine: 0.03, color: 0xe3ad80, roughness: 0.3, tone: 0.16 }), 'calibre red gold, grained');
   S.cream = keep(K.grain({ ownCentre: true, color: 0xe9e1d2, roughness: 0.34, tone: 0.06 }), 'calibre counter wheel');
   S.ruby = keep(K.ruby.clone(), 'calibre ruby'); S.ruby.color.set(0x8c1346); S.ruby.emissive.set(0x5e1238); S.ruby.envMapIntensity = 0.8; S.ruby.clearcoat = 0.6;   // [R] (168, 60, 118) on the bare calibre
   S.pit = keep(new THREE.MeshPhysicalMaterial({ color: 0xd29c44, metalness: 1, roughness: 0.46 }), 'calibre gilt recess');

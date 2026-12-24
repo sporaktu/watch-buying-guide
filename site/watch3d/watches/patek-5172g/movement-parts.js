@@ -33,7 +33,7 @@ export class Bag {
     }
     return out;
   }
-  into(group, name, shadow) { const l = this.meshes(name, shadow); if (l.length) group.add(...l); return group; }
+  into(group, name, shadow) { this.home = group; const l = this.meshes(name, shadow); if (l.length) group.add(...l); return group; }
 }
 
 /** A closed curve through points read off a picture (centripetal Catmull-Rom); a point [u, v, 1] stays a sharp corner. step: about how long a piece of it is, mm. */
@@ -59,7 +59,12 @@ export function arcPts(c, r, from, to, step = 0.12) { const n = Math.max(1, Math
 /** A bridge, lever or plate: a finished flat top and one polished, rounded bevel all round it and round its holes. Returns { top, edge }. */
 export function slab(bag, outline, { holes = [], h, bevel = 0.13, holeBevel = 0.07, top, edge }) {
   // earcut silently drops a hole whose bevel runs into the outline's: say so instead
-  for (const o of holes) for (const q of o) if (outline.some((p, i) => { const r = outline[(i + 1) % outline.length], x = r[0] - p[0], y = r[1] - p[1], t = Math.max(0, Math.min(1, ((q[0] - p[0]) * x + (q[1] - p[1]) * y) / (x * x + y * y || 1))); return Math.hypot(q[0] - p[0] - t * x, q[1] - p[1] - t * y) < bevel + holeBevel + 0.005; })) { console.error(`movement: a hole at (${o[0][0].toFixed(2)}, ${o[0][1].toFixed(2)}) lies in the bevel of its part`); break; }
+  for (const o of holes) {
+    let least = Infinity;
+    for (const q of o) outline.forEach((p, i) => { const r = outline[(i + 1) % outline.length], x = r[0] - p[0], y = r[1] - p[1], t = Math.max(0, Math.min(1, ((q[0] - p[0]) * x + (q[1] - p[1]) * y) / (x * x + y * y || 1))); least = Math.min(least, Math.hypot(q[0] - p[0] - t * x, q[1] - p[1] - t * y)); });
+    if (least < bevel + holeBevel + 0.005) console.error(`movement: a hole at (${o[0][0].toFixed(2)}, ${o[0][1].toFixed(2)}) lies in the bevel of its part: ${(bevel + holeBevel + 0.005 - least).toFixed(3)} too near`);
+  }
+  if (slab.log) slab.log(bag, outline, h);                       // tools that look for parts cutting into each other listen here
   const p = plate(outline, { holes, z0: h[0], z1: h[1], bevel, holeBevel, steps: 4 });
   if (bag) bag.add(top, p.top).add(edge, p.edge);
   return p;
@@ -88,6 +93,7 @@ export function jewel(bag, S, c, r, h, { chaton = 0, pivot = true } = {}) {
 }
 /** A toothed or smooth wheel about c, grained round its own middle. spec: kit wheel()'s. Turning wheels: leave c at [0, 0] and move their mesh. */
 export function gear(bag, S, spec, c = [0, 0], { top = S.gilt, edge = S.giltEdge } = {}) {
+  if (slab.log) slab.log(bag, circle(c, spec.r, 72), [spec.z0, spec.z1]);
   const w = kitWheel(spec); for (const g of [w.top, w.edge]) g.translate(c[0], c[1], 0);
   bag.add(top, centred(w.top, c)).add(edge, w.edge);
 }

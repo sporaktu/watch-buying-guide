@@ -139,7 +139,7 @@ export async function build({ M, renderer, frozen = false, model = null }) {
   // The pushers. The upper one starts and stops the stopwatch; the lower one zeroes it, and as on the watch does nothing while it runs.
   const held = [], press = [], pushers = head.crown && head.crown.pushers;
   if (pushers) {
-    for (const [key, down, up] of [['start', () => chrono.startStop(), () => {}], ['reset', () => chrono.reset(), () => chrono.release()]]) {
+    for (const [key, down, up] of [['start', () => chrono.startStop(), () => chrono.release()], ['reset', () => chrono.reset(), () => chrono.release()]]) {
       const object = pushers[key];
       if (!object || !object.userData.moving) { report.warnings.push(`crown: no ${key} pusher to press`); continue; }
       const state = { object, pressed: false, travel: 0, deep: key === 'reset' ? () => (chrono.running ? 0.25 : 1) : () => 1 };

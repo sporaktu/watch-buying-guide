@@ -80,7 +80,9 @@ export async function buildBridges({ S }) {
   // --- PATEK PHILIPPE
   const notch = [[4.37, 9.19, 1], [4.37, 9.5], ...rev(arcPts([4.95, 9.87], 0.58, 0, 180, 0.14)), [5.53, 9.5], [5.53, 9.12, 1]];
   const pp = smooth([...rimArc(14.12, 43.7, 95.5), [-1.0, 13.43], [-0.57, 12.87], [0, 12.43], [0.67, 12.25], [1.0, 11.97], [1.19, 11.67], [1.17, 11.23], [0.93, 10.7, 1], [1.47, 10.4], [1.93, 9.97], [2.23, 9.5], [2.6, 9.1], [3.13, 8.97], [3.67, 9.08], ...notch, [6.47, 8.97, 1], [6.6, 9.27], [6.93, 9.59], [7.33, 9.71], [7.87, 9.63], [8.4, 9.4], [9.0, 9.35], [9.67, 9.5]]);
-  slab(up, pp, { holes: [hole(AXES.hammer, 0.58), hole([1.6, 10.97], 0.17), hole([6.04, 9.67], 0.16)], h: [4.3, H.bridges[1]], bevel: 0.13, holeBevel: SINK, top: S.stripes, edge: S.bevel });
+  slab(up, pp, { holes: [hole(AXES.hammer, 0.58), hole([1.6, 10.97], 0.17), hole([6.04, 9.67], 0.16)], h: H.bridges, bevel: 0.13, holeBevel: SINK, top: S.stripes, edge: S.bevel });
+  // it stands on a foot at the rim: the hammers and the start lever swing under it
+  slab(up, [...arcPts([0, 0], 14.1, 62, 80, 0.4), ...arcPts([0, 0], 12.75, 80, 62, 0.4)], { h: [H.deck, H.bridges[0] + 0.05], bevel: 0, top: S.bevel, edge: S.bevel });
   slab(up, [...arcPts([4.95, 9.87], 0.66, 0, 180, 0.14), [4.29, 9.2], [5.61, 9.13]], { h: [4.3, 5.0], bevel: 0.08, top: S.mirror, edge: S.bevel });
   jewel(up, S, AXES.hammer, 0.58, H.bridges[1] - 0.02, { pivot: false }); screw(up, S, [4.96, 9.87], 0.47, H.screw - 0.03, 108); pin(up, S, [1.6, 10.97], 0.17, H.bridges[1]); pin(up, S, [6.04, 9.67], 0.16, H.bridges[1]);
   { const ball = new THREE.SphereGeometry(0.27, 24, 14); ball.scale(1, 1, 0.5); ball.translate(AXES.hammer[0], AXES.hammer[1], H.bridges[1] - 0.04); up.add(S.mirror, ball); }     // the steel ball in the hammers' ruby

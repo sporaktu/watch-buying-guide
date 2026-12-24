@@ -21,7 +21,7 @@ export function makeChrono() {
   let running = false, elapsed = 0, back = null, presses = 0;
   // every lever as { from, to, t, over }: a value that is on its way
   const lever = (v) => ({ from: v, to: v, t: 1, over: 1 });
-  const L = { column: lever(0), clutch: lever(0), hammer: lever(0), block: lever(0), bolt: lever(0) };
+  const L = { column: lever(0), clutch: lever(0), hammer: lever(0), block: lever(0), bolt: lever(0), push: lever(0) };
   const at = (l) => l.from + (l.to - l.from) * ease(l.t);
   const send = (l, to, over, wait = 0) => { l.from = at(l); l.to = to; l.over = over; l.t = -wait / over; };
   const angles = (e) => [((e % 60) / 60) * 360, ((Math.floor(e / 60) % COUNTER) / COUNTER) * 360];
@@ -35,7 +35,7 @@ export function makeChrono() {
     /** Upper pusher. Always does something. */
     startStop() {
       back = null; running = !running; presses++;
-      send(L.column, presses, TURN);
+      send(L.column, presses, TURN); send(L.push, 1, TURN);
       if (running) { send(L.hammer, 1, TURN); send(L.block, 0, FALL); send(L.clutch, 1, FALL, TURN * 0.6); }
       else { send(L.clutch, 0, TURN); send(L.block, 1, FALL, TURN * 0.6); send(L.hammer, 0.82, FALL, TURN * 0.5); }
       return true;
@@ -48,8 +48,8 @@ export function makeChrono() {
       send(L.bolt, 1, FALL); send(L.block, 0, FALL * 0.6); send(L.hammer, 0, HOME, FALL * 0.3);
       return true;
     },
-    /** The lower pusher let go: the bolt springs back. */
-    release() { send(L.bolt, 0, FALL); },
+    /** A pusher let go: its lever springs back. */
+    release() { if (L.bolt.to) send(L.bolt, 0, FALL); if (L.push.to) send(L.push, 0, TURN, L.push.t < 1 ? TURN * (1 - L.push.t) : 0); },
     /** Move on by dt seconds of real time. */
     advance(dt) {
       if (running) elapsed += dt;
@@ -69,8 +69,8 @@ export function makeChrono() {
     },
     /**
      * Where the levers stand. column: presses so far, moving on by one a press. clutch: 0 clear, 1 in mesh. hammer: 0 on the hearts, 0.82 on the catch, 1 on
-     * a column. block: 1 the shoe holds the stopwatch wheel. bolt: 1 drawn. feeler: 0..1 how far the minute feeler has climbed its snail.
+     * a column. block: 1 the shoe holds the stopwatch wheel. bolt: 1 drawn, the lower pusher in. push: 1 the upper pusher in. feeler: 0..1 how far the minute feeler has climbed its snail.
      */
-    works() { return { column: at(L.column), clutch: at(L.clutch), hammer: at(L.hammer), block: at(L.block), bolt: at(L.bolt), feeler: back ? 0 : (seen() % 60) / 60 }; },
+    works() { return { column: at(L.column), clutch: at(L.clutch), hammer: at(L.hammer), block: at(L.block), bolt: at(L.bolt), push: at(L.push), feeler: back ? 0 : (seen() % 60) / 60 }; },
   };
 }
