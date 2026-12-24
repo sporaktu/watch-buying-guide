@@ -11,21 +11,18 @@ import { JEWELS, SCREW, SCREWS, CASING, PINS, STEMSCREW, KIDNEY, WHEELS, BALANCE
 import { metal, ruby, shadeMap, TONE as T, RUBY } from './movement-train-finish.js';
 
 // ---------------------------------------------------------------- figures of its own
-// NOT IN DIMS: teeth counted again by laying a comb of n teeth round each wheel's axis over the calibre picture [R]: centre 24 (not 29),
-// second 75 (72), third 88 (80), winding 40 (42); fourth 96, barrels 106 and intermediate 26 hold. The distances between the axes agree
+// Teeth counted by laying a comb of n teeth round each wheel's axis over the calibre picture [R] (movement-parts.js). The distances between the axes agree
 // (8.16, 3.13 and 3.00 mm ask for 24, 26 and about 21 teeth of one size), and so does the time: 24/20 x 75/12 x 88/11 = 60 turns of the
 // fourth wheel to one of the centre, 96/8 = 12 of the escape wheel to one of the fourth. turn: the angle of a tooth's middle in the picture.
-const TEETH = { barrelLeft: [106, 1.07], barrelRight: [106, -1.68], centre: [24, -2.2], intermediate: [26, -4.53], second: [75, -2.19], third: [88, -0.86], fourth: [96, -0.61], winding: [40, 2.48] };
-// NOT IN DIMS: the first arm's angle [R] on the same pictures; rim's inner and hub's outer radius of the winding wheel
+const TEETH = Object.fromEntries(Object.entries({ barrelLeft: 1.07, barrelRight: -1.68, centre: -2.2, intermediate: -4.53, second: -2.19, third: -0.86, fourth: -0.61, winding: 2.48 }).map(([k, turn]) => [k, [WHEELS[k].teeth, turn]]));
+// the first arm's angle [R] on the same pictures; rim's inner and hub's outer radius of the winding wheel
 const SPOKE = { second: 54, third: 39, fourth: 75, winding: 201.5 }, WINDING = { rim: 2.22, hub: 1.28 };
-// NOT IN DIMS: the centre pinion's teeth, 1.68 over all [R] (at 1.85 they would stand in the intermediate wheel's rim), 1.3 at their feet
-const CENTRE = { tip: 1.68, root: 1.3 };
-// NOT IN DIMS: a steel wheel on the pin at (-9.71, -0.45), under bridge A: its teeth show left of the second wheel [R]. It drives the ratchet
+const CENTRE = WHEELS.centre;      // [R] 1.68 over all: at 1.85 its teeth would stand in the intermediate wheel's rim
+// a steel wheel on the pin at (-9.71, -0.45), under bridge A: its teeth show left of the second wheel [R]. It drives the ratchet
 const SETWHEEL = { at: [-9.71, -0.45], tip: 3.46, root: 3.17, teeth: 48, turn: -2.64 };
-// NOT IN DIMS: the ratchets' teeth [E]: the size of the winding wheel's, which drives them
+// the ratchets' teeth [E]: the size of the winding wheel's, which drives them
 const RATCHET = { teeth: 62, root: 4.2 };
-// NOT IN DIMS: slots of the three casing screws [R] both maker's pictures of the watch's back: -25, -20, -25 (not 38, 20, 55); head 0.67
-const CASESLOT = [-25, -20, -25], CASEHEAD = 0.67;
+const CASESLOT = CASING.map((c) => c.deg), CASEHEAD = 0.67;      // [R] both of the maker's pictures of the watch's back
 /** Heights [top, foot] of what H does not split further [E]. */
 const Z = { arm: [-0.68, -0.8], weight: -0.51, post: -0.47, spring: [-0.48, -0.62], studArm: [-0.2, -0.42], studPlate: [-0.03, -0.24], leverBridge: [-0.93, -1.09], leverStone: [-1.14, -1.34],
   teeth: [-0.78, -1.28], dish: -0.82, boss: -0.68, casing: [-0.24, -0.5], floor: -0.36, setting: [-1.12, -1.3], stem: -2.0 };
@@ -278,7 +275,7 @@ function buildLever(add, stones) {
 /** The Gyromax balance about its staff: rim, four arms that flare into it, four slit weights on their posts. */
 function buildBalance(add) {
   const { outer: R, inner: r, arms, weightAt, weightR } = BALANCE, [z1, z0] = H.balance, o = [0, 0], [a1, a0] = Z.arm;
-  // NOT IN DIMS: the rim's top [R] on the calibre picture and the macros: a satin flat 4.0 to 4.14, a broad polished chamfer inside it, a fine one outside
+  // the rim's top [R] on the calibre picture and the macros: a satin flat 4.0 to 4.14, a broad polished chamfer inside it, a fine one outside
   add(turned(o, [[4.0, z1], [R - 0.045, z1]], ST.balance, 144, { kind: 1, rough: 0.2, least: 0.24 }), turned(o, [[R - 0.045, z1], [R - 0.012, z1 - 0.014], [R, z1 - 0.045]], ST.balance, 144, { least: 0.34 }), turned(o, [[R, z1 - 0.045], [R, z0]], ST.balance, 144));
   add(turned(o, [[r + 0.05, z1 - 0.18], [r + 0.13, z1 - 0.128], [r + 0.26, z1 - 0.04], [4.0, z1]], ST.cone, 144), turned(o, [[r + 0.05, z0], [r + 0.05, z1 - 0.18]], ST.balance, 144, { shade: 0.7 }));
   const half = [[0.3, 0.24], [1.6, 0.235], [2.4, 0.255], [2.75, 0.31], [3.05, 0.41], [3.3, 0.56], [3.48, 0.77], [3.6, 1.0], [3.78, 1.12]];       // [R] an arm's half width by radius

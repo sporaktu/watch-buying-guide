@@ -78,10 +78,10 @@ function even(line, step, soft) {
   return line.map((p, i) => { const s = Math.max(1e-6, soft(p) / step), m = Math.min(Math.ceil(3 * s), i, n - i); let k = 0, a = 0, b = 0; for (let j = -m; j <= m; j++) { const w = Math.exp(-0.5 * (j / s) ** 2); k += w; a += w * line[i + j][0]; b += w * line[i + j][1]; } return [a / k, b / k]; });
 }
 
-const EDGE = 0.06;          // NOT IN DIMS: [R] pp6119g_206446: the bright line along a lug's edge is a hairline, 0.05 to 0.08
-const CROWN = 0.03;         // NOT IN DIMS: [E] how far a lug's top is higher in the middle, from how its reflections bend in the same picture
-const FULL = 0.24;          // NOT IN DIMS: [R] straight side picture: the outer face shades over its last 0.4 mm towards both edges, so it is a hair full there
-const TIP_OUT = 0.24, TIP_IN = 0.13;   // NOT IN DIMS: [R] front picture: radii of a lug's two corners at its end
+const EDGE = 0.06;          // [R] pp6119g_206446: the bright line along a lug's edge is a hairline, 0.05 to 0.08
+const CROWN = 0.03;         // [E] how far a lug's top is higher in the middle, from how its reflections bend in the same picture
+const FULL = 0.24;          // [R] straight side picture: the outer face shades over its last 0.4 mm towards both edges, so it is a hair full there
+const TIP_OUT = 0.24, TIP_IN = 0.13;   // [R] front picture: radii of a lug's two corners at its end
 
 /** What both the case and the stamps need of a lug: its half width, and its outline from the side as two evened lines from y = 0 to the tip. */
 function shape(D) {
@@ -127,7 +127,7 @@ function quarter(D, S) {
 
 // ------------------------------------------------------------------------------------------ the stamps
 
-// NOT IN DIMS: [R] back picture, 39.4 px a mm round (999.7, 962.5): the middle of each, seen from behind (x to the right there, so -x here), the way its
+// [R] back picture, 39.4 px a mm round (999.7, 962.5): the middle of each, seen from behind (x to the right there, so -x here), the way its
 // line runs there in degrees, and how far the picture's own size is from lettering.js's, along the line and across it
 const PLACE = {
   gold: { at: [-11.91, 18.57], turn: -90.5, k: [1.0, 1.22] },        // 2.34 long, capitals 0.65
@@ -180,7 +180,7 @@ export function buildCase({ F, D, report }) {
   gold.push(lathe([[[D.backJoint + 0.02, end[1] + 0.5], [D.backJoint + 0.02, end[1] + 0.02]], [[D.backJoint + 0.02, end[1] + 0.02], end], [...curve].reverse(), [[R - 0.05, 0], [R - 0.05, 0.25]]], { segs: 240 }));
 
   // --- spring bars, and the pip of each that lets the strap off without a tool
-  // NOT IN DIMS: [R] side picture: the pip's head is 1.1 across, its end at z -3.1, 22.05 from the middle; SJX's pictures of the back: 2.2 in from the lug
+  // [R] side picture: the pip's head is 1.1 across, its end at z -3.1, 22.05 from the middle; SJX's pictures of the back: 2.2 in from the lug
   // on the 9 o'clock side at 6; [E] the same side at 12, where no picture shows it
   for (const sy of [1, -1]) {
     const bar = lathe([[[D.barR, -10.7], [D.barR, 10.7]]], { segs: 28 }); bar.rotateY(Math.PI / 2); bar.translate(0, sy * D.barY, D.barZ); gold.push(bar);

@@ -12,22 +12,15 @@ import { lifted } from './finish.js';
 import { roomy, glow, KEEP } from './case.js';
 
 const SEGS = 288;
-// NOT IN DIMS: [R] radii off the folded fronts (+-0.01), heights off the side pictures' outlines (+-0.03, set to end at dims' nailZ1).
+// [R] radii off the folded fronts (+-0.01), heights off the side pictures' outlines (+-0.03, set to end at dims' nailZ1).
 //   foot   the row's lower outer edge     tip   where a groove begins on the outer face     top  the point     back  where the groove ends
 const ROWS = [
   { foot: [19.44, 4.17], tip: 19.385, top: [19.06, 4.462], back: 18.715, end: [18.695, 4.45] },
   { foot: [18.695, 4.45], tip: 18.635, top: [18.315, 4.722], back: 17.965, end: [17.94, 4.71] },
 ];
-// NOT IN DIMS: [R] one groove lies 0.37 degrees clockwise from 12 on the rose front, none is at 12 exactly
-const TURN = 0.37;
-// NOT IN DIMS: [R] the front's dark line round the glass is at 17.24 to 17.3 (dims: the rail ends at 17.2)
-const GAP = 0.05;            // NOT IN DIMS: [R] side picture: the groove between case and bezel, brown gold at its darkest (dims: 0.11, with its rounded lips)
-const RAIL_IN = 17.24;
-// NOT IN DIMS: [R] both fronts unrolled: the dial is seen out to 16.15 (dims: the wall stands at 16.6), a fine gold edge runs round at 16.47
-const WALL = [[16.15, 0], [16.2, 0.3], [16.43, 0.86]], WALL_EDGE = 16.47;
 
 /** All the points as flat faces: positions, normals, shades. Eight triangles a point. */
-function hobnails(n) {
+function hobnails(n, turn) {
   const P = [], N = [], C = [], step = TAU / n;
   const at = (r, a, z) => [r * Math.sin(a), r * Math.cos(a), z];
   const face = (pts, greys, least) => {
@@ -40,7 +33,7 @@ function hobnails(n) {
   const INNER = 0.12;                      // [R] the fronts and pp6119r_206431: the level inner faces are the darkest everywhere, for they look at the glass's edge and the camera
   const LOW = 0.82;                        // [E] the corners at the bottom of a groove see less of the room than a point does
   for (const row of ROWS) for (let i = 0; i < n; i++) {
-    const a = TURN * Math.PI / 180 + i * step, b = a + step, top = at(row.top[0], (a + b) / 2, row.top[1]);
+    const a = turn * Math.PI / 180 + i * step, b = a + step, top = at(row.top[0], (a + b) / 2, row.top[1]);
     const f0 = at(row.foot[0], a, row.foot[1]), f1 = at(row.foot[0], b, row.foot[1]), e0 = at(row.end[0], a, row.end[1]), e1 = at(row.end[0], b, row.end[1]);
     const out = [f0, f1, top], inn = [e0, e1, top], zt = onPlane(out, row.tip, a), zb = onPlane(inn, row.back, a);
     const t0 = at(row.tip, a, zt), t1 = at(row.tip, b, zt), b0 = at(row.back, a, zb), b1 = at(row.back, b, zb);
@@ -75,14 +68,14 @@ export function buildBezel({ M, F, D, report }) {
   const group = new THREE.Group(), own = []; group.name = 'bezel';
   const mine = (x) => { own.push(x); return x; };
   const add = (g, m, name, glass = 0) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = !glass; o.renderOrder = glass; group.add(o); return o; };
-  const R = D.caseR, z0 = D.seam0 + GAP, zf = D.flangeTop;
+  const R = D.caseR, z0 = D.seam1, zf = D.flangeTop, RAIL_IN = D.railR1, WALL_EDGE = D.wallEdge, WALL = [[D.wallR, 0], [D.wallR + 0.05, 0.3], [WALL_EDGE - 0.04, 0.86]];
 
   // --- the hobnails
   const nails = mine(facets(F.goldSharp.clone()));
-  add(hobnails(D.nailCount), nails, 'bezel hobnails');
+  add(hobnails(D.nailCount, D.nailTurn), nails, 'bezel hobnails');
 
   // --- the flange below them and the rail inside them
-  const wallTop = 4.96, z1 = D.railTop;    // NOT IN DIMS: [R] the side pictures' outline: the rail stands upright to here, then rolls over within 0.15
+  const wallTop = 4.96, z1 = D.railTop;    // [R] the side pictures' outline: the rail stands upright to here, then rolls over within 0.15
   const flange = [
     [[18.8, z0], [R - 0.03, z0]], round([R - 0.03, z0], [R, z0], [R, z0 + 0.03], 3), [[R, z0 + 0.03], [R, zf - 0.07]],
     [...round([R, zf - 0.07], [R, zf], [R - 0.05, zf + 0.01], 5), [19.42, zf + 0.012]],
@@ -105,7 +98,7 @@ export function buildBezel({ M, F, D, report }) {
   const wall = add(lathe([[[low[0][0], D.dialTop - 0.2], low[0]], [...low], [last, [WALL_EDGE + 0.05, last[1] + 0.012]], [[WALL_EDGE + 0.05, last[1] + 0.012], [16.7, 3.9], [D.wallTopR, D.wallTop]], [[D.wallTopR, D.wallTop], [RAIL_IN + 0.1, D.wallTop]]].map((run) => [...run].reverse()), { segs: 200 }), pale, 'wall round the dial');
   wall.receiveShadow = wall.castShadow = false;
 
-  // --- the sapphire. NOT IN DIMS: [R] the side pictures' outline: out of the rail the edge leans in at 45 degrees up to (16.5, 5.87) and there turns
+  // --- the sapphire. [R] the side pictures' outline: out of the rail the edge leans in at 45 degrees up to (16.5, 5.87) and there turns
   // on a small round into the top, which is domed by 0.18
   const shell = (m, k) => calm(mine(m.clone()), k), rim = D.glassEdgeR, top = (r) => D.glassTop - (D.glassTop - D.glassEdge) * (r / rim) ** 2;
   const sheet = (f, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const r = a + (b - a) * i / n; return [r, f(r)]; });

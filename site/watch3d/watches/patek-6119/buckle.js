@@ -11,7 +11,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, merge } from '../../kit/geo.js';
 import { sheet } from './strap.js';
 
-// NOT IN DIMS: [R] from the old buckle, but for the bevel and the notch, which are from the maker's picture
+// [R] from the old buckle, but for the bevel and the notch, which are from the maker's picture
 const END = [9.75, -1.15], SHOULDER = [11.15, 11.05], POINT = [0, 16.2];      // the outline's corners on one side
 const OPEN = 8.75, EDGE = 11.35, BOW = 0.5, CORNER = 1.5;                      // half the opening, its front edge at the sides, how far that bows, its corners
 const BEVEL = 0.72, DROP = 0.72;                                               // the bevel's width seen from above, and how far it falls

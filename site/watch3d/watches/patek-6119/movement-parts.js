@@ -82,7 +82,7 @@ export const SCREWS = [
   { at: [11.7, -7.3], deg: 2 },
 ];
 /** The three screws that hold the movement in the case, in notches of the bridges, on the plate's level [R] both pictures. */
-export const CASING = [{ at: [3.7, 13.85], deg: 38 }, { at: [13.5, -5.5], deg: 20 }, { at: [-7.87, -12.35], deg: 55 }];
+export const CASING = [{ at: [3.7, 13.85], deg: -25 }, { at: [13.5, -5.5], deg: -20 }, { at: [-7.87, -12.35], deg: -25 }];      // slots as in both of the maker's pictures of the watch's back
 
 /** Small things in bridge A and F [R]: polished pins in rings, a small screw by the stem, the kidney-shaped opening with the click's pin. */
 export const PINS = [{ at: [-9.71, -0.45], r: 0.2, sink: 0.3 }, { at: [10.55, -6.28], r: 0.27, sink: 0.33 }, { at: [11.08, -9.53], r: 0.27, sink: 0.33 }];
@@ -94,12 +94,12 @@ export const KIDNEY = { from: [-13.72, 2.82], to: [-12.95, 1.95], r0: 0.4, r1: 0
 export const WHEELS = {
   barrelLeft: { at: [-5.45, 6.08], tip: 6.64, root: 6.15, teeth: 106, cover: 5.9 },     // the cover: gold with a fine spiral brushing, raised over the teeth
   barrelRight: { at: [7.82, 2.28], tip: 6.64, root: 6.15, teeth: 106, cover: 5.9 },
-  winding: { at: [1.85, 6.5], tip: 3.02, root: 2.62, teeth: 42, spokes: 5 },            // meshes with both ratchet wheels, over the barrels
+  winding: { at: [1.85, 6.5], tip: 3.02, root: 2.62, teeth: 40, spokes: 5 },            // meshes with both ratchet wheels, over the barrels
   ratchet: { tip: 4.55 },                                                                // one on each barrel, under the bridges, all but hidden
-  centre: { at: [0, 0], tip: 1.85, teeth: 29 },                                          // steel pinion, both barrels drive it
+  centre: { at: [0, 0], tip: 1.68, root: 1.3, teeth: 24 },                                      // steel pinion, both barrels drive it
   intermediate: { at: [-1.67, -2.65], tip: 1.74, root: 1.4, teeth: 26, ring: 0.97 },     // under the second wheel; a grey ball-bearing ring in it
-  second: { at: [-4.05, -4.48], tip: 3.48, root: 3.2, rim: 2.86, teeth: 72, spokes: 5, hub: 2.2 },
-  third: { at: [-3.6, -8.4], tip: 3.3, root: 3.05, rim: 2.75, teeth: 80, spokes: 5 },    // over the second and the fourth
+  second: { at: [-4.05, -4.48], tip: 3.48, root: 3.2, rim: 2.86, teeth: 75, spokes: 5, hub: 2.2 },
+  third: { at: [-3.6, -8.4], tip: 3.3, root: 3.05, rim: 2.75, teeth: 88, spokes: 5 },    // over the second and the fourth
   fourth: { at: [0.02, -7.53], tip: 3.32, root: 3.12, rim: 2.8, teeth: 96, spokes: 5 },  // under the balance
   escape: { at: [0.8, -10.95], tip: 2.4, teeth: 20 },
 };

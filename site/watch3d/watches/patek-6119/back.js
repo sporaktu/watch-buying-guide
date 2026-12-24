@@ -5,14 +5,15 @@ import { lathe, merge } from '../../kit/geo.js';
 import { calm } from './bezel.js';
 import { roomy, glow, KEEP } from './case.js';
 
-// NOT IN DIMS: [R] the straight backs of both versions, unrolled round the middle at 39.4 px a mm: the ring ends at 16.12 (dims: 15.72); from there to 15.76
+// [R] the straight backs of both versions, unrolled round the middle at 39.4 px a mm: the ring ends at D.backRingIn; from there to 15.76
 // one looks through the glass's sloping edge, which the side pictures show leaning in at 45 degrees; a gold lip lies behind the glass at 15.35 to 15.5
-const RING_IN = 16.12, GLASS_FOOT = 16.05, LIP = [15.36, 15.5];
+const GLASS_FOOT = 16.05, LIP = [15.36, 15.5];
 
 export function buildBack({ M, F, D, report }) {
   const group = new THREE.Group(), own = []; group.name = 'back';
   const add = (g, m, name, glass = 0) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = !glass; o.renderOrder = glass; group.add(o); };
-  // NOT IN DIMS: [R] side picture: the groove over the ring is 0.05 wide (dims: 0.12, with its rounded lips)
+  const RING_IN = D.backRingIn;
+  // [R] side picture: the groove over the ring is 0.05 wide between its rounded lips
   const [a0, b, c, d, e] = D.backRing, a = [a0[0] - 0.02, D.bowl[D.bowl.length - 1][1] - 0.05], lip = [a0[0], a[1] - 0.02], zIn = d[1] + (e[1] - d[1]) * (d[0] - RING_IN) / (d[0] - e[0]);
   const bulge = (p, q, h, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - h * 4 * t * (1 - t)]; });
   // [R] both backs: what shows through the glass's sloping edge is the ring's own gold, with a bright line where the slope meets the glass's face

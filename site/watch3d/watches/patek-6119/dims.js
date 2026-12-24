@@ -45,19 +45,20 @@ export const D = {
   barY: 21.35, barZ: -0.95, barR: 0.75,   // [E] the spring bar: the middle of the lug's round end [R] side, its quick-release pip beside the lug's underside
 
   // --- bezel
-  seam0: 3.37, seam1: 3.48, seamR: 19.32,  // [R] side: the fine joint between case and bezel
+  seam0: 3.37, seam1: 3.42, seamR: 19.42,  // [R] side: the fine joint between case and bezel, a gold groove 0.05 wide
   flangeTop: 4.14,       // [R] side: the bezel's upright polished flange, seam1 to here, at caseR
   // the hobnails: two rows of four-sided pyramids on a cone, the two rows lined up with each other
   nailR0: 19.44, nailZ0: 4.25,     // [R] front 764 px; side. The outer row's outer edge
   nailR1: 17.93, nailZ1: 4.71,     // [R] front 704 px; side. The inner row's inner edge
   nailMid: 18.68,        // [R] front 734 px: the line between the rows
   nailCount: 144,        // [R] front: 2.46 to 2.5 degrees each; the bezel's builder counts again
-  nailH: 0.24,           // [E] a point's height over the valleys, from the macros
-  railR0: 17.93, railR1: 17.2, railZ0: 4.71, railTop: 5.24,   // [R] front, side: the plain polished rail round the crystal
+  nailH: 0.12,           // [R] side pictures at 12 and 6: a point's height over the grooves
+  nailTurn: 0.37,        // [R] front: one groove lies this many degrees clockwise from 12
+  railR0: 17.93, railR1: 17.24, railZ0: 4.71, railTop: 5.24,   // [R] front, side: the plain polished rail round the crystal
   // --- crystal: box form, standing out of the rail
   glassR: 17.15, glassEdgeR: 16.45, glassEdge: 5.92, glassTop: 6.11, glassT: 1.15,   // [R] front, side; [M] top (8.08 over all); [E] thickness
   // --- inside the crystal
-  dialR: 16.55, wallR: 16.6, wallTopR: 17.05, wallTop: 4.75,   // [E] a polished wall from the dial up to under the crystal
+  dialR: 16.55, wallR: 16.15, wallEdge: 16.47, wallTopR: 17.05, wallTop: 4.75,   // [R] fronts unrolled: the dial is seen out to wallR, where the wall stands on it; a fine gold edge at wallEdge. The rest [E]
   dialTop: 2.45, dialT: 0.4,       // [E]
 
   // --- dial print and markers: radii [R] front
@@ -79,13 +80,15 @@ export const D = {
   hourZ: 3.02, minuteZ: 3.42, secZ: 2.72, handT: 0.24, handsTop: 3.95,   // each hand's underside; the top of everything on the centre
 
   // --- crown
-  crownR: 2.68, crownZ: 1.38, crownX0: 19.62, crownX1: 21.6, crownTop: 21.85, crownTeeth: 24,   // [R] side, front; [M] its end; the builder counts the teeth again
+  crownR: 2.68, crownZ: 1.38, crownX0: 19.62, crownX1: 21.6, crownTop: 21.85, crownTeeth: 22,   // [R] side, front; [M] its end; the teeth counted one by one on the side pictures of both versions
+  crownFirst: 15.7, crownValley: 2.42, crossR: 2.17, crossTurn: 14.5,   // [R] side: a crest this many degrees clockwise from 12; the valleys' radius; the cross's tips and its turn anticlockwise
 
   // --- back: a plain polished ring pressed in, the glass standing out of it
   // [radius, z] from the band's lower edge in: the case's own turn-in, then the joint, then the ring
   bowl: [[19.5, 0], [19.42, -0.16], [19.15, -0.42], [18.9, -0.68], [18.66, -0.9]],   // [R] side, back
-  backJoint: 18.6,       // [R] side: a fine dark joint, z -0.9 to -1.02
+  backJoint: 18.6,       // [R] side: a fine joint under the bowl, a gold groove 0.05 wide
   backRing: [[18.65, -1.02], [18.62, -1.16], [18.45, -1.3], [17.45, -1.44], [16.35, -1.52], [15.72, -1.53]],   // [R] back: a flat band 17.45 to 18.55, a crease, a slope down to the glass
+  backRingIn: 16.12,     // [R] both backs: the slope is cut off here; inside it one looks through the glass's sloping edge
   backGlassR: 15.6, backGlassZ: -1.97, backGlassT: 1.0, windowR: 15.05,   // [R] side, back; [M] 8.08 over all; [E] thickness
 
   // --- movement, calibre 30-255 PS
@@ -111,10 +114,12 @@ export function checkDims(d = D) {
   const up = (list, what) => { for (let i = 1; i < list.length; i++) need(list[i] >= list[i - 1], `${what}: ${list[i]} comes after ${list[i - 1]}`); };
   up([d.backGlassZ, d.backRing[d.backRing.length - 1][1], d.backGlassZ + d.backGlassT, d.moveBottom, 0, d.moveTop, d.dialTop - d.dialT, d.dialTop, d.secZ, d.hourZ, d.minuteZ, d.handsTop, d.wallTop, d.railTop, d.glassEdge, d.glassTop], 'heights');
   up([0, d.bandTop, d.seam0, d.seam1, d.flangeTop, d.nailZ0, d.nailZ1, d.railTop], 'the bezel\'s heights');
-  up([d.railIn0, d.railIn1, d.railOut0, d.railOut1, d.dialR, d.wallR, d.wallTopR, d.glassR, d.railR1, d.railR0, d.nailMid, d.nailR0, d.caseR], 'radii');
+  up([d.railIn0, d.railIn1, d.railOut0, d.railOut1, d.wallR, d.wallEdge, d.dialR, d.wallTopR, d.glassR, d.railR1, d.railR0, d.nailMid, d.nailR0, d.caseR], 'radii');
   up([d.mkIn, d.mkNeck, d.mkRidge0, d.mkRidge1, d.mkOut, d.dotAt - d.dotR + 0.01], 'a marker');
   near(d.moveTop - d.moveBottom, d.moveT, 0.001, 'the movement\'s height');
   need(d.moveBottom - (d.backGlassZ + d.backGlassT) >= 0.2, 'the movement touches the glass back');
+  need(d.backGlassR < d.backRingIn && d.backRingIn < d.backRing[0][0], 'the back ring does not hold the glass');
+  need(d.swissR + d.swissCap / 2 < d.wallR, 'SWISS lies under the wall');
   need(d.windowR < d.moveFitR && d.windowR < d.backGlassR, 'the window is wider than what lies behind it');
   need(d.secZ - d.dialTop >= 0.15, 'the seconds hand touches the dial');
   need(d.hourZ - d.dialTop - d.mkH >= 0.1, 'the hour hand touches a marker');
@@ -123,7 +128,7 @@ export function checkDims(d = D) {
   need(d.glassTop - d.glassT - d.handsTop >= 0.2, 'the hands touch the crystal');
   need(-d.subY + d.subR < d.mk6In, 'the seconds dial runs into the marker at 6');
   need(-d.subY - d.subR > d.hubR, 'the seconds dial runs under the hands\' middle');
-  need(d.minuteL < d.dialR && d.secL < d.subR - d.subRing, 'a hand is too long');
+  need(d.minuteL < d.wallR - 0.1 && d.secL < d.subR - d.subRing, 'a hand is too long');
   need(d.crownZ - d.crownR < 0 && d.crownZ + d.crownR < d.nailZ1, 'the crown stands over the bezel');
   need(d.barY + d.barR < d.lugTip && curve(d.lugTop, d.barY) > d.barZ + d.barR && curve(d.lugUnder, d.barY) < d.barZ - d.barR, 'the spring bar is not inside the lug');
   return bad;

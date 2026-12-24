@@ -5,14 +5,13 @@ import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, TAU } from '../../kit/geo.js';
 import { surf, span, roomy, glow, KEEP } from './case.js';
 import { crossOutline, crossRidges } from './lettering.js';
+import { D as SHARED } from './dims.js';
 
-// NOT IN DIMS: [R] the maker's side pictures of both versions, 39.6 px a mm, unrolled round the crown's middle: 22 crests, counted one by one, 16.4 degrees
-// apart (dims: 24); a crest at 15.7 degrees clockwise from 12; valleys at radius 2.42
-const TEETH = 22, FIRST = 15.7, VALLEY = 2.42, CREST_ROUND = 0.09;
-const CROSS_R = 2.17, CROSS_TURN = 14.5;   // NOT IN DIMS: [R] the same: a tip's distance from the middle; the arms are turned this far anticlockwise
-const DOME = 0.13, RELIEF = 0.12;          // NOT IN DIMS: [R] back picture: the face with its cross stands 0.25 to 0.3 past the teeth; [E] how that divides
-const FOOT = 0.035;                        // NOT IN DIMS: [R] side picture: a crisp dark line of 0.03 to 0.04 runs round the cross's foot
-const EDGE = 0.1;                          // NOT IN DIMS: [R] back picture: the teeth's ends are rolled over by about 0.1
+// [R] the maker's side pictures of both versions, 39.6 px a mm, unrolled round the crown's middle: 22 crests, counted one by one, 16.4 degrees apart
+const TEETH = SHARED.crownTeeth, FIRST = SHARED.crownFirst, VALLEY = SHARED.crownValley, CREST_ROUND = 0.09, CROSS_R = SHARED.crossR, CROSS_TURN = SHARED.crossTurn;
+const DOME = 0.13, RELIEF = 0.12;          // [R] back picture: the face with its cross stands 0.25 to 0.3 past the teeth; [E] how that divides
+const FOOT = 0.035;                        // [R] side picture: a crisp dark line of 0.03 to 0.04 runs round the cross's foot
+const EDGE = 0.1;                          // [R] back picture: the teeth's ends are rolled over by about 0.1
 
 /** The teeth's outline, anticlockwise: [x, y, nx, ny]; a valley is there twice, once for each side. */
 function teeth(R) {

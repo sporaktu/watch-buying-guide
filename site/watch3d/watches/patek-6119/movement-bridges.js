@@ -12,7 +12,7 @@ import { cutLine, cutSeal, cutLetter } from './lettering.js';
 import { goldMap, shadeMap, striped, spotted, polish, satin } from './movement-finish.js';
 
 const STEPS = 6;                    // across a bevel
-// NOT IN DIMS: the plate's levels and sinks. The macros show the bridges lying on ground that stands close under them (the slots at 12, at 6
+// the plate's levels and sinks. The macros show the bridges lying on ground that stands close under them (the slots at 12, at 6
 // and by the casing screw at 4), cut away in round sinks for each wheel; its edges read off the calibre picture, levels [E] from which part
 // passes over which.
 export const LEVEL = { high: H.bridgeUnder + 0.02, middle: -0.92, deep: H.plate, fourth: H.plate - 0.03, balance: H.plate - 0.15, well: H.plate - 0.37, base: -2.55 };
@@ -243,7 +243,7 @@ function plate(put) {
 }
 
 // ---------------------------------------------------------------- the engraving
-/** NOT IN DIMS: how the regulating marks run [R] the calibre picture and the 6119R's back, both within 0.03. */
+/** how the regulating marks run [R] the calibre picture and the 6119R's back, both within 0.03. */
 function regulating() {
   const R = REGULATE, w = R.stroke, line = (points) => ({ points, width: w }), c = R.ring.at, TURN = -62;      // F and S stand square to the two lines beside them
   const bow = (r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
