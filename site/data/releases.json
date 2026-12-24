@@ -1,5 +1,13 @@
 [
  {
+  "id": 230,
+  "date": "2026-12-24",
+  "title": "View a pick in 3D on its card",
+  "notes": [
+   "Picks I’ve also built in 3D have a View in 3D button on the photo."
+  ]
+ },
+ {
   "id": 229,
   "date": "2026-12-24",
   "title": "Tidied the writing across the site",
