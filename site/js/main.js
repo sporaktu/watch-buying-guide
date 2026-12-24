@@ -67,6 +67,7 @@ async function follow({y = null, back = y != null, paged} = {}){
       to = PAGE === 'map' ? null : $('map');
     } else to = said ? $('rows') : null;
   }
+  if (PART === 'lab' && back && mod.lab) await mod.lab.all();   // every model drawn, so the page is as long as it was
   if (back) { if (y != null) scrollTo(0, y); return; }
   if (part && PART !== 'lab') to = document.getElementById(part) || to;   // lab.js follows #lab-<model>
   if (to) to.scrollIntoView({block: 'start'});
@@ -94,7 +95,7 @@ document.addEventListener('click', e => {
 addEventListener('popstate', e => {
   const y = e.state ? e.state.y : null;
   if (!e.state && location.hash) return;      // a link just followed to a part of the page: the browser goes there
-  if (PART && PART !== 'lab') follow({y, back: true});
+  if (PART) follow({y, back: true});
   else if (y != null) scrollTo(0, y);
 });
 

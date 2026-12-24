@@ -61,7 +61,9 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 
 // The site's own pages, as js/pages.js lists them (tools/data.mjs checks that the two agree). A watch's page is the home page
 // opened on that watch, and a brand's page is the brand list with the map over it: offline, each is made from its page here.
-const OWN = ['', 'how-to-buy/', 'picks/', 'try-them-out/', 'brands/', 'map/', 'benchmarks/'];
+const OWN = ['', 'how-to-buy/', 'picks/', 'common-complications/', 'brands/', 'map/', 'benchmarks/'];
+// Pages that have moved (MOVED in js/pages.js): the old address opens the new one, offline too. The browser keeps the part after the #.
+const MOVED = {'try-them-out/': 'common-complications/'};
 const folder = path => path.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
 const isAppPage = path => OWN.includes(folder(path)) || /^(?:watch|brand)\/[a-z0-9-]+\/$/.test(folder(path));
 // The same page two folders down, from the home page (no folder) or from one a folder down.
@@ -77,7 +79,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url), path = url.pathname.slice(new URL(ROOT).pathname.length);
   if (req.mode === 'navigate') {
     // Handle the site's pages and every watch's and brand's (watch/<id>/, brand/<slug>/); photos opened in a tab go past.
-    if (isAppPage(path)) e.respondWith(page(e, path));
+    const to = MOVED[folder(path)];
+    if (to) e.respondWith(Response.redirect(ROOT + to + url.search, 302));
+    else if (isAppPage(path)) e.respondWith(page(e, path));
     return;
   }
   e.respondWith(path.startsWith('img/') ? photo(e) : code(e));

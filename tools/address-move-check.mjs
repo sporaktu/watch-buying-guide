@@ -298,7 +298,8 @@ async function main() {
       const relDir = relFile === 'index.html' ? '' : relFile.slice(0, -'index.html'.length);
       const html = readFileSync(path.join(rootRepo, 'site', relFile), 'utf8');
       const m = extractMeta(html);
-      const wantUrl = opts.domain + relDir;
+      // A page that has moved (site/try-them-out/) names its new address.
+      const wantUrl = opts.domain + ((/<meta name="moved-to" content="([^"]+)">/.exec(html) || [])[1] || relDir);
       const head = html.slice(0, html.indexOf('</head>'));
       if (m.canonical !== wantUrl || m.ogUrl !== wantUrl || !m.ogImage.startsWith(opts.domain + 'og/') || m.twImage !== m.ogImage || head.includes('watch-buying-guide')) {
         fail(`custom domain meta mismatch in site/${relFile}: ${JSON.stringify(m)}`);
@@ -410,7 +411,7 @@ async function main() {
       { name: 'map-filtered', from: 'map/?show=all', wantNav: `${rootBaseUrl}map/?show=all`, wantSettled: `${rootBaseUrl}map/?show=all`, kind: 'map' },
       { name: 'guide-hash', from: 'how-to-buy/#what-makes-a-good-one', wantNav: `${rootBaseUrl}how-to-buy/#what-makes-a-good-one`, wantSettled: `${rootBaseUrl}how-to-buy/#what-makes-a-good-one`, kind: 'guide' },
       { name: 'picks-filter', from: 'picks/?f=chrono', wantNav: `${rootBaseUrl}picks/?f=chrono`, wantSettled: `${rootBaseUrl}picks/?f=chrono`, kind: 'picks' },
-      { name: 'lab-hash', from: 'try-them-out/#lab-tachymeter', wantNav: `${rootBaseUrl}try-them-out/#lab-tachymeter`, wantSettled: `${rootBaseUrl}try-them-out/#lab-tachymeter`, kind: 'lab' },
+      { name: 'lab-hash', from: 'common-complications/#lab-tachymeter', wantNav: `${rootBaseUrl}common-complications/#lab-tachymeter`, wantSettled: `${rootBaseUrl}common-complications/#lab-tachymeter`, kind: 'lab' },
       { name: 'benchmarks-repo-link', from: 'benchmarks/?light=classic', wantNav: `${rootBaseUrl}benchmarks/?light=classic`, wantSettled: `${rootBaseUrl}benchmarks/?light=classic`, kind: 'benchmarks' },
       { name: 'legacy-hash-picks', from: '#picks?f=chrono', wantNav: `${rootBaseUrl}#picks?f=chrono`, wantSettled: `${rootBaseUrl}picks/?f=chrono`, kind: 'picks' },
       { name: '404-unknown-path', from: 'unknown/deep/path/?foo=bar#baz', wantNav: `${rootBaseUrl}unknown/deep/path/?foo=bar#baz`, wantSettled: `${rootBaseUrl}unknown/deep/path/?foo=bar#baz`, kind: '404' },
@@ -470,7 +471,7 @@ async function main() {
                 if (kind === 'map') return !!document.querySelector('#mapPlot svg');
                 if (kind === 'guide') return !!document.getElementById('what-makes-a-good-one');
                 if (kind === 'picks') return document.querySelectorAll('#picks .card').length > 0;
-                if (kind === 'lab') return !!document.querySelector('#labStage svg');
+                if (kind === 'lab') return !!document.querySelector('#lab-tachymeter svg');
                 if (kind === 'benchmarks') return [...document.querySelectorAll('a[href]')].some((a) => a.href.startsWith('https://github.com/sporaktu/watch-buying-guide/pull/'));
                 if (kind === '404') return /Page not found/.test(document.title) && [...document.querySelectorAll('nav a')].some((a) => a.getAttribute('href') === '/');
                 return true;
