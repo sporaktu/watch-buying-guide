@@ -29,7 +29,7 @@ export default function gmt(k, mode) {
   // The time on the wall when the model opens, held as UTC so that a clock change at home can't bend the arithmetic.
   const d0 = new Date(), start = Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate(), d0.getHours(), d0.getMinutes());
   // base: the time at home. shift: how many hours the main hands are from it. away: the same for the yellow hand. b: the bezel, in clicks
-  let kind = 'jump', base = start, shift = 0, away = 0, b = 0, days = 0;
+  let kind = 'jump', base = start, shift = 0, away = 0, b = 0, days = 0, kept = 0;                // kept: where the yellow hand was before the trip
   const clock = d => `${d.getUTCHours() % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, '0')} ${d.getUTCHours() < 12 ? 'am' : 'pm'}`;
   const gap = n => n ? `${Math.abs(n)} hour${Math.abs(n) === 1 ? '' : 's'} ${n > 0 ? 'ahead of' : 'behind'}` : '';
   const signed = n => mod(n + 11, 24) - 11;                                 // the short way round the clock
@@ -38,6 +38,7 @@ export default function gmt(k, mode) {
   const bezelBtns = click => { does(row2, 'Bezel counterclockwise', () => { b -= click; }); does(row2, 'Bezel clockwise', () => { b += click; }); };
 
   function set(want) {
+    k.halt();
     kind = STEPS[want] ? want : 'jump'; pick(kind); k.say(list, STEPS[kind]);
     base = kind === 'hours' ? Date.UTC(2026, 5, 10, 15, 10) : start; shift = away = b = days = 0; row.textContent = row2.textContent = '';
     ringG.textContent = ''; band(ringG, 160, 206, 'l-ring');
@@ -52,7 +53,7 @@ export default function gmt(k, mode) {
       if (kind === 'jump') { bezelBtns(1); pass(row2); }
     } else if (kind === 'caller') {
       does(row, 'Yellow hand forward 1 hour', () => { away++; }); does(row, 'Date forward 1 day', () => { days++; });
-      does(row, 'Set every hand forward 1 hour', () => { shift++; away++; }); does(row, 'Start over', () => { shift = away = days = 0; b = 0; });
+      does(row, 'Set every hand forward 1 hour', () => { if (!shift) kept = away; shift++; away++; }); does(row, 'Start over', () => { shift = away = days = 0; b = 0; });
       bezelBtns(1); pass(row2);
     } else {
       does(row, 'Set it for London', () => { b = -5; }); bezelBtns(1); pass(row2);
@@ -66,7 +67,7 @@ export default function gmt(k, mode) {
     const shown = new Date(base + shift * HOUR + days * 24 * HOUR);
     dateEl.textContent = shown.getUTCDate();
     if (k.busy()) return;
-    const at24 = `${there.getUTCHours()}:${String(m).padStart(2, '0')}`, third = Math.round(signed(-b));
+    const at24 = `${there.getUTCHours()}:${String(m).padStart(2, '0')}`, third = signed(Math.round(-b));
     let say;
     if (kind === 'jump' || kind === 'local') {
       say = `You are ${shift ? gap(shift) + ' home' : 'at home'}. The regular hands say ${clock(here)} on ${DAYS[here.getUTCDay()]} the ${nth(here.getUTCDate())}`;
@@ -76,11 +77,11 @@ export default function gmt(k, mode) {
       const d = signed(away - shift);
       say = `The regular hands say ${clock(here)}. The yellow hand points at ${at24}, `;
       say += d ? `so it's ${clock(there)} somewhere ${gap(d)} you.` : 'the same as the regular hands.';
-      if (shift) say += ` You've moved every hand on ${shift} hour${shift === 1 ? '' : 's'}, so the yellow one needs putting back.`;
-      if (third) say += ` The bezel is turned too, which adds ${gap(third).replace(/ (ahead|behind).*/, '')} ${third > 0 ? 'to' : 'back from'} that reading.`;
+      if (shift) say += ` You've moved every hand on ${shift} hour${shift === 1 ? '' : 's'}, ${mod(away - kept, 24) ? 'so the yellow one needs putting back' : 'and put the yellow one back'}.`;
+      if (third) say += ` The bezel is turned too, so the yellow hand reads ${clock(new Date(base + (away + third) * HOUR))} on it, ${gap(third).replace(/ (ahead|behind).*/, '')} ${third > 0 ? 'later' : 'earlier'}.`;
       if (days) say += ` The date reads ${shown.getUTCDate()}.`;
     } else {
-      const n = mod(-b, 12);
+      const n = mod(Math.round(-b), 12);
       say = `Your time is ${clock(home)}. ` + (n ? `The hour hand is ${m ? 'just past' : 'at'} ${mod(home.getUTCHours() + n - 1, 12) + 1} on the bezel, ${n} hour${n === 1 ? '' : 's'} further on` + (n === 5 ? ', which is London from New York.' : '.') : 'The bezel is lined up with the dial, so it reads the same.');
     }
     put(out, say);

@@ -26,21 +26,24 @@ export default function moon(k, mode) {
   const row2 = k.row(); [['Let a day pass', 1], ['A month', 30], ['A year', 365], ['10 years', 3652]].forEach(([t, n]) => k.button(row2, t, () => pass(n)));
   const out = k.readout();
   const d0 = new Date(), start = Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate(), 22);
-  let gear = 59, day, pos, pressed;                                         // day: days since the model opened. pos: where the disc is, in lunations
+  let gear = 59, day, pos, setOn = null;                                         // day: days since the model opened. pos: where the disc is, in lunations. setOn: the day it was last put right
   const sinceFull = () => Math.floor(mod(moonAge(start + day * 864e5) - LUNATION / 2, LUNATION));
   function set(want) {
-    gear = want === '135' ? 135 : 59; pick(String(gear)); day = 0; pressed = 0; pos = mod(moonAge(start) - 11, LUNATION) / LUNATION;
+    k.halt(); gear = want === '135' ? 135 : 59; pick(String(gear)); day = 0; setOn = null; pos = mod(moonAge(start) - 11, LUNATION) / LUNATION;
+    draw();
+  }
+  function tell() {
     const n = sinceFull();
     k.say(list, ['The watch has been lying around and its moon is out of step with the real one below.', 'Press the corrector until the moon is full, in the middle of the window.', n ? `The last full moon was ${n} day${n === 1 ? '' : 's'} ago, so press it ${n === 1 ? 'once' : n + ' times'} more, once for each day since.` : 'It\'s full moon today, so that\'s all there is to do.', 'Let some years pass and see how well it keeps up.']);
-    draw();
   }
   const off = () => (mod(pos - moonAge(start + day * 864e5) / LUNATION + .5, 1) - .5) * LUNATION;
   const step = n => { pos += n / GEAR[gear]; };
-  function correct(n) { if (k.busy()) return; push.dip(); step(n); pressed++; draw(); }
-  function run(n, ms, end) { let i = 0; k.glide(ms, x => { while (i < Math.round(n * x)) { i++; step(1); } draw(); }, end || draw); }
+  const settle = () => { setOn = Math.abs(off()) <= 1.3 ? day : null; draw(); };
+  function correct(n) { if (k.busy()) return; push.dip(); step(n); settle(); }
+  function run(n, ms, end) { let i = 0; k.glide(ms, x => { while (i < Math.round(n * x)) { i++; step(1); } draw(); }, end || settle); }
   const toFullN = () => Math.round(mod(.5 - pos, 1) * GEAR[gear]) % 30;
-  function toFull() { if (k.busy()) return; pressed++; run(toFullN(), 900); }
-  function solve() { if (k.busy()) return; pressed++; run(toFullN(), 900, () => { pos = Math.floor(pos) + .5; const n = sinceFull(); if (n) setTimeout(() => run(n, 1100)); else draw(); }); }
+  function toFull() { if (k.busy()) return; run(toFullN(), 900); }
+  function solve() { if (k.busy()) return; run(toFullN(), 900, () => { pos = Math.floor(pos) + .5; const n = sinceFull(); if (n) run(n, 1100); else settle(); }); }
   function pass(n) { if (k.busy()) return; let i = 0; k.glide(n > 1 ? 1600 : 500, x => { const go = Math.round(n * x) - i; i += go; day += go; step(go); draw(); }, draw); }
   function draw() {
     turn(disc, (mod(pos, 2) * 180) + 0);
@@ -50,9 +53,10 @@ export default function moon(k, mode) {
     lit.setAttribute('d', `M0 -44A44 44 0 0 ${wax ? 1 : 0} 0 44A${f(Math.abs(c))} 44 0 0 ${(c > 0) === wax ? 0 : 1} 0 -44Z`);
     put(skyT[0], 'The real moon'); put(skyT[1], `${phaseName(age)}, ${Math.round(age)} days old`);
     if (k.busy()) return;
-    const o = off(), a = Math.abs(o), years = daysToDrift(gear) / 365.25;
+    tell();
+    const o = off(), a = Math.abs(o), ran = setOn == null ? 0 : day - setOn, y = Math.round(ran / 365.25) || 1, years = daysToDrift(gear) / 365.25;
     const how = gear === 59 ? 'With 59 teeth for two moons, the watch takes 29½ days a moon. The real one takes 44 minutes longer, so the watch is a day out after about two years and eight months.' : `With 135 teeth it takes about ${Math.round(years)} years to be a day out.`;
-    put(out, a > 1.3 && !(day > 300 && a < 8) ? `The watch's moon is about ${Math.round(a)} days ${o < 0 ? 'behind' : 'ahead of'} the real one.` : day > 300 ? `After ${Math.round(day / 365.25) || 1} year${day > 550 ? 's' : ''} the gearing has drifted by ${Math.abs(drift(gear, day)).toFixed(gear === 59 ? 1 : 2)} days. ${how}` : 'The watch and the real moon agree. ' + how);
+    put(out, setOn == null && a > 1.3 ? `The watch's moon is about ${Math.round(a)} days ${o < 0 ? 'behind' : 'ahead of'} the real one.` : ran > 300 ? `After ${y} year${y === 1 ? '' : 's'} the gearing has drifted by ${Math.abs(drift(gear, ran)).toFixed(gear === 59 ? 1 : 2)} days. ${how}` : 'The watch and the real moon agree. ' + how);
   }
   set(mode);
   return { mode: set };

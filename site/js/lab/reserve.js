@@ -4,7 +4,7 @@ import { S, f, put, tick, num, hand, turn, still } from './kit.js';
 
 const FULL = RESERVE.hours, A = 14 * 14, B = 62 * 62, COIL = (B - A) / 2;   // the spring fills half the barrel, wound or not
 export default function reserve(k, mode) {
-  const svg = k.dial('A watch with a power reserve gauge', true), crown = k.crown(svg, { positions: 1, onPull: () => {}, onTurn: () => wind() });
+  const svg = k.dial('A watch with a power reserve gauge', true), crown = k.crown(svg, { positions: 1, onPull: () => {}, onTurn: n => n > 0 ? wind() : back() });
   let gauge;
   const w = k.watch(svg, { skip: [9], over: g => {
     const s = S('g', { transform: 'translate(-88 40)' }, g);
@@ -25,6 +25,7 @@ export default function reserve(k, mode) {
   const out = k.readout();
   let kind = 'hand', left = 0, time = 608, note = '', turns = 0;
   function set(want) {
+    k.halt();
     kind = want === 'auto' ? 'auto' : 'hand'; pick(kind);
     k.say(list, kind === 'hand' ? ['Turn the crown and watch the gauge. The spring winds tight around the middle of the barrel.', 'Stop when the crown stops. That\'s full.', 'Leave the watch alone and see how long it lasts.']
       : ['Turn the crown a few times to get it going.', 'Wear it. As your arm moves, a weight inside swings around and winds the spring.', 'Take it off and see how long it lasts.', 'Try turning the crown past full.']);
@@ -33,14 +34,17 @@ export default function reserve(k, mode) {
   function wind() {
     if (k.busy()) return; crown.spin(-1);
     if (left >= FULL) note = kind === 'hand' ? 'The crown has stopped. That\'s a full wind. Don\'t force it.' : 'It\'s full, but the crown still turns. The end of an automatic\'s spring slips around the barrel wall, so you can\'t overwind it.';
-    else { left = Math.min(FULL, left + RESERVE.perTurn); turns++; note = ''; }
+    else { left = Math.min(FULL, Math.round((left + RESERVE.perTurn) * 10) / 10); turns++; note = ''; }
     draw();
   }
+  function back() { if (k.busy()) return; note = 'That way the crown turns freely and winds nothing. Turn it the other way.'; draw(); }
   function run(h, worn) {
     if (k.busy()) return;
     const a = left, t = time, gain = worn && kind === 'auto' ? Math.min(FULL, a + 14) - a : -h, ran = worn && kind === 'auto' ? h : Math.min(h, a);
     note = ''; k.glide(900, x => { left = Math.max(0, a + gain * x); time = t + ran * 60 * x; draw(); }, () => { if (worn && kind === 'auto') note = left >= FULL ? 'Ten hours on the wrist and it\'s full.' : 'Ten hours on the wrist put in more than the watch used.'; draw(); });
   }
+  const hours = n => n < 1 ? 'less than an hour' : `${n} hour${n === 1 ? '' : 's'}`, about = n => n < 1 ? 'less than an hour' : 'about ' + hours(n);
+  const inDays = h => { const near = Math.round(h / 24), d = h - near * 24, days = n => n === 1 ? 'a day' : `${n} days`; return h < 22 ? 'less than a day' : Math.abs(d) <= 2 ? (d < 0 ? 'nearly ' : '') + days(near) : days(Math.floor(h / 24)) + ' and a bit'; };
   function draw() {
     w.time(time); turn(gauge, -120 + left / FULL * 240);
     // The coils leave the barrel wall one by one and pack around the arbor as it winds.
@@ -48,10 +52,10 @@ export default function reserve(k, mode) {
     let ang = 0; const spiral = (from, to, rounds) => { const n = Math.max(2, Math.ceil(rounds * 28)); for (let i = 0; i <= n; i++) { const r = from + (to - from) * i / n, a = ang + rounds * 2 * Math.PI * i / n; pts.push(`${f(r * Math.cos(a))} ${f(r * Math.sin(a))}`); } ang += rounds * 2 * Math.PI; };
     spiral(62, r2, (62 - r2) / pitch); spiral(r2, r1, 1.1); spiral(r1, 12, Math.max(.1, (r1 - 12) / pitch));
     spring.setAttribute('d', 'M' + pts.join('L'));
-    put(lines[0], left >= FULL ? 'Fully wound' : left > 0 ? `${Math.round(left)} hours left` : 'Run down'); put(lines[1], left <= 0 ? 'The watch has stopped.' : 'The watch is running.'); put(lines[2], `${turns} turn${turns === 1 ? '' : 's'} of the crown`);
+    put(lines[0], left >= FULL ? 'Fully wound' : left > 0 ? hours(Math.round(left)).replace('less', 'Less') + ' left' : 'Run down'); put(lines[1], left <= 0 ? 'The watch has stopped.' : 'The watch is running.'); put(lines[2], `${turns} turn${turns === 1 ? '' : 's'} of the crown`);
     wear.hidden = kind !== 'auto';
     if (k.busy()) return;
-    put(out, note || (left <= 0 ? 'The spring is run down and the watch has stopped. Turn the crown. It takes about 30 turns to fill this one.' : left < 12 ? `The gauge is in the red: about ${Math.round(left)} hours left. Time to ${kind === 'hand' ? 'wind it' : 'wear it or wind it'}.` : `About ${Math.round(left)} hours left, which is ${left >= 47 ? `${Math.floor(left / 24)} days` : left >= 24 ? 'a day' : 'less than a day'}${left >= 24 && left < 70 ? ' and a bit' : ''}.`));
+    put(out, note || (left <= 0 ? 'The spring is run down and the watch has stopped. Turn the crown. It takes about 30 turns to fill this one.' : left < 12 ? `The gauge is in the red: ${about(Math.round(left))} left. Time to ${kind === 'hand' ? 'wind it' : 'wear it or wind it'}.` : `About ${Math.round(left)} hours left, which is ${inDays(Math.round(left))}.`));
   }
   set(mode);
   return { mode: set };

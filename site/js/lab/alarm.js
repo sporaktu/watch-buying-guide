@@ -5,7 +5,7 @@ import { S, put, tick, num, arrow, turn } from './kit.js';
 const RINGS = 15000;                                                        // how long a full alarm spring rings
 export default function alarm(k) {
   const svg = k.dial('A watch with an alarm marker on an inner disc and a second crown', true);
-  const crown = k.crown(svg, { deg: 60, positions: 2, small: true, onPull: p => pull(p), onTurn: n => { if (out) shift(n * 10); else wind(); } });
+  const crown = k.crown(svg, { deg: 60, positions: 2, small: true, onPull: p => pull(p), onTurn: n => { if (out) shift(n * 10); else if (n > 0) wind(); else if (!k.busy()) { note = 'Nothing happens that way. The spring only winds in one direction.'; draw(); } } });
   S('rect', { x: 202, y: -13, width: 22, height: 26, rx: 3, class: 'l-crownf' }, svg);   // the regular crown, which this model leaves alone
   let disc;
   const w = k.watch(svg, { skip: [], hours: 78, minutes: 140, over: g => { disc = S('g', { class: 'l-turn' }, g); S('circle', { r: 118, class: 'l-ring' }, disc); arrow(disc, 0, 114, 26, 'l-redf'); for (let h = 1; h <= 12; h++) { tick(g, h * 30, 118, 126, 'l-t2'); num(g, h * 30, 152, h); } } });
@@ -38,12 +38,12 @@ export default function alarm(k) {
     };
     draw(); k.kick();
   }
-  function pass() { if (k.busy()) return; hush(); note = ''; const a = t, left = untilRing(t, mark); k.glide(1800, x => { t = a + left * x; draw(); }, () => { t = mod(a + left, 1440); setTimeout(ring); }); }
+  function pass() { if (k.busy()) return; hush(); note = ''; const a = t, left = untilRing(t, mark); k.glide(1800, x => { t = a + left * x; draw(); }, () => { t = mod(a + left, 1440); ring(); }); }
   function draw() {
     w.time(t); turn(disc, mark / 2);
     pulls(out ? 1 : 0); later.disabled = sooner.disabled = !out; windB.disabled = out;
     if (k.busy()) return;
-    const left = untilRing(t, mark), away = `${Math.floor(left / 60)} hours${left % 60 ? ` and ${Math.round(left % 60)} minutes` : ''}`;
+    const left = untilRing(t, mark), n = Math.round(left), count = (x, what) => x ? `${x} ${what}${x === 1 ? '' : 's'}` : '', away = [count(Math.floor(n / 60), 'hour'), count(n % 60, 'minute')].filter(Boolean).join(' and ');
     put(say, ringing ? 'It\'s ringing. The case buzzes against your wrist. Pull the alarm crown to stop it.' : note || (out ? `The alarm is off. The marker points at ${hm(mark)}, give or take.` : `The marker points at ${hm(mark)}, ${away} from now. ${wound ? `It's armed and would ring for about ${Math.round(RINGS / 1000 * wound)} seconds.` : 'It\'s on, but the alarm spring isn\'t wound.'}`));
   }
   k.draggable(disc, svg, d => { if (!out) { if (!note) { note = 'Pull the alarm crown first.'; draw(); } return; } mark = mod(mark + d * 2, 720); note = ''; draw(); }, () => { mark = mod(Math.round(mark / 5) * 5, 720); draw(); });

@@ -2,7 +2,7 @@
 //
 // The puzzle: the watch stopped in a drawer at 10:10 and it is 10:10 now, so the hands look right. But it stopped at night, and
 // that is the one time you mustn't touch the date.
-import { DAY, DANGER, inDanger, nextDate, mod } from './logic.js';
+import { DAY, DANGER, inDanger, nextDate, monthDays, mod } from './logic.js';
 import { S, put, num, hand, arrow, turn, clock, nth, band, DAYS, MONTHS } from './kit.js';
 
 const START = Date.UTC(2027, 3, 28) / 60000;                               // Wednesday, April 28, in minutes
@@ -39,6 +39,7 @@ export function dated(k, mode, kinds) {
   k.button(row2, 'Do it for me', solve); k.button(row2, 'Start over', () => { if (!k.busy()) set(kind); });
 
   function set(want) {
+    k.halt();
     if (!withDay) { kind = kinds.some(x => x[0] === want) ? want : 'window'; pick(kind); }
     k.say(list, ['The watch stopped in a drawer on the 25th at 10:10. It\'s now 10:10 in the morning on Wednesday the 28th. The hands look right, but are they?',
       'Pull the crown all the way out and turn the hands forward until the date changes. That\'s midnight. Carry on to 10:10 in the morning.',
@@ -79,13 +80,14 @@ export function dated(k, mode, kinds) {
   function roll(n) {
     if (k.busy()) return; note = '';
     if (pos === 0) note = 'Pushed in, the crown only winds the watch.';
-    else if (pos === 2) { if (n > 0) advance(10); else if (Math.floor(at / DAY) === Math.floor((at - 10) / DAY)) at -= 10; else note = 'This model only goes through midnight forward.'; }
+    else if (pos === 2) { if (n > 0) advance(10); else if (passes(at - 10, at, 0) || (withDay && passes(at - 10, at, 240))) note = `This model won't turn back past the time the ${withDay ? 'day or the date' : 'date'} changes.`; else at -= 10; }
     else if (n > 0) quick('date', 1); else if (withDay) quick('day', 1); else if (kind === 'ring') quick('date', -1); else note = 'Nothing happens that way. Only one direction sets the date, and which one depends on the watch.';
     draw();
   }
+  // How many times the hands pass h minutes after midnight on the way from a to b.
+  const passes = (a, b, h) => Math.floor((b - h) / DAY) - Math.floor((a - h) / DAY);
   function advance(min) {
-    const a = at, b = at + min, over = (h) => Math.floor((b - h) / DAY) - Math.floor((a - h) / DAY);
-    date = nextDate(date, over(0)); day = mod(day + over(withDay ? 240 : 0), 7); at = b;
+    date = nextDate(date, passes(at, at + min, 0)); day = mod(day + passes(at, at + min, 240), 7); at += min;
   }
   function pass(min) { let done = 0; k.glide(min > 400 ? 1100 : 600, x => { const go = Math.round(min * x) - done; done += go; now += go; advance(go); draw(); }, () => { if (min === DAY) days++; draw(); }); }
   function quick(what, n) {
@@ -97,12 +99,14 @@ export function dated(k, mode, kinds) {
   }
   function solve() {
     if (k.busy()) return;
-    note = ''; pos = 2; go(2);
-    const span = mod(now - at, DAY); let done = 0;
-    k.glide(span ? 2200 : 0, x => { const n = Math.round(span * x) - done; done += n; advance(n); draw(); }, () => setTimeout(() => {
-      go(1); const r = real(now), left = mod(r.getUTCDate() - date, 31), dl = withDay ? mod(r.getUTCDay() - day, 7) : 0, n = left + dl; let i = 0;
-      k.glide(n * 260, x => { while (i < Math.round(n * x)) { i++; if (i <= left) date = nextDate(date); else day = mod(day + 1, 7); } draw(); }, () => { go(0); });
-    }));
+    note = ''; go(2);
+    // If the time to set is itself in the red, the date is set first, from a safe hour, and the hands go on to the time after.
+    const red = inDanger(now, zone()), move = (min, end) => { let done = 0; k.glide(min ? 2200 : 0, x => { const n = Math.round(min * x) - done; done += n; advance(n); draw(); }, end); };
+    move(red ? inDanger(at, zone()) ? mod(360 - at, DAY) : 0 : mod(now - at, DAY), () => {
+      go(1);
+      const r = real(now), rest = mod(now - at, DAY), left = mod(r.getUTCDate() - passes(at, at + rest, 0) - date, 31), dl = withDay ? mod(r.getUTCDay() - passes(at, at + rest, 240) - day, 7) : 0, n = left + dl; let i = 0;
+      k.glide(n * 260, x => { while (i < Math.round(n * x)) { i++; if (i <= left) date = nextDate(date); else day = mod(day + 1, 7); } draw(); }, () => { if (!rest) return go(0); go(2); move(rest, () => go(0)); });
+    });
   }
   function draw() {
     w.time(at);
@@ -116,10 +120,10 @@ export function dated(k, mode, kinds) {
     const today = `It's ${clock(now)} on ${DAYS[r.getUTCDay()]}, ${MONTHS[r.getUTCMonth()]} ${r.getUTCDate()}.`;
     let say = note;
     if (!say && okHands && okDate && okDay) say = `${today} The watch agrees.` + (pos ? ' Push the crown in.' : days ? '' : ' Now let a few days pass.');
-    else if (!say && okHands && !okDate && r.getUTCDate() < 4 && date > 28) say = `${today} The watch says ${date}, because ${MONTHS[mod(r.getUTCMonth() - 1, 12)]} doesn't have 31 days and a plain date always counts to 31. It needs setting by hand after every short month, five times a year.`;
+    else if (!say && okHands && !okDate && date === r.getUTCDate() + monthDays(r.getUTCFullYear(), mod(r.getUTCMonth() - 1, 12))) say = `${today} The watch says ${date}, because ${MONTHS[mod(r.getUTCMonth() - 1, 12)]} doesn't have 31 days and a plain date always counts to 31. It needs setting by hand after every short month, five times a year.`;
     else if (!say) {
       const off = [okHands ? '' : 'the hands are 12 hours off', okDate ? '' : `the date says ${date}`, okDay ? '' : `the day says ${DAYS[day]}`].filter(Boolean);
-      const hands = mod(at - now, DAY / 2) === 0 ? off : [`the watch's hands say ${clock(at).replace(/ .*/, '')}`, ...off.slice(okHands ? 0 : 1)];
+      const hands = mod(at - now, DAY / 2) === 0 ? off : [`the hands say ${clock(at).replace(/ .*/, '')}`, ...off.slice(okHands ? 0 : 1)];
       say = `${today} On the watch, ${hands.join(' and ')}.` + (inDanger(at, zone()) ? ' It\'s in the red, so leave the date alone.' : ' It\'s out of the red, so the date is safe to set.');
     }
     put(out, say);

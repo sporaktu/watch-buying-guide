@@ -27,7 +27,7 @@ export default function tachymeter(k) {
     const s = w.c.ms(performance.now()) / 1000;
     let say;
     if (w.c.run) say = 'Timing. Stop it at the second post.';
-    else if (!s) say = go ? 'Here it comes. Start the chronograph at the first post.' : 'Send a car, or just start and stop the chronograph anywhere to see what the scale reads.';
+    else if (!s) say = go && go.done ? 'It went by. Send another car and start the chronograph as it passes the first post.' : go ? 'Here it comes. Start the chronograph at the first post.' : 'Send a car, or just start and stop the chronograph anywhere to see what the scale reads.';
     else if (s < 7.2 || s > 60) say = `Stopped at ${s.toFixed(1)} seconds, which is off the scale. It only reads times between about 7 seconds and a minute.`;
     else say = `Stopped at ${s.toFixed(1)} seconds. The long hand points at about ${Math.round(3600 / s)} on the scale: ${Math.round(3600 / s)} km/h.` + (go && go.done ? ` The car was doing ${go.v}.` : '');
     put(out, say);

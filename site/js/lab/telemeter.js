@@ -27,7 +27,7 @@ export default function telemeter(k) {
     const s = w.c.ms(performance.now()) / 1000;
     let say;
     if (w.c.run) say = hit && hit.heard ? 'There\'s the thunder. Stop it now.' : 'Timing. Stop it when the thunder arrives.';
-    else if (!s) say = hit ? 'There\'s the flash. Start the chronograph.' : 'Make lightning, or just start and stop the chronograph anywhere to see what the scale reads.';
+    else if (!s) say = hit && hit.heard ? 'That was the thunder. Make lightning again and start the chronograph at the flash.' : hit ? 'There\'s the flash. Start the chronograph.' : 'Make lightning, or just start and stop the chronograph anywhere to see what the scale reads.';
     else if (s > 58) say = `Stopped at ${s.toFixed(1)} seconds, which is off the scale. It reads up to about 20 km.`;
     else say = `Stopped at ${s.toFixed(1)} seconds. The long hand points at about ${(s * SOUND).toFixed(1)} on the scale: the strike was about ${(s * SOUND).toFixed(1)} km away.` + (hit && hit.heard ? ` It was really ${hit.km.toFixed(1)} km.` : '');
     put(out, say);

@@ -25,7 +25,7 @@ export default function bezel(k, mode) {
 
   const pick = k.kinds(KINDS, 'Kind of bezel', set), list = k.steps([]);
   // b: how far the bezel is turned, in degrees. t: minutes since midnight. due: when a countdown runs out
-  let kind = 'dive', b = 0, t = 610, note = '', fresh = true, due = null, dst = false;
+  let kind = 'dive', b = 0, t = 610, note = '', fresh = true, due = null, dst = false, since = 610;
   k.head('Turn the bezel');
   const row = k.row(), turns = [['Counterclockwise 5 min', -30], ['Counterclockwise 1 min', -6], ['Clockwise 1 min', 6], ['Clockwise 5 min', 30]].map(([w, d]) => button(row, w, () => nudge(d)));
   const row2 = k.row();
@@ -38,9 +38,10 @@ export default function bezel(k, mode) {
   // Halfway between the hour hand and 12, taken the short way round between 6 am and 6 pm.
   const southAt = () => { const noon = dst ? 13 * 60 : 720; return (dst ? 30 : 0) + (mod(t, 1440) - noon) / 4; };
   const off = () => mod(b - (southAt() + 180) + 180, 360) - 180;
-  const mark = () => { due = kind === 'countdown' || kind === 'marker' ? t + mod(b - handAt(), 360) / 6 : null; };
+  const mark = () => { since = t; due = kind === 'countdown' || kind === 'marker' ? t + mod(b - handAt(), 360) / 6 : null; };
   function nudge(d) { if (d > 0 && kind === 'dive') { note = WONT; draw(); return; } b = Math.round((b + d) / 6) * 6; note = ''; fresh = false; mark(); draw(); }
   function set(want) {
+    k.halt();
     kind = STEPS[want] ? want : 'dive'; pick(kind); k.say(list, STEPS[kind]);
     ringG.textContent = ''; band(ringG, 160, 206, 'l-ring');
     if (kind === 'compass') {
@@ -57,7 +58,7 @@ export default function bezel(k, mode) {
     dstB.hidden = !com; dstB.setAttribute('aria-pressed', dst);
     turns.forEach((x, i) => put(x, (i < 2 ? 'Counterclockwise ' : 'Clockwise ') + (com ? ['30°', '6°', '6°', '30°'] : ['5 min', '1 min', '1 min', '5 min'])[i]));
     put(passB, com ? 'Let an hour pass' : kind === 'marker' ? 'Let 10 minutes pass' : 'Let 5 minutes pass');
-    b = 0; t = com ? 16 * 60 : 610; note = ''; fresh = true; due = null; draw();
+    b = 0; t = since = com ? 16 * 60 : 610; note = ''; fresh = true; due = null; draw();
   }
   const mins = n => `${n} minute${n === 1 ? '' : 's'}`;
   function draw() {
@@ -66,11 +67,11 @@ export default function bezel(k, mode) {
     const n = Math.round(mod(kind === 'dive' ? handAt() - b : b - handAt(), 360) / 6) % 60, late = due == null ? 0 : Math.round(t - due);
     let say;
     if (note) say = note;
-    else if (kind === 'compass') say = Math.abs(off()) < 4 ? `It's ${clock(t)} and S is on the dashed line. North is behind you, at the N.` : `It's ${clock(t)}. The dashed line is south. ${fresh ? 'Turn the bezel until S is on it.' : `S is ${Math.round(Math.abs(off()))}° off it.`}`;
+    else if (kind === 'compass') say = Math.abs(off()) < 4 ? `It's ${clock(t)} and S is on the dashed line. North is the other way, at the N.` : `It's ${clock(t)}. The dashed line is south. ${fresh ? 'Turn the bezel until S is on it.' : `S is ${Math.round(Math.abs(off()))}° off it.`}`;
     else if (late > 0) say = kind === 'marker' ? `You were due back ${mins(late)} ago.` : `Time was up ${mins(late)} ago. The minute hand has gone past the red triangle.`;
     else if (kind === 'marker') say = fresh ? 'Start by turning the red mark to where the minute hand will be in 40 minutes.' : n ? `The minute hand has ${mins(n)} to go before it reaches the mark.` : 'The minute hand is at the mark. You\'re due back.';
     else if (kind === 'countdown') say = fresh ? 'Start by turning the bezel until 25 sits at the minute hand.' : n ? `The minute hand points at ${n} on the bezel: ${mins(n)} left.` : 'The minute hand is at the red triangle. Time\'s up.';
-    else say = fresh ? 'Start by turning the bezel until the red triangle meets the minute hand.' : n ? `The minute hand points at ${n} on the bezel: ${mins(n)} since you set it.` : 'The red triangle is at the minute hand. Now let some time pass.';
+    else say = fresh ? 'Start by turning the bezel until the red triangle meets the minute hand.' : t - since >= 60 ? 'You set the bezel more than an hour ago. It only counts to 60 minutes and then starts again.' : n ? `The minute hand points at ${n} on the bezel: ${mins(n)} since you set it.` : 'The red triangle is at the minute hand. Now let some time pass.';
     put(out, say);
   }
   function pass(m) {

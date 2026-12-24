@@ -174,6 +174,40 @@ await run(async () => {
     await press('alarm', 'Pulled out (off)'); await says('alarm', /Quiet/, 'pulling the crown stops it');
     await press('alarm', 'Let time pass'); await says('alarm', /crown is out/, 'and keeps it off');
 
+    /* Odd orders: what the words say has to match the dial */
+    const words = (id) => ev(`${sec(id)}.querySelector('.lab-out').textContent`);
+    const time = (id) => ev(`['.l-hour', '.l-min'].map(c => ${sec(id)}.querySelector(c).getAttribute('transform')).join()`);
+    await kind('date', 'window'); await press('date', 'Let 6 hours pass'); await rest('date'); await press('date', 'Let 6 hours pass'); await rest('date');
+    await ev(`(() => { const d = ${sec('date')}, seen = window.redSets = []; window.redWatch = new MutationObserver(() => { const p = [...d.querySelectorAll('button')].find(b => b.textContent === 'Middle').getAttribute('aria-pressed') === 'true', at = /thinks it.s (\\d+):\\d+ (am|pm)/.exec(d.textContent); if (p && at && ((+at[1] % 12) + (at[2] === 'pm' ? 12 : 0) >= 21 || (+at[1] % 12) + (at[2] === 'pm' ? 12 : 0) < 3)) seen.push(at[0]); }); window.redWatch.observe(d, { subtree: true, childList: true, characterData: true, attributes: true }); return true; })()`);
+    await press('date', 'Do it for me'); await says('date', /The watch agrees/, 'sets itself when it is ten at night', 12000);
+    check('date: and never sets the date in the red', await ev('(window.redWatch.disconnect(), window.redSets.length === 0)'), await ev('window.redSets.slice(0, 3)'));
+    await press('date', 'Start over'); await press('date', 'Do it for me'); await rest('date'); for (let i = 0; i < 34; i++) { await press('date', 'Let a day pass'); await until(`!/^$/.test(${sec('date')}.querySelector('.lab-out').textContent)`); await sleep(1150); }
+    check('date: only a short month gets the blame', !/because May/.test(await words('date')), await words('date'));
+    await kind('date', 'window'); await rest('date'); const fresh = await time('date'); await press('date', 'Do it for me'); await sleep(500); await kind('date', 'ring'); await sleep(3000);
+    check('date: another kind starts over, even halfway through', fresh === await time('date'), [fresh, await time('date')]);
+    await kind('calendar', 'complete'); await press('calendar', 'Run a year'); await sleep(700); await kind('calendar', 'annual'); await sleep(3200);
+    check('calendar: so does this one', /February 27, 2027/.test(await words('calendar')), await words('calendar'));
+    await kind('calendar', 'complete'); await press('calendar', 'Next day', 33);
+    check('calendar: a month of 31 days gets no dot', (await ev(`[...${sec('calendar')}.querySelectorAll('.lab-scene circle')].filter(c => c.getAttribute('visibility') !== 'hidden').length`)) === 1);
+
+    await kind('moon', 59); await press('moon', 'Set it for me'); await rest('moon'); await press('moon', '10 years'); await rest('moon'); await press('moon', 'Set it for me'); await rest('moon');
+    await says('moon', /real moon agree/, 'setting it again clears the drift');
+    await kind('moon', 135); await kind('moon', 59); await press('moon', '10 years'); await rest('moon'); await says('moon', /moon is about \d+ days (behind|ahead)/, 'never set, it is just wrong');
+
+    await kind('gmt', 'caller'); await press('gmt', 'Set every hand forward 1 hour', 3); await says('gmt', /needs putting back/, 'a caller GMT takes the yellow hand along');
+    await press('gmt', 'Yellow hand forward 1 hour', 21); await says('gmt', /and put the yellow one back/, 'and knows when it is back');
+    await kind('gmt', 'hours'); await ev(`(() => { const s = window.odd = [], o = ${sec('gmt')}.querySelector('.lab-out'); window.oddWatch = new MutationObserver(() => { if (/\\d\\.\\d/.test(o.textContent)) s.push(o.textContent); }); window.oddWatch.observe(o, { subtree: true, childList: true, characterData: true }); return true; })()`);
+    await pointer(await spot('gmt', 0, -184), await spot('gmt', -130, -130)); check('gmt: whole hours while the bezel turns', await ev('(window.oddWatch.disconnect(), window.odd.length === 0)'), await ev('window.odd[0]'));
+
+    await kind('reserve', 'hand'); await press('reserve', 'Turn the crown', 20); await says('reserve', /About 48 hours left, which is 2 days\./, '48 hours is two days');
+    const wind = await spot('reserve', 219, 0); await pointer(wind, [wind[0], wind[1] + 60]); await says('reserve', /winds nothing/, 'the crown winds one way only');
+    await kind('bezel', 'compass'); check('bezel: north is not always behind you', !/behind you/.test(await text('bezel')));
+    await kind('bezel', 'dive'); await press('bezel', 'Counterclockwise 5 min'); for (let i = 0; i < 12; i++) { await press('bezel', 'Let 5 minutes pass'); await sleep(1050); } await says('bezel', /more than an hour ago/, 'a dive bezel only counts to 60');
+    await press('alarm', 'Pulled out (off)'); await press('alarm', 'Pushed in (on)');
+    for (let i = 0; i < 12; i++) { const w = await words('alarm'); if (/\b(1 hours|1 minutes|0 hours|0 minutes)\b/.test(w)) { check('alarm: one hour, not one hours', false, w); break; } await press('alarm', 'Pulled out (off)'); await press('alarm', 'Marker 10 minutes later'); await press('alarm', 'Pushed in (on)'); }
+    await ev(`(() => { const b = [...${sec('seconds')}.querySelectorAll('button')].find(b => b.textContent === 'Pull it at 60'); b.focus(); b.click(); return true; })()`); await sleep(200);
+    check('seconds: the keyboard keeps its place', await ev(`${sec('seconds')}.contains(document.activeElement)`)); await press('seconds', 'Pull the crown'); await press('seconds', 'Push the crown in');
+
     /* By hand on the dial, and from the keyboard */
     await kind('date', 'window'); await press('date', 'Start over');
     const crown = await spot('date', 219, 0); await pointer(crown, crown, 1);

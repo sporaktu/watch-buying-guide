@@ -131,6 +131,8 @@ export function kit(stage, side) {
     kick();
   }
   const busy = () => !!finish;
+  // Drop it where it is, for a model that is about to start over as another of its kinds.
+  const halt = () => { if (finish) finish = me.frame = null; };
 
-  return { stage, side, dial, scene, para, head, row, button, slider, steps, say, readout, note, kinds, held, draggable, crown, pusher, watch, me, kick, glide, busy };
+  return { stage, side, dial, scene, para, head, row, button, slider, steps, say, readout, note, kinds, held, draggable, crown, pusher, watch, me, kick, glide, busy, halt };
 }

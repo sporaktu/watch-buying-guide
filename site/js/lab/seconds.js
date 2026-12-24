@@ -39,7 +39,8 @@ export default function seconds(k, mode) {
     const s = mod(watch, 60000) / 1000, t = Math.floor(signal / 1000), two = n => String(n).padStart(2, '0');
     w.time(watch / 60000); turn(sec, (out ? s : Math.floor(s * 6) / 6) * 6);   // six beats a second
     put(sig, `${Math.floor(t / 3600)}:${two(Math.floor(t / 60) % 60)}:${two(t % 60)}`);
-    put(pullB, out ? 'Push the crown in' : 'Pull the crown'); at60.disabled = out || wait; mins.forEach(b => { b.disabled = !out; });
+    put(pullB, out ? 'Push the crown in' : 'Pull the crown'); if ((out || wait) && document.activeElement === at60) pullB.focus({ preventScroll: true });   // a disabled button would drop the keyboard's place
+    at60.disabled = out || wait; mins.forEach(b => { b.disabled = !out; });
     const next = Math.ceil(signal / 60000), nextIs = `${Math.floor(next / 60) % 12 || 12}:${two(next % 60)}`, off = Math.round((watch - signal) / 1000), a = Math.abs(off);
     const amount = [a >= 60 ? `${Math.floor(a / 60)} minute${a < 120 ? '' : 's'}` : '', a % 60 ? `${a % 60} second${a % 60 === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ');
     put(say, wait ? 'Waiting for the seconds hand to reach 60.'

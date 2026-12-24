@@ -30,8 +30,9 @@ export default function calendar(k, mode) {
   const out = k.readout(), about = k.para('');
   let kind = 'complete', real, shown, fixes, ran, late;
   function begin(at) { real = { ...at }; shown = { ...at }; fixes = []; ran = false; late = 0; }
-  function set(want) { kind = KNOWS[want] ? want : 'complete'; pick(kind); put(about, KNOWS[kind]); begin({ y: 2027, m: 1, d: 27 }); draw(); }
-  function next() { real = realNext(real); shown = watchNext(kind, shown); if (!same(real, shown) && real.d === 1) note(); }
+  function set(want) { k.halt(); kind = KNOWS[want] ? want : 'complete'; pick(kind); put(about, KNOWS[kind]); begin({ y: 2027, m: 1, d: 27 }); draw(); }
+  // A month gets its dot when it puts the watch further out than it was.
+  function next() { const was = behind(kind, shown, real); real = realNext(real); shown = watchNext(kind, shown); if (real.d === 1 && behind(kind, shown, real) > was) note(); }
   const note = () => { const m = (real.m + 11) % 12; if (!fixes.includes(m)) fixes.push(m); };
   function fix() {
     if (k.busy()) return; push.dip();
