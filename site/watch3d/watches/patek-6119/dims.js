@@ -61,8 +61,8 @@ export const D = {
   dialTop: 2.45, dialT: 0.4,       // [E]
 
   // --- dial print and markers: radii [R] front
-  railOut1: 15.69, railOut0: 15.55, railIn1: 15.07, railIn0: 14.97,   // the minute track's two rings, outer and inner edge of each
-  tickW: 0.14,           // the minute strokes between the rings, none at the five-minute points
+  railOut1: 15.7, railOut0: 15.56, railIn1: 15.1, railIn0: 14.97,   // the minute track's two rings, outer and inner edge of each
+  tickW: 0.165,           // the minute strokes between the rings, none at the five-minute points
   dotAt: 15.33, dotR: 0.51,        // twelve gold balls on the track, one at every five minutes
   mkIn: 9.86, mkNeck: 10.43, mkRidge0: 11.22, mkRidge1: 13.94, mkOut: 14.38, mkW: 0.96,   // a marker from its point out: point, shoulders, where the ridge begins and ends, square end, width
   mk57In: 10.66, mk57Neck: 11.08, mk57Ridge0: 11.78,   // those at 5 and 7 begin further out, clear of the seconds dial
@@ -70,7 +70,7 @@ export const D = {
   mk6In: 13.2, mk6Out: 14.4, mk6W: 0.9,   // 6 has a short square pyramid
   mkH: 0.42,             // [E] their height, from the macros' facets
   subY: -7.54, subR: 5.02, subRing: 0.15, // the seconds dial: middle, outer radius of the gold ring round it and the ring's width
-  subTick1: 4.56, subTick0: 3.5, subTickW: 0.117, subCross: 3.31, subCrossW: 0.075,   // its twelve strokes, and the cross that quarters it
+  subTick1: 4.56, subTick0: 3.5, subTickW: 0.125, subCross: 3.31, subCrossW: 0.087,   // its twelve strokes, and the cross that quarters it
   nameY: 6.47, nameCap: 1.1, nameW: 9.54, townY: 5.0, townCap: 0.78, townW: 3.54,   // PATEK PHILIPPE and GENEVE: middle of the line, height of the capitals, width
   swissR: 15.98, swissCap: 0.25, swissW: 1.27,   // SWISS, under the ball at 6
 

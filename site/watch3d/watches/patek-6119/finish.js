@@ -16,7 +16,7 @@ export const LOOKS = {
   },
   white: {
     gold: 0xd9d7d4, goldDeep: 0x8c8a88,                    // 18 ct white gold, a touch warmer than steel
-    dial: 0x3c383a, ink: 0xe9e7e6, ring: 0xb9b6b4,         // charcoal, vertical satin (58,53,55); white print
+    dial: 0x3a3738, ink: 0xe9e7e6, ring: 0xb9b6b4,         // charcoal, vertical satin (58,53,55); white print
     leather: 0x141212, leatherLight: 0x3a3637, crease: 0x0a0909, thread: 0x121011, lining: 0xc2a389,   // shiny black; the lining is tan
     dialName: 'charcoal satin',
   },
@@ -43,7 +43,8 @@ export function lifted(m, studio = 0.13, box = 0.11, facet = null) {
         least = max( least, mine * mix( ${f(facet.lo)}, ${f(facet.hi)}, smoothstep( 0.3, 0.93, dot( seen, vec3( -0.451, 0.551, 0.702 ) ) ) ) * mix( ${f(facet.box)}, 1.0, room ) );` : ''}
         least = max( least * lit, 1e-4 );
         float up = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
-        outgoingLight = mix( diffuseColor.rgb / mine * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
+        vec3 deep = pow( diffuseColor.rgb, vec3( 1.0 + 0.55 * clamp( 1.0 - up / mine, 0.0, 1.0 ) ) );      // gold that mirrors gold: redder as it darkens
+        outgoingLight = mix( deep / max( dot( deep, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
         float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );
         outgoingLight += lit * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 ); }
       #endif

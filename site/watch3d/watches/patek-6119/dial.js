@@ -82,7 +82,7 @@ function metalOf(F, D, map, grain, white) {
         vec2 sub = vAt - vec2( 0.0, ${f(D.subY)} ); float sr = length( sub ), inSub = 1.0 - smoothstep( ${f(D.subR - D.subRing - 0.03)}, ${f(D.subR - D.subRing)}, sr );
         vec3 g = texture2D( uGrain, vAt / vec2( 7.0, 26.0 ) ).rgb * 2.0 - 1.0;
         vec3 g2 = texture2D( uGrain, vAt / vec2( 17.3, 41.0 ) + 0.37 ).rgb * 2.0 - 1.0;
-        dGrad = vec2( g.x * 0.085 + g2.x * 0.03, 0.0 ); float tone = 1.0 + 0.13 * g.z + 0.1 * g2.z;
+        dGrad = vec2( g.x * 0.085 + g2.x * 0.03, 0.0 ); float tone = 1.0 + 0.2 * g.z + 0.12 * g2.z;
         float turn = sr / ${f(SNAIL)}, clear = 1.0 - smoothstep( 0.3, 0.75, fwidth( turn ) ), wave = sin( 6.28318 * turn );
         vec2 out2 = sub / max( sr, 1e-3 );
         dGrad = mix( dGrad, out2 * 0.16 * clear * cos( 6.28318 * turn ), inSub ); tone = mix( tone, 1.0 + 0.42 * wave * clear, inSub );
@@ -105,7 +105,9 @@ function metalOf(F, D, map, grain, white) {
         #endif`)
       // where a lamp's whole glow falls on the dial it would wash out to cream: bright light is held back, dim light left alone
       .replace('#include <opaque_fragment>', `
-        { float light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), top = ${white ? '0.16' : '0.74'}; outgoingLight *= ( light > top ? top + ( light - top ) * ${white ? '0.6' : '0.3'} : light ) / max( light, 1e-4 ); }
+        { float light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), top = ${white ? '0.16' : '0.74'}; outgoingLight *= ( light > top ? top + ( light - top ) * ${white ? '0.6' : '0.3'} : light ) / max( light, 1e-4 );${white ? `
+          float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );      // the page's tone curve would tint a dark grey: give back what it takes
+          outgoingLight += smoothstep( 0.05, 0.1, envMapIntensity ) * 0.8 * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 );` : ''} }
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `6119 dial ${white}`;
