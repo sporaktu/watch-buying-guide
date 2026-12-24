@@ -161,9 +161,9 @@ export async function buildClasp({ F, S, report }) {
 
   // the large flat faces: the same gold, its polish a touch softer, so that they carry the room's light as a gradient
   const broad = F.gold.clone(); broad.name = 'white gold, broad faces'; broad.roughness = 0.2; own.push(broad);
-  let triangles = 0;
+  let triangles = 0;   // only the first two throw a shadow: the rest lies within it
   for (const [skin, mat, name] of [[bright, F.gold, 'clasp, polished'], [flats, broad, 'clasp, faces'], [cut, F.goldSatin, 'clasp, cross sides'], [dark, F.dark, 'clasp, shadows'], [letter, cutInk, 'clasp, engraving']]) {
-    const m = new THREE.Mesh(skin.geometry(), mat); m.name = name; m.castShadow = name !== 'clasp, engraving'; m.receiveShadow = true; group.add(m); triangles += m.geometry.index.count / 3;
+    const m = new THREE.Mesh(skin.geometry(), mat); m.name = name; m.castShadow = /polished|faces/.test(name); m.receiveShadow = true; group.add(m); triangles += m.geometry.index.count / 3;
     if (!skin.P.every(Number.isFinite) || !skin.N.every(Number.isFinite)) report.warnings.push(`clasp: ${name} has a point that is no number`);
   }
   // the pin stands in the strap's hole, the cover on its leather, the blades clear of each other and no deeper than the lining

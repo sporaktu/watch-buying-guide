@@ -376,7 +376,7 @@ export async function buildStrap({ M, F, S, look, renderer, report }) {
 
   let triangles = 0;
   const add = (skin, mat, name) => {
-    const mesh = new THREE.Mesh(skin.geometry(), mat); mesh.name = name; mesh.castShadow = !/stitches/.test(name); mesh.receiveShadow = true; group.add(mesh); triangles += skin.I.length / 3;
+    const mesh = new THREE.Mesh(skin.geometry(), mat); mesh.name = name; mesh.castShadow = !/stitches|release/.test(name); mesh.receiveShadow = true; group.add(mesh); triangles += skin.I.length / 3;
     if (!skin.P.every(Number.isFinite) || !skin.N.every(Number.isFinite) || !skin.U.every(Number.isFinite)) report.warnings.push(`strap: ${name} has a point that is no number`);
     if (!skin.U.every((v) => v >= 0 && v <= 1)) report.warnings.push(`strap: ${name} reaches past the painted sheet`);
   };
