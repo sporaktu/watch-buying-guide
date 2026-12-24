@@ -61,7 +61,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 
 // The site's own pages, as js/pages.js lists them (tools/data.mjs checks that the two agree). A watch's page is the home page
 // opened on that watch, and a brand's page is the brand list with the map over it: offline, each is made from its page here.
-const OWN = ['', 'how-to-buy/', 'picks/', 'common-complications/', 'brands/', 'map/', 'benchmarks/'];
+const OWN = ['', 'how-to-buy/', 'picks/', 'common-complications/', 'brands/', 'map/', 'headquarters/', 'benchmarks/'];
 // Pages that have moved (MOVED in js/pages.js): the old address opens the new one, offline too. The browser keeps the part after the #.
 const MOVED = {'try-them-out/': 'common-complications/'};
 const folder = path => path.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');

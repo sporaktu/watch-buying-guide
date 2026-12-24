@@ -2067,6 +2067,10 @@
   "brands": {
    "input": "11af44de074485aa",
    "sha": "1889133b2ae00e75"
+  },
+  "hq": {
+   "input": "6aac213cf10bc191",
+   "sha": "ce8c2c4499f55395"
   }
  }
 }

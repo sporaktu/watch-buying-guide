@@ -10,7 +10,7 @@
 //   site/map/index.html            the Brand map: brands/index.html with its own words, share tags and order (the map first)
 //   site/watch/<id>/index.html     a page for each 3D watch: a copy of site/index.html, which opens on that watch
 //   site/brand/<slug>/index.html   a page for every brand: a copy of brands/index.html with the map over the list
-//   site/og/<page>.webp            1200x630 card for each page (map.webp is the map itself)
+//   site/og/<page>.webp            1200x630 card for each page (map.webp is the Brand map itself, headquarters.webp the world map)
 //   site/og/watch/<id>.webp        1200x630 3D watch render at PREVIEW_CAM (from tools/watch3d-shots.sh)
 //   site/og/brand/<slug>.webp      1200x630 brand card (only for brands without a 3D watch; 3D-watch brands reuse watch image)
 //   site/og/manifest.json          input hashes and SHA-256 checksums so --check runs fast in CI without Chromium
@@ -31,6 +31,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
 import { PAGES, MOVED } from '../site/js/pages.js';   // the site's own list
+import { flat, matrix, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
 import { LAB } from '../site/js/data/labs.js';
 import { SITE_URL, SITE_NAME, REPO_URL } from '../site/js/site.js';   // the one setting for the site's address
 
@@ -160,7 +161,7 @@ function loadData() {
       }
     }
   }
-  return { watches, brands, picks: picksData.picks, picksData, photosData, tierBands };
+  return { watches, brands, picks: picksData.picks, picksData, photosData, tierBands, pins: pinsOf(brandsData) };
 }
 
 function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type = 'website' }) {
@@ -230,6 +231,8 @@ const CARD_LINES = {
     line: 'Working models of the date, the GMT, the chronograph, the moonphase and more. Turn the crowns and press the buttons.' },
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
     line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
+  hq: { title: 'Brand headquarters on a world map', big: 'headquarters', alt: 'A world map with a pin on each watch brand\'s head office',
+    line: "A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name." },
 };
 const pageCard = (id) => `og/${(PAGES.find((p) => p.id === id).path || 'home/').slice(0, -1)}.webp`;
 const HOME_WATCH = 'black-bay-chrono', PICK_PHOTOS = ['formex', 'farer', 'tissot', 'stowa'];
@@ -362,7 +365,7 @@ function buildPages(data) {
     return html;
   };
   const indexNext = own('home'), brandsPage = own('brands');
-  for (const id of ['guide', 'picks', 'lab', 'benchmarks']) own(id);
+  for (const id of ['guide', 'picks', 'lab', 'hq', 'benchmarks']) own(id);
   files.set('404.html', notFoundPageHtml());
   for (const [from, id] of Object.entries(MOVED)) files.set(from + 'index.html', movedPageHtml(id));
 
@@ -458,7 +461,8 @@ function inputHashes(data) {
     map: sha(JSON.stringify(mapPayload)),
     benchmarks: sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, line: BENCH_LINE, watch: BENCH_WATCH })),
     pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, big: c.big, line: c.line,
-      ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES } }[id] || {}) }))])),
+      ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES },
+        hq: { pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
     watches: {},
     brands: {},
   };
@@ -671,6 +675,22 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   <text transform="translate(40 ${((yTop + yBot) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="500" fill="#18181a" letter-spacing="0.02em">Desirability (Cred + Cool, of 10)</text>
   ${dotNodes.join('\n  ')}
   ${labelNodes.join('\n  ')}
+</svg>`;
+}
+
+// The Headquarters page's card: the world as the page draws it, from edge to edge under the words.
+function worldSvgMarkup(pins, W = CARD_W, H = 440) {
+  const map = readMap(JSON.parse(readFileSync(path.join(SITE, 'world', 'world.json'), 'utf8')));
+  const s = 252, [x0, y0] = flat(16, 23), [a, b, d] = matrix(x0, y0, s);
+  const at = (x, y) => [(W / 2 + a * (x - x0) + b * (y - y0)).toFixed(1), (H / 2 + d * (y - y0)).toFixed(1)].join(' ');
+  const line = (l) => { let t = ''; for (let i = 0; i < l.length; i += 2) t += (i ? 'L' : 'M') + at(l[i], l[i + 1]); return t; };
+  const all = (list, end = '') => list.map((o) => o.rings.map((r) => line(r) + end).join('')).join('');
+  const marks = clusterer(pins)(s);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Jost" font-weight="500" font-size="14" text-anchor="middle" stroke-linejoin="round">
+  <path d="${all(map.land, 'Z')}" fill="#fbfbf8" fill-rule="evenodd"/><path d="${all(map.border)}" fill="none" stroke="#c6c6bf"/>
+  <path d="${all(map.lakes, 'Z')}" fill="#e7e7e2"/><path d="${all(map.coast)}" fill="none" stroke="#5d5d59" stroke-width=".9"/>
+  ${marks.flatMap((m) => (m.spots.length > 1 ? m.spots : [])).map((o) => `<path d="M${at(o.x, o.y)}h0" stroke="#24408e" stroke-width="4" stroke-linecap="round"/>`).join('')}
+  ${marks.reverse().map((m) => { const [x, y] = at(m.x, m.y).split(' '), n = m.list.length; return `<circle cx="${x}" cy="${y}" r="${m.r}" fill="#24408e" stroke="#fbfbf8" stroke-width="1.5"/>${n > 1 ? `<text x="${x}" y="${+y + 5}" fill="#fff">${n}</text>` : ''}`; }).join('')}
 </svg>`;
 }
 
@@ -1059,6 +1079,7 @@ run(async () => {
         guide: () => `<ol>${['The brand, or its dealers', 'Discount sites', 'Used'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>`,
         picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS)}</section>`,
         brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
+        hq: () => worldSvgMarkup(data.pins),
         // The working model as its page draws it
         lab: async () => {
           await page.goto(`${baseUrl}common-complications/#lab-moon`);
@@ -1083,8 +1104,11 @@ run(async () => {
           li{flex:1;display:flex;align-items:center;gap:30px;padding:0 40px;font-size:38px;line-height:1.15} li+li{border-top:2px solid #18181a} li b{font-weight:300;font-size:150px;line-height:1;color:#24408e;width:90px}
           div{position:absolute;left:64px;top:64px;bottom:64px;width:470px;display:flex;flex-direction:column;border-top:6px solid #18181a;padding-top:22px;box-sizing:border-box}
           div b{font-weight:500;font-size:26px;color:#24408e} h1{font-weight:300;font-size:100px;line-height:.9;letter-spacing:-.045em;margin:auto 0 24px -5px}
-          p{font-size:29px;line-height:1.3;margin:0} .long h1{font-size:78px}
-        </style></head><body>${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
+          p{font-size:29px;line-height:1.3;margin:0}
+          .long h1{font-size:78px}
+          .hq svg{position:absolute;left:0;bottom:0;border-top:2px solid #18181a} .hq div{top:0;right:64px;bottom:auto;width:auto;height:188px;display:grid;grid-template-columns:auto 1fr;gap:0 48px;align-items:end;border:0;padding:0 0 22px}
+          .hq div b{grid-column:1/-1;align-self:center} .hq h1{margin:0 0 0 -5px;font-size:92px} .hq p{font-size:24px;padding-bottom:2px}
+        </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
         await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
         await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
         const shot = await page.send('Page.captureScreenshot', { format: 'png' });

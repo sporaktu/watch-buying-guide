@@ -63,7 +63,10 @@ async function follow({y = null, back = y != null, paged} = {}){
     setAddress(listPage(), mod.brands.params());
     if (at.kind === 'map') {
       document.dispatchEvent(new Event('wbm-map-open'));
-      document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: null}));
+      // map/?brand=tudor, as the Headquarters page links to it, opens the map with that brand's dot chosen.
+      const one = q.get('brand') && mod.brands.BRAND_INDEX.bySlug(q.get('brand'));
+      document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: one || null}));
+      if (one && !back) { $('mapPlot').scrollIntoView({block: 'center'}); return; }
       to = PAGE === 'map' ? null : $('map');
     } else to = said ? $('rows') : null;
   }
