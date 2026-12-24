@@ -118,7 +118,7 @@ are only as deep as they can be seen. Tooth counts read off the pictures: barrel
 
 ## Measures
 
-3,090 lines in 19 files, 282 KB. A drawn frame holds 686,266 triangles in 114 draw calls, shadows included, the same in both versions (budget
+3,090 lines in 19 files, 282 KB. A drawn frame holds 686,026 triangles in 116 draw calls, shadows included, the same in both versions (budget
 850,000 and 300). The parts themselves: case 38,492, crown 24,416, bezel 38,320, back 12,000, dial 14,552, hands 2,988, strap 101,160, buckle
 5,344, movement 138,318. Textures: 14, the largest the dial's at 4,096 pixels (123 a millimetre); phones get 2,048. The leather takes 1.5 seconds
 to paint and the dial 0.04, and the watch shows after about 3 seconds.
@@ -132,7 +132,7 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
 - `checkDims`, the strap's check and `checkMovement`: nothing. The first two were seen to fail when a figure was spoiled on purpose.
 - Front view against the maker's straight front picture, 16 lengths read the same way off both: 15 within 3 per cent, the letters of PATEK
   PHILIPPE 0.05 mm (4 per cent) lower.
-- The movement's tones against the maker's two pictures of it: the bridges' and plate's greys within 10 at every tenth from the darkest up; the
+- The movement's tones against the maker's two pictures of it: the bridges' and plate's greys within 15 from the darkest tenth to the lightest; the
   gold as said under Known faults.
 - Hands against the clock, eight steps a second counted on screen, three changes to white gold and back with nothing left in memory, and the
   balance swinging 270 degrees each way, eight passes a second.
