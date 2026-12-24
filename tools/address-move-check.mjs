@@ -298,7 +298,8 @@ async function main() {
       const relDir = relFile === 'index.html' ? '' : relFile.slice(0, -'index.html'.length);
       const html = readFileSync(path.join(rootRepo, 'site', relFile), 'utf8');
       const m = extractMeta(html);
-      const wantUrl = opts.domain + relDir;
+      // A page that has moved (site/try-them-out/) names its new address.
+      const wantUrl = opts.domain + ((/<meta name="moved-to" content="([^"]+)">/.exec(html) || [])[1] || relDir);
       const head = html.slice(0, html.indexOf('</head>'));
       if (m.canonical !== wantUrl || m.ogUrl !== wantUrl || !m.ogImage.startsWith(opts.domain + 'og/') || m.twImage !== m.ogImage || head.includes('watch-buying-guide')) {
         fail(`custom domain meta mismatch in site/${relFile}: ${JSON.stringify(m)}`);
