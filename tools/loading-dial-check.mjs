@@ -168,6 +168,59 @@ async function common(name, browser, options) {
     await c.close();
   }
 
+  // A watch that cannot be built in Compare: its place goes, dial and all, and the page says so. At first, and at another size.
+  {
+    const no = (r) => r.fulfill({ status: 404, body: 'no' }), told = (p) => p.waitForFunction(() => /couldn’t be shown|stopped/.test(document.querySelector('.cmp').textContent), null, { timeout: 60000 }).then(() => true, () => false);
+    const { page: bad, context: c } = await fresh();
+    await bad.route(/\/watch3d\/watches\/explorer\//, no);
+    await bad.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer`);
+    await bad.waitForSelector('.cmp-tile.up', { timeout: 90000 }); const first = await told(bad); await pause(400);
+    say(first && await bad.locator('.ld').count() === 0 && await bad.locator('.cmp-tile').count() === 1, 'Compare, a watch that fails: the page says so and no dial is left');
+    await c.close();
+    const { page: size, context: c2 } = await fresh();
+    // Its files come, as Configure reads them to offer the size, but its build throws.
+    await size.route(/\/watch3d\/watches\/datejust-36-126233\/index\.js/, async (r) => {
+      const body = readFileSync(path.join(site, 'watch3d/watches/datejust-36-126233/index.js'), 'utf8').replace(/export const build = .*;/, "export const build = () => { throw new Error('made to fail'); };");
+      await r.fulfill({ contentType: 'text/javascript', body });
+    });
+    await size.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer`);
+    await size.waitForFunction(() => document.querySelectorAll('.cmp-tile.up').length === 2, null, { timeout: 90000 });
+    await size.evaluate(() => [...document.querySelectorAll('.cmp-opt')].find((e) => e.offsetWidth && /Configure/.test(e.textContent)).click());
+    await size.waitForSelector('.cmp button[aria-label^="36 mm"]', { state: 'attached', timeout: 20000 });
+    await size.evaluate(() => document.querySelector('.cmp button[aria-label^="36 mm"]').click());
+    const second = await told(size); await pause(400);
+    say(second && await size.locator('.ld').count() === 0, 'Compare, another size that fails: the page says so and no dial is left');
+    await c2.close();
+  }
+
+  // The track moves by what has really come, for every loader: with the watch's later files held back it is on its way, not full.
+  {
+    const later = /\/watch3d\/(watches\/explorer\/(?!index\.js)|families\/)/, at = (p) => p.evaluate(() => Math.max(-1, ...[...document.querySelectorAll('.ld:not(.ld-still)')].map((e) => +getComputedStyle(e).getPropertyValue('--ld-at'))));
+    const { page: next, context: c } = await fresh();
+    await next.goto(`${BASE}watch/${FIRST}/`); await up(next);
+    const go = await hold(next, later); await next.evaluate(() => document.querySelector('.r-pick [aria-label^="Next"]').click()); await pause(1200);
+    const a = await at(next); say(a > 0 && a < 45, 'Next: the track shows the files that have come', a); await go(); await up(next); await c.close();
+    const { page: cmp, context: c2 } = await fresh(), go2 = await hold(cmp, later);
+    await cmp.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer`);
+    await cmp.waitForSelector('.cmp-tile.up', { timeout: 90000 }).catch(() => {}); await pause(1200);
+    const b = await at(cmp); say(b > 0 && b < 45, 'Compare: the track shows the files that have come', b); await go2(); await c2.close();
+  }
+
+  // A bad answer that another spelling of the address mends: the page says it is still downloading, and the watch comes.
+  {
+    const plain = (u) => /^\/watch3d\/watches\/.*index\.js/.test(u.pathname), no = (r) => r.fulfill({ status: 404, contentType: 'text/html', body: 'no' });
+    for (const [what, url, done] of [['the viewer', `watch/${FIRST}/`, up], ['a Picks card', 'picks/', (p) => p.waitForSelector('.photo.is-3d', { timeout: 90000 })]]) {
+      const { page: p, context: c } = await fresh();
+      await p.addInitScript(() => { window.__said = []; document.addEventListener('wbm-3d-again', () => setTimeout(() => window.__said.push(...[...document.querySelectorAll('.ld p')].map((e) => e.textContent)), 0)); });
+      await p.route(plain, no); await p.goto(BASE + url);
+      if (what !== 'the viewer') { await p.waitForSelector('.btn3d[data-watch3d]'); await p.locator('.btn3d[data-watch3d]').first().click(); }
+      const came = await done(p).then(() => true, () => false), words = await p.evaluate(() => window.__said);
+      say(came && words.includes('Still downloading the watch'), `${what}, a second try: the dial says so and the watch comes`, words.join(', '));
+      if (what !== 'the viewer') say(await p.evaluate(() => import('/watch3d/kit/load.js').then((l) => l.fresh(['../flat.js', '../watches/explorer/index.js'])).then((m) => typeof m.open === 'function', () => false)), 'a second try works for a loader that counts nothing, too');
+      await c.close();
+    }
+  }
+
   // A Picks card, and its failure line.
   {
     const { page: picks, context: c } = await fresh();
