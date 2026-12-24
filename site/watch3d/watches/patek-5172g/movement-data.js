@@ -29,8 +29,12 @@ export const H = {
   floor: 1.2,                      // the main plate's pearled floor, under the balance
   rim: [0, 2.9],                   // the main plate's outer ring
   deck: 2.2,                       // the pearled deck at the upper left edge
-  low: [1.6, 3.2],                 // the striped lower bridges (under the stopwatch's works, and the escape wheel's bridge lower left)
-  pallet: [1.45, 1.95],            // the pallets' little bridge; the fork and escape wheel lie under it at 1.0 to 1.4
+  low: [2.78, 3.5],                // the striped lower bridge under the stopwatch's works; feet under it where no wheel runs
+  bridgeEscape: [2.1, 3.3],        // the escape wheel's bridge, lower left
+  pallet: [1.45, 1.95],            // the pallets' little bridge; under it
+  fork: [1.24, 1.42], escape: [1.25, 1.37],
+  fourth: [1.75, 1.93],            // the fourth wheel, low on the driving wheel's arbor
+  third: [2.3, 2.5],
   balance: [2.65, 3.2],            // the balance's rim; its arms 2.8 to 3.0
   spring: [3.35, 3.5], overcoil: 3.85,
   cock: [4.05, 4.5],               // the balance cock (foot down to the floor)
@@ -53,8 +57,9 @@ export const TEETH = {
   stop: { n: 160, r: 3.25, deep: 0.1 },        // half the driver's pitch, so that the clutch wheel drops in with little jump: read as 159 to 160
   second: { n: 75, r: 4.5, deep: 0.3 },
   counter: { n: 30, r: 2.35, deep: 0.24 },     // [M] 30 minutes
-  third: { n: 72, r: 2.6, deep: 0.22 },        // [E]
-  escape: { n: 20, r: 1.75, deep: 0.3 },       // [E]
+  third: { n: 66, r: 3.6, deep: 0.28 },        // [R] by its pitch below the driving wheel, to about 2 teeth
+  fourth: { n: 72, r: 3.2, deep: 0.2 },        // [R] radius, under the driving wheel on the same arbor; [E] its teeth
+  escape: { n: 20, r: 2.32, deep: 0.42 },      // [R] three teeth seen, 36 and 54 degrees apart
 };
 /** How far the clutch lever turns about the fourth's axis to bring its wheel into the stopwatch wheel (radians, clockwise here). */
 export const CLUTCH_SWING = 0.066;
@@ -63,18 +68,20 @@ export const STRIPE = { width: 2.25, angle: 55, at: 1.0, grain: 95 };
 /** The number of the calibre shown in the maker's own pictures of this very watch. */
 export const SERIAL = '7234712';
 
-export function checkCalibre(H0 = H) {
+export function checkCalibre(H1 = H) {
+  const H0 = { ...H1, floorTop: [0, H1.floor] };
   const bad = [], need = (ok, t) => { if (!ok) bad.push(t); }, dist = (a, b) => Math.hypot(AXES[a][0] - AXES[b][0], AXES[a][1] - AXES[b][1]);
   const T = TEETH;
   for (const [k, v] of Object.entries(H0)) for (const x of [].concat(v)) need(x >= 0 && x <= H0.top, `${k} stands out of the calibre`);
   const over = (a, b, air = 0.02) => need(H0[a][0] - H0[b][1] >= air, `${a} lies in ${b}`);
-  over('second', 'balance', 0.1); over('snail', 'second'); over('wheels', 'snail'); over('hearts', 'wheels'); over('clutch', 'wheels'); over('cockFourth', 'clutch'); over('bridges', 'hammers'); over('cap', 'columns');
+  over('second', 'balance', 0.1); over('pallet', 'fork'); over('low', 'third'); over('bridgeEscape', 'fourth'); over('third', 'fourth'); over('fork', 'floorTop'); over('snail', 'second'); over('wheels', 'snail'); over('hearts', 'wheels'); over('clutch', 'wheels'); over('cockFourth', 'clutch'); over('bridges', 'hammers'); over('cap', 'columns');
   need(H0.cock[0] - H0.overcoil >= 0.1, 'the balance cock lies on the spring');
   const mesh = (a, b, d) => T[a].r + T[b].r - d;
   const gear = mesh('driver', 'clutch', dist('fourth', 'clutch')); need(gear > 0.03 && gear < 0.17, `driving and clutch wheel overlap by ${gear.toFixed(2)}`);
   const clear = -mesh('clutch', 'stop', dist('clutch', 'centre')); need(clear > 0.1, `the clutch wheel is not clear at zero: ${clear.toFixed(2)}`);
   const [ox, oy] = AXES.fourth, c = Math.cos(-CLUTCH_SWING), s = Math.sin(-CLUTCH_SWING), x = AXES.clutch[0] - ox, y = AXES.clutch[1] - oy;
   const inMesh = mesh('clutch', 'stop', Math.hypot(ox + x * c - y * s, oy + x * s + y * c)); need(inMesh > 0.03 && inMesh < 0.1, `with the clutch in, the teeth overlap by ${inMesh.toFixed(3)}`);
+  const fe = dist('fourth', 'escape') - T.fourth.r; need(fe > 0.1 && fe < 0.35, `the fourth wheel misses the escape pinion by ${fe.toFixed(2)}`);
   need(T.stop.n === 2 * T.driver.n, 'stopwatch and driving wheel would not both turn once a minute');
   need(dist('hammer', 'column') > 2.2, 'the column wheel reaches the hammers\' axis');
   return bad;
