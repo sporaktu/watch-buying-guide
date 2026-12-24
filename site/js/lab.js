@@ -21,7 +21,7 @@ function draw(one, m) {
   const plate = one.el.querySelector('.lab-plate'), part = c => { const d = document.createElement('div'); d.className = c; return d; };
   const stage = part('lab-stage'), side = part('lab-side');
   plate.replaceChildren(stage, side);
-  one.model = m.default(kit(stage, side), one.want);
+  one.model = m.default(kit(stage, side), one.want) || {};
   plate.classList.add('on');
 }
 // Something above the reader changed size: keep what they are looking at where it is.

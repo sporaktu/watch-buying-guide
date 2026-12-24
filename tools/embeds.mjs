@@ -225,7 +225,7 @@ const CARD_LINES = {
     line: "What makes a good one, where to buy it, safest first, and the words you'll see." },
   picks: { title: 'Standout picks', big: 'standout picks', alt: 'Photos of four of the picks: a Formex, a Farer, a Tissot and a Stowa',
     line: "Well-made mechanical watches: what's inside, what they cost, and where to buy each one." },
-  lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a slide-rule bezel',
+  lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a watch with a moonphase',
     line: 'Working models of the date, the GMT, the chronograph, the moonphase and more. Turn the crowns and press the buttons.' },
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
     line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
@@ -1057,10 +1057,10 @@ run(async () => {
         brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
         // The working model as its page draws it
         lab: async () => {
-          await page.goto(`${baseUrl}common-complications/`);
-          const box = await page.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('#labStage svg'); i++) await new Promise(r => setTimeout(r, 50));
-            await document.fonts.ready; await new Promise(r => setTimeout(r, 3000));   // the ring turns to its first sum
-            const s = document.querySelector('#labStage svg'); s.scrollIntoView(); const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
+          await page.goto(`${baseUrl}common-complications/#lab-moon`);
+          const box = await page.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('#lab-moon svg.lab-dial'); i++) await new Promise(r => setTimeout(r, 50));
+            await document.fonts.ready; await new Promise(r => setTimeout(r, 300));
+            const s = document.querySelector('#lab-moon svg.lab-dial'); s.scrollIntoView(); const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
           const shot = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
           await page.goto(baseUrl + '__blank__');
           return `<img class="lab" src="data:image/png;base64,${shot.data}">`;

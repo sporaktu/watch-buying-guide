@@ -1,10 +1,10 @@
 {
  "files": {
-  "picks": "7f8513f789",
+  "picks": "2494f637e7",
   "brands": "a913502110",
   "models": "b90bae4f88",
   "photos": "59fda1c3e5",
-  "releases": "7d01d6033b",
+  "releases": "b41c506f66",
   "benchmarks": "be91637a5a",
   "search": "72fdc0e3de",
   "watch-list": "9614f8a864"
@@ -15,5 +15,5 @@
   "models": 384,
   "photos": 722
  },
- "latest": 229
+ "latest": 231
 }

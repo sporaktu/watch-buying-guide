@@ -470,7 +470,7 @@ async function main() {
                 if (kind === 'map') return !!document.querySelector('#mapPlot svg');
                 if (kind === 'guide') return !!document.getElementById('what-makes-a-good-one');
                 if (kind === 'picks') return document.querySelectorAll('#picks .card').length > 0;
-                if (kind === 'lab') return !!document.querySelector('#labStage svg');
+                if (kind === 'lab') return !!document.querySelector('#lab-tachymeter svg');
                 if (kind === 'benchmarks') return [...document.querySelectorAll('a[href]')].some((a) => a.href.startsWith('https://github.com/sporaktu/watch-buying-guide/pull/'));
                 if (kind === '404') return /Page not found/.test(document.title) && [...document.querySelectorAll('nav a')].some((a) => a.getAttribute('href') === '/');
                 return true;

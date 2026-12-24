@@ -113,10 +113,10 @@ export default function slideRule(k) {
   const loose = () => { sum = null; me.frame = null; draw(); };           // the ring was turned by hand, so the sum's setting is gone
   const roam = () => { if (me.frame && sum) rot = endRot; asked = false; me.frame = null; draw(); };   // the red line was moved by hand: the setting still holds
   // Work a sum: turn the ring to its setting by the shorter way round, then move the red line to the answer.
-  function glide(s) {
+  function glide(s, now) {
     const r0 = rot, c0 = cur, dr = mod(where(s.b) - where(s.a) - r0 + 180, 360) - 180, dc = mod(s.c - c0 + 180, 360) - 180;
     sum = s; asked = true; endRot = r0 + dr;
-    if (still) { rot = endRot; cur = c0 + dc; me.frame = null; draw(); return; }
+    if (still || now) { rot = endRot; cur = c0 + dc; me.frame = null; draw(); return; }
     const T1 = Math.abs(dr) < .05 ? 0 : 700, T2 = Math.abs(dc) < .05 ? 0 : 600, ease = k => k * k * (3 - 2 * k);
     let t0 = 0;
     me.frame = now => {
@@ -130,5 +130,5 @@ export default function slideRule(k) {
   draggable(outer, svg, d => { rot += d; loose(); });
   // A tap on the face moves the red line there.
   svg.addEventListener('click', e => { if (outer.contains(e.target)) return; const b = svg.getBoundingClientRect(); cur = Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180 / Math.PI + 90; roam(); });
-  glide(SUMS[0]);
+  glide(SUMS[0], true);
 }

@@ -112,13 +112,13 @@ export function kit(stage, side) {
     return { marks, hr, mn, cap, time(min) { turn(mn, mod(min, 60) * 6); turn(hr, mod(min, 720) / 2); } };
   }
 
-  // One animation loop for each model. It runs only while the model asks for frames (by having me.frame), its dial is on the
-  // screen and the tab is in front.
+  // One animation loop for each model. It runs only while the model asks for frames (by having me.frame), its plate (the dial
+  // or the buttons) is on the screen and the tab is in front.
   const me = { frame: null };
   let raf = 0, seen = true;
   function loop(now) { raf = 0; if (me.frame && seen && !document.hidden) { me.frame(now); kick(); } }
   function kick() { if (!raf && me.frame && seen && !document.hidden) raf = requestAnimationFrame(loop); }
-  if (window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; kick(); }).observe(stage);
+  if (window.IntersectionObserver) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; kick(); }).observe(stage.parentElement);
   document.addEventListener('visibilitychange', kick);
   // Something that takes a moment: step(0 to 1) on each frame and end() after the last. Starting another one finishes this first.
   let finish = null;

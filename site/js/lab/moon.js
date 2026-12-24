@@ -40,7 +40,7 @@ export default function moon(k, mode) {
   function run(n, ms, end) { let i = 0; k.glide(ms, x => { while (i < Math.round(n * x)) { i++; step(1); } draw(); }, end || draw); }
   const toFullN = () => Math.round(mod(.5 - pos, 1) * GEAR[gear]) % 30;
   function toFull() { if (k.busy()) return; pressed++; run(toFullN(), 900); }
-  function solve() { if (k.busy()) return; pressed++; run(toFullN(), 900, () => { pos = Math.floor(pos) + .5; setTimeout(() => run(sinceFull(), 1100)); }); }
+  function solve() { if (k.busy()) return; pressed++; run(toFullN(), 900, () => { pos = Math.floor(pos) + .5; const n = sinceFull(); if (n) setTimeout(() => run(n, 1100)); else draw(); }); }
   function pass(n) { if (k.busy()) return; let i = 0; k.glide(n > 1 ? 1600 : 500, x => { const go = Math.round(n * x) - i; i += go; day += go; step(go); draw(); }, draw); }
   function draw() {
     turn(disc, (mod(pos, 2) * 180) + 0);
