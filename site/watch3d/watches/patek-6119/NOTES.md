@@ -104,7 +104,7 @@ are only as deep as they can be seen. Tooth counts read off the pictures: barrel
 ## Known faults
 
 - The wheels' gold is still less deep in its darkest places than in the maker's picture (143, 105, 41 against 112, 70, 27); its middle and light
-  tones agree within 10 in red and green. The balance spring shows little more than its outer coil.
+  tones agree within 14 in red and green. The balance spring shows little more than its outer coil.
 - The black strap's folds are quieter than the maker's.
 - The lugs' roots lack the darkest tones of the maker's picture, and the white gold lugs' tops are slightly bright.
 - The assay mark under the upper right lug is only an outline; its device cannot be read in any picture.
@@ -118,7 +118,7 @@ are only as deep as they can be seen. Tooth counts read off the pictures: barrel
 
 ## Measures
 
-3,090 lines in 19 files, 282 KB. A drawn frame holds 686,026 triangles in 116 draw calls, shadows included, the same in both versions (budget
+3,087 lines in 19 files of code, 282 KB, and these notes. A drawn frame holds 686,026 triangles in 116 draw calls, shadows included, the same in both versions (budget
 850,000 and 300). The parts themselves: case 38,492, crown 24,416, bezel 38,320, back 12,000, dial 14,552, hands 2,988, strap 101,160, buckle
 5,344, movement 138,318. Textures: 14, the largest the dial's at 4,096 pixels (123 a millimetre); phones get 2,048. The leather takes 1.5 seconds
 to paint and the dial 0.04, and the watch shows after about 3 seconds.
@@ -136,9 +136,10 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
   gold as said under Known faults.
 - Hands against the clock, eight steps a second counted on screen, three changes to white gold and back with nothing left in memory, and the
   balance swinging 270 degrees each way, eight passes a second.
-- Polished parts in all six views, both lights: none goes black.
-- Skin depth at wrists of 160, 193 and 215 mm, both versions, and of 125, 150 and 200 mm on the smaller arm: the back lies 0.25 mm in (limit
-  0.29), the buckle 0.01, the strap not at all. The same while the watch is held in a hand.
+- Polished parts in all six views, both lights: none goes black. (In the last round the display-case run stopped before its first picture, with
+  "no 3D watch canvas in the page", while other builds were using the graphics card. Run again by itself, it passed.)
+- Skin depth, both versions, at wrists of 160, 193 and 215 mm and, on the smaller arm, of 125, 150 and 200: the back lies 0.25 mm in (limit
+  0.29), the buckle 0.01, the strap not at all. Lying in either hand, dial up or turned over, it goes 0.01 mm in at most.
 - WebKit with an iPhone 15's profile: loads and changes versions. Wrist view: wearer, above, side and low light.
 - The flat dial with and without WebGL: clean console.
 
