@@ -364,9 +364,10 @@ export function init() {
   const sentence = d => {
     const x = d.x, p = !x.rng ? 'No list price, ' + x.r[3].toLowerCase() : 'Typical price ' + (d.open ? 'from ' + money(x.rng[0]) + ' with no top' : money(x.rng[0]) + ' to ' + money(x.rng[1]));
     return `${d.name}, ${x.r[1]}. ${p}. Value ${d.val} of 5, desirability ${d.des} of 10.` +
-      (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (x.steel ? ' Steel: ' + x.steel.line + '.' : '') + (d.skip ? ' Mostly sells a logo.' : '');
+      (x.status ? ' ' + x.status.label + '.' : '') + (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (x.steel ? ' Steel: ' + x.steel.line + '.' : '') + (d.skip ? ' Mostly sells a logo.' : '');
   };
   function tags(parent, d) {
+    if (d.x.status) H('span', 'tag gone', parent, d.x.status.label);
     if (d.worth) H('span', 'tag w', parent, 'Worth a look');
     if (d.pick) H('span', 'tag pk', parent, 'Pick');
     if (d.x.unusual) H('span', 'tag u', parent, 'Unusual');
@@ -440,7 +441,7 @@ export function init() {
     H('p', 'md-from', main, r[1]); H('p', 'md-known', main, r[2]);
     box.insertAdjacentHTML('beforeend', IX.meters(x));            // the same four rating bars as the list
     const dl = H('dl', 'md-facts', box), fact = name => { const row = H('div', '', dl); H('dt', '', row, name); return H('dd', '', row); };
-    fact('Typical new').textContent = r[3] + (x.lines ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
+    fact(x.gone ? 'Price when sold new' : 'Typical new').textContent = r[3] + (x.lines && !x.gone ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
     a(fact('Standout watch'), r[7], r[4], true);
     if (x.steel) fact('Steel').textContent = x.steel.line;
     if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'My picks' : 'My pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, `${SITE_BASE}${pathOf('picks')}?pick=${encodeURIComponent(p.key)}`, p.model); H('span', '', li, ', ' + p.price); }); }
@@ -450,10 +451,11 @@ export function init() {
     copyB.setAttribute('aria-label', sm.name);
     copyB.title = sm.name;
     box.insertAdjacentHTML('beforeend', IX.scores(x));            // the same three combined scores as the list
+    if (x.status && x.status.note) { const y = H('p', 'md-why', box); H('b', '', y, x.status.label); y.append(x.status.note); }
     if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'My take'); y.append(x.why); }   // the same reason as on its row in the list
     if (IX.modelsHtml) box.insertAdjacentHTML('beforeend', IX.modelsHtml(x));   // the same main models as on its row
     go.addEventListener('click', () => IX.reveal(x));
-    copyB.addEventListener('click', () => shareLink(copyB, { title: r[0], text: `${r[2]} (${r[1]} · ${r[3]}).`, url: shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/' }));
+    copyB.addEventListener('click', () => shareLink(copyB, { title: r[0], text: `${r[2]} (${[r[1], r[3], x.status && x.status.label].filter(Boolean).join(' · ')}).`, url: shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/' }));
     clr.addEventListener('click', () => { select(null); plot.focus(); });
   }
 
