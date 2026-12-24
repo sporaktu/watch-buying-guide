@@ -323,15 +323,15 @@
    "sha": "690664ef9c595f73"
   },
   "orient": {
-   "input": "cd945ebd66d3c778",
-   "sha": "f30891f39e4d925b"
+   "input": "2bb7dcc891dbbf96",
+   "sha": "93d0dc5504ab6a91"
   },
   "seiko": {
    "input": "dc7b08166a6cae44",
    "sha": "0e0151e98e726fd1"
   },
   "seagull": {
-   "input": "d8b57f7c71dbaa69",
+   "input": "2d14a2495b06703a",
    "sha": "1ffaeead340fb737"
   },
   "zelos": {
@@ -799,7 +799,7 @@
    "sha": "e97f0e0cf2904273"
   },
   "halios": {
-   "input": "986c80540e1aee89",
+   "input": "2d67b42392ea9171",
    "sha": "256a5d9504be7fa5"
   },
   "traska": {
