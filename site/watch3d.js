@@ -185,6 +185,33 @@
   const act = () => { quiet = false; acted = true; };   // the reader did something: from now on the address follows the mode
 
   const full = () => stage.classList.contains('full');
+  // The loading dial (js/loading-dial.js), in the middle of the watch's place, or small in a corner of it while the watch there can
+  // still be turned. Until its file is here the words stand alone (#dialWait), as they do in shooting mode, which never has it.
+  let dial = null, waitFor = null;   // waitFor: what is being waited for, { words, by, small }; by: 'page', or 'stage' for a change it tells of
+  /** Shows what is being waited for, or with no words that it is over. A wait of the stage's gives way to the page's own. */
+  function waiting(words, by = 'page', small = false) {
+    if (by === 'stage' && waitFor && waitFor.by === 'page') return;
+    waitFor = words ? { words, by, small } : null;
+    wait.textContent = words && by === 'page' ? words : '';
+    if (dial) { if (words) dial.start(words, { small }); else dial.stop(); }
+  }
+  const DIAL = shotAsked ? null : import('./js/loading-dial.js');
+  if (DIAL) DIAL.then(m => { dial = m.loadingDial(stage); if (waitFor) dial.start(waitFor.words, { small: waitFor.small }); }).catch(err => console.warn('The loading dial did not arrive.', err));
+  const step = (...what) => { if (dial) dial.at(...what); };
+  // What the stage says it is about to change, and whether the watch goes on being there to look at.
+  const CHANGES = { wrist: ['Putting it on the wrist'], hand: ['Putting it in the hand'], look: ['Changing the view'], strap: ['Changing the strap', true], model: ['Changing the watch', true] };
+  let toWrist = false;   // it was going on the wrist
+  function changing(what) {
+    if (!what) {
+      if (waitFor && waitFor.by === 'stage') waiting('');
+      if (toWrist && handle && handle.wrist) say('3D watch shown on the wrist.');
+      toWrist = false;
+      return null;
+    }
+    if (what === 'wrist') { toWrist = true; say('Loading the 3D watch'); }
+    waiting(CHANGES[what][0], 'stage', CHANGES[what][1]);
+    return DIAL && DIAL.then(m => m.painted(), () => {});
+  }
   // Whether the browser can make a WebGL 2 context at all (the kit needs one), asked before any of the kit is fetched.
   // The trial context is let go at once. refused is what the browser said when it would not.
   let refused = '';
@@ -493,7 +520,7 @@
   }
 
   function show() {
-    wait.textContent = '';
+    waiting('');
     const was = full();   // already in the mode: one watch is taking the place of another
     stage.classList.remove('loading'); stage.classList.add('full');
     handle.canvas.hidden = false;
@@ -532,7 +559,7 @@
     const was = full(), asked = on;
     on = false;
     if (asked && !quiet) say('Flat watch face shown.');
-    wait.textContent = '';
+    waiting('');
     stage.classList.remove('loading', 'full');
     // On a phone or a tablet the watch is let go, for its memory, and built again when it is asked for.
     if (handle && handle.quality !== 'full') letGo(); else if (handle) { handle.stop(); handle.canvas.hidden = true; }
@@ -582,7 +609,7 @@
       try { return await import(`${location.origin}${BASE}${'/'.repeat(n + 1)}watch3d/kit/load.js${v}`); } catch (err) { if (n === 3) throw err; }
     }
   }
-  document.addEventListener('wbm-3d-again', () => { if (stage.classList.contains('loading')) wait.textContent = 'Still downloading the watch'; });
+  document.addEventListener('wbm-3d-again', () => { if (stage.classList.contains('loading')) waiting('Still downloading the watch'); });
   /** The site has moved on to another version: load the page again, once. The address holds what is being shown. False when that
    *  was done a moment ago, or the reader is typing. */
   function renew() {
@@ -591,7 +618,7 @@
       if (now - +(sessionStorage.getItem('wbm-3d-reload') || 0) < 120000 || /^(?:INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return false;
       sessionStorage.setItem('wbm-3d-reload', now);
     } catch (e) { return false; }   // with no way to tell it was done, it could go on for ever
-    stage.classList.add('loading'); wait.textContent = 'Loading the new version';
+    stage.classList.add('loading'); waiting('Loading the new version');
     location.reload();
     return true;
   }
@@ -642,7 +669,7 @@
     if (!away && code !== 'W1') kit.stepDown(level);
     console.warn(`The 3D graphics stopped (${code}) at ${level} quality; starting again at ${kit.pickQuality().id}.`, err);
     letGo();
-    stage.classList.remove('full'); stage.classList.add('loading'); wait.textContent = 'Starting the 3D graphics again';
+    stage.classList.remove('full'); stage.classList.add('loading'); waiting('Starting the 3D graphics again');
     const again = () => { if (on && !handle && !building && !comparing) open(); };
     if (document.hidden) document.addEventListener('visibilitychange', again, { once: true }); else setTimeout(again, 500);
     return true;
@@ -684,7 +711,7 @@
     // In full screen the canvas stays (hiding it would leave full screen) with the last watch's picture under the label.
     if (handle) { handle.stop(); if (!handle.fullscreen) handle.canvas.hidden = true; }
     failRow.hidden = true; delete stage.dataset.watch3dFail;
-    stage.classList.add('loading'); wait.textContent = 'Loading the watch';
+    stage.classList.add('loading'); waiting('Loading the watch');
     if (!quiet) say('Loading the 3D watch');
     if (building) return;   // the stage is being made: open() runs again when it is
     if (!handle) { make(); return; }
@@ -727,7 +754,9 @@
     const options = {
       watch: want,
       families: FAMILIES,
-      onSizing: on => { wait.textContent = on ? 'Loading the watch' : ''; },
+      onSizing: on => waiting(on ? 'Loading the watch' : ''),
+      onStep: step,
+      ...(DIAL && { onWait: changing, painted: () => DIAL.then(m => m.painted(), () => {}) }),
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
       onWant: what => { wanted = what; if (on && handle && !pending) describe(); },   // the caption and the price follow the choice at once
@@ -789,7 +818,7 @@
     };
     Object.assign(options, clockAsked());
     // catch() after then(), so an error in showing the built watch is handled like one in building it.
-    building = loader().then(l => l.fresh(['./stage.js', `../watches/${want}/index.js`], other)).then(m => { kit = m; return m.mount(stage, options); }).then(h => {
+    building = loader().then(l => l.fresh(['./stage.js', `../watches/${want}/index.js`], other, (n, of) => step('files', n, of))).then(m => { kit = m; return m.mount(stage, options); }).then(h => {
       building = null; handle = h;
       h.canvas.classList.add('watch3d'); h.canvas.hidden = true;
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
@@ -813,7 +842,7 @@
   async function compare(asked) {
     if (comparing) return;
     const mine = comparing = { close() { comparing = null; } };
-    run();
+    run(); waiting('Opening Compare');
     try {
       const l = await loader(), kitOf = await l.fresh(['./compare.js'], other).catch(err => {
         const now = (err.detail3d || {}).now;   // the site has moved on: this view stands by itself, so it can be of the new deploy
@@ -855,13 +884,14 @@
         share: (targetBtn, host) => copyShare(targetBtn, location.href, host),
       });
       if (comparing !== mine) { view.close(); return; }
+      waiting('');
       mine.close = () => { comparing = null; view.close(); };
       view.el.report = view.report;   // for the tools: document.querySelector('.cmp').report()
       mine.say = view.say;
       if (wasFull && handle && document.fullscreenElement && document.fullscreenElement !== document.documentElement) view.el.requestFullscreen().catch(() => {}).then(() => { if (handle && handle.fullscreen) handle.setFullscreen(false); });
     } catch (err) {
       console.warn('The compare view could not be opened.', err);
-      if (comparing === mine) { comparing = null; back(); }
+      if (comparing === mine) { comparing = null; waiting(''); back(); }
       say('Compare couldn’t open on this device.');
     }
   }

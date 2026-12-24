@@ -1,0 +1,234 @@
+#!/usr/bin/env node
+// Checks the loading dial (site/js/loading-dial.js) in every place that has one: it shows on a slow load, is gone once the watch is
+// there, gives way to the failure line, stands still with reduced motion, covers no control, and is never in shooting mode.
+//
+//   node tools/loading-dial-check.mjs [--port N] [--site <dir>] [desktop|tablet|phone|webkit ...]
+//
+// All four by default. It serves site/ itself and holds back the files each place waits for. Needs Playwright, as
+// tools/picks-3d-check.mjs does: WKPW is a folder that has it, WK the WebKit to run, CHROME the Chromium.
+import { createServer } from 'node:http';
+import { readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const TOOLS = path.dirname(fileURLToPath(import.meta.url)), PARTS = ['desktop', 'tablet', 'phone', 'webkit'];
+const args = process.argv.slice(2), parts = [];
+let port = 8994, site = path.join(TOOLS, '..', 'site');
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--port') port = Number(args[++i]);
+  else if (args[i] === '--site') site = path.resolve(args[++i]);
+  else if (PARTS.includes(args[i])) parts.push(args[i]);
+  else { console.error('usage: node tools/loading-dial-check.mjs [--port N] [--site <dir>] [desktop|tablet|phone|webkit ...]'); process.exit(2); }
+}
+if (!parts.length) parts.push(...PARTS);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
+const server = createServer((req, res) => {
+  let file = path.join(site, decodeURIComponent(new URL(req.url.replace(/^\/+/, '/'), 'http://x').pathname));
+  if (!file.startsWith(site)) { res.writeHead(403).end(); return; }
+  try { if (statSync(file).isDirectory()) file = path.join(file, 'index.html'); statSync(file); } catch { res.writeHead(404).end('not found'); return; }
+  let body = readFileSync(file);
+  if (file.endsWith('.html')) body = Buffer.from(body.toString('utf8').replace(/; upgrade-insecure-requests/g, ''));   // WebKit takes it at its word here
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+  res.end(req.method === 'HEAD' ? undefined : body);
+});
+await new Promise((done, no) => { server.on('error', no); server.listen(port, '127.0.0.1', done); });
+const BASE = `http://127.0.0.1:${port}/`;
+function playwright() {
+  for (const r of [process.env.WKPW, '/home/gray/.npm/_npx/9833c18b2d85bc59', TOOLS].filter(Boolean)) {
+    try { return createRequire(path.join(r, 'x.js'))('playwright'); } catch { /* the next */ }
+  }
+  throw new Error('playwright not found; set WKPW to a folder with playwright installed');
+}
+const { chromium, webkit, devices } = playwright();
+let failed = 0, checks = 0;
+const ok = (yes, what, more = '') => { checks++; if (!yes) failed++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}${more !== '' ? ` (${more})` : ''}`); };
+
+const FIRST = 'datejust-41-126300';
+/** Notes every dial that comes and goes, by the page's own clock, as the page can be held up while one is there. */
+const WATCHER = () => {
+  window.__dials = [];
+  const seen = new Map(), at = () => Math.round(performance.now()), is = (n) => n.nodeType === 1 && n.classList.contains('ld');
+  new MutationObserver((list) => {
+    for (const m of list) {
+      for (const n of m.addedNodes) if (is(n)) { const d = { cls: n.className, words: n.lastElementChild.textContent, from: at(), to: null }; seen.set(n, d); window.__dials.push(d); }
+      for (const n of m.removedNodes) for (const [e, d] of seen) if ((e === n || (n.nodeType === 1 && n.contains(e))) && d.to === null) d.to = at();
+    }
+  }).observe(document, { childList: true, subtree: true });
+};
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function common(name, browser, options) {
+  const say = (yes, what, more) => ok(yes, `${name}: ${what}`, more), errors = [];
+  const fresh = async (more = {}) => {
+    const context = await browser.newContext({ ...options, serviceWorkers: 'block', ...more }), page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript(WATCHER);
+    return { context, page };
+  };
+  const up = (page) => page.waitForFunction(() => { const s = document.getElementById('dialStage'), c = s.querySelector('canvas.watch3d'); return s.classList.contains('full') && !s.classList.contains('loading') && c && !c.hidden && !s.dataset.ld; }, null, { timeout: 90000 });
+  /** Holds back the files that match until let go. */
+  const hold = async (page, match) => {
+    let open = false; const waiting = [];
+    const f = async (r) => { if (!open) await new Promise((done) => waiting.push(done)); await r.continue().catch(() => {}); };
+    await page.route(match, f);
+    return async () => { open = true; waiting.forEach((g) => g()); await pause(50); await page.unroute(match, f).catch(() => {}); };
+  };
+  const dialNow = (page) => page.evaluate(() => {
+    const e = [...document.querySelectorAll('.ld:not(.ld-still)')].pop();
+    if (!e) return null;
+    const face = e.querySelector('.ld-watch').getBoundingClientRect(), hit = document.elementFromPoint(face.x + face.width / 2, face.y + face.height / 2);
+    const meets = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const rects = [e.querySelector('.ld-watch'), e.querySelector('.ld-crown'), e.lastElementChild].map((x) => x.getBoundingClientRect()).filter((r) => r.width);
+    const top = [...document.querySelectorAll('button,a,select,input')].filter((b) => {   // the controls that can be pressed where they are
+      const r = b.getBoundingClientRect(); if (!r.width || !r.height || b.matches('#dial,.zoom')) return false;
+      const x = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return x && (x === b || b.contains(x)) && rects.some((q) => meets(q, r));
+    }).map((b) => b.getAttribute('aria-label') || b.textContent.trim());
+    return { opacity: +getComputedStyle(e).opacity, words: e.lastElementChild.textContent, small: e.classList.contains('ld-small'), calm: e.classList.contains('ld-calm'), size: Math.round(face.width), hidden: e.getAttribute('aria-hidden'),
+      at: +getComputedStyle(e).getPropertyValue('--ld-at'), through: !hit || !e.contains(hit), over: top, inside: rects.every((r) => r.left >= 0 && r.right <= innerWidth + 0.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5),
+      moving: e.getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.effect.getKeyframes().some((k) => k.transform && k.transform !== 'none')).length };
+  });
+  /** A wait made long by files held back: the dial is there meanwhile, and gone after it. */
+  const place = async (page, what, match, act, done, small = false) => {
+    const go = await hold(page, match);
+    await act();
+    await page.waitForSelector('.ld:not(.ld-still)', { state: 'attached', timeout: 15000 }).catch(() => {});
+    await pause(900);
+    const d = await dialNow(page);
+    say(d && d.opacity === 1 && d.small === small && d.moving > 5, `${what}: the dial shows, moving`, d ? `“${d.words}”, ${d.size} px${d.small ? ', small' : ''}, track at ${d.at}` : 'none');
+    if (d) say(d.through && !d.over.length && d.inside && d.hidden === 'true', `${what}: it covers no control and lets presses through`, d.over.join(', '));
+    await go(); await done(); await pause(400);
+    say(await page.locator('.ld').count() === 0 && await page.locator('[data-ld]').count() === 0, `${what}: gone once it is there`);
+    return d;
+  };
+  /** A wait that is the page's own work: what the page noted while it was held up. */
+  const worked = async (page, what, act, done, words) => {
+    await page.evaluate(() => { window.__dials = []; });
+    await act(); await done(); await pause(500);
+    const list = await page.evaluate(() => window.__dials), d = list.find((x) => words.test(x.words));
+    say(d && d.to !== null, `${what}: a dial comes before the work and goes after it`, d ? `“${d.words}”, ${d.to - d.from} ms` : JSON.stringify(list));
+    say(await page.locator('.ld').count() === 0, `${what}: none is left`);
+  };
+  const said = (page) => page.evaluate(() => document.getElementById('dialSay').textContent);
+
+  // The viewer: first load, then every way to another watch.
+  const { page, context } = await fresh();
+  const all = /\/watch3d\/watches\//;
+  let d = await place(page, 'first load', all, () => page.goto(`${BASE}watch/${FIRST}/`), () => up(page));
+  if (d) say(d.at < 60 && d.at >= 0, 'first load: the track is not full while files are missing', d.at);
+  say(await page.evaluate(() => [...document.querySelectorAll('canvas.watch3d,#dial')].every((e) => getComputedStyle(e).opacity === '1')), 'first load: the watch is at its full strength after it');
+  const click = (sel) => () => page.evaluate((s) => document.querySelector(s).click(), sel);
+  await place(page, 'Next', all, click('.r-pick [aria-label^="Next"]'), () => up(page));
+  say(await said(page) !== 'Loading the 3D watch', 'Next: a screen reader is told when it is there', await said(page));
+  await worked(page, 'Previous, a watch whose files are here', click('.r-pick [aria-label^="Previous"]'), () => up(page), /^Loading the watch$/);
+  await place(page, 'Previous', all, click('.r-pick [aria-label^="Previous"]'), () => up(page));
+  await place(page, 'Random', all, click('.r-pick .r-any'), () => up(page));
+  await place(page, 'the Choose a watch list', all, async () => {
+    await page.click('.r-pick .r-pick-b'); await page.waitForSelector('.wl:not([hidden]) [role="option"]');
+    await page.evaluate(() => { const o = [...document.querySelectorAll('.wl [role="option"]')].filter((e) => e.offsetWidth && e.getAttribute('aria-selected') !== 'true'); o[o.length - 4].click(); });
+  }, () => up(page));
+  await worked(page, 'Back', () => page.evaluate(() => history.back()), async () => { await pause(300); await up(page); }, /^Loading the watch$/);
+
+  // Configure and the wrist.
+  await page.goto(`${BASE}watch/${FIRST}/`); await up(page); await pause(300);
+  const choose = (re) => () => page.evaluate((s) => { const b = [...document.querySelectorAll('.watch-opts button')].find((e) => new RegExp(s).test(e.getAttribute('aria-label') || e.textContent) && ![e.getAttribute('aria-pressed'), e.getAttribute('aria-checked')].includes('true')); b.click(); }, re);
+  const calm = () => page.waitForFunction(() => !document.querySelector('.watch-opts[aria-busy]') && !document.getElementById('dialStage').dataset.ld, null, { timeout: 60000 });
+  await worked(page, 'Configure, another size', choose('^36 mm'), calm, /^Loading the watch$/);
+  await worked(page, 'Configure, another bracelet', choose('^(Oyster|Jubilee)$'), calm, /^Changing the watch$/);
+  const worn = (q) => () => page.waitForFunction(([k, v]) => { const u = new URLSearchParams(location.search); return u.get('wrist') && (!k || u.get(k) === v) && !document.getElementById('dialStage').dataset.ld; }, q || ['', ''], { timeout: 90000 });
+  await place(page, 'View on wrist', /\/kit\/wrist\.js/, click('.r-main'), worn());
+  say(await said(page) === '3D watch shown on the wrist.', 'View on wrist: a screen reader is told', await said(page));
+  const stopAt = (words) => () => page.evaluate((w) => {
+    const b = [...document.querySelectorAll('.r-stops .r-t')].find((x) => x.offsetWidth && x.textContent.includes(w));
+    if (b) { b.click(); return; }
+    [...document.querySelectorAll('.r-low button')].find((x) => /View/.test(x.textContent) && x.getAttribute('aria-haspopup')).click();
+    return new Promise((done) => setTimeout(done, 100)).then(() => [...document.querySelectorAll('.r-opt')].find((x) => x.textContent.includes(w)).click());
+  }, words);
+  await worked(page, 'In hand', stopAt('In hand'), worn(['from', 'hand']), /^Putting it in the hand$/);
+  await worked(page, 'Case back', stopAt('Case back'), worn(['from', 'handback']), /^Putting it in the hand$/);
+  await worked(page, 'Wearer again', stopAt('Wearer'), () => page.waitForFunction(() => !new URLSearchParams(location.search).get('from') && !document.getElementById('dialStage').dataset.ld), /^Putting it on the wrist$/);
+  const look = (re) => () => page.evaluate((s) => { const b = [...document.querySelectorAll('.w3-wrist button')].find((e) => new RegExp(s).test(e.getAttribute('aria-label') || '') && e.getAttribute('aria-pressed') !== 'true'); b.click(); }, re);
+  await worked(page, 'another scene', look('^Scene'), calm, /^Changing the view$/);
+  await place(page, 'another arm', /\/kit\/wrist-woman\.js/, look('^Arm: Fem'), worn(['arm', 'f']));
+  await place(page, 'a sleeve', /\/kit\/wrist-(shirt|drape-\w+)\.js/, look('^Shirt: Suit'), calm);
+  await context.close();
+
+  // Compare: a dial in each watch's place, and one at rest where its turn has not come.
+  {
+    const { page: cmp, context: c } = await fresh(), go = await hold(cmp, all);
+    await cmp.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer`);
+    await cmp.waitForSelector('.cmp-tile .ld:not(.ld-still)', { state: 'attached', timeout: 30000 }); await pause(700);
+    const tiles = await cmp.evaluate(() => [...document.querySelectorAll('.cmp-tile')].map((t) => [...t.querySelectorAll('.ld')].map((e) => `${e.classList.contains('ld-still') ? 'at rest' : 'moving'}, ${e.lastElementChild.textContent}, ${getComputedStyle(e).opacity}`).join('+')));
+    say(tiles.length === 2 && tiles[0] === 'moving, Loading the watch, 1' && tiles[1] === 'at rest, Waiting, 1', 'Compare: each watch’s place has its dial', tiles.join(' | '));
+    d = await dialNow(cmp); say(d && d.through && !d.over.length, 'Compare: it covers no control', d ? d.over.join(', ') : 'none');
+    await go(); await cmp.waitForFunction(() => document.querySelectorAll('.cmp-tile.up').length === 2, null, { timeout: 90000 }); await pause(400);
+    say(await cmp.locator('.ld').count() === 0, 'Compare: gone once both are there');
+    await c.close();
+  }
+
+  // A Picks card, and its failure line.
+  {
+    const { page: picks, context: c } = await fresh();
+    await picks.goto(`${BASE}picks/`); await picks.waitForSelector('.btn3d[data-watch3d]');
+    const b = picks.locator('.btn3d[data-watch3d]').first(); await b.scrollIntoViewIfNeeded();
+    d = await place(picks, 'a Picks card', all, () => b.click(), () => picks.waitForSelector('.photo.is-3d', { timeout: 90000 }));
+    say(d && await picks.evaluate(() => matchMedia('(prefers-color-scheme:light)').matches), 'a Picks card: checked in the light');
+    await b.click(); await c.close();
+    const { page: bad, context: c2 } = await fresh();
+    await bad.route(all, (r) => r.fulfill({ status: 404, body: 'no' }));
+    await bad.goto(`${BASE}picks/`); await bad.waitForSelector('.btn3d[data-watch3d]'); await bad.locator('.btn3d[data-watch3d]').first().click();
+    await bad.waitForSelector('.photo.is-failed', { timeout: 60000 }); await pause(300);
+    say(await bad.locator('.ld').count() === 0 && /\(W5\)\.$/.test(await bad.locator('.live3d-fail p').innerText()) && await bad.locator('.live3d-fail .btn3d').isVisible(), 'a Picks card: gives way to the failure line');
+    await c2.close();
+  }
+
+  // The viewer's failure line, then Try again.
+  {
+    const { page: bad, context: c } = await fresh();
+    await bad.route(all, (r) => r.fulfill({ status: 404, body: 'no' }));
+    await bad.goto(`${BASE}watch/${FIRST}/`); await bad.waitForSelector('.ld', { state: 'attached' });
+    await bad.waitForFunction(() => document.getElementById('dialStage').dataset.watch3dFail, null, { timeout: 60000 }); await pause(300);
+    const words = await bad.locator('.r-trouble').innerText();
+    say(await bad.locator('.ld').count() === 0 && /\(W5\)/.test(words) && /Try again/.test(words), 'the viewer: gives way to the failure line', words.replace(/\s+/g, ' '));
+    say(await bad.evaluate(() => getComputedStyle(document.getElementById('dial')).opacity) === '1', 'the viewer: and the flat dial is at its full strength');
+    await bad.unroute(all);
+    await bad.evaluate(() => [...document.querySelectorAll('.r-again button')][0].click()); await up(bad); await pause(300);
+    say(await bad.locator('.ld').count() === 0, 'the viewer: Try again brings the watch, and no dial is left');
+    await c.close();
+  }
+
+  // Reduced motion, a short wait, and shooting mode.
+  {
+    const { page: still, context: c } = await fresh({ reducedMotion: 'reduce' }), go = await hold(still, all);
+    await still.goto(`${BASE}watch/${FIRST}/`); await still.waitForSelector('.ld', { state: 'attached' }); await pause(900);
+    d = await dialNow(still);
+    say(d && d.calm && d.moving === 0 && d.opacity === 1, 'reduced motion: the dial shows and nothing in it moves', d && `${d.moving} moving`);
+    await go(); await up(still); await pause(300);
+    say(await still.locator('.ld').count() === 0, 'reduced motion: gone once it is there');
+    const peak = await still.evaluate(async () => {
+      const m = await import('/js/loading-dial.js'), host = document.getElementById('dialStage'), x = m.loadingDial(host); let most = 0;
+      x.start('Short'); const t = performance.now(), e = host.querySelector('.ld');
+      while (performance.now() - t < 170) { most = Math.max(most, +getComputedStyle(e).opacity); await new Promise((r) => setTimeout(r, 15)); }
+      x.stop(); return [most, host.querySelectorAll('.ld').length];
+    });
+    say(peak[0] === 0 && peak[1] === 0, 'a short wait shows nothing', peak.join(', '));
+    await c.close();
+    const { page: shot, context: c2 } = await fresh(), asked = [], go2 = await hold(shot, all);
+    shot.on('request', (r) => asked.push(r.url()));
+    await shot.goto(`${BASE}watch/${FIRST}/?full=1&shot=1`); await pause(1200); await go2(); await up(shot);
+    say((await shot.evaluate(() => window.__dials.length)) === 0 && !asked.some((u) => /loading-dial/.test(u)), 'shooting mode never has it');
+    await c2.close();
+  }
+  say(!errors.length, 'no errors on the page', errors.slice(0, 3).join(' | '));
+}
+
+const SIZES = { desktop: { viewport: { width: 1440, height: 900 } }, tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } };
+for (const p of parts) {
+  const browser = p === 'webkit' ? await webkit.launch({ headless: true, ...(process.env.WK ? { executablePath: process.env.WK } : {}) })
+    : await chromium.launch({ headless: true, executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--headless=new', '--enable-gpu'] });
+  try { await common(p === 'webkit' ? 'webkit iPhone 15' : p, browser, p === 'webkit' ? devices['iPhone 15'] : SIZES[p]); } catch (err) { ok(false, `${p}: stopped`, String(err && err.stack || err).split('\n').slice(0, 5).join(' ')); } finally { await browser.close(); }
+}
+server.close();
+console.log(`${checks - failed} of ${checks} checks pass`);
+process.exit(failed ? 1 : 0);
