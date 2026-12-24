@@ -66,7 +66,7 @@ export function makeCalibre(M) {
   S.rose = keep(new THREE.MeshPhysicalMaterial({ color: 0xdfa86c, metalness: 1, roughness: 0.16 }), 'calibre red gold');
   S.roseSteel = keep(K.brushed({ angle: -60 * DEG, fine: 0.03, color: 0xd8a66a, roughness: 0.3, tone: 0.16 }), 'calibre red gold, grained');
   S.cream = keep(K.grain({ ownCentre: true, color: 0xe9e1d2, roughness: 0.34, tone: 0.06 }), 'calibre counter wheel');
-  S.ruby = keep(K.ruby.clone(), 'calibre ruby'); S.ruby.color.set(0x9c2f63); S.ruby.emissive.set(0x5c2140); S.ruby.userData.sparkle = { strength: 0.8 }; S.ruby.clearcoat = 0.6;   // [R] (168, 60, 118) on the bare calibre
+  S.ruby = keep(K.ruby.clone(), 'calibre ruby'); S.ruby.color.set(0x8e3a62); S.ruby.emissive.set(0x4c2a40); S.ruby.userData.sparkle = { strength: 0.8 }; S.ruby.clearcoat = 0.6;   // [R] crimson on the bare calibre's picture (168, 60, 118), violet on the macro (150, 70, 150): between them
   S.pit = keep(new THREE.MeshPhysicalMaterial({ color: 0xd29c44, metalness: 1, roughness: 0.46 }), 'calibre gilt recess');
   S.blast = keep(new THREE.MeshPhysicalMaterial({ color: 0xb9babd, metalness: 1, roughness: 0.52 }), 'calibre blasted steel');
   S.dark = keep(new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.6 }), 'calibre shadow');

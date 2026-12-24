@@ -28,9 +28,11 @@ export async function buildBridges({ S }) {
   slab(low, smooth([...rimArc(14.3, 38, 160), [-11.5, 4.5], [-8, 5], [0, 5.4], [6, 7.5]]), { h: [H.floor, H.deck], bevel: 0.06, top: S.perlage, edge: S.bevel });
   slab(low, smooth([...rimArc(14.3, -17.5, 43), [8.6, 8.6], [9, 3], [9.4, -3.2]]), { h: [H.floor, 2.95], bevel: 0.08, top: S.perlage, edge: S.bevel });
   slab(low, smooth([...rimArc(14.3, 171, 190), [-11.25, -2.4], [-11.0, -1.3], [-10.7, 0.3], [-11.5, 1.4]]), { h: [H.floor, H.deck], bevel: 0.06, top: S.perlage, edge: S.bevel });
-  // under the balance: a raised pearled field between two milled channels, and at its right the foot that takes the lower clamp
-  slab(low, smooth([[-3.07, -14.0, 1], [-3.2, -12.3], [-3.2, -11.6], [-2.8, -10.8], [-2.2, -10.4], [-0.6, -10.4, 1], [-0.16, -12.3], [0, -14.3, 1]]), { h: [H.floor, H.floor + 0.18], bevel: 0.05, top: S.perlage, edge: S.bevel });
-  slab(low, [[0.18, -10.9], [0.48, -14.25], [0.55, -14.25], [0.25, -10.9]], { h: [H.floor, H.floor + 0.18], bevel: 0.02, top: S.bevel, edge: S.bevel });
+  // under the balance: three pearled fields parted by two milled channels, and at its right the foot that takes the lower clamp
+  const FIELD = [H.floor, H.floor + 0.3], field = (pts) => slab(low, smooth(pts), { h: FIELD, bevel: 0.05, top: S.perlage, edge: S.bevel });
+  field([[-3.07, -14.0, 1], [-3.2, -12.3], [-3.2, -11.6], [-2.8, -10.8], [-2.2, -10.4], [-0.6, -10.4, 1], [-0.16, -12.3], [0, -14.2, 1]]);
+  field([[-3.62, -13.85, 1], [-3.78, -12.2], [-3.87, -10.9], [-3.95, -10.15, 1], [-4.5, -9.4, 1], [-5.6, -9.6], [-6.1, -10.9], [-6.3, -12.7, 1]]);
+  field([[0.52, -14.2, 1], [0.36, -12.3], [0.2, -10.5, 1], [1.7, -10.6], [3.0, -11.6], [4.2, -13.3, 1], [2.6, -13.9]]);
   slab(low, smooth([[1.08, -14.15, 1], [1.02, -13.2], [1.15, -12.45], [1.85, -11.65, 1], [4.0, -12.6], [4.7, -13.4, 1], [2.9, -14.0, 1]]), { h: [H.floor, 1.95], bevel: 0.1, holes: [], top: S.steel(17), edge: S.bevel });
   // the gilt corner where the lower pusher's lever turns, and the grained block below it
   slab(low, smooth([[11.3, -5.2], [12.0, -4.5], [13.65, -4.6, 1], [13.95, -5.0], [12.5, -7.3, 1], [11.4, -7.0], [11.1, -6.2]]), { h: [H.floor, 1.95], bevel: 0.05, top: S.pit, edge: S.pit });
@@ -137,11 +139,11 @@ export async function buildBridges({ S }) {
 
   // --- the engraving, cut and gilt
   const top = H.bridges[1], cut = (text, cap, place, h, w) => engrave(up, S.cut, words(text, cap, place), h, w);
-  cut('PATEKPHILIPPE', 0.7, round(13.43, [1.5, 4.7, 7.55, 10.4, 13.7, 19.0, 22.3, 25.2, 27.9, 30.6, 32.9, 35.7, 39.0]), top, 0.12);
-  cut('GENEVE', 0.55, round(12.43, [10.35, 12.9, 15.4, 18.15, 20.35, 22.6]), top, 0.1);
-  cut('SWISS', 0.5, round(11.52, [12.2, 14.4, 16.6, 18.7, 21.1]), top, 0.095);
-  cut('29-535', 0.44, bend([2.59, -1.85], [3.56, -2.72], [4.35, -3.74], 6), top, 0.08);
-  cut(SERIAL, 0.54, bend([1.21, -2.12], [2.62, -3.42], [3.69, -4.94], 7), top, 0.09);
+  cut('PATEKPHILIPPE', 0.7, round(13.43, [1.5, 4.7, 7.55, 10.4, 13.7, 19.0, 22.3, 25.2, 27.9, 30.6, 32.9, 35.7, 39.0]), top, 0.135);
+  cut('GENEVE', 0.55, round(12.43, [10.35, 12.9, 15.4, 18.15, 20.35, 22.6]), top, 0.115);
+  cut('SWISS', 0.5, round(11.52, [12.2, 14.4, 16.6, 18.7, 21.1]), top, 0.105);
+  cut('29-535', 0.41, bend([2.59, -1.85], [3.56, -2.72], [4.35, -3.76], 6), top, 0.1);
+  cut(SERIAL, 0.49, bend([1.19, -2.14], [2.58, -3.4], [3.68, -4.93], 7), top, 0.115);
   cut('THIRTY-THREE 33 JEWELS', 0.4, bend([0.63, -7.56], [3.98, -8.39], [7.48, -9.0], 22), T, 0.085);
   cut('ADJUSTED TO HEAT COLD', 0.4, roundFoot(12.82, 16.3, 44.6, 21), T, 0.085);
   cut('ISOCHRONISM', 0.4, roundFoot(13.35, 22.8, 38.3, 11), T, 0.085);
