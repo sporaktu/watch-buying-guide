@@ -160,7 +160,7 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 /* In a corner of the watch's place, while the watch can still be turned. */
 .ld-small{--d:64px;left:auto;top:auto;right:28px;bottom:20px;transform:none}
 .ld-small p{left:auto;right:calc(100% + 12px);top:50%;transform:translateY(-50%);font-size:15px}
-@media (max-width:599.98px){.ld-small{--d:56px;right:20px}.ld-small p{display:none}}
+@media (max-width:599.98px),(max-height:499.98px){.ld-small{--d:56px;right:20px}.ld-small p{display:none}}
 /* With reduced motion nothing goes round: the sun and the moon take turns, slowly, in a dial that stands still. */
 .ld-calm .ld-second{display:none}
 .ld-calm .ld-window{background:var(--ld-night)}

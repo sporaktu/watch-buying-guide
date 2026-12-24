@@ -218,6 +218,9 @@ async function common(name, browser, options) {
     shot.on('request', (r) => asked.push(r.url()));
     await shot.goto(`${BASE}watch/${FIRST}/?full=1&shot=1`); await pause(1200); await go2(); await up(shot);
     say((await shot.evaluate(() => window.__dials.length)) === 0 && !asked.some((u) => /loading-dial/.test(u)), 'shooting mode never has it');
+    await shot.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer&shot=1`);
+    await shot.waitForFunction(() => document.querySelectorAll('.cmp-tile.up').length === 2, null, { timeout: 90000 });
+    say((await shot.evaluate(() => window.__dials.length)) === 0, 'shooting mode never has it in Compare either');
     await c2.close();
   }
   say(!errors.length, 'no errors on the page', errors.slice(0, 3).join(' | '));

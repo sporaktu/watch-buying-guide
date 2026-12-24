@@ -2134,7 +2134,7 @@ export async function mount(container, options = {}) {
     // On the wrist (kit/wrist.js), or off it again. to: true, false, or the wrist's size in mm. Resolves true once it is so.
     // silent: another view is about to be put, so no camera of its own.
     async function setWrist(to, stop, instant, silent) {
-      const mine = ++wristAsked, wait = to !== false && (!worn || (stop && (wrist.wants(stop) || wrist.cuts(stop)))) ? waitFor(/^hand/.test(stop) ? 'hand' : 'wrist') : null;
+      const mine = ++wristAsked, wait = to !== false && (!worn || (Object.prototype.hasOwnProperty.call(wrist.views, stop) && (wrist.wants(stop) || wrist.cuts(stop)))) ? waitFor(/^hand/.test(stop) ? 'hand' : 'wrist') : null;
       try { return await onWrist(mine, wait, to, stop, instant, silent); } finally { if (wait) wait.done(); }
     }
     async function onWrist(mine, wait, to, stop, instant, silent) {

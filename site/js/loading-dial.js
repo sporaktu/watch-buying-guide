@@ -12,6 +12,8 @@
 const LATE = 250, FADE = 180;   // ms: a shorter wait shows nothing; how long it takes to go. style.css has the first too
 const BUILT = { files: 45, parts: 55, ready: 60 };   // the minute the track reaches once the files are here, the parts are built, and the first picture can be drawn
 
+const SHOT = new URLSearchParams(location.search).get('shot') === '1';   // shooting mode: never in a picture of a watch, wherever it is asked for
+
 const spoke = (a, from, to) => { const s = Math.sin(a * Math.PI / 30), c = -Math.cos(a * Math.PI / 30); return [from, to].map((r, n) => `${n ? 'L' : 'M'}${(50 + r * s).toFixed(2)} ${(50 + r * c).toFixed(2)}`).join(''); };
 const path = (width, list) => `<path stroke-width="${width}" d="${list.join('')}"/>`;
 const minutes = [...Array(60).keys()], hours = [1, 2, 4, 5, 7, 8, 10, 11], svg = (cls, inside) => `<svg class="${cls}" viewBox="0 0 100 100" fill="none" stroke="currentColor">${inside}</svg>`;
@@ -72,6 +74,7 @@ export function loadingDial(host) {
     setTimeout(drop, FADE, was);
   }
   function start(words, { small = false, still = false } = {}) {
+    if (SHOT) return;
     const now = `${small ? 'small' : 'full'}${still ? ' still' : ''}`;
     if (!el || kind !== now) {
       const seen = !!el && performance.now() - since >= LATE;   // another kind takes the place of one in sight at once
