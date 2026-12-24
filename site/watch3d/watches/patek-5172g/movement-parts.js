@@ -72,7 +72,7 @@ const floor = (c, r, h) => { const g = new THREE.CircleGeometry(r, 28).toNonInde
 /** A slotted steel screw with a flat black-polished head and a bright bevel, its top at h, slot at deg. Stands in a sink(c, r). */
 export function screw(bag, S, c, r, h, deg = 0, { deep = 0.3, slot = 0.17 } = {}) {
   const s = kitScrew(c, r, h - deep, h, deg, { slot, bevel: Math.min(0.06, r * 0.12) });
-  bag.add(S.mirror, s.head).add(S.steel(deg), s.slot).add(S.dark, floor(c, r + 0.08, h - deep));
+  bag.add(S.mirror, s.head).add(S.steel(95), s.slot).add(S.dark, floor(c, r + 0.08, h - deep));
 }
 /** A steady pin: a small polished dome in its own polished ring. */
 export function pin(bag, S, c, r, h) {
@@ -93,7 +93,7 @@ export function gear(bag, S, spec, c = [0, 0], { top = S.gilt, edge = S.giltEdge
 }
 /**
  * Strokes engraved in a flat top and gilt: polylines [[u, v], ...] in mm. Each becomes a ribbon that lies on the metal; its normals lean into the cut from
- * both sides, so one flank takes the light and the other stays deep, as the maker's macros show. round: both ends rounded.
+ * both sides (a third number in a point is the width there), so one flank takes the light and the other stays deep, as the maker's macros show. round: both ends rounded.
  */
 export function engrave(bag, material, strokes, h, width = 0.1, lean = 0.75) {
   const P = [], N = [], across = [[-1, 0], [-0.8, lean], [-0.12, lean * 0.7], [0.12, -lean * 0.7], [0.8, -lean], [1, 0]];
@@ -106,12 +106,12 @@ export function engrave(bag, material, strokes, h, width = 0.1, lean = 0.75) {
       const a = i ? seg(i - 1) : shut ? seg(n - 2) : seg(0), b = i < n - 1 ? seg(i) : shut ? seg(0) : seg(n - 2);
       let t = [a[0] + b[0], a[1] + b[1]]; const q = Math.hypot(...t) || 1; t = [t[0] / q, t[1] / q];
       const k = Math.min(1.6, 1 / Math.max(0.5, t[0] * a[0] + t[1] * a[1])), m = [-t[1], t[0]];
-      return across.map(([x, w]) => { const z = 1 / Math.hypot(1, w); return [[p[0] + m[0] * x * k * width / 2, p[1] + m[1] * x * k * width / 2, h + 0.006], [m[0] * w * z, m[1] * w * z, z]]; });
+      const wide = p[2] || width; return across.map(([x, w]) => { const z = 1 / Math.hypot(1, w); return [[p[0] + m[0] * x * k * wide / 2, p[1] + m[1] * x * k * wide / 2, h + 0.006], [m[0] * w * z, m[1] * w * z, z]]; });
     });
     for (let i = 0; i + 1 < n; i++) for (let j = 0; j + 1 < across.length; j++) quad(rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]);
     if (!shut) for (const [i, sgn] of [[0, -1], [n - 1, 1]]) {
-      const t = i ? seg(n - 2) : seg(0), p = l[i], m = [-t[1], t[0]], K = 6, mid = [[p[0], p[1], h + 0.006], [0, 0, 1]];
-      const rim = Array.from({ length: K + 1 }, (_, j) => { const a = Math.PI * j / K, x = Math.cos(a), y = Math.sin(a) * sgn, d = [m[0] * x + t[0] * y, m[1] * x + t[1] * y], z = 1 / Math.hypot(1, lean); return [[p[0] + d[0] * width / 2, p[1] + d[1] * width / 2, h + 0.006], [-d[0] * lean * z, -d[1] * lean * z, z]]; });
+      const t = i ? seg(n - 2) : seg(0), p = l[i], width_ = p[2] || width, m = [-t[1], t[0]], K = 6, mid = [[p[0], p[1], h + 0.006], [0, 0, 1]];
+      const rim = Array.from({ length: K + 1 }, (_, j) => { const a = Math.PI * j / K, x = Math.cos(a), y = Math.sin(a) * sgn, d = [m[0] * x + t[0] * y, m[1] * x + t[1] * y], z = 1 / Math.hypot(1, lean); return [[p[0] + d[0] * width_ / 2, p[1] + d[1] * width_ / 2, h + 0.006], [-d[0] * lean * z, -d[1] * lean * z, z]]; });
       for (let j = 0; j < K; j++) for (const q of sgn > 0 ? [mid, rim[j + 1], rim[j]] : [mid, rim[j], rim[j + 1]]) { P.push(...q[0]); N.push(...q[1]); }
     }
   }

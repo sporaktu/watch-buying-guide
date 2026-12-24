@@ -6,6 +6,7 @@
 //   S.bevel     polished anglage, countersinks, pins     S.mirror   flat black-polished caps and screw heads
 //   S.gilt      wheels, grained round their own middle (kit centred())     S.giltEdge  their teeth and bevels     S.giltFlat(angle)  the gilt cocks
 //   S.cut       engraving, gilt          S.rose      chatons and the red gold springs     S.ruby     S.cream  the counter's wheel     S.pit  gilt recesses
+//   S.blast     the clamps that hold the calibre in the case
 //   S.dark      floors of slots and holes
 import * as THREE from '../../vendor/three.module.js';
 import { DEG } from '../../kit/geo.js';
@@ -63,6 +64,7 @@ export function makeCalibre(M) {
   S.cream = keep(K.grain({ ownCentre: true, color: 0xe9e1d2, roughness: 0.34, tone: 0.06 }), 'calibre counter wheel');
   S.ruby = keep(K.ruby.clone(), 'calibre ruby'); S.ruby.color.set(0x9a1250); S.ruby.emissive.set(0x7a1048);   // [R] (168, 60, 118) on the bare calibre
   S.pit = keep(new THREE.MeshPhysicalMaterial({ color: 0xb98a3c, metalness: 1, roughness: 0.5 }), 'calibre gilt recess');
+  S.blast = keep(new THREE.MeshPhysicalMaterial({ color: 0xb9babd, metalness: 1, roughness: 0.52 }), 'calibre blasted steel');
   S.dark = keep(new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.6 }), 'calibre shadow');
   S.dispose = () => { for (const m of own) m.dispose(); };
   return S;
