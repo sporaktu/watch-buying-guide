@@ -3,9 +3,11 @@
 // a second card, a version of a family in another size, the pick's own window, the keyboard, page scrolling by wheel and
 // by finger, pausing out of view, lost graphics, a file that fails, a redrawn list, and a pick with no power reserve.
 //
-//   node tools/picks-3d-check.mjs [--port N] [--site <dir>] [--shots <dir>] [desktop|tablet|phone|webkit ...]
+//   node tools/picks-3d-check.mjs [--port N] [--site <dir>] [--shots <dir>] [desktop|tablet|phone|webkit|every ...]
 //
-// All four parts by default. It serves site/ itself, with four test picks put first in data/picks.json as it is sent, so
+// `every` presses the button on each real pick that has a 3D watch and waits for that watch to show. SHARE=1/4 does the
+// first quarter of them. It is not one of the default parts.
+// All four other parts by default. It serves site/ itself, with five test picks put first in data/picks.json as it is sent, so
 // it needs nothing of the real picks. --shots also saves pictures and the measures there, of real picks (see REAL).
 // Needs Playwright, as tools/webkit-options-check.mjs does: WKPW is a folder that has it, WK the WebKit to run, CHROME the
 // Chromium. The webkit part is Playwright's WebKit with the iPhone 15 profile, not a real iPhone.
@@ -24,7 +26,7 @@ for (let i = 0; i < args.length; i++) {
   if (args[i] === '--port') port = Number(args[++i]);
   else if (args[i] === '--site') site = path.resolve(args[++i]);
   else if (args[i] === '--shots') shots = path.resolve(args[++i]);
-  else if (PARTS.includes(args[i])) parts.push(args[i]);
+  else if (PARTS.includes(args[i]) || args[i] === 'every') parts.push(args[i]);
   else { console.error('usage: node tools/picks-3d-check.mjs [--port N] [--site <dir>] [--shots <dir>] [desktop|tablet|phone|webkit ...]'); process.exit(2); }
 }
 if (!parts.length) parts.push(...PARTS);
@@ -45,7 +47,7 @@ function picks() {
   const quartz = test('t-quartz', { watch3d: 'tissot-prx-40-quartz', specs: { ...base.specs, battery: 'About 3 years' } });
   delete quartz.reserveH;
   d.picks.unshift(test('t-one', { watch3d: 'black-bay-58-gmt', model: 'one "&" only' }), test('t-two', { watch3d: 'formex-essence-39-white' }),
-    test('t-family', { watch3d: 'datejust-41-126300', watch3dRef: WIDER }), quartz);
+    test('t-family', { watch3d: 'datejust-41-126300', watch3dRef: WIDER }), quartz, test('t-money', { tier: 'nolimit', watch3d: 'patek-5172g' }));
   return JSON.stringify(d);
 }
 
@@ -182,6 +184,17 @@ async function common(name, context, touch) {
   await page.waitForTimeout(200);
   say(await page.locator(q).count() === 0 && await page.locator('#picks .card').count() > 0, 'and is not under 65+ hour reserve');
   say(!(await stage(page)), 'a filter that redraws the cards closes the live one');
+  await page.click('#pfilter [data-k="all"]');
+  await press(page, 't-quartz');
+  await is(page, photo('t-quartz'), 'is-3d');
+  say((await stage(page)).id === 'tissot-prx-40-quartz', 'a quartz card shows its watch', (await stage(page)).id);
+
+  say(await page.locator('#picks .card[data-key="t-money"]').count() === 0, 'a Money no object card is not in All');
+  await page.click('#pfilter [data-k="nolimit"]');
+  await page.waitForTimeout(200);
+  await press(page, 't-money');
+  await is(page, photo('t-money'), 'is-3d');
+  say((await stage(page)).id === 'patek-5172g', 'under Money no object it shows its watch', (await stage(page)).id);
   await page.click('#pfilter [data-k="all"]');
 
   // The graphics taken away: started again by itself twice, then the reason and the two buttons.
@@ -357,6 +370,28 @@ async function pictures(browser, name, options) {
   await context.close();
 }
 
+/** Each real pick with a 3D watch, reached by its own link: the button is there and brings that watch. */
+async function every(browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  const { page, errors } = await open(context);
+  console.log(`every: drawn by ${await renderer(page)}`);
+  const [n, of] = (process.env.SHARE || '1/1').split('/').map(Number);
+  const all = JSON.parse(picks()).picks.filter((p) => p.watch3d && !p.key.startsWith('t-'));
+  for (const p of all.slice(Math.floor((n - 1) * all.length / of), Math.floor(n * all.length / of))) {
+    try {
+      await page.goto(`${BASE}picks/?pick=${p.key}`);
+      await page.waitForSelector(btn(p.key), { timeout: 15000 });
+      await press(page, p.key);
+      await is(page, photo(p.key), 'is-3d');
+      const s = await stage(page);
+      const right = p.watch3dRef ? s.model === p.watch3dRef : s.id === p.watch3d;
+      ok(right, `every: ${p.key} shows ${p.watch3d}`, `${s.id} ${s.model || ''}`);
+    } catch (err) { ok(false, `every: ${p.key}`, String(err).split('\n')[0]); }
+  }
+  ok(errors.length === 0, 'every: nothing in the console', errors.slice(0, 3).join(' | '));
+  await context.close();
+}
+
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, TABLET = { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 async function part(name) {
   if (name === 'webkit') {
@@ -366,6 +401,7 @@ async function part(name) {
   }
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--headless=new', '--enable-gpu', '--enable-precise-memory-info'] });
   try {
+    if (name === 'every') { await every(browser); return; }
     if (name === 'desktop') await desktop(browser);
     if (name === 'tablet') await small(browser, 'tablet', 820, 1180, 2);
     if (name === 'phone') await small(browser, 'phone', 390, 844, 3);
