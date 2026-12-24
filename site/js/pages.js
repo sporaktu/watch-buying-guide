@@ -11,7 +11,7 @@ export const PAGES = [
   {id: 'guide', path: 'how-to-buy/', label: 'How to buy', title: 'How to buy a watch'},
   {id: 'picks', path: 'picks/', label: 'Picks', title: 'Standout picks'},
   {id: 'lab', path: 'common-complications/', label: 'Common complications', title: 'Common complications'},
-  {id: 'brands', path: 'brands/', label: 'Every brand', title: 'Every brand'},
+  {id: 'brands', path: 'brands/', label: 'Brands', title: 'Brands'},
   {id: 'map', path: 'map/', label: 'Brand map', title: 'Brand map: cost vs. desirability'},
   {id: 'hq', path: 'headquarters/', label: 'Headquarters', title: 'Brand headquarters on a world map'},
   {id: 'benchmarks', path: 'benchmarks/', label: 'Benchmarks', title: 'Benchmarks'},
