@@ -264,7 +264,7 @@ export function freeGroup(group, shared, own) {
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
  *        wrist: true, or the wrist's size in mm (130 to 230; 125 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
- *                stop to open at, 'wearer', 'far', 'above', 'side', 'hand' or 'handback'
+ *                stop to open at, 'wearer', 'far', 'above', 'side', 'cuff', 'hand' or 'handback'
  *        onWrist: called with { on, mm, stop, arm, skin, ring } when the reader goes in or out of that view, or changes any of them
  *        wristLook: { arm, skin, ring }, which arm (m or f), its skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left
  *                out, what this device last had
@@ -1121,7 +1121,7 @@ export async function mount(container, options = {}) {
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to just the watch' } },
-      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, shirt, wrist size, skin tone and wedding band', name: 'Wrist settings: arm, shirt, size, skin tone and wedding band', act: () => openArm(!armOpen) },
+      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, sleeve, cuff, skin tone, hair and wedding band', name: 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', act: () => openArm(!armOpen) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
       { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view' },
@@ -2153,8 +2153,8 @@ export async function mount(container, options = {}) {
       if (ready) toldWrist();
       return true;
     }
-    /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, ring, shirt, sleeve }, any of them. Kept until the wrist is asked for. */
-    function setWristLook(look) {
+    /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, hair, ring, shirt, cloth, cuff }, any of them. Kept until the wrist is asked for. */
+    function setWristLook(look, passing = false) {
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
       const was = wrist.look.arm, aim = wrist.views.far.target;
       if (!wrist.setLook(look)) return;
@@ -2164,7 +2164,7 @@ export async function mount(container, options = {}) {
         if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
         if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();
-        toldWrist();
+        if (!passing) toldWrist();      // a slider on its way
       };
       if (coming) coming.then(put); else put();
     }

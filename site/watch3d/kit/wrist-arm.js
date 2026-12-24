@@ -413,8 +413,8 @@ export function makeArm(form) {
 
   /** Hairs: fine and sparse, on the forearm, none on the hand. For each, its root and how it lies:
    *  { root: [x, y, z], way: [..], lift: [..], long }. */
-  function hairs(rand) {
-    const [count, long] = form.hairs;
+  function hairs(rand, more = 0) {
+    const [count, long] = form.hairs; if (more) return thicker(rand, more, long);
     const out = [];
     for (let i = 0; i < count; i++) {
       const x = -34 - rand() * 250, deg = (rand() + rand() - 1) * 125 + 12;
@@ -423,6 +423,17 @@ export function makeArm(form) {
       const a = 0.5 + 1.1 * (rand() + rand() - 1) * 0.6 + deg * 0.002, r = [0, n[2], -n[1]], way = [cos(a), r[1] * sin(a), r[2] * sin(a)];
       const root = [x, y, z]; bend([x, y, z], way); bend(root, n);
       out.push({ root, way, lift: n, long: (3.5 + rand() * 6) * long, bend: 0.2 + 0.5 * rand() });
+    }
+    return out;
+  }
+  /** What a hairier arm has besides: they lie as those do, but in locks that go one way, and grow sparse towards the wrist and the elbow. */
+  function thicker(rand, n, long) {
+    const out = [], turn = (x, d) => 0.30 * sin(x / 31 + d / 24) + 0.22 * sin(x / 13 - d / 15 + 2) + 0.12 * sin(x / 6 + d / 9);
+    while (out.length < n) {
+      const x = -23 - rand() * 285, deg = (rand() + rand() - 1) * 128 + 12; if (rand() > min(1, (-x - 14) / 42) * min(1, (312 + x) / 70)) continue;
+      const [y, z] = skinOut(x, deg), e = 0.4, f = [skinAt(x + e, y, z) - skinAt(x - e, y, z), skinAt(x, y + e, z) - skinAt(x, y - e, z), skinAt(x, y, z + e) - skinAt(x, y, z - e)], l = hypot(...f) || 1, up = f.map((q) => q / l);
+      const a = 0.5 + 0.34 * (rand() + rand() - 1) + deg * 0.002 + turn(x, deg), r = [0, up[2], -up[1]], way = [cos(a), r[1] * sin(a), r[2] * sin(a)], root = [x, y, z]; bend([x, y, z], way); bend(root, up);
+      out.push({ root, way, lift: up, long: (3.5 + rand() * 6) * long * min(1, 0.45 + (-x - 14) / 90), bend: 0.2 + 0.45 * rand() });
     }
     return out;
   }
