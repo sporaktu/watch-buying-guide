@@ -154,7 +154,16 @@ async function common(name, browser, options) {
   const look = (re) => () => page.evaluate((s) => { const b = [...document.querySelectorAll('.w3-wrist button')].find((e) => new RegExp(s).test(e.getAttribute('aria-label') || '') && e.getAttribute('aria-pressed') !== 'true'); b.click(); }, re);
   await worked(page, 'another scene', look('^Scene'), calm, /^Changing the view$/);
   await place(page, 'another arm', /\/kit\/wrist-woman\.js/, look('^Arm: Fem'), worn(['arm', 'f']));
-  await place(page, 'a sleeve', /\/kit\/wrist-(shirt|drape-\w+)\.js/, look('^Shirt: Suit'), calm);
+  await place(page, 'a sleeve', /\/kit\/wrist-(shirt|drape-\w+)\.js/, look('^Sleeve: Suit'), calm);
+  await worked(page, 'the cuff', look('^Cuff: Cov'), calm, /^Changing the view$/);
+  // The arm hair's slider: each step on the way is drawn at once, with no dial; letting go is a change like the others.
+  const slid = await page.evaluate(async () => {
+    window.__dials = []; const e = document.querySelector('.w3-wrist input[type="range"]'), frame = () => new Promise((r) => requestAnimationFrame(r)), way = [e.min, (+e.min + +e.max) / 2, e.max];
+    for (const v of way) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); await frame(); await frame(); }
+    const passing = window.__dials.length; e.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((r) => setTimeout(r, 800));
+    return { passing, hair: localStorage.getItem('wbm-wrist-hair'), max: e.max };
+  });
+  say(slid.passing === 0 && slid.hair === slid.max, 'the arm hair slider: no dial on its way, and it takes effect', JSON.stringify(slid));
   await context.close();
 
   // Compare: a dial in each watch's place, and one at rest where its turn has not come.
