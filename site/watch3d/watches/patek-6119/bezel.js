@@ -55,7 +55,7 @@ const SEEN = [
   'c3bbb7b5b6bbc3cad4d9dcd3b77c3116357baecfcdc8c5c6c5c5c6c6cbd0d6dadddfe1e4e4e4e2dbd6cdc2b19b86756b65646466491f314a6facd6e7f1f6f7f6f5f4f1ede8e0d7cd',
   'e7e2dcd4cbc4c1bdbababdc2cacfd2cbb68a3815206e78afbdbcbdbebebcb8bbbfc5cbd1d7dbe0e3e7e6e3e1ddd8d1c9baa58f7b6e6a6b68571c243a507eb6d7e6eef0f2f4f2eeeb',
 ];
-const DARKEST = 0.013;     // the owner's rule: no polished face goes black. Patek's darkest are at 0.006
+const DARKEST = 0.022;     // the owner's rule: no polished face goes black in the six views. Patek's darkest are at 0.006
 
 /** The points' gold. glow.x is the face's row in SEEN, glow.y what a corner deep in a groove keeps. */
 function facets(m, own) {
