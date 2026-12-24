@@ -76,6 +76,8 @@ Nothing else glows. No picture of either in the dark was found.
   shadow cannot darken polished metal. It is drawn for the stopwatch at zero and does not move with the levers.
 - The stripes are Patek's one-sided slope, drawn by a shader as one field over all bridges; pearling and grain are shaders too.
 - The crystals reflect far less than real sapphire, so dial and movement stay readable.
+- The brown alligator holds back the brightest reflections and nearly all of its shine at a glancing angle (`strap.js`): flat sides of the loops went as
+  white as metal under a studio lamp.
 - The movement, the back and the crown cast no shadows: the one lamp that casts them stands before the dial.
 - The clasp is folded for good. Between the calibre and the dial there is nothing.
 
@@ -101,7 +103,7 @@ Nothing else glows. No picture of either in the dark was found.
 - The upper pusher sits 0.15 mm too far out, the lugs' second groove is up to 0.1 mm off.
 - Sub-dial rings are up to 0.056 mm off: they stay on the hands' pivots, while the pictures put them a hair higher.
 - The 010's numeral rims lack the thin bright inner line, the 001's look a little flat in the display case.
-- The pale strip on the 010's first loop has hard edges. The pallets' fork reads faintly.
+- The pallets' fork reads faintly.
 
 ## Not done
 
@@ -109,13 +111,26 @@ Nothing else glows. No picture of either in the dark was found.
 
 ## Measures
 
-25 files of code, 3,224 lines. 962,075 triangles for the 001 and 981,555 for the 010 with shadows, 197 draw calls, 21 textures.
+25 files of code, 3,224 lines. 962,075 triangles for the 001 and 981,555 for the 010 with shadows, 197 draw calls, 166 geometries,
+15 textures as the shot tool counts them.
 **Over the 850,000 of the playbook, under its limit of 1,250,000, because of the calibre:** its 189,000 triangles are the point of this watch. Next
 largest: case 119,000, strap 141,000 to 155,000 (the thread).
 
 ## Checks run on the finished watch
 
-See the pull request for the final runs. Tools and logs are kept outside the repository.
+All on an NVIDIA RTX 5090, window 1440 by 900 at scale 2, clock 10:08:30, zone Asia/Tokyo, unless said otherwise. Tools and logs are kept outside the
+repository.
+
+- Strict six views (`tools/watch3d-shots.sh`): both versions by day and at night, the 001 also in the display case: exit 0, no warnings.
+- Close-ups in the display case: dial, crown, lug, pusher, whole calibre, bridges, balance, works, Seal, clasp, strap.
+- A real mouse on the running page: both pushers (14 checks: travel, hands, column wheel, clutch, block, stop, restart, zero) and three switches of
+  version each way with the same counts every time; the hands follow the machine's clock.
+- `tools/wrist-depth.mjs` at 160, 193 and 215 mm, both versions: deepest 0.26 mm (limit 0.29).
+- Dark polished faces: none under a brightness of 60 in the six views, in either light.
+- Calibre in node: nothing cuts into anything else in seven states of the stopwatch, but for wheels in mesh, tips on their columns and springs in their feet.
+- `checkDims()`, `checkCalibre()` and the strap's own check are empty, and each was seen to fail with a wrong figure.
+- Flat dial with and without WebGL on the software renderer: console clean. `tools/data.mjs --check` and `tools/embeds.mjs --check` pass.
+- GMT-Master II unchanged: 736,705 triangles, 253 draw calls.
 
 ## Not checked
 
