@@ -23,8 +23,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'serica-8315',
-  label: '3D model of a steel watch with a dark brown dial, white hands and a brown and ivory ceramic bezel, on a woven steel bracelet with polished clips. Drag to turn.',
-  hint: 'Drag to turn. Press or drag the bezel\'s toothed edge to turn it.',
+  label: '3D model of a steel watch with a dark brown dial, white hands and a brown and ivory ceramic bezel, on a woven steel bracelet with polished clips. Drag to rotate.',
+  hint: 'Drag to rotate. Click or drag the bezel\'s toothed edge to turn it.',
   caption: 'After the Serica Travel Chronometer, ref. 8315-2.',
 };
 

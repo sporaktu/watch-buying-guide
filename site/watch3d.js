@@ -47,12 +47,12 @@
   // back. The stage puts the code on the errors it can tell apart (err.code3d); reasonOf() works out the rest.
   const FAILED = 'The 3D watch could not be shown on this device';
   const WHY = {
-    W1: 'the browser would not start 3D graphics',
-    W2: 'the device took the 3D graphics away while the watch was being built, most likely for lack of memory',
+    W1: 'the browser wouldn’t start 3D graphics',
+    W2: 'the device shut down the 3D graphics while the watch was loading, most likely because it ran out of memory',
     W3: 'graphics memory ran out',
-    W4: 'the device took the 3D graphics away while the watch was showing, most likely for lack of memory',
-    W5: 'part of the watch could not be downloaded',
-    W6: 'something went wrong while the watch was being built',
+    W4: 'the device shut down the 3D graphics while the watch was showing, most likely because it ran out of memory',
+    W5: 'part of the watch didn’t download',
+    W6: 'something went wrong while the watch was loading',
     W7: 'something went wrong while the watch was showing',
     W8: 'the site was updated while this page was open',
   };
@@ -122,7 +122,7 @@
     const m = P.market(id, worn);
     cost.replaceChildren(main, ...(m ? [
       ...m.lines.map(l => bit('p', bit('span', l.name), ' ' + l.text, l.source && ', ', l.source && from(l.source, l.url), l.end)),
-      bit('p', bit('small', m.lines.length ? `Market prices are ${m.for ? `for ${m.for}. They are ` : ''}approximate, and they move.` : `Grey market and used: ${m.for}.`)),
+      bit('p', bit('small', m.lines.length ? `Market prices are ${m.for ? `for ${m.for}. They’re ` : ''}approximate, and they move.` : `Grey market and used: ${m.for}.`)),
     ] : []));
   }
   document.addEventListener('wbm-prices', () => {
@@ -378,9 +378,9 @@
     const title = w ? w.fullName : '3D watch';
     const text = w
       ? (w.lowQuality
-        ? 'Interactive 3D ' + w.name + '. ' + w.note
-        : 'Interactive 3D ' + w.name + ' — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.')
-      : "Interactive 3D watch on Gray's watch box.";
+        ? 'The ' + w.name + ' in 3D. ' + w.note
+        : 'The ' + w.name + ' in 3D. Turn it over, get close to the dial, case, crown, bezel and bracelet, or see the lume at night.')
+      : "A 3D watch on Gray's watch box.";
     return { title, text, url: location.origin + shareUrlOf(id) };
   };
   let openPop = null;
@@ -501,7 +501,7 @@
     caption();
     straps(); opts();
     writeReport();
-    if (!quiet) say(was ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
+    if (!quiet) say(was ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to rotate it, or choose a view.');
     run();
     // Back or Forward asked for another model while this one was being built.
     const late = refAsked && refAsked.id === handle.about.id && handle.options ? (handle.options.model(refAsked.ref) || { ref: handle.first }).ref : null;
@@ -684,8 +684,8 @@
     // In full screen the canvas stays (hiding it would leave full screen) with the last watch's picture under the label.
     if (handle) { handle.stop(); if (!handle.fullscreen) handle.canvas.hidden = true; }
     failRow.hidden = true; delete stage.dataset.watch3dFail;
-    stage.classList.add('loading'); wait.textContent = 'Building the watch';
-    if (!quiet) say('Building the 3D watch');
+    stage.classList.add('loading'); wait.textContent = 'Loading the watch';
+    if (!quiet) say('Loading the 3D watch');
     if (building) return;   // the stage is being made: open() runs again when it is
     if (!handle) { make(); return; }
     if (pending === want) return;
@@ -727,7 +727,7 @@
     const options = {
       watch: want,
       families: FAMILIES,
-      onSizing: on => { wait.textContent = on ? 'Building the watch' : ''; },
+      onSizing: on => { wait.textContent = on ? 'Loading the watch' : ''; },
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
       onWant: what => { wanted = what; if (on && handle && !pending) describe(); },   // the caption and the price follow the choice at once
@@ -757,7 +757,7 @@
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onLost: () => fail(Object.assign(new Error('The WebGL context was lost.'), { code3d: 'W4' })),
       onError: err => fail((e => Object.assign(e, { code3d: e.code3d || 'W7' }))(err instanceof Error ? err : new Error(String(err)))),   // the watch's own code threw while it was showing
-      onInteract: () => { act(); unturn(); view.value = ''; if (on) mark(); },   // the list reads Turned by hand, so any named view can be chosen again
+      onInteract: () => { act(); unturn(); view.value = ''; if (on) mark(); },   // the list reads Custom angle, so any named view can be chosen again
       onView: name => { act(); unturn(); view.value = name; if (on) mark(); },   // the reader reset the camera to this view
       onTurn: () => {   // the slow turn began: the list keeps naming the view it left, and choosing that view goes back to it
         if (!view.value) return;
@@ -793,7 +793,7 @@
       building = null; handle = h;
       h.canvas.classList.add('watch3d'); h.canvas.hidden = true;
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
-      // A camera from the address, if it is well formed, takes the place of the view; the list then reads Turned by hand.
+      // A camera from the address, if it is well formed, takes the place of the view; the list then reads Custom angle.
       if (camAsked && h.setCamera(camAsked, true)) view.value = ''; else if (!h.wrist) h.setView(view.value, true);
       if (h.wrist) { wristAsked = h.wrist.mm; wristLook = lookOfWrist(h.wrist); unturn(); view.value = ''; } else wristAsked = false;
       camAsked = null;
@@ -862,7 +862,7 @@
     } catch (err) {
       console.warn('The compare view could not be opened.', err);
       if (comparing === mine) { comparing = null; back(); }
-      say('The compare view could not be opened on this device.');
+      say('Compare couldn’t open on this device.');
     }
   }
   // Left the compare view: the single watch as it was, or, for a reader who came by a link, the first watch of the link.

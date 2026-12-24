@@ -28,8 +28,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'black-bay-58-gmt',
-  label: '3D model of a steel watch with a black and burgundy 24-hour bezel, a black dial and gilt snowflake hands, on a steel bracelet or a black rubber strap. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a click, or drag the edge round.',
+  label: '3D model of a steel GMT watch with a black and burgundy 24-hour bezel, a black dial and gilt snowflake hands, on a steel bracelet or a black rubber strap. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s toothed edge to turn it one step, or drag it around.',
   caption: 'After the Tudor Black Bay 58 GMT, ref. M7939G1A0NRU-0001.',
   // The kit's opening view looks through the loop at the wrist side of the closed clasp, beside the case at 3 o'clock.
   // This one, 13 degrees round and 14 up, keeps the clasp behind the head.

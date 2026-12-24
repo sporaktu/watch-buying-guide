@@ -32,13 +32,13 @@ import { solveStrap } from './band.js';
 
 export const about = {
   id: 'nomos-ludwig-38-enamel',
-  label: '3D model of a slim polished steel watch with a glossy white dial, black Roman numerals and lines, a small seconds dial at 6 and thin blue hands, on a brown leather strap. The line under it says which case back it has. Drag to turn.',
-  hint: 'Drag to turn. Scroll or pinch to come closer.',
+  label: '3D model of a slim polished steel watch with a glossy white dial, black Roman numerals and lines, small seconds at 6 and thin blue hands, on a brown leather strap. The caption below names the caseback. Drag to rotate.',
+  hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the NOMOS Glashütte Ludwig 38 enamel white.',
   options: {
     axes: [{ id: 'back', name: 'Case back', choices: [
-      { id: 'steel', name: 'Steel back', phrase: 'a closed steel back' },
-      { id: 'sapphire', name: 'Glass back', phrase: 'a glass back, with the movement in view' },
+      { id: 'steel', name: 'Steel back', phrase: 'a solid steel back' },
+      { id: 'sapphire', name: 'Display back', phrase: 'a display back, with the movement in view' },
     ] }],
     models: MODELS,
   },

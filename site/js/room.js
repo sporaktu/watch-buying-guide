@@ -376,10 +376,10 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;
     figures.replaceChildren(...(now.price ? [[now.price.kind, now.price.price], ...now.market.filter((m) => m.range).map((m) => [`${m.name}, about`, m.range])] : []).map(([a, b]) => make('div', '', make('dt', '', a), make('dd', '', b))));
     if (told) sources.replaceChildren(...now.sources());
-    put(more, told ? 'Only the prices' : short.matches || (now.configure && upright.matches && innerWidth < 600) ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
+    put(more, told ? 'Just the prices' : short.matches || (now.configure && upright.matches && innerWidth < 600) ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
     // the foot
     const w = c.wrist; main.hidden = !w && !now.flat;
-    if (w || now.flat) { const want = now.flat ? 'watch' : w.label; if (mainIcon.dataset.is !== want) { mainIcon.dataset.is = want; mainIcon.innerHTML = w && !now.flat ? w.icon : ''; mainIcon.hidden = !mainIcon.innerHTML; } put(mainWord, now.flat ? '3D watch' : w.label); main.title = w ? `${w.title} (${w.hint})` : 'Show a whole watch in 3D, to turn'; }
+    if (w || now.flat) { const want = now.flat ? 'watch' : w.label; if (mainIcon.dataset.is !== want) { mainIcon.dataset.is = want; mainIcon.innerHTML = w && !now.flat ? w.icon : ''; mainIcon.hidden = !mainIcon.innerHTML; } put(mainWord, now.flat ? '3D watch' : w.label); main.title = w ? `${w.title} (${w.hint})` : 'Show a whole watch in 3D'; }
     const stop = stopNow(); put(viewNow, now.worn ? (STOPS.find((x) => x[0] === stop) || STOPS[0])[1] : view.selectedOptions[0] ? view.selectedOptions[0].textContent : '');
     for (const b of stops.children) b.setAttribute('aria-pressed', String(b.dataset.stop === stop));
     const arm = c['wrist-set']; if (arm) { put(parts['wrist-set'], arm.label); parts['wrist-set'].title = arm.title; parts['wrist-set'].setAttribute('aria-expanded', String(arm.open)); }

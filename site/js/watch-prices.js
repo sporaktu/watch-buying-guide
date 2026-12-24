@@ -104,8 +104,8 @@ export function makePrices(list) {
       const e = entry(id, worn);
       if (!e) return null;
       const how = e.by && `${BY[e.by][0]} ${month(e.date)}`;
-      const about = !e.state ? `${COIN[e.currency] ? `List price in ${COIN[e.currency]}, with no dollar price found;` : 'US list price,'} ${how}`
-        : e.state === 'unknown' ? `Looked for in ${month(e.date)}` : e.state === 'request' ? `The maker shows no price, ${how}` : e.amount ? `Last US list price, ${how}` : `No longer made, ${how}`;
+      const about = !e.state ? `${COIN[e.currency] ? `List price in ${COIN[e.currency]}, no dollar price found,` : 'US list price,'} ${how}`
+        : e.state === 'unknown' ? `Last checked ${month(e.date)}` : e.state === 'request' ? `The maker shows no price, ${how}` : e.amount ? `Last US list price, ${how}` : `No longer made, ${how}`;
       const can = choices(ids), from = can && price(ids);
       const kind = e.state ? 'List price' : e.by === 'dealer' ? 'Dealer’s price' : e.by === 'press' ? 'Press report' : COIN[e.currency] ? 'List price' : 'US list price';
       return { price: shortWords(e), kind, about, source: e.source || '', url: e.url || '', note: e.note || '', more: can ? `Customizable: ${can}${/^from/.test(from) ? `, ${from}` : ''}.` : '' };

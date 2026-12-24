@@ -15,8 +15,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'serica-6190-commando',
-  label: '3D model of a steel field watch with a gloss black dial, cream luminous numerals from 1 to 12, an arrow hour hand, a flat brushed bezel and a steel ladder bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel field watch with a gloss black dial, cream lumed numerals from 1 to 12, an arrow hour hand, a flat brushed bezel and a steel ladder bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Serica 6190 Commando Field Chronometer.',
 };
 

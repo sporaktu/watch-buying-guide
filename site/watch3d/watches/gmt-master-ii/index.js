@@ -9,8 +9,8 @@ import { METALS, axes, crownSide, models } from './models.js';
 
 export const about = {
   id: 'gmt-master-ii',
-  label: '3D model of a watch with a 24-hour bezel in two colours, a magnified date and a metal bracelet. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a click, or drag the edge round.',
+  label: '3D model of a GMT watch with a two-tone 24-hour bezel, a magnified date and a metal bracelet. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s toothed edge to turn it one step, or drag it around.',
   caption: 'After the Rolex GMT-Master II, ref. 126710BLRO.',
   options: { axes, models },
 };

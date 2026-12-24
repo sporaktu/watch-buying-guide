@@ -22,8 +22,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'oris-pointer-date-473',
-  label: '3D model of a steel Oris Big Crown Pointer Date with a lagoon blue dial, a red-tipped date hand, a steel bracelet and a glass back. Drag to turn.',
-  hint: 'Drag to turn. The back is glass.',
+  label: '3D model of a steel Oris Big Crown Pointer Date with a lagoon blue dial, a red-tipped date hand, a steel bracelet and a display caseback. Drag to rotate.',
+  hint: 'Drag to rotate. Flip it over for the display caseback.',
   caption: 'After the Oris Big Crown Pointer Date Calibre 473, ref. 01 473 7786 4065.',
   straps: [{ id: 'steel', name: 'Steel bracelet' }, { id: 'leather', name: 'Brown deer leather' }],
 };

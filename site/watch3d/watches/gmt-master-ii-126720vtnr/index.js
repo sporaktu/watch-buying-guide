@@ -47,8 +47,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'gmt-master-ii-126720vtnr',
-  label: '3D model of a left-handed steel GMT watch with a black dial, 9 o\'clock crown and date under a Cyclops lens, green-and-black 24-hour bezel, green GMT hand and Oyster bracelet. Drag to turn; click the bezel to rotate it.',
-  hint: 'Drag to turn. Click the bezel to rotate it one hour.',
+  label: '3D model of a left-handed steel GMT watch with a black dial, 9 o\'clock crown and date under a Cyclops lens, green-and-black 24-hour bezel, green GMT hand and Oyster bracelet. Drag to rotate. Click the bezel to turn it.',
+  hint: 'Drag to rotate. Click the bezel to turn it one hour.',
   caption: 'After the Rolex GMT-Master II, ref. 126720VTNR.',
   // Override hero and side views so the signature 9 o'clock (-X) crown, crown guards and Cyclops face the viewer,
   // with hero distance 184 mm giving clean breathing room around the 48 mm head and Oyster bracelet loop.

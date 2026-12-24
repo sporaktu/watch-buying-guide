@@ -9,8 +9,8 @@ import { checkDims } from './dims.js';
 
 export const about = {
   id: 'datejust-126233',
-  label: '3D model of a two-tone steel and yellow gold watch with a champagne dial set with diamond hour markers, a fluted gold bezel and a five-row Jubilee bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a two-tone steel and yellow gold watch with a champagne dial, diamond hour markers, a fluted gold bezel and a five-link Jubilee bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Rolex Datejust 36, ref. 126233-0017.',
 };
 

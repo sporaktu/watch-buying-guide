@@ -16,7 +16,7 @@ export const axes = [
     { id: 'beige', name: 'Beige', swatch: '#dec58f' },
     { id: 'lavender', name: 'Lavender', swatch: '#b0b9de' },
     { id: 'candy-pink', name: 'Candy pink', swatch: '#ecd3e0' },
-    { id: 'mosaic', name: 'Multicoloured letters', swatch: '#c98a4b', phrase: 'multicoloured dial of the letters of ROLEX' },
+    { id: 'mosaic', name: 'Multicolor letters', swatch: '#c98a4b', phrase: 'multicolor dial of the letters of ROLEX' },
     { id: 'slate', name: 'Slate, 100 years', swatch: '#6f6f6f', phrase: 'slate dial with green lettering' },
   ] },
 ];

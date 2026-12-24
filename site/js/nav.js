@@ -293,7 +293,7 @@ export function start(){
   const cancel = el('button', 'rail-cancel', 'Cancel'); cancel.type = 'button';
   find.append(rq, key, cancel);
   const res = el('div', 'rail-res'); res.id = 'railRes'; res.hidden = true;
-  const hint = el('p', 'rail-hint', 'Search the guide, the picks, the working models, every brand and their main models. Close is good enough: “blk bay” finds the Black Bay.');
+  const hint = el('p', 'rail-hint', 'Search the guide, the picks, the working models, and every brand and its main models. Spelling doesn’t have to be exact. “blk bay” finds the Black Bay.');
   const said = el('p', 'vh'); said.setAttribute('role', 'status');
 
   // Text from..to with the matched letters marked.

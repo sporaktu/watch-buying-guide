@@ -95,7 +95,7 @@ export async function openCompare(page) {
   // ---- The bars ------------------------------------------------------------------------------------------------------
   const modes = choice('How the watches are shown', [['side', 'Side by side'], ['overlay', 'Overlay']], setMode);
   const link = choice('How they turn', [['on', 'Linked'], ['off', 'Free']], (l) => setLinked(l === 'on'));
-  link.el.title = 'Linked: turning or zooming one moves them all. Free: each by itself (L)';
+  link.el.title = 'Linked moves them all together. Free moves each one on its own (L)';
   const add = button('cmp-add', 'Add a watch', () => openList(!list.shown));
   const bandBtn = button('cmp-band', 'Hide bracelets', () => { bench.bands = !bench.bands; sync(); });
   const nightBtn = button('cmp-lb', 'Night view (N)', () => setNight(!bench.night), icon(MOON, SOLID), 'Night');
@@ -109,7 +109,7 @@ export async function openCompare(page) {
   const views = choice('View', Object.entries(VIEW_NAMES), (n) => setView(n)); views.el.classList.add('cmp-views');
   const turnBtn = button('cmp-lb', 'Turn slowly (space)', () => turn(!bench.touched?.turning), icon(PLAY, SOLID), 'Turn');
   const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', () => setView(viewNow() || 'hero'), '↺', 'Reset'), turnBtn);
-  const match = button('cmp-match', 'Zoomed differently. Match', matchZoom);
+  const match = button('cmp-match', 'Match the zoom', matchZoom);
   const foot = el('div', 'cmp-foot', views.el, zoomers, match);
 
   // The overlay's panel: what holds for all, then a row for each watch.
@@ -179,7 +179,7 @@ export async function openCompare(page) {
     const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), t.wear, turnOne, dropT), ring, wait, bar);
     tile.tabIndex = 0; tile.setAttribute('role', 'group');
     const eye = button('cmp-eye', 'Show', () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
-    const style = choice('How it is drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
+    const style = choice('How it’s drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
     const range = el('input'); range.type = 'range'; range.min = 5; range.max = 100;
     const pct = el('output');
     range.addEventListener('input', () => { seat.opacity = range.value / 100; pct.textContent = `${range.value}%`; bench.poke(); });
@@ -194,7 +194,7 @@ export async function openCompare(page) {
     if (!p) return;
     for (const h of [p.t, p.r]) { h.title.textContent = name; h.size.textContent = sizeWords(seat.id); }
     const label = (node, text) => { node.setAttribute('aria-label', text); if (node.title) node.title = text; };
-    label(p.tile, `${name}. Drag or use the arrow keys to turn it.`); label(p.turnOne, `Turn the ${name} slowly`);
+    label(p.tile, `${name}. Drag or use the arrow keys to rotate it.`); label(p.turnOne, `Turn the ${name} slowly`);
     for (const d of p.drops) label(d, `Remove the ${name}`);
     label(p.style.el, `How the ${name} is drawn`); label(p.range, `Opacity of the ${name}`);
   }
@@ -233,7 +233,7 @@ export async function openCompare(page) {
     p.tile.classList.add('up');
   }
   function addWatch(id, choiceAsked) {
-    if (bench.seats.length >= most) { say(`This screen holds ${most} watches.`); return null; }
+    if (bench.seats.length >= most) { say(`This screen fits ${most} watches.`); return null; }
     const again = bench.seats.some(s => s.id === id);
     const seat = bench.addSeat({ id, ref: choiceAsked, strap: choiceAsked });
     seat.asked = choiceAsked || null;
@@ -246,9 +246,9 @@ export async function openCompare(page) {
     cost(seat);
     openList(false);
     layout(); sync(); refocus(add);
-    say(`Building the ${page.nameOf(id)}`);
+    say(`Loading the ${page.nameOf(id)}`);
     // After the frame that shows the empty tile: a build can hold the page up for a second.
-    const ready = new Promise(r => setTimeout(r, 60)).then(() => { p.wait.textContent = 'Building the watch'; return bench.build(seat); });
+    const ready = new Promise(r => setTimeout(r, 60)).then(() => { p.wait.textContent = 'Loading the watch'; return bench.build(seat); });
     ready.then((ok) => {
       if (!ok || closed) return;
       dressed(seat); sync();
@@ -258,7 +258,7 @@ export async function openCompare(page) {
     return seat;
   }
   /** A watch that did not build, or stopped: its tile goes, and the reader is told. */
-  function lost(seat) { bench.remove(seat); gone(seat); say(`The ${page.nameOf(seat.id)} could not be shown.`); note(`The ${page.nameOf(seat.id)} could not be shown.`); }
+  function lost(seat) { bench.remove(seat); gone(seat); say(`The ${page.nameOf(seat.id)} couldn’t be shown.`); note(`The ${page.nameOf(seat.id)} couldn’t be shown.`); }
   function gone(seat) {
     const p = ui.get(seat);
     if (!p) return;
@@ -311,7 +311,7 @@ export async function openCompare(page) {
   const moving = () => (bench.linked || bench.mode === 'overlay' ? bench.seats : [bench.touched]).filter(Boolean);
   const viewed = (name) => { for (const s of moving()) s.view = name; };
   const viewNow = () => bench.touched?.view ?? 'hero';
-  function setLinked(on) { const v = viewNow(); bench.link(on); if (on) viewed(v); sync(); say(on ? 'Linked: they turn together.' : 'Free: each turns by itself.'); }
+  function setLinked(on) { const v = viewNow(); bench.link(on); if (on) viewed(v); sync(); say(on ? 'Linked. They turn together.' : 'Free. Each turns on its own.'); }
   function setNight(on) { bench.setNight(on); sync(); }
   function setView(name) { const s = bench.touched; if (s) { viewed(name); bench.setTurning(s, false); bench.fly(s, name); } sync(); }
   function turn(on) { if (bench.touched) bench.setTurning(bench.touched, on); if (on) viewed(''); sync(); }
@@ -367,7 +367,7 @@ export async function openCompare(page) {
     side.hidden = !over; link.el.hidden = over; link.set(bench.linked ? 'on' : 'off');
     bandBtn.textContent = bench.bands ? 'Hide bracelets' : 'Show bracelets';
     press(nightBtn, bench.night);
-    add.disabled = n >= most; add.title = n >= most ? `This screen holds ${most} watches` : '';
+    add.disabled = n >= most; add.title = n >= most ? `This screen fits ${most} watches` : '';
     const going = !!bench.touched?.turning;
     turnFace(turnBtn, going);
     for (const s of bench.seats) {
@@ -491,7 +491,7 @@ export async function openCompare(page) {
       classic: page.classic, glare: page.glare, night: ask.night, time: page.time, date: page.date, reducedMotion: page.reducedMotion,
       families: page.families, onSizing: sizing,
       onError: (seat, err) => { console.error('A watch stopped: its code threw.', err); gone(seat); note(`The ${page.nameOf(seat.id)} stopped.`); },
-      onLost: () => { stepDown(pickQuality().id); note('The device took the 3D graphics away, most likely for lack of memory (W4). Leave the comparison and open it again.'); },
+      onLost: () => { stepDown(pickQuality().id); note('The device shut down the 3D graphics, most likely because it ran out of memory (W4). Close the comparison and open it again.'); },
       onFrame: measures,
     });
   } catch (err) { close(); throw err; }
@@ -501,7 +501,7 @@ export async function openCompare(page) {
   document.addEventListener('visibilitychange', run); document.addEventListener('fullscreenchange', syncFull);
   syncFull(); run();
   for (const x of ask.items.slice(0, most)) addWatch(x.id, x.choice);
-  if (ask.items.length > most) note(`This screen holds ${most} watches: the first ${most} are shown.`);
+  if (ask.items.length > most) note(`This screen fits ${most} watches, so you’re seeing the first ${most}.`);
   begun = true;
   for (const x of bench.seats) bench.fly(x, x.view, true);   // each, as they may be free
   if (page.adding) openList(true); else root.focus({ preventScroll: true });

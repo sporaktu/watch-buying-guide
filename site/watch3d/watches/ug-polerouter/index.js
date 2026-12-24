@@ -26,8 +26,8 @@ import { makeRooms } from './rooms.js';
 
 export const about = {
   id: 'ug-polerouter',
-  label: '3D model of a steel watch with a blue dial crossed by two fine lines, a ribbed steel ring with bar markers, a date at 3 and a four-row steel bracelet. Drag to turn.',
-  hint: 'Drag to turn. Scroll or pinch to come closer.',
+  label: '3D model of a steel watch with a blue dial crossed by two fine lines, a ribbed steel ring with baton markers, a date at 3 and a four-link steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the Universal Genève Polerouter Date, ref. UGPO002.',
 };
 

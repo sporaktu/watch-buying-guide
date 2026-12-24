@@ -9,8 +9,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'ranger-79950',
-  label: '3D model of a satin steel field watch with 3, 6, 9 and 12 in large numerals and arrow-shaped hands, on a three-row steel bracelet or a green fabric strap. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a satin steel field watch with large 3, 6, 9 and 12 numerals and arrow-shaped hands, on a three-link steel bracelet or a green fabric strap. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Tudor Ranger 39 mm, ref. 79950.',
   options: { axes, models },
 };

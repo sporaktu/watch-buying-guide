@@ -6,8 +6,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'explorer',
-  label: '3D model of a watch in steel, or in steel and gold, with a black dial, large 3, 6 and 9 numerals and a three-row metal bracelet. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a watch in steel, or in steel and gold, with a black dial, large 3, 6 and 9 numerals and a three-link metal bracelet. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Rolex Explorer, ref. 124270.',
   options: { axes, models },
 };

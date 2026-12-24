@@ -7,8 +7,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'datejust-36-126233',
-  label: '3D model of a watch in steel, or in steel and gold, with a magnified date at 3 and a metal bracelet. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn. Scroll or pinch to come closer.',
+  label: '3D model of a watch in steel, or in steel and gold, with a magnified date at 3 and a metal bracelet. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the Rolex Datejust 36, ref. 126233.',
   options: { axes, models },
 };

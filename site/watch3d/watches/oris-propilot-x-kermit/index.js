@@ -27,8 +27,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'oris-propilot-x-kermit',
-  label: '3D model of a brushed titanium watch with a bright green dial, white bar markers, a date at 6 o\'clock, a toothed bezel and a titanium bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a brushed titanium watch with a bright green dial, white baton markers, a date at 6 o\'clock, a toothed bezel and a titanium bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Oris ProPilot X Kermit Edition, ref. 01 400 7778 7157-Set.',
 };
 

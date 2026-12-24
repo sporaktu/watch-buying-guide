@@ -30,8 +30,8 @@ import { makeFinish, strapFinish } from './finish.js';
 export const about = {
   id: 'farer-pembroke-iii',
   name: 'Farer Pembroke III',
-  label: '3D model of a steel field watch with an ivory dial, navy numerals and a red-tipped pointer date, on a navy sailcloth strap. Drag to turn.',
-  hint: 'Drag to turn. The red A points to today\'s date on the outer ring.',
+  label: '3D model of a steel field watch with an ivory dial, navy numerals and a red-tipped pointer date, on a navy sailcloth strap. Drag to rotate.',
+  hint: 'Drag to rotate. The red A points to today\'s date on the outer ring.',
   caption: 'After the Farer Pembroke III, Field Watch Series III, 40 mm.',
   // The straps it can wear, its own first: every Pembroke III ships on the navy sailcloth, with a second of the
   // buyer's choice; the tan St. Venere leather is the one built here.

@@ -12,7 +12,7 @@ export const PAGES = [
   {id: 'picks', path: 'picks/', label: 'Picks', title: 'Standout picks'},
   {id: 'lab', path: 'try-them-out/', label: 'Try them out', title: 'Try them out'},
   {id: 'brands', path: 'brands/', label: 'Every brand', title: 'Every brand'},
-  {id: 'map', path: 'map/', label: 'Brand map', title: 'Brand Map — Cost vs Desirability'},
+  {id: 'map', path: 'map/', label: 'Brand map', title: 'Brand map: cost vs. desirability'},
   {id: 'benchmarks', path: 'benchmarks/', label: 'Benchmarks', title: 'Benchmarks'},
 ];
 export const pathOf = id => PAGES.find(p => p.id === id).path;

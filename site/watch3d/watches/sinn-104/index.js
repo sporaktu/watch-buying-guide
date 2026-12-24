@@ -26,8 +26,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'sinn-104',
-  label: '3D model of a polished steel pilot\'s watch with a white dial, black syringe hands, day and date, a black countdown bezel and an H-link steel bracelet. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a click, or drag the edge round.',
+  label: '3D model of a polished steel pilot\'s watch with a white dial, black syringe hands, day and date, a black countdown bezel and an H-link steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s toothed edge to turn it one step, or drag it around.',
   caption: 'After the Sinn 104 St Sa I W on the H-link quick-adjust bracelet.',
 };
 

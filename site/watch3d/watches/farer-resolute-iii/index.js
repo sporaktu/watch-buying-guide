@@ -25,13 +25,13 @@ import { makeFinish, leatherFinish } from './finish.js';
 export const about = {
   id: 'farer-resolute-iii',
   name: 'Farer Resolute III',
-  label: '3D model of a steel watch with a gloss white dial, twelve black numerals on ice-blue lume blocks, an orange seconds hand and a bronze-capped crown, on a leather strap with a steel pin buckle. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel watch with a gloss white dial, twelve black numerals on ice-blue lume blocks, an orange seconds hand and a bronze-capped crown, on a leather strap with a steel pin buckle. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Farer Resolute III.',
   // Four of the straps Farer sells it on, the one in its own pictures first.
   straps: [
     { id: 'petrol', name: 'Petrol granolo leather' }, { id: 'black', name: 'Black granolo leather' },
-    { id: 'grey', name: 'Grey suede' }, { id: 'suede', name: 'Brown suede' },
+    { id: 'grey', name: 'Gray suede' }, { id: 'suede', name: 'Brown suede' },
   ],
 };
 

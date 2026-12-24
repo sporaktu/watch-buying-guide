@@ -33,8 +33,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'casio-a1000d',
-  label: '3D model of a Casio Vintage A1000D-7: a polished and brushed steel digital watch with cut corners, a white mother-of-pearl face round a grey display showing the day, date and time in black digits, three small buttons, and a three-row steel bracelet. Drag to turn.',
-  hint: 'Drag to turn. Press the buttons: light at top left, mode at bottom left, start and stop at bottom right.',
+  label: '3D model of a Casio Vintage A1000D-7, a polished and brushed steel digital watch with cut corners, a white mother-of-pearl face around a gray display with the day, date and time in black digits, three small buttons and a three-link steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Click the buttons: light at top left, mode at bottom left, start and stop at bottom right.',
   caption: 'After the Casio Vintage A1000D-7.',
   views: { back: { dir: [0.6, 0.1, -0.79], dist: 180, target: [0, 0, -21] } },   // the kit's cuts the clasp off at the picture's edge
 };

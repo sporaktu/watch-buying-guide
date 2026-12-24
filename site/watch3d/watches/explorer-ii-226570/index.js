@@ -31,8 +31,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'explorer-ii-226570',
-  label: '3D model of a steel watch with a white or a black dial, framed markers, an orange 24-hour hand, a fixed steel 24-hour bezel and a three-row steel bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel GMT watch with a white or black dial, framed markers, an orange 24-hour hand, a fixed steel 24-hour bezel and a three-link steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Rolex Explorer II, ref. 226570.',
   options: { axes, models },
 };

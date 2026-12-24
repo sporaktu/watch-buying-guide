@@ -36,8 +36,8 @@ import { makeRoom } from './room.js';
 export const about = {
   id: 'alpine-eagle-41',
   name: 'Chopard Alpine Eagle 41',
-  label: '3D model of a Chopard Alpine Eagle 41 in Lucent Steel on its integrated bracelet: a blue dial stamped with rays like an eagle\'s iris, Roman numerals at the quarters, a date between 4 and 5, a round bezel with eight screws, and hands showing the current time',
-  hint: 'Drag to turn the watch. Turn it over to see the movement, and press the back to swing its rotor.',
+  label: '3D model of a Chopard Alpine Eagle 41 in Lucent Steel on its integrated bracelet, with a blue dial stamped with rays like an eagle\'s iris, Roman numerals at the quarters, a date between 4 and 5, a round bezel with eight screws, and hands showing the current time',
+  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
   caption: 'Chopard Alpine Eagle 41, in 3D',
 };
 

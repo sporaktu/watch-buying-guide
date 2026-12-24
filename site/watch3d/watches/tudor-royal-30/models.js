@@ -10,9 +10,9 @@ export const axes = [
     { id: 'diamonds', name: 'Diamonds', phrase: 'diamond-set bezel' },
   ] },
   { id: 'dial', name: 'Dial', choices: [
-    { id: 'silver-sticks', name: 'Silver', group: 'Bars', swatch: '#cfcdc9', phrase: 'silver dial with bars' },
-    { id: 'salmon-sticks', name: 'Salmon', group: 'Bars', swatch: '#c9a797', phrase: 'salmon dial with bars' },
-    { id: 'ivory-sticks', name: 'Ivory', group: 'Bars', swatch: '#d3c3ae', phrase: 'ivory dial with bars' },
+    { id: 'silver-sticks', name: 'Silver', group: 'Batons', swatch: '#cfcdc9', phrase: 'silver dial with batons' },
+    { id: 'salmon-sticks', name: 'Salmon', group: 'Batons', swatch: '#c9a797', phrase: 'salmon dial with batons' },
+    { id: 'ivory-sticks', name: 'Ivory', group: 'Batons', swatch: '#d3c3ae', phrase: 'ivory dial with batons' },
     { id: 'light-blue-roman', name: 'Light blue', group: 'Roman numerals', swatch: '#a3bcd3', phrase: 'light blue dial with Roman numerals' },
     { id: 'blue-roman-diamonds', name: 'Blue', group: 'Roman numerals and diamonds', swatch: '#1c4166', phrase: 'blue dial with Roman numerals and diamonds' },
     { id: 'brown-roman-diamonds', name: 'Chocolate brown', group: 'Roman numerals and diamonds', swatch: '#573d33', phrase: 'chocolate brown dial with Roman numerals and diamonds' },

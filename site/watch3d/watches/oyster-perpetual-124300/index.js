@@ -39,8 +39,8 @@ import { applyLumeTag } from './finish.js';
 
 export const about = {
   id: 'oyster-perpetual-124300',
-  label: '3D model of a steel wristwatch with a glossy green lacquer dial, double batons at 3, 6 and 9, smooth domed bezel and all-brushed three-row Oyster bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel watch with a glossy green lacquer dial, double batons at 3, 6 and 9, a smooth domed bezel and an all-brushed three-link Oyster bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Rolex Oyster Perpetual 41, ref. 124300-0005.',
 };
 

@@ -37,8 +37,8 @@ import { MODELS, axes, models } from './models.js';
 
 export const about = {
   id: 'tissot-prx-40-quartz',
-  label: '3D model of a steel Tissot PRX 40 mm quartz watch with a flat brushed case that runs into its steel bracelet, a round polished bezel, a dark blue sunray dial with slim lit markers and a date at 3, and hands showing the current time. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel Tissot PRX 40mm quartz watch with a flat brushed case, an integrated steel bracelet, a round polished bezel, a dark blue sunray dial with slim lumed markers, a date at 3, and hands showing the current time. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Tissot PRX 40 mm quartz, ref. T137.410.11.041.00.',
   options: { axes, models },   // the five dials sold on this case and bracelet: models.js
   views: {   // the whole watch in the frame: the kit's own hero and back cameras cut the bracelet's end

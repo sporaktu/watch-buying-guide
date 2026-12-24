@@ -8,14 +8,14 @@ import { LARGE, COMPASS } from './large.js';
 // G101 come with a solid case back", anordain.com, FAQs).
 const axes = [{ id: 'movement', name: 'Movement', choices: [
   { id: 'sw210', name: 'SW210, solid back', phrase: 'hand-wound Sellita SW210 with a solid steel back' },
-  { id: 'a1', name: 'A1, glass back', phrase: "A1, anOrdain's decorated G101, under a glass back" },
+  { id: 'a1', name: 'A1, display back', phrase: 'A1, anOrdain\'s decorated G101, with a display back' },
 ] }];
 const models = [{ ref: 'SW210', movement: 'sw210', glass: false }, { ref: 'A1', movement: 'a1', glass: true }];
 
 export const about = {
   id: 'anordain-model-1-plum-fume',
-  label: '3D model of a polished steel watch with a translucent plum enamel dial that darkens to its edge, gold numerals and straw-coloured steel hands, on a black cordovan strap. The line under it says which movement it has. Drag to turn.',
-  hint: 'Drag to turn. Scroll or pinch to come closer.',
+  label: '3D model of a polished steel watch with a translucent plum enamel dial that darkens toward the edge, gold numerals and straw-colored steel hands, on a black cordovan strap. The caption below names the movement. Drag to rotate.',
+  hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the anOrdain Model 1 Plum Fum\u00e9, 41 mm.',
   options: { axes, models },
 };

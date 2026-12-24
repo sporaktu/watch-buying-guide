@@ -20,7 +20,7 @@
 // Meanwhile it records what a console would show: console errors and warnings (the page's own and the browser's, such
 // as a failed load), uncaught page errors, and failed requests (no response, or a status of 400 or more). It also reads
 // the WebGL renderer string from the watch's own context (no second context is made), the time zone, the window's
-// size and pixel ratio. A page address with cam= must leave the view chooser on Turned by hand (the camera was placed),
+// size and pixel ratio. A page address with cam= must leave the view chooser on Custom angle (the camera was placed),
 // or the run fails.
 //
 // Writes <png> only when the watch was on screen, and <json> always:

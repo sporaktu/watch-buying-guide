@@ -39,8 +39,8 @@ import { makeSteel } from './steel.js';
 
 export const about = {
   id: 'black-bay-one-41',
-  label: '3D model of a watch in steel, or in steel and yellow gold, with a sunray dial, triangle, dot and bar markers, a snowflake hour hand and a smooth polished bezel, on a five-row bracelet. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a watch in steel, or in steel and yellow gold, with a sunray dial, triangle, dot and baton markers, a snowflake hour hand and a smooth polished bezel, on a five-link bracelet. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Tudor Black Bay One 41 mm, ref. M79680-0002, blue dial.',
   options: { axes, models },
 };

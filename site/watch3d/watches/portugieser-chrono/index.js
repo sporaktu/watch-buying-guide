@@ -23,8 +23,8 @@ import { makeFinish, leatherFinish } from './finish.js';
 export const about = {
   id: 'portugieser-chrono',
   name: 'IWC Portugieser Chronograph',
-  label: '3D model of a steel chronograph with a silver dial, blue numerals and hands, on an alligator strap. Drag to turn.',
-  hint: 'Drag to turn. Press the upper pusher to start and stop the stopwatch, the lower one to reset it.',
+  label: '3D model of a steel chronograph with a silver dial, blue numerals and hands, on an alligator strap. Drag to rotate.',
+  hint: 'Drag to rotate. Click the top pusher to start and stop the chronograph, and the bottom one to reset it.',
   caption: 'After the IWC Portugieser Chronograph, ref. IW371605.',
   // The straps it can wear, its own first: IWC sells the IW371605 on the blue one with a folding clasp.
   straps: [{ id: 'blue', name: 'Blue alligator' }, { id: 'brown', name: 'Brown alligator' }],

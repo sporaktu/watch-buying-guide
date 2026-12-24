@@ -30,8 +30,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'stowa-marine-41',
-  label: '3D model of a polished steel marine watch with a white lacquer dial, black Arabic numerals, a small seconds dial at 6 and blued hands, on a steel mesh bracelet. Drag to turn.',
-  hint: 'Drag to turn. Scroll or pinch to come closer.',
+  label: '3D model of a polished steel marine watch with a white lacquer dial, black Arabic numerals, small seconds at 6 and blued hands, on a steel mesh bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the Stowa Marine Original 41, Arabic numerals.',
   views: { back: { dir: [0.6, 0.1, -0.79], dist: 174, target: [0, 0, -19] } },      // the kit's own cuts the clasp off at the edge
   // The bands it can wear, the default first. The maker sells it on either.

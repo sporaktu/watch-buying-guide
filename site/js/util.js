@@ -117,7 +117,7 @@ export async function copyLink(btn, url, opts = {}){
     if (opts.onStatus) opts.onStatus('Link copied.');
   } else {
     showCopyFallback(btn, url, opts.host);
-    if (opts.onStatus) opts.onStatus('Clipboard blocked. Link selected to copy.');
+    if (opts.onStatus) opts.onStatus('Your browser blocked the copy. The link is selected, so you can copy it yourself.');
   }
   return ok;
 }

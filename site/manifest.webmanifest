@@ -1,7 +1,7 @@
 {
   "name": "Gray's watch box",
   "short_name": "Watch box",
-  "description": "A plain-English watch buying guide: how to buy without getting burned, standout picks, and a rated brand index.",
+  "description": "A plain-English watch buying guide: how to buy without getting burned, my standout picks, and an index of rated brands.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

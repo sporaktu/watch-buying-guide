@@ -21,7 +21,7 @@ const link = (l) => l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopen
 // "hard" is only set on the extra tough picks: what the case is hardened with, and how hard the maker says it is.
 // "lug", "band", "adjust" and "strap" describe what holds the watch on: the width between the lugs, the bracelet, whether its length changes by hand, and the strap's buckle.
 // "adjust" starts with "Yes" exactly when the pick has the "easy" tag, and "strap" starts with "Folding clasp" exactly when it has the "fold" tag.
-const SPEC=[["case","Case"],["hard","Hardening"],["water","Water resistance"],["crystal","Crystal"],["lug","Strap width"],["band","Bracelet"],["adjust","Sizing by hand"],["strap","Strap and buckle"]];
+const SPEC=[["case","Case"],["hard","Hardening"],["water","Water resistance"],["crystal","Crystal"],["lug","Lug width"],["band","Bracelet"],["adjust","Micro-adjust"],["strap","Strap and clasp"]];
 // Everything a card says about a pick. The window a photo opens (below) shows the same thing beside a larger photo.
 export function cardBody(p){
   const pct = Math.min(100, p.reserveH / 120 * 100), sp = p.specs || {};
@@ -34,11 +34,11 @@ export function cardBody(p){
       <dl class="specs">
         ${sp.movement ? `<div class="movement"><dt>Movement</dt><dd>${esc(sp.movement)}<small>${esc(sp.movementNote || '')}</small></dd></div>` : ''}
         <div class="reserve"><dt>Power reserve</dt><dd>${p.reserveH} hours<span>${days(p.reserveH).toLowerCase()}</span>
-          <div class="gauge" role="img" aria-label="${p.reserveH} of 120 hours; the red mark is three days"><i style="width:${pct}%"></i><b style="left:${72/120*100}%"></b></div></dd></div>
+          <div class="gauge" role="img" aria-label="${p.reserveH} of 120 hours. The red mark is three days."><i style="width:${pct}%"></i><b style="left:${72/120*100}%"></b></div></dd></div>
         ${SPEC.filter(([k]) => sp[k]).map(([k,l]) => `<div><dt>${l}</dt><dd>${esc(sp[k])}</dd></div>`).join('')}
       </dl>
       <p class="why">${esc(p.why)}</p>
-      ${PICK_WHY[p.key] ? `<p class="picked"><b>Why we picked it</b>${esc(PICK_WHY[p.key])}</p>` : ''}
+      ${PICK_WHY[p.key] ? `<p class="picked"><b>Why it’s here</b>${esc(PICK_WHY[p.key])}</p>` : ''}
       <ul class="chips">${p.chips.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
       ${how.length ? `<details class="buy how">
         <summary>How to use it</summary>
@@ -48,8 +48,8 @@ export function cardBody(p){
         <summary>Where to buy</summary>
         <dl>
           <div><dt>Buy new (safest)</dt><dd><ul>${p.buy.map(b=>`<li>${link(b)}${b.note?`, ${esc(b.note)}`:''}</li>`).join('')}</ul></dd></div>
-          <div><dt>Discount sites (grey market)</dt><dd><span class="flag ${p.greyOk?'ok':'no'}">${p.greyOk?"Maker's warranty":'Shop warranty only'}</span>${esc(p.grey)}</dd></div>
-          <div><dt>Second hand</dt><dd>${esc(p.used)}</dd></div>
+          <div><dt>Grey market</dt><dd><span class="flag ${p.greyOk?'ok':'no'}">${p.greyOk?"Maker's warranty":'Shop warranty only'}</span>${esc(p.grey)}</dd></div>
+          <div><dt>Used</dt><dd>${esc(p.used)}</dd></div>
           <div><dt>Brand's website</dt><dd>${link(p.site)}</dd></div>
         </dl>
       </details>

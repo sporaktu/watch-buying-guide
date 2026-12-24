@@ -30,8 +30,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'grand-seiko-snowflake',
-  label: '3D model of a titanium wristwatch with a white dial textured like wind-blown snow, faceted markers, a power reserve display and a blue seconds hand that glides without ticking, on a titanium bracelet. Drag to turn.',
-  hint: 'Drag to turn. Press the glass back to spin the rotor.',
+  label: '3D model of a titanium watch with a white dial textured like wind-blown snow, faceted markers, a power reserve indicator and a blue seconds hand that glides without ticking, on a titanium bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Click the caseback to spin the rotor.',
   caption: 'After the Grand Seiko Snowflake, ref. SBGA211.',
 };
 

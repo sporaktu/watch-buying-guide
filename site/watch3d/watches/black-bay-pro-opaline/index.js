@@ -29,8 +29,8 @@ import { size } from './strapsize.js';
 
 export const about = {
   id: 'black-bay-pro-opaline',
-  label: '3D model of a steel watch with an opaline or a black dial, snowflake hands, a yellow 24-hour hand and a fixed steel 24-hour bezel. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel GMT watch with an opaline or black dial, snowflake hands, a yellow 24-hour hand and a fixed steel 24-hour bezel. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Tudor Black Bay Pro, ref. M79470-0004.',
   options: { axes, models },
   // The kit's opening view looks through the loop at the wrist side of the closed clasp, beside the case at 3 o'clock.

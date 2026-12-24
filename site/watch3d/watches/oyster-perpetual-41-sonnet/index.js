@@ -22,8 +22,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'oyster-perpetual-41-sonnet',
-  label: '3D model of a plain steel watch with a smooth domed bezel, a green dial with plain white bars for hours and a three-link steel bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a simple steel watch with a smooth domed bezel, a green dial with white baton markers and a three-link steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Rolex Oyster Perpetual 41, ref. 124300 (green dial, -0005).',
 };
 

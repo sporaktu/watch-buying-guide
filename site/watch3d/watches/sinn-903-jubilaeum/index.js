@@ -35,8 +35,8 @@ import { makeChrono, BEAT } from './chrono.js';
 
 export const about = {
   id: 'sinn-903-jubilaeum',
-  label: '3D model of a titanium navigation chronograph with a blue sunburst dial, three silver sub-dials, a slide-rule scale round the dial and a scalloped bezel that turns it, on a five-row titanium bracelet. Drag to turn.',
-  hint: 'Drag to turn. Press the pushers to run the stopwatch; press and hold the bezel to turn the slide rule.',
+  label: '3D model of a titanium navigation chronograph with a blue sunburst dial, three silver subdials, a slide rule scale around the dial and a scalloped bezel that turns it, on a five-link titanium bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Click the pushers to run the chronograph. Press and hold the bezel to turn the slide rule.',
   caption: 'After the Sinn 903 Ti II Jubil\u00e4um, ref. 903.100, limited to 500.',
   // Sinn sells it on the bracelet with the cordovan strap in the box.
   straps: [{ id: 'bracelet', name: 'Titanium bracelet' }, { id: 'cordovan', name: 'Brown cordovan strap' }],

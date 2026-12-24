@@ -38,8 +38,8 @@ import { axes, models } from './models.js';
 export const about = {
   id: 'patek-5172g',
   name: 'Patek Philippe 5172G',
-  label: '3D model of a Patek Philippe 5172G in polished white gold: a chronograph with two small dials, luminous numerals and hands, three-stepped lugs and a glass back over the hand-wound movement, showing the current time. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn. The upper pusher starts and stops the stopwatch, the lower one sets it back to zero: turn the watch over and watch the levers work.',
+  label: '3D model of a Patek Philippe 5172G chronograph in polished white gold, with two subdials, lumed numerals and hands, three-stepped lugs and a display caseback over the hand-wound movement, showing the current time. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate. Click the top pusher to start and stop the chronograph, and the bottom one to reset it. Flip the watch over to see the levers work.',
   caption: 'After the Patek Philippe 5172G.',
   options: { axes, models },
   // the whole watch in every view; the back from as far round as it takes for the clasp to leave the calibre free

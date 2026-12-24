@@ -4,8 +4,8 @@ import { makeRoyalOak } from './make.js';
 
 export const about = {
   id: 'royal-oak-jumbo',
-  label: '3D model of a steel Audemars Piguet Royal Oak "Jumbo": an eight-sided bezel with eight hexagonal screws, brushed faces with polished bevels, a dark blue dial of small raised squares, a date at 3, a tapering steel bracelet and a glass back over the self-winding movement with its pink gold rotor. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel Audemars Piguet Royal Oak "Jumbo" with an eight-sided bezel, eight hexagonal screws, brushed surfaces with polished bevels, a dark blue dial of small raised squares, a date at 3, a tapering steel bracelet and a display caseback over the automatic movement with its pink gold rotor. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Audemars Piguet Royal Oak "Jumbo" Extra-Thin, ref. 16202ST.OO.1240ST.02.',
   views: { side: { dir: [1, 0.06, 0.1], dist: 182, target: [0, 0, -17] } },
 };

@@ -18,8 +18,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'black-bay-chrono',
-  label: '3D model of a chronograph in steel, or in steel and yellow gold, with two sub-dials and a tachymeter bezel, on a bracelet or a strap. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn. Press the upper pusher to start and stop the stopwatch, the lower one to reset it.',
+  label: '3D model of a chronograph in steel, or in steel and yellow gold, with two subdials and a tachymeter bezel, on a bracelet or a strap. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate. Click the top pusher to start and stop the chronograph, and the bottom one to reset it.',
   caption: 'After the Tudor Black Bay Chrono "Flamingo Blue", ref. M79360N-0024.',
   options: { axes, models },
 };
