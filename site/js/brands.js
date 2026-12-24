@@ -1,4 +1,4 @@
-// The brand list ("Every brand"): its filters, its rows and their pages, and the data the brand map (map.js) reads. The data
+// The brand list ("Brands"): its filters, its rows and their pages, and the data the brand map (map.js) reads. The data
 // is worked out when this file loads. init() draws the list, on its page and on a brand's own page; the Brand map's page has
 // the filters without the list, drawn by controls().
 import { PICKS } from './picks.js';
@@ -16,6 +16,8 @@ import { data } from './data.js';
 // data/models.json: each brand's main model lines.
 const [B, MODELS] = await Promise.all([data('brands'), data('models')]);
 const TIERS = B.tiers, LINKS = B.links, RATINGS = B.ratings, MICRO = new Set(B.micro), WHY = B.why, STEEL = B.steel || {};
+// status: brands that have stopped or are stopping, by name. was: the name a brand went by before, by the name it has now.
+const STATUS = B.status || {}, WAS = B.was || {};
 
 TIERS.forEach(t=>t.rows.forEach(r=>{const l=LINKS[r[0]]||{};r[6]=l.site||'';r[7]=l.model_url||'';r[8]=l.img||'';}));
 const pickBrands = new Set(PICKS.map(p => p.row));
@@ -31,12 +33,16 @@ TIERS.forEach(t => { const m = /^Under \$([\d,]+)$/.exec(t.name); t.band = m ? [
 const all = TIERS.flatMap(t => t.rows.map(r => {
   const [known,value,cred,cool,lines,unusual] = RATINGS[r[0]] || [0,0,0,0,0,0];
   const sum = value + cred + cool;
-  // Worth a look is about the watches, never about fame: strong value plus respect and character.
-  return {tier:t, r, known, value, cred, cool, lines, unusual:!!unusual, sum, rng:range(r[3]),
-    worth: sum >= 12 && value >= 4, skip: sum > 0 && sum <= 6, picks: PICKS.filter(p => p.row === r[0])};
+  // Worth a look is about the watches, never about fame: strong value plus respect and character. Never for one that has
+  // stopped or is stopping.
+  const status = STATUS[r[0]] || null;
+  return {tier:t, r, known, value, cred, cool, lines, unusual:!!unusual, sum, rng:range(r[3]), status,
+    // gone: there is nothing new from the brand to buy. A brand still closing down is not gone yet.
+    gone: !!status && status.state !== 'closing', was: WAS[r[0]] || '',
+    worth: !status && sum >= 12 && value >= 4, skip: sum > 0 && sum <= 6, picks: PICKS.filter(p => p.row === r[0])};
 }));
 // Recommended, what the list opens on: Worth a look, plus the brand of every pick.
-all.forEach((x, i) => { x.i = i; x.rec = x.worth || x.picks.length > 0; });
+all.forEach((x, i) => { x.i = i; x.rec = !x.status && (x.worth || x.picks.length > 0); });
 // Desirable is about wanting one, never about price or fame: cred plus cool of 8 or more out of ten, the map's top two steps.
 all.forEach(x => { x.desirable = x.cred + x.cool >= 8; });
 // Three combined scores out of ten, one for each view of the map (map.js), each the sum of two marks out of five.
@@ -83,7 +89,7 @@ const SORTS = [
   ["cv","Cost and value score",by('cv')],
   ["vd","Value and desirability score",by('vd')],
   ["known","Best known first",by('known')],
-  ["hidden","Least known first",(a,b)=>a.known-b.known || b.sum-a.sum || a.r[0].localeCompare(b.r[0])],
+  ["hidden","Least known first",(a,b)=>!a.sum-!b.sum || a.known-b.known || b.sum-a.sum || a.r[0].localeCompare(b.r[0])],
   ["lines","Most models first",(a,b)=>b.lines-a.lines || a.r[0].localeCompare(b.r[0])],
   ["few","Fewest models first",(a,b)=>(a.lines||1e9)-(b.lines||1e9) || a.r[0].localeCompare(b.r[0])],
   ["price","Lowest price first",(a,b)=>lo(a)-lo(b) || a.r[0].localeCompare(b.r[0])],
@@ -157,6 +163,7 @@ export function controls(){
 
 const METERS = [['known','Known'],['value','Value'],['cred','Cred'],['cool','Cool']];
 function meters(x){
+  if (!x.sum) return '<span class="m">Not rated yet</span>';   // no ratings: say so, not four empty bars
   return `<span class="m" role="img" aria-label="${METERS.map(([k,l])=>`${l} ${x[k]} of 5`).join(', ')}">${METERS.map(([k,l])=>`<span class="mr"><i>${l}</i><b class="pips v${x[k]}"></b></span>`).join('')}</span>`;
 }
 const SCORES = [['cd','Cost and desirability'],['cv','Cost and value'],['vd','Value and desirability']];
@@ -168,13 +175,13 @@ function brandShareData(x){
   const r = x.r, sl = brandSlug(r[0]);
   return {
     title: r[0],
-    text: `${r[2]} (${r[1]} · ${r[3]}).`,
+    text: `${r[2]} (${[r[1], r[3], x.status && x.status.label].filter(Boolean).join(' · ')}).`,
     url: shareBase() + 'brand/' + encodeURIComponent(sl) + '/',
   };
 }
 function rowHtml(x){
   const r = x.r, sl = brandSlug(r[0]), sm = shareMeta(r[0]);
-  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'My take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
+  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}${x.gone?' gone':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.status?`<span class="tag gone">${esc(x.status.label)}</span>`:''}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.gone?'<small>when it was sold new</small>':x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.status&&x.status.note?`<span class="y"><b>${esc(x.status.label)}</b>${esc(x.status.note)}</span>`:''}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'My take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
 }
 // The rows after the last page: what they depend on is as the last drawing left it.
 let tail = [0, ''];
@@ -200,7 +207,7 @@ function render(){
   const wide = all.filter(x =>
     (tier === 'all' || x.tier.id === tier) &&
     (!c || x.r[1] === c) &&
-    (!q || (x.r.slice(0,6).join(' ') + ' ' + x.models.map(m => m.name).join(' ')).toLowerCase().includes(q)) &&
+    (!q || (x.r.slice(0,6).join(' ') + ' ' + x.was + ' ' + (x.status ? x.status.label : '') + ' ' + x.models.map(m => m.name).join(' ')).toLowerCase().includes(q)) &&
     (!(hasMin || hasMax) || (x.rng && x.rng[0] <= mx && x.rng[1] >= mn)));
   const list = shown === 'all' ? wide : wide.filter(x => x[shown]);
   const cmp = SORTS.find(s => s[0] === sort)[2];
@@ -252,7 +259,8 @@ export const BRAND_INDEX = {
   steelTag: STEEL_TAG, // the tag's words for each level of case steel
   photoAttrs,        // a photo's <img> attributes: its WebP copies and the size it is shown at
   slugOf: brandSlug,
-  bySlug(sl){ return all.find(x => brandSlug(x.r[0]) === sl) || null; },
+  // An address made with a brand's old name still finds it.
+  bySlug(sl){ return all.find(x => brandSlug(x.r[0]) === sl) || all.find(x => x.was && brandSlug(x.was) === sl) || null; },
   setBrandParam(x, opts = {}){
     const slug = x ? brandSlug(x.r[0]) : '';
     if (opts.url !== false) pushBrandPath(slug, !!opts.push);
