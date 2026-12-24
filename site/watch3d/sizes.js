@@ -50,6 +50,7 @@ export const SIZES = {
   'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.6, lugToLug: 46, of: { 124300: { thickness: 11.7, lugToLug: 47.4 } } },   // M P P, both
   'oyster-perpetual-41-sonnet': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-sonnet56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // P P P
+  'patek-6119': { diameter: 39, thickness: 8.08, lugToLug: 46.9 },   // M M M
   'pelagos-39': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
   'portugieser-automatic-42': { diameter: 42.4, thickness: 13 },   // M M; lug to lug: a review's 48 and the maker's pictures' 52 disagree
   'portugieser-chrono': { diameter: 41, thickness: 13.1, lugToLug: 47 },   // P P P

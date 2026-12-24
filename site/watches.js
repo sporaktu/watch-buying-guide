@@ -56,7 +56,7 @@ window.WBMFamilies = [
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
-window.WBMBrands = ['Audemars Piguet', 'Glashütte Original', 'Grand Seiko', 'Studio Underd0g', 'Universal Genève', 'Vacheron Constantin'];
+window.WBMBrands = ['Audemars Piguet', 'Glashütte Original', 'Grand Seiko', 'Patek Philippe', 'Studio Underd0g', 'Universal Genève', 'Vacheron Constantin'];
 window.WBMWatches = [
   { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer', builtBy: 'Claude Fable 5.2' },
   { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II', builtBy: 'Claude Fable 5.2' },
@@ -133,6 +133,7 @@ window.WBMWatches = [
   { face: 'All gold, grooved dial, four bolts', id: 'timex-q-marbella-gold', name: 'Timex Q Marbella 34 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Dark blue sunray, slim lit batons', id: 'tissot-prx-40-quartz', name: 'Tissot PRX 40 Quartz', builtBy: 'Claude Opus 5.6' },
   { face: 'Black cushion chronograph, teal ring', id: 'brew-metric', name: 'Brew Metric', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];

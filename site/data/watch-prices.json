@@ -738,6 +738,15 @@
  },
  "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-124300"},
  "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-124300"},
+ "patek-6119": {
+  "versions": {
+   "6119R-001": {"amount": 37510, "by": "archive", "source": "Patek Philippe", "url": "https://web.archive.org/web/20260905110200/https://www.patek.com/en/collection/calatrava/6119r-001", "date": "2026-09-05", "note": "Before tax."},
+   "6119G-001": {"amount": 37510, "by": "archive", "source": "Patek Philippe", "url": "https://web.archive.org/web/20260905115415/https://www.patek.com/en/collection/calatrava/6119g-001", "date": "2026-09-05", "note": "Before tax."}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-23", "note": "Chrono24 and WatchCharts refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-23", "note": "Chrono24 and WatchCharts refused (403); no other listing could be opened."}}
+  ]
+ },
  "pelagos-39": {
   "amount": 5625, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260918114458/https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001", "date": "2026-09-18", "every": "the bracelet and the rubber strap come with the watch", "note": "The bracelet and the rubber strap both come with the watch.",
   "market": [
