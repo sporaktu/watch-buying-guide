@@ -197,6 +197,46 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (let i = 0; i < n; i++) { if (!used[i]) continue; const r = root(i); if (!number.has(r)) number.set(r, number.size); of[i] = number.get(r); }
     return { of, count: number.size };
   }
+  /** Where one mesh of the band ends and another goes on: [piece, piece, mm of edge they share]. A link of two finishes is two such pieces or more.
+   *  kept: the band's meshes that belong to the case and never move; all of them are the one piece CASE. */
+  const CASE = { case: true };
+  function meeting(moving, kept) {
+    const parts = [...moving, ...kept.map(o => ({ o, of: new Int32Array(o.geometry.getAttribute('position').count), pieces: o.isInstancedMesh ? new Array(o.count).fill(CASE) : [CASE] }))];
+    // Corners at one place, to 1/200 mm as in tools/watch3d-seams.mjs, get one number; `two`: more than one piece has a corner there. Only an edge between two such places can be shared.
+    const places = new Map(), first = [], two = [], numbers = parts.map((b) => {
+      const n = b.o.geometry.getAttribute('position').count, many = b.o.isInstancedMesh, of = new Int32Array(n * (many ? b.o.count : 1)).fill(-1), at = new Float32Array(3 * of.length);
+      corners(b.o, (x, y, z, i, c) => {
+        const j = many ? c * n + i : i, k = many ? c : b.of[i]; at[3 * j] = x; at[3 * j + 1] = y; at[3 * j + 2] = z; if (k < 0) return;
+        const key = ((Math.round(x * 200) + 65536) * 131072 + Math.round(y * 200) + 65536) * 131072 + Math.round(z * 200) + 65536, q = b.pieces[k];
+        let w = places.get(key); if (w === undefined) { w = first.length; places.set(key, w); first.push(q); two.push(false); } else if (first[w] !== q) two[w] = true; of[j] = w;
+      });
+      return { b, n, many, of, at };
+    });
+    const edges = new Map(), pairs = new Map();
+    for (const { b, n, many, of, at } of numbers) for (let c = 0; c < of.length / n; c++) faces(b.o.geometry, (t) => {
+      const q = b.pieces[many ? c : b.of[t[0]]];
+      for (let j = 0; j < 3; j++) {
+        const i = t[j] + c * n, k = t[(j + 1) % 3] + c * n, v = of[i], w = of[k]; if (v === w || !two[v] || !two[w]) continue;
+        const id = Math.min(v, w) * first.length + Math.max(v, w); let e = edges.get(id); if (!e) edges.set(id, e = { long: Math.hypot(at[3 * i] - at[3 * k], at[3 * i + 1] - at[3 * k + 1], at[3 * i + 2] - at[3 * k + 2]), on: [] }); e.on.push(q);
+      }
+    });
+    // an edge with one face of each of two pieces: both are open there, and each closes the other
+    for (const { long, on: [p, q, more] } of edges.values()) { if (!q || more || p === q) continue; if (!pairs.has(p)) pairs.set(p, new Map()); const m = pairs.get(p).has(q) || !pairs.has(q) || !pairs.get(q).has(p) ? pairs.get(p) : pairs.get(q), k = m === pairs.get(p) ? q : p; m.set(k, (m.get(k) || 0) + long); }
+    return [...pairs].flatMap(([p, m]) => [...m].map(([q, long]) => [p, q, long])).sort((a, b) => b[2] - a[2]);
+  }
+  /** Gives each piece its `body`: the link it is a part of, as { u, long, of: its pieces, tied: it goes on in a part of the case }. All of a link goes
+   *  where its body goes, or it opens at the edge between two finishes and one looks through it. most: no body is longer; a strip of shade that runs
+   *  on under the next link does not tie the two together. */
+  function embody(parts, kept, has, most, apart) {
+    // Within the case the loop may turn back on itself, and a place there can count as far behind the lug: 10 mm is as far as an end piece goes.
+    const body = (u0, u1, of, tied) => { const b = { u0, u1, u: (u0 + u1) / 2, long: u1 - u0, of, tied }; for (const q of of) q.body = b; return b; }, within = (u) => Math.max(-10, Math.min(has + 10, u));
+    for (const b of parts) for (const q of b.pieces) if (q.n) body(within(q.u0), within(q.u1), [q], false);
+    for (const [p, q] of meeting(parts, kept)) {
+      if (p === CASE || q === CASE) { (p === CASE ? q : p).body.tied = true; continue; }
+      const a = p.body, b = q.body, u0 = Math.min(a.u0, b.u0), u1 = Math.max(a.u1, b.u1);
+      if (a !== b && u1 - u0 <= most && apart(p) === apart(q)) body(u0, u1, [...a.of, ...b.of], a.tied || b.tied);
+    }
+  }
   /** Makes the copies of a link straight. A bracelet narrows on its way to the clasp, and a copied link would narrow again and again: a
    *  saw's edge. Links that are added on a real one are as wide as the bracelet is there, so each copy gets the width of its link's own
    *  end towards the clasp. copied: the pieces copied on one side, `copies` times; way: 1 where u grows towards the clasp, else -1. Each
@@ -219,13 +259,16 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       return { q, o, next, last, lean, goal, end };
     });
     if (!links.some(l => l.lean[0] || l.lean[1])) return;
-    const NONE = [0, 0, 0, 0], leans = links.filter(l => l.lean[0] || l.lean[1]);
-    for (const q of copied) {
+    const NONE = [0, 0, 0, 0], leans = links.filter(l => l.lean[0] || l.lean[1]), lead = new Map();
+    // the finishes of one link are moved alike, by the largest of them: each by its own outline, they would part
+    for (const l of links) if (l.q.body.of.length > 1) { const k = lead.get(l.q.body); if (!k || l.q.size * l.q.long > k.q.size * k.q.long) lead.set(l.q.body, l); }
+    for (const piece of copied) {
+      const led = lead.get(piece.body), q = led ? led.q : piece;
       let own = links.filter(l => l.q === q), on_it = links;
       // a wedge that lies under a link as wide as itself is part of that link, and goes with it as its screws do
       const over = own.length && !leans.includes(own[0]) ? leans.filter(l => Math.abs(l.q.x0 - q.x0) < 0.5 && Math.abs(l.q.x1 - q.x1) < 0.5 && Math.abs(l.q.u - q.u) < pitch * 0.5) : [];
       if (over.length) { own = []; on_it = over; }
-      q.even = (x, y, z, c) => {
+      piece.even = (x, y, z, c) => {
         if (own.length && !c) return NONE;
         // The link this corner is on: its own, or for a screw or a pin the nearest one, which can be the next or the last but one.
         let least = Infinity, l, o, w, past, a, b;
@@ -265,9 +308,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** What is put on, taken off and slid along so that the bracelet is as long as this wrist is round. Each piece gets `off`, how
    *  far it slides, and `more`, the slides of its copies; off null: it is taken out. Returns what was done. */
-  function lengthen(parts, W, lines, section, top, lug) {
+  function lengthen(parts, W, lines, section, top, lug, kept) {
     const all = parts.flatMap(b => b.pieces), { has, sides } = W, short = W.needs - has;
-    for (const q of all) { q.u = (q.u0 + q.u1) / 2; q.long = q.u1 - q.u0; q.size = q.x1 - q.x0 + 0.3; q.off = 0; q.more = []; }
+    for (const q of all) { q.u = (q.u0 + q.u1) / 2; q.long = q.u1 - q.u0; q.size = q.x1 - q.x0 + 0.3; q.off = 0; q.more = []; q.body = q; }
     // What the watch calls its clasp or its buckle, by a group's name or by the mesh's own.
     const isClasp = (o) => { for (; o && o !== worn; o = o.parent) if (/clasp|buckle/i.test(o.name)) return true; return false; };
     // A strap sold in lengths (userData.cut), its two halves screwed to a clasp: another length each side of the clasp, which stays whole.
@@ -311,6 +354,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (right && left && Math.abs(right.pitch / left.pitch - 1) < 0.1) {
       // Links. As many whole ones as bring it nearest; a link more and a little slack where it would else be drawn out too far.
       const pitch = (right.pitch + left.pitch) / 2, GIVE = 0.08;
+      embody(parts, kept, has, pitch * 1.7, q => isClasp(q.part.o));
       // The clasp moves as one: a link whose middle lies under its lid is part of it, and is neither copied nor taken out.
       const lids = all.filter(q => q.long > pitch * 2.2 && q.long < has * 0.6 && q.size > 6 && q.u0 < has / 2 && q.u1 > has / 2);
       // A hidden clasp has no lid, or a short one: what the watch calls its clasp goes with it too.
@@ -327,20 +371,20 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const n12 = right.last / pitch > left.last / pitch ? Math.floor(n / 2) : Math.ceil(n / 2), n6 = n - n12, sum = n * pitch;
       // The link that is copied is the last but one before the clasp; those taken out are the ones from there up.
       const cut = (e, k) => { const to_ = Math.max(e - pitch, pitch); return k >= 0 ? [to_ - pitch, to_] : [to_ + k * pitch, to_]; };
-      const ours = (q, six) => (q.u >= has / 2) === six && q.long < pitch * 1.7;
-      const [a0, a1] = whole(cut(e12, n12), all.filter(q => ours(q, false)), q => q.u, pitch, n12), [b0, b1] = whole(cut(e6, n6), all.filter(q => ours(q, true)), q => has - q.u, pitch, n6);
+      const ours = (q, six) => (q.body.u >= has / 2) === six && q.body.long < pitch * 1.7;
+      const [a0, a1] = whole(cut(e12, n12), all.filter(q => ours(q, false)), q => q.body.u, pitch, n12), [b0, b1] = whole(cut(e6, n6), all.filter(q => ours(q, true)), q => has - q.body.u, pitch, n6);
       for (const q of all) {
-        const v = has - q.u;
-        if (q.u < has / 2) {
-          q.off = q.u >= a1 ? n12 * pitch : 0;
-          if (q.long < pitch * 1.7 && q.u >= a0 && q.u < a1) { if (n12 < 0) q.off = null; else for (let i = 1; i <= n12; i++) q.more.push(i * pitch); }
+        const { u, long } = q.body, v = has - u;
+        if (u < has / 2) {
+          q.off = u >= a1 ? n12 * pitch : 0;
+          if (long < pitch * 1.7 && u >= a0 && u < a1) { if (n12 < 0) q.off = null; else for (let i = 1; i <= n12; i++) q.more.push(i * pitch); }
         } else {
           q.off = v >= b1 ? sum - n6 * pitch : sum;
-          if (q.long < pitch * 1.7 && v >= b0 && v < b1) { if (n6 < 0) q.off = null; else for (let i = 1; i <= n6; i++) q.more.push(sum - i * pitch); }
+          if (long < pitch * 1.7 && v >= b0 && v < b1) { if (n6 < 0) q.off = null; else for (let i = 1; i <= n6; i++) q.more.push(sum - i * pitch); }
         }
       }
       const twice = all.filter(q => q.more.length);
-      straighten(twice.filter(q => q.u < has / 2), all, W, pitch, 1, n12); straighten(twice.filter(q => q.u >= has / 2), all, W, pitch, -1, n6);
+      straighten(twice.filter(q => q.body.u < has / 2), all, W, pitch, 1, n12); straighten(twice.filter(q => q.body.u >= has / 2), all, W, pitch, -1, n6);
       const w = loose > 0 ? wrap(lines, section, top, lug, loose) : W, z12 = e12 + n12 * pitch, z6 = e6 + n6 * pitch;
       const drawn = w.ease([[Math.min(w.sides[1], z12 - 8), z12], [has + sum - z6, has + sum - Math.min(w.sides[0], z6 - 8)]], sum);
       return { W: w, how: 'links', links: n, pitch, drawn, loose };
@@ -384,12 +428,12 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function taken(group, strap) {
     const { meshes, back, lug, lines } = measure(group, strap), section = sectionOf(mm), top = topOf(section, back, lines, lug), mid = top - section.b;
     const W = wrap(lines, section, top, lug);
-    const parts = [];
+    const parts = [], kept = [], ofBand = (o) => { for (; o && o !== group; o = o.parent) if (/bracelet|strap|clasp|buckle/i.test(o.name)) return true; return false; };
     for (const b of meshes) {
-      if (b.head || (b.y1 < lug && b.z0 > back - 3)) continue;
+      if (b.head || (b.y1 < lug && b.z0 > back - 3)) { if (ofBand(b.o)) kept.push(b.o); continue; }
       const o = b.o, many = o.isInstancedMesh, { of, count } = many ? { of: null, count: o.count } : piecesOf(o.geometry);
-      const part = { o, of, us: many ? null : new Float32Array(of.length), pieces: Array.from({ length: count }, () => ({ part: null, n: 0, u0: Infinity, u1: -Infinity, x0: Infinity, x1: -Infinity })) };
-      corners(o, (x, y, z, i, c) => { const k = many ? c : of[i]; if (k < 0) return; const u = W.locate(y, z), q = part.pieces[k]; if (!many) part.us[i] = u; q.n++; q.u0 = Math.min(q.u0, u); q.u1 = Math.max(q.u1, u); q.x0 = Math.min(q.x0, x); q.x1 = Math.max(q.x1, x); });
+      const part = { o, of, us: many ? null : new Float32Array(of.length), pieces: Array.from({ length: count }, () => ({ part: null, n: 0, y: 0, z: 0, u0: Infinity, u1: -Infinity, x0: Infinity, x1: -Infinity })) };
+      corners(o, (x, y, z, i, c) => { const k = many ? c : of[i]; if (k < 0) return; const u = W.locate(y, z), q = part.pieces[k]; if (!many) part.us[i] = u; q.n++; q.y += y; q.z += z; q.u0 = Math.min(q.u0, u); q.u1 = Math.max(q.u1, u); q.x0 = Math.min(q.x0, x); q.x1 = Math.max(q.x1, x); });
       // The corners of each piece, sorted out once, when they are first asked for: there can be thousands of pieces.
       let P = null, start, list;
       const sort = () => {
@@ -409,7 +453,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       part.pieces.forEach((q, k) => { q.part = part; q.k = k; q.kind = `${[].concat(o.material)[0].uuid}|${q.n}|${Math.sign(Math.round((q.x0 + q.x1) / 4))}`; });
       parts.push(part);
     }
-    return { group, meshes, back, lug, section, top, mid, parts, W, did: lengthen(parts, W, lines, section, top, lug) };
+    return { group, meshes, back, lug, section, top, mid, parts, kept, W, did: lengthen(parts, W, lines, section, top, lug, kept) };
   }
   let shaded = null;      // what the shade round the wrist was last drawn for: { group, mm, press }
   function fit(group, strap = false, same = false) {
@@ -428,6 +472,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       part.links = [];
       part.pieces.forEach((q, i) => { if (q.off !== null) for (const off of [q.off, ...q.more]) {
         const now = new THREE.Matrix4(); o.getMatrixAt(i, now); now.premultiply(o.matrixWorld); v.copy(c).applyMatrix4(now);
+        // the finishes of one link turn about one point, the middle of them all
+        if (q.body.of && q.body.of.length > 1) { const all = q.body.of, n = all.reduce((s, r) => s + r.n, 0); v.y = all.reduce((s, r) => s + r.y, 0) / n; v.z = all.reduce((s, r) => s + r.z, 0) / n; }
         const u = W.locate(v.y, v.z), [y, z, a] = W.carry(v.y, v.z, off, u, q.tip);
         now.premultiply(M.makeTranslation(0, -v.y, -v.z)).premultiply(M.makeRotationX(a)).premultiply(M.makeTranslation(0, y, z));
         let deep = 0;
@@ -528,7 +574,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function hold(group, same) {
     unfit(); worn = group;
     let t = same && measured && measured.group === group && measured.mm === mm ? measured.t : null;      // only turned over
-    if (!t) { t = taken(group, false); if (t.did.how === 'strap') t = taken(group, true); measured = { group, mm, t }; }
+    if (!t) { t = taken(group, false); if (t.did.how === 'strap') t = taken(group, true); if (t.did.how !== 'links') embody(t.parts, t.kept, t.W.has, 0, () => 0); measured = { group, mm, t }; }
     const back = !!STOPS[stop].over, r = lain = layIn({ kit: { corners, faces }, made, list: made.list, mesh, t, k: mm / GIRTH, back, lies: STOPS[stop].lies, bare: !BANDS[look.ring].swatch }), g = arm.geometry.attributes;
     for (const n of ['position', 'normal', 'finger']) { g[n].array.set(r[n]); g[n].needsUpdate = true; } arm.geometry.boundingSphere = null;
     fitted = r.fitted; r.bare = !BANDS[look.ring].swatch; r.matrix.decompose(arm.position, arm.quaternion, v); arm.scale.setScalar(mm / GIRTH); arm.updateMatrixWorld(true); follow();
