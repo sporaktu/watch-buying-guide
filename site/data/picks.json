@@ -2682,7 +2682,7 @@
    "specs": {
     "movement": "Rolex Calibre 3230",
     "movementNote": "Automatic, chronometer, 70-hour power reserve",
-    "case": "41mm steel, 11.7mm thick, 47.4mm lug-to-lug",
+    "case": "41mm steel, 11.6mm thick, 46mm lug-to-lug",
     "water": "100m",
     "crystal": "Sapphire, solid case back",
     "lug": "21mm",
@@ -3128,7 +3128,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "Bob's Watches asked $7,995 for one. That's a single asking price.",
    "site": {
     "name": "grand-seiko.com (archived)",
@@ -3209,7 +3209,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "formexwatch.com",
@@ -3250,7 +3250,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "horage.com",
@@ -3290,7 +3290,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "horage.com",
@@ -3336,7 +3336,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "damasko-watches.com",
@@ -3377,7 +3377,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "doxawatches.com",
@@ -3423,7 +3423,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "sinn.de",
@@ -3468,7 +3468,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "sinn.de",
@@ -3478,7 +3478,7 @@
    "tier": "core",
    "specs": {
     "movement": "Sellita SW200-2",
-    "movementNote": "Automatic",
+    "movementNote": "Automatic, about 65 hours by Sellita's figure",
     "case": "38.5mm steel, 11mm thick, 45.5mm lug-to-lug",
     "water": "200m",
     "crystal": "Sapphire, display back",
@@ -3513,7 +3513,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "sinn.de",
@@ -3554,7 +3554,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "farer.com",
@@ -3595,7 +3595,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "serica-watches.com",
@@ -3635,7 +3635,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "serica-watches.com",
@@ -3675,7 +3675,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "anordain.com",
@@ -3715,7 +3715,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "anordain.com",
@@ -3755,7 +3755,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "baltic-watches.com",
@@ -3931,6 +3931,7 @@
    "tags": ["light","budget"],
    "tier": "core",
    "specs": {
+    "movement": "Timex hand-wound mechanical",
     "movementNote": "Hand-wound, about 40 hours",
     "case": "34mm polished steel, 10mm thick, 41mm lug-to-lug",
     "water": "30m",
@@ -4017,7 +4018,7 @@
     "movement": "Timex M684 quartz",
     "movementNote": "Quartz, three hands",
     "battery": "SR626SW",
-    "case": "34mm gold-tone steel, 9mm thick, 42mm lug-to-lug",
+    "case": "34mm gold-tone steel, 9mm thick, about 42mm lug-to-lug",
     "water": "50m",
     "crystal": "Mineral glass, solid case back",
     "lug": "Integrated bracelet",
@@ -4125,7 +4126,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey price for the turquoise dial.",
+   "grey": "I don't have a reliable grey market price for the turquoise dial.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "citizenwatch.com",
@@ -4386,7 +4387,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey-market price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "universalgeneve.com",
@@ -4509,7 +4510,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey-market price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "patek.com",
@@ -4628,7 +4629,7 @@
     }
    ],
    "greyOk": false,
-   "grey": "I don't have a reliable grey-market price.",
+   "grey": "I don't have a reliable grey market price.",
    "used": "I don't have a reliable used price.",
    "site": {
     "name": "patek.com",
@@ -4649,7 +4650,7 @@
    "watch3d": "patek-5172g"
   }
  ],
- "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models were checked on December 24, and where a list price is older, the card says so. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
+ "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models carry the latest price I have for each. Some of those are from earlier in 2026, and the Oyster Perpetual 41's and Sinn 104's are from 2025. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
  "filters": [
   ["all","All"],
   ["big","41mm and up"],
@@ -4672,7 +4673,7 @@
   "easy": "<b>Micro-adjust clasp</b> means the clasp itself lengthens or shortens in small steps with no tools, the way Tudor's T-fit does. You can let it out when your wrist swells and tighten it again later. Each card's Micro-adjust line gives the travel and the number of steps where the maker states them. Some don't move far (the Omega gets 2.3mm), and on a few the adjusting clasp only comes with the bracelet option or with one strap, which the line says. A bracelet that unclips without tools doesn't count, and neither does a diver's extension that folds out in one big step.",
   "fold": "<b>Deployant strap</b> means the maker sells this watch on a strap with a folding clasp, like a bracelet's, in place of a pin buckle, or lists one for this model as an extra. You set the length once, and the strap no longer gets bent sharply through a buckle every day, so it lasts longer. The watch also can't slip off your hand while you fasten it. Each card's Strap and clasp line says whether the clasp is included or costs extra. Other cards mention a folding clasp the maker sells separately for its straps in general.",
   "tough": "<b>Hardened case</b> means the maker hardens the case and says by how much. Hardness is measured on the Vickers scale (HV), and ordinary watch steel is about 200 HV, soft enough for a door frame, a zipper or a desk edge to mark it. These cases run from about 700 to 1,200 HV, so they still look new after years of daily knocks. Each card's Hardening line says what's hardened and how. They aren't unbreakable, though. A hard enough blow can still dent a case or crack a crystal.",
-  "nolimit": "<b>Money no object</b> means a list price of $15,000 or more. There are nine of these, and I keep them apart so All and the other filters stay closer to real budgets."
+  "nolimit": "<b>Money no object</b> means a list price of $15,000 or more. I keep these apart so All and the other filters stay closer to real budgets."
  },
  "rows": {"NOMOS":"Nomos","Grand Seiko":"Grand Seiko mechanical","Casio":"Casio and G-Shock"},
  "why": {

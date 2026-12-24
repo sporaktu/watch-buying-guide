@@ -566,7 +566,7 @@
   ]
  },
  "glashutte-original-seaq": {
-  "state": "unknown", "date": "2026-12-22", "note": "I found no list price.",
+  "amount": 11800, "by": "maker", "source": "Glashütte Original", "url": "https://www.glashuette-original.com/en/watches/spezialist/seaq-1-39-11-09-61-70", "date": "2026-12-24",
   "market": [
    {"grey": {"low": 9480, "high": 9480, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Glashutte-Original-SeaQ-Automatic-1-39-11-09-61-70-Sapphire-Crystal-Back.html", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
