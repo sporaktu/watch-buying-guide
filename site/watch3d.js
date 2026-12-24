@@ -449,7 +449,7 @@
       ta.remove();
     }
     if (ok) { closePop(); flashCopied(targetBtn, host); say('Link copied.'); }
-    else { showCopyFallback(targetBtn, url, host); say('Clipboard blocked. Link selected to copy.'); }
+    else { showCopyFallback(targetBtn, url, host); say('Your browser blocked the copy. The link is selected, so you can copy it yourself.'); }
   };
   const shareAction = (targetBtn, id, host) => {
     if (!id) return;

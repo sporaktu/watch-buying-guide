@@ -2517,7 +2517,7 @@
    "img": "tutima-patria-admiral-blue"
   }
  ],
- "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were checked on November 19, the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern followed on November 23, when it was sold out, and the seven hand-wound picks with display backs on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Pre-owned figures are mostly asking prices, with some price-tracker estimates, and what a watch finally sells for can differ. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
+ "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
  "filters": [
   ["all","All"],
   ["big","41mm and up"],
@@ -2829,7 +2829,7 @@
   "dive": {
    "n": "Dive bezel",
    "how": "Turn the bezel until its triangle meets the minute hand, and the hand then points at the minutes that have passed, up to an hour. It only turns counterclockwise, so a knock can only make it show more time gone, never less. For a diver, that errs on the side of coming up early.",
-   "eg": "Underwater it tracks time against the air supply. On land it's the easiest timer there is. Set it when the laundry goes in, when you pay for 40 minutes of parking, or when you light the barbecue.",
+   "eg": "Underwater it tracks time against the air supply. On land it's the easiest timer there is, with no buttons. Set it when the laundry goes in, when you pay for 40 minutes of parking, or when you light the barbecue.",
    "demo": "bezel"
   },
   "innerbezel": {
@@ -2847,7 +2847,7 @@
   "compass": {
    "n": "Compass bezel",
    "how": "Hold the watch flat and point the hour hand at the sun. In the northern hemisphere, south lies halfway between the hour hand and 12 o'clock (use 1 o'clock during daylight saving time). Turn the bezel so S sits there, and the other letters show north, east and west.",
-   "eg": "On a hike with no phone signal, it's a quick check that you're still heading roughly the right way. Treat it as a rough guide for a clear day, and carry a real compass if it matters."
+   "eg": "On a hike with no phone signal, it's a quick check that you're still heading roughly the right way. Treat it as a rough guide for a clear day, not a substitute for a real compass."
   },
   "gmt": {
    "n": "GMT (second time zone)",
