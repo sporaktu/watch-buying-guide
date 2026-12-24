@@ -1,4 +1,4 @@
-// The Calatrava's bezel and glass: the dark joint over the case, the upright polished flange, two rows of Clous de Paris, the polished rail,
+// The Calatrava's bezel and glass: the fine groove over the case, the upright polished flange, two rows of Clous de Paris, the polished rail,
 // the wall between dial and glass, and the box shaped sapphire.
 //
 // The hobnails, read off the maker's pictures. Both fronts unrolled and folded on 2.5 degrees (39.3 px a mm, sixteen points averaged): 144 to a
@@ -9,7 +9,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, TAU } from '../../kit/geo.js';
 import { lifted } from './finish.js';
-import { roomy, glow } from './case.js';
+import { roomy, glow, KEEP } from './case.js';
 
 const SEGS = 288;
 // NOT IN DIMS: [R] radii off the folded fronts (+-0.01), heights off the side pictures' outlines (+-0.03, set to end at dims' nailZ1).
@@ -21,6 +21,7 @@ const ROWS = [
 // NOT IN DIMS: [R] one groove lies 0.37 degrees clockwise from 12 on the rose front, none is at 12 exactly
 const TURN = 0.37;
 // NOT IN DIMS: [R] the front's dark line round the glass is at 17.24 to 17.3 (dims: the rail ends at 17.2)
+const GAP = 0.05;            // NOT IN DIMS: [R] side picture: the groove between case and bezel, brown gold at its darkest (dims: 0.11, with its rounded lips)
 const RAIL_IN = 17.24;
 // NOT IN DIMS: [R] both fronts unrolled: the dial is seen out to 16.15 (dims: the wall stands at 16.6), a fine gold edge runs round at 16.47
 const WALL = [[16.15, 0], [16.2, 0.3], [16.43, 0.86]], WALL_EDGE = 16.47;
@@ -55,7 +56,7 @@ function hobnails(n) {
  * The points' gold. glow.x is a face's share of the floor, glow.y how much of all its light it keeps. The floor is one level but for two shades that
  * lie where the maker's fronts have them: the outer faces turn dark where they look out towards 3, the grooves' faces a little deeper towards 9.
  */
-const facets = (m) => roomy(m, { box: 0.5, floor: '( 1.0 - 0.8 * smoothstep( 0.35, 0.9, way.x ) ) * ( 1.0 - 0.35 * smoothstep( 0.1, 0.7, - way.x ) )', shade: 'outgoingLight *= mix( max( vGlow.y, 0.4 ), vGlow.y, step( 0.6, envMapIntensity ) );' });
+const facets = (m) => roomy(m, { box: 0.5, floor: '( 1.0 - 0.8 * smoothstep( 0.35, 0.9, way.x ) ) * ( 1.0 - 0.35 * smoothstep( 0.1, 0.7, - way.x ) )', shade: KEEP });
 
 /** A face of the glass that mirrors with strength k, and less the flatter you look at it: a real one would turn white there and hide the dial. */
 export function calm(m, k) {
@@ -74,7 +75,7 @@ export function buildBezel({ M, F, D, report }) {
   const group = new THREE.Group(), own = []; group.name = 'bezel';
   const mine = (x) => { own.push(x); return x; };
   const add = (g, m, name, glass = 0) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = !glass; o.renderOrder = glass; group.add(o); return o; };
-  const R = D.caseR, z0 = D.seam1, zf = D.flangeTop;
+  const R = D.caseR, z0 = D.seam0 + GAP, zf = D.flangeTop;
 
   // --- the hobnails
   const nails = mine(facets(F.goldSharp.clone()));
@@ -91,10 +92,12 @@ export function buildBezel({ M, F, D, report }) {
     [[17.815, D.railZ0 + 0.03], ...round([17.8, wallTop], [17.785, 5.075], [17.66, 5.105], 8), [17.56, 5.146], [17.45, 5.183], [17.36, z1 - 0.032], ...round([17.31, z1 - 0.02], [RAIL_IN + 0.005, z1], [RAIL_IN, z1 - 0.06], 5)],
     [[RAIL_IN, z1 - 0.06], [RAIL_IN, D.wallTop]],
   ];
-  add(glow(lathe([...flange, ...rail], { segs: SEGS })), mine(roomy(F.gold.clone())), 'bezel');
+  // the groove's floor is gold too, in the shade of its walls
+  const floor = glow(lathe([[[R - 0.08, D.seam0 - 0.1], [R - 0.08, z0 + 0.08]]], { segs: SEGS }), 0.3, 0.4);
+  add(merge([glow(lathe([...flange, ...rail], { segs: SEGS })), floor]), mine(roomy(F.gold.clone(), { shade: KEEP })), 'bezel');
 
-  // --- the dark joint under the flange, and the seal round the glass
-  add(merge([lathe([[[D.seamR, D.seam0 - 0.12], [D.seamR, D.seam1 + 0.1]]], { segs: 160 }), lathe([[[RAIL_IN + 0.05, 5.07], [D.glassR + 0.01, 5.07]]], { segs: 160 })]), F.gasket, 'bezel joint and gasket');
+  // --- the seal round the glass
+  add(lathe([[[RAIL_IN + 0.05, 5.07], [D.glassR + 0.01, 5.07]]], { segs: 160 }), F.gasket, 'bezel gasket');
 
   // --- between dial and glass: pale, for it mirrors the bright dial and the glass's edge; a crisp step half way up
   const pale = mine(F.goldFlat.clone()); pale.color.lerp(new THREE.Color(1, 1, 1), 0.5); pale.roughness = 0.32; lifted(pale, 0.42, 0.3);

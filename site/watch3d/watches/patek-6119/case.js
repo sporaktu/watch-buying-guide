@@ -63,9 +63,10 @@ export function roomy(m, { floor = ROOM, box = 0.42, shade = '' } = {}) {
   return m;
 }
 
-/** Gives a shape its corners' share of the room's floor: a number, or a function of (x, y, z). */
-export function glow(g, share = 1) {
-  const p = g.attributes.position, v = new Float32Array(p.count * 2).fill(1);
+/** Gives a shape its corners' share of the room's floor, a number or a function of (x, y, z), and how much of all its light it keeps (KEEP reads it). */
+export const KEEP = 'outgoingLight *= mix( max( vGlow.y, 0.4 ), vGlow.y, step( 0.6, envMapIntensity ) );';
+export function glow(g, share = 1, keep = 1) {
+  const p = g.attributes.position, v = new Float32Array(p.count * 2).fill(keep);
   for (let i = 0; i < p.count; i++) v[i * 2] = typeof share === 'number' ? share : share(p.getX(i), p.getY(i), p.getZ(i));
   g.setAttribute('glow', new THREE.BufferAttribute(v, 2)); return g;
 }
