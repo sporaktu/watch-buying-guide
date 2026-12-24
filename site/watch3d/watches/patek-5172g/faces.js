@@ -5,8 +5,8 @@ export const FACES = {
   '5172G-001': {
     ref: '5172G-001', id: 'blue',
     dial: { kind: 'varnish', seen: '#22355c', deep: '#16223e', print: '#eef0f4' },    // [R] (32, 43, 71) to (46, 59, 90) in the front picture, (30, 52, 96) in the close ones
-    applied: { metal: 0xd9d5cf, lume: '#cfd6c0', edge: 'polished' },                  // [R] white gold rims; lume (202, 206, 189), pale green
-    hands: { metal: 0xe2ded8, lume: '#c3d0b9', chrono: 0xc3c3c3, small: 0xeeeff0 },   // [R] polished white gold; the stopwatch hand satin (195, 195, 195); both small hands white
+    applied: { metal: 0xd9d5cf, lume: '#dde6cf', edge: 'polished' },                  // [R] white gold rims; lume (202, 206, 189), pale green
+    hands: { metal: 0xe2ded8, lume: '#c4ccbf', chrono: 0xc3c3c3, small: 0xeeeff0 },   // [R] polished white gold; the stopwatch hand satin (195, 195, 195); both small hands white
     glow: { color: '#58f0a0', strength: 0.75 },                                       // [E] no picture of it lit: the pale green day colour is that of a green-glowing lume
     strap: { kind: 'nubuck', leather: '#2b3354', dark: '#171d33', thread: '#d8d2c6', lining: '#b99c80' },     // [R] navy (40, 44, 64), in the close picture (52, 66, 110); cream thread
   },
