@@ -65,7 +65,7 @@ function shape(S, kind) {
   });
   const row = (f, x) => (f.h - Math.abs(x)) * f.nx;                // how far a point lies in from the edge
   /** How far the face lies under its middle: the padding falls to the row of stitches, which draws the leather down; outside it the edge is level. */
-  const crown = (f, x) => { const e = row(f, x), t = clamp((e - o.stitchIn) / 4.6); return f.c * (1 - t * t * (3 - 2 * t)) ** 1.35 + (f.c > 0.12 ? 0.1 * bell(e - o.stitchIn, 0.36) : 0); };
+  const crown = (f, x) => { const e = row(f, x), t = clamp((e - o.stitchIn) / 7.4); return f.c * (1 - t) ** 2.2 + (f.c > 0.12 ? 0.1 * bell(e - o.stitchIn, 0.36) : 0); };
   const outer = { pos: (pc, p, x, drop = 0) => { const f = frame(pc, p), d = crown(f, x) + drop; return [x, f.O[0] - f.n[0] * d, f.O[1] - f.n[1] * d]; }, face: (pc, p) => frame(pc, p).n, lim: (pc) => [-bar.len - TURN, end[pc]] };
   const inner = { pos: (pc, s, x, drop = 0) => { const q = line(pc, s), d = under(s) - drop; return [x, q.P[0] - q.N[0] * d, q.P[1] - q.N[1] * d]; }, face: (pc, s) => line(pc, s).N.map((v) => -v), lim: (pc) => [0, L[pc]] };
   /** What a stitch lies on inside: the lining, or at the clasp's bar the leather turned in over it. */
@@ -112,10 +112,10 @@ function dots(r, cells, r0, r1) {
 /** The two maps of one version. */
 function paint(G, look, kind, W, aniso) {
   const began = performance.now(), px = W / SHEET.w, H = Math.round(W * 0.75), col = new Uint8Array(W * H * 4), rel = new Uint8Array(W * H * 4), r = rng(kind === 'nubuck' ? 5172 : 1839), hide = kind === 'nubuck', o = G.o;
-  const base = rgb(look.leather), deep = rgb(look.dark), yarn = rgb(look.thread), tan = blend(rgb(look.lining), [186, 170, 160], hide ? 0.6 : 0.25), N = TN - 1, one = 36 / px;       // `one`: the noises keep their size in mm when the sheet is smaller
+  const raw = rgb(look.leather), base = hide ? raw : raw.map((v) => mix(v, 50, 0.2)), deep = rgb(look.dark), yarn = hide ? rgb(look.thread) : blend(rgb(look.thread), deep, 0.22), tan = blend(rgb(look.lining), [186, 170, 160], hide ? 0.6 : 0.25), N = TN - 1, one = 36 / px;       // `one`: the noises keep their size in mm when the sheet is smaller
   for (let i = 0; i < W * H; i++) { rel[i * 4] = rel[i * 4 + 1] = 128; rel[i * 4 + 2] = 255; }
   const nap = hide ? noise(r, [[250, 170, 0.5], [120, 90, 0.4], [44, 40, 0.3]]) : noise(r, [[200, 200, 0.25], [64, 64, 0.5], [30, 30, 0.45]]);
-  const grain = hide ? noise(r, [[88, 72, 0.62], [170, 150, 0.5], [40, 34, 0.22]]) : null, pores = dots(r, hide ? 40 : 22, hide ? 1.3 : 0.9, hide ? 2.7 : 1.8), wrinkle = noise(r, [[22, 16, 0.6], [51, 43, 0.35], [105, 97, 0.2]]), streak = noise(r, [[70, 9, 0.5], [130, 17, 0.35], [31, 7, 0.45]]);
+  const grain = hide ? noise(r, [[128, 108, 0.66], [236, 210, 0.42], [52, 46, 0.16]]) : null, pores = dots(r, hide ? 40 : 22, hide ? 1.3 : 0.9, hide ? 2.7 : 1.8), wrinkle = noise(r, [[22, 16, 0.6], [51, 43, 0.35], [105, 97, 0.2]]), ragged = noise(r, [[34, 34, 0.6], [80, 80, 0.4]]), fleck = noise(r, [[30, 66, 0.55], [64, 128, 0.45], [12, 22, 0.35]]), streak = noise(r, [[70, 9, 0.5], [130, 17, 0.35], [31, 7, 0.45]]);
   const cloud = Float32Array.from({ length: 64 * 64 }, () => r() * 2 - 1), rowOf = [new Float32Array(W), new Float32Array(W), new Float32Array(W)];
   /** A slow noise along one line of pixels: cells cp long and cx wide, in mm. */
   const slow = (out, w, p0, x, cp, cx, seed) => { const v = x / cx + seed * 7.3 + 640, iv = Math.floor(v), f = v - iv, s = f * f * (3 - 2 * f), a = (iv & 63) << 6, b = ((iv + 1) & 63) << 6; for (let i = 0; i < w; i++) { const u = (p0 + i / px) / cp + seed * 11.7 + 640, k = Math.floor(u), t = u - k, g = t * t * (3 - 2 * t), i0 = k & 63, i1 = (k + 1) & 63, m = cloud[a | i0] + (cloud[a | i1] - cloud[a | i0]) * g, n = cloud[b | i0] + (cloud[b | i1] - cloud[b | i0]) * g; out[i] = m + (n - m) * s; } return out; };
@@ -139,7 +139,7 @@ function paint(G, look, kind, W, aniso) {
   const columns = (pc, q) => { const w = Math.round((q.to - q.from) * px), h = new Float32Array(w), n = new Float32Array(w); for (let i = 0; i < w; i++) { const p = q.from + i / px, f = p < 0 ? { h: G.half(pc, 0), nx: 1 } : pc === 'long' ? (p >= G.L.long ? { h: G.L.long - p, nx: 1 } : G.lean(Math.max(p, 0.01))) : { h: G.half(pc, Math.min(p, G.L.short)), nx: 1 }; h[i] = f.h; n[i] = f.nx; } return { h, n }; };
 
   // ---- the nubuck: a short soft nap, clouded and faintly brushed, with fine dark pores, and a line pressed along the edge
-  const grey = base.reduce((a, v) => a + v / 3, 0), lit = base.map((v) => mix(v, grey, 0.2) * 1.62), low = deep.map((v) => mix(v, grey * 0.5, 0.35) * 0.9);
+  const grey = base.reduce((a, v) => a + v / 3, 0), lit = base.map((v) => mix(v, grey, 0.42) * 1.62), low = deep.map((v) => mix(v, grey * 0.5, 0.5) * 0.9);
   const nubuck = (pc, q, seed) => {
     const { h, n } = columns(pc, q), off = Math.floor(q.from * 36) & N;
     return (j, x, w, b, e) => {
@@ -147,8 +147,8 @@ function paint(G, look, kind, W, aniso) {
       const y = Math.floor(j * one), t0 = (y & N) * TN, t1 = ((y * 5 >> 2) + 77 & N) * TN, ax = Math.abs(x);
       for (let i = 0; i < w; i++, e += 4) {
         const k = Math.floor(i * one) + off, m = nap[t0 | (k & N)], gr = grain[t0 | (k & N)] * 0.75 + grain[t1 | (k + 201 & N)] * 0.4, po = pores[t0 | (k & N)], d = (h[i] - ax) * n[i], c = c1[i] * 0.55 + c2[i] * 0.3 + c3[i] * 0.22, pit = gr < -0.12 ? Math.min(1, (-0.12 - gr) * 2.6) : 0;
-        let t = 0.5 + c * 0.2 + gr * 0.5 + m * 0.3, z = gr * 0.026 + m * 0.01 - po * 0.03 - pit * 0.022, s = (1 - 0.5 * po) * (1 - 0.42 * pit);
-        if (d < 1.7 && d > 0.3) { const g = d - PRESSED, v = Math.exp(-g * g * 60), u = Math.exp(-(g + 0.26) * (g + 0.26) * 40); z -= v * 0.085; s *= 1 - 0.42 * v; t += 0.2 * u; }
+        let t = 0.5 + c * 0.22 + gr * 0.44 + m * 0.3, z = gr * 0.042 + m * 0.016 - po * 0.034 - pit * 0.034, s = (1 - 0.5 * po) * (1 - 0.42 * pit);
+        if (d < 1.7 && d > 0.3) { const g = d - PRESSED, v = Math.exp(-g * g * 60), u = Math.exp(-(g + 0.26) * (g + 0.26) * 40); z -= v * 0.12; s *= 1 - 0.55 * v; t += 0.13 * u; }
         if (d < 0.2) t += 0.08 * (d < -0.6 ? Math.max(0, 1 - (-0.6 - d) / 1.2) : 1);
         t = t < 0 ? 0 : t > 1 ? 1 : t; const f = 1 - 0.35 * po;
         col[e] = (low[0] + (lit[0] - low[0]) * t) * f; col[e + 1] = (low[1] + (lit[1] - low[1]) * t) * f; col[e + 2] = (low[2] + (lit[2] - low[2]) * t) * f; col[e + 3] = 255 * (1 - 0.3 * po) * (1 - 0.4 * pit); rel[e + 2] = 255 * s; buf[b + i] = z;
@@ -161,9 +161,9 @@ function paint(G, look, kind, W, aniso) {
     long: { at: [[-9.5, 0.6, 0], [7.6, 1.05, 0.25], [19.5, 1.0, -0.3], [31.5, 1.1, 0.3], [45.5, 1.0, -0.2], [62.6, 1.15, 0.9], [99.5, 1.0, -0.4], [111.5, 0.9, 0.3], [130, 1, 0]], rows: [[[-2.1, -2.2], [6.1, 6.0]], [[-2.2, -1.6], [-8.6, -8.9], [6.6, 6.3]], [[-1.5, -1.9], [6.9, 7.2]], [[-2.6, -3.1], [6.6, 6.9]], [[-4.3, -4.8], [7.0, 6.6]], [[-5.0, -5.3], [6.9, 6.7]], [[-4.9, -4.4], [6.5, 6.0]], [[-3.8, -2]]] },
     short: { at: [[-9.5, 0.6, 0], [7.8, 1.1, -0.35], [18.6, 1.0, 0.3], [30.2, 1.1, -0.2], [43.4, 1.0, 0.3], [57, 1.1, -0.3], [76, 1, 0.2], [95, 1, 0]], rows: [[[-7.5, -7.4], [-0.8, -0.9], [7.1, 7.2]], [[-0.9, -0.4], [7.3, 7.0]], [[-1.2, -1.8], [6.8, 6.6], [-8.2, -8.0]], [[-2.4, -2.0], [6.6, 6.8]], [[-3.6, -4.1], [6.4, 6.6]], [[-4.4, -4.9], [6.2, 6.0]], [[-4.9, -5], [6.0, 6.2]]] },
   };
-  const pale = rgb('#a06f50'), red = base.map((v, i) => v * [1.5, 1.32, 1.22][i]), dusk = blend(deep, base, 0.18);
+  const pale = rgb('#a07a66'), red = base.map((v, i) => v * [1.42, 1.26, 1.14][i]), dusk = blend(deep, base, 0.18);
   const scales = (pc, q, seed) => {
-    const { h, n } = columns(pc, q), B = BANDS[pc], off = Math.floor(q.from * 36) & N, W0 = h.length, rowAt = new Uint8Array(W0), lines = [new Float32Array(W0), new Float32Array(W0), new Float32Array(W0)], worn = new Float32Array(W0), R = 1.35;
+    const { h, n } = columns(pc, q), B = BANDS[pc], off = Math.floor(q.from * 36) & N, W0 = h.length, rowAt = new Uint8Array(W0), lines = [new Float32Array(W0), new Float32Array(W0), new Float32Array(W0)], worn = new Float32Array(W0), R = 0.8;
     const wave = (v, s) => Math.sin(v * 1.31 + s * 2.1) * 0.6 + Math.sin(v * 2.77 + s * 4.7) * 0.4;
     for (let i = 0; i < W0; i++) { const p = q.from + i / px; let k = 0; while (k < B.at.length - 2 && p > B.at[k + 1][0]) k++; rowAt[i] = k; const t = clamp((p - B.at[k][0]) / (B.at[k + 1][0] - B.at[k][0])), list = B.rows[Math.min(k, B.rows.length - 1)]; for (let m = 0; m < 3; m++) lines[m][i] = list[m] ? mix(list[m][0], list[m][1], t) + 0.16 * wave(p * 0.8, k * 3 + m) : 99; worn[i] = 0.12 + 0.88 * smooth((p - 26) / 30); }
     const mid = new Float32Array(B.at.length), wid = new Float32Array(B.at.length);
@@ -172,19 +172,22 @@ function paint(G, look, kind, W, aniso) {
       B.at.forEach(([s, a, l], k) => { mid[k] = s + l * x / 10 + 0.34 * wave(x * 0.55, k + seed); wid[k] = a * (1 + 0.28 * wave(x * 0.42 + 2, k * 1.7)); });
       const y = Math.floor(j * one), t0 = (y & N) * TN, t1 = ((y * 3 >> 1) + 131 & N) * TN, ax = Math.abs(x);
       for (let i = 0; i < w; i++, e += 4) {
-        const p = q.from + i / px, k = Math.floor(i * one) + off, u = t0 | (k & N), wr = wrinkle[u], m = nap[u], st = streak[t1 | (k & N)], a = rowAt[i], jit = wr * 0.07;
-        let dp = Math.min(Math.abs(p - mid[a]) - wid[a], Math.abs(mid[a + 1] - p) - wid[a + 1]) + jit, dx = Math.abs(x - lines[0][i]); const d1 = Math.abs(x - lines[1][i]), d2 = Math.abs(x - lines[2][i]); if (d1 < dx) dx = d1; if (d2 < dx) dx = d2; const along = dx; dx += jit * 0.6 - 0.15;
-        const d = dp < R && dx < R ? R - Math.hypot(R - dp, R - dx) : Math.min(dp, dx), rim = (h[i] - ax) * n[i], old = worn[i];
+        const p = q.from + i / px, k = Math.floor(i * one) + off, u = t0 | (k & N), wr = wrinkle[u], m = nap[u], st = streak[t1 | (k & N)], fl = fleck[u], a = rowAt[i], jit = ragged[u] * 0.12;
+        const band = Math.min(Math.abs(p - mid[a]) - wid[a], Math.abs(mid[a + 1] - p) - wid[a + 1]) + jit * 1.3; const xj = x + jit * 0.9; let dx = Math.abs(xj - lines[0][i]); const d1 = Math.abs(xj - lines[1][i]), d2 = Math.abs(xj - lines[2][i]); if (d1 < dx) dx = d1; if (d2 < dx) dx = d2;
+        // how far in on a scale (above 0) or in a band (below): the nearest groove, corners rounded
+        const d = band < R && dx < R && band > 0 ? R - Math.hypot(R - band, R - dx) : band > 0 ? Math.min(band, dx) : -band, rim = (h[i] - ax) * n[i], old = worn[i];
         let z, s = 1, g, tr, tg, tb;
-        if (d > 0) {           // a scale: high in the middle, rolling off to its border; a fine net of wrinkles
-          const f = d < 1.1 ? 1 - d / 1.1 : 0, fold = 1 - Math.abs(wr) * 5; z = -0.075 * f * f * f + c1[i] * 0.03 + c2[i] * 0.01 - (fold > 0 ? fold * fold * 0.0045 : 0) + m * 0.0012;
-          let t = 0.45 + 0.34 * c1[i] + 0.2 * c3[i] - 0.3 * f * f + 0.05 * m, v = clamp(0.25 + 0.7 * c2[i] + 0.25 * c1[i]) * 0.55; t = t < 0 ? 0 : t > 1 ? 1 : t; if (fold > 0.55) v += 0.12 * (fold - 0.55);
-          tr = dusk[0] + (base[0] - dusk[0]) * t; tg = dusk[1] + (base[1] - dusk[1]) * t; tb = dusk[2] + (base[2] - dusk[2]) * t; tr += (red[0] - tr) * v; tg += (red[1] - tg) * v; tb += (red[2] - tb) * v; g = 0.95 - 0.12 * f; s = 1 - 0.12 * f * f;
-        } else if (dp < 0.1 && along > 0.02 * dp) {       // the band between two rows: folds along it, pale where the finish has worn off
-          const c = -d > 0.25 ? 1 : -d * 4, line = 1 - Math.abs(wr + 0.4 * st) * 6; z = -0.075 - 0.02 * c + 0.05 * c * st + (line > 0 ? 0.02 * line : 0); let v = clamp(0.3 + 0.55 * st + 0.35 * c2[i]) * (0.25 + 0.75 * old) + (line > 0.2 ? 0.35 * line : 0) + 0.3 * (1 - c); v = v > 1 ? 1 : v;
-          tr = dusk[0] + (pale[0] - dusk[0]) * v; tg = dusk[1] + (pale[1] - dusk[1]) * v; tb = dusk[2] + (pale[2] - dusk[2]) * v; g = 0.74 - 0.34 * old * v; s = 0.86 + 0.14 * clamp(0.5 + st);
-        } else {               // a border along the strap: two pale lips and the crease between them
-          const c = along < 0.05 ? 1 - along / 0.05 : 0, v = (0.5 + 0.35 * old) * (1 - 0.55 * c); z = -0.075 - 0.035 * clamp(-d / 0.12) - 0.03 * c; tr = dusk[0] + (pale[0] - dusk[0]) * v; tg = dusk[1] + (pale[1] - dusk[1]) * v; tb = dusk[2] + (pale[2] - dusk[2]) * v; g = 0.5; s = 1 - 0.35 * c;
+        const far = d < 1.1 ? 1 - d / 1.1 : 0, f = far > 1 ? 1 : far;
+        if (band > 0) {        // a scale: high in the middle, rolling off to its border, its gloss a little uneven
+          const w2 = clamp(0.3 + 0.55 * c2[i] + 0.3 * st), fine = 1 - Math.abs(wr) * 7; z = -0.075 * f * f * f + c1[i] * 0.03 + c2[i] * 0.012 + m * 0.0034 + st * 0.0022 - (fine > 0 ? 0.0012 * fine : 0);
+          let t = 0.42 + 0.26 * c1[i] + 0.2 * c3[i] + 0.12 * st - 0.3 * f * f + 0.08 * m; t = t < 0 ? 0 : t > 1 ? 1 : t; const v = w2 * 0.36;
+          tr = dusk[0] + (base[0] - dusk[0]) * t; tg = dusk[1] + (base[1] - dusk[1]) * t; tb = dusk[2] + (base[2] - dusk[2]) * t; tr += (red[0] - tr) * v; tg += (red[1] - tg) * v; tb += (red[2] - tb) * v; g = 0.95 - 0.1 * f; s = 1 - 0.14 * f * f;
+        } else {               // the band between two rows: small folds, glossy on top, pale where the finish has worn off
+          const crack = 1 - Math.abs(wr + 0.3 * st) * 6; let v = 0.16 + 0.5 * st + 0.3 * fl + (crack > 0 ? 0.5 * crack : 0); v = v < 0 ? 0 : v > 1 ? 1 : v; const c = d < 0.4 ? d / 0.4 : 1; z = -0.06 - 0.03 * v * c + 0.03 * c * (fl + 0.6 * wr); v *= 0.2 + 0.62 * old;
+          tr = dusk[0] + (base[0] - dusk[0]) * 0.5; tg = dusk[1] + (base[1] - dusk[1]) * 0.5; tb = dusk[2] + (base[2] - dusk[2]) * 0.5; tr += (pale[0] - tr) * v; tg += (pale[1] - tg) * v; tb += (pale[2] - tb) * v; g = 0.86 - 0.4 * v; s = 0.9 + 0.1 * clamp(0.5 + st);
+        }
+        if (d < 0.21) {        // the groove round every scale: two pale lips and the crease between them
+          const e2 = d < 0 ? 0 : d, k2 = e2 < 0.11 ? 1 : 1 - (e2 - 0.11) / 0.1, c = e2 < 0.045 ? 1 - e2 / 0.045 : 0, v = clamp(k2 * (0.46 + 0.3 * old + 0.6 * fl + 0.3 * c2[i]) * (1 - 0.7 * c)); z -= k2 * 0.02 + c * 0.03; tr += (pale[0] - tr) * v; tg += (pale[1] - tg) * v; tb += (pale[2] - tb) * v; g -= 0.4 * v; s *= 1 - 0.4 * c;
         }
         if (rim < 1.5 && rim > 0.4) { const v = rim - PRESSED, u2 = Math.exp(-v * v * 70); z -= 0.045 * u2; s *= 1 - 0.25 * u2; }
         if (rim < 0.35) { const v = 0.3 * clamp((0.35 - rim) / 0.5) * clamp(0.75 + 0.6 * c3[i]) * (rim < -1 ? 0.6 : 1); tr += (red[0] - tr) * v; tg += (red[1] - tg) * v; tb += (red[2] - tb) * v; }
@@ -201,10 +204,10 @@ function paint(G, look, kind, W, aniso) {
     const y = Math.floor(j * one) + 97 * nth, t0 = (y & N) * TN, ax = Math.abs(x), L0 = o.loopW / 2 - 0.62, g = Math.exp(-((ax - L0) ** 2) * 70), worn = smooth((ax - o.loopW / 2 + 0.42) / 0.35) * (1 - smooth((ax - o.loopW / 2 - 0.5) / 0.6));
     for (let i = 0; i < w; i++, e += 4) {
       const k = Math.floor(i * one) + 300 * nth, u = t0 | (k & N), m = nap[u], po = pores[u];
-      if (hide) { const gr = grain[u] * 0.95, pit = gr < -0.12 ? Math.min(1, (-0.12 - gr) * 2.6) : 0; let t = 0.5 + (c1[i] * 0.55 + c2[i] * 0.3 + c3[i] * 0.2) * 0.2 + gr * 0.5 + m * 0.3 + 0.1 * worn; t = t < 0 ? 0 : t > 1 ? 1 : t; const f = 1 - 0.35 * po; for (let v = 0; v < 3; v++) col[e + v] = (low[v] + (lit[v] - low[v]) * t) * f; col[e + 3] = 255 * (1 - 0.3 * po) * (1 - 0.4 * pit); rel[e + 2] = 255 * (1 - 0.5 * po) * (1 - 0.42 * pit) * (1 - 0.38 * g); buf[b + i] = gr * 0.026 + m * 0.01 - po * 0.03 - pit * 0.022 - 0.08 * g; continue; }
-      const p = i / px, wr = wrinkle[t0 | ((k >> 1) & N)], seam = nth ? 0 : smooth((p - 17.9 - 0.2 * c2[i]) / 0.12) * (1 - smooth((p - 20.9 - 0.25 * c2[i]) / 0.12)), vein = 1 - Math.abs(wr + 0.12 * c2[i]) * 9, t = clamp(0.5 + 0.3 * c1[i] + 0.2 * c3[i]), v = clamp(0.2 + 0.6 * c2[i]) * 0.4 + 0.6 * worn * clamp(0.6 + c3[i]) + (vein > 0 ? 0.22 * vein : 0) * clamp(0.4 + c1[i]), st = streak[t0 | (k & N)], s2 = seam * clamp(0.45 + 0.8 * st + wr * 0.5);
-      for (let c = 0; c < 3; c++) { let a = mix(dusk[c], base[c], t); a = mix(a, red[c] * 1.15, clamp(v)); col[e + c] = mix(a, pale[c], s2 * 0.75); }
-      col[e + 3] = 255 * (0.92 - 0.2 * worn - 0.4 * seam); rel[e + 2] = 255 * (1 - 0.35 * g); buf[b + i] = c1[i] * 0.02 + c2[i] * 0.008 - (vein > 0 ? 0.004 * vein : 0) - 0.06 * g + seam * (0.06 + 0.05 * st + 0.02 * wr) + m * 0.001;
+      if (hide) { const gr = grain[u] * 0.95, pit = gr < -0.12 ? Math.min(1, (-0.12 - gr) * 2.6) : 0; let t = 0.5 + (c1[i] * 0.55 + c2[i] * 0.3 + c3[i] * 0.2) * 0.22 + gr * 0.44 + m * 0.3 + 0.1 * worn; t = t < 0 ? 0 : t > 1 ? 1 : t; const f = 1 - 0.35 * po; for (let v = 0; v < 3; v++) col[e + v] = (low[v] + (lit[v] - low[v]) * t) * f; col[e + 3] = 255 * (1 - 0.3 * po) * (1 - 0.4 * pit); rel[e + 2] = 255 * (1 - 0.5 * po) * (1 - 0.42 * pit) * (1 - 0.38 * g); buf[b + i] = gr * 0.042 + m * 0.016 - po * 0.034 - pit * 0.034 - 0.08 * g; continue; }
+      const p = i / px, wr = wrinkle[t0 | ((k >> 1) & N)], seam = nth ? 0 : smooth((p - 17.9 - 0.2 * c2[i]) / 0.12) * (1 - smooth((p - 20.3 - 0.25 * c2[i]) / 0.12)), vein = 1 - Math.abs(wr + 0.12 * c2[i]) * 9, t = clamp(0.5 + 0.3 * c1[i] + 0.2 * c3[i]), v = clamp(0.2 + 0.6 * c2[i]) * 0.4 + 0.6 * worn * clamp(0.6 + c3[i]) + (vein > 0 ? 0.3 * vein : 0) * clamp(0.2 + c1[i]), st = streak[t0 | (k & N)], w3 = wrinkle[((k & N) * TN) | (y & N)], crack = 1 - Math.abs(w3) * 6, rimmed = seam * (1 - seam) * 3, s2 = clamp(seam * (0.3 + 0.5 * streak[((k & N) * TN) | (y & N)] + (crack > 0 ? 0.45 * crack : 0)) + rimmed);
+      for (let c = 0; c < 3; c++) { let a = mix(dusk[c], base[c], t); a = mix(a, red[c] * 1.08, clamp(v)); col[e + c] = mix(a, pale[c], s2 * 0.75); }
+      col[e + 3] = 255 * (0.92 - 0.2 * worn - 0.4 * seam); rel[e + 2] = 255 * (1 - 0.35 * g); buf[b + i] = c1[i] * 0.02 + c2[i] * 0.008 - (vein > 0 ? 0.004 * vein : 0) - 0.06 * g + seam * (0.05 + 0.04 * wr - 0.03 * s2) + m * 0.0028;
     }
   }));
 
@@ -213,11 +216,11 @@ function paint(G, look, kind, W, aniso) {
   c2.beginPath(); calatrava(STAMP.size * px).forEach(([x, y], i) => c2[i ? 'lineTo' : 'moveTo'](x + (STAMP.at - TILE0.short + 0.4) * px, y + HALF * px)); c2.closePath(); c2.fill(); const ink = c2.getImageData(0, 0, cw, cs).data;
   for (const name of ['plain', 'stamped']) { const q = PLACE[name], st = name === 'stamped'; area(q.x, q.y - HALF, q.to - q.from, ROW, -HALF, (j, x, w, b, e) => {
     const [c1, c3] = rowOf; slow(c1, w, q.from, x, 5, 4, 40); slow(c3, w, q.from, x, 1.4, 1.1, 43); const y = Math.floor(j * one), t0 = (y & N) * TN;
-    for (let i = 0; i < w; i++, e += 4) { const k = Math.floor(i * one), m = nap[t0 | (k & N)], g = wrinkle[t0 | (k * 2 & N)], v = st ? ink[(Math.min(cs - 1, j) * cw + Math.min(cw - 1, i)) * 4] / 255 : 0, line = 1 - Math.abs(g) * 6; put(e, tan, 0.98 + 0.05 * c1[i] + 0.03 * c3[i] + 0.035 * m - (line > 0 ? 0.018 * line : 0) - 0.1 * v, hide ? 0 : 0.12); rel[e + 2] = 255 * (1 - 0.12 * v); buf[b + i] = m * 0.003 - (line > 0 ? 0.0028 * line : 0) - 0.16 * v; }
+    for (let i = 0; i < w; i++, e += 4) { const k = Math.floor(i * one), m = nap[t0 | (k & N)], g = wrinkle[t0 | (k * 2 & N)], v = st ? ink[(Math.min(cs - 1, j) * cw + Math.min(cw - 1, i)) * 4] / 255 : 0, line = 1 - Math.abs(g) * 6; put(e, tan, 0.98 + 0.022 * c1[i] + 0.016 * c3[i] + 0.035 * m - (line > 0 ? 0.018 * line : 0) - 0.1 * v, hide ? 0 : 0.12); rel[e + 2] = 255 * (1 - 0.12 * v); buf[b + i] = m * 0.003 - (line > 0 ? 0.0028 * line : 0) - 0.16 * v; }
   }); }
   // ---- the patches and the thread, whose fibres run along it
   [[blend(tan, [255, 240, 215], 0.12), 1, 0], [[13, 11, 11], 1, 0], [blend(tan, deep, 0.62), 1, 0]].forEach(([c, k, g], n) => area(PLACE.patch.x + n * (PLACE.patch.w + 1), PLACE.patch.y, PLACE.patch.w, PLACE.patch.h, 0, (j, x, w, b, e) => { for (let i = 0; i < w; i++, e += 4) put(e, c, k, g); }));
-  { const q = PLACE.thread; area(q.x, q.y, q.w, q.h, 0, (j, x, w, b, e) => { slow(rowOf[0], w, 0, x, 6, 0.9, 50); const y = Math.floor(j * one); for (let i = 0; i < w; i++, e += 4) { const k = Math.floor(i * one), a = streak[((k + y * 2 >> 1 & N) * TN) | (y * 1.6 + k * 0.5 & N)], m = nap[((k >> 2 & N) * TN) | (y * 2 & N)]; put(e, yarn, clamp(0.94 + 0.2 * a + 0.12 * m + 0.08 * rowOf[0][i], 0.5, 1.2), hide ? 0 : 0.3); buf[b + i] = a * 0.02 + m * 0.008; } }); }
+  { const q = PLACE.thread; area(q.x, q.y, q.w, q.h, 0, (j, x, w, b, e) => { slow(rowOf[0], w, 0, x, 6, 0.9, 50); const at = ((x - 0.4) / 0.8 % 1 + 1) % 1, groove = 1 - (hide ? 0.3 : 0.42) * bell(at - 0.25, 0.1) - (hide ? 0.2 : 0.22) * bell(at - 0.25, 0.26), y = Math.floor(j * one); for (let i = 0; i < w; i++, e += 4) { const k = Math.floor(i * one), a = streak[((k + y * 2 >> 1 & N) * TN) | (y * 1.6 + k * 0.5 & N)], m = nap[((k >> 2 & N) * TN) | (y * 2 & N)]; put(e, yarn, clamp((0.98 + 0.16 * a + 0.1 * m + 0.06 * rowOf[0][i]) * groove, 0.2, 1.2), hide ? 0 : 0.12 * groove); buf[b + i] = a * 0.007 + m * 0.004; } }); }
 
   const tex = (data, srgb) => { const t = new THREE.DataTexture(data, W, H); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true; return t; };
   return { map: tex(col, true), relief: tex(rel, false), ms: Math.round(performance.now() - began), px, col, rel, W, H };
@@ -298,7 +301,7 @@ export async function buildStrap({ M, F, S, look, renderer, report }) {
       const within = (a, b) => (a >= 0 ? (a / (w.reach - R)) ** 2 + (b / ((b > 0 ? w.up : w.down) - R)) ** 2 <= 1 : a > -SH - 0.25 && b < G.top(s0 - dir * -a) - 0.05 - R && b > -(w.down - R));
       const far = (t) => { const c = Math.cos(t), s = Math.sin(t); let l = 0.5; while (l < 5 && within(c * l, s * l)) l += 0.02; return l; };
       for (const e of [1, -1]) { const put = (a, b, x) => [e * x, q.P[0] + q.T[0] * dir * a + q.N[0] * b, q.P[1] + q.T[1] * dir * a + q.N[1] * b], nose1 = dir > 0;
-        skin.grid(n + 1, 3, (i, j) => { const t = TAU * i / n, l = [far(t), Math.max(bore + 0.02, (far(t) + bore) / 2), bore][j], a = l * Math.cos(t), b = l * Math.sin(t); return [put(a, b, h - (j === 2 ? 0.03 : 0.012)), [e, 0, 0], hideUV(pc, false)(nose1 ? L.short + nose.len / 2 + b : -bar.len / 2 + b, e * (h + 0.8 + a * 0.4))]; });
+        skin.grid(n + 1, 3, (i, j) => { const t = TAU * i / n, l = [far(t), Math.max(bore + 0.02, (far(t) + bore) / 2), bore][j], a = l * Math.cos(t), b = l * Math.sin(t); return [put(a, b, h - (j === 2 ? 0.03 : 0.012)), [e, 0, 0], hideUV(pc, false)(nose1 ? L.short + nose.len / 2 + b : -bar.len / 2 + b, e * (h + 0.2 - a))]; });
         skin.grid(n + 1, 2, (i, j) => { const t = TAU * i / n, c = Math.cos(t), s = Math.sin(t); return [put(bore * c, bore * s, h - (j ? 1.1 : 0.03)), [0, -(q.T[0] * dir * c + q.N[0] * s), -(q.T[1] * dir * c + q.N[1] * s)], dab(CORE, i, j)]; });
         if (w === bar) skin.grid(2, 17, (i, j) => { const t = TAU * j / 16, l = i * bore; return [put(l * Math.cos(t), l * Math.sin(t), h - 0.9), [e, 0, 0], dab(DARK, i, j)]; }); }
     }
@@ -311,15 +314,15 @@ export async function buildStrap({ M, F, S, look, renderer, report }) {
   // ---------------------------------------------------------------- the stitches: two strands twisted into a rope, each stitch sunk into the leather at both ends
   const TH = PLACE.thread, rope = (skin, pc, sf, a, b, { lean: tilt = 0.12, aside = 0, thin = 1, fine = true, high = 0.08 } = {}) => {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = [-d[1], d[0]], n = fine ? 23 : 13, ring = fine ? 12 : 8, sign = a[1] + b[1] > 0 ? 1 : -1, turns = ROPE.turns * l / 3.2 * (0.93 + 0.14 * r()), ph = TAU * r(), wob = (r() - 0.5) * 0.08, f = sf.face(pc, (a[0] + b[0]) / 2), up = [0, f[0], f[1]], size = thin * (0.96 + 0.08 * r());
-    const T = range(0, 1, n - 1).map((t) => mix(t, 0.5 - 0.5 * Math.cos(Math.PI * t), 0.55)), env = (t) => Math.sqrt(Math.max(0, 1 - Math.abs(2 * t - 1) ** 3.4)) * 0.97 + 0.03;
+    const T = range(0, 1, n - 1).map((t) => mix(t, 0.5 - 0.5 * Math.cos(Math.PI * t), 0.55)), env = (t) => Math.sqrt(Math.max(0, 1 - Math.abs(2 * t - 1) ** 5)) * 0.97 + 0.03;
     const C = T.map((t) => sf.pos(pc, a[0] + d[0] * l * (0.015 + 0.97 * t) + e[0] * (sign * tilt * (1 - 2 * t) + aside + wob * Math.sin(Math.PI * t)), a[1] + d[1] * l * (0.015 + 0.97 * t) + e[1] * (sign * tilt * (1 - 2 * t) + aside + wob * Math.sin(Math.PI * t)), -(high - 0.34 * (1 - env(t)))));
     // two strands side by side, turning about each other: the outline of both together
     const lobe = (w) => { const c = Math.abs(Math.cos(w)), q = Math.sin(w); return ROPE.off * c + Math.sqrt(ROPE.strand ** 2 - (ROPE.off * q) ** 2); }, slope = (w) => (lobe(w + 0.02) - lobe(w - 0.02)) / 0.04;
-    const y0 = TH.y + 0.4 + r() * (TH.h - 3.4), u0 = TH.x + 0.5 + r() * (TH.w - 6), spin = -TAU * turns / l;
+    const y0 = TH.y + 0.4 + 0.8 * Math.ceil(turns * 2), u0 = TH.x + 0.5 + r() * (TH.w - 6), spin = -TAU * turns / l;
     skin.grid(n, ring + 1, (i, j) => {
       const p = C[Math.max(0, i - 1)], q = C[Math.min(n - 1, i + 1)], t = unit(q.map((v, m) => v - p[m])), k = t[0] * up[0] + t[1] * up[1] + t[2] * up[2], u = unit(up.map((v, m) => v - k * t[m])), v = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]];
       const w = TAU * j / ring, x = w + ph + spin * l * T[i], E = env(T[i]) * size, R = lobe(x), dR = slope(x), along = dR * spin * E + R * size * (env(Math.min(1, T[i] + 0.01)) - env(Math.max(0, T[i] - 0.01))) / (0.02 * l), c = Math.cos(w), s = Math.sin(w), er = u.map((g, m) => g * c + v[m] * s), ew = u.map((g, m) => -g * s + v[m] * c);
-      return [C[i].map((g, m) => g + er[m] * R * E), unit(er.map((g, m) => g - ew[m] * dR / R - t[m] * clamp(along, -3, 3))), [(u0 + l * T[i]) / SHEET.w, (y0 + 2.6 * j / ring) / SHEET.h]];
+      return [C[i].map((g, m) => g + er[m] * R * E), unit(er.map((g, m) => g - ew[m] * dR / R - t[m] * clamp(along, -3, 3))), [(u0 + l * T[i]) / SHEET.w, (y0 + 1.6 * (w + ph + spin * l * T[i]) / TAU) / SHEET.h]];
     });
   };
   for (const pc of ['long', 'short']) for (const row of G.rows[pc]) for (let i = 1; i < row.length; i++) {
@@ -340,9 +343,11 @@ export async function buildStrap({ M, F, S, look, renderer, report }) {
     for (const a of range(90, 0, 9)) path.push([X - r2 + r2 * Math.cos(a * DEG), low + r2 - r2 * Math.sin(a * DEG), Math.cos(a * DEG), -Math.sin(a * DEG)]);
     for (const a of range(0, 90, 8)) path.push([xi + R * Math.cos(a * DEG), y1 - R + R * Math.sin(a * DEG), Math.cos(a * DEG), Math.sin(a * DEG)]);
     for (const x of range(xi, 0, 10).slice(1)) path.push([x, hi - fall(x), ...dome(x)]);
-    const all = [...path, ...path.slice(0, -1).reverse().map(([x, y, a, b]) => [-x, y, -a, b])], n = all.length, run = [0], up = [0, ...q.N], T = [0, ...q.T], thick = (p) => mix(Th, thin, smooth(-p[3] * 1.2));
+    const all = [...path, ...path.slice(0, -1).reverse().map(([x, y, a, b]) => [-x, y, -a, b])], n = all.length, run = [0], up = [0, ...q.N], T = [0, ...q.T], thick = (p) => mix(Th, thin, p[3] < 0 ? p[3] * p[3] : 0);
     all.forEach((p, i) => { if (i) { const z = all[i - 1]; run.push(run[i - 1] + Math.hypot(p[0] + p[2] * thick(p) - z[0] - z[2] * thick(z), p[1] + p[3] * thick(p) - z[1] - z[3] * thick(z))); } });
-    const place = PLACE.loops[nth], pos = (i, a, t) => { const p = all[i], d = t * thick(p) / Th, y = p[1] + p[3] * d; return [p[0] + p[2] * d, q.P[0] + q.N[0] * y + q.T[0] * a, q.P[1] + q.N[1] * y + q.T[1] * a]; }, off = (i, c, k) => { const p = all[i]; return unit([p[2] * c, (up[1] * p[3]) * c + T[1] * k, (up[2] * p[3]) * c + T[2] * k]); };
+    // the outside's own direction, where the leather thins towards the wrist
+    const face = all.map((p, i) => { const q1 = all[Math.max(0, i - 1)], q2 = all[Math.min(n - 1, i + 1)], a = [q1[0] + q1[2] * thick(q1), q1[1] + q1[3] * thick(q1)], b = [q2[0] + q2[2] * thick(q2), q2[1] + q2[3] * thick(q2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return i && i < n - 1 ? [(b[1] - a[1]) / l, (a[0] - b[0]) / l] : [p[2], p[3]]; });
+    const place = PLACE.loops[nth], pos = (i, a, t) => { const p = all[i], d = t * thick(p) / Th, y = p[1] + p[3] * d; return [p[0] + p[2] * d, q.P[0] + q.N[0] * y + q.T[0] * a, q.P[1] + q.N[1] * y + q.T[1] * a]; }, off = (i, c, k) => { const [a, b] = face[i]; return unit([a * c, up[1] * b * c + T[1] * k, up[2] * b * c + T[2] * k]); };
     if (run[n - 1] > 59.5) report.warnings.push(`strap: a loop is ${run[n - 1].toFixed(1)} round, longer than its place on the sheet`);
     const cols = [[-w + 0.04, 0.02, 0, -1, -1.1], ...range(90, 0, 4).map((a) => [-(w - bev) - bev * Math.sin(a * DEG), Th - bev + bev * Math.cos(a * DEG), Math.cos(a * DEG), -Math.sin(a * DEG), -bev * a * DEG]), ...range(-(w - bev), w - bev, 5).slice(1, -1).map((a) => [a, Th, 1, 0, 0]), ...range(0, 90, 4).map((a) => [w - bev + bev * Math.sin(a * DEG), Th - bev + bev * Math.cos(a * DEG), Math.cos(a * DEG), Math.sin(a * DEG), bev * a * DEG]), [w - 0.04, 0.02, 0, 1, 1.1]];
     loops.grid(n, cols.length, (i, j) => { const [a, t, c, k, more] = cols[j]; return [pos(i, a, t), off(i, c, k), sheetUV(place, run[i], (j ? j < cols.length - 1 ? clamp(a, -(w - bev), w - bev) : w - bev : -(w - bev)) + more)]; });
@@ -353,12 +358,12 @@ export async function buildStrap({ M, F, S, look, renderer, report }) {
   for (const [pc, e] of [['short', 1], ['long', -1]]) {
     const s = RELEASE.s, q = line(pc, s), low = under(s), N = new THREE.Vector3(0, -q.N[0], -q.N[1]), X = new THREE.Vector3(1, 0, 0), m = new THREE.Matrix4().makeBasis(X, N.clone().cross(X), N).setPosition(e * RELEASE.x, q.P[0] - q.N[0] * low, q.P[1] - q.N[1] * low);
     knob[pc].add(lathe([[[0.34, -0.4], [0.34, 0.12]], [[0.34, 0.12], [0.5, 0.16], [0.58, 0.25], [0.58, 0.4], [0.5, 0.52], [0.3, 0.58], [0.001, 0.6]]], { segs: 28 }), m);
-    body[pc].grid(2, 25, (i, j) => { const w = TAU * j / 24, a = i * 1.5 * Math.cos(w), b = i * 0.66 * Math.sin(w), y = low + 0.02 - 0.12 * clamp((b + 0.35) / 2); return [[e * RELEASE.x + a, q.P[0] - q.N[0] * y + q.T[0] * b, q.P[1] - q.N[1] * y + q.T[1] * b], N.toArray(), dab(DARK, i, j)]; });
+    body[pc].grid(2, 25, (i, j) => { const w = TAU * j / 24, a = i * 1.2 * Math.cos(w), b = i * 0.6 * Math.sin(w), y = low + 0.02 - 0.12 * clamp((b + 0.35) / 2); return [[e * RELEASE.x + a, q.P[0] - q.N[0] * y + q.T[0] * b, q.P[1] - q.N[1] * y + q.T[1] * b], N.toArray(), dab(DARK, i, j)]; });
   }
 
   // ---------------------------------------------------------------- the maps and the material
   const maps = paint(G, L0, kind, widest(renderer), Math.min(8, M.maxAniso || 8)), nubuck = kind === 'nubuck'; own.push(maps.map, maps.relief);
-  const m = new THREE.MeshPhysicalMaterial({ name: `strap, ${kind}`, map: maps.map, normalMap: maps.relief, metalness: 0, ...(nubuck ? { roughness: 0.92, specularIntensity: 0.35, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new THREE.Color(0.085, 0.1, 0.15) } : { roughness: 0.34, specularIntensity: 0.9, clearcoat: 0.5, clearcoatRoughness: 0.2 }) });
+  const m = new THREE.MeshPhysicalMaterial({ name: `strap, ${kind}`, map: maps.map, normalMap: maps.relief, metalness: 0, ...(nubuck ? { roughness: 0.92, specularIntensity: 0.35, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new THREE.Color(0.1, 0.105, 0.125) } : { roughness: 0.34, specularIntensity: 0.9, clearcoat: 0.5, clearcoatRoughness: 0.2 }) });
   m.onBeforeCompile = (s) => {
     const swap = (name, text) => { if (!s.fragmentShader.includes(`#include <${name}>`)) report.warnings.push(`strap: the shader has no ${name}`); s.fragmentShader = s.fragmentShader.replace(`#include <${name}>`, text); };
     swap('color_fragment', '#include <color_fragment>\nfloat gloss = diffuseColor.a; diffuseColor.a = 1.0;\nvec4 hide = texture2D( normalMap, vNormalMapUv );\nvec2 leant = ( hide.xy - 0.50196 ) * 3.0;\nfloat lost = max( 0.0, hide.w * 2.25 - dot( leant, leant ) - 0.004 );\ndiffuseColor.rgb *= mix( 0.28, 1.0, hide.z );');

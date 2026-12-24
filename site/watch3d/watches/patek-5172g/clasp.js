@@ -120,7 +120,7 @@ export async function buildClasp({ F, S, report }) {
     const A = [...st].sort((p, q) => p - q), m = A.length, holeAt = (a) => holes.find((h) => Math.abs(a - h.a) <= h.r + (h.long || 0) + 1e-9);
     const gap = (a) => { const h = holeAt(a); if (!h) return 0; const d = Math.max(0, Math.abs(a - h.a) - (h.long || 0)); return Math.sqrt(Math.max(0, h.r ** 2 - d * d)); };
     const mid = (a) => { const s = [...holes].sort((p, q) => p.a - q.a); if (!s.length) return 0; const h = holeAt(a); if (h) return h.x; let i = s.findIndex((q) => q.a > a); if (i === 0) return s[0].x * smooth((a - a0 - 2) / (s[0].a - s[0].r - a0 - 2.5)); if (i < 0) return s[s.length - 1].x; const p = s[i - 1], q = s[i], l = p.a + p.r + (p.long || 0), r = q.a - q.r - (q.long || 0); return mix(p.x, q.x, (a - l) / (r - l)); };
-    for (const [h, d] of [[o1, 1], [o0, -1]]) for (const e of [1, -1]) flats.grid(m, 5, (i, j) => { const a = A[i], x = mix(mid(a) + e * gap(a), e * (half(a) - B), j / 4); return [at(a, x, h), way(a, 0.07 * x / half(a), 0, d)]; });
+    for (const [h, d] of [[o1, 1], [o0, -1]]) for (const e of [1, -1]) flats.grid(m, 5, (i, j) => { const a = A[i], x = mix(mid(a) + e * gap(a), e * (half(a) - B), j / 4); return [at(a, x, h), way(a, 0.22 * x / half(a), 0, d)]; });
     const lean = (a) => { const s = (half(Math.min(a1, a + 0.1)) - half(Math.max(a0, a - 0.1))) / 0.2, l = Math.hypot(1, s); return [1 / l, -s / l]; };
     for (const e of [1, -1]) bright.grid(m, 8, (i, j) => { const a = A[i], up = j < 4, g = (up ? j : 7 - j) * 30 * DEG, [nx, nt] = lean(a); return [at(a, e * (half(a) - B + B * Math.sin(g)), up ? o1 - B + B * Math.cos(g) : o0 + B - B * Math.cos(g)), way(a, e * nx * Math.sin(g), nt * Math.sin(g), (up ? 1 : -1) * Math.cos(g))]; });
     for (const [a, d] of [[a0, -1], [a1, 1]]) bright.grid(2, 5, (i, j) => [at(a, mix(-half(a) + B, half(a) - B, j / 4), i ? o1 : o0), way(a, 0, d, 0)]);
@@ -131,6 +131,7 @@ export async function buildClasp({ F, S, report }) {
   const wideL = (a) => (mix(LONG.tongue, LONG.half, smooth((a - 2.6) / 5.4))) - 1.1 * smooth((a - fold + 2.4) / 1.6), wideS = (a) => mix(3.2, SHORT.half, smooth((a - o.pinAt - 0.2) / 2)) - 0.7 * smooth((a - fold + 2.4) / 1.6);
   blade(0.55, fold - 0.45, wideL, LONG.o0, LONG.o1, [{ a: EYE.a, x: EYE.x, r: EYE.r }, { a: holeA, x: 0, r: CATCH.r }]);
   blade(o.pinAt + 0.25, fold - 0.45, wideS, SHORT.o0, SHORT.o1, []);
+  dark.grid(2, 25, (i, j) => { const w = TAU * j / 24; return [at(EYE.a + i * 0.7 * Math.cos(w), EYE.x + i * 0.7 * Math.sin(w), SHORT.o0 - 0.05), way(EYE.a, 0, 0, -1)]; });
   /** A knuckle round a pin, its ends broken. */
   const knuckle = (a, h, r, x0, x1) => { const L = x1 - x0, b = 0.09; bright.add(lathe([[[0.001, 0], [r - b, 0]], [[r - b, 0], [r, b]], [[r, b], [r, L - b]], [[r, L - b], [r - b, L]], [[r - b, L], [0.001, L]]], { segs: 40 }), stand(a, x0, h, 'side')); };
   knuckle(0, 0, 0.98, -LONG.tongue, LONG.tongue); knuckle(o.pinAt, PIN.o, 0.54, -7.7, 7.7);
@@ -157,7 +158,7 @@ export async function buildClasp({ F, S, report }) {
   const cutInk = new THREE.MeshStandardMaterial({ name: 'engraving', map: tex, transparent: true, depthWrite: false, metalness: 0.6, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); own.push(tex, cutInk);
 
   // the large flat faces: the same gold, its polish a touch softer, so that they carry the room's light as a gradient
-  const broad = F.gold.clone(); broad.name = 'white gold, broad faces'; broad.roughness = 0.13; own.push(broad);
+  const broad = F.gold.clone(); broad.name = 'white gold, broad faces'; broad.roughness = 0.2; own.push(broad);
   let triangles = 0;
   for (const [skin, mat, name] of [[bright, F.gold, 'clasp, polished'], [flats, broad, 'clasp, faces'], [cut, F.goldSatin, 'clasp, cross sides'], [dark, F.dark, 'clasp, shadows'], [letter, cutInk, 'clasp, engraving']]) {
     const m = new THREE.Mesh(skin.geometry(), mat); m.name = name; m.castShadow = name !== 'clasp, engraving'; m.receiveShadow = true; group.add(m); triangles += m.geometry.index.count / 3;
