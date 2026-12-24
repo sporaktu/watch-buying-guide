@@ -121,7 +121,7 @@ export async function init(){
     const p = open, h = el('h2', '', p.name), x = button('hq-x', '\u00d7', closeBrand), links = el('p', 'hq-links');
     h.tabIndex = -1; x.setAttribute('aria-label', 'Close');
     const link = (to, text) => { const a = el('a', '', text); a.href = SITE_BASE + to; links.append(a); };
-    link(`brand/${brandSlug(p.row)}/`, 'Brand page'); link(`${pathOf('map')}?brand=${brandSlug(p.row)}`, 'Brand map');
+    link(`brand/${brandSlug(p.row)}/`, 'Brand page'); if (p.rated) link(`${pathOf('map')}?brand=${brandSlug(p.row)}`, 'Brand map');
     card.replaceChildren(h, x, el('p', 'hq-where', p.region && p.city !== p.country && !p.region.startsWith(p.city) ? `${p.city}, ${p.region}, ${p.country}` : p.where));
     if (p.note) card.append(el('p', 'hq-note', p.note));
     if (p.price) card.append(el('p', 'hq-price', p.price.startsWith('$') ? `Typically ${p.price} new` : p.price));

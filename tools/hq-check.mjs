@@ -34,9 +34,9 @@ const TOWNS = [
   ['Los Angeles', 'USA', 34.0522, -118.2437, 9], ['Auckland', 'New Zealand', -36.8509, 174.7645, 2], ['Melbourne', 'Australia', -37.8136, 144.9631, 3], ['Copenhagen', 'Denmark', 55.6761, 12.5683, 8],
   ['Milan', 'Italy', 45.4642, 9.19, 7], ['Amsterdam', 'Netherlands', 52.3676, 4.9041, 7], ['Helsinki', 'Finland', 60.1699, 24.9384, 3], ['Reykjavik', 'Iceland', 64.1466, -21.9426, 1],
 ];
-const SHARED = 'San Martin, Addiesdive, Phoibos', LEFT_OUT = 'Rolex', NOTED = 'Tudor';
+const SHARED = 'San Martin, Addiesdive, Phoibos', LEFT_OUT = 'Rolex', NOTED = 'Tudor', UNRATED = 'Zenith';
 function madeUp(all) {
-  const hq = {}, names = real.tiers.flatMap((t) => t.rows.map((r) => r[0])).filter((n) => ![SHARED, LEFT_OUT, NOTED].includes(n));
+  const hq = {}, names = real.tiers.flatMap((t) => t.rows.map((r) => r[0])).filter((n) => ![SHARED, LEFT_OUT, NOTED, UNRATED].includes(n));
   const put = (t, i, more) => {
     const spread = i % 3 ? 0 : .012, turn = i * 2.4;      // a third of them at an address of their own, about a kilometre out
     return { city: t[0], country: t[1], lat: +(t[2] + spread * Math.sin(turn)).toFixed(5), lon: +(t[3] + spread * Math.cos(turn)).toFixed(5), precise: spread ? 'address' : 'city', source: 'https://example.com/', checked: '2026-12-24', ...more };
@@ -47,9 +47,10 @@ function madeUp(all) {
     hq[again ? n + ' (2)' : n] = put(t, i + Math.floor(k / slots.length) * 40, again ? { row: n } : undefined);
   }
   hq[NOTED] = put(TOWNS[0], 1, { note: 'A note made up for the check.' });
+  hq[UNRATED] = put(TOWNS[3], 1);
   hq[SHARED] = put(TOWNS[14], 1); hq.Phoibos = put(TOWNS[15], 1, { row: SHARED });
   hq['Nobody in the list'] = put(TOWNS[0], 1); hq[names.at(-1)] = { city: 'Nowhere', country: 'USA' };      // both to be left out quietly
-  return { ...real, hq };
+  return { ...real, hq, ratings: { ...real.ratings, [UNRATED]: [3, 0, 0, 0, 12, 0] } };
 }
 const data = madeUp(), pins = pinsOf(data);
 
@@ -163,6 +164,9 @@ const PARTS = {
     await t.shot('brand-card');
     for (const [label, end] of [['Brand page', 'brand/tudor/'], ['Brand map', 'map/?brand=tudor']]) ok(`"${label}" goes to /${end}`, noted.links[label] === t.base + end, noted.links);
     await page.goto(t.base + 'map/?brand=tudor'); ok('and the Brand map opens with that brand chosen', await t.until(`/Tudor/.test((document.getElementById('mapDetail') || {}).textContent || '')`));
+    await t.open(`?brand=${UNRATED.toLowerCase()}`); const plain = await t.card();
+    ok('a brand not rated yet has its pin, its place in the list and its card', plain.name === UNRATED && /Biel\/Bienne, Switzerland/.test(plain.text) && !/NaN|undefined|null|Recommended/.test(plain.text) && (await t.marks()).some((k) => k.names.includes(UNRATED)), plain);
+    ok("and no link to the Brand map, where it has no dot", plain.links['Brand page'] === t.base + 'brand/zenith/' && !('Brand map' in plain.links), plain.links);
     await t.open('?brand=phoibos'); const shared = await t.card();
     ok('a brand that shares a row has a pin of its own and the row\'s page', shared.name === 'Phoibos' && shared.links['Brand page'].endsWith('brand/san-martin-addiesdive-phoibos/') && (await t.ev(`${HQ}.pins.some(p => p.name === 'San Martin')`)), shared);
 

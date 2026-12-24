@@ -105,7 +105,9 @@ export function pinsOf(B){
     // The row's own office is its first brand's.
     const shared = !q.row && Object.values(B.hq).some(o => o && o.row === name);
     const [x, y] = flat(q.lon < MIDDLE - 180 ? q.lon + 360 : q.lon, q.lat);
-    return {name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, where: q.city === q.country ? q.city : `${q.city}, ${q.country}`, note: q.note || '', lat: q.lat, lon: q.lon, x, y};
+    // [known, value, cred, cool, ...]: the last three of these are all 0 for a brand not rated yet, and it has no dot on the Brand map.
+    const rated = (B.ratings && B.ratings[row[0]] || []).slice(1, 4).some(n => n > 0);
+    return {rated, name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, where: q.city === q.country ? q.city : `${q.city}, ${q.country}`, note: q.note || '', lat: q.lat, lon: q.lon, x, y};
   }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
 }
 /** How large a mark is, in pixels from its middle: a dot for one brand, a disc with a number for more. */
