@@ -169,7 +169,7 @@ node tools/embeds.mjs --check
 git diff -- site/js/site.js site/404.html site/benchmarks/index.html
 
 git add site/js/site.js site/404.html site/index.html site/how-to-buy/index.html \
-  site/picks/index.html site/try-them-out/index.html site/brands/index.html \
+  site/picks/index.html site/common-complications/index.html site/brands/index.html \
   site/map/index.html site/benchmarks/index.html site/watch site/brand
 git commit -m "Switch site URL to https://grayswatchbox.com/"
 git push origin main

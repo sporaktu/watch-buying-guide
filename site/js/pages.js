@@ -10,10 +10,13 @@ export const PAGES = [
   {id: 'home', path: '', label: '3D watches'},
   {id: 'guide', path: 'how-to-buy/', label: 'How to buy', title: 'How to buy a watch'},
   {id: 'picks', path: 'picks/', label: 'Picks', title: 'Standout picks'},
-  {id: 'lab', path: 'try-them-out/', label: 'Try them out', title: 'Try them out'},
+  {id: 'lab', path: 'common-complications/', label: 'Common complications', title: 'Common complications'},
   {id: 'brands', path: 'brands/', label: 'Every brand', title: 'Every brand'},
   {id: 'map', path: 'map/', label: 'Brand map', title: 'Brand map: cost vs. desirability'},
   {id: 'hq', path: 'headquarters/', label: 'Headquarters', title: 'Brand headquarters on a world map'},
   {id: 'benchmarks', path: 'benchmarks/', label: 'Benchmarks', title: 'Benchmarks'},
 ];
+// Addresses a page used to have. tools/embeds.mjs writes a small page at each that sends the reader on, keeping the rest of the
+// address (go.js does the sending; sw.js does it offline).
+export const MOVED = {'try-them-out/': 'lab'};
 export const pathOf = id => PAGES.find(p => p.id === id).path;

@@ -126,7 +126,7 @@
 ["Audemars Piguet Royal Oak \"Jumbo\" Extra-Thin yellow gold, smoked gold dial (16202BA.OO.1240BA.02)","Solid gold · 39mm · Smoked dial · Display back","audemars-piguet-royal-oak-jumbo-gold"],
 ["Patek Philippe Chronograph 5172G, blue dial (5172G-001)","Chronograph · 41mm · Hand-wound · 65+ hour reserve · Chronometer · Deployant strap · 41mm and up · Display back","patek-philippe-5172g"]
 ],
-"lab": {"sliderule":[],"tachymeter":[],"telemeter":[],"stopwatch":["Chronograph","Flyback"],"gmt":["GMT (second time zone)"],"bezel":["Timing bezel","Dive bezel","Inner rotating bezel","Countdown bezel"]},
+"lab": {"date":["Pointer date","Ring date"],"bezel":["Rotating bezel with a marker","Dive bezel","Inner rotating bezel","Countdown bezel","Compass bezel"],"stopwatch":["Flyback"],"seconds":[],"gmt":["GMT (second time zone)","GMT, caller type","12-hour bezel (second time zone)","Jumping local hour hand"],"daydate":[],"tachymeter":[],"reserve":["Power reserve indicator"],"moon":[],"calendar":["Complete calendar"],"sliderule":[],"telemeter":[],"worldtime":[],"alarm":[]},
 "brands": [
 ["Casio and G-Shock","Japan · GW-M5610U",1],
 ["Citizen","Japan · Promaster Diver",1],

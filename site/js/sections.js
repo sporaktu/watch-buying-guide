@@ -24,7 +24,7 @@ export const load = name => fetched(name).then(FILES[name]).then(m => (mod[name]
 
 const LOAD = {
   picks: () => load('picks').then(m => m.init()),
-  lab: () => import('./lab.js').then(m => m.init()),
+  lab: () => import('./lab.js').then(m => { mod.lab = m; return m.init(history.state ? history.state.y : null); }),
   hq: () => import('./hq.js').then(m => m.init()),
   // The brand list, the map, or on a brand's own page both. The map page draws only the list's filters. If the map fails on a
   // brand's page the list carries on without it.

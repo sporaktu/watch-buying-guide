@@ -172,7 +172,7 @@ const PARTS = {
 
     // The search.
     await t.open();
-    for (const [q, first, then] of [['tudor', 'Tudor', async () => (await t.card()).name === 'Tudor'], ['le locle', 'Le Locle', async () => await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Le Locle'], ['glashutte', 'Glashütte', async () => await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Glashütte'], ['bienne', 'Biel/Bienne', async () => (await t.listed()).length === 18]]) {
+    for (const [q, first, then] of [['tudor', 'Tudor', async () => (await t.card()).name === 'Tudor'], ['le locle', 'Le Locle', async () => await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Le Locle'], ['glashutte', 'Glashütte', async () => await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Glashütte'], ['bienne', 'Biel/Bienne', async () => (await t.listed()).length === pins.filter((p) => p.city === 'Biel/Bienne').length]]) {
       await t.type(q); const hit = await t.ev(`((document.querySelector('.hq-hit.on b') || {}).textContent)`);
       if (q === 'le locle') await t.shot('search');
       await t.key('Enter'); await t.settle(1200);
