@@ -29,7 +29,7 @@ const STRAP = {
   stitchAt: 3.0,            // [R] back: the first stitch, 1.7 on from the lining's edge
   pivotR: 0.6, foldR: 1.35, foldTop: 1.25, foldDown: 1.05, // [E] the short piece's end round the bar at P: how far it reaches past the bar, and its outer and inner face there
   gap: 0.1, slot: 2.25,     // slot: [E] half the width of the notch in the short piece's fold at P, through which the long blade's knuckle holds the bar
-  bladeTop: 1.25, bladeT: 2.1, climb: 8,  // [E] the two folded blades under the long piece: their outer face over the curve, as high as the short piece's
+  bladeTop: 1.25, bladeT: 2.1, climb: 19, // [E] the two folded blades under the long piece: their outer face over the curve, as high as the short piece's
                             // leather, so that the long piece lies level under the clasp's cover; both together this thick, so their inside is level with the
                             // lining; and how long the long piece takes to climb onto them
   claspLen: 34.5,           // [R] clasp (001), roughly: the short blade is 23 or more from the ears' pin to the fold
