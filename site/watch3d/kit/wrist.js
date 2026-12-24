@@ -1004,6 +1004,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     press(size, 'Larger wrist', 'Larger wrist', () => ask.size(step(1))).textContent = 'Larger';
     const [styles, styleNow] = group('Sleeve', Object.values(STYLES).map((t) => t.name)); chosen.shirt = styleNow; styles_ = styles; styles.parentElement.classList.add('w3-size', 'w3-styles');
     for (const [id, t] of Object.entries(STYLES)) (swatches.shirt[id] = press(styles, `Sleeve: ${t.name}`, t.name, () => ask.look({ shirt: id }))).textContent = t.word;
+    if (typeof ResizeObserver === 'function') new ResizeObserver(showStyle).observe(styles);      // as the settings open
     [cloths.keys, cloths.now] = group('Color', ['']); cloths.keys.parentElement.classList.add('w3-cloths');
     const [cuffs, cuffNow] = group('Cuff', [...Object.values(CUFFS).map((c) => c.said), 'Stops at the case', 'No cuff']); chosen.cuff = cuffNow; cuffs.parentElement.classList.add('w3-size', 'w3-cuffs'); cuffNow.setAttribute('role', 'status');
     for (const [id, c] of Object.entries(CUFFS)) (swatches.cuff[id] = press(cuffs, `Cuff: ${c.said}`, c.said, () => ask.look({ cuff: id }))).textContent = c.name;
@@ -1024,13 +1025,18 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const next = by < 0 ? mm - (mm % 5 || 5) : mm + (5 - mm % 5);
     return (GIRTH - mm) * by > 0 && (next - GIRTH) * by > 0 ? GIRTH : next;
   }
+  /** On a phone the sleeves are one line that runs on sideways: the one worn is brought into sight. */
+  function showStyle() {
+    const row = styles_, b = swatches.shirt[look.shirt]; if (!row || !b || !row.clientWidth || row.scrollWidth <= row.clientWidth) return;
+    const x = b.offsetLeft - row.offsetLeft; if (x < row.scrollLeft || x + b.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = x - 24;
+  }
   function tell() {
     const style = STYLES[look.shirt];
     if (cloths.of !== look.shirt) {      // each style has cloths of its own
       cloths.of = look.shirt; cloths.all = {}; cloths.keys.replaceChildren();
       for (const [id, c] of Object.entries(style.cloths)) { const b = cloths.all[id] = makePress(cloths.keys, `Color: ${c.name}`, c.name, () => ask.look({ cloth: id })), dot = document.createElement('i'); dot.className = 'w3-tone'; dot.style.background = c.swatch; b.append(dot); }
     }
-    { const row = styles_, b = swatches.shirt[look.shirt]; if (row && b && row.scrollWidth > row.clientWidth && row.clientWidth) { const x = b.offsetLeft - row.offsetLeft; if (x < row.scrollLeft || x + b.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = x - 24; } }
+    showStyle();
     for (const id in cloths.all) cloths.all[id].setAttribute('aria-pressed', String(id === look.cloth));
     const c = style.cloths[look.cloth]; cloths.now.textContent = c ? c.word || c.name : 'None';
     hairs.value = look.hair; hairs.style.setProperty('--at', `${look.hair}%`); const said = hairSaid(look.hair); hairs.setAttribute('aria-valuetext', said); for (const w of hairs.now.children) w.classList.toggle('w3-not', w.textContent !== said);

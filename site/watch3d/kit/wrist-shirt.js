@@ -59,10 +59,11 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
       float mist( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); return mix( mix( dice( i ), dice( i + vec2( 1, 0 ) ), f.x ), mix( dice( i + vec2( 0, 1 ) ), dice( i + 1.0 ), f.x ), f.y ); }
       #ifdef PILE
         const vec2 MEAN[ 6 ] = vec2[ 6 ]( vec2( 0.438, 0.0 ), vec2( 0.636, 0.327 ), vec2( 0.626, 0.5 ), vec2( 0.628, 0.5 ), vec2( 0.534, 0.5 ), vec2( 0.5, 0.4 ) );
-        // a brushed pile: soft tufts of no one size, and the fibre's own grain lying every way
+        // a brushed pile: small soft tufts of no one size, with a fine down on them that lies no one way
         vec2 pile( vec2 q ) {
-          vec2 a = q + 0.9 * vec2( mist( q * 0.8 ), mist( q * 0.8 + 17.0 ) ); float tuft = 0.6 * mist( a * 1.1 ) + 0.4 * mist( a.yx * 2.3 + 4.0 );
-          float hair = 0.5 * mist( vec2( a.x + a.y, a.x - a.y ) * vec2( 2.4, 9.0 ) ) + 0.5 * mist( vec2( a.x + 0.4 * a.y, a.y - 0.4 * a.x ) * vec2( 11.0, 3.0 ) + 9.0 ); return vec2( clamp( 0.5 + 0.9 * ( tuft - 0.5 ) + 0.75 * ( hair - 0.5 ), 0.0, 1.0 ), clamp( 1.0 - 0.5 * tuft - 0.7 * hair, 0.0, 1.0 ) );
+          vec2 a = q + 0.7 * vec2( mist( q * 0.9 ), mist( q * 0.9 + 17.0 ) ), b = vec2( a.x * 0.8 - a.y * 0.6, a.x * 0.6 + a.y * 0.8 );
+          float tuft = 0.62 * mist( a * 1.25 ) + 0.38 * mist( b * 2.3 + 4.0 ), down = 0.6 * mist( b.yx * 4.7 + 9.0 ) + 0.4 * mist( a * 9.1 + 31.0 );
+          return vec2( clamp( 0.5 + 1.25 * ( tuft - 0.5 ) + 0.4 * ( down - 0.5 ), 0.0, 1.0 ), clamp( 1.0 - 0.85 * tuft - 0.35 * down, 0.0, 1.0 ) );
         }
       #else
       const vec2 MEAN[ 5 ] = vec2[ 5 ]( vec2( 0.438, 0.0 ), vec2( 0.636, 0.327 ), vec2( 0.626, 0.5 ), vec2( 0.628, 0.5 ), vec2( 0.534, 0.5 ) );   // thread()'s means: cloth too far off for its weave

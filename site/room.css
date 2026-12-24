@@ -214,7 +214,10 @@ html[data-page="home"] body>.wl{padding-left:var(--r-l)}
 #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding-right:var(--r-r)}
 #dialStage>.watch3d-zoom:not(.full) .w3-choice{height:48px}   /* so that a cut row shows that it scrolls */
 html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding-top:3px;padding-bottom:3px}
-html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full) .w3-choice{height:47px}   /* all seven, on a phone 390 px high */
+html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full) .w3-choice{height:47px}   /* so that seven show, on a phone 390 px high */
+#dialStage>.watch3d-zoom:not(.full) .w3-styles{height:47px}
+#dialStage>.watch3d-zoom:not(.full) .w3-styles .w3-swatches{height:47px;flex-wrap:nowrap;overflow-x:auto}
+#dialStage>.watch3d-zoom:not(.full) .w3-styles .w3-swatches button{flex:0 0 auto;height:44px;padding-right:12px}
 }
 
 /* Upright: the watch over its name, and sheets. */
