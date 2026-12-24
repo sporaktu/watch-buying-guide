@@ -738,6 +738,39 @@
  },
  "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-124300"},
  "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-124300"},
+ "patek-5172g": {
+  "versions": {
+   "5172G-001": {
+    "amount": 97150,
+    "by": "maker",
+    "source": "Patek Philippe",
+    "url": "https://www.patek.com/en/collection/complications/5172g-001",
+    "date": "2026-12-23",
+    "note": "Before tax."
+   },
+   "5172G-010": {
+    "amount": 97150,
+    "by": "maker",
+    "source": "Patek Philippe",
+    "url": "https://www.patek.com/en/collection/complications/5172g-010",
+    "date": "2026-12-23",
+    "note": "Before tax."
+   }
+  },
+  "market": [
+   {
+    "grey": {
+     "state": "unread",
+     "date": "2026-12-23",
+     "note": "Chrono24 and WatchCharts refused (403)."
+    },
+    "used": {
+     "state": "thin",
+     "date": "2026-12-23"
+    }
+   }
+  ]
+ },
  "patek-6119": {
   "versions": {
    "6119R-001": {"amount": 37510, "by": "archive", "source": "Patek Philippe", "url": "https://web.archive.org/web/20260905110200/https://www.patek.com/en/collection/calatrava/6119r-001", "date": "2026-09-05", "note": "Before tax."},
