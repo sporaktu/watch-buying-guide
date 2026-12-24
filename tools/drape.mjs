@@ -14,12 +14,18 @@ const along = (rows, x) => { let i = 0; while (i < rows.length - 2 && x < rows[i
 // cloth is at each x. more: how much longer the sleeve is than the way it has to go, which it must lose in folds. cuff: how far
 // round the band is that gathers it, and how high that stands. stiff: how it resists
 // bending (0 to 1), tube: how it keeps its roundness, weight: against its stiffness. over: how far round the
-// shirt's cuff is that a jacket lies on.
+// shirt's cuff is that a jacket lies on. gathers: how many small ones there are round the cuff, in place of two pleats at the slit.
 export const PATTERNS = {
   shirt: { from: -88, girth: [[-88, 262], [-190, 338], [-300, 374], [-450, 412], [-600, 440], [-820, 465]], more: 44, cuff: 236, stiff: 0.3, tube: 0.05, weight: 0.7, seed: 3 },
   dress: { from: -88, girth: [[-88, 252], [-190, 330], [-300, 366], [-450, 402], [-600, 430], [-820, 455]], more: 32, cuff: 230, stiff: 0.24, tube: 0.05, weight: 0.6, seed: 11 },
   jacket: { from: -40, girth: [[-40, 268], [-190, 352], [-300, 396], [-450, 436], [-600, 466], [-820, 495]], more: 24, cuff: 0, stiff: 0.6, tube: 0.7, weight: 0.32, seed: 5, over: 236 },
   knit: { from: -82, girth: [[-82, 238], [-190, 324], [-300, 358], [-450, 394], [-600, 420], [-820, 445]], more: 40, cuff: 207, stiff: 0.2, tube: 0.03, weight: 0.8, seed: 7 },
+  // turned up on the forearm: gathered to the roll, which sits where the arm is still slim
+  rolled: { from: -166, girth: [[-166, 352], [-240, 384], [-300, 402], [-450, 428], [-600, 450], [-820, 475]], more: 36, cuff: 322, stiff: 0.26, tube: 0.05, weight: 0.7, seed: 13 },
+  // a blouse's: wide all the way down, thin and limp, gathered into a narrow cuff that it falls over
+  blouse: { from: -62, girth: [[-62, 326], [-120, 362], [-190, 378], [-300, 390], [-450, 412], [-600, 435], [-820, 470]], more: 42, cuff: 226, stiff: 0.09, tube: 0.0, weight: 0.8, seed: 17, gathers: 26 },
+  // thick and springy: few folds, all of them round
+  fleece: { from: -38, girth: [[-38, 240], [-90, 292], [-190, 358], [-300, 402], [-450, 444], [-600, 478], [-820, 508]], more: 34, cuff: 218, stiff: 0.62, tube: 0.6, weight: 0.3, seed: 23 },
   short: { from: -385, girth: [[-385, 376], [-480, 406], [-600, 440], [-820, 480]], more: 22, cuff: 0, stiff: 0.28, tube: 0.12, weight: 0.7, seed: 9 },
 };
 const TOP = -800, UP = [0, 0.3, 0.954];       // where the net is held, and what is up: between the way the arm is held at the four stops
@@ -48,7 +54,7 @@ export function drape(name, { quick = false } = {}) {
   for (let i = 0; i < NR; i++) wide[i] = along(P.girth, P.from - (P.from - TOP) * i / (NR - 1)) / NC;
   // Where the band holds the first row: resting on the back of the wrist, open below. Two pleats lie where the sleeve is slit, on the
   // little finger's side, so more of the cloth's columns come together there.
-  const angle = (j) => { const t = j / NC * 360; let s = t; if (P.cuff) for (const [c, w] of [[128, 9], [152, 9]]) s -= w * (ease(c - 9, c + 9, t) - t / 360); return s * D; };
+  const angle = (j) => { const t = j / NC * 360; let s = t; if (P.cuff && !P.gathers) for (const [c, w] of [[128, 9], [152, 9]]) s -= w * (ease(c - 9, c + 9, t) - t / 360); return s * D; };
   const ring = (() => {      // radius of the band at an angle: the skin's, eased, and what is over hung below
     const x = P.from; if (!P.cuff) return null; let lo = 0, hi = 40;
     const r = (t, s) => skinAt(x, sin(t), cos(t)) + 1.2 + s * (0.5 - 0.5 * cos(t - up)); const round = (s) => { let L = 0, o = null; for (let i = 0; i <= 180; i++) { const t = i * 2 * D, k = r(t, s), c = [k * sin(t), k * cos(t)]; if (o) L += hypot(c[0] - o[0], c[1] - o[1]); o = c; } return L; };
@@ -60,7 +66,7 @@ export function drape(name, { quick = false } = {}) {
   for (let i = 0; i < NR; i++) for (let j = 0; j < NC; j++) {
     const o = i * NC + j, x = P.from + push - dl * i, t = ring ? angle(j) * (1 - ease(0, 24, i)) + j / NC * 2 * PI * ease(0, 24, i) : j / NC * 2 * PI, s = sin(t), c = cos(t), R = skinAt(x, s, c);
     let r = max(R + 1.5, wide[i] * NC / (2 * PI) * 0.985); if (ring) r = ring(t) * (1 - ease(0, 14, i)) + r * ease(0, 14, i);
-    r += (rand() - 0.5) * 1.2 + 4 * lump(i / 13, j / NC * 9);
+    r += (rand() - 0.5) * 1.2 + 4 * lump(i / 13, j / NC * 9); if (P.gathers && i) r += 5 * sin(P.gathers * t + 2.2 * sin(3 * t) + 1.3 * sin(5 * t + 1)) * (1 - ease(4, 26, i)) * ease(0, 3, i);
     p[3 * o] = x; p[3 * o + 1] = r * s; p[3 * o + 2] = r * c; at[o] = (60 - x) * 2; if (i === NR - 1 || (ring && i === 0)) free[o] = 0;
   }
   q.set(p); const first = p.slice(0, 3 * NC);
