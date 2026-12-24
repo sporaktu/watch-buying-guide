@@ -86,7 +86,7 @@ const JUMPS = [
   ['Guide', 'buying as a gift', 'how-to-buy/', el('#buying-as-a-gift')],
   ['Pick', 'patria small second', 'picks/', card('Patria Small Second')],
   ['Pick', 'black bay pro opaline', 'picks/', card('Black Bay Pro')],
-  ['Working model', 'telemeter', 'common-complications/', model('telemeter')],
+  ['Working model', 'telemeter', 'common-complications/', `(${model('telemeter')} && ${el('#lab-telemeter svg')})`],
   ['Brand', 'felipe pikullik', 'brand/felipe-pikullik/', row('Felipe Pikullik')],
   ['Brand', 'invicta', 'brand/invicta/', row('Invicta')],
   ['Model line', 'no.8 otsuka', 'brand/', `[...document.querySelectorAll('#rows details.models[open] li .mn')].find(n => n.textContent.startsWith('No.8'))`],

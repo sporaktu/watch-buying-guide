@@ -27,7 +27,7 @@ const AUDIT = `(root, first) => {
   const at = (b) => n(b.left) + ',' + n(b.top) + ' to ' + n(b.right) + ',' + n(b.bottom);
   const inside = (b, o) => b.left >= o.left - 1 && b.top >= o.top - 1 && b.right <= o.right + 1 && b.bottom <= o.bottom + 1;
   const win = { left: 0, top: 0, right: W, bottom: H };
-  const shows = (e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && !e.closest('.vh');
+  const shows = (e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && (!e.checkVisibility || e.checkVisibility()) && !e.closest('.vh');
   const all = [...root.querySelectorAll('button,a[href],select,input,summary,[role="slider"]')].filter(shows);
   const was = scrollY, dock = document.querySelector('.dock'), low = dock && dock.getClientRects().length ? box(dock).top : H;   // what the bar along the bottom leaves
   if (first) for (const e of root.querySelectorAll(first)) if (shows(e) && !inside(box(e), { ...win, bottom: low })) wrong.push('not in sight before scrolling: ' + word(e) + ' at ' + at(box(e)));
