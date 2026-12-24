@@ -94,12 +94,12 @@ const HQ_BOXES = {
   'Belgium': [[49.4, 51.6, 2.5, 6.4]], 'Canada': [[41.6, 83.2, -141.1, -52.6]], 'China': [[18, 53.6, 73.5, 135]],
   'Czech Republic': [[48.5, 51.1, 12, 18.9]], 'Denmark': [[54.5, 57.8, 8, 15.2]], 'Estonia': [[57.5, 59.7, 21.7, 28.2]],
   'Finland': [[59.7, 70.1, 20.5, 31.6]], 'France': [[41.3, 51.2, -5.2, 9.6]], 'Germany': [[47.2, 55.1, 5.8, 15.1]],
-  'Hong Kong': [[22.1, 22.6, 113.8, 114.5]], 'Iceland': [[63.2, 66.6, -24.6, -13.4]], 'India': [[6.7, 35.7, 68, 97.5]],
+  'Hong Kong': [[22.1, 22.6, 113.8, 114.5]], 'Greece': [[34.8, 41.8, 19.3, 28.3]], 'Iceland': [[63.2, 66.6, -24.6, -13.4]], 'Indonesia': [[-11, 6, 95, 141]], 'India': [[6.7, 35.7, 68, 97.5]],
   'Ireland': [[51.4, 55.4, -10.5, -6]], 'Israel': [[29.4, 33.4, 34.2, 35.9]], 'Italy': [[35.4, 47.1, 6.6, 18.6]],
-  'Japan': [[24, 45.6, 122.9, 146]], 'Liechtenstein': [[47, 47.3, 9.45, 9.65]], 'Luxembourg': [[49.4, 50.2, 5.7, 6.55]],
+  'Japan': [[24, 45.6, 122.9, 146]], 'Liechtenstein': [[47, 47.3, 9.45, 9.65]], 'Lithuania': [[53.8, 56.5, 20.9, 26.9]], 'Luxembourg': [[49.4, 50.2, 5.7, 6.55]],
   'Malaysia': [[0.8, 7.5, 99.6, 119.3]], 'Monaco': [[43.72, 43.76, 7.4, 7.45]], 'Netherlands': [[50.7, 53.6, 3.3, 7.3]],
-  'New Zealand': [[-47.4, -34.3, 166.3, 178.7]], 'Norway': [[57.9, 71.2, 4.5, 31.2]], 'Poland': [[49, 54.9, 14.1, 24.2]],
-  'Portugal': [[36.9, 42.2, -9.6, -6.1]], 'Russia': [[41, 82, 19.6, 180]], 'Singapore': [[1.15, 1.48, 103.6, 104.1]],
+  'New Zealand': [[-47.4, -34.3, 166.3, 178.7]], 'Norway': [[57.9, 71.2, 4.5, 31.2]], 'Philippines': [[4.5, 21.2, 116.9, 126.7]], 'Poland': [[49, 54.9, 14.1, 24.2]], 'Qatar': [[24.4, 26.2, 50.7, 51.7]],
+  'Portugal': [[36.9, 42.2, -9.6, -6.1]], 'Puerto Rico': [[17.9, 18.6, -67.3, -65.2]], 'Russia': [[41, 82, 19.6, 180]], 'Singapore': [[1.15, 1.48, 103.6, 104.1]],
   'Slovenia': [[45.4, 46.9, 13.3, 16.6]], 'South Korea': [[33, 38.7, 124.5, 131]], 'Spain': [[36, 43.8, -9.4, 4.4], [27.6, 29.5, -18.2, -13.3]],
   'Sweden': [[55.3, 69.1, 10.9, 24.2]], 'Switzerland': [[45.8, 47.9, 5.9, 10.6]], 'Taiwan': [[21.8, 25.4, 119.9, 122.1]],
   'Thailand': [[5.6, 20.5, 97.3, 105.7]], 'Turkey': [[35.8, 42.2, 25.6, 44.9]], 'UK': [[49.8, 60.9, -8.7, 1.8]],
@@ -327,7 +327,10 @@ export async function build({ check = false } = {}) {
   for (const r of rows) {
     if (names.has(r[0])) bad(`brands.json: "${r[0]}" is listed twice`);
     names.add(r[0]);
-    if (!B.ratings[r[0]]) bad(`brands.json: "${r[0]}" has no ratings`);
+    const rating = B.ratings[r[0]];
+    if (!rating) { bad(`brands.json: "${r[0]}" has no ratings`); continue; }
+    const marks = rating.slice(0, 4);   // known, value, cred, cool: 1 to 5 each, or all 0 for a brand not rated yet
+    if (!(marks.every((n) => n === 0) || marks.every((n) => Number.isInteger(n) && n >= 1 && n <= 5))) bad(`brands.json: "${r[0]}" ratings must be 1 to 5, or all 0 for not rated yet`);
   }
   for (const k of Object.keys(B.links)) if (!names.has(k)) bad(`brands.json: links has "${k}", which isn't a brand`);
   for (const k of Object.keys(B.ratings)) if (!names.has(k)) bad(`brands.json: ratings has "${k}", which isn't a brand`);

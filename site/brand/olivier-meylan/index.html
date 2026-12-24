@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-root="../../" data-page="brand">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Olivier Meylan — Gray's watch box</title>
+<meta name="description" content="Limited British-designed moon and date watches (UK · $650–1,950 · Not rated yet).">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="version" content="dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<!-- og:start -->
+<link rel="canonical" href="https://grayswatchbox.com/brand/olivier-meylan/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gray's watch box">
+<meta property="og:title" content="Olivier Meylan">
+<meta property="og:description" content="Limited British-designed moon and date watches (UK · $650–1,950 · Not rated yet).">
+<meta property="og:url" content="https://grayswatchbox.com/brand/olivier-meylan/">
+<meta property="og:image" content="https://grayswatchbox.com/og/brand/olivier-meylan.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Olivier Meylan — price and country">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Olivier Meylan">
+<meta name="twitter:description" content="Limited British-designed moon and date watches (UK · $650–1,950 · Not rated yet).">
+<meta name="twitter:image" content="https://grayswatchbox.com/og/brand/olivier-meylan.webp">
+<meta name="twitter:image:alt" content="Olivier Meylan — price and country">
+<meta name="theme-color" content="#24408e">
+<!-- og:end -->
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<script src="../../go.js" defer></script>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../style.css">
+<link rel="modulepreload" href="../../js/main.js">
+<link rel="modulepreload" href="../../js/sections.js">
+<link rel="modulepreload" href="../../js/nav.js">
+<link rel="modulepreload" href="../../js/find.js">
+<link rel="modulepreload" href="../../js/util.js">
+<link rel="modulepreload" href="../../js/pages.js">
+<link rel="modulepreload" href="../../js/data.js">
+<link rel="modulepreload" href="../../js/data/labs.js">
+<link rel="modulepreload" href="../../js/brands.js">
+<link rel="modulepreload" href="../../js/picks.js">
+<link rel="modulepreload" href="../../js/photo.js">
+<link rel="modulepreload" href="../../js/windows.js">
+<link rel="modulepreload" href="../../js/pager.js">
+<link rel="modulepreload" href="../../js/tags.js">
+</head>
+<body>
+<div class="wrap">
+<!-- Asked for here, not in the head: there Chrome holds the first paint until the font is in. -->
+<link rel="preload" href="../../fonts/Jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<dialog class="shot" id="shot"></dialog>
+<dialog class="lens" id="lens" aria-label="Inspect photo"></dialog>
+<!-- nav:start -->
+<nav class="jump" aria-label="Pages"><a href="../../">3D watches</a><a href="../../how-to-buy/">How to buy</a><a href="../../picks/">Picks</a><a href="../../common-complications/">Common complications</a><a href="../../brands/" aria-current="page">Every brand</a><a href="../../map/">Brand map</a><a href="../../headquarters/">Headquarters</a><a href="../../benchmarks/">Benchmarks</a></nav>
+<!-- nav:end -->
+<main>
+<section id="index">
+  <div class="sec-head page-head"><h1>Every brand</h1><p>More than 750 brands, and I've rated more than 450 of them. A brand is here if it sells wristwatches under its own name today and you can buy one, new or made to order. It's the ones I could find and check, not every watch brand on earth. The list opens on the ones I recommend, and <b>All brands</b> shows every one of them. Click a brand for its official website, or a standout watch for its page on that site. Prices are rough new ranges, so use them to place a brand, not to budget.</p></div>
+  <div class="controls">
+    <div class="tabs" id="tabs" role="group" aria-label="Price tier"></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Search brands or models" aria-label="Search brands or models">
+      <select id="country" aria-label="Country"></select>
+    </div>
+  </div>
+  <div class="controls2">
+    <div class="tabs" id="show" role="group" aria-label="Show"></div>
+    <label class="fld">Sort by <select id="sort"></select></label>
+    <div class="fld" role="group" aria-label="Price range in dollars">Budget $ <input id="pmin" type="number" min="0" step="50" inputmode="numeric" placeholder="from" aria-label="Lowest price in dollars"><span>to</span><input id="pmax" type="number" min="0" step="50" inputmode="numeric" placeholder="to" aria-label="Highest price in dollars"></div>
+    <button type="button" id="reset">Reset</button>
+    <p class="count" id="count" aria-live="polite"></p>
+    <a class="other-view" id="otherView" href="../../map/">See these on the map</a>
+  </div>
+  <div class="map" id="map" hidden>
+    <div class="sub-head"><h2>Brand map</h2><p>Every brand I've rated is a dot, with the ones the list is showing in full color and the rest faded. In the first view, find your budget along the bottom, then look up. The higher a dot sits, the more people who know watches want one. Click a dot to see the brand. The filters above work on the map as well as the list.</p></div>
+    <div class="map-bar">
+      <div class="tabs" id="mapView" role="group" aria-label="What the map compares"></div>
+      <div class="map-btns">
+        <button type="button" class="copy-link share-btn" id="mapCopy" aria-label="Copy link to the brand map" title="Copy link to the brand map"><svg class="share-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5L12 3l4.5 4.5"/><path d="M5 13v7h14v-7"/></svg><span class="share-lbl">Copy link</span></button>
+        <button type="button" id="mapToggle" aria-expanded="true" aria-controls="mapBody">Hide map</button>
+      </div>
+    </div>
+    <div id="mapBody">
+      <div class="map-plate">
+        <div class="map-legend" id="mapLegend"></div>
+        <div class="map-plot" id="mapPlot" tabindex="0" role="application" aria-roledescription="chart" aria-label="Brand map" aria-describedby="mapDesc"></div>
+      </div>
+      <p class="vh" id="mapDesc">A chart with one dot for every brand I've rated. The brands the list is showing are in full color, and the list under the map holds the same information as a table. Use the arrow keys to move between those brands, Home and End for the cheapest and the most expensive, Enter to choose a brand and Escape to clear.</p>
+      <p class="vh" id="mapLive" aria-live="polite"></p>
+      <div class="map-detail" id="mapDetail"></div>
+      <div class="key map-notes">
+        <p><b>Cost</b> is one figure for each brand, the middle of its typical price range for a new watch. Every doubling in price takes up the same space on the scale, so the middle of $500 to $2,000 is $1,000. A brand whose range has no top, such as "$25,000+", sits at its starting price with a small point on its right. Brands with no list price sit apart at the far right.</p>
+        <p><b>Desirability</b> is Cred plus Cool, out of ten. Fame doesn't count. <b>Value</b> is the rating from the list. Each view puts two of the three across and up, and shows the third as color. Where cost runs across, the faint vertical lines mark where one price tier ends and the next begins, and choosing a tier or a budget shades that stretch. A dot marks the middle of a brand's prices, so a brand that matches can sit outside the shading.</p>
+      </div>
+    </div>
+  </div>
+  <div class="rows" id="rows"></div>
+  <nav class="pager" id="rowPager" aria-label="Pages of brands" hidden></nav>
+  <!-- key:start -->
+  <details class="key-fold"><summary>What the ratings, tags and scores mean</summary>
+  <div class="key">
+    <p><b>Recommended</b> is every brand I've marked Worth a look, plus the brand behind each of the <span class="npicks">110</span> picks. Each one says why on its row, and under the map when you choose its dot. <b class="tag w">Worth a look</b> marks brands that give you a lot for the money and are respected by people who know watches. Fame doesn't count toward it. Famous brands that mostly sell a logo are faded in the list and hollow dots on the map.</p>
+    <p><b>Microbrands</b> keeps the notable small brands whose Cred and Cool add up to 7 or more. Most of them sell direct in small batches. Many are design-led, and several make hand-wound watches with the movement on show.</p>
+    <p><b>Desirable</b> ignores value. It keeps the brands whose Cred and Cool add up to 8 or more out of ten, whatever they cost, so you'll find expensive watches here that Recommended passes over.</p>
+    <p>I give each brand four ratings out of five. <b>Known</b> is how famous it is, <b>Value</b> is what you get for the money, <b>Cred</b> is respect among enthusiasts, and <b>Cool</b> is how distinctive it is. <b class="tag u">Unusual</b> marks brands doing something few others do. The ratings are my opinion, and model-line counts are approximate. A brand marked <b>Not rated yet</b> is one I haven't formed a view on, so it has no dot on the map.</p>
+    <p><b>Movements and Value.</b> A brand gains or loses at most one Value point for its movements. I judge the core collections at their usual price, not one odd model, and where a line offers a better movement, the better one counts. The bar rises with price. Under $800, a Seiko, Miyota, Seagull or good quartz movement is fine. From $800 to $2,000 I expect a Miyota 9, Seiko 6R, standard Sellita or ETA, or better. From $2,000 to $4,000 I want an upgraded Sellita or ETA, a La Joux-Perret, a chronometer or an in-house movement. Over $4,000 it should be in-house, chronometer-certified or high-grade. Core collections below the bar lose a point, and ones clearly above it (in-house, chronometer, La Joux-Perret or 70 hours and more) gain one. The brand's note names the movement and price.</p>
+    <p><b class="tag st">904L steel</b> marks brands that make cases in 904L, a stainless steel that resists corrosion better than the usual 316L and takes a bright polish. On the map their dots have a solid pale center. <b class="tag st own">High-grade steel</b> marks brands with a steel of their own, such as Grand Seiko's Ever-Brilliant Steel, that isn't published as 904L. Their dots have a dark center ringed pale. Each brand's line says which steel and on which models, and many use it on only some of them. <b>Fine steel</b> shows just these brands.</p>
+    <p>Below those are three <b>combined scores</b> out of ten, one for each view of the map. Each adds two marks out of five. <b>Cost</b> gives 5 to a brand typically under $500 and one less for each price tier above it. <b>Desirability</b> is Cred and Cool averaged. <b>Value</b> is the Value rating. You can sort the list by any of the three.</p>
+    <p>Brand prices are approximate, and the ratings are my opinion. I don't sell anything here, and I have no connection with any of the brands.</p>
+  </div>
+  </details>
+  <!-- key:end -->
+</section>
+</main>
+</div>
+<script type="module" src="../../js/main.js"></script>
+</body>
+</html>

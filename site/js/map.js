@@ -25,7 +25,7 @@ export function init() {
   const cuts = tierBands.map(t => t.band[0]).filter(c => c > 0);  // where one price tier ends and the next begins
   // Cost is one figure: the middle of a closed range (on a log scale, so the geometric middle), or the
   // starting price of an open-ended one. Two brands have no list price at all.
-  const dots = IX.all.map(x => {
+  const dots = IX.all.filter(x => x.sum > 0).map(x => {   // a brand I have not rated has no place on the chart
     const open = !!x.rng && x.rng[1] === Infinity, des = x.cred + x.cool;
     const cost = !x.rng ? null : open ? x.rng[0] : Math.sqrt(x.rng[0] * x.rng[1]);
     return { x, name: x.r[0], cost, open, des, val: x.value, pick: x.picks.length > 0, skip: x.skip, worth: x.worth, steel: x.steel && x.steel.level,
@@ -287,7 +287,7 @@ export function init() {
     // Worth a look and the picks come first, then the best known; logo-first brands come last.
     // With a filter on, every brand it keeps may be named, and the faded dots are no obstacle: a name may sit over them.
     const rank = d => d === sel ? 99 : (d.worth ? 4 : 0) + (d.pick ? 3 : 0) - (d.skip ? 1 : 0) + d.x.known / 10 + d.x.sum / 1000;
-    const some = shown.size < dots.length;
+    const some = shown.size < IX.all.length;
     const want = dots.filter(d => d === sel || (on(d) && (some || d.worth || d.pick || d.x.known >= 4))).sort((a, b) => rank(b) - rank(a) || a.x.i - b.x.i);
     const band = new Map(); g.bands.forEach(b => { b.m.forEach(d => band.set(d, b)); if (g.cap) boxes.push([g.pad, b.y0, g.pad + b.capW, b.y0 + g.cap]); });   // names keep off the band's own name
     const ink = [], along = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2), pts = []; for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); return pts; };   // points along the leaders drawn so far
@@ -420,6 +420,7 @@ export function init() {
   }
   function select(d, fromExternal) {
     if (d === sel) return;
+    if (!fromExternal) absent = '';
     sel = d; place(selRing, d); range(act || sel); fill();
     if (act) showTip(act);                                        // its tooltip says whether it is the chosen one
     clearTimeout(labelTimer); labels(false);
@@ -427,9 +428,10 @@ export function init() {
   }
 
   // The detail panel under the chart.
+  let absent = '';   // the brand being looked at, when it has no dot
   function fill() {
     detail.textContent = '';
-    if (!sel) { H('p', 'md-hint', detail, 'Click a dot to see the brand here, or move to it with the arrow keys and press Enter.'); return; }
+    if (!sel) { H('p', 'md-hint', detail, absent ? `I haven't rated ${absent} yet, so it has no dot.` : 'Click a dot to see the brand here, or move to it with the arrow keys and press Enter.'); return; }
     const x = sel.x, r = x.r, box = H('div', 'md', detail), t = H('span', 't', box);
     const a = (parent, href, str, out) => { if (!href) return H('span', '', parent, str); const e = H('a', '', parent, str); e.href = href; if (out) { e.target = '_blank'; e.rel = 'noopener'; } return e; };
     if (r[8]) t.insertAdjacentHTML('beforeend', `<img ${IX.photoAttrs(r[8], 'spot')} alt="" decoding="async" width="176" height="176">`);
@@ -559,7 +561,7 @@ export function init() {
     mapCopy.title = mm.name;
     mapCopy.addEventListener('click', () => shareLink(mapCopy, {
       title: 'Brand map: cost vs. desirability',
-      text: `${IX.all.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`,
+      text: `${dots.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`,
       url: shareBase() + 'map/',
     }));
   }
@@ -567,7 +569,9 @@ export function init() {
   document.addEventListener('wbm-brand-select', e => {
     const x = e.detail;
     const d = x ? dots.find(q => q.x === x) : null;
-    select(d || null, true);
+    absent = x && !d ? x.r[0] : '';
+    if (d || sel) select(d || null, true);
+    else fill();
   });
   // The map's place on the page stays hidden until here: if anything above failed, or the first drawing does, the page
   // shows no empty frame and the list carries on without the map.

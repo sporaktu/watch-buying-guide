@@ -14,9 +14,12 @@
 // On the phone profile the bar is the dock at the foot of the screen: the search and the filters are used through its sheets.
 // The home page is opened on a flat dial (?dial=1&gl=0), so the 3D watch does not slow it. Uses watch3d-browser.mjs, so
 // nothing is installed. It waits for what it expects rather than for a time, so a part takes well under a minute.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { withPage, run, sleep, UsageError } from './watch3d-browser.mjs';
 import { PAGES } from '../site/js/pages.js';
+
+// How many brands the data holds, so the list checks follow it.
+const BRANDS = JSON.parse(readFileSync(new URL('../site/data/brands.json', import.meta.url))).tiers.reduce((n, t) => n + t.rows.length, 0);
 
 const FLAT = '?dial=1&gl=0';
 const J = JSON.stringify;
@@ -220,11 +223,11 @@ const PARTS = {
     if (await count(ROWS) !== 24) t.fail(`brands: ${await count(ROWS)} rows before any scrolling`);
     await t.expect('brands, the end of the list', end, /^brands\/\?show=all&page=1-[23]$/, `!${at(R)}.startsWith('1–24 ')`); await t.still(); await sleep(400);
     const jump = await count(ROWS);
-    console.log(`  one jump to the foot of the page: ${jump} rows of 440`);
+    console.log(`  one jump to the foot of the page: ${jump} rows of ${BRANDS}`);
     if (jump > 96) t.fail(`brands: one jump to the foot of the page added ${jump - 24} rows`);
     const calm = await t.page.evaluate(`({ focus: document.activeElement === document.body, said: document.querySelector('#rowPager + [aria-live]').textContent, up: document.getElementById('rowPager').getBoundingClientRect().top > innerHeight })`);
     if (!calm.focus) t.fail('brands: the keyboard moved when a page was added by itself');
-    if (!/^24 more brands\. \d+ of 440 shown\.$/.test(calm.said)) t.fail(`brands: a screen reader is told "${calm.said}"`);
+    if (!new RegExp(`^24 more brands\\. \\d+ of ${BRANDS} shown\\.$`).test(calm.said)) t.fail(`brands: a screen reader is told "${calm.said}"`);
     if (!calm.up) t.fail('brands: the end of the list is still on the screen');
     // Read on, a screen at a time, then reload: the same rows and the same place.
     for (let i = 0; i < 12; i++) { await t.page.evaluate(`(scrollBy({ top: innerHeight * .9, behavior: 'instant' }), true)`); await sleep(60); }
@@ -241,7 +244,7 @@ const PARTS = {
     for (let i = 0; i < 12 && await count(ROWS) < 108; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
     if (!await t.until(`document.querySelectorAll('${ROWS}').length === 108 && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the 108 recommended`);
     // The whole list from an address, built a page at a time.
-    await t.open('brands/?show=all&page=1-19', `document.querySelectorAll('${ROWS}').length === 440`);
+    await t.open(`brands/?show=all&page=1-${Math.ceil(BRANDS / 24)}`, `document.querySelectorAll('${ROWS}').length === ${BRANDS}`);
     // A brand's own page: the list grows and the address stays the brand's.
     await t.open('brand/tudor/', `document.querySelector('#rows .row.found, #rows .row[data-b]')`); await t.still(); const b0 = await count(ROWS);
     await t.expect("a brand's page, the end of the list", end, 'brand/tudor/', `document.querySelectorAll('${ROWS}').length > ${b0}`);
