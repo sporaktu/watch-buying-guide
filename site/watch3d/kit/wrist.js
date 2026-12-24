@@ -750,19 +750,19 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // them and others between them, longer and a little thicker. None reaches the watch: one that would is cut off a millimetre from it.
   function hairShape() {
     const { many, long: far } = hairOf(look.hair), own = grown.own ||= made.hairs(rng(9)), n = Math.round(own.length * Math.min(1, many)), extra = Math.round(own.length * Math.max(0, many - 1) * fine), k = mm / GIRTH;
-    if (grown.more.length < extra) grown.more = made.hairs(rng(23), extra);
-    const P = [], T = [], N = [], E = [], I = [], stop = worn && !holds ? watchFrom / k - 1 : Infinity;
-    for (const { root, way, lift, long: long_, bend: bend_ } of extra ? [...own, ...grown.more.slice(0, extra)] : own.slice(0, n)) {
+    grown.more ||= made.moreHairs(rng(23));
+    const list = extra ? [...own, ...grown.more(extra).slice(0, extra)] : own.slice(0, n), stop = worn && !holds ? watchFrom / k - 1 : Infinity;
+    const P = new Float32Array(list.length * 24), T = new Float32Array(list.length * 24), N = new Float32Array(list.length * 24), E = new Float32Array(list.length * 16), I = new Uint32Array(list.length * 18); let v = 0, q = 0;
+    for (const { root, way, lift, long: long_, bend: bend_ } of list) {
       let long = long_ * far; const bend = far > 1 ? bend_ / far : bend_; if (look.hair > HAIR && root[0] + way[0] * long > stop) { long = (stop - root[0]) / way[0]; if (!(long > 1.2)) continue; }
-      const o = P.length / 3;
       for (let i = 0; i < 4; i++) {
-        const t = i / 3, up = bend * long * t * (1 - 0.55 * t), p = root.map((c, j) => c + way[j] * long * t + lift[j] * up), d = way.map((c, j) => c + lift[j] * bend * (1 - 1.1 * t));
-        for (const e of [-1, 1]) { P.push(...p); T.push(...d); N.push(...lift); E.push(e, t); }
-        if (i) I.push(o + 2 * i - 2, o + 2 * i - 1, o + 2 * i + 1, o + 2 * i - 2, o + 2 * i + 1, o + 2 * i);
+        const t = i / 3, up = bend * long * t * (1 - 0.55 * t), lean = bend * (1 - 1.1 * t);
+        if (i) for (const c of [v - 2, v - 1, v + 1, v - 2, v + 1, v]) I[q++] = c;
+        for (const e of [-1, 1]) { for (let j = 0; j < 3; j++) { P[3 * v + j] = root[j] + way[j] * long * t + lift[j] * up; T[3 * v + j] = way[j] + lift[j] * lean; N[3 * v + j] = lift[j]; } E[2 * v] = e; E[2 * v + 1] = t; v++; }
       }
     }
-    const g = new THREE.BufferGeometry(); g.setIndex(I);
-    for (const [n, a, k] of [['position', P, 3], ['way', T, 3], ['normal', N, 3], ['edge', E, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
+    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(I.slice(0, q), 1));
+    for (const [n, a, k] of [['position', P, 3], ['way', T, 3], ['normal', N, 3], ['edge', E, 2]]) g.setAttribute(n, new THREE.BufferAttribute(a.slice(0, v * k), k));
     return g;
   }
   /** The hairs as the slider, the wrist and the watch are now. */
@@ -771,7 +771,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     grown.key = key; const g = hairShape(); hair.geometry.dispose(); hair.geometry = g; hair.material.uniforms.thick.value = hairOf(look.hair).wide;
   }
   function makeHair() {
-    grown = { own: null, more: [], key: '' }; const g = new THREE.BufferGeometry();
+    grown = { own: null, more: null, key: '' }; const g = new THREE.BufferGeometry();
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { pixel: { value: 1 }, thick: { value: 1 }, sun: { value: new THREE.Vector3() }, sky: { value: new THREE.Vector3() }, day: { value: 1 }, strand: { value: new THREE.Vector3() }, gleam: { value: 1 }, hemAt: arm.material.userData.hemAt, hemWay: arm.material.userData.hemWay },
       vertexShader: `attribute vec3 way; attribute vec2 edge; uniform float pixel, thick; uniform vec3 hemAt, hemWay; varying vec3 vWay, vN, vE; varying float vA;
