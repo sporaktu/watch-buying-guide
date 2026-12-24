@@ -2062,7 +2062,7 @@
    "grey": "A European marketplace lists an unworn one at €9,450 (roughly $10,900). That's a very large discount, but with the seller's warranty only, not NOMOS's.",
    "used": "I have no used sales to go on. For cheaper gold, the smaller 35mm Tangente gold neomatik (ref. 161) is $14,800 new from NOMOS.",
    "site": {"name":"nomos-glashuette.com","url":"https://nomos-glashuette.com/en-us/tangente/tangente-gold-neomatik-38-update-195"},
-   "tier": "step-up",
+   "tier": "nolimit",
    "specs": {
     "movement": "NOMOS DUW 6101",
     "movementNote": "Automatic with date, in-house",
@@ -2530,9 +2530,2126 @@
     "crystal": "Sapphire, display back"
    },
    "img": "tutima-patria-admiral-blue"
+  },
+  {
+   "key": "rolex-gmt-master-ii-126710blro",
+   "img": "rolex-gmt-master-ii-126710blro",
+   "brand": "Rolex",
+   "brandKey": "Rolex",
+   "origin": "Switzerland",
+   "model": "GMT-Master II \"Pepsi\", black dial (126710BLRO)",
+   "price": "$12,000",
+   "priceNote": " on Jubilee bracelet, Rolex's last list price (April 2026) before it was dropped",
+   "chips": ["GMT travel watch","40mm","Jubilee bracelet"],
+   "why": "The blue and red bezel does all the talking, and the black dial stays out of its way. At 40mm on the five-link Jubilee, it wears dressier than you'd expect from a travel watch.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "DavidSW",
+     "note": "dealer listing; asking price, not Rolex list",
+     "url": "https://davidsw.com/shop/watch/rolex/rolex-126710blro-gmt-master-ii-on-jubilee-new-old-stock-7/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $30,500–31,875 across two listings (DavidSW and Jomashop) in December 2026. That's far above the old list price, and there's no Rolex dealer behind it.",
+   "used": "Asking $23,995–27,875 across 15 listings in December 2026. These are asks, not sales.",
+   "site": {
+    "name": "rolex.com",
+    "url": "https://www.rolex.com/en-us/watches/gmt-master-ii/all-models"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Rolex Calibre 3285",
+    "movementNote": "Automatic GMT, chronometer, 70-hour power reserve",
+    "case": "40mm steel, 12mm thick, 48mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire with date magnifier, solid case back",
+    "lug": "20mm",
+    "band": "Steel five-link Jubilee",
+    "adjust": "Yes: Oysterlock clasp with Easylink, 5mm comfort extension, no tools"
+   },
+   "watch3d": "gmt-master-ii"
+  },
+  {
+   "key": "rolex-explorer-36-124270",
+   "img": "rolex-explorer-36-124270",
+   "brand": "Rolex",
+   "brandKey": "Rolex",
+   "origin": "Switzerland",
+   "model": "Explorer 36, black dial (124270)",
+   "price": "$7,900",
+   "priceNote": " on Oyster bracelet",
+   "chips": ["Everyday watch","36mm","3-6-9 dial"],
+   "why": "Big 3, 6 and 9 numerals on plain black make this about as readable as a watch gets. The 36mm case sits low and neat, and it slides under a cuff without a fight.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "rolex.com",
+     "note": "$7,900 list price; Rolex sells through its authorized dealers",
+     "url": "https://www.rolex.com/en-us/watches/explorer/m124270-0001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $9,420–11,875 across three listings (Chronext, Jomashop, DavidSW) in December 2026, which is over list.",
+   "used": "Asking $8,430–9,495 across four listings (SwissWatchExpo, Bob's Watches) in December 2026.",
+   "site": {
+    "name": "rolex.com",
+    "url": "https://www.rolex.com/en-us/watches/explorer/m124270-0001"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Rolex Calibre 3230",
+    "movementNote": "Automatic, chronometer, 70-hour power reserve",
+    "case": "36mm steel, 11.6mm thick, 43mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "19mm",
+    "band": "Steel three-link Oyster",
+    "adjust": "Yes: Oysterlock clasp with Easylink, 5mm comfort extension, no tools"
+   },
+   "watch3d": "explorer"
+  },
+  {
+   "key": "rolex-yacht-master-40-126622",
+   "img": "rolex-yacht-master-40-126622",
+   "brand": "Rolex",
+   "brandKey": "Rolex",
+   "origin": "Switzerland",
+   "model": "Yacht-Master 40 Rolesium, slate dial (126622)",
+   "price": "$13,200",
+   "priceNote": " on Oyster bracelet",
+   "chips": ["Platinum bezel","40mm","Timing bezel"],
+   "why": "What I notice first is the platinum bezel, with raised, polished numerals standing off a matte ground. The slate dial and its light blue lettering stay cool beside it, and the whole thing still wears like a sports watch.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "rolex.com",
+     "note": "$13,200 list price; Rolex sells through its authorized dealers",
+     "url": "https://www.rolex.com/en-us/watches/yacht-master/m126622-0001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $16,150–18,975 across three listings (Jomashop, DavidSW) in December 2026, well over list.",
+   "used": "Asking $13,995–15,495 across three listings (Bob's Watches, SwissWatchExpo) in December 2026.",
+   "site": {
+    "name": "rolex.com",
+    "url": "https://www.rolex.com/en-us/watches/yacht-master/m126622-0001"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Rolex Calibre 3235",
+    "movementNote": "Automatic, chronometer, 70-hour power reserve",
+    "case": "40mm steel with platinum bezel, 11.6mm thick, 47.1mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire with date magnifier, solid case back",
+    "lug": "20mm",
+    "band": "Steel three-link Oyster",
+    "adjust": "Yes: Oysterlock clasp with Easylink, 5mm comfort extension, no tools"
+   },
+   "watch3d": "yacht-master"
+  },
+  {
+   "key": "rolex-oyster-perpetual-41-124300",
+   "img": "rolex-oyster-perpetual-41-124300",
+   "brand": "Rolex",
+   "brandKey": "Rolex",
+   "origin": "Switzerland",
+   "model": "Oyster Perpetual 41, green dial (124300)",
+   "price": "$6,500",
+   "priceNote": " on Oyster bracelet, last list price (2025) before the 134300 replaced it",
+   "chips": ["No date","41mm","Green dial"],
+   "why": "You buy this one for the green, a glossy lacquer that changes a lot as the light moves. With a slim polished bezel and no date, there's plenty of dial on the wrist.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "Jomashop",
+     "note": "dealer listing for the discontinued green dial; asking price",
+     "url": "https://www.jomashop.com/rolex-oyster-perpetual-41-automatic-green-dial-mens-watch-124300gnso.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $10,250–12,675 across three listings (Jomashop, DavidSW) in December 2026. Discontinued, so there's no new one at list.",
+   "used": "Asking $10,065–11,795 across 11 listings (Bezel, Bob's Watches) in December 2026.",
+   "site": {
+    "name": "rolex.com",
+    "url": "https://www.rolex.com/en-us/watches/oyster-perpetual"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Rolex Calibre 3230",
+    "movementNote": "Automatic, chronometer, 70-hour power reserve",
+    "case": "41mm steel, 11.7mm thick, 47.4mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "21mm",
+    "band": "Steel three-link Oyster",
+    "adjust": "Yes: Oysterclasp with Easylink, 5mm comfort extension, no tools"
+   },
+   "watch3d": "oyster-perpetual-41-opus56"
+  },
+  {
+   "key": "rolex-datejust-41-126300",
+   "img": "rolex-datejust-41-126300",
+   "brand": "Rolex",
+   "brandKey": "Rolex",
+   "origin": "Switzerland",
+   "model": "Datejust 41, white dial, smooth bezel (126300)",
+   "price": "$8,950",
+   "priceNote": " on Oyster bracelet ($9,150 on Jubilee)",
+   "chips": ["Date","41mm","White dial"],
+   "why": "It's the plainest way to wear a Datejust, and I think that's the charm. The smooth bezel and white lacquer keep things calm, so the date magnifier is about the only flourish.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "rolex.com",
+     "note": "$8,950 list price; Rolex sells through its authorized dealers",
+     "url": "https://www.rolex.com/en-us/watches/datejust/m126300-0005"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $10,450–11,950 across seven listings on the Oyster (Jomashop, Ermitage Jewelers) in December 2026, above list.",
+   "used": "SwissWatchExpo asked $9,305–13,380 across 13 listings on either bracelet in December 2026. These are asks, not sales.",
+   "site": {
+    "name": "rolex.com",
+    "url": "https://www.rolex.com/en-us/watches/datejust/m126300-0005"
+   },
+   "tags": ["long","accurate","easy","light"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Rolex Calibre 3235",
+    "movementNote": "Automatic, chronometer, 70-hour power reserve",
+    "case": "41mm steel, 11.6mm thick, 47.5mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire with date magnifier, solid case back",
+    "lug": "21mm",
+    "band": "Steel three-link Oyster; five-link Jubilee optional",
+    "adjust": "Yes: Oysterclasp with Easylink, 5mm comfort extension, no tools"
+   },
+   "watch3d": "datejust-41-126300"
+  },
+  {
+   "key": "rolex-explorer-ii-226570",
+   "img": "rolex-explorer-ii-226570",
+   "brand": "Rolex",
+   "brandKey": "Rolex",
+   "origin": "Switzerland",
+   "model": "Explorer II, white dial (226570)",
+   "price": "$10,600",
+   "priceNote": " on Oyster bracelet",
+   "chips": ["GMT travel watch","42mm","Fixed 24-hour bezel"],
+   "why": "The white dial with black-edged hands and an orange 24-hour hand is instantly readable. It's a big, flat-shouldered watch with a brushed steel bezel, and it wants to be used rather than admired.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "rolex.com",
+     "note": "$10,600 list price; Rolex sells through its authorized dealers",
+     "url": "https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $13,850–15,875 across three listings (Jomashop, DavidSW) in December 2026, well over list.",
+   "used": "Asking $13,395–13,865 across five listings (Bob's Watches, SwissWatchExpo) in December 2026.",
+   "site": {
+    "name": "rolex.com",
+    "url": "https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001"
+   },
+   "tags": ["long","accurate","easy","light"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Rolex Calibre 3285",
+    "movementNote": "Automatic GMT, chronometer, 70-hour power reserve",
+    "case": "42mm steel, 12.5mm thick, 50mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire with date magnifier, solid case back",
+    "band": "Steel three-link Oyster",
+    "adjust": "Yes: Oysterlock clasp with Easylink, 5mm comfort extension, no tools"
+   },
+   "watch3d": "explorer-ii-226570"
+  },
+  {
+   "key": "tudor-royal-40-gold",
+   "img": "tudor-royal-40-gold",
+   "brand": "Tudor",
+   "brandKey": "Tudor",
+   "origin": "Switzerland",
+   "model": "Royal 40mm steel and yellow gold, champagne dial (M2840D1A3-0002)",
+   "price": "$6,325",
+   "priceNote": " on integrated five-link bracelet",
+   "chips": ["Day and date","40mm","Integrated bracelet"],
+   "why": "Warm, a little flashy and happy about it. The notched gold bezel and champagne dial have an old-school office look, and the integrated bracelet makes it wear as one smooth piece.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "Tudor website",
+     "note": "$6,325 list price (July 2026)",
+     "url": "https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $5,500–5,595 across two listings (Reference in Time, Dialist) in December 2026, with no Tudor dealer behind them.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "tudorwatch.com",
+    "url": "https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002"
+   },
+   "tags": ["long","accurate","easy","light"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Tudor MT5633",
+    "movementNote": "Automatic, COSC chronometer, 70-hour power reserve",
+    "case": "40mm steel and yellow gold, 11.4mm thick, 47mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, solid case back",
+    "band": "Integrated steel and yellow gold five-link",
+    "adjust": "Yes: T-fit clasp, 8mm in five positions, no tools"
+   },
+   "watch3d": "tudor-royal-gold"
+  },
+  {
+   "key": "tudor-pelagos-39",
+   "img": "tudor-pelagos-39",
+   "brand": "Tudor",
+   "brandKey": "Tudor",
+   "origin": "Switzerland",
+   "model": "Pelagos 39, black dial (M25407N-0001)",
+   "price": "$5,625",
+   "priceNote": " on titanium bracelet, rubber strap included",
+   "chips": ["Titanium","39mm","200m dive watch"],
+   "why": "Light and compact for a proper dive watch, it's the sort you can forget you've got on. Everything is satin titanium and black, apart from the model name in glossy red.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "Tudor website",
+     "note": "$5,625 list price (September 2026), with both bracelet and strap",
+     "url": "https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "One listing only, $5,062.50 at Jomashop in December 2026, with the seller's warranty instead of Tudor's.",
+   "used": "Bob's Watches asked $4,295–4,495 across three pre-owned examples in December 2026.",
+   "site": {
+    "name": "tudorwatch.com",
+    "url": "https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Tudor MT5400",
+    "movementNote": "Automatic, COSC chronometer, 70-hour power reserve",
+    "case": "39mm titanium, 11.8mm thick, 47mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "21mm",
+    "band": "Titanium three-link; black rubber strap in the box",
+    "adjust": "Yes: T-fit clasp, 8mm in five positions, no tools, plus a diver's extension",
+    "strap": "Rubber strap with titanium pin buckle, included"
+   },
+   "watch3d": "pelagos-39"
+  },
+  {
+   "key": "tudor-ranger-39-dune",
+   "img": "tudor-ranger-39-dune",
+   "brand": "Tudor",
+   "brandKey": "Tudor",
+   "origin": "Switzerland",
+   "model": "Ranger 39mm, Dune white dial (M79950-0008)",
+   "price": "$4,025",
+   "priceNote": " on steel bracelet ($3,675 on fabric strap)",
+   "chips": ["Field watch","39mm","Dune white dial"],
+   "why": "There's hardly any shine anywhere on it, which is why it looks right with a sweatshirt or a canvas jacket. Big black numerals on a matte sandy-white dial read at a glance.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "Tudor website",
+     "note": "$4,025 list price on bracelet (April 2026)",
+     "url": "https://www.tudorwatch.com/en/watches/ranger/m79950-0008"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $3,695–4,110 across six bracelet listings (Bezel, Jomashop) in December 2026. The savings are too small to give up Tudor's dealer.",
+   "used": "Asking $3,750–3,850 across three bracelet listings (Bezel, TNS Diamonds) in December 2026.",
+   "site": {
+    "name": "tudorwatch.com",
+    "url": "https://www.tudorwatch.com/en/watches/ranger/m79950-0008"
+   },
+   "tags": ["long","accurate","easy","light"],
+   "tier": "core",
+   "specs": {
+    "movement": "Tudor MT5402",
+    "movementNote": "Automatic, COSC chronometer, 70-hour power reserve",
+    "case": "39mm steel, 12mm thick, 47mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Domed sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Steel three-link, satin; fabric strap version available",
+    "adjust": "Yes: T-fit clasp, 8mm in five positions, no tools"
+   },
+   "watch3d": "ranger-79950"
+  },
+  {
+   "key": "tudor-black-bay-one-41-blue",
+   "img": "tudor-black-bay-one-41-blue",
+   "brand": "Tudor",
+   "brandKey": "Tudor",
+   "origin": "Switzerland",
+   "model": "Black Bay One 41, blue dial (M79680-0002)",
+   "price": "$4,975",
+   "priceNote": " on five-link bracelet",
+   "chips": ["No date","41mm","Snowflake hand"],
+   "why": "Think of it as the Black Bay cleaned up for everyday wear. A smooth polished bezel sits where the dive scale usually goes, around a sunray blue dial with the snowflake hour hand.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "Tudor website",
+     "note": "$4,975 list price",
+     "url": "https://www.tudorwatch.com/en/watches/black-bay-one/m79680-0002"
+    },
+    {
+     "name": "The 1916 Company",
+     "note": "dealer listing",
+     "url": "https://www.the1916company.com/watches/tudor/black-bay-all/m79680-0002/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking $4,199–4,625 across two listings (NYC Watcher, Seth and Co) in December 2026, with the seller's warranty instead of Tudor's.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "tudorwatch.com",
+    "url": "https://www.tudorwatch.com/en/watches/black-bay-one/m79680-0002"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Tudor MT5601",
+    "movementNote": "Automatic, COSC chronometer, 70-hour power reserve",
+    "case": "41mm steel, 12.2mm thick, 50.2mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "22mm",
+    "band": "Steel five-link",
+    "adjust": "Yes: T-fit clasp, 8mm in five positions, no tools"
+   },
+   "watch3d": "black-bay-one-41"
+  },
+  {
+   "key": "iwc-portugieser-chronograph-iw371605",
+   "img": "iwc-portugieser-chronograph-iw371605",
+   "brand": "IWC",
+   "brandKey": "IWC",
+   "origin": "Switzerland",
+   "model": "Portugieser Chronograph, silver-plated dial (IW371605)",
+   "price": "$9,200",
+   "priceNote": " on blue alligator strap (IWC's price as of October 2026)",
+   "chips": ["Chronograph","41mm","In-house movement"],
+   "why": "Blue hands and blue numerals on a silver-plated dial are the whole appeal, and they look sharp with a jacket. Two subdials stacked at 12 and 6 keep it balanced, and the slim bezel makes the dial look wide.",
+   "reserveH": 46,
+   "buy": [
+    {
+     "name": "IWC website",
+     "url": "https://www.iwc.com/us-en/watches/portugieser/iw371605-portugieser-chronograph",
+     "note": "$9,200 on October 4, 2026"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Asking prices were about $7,360 to $8,000 at WatchMaxx and Prestige Time. Expect the shop's warranty, not IWC's.",
+   "used": "Asking prices were about $6,495 to $6,785 at Bob's Watches and SwissWatchExpo. Those aren't sale prices.",
+   "site": {
+    "name": "iwc.com",
+    "url": "https://www.iwc.com/us-en/watches/portugieser/iw371605-portugieser-chronograph"
+   },
+   "tags": ["light","fold"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "IWC 69355",
+    "movementNote": "Automatic chronograph with a column wheel, in-house",
+    "case": "41mm steel, 13.1mm thick, 47mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Convex sapphire, display back",
+    "lug": "20mm",
+    "band": "None: sold on a strap",
+    "adjust": "None listed: IWC describes no adjustment on the folding clasp",
+    "strap": "Folding clasp included: navy blue alligator on a steel triple folding clasp"
+   },
+   "watch3d": "portugieser-chrono"
+  },
+  {
+   "key": "iwc-portugieser-automatic-42",
+   "img": "iwc-portugieser-automatic-42",
+   "brand": "IWC",
+   "brandKey": "IWC",
+   "origin": "Switzerland",
+   "model": "Portugieser Automatic 42, Silver Moon dial (IW501702)",
+   "price": "$14,400",
+   "priceNote": " on blue alligator strap (US dealer price)",
+   "chips": ["Dress watch","7-day power reserve","42.4mm"],
+   "why": "A wide, pale dial with blue hands, a power reserve at 3 and small seconds at 9. It's a big dress watch and it looks it, so try it on before you fall for the pictures.",
+   "reserveH": 168,
+   "buy": [
+    {
+     "name": "Feldmar Watch Company",
+     "url": "https://feldmarwatch.com/product/iwc/portugieser/portugieser-automatic-42/",
+     "note": "$14,400, not orderable online, call 310.274.8016"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Asking prices were about $12,240 to $12,380 at WatchMaxx and Prestige Time. That's a modest saving, and the warranty is the shop's.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "iwc.com press release",
+    "url": "https://press.iwc.com/iwc-portugieser-automatic-slimmer-case-double-box-glass-and-new-colours-en/"
+   },
+   "tags": ["long","light","fold"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "IWC 52011",
+    "movementNote": "Automatic with Pellaton winding and two barrels, in-house",
+    "case": "42.4mm steel, 13mm thick",
+    "water": "50m",
+    "crystal": "Box sapphire front and back, display back",
+    "band": "None: sold on a strap",
+    "adjust": "None listed: IWC describes no adjustment on the folding clasp",
+    "strap": "Folding clasp included: blue alligator on a steel folding clasp"
+   },
+   "watch3d": "portugieser-automatic-42"
+  },
+  {
+   "key": "glashutte-original-seaq-39-5-blue",
+   "img": "glashutte-original-seaq-39-5-blue",
+   "brand": "Glashütte Original",
+   "brandKey": "Glashütte Original",
+   "origin": "Germany",
+   "model": "SeaQ 39.5mm, blue sunray dial (1-39-11-09-61-70)",
+   "price": "$11,800",
+   "priceNote": " suggested retail on steel bracelet, before tax",
+   "chips": ["Dive watch","39.5mm","200m"],
+   "why": "The blue sunray dial and blue ceramic bezel shift with the light, which is more than most dive watches manage. At 39.5mm it's compact, and it feels dressier than a tool diver.",
+   "reserveH": 40,
+   "buy": [
+    {
+     "name": "Glashütte Original website",
+     "url": "https://www.glashuette-original.com/en/watches/spezialist/seaq-1-39-11-09-61-70",
+     "note": "$11,800 suggested retail, press Show price"
+    },
+    {
+     "name": "Exquisite Timepieces",
+     "url": "https://www.exquisitetimepieces.com/glashutte-original-1-39-11-09-61-70-seaq-blue-dial.html",
+     "note": "$11,800 (states authorized dealer)"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Prestige Time asked about $9,440 to $9,650. That's one shop, and you'd get its warranty instead of Glashütte Original's.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "glashuette-original.com",
+    "url": "https://www.glashuette-original.com/en/watches/spezialist/seaq-1-39-11-09-61-70"
+   },
+   "tags": ["easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Glashütte Original 39-11",
+    "movementNote": "Automatic with stop seconds, in-house",
+    "case": "39.5mm steel, 12.15mm thick, 47.5mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Box sapphire, display back",
+    "lug": "20mm",
+    "band": "Steel three-row bracelet",
+    "adjust": "Yes: eight-step fine adjustment, released by pressing the double-G on the clasp",
+    "strap": "The maker also offers 20mm rubber and textile straps"
+   },
+   "watch3d": "glashutte-original-seaq"
+  },
+  {
+   "key": "omega-seamaster-diver-300m-007",
+   "img": "omega-seamaster-diver-300m-007",
+   "brand": "Omega",
+   "brandKey": "Omega",
+   "origin": "Switzerland",
+   "model": "Seamaster Diver 300M 007 Edition, brown dial (210.90.42.20.01.001)",
+   "price": "$11,300",
+   "priceNote": " on titanium mesh bracelet",
+   "chips": ["Dive watch","Titanium","Master Chronometer"],
+   "why": "Brown aluminum, faded-looking lume and a broad arrow give it the look of an old military diver. It was made for No Time To Die, and the titanium case and mesh keep it light for its size.",
+   "reserveH": 55,
+   "buy": [
+    {
+     "name": "Omega website",
+     "url": "https://www.omegawatches.com/en-us/watch-omega-seamaster-diver-300m-co-axial-master-chronometer-42-mm-21090422001001",
+     "note": "$11,300"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Asking prices were about $9,940 to $9,950 at Jomashop and Prestige Time. The warranty comes from the shop.",
+   "used": "Bob's Watches asked about $8,795 to $9,295. These are asks, not sales.",
+   "site": {
+    "name": "omegawatches.com",
+    "url": "https://www.omegawatches.com/en-us/watch-omega-seamaster-diver-300m-co-axial-master-chronometer-42-mm-21090422001001"
+   },
+   "tags": ["accurate"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Omega 8806",
+    "movementNote": "Automatic, Master Chronometer certified by METAS",
+    "case": "42mm titanium, 13.48mm thick, 49.6mm lug-to-lug",
+    "water": "300m",
+    "crystal": "Domed sapphire, solid titanium case back",
+    "lug": "20mm",
+    "band": "Titanium mesh",
+    "adjust": "None listed: Omega calls the buckle adjustable but doesn't say it works without tools",
+    "strap": "Omega also sells a NATO strap version (210.92)"
+   },
+   "watch3d": "seamaster-007"
+  },
+  {
+   "key": "grand-seiko-slga021-lake-suwa",
+   "img": "grand-seiko-slga021-lake-suwa",
+   "brand": "Grand Seiko",
+   "brandKey": "Grand Seiko",
+   "origin": "Japan",
+   "model": "Evolution 9 Spring Drive 5 Days, Lake Suwa dark blue dial (SLGA021)",
+   "price": "$9,800",
+   "priceNote": " on steel bracelet (Grand Seiko's price as of July 2026)",
+   "chips": ["Spring Drive","40mm","5-day power reserve"],
+   "why": "The rippled dark blue dial is the draw, and the seconds hand glides over it without a single tick. Zaratsu polishing gives the flat surfaces a clean mirror edge next to the brushing.",
+   "reserveH": 120,
+   "buy": [
+    {
+     "name": "Grand Seiko (archived page)",
+     "url": "https://web.archive.org/web/20260721175444/https://www.grand-seiko.com/us-en/collections/slga021g",
+     "note": "$9,800 in July 2026, the live page is gone"
+    },
+    {
+     "name": "Bob's Watches",
+     "url": "https://www.bobswatches.com/grand-seiko/evolution-9-1.html",
+     "note": "used, $7,995 asking"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "Bob's Watches asked $7,995 for one. That's a single asking price.",
+   "site": {
+    "name": "grand-seiko.com (archived)",
+    "url": "https://web.archive.org/web/20260721175444/https://www.grand-seiko.com/us-en/collections/slga021g"
+   },
+   "tags": ["long","accurate"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Grand Seiko 9RA2",
+    "movementNote": "Spring Drive, self-winding, about ±10 seconds a month, power reserve indicator on the back",
+    "case": "40mm steel, 11.8mm thick, 47.9mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Dual-curved sapphire, display back",
+    "lug": "22mm",
+    "band": "Steel three-row bracelet",
+    "adjust": "None listed: push-button three-fold clasp, and no adjustment described"
+   },
+   "watch3d": "gs-lake-suwa"
+  },
+  {
+   "key": "oris-propilot-x-kermit",
+   "img": "oris-propilot-x-kermit",
+   "brand": "Oris",
+   "brandKey": "Oris",
+   "origin": "Switzerland",
+   "model": "ProPilot X Kermit Edition, green dial (01 400 7778 7157-Set)",
+   "price": "$5,100",
+   "priceNote": " on titanium bracelet",
+   "chips": ["39mm titanium","5-day power reserve","Fun dial"],
+   "why": "A yellow-green dial in a serious titanium case, and on the first of each month Kermit's face shows up in the date window. It's light on the wrist and hard not to grin at.",
+   "reserveH": 120,
+   "buy": [
+    {
+     "name": "Oris website",
+     "url": "https://www.oris.ch/en-US/watch/propilot-x-calibre-400/01-400-7778-7157-Set",
+     "note": "$5,100"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Jomashop asked $3,950. That's one listing, with the shop's warranty instead of Oris's.",
+   "used": "Right Time asked $3,995 pre-owned. One ask doesn't make a market.",
+   "site": {
+    "name": "oris.ch",
+    "url": "https://www.oris.ch/en-US/watch/propilot-x-calibre-400/01-400-7778-7157-Set"
+   },
+   "tags": ["long"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Oris Calibre 400",
+    "movementNote": "Automatic with twin barrels, in-house",
+    "case": "39mm titanium, 11.8mm thick, 47mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Domed sapphire, display back",
+    "lug": "20mm",
+    "band": "Titanium",
+    "adjust": "No: the folding clasp has no micro-adjust",
+    "strap": "Oris lists 20mm rubber straps as fitting, none included"
+   },
+   "watch3d": "oris-propilot-x-kermit"
+  },
+  {
+   "key": "formex-aria-ardesia-grey",
+   "img": "formex-aria-ardesia-grey",
+   "brand": "Formex",
+   "brandKey": "Formex",
+   "origin": "Switzerland",
+   "model": "Aria Manufacture Chronometer, Ardesia Grey (0513.1.5133.100)",
+   "price": "$7,900",
+   "priceNote": " on titanium bracelet",
+   "chips": ["6.9mm thin","Micro-rotor","COSC chronometer"],
+   "why": "The slate dial is pleated at the hours and lit up by copper-colored hands. At 6.9mm thick in titanium, it slides under any cuff and barely registers on the wrist.",
+   "reserveH": 72,
+   "buy": [
+    {
+     "name": "Formex website",
+     "url": "https://formexwatch.com/watches/aria-manufacture-chronometer-ardesia-grey/",
+     "note": "$7,900. The first 100 are sold out and a second batch pre-order was promised with no date"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "formexwatch.com",
+    "url": "https://formexwatch.com/watches/aria-manufacture-chronometer-ardesia-grey/"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Formex FX01",
+    "movementNote": "Automatic micro-rotor made by Horage, COSC chronometer",
+    "case": "40mm grade 5 titanium, 6.9mm thick, 45.45mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Sapphire front and back, display back",
+    "lug": "19mm",
+    "band": "Titanium, one-piece links",
+    "adjust": "Yes: 3mm each side on the wrist, without opening the clasp",
+    "strap": "No strap option"
+   },
+   "watch3d": "formex-aria"
+  },
+  {
+   "key": "horage-supersede-date",
+   "img": "horage-supersede-date",
+   "brand": "Horage",
+   "brandKey": "Horage",
+   "origin": "Switzerland",
+   "model": "Supersede Date, Cenote Blue dial",
+   "price": "CHF 5,490",
+   "priceNote": " list price on steel bracelet; Horage showed CHF 3,990 on promotion on December 24, 2026",
+   "chips": ["Integrated bracelet","Jumping hour hand","39.5mm"],
+   "why": "A blue sunray dial with an orange seconds hand and a big date, inside an integrated 904L steel case. The polished teeth on the bezel catch the light, and it sits low for a sports watch with this much going on.",
+   "reserveH": 72,
+   "buy": [
+    {
+     "name": "Horage website",
+     "url": "https://www.horage.com/supersede-date",
+     "note": "CHF 3,990 under a promotion, down from CHF 5,490"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "horage.com",
+    "url": "https://www.horage.com/supersede-date"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Horage K2",
+    "movementNote": "Automatic micro-rotor, COSC chronometer with silicon escapement, in-house",
+    "case": "39.5mm 904L steel, 10.28mm thick, 46.29mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Domed sapphire, display back",
+    "band": "Integrated 904L steel, 22mm tapering to 16mm",
+    "adjust": "Yes: HMAC clasp, 10mm in 1mm steps, no tools",
+    "strap": "Rubber straps are sold as options"
+   },
+   "watch3d": "horage-supersede"
+  },
+  {
+   "key": "horage-decaflux-pr",
+   "img": "horage-decaflux-pr",
+   "brand": "Horage",
+   "brandKey": "Horage",
+   "origin": "Switzerland",
+   "model": "DecaFlux PR, Sunray Blue dial",
+   "price": "CHF 3,190",
+   "priceNote": " on steel bracelet, made to order; Horage says US tax, duty and shipping are included",
+   "chips": ["100-hour reserve","40mm","COSC chronometer"],
+   "why": "Deep blue sunray with a light blue seconds hand, and nothing on the front to break it up. Flip it over to find the movement and a power reserve hand.",
+   "reserveH": 100,
+   "buy": [
+    {
+     "name": "Horage shop",
+     "url": "https://www.shop.horage.com/product-page/decaflux-pr",
+     "note": "CHF 3,190, made to order"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "horage.com",
+    "url": "https://www.horage.com/decaflux-pr-date"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "core",
+   "specs": {
+    "movement": "Horage K3",
+    "movementNote": "Automatic, COSC chronometer (-4/+6 seconds a day), in-house",
+    "case": "40mm steel, 9.98mm thick, 46mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Blue anti-reflective sapphire, display back",
+    "lug": "22mm",
+    "band": "Steel three-link",
+    "adjust": "Yes: HMAC clasp, 10mm in 1mm steps, no tools",
+    "strap": "No strap option listed"
+   },
+   "watch3d": "horage-decaflux"
+  },
+  {
+   "key": "damasko-dk36-2",
+   "img": "damasko-dk36-2",
+   "brand": "Damasko",
+   "brandKey": "Damasko",
+   "origin": "Germany",
+   "model": "DK36/2, matte black dial, day and date (SW10263.6)",
+   "price": "$3,022",
+   "priceNote": " on ice-hardened steel bracelet (US dealer price)",
+   "chips": ["Tool watch","Hardened steel","Day and date"],
+   "why": "Big white lumed numerals at 3, 6 and 9 on a matte black dial, so you can read it at a glance. The bead-blasted case is all business, and at 40mm it doesn't overwhelm.",
+   "reserveH": 42,
+   "buy": [
+    {
+     "name": "Watchmann",
+     "url": "https://www.watchmann.com/proddetail.php?prod=DK362B",
+     "note": "$3,022 with steel bracelet, order by email or phone"
+    },
+    {
+     "name": "Damasko website",
+     "url": "https://www.damasko-watches.com/en/DK36-2/SW10263.6",
+     "note": "€2,020 including VAT, made to order in about 6 months"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "damasko-watches.com",
+    "url": "https://www.damasko-watches.com/en/DK36-2/SW10263.6"
+   },
+   "tags": ["tough","easy"],
+   "tier": "core",
+   "specs": {
+    "movement": "Damasko A26-3",
+    "movementNote": "Automatic with a silicon escape wheel, anti-magnetic",
+    "case": "40mm ice-hardened steel, 12.3mm thick, 48.6mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Flat sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Ice-hardened steel",
+    "adjust": "Yes: Damasko's adjustable clasp, 10mm in 2.5mm steps, side pushers",
+    "strap": "Also sold on a leather strap"
+   },
+   "watch3d": "damasko-dk36-2"
+  },
+  {
+   "key": "doxa-sub-300-aquamarine",
+   "img": "doxa-sub-300-aquamarine",
+   "brand": "DOXA",
+   "brandKey": "DOXA",
+   "origin": "Switzerland",
+   "model": "Sub 300 Aquamarine (821.10.241.10)",
+   "price": "$2,890",
+   "priceNote": " on steel beads-of-rice bracelet (Doxa's price as of October 2026)",
+   "chips": ["Dive watch","Cushion case","300m"],
+   "why": "Turquoise dial, wide cushion case and that bezel with two scales make it unmistakably a Doxa. It's 42.5mm across but only 45mm lug-to-lug, so it wears much shorter than it sounds.",
+   "reserveH": 38,
+   "buy": [
+    {
+     "name": "Doxa website",
+     "url": "https://doxawatches.com/products/sub-300-aquamarine",
+     "note": "$2,890 as of October 2026"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "doxawatches.com",
+    "url": "https://doxawatches.com/products/sub-300-aquamarine"
+   },
+   "tags": ["accurate"],
+   "tier": "core",
+   "specs": {
+    "movement": "Caliber not named by Doxa",
+    "movementNote": "Automatic, COSC chronometer",
+    "case": "42.5mm steel, 13.4mm thick, 45mm lug-to-lug",
+    "water": "300m",
+    "crystal": "Domed sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Steel beads-of-rice",
+    "adjust": "None listed: the clasp has a ratcheting dive extension, but I haven't confirmed a fine adjustment",
+    "strap": "Rubber strap version available ($2,850)"
+   },
+   "watch3d": "doxa-sub-300-aquamarine"
+  },
+  {
+   "key": "sinn-104-st-sa-i-w",
+   "img": "sinn-104-st-sa-i-w",
+   "brand": "Sinn",
+   "brandKey": "Sinn",
+   "origin": "Germany",
+   "model": "104 St Sa I W pilot's watch, white dial (104.012)",
+   "price": "$2,140",
+   "priceNote": " on H-link quick-adjust bracelet (a 2025 figure, so it may be higher now)",
+   "chips": ["Countdown bezel","41mm","Day-date"],
+   "why": "A glossy white dial inside a black countdown bezel makes this one of the brighter pilot's watches around. It's 41mm but only 46.5mm lug-to-lug, so it wears more compactly than you'd guess.",
+   "reserveH": 41,
+   "buy": [
+    {
+     "name": "WatchBuys (US importer)",
+     "note": "on the H-link quick-adjust bracelet",
+     "url": "https://www.watchbuys.com/store/pc/Sinn-104-I-St-Sa-White-on-H-Link-Quick-Adjust-Bracelet-67p3200.htm"
+    },
+    {
+     "name": "Sinn",
+     "note": "the maker's page",
+     "url": "https://www.sinn.de/en/watches/104-st-sa-i-w.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "sinn.de",
+    "url": "https://www.sinn.de/en/watches/104-st-sa-i-w.html"
+   },
+   "tags": ["easy","light"],
+   "tier": "core",
+   "specs": {
+    "movement": "Sellita SW220-1",
+    "movementNote": "Automatic, day and date",
+    "case": "41mm steel, 11.9mm thick, 46.5mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Sapphire, display back",
+    "lug": "20mm",
+    "band": "Steel H-link with solid end links",
+    "adjust": "Yes: sliding clasp, 10.25mm across six positions about 2mm apart"
+   },
+   "watch3d": "sinn-104"
+  },
+  {
+   "key": "sinn-556-i",
+   "img": "sinn-556-i",
+   "brand": "Sinn",
+   "brandKey": "Sinn",
+   "origin": "Germany",
+   "model": "556 I, black dial (556.010)",
+   "price": "$2,070",
+   "priceNote": " on H-link quick-adjust bracelet",
+   "chips": ["Everyday watch","38.5mm","200m"],
+   "why": "The 556 I keeps to white batons, a small date and a glossy black dial in satin steel. There's nothing extra here, and that's why it works with almost anything on a wrist of almost any size.",
+   "reserveH": 65,
+   "buy": [
+    {
+     "name": "WatchBuys (US importer)",
+     "note": "$2,070 on the H-link bracelet",
+     "url": "https://www.watchbuys.com/store/pc/Sinn-556-I-on-H-Link-Quick-Adjust-Bracelet-p754.htm"
+    },
+    {
+     "name": "Sinn",
+     "note": "the maker's page",
+     "url": "https://www.sinn.de/en/watches/series/series-556/556-i.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "sinn.de",
+    "url": "https://www.sinn.de/en/watches/series/series-556/556-i.html"
+   },
+   "tags": ["easy","long"],
+   "tier": "core",
+   "specs": {
+    "movement": "Sellita SW200-2",
+    "movementNote": "Automatic",
+    "case": "38.5mm steel, 11mm thick, 45.5mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Sapphire, display back",
+    "lug": "20mm",
+    "band": "Steel H-link",
+    "adjust": "Yes: push-button clasp, 10.25mm across six positions about 2mm apart"
+   },
+   "watch3d": "sinn-556-i"
+  },
+  {
+   "key": "sinn-903-ti-ii-jubilaeum",
+   "img": "sinn-903-ti-ii-jubilaeum",
+   "brand": "Sinn",
+   "brandKey": "Sinn",
+   "origin": "Germany",
+   "model": "903 Ti II Jubiläum, blue sunburst dial (903.100)",
+   "price": "$4,950",
+   "priceNote": " with both the titanium bracelet and a cordovan strap (limited to 500)",
+   "chips": ["Chronograph","Titanium","Slide-rule bezel"],
+   "why": "You turn this slide rule with the scalloped bezel itself, around a blue sunburst dial with silver subdials. It looks dense and it is, but the titanium case keeps it far lighter on the wrist than all that dial suggests.",
+   "reserveH": 60,
+   "buy": [
+    {
+     "name": "WatchBuys (US importer)",
+     "note": "limited edition listing",
+     "url": "https://www.watchbuys.com/store/pc/Sinn-903-Column-Wheel-Ti-II-Jubilaeum-Limited-Edition-176p8343.htm"
+    },
+    {
+     "name": "Sinn",
+     "note": "the maker's page",
+     "url": "https://www.sinn.de/en/watches/all-watches/903-ti-ii-anniversary.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "sinn.de",
+    "url": "https://www.sinn.de/en/watches/all-watches/903-ti-ii-anniversary.html"
+   },
+   "tags": [],
+   "tier": "step-up",
+   "specs": {
+    "movement": "La Joux-Perret L112",
+    "movementNote": "Automatic column-wheel chronograph",
+    "case": "41mm grade 5 titanium, 14.5mm thick, 48.5mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Sapphire, display back",
+    "lug": "22mm",
+    "band": "Titanium five-row bracelet",
+    "adjust": "None listed",
+    "strap": "Brown shell cordovan strap also in the box"
+   },
+   "watch3d": "sinn-903-jubilaeum"
+  },
+  {
+   "key": "farer-pembroke-iii",
+   "img": "farer-pembroke-iii",
+   "brand": "Farer",
+   "brandKey": "Farer",
+   "origin": "UK",
+   "model": "Pembroke III field watch, ivory dial",
+   "price": "$1,195",
+   "priceNote": " with a sailcloth strap and a second strap of your choice",
+   "chips": ["Field watch","40mm","Pointer date"],
+   "why": "The whole ivory dial is coated in lume, with navy numerals on top and a red-tipped hand that points to the date around the edge. A short 44mm lug-to-lug keeps the 40mm case easy to wear.",
+   "reserveH": 65,
+   "buy": [
+    {
+     "name": "Farer website",
+     "note": "the maker's page",
+     "url": "https://farer.com/products/pembroke-iii"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "farer.com",
+    "url": "https://farer.com/products/pembroke-iii"
+   },
+   "tags": ["long","light","budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Sellita SW221-2",
+    "movementNote": "Automatic, pointer date",
+    "case": "40mm steel, 11.7mm thick, 44mm lug-to-lug",
+    "water": "150m",
+    "crystal": "Flat sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Milanese mesh offered as the second strap",
+    "adjust": "No: ordinary strap on a pin buckle",
+    "strap": "Pin buckle: navy sailcloth, plus a second strap"
+   },
+   "watch3d": "farer-pembroke-iii"
+  },
+  {
+   "key": "serica-8315-2-travel-chronometer",
+   "img": "serica-8315-2-travel-chronometer",
+   "brand": "Serica",
+   "brandKey": "Serica",
+   "origin": "France",
+   "model": "Travel Chronometer \"Sand Red\", brown enamel dial (ref. 8315-2)",
+   "price": "$2,450",
+   "priceNote": " on the Expedition bracelet",
+   "chips": ["GMT","39mm","COSC chronometer"],
+   "why": "A dark brown enamel dial under a brown and ivory ceramic bezel looks warmer than any black travel watch. The woven steel bracelet with polished clips is just as unusual, and I like that neither one plays it safe.",
+   "reserveH": 40,
+   "buy": [
+    {
+     "name": "Serica website",
+     "note": "choose the crown at 3 or 9 o'clock",
+     "url": "https://serica-watches.com/en/products/8315-2-travel-chronometer"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "serica-watches.com",
+    "url": "https://serica-watches.com/en/products/8315-2-travel-chronometer"
+   },
+   "tags": ["accurate"],
+   "tier": "core",
+   "specs": {
+    "movement": "Soprod C125",
+    "movementNote": "Automatic GMT, COSC chronometer",
+    "case": "39mm steel, 12.3mm thick, 46.5mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Double-domed sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Steel Expedition woven bracelet",
+    "adjust": "None listed: one size for 14.5 to 22cm wrists, on a sprung clasp"
+   },
+   "watch3d": "serica-8315"
+  },
+  {
+   "key": "serica-6190-commando",
+   "img": "serica-6190-commando",
+   "brand": "Serica",
+   "brandKey": "Serica",
+   "origin": "France",
+   "model": "6190 Commando Field Chronometer, black enamel dial (ref. 6190)",
+   "price": "$1,290",
+   "priceNote": " on the Bonklip ladder bracelet",
+   "chips": ["Field watch","38mm","COSC chronometer"],
+   "why": "Serica gets a proper old military look out of gloss black enamel, cream numerals and an arrow hour hand. At 10.4mm thick on a flexible ladder bracelet, it sits flat and disappears under a cuff.",
+   "reserveH": 42,
+   "buy": [
+    {
+     "name": "Serica website",
+     "note": "€1,090 in euros; crown at 3 or 9 o'clock",
+     "url": "https://serica-watches.com/en/products/6190-commando-field-chronometer"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "serica-watches.com",
+    "url": "https://serica-watches.com/en/products/6190-commando-field-chronometer"
+   },
+   "tags": ["accurate","easy","budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Soprod M100",
+    "movementNote": "Automatic, COSC chronometer",
+    "case": "38mm steel, 10.4mm thick, 46.5mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Double-domed sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Steel Bonklip ladder bracelet",
+    "adjust": "Yes: the clasp hooks in anywhere along the bracelet, in 1.8mm steps"
+   },
+   "watch3d": "serica-6190-commando"
+  },
+  {
+   "key": "anordain-model-1-porcelain",
+   "img": "anordain-model-1-porcelain",
+   "brand": "anOrdain",
+   "brandKey": "anOrdain",
+   "origin": "UK",
+   "model": "Model 1 Porcelain 38mm, white porcelain dial with blue numerals (G101)",
+   "price": "£2,200",
+   "priceNote": " before tax on a leather strap, with the G101 movement",
+   "chips": ["Porcelain dial","38mm","Solid case back"],
+   "why": "I'd buy this one for the fired porcelain, where raised cobalt numerals and heat-blued hands sit on an off-white glaze. It's textured differently on every dial, and it catches light in a way printed white can't.",
+   "reserveH": 68,
+   "buy": [
+    {
+     "name": "anOrdain website",
+     "note": "£2,520 with the decorated A1 movement and display back",
+     "url": "https://anordain.com/products/model-1-porcelain"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "anordain.com",
+    "url": "https://anordain.com/products/model-1-porcelain"
+   },
+   "tags": ["long","light"],
+   "tier": "core",
+   "specs": {
+    "movement": "La Joux-Perret G101",
+    "movementNote": "Automatic",
+    "case": "38mm steel, 11mm thick, 46mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "18mm",
+    "band": "Leather strap",
+    "adjust": "No: ordinary strap, sized by its holes",
+    "strap": "Pin buckle: black leather"
+   },
+   "watch3d": "anordain-model-1-porcelain"
+  },
+  {
+   "key": "anordain-model-1-plum-fume",
+   "img": "anordain-model-1-plum-fume",
+   "brand": "anOrdain",
+   "brandKey": "anOrdain",
+   "origin": "UK",
+   "model": "Model 1 Plum Fumé 41mm, vitreous enamel dial (hand-wound SW210)",
+   "price": "£2,995",
+   "priceNote": " before tax on black shell cordovan",
+   "chips": ["Hand-wound","41mm","Fumé enamel"],
+   "why": "Garnet at the center and deep wine at the edge, this enamel looks almost black until light finds the hammered silver under it. It's a big dress watch at 50mm lug-to-lug, so try the length against your wrist first.",
+   "buy": [
+    {
+     "name": "anOrdain website",
+     "note": "£3,645 with the decorated A1 movement and display back",
+     "url": "https://anordain.com/products/model-1-plum-fume?variant=50379861360944"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "anordain.com",
+    "url": "https://anordain.com/products/model-1-plum-fume?variant=50379861360944"
+   },
+   "tags": [],
+   "tier": "core",
+   "specs": {
+    "movement": "Sellita SW210",
+    "movementNote": "Hand-wound",
+    "case": "41mm steel, 11mm thick, 50mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Black shell cordovan strap",
+    "adjust": "None listed"
+   },
+   "watch3d": "anordain-model-1-plum-fume"
+  },
+  {
+   "key": "baltic-aquascaphe-classic-blue-gilt",
+   "img": "baltic-aquascaphe-classic-blue-gilt",
+   "brand": "Baltic",
+   "brandKey": "Baltic",
+   "origin": "France",
+   "model": "Aquascaphe Classic Blue Gilt",
+   "price": "€665",
+   "priceNote": " on beads-of-rice bracelet (€600 on rubber)",
+   "chips": ["Dive watch","39mm","Gilt dial"],
+   "why": "Gilt print on sunray blue gets you real old-diver charm, helped along by a sapphire bezel and a tall domed crystal. The beads-of-rice bracelet drapes nicely, and 2mm of the 13mm height is just that domed crystal.",
+   "reserveH": 42,
+   "buy": [
+    {
+     "name": "Baltic website",
+     "note": "€665 on beads of rice, two-year warranty",
+     "url": "https://baltic-watches.com/en/products/aquascaphe-classic-blue-gilt"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "baltic-watches.com",
+    "url": "https://baltic-watches.com/en/products/aquascaphe-classic-blue-gilt"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Miyota 9039",
+    "movementNote": "Automatic",
+    "case": "39mm steel, 13mm thick, 47mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Double-domed sapphire, solid case back",
+    "lug": "20mm",
+    "band": "Steel beads-of-rice, quick-release",
+    "adjust": "No: the clasp has several adjustment holes, not described as tool-free"
+   },
+   "watch3d": "baltic-aquascaphe-blue-gilt"
+  },
+  {
+   "key": "casio-vintage-a1000d-7",
+   "img": "casio-vintage-a1000d-7",
+   "brand": "Casio",
+   "brandKey": "Casio",
+   "origin": "Japan",
+   "model": "Vintage A1000, mother-of-pearl dial (A1000D-7)",
+   "price": "No US list price",
+   "priceNote": " (Casio doesn't list this reference in the US)",
+   "chips": ["Digital","Mother-of-pearl","Steel bracelet"],
+   "why": "Mother-of-pearl around a gray display turns a little Casio digital into something dressed up. The cut corners and polished steel help, and it's so small and light that you'll mostly forget you've got it on.",
+   "buy": [
+    {
+     "name": "Casio Europe",
+     "note": "maker's page (ref. A1000D-7)",
+     "url": "https://www.casio.com/europe/watches/casio/vintage/product.A1000D-7/"
+    },
+    {
+     "name": "Helveti",
+     "note": "European retailer, sold as A1000D-7EF",
+     "url": "https://www.helveti.eu/casio-collection-vintage-a1000d-7ef"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "casio.com",
+    "url": "https://www.casio.com/europe/watches/casio/vintage/product.A1000D-7/"
+   },
+   "tags": ["light","budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Casio module 3479",
+    "movementNote": "Quartz, digital, 30 seconds a month",
+    "battery": "CR1616, about 3 years",
+    "case": "38mm steel, 7.3mm thick, 39.6mm lug-to-lug",
+    "water": "Water resistant (no depth rating given)",
+    "crystal": "Flat mineral glass, solid case back",
+    "band": "Three-row steel, one-touch three-fold clasp",
+    "adjust": "None listed"
+   },
+   "watch3d": "casio-a1000d"
+  },
+  {
+   "key": "casio-g-shock-ga-2100-1a1",
+   "img": "casio-g-shock-ga-2100-1a1",
+   "brand": "Casio",
+   "brandKey": "Casio",
+   "origin": "Japan",
+   "model": "G-Shock GA-2100, all black (GA-2100-1A1)",
+   "price": "$110",
+   "priceNote": " on resin strap (Casio's US price as of April 2026)",
+   "chips": ["Ana-digi","200m","Carbon-resin case"],
+   "why": "Black on black on black, with just enough pale green on the hands to find them. At 45.4mm it sounds huge, but the octagonal case sits flatter than you'd expect and weighs next to nothing.",
+   "buy": [
+    {
+     "name": "Casio website",
+     "note": "$110 as of April 2026",
+     "url": "https://www.casio.com/us/watches/gshock/product.GA-2100-1A1/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "NY Watch Store asked $112.26 when checked, which is no saving over list.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "casio.com",
+    "url": "https://www.casio.com/us/watches/gshock/product.GA-2100-1A1/"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Casio module 5611",
+    "movementNote": "Quartz, analog and digital, 15 seconds a month",
+    "battery": "Two SR726W cells, about 3 years",
+    "case": "45.4mm carbon-reinforced resin, 11.8mm thick, 48.5mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Flat mineral glass, solid steel case back",
+    "adjust": "No: pin buckle",
+    "strap": "Black resin strap on a steel pin buckle"
+   },
+   "watch3d": "casio-ga2100"
+  },
+  {
+   "key": "casio-g-shock-gm-2110d-2b",
+   "img": "casio-g-shock-gm-2110d-2b",
+   "brand": "Casio",
+   "brandKey": "Casio",
+   "origin": "Japan",
+   "model": "G-Shock G-Steel GM-2110D, navy dial (GM-2110D-2B)",
+   "price": "$330",
+   "priceNote": " on steel bracelet (as reported by G-Central)",
+   "chips": ["Ana-digi","Steel bracelet","200m"],
+   "why": "This is the G-Shock you could wear with a collared shirt. A navy sunray dial sits under an octagonal steel bezel, and the brushed bracelet gives it real heft without shouting about it.",
+   "buy": [
+    {
+     "name": "NY Watch Store",
+     "note": "grey dealer, asking $305.26",
+     "url": "https://www.nywatchstore.com/casio-watch-gm-2110d-2b.html"
+    },
+    {
+     "name": "Casio Europe",
+     "note": "maker's launch announcement, no US price",
+     "url": "https://www.casio.com/europe/corporate/casio-corporate/news/2024/full-metal-press-release/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "NY Watch Store asked $305.26 when checked, a small saving with the dealer's warranty rather than Casio's.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "casio.com",
+    "url": "https://www.casio.com/europe/corporate/casio-corporate/news/2024/full-metal-press-release/"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Casio module 5611",
+    "movementNote": "Quartz, analog and digital, 15 seconds a month",
+    "battery": "Two SR726W cells, about 3 years",
+    "case": "44.4mm steel-covered resin, 11.8mm thick, 49.3mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Mineral glass, solid steel case back",
+    "band": "Stainless steel, one-press folding clasp",
+    "adjust": "None listed"
+   },
+   "watch3d": "gshock-gm2110d-navy"
+  },
+  {
+   "key": "timex-marlin-hand-wound-34",
+   "img": "timex-marlin-hand-wound-34",
+   "brand": "Timex",
+   "brandKey": "Timex",
+   "origin": "USA",
+   "model": "Marlin 1965 Reissue Hand-Wound 34mm, silver dial (TW2R47900)",
+   "price": "$259",
+   "priceNote": " on black leather strap",
+   "chips": ["Hand-wound","34mm","1960s reissue"],
+   "why": "Tall black numerals on a silver sunray dial, under a high domed crystal, give this one proper 1960s charm. It's a small, neat 34mm, and the glossy strap with its fine scale pattern suits it.",
+   "reserveH": 40,
+   "buy": [
+    {
+     "name": "Timex website",
+     "note": "$259, out of stock when I checked",
+     "url": "https://timex.com/products/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "timex.com",
+    "url": "https://timex.com/products/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900"
+   },
+   "tags": ["light","budget"],
+   "tier": "core",
+   "specs": {
+    "movementNote": "Hand-wound, about 40 hours",
+    "case": "34mm polished steel, 10mm thick, 41mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Domed acrylic, solid case back",
+    "lug": "18mm",
+    "adjust": "No: pin buckle",
+    "strap": "Black croc-embossed leather, quick-release, pin buckle"
+   },
+   "watch3d": "timex-marlin"
+  },
+  {
+   "key": "timex-q-marbella-blue",
+   "img": "timex-q-marbella-blue",
+   "brand": "Timex",
+   "brandKey": "Timex",
+   "origin": "USA",
+   "model": "Q Timex Marbella 40.5mm, blue dial (TW2Y81400)",
+   "price": "$219",
+   "priceNote": " on steel bracelet",
+   "chips": ["Integrated bracelet","40.5mm","Quartz"],
+   "why": "Horizontal grooves cut across the blue dial, and four bolts hold down the brushed bezel. You know which expensive watches it's nodding at, and the 50mm lug-to-lug means it wears longer than 40.5mm suggests.",
+   "buy": [
+    {
+     "name": "Timex website",
+     "note": "$219, sold out with back orders open when I checked",
+     "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "timex.com",
+    "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Timex M684 quartz",
+    "movementNote": "Quartz, three hands",
+    "battery": "SR626SW",
+    "case": "40.5mm steel, 9.5mm thick, 50mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Flat mineral glass, solid case back",
+    "lug": "Integrated bracelet",
+    "band": "Steel H-link, integrated, push-button folding clasp",
+    "adjust": "None listed"
+   },
+   "watch3d": "timex-q-marbella-blue"
+  },
+  {
+   "key": "timex-q-marbella-34-gold",
+   "img": "timex-q-marbella-34-gold",
+   "brand": "Timex",
+   "brandKey": "Timex",
+   "origin": "USA",
+   "model": "Q Timex Marbella 34mm, gold-tone (TW2Y82000)",
+   "price": "$229",
+   "priceNote": " on gold-tone steel bracelet",
+   "chips": ["Gold-tone","34mm","Integrated bracelet"],
+   "why": "Gold runs from end to end here, across the grooved dial, the bezel with its four round studs and the H-link bracelet. On the wrist it reads more like jewelry than a sports watch.",
+   "buy": [
+    {
+     "name": "Timex website",
+     "note": "$229",
+     "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000"
+    },
+    {
+     "name": "Mastersintime",
+     "note": "European dealer",
+     "url": "https://www.mastersintime.com/timex-q-timex-marbella-modern-stainless-quartz-watch-tw2y82000.htm"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "timex.com",
+    "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Timex M684 quartz",
+    "movementNote": "Quartz, three hands",
+    "battery": "SR626SW",
+    "case": "34mm gold-tone steel, 9mm thick, 42mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Mineral glass, solid case back",
+    "lug": "Integrated bracelet",
+    "band": "Gold-tone steel H-link, integrated, push-button folding clasp",
+    "adjust": "None listed"
+   },
+   "watch3d": "timex-q-marbella-gold"
+  },
+  {
+   "key": "tissot-prx-40-quartz-blue",
+   "img": "tissot-prx-40-quartz-blue",
+   "brand": "Tissot",
+   "brandKey": "Tissot",
+   "origin": "Switzerland",
+   "model": "PRX 40mm Quartz, blue dial (T137.410.11.041.00)",
+   "price": "$450",
+   "priceNote": " on steel bracelet",
+   "chips": ["Integrated bracelet","40mm","Sapphire"],
+   "why": "Turn your wrist and the deep blue sunray swings from nearly black to bright. The flat brushed case sits close, and with its polished bezel and integrated bracelet it looks like it costs a good deal more.",
+   "buy": [
+    {
+     "name": "Tissot website",
+     "note": "$450",
+     "url": "https://www.tissotwatches.com/en-us/T1374101104100.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "tissotwatches.com",
+    "url": "https://www.tissotwatches.com/en-us/T1374101104100.html"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "ETA F06.115",
+    "movementNote": "Quartz, with a low-battery warning",
+    "battery": "1.55V cell (Tissot states no life)",
+    "case": "40mm steel, 10.4mm thick, 44.6mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "Integrated bracelet (12mm slot at the case)",
+    "band": "Steel, integrated, quick-release, butterfly clasp",
+    "adjust": "No: push-button butterfly clasp with no adjustment"
+   },
+   "watch3d": "tissot-prx-40-quartz"
+  },
+  {
+   "key": "brew-metric-retro-black",
+   "img": "brew-metric-retro-black",
+   "brand": "Brew",
+   "brandKey": "Brew",
+   "origin": "USA",
+   "model": "Metric Retro Dial chronograph, black (METRIC-BLK)",
+   "price": "$475",
+   "priceNote": " on steel bracelet",
+   "chips": ["Chronograph","36mm","Meca-quartz"],
+   "why": "A teal ring with a yellow stretch marks how long an espresso shot takes, which tells you where Brew's head is at. The steel cushion case is compact and chunky in a good way, with a proper 1970s shape.",
+   "buy": [
+    {
+     "name": "Brew website",
+     "note": "$475",
+     "url": "https://www.brew-watches.com/products/brew-metric-retro-black"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "brew-watches.com",
+    "url": "https://www.brew-watches.com/products/brew-metric-retro-black"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Seiko VK68",
+    "movementNote": "Quartz (meca-quartz chronograph)",
+    "battery": "SR936SW, 3 years",
+    "case": "36mm steel, 10.75mm thick, 41.5mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Flat sapphire, solid case back",
+    "band": "Steel, integrated and tapering",
+    "adjust": "None listed"
+   },
+   "watch3d": "brew-metric"
+  },
+  {
+   "key": "citizen-tsuyosa-turquoise",
+   "img": "citizen-tsuyosa-turquoise",
+   "brand": "Citizen",
+   "brandKey": "Citizen",
+   "origin": "Japan",
+   "model": "Tsuyosa Automatic 40mm, turquoise dial (NJ0151-53M)",
+   "price": "$495",
+   "priceNote": " on steel bracelet (Citizen had it at $396 on sale when checked)",
+   "chips": ["Automatic","40mm","Date lens"],
+   "why": "That pale turquoise sunray is the whole reason to buy it, shifting from minty to deep as the light moves. The crown tucked at 4 stays out of your wrist.",
+   "reserveH": 42,
+   "buy": [
+    {
+     "name": "Citizen website",
+     "note": "$495 list, $396 on sale when checked",
+     "url": "https://www.citizenwatch.com/us/en/product/NJ0151-53M.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey price for the turquoise dial.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "citizenwatch.com",
+    "url": "https://www.citizenwatch.com/us/en/product/NJ0151-53M.html"
+   },
+   "tags": ["light","budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Citizen 8210",
+    "movementNote": "Automatic, hacks, 42-hour power reserve",
+    "case": "40mm steel, 12.1mm thick, 45mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Flat sapphire with date lens, display back",
+    "band": "Steel three-row, 22mm tapering to 18mm, push-button fold-over clasp",
+    "adjust": "None listed"
+   },
+   "watch3d": "citizen-tsuyosa"
+  },
+  {
+   "key": "seiko-5-sports-srpd51",
+   "img": "seiko-5-sports-srpd51",
+   "brand": "Seiko",
+   "brandKey": "Seiko",
+   "origin": "Japan",
+   "model": "5 Sports, blue dial (SRPD51)",
+   "price": "$350",
+   "priceNote": " on steel bracelet",
+   "chips": ["Automatic","42.5mm","Day-date"],
+   "why": "Big round lume plots on a blue sunray dial make this one readable at a glance. The case is chunky, but a short 46mm lug-to-lug lets it sit better than the diameter suggests.",
+   "reserveH": 41,
+   "buy": [
+    {
+     "name": "Seiko website",
+     "note": "$350",
+     "url": "https://www.seikowatches.com/us-en/products/5sports/srpd51"
+    },
+    {
+     "name": "Rev Watches",
+     "note": "dealer listing for the SRPD51",
+     "url": "https://www.revwatches.com/product/seiko-srpd51-5-sports-automatic-blue-dial-watch/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "seikowatches.com",
+    "url": "https://www.seikowatches.com/us-en/products/5sports/srpd51"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Seiko 4R36",
+    "movementNote": "Automatic, hand-winds and hacks, about 41 hours",
+    "case": "42.5mm steel, 13.4mm thick, 46mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Hardlex, display back",
+    "lug": "22mm",
+    "band": "Steel three-row, three-fold clasp",
+    "adjust": "No: push-button clasp with preset holes"
+   },
+   "watch3d": "seiko-5-srpd"
+  },
+  {
+   "key": "studio-underd0g-watermel0n",
+   "img": "studio-underd0g-watermel0n",
+   "brand": "Studio Underd0g",
+   "brandKey": "Studio Underd0g",
+   "origin": "UK",
+   "model": "01SERIES Watermel0n chronograph, third generation (01WMB)",
+   "price": "$850",
+   "priceNote": " on black leather strap (£600 in the UK)",
+   "chips": ["Chronograph","Hand-wound","38.5mm"],
+   "why": "Pink ripening to red, a pale green rind, black seeds for hour markers, and somehow it works as a real chronograph dial. A 44.5mm lug-to-lug keeps the case tidy, even though it stands fairly tall.",
+   "reserveH": 50,
+   "buy": [
+    {
+     "name": "Studio Underd0g website",
+     "note": "$850",
+     "url": "https://underd0g.com/products/01wmb"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "underd0g.com",
+    "url": "https://underd0g.com/products/01wmb"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Seagull ST-1901B",
+    "movementNote": "Hand-wound column-wheel chronograph, about 50 hours",
+    "case": "38.5mm steel, 12.9mm thick, 44.5mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Domed sapphire, display back",
+    "lug": "20mm",
+    "adjust": "No: pin buckle",
+    "strap": "Black Italian Epsom calf, 20 to 16mm, signed pin buckle. Milanese mesh sold separately"
+   },
+   "watch3d": "studio-underd0g-watermel0n"
+  },
+  {
+   "key": "jlc-master-control-chronometre-date",
+   "img": "jlc-master-control-chronometre-date",
+   "brand": "Jaeger-LeCoultre",
+   "brandKey": "Jaeger-LeCoultre",
+   "origin": "Switzerland",
+   "model": "Master Control Chronometre Date, blue-gray dial (Q4158120)",
+   "price": "$14,200",
+   "priceNote": " in steel on the integrated bracelet (maker's price as of November 2026)",
+   "chips": ["Integrated bracelet","38mm","COSC chronometer"],
+   "why": "A blue-gray sunray dial darkens toward the edge, and the polished numerals and dauphine hands stay sharp against it. The case is small and thin, so it slides under a shirt cuff and feels dressier than most bracelet sports watches.",
+   "reserveH": 70,
+   "buy": [
+    {
+     "name": "Jaeger-LeCoultre website",
+     "note": "$14,200 as of November 2026",
+     "url": "https://www.jaeger-lecoultre.com/us-en/watches/master-control/master-control-chronometre-date-q4158120"
+    },
+    {
+     "name": "Alan Furman",
+     "note": "grey-market listing, December 2026",
+     "url": "https://alanfurman.com/product/jaeger-lecoultre-master-control-chronometre-date-ref-q4158120/"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Alan Furman was asking about $12,070 in December 2026. It's a single listing, with the shop's warranty.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "jaeger-lecoultre.com",
+    "url": "https://www.jaeger-lecoultre.com/us-en/watches/master-control/master-control-chronometre-date-q4158120"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Jaeger-LeCoultre Calibre 899",
+    "movementNote": "Automatic, COSC chronometer and JLC's High Precision Guarantee, 70-hour power reserve",
+    "case": "38mm steel, 8.4mm thick",
+    "water": "50m",
+    "crystal": "Sapphire, display back",
+    "band": "Integrated three-row steel bracelet, tapered",
+    "adjust": "Yes: a pull-out extension on each side of the clasp, no tools"
+   },
+   "watch3d": "jlc-master-control-chronometre-date"
+  },
+  {
+   "key": "bulgari-octo-finissimo-automatic",
+   "img": "bulgari-octo-finissimo-automatic",
+   "brand": "Bulgari",
+   "brandKey": "Bulgari",
+   "origin": "Switzerland",
+   "model": "Octo Finissimo Automatic steel, matte black dial (103297)",
+   "price": "$14,100",
+   "priceNote": " on the steel bracelet at Feldmar Watch Company (Bulgari's own page showed $13,500 in September 2025)",
+   "chips": ["Ultra-thin","40mm","6.4mm thick"],
+   "why": "This is about as flat as a sports watch gets, all facets, brushing and a matte black dial. On the wrist it feels more like a steel cuff than a watch, with small seconds tucked between 7 and 8.",
+   "reserveH": 60,
+   "buy": [
+    {
+     "name": "Feldmar Watch Company",
+     "note": "$14,100, December 2026",
+     "url": "https://feldmarwatch.com/product/bulgari/octo/octo-octo-finissimo-4/"
+    },
+    {
+     "name": "Bulgari website",
+     "note": "maker page for reference 103297",
+     "url": "https://www.bulgari.com/en-us/watches/mens/octo-finissimo-watch-steel-black-103297"
+    },
+    {
+     "name": "Jomashop",
+     "note": "grey-market listing, December 2026",
+     "url": "https://www.jomashop.com/bvlgari-octo-finissimo-automatic-black-dial-mens-watch-103297.html"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Grey sellers were asking about $9,870 to $10,195 in December 2026 (Jomashop and Bezel).",
+   "used": "One used example was asking about $9,610 at Bezel in December 2026. That's an ask, not a sale.",
+   "site": {
+    "name": "bulgari.com",
+    "url": "https://www.bulgari.com/en-us/watches/mens/octo-finissimo-watch-steel-black-103297"
+   },
+   "tags": [],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Bulgari BVL 138",
+    "movementNote": "Automatic micro-rotor, 60-hour power reserve",
+    "case": "40mm satin-polished steel, 6.4mm thick, 46mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, display back",
+    "band": "Integrated satin-polished steel bracelet",
+    "adjust": "No: butterfly folding clasp with no fine adjustment"
+   },
+   "watch3d": "octo-finissimo"
+  },
+  {
+   "key": "chopard-alpine-eagle-41",
+   "img": "chopard-alpine-eagle-41",
+   "brand": "Chopard",
+   "brandKey": "Chopard",
+   "origin": "Switzerland",
+   "model": "Alpine Eagle 41, Aletsch Blue dial (298600-3001)",
+   "price": "$17,000",
+   "priceNote": " on the integrated Lucent Steel bracelet",
+   "chips": ["Integrated bracelet","41mm","COSC chronometer"],
+   "why": "The dial is stamped with ridges that spread from the center like an eagle's iris, and it's the best thing about the watch. Eight screws on a round bezel and a bright steel give it a crisp, slim presence.",
+   "reserveH": 60,
+   "buy": [
+    {
+     "name": "Chopard website",
+     "note": "$17,000",
+     "url": "https://www.chopard.com/en-us/watch/298600-3001.html"
+    },
+    {
+     "name": "Prestige Time",
+     "note": "grey-market listing, December 2026",
+     "url": "https://www.prestigetime.com/Chopard-Alpine-Eagle-41mm-298600-3001.html"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Grey sellers were asking about $10,880 to $13,940 in December 2026 (Jomashop and Prestige Time). You'd get the seller's warranty rather than Chopard's.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "chopard.com",
+    "url": "https://www.chopard.com/en-us/watch/298600-3001.html"
+   },
+   "tags": ["accurate"],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Chopard 01.01-C",
+    "movementNote": "Automatic, COSC chronometer, 60-hour power reserve, stop seconds",
+    "case": "41mm Lucent Steel, 9.7mm thick, 47mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, display back",
+    "band": "Integrated Lucent Steel, wide links with a polished center cap",
+    "adjust": "None listed for the folding clasp"
+   },
+   "watch3d": "alpine-eagle-41"
+  },
+  {
+   "key": "universal-geneve-polerouter-date",
+   "img": "universal-geneve-polerouter-date",
+   "brand": "Universal Genève",
+   "brandKey": "Universal Genève",
+   "origin": "Switzerland",
+   "model": "Polerouter Date, blue dial (UGPO002)",
+   "price": "$18,400",
+   "priceNote": " on the steel brick bracelet",
+   "chips": ["Micro-rotor","39mm","72-hour power reserve"],
+   "why": "A blue dial split by fine crosshairs, with alternating brushed quarters and a ribbed silver ring, looks like nothing else near it. The four-row brick bracelet and 9.5mm case make it wear easily.",
+   "reserveH": 72,
+   "buy": [
+    {
+     "name": "Universal Genève website",
+     "note": "$18,400",
+     "url": "https://www.universalgeneve.com/us-en/watches/polerouter/the-polerouter-date/UGPO002/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey-market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "universalgeneve.com",
+    "url": "https://www.universalgeneve.com/us-en/watches/polerouter/the-polerouter-date/UGPO002/"
+   },
+   "tags": ["long"],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "UG-110 Microtor",
+    "movementNote": "Automatic micro-rotor, about 72-hour power reserve",
+    "case": "39mm steel, 9.5mm thick, 47.6mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Cambered sapphire, display back",
+    "lug": "20mm",
+    "band": "Steel four-row brick bracelet",
+    "adjust": "None listed for the butterfly clasp"
+   },
+   "watch3d": "ug-polerouter"
+  },
+  {
+   "key": "jlc-master-control-chronograph-calendar",
+   "img": "jlc-master-control-chronograph-calendar",
+   "brand": "Jaeger-LeCoultre",
+   "brandKey": "Jaeger-LeCoultre",
+   "origin": "Switzerland",
+   "model": "Master Control Chronograph Calendar, silver dial (Q4138130)",
+   "price": "$22,400",
+   "priceNote": " in steel on the bracelet, with a calfskin strap included (maker's price as of November 2026)",
+   "chips": ["Chronograph","40mm","Moon phase"],
+   "why": "So much is going on here, yet the silver sunray dial still reads cleanly. Blue chronograph hands, a little moon and a pulsometer scale make it feel like a doctor's watch from another era. At 12.05mm it has some heft.",
+   "reserveH": 65,
+   "buy": [
+    {
+     "name": "Jaeger-LeCoultre website",
+     "note": "$22,400 as of November 2026",
+     "url": "https://www.jaeger-lecoultre.com/us-en/watches/master-control"
+    },
+    {
+     "name": "Alan Furman",
+     "note": "grey-market listing, December 2026",
+     "url": "https://alanfurman.com/product-category/jaeger-lecoultre/master-control/"
+    }
+   ],
+   "greyOk": true,
+   "grey": "Alan Furman was asking about $19,040 in December 2026. That's one listing, and the warranty would be the shop's.",
+   "used": "Used Q4138 models in any dial were asking about $14,250 to $17,450 at Luxury Bazaar in December 2026. These are asks, not sales.",
+   "site": {
+    "name": "jaeger-lecoultre.com",
+    "url": "https://www.jaeger-lecoultre.com/us-en/watches/master-control"
+   },
+   "tags": ["long","light"],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Jaeger-LeCoultre Calibre 759",
+    "movementNote": "Automatic chronograph, column wheel and vertical clutch, 65-hour power reserve",
+    "case": "40mm steel, 12.05mm thick, 47mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Sapphire, display back",
+    "lug": "20mm",
+    "band": "Steel H-link bracelet, plus a light brown calfskin strap, both quick-change"
+   },
+   "watch3d": "jlc-master-control-chronograph-calendar"
+  },
+  {
+   "key": "vacheron-constantin-overseas-4520v",
+   "img": "vacheron-constantin-overseas-4520v",
+   "brand": "Vacheron Constantin",
+   "brandKey": "Vacheron Constantin",
+   "origin": "Switzerland",
+   "model": "Overseas Self-Winding 41, blue dial (4520V/210A-B128)",
+   "price": "$29,200",
+   "priceNote": " on steel bracelet, with blue calfskin and rubber straps included (maker's price as of December 2026)",
+   "chips": ["Integrated sports watch","41mm","Two extra straps"],
+   "why": "The blue lacquer dial swings from bright to nearly black as you turn it, inside a six-notched bezel you won't mistake for anyone else's. I like that you can swap to rubber for a weekend without tools.",
+   "reserveH": 60,
+   "buy": [
+    {
+     "name": "Vacheron Constantin website",
+     "note": "$29,200 as of December 2026",
+     "url": "https://www.vacheron-constantin.com/us/en/collections/overseas/4520v-210a-b128.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Grey sellers were asking about $39,100 to $44,940 in December 2026 (Jomashop and Bezel), above list.",
+   "used": "Used examples were asking about $38,470 to $40,900 at Bezel in December 2026. These are asks, not sales.",
+   "site": {
+    "name": "vacheron-constantin.com",
+    "url": "https://www.vacheron-constantin.com/us/en/collections/overseas/4520v-210a-b128.html"
+   },
+   "tags": ["fold"],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Vacheron Constantin Calibre 5100",
+    "movementNote": "Automatic, 60-hour power reserve, Hallmark of Geneva",
+    "case": "41mm steel, 10.69mm thick, about 48mm lug-to-lug",
+    "water": "150m",
+    "crystal": "Sapphire, display back",
+    "band": "Integrated steel bracelet, interchangeable",
+    "strap": "Folding clasp on both the calfskin and rubber straps, included"
+   },
+   "watch3d": "vc-overseas-4520v"
+  },
+  {
+   "key": "patek-philippe-calatrava-6119r",
+   "img": "patek-philippe-calatrava-6119r",
+   "brand": "Patek Philippe",
+   "brandKey": "Patek Philippe",
+   "origin": "Switzerland",
+   "model": "Calatrava \"Clous de Paris\" 6119R, silvery dial (6119R-001)",
+   "price": "$37,510",
+   "priceNote": " before tax, in rose gold on a strap (Patek's price as of September 2026)",
+   "chips": ["Dress watch","39mm","Hand-wound"],
+   "why": "Two rows of tiny hobnails run around the bezel and throw light every time your wrist moves. The rest stays quiet, with a grained silvery dial, faceted rose gold markers and small seconds at 6. It sits very flat under a cuff.",
+   "reserveH": 65,
+   "buy": [
+    {
+     "name": "Patek Philippe website",
+     "note": "$37,510 before tax as of September 2026",
+     "url": "https://www.patek.com/en/collection/calatrava/6119r-001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey-market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "patek.com",
+    "url": "https://www.patek.com/en/collection/calatrava/6119r-001"
+   },
+   "tags": ["long","accurate","light"],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Patek Philippe 30-255 PS",
+    "movementNote": "Hand-wound, small seconds, at least 65-hour power reserve, Patek Philippe Seal (-3/+2 seconds a day)",
+    "case": "39mm rose gold, 8.08mm thick, 46.9mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Sapphire, display back",
+    "lug": "21mm",
+    "band": "Shiny chocolate brown alligator",
+    "adjust": "No: prong buckle",
+    "strap": "Pin buckle in rose gold"
+   },
+   "watch3d": "patek-6119"
+  },
+  {
+   "key": "audemars-piguet-royal-oak-jumbo",
+   "img": "audemars-piguet-royal-oak-jumbo",
+   "brand": "Audemars Piguet",
+   "brandKey": "Audemars Piguet",
+   "origin": "Switzerland",
+   "model": "Royal Oak \"Jumbo\" Extra-Thin, blue dial (16202ST.OO.1240ST.02)",
+   "price": "$40,100",
+   "priceNote": " in steel on the integrated bracelet",
+   "chips": ["Integrated bracelet","39mm","8.1mm thin"],
+   "why": "The eight-sided bezel, the hexagonal screws and that Petite Tapisserie dial are still hard to beat. It's flat and broad on the wrist, and the brushed steel flashes white where the bevels turn.",
+   "reserveH": 52,
+   "buy": [
+    {
+     "name": "Audemars Piguet website",
+     "note": "$40,100",
+     "url": "https://www.audemarspiguet.com/us/en/watch-collection/royal-oak/16202ST.OO.1240ST.02"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Asking prices were about $96,500 to $117,345 in December 2026 (two listings at Jomashop and Bezel), well over double the list price.",
+   "used": "Used examples were asking about $96,385 to $102,210 at Bezel in December 2026. These are asks, not sales.",
+   "site": {
+    "name": "audemarspiguet.com",
+    "url": "https://www.audemarspiguet.com/us/en/watch-collection/royal-oak/16202ST.OO.1240ST.02"
+   },
+   "tags": [],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Audemars Piguet Calibre 7121",
+    "movementNote": "Automatic, 52-hour power reserve",
+    "case": "39mm steel, 8.1mm thick",
+    "water": "50m",
+    "crystal": "Sapphire, display back",
+    "band": "Integrated steel bracelet",
+    "adjust": "None listed for the folding clasp"
+   },
+   "watch3d": "royal-oak-jumbo"
+  },
+  {
+   "key": "audemars-piguet-royal-oak-jumbo-gold",
+   "img": "audemars-piguet-royal-oak-jumbo-gold",
+   "brand": "Audemars Piguet",
+   "brandKey": "Audemars Piguet",
+   "origin": "Switzerland",
+   "model": "Royal Oak \"Jumbo\" Extra-Thin yellow gold, smoked gold dial (16202BA.OO.1240BA.02)",
+   "price": "$96,400",
+   "priceNote": " in 18k yellow gold on the gold bracelet",
+   "chips": ["Solid gold","39mm","Smoked dial"],
+   "why": "Gold from end to end, with a dial that glows in the middle and fades almost to black at the edge. It isn't subtle. The thin case keeps it from feeling like a brick, though you'll know it's there.",
+   "reserveH": 52,
+   "buy": [
+    {
+     "name": "Audemars Piguet website",
+     "note": "$96,400",
+     "url": "https://www.audemarspiguet.com/us/en/watch-collection/royal-oak/16202BA.OO.1240BA.02"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Three listings at Bezel were asking about $144,885 to $171,895 in December 2026.",
+   "used": "Used ones were asking about $129,995 to $144,450 at Bezel and Luxury Bazaar in December 2026. These are asks, not sales.",
+   "site": {
+    "name": "audemarspiguet.com",
+    "url": "https://www.audemarspiguet.com/us/en/watch-collection/royal-oak/16202BA.OO.1240BA.02"
+   },
+   "tags": [],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Audemars Piguet Calibre 7121",
+    "movementNote": "Automatic, 52-hour power reserve",
+    "case": "39mm yellow gold, 8.1mm thick",
+    "water": "50m",
+    "crystal": "Sapphire, display back",
+    "band": "Integrated 18k yellow gold bracelet",
+    "adjust": "None listed for the folding clasp"
+   },
+   "watch3d": "royal-oak-jumbo-gold"
+  },
+  {
+   "key": "patek-philippe-5172g",
+   "img": "patek-philippe-5172g",
+   "brand": "Patek Philippe",
+   "brandKey": "Patek Philippe",
+   "origin": "Switzerland",
+   "model": "Chronograph 5172G, blue dial (5172G-001)",
+   "price": "$97,150",
+   "priceNote": " before tax, in white gold on a navy calfskin strap",
+   "chips": ["Chronograph","41mm","Hand-wound"],
+   "why": "Deep blue varnish, big white gold numerals and a box crystal give this chronograph an old-school look with real depth. The stepped lugs catch light from every side, and the whole thing sits long on the wrist.",
+   "reserveH": 65,
+   "buy": [
+    {
+     "name": "Patek Philippe website",
+     "note": "$97,150 before tax",
+     "url": "https://www.patek.com/en/collection/complications/5172g-001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey-market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "patek.com",
+    "url": "https://www.patek.com/en/collection/complications/5172g-001"
+   },
+   "tags": ["long","accurate","fold"],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Patek Philippe CH 29-535 PS",
+    "movementNote": "Hand-wound chronograph, 65-hour power reserve (50 with the chronograph running)",
+    "case": "41mm white gold, 11.45mm thick, about 49.3mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Box sapphire, display back",
+    "band": "Navy calfskin with a nubuck finish",
+    "adjust": "No: strap with a fold-over clasp",
+    "strap": "Folding clasp in white gold"
+   },
+   "watch3d": "patek-5172g"
   }
  ],
- "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
+ "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models were checked on December 24, and where a list price is older, the card says so. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
  "filters": [
   ["all","All"],
   ["big","41mm and up"],
@@ -2547,13 +4664,15 @@
   ["fold","Deployant strap"],
   ["light","Light dial"],
   ["budget","Under $1,500"],
-  ["bronze","Bronze case"]
+  ["bronze","Bronze case"],
+  ["nolimit","Money no object"]
  ],
  "notes": {
   "travel": "<b>GMT</b> means a fourth hand that goes around once a day and shows the time somewhere else, usually home. Most of these are the true (or flyer) kind, where the regular hour hand jumps an hour at a time on its own and the date follows, so resetting to local time when you land takes seconds. On the caller kind (marked Caller GMT) you set the 24-hour hand on its own instead. That's easy for keeping an eye on one other place, but slower when you're the one changing zones. Each card's How to use it section says which kind you're getting. A 12-hour bezel, like the Damasko DK47's, can also track a second time zone, but I haven't counted those here.",
   "easy": "<b>Micro-adjust clasp</b> means the clasp itself lengthens or shortens in small steps with no tools, the way Tudor's T-fit does. You can let it out when your wrist swells and tighten it again later. Each card's Micro-adjust line gives the travel and the number of steps where the maker states them. Some don't move far (the Omega gets 2.3mm), and on a few the adjusting clasp only comes with the bracelet option or with one strap, which the line says. A bracelet that unclips without tools doesn't count, and neither does a diver's extension that folds out in one big step.",
   "fold": "<b>Deployant strap</b> means the maker sells this watch on a strap with a folding clasp, like a bracelet's, in place of a pin buckle, or lists one for this model as an extra. You set the length once, and the strap no longer gets bent sharply through a buckle every day, so it lasts longer. The watch also can't slip off your hand while you fasten it. Each card's Strap and clasp line says whether the clasp is included or costs extra. Other cards mention a folding clasp the maker sells separately for its straps in general.",
-  "tough": "<b>Hardened case</b> means the maker hardens the case and says by how much. Hardness is measured on the Vickers scale (HV), and ordinary watch steel is about 200 HV, soft enough for a door frame, a zipper or a desk edge to mark it. These cases run from about 700 to 1,200 HV, so they still look new after years of daily knocks. Each card's Hardening line says what's hardened and how. They aren't unbreakable, though. A hard enough blow can still dent a case or crack a crystal."
+  "tough": "<b>Hardened case</b> means the maker hardens the case and says by how much. Hardness is measured on the Vickers scale (HV), and ordinary watch steel is about 200 HV, soft enough for a door frame, a zipper or a desk edge to mark it. These cases run from about 700 to 1,200 HV, so they still look new after years of daily knocks. Each card's Hardening line says what's hardened and how. They aren't unbreakable, though. A hard enough blow can still dent a case or crack a crystal.",
+  "nolimit": "<b>Money no object</b> means a list price of $15,000 or more. There are nine of these, and I keep them apart so All and the other filters stay closer to real budgets."
  },
  "rows": {"NOMOS":"Nomos","Grand Seiko":"Grand Seiko mechanical","Casio":"Casio and G-Shock"},
  "why": {
@@ -2624,7 +4743,58 @@
   "archimede-outdoor-39-protect-white": "About $1,300 gets you a 1,200 Vickers case made and hardened by Ickler, the Pforzheim case maker behind the brand. It's rated to 200m, runs 65 hours and ships in a week or two. Sizing is where it trails the other tough picks, because the clasp needs a tool. The hardened bracelet also costs extra.",
   "damasko-dk47-white": "Damasko hardens the steel all the way through, so it resists dents as well as scratches, and it makes the movement itself. To adjust the fit while you're wearing it, order the bracelet and make sure it comes with Damasko's own push-button clasp. The 42-hour reserve is short, and buying direct means waiting for yours to be built.",
   "damasko-dc57-white": "Here's the tough chronograph, for less than the Sinn 903. The steel is ice-hardened right through, and the US dealer lists an inner cage that shields the movement from magnets up to 80,000 A/m, far more than an ordinary watch tolerates. That movement is a bought-in Valjoux, not Damasko's own. If you order the bracelet, ask which clasp comes with it, because the dealer lists an adjustable one without saying which.",
-  "sinn-u50-b-tegiment": "A fully hardened Sinn with a colored dial is what you get here. The case is the steel used for German submarine hulls, which seawater doesn't corrode, and Tegiment takes the surface of the case, bezel and bracelet to at least 1,200 Vickers. Without that option only the bezel is hardened, so check the listing says U50-T or Tegiment. An outside test house certified the 500m rating, and the bracelet has about 10mm of push-button adjustment. It has no chronometer rating, and the blue one has a waiting list."
+  "sinn-u50-b-tegiment": "A fully hardened Sinn with a colored dial is what you get here. The case is the steel used for German submarine hulls, which seawater doesn't corrode, and Tegiment takes the surface of the case, bezel and bracelet to at least 1,200 Vickers. Without that option only the bezel is hardened, so check the listing says U50-T or Tegiment. An outside test house certified the 500m rating, and the bracelet has about 10mm of push-button adjustment. It has no chronometer rating, and the blue one has a waiting list.",
+  "rolex-gmt-master-ii-126710blro": "You're paying for the colors now. The steel GMT-Master II with a black and blue bezel is still listed at $12,000 and does the same job, while a used Pepsi asks roughly double that or more. I'd only chase this one if nothing but red and blue will do.",
+  "rolex-explorer-36-124270": "This is the Rolex I'd point to if you want one watch and no fuss. You give up a date and a turning bezel, and you get a smaller, calmer case than the Explorer II's 42mm. Pre-owned asks sit above list too, so buying at list is the cheaper road.",
+  "rolex-yacht-master-40-126622": "It's the dressy choice among Rolex's water watches, and you pay for that platinum bezel. You give up depth, since it stops at 100m, so don't buy it as a dive watch. Used asks start just above list, so buying at list is the better deal.",
+  "rolex-oyster-perpetual-41-124300": "Its current replacement, the 134300, lists at $7,050 and comes in green too. Plain-dial 134300s were asking $9,950–13,675 on the grey market, so the old green isn't unusual in selling far over list. If an authorized dealer will sell you the new one at list, take that over this.",
+  "rolex-datejust-41-126300": "Against the Explorer 36, you get a date and more size for $1,050 more. The smooth bezel keeps it sober, so skip it if you want the fluted look. The Jubilee only adds $200 at list, and it's the one I'd try on first.",
+  "rolex-explorer-ii-226570": "For at least $1,200 less than a steel GMT-Master II, you still get the jumping local hour. What you give up is the turning bezel, so it tracks one other time zone and no more. It's also a lot of watch at 50mm lug-to-lug, so try it on a smaller wrist before you commit.",
+  "tudor-royal-40-gold": "Here you get a solid gold bezel, gold-capped crown and center links, and a day and date, for less than a steel Datejust 41. You give up easy strap swaps, since the bracelet is built into the design. If gold isn't your thing, the steel Royal costs a good deal less.",
+  "tudor-pelagos-39": "It costs less than the 42mm blue Pelagos at $6,025 and fits far more wrists. You trade the bigger watch's 500m for 200m, which is still plenty for swimming and diving. There's no date and no color choice, and I don't think it needs either.",
+  "tudor-ranger-39-dune": "The Ranger is the tool watch here for people who don't need a bezel or a date. It costs far less than the Explorer 36 at $7,900 and still has a certified movement and a T-fit clasp. The painted numerals don't glow, so at night you're reading the hands and hour dots.",
+  "tudor-black-bay-one-41-blue": "This is the Black Bay for someone who never turns the bezel. You lose the dive scale and get a dressier watch that costs less than the Pelagos 39. Its 50.2mm lug-to-lug is long, though, so measure your wrist first.",
+  "iwc-portugieser-chronograph-iw371605": "Buy it for the dial and IWC's own column wheel movement, which you can watch through the back. You give up water resistance, since 30m means splashes only. It's $5,200 less than the Portugieser Automatic 42, and you get a chronograph instead of a week of power reserve.",
+  "iwc-portugieser-automatic-42": "Seven days is the reason to spend this much. Leave it off all week and it's still running, with the dial telling you how much is left. If you'd rather have a chronograph, IWC's Portugieser Chronograph costs $5,200 less.",
+  "glashutte-original-seaq-39-5-blue": "This is the diver for someone who wants German finishing on view through the back. It costs $500 more than the Omega Seamaster 007 Edition, rates to 200m instead of 300m, and runs 40 hours to the Omega's 55. You're paying for the dial and the movement.",
+  "omega-seamaster-diver-300m-007": "Get this one if the usual glossy blue diver leaves you cold and you like matte brown and titanium. It's $3,900 more than the Aqua Terra 41, and it has no date. I think the clean dial is better for it.",
+  "grand-seiko-slga021-lake-suwa": "Choose it over the Snowflake if you want a darker dial, a steel case and five days of reserve. It's $2,900 more. Grand Seiko's live pages for it are gone, so it may be out of production, and you might have to hunt for one.",
+  "oris-propilot-x-kermit": "You get Oris's five-day Calibre 400 in titanium with a joke that only comes out once a month. It costs $1,200 more than the Aquis Calibre 400, which is the more sensible buy. The catch is the clasp, which can't be fine-tuned, so size it carefully.",
+  "formex-aria-ardesia-grey": "This is Formex going upmarket, at about four times the price of the Essence. What you get is a very thin case, a tungsten micro-rotor and a silicon hairspring. You give up water resistance, and for now you may have to wait or find a dealer with a first-batch piece.",
+  "horage-supersede-date": "It's the Horage to buy if you travel, because the hour hand jumps on its own while the minutes keep running. It lists at CHF 2,300 more than the DecaFlux, which has the longer reserve. Check the promotion before you decide, since I didn't see an end date.",
+  "horage-decaflux-pr": "For CHF 3,190 you get Horage's own long-running movement, a chronometer rating and a clasp you can adjust on the spot. It costs CHF 2,300 less than the Supersede's list price. You give up the date, the bezel and the 200m rating.",
+  "damasko-dk36-2": "You buy a Damasko for the steel, hardened to 60 HRC so it shrugs off the scuffs that mark ordinary cases. On the hardened bracelet it costs a little less than a DK47, and you get a day and date too. If you order direct, be ready to wait.",
+  "doxa-sub-300-aquamarine": "Spend the extra over the Sub 200 and you get the classic cushion shape, 300m, a chronometer rating and the no-decompression bezel. It's more than twice the price. The 38-hour reserve is short, so expect to reset it after a weekend off.",
+  "sinn-104-st-sa-i-w": "For about $70 more than the 556 I, going by a 2025 price, you get a turning bezel and the day too. You're also far below the $3,970 of the 103 St Sa, though you give up the chronograph.",
+  "sinn-556-i": "This is the Sinn I'd point a first-time buyer to. Skip the 104's bezel and day and you get a smaller, cleaner watch with the same style of quick-adjust bracelet.",
+  "sinn-903-ti-ii-jubilaeum": "Next to the steel 903 St II at $4,730, the extra $220 buys a titanium case and bracelet and a second strap in the box. You lose the date, and only 500 exist.",
+  "farer-pembroke-iii": "It's $50 less than the Resolute III and, to me, the more useful of the two, with 150m of water resistance and a pointer date. The catch is the pin buckle, so there's no quick way to fine-tune the fit.",
+  "serica-8315-2-travel-chronometer": "The 24-hour hand sets on its own, which suits tracking home or a colleague abroad better than frequent hopping between time zones. You get a COSC movement and 200m, but the power reserve is only about 40 hours, so it won't last a weekend off the wrist.",
+  "serica-6190-commando": "For $780 less than the Sinn 556 I, you get a certified chronometer with the same water resistance. You give up the date, the display back and a good chunk of power reserve, and a ladder bracelet isn't for everyone.",
+  "anordain-model-1-porcelain": "The money here goes into the dial. A Sinn costs less and will take more water, but it won't give you fired porcelain or a free map or message engraved on the back.",
+  "anordain-model-1-plum-fume": "Choose it over the porcelain if you want color and you like winding your watch each morning. It's £795 more, 3mm wider and noticeably longer on the wrist.",
+  "baltic-aquascaphe-classic-blue-gilt": "If you like Baltic's bronze Aquascaphe but don't want a case that changes color, this is the steel one to get. It keeps the 200m rating, though you shouldn't expect a date or a clasp that adjusts on the fly.",
+  "casio-vintage-a1000d-7": "I like this for anyone who wants the retro digital look with more shine than the plain versions. The LED backlight and steel bracelet cover the basics. Don't swim with it, since Casio calls it water resistant and gives no depth.",
+  "casio-g-shock-ga-2100-1a1": "At $110 it gets you the octagonal G-Shock for a third of what the metal-covered one costs. There's 200m of water resistance, a stopwatch, a timer and world time. The catch is legibility, because dark hands over a dark dial aren't easy in dim light.",
+  "casio-g-shock-gm-2110d-2b": "Against the $110 all-black GA-2100, the extra money buys the steel bezel cover, the navy dial and the bracelet, since the module inside is the same. It's 146g. Try it on first if you like a G-Shock to disappear on your wrist.",
+  "timex-marlin-hand-wound-34": "Buy it for the ritual of winding a watch every morning without spending much. Seiko's 5 Sports costs more at $350, but it winds itself and takes a swim, which this one shouldn't. Expect the acrylic crystal to pick up scratches.",
+  "timex-q-marbella-blue": "For $219 the integrated-bracelet look is hard to argue with. Tissot's PRX quartz costs $450 and adds sapphire, 100m and a date. Here it's mineral glass and 50m, so keep your expectations in line with the price.",
+  "timex-q-marbella-34-gold": "Go gold if you want a dressier Marbella, and know that this finish comes at 34mm. It's $10 more than the bigger steel and blue one. It's gold-tone steel rather than solid gold, so don't expect the color to take abuse forever.",
+  "tissot-prx-40-quartz-blue": "This is my pick if you want sapphire and 100m in an integrated-bracelet watch without paying for an automatic. It's roughly twice the price of Timex's Marbella. There's no micro-adjust, so get the links sized carefully.",
+  "brew-metric-retro-black": "Get it if you want a proper chronograph to play with and don't want to pay for a mechanical one. Studio Underd0g's hand-wound chronograph is $850, nearly twice as much. The limits here are 50m of water resistance and a counter that runs to an hour.",
+  "citizen-tsuyosa-turquoise": "Sapphire and a slick three-row bracelet for under $500 is the appeal against Seiko's $350 5 Sports and its Hardlex. Water resistance stops at 50m, though. The power reserve is short too, so expect to reset it after a weekend off.",
+  "seiko-5-sports-srpd51": "It makes an easy first automatic that you won't feel any need to baby. It looks like a dive watch, but the crown doesn't screw down, so don't treat it as one. The crystal is Hardlex, and Citizen's Tsuyosa asks $145 more to give you sapphire.",
+  "studio-underd0g-watermel0n": "The money goes on a hand-wound column-wheel movement you can watch through the back, plus a dial nobody will mistake for anything else. Brew's Metric costs $375 less but runs on a battery. Skip it if you need a chronograph that slides under a suit cuff.",
+  "patek-philippe-5172g": "The movement is the reason to spend this much. You wind it yourself and watch the chronograph levers work through the display back, with no rotor in the way. It costs more than twice the Calatrava 6119, it's only rated to 30m, and the sibling 5172G-010 asks the same money for a rose-gilt dial on brown alligator.",
+  "patek-philippe-calatrava-6119r": "If you want a Patek that's purely a dress watch, this is the one I'd look at. It's far less money than the 5172G chronograph or a steel Royal Oak at current asking prices, and the hand-wound movement fills the case nicely. The catches are a 21mm lug width, which limits your strap choices, and very little water resistance. The white gold 6119G costs the same.",
+  "audemars-piguet-royal-oak-jumbo": "At list price it's a lot of money for three hands, a date and 52 hours of reserve. What you're buying is the shape, the finishing and how thin it is. The secondary market asks more than twice retail, and I wouldn't pay that without thinking hard about the Vacheron Overseas, which asks far less and gives you 150m of water resistance.",
+  "audemars-piguet-royal-oak-jumbo-gold": "This is the same watch as the steel Jumbo in shape, movement and bracelet, for $56,300 more at list. You're paying for the gold and that smoked dial. If you love the design but want to wear it without thinking about it, the steel one is the easier call.",
+  "vacheron-constantin-overseas-4520v": "Of the big integrated-bracelet watches here, this is the one that gives you the most for daily use. It's rated to 150m against the Royal Oak's 50m and lists for $10,900 less than the steel Jumbo. It's thicker and wider, and asking prices above list mean a boutique is where the value is.",
+  "chopard-alpine-eagle-41": "Here's the integrated sports watch for someone who doesn't want the obvious one. It lists for less than half the Royal Oak Jumbo, adds a COSC certificate and 100m of water resistance, and grey asking prices run well under retail. That discount cuts both ways if you sell.",
+  "universal-geneve-polerouter-date": "You buy this for the dial and the small rotor, which leaves most of the movement in view. It costs more than the Alpine Eagle and I couldn't find market prices, so I can't tell you what it'd fetch later. The steel bracelet comes only with this blue dial. The black one is on alligator.",
+  "jlc-master-control-chronograph-calendar": "You get a column-wheel chronograph, day, date, month and moon phase in one 40mm case. It's under a quarter of the Patek 5172G, though you give up hand-winding and get a busier dial. Used asks sit thousands below list, so look there first.",
+  "jlc-master-control-chronometre-date": "I'd pick this over bigger integrated watches if your wrist is small or you wear long sleeves. It lists for $2,800 less than the Alpine Eagle and runs ten hours longer. There's no lume at all and only 50m of water resistance, so it's a smart daily watch rather than a tough one.",
+  "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail."
  },
  "how": {
   "jack-mason-frontier-gmt-alpine": [
@@ -2797,6 +4967,136 @@
   "sinn-u50-b-tegiment": [
    ["dive","The bezel is fixed to the case so that it can't be knocked off, and it clicks around one minute at a time."],
    ["date","The date is at 3 o'clock."]
+  ],
+  "rolex-gmt-master-ii-126710blro": [
+   ["gmt","The red hand with the triangle tip is the 24-hour hand. The main hour hand sets on its own in one-hour jumps, and the bezel turns both ways in 24 clicks for a third zone."],
+   ["date","The date is at 3 o'clock under the magnifier, and it follows local time."]
+  ],
+  "rolex-yacht-master-40-126622": [
+   ["timing","The bezel turns both ways and is marked to 60 minutes. Set the triangle to the minute hand and read elapsed time."],
+   ["date","The date is at 3 o'clock under the magnifier."]
+  ],
+  "rolex-datejust-41-126300": [
+   ["date","The date is at 3 o'clock under the magnifier. It changes instantly and has a quick-set."]
+  ],
+  "rolex-explorer-ii-226570": [
+   ["gmt","The orange hand reads home time against the fixed 24-hour bezel. The main hour hand sets on its own in one-hour jumps."],
+   ["date","The date is at 3 o'clock under the magnifier and follows the main hour hand."]
+  ],
+  "tudor-royal-40-gold": [
+   ["daydate","The day is spelled out at 12 o'clock and the date sits at 3."]
+  ],
+  "tudor-pelagos-39": [
+   ["dive","The ceramic-insert bezel turns one way in 60 clicks. Set the triangle to the minute hand before you go in."]
+  ],
+  "iwc-portugieser-chronograph-iw371605": [
+   ["chrono","The top pusher starts and stops the long blue hand, and the bottom pusher resets it. The subdial at 12 counts 30 minutes, the one at 6 is the running seconds, and the outer scale reads quarter seconds."]
+  ],
+  "iwc-portugieser-automatic-42": [
+   ["reserve","The scale at 3 o'clock shows how many days are left, so you know when it needs winding."],
+   ["date","The date window sits at 6 o'clock."]
+  ],
+  "glashutte-original-seaq-39-5-blue": [
+   ["dive","Line the zero marker up with the minute hand before you start. The bezel only turns one way, so a knock can't make a dive look shorter than it is."],
+   ["date","The date is at 3 o'clock."]
+  ],
+  "omega-seamaster-diver-300m-007": [
+   ["dive","Set the bezel's zero to the minute hand and read elapsed minutes off the ring. It only turns one way, and the valve at 10 o'clock is for helium, so leave it closed in daily wear."]
+  ],
+  "grand-seiko-slga021-lake-suwa": [
+   ["reserve","The indicator is on the movement side, so take the watch off to check how much is left."],
+   ["date","The date is at 3 o'clock."]
+  ],
+  "oris-propilot-x-kermit": [
+   ["date","The date is at 6 o'clock. On the 1st of the month Kermit appears there instead of a number."]
+  ],
+  "horage-supersede-date": [
+   ["jumphour","Jump the hour hand to local time when you land. The minutes and seconds keep running."],
+   ["timing","Turn the zero to the minute hand to time up to an hour."],
+   ["date","The big date sits at 3 o'clock."]
+  ],
+  "horage-decaflux-pr": [
+   ["reserve","The hand is on the back, so turn the watch over to see how much is left."]
+  ],
+  "damasko-dk36-2": [
+   ["daydate","The day and date sit below 3 o'clock."]
+  ],
+  "doxa-sub-300-aquamarine": [
+   ["dive","Set the zero on the bezel to the minute hand. The outer scale is Doxa's no-decompression table by depth, and the inner one counts minutes."],
+   ["date","The date is at 3 o'clock."]
+  ],
+  "sinn-104-st-sa-i-w": [
+   ["countdown","Set the triangle to the minute hand's finish point and the bezel shows the minutes left. It turns both ways."],
+   ["daydate","Day and date sit together at 3 o'clock."]
+  ],
+  "sinn-556-i": [
+   ["date","The date is at 3 o'clock."]
+  ],
+  "sinn-903-ti-ii-jubilaeum": [
+   ["chrono","Running seconds are at 9 o'clock, a 30-minute counter at 3 and a 12-hour counter at 6."],
+   ["sliderule","The scalloped bezel turns the inner ring without clicks. It's handy for speed, fuel and unit conversions."]
+  ],
+  "farer-pembroke-iii": [
+   ["pointer","The red A-tipped hand points to the date on the sloped ring. Dates 28 to 31 are printed in red."]
+  ],
+  "serica-8315-2-travel-chronometer": [
+   ["gmtcaller","The hand with the orange disc reads 24-hour time and is set on its own in one-hour steps. The two-tone bezel turns both ways for another zone."]
+  ],
+  "baltic-aquascaphe-classic-blue-gilt": [
+   ["dive","The bezel has 120 clicks and only turns counterclockwise."]
+  ],
+  "casio-vintage-a1000d-7": [
+   ["daydate","The day and date run along the top of the display above the time."]
+  ],
+  "casio-g-shock-ga-2100-1a1": [
+   ["daydate","A small hand at 9 points to the day, and the display shows month and date."]
+  ],
+  "casio-g-shock-gm-2110d-2b": [
+   ["daydate","The subdial at 9 shows the day, and the display shows month and date until you switch it to the time."]
+  ],
+  "tissot-prx-40-quartz-blue": [
+   ["date","The date sits at 3 o'clock."]
+  ],
+  "brew-metric-retro-black": [
+   ["chrono","The top pusher starts and stops it, and the bottom one resets, even while it's running. The counter at 10 takes the minutes, and small seconds run at 6."],
+   ["date","The date window sits low on the right side of the dial."]
+  ],
+  "citizen-tsuyosa-turquoise": [
+   ["date","The date is at 3 o'clock under the lens."]
+  ],
+  "seiko-5-sports-srpd51": [
+   ["daydate","Day and date share the window at 3, with the day wheel in English or Spanish."],
+   ["dive","The bezel turns one way only. It's handy for timing anything, though the push-in crown means this isn't a serious diver."]
+  ],
+  "studio-underd0g-watermel0n": [
+   ["chrono","The pusher at 2 starts and stops it and the one at 4 resets. The 30-minute counter is at 3 and small seconds at 9. Wind it first, since running the chronograph trims the reserve to about 45 hours."],
+   ["tachy","Time one kilometer or one mile and read the speed off the rind."]
+  ],
+  "patek-philippe-5172g": [
+   ["chrono","The top pusher starts and stops it and the bottom one resets it. The minute counter at 3 jumps once a minute, and running seconds sit at 9."],
+   ["tachy","The outer scale is marked BASE 1000. Time one kilometer and read your average speed in kilometers per hour."]
+  ],
+  "audemars-piguet-royal-oak-jumbo": [
+   ["date","The date is at 3 o'clock."]
+  ],
+  "audemars-piguet-royal-oak-jumbo-gold": [
+   ["date","The date is at 3 o'clock, black figures on a gold disc."]
+  ],
+  "vacheron-constantin-overseas-4520v": [
+   ["date","The date is at 3 o'clock."]
+  ],
+  "chopard-alpine-eagle-41": [
+   ["date","The date sits between 4 and 5 o'clock, on a disc that matches the dial."]
+  ],
+  "universal-geneve-polerouter-date": [
+   ["date","The date is at 3 o'clock in a raised steel frame."]
+  ],
+  "jlc-master-control-chronograph-calendar": [
+   ["chrono","Running seconds are at 9 o'clock and a 30-minute counter at 3. The flange scale is a pulsometer: start it, count 30 beats, then stop and read the rate. Day and month sit in the two windows under 12."],
+   ["pointer","A small hand points to the date on the ring around the moon at 6. The calendar is set with correctors in the case sides."]
+  ],
+  "jlc-master-control-chronometre-date": [
+   ["date","The date is at 3 o'clock on a dark disc that matches the dial."]
   ]
  },
  "functions": {
