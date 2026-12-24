@@ -95,6 +95,7 @@ function metalOf(F, D, map, grain, white) {
         // single grains flash as the watch turns
         vec2 look = normalize( vViewPosition ).xy; vec3 g3 = texture2D( uGrain, vAt / 3.9 + 0.17 ).rgb * 2.0 - 1.0;
         tone += 0.45 * smoothstep( 0.42, 0.75, 0.75 * g3.z + dot( g3.xy, vec2( cos( 9.0 * look.x + 2.0 * look.y ), sin( 7.0 * look.y + 1.0 ) ) ) * 0.6 );`}
+        ${white ? '' : '// [R] the maker\'s silver dial grows warmer towards the gold round it: (232,226,217) in the middle, (228,219,210) at 14.8, (228,216,203) at 15.8\n        diffuseColor.rgb *= mix( vec3( 1.0, 1.0, 0.975 ), vec3( 0.965, 0.905, 0.85 ), smoothstep( 13.4, 16.0, length( vAt ) ) );'}
         diffuseColor.rgb = mix( diffuseColor.rgb * tone, uInk, inked ); dGrad *= 1.0 - inked;`)
       // a hand's shadow falls hard and dark from the page's one lamp; the maker's shows only a faint shade beside the hand
       .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replaceAll('directionalLightShadow.shadowIntensity', 'directionalLightShadow.shadowIntensity * 0.4'))
