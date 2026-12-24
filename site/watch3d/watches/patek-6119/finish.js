@@ -16,7 +16,7 @@ export const LOOKS = {
   },
   white: {
     gold: 0xd9d7d4, goldDeep: 0x8c8a88,                    // 18 ct white gold, a touch warmer than steel
-    dial: 0x3a3738, ink: 0xe9e7e6, ring: 0xb9b6b4,         // charcoal, vertical satin (58,53,55); white print
+    dial: 0x2b2728, ink: 0xe9e7e6, ring: 0xb9b6b4,         // charcoal, vertical satin (58,53,55); white print
     leather: 0x141212, leatherLight: 0x3a3637, crease: 0x0a0909, thread: 0x121011, lining: 0xae927b,   // shiny black; the lining is tan
     dialName: 'charcoal satin',
   },

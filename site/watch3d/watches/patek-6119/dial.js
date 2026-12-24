@@ -107,7 +107,9 @@ function metalOf(F, D, map, grain, white) {
       .replace('#include <opaque_fragment>', `
         { float light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), top = ${white ? '0.16' : '0.74'}; outgoingLight *= ( light > top ? top + ( light - top ) * ${white ? '0.6' : '0.3'} : light ) / max( light, 1e-4 );${white ? `
           float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );      // the page's tone curve would tint a dark grey: give back what it takes
-          outgoingLight += smoothstep( 0.05, 0.1, envMapIntensity ) * 0.8 * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 );` : ''} }
+          outgoingLight += smoothstep( 0.05, 0.1, envMapIntensity ) * 0.8 * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 );
+          // the studio's room is bluish and the display case's neutral and dimmer: the charcoal is brought to the same grey in both
+          outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 1.75, 1.9, 1.9 ), vec3( 0.97, 0.9, 0.86 ), step( 0.6, envMapIntensity ) ), ( 1.0 - inked ) * smoothstep( 0.05, 0.1, envMapIntensity ) );` : ''} }
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `6119 dial ${white}`;
