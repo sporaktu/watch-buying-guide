@@ -123,7 +123,7 @@ are only as deep as they can be seen. Tooth counts read off the pictures: barrel
 
 ## Measures
 
-3,087 lines in 19 files of code, 282 KB, and these notes. A drawn frame holds 686,026 triangles in 116 draw calls, shadows included, the same in both versions (budget
+3,092 lines in 19 files of code, 283 KB, and these notes. A drawn frame holds 686,026 triangles in 116 draw calls, shadows included, the same in both versions (budget
 850,000 and 300). The parts themselves: case 38,492, crown 24,416, bezel 38,320, back 12,000, dial 14,552, hands 2,988, strap 101,160, buckle
 5,344, movement 138,318. Textures: 14, the largest the dial's at 4,096 pixels (123 a millimetre); phones get 2,048. The leather takes 1.5 seconds
 to paint and the dial 0.04, and the watch shows after about 3 seconds.
