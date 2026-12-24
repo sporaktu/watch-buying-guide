@@ -55,7 +55,7 @@ function shellFiles(PAGES, MOVED, bad) {
   const pages = PAGES.map((p) => p.path + 'index.html');
   const files = [
     ...pages, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css',
-    'world/world.json',   // the Headquarters page's coarse outlines; the fine ones (near.json) are kept once used
+    'world/world.json', 'world/cities.json',   // the Headquarters page's coarse outlines and largest cities; the rest of site/world/ is kept once used
     'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
     ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
     ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),

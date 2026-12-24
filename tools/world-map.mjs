@@ -1,16 +1,23 @@
-// Makes the two small map files the site draws: site/world/world.json (the whole
-// world) and site/world/near.json (for zooming in). A border shared by two
-// countries is stored once and both use it, so neighbours never leave gaps.
+// Makes the map files the site draws, all in site/world/:
+//   world.json    the whole world, small
+//   near.json     outlines for zooming in
+//   regions.json  first-level borders (states, provinces, cantons), region names and label points
+//   cities.json   the well-known cities, for the world and continent views
+//   places.json   further towns and cities, for closer views
+// A border shared by two countries (or two regions) is stored once and both use
+// it, so neighbours never leave gaps. Longitudes west of -169 have 360 added.
 //
 // Source: Natural Earth, public domain, https://www.naturalearthdata.com/
 // Usage: node tools/world-map.mjs <folder with the Natural Earth geojson files>
 // Needs: ne_50m_admin_0_countries, ne_50m_lakes, ne_10m_admin_0_countries,
-// ne_10m_lakes, ne_10m_lakes_europe (the supplement with most Swiss lakes) and
-// ne_10m_admin_1_states_provinces (all .geojson).
+// ne_10m_lakes, ne_10m_lakes_europe (the supplement with most Swiss lakes),
+// ne_10m_admin_1_states_provinces, ne_10m_admin_1_label_points and
+// ne_10m_populated_places (all .geojson). City names follow site/data/brands.json.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 if (!process.argv[2]) {
   console.error('usage: node tools/world-map.mjs <folder with the Natural Earth geojson files>');
@@ -484,7 +491,7 @@ function thin(points, step, tolerance, pins) {
 
 // ---------- one map ----------
 
-function build(name, { countries, lakes, states, step, tolerance, smallest, keepAll, lakeWanted, method = simplify }) {
+function build(name, { countries, lakes, pins, step, tolerance, smallest, keepAll, lakeWanted, method = simplify }) {
   const notes = [];
   const lands = new Map();
   for (const { properties: p, geometry } of countries) {
@@ -515,21 +522,6 @@ function build(name, { countries, lakes, states, step, tolerance, smallest, keep
       rings.push({ owner: code, points, must });
     });
   }
-  // state lines: arcs shared by two states of one country
-  const parts = [];
-  (states ?? []).forEach(({ geometry }, s) => {
-    for (const points of polygons(geometry).flat()) parts.push({ owner: s, points });
-  });
-  const lines = topology(parts).filter(line => {
-    const [a, b] = line.owners;
-    if (line.owners.length !== 2 || a === b) return false;
-    line.country = states[a].properties.adm0_a3;
-    return line.country === states[b].properties.adm0_a3 && !line.points.every(p => p[0] === SEAM);
-  });
-  // where a state line ends, the outline keeps its point, so that the two meet
-  const pins = new Set(lines.flatMap(({ points }) =>
-    [points[0], points[points.length - 1]].map(p => String(toGrid([p], step)[0]))));
-
   const arcs = topology(rings);
   const done = simplifyAll(rings, arcs, step, tolerance, notes,
     (points, step, limit) => method(points, step, limit, pins));
@@ -564,8 +556,6 @@ function build(name, { countries, lakes, states, step, tolerance, smallest, keep
     else throw new Error(`${name}: an arc is used by ${owners[i].join(', ')}`);
   }
 
-  const inner = [];
-
   // lakes: every ring is its own closed arc
   const water = [];
   for (const { properties: p, geometry } of lakes) {
@@ -584,21 +574,456 @@ function build(name, { countries, lakes, states, step, tolerance, smallest, keep
     }
   }
 
-  for (const line of lines) {
-    const points = method(toGrid(line.points, step), step,
-      p => line.country === 'USA' ? 0.03 : tolerance(p[0] * step, p[1] * step, line));
-    if (points.length === 2 && String(points[0]) === String(points[1])) continue;
-    inner.push(add(points));
-  }
-
   const list = items => items.map(i => JSON.stringify(i)).join(',\n');
   const json = `{"step":${step},\n"arcs":[\n${list(out)}],\n"land":[\n${list(land)}],\n` +
     `"coast":${JSON.stringify(coast)},\n"border":${JSON.stringify(border)},\n` +
-    `"lakes":${JSON.stringify(water)},\n"inner":${JSON.stringify(inner)}}\n`;
-  writeFileSync(join(output, `${name}.json`), json);
-  console.log(`${name}.json: ${Buffer.byteLength(json)} bytes, ${out.length} arcs, ${land.length} countries, ` +
-    `${water.length} lake rings, ${inner.length} state lines`);
+    `"lakes":${JSON.stringify(water)},\n"inner":[]}\n`;
+  save(name, json, `${out.length} arcs, ${land.length} countries, ${water.length} lake rings`);
   if (notes.length) console.log(`  smaller than the grid, drawn at its smallest: ${[...new Set(notes)].join(', ')}`);
+  // the points the drawn outlines have, on the grid
+  return { land, vertices: new Set([...index.keys()].flatMap(i => done[i].map(String))) };
+}
+
+function save(name, json, what) {
+  writeFileSync(join(output, `${name}.json`), json);
+  console.log(`${name}.json: ${Buffer.byteLength(json)} bytes, ${gzipSync(json, { level: 9 }).length} gzipped, ${what}`);
+}
+
+// ---------- regions: the first level inside a country ----------
+
+// The countries whose first-level units mean something to a reader. Left out:
+// very small countries, those divided into tiny municipalities (SVN, LVA, MKD,
+// MLT, AZE, MDA, UGA), and those whose units in the source have since been
+// abolished (KEN, MAR, NPL).
+const WITH_REGIONS = ('AFG AGO ALB ARE ARG ARM AUS AUT BDI BEL BEN BFA BGD BGR BIH BLR BLZ BOL BRA BTN BWA CAF CAN ' +
+  'CHE CHL CHN CIV CMR COD COG COL CRI CUB CZE DEU DJI DNK DOM DZA ECU EGY ERI ESP EST ETH FIN FJI FRA GAB GBR GEO ' +
+  'GHA GIN GNB GNQ GRC GTM GUY HND HRV HTI HUN IDN IND IRL IRN IRQ ISL ISR ITA JOR JPN KAZ KGZ KHM KOR LAO LBR LBY ' +
+  'LKA LSO LTU MDG MEX MLI MMR MNG MOZ MRT MWI MYS NAM NER NGA NIC NLD NOR NZL OMN PAK PAN PER PHL PNG POL PRK PRT ' +
+  'PRY ROU RUS RWA SAU SDN SDS SEN SLB SLE SLV SOM SRB SUR SVK SWE SYR TCD TGO THA TJK TKM TUN TUR TWN TZA UKR URY ' +
+  'USA UZB VEN VNM YEM ZAF ZMB ZWE').split(' ');
+
+// Where the source goes finer than a reader expects: the field (or table) that
+// gives the larger region a unit is part of.
+const table = text => Object.fromEntries(text.split(';').map(pair => pair.split('=')));
+const HU_COUNTY = table('Érd=Pest;Gyôr=Győr-Moson-Sopron;Sopron=Győr-Moson-Sopron;Szombathely=Vas;Zalaegerszeg=Zala;' +
+  'Nagykanizsa=Zala;Veszprém=Veszprém;Székesfehérvár=Fejér;Dunaújváros=Fejér;Tatabánya=Komárom-Esztergom;' +
+  'Kaposvár=Somogy;Pécs=Baranya;Szekszárd=Tolna;Kecskemét=Bács-Kiskun;Szeged=Csongrád-Csanád;Hódmezôvásárhely=Csongrád-Csanád;' +
+  'Békéscsaba=Békés;Debrecen=Hajdú-Bihar;Nyíregyháza=Szabolcs-Szatmár-Bereg;Miskolc=Borsod-Abaúj-Zemplén;Eger=Heves;' +
+  'Salgótarján=Nógrád;Szolnok=Jász-Nagykun-Szolnok');
+const FR = table('Bretagne=Brittany;Normandie=Normandy;Corse=Corsica;Guyane française=French Guiana');
+const IT = table("Valle d'Aosta=Aosta Valley;Piemonte=Piedmont;Lombardia=Lombardy;Toscana=Tuscany;Sicily=Sicily;Sardegna=Sardinia");
+const ES = table('Foral de Navarra=Navarre;País Vasco=Basque Country;Aragón=Aragon;Cataluña=Catalonia;' +
+  'Andalucía=Andalusia;Castilla y León=Castile and León;Valenciana=Valencia;Canary Is.=Canary Islands;' +
+  'Islas Baleares=Balearic Islands');
+const PH = table('Autonomous Region in Muslim Mindanao (ARMM)=Muslim Mindanao;Davao (Region XI)=Davao;' +
+  'Zamboanga Peninsula (Region IX)=Zamboanga Peninsula;MIMAROPA (Region IV-B)=Mimaropa;Dinagat Islands (Region XIII)=Caraga;' +
+  'Northern Mindanao (Region X)=Northern Mindanao;SOCCSKSARGEN (Region XII)=Soccsksargen;Eastern Visayas (Region VIII)=Eastern Visayas;' +
+  'Central Luzon (Region III)=Central Luzon;CALABARZON (Region IV-A)=Calabarzon;Bicol (Region V)=Bicol;' +
+  'National Capital Region=Metro Manila;Ilocos (Region I)=Ilocos;Cagayan Valley (Region II)=Cagayan Valley;' +
+  'Central Visayas (Region VII)=Central Visayas;Western Visayas (Region VI)=Western Visayas;' +
+  'Cordillera Administrative Region (CAR)=Cordillera');
+const DISSOLVE = {
+  GBR: p => p.geonunit,
+  FRA: p => FR[p.region] ?? p.region,
+  ITA: p => IT[p.region] ?? p.region,
+  ESP: p => ES[p.region] ?? p.region,
+  PHL: p => PH[p.region],
+  BIH: p => p.geonunit === 'Republic Srpska' ? 'Republika Srpska' : 'Federation of Bosnia and Herzegovina',
+  BFA: p => p.region,
+  GIN: p => p.region,
+  LKA: p => LK[p.region],
+  IRL: p => /Dublin|Fingal|Rathdown/.test(p.name) ? 'Dublin' : p.name.replace(/^(North|South) /, ''),
+  HUN: p => p.type_en === 'Urban county' ? HU_COUNTY[p.name] : p.name_en,
+};
+// Units that are drawn but not named: outlying specks and buffer zones.
+const unnamed = p => /Neutral Zone|UNDOF|Jervis Bay|Macquarie|Lord Howe/.test(`${p.name} ${p.note ?? ''}`) ||
+  (p.adm0_a3 === 'NZL' && (!p.type_en || p.type_en === 'Special Island Authority')) ||
+  (p.adm0_a3 === 'NLD' && p.type_en === 'Special Municipality') || p.type_en === 'Federal Dependency';
+
+// Names as a map would print them.
+// Names a map would print where the source has something else, keyed by the
+// source's own name or its English one. An empty name leaves the region unnamed.
+const RENAME = {
+  IRL: table('Laoighis=Laois'),
+  HRV: table('Primorje-Gorski=Primorje-Gorski Kotar'),
+  BEL: table('Brussels Capital=Brussels'),
+  CAF: table('Nana-Grébizi Economic=Nana-Grébizi'),
+  CHE: table('Zürich=Zurich'),
+  CHL: table('Magellan and the Chilean Antarctic=Magallanes'),
+  CHN: table('Paracel Islands='),
+  COL: table('Archipelago of Saint Andréws=San Andrés and Providencia'),
+  CZE: table('Central Bohemian=Central Bohemia;South Bohemian=South Bohemia;South Moravian=South Moravia;Moravian-Silesian=Moravia-Silesia;Plzeň-=Plzeň'),
+  DEU: table('Free Hanseatic Bremen=Bremen'),
+  DNK: table('Hovedstaden=Capital Region'),
+  GRC: table('Centre Macedonia=Central Macedonia;Thessalia=Thessaly;East Macedonia and Thrace=Eastern Macedonia and Thrace;West Greece=Western Greece'),
+  BTN: table('Geylegphug=Sarpang'),
+  EGY: table('Al Sharqia=Sharqia'),
+  ISL: table('Austurland=Eastern;Capital=Capital Region'),
+  KAZ: table('Nur-Sultan=Astana'),
+  KHM: table('Kam=Kampong Speu'),
+  MDG: table('Analanjirofo=Analanjirofo;Atsinanana=Atsinanana;Alaotra-Mangoro=Alaotra-Mangoro;Analamanga=Analamanga;Bongolava=Bongolava;Vakinankaratra=Vakinankaratra;Itasy=Itasy'),
+  MEX: table('Distrito Federal=Mexico City;México=State of Mexico'),
+  BRA: table('Distrito Federal=Federal District'),
+  GUY: table('Essequibo Islands-West Demerara=Essequibo Islands-West Demerara'),
+  MLI: table('Sikasso=Sikasso'),
+  NOR: table('Bouvet Island='),
+  PAN: table('Bocas del Toro=Bocas del Toro;Ngöbe Buglé=Ngäbe-Buglé;Emberá-Wounaan Comarca=Emberá-Wounaan'),
+  PER: table('Cusco Departament=Cusco;Huanuco=Huánuco'),
+  PNG: table('of Bougainville=Bougainville'),
+  POL: table('Masovian=Masovia;Lower Silesian=Lower Silesia;Lesser Poland=Lesser Poland;Silesian=Silesia;Pomeranian=Pomerania;West Pomeranian=West Pomerania;Warmian-Masurian=Warmia-Masuria;Kuyavian-Pomeranian=Kuyavia-Pomerania;Podlaskie=Podlasie;Podkarpackie=Subcarpathia'),
+  RUS: table('Gorno-Altay=Altai Republic;Altay=Altai Krai;Moskovskaya=Moscow Oblast;Jewish=Jewish Autonomous Oblast;Autonomous Republic of Crimea=Crimea'),
+  SDN: table('West Soudan=West Darfur'),
+  TJK: table('Leninabad=Sughd;Tadzhikistan Territories=Republican Subordination'),
+  TWN: table('Taichung City=Taichung'),
+  UKR: table('Odessa=Odesa'),
+  USA: table('District of Columbia=District of Columbia'),
+  VEN: table('Merida=Mérida;Tachira=Táchira;Capital=Capital District'),
+  VNM: table('Đông Nam Bộ=Đồng Nai;Northeast Vietnam=Bắc Kạn;Red River Delta=Hưng Yên'),
+  BDI: table('Bujumbura Mairie=Bujumbura'),
+  DOM: table('Nacional=National District'),
+  FRA: table("Provence-Alpes-Côte-d'Azur=Provence-Alpes-Côte d'Azur"),
+};
+// Sri Lanka's provinces come transliterated.
+const LK = table('Basnāhira paḷāta=Western;Madhyama paḷāta=Central;Dakuṇu paḷāta=Southern;Uturu paḷāta=Northern;' +
+  'Næ̆gĕnahira paḷāta=Eastern;Vayamba paḷāta=North Western;Uturumæ̆da paḷāta=North Central;Ūva paḷāta=Uva;' +
+  'Sabaragamuva paḷāta=Sabaragamuwa');
+const KEEP_FULL = /^(Mexico State|State of Mexico|Free State|Federal District|Capital District|Northern Territory|Autonomous)/;
+function plainName(name) {
+  if (KEEP_FULL.test(name)) return name;
+  const out = name
+    .replace(/^(Province|Canton|State|Prefecture|Governorate|Region|Department|Emirate|County|District|Voivodeship) (of )?/i, '')
+    .replace(/ (Prefecture|Province|Canton|State|Governorate|Region|Department|County|District|Voivodeship|Oblast)$/i, '');
+  return out.length > 1 && !/^(of|the) /i.test(out) && !/^(Northern|Southern|Eastern|Western|Central|North|South|East|West|Capital|Upper|Lower|Autonomous)$/i.test(out)
+    ? out : name;
+}
+
+// Cancels the edges two units of a region share and walks the rest into rings.
+function outlineOf(rings) {
+  const edges = new Map();
+  for (const ring of rings) {
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length], ka = String(a), kb = String(b);
+      const key = ka < kb ? `${ka} ${kb}` : `${kb} ${ka}`;
+      if (edges.has(key)) edges.delete(key); else edges.set(key, [a, b]);
+    });
+  }
+  const links = new Map();
+  for (const [key, [a, b]] of edges) {
+    for (const [p, to] of [[a, b], [b, a]]) {
+      if (!links.has(String(p))) links.set(String(p), []);
+      links.get(String(p)).push({ key, to });
+    }
+  }
+  const used = new Set(), out = [];
+  for (const [key, [start, second]] of edges) {
+    if (used.has(key)) continue;
+    used.add(key);
+    const ring = [start];
+    let at = second;
+    while (String(at) !== String(start)) {
+      ring.push(at);
+      const next = links.get(String(at)).find(l => !used.has(l.key));
+      if (!next) break;
+      used.add(next.key);
+      at = next.to;
+    }
+    if (ring.length > 2) out.push(ring);
+  }
+  return out;
+}
+
+const insideAll = (x, y, rings) => rings.reduce((inside, ring) => inside !== insidePolygon(x, y, ring), false);
+
+// The point inside the largest ring that is furthest from any edge. A point
+// given (in degrees) is kept instead unless it sits near an edge by comparison.
+function widestPoint(rings, given) {
+  const main = rings.reduce((a, b) => area(b) > area(a) ? b : a);
+  const xs = main.map(p => p[0]), ys = main.map(p => p[1]);
+  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const k = Math.cos((box[1] + box[3]) / 2e6 * RAD);
+  const near = rings.filter(r => r === main || insidePolygon(r[0][0], r[0][1], main)).map(r => {
+    const every = Math.ceil(r.length / 3000);
+    return r.filter((_, i) => i % every === 0);
+  });
+  const distance = (x, y) => {
+    let best = Infinity;
+    for (const ring of near) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const ax = (ring[j][0] - x) * k, ay = ring[j][1] - y, dx = (ring[i][0] - ring[j][0]) * k, dy = ring[i][1] - ring[j][1];
+        const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+        best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+      }
+    }
+    return insideAll(x, y, near) ? best : -best;
+  };
+  const cell = (x, y, hx, hy) => {
+    const d = distance(x, y);
+    return { x, y, hx, hy, d, most: d + Math.hypot(hx * k, hy) };
+  };
+  const hx = (box[2] - box[0]) / 16, hy = (box[3] - box[1]) / 16;
+  const queue = [];
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) queue.push(cell(box[0] + (2 * i + 1) * hx, box[1] + (2 * j + 1) * hy, hx, hy));
+  let best = queue.reduce((a, b) => b.d > a.d ? b : a);
+  const enough = Math.max(box[2] - box[0], box[3] - box[1]) / 200;
+  while (queue.length) {
+    queue.sort((a, b) => a.most - b.most);
+    const c = queue.pop();
+    if (c.most <= best.d + enough) break;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const half = cell(c.x + sx * c.hx / 2, c.y + sy * c.hy / 2, c.hx / 2, c.hy / 2);
+      if (half.d > best.d) best = half;
+      queue.push(half);
+    }
+  }
+  if (given && distance(given[0] * 1e6, given[1] * 1e6) >= 0.1 * best.d) return given;
+  return [best.x / 1e6, best.y / 1e6];
+}
+
+const STEP = 0.002;
+const SNAP = 0.05;           // furthest a line's end is moved to meet the outline, in degrees
+const REACH = 0.25;          // furthest it is carried on to meet it, where the two sources differ more
+
+// Region lines and names from the source, before simplifying, and the points the
+// country outlines of near.json must keep so that the lines meet them.
+function gatherRegions(states, labels, countries) {
+  // the source has a label point for every part of a unit that is in pieces
+  const labelAt = new Map();
+  for (const { properties: p, geometry } of labels) {
+    if (!labelAt.has(p.adm1_code)) labelAt.set(p.adm1_code, []);
+    labelAt.get(p.adm1_code).push(geometry.coordinates);
+  }
+  const units = states.filter(f => WITH_REGIONS.includes(f.properties.adm0_a3)).map(({ properties: p, geometry }) => {
+    const code = p.adm0_a3;
+    const larger = DISSOLVE[code]?.(p);
+    if (DISSOLVE[code] && !larger) throw new Error(`regions: no larger region for ${code} ${p.name}`);
+    return {
+      p, code, larger, key: `${code}|${larger ?? `${p.name}|${p.type_en}`}`,
+      polygons: polygons(geometry),
+    };
+  });
+
+  const parts = units.flatMap((u, i) => u.polygons.flat().map(points => ({ owner: i, points })));
+  const outline = new Set();
+  let lines = [];
+  for (const { points, owners } of topology(parts)) {
+    const [a, b] = owners.map(i => units[i]);
+    if (!b || a.code !== b.code) {
+      for (const p of points) outline.add(String(p));
+    } else if (owners.length === 2 && a.key !== b.key && !points.every(p => p[0] === SEAM)) {
+      lines.push({ code: a.code, points });
+    }
+  }
+
+  // joins the pieces that meet nowhere but each other, away from the outline
+  const ends = new Map();
+  const at = (line, end) => `${line.code} ${end ? line.points[line.points.length - 1] : line.points[0]}`;
+  const note = (line, end) => {
+    const key = at(line, end);
+    if (!ends.has(key)) ends.set(key, []);
+    ends.get(key).push(line);
+  };
+  for (const line of lines) { note(line, 0); note(line, 1); }
+  for (const [key, list] of ends) {
+    if (list.length !== 2 || list[0] === list[1] || outline.has(key.slice(4))) continue;
+    const [a, b] = list;
+    const node = key.slice(4);
+    const head = String(a.points[a.points.length - 1]) === node ? a.points : [...a.points].reverse();
+    const tail = String(b.points[0]) === node ? b.points : [...b.points].reverse();
+    a.points = [...head, ...tail.slice(1)];
+    b.gone = true;
+    for (const end of [0, 1]) {
+      const other = ends.get(at(a, end));
+      if (other?.includes(b)) other[other.indexOf(b)] = a;
+    }
+  }
+  lines = lines.filter(line => !line.gone);
+
+  // ends on the outline move to the nearest point of the country outline used by near.json
+  const corners = new Map();
+  for (const { properties: p, geometry } of countries) {
+    if (!corners.has(p.ADM0_A3)) corners.set(p.ADM0_A3, new Map());
+    const cells = corners.get(p.ADM0_A3);
+    for (const q of polygons(geometry).flat(2)) {
+      const key = `${Math.floor(q[0] / 1e5)},${Math.floor(q[1] / 1e5)}`;
+      if (!cells.has(key)) cells.set(key, []);
+      cells.get(key).push(q);
+    }
+  }
+  const pins = new Set();
+  const snap = { exact: 0, moved: 0, carried: 0, far: [] };
+  for (const line of lines) {
+    line.onOutline = [];
+    for (const end of [0, 1]) {
+      const p = line.points[end ? line.points.length - 1 : 0];
+      if (!outline.has(String(p))) continue;
+      const k = Math.cos(p[1] / 1e6 * RAD);
+      let best = null, far = Infinity;
+      for (let i = -5; i <= 5; i++) {
+        for (let j = -3; j <= 3; j++) {
+          for (const q of corners.get(line.code)?.get(`${Math.floor(p[0] / 1e5) + i},${Math.floor(p[1] / 1e5) + j}`) ?? []) {
+            const d = Math.hypot((q[0] - p[0]) * k, q[1] - p[1]) / 1e6;
+            if (d < far) { far = d; best = q; }
+          }
+        }
+      }
+      if (far > REACH) { snap.far.push(`${line.code} ${p[0] / 1e6},${p[1] / 1e6}`); continue; }
+      if (process.env.ENDS && far > 0) console.error(JSON.stringify([line.code, p[0] / 1e6, p[1] / 1e6, best[0] / 1e6, best[1] / 1e6, far]));
+      line.points = [...line.points];
+      if (far > SNAP) {
+        snap.carried++;
+        if (end) line.points.push(best); else line.points.unshift(best);
+      } else {
+        if (far === 0) snap.exact++; else snap.moved++;
+        line.points[end ? line.points.length - 1 : 0] = best;
+      }
+      const key = String(toGrid([best], STEP)[0]);
+      pins.add(key);
+      line.onOutline.push(key);
+    }
+  }
+  console.log(`region line ends on the outline: ${snap.exact} exact, ${snap.moved} moved to it, ${snap.carried} carried on to it, ${snap.far.length} further than ${REACH} degrees`);
+  if (snap.far.length) console.log(`  ${snap.far.join('; ')}`);
+  return { units, lines, pins, labelAt };
+}
+
+function writeRegions({ units, lines, labelAt }, { land, vertices }, european) {
+  const arcs = [], of = [];
+  const unnamedList = [], placed = [];
+  let lost = 0, total = 0;
+  const country = new Map(land.map(l => [l.a, l.n]));
+  for (const code of WITH_REGIONS) {
+    if (!country.has(code)) throw new Error(`regions: ${code} is not in near.json`);
+    const l = [];
+    for (const line of lines.filter(x => x.code === code)) {
+      // an island too small for near.json takes its lines with it
+      if (line.onOutline.some(key => !vertices.has(key))) { lost++; continue; }
+      const points = thin(toGrid(line.points, STEP), STEP, ([x, y]) => code === 'USA' ? 0.03 :
+        Math.min(0.06, nearTolerance(x * STEP, y * STEP, false), floor(x * STEP, y * STEP, code, european, false)));
+      if (points.length === 2 && String(points[0]) === String(points[1])) continue;
+      l.push(arcs.length);
+      arcs.push(encode(densify(points, STEP)));
+    }
+    const regions = new Map();
+    for (const u of units.filter(x => x.code === code)) {
+      if (unnamed(u.p)) { unnamedList.push(`${code} ${u.p.name}`); continue; }
+      if (!regions.has(u.key)) regions.set(u.key, []);
+      regions.get(u.key).push(u);
+    }
+    const r = [...regions.values()].map(list => {
+      const [u] = list;
+      const size = list.reduce((sum, x) => sum + x.polygons.reduce((s, [outer, ...holes]) =>
+        s + (outer ? area(outer) - holes.reduce((h, ring) => h + area(ring), 0) : 0), 0), 0);
+      let name = u.larger ? RENAME[code]?.[u.larger] ?? u.larger :
+        RENAME[code]?.[u.p.name] ?? RENAME[code]?.[u.p.name_en] ?? plainName(u.p.name_en || u.p.name || '');
+      // American maps print Japanese names without the long marks
+      if (code === 'JPN') name = name.normalize('NFD').replace(/\u0304/g, '').normalize('NFC');
+      if (!name) return null;
+      const rings = list.flatMap(x => x.polygons.flat());
+      // the source's own point on the largest part, else the widest point inside it
+      let at = null;
+      if (!u.larger && list.length === 1) {
+        const main = u.polygons.reduce((a, b) => area(b[0]) > area(a[0]) ? b : a);
+        at = (labelAt.get(u.p.adm1_code) ?? []).map(([x, y]) => [x < CUT ? x + 360 : x, y])
+          .find(([x, y]) => insideAll(x * 1e6, y * 1e6, main));
+      }
+      const chosen = widestPoint(u.larger || list.length > 1 ? outlineOf(rings) : rings, at);
+      if (!u.larger && list.length === 1 && chosen !== at) placed.push(`${code} ${name}`);
+      at = chosen;
+      return { size, row: [name, Math.round(at[0] * 100) / 100, Math.round(at[1] * 100) / 100, Math.max(0.01, Math.round(Math.sqrt(size) * 100) / 100)] };
+    }).filter(Boolean).sort((a, b) => b.size - a.size)
+      // a city that is its own region beside one of the same name: the city's label says it
+      .filter((x, i, all) => all.findIndex(y => y.row[0] === x.row[0]) === i);
+    const sizes = r.map(x => x.size).sort((a, b) => a - b);
+    const median = (sizes[(sizes.length - 1) >> 1] + sizes[sizes.length >> 1]) / 2;
+    total += r.length;
+    of.push({ c: country.get(code), w: Math.round(Math.sqrt(median) * 100) / 100, l, r: r.map(x => x.row) });
+  }
+  of.sort((a, b) => a.c.localeCompare(b.c, 'en'));
+  const list = items => items.map(i => JSON.stringify(i)).join(',\n');
+  save('regions', `{"step":${STEP},\n"arcs":[\n${list(arcs)}],\n"of":[\n${list(of)}]}\n`,
+    `${of.length} countries, ${arcs.length} lines, ${total} region names`);
+  if (lost) console.log(`  ${lost} lines left out with islands too small to draw`);
+  console.log(`  not named: ${unnamedList.join(', ')}`);
+  console.log(`  source label point missing or near an edge, placed by the tool: ${placed.join(', ') || 'none'}`);
+}
+
+// ---------- cities and places ----------
+
+const EVERYTHING = 'CHE DEU AUT LIE JPN GBR FRA ITA NLD BEL DNK'.split(' ');
+const PLACE_ZOOM = 6.1;      // the rest of the world goes this far
+const CITY_COUNT = 150;
+// Capitals of the G20 and cities anybody would look for, whatever their zoom in the source.
+const WANTED = ('Buenos Aires,Canberra,Brasília,Ottawa,Beijing,Paris,Berlin,New Delhi,Jakarta,Rome,Tokyo,Mexico City,Moscow,' +
+  'Riyadh,Pretoria,Seoul,Ankara,London,Washington,Brussels,Addis Ababa,Cairo,Lagos,Nairobi,Johannesburg,Cape Town,' +
+  'New York,Los Angeles,Chicago,San Francisco,Boston,Miami,Toronto,Montreal,Vancouver,São Paulo,Rio de Janeiro,Lima,' +
+  'Bogota,Santiago,Madrid,Barcelona,Lisbon,Dublin,Amsterdam,Copenhagen,Oslo,Stockholm,Helsinki,Warsaw,Prague,Vienna,' +
+  'Budapest,Athens,Istanbul,Kyiv,Zurich,Geneva,Munich,Milan,Frankfurt,Hamburg,Dubai,Mecca,Jerusalem,Tehran,Baghdad,' +
+  'Mumbai,Delhi,Kolkata,Bengaluru,Chennai,Karachi,Dhaka,Bangkok,Singapore,Kuala Lumpur,Hong Kong,Shanghai,Shenzhen,' +
+  'Guangzhou,Manila,Ho Chi Minh City,Hanoi,Taipei,Osaka,Sydney,Melbourne,Auckland,Honolulu,Havana,Caracas,Casablanca,' +
+  'Algiers,Accra,Kinshasa,Dar es Salaam,Luanda,Dakar').split(',');
+// Far-off stations and settlements the source shows early because nothing is near them.
+const OUTPOSTS = /Station|Base$|^(Prudhoe Bay|Naujaat|Tiksi|Nome|Churchill|Prince Rupert|Valdivia|Magadan|Hotan|Surgut|Port Vila|Qiqihar|Baotou|Trujillo|Punta Arenas|Antofagasta|Fairbanks|Juneau|Whitehorse|Yellowknife|Tromsø|Cayenne|Darwin|Murmansk)$/;
+// Where neither of the source's two names is the usual English one.
+const SPELL = table('Zürich=Zurich;Sankt Gallen=St. Gallen;Luzern=Lucerne;Genève=Geneva;Köln=Cologne;München=Munich;' +
+  'Kraków=Krakow;Nur-Sultan=Astana;Makkah=Mecca;Xian=Xi\'an;Ürümqi=Urumqi;Shenyeng=Shenyang;Bogota=Bogotá;' +
+  'Washington,  D.C.=Washington;Washington, D.C.=Washington;New York City=New York;St.  Petersburg=St. Petersburg;Saint Petersburg=St. Petersburg');
+
+const bare = name => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/^biel\/bienne$/, 'biel');
+const km = (a, b) => 111.2 * Math.hypot((a.lon - b.lon) * Math.cos((a.lat + b.lat) / 2 * RAD), a.lat - b.lat);
+
+function cityName({ NAME, NAME_EN, ADM0_A3 }) {
+  const english = NAME_EN && !/[,(]|Municipality|District|Prefecture/.test(NAME_EN) &&
+    !(NAME_EN === `${NAME} City` && !/^(Mexico|Kuwait|Panama|Guatemala)$/.test(NAME)) ? NAME_EN : NAME;
+  const name = SPELL[english] ?? SPELL[NAME] ?? english;
+  // American maps print Japanese names without the long marks
+  return ADM0_A3 === 'JPN' ? name.normalize('NFD').replace(/\u0304/g, '').normalize('NFC') : name;
+}
+
+function writePlaces() {
+  const hq = JSON.parse(readFileSync(join(output, '../data/brands.json'), 'utf8')).hq;
+  const offices = Object.values(hq).filter(o => o && o.city);
+  const all = read('ne_10m_populated_places').map(({ properties: p, geometry }) => ({
+    name: cityName(p), ne: p, lon: geometry.coordinates[0], lat: geometry.coordinates[1],
+    zoom: p.MIN_ZOOM, capital: p.ADM0CAP === 1 ? 1 : 0,
+  })).filter(c => c.ne.ADM0_A3 !== 'ATA');
+  all.sort((a, b) => a.zoom - b.zoom || a.ne.SCALERANK - b.ne.SCALERANK || b.ne.POP_MAX - a.ne.POP_MAX || a.name.localeCompare(b.name, 'en'));
+
+  // the spelling of data/brands.json, for the same city
+  const matched = new Set();
+  for (const office of offices) {
+    const there = { lon: office.lon, lat: office.lat };
+    for (const c of all) {
+      if ([c.name, c.ne.NAME, c.ne.NAME_EN].some(n => n && bare(n) === bare(office.city)) && km(c, there) < 20) {
+        c.name = office.city;
+        matched.add(office.city);
+      }
+    }
+  }
+
+  const kept = [];
+  for (const c of all) if (!kept.some(k => k.name === c.name && km(k, c) < 10)) kept.push(c);
+
+  const chosen = new Set();
+  for (const name of WANTED) {
+    // the most important place of that name
+    const found = kept.find(c => bare(c.name) === bare(name));
+    if (!found) throw new Error(`cities: ${name} is not in the source`);
+    chosen.add(found);
+  }
+  for (const c of kept) {
+    if (chosen.size >= CITY_COUNT) break;
+    if (!OUTPOSTS.test(c.ne.NAME)) chosen.add(c);
+  }
+  const cities = kept.filter(c => chosen.has(c));
+  const places = kept.filter(c => !chosen.has(c) && (c.zoom <= PLACE_ZOOM || EVERYTHING.includes(c.ne.ADM0_A3)));
+  for (const [file, list, fine] of [['cities', cities, 100], ['places', places, 1000]]) {
+    const rows = list.map(c => {
+      const lon = c.lon < CUT ? c.lon + 360 : c.lon;
+      return JSON.stringify([c.name, Math.round(lon * fine) / fine, Math.round(c.lat * fine) / fine, Math.round(c.zoom * 10) / 10, c.capital]);
+    });
+    save(file, `{"cities":[\n${rows.join(',\n')}]}\n`, `${rows.length} places`);
+  }
+  console.log(`cities of data/brands.json not in the source: ${[...new Set(offices.map(o => o.city))].filter(n => !matched.has(n)).join(', ')}`);
 }
 
 mkdirSync(output, { recursive: true });
@@ -624,12 +1049,13 @@ const swissLakes = read('ne_10m_lakes_europe').filter(({ geometry }) => geometry
   polygons(geometry).some(([outer]) => outer.some(q => inBox(q[0] / 1e6, q[1] / 1e6, SWISS)) &&
     !known.some(other => insidePolygon(...centre(outer).map(v => v * 1e6), other))));
 
-build('near', {
+const regions = gatherRegions(read('ne_10m_admin_1_states_provinces'), read('ne_10m_admin_1_label_points'), countries10);
+
+const near = build('near', {
   countries: countries10,
   method: thin,
   lakes: [...lakes10, ...swissLakes],
-  states: read('ne_10m_admin_1_states_provinces').filter(({ properties: p }) =>
-    ['CHE', 'DEU', 'JPN', 'USA'].includes(p.adm0_a3) && !['US-AK', 'US-HI'].includes(p.iso_3166_2)),
+  pins: regions.pins,
   step: 0.002,
   tolerance: (x, y, arc) => Math.min(nearTolerance(x, y, arc.owners.length === 1),
     ...arc.owners.map(owner => floor(x, y, owner, european, arc.owners.length === 1))),
@@ -638,3 +1064,6 @@ build('near', {
   lakeWanted: (p, ring) =>
     ring.some(q => inBox(q[0] / 1e6, q[1] / 1e6, SWISS)) || /\bbiwa\b/i.test(p.name ?? '') || area(ring) > 0.1,
 });
+
+writeRegions(regions, near, european);
+writePlaces();
