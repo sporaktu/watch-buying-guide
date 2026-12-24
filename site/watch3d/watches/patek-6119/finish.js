@@ -11,13 +11,13 @@ export const LOOKS = {
   rose: {
     gold: 0xf0ba8a, goldDeep: 0xb47c55,                    // 18 ct 5N rose gold; goldDeep is the floor of an engraving
     dial: 0xd3cfcb, ink: 0x15110f, ring: 0xe0a878,         // silvery grained (232,223,215); black print; the ring round the seconds dial
-    leather: 0x431a10, leatherLight: 0x642c1b, crease: 0xa06a45, thread: 0x6a3a20, lining: 0x927a6d,   // shiny chocolate brown
+    leather: 0x431a10, leatherLight: 0x642c1b, crease: 0xa06a45, thread: 0x5c4233, lining: 0x867065,   // shiny chocolate brown
     dialName: 'silvery grained',
   },
   white: {
     gold: 0xd9d7d4, goldDeep: 0x8c8a88,                    // 18 ct white gold, a touch warmer than steel
     dial: 0x3a3738, ink: 0xe9e7e6, ring: 0xb9b6b4,         // charcoal, vertical satin (58,53,55); white print
-    leather: 0x141212, leatherLight: 0x3a3637, crease: 0x0a0909, thread: 0x121011, lining: 0xc2a389,   // shiny black; the lining is tan
+    leather: 0x141212, leatherLight: 0x3a3637, crease: 0x0a0909, thread: 0x121011, lining: 0xae927b,   // shiny black; the lining is tan
     dialName: 'charcoal satin',
   },
 };

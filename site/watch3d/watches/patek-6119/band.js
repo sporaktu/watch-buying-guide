@@ -28,7 +28,7 @@ const STRAP = {
   pivotR: 0.7, foldR: 1.45, // [E]
   slot: 0.87, slotBack: 1.35,  // [E]
   gap: 0.08,
-  frame0: 9.6, frame1: 13.6,   // [E] the buckle's front bar begins and ends this far on from P
+  frame0: 11.3, frame1: 16.2,  // [R] the buckle's front bar begins and ends this far on from P (buckle.js)
   holes: [61.8, 67.8, 73.8, 79.8, 85.8, 91.8], holeR: 0.75, inUse: 3, holeAt: 8.2,   // [E]
   loops: [9.4, 17.6], loopW: 4.2, loopT: 1.5,    // [E]
 };

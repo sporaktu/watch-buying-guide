@@ -326,7 +326,7 @@ export async function buildStrap({ M, F, S, report }) {
           { vec3 dp1 = dFdx( vViewPosition ), dp2 = dFdy( vViewPosition ); vec2 d1 = dFdx( vFine ), d2 = dFdy( vFine );      // the hide's own axes on the skin of the strap
             vec3 q1 = cross( dp2, normal ), q2 = cross( normal, dp1 ), along = q1 * d1.x + q2 * d2.x, across = q1 * d1.y + q2 * d2.y; float turn = dot( dp1, q1 ) < 0.0 ? -1.0 : 1.0;
             along *= turn; across *= turn; normal = normalize( normal + normalize( along + 1e-9 ) * press.x + normalize( across + 1e-9 ) * press.y ); }`)
-        .replace('#include <opaque_fragment>', scattered('keep', studio, box));
+        .replace('#include <opaque_fragment>', `outgoingLight *= mix( 1.0, keep, 0.8 );\n${scattered('keep', studio, box)}`);
     };
     m.customProgramCacheKey = () => `6119 ${name}`;
     own.push(m); return m;
