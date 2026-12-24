@@ -47,7 +47,7 @@ const record = (o) => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k
 
 // ---- The files the service worker keeps for each deploy (see site/sw.js). Photos, the 3D watches and the stills are
 // left out: they are kept as they are used.
-function shellFiles(PAGES, bad) {
+function shellFiles(PAGES, MOVED, bad) {
   const site = path.join(repo, 'site');
   const under = (d, test) => readdirSync(path.join(site, d), { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && test(e.name))
@@ -68,6 +68,9 @@ function shellFiles(PAGES, bad) {
   const [, own] = /^const OWN = \[([^\]]*)\];/m.exec(readFileSync(path.join(site, 'sw.js'), 'utf8')) || [];
   const want = PAGES.map((p) => `'${p.path}'`).join(', ');
   if (own !== want) bad(`sw.js: OWN should be [${want}], the pages of js/pages.js`);
+  const [, gone] = /^const MOVED = \{([^}]*)\};/m.exec(readFileSync(path.join(site, 'sw.js'), 'utf8')) || [];
+  const wantGone = Object.entries(MOVED).map(([from, id]) => `'${from}': '${PAGES.find((p) => p.id === id).path}'`).join(', ');
+  if (gone !== wantGone) bad(`sw.js: MOVED should be {${wantGone}}, as js/pages.js has it`);
   // Everything the pages themselves ask for must be in the list, or a page would open offline without it.
   for (const page of pages) {
     const html = readFileSync(path.join(site, page), 'utf8');
@@ -244,7 +247,7 @@ export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
   const D = Object.fromEntries(SOURCES.map((n) => [n, JSON.parse(text[n])]));
   const mod = (f) => import(pathToFileURL(path.join(repo, 'site', 'js', ...f.split('/'))).href);
-  const [{ LAB }, { tagPick }, { PAGES, pathOf }, { SITE_URL, SITE_NAME, REPO_URL }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js'), mod('site.js')]);
+  const [{ LAB }, { tagPick }, { PAGES, MOVED, pathOf }, { SITE_URL, SITE_NAME, REPO_URL }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js'), mod('site.js')]);
   const problems = [];
   const bad = (msg) => problems.push(msg);
 
@@ -306,7 +309,7 @@ export async function build({ check = false } = {}) {
   await checkFamilies(bad);
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
-  const shell = shellFiles(PAGES, bad);
+  const shell = shellFiles(PAGES, MOVED, bad);
 
   if (problems.length) {
     for (const p of problems) console.error(p);

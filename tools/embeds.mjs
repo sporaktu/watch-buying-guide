@@ -30,7 +30,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
-import { PAGES } from '../site/js/pages.js';   // the site's own list
+import { PAGES, MOVED } from '../site/js/pages.js';   // the site's own list
 import { SITE_URL, SITE_NAME, REPO_URL } from '../site/js/site.js';   // the one setting for the site's address
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -224,7 +224,7 @@ const CARD_LINES = {
     line: "What makes a good one, where to buy it, safest first, and the words you'll see." },
   picks: { title: 'Standout picks', big: 'standout picks', alt: 'Photos of four of the picks: a Formex, a Farer, a Tissot and a Stowa',
     line: "Well-made mechanical watches: what's inside, what they cost, and where to buy each one." },
-  lab: { title: 'Try them out', big: 'try them out', alt: 'A working model of a slide-rule bezel',
+  lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a slide-rule bezel',
     line: 'Working models of a slide rule, a tachymeter, a flyback and more. Turn the rings and press the buttons.' },
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
     line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
@@ -264,6 +264,41 @@ function notFoundPageHtml() {
 `;
 }
 
+// The page left at an address a page has moved from (MOVED, site/js/pages.js). go.js sends the reader on with the query and the
+// part after the #, which a plain refresh would drop; the refresh is for a browser without scripts.
+function movedPageHtml(id) {
+  const { path: to, title } = PAGES.find((p) => p.id === id), c = CARD_LINES[id];
+  return `<!doctype html>
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)} — ${esc(SITE_NAME)}</title>
+<meta name="description" content="${esc(c.line)}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="version" content="dev">
+<meta name="robots" content="noindex">
+<meta name="moved-to" content="${esc(to)}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<!-- og:start -->
+${ogTags({ title: c.title, description: c.line, url: SITE_URL + to, imageRel: pageCard(id), imageAlt: c.alt, themeColor: '#24408e' })}
+<!-- og:end -->
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script src="../go.js"></script>
+<noscript><meta http-equiv="refresh" content="0; url=../${esc(to)}"></noscript>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<main><div class="sec-head page-head"><h1>${esc(title)}</h1><p>This page has a new address: <a href="../${esc(to)}">${esc(title)}</a>.</p></div></main>
+</div>
+</body>
+</html>
+`;
+}
+
 function buildPages(data) {
   const { watches, brands } = data;
   const files = new Map(); // relative to SITE -> html string
@@ -289,6 +324,7 @@ function buildPages(data) {
   const indexNext = own('home'), brandsPage = own('brands');
   for (const id of ['guide', 'picks', 'lab', 'benchmarks']) own(id);
   files.set('404.html', notFoundPageHtml());
+  for (const [from, id] of Object.entries(MOVED)) files.set(from + 'index.html', movedPageHtml(id));
 
   // The Brand map and each brand's page are brands/index.html again, with the notes on the ratings after the list, so the map
   // comes first. js/sections.js draws the map alone, the list alone or both, by data-page.
@@ -982,7 +1018,7 @@ run(async () => {
         brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
         // The working model as its page draws it
         lab: async () => {
-          await page.goto(`${baseUrl}try-them-out/`);
+          await page.goto(`${baseUrl}common-complications/`);
           const box = await page.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('#labStage svg'); i++) await new Promise(r => setTimeout(r, 50));
             await document.fonts.ready; await new Promise(r => setTimeout(r, 3000));   // the ring turns to its first sum
             const s = document.querySelector('#labStage svg'); s.scrollIntoView(); const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
@@ -1004,8 +1040,8 @@ run(async () => {
           li{flex:1;display:flex;align-items:center;gap:30px;padding:0 40px;font-size:38px;line-height:1.15} li+li{border-top:2px solid #18181a} li b{font-weight:300;font-size:150px;line-height:1;color:#24408e;width:90px}
           div{position:absolute;left:64px;top:64px;bottom:64px;width:470px;display:flex;flex-direction:column;border-top:6px solid #18181a;padding-top:22px;box-sizing:border-box}
           div b{font-weight:500;font-size:26px;color:#24408e} h1{font-weight:300;font-size:100px;line-height:.9;letter-spacing:-.045em;margin:auto 0 24px -5px}
-          p{font-size:29px;line-height:1.3;margin:0}
-        </style></head><body>${await PICTURE[id]()}<div><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
+          p{font-size:29px;line-height:1.3;margin:0} .long h1{font-size:78px}
+        </style></head><body>${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
         await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
         await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
         const shot = await page.send('Page.captureScreenshot', { format: 'png' });

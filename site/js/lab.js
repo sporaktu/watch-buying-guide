@@ -1,6 +1,6 @@
 // Working models of the trickier functions: a slide rule, the two stopwatch scales, a flyback, a second time zone and
 // timing bezels. Hand-drawn SVG with no library. It reads nothing from the brand list or the picks; the cards only
-// link to it, as /try-them-out/#lab-<model> or #lab-<model>-<mode>.
+// link to it, as /common-complications/#lab-<model> or #lab-<model>-<mode>.
 import { LAB } from './data/labs.js';
 
 export function init() {

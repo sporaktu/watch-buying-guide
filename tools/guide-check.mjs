@@ -32,7 +32,7 @@ const row = (name) => `[...document.querySelectorAll('#rows .row .n')].find(n =>
 const OLD = [
   ['#guide', 'how-to-buy/', seen(el('h1'))],
   ['#picks', 'picks/', `${seen(el('h1'))} && document.querySelectorAll('#picks .card').length > 0`],
-  ['#lab', 'try-them-out/', `${seen(el('h1'))} && !!${el('#labStage svg')}`],
+  ['#lab', 'common-complications/', `${seen(el('h1'))} && !!${el('#labStage svg')}`],
   ['#index', 'brands/', `${seen(el('h1'))} && document.querySelectorAll('#rows .row[data-b]').length > 0`],
   ['#map', 'map/', `${seen(el('h1'))} && !!${el('#mapPlot svg')}`],
   ['#brands', 'brands/#rows', seen(el('#rows'))],
@@ -53,8 +53,12 @@ const OLD = [
   ['#index?q=seiko', 'brands/?q=seiko', `${el('#q')}.value === 'seiko' && ${seen(row('Seiko'))}`],
   ['#index?brand=tudor', 'brand/tudor/', seen(row('Tudor'))],
   ['#index?show=all&brand=invicta', 'brand/invicta/?show=all', seen(row('Invicta')), { rest: 'brand/invicta/' }],
-  ...['sliderule', 'tachymeter', 'telemeter', 'stopwatch', 'gmt', 'bezel'].map((id) => [`#lab-${id}`, `try-them-out/#lab-${id}`, `${pressed('#labTabs')} === ${J(id)} && ${seen(el('#labStage'))}`]),
-  ['#lab-bezel-countdown', 'try-them-out/#lab-bezel-countdown', `${pressed('#labTabs')} === 'bezel' && ${seen(el('#labStage'))}`],
+  ...['sliderule', 'tachymeter', 'telemeter', 'stopwatch', 'gmt', 'bezel'].map((id) => [`#lab-${id}`, `common-complications/#lab-${id}`, `${pressed('#labTabs')} === ${J(id)} && ${seen(el('#labStage'))}`]),
+  ['#lab-bezel-countdown', 'common-complications/#lab-bezel-countdown', `${pressed('#labTabs')} === 'bezel' && ${seen(el('#labStage'))}`],
+  // The page's address before it was called Common complications (MOVED, js/pages.js): each opens the same model on the new page
+  ['try-them-out/', 'common-complications/', `${seen(el('h1'))} && !!${el('#labStage svg')}`],
+  ['try-them-out/#lab', 'common-complications/', seen(el('h1'))],
+  ...['sliderule', 'tachymeter', 'telemeter', 'stopwatch', 'gmt', 'bezel'].map((id) => [`try-them-out/#lab-${id}`, `common-complications/#lab-${id}`, `${pressed('#labTabs')} === ${J(id)} && ${seen(el('#labStage'))}`]),
   // The same addresses after a share page's, as Copy link and Back could leave them, and from the Benchmarks page
   ['map/#index?show=all', 'brands/?show=all', `${pressed('#show')} === 'all'`],
   ['brand/tudor/#index?page=2', 'brands/?page=2', `${at('#rowPager')}.startsWith('25–48 of')`],
@@ -80,7 +84,7 @@ const JUMPS = [
   ['Guide', 'buying as a gift', 'how-to-buy/', el('#buying-as-a-gift')],
   ['Pick', 'patria small second', 'picks/', card('Patria Small Second')],
   ['Pick', 'black bay pro opaline', 'picks/', card('Black Bay Pro')],
-  ['Working model', 'telemeter', 'try-them-out/', el('#labTabs [data-id="telemeter"][aria-pressed="true"]')],
+  ['Working model', 'telemeter', 'common-complications/', el('#labTabs [data-id="telemeter"][aria-pressed="true"]')],
   ['Brand', 'felipe pikullik', 'brand/felipe-pikullik/', row('Felipe Pikullik')],
   ['Brand', 'invicta', 'brand/invicta/', row('Invicta')],
   ['Model line', 'no.8 otsuka', 'brand/', `[...document.querySelectorAll('#rows details.models[open] li .mn')].find(n => n.textContent.startsWith('No.8'))`],
@@ -284,7 +288,7 @@ const PARTS = {
   async rest(t) {
     await t.open('picks/', `document.querySelector('#picks .card a[href*="#lab-"]')`);
     const to = await t.page.evaluate(`document.querySelector('#picks .card a[href*="#lab-"]').hash`);
-    await t.expect(`Try it ${to}`, `document.querySelector('#picks .card a[href*="#lab-"]').click()`, 'try-them-out/' + to, `${J(to)}.startsWith('#lab-' + ${pressed('#labTabs')}) && ${seen(el('#labStage'))}`);
+    await t.expect(`Try it ${to}`, `document.querySelector('#picks .card a[href*="#lab-"]').click()`, 'common-complications/' + to, `${J(to)}.startsWith('#lab-' + ${pressed('#labTabs')}) && ${seen(el('#labStage'))}`);
     // The bar's filters drive the list. On a wide window they join the bar once the first screen has scrolled away.
     await t.open('brands/', `document.querySelector('#rows .row[data-b]')`);
     await t.page.evaluate(`(document.getElementById('rows').scrollIntoView(), true)`);

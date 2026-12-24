@@ -410,7 +410,7 @@ async function main() {
       { name: 'map-filtered', from: 'map/?show=all', wantNav: `${rootBaseUrl}map/?show=all`, wantSettled: `${rootBaseUrl}map/?show=all`, kind: 'map' },
       { name: 'guide-hash', from: 'how-to-buy/#what-makes-a-good-one', wantNav: `${rootBaseUrl}how-to-buy/#what-makes-a-good-one`, wantSettled: `${rootBaseUrl}how-to-buy/#what-makes-a-good-one`, kind: 'guide' },
       { name: 'picks-filter', from: 'picks/?f=chrono', wantNav: `${rootBaseUrl}picks/?f=chrono`, wantSettled: `${rootBaseUrl}picks/?f=chrono`, kind: 'picks' },
-      { name: 'lab-hash', from: 'try-them-out/#lab-tachymeter', wantNav: `${rootBaseUrl}try-them-out/#lab-tachymeter`, wantSettled: `${rootBaseUrl}try-them-out/#lab-tachymeter`, kind: 'lab' },
+      { name: 'lab-hash', from: 'common-complications/#lab-tachymeter', wantNav: `${rootBaseUrl}common-complications/#lab-tachymeter`, wantSettled: `${rootBaseUrl}common-complications/#lab-tachymeter`, kind: 'lab' },
       { name: 'benchmarks-repo-link', from: 'benchmarks/?light=classic', wantNav: `${rootBaseUrl}benchmarks/?light=classic`, wantSettled: `${rootBaseUrl}benchmarks/?light=classic`, kind: 'benchmarks' },
       { name: 'legacy-hash-picks', from: '#picks?f=chrono', wantNav: `${rootBaseUrl}#picks?f=chrono`, wantSettled: `${rootBaseUrl}picks/?f=chrono`, kind: 'picks' },
       { name: '404-unknown-path', from: 'unknown/deep/path/?foo=bar#baz', wantNav: `${rootBaseUrl}unknown/deep/path/?foo=bar#baz`, wantSettled: `${rootBaseUrl}unknown/deep/path/?foo=bar#baz`, kind: '404' },

@@ -27,11 +27,16 @@
     if (document.title !== title) document.title = title;
   };
 
+  // A page that has moved: its old address opens the new one, with the rest of the address as it was (pages.js has the list, and
+  // tools/embeds.mjs writes the page left behind).
+  const moved = document.querySelector('meta[name="moved-to"]');
+  if (moved) { location.replace(BASE + moved.content + location.search + location.hash); return; }
+
   // The parts of the old page, by the page they are on now.
   const PARTS = {
     'how-to-buy/': ['guide'],
     'picks/': ['picks', 'pfilter', 'pickNote', 'pickGrid', 'stepHead', 'stepGrid', 'pickEmpty', 'pickPager'],
-    'try-them-out/': ['lab', 'labTabs', 'labStage', 'labSide'],
+    'common-complications/': ['lab', 'labTabs', 'labStage', 'labSide'],
     'brands/': ['index', 'brands', 'rows', 'tabs', 'q', 'country', 'show', 'sort', 'pmin', 'pmax', 'reset', 'count', 'rowPager'],
     'map/': ['map', 'mapView', 'mapCopy', 'mapToggle', 'mapBody', 'mapLegend', 'mapPlot', 'mapDesc', 'mapLive', 'mapDetail'],
   };
@@ -39,7 +44,7 @@
     const m = /^#([\w-]+)(?:\?(.*))?$/.exec(hash || '');
     if (!m) return '';
     const [, id, query] = m;
-    if (/^lab-/.test(id)) return 'try-them-out/' + '#' + id;
+    if (/^lab-/.test(id)) return 'common-complications/' + '#' + id;
     let page = Object.keys(PARTS).find(p => PARTS[p].includes(id));
     if (!page) return '';
     const q = new URLSearchParams(query || ''), brand = q.get('brand');
