@@ -187,7 +187,7 @@ const metal = (color, roughness, more = {}) => new THREE.MeshPhysicalMaterial({ 
  * small and bow over towards the stripe's own direction as t nears 1 [R], so they crowd together there; that bow is what makes a stripe run
  * from light to dark, and which end is light depends on where the lamp stands. `fixed` of the light keeps the measured tone whatever the angle.
  */
-export function striped(gold, { fixed = 0.15, floor = 0.08, lit = 0.5, keep = 0.2 } = {}) {
+export function striped(gold, { fixed = 0.12, floor = 0.13, lit = 0.47, keep = 0.2 } = {}) {
   const a = STRIPES.deg * DEG, base = 1 / Math.tan((STRIPES.scratch - STRIPES.deg) * DEG), bow = 1.8, arc = 1.25;      // [R] from 100 degrees to about 71 where a stripe ends, off the macros. The lines bow evenly (arc); the light takes the bend later (bow), as the measured tone does
   return drawnFinish(metal(TINT.rhodium, 0.42), 'striped', /* glsl */`
     const vec2 along = vec2( ${f(Math.cos(a))}, ${f(Math.sin(a))} ), over = vec2( - along.y, along.x ); const float w = ${f(STRIPES.pitch)};
@@ -196,8 +196,8 @@ export function striped(gold, { fixed = 0.15, floor = 0.08, lit = 0.5, keep = 0.
     float t2 = t * t, bend = ${f(base)} + ${f(bow)} * pow( on, 4.5 ), run = ${f(base)} + ${f(arc)} * t2, near = 1.0 / sqrt( 1.0 + run * run );
     vec2 way = normalize( over + along * bend );
     float q = dot( vMv.xy, along ) - w * ( ${f(base)} * t + ${f(arc / 3)} * t2 * t ) + mvHash( k ) * 17.0, l = t * w * 1.5;     // q: which scratch, l: how far along it
-    vec2 g = mvScratch( q, l + k * 7.0, 0.19, 5.0, 0.19 * near, mvPx ) * 0.5 + mvScratch( q + 31.0, l + 3.0 + k * 5.0, 0.067, 3.6, 0.067 * near, mvPx ) * 0.95
-           + mvScratch( q + 57.0, l + k * 3.0, 0.029, 2.6, 0.029 * near, mvPx ) * 0.95 + mvScratch( q + 83.0, l, 0.013, 1.6, 0.013 * near, mvPx ) * 0.95;
+    vec2 g = mvScratch( q, l + k * 7.0, 0.19, 5.0, 0.19 * near, mvPx ) * 0.13 + mvScratch( q + 31.0, l + 3.0 + k * 5.0, 0.067, 3.6, 0.067 * near, mvPx ) * 0.7
+           + mvScratch( q + 57.0, l + k * 3.0, 0.029, 2.6, 0.029 * near, mvPx ) * 1.15 + mvScratch( q + 83.0, l, 0.013, 1.6, 0.013 * near, mvPx ) * 1.1;
     float cuts = mvCut( q + 11.0, l, 0.12, 4.6, 0.12 * near, 0.013, mvPx ) + 0.8 * mvCut( q + 5.0, l + 9.0, 0.06, 3.1, 0.06 * near, 0.009, mvPx );
     float tone = 1.0 - pow( on, 5.0 );
     float light = mvLit( h, way, g.y * 0.05, 0.14 );
@@ -241,7 +241,7 @@ export function spotted(shade, { keep = 0.14, over = 0.68 } = {}) {
     float all = 1e-3; for ( int i = 0; i < ${LAMPS.length}; i ++ ) all += h[ i ].w;
     float light = mix( 0.5, mvLit( h, way, g.y * 0.04 + ( seed - 0.5 ) * 0.1, 0.2 ) / all, far * smoothstep( 0.0, 0.3, r ) );
     float lip = turned > 0.5 ? 0.0 : far * smoothstep( R - max( 1.5 * mvPx, 0.03 ), R, r );                        // the outline of the spot on top
-    vec2 open = mvOpen( vMv.xy ); float sky = mix( mix( open.r, 1.0, 0.25 ), mix( open.g, 1.0, 0.5 ), vMa.w );
+    vec2 open = mvOpen( vMv.xy ); float sky = mix( mix( open.r, 1.0, 0.1 ), mix( open.g, 1.0, 0.24 ), vMa.w );
     mvGlow = vec3( 0.96, 0.94, 0.925 ) * ( mix( 0.1, 0.24, turned ) + 0.05 * seed + mix( 0.58, 0.36, turned ) * light ) * ( 1.0 + 0.4 * g.x ) * ( 1.0 - 0.34 * lip ) * sky;
     mvGrad = out_ * g.y * 0.025; mvKeep = ${f(keep)} * sky;`, { pars: shade.glsl, uniforms: { uShade: { value: shade.map } } });
 }
@@ -250,14 +250,14 @@ export function spotted(shade, { keep = 0.14, over = 0.68 } = {}) {
  * Mirror polish on a rounded edge. A bevel a fifth of a millimetre wide mirrors half the room, so a line of light runs along every curve with
  * dark beside it; the studio's panels leave gaps in that line, so a large window above the watch and a strip below it are drawn into the mirror.
  */
-export function polish({ keep = 0.6, bright = 0.9 } = {}) {
+export function polish({ keep = 0.45, bright = 1.0 } = {}) {
   return drawnFinish(metal(TINT.rhodium, 0.07), 'polish', '', { late: /* glsl */`
     vec3 mirror = reflect( - normalize( vViewPosition ), normal ); float z = mirror.z, side = dot( mirror.xy / max( length( mirror.xy ), 0.05 ), vec2( -0.42, 0.907 ) );
-    float blur = 0.6 * fwidth( z ), window = smoothstep( -0.22 - blur, -0.02 + blur, z ) * ( 1.0 - smoothstep( 0.62 - blur, 0.86 + blur, z ) ) * mix( 0.42, 1.0, smoothstep( -0.75, 0.55, side ) );
+    float blur = 0.6 * fwidth( z ), window = smoothstep( -0.12 - blur, 0.06 + blur, z ) * ( 1.0 - smoothstep( 0.46 - blur, 0.66 + blur, z ) ) * mix( 0.42, 1.0, smoothstep( -0.75, 0.55, side ) );
     float strip = smoothstep( -0.72, -0.66, z ) * ( 1.0 - smoothstep( -0.56, -0.48, z ) ) * 0.4;
-    mvKeep = ${f(keep)}; mvGlow = ${v3(TINT.rhodium)} * ( 0.075 + ${f(bright)} * window + strip + 0.16 * smoothstep( 0.86, 1.0, z ) );
+    mvKeep = ${f(keep)}; mvGlow = ${v3(TINT.rhodium)} * ( 0.06 + ${f(bright)} * window + strip + 0.16 * smoothstep( 0.86, 1.0, z ) );
     // from afar the whole bevel is a pixel or two wide: its average then, or the line of light breaks into dots
-    float thin = smoothstep( 0.25, 0.8, length( fwidth( normal ) ) ); mvKeep *= 1.0 - 0.7 * thin; mvGlow = mix( mvGlow, ${v3(TINT.rhodium)} * mix( 0.3, 0.72, smoothstep( -0.8, 0.6, side ) ), thin );` });
+    float thin = smoothstep( 0.25, 0.8, length( fwidth( normal ) ) ); mvKeep *= 1.0 - 0.7 * thin; mvGlow = mix( mvGlow, ${v3(TINT.rhodium)} * mix( 0.24, 0.68, smoothstep( -0.8, 0.6, side ) ), thin );` });
 }
 
 /** Walls: fine upright marks, darker the deeper they stand. */
