@@ -118,3 +118,4 @@
   .lab-side{padding:18px 16px 22px}
 }
 @media (max-width:480px){.lab-jump ol{grid-template-columns:1fr 1fr}.lab-jump a{font-size:15px;gap:6px;padding-right:6px}.lab-has li{padding:8px 0}.lab-has summary{padding:10px 0}.lab-scene text.l-n{font-size:17px}.lab-scene .l-small{font-size:15px!important}.l-city text.l-s{font-size:13.5px}.lab-stage{padding:12px 8px 16px}.lab-btns button{padding:11px 11px}}
+.dock-secs{max-width:53%}   /* the bar along the bottom of a phone, wide enough for this page's name */
