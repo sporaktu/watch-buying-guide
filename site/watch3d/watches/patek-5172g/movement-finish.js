@@ -54,15 +54,15 @@ export function makeCalibre(M) {
   const grains = new Map(), once = (k, make) => { if (!grains.has(k)) grains.set(k, make()); return grains.get(k); };
   S.steel = (angle = 95) => once(`s${angle}`, () => keep(K.brushed({ angle: angle * DEG, fine: 0.03, color: 0xc6c7ca, roughness: 0.3, tone: 0.2, relief: 0.07 }), `calibre steel ${angle}`));
   S.giltFlat = (angle = 45) => once(`g${angle}`, () => keep(K.brushed({ angle: angle * DEG, fine: 0.03, color: 0xe6bf72, roughness: 0.28, tone: 0.16 }), `calibre gilt ${angle}`));
-  S.perlage = keep(K.perlage({ pitch: 0.72, spot: 0.74, dish: 0.15, color: 0xdcdcde, roughness: 0.3, tone: 0.2 }), 'calibre pearled');
+  S.perlage = keep(K.perlage({ pitch: 0.56, spot: 0.62, dish: 0.055, color: 0xdededf, roughness: 0.33, anisotropy: 0.72, relief: 0.09, tone: 0.2 }), 'calibre pearled');
   S.bevel = keep(M.polished.clone(), 'calibre polish'); S.bevel.color.set(0xe9e9ec);
   S.mirror = keep(M.polished.clone(), 'calibre mirror'); S.mirror.color.set(0xeeeeef);
   S.gilt = keep(K.grain({ ownCentre: true, color: 0xebc67c, roughness: 0.27, tone: 0.16, fine: 0.028 }), 'calibre gilt wheel');
   S.giltEdge = keep(new THREE.MeshPhysicalMaterial({ color: 0xf0c56e, metalness: 1, roughness: 0.14 }), 'calibre gilt edge');
-  S.cut = keep(new THREE.MeshPhysicalMaterial({ color: 0xf0b545, metalness: 1, roughness: 0.2 }), 'calibre gilt engraving');
+  S.cut = keep(new THREE.MeshPhysicalMaterial({ color: 0xffc658, metalness: 1, roughness: 0.27 }), 'calibre gilt engraving');
   S.rose = keep(new THREE.MeshPhysicalMaterial({ color: 0xe8a878, metalness: 1, roughness: 0.16 }), 'calibre red gold');
   S.cream = keep(K.grain({ ownCentre: true, color: 0xe9e1d2, roughness: 0.34, tone: 0.06 }), 'calibre counter wheel');
-  S.ruby = keep(K.ruby.clone(), 'calibre ruby'); S.ruby.color.set(0x9a1250); S.ruby.emissive.set(0x7a1048);   // [R] (168, 60, 118) on the bare calibre
+  S.ruby = keep(K.ruby.clone(), 'calibre ruby'); S.ruby.color.set(0x8c1346); S.ruby.emissive.set(0x5e1238); S.ruby.envMapIntensity = 0.8; S.ruby.clearcoat = 0.6;   // [R] (168, 60, 118) on the bare calibre
   S.pit = keep(new THREE.MeshPhysicalMaterial({ color: 0xb98a3c, metalness: 1, roughness: 0.5 }), 'calibre gilt recess');
   S.blast = keep(new THREE.MeshPhysicalMaterial({ color: 0xb9babd, metalness: 1, roughness: 0.52 }), 'calibre blasted steel');
   S.dark = keep(new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.6 }), 'calibre shadow');
