@@ -304,7 +304,10 @@ export async function build({ check = false } = {}) {
   for (const r of rows) {
     if (names.has(r[0])) bad(`brands.json: "${r[0]}" is listed twice`);
     names.add(r[0]);
-    if (!B.ratings[r[0]]) bad(`brands.json: "${r[0]}" has no ratings`);
+    const rating = B.ratings[r[0]];
+    if (!rating) { bad(`brands.json: "${r[0]}" has no ratings`); continue; }
+    const marks = rating.slice(0, 4);   // known, value, cred, cool: 1 to 5 each, or all 0 for a brand not rated yet
+    if (!(marks.every((n) => n === 0) || marks.every((n) => Number.isInteger(n) && n >= 1 && n <= 5))) bad(`brands.json: "${r[0]}" ratings must be 1 to 5, or all 0 for not rated yet`);
   }
   for (const k of Object.keys(B.links)) if (!names.has(k)) bad(`brands.json: links has "${k}", which isn't a brand`);
   for (const k of Object.keys(B.ratings)) if (!names.has(k)) bad(`brands.json: ratings has "${k}", which isn't a brand`);

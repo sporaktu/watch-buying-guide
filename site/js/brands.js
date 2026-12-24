@@ -83,7 +83,7 @@ const SORTS = [
   ["cv","Cost and value score",by('cv')],
   ["vd","Value and desirability score",by('vd')],
   ["known","Best known first",by('known')],
-  ["hidden","Least known first",(a,b)=>a.known-b.known || b.sum-a.sum || a.r[0].localeCompare(b.r[0])],
+  ["hidden","Least known first",(a,b)=>!a.sum-!b.sum || a.known-b.known || b.sum-a.sum || a.r[0].localeCompare(b.r[0])],
   ["lines","Most models first",(a,b)=>b.lines-a.lines || a.r[0].localeCompare(b.r[0])],
   ["few","Fewest models first",(a,b)=>(a.lines||1e9)-(b.lines||1e9) || a.r[0].localeCompare(b.r[0])],
   ["price","Lowest price first",(a,b)=>lo(a)-lo(b) || a.r[0].localeCompare(b.r[0])],
@@ -157,6 +157,7 @@ export function controls(){
 
 const METERS = [['known','Known'],['value','Value'],['cred','Cred'],['cool','Cool']];
 function meters(x){
+  if (!x.sum) return '<span class="m">Not rated yet</span>';   // no ratings: say so, not four empty bars
   return `<span class="m" role="img" aria-label="${METERS.map(([k,l])=>`${l} ${x[k]} of 5`).join(', ')}">${METERS.map(([k,l])=>`<span class="mr"><i>${l}</i><b class="pips v${x[k]}"></b></span>`).join('')}</span>`;
 }
 const SCORES = [['cd','Cost and desirability'],['cv','Cost and value'],['vd','Value and desirability']];
