@@ -123,7 +123,8 @@ async function common(name, browser, options) {
   say(await said(page) !== 'Loading the 3D watch', 'Next: a screen reader is told when it is there', await said(page));
   await worked(page, 'Previous, a watch whose files are here', click('.r-pick [aria-label^="Previous"]'), () => up(page), /^Loading the watch$/);
   await place(page, 'Previous', all, click('.r-pick [aria-label^="Previous"]'), () => up(page));
-  await place(page, 'Random', all, click('.r-pick .r-any'), () => up(page));
+  // Always the same watch, from the middle of the list: one whose files are here already would be back before it is looked for.
+  await place(page, 'Random', all, () => page.evaluate(() => { const was = Math.random; Math.random = () => 0.5; document.querySelector('.r-pick .r-any').click(); Math.random = was; }), () => up(page));
   await place(page, 'the Choose a watch list', all, async () => {
     await page.click('.r-pick .r-pick-b'); await page.waitForSelector('.wl:not([hidden]) [role="option"]');
     await page.evaluate(() => { const o = [...document.querySelectorAll('.wl [role="option"]')].filter((e) => e.offsetWidth && e.getAttribute('aria-selected') !== 'true'); o[o.length - 4].click(); });
