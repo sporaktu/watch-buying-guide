@@ -896,7 +896,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk ? 1 / DUSK : 1;
-      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : held.top + 14, sleeve);
+      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : Math.max(held.top + 14, under ? sleeve.cut.wrap(Math.min(0, sleeve.cut.from) - 2, 0) + arm.position.z + 4 : -Infinity), sleeve);      // from over the cloth, where a cuff lies on the watch
       room.state.gain.value = 1; room.pose(pose);
     }
     return maps[key].texture;

@@ -2151,8 +2151,13 @@ export async function mount(container, options = {}) {
       syncKeys(); syncArm();
       if (ready && current && !raf) redraw();
       if (ready) toldWrist();
+      if (on) onceMore();
       return true;
     }
+    /** Some graphics drivers leave out what is drawn the very first time by a shader just made, and a new cloth is that: so the picture,
+     *  which is drawn only when something moves, is drawn again a moment after a sleeve is put on. */
+    let twice = [];
+    function onceMore() { twice.forEach(clearTimeout); twice = [120, 600].map((ms) => setTimeout(() => { if (!disposed && worn && ready && !raf) redraw(); }, ms)); }
     /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, hair, ring, shirt, cloth, cuff }, any of them. Kept until the wrist is asked for. */
     function setWristLook(look, passing = false) {
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
@@ -2164,7 +2169,7 @@ export async function mount(container, options = {}) {
         if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
         if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();
-        if (!passing) toldWrist();      // a slider on its way
+        if (!passing) { toldWrist(); onceMore(); }      // passing: a slider on its way
       };
       if (coming) coming.then(put); else put();
     }

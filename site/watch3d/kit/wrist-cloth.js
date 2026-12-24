@@ -150,7 +150,7 @@ export function makeTailor(arm) {
       const base = over_ ? (x, t) => { const r = over_.tight(x, t); return r + (over_.at(x, t) - r) * ease(x1 - 14, x1 - 5, x); } : band(edge, x1 - 6, round), row = over_ ? 2.5 : 7;
       const slit = SLIT * D, a = C.rib ? evenly(N) : [...evenly(96).filter(t => abs(t - slit) > 0.03), slit - 0.004, slit + 0.004].sort((p, q) => p - q);
       const over = C.rib ? () => 0 : (t) => (t < slit ? 1.7 * ease(slit - 60 * D, slit - 24 * D, t) : 0);
-      folded(edge, C.high, C.thick, base, a, C.rib ? PART.rib : C.bound ? PART.binding : PART.cuff, { over, deep: 40, row, inner: C.bound ? PART.lining : undefined });
+      folded(edge, C.high, C.thick, base, a, C.rib ? PART.rib : C.bound ? PART.binding : PART.cuff, { over, deep: C.bound ? C.high + 5 : 40, row, inner: C.bound ? PART.lining : undefined });
       const T = drapes[G.long], round_ = (x, f) => arc(slit, (t) => f(x, t)), up = sleeve(T, worldOf(x1 + 2), PART.sleeve, 0, (x, t) => base(max(x, x1 - 6), t) + C.thick * 0.45, over_ && ((x, t) => over_.tight(max(x, x1 - 72), t) + 0.4), evenly(N), ...(G.over ? [8, worldOf(x1 - 40)] : []));   // under a jacket only its beginning
       wrap = (x, t) => (x > x1 ? base(x, t) + C.thick + 1.7 : up(x, t)); slitAt = [round_(edge - 30, (x, t) => base(x, t) + C.thick + over(t)), round_(x1 - 40, up)];
       if (over_) mouth = [1.5, 4, 7, 11, 16, 23, 32].map((d) => Array.from({ length: 48 }, (_, j) => { const t = j / 48 * 2 * PI, r = base(edge - d, t); return [edge - d, r * sin(t), r * cos(t)]; }));
