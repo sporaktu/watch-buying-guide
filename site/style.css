@@ -68,7 +68,7 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 .shot.one .photo img{width:min(240px,70%);height:auto}
 @media (max-width:760px){
   .shot-grid{grid-template-columns:minmax(0,1fr)}
-  .shot .photo{position:static;border-right:0;border-bottom:1px solid var(--ink)}
+  .shot .photo{position:relative;border-right:0;border-bottom:1px solid var(--ink)}
 }
 @media print{.shot,.lens{display:none}}
 /* The inspector: one photo over the whole screen, enlarged with the slider, the wheel or a pinch and moved by dragging. */
@@ -380,8 +380,32 @@ section{margin-top:88px}
 .card{background:var(--paper);box-shadow:0 0 0 1px var(--ink);display:flex;flex-direction:column;min-width:0}
 .pnote{max-width:78ch;margin:-8px 0 24px;padding-left:12px;box-shadow:inset 4px 0 0 var(--yellow);font-size:16px;line-height:1.5}
 .pnote b{font-weight:600}
-.photo{background:#fff;aspect-ratio:4/3;display:grid;place-items:center;border-bottom:1px solid var(--ink);overflow:hidden}
+.photo{position:relative;background:#fff;aspect-ratio:4/3;display:grid;place-items:center;border-bottom:1px solid var(--ink);overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:contain;display:block}
+/* The button that swaps the photo for the live 3D watch, set in the corner of the frame, and that watch (card3d.js). The
+   frame is white in the dark scheme too, so these keep their own colours. */
+.btn3d{position:absolute;left:0;bottom:0;z-index:2;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 13px 0 11px;border:0;border-radius:0;background:#18181a;color:#fbfbf8;font:500 14.5px/1 var(--font);cursor:pointer}
+.btn3d svg{flex:none}
+.btn3d .to-photo,:is(.is-loading,.is-3d,.is-failed) .btn3d .to-3d{display:none}
+:is(.is-loading,.is-3d,.is-failed) .btn3d .to-photo{display:block}
+.btn3d:hover{background:#fff;color:#18181a;box-shadow:0 0 0 1px #18181a}
+.btn3d:focus-visible{outline:2px solid #fbfbf8;outline-offset:-4px}
+.btn3d:hover:focus-visible{outline-color:#18181a}
+@media (pointer:coarse){.btn3d{min-height:44px;padding:0 15px 0 13px;font-size:15.5px}}
+.live3d,.live3d-stage{position:absolute;inset:0}
+.live3d-stage{visibility:hidden}
+.is-3d .live3d-stage{visibility:visible}
+.is-3d canvas:focus-visible{outline:2px solid #18181a;outline-offset:-2px}
+.photo.is-3d > :is(.zoom,.look,.nophoto),.photo.is-failed > :is(.zoom,.look,.nophoto){visibility:hidden}
+.photo.is-loading > :is(.zoom,.look,.nophoto){opacity:.28}
+.live3d-wait{position:absolute;inset:0;display:none;place-items:center;margin:0;color:#18181a;font-size:16px;font-weight:500;pointer-events:none}
+.is-loading .live3d-wait{display:grid}
+.live3d-fail{position:absolute;inset:0;overflow:auto;padding:20px 22px 56px;color:#18181a;background:#fff}
+.live3d-fail p{margin:0;font-size:16px;line-height:1.45}
+.live3d-fail .btn3d{left:auto;right:0;padding:0 14px}
+.page3d{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.page3d a{color:var(--ink)}
+@media print{.btn3d,.page3d{display:none}}
 .nophoto{color:#6b6b6b;padding:16px;text-align:center;font-size:15px}
 .body{padding:22px 22px 24px;display:flex;flex-direction:column;gap:16px;min-width:0;flex:1}
 .maker{font-size:15px;font-weight:600}

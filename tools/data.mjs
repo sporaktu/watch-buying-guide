@@ -200,6 +200,25 @@ async function checkFamilies(bad) {
   }
 }
 
+/** The picks that are also built in 3D: watch3d is a watch in site/watches.js, watch3dRef a version of it or of another size of its family. */
+async function checkPicks3d(picks, bad) {
+  const w = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const ids = new Set(w.window.WBMWatches.map((x) => x.id));
+  for (const p of picks) {
+    const at = `picks.json: ${p.key}`;
+    if (p.watch3d === undefined) { if (p.watch3dRef !== undefined) bad(`${at} has a watch3dRef and no watch3d`); continue; }
+    if (!ids.has(p.watch3d)) { bad(`${at}: watch3d is "${p.watch3d}", which isn't in site/watches.js`); continue; }
+    if (p.watch3dRef === undefined) continue;
+    const f = w.window.WBMFamilies.find((x) => x.sizes.some((s) => s.watch === p.watch3d)), refs = [];
+    for (const id of f ? f.sizes.map((s) => s.watch) : [p.watch3d]) {
+      const { about } = await import(pathToFileURL(path.join(repo, 'site', 'watch3d', 'watches', id, 'index.js')).href);
+      if (about.options) refs.push(...about.options.models.map((m) => m.ref));
+    }
+    if (!refs.includes(p.watch3dRef)) bad(`${at}: watch3dRef is "${p.watch3dRef}", which isn't a version of ${p.watch3d}`);
+  }
+}
+
 // ---- The 3D watches' prices (site/data/watch-prices.json; docs/watch3d-playbook.md, section 2.4, has the form). Every version
 // of every watch in site/watches.js has an entry, even if it says that no price was found.
 const STATES = ['request', 'discontinued', 'unknown'], READ = ['maker', 'archive', 'dealer', 'press'];
@@ -327,6 +346,7 @@ export async function build({ check = false } = {}) {
 
   // ---- The picks
   const P = D.picks, keys = new Set(), tags = new Map(P.filters);
+  for (const p of P.picks) if (!['core', 'step-up', 'nolimit'].includes(p.tier)) bad(`picks.json: ${p.key || p.img} has the tier "${p.tier}"; use core, step-up or nolimit`);
   // The tags the page adds from what a pick says (tags.js), so the search finds a pick by every filter it is under.
   const tagged = P.picks.map((p) => { const q = structuredClone(p); tagPick(q); return q; });
   for (const p of P.picks) {
@@ -336,6 +356,8 @@ export async function build({ check = false } = {}) {
     const row = P.rows[p.brandKey] || p.brandKey;
     if (!names.has(row)) bad(`picks.json: ${p.key} belongs to the brand "${row}", which isn't in brands.json (rows maps a pick's brandKey to its row)`);
     for (const t of p.tags || []) if (!tags.has(t)) bad(`picks.json: ${p.key} has the tag "${t}", which no filter has`);
+    if (p.reserveH !== undefined && !(typeof p.reserveH === 'number' && p.reserveH > 0)) bad(`picks.json: ${p.key}: reserveH is the power reserve in hours, or left out for a quartz watch`);
+    if (!p.reserveH && (p.tags || []).includes('long')) bad(`picks.json: ${p.key} has the tag "long" and no reserveH`);
     for (const [h] of P.how[p.key] || []) if (!P.functions[h]) bad(`picks.json: how.${p.key} names "${h}", which functions doesn't describe`);
   }
   for (const k of Object.keys(P.how)) if (!keys.has(k)) bad(`picks.json: how has "${k}", which isn't a pick`);
@@ -352,6 +374,7 @@ export async function build({ check = false } = {}) {
 
   checkBenchmarks(D.benchmarks, bad);
   await checkFamilies(bad);
+  await checkPicks3d(P.picks, bad);
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(PAGES, bad);
