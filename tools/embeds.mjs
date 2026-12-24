@@ -88,7 +88,8 @@ function loadData() {
       const open = !!rng && rng[1] === Infinity;
       const cost = !rng ? null : open ? rng[0] : Math.sqrt(rng[0] * rng[1]);
       const des = cred + cool;
-      const worth = sum >= 12 && value >= 4;
+      const status = (brandsData.status && brandsData.status[name]) || null;
+      const worth = !status && sum >= 12 && value >= 4;
       const skip = sum > 0 && sum <= 6;
       const rated = sum > 0;
       const link = brandsData.links[name] || {};
@@ -106,6 +107,8 @@ function loadData() {
         known, value, cred, cool, lines, unusual: !!unusual,
         sum, rng, open, cost, des, worth, skip, rated,
         steel: steel ? { level: steel[0], line: steel[1] } : null,
+        status,
+        was: (brandsData.was && brandsData.was[name]) || '',
         why: (brandsData.why && brandsData.why[name]) || '',
         micro: (brandsData.micro || []).includes(name) && des >= 7,
         img: link.img || '',
@@ -229,7 +232,7 @@ const CARD_LINES = {
     line: "Well-made mechanical watches: what's inside, what they cost, and where to buy each one." },
   lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a watch with a moonphase',
     line: 'Working models of the date, the GMT, the chronograph, the moonphase and more. Turn the crowns and press the buttons.' },
-  brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
+  brands: { title: 'Brands', big: 'brands', alt: 'Watches from nine of the brands in the list',
     line: 'More than 750 watch brands, with ratings for fame, value, credibility and character on the ones I know.' },
   hq: { title: 'Brand headquarters on a world map', big: 'headquarters', alt: 'A world map with a pin on each watch brand\'s head office',
     line: "A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name." },
@@ -379,12 +382,14 @@ function buildPages(data) {
   const [, mapWords] = /<div class="sub-head"><h2>Brand map<\/h2><p>([\s\S]*?)<\/p><\/div>/.exec(brandsPage) || [];
   if (!mapWords) throw new Error('site/brands/index.html has no heading over the map');
   // On its own page the map's heading is the page's, and its filters have no list to speak of.
+  const MAP_DESC = 'The brands the list is showing are in full color, and the list under the map holds the same information as a table.';
+  if (!brandsPage.includes(MAP_DESC)) throw new Error('site/brands/index.html: the map\'s description has changed; change MAP_DESC in tools/embeds.mjs');
   const words = mapWords.replace('the ones the list is showing', 'the ones the filters keep').replace(' The filters above work on the map as well as the list.', '');
   let mapPage = titled(mapFirst, mapTitle, mapDesc)
     .replace('data-page="brands"', 'data-page="map"')
     .replace(/<div class="sec-head page-head">[\s\S]*?<\/div>/, () => `<div class="sec-head page-head"><h1>Brand map</h1><p>${words}</p></div>`)
     .replace(/ *<div class="sub-head"><h2>Brand map<\/h2>[\s\S]*?<\/div>\n/, '')
-    .replace('The brands the list is showing are in full color, and the list under the map holds the same information as a table.', 'The brands the filters keep are in full color, and the Every brand page holds the same information as a list.')
+    .replace(MAP_DESC, 'The brands the filters keep are in full color, and the Brands page holds the same information as a list.')
     .replace(/ *<div class="rows" id="rows"><\/div>\n *<nav class="pager" id="rowPager"[^>]*><\/nav>\n/, '')
     .replace(/<a class="other-view"[^>]*>[^<]*<\/a>/, '<a class="other-view" id="otherView" href="../brands/">See these as a list</a>');
   mapPage = between(mapPage, 'nav', navBlock('map', '../'), 'the map page');
@@ -420,6 +425,7 @@ function buildPages(data) {
   for (const b of brands) {
     const ratingStr = b.rated ? `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5` : 'Not rated yet';
     const parts = [b.country, b.priceText, ratingStr];
+    if (b.status) parts.unshift(b.status.label);
     if (b.worth) parts.push('Worth a look');
     if (b.picks.length) parts.push(`${b.picks.length} ${b.picks.length === 1 ? 'pick' : 'picks'}`);
     let desc = `${b.knownFor} (${parts.join(' · ')}).`;
@@ -431,14 +437,17 @@ function buildPages(data) {
       : b.previewKind === 'pick'
         ? `${b.name} — featured pick ${b.previewPick.model}`
         : b.rated ? `${b.name} — ratings and position on the brand map` : `${b.name} — price and country`;
-    files.set(`brand/${b.slug}/index.html`, between(titled(brandShell, b.name, desc), 'og', `<!-- og:start -->\n${ogTags({
+    const page = between(titled(brandShell, b.name, desc), 'og', `<!-- og:start -->\n${ogTags({
       title: b.name,
       description: desc,
       url: `${SITE_URL}brand/${b.slug}/`,
       imageRel: b.imageRel,
       imageAlt,
       themeColor: b.picks.length || b.worth ? '#f0b90b' : '#24408e',
-    })}\n<!-- og:end -->`, `brand/${b.slug}`));
+    })}\n<!-- og:end -->`, `brand/${b.slug}`);
+    files.set(`brand/${b.slug}/index.html`, page);
+    // A brand that changed its name keeps its old address: the same page, with the new address as the one it names.
+    if (b.was) files.set(`brand/${slugify(b.was)}/index.html`, page);
   }
 
   // A field that has gone missing would be written into every page, and --check would agree with it, as it makes the pages the same way.
@@ -448,6 +457,9 @@ function buildPages(data) {
   }
   return files;
 }
+
+// Every folder under site/brand/: a brand's own, and the old address of one that changed its name.
+const brandDirs = (brands) => new Set(brands.flatMap((b) => (b.was ? [b.slug, slugify(b.was)] : [b.slug])));
 
 function inputHashes(data) {
   const { watches, brands, tierBands } = data;
@@ -479,7 +491,7 @@ function inputHashes(data) {
       priceText: b.priceText, known: b.known, value: b.value, cred: b.cred, cool: b.cool,
       des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip,
       unusual: b.unusual, micro: b.micro, steel: b.steel ? b.steel.level : '', pickCount: b.picks.length,
-      standout: b.standout, pickInfo,
+      standout: b.standout, pickInfo, ...(b.status ? { status: b.status.label } : {}),
     }));
   }
   return out;
@@ -577,7 +589,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
     'Casio and G-Shock', 'Seiko', 'Tissot', 'Hamilton', 'Mido', 'Formex', 'Farer', 'Christopher Ward',
     'Longines', 'Sinn', 'Damasko', 'Oris', 'NOMOS', 'Tudor', 'Omega', 'Grand Seiko mechanical',
     'Rolex', 'Breitling', 'IWC', 'Jaeger-LeCoultre', 'Patek Philippe', 'Audemars Piguet',
-    'F.P. Journe', 'A. Lange & Söhne', 'Cartier', 'Vacheron Constantin', 'Akrivia', 'Scurfa',
+    'F.P. Journe', 'A. Lange & Söhne', 'Cartier', 'Vacheron Constantin', 'Rexhep Rexhepi', 'Scurfa',
     'Citizen', 'Baltic', 'Lorier', 'Traska', 'Zenith', 'Blancpain', 'MB&F', 'Invicta', 'Daniel Wellington',
   ];
   const labelBoxes = [];
@@ -705,6 +717,7 @@ function ratingRowsHtml(b) {
 
 function tagsHtml(b) {
   const tags = [];
+  if (b.status) tags.push(`<span class="tag gone">${esc(b.status.label)}</span>`);
   if (b.worth) tags.push('<span class="tag w">Worth a look</span>');
   if (b.picks.length) tags.push('<span class="tag pk">Pick</span>');
   if (b.unusual) tags.push('<span class="tag u">Unusual</span>');
@@ -786,6 +799,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
     .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
     .tag{font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;padding:4px 10px;border:1.5px solid #18181a;color:#18181a}
     .tag.w{background:#18181a;color:#fbfbf8}
+    .tag.gone{background:#d3311f;border-color:#d3311f;color:#fbfbf8}
     .tag.pk{background:#f0b90b;border-color:#18181a;color:#18181a}
     .tag.u{border-color:#d3311f;color:#d3311f}
     .tag.st{background:#e7e7e2}
@@ -817,7 +831,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
             <p class="eyebrow">${esc(SITE_NAME)}</p>
             <div class="tags">${tagsHtml(b)}</div>
             <h1>${esc(b.name)}</h1>
-            <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
+            <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}${b.status && b.status.state !== 'closing' ? ' when sold new' : ''}</p>
             <p class="pick-model">Featured pick: ${esc(p.model)}<span>${esc(p.price)}</span></p>
           </div>
           <div class="meters">${ratingRowsHtml(b)}</div>
@@ -839,7 +853,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
           <p class="eyebrow">${esc(SITE_NAME)}</p>
           <div class="tags">${tagsHtml(b)}</div>
           <h1>${esc(b.name)}</h1>
-          <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
+          <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}${b.status && b.status.state !== 'closing' ? ' when sold new' : ''}</p>
           <p class="known">${esc(b.knownFor)}</p>
         </div>
         <div class="meters">${ratingRowsHtml(b)}</div>
@@ -908,7 +922,7 @@ run(async () => {
     // Check no stale extra share page dirs
     for (const [sub, expectedSet] of [
       ['watch', new Set(watches.map((w) => w.id))],
-      ['brand', new Set(brands.map((b) => b.slug))],
+      ['brand', brandDirs(brands)],
     ]) {
       const dir = path.join(SITE, sub);
       if (existsSync(dir)) {
@@ -981,7 +995,7 @@ run(async () => {
     for (const f of readdirSync(dir)) if (!keepSet.has(f)) rmSync(path.join(dir, f), { recursive: true, force: true });
   };
   cleanDir(path.join(SITE, 'watch'), new Set(watches.map((w) => w.id)));
-  cleanDir(path.join(SITE, 'brand'), new Set(brands.map((b) => b.slug)));
+  cleanDir(path.join(SITE, 'brand'), brandDirs(brands));
   cleanDir(path.join(OG_DIR, 'watch'), new Set(watches.map((w) => `${w.id}.webp`)));
   cleanDir(path.join(OG_DIR, 'brand'), new Set(brands.filter((b) => b.previewKind !== 'watch').map((b) => `${b.slug}.webp`)));
 

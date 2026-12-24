@@ -83,6 +83,39 @@ function shellFiles(PAGES, MOVED, bad) {
   return files;
 }
 
+// ---- Brands that have stopped or are stopping: brands.json "status", keyed by the brand's name. Each is { state, label, note?,
+// source, checked }. state is "closed", "closing" (still selling what is left) or "discontinued" (its owner stopped the name),
+// and label is what the pages show. A year in "Closed 2024" is the year it stopped trading or making watches. Such a brand is
+// never Worth a look or Recommended, so it can have no pick.
+// "was" is the name a brand went by before, keyed by the name it has now; the old name's address still opens it.
+const STATUS_LABEL = { closed: /^Closed \d{4}$/, closing: /^Winding down, closing by \S.*\d{4}$/, discontinued: /^Discontinued$/ };
+const STATUS_KEYS = new Set(['state', 'label', 'note', 'source', 'checked']);
+const addressOf = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/&/g, ' and ').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');   // as brandSlug (site/js/util.js)
+function checkStatus(B, P, names, bad) {
+  const picked = new Set(P.picks.map((p) => P.rows[p.brandKey] || p.brandKey));
+  for (const [name, st] of Object.entries(B.status || {})) {
+    const at = `brands.json: status "${name}"`;
+    if (!names.has(name)) bad(`${at} isn't a brand`);
+    if (!st || typeof st !== 'object') { bad(`${at} should be { state, label, source, checked }`); continue; }
+    for (const k of Object.keys(st)) if (!STATUS_KEYS.has(k)) bad(`${at} has "${k}", which isn't a field`);
+    if (!STATUS_LABEL[st.state]) bad(`${at}: state is "closed", "closing" or "discontinued"`);
+    else if (typeof st.label !== 'string' || !STATUS_LABEL[st.state].test(st.label)) bad(`${at}: a "${st.state}" label reads like ${{ closed: '"Closed 2024"', closing: '"Winding down, closing by July 2027"', discontinued: '"Discontinued"' }[st.state]}`);
+    if (st.note !== undefined && (typeof st.note !== 'string' || !st.note)) bad(`${at}: note is one short line, or left out`);
+    if (typeof st.source !== 'string' || !/^https:\/\/\S+$/.test(st.source)) bad(`${at}: source is an https address`);
+    if (!/^\d{4}-\d\d-\d\d$/.test(st.checked || '')) bad(`${at}: checked is the date it was last looked at, as 2026-12-24`);
+    if (picked.has(name)) bad(`${at}: it has a pick in picks.json, and a brand that has stopped can't be recommended`);
+  }
+  const taken = new Set([...names].map(addressOf));
+  for (const [name, was] of Object.entries(B.was || {})) {
+    const at = `brands.json: was "${name}"`;
+    if (!names.has(name)) bad(`${at} isn't a brand`);
+    if (typeof was !== 'string' || !was) { bad(`${at} should be the old name`); continue; }
+    if (taken.has(addressOf(was))) bad(`${at}: the old name "${was}" has the same address as another brand or old name`);
+    taken.add(addressOf(was));
+  }
+}
+
 // ---- Where each brand is run from: brands.json "hq", keyed by the brand's name, for the map of head offices.
 // { city, region?, country, lat, lon, precise: "address" | "city", source, checked, note?, row? }. A row that names more
 // than one company keeps its own entry for the first, and each other company has one under its own name whose "row" says
@@ -344,6 +377,7 @@ export async function build({ check = false } = {}) {
     if (!Array.isArray(s) || !['904L', 'own'].includes(s[0]) || typeof s[1] !== 'string' || !s[1]) bad(`brands.json: steel "${k}" should be ["904L" or "own", "which steel, on which models"]`);
   }
   checkHeadOffices(B, rows, names, bad);
+  checkStatus(B, D.picks, names, bad);
 
   // ---- The photos every record names
   const photo = (name, where) => { if (name && !D.photos.photos[name]) bad(`${where}: no photo "${name}" (photos.json; add it with tools/photos.mjs)`); };
@@ -406,7 +440,7 @@ export async function build({ check = false } = {}) {
     guide,
     picks: tagged.map((p) => [p.brand + ' ' + p.model, uniq([...(p.chips || []), ...(p.tags || []).map((t) => label[t])]).join(SEP), p.key]),
     lab: Object.fromEntries(LAB.map(([id, name]) => [id, uniq([name, ...Object.values(P.functions).filter((h) => h.demo && h.demo.split('-')[0] === id).map((h) => h.n)]).slice(1)])),
-    brands: rows.map((r) => [r[0], [r[1], r[4]].filter(Boolean).join(SEP), r[1] ? 1 : 0]),
+    brands: rows.map((r) => [r[0], [r[1], r[4], (D.brands.was || {})[r[0]]].filter(Boolean).join(SEP), r[1] ? 1 : 0]),
     models: rows.flatMap((r, b) => (D.models[r[0]] || []).map((m, i) => [m.name, b, i])),
   };
   const searchText = record(search);
