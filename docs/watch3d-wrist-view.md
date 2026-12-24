@@ -255,6 +255,10 @@ sleeve and every place of the cuff. A sleeve behind a watch has to be 3 mm clear
 before the watch. It also lets the cloth in by a millimetre, and fails if it does not notice. Half a minute a watch; run it for a new watch.
 `tools/sleeve-check.mjs` presses every choice on the real page.
 
+No skin may show through cloth. `tools/skin-check.mjs` draws the arm and each sleeve alone, the skin under the sleeve in one signal color, and
+counts its pixels from up to 648 places round the arm, near and far, on both arms at nine wrist sizes. The cloth is laid on the skin that
+`skinOut()` in `wrist-arm.js` finds, so a larger arm needs that search to reach past it.
+
 **The folds are from a cloth that was let fall.** `tools/drape.mjs` hangs eight sleeves on the arm (a net of threads that may bend and hardly
 stretch, pulled down, sliding on the skin; the jacket on the shirt) and writes how far each stands off the skin, 144 by 112 heights, into
 `wrist-drape-*.js`, about 5 KB each. It takes about a minute a sleeve and is run only when an arm or a pattern changes:
