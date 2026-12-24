@@ -17,7 +17,7 @@ const lin = (hex) => new THREE.Color(hex).toArray();
 /** [R] middle tones of the maker's calibre picture and SJX's macros, taken as the metals' own colour. */
 export const TONE = {
   steel: lin(0xd6d8da), black: lin(0xd2d3d2), grey: lin(0xa9abad), dark: lin(0x232427),
-  wheel: lin(0xe6b971), cover: lin(0xe8bd6e), balance: lin(0xe9bc6c), gold: lin(0xefc172),
+  wheel: lin(0xe6b26c), cover: lin(0xe8b669), balance: lin(0xe9b466), gold: lin(0xefba6d),
   silicon: lin(0x39445f),
 };
 
@@ -139,6 +139,9 @@ export function metal(shade, { spring = false } = {}) {
           float dim = dot( diffuseColor.rgb, vec3( 0.3333 ) ); mine *= smoothstep( 0.0, 0.45, dim );           // a part in its own shade keeps it
           outgoingLight = mix( mine * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
           outgoingLight += diffuseColor.rgb * vec3( 0.0022, 0.005, 0.0105 ) * step( 0.5, abs( vLift.y ) ) * ( 1.0 - ${ROOM} ); }      // a mirror finds nothing to show at night: a trace of the blue the satin bridges round it take, less than theirs
+        // [R] the maker's wheels run from (112,70,27) to (237,205,141): gold in shade is deep and brown, not a paler yellow
+        { float gild = smoothstep( 0.25, 0.6, 1.0 - diffuseColor.b / max( diffuseColor.r, 1e-4 ) ) * ${ROOM}, lum = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), deep = clamp( pow( lum / 0.42, 1.15 ), 0.0, 1.12 );
+          outgoingLight *= mix( vec3( 1.0 ), deep * pow( diffuseColor.rgb / max( diffuseColor.r, 1e-4 ), vec3( 0.3 * ( 1.0 - min( deep, 1.0 ) ) ) ), gild ); }
         #endif
         outgoingLight *= tShade();
         #include <opaque_fragment>`);
