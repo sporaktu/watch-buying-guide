@@ -278,6 +278,9 @@ export function freeGroup(group, shared, own) {
  *        onNear: called with true when the reader has come closer than the view they chose by a fifth, and with false when back
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
+ *        embedded: true for a watch in a page's own picture frame (the cards on Picks): the light is the display case's but
+ *                the page's ground shows round the watch, the row of controls is unseen and only its keys to zoom, reset and
+ *                turn work, and a finger going up or down scrolls the page (sideways turns the watch, two fingers zoom)
  *
  * Controls: the stage puts a row of buttons, an icon and a plain-words label each, under the container (they follow the
  * canvas's hidden attribute, and go with dispose). They are the table CONTROLS, below: a new one is an entry there. The
@@ -575,6 +578,7 @@ export async function mount(container, options = {}) {
     controls.rotateSpeed = 0.8;
     controls.zoomSpeed = 0.9;
     controls.enablePan = false;
+    if (options.embedded) canvas.style.touchAction = 'pan-y';   // after the controls, which set it to none
 
     const { lamps, kitLight } = makeLamps(scene, shadowSize), { key } = lamps;
     // Night (kit/night.js): the lamps, studio and clear colour dimmed, the lume glowing. Off (level 0) it changes nothing.
@@ -679,7 +683,7 @@ export async function mount(container, options = {}) {
     // The display case's room and ground, over the kit's own settings just put back.
     function showcase() {
       scene.environment = display.room;
-      renderer.setClearColor(GROUND, 1);
+      renderer.setClearColor(options.embedded ? 0x000000 : GROUND, options.embedded ? 0 : 1);
     }
     // Puts the watch in the room its light calls for: the display case, unless the light is the classic one or it is full
     // night, which is the studio's. Morning (night on its way out) is the case's from its first frame.
@@ -731,7 +735,7 @@ export async function mount(container, options = {}) {
     let flight = null;
     // Views are composed for a wide window; a narrow one stands further back by this factor: max(1, NARROW / aspect) of
     // the frame (see reframe), so a frame NARROW wide for its height or wider shows the watch at its full size.
-    const NARROW = 0.86;
+    const NARROW = 0.86, LEAST = options.embedded ? 1.16 : 1;   // in a picture frame, with room round it as a photo has
     let fit = 1;
     let width = 0, height = 0;   // the container's size in CSS pixels, as resize() last found it
     // Where the camera was last put (a named view, or a cam): the reader's zoom works about its point, and resetting
@@ -1395,7 +1399,7 @@ export async function mount(container, options = {}) {
     container.append(ui);
     // (display rather than hidden, which the inline display would override)
     const follow = () => {
-      const off = canvas.hidden || !ready;
+      const off = canvas.hidden || !ready || options.embedded;
       ui.style.display = off ? 'none' : 'flex';
       if (off && full.on) setFull(false);
     };
@@ -1407,11 +1411,12 @@ export async function mount(container, options = {}) {
     // Keys, while the watch or its buttons have the focus: those of CONTROLS. With Ctrl or Cmd, + - and 0 are the
     // browser's own page zoom, and are left to it.
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-keyshortcuts', CONTROLS.map((c) => c.hint).filter(Boolean).join(' '));
+    const KEYED = options.embedded ? CONTROLS.filter((c) => ['zoom-in', 'zoom-out', 'reset', 'turn'].includes(c.id)) : CONTROLS;
+    canvas.setAttribute('aria-keyshortcuts', KEYED.map((c) => c.hint).filter(Boolean).join(' '));
     const onKey = (ev, asWatch) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.target.closest && ev.target.closest('.share-pop,.watch-opts')) return;   // the link to copy, opened over the side panel; the picker
-      const c = CONTROLS.find((x) => x.keys && x.keys.includes(ev.key.toLowerCase()));
+      const c = KEYED.find((x) => x.keys && x.keys.includes(ev.key.toLowerCase()));
       if (!c || (c.onWatch && ev.target !== canvas && asWatch !== true) || (!c.inLists && ev.target.tagName === 'SELECT')) return;
       if (!current && !(c.always && c.always())) return;
       c.act();
@@ -1624,7 +1629,7 @@ export async function mount(container, options = {}) {
       }
       // On the wrist the lens does it. Never past FARTHEST: the controls would hold the camera there, and stepping back in from it
       // would then end too close.
-      const next = worn ? 1 : Math.max(1, Math.min(NARROW / camera.aspect, home.dist ? FARTHEST * fit / home.dist : Infinity));
+      const next = worn ? 1 : Math.max(LEAST, Math.min(NARROW / camera.aspect, home.dist ? FARTHEST * fit / home.dist : Infinity));
       if (next === fit) return !was.equals(camera.projectionMatrix);
       camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
       if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);

@@ -20,6 +20,7 @@
   "index.html",
   "js/benchmarks.js",
   "js/brands.js",
+  "js/card3d.js",
   "js/data.js",
   "js/data/labs.js",
   "js/find.js",

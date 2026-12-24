@@ -238,8 +238,8 @@ const PARTS = {
     if (tiers) t.fail(`brands: a tier is named twice: ${tiers}`);
     // To the very end, where there is no more to load and the link is gone.
     await t.open('brands/', rows('1–24'));
-    for (let i = 0; i < 12 && await count(ROWS) < 98; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
-    if (!await t.until(`document.querySelectorAll('${ROWS}').length === 98 && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the 98 recommended`);
+    for (let i = 0; i < 12 && await count(ROWS) < 108; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
+    if (!await t.until(`document.querySelectorAll('${ROWS}').length === 108 && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the 108 recommended`);
     // The whole list from an address, built a page at a time.
     await t.open('brands/?show=all&page=1-19', `document.querySelectorAll('${ROWS}').length === 440`);
     // A brand's own page: the list grows and the address stays the brand's.

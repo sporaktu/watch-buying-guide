@@ -28,6 +28,9 @@ A phone lying down, up to 440 px high, has the desktop's room, smaller, with Con
 - A sheet moves the watch's frame, not the canvas. Configure takes its height from the canvas, so opening or closing it makes the
   canvas again, once.
 - What is pressed is at least 44 px high. `node tools/fit-check.mjs <site-url>` looks at every part at 29 window sizes, phones included.
+- On a pick's card (`site/js/card3d.js`, the stage's `embedded` option) a finger going up or down always scrolls the page and one going
+  sideways turns the watch (`touch-action: pan-y`). There is no tap to switch that over: a card is as wide as the phone, and a tapped one
+  would hold the reader there.
 - An iPhone has no full screen for a page: Full screen there puts the site's own line away and leaves the browser's bars.
 
 ## Downloads
