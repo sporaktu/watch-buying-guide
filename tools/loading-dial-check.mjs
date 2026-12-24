@@ -58,6 +58,8 @@ const WATCHER = () => {
   }).observe(document, { childList: true, subtree: true });
 };
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+/** No dial is in the page, or none within two seconds: just after a load the page can be too busy to take a faded one out at once. */
+const clear = (page) => page.waitForFunction(() => !document.querySelector('.ld'), null, { timeout: 2000 }).then(() => true, () => false);
 
 async function common(name, browser, options) {
   const say = (yes, what, more) => ok(yes, `${name}: ${what}`, more), errors = [];
@@ -99,7 +101,7 @@ async function common(name, browser, options) {
     say(d && d.opacity === 1 && d.small === small && d.moving > 5, `${what}: the dial shows, moving`, d ? `“${d.words}”, ${d.size} px${d.small ? ', small' : ''}, track at ${d.at}` : 'none');
     if (d) say(d.through && !d.over.length && d.inside && d.hidden === 'true', `${what}: it covers no control and lets presses through`, d.over.join(', '));
     await go(); await done(); await pause(400);
-    say(await page.locator('.ld').count() === 0 && await page.locator('[data-ld]').count() === 0, `${what}: gone once it is there`);
+    say(await clear(page) && await page.locator('[data-ld]').count() === 0, `${what}: gone once it is there`);
     return d;
   };
   /** A wait that is the page's own work: what the page noted while it was held up. */
@@ -108,7 +110,7 @@ async function common(name, browser, options) {
     await act(); await done(); await pause(500);
     const list = await page.evaluate(() => window.__dials), d = list.find((x) => words.test(x.words));
     say(d && d.to !== null, `${what}: a dial comes before the work and goes after it`, d ? `“${d.words}”, ${d.to - d.from} ms` : JSON.stringify(list));
-    say(await page.locator('.ld').count() === 0, `${what}: none is left`);
+    say(await clear(page), `${what}: none is left`);
   };
   const said = (page) => page.evaluate(() => document.getElementById('dialSay').textContent);
 
@@ -164,7 +166,7 @@ async function common(name, browser, options) {
     say(tiles.length === 2 && tiles[0] === 'moving, Loading the watch, 1' && tiles[1] === 'at rest, Waiting, 1', 'Compare: each watch’s place has its dial', tiles.join(' | '));
     d = await dialNow(cmp); say(d && d.through && !d.over.length, 'Compare: it covers no control', d ? d.over.join(', ') : 'none');
     await go(); await cmp.waitForFunction(() => document.querySelectorAll('.cmp-tile.up').length === 2, null, { timeout: 90000 }); await pause(400);
-    say(await cmp.locator('.ld').count() === 0, 'Compare: gone once both are there');
+    say(await clear(cmp), 'Compare: gone once both are there');
     await c.close();
   }
 
@@ -175,7 +177,7 @@ async function common(name, browser, options) {
     await bad.route(/\/watch3d\/watches\/explorer\//, no);
     await bad.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer`);
     await bad.waitForSelector('.cmp-tile.up', { timeout: 90000 }); const first = await told(bad); await pause(400);
-    say(first && await bad.locator('.ld').count() === 0 && await bad.locator('.cmp-tile').count() === 1, 'Compare, a watch that fails: the page says so and no dial is left');
+    say(first && await clear(bad) && await bad.locator('.cmp-tile').count() === 1, 'Compare, a watch that fails: the page says so and no dial is left');
     await c.close();
     const { page: size, context: c2 } = await fresh();
     // Its files come, as Configure reads them to offer the size, but its build throws.
@@ -189,7 +191,7 @@ async function common(name, browser, options) {
     await size.waitForSelector('.cmp button[aria-label^="36 mm"]', { state: 'attached', timeout: 20000 });
     await size.evaluate(() => document.querySelector('.cmp button[aria-label^="36 mm"]').click());
     const second = await told(size); await pause(400);
-    say(second && await size.locator('.ld').count() === 0, 'Compare, another size that fails: the page says so and no dial is left');
+    say(second && await clear(size), 'Compare, another size that fails: the page says so and no dial is left');
     await c2.close();
   }
 
@@ -233,7 +235,7 @@ async function common(name, browser, options) {
     await bad.route(all, (r) => r.fulfill({ status: 404, body: 'no' }));
     await bad.goto(`${BASE}picks/`); await bad.waitForSelector('.btn3d[data-watch3d]'); await bad.locator('.btn3d[data-watch3d]').first().click();
     await bad.waitForSelector('.photo.is-failed', { timeout: 60000 }); await pause(300);
-    say(await bad.locator('.ld').count() === 0 && /\(W5\)\.$/.test(await bad.locator('.live3d-fail p').innerText()) && await bad.locator('.live3d-fail .btn3d').isVisible(), 'a Picks card: gives way to the failure line');
+    say(await clear(bad) && /\(W5\)\.$/.test(await bad.locator('.live3d-fail p').innerText()) && await bad.locator('.live3d-fail .btn3d').isVisible(), 'a Picks card: gives way to the failure line');
     await c2.close();
   }
 
@@ -244,11 +246,11 @@ async function common(name, browser, options) {
     await bad.goto(`${BASE}watch/${FIRST}/`); await bad.waitForSelector('.ld', { state: 'attached' });
     await bad.waitForFunction(() => document.getElementById('dialStage').dataset.watch3dFail, null, { timeout: 60000 }); await pause(300);
     const words = await bad.locator('.r-trouble').innerText();
-    say(await bad.locator('.ld').count() === 0 && /\(W5\)/.test(words) && /Try again/.test(words), 'the viewer: gives way to the failure line', words.replace(/\s+/g, ' '));
+    say(await clear(bad) && /\(W5\)/.test(words) && /Try again/.test(words), 'the viewer: gives way to the failure line', words.replace(/\s+/g, ' '));
     say(await bad.evaluate(() => getComputedStyle(document.getElementById('dial')).opacity) === '1', 'the viewer: and the flat dial is at its full strength');
     await bad.unroute(all);
     await bad.evaluate(() => [...document.querySelectorAll('.r-again button')][0].click()); await up(bad); await pause(300);
-    say(await bad.locator('.ld').count() === 0, 'the viewer: Try again brings the watch, and no dial is left');
+    say(await clear(bad), 'the viewer: Try again brings the watch, and no dial is left');
     await c.close();
   }
 
@@ -259,7 +261,7 @@ async function common(name, browser, options) {
     d = await dialNow(still);
     say(d && d.calm && d.moving === 0 && d.opacity === 1, 'reduced motion: the dial shows and nothing in it moves', d && `${d.moving} moving`);
     await go(); await up(still); await pause(300);
-    say(await still.locator('.ld').count() === 0, 'reduced motion: gone once it is there');
+    say(await clear(still), 'reduced motion: gone once it is there');
     const peak = await still.evaluate(async () => {
       const m = await import('/js/loading-dial.js'), host = document.getElementById('dialStage'), x = m.loadingDial(host); let most = 0;
       x.start('Short'); const t = performance.now(), e = host.querySelector('.ld');
