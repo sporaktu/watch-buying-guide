@@ -170,6 +170,15 @@
     return { classic: q.get('light') === 'classic', low: q.get('display') === 'low' };
   } catch (e) { return { classic: false, low: false }; } })();
   if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
+  // Shooting mode (?shot=1, for tools/watch3d-shots.sh and tools/watch3d-closeup.mjs): keeps the pre-room layout
+  // (style.css) with the page's chrome hidden, so the watch stands alone and centred on the plain backdrop at the same
+  // framing and size as before the dark room. Visitors never see this flag.
+  const shotAsked = (() => { try { return new URLSearchParams(location.search).get('shot') === '1'; } catch (e) { return false; } })();
+  if (shotAsked) {
+    document.documentElement.dataset.shot = 'yes';
+    const look = document.querySelector('link[href*="room.css"]');
+    if (look) look.disabled = true;
+  }
   let quiet = false;      // opened by the page on arrival, not by the reader: see the top of this file
   let lastFace = null;    // the face of the watch last asked for, for the 3D watch button on a face with none
   let acted = false;
@@ -232,6 +241,7 @@
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (lightAsked.classic) u.set('light', 'classic');
     if (lightAsked.low) u.set('display', 'low');
+    if (shotAsked) u.set('shot', '1');
     // Preserve frozen screenshot clock params when present.
     try {
       const cur = new URLSearchParams(location.search);
@@ -303,7 +313,7 @@
       view.closest('.dial-ctl').after(optPicker.el);
     }
     optPicker.show(sold, handle.model);
-    openOpts(optsByHand || (optsOpen() && (beside.matches || inRoom())));
+    openOpts(!shotAsked && (optsByHand || (optsOpen() && (beside.matches || inRoom()))));
   }
   // Configure is open to begin with where it stands beside the watch (style.css), under the lists; where it would push the watch
   // or itself off the first screen, only once its button is pressed. The dark room (js/room.js) has a place for it at every size.
@@ -927,7 +937,7 @@
     };
   }
   const roomPick = face => { if (on) pickFace(face); else { act(); dials.choose(face); } };
-  import('./js/room.js').then(m => {
+  if (!shotAsked) import('./js/room.js').then(m => {
     room = m.makeRoom({
       stage, view, info: roomInfo, count: countWords, current: () => idOf(lineOf(dials.current())) || '',
       rows: () => [...picker.options].map(o => ({ ...rowOf(idOf(o.value)), value: idOf(o.value) })),

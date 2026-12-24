@@ -43,6 +43,15 @@ export function classicLight(address) {
   return address.replace(/(?=#|$)/, `${u.search ? '&' : '?'}light=classic`);
 }
 
+/** The page address with shot=1, the site's shooting layout (watch alone, centred, without the page's menus), unless it
+ * already carries a shot= of its own (shot=0 keeps the visitor page). Harmless on pages that ignore it. */
+export function shotMode(address) {
+  let u;
+  try { u = new URL(address); } catch (e) { throw new UsageError(`"${address}" is not a page address`); }
+  if (u.searchParams.has('shot')) return address;
+  return address.replace(/(?=#|$)/, `${u.search ? '&' : '?'}shot=1`);
+}
+
 /** Runs a tool's main function and exits with what it returns (0 pass, 1 a check failed, 2 wrong usage). A main that
  * returns nothing but set process.exitCode (guide-check, app-check, photos-check) exits with that, not 0. */
 export async function run(main) {

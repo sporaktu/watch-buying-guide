@@ -1044,3 +1044,8 @@ html:has(.wl.sheet){overflow:hidden}
   .lab-side{padding:18px 16px 22px}
 }
 @media (max-width:480px){.lab-stage{padding:12px 8px 16px}.lab-btns button{padding:11px 11px}.lab-side h3{font-size:28px}}
+/* Shooting mode (?shot=1, watch3d.js): keeps the pre-room stage size and framing with all page chrome hidden,
+   so shot tools photograph the watch alone, centred, on the plain backdrop. */
+html[data-shot="yes"] :is(.r-title,.r-low,.r-bar,.r-find,.r-pages){display:none!important}
+html[data-shot="yes"] :is(.mast>div:first-child,.dial-ctl,.dial-name,.dial-price,.dial-fail,.news-row,.dial-wrap>.watch-opts,.jump,.dock,.rail,.rail-shade,body>.wl,#dialStage>:not(canvas.watch3d)){visibility:hidden!important;pointer-events:none!important}
+html[data-shot="yes"]:not(:has(#dialStage.classic)) body{background:#0b0b0e}

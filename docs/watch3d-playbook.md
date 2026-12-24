@@ -509,8 +509,9 @@ rate from software.
 Each round:
 
 1. A runner shoots, with the clock frozen and `--scale 2`: the six views (once per strap), and your named
-   close-ups. A shot is the whole browser window with the watch in a square at its top right, 400 pixels wide, or
-   800 at scale 2; appendix A's sheet script cuts each shot down to the watch. Choose 10 to 18
+   close-ups. Each shot is the watch alone, centred on the plain backdrop without the page's menus (`?shot=1`),
+   cut to a square of the watch's own canvas (735 pixels wide, or 1470 at `--scale 2`); `tools/watch3d-sheet.py`
+   lays pictures out whole. Choose 10 to 18
    close-up cameras once (dial, numerals, hand stack, bezel edge, crystal edge-on, crown, lug root, side profile,
    end link or strap at the lugs, clasp or buckle from above and below, back, underside) and keep the list in
    `NOTES.md`. Re-shoot the same list after every change, so a late change that breaks an early part is seen.
@@ -775,8 +776,10 @@ git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js site/watch
 
 Pictures. Each run prints, per view, the renderer and a report line (the watch's id, triangles, draw calls,
 warnings), and exits 1 on any console message, failed request or report warning. Window 1440 by 900, clock frozen
-at 10:08:30 on 26 November 2026. Six views take about 25 seconds on a graphics card, 45 seconds to 5 minutes on the
-software renderer.
+at 10:08:30 on 26 November 2026. The script adds `shot=1` (the watch alone, centred on the plain backdrop, without
+the page's menus, cut to a square of the canvas: 735 pixels a side, or 1470 at `--scale 2`) and `light=classic`
+(the studio light; pass `--query light=case` for the display case). Six views take about 25 seconds on a graphics
+card, 45 seconds to 5 minutes on the software renderer.
 
 ```sh
 tools/watch3d-shots.sh --scale 2 $BASE $SLUG "$OUT/six"; echo "exit $?"            # the six views, strict
@@ -825,40 +828,14 @@ WATCH3D_RENDERER=software node "$OUT/flat-check.mjs" "${BASE}?dial=$SLUG&time=10
 WATCH3D_RENDERER=software node "$OUT/flat-check.mjs" "${BASE}?dial=$SLUG&time=10:08:30&gl=0" "$OUT/flat-gl0.png"
 ```
 
-Contact sheets. Save this as `$OUT/sheet.py` (it needs python3 with Pillow, as `tools/flat-stills.mjs` does):
-
-```python
-# Lays pictures out in a grid, each with its folder and file name underneath.
-#   python3 sheet.py OUT.jpg COLUMNS CELL_WIDTH PICTURE...
-# A picture that is a whole window from the shot tool (1440 by 900, or a multiple) is cut down to the watch, which the
-# page draws in a square 400 wide at (1020, 56). Any other picture (a maker's photograph) is used whole.
-import sys
-from PIL import Image, ImageDraw
-out, cols, w = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-pics = []
-for p in sys.argv[4:]:
-    im = Image.open(p).convert('RGB')
-    k = im.width / 1440
-    if k == int(k) and im.height == 900 * k:
-        im = im.crop((int(1020 * k), int(56 * k), int(1420 * k), int(456 * k)))
-    pics.append(('/'.join(p.rsplit('.', 1)[0].split('/')[-2:]), im))
-h = max(round(im.height * w / im.width) for _, im in pics)
-rows = -(-len(pics) // cols)
-sheet = Image.new('RGB', (cols * w, rows * (h + 24)), '#101114')
-draw = ImageDraw.Draw(sheet)
-for i, (name, im) in enumerate(pics):
-    im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-    x, y = (i % cols) * w, (i // cols) * (h + 24)
-    sheet.paste(im, (x, y + (h - im.height) // 2))
-    draw.text((x + 8, y + h + 6), name, fill='#e8e8e8')
-sheet.save(out, quality=90)
-```
+Contact sheets. `tools/watch3d-sheet.py` lays pictures out in a grid, each used whole (it needs python3 with Pillow,
+as `tools/flat-stills.mjs` does):
 
 ```sh
-python3 "$OUT/sheet.py" "$OUT/six-views.jpg" 3 640 "$OUT"/six/{hero,front,side,back,clasp,bracelet}.png
-python3 "$OUT/sheet.py" "$OUT/close-ups.jpg" 4 480 "$OUT"/close/{dial,crown,lug,side}.png
-python3 "$OUT/sheet.py" "$OUT/beside-gmt.jpg" 2 720 "$OUT/gmt/hero.png" "$OUT/six/hero.png" "$OUT/gmt/front.png" "$OUT/six/front.png"
-python3 "$OUT/sheet.py" "$OUT/beside-reference.jpg" 2 720 "$OUT/ref/front.jpg" "$OUT/six/front.png" "$OUT/ref/three-quarter.jpg" "$OUT/six/hero.png"
+python3 tools/watch3d-sheet.py "$OUT/six-views.jpg" 3 640 "$OUT"/six/{hero,front,side,back,clasp,bracelet}.png
+python3 tools/watch3d-sheet.py "$OUT/close-ups.jpg" 4 480 "$OUT"/close/{dial,crown,lug,side}.png
+python3 tools/watch3d-sheet.py "$OUT/beside-gmt.jpg" 2 720 "$OUT/gmt/hero.png" "$OUT/six/hero.png" "$OUT/gmt/front.png" "$OUT/six/front.png"
+python3 tools/watch3d-sheet.py "$OUT/beside-reference.jpg" 2 720 "$OUT/ref/front.jpg" "$OUT/six/front.png" "$OUT/ref/three-quarter.jpg" "$OUT/six/hero.png"
 ```
 
 Git and the pull request:
