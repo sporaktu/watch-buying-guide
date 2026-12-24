@@ -71,9 +71,11 @@ const SIZE = 12;          // cards to a page
 let pf = 'all', pages = {a: 1, b: 1}, on = false, end = null;   // end: what is under the list (pager.js)
 try { pf = localStorage.getItem('wbm-pf') || 'all'; } catch(e) {}
 if (!PF.some(([k]) => k === pf)) pf = 'all';
+// Money no object ($15,000 and up) has a filter of its own, and those picks are in no other list and not in the count.
+const keeps = p => p.tier === 'nolimit' ? pf === 'nolimit' : pf === 'all' || (p.tags || []).includes(pf);
 // The picks the filter keeps, in the order they are shown: the core picks, then the ones worth stretching for.
 export function list(){
-  const l = PICKS.filter(p => pf === 'all' || (p.tags || []).includes(pf));
+  const l = PICKS.filter(keeps);
   return l.filter(p => p.tier !== 'step-up').concat(l.filter(p => p.tier === 'step-up'));
 }
 export const params = () => ({f: pf === 'all' ? '' : pf, page: pageText(pages)});
@@ -108,7 +110,7 @@ const card$ = key => document.querySelector(`#picks .card[data-key="${CSS.escape
 export function init(){
   if (on) return;
   on = true;
-  document.querySelectorAll('.npicks').forEach(el => { el.textContent = PICKS.length; });
+  document.querySelectorAll('.npicks').forEach(el => { el.textContent = PICKS.filter(p => p.tier !== 'nolimit').length; });
   $('pfilter').innerHTML = PF.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === pf}">${l}</button>`).join('');
   $('pfilter').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -138,10 +140,10 @@ export function apply(q){
   draw();
   return end.fill(b);
 }
-// Show one pick's card: the filter goes back to All if it hides the pick, and the page with the card is shown. Returns the card.
+// Show one pick's card: if the filter hides the pick it goes back to All (or to Money no object), and the page with the card is shown. Returns the card.
 export function show(p){
   let moved = false;
-  if (pf !== 'all' && !(p.tags || []).includes(pf)) { pf = 'all'; moved = true; try { localStorage.setItem('wbm-pf', pf); } catch(e) {} }
+  if (!keeps(p)) { pf = p.tier === 'nolimit' ? 'nolimit' : 'all'; moved = true; try { localStorage.setItem('wbm-pf', pf); } catch(e) {} }
   const at = Math.floor(list().indexOf(p) / SIZE) + 1;
   if (at < pages.a || at > pages.b) { pages = {a: at, b: at}; moved = true; }
   if (moved) { draw(); setAddress('picks', params()); }

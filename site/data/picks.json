@@ -45,7 +45,8 @@
     "band": "Steel, solid links, quick-release",
     "adjust": "Yes: 3 or 6mm on the fly on the bracelet, 7mm in six steps on the strap's carbon clasp",
     "strap": "Folding clasp included on the strap versions: carbon fiber, with its own 7mm of micro-adjust"
-   }
+   },
+   "watch3d": "formex-essence-39-white"
   },
   {
    "key": "longines-spirit-40-ivory",
@@ -176,7 +177,8 @@
     "band": "Milanese mesh bracelet optional",
     "adjust": "No: ordinary strap, sized by its holes",
     "strap": "Pin buckle: leather, suede or rubber strap at this price"
-   }
+   },
+   "watch3d": "farer-resolute-iii"
   },
   {
    "img": "halios",
@@ -639,7 +641,8 @@
     "band": "Steel bracelet optional, $60 more",
     "adjust": "None listed: NOMOS doesn't describe the bracelet's clasp",
     "strap": "Shell cordovan strap, buckle not named. NOMOS sells a folding clasp separately"
-   }
+   },
+   "watch3d": "nomos-ludwig-38-enamel"
   },
   {
    "key": "nomos-orion-38",
@@ -960,7 +963,8 @@
     "band": "Steel H-link, no quick-release",
     "adjust": "Yes: push-button micro-adjust in the clasp, about 5mm according to a hands-on review. Longines gives no figure"
    },
-   "img": "longines-hydroconquest-42-blue"
+   "img": "longines-hydroconquest-42-blue",
+   "watch3d": "hydroconquest-2026"
   },
   {
    "key": "formex-reef-42-white",
@@ -1646,7 +1650,8 @@
     "water": "50m",
     "crystal": "Sapphire, display back"
    },
-   "img": "stowa-marine-original-41"
+   "img": "stowa-marine-original-41",
+   "watch3d": "stowa-marine-41"
   },
   {
    "key": "laco-bremerhaven-42-5",
@@ -1747,7 +1752,8 @@
     "lug": "20mm",
     "band": "Steel, riveted style",
     "adjust": "Yes: T-fit clasp, 8mm in five positions, no tools"
-   }
+   },
+   "watch3d": "black-bay-pro-opaline"
   },
   {
    "key": "tudor-black-bay-gmt-opaline",
@@ -1829,7 +1835,8 @@
     "band": "Steel, riveted style",
     "adjust": "Yes: Tudor's T-fit clasp, about 8mm in five positions, no tools",
     "strap": "Rubber strap version (M7939G1A0NRU-0002, $5,275), on the same T-fit clasp"
-   }
+   },
+   "watch3d": "black-bay-58-gmt"
   },
   {
    "key": "grand-seiko-sbgm221",
@@ -1936,7 +1943,8 @@
     "lug": "20mm",
     "band": "Titanium",
     "adjust": "None listed: push-button folding clasp, and Grand Seiko describes no adjustment"
-   }
+   },
+   "watch3d": "grand-seiko-snowflake"
   },
   {
    "key": "oris-big-crown-473",
@@ -1983,7 +1991,8 @@
     "band": "Steel H-link bracelet optional ($5,200)",
     "adjust": "None listed for the bracelet. The leather strap's clasp has a fine adjustment; Oris doesn't say how far it moves or whether it needs a tool",
     "strap": "Folding clasp included: leather strap on a steel butterfly clasp with fine adjustment"
-   }
+   },
+   "watch3d": "oris-pointer-date-473"
   },
   {
    "key": "nomos-metro-neomatik-39",
@@ -2109,7 +2118,8 @@
     "band": "Steel, shaped to the case",
     "adjust": "Slight: butterfly clasp with Omega's comfort setting. Omega gives no figure, but about 2mm has been reported"
    },
-   "img": "omega-aqua-terra-41-silver"
+   "img": "omega-aqua-terra-41-silver",
+   "watch3d": "aqua-terra-41"
   },
   {
    "key": "tudor-black-bay-chrono-opaline",
@@ -2142,7 +2152,9 @@
     "band": "Steel three-link, riveted style",
     "adjust": "Yes: T-fit clasp, 8mm in five positions, no tools"
    },
-   "img": "tudor-black-bay-chrono-opaline"
+   "img": "tudor-black-bay-chrono-opaline",
+   "watch3d": "black-bay-chrono",
+   "watch3dRef": "M79360N-0012"
   },
   {
    "key": "tudor-black-bay-chrono-flamingo-blue",
@@ -2183,7 +2195,8 @@
     "band": "Steel five-link",
     "adjust": "Yes: T-fit clasp, 8mm in five positions, no tools"
    },
-   "img": "tudor-black-bay-chrono-flamingo-blue"
+   "img": "tudor-black-bay-chrono-flamingo-blue",
+   "watch3d": "black-bay-chrono"
   },
   {
    "key": "tudor-pelagos-42-blue",
@@ -2369,7 +2382,8 @@
     "band": "Steel bracelet optional ($10,700)",
     "adjust": "None listed on the strap clasp or the bracelet",
     "strap": "Folding clasp included: alligator strap on a steel folding clasp"
-   }
+   },
+   "watch3d": "navitimer"
   },
   {
    "key": "sinn-u50-b-tegiment",
@@ -2484,7 +2498,8 @@
     "water": "100m",
     "crystal": "Sapphire, display back"
    },
-   "img": "oris-propilot-x-calibre-115"
+   "img": "oris-propilot-x-calibre-115",
+   "watch3d": "oris-propilot-x-115"
   },
   {
    "key": "tutima-patria-admiral-blue",

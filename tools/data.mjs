@@ -279,6 +279,7 @@ export async function build({ check = false } = {}) {
 
   // ---- The picks
   const P = D.picks, keys = new Set(), tags = new Map(P.filters);
+  for (const p of P.picks) if (!['core', 'step-up', 'nolimit'].includes(p.tier)) bad(`picks.json: ${p.key || p.img} has the tier "${p.tier}"; use core, step-up or nolimit`);
   // The tags the page adds from what a pick says (tags.js), so the search finds a pick by every filter it is under.
   const tagged = P.picks.map((p) => { const q = structuredClone(p); tagPick(q); return q; });
   for (const p of P.picks) {
