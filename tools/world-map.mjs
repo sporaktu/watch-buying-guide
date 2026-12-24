@@ -867,7 +867,6 @@ function gatherRegions(states, labels, countries) {
         }
       }
       if (far > REACH) { snap.far.push(`${line.code} ${p[0] / 1e6},${p[1] / 1e6}`); continue; }
-      if (process.env.ENDS && far > 0) console.error(JSON.stringify([line.code, p[0] / 1e6, p[1] / 1e6, best[0] / 1e6, best[1] / 1e6, far]));
       line.points = [...line.points];
       if (far > SNAP) {
         snap.carried++;
@@ -915,6 +914,7 @@ function writeRegions({ units, lines, labelAt }, { land, vertices }, european) {
         s + (outer ? area(outer) - holes.reduce((h, ring) => h + area(ring), 0) : 0), 0), 0);
       let name = u.larger ? RENAME[code]?.[u.larger] ?? u.larger :
         RENAME[code]?.[u.p.name] ?? RENAME[code]?.[u.p.name_en] ?? plainName(u.p.name_en || u.p.name || '');
+      name = RENAME[code]?.[name] ?? name;
       // American maps print Japanese names without the long marks
       if (code === 'JPN') name = name.normalize('NFD').replace(/\u0304/g, '').normalize('NFC');
       if (!name) return null;
