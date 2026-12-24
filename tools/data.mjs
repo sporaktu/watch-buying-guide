@@ -79,6 +79,52 @@ function shellFiles(PAGES, bad) {
   return files;
 }
 
+// ---- Where each brand is run from: brands.json "hq", keyed by the brand's name, for the map of head offices.
+// { city, region?, country, lat, lon, precise: "address" | "city", source, checked, note?, row? }. A row that names more
+// than one company keeps its own entry for the first, and each other company has one under its own name whose "row" says
+// which row it belongs to. country is where the office is, so it may differ from the row's; then the note says why.
+// Boxes are [south, north, west, east], rough on purpose: they catch a swapped or mistyped coordinate, not a wrong street.
+const HQ_BOXES = {
+  'Andorra': [[42.4, 42.7, 1.4, 1.8]], 'Isle of Man': [[54, 54.45, -4.85, -4.25]],
+  'Australia': [[-43.7, -10, 112.9, 153.7]], 'Austria': [[46.3, 49.1, 9.5, 17.2]], 'Belarus': [[51.2, 56.2, 23.1, 32.8]],
+  'Belgium': [[49.4, 51.6, 2.5, 6.4]], 'Canada': [[41.6, 83.2, -141.1, -52.6]], 'China': [[18, 53.6, 73.5, 135]],
+  'Czech Republic': [[48.5, 51.1, 12, 18.9]], 'Denmark': [[54.5, 57.8, 8, 15.2]], 'Estonia': [[57.5, 59.7, 21.7, 28.2]],
+  'Finland': [[59.7, 70.1, 20.5, 31.6]], 'France': [[41.3, 51.2, -5.2, 9.6]], 'Germany': [[47.2, 55.1, 5.8, 15.1]],
+  'Hong Kong': [[22.1, 22.6, 113.8, 114.5]], 'Iceland': [[63.2, 66.6, -24.6, -13.4]], 'India': [[6.7, 35.7, 68, 97.5]],
+  'Ireland': [[51.4, 55.4, -10.5, -6]], 'Israel': [[29.4, 33.4, 34.2, 35.9]], 'Italy': [[35.4, 47.1, 6.6, 18.6]],
+  'Japan': [[24, 45.6, 122.9, 146]], 'Liechtenstein': [[47, 47.3, 9.45, 9.65]], 'Luxembourg': [[49.4, 50.2, 5.7, 6.55]],
+  'Malaysia': [[0.8, 7.5, 99.6, 119.3]], 'Monaco': [[43.72, 43.76, 7.4, 7.45]], 'Netherlands': [[50.7, 53.6, 3.3, 7.3]],
+  'New Zealand': [[-47.4, -34.3, 166.3, 178.7]], 'Norway': [[57.9, 71.2, 4.5, 31.2]], 'Poland': [[49, 54.9, 14.1, 24.2]],
+  'Portugal': [[36.9, 42.2, -9.6, -6.1]], 'Russia': [[41, 82, 19.6, 180]], 'Singapore': [[1.15, 1.48, 103.6, 104.1]],
+  'Slovenia': [[45.4, 46.9, 13.3, 16.6]], 'South Korea': [[33, 38.7, 124.5, 131]], 'Spain': [[36, 43.8, -9.4, 4.4], [27.6, 29.5, -18.2, -13.3]],
+  'Sweden': [[55.3, 69.1, 10.9, 24.2]], 'Switzerland': [[45.8, 47.9, 5.9, 10.6]], 'Taiwan': [[21.8, 25.4, 119.9, 122.1]],
+  'Thailand': [[5.6, 20.5, 97.3, 105.7]], 'Turkey': [[35.8, 42.2, 25.6, 44.9]], 'UK': [[49.8, 60.9, -8.7, 1.8]],
+  'United Arab Emirates': [[22.6, 26.1, 51.5, 56.4]], 'USA': [[24.4, 49.4, -125, -66.9], [18.9, 22.3, -160.3, -154.8], [51, 71.5, -180, -129.9]],
+};
+const HQ_KEYS = new Set(['city', 'region', 'country', 'lat', 'lon', 'precise', 'source', 'checked', 'note', 'row']);
+function checkHeadOffices(B, rows, names, bad) {
+  const HQ = B.hq || {}, country = new Map(rows.map((r) => [r[0], r[1].split('/')]));
+  for (const n of names) if (!HQ[n]) bad(`brands.json: "${n}" has no hq`);
+  for (const [k, h] of Object.entries(HQ)) {
+    const at = `brands.json: hq "${k}"`;
+    for (const f of Object.keys(h)) if (!HQ_KEYS.has(f)) bad(`${at} has "${f}", which isn't a field (a typo?)`);
+    if (names.has(k)) { if ('row' in h) bad(`${at} is a brand of its own, so it takes no "row"`); }
+    else if (!names.has(h.row)) bad(`${at} isn't a brand, and has no "row" naming the row it belongs to`);
+    else if (!h.row.includes(k)) bad(`${at}: the row "${h.row}" doesn't name it`);
+    for (const f of ['city', 'country', 'source', 'checked']) if (typeof h[f] !== 'string' || !h[f]) bad(`${at} has no ${f}`);
+    for (const f of ['region', 'note']) if (f in h && (typeof h[f] !== 'string' || !h[f])) bad(`${at}: ${f} is empty; leave it out instead`);
+    if (!['address', 'city'].includes(h.precise)) bad(`${at}: precise is "address" or "city"`);
+    if (h.source && !/^https?:\/\/\S+$/.test(h.source)) bad(`${at}: source is not a web address`);
+    if (h.checked && !/^\d{4}-\d{2}-\d{2}$/.test(h.checked)) bad(`${at}: checked is a date, YYYY-MM-DD`);
+    if (!(Number.isFinite(h.lat) && Math.abs(h.lat) <= 90 && Number.isFinite(h.lon) && Math.abs(h.lon) <= 180)) { bad(`${at}: lat or lon is missing or out of range`); continue; }
+    const boxes = HQ_BOXES[h.country];
+    if (h.country && !boxes) bad(`${at}: there's no box for "${h.country}" in tools/data.mjs; add one`);
+    if (boxes && !boxes.some(([s, n, w, e]) => h.lat >= s && h.lat <= n && h.lon >= w && h.lon <= e)) bad(`${at}: ${h.lat}, ${h.lon} isn't in ${h.country}`);
+    const said = country.get(names.has(k) ? k : h.row);
+    if (said && h.country && !said.includes(h.country) && !h.note) bad(`${at}: the list says ${said.join('/')}, the head office is in ${h.country}; say why in "note"`);
+  }
+}
+
 // ---- The benchmark runs (docs/watch3d-benchmark.md). A run says what is known: a measure left out, or null, is unknown.
 function checkBenchmarks(B, bad) {
   const w = { window: {} };
@@ -271,6 +317,7 @@ export async function build({ check = false } = {}) {
     if (!names.has(k)) bad(`brands.json: steel has "${k}", which isn't a brand`);
     if (!Array.isArray(s) || !['904L', 'own'].includes(s[0]) || typeof s[1] !== 'string' || !s[1]) bad(`brands.json: steel "${k}" should be ["904L" or "own", "which steel, on which models"]`);
   }
+  checkHeadOffices(B, rows, names, bad);
 
   // ---- The photos every record names
   const photo = (name, where) => { if (name && !D.photos.photos[name]) bad(`${where}: no photo "${name}" (photos.json; add it with tools/photos.mjs)`); };
