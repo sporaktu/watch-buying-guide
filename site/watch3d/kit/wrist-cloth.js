@@ -122,7 +122,8 @@ export function makeTailor(arm) {
         let open = min(1.06, 1 + deep * 0.075); if (open < 1) open = 0.62 + 0.38 * exp((open - 1) / 0.38);      // never black: light comes through cloth
         if (start) { const e = ease(0, 14, mm); r = start(X * k, t) * (1 - e) + r * e; if (!start.flush) open *= 0.55 + 0.45 * ease(0, 7, mm); }
         if (G.gathers) {      // drawn into the cuff: many small folds, deepest at the seam and gone a few centimetres up
-          const a = G.gathers * t + 1.9 * sin(3 * t + 0.6) + 1.2 * sin(7 * t) + 0.5 * sin(mm / 9 + 5 * t), d = exp(-mm / 30) * ease(0, 6, mm), c = sin(a) + 0.35 * sin(2.3 * a + 1); r += d * (1.3 + 1.5 * c); open *= 1 - 0.3 * d * max(0, -c);
+          const n = 1.9 * sin(3 * t + 0.6) + 1.2 * sin(7 * t) + 0.5 * sin(mm / 9 + 5 * t), a = G.gathers * t + n, d = exp(-mm / 30) * ease(0, 6, mm), c = sin(a) + 0.35 * sin(Math.round(2.3 * G.gathers) * t + 2.3 * n + 1);      // whole waves, so that they meet at the seam
+          r += d * (1.3 + 1.5 * c); open *= 1 - 0.3 * d * max(0, -c);
         }
         if (least) { const m = least(X * k, t); if (r < m + 2) { const e = clamp((m + 2 - r) / 4, 0, 1); r = max(r, m) + e * 0.6; } }
         put(X, t, max(r, k * skinAt(X, t) + 1.3) + (off.at ? off.at(X * k, t) : off)); return [mm + (start ? 0 : 0), open, part];

@@ -322,7 +322,7 @@ export function makeArm(form) {
   };
   /** The skin in the direction `deg` round the arm at x, as [y, z, distance from the axis]. */
   function skinOut(x, deg) {
-    const s = sin(deg * D), c = cos(deg * D); let a = 6, b = 70;
+    const s = sin(deg * D), c = cos(deg * D); let a = 6, b = 70; if (skinAt(x, 70 * s, 70 * c) < 0) { a = 70; b = 130; }      // a biceps reaches further out
     for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (skinAt(x, m * s, m * c) < 0) a = m; else b = m; }
     return [b * s, b * c, b];
   }
