@@ -15,7 +15,8 @@
 //   cam:x,y,z:tx,ty,tz[:name] camera position and target in millimetres. Needs window[HANDLE].setCamera.
 //   asis[:name]               the page as loaded.
 // The watch is lit by the studio (light=classic is added to the address) unless the address has a light= or display= of
-// its own: light=case is the display case, which readers see.
+// its own: light=case is the display case, which readers see. On the site page shot=1 is also added unless shot= is
+// already set, so the watch stands alone and centred without the page's menus (shot=0 keeps the visitor page).
 // Settings: W, H (window, default 1400 by 900), SCALE (device scale, default 1; 2 doubles the pixels), CLIP
 // (x,y,w,h in CSS pixels, or "canvas"), HIDE (CSS selectors of page furniture to hide), WAIT (ms after each move,
 // default 250), ROTATE_SPEED (the page's orbit rotate speed, default 0.8), SETTLE (frames to let a drag's damping
@@ -48,7 +49,7 @@ function parseShot(text, index) {
 await lib.run(async () => {
   const [given, outDir, ...texts] = process.argv.slice(2);
   if (!given || !outDir || !texts.length) throw new lib.UsageError(USAGE);
-  const url = lib.classicLight(given);
+  const url = lib.shotMode(lib.classicLight(given));
   const shots = texts.map(parseShot);
   const out = path.resolve(outDir);
   mkdirSync(out, { recursive: true });
