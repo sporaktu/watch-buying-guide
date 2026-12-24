@@ -52,12 +52,12 @@ function hobnails(n, turn) {
 const facets = (m) => roomy(m, { box: 0.5, floor: '( 1.0 - 0.8 * smoothstep( 0.35, 0.9, way.x ) ) * ( 1.0 - 0.35 * smoothstep( 0.1, 0.7, - way.x ) )', shade: KEEP });
 
 /** A face of the glass that mirrors with strength k, and less the flatter you look at it: a real one would turn white there and hide the dial. */
-export function calm(m, k) {
+export function calm(m, k, most = 0.07) {      // most: light the glass may add; without a limit a lamp mirrored in it turned the silver dial pure white
   m.specularIntensity = k;
   m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= mix(0.1, 1.0, smoothstep(0.12, 0.62, abs(dot(normalize(normal), normalize(vViewPosition)))));\n#include <opaque_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= mix(0.1, 1.0, smoothstep(0.12, 0.62, abs(dot(normalize(normal), normalize(vViewPosition)))));\noutgoingLight /= 1.0 + max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)) / ' + most.toFixed(3) + ';\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => '6119 calm glass';
+  m.customProgramCacheKey = () => `6119 calm glass ${most}`;
   return m;
 }
 
@@ -100,12 +100,12 @@ export function buildBezel({ M, F, D, report }) {
 
   // --- the sapphire. [R] the side pictures' outline: out of the rail the edge leans in at 45 degrees up to (16.5, 5.87) and there turns
   // on a small round into the top, which is domed by 0.18
-  const shell = (m, k) => calm(mine(m.clone()), k), rim = D.glassEdgeR, top = (r) => D.glassTop - (D.glassTop - D.glassEdge) * (r / rim) ** 2;
+  const shell = (m, k, most = F.metal === 'white' ? 0.07 : 0.025) => calm(mine(m.clone()), k, most), rim = D.glassEdgeR, top = (r) => D.glassTop - (D.glassTop - D.glassEdge) * (r / rim) ** 2;
   const sheet = (f, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const r = a + (b - a) * i / n; return [r, f(r)]; });
   const G = D.glassR, turnIn = round([16.6, 5.78], [16.49, 5.905], [16.32, top(16.32)], 8);
   add(lathe([sheet(() => D.glassTop - D.glassT, 0, 16.75, 6)], { segs: 128 }), shell(M.crystalInner, 0.03), 'crystal underside', 19);
   add(lathe([sheet(top, 16.32, 0, 20)], { segs: 160 }), shell(M.crystal, 0.07), 'crystal', 20);
-  add(lathe([[[G, D.wallTop + 0.02], [G, 5.17]], [[G, 5.17], [16.6, 5.78]], turnIn], { segs: 240 }), shell(M.crystal, 0.2), 'crystal edge', 21);
+  add(lathe([[[G, D.wallTop + 0.02], [G, 5.17]], [[G, 5.17], [16.6, 5.78]], turnIn], { segs: 240 }), shell(M.crystal, 0.2, 0.5), 'crystal edge', 21);
 
   const triangles = group.children.reduce((n, m) => n + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0), need = (ok, text) => { if (!ok) report.warnings.push(`bezel: ${text}`); };
   need(triangles <= 60000, `${triangles} triangles, over 60000`);
