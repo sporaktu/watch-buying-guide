@@ -18,7 +18,7 @@ export const NOSE = 2.4;                 // [E] the fold at the buckle reaches t
 const RT = 0.36, RB = 0.25;              // [E] the rounded edges of hide and lining
 const TURN = 2.0, TURN2 = 5.5, STEP = 0.16;      // [R] from behind: the hide comes 3.6 back round the bar; at the buckle [E]; it stands STEP off the lining
 const PAD = [0.62, 0.3];                 // [R] side and front: the outside falls this much from its middle to its edges, at the lugs and at the end
-const THREAD = 0.36, ROW_END = 7.8;      // [R] from behind: a thread 0.8 wide; [E] the side rows of the short piece end under the first loop
+const THREAD = 0.41, ROW_END = 7.8;      // [R] from behind: a thread 0.8 wide; [E] the side rows of the short piece end under the first loop
 const TIP = 0.6, APEX = 3.0;             // [R] the maker's buckle picture: the tip a rounded point, the row of stitches running round it
 const TILE = 14, SIDE = 10;              // mm to a tile of the fine wrinkles; steps along one side of the square round a hole
 const STAMP = { at: 14.6, r: 4.45, half: 6 };    // [R] from behind: the cross in the lining, its middle this far from the bar
@@ -67,7 +67,7 @@ function scales(first, p0, p1, plain, seed) {
     rows.push({ at: last.at + gap, splits });
   }
   rows.push({ at: p1 + 50, splits: [[-4.2, 0], [5.4, 0]] });
-  for (const b of rows) Object.assign(b, { tilt: (r() - 0.5) * 0.05, a: 0.25 + 0.3 * r(), f: 0.3 + 0.16 * r(), h: 6 * r(), a2: 0.08 + 0.1 * r(), f2: 0.9 + 0.5 * r(), h2: 6 * r(), wide: 0.75 + 0.75 * r() });
+  for (const b of rows) Object.assign(b, { tilt: (r() - 0.5) * 0.05, a: 0.25 + 0.3 * r(), f: 0.3 + 0.16 * r(), h: 6 * r(), a2: 0.08 + 0.1 * r(), f2: 0.9 + 0.5 * r(), h2: 6 * r(), wide: 1.35 + 0.95 * r() });      // [R] front strap picture: the crossways creases are bands 1.3 to 2.2 wide
   const wave = (b, x) => b.at + b.tilt * x + b.a * Math.sin(b.f * x + b.h) + b.a2 * Math.sin(b.f2 * x + b.h2);
   return (p, x, out) => {
     let i = 1; while (i < rows.length - 1 && wave(rows[i], x) < p) i++;
@@ -99,15 +99,16 @@ function drawAll(PLAN, holes, furrows, plain) {
       for (let x = 0; x < W; x++) {
         const u = x / low, i0 = u | 0, s = u - i0, at = (f) => (f[a0 + i0] * (1 - s) + f[a0 + i0 + 1] * s) * (1 - t) + (f[b0 + i0] * (1 - s) + f[b0 + i0 + 1] * s) * t;
         const c = at(F[0]), d = at(F[2]);
-        if (c > 2.4 && d > 1.6) continue;
+        if (c > 6 && d > 4) continue;
         const wide = at(F[1]) * 0.5, k = (row + y) * W + x, q = ((y * 2) & (N - 1)) * N + ((x * 2) & (N - 1)), ragged = 0.12 * f2[q] + 0.05 * f3[q];
         // a crossways crease: the scales roll over into a sunk band of folded skin, edged with a pale line
         const cr = c + ragged, inside = smooth((wide - cr) / 0.35), roll = Math.exp(-Math.max(0, cr - wide) / 0.42), fold = Math.max(0, 1 - Math.abs(f1[q] + 0.3 * f2[q]) / 0.3), lip = Math.exp(-(((cr - wide) / 0.1) ** 2));
         // a split: a V cut with a pale edge on it
         const cut = Math.exp(-((d / 0.13) ** 2)), soft = Math.exp(-d / 0.4), vein = Math.exp(-(((d - 0.06) / 0.085) ** 2));
-        down[k] = 0.16 * roll + 0.05 * inside * (fold - 0.4) + 0.075 * soft + 0.07 * cut;
-        pale[k] = clamp(Math.max(0.5 * inside * (0.35 + 0.65 * fold) + 0.75 * lip * smooth(f1[q] + 0.75), (0.95 * vein) * (0.8 + 0.2 * f1[q])), 0, 1);
-        shade[k] = clamp(0.32 * inside * (1 - fold) + 0.12 * roll + 0.4 * Math.exp(-(((d + 0.01) / 0.05) ** 2)) * smooth(0.3 + f2[q]), 0, 0.8);
+        const far = Math.max(0, cr - wide), cushion = Math.exp(-far / 1.6) * smooth((6 - c) / 3), side = Math.exp(-d / 1.2) * smooth((4 - d) / 2);      // every scale is a cushion: it falls away over its last 2 to 3 mm, and that is what breaks up its shine
+        down[k] = 0.5 * cushion + 0.13 * roll + 0.07 * inside * (fold - 0.4) + 0.15 * side * (1 - inside) + 0.06 * soft + 0.07 * cut;
+        pale[k] = clamp(Math.max(inside * (0.56 + 0.3 * fold) + 0.5 * lip * smooth(f1[q] + 0.9), (0.95 * vein) * (0.8 + 0.2 * f1[q])), 0, 1);
+        shade[k] = clamp(0.2 * inside * (1 - fold) + 0.3 * Math.exp(-(((cr - wide * 0.55) / 0.07) ** 2)) * smooth(0.4 + f1[q]) + 0.1 * roll + 0.3 * cushion * (1 - inside) + 0.16 * side * (1 - inside) + 0.4 * Math.exp(-(((d + 0.01) / 0.05) ** 2)) * smooth(0.3 + f2[q]), 0, 0.8);
       }
     }
   }
@@ -120,8 +121,8 @@ function drawAll(PLAN, holes, furrows, plain) {
     }
   };
   const sunk = new Float32Array(W * H);
-  for (const [piece, s, x] of furrows) { spot(sunk, piece, s, x, 1.5, 1.5, 0, 0.13); spot(shade, piece, s, x, 0.62, 0.62, 0, 0.32); }        // the thread lies in a groove
-  for (const [piece, s, x, way] of holes) { spot(sunk, piece, s, x, 0.6, 1.1, way, 0.07, true); spot(shade, piece, s, x, 0.62, 0.42, way, 0.9); }
+  for (const [piece, s, x] of furrows) { spot(sunk, piece, s, x, 1.5, 1.5, 0, 0.17); spot(shade, piece, s, x, 0.72, 0.72, 0, 0.34); }        // the thread lies in a groove
+  for (const [piece, s, x, way] of holes) { spot(sunk, piece, s, x, 0.85, 1.9, way, 0.13, true); spot(shade, piece, s, x, 0.5, 0.34, way, 0.8); }
   for (let i = 0; i < down.length; i++) down[i] += sunk[i];
   const plan = new Uint8Array(W * H * 4);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
@@ -137,7 +138,7 @@ function drawAll(PLAN, holes, furrows, plain) {
   g.lineWidth = 0.26; for (const [a, b] of crossRidges(STAMP.r)) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
   const px = g.getImageData(0, 0, S, S).data, h = Float32Array.from({ length: S * S }, (_, i) => -0.2 * px[4 * i] / 255), stamp = slopes(S, 2 * STAMP.half, h, new Float32Array(S * S), () => 0.5);
   // the thread: two strands laid round each other
-  const strand = new Float32Array(64 * 64), lay = new Float32Array(64 * 64); for (let i = 0; i < strand.length; i++) { const v = Math.abs(Math.sin(Math.PI * ((i % 64) + Math.floor(i / 64)) / 64)); strand[i] = 0.05 * v; lay[i] = -0.9 + 1.1 * v ** 0.6; }
+  const strand = new Float32Array(64 * 64), lay = new Float32Array(64 * 64); for (let i = 0; i < strand.length; i++) { const v = Math.abs(Math.sin(Math.PI * ((i % 64) + Math.floor(i / 64)) / 64)); strand[i] = 0.09 * v; lay[i] = -1.0 + 1.15 * v ** 0.6; }
   return [tile, { data: plan, width: W, height: H }, calf, stamp, slopes(64, 0.7, strand, lay, r)];
 }
 
@@ -271,10 +272,10 @@ export async function buildStrap({ M, F, S, report }) {
     const total = acc[acc.length - 1], n = piece === 'long' ? 2 * Math.round(total / pitch / 2) : Math.round(total / pitch);
     const point = (d) => { let i = 1; while (i < acc.length - 1 && acc[i] < d) i++; const t = (d - acc[i - 1]) / (acc[i] - acc[i - 1]); return path[i - 1].map((v, k) => mix(v, path[i][k], t)); };
     const one = (a, b, face) => {
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = [-d[1], d[0]], NI = face > 0 ? 15 : 11, NJ = 8, lean = face > 0 ? 0.17 : 0.3;
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = [-d[1], d[0]], NI = face > 0 ? 15 : 11, NJ = face > 0 ? 11 : 8, lean = face > 0 ? 0.17 : 0.3;
       thread.push(sheet(NI, NJ, (i, j, out) => {
-        const t = 0.5 - 0.5 * Math.cos(Math.PI * i / (NI - 1)), b0 = TAU * ((j - (NJ >> 1)) / (NJ - 1) + 0.25), r = THREAD * (0.72 + 0.28 * Math.sin(Math.PI * t)) * Math.sin(Math.PI * (0.04 + 0.92 * t)) ** 0.12;
-        const y = lean * (1 - 2 * t) + r * Math.cos(b0), g = 0.03 + 0.94 * t, s = a[0] + d[0] * l * g + e[0] * y, x = a[1] + d[1] * l * g + e[1] * y, z = -0.5 + 0.38 * Math.sin(Math.PI * t) ** 0.3 + r * 0.85 * Math.sin(b0);
+        const t = 0.5 - 0.5 * Math.cos(Math.PI * i / (NI - 1)), b0 = TAU * ((j - (NJ >> 1)) / (NJ - 1) + 0.25), r = THREAD * (0.8 + 0.2 * Math.sin(Math.PI * t)) * Math.sin(Math.PI * (0.04 + 0.92 * t)) ** 0.12;
+        const y = lean * (1 - 2 * t) + r * Math.cos(b0), g = -0.01 + 1.02 * t, s = a[0] + d[0] * l * g + e[0] * y, x = a[1] + d[1] * l * g + e[1] * y, z = -0.5 + 0.38 * Math.sin(Math.PI * t) ** 0.3 + r * 0.85 * Math.sin(b0);
         at(piece, s, x, face * ((face > 0 ? top(piece, s) - fall(piece, s, x, full(s)) : under(piece, s)) + z), out);
       }, (i, j, t) => { t[0] = l * 0.36 * (1 - Math.cos(Math.PI * i / (NI - 1))); t[1] = 3 * j / (NJ - 1); }, facing(piece, a[0], face)));
     };

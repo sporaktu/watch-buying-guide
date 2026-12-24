@@ -11,7 +11,7 @@ export const LOOKS = {
   rose: {
     gold: 0xf0ba8a, goldDeep: 0xb47c55,                    // 18 ct 5N rose gold; goldDeep is the floor of an engraving
     dial: 0xd3cfcb, ink: 0x15110f, ring: 0xe0a878,         // silvery grained (232,223,215); black print; the ring round the seconds dial
-    leather: 0x431a10, leatherLight: 0x642c1b, crease: 0xa06a45, thread: 0x5c4233, lining: 0x867065,   // shiny chocolate brown
+    leather: 0x431a10, leatherLight: 0x642c1b, crease: 0x9c705c, thread: 0x674738, lining: 0x867065,   // shiny chocolate brown
     dialName: 'silvery grained',
   },
   white: {
