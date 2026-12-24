@@ -10,7 +10,7 @@ import * as THREE from '../../vendor/three.module.js';
 export const LOOKS = {
   rose: {
     gold: 0xf0ba8a, goldDeep: 0xb47c55,                    // 18 ct 5N rose gold; goldDeep is the floor of an engraving
-    dial: 0xe9e2d9, ink: 0x15110f, ring: 0xe0a878,         // silvery grained (232,223,215); black print; the ring round the seconds dial
+    dial: 0xd3cfcb, ink: 0x15110f, ring: 0xe0a878,         // silvery grained (232,223,215); black print; the ring round the seconds dial
     leather: 0x5e2f22, leatherLight: 0x8a5a44, crease: 0xb07a55, thread: 0x4a2a1e, lining: 0x9d8273,   // shiny chocolate brown
     dialName: 'silvery grained',
   },
@@ -26,21 +26,30 @@ export const LOOKS = {
  * A polished face turned away from every lamp mirrors a nearly black room. The owner's rule is that none may go black, so the darkest
  * reflections are lifted to a deep tone of the metal's own colour while brighter ones keep their value.
  *   studio, box   the least light of the face in the studio and in the display case (on the wrist the studio's)
+ *   facet         { lo, hi, box }: for small flat facets, which each show one single spot of the room. The least light then runs from lo to hi
+ *                 of the metal's own brightness with the direction the facet mirrors (up and to the left is bright), as in a workshop's
+ *                 window light, so that neighbouring facets part into three tones at any angle. box: the share of it in the display case
  * Night leaves next to no room at all, and there the lift goes with it.
+ * The page's tone curve takes a little off all three channels alike, which turns dark gold to olive; the last line gives it back first.
  */
-export function lifted(m, studio = 0.13, box = 0.11) {
+export function lifted(m, studio = 0.13, box = 0.11, facet = null) {
+  const f = (v) => v.toFixed(3);
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
-      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
-        float least = mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
+      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity );
+        float least = mix( ${f(box)}, ${f(studio)}, room ), mine = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
+        ${facet ? `vec3 seen = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix );
+        least = max( least, mine * mix( ${f(facet.lo)}, ${f(facet.hi)}, smoothstep( 0.3, 0.93, dot( seen, vec3( -0.451, 0.551, 0.702 ) ) ) ) * mix( ${f(facet.box)}, 1.0, room ) );` : ''}
+        least = max( least * lit, 1e-4 );
         float up = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
-        vec3 own = diffuseColor.rgb / max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
-        outgoingLight = mix( own * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) ); }
+        outgoingLight = mix( diffuseColor.rgb / mine * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
+        float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );
+        outgoingLight += lit * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 ); }
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `6119 lifted ${studio} ${box}`;
+  m.customProgramCacheKey = () => `6119 lifted ${studio} ${box} ${facet ? Object.values(facet).join(' ') : ''}`;
   return m;
 }
 
@@ -61,7 +70,7 @@ export function makeFinish(M, model) {
   mat('gold', lifted(metal(L.gold, 0.06)));
   mat('goldAO', metal(L.gold, 0.06, { vertexColors: true })); lifted(F.goldAO);      // darkened by vertex colours in its corners
   mat('goldFlat', lifted(metal(L.gold, 0.1), 0.34, 0.2));                            // broad flat mirrors that show one spot of the room: the back's ring
-  mat('goldSharp', lifted(metal(L.gold, 0.045), 0.1, 0.09));                         // small facets: hobnails, markers, hands
+  mat('goldSharp', lifted(metal(L.gold, 0.045), 0.1, 0.09, { lo: 0.15, hi: 1.2, box: 0.72 }));                       // small facets: hobnails, markers, hands
   mat('goldSatin', lifted(metal(L.gold, 0.3), 0.1, 0.1));                            // the buckle's underside, spring bars
   mat('engraved', metal(L.goldDeep, 0.45));                                          // the floor of an engraved or stamped mark
   // --- steel and what is dark
