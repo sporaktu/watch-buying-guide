@@ -589,7 +589,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
     'Casio and G-Shock', 'Seiko', 'Tissot', 'Hamilton', 'Mido', 'Formex', 'Farer', 'Christopher Ward',
     'Longines', 'Sinn', 'Damasko', 'Oris', 'NOMOS', 'Tudor', 'Omega', 'Grand Seiko mechanical',
     'Rolex', 'Breitling', 'IWC', 'Jaeger-LeCoultre', 'Patek Philippe', 'Audemars Piguet',
-    'F.P. Journe', 'A. Lange & Söhne', 'Cartier', 'Vacheron Constantin', 'Akrivia', 'Scurfa',
+    'F.P. Journe', 'A. Lange & Söhne', 'Cartier', 'Vacheron Constantin', 'Rexhep Rexhepi', 'Scurfa',
     'Citizen', 'Baltic', 'Lorier', 'Traska', 'Zenith', 'Blancpain', 'MB&F', 'Invicta', 'Daniel Wellington',
   ];
   const labelBoxes = [];
