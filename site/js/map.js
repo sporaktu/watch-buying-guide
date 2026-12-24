@@ -250,9 +250,9 @@ export function init() {
   // The legend says what the axes and the colour mean in this view, which levels each colour step stands for,
   // and what the special marks are. Desirability and cost are grouped into five steps: more would blur together.
   const RAMP = {
-    cd: ['v', 'poor value', 'great value', 'Across is cost, up is desirability, and colour is value for money.', ['1', '2', '3', '4', '5']],
-    cv: ['s', 'looked down on', 'revered', 'Across is cost, up is value for money, and colour is desirability.', ['2–3', '4–5', '6–7', '8–9', '10']],
-    vd: ['k', '', '', 'Across is value for money, up is desirability, and colour is cost.', tierBands.map(t => t.name.toLowerCase())]
+    cd: ['v', 'poor value', 'great value', 'Across is cost, up is desirability, and color is value for money.', ['1', '2', '3', '4', '5']],
+    cv: ['s', 'looked down on', 'revered', 'Across is cost, up is value for money, and color is desirability.', ['2–3', '4–5', '6–7', '8–9', '10']],
+    vd: ['k', '', '', 'Across is value for money, up is desirability, and color is cost.', tierBands.map(t => t.name.toLowerCase())]
   };
   function sample(parent, d, cls) {
     const s = S('svg', { class: 'map-key', width: 22, height: 16, viewBox: '-9 -8 22 16', 'aria-hidden': 'true', focusable: 'false', 'data-view': view }, parent);
@@ -429,7 +429,7 @@ export function init() {
   // The detail panel under the chart.
   function fill() {
     detail.textContent = '';
-    if (!sel) { H('p', 'md-hint', detail, 'Choose a dot to see the brand here. Click or tap one, or move to it with the arrow keys and press Enter.'); return; }
+    if (!sel) { H('p', 'md-hint', detail, 'Click a dot to see the brand here, or move to it with the arrow keys and press Enter.'); return; }
     const x = sel.x, r = x.r, box = H('div', 'md', detail), t = H('span', 't', box);
     const a = (parent, href, str, out) => { if (!href) return H('span', '', parent, str); const e = H('a', '', parent, str); e.href = href; if (out) { e.target = '_blank'; e.rel = 'noopener'; } return e; };
     if (r[8]) t.insertAdjacentHTML('beforeend', `<img ${IX.photoAttrs(r[8], 'spot')} alt="" decoding="async" width="176" height="176">`);
@@ -441,14 +441,14 @@ export function init() {
     fact('Typical new').textContent = r[3] + (x.lines ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
     a(fact('Standout watch'), r[7], r[4], true);
     if (x.steel) fact('Steel').textContent = x.steel.line;
-    if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'Our picks' : 'Our pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, `${SITE_BASE}${pathOf('picks')}?pick=${encodeURIComponent(p.key)}`, p.model); H('span', '', li, ', ' + p.price); }); }
+    if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'My picks' : 'My pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, `${SITE_BASE}${pathOf('picks')}?pick=${encodeURIComponent(p.key)}`, p.model); H('span', '', li, ', ' + p.price); }); }
     const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), sm = shareMeta(r[0]), copyB = H('button', 'copy-link share-btn', acts, ''), clr = H('button', '', acts, 'Clear');
     go.type = copyB.type = clr.type = 'button';
     copyB.innerHTML = `${SHARE_ICON}<span class="share-lbl">${sm.label}</span>`;
     copyB.setAttribute('aria-label', sm.name);
     copyB.title = sm.name;
     box.insertAdjacentHTML('beforeend', IX.scores(x));            // the same three combined scores as the list
-    if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'Our take'); y.append(x.why); }   // the same reason as on its row in the list
+    if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'My take'); y.append(x.why); }   // the same reason as on its row in the list
     if (IX.modelsHtml) box.insertAdjacentHTML('beforeend', IX.modelsHtml(x));   // the same main models as on its row
     go.addEventListener('click', () => IX.reveal(x));
     copyB.addEventListener('click', () => shareLink(copyB, { title: r[0], text: `${r[2]} (${r[1]} · ${r[3]}).`, url: shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/' }));
@@ -558,8 +558,8 @@ export function init() {
     mapCopy.setAttribute('aria-label', mm.name);
     mapCopy.title = mm.name;
     mapCopy.addEventListener('click', () => shareLink(mapCopy, {
-      title: 'Brand Map — Cost vs Desirability',
-      text: `${IX.all.length} watch brands plotted by typical new price against enthusiast desirability, coloured by value for money.`,
+      title: 'Brand map: cost vs. desirability',
+      text: `${IX.all.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`,
       url: shareBase() + 'map/',
     }));
   }

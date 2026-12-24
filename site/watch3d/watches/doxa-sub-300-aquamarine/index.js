@@ -17,8 +17,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'doxa-sub-300-aquamarine',
   name: 'Doxa Sub 300 Aquamarine',
-  label: '3D model of a Doxa Sub 300 Aquamarine dive watch in steel: a turquoise dial with a short hour hand and a broad minute hand, a steel bezel with a no-decompression scale, a tall domed crystal and a beads-of-rice bracelet, showing the current time. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a minute, or drag it round: it only turns anticlockwise.',
+  label: '3D model of a Doxa Sub 300 Aquamarine dive watch in steel, with a turquoise dial, a short hour hand and broad minute hand, a steel bezel with a no-decompression scale, a tall domed crystal and a beads-of-rice bracelet, showing the current time. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s toothed edge to turn it one minute, or drag it around. It only turns counterclockwise.',
   caption: 'After the Doxa Sub 300 Aquamarine, ref. 821.10.241.10.',
   views: { side: { dir: [1, 0.06, 0.1], dist: 182, target: [0, 0, -19] } },
 };

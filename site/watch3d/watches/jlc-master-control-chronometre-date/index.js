@@ -22,8 +22,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'jlc-master-control-chronometre-date',
   name: 'Jaeger-LeCoultre Master Control Chronometre Date',
-  label: '3D model of a Jaeger-LeCoultre Master Control Chronometre Date in steel on its integrated bracelet: a blue-grey sunray dial with polished numerals at 12, 6 and 9, a date at 3 and dauphine hands showing the current time',
-  hint: 'Drag to turn the watch. Turn it over to see the movement, and press the back to swing its rotor.',
+  label: '3D model of a Jaeger-LeCoultre Master Control Chronometre Date in steel on its integrated bracelet, with a blue-gray sunray dial, polished numerals at 12, 6 and 9, a date at 3 and dauphine hands showing the current time',
+  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
   caption: 'Jaeger-LeCoultre Master Control Chronometre Date, 38 mm, in 3D',
 };
 

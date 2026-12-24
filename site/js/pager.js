@@ -60,7 +60,7 @@ export function pager(box, {above, size, noun, href, run, more, focus}){
       if (!next.hidden) { next.textContent = `Load ${Math.min(size, left())} more`; next.href = href(`${a}-${b + 1}`); }
       at.textContent = `${from}–${to} of ${total} ${noun}`;
       before.hidden = a <= 1;
-      before.innerHTML = a > 1 ? `<p class="pg-at">This starts at number ${from} of ${total} ${esc(noun)}.</p><p><a href="${esc(href(a - 1))}" rel="prev">The ${size} before</a><a href="${esc(href(1))}">Start of the list</a></p>` : '';
+      before.innerHTML = a > 1 ? `<p class="pg-at">Starting at number ${from} of ${total} ${esc(noun)}.</p><p><a href="${esc(href(a - 1))}" rel="prev">The ${size} before</a><a href="${esc(href(1))}">Start of the list</a></p>` : '';
       if (grew && !filling) said.textContent = `${to - (b - 1) * size} more ${noun}. ${to - from + 1} of ${total} shown.`;
       look();
     },

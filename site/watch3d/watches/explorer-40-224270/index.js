@@ -6,8 +6,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'explorer-40-224270',
-  label: '3D model of a steel watch with a black dial, large 3, 6 and 9 numerals and a three-row steel bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel watch with a black dial, large 3, 6 and 9 numerals and a three-link steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Rolex Explorer 40, ref. 224270.',
   options: { axes, models },
 };

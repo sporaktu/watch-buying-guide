@@ -300,9 +300,9 @@ const PARTS = {
     await t.page.evaluate(`(document.getElementById('mapPlot').focus(), true)`);
     const key = async (k) => { for (const type of ['keyDown', 'keyUp']) await t.page.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: { ArrowRight: 39, Enter: 13 }[k], ...(k === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }); };
     await key('ArrowRight'); await key('Enter');
-    await t.expect('a dot on the map', '', /^brand\/[a-z0-9-]+\/$/, `document.getElementById('mapDetail').textContent.trim() && document.title !== "Gray's watch box" && !/^Brand Map/.test(document.title)`);
+    await t.expect('a dot on the map', '', /^brand\/[a-z0-9-]+\/$/, `document.getElementById('mapDetail').textContent.trim() && document.title !== "Gray's watch box" && !/^Brand map/.test(document.title)`);
     console.log(`  its tab: "${await t.page.evaluate('document.title')}"`);
-    await t.expect('back to the map', 'history.back()', 'map/', `document.documentElement.dataset.page === 'map' && /^Brand Map/.test(document.title)`);
+    await t.expect('back to the map', 'history.back()', 'map/', `document.documentElement.dataset.page === 'map' && /^Brand map/.test(document.title)`);
     // A filter changed on a brand's own page makes it the list's address, and the tab says so.
     await t.open('brand/tudor/', `document.querySelector('#rows .row[data-b]') && /^Tudor/.test(document.title)`);
     await t.expect("a filter on a brand's page", `document.querySelector('#show [data-k="all"]').click()`, 'brands/?show=all', `/^Every brand/.test(document.title)`);

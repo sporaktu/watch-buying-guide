@@ -10,8 +10,8 @@ import { finishSteel } from './finish.js';
 
 export const about = {
   id: 'navitimer',
-  label: '3D model of a blue and cream chronograph on a steel bracelet. Drag to turn.',
-  hint: 'Drag to turn. Press the pushers to run the stopwatch.',
+  label: '3D model of a blue and cream chronograph on a steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Click the pushers to run the chronograph.',
 };
 
 /** frozen: the time is pinned for a screenshot, so the chronograph stays at zero. */

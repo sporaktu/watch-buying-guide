@@ -43,8 +43,8 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'portugieser-automatic-42',
-  label: '3D model of a round steel dress watch: silver dial with applied Arabic numerals, a small seconds dial at 9, a seven-day power reserve dial at 3, the date at 6 and a leather strap. The back is glass and shows the movement. Drag to turn.',
-  hint: 'Drag to turn. Scroll or pinch to come closer.',
+  label: '3D model of a round steel dress watch with a silver dial, applied Arabic numerals, small seconds at 9, a seven-day power reserve indicator at 3, a date at 6, a leather strap and a display caseback over the movement. Drag to rotate.',
+  hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the IWC Portugieser Automatic 42, ref. IW501702.',
   options: { axes, models },
 };

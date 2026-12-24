@@ -36,8 +36,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'hydroconquest-2026',
-  label: '3D model of a steel dive watch with a glossy navy-blue dial, a blue ceramic bezel that turns, round, triangular and bar markers and a date at 3, on a steel bracelet of H-shaped links. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s toothed edge to click it round, or drag the edge: it only turns anticlockwise.',
+  label: '3D model of a steel dive watch with a glossy navy blue dial, a rotating blue ceramic bezel, round, triangular and baton markers and a date at 3, on a steel bracelet of H-shaped links. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s toothed edge to turn it, or drag it around. It only turns counterclockwise.',
   caption: 'After the Longines HydroConquest 42 mm, ref. L3.788.4.96.6.',
 };
 

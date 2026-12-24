@@ -40,8 +40,8 @@ import { makeRoom } from './room.js';
 export const about = {
   id: 'jlc-master-control-chronograph-calendar',
   name: 'Jaeger-LeCoultre Master Control Chronograph Calendar',
-  label: '3D model of a Jaeger-LeCoultre Master Control Chronograph Calendar in steel on its steel bracelet: a silver sunray dial with two chronograph sub-dials, day and month windows under an applied 12, a date ring round a blue moon phase, blued chronograph hands, a pulsometer scale, and hands showing the current time',
-  hint: 'Drag to turn the watch. Press the pushers for the chronograph, or turn it over and press the back to swing its rotor.',
+  label: '3D model of a Jaeger-LeCoultre Master Control Chronograph Calendar in steel on its steel bracelet, with a silver sunray dial, two chronograph subdials, day and month windows under an applied 12, a date ring around a blue moon phase, blued chronograph hands, a pulsometer scale, and hands showing the current time',
+  hint: 'Drag to rotate. Click the pushers to run the chronograph, or flip it over and click the caseback to spin the rotor.',
   caption: 'Jaeger-LeCoultre Master Control Chronograph Calendar, in 3D',
 };
 

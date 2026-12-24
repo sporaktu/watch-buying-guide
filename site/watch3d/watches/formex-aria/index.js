@@ -30,8 +30,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'formex-aria',
   name: 'Formex Aria',
-  label: '3D model of a Formex Aria in titanium: a slate-grey dial folded at the hours, copper-coloured hands and markers with orange lume, a small seconds at 6, a bracelet of one-piece links and a glass back over a micro-rotor movement. Drag to turn.',
-  hint: 'Drag to turn. The back is glass: the small rotor swings as the watch moves.',
+  label: '3D model of a Formex Aria in titanium, with a slate-gray dial folded at the hours, copper-colored hands and markers with orange lume, small seconds at 6, a bracelet of one-piece links and a display caseback over a micro-rotor movement. Drag to rotate.',
+  hint: 'Drag to rotate. Behind the display caseback, the micro-rotor swings as the watch moves.',
   caption: 'After the Formex Aria Manufacture Chronometer in Ardesia Grey, ref. 0513.1.5133.100.',
 };
 

@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "285db2bcbcb0b7aa",
-  "sha": "6e5a76046704a225"
+  "sha": "b6412bd69dc403c1"
  },
  "watches": {
   "navitimer": {
@@ -323,8 +323,8 @@
    "sha": "690664ef9c595f73"
   },
   "orient": {
-   "input": "91d1dd1a12d21725",
-   "sha": "07de0099d17de911"
+   "input": "2bb7dcc891dbbf96",
+   "sha": "93d0dc5504ab6a91"
   },
   "seiko": {
    "input": "dc7b08166a6cae44",
@@ -343,11 +343,11 @@
    "sha": "8cdf282c8c79ae3c"
   },
   "sternglas": {
-   "input": "27ac8119f5e24f5e",
-   "sha": "da242b2e9fc7f752"
+   "input": "c9339dca1e66df26",
+   "sha": "6b2b5bb7b3e3d20d"
   },
   "laco": {
-   "input": "291bec78080c1e47",
+   "input": "ae35431a23427b7e",
    "sha": "9be574eb8487f150"
   },
   "swatch": {
@@ -363,16 +363,16 @@
    "sha": "896dc5051e753353"
   },
   "dan-henry": {
-   "input": "b3c4c58fdfeb91a1",
-   "sha": "7d02774d16515d41"
+   "input": "323180ec0689ffd6",
+   "sha": "453b31c53e8e67aa"
   },
   "brew": {
    "input": "2498c7d93b34daac",
    "sha": "a2b7e4449da4ef70"
   },
   "san-martin-addiesdive-phoibos": {
-   "input": "b20cea60c52c449b",
-   "sha": "96ec0f9e956e96ac"
+   "input": "b95ea9feaefa1690",
+   "sha": "9c24fda2579485c5"
   },
   "fossil": {
    "input": "8efa1eb01eb9c814",
@@ -387,8 +387,8 @@
    "sha": "7b66aaa40d08c9f0"
   },
   "armitron": {
-   "input": "2af4b3df07a0c002",
-   "sha": "206f523249523740"
+   "input": "0fb85af02c8752b6",
+   "sha": "8382a450d3d8890b"
   },
   "nixon": {
    "input": "cfd46176cf60a4bc",
@@ -403,8 +403,8 @@
    "sha": "4661c766ce292368"
   },
   "islander": {
-   "input": "97bfcf998c6797da",
-   "sha": "cecf27dca61c7cb3"
+   "input": "9356ae5a3d2ec866",
+   "sha": "4b8d31cbd71d0648"
   },
   "helm": {
    "input": "261b0fd57dfbcdc8",
@@ -479,8 +479,8 @@
    "sha": "75c79556629db06a"
   },
   "ice-watch": {
-   "input": "1295d8fcf16fdd06",
-   "sha": "057136b74cd75540"
+   "input": "f52cbae05583b65f",
+   "sha": "da31c38bc3963f50"
   },
   "komono": {
    "input": "920dafdf6c414644",
@@ -519,8 +519,8 @@
    "sha": "34f4721bd2c6c3d4"
   },
   "zeppelin": {
-   "input": "936dc9152b7998fd",
-   "sha": "87ddd44e53b9aeec"
+   "input": "88cdf61f283799dd",
+   "sha": "a2ad9e08f01ba9ab"
   },
   "iron-annie": {
    "input": "e6ede39d8de297cf",
@@ -563,16 +563,16 @@
    "sha": "5a80f721c1a75afe"
   },
   "rotary": {
-   "input": "07575e780be52a36",
-   "sha": "ae1578fa50a65fc0"
+   "input": "c37c1b4decfa05b8",
+   "sha": "41350f14ec4e3162"
   },
   "sekonda": {
-   "input": "55cb397994835107",
-   "sha": "c86f2d72d6a58f6d"
+   "input": "840cfbc00245e6a9",
+   "sha": "63125ff40f60e1cd"
   },
   "accurist": {
-   "input": "bef133008839a07e",
-   "sha": "c87349a872c33f73"
+   "input": "7de614651c04222d",
+   "sha": "31cea4962715cfcf"
   },
   "mr-jones-watches": {
    "input": "df9a10b4943d4ed7",
@@ -655,8 +655,8 @@
    "sha": "485478f90dc73c6e"
   },
   "sugess": {
-   "input": "a26c180904ec2126",
-   "sha": "b0cb607a940275e1"
+   "input": "c88a2c2c9bc2d04c",
+   "sha": "3d2320546ff19124"
   },
   "spinnaker": {
    "input": "41cbbae09989885f",
@@ -667,8 +667,8 @@
    "sha": "049a4d8d2cf255fd"
   },
   "undone": {
-   "input": "f344a59e606af13c",
-   "sha": "2ca6399cc8e95c4f"
+   "input": "86aac02279ce2b6c",
+   "sha": "6e6781e0cdfc656e"
   },
   "vario": {
    "input": "f7aa307a6d02acea",
@@ -679,8 +679,8 @@
    "sha": "7a51e0cc7ce41cbe"
   },
   "hemel": {
-   "input": "dc2c2fcbafb85309",
-   "sha": "5ba595dacadb171f"
+   "input": "429366afa6db0927",
+   "sha": "019b9420cc4f4f74"
   },
   "locke-and-king": {
    "input": "56de29322126613b",
@@ -691,15 +691,15 @@
    "sha": "3fa341fe81100272"
   },
   "hamilton": {
-   "input": "36273a75a7c61c9d",
+   "input": "e062a161627765bb",
    "sha": "98fb6582e5923f73"
   },
   "certina": {
-   "input": "f2375991383f9fdc",
+   "input": "2051475959cbb74f",
    "sha": "3e971323014970b4"
   },
   "mido": {
-   "input": "ef633dfe1fe4928c",
+   "input": "1801d6fdea378860",
    "sha": "860a1deff81e6469"
   },
   "victorinox": {
@@ -707,28 +707,28 @@
    "sha": "58a929150dffa575"
   },
   "edox": {
-   "input": "9a818c4f2b7d6d0e",
-   "sha": "4057f63179852890"
+   "input": "18615941d54ff1c6",
+   "sha": "686090969fa22cf3"
   },
   "glycine": {
    "input": "8c90c418bd1ddf02",
    "sha": "f33b67d6433b0c97"
   },
   "squale": {
-   "input": "bfc542f03bd878f1",
-   "sha": "774b8feb93accf4b"
+   "input": "20676a62c8659a27",
+   "sha": "d69aea52c74229fc"
   },
   "zodiac": {
-   "input": "d65bb88c5d061084",
-   "sha": "6b01e4d0e716e438"
+   "input": "2ca31b084aca799f",
+   "sha": "155fcf1e01cad45e"
   },
   "doxa": {
    "input": "e9de1a33ee5cd350",
    "sha": "604c52e09ce6e9a9"
   },
   "raymond-weil": {
-   "input": "7d9c43d6b2381839",
-   "sha": "4c3052089a3a3ddf"
+   "input": "b49d45a11df4ea4e",
+   "sha": "67fbdf80968aed81"
   },
   "frederique-constant": {
    "input": "361e26e176830c1c",
@@ -739,8 +739,8 @@
    "sha": "02ec5ef7bdbcf3f7"
   },
   "alpina": {
-   "input": "164a1ce38314a0e3",
-   "sha": "51d87daeadbce935"
+   "input": "e12d8d566874ac32",
+   "sha": "ce0b1d9a95df1569"
   },
   "studio-underd0g": {
    "input": "516e44ef85aa6edd",
@@ -763,7 +763,7 @@
    "sha": "e933598f0a56cca4"
   },
   "archimede": {
-   "input": "4315eff702722bcd",
+   "input": "1f11d7e46eb75207",
    "sha": "60ec4e745e962534"
   },
   "baltic": {
@@ -783,8 +783,8 @@
    "sha": "976c01bee23e98f5"
   },
   "furlan-marri": {
-   "input": "2641612e02b20fd8",
-   "sha": "a003656bcae5611f"
+   "input": "d9cc9b5fd328957b",
+   "sha": "b6502049668e11d8"
   },
   "maen": {
    "input": "bf44b7a8be497037",
@@ -811,7 +811,7 @@
    "sha": "5a15775917ac0fc6"
   },
   "trafford": {
-   "input": "70ab75df7cb89a6f",
+   "input": "53bb8365a749ca22",
    "sha": "9bc420070e3dd738"
   },
   "benrus": {
@@ -823,8 +823,8 @@
    "sha": "bf66641aa01b8da0"
   },
   "autodromo": {
-   "input": "68a254204b2734be",
-   "sha": "e67dec3bb3e09ddb"
+   "input": "0edc3fcbcb75741b",
+   "sha": "a1d529041dfab069"
   },
   "shinola": {
    "input": "94f3411fb78f7ee7",
@@ -847,8 +847,8 @@
    "sha": "28e4484d7e69708a"
   },
   "movado": {
-   "input": "509213d5bc8abe41",
-   "sha": "097b009be45573e0"
+   "input": "d21b06ecfa6630b8",
+   "sha": "182360426590beba"
   },
   "jack-mason": {
    "input": "93d6eef873e8d9f5",
@@ -859,8 +859,8 @@
    "sha": "c7244fc5774ddc0c"
   },
   "vero": {
-   "input": "96851952d0b0d857",
-   "sha": "47beb9312ceb414e"
+   "input": "ce7f394fa3067782",
+   "sha": "35e30715d2d931d8"
   },
   "mk-ii": {
    "input": "bc9ea5db918b1032",
@@ -871,8 +871,8 @@
    "sha": "216c14625aa9e0fd"
   },
   "sangin-instruments": {
-   "input": "0497b0150a0ce05d",
-   "sha": "ad6f0fa2a42b4a4b"
+   "input": "60cebb6e37769933",
+   "sha": "1e2f70c8a13aa0de"
   },
   "lum-tec": {
    "input": "8db6cc0f598993c6",
@@ -903,7 +903,7 @@
    "sha": "5474e48816721104"
   },
   "christopher-ward": {
-   "input": "d0abd6e6c86c53e2",
+   "input": "085d93e8b6e7b42b",
    "sha": "be86df6a0adf131c"
   },
   "elliot-brown": {
@@ -931,8 +931,8 @@
    "sha": "a071c669af885414"
   },
   "bamford": {
-   "input": "38a14a9bf95d0dbc",
-   "sha": "3612ab7f62790db7"
+   "input": "e95cee1d98f340a5",
+   "sha": "b604bf50953e2a69"
   },
   "clemence": {
    "input": "dac4eef709dc12d4",
@@ -959,8 +959,8 @@
    "sha": "8e82c7ff97cc3edd"
   },
   "beaubleu": {
-   "input": "cdc46eda33b16191",
-   "sha": "11c58e76ec01306a"
+   "input": "93257e1c212644fa",
+   "sha": "e1128240814c6f06"
   },
   "depancel": {
    "input": "36aa739b19205f9c",
@@ -971,8 +971,8 @@
    "sha": "6db535a573a30eef"
   },
   "venezianico": {
-   "input": "310c70368a692ef6",
-   "sha": "eae00b09397c7113"
+   "input": "aa649bf1e5c49d87",
+   "sha": "b4bbcaae30b5ca42"
   },
   "echo-neutra": {
    "input": "31eae9ff57745bd0",
@@ -987,7 +987,7 @@
    "sha": "0da9b5a87c8336da"
   },
   "circula": {
-   "input": "53be785cd3943b90",
+   "input": "d2152b8126531bb3",
    "sha": "4f32d7a859b97fee"
   },
   "dekla": {
@@ -1067,8 +1067,8 @@
    "sha": "5599bf7c99c2620b"
   },
   "batavi": {
-   "input": "5fefec4fa912499c",
-   "sha": "54580f5c8dab815f"
+   "input": "9b78a92508fa60ad",
+   "sha": "1be2d9e0ab500229"
   },
   "gavox": {
    "input": "1300770027d312f6",
@@ -1135,8 +1135,8 @@
    "sha": "1b55145f1f7e9f58"
   },
   "ocean-crawler": {
-   "input": "053525223a95e9eb",
-   "sha": "da3ef52a07512c1b"
+   "input": "01b94fd87e1aa0f0",
+   "sha": "78ec91f68fb36478"
   },
   "feynman": {
    "input": "8af73c4a63a3e406",
@@ -1187,8 +1187,8 @@
    "sha": "7b17e193ff1ce332"
   },
   "montblanc": {
-   "input": "9b5255a37d437c09",
-   "sha": "8633d100724dd19c"
+   "input": "167ae0a98ad16cda",
+   "sha": "416b61e1fff03bde"
   },
   "bell-and-ross": {
    "input": "2cac7da85ae3fba7",
@@ -1255,16 +1255,16 @@
    "sha": "e552dfa028b06ec2"
   },
   "the-citizen-quartz": {
-   "input": "0c2d6d0d070c8b71",
-   "sha": "0f170d224beac234"
+   "input": "c5e2d4b9f6e23fab",
+   "sha": "4f922aa9f260bd7f"
   },
   "minase": {
    "input": "61e680f629a9555f",
    "sha": "753385461d288573"
   },
   "ming": {
-   "input": "c2201782c7c5619a",
-   "sha": "5884f990c85e38be"
+   "input": "3837438fa24ac630",
+   "sha": "963d1b46e5db3db4"
   },
   "accutron": {
    "input": "3ebf34458576a9e8",
@@ -1379,8 +1379,8 @@
    "sha": "30e5f04d6785492f"
   },
   "wempe-glashutte": {
-   "input": "a6bc626c731330dc",
-   "sha": "64f002a7d2be4e72"
+   "input": "174d588542b46545",
+   "sha": "1c33632f68af4c2c"
   },
   "schaumburg": {
    "input": "354a918e38a8ea03",
@@ -1411,8 +1411,8 @@
    "sha": "47910eefd0a30eb7"
   },
   "ebel": {
-   "input": "adb9d925bc922cd5",
-   "sha": "cec5f4c6c9878353"
+   "input": "561b18c972baadb1",
+   "sha": "15bf6aaeb9398f36"
   },
   "armand-nicolet": {
    "input": "53b0ff373f6d65b3",
@@ -1539,8 +1539,8 @@
    "sha": "c0ea6ab24d837fb3"
   },
   "lebois-and-co": {
-   "input": "1f0f20a37a9546e3",
-   "sha": "29fd4ba7f4956e78"
+   "input": "7300273301c8ff12",
+   "sha": "9aaa607ed94a3d5a"
   },
   "elka-watch-co": {
    "input": "7c6280365a9d71ac",
@@ -1611,8 +1611,8 @@
    "sha": "b296e37ce4a5a690"
   },
   "dior": {
-   "input": "cd4adb4c9c21a6d5",
-   "sha": "f2be4a4c97543964"
+   "input": "51755301c1d20b3c",
+   "sha": "be9cc18bf48c0ad1"
   },
   "porsche-design": {
    "input": "5500463edeb66a86",
@@ -1667,12 +1667,12 @@
    "sha": "6ff7ea524e22d1b0"
   },
   "piaget": {
-   "input": "4a3c24ee8a3b0df3",
-   "sha": "9669744a723b3046"
+   "input": "7bb5668ad5e00b2c",
+   "sha": "6ca1d92ccfa10d06"
   },
   "parmigiani-fleurier": {
-   "input": "8945f4ee8ed3995e",
-   "sha": "0097df55f2089972"
+   "input": "0eca66bfef437826",
+   "sha": "69bd405d3231c23b"
   },
   "richard-mille": {
    "input": "769d60e2553f95b2",
@@ -1695,8 +1695,8 @@
    "sha": "27ffc0d8fb2ae525"
   },
   "harry-winston": {
-   "input": "41297bdbe433621a",
-   "sha": "b582fc147829f1a9"
+   "input": "f526fb312bdc4efb",
+   "sha": "5428a4f06b21b116"
   },
   "jacob-and-co": {
    "input": "cd8dd2b6a760d7c9",
@@ -1711,8 +1711,8 @@
    "sha": "45dc3cd8f52229a9"
   },
   "bovet": {
-   "input": "6928254af47ed513",
-   "sha": "80878da20918b83e"
+   "input": "4d5a32ef88f52069",
+   "sha": "09c71b136f9e0513"
   },
   "arnold-and-son": {
    "input": "65fa5d869dd198fa",
@@ -1755,20 +1755,20 @@
    "sha": "3d80a1a736851028"
   },
   "sartory-billard": {
-   "input": "5be04078288730de",
-   "sha": "0c53a4c3a09fc430"
+   "input": "21bb27309c5672ea",
+   "sha": "0e4d45480adf7d5a"
   },
   "habring": {
-   "input": "1bfb5638d5cb5d52",
-   "sha": "6400a345e034f5d6"
+   "input": "245c27e38a164d87",
+   "sha": "4b60c701b20cdd5f"
   },
   "h-moser-and-cie": {
    "input": "1eddc1e52aeaa4ed",
    "sha": "597d5aaf869398a9"
   },
   "czapek": {
-   "input": "ad08877d9d73f61d",
-   "sha": "b44d81fb7f5cab48"
+   "input": "9daffac12cac1568",
+   "sha": "5f3569d0a46a2cb2"
   },
   "armin-strom": {
    "input": "6d44d6b8307620b9",
@@ -1783,8 +1783,8 @@
    "sha": "0fe0bf9bca200209"
   },
   "lang-and-heyne": {
-   "input": "c3e53f3467adc5d8",
-   "sha": "1e1398158fd262d1"
+   "input": "39492f68a4de150c",
+   "sha": "0990a4835f2a157d"
   },
   "gronefeld": {
    "input": "dbc5886ac5ba2423",
@@ -1803,8 +1803,8 @@
    "sha": "953408f7d63b707d"
   },
   "mb-and-f": {
-   "input": "2d7a481c260dfb70",
-   "sha": "6af94ed2090d103d"
+   "input": "bfc1e34120e43491",
+   "sha": "c9d3e1ddaecf924d"
   },
   "kari-voutilainen": {
    "input": "29f2082e298483eb",
@@ -1823,8 +1823,8 @@
    "sha": "24536dc138ec5dc9"
   },
   "urwerk": {
-   "input": "9acbdce499ebc320",
-   "sha": "bf787539721a59ec"
+   "input": "4991b5a17f0a9209",
+   "sha": "7a9adce19945b7b0"
   },
   "hyt": {
    "input": "db360e2eb9c25935",
@@ -2044,8 +2044,8 @@
   }
  },
  "benchmarks": {
-  "input": "29433768d793790b",
-  "sha": "5915020b903022b5"
+  "input": "556d8f8944934d9f",
+  "sha": "d1d82e51f7edd2bc"
  },
  "pages": {
   "home": {
@@ -2053,12 +2053,12 @@
    "sha": "c19c7cf350088ecc"
   },
   "guide": {
-   "input": "25e362aaac235c9c",
-   "sha": "962cc86b3edbb828"
+   "input": "eb99040f0110db9e",
+   "sha": "ea54a433658ee92c"
   },
   "picks": {
-   "input": "b93174272b49ae5a",
-   "sha": "8b908d03be2de8c9"
+   "input": "e9a25f7bd5d5347d",
+   "sha": "c3e0f340d3c735a7"
   },
   "lab": {
    "input": "776d4e8ff35418c2",

@@ -34,8 +34,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'octo-finissimo',
   name: 'Bulgari Octo Finissimo Automatic',
-  label: '3D model of a Bulgari Octo Finissimo Automatic in satin-polished steel, 40 millimetres across and 6.4 thick: an eight-sided case of many facets under a round bezel, a matte black dial with applied polished markers and small seconds, an integrated steel bracelet, and hands showing the current time',
-  hint: 'Drag to turn the watch. Turn it over to see the movement and its micro-rotor, and press the back to set the rotor turning.',
+  label: '3D model of a Bulgari Octo Finissimo Automatic in satin-polished steel, 40mm across and 6.4mm thick, with a many-faceted eight-sided case under a round bezel, a matte black dial with applied polished markers and small seconds, an integrated steel bracelet, and hands showing the current time',
+  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the micro-rotor.',
   caption: 'Bulgari Octo Finissimo Automatic, in 3D',
 };
 

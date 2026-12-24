@@ -20,8 +20,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'vc-overseas-4520v',
-  label: '3D model of a steel Vacheron Constantin Overseas with a blue sunburst dial, a six-notched bezel, a steel bracelet and a glass back. Drag to turn.',
-  hint: 'Drag to turn. The back is glass.',
+  label: '3D model of a steel Vacheron Constantin Overseas with a blue sunburst dial, a six-notched bezel, a steel bracelet and a display caseback. Drag to rotate.',
+  hint: 'Drag to rotate. Flip it over for the display caseback.',
   caption: 'After the Vacheron Constantin Overseas self-winding, ref. 4520V/210A-B128.',
   straps: [{ id: 'steel', name: 'Steel bracelet' }, { id: 'rubber', name: 'Blue rubber strap' }, { id: 'leather', name: 'Blue calfskin strap' }],
 };

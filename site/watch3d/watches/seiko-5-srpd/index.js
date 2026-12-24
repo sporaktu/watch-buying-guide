@@ -24,8 +24,8 @@ import { AXES, MODELS, modelOf } from './models.js';
 export const about = {
   id: 'seiko-5-srpd',
   name: 'Seiko 5 Sports SRPD',
-  label: '3D model of a Seiko 5 Sports SRPD dive-style watch in steel: a sunray dial with large round luminous plots, the day and date at 3, a turning bezel, the crown at 4, a three-row steel bracelet and a glass back over the self-winding movement, showing the current time. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s ribbed edge to turn it a minute, or drag it round: it only turns anticlockwise.',
+  label: '3D model of a Seiko 5 Sports SRPD dive-style watch in steel, with a sunray dial, large round lume plots, the day and date at 3, a rotating bezel, a crown at 4, a three-link steel bracelet and a display caseback over the automatic movement, showing the current time. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s ribbed edge to turn it one minute, or drag it around. It only turns counterclockwise.',
   caption: 'After the Seiko 5 Sports SRPD, 42.5 mm.',
   options: { axes: AXES, models: MODELS },
   // The kit's own views cut the bracelet and the clasp off at the picture's edge. These keep its directions and hold the whole watch,

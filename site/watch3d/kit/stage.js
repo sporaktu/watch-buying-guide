@@ -1116,17 +1116,17 @@ export async function mount(container, options = {}) {
     const CONTROLS = [
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
-        on: { icon: 'watch', label: 'Back to watch', title: 'Back to the watch by itself' } },
+        on: { icon: 'watch', label: 'Back to watch', title: 'Back to just the watch' } },
       { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, shirt, wrist size, skin tone and wedding band', name: 'Wrist settings: arm, shirt, size, skin tone and wedding band', act: () => openArm(!armOpen) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
-      { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view: back to where it started' },
+      { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view' },
       turn.able && { id: 'turn', keys: [' '], hint: 'Space', onWatch: true, act: () => setTurn(!turn.on), state: () => turn.on,   // on a button, space presses it
         off: { icon: 'turn', label: 'Turn', title: 'Turn the watch slowly', name: 'Turn the watch slowly' },
         on: { icon: 'stop', label: 'Stop turning', title: 'Stop turning' } },
       { id: 'night', keys: ['n'], hint: 'N', act: () => { setNight(!night.on); told(); }, state: () => night.on,
-        off: { icon: 'moon', label: 'Night', title: 'Night: the lume in the dark', name: 'Night view' },
-        on: { icon: 'sun', label: 'Day', title: 'Day: back to the light', name: 'Day view' } },
+        off: { icon: 'moon', label: 'Night', title: 'See the lume in the dark', name: 'Night view' },
+        on: { icon: 'sun', label: 'Day', title: 'Back to the light', name: 'Day view' } },
       typeof options.onCompare === 'function' && { id: 'compare', keys: ['c'], hint: 'C', act: () => options.onCompare(),
         icon: 'compare', label: 'Compare', title: 'Compare with other watches' },
       full.able && { id: 'full', keys: ['f'], hint: 'F', always: () => full.on, act: () => setFull(!full.on), state: () => full.on,   // F still leaves while the next watch builds
@@ -1185,7 +1185,7 @@ export async function mount(container, options = {}) {
       const list = document.createElement('select');
       list.setAttribute('aria-label', 'View of the watch');
       const blank = document.createElement('option');
-      blank.value = ''; blank.hidden = true; blank.textContent = 'Turned by hand';
+      blank.value = ''; blank.hidden = true; blank.textContent = 'Custom angle';
       list.append(blank);
       const labels = options.viewLabels && typeof options.viewLabels === 'object' ? options.viewLabels : {};
       const labelOf = n => (typeof labels[n] === 'string' && labels[n]) || (n === 'hero' ? 'Three-quarter' : n[0].toUpperCase() + n.slice(1));
@@ -1362,7 +1362,7 @@ export async function mount(container, options = {}) {
           const was = list.value;
           if (!was) return;
           blank.textContent = labelOf(was);
-        } else blank.textContent = worn ? 'On the wrist' : 'Turned by hand';
+        } else blank.textContent = worn ? 'On the wrist' : 'Custom angle';
         list.value = name;
       };
       // In full screen: the watch row, the controls, then the lists with Configure and Share. Upright they are along the

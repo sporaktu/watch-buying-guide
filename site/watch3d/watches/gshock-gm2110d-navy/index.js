@@ -33,8 +33,8 @@ import { makeModule, handAngles } from './module5611.js';
 
 export const about = {
   id: 'gshock-gm2110d-navy',
-  label: '3D model of an octagonal steel G-Shock with a navy dial, two hands, a day dial, a small live digital display and a brushed steel bracelet. Drag to turn.',
-  hint: 'Drag to turn. The four buttons work: light at 2, mode at 8, start at 4, adjust at 10.',
+  label: '3D model of an octagonal steel G-Shock with a navy dial, two hands, a day subdial, a small live digital display and a brushed steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Click the four buttons: light at 2, mode at 8, start at 4, adjust at 10.',
   caption: 'After the Casio G-Shock, ref. GM-2110D-2B.',
 };
 

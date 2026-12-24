@@ -29,8 +29,8 @@ import { axes, models } from './models.js';
 export const about = {
   id: 'sinn-556-i',
   name: 'Sinn 556',
-  label: '3D model of a Sinn 556 in satin steel: a black dial with white luminous marks, a small date, a steel bracelet of H-shaped links and a glass back over the self-winding movement, showing the current time. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn. Press the glass back to spin the rotor.',
+  label: '3D model of a Sinn 556 in satin steel, with a black dial, white lumed markers, a small date, a steel bracelet of H-shaped links and a display caseback over the automatic movement, showing the current time. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate. Click the caseback to spin the rotor.',
   caption: 'After the Sinn 556.',
   options: { axes, models },
   // The kit's own views cut the bracelet or the clasp off at the picture's edge. These keep its directions and hold the whole

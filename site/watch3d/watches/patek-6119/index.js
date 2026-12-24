@@ -39,8 +39,8 @@ import { solveStrap } from './band.js';
 
 export const about = {
   id: 'patek-6119',
-  label: '3D model of a slim polished gold dress watch with two rows of small pyramids round its bezel, faceted gold hour markers and hands, a small seconds dial at 6 and a glass back over a finely finished hand-wound movement, on an alligator strap. The line under it says which metal it is in. Drag to turn.',
-  hint: 'Drag to turn: the movement is behind the glass back. Scroll or pinch to come closer.',
+  label: '3D model of a slim polished gold dress watch with two rows of small pyramids around the bezel, faceted gold hour markers and hands, small seconds at 6 and a display caseback over a finely finished hand-wound movement, on an alligator strap. The caption below names the metal. Drag to rotate.',
+  hint: 'Drag to rotate. Flip it over to see the movement. Scroll or pinch to zoom in.',
   caption: 'After the Patek Philippe Calatrava 6119.',
   // moved a little so that the whole strap is in the picture; the back is seen more nearly straight on, for the movement
   views: {

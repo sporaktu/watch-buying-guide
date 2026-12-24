@@ -15,8 +15,8 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'pelagos-39',
-  label: '3D model of a satin titanium dive watch with a black dial, square markers, snowflake hands, one red line of print, a black ceramic bezel and a three-row titanium bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a satin titanium dive watch with a black dial, square markers, snowflake hands, one line of red text, a black ceramic bezel and a three-link titanium bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Tudor Pelagos 39, ref. 25407N.',
   // Tudor sells it on the bracelet with the rubber strap in the box.
   straps: [{ id: 'bracelet', name: 'Titanium bracelet' }, { id: 'rubber', name: 'Black rubber strap' }],

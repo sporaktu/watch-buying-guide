@@ -34,8 +34,8 @@ import { polishTent, softRoom } from './tent.js';
 
 export const about = {
   id: 'oyster-perpetual-41-sonnet56',
-  label: '3D model of a steel watch with a glossy green dial, baton hour markers, a smooth domed bezel and a three-row steel bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a steel watch with a glossy green dial, baton markers, a smooth domed bezel and a three-link steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Rolex Oyster Perpetual 41, ref. 124300.',
 };
 

@@ -53,7 +53,7 @@ function partScores(run, parts){
   const dl = make('dl', 'b-parts'), show = (set, p) => known((set || {})[p.id]) ? String(set[p.id]) : '–';
   for (const p of parts) dl.append(make('div', '', make('dt', '', p.name), make('dd', '', `${show(s.first, p)} → ${show(s.final, p)}`)));
   return make('details', '', make('summary', '', 'Score by part, first submission to final'), dl,
-    run.scoredBy ? make('p', '', `Out of 5 each, in the judgement of ${run.scoredBy}.`) : null);
+    run.scoredBy ? make('p', '', `Out of 5 each, as judged by ${run.scoredBy}.`) : null);
 }
 
 // ---- The one live 3D view
@@ -92,7 +92,7 @@ async function openLive(run, pic, btn, say){
     if (live !== box) { handle.dispose(); return; }
     box.handle = handle;
     handle.setCamera(STILL_CAM, true);   // the still's own view, so the picture seems to come alive
-    handle.canvas.setAttribute('aria-label', `${run.model}’s build in 3D. Drag to turn it.`);
+    handle.canvas.setAttribute('aria-label', `${run.model}’s build in 3D. Drag to rotate it.`);
     if (sight) sight.observe(pic);
     running();
   } catch (err) {

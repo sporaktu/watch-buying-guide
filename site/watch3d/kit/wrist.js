@@ -956,11 +956,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const key = (r, text, label, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = label; b.setAttribute('aria-label', label.startsWith(text) ? label : `${text}: ${label}`); b.addEventListener('click', act); r.append(b); return b; };
     const at = row('Where you look from');
     keys.wearer = key(at, 'Wearer', 'Looking down at your own wrist', () => ask.stop('wearer'));
-    keys.far = key(at, 'Room', 'Your wrist and the room round it', () => ask.stop('far'));
+    keys.far = key(at, 'Room', 'Your wrist and the room around it', () => ask.stop('far'));
     keys.above = key(at, 'Above', 'From straight above', () => ask.stop('above'));
     keys.side = key(at, 'Side', 'From the side, to see how high it sits', () => ask.stop('side'));
-    keys.hand = key(at, 'In hand', 'Lying in your hand, the dial up', () => ask.stop('hand'));
-    keys.handback = key(at, 'Case back', 'Lying in your hand, turned over to show its back', () => ask.stop('handback'));
+    keys.hand = key(at, 'In hand', 'Lying in your hand, dial up', () => ask.stop('hand'));
+    keys.handback = key(at, 'Case back', 'Lying in your hand, turned over to show the back', () => ask.stop('handback'));
     container.append(panel);
   }
   // The wrist itself: which arm, its size, its skin and the ring, each with its name and what is chosen now in words. In the stage's

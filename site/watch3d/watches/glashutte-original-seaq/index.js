@@ -21,8 +21,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'glashutte-original-seaq',
   name: 'Glashütte Original SeaQ',
-  label: '3D model of a Glashütte Original SeaQ dive watch in steel: a blue sunray dial with large luminous numerals and a date at 3, a blue ceramic bezel, a three-row steel bracelet and a glass back over the self-winding movement, showing the current time. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a minute, or drag it round: it only turns anticlockwise.',
+  label: '3D model of a Glashütte Original SeaQ dive watch in steel, with a blue sunray dial, large lumed numerals, a date at 3, a blue ceramic bezel, a three-link steel bracelet and a display caseback over the automatic movement, showing the current time. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s toothed edge to turn it one minute, or drag it around. It only turns counterclockwise.',
   caption: 'After the Glashütte Original SeaQ, ref. 1-39-11-09-61-70.',
   // The kit's side view stands level with the middle of the bracelet, 13 mm behind the head, and so looks a little into
   // the case back. This one stands level with the case.

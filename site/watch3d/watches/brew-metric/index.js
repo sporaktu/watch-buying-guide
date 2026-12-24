@@ -29,8 +29,8 @@ import { AXES, MODELS, wear } from './looks.js';
 
 export const about = {
   id: 'brew-metric',
-  label: '3D model of a small steel cushion-shaped chronograph with two silver counters and a ring of fifths of a second round its dial, on a tapering steel bracelet. Drag to turn.',
-  hint: 'Drag to turn. Press the upper pusher to start and stop the stopwatch, the lower one to set it back to zero.',
+  label: '3D model of a small steel cushion-case chronograph with two silver subdials and a fifths-of-a-second scale around the dial, on a tapering steel bracelet. Drag to rotate.',
+  hint: 'Drag to rotate. Click the top pusher to start and stop the chronograph, and the bottom one to reset it.',
   caption: 'After the Brew Metric Retro Dial, ref. METRIC-BLK.',
   options: { axes: AXES, models: MODELS },
   // The kit's six directions, with distance and middle worked out so that the whole watch stands in each with a small margin.

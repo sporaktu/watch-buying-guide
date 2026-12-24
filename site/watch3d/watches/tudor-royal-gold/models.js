@@ -9,9 +9,9 @@ export const axes = [
     { id: 'notched', name: 'Notched' },
   ] },
   { id: 'dial', name: 'Dial', choices: [
-    { id: 'champagne-sticks', name: 'Champagne', group: 'Bars', swatch: '#c1994f', phrase: 'champagne dial with bars' },
-    { id: 'black-sticks', name: 'Black', group: 'Bars', swatch: '#1c1b1a', phrase: 'black dial with bars' },
-    { id: 'silver-sticks', name: 'Silver', group: 'Bars', swatch: '#cfcdc9', phrase: 'silver dial with bars' },
+    { id: 'champagne-sticks', name: 'Champagne', group: 'Batons', swatch: '#c1994f', phrase: 'champagne dial with batons' },
+    { id: 'black-sticks', name: 'Black', group: 'Batons', swatch: '#1c1b1a', phrase: 'black dial with batons' },
+    { id: 'silver-sticks', name: 'Silver', group: 'Batons', swatch: '#cfcdc9', phrase: 'silver dial with batons' },
     { id: 'blue-roman', name: 'Blue', group: 'Roman numerals', swatch: '#1c4166', phrase: 'blue dial with Roman numerals' },
     { id: 'green-roman', name: 'Green', group: 'Roman numerals', swatch: '#2b3b08', phrase: 'green dial with Roman numerals' },
     { id: 'brown-roman', name: 'Chocolate brown', group: 'Roman numerals', swatch: '#573d33', phrase: 'chocolate brown dial with Roman numerals' },

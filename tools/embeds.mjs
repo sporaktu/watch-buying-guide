@@ -220,10 +220,10 @@ const deeper = (html) => html.replace(/data-root="\.\.\/"/, 'data-root="../../"'
 const CARD_LINES = {
   home: { title: SITE_NAME, big: 'watches to turn over', alt: 'A 3D model of a Tudor Black Bay Chrono with a turquoise dial',
     line: 'Real watches in 3D, and a plain-English guide to buying a good one without getting burned.' },
-  guide: { title: 'How to buy a watch', big: 'how to buy a watch', alt: 'The safest places to buy a watch, in order: the brand or its dealers, discount sites, then second hand',
-    line: 'What makes a good one, where to buy it, safest first, and the words you will see.' },
+  guide: { title: 'How to buy a watch', big: 'how to buy a watch', alt: 'The safest places to buy a watch, in order: the brand or its dealers, discount sites, then used',
+    line: "What makes a good one, where to buy it, safest first, and the words you'll see." },
   picks: { title: 'Standout picks', big: 'standout picks', alt: 'Photos of four of the picks: a Formex, a Farer, a Tissot and a Stowa',
-    line: 'Well-made mechanical watches: what is inside, what they cost and where to buy each one.' },
+    line: "Well-made mechanical watches: what's inside, what they cost, and where to buy each one." },
   lab: { title: 'Try them out', big: 'try them out', alt: 'A working model of a slide-rule bezel',
     line: 'Working models of a slide rule, a tachymeter, a flyback and more. Turn the rings and press the buttons.' },
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
@@ -234,7 +234,7 @@ const HOME_WATCH = 'black-bay-chrono', PICK_PHOTOS = ['formex', 'farer', 'tissot
 const BRAND_NAMES = ['Seiko', 'Tudor', 'Sinn', 'Nomos', 'Oris', 'Hamilton', 'Omega', 'Baltic', 'Longines'];
 
 // The Benchmarks page's preview: the same whichever runs are recorded, so adding one leaves it current.
-const BENCH_LINE = 'AI models each build the same Rolex in 3D from the same brief. Turn the results round and compare them.';
+const BENCH_LINE = 'AI models each build the same Rolex in 3D from the same brief. Spin the results around and compare them.';
 const BENCH_WATCH = 'oyster-perpetual-124300';
 
 function notFoundPageHtml() {
@@ -256,7 +256,7 @@ function notFoundPageHtml() {
 <main>
   <p class="kicker">${esc(SITE_NAME)}</p>
   <h1>Page not found</h1>
-  <p>There is nothing at this address. Choose a page below to get back to the guide.</p>
+  <p>There's nothing at this address. Pick a page below to get back to the guide.</p>
   <nav aria-label="Pages">${links}</nav>
 </main>
 </body>
@@ -295,8 +295,8 @@ function buildPages(data) {
   const [notes] = /  <!-- key:start -->[\s\S]*?<!-- key:end -->\n/.exec(brandsPage) || [];
   if (!notes || !brandsPage.includes('</section>')) throw new Error('site/brands/index.html has no <!-- key:start --> ... <!-- key:end --> in its section');
   const mapFirst = brandsPage.replace(notes, '').replace('</section>', () => notes + '</section>');
-  const mapTitle = 'Brand Map — Cost vs Desirability';
-  const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, coloured by value for money.`;
+  const mapTitle = 'Brand map: cost vs. desirability';
+  const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`;
   const [, mapWords] = /<div class="sub-head"><h2>Brand map<\/h2><p>([\s\S]*?)<\/p><\/div>/.exec(brandsPage) || [];
   if (!mapWords) throw new Error('site/brands/index.html has no heading over the map');
   // On its own page the map's heading is the page's, and its filters have no list to speak of.
@@ -305,7 +305,7 @@ function buildPages(data) {
     .replace('data-page="brands"', 'data-page="map"')
     .replace(/<div class="sec-head page-head">[\s\S]*?<\/div>/, () => `<div class="sec-head page-head"><h1>Brand map</h1><p>${words}</p></div>`)
     .replace(/ *<div class="sub-head"><h2>Brand map<\/h2>[\s\S]*?<\/div>\n/, '')
-    .replace('The brands the list is showing are in full colour, and the list under the map holds the same information as a table.', 'The brands the filters keep are in full colour, and the Every brand page holds the same information as a list.')
+    .replace('The brands the list is showing are in full color, and the list under the map holds the same information as a table.', 'The brands the filters keep are in full color, and the Every brand page holds the same information as a list.')
     .replace(/ *<div class="rows" id="rows"><\/div>\n *<nav class="pager" id="rowPager"[^>]*><\/nav>\n/, '')
     .replace(/<a class="other-view"[^>]*>[^<]*<\/a>/, '<a class="other-view" id="otherView" href="../brands/">See these as a list</a>');
   mapPage = between(mapPage, 'nav', navBlock('map', '../'), 'the map page');
@@ -323,9 +323,9 @@ function buildPages(data) {
   for (const w of watches) {
     // A build made to compare models names its builder, in words that hold whether or not the site features it.
     const desc = w.compared
-      ? `Interactive 3D ${w.shareName} as part of a comparison of AI models. Turn it, look at the dial, case, crown and bracelet, or switch to night.`
-      : w.lowQuality ? `Interactive 3D ${w.name}. ${w.note}`
-      : `Interactive 3D ${w.name} — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.`;
+      ? `Interactive 3D ${w.shareName}, part of a comparison of AI models. Turn it over, look at the dial, case, crown and bracelet, or switch to night.`
+      : w.lowQuality ? `The ${w.name} in 3D. ${w.note}`
+      : `The ${w.name} in 3D. Turn it over, get close to the dial, case, crown, bezel and bracelet, or see the lume at night.`;
     files.set(`watch/${w.id}/index.html`, sharePageHtml(indexNext, {
       pageTitle: w.pageName,
       description: desc,
@@ -576,7 +576,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   <rect x="0" y="0" width="${W}" height="${H}" fill="#e7e7e2"/>
   <rect x="18" y="18" width="${W - 36}" height="${H - 36}" fill="#fbfbf8" stroke="#18181a" stroke-width="1.5"/>
   <text x="42" y="54" font-size="28" font-weight="500" fill="#18181a" letter-spacing="-0.02em">Brand map</text>
-  <text x="194" y="54" font-size="15.5" fill="#5d5d59">${brands.length} brands · ${picks.length} picks · cost vs desirability · ${esc(SITE_NAME)}</text>
+  <text x="194" y="54" font-size="15.5" fill="#5d5d59">${brands.length} brands · ${picks.length} picks · cost vs. desirability · ${esc(SITE_NAME)}</text>
   <text x="844" y="54" text-anchor="end" font-size="12.5" fill="#5d5d59">Value:</text>
   ${swatches}
   <circle cx="1018" cy="50" r="6.5" fill="#4365ba" stroke="#f0b90b" stroke-width="2.6"/>
@@ -977,7 +977,7 @@ run(async () => {
       const links = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8')).links;
       const PICTURE = {
         home: () => `<img src="${baseUrl}og/watch/${HOME_WATCH}.webp">`,
-        guide: () => `<ol>${['The brand, or its dealers', 'Discount sites', 'Second hand'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>`,
+        guide: () => `<ol>${['The brand, or its dealers', 'Discount sites', 'Used'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>`,
         picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS)}</section>`,
         brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
         // The working model as its page draws it

@@ -33,8 +33,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'formex-essence-39-white',
   name: 'Formex Essence 39 Alpine White',
-  label: '3D model of a Formex Essence 39 in steel: a white dial with fine horizontal grooves, blue hands and markers, the date at 6, four socket screws round a brushed bezel, a three-row steel bracelet and a glass back over an automatic movement. Drag to turn.',
-  hint: 'Drag to turn. The back is glass: the rotor swings as the watch moves.',
+  label: '3D model of a Formex Essence 39 in steel, with a white dial cut with fine horizontal grooves, blue hands and markers, a date at 6, four socket screws around a brushed bezel, a three-link steel bracelet and a display caseback over an automatic movement. Drag to rotate.',
+  hint: 'Drag to rotate. Behind the display caseback, the rotor swings as the watch moves.',
   caption: 'After the Formex Essence 39 Automatic Chronometer in Alpine White, ref. 0339.1.6613.101.',
 };
 

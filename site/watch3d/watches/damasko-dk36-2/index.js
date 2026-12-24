@@ -27,8 +27,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'damasko-dk36-2',
   name: 'Damasko DK36/2',
-  label: '3D model of a Damasko DK36/2 in matt grey bead-blasted steel: a black dial with raised white luminous 3, 6 and 9, a luminous wedge at 12, the day and date below 3, a solid engraved back and a steel bracelet of rounded links, showing the current time. Drag to turn.',
-  hint: 'Drag to turn.',
+  label: '3D model of a Damasko DK36/2 in matte gray bead-blasted steel, with a black dial, raised white lumed 3, 6 and 9, a lumed wedge at 12, the day and date below 3, a solid engraved caseback and a steel bracelet of rounded links, showing the current time. Drag to rotate.',
+  hint: 'Drag to rotate.',
   caption: 'After the Damasko DK36/2, art. SW10263.6.',
 };
 

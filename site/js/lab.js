@@ -94,48 +94,48 @@ export function init() {
     const ratioEl = S('text', { x: 0, y: 14, class: 'l-n l-big' }, svg);
 
     H('h3', '', side, 'Slide rule');
-    para('It\'s a times table you set yourself. The two rings carry the same numbers, and the outer one turns. Put a number on one ring beside a number on the other and you have told the dial one fact, such as "10 euros is 11 dollars". Every other pair around the dial then follows that fact, so each answer is already printed beside its question.');
-    H('h4', '', side, 'Watch it work a sum');
+    para('Think of it as a multiplication table you set yourself. The two rings carry the same numbers, and the outer one turns. Line up a number on one with a number on the other and you\'ve told the dial one fact, such as "10 euros is 11 dollars." Every other pair around the dial then follows that fact, so each answer is already printed beside its question.');
+    H('h4', '', side, 'See it do the math');
     const sums = H('div', 'lab-btns', side);
     const out = H('div', 'lab-out', side); out.setAttribute('aria-live', 'polite');
     const pair = H('p', 'lab-read', out), tale = H('div', '', out);
-    H('h4', '', side, 'Now turn it yourself');
+    H('h4', '', side, 'Now try it yourself');
     const rotIn = slider(side, 'Turn the outer ring', 360, 0.1, v => { rot = v; loose(); });
     const curIn = slider(side, 'Move the red line', 360, 0.1, v => { cur = v; roam(); });
     const note = (title, text) => { const d = H('details', 'lab-note', side); H('summary', '', d, title); H('p', '', d, text); };
-    note('Why does this work?', 'On an ordinary ruler, equal steps add the same amount: 1 to 2 is as far as 2 to 3. On these rings, equal steps multiply by the same amount: 10 to 20 is as far as 20 to 40, and as 40 to 80. That is why the numbers bunch up as they climb. So turning the ring by some distance multiplies every number on it by the same amount, and one setting gives you the whole table.');
-    note('Where does the decimal point go?', 'The rings only run from 10 up to 100 and then start again, so each number also stands for itself with the decimal point moved: 12 is 1.2, 12, 120 or 1,200. The dial gives you the digits and you supply the size, which is nearly always obvious: 45 minutes on a motorway is 90 km, not 9 or 900.');
-    note('What are the marks for?', 'The small ticks fill in between the printed numbers, as on a ruler: the tick between 12 and 13 is 12.5, and the four ticks between 25 and 30 are 26 to 29. The red 10 on the inner ring is the "one": put 11 beside it and you have said 11 for every 10, or 1.1 for every 1. A percentage goes there too: with 15 beside the red 10, the outer ring is 15% of the inner ring, so 80 is beside 12. The arrow marked MPH is the inner ring\'s 60: put a speed beside it, because a speed is a distance every 60 minutes, and the inner ring becomes minutes. NAUT, STAT and KM are nautical miles, ordinary miles and kilometres: put a distance at one of them and read the same distance in the other units at the other two.');
+    note('Why does this work?', 'On a regular ruler, equal steps add the same amount, so 1 to 2 is as far as 2 to 3. On these rings, equal steps multiply by the same amount, so 10 to 20 is as far as 20 to 40, or 40 to 80. That\'s why the numbers bunch up as they climb. Turn the ring and you multiply every number on it by the same amount, which is how one setting gives you the whole table.');
+    note('Where does the decimal point go?', 'The rings only run from 10 up to 100 and then start again, so each number also stands for itself with the decimal point moved. A 12 can be 1.2, 12, 120 or 1,200. The dial gives you the digits and you supply the size, which is nearly always obvious. In 45 minutes on the highway you cover 90 km, not 9 or 900.');
+    note('What are the marks for?', 'The small ticks fill in between the printed numbers, like on a ruler. The tick between 12 and 13 is 12.5, and the four ticks between 25 and 30 are 26 to 29. The red 10 on the inner ring is the "one." Put 11 beside it and you\'ve said 11 for every 10, or 1.1 for every 1. Percentages go there too. With 15 beside the red 10, the outer ring is 15% of the inner ring, so 80 is beside 12. The arrow marked MPH is the inner ring\'s 60. A speed is a distance every 60 minutes, so put a speed beside it and the inner ring becomes minutes. NAUT, STAT and KM are nautical miles, regular miles and kilometers. Put a distance at one of them and read it in the other units at the other two.');
 
-    const HINT = 'Drag the outer ring, or use the sliders, to set a pair of your own. Tap the dial to move the red line.';
+    const HINT = 'Drag the outer ring, or use the sliders, to set your own pair. Click the dial to move the red line.';
     // Each sum puts a number on the outer ring (a) beside one on the inner ring (b), then moves the red line (to c). Its
     // three steps are what you know, how to set it and where to read the answer. A sum the "times" reading says nothing
     // useful about has its own words for the middle of the dial, and names the mark its answer is read at.
     const SUMS = [
       { name: 'Double it', a: 20, b: 10, c: where(25), steps: [
         'Double 10 is 20.',
-        'The 20 on the outer ring goes beside the red 10 on the inner ring, at the dashed blue line. That one move has doubled every number on the dial.',
+        'The 20 on the outer ring goes beside the red 10 on the inner ring, at the dashed blue line. That one move doubles every number on the dial.',
         'Find any number on the inner ring and its double is beside it on the outer ring. The red line is on 25, and the outer ring reads 50 there. Move the red line to try others.'] },
       { name: '50 euros in dollars', a: 11, b: 10, c: where(50), steps: [
-        '10 euros is 11 dollars, because the rate is 1.10 dollars to the euro.',
-        'The 11 on the outer ring goes beside the red 10 on the inner ring. The inner ring is now euros and the outer ring is dollars, all the way round.',
-        'Find 50 euros on the inner ring. The outer ring reads 55 beside it: 55 dollars.'] },
+        '10 euros is 11 dollars, at a rate of 1.10 dollars to the euro.',
+        'The 11 on the outer ring goes beside the red 10 on the inner ring. The inner ring is now euros and the outer ring is dollars, all the way around.',
+        'Find 50 euros on the inner ring. The outer ring reads 55 beside it, so 55 dollars.'] },
       { name: '7 × 8', a: 70, b: 10, c: where(80), steps: [
         'One 7 is 7. The rings start at 10, so the red 10 stands for 1, 70 stands for 7 and 80 stands for 8.',
-        'The 70 on the outer ring goes beside the red 10 on the inner ring. The dial is now a seven times table.',
-        'Find 8 on the inner ring, printed as 80. The outer ring reads 56 beside it: seven eights are 56.'] },
+        'The 70 on the outer ring goes beside the red 10 on the inner ring. The dial is now the 7 times table.',
+        'Find 8 on the inner ring, printed as 80. The outer ring reads 56 beside it, and 7 × 8 is 56.'] },
       { name: '45 minutes at 120 km/h', a: 12, b: 60, c: where(45), steps: [
         '120 km/h means 120 km every 60 minutes.',
         'The rings have no 120, so 12 stands for it. The 12 on the outer ring goes beside the 60 on the inner ring, which is marked with the MPH arrow because 60 minutes is an hour. The inner ring is now minutes and the outer ring is distance.',
-        'Find 45 minutes on the inner ring. The outer ring reads 90 beside it: 90 km.'] },
+        'Find 45 minutes on the inner ring. The outer ring reads 90 beside it, so 90 km.'] },
       { name: 'How long for 200 km?', a: 12, b: 60, c: where(10), steps: [
         'Still 120 km every 60 minutes.',
-        'The same setting as before: the 12 on the outer ring beside the 60 on the inner ring.',
-        'This time start from the outer ring, which is distance. Find 20, standing for 200 km. The inner ring reads 10 beside it, standing for 100 minutes: 1 hour 40. Going from the inner ring to the outer one multiplied, so coming back the other way divides.'] },
+        'Same setting as before, with the 12 on the outer ring beside the 60 on the inner ring.',
+        'This time start from the outer ring, which is distance. Find 20, standing for 200 km. The inner ring reads 10 beside it, standing for 100 minutes, or 1 hour 40. Going from the inner ring to the outer one multiplies, so coming back the other way divides.'] },
       { name: '100 miles in km', a: 10, b: STAT, c: where(KM), centre: ['100 miles is', '161 km'], mark: 'KM', steps: [
-        'This one is a different trick. The red STAT and KM marks on the inner ring are printed the right distance apart to turn miles into kilometres.',
+        'This one works differently. The red STAT and KM marks on the inner ring are printed the right distance apart to turn miles into kilometers.',
         'The 10 on the outer ring, standing for 100 miles, goes at the STAT mark.',
-        'Look at the KM mark. The outer ring reads about 16.1 there: 161 km. The NAUT mark shows the same distance in nautical miles.'] }
+        'Look at the KM mark. The outer ring reads about 16.1 there, so 161 km. The NAUT mark shows the same distance in nautical miles.'] }
     ];
     SUMS.forEach(s => button(sums, s.name, () => glide(s)));
 
@@ -220,7 +220,7 @@ export function init() {
       else if (c.flyback) { const lap = c.ms(now); c.acc = 0; c.t0 = now; paint(now); onPress('lap', lap); }
       else onPress('blocked');
     }
-    button(row, 'Top button: start / stop', top); button(row, 'Bottom button: reset', bottom);
+    button(row, 'Top pusher: start / stop', top); button(row, 'Bottom pusher: reset', bottom);
     pTop.addEventListener('click', top); pBot.addEventListener('click', bottom);
     function paint(now) {
       const ms = c.ms(now);
@@ -236,18 +236,18 @@ export function init() {
 
   function tachymeter() {
     // A car covers the kilometre between two posts at a speed the reader doesn't know.
-    const sc = scene(92, 'A road with two posts one kilometre apart');
+    const sc = scene(92, 'A road with two posts one kilometer apart');
     S('line', { x1: 0, y1: 72, x2: 472, y2: 72, class: 'l-t2' }, sc);
     [[120, 'start'], [360, '1 km']].forEach(([x, t]) => { S('line', { x1: x, y1: 30, x2: x, y2: 72, class: 'l-t2' }, sc); S('text', { x, y: 20, class: 'l-n' }, sc, t); });
     const car = S('g', { class: 'l-car', visibility: 'hidden' }, sc);
     S('path', { d: 'M-17 -6h7l5 -8h13l6 8h4v9h-35z', class: 'l-redf' }, car); S('circle', { cx: -8, cy: 4, r: 4, class: 'l-inkf' }, car); S('circle', { cx: 10, cy: 4, r: 4, class: 'l-inkf' }, car);
 
-    const w = stopwatch('A stopwatch with a tachymeter scale around the dial', what => { if (what === 'reset' && go && go.done) { go = null; car.setAttribute('visibility', 'hidden'); } tell(); });
+    const w = stopwatch('A chronograph with a tachymeter scale around the dial', what => { if (what === 'reset' && go && go.done) { go = null; car.setAttribute('visibility', 'hidden'); } tell(); });
     [500, 400, 350, 300, 275, 250, 225, 200, 190, 180, 170, 160, 150, 140, 130, 120, 110, 100, 90, 85, 80, 75, 70, 65, 60].forEach(v => { tick(w.ring, 3600 / v * 6, 160, 168, 'l-t'); num(w.ring, 3600 / v * 6, 185, v); });
 
     H('h3', '', side, 'Tachymeter');
-    para('The scale around the dial turns a time into a speed. Time one kilometre (or one mile) and the long hand points at the speed per hour. The sum it does for you is 3,600 divided by the seconds.');
-    steps(['Press "Send a car".', 'Start the stopwatch as the car passes the first post.', 'Stop it as the car passes the second post, one kilometre on.', 'Read the speed where the long hand points.']);
+    para('The scale around the dial turns a time into a speed. Time one kilometer (or one mile) and the long hand points at the speed per hour. The math it does for you is 3,600 divided by the seconds.');
+    steps(['Press "Send a car".', 'Start the chronograph as the car passes the first post.', 'Stop it as the car passes the second post, one kilometer on.', 'Read the speed where the long hand points.']);
     const row = H('div', 'lab-btns', side);
     let go = null;                                                          // the car on the road: its speed, when it set off and where
     button(row, 'Send a car', () => {
@@ -260,7 +260,7 @@ export function init() {
       const s = w.c.ms(performance.now()) / 1000;
       let say;
       if (w.c.run) say = 'Timing. Stop it at the second post.';
-      else if (!s) say = go ? 'Here it comes. Start the stopwatch at the first post.' : 'Send a car, or just start the stopwatch and stop it anywhere to see what the scale reads.';
+      else if (!s) say = go ? 'Here it comes. Start the chronograph at the first post.' : 'Send a car, or just start and stop the chronograph anywhere to see what the scale reads.';
       else if (s < 7.2 || s > 60) say = `Stopped at ${s.toFixed(1)} seconds, which is off the scale. It only reads times between about 7 seconds and a minute.`;
       else say = `Stopped at ${s.toFixed(1)} seconds. The long hand points at about ${Math.round(3600 / s)} on the scale: ${Math.round(3600 / s)} km/h.` + (go && go.done ? ` The car was doing ${go.v}.` : '');
       put(out, say);
@@ -276,7 +276,7 @@ export function init() {
 
   const SOUND = 0.343;                                                      // kilometres a second
   function telemeter() {
-    const sc = scene(118, 'A storm cloud in the distance, and you');
+    const sc = scene(118, 'You, with a storm cloud in the distance');
     const flash = S('rect', { x: 0, y: 0, width: 472, height: 118, class: 'l-flash', opacity: 0 }, sc);
     S('line', { x1: 0, y1: 104, x2: 472, y2: 104, class: 'l-t2' }, sc);
     S('circle', { cx: 44, cy: 76, r: 6, class: 'l-inkf' }, sc); S('line', { x1: 44, y1: 82, x2: 44, y2: 104, class: 'l-t2' }, sc); S('text', { x: 44, y: 60, class: 'l-n' }, sc, 'you');
@@ -285,12 +285,12 @@ export function init() {
     const wave = S('circle', { cx: 396, cy: 80, r: 0, class: 'l-wave', visibility: 'hidden' }, sc);
     const boom = S('text', { x: 96, y: 84, class: 'l-n l-redt l-boom', visibility: 'hidden' }, sc, 'BOOM');
 
-    const w = stopwatch('A stopwatch with a telemeter scale around the dial', what => { if (what === 'reset' && (!hit || hit.heard)) clear(); tell(); });
+    const w = stopwatch('A chronograph with a telemeter scale around the dial', what => { if (what === 'reset' && (!hit || hit.heard)) clear(); tell(); });
     for (let d = 0.5; d <= 20; d += 0.5) { const a = d / SOUND * 6; tick(w.ring, a, 160, d % 1 ? 165 : 170, 'l-t'); if (!(d % 1)) num(w.ring, a, 186, d); }
 
     H('h3', '', side, 'Telemeter');
-    para('The scale around the dial turns the gap between seeing something and hearing it into a distance. Sound takes about three seconds to cover a kilometre, so the long hand reads off how far away it happened.');
-    steps(['Press "Make lightning".', 'Start the stopwatch when you see the flash.', 'Stop it when the thunder reaches you.', 'Read the distance in kilometres where the long hand points.']);
+    para('The scale around the dial turns the gap between seeing something and hearing it into a distance. Sound takes about three seconds to cover a kilometer, so the long hand shows how far away it happened.');
+    steps(['Press "Make lightning".', 'Start the chronograph when you see the flash.', 'Stop it when the thunder reaches you.', 'Read the distance in kilometers where the long hand points.']);
     const row = H('div', 'lab-btns', side);
     let hit = null;                                                         // the strike: how far away, and when
     function clear() { hit = null; [bolt, wave, boom].forEach(e => e.setAttribute('visibility', 'hidden')); flash.setAttribute('opacity', 0); }
@@ -300,7 +300,7 @@ export function init() {
       const s = w.c.ms(performance.now()) / 1000;
       let say;
       if (w.c.run) say = hit && hit.heard ? 'There\'s the thunder. Stop it now.' : 'Timing. Stop it when the thunder arrives.';
-      else if (!s) say = hit ? 'Flash! Start the stopwatch.' : 'Make lightning, or just start the stopwatch and stop it anywhere to see what the scale reads.';
+      else if (!s) say = hit ? 'There\'s the flash. Start the chronograph.' : 'Make lightning, or just start and stop the chronograph anywhere to see what the scale reads.';
       else if (s > 58) say = `Stopped at ${s.toFixed(1)} seconds, which is off the scale. It reads up to about 20 km.`;
       else say = `Stopped at ${s.toFixed(1)} seconds. The long hand points at about ${(s * SOUND).toFixed(1)} on the scale: the strike was about ${(s * SOUND).toFixed(1)} km away.` + (hit && hit.heard ? ` It was really ${hit.km.toFixed(1)} km.` : '');
       put(out, say);
@@ -322,32 +322,32 @@ export function init() {
 
   function flyback(mode) {
     let presses = 0, legs = [];
-    const w = stopwatch('A stopwatch with two buttons', (what, lap) => {
+    const w = stopwatch('A chronograph with two pushers', (what, lap) => {
       presses++;
       if (what === 'lap') legs.push(lap);
       if (what === 'reset') legs = [], presses = 0;
-      note = what === 'blocked' ? 'Nothing happens. An ordinary stopwatch has to be stopped before it can be reset, so timing the next thing takes three presses: stop, reset, start.'
-        : what === 'lap' ? 'One press: the hand flew back to zero and is already timing the next leg.' : '';
+      note = what === 'blocked' ? 'Nothing happens. You have to stop a regular chronograph before you can reset it, so timing the next thing takes three presses: stop, reset, start.'
+        : what === 'lap' ? 'One press, and the hand flew back to zero and is already timing the next leg.' : '';
       tell(); kick();
     });
     for (let s = 5; s <= 60; s += 5) num(w.ring, s * 6, 184, s);
 
-    H('h3', '', side, 'Stopwatch and flyback');
-    para('The top button starts and stops the long hand. The bottom button sends it back to zero. The small dial on the right counts the minutes, and the one on the left is the watch\'s own seconds, which never stop.');
+    H('h3', '', side, 'Chronograph and flyback');
+    para('The top pusher starts and stops the long hand, and the bottom one resets it. The subdial on the right counts the minutes. The one on the left is the watch\'s own seconds, which never stop.');
     const pick = H('div', 'tabs lab-mode', side);
-    const kinds = [['plain', 'Ordinary stopwatch'], ['flyback', 'Flyback']].map(([k, t]) => { const b = button(pick, t, () => set(k)); b.dataset.k = k; return b; });
+    const kinds = [['plain', 'Regular chronograph'], ['flyback', 'Flyback']].map(([k, t]) => { const b = button(pick, t, () => set(k)); b.dataset.k = k; return b; });
     const how = para('');
     const out = H('div', 'lab-out', side); out.setAttribute('aria-live', 'polite');
     const line = H('p', '', out), list = H('ol', 'lab-legs', out);
     let note = '';
     function set(k) {
       w.c.flyback = k === 'flyback'; kinds.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
-      how.textContent = w.c.flyback ? 'Flyback: start it, then press the bottom button while it is running. Each press ends one leg and starts the next, with nothing lost in between.'
-        : 'Ordinary: start it, then try the bottom button while it is running.';
+      how.textContent = w.c.flyback ? 'Start it, then press the bottom pusher while it\'s running. Each press ends one leg and starts the next, with nothing lost in between.'
+        : 'Start it, then try the bottom pusher while it\'s running.';
       note = ''; tell();
     }
     function tell() {
-      line.textContent = note || (presses ? `Presses so far: ${presses}.` : 'Press the top button to start.');
+      line.textContent = note || (presses ? `Presses so far: ${presses}.` : 'Press the top pusher to start.');
       list.textContent = ''; legs.forEach((ms, i) => H('li', '', list, `Leg ${i + 1}: ${(ms / 1000).toFixed(1)} seconds`));
     }
     set(mode === 'flyback' ? 'flyback' : 'plain');
@@ -367,9 +367,9 @@ export function init() {
     const far = S('g', {}, svg); S('line', { x1: 0, y1: 0, x2: 0, y2: -128, class: 'l-gmt' }, far); S('path', { d: 'M0 -156L-11 -128L11 -128Z', class: 'l-gmtf' }, far);
     const hr = hand(svg, 14, 92, 'l-hour'), mn = hand(svg, 16, 140, 'l-min'); S('circle', { r: 7, class: 'l-inkf' }, svg);
 
-    H('h3', '', side, 'Second time zone');
-    para('The yellow hand goes round once in 24 hours and points at the 24-hour numbers on the bezel. The ordinary hour hand moves on its own, an hour at a time, without stopping the watch. So one hand stays on home time and the other goes with you.');
-    steps(['The watch starts on your own time, on both hands.', 'Fly somewhere: jump the hour hand forwards or back.', 'Read local time from the ordinary hands and home time from the yellow one.']);
+    H('h3', '', side, 'GMT');
+    para('The yellow hand goes around once in 24 hours and points at the 24-hour numbers on the bezel. The regular hour hand moves on its own, an hour at a time, without stopping the watch. So one hand stays on home time and the other travels with you.');
+    steps(['The watch starts on your own time, on both hands.', 'Fly somewhere, and jump the hour hand forward or back.', 'Read local time off the regular hands and home time off the yellow one.']);
     const row = H('div', 'lab-btns', side);
     // The time on the wall when the model opens, held as UTC so that a clock change at home can't bend the arithmetic.
     const d0 = new Date(), base = Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate(), d0.getHours(), d0.getMinutes()); let shift = 0;
@@ -385,7 +385,7 @@ export function init() {
       turn(mn, m * 6); turn(hr, (here.getUTCHours() % 12 + m / 60) * 30); turn(far, (home.getUTCHours() + m / 60) * 15);
       dateEl.textContent = here.getUTCDate();
       const gap = shift ? `${Math.abs(shift)} hour${Math.abs(shift) === 1 ? '' : 's'} ${shift > 0 ? 'ahead of' : 'behind'} home` : 'at home';
-      put(out, `You are ${gap}. The ordinary hands say ${clock(here)} on ${DAYS[here.getUTCDay()]} the ${nth(here.getUTCDate())}. The yellow hand points at ${home.getUTCHours()}:${String(m).padStart(2, '0')} on the bezel, which is ${clock(home)} at home` + (here.getUTCDate() !== home.getUTCDate() ? ', and the date has changed with the hour hand.' : '.'));
+      put(out, `You are ${gap}. The regular hands say ${clock(here)} on ${DAYS[here.getUTCDay()]} the ${nth(here.getUTCDate())}. The yellow hand points at ${home.getUTCHours()}:${String(m).padStart(2, '0')} on the bezel, which is ${clock(home)} at home` + (here.getUTCDate() !== home.getUTCDate() ? ', and the date has changed with the hour hand.' : '.'));
     }
     draw();
     return { frame: null };
@@ -394,7 +394,7 @@ export function init() {
   /* ---------- Timing bezels ---------- */
 
   function bezel(mode) {
-    const svg = dial('A watch with a turning bezel marked in minutes');
+    const svg = dial('A watch with a rotating bezel marked in minutes');
     S('circle', { r: 208, class: 'l-case' }, svg);
     const ringG = S('g', { class: 'l-turn' }, svg);
     S('circle', { r: 160, class: 'l-face' }, svg);
@@ -402,19 +402,19 @@ export function init() {
     const hr = hand(svg, 14, 92, 'l-hour'), mn = hand(svg, 16, 142, 'l-min'); S('circle', { r: 7, class: 'l-inkf' }, svg);
 
     H('h3', '', side, 'Timing bezels');
-    para('A ring of minutes that turns around the dial. Set it against the minute hand and it remembers when you started, or when you have to stop, with no buttons to press.');
+    para('A timing bezel is a ring of minutes that turns around the dial. Set it against the minute hand and it remembers when you started, or when you have to stop, with nothing to press.');
     const pick = H('div', 'tabs lab-mode', side);
     const kinds = [['dive', 'Dive bezel (counts up)'], ['countdown', 'Countdown bezel']].map(([k, t]) => { const b = button(pick, t, () => set(k)); b.dataset.k = k; return b; });
     const list = steps(['', '', '']);
     H('h4', '', side, 'Turn the bezel');
     const row = H('div', 'lab-btns', side);
     let down = false, b = 0, t = 610, note = '', fresh = true, due = null;  // b: how far the bezel is turned, in degrees. t: minutes since 12:00. due: when a countdown runs out
-    const WONT = 'It won\'t go that way. A dive bezel only turns anticlockwise, so a knock can only make it show more time gone, never less.';
+    const WONT = 'It won\'t go that way. A dive bezel only turns counterclockwise, so a knock can only make it show more time gone, never less.';
     const mark = () => { due = down ? t + mod(b - handAt(), 360) / 6 : null; };
     const handAt = () => mod(t, 60) * 6;
     const nudge = d => { if (d > 0 && !down) { note = WONT; draw(); return; } b = Math.round((b + d) / 6) * 6; note = ''; fresh = false; mark(); draw(); };
-    button(row, 'Anticlockwise 5 minutes', () => nudge(-30)); button(row, 'Anticlockwise 1 minute', () => nudge(-6));
-    button(row, 'Clockwise 1 minute', () => nudge(6)); button(row, 'Clockwise 5 minutes', () => nudge(30));
+    button(row, 'Counterclockwise 5 min', () => nudge(-30)); button(row, 'Counterclockwise 1 min', () => nudge(-6));
+    button(row, 'Clockwise 1 min', () => nudge(6)); button(row, 'Clockwise 5 min', () => nudge(30));
     const row2 = H('div', 'lab-btns', side);
     button(row2, 'Set it for me', () => { b = handAt() + (down ? 150 : 0); note = ''; fresh = false; mark(); draw(); });
     button(row2, 'Let 5 minutes pass', () => pass(5));
@@ -423,7 +423,7 @@ export function init() {
       down = k === 'countdown'; kinds.forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k));
       ringG.textContent = ''; band(ringG, 160, 206, 'l-ring'); arrow(ringG, 0, 200, 24, 'l-redf');
       for (let m = 1; m < 60; m++) { const a = down ? -m * 6 : m * 6; if (m % 10 === 0) num(ringG, a, 184, m); else if (m % 5 === 0 || (!down && m < 15)) tick(ringG, a, m % 5 ? 172 : 176, m % 5 ? 196 : 192, m % 5 ? 'l-t' : 'l-t2'); }
-      const say = down ? ['Turn the bezel so the minutes you have (try 25) sit at the minute hand, or press "Set it for me".', 'Let some time pass.', 'The number at the minute hand is the minutes left. When the hand reaches the red triangle, time is up.']
+      const say = down ? ['Turn the bezel so the minutes you have (try 25) sit at the minute hand, or press "Set it for me".', 'Let some time pass.', 'The number at the minute hand is the minutes left. When the hand reaches the red triangle, time\'s up.']
         : ['Turn the bezel so the red triangle meets the minute hand, or press "Set it for me".', 'Let some time pass.', 'The number at the minute hand is the minutes gone. Then try turning the bezel clockwise.'];
       [].forEach.call(list.children, (li, i) => { li.textContent = say[i]; });
       b = 0; note = ''; fresh = true; due = null; draw();
@@ -432,7 +432,7 @@ export function init() {
       turn(ringG, b); turn(mn, handAt()); turn(hr, mod(t, 720) / 2);
       if (me.frame) return;                                                 // while time is passing, the words wait for the last frame
       const n = Math.round(mod(down ? b - handAt() : handAt() - b, 360) / 6) % 60, late = due == null ? 0 : Math.round(t - due);
-      put(out, note || (late > 0 ? `Time was up ${late} minute${late === 1 ? '' : 's'} ago: the minute hand has gone past the red triangle.` : fresh ? (down ? 'Start by turning the bezel until 25 sits at the minute hand.' : 'Start by turning the bezel until the red triangle meets the minute hand.') : down ? (n ? `The minute hand points at ${n} on the bezel: ${n} minute${n === 1 ? '' : 's'} left.` : 'The minute hand is at the red triangle: time is up.')
+      put(out, note || (late > 0 ? `Time was up ${late} minute${late === 1 ? '' : 's'} ago. The minute hand has gone past the red triangle.` : fresh ? (down ? 'Start by turning the bezel until 25 sits at the minute hand.' : 'Start by turning the bezel until the red triangle meets the minute hand.') : down ? (n ? `The minute hand points at ${n} on the bezel: ${n} minute${n === 1 ? '' : 's'} left.` : 'The minute hand is at the red triangle. Time\'s up.')
         : (n ? `The minute hand points at ${n} on the bezel: ${n} minute${n === 1 ? '' : 's'} since you set it.` : 'The red triangle is at the minute hand. Now let some time pass.')));
     }
     function pass(mins) {

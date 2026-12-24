@@ -12,14 +12,14 @@
   {"id": "branding", "name": "Branding accuracy", "hint": "every logo and word, right and in place"}
  ],
  "versions": {
-  "v0": "Before the brief was fixed. These builds had a shorter one, so they aren’t compared with later versions.",
-  "v0.1": "A brief close to v1, with a list of earlier builds’ faults to avoid.",
+  "v0": "Before the brief was fixed. These builds had a shorter one, so I don’t compare them with later versions.",
+  "v0.1": "Close to the v1 brief, plus a list of faults from earlier builds to avoid.",
   "v1": "The fixed brief, reference photos and camera views.",
   "v2": "The same brief, photos and views. The method now also asks for the watch’s prices."
  },
  "benchmarks": [
-  {"id": "op41", "name": "Rolex Oyster Perpetual 41", "ref": "green dial, ref. 124300-0005", "version": "v2", "intro": "Every model gets the same brief, the same reference photos and the same method, and builds the same watch. A reviewer photographs each build from the same ten angles, compares it with the photos of the real watch and sends back up to four rounds of fixes. The scores are that reviewer’s judgement; the times and counts are measured."},
-  {"id": "other", "name": "Other model builds", "intro": "Three more watches, each built from its own brief. They aren’t the same task, so they aren’t scored or ranked against anything."}
+  {"id": "op41", "name": "Rolex Oyster Perpetual 41", "ref": "green dial, ref. 124300-0005", "version": "v2", "intro": "Every model builds the same watch from the same brief, reference photos and method. A reviewer photographs each build from the same ten angles, compares it with photos of the real watch and sends back up to four rounds of fixes. The scores are that reviewer’s judgment. The times and counts are measured."},
+  {"id": "other", "name": "Other model builds", "intro": "Three more watches, each built from its own brief. The tasks were different, so these builds aren’t scored or ranked."}
  ],
  "runs": [
   {
@@ -46,12 +46,12 @@
    "stalls": 0,
    "restarts": 1,
    "approx": ["loadSeconds"],
-   "notes": "Started at 15:09 and opened the pull request at 17:07 US Eastern time, with seven Sonnet 5.6 builders and three Haiku 5.5 runners. A stronger reviewer model was consulted once, before the build. The first fix round, done by the lead alone, polished the bezel, case and hands, reshaped the bracelet links and lengthened the lugs. Orca crashed during it and the run was restarted. A second round, also by the lead alone, removed a black ring seen at three-quarter, shaded the case flanks, kept the dial green from every heading and widened the lugs. The load time was measured with other builds running on the machine; the first build loaded in 0.7 s.",
+   "notes": "Started at 15:09 and opened the pull request at 17:07 US Eastern time, with seven Sonnet 5.6 builders and three Haiku 5.5 runners. It consulted a stronger reviewer model once, before the build. The lead did the first fix round alone, polishing the bezel, case and hands, reshaping the bracelet links and lengthening the lugs. Orca crashed during that round and the run was restarted. The lead also did the second round alone. It removed a black ring visible at three-quarter view, shaded the case flanks, kept the dial green from every angle and widened the lugs. The load time was measured with other builds running on the machine. The first build loaded in 0.7 s.",
    "faults": [
-    "Close up, the polished bezel and flanks show hard black patches that a photograph would not.",
+    "Up close, the polished bezel and flanks show hard black patches you wouldn’t see in a photo.",
     "Seen from below the 6 o'clock side, the lettering on the rehaut is faint.",
-    "The inside of the clasp reads as flat pale bars, not as machined parts.",
-    "Side on, the case back shows deeper and the bezel lower than on the dealer's side photo."
+    "The inside of the clasp looks like flat pale bars instead of machined parts.",
+    "From the side, the caseback looks deeper and the bezel lower than in the dealer's side photo."
    ]
   },
   {
@@ -77,12 +77,12 @@
    "loadSeconds": 1.4,
    "stalls": 0,
    "restarts": 0,
-   "notes": "Claude Opus 5.6 led and wrote the shared files; eight helpers, six on Opus 5.6 and two on Sonnet 5.6, each built one file. The first pull request was opened as a draft; one correction to the weight of the dial’s print followed it. The fix round, done by the lead alone, brightened the steel and the gold links and refitted the bracelet’s curve.",
+   "notes": "Claude Opus 5.6 led and wrote the shared files. Eight helpers, six on Opus 5.6 and two on Sonnet 5.6, each built one file. The first pull request opened as a draft, followed by one correction to the weight of the dial’s print. The lead did the fix round alone, brightening the steel and gold links and refitting the bracelet’s curve.",
    "faults": [
     "The bracelet still curls down a little sooner than in the maker’s picture",
-    "The dark line across each lug sits further from the tip than in the maker’s picture",
-    "The sunray’s bright and dark sectors are not quite where the maker’s picture has them",
-    "The clasp’s side walls are lower than a photograph suggests"
+    "The dark line across each lug sits farther from the tip than in the maker’s picture",
+    "The sunray’s bright and dark sectors don’t quite line up with the maker’s picture",
+    "The clasp’s side walls are lower than a photo suggests"
    ]
   },
   {
@@ -110,8 +110,8 @@
     "final": {}
    },
    "scoredBy": null,
-   "notes": "Started at 15:09 and opened its pull request, still a draft, at 16:04 US Eastern time. One lead planned the watch and checked the pictures, and seven helper agents each built one part. The lead made the fixes from all three reviews alone. The scores are left out until the review is done.",
-   "faults": ["The serial number inside the dial ring and any engraving inside the clasp are missing", "The inside of the clasp was built without a photo of a real one", "The bracelet bends harder at a few joints than the rest, up to 33 degrees by an estimated limit, to keep the clasp level between seven links and five", "The dial is one even green, where Rolex’s picture darkens toward 6", "The upper lugs and first links are paler and flatter than in Rolex’s picture"]
+   "notes": "Started at 15:09 and opened its pull request, still a draft, at 16:04 US Eastern time. One lead planned the watch and checked the pictures, while seven helper agents each built one part. The lead made the fixes from all three reviews alone. Scores are left out until the review is done.",
+   "faults": ["The serial number inside the dial ring and any engraving inside the clasp are missing", "The inside of the clasp was built without a photo of a real one", "The bracelet bends harder at a few joints than at the rest, up to 33 degrees by an estimated limit, to keep the clasp level between seven links and five", "The dial is one even green, but it darkens toward 6 in Rolex’s picture", "The upper lugs and first links are paler and flatter than in Rolex’s picture"]
   },
   {
    "id": "op41-gemini-helium",
@@ -138,8 +138,8 @@
     "final": {}
    },
    "scoredBy": null,
-   "notes": "Counts are of the build as merged; the first submission had 508,814 triangles and 86 draw calls. The bracelet on the site today was rebuilt later with shared parts (pull request 70), so score it from the final commit.",
-   "faults": ["The serial on the inner ring at 6 o’clock and the codes on the clasp blades are left blank", "The bracelet runs slightly flat behind the clasp", "The gap round the clasp’s crescent looks heavy up close", "The clasp doesn’t open"]
+   "notes": "Counts are for the build as merged. The first submission had 508,814 triangles and 86 draw calls. The bracelet on the site today was rebuilt later with shared parts (pull request 70), so score it from the final commit.",
+   "faults": ["The serial on the inner ring at 6 o’clock and the codes on the clasp blades are left blank", "The bracelet runs slightly flat behind the clasp", "The gap around the clasp’s crescent looks heavy up close", "The clasp doesn’t open"]
   },
   {
    "id": "op41-claude-sonnet-55",
@@ -167,8 +167,8 @@
     "final": {}
    },
    "scoredBy": null,
-   "notes": "The first submission had 433,234 triangles and 66 draw calls. It took up the shared bracelet parts of pull request 70 during its second fix round.",
-   "faults": ["The case flank is dark grey to nearly black straight from the side", "A thin dark line on the bezel’s inner edge at steep angles", "The serial on the inner ring is invented"]
+   "notes": "The first submission had 433,234 triangles and 66 draw calls. It switched to the shared bracelet parts from pull request 70 during its second fix round.",
+   "faults": ["The case flank is dark gray to nearly black when seen straight from the side", "A thin dark line shows on the bezel’s inner edge at steep angles", "The serial on the inner ring is made up"]
   },
   {
    "id": "sprite-gemini-4-neon",
@@ -191,7 +191,7 @@
    "loadSeconds": 0.9,
    "stalls": null,
    "restarts": null,
-   "notes": "Both fix rounds came as later pull requests (61 and 63); the counts are after the second, the load time from the first. Its bracelet was rebuilt afterwards with shared parts (pull request 70).",
+   "notes": "Both fix rounds came as later pull requests (61 and 63). The counts are from after the second, and the load time is from the first. Its bracelet was rebuilt afterward with shared parts (pull request 70).",
    "faults": []
   },
   {
@@ -214,8 +214,8 @@
    "loadSeconds": null,
    "stalls": null,
    "restarts": null,
-   "notes": "The start time wasn’t recorded. The first submission had 397,954 triangles and 139 draw calls. Its bracelet was rebuilt afterwards with shared parts (pull request 70).",
-   "faults": ["Built without reference photos, so its proportions weren’t measured", "The diamond markers read as flat octagons", "No lume"]
+   "notes": "The start time wasn’t recorded. The first submission had 397,954 triangles and 139 draw calls. Its bracelet was rebuilt afterward with shared parts (pull request 70).",
+   "faults": ["Built without reference photos, so its proportions weren’t measured", "The diamond markers look like flat octagons", "No lume"]
   }
  ]
 }

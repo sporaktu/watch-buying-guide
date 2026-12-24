@@ -1,25 +1,33 @@
 [
  {
+  "id": 229,
+  "date": "2026-12-24",
+  "title": "Tidied the writing across the site",
+  "notes": [
+   "I went back over the words on every page. They should be easier to read now."
+  ]
+ },
+ {
   "id": 226,
   "date": "2026-12-23",
-  "title": "A new 3D watch: the Patek Philippe 5172G",
+  "title": "New in 3D: the Patek Philippe 5172G",
   "notes": [
-   "The Patek Philippe 5172G in full 3D: a hand-wound chronograph in white gold, 41 mm across, with stepped lugs and a varnished blue dial on navy calfskin. Its list price is $97,150.",
-   "Turn it over. Through the glass is the movement, calibre CH 29-535 PS, built part by part: striped bridges with polished edges, rubies in gold settings, and the Patek Philippe Seal.",
-   "Press the upper button to start and stop the stopwatch, and the lower one to set it back to zero. The levers and wheels behind the glass do the work, so you can watch them move.",
-   "Open Configure to wear the other one: a rose-gilt dial with charcoal numerals on brown alligator, also $97,150.",
-   "It is in the watch list and the random choice. In the dark the numerals and the hour and minute hands glow."
+   "A hand-wound chronograph in white gold, 41mm across, with stepped lugs and a varnished blue dial on navy calfskin. List price is $97,150.",
+   "Turn the watch over to see caliber CH 29-535 PS through the display caseback, with its striped bridges, polished edges, rubies in gold settings and Patek Philippe Seal.",
+   "The upper pusher starts and stops the chronograph and the lower one resets it. The levers and wheels behind the glass do the work, so you can watch them move.",
+   "Configure has the other version, with a rose-gilt dial and charcoal numerals on brown alligator, also $97,150.",
+   "The numerals and the hour and minute hands have lume, so try it at night."
   ]
  },
  {
   "id": 225,
   "date": "2026-12-23",
-  "title": "A new 3D watch: the Patek Philippe Calatrava 6119",
+  "title": "New in 3D: the Patek Philippe Calatrava 6119",
   "notes": [
-   "The Calatrava 6119 is a slim gold dress watch, 39 mm across, with two rows of tiny pyramids round its bezel. It is on the page as a 3D watch, listed as Patek Philippe Calatrava 6119.",
-   "Turn it over: the glass back shows the hand-wound calibre 30-255 PS, with its striped bridges, polished edges, ruby bearings and beating balance.",
-   "Under Configure it comes in rose gold with a silvery dial and a brown strap, or in white gold with a charcoal dial and a black strap.",
-   "Nothing on it glows in the dark, as on the real watch."
+   "The Calatrava 6119 is a slim gold dress watch, 39mm across, with two rows of tiny pyramids around its bezel.",
+   "The display caseback shows the hand-wound caliber 30-255 PS, with striped bridges, polished edges, ruby bearings and a beating balance.",
+   "Configure has it in rose gold with a silvery dial and a brown strap, or in white gold with a charcoal dial and a black strap.",
+   "There's no lume on this one."
   ]
  },
  {
@@ -27,10 +35,10 @@
   "date": "2026-12-23",
   "title": "The Sinn 556 comes in two versions",
   "notes": [
-   "The Sinn 556 I is now the Sinn 556, with two versions under Configure: the 556 I, and the 556 A RS with a matte black dial, numerals at 12, 3, 6 and 9 and a red seconds hand.",
-   "Both are on the steel H-link bracelet, which has been measured again and rebuilt with its Quick Adjust clasp, Sinn's name cut into the cover.",
-   "At night the numerals, hour marks and the hour and minute hands glow green. Press the glass back to spin the rotor.",
-   "Each version has its own price, and links to the 556 I still open it."
+   "The Sinn 556 I is now listed as the Sinn 556, with two versions under Configure. One is the 556 I, the other the 556 A RS with a matte black dial, numerals at 12, 3, 6 and 9 and a red seconds hand.",
+   "Both come on a rebuilt steel H-link bracelet with its Quick Adjust clasp, Sinn's name cut into the cover.",
+   "The lume on the numerals, hour marks and hour and minute hands glows green at night. Press the display caseback to spin the rotor.",
+   "Each version has its own price, and old links to the 556 I still open it."
   ]
  },
  {
@@ -38,7 +46,7 @@
   "date": "2026-12-23",
   "title": "A Random button for the watches",
   "notes": [
-   "Random, beside Next, opens any other watch. It is there on the page, on the wrist and in full screen, and at the top of the list of watches.",
+   "Random, beside Next, opens any other watch. You'll find it on the page, on the wrist, in full screen and at the top of the watch list.",
    "On a keyboard, press R."
   ]
  },
@@ -47,18 +55,18 @@
   "date": "2026-12-23",
   "title": "The site is now Gray's watch box",
   "notes": [
-   "The site has a new name: Gray's watch box. The 3D watches are the home page, and the Brand map stays as its own section.",
-   "Every address stays the same, so bookmarks and shared links keep working, and saved settings stay as they were."
+   "New name, and the 3D watches are now the home page. The Brand map keeps its own section.",
+   "Your bookmarks, shared links and saved settings all still work."
   ]
  },
  {
   "id": 220,
   "date": "2026-12-23",
-  "title": "Choosing another watch is easier to see",
+  "title": "It's easier to see how to choose another watch",
   "notes": [
-   "The small grey \"62 watches\" is now a box with Previous, Choose a watch and Next. The middle opens the list of all the watches.",
-   "On a phone with Configure open, the watch's name stands in that box: press it to choose another. It is the same in the line along the top, on the wrist and in full screen.",
-   "On a phone lying down, Wrist settings scrolls, so the scene and the arm can be reached again."
+   "The small gray \"62 watches\" is now a box with Previous, Choose a watch and Next. Press the middle for the full list.",
+   "On a phone with Configure open, that box shows the watch's name, and pressing it lets you choose another. The same goes for the line along the top, on the wrist and in full screen.",
+   "With a phone on its side, Wrist settings now scrolls, so you can get to the scene and the arm again."
   ]
  },
  {
@@ -66,7 +74,7 @@
   "date": "2026-12-23",
   "title": "Hold the watch in your hand",
   "notes": [
-   "The wrist view has two new places to look from: In hand shows the watch lying in an open palm, dial up, and Case back turns it over to show the movement or the engraved back.",
+   "The wrist view has two new angles. In hand lays the watch in an open palm, dial up, and Case back turns it over to show the movement or the engraved back.",
    "Both work for every watch, with every skin tone, ring and scene, on both arms. Zoom goes to the middle of the dial or the back."
   ]
  },
@@ -75,8 +83,8 @@
   "date": "2026-12-23",
   "title": "3D watches open faster on slower graphics hardware",
   "notes": [
-   "On laptops or devices with slow graphics hardware, the 3D viewer now measures its reflection-map speed once, remembers the result for a week, and uses 256 px reflection maps instead of 512 px when blurring them is slow — cutting software-rendered load times by roughly a fifth to a quarter.",
-   "Devices with fast graphics keep the full 512 px reflection maps with no visual change."
+   "Laptops and other devices with slow graphics hardware now get lower-resolution reflections. Where the graphics run in software, that cuts load times by roughly a fifth to a quarter.",
+   "On fast graphics hardware, everything looks the same as before."
   ]
  },
  {
@@ -84,8 +92,8 @@
   "date": "2026-12-23",
   "title": "Changing Datejust and Explorer versions no longer freezes WebKit",
   "notes": [
-   "Switching bezel, bracelet, metal or dial on the Datejust 41, Datejust 36 and Explorer 36 no longer hangs WebKit browsers (such as Safari on iPhone/iPad).",
-   "The engraved case wall between the lugs is now skipped when the six-digit reference has not changed and drawn on fresh canvases when it has, keeping every watch visually identical."
+   "Switching the bezel, bracelet, metal or dial on the Datejust 41, Datejust 36 and Explorer 36 could hang WebKit browsers, such as Safari on iPhone and iPad. That's fixed.",
+   "The watches look exactly the same."
   ]
  },
  {
@@ -93,18 +101,18 @@
   "date": "2026-12-23",
   "title": "The arm wears a shirt",
   "notes": [
-   "On the wrist, the arm now wears one of five garments: a T-shirt, a polo, an Oxford shirt, a dress shirt, or a dress shirt under a suit jacket. Choose one in Wrist settings, or the bare arm. The T-shirt, polo and Oxford shirt come with short or long sleeves.",
-   "A long sleeve always ends just behind the watch, on every watch, strap and wrist size, so nothing of the watch is covered. Your choice is remembered, and a copied link keeps it.",
-   "With short sleeves, the Room view looks a little further up the arm so that the sleeve is in the picture."
+   "Wrist settings now has five things to wear: a T-shirt, a polo, an Oxford shirt, a dress shirt, or a dress shirt under a suit jacket. You can also keep the arm bare. The T-shirt, polo and Oxford shirt come with short or long sleeves.",
+   "Long sleeves always stop just behind the watch, whatever the strap or wrist size, so they never cover it. Your choice is remembered, and a copied link keeps it.",
+   "With short sleeves, the Room view looks a little further up the arm so you can see the sleeve."
   ]
  },
  {
   "id": 215,
   "date": "2026-12-23",
-  "title": "On a phone, a watch's versions are there when the page opens",
+  "title": "On phones, a watch's versions are there from the start",
   "notes": [
-   "On phones and tablets the dials, metals and bracelets of a watch now stand under its name from the start, with the watch above them, its reference and its price in sight. Each row moves sideways. Close it and it stays closed for the visit.",
-   "Configure now comes before Wrist settings in the line of controls. When only one of them fits, Wrist settings goes under More."
+   "On phones and tablets, the dials, metals and bracelets now sit under the watch's name as soon as the page opens, with the watch, its reference and its price in view. Each row scrolls sideways. Close them and they stay closed for the visit.",
+   "Configure now comes before Wrist settings in the controls. If only one fits, Wrist settings moves under More."
   ]
  },
  {
@@ -112,7 +120,7 @@
   "date": "2026-12-22",
   "title": "Zoom goes to the dial on the wrist",
   "notes": [
-   "In the wrist view, zooming in now always goes to the middle of the watch's dial, however you zoom and wherever the watch is in the picture. All the way in, the dial fills the picture. Zooming out brings back the view you started from."
+   "Zooming in on the wrist view now always heads for the middle of the dial, however you zoom and wherever the watch is in the picture. All the way in, the dial fills the picture. Zoom out and you're back at the view you started from."
   ]
  },
  {
@@ -120,19 +128,19 @@
   "date": "2026-12-22",
   "title": "3D watches freeze the page far less on a first visit",
   "notes": [
-   "The shared brushed-steel texture, the GMT-Master II bezel insert and all seven strips of the Farer Resolute III leather strap are now drawn in background workers instead of on the page's own thread, so the page stays responsive while the watch is built.",
-   "Because the Farer's seven strap strips draw in parallel, its first visit also finishes roughly a third faster on a multi-core device. Every watch looks the same."
+   "The page now stays responsive while a watch loads for the first time, including the GMT-Master II and the Farer Resolute III on its leather strap.",
+   "The Farer's first visit is also roughly a third faster on a multi-core device. Every watch looks the same."
   ]
  },
  {
   "id": 211,
   "date": "2026-12-22",
-  "title": "Full screen and Compare look like the rest of the 3D page",
+  "title": "Full screen and Compare match the rest of the 3D page",
   "notes": [
-   "Full screen keeps the same controls along the foot, with the watch's name, reference and price in one thin line along the top. Escape closes an open menu first, then leaves full screen.",
-   "Compare has the same marks and colours, and opening it from full screen no longer leaves full screen.",
-   "On a phone, a long watch name no longer pushes the price on to a row of its own.",
-   "As the watch turns, its bracelet no longer reaches behind the controls along the foot."
+   "Full screen keeps the same controls along the bottom, with the watch's name, reference and price in one thin line along the top. Escape closes an open menu first, then leaves full screen.",
+   "Compare has the same icons and colors, and opening it from full screen no longer kicks you out of full screen.",
+   "On a phone, a long watch name no longer pushes the price onto its own row.",
+   "The bracelet no longer reaches behind the bottom controls as the watch turns."
   ]
  },
  {
@@ -140,8 +148,8 @@
   "date": "2026-12-22",
   "title": "No missing links on small wrists",
   "notes": [
-   "On small wrists, links are taken out of a bracelet so that it fits. On the Sinn 556 I, the Sinn 104 and the Oris Pointer Date one outer link too many went, which left a gap beside the clasp. The bracelets are whole now.",
-   "The light on a watch no longer depends on which wrist size you looked at first."
+   "Bracelets lose links to fit a small wrist, but the Sinn 556 I, the Sinn 104 and the Oris Pointer Date were losing one outer link too many. That left a gap beside the clasp, now fixed.",
+   "The light on a watch also no longer depends on which wrist size you looked at first."
   ]
  },
  {
@@ -150,7 +158,7 @@
   "title": "On wrist: a coffee shop in Kyoto",
   "notes": [
    "View on wrist now opens in an old Kyoto townhouse turned coffee shop, with a small walled garden behind its glass doors. At night the lamps and the stove glow and the garden goes dark.",
-   "The beach home is still there: choose it under Scene in Wrist settings, and it is remembered for your next visit."
+   "The beach home is still there under Scene in Wrist settings, and your choice is remembered for next time."
   ]
  },
  {
@@ -158,8 +166,8 @@
   "date": "2026-12-22",
   "title": "A stronger upper arm on the wrist view",
   "notes": [
-   "The masculine arm now has a 14.5 inch (368 mm) biceps on the standard 193 mm wrist, up from about 13.3 inches. The forearm and elbow grew a little with it, and the arm still scales with the wrist size you set.",
-   "The wrist, the hand and how every watch sits are unchanged, and so is the feminine arm."
+   "The masculine arm now has a 14.5-inch (368mm) biceps on the standard 193mm wrist, up from about 13.3 inches. The forearm and elbow grew a little to match, and the arm still scales with the wrist size you set.",
+   "The wrist, the hand, the feminine arm and the way every watch sits haven't changed."
   ]
  },
  {
@@ -167,16 +175,16 @@
   "date": "2026-12-22",
   "title": "No more jagged bracelets on the wrist",
   "notes": [
-   "On larger wrists, links are added to a bracelet so that it fits. On the Tudor Royal, and on more than two dozen others, the edge of those links looked like a saw. It is a straight line now."
+   "On larger wrists, the links added to a bracelet had a sawtooth edge on the Tudor Royal and more than two dozen other watches. They're straight now."
   ]
  },
  {
   "id": 206,
   "date": "2026-12-22",
-  "title": "The 3D page on phones and tablets is one dark room too",
+  "title": "The 3D page on phones and tablets is now one dark room too",
   "notes": [
-   "On a phone or an upright tablet, the watch stands over its name. The watch list, Configure and Wrist settings open from the lower edge, and the watch stays in sight above them.",
-   "The reference and the price stand in one place while Configure is open."
+   "On a phone or an upright tablet, the watch now sits above its name. The watch list, Configure and Wrist settings open from the bottom edge, and the watch stays in view above them.",
+   "The reference and price stay put while Configure is open."
   ]
  },
  {
@@ -184,7 +192,7 @@
   "date": "2026-12-22",
   "title": "The 3D watch keeps its size when you enlarge the window",
   "notes": [
-   "Making a small window much larger with Configure closed could leave the watch far too close. It now stays the size it was."
+   "Making a small window much larger with Configure closed could leave the watch far too close. That's fixed, and it stays the size it was."
   ]
  },
  {
@@ -192,8 +200,8 @@
   "date": "2026-12-22",
   "title": "Nine more 3D watches open faster the second time",
   "notes": [
-   "The Aqua Terra 41, Studio Underd0g Watermel0n, Grand Seiko Snowflake, NOMOS Ludwig 38, both anOrdain Model 1 watches, Black Bay Pro, Black Bay 58 GMT and Glashütte Original SeaQ now keep their drawn textures in your browser after your first visit.",
-   "On a repeat visit, or after a site update that leaves a watch unchanged, those textures are read back instead of drawn again. They look the same."
+   "After your first visit, these now open faster: the Aqua Terra 41, studio Underd0g Watermel0n, Grand Seiko Snowflake, NOMOS Ludwig 38, both anOrdain Model 1 watches, Black Bay Pro, Black Bay 58 GMT and Glashütte Original SeaQ.",
+   "That holds after a site update too, as long as the watch itself hasn't changed. They look the same."
   ]
  },
  {
@@ -201,17 +209,17 @@
   "date": "2026-12-22",
   "title": "3D watches open faster on every visit",
   "notes": [
-   "The 3D viewer now draws the studio reflection map only when a view asks for it, instead of on every start. The default display case uses its own reflections and skips the extra work."
+   "Watches in the default display case have less to load, so they open sooner every time."
   ]
  },
  {
   "id": 205,
   "date": "2026-12-22",
-  "title": "The 3D watches have the whole window",
+  "title": "The 3D watches get the whole window",
   "notes": [
-   "On a computer, the watch stands in one dark room as large as the window, with its name, reference and prices beside it and one line of controls along the foot.",
-   "Configure opens at the right edge, the list of watches at the left. Press Escape to close a menu.",
-   "The left and right arrow keys go to the previous and next watch; N is night, W the wrist and F full screen, wherever you are on the page.",
+   "On a computer, the watch now sits in one dark room as large as the window, with its name, reference and prices beside it and one line of controls along the bottom.",
+   "Configure opens on the right and the watch list on the left. Press Escape to close a menu.",
+   "The left and right arrow keys go to the previous and next watch. N is night, W is the wrist and F is full screen, wherever you are on the page.",
    "Phones keep the page they had, for now."
   ]
  },
@@ -220,9 +228,9 @@
   "date": "2026-12-22",
   "title": "The Tudor Black Bay One 41 looks like steel, not titanium",
   "notes": [
-   "Its polished case sides, bezel, crown and bracelet were dark grey. They now shine white with hard dark lines, as polished steel does, and the brushed steel is lighter. All twelve versions have it.",
-   "The blue dial is the dark navy of Tudor's own pictures.",
-   "The Black Bay Chrono had the same dull steel and has the new one too. On the Black Bay 58 GMT the side of the case no longer goes black in the display-case light."
+   "Its polished case sides, bezel, crown and bracelet were dark gray. They now shine white with hard dark lines, the way polished steel does, and the brushed steel is lighter. All twelve versions have the fix.",
+   "The blue dial is now the dark navy of Tudor's own pictures.",
+   "The Black Bay Chrono had the same dull steel and gets the same fix. On the Black Bay 58 GMT, the side of the case no longer goes black in the display-case light."
   ]
  },
  {
@@ -230,8 +238,8 @@
   "date": "2026-12-22",
   "title": "On wrist: a feminine arm",
   "notes": [
-   "Wrist settings has a new choice, Arm: Masculine or Feminine. The feminine arm opens on a 15 cm wrist and goes from 12.5 to 20 cm.",
-   "It wears a wedding band set with small diamonds and a one-carat engagement ring, in the metal you choose, or no rings."
+   "Wrist settings has a new choice called Arm, Masculine or Feminine. The feminine arm opens on a 15cm wrist and goes from 12.5 to 20cm.",
+   "It wears a wedding band set with small diamonds and a one-carat engagement ring, in the metal you choose, or no rings at all."
   ]
  },
  {
@@ -239,8 +247,8 @@
   "date": "2026-12-22",
   "title": "On wrist: the Oysterflex lies on the skin",
   "notes": [
-   "The Yacht-Masters on the Oysterflex strap sit on the wrist as they do in life; they floated up to 4 mm above it.",
-   "The Room view steps back to show the elbow and the start of the upper arm."
+   "Yacht-Masters on the Oysterflex strap used to float up to 4mm above the wrist. Now they sit on it properly.",
+   "The Room view also steps back to show the elbow and the start of the upper arm."
   ]
  },
  {
@@ -248,9 +256,9 @@
   "date": "2026-12-22",
   "title": "The Tudor Black Bay Chrono comes in thirteen versions",
   "notes": [
-   "Press Configure on the Tudor Black Bay Chrono for the black, white, pink and blue dials next to Flamingo Blue in steel, on the riveted or the five-link bracelet where Tudor sells them so.",
-   "The steel and yellow gold watch is there too, with a black or champagne dial, on its bracelet, the brown leather strap with its pad, or the black fabric strap. Each version shows its price.",
-   "The stopwatch keeps running when you change the version."
+   "Configure now has the black, white, pink and blue dials next to Flamingo Blue in steel, on the riveted or the five-link bracelet where Tudor offers them.",
+   "The steel and yellow gold watch is there too, with a black or champagne dial, on its bracelet, the brown leather strap with its pad, or the black fabric strap. Prices are shown for every version.",
+   "The chronograph keeps running when you switch versions."
   ]
  },
  {
@@ -258,7 +266,7 @@
   "date": "2026-12-22",
   "title": "The side of the Datejust's case shows as steel, not black",
   "notes": [
-   "In the display-case light, the polished side of the Rolex Datejust's case beside the crown was nearly black, and so were the sides of its bracelet. They are now steel grey in both sizes and every metal, as on the Explorer."
+   "In the display-case light, the polished case side by the crown was nearly black on the Rolex Datejust, and so were the sides of its bracelet. Both sizes and every metal now show steel gray there, like the Explorer."
   ]
  },
  {
@@ -266,9 +274,9 @@
   "date": "2026-12-22",
   "title": "More room to configure a watch",
   "notes": [
-   "In full screen, Configure stands down the right side and shows far more of the choices at once. The reference, its price and description are in a thin bar along the top.",
-   "Configure is open to begin with where there is room beside the watch. Close it and it stays closed for your visit.",
-   "On the wrist, the wrist size, skin tone and wedding band are under a Wrist settings button."
+   "In full screen, Configure now runs down the right side and shows far more of the choices at once. The reference, price and description sit in a thin bar along the top.",
+   "Configure starts open where there's room beside the watch. Close it and it stays closed for your visit.",
+   "On the wrist, a Wrist settings button now holds the wrist size, skin tone and wedding band."
   ]
  },
  {
@@ -277,8 +285,8 @@
   "title": "The arm in the On wrist view has some muscle",
   "notes": [
    "The forearm is fuller and tapers to the wrist, like the arm of someone who has trained for years. Before, it was close to a straight tube.",
-   "Turn the picture towards the hand and you see an elbow, a biceps and a triceps.",
-   "The wrist, the hand and the way every watch sits are unchanged."
+   "Turn the picture toward the hand and you'll see an elbow, a biceps and a triceps.",
+   "The wrist, the hand and the way every watch sits haven't changed."
   ]
  },
  {
@@ -286,10 +294,10 @@
   "date": "2026-12-22",
   "title": "The Rolex GMT-Master II in 15 versions",
   "notes": [
-   "Press Configure on the GMT-Master II for the whole range: five bezels, steel, two-tone and solid gold, on the Jubilee or the Oyster bracelet.",
-   "The green and black one is built the way Rolex makes it, with the crown and the date on the left.",
-   "Three dials are new here: two slabs of tiger iron, a striped stone, and the green ceramic one of the white gold watch.",
-   "It still opens as the blue and red one. Rolex took that bezel off its list in 2026, so its price is marked as discontinued. Every version shows its reference and its US list price."
+   "The whole range is under Configure, with five bezels, steel, two-tone and solid gold, on the Jubilee or the Oyster bracelet.",
+   "The green and black one has its crown and date on the left, the way Rolex makes it.",
+   "Three dials are new here: two slabs of tiger iron, a striped stone, and the green ceramic one from the white gold watch.",
+   "It still opens as the blue and red one. Rolex took that bezel off its list in 2026, so its price is marked as discontinued. Every version shows its reference and US list price."
   ]
  },
  {
@@ -297,8 +305,8 @@
   "date": "2026-12-22",
   "title": "The steel Yacht-Master 40's case, corrected",
   "notes": [
-   "On the Rolex Yacht-Master 40 in steel, and in steel and Everose gold, a line of the case now shows beside the bezel at 9 o'clock, as on the real watch. The bezel used to hide it.",
-   "Its lugs are slimmer too, with a crisper corner."
+   "On the Rolex Yacht-Master 40 in steel, and in steel and Everose gold, the bezel used to hide a line of the case at 9 o'clock. You can see it now.",
+   "The lugs are slimmer too, with a crisper corner."
   ]
  },
  {
@@ -306,17 +314,17 @@
   "date": "2026-12-22",
   "title": "The Tudor Royal in three sizes",
   "notes": [
-   "The Tudor Royal is one watch in the list now, with 40, 36 and 30 mm under Configure and all 23 versions Tudor sells. The 36 has a date, the 30 has none.",
-   "New dials in salmon, light blue, ivory, burgundy and mother-of-pearl, some set with diamonds, and a bezel set with 62 diamonds."
+   "The Tudor Royal is now one watch in the list, with 40, 36 and 30mm under Configure and all 23 versions Tudor sells. The 36 has a date, the 30 doesn't.",
+   "There are new dials in salmon, light blue, ivory, burgundy and mother-of-pearl, some set with diamonds, and a bezel set with 62 diamonds."
   ]
  },
  {
   "id": 175,
   "date": "2026-12-22",
-  "title": "Every Tudor Royal 40 mm",
+  "title": "Every Tudor Royal 40mm",
   "notes": [
-   "The Tudor Royal 40 mm now comes in all six versions Tudor sells. Press Configure to change the metal and the dial: black, blue, green or silver in steel, brown or champagne in steel and yellow gold.",
-   "Each version shows its own reference and US list price."
+   "All six versions of the Tudor Royal 40mm that Tudor sells are now here. Configure has black, blue, green or silver dials in steel, and brown or champagne in steel and yellow gold.",
+   "Each one shows its own reference and US list price."
   ]
  },
  {
@@ -324,18 +332,18 @@
   "date": "2026-12-22",
   "title": "The side of the Explorer's case shows as steel, not black",
   "notes": [
-   "In the display-case light, the polished side of the Rolex Explorer's case beside the crown was nearly black, and so were the sides of its bracelet. They are now steel grey, and the lamps still flash on them."
+   "The polished case side by the crown on the Rolex Explorer was nearly black in the display-case light, and so were the sides of its bracelet. They're steel gray now, and still flash under the lamps."
   ]
  },
  {
   "id": 170,
   "date": "2026-12-22",
-  "title": "One Rolex Oyster Perpetual, in 41 and 36 mm",
+  "title": "One Rolex Oyster Perpetual, in 41 and 36mm",
   "notes": [
-   "The Oyster Perpetual is now one watch in the list with its whole current range in these two sizes: ten versions of the 41 mm and eleven of the 36 mm. Open Configure for the size, the metal and the dial.",
-   "The dials are black, blue, green, pistachio, beige, lavender, candy pink, silver, turquoise (36 mm only), the one made of coloured letters that spell ROLEX, and the slate one for the Oyster's 100 years, which comes with a yellow gold bezel and crown.",
-   "It still opens as the glossy green 41 mm, which Rolex stopped making in 2025 and which is marked so. The current 41 mm has a slightly different case and a larger crown, and both are modelled.",
-   "Every version has its reference and its US price."
+   "The Oyster Perpetual is now one watch in the list, with the whole current range in these two sizes. That's ten versions of the 41mm and eleven of the 36mm, with size, metal and dial under Configure.",
+   "The dials are black, blue, green, pistachio, beige, lavender, candy pink, silver, turquoise (36mm only), the one made of colored letters that spell ROLEX, and the slate one for the Oyster's 100 years, which comes with a yellow gold bezel and crown.",
+   "It still opens as the glossy green 41mm, which Rolex stopped making in 2025 and which is marked that way. The current 41mm has a slightly different case and a larger crown, and you can see both here.",
+   "References and US prices are there for every version."
   ]
  },
  {
@@ -343,8 +351,8 @@
   "date": "2026-12-22",
   "title": "On the wrist, straps now run through their buckles",
   "notes": [
-   "On a larger or smaller wrist, a leather or rubber strap used to pass over its buckle or cut into it. It now goes through the buckle at every wrist size.",
-   "Folding clasps stay in one piece. On the blue Portugieser Chronograph the clasp came apart on wrists of 193 mm and up.",
+   "On larger or smaller wrists, a leather or rubber strap used to pass over its buckle or cut into it. It now goes through the buckle at every wrist size.",
+   "Folding clasps stay in one piece. The one on the blue Portugieser Chronograph used to come apart on wrists of 193mm and up.",
    "Flat clasp parts no longer sink into the skin on any watch."
   ]
  },
@@ -353,19 +361,19 @@
   "date": "2026-12-22",
   "title": "The Rolex Explorer II with its black dial",
   "notes": [
-   "Configure on the Explorer II now has a Dial choice: the white one it always had, and the black one. Both are $10,600.",
-   "The black dial has white print, polished markers, and hour and minute hands that are polished on one side and black on the other.",
+   "The Explorer II now has a Dial choice under Configure, the white one it always had or the black one. Both are $10,600.",
+   "The black dial has white print and polished markers, and its hour and minute hands are polished on one side and black on the other.",
    "The orange 24-hour hand, the case and the bracelet are the same on both."
   ]
  },
  {
   "id": 174,
   "date": "2026-12-22",
-  "title": "The Rolex Explorer in 36 and 40 mm, steel or two-tone",
+  "title": "The Rolex Explorer in 36 and 40mm, steel or two-tone",
   "notes": [
-   "Configure on the Explorer now has Size and Metal, so all three versions on sale are there: the 36 mm in steel ($7,900), the 36 mm in steel and yellow gold ($14,600) and the 40 mm in steel ($8,350).",
-   "The 36 mm steel watch is built again from Rolex's own pictures. Its dial was a little too wide and its bezel too tall.",
-   "Compare lets you stand the 36 and the 40 side by side, or lay one over the other."
+   "Size and Metal are now under Configure, covering all three versions on sale: the 36mm in steel ($7,900), the 36mm in steel and yellow gold ($14,600) and the 40mm in steel ($8,350).",
+   "The 36mm steel watch has been rebuilt. Its dial was a little too wide and its bezel too tall.",
+   "Use Compare to put the 36 and the 40 side by side, or lay one over the other."
   ]
  },
  {
@@ -373,7 +381,7 @@
   "date": "2026-12-22",
   "title": "Eight watches open faster the first time",
   "notes": [
-   "The GMT-Master II, Timex Marlin, studio Underd0g Watermel0n, both Farers, both anOrdains and the Portugieser Automatic draw their textures in less time. They look the same."
+   "The GMT-Master II, Timex Marlin, studio Underd0g Watermel0n, both Farers, both anOrdains and the Portugieser Automatic all open faster on a first visit. They look the same."
   ]
  },
  {
@@ -381,18 +389,18 @@
   "date": "2026-12-22",
   "title": "The Tudor Black Bay Pro comes with the black dial and both straps",
   "notes": [
-   "Press Configure on the Tudor Black Bay Pro for the black dial next to the opaline one, and for the black fabric strap with its yellow stripe or the hybrid leather and rubber strap next to the steel bracelet: all six versions Tudor sells, each with its price.",
-   "On the black dial the hour markers are cream, and they glow green at night with the hands and the tip of the yellow 24-hour hand."
+   "The black dial joins the opaline one under Configure. The black fabric strap with its yellow stripe and the hybrid leather and rubber strap join the steel bracelet. That makes all six versions Tudor sells, each with its price.",
+   "The black dial has cream hour markers. Their lume glows green at night, along with the hands and the tip of the yellow 24-hour hand."
   ]
  },
  {
   "id": 184,
   "date": "2026-12-22",
-  "title": "The Yacht-Master in 37 and 42 mm",
+  "title": "The Yacht-Master in 37 and 42mm",
   "notes": [
-   "The Rolex Yacht-Master now comes in all three sizes it is sold in, twelve versions in all. Choose 37, 40 or 42 mm under Configure.",
-   "The 37 is offered as the 40 is: steel with a platinum bezel, steel and Everose gold, or Everose gold on the Oysterflex strap. The 42 comes in brushed titanium, yellow gold or white gold, each with a black ceramic bezel.",
-   "Every version has its reference and its US price, and the three sizes can stand side by side under Compare."
+   "The Rolex Yacht-Master now comes in all three sizes Rolex sells, twelve versions in all. Choose 37, 40 or 42mm under Configure.",
+   "The 37 mirrors the 40, in steel with a platinum bezel, steel and Everose gold, or Everose gold on the Oysterflex strap. The 42 comes in brushed titanium, yellow gold or white gold, each with a black ceramic bezel.",
+   "Every version has its reference and US price, and you can line up all three sizes under Compare."
   ]
  },
  {
@@ -400,8 +408,8 @@
   "date": "2026-12-22",
   "title": "Every Yacht-Master 40, under Configure",
   "notes": [
-   "The Rolex Yacht-Master 40 was here in one version. Configure now offers all five that Rolex sells: in steel with a platinum bezel and a slate or bright blue dial, in steel and Everose gold with a chocolate or black dial, and in Everose gold with a black ceramic bezel.",
-   "The gold one is on the Oysterflex, Rolex's rubber strap with a metal blade inside. The line under the watch gives the reference and the US price."
+   "There used to be one Rolex Yacht-Master 40 here. Now you get all five that Rolex sells: steel with a platinum bezel and a slate or bright blue dial, steel and Everose gold with a chocolate or black dial, and Everose gold with a black ceramic bezel.",
+   "The gold one is on the Oysterflex, Rolex's rubber strap with a metal blade inside. The reference and US price are in the line under the watch."
   ]
  },
  {
@@ -409,7 +417,7 @@
   "date": "2026-12-22",
   "title": "Some 3D watches open faster the second time",
   "notes": [
-   "The GMT-Master II's bezel and four of the straps are kept in your browser once they are drawn, so your next visit does not draw them again."
+   "The GMT-Master II's bezel and four of the straps now load faster when you come back to them."
   ]
  },
  {
@@ -417,9 +425,9 @@
   "date": "2026-12-22",
   "title": "Nothing cut off on scaled and zoomed screens",
   "notes": [
-   "On a screen set to 125, 150 or 175 per cent, or with the browser zoomed in, the 3D watch now takes the height that is left, so its buttons stay in sight under it, on the wrist too.",
-   "Configure opens beside the watch at those sizes, no taller than the window.",
-   "The bar over a comparison keeps its Close button in the window, and the buttons in the overlay's panel fit their words."
+   "On a screen set to 125, 150 or 175 percent, or with the browser zoomed in, the 3D watch now fits the height that's left. Its buttons stay in view under it, on the wrist too.",
+   "At those sizes, Configure opens beside the watch and is never taller than the window.",
+   "In a comparison, the Close button stays in the window, and the buttons in the overlay's panel fit their words."
   ]
  },
  {
@@ -427,8 +435,8 @@
   "date": "2026-12-22",
   "title": "3D watches stay on your device when the site is updated",
   "notes": [
-   "After an update, only the 3D files that changed are downloaded again.",
-   "A watch you have opened before also opens offline after an update."
+   "After an update, you only download the 3D files that changed.",
+   "Any watch you've opened before also opens offline after an update."
   ]
  },
  {
@@ -444,9 +452,9 @@
   "date": "2026-12-22",
   "title": "The 3D watch starts sooner on slower devices",
   "notes": [
-   "The 3D library is a smaller download.",
+   "There's less to download before a watch appears.",
    "The page stays usable while the graphics card gets ready for a watch.",
-   "The flat drawing behind a watch's still is made only when the still is missing."
+   "It also no longer makes a flat drawing of the watch when it doesn't need one."
   ]
  },
  {
@@ -454,7 +462,7 @@
   "date": "2026-12-22",
   "title": "Watches with blurred engraving load faster",
   "notes": [
-   "The 3D watch now blurs only the part of a texture it is drawing. The Farer Resolute gains the most."
+   "3D watches with blurred engraving now take less work to load. The Farer Resolute gains the most."
   ]
  },
  {
@@ -462,7 +470,7 @@
   "date": "2026-12-22",
   "title": "The Tudor Black Bay 58 GMT comes on all three of its bands",
   "notes": [
-   "Press Configure on the Tudor Black Bay 58 GMT for the five-link steel bracelet or the black rubber strap, next to the three-link bracelet it opens with. Each version shows its price, from $5,275 on rubber.",
+   "The five-link steel bracelet and the black rubber strap are now under Configure, next to the three-link bracelet it opens with. Each version shows its price, from $5,275 on rubber.",
    "The rubber strap closes with the same folding clasp as the bracelets."
   ]
  },
@@ -471,8 +479,8 @@
   "date": "2026-12-22",
   "title": "The Tudor Black Bay One 41 comes in all twelve versions",
   "notes": [
-   "Press Configure on the Tudor Black Bay One 41 for steel, or steel and yellow gold, with three dials each: anthracite, blue and light champagne in steel; black, silver and champagne with gold. Each version shows its price.",
-   "Every dial also comes with eight diamonds in place of the round hour markers. At night the diamonds stay dark and the triangle, the bars and the hands glow."
+   "Choose steel, or steel and yellow gold, under Configure. Steel comes with an anthracite, blue or light champagne dial, and gold with black, silver or champagne. Each version shows its price.",
+   "Every dial also comes with eight diamonds in place of the round hour markers. At night the diamonds stay dark while the triangle, the bars and the hands glow."
   ]
  },
  {
@@ -480,17 +488,17 @@
   "date": "2026-12-22",
   "title": "The Tudor Ranger comes in both sizes and both dials",
   "notes": [
-   "Press Configure on the Tudor Ranger for the 36 mm next to the 39 mm, the black dial next to Dune white, and the steel bracelet or the green fabric strap: all eight versions Tudor sells, each with its price.",
-   "On the black dial the numerals and hour markers glow at night. On the Dune white one only the hands and the twelve small dots do."
+   "The 36mm joins the 39mm, the black dial joins Dune white, and you can pick the steel bracelet or the green fabric strap. All eight versions Tudor sells are under Configure, each with its price.",
+   "The black dial has lume on its numerals and hour markers. On the Dune white one, only the hands and the twelve small dots glow."
   ]
  },
  {
   "id": 172,
   "date": "2026-12-22",
-  "title": "The 3D watch gets over a failed download by itself",
+  "title": "The 3D watch recovers from a failed download",
   "notes": [
-   "When a file of the 3D watch does not arrive, or an old one comes while the site is being updated, it is now asked for again a few times before the page gives up (code W5).",
-   "If the site has moved on to a new version meanwhile, the page loads itself again, once."
+   "If part of a 3D watch doesn't arrive, or an old file turns up while the site is being updated, the page now tries a few more times before it gives up (code W5).",
+   "If the site has moved to a new version in the meantime, the page reloads itself once."
   ]
  },
  {
@@ -498,7 +506,7 @@
   "date": "2026-12-22",
   "title": "The lists load more as you scroll",
   "notes": [
-   "The picks and the brand list add more by themselves as you near the end, with no button to press.",
+   "The picks and the brand list now add more as you near the end, with no button to press.",
    "Reload, or come back from another page, and the list is as long as it was and in the same place.",
    "The notes that were under each list are now at the top of its page."
   ]
@@ -506,45 +514,45 @@
  {
   "id": 157,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Brew Metric",
+  "title": "New in 3D: the Brew Metric",
   "notes": [
-   "The Brew Metric Retro Dial in full 3D: a 36 mm steel chronograph with a rounded-square case and a black dial, designed around espresso machines. It costs $475.",
-   "The yellow part of the teal ring marks 25 to 35 seconds, the time a good espresso shot takes. Press the upper button to start and stop the stopwatch, and the lower one to set it back to zero.",
-   "Look for the coffee bean: there is one on the dial, the crown, the clasp and the back, where it sits on a drip tray.",
-   "Open Configure to wear the other one: the brushed Steel Dial with blue stopwatch hands, also $475.",
-   "It is in the watch list and comes up in the random choice."
+   "The Brew Metric Retro Dial is a 36mm steel chronograph with a rounded-square case and a black dial, designed around espresso machines. It costs $475.",
+   "The yellow part of the teal ring marks 25 to 35 seconds, the time a good espresso shot takes.",
+   "There's a coffee bean on the dial, the crown, the clasp and the back, where it sits on a drip tray.",
+   "Configure has the other version, the brushed Steel Dial with blue chronograph hands, also $475.",
+   "The upper pusher starts and stops the chronograph, and the lower one resets it."
   ]
  },
  {
   "id": 161,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Tissot PRX 40 Quartz",
+  "title": "New in 3D: the Tissot PRX 40 Quartz",
   "notes": [
-   "The Tissot PRX 40 mm quartz in full 3D: a flat brushed steel case that runs straight into its bracelet, a round polished bezel and a dark blue sunray dial.",
-   "Turn it and the light sweeps round the blue. Press Configure to change the dial: blue, black, light green, purple or red, the five Tissot sells on this case.",
-   "The seconds hand steps once a second, the date is today's, and at night the hour marks and the two main hands glow.",
-   "Turn it over for the engraved steel back, and look under the wrist for the butterfly clasp with its two push buttons. It is in the watch list and comes up in the random choice."
+   "The 40mm quartz PRX has a flat brushed steel case that runs straight into its bracelet, a round polished bezel and a dark blue sunray dial.",
+   "The light sweeps around the blue as you turn it. Configure has all five dials Tissot sells on this case: blue, black, light green, purple and red.",
+   "The seconds hand steps once a second, the date is today's, and the hour marks and two main hands have lume.",
+   "There's an engraved steel back to see, and a butterfly clasp with two push buttons under the wrist."
   ]
  },
  {
   "id": 152,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Q Timex Marbella 34 mm in gold-tone",
+  "title": "New in 3D: the Q Timex Marbella 34mm in gold-tone",
   "notes": [
-   "The small, all-gold Marbella, reference TW2Y82000: a round bezel with four bolts, a grooved gold dial and an H-link bracelet that runs straight out of the case.",
-   "Turn it over for the engraved back, or look under the wrist for the folding clasp.",
-   "At night only the lume in the hands and hour markers glows. Timex does not say in which colour, so the green is a guess.",
-   "It is in the 3D list and in the random pick."
+   "This is the small, all-gold Marbella, reference TW2Y82000. It has a round bezel with four bolts, a grooved gold dial and an H-link bracelet that runs straight out of the case.",
+   "The back is engraved, and the folding clasp is under the wrist.",
+   "At night only the lume in the hands and hour markers glows.",
+   "Timex doesn't say what color the lume is, so the green is a guess."
   ]
  },
  {
   "id": 156,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Casio G-Shock GA-2100",
+  "title": "New in 3D: the Casio G-Shock GA-2100",
   "notes": [
-   "The all-black G-Shock with the eight-sided bezel, known as the CasiOak, is in the list: $110, resin case and strap, hands and a small display.",
+   "The all-black G-Shock with the eight-sided bezel, known as the CasiOak. It's $110, with a resin case and strap, hands and a small display.",
    "All four buttons work. LIGHT lights the display, START swaps the time for the date, and MODE goes through world time, stopwatch, timer and alarm.",
-   "The hour and minute hands step every 20 seconds, as on the real watch, and the small hand on the left points to the day.",
+   "The hour and minute hands step every 20 seconds, and the small hand on the left points to the day.",
    "In the night view only the panels on the two hands glow."
   ]
  },
@@ -554,8 +562,8 @@
   "title": "The watch comes first, and every section has its own page",
   "notes": [
    "The 3D watch is now the home page, with more room and nothing under it to scroll past.",
-   "How to buy, Picks, Try them out, Every brand and the Brand map are pages of their own, each with an address you can share and its own preview picture.",
-   "The side bar, or Pages at the foot of a phone's screen, goes between them, and search still looks through everything. Old links go to the new pages with the same filters."
+   "How to buy, Picks, Try them out, Every brand and the Brand map now have pages of their own, each with an address you can share and its own preview picture.",
+   "Move between them with the side bar, or with Pages at the bottom of a phone's screen. Search still covers everything, and old links go to the new pages with the same filters."
    ]
   },
  {
@@ -563,7 +571,7 @@
   "date": "2026-12-22",
   "title": "The thumb in the wrist view is shaped like a thumb",
   "notes": [
-   "On the hand that wears the 3D watches, the thumb now has a waist, a knuckle, a pad that curves up to the tip and a smaller, rounder nail with skin around it. Its proportions were measured on scans of real hands."
+   "On the hand that wears the 3D watches, the thumb now has a waist, a knuckle, a pad that curves up to the tip and a smaller, rounder nail with skin around it."
   ]
  },
  {
@@ -577,59 +585,59 @@
  {
   "id": 160,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Studio Underd0g Watermel0n",
+  "title": "New in 3D: the studio Underd0g Watermel0n",
   "notes": [
-   "The Studio Underd0g 01Series Watermel0n in full 3D: a small steel stopwatch watch with a dial like a slice of watermelon, green at the rind, pink to red in the middle, and black seeds for the hours.",
-   "Press the button at 2 to start and stop the stopwatch, and the one at 4 to set it back to zero.",
-   "Turn it over to see the hand-wound movement through the glass back. The balance swings, and each press turns the small wheel with seven pillars that runs the stopwatch.",
-   "At night only the hour and minute hands glow. It is in the watch list and comes up in the random choice."
+   "The studio Underd0g 01Series Watermel0n is a small steel chronograph with a dial like a slice of watermelon, green at the rind, pink to red in the middle, with black seeds for the hours.",
+   "The pusher at 2 starts and stops the chronograph, and the one at 4 resets it.",
+   "The display caseback shows the hand-wound movement. The balance swings, and each press turns the small wheel with seven pillars that runs the chronograph.",
+   "Only the hour and minute hands have lume."
   ]
  },
  {
   "id": 155,
   "date": "2026-12-22",
-  "title": "New 3D watch: the Seiko 5 Sports SRPD, in five colours",
+  "title": "New in 3D: the Seiko 5 Sports SRPD, in five colors",
   "notes": [
-   "Seiko's automatic diver-style watch joins the 3D watches: 42.5 mm steel on its steel bracelet, with the day and date, a bezel that turns one way in 120 clicks, and the 4R36 movement behind the glass back.",
+   "Seiko's automatic diver-style watch is 42.5mm of steel on a steel bracelet, with the day and date, a bezel that turns one way in 120 clicks, and the 4R36 movement behind a display caseback.",
    "It opens in blue. The options panel also has the blue and red, black, orange and green versions, which Seiko's US site lists at the same $350."
   ]
  },
  {
   "id": 158,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Citizen Tsuyosa Automatic",
+  "title": "New in 3D: the Citizen Tsuyosa Automatic",
   "notes": [
-   "The first Citizen here in full 3D: the 40 mm Tsuyosa, ref. NJ0151-53M, with its turquoise dial, the crown at 4 o'clock and a steel bracelet of rounded links that runs straight out of the case.",
-   "The date sits under a small lens that really magnifies: turn the watch and the figures swell and slide under it.",
+   "The first Citizen here is the 40mm Tsuyosa, ref. NJ0151-53M, with a turquoise dial, the crown at 4 o'clock and a steel bracelet of rounded links that runs straight out of the case.",
+   "The date sits under a small lens that really magnifies, so the figures swell and slide as you turn the watch.",
    "Configure has the six other dials Citizen sells on this case: yellow, green, blue, black, white and burgundy.",
-   "Turn it over for the gold-coloured movement behind glass, built part by part. The balance beats, and the rotor swings as you turn the watch; press the glass to spin it. At night the markers and the hour and minute hands glow green. It is in the watch list and the random choice."
+   "The gold-colored movement is on show at the back, with its balance beating. The rotor swings as you turn the watch, or press the display caseback to spin it. At night the markers and the hour and minute hands glow green."
   ]
  },
  {
   "id": 154,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Timex Marlin Hand-Wound",
+  "title": "New in 3D: the Timex Marlin Hand-Wound",
   "notes": [
-   "The 34 mm steel Marlin, Timex's 1965 watch sold again: a silver sunray dial with tall black numerals, a high domed crystal and a glossy black strap with a lizard pattern. Timex asks $259.",
-   "Turn it over for the stamped steel back, or see it on the wrist, where it is the smallest watch here. Nothing on it glows at night. It is in the watch list and the random choice."
+   "Timex's 1965 watch, sold again. The 34mm steel Marlin has a silver sunray dial with tall black numerals, a high domed crystal and a glossy black strap with a lizard pattern. Timex asks $259.",
+   "Try it on the wrist, where it's the smallest watch here. The steel back is stamped, and there's no lume."
   ]
  },
  {
   "id": 153,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Q Timex Marbella in steel and blue",
+  "title": "New in 3D: the Q Timex Marbella in steel and blue",
   "notes": [
-   "The Q Timex Marbella 40.5 mm (TW2Y81400) can now be turned, zoomed and read in full 3D: a blue dial with twelve cut grooves, four hexagonal bolts in the bezel, and a bracelet of H-shaped links that grows straight out of the case.",
-   "It is a quartz watch, so the seconds hand moves once a second. The markers and all three hands glow at night. The back carries the engraved globe of the real one.",
-   "At $219 it is one of the least expensive watches here. Choose it in the list under the watch, compare it with others, or put it on a wrist."
+   "The 40.5mm Q Timex Marbella (TW2Y81400) has a blue dial with twelve cut grooves, four hexagonal bolts in the bezel, and a bracelet of H-shaped links that grows straight out of the case.",
+   "It's a quartz watch, so the seconds hand moves once a second. The markers and all three hands have lume, and the back is engraved with a globe.",
+   "At $219 it's one of the least expensive watches here. Choose it in the list under the watch, compare it with others, or put it on a wrist."
   ]
  },
  {
   "id": 166,
   "date": "2026-12-22",
-  "title": "The tab names the watch you are looking at",
+  "title": "The tab names the watch you're looking at",
   "notes": [
-   "The browser tab and your bookmarks now follow the watch and its size. Before, they kept the name of the watch the page was opened on."
+   "The browser tab and your bookmarks now follow the watch and its size. Before, they kept the name of the watch the page opened on."
   ]
  },
  {
@@ -637,8 +645,8 @@
   "date": "2026-12-22",
   "title": "A tidier Watch list, with letters to jump by",
   "notes": [
-   "The Watch list is now in order: brands A to Z, and each brand's watches A to Z, with the price under each name.",
-   "Click or tap a letter at the side to jump to that brand, or draw your finger down the letters to run through the list. You can also type a name.",
+   "The Watch list now runs A to Z by brand, then A to Z within each brand, with the price under each name.",
+   "Click a letter at the side to jump to that brand, or run your finger down the letters to move through the list. You can also type a name.",
    "The same list opens in full screen, for the flat dials and when you add a watch to compare."
   ]
  },
@@ -649,7 +657,7 @@
   "notes": [
    "The Datejust 36 now comes in steel and in steel with white, yellow or Everose gold, with a smooth, fluted or diamond-set bezel, on the Oyster or the Jubilee bracelet, and with 28 dials.",
    "Nine of those dials are new here: olive green with bars, mother-of-pearl with diamonds, and seven with the VI and IX set with diamonds.",
-   "Every version has its reference and its price. With the 41 mm, the Rolex Datejust now has 328 versions."
+   "Every version has its reference and price. With the 41mm, the Rolex Datejust now has 328 versions."
   ]
  },
  {
@@ -657,8 +665,8 @@
   "date": "2026-12-22",
   "title": "One Rolex Datejust, in every size",
   "notes": [
-   "The Datejust 41 and the Datejust 36 are now one watch in the list. Open Configure and the size comes first, above the metal, bezel, bracelet and dial.",
-   "Change the size and the rest stays as you had it where Rolex sells it that way. Where it doesn't, the watch goes to the nearest version sold and the panel says what changed.",
+   "The Datejust 41 and the Datejust 36 are now one watch in the list. Size comes first under Configure, above the metal, bezel, bracelet and dial.",
+   "Change the size and the rest stays as you had it, if Rolex sells it that way. If not, you get the nearest version sold and the panel says what changed.",
    "Compare lists the Datejust once with a button for each size, so you can put the two side by side or lay one over the other."
   ]
  },
@@ -667,8 +675,8 @@
   "date": "2026-12-22",
   "title": "How many watches there are, and Configure",
   "notes": [
-   "The Watch list now says how many 3D watches there are to look at, and how many versions of them you can choose.",
-   "The Options button is now called Configure. It does the same thing: metal, bezel, bracelet and dial, for a watch sold in several versions."
+   "The Watch list now says how many 3D watches there are, and how many versions of them you can choose.",
+   "The Options button is now called Configure. It does the same job, changing the metal, bezel, bracelet and dial on a watch sold in several versions."
   ]
  },
  {
@@ -676,10 +684,10 @@
   "date": "2026-12-22",
   "title": "3D watches on phones and iPads",
   "notes": [
-   "The 3D watches ask for about half the memory on a phone or a tablet. If the device still takes the 3D graphics away, the watch comes back by itself, a little less detailed.",
-   "If it cannot, the line under it says why, and you can try again or try a lighter version.",
-   "Buttons and lists are easier to press, and nothing runs off the screen, also with the phone on its side. On an iPad the watch is larger.",
-   "The compare view fits a phone on its side, and its list of straps can be read in Safari."
+   "The 3D watches now need about half the memory on a phone or tablet. If the device still shuts off the 3D graphics, the watch comes back on its own, a little less detailed.",
+   "If it can't, the line under it says why, and you can try again or try a lighter version.",
+   "Buttons and lists are easier to press, and nothing runs off the screen, even with the phone on its side. On an iPad the watch is larger.",
+   "The compare view fits a phone on its side, and its list of straps is readable in Safari."
   ]
  },
  {
@@ -687,7 +695,7 @@
   "date": "2026-12-22",
   "title": "What's new is a small link under the watch",
   "notes": [
-   "The What's new tab is gone from the top of the watch. It is now a small link under the prices, and at the foot of the buttons in full screen. A red dot still shows when there is something you haven't read."
+   "The What's new tab is gone from the top of the watch. It's now a small link under the prices, and below the buttons in full screen. A red dot still shows when there's something you haven't read."
   ]
  },
  {
@@ -695,17 +703,17 @@
   "date": "2026-12-22",
   "title": "Woven mesh bracelets lie on the skin in the wrist view",
   "notes": [
-   "On the wrist, the Stowa Marine Original 41's mesh bracelet sank up to 0.8 mm into the skin just past the case, and more on larger wrists. It now rests on the skin. The Serica 8315's mesh is mended the same way on large wrists."
+   "The Stowa Marine Original 41's mesh bracelet used to sink up to 0.8mm into the skin just past the case, and more on larger wrists. It now rests on the skin. The Serica 8315 had the same problem on large wrists, and that's fixed too."
   ]
  },
  {
   "id": 148,
   "date": "2026-12-22",
-  "title": "On a phone: the controls fit, and a 3D watch that fails says why",
+  "title": "On phones, the controls fit and a failed 3D watch says why",
   "notes": [
-   "When a 3D watch cannot be shown, the line under it now gives the reason and a short code you can pass on, with a button to try again.",
+   "When a 3D watch can't be shown, the line under it now gives the reason and a short code you can pass on, with a button to try again.",
    "The controls under the flat dials no longer run off the right edge of a phone's screen.",
-   "The home page no longer goes back to a lower-quality comparison build after you have looked at one."
+   "The home page no longer goes back to a lower-quality comparison build after you've looked at one."
   ]
  },
  {
@@ -713,7 +721,7 @@
   "date": "2026-12-22",
   "title": "The thumb in the wrist view stands out to the side",
   "notes": [
-   "On the hand that wears the 3D watches, the thumb now rests out to the side with an open web of skin to the forefinger, and the swelling at its base is gone. The shape was checked against scans of real hands."
+   "On the hand that wears the 3D watches, the thumb now rests out to the side with an open web of skin to the forefinger, and the swelling at its base is gone."
   ]
  },
  {
@@ -721,32 +729,32 @@
   "date": "2026-12-22",
   "title": "What each 3D watch costs, and which you can customize",
   "notes": [
-   "Every list of 3D watches now gives each watch's US list price, and says which ones come in more than one version or on more than one strap: those show the price they start from.",
-   "The line under the watch gives the price of exactly what is showing, with who gives it and when it was checked. Change the metal, bezel, bracelet, dial or strap and it changes with it. The Datejust 41 has all 114 prices.",
-   "Under that is what the watch trades for: new from dealers outside the maker's own network (the grey market), and used. Those figures are approximate and they move. Where too few have sold to say, it says so.",
-   "The compare view shows the prices side by side. A watch with no price to be found says that rather than guessing."
+   "Every list of 3D watches now gives each watch's US list price. Watches that come in more than one version or on more than one strap are marked, and show the price they start from.",
+   "The line under the watch prices exactly what you're looking at, with the source and the date it was checked. Change the metal, bezel, bracelet, dial or strap and the price changes with it. The Datejust 41 has all 114 prices.",
+   "Under that is what the watch trades for, both used and new from dealers outside the maker's own network (the grey market). Those figures are approximate and they move. Where too few have sold to say, it says so.",
+   "The compare view shows the prices side by side. If there's no price to be found, it says that instead of guessing."
   ]
  },
  {
   "id": 142,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Stowa Marine Original 41",
+  "title": "New in 3D: the Stowa Marine Original 41",
   "notes": [
-   "The Stowa Marine Original 41 in full 3D: a polished steel watch in the style of old ship's deck watches, with a white lacquer dial, black numerals, blued hands and a small seconds dial at 6.",
-   "Turn it over to see the hand-wound movement through the glass back. The balance swings, and the seconds hand takes five small steps a second.",
-   "It wears Stowa's steel mesh bracelet, and you can change it for the black leather strap with its folding clasp.",
-   "Nothing on it glows at night. It is in the watch list and comes up in the random choice."
+   "A polished steel watch in the style of old ship's deck watches, with a white lacquer dial, black numerals, blued hands and a small seconds dial at 6.",
+   "The hand-wound movement is visible through the display caseback, balance swinging. The seconds hand takes five small steps a second.",
+   "It opens on Stowa's steel mesh bracelet, and you can change it for the black leather strap with its folding clasp.",
+   "There's no lume, so it stays dark at night."
   ]
  },
  {
   "id": 135,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Horage DecaFlux",
+  "title": "New in 3D: the Horage DecaFlux",
   "notes": [
-   "The Horage DecaFlux PR in Sunray Blue, in full 3D: a 40 mm steel case, a wide brushed bezel and a blue ring round the crystal. The light blue seconds hand is a bolt of lightning.",
-   "The dial is a sunray. Turn the watch and two bright teal streaks sweep round it, with near-black between them. Tip it and the polished wall round the dial mirrors the minutes.",
-   "Turn it over for the K3 movement behind glass: a rotor engraved with a mosaic, a beating balance and the small hand that shows how much running time is left. Press the glass to spin the rotor.",
-   "It shows your own time, in seven steps a second as the real one does. At night the hands and markers glow green. It is in the watch list and the random choice."
+   "The Horage DecaFlux PR in Sunray Blue has a 40mm steel case, a wide brushed bezel and a blue ring around the crystal. The light blue seconds hand is a bolt of lightning.",
+   "As you turn it, two bright teal streaks sweep around the sunray dial, with near-black between them. Tip it and the polished wall around the dial mirrors the minutes.",
+   "On the back you can see the K3 movement, with a rotor engraved with a mosaic, a beating balance and a small power reserve hand. Press the display caseback to spin the rotor.",
+   "It shows your own time, in seven steps a second. At night the hands and markers glow green."
   ]
  },
  {
@@ -754,17 +762,17 @@
   "date": "2026-12-22",
   "title": "A better thumb in the wrist view",
   "notes": [
-   "The hand that wears the 3D watches has a thumb that looks right from every side: it runs along the edge of the hand from the wrist, with the full pad at its base and the web of skin to the forefinger."
+   "The thumb on the hand that wears the 3D watches now looks right from every side. It runs along the edge of the hand from the wrist, with the full pad at its base and the web of skin to the forefinger."
   ]
  },
  {
   "id": 141,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Oris ProPilot X Calibre 115, open front and back",
+  "title": "New in 3D: the Oris ProPilot X Calibre 115, open front and back",
   "notes": [
-   "The 44 mm titanium Oris Big Crown ProPilot X Calibre 115 in full 3D, on its titanium bracelet. The dial is cut away, so you look straight into the movement.",
-   "The big coiled spring under the 12 holds ten days of running. Press and hold the crown to wind it: the crown turns, the spring tightens and the power reserve hand at 3 climbs to 10.",
-   "Turn it over to see the other side of the movement, with its gilt wheels, red jewels and swinging balance.",
+   "The Oris Big Crown ProPilot X Calibre 115 is 44mm of titanium on a titanium bracelet. The dial is cut away, so you look straight into the movement.",
+   "The big coiled spring under the 12 holds ten days of power reserve. Press and hold the crown to wind it. The crown turns, the spring tightens and the power reserve hand at 3 climbs to 10.",
+   "The other side of the movement has gilt wheels, red jewels and a swinging balance.",
    "The bracelet closes with a cover marked LIFT, shaped like an aircraft seat belt buckle. At night the hour marks and hands glow blue-green."
   ]
  },
@@ -773,9 +781,9 @@
   "date": "2026-12-22",
   "title": "Compare up to four 3D watches at true scale",
   "notes": [
-   "Press Compare under the 3D watch, or C, and add up to four watches to one screen (two on a phone). All are drawn at the same scale, so a 36 mm watch looks smaller than a 42 mm one, and each carries its size, thickness and lug to lug.",
-   "Linked, they turn and zoom together. Free, each turns by itself. The same watch can be there twice with different options.",
-   "Overlay lays them on top of each other, each in its own colour: solid, see-through or outline only, lined up by the case backs or the case middles. Look from the front, the sides, 12, 6 or the back to see which is wider and which is thicker.",
+   "Press Compare under the 3D watch, or C, and add up to four watches to one screen (two on a phone). They're all at the same scale, so a 36mm watch looks smaller than a 42mm one, and each shows its size, thickness and lug-to-lug.",
+   "Linked, they turn and zoom together. Free, each turns on its own. You can add the same watch twice with different options.",
+   "Overlay lays them on top of each other, each in its own color, as solid, see-through or outline only, lined up by the case backs or the case middles. Look from the front, the sides, 12, 6 or the back to see which is wider and which is thicker.",
    "Hide bracelets leaves just the heads. Copy link shares the comparison as it stands."
   ]
  },
@@ -784,41 +792,41 @@
   "date": "2026-12-22",
   "title": "What's new has its name on it",
   "notes": [
-   "The bell by the watch now says What's new, and stands on top of the frame, so it never covers the watch.",
-   "The words under the watch no longer run into the headline on a phone, however long they are."
+   "The bell by the watch now says What's new, and sits on top of the frame so it never covers the watch.",
+   "On a phone, the words under the watch no longer run into the headline, however long they are."
   ]
  },
  {
   "id": 134,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Formex Essence 39 Alpine White",
+  "title": "New in 3D: the Formex Essence 39 Alpine White",
   "notes": [
-   "The Formex Essence 39 Automatic Chronometer in full 3D: a white dial with nineteen grooves cut straight across it, bright blue hands and markers, and the date at 6, in a 39 mm brushed steel case.",
-   "Four socket screws stand in round pockets cut into the polished edge of the bezel. The steel bracelet has short links laid like bricks and closes with a butterfly clasp.",
-   "Turn it over: the back is glass, and the automatic movement behind it is built part by part. The balance beats, and Formex's cut-out rotor swings as you move the watch.",
-   "The night view lights the bars in the markers and in the hour and minute hands in ice blue. It is in the watch list and the random choice."
+   "The Formex Essence 39 Automatic Chronometer has a white dial with nineteen grooves cut straight across it, bright blue hands and markers, and the date at 6, in a 39mm brushed steel case.",
+   "Look for the four socket screws in round pockets cut into the polished edge of the bezel. The steel bracelet has short links laid like bricks and closes with a butterfly clasp.",
+   "It has a display caseback too. The balance beats, and Formex's cut-out rotor swings as you move the watch.",
+   "At night the bars in the markers and in the hour and minute hands glow ice blue."
   ]
  },
  {
   "id": 133,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Casio G-Shock GM-2110D, with hands and a live display",
+  "title": "New in 3D: the Casio G-Shock GM-2110D, with hands and a live display",
   "notes": [
-   "The Casio G-Shock GM-2110D-2B in full 3D: the eight-sided G-Shock people call the CasiOak, with a navy dial, a steel bezel and a steel bracelet over its black resin case.",
+   "The Casio G-Shock GM-2110D-2B is the eight-sided G-Shock people call the CasiOak, with a navy dial, and a steel bezel and bracelet over its black resin case.",
    "The hands and the small display both keep your time. The display shows the date and the seconds, and the little hand at 9 points to the day of the week.",
-   "All four buttons work. Light is at 2, mode at 8, start at 4 and adjust at 10: step through world time, stopwatch, timer and alarm, or light the dial blue.",
-   "At night only the hands and the twelve marks round the dial glow. It is in the watch list and comes up in the random choice."
+   "All four buttons work, with light at 2, mode at 8, start at 4 and adjust at 10. Step through world time, stopwatch, timer and alarm, or light the dial blue.",
+   "At night only the hands and the twelve marks around the dial glow."
   ]
  },
  {
   "id": 131,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the NOMOS Ludwig 38 enamel white",
+  "title": "New in 3D: the NOMOS Ludwig 38 enamel white",
   "notes": [
-   "The NOMOS Glashütte Ludwig 38 in enamel white, ref. 236, in full 3D: a glossy white dial with Roman numerals and thin black lines, blue hands with a ridge down the middle, and a polished steel case only 6.7 mm thick.",
-   "It wears the brown cordovan leather strap it is sold on, with stitching, two loops and a steel pin buckle.",
-   "The options panel swaps the closed steel back for the glass one of ref. 237. Behind it is the hand-wound DUW 4001, built from separate parts: ribbed plate, gold lettering, blue screws and a beating balance.",
-   "It is in the watch list and the random choice. Nothing on this watch glows in the dark, so the night view shows only its outline."
+   "The NOMOS Glashütte Ludwig 38 in enamel white, ref. 236, has a glossy white dial with Roman numerals and thin black lines, blue hands with a ridge down the middle, and a polished steel case only 6.7mm thick.",
+   "It's on the brown cordovan leather strap it's sold with, stitched, with two loops and a steel pin buckle.",
+   "The options panel swaps the closed steel back for the display caseback of ref. 237. That shows the hand-wound DUW 4001, with its ribbed plate, gold lettering, blue screws and beating balance.",
+   "There's no lume, so the night view shows only its outline."
   ]
  },
  {
@@ -826,8 +834,8 @@
   "date": "2026-12-22",
   "title": "The wrist view: choose the skin tone and the wedding band",
   "notes": [
-   "On the wrist, six skin tones from very pale to deep brown. Veins, freckles, hairs, nails and the lighter palm follow the tone.",
-   "The wedding band comes in yellow gold, white gold, rose gold or black, or can be taken off.",
+   "The wrist now comes in six skin tones, from very pale to deep brown. Veins, freckles, hairs, nails and the lighter palm follow the tone.",
+   "The wedding band comes in yellow gold, white gold, rose gold or black, or you can take it off.",
    "Both are remembered on your device and go with a copied link."
   ]
  },
@@ -837,174 +845,174 @@
   "title": "The 3D watch's buttons say what they do",
   "notes": [
    "Every button under the 3D watch now has its name on it. View on wrist comes first, in blue, and turns into Back to watch while the watch is on the wrist.",
-   "The buttons stand under the watch rather than over it, and full screen has the same ones.",
-   "On a computer the watch has a much larger frame: half the window wide and half of it tall."
+   "The buttons sit under the watch, no longer over it, and full screen has the same ones.",
+   "On a computer the watch has a much larger frame, half the window wide and half of it tall."
   ]
  },
  {
   "id": 129,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Bulgari Octo Finissimo Automatic",
+  "title": "New in 3D: the Bulgari Octo Finissimo Automatic",
   "notes": [
-   "The Octo Finissimo in satin-polished steel, in full 3D: 40 mm across and only 6.4 mm thick, a round bezel on an eight-sided case cut into brushed and polished facets that flash one after another as you turn it.",
-   "The dial is matt black in an eight-sided opening, with polished markers, open-worked hands and a small seconds between 7 and 8 that takes six steps a second.",
-   "Turn it over for the calibre BVL 138 behind glass, modelled part by part: striped bridges, a beating balance and the small platinum rotor. Press the back and the rotor spins.",
-   "The watch has no lume, so the night view stays dark. It is in the watch list and the random choice."
+   "This is the satin-polished steel one, 40mm across and only 6.4mm thick. The round bezel sits on an eight-sided case cut into brushed and polished facets that flash one after another as you turn it.",
+   "The dial is matte black in an eight-sided opening, with polished markers, openworked hands and a small seconds between 7 and 8 that takes six steps a second.",
+   "Caliber BVL 138 is behind the display caseback, with striped bridges, a beating balance and a small platinum rotor. Press the back to spin it.",
+   "It has no lume, so the night view stays dark."
   ]
  },
  {
   "id": 126,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Damasko DK36/2",
+  "title": "New in 3D: the Damasko DK36/2",
   "notes": [
-   "The first Damasko here: the DK36/2 in full 3D, 40 mm of hardened steel with an even, bead-blasted grey finish. The black dial carries thick raised blocks of white lume, with big numerals at 3, 6 and 9.",
-   "The day and date below 3 o'clock follow today's date, and the hands follow your own clock at eight beats a second.",
-   "It wears Damasko's own steel bracelet: slim rounded bars held by two screws each, ending in a clasp with a slide for fine adjustment.",
-   "The back is solid steel, engraved as on the real watch, so no movement shows. Night view lights the hour markers, the numerals and the hour and minute hands. It is in the watch list and the random choice."
+   "The first Damasko here is 40mm of hardened steel with an even, bead-blasted gray finish. The black dial carries thick raised blocks of white lume, with big numerals at 3, 6 and 9.",
+   "The day and date below 3 o'clock are today's, and the hands follow your own clock at eight beats a second.",
+   "Damasko's own steel bracelet has slim rounded bars held by two screws each, and a clasp with a slide for fine adjustment.",
+   "The back is solid engraved steel, so there's no movement to see. At night the hour markers, the numerals and the hour and minute hands glow."
   ]
  },
  {
   "id": 127,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Baltic Aquascaphe Classic Blue Gilt",
+  "title": "New in 3D: the Baltic Aquascaphe Classic Blue Gilt",
   "notes": [
-   "Baltic's 39 mm steel diver in full 3D, with its blue sunray dial printed in gilt. The blue is bright on one side and near black on the other, and the light moves across it as you turn the watch.",
+   "Baltic's 39mm steel diver has a blue sunray dial printed in gilt. The blue is bright on one side and near black on the other, and the light moves across it as you turn the watch.",
    "The 3, 6 and 9 are cut through the dial to a plate of cream lume below, and the sapphire bezel mirrors its own gilt figures along its edges.",
-   "It is on the beads-of-rice bracelet: five rows of polished beads between brushed links. The closed back carries Baltic's diver, engraved among wavy lines.",
-   "Press the bezel's toothed edge to turn it a minute, or drag it round: it goes anticlockwise only. At night the hands, the dial's markers and the bezel's figures glow green."
+   "The beads-of-rice bracelet has five rows of polished beads between brushed links. Baltic's diver is engraved on the closed back, among wavy lines.",
+   "Press the bezel's toothed edge to turn it a minute, or drag it. It only goes counterclockwise. At night the hands, the dial's markers and the bezel's figures glow green."
   ]
  },
  {
   "id": 128,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the IWC Portugieser Automatic 42",
+  "title": "New in 3D: the IWC Portugieser Automatic 42",
   "notes": [
-   "The IWC Portugieser Automatic 42 with the silver dial, in full 3D: raised blue numerals and leaf hands, small seconds on the left, a seven-day power reserve on the right, and a blue leather strap on a steel folding clasp.",
-   "Turn it over for the reason to build it: IWC's 52011 calibre behind glass, made part by part, with its striped bridges, gold lettering, beating balance, black ceramic winding wheel and swinging rotor.",
-   "Options has the version with gold hands and numerals on a black strap. The hands and the date follow your own clock, and nothing glows at night, as on the real watch.",
-   "It is in the watch list and the random choice."
+   "The silver-dial Portugieser Automatic 42 has raised blue numerals and leaf hands, small seconds on the left, a seven-day power reserve on the right, and a blue leather strap on a steel folding clasp.",
+   "The movement is the reason to build this one. The display caseback shows IWC's caliber 52011, with striped bridges, gold lettering, a beating balance, a black ceramic winding wheel and a swinging rotor.",
+   "Options has the version with gold hands and numerals on a black strap.",
+   "The hands and the date follow your own clock. There's no lume."
   ]
  },
  {
   "id": 124,
   "date": "2026-12-22",
-  "title": "A new watch in 3D: the Oris Big Crown Pointer Date Calibre 473",
+  "title": "New in 3D: the Oris Big Crown Pointer Date Calibre 473",
   "notes": [
-   "The 38 mm steel Big Crown with the lagoon blue dial, ref. 01 473 7786 4065. A fourth hand with a red arrow points at the date round the edge of the dial, and jumps to the next one at midnight.",
-   "Turn it over to see the hand-wound calibre 473 through the glass: the blue power reserve hand, the toothed ring and spiral in their window and the balance swinging.",
-   "It comes on the steel bracelet with Oris's folding clasp. Switch to the brown deer leather strap, with the stag beetle pressed into its inside.",
-   "In the night view the hands glow green, the twelve marks round the dial about half as bright."
+   "The 38mm steel Big Crown with the lagoon blue dial, ref. 01 473 7786 4065. A fourth hand with a red arrow points to the date around the edge of the dial, and jumps to the next one at midnight.",
+   "The display caseback shows the hand-wound Calibre 473, with its blue power reserve hand, the toothed ring and spiral in their window and the balance swinging.",
+   "It comes on the steel bracelet with Oris's folding clasp. You can switch to the brown deer leather strap, which has a stag beetle pressed into its inside.",
+   "In the night view the hands glow green, with the twelve marks around the dial about half as bright."
   ]
  },
  {
   "id": 130,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Oris ProPilot X Kermit Edition",
+  "title": "New in 3D: the Oris ProPilot X Kermit Edition",
   "notes": [
-   "The Oris ProPilot X Kermit Edition in full 3D: a 39 mm titanium watch with a bright green dial, a toothed bezel and a titanium bracelet that closes with a LIFT clasp.",
-   "Turn it over to see the calibre 400 through the glass back. The balance beats, and the rotor hangs and swings as you turn the watch.",
-   "On the real watch, the date window shows Kermit's face on the first of each month. He is not drawn here, because he is Disney's artwork; the date shows a plain 1 instead.",
+   "A 39mm titanium watch with a bright green dial, a toothed bezel and a titanium bracelet that closes with a LIFT clasp.",
+   "You can see the Calibre 400 through the display caseback. The balance beats, and the rotor hangs and swings as you turn the watch.",
+   "On the real watch, the date window shows Kermit's face on the first of each month. He's Disney's artwork, so here you get a plain 1 instead.",
    "At night the hour and minute hands and the outer hour marks glow green."
   ]
  },
  {
   "id": 125,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Tudor Black Bay Pro",
+  "title": "New in 3D: the Tudor Black Bay Pro",
   "notes": [
-   "The Tudor Black Bay Pro with the opaline dial in full 3D: a white dial with black-edged markers, snowflake hands and a yellow 24-hour hand, in 39 mm of steel with a fixed bezel whose numerals are cut into the metal.",
-   "It wears its riveted steel bracelet, closed with Tudor's T-fit clasp, and you can look inside the clasp from the wrist side.",
-   "The hands and the date follow your own clock. The yellow hand goes round once a day and shows UTC against the bezel.",
-   "The night view lights the markers and the hands in green. It is in the watch list and the random choice."
+   "The Black Bay Pro in opaline has a white dial with black-edged markers, snowflake hands and a yellow 24-hour hand, in 39mm of steel. The numerals on its fixed bezel are cut into the metal.",
+   "The riveted steel bracelet closes with Tudor's T-fit clasp, and you can look inside the clasp from the wrist side.",
+   "The hands and the date follow your own clock. The yellow hand goes around once a day and shows UTC against the bezel.",
+   "The markers and the hands glow green in the night view."
   ]
  },
  {
   "id": 123,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Grand Seiko Lake Suwa",
+  "title": "New in 3D: the Grand Seiko Lake Suwa",
   "notes": [
-   "The Grand Seiko SLGA021, called the Lake Suwa, joins the 3D watches. It is a 40 mm steel watch whose dark blue dial is pressed into small ripples, after the lake beside the workshop.",
-   "Its seconds hand glides round without ticking, as Spring Drive watches do.",
-   "Turn it over to see the movement through the glass back: the winding rotor hangs as you turn the watch, and pressing it sends it round.",
-   "Nothing on it glows at night. It is in the watch list and comes up in the random choice."
+   "The Grand Seiko SLGA021, called the Lake Suwa, is a 40mm steel watch with a dark blue dial pressed into small ripples, after the lake beside the workshop.",
+   "Its seconds hand glides around without ticking, as Spring Drive watches do.",
+   "Through the display caseback you'll see the winding rotor hang as you turn the watch. Press it to send it spinning.",
+   "There's no lume on it."
   ]
  },
  {
   "id": 121,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Casio A1000D-7, with a display that tells the time",
+  "title": "New in 3D: the Casio A1000D-7, with a display that tells the time",
   "notes": [
-   "The Casio Vintage A1000D-7 in full 3D: a steel case with cut corners, brushed and polished by turns, a white mother-of-pearl face and a three-row steel bracelet. It is the first digital watch here.",
-   "The display is live. It shows your day, date and time, segment by segment, and the digits go from black to blue as you tilt the watch, as on the real one.",
+   "The first digital watch here. The Casio Vintage A1000D-7 has a steel case with cut corners, part brushed and part polished, a white mother-of-pearl face and a three-row steel bracelet.",
+   "The display is live. It shows your day, date and time, and the digits go from black to blue as you tilt the watch.",
    "The three buttons work: light at top left, mode at bottom left, start and stop at bottom right. Step through to the stopwatch and time something.",
-   "Turn it over for the engraved back. In the night view the display is lit, as if you held the light button down."
+   "The back is engraved. In the night view the display is lit, as if you held the light button down."
   ]
  },
  {
   "id": 122,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Horage Supersede Date",
+  "title": "New in 3D: the Horage Supersede Date",
   "notes": [
-   "The first Horage here in full 3D: the 39.5 mm Supersede Date with the Cenote Blue dial, on its steel bracelet with polished centre links. Two bright wedges sweep round the blue dial as you turn it, and the bezel's two rows of teeth flash.",
-   "Turn it over to see the K2 movement through the glass back: a small gold rotor set into the movement, gridded bridges and a beating balance. Press it to swing the rotor.",
-   "Press the bezel's teeth to turn it a minute, or drag along them; it only turns one way.",
-   "At night the markers and hands glow blue and the bezel's triangle glows green, as on the real watch."
+   "The first Horage here is the 39.5mm Supersede Date with the Cenote Blue dial, on its steel bracelet with polished center links. Two bright wedges sweep around the dial as you turn it, and the bezel's two rows of teeth flash.",
+   "The K2 movement shows through the display caseback, with a small gold rotor set into the movement, gridded bridges and a beating balance. Press it to swing the rotor.",
+   "To turn the bezel a minute, press its teeth, or drag along them. It only turns one way.",
+   "At night the markers and hands glow blue and the bezel's triangle glows green."
   ]
  },
  {
   "id": 117,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Tudor Black Bay One in blue",
+  "title": "New in 3D: the Tudor Black Bay One in blue",
   "notes": [
-   "The Tudor Black Bay One in 41 mm with the blue dial, ref. M79680-0002, in full 3D: a mirror-polished bezel over a case with brushed lug tops and domed, polished sides.",
-   "The blue is a sunray. Turn the watch and its bright wedges sweep round the dial, from navy to royal blue.",
-   "The five-row bracelet has brushed outer links and polished centre links, and ends in Tudor\u2019s T-fit clasp.",
-   "It shows your own time. The seconds hand moves in eighths of a second, as the watch\u2019s movement does. The back is solid steel, as on the real watch, so no movement shows.",
-   "Night view lights the hands and the hour markers in green. It is in the watch list and the random choice."
+   "The 41mm Tudor Black Bay One with the blue dial, ref. M79680-0002, has a mirror-polished bezel over a case with brushed lug tops and domed, polished sides.",
+   "The blue is a sunray, so bright wedges sweep around the dial as you turn it, from navy to royal blue.",
+   "The five-row bracelet has brushed outer links and polished center links, and ends in Tudor’s T-fit clasp.",
+   "It shows your own time, and the seconds hand moves in eighths of a second. The back is solid steel, so there's no movement to see.",
+   "The hands and the hour markers glow green in the night view."
   ]
  },
  {
   "id": 120,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Jaeger-LeCoultre Master Control Chronograph Calendar",
+  "title": "New in 3D: the Jaeger-LeCoultre Master Control Chronograph Calendar",
   "notes": [
-   "The steel Master Control Chronograph Calendar, ref. Q4138130, in full 3D on its steel bracelet: a silver sunray dial with two sub-dials, day and month windows, a date hand round the moon phase, and a pulsometer scale for taking a pulse over 30 beats.",
-   "Press the upper pusher beside the crown to start and stop the chronograph, and the lower one to send its blue hands home. The day, month, date and moon follow today's date.",
-   "Turn it over to see calibre 759 through the glass back, built from separate parts: striped bridges with gold lettering, blue screws, a beating balance and the pink gold rotor with the JL cut out of it. Press it to swing the rotor.",
-   "It is in the watch list and the random choice. In the dark only four dots and a thin strip on the hour and minute hands glow."
+   "The steel Master Control Chronograph Calendar, ref. Q4138130, on its steel bracelet. The silver sunray dial has two subdials, day and month windows, a date hand around the moon phase, and a pulsometer scale for taking a pulse over 30 beats.",
+   "The upper pusher beside the crown starts and stops the chronograph, and the lower one resets its blue hands. The day, month, date and moon follow today's date.",
+   "The display caseback shows caliber 759, with gold lettering on striped bridges, blue screws, a beating balance and a pink gold rotor with the JL cut out of it. Press it to swing the rotor.",
+   "At night only four dots and a thin strip on the hour and minute hands glow."
   ]
  },
  {
   "id": 112,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Serica 6190 Commando",
+  "title": "New in 3D: the Serica 6190 Commando",
   "notes": [
-   "The Serica 6190 Commando Field Chronometer in full 3D: a gloss black dial with cream numerals from 1 to 12, an arrow-shaped hour hand, 38 mm of steel and a flat brushed bezel.",
-   "It wears Serica's ladder bracelet, built the way the real one closes: the long end goes under your wrist, up through a ring, back over itself, and hooks round one of its own rungs.",
-   "The hands follow your own clock at eight beats a second. There is no date, as on the real watch, and the steel back is solid and engraved.",
-   "The night view lights the numerals, the markers and the hands in green. It is in the watch list and the random choice."
+   "The Serica 6190 Commando Field Chronometer has a gloss black dial with cream numerals from 1 to 12, an arrow-shaped hour hand, 38mm of steel and a flat brushed bezel.",
+   "Serica's ladder bracelet closes the way the real one does. The long end goes under your wrist, up through a ring, back over itself, and hooks around one of its own rungs.",
+   "The hands follow your own clock at eight beats a second. There's no date, and the steel back is solid and engraved.",
+   "The numerals, the markers and the hands all glow green at night."
   ]
  },
  {
   "id": 116,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the anOrdain Model 1 Plum Fumé",
+  "title": "New in 3D: the anOrdain Model 1 Plum Fumé",
   "notes": [
-   "The larger Model 1, 41 mm, with the Plum Fumé dial: see-through garnet enamel over hammered silver. The enamel is modelled as a real layer that gets deeper towards the edge, which is what makes the colour fade from garnet to nearly black.",
-   "Turn it and the hammered silver flashes through the glass, while the gold numerals sit on top.",
-   "Options has the A1 movement with a glass back; the hand-wound version's back is solid steel.",
-   "It is in the watch list and the random choice."
+   "This is the larger Model 1, 41mm, with see-through garnet enamel over hammered silver. The enamel gets deeper toward the edge, so the color fades from garnet to nearly black.",
+   "Turn it and the hammered silver flashes through the enamel, while the gold numerals sit on top.",
+   "Options has the A1 movement with a display caseback.",
+   "The hand-wound version's back is solid steel."
   ]
  },
  {
   "id": 113,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the anOrdain Model 1 Porcelain",
+  "title": "New in 3D: the anOrdain Model 1 Porcelain",
   "notes": [
-   "The first anOrdain here: the Model 1 with the glazed porcelain dial, 38 mm, in full 3D. The dial is a white body under a layer of clear glaze, with the cobalt numerals standing slightly proud of it, so it shines and shades the way the real one does.",
-   "Options has the version with the A1 movement and the glass back: turn it over to see its curved, dark rotor and beating balance, modelled part by part. The standard version's back is solid steel, as on the real watch.",
-   "The hands are blued steel and follow your own clock. There is no lume on this watch, so the night view stays dark.",
-   "It is in the watch list and the random choice."
+   "The first anOrdain here is the 38mm Model 1 with the glazed porcelain dial. Clear glaze covers a white body, and the cobalt numerals stand slightly proud of it.",
+   "Options has the version with the A1 movement and a display caseback, where you can see its curved, dark rotor and beating balance. The standard version's back is solid steel.",
+   "The hands are blued steel and follow your own clock.",
+   "There's no lume, so the night view stays dark."
   ]
  },
  {
@@ -1012,7 +1020,7 @@
   "date": "2026-12-22",
   "title": "Finer brushing on the 3D watches' steel",
   "notes": [
-   "The brushing lines on steel cases and bracelets are half as far apart and much fainter, as on a real watch. With the whole watch in view the steel is an even satin; zoom right in to see the lines.",
+   "The brushing lines on steel cases and bracelets are half as far apart and much fainter. With the whole watch in view the steel is an even satin, and you can zoom right in to see the lines.",
    "The dark streaks are gone. The soft reflections that move as you turn the watch stay."
   ]
  },
@@ -1021,8 +1029,8 @@
   "date": "2026-12-22",
   "title": "Dragging a 3D watch from its dial turns it",
   "notes": [
-   "On several 3D watches with a glass back, a drag that began on the dial spun the winding rotor behind it and the watch stayed still. Now it turns the watch.",
-   "A bezel, a pusher or a rotor can be pressed wherever you can see it, and no longer through the case, the bracelet or the wrist."
+   "On several 3D watches with a display caseback, a drag that began on the dial spun the winding rotor behind it and the watch stayed still. Now it turns the watch.",
+   "You can press a bezel, a pusher or a rotor wherever you can see it, and no longer through the case, the bracelet or the wrist."
   ]
  },
  {
@@ -1030,15 +1038,15 @@
   "date": "2026-12-22",
   "title": "The Serica's drawn dial has the right bezel",
   "notes": [
-   "The simple drawing of the Serica 8315-2, shown when the picture of its dial cannot load, had a 24-hour bezel. It now has the watch's own: two twelve-hour halves, marked ANTE MERIDIEM and POST MERIDIEM."
+   "The simple drawing of the Serica 8315-2, shown when the picture of its dial can't load, had a 24-hour bezel. It now has the watch's own, in two twelve-hour halves marked ANTE MERIDIEM and POST MERIDIEM."
   ]
  },
  {
   "id": 103,
   "date": "2026-12-22",
-  "title": "A new watch in 3D: the Universal Genève Polerouter Date",
+  "title": "New in 3D: the Universal Genève Polerouter Date",
   "notes": [
-   "The 39 mm steel Polerouter Date with the blue dial, on its four-row steel bracelet. Turn it over to see the small gold rotor working behind the glass back.",
+   "The 39mm steel Polerouter Date with the blue dial, on its four-row steel bracelet. A small gold rotor works away behind the display caseback.",
    "The four quarters of the dial are brushed in different directions, so light and dark swap places as you turn it.",
    "Universal Genève is now in the brand list too."
   ]
@@ -1046,55 +1054,55 @@
  {
   "id": 99,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Omega Seamaster 007 Edition on titanium mesh",
+  "title": "New in 3D: the Omega Seamaster 007 Edition on titanium mesh",
   "notes": [
-   "The Omega Seamaster Diver 300M 007 Edition, ref. 210.90.42.20.01.001, the watch of No Time To Die, in full 3D: 42 mm of titanium, a matt brown dial and bezel ring with cream markers, a broad arrow above 6, the red Seamaster and no date.",
-   "Its titanium mesh is built as wire: 133 spirals, each screwed into the next and ground flat, down to the seams along the cut edges, the eyelets on the long half and the clasp with its engraved Omega sign.",
-   "Turn the bezel by dragging it: it goes anticlockwise only, one of 120 clicks at a time, as on the real watch. The back carries the engraved broad arrow and military-style numbers, with the 007 logo under them.",
-   "In the night view the dial, the scale and the hour hand glow blue, the minute hand and the dot on the bezel green. It can come up on the front page, and it is in the list of 3D watches."
+   "The Omega Seamaster Diver 300M 007 Edition, ref. 210.90.42.20.01.001, is the watch of No Time To Die. It's 42mm of titanium with a matte brown dial and bezel ring, cream markers, a broad arrow above 6, the red Seamaster and no date.",
+   "The titanium mesh has 133 spirals, each screwed into the next and ground flat, with seams along the cut edges, eyelets on the long half and an engraved Omega sign on the clasp.",
+   "Drag the bezel to turn it, counterclockwise only, one of 120 clicks at a time. The back carries the engraved broad arrow and military-style numbers, with the 007 logo under them.",
+   "In the night view the dial, the scale and the hour hand glow blue, the minute hand and the dot on the bezel green."
   ]
  },
  {
   "id": 90,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Omega Seamaster Aqua Terra",
+  "title": "New in 3D: the Omega Seamaster Aqua Terra",
   "notes": [
-   "The first Omega here in full 3D: the 41 mm Seamaster Aqua Terra, ref. 220.10.41.21.02.005, with its silvery grooved \"teak\" dial, blackened hands and markers, orange seconds hand, twisted lugs and steel bracelet.",
-   "Turn it over to see the calibre 8900 through the glass back: the curved Geneva waves, the black screws and the balance swinging under its bridge. Press it to spin the rotor.",
-   "It shows your own time and date, and the seconds hand steps seven times a second like the real one. In the night view the markers and hands glow blue.",
-   "It is in the watch list and the random choice."
+   "The first Omega here is the 41mm Seamaster Aqua Terra, ref. 220.10.41.21.02.005, with its silvery grooved \"teak\" dial, blackened hands and markers, orange seconds hand, twisted lugs and steel bracelet.",
+   "Caliber 8900 is on view through the display caseback, with curved Geneva waves, black screws and the balance swinging under its bridge. Press it to spin the rotor.",
+   "It shows your own time and date, and the seconds hand steps seven times a second.",
+   "In the night view the markers and hands glow blue."
   ]
  },
  {
   "id": 101,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Sinn 104 in white",
+  "title": "New in 3D: the Sinn 104 in white",
   "notes": [
-   "The Sinn 104 I St Sa with the white dial, in full 3D on its H-link steel bracelet: black syringe hands, the day and date at 3, and the black pilot's bezel that counts down from 55 to 5.",
-   "Press the bezel's toothed edge to turn it a click, or drag the edge round. The day and date show today, and the indices, hands and bezel triangle glow green at night.",
-   "Turn it over for the glass back: the Sellita SW220-1 is built from separate parts, with a gold-coloured rotor that swings as you turn the watch. The bracelet has Sinn's quick-adjust clasp."
+   "The Sinn 104 I St Sa with the white dial, on its H-link steel bracelet. It has black syringe hands, the day and date at 3, and a black pilot's bezel that counts down from 55 to 5.",
+   "Press the bezel's toothed edge to turn it a click, or drag the edge. The day and date show today, and the indices, hands and bezel triangle glow green at night.",
+   "The Sellita SW220-1 is behind the display caseback, with a gold-colored rotor that swings as you turn the watch. The bracelet has Sinn's quick-adjust clasp."
   ]
  },
  {
   "id": 94,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Vacheron Constantin Overseas in blue",
+  "title": "New in 3D: the Vacheron Constantin Overseas in blue",
   "notes": [
-   "The steel Vacheron Constantin Overseas, ref. 4520V/210A-B128, in full 3D: a sunburst blue dial that darkens as it turns, a bezel with six notches and a bracelet cut into half Maltese crosses.",
-   "Turn it over: the back is glass, with the striped movement, its swinging balance and the gold rotor carved as a compass rose.",
+   "The steel Vacheron Constantin Overseas, ref. 4520V/210A-B128, has a sunburst blue dial that darkens as it turns, a bezel with six notches and a bracelet cut into half Maltese crosses.",
+   "The display caseback shows the striped movement, its swinging balance and the gold rotor carved as a compass rose.",
    "A Strap list beside the views swaps the steel bracelet for the blue rubber or blue calfskin strap that comes with the watch.",
-   "It shows your own time and date, and its markers and hands glow blue-green in the night view. It was built by Claude Opus 5.6 and is in the watch list and the random choice."
+   "It shows your own time and date, and its markers and hands glow blue-green in the night view."
    ]
   },
   {
   "id": 104,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Longines HydroConquest of 2026",
+  "title": "New in 3D: the Longines HydroConquest of 2026",
   "notes": [
-   "The 42 mm Longines HydroConquest launched in March 2026, ref. L3.788.4.96.6, in full 3D: a glossy navy lacquer dial, a blue ceramic bezel with forty polished teeth, and the new steel bracelet of H-shaped links with its folding clasp.",
-   "Press the bezel's toothed edge to click it round, or drag the edge. As on the real watch, it only turns anticlockwise.",
-   "Turn it over for the solid case back with its raised globe. At night the markers and the hour hand glow green, and the minute hand and the bezel's dot glow blue.",
-   "It is in the watch list and among the watches chosen at random."
+   "The 42mm Longines HydroConquest launched in March 2026, ref. L3.788.4.96.6. It has a glossy navy lacquer dial, a blue ceramic bezel with forty polished teeth, and the new steel bracelet of H-shaped links with its folding clasp.",
+   "Press the bezel's toothed edge to click it, or drag the edge. It only turns counterclockwise.",
+   "The solid case back has a raised globe.",
+   "At night the markers and the hour hand glow green, and the minute hand and the bezel's dot glow blue."
   ]
  },
  {
@@ -1102,67 +1110,67 @@
   "date": "2026-12-22",
   "title": "The Breitling Navitimer, rebuilt with real depth",
   "notes": [
-   "The first 3D watch on the site looked flat beside the newer ones, so its dial, hands, case and bracelet are new. The sub-dials are sunk on two levels, the hour bars and the winged logo stand up and cast shadows, and the slide rule ring climbs outward from a gap round the dial.",
-   "The inner scale is now white on the blue, as on the real pale-ringed Navitimers, so there is far less cream. The figures follow the shapes in Breitling's own picture.",
+   "The first 3D watch on the site looked flat beside the newer ones, so its dial, hands, case and bracelet are new. The subdials are sunk on two levels, the hour bars and the winged logo stand up and cast shadows, and the slide rule ring climbs outward from a gap around the dial.",
+   "The inner scale is now white on the blue, as on the real pale-ringed Navitimers, so there's far less cream.",
    "The bezel is a polished ring with 56 satin notches instead of round beads. The lugs have their broad polished bevel, the crown its raised script B, and the bracelet long curved links laid like bricks.",
-   "The clasp is the real one: a polished plate with the script B engraved in it, between two brushed bars that meet in the middle.",
-   "The movement behind the glass back, the stopwatch and the green glow at night work as before. Breitling doesn't seem to make this blue and cream pairing in 41 mm steel: the colours are the site's own choice."
+   "The clasp is the real one, a polished plate engraved with the script B between two brushed bars that meet in the middle.",
+   "The movement behind the display caseback, the chronograph and the green lume work as before. Breitling doesn't seem to make this blue and cream pairing in 41mm steel, so the colors are the site's own choice."
   ]
  },
  {
   "id": 111,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Serica 8315-2 Travel Chronometer",
+  "title": "New in 3D: the Serica 8315-2 Travel Chronometer",
   "notes": [
-   "The Serica Travel Chronometer, ref. 8315-2, in full 3D: a dark brown enamel dial, white hands, a brown and ivory ceramic bezel marked in two twelve-hour halves, and Serica's woven steel Expedition bracelet.",
-   "Press or drag the bezel's toothed edge to turn it. The fourth hand, with the orange disc, shows UTC on a 24-hour round; the others show your own time.",
-   "The night view lights the markers and the hour and minute hands, in green. Nothing else on this watch glows.",
-   "It is in the watch list and the random choice."
+   "The Serica Travel Chronometer, ref. 8315-2, has a dark brown enamel dial, white hands, a brown and ivory ceramic bezel marked in two twelve-hour halves, and Serica's woven steel Expedition bracelet.",
+   "The fourth hand, with the orange disc, shows UTC on a 24-hour scale, and the others show your own time.",
+   "Press or drag the bezel's toothed edge to turn it.",
+   "At night the markers and the hour and minute hands glow green, and nothing else does."
   ]
  },
  {
   "id": 108,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Doxa Sub 300 Aquamarine",
+  "title": "New in 3D: the Doxa Sub 300 Aquamarine",
   "notes": [
-   "The Doxa Sub 300 Aquamarine, ref. 821.10.241.10, in full 3D: a turquoise dial under a tall domed crystal, a 42.5 mm steel cushion case, and Doxa's beads-of-rice bracelet. It is the first Doxa here.",
-   "Drag the edge of the bezel to turn it. The minutes are on its inner ring, and the turquoise figures outside them are depths in metres: how deep you may go for that long without a decompression stop.",
-   "Turn it over for the engraved sailing boat, and look at the crown for Doxa's jumping fish. The night view lights the hour markers, the hands and the dot at the date, in green.",
-   "It shows your own time and today's date, and it is in the watch list and the random choice."
+   "The first Doxa here, ref. 821.10.241.10, has a turquoise dial under a tall domed crystal, a 42.5mm steel cushion case and Doxa's beads-of-rice bracelet.",
+   "Drag the edge of the bezel to turn it. The minutes are on its inner ring, and the turquoise figures outside them are depths in meters, showing how deep you may go for that long without a decompression stop.",
+   "A sailing boat is engraved on the back, and Doxa's jumping fish is on the crown. The hour markers, the hands and the dot at the date glow green at night.",
+   "It shows your own time and today's date."
   ]
  },
  {
   "id": 105,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Grand Seiko Snowflake",
+  "title": "New in 3D: the Grand Seiko Snowflake",
   "notes": [
-   "The Grand Seiko SBGA211, the \"Snowflake\", in full 3D, and the first Grand Seiko here: a 41 mm titanium case and bracelet, with mirror-polished planes beside hairline brushing, around the white dial named after wind-blown snow.",
-   "The snow is modelled as relief, not drawn as a picture. Move in close and tilt the watch, and the light picks out its fibres and ledges.",
+   "The Grand Seiko SBGA211, the \"Snowflake\", is the first Grand Seiko here. Its 41mm titanium case and bracelet set mirror-polished planes beside hairline brushing, around the white dial named after wind-blown snow.",
+   "Move in close and tilt the watch, and the light picks out the fibers and ledges in the snow.",
    "The blue seconds hand glides without a tick, as a Spring Drive's does. The small hand near 8 o'clock shows the power reserve.",
-   "Turn it over: behind the glass back, calibre 9R65 is built as real parts. Press the back to spin the rotor.",
-   "Nothing on this watch glows, so it stays dark in the night view."
+   "Caliber 9R65 is behind the display caseback. Press the back to spin the rotor.",
+   "There's no lume, so it stays dark in the night view."
   ]
  },
  {
   "id": 107,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Royal Oak “Jumbo” in yellow gold",
+  "title": "New in 3D: the Royal Oak “Jumbo” in yellow gold",
   "notes": [
-   "The yellow gold Audemars Piguet Royal Oak “Jumbo” Extra-Thin, ref. 16202BA.OO.1240BA.02, in full 3D: case, bezel and bracelet in brushed and polished gold, with the eight bezel screws in white gold.",
+   "The yellow gold Audemars Piguet Royal Oak “Jumbo” Extra-Thin, ref. 16202BA.OO.1240BA.02, has its case, bezel and bracelet in brushed and polished gold, with the eight bezel screws in white gold.",
    "The smoked dial is gold in the middle and darkens to nearly black at the edge, over the same raised “Petite Tapisserie” squares as the steel watch.",
-   "Turn it over to see calibre 7121 through the glass, with a yellow gold rotor to match the case.",
-   "It shows your own time and today's date, and it is in the watch list and the random choice."
+   "The display caseback shows caliber 7121, with a yellow gold rotor to match the case.",
+   "It shows your own time and today's date."
   ]
  },
  {
   "id": 100,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Audemars Piguet Royal Oak “Jumbo” in steel",
+  "title": "New in 3D: the Audemars Piguet Royal Oak “Jumbo” in steel",
   "notes": [
-   "The steel Royal Oak “Jumbo” Extra-Thin, ref. 16202ST.OO.1240ST.02, in full 3D: the eight-sided bezel with its eight white gold screws, brushed faces between mirror-polished bevels, the blue “Petite Tapisserie” dial of small raised squares, and the tapering bracelet with its folding clasp.",
-   "Turn it over: the back is glass, and calibre 7121 is modelled behind it part by part, with a beating balance and a swinging gold rotor.",
-   "The hands follow your own clock and the date at 3 shows today. There is no seconds hand on this watch, and nothing to press: drag to turn it. The night view lights the hands and the hour markers.",
-   "It is in the watch list and the random choice."
+   "The steel Royal Oak “Jumbo” Extra-Thin, ref. 16202ST.OO.1240ST.02, has the eight-sided bezel with its eight white gold screws, brushed faces between mirror-polished bevels, the blue “Petite Tapisserie” dial, and a tapering bracelet with a folding clasp.",
+   "Behind the display caseback, caliber 7121 has a beating balance and a swinging gold rotor.",
+   "The hands follow your own clock and the date at 3 shows today. There's no seconds hand and nothing to press, so just drag to rotate it.",
+   "The hands and the hour markers glow in the night view."
   ]
  },
  {
@@ -1186,55 +1194,55 @@
   "date": "2026-12-22",
   "title": "Every version of the Rolex Datejust 41 in 3D",
   "notes": [
-   "The 3D Datejust 41 now comes in every version Rolex sells: 114 of them. Open Options and choose the metal, a smooth or fluted bezel, the Oyster or Jubilee bracelet, and one of 22 dials.",
-   "Choose something Rolex does not sell together and the watch moves to the nearest version it does sell. The line under the watch gives the reference number.",
+   "The 3D Datejust 41 now comes in all 114 versions Rolex sells. Open Options and choose the metal, a smooth or fluted bezel, the Oyster or Jubilee bracelet, and one of 22 dials.",
+   "Choose something Rolex doesn't sell together and the watch moves to the nearest version it does sell. The line under the watch gives the reference number.",
    "The address keeps your version, so you can send someone a link to it."
   ]
  },
  {
   "id": 85,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Chopard Alpine Eagle 41",
+  "title": "New in 3D: the Chopard Alpine Eagle 41",
   "notes": [
-   "The Chopard Alpine Eagle 41 in Lucent Steel, ref. 298600-3001, in full 3D: a blue dial stamped with rays like an eagle's iris, a round bezel with eight slotted screws in pairs, a compass rose on the crown, and the integrated bracelet with its hidden folding clasp.",
-   "The dial's rays are real relief, so they catch the light as you turn the watch.",
-   "Turn it over and the sapphire back shows the calibre 01.01-C, built part by part, with its bridges, jewels, balance and engraved rotor. Press the back to spin the rotor.",
+   "The Alpine Eagle 41 in Lucent Steel, ref. 298600-3001, has a blue dial stamped with rays like an eagle's iris, a round bezel with eight slotted screws in pairs, a compass rose on the crown, and an integrated bracelet with a hidden folding clasp.",
+   "The dial's rays catch the light as you turn the watch.",
+   "The sapphire display caseback shows caliber 01.01-C, with its bridges, jewels, balance and engraved rotor. Press the back to spin the rotor.",
    "It shows your own time and date, and at night the hands, hour markers and minute squares glow blue-green."
   ]
  },
  {
   "id": 98,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Sinn 556 I",
+  "title": "New in 3D: the Sinn 556 I",
   "notes": [
-   "The Sinn 556 I, ref. 556.010, in full 3D: a gloss black dial with plain white batons and no numerals, 38.5 mm of satin steel, and Sinn's solid H-link bracelet with its folding clasp.",
-   "The back is glass. Turn the watch over to see the automatic movement with its gilt balance, blued screws and Sinn's striped rotor, and press it to give the rotor a push.",
-   "The date at 3 shows today, and the hands follow your own clock at eight beats a second. The night view lights the hour markers and the hour and minute hands, in green.",
-   "It is in the watch list and the random choice."
+   "The Sinn 556 I, ref. 556.010, has a gloss black dial with plain white batons and no numerals, 38.5mm of satin steel, and Sinn's solid H-link bracelet with its folding clasp.",
+   "The automatic movement is on show at the back, with a gilt balance, blued screws and Sinn's striped rotor. Press the display caseback to give the rotor a push.",
+   "The date at 3 shows today, and the hands follow your own clock at eight beats a second.",
+   "The hour markers and the hour and minute hands glow green at night."
   ]
  },
  {
   "id": 97,
   "date": "2026-12-22",
-  "title": "A new 3D watch: the Formex Aria in titanium",
+  "title": "New in 3D: the Formex Aria in titanium",
   "notes": [
-   "The Formex Aria Manufacture Chronometer in Ardesia Grey, ref. 0513.1.5133.100, in full 3D: a slate dial folded along a crease at every hour, rose-gold markers and hands with orange lume, a small seconds at 6, and a titanium case that runs straight into a bracelet of one-piece links.",
-   "Turn it over: the back is glass, and calibre FX01 behind it is built as real parts. The balance beats at its real seven beats a second, and the small rotor swings as you turn the watch.",
-   "The night view lights the bars in the twelve markers and in the hour and minute hands, in green. Nothing else on this watch glows.",
-   "It shows your own time, and it is in the watch list and the random choice."
+   "The Formex Aria Manufacture Chronometer in Ardesia Grey, ref. 0513.1.5133.100, has a slate dial folded along a crease at every hour, rose-gold markers and hands with orange lume, and a small seconds at 6. The titanium case runs straight into a bracelet of one-piece links.",
+   "Look through the display caseback for caliber FX01. The balance beats at its real seven beats a second, and the small rotor swings as you turn the watch.",
+   "At night the bars in the twelve markers and in the hour and minute hands glow green, and nothing else does.",
+   "It shows your own time."
   ]
  },
  {
   "id": 95,
   "date": "2026-12-21",
-  "title": "A new 3D watch: the Sinn 903 Jubiläum in titanium",
+  "title": "New in 3D: the Sinn 903 Jubiläum in titanium",
   "notes": [
-   "The Sinn 903 Ti II Anniversary, ref. 903.100, limited to 500, in full 3D: a blue sunburst dial with three silver counters, a slide-rule scale in two rings, and a titanium case and five-row bracelet, part polished and part satin.",
-   "Press and hold the scalloped bezel to turn the slide rule. The upper pusher starts and stops the stopwatch, and the lower one sets it back to zero.",
-   "Turn it over to see the movement through the glass back: the striped rotor with its 500, the blued column wheel that moves when you press the upper pusher, and the balance beating.",
-   "A Strap list beside the views switches it to the brown cordovan strap that comes in the box. The night view lights the 12, the bars and the two main hands in blue-green.",
-   "The 903 has no date. The bracelet's folding clasp is modelled on a sister Sinn bracelet's, because no picture of this one could be found.",
-   "It was built by Claude Opus 5.6 and is in the watch list and the random choice."
+   "The Sinn 903 Ti II Anniversary, ref. 903.100, is limited to 500. It has a blue sunburst dial with three silver subdials, a slide-rule scale in two rings, and a titanium case and five-row bracelet, part polished and part satin.",
+   "Press and hold the scalloped bezel to turn the slide rule. The upper pusher starts and stops the chronograph, and the lower one resets it.",
+   "The display caseback shows the striped rotor with its 500, the balance beating and the blued column wheel, which moves when you press the upper pusher.",
+   "A Strap list beside the views switches it to the brown cordovan strap that comes in the box. At night the 12, the bars and the two main hands glow blue-green.",
+   "The 903 has no date.",
+   "I couldn't find a picture of this bracelet's folding clasp, so the one here follows a sister Sinn bracelet's."
   ]
  },
  {
@@ -1242,8 +1250,8 @@
   "date": "2026-12-21",
   "title": "Brushed steel on the 3D watches shines like the real thing",
   "notes": [
-   "Brushed steel cases and bracelets now show a soft, stretched reflection of the lights around them, which moves as the watch turns. Before, they looked matt grey.",
-   "The brushing is still visible, and polished edges are still the brighter, sharper ones."
+   "Brushed steel cases and bracelets now show a soft, stretched reflection of the lights around them, which moves as the watch turns. Before, they looked matte gray.",
+   "You can still see the brushing, and polished edges are still the brighter, sharper ones."
   ]
  },
  {
@@ -1251,53 +1259,53 @@
   "date": "2026-12-21",
   "title": "Every 3D watch is now shown in the display-case light",
   "notes": [
-   "The jeweller's light, with many small bright lamps in a dark case, is now how every 3D watch is lit, on the first page, on its own page and in full screen. Fluted bezels, hands, polished edges and diamonds flash as the watch turns.",
-   "The star button and the D key are gone, as there is nothing left to switch. The night view works as before, and older links to the display case still open.",
-   "The earlier, softer light is still there by address: add ?light=classic. A link copied from such a page keeps it."
+   "The jeweler's light, with many small bright lamps in a dark case, now lights every 3D watch, on the first page, on its own page and in full screen. Fluted bezels, hands, polished edges and diamonds flash as the watch turns.",
+   "The star button and the D key are gone, since there's nothing left to switch. The night view works as before, and older links to the display case still open.",
+   "If you want the earlier, softer light, add ?light=classic to the address. A link copied from such a page keeps it."
   ]
  },
  {
   "id": 81,
   "date": "2026-12-21",
-  "title": "A twenty-third 3D watch: the Tudor Royal 40 in steel and gold",
+  "title": "New in 3D: the Tudor Royal 40 in steel and gold",
   "notes": [
-   "The Tudor Royal 40 mm in steel and yellow gold, ref. M2840D1A3-0002, in full 3D: a champagne sunray dial with gold stick markers, the notched solid gold bezel, a gold crown and the integrated five-row bracelet with its two slim gold rows and folding clasp.",
-   "The day at 12 and the date at 3 show today, and the hands follow your own clock at eight beats a second. The bezel is fixed and the crown is screwed down, so there is nothing to press: drag to turn it, and zoom in on the bezel, the crown and the clasp.",
-   "The night view lights the bars in the hour and minute hands and the twelve dots round the dial. Nothing else on this watch glows.",
-   "It is in the watch list and the random choice."
+   "The 40mm Tudor Royal in steel and yellow gold, ref. M2840D1A3-0002, has a champagne sunray dial with gold stick markers, a notched solid gold bezel, a gold crown and an integrated five-row bracelet with two slim gold rows and a folding clasp.",
+   "The day at 12 and the date at 3 show today, and the hands follow your own clock at eight beats a second. The bezel is fixed and the crown is screwed down, so there's nothing to press. Drag to rotate, and zoom in on the bezel, the crown and the clasp.",
+   "At night the bars in the hour and minute hands and the twelve dots around the dial glow.",
+   "Nothing else on it has lume."
   ]
  },
  {
   "id": 89,
   "date": "2026-12-21",
-  "title": "A twenty-second 3D watch: the Rolex Explorer II with the white dial",
+  "title": "New in 3D: the Rolex Explorer II with the white dial",
   "notes": [
-   "The Rolex Explorer II, ref. 226570, in full 3D with the white dial collectors call the Polar: a 42 mm steel case, a fixed 24-hour bezel with its figures cut in and filled black, black-framed markers and hands, and the steel Oyster bracelet with its folding Oysterlock clasp.",
-   "The orange hand goes round once a day and points at the hour on the bezel. All four hands and the date show your own time.",
-   "The lens over the date enlarges it only where you look through it, as on the real watch.",
-   "The night view lights the markers, the hands and the white tip of the orange hand in blue. It is in the watch list and the random choice."
+   "The Rolex Explorer II, ref. 226570, with the white dial known as the Polar. It has a 42mm steel case, a fixed 24-hour bezel with its figures cut in and filled black, black-framed markers and hands, and the steel Oyster bracelet with its folding Oysterlock clasp.",
+   "The orange hand goes around once a day and points at the hour on the bezel. All four hands and the date show your own time.",
+   "The lens over the date enlarges it only where you look through it.",
+   "The markers, the hands and the white tip of the orange hand glow blue in the night view."
   ]
  },
  {
   "id": 91,
   "date": "2026-12-21",
-  "title": "A new 3D watch: the Rolex Datejust 41 with the white dial",
+  "title": "New in 3D: the Rolex Datejust 41 with the white dial",
   "notes": [
-   "The Rolex Datejust 41 in steel, ref. 126300-0005, in full 3D: a gloss white dial with ten applied bar markers, a smooth polished bezel, polished lugs and the Oyster bracelet with its folding clasp.",
-   "The lens over the date enlarges it the way the real one does, and the date changes at midnight.",
+   "The steel Rolex Datejust 41, ref. 126300-0005, has a gloss white dial with ten applied bar markers, a smooth polished bezel, polished lugs and the Oyster bracelet with its folding clasp.",
+   "The lens over the date enlarges it, and the date changes at midnight.",
    "Switch to the night view to see the ten markers and the hour and minute hands glow blue.",
-   "It shows your own time and date. It was built by Claude Opus 5.6 and is in the watch list and the random choice."
+   "It shows your own time and date."
   ]
  },
  {
   "id": 83,
   "date": "2026-12-21",
-  "title": "A twentieth 3D watch: the Glashütte Original SeaQ",
+  "title": "New in 3D: the Glashütte Original SeaQ",
   "notes": [
-   "The Glashütte Original SeaQ in steel, 39.5 mm, ref. 1-39-11-09-61-70, in full 3D: a blue sunray dial whose light moves as you turn the watch, big applied numerals, a blue ceramic bezel and the three-row steel bracelet with its folding clasp.",
-   "Press the bezel's toothed edge to turn it a minute, or drag it round. Like the real one it only turns anticlockwise.",
-   "Turn the watch over to see calibre 39-11 through the sapphire back: the striped three-quarter plate, the swan-neck regulator, the beating balance, and the openwork rotor with its gold-coloured double G, which swings as you tilt the watch.",
-   "In the night view the numerals, bars, hands and the bezel's triangle glow sky blue. It shows your own time and date, and it is in the watch list and the random choice."
+   "The steel 39.5mm SeaQ, ref. 1-39-11-09-61-70, has a blue sunray dial whose light moves as you turn the watch, big applied numerals, a blue ceramic bezel and a three-row steel bracelet with a folding clasp.",
+   "Press the bezel's toothed edge to turn it a minute, or drag it. It only turns counterclockwise.",
+   "The sapphire display caseback shows caliber 39-11, with a striped three-quarter plate, a swan-neck regulator and a beating balance. The openwork rotor has a gold-colored double G and swings as you tilt the watch.",
+   "In the night view the numerals, bars, hands and the bezel's triangle glow sky blue. It shows your own time and date."
   ]
  },
  {
@@ -1305,30 +1313,30 @@
   "date": "2026-12-21",
   "title": "The Tudor Pelagos 39 looks like titanium",
   "notes": [
-   "The case, bezel edge, crown, bracelet, clasp and case back of the 3D Pelagos 39 are now a darker, warmer, matt grey, matched to Tudor's own pictures. Before, they looked like brushed steel.",
-   "The dial, hands and bezel insert are as they were."
+   "The case, bezel edge, crown, bracelet, clasp and case back of the 3D Pelagos 39 are now a darker, warmer, matte gray, like Tudor's own pictures. Before, they looked like brushed steel.",
+   "The dial, hands and bezel insert haven't changed."
   ]
  },
  {
   "id": 82,
   "date": "2026-12-21",
-  "title": "A nineteenth 3D watch: the Tudor Black Bay 58 GMT",
+  "title": "New in 3D: the Tudor Black Bay 58 GMT",
   "notes": [
-   "The Tudor Black Bay 58 GMT in steel, ref. M7939G1A0NRU, in full 3D: the black and burgundy 24-hour bezel people call the \"Coke\", a black dial with cream lettering and gilt markers, snowflake hands, and the riveted steel bracelet with its T-fit clasp.",
-   "Press the bezel's toothed edge to turn it a click, or drag it round; it turns both ways, as the real one does. The extra hand with the small snowflake tip shows Coordinated Universal Time on the 24-hour scale.",
-   "Switch on the night view to see the markers and hands glow mint green. The bezel, the print and the date stay dark, as they do on the watch.",
-   "It is in the watch list and the random choice."
+   "The steel Black Bay 58 GMT, ref. M7939G1A0NRU, has the black and burgundy 24-hour bezel people call the \"Coke\", a black dial with cream lettering and gilt markers, snowflake hands, and the riveted steel bracelet with its T-fit clasp.",
+   "Press the bezel's toothed edge to turn it a click, or drag it, in either direction. The extra hand with the small snowflake tip shows Coordinated Universal Time on the 24-hour scale.",
+   "Switch on the night view to see the markers and hands glow mint green.",
+   "The bezel, the print and the date stay dark."
   ]
  },
  {
   "id": 80,
   "date": "2026-12-21",
-  "title": "An eighteenth 3D watch: the Tudor Ranger 39 with the beige dial",
+  "title": "New in 3D: the Tudor Ranger 39 with the beige dial",
   "notes": [
-   "The Tudor Ranger 39, ref. 79950, in full 3D: the matt beige dial Tudor calls \"Dune white\", black 3, 6, 9 and 12 numerals, arrow-shaped hands with a red tip on the seconds hand, a satin steel case and bezel, a crown with the Tudor rose, and a three-link steel bracelet with its folding clasp.",
-   "There is no date and the bezel is fixed, so drag to turn, zoom in on the dial, the crown, the clasp and the engraved case back, and watch the hands follow your local clock at eight beats a second. The night view lights the hands and the twelve small dots at the hours in green; the numerals and bars are paint and stay dark, as on the real watch.",
+   "The Tudor Ranger 39, ref. 79950, has the matte beige dial Tudor calls \"Dune white\", black 3, 6, 9 and 12 numerals, and arrow-shaped hands with a red tip on the seconds hand. The case and bezel are satin steel, with the Tudor rose on the crown and a three-link steel bracelet with a folding clasp.",
+   "There's no date and the bezel is fixed, so drag to rotate and zoom in on the dial, the crown, the clasp and the engraved case back. The hands follow your local clock at eight beats a second.",
    "A Strap list beside the views switches it to Tudor's green fabric strap, with its sand stripe and red edges, and back.",
-   "It was built by Claude Opus 5.6 and is in the watch list and the random choice."
+   "At night the hands and the twelve small dots at the hours glow green, while the numerals and bars are paint and stay dark."
   ]
  },
  {
@@ -1336,42 +1344,42 @@
   "date": "2026-12-21",
   "title": "A display-case light for the 3D watches",
   "notes": [
-   "Every 3D watch can now be seen the way a jeweller shows it: many small bright lamps in a dark case, so fluted bezels, hands, polished edges and diamonds flash as the watch turns.",
-   "Press the star button beside the moon, or the D key. The ordinary light and the night view are as they were.",
-   "A link copied while it is on opens the watch in the same light."
+   "You can now see every 3D watch the way a jeweler shows it, under many small bright lamps in a dark case. Fluted bezels, hands, polished edges and diamonds flash as the watch turns.",
+   "Press the star button beside the moon, or the D key. The ordinary light and the night view haven't changed.",
+   "A link copied while it's on opens the watch in the same light."
   ]
  },
  {
   "id": 79,
   "date": "2026-12-21",
-  "title": "A seventeenth 3D watch: the Tudor Pelagos 39",
+  "title": "New in 3D: the Tudor Pelagos 39",
   "notes": [
-   "The Tudor Pelagos 39, ref. 25407N, in full 3D: a satin titanium case, a black dial with one red line of print, snowflake hands and a black ceramic bezel.",
-   "Wear it on its titanium bracelet or on the black rubber strap that comes in the box: choose under the dial.",
+   "The Pelagos 39, ref. 25407N, has a satin titanium case, a black dial with one red line of print, snowflake hands and a black ceramic bezel.",
+   "Wear it on its titanium bracelet or on the black rubber strap that comes in the box. Choose under the dial.",
    "Switch to the night view to see the markers, hands and bezel scale glow pale blue-green.",
-   "It shows your own time, and it is in the watch list and the random choice."
+   "It shows your own time."
   ]
  },
  {
   "id": 78,
   "date": "2026-12-21",
-  "title": "A fourteenth 3D watch: the Rolex Datejust 36",
+  "title": "New in 3D: the Rolex Datejust 36",
   "notes": [
-   "The Rolex Datejust 36 in steel and yellow gold, ref. 126233, in full 3D: a champagne sunray dial set with ten diamonds, a fluted gold bezel, a gold crown and the two-tone Jubilee bracelet with its folding clasp.",
-   "The stones are cut as real brilliants, so they flash as you turn the watch, and the lens over the date enlarges it the way the real one does.",
-   "It shows your own time and date. Nothing on this dial glows, so the night view shows a dark watch.",
-   "It is in the watch list and the random choice. The earlier Datejust made by another model stays on the Benchmarks page."
+   "The Datejust 36 in steel and yellow gold, ref. 126233, has a champagne sunray dial set with ten diamonds, a fluted gold bezel, a gold crown and the two-tone Jubilee bracelet with its folding clasp.",
+   "The diamonds flash as you turn the watch, and the lens over the date enlarges it.",
+   "It shows your own time and date. This dial has no lume, so the night view shows a dark watch.",
+   "The earlier Datejust made by another model stays on the Benchmarks page."
   ]
  },
  {
   "id": 77,
   "date": "2026-12-21",
-  "title": "A sixteenth 3D watch: the Rolex Oyster Perpetual 41 (Claude Sonnet 5.6 build)",
+  "title": "New in 3D: the Rolex Oyster Perpetual 41 (Claude Sonnet 5.6 build)",
   "notes": [
-   "The green-dial Rolex Oyster Perpetual 41, reference 124300, can now be turned and zoomed in 3D: the polished domed bezel, the glossy green dial with paired batons at 3, 6 and 9, the engraved inner ring, the three-row Oyster bracelet and the Oysterclasp.",
-   "It has no date and nothing to press: it follows your own clock, with the seconds hand beating eight times a second.",
+   "The green-dial Rolex Oyster Perpetual 41, reference 124300, has a polished domed bezel, a glossy green dial with paired batons at 3, 6 and 9, an engraved inner ring, the three-row Oyster bracelet and the Oysterclasp.",
+   "It has no date and nothing to press. It follows your own clock, with the seconds hand beating eight times a second.",
    "In night view the hour markers and the hour and minute hands glow blue.",
-   "Claude Sonnet 5.6 built it as a model comparison, so it is labelled \"(lower-quality render)\" and stays out of the watch list and the random pick: find it on the Benchmarks page, or open ?dial=meadow-lacquer-baton&full=1."
+   "Claude Sonnet 5.6 built it as a model comparison, so it's labeled \"(lower-quality render)\" and stays out of the watch list and the random pick. Find it on the Benchmarks page, or open ?dial=meadow-lacquer-baton&full=1."
   ]
  },
  {
@@ -1379,7 +1387,7 @@
   "date": "2026-12-21",
   "title": "A Benchmarks page, and one Oyster Perpetual in the list",
   "notes": [
-   "A new Benchmarks page shows the same watch built in 3D by different AI models, side by side: how long each took, how many rounds of fixes it needed, what was left wrong, and the scores once a reviewer has given them. Tap a picture to turn that build in 3D.",
+   "A new Benchmarks page shows the same watch built in 3D by different AI models, side by side. It lists how long each took, how many rounds of fixes it needed, what was left wrong, and the scores once a reviewer has given them. Click a picture to turn that build in 3D.",
    "The builds made to compare models have moved there from the main watch list and the random choice. Links to them still work.",
    "One green Oyster Perpetual 41 stays in the main list, with the model that built it named in its caption."
   ]
@@ -1387,40 +1395,40 @@
  {
   "id": 75,
   "date": "2026-12-21",
-  "title": "A fifteenth 3D watch: the Rolex Oyster Perpetual 41 (Claude Opus 5.6 build)",
+  "title": "New in 3D: the Rolex Oyster Perpetual 41 (Claude Opus 5.6 build)",
   "notes": [
-   "Another build of the Rolex Oyster Perpetual 41, ref. 124300-0005, in full 3D, this one by Claude Opus 5.6, so the builds can be compared side by side: Oystersteel case, green lacquer dial with double batons at 3, 6 and 9, smooth domed polished bezel, the ROLEX engraving round the dial, and a three-piece Oyster bracelet that tapers to a folding Oysterclasp.",
-   "There is no date and no rotating bezel, and the crown is screwed down, so drag to turn, zoom in on the dial, the crown and the clasp, and watch the hands follow your local clock at eight beats a second. The night view lights the hour markers and the hour and minute hands in blue Chromalight; the seconds hand has no lume, as on the real watch.",
-   "It is now the one Oyster Perpetual 41 in the main list and the random choice; the earlier build moved to the Benchmarks page, beside the others, and its link still works. This one opens at ?dial=green-lacquer-paired-batons-opus-5-6&full=1."
+   "Claude Opus 5.6 built this Rolex Oyster Perpetual 41, ref. 124300-0005, so you can compare the builds side by side. It has an Oystersteel case, a green lacquer dial with double batons at 3, 6 and 9, a smooth domed polished bezel, the ROLEX engraving around the dial, and a three-piece Oyster bracelet that tapers to a folding Oysterclasp.",
+   "There's no date and no rotating bezel, and the crown is screwed down, so drag to rotate and zoom in on the dial, the crown and the clasp. The hands follow your local clock at eight beats a second. The hour markers and the hour and minute hands glow in blue Chromalight, and the seconds hand has no lume.",
+   "It's now the one Oyster Perpetual 41 in the main list and the random choice. The earlier build moved to the Benchmarks page, beside the others, and its link still works. This one opens at ?dial=green-lacquer-paired-batons-opus-5-6&full=1."
   ]
  },
  {
   "id": 74,
   "date": "2026-12-20",
-  "title": "Full screen on a phone held sideways: the controls move beside the watch",
+  "title": "In full screen on a sideways phone, the controls sit beside the watch",
   "notes": [
-   "In the 3D watch's full screen on a phone held sideways, the watch list and the buttons no longer lie across the watch. On any screen wider than tall they sit in a panel at the bottom of the left side, and the watch is framed in the rest of the screen, as large as the height allows.",
-   "The panel keeps clear of a notch and the home bar, fits with or without the browser's own bars, and long watch names end in an ellipsis. Held upright, the controls stay in rows under the watch as before."
+   "With a phone held sideways in full screen, the watch list and the buttons no longer lie across the 3D watch. On any screen wider than it is tall they sit in a panel at the bottom of the left side, and the watch fills the rest, as large as the height allows.",
+   "The panel keeps clear of a notch and the home bar, fits with or without the browser's own bars, and shortens long watch names with an ellipsis. Held upright, the controls stay in rows under the watch as before."
   ]
  },
  {
   "id": 69,
   "date": "2026-12-20",
-  "title": "A thirteenth 3D watch: the Rolex Oyster Perpetual 41 (Sonnet build)",
+  "title": "New in 3D: the Rolex Oyster Perpetual 41 (Sonnet build)",
   "notes": [
-   "A second build of the Rolex Oyster Perpetual 41, ref. 124300-0005, in full 3D, this one by Claude Sonnet 5.5, so the two can be compared side by side: Oystersteel case, glossy green lacquer dial with single batons and double batons at 3, 6 and 9, smooth domed polished bezel, the Rolex coronet in relief, an engraved ROLEX rehaut, and a three-link Oyster bracelet with a folding Oysterclasp.",
-   "There is no date and no rotating bezel, and the crown is screwed down, so drag to turn, zoom in on the dial, crown and clasp, and watch the hands follow your local clock at eight beats a second. The night view lights the baton markers and the hour and minute hands in blue Chromalight; the seconds hand has no lume, as on the real watch.",
-   "Because it was built by Claude Sonnet 5.5 rather than Fable or Opus, it is labelled \"(lower-quality render)\" in the watch lists and left out of the random choice; pick it by name or open ?dial=green-lacquer-baton-dial-sonnet&full=1."
+   "A second Rolex Oyster Perpetual 41, ref. 124300-0005, this one built by Claude Sonnet 5.5 so you can compare the two. It has an Oystersteel case, a glossy green lacquer dial with single batons and double batons at 3, 6 and 9, a smooth domed polished bezel, the Rolex coronet in relief, an engraved ROLEX rehaut, and a three-link Oyster bracelet with a folding Oysterclasp.",
+   "There's no date and no rotating bezel, and the crown is screwed down. Drag to rotate, zoom in on the dial, crown and clasp, and watch the hands follow your local clock at eight beats a second. The baton markers and the hour and minute hands have blue Chromalight, but the seconds hand has no lume.",
+   "Because it was built by Claude Sonnet 5.5 rather than Fable or Opus, it's labeled \"(lower-quality render)\" in the watch lists and left out of the random choice. Pick it by name or open ?dial=green-lacquer-baton-dial-sonnet&full=1."
   ]
  },
  {
   "id": 68,
   "date": "2026-12-20",
-  "title": "A twelfth 3D watch: the Rolex Oyster Perpetual 41",
+  "title": "New in 3D: the Rolex Oyster Perpetual 41",
   "notes": [
-   "The masthead can now open a Rolex Oyster Perpetual 41, ref. 124300-0005, in full 3D: Oystersteel case, glossy green lacquer dial (not sunray, as the catalogue specifies) with double batons at 3, 6 and 9, smooth domed polished bezel, and an all-brushed three-row Oyster bracelet with a folding Oysterclasp and raised coronet.",
-   "There is no date, no rotating bezel and the crown is screwed down, so drag to turn, zoom in on the dial and clasp, and follow your local clock at eight beats a second. The night view lights the eleven baton markers and the hour and minute hands in blue-cyan Chromalight; the seconds hand has no lume, as on the real watch.",
-   "Because it was built by Gemini Helium rather than Fable or Opus, it is labelled \"(lower-quality render)\" in the watch lists and left out of the random choice; pick it by name or open ?dial=rolex-oyster-perpetual-41&full=1."
+   "The masthead can now open a Rolex Oyster Perpetual 41, ref. 124300-0005. It has an Oystersteel case, a glossy green lacquer dial (not sunray, as the catalog specifies) with double batons at 3, 6 and 9, a smooth domed polished bezel, and an all-brushed three-row Oyster bracelet with a folding Oysterclasp and raised coronet.",
+   "There's no date or rotating bezel, and the crown is screwed down. Drag to rotate, zoom in on the dial and clasp, and follow your local clock at eight beats a second. The eleven baton markers and the hour and minute hands glow in blue-cyan Chromalight. The seconds hand has no lume.",
+   "Gemini Helium built this one rather than Fable or Opus, so it's labeled \"(lower-quality render)\" in the watch lists and left out of the random choice. Pick it by name or open ?dial=rolex-oyster-perpetual-41&full=1."
   ]
  },
  {
@@ -1428,16 +1436,16 @@
   "date": "2026-12-19",
   "title": "Two 3D watches are marked as lower-quality renders",
   "notes": [
-   "The GMT-Master II 126720VTNR (built by Gemini 4 Neon) and the Datejust 36 (built by Muse Glimmer 1.5, a local model) are rougher than the other nine, which Claude Fable 5.2 built. Their names in the watch lists now end \"(lower-quality render)\", and their captions say which model built them. They are left out of the random choice, so the masthead never opens on one by itself; pick them by name."
+   "The GMT-Master II 126720VTNR (built by Gemini 4 Neon) and the Datejust 36 (built by Muse Glimmer 1.5, a local model) are rougher than the other nine, which Claude Fable 5.2 built. Their names in the watch lists now end \"(lower-quality render)\", and their captions say which model built them. They're left out of the random choice, so the masthead never opens on one, but you can still pick them by name."
   ]
  },
  {
   "id": 66,
   "date": "2026-12-19",
-  "title": "An eleventh 3D watch: the Rolex Datejust 36",
+  "title": "New in 3D: the Rolex Datejust 36",
   "notes": [
-   "The masthead can now open a Rolex Datejust 36, ref. 126233-0017, in full 3D: Oystersteel and yellow gold, a champagne dial with ten diamond hour markers, a fluted gold bezel and a five-row Jubilee bracelet. Drag to turn it, zoom in on the crown or the date, and the Cyclops magnifier over the date window is there too.",
-   "Nothing on it glows: the diamond dial's markers and gold hands do not take lume, so the night view is dark, as on the real watch. The hands follow your clock and the date window shows today's date."
+   "The masthead can now open a Rolex Datejust 36, ref. 126233-0017, in Oystersteel and yellow gold, with a champagne dial with ten diamond hour markers, a fluted gold bezel and a five-row Jubilee bracelet. Zoom in on the crown or the date, where the Cyclops magnifier is in place too.",
+   "The diamond markers and gold hands have no lume, so the night view is dark. The hands follow your clock and the date window shows today's date."
   ]
  },
  {
@@ -1445,8 +1453,8 @@
   "date": "2026-12-19",
   "title": "Which brands use 904L steel",
   "notes": [
-   "Brands that make cases in 904L steel, which resists corrosion and takes a bright polish, now have a 904L steel tag in the list and a solid pale centre on their dot on the map. Brands with a high-grade steel of their own, such as Grand Seiko's Ever-Brilliant Steel, have a High-grade steel tag and a dark centre on their dot.",
-   "Each of them has a line saying which steel and on which models, on its row, in the map's pop-up and under the map. The Fine steel filter shows just these brands."
+   "Brands that make cases in 904L steel, which resists corrosion and takes a bright polish, now have a 904L steel tag in the list and a solid pale center on their dot on the map. Brands with a high-grade steel of their own, such as Grand Seiko's Ever-Brilliant Steel, have a High-grade steel tag and a dark center on their dot.",
+   "Each one has a line saying which steel and on which models, on its row, in the map's pop-up and under the map. The Fine steel filter shows just these brands."
   ]
  },
  {
@@ -1454,8 +1462,8 @@
   "date": "2026-12-18",
   "title": "A microbrand tier list, weighed lightly",
   "notes": [
-   "We checked the microbrand ratings against The Watch Bros' 2026 microbrand tier list. Its host says he puts design ahead of specs, so we counted it as half a voice: it can't move a rating on its own, and design praise never moves Value or Cred.",
-   "No rating moved and no badge changed. Zelos, Nodus, Trafford and Christopher Ward have a new line in their notes saying where the list disagreed with us and why the rating stays."
+   "I checked the microbrand ratings against The Watch Bros' 2026 microbrand tier list. Its host says he puts design ahead of specs, so I counted it as half a voice. It can't move a rating on its own, and design praise never moves Value or Cred.",
+   "No rating moved and no badge changed. Zelos, Nodus, Trafford and Christopher Ward have a new line in their notes saying where the list disagreed with me and why the rating stays."
   ]
  },
  {
@@ -1463,32 +1471,32 @@
   "date": "2026-12-18",
   "title": "Brand ratings weighed against outside opinion",
   "notes": [
-   "We checked the brand ratings against well-known enthusiast tier lists, reviewer rankings and Reddit. Where several of them agree, a rating moves one step; where only one voice disagrees, the brand's note says so in a line starting \"Counterpoint:\" and the rating stays.",
-   "Movements now count towards Value: a brand gains or loses at most one point for what its core collections use at their usual price. The rule is under the ratings key.",
-   "Twenty-seven ratings moved a step, and the map moves with them. Up: Casio, Longines and Frederique Constant (credibility), Ulysse Nardin and Bulova (character), Chronoswiss, Farer, Oris, Citizen, Chopard and Girard-Perregaux (value). Down: Omega, Panerai, IWC, Breitling, Montblanc, Movado, Norqain, Seiko, Grand Seiko, Tissot and Swatch (value), Bremont, Christopher Ward, Zenith and Oris (credibility), and Baume & Mercier (character).",
+   "I checked the brand ratings against well-known enthusiast tier lists, reviewer rankings and Reddit. Where several of them agree, a rating moves one point. Where only one voice disagrees, the rating stays and the brand's note says so in a line starting \"Counterpoint:\".",
+   "Movements now count toward Value. A brand gains or loses at most one point for what its core collections use at their usual price. The rule is under the ratings key.",
+   "Twenty-seven ratings moved a point, and the map moves with them. Up: Casio, Longines and Frederique Constant (credibility), Ulysse Nardin and Bulova (character), Chronoswiss, Farer, Oris, Citizen, Chopard and Girard-Perregaux (value). Down: Omega, Panerai, IWC, Breitling, Montblanc, Movado, Norqain, Seiko, Grand Seiko, Tissot and Swatch (value), Bremont, Christopher Ward, Zenith and Oris (credibility), and Baume & Mercier (character).",
    "Girard-Perregaux is now Worth a look. A brand that has a note but isn't recommended now shows it under \"Our take\"."
   ]
  },
  {
   "id": 62,
   "date": "2026-12-17",
-  "title": "A tenth 3D watch: the Jaeger-LeCoultre Master Control Chronometre Date",
+  "title": "New in 3D: the Jaeger-LeCoultre Master Control Chronometre Date",
   "notes": [
-   "The Jaeger-LeCoultre Master Control Chronometre Date (ref. Q4158120) is now a full 3D watch: the 38 mm steel case with no lugs, the blue-grey sunray dial with its applied 12, 6 and 9 and the date at 3, faceted dauphine hands, and the three-row bracelet with its polished prisms down to the hidden butterfly clasp.",
-   "Turn it over for Calibre 899 behind the sapphire back: striped bridges, pink gold lettering, the beating balance and the open-worked pink gold rotor. Click the back to give the rotor a push.",
-   "The real watch has no lume, so in the night view it simply goes dark.",
-   "It joins the other nine in the list under the watch, in the flat dials as \"Blue-grey sunray date\", and among the watches the page may open on."
+   "The Master Control Chronometre Date (ref. Q4158120) has a 38mm steel case with no lugs, a blue-gray sunray dial with applied 12, 6 and 9 and the date at 3, faceted dauphine hands, and a three-row bracelet with polished prisms down to the hidden butterfly clasp.",
+   "Calibre 899 is behind the sapphire display caseback, with striped bridges, pink gold lettering, a beating balance and an openworked pink gold rotor. Click the back to give the rotor a push.",
+   "It has no lume, so in the night view it simply goes dark.",
+   "Find it in the list under the watch, or in the flat dials as \"Blue-grey sunray date\". The page may also open on it."
   ]
  },
  {
   "id": 60,
   "date": "2026-12-17",
-  "title": "A ninth 3D watch: the Rolex GMT-Master II 126720VTNR",
+  "title": "New in 3D: the Rolex GMT-Master II 126720VTNR",
   "notes": [
-   "The left-handed Rolex GMT-Master II ref. 126720VTNR (\"Sprite\") is now a full 3D watch: the 40 mm steel case with its 9 o'clock Triplock crown and crown guards, the 60-notch black-and-green Cerachrom bezel, the glossy black dial with its 9 o'clock date under a Cyclops lens and green 24-hour UTC hand, the solid 132-flute case back, and the Oyster bracelet with polished centre links and Oysterlock clasp.",
-   "Click the bezel to turn it one hour at a time in 24 clicks while the flat crystal and 9 o'clock Cyclops stay fixed.",
+   "This is the left-handed GMT-Master II, ref. 126720VTNR (\"Sprite\"). The 40mm steel case has its Triplock crown and crown guards at 9 o'clock, a 60-notch black-and-green Cerachrom bezel and a solid 132-flute case back. The glossy black dial has its date at 9 o'clock under a Cyclops lens and a green 24-hour UTC hand, and the Oyster bracelet has polished center links and an Oysterlock clasp.",
+   "Click the bezel to turn it one hour at a time in 24 clicks. The flat crystal and 9 o'clock Cyclops stay fixed.",
    "In the night view the applied hour markers and all four hands glow in Chromalight blue while the ceramic bezel stays dark.",
-   "It joins the other eight in the list under the watch, in the flat dials as \"Left-handed green-black GMT\", and among the watches the page may open on."
+   "It's in the list under the watch, in the flat dials as \"Left-handed green-black GMT\", and among the watches the page may open on."
   ]
  },
  {
@@ -1496,42 +1504,42 @@
   "date": "2026-12-12",
   "title": "Works offline, and installs as an app",
   "notes": [
-   "After one visit the guide works without a connection: the picks, the working models, every brand, the search and the 3D watch are all kept, along with the photos you have already seen.",
-   "It can be installed from the browser's menu (Install, or Add to Home Screen on a phone) and then opens in its own window like an app.",
-   "Updates still arrive at once: whenever there is a connection the page itself always comes fresh, and a page left open during an update keeps working until you reload it."
+   "After one visit the guide works without a connection. That covers the picks, the working models, every brand, the search and the 3D watch, along with the photos you've already seen.",
+   "You can install it from the browser's menu (Install, or Add to Home Screen on a phone), and it then opens in its own window like an app.",
+   "Updates still arrive at once whenever you have a connection. A page left open during an update keeps working until you reload it."
   ]
  },
  {
   "id": 55,
   "date": "2026-12-12",
-  "title": "A lighter page: picks and brands in pages, each part drawn as you reach it",
+  "title": "A lighter page, with picks and brands split into pages",
   "notes": [
-   "The guide now draws each part of the page as you scroll near it, rather than all at once on arrival, so it opens faster and asks less of older phones.",
-   "Picks show twelve at a time and Every brand twenty-four, with page numbers, Previous and Next, and a Show more button that adds the next page below. The page you are on and the filters you chose are in the address (for example #index?page=3), so a link opens on the same page and Back and Forward step through them.",
-   "Search and the section list still reach everything: choosing a pick, brand or model line on a later page opens that page and scrolls to it."
+   "The guide now loads each part of the page as you scroll near it, so it opens faster and asks less of older phones.",
+   "Picks show twelve at a time and Every brand twenty-four, with page numbers, Previous and Next, and a Show more button that adds the next page below. The page you're on and the filters you chose are in the address (for example #index?page=3), so a link opens on the same page and Back and Forward step through them.",
+   "Search and the section list still reach everything. Choose a pick, brand or model line on a later page and it opens that page and scrolls to it."
   ]
  },
  {
   "id": 53,
   "date": "2026-12-11",
-  "title": "An eighth 3D watch: the Farer Resolute III",
+  "title": "New in 3D: the Farer Resolute III",
   "notes": [
-   "The Farer Resolute III, the 39 mm white-dial watch with twelve black numerals standing on blocks of ice-blue lume, is now a full 3D watch: the polished case with its brushed lugs and box crystal, the bronze-capped crown, the orange seconds hand with Farer's A at its tip, and the petrol leather strap with its steel buckle.",
-   "Turn it over to see the movement through the back. Press the back to push the rotor round and uncover the balance.",
-   "A Strap list beside the views switches it to black leather, grey suede or brown suede.",
-   "In the night view each numeral glows as an ice-blue outline round its black face, as the real ones do.",
-   "It joins the other seven in the list under the watch, in the flat dials as \"Stacked lume numerals\", and among the watches the page may open on."
+   "The 39mm Farer Resolute III has a white dial with twelve black numerals standing on blocks of ice-blue lume. The polished case has brushed lugs, a box crystal and a bronze-capped crown, the orange seconds hand has Farer's A at its tip, and the petrol leather strap has a steel buckle.",
+   "You can see the movement through the back. Press it to push the rotor around and uncover the balance.",
+   "A Strap list beside the views switches it to black leather, gray suede or brown suede.",
+   "In the night view each numeral glows as an ice-blue outline around its black face.",
+   "It's in the list under the watch, in the flat dials as \"Stacked lume numerals\", and among the watches the page may open on."
   ]
  },
  {
   "id": 52,
   "date": "2026-12-11",
-  "title": "A seventh 3D watch: the Farer Pembroke III",
+  "title": "New in 3D: the Farer Pembroke III",
   "notes": [
-   "The Farer Pembroke III, the 40 mm field watch with a fully lumed ivory dial and a pointer date, is now a full 3D watch: the steel case with its knurled bezel and bronze-capped crown, the engraved back, the navy sailcloth strap and its buckle. The red A on the outer ring points to today's date.",
-   "A Strap list beside the views switches it to Farer's tan leather strap and back.",
-   "In the night view the whole dial glows green, as the real one does, with the hands brighter and the seconds disc blue-white.",
-   "It joins the other six in the list under the watch, in the flat dials as \"Ivory pointer date\", and among the watches the page may open on."
+   "The Farer Pembroke III is a 40mm field watch with a fully lumed ivory dial and a pointer date. The steel case has a knurled bezel, a bronze-capped crown and an engraved back, on a navy sailcloth strap with a buckle. The red A on the outer ring points to today's date.",
+   "Farer's tan leather strap is in a Strap list beside the views, so you can switch back and forth.",
+   "In the night view the whole dial glows green, with the hands brighter and the seconds disc blue-white.",
+   "The list under the watch has it, and so do the flat dials, as \"Ivory pointer date\". The page may open on it too."
   ]
  },
  {
@@ -1539,8 +1547,8 @@
   "date": "2026-12-11",
   "title": "Night view: the 3D watches in the dark, their lume glowing",
   "notes": [
-   "A moon button beside the zoom buttons, or the N key, turns the room dark in about a second: a faint cool moonlight shows the edge of the case, and the lume on the hands and markers glows in its real colour, with a soft halo. Press it again, or the sun that replaces it, for day.",
-   "Each watch glows as the real one does: the Rolexes in Chromalight blue, the Navitimer and the Black Bay Chrono green. The Portugieser has no lume, so at night it simply goes dark.",
+   "A moon button beside the zoom buttons, or the N key, turns the room dark in about a second. Faint, cool moonlight shows the edge of the case, and the lume on the hands and markers glows in its real color, with a soft halo. Press it again, or the sun that replaces it, for day.",
+   "The Rolexes glow in Chromalight blue, the Navitimer and the Black Bay Chrono green. The Portugieser has no lume, so at night it simply goes dark.",
    "It works on the page and in full screen, and the page address remembers it, so a link opens the watch at night."
   ]
  },
@@ -1549,7 +1557,7 @@
   "date": "2026-12-11",
   "title": "Flat dials show only the six 3D watches, by their real names",
   "notes": [
-   "The Flat dials list now holds only the six watches built in full 3D: the Breitling Navitimer, Rolex GMT-Master II, Rolex Explorer, Tudor Black Bay Chrono Flamingo Blue, IWC Portugieser Chronograph and Rolex Yacht-Master 40, under those names. Randomize and the face shown on arrival pick from the same six.",
+   "The Flat dials list now holds only the six watches built in full 3D: the Breitling Navitimer, Rolex GMT-Master II, Rolex Explorer, Tudor Black Bay Chrono Flamingo Blue, IWC Portugieser Chronograph and Rolex Yacht-Master 40. Randomize and the face shown on arrival pick from the same six.",
    "An old link to one of the other faces now opens a random one of the six."
   ]
  },
@@ -1558,7 +1566,7 @@
   "date": "2026-12-10",
   "title": "The 3D Portugieser on its own blue strap, or the brown one",
   "notes": [
-   "The IWC Portugieser Chronograph now shows on the strap IWC sells it on: navy blue alligator with IWC's steel folding clasp, with its engraved medallion.",
+   "The IWC Portugieser Chronograph is now on the strap IWC sells it on, navy blue alligator with IWC's steel folding clasp and its engraved medallion.",
    "A Strap list beside the views switches it to the brown alligator strap with a pin buckle and back, on the page and in full screen. The page address remembers the choice."
   ]
  },
@@ -1567,10 +1575,10 @@
   "date": "2026-12-10",
   "title": "Flat dials show the 3D watches' own dials",
   "notes": [
-   "The six faces that have a full 3D watch (the Slide-rule chronograph, Two-tone GMT, Expedition 3-6-9, Turquoise chronograph, Silver Portugieser and Slate dial, platinum bezel) now show that watch's own dial in the flat view: the same markers, print, bezel and hands as the 3D watch, seen straight on and sharp on any screen.",
+   "The six faces that have a full 3D watch (the Slide-rule chronograph, Two-tone GMT, Expedition 3-6-9, Turquoise chronograph, Silver Portugieser and Slate dial, platinum bezel) now show that watch's own dial in the flat view. You get the same markers, print, bezel and hands, seen straight on and sharp on any screen.",
    "The hands keep the time as before. The other faces are unchanged.",
-   "These dials appear at once: a picture of each watch's dial shows while its model loads, then gives way to it with hardly a change.",
-   "The light on those dials drifts very slowly, as if the watch were tilted a little in a still room: the shine creeps along the bezel and the hands over a minute or so. With reduced motion it stays still."
+   "These dials appear at once, as a picture that gives way to the live dial with hardly a change.",
+   "The light on those dials drifts very slowly, as if the watch were tilted a little in a still room, and the shine creeps along the bezel and the hands over a minute or so. With reduced motion it stays still."
   ]
  },
  {
@@ -1578,7 +1586,7 @@
   "date": "2026-12-10",
   "title": "The 3D watch turns smoothly, as if on a balanced stand",
   "notes": [
-   "The watch no longer wobbles or slows down. It now turns evenly, as if floating in a perfectly balanced display: it spins steadily on a tilted axis while that axis slowly turns too, so it never repeats exactly and in a few minutes shows every side, from the dial and the crown to the case back, the lugs, the bracelet and the clasp, from above and from below.",
+   "The watch no longer wobbles or slows down. It spins steadily on a tilted axis while that axis slowly turns too, so it never repeats exactly. In a few minutes you'll see every side, from the dial and the crown to the case back, the lugs, the bracelet and the clasp, from above and from below.",
    "Dragging, zooming, pausing and the views work as before, and after you let go it carries on from where you left it."
   ]
  },
@@ -1587,7 +1595,7 @@
   "date": "2026-12-10",
   "title": "The 3D watch turns over as if in your hand",
   "notes": [
-   "The watch now opens seen from above and to the right, as if you were holding it, and turns over slowly by itself: it rolls from the dial past the crown to the case back and round again, lingering on the dial and the back, while it tips slowly up and down so the lugs, the bracelet and the clasp come into view too.",
+   "The watch now opens seen from above and to the right, as if you were holding it, and slowly turns over. It rolls from the dial past the crown to the case back and around again, lingering on the dial and the back, while it tips slowly up and down so the lugs, the bracelet and the clasp come into view too.",
    "Dragging, zooming, pausing and the views work as before."
   ]
  },
@@ -1596,10 +1604,10 @@
   "date": "2026-12-10",
   "title": "The page opens on a 3D watch",
   "notes": [
-   "The masthead now opens on a 3D watch, a different one at random on each visit, and it turns slowly by itself from the start. Drag it, zoom it, or pause the turn with the button under it.",
+   "The masthead now opens on a 3D watch, a different one at random on each visit, turning slowly from the start. Drag it, zoom it, or pause the turn with the button under it.",
    "A list under the watch switches to another 3D watch. Flat dials, beside it, shows the flat watch faces as before, and 3D watch brings the watch back.",
-   "The full-screen button beside the zoom buttons, or the F key, fills the screen with the watch to see it big and in detail. Esc leaves and puts it back as it was.",
-   "Only the watch shown is downloaded. Without WebGL, or with an address that names a flat face, the page shows the flat face as before."
+   "The full-screen button beside the zoom buttons, or the F key, fills the screen with the watch so you can see it big and in detail. Esc leaves and puts it back as it was.",
+   "You only download the watch you're looking at. Without WebGL, or with an address that names a flat face, the page shows the flat face as before."
   ]
  },
  {
@@ -1607,11 +1615,11 @@
   "date": "2026-11-25",
   "title": "See the whole watch in 3D",
   "notes": [
-   "A Full watch button under the watch face swaps it for the whole watch in 3D: case, bracelet, clasp and case back. The watch is the Slide-rule chronograph, so the face changes to that one first.",
-   "Drag the watch to turn it, pinch to zoom on a phone, or choose a view from the list: three-quarter, front, side, case back, clasp or bracelet.",
-   "Press the upper pusher to start and stop the stopwatch and the lower one to reset it.",
-   "Only a small script for the button loads with the page. The 3D watch itself, about 2.3 MB, loads the first time you press the button, so if you never do you never download it. Press the button again, or choose another face, to go back.",
-   "The address bar now names the watch face and the 3D view you are looking at, so you can copy the address to share that exact one."
+   "A Full watch button under the watch face swaps it for the whole watch in 3D, with case, bracelet, clasp and case back. The watch is the Slide-rule chronograph, so the face changes to that one first.",
+   "Drag to rotate, pinch to zoom on a phone, or choose a view from the list: three-quarter, front, side, case back, clasp or bracelet.",
+   "The upper pusher starts and stops the chronograph, and the lower one resets it.",
+   "The 3D watch is about 2.3 MB and only downloads the first time you press the button. Press the button again, or choose another face, to go back.",
+   "The address bar now names the watch face and the 3D view you're looking at, so you can copy the address to share that exact one."
   ]
  },
  {
@@ -1619,11 +1627,11 @@
   "date": "2026-11-25",
   "title": "Search the whole guide from the floating bar",
   "notes": [
-   "The bar now has one search box, there from the first screen. It looks through the sections, the guide's headings, the picks, the working models, every brand with its standout watch and main models, and lists what it finds as you type.",
+   "The bar now has one search box, there from the first screen. It covers the sections, the guide's headings, the picks, the working models and every brand with its standout watch and main models, and lists what it finds as you type.",
    "Close is good enough: \"navitmer\", \"blk bay\" and \"speedmastr\" all find the watch.",
-   "Click a result to go there. It works for a brand the filters were hiding, and for one model under a brand's Main models.",
+   "Click a result to go there. It works even for a brand the filters were hiding, and for one model under a brand's Main models.",
    "On a keyboard, press / to search, the arrow keys to move through the results, Enter to go and Escape to clear.",
-   "On a phone the bar has a layout of its own: a search field that opens over the whole screen, and a Sections button that brings the sections and the brand filters up from the bottom."
+   "On a phone, the search field opens over the whole screen, and a Sections button brings the sections and the brand filters up from the bottom."
   ]
  },
  {
@@ -1631,7 +1639,7 @@
   "date": "2026-11-25",
   "title": "Put the watch face on a bracelet, a strap or a wrist",
   "notes": [
-   "Under the watch face, choose a metal bracelet, a brown or black leather strap or a rubber strap. It works with every face, and a bracelet matches the colour of the case.",
+   "Under the watch face, choose a metal bracelet, a brown or black leather strap or a rubber strap. It works with every face, and a bracelet matches the color of the case.",
    "On a wrist shows the watch being worn. Your choice is remembered."
   ]
  },
@@ -1640,9 +1648,9 @@
   "date": "2026-11-25",
   "title": "A floating bar to move around the page",
   "notes": [
-   "A bar down the left edge lists the sections and stays on screen. The section you are reading lists what is inside it, down to each pick and each brand, and that list scrolls on its own.",
+   "A bar down the left edge lists the sections and stays on screen. The section you're reading lists what's inside it, down to each pick and each brand, and that list scrolls on its own.",
    "Once you scroll past the first screen, the bar also has search and filters for the brand list.",
-   "On a phone it is a bar along the bottom: tap Sections or Search and filter to open it."
+   "On a phone it's a bar along the bottom. Tap Sections or Search and filter to open it."
   ]
  },
  {
@@ -1661,7 +1669,7 @@
   "title": "Three combined scores on every brand",
   "notes": [
    "Each brand's row, and its panel under the map, now shows a score out of ten for cost and desirability, cost and value, and value and desirability.",
-   "The list can be sorted by any of the three."
+   "You can sort the list by any of the three."
   ]
  },
  {
@@ -1669,7 +1677,7 @@
   "date": "2026-11-25",
   "title": "Sharper brand photos",
   "notes": [
-   "180 of the 340 brand photos in the index were remade at higher resolution, so they stay sharp at the new larger size.",
+   "180 of the 340 brand photos in the index are now higher resolution, so they stay sharp at the new larger size.",
    "The rest are still the small originals and look soft on big screens."
   ]
  },
@@ -1679,8 +1687,8 @@
   "title": "Bigger watch photos in the brand index",
   "notes": [
    "The photo on each brand's row and the photos under Main models are much larger on every screen, so you can see what a watch looks like without opening it.",
-   "On a large 4K monitor they are at least three inches across.",
-   "290 of the 316 model photos were remade at higher resolution so they stay sharp at the new size."
+   "On a large 4K monitor they're at least three inches across.",
+   "290 of the 316 model photos are now higher resolution, so they stay sharp at the new size."
   ]
  },
  {
@@ -1688,9 +1696,9 @@
   "date": "2026-11-25",
   "title": "Twelve new watch faces, under a light from overhead",
   "notes": [
-   "Twelve new faces after watches in the picks, among them the Farer Resolute with ice-blue lume under its black numerals, the Tudor Black Bay GMT and Chrono, and the Trafford Crossroads.",
+   "The new faces are after watches in the picks, among them the Farer Resolute with ice-blue lume under its black numerals, the Tudor Black Bay GMT and Chrono, and the Trafford Crossroads.",
    "The newest faces now come first in the menu under the dial.",
-   "The light on the face now comes from far overhead and is wider than the watch, so the whole face brightens and dims as you move."
+   "The light now comes from far overhead and is wider than the watch, so the whole face brightens and dims as you move."
   ]
  },
  {
@@ -1698,7 +1706,7 @@
   "date": "2026-11-24",
   "title": "Click a photo for the full details",
   "notes": [
-   "Click the photo on a pick and a window opens with the photo larger, the price, every spec, why we picked it and where to buy.",
+   "Click the photo on a pick for a window with a larger photo, the price, every spec, why I picked it and where to buy.",
    "Click a thumbnail under Main models for that model's type, sizes, movement, price and description."
   ]
  },
@@ -1718,7 +1726,7 @@
   "id": 18,
   "date": "2026-11-24",
   "title": "What's new: release notes behind the bell",
-  "notes": ["The bell beside the watch face opens these notes. It shows a red dot when there is something you haven't read."]
+  "notes": ["The bell beside the watch face opens these notes. It shows a red dot when there's something you haven't read."]
  },
  {
   "id": 15,
@@ -1726,7 +1734,7 @@
   "title": "Microbrands, hand-wound picks, and photos of the main models",
   "notes": [
    "23 microbrands join the brand index, with their main models.",
-   "Seven hand-wound picks, each with its photo.",
+   "There are seven hand-wound picks, each with its photo.",
    "Two new filters above the picks: microbrands and hand-wound.",
    "Main models now shows a photo for 316 of its 384 model lines."
   ]
@@ -1743,7 +1751,7 @@
   "id": 12,
   "date": "2026-11-22",
   "title": "Six more travel watches, and a second time zone filter",
-  "notes": ["Six picks that show a second time zone, chosen around the Black Bay GMT.","A new filter above the picks shows only the travel watches."]
+  "notes": ["All six picks show a second time zone, chosen around the Black Bay GMT.","A new filter above the picks shows only the travel watches."]
  },
  {"id":11,"date":"2026-11-22","title":"New pick: the Tudor Black Bay GMT with the opaline dial"},
  {"id":10,"date":"2026-11-21","title":"Sinn cards corrected: the clasp has six positions, not six steps"},
@@ -1760,10 +1768,10 @@
   "id": 5,
   "date": "2026-11-19",
   "title": "Six more chronographs, and working models to try",
-  "notes": ["How to use each chronograph function, with models you can operate on the page."]
+  "notes": ["Learn how to use each chronograph function, with models you can operate on the page."]
  },
  {"id":4,"date":"2026-11-19","title":"Photos for the 14 picks of 41mm and up"},
  {"id":3,"date":"2026-11-19","title":"Picks for larger wrists","notes":["Watches from 41 to 43mm, and advice on choosing a size."]},
- {"id":2,"date":"2026-11-17","title":"Phone layout: the dial is full width and centred"},
+ {"id":2,"date":"2026-11-17","title":"Phone layout: the dial is full width and centered"},
  {"id":1,"date":"2026-11-17","title":"The dial's lamp follows the tilt of your phone"}
 ]

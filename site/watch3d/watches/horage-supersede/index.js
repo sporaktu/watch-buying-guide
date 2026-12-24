@@ -31,8 +31,8 @@ import { bezelTurn } from './ring.js';
 export const about = {
   id: 'horage-supersede',
   name: 'Horage Supersede Date',
-  label: '3D model of a Horage Supersede Date in steel on its integrated bracelet: a sunray blue dial with an orange seconds hand and a large date at 3, a rotating bezel with two rows of polished teeth, and hands showing the current time',
-  hint: 'Drag to turn the watch. Press the bezel\'s teeth to turn it a minute. Turn the watch over and press the back to swing the rotor.',
+  label: '3D model of a Horage Supersede Date in steel on its integrated bracelet, with a sunray blue dial, an orange seconds hand, a large date at 3, a rotating bezel with two rows of polished teeth, and hands showing the current time',
+  hint: 'Drag to rotate. Click the bezel\'s teeth to turn it one minute. Flip the watch over and click the caseback to spin the rotor.',
   caption: 'Horage Supersede Date, in 3D',
 };
 

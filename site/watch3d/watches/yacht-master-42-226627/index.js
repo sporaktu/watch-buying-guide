@@ -8,8 +8,8 @@ import { axes, models } from './models.js';
 export const about = {
   id: 'yacht-master-42-226627',
   name: 'Rolex Yacht-Master 42',
-  label: '3D model of a watch in titanium or in gold, with a raised scale on its bezel. The line under it says which version it shows. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s grip edge to turn it a minute, or drag the edge round.',
+  label: '3D model of a watch in titanium or in gold, with a raised scale on its bezel. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s grip edge to turn it one minute, or drag it around.',
   caption: 'After the Rolex Yacht-Master 42, ref. 226627.',
   options: { axes, models },
 };

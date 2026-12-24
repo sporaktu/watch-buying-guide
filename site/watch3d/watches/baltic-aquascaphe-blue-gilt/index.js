@@ -17,8 +17,8 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'baltic-aquascaphe-blue-gilt',
   name: 'Baltic Aquascaphe Classic Blue Gilt',
-  label: '3D model of a Baltic Aquascaphe Classic Blue Gilt dive watch in steel: a dark blue sunray dial printed in gilt with cream lume, a blue sapphire bezel marked 15, 30 and 45, a domed crystal and a beads-of-rice bracelet, showing the current time. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a minute, or drag it round: it only turns anticlockwise.',
+  label: '3D model of a Baltic Aquascaphe Classic Blue Gilt dive watch in steel, with a dark blue sunray dial, gilt printing, cream lume, a blue sapphire bezel marked 15, 30 and 45, a domed crystal and a beads-of-rice bracelet, showing the current time. Drag to rotate.',
+  hint: 'Drag to rotate. Click the bezel\'s toothed edge to turn it one minute, or drag it around. It only turns counterclockwise.',
   caption: 'After the Baltic Aquascaphe Classic Blue Gilt.',
   views: { side: { dir: [1, 0.06, 0.1], dist: 182, target: [0, 0, -14] } },
 };

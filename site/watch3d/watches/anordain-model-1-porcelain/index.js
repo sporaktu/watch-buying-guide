@@ -8,14 +8,14 @@ import { HANDS } from './hand-shapes.js';
 // glass one: "Those fitted with an SW210 or G101 come with a solid case back" (anordain.com, FAQs).
 const axes = [{ id: 'movement', name: 'Movement', choices: [
   { id: 'g101', name: 'G101, solid back', phrase: 'La Joux-Perret G101 with a solid steel back' },
-  { id: 'a1', name: 'A1, glass back', phrase: "A1, anOrdain's decorated G101, under a glass back" },
+  { id: 'a1', name: 'A1, display back', phrase: 'A1, anOrdain\'s decorated G101, with a display back' },
 ] }];
 const models = [{ ref: 'G101', movement: 'g101', glass: false }, { ref: 'A1', movement: 'a1', glass: true }];
 
 export const about = {
   id: 'anordain-model-1-porcelain',
-  label: '3D model of a polished steel watch with a glossy white porcelain dial, blue calligraphic numerals and blued steel hands, on a black leather strap. The line under it says which movement it has. Drag to turn.',
-  hint: 'Drag to turn. Scroll or pinch to come closer.',
+  label: '3D model of a polished steel watch with a glossy white porcelain dial, blue calligraphic numerals and blued steel hands, on a black leather strap. The caption below names the movement. Drag to rotate.',
+  hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the anOrdain Model 1 Porcelain, 38 mm.',
   options: { axes, models },
 };
