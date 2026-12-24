@@ -87,7 +87,12 @@ None. Nothing on the watch glows, so the night view shows only its outline.
 - **The charcoal dial** has one colour correction for the studio light, which is bluish, and one for the display case, which is not.
 - **Shadows on the dial** are drawn at four tenths of the page's strength. Its one lamp threw a hard dark copy of each hand beside it, where the
   maker's picture shows only a faint shade.
-- **The wall round the dial** is lifted to the even tone it has in the maker's pictures, cream on the rose gold and light grey on the white.
+- **The hobnails** do not mirror the page's room. Each of a point's four faces takes the brightness the same face has on the maker's straight
+  fronts, looked up by the direction it mirrors (`SEEN` in `bezel.js`), so the faces part into light and dark as on the pictures and change as the
+  watch turns. The two versions' pictures agree on that light to 0.997. The darkest faces are kept a little lighter than the maker's, for the
+  site's rule that no polished face goes black.
+- **The wall round the dial** carries rings of tone by radius, read off the same pictures (`WALLS` in `bezel.js`): on the rose gold the dial's own
+  tone up to a fine gold line, then a cream ring; on the white a grey with two dark lines. The silver dial grows slightly warmer towards it.
 - **The balls** on the minute track are a little less glossy than the real ones; a perfect mirror that small showed rings.
 - **Engravings** are drawn into the metal's surface by a picture of their depth, not cut out of the solid.
 
@@ -108,8 +113,8 @@ are only as deep as they can be seen. Tooth counts read off the pictures: barrel
 
 - The wheels' gold is still less deep in its darkest places than in the maker's picture (143, 105, 41 against 112, 70, 27); its middle and light
   tones agree within 14 in red and green. The balance spring shows little more than its outer coil.
-- The hands' facets each keep one tone along their length; on the maker's, light and dark run along them. On the white gold the wall round the dial
-  is brighter from 3 to 6 o'clock than elsewhere, and lacks the maker's fine dark rings.
+- The hands' facets each keep one tone along their length; on the maker's, light and dark run along them. The two dark lines
+  in the white gold's wall are fainter than the maker's (161 against 138).
 - The black strap's folds are quieter than the maker's.
 - The lugs' roots lack the darkest tones of the maker's picture, and the white gold lugs' tops are slightly bright.
 - The assay mark under the upper right lug is only an outline; its device cannot be read in any picture.
@@ -123,9 +128,9 @@ are only as deep as they can be seen. Tooth counts read off the pictures: barrel
 
 ## Measures
 
-3,092 lines in 19 files of code, 283 KB, and these notes. A drawn frame holds 686,026 triangles in 116 draw calls, shadows included, the same in both versions (budget
+3,163 lines in 19 files of code, 290 KB, and these notes. A drawn frame holds 686,026 triangles in 116 draw calls, shadows included, the same in both versions (budget
 850,000 and 300). The parts themselves: case 38,492, crown 24,416, bezel 38,320, back 12,000, dial 14,552, hands 2,988, strap 101,160, buckle
-5,344, movement 138,318. Textures: 14, the largest the dial's at 4,096 pixels (123 a millimetre); phones get 2,048. The leather takes 1.5 seconds
+5,344, movement 138,318. Textures: 16, the largest the dial's at 4,096 pixels (123 a millimetre); phones get 2,048. The leather takes 1.5 seconds
 to paint and the dial 0.04, and the watch shows after about 3 seconds.
 
 ## Checks run on the finished watch
@@ -139,9 +144,13 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
   PHILIPPE 0.05 mm (4 per cent) shorter.
 - The movement's tones against the maker's two pictures of it: the bridges' and plate's greys within 15 from the darkest tenth to the lightest; the
   gold as said under Known faults.
+- The bezel against the maker's straight fronts, both versions: two rows on each, 144 points a ring on each (no drift all the way round), 0.82 mm
+  from point to point, which is 0.36 of the bezel's width. The faces' brightness runs over 199 levels on the rose and 205 on the white (the maker's
+  232 and 237; before the first review 161 and 180). The pale ring from its line to the rail: rose 0.74 mm, 2.3 per cent of the dial, against
+  0.76 and 2.4; white 0.67 and 2.1 against 0.70 and 2.2.
 - Hands against the clock, eight steps a second counted on screen, three changes to white gold and back with nothing left in memory, and the
   balance swinging 270 degrees each way, eight passes a second.
-- Polished parts in all six views, both lights: none goes black.
+- Polished parts in all six views, both lights: none goes black; in the front view 4 of 1,350 small patches, all of hobnails, lie under the check's floor.
 - Skin depth, both versions, at wrists of 160, 193 and 215 mm and, on the smaller arm, of 125, 150 and 200: the back lies 0.25 mm in (limit
   0.29), the buckle 0.01, the strap not at all. Lying in either hand, dial up or turned over, it goes 0.01 mm in at most.
 - Looked at in the hand, dial up and turned over, both versions and both arms: the movement keeps its stripes and gold, nothing black or glowing.
