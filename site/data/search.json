@@ -75,7 +75,7 @@
 ["Oris Big Crown ProPilot X Calibre 115, skeleton dial","Hand-wound · 44mm · 10-day reserve · 65+ hour reserve · 41mm and up · Display back","oris-propilot-x-calibre-115"],
 ["Tutima Patria Small Second, Admiral Blue dial (6610-01)","Hand-wound · 43mm · In-house · 65+ hour reserve · 41mm and up · Display back","tutima-patria-admiral-blue"]
 ],
-"lab": {"sliderule":[],"tachymeter":[],"telemeter":[],"stopwatch":["Chronograph","Flyback"],"gmt":["GMT (second time zone)"],"bezel":["Timing bezel","Dive bezel","Inner rotating bezel","Countdown bezel"]},
+"lab": {"date":["Pointer date","Ring date"],"bezel":["Rotating bezel with a marker","Dive bezel","Inner rotating bezel","Countdown bezel","Compass bezel"],"stopwatch":["Flyback"],"seconds":[],"gmt":["GMT (second time zone)","GMT, caller type","12-hour bezel (second time zone)","Jumping local hour hand"],"daydate":[],"tachymeter":[],"reserve":["Power reserve indicator"],"moon":[],"calendar":[],"sliderule":[],"telemeter":[],"worldtime":[],"alarm":[]},
 "brands": [
 ["Casio and G-Shock","Japan · GW-M5610U",1],
 ["Citizen","Japan · Promaster Diver",1],

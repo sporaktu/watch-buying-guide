@@ -1,0 +1,35 @@
+{
+ "_": "Which 3D watches have which complication, for the links on the Common complications page (tools/embeds.mjs). A key is a working model (site/js/data/labs.js), with -<kind> for one of its kinds, as in the demo addresses in site/data/picks.json, which give the picks. kinds: what to say after the name.",
+ "kinds": {
+  "date-pointer": "pointer",
+  "date-ring": "ring",
+  "bezel-countdown": "countdown",
+  "bezel-marker": "marker",
+  "bezel-compass": "compass",
+  "stopwatch-flyback": "flyback",
+  "gmt-caller": "caller",
+  "gmt-local": "jumping hour hand only",
+  "gmt-hours": "12-hour bezel",
+  "calendar": "complete",
+  "alarm-digital": "digital",
+  "worldtime-digital": "digital"
+ },
+ "watches": {
+  "date": ["navitimer", "gmt-master-ii", "black-bay-chrono", "yacht-master", "yacht-master-37-268622", "yacht-master-42-226627", "jlc-master-control-chronometre-date", "datejust-36-126233", "glashutte-original-seaq", "black-bay-58-gmt", "datejust-41-126300", "explorer-ii-226570", "tudor-royal-36", "sinn-556-i", "alpine-eagle-41", "vc-overseas-4520v", "royal-oak-jumbo", "royal-oak-jumbo-gold", "grand-seiko-snowflake", "doxa-sub-300-aquamarine", "hydroconquest-2026", "aqua-terra-41", "ug-polerouter", "horage-supersede", "gs-lake-suwa", "black-bay-pro-opaline", "oris-propilot-x-kermit", "portugieser-automatic-42", "formex-essence-39-white", "citizen-tsuyosa", "tissot-prx-40-quartz", "brew-metric"],
+  "date-pointer": ["farer-pembroke-iii", "oris-pointer-date-473", "jlc-master-control-chronograph-calendar"],
+  "daydate": ["tudor-royal-gold", "sinn-104", "damasko-dk36-2", "seiko-5-srpd"],
+  "seconds": ["formex-aria", "oris-pointer-date-473", "portugieser-automatic-42", "octo-finissimo", "nomos-ludwig-38-enamel", "oris-propilot-x-115", "stowa-marine-41", "patek-6119"],
+  "bezel": ["yacht-master", "yacht-master-37-268622", "yacht-master-42-226627", "glashutte-original-seaq", "pelagos-39", "doxa-sub-300-aquamarine", "hydroconquest-2026", "seamaster-007", "horage-supersede", "baltic-aquascaphe-blue-gilt", "seiko-5-srpd"],
+  "bezel-countdown": ["sinn-104"],
+  "stopwatch": ["navitimer", "black-bay-chrono", "portugieser-chrono", "sinn-903-jubilaeum", "jlc-master-control-chronograph-calendar", "studio-underd0g-watermel0n", "brew-metric", "patek-5172g"],
+  "tachymeter": ["black-bay-chrono", "studio-underd0g-watermel0n", "patek-5172g"],
+  "gmt": ["gmt-master-ii", "black-bay-58-gmt", "explorer-ii-226570", "black-bay-pro-opaline"],
+  "gmt-caller": ["serica-8315"],
+  "reserve": ["grand-seiko-snowflake", "oris-propilot-x-115", "portugieser-automatic-42"],
+  "sliderule": ["navitimer", "sinn-903-jubilaeum"],
+  "moon": ["jlc-master-control-chronograph-calendar"],
+  "calendar": ["jlc-master-control-chronograph-calendar"],
+  "alarm-digital": ["casio-a1000d", "gshock-gm2110d-navy", "casio-ga2100"],
+  "worldtime-digital": ["casio-ga2100", "gshock-gm2110d-navy"]
+ }
+}

@@ -31,6 +31,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
 import { PAGES, MOVED } from '../site/js/pages.js';   // the site's own list
+import { LAB } from '../site/js/data/labs.js';
 import { SITE_URL, SITE_NAME, REPO_URL } from '../site/js/site.js';   // the one setting for the site's address
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -158,7 +159,7 @@ function loadData() {
       }
     }
   }
-  return { watches, brands, picks: picksData.picks, photosData, tierBands };
+  return { watches, brands, picks: picksData.picks, picksData, photosData, tierBands };
 }
 
 function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type = 'website' }) {
@@ -225,7 +226,7 @@ const CARD_LINES = {
   picks: { title: 'Standout picks', big: 'standout picks', alt: 'Photos of four of the picks: a Formex, a Farer, a Tissot and a Stowa',
     line: "Well-made mechanical watches: what's inside, what they cost, and where to buy each one." },
   lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a slide-rule bezel',
-    line: 'Working models of a slide rule, a tachymeter, a flyback and more. Turn the rings and press the buttons.' },
+    line: 'Working models of the date, the GMT, the chronograph, the moonphase and more. Turn the crowns and press the buttons.' },
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
     line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
 };
@@ -299,6 +300,43 @@ ${ogTags({ title: c.title, description: c.line, url: SITE_URL + to, imageRel: pa
 `;
 }
 
+// The Common complications page: its list of models to jump to, and under each model the picks and 3D watches that have the
+// complication. The picks come from their How to use it entries (picks.json: how, and the demo of each function), the 3D
+// watches from tools/complications.json.
+const LAB_SHOWN = 6;   // links shown under a model before "and 12 more"
+function labLinks(html, { watches, picksData }, file) {
+  const { kinds, watches: has } = JSON.parse(readFileSync(path.join(ROOT, 'tools', 'complications.json'), 'utf8'));
+  const of = (key) => key.split('-')[0];
+  const byId = new Map(watches.map((w) => [w.id, w]));
+  for (const key of [...Object.keys(has), ...Object.keys(kinds)]) if (!LAB.some(([id]) => id === of(key))) throw new Error(`tools/complications.json: ${key} is not a working model`);
+  // [{ href, name, kinds }] for one model, the plain kind first, each watch once
+  const list = (id, rows) => {
+    const seen = new Map();
+    for (const [key, href, name] of rows.filter(([key]) => of(key) === id).sort((a, b) => (a[0] === id ? 0 : 1) - (b[0] === id ? 0 : 1))) {
+      const o = seen.get(href) || seen.set(href, { href, name, kinds: [] }).get(href);
+      if (kinds[key] && !o.kinds.includes(kinds[key])) o.kinds.push(kinds[key]);
+    }
+    return [...seen.values()];
+  };
+  const picks = picksData.picks.flatMap((p) => (picksData.how[p.key] || []).filter(([fn]) => picksData.functions[fn].demo)
+    .map(([fn]) => [picksData.functions[fn].demo, `../picks/?pick=${encodeURIComponent(p.key)}`, `${p.brand} ${p.model}`]));
+  const models = Object.entries(has).flatMap(([key, ids]) => ids.map((id) => {
+    if (!byId.has(id)) throw new Error(`tools/complications.json: ${key} names ${id}, which is not in site/watches.js`);
+    return [key, `../watch/${id}/`, byId.get(id).name];
+  }));
+  const link = (o) => `<li><a href="${esc(o.href)}">${esc(o.name)}</a>${o.kinds.length ? ` <span>${esc(o.kinds.join(', '))}</span>` : ''}</li>`;
+  const block = (title, all) => {
+    if (!all.length) return '';
+    const over = all.length > LAB_SHOWN + 1 ? all.slice(LAB_SHOWN) : [], first = over.length ? all.slice(0, LAB_SHOWN) : all;
+    return `<div><h3>${title}</h3><ul>${first.map(link).join('')}</ul>${over.length ? `<details><summary>${over.length} more</summary><ul>${over.map(link).join('')}</ul></details>` : ''}</div>`;
+  };
+  for (const [id] of LAB) {
+    const on = [block('Picks that have it', list(id, picks)), block('See it on a 3D watch', list(id, models))].filter(Boolean);
+    html = between(html, `has-${id}`, `<!-- has-${id}:start -->${on.length ? `<div class="lab-has">${on.join('')}</div>` : ''}<!-- has-${id}:end -->`, file);
+  }
+  return between(html, 'models', `<!-- models:start --><nav class="lab-jump" aria-label="Choose a complication"><ol>${LAB.map(([id, name]) => `<li><a href="#lab-${id}">${esc(name)}</a></li>`).join('')}</ol></nav><!-- models:end -->`, file);
+}
+
 function buildPages(data) {
   const { watches, brands } = data;
   const files = new Map(); // relative to SITE -> html string
@@ -315,6 +353,7 @@ function buildPages(data) {
     let html = readFileSync(path.join(SITE, file), 'utf8');
     html = between(html, 'og', `<!-- og:start -->\n${ogTags({ ...tags, url: SITE_URL + rel, imageRel: `og/${rel ? rel.slice(0, -1) : 'home'}.webp`, themeColor: '#24408e' })}\n<!-- og:end -->`, file);
     html = between(html, 'nav', navBlock(id, up), file);
+    if (id === 'lab') html = labLinks(html, data, file);
     if (id === 'benchmarks') {
       html = between(html, 'repo', `<!-- repo:start --><a href="${esc(REPO_URL)}blob/main/docs/watch3d-benchmark.md">benchmark’s own guide</a><!-- repo:end -->`, file);
     }
