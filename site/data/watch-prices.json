@@ -754,6 +754,39 @@
    {"for": "the gold hands, IW501701", "match": {"ref": "IW501701"}, "grey": {"low": 12240, "high": 12380, "basis": "asking", "count": 2, "source": "WatchMaxx and Prestige Time", "url": "https://www.watchmaxx.com/iwc-watch-iw501701", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "patek-5172g": {
+  "versions": {
+   "5172G-001": {
+    "amount": 97150,
+    "by": "maker",
+    "source": "Patek Philippe",
+    "url": "https://www.patek.com/en/collection/complications/5172g-001",
+    "date": "2026-12-23",
+    "note": "Before tax."
+   },
+   "5172G-010": {
+    "amount": 97150,
+    "by": "maker",
+    "source": "Patek Philippe",
+    "url": "https://www.patek.com/en/collection/complications/5172g-010",
+    "date": "2026-12-23",
+    "note": "Before tax."
+   }
+  },
+  "market": [
+   {
+    "grey": {
+     "state": "unread",
+     "date": "2026-12-23",
+     "note": "Chrono24 and WatchCharts refused (403)."
+    },
+    "used": {
+     "state": "thin",
+     "date": "2026-12-23"
+    }
+   }
+  ]
+ },
  "portugieser-chrono": {
   "versions": {
    "blue": {"amount": 9200, "by": "archive", "source": "IWC", "url": "https://web.archive.org/web/20261004110107/https://www.iwc.com/us-en/watches/portugieser/iw371605-portugieser-chronograph", "date": "2026-10-04"},
