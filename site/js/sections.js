@@ -1,6 +1,6 @@
 // The parts of a page drawn from data, and the page's address.
 //
-// The picks, the working models and the brand list or map are each on a page of their own (pages.js), and a page draws the
+// The picks, the working models, the brand list or map and the head offices are each on a page of their own (pages.js), and a page draws the
 // one it has. Its code and data load only there; the floating bar's search has a small file of its own (nav.js).
 //
 // The address says what a page is showing once the reader has changed it: /picks/?f=chrono&page=2 is the second page of
@@ -11,7 +11,7 @@ import { $, PAGE, SITE_BASE, parseSharePath } from './util.js';
 import { pathOf } from './pages.js';
 import { data } from './data.js';
 
-export const ORDER = ['picks', 'lab', 'index'].filter(id => $(id));
+export const ORDER = ['picks', 'lab', 'index', 'hq'].filter(id => $(id));
 
 // The code for the picks and the brand list, with their data. Loading one doesn't draw it.
 export const mod = {};
@@ -25,6 +25,7 @@ export const load = name => fetched(name).then(FILES[name]).then(m => (mod[name]
 const LOAD = {
   picks: () => load('picks').then(m => m.init()),
   lab: () => import('./lab.js').then(m => m.init()),
+  hq: () => import('./hq.js').then(m => m.init()),
   // The brand list, the map, or on a brand's own page both. The map page draws only the list's filters. If the map fails on a
   // brand's page the list carries on without it.
   index: () => load('brands').then(m => (PAGE === 'map' ? m.controls() : m.init()))

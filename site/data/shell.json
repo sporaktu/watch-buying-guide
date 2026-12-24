@@ -11,7 +11,9 @@
   "fonts/Jost-latin.woff2",
   "fonts/fonts.css",
   "go.js",
+  "headquarters/index.html",
   "how-to-buy/index.html",
+  "hq.css",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -22,6 +24,8 @@
   "js/data.js",
   "js/data/labs.js",
   "js/find.js",
+  "js/hq-geo.js",
+  "js/hq.js",
   "js/lab.js",
   "js/main.js",
   "js/map.js",
@@ -50,6 +54,7 @@
   "watch3d/flat.js",
   "watch3d/stills/data.js",
   "watch3d/stills/still.js",
-  "watches.js"
+  "watches.js",
+  "world/world.json"
  ]
 }

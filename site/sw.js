@@ -61,7 +61,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 
 // The site's own pages, as js/pages.js lists them (tools/data.mjs checks that the two agree). A watch's page is the home page
 // opened on that watch, and a brand's page is the brand list with the map over it: offline, each is made from its page here.
-const OWN = ['', 'how-to-buy/', 'picks/', 'try-them-out/', 'brands/', 'map/', 'benchmarks/'];
+const OWN = ['', 'how-to-buy/', 'picks/', 'try-them-out/', 'brands/', 'map/', 'headquarters/', 'benchmarks/'];
 const folder = path => path.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
 const isAppPage = path => OWN.includes(folder(path)) || /^(?:watch|brand)\/[a-z0-9-]+\/$/.test(folder(path));
 // The same page two folders down, from the home page (no folder) or from one a folder down.
