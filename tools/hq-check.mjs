@@ -135,6 +135,13 @@ const PARTS = {
     ok('a town lists its brands', people((await t.listed()).map((name) => ({ name }))) === people(pins.filter((p) => p.city === 'Geneva')));
     ok('and its mark is lit', (await t.marks()).some((k) => k.lit && towns(k).has('Geneva')));
 
+    const buried = [];
+    for (const c of ['Le Locle', 'La Chaux-de-Fonds', 'Biel/Bienne', 'Shenzhen', 'Hong Kong']) {
+      await t.open('?town=' + c.toLowerCase().replace(/[^a-z]+/g, '-')); const lit = (await t.marks()).filter((k) => k.lit);
+      if (!lit.length || lit.some((k) => [...towns(k)].join() !== c)) buried.push([c, lit.map((k) => [...towns(k)].join('+'))]);
+    }
+    ok("a town's own mark stands clear of its neighbors'", !buried.length, buried);
+
     // One brand's pin.
     await t.open('?country=Iceland'); m = (await t.marks()).find((k) => k.names.length === 1);
     await t.click(m.x, m.y); await t.settle();

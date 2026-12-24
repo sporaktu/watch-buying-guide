@@ -50,7 +50,7 @@ export async function init(){
   function showTown(place, focus){
     const t = towns.find(t => t[0] === place); if (!t) return;
     show({kind: 'town', key: t[1][0].country, place, title: t[1][0].city, pins: t[1]}, focus);
-    fit(t[1], TOWN);
+    if (W) fly(townView(t));
   }
   function showNear(mark){
     const lands = by(mark.list, 'country'), title = lands.length === 1 ? `${mark.town} and nearby`
@@ -173,6 +173,13 @@ export async function init(){
     const e = edge(), low = W < 700 ? Math.max(e, 72) : e, v = frame(list.map(p => [p.x, p.y]), W - 2 * e, H - e - low, least(), most);
     return {...v, y: v.y + (low - e) / 2 / matrix(v.x, v.y, v.s)[2]};
   };
+  /** A town with all its pins in sight, and close enough for its mark to stand clear of the next town's. An outlying brand or two
+   * may stay in it: Geneva is not worth leaving Switzerland's outline for. */
+  function townView([place, of]){
+    let v = around(of, TOWN); const mixed = k => { const own = k.list.filter(p => p.place === place).length; return own && k.list.length - own > k.list.length * .15; };
+    while (v.s < NEAREST && marksAt(v.s).some(mixed)) v = {...v, s: Math.min(NEAREST, v.s * 1.15)};
+    return v;
+  }
   const fit = (list, most) => { if (W && list.length) fly(around(list, most)); };
   const home = () => (pins.length ? around(pins, FINE) : {x: 0, y: 0, s: least()});
   const whole = () => fly(home());
@@ -237,7 +244,7 @@ export async function init(){
     for (const k of marks) if (k.spots.length > 1) for (const o of k.spots) { const [x, y] = spot(o, m); if (x > -3 && x < W + 3 && y > -3 && y < H + 3) { ctx.moveTo(x + 1.9, y); ctx.arc(x, y, 1.9, 0, 7); } }
     ctx.fill();
 
-    const lit = k => (open ? k.list.includes(open) : shown.kind === 'town' && k.place === shown.place);
+    const lit = k => (open ? k.list.includes(open) : shown.kind === 'town' && k.list.some(p => p.place === shown.place));
     for (const o of put) o.lit = lit(o.k);
     put.sort((p, q) => p.lit - q.lit || p.k.list.length - q.k.list.length);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -411,7 +418,7 @@ export async function init(){
     if (!begun) {
       begun = true; view = keep(home());
       if (first.brand) { open = first.brand; const v = {s: 2400}; while (v.s < TOWN * 1.6 && marksAt(v.s).find(m => m.list.includes(open)).towns > 1) v.s *= 1.15; const c = hold([open.x, open.y], 0, small.matches ? 0 : H * .16, v.s, [open.x, open.y]); view = keep({x: c[0], y: c[1], s: v.s}); showCard(); }
-      else if (first.town) { const t = first.town[1]; shown = {kind: 'town', key: t[0].country, place: first.town[0], title: t[0].city, pins: t}; list(); view = keep(around(t, TOWN)); }
+      else if (first.town) { const t = first.town[1]; shown = {kind: 'town', key: t[0].country, place: first.town[0], title: t[0].city, pins: t}; list(); view = keep(townView(first.town)); }
       else if (first.country) { shown = {kind: 'country', key: first.country[0], title: first.country[0], pins: first.country[1]}; list(); view = keep(around(first.country[1], 16000)); }
       address(); if (view.s > FINE * .7) getFine();
     } else view = keep(whole0 ? home() : view);
