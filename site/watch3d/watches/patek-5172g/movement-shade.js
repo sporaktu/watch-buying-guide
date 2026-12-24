@@ -50,7 +50,7 @@ export function shaded(m, shade) {
         vec2 calOver = texture2D( uCalShade, vCal.xy / ${SPAN.toFixed(1)} + 0.5 ).rg * ${TOP.toFixed(1)} - vCal.z;
         float calAir = 1.0 - 0.62 * smoothstep( 0.05, 0.85, calOver.x ) - 0.26 * smoothstep( 0.1, 1.3, calOver.y );
         reflectedLight.indirectSpecular *= calAir; reflectedLight.indirectDiffuse *= calAir;
-        reflectedLight.directSpecular *= calAir; reflectedLight.directDiffuse *= calAir;`);
+        reflectedLight.directSpecular *= calAir * 0.6; reflectedLight.directDiffuse *= calAir;   // the lamp behind, softer: tipped, it washed the stripes out`);
     if (!s.fragmentShader.includes('calAir') || !s.vertexShader.includes('vCal =')) console.error('movement: the shade did not take');
   };
   m.customProgramCacheKey = () => `${key}-calshade`;

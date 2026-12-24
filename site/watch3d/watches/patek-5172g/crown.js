@@ -6,7 +6,7 @@ import { sheet, refine, score, mirror, join, geometry, outline, curve, unit, cro
 const mix = (a, b, t) => a + (b - a) * t, span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n)), TAU = 2 * Math.PI;
 /** NOT IN DIMS, or put right here: read off the maker's front picture (74.1 px a mm) and its 3 o'clock picture with the perspective taken out. */
 export const CROWN = {
-  teeth: 22, tip: 2.93, root: 2.68, from: 19.75, to: 22.36, face: 2.42, top: 22.5,      // front: 2.92 either side of the axis, 19.75 to 22.4, the end's crown at 22.61 with the cross on it
+  teeth: 22, tip: 2.93, root: 2.68, from: 19.75, to: 22.36, face: 2.42, top: 22.56,     // front: 2.92 either side of the axis, 19.75 to 22.4, the end's crown at 22.61 with the cross on it
   relief: 0.075, px: 258,                                                             // [E] height of the cross; its picture's pixels a mm
 };
 export const PUSH = { stem: 1.42, cap: 1.97, inner: 21.31, edge: 23.75, rim: 24.1, disc: 1.68, rays: 30, dot: 0.2, tip: 24.5 };   // front picture; the rays counted on maker-001-crown-01 and the 3 o'clock picture

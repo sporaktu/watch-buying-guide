@@ -313,7 +313,7 @@ export async function buildStrap({ M, F, S, look, renderer, report }) {
 
   // ---------------------------------------------------------------- the stitches: two strands twisted into a rope, each stitch sunk into the leather at both ends
   const TH = PLACE.thread, rope = (skin, pc, sf, a, b, { lean: tilt = 0.12, aside = 0, thin = 1, fine = true, high = 0.08 } = {}) => {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = [-d[1], d[0]], n = fine ? 19 : 9, ring = fine ? 10 : 6, sign = a[1] + b[1] > 0 ? 1 : -1, turns = ROPE.turns * l / 3.2 * (0.93 + 0.14 * r()), ph = TAU * r(), wob = (r() - 0.5) * 0.08, f = sf.face(pc, (a[0] + b[0]) / 2), up = [0, f[0], f[1]], size = thin * (0.96 + 0.08 * r());
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = [-d[1], d[0]], n = fine ? 23 : 9, ring = fine ? 10 : 6, sign = a[1] + b[1] > 0 ? 1 : -1, turns = ROPE.turns * l / 3.2 * (0.93 + 0.14 * r()), ph = TAU * r(), wob = (r() - 0.5) * 0.08, f = sf.face(pc, (a[0] + b[0]) / 2), up = [0, f[0], f[1]], size = thin * (0.96 + 0.08 * r());
     const T = range(0, 1, n - 1).map((t) => mix(t, 0.5 - 0.5 * Math.cos(Math.PI * t), 0.55)), env = (t) => Math.sqrt(Math.max(0, 1 - Math.abs(2 * t - 1) ** 5)) * 0.97 + 0.03;
     const C = T.map((t) => sf.pos(pc, a[0] + d[0] * l * (0.015 + 0.97 * t) + e[0] * (sign * tilt * (1 - 2 * t) + aside + wob * Math.sin(Math.PI * t)), a[1] + d[1] * l * (0.015 + 0.97 * t) + e[1] * (sign * tilt * (1 - 2 * t) + aside + wob * Math.sin(Math.PI * t)), -(high - 0.34 * (1 - env(t)))));
     // two strands side by side, turning about each other: the outline of both together
@@ -321,7 +321,7 @@ export async function buildStrap({ M, F, S, look, renderer, report }) {
     const y0 = TH.y + 0.4 + 0.8 * Math.ceil(turns * 2), u0 = TH.x + 0.5 + r() * (TH.w - 6), spin = -TAU * turns / l;
     skin.grid(n, ring + 1, (i, j) => {
       const p = C[Math.max(0, i - 1)], q = C[Math.min(n - 1, i + 1)], t = unit(q.map((v, m) => v - p[m])), k = t[0] * up[0] + t[1] * up[1] + t[2] * up[2], u = unit(up.map((v, m) => v - k * t[m])), v = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]];
-      const w = TAU * j / ring, x = w + ph + spin * l * T[i], E = env(T[i]) * size, R = lobe(x), dR = slope(x), along = dR * spin * E + R * size * (env(Math.min(1, T[i] + 0.01)) - env(Math.max(0, T[i] - 0.01))) / (0.02 * l), c = Math.cos(w), s = Math.sin(w), er = u.map((g, m) => g * c + v[m] * s), ew = u.map((g, m) => -g * s + v[m] * c);
+      const w = Math.PI + TAU * j / ring, x = w + ph + spin * l * T[i], E = env(T[i]) * size, R = lobe(x), dR = slope(x), along = dR * spin * E + R * size * (env(Math.min(1, T[i] + 0.01)) - env(Math.max(0, T[i] - 0.01))) / (0.02 * l), c = Math.cos(w), s = Math.sin(w), er = u.map((g, m) => g * c + v[m] * s), ew = u.map((g, m) => -g * s + v[m] * c);
       return [C[i].map((g, m) => g + er[m] * R * E), unit(er.map((g, m) => g - ew[m] * dR / R - t[m] * clamp(along, -3, 3))), [(u0 + l * T[i]) / SHEET.w, (y0 + 1.6 * (w + ph + spin * l * T[i]) / TAU) / SHEET.h]];
     });
   };
