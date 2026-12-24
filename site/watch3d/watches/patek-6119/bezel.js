@@ -93,7 +93,9 @@ export function buildBezel({ M, F, D, report }) {
   add(lathe([[[RAIL_IN + 0.05, 5.07], [D.glassR + 0.01, 5.07]]], { segs: 160 }), F.gasket, 'bezel gasket');
 
   // --- between dial and glass: pale, for it mirrors the bright dial and the glass's edge; a crisp step half way up
-  const pale = mine(F.goldFlat.clone()); pale.color.lerp(new THREE.Color(1, 1, 1), 0.5); pale.roughness = 0.32; lifted(pale, 0.42, 0.3);
+  const pale = mine(F.goldFlat.clone()); pale.roughness = 0.42;
+  // [R] front pictures: one even cream all the way round on the rose gold, (231,211,193) to (241,225,212); a neutral light grey on the white, about (204,200,201)
+  if (F.metal === 'white') { pale.color.setRGB(0.6, 0.555, 0.53); lifted(pale, 0.47, 0.26); } else { pale.color.lerp(new THREE.Color(1, 1, 1), 0.5); lifted(pale, 0.66, 0.34); }
   const zw = (h) => D.dialTop + h, low = WALL.map(([r, h]) => [r, zw(h)]), last = low[low.length - 1];
   const wall = add(lathe([[[low[0][0], D.dialTop - 0.2], low[0]], [...low], [last, [WALL_EDGE + 0.05, last[1] + 0.012]], [[WALL_EDGE + 0.05, last[1] + 0.012], [16.7, 3.9], [D.wallTopR, D.wallTop]], [[D.wallTopR, D.wallTop], [RAIL_IN + 0.1, D.wallTop]]].map((run) => [...run].reverse()), { segs: 200 }), pale, 'wall round the dial');
   wall.receiveShadow = wall.castShadow = false;
@@ -105,7 +107,7 @@ export function buildBezel({ M, F, D, report }) {
   const G = D.glassR, turnIn = round([16.6, 5.78], [16.49, 5.905], [16.32, top(16.32)], 8);
   add(lathe([sheet(() => D.glassTop - D.glassT, 0, 16.75, 6)], { segs: 128 }), shell(M.crystalInner, 0.03), 'crystal underside', 19);
   add(lathe([sheet(top, 16.32, 0, 20)], { segs: 160 }), shell(M.crystal, 0.07), 'crystal', 20);
-  add(lathe([[[G, D.wallTop + 0.02], [G, 5.17]], [[G, 5.17], [16.6, 5.78]], turnIn], { segs: 240 }), shell(M.crystal, 0.2, 0.5), 'crystal edge', 21);
+  add(lathe([[[G, D.wallTop + 0.02], [G, 5.17]], [[G, 5.17], [16.6, 5.78]], turnIn], { segs: 240 }), shell(M.crystal, 0.2, 0.09), 'crystal edge', 21);
 
   const triangles = group.children.reduce((n, m) => n + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0), need = (ok, text) => { if (!ok) report.warnings.push(`bezel: ${text}`); };
   need(triangles <= 60000, `${triangles} triangles, over 60000`);

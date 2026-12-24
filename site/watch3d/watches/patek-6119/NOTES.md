@@ -85,6 +85,9 @@ None. Nothing on the watch glows, so the night view shows only its outline.
 - **The black print** is kept black when seen from afar. Strokes thinner than a pixel would otherwise fade to grey.
 - **The strap** gets some scattered light of its own (`scattered()` in `finish.js`), and its lift goes out at night, as the gold's does.
 - **The charcoal dial** has one colour correction for the studio light, which is bluish, and one for the display case, which is not.
+- **Shadows on the dial** are drawn at four tenths of the page's strength. Its one lamp threw a hard dark copy of each hand beside it, where the
+  maker's picture shows only a faint shade.
+- **The wall round the dial** is lifted to the even tone it has in the maker's pictures, cream on the rose gold and light grey on the white.
 - **The balls** on the minute track are a little less glossy than the real ones; a perfect mirror that small showed rings.
 - **Engravings** are drawn into the metal's surface by a picture of their depth, not cut out of the solid.
 
@@ -105,6 +108,8 @@ are only as deep as they can be seen. Tooth counts read off the pictures: barrel
 
 - The wheels' gold is still less deep in its darkest places than in the maker's picture (143, 105, 41 against 112, 70, 27); its middle and light
   tones agree within 14 in red and green. The balance spring shows little more than its outer coil.
+- The hands' facets each keep one tone along their length; on the maker's, light and dark run along them. On the white gold the wall round the dial
+  is brighter from 3 to 6 o'clock than elsewhere, and lacks the maker's fine dark rings.
 - The black strap's folds are quieter than the maker's.
 - The lugs' roots lack the darkest tones of the maker's picture, and the white gold lugs' tops are slightly bright.
 - The assay mark under the upper right lug is only an outline; its device cannot be read in any picture.
@@ -131,7 +136,7 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
   no console messages, no failed requests. The 20 close-ups below, both versions: the same.
 - `checkDims`, the strap's check and `checkMovement`: nothing. The first two were seen to fail when a figure was spoiled on purpose.
 - Front view against the maker's straight front picture, 16 lengths read the same way off both: 15 within 3 per cent, the letters of PATEK
-  PHILIPPE 0.05 mm (4 per cent) lower.
+  PHILIPPE 0.05 mm (4 per cent) shorter.
 - The movement's tones against the maker's two pictures of it: the bridges' and plate's greys within 15 from the darkest tenth to the lightest; the
   gold as said under Known faults.
 - Hands against the clock, eight steps a second counted on screen, three changes to white gold and back with nothing left in memory, and the
@@ -140,6 +145,8 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
   "no 3D watch canvas in the page", while other builds were using the graphics card. Run again by itself, it passed.)
 - Skin depth, both versions, at wrists of 160, 193 and 215 mm and, on the smaller arm, of 125, 150 and 200: the back lies 0.25 mm in (limit
   0.29), the buckle 0.01, the strap not at all. Lying in either hand, dial up or turned over, it goes 0.01 mm in at most.
+- Looked at in the hand, dial up and turned over, both versions and both arms: the movement keeps its stripes and gold, nothing black or glowing.
+- The random choice and both watch lists offer it (`tools/random-pick-check.mjs`), and its still matches its front view.
 - WebKit with an iPhone 15's profile: loads and changes versions. Wrist view: wearer, above, side and low light.
 - The flat dial with and without WebGL: clean console.
 

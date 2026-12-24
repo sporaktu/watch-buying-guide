@@ -58,7 +58,7 @@ The press release is at https://static.patek.com/pdf/pressreleases/en/2021_Patek
   seconds jewel on -7.53, where the front picture puts the seconds hand (-7.54).
 - Hobnails: 144 in each row, two rows, lined up (Fourier count round six circles on both fronts).
 - Stripes: 47 degrees, 3.02 mm apart (brightness averaged along every direction, the sharpest taken).
-- Teeth, counted the same way on the arcs that show: barrels 106, second wheel 72, fourth wheel 96, winding wheel 42.
+- Teeth, counted the same way on the arcs that show: barrels 106, second wheel 75, third 88, fourth 96, winding wheel 40 (counted again when the wheels were built; a first count gave 72 and 42).
 - Colours were sampled from the maker's pictures. Rose gold: green 0.57 and blue 0.29 of red in linear light. Silvery dial 232, 223, 215;
   charcoal dial 58, 53, 55.
 

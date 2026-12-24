@@ -96,6 +96,8 @@ function metalOf(F, D, map, grain, white) {
         vec2 look = normalize( vViewPosition ).xy; vec3 g3 = texture2D( uGrain, vAt / 3.9 + 0.17 ).rgb * 2.0 - 1.0;
         tone += 0.45 * smoothstep( 0.42, 0.75, 0.75 * g3.z + dot( g3.xy, vec2( cos( 9.0 * look.x + 2.0 * look.y ), sin( 7.0 * look.y + 1.0 ) ) ) * 0.6 );`}
         diffuseColor.rgb = mix( diffuseColor.rgb * tone, uInk, inked ); dGrad *= 1.0 - inked;`)
+      // a hand's shadow falls hard and dark from the page's one lamp; the maker's shows only a faint shade beside the hand
+      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replaceAll('directionalLightShadow.shadowIntensity', 'directionalLightShadow.shadowIntensity * 0.4'))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.5, inked );')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - inked;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal - normalize( vAtX ) * dGrad.x - normalize( vAtY ) * dGrad.y );')

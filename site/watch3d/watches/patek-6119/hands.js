@@ -46,10 +46,10 @@ export function buildHands({ F, D }) {
   const make = (name, parts, y = 0) => { const g = new THREE.Group(); g.name = name; g.position.y = y; for (const p of parts) g.add(p); group.add(g); return g; };
   const tz = D.minuteZ + D.handT;
   const post = (r, z0, z1) => lathe([[[r, z0], [r, z1]]], { segs: 40 });
-  const hour = make('hour', [mesh(dauphine(HOUR, D.hourL, D.hourZ, D.handT), F.goldSharp, 'hour hand')]);
+  const hour = make('hour', [mesh(dauphine(HOUR, D.hourL, D.hourZ, D.handT), F.goldHand, 'hour hand')]);
   // the minute hand carries the pinion's end: a gold rim, a dark step, a domed steel tip with a turned dimple
   const minute = make('minute', [
-    mesh(dauphine(MINUTE, D.minuteL, D.minuteZ, D.handT), F.goldSharp, 'minute hand'),
+    mesh(dauphine(MINUTE, D.minuteL, D.minuteZ, D.handT), F.goldHand, 'minute hand'),
     mesh(lathe([[[0.35, tz - 0.02], [0.345, tz + 0.03], [0.32, tz + 0.05], [0.295, tz + 0.045], [0.28, tz + 0.01]]], { segs: 40 }), F.gold, 'minute collar'),
     mesh(lathe([[[0.285, tz + 0.012], [0.19, tz + 0.012]]], { segs: 40 }), F.dark, 'pinion step'),
     mesh(lathe([[[0.2, tz], [0.2, tz + 0.02], [0.185, tz + 0.042], [0.14, tz + 0.06], [0.085, tz + 0.066], [0.06, tz + 0.05], [0, tz + 0.045]]], { segs: 32 }), F.steel, 'pinion tip'),

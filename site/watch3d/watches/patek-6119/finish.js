@@ -75,6 +75,7 @@ export function makeFinish(M, model) {
   mat('goldAO', metal(L.gold, 0.06, { vertexColors: true })); lifted(F.goldAO);      // darkened by vertex colours in its corners
   mat('goldFlat', lifted(metal(L.gold, 0.1), 0.34, 0.2));                            // broad flat mirrors that show one spot of the room: the back's ring
   mat('goldSharp', lifted(metal(L.gold, 0.045), 0.1, 0.09, { lo: 0.15, hi: 1.2, box: 0.72 }));                       // small facets: hobnails, markers, hands
+  mat('goldHand', lifted(metal(L.gold, 0.045), 0.08, 0.08, { lo: 0.095, hi: 1.2, box: 0.78 }));                       // the hands: their shaded slope is darker than a marker's  [R] front
   mat('goldSatin', lifted(metal(L.gold, 0.3), 0.1, 0.1));                            // the buckle's underside, spring bars
   mat('goldBall', lifted(metal(L.gold, 0.24), 0.16, 0.12));                           // the balls on the minute track: softer, or each mirrors the whole room in small as rings
   mat('engraved', metal(L.goldDeep, 0.45));                                          // the floor of an engraved or stamped mark
