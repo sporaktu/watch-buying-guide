@@ -70,6 +70,10 @@ const inside = (rings, x, y) => { let hit = false; for (const r of rings) for (l
 const LANDS = { USA: 'United States of America', UK: 'United Kingdom', 'Czech Republic': 'Czechia' };
 const km = (p, q) => { const R = Math.PI / 180, a = Math.sin((q.lat - p.lat) * R / 2) ** 2 + Math.cos(p.lat * R) * Math.cos(q.lat * R) * Math.sin((q.lon - p.lon) * R / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); };
 const HQ = `document.getElementById('hqMap').hq`, READY = `document.getElementById('hqMap') && ${HQ} && ${HQ}.marks().length && document.querySelector('#hqList h2')`;
+// The positions' licenses ask for this line.
+const CREDIT = `(() => { const c = document.querySelector('.hq-credit'), r = c.getBoundingClientRect(), z = document.querySelector('.hq-zoom').getBoundingClientRect(), m = document.getElementById('hqMap').getBoundingClientRect(), a = [...c.querySelectorAll('a')];
+  return c.textContent === '\u00a9 OpenStreetMap contributors \u00b7 GeoNames' && a.map(l => l.href).join() === 'https://www.openstreetmap.org/copyright,https://creativecommons.org/licenses/by/4.0/' && r.left >= m.left && r.bottom <= m.bottom && (r.left >= z.right || r.top >= z.bottom)
+    && a.every(l => { const b = l.getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === l; }); })()`;
 const overlaps = (m) => { const out = []; for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) if (Math.hypot(m[i].x - m[j].x, m[i].y - m[j].y) < m[i].r + m[j].r) out.push([m[i].names[0], m[j].names[0]]); return out; };
 const people = (list) => list.map((p) => p.name).sort().join();
 
@@ -95,6 +99,11 @@ const PARTS = {
       ok(`${a} to ${b}: ${drawn.toFixed(0)} km as drawn, ${is.toFixed(0)} km on the Earth`, Math.abs(drawn / is - 1) < .02);
     }
     const marks = clusterer(pins);
+    const all = (land) => pins.filter((p) => p.country === land).length;
+    const wide = [60, 226, 900, 5000, 42000].flatMap((s) => marks(s)).filter((m) => m.label !== m.town && m.list.filter((p) => p.country === m.land).length * 2 <= all(m.land));
+    ok('a mark has a country\'s name only when it holds most of that country', !wide.length, wide.map((m) => [m.label, m.list.length]));
+    const twice = pins.filter((p) => p.city === p.country && p.where !== p.city);
+    ok('a town that is its own country is named once', !twice.length, twice.map((p) => p.where));
     for (const s of [60, 226, 900, 5000, 42000]) ok(`at scale ${s} every brand is under one mark`, people(marks(s).flatMap((m) => m.list)) === people(pins));
     ok('the whole world fits the edges it is kept to', pins.every((p) => p.x > WORLD.x0 && p.x < WORLD.x1 && p.y > WORLD.y0 && p.y < WORLD.y1));
   },
@@ -104,6 +113,7 @@ const PARTS = {
     asked.length = 0; await t.open();
     ok('the coarse outlines alone come with the page', asked.includes('/world/world.json') && !asked.includes('/world/near.json'));
     const got = await t.ev(`${HQ}.pins.map(p => [p.name, p.lat, p.lon])`), want = pins.map((p) => [p.name, p.lat, p.lon]);
+    ok('the credit is in sight, clear of the buttons, with its two links', await t.ev(CREDIT));
     ok(`${want.length} pins, each where the data says`, J(got) === J(want));
     ok('a brand without an office, or with half of one, is left out', !got.some(([n]) => n === LEFT_OUT || n === 'Nobody in the list'));
     let m = await t.marks();
@@ -200,6 +210,7 @@ const PARTS = {
     const t = await tools(page, o, 'phone-');
     await t.open(); await t.shot('world');
     ok('the map and the list share the screen', await t.ev(`(() => { const a = document.getElementById('hqMap').getBoundingClientRect(), b = document.getElementById('hqList').getBoundingClientRect(); return a.height > 240 && b.height > 240 && b.top >= a.bottom - 1 && b.bottom <= document.querySelector('.dock').getBoundingClientRect().top + 1; })()`));
+    ok('the credit is in sight, clear of the buttons, with its two links', await t.ev(CREDIT));
     ok('nothing is wider than the screen, and the page itself does not scroll', await t.ev(`document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight`));
     const r = await t.box('#hqMap canvas'), touch = (type, ...pts) => page.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x: r.x + x, y: r.y + y, id })) });
     const where = () => t.ev(`${HQ}.spot(${HQ}.pins.find(p => p.city === 'Paris'))`), mid = [195, 120];

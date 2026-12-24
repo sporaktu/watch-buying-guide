@@ -105,7 +105,7 @@ export function pinsOf(B){
     // The row's own office is its first brand's.
     const shared = !q.row && Object.values(B.hq).some(o => o && o.row === name);
     const [x, y] = flat(q.lon < MIDDLE - 180 ? q.lon + 360 : q.lon, q.lat);
-    return {name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, note: q.note || '', lat: q.lat, lon: q.lon, x, y};
+    return {name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, where: q.city === q.country ? q.city : `${q.city}, ${q.country}`, note: q.note || '', lat: q.lat, lon: q.lon, x, y};
   }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
 }
 /** How large a mark is, in pixels from its middle: a dot for one brand, a disc with a number for more. */
@@ -117,7 +117,7 @@ export function clusterer(pins){
   const spots = new Map();
   for (const p of pins) { const k = p.lat + ',' + p.lon, o = spots.get(k); if (o) o.push(p); else spots.set(k, [p]); }
   const start = [...spots.values()].map(list => ({x: list[0].x, y: list[0].y, u: upright(list[0].x, list[0].y), list}));
-  const held = new Map(), STEP = 5, GAP = 2;
+  const held = new Map(), STEP = 5, GAP = 2, lands = new Map(); for (const p of pins) lands.set(p.country, (lands.get(p.country) || 0) + 1);
   const at = n => {
     if (held.has(n)) return held.get(n);
     const s = 2 ** (n / STEP);
@@ -143,8 +143,8 @@ export function clusterer(pins){
       const towns = new Map(); for (const p of m.list) towns.set(p.place, (towns.get(p.place) || 0) + 1);
       m.towns = towns.size; [m.place] = [...towns].sort((a, b) => b[1] - a[1])[0]; [m.town, m.land] = m.place.split('|');
       // Its name on the map: the town, or the country when the mark gathers up most of one.
-      const share = q => m.list.filter(q).length / m.list.length;
-      m.label = share(p => p.place === m.place) < .4 && share(p => p.country === m.land) > .8 ? m.land : m.town;
+      const own = m.list.filter(p => p.country === m.land).length, town = m.list.filter(p => p.place === m.place).length;
+      m.label = town < m.list.length * .4 && own > m.list.length * .8 && own > lands.get(m.land) / 2 ? m.land : m.town;
     }
     held.set(n, marks);
     return marks;

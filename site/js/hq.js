@@ -61,7 +61,7 @@ export async function init(){
   // from: 'map' when its own pin was pressed: the map stays as it is. Else the map goes to it.
   function openBrand(p, from){
     came = document.activeElement; open = p; showCard(); address(); redraw();
-    const where = `${p.name}: ${p.city}, ${p.country}`;
+    const where = `${p.name}: ${p.where}`;
     if (from === 'map') say(where); else { goTo(p); quietFocus(card.querySelector('h2')); }
   }
   function closeBrand(){
@@ -122,7 +122,7 @@ export async function init(){
     h.tabIndex = -1; x.setAttribute('aria-label', 'Close');
     const link = (to, text) => { const a = el('a', '', text); a.href = SITE_BASE + to; links.append(a); };
     link(`brand/${brandSlug(p.row)}/`, 'Brand page'); link(`${pathOf('map')}?brand=${brandSlug(p.row)}`, 'Brand map');
-    card.replaceChildren(h, x, el('p', 'hq-where', [p.city, p.region && !p.region.startsWith(p.city) ? p.region : '', p.country].filter(Boolean).join(', ')));
+    card.replaceChildren(h, x, el('p', 'hq-where', p.region && p.city !== p.country && !p.region.startsWith(p.city) ? `${p.city}, ${p.region}, ${p.country}` : p.where));
     if (p.note) card.append(el('p', 'hq-note', p.note));
     if (p.price) card.append(el('p', 'hq-price', p.price.startsWith('$') ? `Typically ${p.price} new` : p.price));
     card.append(links);
@@ -170,7 +170,7 @@ export async function init(){
   const edge = () => Math.min(64, W * .12, H * .18);
   // All of a list's pins in sight. On a narrow map they are kept off the buttons along its foot.
   const around = (list, most) => {
-    const e = edge(), low = W < 700 ? Math.max(e, 72) : e, v = frame(list.map(p => [p.x, p.y]), W - 2 * e, H - e - low, least(), most);
+    const e = edge(), low = W < 700 ? Math.max(e, 90) : e, v = frame(list.map(p => [p.x, p.y]), W - 2 * e, H - e - low, least(), most);
     return {...v, y: v.y + (low - e) / 2 / matrix(v.x, v.y, v.s)[2]};
   };
   /** A town with all its pins in sight, and close enough for its mark to stand clear of the next town's. An outlying brand or two
@@ -310,7 +310,7 @@ export async function init(){
     tip.hidden = !o || o.k.list.length === 1 && o.k.list[0] === open;
     if (tip.hidden) return;
     const n = o.k.list.length, some = o.k.list.slice(0, n > 6 ? 5 : 6).map(p => p.name).join(', ');
-    tip.replaceChildren(el('b', '', n === 1 ? o.k.list[0].name : o.k.towns === 1 ? o.k.town : `${plural(n, 'brand')} in ${o.k.towns} towns`), el('span', '', n === 1 ? `${o.k.list[0].city}, ${o.k.list[0].country}` : n > 6 ? `${some} and ${n - 5} more` : some));
+    tip.replaceChildren(el('b', '', n === 1 ? o.k.list[0].name : o.k.towns === 1 ? o.k.town : `${plural(n, 'brand')} in ${o.k.towns} towns`), el('span', '', n === 1 ? o.k.list[0].where : n > 6 ? `${some} and ${n - 5} more` : some));
     const w = tip.offsetWidth, h = tip.offsetHeight, top = o.y - o.r - 10 - h;
     tip.style.transform = `translate(${Math.round(Math.max(6, Math.min(W - w - 6, o.x - w / 2)))}px,${Math.round(top > 6 ? top : o.y + o.r + 10)}px)`;
   }
@@ -374,7 +374,7 @@ export async function init(){
   const entries = [
     ...towns.map(([place, of]) => ({name: FIND.prep(of[0].city), sub: FIND.prep(of[0].country), side: `${of[0].country}, ${plural(of.length, 'brand')}`, go: () => showTown(place, true)})),
     ...countries.map(([name, of]) => ({name: FIND.prep(name), sub: null, side: plural(of.length, 'brand'), go: () => showCountry(name, true)})),
-    ...pins.map(p => ({name: FIND.prep(p.name), sub: FIND.prep(p.city), side: `${p.city}, ${p.country}`, go: () => openBrand(p)})),
+    ...pins.map(p => ({name: FIND.prep(p.name), sub: FIND.prep(p.city), side: p.where, go: () => openBrand(p)})),
   ];
   let hits = [], on = -1;
   const shut = () => { found.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); on = -1; };

@@ -38,6 +38,10 @@ html[data-page="hq"] main{flex:1;min-height:0}
 .hq-zoom button:nth-child(-n+2){padding:0;font-size:24px;font-weight:400}
 .hq-zoom button:hover{background:var(--ground)}
 .hq-zoom button:focus-visible{z-index:1}
+/* Whose positions these are. Both licenses ask for the line, so it stays readable over land and sea. */
+.hq-credit{position:absolute;right:0;bottom:0;margin:0;padding:1px 8px 2px;background:color-mix(in srgb,var(--ground) 85%,transparent);color:var(--muted);font-size:12.5px;line-height:1.5}
+.hq-credit a{color:inherit;text-decoration:none}
+.hq-credit a:hover,.hq-credit a:focus-visible{text-decoration:underline}
 .hq-fail{position:absolute;top:12px;left:var(--in);right:var(--in);color:var(--muted);font-size:15px}
 .hq-tip{position:absolute;z-index:1;top:0;left:0;display:grid;gap:1px;max-width:270px;padding:7px 11px 8px;border:1px solid var(--ink);background:var(--paper);font-size:14px;line-height:1.35;pointer-events:none}
 .hq-tip b{font-size:15.5px;font-weight:500}
@@ -93,7 +97,7 @@ html[data-page="hq"] main{flex:1;min-height:0}
   .hq-top p{grid-row:auto;margin:7px 0 11px;font-size:15.5px;text-wrap:pretty}
   .hq-found{max-height:calc(100dvh - 210px)}
   .hq-side{height:39vh;height:39dvh}
-  .hq-zoom{bottom:12px}
+  .hq-zoom{bottom:30px}   /* clear of the credit */
   .hq-lands{columns:2;column-gap:28px}
   .hq-town{grid-template-columns:minmax(0,1fr);padding:4px 0 6px}
   .hq-town ul{gap:0 20px}
@@ -114,6 +118,7 @@ html[data-page="hq"] main{flex:1;min-height:0}
   .hq-top p{display:none}
   .hq-side{grid-area:2/2;height:auto}
   .hq-lands{columns:auto}
+  .hq-zoom{bottom:30px}
   .hq-found{max-height:50vh}
 }
 @media print{html[data-page="hq"] body{overflow:visible}html[data-page="hq"] .wrap,#hq,.hq-side,.hq-list{display:block;height:auto}.hq-map,.hq-find{display:none}}
