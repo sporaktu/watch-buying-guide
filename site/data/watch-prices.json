@@ -738,22 +738,6 @@
  },
  "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-124300"},
  "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-124300"},
- "pelagos-39": {
-  "amount": 5625, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260918114458/https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001", "date": "2026-09-18", "every": "the bracelet and the rubber strap come with the watch", "note": "The bracelet and the rubber strap both come with the watch.",
-  "market": [
-   {"grey": {"low": 5062.5, "high": 5062.5, "basis": "asking", "count": 1, "source": "Jomashop", "url": "https://www.jomashop.com/tudor-pelagos-black-dial-unisex-watch-25407n-0001.html", "date": "2026-12-22"}, "used": {"low": 4295, "high": 4495, "basis": "asking", "count": 3, "source": "Bob's Watches", "url": "https://www.bobswatches.com/tudor/pre-owned-tudor-pelagos-39-titanium-ref-25407n-black-dial.html", "date": "2026-12-22"}}
-  ]
- },
- "portugieser-automatic-42": {
-  "versions": {
-   "IW501702": {"amount": 14400, "by": "dealer", "source": "Feldmar Watch Company", "url": "https://feldmarwatch.com/product/iwc/portugieser/portugieser-automatic-42/", "date": "2026-12-22"},
-   "IW501701": {"amount": 14400, "by": "dealer", "source": "Feldmar Watch Company", "url": "https://feldmarwatch.com/product/iwc/portugieser/portugieser-automatic-42-2/", "date": "2026-12-22"}
-  },
-  "market": [
-   {"for": "the blue hands, IW501702", "match": {"ref": "IW501702"}, "grey": {"low": 12240, "high": 12380, "basis": "asking", "count": 2, "source": "WatchMaxx and Prestige Time", "url": "https://www.watchmaxx.com/iwc-watch-iw501702", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
-   {"for": "the gold hands, IW501701", "match": {"ref": "IW501701"}, "grey": {"low": 12240, "high": 12380, "basis": "asking", "count": 2, "source": "WatchMaxx and Prestige Time", "url": "https://www.watchmaxx.com/iwc-watch-iw501701", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
-  ]
- },
  "patek-5172g": {
   "versions": {
    "5172G-001": {
@@ -785,6 +769,31 @@
      "date": "2026-12-23"
     }
    }
+  ]
+ },
+ "patek-6119": {
+  "versions": {
+   "6119R-001": {"amount": 37510, "by": "archive", "source": "Patek Philippe", "url": "https://web.archive.org/web/20260905110200/https://www.patek.com/en/collection/calatrava/6119r-001", "date": "2026-09-05", "note": "Before tax."},
+   "6119G-001": {"amount": 37510, "by": "archive", "source": "Patek Philippe", "url": "https://web.archive.org/web/20260905115415/https://www.patek.com/en/collection/calatrava/6119g-001", "date": "2026-09-05", "note": "Before tax."}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-23", "note": "Chrono24 and WatchCharts refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-23", "note": "Chrono24 and WatchCharts refused (403); no other listing could be opened."}}
+  ]
+ },
+ "pelagos-39": {
+  "amount": 5625, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260918114458/https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001", "date": "2026-09-18", "every": "the bracelet and the rubber strap come with the watch", "note": "The bracelet and the rubber strap both come with the watch.",
+  "market": [
+   {"grey": {"low": 5062.5, "high": 5062.5, "basis": "asking", "count": 1, "source": "Jomashop", "url": "https://www.jomashop.com/tudor-pelagos-black-dial-unisex-watch-25407n-0001.html", "date": "2026-12-22"}, "used": {"low": 4295, "high": 4495, "basis": "asking", "count": 3, "source": "Bob's Watches", "url": "https://www.bobswatches.com/tudor/pre-owned-tudor-pelagos-39-titanium-ref-25407n-black-dial.html", "date": "2026-12-22"}}
+  ]
+ },
+ "portugieser-automatic-42": {
+  "versions": {
+   "IW501702": {"amount": 14400, "by": "dealer", "source": "Feldmar Watch Company", "url": "https://feldmarwatch.com/product/iwc/portugieser/portugieser-automatic-42/", "date": "2026-12-22"},
+   "IW501701": {"amount": 14400, "by": "dealer", "source": "Feldmar Watch Company", "url": "https://feldmarwatch.com/product/iwc/portugieser/portugieser-automatic-42-2/", "date": "2026-12-22"}
+  },
+  "market": [
+   {"for": "the blue hands, IW501702", "match": {"ref": "IW501702"}, "grey": {"low": 12240, "high": 12380, "basis": "asking", "count": 2, "source": "WatchMaxx and Prestige Time", "url": "https://www.watchmaxx.com/iwc-watch-iw501702", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the gold hands, IW501701", "match": {"ref": "IW501701"}, "grey": {"low": 12240, "high": 12380, "basis": "asking", "count": 2, "source": "WatchMaxx and Prestige Time", "url": "https://www.watchmaxx.com/iwc-watch-iw501701", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "portugieser-chrono": {

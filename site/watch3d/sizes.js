@@ -53,6 +53,7 @@ export const SIZES = {
   'pelagos-39': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
   'portugieser-automatic-42': { diameter: 42.4, thickness: 13 },   // M M; lug to lug: a review's 48 and the maker's pictures' 52 disagree
   'patek-5172g': { diameter: 41, thickness: 11.45, lugToLug: 49.3 },   // M M R
+  'patek-6119': { diameter: 39, thickness: 8.08, lugToLug: 46.9 },   // M M M
   'portugieser-chrono': { diameter: 41, thickness: 13.1, lugToLug: 47 },   // P P P
   'ranger-79950': { diameter: 39, thickness: 12, lugToLug: 47 },   // M M P
   'ranger-36-79930': { diameter: 36, thickness: 11, lugToLug: 44 },   // M M P
