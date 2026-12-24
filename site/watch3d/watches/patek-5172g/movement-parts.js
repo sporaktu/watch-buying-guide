@@ -6,13 +6,13 @@
 //   engrave(bag, S.cut, strokes, h, width)  strokes cut into a flat top and gilt
 import * as THREE from '../../vendor/three.module.js';
 import { merge } from '../../kit/geo.js';
-import { plate, wheel as kitWheel, jewel as kitJewel, screw as kitScrew, ringPts, centred, domed } from '../../kit/finishes.js';
+import { plate, wheel as kitWheel, jewel as kitJewel, screw as kitScrew, ringPts, centred, domed, crossings } from '../../kit/finishes.js';
 
 export const at = (r, deg, c = [0, 0]) => [c[0] + r * Math.cos(deg * Math.PI / 180), c[1] + r * Math.sin(deg * Math.PI / 180)];
 export const circle = (c, r, n = 40) => ringPts(r, n, c[0], c[1]);
 
 export class Bag {
-  constructor() { this.by = new Map(); }
+  constructor() { this.by = new Map(); this.outlines = []; }
   add(material, ...geos) {
     if (!this.by.has(material)) this.by.set(material, []);
     for (const g of geos) if (g) this.by.get(material).push(g.index ? g.toNonIndexed() : g);
@@ -33,7 +33,7 @@ export class Bag {
     }
     return out;
   }
-  into(group, name, shadow) { this.home = group; const l = this.meshes(name, shadow); if (l.length) group.add(...l); return group; }
+  into(group, name, shadow) { this.home = group; group.userData.outlines = [...(group.userData.outlines || []), ...this.outlines]; const l = this.meshes(name, shadow); if (l.length) group.add(...l); return group; }
 }
 
 /** A closed curve through points read off a picture (centripetal Catmull-Rom); a point [u, v, 1] stays a sharp corner. step: about how long a piece of it is, mm. */
@@ -56,6 +56,9 @@ export function smooth(pts, step = 0.12) {
 /** Points along a circle's arc between two directions in degrees (anticlockwise when to > from), both ends included. */
 export function arcPts(c, r, from, to, step = 0.12) { const n = Math.max(1, Math.ceil(Math.abs(to - from) * Math.PI / 180 * r / step)); return Array.from({ length: n + 1 }, (_, i) => at(r, from + (to - from) * i / n, c)); }
 
+/** Notes a part's outline and top for the shade map (movement-shade.js), and for tools that look for parts cutting into each other. */
+export function note(bag, outline, h, holes = []) { if (note.log) note.log(bag, outline, h); if (bag) bag.outlines.push({ outline, holes, h: h[1] }); }
+
 /** A bridge, lever or plate: a finished flat top and one polished, rounded bevel all round it and round its holes. Returns { top, edge }. */
 export function slab(bag, outline, { holes = [], h, bevel = 0.13, holeBevel = 0.07, top, edge }) {
   // earcut silently drops a hole whose bevel runs into the outline's: say so instead
@@ -64,7 +67,7 @@ export function slab(bag, outline, { holes = [], h, bevel = 0.13, holeBevel = 0.
     for (const q of o) outline.forEach((p, i) => { const r = outline[(i + 1) % outline.length], x = r[0] - p[0], y = r[1] - p[1], t = Math.max(0, Math.min(1, ((q[0] - p[0]) * x + (q[1] - p[1]) * y) / (x * x + y * y || 1))); least = Math.min(least, Math.hypot(q[0] - p[0] - t * x, q[1] - p[1] - t * y)); });
     if (least < bevel + holeBevel + 0.005) console.error(`movement: a hole at (${o[0][0].toFixed(2)}, ${o[0][1].toFixed(2)}) lies in the bevel of its part: ${(bevel + holeBevel + 0.005 - least).toFixed(3)} too near`);
   }
-  if (slab.log) slab.log(bag, outline, h);                       // tools that look for parts cutting into each other listen here
+  note(bag, outline, h, holes);
   const p = plate(outline, { holes, z0: h[0], z1: h[1], bevel, holeBevel, steps: 4 });
   if (bag) bag.add(top, p.top).add(edge, p.edge);
   return p;
@@ -77,7 +80,7 @@ const floor = (c, r, h) => { const g = new THREE.CircleGeometry(r, 28).toNonInde
 /** A slotted steel screw with a flat black-polished head and a bright bevel, its top at h, slot at deg. Stands in a sink(c, r). */
 export function screw(bag, S, c, r, h, deg = 0, { deep = 0.3, slot = 0.17 } = {}) {
   const s = kitScrew(c, r, h - deep, h, deg, { slot, bevel: Math.min(0.06, r * 0.12) });
-  bag.add(S.mirror, s.head).add(S.steel(95), s.slot).add(S.dark, floor(c, r + 0.08, h - deep));
+  bag.add(S.mirror, domed(s.head, c, r, 0.1)).add(S.steel(95), s.slot).add(S.dark, floor(c, r + 0.08, h - deep));
 }
 /** A steady pin: a small polished dome in its own polished ring. */
 export function pin(bag, S, c, r, h) {
@@ -93,7 +96,8 @@ export function jewel(bag, S, c, r, h, { chaton = 0, pivot = true } = {}) {
 }
 /** A toothed or smooth wheel about c, grained round its own middle. spec: kit wheel()'s. Turning wheels: leave c at [0, 0] and move their mesh. */
 export function gear(bag, S, spec, c = [0, 0], { top = S.gilt, edge = S.giltEdge } = {}) {
-  if (slab.log) slab.log(bag, circle(c, spec.r, 72), [spec.z0, spec.z1]);
+  const { r, teeth = 0, depth = 0.12, rim = r * 0.16, hub = r * 0.24, spokes = 5, spokeW = r * 0.12, phase = 0 } = spec;
+  note(bag, circle(c, r, 72), [spec.z0, spec.z1], spokes ? crossings(hub, r - (teeth ? depth : 0) - rim, spokes, spokeW, { phase }).map((l) => l.map((q) => [q[0] + c[0], q[1] + c[1]])) : []);
   const w = kitWheel(spec); for (const g of [w.top, w.edge]) g.translate(c[0], c[1], 0);
   bag.add(top, centred(w.top, c)).add(edge, w.edge);
 }

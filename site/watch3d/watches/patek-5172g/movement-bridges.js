@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { H, AXES, SERIAL } from './movement-data.js';
-import { Bag, smooth, slab, circle, screw, pin, jewel, engrave, arcPts, at } from './movement-parts.js';
+import { Bag, smooth, slab, circle, screw, pin, jewel, engrave, arcPts, at, domed, centred } from './movement-parts.js';
 import { words, round, roundFoot, bend } from './movement-letters.js';
 
 const RIM = 14.8, SINK = 0.15;                                  // the plate's radius; how wide a countersink's polished ring is
@@ -21,9 +21,10 @@ export async function buildBridges({ S }) {
   // --- the main plate: pearled floor, the ring round it with its gilt recesses, raised decks
   slab(low, circle([0, 0], RIM - 0.4, 160), { h: [0.6, H.floor], bevel: 0.02, top: S.perlage, edge: S.bevel });
   const pits = [[6.7, 22], [-31.7, -19.5], [-77, -67.7], [-87.6, -81.8], [-110.8, -102], [-142.2, -135.5], [-167.2, -157.7]].sort((a, b) => a[0] - b[0]);
-  const wall = [[14.33, H.floor - 0.1], [14.33, H.rim[1] - 0.08], [14.41, H.rim[1]], [14.62, H.rim[1]], [14.8, H.rim[1] - 0.18], [14.8, 0]];
+  const wall = [[14.8, 0], [14.8, H.rim[1] - 0.18], [14.62, H.rim[1]], [14.41, H.rim[1]], [14.33, H.rim[1] - 0.08], [14.33, H.floor - 0.1]];
   pits.forEach((p, i) => { const q = pits[(i + 1) % pits.length], to = q[0] + (i === pits.length - 1 ? 360 : 0); low.add(S.bevel, lathe([wall], { segs: Math.max(6, Math.round((to - p[1]) / 2)), phi0: p[1] * Math.PI / 180, phiLen: (to - p[1]) * Math.PI / 180 })); });
-  low.add(S.pit, lathe([[[14.2, 1.9], [14.72, 1.9], [14.72, 0]]], { segs: 160 }));
+  for (const [a, b] of pits) low.add(S.pit, lathe([[[14.72, 0], [14.72, 1.9], [14.2, 1.9]]], { segs: 16, phi0: (a - 1) * Math.PI / 180, phiLen: (b - a + 2) * Math.PI / 180 }));
+  low.add(S.rim, centred(lathe([[[14.4, 2.5], [14.0, 2.5]]], { segs: 160 }), [0, 0]));
   slab(low, smooth([...rimArc(14.3, 38, 160), [-11.5, 4.5], [-8, 5], [0, 5.4], [6, 7.5]]), { h: [H.floor, H.deck], bevel: 0.06, top: S.perlage, edge: S.bevel });
   slab(low, smooth([...rimArc(14.3, -17.5, 43), [8.6, 8.6], [9, 3], [9.4, -3.2]]), { h: [H.floor, 2.95], bevel: 0.08, top: S.perlage, edge: S.bevel });
   slab(low, smooth([...rimArc(14.3, 171, 190), [-11.25, -2.4], [-11.0, -1.3], [-10.7, 0.3], [-11.5, 1.4]]), { h: [H.floor, H.deck], bevel: 0.06, top: S.perlage, edge: S.bevel });
@@ -50,7 +51,7 @@ export async function buildBridges({ S }) {
   const big = [-12.62, 2.71], ruby = [-8.02, 1.64];
   slab(low, smooth(lower, 0.16), { holes: [hole(big, 0.7), hole(ruby, 0.62), hole([5.15, 2.5], 0.4), hole([6.95, 6.2], 0.4)], h: LOW, holeBevel: SINK, top: S.stripes, edge: S.bevel });
   screw(low, S, big, 0.7, LOW[1] - 0.01, 113); jewel(low, S, ruby, 0.62, LOW[1] - 0.06); jewel(low, S, [5.15, 2.5], 0.4, LOW[1] - 0.05); pin(low, S, [6.95, 6.2], 0.24, LOW[1] - 0.1); pin(low, S, [7.75, 5.75], 0.2, LOW[1] + 0.02);
-  slab(low, circle([4.75, 8.2], 0.88, 48), { h: [LOW[1], LOW[1] + 0.25], bevel: 0.07, top: S.mirror, edge: S.bevel });
+  domed(slab(low, circle([4.75, 8.2], 0.88, 48), { h: [LOW[1], LOW[1] + 0.25], bevel: 0.07, top: S.cap, edge: S.bevel }).top, [4.75, 8.2], 0.88, 0.12);
   // the arm that reaches over the second wheel to the middle; the third wheel's jewel sits in it
   slab(low, smooth([[-6.6, -1.5], [-5.6, -2.15], [-4.57, -2.07], [-3.5, -1.88], [-2.6, -1.86], [-1.3, -1.7], [0.4, -1.75], [1.6, -0.9], [1.75, 0.4], [0.9, 1.4], [-0.8, 1.45], [-2.2, 1.36], [-3.43, 1.33], [-4.8, 1.5], [-6.3, 1.2], [-7, 0]]), { holes: [hole(AXES.third, 0.68), hole([-2.1, -0.25], 0.36)], holeBevel: 0.08, h: [3.65, 4.0], bevel: 0.1, top: S.steel(95), edge: S.bevel });
   jewel(low, S, AXES.third, 0.48, 3.97, { chaton: 0.18 }); pin(low, S, [-2.1, -0.25], 0.3, 3.9);
@@ -73,7 +74,7 @@ export async function buildBridges({ S }) {
   // --- clamps: blasted steel, as on the cased watch
   const tab = (c, w, dir, far) => { const [x, y] = [Math.cos(dir * Math.PI / 180), Math.sin(dir * Math.PI / 180)], n = [-y, x]; return [...arcPts(c, w, dir + 90, dir + 270), [c[0] + x * far - n[0] * w * 1.08, c[1] + y * far - n[1] * w * 1.08], [c[0] + x * far + n[0] * w * 1.08, c[1] + y * far + n[1] * w * 1.08]]; };
   slab(low, tab([-2.28, 12.75], 0.95, 98, 1.45), { h: [H.deck, 2.85], bevel: 0.14, top: S.steel(95), edge: S.bevel }); slab(low, tab([-2.28, 12.88], 0.6, 98, 1.75), { h: [2.7, 3.12], bevel: 0.05, top: S.blast, edge: S.blast });
-  slab(low, circle([2.05, -13.05], 0.72, 48), { h: [1.9, 1.99], bevel: 0.04, top: S.mirror, edge: S.bevel }); slab(low, tab([2.1, -13.3], 0.58, -82, 1.3), { h: [1.95, 2.35], bevel: 0.05, top: S.blast, edge: S.blast });
+  domed(slab(low, circle([2.05, -13.05], 0.72, 48), { h: [1.9, 1.99], bevel: 0.04, top: S.cap, edge: S.bevel }).top, [2.05, -13.05], 0.72, 0.12); slab(low, tab([2.1, -13.3], 0.58, -82, 1.3), { h: [1.95, 2.35], bevel: 0.05, top: S.blast, edge: S.blast });
   slab(low, [...bay.map((p) => [p[0] * 1.004, p[1]]), [-13.2, 6.1], [-14.1, 4.4]], { h: [2.0, 2.75], bevel: 0.05, top: S.blast, edge: S.blast, holes: [hole([-12.3, 5.0], 0.6)], holeBevel: 0.05 }); screw(low, S, [-12.3, 5.0], 0.6, 3.05, 8);
   slab(low, smooth([[10.55, -7.0], [11.3, -6.95], [12.0, -7.5, 1], [12.2, -7.9], [11.2, -9.0, 1], [10.75, -8.4], [10.45, -7.7]]), { h: [2.85, 3.05], bevel: 0.05, top: S.blast, edge: S.blast }); screw(low, S, [11.1, -7.6], 0.62, 3.4, 14, { deep: 0.36 });
 
@@ -123,8 +124,8 @@ export async function buildBridges({ S }) {
   slab(up, smooth([[3.6, -8.9], [10.7, -9.1, 1], ...rev(rimArc(14.25, 288, 320.6)).slice(1, -1), [4.2, -13.4, 1], [3.0, -11.6]]), { h: [H.floor, H.cock[0] + 0.05], bevel: 0, top: S.steel(95), edge: S.steel(95) });
   screw(up, S, s1, 0.45, T + 0.05, -18); screw(up, S, s2, 0.74, T + 0.05, 61);
   // the balance's jewel in its shock spring
-  up.add(S.bevel, lathe([[[0.56, T - 0.3], [0.56, T - 0.06], [0.6, T - 0.02], [0.72, T - 0.02], [0.8, T - 0.1], [0.8, T - 0.3]]], { segs: 48 }).translate(b[0], b[1], 0)); jewel(up, S, b, 0.44, T - 0.1);
-  { const g = new THREE.CircleGeometry(0.82, 32); g.translate(b[0], b[1], T - 0.32); up.add(S.dark, g); }
+  up.add(S.bevel, lathe([[[0.8, T - 0.3], [0.8, T - 0.1], [0.72, T - 0.02], [0.6, T - 0.02], [0.56, T - 0.06], [0.56, T - 0.3]]], { segs: 48 }).translate(b[0], b[1], 0)); jewel(up, S, b, 0.44, T - 0.1);
+  up.add(S.bevel, lathe([[[0.86, T - 0.2], [0.8, T - 0.13], [0.62, T - 0.13], [0.58, T - 0.17], [0.49, T - 0.2], [0.47, T - 0.4]]], { segs: 64 }).translate(b[0], b[1], 0));
   for (const k of [90, 270]) engrave(up, S.mirror, [arcPts([b[0] + 0.5 * Math.cos(k * Math.PI / 180), b[1] + 0.5 * Math.sin(k * Math.PI / 180)], 0.2, k + 110, k + 250, 0.05), arcPts(b, 0.5, k + 24, k + 62, 0.06), arcPts(b, 0.5, k - 62, k - 24, 0.06)], T - 0.05, 0.07, 0.4);
   // the eyelet that sets the balance's end play, with its screw
   slab(up, [...arcPts(e1, 0.4, -9, 171, 0.12), ...arcPts(e2, 0.4, 171, 351, 0.12)], { h: [T - 0.4, T - 0.08], bevel: 0.06, holes: [circle([0.092, -8.31], 0.12, 20), circle([-0.042, -9.23], 0.12, 20)], holeBevel: 0.04, top: S.steel(17), edge: S.bevel });

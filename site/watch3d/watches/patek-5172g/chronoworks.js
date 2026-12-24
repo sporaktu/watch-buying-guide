@@ -10,7 +10,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, TAU } from '../../kit/geo.js';
 import { H, AXES, TEETH, CLUTCH_SWING } from './movement-data.js';
-import { Bag, smooth, slab, circle, screw, pin, jewel, gear, arcPts, at } from './movement-parts.js';
+import { Bag, smooth, slab, note, circle, screw, pin, jewel, gear, arcPts, at, domed } from './movement-parts.js';
 import { plate, centred } from '../../kit/finishes.js';
 import { COLUMNS, COUNTER } from './chrono.js';
 
@@ -38,8 +38,8 @@ export async function buildWorks({ S, frozen }) {
     slab(bag, saw, { h: H.ratchet, bevel: 0.03, top: S.steel(95), edge: S.bevel });
     for (let i = 0; i < COLUMNS; i++) { const a = BEAKS + 60 * i; slab(bag, [...arcPts([0, 0], 2.14, a - 13, a + 13, 0.1), ...arcPts([0, 0], 1.25, a + 15, a - 15, 0.1)], { h: H.columns, bevel: 0.03, top: S.steel(95), edge: S.bevel }); }
     bag.add(S.mirror, lathe([[[1.1, H.ratchet[1]], [1.1, H.cap[0]]]], { segs: 40 }));
-    const c = plate(circle([0, 0], 2.23, 128), { holes: [circle([0, 0], 0.96, 64)], z0: H.cap[0], z1: H.cap[1], bevel: 0.07, holeBevel: 0.01, steps: 4 }); if (slab.log) slab.log(bag, circle([0, 0], 2.23, 72), H.cap); bag.add(S.mirror, c.top).add(S.bevel, c.edge);
-    bag.add(S.bevel, lathe([[[0.7, H.cap[1] - 0.16], [0.72, H.cap[1] - 0.14], [0.96, H.cap[1]]]], { segs: 64 }));
+    const c = plate(circle([0, 0], 2.23, 128), { holes: [circle([0, 0], 0.96, 64)], z0: H.cap[0], z1: H.cap[1], bevel: 0.07, holeBevel: 0.01, steps: 4 }); note(bag, circle([0, 0], 2.23, 72), H.cap); bag.add(S.cap, domed(c.top, [0, 0], 2.23, 0.2)).add(S.bevel, c.edge);
+    bag.add(S.bevel, lathe([[[0.96, H.cap[1]], [0.72, H.cap[1] - 0.14], [0.7, H.cap[1] - 0.16]]], { segs: 64 }));
     screw(bag, S, [0, 0], 0.68, H.cap[1] - 0.01, -29, { deep: 0.2, slot: 0.24 });
   });
 
@@ -48,7 +48,7 @@ export async function buildWorks({ S, frozen }) {
   const stop = turning('stopwatch wheel', AXES.centre, (bag) => {
     const T = TEETH.stop, w = [[54, 21], [126, 23], [198, 21], [262, 24]].map(([a, b]) => { const r0 = 1.72, r1 = 2.55; return [...arcPts([0, 0], r1, a - b + 4, a + b - 4, 0.18), ...arcPts([0, 0], r0, a + b - 1, a - b + 1, 0.18)]; }), t = [], p = 360 / T.n;
     for (let i = 0; i < T.n; i++) t.push(at(T.r - T.deep, i * p - 0.36 * p), at(T.r, i * p - 0.07 * p), at(T.r, i * p + 0.07 * p), at(T.r - T.deep, i * p + 0.36 * p));
-    const g = plate(t, { holes: w, z0: H.wheels[0], z1: H.wheels[1], bevel: 0, holeBevel: 0.035, steps: 2 }); if (slab.log) slab.log(bag, circle([0, 0], T.r, 90), H.wheels);
+    const g = plate(t, { holes: w, z0: H.wheels[0], z1: H.wheels[1], bevel: 0, holeBevel: 0.035, steps: 2 }); note(bag, circle([0, 0], T.r, 90), H.wheels, w);
     bag.add(S.gilt, centred(g.top, [0, 0])).add(S.giltEdge, g.edge);
     slab(bag, cam((k) => snail[0] + (snail[1] - snail[0]) * ((((feelAt / 360 - k) % 1) + 1) % 1), 120), { h: H.snail, bevel: 0.03, holes: [120, 175, 215, 262].map((a) => circle(at(1.62, a), 0.2, 20)), holeBevel: 0.03, top: S.cream, edge: S.bevel });
     slab(bag, heart(0), { h: H.hearts, bevel: 0.03, top: S.mirror, edge: S.bevel }); bag.add(S.mirror, lathe([[[0.2, 3.7], [0.2, H.bridges[0] + 0.1]]], { segs: 20 }));
@@ -75,7 +75,7 @@ export async function buildWorks({ S, frozen }) {
     slab(bag, smooth(own([[-2.42, 3.42], [-2.1, 3.12], [-1.7, 3.05], [-1.44, 3.25], [-1.04, 3.7], [-0.44, 4.16], [0.16, 4.56], [0.7, 4.66], [1.25, 4.4], [1.6, 3.95], [1.74, 3.45], [1.95, 3.03], [2.47, 2.79], [2.95, 2.42], [3.37, 1.95], [3.68, 1.42], [3.84, 0.95], [3.82, 0.47], [3.68, 0.34, 1], [3.66, -0.32], [3.63, -0.87, 1], [3.84, -0.87], [4.03, -0.58], [4.1, -0.05], [4.13, 0.63], [4.03, 1.26], [3.79, 1.89], [3.42, 2.47], [2.95, 2.95], [2.47, 3.37], [2.32, 3.68], [2.37, 3.95], [2.68, 4.26], [3.05, 4.58], [3.21, 5.0], [3.12, 5.42], [2.85, 5.72], [2.45, 5.82], [1.95, 5.68], [1.45, 5.3], [1.05, 5.56], [0.58, 5.72, 1], [-0.04, 5.03], [-0.44, 4.76], [-0.97, 4.5], [-1.57, 4.25], [-2.08, 4.12], [-2.42, 3.8]]), 0.1),
       { holes: [hole(to(eccentric), 0.34), hole(pivot.map(() => 0), 0.52), hole(to([0.84, 5.28]), 0.17)], h: K, bevel: 0.055, holeBevel: 0.02, top: S.steel(113), edge: S.bevel });
     screw(bag, S, to(eccentric), 0.34, C[1] - 0.06, 22, { deep: 0.4 }); pin(bag, S, to([0.84, 5.28]), 0.17, K[1]);
-    bag.add(S.rose, lathe([[[0.33, K[1] - 0.12], [0.34, K[1] - 0.02], [0.4, K[1] + 0.02], [0.48, K[1] + 0.02], [0.52, K[1] - 0.03], [0.52, K[0]]]], { segs: 40 })); screw(bag, S, [0, 0], 0.32, K[1] - 0.03, 84, { deep: 0.2 });
+    bag.add(S.rose, lathe([[[0.52, K[0]], [0.52, K[1] - 0.03], [0.48, K[1] + 0.02], [0.4, K[1] + 0.02], [0.34, K[1] - 0.02], [0.33, K[1] - 0.12]]], { segs: 40 })); screw(bag, S, [0, 0], 0.32, K[1] - 0.03, 84, { deep: 0.2 });
   });
 
   // --- the hammers: the seconds' above, the minutes' below it, one axis under the big ruby
@@ -96,13 +96,13 @@ export async function buildWorks({ S, frozen }) {
   // --- the minute counter: the saw-toothed wheel with its heart, the gold rocker that feeds it, its jumper
   const counter = turning('minute counter', AXES.minute, (bag) => {
     const T = TEETH.counter, p = 360 / T.n, saw = []; for (let i = 0; i < T.n; i++) { const a = i * p; saw.push(at(T.r - T.deep, a), at(T.r, a + 0.72 * p), at(T.r - 0.02, a + 0.8 * p), at(T.r - T.deep, a + 0.93 * p)); }
-    const g = plate(saw, { z0: H.counter[0], z1: H.counter[1], bevel: 0, steps: 2 }); if (slab.log) slab.log(bag, circle([0, 0], T.r, 72), H.counter); bag.add(S.cream, centred(g.top, [0, 0])).add(S.bevel, g.edge);
+    const g = plate(saw, { z0: H.counter[0], z1: H.counter[1], bevel: 0, steps: 2 }); note(bag, circle([0, 0], T.r, 72), H.counter); bag.add(S.cream, centred(g.top, [0, 0])).add(S.bevel, g.edge);
     slab(bag, heart(90), { h: [arm[0], arm[1]], bevel: 0.03, top: S.mirror, edge: S.bevel }); bag.add(S.mirror, lathe([[[0.2, 3.7], [0.2, H.bridges[0] + 0.1]]], { segs: 20 }));
   });
   const R = [4.06, 4.3];
   const rocker = turning('minute rocker', AXES.mid, (bag, own, to) => {
     slab(bag, smooth(own([[3.45, 4.55], [3.6, 4.62], [4.0, 4.26], [4.32, 4.15], [4.74, 4.21], [5.05, 4.55, 1], [5.95, 4.1, 1], [5.68, 3.79], [5.47, 3.32], [5.26, 2.89], [5.13, 2.42], [5.03, 1.89], [5.03, 1.26], [5.18, 0.68], [5.58, 0.11], [6.05, -0.58], [6.53, -1.47], [7.0, -2.6], [7.5, -3.3], [7.4, -3.95], [6.85, -4.0], [6.6, -3.4], [6.47, -1.89], [5.95, -0.95], [5.47, -0.21], [5.05, 0.26], [4.63, 0.53], [4.1, 0.7], [3.6, 0.72], [2.32, 1.18, 1], [2.36, 1.42, 1], [3.6, 1.3], [4.1, 1.24], [4.53, 0.88], [4.74, 0.86], [4.84, 1.05], [4.84, 1.79], [4.68, 2.11], [4.47, 2.11], [4.25, 1.72], [4.02, 1.42], [3.9, 1.62], [4.21, 2.21], [4.24, 2.89], [4.05, 3.42], [3.68, 4.05]]), 0.1), { h: R, bevel: 0.05, top: S.roseSteel, edge: S.rose });
-    bag.add(S.mirror, lathe([[[0, 4.37], [0.55, 4.37], [0.59, 4.33], [0.59, 4.2]].reverse()], { segs: 48 }).translate(...to([4.82, 3.55]), 0));
+    { const c = to([4.82, 3.55]), g = plate(circle([0, 0], 0.59, 48), { z0: 4.2, z1: 4.37, bevel: 0.04, steps: 3 }); for (const x of [domed(g.top, [0, 0], 0.59, 0.2), g.edge]) { x.translate(c[0], c[1], 0); bag.add(S.cap, x); } }
   });
   slab(still, smooth([[4.18, 0.34], [4.62, -0.03], [5.26, -0.78], [5.8, -1.66], [6.26, -2.6], [6.6, -3.3], [6.45, -3.4], [6.12, -2.75], [5.75, -1.95], [5.3, -1.2], [4.75, -0.45], [4.12, 0.12]]), { h: [3.75, 4.0], bevel: 0.04, top: S.roseSteel, edge: S.rose });     // the blade spring below it
   { const l = [[3.42, 4.2], [3.95, 3.1], [4.35, 2.1], [4.75, 1.15], [5.15, 0.1], [5.55, -1.1], [6.0, -2.3], [6.5, -3.5]], w = 0.022; slab(still, smooth([...l.map((q) => [q[0] - w, q[1] - w * 0.4]), ...l.slice().reverse().map((q) => [q[0] + w, q[1] + w * 0.4])]), { h: [4.31, 4.35], bevel: 0.008, top: S.bevel, edge: S.bevel }); }     // and the wire

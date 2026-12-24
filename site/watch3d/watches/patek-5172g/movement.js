@@ -7,6 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { makeCalibre } from './movement-finish.js';
 import { checkCalibre } from './movement-data.js';
+import { shadeMap } from './movement-shade.js';
 
 const PARTS = [['bridges', () => import('./movement-bridges.js'), 'buildBridges'], ['train', () => import('./movement-train.js'), 'buildTrain'], ['works', () => import('./chronoworks.js'), 'buildWorks']];
 
@@ -17,6 +18,12 @@ export async function buildMovement({ M, F, D, frozen, report }) {
   for (const [name, load, fn] of PARTS) {
     try { const p = await (await load())[fn]({ M, F, S, D, frozen, report }); p.group.name = name; inner.add(p.group); built.push(p); } catch (err) { console.error(err); report.warnings.push(`movement: ${name} left out (${(err && err.message) || err})`); }
   }
+  // the shade between the storeys (movement-shade.js), from where every part lies when the stopwatch stands at zero
+  const parts = []; inner.updateMatrixWorld(true);
+  const home = inner.matrixWorld.clone().invert(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+  inner.traverse((o) => { for (const q of o.userData.outlines || []) { m.multiplyMatrices(home, o.matrixWorld); const lay = (l) => l.map((p) => { v.set(p[0], p[1], q.h).applyMatrix4(m); return [v.x, v.y]; }); parts.push({ outline: lay(q.outline), holes: q.holes.map(lay), h: q.h }); } delete o.userData.outlines; });
+  S.shade.map.value = shadeMap(parts);
+  const update = inner.updateMatrixWorld; inner.updateMatrixWorld = function (force) { update.call(this, force); S.shade.frame.value.copy(this.matrixWorld).invert(); };
   return {
     group,
     follow(chrono) { for (const p of built) if (p.follow) p.follow(chrono); },

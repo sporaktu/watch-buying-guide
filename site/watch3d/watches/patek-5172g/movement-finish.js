@@ -3,7 +3,7 @@
 // edge, and one fine graining runs across all bands at 95 degrees while the bands lie at 55. Patterns are laid out in the mesh's own x and y, so a static
 // striped part is built where it lies (u, v) and its mesh never moved: then the stripes run on from bridge to bridge as they do on the watch.
 //   S.stripes   striped bridges          S.steel(angle)  levers and springs, straight grain (degrees)     S.perlage  the main plate
-//   S.bevel     polished anglage, countersinks, pins     S.mirror   flat black-polished caps and screw heads
+//   S.bevel     polished anglage, countersinks, pins     S.mirror   polished screw heads, pins, arbors     S.cap  the wide black-polished caps     S.rim  the plate's rim
 //   S.gilt      wheels, grained round their own middle (kit centred())     S.giltEdge  their teeth and bevels     S.giltFlat(angle)  the gilt cocks
 //   S.cut       engraving, gilt          S.roseSteel  the red gold levers' grained tops     S.rose      chatons and the red gold springs     S.ruby     S.cream  the counter's wheel     S.pit  gilt recesses
 //   S.blast     the clamps that hold the calibre in the case
@@ -12,6 +12,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG } from '../../kit/geo.js';
 import { makeFinishes, finishMaterial } from '../../kit/finishes.js';
 import { STRIPE } from './movement-data.js';
+import { shaded } from './movement-shade.js';
 
 const f = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 /** Stripes as slopes: finishMaterial's 'stripes' with its band exchanged. measures: width, angle, slope, unused. */
@@ -37,7 +38,7 @@ function patekStripes(o) {
         s.x += ( finHash( line * 1.37 + piece * 7.7 ) - 0.5 ) * 3.4 * q * ( 1.0 - q ) * ( 1.0 - smoothstep( 0.25, 0.7, px / 0.045 ) );
         dir = g; ani = 1.0;
         grad = b * w * uFinP.z * far + gx * s.y * uFinG.x;
-        tone = ( 1.0 + s.x * uFinG.y ) * ( 1.0 - 0.13 * w * far );
+        tone = ( 1.0 + s.x * uFinG.y ) * ( 1.0 - 0.19 * w * far );
       }
       void finishAt(`)
       .replace('finBand( dot( d, b ) / uFinP.x, dot( d, a ), 0.0, a, b, uFinP.x, px, dir, ani, grad, tone );', 'patekBand( d, px, dir, ani, grad, tone );');
@@ -48,15 +49,17 @@ function patekStripes(o) {
 }
 
 export function makeCalibre(M) {
-  const K = makeFinishes(M), S = {}, own = [];
-  const keep = (m, name) => { m.name = name; own.push(m); return m; };
+  const K = makeFinishes(M), S = { shade: { map: { value: null }, frame: { value: new THREE.Matrix4() } } }, own = [];
+  const keep = (m, name) => { m.name = name; own.push(m); return shaded(m, S.shade); };
   S.stripes = keep(patekStripes({ color: 0xe0e0e2 }), 'calibre stripes');
   const grains = new Map(), once = (k, make) => { if (!grains.has(k)) grains.set(k, make()); return grains.get(k); };
   S.steel = (angle = 95) => once(`s${angle}`, () => keep(K.brushed({ angle: angle * DEG, fine: 0.03, color: 0xc6c7ca, roughness: 0.3, tone: 0.2, relief: 0.07 }), `calibre steel ${angle}`));
   S.giltFlat = (angle = 45) => once(`g${angle}`, () => keep(K.brushed({ angle: angle * DEG, fine: 0.03, color: 0xe6bf72, roughness: 0.28, tone: 0.16 }), `calibre gilt ${angle}`));
-  S.perlage = keep(K.perlage({ pitch: 0.56, spot: 0.62, dish: 0.03, color: 0xe2e2e3, roughness: 0.36, anisotropy: 0.6, relief: 0.1, tone: 0.24 }), 'calibre pearled');
+  S.perlage = keep(K.perlage({ pitch: 0.56, spot: 0.62, dish: 0.014, color: 0xe4e4e5, roughness: 0.38, anisotropy: 0.42, relief: 0.1, tone: 0.24 }), 'calibre pearled');
   S.bevel = keep(M.polished.clone(), 'calibre polish'); S.bevel.color.set(0xe9e9ec);
   S.mirror = keep(M.polished.clone(), 'calibre mirror'); S.mirror.color.set(0xeeeeef);
+  S.cap = keep(M.polished.clone(), 'calibre cap'); S.cap.color.set(0xffffff); S.cap.roughness = 0.24; S.cap.envMapIntensity = 1.5;   // black polish as the maker shows it, white: it must not go black where the room is dark
+  S.rim = keep(K.grain({ ownCentre: true, color: 0xe6e6e8, roughness: 0.32, tone: 0.1 }), 'calibre rim');
   S.gilt = keep(K.grain({ ownCentre: true, color: 0xebc67c, roughness: 0.27, tone: 0.16, fine: 0.028 }), 'calibre gilt wheel');
   S.giltEdge = keep(new THREE.MeshPhysicalMaterial({ color: 0xf0c56e, metalness: 1, roughness: 0.14 }), 'calibre gilt edge');
   S.cut = keep(new THREE.MeshPhysicalMaterial({ color: 0xffc658, metalness: 1, roughness: 0.27 }), 'calibre gilt engraving');
@@ -67,6 +70,6 @@ export function makeCalibre(M) {
   S.pit = keep(new THREE.MeshPhysicalMaterial({ color: 0xd29c44, metalness: 1, roughness: 0.46 }), 'calibre gilt recess');
   S.blast = keep(new THREE.MeshPhysicalMaterial({ color: 0xb9babd, metalness: 1, roughness: 0.52 }), 'calibre blasted steel');
   S.dark = keep(new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6, roughness: 0.6 }), 'calibre shadow');
-  S.dispose = () => { for (const m of own) m.dispose(); };
+  S.dispose = () => { for (const m of own) m.dispose(); if (S.shade.map.value) S.shade.map.value.dispose(); };
   return S;
 }

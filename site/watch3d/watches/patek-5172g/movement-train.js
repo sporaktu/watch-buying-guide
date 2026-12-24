@@ -49,7 +49,7 @@ export async function buildTrain({ S, frozen }) {
   const B = H.balance, R = 4.39, r = 4.06;
   const ring = [...arcPts([r + 0.05, B[1] - 0.05], 0.05, 180, 90, 0.03), ...arcPts([R - 0.1, B[1] - 0.1], 0.1, 90, 0, 0.04), [R, B[0]], [r, B[0]]];
   const balance = turning('balance', AXES.balance, (bag) => {
-    bag.add(S.giltEdge, lathe([ring.concat([ring[0]])], { segs: 160 }));
+    bag.add(S.giltEdge, lathe([ring.concat([ring[0]]).reverse()], { segs: 160 }));
     const holes = [0, 1, 2, 3].map((k) => {
       const a = (18.3 + 90 * k) * DEG, b = a + Math.PI / 2, side = (base, sgn) => { const l = []; for (let q = 0.75; q < 4.03; q += 0.16) l.push(q); l.push(4.03); return l.map((q) => { const w = sgn * Math.asin(Math.min(0.6, wide(q) / q)); return [q * Math.cos(base + w), q * Math.sin(base + w)]; }); };
       const l1 = side(a, 1), l2 = side(b, -1).reverse(), a1 = Math.atan2(l1[l1.length - 1][1], l1[l1.length - 1][0]) / DEG; let a2 = Math.atan2(l2[0][1], l2[0][0]) / DEG; if (a2 < a1) a2 += 360;
