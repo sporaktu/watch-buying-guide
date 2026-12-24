@@ -134,15 +134,14 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
 
 - The six views of both versions in the studio light, in the display case and at night, and at the phone's quality: strict, exit 0, no warnings,
   no console messages, no failed requests. The 20 close-ups below, both versions: the same.
-- `checkDims`, the strap's check and `checkMovement`: nothing. The first two were seen to fail when a figure was spoiled on purpose.
+- `checkDims`, the strap's check and `checkMovement`: nothing. Each was seen to fail when a figure was spoiled on purpose.
 - Front view against the maker's straight front picture, 16 lengths read the same way off both: 15 within 3 per cent, the letters of PATEK
   PHILIPPE 0.05 mm (4 per cent) shorter.
 - The movement's tones against the maker's two pictures of it: the bridges' and plate's greys within 15 from the darkest tenth to the lightest; the
   gold as said under Known faults.
 - Hands against the clock, eight steps a second counted on screen, three changes to white gold and back with nothing left in memory, and the
   balance swinging 270 degrees each way, eight passes a second.
-- Polished parts in all six views, both lights: none goes black. (In the last round the display-case run stopped before its first picture, with
-  "no 3D watch canvas in the page", while other builds were using the graphics card. Run again by itself, it passed.)
+- Polished parts in all six views, both lights: none goes black.
 - Skin depth, both versions, at wrists of 160, 193 and 215 mm and, on the smaller arm, of 125, 150 and 200: the back lies 0.25 mm in (limit
   0.29), the buckle 0.01, the strap not at all. Lying in either hand, dial up or turned over, it goes 0.01 mm in at most.
 - Looked at in the hand, dial up and turned over, both versions and both arms: the movement keeps its stripes and gold, nothing black or glowing.
