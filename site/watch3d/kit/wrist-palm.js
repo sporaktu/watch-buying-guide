@@ -35,7 +35,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
   const roots = [0, 1].map((h) => {
     const mine = all.filter((q) => !q.clasp && (q.half === h || q.half < 0)), end = (q) => alongOf(h, h ? q.u0 : q.u1), root = mine.filter((q) => (links ? middle(q) < -0.25 * pitch : !ofCase(q))), least = Math.min(...root.map(end));
     if (root.length && (!links || (root.length > 40 && root.every((q) => q.long < pitch * 0.9)))) return { bar: true, least, start: clamped(least + 2, -6, 3), tongue: least < -8.5, near: [] };      // tongue: it goes on under the case, and that stays there
-    const mids = links ? mine.filter((q) => q.body.long > pitch * 0.6 && q.body.long < pitch * 1.8).map(middle).filter((l) => l > -0.25 * pitch) : [];
+    const mids = links ? mine.filter((q) => q.long > pitch * 0.6 && q.long < pitch * 1.8).map((q) => alongOf(h, (q.u0 + q.u1) / 2)).filter((l) => l > -0.25 * pitch) : [];      // each piece's own middle, not its link's: a strip of shade joined to the first link moves the link's middle back, and it would pass for an end piece
     return { bar: false, start: links ? clamped((mids.length ? Math.min(...mids) : 3 + pitch / 2) - pitch / 2, -8, 10) : 0 };
   }), still = (q) => { const r = roots[Math.max(0, q.half < 0 ? halfOf(q, q.body.u) : q.half)]; return r.bar && !(links && q.body.tied) ? !links && ofCase(q) : links && (middle(q) < r.start || q.body.tied) && q.body.long < pitch * 1.8; };
 
