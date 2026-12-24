@@ -1,0 +1,121 @@
+/* The Common complications page (lab.js): one section after another, each with a dial on the left that can be turned and
+   pressed, the explanation and controls on the right, and the watches that have it underneath. */
+.lab{overflow-anchor:none}   /* lab.js keeps the reader's place itself */
+.lab-jump ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));counter-reset:n;border-top:1px solid var(--ink)}
+.lab-jump li{counter-increment:n}
+.lab-jump a{height:100%;display:flex;gap:12px;align-items:baseline;min-height:44px;padding:11px 12px 10px 0;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;font-size:16px;line-height:1.35}
+.lab-jump a::before{content:counter(n);color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.3em}
+.lab-jump a:hover{text-decoration:underline;text-underline-offset:3px}
+.lab-one{scroll-margin-top:0}
+.lab-one h2{line-height:1.12}
+.lab-one h2:focus{outline:0}
+.lab-one .lab-plate:not(.on){min-height:620px}
+.lab-failed{padding:22px}
+.lab-failed button{font:500 15px/1.2 var(--font);border:1px solid var(--ink);background:transparent;color:var(--ink);padding:11px 14px;min-height:44px;cursor:pointer}
+.lab-has{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding-top:18px}
+.lab-has>div{padding-right:22px}
+.lab-has>div:nth-child(2){padding-left:24px;padding-right:0}
+.lab-has h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.lab-has ul{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.45}
+.lab-has li{padding:3px 0}
+.lab-has li span{color:var(--muted)}
+.lab-has li span::before{content:'· '}
+.lab-has summary{cursor:pointer;font-size:16px;padding:6px 0;color:var(--muted)}
+.lab-plate{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--paper);box-shadow:0 0 0 1px var(--ink)}
+.lab-stage{padding:22px;border-right:1px solid var(--ink);display:grid;gap:12px;justify-items:center;align-content:start;min-width:0}
+.lab-dial{width:100%;max-width:540px;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.lab-scene{width:100%;max-width:540px;height:auto;display:block;overflow:hidden}
+.lab-side{padding:22px 24px 26px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.lab-side h3{font-size:19px;font-weight:600;line-height:1.2;margin:4px 0 -4px}
+.lab-side h4{margin:6px 0 -4px;font-size:16px;font-weight:600}
+.lab-side p{font-size:16px;line-height:1.5}
+.lab-steps{margin:0;padding-left:1.3em;display:grid;gap:5px;font-size:16px;line-height:1.45}
+.lab-steps b{font-weight:600}
+.lab-note{border-top:1px solid var(--ink);padding-top:11px}
+.lab-note + .lab-note{margin-top:-3px}
+.lab-note summary{cursor:pointer;font-size:16px;font-weight:600}
+.lab-note p{margin-top:8px}
+.lab-out{border-top:2px solid var(--ink);padding-top:12px;font-size:16.5px;line-height:1.5;min-height:5.2em}
+.lab-out p + p{margin-top:6px}
+.lab-read{font-weight:600;font-variant-numeric:tabular-nums}
+.lab-legs{margin:6px 0 0;padding-left:1.3em;font-variant-numeric:tabular-nums}
+.lab-btns{display:flex;flex-wrap:wrap;gap:0}
+.lab-btns button{font:500 15px/1.2 var(--font);border:1px solid var(--ink);margin:0 -1px -1px 0;background:transparent;color:var(--ink);padding:11px 14px;border-radius:0;cursor:pointer;min-height:44px}
+.lab-btns button:hover{background:var(--ground)}
+.lab-pushers{justify-content:center}
+.lab-pushers button{background:var(--ink);color:var(--paper)}
+.lab-pushers button:hover{background:var(--red);border-color:var(--red);color:#fff}
+.lab-mode{margin:0}
+.lab-time{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
+.lab-range{display:grid;gap:4px;font-size:15px;color:var(--muted)}
+.lab-range input{width:100%;margin:0;accent-color:var(--blue);min-height:28px}
+.lab svg text{font-family:var(--font);fill:var(--ink)}
+.l-n{font-size:13px;text-anchor:middle;dominant-baseline:central}
+.l-s{font-size:12px}
+.l-small{font-size:10px;fill:var(--muted)!important}
+.l-big{font-size:34px;font-weight:300}
+.l-tag{font-size:8.5px;font-weight:600;letter-spacing:.04em}
+.l-date{font-size:17px;font-weight:500}
+.l-redt{fill:var(--red)!important;font-weight:600}
+.l-boom{font-size:22px;letter-spacing:.06em}
+.l-case{fill:var(--ground);stroke:var(--ink);stroke-width:2}
+.l-ring{fill:var(--ground);stroke:var(--ink);stroke-width:1}
+.l-face,.l-sub{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+.l-well{fill:var(--ground);stroke:var(--ink);stroke-width:1}
+.l-t{stroke:var(--ink);stroke-width:1}
+.l-t2{stroke:var(--ink);stroke-width:2}
+.l-t3{stroke:var(--ink);stroke-width:4}
+.l-thin{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.l-hour{stroke:var(--ink);stroke-width:9;stroke-linecap:round}
+.l-min{stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.l-sec{stroke:var(--red);stroke-width:2.5;stroke-linecap:round}
+.l-crown{cursor:pointer;touch-action:none}
+.l-crown *{touch-action:none}
+.l-crownf{fill:var(--rule);stroke:var(--ink);stroke-width:2}
+.l-hit{fill:transparent}
+.l-strong{font-weight:600}
+.l-left{text-anchor:start!important}
+.l-clock{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
+.l-low{stroke:var(--red);stroke-width:6;fill:none}
+.l-arc,.l-spring{stroke:var(--ink);stroke-width:2;fill:none}
+.l-night{fill:#1d2a4d}
+.l-star{fill:#f3e9c6}
+.l-moon{fill:#f0dfa4}
+.l-crater{fill:#dcc682}
+.l-dark{fill:#1b1b1b}
+.lab svg text.l-onnight{fill:#fff}
+.l-now{fill:var(--paper);stroke-width:4}
+.l-point{font-size:19px;font-weight:600}
+.l-city{cursor:pointer}
+.l-sun{fill:var(--yellow);stroke:var(--ink);stroke-width:1.5}
+.lab-btns button.l-due{background:var(--yellow);color:#111}
+.lab-btns button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+.lab-pick{display:grid;gap:4px;font-size:15px;color:var(--muted)}
+.lab-pick select{font:500 16px/1.2 var(--font);min-height:44px;padding:8px 10px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink)}
+.l-cursor{stroke:var(--red);stroke-width:2;pointer-events:none}
+.l-set{stroke:var(--blue);stroke-dasharray:6 4}
+.l-inkf{fill:var(--ink)}
+.l-redf{fill:var(--red)}
+.l-gmt{stroke:var(--ink);stroke-width:5}
+.l-gmtf{fill:var(--yellow);stroke:var(--ink);stroke-width:1.5}
+.l-push{fill:var(--ground);stroke:var(--ink);stroke-width:2;cursor:pointer}
+.l-push.in{fill:var(--red)}
+.l-cloud{fill:var(--muted)}
+.l-bolt{fill:var(--yellow);stroke:var(--ink);stroke-width:1}
+.l-wave{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:3 5}
+.l-flash{fill:var(--yellow);pointer-events:none}
+/* Only a ring that turns takes over touches, so a finger anywhere else on the dial still scrolls the page. */
+.l-turn,.l-turn *{touch-action:none}
+.l-turn{cursor:grab}
+.l-turn.held{cursor:grabbing}
+.l-turn text{pointer-events:none}
+@media (max-width:900px){
+  .lab-plate,.lab-has{grid-template-columns:1fr}
+  .lab-has{gap:16px}
+  .lab-has>div:nth-child(n){padding:0}
+  .lab-one .lab-plate:not(.on){min-height:1000px}
+  .lab-stage{border-right:0;border-bottom:1px solid var(--ink);padding:16px}
+  .lab-side{padding:18px 16px 22px}
+}
+@media (max-width:480px){.lab-jump ol{grid-template-columns:1fr 1fr}.lab-jump a{font-size:15px;gap:6px;padding-right:6px}.lab-has li{padding:8px 0}.lab-has summary{padding:10px 0}.lab-scene text.l-n{font-size:17px}.lab-scene .l-small{font-size:15px!important}.l-city text.l-s{font-size:13.5px}.lab-stage{padding:12px 8px 16px}.lab-btns button{padding:11px 11px}}
+.dock-secs{max-width:53%}   /* the bar along the bottom of a phone, wide enough for this page's name */

@@ -29,10 +29,12 @@ const pressed = (box) => `((b) => b ? b.dataset.k || b.dataset.t || b.dataset.id
 // Old address, the address it should open now, and what must be true there. Watches' queries stay with the home page.
 const card = (name) => `[...document.querySelectorAll('#picks .card h3')].find(h => h.textContent.startsWith(${J(name)}))`;
 const row = (name) => `[...document.querySelectorAll('#rows .row .n')].find(n => n.textContent.startsWith(${J(name)}))`;
+// A working model is drawn and in sight, and is the kind the address names.
+const model = (key) => { const [id, kind] = key.split('-'); return `${seen(el(`#lab-${id} svg`))}${kind ? ` && ${pressed(`#lab-${id} .lab-mode`)} === ${J(kind)}` : ''} && Math.abs(${el(`#lab-${id}`)}.getBoundingClientRect().top) < 120`; };
 const OLD = [
   ['#guide', 'how-to-buy/', seen(el('h1'))],
   ['#picks', 'picks/', `${seen(el('h1'))} && document.querySelectorAll('#picks .card').length > 0`],
-  ['#lab', 'try-them-out/', `${seen(el('h1'))} && !!${el('#labStage svg')}`],
+  ['#lab', 'common-complications/', `${seen(el('h1'))} && !!${el('#lab-date svg.lab-dial')}`],
   ['#index', 'brands/', `${seen(el('h1'))} && document.querySelectorAll('#rows .row[data-b]').length > 0`],
   ['#map', 'map/', `${seen(el('h1'))} && !!${el('#mapPlot svg')}`],
   ['#brands', 'brands/#rows', seen(el('#rows'))],
@@ -53,8 +55,12 @@ const OLD = [
   ['#index?q=seiko', 'brands/?q=seiko', `${el('#q')}.value === 'seiko' && ${seen(row('Seiko'))}`],
   ['#index?brand=tudor', 'brand/tudor/', seen(row('Tudor'))],
   ['#index?show=all&brand=invicta', 'brand/invicta/?show=all', seen(row('Invicta')), { rest: 'brand/invicta/' }],
-  ...['sliderule', 'tachymeter', 'telemeter', 'stopwatch', 'gmt', 'bezel'].map((id) => [`#lab-${id}`, `try-them-out/#lab-${id}`, `${pressed('#labTabs')} === ${J(id)} && ${seen(el('#labStage'))}`]),
-  ['#lab-bezel-countdown', 'try-them-out/#lab-bezel-countdown', `${pressed('#labTabs')} === 'bezel' && ${seen(el('#labStage'))}`],
+  ...['sliderule', 'tachymeter', 'telemeter', 'stopwatch', 'gmt', 'bezel'].map((id) => [`#lab-${id}`, `common-complications/#lab-${id}`, model(id)]),
+  ['#lab-bezel-countdown', 'common-complications/#lab-bezel-countdown', model('bezel-countdown')],
+  // The page's address before it was called Common complications (MOVED, js/pages.js): each opens the same model on the new page
+  ['try-them-out/', 'common-complications/', `${seen(el('h1'))} && !!${el('#lab-date svg.lab-dial')}`],
+  ['try-them-out/#lab', 'common-complications/', seen(el('h1'))],
+  ...['sliderule', 'tachymeter', 'telemeter', 'stopwatch', 'gmt', 'bezel'].map((id) => [`try-them-out/#lab-${id}`, `common-complications/#lab-${id}`, model(id)]),
   // The same addresses after a share page's, as Copy link and Back could leave them, and from the Benchmarks page
   ['map/#index?show=all', 'brands/?show=all', `${pressed('#show')} === 'all'`],
   ['brand/tudor/#index?page=2', 'brands/?page=2', `${at('#rowPager')}.startsWith('25–48 of')`],
@@ -80,7 +86,7 @@ const JUMPS = [
   ['Guide', 'buying as a gift', 'how-to-buy/', el('#buying-as-a-gift')],
   ['Pick', 'patria small second', 'picks/', card('Patria Small Second')],
   ['Pick', 'black bay pro opaline', 'picks/', card('Black Bay Pro')],
-  ['Working model', 'telemeter', 'try-them-out/', el('#labTabs [data-id="telemeter"][aria-pressed="true"]')],
+  ['Working model', 'telemeter', 'common-complications/', `(${model('telemeter')} && ${el('#lab-telemeter svg')})`],
   ['Brand', 'felipe pikullik', 'brand/felipe-pikullik/', row('Felipe Pikullik')],
   ['Brand', 'invicta', 'brand/invicta/', row('Invicta')],
   ['Model line', 'no.8 otsuka', 'brand/', `[...document.querySelectorAll('#rows details.models[open] li .mn')].find(n => n.textContent.startsWith('No.8'))`],
@@ -232,8 +238,8 @@ const PARTS = {
     if (tiers) t.fail(`brands: a tier is named twice: ${tiers}`);
     // To the very end, where there is no more to load and the link is gone.
     await t.open('brands/', rows('1–24'));
-    for (let i = 0; i < 12 && await count(ROWS) < 98; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
-    if (!await t.until(`document.querySelectorAll('${ROWS}').length === 98 && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the 98 recommended`);
+    for (let i = 0; i < 12 && await count(ROWS) < 108; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
+    if (!await t.until(`document.querySelectorAll('${ROWS}').length === 108 && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the 108 recommended`);
     // The whole list from an address, built a page at a time.
     await t.open('brands/?show=all&page=1-19', `document.querySelectorAll('${ROWS}').length === 440`);
     // A brand's own page: the list grows and the address stays the brand's.
@@ -284,7 +290,7 @@ const PARTS = {
   async rest(t) {
     await t.open('picks/', `document.querySelector('#picks .card a[href*="#lab-"]')`);
     const to = await t.page.evaluate(`document.querySelector('#picks .card a[href*="#lab-"]').hash`);
-    await t.expect(`Try it ${to}`, `document.querySelector('#picks .card a[href*="#lab-"]').click()`, 'try-them-out/' + to, `${J(to)}.startsWith('#lab-' + ${pressed('#labTabs')}) && ${seen(el('#labStage'))}`);
+    await t.expect(`Try it ${to}`, `document.querySelector('#picks .card a[href*="#lab-"]').click()`, 'common-complications/' + to, model(to.slice(5)));
     // The bar's filters drive the list. On a wide window they join the bar once the first screen has scrolled away.
     await t.open('brands/', `document.querySelector('#rows .row[data-b]')`);
     await t.page.evaluate(`(document.getElementById('rows').scrollIntoView(), true)`);

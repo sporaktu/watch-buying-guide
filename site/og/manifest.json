@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "285db2bcbcb0b7aa",
-  "sha": "b6412bd69dc403c1"
+  "input": "ec25a539b80c56a0",
+  "sha": "808dcd0945e1c5c4"
  },
  "watches": {
   "navitimer": {
@@ -2061,8 +2061,8 @@
    "sha": "c3e0f340d3c735a7"
   },
   "lab": {
-   "input": "776d4e8ff35418c2",
-   "sha": "6e70f86ff4da494a"
+   "input": "879dfe36927fd606",
+   "sha": "fe07688c55b2b359"
   },
   "brands": {
    "input": "11af44de074485aa",
