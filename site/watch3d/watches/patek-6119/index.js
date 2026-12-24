@@ -125,7 +125,7 @@ export async function build({ M, renderer, frozen = false, model }) {
     report.warnings = [...base, ...inside.own.warnings, ...worn.own.warnings];
     report.model = worn.model.ref;
     report.parts = [...Object.keys(inside.parts), ...Object.keys(worn.parts)];
-    report.strap = S.summary;
+    report.strap = { ...S.summary, ...worn.own.strap };
   };
   const find = (m) => MODELS.find((x) => x.ref === (m && m.ref ? m.ref : m));
   /** Puts the other version on. False when it is not one that is sold, or when a later wish has overtaken this one. */
