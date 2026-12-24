@@ -32,8 +32,8 @@ function patekStripes(o) {
         float x = dot( d, gx ) + finHash( k ) * 5.0;
         vec2 s = finGrooves( x, 0.02, px );
         // and its scratches are short: each one is a little brighter or darker than the next along the same line
-        float line = floor( x / 0.045 ), piece = floor( dot( d, g ) / 0.7 + finHash( line ) * 9.0 );
-        s.x += ( finHash( line * 1.37 + piece * 7.7 ) - 0.5 ) * 0.9 * ( 1.0 - smoothstep( 0.25, 0.7, px / 0.045 ) );
+        float line = floor( x / 0.045 ), run = dot( d, g ) / 0.9 + finHash( line ) * 9.0, piece = floor( run ), q = run - piece;
+        s.x += ( finHash( line * 1.37 + piece * 7.7 ) - 0.5 ) * 3.4 * q * ( 1.0 - q ) * ( 1.0 - smoothstep( 0.25, 0.7, px / 0.045 ) );
         dir = g; ani = 1.0;
         grad = b * w * uFinP.z * far + gx * s.y * uFinG.x;
         tone = ( 1.0 + s.x * uFinG.y ) * ( 1.0 - 0.13 * w * far );

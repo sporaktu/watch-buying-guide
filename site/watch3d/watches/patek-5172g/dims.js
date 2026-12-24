@@ -27,7 +27,7 @@ export const D = {
   body: [[19.7, 0], [20.5, 1.18], [20.5, 5.09], [19.75, 5.96]],
   caseR: 20.5,
   // --- the bezel: a polished slope from the mid-case up to the crystal [R] side
-  bezelR: 19.1, bezelZ: 6.05, bezelTopR: 17.7, bezelTopZ: 6.92,   // [R] side: rows 640 to 730. A 0.08 dark line parts it from the mid-case
+  bezelR: 19.35, bezelZ: 5.65, bezelTopR: 17.64, bezelTopZ: 6.82,  // [R] three pictures fitted with one camera (case.js). A dark line parts it from the mid-case at bezelZ
   // --- the box crystal [R] side: an upright wall, a round shoulder, then a shallow dome. [radius, z] from the foot to the middle
   glass: [[17.6, 6.3], [17.6, 6.92], [17.5, 7.25], [17.15, 7.62], [16.5, 7.94], [15.6, 8.1], [13, 8.38], [10, 8.62], [7, 8.8], [3.5, 8.93], [0, 8.96]],
   glassTop: 8.96, glassR: 17.6, glassT: 1.2,               // [E] its thickness
@@ -55,8 +55,8 @@ export const D = {
   pusherAt: 28.5, pusherZ: 3.1, pusherR: 2.0, pusherX1: 25.1, pusherTravel: 0.5,    // [R] front: degrees either side of 3 o'clock to the pusher's end, seen from the middle; the end's distance; [E] travel
 
   // --- the back: a polished cover with a sapphire in it [R] side, back. [radius, z] from the glass out
-  backZ: -2.49, backGlassR: 14.4,                          // the glass stands proud: its outer face is the watch's lowest
-  cover: [[14.45, -2.2], [15.6, -2.06], [19.1, -0.74], [19.1, -0.6], [18.6, -0.5], [18.6, 0]],
+  backZ: -2.49, backGlassR: 15.4,                          // the glass stands proud: its outer face is the watch's lowest
+  cover: [[15.45, -2.2], [16.2, -2.13], [18.92, -1.0], [18.92, -0.64], [18.45, -0.55], [18.45, 0]],
   backGlassT: 1.1,                                         // [E]
 
   // --- the calibre: CH 29-535 PS, 29.6 by 5.35 [M]
