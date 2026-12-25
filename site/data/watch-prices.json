@@ -1032,7 +1032,7 @@
   "versions": {
    "W403480WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
    "W403477WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
-   "W404370WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404370WW00": {"amount": 4100, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20260112144118/https://www.hermes.com/us/en/product/heure-h-watch-mini-model-21mm-W404370WW00/", "date": "2026-01-12", "note": "Before tax."},
    "W404371WW00": {"amount": 4100, "by": "dealer", "source": "Manfredi Jewels", "url": "https://www.manfredijewels.com/products/hermes-heure-h-watch-mini-model-21mm-w404371ww00", "date": "2026-12-24", "note": "Before tax."},
    "W407842WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
    "WKB0133WK89300": {"state": "unknown", "note": "Hermès sells this double tour strap on its own, apart from the watch. I found no US price for it that I could read.", "date": "2026-12-24"}
@@ -1048,7 +1048,7 @@
    "W404230WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
    "W404389WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
    "W404391WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
-   "W404392WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404392WW00": {"amount": 4150, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20251227111958/https://www.hermes.com/us/en/product/heure-h-watch-medium-model-30mm-W404392WW00/", "date": "2025-12-27", "note": "Before tax."},
    "WKB0083WK18218": {"state": "unknown", "note": "Hermès sells this double tour strap on its own, apart from the watch. I found no US price for it that I could read.", "date": "2026-12-24"}
   },
   "market": [

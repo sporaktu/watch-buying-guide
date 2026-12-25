@@ -25,7 +25,7 @@ them read on the maker's page yet.
 | Mini | W403480WW00 | steel | étoupe Swift, white stitch | $3,675 |
 | Mini | W407842WW00 | steel | steel bracelet | none for the US |
 | Mini | W403477WW00 | yellow gold plated | étoupe, white stitch | $4,100 |
-| Mini | W404370WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,100 |
+| Mini | W404370WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,100 [A] 2026-01-12 |
 | Mini | W404371WW00 | yellow gold plated | black Epsom, black stitch | $4,100 |
 | Small | W403486WW00 | steel | étoupe, white stitch | $3,875 |
 | Small | W404215WW00 | steel | gold-brown Epsom, white stitch | $3,675 |
@@ -36,10 +36,10 @@ them read on the maker's page yet.
 | Small | W404381WW00 | yellow gold plated | black Epsom, black stitch | $4,250 |
 | Medium | W404223WW00 | steel | étoupe, white stitch | $4,000 |
 | Medium | W404229WW00 | steel | gold-brown Epsom, white stitch | $4,000 |
-| Medium | W404230WW00 | steel | green-black Epsom, dark stitch | $4,000 |
+| Medium | W404230WW00 | steel | black Epsom, dark stitch (Hermès calls it noir; on the picture it has a green cast) | $4,000 |
 | Medium | W404389WW00 | yellow gold plated | étoupe, white stitch | $4,375 or $4,000 |
 | Medium | W404391WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,375 |
-| Medium | W404392WW00 | yellow gold plated | green-black Epsom, dark stitch | $4,375 |
+| Medium | W404392WW00 | yellow gold plated | black Epsom, dark stitch (Hermès calls it noir; on the picture it has a green cast) | $4,150 [A] 2025-12-27 |
 | Large | W404255WW00 | steel | gold-brown Epsom, white stitch | none for the US |
 | Large | W404256WW00 | steel | black Epsom, black stitch | $4,225 |
 | Large | W404257WW00 | steel | smooth tan leather, white stitch | $4,225 |
