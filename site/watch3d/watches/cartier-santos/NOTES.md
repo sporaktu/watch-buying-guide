@@ -143,7 +143,8 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
 - `tools/wrist-depth.mjs` at 160, 193 and 215 mm on the bracelet, the leather and the rubber: nothing lies deeper than 0.27 mm (limit
   0.29). `tools/held-depth.mjs` passes for the bracelet, the leather, the rubber and the titanium. `tools/cloth-check.mjs`: no sleeve cuts the watch.
 - Every reference looked at from the front and at an angle, and most of the second straps, in the studio light or the display case; two at night.
+- `tools/webkit-options-check.mjs` (WebKit, iPhone 15 profile): each change of version shows in under 1 s.
 
 ## Not checked
 
-Firefox, Safari, a real phone, the frame rate.
+Firefox, Safari on a Mac, a real phone, the frame rate.

@@ -105,7 +105,8 @@ The buckle does not open and the spring bars do not move. The movement is not bu
 - `tools/wrist-depth.mjs` at 160, 193 and 215 mm, and on the feminine arm at 125 and 150 mm: under the limit of 0.29 mm.
   `tools/held-depth.mjs` passes. `tools/cloth-check.mjs`: no sleeve cuts the watch.
 - All seven versions looked at from the front, at an angle and from behind.
+- `tools/webkit-options-check.mjs` (WebKit, iPhone 15 profile): each change of version shows in under 1 s.
 
 ## Not checked
 
-Firefox, Safari, a real phone, the frame rate.
+Firefox, Safari on a Mac, a real phone, the frame rate.
