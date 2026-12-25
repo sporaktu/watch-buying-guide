@@ -9,7 +9,8 @@ import * as THREE from '../vendor/three.module.js';
  *   parts    [name, load, fn] of the parts built once: load() imports the part file, whose default export is a function of the size
  *            that returns fn. Loaders are spelled out where they are listed, so the browser resolves each address itself.
  *   units    { name: { key(model), parts(model) } }: what a version is made of beyond those, each built again only when its key changes
- *   finish   (M, renderer, size) => { F, dress(material) -> F in that metal, dispose() }: the watch's own materials
+ *   finish   (M, renderer, size) => { F, dress(material) -> F in that metal, dispose() }: the watch's own materials. An F with an M of
+ *            its own gives the parts that one in place of the kit's (a solid gold watch, whose brushed faces are gold)
  *   after    optional, (unit, { M, F, group }) => Promise: adds to a unit what needs its finished parts (the date lens)
  */
 export function assemble(size, models, { parts: PARTS, units: UNITS, finish, after }) {
@@ -30,7 +31,7 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
     };
     keep(M); keep(F);
     const dressed = (metal) => {
-      if (!metals.has(metal)) { const G = dress(metal); keep(G); metals.set(metal, G); }
+      if (!metals.has(metal)) { const G = dress(metal); keep(G); if (G.M && G.M !== M) keep(G.M); metals.set(metal, G); }
       return metals.get(metal);
     };
     const release = (unit) => {
@@ -52,7 +53,7 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
       const built = {};
       for (const [name, load, fn] of parts) {
         try {
-          const part = await size.part((await load()).default)[fn]({ M, F, renderer, frozen, report: own, model });
+          const part = await size.part((await load()).default)[fn]({ M: F.M || M, F, renderer, frozen, report: own, model });
           if (!part || !part.group) throw new Error('built nothing');
           part.group.name = name;
           into.add(part.group);
@@ -67,7 +68,7 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
       const unit = { name, key: UNITS[name].key(m), group: new THREE.Group(), own: { warnings: [] } }, G = dressed(m.material);
       unit.group.name = `${name}: ${unit.key}`;
       unit.parts = await make(UNITS[name].parts(m), unit.group, unit.own, G, m);
-      if (after) await after(unit, { M, F: G, group });
+      if (after) await after(unit, { M: G.M || M, F: G, group });
       return unit;
     };
 
@@ -82,6 +83,7 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
       report.model = wears.ref;
       report.parts = [...Object.keys(built), ...units.flatMap((u) => Object.keys(u.parts))];
     };
+    const all = () => [...Object.values(built), ...Object.values(worn).flatMap((u) => Object.values(u.parts))];
     const find = (ref) => models.find((m) => m.ref === (ref && ref.ref ? ref.ref : ref));
     /** Puts the watch in another version. False when it is not one that is sold, or when a later wish has overtaken this one. */
     const setModel = async (ref) => {
@@ -91,14 +93,13 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
       const next = await Promise.all(Object.keys(UNITS).filter((n) => !worn[n] || worn[n].key !== UNITS[n].key(m)).map((n) => makeUnit(n, m)));
       if (ticket !== asked || disposed) { next.forEach(release); return false; }
       for (const u of next) { if (worn[u.name]) release(worn[u.name]); worn[u.name] = u; group.add(u.group); }
-      for (const p of Object.values(built)) if (p.wear) p.wear(m);
+      for (const p of all()) if (p.wear) p.wear(m);
       wears = m;
       account();
       return true;
     };
     await setModel(find(model) || models[0]);
 
-    const all = () => [...Object.values(built), ...Object.values(worn).flatMap((u) => Object.values(u.parts))];
     const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); };
     // The stage frees the group. A part that keeps anything on the graphics card outside its group frees it in its own dispose().
     const dispose = () => {

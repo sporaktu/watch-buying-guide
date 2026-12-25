@@ -4,6 +4,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge } from '../../kit/geo.js';
 import { coronet, coronetSolid } from './coronet.js';
+import { toneOf } from './finish.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -11,6 +12,8 @@ export default (size) => {
 
   // The one crown of the 36 and 41 mm cases, 5.94 across; the Explorer 40's is the next size up, SCALE times as large in every direction.
   const SCALE = size.own('crown', 'SCALE', 1);
+  // How long it is along its axis beside the 36's and 41's: the smallest case's crown is slimmer but not shorter.
+  const LONG = size.own('crown', 'LONG', SCALE);
   const TAU = 2 * Math.PI, R = D.crownR / SCALE;
   // NOT IN DIMS: 22 teeth, counted on the maker's side view (crests every 16.4 degrees, one of them at the top); the front view's
   // teeth are 0.83 apart at the middle, which gives 22 as well.
@@ -20,10 +23,10 @@ export default (size) => {
   const LAND = 0.045;             // [E] the worn line along a crest
   // NOT IN DIMS: the turned ends, [radius, x], off the outline on the front view.
   // They are the 41's; another size has the same crown nearer the middle.
-  const OUT = D.crownX1 / SCALE - 22.45, moved = (rows) => rows.map(([r, x]) => [r, x + OUT]);
+  const OUT = D.crownX1 / LONG - 22.45, moved = (rows) => rows.map(([r, x]) => [r, x + OUT]);
   const BACK = moved([[2.2, 19.95], [2.42, 19.95], [2.58, 19.97], [2.7, 20.02], [2.83, 20.09], [R, 20.19]]);
   const FRONT = moved([[R, 21.42], [2.84, 21.5], [2.72, 21.6], [2.6, 21.71], [2.5, 21.83], [2.42, 21.97], [2.375, 22.08], [2.33, 22.15], [2.26, 22.19], [2.17, 22.205]]);
-  const FACE_R = 2.17, FACE_X = 22.205 + OUT, X1 = D.crownX1 / SCALE, DOME = 0.05;
+  const FACE_R = 2.17, FACE_X = 22.205 + OUT, X1 = D.crownX1 / LONG, DOME = 0.05;
   // NOT IN DIMS: the coronet and the bar, off the side view: 25.5 degrees clockwise, its middle 0.4 up its own axis.
   const LEAN = 25.5 * Math.PI / 180, CREST_H = 3.0, CREST_UP = 0.4, BALL_R = 0.235, BAR = { up: -1.75, half: 0.62, r: 0.135 };
   // Under the coronet: one bar on a steel crown, two dots on a gold one [R, the side view of 126333-0010].
@@ -134,12 +137,12 @@ export default (size) => {
   }
 
   /** From +Z to +X. Seen from outside, the build's +Y is toward the dial and its +X toward 12. */
-  const place = (g) => g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))).scale(SCALE, SCALE, SCALE).translate(0, 0, D.crownZ);
+  const place = (g) => g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))).scale(LONG, SCALE, SCALE).translate(0, 0, D.crownZ);
 
   async function buildCrown({ M, F, report, model }) {
     const group = new THREE.Group();
     group.name = 'crown';
-    const gold = !!model && (model.material === 'yellow' || model.material === 'everose');     // white Rolesor wears the steel crown
+    const gold = !!model && ['yellow', 'everose'].includes(toneOf(model.material));     // white Rolesor wears the steel crown
     const face = lathe([Array.from({ length: 13 }, (_, i) => { const r = FACE_R * (1 - i / 12); return [r, FACE_X + DOME * (1 - (r / FACE_R) ** 2)]; })], { segs: 120 });
     const tube = lathe([moved([[2.3, 19.3], [2.3, 20]])], { segs: 72 });
     // the teeth start from a crest on the build's +X, so a quarter turn puts one toward the dial

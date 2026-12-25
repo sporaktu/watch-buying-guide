@@ -42,7 +42,7 @@
 //   clasp.js    'clasp'     everything between pin N of one half and pin N of the other.
 //   coronet.js  the coronet, for every part that carries one.
 import { assemble } from '../assemble.js';
-import { makeFinish, inMetal } from './finish.js';
+import { makeFinish, inMetal, toneOf } from './finish.js';
 import { makeRooms } from './rooms.js';
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
@@ -60,17 +60,27 @@ const BAND = {
   oyster: [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
   jubilee: [['bracelet', () => import('./jubilee.js'), 'buildJubilee'], ['clasp', () => import('./jubilee-clasp.js'), 'buildJubileeClasp']],
 };
-// What a version is made of beyond the parts above: three units, each built again only when its own key changes.
-const UNITS = {
-  face: { key: (m) => `${m.dial} ${m.material === 'white' ? 'steel' : m.material}`,     // hands and markers of a steel watch are white gold already
-    parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
-  ring: { key: (m) => `${m.bezel} ${m.material}`, parts: (m) => [['crown', () => import('./crown.js'), 'buildCrown'], BEZEL[m.bezel]] },
-  band: { key: (m) => `${m.bracelet} ${m.material === 'white' ? 'steel' : m.material}`, parts: (m) => BAND[m.bracelet] },
+// The smallest case's own: a Jubilee and a President that both close with the hidden Crownclasp.
+const BAND_28 = {
+  oyster: [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
+  jubilee: [['bracelet', () => import('./president.js'), 'buildJubilee28'], ['clasp', () => import('./crownclasp.js'), 'buildCrownclasp']],
+  president: [['bracelet', () => import('./president.js'), 'buildPresident'], ['clasp', () => import('./crownclasp.js'), 'buildCrownclasp']],
 };
+// What a version is made of beyond the parts above: three units, each built again only when its own key changes.
+const metalOf = (m) => (m.material === 'white' ? 'steel' : m.material);
+const UNITS = {
+  face: { key: (m) => `${m.dial} ${toneOf(metalOf(m))}`,     // hands and markers of a steel watch are white gold already
+    parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
+  ring: { key: (m) => `${m.bezel} ${toneOf(m.material)}`, parts: (m) => [['crown', () => import('./crown.js'), 'buildCrown'], BEZEL[m.bezel]] },
+  band: { key: (m) => `${m.bracelet} ${metalOf(m)}`, parts: (m) => BAND[m.bracelet] },
+};
+// A size that is also sold in solid gold: its case and back change metal with the version, so they are a unit like the others.
+const isSolid = (m) => toneOf(m.material) !== m.material;
+const BODY = { key: (m) => (isSolid(m) ? m.material : 'steel'), parts: () => PARTS.slice(0, 2) };
 
 const finish = (M, renderer, size) => {
-  const rooms = makeRooms(renderer), F = makeFinish(M, rooms);
-  return { F, dress: (metal) => inMetal(F, metal, size.own('finish', 'APPLIED', {})), dispose: () => rooms.dispose() };
+  const rooms = makeRooms(renderer, size), F = makeFinish(M, rooms);
+  return { F, dress: (metal) => inMetal(F, metal, size.own('finish', 'APPLIED', {}), M, size.own('finish', 'GOLD', {})), dispose: () => rooms.dispose() };
 };
 
 /** The lens comes after everything it looks at, and belongs to it: it draws the dial and the hands a second time. */
@@ -85,4 +95,9 @@ const lensOn = (size) => async (unit, { M, F, group }) => {
 };
 
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
-export const datejust = (size, models) => assemble(size, models, { parts: PARTS, units: UNITS, finish, after: lensOn(size) });
+export const datejust = (size, models) => {
+  const solid = models.some(isSolid), band = models.some((m) => m.bracelet === 'president') ? { ...UNITS.band, parts: (m) => BAND_28[m.bracelet] } : UNITS.band;
+  return assemble(size, models, {
+    parts: solid ? PARTS.slice(2) : PARTS, units: solid ? { body: BODY, ...UNITS, band } : UNITS, finish, after: lensOn(size),
+  });
+};
