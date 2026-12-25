@@ -7,12 +7,12 @@
 //                behind, where the spring bar shows. Its inner end follows the case's round wall.
 // Every link is one instance of a shared shape, so that the wrist view turns it whole. It puts links in and takes them out two at a time
 // (kit/wrist-fit.js pitchOf: 13.9 mm), so the two sorts, and gold and steel, go on taking turns.
-// NOT AS THE REAL ONE: daylight shows between the real one's outer links from behind; here a dark joint closes every gap.
+// NOT AS THE REAL ONE: daylight shows between the real one's outer links from behind; here a dark joint closes every gap, with one steel barrel in it.
 import * as THREE from '../../vendor/three.module.js';
 import { roundPoly } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { BAND, DEG, solveBand } from './band.js';
-import { SATIN, POLISHED, DARK, Skin, carry, centre, finishes, joint, links, outline, pebble, pebbleCols, placer, prism, run, screw, smooth } from './bracelet-links.js';
+import { SATIN, POLISHED, DARK, Skin, barrel, carry, centre, finishes, joint, links, outline, pebble, pebbleCols, placer, prism, run, screw, smooth } from './bracelet-links.js';
 
 export const BRACELET = BAND;
 const HALF = BAND.centre / 2, X0 = HALF + BAND.rowGap, X1 = BAND.width / 2;
@@ -29,12 +29,14 @@ function outerLink(screws) {
     if (screws) screw(K, s * X1, BAND.linkA, 0, s, screws[s > 0 ? 0 : 1]);
   }
   joint(K, BAND.linkA, -X0 - 0.4, X0 + 0.4);
+  for (const s of [1, -1]) barrel(K, BAND.linkA / 2, ...(s > 0 ? [0.14, HALF - 0.06] : [0.06 - HALF, -0.14]));
   return K;
 }
 function centreLink(sort, trim) {
   const K = new Skin(), poly = outline(BAND.linkB, BAND.endCentre);
   centre(K, () => poly, [0, BAND.linkB, 0.02], HALF, { ...sort, trim });
   joint(K, BAND.linkB, -X1 + 0.3, X1 - 0.3);
+  for (const s of [1, -1]) barrel(K, BAND.linkB / 2, ...(s > 0 ? [X0 + 0.08, X1 - 0.2] : [0.2 - X1, -X0 - 0.08]));
   return K;
 }
 

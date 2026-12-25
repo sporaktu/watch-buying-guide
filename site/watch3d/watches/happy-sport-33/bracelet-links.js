@@ -154,6 +154,8 @@ export function joint(K, len, x0, x1, { r = 0.95, web = 0.6, at = [0, 0], turn =
   const c = Math.cos(turn), s = Math.sin(turn), poly = pts.map(([y, z]) => [at[0] + y * c - z * s, at[1] + y * s + z * c]);
   prism(K, DARK, poly, x0, x1);
 }
+/** The steel barrel that shows in the middle of a gap, with the dark of the joint on both sides of it. [R] front. */
+export function barrel(K, y, x0, x1, { r = 0.21, z = 0.62 } = {}) { prism(K, POLISHED, Array.from({ length: 14 }, (_, i) => { const t = i / 14 * 2 * Math.PI; return [y + r * Math.cos(t), z + r * Math.sin(t)]; }), x0, x1); }
 /** A plain bar of any outline from x0 to x1, its ends closed. */
 export function prism(K, m, poly, x0, x1) {
   const nor = polyNormals(poly);
@@ -186,7 +188,7 @@ export function screw(K, x, y, z, side, turn, R = BAND.screwR) {
 /** Where a piece stands on the loop: its first pin at [y, z], its length along heading; half 1 is the 6 o'clock side. */
 export const placer = ([y, z], heading, half) => new THREE.Matrix4().makeRotationZ(half * Math.PI).multiply(new THREE.Matrix4().makeTranslation(0, y, z)).multiply(new THREE.Matrix4().makeRotationX(heading));
 /** A link's finishes from the version's metals, in the order of POLISHED, SATIN, ... Without metals (node) they stay empty. */
-export const finishes = (metals, model, F) => { const m = metals && metals(model); return m ? [m.body.polished, m.body.satin, F && F.dark, m.trim.polished, m.trim.satin, m.body.floor, m.trim.floor] : []; };
+export const finishes = (metals, model, F) => { const m = metals && metals(model); return m ? [m.body.polished, m.body.satin, F && F.dark, m.trim.polished, m.trim.satin, m.body.groove, m.trim.groove] : []; };
 /** One shape, placed many times: links are turned whole on a wrist (kit/wrist.js), and share their corners. */
 export function links(group, K, mats, places, name) {
   const { g, used } = K.build(), o = new THREE.InstancedMesh(g, used.map((m) => mats[m]), places.length);

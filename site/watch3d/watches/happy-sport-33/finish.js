@@ -2,10 +2,11 @@
 // clones the material here with F.copy(m) and adds the map; it does not change the colour, metalness or roughness. If a finish reads wrong
 // in a part, say so; do not retune it there. (A plain clone() loses what is written into the shader: always F.copy.)
 //
-//   F.steel, F.rose, F.yellow     a metal each: { polished, polishedAO, satin, hand, floor }
+//   F.steel, F.rose, F.yellow     a metal each: { polished, polishedAO, satin, hand, groove, floor }
 //       polished    case, bezel, crown, links, clasp, buckle; polishedAO the same with vertex colours for shade in corners
 //       satin       the wrist side of the links and clasp, the back's inner ring; uv in mm / BRUSH_TILE with U along the grain, as M.satin
 //       hand        numerals, hands: flat faces a shade softer than polished
+//       groove      the cut down the middle of the centre links: grey steel in the shade of its own walls
 //       floor       the floor of an engraving
 //   F.metals(model) => { body, trim }: the metals of a version. body: case, lugs, back, outer links, clasp, buckle. trim: bezel, wall,
 //       crown, studs, centre links, numerals, hands, the stones' settings
@@ -100,6 +101,7 @@ export function makeFinish(M, room) {
       polishedAO: keep(light(phys(0.05, { vertexColors: true }), { gold: !!gold })),
       satin: keep(light(satin, { gold: !!gold, fill: 0.7 })),
       hand: keep(light(phys(0.16), { gold: !!gold, fill: 0.75 })),
+      groove: keep(light(phys(0.42, { color: new THREE.Color(color).multiplyScalar(0.5) }), { gold: !!gold, fill: 0.7 })),
       floor: keep(new THREE.MeshStandardMaterial({ color: gold ? new THREE.Color(color).multiplyScalar(0.3) : COL.engrave, metalness: 0.4, roughness: 0.7 })),
     };
   };
