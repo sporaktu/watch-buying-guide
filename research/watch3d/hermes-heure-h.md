@@ -18,14 +18,17 @@ Heure H, quartz, in every size, metal, dial color and strap the maker sells now,
 
 | Size | Name today [S] | Older name [A] 2022 | Body across [R] | Feet across [R] | Height with the feet [R] |
 |---|---|---|---|---|---|
-| Mini | 21 mm | 17.2 x 17.2 mm | 17.2 | 19.8 | 24.4 |
-| Small | 25 mm | 21 x 21 mm | 21.0 | 24.1 | 29.5 |
-| Medium | 30 mm | 26 x 26 mm | 26.0 | 29.2 | 34.1 |
-| Large | 34 mm | 30.5 x 30.5 mm | 30.5 | 34.6 | 40.7 |
+| Mini | 21 mm | 17.2 x 17.2 mm | 17.2 | 19.8 | 24.2 |
+| Small | 25 mm | 21 x 21 mm | 21.0 | 24.1 | 29.2 |
+| Medium | 30 mm | 26 x 26 mm | 26.0 | 29.2 | 33.9 |
+| Large | 34 mm | 30.5 x 30.5 mm | 30.5 | 34.6 | 40.2 |
 
 The older pair is taken as the square body between the arms, and today's name as roughly the whole width with the feet. No source says
 so. It rests on one test: with the body set to the older pair, the feet come out within 1.2 mm of today's name in all four sizes. Set
 the body to today's name instead and the feet of the Mini would be 24.4 mm apart, which matches neither figure.
+
+The heights were corrected by 0.2 to 0.5 mm after the outlines were laid over the four fronts; the strap is 12.7, 15.4, 19.0 and
+22.6 mm wide where it leaves the case [R].
 
 ## Measured on the pictures
 

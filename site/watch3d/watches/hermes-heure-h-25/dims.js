@@ -4,8 +4,8 @@
 import { sizeOf } from '../../families/heure-h/size.js';
 
 export const D = {
-  bodyX: 10.5, barY: 10.342, footX1: 11.98, footX0: 6.27, notchX: 7.86, footY: 14.72, footEnd: 1.36, hollowY: 11.2, notchY: 11.4, notchR: 0.4, rimX: 7.96, openX: 7.5, frameX: 4.5, frameY: 4.63, strapW: 15, minuteLen: 6.2, hourLen: 3.8,
+  bodyX: 10.5, barY: 10.342, footX1: 11.98, footX0: 6.27, notchX: 7.86, footY: 14.6, footEnd: 1.36, hollowY: 11.2, notchY: 11.4, notchR: 0.4, rimX: 7.96, openX: 7.5, frameX: 4.5, frameY: 4.63, strapW: 15.4, minuteLen: 6.2, hourLen: 3.8,
   backZ: -1.1, dialZ: 2.6, hourZ: 2.95, minuteZ: 3.2, pinZ: 3.4, glassUnder: 3.7, topZ: 4.3, glassTop: 4.4,
 };
 
-export const size = sizeOf({ D, over: { body: 21, feet: 24, tall: 29.5 } });
+export const size = sizeOf({ D, over: { body: 21, feet: 24, tall: 29.2 } });
