@@ -25,7 +25,7 @@ const BAR_R = 0.65;                                    // [E]
 const CROWN = { x0: 15.5, count: 38, depth: 0.24, ribs: 3.05, disc: 2.2, dome: 0.8, h: [1.14, 1.06, 0.38, 0.75, 0.28, 0.33] };
 
 /** Turns a skin the right way out: want(x, y, z) says which way its up should lean. */
-function facing(g, want) {
+export function facing(g, want) {
   const P = g.attributes.position, N = g.attributes.normal; let s = 0;
   for (let i = 0; i < P.count; i++) { const w = want(P.getX(i), P.getY(i), P.getZ(i)); s += N.getX(i) * w[0] + N.getY(i) * w[1] + N.getZ(i) * w[2]; }
   if (s >= 0) return g;
@@ -36,7 +36,7 @@ function facing(g, want) {
 
 /** A face between closed lines seen from above (the outer one and any holes): cut into strips of equal y, so that it may follow a height
  *  z(y). up: 1 looks up, -1 down. */
-function sheet(loops, z, up, shade = 1) {
+export function sheet(loops, z, up, shade = 1) {
   const edges = [], levels = new Set();
   for (const loop of loops) loop.forEach((p, i) => { const q = loop[(i + 1) % loop.length]; levels.add(Math.round(p[1] * 1e5) / 1e5); if (Math.abs(p[1] - q[1]) > 1e-7) edges.push(p[1] < q[1] ? [p, q] : [q, p]); });
   const ys = [...levels].sort((a, b) => a - b), out = [], slope = (y) => (z(y + 1e-3) - z(y - 1e-3)) / 2e-3;
@@ -56,7 +56,7 @@ function sheet(loops, z, up, shade = 1) {
 
 /** An open line with its marked corners rounded: points [x, y, r]; r: the corner's round, none for a place on a curve. Beside each round
  *  stands one more point on the flat, so that the flat keeps its own up. */
-function softLine(pts, steps = 4) {
+export function softLine(pts, steps = 4) {
   const out = [];
   pts.forEach((c, i) => {
     if (!c[2]) { out.push([c[0], c[1]]); return; }
@@ -69,7 +69,7 @@ function softLine(pts, steps = 4) {
   return out;
 }
 /** The side of each point of a line that lies on the right of the way along it. */
-const rightOf = (p) => p.map((_, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
+export const rightOf = (p) => p.map((_, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; });
 
 export default (size) => {
   const { D, strap } = size, own = (name, value) => size.own('titanium', name, value);
@@ -173,9 +173,10 @@ export default (size) => {
    *  it; and what the window in the back shows of the inside. */
   function buildMiddle() {
     const read = rows(middle.low.map(([y, z]) => [y, z])), low = (y) => { let a = 0, b = middle.low.length - 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (read(m)[0] < Math.abs(y)) a = m; else b = m; } return read(a)[1]; };
-    const zf = D.plateThick, m = middle, hy = gap.bodyY, high = (y) => size.railUnder(Math.min(Math.abs(y), 15)) + 0.35;
+    const zf = D.plateThick, m = middle, hy = gap.bodyY, hi = hy - 0.06,          // hi: a little behind the gap's wall, as far as that reaches down over it
+      high = (y) => size.railUnder(Math.min(Math.abs(y), 15)) + 0.35;
     // rows: half width, half height seen from the front, corner, height: from the crease (1) to the lower edge (0), or a height as it is
-    const R = [[m.top, hy, m.r, 1], [m.top + 0.02, hy, m.r, 0.9], [mix(m.top, m.x, 0.6), hy, m.r, 0.75], [m.x, hy, m.r, 0.55], [m.x - 0.01, hy, m.r, 0.38], [mix(m.foot, m.x, 0.72), hy, m.r, 0.2], [m.foot + 0.13, hy, m.r, 0.08], [m.foot + 0.06, hy - 0.01, m.r, 0.03], [m.foot - 0.04, hy - 0.04, m.r, 0], [m.foot - 0.12, hy - 0.06, m.r, -0.01],
+    const R = [[m.top, hi, m.r, 1], [m.top + 0.02, hi, m.r, 0.9], [mix(m.top, m.x, 0.6), hi, m.r, 0.75], [m.x, hi, m.r, 0.55], [m.x - 0.01, hy, m.r, 0.38], [mix(m.foot, m.x, 0.72), hy, m.r, 0.2], [m.foot + 0.13, hy, m.r, 0.08], [m.foot + 0.06, hy - 0.01, m.r, 0.03], [m.foot - 0.04, hy - 0.04, m.r, 0], [m.foot - 0.12, hy - 0.06, m.r, -0.01],
       [D.plateHalfX + 0.02, Math.min(hy - 0.08, D.plateHalfY + 0.02), m.r, null, zf + 0.1], [D.plateHalfX - 0.3, D.plateHalfY - 0.5, m.r, null, zf - 0.05]];
     const ring = R.map(([x, y, r]) => roundRect(x, y, r, 7, 16).pts), n = ring[0].length, z = (i, y) => (R[i][3] === null ? R[i][4] : mix(low(y), high(y), R[i][3]));
     const outer = facing(gridGeo(R.length, n, (i, j, o) => { [o[0], o[1]] = ring[i][j]; o[2] = z(i, ring[0][j][1]); }, (i, j, o) => { const p = ring[i][j % n]; o[0] = p[1] / BRUSH_TILE; o[1] = (p[0] + z(i, p[1])) / BRUSH_TILE; }, { closedJ: true, color: (i, j, o) => { o[0] = o[1] = o[2] = i > 9 ? 0.6 : mix(1, 0.12, ease(0.62, 0.95, R[i][3])); } }), (x, y) => [x, y, 0]);
@@ -195,7 +196,7 @@ export default (size) => {
   /** Blasted titanium with the shade painted in, and the pits blasting leaves. */
   function blasted(metal, rough) {
     const from = metal.blasted || metal.satin, m = from.clone(); m.name = 'titanium, blasted'; m.vertexColors = true; if (rough) m.roughness = rough;
-    if (metal.tooth) { m.normalMap = metal.tooth; m.normalScale = new THREE.Vector2(0.35, 0.35); } return m;
+    if (metal.tooth) { m.normalMap = metal.tooth.clone(); m.normalMap.repeat.multiplyScalar(2.5); m.normalScale = new THREE.Vector2(0.25, 0.25); } return m;
   }
 
   return {
@@ -208,7 +209,7 @@ export default (size) => {
       add('flanks', merge([...buildFlanks(), ...buildInnerFace().flatMap(four), ...four(buildUnderside()), ...buildWalls().flatMap(two), outer]), matt);
       add('inside', inner, metal.dark);
       add('bars', buildBars(), metal.hand);
-      return { group, dispose() { matt.dispose(); } };
+      return { group, dispose() { if (matt.normalMap) matt.normalMap.dispose(); matt.dispose(); } };
     },
     buildCrown({ metals, model }) {
       const group = new THREE.Group(), matt = blasted(metals.trim(model), 0.5); group.name = 'crown';
@@ -221,7 +222,7 @@ export default (size) => {
         lathe([[[R * 0.9, 0], [R * 0.97, 0.03], [R, 0.12], ...line([R, 0.12], [R, s0 - 0.36], 4), ...line([R, s0 - 0.36], [R, s0 - 0.28], 1), ...bend([R, s0 - 0.28], [R, s0 - 0.06], [mix(disc, R, 0.62), s0 - 0.02], [disc + 0.12 * k, s1 + 0.01], 12)]], { segs: C.count * 12, mod: rib, shade: dark }),
         lathe([[[disc + 0.12 * k, s1 + 0.01], [disc + 0.09 * k, s1 - g], [disc + 0.03 * k, s1 - g], [disc, s1]]], { segs: 96, shade: () => 0.3 }),
         lathe([Array.from({ length: 15 }, (_, i) => { const r = disc * (1 - i / 14); return [r, dome(r)]; })], { segs: 96 }),
-        lathe([[[0.46 * R, -1.3], [0.46 * R, 0.05]]], { segs: 48, shade: () => 0.6 }),                              // the tube it screws down on
+        lathe([[[0, -1.5], [0.46 * R, -1.5]], [[0.46 * R, -1.5], [0.46 * R, 0.05]]], { segs: 48, shade: () => 0.6 }),       // the tube it screws down on, closed inside the case
       ];
       // the raised H, its two stems along the watch: strips that follow the dome, each with rounded edges
       const letter = [], up = 0.07 * k, e = 0.06 * k, [half, wide, stem, serif, slab, bar] = C.h.map((v) => v * k);
@@ -235,8 +236,8 @@ export default (size) => {
       }
       strip(-(wide - serif / 2), wide - serif / 2, -bar / 2, bar / 2);
       const place = (list, name, m) => { const all = merge(list.map((q) => (q.attributes.color ? q : shaded(q)))); all.rotateY(Math.PI / 2); all.translate(C.x0, 0, D.crownZ); const o = new THREE.Mesh(all, m); o.name = name; group.add(o); };
-      place(parts, 'crown', matt); place(letter, 'crown, letter', metals.trim(model).polish);
-      return { group, dispose() { matt.dispose(); } };
+      place(parts, 'crown', matt); place(letter, 'crown, letter', metals.trim(model).satin);
+      return { group, dispose() { if (matt.normalMap) matt.normalMap.dispose(); matt.dispose(); } };
     },
   };
 };

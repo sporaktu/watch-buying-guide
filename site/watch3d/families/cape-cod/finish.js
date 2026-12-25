@@ -40,8 +40,8 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
   return m;
 }
 
-// The yellow gold's color, read off the lit rails of Hermès's own Mini in gold: #ebcc99 where it is light, #a4754c in its shade [R].
-const GOLD = 0xe3bd80;
+// The yellow gold's color, read off Hermès's own pictures of the Mini in gold and of the steel and gold bracelet: hue 41, saturation 0.33 [R].
+const GOLD = 0xe6cd99;
 
 /** The metals of a size, for the versions in models: the names above in steel, and in .sets the same names for each metal that is sold.
  *  of(model): the set of the case; trim(model): of the crown, and of what is gold on the steel and gold watch. */

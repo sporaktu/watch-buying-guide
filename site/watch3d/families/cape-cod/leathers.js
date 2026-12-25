@@ -23,10 +23,10 @@ export const LEATHERS = {
   'gold-goat': { grain: 'goat', hex: 0xc9a876, thread: 0xd9c29a, edge: 0x8a5a35, lining: 0xc07a55, metal: true },
   'green-alligator': { grain: 'alligator', hex: 0x1f4a43, thread: 0x173a34, edge: 0x10241f, lining: TAN },
   'havana-alligator': { grain: 'alligator', hex: 0x5b3a28, thread: 0x4b2f20, edge: 0x2b1a11, lining: TAN },   // [E] no picture: "matte havana alligator"
-  'rubber-black': { grain: 'rubber', hex: 0x202022 },
+  'rubber-black': { grain: 'rubber', hex: 0x3a3b3d },
   'rubber-blue': { grain: 'rubber', hex: 0x1f2f45 },                                                      // [E] no picture: "abyss blue"
   'rubber-yellow': { grain: 'rubber', hex: 0xf0bf4c },
-  'rubber-orange': { grain: 'rubber', hex: 0xee5a2a },
+  'rubber-orange': { grain: 'rubber', hex: 0xee5c3c },
 };
 /** The leather of a version: models.js names another one where the thread differs. */
 export const leatherOf = (m) => LEATHERS[m.leather || m.strap];
