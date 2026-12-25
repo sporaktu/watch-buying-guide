@@ -9,7 +9,7 @@ import { BRUSH_TILE, merge, polyArea } from '../../kit/geo.js';
 import { ringPts, screw } from '../../kit/finishes.js';
 import { inset } from './numerals.js';
 import { fromCorners } from './case-parts.js';
-import { RIM, along, sheet, slab, turned } from './movement.js';
+import { RIM, along, sheet, slab, slopes as cutWalls, turned } from './movement.js';
 
 // NOT IN DIMS
 const FOOT_X = 1.65;                                    // [R] height of the bevel's foot at 3 and 9: the corners' mitres run 1.45 up for 1 out
@@ -65,12 +65,12 @@ export default (size) => ({
       quad([p3(-inU, s * inV), up], [p3(inU, s * inV), up], [p3(outU, s * outV), n], [p3(-outU, s * outV), n]); quad([p3(s * inU, -inV), up], [p3(s * inU, inV), up], [p3(s * outU, outV), m], [p3(s * outU, -outV), m]);
     }
     // the edge from the bevels' foot up into the case, and the inner face that closes the plate
-    const quarter = [[HX, mv], ...arc].map((q) => q), all = [...quarter, ...quarter.slice().reverse().map(([u, v]) => [-u, v]), ...quarter.map(([u, v]) => [-u, -v]), ...quarter.slice().reverse().map(([u, v]) => [u, -v])].filter((q, i, l) => { const t = l[(i + 1) % l.length]; return Math.hypot(q[0] - t[0], q[1] - t[1]) > 1e-6; });
+    const quarter = [[HX, mv], ...arc], all = [...quarter, ...quarter.slice().reverse().map(([u, v]) => [-u, v]), ...quarter.map(([u, v]) => [-u, -v]), ...quarter.slice().reverse().map(([u, v]) => [u, -v])].filter((q, i, l) => { const t = l[(i + 1) % l.length]; return Math.hypot(q[0] - t[0], q[1] - t[1]) > 1e-6; });
     all.forEach((a, i) => { const b = all[(i + 1) % all.length], way = (q) => { const du = Math.max(0, Math.abs(q[0]) - HX + r), dv = Math.max(0, Math.abs(q[1]) - HY + r), l = Math.hypot(du, dv); return Math.abs(q[1]) <= mv + 1e-6 || !l ? [Math.sign(q[0]) * (Math.abs(q[1]) <= HY - r ? 1 : 0), Math.abs(q[1]) <= HY - r ? 0 : Math.sign(q[1]), 0] : [Math.sign(q[0]) * du / l, Math.sign(q[1]) * dv / l, 0]; }, A = [...a, high(...a)], B = [...b, high(...b)], C = [...b, into], F = [...a, into]; for (const [q, n] of [[F, a], [C, b], [B, b], [F, a], [B, b], [A, a]]) tri.push([q, way(n)]); });
     add('plate bevels', [...slopes, fromCorners(tri)], steel.blasted ?? steel.polish);
 
     // --- the screws in their holes
-    const heads = [], dark = [];
+    const heads = [], dark = [], gray = [];
     at.forEach((c, i) => {
       const s = screw(c, D.screwR, -D.screwZ - 0.4, -D.screwZ, SLOTS[i], { slot: 0.2, bevel: 0.05 }), hole = ringPts(HOLE, 40, ...c), low = -D.screwZ - 0.5; heads.push(s.head);
       // under the slot the head is hollow: a wall, so that nobody looks in along the slot
@@ -82,9 +82,13 @@ export default (size) => ({
     // --- the window: a polished ring sloping up out of the plate, a dark wall down to the movement, the glass and its seal
     const { foot, lip, inner } = ring, tube = into - 0.1;
     add('window ring', [turned([[[foot, w0 - 0.03], [lip + 0.03, -0.045]], [[lip + 0.03, -0.045], [lip + 0.01, -0.013], [lip - 0.03, 0]], [[lip - 0.03, 0], [inner + 0.05, 0]], [[inner + 0.05, 0], [inner + 0.015, -0.013], [inner, -0.05]], [[inner, -0.05], [inner, -glass.top - 0.12]]], [0, 0], 240)], steel.polish);
-    dark.push(turned([[[inner + 0.004, -glass.top - 0.1], [inner + 0.004, tube]], [[foot + 0.05, tube], [inner + 0.004, tube]].reverse()], [0, 0], 160), ...cut.map((l) => sheet(inset(l, -0.03), w0 - DEEP)), p.edge);
-    add('plate shadows', dark, steel.dark);
-    add('plate inside', [sheet(all.filter((_, i) => i % 1 === 0), into, [ringPts(foot + 0.02, 96)], true)], steel.dark);
+    dark.push(turned([[[inner + 0.004, -glass.top - 0.1], [inner + 0.004, tube]], [[foot + 0.05, tube], [inner + 0.004, tube]].reverse()], [0, 0], 160));
+    // the letters are cut in the metal: a matt gray floor, walls that slope and take a little light; the same gray lines the window's well
+    gray.push(...cut.map((l) => sheet(inset(l, -0.03), w0 - DEEP)), ...isles.map((l) => slab(l, { z0: w0 - DEEP, z1: w0, bevel: 0 }).edge)); if (cut.length) gray.push(cutWalls(cut, w0, DEEP, 0.045));
+    gray.push(dark.pop());
+    const pit = new THREE.MeshPhysicalMaterial({ color: own('PIT', 0x454443), metalness: 1, roughness: 0.5 }); pit.userData.sparkle = { room: 'sharp', strength: 0.8 }; made.push(pit);
+    add('plate shadows', dark, steel.dark); add('plate cuts', gray, pit);
+    add('plate inside', [sheet(all, into, [ringPts(foot + 0.02, 96)], true)], steel.dark);
     const gt = -glass.top, gb = gt - glass.thick, face_ = M.crystal.clone(), under = M.crystalInner.clone(); made.push(face_, under);
     face_.specularIntensity = own('SHINE', 0.06); under.specularIntensity = 0.012;
     const pane = (name, g, m, order) => { const o = add(name, [g], m); o.renderOrder = order; };

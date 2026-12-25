@@ -113,6 +113,14 @@ const TILE = 11 / 9;     // [R] 1.222 mm, on bridges and rotor
 const BAR = 0.27, CROSS = 0.26;
 const H_SUNK = (() => { const t = TILE / 2, b = t - BAR, c = CROSS / 2; return [[-t, -t], [-b, -t], [-b, -c], [b, -c], [b, -t], [t, -t], [t, t], [b, t], [b, c], [-b, c], [-b, t], [-t, t]]; })();
 const H_RAISED = [1, -1].map((s) => { const b = TILE / 2 - BAR, a = s * CROSS / 2, c = s * TILE / 2; return [[-b, Math.min(a, c)], [b, Math.min(a, c)], [b, Math.max(a, c)], [-b, Math.max(a, c)]]; });
+/** A hollow without needles: a corner sharper than 40 degrees, left where an edge cuts a shape, is taken off. */
+const blunt = (l) => {
+  for (let k = 0, p = l.slice(); ; k++) {
+    const i = p.findIndex((b, j) => { const a = p.at(j - 1), c = p[(j + 1) % p.length], u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]]; return (u[0] * v[0] + u[1] * v[1]) > 0.77 * Math.hypot(...u) * Math.hypot(...v); });
+    if (i < 0 || p.length < 4 || k > 20) return p;
+    p.splice(i, 1);
+  }
+};
 /** The hollows that fit where free(x, y) is negative (minus the way to the nearest edge). lying: the H on its side. from: a corner of a
  *  square with a sunk H. Squares that the edge cuts keep what is inside. */
 function pattern(free, [x0, y0, x1, y1], from, lying) {
@@ -126,22 +134,21 @@ function pattern(free, [x0, y0, x1, y1], from, lying) {
       const l = shape.map(([a, b]) => [a + c[0], b + c[1]]);
       if (d < -TILE * 0.71 || l.every((p) => here(...p) < 0)) { out.push(l); continue; }
       const own = outside(l);
-      for (const k of contours((x, y) => { const q = own(x, y); return q > 0.08 ? q : Math.max(q, here(x, y)); }, [c[0] - t, c[1] - t, c[0] + t, c[1] + t], 0.035, 0.005)) if (polyArea(k) > 0.03) out.push(k);
+      for (const k of contours((x, y) => { const q = own(x, y); return q > 0.08 ? q : Math.max(q, here(x, y)); }, [c[0] - t, c[1] - t, c[0] + t, c[1] + t], 0.035, 0.005)) { const q = blunt(k); if (polyArea(q) > 0.03) out.push(q); }
     }
   }
   return out;
 }
 
 // ------------------------------------------------------------------------------------------ what the pictures give
-// depths behind the plane of the corner screws (z 1.6), as they seem
-const Z0 = 1.6;
+// depths behind the plane of the corner screws (D.screwZ), as they seem
 const DEEP = { rotor: 0.6, relief: 0.075, rotorUnder: 0.74, bridge: 0.82, bridgeUnder: 1.36, tongue: 0.92, cock: 1.02, cockUnder: 1.45, plate: 1.85, wheel: 1.88, floor: 2.75 };
-const BRIDGE_R = 9.42, FOOT_R = 9.5, PLATE_R = 11.62;
+const BRIDGE_R = 9.42, FOOT_R = 9.5, PLATE_R = 11.67;
 const BALANCE = [-5.18, -4.41], JEWELS = [[[-1.94, 6.92], 0.47], [[-5.9, 4.5], 0.4], [[-5.24, 2.32], 0.4], [[0.04, -6.28], 0.44], [[3.33, -6.32], 0.44]];
 const LAND = 0.24;       // the plain round left beside a jewel's sink
 const CROWN_SCREW = [-6.73, 1.23], STEM_SCREW = [-8.62, -0.04], SMALL = [-1.87, 3.28];
 // screws in the plate: centre, radius of the head, of its hole, the slot's direction
-const SCREWS = [[[-6.84, 8.05], 0.62, 0.72, 86], [[-10.94, 1.66], 0.38, 0.45, 88], [[-10.27, -2.72], 0.56, 0.7, -22], [[-3.71, -10.42], 0.94, 1.05, 32], [[-2.23, -9.47], 0.57, 0.64, 84], [[-1.42, -10.65], 0.5, 0.62, 30]];
+const SCREWS = [[[-6.84, 8.05], 0.62, 0.72, 86], [[-10.94, 1.66], 0.38, 0.43, 88], [[-10.27, -2.72], 0.56, 0.7, -22], [[-3.71, -10.42], 0.94, 1.05, 32], [[-2.23, -9.47], 0.57, 0.64, 84], [[-1.42, -10.65], 0.5, 0.62, 30]];
 const PINS = [[-5.17, -9.67], [0.12, -10.87]];
 
 /** plate(), triangulated a little askew: the pattern's many corners at one height make the triangulation lose whole hollows. */
@@ -189,7 +196,7 @@ function shapes() {
     flow([[-3.7, -0.06], [-6.7, -0.06, 1], [-7.12, -0.12], [-7.45, -0.4], [-7.75, -0.86], [-8.3, -1.42], [-8.75, -1.95], [-8.98, -2.27, 1]]), [[-9.03, -2.33], [-9.1, -2.35], [-9.17, -2.32]], flow([[-9.21, -2.25, 1], [-9.32, -1.6], [-9.42, -0.9, 1]]),
     [[-8.6, -0.88]], bow(0.84, -90, 90, STEM_SCREW, 9));
   // the foot of the cock, slanting along the great bridge, hollowed for a screw
-  const foot = loop([[-3.42, -4.58], [0.78, -8.98], [0.86, -9.1]], bow(FOOT_R, -84.9, -98.6), bow(0.68, 12, 152, [-2.23, -9.47], 10), bow(FOOT_R - 0.05, -107.4, -114.6), flow([[-3.96, -8.5, 1], [-3.93, -7.95], [-4.1, -7.62], [-4.65, -7.0], [-5.32, -6.1, 1]]), bow(1.36, -96, -8, BALANCE, 8));
+  const foot = loop([[-3.42, -4.58], [0.78, -8.98], [0.86, -9.1]], bow(FOOT_R, -84.9, -98.6), bow(0.68, 12, 136, [-2.23, -9.47], 10), bow(FOOT_R - 0.05, -108, -114.6), flow([[-3.96, -8.5, 1], [-3.93, -7.95], [-4.1, -7.62], [-4.65, -7.0], [-5.32, -6.1, 1]]), bow(1.36, -96, -8, BALANCE, 8));
   // the plain plate over the staff with its tongue
   const ringR = 1.56, tongue = loop(flow([[-4.72, -2.92, 1], [-5.9, -2.86], [-6.6, -2.6], [-7.3, -2.32], [-7.62, -2.4], [-7.86, -2.95], [-7.84, -3.4], [-7.6, -3.72], [-7.1, -3.98], [-6.78, -4.4], [-6.66, -4.86, 1]]), bow(ringR, 197, 433, BALANCE, 5));
   return { bridge, foot, tongue };
@@ -210,12 +217,12 @@ export default (size) => ({
   buildMovement({ M, frozen, report }) {
     const { D } = size, F = makeFinishes(M), own = (name, value) => size.own('movement', name, value), warn = (t) => report.warnings.push(`movement: ${t}`);
     const group = new THREE.Group(); group.name = 'movement';
-    const bin = [], keep = (m) => { bin.push(m); return m; }, Z = Object.fromEntries(Object.entries(own('DEEP', DEEP)).map(([k, d]) => [k, -(Z0 + d)]));
+    const Z0 = D.screwZ, bin = [], keep = (m) => { bin.push(m); return m; }, Z = Object.fromEntries(Object.entries(own('DEEP', DEEP)).map(([k, d]) => [k, -(Z0 + d)]));
     const lit = (m, strength = 0.8) => { m.userData.sparkle = { room: 'sharp', strength }; return keep(m); };
     const plain = (color, roughness, more = {}) => lit(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more }));
     // --- the metals: rhodium ground out from the middle, its hollows matt and a shade darker, and three golds
     const mats = {
-      land: lit(F.sunburst({ rays: 520, color: 0xd6d7d9, roughness: 0.3, tone: 0.2, relief: 0.07 })), matt: plain(0xa6a7ab, 0.55), pale: plain(0xc9cacd, 0.6), black: plain(0x34353a, 0.12), edge: plain(0xd2d4d7, 0.16), wall: plain(0x9b9da2, 0.3),
+      land: lit(F.sunburst({ rays: 520, color: 0xd6d7d9, roughness: 0.3, tone: 0.2, relief: 0.07 })), matt: plain(0xa6a7ab, 0.55), pale: plain(0xc9cacd, 0.6), black: plain(0x34353a, 0.12), edge: plain(0xd2d4d7, 0.16), wall: plain(0x9b9da2, 0.3), hold: plain(0x4d4c50, 0.5),
       ring: lit(F.grain({ color: 0xb4b5b9, roughness: 0.34 })), floor: lit(F.snail({ arms: 9, twist: 0.5, color: 0x9fa0a4, roughness: 0.36, centre: BALANCE })), brushed: lit(F.brushed({ angle: -30 * DEG, color: 0xd4d5d8, roughness: 0.28 })),
       steel: plain(0xc3c5c9, 0.24), dark: keep(new THREE.MeshStandardMaterial({ color: 0x141518, metalness: 0.4, roughness: 0.7 })), grey: plain(0x6f7175, 0.36), gilt: lit(F.grain({ color: 0xd8ae7e, roughness: 0.27 })),
       ruby: keep(F.ruby), disc: lit(F.sunburst({ rays: 420, color: 0xbfc1c5, roughness: 0.24, tone: 0.24 })),
@@ -234,8 +241,8 @@ export default (size) => ({
       const p = slab(outline, { holes, z0: under, z1: w, bevel, holeBevel: 0.01, steps: 2 }); put(p, land);
       const want = left(outline, holes, bevel, 0.01), got = flatArea(p.top);
       if (Math.abs(got - want) > 0.005 * polyArea(outline) + 0.02) warn(`the ${name} is ${got.toFixed(1)} mm2 on top, not ${want.toFixed(1)}`);
-      if (cells.length) still.wall.push(slopes(cells, w - 0.008, relief, 0.042)), still.matt.push(sheet(outline, w - relief, [...sinks.map(([c, r]) => ringPts(r + 0.02, 36, ...c)), ...deep.map((l) => inset(l, -0.01))]));
-      for (const [c, r, lip] of sinks) still.edge.push(turned([[[r + lip + 0.01, w - 0.004], [r + lip * 0.5, w - lip * 0.35], [r, w - lip]], [[r, w - lip], [r, under]]].map((l) => l), c, r > 0.6 ? 56 : 36));
+      if (cells.length) still.wall.push(slopes(cells, w - 0.012, relief - 0.012, 0.042)), still.matt.push(sheet(outline, w - relief, [...sinks.map(([c, r]) => ringPts(r + 0.02, 36, ...c)), ...deep.map((l) => inset(l, -0.01))]));
+      for (const [c, r, lip] of sinks) still.edge.push(turned([[[r + lip + 0.01, w - 0.004], [r + lip * 0.5, w - lip * 0.35], [r, w - lip]], [[r, w - lip], [r, under]]], c, r > 0.6 ? 56 : 36));
       return p;
     };
     const free = (outline, rounds, margin = 0.2) => { const f = outside(outline), by = (g, list) => (x, y) => { let d = g(x, y) + margin; for (const [c, r] of list) d = Math.max(d, r - Math.hypot(x - c[0], y - c[1])); return d; }; return Object.assign(by(f, rounds), { near: (c, t) => by(f.near(c, t), rounds.filter(([q, r]) => Math.hypot(q[0] - c[0], q[1] - c[1]) < r + t * 1.42)) }); };
@@ -273,7 +280,9 @@ export default (size) => ({
     const barrel = JEWELS[0][0], slot = loop(bow(0.27, 0, 180, [-9.84, 0.92], 30), bow(0.27, 180, 360, [-9.84, -0.7], 30));
     const holesA = [ringPts(3.86, 96, ...barrel), slot, ...SCREWS.slice(0, 3).map(([c, , r]) => ringPts(r, 36, ...c))];
     const main = loop(bow(PLATE_R, 200.5, -84.6, [0, 0], 2), [[1.06, -9.62]], bow(FOOT_R + 0.06, -83.6, -20, [0, 0], 4), bow(6.2, -20, 60, [0, 0], 6), [[1, 2.6], [-1.4, 0.9]], flow([[-3.4, 0.5, 1], [-7.2, 0.4], [-8.4, -1.0], [-9.0, -2.5, 1], [-9.28, -3.2], [-9.85, -3.72], [-10.88, -4.07]]));
-    put(plate(main, { holes: holesA, z0: Z.floor, z1: Z.plate, bevel: 0.06 }), 'ring');
+    { const p = slab(main, { holes: holesA, z0: Z.floor, z1: Z.plate, bevel: 0.06, holeBevel: 0.03 }), want = left(main, holesA, 0.06, 0.03), got = flatArea(p.top); put(p, 'ring'); if (Math.abs(got - want) > 0.5) warn(`the plate is ${got.toFixed(1)} mm2 on top, not ${want.toFixed(1)}`); }
+    // the ring that holds the movement in the case, dull and dark
+    still.hold.push(turned([[[12.75, Z.plate - 0.1], [PLATE_R + 0.02, Z.plate - 0.1]], [[PLATE_R + 0.02, Z.plate - 0.1], [PLATE_R + 0.02, Z.floor]]], [0, 0], 160));
     const lower = loop([[0.96, -9.62]], bow(PLATE_R, -85.1, -95, [0, 0], 2), flow([rad(PLATE_R, -95), rad(11.95, -100), rad(12.3, -105), rad(12.25, -112), rad(11.7, -117), [-5.5, -10.2, 1], [-6.05, -9.75], [-6.02, -9.2], [-5.6, -8.95], [-4.9, -8.86, 1], [-4.15, -8.7], [-4.1, -8.3, 1]]), [[-3.2, -8.2], [0.9, -8.9]]);
     put(plate(lower, { holes: [...SCREWS.slice(3).map(([c, , r]) => ringPts(r, 40, ...c)), ...PINS.map((c) => ringPts(0.27, 24, ...c))], z0: Z.floor, z1: Z.plate + 0.02, bevel: 0.06 }), 'brushed');
     for (const [c, r, hole, deg] of SCREWS) { drive(c, r, Z.plate - 0.4, Z.plate - 0.03, deg); disc(c, hole + 0.03, Z.plate - 0.36); }
@@ -328,12 +337,12 @@ export default (size) => ({
 
     // --- the rotor
     const rotor = new THREE.Group(); rotor.name = 'rotor'; group.add(rotor);
-    { const outer = rotorLine(), line_ = grooveLine(), wide = inset(line_, -GROOVE), narrow = inset(line_, GROOVE), frame = both(FRAME.slice().map((p) => p)), inner = inset(frame, BAND), w0 = Z.rotorUnder, w1 = Z.rotor, floor = w1 - relief;
+    { const outer = rotorLine(), line_ = grooveLine(), wide = inset(line_, -GROOVE), narrow = inset(line_, GROOVE), frame = both(FRAME), inner = inset(frame, BAND), w0 = Z.rotorUnder, w1 = Z.rotor, floor = w1 - relief;
       const letters = WORDS.flatMap(([t, a, b]) => along(t, RIM, WIDE, WORD_R, a, b, WORD_H, 0.07)), names = [...level('HERMES', LETTERS.slab, HERMES, -6.24, 0.96, 0.135), [[2.0, -5.15], [2.36, -5.15], [2.36, -5.07], [2.0, -5.07]], ...level('PARIS', RIM, PARIS, -7.66, 0.76, 0.115)];
       const cut = (list) => [list.filter((l) => polyArea(l) > 0), list.filter((l) => polyArea(l) < 0).map((l) => l.slice().reverse())], [rimCut, rimIsles] = cut(letters), [nameCut, nameIsles] = cut(names);
       const inField = outside(narrow), offFrame = outside(frame), field = (a, b) => (x, y) => Math.max(a(x, y) + SHY, SHY - b(x, y)), hollows = pattern(Object.assign(field(inField, offFrame), { near: (c, t) => field(inField.near(c, t), offFrame.near(c, t)) }), [-9.4, -9.4, 9.4, -2.1], [-TILE / 2, -9 * TILE / 3 - 0.0 + 0.016], false);
       const lands = [], edges = [], walls = [], land = (outline, holes, bevel) => { const p = slab(outline, { holes, z0: w0, z1: w1, bevel, holeBevel: 0.01, steps: 2 }); lands.push(p.top); edges.push(p.edge); const want = left(outline, holes, bevel, 0.01), got = flatArea(p.top); if (Math.abs(got - want) > 0.005 * polyArea(outline) + 0.02) warn(`a face of the rotor is ${got.toFixed(1)} mm2, not ${want.toFixed(1)}`); };
-      land(outer, [ringPts(3.08, 120), wide, ...rimCut], 0.045); land(narrow, [frame, ...hollows], 0.01); land(inner, nameCut, 0.01); walls.push(slopes(hollows, w1 - 0.008, relief, 0.042), slopes([...rimCut, ...nameCut], w1 - 0.008, relief, 0.014)); for (const l of [...rimIsles, ...nameIsles]) land(l, [], 0.008);
+      land(outer, [ringPts(3.08, 120), wide, ...rimCut], 0.045); land(narrow, [frame, ...hollows], 0.01); land(inner, nameCut, 0.01); walls.push(slopes(hollows, w1 - 0.012, relief - 0.012, 0.042), slopes([...rimCut, ...nameCut], w1 - 0.012, relief - 0.012, 0.014)); for (const l of [...rimIsles, ...nameIsles]) land(l, [], 0.008);
       const under = sheet(outer, w0, [ringPts(3.08, 96)], true); lands.push(under);
       edges.push(turned([[[3.12, w1], [3.08, w1 - 0.04], [3.08, w0]]], [0, 0], 128));
       // the weight: the same line with a thick rim outside the bridges, its upper edge sloping out
@@ -360,7 +369,8 @@ export default (size) => ({
 
     // --- what closes the movement towards the dial: a dark can with a floor, out to where the case begins
     const can = own('CAN', { r: 12.9, top: 1.95, floor: 6.0 }), base = -Math.min(can.floor, D.dialZ - 0.45);
-    still.dark.push(sheet(ringPts(can.r, 96), Z.floor), turned([[[can.r, base], [can.r, -can.top]], [[can.r, -can.top], [can.r - 0.3, -can.top]], [[can.r - 0.3, -can.top], [can.r - 0.3, Z.floor]]], [0, 0], 96), sheet(ringPts(can.r, 96), base, [], true));
+    still.hold.push(turned([[[can.r, base], [can.r, -can.top]], [[can.r, -can.top], [can.r - 0.3, -can.top]], [[can.r - 0.3, -can.top], [can.r - 0.3, Z.floor]]], [0, 0], 96));
+    still.dark.push(sheet(ringPts(can.r, 96), Z.floor), sheet(ringPts(can.r, 96), base, [], true));
 
     const parts = new THREE.Group(); parts.name = 'plates and bridges';
     for (const [k, list] of Object.entries(still)) if (list.length) parts.add(mesh(join(list), mats[k], `movement ${k}`));
