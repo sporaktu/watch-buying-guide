@@ -275,11 +275,11 @@ async function main() {
     const rootEmbedsCheck = runNode(path.join(rootRepo, 'tools', 'embeds.mjs'), ['--check'], rootRepo).trim();
     const rootPagesYml = checkPagesYmlRules(rootRepo);
 
-    // Check repo links stay on watch-buying-guide (repo is NOT renamed) and 404.html uses root "/":
+    // Check benchmarks/index.html has no public GitHub repo links and 404.html uses root "/":
     const rootBenchHtml = readFileSync(path.join(rootRepo, 'site', 'benchmarks', 'index.html'), 'utf8');
     const root404Html = readFileSync(path.join(rootRepo, 'site', '404.html'), 'utf8');
-    if (!rootBenchHtml.includes('https://github.com/sporaktu/watch-buying-guide/blob/main/docs/watch3d-benchmark.md')) {
-      fail('custom domain benchmarks/index.html repo link should remain watch-buying-guide');
+    if (rootBenchHtml.includes('github.com/sporaktu/')) {
+      fail('custom domain benchmarks/index.html should not link to the private repo');
     }
     if (!root404Html.includes('<a href="/">3D watches</a>') || !root404Html.includes('href="/favicon.svg"')) {
       fail('custom domain site/404.html links should be rooted at /');
@@ -472,7 +472,7 @@ async function main() {
                 if (kind === 'guide') return !!document.getElementById('what-makes-a-good-one');
                 if (kind === 'picks') return document.querySelectorAll('#picks .card').length > 0;
                 if (kind === 'lab') return !!document.querySelector('#lab-tachymeter svg');
-                if (kind === 'benchmarks') return [...document.querySelectorAll('a[href]')].some((a) => a.href.startsWith('https://github.com/sporaktu/watch-buying-guide/pull/'));
+                if (kind === 'benchmarks') return document.querySelectorAll('.b-run').length > 0 && ![...document.querySelectorAll('a[href]')].some((a) => a.href.includes('github.com/sporaktu/'));
                 if (kind === '404') return /Page not found/.test(document.title) && [...document.querySelectorAll('nav a')].some((a) => a.getAttribute('href') === '/');
                 return true;
               },

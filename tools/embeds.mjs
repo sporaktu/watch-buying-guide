@@ -4,8 +4,7 @@
 // Outputs (all committed under site/):
 //   site/index.html, site/<page>/index.html   the pages written by hand (js/pages.js lists them): only their share tags
 //                                  and canonical link, between <!-- og:start --> and <!-- og:end -->, and their links to
-//                                  each other, between <!-- nav:start --> and <!-- nav:end --> (plus the repo guide link
-//                                  in benchmarks/index.html, between <!-- repo:start --> and <!-- repo:end -->)
+//                                  each other, between <!-- nav:start --> and <!-- nav:end -->
 //   site/404.html                  plain 404 page whose links use the base path from site/js/site.js
 //   site/map/index.html            the Brand map: brands/index.html with its own words, share tags and order (the map first)
 //   site/watch/<id>/index.html     a page for each 3D watch: a copy of site/index.html, which opens on that watch
@@ -33,14 +32,13 @@ import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-
 import { PAGES, MOVED } from '../site/js/pages.js';   // the site's own list
 import { flat, matrix, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
 import { LAB } from '../site/js/data/labs.js';
-import { SITE_URL, SITE_NAME, REPO_URL } from '../site/js/site.js';   // the one setting for the site's address
+import { SITE_URL, SITE_NAME } from '../site/js/site.js';   // the one setting for the site's address
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
 const OG_DIR = path.join(SITE, 'og');
 const MANIFEST_PATH = path.join(OG_DIR, 'manifest.json');
 if (!/^https?:\/\/[^?#]+\/$/.test(SITE_URL)) throw new Error(`site/js/site.js: SITE_URL must be an http(s) URL ending in "/", got ${JSON.stringify(SITE_URL)}`);
-if (!/^https:\/\/[^?#]+\/$/.test(REPO_URL)) throw new Error(`site/js/site.js: REPO_URL must be an https URL ending in "/", got ${JSON.stringify(REPO_URL)}`);
 const CARD_W = 1200, CARD_H = 630;
 const CARD_VERSION = 'v1';
 
@@ -361,9 +359,6 @@ function buildPages(data) {
     html = between(html, 'og', `<!-- og:start -->\n${ogTags({ ...tags, url: SITE_URL + rel, imageRel: `og/${rel ? rel.slice(0, -1) : 'home'}.webp`, themeColor: '#24408e' })}\n<!-- og:end -->`, file);
     html = between(html, 'nav', navBlock(id, up), file);
     if (id === 'lab') html = labLinks(html, data, file);
-    if (id === 'benchmarks') {
-      html = between(html, 'repo', `<!-- repo:start --><a href="${esc(REPO_URL)}blob/main/docs/watch3d-benchmark.md">benchmark’s own guide</a><!-- repo:end -->`, file);
-    }
     files.set(file, html);
     return html;
   };

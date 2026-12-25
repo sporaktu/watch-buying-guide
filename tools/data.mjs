@@ -346,13 +346,12 @@ export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
   const D = Object.fromEntries(SOURCES.map((n) => [n, JSON.parse(text[n])]));
   const mod = (f) => import(pathToFileURL(path.join(repo, 'site', 'js', ...f.split('/'))).href);
-  const [{ LAB }, { tagPick }, { PAGES, MOVED, pathOf }, { SITE_URL, SITE_NAME, REPO_URL }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js'), mod('site.js')]);
+  const [{ LAB }, { tagPick }, { PAGES, MOVED, pathOf }, { SITE_URL, SITE_NAME }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js'), mod('site.js')]);
   const problems = [];
   const bad = (msg) => problems.push(msg);
 
   // ---- The site's address (site/js/site.js)
   if (!/^https:\/\/[^?#]+\/$/.test(SITE_URL || '')) bad(`site/js/site.js: SITE_URL must be an https URL ending in "/", got ${JSON.stringify(SITE_URL)}`);
-  if (!/^https:\/\/[^?#]+\/$/.test(REPO_URL || '')) bad(`site/js/site.js: REPO_URL must be an https URL ending in "/", got ${JSON.stringify(REPO_URL)}`);
   if (!SITE_NAME || typeof SITE_NAME !== 'string') bad('site/js/site.js: SITE_NAME is missing');
 
   // ---- The brands
