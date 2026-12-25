@@ -78,6 +78,7 @@ function cutStone(name, foot, z, L, planes) {
           }
           left *= back; d = reflect( d, -m );
         }
+        glow += left * exp( -stoneTakes * way ) * 0.35 * smoothstep( 0.05, 0.1, envMapIntensity );   // what is still going to and fro
         outgoingLight += glow;
       }
       #else
