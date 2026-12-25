@@ -80,7 +80,7 @@ const BODY = { key: (m) => (isSolid(m) ? m.material : 'steel'), parts: () => PAR
 
 const finish = (M, renderer, size) => {
   const rooms = makeRooms(renderer, size), F = makeFinish(M, rooms);
-  return { F, dress: (metal) => inMetal(F, metal, size.own('finish', 'APPLIED', {}), M), dispose: () => rooms.dispose() };
+  return { F, dress: (metal) => inMetal(F, metal, size.own('finish', 'APPLIED', {}), M, size.own('finish', 'GOLD', {})), dispose: () => rooms.dispose() };
 };
 
 /** The lens comes after everything it looks at, and belongs to it: it draws the dial and the hands a second time. */

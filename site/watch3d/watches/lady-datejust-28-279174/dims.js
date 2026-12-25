@@ -63,7 +63,7 @@ const D = {
   glassEdgeZ: 7.95,     // [R] S
   glassUnder: 7.52,     // [E]
   // --- the Cyclops (lens.js) ---
-  lensX: 7.42,          // [R] F: its centre, on the 3 o'clock axis
+  lensX: 7.35,          // [R] F: its centre, on the 3 o'clock axis (its edges at 4.45 and 10.5, 1.02 times too far out: it stands nearer the camera)
   lensHalfX: 2.97,      // [R] F: a round lens of this radius, 5.9 across...
   lensHalfY: 2.29,      // [R] F: ...cut off flat toward 12 and 6, 4.6 apart
   lensWall: 0.4,        // [R] S: height of its upright side
@@ -123,11 +123,20 @@ export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 10.85, lugTo
   },
   // [R] F: the black bands lie at 15.2 to 15.6 above, soft on their inner side, and from 15.9 to 16.6 below, where the lugs slope 60 to 70 degrees; S: the flank is dark
   // from 4.1 up to its top edge
-  rooms: { CASE: { tips: 'bar( t, 2.41, 2.8, 0.07 ) + bar( t, - 2.24, - 1.97, 0.02 )', side: '0.36, 0.44', flank: '0.27, 0.86, 0.03',
-    edge: '\n  v = mix( v, 2.5, smoothstep( 0.22, 0.3, ax ) * ( 1.0 - smoothstep( - 0.6, - 0.45, d.z ) ) );' } },      // F: a white strip inside the flank's grey rim
+  rooms: { CASE: { tips: 'bar( t, 2.41, 2.8, 0.07 ) + bar( t, - 2.24, - 1.97, 0.02 )', side: '0.36, 0.44', flank: '0.27, 0.86, 0.03', step: '0.07',
+    // S: the dark band runs on over the lugs, where the flank turns away; F: a white strip inside the flank's grey rim
+    edge: `
+  v = mix( v, 0.05, bar( d.z, 0.27, 0.86, 0.03 ) * smoothstep( 0.42, 0.48, ax ) );
+  v = mix( v, 2.5, smoothstep( 0.22, 0.3, ax ) * ( 1.0 - smoothstep( - 0.6, - 0.45, d.z ) ) * ( 1.0 - smoothstep( 0.4, 0.5, ay ) ) );` } },
   // [R] F and S: the lens reaches 0.3 over the start of the crystal's round; the lug's tip is 1.14 wide. N: the markers and the coronet
   // reach out to between the minute marks, which leave their places free
   limits: { LENS_OVER: 0.35, TIP_WIDE: 1.1, OPENING: 0.6, MARKERS_TO: 9.73 },
+  // [R] the fronts of 279174-0001, 279178-0003 and 279175-0008 are one picture in three metals: what each brightness of steel becomes in gold (a row of
+  // finish.js's GOLD), fitted over case, flutes and links, 3 of 255 off in the mean. Warmer than on the pictures of the 41 that the shared curve is from.
+  finish: { GOLD: {
+    yellow: { dark: [1.06, 0.85, 0.75], low: [1.85, 1.11, 0.61], high: [1.352, 1.262, 0.829], from: [0.0, 0.56, 0.59] },
+    everose: { dark: [1.51, 0.72, 0.65], low: [2.02, 0.98, 0.68], high: [1.758, 1.501, 1.357], from: [0.0, 0.0, 0.0] },
+  } },
   crown: { SCALE: 0.8805, LONG: 1.07 },        // [R] F: the 36's crown drawn in to 5.23 across, but 2.68 long instead of 2.5
   back: { DRUM: 11.0, GUTTERS: 112, LID: true },          // [R] K: 110 to 113 by fitting even spacing to Rolex's picture from behind
   bezel: { DOMED: true, BOW: 0.095, CREST_R: 11.69, LIP_R: 11.56, BEVEL_Z: 7.46, LEDGE: 11.415, SLIT_R: 13.26, FOOT_Z: 5.43 },

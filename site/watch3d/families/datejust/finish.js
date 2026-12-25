@@ -207,19 +207,20 @@ const WORN = {
 /**
  * The finishes for a watch in this metal: F itself for steel, otherwise F with its gold parts' materials in the metal's colour.
  * A solid gold watch (SOLID) has all of F in gold, and in G.M the kit's brushed steel M in gold too.
+ * `golds`: by metal, this size's own curve, as a row of GOLD, where the maker's pictures of it show another.
  * `applied`: by metal, what the brightest places of the gold on the dial are times steel, for a size whose dial says so.
  */
-export function inMetal(F, material, applied = {}, M = null) {
+export function inMetal(F, material, applied = {}, M = null, golds = {}) {
   const metal = toneOf(material), solid = metal !== material;
   if (!WORN[metal]) return F;
   const G = Object.create(F);
   G.made = (solid ? ALL : WORN[metal]).map((key) => {
-    return (G[key] = golden(twin(F[key]), metal, key === 'gold' ? applied[metal] : null));
+    return (G[key] = golden(twin(F[key]), metal, key === 'gold' ? applied[metal] : null, golds[metal]));
   });
   if (solid && M) {
     G.solid = metal;
     G.M = Object.create(M);        // the parts of this version get these in place of the kit's (assemble.js)
-    for (const key of ALL_KIT) G.made.push(G.M[key] = golden(twin(M[key]), metal));
+    for (const key of ALL_KIT) G.made.push(G.M[key] = golden(twin(M[key]), metal, null, golds[metal]));
   }
   return G;
 }
