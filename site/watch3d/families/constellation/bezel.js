@@ -149,7 +149,7 @@ export default (size) => {
   }
 
   /** The whole top: { top, rims, floors, cuts }. cuts: the polished broken edges and end faces beside the claws. */
-  function ring(N, ink) {
+  function ring(N, ink, brushed) {
     const text = letters(N), hours = Object.keys(text).map(Number), low = N.r0 - 0.05, high = N.r1 + 0.05;
     const V = [low, ...rowsFor(Object.values(text).flat(), 0.14), high], inner = 3, outer = 3;
     const R0 = LIP_R, R1 = EDGE_R - 0.03, K = inner + V.length + outer;
@@ -165,10 +165,13 @@ export default (size) => {
     const uvR = (LIP_R + EDGE_R) / 2 / BRUSH_TILE;
     // [R] a polished ring mirrors the dark of the room where it rolls off: 175 of 255 at 0.2 from the edge, 40 on it. Painted in part, as on the claws.
     const rollOff = (r) => 1 - 0.45 * Math.min(1, Math.max(0, (r - R1 + 0.24) / 0.2)) - 0.2 * Math.min(1, Math.max(0, (R0 + 0.12 - r) / 0.12));
+    // [R] a brushed ring grows lighter from the glass outward, the same at all hours: 158 of 255 at 0.2 mm from its inner edge, 197 in the middle, 221 near the
+    // outer edge on 131.10.28.60.05.001 and as much on the gold ones. The even room of the brushed metal does not give that, so it is painted.
+    const sweep = (r) => 0.55 + 0.93 * Math.min(0.88, Math.max(0, (r - D.bezelIn) / (D.bezelR - D.bezelIn)));
     const lay = (x, y) => {
       const r = Math.hypot(x, y); let f = Math.atan2(y, x);
       if (x < 0 && Math.abs(y) < D.clawY0 && f < 0) f += 2 * Math.PI;
-      return top.add([x, y, topZ(r), ...topNormal(x, y), f * uvR, along(r) / BRUSH_TILE, rollOff(r)]);
+      return top.add([x, y, topZ(r), ...topNormal(x, y), f * uvR, along(r) / BRUSH_TILE, brushed ? sweep(r) : rollOff(r)]);
     };
     const turn = (h) => { const a = (h * 30 - (h === 8 ? EIGHT : 0)) * DEG, c = Math.cos(a), s = Math.sin(a); return (t, v) => [t * c + v * s, v * c - t * s]; };
 
@@ -326,11 +329,11 @@ export default (size) => {
   async function buildBezel({ M, report, model, trim, surface, face }) {
     const group = new THREE.Group(); group.name = 'bezel';
     const metal = trim(model), finish = surface(model), rgb = face(model).bezelInk;
-    const { top, rims, floors, cuts } = ring(finish === 'polished' ? FINE : BROAD, rgb);
+    const { top, rims, floors, cuts } = ring(finish === 'polished' ? FINE : BROAD, rgb, finish !== 'polished');
     const cut = blasted(metal, M);
     // satin lacquer. bezelInk is the colour in the maker's picture; the studio light lifts it, 0.72 brings the I at 1 back near it: mostly within 10%, pink's red 13% over, green's blue 18% under [R]
     const fill = rgb ? new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(...rgb.map((v) => v / 255), THREE.SRGBColorSpace).multiplyScalar(0.72), metalness: 0, roughness: 0.42, specularIntensity: 0.5 }) : cut;
-    group.add(part(top, finish === 'polished' ? metal.polishedAO : metal[finish], 'bezel top'), part(merge([wall(), cuts].map((g) => { g.deleteAttribute('color'); return g; })), metal.polished, 'bezel edge', true));
+    group.add(part(top, metal[`${finish}AO`], 'bezel top'), part(merge([wall(), cuts].map((g) => { g.deleteAttribute('color'); return g; })), metal.polished, 'bezel edge', true));
     if (rgb) group.add(part(rims, cut, 'bezel numeral rims'), part(floors, fill, 'bezel numerals'));
     else group.add(part(merge([rims, floors]), cut, 'bezel numerals'));
     // the ring between lip and glass, which runs in under the glass and closes the gap to the rehaut

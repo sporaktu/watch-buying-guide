@@ -54,6 +54,7 @@ Two hands, no seconds, no date. Nothing can be pressed. **Nothing glows**: Omega
 - In the display case the polish shows the case's lamps and, under them, this watch's own room at 0.4 of its strength.
 - The links' tops are made for the turns of this loop, so that the band is smooth; a real bracelet's links are all alike.
 - The crown's grooves have painted shade in the wall that looks down.
+- The brushed bezel is painted a little darker by the glass and lighter toward its outer edge, as much as in Omega's pictures at eight hours. The even room does not give that.
 
 ## Light
 
@@ -74,3 +75,18 @@ stage's hard lamps, which turned the links by 12 a flat cream, and the polish 0.
 - The pale dials (mother-of-pearl, silk, frosted silver) are a light grey in the display case and white in the studio light: less light falls on them there.
 - The clasp's inside is plain: Omega's pictures show no lettering there that can be read.
 - Omega sells it with 7 or 8 links a side; this one has 7.
+
+## Measures
+
+About 518,000 triangles and 80 draw calls for the 28 and the 25, 586,000 and 114 for the 29 with its movement; the versions with diamond markers have about 20,000 more triangles. On screen in 1.4 to 1.8 seconds on a graphics card.
+Laid half over Omega's front at one scale, case, bezel, claws, numerals, dial, markers, hands and print of the 28 and the 29 meet within a line's width.
+
+## Checks
+
+- The figures (`dims.js`), the loop and the surface of the band: no failure in any size, and each check was seen to fail with a figure broken on purpose.
+- Six views of each size, by day and at night, strict: no warning. All 30 versions were looked at beside Omega's fronts, and in the display case.
+- Going through every version three times brings geometry and texture counts back to the same numbers.
+- Wrist: 125 to 200 mm on the feminine arm, 160 to 215 on the other, nothing deeper than 0.25 mm. In the hand and from the back: clear. Sleeves: 675 tried, none touches.
+- Phone levels light and lightest, the flat dial, and WebKit with an iPhone profile: clean.
+- Close-up cameras: dial 0,0,45,0,0,5; hands 35,12,34,0,0,5; star 0,-20,30,0,-5,5; numerals 0,20,32,0,12,5; claws 60,25,40,12,0,3; crown 80,18,40,15,0,2; links 70,40,50,4,20,-3; links from the side 90,3,42,0,20,-6; clasp 180,0,60,0,0,-36; the 29's movement 165,25,34,2,2,-3.
+- Not checked: a real phone, Firefox, the frame rate.
