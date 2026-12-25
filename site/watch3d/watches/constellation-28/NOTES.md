@@ -37,7 +37,7 @@ bezel, and none is sold on a strap.
 - `clasp.js`: a folding clasp with two pushers, both blades, and the omega over OMEGA on the cover.
 - `markers.js`: batons, or round stones in gold holders, each a part of its own on the same dial. The stones are the kit's brilliant cut (`site/watch3d/kit/gems.js`), 57 facets and more, each turned its own way.
 - `dial.js`: eight grounds, all drawn in the shader: lacquer, sunray (three patterns of fans, read off the pictures), mother-of-pearl, silk, frosted silver, and aventurine, which has three sheets of flakes at three depths that answer the light one by one.
-- `rooms.js`, `finish.js`: polished and brushed metal each mirror a light room of their own in the studio. See Light.
+- `rooms.js`, `finish.js`: the metals. They are the kit's polished and satin steel with other settings, and mirror three rooms of this watch's own. See Light.
 
 ## Wording on the watch
 
@@ -51,27 +51,35 @@ Two hands, no seconds, no date. Nothing can be pressed. **Nothing glows**: Omega
 ## Tricks, stated
 
 - The dials are drawn so that they show the colour in Omega's pictures, whatever the light: they do not mirror the room. The small gold parts take most of their light from a room written for them.
-- In the display case the polish shows the case's lamps and, under them, this watch's own room at 0.4 of its strength.
+- In the display case the metal shows the case's lamps and, under them, a dim copy of this watch's own rooms (`site/watch3d/families/datejust/caselight.js`).
 - The links' tops are made for the turns of this loop, so that the band is smooth; a real bracelet's links are all alike.
 - The crown's grooves have painted shade in the wall that looks down.
 - The brushed bezel is painted a little darker by the glass and lighter toward its outer edge, as much as in Omega's pictures at eight hours. The even room does not give that.
 
 ## Light
 
-`about.light.rim` is 0.35: the kit's bluish side lamp burnt the claws at 3 to white, where the maker's pictures have them grey to black. The brushed metal returns 0.3 of the
-stage's hard lamps, which turned the links by 12 a flat cream, and the polish 0.2 of them in the studio.
+`about.light.rim` is 0.35: the kit's bluish side lamp burnt the claws at 3 to white, where the maker's pictures have them grey to black. The metals give back 0.3 of the
+stage's hard lamps, which laid one white sheet over the brushed faces.
+
+The metal has no shader text of its own. It is the kit's satin and polished steel with a room, a shorter streak and a coarser lay of the kit's own scratches, plus three
+helpers the GMT-Master II and the Datejust use: `calm` (lamps), `golden` (gold) and `keepLight` (display case). The Santos solves the same fault with the same means,
+rooms of its own, fewer lamps, visible lines and a color for every brightness, but writes them into its own shader.
+
+- **Three rooms:** `POLISH` has dark bars that come up slowly and end in a crisp edge; `SATIN`, for case top and bezel, runs from dark over the dial to light at the sides of the ring; `BAND`, for the links, is one soft box after another, as far apart as the links are, so each link falls from light to dark.
+- **They were worked out without the render queue:** the built shapes were drawn into a table of normals in node, the brightness of Omega's front picture was read off for every direction, and a preview drew the rooms on the shapes in seconds.
+- **Gold is steel with a color for every brightness.** Omega's steel, Sedna and yellow fronts are the same picture but for the metal, so the colors could be read one against the other: brown in the dark, pale in the light, on average within 2.5 of 255.
 
 ## Estimates
 
 - No side view of any small size was found. Heights come from one three-quarter picture through its solved camera, good to about 0.1 mm at the case; the back's rings, the blades' thickness and the links' undersides are looser.
-- The colours of the light rooms were fitted by hand to 24 places on the fronts. The average is within 5 of 255 in red and green on the five versions measured last (up to 9 in
-  blue on yellow gold); single places are about 22 off on brushed and two-tone watches and 46 on the polished ones.
+- The rooms are fitted to the front pictures only. On brushed steel the middle brightness of links, cone and bezel is within 10 of 255 of Omega's, 23 on the second link towards 12; on the polished ones within 20, 48 on the ring from 11 to 1. How they look from other sides is by eye.
 - The heights of the markers, stones and holders.
 
 ## Known faults
 
-- Omega's polished steel has harder black lines along every edge than ours, and on its picture of the black 131.10.28.60.01.001 the claws at the upper right and lower left are
-  nearly black (43 and 52 of 255) where ours are light (226 and 135). The same two are light on the brushed and two-tone pictures, so one room cannot give both.
+- The rounded ends of two claws, upper right and lower left, are nearly black on every version. Omega's picture of the polished black watch has them so; on its brushed and two-tone pictures they are light. One room serves all.
+- In the studio light a small bluish glint of the side lamp stands in the dark end of the claw at the upper right.
+- Close up, the grain on the bezel runs in longer arcs than on Omega's.
 - The pale dials (mother-of-pearl, silk, frosted silver) are a light grey in the display case and white in the studio light: less light falls on them there.
 - The clasp's inside is plain: Omega's pictures show no lettering there that can be read.
 - Omega sells it with 7 or 8 links a side; this one has 7.
