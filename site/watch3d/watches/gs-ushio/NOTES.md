@@ -68,9 +68,14 @@ The bezel's triangle, numerals and bars are white paint and stay dark.
   The stage's key lamp only grazes that face, and its shadow map drew a crosshatch there, so the face takes no shadows.
 - The wall round the dial and the crystal's seat are darker seen from straight ahead than from low down. The maker's front
   picture shows them nearly black and its low picture shows them bright.
-- The titanium has its own pale room to mirror and its own tone, a little warm. Polished faces keep a least brightness, so none
-  goes black.
-- The long polished facet on the case is partly painted: its sweep from light to dark is in the vertex colors.
+- The titanium has a studio of its own to mirror and its own tone, a little warm. The studio was read off the maker's front and
+  low pictures: the model was laid under their cameras, which says where each polished pixel looks, and the pictures say how
+  bright it is there. It is white to the sides and towards 12, gray in front and dark towards 6, so a polished face comes out
+  white or dark and the brushed one beside it gray. The brushed faces see the same light, mostly filled in.
+- In the display case, whose room is nearly black, polished faces keep a least brightness, so none goes black.
+- A link's top looks rounder to the light than it is, 8 degrees more at each end. On the front pictures every link runs from light
+  to dark along its length; this smooth band alone would not show it.
+- The long polished facet on the case is painted a little: part of its sweep from light to dark is in the vertex colors.
 - Brushed metal sees soft bands of light that shift with the place on the watch and sweep as it turns. A photographer's lamps
   stand close and do this to every flat link; the page's room is far away and gave each flat one matt tone.
 - The bezel insert carries one soft gleam at the upper left, as on the maker's front pictures. It slides round as the watch
@@ -95,8 +100,9 @@ The bezel's triangle, numerals and bars are white paint and stay dark.
 
 ## Known faults
 
-- The light along the links is softer than in the maker's low picture, which has nearly black bands beside white ones.
-- The end faces of the lugs at 6 o'clock are paler than the maker's.
+- The polished strips between the links are thinner than the real ones, and their dark halves are dark gray where the maker's are
+  black: the real links roll over further before they meet.
+- From straight in front, the bracelet at 6 o'clock is a shade darker than in the maker's picture.
 - The GS on the clasp stands out less in the plain studio light than in the display case.
 - The cover of the clasp is 18.9 mm wide; the pictures read 18.45 to 18.65.
 - Small stamped arrows on the inside of the links beside the clasp are not built.
@@ -105,8 +111,7 @@ The bezel's triangle, numerals and bars are white paint and stay dark.
 
 ## Measures
 
-564,030 triangles in the three-quarter view, shadows included, 99 draw calls, 16 textures (25 with the back's in view). Case
-27,544, bezel 80,752, bracelet 133,468, clasp 27,809, back about 16,200, hands 3,000.
+573,214 triangles in the three-quarter view, shadows included, 105 draw calls.
 
 ## Checks run on the finished watch
 
