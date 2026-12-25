@@ -22,12 +22,25 @@ v *= 1.0 - 0.2 * smoothstep( - 0.05, 0.3, d.x ) * smoothstep( 0.8, 0.5, side );
 v *= 1.0 - 0.25 * exp( - pow( ( d.x + 0.3 ) / 0.09, 2.0 ) ) - 0.14 * exp( - pow( ( d.x - 0.36 ) / 0.08, 2.0 ) );
 return v * mix( behind, 1.0, smoothstep( - 0.6, 0.1, d.z ) );`;
 
+// Yellow gold's color by how bright it is seen: nearly orange in the shade, full yellow in the middle, pale in the light. Green and blue as shares of
+// red, off Bulgari's fronts 101923-pack-1326035 and 103648-pack-1447968; a single tone all through reads as khaki. It works on what the
+// screen will show, so it goes through the stage's tone mapping (three.js, NeutralToneMapping) and back. Lamps' sparks stay as white as they come.
+const YELLOW_TONES = `#ifdef USE_ENVMAP
+  { vec3 c = gl_FragColor.rgb; float plain = smoothstep( 0.45, 0.7, envMapIntensity ), lit = smoothstep( 0.02, 0.1, envMapIntensity ), v = max( c.r, max( c.g, c.b ) );
+    float peak = max( v - 0.04, 0.0 ), shown = peak < 0.76 ? peak : 1.0 - 0.0576 / ( peak - 0.52 ), t = pow( shown, 1.0 / 2.2 );
+    t = clamp( t + 4.5 * t * t * t * ( t - mix( 0.84, 0.7, plain ) ) * ( 1.0 - t ), 0.0, 0.995 );      // deeper shade, brighter light
+    vec3 tone = pow( t, 2.2 ) * vec3( 1.0, 0.14 + 0.35 * t + 0.39 * t * t, dot( mix( vec3( 0.01, 0.13, 0.42 ), vec3( 0.02, 0.15, 0.52 ), plain ), vec3( 1.0, t, pow( t, 6.0 ) ) ) );
+    if ( tone.r > 0.76 ) tone *= ( 0.52 + 0.0576 / ( 1.0 - tone.r ) ) / tone.r;
+    tone += tone.b < 0.04 ? sqrt( tone.b / 6.25 ) - tone.b : 0.04;
+    gl_FragColor.rgb = mix( c, tone, 0.97 * lit * ( 1.0 - smoothstep( 1.3, 2.6, v ) ) ); }
+#endif`;
+
 /** The metal m with that room in it. `studio`: how much of what is seen it makes up in the plain light. In the display case and on the wrist,
  *  dark rooms with small lamps, it is laid under what the lamps give, with a wider dark band: `box` is its brightness there. white: what the metal's brightest
  *  channel shows where the room is brightest. level: the least brightness off the dark band, black: the band's own (flat tops that all
  *  mirror the same place would otherwise go dark together). wide: how much wider the dark band is in those dark rooms, behind: how bright the room is
- *  behind the watch, soft: how much of the room's half light they add. */
-export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, black = 0.012, wide = 1, behind = 0.55, soft = 0 } = {}) {
+ *  behind the watch, soft: how much of the room's half light they add. tones: a last word on the color, over all that is laid on the metal. */
+export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, black = 0.012, wide = 1, behind = 0.55, soft = 0, tones = '' } = {}) {
   const f = (v) => v.toFixed(3), bright = white / Math.max(m.color.r, m.color.g, m.color.b);
   m.onBeforeCompile = (s) => {
     s.fragmentShader = `float photoRoom( vec3 d, float level, float black, float wide, float behind ) { ${ROOM} }\n${s.fragmentShader.replace('#include <opaque_fragment>', `
@@ -41,8 +54,9 @@ export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, 
         outgoingLight = mix( outgoingLight * mix( 0.3, 1.0, drawn ) + room * smoothstep( ${f(-soft)}, ${f(0.7 - soft / 2)}, drawn ) * ${f(box)} * lit, mix( outgoingLight, room, ${f(studio)} ), plain ); }
       #endif
       #include <opaque_fragment>`)}`;
+    if (tones) s.fragmentShader = s.fragmentShader.replace('#include <tonemapping_fragment>', `${tones}\n#include <tonemapping_fragment>`);
   };
-  m.customProgramCacheKey = () => `tubogas room 7 ${studio} ${box} ${f(bright)} ${level} ${black} ${wide} ${behind} ${soft}`;
+  m.customProgramCacheKey = () => `tubogas room 7${tones ? ' yellow' : ''} ${studio} ${box} ${f(bright)} ${level} ${black} ${wide} ${behind} ${soft}`;
   return m;
 }
 
@@ -56,5 +70,5 @@ export function makeTrims() {
     return { metal: metal(0.055), coil: metal(0.07, { vertexColors: true }), edge: metal(0.06, {}, { level: 0.62, black: own.wide ? 0.58 : 0.4 }),
       plate: metal(0.07, {}, { level: 0.62, black: 0.5, behind: 0.95 }) };
   };
-  return { steel: set(STEEL), rose: set(ROSE, GOLD), yellow: set(YELLOW, GOLD) };
+  return { steel: set(STEEL), rose: set(ROSE, GOLD), yellow: set(YELLOW, { ...GOLD, tones: YELLOW_TONES }) };
 }
