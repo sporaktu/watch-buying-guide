@@ -278,7 +278,7 @@ export default (size) => {
         lathe([[[disc + 0.05 * R, s1], [disc + 0.05 * R - g * 0.4, s1 - g], [disc, s1 - g], [disc - 0.2 * g, dome(disc - 0.2 * g)]]], { segs: 96, shade: () => 0.12 }),
         lathe([Array.from({ length: 15 }, (_, i) => { const r = (disc - 0.2 * g) * (1 - i / 14); return [r, dome(r)]; })], { segs: 96 }),
         // the tube it screws down on
-        lathe([[[0.62 * R, -0.75 * k], [0.62 * R, 0.05]]], { segs: 48, shade: () => 0.2 }),
+        lathe([[[0.62 * R, -1.9 * k], [0.62 * R, 0.05]]], { segs: 48, shade: () => 0.2 }),      // its end lies well inside, or it shows from below
       ];
       // the raised H on the dome, its two stems along the watch: strips that follow the dome, each with rounded edges
       const letter = [], up = 0.05 * k, e = 0.045 * k, H = CROWN.h.map((v) => v * R);

@@ -67,6 +67,7 @@ const deep = {
   anthracite: { D: { ...DEEP, flush: true,                          // rails and body are one surface
     railTop: [[0, 9.85], [5, 9.7], [10, 9.26], [13, 8.8], [16.4, 8.08], [19.4, 7.2], [23, 5.74]],      // [R]
     railUnder: [[0, 5.4], [10, 4.6], [15, 3.6], [17, 2.8], [21, 2.8], [22, 3.6], [23, 4.2]],           // [R]
+    openHalfX: 12.52, openHalfY: 12.59, openR: 1.5, dialHalfX: 12.44, dialHalfY: 12.51, dialR: 1.4, ringW: 0.12,      // [R] a smaller opening, a bright bevel round it
     flankZ: 2.9, faceZ: 9.85, faceR: 89, glassZ: 10.36, glassThick: 1.3, crownZ: 4.0, secondsLen: 11,                  // [R], the glass [E]
   }, strap: { barY: 20.95, barZ: 3.6 } },                           // [R]
 };

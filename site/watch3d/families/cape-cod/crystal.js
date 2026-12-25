@@ -36,11 +36,13 @@ export default (size) => {
     return [wall, eased];
   }
   function ring(glass) {
-    const at = (d) => roundSquare(D.openHalfX - d, D.openHalfY - d, Math.max(0.05, D.openR - d), LOOP).p, top = (y) => glass.top(y) - RING_DOWN;
+    // where the glass stands proud of the case the line stays in the case's mouth, or its flank would show round the glass
+    const DOWN = Math.max(RING_DOWN, D.glassZ - D.faceZ + 0.04);
+    const at = (d) => roundSquare(D.openHalfX - d, D.openHalfY - d, Math.max(0.05, D.openR - d), LOOP).p, top = (y) => glass.top(y) - DOWN;
     const strip = (rows, shade) => { const lines = rows.map(([d]) => at(d)); return gridGeo(rows.length, lines[0].length, (i, j, o) => { const [x, y] = lines[i][j]; o[0] = x; o[1] = y; o[2] = top(y) - rows[i][1]; }, null, { closedJ: true, color: (i, j, o) => { o[0] = o[1] = o[2] = shade[i]; } }); };
     // seen from inside a low wall down past the glass, its face, and a flank that goes down and out into the case
     return merge([
-      strip([[D.ringW, D.glassThick - RING_DOWN + 0.05], [D.ringW, 0]], [0.8, 0.95]),
+      strip([[D.ringW, Math.max(0.1, D.glassThick - DOWN + 0.05)], [D.ringW, 0]], [0.8, 0.95]),
       strip(TONES.map(([t]) => [D.ringW * (1 - t), 0]), TONES.map(([, c]) => c)),
       strip([[0, 0], [-0.25, 0.45]], [0.3, 0.3]),
     ]);

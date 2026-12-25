@@ -82,7 +82,7 @@ const TABLES = {
       anthracite: {
         NUMERALS: { h: 3.4, gap: 0.5, line: 0, thin: 0.1, at: each({ 12: [0, 9.8], 1: [5.95, 9.8], 2: [9.8, 5.9], 3: [9.8, 0], 4: [9.7, -6.05], 5: [5.8, -10.05], 7: [-5.85, -10.05], 8: [-9.7, -6.05], 9: [-9.75, 0], 10: [-9.65, 5.9], 11: [-5.85, 9.8] }) },
         RAISED: { high: 0.32, ease: 0.04, wall: 0.11, sink: 0.05, tone: 0.4 },
-        WORDS: [placed('HERMES', [-3.2, 3.2], [4.82, 5.67], 0.18), placed('PARIS', [-2.15, 2.15], [3.75, 4.45], 0.1), spaced('Automatic', 'text', [-2.53, 2.53], [-4.87, -3.95], 0.085), placed('sWIss MADE', [-1.65, 1.65], [-12.6, -12.25], 0.055)],
+        WORDS: [placed('HERMES', [-3.2, 3.2], [4.82, 5.67], 0.18), placed('PARIS', [-2.15, 2.15], [3.75, 4.45], 0.1), spaced('Automatic', 'text', [-2.53, 2.53], [-4.87, -3.95], 0.085), placed('sWIss MADE', [-1.65, 1.65], [-12.4, -12.05], 0.055)],
         TRACK: null,
         CENTRE: { half: [7.03, 7.33], corner: 0.8, y: -0.13, grain: true },
         DATE: { at: [0, -10.07], half: [1.1, 1.23], corner: 0.42, bevel: 0.1, figures: { h: 1.62, s: 0.17, gap: 0.18, house: true } },
