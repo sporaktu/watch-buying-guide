@@ -100,7 +100,7 @@ The buckle does not open and the spring bars do not move. The movement is not bu
 
 ## Checks run
 
-- Strict six views: no warnings, and the whole watch in every one. 317,029 triangles in 87 draw calls, 15 textures.
+- Strict six views: no warnings, and the whole watch in every one. 317,029 triangles in 87 draw calls, 17 textures.
 - `checkDims()` and the strap's own check are empty; the first seen to fail when broken on purpose.
 - `tools/wrist-depth.mjs` at 160, 193 and 215 mm, and on the feminine arm at 125 and 150 mm: under the limit of 0.29 mm.
   `tools/held-depth.mjs` passes. `tools/cloth-check.mjs`: no sleeve cuts the watch.

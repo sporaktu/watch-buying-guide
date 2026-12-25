@@ -134,8 +134,9 @@ the bracelet.
 ## Measures
 
 - Started 19:20 EST on 2026-12-24.
-- Drawn each frame, shadow pass included: 395,932 triangles in 68 draw calls, 12 textures. The GMT-Master II in the same run: 736,705 in 253.
-- Nothing added to or changed in `site/watch3d/kit/` or `tools/`.
+- Drawn each frame, shadow pass included: 405,152 triangles in 68 draw calls, 14 textures. The GMT-Master II in the same run: 736,705 in 253.
+- Nothing changed in `site/watch3d/kit/`. In `tools/` two files changed: the date list in `complications.json`, and `superlatives-check.mjs`, whose
+  rule for "the only square watch" went out with that claim.
 
 ## Checks run on the finished watch
 
@@ -144,7 +145,7 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
 - `checkDims()` is empty and the loop check passes; both seen to fail when broken on purpose.
 - `tools/wrist-depth.mjs` at 160, 193 and 215 mm on the bracelet, the leather and the rubber: nothing lies deeper than 0.27 mm (limit
   0.29). `tools/held-depth.mjs` passes for the bracelet, the leather, the rubber and the titanium. `tools/cloth-check.mjs`: no sleeve cuts the watch.
-- Every reference looked at from the front and at an angle, and most of the second straps, in the studio light or the display case; two at night.
+- Every reference looked at from the front and at an angle, and every kind of second strap, in the studio light. All six metals also in the display case, and six versions at night.
 - `tools/webkit-options-check.mjs` (WebKit, iPhone 15 profile): each change of version shows in under 1 s.
 
 ## Not checked

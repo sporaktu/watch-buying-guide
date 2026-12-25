@@ -82,7 +82,7 @@ function lifted(m, [studio, box], { gold = null, drawn = null, lamp = 1, lines =
         vec3 tint = max( diffuseColor.rgb, vec3( 1e-3 ) ), own = tint / dot( tint, vec3( 0.2126, 0.7152, 0.0722 ) );
         vec3 seen = mix( own * up, outgoingLight * ( up / is ), clamp( is / least, 0.0, 1.0 ) );
         outgoingLight = seen * ( up / max( dot( seen, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ) );
-        ${gold ? `float show = max( up - min( 0.04, 0.5 * up ), 1e-4 );
+        ${gold ? `float show = max( up < 0.08 ? 6.25 * up * up : up - 0.04, 1e-5 );      // what the stage's tone curve leaves of it, so that at night gold goes as dark as steel
         vec3 hue = mix( mix( mix( ${at[0]}, ${at[1]}, smoothstep( 0.05, 0.2, show ) ), ${at[2]}, smoothstep( 0.2, 0.4, show ) ), ${at[3]}, smoothstep( 0.4, 0.7, show ) );
         outgoingLight = sent( mix( hue, vec3( 1.0 ), 0.8 * smoothstep( 0.8, 1.6, show ) ) * min( show, 1.0 ) );` : ''} }
       #endif
@@ -122,7 +122,7 @@ export function makeMetals(M, rooms) {
   const black = { ...pair(() => brushed(0x757576, 1, [0.012, 0.02], { lamp: 0.4 }), (r) => mirror(0x57575a, r + 0.05, [0.008, 0.015])), slot: steel.slot, engraved: cut(0x0b0b0c, 0.7) };      // [R] the coated steel is a dark gray that takes the light
   black.bezel = black.satin; black.crown = black.polished; black.screw = black.linkScrew = steel.polished;            // [R] the screws stay bright
   const blast = () => {
-    const m = keep(M.satin.clone()); m.color.set(0xa3a2a0); m.roughness = 0.5; if (rooms) m.envMap = rooms.shade;
+    const m = keep(M.satin.clone()); m.color.set(0x9c9fa2); m.roughness = 0.5; if (rooms) m.envMap = rooms.shade;
     for (const t of ['map', 'roughnessMap', 'bumpMap', 'normalMap']) if (m[t]) m[t] = null;
     m.anisotropy = 0; return lifted(m, [0.05, 0.07], { lamp: 0.4, drawn: SHADE });
   };

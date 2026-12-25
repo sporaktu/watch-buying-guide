@@ -130,7 +130,7 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
 const KINDS = {
   gator: { tile: 'gator', rough: 0.56, coat: 0.12, coatRough: 0.4, shine: 0.6, deep: 1.45, crease: 0.95, tone: 0.75, press: 1.6 },
   gloss: { tile: 'gator', rough: 0.42, coat: 0.85, coatRough: 0.15, deep: 1, crease: 0.85, tone: 0.5, press: 1 },
-  nubuck: { tile: 'calf', rough: 0.86, coat: 0, coatRough: 0.5, deep: 0.6, crease: 0.25, tone: 0.35, press: 0.7 },
+  nubuck: { tile: 'calf', rough: 0.86, coat: 0, coatRough: 0.5, deep: 0.7, crease: 0.55, tone: 0.45, press: 0.8 },
   calf: { tile: 'calf', rough: 0.62, coat: 0.12, coatRough: 0.4, deep: 0, crease: 0, tone: 0.9, press: 1 },
   rubber: { tile: 'rubber', rough: 0.55, coat: 0, coatRough: 0.5, deep: 0, crease: 0, tone: 0.2, press: 1.5 },
 };

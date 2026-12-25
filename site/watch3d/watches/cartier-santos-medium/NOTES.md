@@ -30,7 +30,7 @@ far out.
 
 ## Checks run
 
-- Strict six views: no warnings, and the whole watch in every one. 387,825 triangles in 67 draw calls, 11 textures.
+- Strict six views: no warnings, and the whole watch in every one. 397,733 triangles in 67 draw calls, 13 textures.
 - `checkDims()` is empty and the loop check passes.
 - `tools/wrist-depth.mjs` at 160, 193 and 215 mm, and on the feminine arm at 125 and 150 mm: nothing lies deeper than 0.27 mm
   (limit 0.29). `tools/held-depth.mjs` passes on the bracelet and on leather.

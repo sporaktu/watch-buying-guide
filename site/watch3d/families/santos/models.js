@@ -48,6 +48,6 @@ export const STRAPS = {
   espresso: { kind: 'gator', color: '#3d2221', edge: '#1a0e0d', stitch: '#a98b74' },
   burgundy: { kind: 'gator', color: '#6c3029', edge: '#2d120e', stitch: '#a37149' },
   black: { kind: 'gator', color: '#2a2a2b', edge: '#101010', stitch: '#77777a' },
-  slate: { kind: 'nubuck', color: '#4b4b4b', edge: '#1d1d1d', stitch: '#6c6c6c' },
+  slate: { kind: 'nubuck', color: '#3c3c3d', edge: '#1a1a1a', stitch: '#6c6c6c', crease: '#202021' },
   charcoal: { kind: 'gator', color: '#444444', edge: '#1a1a1a', stitch: '#7d7d7d' },
 };
