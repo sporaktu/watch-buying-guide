@@ -23,7 +23,7 @@
 //           buckle.js    buildBuckle     the buckle frame, its tongue, the folding clasp under it
 //   fixed   movement.js  buildMovement   the H1837 as seen through the back; returns spin(v) too: a push for the rotor, rad/s
 import * as THREE from '../../vendor/three.module.js';
-import { checkDims } from './dims.js';
+import { checkDims, ringOf, BEZEL_Q } from './dims.js';
 import { makeFinish, inside } from './finish.js';
 import { AXES, MODELS, modelOf } from './models.js';
 import { FACES } from './faces.js';
@@ -34,6 +34,7 @@ export const about = {
   hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
   caption: 'After the Hermès H08, ref. W049427WW00.',
   options: { axes: AXES, models: MODELS },
+  flat: { outline: ringOf(BEZEL_Q, 40).map((p) => [p.x, p.y]) },      // the flat picture is cut to the bezel's cushion, not to a circle
   // The kit's own directions, moved back to hold the bracelet and either strap whole, worked out from the parts' own corners.
   views: {
     hero: { dir: [0.38, 0.41, 0.83], dist: 183, target: [-2.5, 5.3, -12.3] },

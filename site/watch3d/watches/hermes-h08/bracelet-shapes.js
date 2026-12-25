@@ -209,7 +209,8 @@ export function button(K, sign, t, h, { r, tall, collar }) {
 /** A bar across the band: the barrel of a hinge from x0 to x1, its ends domed when `head` is given. */
 export function barrel(K, mat, r, x0, x1, y, z, head = 0) {
   const e = Math.min(0.12, r / 3), L = x1 - x0;
-  const g = lathe([[[0.001, -head], [r * 0.5, -head * 0.75], [r - e, 0]], [[r - e, 0], [r, e]], [[r, e], [r, L - e]], [[r, L - e], [r - e, L]], [[r - e, L], [r * 0.5, L + head * 0.75], [0.001, L + head]]], { segs: 32 });
+  const dome = [1, 0.85, 0.7, 0.5, 0.3, 0.001].map((t) => [(r - e) * t, head * (1 - t * t)]);
+  const g = lathe([[...dome].reverse().map(([q, h]) => [q, -h]), [[r - e, 0], [r, e]], [[r, e], [r, L - e]], [[r, L - e], [r - e, L]], dome.map(([q, h]) => [q, L + h])], { segs: head > 0.3 ? 64 : 32 });
   g.rotateY(T); g.translate(x0, y, z); K.add(mat, g);
 }
 

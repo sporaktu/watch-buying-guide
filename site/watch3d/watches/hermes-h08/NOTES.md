@@ -48,8 +48,9 @@ clasp; movement).
 
 - Dial: HERMÈS, PARIS, SWISS MADE. Crown: H. Clasp link and buckle frame: HERMÈS.
 - Rotor: HERMÈS PARIS in a stepped frame; TWENTY - EIGHT (28) JEWELS ADJUSTED FIVE POSITIONS SWISS MADE. Bridge: H1837.
-- Back plate: SP1.741a and TITANIUM on the titanium and DLC versions that were pictured (W049427, W049628, W049627, W049430, W049432); SP1.744 and
-  TITANIUM on the blue ones (W056950, W056988); TITANIUM BACK on W408396, whose case number no picture shows sharply.
+- Back plate, read on pictures: SP1.741a and TITANIUM (W049427, W049628, W049430, W049432); SP1.744 and TITANIUM (W056950); TITANIUM BACK (W408396, whose
+  case number no picture shows sharply). Inferred, not seen: W049627 has the words of W049628, and W056988 those of W056950, because each pair
+  is one watch on two straps. For those two only a front picture was found.
 - Left plain because no picture shows the words: the backs of W408200, W408225, W408230, W408231, W057303, W060124, W402990 to W402993 and W408520. Left
   out on all: the serial number, the number on the main plate (each watch's own) and the figures on the balance bridge (not legible).
 
@@ -83,7 +84,9 @@ Every version is given that color; only the first has a night picture.
 - The titanium is a touch lighter and cooler than the kit's, to match the maker's pictures.
 - Polished metal has a least reflection (`lift` in `finish.js`): where the room gives it nothing it still sees a dim gray sky, lighter upward. The
   bracelet's flat center pieces mirrored the dark side of the room and read 38 of 255; they now read 57 or more. It fades with the lamps at night and
-  is off on the wrist.
+  is off on the wrist. Black and dark metal has its own (`dark`), set by how light it should look: the maker's black buttons read 73 to 91 on their
+  domes and its black crowns 67 to 104 on their faces. Ours read 50 to 84 at the middle and 25 at the darkest.
+- The flat picture on the page is cut to the bezel's cushion (`about.flat`), not to a circle.
 
 ## Light
 
@@ -106,7 +109,6 @@ in each.
 - In the studio light the orange rubber turns salmon on its flat shoulders, and the rotor's pattern is fainter than in photographs.
 - The rotor's rim lacks the darker ribbed band inside it.
 - The coarse grain of the fiber versions' dials is a little rockier than the real one.
-- The black buckle's and black crown's polished parts are near black away from their highlights, as gloss black is.
 
 ## Not done
 

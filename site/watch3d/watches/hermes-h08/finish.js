@@ -38,7 +38,7 @@ function mottle(g, S) {
  *  night, and on the wrist it is off, since that room is light all round. three's clone() drops it, so it goes on last. */
 const LEAST = 0.165;             // [E] by eye: the bracelet's center pieces read 57 of 255 or more in all six views, where they went down to 38
 const CASE_DAY = 1 / 8;          // the envMapIntensity the display case gives a dressed material by day (kit/display.js)
-function lift(m, level) {
+function lift(m, level, front = 0) {     // front: how much of it is kept for faces turned to the eye
   const least = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.onBeforeRender = (_, scene) => { least.value = scene.children.some((o) => o.name === 'wrist room') ? 0 : level * Math.min(1, m.envMap ? m.envMapIntensity / CASE_DAY : scene.environmentIntensity); };
   m.onBeforeCompile = (sh, r) => {
@@ -47,21 +47,26 @@ function lift(m, level) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, normal ), viewMatrix ), seen = reflectedLight.indirectSpecular;
         vec3 sky = h08Least * mix( 0.75, 1.5, smoothstep( -0.5, 0.9, ray.y ) ) * diffuseColor.rgb;
+        float facing = saturate( dot( normal, geometryViewDir ) ); sky *= mix( 1.0, facing * facing, ${front.toFixed(2)} );
         reflectedLight.indirectSpecular = sqrt( seen * seen + sky * sky ); }`);
   };
-  m.customProgramCacheKey = () => `${key}|h08 least`;
+  m.customProgramCacheKey = () => `${key}|h08 least ${front}`;
   return m;
 }
 
+/** The same for black and dark metal, by how light it is to look rather than by its own color. [R] the maker's black buttons read 73 to 91 of 255 on
+ *  their domes and near 5 down their sides, its black crowns 67 to 104 on their faces (060124WW00 and 056950WW00, back and side pictures). */
+const DARK = 0.13, dark = (m, light = DARK) => lift(m, light / Math.max(m.color.r, m.color.g, m.color.b), 0.85);
+
 export function makeFinish(M) {
-  const F = {}, ti = makeTitanium(M);
+  const F = { dark }, ti = makeTitanium(M);
   // The maker's pictures show this titanium as an even gray, lighter and cooler than the kit's.
   for (const m of [ti.satin, ti.satinAO]) m.color.setHex(0x9b9a99); ti.blasted.color.setHex(0x969594);
   const tint = (m, hex, more = {}) => { const c = m.clone(); c.color.setHex(hex); Object.assign(c, more); return c; };
   const ao = (m) => { const c = m.clone(); c.vertexColors = true; return c; };
-  const coated = (satin, bright, more) => {              // a metal or a coating on it, brushed and polished
-    const s = tint(ti.satin, satin, more), p = tint(M.polished, bright);
-    return { satin: s, satinAO: ao(s), polished: lift(p, LEAST), polishedAO: lift(ao(p), LEAST), blast: tint(ti.blasted, satin) };
+  const coated = (satin, bright, black) => {             // a metal or a coating on it, brushed and polished; black: a dark coating, whose polish is softer
+    const s = tint(ti.satin, satin), p = tint(M.polished, bright, black ? { roughness: 0.19 } : {}), up = (m) => (black ? dark(m) : lift(m, LEAST));
+    return { satin: s, satinAO: ao(s), polished: up(p), polishedAO: up(ao(p)), blast: tint(ti.blasted, satin) };
   };
   const composite = (map, color, roughness) => {
     const s = new THREE.MeshPhysicalMaterial({ color, map, metalness: 0, roughness, specularIntensity: 0.6 }), p = tint(s, color, { roughness: 0.3 });
@@ -70,7 +75,7 @@ export function makeFinish(M) {
   // [R] satin titanium (168, 164, 163) lit, (125, 120, 120) shaded; DLC (69, 65, 62); blue PVD (44, 60, 77); rose gold (240, 193, 153); graphene (55, 55, 55)
   F.metals = {
     titanium: { satin: ti.satin, satinAO: ti.satinAO, polished: lift(tint(M.polished, 0xd3cfcb), LEAST), polishedAO: lift(tint(M.polishedAO, 0xd3cfcb), LEAST), blast: ti.blasted },
-    dlc: coated(0x4b4a4a, 0x626161),
+    dlc: coated(0x4b4a4a, 0x626161, true),
     blue: coated(0x263f5c, 0x34547a),
     gold: coated(0xd9b28c, 0xe8c09c),
     graphene: composite(tile(512, 6, mottle, M), 0x5c5c5d, 0.55),
@@ -83,8 +88,8 @@ export function makeFinish(M) {
   const gloss = (hex) => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 });
   const crown = (body, face = body) => ({ body, face });
   F.crowns = {
-    bright: crown(lift(tint(M.polished, 0xe2dfdc), 0.6 * LEAST)), dark: crown(lift(tint(M.polished, 0x6e6a68), LEAST)), black: crown(lift(tint(M.polished, 0x3f3f40), 2 * LEAST)),
-    satin: crown(tint(ti.satin, 0x4a4a4b)), navy: crown(tint(M.polished, 0x2b568f)),
+    bright: crown(lift(tint(M.polished, 0xe2dfdc), 0.6 * LEAST)), dark: crown(dark(tint(M.polished, 0x6e6a68))), black: crown(dark(tint(M.polished, 0x3f3f40))),
+    satin: crown(dark(tint(ti.satin, 0x4a4a4b), 0.11)), navy: crown(dark(tint(M.polished, 0x2b568f), 0.2)),
   };
   F.crowns.satin.body.userData.sparkle = { strength: 1 };
   // Ceramic: brushed like metal on top, glossy on its sides.
