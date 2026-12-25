@@ -58,6 +58,11 @@ window.WBMFamilies = [
     { watch: 'ranger-79950', name: '39 mm' },
     { watch: 'ranger-36-79930', name: '36 mm' },
   ] },
+  { id: 'constellation', name: 'Omega Constellation', sizes: [
+    { watch: 'constellation-28', name: '28 mm' },
+    { watch: 'constellation-29', name: '29 mm' },
+    { watch: 'constellation-25', name: '25 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -147,6 +152,9 @@ window.WBMWatches = [
   { face: 'Rectangular dial, railway track', id: 'jlc-reverso-small', name: 'Jaeger-LeCoultre Reverso Classic Small', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver drop, fine rays', id: 'serpenti-tubogas', name: 'Bulgari Serpenti Tubogas', builtBy: 'Claude Opus 5.6' },
   { face: 'Sea-textured blue diver, arrow minute hand', id: 'gs-ushio', name: 'Grand Seiko Ushio 300 Diver', builtBy: 'Claude Opus 5.6' },
+  { face: 'Mother-of-pearl, claws and a star', id: 'constellation-28', name: 'Omega Constellation 28', builtBy: 'Claude Opus 5.6' },
+  { face: 'Frosted silver, gold claws, a star and a round date', id: 'constellation-29', name: 'Omega Constellation 29', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver sunray, rose gold batons and a star', id: 'constellation-25', name: 'Omega Constellation 25', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver guilloché center, loose diamonds', id: 'happy-sport-33', name: 'Chopard Happy Sport 33', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
