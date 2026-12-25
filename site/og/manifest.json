@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "853f26346f94fca8",
-  "sha": "fbbe3c3d4c8b314a"
+  "sha": "4b5e70a6f1927968"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -362,47 +362,47 @@
   },
   "cartier-tank-25-5": {
    "input": "cec23aea569562b3",
-   "sha": "fd2cbdfc5a032c3a"
+   "sha": "c3f16ba99b4305a6"
   },
   "cartier-tank-22": {
    "input": "a72831d2ba27a1e3",
-   "sha": "b390eae2e8a7868f"
+   "sha": "caee5dee2af113a2"
   },
   "cartier-tank-16-5": {
    "input": "d646e7a25f235d48",
-   "sha": "703daee21dd93e66"
+   "sha": "d0b0cbc2de5e0006"
   },
   "cartier-tank-27-75": {
    "input": "05c9066879084bb0",
-   "sha": "0de0b1de4cf01282"
+   "sha": "b1b24a8fa8ddc26a"
   },
   "cartier-tank-31": {
    "input": "6fe5c86033180e8b",
-   "sha": "251048eeb4f013cd"
+   "sha": "dcc37922cd2b663c"
   },
   "cartier-tank-21-2": {
    "input": "2c56333795125763",
-   "sha": "d55124ae711ddd65"
+   "sha": "a923e178aa79d5d6"
   },
   "cartier-tank-27": {
    "input": "ef5418c37d948281",
-   "sha": "2079f801d0121286"
+   "sha": "d93b79528f5feeba"
   },
   "cartier-tank-30-5": {
    "input": "c6ea78f4e4a3f7d8",
-   "sha": "6d1860f771ef4882"
+   "sha": "f7e09865bb615068"
   },
   "cartier-tank-15-2": {
    "input": "fdd52ff174c58469",
-   "sha": "26c4662af7394904"
+   "sha": "bedca90b4c0f9f86"
   },
   "cartier-tank-19-4": {
    "input": "1aa944f9a4730305",
-   "sha": "ac726d702d929e93"
+   "sha": "9d01647e4639b24e"
   },
   "cartier-tank-24-4": {
    "input": "401d843cba3e3c85",
-   "sha": "24786d682e32ded8"
+   "sha": "2bf68c953b8d09a5"
   }
  },
  "brands": {
