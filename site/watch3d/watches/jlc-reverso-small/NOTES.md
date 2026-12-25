@@ -10,7 +10,7 @@ half over, `&flip=1` seated with its plain back up.
 
 The small Reverso Classic Monoface as the maker lists it in the United States at the end of 2026: 35.78 mm from lug to lug, 21 mm wide, 7.4 mm
 thick, 3 bar. Five references: Q2608442 (steel, hand-wound, blue alligator strap, folding buckle), Q2608142 (steel, hand-wound, steel bracelet),
-Q2618541 (steel, quartz, taupe alligator strap, pin buckle), Q2618141 (steel, quartz, steel bracelet), Q2602542 (pink gold, hand-wound, black
+Q2618541 (steel, quartz, blue alligator strap, pin buckle), Q2618141 (steel, quartz, steel bracelet), Q2602542 (pink gold, hand-wound, taupe
 alligator strap, pin buckle). The maker also sells seven other straps for it; each is a version on the quartz Q2618541. Twelve versions in all.
 The model opens on Q2608442.
 
