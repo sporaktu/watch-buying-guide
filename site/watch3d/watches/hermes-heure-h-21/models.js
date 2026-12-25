@@ -6,7 +6,7 @@ export const axes = [
     { id: 'gold', name: 'Yellow gold plated', phrase: 'steel plated with yellow gold' },
   ] },
   { id: 'strap', name: 'Strap', choices: [
-    { id: 'etoupe', name: 'Étoupe', swatch: '#927f70', phrase: 'étoupe leather strap' },
+    { id: 'etoupe', name: 'Étoupe', swatch: '#928279', phrase: 'étoupe leather strap' },
     { id: 'gold', name: 'Gold-brown', swatch: '#c27a42', phrase: 'gold-brown leather strap' },
     { id: 'black', name: 'Black', swatch: '#262426', phrase: 'black leather strap' },
     { id: 'black-double', name: 'Black, double tour', swatch: '#262426', phrase: 'black leather strap that goes twice round the wrist' },
