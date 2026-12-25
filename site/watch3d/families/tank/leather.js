@@ -2,7 +2,7 @@
 // Geometry is strap.js. Coordinates on a hide are mm: uv = [p along the piece, x across + ROW * k], k telling the piece (0 the long one,
 // 1 the short one, 2 the loops); uv1 = [distance to the row of stitches, stitches along it].
 import * as THREE from '../../vendor/three.module.js';
-import { rng } from '../../kit/geo.js';
+import { rng, TAU } from '../../kit/geo.js';
 import { kept } from '../../kit/kept.js';
 import { smooth } from './band.js';
 import { scattered } from './finish.js';
@@ -15,7 +15,7 @@ export const LEATHERS = {
   'alligator-black': { kind: 'alligator', hide: 0x19191a, thread: 0x3b3b3d, lining: 0x8d6a4d, sewn: 0xc4b594, stamp: 0x4a3c32 },
   'alligator-gray': { kind: 'alligator', hide: 0x424346, thread: 0x6b6b6a, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x6a4a50 },          // WGTA0343, WGTA0303
   'alligator-brown': { kind: 'alligator', hide: 0x3b2e2b, thread: 0x4b3b35, lining: 0x8b8278, sewn: 0x8d8a80, stamp: 0x55504b },         // WGTA0011
-  'alligator-tan': { kind: 'alligator', hide: 0x994515, thread: 0xb87a34, lining: 0x988a79, sewn: 0x8d8a7c, stamp: 0x5c5248, crease: 0xc98f4e, gloss: 1 },      // WGTA0010, WGTA0342
+  'alligator-tan': { kind: 'alligator', hide: 0x883c10, thread: 0xad7a44, lining: 0x988a79, sewn: 0x8d8a7c, stamp: 0x5c5248, crease: 0xc4935a, gloss: 2 },      // WGTA0010, WGTA0342
   'calf-teal': { kind: 'smooth', hide: 0x1b4354, thread: 0x255a70, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },                  // WGTA0062
   'calf-brown': { kind: 'smooth', hide: 0x5e3822, thread: 0x8a5d40, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
   'brushed-burgundy': { kind: 'brushed', bare: 1, hide: 0x86162e, thread: 0x86162e, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },         // WGTA0358, WGTA0061
@@ -84,10 +84,10 @@ function drawPebbled() {
   for (let i = 0; i < ht.length; i++) { const d = Math.min(1, cell[i] / 0.95); ht[i] = 0.13 * smooth(d) + 0.02 * a[i] + 0.002 * fine[i]; sh[i] = 0.3 * (1 - smooth(d * 1.6)); tone[i] = 0.15 * cloud[i] + 0.08 * fine[i]; }
   return picture(n, n, n / TILE, n / TILE, ht, sh, tone, true);
 }
-/** Brushed calf [R] WGTA0061-2: fine ribs along the strap, five or six to the millimetre, no two alike. */
+/** Brushed calf [R] WGTA0061-2: fine even ribs along the strap, five or six to the millimetre. */
 function drawBrushed() {
-  const r = rng(358), n = 1024, rib = noise(r, n, 3, 118), thin = noise(r, n, 9, 250), cloud = noise(r, n, 3, 6), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
-  for (let i = 0; i < ht.length; i++) { ht[i] = 0.016 * rib[i] + 0.005 * thin[i]; sh[i] = 0.3 * smooth(-0.2 - rib[i]); tone[i] = 0.3 * rib[i] + 0.15 * thin[i] + 0.1 * cloud[i]; }
+  const r = rng(358), n = 1024, RIBS = 122, sway = noise(r, n, 4, 30), depth = noise(r, n, 6, 122), cloud = noise(r, n, 3, 6), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
+  for (let i = 0; i < ht.length; i++) { const v = Math.floor(i / n) / n, c = 0.5 + 0.5 * Math.cos(TAU * (RIBS * v + 0.22 * sway[i])), d = 0.8 + 0.35 * depth[i]; ht[i] = 0.014 * d * c; sh[i] = 0.42 * d * (1 - c) ** 3; tone[i] = 0.12 * depth[i] + 0.1 * cloud[i]; }
   return picture(n, n, n / TILE, n / TILE, ht, sh, tone, true);
 }
 /** The skin of a single alligator scale: nearly smooth, with pores. */
@@ -142,7 +142,7 @@ export const stampSize = () => [SCRIPT_W * STAMP.high + 2 * STAMP.pad, 1.5 * STA
 /** The materials of one leather: { hide, lining, thread, sewn, hole, dispose }. */
 export async function makeLeather(id, { M }) {
   const L = LEATHERS[id], own = [], keep = (x) => { own.push(x); return x; }, gator = L.kind === 'alligator';
-  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 4], () => (gator ? [drawPores(), drawScales(), drawLining()] : [{ grain: drawGrain, smooth: drawSmooth, brushed: drawBrushed, pebbled: drawPebbled }[L.kind](), drawLining()]));
+  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 5], () => (gator ? [drawPores(), drawScales(), drawLining()] : [{ grain: drawGrain, smooth: drawSmooth, brushed: drawBrushed, pebbled: drawPebbled }[L.kind](), drawLining()]));
   const tex = (p, wrap) => { const t = keep(new THREE.DataTexture(p.data, p.width, p.height)); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; return t; };
   const stamp = keep(new THREE.CanvasTexture(drawStamp())); stamp.anisotropy = M.maxAniso;
   /** body sets press (the way the surface leans, in uv), keepLight, and may change diffuseColor. */

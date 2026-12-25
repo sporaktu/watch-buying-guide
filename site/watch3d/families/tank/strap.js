@@ -11,7 +11,7 @@ import { ROW, STAMP, makeLeather, stampSize } from './leather.js';
 const RT = 0.5, RB = 0.3, LIP = 0.45, LINED = 0.05;      // [E] the rounds of the edge; how far the hide comes round under it; how proud the lining lies
 const TURN = 2.6, BACK = 5.4;                            // [R] the lining begins this far from the case bar, and ends this far before the buckle's
 const CELL = 1.7, SIDE = 8;                              // half the square round a hole, and the steps along one side of it
-const SLOT = { half: 1.15, back: 3 };                    // [E] the slot for the tang
+const SLOT = { half: 1.15, back: 1.6 };                    // [E] the slot for the tang
 const PIN = { x: 6.5, s: 0.5, r: 0.6, long: 3.4 };       // [R] the quick-release ball: towards the crown at 12, away from it at 6
 const GROOVE = 0.2, PAD = [0.5, 0.25];                   // [E] depth of the groove; how far the cushion falls to the edge, at the case and further on
 
