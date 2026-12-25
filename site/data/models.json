@@ -789,8 +789,8 @@
   {
    "name": "02SERIES",
    "type": "sports",
-   "sizes": "37mm",
-   "movement": "Hand-wound, Sellita SW210-1",
+   "sizes": "37.5mm",
+   "movement": "Hand-wound, Sellita SW200-2 M Power+",
    "price": "$1,200–1,300",
    "desc": "Field watch with sapphire dial art and the same bold colors, powered by a Swiss hand-wound caliber.",
    "url": "",
@@ -1180,7 +1180,7 @@
    "sizes": "",
    "movement": "Automatic, Miyota 9039",
    "price": "$895",
-   "desc": "Retired racing-inspired watch with a vintage dash look.",
+   "desc": "Racing-inspired watch with a vintage dash look; no longer listed on Autodromo's store (earlier 2012 and 2016 Monoposto editions sit in its archive).",
    "url": "",
    "pic": "m-autodromo-monoposto"
   }
@@ -1836,7 +1836,7 @@
    "sizes": "39mm",
    "movement": "Automatic, Swiss",
    "price": "$1,200–1,800",
-   "desc": "Discontinued military-style field watch that relaunched the brand in 2019.",
+   "desc": "Military-style field watch that relaunched the brand in 2019; no longer listed on OW's store.",
    "url": "",
    "pic": "m-ollech-wajs-p-101"
   },
@@ -2070,10 +2070,10 @@
    "name": "Black Bay 58",
    "type": "dive",
    "sizes": "39mm",
-   "movement": "Automatic, in-house MT5402 (COSC) or MT5400-U (Master Chronometer)",
+   "movement": "Automatic, in-house MT5400-U (Master Chronometer, steel) or MT5400 (COSC, bronze/silver/gold)",
    "price": "$4,975–5,350",
    "desc": "The vintage-inspired 39mm diver that became Tudor's bestseller and a modern classic.",
-   "url": "https://www.tudorwatch.com/en/watches/black-bay-58/m79030n-0001",
+   "url": "https://www.tudorwatch.com/en/watches/black-bay-58/m7939a1a0nu-0001",
    "pic": "m-tudor-black-bay-58"
   },
   {
@@ -2082,7 +2082,7 @@
    "sizes": "39, 41mm",
    "movement": "Automatic GMT, in-house MT5652 (41mm) or MT5450-U Master Chronometer (58 GMT)",
    "price": "$4,900–5,650",
-   "desc": "Travel watches with two-tone 24-hour bezels — the 41mm original in red and blue, and the slimmer 39mm 58 GMT in black and burgundy.",
+   "desc": "Travel watches with two-tone 24-hour bezels — the 41mm original in burgundy and blue, and the slimmer 39mm 58 GMT in black and burgundy.",
    "url": "https://www.tudorwatch.com",
    "pic": "m-tudor-black-bay-gmt-58-gmt"
   },
