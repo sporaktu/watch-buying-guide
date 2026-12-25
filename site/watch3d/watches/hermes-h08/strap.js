@@ -114,7 +114,8 @@ function panel(skin, P, xs, rows, top, uv, shade) {
 }
 /** A square cell of half-width q round a hole: the face at height top (up 1) or inside (up -1), and optionally the hole's wall. square: 0 round .. 1 square. */
 function holeCell(skin, P, sc, q, r, square, top, up, uv, shade, wall) {
-  const N = 40, dir = (j) => { const a = (j + 0.5) / N * 2 * Math.PI; return [Math.cos(a), Math.sin(a)]; };
+  // a whole step falls on each corner of the cell, so that it meets the rows beside it
+  const N = 40, dir = (j) => { const a = j / N * 2 * Math.PI; return [Math.cos(a), Math.sin(a)]; };
   const hole = (j) => { const [c, s] = dir(j), n = 2 + 4 * square, l = r / (Math.abs(c) ** n + Math.abs(s) ** n) ** (1 / n); return [c * l, s * l]; }, box = (j) => { const [c, s] = dir(j), l = q / Math.max(Math.abs(c), Math.abs(s)); return [c * l, s * l]; };
   const at = (i, j) => { const a = hole(j), b = box(j), t = [0, 0.1, 0.4, 1][i]; return [mix(a[0], b[0], t), sc + mix(a[1], b[1], t)]; }, lip = (i) => (i === 0 ? -0.12 * up : 0);
   skin.grid(4, N, (i, j) => { const [x, s] = at(i, j); return P.map(x, s, top(x, s) + lip(i)); }, (i, j) => P.out(...at(i, j), 0, 0, up), (i, j) => uv(...at(i, j)), (i, j) => shade(...at(i, j)), true);
@@ -203,6 +204,7 @@ function webbingPiece(P) {
   const melt = (x, s) => { let m = 1; for (const c of holes) m = Math.min(m, smooth((Math.hypot(x, s - c) - P.S.o.holeR - 0.12) / 0.5)); return m; };
   const pinch = (s) => { let m = 0; for (const c of SEW.at) m = Math.max(m, 1 - smooth(Math.abs(s - c) / 0.7)); return m; };   // the thread pulls the cloth in
   const top = (x, s) => T(s) - o.sink * (1 - bump(x, s) * o.H / o.sink) * melt(x, s) - 0.16 * pinch(s) - (1 - melt(x, s)) * 0.3, dark = (x, s) => 0.2 + 0.8 * Math.min(1, bump(x, s) * 1.15) ** 1.4 * (0.5 + 0.5 * melt(x, s));
+  const low = (s) => T(s) - o.sink - 0.5;      // under the lowest of the center's cloth
   const lines = (from, to) => { const l = [from]; for (let i = Math.ceil((from + 0.08) / (o.r / 5)); i * o.r / 5 < to - 0.08; i++) l.push(i * o.r / 5); return [...l, to]; }, xs = []; for (let i = -Math.floor(p(0) / (o.a / 5)); i <= Math.floor(p(0) / (o.a / 5)); i++) xs.push(i * o.a / 5);
   const at = (x, s) => x * p(s) / p(0), put = (list, rr) => panel(mid, P, list, rr, (x, s) => top(at(x, s), s), uvM, (x, s) => dark(at(x, s), s));
   if (!long) put(xs, lines(0, end));
@@ -210,11 +212,11 @@ function webbingPiece(P) {
     put([...xs.filter((x) => x < -Q - 0.05), -Q], lines(0, end)); put([Q, ...xs.filter((x) => x > Q + 0.05)], lines(0, end));
     const { runs, cut } = between(0, end, holes, Q), inner = [-Q, ...xs.filter((x) => Math.abs(x) < Q - 0.05), Q];
     for (const [a, b] of runs) put(inner, lines(a, b));
-    for (const s of cut) { holeCell(mid, P, s, Q, P.S.o.holeR, 0, (x, q) => top(at(x, q), q), 1, uvM, (x, q) => dark(x, q) * 0.8, () => 0.1); }
+    for (const s of cut) { holeCell(mid, P, s, Q, P.S.o.holeR, 0, (x, q) => top(at(x, q), q), 1, uvM, (x, q) => dark(x, q) * 0.8, () => 0.1); holeCell(mid, P, s, Q + 0.35, P.S.o.holeR + 0.05, 0, (x, q) => low(q), 1, uvM, () => 0.25, null); }
   }
   // herringbone edges: from the center's side over a rounded selvedge to the inside
-  const X = xs[xs.length - 1], rr = [...new Set([...span(0, 9, 0.5), ...span(9, end, 1.2)])], sec = (s) => { const W = w(s), t = T(s) - 0.12 - 0.16 * pinch(s), r = Math.min(0.95, t / 2), l = [[X, t], [mix(X, W - r, 0.5), t + 0.04], [W - r, t]]; for (let i = 1; i <= 8; i++) { const a = Math.PI * i / 8; l.push([W - r + r * Math.sin(a), t / 2 + t / 2 * Math.cos(a)]); } return l; };
-  for (const m of [-1, 1]) edge.grid(rr.length, 11, (i, j) => { const [x, h] = sec(rr[i])[j]; return map(m * x, rr[i], h); }, (i, j) => { const [x, h] = sec(rr[i])[j]; return out(0, rr[i], m * Math.max(0, x - X - 1.5), 0, h - T(rr[i]) / 2); }, (i, j) => { const l = sec(rr[i]); let a = X; for (let q = 1; q <= j; q++) a += Math.hypot(l[q][0] - l[q - 1][0], l[q][1] - l[q - 1][1]); return uvE(a, rr[i]); }, (i, j) => (j > 7 ? 0.8 : 1));
+  const X = xs[xs.length - 1], rr = [...new Set([...span(0, 9, 0.5), ...span(9, end, 1.2)])], sec = (s) => { const W = w(s), t = T(s) - 0.12 - 0.16 * pinch(s), r = Math.min(0.95, t / 2), l = [[X - 0.7, low(s)], [X, t], [mix(X, W - r, 0.5), t + 0.04], [W - r, t]]; for (let i = 1; i <= 8; i++) { const a = Math.PI * i / 8; l.push([W - r + r * Math.sin(a), t / 2 + t / 2 * Math.cos(a)]); } return l; };
+  for (const m of [-1, 1]) edge.grid(rr.length, 12, (i, j) => { const [x, h] = sec(rr[i])[j]; return map(m * x, rr[i], h); }, (i, j) => { const [x, h] = sec(rr[i])[j]; return out(0, rr[i], m * Math.max(0, x - X - 1.5), 0, h - T(rr[i]) / 2); }, (i, j) => { const l = sec(rr[i]); let a = X; for (let q = 1; q <= j; q++) a += Math.hypot(l[q][0] - l[q - 1][0], l[q][1] - l[q - 1][1]); return uvE(a, rr[i]); }, (i, j) => (j === 0 ? 0.25 : j > 8 ? 0.8 : 1));
   const xi = (s) => w(s) - Math.min(0.95, T(s) / 2);
   const inside = (a, b, list) => { const r2 = span(a, b, 1.2); edge.grid(r2.length, list.length, (i, j) => map(list[j] === null ? 0 : list[j] * (Math.abs(list[j]) > 2 ? xi(r2[i]) / xi(0) : 1), r2[i], 0), (i) => out(0, r2[i], 0, 0, -1), (i, j) => uvE(list[j] + 20, r2[i]), () => 0.8); };
   if (!long) inside(0, end, [-xi(0), 0, xi(0)]);
@@ -227,8 +229,8 @@ function webbingPiece(P) {
   // the thread: rows of short stitches across, each a little rope lying in its own dip
   const sew = new Skin(), W = w(5) - 0.6, n = Math.round(2 * W / (SEW.len + SEW.gap)), step = 2 * W / n;
   for (const c of SEW.at) for (let i = 0; i < n; i++) {
-    const x0 = -W + i * step + SEW.gap / 2, l = step - SEW.gap, ds = (hash(i, c * 10) - 0.5) * 0.3, N = 9, K = 7;
-    const line = (t) => [x0 + l * t, c + ds * (t - 0.5), T(c) - 0.2 + 0.3 * Math.sin(Math.PI * t) ** 0.6];
+    const x0 = -W + i * step + SEW.gap / 2, l = step - SEW.gap, ds = (hash(i, c * 10) - 0.5) * 0.3, N = 17, K = 12;
+    const line = (t) => [x0 + l * t, c + ds * (t - 0.5), T(c) - 0.12 + 0.28 * Math.sin(Math.PI * t) ** 0.6];
     sew.grid(N, K, (a, b) => { const t = a / (N - 1), q = line(t), f = 2 * Math.PI * b / K + t * 5, r = SEW.r * (1 + 0.18 * Math.cos(2 * f)) * (a === 0 || a === N - 1 ? 0.5 : 1); return map(q[0], q[1] + r * Math.cos(f), q[2] + r * Math.sin(f)); }, (a, b) => { const t = a / (N - 1), f = 2 * Math.PI * b / K + t * 5; return out(0, c, 0, Math.cos(f), Math.sin(f)); }, (a, b) => [a, b], () => 1, true);
   }
   return { mid, edge, sew };
@@ -260,8 +262,8 @@ export function buildStrap({ M, look, report }) {
     // filaments running along each stitch, and the edges' twill: short floats, each row a step further, leaning towards the center
     const fil = noise(9, [[64, 1]]), threads = (u, v) => 0.6 * hash(Math.floor(u * 64), 1) * Math.abs(Math.sin(Math.PI * u * 64)) + 0.4 * fil(u, v * 0.2);
     const twill = (u, v) => { const n = 9, y = v * n + u * n, r = Math.floor(y), a = y - r, x = u * 4 + r * 0.25, b = x - Math.floor(x); return Math.sin(Math.PI * a) ** 0.7 * Math.min(1, 6 * Math.min(b, 1 - b)) * 0.8 + 0.2 * hash(Math.floor(u * 160), r); };
-    const base = { color, metalness: 0, roughness: 0.46, specularIntensity: 0.9, sheen: 0.18, sheenRoughness: 0.5, sheenColor: color.clone().lerp(new THREE.Color(0xffffff), 0.12), vertexColors: true };
-    const a = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, threads, 1.6, aniso) }), b = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, twill, 5, aniso) }), c = new THREE.MeshPhysicalMaterial({ ...base, color: color.clone().multiplyScalar(1.15) });
+    const base = { color, metalness: 0, roughness: 0.62, specularIntensity: 0.5, sheen: 0.18, sheenRoughness: 0.5, sheenColor: color.clone().lerp(new THREE.Color(0xffffff), 0.12), vertexColors: true };
+    const a = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, threads, 0.7, aniso) }), b = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, twill, 3, aniso) }), c = new THREE.MeshPhysicalMaterial({ ...base, color: color.clone().multiplyScalar(1.15) });
     for (const long of [false, true]) { const w = webbingPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.mid.mesh(a, n), w.edge.mesh(b, `${n}, edge`), w.sew.mesh(c, `${n}, thread`)); }
     const k = new Skin(); for (const K of S.keepers) keeper(k, S, K, 0.8, EDGE_TILE); group.add(k.mesh(b, 'strap-keepers'));
   }

@@ -13,7 +13,7 @@ const EYE = { h: -3.6, r: 3.1 }, ARM = 1.9;                                  // 
 const BAR = { long: 5.4, h0: 0.35, t: 1.9, ledge: 1.15, step: 0.32 };        // [R] the cross bar: along the band, over the strap, its thickness, the lower ledge along its far edge
 const BIG = { r: 1.95, out: 1.7 }, SMALL = { h: -2.7, r: 1.25, collar: 2.0, out: 1.5 };   // [R]
 const TONGUE = { h: -2.0, w: 2.0, t: 1.05 };                                 // [R]
-const WORD = { wide: 7.4, tall: 1.45, line: 0.1, narrow: 0.7, x: 4.7 };      // [R] from just inside the arm on the crown's side to the tongue
+const WORD = { wide: 6.9, tall: 1.45, line: 0.1, narrow: 0.66, x: 5.0 };      // [R] from just inside the arm on the crown's side to the tongue
 const LEAF = { x: 8.2, h0: -CLASP.deep, t: 2.1, hinge: 1.3, pin: 0.72 };     // [R] the blades
 const WORK = 0.16;                                                           // [E] an ordinary edge
 
