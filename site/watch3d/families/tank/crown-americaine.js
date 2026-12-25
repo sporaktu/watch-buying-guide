@@ -106,9 +106,10 @@ function cutStone(name, foot, z, L, r, planes) {
 }
 
 /** The polish with its drawn shade laid over the lift too, which would else fill it again. */
-function drawn(from) {
-  const m = lifted(from.clone(), 0.42, 0.24), lift = m.onBeforeCompile, key = m.customProgramCacheKey(); m.roughness = 0.14;
-  m.onBeforeCompile = (s, r) => { lift(s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= vColor.rgb;\n#include <opaque_fragment>'); };
+function drawn(from, room) {
+  const m = lifted(from.clone(), 0.42, 0.24), lift = m.onBeforeCompile, key = m.customProgramCacheKey(); m.roughness = 0.14; if (room) m.envMap = room;
+  // in the crown's own room the shade is the room's to give: the painted one is taken out again and only the seams (alpha) stay
+  m.onBeforeCompile = (s, r) => { lift(s, r); s.fragmentShader = s.fragmentShader.replace('vec3 tankRaw = outgoingLight;', 'vec3 tankRaw = outgoingLight * mix( 1.0, vColor.a / max( vColor.r, 0.05 ), tankRoom );').replace('#include <opaque_fragment>', 'outgoingLight *= mix( vColor.rgb, vec3( vColor.a ), tankRoom );\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => `${key} drawn`;
   return m;
 }
@@ -137,10 +138,10 @@ export default (size) => ({
     const face = (d, x, r, dir) => s.grid(steps(3, (t) => ring(d).map(([y, z]) => { const l = hypot(y, z), o = [y / l, z / l], q = lerp(l, r, t), k = dir > 0 ? 0.09 * (1 - t) : 0; return { p: [x, q * o[0], D.crownZ + q * o[1]], n: unit([dir, k * o[0], k * o[1]]) }; })));
     face(b, X0, TUBE * D.crownR - 0.05, -1); face(e, X1, D.ringR - 0.05, 1);
     // the faces that look down lie in the shade of the case and the arm; the long edges mirror a dark gap between two lamps
-    const prism = s.geo(), up = prism.attributes.normal, tone = new Float32Array(up.count * 3), seams = ring(0).map((q) => q[3]), sides = rows.length * seams.length;
-    for (let i = 0; i < up.count; i++) { const t = min(1, max(0, (-up.getY(i) - 0.35) / 0.3)); tone.fill(lerp(1, LOW[model.metal], t * t * (3 - 2 * t)) * (i < sides ? seams[i % seams.length] : 1), 3 * i, 3 * i + 3); }
-    prism.setAttribute('color', new THREE.BufferAttribute(tone, 3));
-    const metalOf = drawn(F.polishedAO);
+    const prism = s.geo(), up = prism.attributes.normal, tone = new Float32Array(up.count * 4), seams = ring(0).map((q) => q[3]), sides = rows.length * seams.length;
+    for (let i = 0; i < up.count; i++) { const t = min(1, max(0, (-up.getY(i) - 0.35) / 0.3)); const seam = i < sides ? seams[i % seams.length] : 1; tone.fill(lerp(1, LOW[model.metal], t * t * (3 - 2 * t)) * seam, 4 * i, 4 * i + 3); tone[4 * i + 3] = seam; }
+    prism.setAttribute('color', new THREE.BufferAttribute(tone, 4));
+    const metalOf = drawn(F.polishedAO, F.crownRoom);
     add(prism, metalOf, 'crown prism');
 
     // --- the ring, the collar, the lip round the stone and the tube behind, turned

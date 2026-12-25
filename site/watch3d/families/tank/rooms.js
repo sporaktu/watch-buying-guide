@@ -5,6 +5,7 @@
 //
 //   polish  the straight cases: their sides are light at the outer left and the inner right, with a dark line between
 //   broad   the same for the bent cases (Française, Américaine), whose wide sides are light in the middle and darken to 12 and to 6
+//   facets  the Américaine's eight-sided crown: its upper sides light, the lower ones light grey from the front and dark from the side
 //   bar     the brushed bars over and under the dial: round, so light in the middle and dark at both edges
 //   bentBar the same on the Américaine, whose bars lean out to 12 and to 6
 //   satin   the brushed Française: light, with one soft dark band, lower on the left side than on the right
@@ -22,12 +23,15 @@ import * as THREE from '../../vendor/three.module.js';
 const through = (v, points) => points.slice(1).reduce((s, [at, to], i) => `mix( ${s}, ${to.toFixed(3)}, smoothstep( ${points[i][0].toFixed(1)}, ${at.toFixed(1)}, ${v} ) )`, points[0][1].toFixed(3));
 const AXES = `float a = degrees( atan( d.y, d.z ) ), b = degrees( atan( d.x, d.z ) ), up = abs( a ), side = abs( d.x );`;
 const LINKS = [[66, 0.93], [84, 0.56], [93, 0.42], [104, 0.92], [126, 0.9], [132, 0.16], [138, 0.7], [180, 0.74]];      // polished links and round bars, light to dark each
+const ACROSS = through('b', [[-160, 0.6], [-131, 0.34], [-115, 0.63], [-100, 0.85], [-80, 0.92], [-57, 0.76], [-41, 0.5], [-24, 0.41], [-10, 0.2], [0, 0.16], [6, 0.72], [22, 0.83], [41, 0.68], [57, 0.44], [71, 0.32], [98, 0.27], [106, 0.12], [118, 0.42], [160, 0.7]]);
 const ROOMS = {
   polish: `${AXES}
-    float across = ${through('b', [[-160, 0.6], [-131, 0.34], [-115, 0.63], [-100, 0.85], [-80, 0.92], [-57, 0.76], [-41, 0.5], [-24, 0.41], [-10, 0.2], [0, 0.16], [6, 0.72], [22, 0.83], [41, 0.68], [57, 0.44], [71, 0.32], [98, 0.27], [106, 0.12], [118, 0.42], [160, 0.7]])};
+    float across = ${ACROSS};
     float along = ${through('up', [[0, 0.93], ...LINKS])};
     float v = mix( across, along, smoothstep( 14.0, 30.0, up ) * ( 1.0 - smoothstep( 0.35, 0.7, side ) ) );
     return v * ( 1.0 + 0.1 * d.y * side );`,
+  facets: `${AXES}
+    return mix( ${ACROSS}, mix( 0.76 + 0.14 * d.y, 0.4, smoothstep( 0.05, 0.6, max( - d.x, - d.z ) ) * smoothstep( 0.0, 0.6, - d.y ) ), smoothstep( 14.0, 40.0, up ) );`,
   broad: `${AXES}
     float e = degrees( asin( clamp( d.y, - 1.0, 1.0 ) ) );      // not a: that runs off where a side bends away
     float v = ${through('e', [[-90, 0.6], [-70, 0.56], [-56, 0.38], [-42, 0.34], [-29, 0.43], [-14, 0.72], [4, 0.91], [20, 0.93], [37, 0.8], [59, 0.54], [72, 0.42], [90, 0.55]])};

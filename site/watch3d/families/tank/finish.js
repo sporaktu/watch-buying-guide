@@ -132,7 +132,7 @@ export const widest = (renderer, most = 4096) => Math.min(most, renderer?.capabi
 /** { steel, rose, yellow, platinum }, each: polished, polishedAO, soft, brushed, brushedAO, satin, engraved, dark, gasket. line: the case's,
  *  which chooses the rooms of its sides and bars. A clone that must stay in the kit's studio sets its envMap to null. */
 export function makeFinishes(M, renderer = null, line = 'must') {
-  const own = [], mat = (m) => { own.push(m); return m; }, bent = /^(francaise|americaine|skeleton)$/.test(line), sides = bent ? 'broad' : 'polish', bars = line === 'francaise' ? 'satin' : bent ? 'bentBar' : 'bar', grain = line === 'francaise' ? 0.26 : bent ? 0.6 : 0.4, rooms = makeRooms(renderer, [...new Set([sides, bars, 'polish', 'satin', 'band', 'hide'])]);
+  const own = [], mat = (m) => { own.push(m); return m; }, bent = /^(francaise|americaine|skeleton)$/.test(line), sides = bent ? 'broad' : 'polish', bars = line === 'francaise' ? 'satin' : bent ? 'bentBar' : 'bar', grain = line === 'francaise' ? 0.26 : bent ? 0.6 : 0.4, rooms = makeRooms(renderer, [...new Set([sides, bars, 'polish', 'satin', 'band', 'hide', ...(bent ? ['facets'] : [])])]);
   const lines = mat(streaks()); lines.anisotropy = M.maxAniso || 1;
   const dark = mat(new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside
   const sets = {};
@@ -141,7 +141,7 @@ export function makeFinishes(M, renderer = null, line = 'must') {
     const metal = (roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color: c.base, metalness: 1, roughness, ...more });
     const tint = (m, room, k) => { const t = m.clone(); t.onBeforeCompile = m.onBeforeCompile; t.customProgramCacheKey = m.customProgramCacheKey; t.color.set(c.base); return mat(deepened(inRoom(t, room), { map: lines, k }, gold)); };   // the kit's brushed steel in this metal's colour
     sets[name] = {
-      name, base: c.base, hideRoom: rooms ? rooms.hide : null,      // what the strap mirrors in the studio
+      name, base: c.base, hideRoom: rooms ? rooms.hide : null, crownRoom: rooms ? rooms.facets : null,      // what the strap and the Américaine's crown mirror in the studio
       polished: mat(lifted(inRoom(metal(0.09), sides), 0.24)),
       polishedAO: mat(lifted(inRoom(metal(0.09, { vertexColors: true }), 'polish'), 0.24)),      // darkened by vertex colours in its corners
       soft: mat(lifted(inRoom(metal(0.2), 'polish'), 0.14, 0.12)),                         // small round things, or each mirrors the whole room in small
