@@ -3,16 +3,16 @@
 //
 // The strap runs on one closed curve in the (y, z) plane, measured by u in mm: u = 0 at the 12 o'clock bar, u = half at the bottom of
 // the wrist, u = 2 half at the 6 o'clock bar.
-//   short piece  from the 12 o'clock bar to the buckle's middle bar P (u = uP), folded round it; it carries the two loops
-//   long piece   from the 6 o'clock bar, by its own s = 2 half - u: under the buckle's front rail, over the middle bar with the tang
-//                through a hole, then on the outside of the short piece and under both loops to its point
+//   short piece  from the 12 o'clock bar to the buckle's hidden bar P (u = uP), folded round it; it carries the two loops
+//   long piece   from the 6 o'clock bar, by its own s = 2 half - u: under the buckle's front rail and its middle bar, which lies right over the
+//                hidden one, with the tang reaching down into a hole, then on the outside of the short piece and under both loops to its point
 // [R] read off the maker's flat picture of a strap with this buckle, as shares of the strap's width there (W); [E] estimate.
 import { DEG, solveLoop, checkLoop } from '../../kit/loop.js';
 
 const SHARE = {
   rail: 0.44, arms: 0.92, tang: 0.27,          // [R] from the middle bar: the front rail one way; the arms' ends and the tang's tip the other
   frame: 1.25,                                 // [R] the buckle's whole width
-  holeAt: 0.24, holeStep: 0.43, holeR: 0.057,  // [R] the hole in use from the bar, hole to hole, a hole's radius
+  holeAt: 0.32, holeStep: 0.40, holeR: 0.057,  // [R] the hole in use from the bar, hole to hole, a hole's radius
   loops: [1.38, 2.32], loopW: 0.42,            // [R] the loops' middles from the bar, and their width along the strap
   tip: 1.12, reach: 3.66,                      // [R] the point's length; the bar to the end of the point
   stitchIn: 0.18, stitch: 0.2,                 // [R] the thread's line from the edge; stitch to stitch

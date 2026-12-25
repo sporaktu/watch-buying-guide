@@ -9,4 +9,4 @@ export const D = {
   backZ: -1.4, dialZ: 3.3, hourZ: 3.65, minuteZ: 3.9, pinZ: 4.1, glassUnder: 4.4, topZ: 5, glassTop: 5.1,
 };
 
-export const size = sizeOf({ D, over: { body: 21, feet: 24, tall: 29.2 } });
+export const size = sizeOf({ D, over: { body: 21, feet: 24, tall: 29.2 }, finish: { METALS: { pin: 'brass' } } });

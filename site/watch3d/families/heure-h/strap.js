@@ -1,5 +1,5 @@
 // The Heure H's single tour strap: flat leather with a painted edge and a slanting saddle stitch, folded round the bar at the case and round
-// the buckle's bar, six real holes, and two loops. Where it runs and how wide it is come from band.js, the leathers from leathers.js.
+// the buckle's hidden bar, six real holes, and two loops. Where it runs and how wide it is come from band.js, the leathers from leathers.js.
 //
 // A piece is a band between its outside and its inside, R from its middle line either way, closed by a half round where it is folded. Its
 // long edges are rounded by EASE and painted: the hide ends where the paint begins.
@@ -9,7 +9,7 @@ import { solveStrap } from './band.js';
 import { LEATHERS, LINING, TILE, PX, grain } from './leathers.js';
 
 const EASE = 0.32, CROWN = 0.1;                  // [E] the rounded edge; how much the outside falls from its middle to its edges
-const CELL = 1.5, SLOT = 1.05, SLOT_LONG = 5;    // half the square worked round a hole; [E] the slot for the tang in the fold: half width, length
+const CELL = 1.5, MIDDLE = 1.05;                 // half the square worked round a hole; half the plain strip down the short piece
 const THREAD = 0.19, LEAN = 0.34;                // [R] the thread's half width; how far a stitch leans across the strap
 const LOOP = { thick: 0.95, clear: 0.14, crease: 0.55 };      // [E] a loop's leather and its air; [R] a line pressed in along each of its edges
 
@@ -48,20 +48,20 @@ export default (size) => {
     const out = { hide: [], lining: [], edge: [] }, holes = p.long ? S.holeS : [], step = 0.8, cuts = new Set([0, p.end]);
     const inner = (s) => { const w = p.half(s); return w - p.ease(w); };
     for (let s = step; s < p.end; s += step) cuts.add(s);
-    if (p.long) for (let i = 1; i <= 24; i++) cuts.add(p.end - B.tip * (1 - i / 24) ** 1.6 * 0.5);
-    const inCell = (s) => holes.some((h) => Math.abs(s - h) < CELL - 1e-6), slotAt = p.long ? Infinity : p.end - SLOT_LONG;
-    let list = [...cuts].filter((s) => !inCell(s) && Math.abs(s - slotAt) > 0.05); if (!p.long) list.push(slotAt);
+    if (p.long) for (let i = 1; i <= 21; i++) cuts.add(p.end - B.tip * (1 - i / 24) ** 1.6 * 0.5);
+    const inCell = (s) => holes.some((h) => Math.abs(s - h) < CELL - 1e-6);
+    let list = [...cuts].filter((s) => !inCell(s));
     const tans = range(-1, 1, 8).map((k) => Math.tan((k * Math.PI) / 4));
     for (const h of holes) list.push(...tans.map((k) => h + CELL * k));
     list = list.sort((a, b) => a - b).filter((s, i, all) => !i || s - all[i - 1] > 1e-4);
-    const mid = (s) => Math.min(p.long ? CELL : SLOT, inner(s) * 0.5), n = list.length, uv = (s, x, t) => { t[0] = s / TILE; t[1] = x / TILE; };
+    const mid = (s) => Math.min(p.long ? CELL : MIDDLE, inner(s) * 0.5), uv = (s, x, t) => { t[0] = s / TILE; t[1] = x / TILE; };
     const facing = (s, side) => { const q = p.at(s); return [0, q.N[0] * side, q.N[1] * side]; };
     const strip = (to, ss, x0, x1, nx, side) => to.push(...chunks(ss).map((c) => sheet(c.length, nx + 1, (i, j, t) => p.put(c[i], x0(c[i]) + ((x1(c[i]) - x0(c[i])) * j) / nx, side, 0, t), (i, j, t) => uv(c[i], x0(c[i]) + ((x1(c[i]) - x0(c[i])) * j) / nx, t), facing(c[c.length >> 1], side))));
     for (const [side, to] of [[1, out.hide], [-1, out.lining]]) {
       for (const k of [1, -1]) strip(to, list, (s) => k * mid(s), (s) => k * inner(s), 5, side);
       // the middle: plain between the holes, and a ring of its own round each hole
       let run = []; const runs = [];
-      for (const s of list) { if (s > slotAt + 1e-6) break; if (inCell(s)) { if (run.length > 1) runs.push(run); run = []; } else { run.push(s); } if (holes.some((h) => Math.abs(s - (h - CELL)) < 1e-6)) { runs.push(run); run = []; } }
+      for (const s of list) { if (inCell(s)) { if (run.length > 1) runs.push(run); run = []; } else { run.push(s); } if (holes.some((h) => Math.abs(s - (h - CELL)) < 1e-6)) { runs.push(run); run = []; } }
       if (run.length > 1) runs.push(run);
       for (const r of runs) strip(to, r, (s) => -mid(s), mid, 4, side);
       for (const h of holes) {
@@ -76,22 +76,13 @@ export default (size) => {
     for (const k of [1, -1]) for (const c of chunks(list)) out.edge.push(sheet(c.length, arcs.length, (i, j, t) => { const [x, side, inset] = rim(c[i], k, arcs[j]); p.put(c[i], x, side, inset, t); }, (i, j, t) => uv(c[i], j / 9, t), [k, 0, 0]));
     // the folds
     for (const [s, away] of p.long ? [[0, -1]] : [[0, -1], [p.end, 1]]) {
-      const q = p.at(s), w = p.half(s), e = p.ease(w), m = 16, open = away > 0, far = [0, q.T[0] * away, q.T[1] * away];
-      for (const [x0, x1] of open ? [[SLOT, w - e], [-SLOT, e - w]] : [[e - w, w - e]]) out.hide.push(sheet(m + 1, 9, (i, j, t) => p.fold(s, away, x0 + ((x1 - x0) * j) / 8, i / m, 0, t), (i, j, t) => uv(s + away * i * 0.26, x0 + ((x1 - x0) * j) / 8, t), far));
+      const q = p.at(s), w = p.half(s), e = p.ease(w), m = 16, far = [0, q.T[0] * away, q.T[1] * away];
+      for (const [x0, x1] of [[e - w, w - e]]) out.hide.push(sheet(m + 1, 9, (i, j, t) => p.fold(s, away, x0 + ((x1 - x0) * j) / 8, i / m, 0, t), (i, j, t) => uv(s + away * i * 0.26, x0 + ((x1 - x0) * j) / 8, t), far));
       for (const k of [1, -1]) {
         out.edge.push(sheet(m + 1, 5, (i, j, t) => { const a = (j / 4) * (Math.PI / 2); p.fold(s, away, k * (w - e + e * Math.sin(a)), i / m, e * (1 - Math.cos(a)), t); }, (i, j, t) => uv(i, j, t), [k, far[1], far[2]]));
         out.edge.push(sheet(m + 1, 2, (i, j, t) => p.fold(s, away, k * w, i / m, j ? p.R(s).r - 1e-3 : e, t), (i, j, t) => uv(i, j, t), [k, 0, 0]));
       }
     }
-    if (!p.long) {                                                                       // the slot's two sides and its end
-      const ss = list.filter((s) => s >= slotAt - 1e-6), q = p.at(slotAt);
-      for (const k of [1, -1]) {
-        out.edge.push(sheet(ss.length, 2, (i, j, t) => p.put(ss[i], k * SLOT, j ? 1 : -1, 0, t), (i, j, t) => uv(ss[i], j, t), [-k, 0, 0]));
-        out.edge.push(sheet(17, 2, (i, j, t) => p.fold(p.end, 1, k * SLOT, i / 16, j ? p.R(p.end).r - 1e-3 : 0, t), (i, j, t) => uv(i, j, t), [-k, 0, 0]));
-      }
-      out.edge.push(sheet(5, 2, (i, j, t) => p.put(slotAt, SLOT * (i / 2 - 1), j ? 1 : -1, 0, t), (i, j, t) => uv(i, j, t), [0, ...q.T]));
-    }
-    void n;
     return out;
   }
   /** A long list in overlapping stretches, so that each sheet is turned the right way however far the strap bends. */
@@ -120,8 +111,8 @@ export default (size) => {
   }
 
   async function buildStrap({ M, model, report }) {
-    const group = new THREE.Group(), K = LEATHERS[model.leather]; group.name = 'strap';
-    if (!K) throw new Error(`no leather called ${model.leather}`);
+    const group = new THREE.Group(), K = LEATHERS[model.strap]; group.name = 'strap';
+    if (!K) throw new Error(`no leather called ${model.strap}`);
     report.warnings.push(...S.failures.map((f) => `strap: ${f}`)); report.strap = S.summary;
     const tile = new THREE.DataTexture(grain(K.grain), PX, PX); tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.generateMipmaps = true; tile.minFilter = THREE.LinearMipmapLinearFilter; tile.magFilter = THREE.LinearFilter; tile.anisotropy = M.maxAniso || 8; tile.needsUpdate = true;
     const skin = (color, depth, roughness) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 0, normalMap: depth ? tile : null, normalScale: new THREE.Vector2(depth, depth) });

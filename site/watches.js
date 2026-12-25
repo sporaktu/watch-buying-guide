@@ -53,6 +53,12 @@ window.WBMFamilies = [
     { watch: 'ranger-79950', name: '39 mm' },
     { watch: 'ranger-36-79930', name: '36 mm' },
   ] },
+  { id: 'hermes-heure-h', name: 'Hermès Heure H', sizes: [
+    { watch: 'hermes-heure-h-25', name: '25 mm' },
+    { watch: 'hermes-heure-h-21', name: '21 mm' },
+    { watch: 'hermes-heure-h-30', name: '30 mm' },
+    { watch: 'hermes-heure-h-34', name: '34 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -135,6 +141,10 @@ window.WBMWatches = [
   { face: 'Black cushion chronograph, teal ring', id: 'brew-metric', name: 'Brew Metric', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue varnish chronograph, two low sub-dials', id: 'patek-5172g', name: 'Patek Philippe 5172G', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
+  { face: 'White square dial in a letter H', id: 'hermes-heure-h-25', name: 'Hermès Heure H Small', builtBy: 'Claude Opus 5.6' },
+  { face: 'White square dial in a letter H, 21 mm', id: 'hermes-heure-h-21', name: 'Hermès Heure H Mini', builtBy: 'Claude Opus 5.6' },
+  { face: 'White square dial in a letter H, 30 mm', id: 'hermes-heure-h-30', name: 'Hermès Heure H Medium', builtBy: 'Claude Opus 5.6' },
+  { face: 'White square dial in a letter H, 34 mm', id: 'hermes-heure-h-34', name: 'Hermès Heure H Large', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
