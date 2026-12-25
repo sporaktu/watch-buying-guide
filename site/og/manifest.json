@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "d55708edaaf2c56d",
-  "sha": "8e6ba7d34e2dd520"
+  "input": "853f26346f94fca8",
+  "sha": "fbbe3c3d4c8b314a"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -235,10 +235,6 @@
   "hermes-heure-h-34": {
    "input": "e5519384512ffd47",
    "sha": "c11fc3f6790a467b"
-  },
-  "lady-datejust-28-279174": {
-   "input": "39c176af2e108c39",
-   "sha": "5d9bb57610453693"
   },
   "pelagos-39": {
    "input": "7b12fe7b4fdfd1cb",
