@@ -39,6 +39,11 @@ function mirror(from, rooms, { colour = null, gain = 1, floor = 0xffffff, rough 
 #endif
 #if defined( USE_COLOR )
   totalEmissiveRadiance *= vColor.rgb;
+#endif`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#ifdef USE_ENVMAP
+  // [R] the stage's hard lamps burnt the claw at the upper right to a bluish white on every metal; the room above has soft ones of its own.
+  // The display case keeps its lamps: their glints are what makes the polish live there.
+  reflectedLight.directSpecular *= mix( 1.0, 0.2, smoothstep( 0.3, 0.7, envMapIntensity ) );
 #endif`);
   };
   return m;
@@ -73,7 +78,7 @@ export function makeFinish(M, renderer) {
   const rooms = renderer ? makeRooms(renderer) : null;
   const set = (t) => {
     const c = t ? { colour: t.of, gain: t.gain, floor: t.pale } : {};
-    const satin = t ? { ...c, floor: t.of } : {};
+    const satin = t ? { ...c, gain: t.gain * 1.09, floor: t.of } : {};      // [R] twelve places on the gold bezels were 11 of 255 too dark on average
     return {
       polished: mirror(M.polished, rooms, c), polishedAO: mirror(M.polishedAO, rooms, c),
       satin: brushed(M.satin, rooms, satin), satinAO: brushed(M.brushedAO, rooms, satin),

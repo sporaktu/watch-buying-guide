@@ -58,17 +58,19 @@ Two hands, no seconds, no date. Nothing can be pressed. **Nothing glows**: Omega
 ## Light
 
 `about.light.rim` is 0.35: the kit's bluish side lamp burnt the claws at 3 to white, where the maker's pictures have them grey to black. The brushed metal returns 0.3 of the
-stage's hard lamps, which turned the links by 12 a flat cream.
+stage's hard lamps, which turned the links by 12 a flat cream, and the polish 0.2 of them in the studio.
 
 ## Estimates
 
 - No side view of any small size was found. Heights come from one three-quarter picture through its solved camera, good to about 0.1 mm at the case; the back's rings, the blades' thickness and the links' undersides are looser.
-- The colours of the light rooms were fitted by hand to 24 places on the fronts. The average is within 4 of 255, single places up to 60 off, most of all on the claws of the polished versions.
+- The colours of the light rooms were fitted by hand to 24 places on the fronts. The average is within 5 of 255 in red and green on the five versions measured last (up to 9 in
+  blue on yellow gold); single places are about 22 off on brushed and two-tone watches and 46 on the polished ones.
 - The heights of the markers, stones and holders.
 
 ## Known faults
 
-- Omega's polished steel has harder black lines along every edge than ours.
-- The mother-of-pearl looks greyer in the display case than in the studio light.
-- The first look at the clasp's inside is plain: Omega's pictures show no lettering there that can be read.
+- Omega's polished steel has harder black lines along every edge than ours, and on its picture of the black 131.10.28.60.01.001 the claws at the upper right and lower left are
+  nearly black (43 and 52 of 255) where ours are light (226 and 135). The same two are light on the brushed and two-tone pictures, so one room cannot give both.
+- The pale dials (mother-of-pearl, silk, frosted silver) are a light grey in the display case and white in the studio light: less light falls on them there.
+- The clasp's inside is plain: Omega's pictures show no lettering there that can be read.
 - Omega sells it with 7 or 8 links a side; this one has 7.

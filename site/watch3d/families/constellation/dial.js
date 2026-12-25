@@ -14,7 +14,7 @@ import { DEG, TAU, lathe } from '../../kit/geo.js';
 import { letters, mmCanvas, onCircle } from '../../kit/type.js';
 import { relief } from '../../kit/gems.js';
 import { pearlTexture, PEARL_SHINE } from '../../kit/pearl.js';
-import { SENT, seenPlate, sent } from '../rolex-sunray.js';
+import { DAY, SENT, seenPlate, sent } from '../rolex-sunray.js';
 import { OMEGA, STAR, fillShapes, scaled, strokeScript, wordmark } from './letters.js';
 
 const linear = (c) => (Array.isArray(c) ? new THREE.Color().setRGB(...c.map((v) => v / 255), THREE.SRGBColorSpace) : new THREE.Color(c));
@@ -98,6 +98,14 @@ export default (size) => {
     vec3 hash3( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yxz + 33.33 ); return fract( ( q.xxy + q.yzz ) * q.zyx ); }
     float cloud( vec2 p ) { vec2 i = floor( p ), f = p - i; f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( hash1( i ), hash1( i + vec2( 1.0, 0.0 ) ), f.x ), mix( hash1( i + vec2( 0.0, 1.0 ) ), hash1( i + 1.0 ), f.x ), f.y ); }`;
   const EVEN = 'vec3 even( vec2 at ) { return mix( uPale, uDark, 0.5 - 0.5 * at.y / DIAL_R ); }';
+  // Near white the stage's tone curve squeezes a pattern to about a quarter, and the grounds are written for that. Where less light falls (the display
+  // case, a hand's shadow) nothing squeezes it, and silk and pearl stood out four times too strong: there the pattern is held back by as much.
+  const PALE = new Set(['pearl', 'silk', 'crystal']);
+  const STEADY = [`{
+          float day = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${DAY};
+          vec3 plain = even( at );
+          tone = plain * ( 1.0 + ( tone / plain - 1.0 ) * mix( 0.25, 1.0, smoothstep( 0.6, 1.0, day ) ) );
+        }`];
   const GROUND = {
     sunray: `uniform vec3 uDark; uniform vec3 uPale; uniform vec4 uFans[ 3 ]; uniform vec2 uBase;
       vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
@@ -142,7 +150,7 @@ export default (size) => {
         vec2 line = cos( s * 72.2 );                                              // 0.087 mm from line to line
         float fine = 1.0 - smoothstep( 0.02, 0.06, length( fwidth( at ) ) * 0.7071 );
         float turn = 0.05 * dot( normalize( eye + lamp ).xy, vec2( 1.0, 0.0 ) );
-        return even( at ) * ( 1.0 + fine * ( 0.2 * a * line.x + 0.2 * b * line.y ) + ( 0.08 + turn ) * ( a - 0.5 ) + ( 0.08 - turn ) * ( b - 0.5 ) - 0.02 );
+        return even( at ) * ( 1.0 + fine * ( 0.27 * a * line.x + 0.27 * b * line.y ) + ( 0.08 + turn ) * ( a - 0.5 ) + ( 0.08 - turn ) * ( b - 0.5 ) - 0.02 );
       }`,
     crystal: `uniform vec3 uDark; uniform vec3 uPale;
       ${HASH}${EVEN}
@@ -239,7 +247,7 @@ export default (size) => {
 
     const px = Math.min(3072, renderer ? renderer.capabilities.maxTextureSize : 3072), plan = texture(paintPlan(px, face), false), paintMs = performance.now() - began;
     const plate = seenPlate(keep(new THREE.MeshPhysicalMaterial({ color: 0xffffff })), {
-      map: plan, ground: groundOf(face, keep), sunray: face.ground === 'sunray', dark: linear(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: `constellation ${D.dialR}`,
+      map: plan, ground: groundOf(face, keep), sunray: face.ground === 'sunray', window: PALE.has(face.ground) ? STEADY : [''], dark: linear(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: `constellation ${D.dialR}`,
       // the edge of the bezel throws a soft shade on the dial, on the side of the light
       rim: { r: D.rehautTopR - 0.1, high: D.rehautTopZ - D.dialZ, key: 'vec3( -0.12, 0.36, 0.925 )', soft: 0.5, ground: face.ground === 'lacquer' ? 1 : 0.62, ink: 0.8 },
     });
