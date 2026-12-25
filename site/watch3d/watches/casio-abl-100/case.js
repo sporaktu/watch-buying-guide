@@ -6,7 +6,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { EASE, FALL, FOOT, GAP, LONG, add, all4, bezelAt, edgeX, ends, footLine, geometry, glassQuarter, lowX, mix, onStrip, round, sheet, skin, smooth, stripTop, stripX, sub, unit } from './case-shape.js';
+import { leaned, EASE, FALL, FOOT, GAP, LONG, add, all4, bezelAt, edgeX, ends, footLine, geometry, glassQuarter, lowX, mix, onStrip, round, sheet, skin, smooth, stripTop, stripX, sub, unit } from './case-shape.js';
 
 const Y = D.stripC[1], GROOVE = D.stripB[1];
 const SOFT = { edge: 0.34, foot: 0.11 };    // [R] the rounds between ledge and wall (a white band 5 px wide in the picture) and [E] under the wall
@@ -158,8 +158,8 @@ export async function buildCase({ F, S, report }) {
     buttons[name] = o; group.add(o);
   }
 
-  for (const [name, list, mat] of [['case', polished, S.polished], ['lined strips', hair, S.hair], ['notches', shaded, S.edgeAO], ['case inside', dark, F.dark]]) {
-    const m = new THREE.Mesh(merge(list), mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m);
+  for (const [name, list, mat] of [['case', polished, S.polished], ['lined strips', hair, S.hair], ['notches', shaded, S.edgeAO], ['case inside', dark, S.gap || F.dark]]) {
+    const m = new THREE.Mesh(name === 'case' ? leaned(merge(list)) : merge(list), mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m);
   }
 
   const box = new THREE.Box3().setFromObject(group.getObjectByName('case')), size = [box.max.x - box.min.x, box.max.y - box.min.y];

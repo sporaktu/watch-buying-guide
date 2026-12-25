@@ -128,3 +128,16 @@ export const onStrip = (s, n = 0) => { const t = s < 0 ? T_UP : T_LOW, m = n + b
 /** The strips' height at y, crown and all. */
 export const stripTop = (y) => { const t = y < B[1] ? T_UP : T_LOW; let s = (y - B[1]) / Math.cos(t); for (let i = 0; i < 4; i++) s += (y - onStrip(s)[0]) / Math.cos(t); return onStrip(s)[1]; };
 export const EASE = 0.1;                      // [R] the strips' bright side edge begins this far in
+
+/** The faces that look out of the dial or up and down, not to the sides, are bent a very little to the sides, 0.6 degrees a mm. A true flat mirror shows one tone from end to end; in Casio's
+ *  pictures the flat bezel falls from white at the left to a dark gray at the right (chrome: 209 to 95 below the glass, 255 to 149 above it) [R].
+ *  Only the normals lean; no face moves. */
+export function leaned(g) {
+  const p = g.attributes.position, n = g.attributes.normal;
+  for (let i = 0; i < n.count; i++) {
+    const v = [n.getX(i), n.getY(i), n.getZ(i)], w = unit([v[0] + p.getX(i) * 0.0105 * smooth(0.25, 0.6, v[2]) * (1 - smooth(0.08, 0.3, Math.abs(v[0]))), v[1], v[2]]);
+    n.setXYZ(i, ...w);
+  }
+  n.needsUpdate = true;
+  return g;
+}

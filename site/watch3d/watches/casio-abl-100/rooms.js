@@ -19,13 +19,15 @@ float room( vec3 d ) {
   float a, s; turns( d, a, s );
   float v = 1.28 - 0.4 * bar( a, - 14.0, 22.0, 12.0 );                                  // over the dial a little grayer than round it
   v = mix( v, 1.72, smoothstep( 40.0, 76.0, a ) );                                      // light over 12: the upper strips
-  v = mix( v, 0.42, smoothstep( - 10.0, - 34.0, a ) * smoothstep( - 74.0, - 50.0, a ) );  // the lower bezel falls to a dark gray
+  v = mix( v, 0.78, smoothstep( - 10.0, - 34.0, a ) * smoothstep( - 74.0, - 50.0, a ) );  // the lower bezel is grayer
   v = mix( v, 1.66, smoothstep( - 58.0, - 78.0, a ) );                                  // and the lower strips are light again
-  v *= 1.0 - 0.62 * bar( s, 19.0, 31.0, 4.0 ) * ( 1.0 - smoothstep( 60.0, 90.0, abs( a ) ) );      // an upright gray card on the right, a thinner one on the left
-  v *= 1.0 - 0.4 * bar( s, - 33.0, - 27.0, 4.0 ) * ( 1.0 - smoothstep( 60.0, 90.0, abs( a ) ) );
+  v *= mix( 1.0, mix( 1.22, 0.42, smoothstep( - 24.0, 16.0, s ) ), bar( abs( a ), 24.0, 62.0, 8.0 ) );                 // the bezel falls from the left to the right
+  v *= 1.0 - 0.92 * bar( s, 20.0, 46.0, 5.0 ) * ( 1.0 - smoothstep( 60.0, 90.0, abs( a ) ) );      // an upright gray card on the right
+  v = mix( v, 1.85, bar( s, - 60.0, - 34.0, 6.0 ) * ( 1.0 - smoothstep( 60.0, 90.0, abs( a ) ) ) );                     // a light one on the left
   v = mix( v, 0.34, smoothstep( 50.0, 72.0, abs( s ) ) );                               // the walls of the case: dark gray
-  v = mix( v, 0.85, bar( abs( s ), 74.0, 90.0, 5.0 ) * bar( a, - 10.0, 28.0, 9.0 ) );   // with one soft light along them
-  return mix( v, 0.8 + 0.4 * d.y, smoothstep( 128.0, 150.0, abs( a ) ) );               // behind the watch
+  v = mix( v, 0.85, smoothstep( 69.0, 79.0, abs( s ) ) * bar( d.y, - 0.17, 0.42, 0.14 ) );   // with one soft light along them
+  float side = smoothstep( 6.0, 13.0, abs( s ) ) * ( 1.0 - smoothstep( 40.0, 54.0, abs( s ) ) );
+  return mix( v, mix( 0.8 + 0.4 * d.y, 0.3, side ), smoothstep( 128.0, 150.0, abs( a ) ) );               // behind the watch
 }`;
 export const HAIR = `${HELP}
 float room( vec3 d ) {
@@ -37,20 +39,21 @@ export const BAND = `${HELP}
 float room( vec3 d ) {
   float a, s; turns( d, a, s );
   float up = abs( a ), at = fract( ( up - 20.0 ) / 52.0 );
-  float v = mix( mix( 1.42, 0.86, smoothstep( 0.0, 0.82, at ) ), 1.42, smoothstep( 0.84, 1.0, at ) );   // every link falls softly from light to gray
+  float v = mix( mix( 1.74, 1.04, smoothstep( 0.0, 0.82, at ) ), 1.74, smoothstep( 0.84, 1.0, at ) );   // every link falls softly from light to gray
   v *= 1.0 - 0.34 * smoothstep( 26.0, 74.0, abs( s ) );
   return v * mix( 1.0, 0.82, smoothstep( 120.0, 170.0, up ) );
 }`;
 
-// Gold is never dark in Casio's pictures: its three-quarter pictures of the ABL-100WEG-9A and the ABL-100WE-1A are one picture but for the metal, and
-// where the chrome is a dark gray of 94 the gold is still 189, 144, 75 [R]. So the gold versions mirror the same rooms with the dark lifted:
-// lift( v ) is that relation, for what the metal gives back (METAL of the room's light).
+// Gold falls less far into the dark than chrome does: Casio's three-quarter pictures of the ABL-100WEG-9A and the ABL-100WE-1A are one picture but
+// for the metal, and there chrome of 60 is gold of 136, 88, 14, chrome of 108 is 163, 116, 43, chrome of 180 is 209, 167, 103 and from 228 up it is
+// 255, 222, 155 [R]. So the gold versions mirror the same rooms with the dark lifted: lift( v ) is that relation, for what the metal gives back
+// (METAL of the room's light).
 const METAL = 0.58;
 const LIFT = {
-  case: 'float l = v * 0.58; return ( 0.355 * smoothstep( - 0.05, 0.16, l ) + 0.44 * max( 0.0, l - 0.32 ) + 0.5 * pow( max( 0.0, l - 0.62 ), 2.0 ) ) / 0.58;',
-  band: 'float l = v * 0.58; return ( 0.1 + 0.76 * l ) / 0.58;',
+  case: 'float l = v * 0.58; return ( 0.11 + 0.95 * min( l, 0.33 ) + 0.4 * max( 0.0, l - 0.33 ) + 0.9 * max( 0.0, l - 0.6 ) ) / 0.58;',
+  band: 'float l = v * 0.58; return ( 0.1 + 0.8 * l ) / 0.58;',
 };
-export const lifted = (room, kind) => `${room.replace('float room(', 'float plain(')}
+export const lifted = (room, kind) => `${room.replace('float room(', 'float plain(').replace('0.92 * bar(', '0.5 * bar(')}
 float lift( float v ) { ${LIFT[kind]} }
 float room( vec3 d ) { return lift( plain( d ) ); }`;
 /** The room as the display case keeps a dim copy of it (families/datejust/caselight.js): k as bright, never under `least`. */

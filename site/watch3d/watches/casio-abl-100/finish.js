@@ -21,11 +21,11 @@ import { BAND, CASE, HAIR, inCase, lifted, makeRooms } from './rooms.js';
 export { twin };
 
 // Gold as a color for every brightness, read off Casio's two matching pictures (measure: gray 94 to 241 against gold 189, 144, 75 to 255, 223, 155) [R].
-const GOLD = { dark: [1.83, 0.83, 0.19], low: [1.56, 0.90, 0.31], high: [1.30, 0.97, 0.47], from: [0.2, 0.2, 0.2] };
+const GOLD = { dark: [1.83, 0.80, 0.14], low: [1.56, 0.90, 0.31], high: [1.30, 0.97, 0.47], from: [0.2, 0.2, 0.2] };
 const COLOR = { gold: 0xc9cbce, chrome: 0xd2d5d8, steel: 0xc6c8ca, gunmetal: 0x74747b, black: 0x3f4044 };   // [R] the last two against Jebsen's picture; gold is steel under its curve
 const SOFT = 0.12;                                       // [E] the plated resin's polish
 const GLARE = { polished: 0.55, hair: 0.75, band: 0.7 };   // [E] the share of the stage's hard lamps taken off, which lay as a white sheet over flat faces
-const KEEP = { polished: [1.5, 0.42], hair: [1.5, 0.4], band: [1.6, 0.5] };   // [E] the rooms' dim copies in the display case: how bright, and never under
+const KEEP = { polished: [2.9, 0.2], hair: [2.4, 0.3], band: [2.8, 0.4] };   // [E] the rooms' dim copies in the display case: how bright, and never under
 const LINES = { hair: [[0.5, 0.42], [0.5, 0.8]], band: [[0.6, 0.5], [0.6, 0.8]] };   // [E] how often the kit's 9 mm tile of scratches repeats, along and across
 
 // Sampled on Casio's pictures unless it says otherwise.
@@ -69,6 +69,8 @@ export function makeFinish(M, renderer) {
     const mirror = (vertexColors, roughness = SOFT) => { const m = dress(M.polished, 'polished', CASE, { roughness, vertexColors }); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.5 } }; return m; };
     const lined = (kind, text, set) => dress(M.satin, kind, text, { ...maps[kind], ...set });
     return sets[id] = {
+      // the fine lines between the plated faces: deep gold on the gold case [R], as good as black on the others (F.dark)
+      gap: isGold ? new THREE.MeshStandardMaterial({ color: 0x7a5010, metalness: 0.2, roughness: 0.7 }) : null,
       polished: mirror(false), edge: mirror(false, 0.16), edgeAO: mirror(true, 0.16),
       hair: lined('hair', HAIR, { anisotropy: 0.4 }),
       band: lined('band', BAND, { anisotropy: 0.36 }), bandAO: lined('band', BAND, { anisotropy: 0.36, vertexColors: true }),
@@ -103,7 +105,7 @@ export function makeFinish(M, renderer) {
   F.wash = new THREE.MeshBasicMaterial({ color: COL.led, map: shine, transparent: true, opacity: 0, depthWrite: false });
 
   F.dispose = () => {
-    for (const s of Object.values(sets)) for (const m of Object.values(s)) m.dispose();
+    for (const s of Object.values(sets)) for (const m of Object.values(s)) if (m) m.dispose();
     for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
     for (const t of [...own, shine]) t.dispose();
     rooms.dispose();

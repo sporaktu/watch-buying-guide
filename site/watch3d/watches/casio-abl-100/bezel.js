@@ -1,10 +1,9 @@
 // The ABL-100's bezel, the rim under the glass and the glass. The bezel is one broad face, gently crowned, from the glass out to LINE.bezel; at the sides
 // it turns over a soft bright edge into a steep slope, which runs on past the bezel's corner until it dies out at the groove between the two strips.
 import * as THREE from '../../vendor/three.module.js';
-import { merge } from '../../kit/geo.js';
+import { BRUSH_TILE, merge, rng } from '../../kit/geo.js';
 import { D, LINE } from './dims.js';
-import { twin } from './finish.js';
-import { EASE, FOOT, add, all4, bezelAt, bezelX, footLine, glassQuarter, mix, round, sheet, skin, smooth, stripTop, stripX, unit } from './case-shape.js';
+import { leaned, EASE, FOOT, add, all4, bezelAt, bezelX, footLine, glassQuarter, mix, round, sheet, skin, smooth, stripTop, stripX, unit } from './case-shape.js';
 
 const TOP = D.stripA[1];
 const EDGE = { side: 0.17, top: 0.05 };      // [R] the round at the outer edge begins this far in: a white band 7 px wide in the picture at the sides, a fine line at 12
@@ -15,7 +14,7 @@ const GLASS = { gap: 0.03, round: 0.16 };    // [E]
 const SHINE = { face: 0.10, under: 0.07 };
 // The rim: how far in from the glass's edge and how high. Black: one slope [R, 0.42 wide in ABL-100WE-1A.png]. Gold: three steps, 0.33, 0.68 and 1.09 in [R, ABL-100WEG-9A.png].
 const RIM = { black: [[-0.05, 6.56], [0.04, 6.56], [0.42, 6.40], [0.44, 6.34]], gold: [[0.33, 6.54], [0.68, 6.47], [1.09, 6.40]],
-  tone: [1, 0.66, 0.46, 0.03], light: 1.6 };                     // [R] the steps' brightness against each other: 212, 175, 148 in the picture's red
+  tone: [1.3, 0.92, 0.6, 0.03] };                     // [R] the steps' light against the plate's own: 212, 175, 148 in the picture's red, the plate 185
 
 /** How far it is from the glass's edge to the bezel's outer line along n, and whether that is the side or the straight top. */
 function reach({ p, n }) {
@@ -23,6 +22,14 @@ function reach({ p, n }) {
   for (let k = 0; k < 40; k++) { const t = (a + b) / 2; if (p[0] + n[0] * t < bezelX(p[1] + n[1] * t)) a = t; else b = t; }
   const top = n[1] > 1e-6 ? (TOP - p[1]) / n[1] : 99;
   return { w: Math.min(a, top), top: top < a };
+}
+
+/** Fine sand for the steps: a tile of 3.2 mm, a grain a pixel, laid over uv in mm / BRUSH_TILE. The plate's own sand is painted in dial.js. */
+function grains() {
+  const N = 80, r = rng(9), px = new Uint8Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) { const v = 228 + 27 * (r() + r() - 1); px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v; px[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(px, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(BRUSH_TILE / 3.2, BRUSH_TILE / 3.2); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
 }
 
 export async function buildBezel({ M, F, S, look, report }) {
@@ -87,13 +94,14 @@ export async function buildBezel({ M, F, S, look, report }) {
   const add3 = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; if (order) m.renderOrder = order; else m.castShadow = m.receiveShadow = true; group.add(m); return m; };
   if (look.plate.ring) add3(merge(band(RIM.black)), F.rim, 'black rim');
   else {
-    // three matte steps, each darker than the one outside it, behind a fine dark line at the glass. The lined strip's metal without its lines, shaded by vertex colors.
-    const m = twin(S.hair); m.vertexColors = true; m.map = m.normalMap = null; m.anisotropy = 0; m.roughness = 0.42; m.color.multiplyScalar(RIM.light); own.push(m);
+    // three matte steps, each darker than the one outside it, behind a fine dark line at the glass: the plate's own sandy gold paint [R], shaded by vertex colors
+    const sand = grains(), m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.plate.ground).multiply(new THREE.Color().setRGB(0.80, 0.83, 0.855)), map: sand, metalness: 0.72, roughness: 0.43, specularIntensity: 0.6, vertexColors: true });
+    m.userData.sparkle = { room: 'soft', strength: 0.9 }; own.push(m, sand);
     const list = [[[-0.05, 6.55], [0.045, 6.55], RIM.tone[3]]], g = RIM.gold; let d0 = 0.045;
     g.forEach(([d, z], k) => { list.push([[d0, z], [d - 0.03, z], RIM.tone[k]], [[d - 0.03, z], [d, z - 0.025], [d, (g[k + 1] || [0, D.plateZ - 0.01])[1]], RIM.tone[k] * 0.8]); d0 = d; });
     add3(merge(list.flatMap(l => { const c = l.pop(); return band(l, () => c); })), m, 'rim steps');
   }
-  add3(merge(polished), S.polished, 'bezel');
+  add3(leaned(merge(polished)), S.polished, 'bezel');
 
   // ---- the glass: flat resin, 0.2 proud of the bezel, with a rounded edge. Its shells only add their reflections.
   const clear = (from, k) => { const m = from.clone(); m.specularIntensity = k; return m; };
