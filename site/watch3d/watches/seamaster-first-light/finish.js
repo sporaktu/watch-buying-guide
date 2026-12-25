@@ -15,11 +15,11 @@ export const COL = {
   grey: 0x6c6e70,       // [ZrO2] and the small seconds' inner print: grey on the black
   bronze: 0xc89c80,     // PVD bronze gold
   red: 0xc8203a,        // Seamaster
-  lume: 0xf3f3ee,       // white Super-LumiNova
+  lume: 0xf6f6f4,       // white Super-LumiNova
 };
 
-/** Super-LumiNova in the dark. Omega names only "white Super-LumiNova"; no picture of this watch in the dark was found, so the
- *  colour is inferred: the Diver 300M's white lume glows blue, its bezel pip green [P] (NOTES.md, Lume). */
+/** Super-LumiNova in the dark, as Omega's product film shows this watch at 19.9 to 20.7 s [V]: the markers and the other hands
+ *  blue, the minute hand and the bezel's pip green. */
 export const GLOW = { blue: '#5fc4ff', green: '#6dffa4' };
 
 export function makeFinish(M) {

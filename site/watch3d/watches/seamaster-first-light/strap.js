@@ -62,7 +62,7 @@ export function solveStrap() {
   const [barY, barZ] = REAL.springBar(), rb = BAR_R + T / 2 + 0.04;
   const on = (deg) => [barY + rb * Math.cos(deg * DEG), barZ + rb * Math.sin(deg * DEG)];
   // the middle line, from the outer side of the 12 o'clock bar round a wrist about 60 wide [E] to the 6 o'clock one
-  const half = [on(30), on(15), [barY + rb + 0.55, barZ - 1.6], [27.0, -4.6], [28.7, -9.5], [29.7, -16], [29.8, -24], [28.6, -32], [25.6, -39.5], [20, -45.7], [13, -49.4], [6, -51], [0, -51.4]];
+  const half = [on(30), on(15), [barY + rb + 0.55, barZ - 1.6], [27.8, -4.2], [29.4, -9.2], [30.0, -16], [29.8, -24], [28.6, -32], [25.6, -39.5], [20, -45.7], [13, -49.4], [6, -51], [0, -51.4]];
   const { points, length } = smooth([...half, ...half.slice(0, -1).reverse().map(([y, z]) => [-y, z])], 0.3);
   const line = framed(points);
   const at = (s) => {
@@ -118,10 +118,13 @@ function weave(M) {
   return { map: tex(c, true), normal: tex(nc, false) };
 }
 
-/** A strip of cloth along framed points; `tip` rounds its first end off over that many millimetres. */
+/** A strip of cloth along framed points; `tip` rounds its first end off over that many millimetres. Its two faces have points
+ *  at FACE as well as at the edges: the wrist view looks for a strap within 9 mm of the middle (kit/wrist.js, measure) and lays
+ *  it on the arm by what it finds there. */
+const FACE = [6, 0, -6];
 function band(F, tip = 0) {
   const hw = STRAP.width / 2, ht = T / 2, e = EDGE, corner = (cx, ch, a0) => Array.from({ length: 5 }, (_, k) => { const a = a0 + k / 4 * Math.PI / 2; return [cx + e * Math.cos(a), ch + e * Math.sin(a), Math.cos(a), Math.sin(a)]; });
-  const sec = [...corner(hw - e, ht - e, 0), ...corner(-hw + e, ht - e, Math.PI / 2), ...corner(-hw + e, -ht + e, Math.PI), ...corner(hw - e, -ht + e, 1.5 * Math.PI)]; sec.push(sec[0]);
+  const sec = [...corner(hw - e, ht - e, 0), ...FACE.map(x => [x, ht, 0, 1]), ...corner(-hw + e, ht - e, Math.PI / 2), ...corner(-hw + e, -ht + e, Math.PI), ...FACE.map(x => [-x, -ht, 0, -1]), ...corner(hw - e, -ht + e, 1.5 * Math.PI)]; sec.push(sec[0]);
   const P = [], N = [], U = [], I = [], m = sec.length; let s = 0;
   F.forEach((f, k) => {
     if (k) s += Math.hypot(f.p[0] - F[k - 1].p[0], f.p[1] - F[k - 1].p[1]);

@@ -22,7 +22,9 @@ export const D = {
   caseTop: 5.65,        // [R] top edge of the flank, under the bezel, before LIFT
   caseEndR: 19.4,       // [R] the round case wall between the lugs
   lugGap: 20,           // [R] between the lugs' inner faces: 20.95 real; Omega gives 21 [M]
-  lugTipY: 24.8,        // [R] 51.96 real tip to tip; Omega gives 52.80 [M] (NOTES.md, Known faults)
+  lugTipY: real(26.4),  // [M] 52.80 real tip to tip
+  lugDrawnY: 24.8,      // [R] the tip as the 42 mm pattern draws it; case.js draws the lugs out from lugStretchY to lugTipY
+  lugStretchY: 14.5,    // [E] clear of the bezel, the case wall and the crown's shoulders
   lugTipYOut: 23.3,     // [R] the tip is cut aslant: 24.8 at the inner face, this at the outer corner
   lugRootY: 9.0,        // [R]
   lugFallY: 14.5,       // [R]
@@ -203,7 +205,7 @@ export function checkDims() {
   need(Math.abs(REAL.across() - 44) < 0.01, `the bezel is ${REAL.across().toFixed(2)} across, not 44`);
   need(Math.abs(REAL.thick() - 17.2) < 0.01, `thickness is ${REAL.thick().toFixed(2)}, not 17.20`);
   need(Math.abs(REAL.between() - 21) < 0.1, `${REAL.between().toFixed(2)} between the lugs, not 21`);
-  need(Math.abs(REAL.lugToLug() - 52.8) < 1.0, `${REAL.lugToLug().toFixed(2)} lug to lug, more than 1 mm from 52.80`);
+  need(Math.abs(REAL.lugToLug() - 52.8) < 0.01, `${REAL.lugToLug().toFixed(2)} lug to lug, not 52.80`);
   need(D.bezelR - D.caseR >= 0.1 && D.bezelR - D.caseR <= 0.5, 'the bezel does not overhang the flank slightly');
   need(D.bezelZ0 - D.caseTop >= 0.08 && D.bezelZ0 - D.caseTop <= 0.2, 'the gap under the bezel is not 0.08 to 0.2');
   need(D.crownX0 < D.crownX1 && D.crownX1 < D.crownX2 && D.crownX2 < D.crownX3 && D.crownCapR < D.crownR, 'the crown is out of order');

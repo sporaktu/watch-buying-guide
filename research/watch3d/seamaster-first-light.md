@@ -13,10 +13,9 @@ estimate, chosen to look right and to fit the figures round it.
   fetched through headless Chromium for measuring; they are not in this repository.
 - The product film, `https://www.omegawatches.com/media/wysiwyg/video/21032445101002_video_product_mobile_low.mp4` (23 s,
   1000 x 1250), read frame by frame. Marked **[V]**: scaled by the strap's width.
-- Prices: a web search on 2026-12-25 found the list price at dealers (Precision Watches, Burdeens), one new one at
-  WatchXNYC for $8,272, and one unworn full set asking $9,510 on Chrono24. The Gadgeteer (2026-05-26) dates the launch.
-- This watch was asked for in place of the 007 Edition (210.90.42.20.01.001), which the same request first named: the
-  reference numbers did not match, so it is a new watch and the 007 Edition is unchanged.
+- Prices: a web search on 2026-12-25 found the list price at dealers (Precision Watches, Burdeens), and one
+  unworn full set asking $9,510 on Chrono24. WatchXNYC lists it at "Price on Request", so there is no grey market figure.
+  The Gadgeteer (2026-05-26) dates the launch.
 
 ## Which watch
 
@@ -84,13 +83,22 @@ the first Bond Diver 300M with a chronograph [M]. Steel, on a black, grey and be
 | Buckle | a bar waisted to a point behind a raised Ω; arms falling away beside the strap; the pin comes up through a hole on to the bar | [V] |
 | The tail | passes under the bar and both keepers, and ends in a shallow curve just past the 007 one | [V] |
 | From 6 o'clock | the OMEGA keeper, then the holes, about 7 apart | [V] |
+| The glow | markers, hour hand and the subdials' hands blue; minute hand and the bezel's pip green (19.9 to 20.7 s) | [V] |
 
 ## Read off the back picture (portrait 2)
+
+The same picture, a little larger in the frame, is on the Watches of Switzerland product page (2880 x 3600), and shows
+nothing portrait 2 does not.
 
 The wave-edged steel ring with DIVER 300M at the top and 300m / 1000ft at the bottom; FIRST LIGHT across the glass,
 level across the watch (the camera is tilted about 13 degrees), with the 007 and its pistol above it; the rotor with radial waves and "Ω OMEGA MASTER CO-AXIAL 9900" in red;
 BARREL ONE and BARREL TWO in red on the bridges; the Omega emblem on the upper left lug and "Stainless Steel" on the lower
 left lug [R].
+
+The words on the ring are in a wide, square face of one thin line: zeros as wide as they are tall, with round corners, and
+a first D half as tall again as the other capitals. The movement: overlapping waves with sharp steps; a bridge with an ear
+about each of two dark screws; openings cut through to levers, posts and wheels; the rotor a little less than half a disc,
+its middle hollowed a step lower and open in three places [R].
 
 ## Dial wording
 
@@ -100,7 +108,5 @@ seconds at 9: 10 to 60. Counter at 3: 12, 2, 4, 6, 8, 10 in black on the bronze,
 
 ## Inferred, not read
 
-- The glow's colour: blue on the markers and hands, green on the minute hand and the bezel's pip, as on the other Diver
-  300M models [E].
 - How the depth of 17.20 splits between the mid-case, bezel and back [E] (NOTES.md).
 - Whether the pushers screw down: nothing says so, and they are built as plain pushers [E].

@@ -3153,7 +3153,7 @@
    "price": "$9,400",
    "priceNote": " on NATO strap",
    "chips": ["Dive watch","Chronograph","Master Chronometer"],
-   "why": "The first Bond Seamaster with a chronograph, made for the 007 First Light video game. The dial, bezel and pushers are all black ceramic, with laser-cut waves on the dial and a bronze-gold counter at 3 o'clock.",
+   "why": "The first Bond Diver 300M with a chronograph, made for the 007 First Light video game. The dial, bezel and pushers are all black ceramic, with laser-cut waves on the dial and a bronze-gold counter at 3 o'clock.",
    "reserveH": 60,
    "buy": [
     {
@@ -3162,9 +3162,9 @@
      "note": "$9,400; not sold online when checked, so ask a boutique"
     }
    ],
-   "greyOk": true,
-   "grey": "WatchXNYC asked $8,272 for a new one, about 12% under list. The warranty comes from the shop.",
-   "used": "One unworn full set was asking $9,510 on Chrono24, a little over list. It came out in May 2026, so there are few about.",
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "One unworn full set was asking $9,510 on Chrono24, a little over list. It came out in May 2026, so there aren't many around.",
    "site": {
     "name": "omegawatches.com",
     "url": "https://www.omegawatches.com/en-us/watch-omega-seamaster-diver-300m-co-axial-master-chronometer-chronograph-44-mm-21032445101002"

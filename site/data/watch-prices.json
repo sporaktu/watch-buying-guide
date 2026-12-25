@@ -1160,7 +1160,7 @@
  "seamaster-first-light": {
   "amount": 9400, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-seamaster-diver-300m-co-axial-master-chronometer-chronograph-44-mm-21032445101002", "date": "2026-12-25",
   "market": [
-   {"grey": {"low": 8272, "high": 8272, "basis": "asking", "count": 1, "source": "WatchXNYC", "url": "https://watchxnyc.com/products/omega-seamaster-diver-300m-chronograph-007-first-light-black-dial-steel-black-nato-strap-44-mm-210-32-44-51-01-002", "date": "2026-12-25"}, "used": {"low": 9510, "high": 9510, "basis": "asking", "count": 1, "source": "Chrono24", "url": "https://www.chrono24.com/omega/omega-seamaster-diver-300m-007-first-light--id47953586.htm", "date": "2026-12-25"}}
+   {"grey": {"state": "thin", "date": "2026-12-25"}, "used": {"low": 9510, "high": 9510, "basis": "asking", "count": 1, "source": "Chrono24", "url": "https://www.chrono24.com/omega/omega-seamaster-diver-300m-007-first-light--id47953586.htm", "date": "2026-12-25"}}
   ]
  },
  "seiko-5-srpd": {

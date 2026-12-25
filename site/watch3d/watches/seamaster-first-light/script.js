@@ -344,7 +344,7 @@ export function lumeSkin(M, material) {
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const i = y * n + x; h[i] = grit(x, y) + grit2(x, y) * 0.8;
       const c = 240 + 10 * (cloud(x, y) - 0.5) + 9 * (cloud2(x, y) - 0.5) + 16 * (grit(x, y) - 0.5), k = i * 4;
-      col[k] = Math.min(255, c + 3); col[k + 1] = c; col[k + 2] = c - 4; col[k + 3] = 255;
+      col[k] = col[k + 1] = col[k + 2] = c; col[k + 3] = 255;   // Omega's is a plain white, and the room's lamps are warm
     }
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const H = (u, v) => h[((v + n) % n) * n + ((u + n) % n)], dx = (H(x + 1, y) - H(x - 1, y)) * 0.55, dy = (H(x, y + 1) - H(x, y - 1)) * 0.55, l = Math.hypot(dx, dy, 1), k = (y * n + x) * 4;

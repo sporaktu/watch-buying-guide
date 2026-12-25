@@ -17,6 +17,7 @@ import { makeFinishes, jewel, screw, rotorSwing } from '../../kit/finishes.js';
 import { D, PLAN } from './dims.js';
 import { omegaPath } from './logo.js';
 import { gunPath } from './mark.js';
+import { wideArc } from './engrave.js';
 
 const real = (mm) => mm / PLAN;
 // NOT IN DIMS, read on Omega's back picture (portrait-2, 1000 px: 15.9 px/mm on the glass) or estimated.
@@ -27,7 +28,8 @@ const B = {
   faceR0: real(15.0),   // [R] the brushed face's inner edge
   bevelH: 2.75,         // [E] the bevel ends here, at the glass
   glassR: D.backGlassR, // [R]
-  text: { cap: real(1.6), r: real(16.55) }, // [R] DIVER 300M and 300m / 1000ft
+  // [R] DIVER 300M and 300m / 1000ft: the base line's radius, the capitals' height, the first D's against them, the line's thickness
+  top: { r: real(15.8), cap: real(1.38), first: 1.45 }, foot: { r: real(17.25), cap: real(1.42) }, line: real(0.15),
 };
 
 /** Radius of the raised band's inner edge at angle a (degrees from the middle of a hollow). */
@@ -86,47 +88,113 @@ export function buildBack({ M, frozen, report }) {
   // the engraving on the ring: DIVER 300M at the top (a large D, small capitals), 300m / 1000ft at the bottom [R]
   const rimHalf = D.backR;
   const { c: rc, x: rx } = canvas(2048, rimHalf);
-  rx.fillStyle = '#fff';
-  rx.save(); arcLetters(rx, 'DIVER 300M', B.text.r, 0, B.text.cap, { weight: 300, fit: real(14.6) }); rx.restore();
-  rx.save(); arcLetters(rx, '300m / 1000ft', B.text.r, 180, B.text.cap, { weight: 300, fit: real(16.6), inward: true }); rx.restore();
-  const cut = new THREE.MeshStandardMaterial({ color: 0x3a3b3d, metalness: 0.9, roughness: 0.55, transparent: true, alphaMap: texture(rc, M, false), depthWrite: false });
-  cut.name = 'back engraving';
-  add(discUV(flat(circle(B.peakR - 0.2), circle(B.faceR0 + 0.05, 208, true), B.faceH + 0.006), rimHalf), cut, 'back engraving');
+  rx.strokeStyle = '#fff';
+  wideArc(rx, 'DIVER 300M', B.top.r, 0, B.top.cap, { fit: real(14.6), weight: B.line, first: B.top.first });
+  wideArc(rx, '300m / 1000ft', B.foot.r, 180, B.foot.cap, { fit: real(16.6), weight: B.line, inward: true });
+  const engraved = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, metalness: 0.5, roughness: 0.55, transparent: true, alphaMap: texture(rc, M, false), depthWrite: false });
+  engraved.name = 'back engraving';
+  add(discUV(flat(circle(B.peakR - 0.2), circle(B.faceR0 + 0.05, 208, true), B.faceH + 0.006), rimHalf), engraved, 'back engraving');
 
-  // --- the movement, after Omega's back picture turned upright. at() reads a place off that picture (1500 px square)
-  const at = (px, py) => [real((px - 755) / 35.5), real((752 - py) / 41.4)];
-  const satin = new THREE.MeshPhysicalMaterial({ color: 0xdcdee1, metalness: 1, roughness: 0.36 }); satin.name = 'movement waves';
+  // --- the movement, after Omega's back picture (portrait 2). at() turns a place on that picture, in its own pixels less
+  // (950, 900), upright and into the head's units: fitted to nine screws and rubies, good to 0.1 mm.
+  const at = (px, py) => [real((0.6482 * px - 0.155 * py - 386.24) / 35.5), real((689.88 - 0.1504 * px - 0.6526 * py) / 41.4)];
+  const PLATE = 1.28, BRIDGE = 1.52, FLOOR = 0.2, R1 = real(13.6), R2 = real(8.3), HALF = R1 + 0.2;
+  const metal = (color, roughness, name) => { const m = new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness }); m.name = name; return m; };
   const well = new THREE.MeshStandardMaterial({ color: 0x08090a, metalness: 0.2, roughness: 0.6 }); well.name = 'movement openings';
-  const dark = new THREE.MeshPhysicalMaterial({ color: 0x4a4d52, metalness: 1, roughness: 0.22 }); dark.name = 'movement dark screws';
+  const dark = metal(0x4a4d52, 0.22, 'movement dark screws'), brass = metal(0x8f7040, 0.42, 'movement brass'), steel = metal(0x7f8287, 0.3, 'movement levers');
+  const inside = M.polished.clone(); inside.side = THREE.DoubleSide; inside.name = 'movement cut edges';
   const ruby = FIN.ruby.clone(); ruby.color.set(0x8a0f52); ruby.emissive.set(0x4e0630); ruby.name = 'movement rubies';
-  add(new THREE.CircleGeometry(B.glassR + 0.2, 120).translate(0, 0, 0.95), well, 'movement ground');
-  const PLATE = 1.28, BRIDGE = 1.5, R1 = real(13.6), R2 = real(8.3);
-  /** Geneva waves "en arabesque": `n` waves out from the centre, each a shallow step leaning on the next, bending as they go. */
-  const waves = (r0, r1, a0, a1, n, z) => {
-    const P = [], N = [], rows = 14, cols = 4, bend = (r) => -0.16 * (r / R1) ** 1.6, w = (a1 - a0) / n;
+
+  // the fine turned grain on every waved face
+  const { c: gc, x: gx } = canvas(2048, HALF); gx.fillStyle = '#fff'; gx.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF); gx.lineWidth = 0.03;
+  for (let r = 0.05, i = 0; r < HALF; r += 0.055, i++) { gx.strokeStyle = `rgba(0,0,0,${0.05 + 0.07 * ((i * 7919) % 13) / 13})`; gx.beginPath(); gx.arc(0, 0, r, 0, TAU); gx.stroke(); }
+  const grain = texture(gc, M);
+  /** The waved metal; `paint` draws where it is, white on black, in the head's units, and the rest is cut away. `under`: the
+   *  outline of what stands over it, whose shade is painted round it (the room's lamps are too broad to throw one). */
+  const waved = (name, paint, under) => {
+    const m = metal(0xc9cbcf, 0.4, name); m.map = grain;
+    if (under) { const { c, x } = canvas(2048, HALF); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(gc, 0, 0); x.restore(); x.lineJoin = 'round'; for (let w = 0.9; w > 0.05; w -= 0.05) { x.strokeStyle = 'rgba(0,0,0,0.055)'; x.lineWidth = w; x.beginPath(); under.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.stroke(); } m.map = texture(c, M); }
+    if (paint) { const { c, x } = canvas(2048, HALF); x.fillStyle = '#000'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF); paint(x); m.alphaMap = texture(c, M, false); m.alphaTest = 0.5; }
+    return m;
+  };
+  const fill = (x, pts, color) => { x.fillStyle = color; x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.fill(); };
+
+  // outlines, all anticlockwise
+  const round = ([x, y], r, n = 40) => Array.from({ length: n }, (_, i) => [x + r * Math.cos(TAU * i / n), y + r * Math.sin(TAU * i / n)]);
+  const slot = ([x0, y0], [x1, y1], r) => { const a = Math.atan2(y1 - y0, x1 - x0); return Array.from({ length: 40 }, (_, i) => { const t = a - Math.PI / 2 + (i % 20) / 19 * Math.PI + (i < 20 ? 0 : Math.PI), [x, y] = i < 20 ? [x1, y1] : [x0, y0]; return [x + r * Math.cos(t), y + r * Math.sin(t)]; }); };
+  const area = (p) => p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y; }, 0);
+  const loop = (list) => { const n = list.length, out = list.flatMap((b, i) => { const a = list[(i + n - 1) % n], c = list[(i + 1) % n], d = list[(i + 2) % n]; return Array.from({ length: 8 }, (_, k) => { const t = k / 8; return [0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3)); }); }); return area(out) < 0 ? out.reverse() : out; };
+  const within = ([x, y], p) => { let hit = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) hit = !hit; return hit; };
+  /** The cut edge along an outline: a bright chamfer `wide` across, then the wall from z1 down to z0. A negative `wide` puts the
+   *  chamfer inside the outline (a plate's own rim); `skip` leaves out the points it is true for. */
+  const cutEdge = (pts, z0, z1, wide, name, into = face, skip = null) => {
+    const n = pts.length, P = [], I = [], out = pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] + (b[1] - a[1]) / l * wide, p[1] - (b[0] - a[0]) / l * wide]; });
+    const rows = [[out, z1 + 0.004], [pts, z1 - Math.abs(wide) * 0.7], [pts, z1 - Math.abs(wide) * 0.7], [pts, z0]];
+    for (const [q, z] of rows) for (const p of q) P.push(p[0], p[1], z);
+    for (const r of [0, 2]) for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (skip && (skip(pts[i]) || skip(pts[j]))) continue; const a = r * n + i, b = r * n + j; I.push(a, a + n, b, b, a + n, b + n); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals();
+    const o = new THREE.Mesh(g, inside); o.name = name; o.receiveShadow = true; into.add(o);
+  };
+  /** Geneva waves "en arabesque": `n` blades out from the centre, each lying a little over the next and dropping to it in one
+   *  sharp step, all bending the same way as they go out. */
+  const waves = (r0, r1, a0, a1, n, z, turn = 0.34) => {
+    const P = [], N = [], U = [], rows = 16, cols = 5, whole = a1 - a0 > 6, w = (a1 - a0) / n, bend = (r) => -turn * (r / R1) ** 1.5;
     const v = (i, c, j) => {
-      const r = r0 + (r1 - r0) * j / rows, th = a0 + (i + c / cols) * w, a = Math.min(a1, Math.max(a0, th)) + (a1 - a0 > 6 ? bend(r) : bend(r) * Math.sin(Math.PI * Math.min(1, Math.max(0, (th - a0) / (a1 - a0)))) ** 0.5);
-      const lean = 0.17 * (c / cols * 2 - 1) - 0.04, l = Math.hypot(lean, 1);
+      const r = r0 + (r1 - r0) * j / rows, th = a0 + (i + c / cols) * w, a = th + (whole ? bend(r) : bend(r) * Math.sin(Math.PI * Math.min(1, Math.max(0, (th - a0) / (a1 - a0)))) ** 0.6);
+      const lean = 0.2 * (c / cols) ** 1.6 - 0.06, l = Math.hypot(lean, 1);
       return [[r * Math.cos(a), r * Math.sin(a), z], [-Math.sin(a) * lean / l, Math.cos(a) * lean / l, 1 / l]];
     };
-    for (let i = 0; i < n; i++) for (let c = 0; c < cols; c++) for (let j = 0; j < rows; j++) for (const q of [[c, j], [c, j + 1], [c + 1, j], [c + 1, j], [c, j + 1], [c + 1, j + 1]]) { const [p, m] = v(i, ...q); P.push(...p); N.push(...m); }
+    for (let i = 0; i < n; i++) for (let c = 0; c < cols; c++) for (let j = 0; j < rows; j++) for (const q of [[c, j], [c, j + 1], [c + 1, j], [c + 1, j], [c, j + 1], [c + 1, j + 1]]) { const [p, m] = v(i, ...q); P.push(...p); N.push(...m); U.push(0.5 + p[0] / (2 * HALF), 0.5 + p[1] / (2 * HALF)); }
     // wound to face +Z
-    for (let i = 0; i < P.length; i += 9) { const s = (P[i + 3] - P[i]) * (P[i + 7] - P[i + 1]) - (P[i + 4] - P[i + 1]) * (P[i + 6] - P[i]); if (s < 0) for (const A of [P, N]) for (let k = 0; k < 3; k++) [A[i + 3 + k], A[i + 6 + k]] = [A[i + 6 + k], A[i + 3 + k]]; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); return g;
+    for (let i = 0, t = 0; i < P.length; i += 9, t += 6) { const s = (P[i + 3] - P[i]) * (P[i + 7] - P[i + 1]) - (P[i + 4] - P[i + 1]) * (P[i + 6] - P[i]); if (s < 0) { for (const A of [P, N]) for (let k = 0; k < 3; k++) [A[i + 3 + k], A[i + 6 + k]] = [A[i + 6 + k], A[i + 3 + k]]; for (let k = 0; k < 2; k++) [U[t + 2 + k], U[t + 4 + k]] = [U[t + 4 + k], U[t + 2 + k]]; } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); return g;
   };
-  const edge = (r, z0, z1, m = M.polished, into = face) => { const o = new THREE.Mesh(lathe([[[r + 0.03, z0], [r, z1 - 0.05], [r - 0.07, z1 + 0.002]]], { segs: 128 }), m); o.name = 'movement edge'; into.add(o); };
-  add(waves(real(3), R1, 0, TAU, 62, PLATE), satin, 'movement plate waves'); edge(R1, 0.96, PLATE);
-  add(waves(real(3), R2, 0.02, TAU + 0.02, 56, BRIDGE), satin, 'movement bridge waves'); edge(R2, PLATE, BRIDGE);
-  // the bridge's two ears, each with a dark slotted screw
-  const disc = (p, r, z, m, name, sx = 1, turn = 0) => add(new THREE.CircleGeometry(r, 36).scale(sx, 1, 1).rotateZ(turn).translate(p[0], p[1], z), m, name);
+
+  // what is cut through the plates [R]. The first two reach past the rim on the picture, which looks at it aslant, and are drawn in a little
+  const HOLES = {
+    window: loop([[-11.7, 6.65], [-11.45, 6.55], [-11.0, 5.15], [-11.15, 4.9], [-12.4, 4.9], [-12.5, 5.12]].map(p => p.map(real))),
+    foot: slot([real(-12.0), real(-0.9)], [real(-9.9), real(-1.3)], real(0.72)),
+    arch: slot(at(537, 184), at(594, 194), real(0.66)),
+    one: round(at(212, 877), real(0.64)), two: round(at(207, 955), real(0.47)),
+    small: round([real(-3.25), real(11.4)], real(0.3), 28), tube: round(at(623, 255), real(0.44)), pin: round(at(751, 250), real(0.34), 28), cup: round(at(922, 357), real(0.42)), cup2: round(at(1185, 425), real(0.42)),
+    notch: round(at(510, 482), real(0.74)), moon: round(at(930, 468), real(0.66)), jewelled: round(at(316, 962), real(1.12)),
+    side: round(at(1195, 790), real(1.0)), side2: round(at(1400, 780), real(0.85)),
+  };
+  const holes = Object.values(HOLES), cut = (x) => { for (const h of holes) fill(x, h, '#000'); }, open = (p) => holes.some(h => within(p, h));
+  // the bridge's outline: round, with an ear about each of its two screws
+  const EARS = [at(598, 392), at(1108, 570)], raw = (a) => Math.max(R2, ...EARS.map(([x, y]) => { const s = Math.cos(a) * y - Math.sin(a) * x, d = Math.cos(a) * x + Math.sin(a) * y, k = real(1.5) ** 2 - s * s; return k > 0 && d > 0 ? d + Math.sqrt(k) : 0; }));
+  const bridge = Array.from({ length: 360 }, (_, i) => { const a = i * DEG; let r = 0; for (let k = -3; k <= 3; k++) r += raw(a + k * 0.9 * DEG) / 7; return [r * Math.cos(a), r * Math.sin(a)]; });
+
+  // the ring that holds the movement, dark steel with two hollows at the top, and the depth under the plates
+  add(new THREE.RingGeometry(R1 - 0.15, B.glassR + 0.2, 120).translate(0, 0, 0.95), metal(0x6a6d72, 0.5, 'movement holder'), 'movement holder');
+  for (const [a, b] of [[88, 118], [28, 72]]) add(new THREE.RingGeometry(R1 + 0.12, B.glassR + 0.1, 40, 1, a * DEG, (b - a) * DEG).translate(0, 0, 0.956), well, 'movement holder hollow');
+  add(new THREE.CircleGeometry(R1, 96).translate(0, 0, FLOOR), well, 'movement ground');
+  add(waves(real(3), R1, 0, TAU, 46, PLATE), waved('movement plate', (x) => { fill(x, round([0, 0], HALF, 90), '#fff'); cut(x); }, bridge), 'movement plate waves', true);
+  add(waves(real(2.5), real(10.4), 0.05, TAU + 0.05, 44, BRIDGE), waved('movement bridge', (x) => { fill(x, bridge, '#fff'); cut(x); }, round([0, 0], real(3.75), 90)), 'movement bridge waves', true);
+  cutEdge(round([0, 0], R1, 160), 0.96, PLATE, -0.07, 'movement plate edge'); cutEdge(bridge, PLATE - 0.02, BRIDGE, -0.17, 'movement bridge edge', face, open);
+  for (const h of holes) cutEdge(h, 0.75, PLATE, 0.06, 'movement opening');
+
+  // what is seen inside the openings: the tops of wheels, levers and posts, not a working train
+  const post = (p, r, z, m = M.polished) => add(lathe([[[r, FLOOR], [r, z - 0.04], [r - 0.04, z]], [[r - 0.04, z], [0, z]]], { segs: 28 }).translate(p[0], p[1], 0), m, 'movement post');
+  const slab = (pts, z, t, m, name) => add(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: t - 0.04, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelOffset: -0.02, bevelSegments: 1 }).translate(0, 0, z - t + 0.02), m, name);
+  const wheel = (p, r, teeth, z, m = brass) => slab(Array.from({ length: teeth * 4 }, (_, i) => { const a = TAU * (i + (i % 4 === 1 ? 0.25 : i % 4 === 2 ? -0.25 : 0)) / (teeth * 4), q = i % 4 === 1 || i % 4 === 2 ? r : r - 0.17; return [p[0] + q * Math.cos(a), p[1] + q * Math.sin(a)]; }), z, 0.18, m, 'movement wheel');
+  const near = ([x, y], dx, dy) => [x + real(dx), y + real(dy)];
+  wheel(near(at(567, 190), 0.6, -1.9), real(2.2), 44, 0.62); slab(slot(at(500, 172), at(572, 198), real(0.27)), 0.98, 0.2, steel, 'movement lever'); post(at(582, 195), real(0.33), 1.16);
+  wheel(near(at(212, 877), -0.9, -0.9), real(1.35), 30, 0.5); wheel([real(-11.7), real(5.2)], real(0.78), 18, 0.6); slab(slot([real(-12.0), real(4.9)], [real(-11.55), real(6.2)], real(0.16)), 0.95, 0.18, steel, 'movement lever');
+  post(at(623, 255), real(0.3), 1.12); add(new THREE.CircleGeometry(real(0.15), 20).translate(...at(623, 255), 1.125), well, 'movement post hole'); post(at(751, 250), real(0.15), 1.1);
+  for (const [p, r] of [[at(922, 357), 0.42], [at(1185, 425), 0.42], [at(930, 468), 0.66], [at(1195, 790), 1.0]]) post(p, real(r - 0.02), 0.94, steel);
+  post(at(1185, 432), real(0.16), 1.12); post(at(912, 474), real(0.2), 1.2); post(at(482, 482), real(0.2), 1.14); slab(slot(at(478, 480), at(530, 500), real(0.24)), 0.9, 0.2, steel, 'movement lever');
+  post([real(-12.0), real(-0.85)], real(0.4), 1.1, brass); post([real(-12.0), real(-0.85)], real(0.2), 1.16); slab(slot([real(-10.9), real(-0.9)], [real(-9.6), real(-1.5)], real(0.2)), 0.8, 0.2, steel, 'movement lever');
+  for (const [p, r] of [[at(1195, 790), 0.62], [at(930, 468), 0.4]]) add(new THREE.RingGeometry(real(r - 0.09), real(r), 40).translate(p[0], p[1], 0.945), well, 'movement cup ring');
+  post(at(332, 985), real(0.78), PLATE - 0.14, steel);
+
+  const disc = (p, r, z, m, name) => add(new THREE.CircleGeometry(r, 36).translate(p[0], p[1], z), m, name);
   const ringAt = (p, r, z) => add(lathe([[[r + 0.1, z - 0.02], [r + 0.03, z + 0.05], [r, z - 0.03]]], { segs: 32 }).translate(p[0], p[1], 0), M.polished, 'movement countersink');
   const slotted = (p, r, z, m, deg) => { ringAt(p, r + 0.08, z); disc(p, r + 0.08, z + 0.004, well, 'movement countersink floor'); const s = screw(p, r, z - 0.05, z + 0.05, deg); add(s.head, m, 'movement screw'); add(s.slot, FIN.shadow, 'movement screw slot'); };
-  for (const [p, deg] of [[at(697, 405), -20], [at(1000, 600), 35]]) { add(new THREE.CylinderGeometry(real(1.35), real(1.42), 0.22, 40).rotateX(Math.PI / 2).translate(p[0], p[1], BRIDGE - 0.1), M.polished, 'movement bridge ear'); slotted(p, real(0.85), BRIDGE + 0.012, dark, deg); }
-  slotted(at(1125, 592), real(0.95), PLATE, dark, 50); slotted(at(415, 400), real(0.95), PLATE, M.polished, -35);
-  for (const [x, y, r] of [[730, 325, 0.38], [815, 340, 0.27], [912, 435, 0.36], [1070, 520, 0.36], [632, 268, 0.28]]) slotted(at(x, y), real(r), PLATE, M.polished, x);
-  for (const [x, y, r, sx, deg] of [[372, 665, 0.55, 1, 0], [355, 717, 0.38, 1, 0], [705, 270, 0.65, 1.75, 0], [310, 465, 0.9, 0.6, 20]]) { disc(at(x, y), real(r + 0.08), PLATE + 0.003, M.polished, 'movement opening rim', sx, deg * DEG); disc(at(x, y), real(r), PLATE + 0.006, well, 'movement opening', sx, deg * DEG); }
+  slotted(EARS[0], real(0.95), BRIDGE + 0.008, dark, 10); slotted(EARS[1], real(0.85), BRIDGE + 0.008, dark, 0);
+  slotted(at(1290, 515), real(1.0), PLATE, dark, 88); slotted(at(187, 472), real(0.95), PLATE, M.polished, -20); slotted(at(1400, 780), real(0.7), 0.95, dark, 15);
   const gem = (p, z, into = face) => { const j = jewel(p, real(0.5), z, { chaton: 0.07 }); for (const [g, m] of [[j.stone, ruby], [j.pivot, M.polished], [j.chaton, M.polished]]) if (g) { const o = new THREE.Mesh(g, m); o.name = 'movement ruby'; into.add(o); } };
-  gem(at(400, 565), PLATE + 0.05); gem(at(432, 752), PLATE + 0.05); gem(at(773, 550), BRIDGE + 0.05); gem(at(863, 645), BRIDGE + 0.05);
+  gem(at(218, 718), PLATE + 0.05); gem(at(332, 985), PLATE - 0.09); gem(at(763, 570), BRIDGE + 0.05); gem(at(925, 678), BRIDGE + 0.05);
 
   // red words on the plate, their tops to the centre [R]
   const words = (half, z, paint, name, into) => {
@@ -136,26 +204,40 @@ export function buildBack({ M, frozen, report }) {
   };
   words(R1, PLATE + 0.008, (x) => { for (const [s, deg] of [['BARREL ONE', -27], ['BARREL TWO', 46]]) arcLetters(x, s, real(12.7), deg, real(0.72), { weight: 400, fit: real(6), inward: true }); }, 'movement red print', face);
 
-  // the rotor, half a disc that hangs: waves outside and inside a plain band with the red words, three openings, the hub
+  // the rotor, a little less than half a disc, which hangs: waves outside and inside a plain band with the red words; about the
+  // hub a whole disc; and under the hub a hollow a step lower, opened right through in three places [R]
   const rotor = new THREE.Group(); rotor.name = 'rotor'; face.add(rotor);
-  const Z = 1.86, RR = real(13.4), BI = real(8.75), BO = real(10.75), A0 = -Math.PI - 0.1, A1 = 0.1;
+  const Z = 2.05, STEP_Z = 1.86, UNDER = 1.72, RR = real(13.4), BI = real(8.75), BO = real(10.75), RC = real(3.75), A0 = -Math.PI + 0.09, A1 = -0.09;
   const put = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = true; o.receiveShadow = true; rotor.add(o); return o; };
-  put(waves(real(2.9), BI, A0, A1, 30, Z), satin, 'rotor waves'); put(waves(BO, RR, A0, A1, 30, Z), satin, 'rotor waves');
-  const plain = new THREE.MeshPhysicalMaterial({ color: 0xd6d8db, metalness: 1, roughness: 0.48 }); plain.name = 'rotor band';
+  const hollow = loop([[485, 1172], [530, 1152], [600, 1085], [680, 1040], [790, 1050], [900, 1030], [975, 975], [1040, 930], [1130, 935], [1205, 925], [1232, 965], [1190, 1012], [1090, 1026], [1035, 1100], [925, 1180], [850, 1196], [740, 1180], [645, 1150], [585, 1190], [530, 1207], [492, 1197]].map(q => at(...q)));
+  const THROUGH = [[[1080, 1012], [1110, 962], [1160, 938], [1208, 934], [1224, 965], [1186, 1004], [1130, 1012]], [[928, 1172], [940, 1118], [985, 1094], [1030, 1088], [1020, 1108], [980, 1140]], [[494, 1174], [522, 1160], [576, 1186], [534, 1200], [500, 1194]]].map(l => loop(l.map(q => at(...q))));
+  put(waves(real(2.9), BI, A0, A1, 24, Z, 0.24), waved('rotor', (x) => { fill(x, round([0, 0], HALF, 90), '#fff'); fill(x, hollow, '#000'); }), 'rotor waves');
+  const waveM = waved('rotor waves'); put(waves(BO, RR, A0, A1, 24, Z, 0.24), waveM, 'rotor waves');
+  put(waves(real(2.9), RC, 0, TAU, 44, Z + 0.012, 0.24), waveM, 'rotor centre'); cutEdge(round([0, 0], RC, 90), UNDER, Z + 0.012, -0.1, 'rotor centre edge', rotor);
+  put(waves(real(2.9), BI, A0, A1, 24, STEP_Z, 0.24), waved('rotor hollow', (x) => { fill(x, hollow, '#fff'); for (const h of THROUGH) fill(x, h, '#000'); }, hollow), 'rotor hollow');
+  cutEdge(hollow, STEP_Z - 0.02, Z, 0.12, 'rotor hollow edge', rotor);
+  for (const h of THROUGH) { cutEdge(h, 1.55, STEP_Z, 0.04, 'rotor opening', rotor); put(new THREE.ShapeGeometry(new THREE.Shape(h.map(q => new THREE.Vector2(...q)))).translate(0, 0, 1.56), well, 'rotor opening floor').castShadow = false; }
+  { // a wheel's teeth show in the middle opening
+    const p = at(985, 1150), teeth = Array.from({ length: 64 }, (_, i) => { const a = TAU * i / 64, r = real(i % 4 < 2 ? 0.98 : 0.82); return [p[0] + r * Math.cos(a), p[1] + r * Math.sin(a)]; }).filter(q => within(q, THROUGH[1]));
+    if (teeth.length > 2) put(new THREE.ShapeGeometry(new THREE.Shape([p, ...teeth].filter((q, i) => i || within(q, THROUGH[1])).map(q => new THREE.Vector2(...q)))).translate(0, 0, 1.6), brass, 'rotor opening wheel').castShadow = false;
+  }
+  const plain = metal(0xc6c8cb, 0.5, 'rotor band');
   put(new THREE.RingGeometry(BI, BO, 96, 1, A0, A1 - A0).translate(0, 0, Z + 0.004), plain, 'rotor band');
-  const rim = lathe([[[RR, 1.6], [RR + 0.02, Z - 0.05], [RR - 0.05, Z]]], { segs: 96, phi0: A0, phiLen: A1 - A0 }), rimM = M.polished.clone(); rimM.side = THREE.DoubleSide; rimM.name = 'rotor edge'; put(rim, rimM, 'rotor edge');
-  for (const s of [0, 1]) { const a = s ? A1 : A0, q = [[real(2.9), 1.6], [RR, 1.6], [RR, Z], [real(2.9), Z]].map(([r, z]) => [r * Math.cos(a), r * Math.sin(a), z]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([q[0], q[1], q[2], q[0], q[2], q[3]].flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2)); g.computeVertexNormals(); put(g, rimM, 'rotor edge'); }
-  for (const [x, y, r, sx, deg] of [[965, 868, 0.85, 1.9, 8], [838, 945, 0.62, 1.6, 22], [540, 912, 0.55, 1.5, -12]]) { const p = at(x, y); for (const [k, z, m] of [[r + 0.09, 0.006, M.polished], [r, 0.009, well]]) put(new THREE.CircleGeometry(real(k), 40).scale(sx, 1, 1).rotateZ(deg * DEG).translate(p[0], p[1], Z + z), m, 'rotor opening').castShadow = false; }
-  gem(at(862, 885), Z + 0.06, rotor);
+  const rim = lathe([[[RR, UNDER], [RR + 0.02, Z - 0.05], [RR - 0.05, Z]]], { segs: 96, phi0: A0, phiLen: A1 - A0 }); put(rim, inside, 'rotor edge');
+  for (const a of [A0, A1]) { const q = [[real(2.9), UNDER], [RR, UNDER], [RR, Z], [real(2.9), Z]].map(([r, z]) => [r * Math.cos(a), r * Math.sin(a), z]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([q[0], q[1], q[2], q[0], q[2], q[3]].flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2)); g.computeVertexNormals(); put(g, inside, 'rotor edge'); }
+  gem(at(1008, 1027), STEP_Z + 0.08, rotor);
   words(RR, Z + 0.012, (x) => {
     arcLetters(x, 'OMEGA MASTER CO-AXIAL 9900', real(9.72), 170, real(1.12), { weight: 500, fit: real(24.2), inward: true });
     onCircle(x, real(9.72), 254, () => { omegaPath(x, real(1.2)); x.fill(); }, true);
   }, 'rotor print', rotor);
-  // the hub: the ball bearing's polished ring, a satin cap with three screws and a dark centre
-  put(lathe([[[real(3), Z - 0.1], [real(2.95), Z + 0.1], [real(2.7), Z + 0.14], [real(2.5), Z + 0.04], [real(2.3), Z + 0.04], [real(2.2), Z + 0.12], [real(2.05), Z + 0.13]]], { segs: 96 }), M.polished, 'rotor hub ring');
-  put(waves(0.02, real(2.06), 0.02, TAU + 0.02, 40, Z + 0.13), satin, 'rotor hub cap');
-  for (const deg of [92, 212, 332]) { const p = [real(1.1) * Math.cos(deg * DEG), real(1.1) * Math.sin(deg * DEG)], s = screw(p, real(0.27), Z + 0.12, Z + 0.17, deg); put(s.head, M.polished, 'rotor hub screw'); put(s.slot, FIN.shadow, 'rotor hub screw slot'); }
-  put(new THREE.CircleGeometry(real(0.36), 28).translate(0, 0, Z + 0.135), well, 'rotor hub centre');
+  // the hub: the ball race between two polished rings, then a satin cap with three screws and a dark centre
+  put(lathe([[[real(3), Z - 0.1], [real(2.95), Z + 0.1], [real(2.8), Z + 0.13], [real(2.62), Z + 0.12], [real(2.56), Z - 0.1]]], { segs: 96 }), M.polished, 'rotor hub ring');
+  put(new THREE.RingGeometry(real(2.05), real(2.6), 72).translate(0, 0, Z - 0.02), well, 'rotor ball race');
+  for (let i = 0; i < 7; i++) { const a = TAU * (i + 0.3) / 7; put(new THREE.SphereGeometry(real(0.17), 14, 10).translate(real(2.36) * Math.cos(a), real(2.36) * Math.sin(a), Z), M.polished, 'rotor ball'); }
+  put(lathe([[[real(2.2), Z - 0.05], [real(2.18), Z + 0.1], [real(2.05), Z + 0.13]]], { segs: 96 }), M.polished, 'rotor hub cap edge');
+  put(waves(0.02, real(2.06), 0.02, TAU + 0.02, 40, Z + 0.13, 0), waveM, 'rotor hub cap');
+  for (const deg of [92, 212, 332]) { const p = [real(1.25) * Math.cos(deg * DEG), real(1.25) * Math.sin(deg * DEG)], s = screw(p, real(0.27), Z + 0.12, Z + 0.17, deg); put(s.head, M.polished, 'rotor hub screw'); put(s.slot, FIN.shadow, 'rotor hub screw slot'); }
+  put(new THREE.CircleGeometry(real(0.4), 28).translate(0, 0, Z + 0.135), well, 'rotor hub centre');
 
   // --- the sapphire, domed, and 007 FIRST LIGHT under it in black metallization, level across the watch [R]
   const R = B.glassR, rimZ = B.bevelH + 0.02, top = -D.backZ, n = 24;

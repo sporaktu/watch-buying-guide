@@ -139,9 +139,9 @@ function mirrored(g, sx, sy) {
 
 // ---------------------------------------------------------------- the lug, as functions
 
-const SLANT = (D.lugTipY - TIP) / (flankX(TIP) - INNER);              // the tip's slant in plan, y gained for x lost
+const SLANT = (D.lugDrawnY - TIP) / (flankX(TIP) - INNER);              // the tip's slant in plan, y gained for x lost
 const SQ = Math.hypot(1, SLANT), QX = SLANT / SQ, QY = 1 / SQ;        // q: distance along the lug, square to that slant
-const Q_TIP = QX * INNER + QY * D.lugTipY, Q_STRIP = Q_TIP - STRIP;
+const Q_TIP = QX * INNER + QY * D.lugDrawnY, Q_STRIP = Q_TIP - STRIP;
 
 /** Height of the flank's top edge. NOT IN DIMS beyond where it starts and ends: the mean of the side view and the macro. */
 const flankTop = curve([[11, TOP], [12.3, 5.57], [14.1, 5.32], [16.3, 4.98], [17.8, 4.64], [19.3, 4.17], [20.7, 3.42], [21.5, 2.76], [22.2, 1.9], [22.75, 0.9], [23.08, -0.25], [23.22, -1.1], [TIP, D.lugTipZ]]);
@@ -588,16 +588,27 @@ export function buildCase({ M, F, report }) {
   // and is raised by as much as the middle of the flank rose.
   const deeper = (g) => g.applyMatrix4(new THREE.Matrix4().makeScale(1, 1, LIFT));
   const rise = (g) => g.translate(0, 0, D.crownZ * (LIFT - 1));
+  // The 42 mm pattern's lugs, scaled, end short of Omega's 52.80 [M]: beyond lugStretchY they are drawn out along y, by nothing
+  // there and by the whole difference at the tip, whose shape is kept.
+  const drawnOut = (g) => {
+    const p = g.attributes.position, n = g.attributes.normal, more = D.lugTipY - D.lugDrawnY, span = D.lugDrawnY - D.lugStretchY;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), t = Math.min(1, (Math.abs(y) - D.lugStretchY) / span); if (t <= 0) continue;
+      p.setY(i, y + Math.sign(y) * more * t * t * (3 - 2 * t));
+      const ny = n.getY(i) / (1 + more * 6 * t * (1 - t) / span), l = Math.hypot(n.getX(i), ny, n.getZ(i)); n.setXYZ(i, n.getX(i) / l, ny / l, n.getZ(i) / l);
+    }
+    return g;
+  };
 
   const crownSide = solid(quarter(true)), plainSide = solid(quarter(false));
-  add(deeper(underRing(merge([crownSide, mirrored(crownSide, 1, -1), mirrored(plainSide, -1, 1), mirrored(plainSide, -1, -1), ...round()]))), M.brushedAO, 'case body');
+  add(deeper(drawnOut(underRing(merge([crownSide, mirrored(crownSide, 1, -1), mirrored(plainSide, -1, 1), mirrored(plainSide, -1, -1), ...round()])))), M.brushedAO, 'case body');
   add(rise(setOut(crownGeo(), [1, 0, 0])), M.polishedAO, 'crown');
   const v = [-Math.cos(D.valveDeg * DEG), Math.sin(D.valveDeg * DEG), 0];
   add(rise(setOut(valveGeo(), v)), M.polishedAO, 'helium valve');
 
   // engraved lines: the same brushed metal, darkened, so they keep their strength in any light. One mesh for all three.
   const he = rise(setOut(ribbons(HE, (a, b) => ({ p: [a, b, D.valveD2 + 0.02], n: [0, 0, 1], uv: [a, b] })), v));
-  add(merge([deeper(merge(lugEngravings())), he]), M.brushedAO, 'case engravings', false);
+  add(merge([deeper(drawnOut(merge(lugEngravings()))), he]), M.brushedAO, 'case engravings', false);
 
   // The pushers, at 2 and 4 o'clock: each a group about its own axis, its cap the part that goes in.
   const pushers = {};
