@@ -13,5 +13,15 @@ export const FACES = {
   // a fan of guilloché rays from the middle; light and shade: the brightest and the darkest sector, ground: the median [R] WGTA0211-2, WGTA0303-2
   gold: { print: 'rays', finish: 'gold', ground: 0xa88965, light: 0xd2c0a0, shade: 0x7a593a, ink: 0x31221d, hands: 'gold', pattern: 'rays' },
   gray: { print: 'rays', finish: 'gray', ground: 0x6f6f6f, light: 0xb2b2b2, shade: 0x383838, ink: 0xe0e0e0, hands: 'rhodium', pattern: 'rays' },
+  // first tones, to be matched with their own prints
+  'flinque-date': { print: 'roman', ground: 0xcfcfcf, ink: 0x141210, hands: 'blue', pattern: 'flinque' },   // [R] WSTA0053-1
+  stamped: { print: 'roman', ground: 0xe2dcd0, ink: 0x141210, hands: 'blue', pattern: 'stamped' },          // [R] WGTA0346-1
+  brushed: { print: 'raised', ground: 0xe2e2e1, ink: 0x1a1817, hands: 'blue' },                             // [R] WSTA0105-1
+  'brushed-date': { print: 'raised', ground: 0xe2e2e1, ink: 0x1a1817, hands: 'blue' },                      // [R] WSTA0067-1
+  sunray: { print: 'raised', ground: 0xe6e5e3, ink: 0x1a1817, hands: 'blue', pattern: 'sunray' },           // [R] WSTA0129-1
+  satin: { print: 'roman', ground: 0xe6e6e5, ink: 0x141210, hands: 'blue' },                                // [R] WSTA0083-1
+  'sunray-print': { print: 'roman', ground: 0xdedede, ink: 0x141210, hands: 'blue', pattern: 'sunray' },    // [R] WSTA0116-1
+  eggshell: { print: 'roman', ground: 0xded9ce, ink: 0x3a302a, hands: 'rhodium' },                          // [R] WGTA0296-1
+  deco: { print: 'deco', ground: 0x500410, ink: 0xe0d8d6, hands: 'rhodium' },                               // [R] WGTA0371-1
 };
 export const faceOf = (id) => { const f = FACES[id]; if (!f) throw new Error(`no face ${id}`); return f; };
