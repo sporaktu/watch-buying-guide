@@ -2,7 +2,8 @@
 // drawing only, no three.js: node loads this too. Millimetres from the hands' middle, x to 3 o'clock, y to 12.
 // [R] Traced, not a font: every edge is a straight line fitted to the maker's macro pictures (82.4 and 93.6 px a mm) and, left of x -6.5,
 // to his front pictures (22.8 and 24.9), first flattened on the minute track; the points scatter 0.001 to 0.004 mm about their lines.
-//   large WSTA0106   solarLarge WSTA0138   small WSTA0107   solarSmall WSTA0137: four different prints, none a scaled copy of another.
+//   large WSTA0106   solarLarge WSTA0138   small WSTA0107   solarSmall WSTA0137   louisLarge WGTA0343   louisSmall WGTA0358
+//   woundLarge WGTA0062   woundSmall WGTA0061 (60 to 80 px a mm): eight different prints, none a scaled copy of another.
 //
 // Every numeral stands between two lines, the inner one at its foot: the numerals over 12 and under 6 between two level lines, those at the
 // sides between two upright ones. Along a line a place is one number, u (x, or y at the sides).
@@ -15,6 +16,7 @@
 //            the thin stroke there, [x, y, x, y, width]
 //   track    the two frames' half sizes (outer x, y, inner x, y), the widths of frame, minute and hour marks. The marks point at the
 //            middle, one every 6 degrees; tall: the maker's camera stood a little low, so heights came out that much short, and with them the rays
+//   foot     how thick a serif is, where not 0.083
 //   name, swiss   [left, right, base line, cap height] and for swiss the stroke; slab: with little feet
 //   open     the dial's opening the print was made for (openX, openY)
 export const SETS = {
@@ -118,20 +120,123 @@ export const SETS = {
     sign: { cap: 0.2, wide: 0.86, bolder: 0, from: [-6.885, 5.113], to: [-5.474, 3.017], at: [-0.008, 0.279, 0.576, 0.842, 1.911, 2.164, 2.524], stubs: [[-7.15, 5.51, -7.06, 5.36, 0.09], [-5.15, 2.52, -5.29, 2.75, 0.1]] },
     track: [4.592, 5.887, 4.005, 5.269, 0.039, 0.085, 0.365, 1.008], name: [-2.58, 2.65, 3.191, 0.582], swiss: [-1.88, 1.95, -9, 0.31, 0.05], slab: true, open: [7.6, 9],
   },
+  louisLarge: {
+    lines: { top: [7.029, 9.56], bot: [-7.024, -9.523], left: [-5.764, -8.214], right: [5.764, 8.197] },
+    strokes: {
+      XII: { on: 'top', thick: [[-0.35, 0.37, -1.61, -0.91], [0.65, 1.28, 0.65, 1.28], [1.64, 2.27, 1.64, 2.27]], thin: [[-1.58, 0.32, 0.1]] },
+      I: { on: 'top', thick: [[4.08, 4.81, 5.53, 6.26]], thin: [] },
+      II: { on: 'right', thick: [[3.07, 3.81, 4.46, 5.2], [4.21, 4.94, 5.61, 6.34]], thin: [] },
+      III: { on: 'right', thick: [[-1.31, -0.68, -1.31, -0.68], [-0.34, 0.3, -0.33, 0.3], [0.64, 1.28, 0.65, 1.28]], thin: [] },
+      IIII: { on: 'right', thick: [[-6.38, -5.64, -7.76, -7.03], [-5.3, -4.56, -6.67, -5.94], [-4.21, -3.48, -5.58, -4.85], [-3.13, -2.4, -4.49, -3.77]], thin: [] },
+      V: { on: 'bot', thick: [[3.44, 4.21, 5.87, 6.76]], thin: [[4.18, 4.37, 0.1]], V: true },
+      VI: { on: 'bot', thick: [[-0.9, -0.26, -0.89, -0.26], [0.37, 0.98, 1.24, 1.91]], thin: [[0.95, 0.02, 0.1]], V: true },
+      VII: { on: 'bot', thick: [[-5.1, -4.37, -6.55, -5.83], [-3.96, -3.24, -5.41, -4.68], [-2.74, -2.16, -2.78, -2.16]], thin: [[-2.18, -4.11, 0.11, 0, 0.4]], V: true },
+      VIII: { on: 'left', thick: [[-5.22, -4.48, -6.57, -5.84], [-4.13, -3.4, -5.48, -4.75], [-3.04, -2.31, -4.39, -3.66], [-6.45, -5.71, -8.87, -7.99]], thin: [[-6.44, -6.9, 0.1]], V: true },
+      IX: { on: 'left', thick: [[-1.37, -0.74, -1.33, -0.7], [0.78, 1.5, -0.41, 0.29]], thin: [[-0.42, 1.51, 0.1]] },
+      X: { on: 'left', thick: [[4.58, 5.22, 4.45, 5.07]], thin: [[3.02, 6.65, 0.1]] },
+      XI: { on: 'top', thick: [[-4.62, -3.69, -7.21, -6.3], [-3.35, -2.61, -4.82, -4.09]], thin: [[-5.78, -5.07, 0.09]] },
+    },
+    serifs: {
+      top: [[[-6.02, -5.57], [-4.88, -2.39], [-1.79, -1.31], [-0.57, 2.48], [3.86, 4.99]], [[-7.42, -6], [-5.3, -3.85], [-1.84, -0.7], [0.05, 2.48], [5.29, 6.47]]],
+      right: [[[-6.61, -2.17], [-1.51, 1.48], [2.85, 5.18]], [[-7.97, -3.55], [-1.5, 1.47], [4.23, 6.57]]],
+      bot: [[[-5.32, -3.01], [-1.1, -0.07]], [[-6.76, -4.28], [-2.99, -1.96], [-1.09, 0.24], [1.03, 2.14], [4.16, 4.59], [5.57, 6.99]]],
+      left: [[[-5.43, -2.09], [-1.56, -0.17], [0.59, 1.74], [2.83, 3.4], [4.39, 5.43]], [[-9.14, -7.73], [-7.1, -3.44], [-1.51, 0.51], [1.27, 1.71], [4.27, 5.25], [6.26, 6.86]]],
+    },
+    sign: { cap: 0.222, wide: 0.86, bolder: 0.03, from: [-4.055, -9.416], to: [-3.076, -8.256], at: [-0.013, 0.263, 0.556, 0.828, 1.04, 1.252, 1.529] },
+    track: [4.95, 6.243, 4.303, 5.595, 0.058, 0.089, 0.433, 1.007], name: [-3.178, 3.035, 3.596, 0.695], swiss: [-1.627, 2.397, -10.275, 0.352, 0.071], foot: 0.08, open: [9.1, 10.75],
+  },
+  louisSmall: {
+    lines: { top: [6.273, 8.285], bot: [-6.31, -8.32], left: [-5.161, -7.137], right: [5.104, 7.11] },
+    strokes: {
+      XII: { on: 'top', thick: [[-0.54, 0.19, -1.58, -0.88], [0.28, 0.93, 0.28, 0.92], [1.11, 1.75, 1.12, 1.75]], thin: [[-1.53, 0.11, 0.09]] },
+      I: { on: 'top', thick: [[3.42, 4.15, 4.58, 5.31]], thin: [] },
+      II: { on: 'right', thick: [[2.28, 3.01, 3.41, 4.13], [3.22, 3.94, 4.36, 5.08]], thin: [] },
+      III: { on: 'right', thick: [[-0.95, -0.3, -0.96, -0.33], [-0.13, 0.52, -0.13, 0.49], [0.69, 1.32, 0.7, 1.32]], thin: [] },
+      IIII: { on: 'right', thick: [[-5.24, -4.49, -6.36, -5.64], [-4.32, -3.57, -5.44, -4.72], [-3.39, -2.64, -4.51, -3.79], [-2.46, -1.73, -3.59, -2.87]], thin: [] },
+      V: { on: 'bot', thick: [[2.76, 3.53, 4.71, 5.62]], thin: [[3.45, 3.64, 0.1]], V: true },
+      VI: { on: 'bot', thick: [[-0.95, -0.33, -0.95, -0.32], [0.11, 0.7, 0.89, 1.58]], thin: [[0.63, -0.12, 0.1]], V: true },
+      VII: { on: 'bot', thick: [[-4.76, -4.02, -5.92, -5.2], [-3.8, -3.06, -4.95, -4.22], [-2.65, -2.12, -2.71, -2.09]], thin: [[-2.18, -3.89, 0.1]], V: true },
+      VIII: { on: 'left', thick: [[-4.39, -3.68, -5.5, -4.8], [-3.49, -2.77, -4.59, -3.9], [-2.58, -1.88, -3.68, -2.98], [-5.4, -4.71, -7.4, -6.52]], thin: [[-5.34, -5.7, 0.11]], V: true },
+      IX: { on: 'left', thick: [[-1.01, -0.38, -1, -0.37], [0.78, 1.48, -0.28, 0.42]], thin: [[-0.21, 1.39, 0.11]] },
+      X: { on: 'left', thick: [[3.71, 4.32, 3.55, 4.17]], thin: [] },
+      XI: { on: 'top', thick: [[-4.02, -3.08, -6.21, -5.31], [-3, -2.24, -4.19, -3.46]], thin: [[-5, -4.4, 0.09]] },
+    },
+    serifs: {
+      top: [[[-5.28, -4.71], [-4.32, -2.04], [-1.85, -1.2], [-0.76, 1.95], [3.2, 4.36]], [[-6.38, -5.01], [-4.71, -3.22], [-1.78, -0.67], [-0.24, 1.96], [4.35, 5.48]]],
+      right: [[[-5.44, -1.51], [-1.15, 1.52], [2.05, 4.17]], [[-6.57, -2.65], [-1.15, 1.51], [3.19, 5.31]]],
+      bot: [[[-4.99, -2.84], [-1.16, -0.13]], [[-5.96, -3.54], [-2.92, -1.88], [-1.15, 0.17], [0.69, 1.78], [3.34, 3.92], [4.44, 5.8]]],
+      left: [[[-4.63, -1.68], [-1.2, 0.13], [0.56, 1.67], [2.21, 2.81], [3.51, 4.46]], [[-7.56, -6.28], [-6, -2.79], [-1.17, 0.62], [1.06, 1.66], [3.35, 4.37], [5.04, 5.72]]],
+    },
+    sign: { cap: 0.2, wide: 0.86, bolder: 0.01, from: [-6.84, 5.04], to: [-5.41, 2.945], at: [-0.01, 0.256, 0.542, 0.796, 1.839, 2.126, 2.529], stubs: [[-7.09, 5.46, -7, 5.26, 0.09], [-7.08, 5.4, -7.04, 5.28, 0.08], [-5.16, 2.5, -5.285, 2.7, 0.08]] },
+    track: [4.591, 5.769, 3.98, 5.168, 0.054, 0.072, 0.449, 1.016], name: [-2.545, 2.622, 3.156, 0.569], swiss: [-1.902, 1.92, -8.812, 0.328, 0.065], foot: 0.08, open: [7.6, 9],
+  },
+  woundLarge: {
+    lines: { top: [7.038, 9.541], bot: [-7.021, -9.526], left: [-5.725, -8.129], right: [5.75, 8.177] },
+    strokes: {
+      XII: { on: 'top', thick: [[-0.34, 0.39, -1.6, -0.88], [0.65, 1.3, 0.65, 1.29], [1.62, 2.27, 1.63, 2.27]], thin: [[-1.53, 0.34, 0.11]] },
+      I: { on: 'top', thick: [[4.04, 4.79, 5.5, 6.24]], thin: [] },
+      II: { on: 'right', thick: [[3.11, 3.87, 4.52, 5.26], [4.24, 4.99, 5.66, 6.39]], thin: [] },
+      III: { on: 'right', thick: [[-1.28, -0.62, -1.27, -0.62], [-0.3, 0.36, -0.28, 0.36], [0.69, 1.34, 0.7, 1.35]], thin: [] },
+      IIII: { on: 'right', thick: [[-6.37, -5.62, -7.75, -6.99], [-5.29, -4.54, -6.66, -5.9], [-4.2, -3.45, -5.57, -4.81], [-3.11, -2.37, -4.48, -3.72]], thin: [] },
+      V: { on: 'bot', thick: [[3.44, 4.24, 5.86, 6.79]], thin: [[4.17, 4.39, 0.12]], V: true },
+      VI: { on: 'bot', thick: [[-0.88, -0.21, -0.86, -0.21], [0.37, 1.02, 1.26, 1.96]], thin: [[0.97, 0.05, 0.13]], V: true },
+      VII: { on: 'bot', thick: [[-5.07, -4.3, -6.5, -5.74], [-3.95, -3.18, -5.37, -4.61], [-2.71, -2.1, -2.76, -2.1]], thin: [[-2.18, -4.11, 0.11, 0, 0.4]], V: true },
+      VIII: { on: 'left', thick: [[-5.22, -4.45, -6.62, -5.87], [-4.14, -3.36, -5.52, -4.77], [-3.05, -2.28, -4.42, -3.67], [-6.49, -5.72, -8.95, -8.01]], thin: [[-6.44, -6.91, 0.13]], V: true },
+      IX: { on: 'left', thick: [[-1.37, -0.7, -1.37, -0.71], [0.78, 1.55, -0.46, 0.3]], thin: [[-0.41, 1.46, 0.13]] },
+      X: { on: 'left', thick: [[4.57, 5.25, 4.39, 5.05]], thin: [[3.05, 6.59, 0.12]] },
+      XI: { on: 'top', thick: [[-4.58, -3.64, -7.14, -6.22], [-3.32, -2.57, -4.77, -4.04]], thin: [[-5.7, -5.01, 0.12]] },
+    },
+    serifs: {
+      top: [[[-5.95, -5.5], [-4.83, -2.37], [-1.76, -1.28], [-0.56, 2.47], [3.82, 4.96]], [[-7.37, -5.93], [-5.24, -3.8], [-1.82, -0.67], [0.06, 2.47], [5.26, 6.44]]],
+      right: [[[-6.6, -2.15], [-1.49, 1.53], [2.88, 5.21]], [[-7.99, -3.5], [-1.48, 1.55], [4.26, 6.6]]],
+      bot: [[[-5.28, -2.97], [-1.07, -0.04]], [[-6.72, -4.24], [-2.96, -1.91], [-1.07, 0.28], [1.06, 2.16], [4.17, 4.61], [5.58, 7.01]]],
+      left: [[[-5.42, -2.05], [-1.54, -0.13], [0.59, 1.76], [2.83, 3.43], [4.39, 5.45]], [[-9.16, -7.71], [-7.13, -3.44], [-1.56, 0.5], [1.22, 1.7], [4.2, 5.24], [6.21, 6.84]]],
+    },
+    sign: { cap: 0.222, wide: 0.86, bolder: 0, from: [-4.038, -9.436], to: [-3.051, -8.256], at: [-0.011, 0.268, 0.562, 0.841, 1.05, 1.269, 1.544] },
+    track: [4.923, 6.242, 4.271, 5.594, 0.049, 0.071, 0.431, 1.002], name: [-3.155, 3.02, 3.617, 0.69], swiss: [-1.605, 2.399, -10.316, 0.362, 0.061], foot: 0.1, open: [9.1, 10.75],
+  },
+  woundSmall: {
+    lines: { top: [6.27, 8.279], bot: [-6.303, -8.31], left: [-5.046, -7.022], right: [5.112, 7.118] },
+    strokes: {
+      XII: { on: 'top', thick: [[-0.52, 0.24, -1.54, -0.83], [0.29, 0.98, 0.33, 0.96], [1.11, 1.8, 1.15, 1.77]], thin: [[-1.49, 0.15, 0.09]] },
+      I: { on: 'top', thick: [[3.4, 4.16, 4.57, 5.28]], thin: [] },
+      II: { on: 'right', thick: [[2.31, 3.07, 3.45, 4.17], [3.25, 3.99, 4.41, 5.12]], thin: [] },
+      III: { on: 'right', thick: [[-0.92, -0.28, -0.91, -0.3], [-0.11, 0.54, -0.09, 0.53], [0.72, 1.35, 0.72, 1.35]], thin: [] },
+      IIII: { on: 'right', thick: [[-5.2, -4.47, -6.33, -5.61], [-4.29, -3.54, -5.42, -4.68], [-3.37, -2.61, -4.47, -3.75], [-2.45, -1.71, -3.54, -2.83]], thin: [] },
+      V: { on: 'bot', thick: [[2.86, 3.65, 4.77, 5.67]], thin: [[3.52, 3.69, 0.11]], V: true },
+      VI: { on: 'bot', thick: [[-0.88, -0.23, -0.85, -0.21], [0.19, 0.81, 0.98, 1.67]], thin: [[0.7, -0.04, 0.11]], V: true },
+      VII: { on: 'bot', thick: [[-4.64, -3.88, -5.78, -5.07], [-3.69, -2.94, -4.81, -4.1], [-2.56, -2, -2.6, -1.98]], thin: [[-2.1, -3.77, 0.09]], V: true },
+      VIII: { on: 'left', thick: [[-4.42, -3.69, -5.54, -4.86], [-3.52, -2.8, -4.62, -3.94], [-2.63, -1.9, -3.71, -3.03], [-5.45, -4.71, -7.44, -6.58]], thin: [[-5.36, -5.73, 0.08]], V: true },
+      IX: { on: 'left', thick: [[-1.02, -0.39, -1, -0.41], [0.76, 1.48, -0.29, 0.4]], thin: [[-0.22, 1.38, 0.1]] },
+      X: { on: 'left', thick: [[3.69, 4.33, 3.55, 4.16]], thin: [] },
+      XI: { on: 'top', thick: [[-3.97, -3, -6.15, -5.24], [-2.95, -2.17, -4.14, -3.39]], thin: [[-4.92, -4.34, 0.1]] },
+    },
+    serifs: {
+      top: [[[-5.16, -4.64], [-4.24, -2], [-1.78, -1.17], [-0.71, 1.95], [3.21, 4.35]], [[-6.32, -4.94], [-4.65, -3.17], [-1.74, -0.63], [-0.2, 1.97], [4.35, 5.47]]],
+      right: [[[-5.42, -1.49], [-1.1, 1.53], [2.09, 4.19]], [[-6.54, -2.63], [-1.1, 1.54], [3.23, 5.32]]],
+      bot: [[[-4.85, -2.74], [-1.06, -0.04]], [[-5.98, -3.43], [-2.8, -1.79], [-1.04, 0.26], [0.79, 1.85], [3.4, 3.96], [4.49, 5.8]]],
+      left: [[[-4.62, -1.7], [-1.2, 0.11], [0.56, 1.66], [2.21, 2.8], [3.5, 4.51]], [[-7.54, -6.31], [-6.01, -2.81], [-1.19, 0.6], [1.06, 1.64], [3.34, 4.35], [5.04, 5.69]]],
+    },
+    sign: { cap: 0.2, wide: 0.86, bolder: 0.01, from: [-6.771, 5.039], to: [-5.349, 2.951], at: [-0.01, 0.259, 0.542, 0.796, 1.838, 2.126, 2.521], stubs: [[-7, 5.46, -6.92, 5.26, 0.1], [-7, 5.4, -6.97, 5.25, 0.08], [-5.06, 2.5, -5.18, 2.69, 0.075]] },
+    track: [4.532, 5.749, 3.927, 5.148, 0.044, 0.055, 0.432, 1.006], name: [-2.515, 2.585, 3.148, 0.566], swiss: [-1.885, 1.908, -8.852, 0.365, 0.065], foot: 0.075, open: [7.6, 9],
+  },
 };
 /** The black lacquer dial's two lines, [R] WSTA0108-2 (72 px a mm). */
 export const PLAIN = { open: [9.1, 10.75], name: [-3.16, 3.1, 4.28, 0.7], swiss: [-2, 1.97, -10.65, 0.3, 0.05], slab: true };
+/** The same two lines on the guilloché rays, [R] WGTA0211-2. */
+export const RAYS = { open: [9.1, 10.75], name: [-3.08, 3.17, 4.267, 0.715], swiss: [-1.83, 2.04, -10.41, 0.329, 0.05], slab: true };
 
-const SETS_OF = { silver: ['large', 'small'], solar: ['solarLarge', 'solarSmall'] };
-/** The print for a dial with this opening, and how much it is stretched across and along: not at all on the watch it was traced from. */
-export function printFor(D, { solar = false, plain = false } = {}) {
-  const near = (s) => Math.abs(s.open[0] - D.openX), set = plain ? PLAIN : SETS_OF[solar ? 'solar' : 'silver'].map((k) => SETS[k]).sort((a, b) => near(a) - near(b))[0];
+const SETS_OF = { must: [SETS.large, SETS.small], solar: [SETS.solarLarge, SETS.solarSmall], louis: [SETS.louisLarge, SETS.louisSmall], wound: [SETS.woundLarge, SETS.woundSmall], plain: [PLAIN], rays: [RAYS] };
+/** The print `kind` for a dial with this opening, and how much it is stretched across and along: not at all on the watch it was traced from. */
+export function printFor(D, kind) {
+  if (!SETS_OF[kind]) throw new Error(`no print ${kind}`);
+  const near = (s) => Math.abs(s.open[0] - D.openX), set = [...SETS_OF[kind]].sort((a, b) => near(a) - near(b))[0];
   return { set, scale: [D.openX, D.openY].map((v, i) => (Math.abs(v / set.open[i] - 1) < 0.02 ? 1 : v / set.open[i])) };
 }
 
 // ------------------------------------------------------------------------------------------------ polygons
 
-const SERIF = 0.083, FILLET = 0.05, POINT = 0.032;      // a serif's thickness, the soft corner where it meets a stroke, the blunt point of a V [R]
+const FILLET = 0.05, POINT = 0.032;      // the soft corner where it meets a stroke, the blunt point of a V [R]
 const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
 const mix = (a, b, t) => a + (b - a) * t;
 
@@ -145,7 +250,7 @@ function bar([ax, ay], [bx, by], w, round = [false, false]) {
 
 /** The numerals as polygons: { XII: [[[x, y], ...], ...], ... }, all turning the same way, so that they may overlap in one fill. */
 export function numerals(set) {
-  const all = {};
+  const all = {}, SERIF = set.foot || 0.083;      // how thick a serif is [R]
   const turn = (p) => (area(p) < 0 ? p.reverse() : p);
   const used = {};
   for (const [name, { on, thick, thin, V }] of Object.entries(set.strokes)) {

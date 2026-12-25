@@ -2,6 +2,9 @@
 // shader takes everything else from it: the ink's colour, the raised edge of the pad print and its gloss. So one picture serves all.
 // The silvered ground is a matt surface that takes the room's light and the hands' shadows; its tone is worked out in screen colours from
 // the maker's front picture, so it can neither bleach nor turn grey when the watch tips. The black lacquer mirrors the room instead.
+// The guilloché and the brushing of the Louis Cartier dials are worked out in the shader from the place on the dial, so there is no picture
+// to paint and none to run out of dots: each groove is bright when it lies square to the lamp and the eye, and the light walks round as the
+// watch turns. Lines finer than the screen's dots fade into their mean tone.
 import * as THREE from '../../vendor/three.module.js';
 import { bevelPlate, roundPoly } from '../../kit/geo.js';
 import { widest } from './finish.js';
@@ -14,8 +17,19 @@ const f = (v) => v.toFixed(5);
 const LOOK = {
   silver: { raise: 0.05, gloss: 0.24, most: 0.3, grain: 0.05 },
   solar: { raise: 0.012, gloss: 0.3, most: 0.12, grain: 0.03 },
-  plain: { raise: 0.012, gloss: 0.07, most: 0.35, grain: 0 },
+  black: { raise: 0.012, gloss: 0.07, most: 0.35, grain: 0, lacquer: true },
+  grained: { raise: 0.03, gloss: 0.26, most: 0.25, grain: 0.055, spark: 0.22 },      // [R] WGTA0343-4: 3 % from grain to grain, with light specks
+  flinque: { raise: 0.012, gloss: 0.3, most: 0.12, grain: 0.02 },
+  gold: { raise: 0.012, gloss: 0.3, most: 0.1, grain: 0.03 },
+  gray: { raise: 0.012, gloss: 0.3, most: 0.1, grain: 0.03 },
 };
+// NOT IN DIMS: the waves of the hand-wound dials [R] WGTA0062-1 and WGTA0061-1 (60.5 and 64 px a mm), unrolled round the middle: twelve lobes, a
+// cusp towards the hub every 30 degrees from 12 on, 0.434 mm deep at every radius, one ring every 0.2103 mm. margin: from the minute track's
+// inner line to the edge of their field.
+const WAVES = { lobes: 12, deep: 0.434, pitch: 0.2103, phase: 0.25, margin: 0.22 };
+// NOT IN DIMS: the rays of WGTA0211 and WGTA0303 [R] their macros (65.3 px a mm): 40 sectors of 9 degrees, one of them centred on 12; the grooves of a sector
+// all run along its first border, 0.0502 mm apart
+const RAYS = { sector: 9, pitch: 0.0502 };
 const DAY = 1.59, DAY_CASE = 1.57;
 
 /** Puts lines into three.js's own shader; a line it no longer has is an error, not a silent miss. */
@@ -48,14 +62,65 @@ float grain( vec2 at, float wide, float dots ) {
   return mix( mix( chance( n ), chance( n + ivec2( 1, 0 ) ), t.x ), mix( chance( n + ivec2( 0, 1 ) ), chance( n + ivec2( 1, 1 ) ), t.x ), t.y ) * ( 1.0 - smoothstep( 0.6, 1.8, dots / wide ) );
 }`;
 
-function plateMaterial(print, dots, [w, h], face, look, plain) {
+// How a groove that runs along `along` (on the dial) lies to the light: 1 when it is square to the plane between lamp and eye, 0 when it points
+// along it. [R] 0.164 is that plane's lean at which the darkest sectors of WGTA0211-1 are quite dark, seen from the front.
+const GROOVE = `
+vec2 vLean;
+float sheen( vec2 along ) {
+  float q = dot( along, vLean ); q *= q / 0.164;
+  return q < 0.8 ? 1.0 - q : 0.2 * exp( 4.0 - 5.0 * q );
+}
+`;
+// Each ground sets `tone` (the colour by day, light of 1), from `at` (mm from the middle), `dots` (mm a dot of the screen) and vLean.
+const PATTERN = {
+  rays: { head: `
+uniform vec3 uLight, uShade;`, tone: `{
+    float turn = degrees( atan( at.x, at.y ) ) / ${f(RAYS.sector)}, n = floor( turn + 0.5 ), far = length( at ), side = turn - n;
+    // the light of this sector and, for a clean edge, of its neighbour
+    float a = radians( ( n - 0.5 ) * ${f(RAYS.sector)} ), b = radians( ( n - 0.5 + sign( side ) ) * ${f(RAYS.sector)} ), edge = ( 0.5 - abs( side ) ) * radians( ${f(RAYS.sector)} ) * far;
+    vec2 along = vec2( sin( a ), cos( a ) );
+    float sheer = mix( sheen( along ), sheen( vec2( sin( b ), cos( b ) ) ), 0.5 - 0.5 * smoothstep( 0.0, 0.7, edge / dots ) );
+    // the grooves one by one, where the screen can show them
+    float across = dot( at, vec2( along.y, -along.x ) ), seen = 1.0 - smoothstep( 0.22, 0.45, dots / ${f(RAYS.pitch)} );
+    sheer += seen * 0.17 * cos( across * PI2 / ${f(RAYS.pitch)} );
+    // where they run out on a border a thin line stays, lighter than a dark sector and darker than a light one
+    float wide = max( 0.014, 0.6 * dots ), line = ( 1.0 - smoothstep( 0.5 * wide, 1.5 * wide, edge ) ) * min( 0.014 / wide * 1.6, 1.0 ) * smoothstep( 0.8, 2.5, far );
+    sheer = mix( sheer, 0.62, 0.55 * line );
+    tone = mix( sqrt( uShade ), sqrt( uLight ), clamp( sheer, -0.12, 1.1 ) ); tone *= tone;
+  }` },
+  flinque: { head: `
+uniform vec3 uLight; uniform vec2 uField;`, tone: `{
+    float far = length( at ), turn = atan( at.x, at.y ); vec2 out_ = at / max( far, 1e-3 );
+    // outside: brushed from the middle outwards
+    float hair = grain( vec2( turn * 8.0, far * 0.012 ), 0.03, dots * 8.0 / max( far, 1.0 ) ) + 0.7 * grain( vec2( turn * 8.0 + 5.0, far * 0.03 ), 0.08, dots * 8.0 / max( far, 1.0 ) );
+    vec3 brushed = uGround * ( mix( 0.8, 1.19, sheen( out_ ) ) + 0.09 * hair );
+    // inside: the waves, height cos( 2 pi ring )
+    float lobe = fract( turn * ${f(WAVES.lobes / (2 * Math.PI))} ) * 2.0 - 1.0, ring = ( far - ${f(WAVES.deep)} * ( 1.0 - lobe * lobe ) ) / ${f(WAVES.pitch)} - ${f(WAVES.phase)};
+    vec2 climb = out_ + vec2( out_.y, -out_.x ) * ( ${f(WAVES.deep * 4 * WAVES.lobes / (2 * Math.PI))} * lobe / max( far, 0.5 ) );
+    float steep = length( climb ), seen = 1.0 - smoothstep( 0.22, 0.46, dots * steep / ${f(WAVES.pitch)} );
+    float lit = sin( ring * PI2 ) * dot( climb / steep, vLean ) / 0.365, high = cos( ring * PI2 );
+    vec3 waves = uLight * exp( seen * ( 0.27 * lit + 0.13 * high - 0.07 * high * high ) );
+    // the field's edge: a low step whose wall leans outwards
+    vec2 in_ = uField - abs( at ); float inside = min( in_.x, in_.y ), w = max( 0.03, dots );
+    vec2 wall = in_.x < in_.y ? vec2( sign( at.x ), 0.0 ) : vec2( 0.0, sign( at.y ) );
+    tone = mix( brushed, waves, smoothstep( -0.5 * dots, 0.5 * dots, inside ) );
+    float step_ = ( 1.0 - smoothstep( 0.3 * w, 0.8 * w, abs( inside ) ) ) * 0.03 / w, lean = dot( wall, vLean ) / 0.365;
+    tone *= exp( step_ * ( lean > 0.0 ? 0.25 : 0.75 ) * lean );
+  }` },
+};
+
+function plateMaterial(print, dots, [w, h], face, look, field) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
+  const cut = face.pattern && PATTERN[face.pattern], tones = {}, plain = look.lacquer;
+  if (cut) tones.uLight = { value: new THREE.Color(face.light) };
+  if (face.shade !== undefined) tones.uShade = { value: new THREE.Color(face.shade) };
+  if (field) tones.uField = { value: new THREE.Vector2(...field) };
   m.userData.sparkle = { room: plain ? 'sharp' : 'soft', strength: 1 };       // the display case gives matt parts half its room; the dial takes all of it
-  return hook(m, plain ? 'plain' : face.solar ? 'solar' : 'silver', {
-    uniforms: { uPrint: { value: print }, uGround: { value: new THREE.Color(face.ground) }, uInk: { value: new THREE.Color(face.ink) }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots } },
+  return hook(m, `${face.pattern || ''} ${JSON.stringify(look)}`, {
+    uniforms: { ...tones, uPrint: { value: print }, uGround: { value: new THREE.Color(face.ground) }, uInk: { value: new THREE.Color(face.ink) }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots } },
     vertex: [['void main() {', 'varying vec3 vAt; varying vec3 vAcross; varying vec3 vUp;\nvoid main() {'], ['#include <begin_vertex>', `#include <begin_vertex>
   vAt = position; vAcross = normalize( ( modelViewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz ); vUp = normalize( ( modelViewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );`]],
-    head: HEAD,
+    head: HEAD + (cut ? GROOVE + cut.head : ''),
     swaps: [
       ['#include <roughnessmap_fragment>', `
   vec2 at = vAt.xy, dx = dFdx( at ), dy = dFdy( at ), spot = at / uSize + 0.5;
@@ -77,7 +142,15 @@ function plateMaterial(print, dots, [w, h], face, look, plain) {
   gloss *= gloss * gloss / ( gloss * gloss + 0.0036 ) / ( 1.0 + gloss / ${f(look.most)} );        // flat ink stays black, its lit edges shine
   float speck = ${look.grain ? `${f(look.grain)} * ( grain( at, 0.032, dots ) + 0.5 * grain( at + 7.3, 0.011, dots ) + 0.45 * grain( at + 3.1, 0.09, dots ) )` : '0.0'};
   lit = pow( lit, 1.35 );                       // [R] the hands' shadows are deeper than the page's lamps leave them
-  vec3 ground = uGround * lit * ( 1.0 + speck ), print = uInk * lit;
+  ${look.spark ? `{ float s = max( grain( at + 11.7, 0.036, dots ) * 2.0, 0.0 ); speck += ${f(look.spark)} * s * s * s * s; }` : ''}
+  vec3 tone = uGround;
+  ${cut ? `{ vec3 eye = normalize( vViewPosition ), lamp = normalize( ( viewMatrix * vec4( -70.0, 89.0, 122.0, 0.0 ) ).xyz );      // the page's key lamp, kit/stage.js
+  #if NUM_DIR_LIGHTS > 0
+    lamp = directionalLights[ 0 ].direction;
+  #endif
+  vec3 half_ = normalize( eye + lamp ); vLean = vec2( dot( half_, vAcross ), dot( half_, vUp ) ); }
+  ${cut.tone}` : ''}
+  vec3 ground = tone * lit * ( 1.0 + speck ), print = uInk * lit;
   ${plain ? 'ground += gloss * ( 1.0 - ink );' : 'print += gloss;'}
   outgoingLight = sent( mix( ground, print, ink ) );
 }
@@ -88,19 +161,20 @@ function plateMaterial(print, dots, [w, h], face, look, plain) {
 
 export default (size) => ({
   buildDial({ face, model, renderer }) {
-    const D = size.of(model), look = face(model), plain = look.print === 'plain', group = new THREE.Group(), own = []; group.name = 'dial';
+    const D = size.of(model), look = face(model), group = new THREE.Group(), own = []; group.name = 'dial';
 
     // the print, white on black: only what the opening shows
     const w = 2 * D.openX, h = 2 * D.openY, high = widest(renderer), k = high / h, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = high;
     const x = c.getContext('2d');
     x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
-    x.fillStyle = x.strokeStyle = '#fff'; drawPrint(x, printFor(D, { solar: look.solar, plain }));
+    x.fillStyle = x.strokeStyle = '#fff'; const p = printFor(D, look.print); drawPrint(x, p);
     const print = new THREE.CanvasTexture(c); own.push(print);
     print.format = THREE.RedFormat; print.colorSpace = THREE.NoColorSpace; print.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
 
     const X = D.bezelX - 0.1, Y = D.bezelY - 0.1, r = Math.max(D.bezelR - 0.1, 0.1);
     const plate = bevelPlate(roundPoly([[X, -Y], [X, Y], [-X, Y], [-X, -Y]], r, 8), D.dialTop - D.dialT, D.dialTop, 0.03, { under: true });
-    const m = plateMaterial(print, k, [w, h], look, LOOK[plain ? 'plain' : look.solar ? 'solar' : 'silver'], plain); own.push(plate, m);
+    const field = p.set.track && look.pattern === 'flinque' ? [2, 3].map((i) => p.set.track[i] * p.scale[i - 2] - WAVES.margin) : null;
+    const m = plateMaterial(print, k, [w, h], look, LOOK[look.finish], field); own.push(plate, m);
     const mesh = new THREE.Mesh(plate, m); mesh.name = 'dial plate'; mesh.receiveShadow = true; group.add(mesh);
     return { group, dispose() { for (const o of own) o.dispose(); } };
   },

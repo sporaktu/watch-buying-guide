@@ -1,4 +1,4 @@
-// The hands: two swords of blued steel, or of rhodium on the black dial. Each blade is a gentle dome across, straight sides widening from
+// The hands: two swords of blued steel, of rhodium on the black and the grey dial, or of gold on the gold one. Each blade is a gentle dome across, straight sides widening from
 // the hub to a shoulder, then a short sharp point; each sits on a round hub of its own with a rounded rim, the minute hand's on top, and a
 // polished steel pin stands in the middle. Lengths and heights are D's; widths and hubs are read off the macros, see SHAPE.
 import * as THREE from '../../vendor/three.module.js';
@@ -22,6 +22,8 @@ const FLARE = 0.09;        // the hour blade widens where it runs into its hub [
 // dark edge, (18,61,109) on the flat hub (which mirrors about 0.65 of white in the studio, seen from the front), (9,102,153) to (0,112,194), (30,160,198) to (0,169,231) in the light;
 // the whole of WSTA0106-4's hands: median (23,70,117), lightest tenth (72,164,197). Navy with one narrow bright line, never cyan all over
 const BLUES = [[0, [10, 24, 50]], [0.2, [14, 42, 78]], [0.7, [20, 66, 114]], [1.4, [12, 90, 144]], [2.6, [42, 152, 198]], [5, [120, 196, 222]]];
+
+const GOLD = 0xead09a;      // [R] WGTA0211-2: the flat hub (206,182,133), the blades (232,218,173) to (172,141,94)
 
 /** Steel that shows its own oxide: the room's light picks the place on the scale from navy to bright blue, so it is never black nor grey. */
 function blued() {
@@ -106,8 +108,8 @@ function clean(g) { const o = g.index ? g.toNonIndexed() : g; if (o !== g) g.dis
 
 export default (size) => ({
   buildHands({ M, metal, face, model, report }) {
-    const D = size.of(model), F = metal(model), blue = face(model).hands === 'blue', shape = SHAPE[D.openX > 8.35 ? 'large' : 'small'], group = new THREE.Group(), own = []; group.name = 'hands';
-    const steel = blue ? blued() : lifted(M.rhodium.clone(), 0.14, 0.14); own.push(steel);
+    const D = size.of(model), F = metal(model), kind = face(model).hands, shape = SHAPE[D.openX > 8.35 ? 'large' : 'small'], group = new THREE.Group(), own = []; group.name = 'hands';
+    const steel = kind === 'blue' ? blued() : kind === 'gold' ? lifted(new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.27 }), 0.2, 0.2) : lifted(M.rhodium.clone(), 0.14, 0.14); own.push(steel);
     const add = (to, g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); to.add(o); return o; };
 
     // from the dial up: the hour hand and its hub, 0.05 of air, the minute hand's hub and the hand on it, the pin
