@@ -75,6 +75,9 @@ stage's hard lamps, which turned the links by 12 a flat cream, and the polish 0.
 - The pale dials (mother-of-pearl, silk, frosted silver) are a light grey in the display case and white in the studio light: less light falls on them there.
 - The clasp's inside is plain: Omega's pictures show no lettering there that can be read.
 - Omega sells it with 7 or 8 links a side; this one has 7.
+- The hallmarks inside the first links are left out: no picture shows them sharply enough to read.
+- On the 29, 16 sliver faces in the bracelet's notches are wound the wrong way. They are too thin to show.
+- Which way up the clasp's OMEGA stands on the wrist is inferred, not read off a picture: upright for the wearer who turns the wrist over.
 
 ## Measures
 
