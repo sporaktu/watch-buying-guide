@@ -42,6 +42,7 @@ const DATE = {
   foot: 0.36, footZ: -0.28, ledge: 0.55, ledgeZ: -0.33,    // foot of the grained inner wall, and the inner edge of the flat ledge under it
   discZ: 6.53,
   digit: { '9RB2': [2.02, 1.7], '9SA5': [1.75, 1.73] },    // a single figure, across and high
+  pair: [1.13, 0.085, 0.135],                              // two figures: one across, the gap and the stroke in heights; off the 28 of a press picture of the SLGH005
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -79,7 +80,7 @@ function setLine(str, cap, fit, o) {
 
 /** Everything printed, in the current fill and stroke, on a canvas in mm with y up. */
 function print(x, look) {
-  const p = PRINT[look.cal], o = { weight: 0.165, wide: 1.06 };
+  const p = PRINT[look.cal], o = { weight: look.tone === 'white' ? 0.165 : 0.14, wide: 1.06 };
   fillMark(x, WORD, { width: WORDMARK.w, at: WORDMARK.at });
   look.print.forEach((str, i) => {
     const [mx, my, cap, fit] = p.rows[i];
@@ -102,7 +103,9 @@ function print(x, look) {
 // Markers: lines running from the centre outwards, each a point of the cross-section; both ends are cut by planes.
 // ---------------------------------------------------------------------------------------------------------------
 
-const TOP = 0.41, FOOT = 0.2, VEE = 0.26;   // [R] over the dial: the flat tops, the upright foot, the floor of a groove
+// NOT IN DIMS: heights over the dial of the flat tops, the upright foot and the floor of a groove, solved from how far each corner
+// moves between the front and the three-quarter picture, on the markers at 12 and 9: groove 0.13 deep, nose falling 0.23.
+const TOP = 0.37, FOOT = 0.14, VEE = 0.24;
 
 /**
  * tops: [[x0, x1], ...] of the flat tops, left to right. r0, r1: the foot's ends; t0, t1: the tops' ends.
@@ -164,20 +167,20 @@ function frame(cal) {
 
 const PI = Math.PI;
 const FIGURE = {
-  0: (x, w, t) => x.ellipse(w / 2, 0.5, w / 2 - t / 2, 0.5 - t / 2, 0, 0, 2 * PI),
+  0: (x, w, t) => { x.ellipse(w / 2, 0.5, w / 2 - t / 2, 0.5 - t / 2, 0, 0, 2 * PI); x.closePath(); },
   1: (x, w, t) => { const u = w * 0.56; x.moveTo(u, -0.1); x.lineTo(u, 1.1); x.moveTo(u, 1 - t * 0.55); x.lineTo(u - 0.3, 0.76); },
-  2: (x, w, t) => { const h = t / 2; x.moveTo(h, 0.69); x.bezierCurveTo(h, 0.87, w * 0.24, 1 - h, w * 0.5, 1 - h); x.bezierCurveTo(w * 0.8, 1 - h, w - h, 0.88, w - h, 0.71); x.bezierCurveTo(w - h, 0.44, h * 1.4, 0.44, h * 1.2, h); x.lineTo(w, h); },
+  2: (x, w, t) => { const h = t / 2; x.moveTo(h, 0.69); x.bezierCurveTo(h, 0.87, w * 0.24, 1 - h, w * 0.5, 1 - h); x.bezierCurveTo(w * 0.8, 1 - h, w - h, 0.88, w - h, 0.71); x.bezierCurveTo(w - h, 0.52, w * 0.72, 0.44, h * 1.5, h); x.lineTo(w, h); },
   3: (x, w, t) => { const h = t / 2; x.moveTo(h, 0.74); x.bezierCurveTo(h * 1.2, 0.89, w * 0.26, 1 - h, w * 0.5, 1 - h); x.bezierCurveTo(w * 1.02, 1 - h, w * 1.02, 0.53, w * 0.42, 0.53); x.bezierCurveTo(w * 1.14, 0.53, w * 1.14, h, w * 0.5, h); x.bezierCurveTo(w * 0.24, h, h * 1.2, 0.12, h, 0.28); },
   4: (x, w, t) => { const u = w * 0.7; x.moveTo(u, -0.1); x.lineTo(u, 1.1); x.moveTo(u, 1 - t * 0.6); x.lineTo(t * 0.7, 0.24 + t / 2); x.lineTo(w, 0.24 + t / 2); },
-  5: (x, w, t) => { const h = t / 2; x.moveTo(w * 0.93, 1 - h); x.lineTo(w * 0.17, 1 - h); x.lineTo(w * 0.1, 0.46); x.bezierCurveTo(w * 0.3, 0.68, w - h, 0.7, w - h, 0.34); x.bezierCurveTo(w - h, 0.14, w * 0.76, h, w * 0.5, h); x.bezierCurveTo(w * 0.24, h, h * 1.2, 0.12, h, 0.27); },
-  6: (x, w, t) => { const h = t / 2, b = 0.315; x.ellipse(w / 2, b, w / 2 - h, b - h, 0, 0, 2 * PI); x.moveTo(h, b); x.bezierCurveTo(h, 0.72, w * 0.25, 1 - h, w * 0.55, 1 - h); x.bezierCurveTo(w * 0.7, 1 - h, w * 0.82, 0.94, w * 0.9, 0.81); },
+  5: (x, w, t) => { const h = t / 2; x.moveTo(w * 0.93, 1 - h); x.lineTo(w * 0.17, 1 - h); x.lineTo(w * 0.105, 0.43); x.moveTo(w * 0.12, 0.485); x.bezierCurveTo(w * 0.32, 0.67, w - h, 0.7, w - h, 0.34); x.bezierCurveTo(w - h, 0.14, w * 0.76, h, w * 0.5, h); x.bezierCurveTo(w * 0.24, h, h * 1.2, 0.12, h, 0.27); },
+  6: (x, w, t) => { const h = t / 2, b = 0.315; x.ellipse(w / 2, b, w / 2 - h, b - h, 0, 0, 2 * PI); x.closePath(); x.moveTo(h, b); x.bezierCurveTo(h, 0.7, w * 0.24, 1 - h, w * 0.54, 1 - h); x.bezierCurveTo(w * 0.68, 1 - h, w * 0.81, 0.88, w * 0.93, 0.78); },
   7: (x, w, t) => { x.moveTo(0, 1 - t / 2); x.lineTo(w - t * 0.6, 1 - t / 2); x.bezierCurveTo(w * 0.6, 0.72, w * 0.4, 0.4, w * 0.36, -0.1); },
-  8: (x, w, t) => { const h = t / 2; x.ellipse(w / 2, 0.745, w / 2 - h * 1.6, 0.255 - h, 0, 0, 2 * PI); x.moveTo(w - h, 0.285); x.ellipse(w / 2, 0.285, w / 2 - h, 0.285 - h, 0, 0, 2 * PI); },
+  8: (x, w, t) => { const h = t / 2; const m = 0.545; x.ellipse(w / 2, (m + 1 - h) / 2, w / 2 - h * 1.6, (1 - h - m) / 2, 0, 0, 2 * PI); x.closePath(); x.moveTo(w - h, (m + h) / 2); x.ellipse(w / 2, (m + h) / 2, w / 2 - h, (m - h) / 2, 0, 0, 2 * PI); x.closePath(); },
   9: (x, w, t) => { x.translate(w, 1); x.rotate(PI); FIGURE[6](x, w, t); },
 };
 
 /** The white disc behind the window, painted again when the day changes. */
-function dateFace(cal, aniso) {
+function dateFace(cal, aniso, open) {   // open: half width and half height of the window, mm
   const c = document.createElement('canvas'), map = new THREE.CanvasTexture(c), wide = 3.9, w = 1024, h = 768, k = w / wide;
   c.width = w; c.height = h;
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
@@ -191,15 +194,21 @@ function dateFace(cal, aniso) {
       x.setTransform(1, 0, 0, 1, 0, 0);
       x.fillStyle = COL.dateDisc; x.fillRect(0, 0, w, h);
       x.strokeStyle = COL.ink; x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 3;
-      const s = String(day), W = (s.length > 1 ? 1.24 : one) / high, gap = 0.13, t = 0.16, ws = [...s].map(ch => (ch === '1' ? (s.length > 1 ? 0.42 : 0.6) : W));
+      const s = String(day), two = s.length > 1, W = (two ? DATE.pair[0] : one) / high, gap = DATE.pair[1], t = two ? DATE.pair[2] : 0.155, ws = [...s].map(ch => (ch === '1' ? (two ? 0.5 : 0.6) : W));
       let at = -(ws.reduce((a, b) => a + b, 0) + gap * (s.length - 1)) / 2;
       [...s].forEach((ch, i) => {
         x.setTransform(k * high, 0, 0, -k * high, w / 2 + at * k * high, h / 2 + 0.5 * k * high);
-        x.beginPath(); x.rect(-0.1, 0, ws[i] + 0.2, 1); x.save(); x.clip();
+        const left = ch === '1' ? 0.1 : 0; x.beginPath(); x.rect(-left, 0, ws[i] + left + 0.02, 1); x.save(); x.clip();
         x.beginPath(); FIGURE[ch](x, ws[i], t);
         x.lineWidth = t; x.stroke(); x.restore();
         at += ws[i] + gap;
       });
+      // the frame's shade on the disc, deepest under its upper and left sides
+      x.setTransform(k, 0, 0, k, w / 2, h / 2);
+      x.beginPath(); x.rect(-9, -9, 18, 18); x.rect(open[0], -open[1], -2 * open[0], 2 * open[1]);
+      x.shadowColor = 'rgba(60,66,74,0.75)'; x.fillStyle = '#5a6068';
+      for (const [blur, dx, dy] of [[0.42, 0.1, 0.13], [0.16, 0.03, 0.04]]) { x.shadowBlur = blur * k; x.shadowOffsetX = dx * k; x.shadowOffsetY = dy * k; x.fill('evenodd'); }
+      x.shadowColor = 'transparent';
       map.needsUpdate = true;
     },
   };
@@ -209,12 +218,28 @@ function dateFace(cal, aniso) {
 // The painted surface
 // ---------------------------------------------------------------------------------------------------------------
 
-/** How each press and colour is drawn (birch.js barkMaps) and lit (cover, below). */
+/** How each press is drawn (birch.js barkMaps). */
 const BARK = {
-  fine: { slope: 1.8, rough: 0.1, long: 0.22, rag: 0.35, dark: 1 },
-  deep: { slope: 1.9, rough: 0.12, long: 0.13, rag: 0.35, dark: 0.75 },
+  fine: { slope: 1.7, rough: 0.12, long: 0.25, rag: 0.8, dark: 0.25, soil: 0.035, speck: 0.08, side: 0, grain: 0.12 },
+  deep: { slope: 1.9, rough: 0.14, long: 0.13, rag: 0.6, dark: 0.25, soil: 0.045, speck: 0.08, side: 1, grain: 0.14 },
+  dark: { slope: 1.9, rough: 0.12, long: 0.1, rag: 0.7, dark: 0.2, soil: 0.05, speck: 0.14, side: 1, grain: 0.1 },   // the deep press in green and black
 };
-const SHADE = { white: [1, 0.5, 0.035], green: [1, 0.9, 0.1], night: [1, 0.9, 0.1] };
+/** How light or dark a fold shows [seen square on, added when seen from the lower right, least, most], and how far the whole plate
+ *  goes down as it tilts. NOT IN DIMS: read off the maker's two views of each dial. Square on the fine press has dark grooves, which
+ *  turn light from the lower right; on the deep press the light goes over from one side of a fold to the other. */
+const FOLD = {
+  fine: { swing: [0.58, -1.4, -0.5, 1.0], dim: 0.36 },
+  deep: { swing: [-0.56, 1.15, -0.75, 0.62], dim: 0.26 },
+  dark: { swing: [-1.3, 3.0, -1.6, 1.7], dim: 0.1 },
+};
+// NOT IN DIMS: sampled again on the maker's front pictures laid flat, without markers, hands, print and their shade: middle, darkest and brightest hundredths
+const TONES = {
+  white: { ground: '#dcdddf', deep: '#8b9197', crest: '#f9f9f9' },
+  green: { ground: '#2b4144', deep: '#030706', crest: '#437f6e' },
+  night: { ground: '#26282f', deep: '#050406', crest: '#665d5a' },
+};
+
+const SILVER = { lit: [0.53, 0.2, 0.7, 0.4], inCase: [1.7, 0.84], wrist: 1.5 };   // see silvered() below
 
 /** Soft shade on the plate round whatever stands on it: the parts are too low for the stage's shadows to show it. */
 function shade(x, k, look, dark) {
@@ -231,9 +256,9 @@ function shade(x, k, look, dark) {
 }
 
 function paint(look, renderer, aniso) {
-  const max = renderer ? renderer.capabilities.maxTextureSize : 4096, big = Math.min(4096, max), n = Math.min(2048, max), tone = COL.dials[look.tone];
+  const max = renderer ? renderer.capabilities.maxTextureSize : 4096, big = Math.min(4096, max), n = Math.min(2048, max), tone = { ...COL.dials[look.tone], ...TONES[look.tone] };
   const time = [performance.now()], lap = () => time.push(performance.now());
-  const { color, normal } = barkMaps(look.birch, n, HALF, tone, { ...BARK[look.birch], shade: SHADE[look.tone] });
+  const { color, normal, fold } = barkMaps(look.birch, n, HALF, tone, { ...BARK[look.tone === 'white' ? look.birch : 'dark'] });
   const sheet = (data) => { const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer), n, n), 0, 0); return c; };
   const ringOf = (x, style) => { x.fillStyle = style; x.beginPath(); x.arc(0, 0, HALF * 1.5, 0, PI * 2); x.arc(0, 0, D.dialR, 0, PI * 2, true); x.fill('evenodd'); };
   const lay = (x, c) => { x.save(); x.scale(1, -1); x.drawImage(c, -HALF, -HALF, 2 * HALF, 2 * HALF); x.restore(); };
@@ -245,11 +270,11 @@ function paint(look, renderer, aniso) {
   x.fillStyle = x.strokeStyle = tone.print;
   print(x, look);
   lap();
-  // green: roughness, blue: metal. Silvered bark under thin lacquer, a satin ring, ink with no metal in it
+  // red: the folds (middle: flat), green: roughness, blue: metal. Silvered bark under thin lacquer, a satin ring, ink with no metal in it
   const surf = mmCanvas(n, HALF), s = surf.x;
-  s.fillStyle = 'rgb(0,122,110)'; s.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
-  ringOf(s, 'rgb(0,105,120)');
-  s.fillStyle = s.strokeStyle = 'rgb(0,140,0)';
+  lay(s, sheet(fold));
+  ringOf(s, 'rgb(128,105,120)');
+  s.fillStyle = s.strokeStyle = 'rgb(128,140,0)';
   print(s, look);
   const bumps = mmCanvas(n, HALF), b = bumps.x;
   lay(b, sheet(normal));
@@ -259,18 +284,27 @@ function paint(look, renderer, aniso) {
   return { map: tex(face.c, true), surface: tex(surf.c), normalMap: tex(bumps.c), ms: time.slice(1).map((t, i) => Math.round(t - time[i])) };
 }
 
+/** What both dials' materials know of the folds: `birchFold`, how far this point is lighter (+) or darker (-) from where it is seen. */
+const FOLDS = `
+uniform vec4 uFold; uniform float uDim; uniform mat3 normalMatrix;
+float birchSide() { return dot( normalize( vViewPosition ), normalize( normalMatrix * vec3( 0.758, -0.652, 0.0 ) ) ); }
+float birchFold() { return ( texture2D( roughnessMap, vRoughnessMapUv ).r * 255.0 - 128.0 ) / 127.0 * clamp( uFold.x + uFold.y * birchSide(), uFold.z, uFold.w ); }
+float birchTilt() { float up = abs( dot( normalize( vViewPosition ), normalize( normalMatrix * vec3( 0.0, 0.0, 1.0 ) ) ) ); return 1.0 - uDim * smoothstep( 0.08, 0.6, 1.0 - up ); }
+`;
+const foldUniforms = (f) => ({ uFold: { value: new THREE.Vector4(...f.swing) }, uDim: { value: f.dim } });
+
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');
 /**
  * Holds the pale dial between flat white and dark grey. The studio's lamp drives a white plate past white and wipes the bark
  * out; the display case leaves it grey. Above `u.x` the light climbs along a shoulder `u.y` high, u.w gives the folds back what
  * the shoulder took, and u.z takes the lamps' tint off; c is the case's own scale: how far the shading is drawn out, how bright.
  */
-function silvered(m, u, c, wrist) {
-  const uSilver = { value: new THREE.Vector4(...u) }, uCase = { value: new THREE.Vector2(...c) }, uWrist = { value: 0 };
+function silvered(m, u, c, wrist, folds = null) {
+  const f = folds && foldUniforms(folds), uSilver = { value: new THREE.Vector4(...u) }, uCase = { value: new THREE.Vector2(...c) }, uWrist = { value: 0 };
   m.onBeforeRender = (_, scene) => { uWrist.value = onWrist(scene) ? wrist : 0; };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSilver, uCase, uWrist });
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec4 uSilver; uniform vec2 uCase; uniform float uWrist;\nvoid main() {').replace('#include <opaque_fragment>', `
+    Object.assign(s.uniforms, { uSilver, uCase, uWrist }, f);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', (f ? FOLDS : '') + 'uniform vec4 uSilver; uniform vec2 uCase; uniform float uWrist;\nvoid main() {').replace('#include <opaque_fragment>', `
       {
         float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ), shown = light;
         if ( uWrist > 0.0 ) shown = light * uWrist;
@@ -286,20 +320,30 @@ function silvered(m, u, c, wrist) {
           shown *= mix( 1.0, clamp( relief, 0.6, 1.25 ), uSilver.w * clamp( 2.0 * ( 1.0 - shown / full ), 0.0, 1.0 ) );
           #endif
         }
+        ${f ? 'shown *= pow( max( 1.0 + birchFold(), 0.05 ), 2.2 ) * birchTilt();' : ''}
+        shown *= mix( 0.12, 1.0, smoothstep( 0.02, 0.14, diffuseColor.g ) );                  // the print stays black where the plate shines
         outgoingLight = mix( outgoingLight, vec3( light ), uSilver.z ) * shown / light;
+        ${f ? 'outgoingLight *= mix( vec3( 1.0 ), vec3( 0.955, 0.995, 1.035 ), clamp( - 2.0 * birchFold(), 0.0, 1.0 ) );' : ''}
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'birch silver';
+  m.customProgramCacheKey = () => (f ? 'birch silver, folds' : 'birch silver');
   return m;
 }
-/** The green and black dials keep their colour: what they mirror is bent over towards `most`, so no tilt turns them grey. */
-function lacquered(m, most, lamps) {
+/** The green and black dials keep their colour: what they mirror is bent over towards `most`, so no tilt turns them grey. A fold's
+ *  lit side goes over to `crest`, the other side goes down, less so seen square on, where the maker's grooves hardly show. */
+function lacquered(m, most, lamps, folds, crest) {
+  const f = foldUniforms(folds), uCrest = { value: new THREE.Color(crest) };
   m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    Object.assign(s.uniforms, f, { uCrest });
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `${FOLDS}uniform vec3 uCrest;\nvoid main() {`).replace('#include <map_fragment>', `#include <map_fragment>
+      { float f = birchFold();
+        diffuseColor.rgb = f > 0.0 ? mix( diffuseColor.rgb, uCrest, 1.1 * smoothstep( 0.35, 1.25, f ) ) : diffuseColor.rgb * pow( max( 1.0 + f * mix( 0.35, 1.0, smoothstep( 0.2, 0.8, birchSide() ) ), 0.04 ), 2.2 );
+        diffuseColor.rgb *= birchTilt(); }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 a = reflectedLight.indirectSpecular, b = reflectedLight.directSpecular;
-        reflectedLight.indirectSpecular *= ${most.toFixed(3)} / ( ${most.toFixed(3)} + max( a.r, max( a.g, a.b ) ) );
-        reflectedLight.directSpecular *= ${lamps.toFixed(3)} / ( ${lamps.toFixed(3)} + max( b.r, max( b.g, b.b ) ) ); }`);
+        float open = pow( clamp( 1.0 + 0.9 * birchFold(), 0.03, 1.0 ), 1.6 );                 // no lamp reaches the floor of a groove
+        reflectedLight.indirectSpecular *= open * ${most.toFixed(3)} / ( ${most.toFixed(3)} + max( a.r, max( a.g, a.b ) ) );
+        reflectedLight.directSpecular *= open * ${lamps.toFixed(3)} / ( ${lamps.toFixed(3)} + max( b.r, max( b.g, b.b ) ) ); }`);
   };
   m.customProgramCacheKey = () => `birch lacquer ${most} ${lamps}`;
   return m;
@@ -327,7 +371,7 @@ export async function buildDial({ M, F, look, renderer, report }) {
   const pale = look.tone === 'white', skin = new THREE.MeshPhysicalMaterial({
     name: `birch ${look.tone}`, map: art.map, normalMap: art.normalMap, roughnessMap: art.surface, roughness: 1, metalnessMap: art.surface, metalness: 1, specularIntensity: pale ? 1 : 0.5,
   });
-  if (pale) { skin.userData.sparkle = { room: 'soft', strength: 1 }; silvered(skin, [0.66, 0.12, 0.7, 1.7], [1.4, 0.88], 1.6); } else lacquered(skin, 0.08, 0.2);
+  if (pale) { skin.userData.sparkle = { room: 'soft', strength: 1 }; silvered(skin, SILVER.lit, SILVER.inCase, SILVER.wrist, FOLD[look.birch]); } else lacquered(skin, 0.045, 0.1, FOLD.dark, TONES[look.tone].crest);
   add(merge([field, ring]), skin, 'dial plate and minute ring', false);
   add(lathe([[[D.glassR, D.rehautZ], [D.ringR, D.ringZ - 0.02]]], { segs: 200 }), M.rehaut, 'rehaut', false);
 
@@ -340,7 +384,7 @@ export async function buildDial({ M, F, look, renderer, report }) {
   const gs = raisedMark(GS, { width: APPLIED.w, at: APPLIED.at, z0: Z - 0.02, z1: Z + APPLIED.up, bevel: 0.03 });
   add(merge(gs.flatMap(l => [l.top, l.edge])), F.silver, 'applied GS');
 
-  const date = dateFace(look.cal, aniso);
-  add(new THREE.PlaneGeometry(...date.size).translate(f.cx, 0, d.discZ), new THREE.MeshPhysicalMaterial({ name: 'date disc', map: date.map, roughness: 0.55, specularIntensity: 0.4 }), 'date disc', false);
+  const date = dateFace(look.cal, aniso, [(x1 - d.x0) / 2 - d.ledge, d.y - d.ledge]);
+  add(new THREE.PlaneGeometry(...date.size).translate(f.cx, 0, d.discZ), silvered(new THREE.MeshPhysicalMaterial({ name: 'date disc', map: date.map, roughness: 0.6, specularIntensity: 0.3 }), [0.7, 0.1, 1, 0], [1, 0.8], 1.3), 'date disc', false);
   return { group, tick(now) { date.show(report.date = now.getDate()); } };
 }

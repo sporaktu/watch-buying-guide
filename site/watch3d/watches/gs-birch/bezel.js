@@ -56,8 +56,8 @@ function crystal(M) {
   const edge = new THREE.MeshPhysicalMaterial({ name: 'crystal edge', color: 0x9aa1a6, metalness: 0, roughness: 0.12, specularIntensity: 1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
   const meshes = [
     [domed([[[R, foot], [R, zw]], round, row(r1, 22, dome)], 180), outer, 'crystal', 20],
-    [domed([row(HOLLOW_R - 0.2, 12, under)], 144), inner, 'crystal underside', 19],
-    [lathe([[[R - 0.02, foot], [R - 0.02, zw]], inWall, inRound], { segs: 200 }), edge, 'crystal edge', 18],
+    [domed([[...inRound, ...row(HOLLOW_R - 0.2, 12, under).slice(1)]], 144), inner, 'crystal underside', 19],
+    [lathe([[[R - 0.02, foot], [R - 0.02, zw]], inWall], { segs: 200 }), edge, 'crystal edge', 18],
   ].map(([geo, mat, name, order]) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; m.castShadow = m.receiveShadow = false; return m; });
   return { meshes, dispose() { for (const m of [outer, inner, edge]) m.dispose(); } };
 }

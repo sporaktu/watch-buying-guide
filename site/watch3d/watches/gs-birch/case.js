@@ -21,8 +21,9 @@ const WALL = 19.47;        // [R] the polished round wall under the bezel, betwe
 const WALL_Z0 = 5.45, WALL_Z1 = 6.75;   // [R] ...from here to here
 const CUT = 18.65;         // [R] below it the case is cut back to this, in shadow
 const STRIP_R = 19.43;     // [R] at 3 and 9 the polished facet ends on this circle, and a narrow brushed ring runs in under the bezel
-const STRIP_Z = 6.72, TOP_Z = 6.8;      // [R] its outer edge, and the height that ring and the lugs' tops level off at
-const NECK = 18.95;        // [E] the dark groove under the bezel is cut in to here
+const STRIP_Z = 6.72, TOP_Z = 6.83;     // [R] its outer edge, and the height that ring and the lugs' tops level off at
+const LEDGE = 19.24;       // [E] the wall's narrow polished top shows this far in...
+const NECK = 18.95;        // [E] ...then the dark groove under the bezel, cut in to here
 const SEAT = 18.56, SEAT_Z = -0.92;     // [R] the round opening for the screwed back and the height of its edge
 const PAD_Z = -2.6;        // [R] the lugs' flat feet, lower than the back crystal
 const POCKET_R = 3.7, POCKET_X = 19.45; // [R] round pocket behind the crown: radius and floor
@@ -34,6 +35,7 @@ const softMin = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; r
 const towards = (p, q, d) => mix2(p, q, d / Math.hypot(q[0] - p[0], q[1] - p[1]));
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map(c => c / l); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const run = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
@@ -48,7 +50,7 @@ const rx = (y) => { const a = Math.abs(y); return a < RIDGE_Y ? Math.sqrt(STRIP_
 const rz = (y) => softMin(ridgeZ(y), STRIP_Z, 0.08);
 // NOT IN DIMS: across a lug its brushed top rises inwards, by this much a millimetre
 const riseT = curve([[8.6, 0.6], [10.5, 0.8], [19, 0.8], [20.5, 0.71], [22, 0.6], [23, 0.45]]);
-const topZ = (x, y) => softMin(rz(y) + riseT(Math.max(RIDGE_Y, Math.abs(y))) * (rx(y) - x), TOP_Z, 0.1);
+const topZ = (x, y) => softMin(rz(y) + riseT(Math.max(RIDGE_Y, Math.abs(y))) * (rx(y) - x), TOP_Z, 0.2);
 // NOT IN DIMS: the line between that top and the polished facet beside the end link, and the facet's fall towards the link
 const wedgeT = curve([[14.6, 12.72], [16.9, 12.24], [18.75, 11.83], [20.6, 11.41], [22.6, 11]]);
 const WEDGE_END = 22.6, WEDGE = 0.42;
@@ -59,8 +61,9 @@ const wedgeZ = (x, y) => topZ(wedgeX(y), y) - WEDGE * (wedgeX(y) - x);
 // distance r) that falls from the edge of the round opening to the lugs' flat feet
 const footUp = curve([[0, 0], [6, 0.05], [10, 0.15], [13, 0.17], [16, 0.14], [18.5, 0.04], [20.2, 0]]);
 const creaseT = curve([[0, 18.62], [2.5, 18.45], [5, 17.95], [7.5, 17.2], [10, 16.42], [12.5, 15.57], [15, 14.76], [17.5, 13.99], [20.3, 13.21]]);
-const turnedT = curve([[SEAT, SEAT_Z], [18.75, -0.99], [19.22, -1.19], [19.97, -1.47], [21.05, -1.8], [22.4, -2.24], [23.6, -2.68]]);
-const soleZ = (x, y) => -softMin(-turnedT(Math.max(SEAT, Math.hypot(x, y))), -PAD_Z, 0.06);
+const turnedT = (r) => { const d = r - SEAT; return SEAT_Z - 0.32 * d - (d < 0 ? 0.2 * d : 0.1 * (1 - Math.exp(-2 * d))); };
+const PAD_R = solve((r) => PAD_Z - turnedT(r), 22, 24);
+const slope = (x, y) => turnedT(Math.hypot(x, y)), soleZ = (x, y) => Math.max(slope(x, y), PAD_Z);
 const crease = (y) => { const x = creaseT(Math.abs(y)); return [x, soleZ(x, y)]; };
 const under = (y) => flankUnder(y) + footUp(Math.min(20.2, Math.abs(y)));
 
@@ -91,8 +94,10 @@ const stopAt = (line, plane) => solve((y) => { const [x, z] = line(y); return pl
 // ---- sheets ----
 
 const STRAIGHT = 18, BEGIN = 5;   // rows lie square across the lug between these; before and after they lean to where each line starts and ends
-const ROWS = [...run(0, BEGIN, 20), ...run(BEGIN, STRAIGHT, 46).slice(1), ...run(STRAIGHT, STRAIGHT + 1, 12).slice(1)];
+const ROWS = [...run(0, BEGIN, 20), ...run(BEGIN, STRAIGHT, 64).slice(1), ...run(STRAIGHT, STRAIGHT + 1, 12).slice(1)];
 const yAt = (u, s, e) => (u <= BEGIN ? mix(s, BEGIN, u / BEGIN) : u <= STRAIGHT ? u : mix(STRAIGHT, e, u - STRAIGHT));
+const FOOT = 7 / 12;        // on the underside the row at STRAIGHT + FOOT is the edge of the lug's flat foot
+const yFoot = (u, s, m, e) => (u <= STRAIGHT ? yAt(u, s, e) : u - STRAIGHT <= FOOT ? mix(STRAIGHT, m, (u - STRAIGHT) / FOOT) : mix(m, e, (u - STRAIGHT - FOOT) / (1 - FOOT)));
 
 /** The straight surface between two edge lines, facing right going from A to B with 12 o'clock ahead. Its slope along the case is taken over `even` mm each way, so that a long
  *  mirror carries a reflection without ripples. */
@@ -184,14 +189,18 @@ function quarter(pocket, planes) {
   };
   /** Rows for a face beside the pocket: first those across the bitten part, then the shared ones. */
   const bitten = (s) => [...(pocket ? run(0, s, 30).slice(0, -1).map(y => [y]) : []), ...ROWS.map(u => [u, true])];
-  const strip = (a, b, flat = true) => {
-    const s = ruled(L[a], L[b], 0.3), rows = ROWS.map(u => [[yAt(u, S0[a], E[a]), 0], [yAt(u, S0[b], E[b]), 1]]);
-    return sheet(rows, s);
+  /** A bright edge between two faces: a touch round, its normal goes over from the one face's to the other's, so that it finds a light from nearly anywhere. */
+  const strip = (a, b, na, nb, from = S0[a], to = S0[b], rows = ROWS.map(u => [u, true])) => {
+    const A = L[a], B = L[b], n = 3;
+    return quads(rows.map(([u, shared]) => run(0, 1, n).map(f => {
+      const p = shared ? yAt(u, from, E[a]) : u, q = shared ? yAt(u, to, E[b]) : u, [x0, z0] = A(p), [x1, z1] = B(q), u0 = na(p), u1 = nb(q);
+      return [mix3([x0, p, z0], [x1, q, z1], f), unit(mix3(u0, u1, 0.12 + 0.76 * f))];
+    })));
   };
-  const sloping = (a, b, n, turn = 1) => {
+  const sloping = (a, b, n, turn = 1, knee = 0) => {
     const s = ruled(L[a], L[b]), bite = eaten(L[a], L[b]), s0 = S0[a];
     const ends = run(0, 1, n).map(f => stopAt((y) => mix2(L[a](y), L[b](y), f), isLow(a) ? cut : end));
-    return sheet(bitten(s0).map(([u, shared]) => ends.map((e, j) => { const y = shared ? yAt(u, s0, e) : u; return [y, mix(shared ? 0 : bite(y), 1, j / n)]; })), s, turn);
+    return sheet(bitten(s0).map(([u, shared]) => ends.map((e, j) => { const y = !shared ? u : knee ? yFoot(u, s0, mix(mix(STRAIGHT, e, FOOT), knee, j / n), e) : yAt(u, s0, e); return [y, mix(shared ? 0 : bite(y), 1, j / n)]; })), s, turn);
   };
 
   // The brushed flank up to where the drilled hole begins, then the rest of it round the hole.
@@ -206,26 +215,33 @@ function quarter(pocket, planes) {
   G.brushed.push(patch([...yz('flankLo'), [foot[1], foot[2]], ...yz('flankHi').reverse(), ...seam], [hole], ([y, z]) => [halfX(y), y, z], ([y]) => lean(y)));
 
   // The polished facet over it and the bevel under it, with their bright edges.
-  G.edges.push(strip('flankHi', 'facetLo'), strip('bevelOut', 'flankLo'));
+  const facet = ruled(L.facetLo, L.facetHi), bevel = ruled(L.bevelOut, L.crease), facetN = (f) => (y) => facet.n(y, f), bevelN = (y) => bevel.n(y, 0).map(v => -v);
+  G.edges.push(strip('flankHi', 'facetLo', lean, facetN(0)), strip('bevelOut', 'flankLo', bevelN, lean));
   G.polished.push(sloping('facetLo', 'facetHi', 6));
-  G.polished.push(sloping('bevelOut', 'crease', 6, -1));
+  const footAt = (line) => solve((y) => Math.hypot(line(y), y) - PAD_R, STRAIGHT, 23);
+  G.polished.push(sloping('bevelOut', 'crease', 6, -1, footAt((y) => crease(y)[0])));
 
   // The brushed top, from under the bezel or the inner facet's edge out to the ridge.
-  const COLS = 8, topX = (y, f) => mix(Math.max(y > 13 ? wedgeX(y) : 0, Math.sqrt(Math.max(0, NECK * NECK - y * y))), L.topOut(y)[0], f);
+  const COLS = 12, topX = (y, f) => mix(Math.max(y > 13 ? wedgeX(y) : 0, Math.sqrt(Math.max(0, NECK * NECK - y * y))), L.topOut(y)[0], f);
   const topEnd = run(0, 1, COLS).map(f => stopAt((y) => { const x = topX(y, f); return [x, topZ(x, y)]; }, end));
   const topY = bitten(S0.facetLo).map(([u, shared]) => topEnd.map((e) => (shared ? yAt(u, S0.facetLo, e) : u)));
-  G.brushed.push(sheet(topY.map(r => r.map((y, j) => [y, topX(y, j / COLS)])), height(topZ, 1)));
-  G.edges.push(sheet(bitten(S0.facetLo).map(([u, shared]) => [[shared ? yAt(u, S0.facetLo, E.facetHi) : u, 0], [shared ? yAt(u, S0.facetLo, E.topOut) : u, 1]]), ruled(L.facetHi, L.topOut, 0.3)));
+  const top = height(topZ, 1);
+  G.brushed.push(sheet(topY.map(r => r.map((y, j) => [y, topX(y, j / COLS)])), top));
+  G.edges.push(strip('facetHi', 'topOut', facetN(1), (y) => top.n(y, L.topOut(y)[0]), S0.facetLo, S0.facetLo, bitten(S0.facetLo)));
 
   // The polished facet beside the end link; it starts inside the wall under the bezel.
+  const WEDGES = [...run(0, 0.25, 20), ...run(0.25, 1, 24).slice(1)];
   const wedgeFrom = (f) => { let y = 15; for (let k = 0; k < 30; k++) y = Math.sqrt((WALL - 0.06) ** 2 - mix(IN, wedgeX(y), f) ** 2); return y; };
-  G.polished.push(sheet(run(0, 1, 28).map(t => [0, 0.5, 1].map(f => { const y = mix(wedgeFrom(f), WEDGE_END, t); return [y, mix(IN, wedgeX(y), f)]; })), height(wedgeZ, 1, 0.8)));
+  G.polished.push(sheet(WEDGES.map(t => run(0, 1, 4).map(f => { const y = mix(wedgeFrom(f), WEDGE_END, t); return [y, mix(IN, wedgeX(y), f)]; })), height(wedgeZ, 1, 0.8)));
 
   // The turned underside of the lug, from the back's round opening out to the bevel.
   const SOLES = 8, inX = (y) => Math.max(IN, Math.sqrt(Math.max(0, SEAT * SEAT - y * y)));
   const soleX = (y, f) => mix(inX(y), Math.max(inX(y), crease(y)[0]), f);
   const soleEnd = run(0, 1, SOLES).map(f => stopAt((y) => { const x = soleX(y, f); return [x, soleZ(x, y)]; }, cut));
-  G.polished.push(sheet(ROWS.map(u => soleEnd.map((e, j) => { const y = yAt(u, 0, e); return [y, soleX(y, j / SOLES)]; })), height(soleZ, -1)));
+  const soleFoot = run(0, 1, SOLES).map(f => footAt((y) => soleX(y, f))), soleRows = (rows) => rows.map(u => soleEnd.map((e, j) => { const y = yFoot(u, 0, soleFoot[j], e); return [y, soleX(y, j / SOLES)]; }));
+  const cone = { at: (y, x) => [x, y, slope(x, y)], n: (y, x) => { const q = Math.hypot(x, y), g = (turnedT(q + 0.01) - turnedT(q - 0.01)) / 0.02; return unit([g * x / q, g * y / q, -1]); } };
+  const knee = STRAIGHT + FOOT + 1e-6;
+  G.polished.push(sheet(soleRows(ROWS.filter(u => u < knee)), cone), sheet(soleRows(ROWS.filter(u => u > knee - 1e-4)), height(() => PAD_Z, -1)));
 
   // The two end faces.
   const topRow = topEnd.map((y, j) => { const x = topX(y, j / COLS); return [x, y, topZ(x, y)]; }), soleRow = soleEnd.map((y, j) => { const x = soleX(y, j / SOLES); return [x, y, soleZ(x, y)]; });
@@ -235,19 +251,20 @@ function quarter(pocket, planes) {
 
   // The lug's upright inner face. Its upper edge goes through the very points of the faces it meets, or slivers would show.
   const seatY = Math.sqrt(SEAT ** 2 - IN ** 2), inner = [];
-  for (const u of ROWS) { const y = yAt(u, 0, soleEnd[0]); if (y > seatY + 0.02) inner.push([y, soleZ(IN, y)]); }
+  for (const u of ROWS) { const y = yFoot(u, 0, soleFoot[0], soleEnd[0]); if (y > seatY + 0.02) inner.push([y, soleZ(IN, y)]); }
   const upper = [];
-  for (const t of run(0, 1, 28)) { const y = mix(wedgeFrom(0), WEDGE_END, t); upper.push([y, wedgeZ(IN, y)]); }
+  for (const t of WEDGES) { const y = mix(wedgeFrom(0), WEDGE_END, t); upper.push([y, wedgeZ(IN, y)]); }
   for (const u of last) { const y = yAt(u, 0, topEnd[0]); if (y > WEDGE_END + 0.02) upper.push([y, topZ(IN, y)]); }
   G.satin.push(patch([[seatY, upper[0][1]], [seatY, soleZ(IN, seatY)], ...inner, [tip[1], tip[2]], ...upper.reverse()], [hole], ([y, z]) => [IN, y, z], () => [-1, 0, 0]));
   const ring = [...hole, hole[0]], bore = (y, z) => unit([0, D.holeY - y, D.holeZ - z]);
   G.dark.push(quads(ring.map(([y, z]) => [[[IN, y, z], bore(y, z)], [[halfX(y), y, z], bore(y, z)]])), patch(hole, [], ([y, z]) => [12.3, y, z], () => [1, 0, 0]));
 
   // The wall under the bezel at 12, the shadowed cut-back below it, and the groove behind the bezel's foot.
-  const span = Math.asin(13.2 / WALL), back = Math.asin(IN / CUT) + 0.01;
-  G.polished.push(...turned([[WALL - 0.05, WALL_Z0], [WALL - 0.015, WALL_Z0 + 0.015], [WALL, WALL_Z0 + 0.05], [WALL, WALL_Z1 - 0.03], [WALL - 0.03, WALL_Z1]], span, 40));
-  G.dark.push(...turned([[CUT, WALL_Z0], [WALL - 0.05, WALL_Z0]], span, 24), ...turned([[SEAT, 0], [CUT, 0], [CUT, WALL_Z0]], back, 24), ...turned([[WALL - 0.03, WALL_Z1], [NECK, WALL_Z1]], span, 24),
-    ...turned([[NECK, 6.6], [NECK, D.bezelZ0 + 0.1]], TAU / 4, 60));
+  const over = (a) => { const x = WALL * Math.sin(a), y = WALL * Math.cos(a); return x < wedgeX(y) ? wedgeZ(x, y) : topZ(x, y); };
+  const span = solve((a) => over(a) - WALL_Z1, 0.6, 0.72) + 0.008, back = Math.asin(IN / CUT) + 0.01;
+  G.polished.push(...turned([[WALL - 0.05, WALL_Z0], [WALL - 0.015, WALL_Z0 + 0.015], [WALL, WALL_Z0 + 0.05], [WALL, WALL_Z1 - 0.03], [WALL - 0.03, WALL_Z1], [LEDGE, WALL_Z1]], span, 40));
+  G.dark.push(...turned([[CUT, WALL_Z0], [WALL - 0.05, WALL_Z0]], span, 24), ...turned([[SEAT, 0], [CUT, 0], [CUT, WALL_Z0]], back, 24), ...turned([[LEDGE, WALL_Z1], [NECK, WALL_Z1]], span, 24),
+    ...turned([[NECK, HOLLOW_Z], [NECK, D.bezelZ0 + 0.1]], TAU / 4, 60), ...turned([[NECK - 0.05, D.bezelZ0 + 0.1], [NECK - 0.05, HOLLOW_Z + 0.02], [0.01, HOLLOW_Z + 0.02]], TAU / 4, 60));
 
   // The round opening for the back: its wall, the shelf, the hollow for the movement and the floor behind the dial.
   const mouth = run(0, seatY, 38).map(y => { const x = Math.sqrt(SEAT ** 2 - y * y); return [[x, y, SEAT_Z], x, y]; });
@@ -323,7 +340,7 @@ function crown(M, S) {
   for (const l of letters) if (!l.index) l.setIndex(Array.from({ length: l.attributes.position.count }, (_, i) => i));   // merge() wants all or none
 
   const ground = S.satin.clone();
-  ground.name = 'crown ground'; ground.normalMap = grain(M.maxAniso || 1); ground.normalScale = new THREE.Vector2(0.9, 0.9);
+  ground.name = 'crown ground'; ground.normalMap = grain(M.maxAniso || 1); ground.normalScale = new THREE.Vector2(0.5, 0.5);
   const g = new THREE.Group();
   g.name = 'crown';
   g.add(part(geometry(P, N, U, I), S.edge, 'crown teeth'), part(merge([cap, ...letters]), S.zaratsu, 'crown cap and letters'),
@@ -334,16 +351,18 @@ function crown(M, S) {
   return { group: g, dispose() { ground.normalMap.dispose(); ground.dispose(); } };
 }
 
-/** [R] The ground's grain: small soft lumps like fine leather, about 0.09 across, on both end-on pictures. */
+/** [R] The ground's grain: soft uneven lumps like fine leather, 0.05 to 0.1 across, on both end-on pictures. */
 function grain(aniso) {
-  const n = 256, cells = 34, rand = rng(9), knots = Float32Array.from({ length: cells * cells }, () => rand()), h = new Float32Array(n * n), px = new Uint8Array(n * n * 4);
-  const s = (t) => t * t * (3 - 2 * t), K = (i, j) => knots[(j % cells) * cells + (i % cells)];
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const u = x * cells / n, v = y * cells / n, i = Math.floor(u), j = Math.floor(v), a = s(u - i), b = s(v - j);
-    h[y * n + x] = mix(mix(K(i, j), K(i + 1, j), a), mix(K(i, j + 1), K(i + 1, j + 1), a), b);
+  const n = 256, rand = rng(9), h = new Float32Array(n * n), px = new Uint8Array(n * n * 4), at = (x, y) => h[((y + n) % n) * n + (x + n) % n];
+  for (let k = 0; k < 2600; k++) {
+    const cx = rand() * n, cy = rand() * n, rx = 2.6 + 3.2 * rand(), ry = rx * (0.55 + 0.45 * rand()), a = rand() * Math.PI, c = Math.cos(a), s = Math.sin(a), up = rand() < 0.6 ? 1 : -0.8, R = Math.ceil(rx);
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+      const u = (i * c + j * s) / rx, v = (j * c - i * s) / ry, q = 1 - u * u - v * v;
+      if (q > 0) h[((Math.round(cy) + j + n) % n) * n + (Math.round(cx) + i + n) % n] += up * q * q;
+    }
   }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const q = (y * n + x) * 4, v = unit([(h[y * n + (x + n - 1) % n] - h[y * n + (x + 1) % n]) * 3.2, (h[((y + n - 1) % n) * n + x] - h[((y + 1) % n) * n + x]) * 3.2, 1]);
+    const q = (y * n + x) * 4, v = unit([(at(x - 1, y) - at(x + 1, y)) * 0.55, (at(x, y - 1) - at(x, y + 1)) * 0.55, 1]);
     px[q] = 128 + 127 * v[0]; px[q + 1] = 128 + 127 * v[1]; px[q + 2] = 128 + 127 * v[2]; px[q + 3] = 255;
   }
   const t = new THREE.DataTexture(px, n, n);
@@ -357,7 +376,7 @@ export async function buildCase({ M, S, look, report }) {
   const plain = quarter(false, planes), cut = quarter(true, planes);
   const all = (kind) => [[plain, -1, 1], [plain, -1, -1], [cut, 1, 1], [cut, 1, -1]].flatMap(([q, sx, sy]) => q[kind].map(g => ({ g, sx, sy })));
   // Hair on the flank and the ring at 3 and 9 runs from 12 to 6; on a lug's top along the lug, a little askew as pictured.
-  const hair = ([x, y, z], n) => (Math.abs(n[0]) > 0.75 ? [y / T, z / T] : (() => { const k = 0.3 * Math.max(0, Math.abs(y) - 8), s = Math.sign(y) || 1, t = Math.sign(x) || 1; return [y / T, (Math.abs(x) + k) * t * s / T]; })());
+  const hair = ([x, y, z], n) => (Math.abs(n[0]) > 0.75 ? [y / T, z / T] : [y / T, Math.sign(x) * (Math.abs(x) + 0.3 * Math.max(0, Math.abs(y) - 8)) / T]);
   const flat = ([x, y]) => [y / T, x / T];
   const dark = M.gasket.clone(); dark.name = 'case inside'; dark.side = THREE.DoubleSide;
   const steel = part(gather(all('brushed'), hair), S.brushed, 'case brushed');
