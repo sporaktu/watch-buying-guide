@@ -249,11 +249,14 @@ function webbingPiece(P) {
   const rim = sec(0), t0 = T(0) - 0.12, ends = rim.slice(1, 8).map(([x, h], i) => [x, i < 2 ? 0 : t0 - h, h]); for (const m of [-1, 1]) edge.grid(ends.length, 2, (i, j) => map(m * ends[i][0], 0, ends[i][j + 1]), () => out(0, 0, 0, -1, 0), (i, j) => uvE(ends[i][0], j), () => 0.5);
   nose(edge, P, uvE, 0.8);
   // the thread: rows of short stitches across, each a little rope lying in its own dip
+  // They lie on the cloth: over the plump center, and lower along the edges, which round down to the sides.
+  const flatEdge = (x, s) => { const l = sec(s), a = Math.abs(x); for (let q = 2; q < l.length; q++) if (a <= l[q][0]) return mix(l[q - 1][1], l[q][1], Math.max(0, Math.min(1, (a - l[q - 1][0]) / (l[q][0] - l[q - 1][0] || 1)))); return l[l.length - 1][1] / 2; };
+  const lie = (x, c, up) => { const k = smooth((Math.abs(x) - X + 0.5) / 0.7); return mix(T(c) - 0.12 + 0.28 * up, flatEdge(x, c) - 0.12 + 0.24 * up, k); };
   const sew = new Skin(), W = w(5) - 0.6, n = Math.round(2 * W / (SEW.len + SEW.gap)), step = 2 * W / n;
   for (const c of SEW.at) for (let i = 0; i < n; i++) {
     const x0 = -W + i * step + SEW.gap / 2, l = step - SEW.gap, ds = (hash(i, c * 10) - 0.5) * 0.3, N = 17, K = 12;
-    const line = (t) => [x0 + l * t, c + ds * (t - 0.5), T(c) - 0.12 + 0.28 * Math.sin(Math.PI * t) ** 0.6];
-    sew.grid(N, K, (a, b) => { const t = a / (N - 1), q = line(t), f = 2 * Math.PI * b / K + t * 5, r = SEW.r * (1 + 0.18 * Math.cos(2 * f)) * (a === 0 || a === N - 1 ? 0.5 : 1); return map(q[0], q[1] + r * Math.cos(f), q[2] + r * Math.sin(f)); }, (a, b) => { const t = a / (N - 1), f = 2 * Math.PI * b / K + t * 5; return out(0, c, 0, Math.cos(f), Math.sin(f)); }, (a, b) => [a, b], () => 1, true);
+    const line = (t) => { const x = x0 + l * t; return [x, c + ds * (t - 0.5), lie(x, c, Math.sin(Math.PI * t) ** 0.6)]; };
+    sew.grid(N, K, (a, b) => { const t = a / (N - 1), q = line(t), f = 2 * Math.PI * b / K + t * 5, r = SEW.r * (1 + 0.18 * Math.cos(2 * f)) * (a === 0 || a === N - 1 ? 0.04 : a === 1 || a === N - 2 ? 0.75 : 1); return map(q[0], q[1] + r * Math.cos(f), q[2] + r * Math.sin(f)); }, (a, b) => { const t = a / (N - 1), f = 2 * Math.PI * b / K + t * 5; return out(0, c, 0, Math.cos(f), Math.sin(f)); }, (a, b) => [a, b], () => 1, true);
   }
   return { mid, edge, sew };
 }

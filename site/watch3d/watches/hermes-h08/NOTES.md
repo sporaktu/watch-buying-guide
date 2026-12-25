@@ -117,7 +117,7 @@ own. No stones: no list showed any.
 
 ## Measures
 
-The stage's own count, hero view, on an NVIDIA GeForce RTX 5090: bracelet 412,218 triangles in 105 draw calls; rubber 520,543 in 115; webbing 611,111 in
+The stage's own count, hero view, on an NVIDIA GeForce RTX 5090: bracelet 416,826 triangles in 105 draw calls; rubber 533,855 in 115; webbing 624,423 in
 119. 74 to 78 geometries, 9 to 12 textures (more in the display case and at night, which are the kit's). On screen after about 2 s.
 Front view against the maker's own front picture (W049628WW00, 40 px/mm): case, lugs, bezel, dial, numerals, bars, words, date and hands lie within
 about 1%.
