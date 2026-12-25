@@ -38,6 +38,6 @@ export const models = [
   { ref: '278608-6001', metal: 'steel-rose', dial: 'silver', stones: 'diamonds', band: 'blue', crown: 'sapphire' },
   { ref: '278608-6013', metal: 'steel-rose', dial: 'turquoise', stones: 'diamonds', band: 'light-blue', crown: 'aquamarine' },
   { ref: '278608-4001', metal: 'steel-yellow', dial: 'silver', stones: 'diamonds', band: 'blue', crown: 'sapphire' },
-  { ref: '275378-5001', metal: 'rose', dial: 'silver', stones: 'diamonds', band: 'blue', crown: 'aquamarine' },
+  { ref: '275378-5001', metal: 'rose', dial: 'silver', stones: 'diamonds', band: 'blue', crown: 'sapphire' },
   { ref: '275378-5011', metal: 'rose', dial: 'silver', stones: 'rubies', band: 'red', crown: 'ruby' },
 ];

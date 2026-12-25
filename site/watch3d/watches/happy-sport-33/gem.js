@@ -78,7 +78,7 @@ export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
   const K = KINDS[kind], S = shared(), n = S.planes.length, m = F.copy(F.steel.polished);
   const own = m.onBeforeCompile;
   m.name = kind;
-  m.userData.sparkle = { gem: true, strength: 1 };
+  m.userData.sparkle = { gem: false, room: 'sharp', strength: 1 };      // no glints from the kit: this shader finds the lamps itself, by the stone's true paths
   m.onBeforeCompile = (s, r) => {
     own.call(m, s, r);
     Object.assign(s.uniforms, { gemPlanes: { value: S.planes }, gemCup: { value: new THREE.Color(cup) }, gemEat: { value: new THREE.Vector3(...K.eat) } });
@@ -117,7 +117,7 @@ export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
             else {
               vec3 red = refract( d, - m, ior - ${(K.spread / 2).toFixed(4)} ), blue = refract( d, - m, ior + ${(K.spread / 2).toFixed(4)} );
               light = vec3( gemLight( red, 0.0 ).r, gemLight( way, 0.0 ).g, gemLight( dot( blue, blue ) > 0.1 ? blue : way, 0.0 ).b );
-              light *= 1.0 - 0.8 * smoothstep( 0.965, 0.988, - dot( way, view ) );     // the reader's own head stands in the light it came from
+              light *= 1.0 - 0.92 * smoothstep( 0.90, 0.955, - dot( way, view ) );     // the reader's own head and shoulders stand in the light it came from: the dark arrows in a stone
             }
             seen += left * ( 1.0 - back ) * light;
           }

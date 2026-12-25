@@ -12,7 +12,7 @@ export function curve(table, a) {
 
 export const D = {
   caseD: 33, thick: 10.84,      // [M] across the case's flank, 9 to 3; over both crystals
-  lugToLug: 37.8, lugGap: 16.0, // [R] front
+  lugToLug: 38.5, lugGap: 16.0, // [R] front of three versions, back and side
   // --- mid-case: a round polished band, with four lugs that sweep out of it (case.js) ---
   caseR: 16.5,                  // [M]
   caseTop: 5.35,                // [R] side: where the bezel sits down
@@ -20,15 +20,15 @@ export const D = {
   flankLow: 0.88,               // [R] side: under it the flank turns in, over a dark chamfer, to z 0 at underR
   underR: 15.0,                 // [E] the back starts inside this
   // the outline from above, [y, x] of the 12 to 3 quarter: the circle of caseR up to y 10.6, then into the lug's straight outer side
-  outline: [[10.6, 12.64], [11.1, 12.21], [12.2, 11.64], [13.26, 11.19], [14.55, 10.85], [16.06, 10.64], [17.2, 10.55], [17.9, 10.49]],   // [R] front, both sides
+  outline: [[10.6, 12.64], [11.1, 12.21], [12.2, 11.64], [13.26, 11.19], [14.55, 10.85], [16.06, 10.64], [17.2, 10.55], [18.25, 10.46]],   // [R] front, both sides
   lugIn: 8.0,                   // [R] the lug's inner face, straight along y
-  lugCutY: 14.3,                // [R] front of 278608-3012: between the lugs the case is cut back flat to here, under the bezel's edge
+  lugCutR: 15.35,               // [R] front of 278608-3001 and -3012, back of -3012: between the lugs the case is an upright round wall of this radius, under the bezel's edge
   lugTopX: 9.78,                // [R] front: the ridge between the lug's top and its outer bevel; from there the bevel falls to the outline
-  lugEndY: 18.9,                // [R]
-  studY: 16.13, studZ: 1.78,    // [R] side: the middle of the lug's round end, and of the stud through it (the band's bar)
-  lugEndR: 2.78,                // [R] side: that round
-  lugTop: [[14.5, 5.3], [15.5, 5.02], [16.5, 4.67], [17.5, 4.09], [18.47, 3.21], [18.84, 2.33], [18.9, 1.78]],          // [R] side: the crest, [y, z]
-  lugUnder: [[12.3, 0], [13.5, -0.18], [14.8, -0.81], [16.13, -1.0], [17.4, -0.7], [18.4, 0.2], [18.9, 1.78]],          // [R] side: the underside, [y, z]
+  lugEndY: 19.24,               // [R] half of lugToLug
+  studY: 16.4, studZ: 1.78,     // [R] side: the middle of the lug's round end, and of the stud through it (the band's bar)
+  lugEndR: 2.84,                // [R] side: that round
+  lugTop: [[14.75, 5.3], [15.76, 5.02], [16.78, 4.67], [17.8, 4.09], [18.78, 3.21], [19.16, 2.33], [19.22, 1.78]],          // [R] side: the crest, [y, z]
+  lugUnder: [[12.51, 0], [13.73, -0.18], [15.05, -0.81], [16.4, -1], [17.7, -0.7], [18.71, 0.2], [19.22, 1.78]],          // [R] side: the underside, [y, z]
   studR: 1.42, studX0: 10.5, studX1: 11.75, studFlats: 8,          // [R] front and side: the stud's nut, outside the lug; flats counted on the side picture (case.js counts them again)
   // --- crown (crown.js) ---
   crownZ: 1.25, crownR: 2.65, crownX0: 16.35, crownX1: 18.95, crownFlats: 10,    // [R] front, side
@@ -43,9 +43,9 @@ export const D = {
   floorR: 12.44, floorTop: 5.82, floorUnder: 5.42,                    // [E] the lower crystal: the stones' floor, over the hands
   wall: [[12.42, 2.9], [12.42, 5.42], [12.5, 5.5], [12.85, 7.4]],     // [R] front: the bright wall round the dial, [r, z]; it mirrors the numerals
   // --- the loose stones (stones.js) ---
-  roomR: 12.62,                 // [R] the wall at the height of the settings' girdle: their middles come to 10.95, 11.29 less the room they lean in
-  seatR: 1.33, seatRimR: 1.2, seatH: 1.42, seatGirdle: 0.92,         // [R] front: the setting at its knurled girdle and its rim; [E] heights over its foot
-  stoneR: 1.15, stoneShowR: 1.06,                                     // 0.05 ct is 2.4 across [M] by weight; [R] in view inside the rim
+  roomR: 12.66,                 // [R] the wall at the height of the settings' widest edge: their middles come to 11.29
+  seatR: 1.37, seatRimR: 1.12, seatH: 1.42, seatGirdle: 0.92,        // [R] front: half the way from stone to stone where they touch, and the rim's edge; the polished flank between them is 0.5 high, by how much more of it shows below than above. [E] the height of the rest
+  stoneR: 1.18, stoneShowR: 1.05,                                     // 0.05 ct is 2.4 across [M] by weight; [R] in view inside the rim
   // [R] 278608-3012, both hearts and both their halves averaged: a heart's setting is 7.0 wide and 5.65 tall; its rim from the middle, every
   // 5 degrees from the notch (12 o'clock) round to the point; then the width of the flat rim round the shell
   heart: [2.63, 2.66, 2.73, 2.82, 2.93, 3.07, 3.18, 3.3, 3.42, 3.51, 3.61, 3.66, 3.69, 3.7, 3.67, 3.62, 3.55, 3.45, 3.33, 3.21, 3.09, 2.97, 2.86, 2.77, 2.69, 2.63, 2.59, 2.56, 2.55, 2.55, 2.57, 2.6, 2.64, 2.69, 2.74, 2.79, 2.81],

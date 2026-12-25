@@ -44,7 +44,7 @@ shows a full diamond bezel), -6003, -6004; 275378-0001, -0002, -1003, -5003, -50
 | Movement | 09.01-C, automatic, 3.65 mm thick, 149 parts, 27 jewels, 25,200 an hour, about 42 h | [M]; Monochrome prints 159 parts, Revolution 148 |
 | Finishing | bridges with Cotes de Geneve, mainplate circular-grained, flat hairspring, three-spoke balance | [M]; stripes 2 mm wide [P] Monochrome |
 | Loose stones' settings | white gold on the steel ones, rose gold on 275378-5011 | [M] "Moving elements, material"; the two-tone ones are rose or yellow in the pictures [R] |
-| Lug to lug | 37.8 mm | [R] front, 46.44 px a mm |
+| Lug to lug | 38.5 mm | [R] fronts of 278608-3001, -3002 and -3012 (38.5, 38.5, 38.9 at 46.4 px a mm), back and side |
 | Between the lugs | 16.0 mm | [R] front |
 
 ## Measured on the pictures
@@ -53,7 +53,7 @@ shows a full diamond bezel), -6003, -6004; 275378-0001, -0002, -1003, -5003, -50
   away and 9.5 degrees below the axis, so a part z higher sits 7.7 px a mm further up.
 - **Crown side, _05**: 39.0 px a mm at the middle of the watch, 40.6 at the lugs, center x 1650; heights scaled to 10.84 over all.
 - Heights over the underside of the mid-case [R]: back's flat -2.62, its shoulder -0.96, flank 0.88 to 4.5, case top 5.35, bezel's band to
-  6.05, bezel top 7.83, crystal 8.22. Lug end: a round of 2.8 about the stud at y 16.13, z 1.78; crown's axis at z 1.25.
+  6.05, bezel top 7.83, crystal 8.22. Lug end: a round of 2.84 about the stud at y 16.4, z 1.78; crown's axis at z 1.25.
 - Radii [R]: bezel 15.4 outside, 13.42 inside; crystal's seat 13.05; wall 12.42 at the dial, 12.85 under the crystal; minute line 11.69;
   guilloche disc 7.5; crown 5.3 across, from x 16.4 to 18.9, ten facets.
 - Loose stones [R]: setting 2.66 across at its knurled girdle, 2.4 at the rim, stone 2.12 in view; they lie against the wall 10.95 from the

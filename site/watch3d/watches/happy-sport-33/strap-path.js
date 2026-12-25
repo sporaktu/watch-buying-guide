@@ -18,7 +18,7 @@ const STRAP = {
   peak: 0.1, spread: 0.25, second: 0.4, base: 0.3, maxTurn: 6.5 * DEG,
   width: 16, end: 14,       // [M]
   air: 0.1, taper: 62,      // [E]
-  wrapY: 1.55, wrapUp: 1.6, wrapDown: 1.45,    // [R] front: the strap's end stands at y 14.5
+  wrapY: 0.98, wrapSide: 1.55, wrapUp: 1.6, wrapDown: 1.45,    // [R] front of 278608-3001: the strap's end stands at y 14.85 near the lugs; in its middle it gives way to the case's round wall (strapEndY)
   top: 1.45, under: 1.25,   // [R] about 2.7 thick beside the lugs, lining included
   endTop: 1.05, endUnder: 0.95,               // [R] 2.0 at the tip
   short: 70, long: 105,     // [M]
@@ -77,7 +77,7 @@ export function solveStrap(spec = {}) {
 
   const need = (ok, text) => { if (!ok) failures.push(text); };
   need(width(0) <= 2 * D.lugIn - 0.1, 'the strap is wider than the gap between the lugs');
-  need(D.studY - o.wrapY >= D.lugCutY + 0.2, 'the strap runs into the case at the spring bar');
+  need(D.studY - o.wrapY >= D.lugCutR + 0.05 && D.studY - o.wrapSide >= Math.sqrt(D.lugCutR ** 2 - 25) + 0.05, 'the strap runs into the case at the spring bar');
   need(Math.abs(L.seam[0]) < 0.01, 'the loop does not close');
   // the buckle is rigid and the strap is not: under its whole length the leather may bend away from it by no more than a hair
   const at0 = loop(uP), at1 = loop(uP + o.frame1), bend = Math.abs((at1.P[0] - at0.P[0]) * at0.N[0] + (at1.P[1] - at0.P[1]) * at0.N[1]);
@@ -92,3 +92,6 @@ export function solveStrap(spec = {}) {
   const at = (u) => loop(u).P.map((v) => +v.toFixed(2)), summary = { half, bendUnderBuckle: +bend.toFixed(3), buckleAt: at(uP), bottomZ: at(half)[1], widest: +Math.max(...L.pins.map((p) => p[0])).toFixed(1), overlap: +(o.long - sP).toFixed(1), holeInUse: o.inUse + 1 };
   return { o, L, half, width, longHalf, faces, loop, lift, shortLine, longLine, uP, sP, holeS, failures, summary };
 }
+
+/** Where the strap's end stands at x across it, as a y: straight near the lugs, hollowed in the middle round the case's wall. */
+export const strapEndY = (x, o = STRAP) => Math.max(D.studY - o.wrapSide, Math.sqrt(Math.max(0, (D.studY - o.wrapY) ** 2 - x * x)));

@@ -1,5 +1,5 @@
-// The loose stones. Each is set in a little capsule of the version's metal, wide at a milled edge and running down to a point like a
-// spinning top [P, Revolution; R, the maker's fronts], and lies free between the two sapphires: motion.js says where it slides and how it
+// The loose stones. Each is set in a little capsule of the version's metal: a bright rim with a grained edge, a smooth flank that
+// slopes out and mirrors the dial, and under its widest edge a cone that runs down to a point, like a spinning top [P, Revolution; R, the maker's fronts], and lies free between the two sapphires: motion.js says where it slides and how it
 // spins, gem.js how the cut stone looks. 278608-3012 has two hearts of mother-of-pearl among three diamonds, 275378-5011 three rubies among
 // two diamonds.
 //
@@ -11,7 +11,7 @@ import { D } from './dims.js';
 import { makeStones, checkStones, downFrom } from './motion.js';
 import { buildGem, gemMaterial, gemHeights, checkGem } from './gem.js';
 
-const TAU = 2 * Math.PI, TEETH = 72, LEAN = 0.06;      // the milled edge; rad, how far a stone at rest leans over on its point
+const TAU = 2 * Math.PI, GRAINS = 96, LEAN = 0.06;      // round the rim's edge; rad, how far a stone at rest leans over on its point
 
 // Where they lie at first, seen from the front, read off the maker's pictures: [what, x, y, turn]. The solver lets them settle from here.
 const row = (kinds) => kinds.map((kind, i) => { const a = -Math.PI / 2 + (i - 2) * 0.262, r = D.roomR - D.seatR - 0.02; return [kind, r * Math.cos(a), r * Math.sin(a), i * 1.3]; });
@@ -35,11 +35,12 @@ export const checkVersion = (stones) => checkStones({ seats: LAID[stones].map(se
 
 function buildSeat() {
   const h = D.seatH, g = D.seatGirdle, R = D.seatR, r = D.seatRimR, s = D.stoneShowR;
-  const milled = (rr, z, phi) => { const k = Math.max(0, 1 - Math.abs(z - g) / 0.1); return [rr - 0.035 * k * (0.5 + 0.5 * Math.cos(TEETH * phi)), z]; };
+  const grained = (rr, z, phi) => { const k = Math.max(0, 1 - Math.abs(rr - r) / 0.035); return [rr, z - 0.016 * k * (0.5 + 0.5 * Math.cos(GRAINS * phi))]; };
   return merge([
-    lathe([[[0.1, 0], [0.24, 0.03], [R - 0.1, g - 0.2], [R - 0.03, g - 0.11]]], { segs: 96 }),
-    lathe([[[R - 0.03, g - 0.11], [R, g - 0.07], [R, g + 0.07], [R - 0.03, g + 0.11]]], { segs: TEETH * 6, mod: milled }),
-    lathe([[[R - 0.03, g + 0.11], [r + 0.03, h - 0.06], [r, h - 0.02], [r - 0.03, h], [s + 0.03, h], [s, h - 0.02], [s, h - 0.12]]], { segs: 96 }),
+    lathe([[[0.1, 0], [0.24, 0.03], [R - 0.14, g - 0.22], [R - 0.05, g - 0.12], [R - 0.01, g - 0.06]]], { segs: 96 }),
+    lathe([[[R - 0.01, g - 0.06], [R, g - 0.03], [R - 0.004, g]], [[R - 0.004, g], [r + 0.015, h - 0.03]]], { segs: 96 }),
+    lathe([[[r + 0.015, h - 0.03], [r + 0.004, h - 0.008], [r - 0.014, h], [r - 0.034, h - 0.002]]], { segs: GRAINS * 6, mod: grained }),
+    lathe([[[r - 0.034, h - 0.002], [s + 0.014, h - 0.006], [s, h - 0.02], [s, h - 0.12]]], { segs: 96 }),
     lathe([[[s, h - 0.12], [s - 0.02, h - 0.45], [0, 0.12]]], { segs: 48 }),       // the cup behind the stone
   ]);
 }
@@ -76,7 +77,7 @@ function buildStones({ frozen = false, report, model, F, metals }) {
   const checked = checkVersion(kind);
   if (report) { report.warnings.push(...checked.bad.map((t) => `stones: ${t}`), ...checkGem().map((t) => `stones: ${t}`)); report.stones = checked; }
 
-  const seat = buildSeat(), metal = F.copy(trim.polished), cup = trim.polished.color, girdle = D.seatH - 0.05 - gemHeights().top * D.stoneR;
+  const seat = buildSeat(), metal = F.overDial(F.copy(trim.polished)), cup = trim.polished.color, girdle = D.seatH + 0.04 - gemHeights().top * D.stoneR;
   const gems = {}, gem = (k) => (gems[k] = gems[k] || gemMaterial(F, k, { cup }));
   let heart = null;
   const items = laid.map(([what]) => {
