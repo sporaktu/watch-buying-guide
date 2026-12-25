@@ -31,7 +31,8 @@ them read on the maker's page yet.
 | Small | W404215WW00 | steel | gold-brown Epsom, white stitch | $3,675 |
 | Small | W404216WW00 | steel | black Epsom, black stitch | $3,675 |
 | Small | W407845WW00 | steel | steel bracelet | $4,500 |
-| Small | W404380WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,250 |
+| Small | W403484WW00 | yellow gold plated | étoupe, white stitch | none read yet |
+| Small | W404380WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,025 [A] 2025-12-28; $4,250 in a search result |
 | Small | W404381WW00 | yellow gold plated | black Epsom, black stitch | $4,250 |
 | Medium | W404223WW00 | steel | étoupe, white stitch | $4,000 |
 | Medium | W404229WW00 | steel | gold-brown Epsom, white stitch | $4,000 |
@@ -59,9 +60,17 @@ Double tour: search results name it only as a strap sold on its own, for the Min
 | Medium | 30 mm | 26 x 26 mm | 26.0 | 29.2 | 33.9 |
 | Large | 34 mm | 30.5 x 30.5 mm | 30.5 | 34.6 | 40.2 |
 
-The older pair is taken as the square body between the arms, and today's name as roughly the whole width with the feet. No source says
-so. It rests on one test: with the body set to the older pair, the feet come out within 1.2 mm of today's name in all four sizes. Set
-the body to today's name instead and the feet of the Mini would be 24.4 mm apart, which matches neither figure.
+The older pair is the square body between the arms, and today's name is close to the width over the feet. What this rests on:
+
+- The maker's page for W404380WW00, archived 2025-12-28 [A], gives the Small a case width of 21 mm and a "lug to lug height" of 25 mm.
+  Search results give 17, 26 and 30 mm wide for the Mini, Medium and Large [S].
+- Those two figures cannot both be the outline on the maker's own front: there the height over the feet is 1.39 times the body's width, so
+  a body of 21 mm stands about 29 mm tall. 25 mm fits the width over the feet (24.1 mm).
+- Dealers who measured the same Small (HH1.210) give about 21 mm across the body, 24 to 25 mm at the widest, 29 to 30 mm tall, a 16 mm
+  strap and 6 to 6.5 mm thick [P, read in search results].
+- Straps sold on their own are 13, 16 and 20 mm at the case [S]; the pictures give 12.7, 15.4 and 19.0 mm at this scale.
+
+So the maker's figure of 25 mm is kept as the name of the size, and the watch is built to the measured outline.
 
 The heights were corrected by 0.2 to 0.5 mm after the outlines were laid over the four fronts; the strap is 12.7, 15.4, 19.0 and
 22.6 mm wide where it leaves the case [R].

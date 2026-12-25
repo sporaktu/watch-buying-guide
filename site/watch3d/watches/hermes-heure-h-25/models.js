@@ -17,6 +17,7 @@ export const models = [
   { ref: 'W403486WW00', metal: 'steel', strap: 'etoupe' },
   { ref: 'W404215WW00', metal: 'steel', strap: 'gold' },
   { ref: 'W404216WW00', metal: 'steel', strap: 'black' },
+  { ref: 'W403484WW00', metal: 'gold', strap: 'etoupe' },
   { ref: 'W404380WW00', metal: 'gold', strap: 'gold' },
   { ref: 'W404381WW00', metal: 'gold', strap: 'black' },
   { ref: 'W407845WW00', metal: 'steel', strap: 'bracelet' },

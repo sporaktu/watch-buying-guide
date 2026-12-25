@@ -18,7 +18,20 @@ const LINKS = {
   blade: 0.5,                                  // [E] the blades' thickness, taken out of the lowest links
 };
 const FOOT = 0.3;                              // [E] how far the plates' lower edges are cut back, so that the links can turn
-const EDGE = 5, DOME = 6;                      // rows over the soft edge, and from there to the middle
+const EDGE = 5, DOME = 7;                      // rows over the soft edge, and from there to the middle
+const BEND = 6, ALONG = 7;                     // steps round a corner, and points added along each straight side
+
+/** A rounded rectangle with points along its straight sides too. With points only at the corners a soft top turns into four flat triangles. */
+function pillow(hx, hy, r) {
+  const c = square(hx, hy, r, BEND), per = c.length / 4, out = [];
+  if (!Number.isInteger(per)) throw new Error(`a rounded square of ${c.length} points has no four equal corners`);
+  c.forEach((p, i) => {
+    out.push([p[0], p[1]]); if ((i + 1) % per) return;
+    const q = c[(i + 1) % c.length];
+    for (let k = 1; k <= ALONG; k++) out.push([p[0] + (q[0] - p[0]) * k / (ALONG + 1), p[1] + (q[1] - p[1]) * k / (ALONG + 1)]);
+  });
+  return out;
+}
 
 /** Where each link lies: { o, L, links: [{ P, T, N, low }], failures, summary }. links run from the 12 o'clock side round to 6. */
 export function solveBracelet(size, spec = {}) {
@@ -45,8 +58,8 @@ export function solveBracelet(size, spec = {}) {
 }
 
 /** A pad on the plane: a rounded rectangle from z0 up to z1, its upper edge soft, its top falling by bowX and bowY towards the sides. */
-function pad(cx, hx, hy, r, z0, z1, { round, bowX = 0, bowY = 0, foot = 0 }) {
-  const line = (d) => square(hx - d, hy - d, Math.max(0.05, r - d), 8).map(([x, y]) => [x, y]);
+export function pad(cx, hx, hy, r, z0, z1, { round, bowX = 0, bowY = 0, foot = 0 }) {
+  const line = (d) => pillow(hx - d, hy - d, Math.max(0.05, r - d));
   const fall = (x, y) => bowX * (x / hx) ** 2 + bowY * (y / hy) ** 2, rows = [];
   if (foot) rows.push({ line: line(foot), z: () => z0 }, { line: line(0), z: () => z0 + foot }); else rows.push({ line: line(0), z: () => z0 });
   for (let i = 0; i <= EDGE; i++) { const a = (i / EDGE) * Math.PI / 2; rows.push({ line: line(round * (1 - Math.cos(a))), z: (x, y) => z1 - round * (1 - Math.sin(a)) - fall(x, y) }); }
