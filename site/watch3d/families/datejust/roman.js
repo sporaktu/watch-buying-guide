@@ -83,7 +83,7 @@ export default (size) => {
     return [nx * l, ny * l, Math.sqrt(1 - l * l)];
   }
   function serifed() {
-    const S = SERIFED, R = { T: S.r1, t: S.u1, b: S.u0, B: S.r0 }, LEVELS = 5;
+    const S = SERIFED, R = { T: S.r1, t: S.u1, b: S.u0, B: S.r0 }, LEVELS = 4, STRAY = 0.07, FINEST = 0.085;
     /** The points of a ring, corners marked with their radius and the points between them on a circle with none. */
     const ring = (list) => {
       const out = [], n = list.length, y = (t, q) => (typeof q === 'string' ? Math.sqrt(R[q] ** 2 - t * t) : q);
@@ -104,12 +104,13 @@ export default (size) => {
         if (!pts[i][2]) return [...p, 0];
         const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], q = pts[i], out = (q[0] - a[0]) * (b[1] - q[1]) - (q[1] - a[1]) * (b[0] - q[0]) > 0;
         return [...p, out !== hole ? Math.max(0.006, pts[i][2] - d) : pts[i][2] + d];
-      }), 0, 3);
+      }), 0, 2);
     };
     const outlines = [], geos = [];
     for (const [hour, sets] of Object.entries(S.at)) {
       const h = Number(hour), P = [], N = [], rings = sets.map(ring);
       const put = (p, z, n) => { P.push(...mm(p, h), z); const l = Math.hypot(...n), [a, b] = mm(n, h); N.push(a / l, b / l, n[2] / l); };
+      const bands = [], spots = [], lean = [];
       const tops = rings.map((pts, r) => {
         const hole = r > 0, rows = [{ p: drawn(pts, 0, hole), z: D.dialZ - 0.02, up: 0 }];
         for (let k = 0; k <= LEVELS; k++) {
@@ -119,25 +120,63 @@ export default (size) => {
         const foot = rows[0].p, n = foot.length;
         const way = foot.map((_, i) => { const a = foot[(i + n - 1) % n], b = foot[(i + 1) % n], x = b[1] - a[1], y = a[0] - b[0], l = Math.hypot(x, y) || 1; return hole ? [-x / l, -y / l] : [x / l, y / l]; });
         const normal = (row, i) => [way[i][0] * (row.out ?? 1), way[i][1] * (row.out ?? 1), row.up];
-        for (let k = 1; k < rows.length; k++) for (let i = 0; i < n; i++) {
+        for (let k = 1; k < rows.length - 1; k++) for (let i = 0; i < n; i++) {
           const j = (i + 1) % n, A = rows[k - 1], B = rows[k], q = [[A, i], [A, j], [B, j], [A, i], [B, j], [B, i]];
           for (const [row, v] of hole ? q.reverse() : q) put(row.p[v], row.z, normal(row, v));
         }
         if (hole) foot.reverse();
-        return rows.at(-1).p;
+        const [low, last] = rows.slice(-2);
+        bands.push((i, over) => {        // the roll's last band, ending on every point the top has along its edge
+          const j = (i + 1) % n, q = [[low.p[i], low.z, normal(low, i)], [low.p[j], low.z, normal(low, j)]], line = over.map((v) => [spots[v], last.z, lean[v]]);
+          const tri = (a, b, c) => { for (const v of hole ? [c, b, a] : [a, b, c]) put(...v); };
+          tri(q[0], q[1], line.at(-1)); for (let m = line.length - 1; m > 0; m--) tri(q[0], line[m], line[m - 1]);
+        });
+        return last.p.map((p, i) => ({ p, lean: normal(last, i) }));
       });
       outlines.push(rings.map((pts, r) => { const q = drawn(pts, 0, r > 0).map((p) => mm(p, h)); return r ? q.reverse() : q; }));
-      const V = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), all = tops.flat(), z = D.dialZ + S.wall + S.rise * Math.sin(S.end * DEG);
-      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(V(tops[0]), tops.slice(1).map((t) => V(t)))) {
-        const [p, q, r] = [all[a], all[b], all[c]], up = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0;
-        const cut = (a, b, c) => {      // in pieces under 0.07, so the lean below runs smoothly over them
-          const L = [[a, b], [b, c], [c, a]].map(([u, v]) => Math.hypot(u[0] - v[0], u[1] - v[1])), k = L.indexOf(Math.max(...L));
-          if (L[k] > 0.07) { const [u, v, w] = [[a, b, c], [b, c, a], [c, a, b]][k], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2]; cut(u, m, w); cut(m, v, w); return; }
-          const mid = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3];
-          for (const v of [a, b, c]) put(v, z, leaning([v[0] + (mid[0] - v[0]) * 0.05, v[1] + (mid[1] - v[1]) * 0.05], tops));
-        };
-        cut(...(up ? [p, q, r] : [p, r, q]));
+      // The top: an edge is halved for both its triangles at once, where the lean along it strays from the one that is meant, and with it the longest
+      // edge of each triangle it touches. So there is no crack, and the flat middle takes few.
+      const edges = tops.map((t) => t.map((v) => v.p)), V = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), z = D.dialZ + S.wall + S.rise * Math.sin(S.end * DEG);
+      spots.push(...edges.flat()); lean.push(...tops.flat().map((v) => { const l = Math.hypot(...v.lean); return v.lean.map((q) => q / l); }));
+      const key = (a, b) => (a < b ? a * 65536 + b : b * 65536 + a), long = (a, b) => Math.hypot(spots[a][0] - spots[b][0], spots[a][1] - spots[b][1]), halves = new Map(), known = new Map(), rim = new Set();
+      const sides = (t) => [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]];
+      const strays = (a, b) => {
+        const k = key(a, b);
+        if (!known.has(k)) known.set(k, long(a, b) > FINEST && !rim.has(k) && [0.2, 0.35, 0.5, 0.65, 0.8].some((t) => {
+          const n = leaning([spots[a][0] * (1 - t) + spots[b][0] * t, spots[a][1] * (1 - t) + spots[b][1] * t], edges);
+          return Math.hypot(lean[a][0] * (1 - t) + lean[b][0] * t - n[0], lean[a][1] * (1 - t) + lean[b][1] * t - n[1]) > STRAY; }));
+        return known.get(k);
+      };
+      const halve = (a, b) => {
+        const k = key(a, b), m = [(spots[a][0] + spots[b][0]) / 2, (spots[a][1] + spots[b][1]) / 2], n = [0, 1, 2].map((q) => lean[a][q] + lean[b][q]), l = Math.hypot(...n);
+        spots.push(m); lean.push(rim.has(k) ? n.map((q) => q / l) : leaning(m, edges)); halves.set(k, spots.length - 1);
+        if (rim.has(k)) { rim.add(key(a, spots.length - 1)); rim.add(key(b, spots.length - 1)); }
+      };
+      let from = 0; const starts = edges.map((t) => { const at = from; t.forEach((_, i) => rim.add(key(at + i, at + (i + 1) % t.length))); from += t.length; return at; });
+      let todo = THREE.ShapeUtils.triangulateShape(V(edges[0]), edges.slice(1).map((t) => V(t))).map(([a, b, c]) => {
+        const [p, q, r] = [spots[a], spots[b], spots[c]]; return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0 ? [a, b, c] : [a, c, b]; });
+      for (;;) {
+        for (const t of todo) for (const [a, b] of sides(t)) if (!halves.has(key(a, b)) && strays(a, b)) halve(a, b);
+        for (let more = true; more;) {
+          more = false;
+          for (const t of todo) {
+            const E = sides(t); if (!E.some(([a, b]) => halves.has(key(a, b)))) continue;
+            const [a, b] = E.reduce((x, y) => (long(...y) > long(...x) + 1e-9 ? y : x)); if (!halves.has(key(a, b))) { halve(a, b); more = true; }
+          }
+        }
+        const next = todo.flatMap((t) => {
+          const m = sides(t).map(([a, b]) => halves.get(key(a, b))), n = m.filter((v) => v !== undefined).length;
+          if (!n) return [t];
+          if (n === 3) return [[t[0], m[0], m[2]], [m[0], t[1], m[1]], [m[2], m[1], t[2]], [m[0], m[1], m[2]]];
+          const k = n === 1 ? m.findIndex((v) => v !== undefined) : (m.indexOf(undefined) + 1) % 3, [u, v, w] = [t[k], t[(k + 1) % 3], t[(k + 2) % 3]], f = m[k], g = m[(k + 1) % 3];
+          return n === 1 ? [[u, f, w], [f, v, w]] : [[f, v, g], ...(long(u, g) < long(f, w) ? [[u, f, g], [u, g, w]] : [[u, f, w], [f, g, w]])];
+        });
+        if (next.length === todo.length) break;
+        todo = next;
       }
+      for (const t of todo) for (const v of t) put(spots[v], z, lean[v]);
+      const along = (a, b) => { const m = halves.get(key(a, b)); return m === undefined ? [a, b] : [...along(a, m), ...along(m, b).slice(1)]; };
+      edges.forEach((t, r) => t.forEach((_, i) => bands[r](i, along(starts[r] + i, starts[r] + (i + 1) % t.length))));
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 3 !== 2), 2));

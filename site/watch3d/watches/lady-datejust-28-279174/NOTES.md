@@ -54,3 +54,16 @@ not: Rolex's pages name Chromalight on the bar dials only.
 saved copies of Rolex's own pages and, for two versions, from an authorized dealer's pages read on 24 December 2026. 68 were read for
 the version itself. 20 take the figure of a version that costs the same (same metal, bezel, bracelet and kind of dial), and their note
 says so.
+
+## Known faults
+
+- The lugs are 0.3 to 0.6 mm too wide at the very corner of their tips. The rest of the outline is within 0.05 mm of Rolex's picture.
+- The dark band along the case's flank stops a little short of the lug tips.
+- The Oyster's links far from the case look shorter from the front than on Rolex's pictures: Rolex lays the band flatter there than in
+  its own side view, which this one follows. Its outer rows are about 0.2 mm narrower at the second link.
+- No picture of an open clasp of a 28 was found. The inside of both clasps, their blades and hinges, is an estimate.
+- The dark sides of the gold hands are black; Rolex's are dark brown. The applied coronet is flatter than the real one.
+- On the white Roman dial the left wall of the date window is too pale.
+- That the Roman dials do not glow rests on the pages naming no Chromalight; no night picture of one was found.
+- The light the date lens throws on the dial below it is not made.
+- The faults the 41's notes list for the shared parts hold here too.
