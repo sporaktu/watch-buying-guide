@@ -59,7 +59,7 @@ Full gold is sold only with a diamond bezel, and there is no small Constellation
 What differs beyond the dial's colour [R]:
 
 - **Finish.** The four plain steel watches in black, silver and peacock blue are polished all over: case top, bezel, links. The rest are brushed there,
-  with polished flanks, claws and bars. The links are the same: their seams lie on the same lines in both finishes.
+  with polished claws and bars. The links are the same: their seams lie on the same lines in both finishes.
 - **Bars.** On the 25 and 28 the polished bar between two links runs the whole width. On the 29 it is a capsule let into notches in the middle of the
   links, with a thinner steel bar at each side. On the two-tone watches the bars (the 29: the capsules) are gold, as are bezel, claws, crown.
 - **Coloured numerals** on four 28 mm dials: light blue, pink, green, purple. The others have the bare engraving.
@@ -104,7 +104,12 @@ y 14.87, the second 6.7 further on and 25 degrees down; the crown's axis -2.0; t
 **Flat bracelet** (picture 2 of several references, 3000 x 3750, about 54.9 px/mm in all three sizes): links 393 px from bar to bar (29: 386), short link 260 (255), end piece 248 (269), clasp
 plate 625 (612), slot between two links' top edges 63 (29: 40 at the sides, 116 at the capsule); widths 636, 735 and 725 px.
 
-**Links on each half.** Monochrome's photograph of the 29 from behind shows 7 or 8 full links a side before the short one: the bracelet as sold. The model has 6 a side, sized to about 145 mm round.
+**The 29's capsules** (fronts of 131.20.29.20.02.002, 131.20.29.20.55.001 and 131.10.29.20.55.001, 33.2 px/mm): 10.1 mm long at the case, 9.95 and 9.7 at the next two joints, 9.55 beside the clasp, while the band
+goes from 17.3 to 13.2.
+
+**Crown** (picture landscape3 of 131.20.28.60.55.002, solved camera): groove ends 18 degrees apart, 20 on the 28 and the 25; 16 to 17 degrees on the 29, 22 give or take one.
+
+**Links on each half.** Monochrome's photograph of the 29 from behind shows 7 or 8 full links a side before the short one: the bracelet as sold. The model has 7 a side, about 160 mm round: with six the wrist view tore the 29's band on wrists of 205 mm and up.
 
 ## Wording
 
