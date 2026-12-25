@@ -40,7 +40,7 @@ function buildCrown({ F, metals, model }) {
   add(tail, trim.polishedAO, 'crown tail');
   add(lathe([[[1.2, 15.2], [1.2, TAIL + 0.02]]], { segs: 48 }), F.dark, 'crown stem');
 
-  const r = D.crownStoneR + 0.05 /* the girdle, under the collar */, gem = gemMaterial(F, model.crown, { cup: trim.polished.color }), stone = buildGem(r, gem);
+  const r = D.crownStoneR + 0.05 /* the girdle, under the collar */, gem = gemMaterial(F, model.crown === 'ruby' ? 'crownRuby' : model.crown, { cup: trim.polished.color }), stone = buildGem(r, gem);
   stone.position.z = 19.03 - gemHeights().top * r;       // [R] front: its table stands 3 px, 0.06 mm, over the rim
   stone.rotation.z = 0.2; stone.castShadow = stone.receiveShadow = true; lay.add(stone);
   return { group, dispose() { gem.dispose(); } };

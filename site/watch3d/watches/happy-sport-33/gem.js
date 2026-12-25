@@ -62,13 +62,15 @@ function shared() {
 export const gemHeights = () => ({ top: shared().top, culet: shared().culet });
 
 // ior; spread: how far red and blue part on the way out (a little over the truth, for stones this small); eat: what the stone swallows of
-// red, green and blue in a girdle radius of its body; cup: the metal it sits in, as light comes back from it
+// red, green and blue in a girdle radius of its body; cup: the metal it sits in, as light comes back from it;
+// gain: how much brighter the maker's lamp makes a pale stone than this room does. eat and gain [R]: the crowns' _05 pictures
 const KINDS = {
   diamond: { ior: 2.417, spread: 0.03, eat: [0, 0, 0] },
-  ruby: { ior: 1.77, spread: 0.01, eat: [0.05, 1.5, 1.05] },
-  sapphire: { ior: 1.77, spread: 0.01, eat: [1.7, 1.05, 0.1] },
-  aquamarine: { ior: 1.58, spread: 0.008, eat: [0.3, 0.08, 0.04] },
-  tourmaline: { ior: 1.63, spread: 0.01, eat: [0.75, 0.16, 0.42] },
+  ruby: { ior: 1.77, spread: 0.01, eat: [0.06, 3.4, 2.1], gain: 0.85 },                  // the loose ones: a purer red than the crown's
+  crownRuby: { ior: 1.77, spread: 0.01, eat: [0.02, 3.4, 0.85], gain: 0.88 },
+  sapphire: { ior: 1.77, spread: 0.01, eat: [2.2, 0.95, 0.18], gain: 0.8 },
+  aquamarine: { ior: 1.58, spread: 0.008, eat: [0.34, 0.12, 0.03], gain: 1.75 },
+  tourmaline: { ior: 1.63, spread: 0.01, eat: [0.62, 0.36, 0.95], gain: 0.85 },
 };
 
 /**
@@ -102,7 +104,7 @@ export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
         for ( int i = 0; i < ${n}; i ++ ) { float e = dot( gemPlanes[ i ].xyz, p ) - gemPlanes[ i ].w; if ( e > most && dot( gemPlanes[ i ].xyz, view ) < 0.0 ) { most = e; n = gemPlanes[ i ].xyz; } }
         const float ior = ${K.ior.toFixed(3)};
         float f0 = pow( ( ior - 1.0 ) / ( ior + 1.0 ), 2.0 ), gloss = f0 + ( 1.0 - f0 ) * pow( 1.0 - max( - dot( view, n ), 0.0 ), 5.0 );
-        vec3 seen = gloss * min( gemLight( reflect( view, n ), 0.0 ), vec3( 4.0 ) ), left = vec3( 1.0 - gloss ), d = refract( view, n, 1.0 / ior );
+        vec3 seen = gloss * min( gemLight( reflect( view, n ), 0.0 ), vec3( 4.0 ) ), left = vec3( ${(K.gain || 1).toFixed(2)} * ( 1.0 - gloss ) ), d = refract( view, n, 1.0 / ior );
         for ( int b = 0; b < ${bounces}; b ++ ) {
           float far = 1e3; vec3 m = n;
           for ( int i = 0; i < ${n}; i ++ ) {
