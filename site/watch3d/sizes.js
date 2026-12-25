@@ -31,6 +31,7 @@ export const SIZES = {
   'cartier-tank-30-5': { diameter: 30.5, thickness: 10.11, lugToLug: 36.7 },   // M M M; the width and the length of the case
   'cartier-tank-31': { diameter: 31, thickness: 8.37, lugToLug: 41 },   // M M M; the width and the length of the case
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
+  'casio-abl-100': { diameter: 37.9, thickness: 8.2, lugToLug: 41.6 },   // M M M
   'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P
   'constellation-25': { diameter: 25, thickness: 8.11, lugToLug: 27.5 },   // M M M
