@@ -6,8 +6,8 @@ import * as THREE from '../../vendor/three.module.js';
 /** Colours, sRGB, read off the maker's pictures; research/watch3d/cartier-tank.md. deep: the floor of an engraving. */
 export const METALS = {
   steel: { base: 0xcbccce, deep: 0x6f7072 },
-  rose: { base: 0xf0bd97, deep: 0xb07a58 },
-  yellow: { base: 0xecc987, deep: 0xa07c3e },
+  rose: { base: 0xf0c4a2, deep: 0xb08062 },
+  yellow: { base: 0xecce9a, deep: 0xa0804c },
   platinum: { base: 0xd6d6d4, deep: 0x7c7c7a },
 };
 

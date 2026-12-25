@@ -37,7 +37,7 @@ const SKELETON = {
   rear: [[0, 0], [4, -0.14], [8, -0.38], [12, -0.61], [16, -1.22], [20, -1.95], [22.2, -2.24]],
   frame: [[0, 7.67], [4, 7.51], [8, 6.96], [12, 6.04], [16, 4.78], [16.7, 4.55]],                 // the frame's front edge
   glass: [[0, 7.67], [4, 7.51], [8, 6.96], [12, 6.04], [16, 4.78]], glassTop: 7.67, dialUnder: 3.07,
-  backZ: -0.57, plate: [[0, -0.57], [4, -0.61], [8, -0.8], [12, -1.08], [16, -1.46], [17.6, -1.65]], windowX: 8.4, windowY: 15.0, windowR: 0.7,      // [M] 8.24 over all, the back's crystal included
+  backX: 11.1, backY: 18.85, backScrews: [[9.8, 17.4]], backZ: -0.57, plate: [[0, -0.57], [4, -0.61], [8, -0.8], [12, -1.08], [16, -1.46], [18.85, -1.86]], windowX: 8.4, windowY: 16.15, windowR: 0.7,      // [M] 8.24 over all, the back's crystal included; [R] the side picture shows the plate 37.7 long, WHTA0040-5 the rest by its scale
   crownZ: 3.35,
   // --- the movement's own places are in skeleton.js; pivotY: the hands stand above the middle of the case
   pivotY: 0.54, dialTop: 4.6, hourL: 5.52, minuteL: 7.7, hourW: 0.7, minuteW: 0.68, hubR: 1.04, pinR: 0.35, hourZ: 4.86, minuteZ: 5.17, pinTop: 5.55,

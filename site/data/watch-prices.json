@@ -1045,7 +1045,8 @@
  "cartier-tank-16-5": {
   "versions": {
    "WGTA0352": {"amount": 9300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0352.html", "date": "2026-12-24"},
-   "WGTA0336": {"amount": 9300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0336.html", "date": "2026-12-24"}
+   "WGTA0336": {"amount": 9300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0336.html", "date": "2026-12-24"},
+   "WGTA0336-navy": {"amount": 9300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0336.html", "date": "2026-12-24"}
   }
  },
  "cartier-tank-27-75": {

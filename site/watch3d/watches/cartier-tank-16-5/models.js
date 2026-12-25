@@ -16,6 +16,7 @@ export const axes = [
   { id: 'band', name: 'Bracelet or strap', choices: [
     { id: 'alligator-shiny', name: 'Black alligator, shiny', swatch: '#101012', phrase: 'shiny black alligator strap' },
     { id: 'pebbled-black', name: 'Black leather, hammered look', swatch: '#1c1c1e', phrase: 'black leather strap with a hammered look' },
+    { id: 'brushed-navy', name: 'Navy leather, brushed', swatch: '#35424f', phrase: 'brushed navy leather strap' },
   ] },
 ];
 
@@ -23,4 +24,5 @@ const louis = { line: 'louis', model: 'louis', metal: 'yellow', movement: 'quart
 export const models = [
   { ref: 'WGTA0352', ...louis, band: 'alligator-shiny' },
   { ref: 'WGTA0336', ...louis, band: 'pebbled-black' },
+  { ref: 'WGTA0336-navy', ...louis, band: 'brushed-navy' },      // the page's text names one strap, its third picture shows this one too
 ];

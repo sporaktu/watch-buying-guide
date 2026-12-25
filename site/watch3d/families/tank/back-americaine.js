@@ -21,8 +21,8 @@ const LAYOUT = {
 };
 
 // The skeleton's words, each line turned the way it runs: a quarter turn reads from 6 to 12 with its tops towards the crown, minus a quarter the other way round.
-const ROUND = [[Math.PI / 2, 'WATER RESISTANT', -0.07, 9.62, 0.8, 9.75], [-Math.PI / 2, 'SWISS MADE', -2.4, 8.5, 0.9, 6.54], [-Math.PI / 2, '4667', 4.29, 8.5, 0.86, 2.2], [0, 'OOOOOO##', -3.93, -16.62, 0.72, 7.1], [0, 'Au 750', 3.58, -16.44, 0.64, 1.96]];
-const MARKS = [['maker', 2.03, -16.14, 0.33, 0.5], ['scales', 5.44, -16.13, 0.4, 0.43], ['head', 6.77, -16.08, 0.5, 0.42]], NAME = [0, 16.28, 1.61], SOCKET = 1.2;
+const ROUND = [[Math.PI / 2, 'WATER RESISTANT', -0.08, 9.62, 0.82, 10.5], [-Math.PI / 2, 'SWISS MADE', -2.58, 8.72, 0.92, 7.05], [-Math.PI / 2, '4667', 4.62, 8.72, 0.9, 2.37], [0, 'OOOOOO##', -3.93, -17.86, 0.76, 7.1], [0, 'Au 750', 3.58, -17.7, 0.69, 1.96]];
+const MARKS = [['maker', 2.03, -17.38, 0.33, 0.54], ['scales', 5.44, -17.37, 0.4, 0.46], ['head', 6.77, -17.32, 0.5, 0.45]], NAME = [0, 17.5, 1.62], SOCKET = 1.2;
 
 export function americaineBack({ M, D, F, model, renderer, report }) {
   const group = new THREE.Group(), X = D.backX, Y = D.backY, cr = D.backR, r = D.backScrewR, [sx, sy] = D.backScrews[0], z = curve(D.plate), base = (y) => -z(y), tilt = (y) => (base(y + 0.02) - base(y - 0.02)) / 0.04; group.name = 'back'; group.rotation.y = Math.PI;
@@ -78,7 +78,7 @@ export function americaineBack({ M, D, F, model, renderer, report }) {
     const tube = (list, hi, lo) => { const k = skin(), n = list.length; for (let i = 0; i < n; i++) { const [p, e] = [list[i], list[(i + 1) % n]], w = [u - (p[0] + e[0]) / 2, v - (p[1] + e[1]) / 2, 0]; k.strip([k.v([...p, hi(p[1])], w), k.v([...e, hi(e[1])], w)], [k.v([...p, lo], w), k.v([...e, lo], w)]); } return k.geo(); };
     const floor = skin(), ring = (list) => [...list, list[0]].map(([x, y]) => floor.v([x, y, z0 - 0.3], [0, 0, 1])), five = turn(5, 1.0), along = Array.from({ length: 40 }, (_, i) => { const s = i / 8, k = Math.floor(s), f = s - k, p = five[k], e = five[(k + 1) % 5]; return [p[0] + (e[0] - p[0]) * f, p[1] + (e[1] - p[1]) * f]; });
     floor.strip(ring(along.map(([x, y]) => { const w = Math.atan2(y - v, x - u); return [u + SOCKET * Math.cos(w), v + SOCKET * Math.sin(w)]; })), ring(along));
-    add(tube(turn(40, SOCKET), base, z0 - 0.32), F.soft, 'back socket hole'); add(floor.geo(), F.satin, 'back socket floor'); add(tube(five, () => z0 - 0.3, z0 - 0.8), F.polished, 'back socket sides');
+    add(tube(turn(40, SOCKET), base, z0 - 0.32), F.soft, 'back socket hole'); add(floor.geo(), F.engraved, 'back socket floor'); add(tube(five, () => z0 - 0.3, z0 - 0.8), F.polished, 'back socket sides');
     const bottom = new THREE.CircleGeometry(1.0, 5); bottom.translate(u, v, z0 - 0.78); add(bottom, F.soft, 'back socket bottom');
   }
 

@@ -78,7 +78,7 @@ export default (size) => ({
     const ink = skin(), flatInk = (p, z, holes = []) => { const all = [p, ...holes].flat(), id = all.map(([x, y]) => ink.v([x, y, z], [0, 0, 1])), v = (l) => l.map(([x, y]) => new THREE.Vector2(x, y)); for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(v(p), holes.map(v))) ink.tri(id[i], id[j], id[k]); };
     for (const m of K.MARKS) flatInk(m, K.TOP + 0.02);
     const grow = (p, d) => insetPoly(loop(p, 1), -d);
-    lay(still, { outline: grow(K.RING, 0.2), holes: K.WINDOWS.map((w) => grow(w, 0.06)), z0: 3.4, z1: K.TOP - 0.7 }, 'underframe', [mat.silver, mat.silver, null]);
+    lay(still, { outline: grow(K.RING, 0.03), holes: K.WINDOWS.map((w) => grow(w, 0.06)), z0: 3.4, z1: K.TOP - 0.7 }, 'underframe', [mat.silver, mat.silver, null]);
     for (const { outline, way, thin } of K.SPOKES) lay(still, { outline, z0: thin ? 3.9 : 0.6, z1: K.TOP - 0.12, b1: 0.07, b0: 0.07, uv: along(way) }, 'spoke', [S.brushed, mat.wall, S.polished]);
     lay(still, { outline: K.NAME, z0: 3.52, z1: 3.88, b1: 0.05 }, 'bridge name', V); lay(still, { outline: K.BARREL_END, z0: 3.5, z1: 3.94, b1: 0.06 }, 'bridge barrel', V);
     lay(still, { outline: K.ESCAPE_BRIDGE.outline, holes: [K.ESCAPE_BRIDGE.hole], z0: 3.4, z1: 3.88, b1: 0.06 }, 'bridge escape', V); lay(still, { outline: K.COCK, z0: 3.1, z1: 3.55, b1: 0.06 }, 'bridge balance', V);
