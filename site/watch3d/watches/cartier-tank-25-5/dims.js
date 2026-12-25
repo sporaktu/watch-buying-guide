@@ -14,9 +14,9 @@ const MUST = {
   bezelX: 9.55, bezelY: 11.4, bezelR: 0.15,   // the frame round the crystal, its outer edge and corners
   openX: 9.1, openY: 10.75, openR: 0.42,      // what is seen of the dial
   // --- heights [R] side
-  shoulderZ: 3.75, brancardTop: 5.1, innerTopZ: 4.35,   // a flank is flat up to the shoulder, then a dome over to the inner edge
+  shoulderZ: 3.75, brancardTop: 5.1, innerTopZ: 5.0,   // a flank is flat up to the shoulder, then a dome over to the inner edge
   barTopZ: 4.75, barEdgeZ: 3.7,        // the brushed bar beside the frame and at its outer edge, a gentle round between [E]
-  bezelTop: 5.2, glassTop: 5.4, glassT: 1.0,  // [R] the crystal stands 0.3 over the brancards; [E] thickness
+  bezelTop: 4.85, glassTop: 5.4, glassT: 1.0,  // [R] the crystal stands 0.3 over the brancards; [E] thickness
   backEdgeZ: -0.6, backZ: -1.2,        // the back plate's upright edge, then a wide shallow bevel
   // --- screws through the flanks [R] side
   sideScrewY: 8.63, sideScrewZ: 1.95, sideScrewR: 0.73,
@@ -46,7 +46,7 @@ const STRAP = {
   half: 86, shape: [[0, -19], [6.4, -21], [10, -31], [13.6, -38], [17.4, -43], [21.2, -53], [25, -66], [28.8, -72], [32.6, -82], [38.2, -93], [44, -105], [47.8, -115], [51.5, -124], [55.2, -131], [58.8, -139], [62.4, -146], [65.8, -153], [69, -159], [72.4, -165], [75.5, -170], [81, -177], [86, -180]],
   width: 19.05, end: 16.2, taper0: 8, taper: 72,
   top: 1.75, under: 1.45, endTop: 0.95, endUnder: 0.85, pad0: 6, pad1: 52,
-  uP: 83.2, long: 113.8, tip: 9.5, gap: 0.08, foldR: 1.4, pivotR: 0.65,
+  uP: 83.2, long: 113.8, tip: 9.5, gap: 0.08, foldR: 1.15, pivotR: 0.55,
   frame0: 9.0, frame1: 12.0,
   holes: 7, inUse: 5, holeAt: 5.6, holePitch: 6.6, holeR: 0.75,
   loops: [7.9, 16.8], loopW: 5.4, loopT: 1.5, stitchIn: 1.35, stitch: 3.4, stitchAt: 5.5,

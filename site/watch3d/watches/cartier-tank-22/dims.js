@@ -9,7 +9,7 @@ import { sizeOf } from '../../families/tank/size.js';
 const MUST = {
   outerX: 11, endY: 14.75,             // [M]
   innerX: 8.12, cornerR: 2.4, bodyY: 11.14, bezelX: 8.08, bezelY: 9.6, bezelR: 0.15, openX: 7.6, openY: 9.0, openR: 0.6,
-  shoulderZ: 3.75, brancardTop: 5.1, innerTopZ: 4.35, barTopZ: 4.75, barEdgeZ: 3.7, bezelTop: 5.2, glassTop: 5.4, glassT: 1.0, backEdgeZ: -0.6, backZ: -1.2,
+  shoulderZ: 3.75, brancardTop: 5.1, innerTopZ: 5.0, barTopZ: 4.75, barEdgeZ: 3.7, bezelTop: 4.85, glassTop: 5.4, glassT: 1.0, backEdgeZ: -0.6, backZ: -1.2,
   sideScrewY: 7.1, sideScrewZ: 1.95, sideScrewR: 0.7,
   backX: 10.2, backY: 11.14, backR: 1.0, backBevel: 1.86, backScrewX: 9.2, backScrewY: 10.05, backScrewR: 0.73,
   crownZ: 1.68, crownR: 2.5, crownBeads: 16, crownX0: 11.25, crownX1: 12.25, crownX2: 13.15, crownX3: 14.97, coneR0: 2.1, coneR1: 1.45, stoneR: 1.33,
@@ -29,7 +29,7 @@ const STRAP = {
   half: 86, shape: [[0, -19], [6.4, -21], [10, -31], [13.6, -40], [17.4, -47], [21.2, -56], [25, -66], [28.8, -73], [32.6, -82], [38.2, -93], [44, -105], [47.8, -115], [51.5, -124], [55.2, -131], [58.8, -139], [62.4, -146], [65.8, -153], [69, -159], [72.4, -165], [75.5, -170], [81, -177], [86, -180]],
   width: 16.1, end: 14.1, taper0: 8, taper: 72,
   top: 1.6, under: 1.4, endTop: 0.95, endUnder: 0.85, pad0: 6, pad1: 52,
-  uP: 83.2, long: 113.8, tip: 8.5, gap: 0.08, foldR: 1.4, pivotR: 0.65, frame0: 8.6, frame1: 11.4,
+  uP: 83.2, long: 113.8, tip: 8.5, gap: 0.08, foldR: 1.15, pivotR: 0.55, frame0: 8.6, frame1: 11.4,
   holes: 7, inUse: 5, holeAt: 5.4, holePitch: 6.6, holeR: 0.7, loops: [7.6, 16.4], loopW: 5.0, loopT: 1.4, stitchIn: 1.3, stitch: 3.4, stitchAt: 5.5,
 };
 
