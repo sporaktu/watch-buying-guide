@@ -931,12 +931,28 @@
     const text = (model ? `Reference ${model.ref}. ${made.charAt(0).toUpperCase() + made.slice(1)}` : about && about.caption || cap.textContent).replace(/[.\s]*$/, '');
     return {
       handle: up, waiting: on && !up && failRow.hidden, flat: !on, worn: on && !!wristAsked, brand: w ? w.brand : '', name: w ? w.name : face,
-      said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref: model ? `Reference ${model.ref}` : '', made,
+      cool: coolNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref: model ? `Reference ${model.ref}` : '', made,
       price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
       configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && / versions$/.test(rowOf(id).choices),
       straps: up && about.straps || [], strap: up && up.strap, pinned: dials.pinned() === face, share: copyBtn && copyBtn.dataset.label || 'Copy link',
     };
+  }
+  // The mark of a cool movement (js/cool.js): what it says of the watch showing, and whether the watch is turned to it now.
+  function coolNow() {
+    const id = on && idOf(dials.current()), C = window.WBMCool, up = handle && !pending && handle.about && handle.about.id === id;
+    const c = C && id ? C.of(id, up ? handle.options && (wornBy(id).ref || handle.model) : refOf(id)) : null;
+    return c && { ...c, id, seen: c.here && !wristAsked && (view.value || turnedFrom) === c.view };
+  }
+  const look = name => { view.value = name; view.dispatchEvent(new Event('change', { bubbles: true })); };
+  /** Its button: turns the watch to its movement, first putting on the version that has it, and pressed again, back. */
+  async function showCool() {
+    const c = coolNow();
+    if (!c) return;
+    if (c.seen) { look('hero'); say('Three-quarter view.'); return; }
+    if (!c.here && (!await toModel(c.ref, '') || want !== c.id || !on)) return;
+    look(c.view);
+    say(`${view.selectedOptions[0].textContent}. ${c.why}. ${c.here ? '' : sayPrice()}`.trim());
   }
   const roomPick = face => { if (on) pickFace(face); else { act(); dials.choose(face); } };
   if (!shotAsked) import('./js/room.js').then(m => {
@@ -947,7 +963,7 @@
         pick: id => roomPick(faceOf(id)),
         step: by => { const all = [...picker.options].map(o => o.value), n = all.indexOf(lineOf(dials.current())); roomPick(all[(n + by + all.length) % all.length]); },
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
-        view: name => { view.value = name; view.dispatchEvent(new Event('change', { bubbles: true })); },
+        view: look, cool: showCool,
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
         configure: wantOpts, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },

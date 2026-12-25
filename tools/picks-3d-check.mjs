@@ -122,6 +122,8 @@ async function drawn(page, key) {
 }
 /** The share of the picture that differs between two of them. */
 const differs = (a, b) => { let d = 0; for (let i = 0; i < a.data.length; i += a.n) if (Math.abs(a.data[i] - b.data[i]) > 40) d++; return d / (a.width * a.height); };
+/** The same for the middle of the picture, between the mark at the top and the button at the bottom, which change with focus and the pointer. */
+const middle = (p) => { const row = p.width * p.n, y0 = Math.round(p.height * 0.2), y1 = Math.round(p.height * 0.8); return { ...p, height: y1 - y0, data: p.data.subarray(y0 * row, y1 * row) }; };
 const press = async (page, key) => { await page.locator(btn(key)).scrollIntoViewIfNeeded(); await page.click(btn(key)); };
 const focused = (page) => page.evaluate(() => document.activeElement && (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent));
 const toggleText = (page, key) => page.locator(btn(key)).innerText();
@@ -195,6 +197,29 @@ async function common(name, context, touch) {
   await press(page, 't-money');
   await is(page, photo('t-money'), 'is-3d');
   say((await stage(page)).id === 'patek-5172g', 'under Money no object it shows its watch', (await stage(page)).id);
+
+  // The mark of a cool movement (site/js/cool.js): only on a pick that has one, opens the 3D watch turned to it, and turns it back.
+  const mark = `${photo('t-money')} > .cool3d`, m = await box(page, mark), pic = await box(page, photo('t-money')), tall = (await box(page, '#picks .card[data-key="t-money"]')).h;
+  const on = () => page.locator(mark).getAttribute('aria-pressed'), told = () => page.locator(`${photo('t-money')} [role="status"]`).innerText();
+  say(await page.locator('.cool3d').count() > 0 && await page.evaluate(() => [...document.querySelectorAll('.cool3d')].every((e) => e.parentElement.querySelector('.btn3d') && e.closest('.card').querySelector('.cool-why'))), 'every mark of a cool movement has a 3D watch to open and says why on the card');
+  say((!touch || m.h >= 44) && m.x + m.w <= pic.x + pic.w + 1, 'the mark is inside the picture and tall enough to press', `${m.h}px`);
+  say(/^Cool movement: /.test(await page.locator(mark).getAttribute('aria-label')) && await on() === 'false', 'its spoken name has its words and the watch in it');
+  await page.click(mark); await page.waitForTimeout(1600);
+  const back = await drawn(page, 't-money');
+  say(await on() === 'true' && /levers move/.test(await told()), 'on a live card the mark turns the watch and says why', await told());
+  await page.click(mark); await page.waitForTimeout(1600);
+  const front = differs(middle(back), middle(await drawn(page, 't-money')));
+  say(await on() === 'false' && front > 0.1, 'pressed again it turns the watch back', `${(100 * front).toFixed(1)}% differs`);
+  await page.click(btn('t-money'));
+  await page.waitForFunction((q) => !document.querySelector(q).classList.contains('is-3d'), photo('t-money'));   // the photo again, before the next press
+  await page.locator(mark).focus(); await page.keyboard.press('Enter');
+  await is(page, photo('t-money'), 'is-3d'); await page.waitForTimeout(2500);   // longer than the slow turn's first wait
+  const off = differs(middle(back), middle(await drawn(page, 't-money')));
+  say(await on() === 'true' && /levers move/.test(await told()) && off < 0.05, 'on a photo, by keyboard, it opens the watch already turned to its movement, and holds it there', `${(100 * off).toFixed(1)}% differs; ${await told()}`);
+  say(near((await box(page, '#picks .card[data-key="t-money"]')).h, tall, 0.1), 'and the card keeps its height');
+  await page.click(btn('t-money'));
+  await page.waitForFunction((q) => !document.querySelector(q).classList.contains('is-3d'), photo('t-money'));
+  say(await on() === 'false', 'Show photo lets the mark go');
   await page.click('#pfilter [data-k="all"]');
 
   // The graphics taken away: started again by itself twice, then the reason and the two buttons.
