@@ -24,7 +24,7 @@ import { makeRooms } from './rooms.js';
 
 export const about = {
   id: 'timex-q-marbella-gold',
-  label: '3D model of an all-gold watch with a horizontally grooved gold dial, gold baton markers, a round bezel with four bolts, a six-sided crown and an integrated gold bracelet of H-shaped links. Drag to rotate.',
+  label: '3D model of a gold-tone steel watch with a horizontally grooved gold-tone dial, gold-tone baton markers, a round bezel with four bolts, a six-sided crown and an integrated gold-tone bracelet of H-shaped links. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Q Timex Marbella 34 mm in gold-tone, ref. TW2Y82000.',
   // The case is small and its bracelet hangs in a tall loop, so these views stand a little lower and further off than the

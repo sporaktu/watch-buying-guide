@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "de8036bea22242c1",
-  "sha": "56fb9a625024f757"
+  "input": "45c73caf2fe75224",
+  "sha": "cc033f966facbf02"
  },
  "watches": {
   "navitimer": {
@@ -827,8 +827,8 @@
    "sha": "bf66641aa01b8da0"
   },
   "autodromo": {
-   "input": "0edc3fcbcb75741b",
-   "sha": "a1d529041dfab069"
+   "input": "f9f59ce114176741",
+   "sha": "ac8f51f656a5c26f"
   },
   "shinola": {
    "input": "94f3411fb78f7ee7",
@@ -1051,8 +1051,8 @@
    "sha": "206951d891e98f0f"
   },
   "ollech-and-wajs": {
-   "input": "2b505f72be8456ec",
-   "sha": "7fec3457621315ce"
+   "input": "8d6fbf3c49c7c8e2",
+   "sha": "eab1cf62329836cf"
   },
   "catorex": {
    "input": "8a64cb5af656826b",
@@ -1459,8 +1459,8 @@
    "sha": "a128bf3110eeafdd"
   },
   "kollokium": {
-   "input": "c7d9ad0bd8f017d3",
-   "sha": "2a238819dbf6eb48"
+   "input": "b6dfac0027722cca",
+   "sha": "efc947742ee8f8b4"
   },
   "de-rijke-and-co": {
    "input": "5bb1ef804064ffa3",
@@ -1503,8 +1503,8 @@
    "sha": "e92d1aed9fb93b4f"
   },
   "atelier-wen": {
-   "input": "8da6ee1b2fec4d2f",
-   "sha": "07bed8cabbb4d6cb"
+   "input": "81a66ebb8e184bb1",
+   "sha": "204875931b621d33"
   },
   "kurono-tokyo": {
    "input": "cf017a92aea0a6b6",
@@ -1931,8 +1931,8 @@
    "sha": "63470a21e5567be5"
   },
   "lundis-bleus": {
-   "input": "17eeaf44d1416bc8",
-   "sha": "a4c4aa7a0219da82"
+   "input": "86083d9deab1ea33",
+   "sha": "3e07a2248693a4d8"
   },
   "laine": {
    "input": "5c7d4bc3437c3984",
