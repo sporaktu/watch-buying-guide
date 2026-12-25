@@ -111,9 +111,11 @@ export default (size) => {
     const edges = lathe([[[R1 - EDGE, z1], [R1 + dr, z1 + dz]], [[R - dr, -dz], [R, EDGE], [R, TUCK]]], { segs: 256 });
 
     add(disc(), M.brushed, 'case back, disc');
-    add(ring, M.brushed, 'case back, ring');
+    add(ring, F.solid ? F.case : M.brushed, 'case back, ring');      // [R] brushed on a steel back, polished on a gold one
     add(merge([cone, graded(edges, (r) => r > R - 0.1 ? 0.1 : 1)]), F.backAO, 'case back, polished cone and edges');
     add(gutters, F.backAO, 'case back, gutters');
+    // On the smallest case the ring reaches well past the wall between the lugs, so its upper face shows there beside the end links.
+    if (size.own('back', 'LID', false)) add(flatRing(D.backR - 0.2, R - 0.005, 0.02, { segs: 192, tile: BRUSH_TILE, rings: 1 }), M.brushed, 'case back, upper face of the ring');
     // closes the case from behind the dial
     const drum = size.own('back', 'DRUM', 15.45);                 // inside the hole in the seat's floor (case.js)
     add(lathe([[[drum, 0.35], [drum, 5]], [[drum, 5], [0, 5]], [[0, 0.35], [drum, 0.35]]], { segs: 96 }), M.dark, 'dark drum behind the dial');

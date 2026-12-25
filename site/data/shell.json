@@ -76,6 +76,7 @@
   "watch3d/stills/data.js",
   "watch3d/stills/still.js",
   "watches.js",
+  "world/cities.json",
   "world/world.json"
  ]
 }
