@@ -15,7 +15,7 @@ const AMERICAINE = {
   rearTop: [[0, 1.85], [8, 1.55], [12, 1.05], [16, 0.4], [20, -0.4], [22.2, -0.85]],
   rear: [[0, 0], [8, -0.12], [12, -0.45], [16, -0.85], [20, -1.3], [22.2, -1.6]],
   glass: [[0, 8.39], [4, 8.18], [8, 7.62], [12, 6.77], [16, 5.33]], glassTop: 8.39, glassT: 1.0, dialUnder: 2.75,      // [E] thickness; the dial lies this far under the crystal's front all along
-  backZ: -0.15, plate: [[0, -0.15], [8, -0.5], [16, -1.3], [17.6, -1.45]], backX: 9.6, backY: 17.6, backR: 1.4, backScrews: [[8.6, 16.6]], backScrewR: 0.6,     // [M] 8.54 over all; [R] side; across [R] WGTA0300-5, WGTA0296-4, aslant
+  backZ: -0.15, plate: [[0, -0.15], [8, -0.5], [16, -1.3], [17.6, -1.45]], backX: 11.1, backY: 17.6, backR: 1.4, backScrews: [[9.8, 16.15]], backScrewR: 0.62,     // [M] 8.54 over all; [R] side; WGTA0300-5, flattened by its screws
   sideScrewY: 11.2, sideScrewZ: 3.47, sideScrewR: 0.75, endScrewR: 0.5,      // [R] side: slotted, the small ones on the band's bar
   barY: 20.7, barZ: 0.9, barR: 0.75,
   // --- crown [R] side, front: eight flat sides, a collar, a faceted stone

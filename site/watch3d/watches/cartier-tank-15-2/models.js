@@ -22,5 +22,5 @@ export const axes = [
 const americaine = { line: 'americaine', model: 'americaine', movement: 'quartz', dial: 'sunray-print', band: 'alligator-navy-shiny', back: 'americaine-quartz', loops: 'flat' };
 export const models = [
   { ref: 'WSTA0116', ...americaine, metal: 'steel', no: '4494' },
-  { ref: 'WGTA0353', ...americaine, metal: 'yellow', stone: 'sapphire' },
+  { ref: 'WGTA0353', ...americaine, metal: 'yellow', stone: 'sapphire', no: '4606' },
 ];
