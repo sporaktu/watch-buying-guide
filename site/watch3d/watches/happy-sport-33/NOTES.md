@@ -71,7 +71,7 @@ picture to draw as more than outlines. The clasp's inside is plain: no picture s
 ## Behavior
 
 - **The stones** slide and spin as the watch is turned, knock against each other and the wall, and come to rest. They are worked out as solid
-  bodies in the plane, 240 steps a second. Tested in a real page with a real pointer: each stone slid 138 to 180 mm and spun 3 to 16 turns while the watch was
+  bodies in the plane, 240 steps a second. Tested in a real page with a real pointer: each stone slid 117 to 184 mm and spun 3 to 17 turns while the watch was
   dragged about; the deepest overlap was 0.0002 mm; all lay still within six seconds. They cannot meet the hands: the lower sapphire lies between.
 - The hands follow the reader's clock. The seconds hand makes seven steps a second (25,200 an hour), as the balance does.
 - The balance beats at 3.5 Hz and the rotor swings when the view is turned, then settles. With the clock pinned both stand as in Chopard's picture.
@@ -165,7 +165,7 @@ NVIDIA RTX 5090 through ANGLE, window 1440 x 900 at 2 device pixels, clock pinne
 |---|---|
 | Strict six views (`tools/watch3d-shots.sh`), all ten versions; the display case; night; the phone version (`quality=light`) | exit 0, no warnings |
 | `checkDims()`, the bracelet's loop, the strap's path, the stones' motion (whole test in node) | no failures; a thickness broken on purpose fails the page |
-| Loose stones under a real pointer, three versions | slide 136 to 188 mm, spin 4 to 19 turns, deepest overlap 0.0002 mm, still after 6 s, 60 frames a second |
+| Loose stones under a real pointer, three versions | slide 117 to 184 mm, spin 3 to 17 turns, deepest overlap 0.0002 mm, still after 6 s, 60 frames a second |
 | Ten versions switched three times round | geometries and textures come back to the same count; 0.4 to 1.4 s a change |
 | Wrist, feminine arm 125 and 150 mm, masculine 160, 193 and 215 mm, four versions (`tools/wrist-depth.mjs`) | back 0.25, strap at most 0.26, bracelet 0.08, clasp 0.00 mm into the skin; limit 0.29 |
 | In hand and Case back (`tools/held-depth.mjs`), four versions | pass |
