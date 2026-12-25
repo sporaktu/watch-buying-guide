@@ -43,6 +43,8 @@ Hours and minutes; the Large also has a seconds hand. Nothing glows at night, so
 - The front plate mirrors a drawn room (`rooms.js`) with one soft grey band, so that a flat polished face never goes black.
 - The leather's grain is a drawn tile that repeats every 22 mm: soft cushions in sloping rows for the pressed leather, fine noise for the smooth one.
 - The lines of print are drawn a little heavier than their outlines, so that they carry as much ink as on the maker's pictures.
+- The crystal reflects about a third of what the kit's does (0.07 and 0.025). A flat glass mirrors one direction across its whole face, and at
+  the kit's strength that veiled the white dial and its print in some tipped views.
 - The flat picture is cut to the letter H (`about.flat.outline`).
 - The long piece of a double tour also says how it lies laid out straight (`userData.straight`), which is what hangs in the open hand.
 
@@ -58,7 +60,7 @@ Hours and minutes; the Large also has a seconds hand. Nothing glows at night, so
 
 ## Measures
 
-1,258 lines in the family and its four folders. Small: 190,954 triangles and 54 draw calls on leather, 405,410 and 39 on the bracelet,
+1,260 lines in the family and its four folders. Small: 190,954 triangles and 54 draw calls on leather, 405,410 and 39 on the bracelet,
 311,674 and 54 on the double tour. No warnings.
 
 ## Checks
@@ -72,4 +74,6 @@ Hours and minutes; the Large also has a seconds hand. Nothing glows at night, so
 ## Known faults
 
 - A double tour holds the back 0.7 to 0.9 mm off the skin, because the second turn lies under it.
+- In the studio light the leather above the case looks paler and pinker than on the maker's pictures. In the display case it does not.
+- Seen from well below in the studio light, the dial still pales a little.
 - On a 125 mm wrist the straps are drawn at about six tenths of their length, so the stitches stand closer together.
