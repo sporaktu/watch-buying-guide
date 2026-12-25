@@ -172,7 +172,8 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
         b.title = more ? `${c.name}: ${more}` : c.name;
         b.classList.toggle('far', !!more);
         const small = b.querySelector('small');
-        if (small) small.textContent = c.also.length > 1 ? `changes ${others(c)}` : more;   // short, for half a line
+        // short, for half a line; a longer list would reach out of a phone's window, and stands in the label and the title
+        if (small) small.textContent = c.also.length > 3 ? `changes ${c.also.length} other parts` : c.also.length > 1 ? `changes ${others(c)}` : more;
       });
       if (row.named) for (const set of row.el.querySelectorAll('.wo-dots')) {
         set.hidden = ![...set.children].some((b) => !b.hidden);
