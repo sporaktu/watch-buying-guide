@@ -11,7 +11,7 @@ const MUST = {
   outerX: 12.75, endY: 16.85,          // [M] half of 25.5 and of 33.7
   innerX: 9.6, cornerR: 2.55,          // the brancards' inner faces; the round of their outer corners
   bodyY: 12.85,                        // the brushed bars end here; behind them the body falls straight down
-  bezelX: 9.55, bezelY: 11.4, bezelR: 0.75,   // the frame round the crystal, its outer edge and corners
+  bezelX: 9.55, bezelY: 11.4, bezelR: 0.15,   // the frame round the crystal, its outer edge and corners
   openX: 9.1, openY: 10.75, openR: 0.42,      // what is seen of the dial
   // --- heights [R] side
   shoulderZ: 3.75, brancardTop: 5.1, innerTopZ: 4.35,   // a flank is flat up to the shoulder, then a dome over to the inner edge
