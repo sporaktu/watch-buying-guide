@@ -339,6 +339,18 @@
   "gs-ushio": {
    "input": "7cacf329344bbe17",
    "sha": "a99e86302e10cf8a"
+  },
+  "constellation-28": {
+   "input": "6ce4aa01a53b6222",
+   "sha": "5f2933aee969a156"
+  },
+  "constellation-29": {
+   "input": "72d7f2ba9b25c793",
+   "sha": "0709b75ad1b9d895"
+  },
+  "constellation-25": {
+   "input": "26c35794e5b92f0c",
+   "sha": "bbb28e845c1d7cac"
   }
  },
  "brands": {
