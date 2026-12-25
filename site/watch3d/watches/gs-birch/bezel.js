@@ -52,6 +52,8 @@ function crystal(M) {
   const outer = M.crystal.clone(), inner = M.crystalInner.clone();        // own copies: other parts share M
   outer.name = 'crystal outside'; inner.name = 'crystal inside';
   outer.specularIntensity = 0.13; inner.specularIntensity = 0.06;
+  // A lamp in the glass lightens what is behind it towards white and never past it: plain adding washed the white dials out.
+  for (const m of [outer, inner]) { m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcColorFactor; }
   // The kit's glass only adds reflections; the ground edge also has a faint pale body.
   const edge = new THREE.MeshPhysicalMaterial({ name: 'crystal edge', color: 0x9aa1a6, metalness: 0, roughness: 0.12, specularIntensity: 1, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide });
   const meshes = [
