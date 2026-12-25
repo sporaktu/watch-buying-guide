@@ -57,7 +57,9 @@ Every figure is in `site/watch3d/watches/cape-cod-31/dims.js` with its mark.
 
 36 references: 9 of the Mini, 12 of the Small, 4 of the Large, 11 of the 41 mm. They stand in `models.js` in each size's folder. A version counts as
 current when a copy of the maker's own list or product page from 2025 or 2026 has it, or, for the titanium colors, when the 2026 press pages do.
-Prices are the maker's US list prices where a copy shows one; a price in euros is from its French list, and four versions have no readable price.
+Prices are the maker's US list prices where a copy shows one. Five are from its French list, in euros with 20% tax: W408302WW00, W055623WW00,
+W055346WW00, W055453WW00 and W403851WW00. The three titanium watches on the 2026 rubber straps are priced from the press (Watchonista). Five have no
+readable price: W408330WW00, W408308WW00, W040245WW00, W040231WW00 and W403297WW00.
 
 Left out because stones are set in them [M]: W403691WW00, W044221WW00, W403521WW00, W403522WW00, W408361WW00, W408354WW00, W408311WW00, W408305WW00,
 W054726WW00, W059549WW00.
