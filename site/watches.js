@@ -63,6 +63,12 @@ window.WBMFamilies = [
     { watch: 'constellation-29', name: '29 mm' },
     { watch: 'constellation-25', name: '25 mm' },
   ] },
+  { id: 'cape-cod', name: 'Hermès Cape Cod', sizes: [
+    { watch: 'cape-cod-31', name: '31 mm' },
+    { watch: 'cape-cod-37', name: '37 mm' },
+    { watch: 'cape-cod-41', name: '41 mm' },
+    { watch: 'cape-cod-27', name: '27 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -157,6 +163,10 @@ window.WBMWatches = [
   { face: 'Silver sunray, rose gold batons and a star', id: 'constellation-25', name: 'Omega Constellation 25', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver guilloché center, loose diamonds', id: 'happy-sport-33', name: 'Chopard Happy Sport 33', builtBy: 'Claude Opus 5.6' },
   { face: 'Black cushion dial, numerals facing out', id: 'hermes-h08', name: 'Hermès H08', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square dial, outlined numerals', id: 'cape-cod-31', name: 'Hermès Cape Cod 31 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square dial, outlined numerals and date', id: 'cape-cod-37', name: 'Hermès Cape Cod 37 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square dial, square minute track', id: 'cape-cod-41', name: 'Hermès Cape Cod 41 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Sunburst silver, four numerals', id: 'cape-cod-27', name: 'Hermès Cape Cod 27 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Birch bark white, faceted batons', id: 'gs-birch', name: 'Grand Seiko White Birch', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
