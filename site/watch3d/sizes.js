@@ -29,6 +29,9 @@ export const SIZES = {
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P
+  'constellation-25': { diameter: 25, thickness: 8.11, lugToLug: 27.5 },   // M M M
+  'constellation-28': { diameter: 28, thickness: 8.48, lugToLug: 30.5 },   // M M M
+  'constellation-29': { diameter: 29, thickness: 12, lugToLug: 31.2, of: { '131.20.29.20.52.001': { thickness: 11.67 }, '131.20.29.20.55.001': { thickness: 11.67 }, '131.20.29.20.53.002': { thickness: 12.2 } } },   // M M M
   'damasko-dk36-2': { diameter: 40, thickness: 12.3, lugToLug: 48.6 },   // M M M
   'datejust-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // P P P
   'datejust-36-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // M P P
@@ -46,7 +49,9 @@ export const SIZES = {
   'gmt-master-ii-126720vtnr': { diameter: 40, thickness: 12, lugToLug: 48 },   // M P P
   'grand-seiko-snowflake': { diameter: 41, thickness: 12.5, lugToLug: 49 },   // M M M
   'gs-lake-suwa': { diameter: 40, thickness: 11.8, lugToLug: 47.9 },   // M M M
+  'gs-ushio': { diameter: 40.8, thickness: 12.9, lugToLug: 48.5 },   // M M M
   'gshock-gm2110d-navy': { diameter: 44.4, thickness: 11.8, lugToLug: 49.3 },   // M M M
+  'happy-sport-33': { diameter: 33, thickness: 10.84, lugToLug: 38.5 },   // M M R
   'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P

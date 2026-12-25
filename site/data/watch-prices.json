@@ -14,6 +14,62 @@
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}}
   ]
  },
+ "constellation-25": {
+  "versions": {
+   "131.10.25.60.02.002": {"amount": 3300, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13110256002002", "date": "2026-12-24"},
+   "131.10.25.60.52.001": {"amount": 4100, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13110256052001", "date": "2026-12-24"},
+   "131.10.25.60.53.001": {"amount": 5900, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13110256053001", "date": "2026-12-24"},
+   "131.20.25.60.55.001": {"amount": 7300, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13120256055001", "date": "2026-12-24"},
+   "131.20.25.60.55.002": {"amount": 7300, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13120256055002", "date": "2026-12-24"}
+  },
+  "market": [
+   {"for": "steel, silver silk dial with diamond markers", "match": {"metal": "steel", "dial": "silk-diamonds"}, "grey": {"low": 3600, "high": 3600, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-25mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
+  ]
+ },
+ "constellation-28": {
+  "versions": {
+   "131.10.28.60.05.001": {"amount": 3900, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286005001", "date": "2026-12-24"},
+   "131.10.28.60.01.001": {"amount": 3500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286001001", "date": "2026-12-24"},
+   "131.10.28.60.02.002": {"amount": 3500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286002002", "date": "2026-12-24"},
+   "131.10.28.60.03.002": {"amount": 3500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286003002", "date": "2026-12-24"},
+   "131.10.28.60.03.001": {"amount": 3600, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286003001", "date": "2026-12-24"},
+   "131.10.28.60.11.001": {"amount": 3600, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286011001", "date": "2026-12-24"},
+   "131.20.28.60.05.001": {"amount": 6700, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286005001", "date": "2026-12-24"},
+   "131.20.28.60.05.002": {"amount": 6700, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286005002", "date": "2026-12-24"},
+   "131.10.28.60.55.001": {"amount": 4800, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286055001", "date": "2026-12-24"},
+   "131.10.28.60.52.001": {"amount": 4400, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286052001", "date": "2026-12-24"},
+   "131.10.28.60.60.001": {"amount": 4500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286060001", "date": "2026-12-24"},
+   "131.10.28.60.60.002": {"amount": 4500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286060002", "date": "2026-12-24"},
+   "131.20.28.60.55.001": {"amount": 7600, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286055001", "date": "2026-12-24"},
+   "131.20.28.60.55.002": {"amount": 7600, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286055002", "date": "2026-12-24"},
+   "131.20.28.60.58.001": {"amount": 7300, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286058001", "date": "2026-12-24"}
+  },
+  "market": [
+   {"for": "the steel versions with baton markers", "match": {"metal": "steel", "dial": ["pearl", "black", "silver", "peacock", "sky", "blush"]}, "grey": {"low": 3080, "high": 3430, "basis": "asking", "count": 6, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-28mm.html", "date": "2026-12-24"}, "used": {"low": 3295, "high": 3295, "basis": "asking", "count": 1, "source": "Bob's Watches", "url": "https://www.bobswatches.com/omega/pre-owned-omega-constellation-silver-dial.html", "date": "2026-12-24"}},
+   {"for": "steel with diamond markers", "match": {"metal": "steel", "dial": ["pearl-diamonds", "green-diamonds", "purple-diamonds"]}, "grey": {"low": 3960, "high": 4220, "basis": "asking", "count": 3, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-28mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "steel and Sedna gold with baton markers", "match": {"metal": "sedna", "dial": "pearl"}, "grey": {"low": 5895, "high": 5895, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-28mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
+  ]
+ },
+ "constellation-29": {
+  "versions": {
+   "131.20.29.20.02.002": {"amount": 11200, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292002002", "date": "2026-12-24"},
+   "131.20.29.20.05.002": {"amount": 11600, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292005002", "date": "2026-12-24"},
+   "131.10.29.20.55.001": {"amount": 8900, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13110292055001", "date": "2026-12-24"},
+   "131.10.29.20.52.001": {"amount": 8500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13110292052001", "date": "2026-12-24"},
+   "131.20.29.20.55.001": {"amount": 12800, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292055001", "date": "2026-12-24"},
+   "131.20.29.20.52.001": {"amount": 12500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292052001", "date": "2026-12-24"},
+   "131.20.29.20.53.002": {"amount": 14700, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292053002", "date": "2026-12-24"},
+   "131.20.29.20.55.002": {"amount": 12800, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292055002", "date": "2026-12-24"},
+   "131.20.29.20.52.002": {"amount": 12500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292052002", "date": "2026-12-24"},
+   "131.20.29.20.58.001": {"amount": 12500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292058001", "date": "2026-12-24"}
+  },
+  "market": [
+   {"for": "steel and yellow gold, mother-of-pearl with baton markers", "match": {"metal": "yellow", "dial": "pearl"}, "grey": {"low": 10200, "high": 10200, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "steel and gold, silver or champagne dial with diamond markers", "match": {"metal": ["sedna", "yellow"], "dial": ["crystal-diamonds", "champagne-diamonds"]}, "grey": {"low": 11000, "high": 11000, "basis": "asking", "count": 3, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "steel and Sedna gold, mother-of-pearl with diamond markers", "match": {"metal": "sedna", "dial": "pearl-diamonds"}, "grey": {"low": 11260, "high": 11260, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "the aventurine dial", "match": {"dial": "aventurine-diamonds"}, "grey": {"low": 12930, "high": 12930, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
+  ]
+ },
  "timex-q-marbella-gold": {
   "amount": 229, "by": "maker", "source": "Timex", "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000", "date": "2026-12-22",
   "market": [
@@ -706,10 +762,43 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"low": 7995, "high": 7995, "basis": "asking", "count": 1, "source": "Bob's Watches", "url": "https://www.bobswatches.com/grand-seiko/evolution-9-1.html", "date": "2026-12-22"}}
   ]
  },
+ "gs-ushio": {
+  "versions": {
+   "SLGB023": {"amount": 12400, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgb023g", "date": "2026-12-24"},
+   "SLGB025": {"amount": 12400, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgb025g", "date": "2026-12-24"}
+  },
+  "market": [{"for": "blue", "match": {"dial": "blue"}, "grey": {"low": 12295, "high": 12295, "basis": "asking", "count": 1, "source": "Bezel", "url": "https://shop.getbezel.com/watches/grand-seiko/evolution-9-spring-drive-u.f.a.-ushio-300-diver-40.8-titanium-blue-bracelet/ref-slgb023g/id-49837", "date": "2026-12-24"}, "used": {"low": 12145, "high": 12145, "basis": "asking", "count": 1, "source": "Bezel", "url": "https://shop.getbezel.com/watches/grand-seiko/evolution-9-spring-drive-u.f.a.-ushio-300-diver-40.8-titanium-blue-bracelet/ref-slgb023g/id-49837", "date": "2026-12-24"}}, {"for": "green", "match": {"dial": "green"}, "grey": {"state": "thin", "date": "2026-12-24"}, "used": {"state": "thin", "date": "2026-12-24"}}]
+ },
  "gshock-gm2110d-navy": {
   "amount": 330, "by": "press", "source": "G-Central", "url": "https://www.g-central.com/specs/g-shock-gm-2110/", "date": "2026-12-22",
   "market": [
    {"grey": {"low": 305.26, "high": 305.26, "basis": "asking", "count": 1, "source": "NY Watch Store", "url": "https://www.nywatchstore.com/casio-watch-gm-2110d-2b.html", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "eBay refused (403), where the used listings were."}}
+  ]
+ },
+ "happy-sport-33": {
+  "versions": {
+   "278608-3002": {"amount": 11300, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-3002.html", "date": "2026-12-24"},
+   "278608-3001": {"amount": 9490, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-3001.html", "date": "2026-12-24"},
+   "278608-3010": {"amount": 9560, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-3010.html", "date": "2026-12-24"},
+   "278608-3012": {"amount": 10300, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-3012.html", "date": "2026-12-24"},
+   "278608-6002": {"amount": 18700, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-6002.html", "date": "2026-12-24"},
+   "278608-6001": {"amount": 12800, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-6001.html", "date": "2026-12-24"},
+   "278608-6013": {"amount": 13000, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-6013.html", "date": "2026-12-24"},
+   "278608-4001": {"amount": 12800, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/278608-4001.html", "date": "2026-12-24"},
+   "275378-5001": {"amount": 20500, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/275378-5001.html", "date": "2026-12-24"},
+   "275378-5011": {"amount": 20500, "by": "maker", "source": "Chopard", "url": "https://www.chopard.com/en-us/watch/275378-5011.html", "date": "2026-12-24"}
+  },
+  "market": [
+   {"for": "steel, bracelet", "match": {"metal": "steel", "band": "bracelet"}, "grey": {"low": 9265, "high": 9265, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-3002.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "steel, blue strap", "match": {"metal": "steel", "band": "blue"}, "grey": {"low": 7780, "high": 7780, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-3001.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "steel, ivory dial", "match": {"dial": "ivory"}, "grey": {"low": 7835, "high": 7835, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-3010.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "steel, loose hearts", "match": {"stones": "hearts"}, "grey": {"low": 8450, "high": 8450, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-3012.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "steel and rose gold, bracelet", "match": {"metal": "steel-rose", "band": "bracelet"}, "grey": {"low": 14773, "high": 14773, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-6002.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "steel and rose gold, blue strap", "match": {"metal": "steel-rose", "band": "blue"}, "grey": {"low": 10240, "high": 10240, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-6001.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "steel and rose gold, turquoise dial", "match": {"dial": "turquoise"}, "grey": {"low": 10660, "high": 10660, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-6013.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "steel and yellow gold", "match": {"metal": "steel-yellow"}, "grey": {"low": 10240, "high": 10240, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-4001.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "rose gold, diamonds", "match": {"metal": "rose", "stones": "diamonds"}, "grey": {"low": 16810, "high": 16810, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-275378-5001.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}},
+   {"for": "rose gold, rubies", "match": {"stones": "rubies"}, "grey": {"low": 16810, "high": 16810, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-275378-5011.html", "date": "2026-12-24"}, "used": {"state": "unread", "note": "Chrono24 and The RealReal refused (403), and no used listing could be read elsewhere.", "date": "2026-12-24"}}
   ]
  },
  "horage-decaflux": {

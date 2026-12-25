@@ -7,7 +7,7 @@
 //   - what the arm wears (wrist-shirt.js, fetched when it wears something), and how far its cuff goes over the watch (wrist-over.js);
 //   - the camera stops, and the controls: the stops over the picture; which arm, the wrist's size, the skin's tone and the
 //     wedding band (wrist-look.js) in a group the stage puts among its own.
-// Nothing of a watch is scaled, and a watch needs to do nothing for it.
+// Nothing of a watch is scaled, and a watch needs to do nothing for it, unless its case is very short (userData.caseEnd, in measure()).
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 import { join } from './load.js';
@@ -153,9 +153,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   function measure(group, strap) {
     group.updateMatrixWorld(true); findDial(group);
-    const meshes = [], coils = new Set(coilsOf(group)); let back = 0, rim = 0;
+    const meshes = [], coils = new Set(coilsOf(group)); let back = 0, rim = 0, lug = 18;      // lug: where the case ends, from the dial's middle
     group.traverse((o) => {
       if (!shown(o)) return;
+      if (o.userData.caseEnd > 0) lug = Math.min(lug, o.userData.caseEnd);      // a shorter case says so itself (docs/watch3d-wrist-view.md)
       const b = { o, x: 0, y0: Infinity, y1: 0, z0: Infinity, z1: -Infinity };
       corners(o, (x, y, z) => {
         const u = Math.abs(y); b.x = Math.max(b.x, Math.abs(x)); b.y0 = Math.min(b.y0, u); b.y1 = Math.max(b.y1, u); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z);
@@ -164,7 +165,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       b.head = b.z0 > -9 && b.y0 < 12;   // it is over the middle and never goes down the wrist
       meshes.push(b);
     });
-    let lug = 18; for (const b of meshes) if (b.head) lug = Math.max(lug, b.y1);
+    for (const b of meshes) if (b.head) lug = Math.max(lug, b.y1);
     lug = Math.min(lug, 27);
     const mid = back - 24, near = [new Array(BINS).fill(Infinity), new Array(BINS).fill(Infinity)];
     const mark = (x, y, z) => {
