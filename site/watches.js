@@ -147,6 +147,7 @@ window.WBMWatches = [
   { face: 'White square dial in a letter H, 30 mm', id: 'hermes-heure-h-30', name: 'Hermès Heure H Medium', builtBy: 'Claude Opus 5.6' },
   { face: 'White square dial in a letter H, 34 mm', id: 'hermes-heure-h-34', name: 'Hermès Heure H Large', builtBy: 'Claude Opus 5.6' },
   { face: 'Pink sunray, lumed batons, 28 mm', id: 'lady-datejust-28-279174', name: 'Rolex Lady-Datejust 28', builtBy: 'Claude Opus 5.6' },
+  { face: 'Rectangular dial, railway track', id: 'jlc-reverso-small', name: 'Jaeger-LeCoultre Reverso Classic Small', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
