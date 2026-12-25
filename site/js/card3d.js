@@ -5,6 +5,7 @@
 // The page keeps its scrolling: the wheel is the page's (Ctrl or Cmd with it zooms), and so is a finger going up or down,
 // always. A finger going sideways turns the watch, and two fingers zoom it. There is no tap to switch that over: a card
 // is as wide as a phone, and a tapped one would hold the reader there with nothing to show why.
+import { loadingDial } from './loading-dial.js';
 import { SITE_BASE } from './util.js';
 
 // The same words as the watch's own page has (watch3d.js), which can't be imported; tools/picks-3d-check.mjs compares them.
@@ -73,8 +74,8 @@ function open(host, button) {
   const l = live = { host, button, id: button.dataset.watch3d, ref: button.dataset.ref || null, handle: null, near: true, restarts: [], undo: [] };
   l.box = el('div', 'live3d');
   l.stage = el('div', 'live3d-stage');
-  l.wait = el('p', 'live3d-wait');
-  l.box.append(l.stage, l.wait);
+  l.box.append(l.stage);
+  l.dial = loadingDial(l.box);
   button.after(l.box);   // after the button, so Tab goes on from it to the watch
   label(button, host.querySelector('img') ? 'Show photo' : 'Close 3D');
   const eye = new IntersectionObserver(([e]) => { l.near = e.isIntersecting; run(l); }, { rootMargin: '120px' });
@@ -115,17 +116,18 @@ async function build(l, words = 'Loading the watch') {
   const mine = l.turn = {}, wanted = () => live === l && l.turn === mine;
   l.host.classList.remove('is-3d', 'is-failed');
   l.host.classList.add('is-loading');
-  l.wait.textContent = words;
+  l.dial.start(words);
   say(l, 'Loading the 3D watch');
   try {
     if (!hasWebgl()) throw coded('No WebGL 2 context', 'W1');
     const [load] = await Promise.all([loader(), families()]);
-    const kit = await load.fresh(['./stage.js', `../watches/${l.id}/index.js`]);
+    const kit = await load.fresh(['./stage.js', `../watches/${l.id}/index.js`], undefined, (n, of) => { if (wanted()) l.dial.at('files', n, of); });
     l.kit = kit;
     const made = mounting.then(() => wanted() ? kit.mount(l.stage, {
       watch: l.id, model: l.ref, families: window.WBMFamilies,
       embedded: true, wheelZoom: 'modifier', fullscreen: false, shadowSize: 2048,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      onStep: (...step) => { if (wanted()) l.dial.at(...step); },
       onLost: () => { if (wanted()) fail(l, coded('The WebGL context was lost.', 'W4')); },
       onError: err => { if (wanted()) fail(l, coded(err, 'W7')); },
     }) : null);
@@ -136,6 +138,7 @@ async function build(l, words = 'Loading the watch') {
     l.handle = h;
     l.host.classList.remove('is-loading');
     l.host.classList.add('is-3d');
+    l.dial.stop();
     run(l);
     say(l, '3D watch shown. Drag to rotate it.');
   } catch (err) { if (wanted()) fail(l, err); else console.warn('The 3D watch could not be shown.', err); }
@@ -155,7 +158,7 @@ function restart(l, code) {
   const mine = l.turn = {}, again = () => { if (live === l && l.turn === mine) build(l, 'Starting the 3D graphics again'); };
   l.host.classList.remove('is-3d');
   l.host.classList.add('is-loading');
-  l.wait.textContent = 'Starting the 3D graphics again';
+  l.dial.start('Starting the 3D graphics again');
   if (document.hidden) document.addEventListener('visibilitychange', again, { once: true }); else setTimeout(again, 500);
   return true;
 }
@@ -189,6 +192,7 @@ function explain(l, code, err) {
   l.box.append(box);
   if (held) again.focus({ preventScroll: true });
   l.host.classList.remove('is-loading', 'is-3d');
+  l.dial.stop();
   l.host.classList.add('is-failed');
   l.host.dataset.watch3dFail = JSON.stringify({ code, watch: l.id, ref: l.ref, error: err ? String(err.message || err) : '', ...(err && err.detail3d) });
   say(l, words);
@@ -196,7 +200,7 @@ function explain(l, code, err) {
 }
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) seenAt = performance.now(); if (live) run(live); });
-document.addEventListener('wbm-3d-again', () => { if (live && live.host.classList.contains('is-loading')) live.wait.textContent = 'Still downloading the watch'; });
+document.addEventListener('wbm-3d-again', () => { if (live && live.host.classList.contains('is-loading')) live.dial.start('Still downloading the watch'); });
 document.addEventListener('wbm-picks', () => { if (live && !live.host.isConnected) close(); });   // the list was drawn anew
 const shot = document.getElementById('shot');
 if (shot) shot.addEventListener('close', () => { if (live && shot.contains(live.host)) close(); });
