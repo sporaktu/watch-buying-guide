@@ -30,8 +30,12 @@ export default (size) => {
   const GLASS = D.glassTop - D.glassUnder, INDEX = D.glassIndex;   // as lensDepth() in dims.js
   const LIFT = GLASS - GLASS / INDEX;   // the rehaut's foot is lifted with the dial, its top edge, at the crystal, not at all
   const LAP = 0.02;      // the two halves overlap by this much, so no hairline of page shows between them
-  const CORNER = 0.16;   // [R] the soft corner where the round is cut off flat
+  const CORNER = size.own('lens', 'CORNER', 0.16);   // [R] the soft corner where the round is cut off flat
   const R = D.lensHalfX;
+  // Seen all but square on, the image may lie deeper than lensDeep: { deep, from, to }: that share up to a slant of `from` (the tangent of the angle),
+  // lensDeep from `to` on. The 41 and the 36 have none.
+  const NEAR = size.own('lens', 'NEAR', null);
+  const RIMLIGHT = size.own('lens', 'RIMLIGHT', null);     // the pale line round the lens, for a size where it is drawn: [how far in, how much it covers] from the edge on
 
   /** How far (x, y), measured from the lens centre, lies outside the outline (negative inside). As in the shader. */
   function lensEdge(x, y) {
@@ -63,7 +67,7 @@ uniform mat4 uLensFromWatch;
     vec3 lensC = vec3( ${f1(D.lensX)}, 0.0, ${f1(D.glassTop)} );
     float lensD = lensC.z - lensP.z;
     lensD = lensD < ${f1(GLASS)} ? lensD / ${f1(INDEX)} : lensD - ${f1(GLASS - GLASS / INDEX)};
-    vec3 lensQ = lensC + vec3( lensP.xy - lensC.xy, - lensD * ${f1(D.lensDeep)} ) / ( 1.0 - lensD / ${f1(D.lensF)} );
+    vec3 lensQ = lensC + vec3( lensP.xy - lensC.xy, - lensD * ${NEAR ? `mix( ${f1(NEAR.deep)}, ${f1(D.lensDeep)}, smoothstep( ${f1(NEAR.from)}, ${f1(NEAR.to)}, length( lensE.xy - lensC.xy ) / max( lensE.z - lensC.z, 0.01 ) ) )` : f1(D.lensDeep)} ) / ( 1.0 - lensD / ${f1(D.lensF)} );
     ` : `
     float lensUp = ${f1(LIFT)} * smoothstep( ${f1(D.glassTop)}, ${f1(D.glassTop + 15)}, lensE.z );
     ${wall ? `lensUp *= clamp( ( ${f1(D.rehautZ)} - lensP.z ) / ${f1(D.rehautZ - D.dialZ)}, 0.0, 1.0 );` : ''}
@@ -95,16 +99,17 @@ uniform mat4 uLensFromWatch;
   function through(m, inside, shared, wall) {
     const c = m.clone();
     c.userData = m.userData;   // the same object, so a lume tag put on later still counts
-    const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+    const before = m.onBeforeCompile, key = m.customProgramCacheKey(), gain = inside && m.userData.lensGain;     // lensGain: how much brighter it is seen in the lens
     c.onBeforeCompile = (s, renderer) => {
       before.call(c, s, renderer);
       Object.assign(s.uniforms, shared);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`)
         .replace('#include <project_vertex>', `#include <project_vertex>\n${vert(inside, wall)}`);
+      if (gain) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight *= ${f1(gain)};\n#include <opaque_fragment>`);
       const body = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_HEAD}`);
       s.fragmentShader = body.slice(0, body.lastIndexOf('}')) + frag(inside);   // in place of main's last brace
     };
-    c.customProgramCacheKey = () => `${key}|dj41 lens ${inside ? 'in' : wall ? 'wall' : 'out'}`;
+    c.customProgramCacheKey = () => `${key}|dj41 lens ${D.lensX} ${inside ? 'in' : wall ? 'wall' : 'out'}${gain ? ` ${gain}` : ''}`;
     return c;
   }
 
@@ -203,6 +208,14 @@ uniform mat4 uLensFromWatch;
     const vg = new THREE.BufferGeometry();
     vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3)); vg.setAttribute('color', new THREE.Float32BufferAttribute(vc, 4)); vg.setIndex(vi);
     skin(vg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false }), 'crystal lens, veil');
+    if (RIMLIGHT) {
+      const rp = [], rc = [], ri = [];
+      RIMLIGHT.forEach(([inset, a], k) => { outline(inset, N).forEach(([x, y]) => { rp.push(D.lensX + x, y, dome(...lip[0]) + 0.01); rc.push(1, 1, 1, a); });
+        if (k) for (let i = 0; i < N; i++) { const p = (k - 1) * N + i, q = (k - 1) * N + (i + 1) % N; ri.push(p, q, p + N, q, q + N, p + N); } });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(rc, 4)); g.setIndex(ri); g.computeVertexNormals();
+      skin(g, new THREE.MeshStandardMaterial({ color: 0xe8e8e8, roughness: 1, metalness: 0, vertexColors: true, transparent: true, depthWrite: false }), 'crystal lens, pale line');
+    }
     skin(gridGeo(N, 2, (i, j, o) => { put(o, ...wall[i], j ? z0 : dome(...lip[i]) - 0.1); }, none, { closedI: true, flip: true }), M.crystal, 'crystal lens, side');
     group.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.renderOrder = 5; } });
 

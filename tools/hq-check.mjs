@@ -10,6 +10,7 @@
 //   phone    the same page under a finger: the card in the list's place, a drag, a pinch
 //   webkit   Playwright's WebKit with an iPhone 15 profile (set WK to its launcher and, if need be, WKPW to a folder with
 //            playwright, as for tools/webkit-options-check.mjs). It is not a real iPhone. Left out, with a line saying so, without WK.
+//            All three open a dot of brands at one address as near as the map goes, and close it again every way there is
 //   time     prints how long a frame takes to draw and how often one comes while the map is dragged with every pin on it
 //
 // The browser parts use offices made up here for real brands, in real towns, so they don't change with the data; the site itself
@@ -19,11 +20,12 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { withPage, run, sleep, UsageError } from './watch3d-browser.mjs';
-import { flat, matrix, readMap, pinsOf, clusterer, WORLD } from '../site/js/hq-geo.js';
+import { flat, matrix, readMap, readStreets, pinsOf, clusterer, WORLD, NEAREST } from '../site/js/hq-geo.js';
 
 let SITE = path.join(import.meta.dirname, '..', 'site');
 const J = JSON.stringify;
-const real = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8'));
+const offices = () => JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8'));
+let real = offices();
 
 // ---------- Offices made up for the check ----------
 const TOWNS = [
@@ -50,6 +52,11 @@ function madeUp(all) {
   hq[NOTED] = put(TOWNS[0], 1, { note: 'A note made up for the check.' });
   hq[UNRATED] = put(TOWNS[3], 1);
   hq[SHARED] = put(TOWNS[14], 1); hq.Phoibos = put(TOWNS[15], 1, { row: SHARED });
+  // Bergen: two offices 20 m apart, and three brands at one address 90 m from them.
+  const bergen = (name, north) => { hq[name] = put(['Bergen', 'Norway', 60.3913 + north / 111200, 5.3221], 1, { row: names[0], precise: 'address' }); };
+  bergen('Near one', 0); bergen('Near two', 20); for (const n of ['one', 'two', 'three']) bergen('Same ' + n, 110);
+  // Lisbon: 26 brands on one pin for the town, as Hong Kong has.
+  for (let i = 0; i < 26; i++) hq['Many ' + String.fromCharCode(97 + i)] = put(['Lisbon', 'Portugal', 38.7223, -9.1393], 1, { row: names[0], precise: 'city' });
   hq['Nobody in the list'] = put(TOWNS[0], 1); hq[names.at(-1)] = { city: 'Nowhere', country: 'USA' };      // both to be left out quietly
   return { ...real, hq, ratings: { ...real.ratings, [UNRATED]: [3, 0, 0, 0, 12, 0] } };
 }
@@ -74,9 +81,10 @@ const km = (p, q) => { const R = Math.PI / 180, a = Math.sin((q.lat - p.lat) * R
 const HQ = `document.getElementById('hqMap').hq`, READY = `document.getElementById('hqMap') && ${HQ} && ${HQ}.marks().length && document.querySelector('#hqList h2')`;
 // The positions' licenses ask for this line.
 const CREDIT = `(() => { const c = document.querySelector('.hq-credit'), r = c.getBoundingClientRect(), z = document.querySelector('.hq-zoom').getBoundingClientRect(), m = document.getElementById('hqMap').getBoundingClientRect(), a = [...c.querySelectorAll('a')];
-  return c.textContent === '\u00a9 OpenStreetMap contributors \u00b7 GeoNames' && a.map(l => l.href).join() === 'https://www.openstreetmap.org/copyright,https://creativecommons.org/licenses/by/4.0/' && r.left >= m.left && r.bottom <= m.bottom && (r.left >= z.right || r.top >= z.bottom)
+  return c.textContent === '\u00a9 OpenStreetMap contributors, ODbL \u00b7 GeoNames' && a.map(l => l.href).join() === 'https://www.openstreetmap.org/copyright,https://creativecommons.org/licenses/by/4.0/' && r.left >= m.left && r.bottom <= m.bottom && (r.left >= z.right || r.top >= z.bottom)
     && a.every(l => { const b = l.getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === l; }); })()`;
 const overlaps = (m) => { const out = []; for (let i = 0; i < m.length; i++) for (let j = i + 1; j < m.length; j++) if (Math.hypot(m[i].x - m[j].x, m[i].y - m[j].y) < m[i].r + m[j].r) out.push([m[i].names[0], m[j].names[0]]); return out; };
+const slug = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const people = (list) => list.map((p) => p.name).sort().join();
 
 const PARTS = {
@@ -102,18 +110,33 @@ const PARTS = {
     }
     const marks = clusterer(pins);
     const all = (land) => pins.filter((p) => p.country === land).length;
-    const wide = [60, 226, 900, 5000, 42000].flatMap((s) => marks(s)).filter((m) => m.label !== m.town && m.list.filter((p) => p.country === m.land).length * 2 <= all(m.land));
+    const wide = [60, 226, 900, 5000, 42000, 300000, NEAREST].flatMap((s) => marks(s)).filter((m) => m.label !== m.town && m.list.filter((p) => p.country === m.land).length * 2 <= all(m.land));
     ok('a mark has a country\'s name only when it holds most of that country', !wide.length, wide.map((m) => [m.label, m.list.length]));
     const twice = pins.filter((p) => p.city === p.country && p.where !== p.city);
     ok('a town that is its own country is named once', !twice.length, twice.map((p) => p.where));
-    for (const s of [60, 226, 900, 5000, 42000]) ok(`at scale ${s} every brand is under one mark`, people(marks(s).flatMap((m) => m.list)) === people(pins));
+    for (const s of [60, 226, 900, 5000, 42000, 300000, NEAREST]) ok(`at scale ${s} every brand is under one mark`, people(marks(s).flatMap((m) => m.list)) === people(pins));
+    for (const [name, list] of [['the towns made up here', pins], ['data/brands.json', mine]]) {
+      const at = clusterer(list), stuck = at(NEAREST).filter((m) => m.spots.length > 1), one = at(NEAREST).filter((m) => m.list.length > 1);
+      ok(`${name}: as near as the map goes, only brands at one position share a dot (${one.length} dots)`, !stuck.length && one.every((m) => at.whole(m.list)), stuck.map((m) => people(m.list)));
+    }
+    // At street scale the shores and borders come from another file: there no office may stand in the water. The
+    // middle of a town, where only the town is known, can be in its river, but no farther than 40 m from the bank.
+    const cells = readStreets(JSON.parse(readFileSync(path.join(SITE, 'world', 'openstreetmap.json'), 'utf8'))), wet = [], bare = [];
+    const bank = (rings, x, y) => Math.min(...rings.flatMap((r) => r.map((_, i) => { if (i % 2) return Infinity; const j = (i + 2) % r.length, dx = r[j] - r[i], dy = r[j + 1] - r[i + 1], t = Math.max(0, Math.min(1, ((x - r[i]) * dx + (y - r[i + 1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(r[i] + t * dx - x, r[i + 1] + t * dy - y) * 6371000; })));
+    for (const p of mine) {
+      const cell = cells.find((c) => p.x >= c.box[0] && p.x <= c.box[2] && p.y >= c.box[1] && p.y <= c.box[3] && inside([c.edge], p.x, p.y));
+      if (!cell) bare.push(p.name); else if (cell.parts.sea.some((r) => inside([r], p.x, p.y)) && inside(cell.parts.sea, p.x, p.y) || inside(cell.parts.water, p.x, p.y)) { const m = bank([...cell.parts.sea, ...cell.parts.water], p.x, p.y); if (p.exact || m > 40) wet.push(`${p.name}, ${Math.round(m)} m from the bank`); }
+    }
+    ok('data/brands.json: every office has the street-scale map round it (if not, run node tools/world-shores.mjs)', !bare.length, bare.join(', '));
+    ok('and none of them stands in water there', !wet.length, wet.join(', '));
     ok('the whole world fits the edges it is kept to', pins.every((p) => p.x > WORLD.x0 && p.x < WORLD.x1 && p.y > WORLD.y0 && p.y < WORLD.y1));
   },
 
   desktop: (o) => withPage({ width: 1440, height: 900 }, async (page) => {
     const t = await tools(page, o);
     asked.length = 0; await t.open();
-    ok('the coarse outlines alone come with the page', asked.includes('/world/world.json') && !asked.includes('/world/near.json'));
+    await sleep(500); const world = () => [...new Set(asked.filter((f) => f.startsWith('/world/')))].sort().join(' ');
+    ok('the coarse outlines and the largest cities alone come with the page', world() === '/world/cities.json /world/world.json', world());
     const got = await t.ev(`${HQ}.pins.map(p => [p.name, p.lat, p.lon])`), want = pins.map((p) => [p.name, p.lat, p.lon]);
     ok('the credit is in sight, clear of the buttons, with its two links', await t.ev(CREDIT));
     ok(`${want.length} pins, each where the data says`, J(got) === J(want));
@@ -154,11 +177,73 @@ const PARTS = {
     }
     ok("a town's own mark stands clear of its neighbors'", !buried.length, buried);
 
+    // What is opened closes again: a second press, Escape, the empty map and the list's cross each bring back the list that was there.
+    const title = () => t.ev(`document.querySelector('#hqList h2').textContent`), lit = async () => (await t.marks()).filter((k) => k.lit).length;
+    const holding = async (n) => (await t.marks()).find((k) => !k.leg && k.names.includes(n));
+    const goTo = async (n, s) => { await t.ev(`(${HQ}.look({ ...${HQ}.pins.find(p => p.name === ${J(n)}), s: ${s} }), true)`); await t.settle(300); };
+    const press = async (n) => { const k = await holding(n); await t.click(k.x, k.y); await t.settle(900); };
+    const empty = async () => { const all = await t.marks(), b = await t.box('#hqMap canvas'); for (let x = 60; x < b.width - 60; x += 30) for (let y = 30; y < b.height - 80; y += 30) if (all.every((k) => Math.hypot(k.x - x, k.y - y) > k.r + 30)) { await t.click(x, y); return t.settle(); } throw new Error('no empty place on the map'); };
+    const same = pins.filter((p) => p.city === 'Bergen' && p.name.startsWith('Same')).map((p) => p.name);
+    asked.length = 0; await t.open(); await goTo(same[0], 1e9);
+    ok('the map goes as near as 1.2 m a pixel', Math.abs(await t.ev(`${HQ}.view.s`) / NEAREST - 1) < .001);
+    ok('the street-scale shores came when they were wanted', await t.until(`${HQ}.streets`) && asked.includes('/world/openstreetmap.json'));
+    m = await t.marks();
+    ok('two offices 20 m apart have a pin each there', ['Near one', 'Near two'].every((n) => m.some((k) => J(k.names) === J([n]))) && !overlaps(m).length, m);
+    for (const [how, shut] of [['a second press on it', () => press(same[0])], ['Escape', () => t.key('Escape')], ['a press on the empty map', empty], ["the list's cross", () => t.ev(`(document.querySelector('.hq-head .hq-x').click(), true)`)]]) {
+      await press(same[0]); const on = await title(), list = await t.listed(), legs = (await t.marks()).filter((k) => k.leg);
+      ok('as near as the map goes, a dot for three brands opens: its list, and a pin for each round it', list.length === 3 && J(legs.map((k) => k.names[0]).sort()) === J([...same].sort()) && await lit() === 1 && !overlaps((await t.marks())).length, [on, list, legs]);
+      if (how === 'a second press on it') await t.shot('fan');
+      await shut(); await t.settle();
+      ok(`${how} closes it and brings back the list by country`, await title() === 'Brands by country' && !await lit() && !(await t.marks()).some((k) => k.leg) && await t.ev(`location.search === ''`), await title());
+    }
+    await press(same[0]); let leg = (await t.marks()).find((k) => k.leg); await t.click(leg.x, leg.y); await t.settle();
+    ok('a pin of an opened dot opens its card', (await t.card()).name === leg.names[0]); await t.shot('fan-card');
+    const clear = () => t.ev(`(() => { const c = document.getElementById('hqCard').getBoundingClientRect(), b = document.getElementById('hqMap').getBoundingClientRect(), of = ${HQ}.marks().filter(k => k.leg || k.hub); return of.length === 4 && of.every(k => b.x + k.x + k.r < c.left || b.x + k.x - k.r > c.right || b.y + k.y + k.r < c.top || b.y + k.y - k.r > c.bottom); })()`);
+    ok('which hides none of the others', await clear());
+    leg = (await t.marks()).find((k) => k.leg && k.names[0] === leg.names[0]); await t.click(leg.x, leg.y); await t.settle();
+    ok('and pressed again closes it, with the dot still open', !(await t.card()).name && (await t.marks()).filter((k) => k.leg).length === 3);
+    leg = (await t.marks()).find((k) => k.leg); await t.click(leg.x, leg.y); await t.settle(); await t.key('Escape'); const first = !(await t.card()).name && (await t.listed()).length === 3; await t.key('Escape');
+    ok('Escape closes the card first, then the dot', first && await title() === 'Brands by country');
+    let k2 = await holding(same[0]); await t.click(k2.x, k2.y); await t.click(k2.x, k2.y); await t.settle(900);
+    ok('a double press opens it and leaves it open', (await t.listed()).length === 3 && await title() !== 'Brands by country'); await t.key('Escape');
+    await t.open('?brand=same-one'); await sleep(500); ok('a brand at a shared address opens with the dot fanned out, its card clear of all of it', await clear());
+    await t.open('?town=lisbon'); m = await t.marks(); { const b = await t.box('#hqMap canvas'), legs = m.filter((k) => k.leg);
+      ok('a dot for 26 brands fans out too, all of it on the map', legs.length === 26 && !overlaps(m).length && legs.every((k) => k.x > 8 && k.x < b.width - 8 && k.y > 8 && k.y < b.height - 8) && await t.ev(`${HQ}.texts().filter(t => /^Many .$/.test(t.text)).length`) === 26, legs.length); await t.shot('fan-26'); }
+    for (const n of ['a', 'm', 'z']) { await t.open('?brand=many-' + n); await sleep(500);
+      ok(`and the card for one of them (Many ${n}) hides no pin of it`, await t.ev(`(() => { const c = document.getElementById('hqCard').getBoundingClientRect(), b = document.getElementById('hqMap').getBoundingClientRect(), of = ${HQ}.marks().filter(k => k.leg || k.hub); return of.length === 27 && of.every(k => b.x + k.x + k.r < c.left || b.x + k.x - k.r > c.right || b.y + k.y + k.r < c.top || b.y + k.y - k.r > c.bottom); })()`)); }
+    await t.shot('fan-26-card');
+    await t.open('?country=Norway'); k2 = await holding(same[0]); await t.click(k2.x, k2.y); await t.settle(1800); const wasOn = await title(); await t.key('Escape');
+    ok("closed, a dot opened from a country's list brings that list back", wasOn === 'Bergen' && await title() === 'Norway', [wasOn, await title()]);
+    await t.ev(`([...document.querySelectorAll('.hq-towns button,#hqList button')].find(b => b.textContent === 'Bergen').focus(), true)`); await t.key('Enter'); await t.settle(1800); await t.key('Escape');
+    ok('with the keys, closing goes back to the town in the list', await title() === 'Norway' && await t.ev(`document.activeElement.textContent`) === 'Bergen', await t.ev(`document.activeElement.textContent`));
+
+    // The names on the map: cities from the start, regions further in, none on another name or on a mark.
+    const clash = [], seen = {};
+    for (const [q, s] of [['', 0], ['?country=USA', 0], ['?country=Switzerland', 0], ['?country=Japan', 0], ['?country=Germany', 0], ['?town=geneva', 0], ['?town=tokyo', 0]]) {
+      await t.open(q); if (q) { await t.until(`${HQ}.fine`); await sleep(400); await t.settle(); }
+      const [names, dots] = await t.ev(`[${HQ}.texts(), ${HQ}.marks()]`); seen[q] = names;
+      names.forEach((a, i) => { for (const b of names.slice(i + 1)) if (a.box[0] < b.box[2] && a.box[2] > b.box[0] && a.box[1] < b.box[3] && a.box[3] > b.box[1]) clash.push([a.text, b.text]); for (const d of dots) if (a.box[0] < d.x + d.r && a.box[2] > d.x - d.r && a.box[1] < d.y + d.r && a.box[3] > d.y - d.r) clash.push([a.text, 'the mark for ' + d.names[0]]); });
+    }
+    ok('no name on the map covers another or a mark', !clash.length, clash.slice(0, 6));
+    ok('the world has cities on it', seen[''].filter((n) => n.of === 'city').length >= 6 && seen[''].every((n) => n.of === 'city'), seen[''].map((n) => n.text));
+    ok('the USA has its states', seen['?country=USA'].filter((n) => n.of === 'place').length >= 8, seen['?country=USA'].map((n) => n.text));
+
+    // A card never hides its own pin.
+    const under = [];
+    for (const p of pins.filter((_, i) => i % 9 === 0)) {
+      await t.open('?brand=' + slug(p.name));
+      const hid = await t.ev(`(() => { const h = document.getElementById('hqCard'); if (h.hidden) return null; const c = h.getBoundingClientRect(), b = document.getElementById('hqMap').getBoundingClientRect(), n = h.querySelector('h2').textContent, k = ${HQ}.marks().find(k => k.names.includes(n) && !k.hub), { x, y } = k; return b.x + x > c.left && b.x + x < c.right && b.y + y > c.top && b.y + y < c.bottom; })()`);
+      if (hid) under.push(p.name);
+    }
+    ok('a card is never over its own pin', !under.length, under);
+
     // One brand's pin.
     await t.open('?country=Iceland'); m = (await t.marks()).find((k) => k.names.length === 1);
     await t.click(m.x, m.y); await t.settle();
     const card = await t.card(); ok("a pin opens its brand's card", card.name === m.names[0] && /Reykjavik, Iceland/.test(card.text), card);
     ok('the card is on the map and beside its pin', card.on === 'hqMap' && await t.ev(`(() => { const c = document.getElementById('hqCard').getBoundingClientRect(), b = document.getElementById('hqMap').getBoundingClientRect(); return c.top >= b.top && c.bottom <= b.bottom && c.left >= b.left && c.right <= b.right; })()`));
+    m = (await t.marks()).find((k) => J(k.names) === J(m.names)); await t.click(m.x, m.y); await t.settle(); ok('a second press on the pin closes it', !(await t.card()).name);
+    await t.click(m.x, m.y); await t.settle();
     await t.key('Escape'); ok('Escape in the card closes it', !(await t.card()).name || await t.ev(`document.getElementById('hqCard').hidden`) || await t.close());
     await t.open(`?brand=${NOTED.toLowerCase()}`); await t.until(`${HQ}.fine`); await t.settle();
     const noted = await t.card(); ok('its address opens a brand, with its note and price', noted.name === NOTED && /A note made up/.test(noted.text) && /\$/.test(noted.text), noted);
@@ -185,7 +270,7 @@ const PARTS = {
     await t.open();
     const lands = await t.ev(`[...document.querySelectorAll('.hq-lands button')].map(b => [b.firstChild.textContent, +b.lastChild.textContent])`);
     ok('the list has every country and its count', J(Object.fromEntries(lands.sort())) === J(Object.fromEntries([...new Set(pins.map((p) => p.country))].sort().map((c) => [c, pins.filter((p) => p.country === c).length]))), lands);
-    await t.ev(`([...document.querySelectorAll('.hq-lands button')].find(b => b.dataset.land === 'Japan').focus(), true)`); await t.key('Enter'); await t.settle(1300);
+    await t.ev(`([...document.querySelectorAll('.hq-lands button')].find(b => b.dataset.to === 'Japan').focus(), true)`); await t.key('Enter'); await t.settle(1300);
     const tokyo = await t.ev(`${HQ}.spot(${HQ}.pins.find(p => p.city === 'Tokyo'))`), size = await t.box('#hqMap');
     ok('a country moves the map to it and the keyboard to its list', tokyo[0] > 0 && tokyo[0] < size.width && tokyo[1] > 0 && tokyo[1] < size.height && await t.ev(`document.activeElement === document.querySelector('#hqList h2') && document.activeElement.textContent === 'Japan' && location.search === '?country=Japan'`));
     await t.ev(`(document.querySelector('.hq-b').focus(), true)`); const chosen = await t.ev('document.activeElement.textContent'); await t.key('Enter'); await t.settle(1300);
@@ -229,8 +314,21 @@ const PARTS = {
     const b = await where(); ok('one finger moves it, and the place stays under the finger', Math.hypot(b[0] - a[0] - 60, b[1] - a[1] - 40) < 14, [a, b]);
     await t.open('?country=Iceland'); const m = (await t.marks()).find((k) => k.names.length === 1); await touch('touchStart', [m.x + 9, m.y - 9]); await touch('touchEnd'); await t.settle();
     const card = await t.card(); ok("a tap by a pin opens the card, in the list's place", card.name === m.names[0] && card.on !== 'hqMap' && await t.ev(`!document.getElementById('hqList').offsetHeight`), card);
+    await touch('touchStart', [m.x, m.y]); await touch('touchEnd'); await t.settle(); ok('a second tap on it closes the card', !(await t.card()).name);
+    await t.open(); await t.ev(`(${HQ}.look({ ...${HQ}.pins.find(p => p.name === 'Same one'), s: 1e9 }), true)`); await t.settle();
+    const tap = async () => { const k = (await t.marks()).find((k) => !k.leg && k.names.includes('Same one')); await touch('touchStart', [k.x, k.y]); await touch('touchEnd'); await t.settle(900); };
+    await tap(); const legs = (await t.marks()).filter((k) => k.leg), wide = await t.box('#hqMap canvas');
+    ok('a tap opens a dot at the nearest zoom, its pins all on the screen and a finger apart', legs.length === 3 && legs.every((k) => k.x > 8 && k.x < wide.width - 8 && k.y > 8 && k.y < wide.height - 8) && legs.every((a, i) => legs.slice(i + 1).every((b) => Math.hypot(a.x - b.x, a.y - b.y) >= 30)), legs); await t.shot('fan');
+    await tap(); ok('and a second tap closes it', !(await t.marks()).some((k) => k.leg || k.lit) && await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Brands by country');
+    await tap(); const cross = await t.box('.hq-head .hq-x'); ok("the list's cross is big enough for a finger", cross.width >= 40 && cross.height >= 40, cross);
+    await t.ev(`(document.querySelector('.hq-head .hq-x').click(), true)`); ok('and closes it too', await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Brands by country');
+    await t.open(); await t.ev(`(${HQ}.look({ ...${HQ}.pins.find(p => p.name === 'Many a'), s: 9000 }), true)`); await t.settle();
+    const many = async () => (await t.marks()).find((k) => k.names.includes('Many a')), poke = async () => { const k = await many(); await touch('touchStart', [k.x, k.y]); await touch('touchEnd'); await t.settle(1200); };
+    await poke(); const big = await many(); ok('a dot for more brands than a phone has room to fan out stays one dot, lit, with all of them in the list', big.lit && big.names.length === 26 && !(await t.marks()).some((k) => k.leg) && (await t.listed()).length === 26, big); await t.shot('dot-26');
+    const row = await t.box('.hq-head h2'), x26 = await t.box('.hq-head .hq-x'); ok("the list's cross stands in the corner, by the title", Math.abs(x26.y + x26.height / 2 - row.y - row.height / 2) < 14 && x26.x > wide.width - 70, [row, x26]);
+    await poke(); ok('and a second tap closes that one too', !(await many()).lit && await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Brands by country');
     await t.open('?brand=tudor'); await t.until(`${HQ}.fine`); await t.settle(); await t.shot('brand-card');
-    await t.ev(`(document.querySelector('.hq-x').click(), true)`); ok('closing it brings the list back', await t.ev(`document.getElementById('hqList').offsetHeight > 200`));
+    await t.ev(`(document.querySelector('#hqCard .hq-x').click(), true)`); ok('closing it brings the list back', await t.ev(`document.getElementById('hqList').offsetHeight > 200`));
     await t.open('?country=Switzerland'); await t.until(`${HQ}.fine`); await t.settle(); await t.shot('switzerland');
     const under = await t.ev(`(() => { const z = document.querySelector('.hq-zoom').getBoundingClientRect(), b = document.getElementById('hqMap').getBoundingClientRect(); return ${HQ}.marks().filter(m => ${HQ}.pins.some(p => p.country === 'Switzerland' && m.names.includes(p.name)) && b.x + m.x > z.left - m.r && b.x + m.x < z.right + m.r && b.y + m.y > z.top - m.r && b.y + m.y < z.bottom + m.r).map(m => m.names[0]); })()`);
     ok("a country's pins are clear of the buttons", !under.length, under);
@@ -260,6 +358,11 @@ const PARTS = {
       ok('marks never overlap', !overlaps(await marks()).length);
       await open('?country=Iceland'); m = (await marks()).find((k) => k.names.length === 1); await tap(m);
       ok("a tap on a pin opens its brand's card", await page.evaluate(`!document.getElementById('hqCard').hidden && document.querySelector('#hqCard h2').textContent`) === m.names[0]);
+      await tap(m); ok('and a second tap closes it', await page.evaluate(`document.getElementById('hqCard').hidden`));
+      await open(); await page.evaluate(`(${HQ}.look({ ...${HQ}.pins.find(p => p.name === 'Same one'), s: 1e9 }), true)`); await until(`${HQ}.streets`); await page.waitForTimeout(400);
+      const dot = async () => (await marks()).find((k) => !k.leg && k.names.includes('Same one'));
+      await tap(await dot()); ok('at the nearest zoom a tap fans a dot out', (await marks()).filter((k) => k.leg).length === 3); await shot('fan');
+      await tap(await dot()); ok('and a second tap closes it', !(await marks()).some((k) => k.leg || k.lit) && await page.evaluate(`document.querySelector('#hqList h2').textContent`) === 'Brands by country');
       await open('?brand=tudor'); await until(`${HQ}.fine`); await page.waitForTimeout(500); await shot('brand-card');
       for (const [q, want, find] of [['tudor', 'Tudor', '#hqCard h2'], ['le locle', 'Le Locle', '#hqList h2']]) {
         await open(); await page.locator('#hqQ').tap(); await page.locator('#hqQ').fill(q); await page.waitForTimeout(150); if (q !== 'tudor') await shot('search');
@@ -271,12 +374,12 @@ const PARTS = {
   },
 
   async time(o) {
-    served = madeUp(600);
+    served = madeUp(800);
     for (const [name, w, h, scale, slow] of [['desktop, 1440 x 900', 1440, 900, 1, 1], ['phone, 390 x 844 at 3, a processor slowed 4 times', 390, 844, 3, 4]]) await withPage({ width: w, height: h, scale }, async (page) => {
       if (w < 500) { await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile: true }); }
       const t = await tools(page, o); await t.open(); const n = await t.ev(`${HQ}.pins.length`);
-      await t.ev(`(${HQ}.look({ ...${HQ}.view, s: 700 }), true)`); await t.until(`${HQ}.fine`); if (slow > 1) await page.send('Emulation.setCPUThrottlingRate', { rate: slow });
-      for (const [what, view] of [['the world', `{ x: 0, y: -.2, s: ${w < 500 ? 72 : 226} }`], ['Europe', `{ ...${HQ}.pins.find(p => p.city === 'Pforzheim'), s: 1300 }`], ['Switzerland', `{ ...${HQ}.pins.find(p => p.city === 'Biel/Bienne'), s: 9000 }`]]) {
+      await t.ev(`(${HQ}.look({ ...${HQ}.view, s: 70000 }), true)`); await t.until(`${HQ}.fine && ${HQ}.streets`); await sleep(800); if (slow > 1) await page.send('Emulation.setCPUThrottlingRate', { rate: slow });
+      for (const [what, view] of [['the world', `{ x: 0, y: -.2, s: ${w < 500 ? 72 : 226} }`], ['Europe', `{ ...${HQ}.pins.find(p => p.city === 'Pforzheim'), s: 1300 }`], ['Switzerland', `{ ...${HQ}.pins.find(p => p.city === 'Biel/Bienne'), s: 9000 }`], ['Geneva, at street scale', `{ ...${HQ}.pins.find(p => p.city === 'Geneva'), s: 200000 }`]]) {
         const got = await t.ev(`(async () => { const q = ${HQ}, v0 = ${view}, gaps = []; q.look(v0); await new Promise(r => setTimeout(r, 300)); let last = 0;
           for (let i = 0; i < 90; i++) await new Promise(r => requestAnimationFrame(now => { if (last) gaps.push(now - last); last = now; q.look({ ...v0, x: v0.x + 120 * Math.sin(i / 14) / v0.s, y: v0.y + 60 * Math.sin(i / 9) / v0.s }); r(); }));
           const cost = q.cost.slice(-90).sort((a, b) => a - b); gaps.sort((a, b) => a - b); return { draw: cost[45], slow: cost[85], gap: gaps[44], late: gaps[84] }; })()`);
@@ -301,7 +404,7 @@ async function tools(page, o, prefix = '') {
     marks: () => ev(`${HQ}.marks()`),
     listed: () => ev(`[...document.querySelectorAll('#hqList .hq-b')].map(b => b.textContent)`),
     card: () => ev(`(() => { const c = document.getElementById('hqCard'); return c.hidden ? {} : { name: c.querySelector('h2').textContent, text: c.textContent, on: c.parentNode.id, links: Object.fromEntries([...c.querySelectorAll('a')].map(a => [a.textContent, a.href])) }; })()`),
-    close: () => ev(`(document.querySelector('.hq-x').click(), document.getElementById('hqCard').hidden)`),
+    close: () => ev(`(document.querySelector('#hqCard .hq-x').click(), document.getElementById('hqCard').hidden)`),
     type: async (q) => { await ev(`(() => { const i = document.getElementById('hqQ'); i.focus(); i.value = ${J(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`); await sleep(120); },
     click: async (x, y) => { const b = await box('#hqMap canvas'); for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: b.x + x, y: b.y + y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: 1 }); },
     shot: async (n) => { if (o.shots) writeFileSync(path.join(o.shots, `${prefix}${n}.png`), await page.screenshot()); },
@@ -312,7 +415,7 @@ async function tools(page, o, prefix = '') {
 await run(async () => {
   const o = {}, args = process.argv.slice(2);
   while (args.length) { const k = args.shift(); if (!['--only', '--shots', '--site'].includes(k) || !args.length) throw new UsageError('usage: node tools/hq-check.mjs [--site DIR] [--only sums,desktop,phone,webkit,time] [--shots DIR]'); o[k.slice(2)] = args.shift(); }
-  if (o.site) SITE = path.resolve(o.site);
+  if (o.site) { SITE = path.resolve(o.site); real = offices(); }
   const parts = o.only ? o.only.split(',') : ['sums', 'desktop', 'phone', 'webkit'];
   if (parts.some((p) => !PARTS[p])) throw new UsageError(`the parts are ${Object.keys(PARTS).join(', ')}`);
   if (o.shots) mkdirSync(o.shots, { recursive: true });
