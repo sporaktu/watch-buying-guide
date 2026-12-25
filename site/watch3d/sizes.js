@@ -40,6 +40,7 @@ export const SIZES = {
   'gs-lake-suwa': { diameter: 40, thickness: 11.8, lugToLug: 47.9 },   // M M M
   'gs-ushio': { diameter: 40.8, thickness: 12.9, lugToLug: 48.5 },   // M M M
   'gshock-gm2110d-navy': { diameter: 44.4, thickness: 11.8, lugToLug: 49.3 },   // M M M
+  'happy-sport-33': { diameter: 33, thickness: 10.84, lugToLug: 38.5 },   // M M R
   'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
