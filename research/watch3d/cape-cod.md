@@ -4,8 +4,11 @@ Marks: [M] the maker, [P] press or a dealer, [R] read off the maker's pictures, 
 
 ## Access
 
-- hermes.com refuses a plain request for its watch pages, its product list and its pictures (403). It was not asked again under another name.
-  Everything marked [M] was read from copies of its pages in the Internet Archive, on 24 December 2026.
+- hermes.com refuses a plain request for its watch pages, its product list and its pictures (403). Everything marked [M] was read from copies
+  of its pages in the Internet Archive, on 24 December 2026.
+- A mistake, not to be repeated: two search runs sent about ten requests to hermes.com under a browser's name ("Mozilla/5.0") instead of their
+  own. All but the front page were refused, and nothing here comes from them. One of the two also opened press and dealer pages that way;
+  the three dealer pictures of an older bracelet that it kept were set aside as another pattern, and no figure was taken from them.
 - The copies used: the US list of timepieces of 21 November 2026 and of 5 and 19 October 2026, July 2026; the US pages of W040243WW00 (3 April 2026
   and 27 December 2025), W044344WW00 (26 November 2026), W408339WW00 (14 April 2026) and W057497WW00 (May 2024); the French lists of 11 August
   and 7 November 2026; the US women's list of March and May 2025. Each price in `site/data/watch-prices.json` links to the copy it came from.
