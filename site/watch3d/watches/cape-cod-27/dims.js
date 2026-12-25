@@ -28,9 +28,9 @@ const D = {
   hourLen: 4.4, minuteLen: 6.3, hubR: 0.93, handW: 0.45,     // [R]
   hubX: 0, hubY: 0,
   // --- back and crown
-  plateHalfX: 9.65, plateHalfY: 10.35, plateR: 0.35, plateThick: 0.75,   // [E] the Small's, to this size
-  screwX: 8.6, screwY: 9.2, screwR: 0.5,         // [E]
-  medalR: 5.8, medalBorder: 0.87,                // [E]
+  plateHalfX: 9.44, plateHalfY: 10.55, plateR: 0.35, plateThick: 0.75,   // [E] the Small's, to this size
+  screwX: 8.4, screwY: 9.45, screwR: 0.5,         // [E]
+  medalR: 5.66, medalBorder: 0.87,                // [E]
   crownX0: 10.35, crownX1: 12.3, crownR: 1.5, crownZ: 2.35,    // [R] coin edge and a low dome with a raised H
 };
 

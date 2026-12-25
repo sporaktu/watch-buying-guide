@@ -14,7 +14,7 @@
 // [R] measured on the front picture (27.68 px a mm), [E] estimate. NOT IN DIMS, all of them.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, gridGeo, lathe, merge, rng, xform } from '../../kit/geo.js';
-import { SENT, seenPlate, sent, sunrayGround } from '../rolex-sunray.js';
+import { SENT, seenPlate, sent } from '../rolex-sunray.js';
 import { glassOf } from './crystal.js';
 import { tablesOf } from './dials.js';
 import { faceOf } from './faces.js';
@@ -67,8 +67,8 @@ function layout(size, dial) {
   const PAPER = [0.688, 0.7, 0.727];
   const MIRROR = 0.33;                                 // [R] how much of the black is left in the wall's mirror
   const SUNRAY = own('SUNRAY', null), RIDGE_METAL = { bright: 1.35, metal: 0.62 };      // [R] the brushed rays; [E] the raised line round them
-  const SATIN = { bright: 2, metal: 0.35, tint: [1.04, 1, 0.84] };      // [R] the plate brushed from 12 to 6: about (78, 74, 74) on the picture
-  const FIELD = { bright: 1.36, metal: 0.6 };          // [R] the grey fields: against the picture's 153 at the foot of the dial and 200 at its top
+  const SATIN = { bright: 1.5, metal: 0.35, tint: [1, 1, 0.97] };      // [R] the plate brushed from 12 to 6: about (58, 59, 61)
+  const FIELD = { bright: 1.36, metal: 0.6, tint: [1.02, 1, 0.96] };          // [R] the grey fields: against the picture's 153 at the foot of the dial and 200 at its top
 
   const WIN_Z = D.dialZ - 0.2;                         // [E] the date's disc, this far down in its window
   const SUNK = 0.1;                                    // [E] the black dial's middle, this much lower
@@ -140,11 +140,11 @@ function layout(size, dial) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(idx);
     return g;
   }
-  /** A flat face at z with holes, looking up. uv(x, y) gives its place in the texture. */
-  function sheet({ out, holes }, z, uv, report) {
+  /** A flat face at z with holes, looking up. uv(x, y) gives its place in the texture, lean(x, y) a normal that is not quite upright. */
+  function sheet({ out, holes }, z, uv, report, lean) {
     const v = (p) => p.map(([a, b]) => new THREE.Vector2(a, b)), all = [out, ...holes].flat();
     const P = [], N = [], U = [], idx = [];
-    for (const [a, b] of all) { P.push(a, b, z); N.push(0, 0, 1); U.push(...uv(a, b)); }
+    for (const [a, b] of all) { P.push(a, b, z); N.push(...(lean ? lean(a, b) : [0, 0, 1])); U.push(...uv(a, b)); }
     let covered = 0;
     for (const t of THREE.ShapeUtils.triangulateShape(v(out), holes.map(v))) {
       const s = area(t.map((i) => all[i])); covered += Math.abs(s);
@@ -221,21 +221,23 @@ function layout(size, dial) {
 
   /** The numerals that stand on the dial: { metal, white }, the shapes and their filling. */
   function standing(report) {
+    // the light runs off the top of a figure from its head to its foot, as over a very low dome [R]
+    const domed = ({ out }) => { const ys = out.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys); return (a, b) => { const t = 0.17 * (2 * (b - lo) / (hi - lo) - 1), l = Math.hypot(t, 1); return [0, t / l, 1 / l]; }; };
     const { high, ease: e, wall, sink } = RAISED, z = D.dialZ - 0.01, zt = D.dialZ + high, lines = hours.flatMap(loops);
     const rise = [[0, z], [0, zt - e], [e * 0.13, zt - e * 0.5], [e * 0.5, zt - e * 0.13], [e, zt]];      // a quarter round
-    if (!wall) return { metal: merge([moulding(lines, rise), ...inner(e).map((f) => sheet(f, zt, () => [0, 0], report))]) };
+    if (!wall) return { metal: merge([moulding(lines, rise), ...inner(e).map((f) => sheet(f, zt, () => [0, 0], report, domed(f)))]) };
     return {
       metal: moulding(lines, [...rise, [wall, zt], [wall + 0.012, zt - 0.02], [wall + 0.012, zt - sink - 0.02]]),
       white: merge(inner(wall).map((f) => sheet(f, zt - sink, () => [0, 0], report))),
     };
   }
 
-  /** The checkered field: rows of low pyramids with their tops cut off, none under the words. */
+  /** The checkered field: rows of low square studs with flat tops, none under the words. Shaded on the sides to 6 and to 3 [R]. */
   function cells() {
-    const { count: [nx, ny], half: [hx, hy], high, bare } = CENTRE.cells, P = [], N = [], U = [], idx = [], GAP = 0.05, TOP = 0.3, LEAST = 0.3, z = D.dialZ + 0.004;
-    const quad = (a, b, c, d) => {
+    const { count: [nx, ny], half: [hx, hy], high, bare } = CENTRE.cells, P = [], N = [], U = [], idx = [], C = [], GAP = 0.05, TOP = 0.5, LEAST = 0.3, z = D.dialZ + 0.004;
+    const quad = (a, b, c, d, shade) => {
       const u = b.map((v, i) => v - a[i]), v = d.map((w, i) => w - a[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n), k = P.length / 3;
-      for (const p of [a, b, c, d]) { P.push(...p); N.push(...n.map((w) => w / l)); U.push(...seen(0, -D.dialHalfY * 0.2)); }
+      for (const p of [a, b, c, d]) { P.push(...p); N.push(...n.map((w) => w / l)); U.push(...seen(0, -D.dialHalfY * 0.2)); C.push(shade, shade, shade); }
       idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
     };
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
@@ -248,10 +250,11 @@ function layout(size, dial) {
       if (x1 - x0 < LEAST || y1 - y0 < LEAST) continue;
       const s = Math.min(x1 - x0, y1 - y0) * (0.5 - TOP / 2), zt = z + high * Math.min(1, s / 0.3), X = D.hubX, Y = D.hubY + CENTRE.y;
       const o = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([a, b]) => [a + X, b + Y, z]), t = [[x0 + s, y0 + s], [x1 - s, y0 + s], [x1 - s, y1 - s], [x0 + s, y1 - s]].map(([a, b]) => [a + X, b + Y, zt]);
-      for (let k = 0; k < 4; k++) quad(o[k], o[(k + 1) % 4], t[(k + 1) % 4], t[k]);
-      quad(...t);
+      for (let k = 0; k < 4; k++) quad(o[k], o[(k + 1) % 4], t[(k + 1) % 4], t[k], [0.8, 0.86, 1.04, 0.99][k]);
+      quad(...t, 1);
     }
-    return geometry(P, N, U, idx);
+    const g = geometry(P, N, U, idx); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    return g;
   }
 
   /** The lined plate: round-bottomed cuts from side to side, everywhere but in the field in the middle, which lies a little lower. */
@@ -276,14 +279,26 @@ function layout(size, dial) {
 
   /** The plate brushed in rays from the hub, print and all: a paint whose shader shows the colours read off the pictures (rolex-sunray.js). */
   function rays(face, M, keep) {
-    const m = keep(new THREE.MeshPhysicalMaterial({ metalness: 0, roughness: 1, envMapIntensity: 0.6 })), far = Math.max(D.dialHalfX, D.dialHalfY) * 1.15;
-    m.color.setRGB(0.985, 1.02, 1.06);
-    return seenPlate(m, {
+    const m = keep(new THREE.MeshPhysicalMaterial({ metalness: 0, roughness: 1, envMapIntensity: 0.6 }));
+    m.color.setRGB(0.985, 1.02, 1.06); m.userData.sparkle = { room: 'soft', strength: 0.9 };
+    // Two soft light fans across the way to the lamp, at 1:20 and 7:40 on the pictures, with the dark between them; they swing round as the
+    // watch turns. Fitted round the Mini's dial at 4.2 mm from the hub [R].
+    const glsl = `uniform vec3 uInk; uniform vec3 uDark; uniform vec3 uPale;
+    ${SENT}
+    vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
+      vec2 lean = normalize( eye + lamp ).xy;
+      float across = dot( lean, ray ) / max( length( lean ), 0.12 ), far = min( length( at ) / ${D.dialHalfX.toFixed(2)}, 1.0 );
+      return mix( uDark, uPale, 1.0 - min( across * across, 1.0 ) ) * ( 1.0 + 0.04 * far * across );
+    }
+    `;
+    seenPlate(m, {
       map: keep(picture(face, M.maxAniso, PX, 'plan')), sunray: true, dark: new THREE.Color(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: `cape-cod rays ${D.dialHalfX}`,
-      ground: { name: 'sunray', glsl: `uniform vec3 uInk;\n${SENT}\n${sunrayGround(far)}\n`, uniforms: {
-        uInk: { value: sent(face.print) }, uDark: { value: new THREE.Color(SUNRAY.dark) }, uPale: { value: new THREE.Color(SUNRAY.pale) }, uFan: { value: 0.35 } } },      // [R] wide fans
-      rim: { r: 2 * far, high: 0, key: 'vec3( 0.0, 0.0, 1.0 )', soft: 0.1, ground: 1, ink: 1 },      // the wall throws no shadow that shows
+      ground: { name: 'sunray', glsl, uniforms: { uInk: { value: sent(face.print) }, uDark: { value: new THREE.Color(SUNRAY.dark) }, uPale: { value: new THREE.Color(SUNRAY.pale) } } },
+      rim: { r: 9 * D.dialHalfX, high: 0, key: 'vec3( 0.0, 0.0, 1.0 )', soft: 0.1, ground: 1, ink: 1 },      // the wall throws no shadow that shows
     });
+    const seenBy = m.onBeforeCompile, LAST = 'strokes( turn, far, 0.15, 4.0, dots );';
+    m.onBeforeCompile = (s, r) => { seenBy(s, r); s.fragmentShader = s.fragmentShader.replace(LAST, `${LAST} brush *= 0.35;`); };      // [R] single rays hardly show
+    return m;
   }
 
   /** The grain of the black dial's middle, as of fine leather: a picture of leaning normals. */
@@ -346,16 +361,16 @@ function layout(size, dial) {
     add(merge([back({ out: rim, holes: [] }, D.dialZ - 0.3), side(rim, D.dialZ - 0.3, D.dialZ, () => [0, 0])]), metals.dark, 'dial back');
     add(wall(glassOf(size, model).under), keep(mirror(painted, face)), 'dial wall').receiveShadow = false;
     if (CENTRE?.grain) {      // the field in the middle: sandblasted, a little lower than the brushed plate
-      const m = keep(new THREE.MeshPhysicalMaterial({ color: face.ground, metalness: 0.25, roughness: 0.62, normalMap: keep(leather(M.maxAniso)), normalScale: new THREE.Vector2(0.32, 0.32) })), z = D.dialZ - SUNK;
-      m.color.multiply(new THREE.Color(1.42, 1.35, 1.26)); m.userData.sparkle = { room: 'soft', strength: 1 };
-      add(merge([sheet({ out: middle, holes: [] }, z, (a, b) => [a / 4.6, b / 4.6], report), moulding([middle.slice().reverse()], [[-0.1, z], [0, D.dialZ]])]), m, 'dial middle');
+      const m = keep(new THREE.MeshPhysicalMaterial({ color: face.ground, metalness: 0.25, roughness: 0.62, normalMap: keep(leather(M.maxAniso)), normalScale: new THREE.Vector2(0.27, 0.27) })), z = D.dialZ - SUNK;
+      m.color.multiply(new THREE.Color(1.14, 1.11, 1.08)); m.userData.sparkle = { room: 'soft', strength: 1 };
+      add(merge([sheet({ out: middle, holes: [] }, z, (a, b) => [a / 3.4, b / 3.4], report), moulding([middle.slice().reverse()], [[-0.1, z], [0, D.dialZ]])]), m, 'dial middle');
     }
-    if (CENTRE?.cells) add(cells(), painted, 'dial cells').castShadow = true;
+    if (CENTRE?.cells) { const m = keep(painted.clone()); m.vertexColors = true; add(cells(), m, 'dial cells').castShadow = true; }
     const steel = RAISED || DATE?.bevel || RIDGE ? keep(cardSteel(M, rooms, metals.trim(model), RAISED?.tone)) : null;
     if (RAISED) {
       const { metal, white } = standing(report);
       if (hours.length) add(metal, steel, 'dial numerals').castShadow = true;
-      if (white) { const m = keep(M.lume.clone()); m.color.set(0xd6d7d3); m.userData.lume = { color: '#8fe6d2', strength: 0.7 }; add(white, m, 'dial numerals filling'); }
+      if (white) { const m = keep(M.lume.clone()); m.color.set(0xa4a5a2); m.userData.lume = { color: '#8fe6d2', strength: 0.7 }; add(white, m, 'dial numerals filling'); }
     } else if (hours.length) {
       add(merge(fields.flatMap((f) => [sheet(f, FIELD_Z, grain, report), ...loops(f).map((p) => side(p, D.dialZ - 0.01, FIELD_Z, grain))])), brushed(face.fill, FIELD), 'dial numerals');
     }
@@ -369,8 +384,8 @@ function layout(size, dial) {
     }
     let tick;
     if (DATE) {
-      const d = date(face, M.maxAniso), b = DATE.bevel || 0.05, look = keep(new THREE.MeshStandardMaterial({ map: keep(d.map), metalness: 0, roughness: 0.6 }));
-      if (paper) look.color.setRGB(...PAPER);
+      const d = date(face, M.maxAniso), b = DATE.bevel || 0.05, look = keep(new THREE.MeshPhysicalMaterial({ map: keep(d.map), metalness: 0.2, roughness: 0.5, specularIntensity: 0.45 }));
+      look.color.setRGB(...PAPER); look.userData.sparkle = { room: 'soft', strength: 1 };      // the plate's own paint
       add(d.disc, look, 'dial date'); tick = d.tick; tick(new Date());
       // the window's edge slopes down to the disc, and a wide one stands a little out of the plate
       const lift = DATE.bevel ? 0.05 : 0.004;

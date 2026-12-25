@@ -9,8 +9,11 @@ import { gridGeo, lathe, merge } from '../../kit/geo.js';
 import { tablesOf } from './dials.js';
 import { brightSteel } from './finish.js';
 
-/** The polished metal of hands and raised numerals, in the colour of the set of metals given (finish.js): steel or gold. tone: how light. */
-export function cardSteel(M, rooms, trim, tone = 1) {
+const PALE = new THREE.Color(1.02, 1.2, 1.42);      // [R] gold on a dial is a paler yellow than the case's: (244, 227, 168) on the picture
+
+/** The polished metal of hands and raised numerals, in the colour of the set of metals given (finish.js): steel or gold. tone: how light; card: false
+ *  for a part so thin that it would mirror nothing but the dark side. */
+export function cardSteel(M, rooms, trim, tone = 1, card = true) {
   // What a flank mirrors that looks to 6: a black card low on that side of the room. The polished steel's own room (rooms.js) is light all
   // round over the dial, and hands without a dark side sank into the pale plate; in the display case, where steel mirrors less, a paler one.
   const CARD = `
@@ -23,7 +26,9 @@ export function cardSteel(M, rooms, trim, tone = 1) {
   const m = brightSteel(M.polished, rooms, { rough: 0.14, floor: 0.14 }), base = m.onBeforeCompile;
   m.color.copy(trim.hand.color); m.emissive.copy(trim.hand.emissive);
   if (m.emissive.getHex() === 0xffffff) m.color.multiply(new THREE.Color(1.2, 1.17, 1.1));      // [R] steel: the flat tops and the hub are nearly as light as the dial on the picture
+  else { m.color.multiply(PALE); m.emissive.multiply(PALE); }
   m.color.multiplyScalar(tone); m.emissive.multiplyScalar(tone);
+  if (!card) return m;
   m.onBeforeCompile = (shader, renderer) => { base(shader, renderer); shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', CARD); };
   m.customProgramCacheKey = () => 'cape-cod-hand';
   return m;
@@ -123,9 +128,10 @@ function layout(size, dial) {
   return function buildHands({ M, metals, rooms, face, model }) {
     const group = new THREE.Group(), steel = cardSteel(M, rooms, metals.trim(model), own('TONE', 1)), kept = [steel];
     const white = FILL && (FILL.lume ? M.lume.clone() : new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.6 }));
-    if (white) { white.color.set(FILL.lume ? 0xd6d7d3 : 0xeeeeea); if (FILL.lume) white.userData.lume = { color: '#8fe6d2', strength: 0.7 }; kept.push(white); }
+    if (white) { white.color.set(FILL.lume ? 0xa4a5a2 : 0xeeeeea); if (FILL.lume) white.userData.lume = { color: '#8fe6d2', strength: 0.7 }; kept.push(white); }
     const paint = SECONDS.color && new THREE.MeshPhysicalMaterial({ color: SECONDS.color, metalness: 0, roughness: 0.45 });
-    if (paint) kept.push(paint);
+    const thin = D.secondsZ && !paint && cardSteel(M, rooms, metals.trim(model), 0.7, false);      // [R] a pale grey steel line on the pictures
+    for (const m of [paint, thin]) if (m) kept.push(m);
     group.name = 'hands';
     const put = (name, parts) => {
       const h = new THREE.Group(); h.name = name; h.position.set(D.hubX, D.hubY, 0);
@@ -134,7 +140,7 @@ function layout(size, dial) {
     };
     const h = hand(LENGTH.hour, BATON.start[0], D.hourZ, HOUR_T, { r: D.hubR, hole: HUB.hole }), m = hand(LENGTH.minute, BATON.start[1], D.minuteZ, MINUTE_T, { r: HUB.minute, hole: HUB.hole });
     const hour = put('hour', [[h.steel, steel, 'steel'], [h.fill, white, 'filling']]), minute = put('minute', [[m.steel, steel, 'steel'], [m.fill, white, 'filling']]);
-    const seconds = D.secondsZ && put('seconds', [[needle(D.secondsZ), paint || steel, paint ? 'lacquer' : 'steel']]);
+    const seconds = D.secondsZ && put('seconds', [[needle(D.secondsZ), paint || thin, paint ? 'lacquer' : 'steel']]);
     // the pin with its domed end, on a post from the dial, and a dark floor in the hole round it
     const dome = Array.from({ length: 7 }, (_, i) => { const a = Math.PI / 2 * i / 6; return [HUB.pin * Math.cos(a), D.capZ - 0.06 + 0.06 * Math.sin(a)]; });
     const floor = D.minuteZ + MINUTE_T * 0.35;

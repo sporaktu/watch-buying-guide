@@ -42,10 +42,10 @@ const TABLES = {
   },
   23: {
     dial: {
-      'silver-gold': { RAISED: { high: 0.16, ease: 0.06 } },
+      'silver-gold': { RAISED: { high: 0.16, ease: 0.1 } },
       lined: {
         NUMERALS: { h: 2.25, thin: 0.03, at: each({ 12: [0, 6.2], 3: [6.3, 0], 6: [0, -6.25], 9: [-6.3, 0] }) },
-        RAISED: { high: 0.18, ease: 0.07 },
+        RAISED: { high: 0.18, ease: 0.1 },
         WORDS: [placed('HERMES', [-2.4, 2.4], [3.2, 3.85], 0.115), placed('PARIS', [-1.6, 1.6], [2.35, 2.82], 0.09), placed('sWIss MADE', [-1.6, 1.6], [-7.8, -7.5], 0.06)],
         CENTRE: { half: [4.3, 4.45], corner: 0.35, y: 0 },
         LINES: { pitch: 0.5, wide: 0.13 },
@@ -80,7 +80,7 @@ const TABLES = {
       },
       anthracite: {
         NUMERALS: { h: 3.4, gap: 0.5, line: 0, thin: 0.1, at: each({ 12: [0, 9.8], 1: [5.95, 9.8], 2: [9.8, 5.9], 3: [9.8, 0], 4: [9.7, -6.05], 5: [5.8, -10.05], 7: [-5.85, -10.05], 8: [-9.7, -6.05], 9: [-9.75, 0], 10: [-9.65, 5.9], 11: [-5.85, 9.8] }) },
-        RAISED: { high: 0.32, ease: 0.04, wall: 0.11, sink: 0.05, tone: 0.62 },
+        RAISED: { high: 0.32, ease: 0.04, wall: 0.11, sink: 0.05, tone: 0.4 },
         WORDS: [placed('HERMES', [-3.2, 3.2], [4.82, 5.67], 0.18), placed('PARIS', [-2.15, 2.15], [3.75, 4.45], 0.1), spaced('Automatic', 'text', [-2.53, 2.53], [-4.87, -3.95], 0.085), placed('sWIss MADE', [-1.65, 1.65], [-12.6, -12.25], 0.055)],
         TRACK: null,
         CENTRE: { half: [7.03, 7.33], corner: 0.8, y: -0.13, grain: true },
@@ -91,7 +91,7 @@ const TABLES = {
       '*': { LENGTH: LONG, BATON: { top: 0.13, short: 0.2, start: [2.3, 2.3], round: 0.3, neck: 0.13 }, HUB: { minute: 0.86, hole: 0.24, pin: 0.18 }, SECONDS: { len: 11.6, half: 0.09, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
       waffle: { SECONDS: { len: 11.3, half: 0.09, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
       // the bright orange hand with a paddle behind the hub, over white-filled batons
-      anthracite: { TONE: 0.7, FILL: { half: 0.17, from: 2.35, short: 0.3, lume: true }, SECONDS: { len: 11, half: 0.1, tail: 4.2, tailHalf: 0.1, hub: 0.86, paddle: { from: 2.1, half: 0.42 }, color: 0xf0643c } },
+      anthracite: { TONE: 0.45, FILL: { half: 0.17, from: 2.35, short: 0.3, lume: true }, SECONDS: { len: 11, half: 0.1, tail: 4.2, tailHalf: 0.1, hub: 0.86, paddle: { from: 2.1, half: 0.42 }, color: 0xf0643c } },
     },
   },
 };
