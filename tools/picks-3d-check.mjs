@@ -12,7 +12,7 @@
 // Needs Playwright, as tools/webkit-options-check.mjs does: WKPW is a folder that has it, WK the WebKit to run, CHROME the
 // Chromium. The webkit part is Playwright's WebKit with the iPhone 15 profile, not a real iPhone.
 import { createServer } from 'node:http';
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,11 +80,26 @@ const ok = (yes, what, more = '') => { checks++; if (!yes) failed++; console.log
 const near = (a, b, d = 0.6) => Math.abs(a - b) <= d;
 const measures = {};
 
-// The reasons a card gives are the ones the watch's own page gives.
+const SOURCE_SITE = path.join(TOOLS, '..', 'site');
+const BUNDLED = !existsSync(path.join(site, 'js', 'card3d.js'));
+const CARD3D_REL = BUNDLED
+  ? `js/c/${readdirSync(path.join(site, 'js', 'c')).find((f) => /^card3d-[A-Z0-9]+\.js$/.test(f))}`
+  : 'js/card3d.js';
+const VIEWER_REL = BUNDLED
+  ? `assets/${readdirSync(path.join(site, 'assets')).find((f) => /^viewer-[0-9a-f]+\.js$/.test(f))}`
+  : 'watch3d.js';
+
+// The reasons a card gives are the ones the watch's own page gives (checked in source, and verified present in dist/ bundles too).
 {
-  const table = (f) => { const s = readFileSync(path.join(site, ...f.split('/')), 'utf8'); return JSON.stringify([/FAILED = '([^']*)'/.exec(s)[1], ...[...s.matchAll(/^\s*(W[1-8]): '([^']*)',$/gm)].map((m) => m[1] + m[2])]); };
+  const table = (f) => { const s = readFileSync(path.join(SOURCE_SITE, ...f.split('/')), 'utf8'); return [(/FAILED = '([^']*)'/.exec(s) || [])[1], ...[...s.matchAll(/^\s*(W[1-8]): '([^']*)',$/gm)].map((m) => [m[1], m[2]])]; };
   const a = table('watch3d.js'), b = table('js/card3d.js');
-  ok(a === b && JSON.parse(a).length === 9, 'the reasons W1 to W8 read the same on a card and on the watch’s page');
+  let same = JSON.stringify(a) === JSON.stringify(b) && a.length === 9;
+  if (same && BUNDLED) {
+    const vText = readFileSync(path.join(site, VIEWER_REL), 'utf8');
+    const cText = readFileSync(path.join(site, CARD3D_REL), 'utf8');
+    same = [a[0], ...a.slice(1).map(([, msg]) => msg)].every((msg) => vText.includes(msg) && cText.includes(msg));
+  }
+  ok(same, 'the reasons W1 to W8 read the same on a card and on the watch’s page');
 }
 
 const photo = (key, root = '#picks') => `${root} .card[data-key="${key}"] .photo`;
@@ -102,13 +117,13 @@ async function open(context, query = '') {
 const is = (page, sel, cls, timeout = 90000) => page.waitForFunction(([s, c]) => { const e = document.querySelector(s); return e && e.classList.contains(c); }, [sel, cls], { timeout });
 const box = (page, sel) => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, sel);
 /** The live stage as it stands. */
-const stage = (page) => page.evaluate(async () => {
-  const h = (await import(new URL('../js/card3d.js', location.href).href)).stageNow();
+const stage = (page) => page.evaluate(async (rel) => {
+  const h = (await import(new URL(`../${rel}`, location.href).href)).stageNow();
   if (!h) return null;
   const p = h.canvas.parentElement.querySelector('canvas') === h.canvas;
   return { id: h.about.id, model: h.model, running: h.running, turning: h.turning, quality: h.quality, own: p, label: h.canvas.getAttribute('aria-label'), touch: getComputedStyle(h.canvas).touchAction,
     canvases: document.querySelectorAll('.photo canvas').length };
-});
+}, CARD3D_REL);
 /** The watch as drawn: the box of what isn't the white ground, and its pixels, to tell a zoom from a turn from nothing. */
 async function drawn(page, key) {
   const { width, height, channels: n, px: data } = readPng(await page.locator(`${photo(key)} canvas`).screenshot());
@@ -135,7 +150,7 @@ async function common(name, context, touch) {
   const { page, asked, errors } = await open(context);
   const say = (yes, what, more) => ok(yes, `${name}: ${what}`, more);
   console.log(`${name}: drawn by ${await renderer(page)}`);
-  say(!asked.some((p) => /watch3d|watches\.js|card3d/.test(p)), 'nothing of the 3D watch is fetched before the press');
+  say(!asked.some((p) => /watch3d|watches(?:-[0-9a-f]+)?\.js|card3d/.test(p)), 'nothing of the 3D watch is fetched before the press');
   const b = await box(page, btn('t-one')), f = await box(page, photo('t-one')), card = await box(page, '#picks .card[data-key="t-one"]');
   say(!touch || b.h >= 44, 'the button is tall enough to press', `${b.h}px`);
   say(near(b.x, f.x) && b.x + b.w <= f.x + f.w, 'the button is inside the picture');
@@ -256,7 +271,7 @@ async function desktop(browser) {
   say(await page.evaluate(() => document.activeElement.tagName) === 'CANVAS', 'Tab goes from the button to the watch', await focused(page));
   say(await page.evaluate(() => document.activeElement.getAttribute('aria-keyshortcuts')) === '+ - 0 Space', 'the watch’s keys are zoom, reset and turn');
   await page.keyboard.press('n'); await page.keyboard.press('f');
-  say(!(await page.evaluate(async () => (await import(new URL('../js/card3d.js', location.href).href)).stageNow().night)) && !(await page.evaluate(() => document.querySelector('html[data-full="yes"]'))), 'N and F do nothing in a card');
+  say(!(await page.evaluate(async (rel) => (await import(new URL(`../${rel}`, location.href).href)).stageNow().night, CARD3D_REL)) && !(await page.evaluate(() => document.querySelector('html[data-full="yes"]'))), 'N and F do nothing in a card');
   await page.waitForTimeout(1200);
   await page.keyboard.press(' ');
   await page.waitForTimeout(300);
@@ -290,7 +305,7 @@ async function desktop(browser) {
 
   // Out of view it pauses, and goes on when it is back; a window over the page pauses it too.
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-  await page.waitForFunction(async () => !(await import(new URL('../js/card3d.js', location.href).href)).stageNow().running, null, { timeout: 5000 }).then(() => say(true, 'far out of view it pauses'), () => say(false, 'far out of view it pauses'));
+  await page.waitForFunction(async (rel) => !(await import(new URL(`../${rel}`, location.href).href)).stageNow().running, CARD3D_REL, { timeout: 5000 }).then(() => say(true, 'far out of view it pauses'), () => say(false, 'far out of view it pauses'));
   await page.locator(photo('t-one')).scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   say((await stage(page)).running, 'back in view it runs');
@@ -322,7 +337,7 @@ async function desktop(browser) {
   await bare.click('.live3d-fail .btn3d');
   await is(bare, photo('t-two'), 'is-3d');
   say(true, 'and Try again shows the watch once it is');
-  await bare.route('**/js/card3d.js*', (r) => r.abort());
+  await bare.route(`**/${CARD3D_REL}*`, (r) => r.abort());
   await bare.reload();
   await bare.waitForSelector(btn('t-family'));
   await press(bare, 't-family');
@@ -386,7 +401,7 @@ async function pictures(browser, name, options) {
     await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(shots, `${name}-${key}-3d.png`) });
     const frames = await page.evaluate(() => new Promise((done) => { const t = []; const f = (n) => { t.push(n); if (t.length < 181) requestAnimationFrame(f); else { const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b); done({ median: +d[90].toFixed(1), p95: +d[171].toFixed(1), worst: +d[179].toFixed(1) }); } }; requestAnimationFrame(f); }));
-    const report = await page.evaluate(async () => { const h = (await import(new URL('../js/card3d.js', location.href).href)).stageNow(), c = h.canvas; return { quality: h.quality, canvas: `${c.width}x${c.height}`, ...Object.fromEntries(['triangles', 'drawCalls', 'geometries', 'textures'].map((k) => [k, h.report[k]])) }; });
+    const report = await page.evaluate(async (rel) => { const h = (await import(new URL(`../${rel}`, location.href).href)).stageNow(), c = h.canvas; return { quality: h.quality, canvas: `${c.width}x${c.height}`, ...Object.fromEntries(['triangles', 'drawCalls', 'geometries', 'textures'].map((k) => [k, h.report[k]])) }; }, CARD3D_REL);
     measures[`${name} ${key}`] = { pressToShownMs: ms, frameMs: frames, heapMB: [before, await heap()], ...report };
     await page.click(btn(key));
     await page.waitForTimeout(300);

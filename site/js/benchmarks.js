@@ -5,7 +5,6 @@
 // A build shows as a still picture until it is pressed. Only one is live in 3D at a time: opening another frees the
 // first, so the page never holds more than one 3D context.
 import { SITE_BASE, still } from './util.js';
-import { REPO_URL } from './site.js';
 import { data } from './data.js';
 import { keepOffline } from './offline.js';
 import { start } from './nav.js';
@@ -112,8 +111,6 @@ function card(run, scored, parts){
   const pic = make('div', 'b-pic', img, btn), say = make('p', 'b-say'); say.setAttribute('role', 'status');
   btn.addEventListener('click', () => openLive(run, pic, btn, say));
   const view = make('a', '', 'Open the full viewer'); view.href = `${SITE_BASE}watch/${run.watch}/${CLASSIC ? '?light=classic' : ''}`;
-  let pr = null;
-  if (known(run.pr)) { pr = make('a', '', `Pull request ${run.pr}`); pr.href = `${REPO_URL}pull/${run.pr}`; }
   const star = w && w.featured ? make('span', 'b-star', 'In the main watch list') : null;
   const faults = run.faults && run.faults.length ? make('details', '', make('summary', '', 'Known faults'), make('ul', '', ...run.faults.map(f => make('li', '', f)))) : null;
   const notes = run.notes ? make('details', '', make('summary', '', 'Notes on this run'), make('p', '', run.notes)) : null;
@@ -121,7 +118,7 @@ function card(run, scored, parts){
     make('div', 'b-name', make('h4', '', run.model), known(run.date) ? make('span', '', day(run.date)) : null, star,
       w && w.lowQuality ? make('span', '', 'Lower-quality render') : null),
     scored ? null : make('p', 'b-watch', plain),
-    make('div', 'b-links', view, pr), facts(run, scored, parts), partScores(run, parts), faults, notes);
+    make('div', 'b-links', view), facts(run, scored, parts), partScores(run, parts), faults, notes);
   return art;
 }
 
