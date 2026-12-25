@@ -5,6 +5,7 @@
 "formex-aria": {"why": "A micro-rotor set into black bridges, with the gear train left in view"},
 "glashutte-original-seaq": {"why": "Swan-neck regulator and three-quarter plate under a skeleton rotor"},
 "grand-seiko-snowflake": {"why": "Spring Drive: the seconds hand glides instead of ticking", "view": "front"},
+"gs-birch": {"why": "Spring Drive: the seconds hand glides instead of ticking", "view": "front", "only": ["SLGB009"], "with": "the Spring Drive movement"},
 "gs-lake-suwa": {"why": "Spring Drive: the seconds hand glides instead of ticking", "view": "front"},
 "hermes-h08": {"why": "Hermès’s H is cut all over the bridges and the rotor, in rows like brickwork"},
 "horage-supersede": {"why": "A gold micro-rotor set into the bridges, so the wheels and balance stay in view"},

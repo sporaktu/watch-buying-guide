@@ -167,6 +167,7 @@ window.WBMWatches = [
   { face: 'Silver square dial, outlined numerals and date', id: 'cape-cod-37', name: 'Hermès Cape Cod 37 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver square dial, square minute track', id: 'cape-cod-41', name: 'Hermès Cape Cod 41 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Sunburst silver, four numerals', id: 'cape-cod-27', name: 'Hermès Cape Cod 27 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Birch bark white, faceted batons', id: 'gs-birch', name: 'Grand Seiko White Birch', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
