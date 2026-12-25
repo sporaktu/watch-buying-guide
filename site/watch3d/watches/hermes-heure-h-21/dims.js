@@ -1,0 +1,11 @@
+// Measures of the Heure H Mini in mm. x right, y up to 12, z out of the dial, z 0 the underside of the mid-case.
+// Across and down: read off the maker's front of W403480WW00, the square body set to 17.2 mm.
+// Heights (z): estimates. No side view and no published thickness was found yet; see research/watch3d/hermes-heure-h.md.
+import { sizeOf } from '../../families/heure-h/size.js';
+
+export const D = {
+  bodyX: 8.6, barY: 8.471, footX1: 9.98, footX0: 5.13, notchX: 6.44, footY: 12.2, footEnd: 1.4, hollowY: 9.2, notchY: 9.3, notchR: 0.35, rimX: 6.8, openX: 6.26, frameX: 3.85, frameY: 3.9, strapW: 12.4, minuteLen: 5, hourLen: 3,
+  backZ: -1.1, dialZ: 2.6, hourZ: 2.95, minuteZ: 3.2, pinZ: 3.4, glassUnder: 3.7, topZ: 4.3, glassTop: 4.4,
+};
+
+export const size = sizeOf({ D, over: { body: 17.2, feet: 20, tall: 24.4 } });

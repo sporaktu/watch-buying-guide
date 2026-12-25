@@ -1,0 +1,72 @@
+# Hermès Heure H: research for the 3D build
+
+Started 2026-12-24. Marks: [M] maker, [A] archived copy of a maker page with its capture date, [P] press or dealer, [S] search result
+naming a maker page that could not be opened, [R] read off a picture, [E] estimate.
+
+## Access
+
+- hermes.com product and category pages answer 403 with a captcha. They were not retried and the block was not worked round.
+- The maker's picture host serves its product pictures openly, up to 2000 px with `?wid=2000&hei=2000&qlt=90`.
+- Internet Archive: one full product page of 2022-06-02 (W054118WW00) and one of 2019-10-22 (W046342WW00, Double Jeu).
+
+## Which watch
+
+Heure H, quartz, in every size, metal, dial color and strap the maker sells now, except those set with stones (owner's decision of
+2026-12-24, 19:28). The list of current references is still being made; see "Open".
+
+## Sizes
+
+| Size | Name today [S] | Older name [A] 2022 | Body across [R] | Feet across [R] | Height with the feet [R] |
+|---|---|---|---|---|---|
+| Mini | 21 mm | 17.2 x 17.2 mm | 17.2 | 19.8 | 24.4 |
+| Small | 25 mm | 21 x 21 mm | 21.0 | 24.1 | 29.5 |
+| Medium | 30 mm | 26 x 26 mm | 26.0 | 29.2 | 34.1 |
+| Large | 34 mm | 30.5 x 30.5 mm | 30.5 | 34.6 | 40.7 |
+
+The older pair is taken as the square body between the arms, and today's name as roughly the whole width with the feet. No source says
+so. It rests on one test: with the body set to the older pair, the feet come out within 1.2 mm of today's name in all four sizes. Set
+the body to today's name instead and the feet of the Mini would be 24.4 mm apart, which matches neither figure.
+
+## Measured on the pictures
+
+Small, W403486WW00, 2000 px front, 21.4 px a mm, centre of the hands at x 999, y 966 [R]:
+
+- Foot: outer end 1.4 mm high with upright sides, then a hollow curve in to the body on the outside and to the bar on the inside.
+- Bar above the glass starts at y 747 px; its inner corners have a small radius.
+- Glass and its rim 16.0 mm across; dial opening 15.0 mm.
+- Raised line round the middle of the dial: 9.0 mm across, 9.3 mm down, rounded corners.
+- Crown 3.3 mm across, 1.9 mm long, fluted, with a low domed cap. What the cap carries cannot be read.
+- Hands: hour and minute only, tapered, widest near the tip, on a large round hub. No seconds hand.
+
+Large, W404257WW00: same dial, with a thin seconds hand that has a small counterweight. The hub is smaller for its size.
+
+Dial in all four: raised numerals, 10, 9, 8 turned with their tops to the left edge, 2, 3, 4 to the right edge, 7, 6, 5 upright.
+On steel they are silver, on gold plate they are gold.
+
+Strap: white saddle stitch of slanted, separate stitches; dark painted edge; no padding on the smaller sizes, a raised middle on the
+Large. Swift is close to smooth, Epsom has a pressed grain of short crossing lines.
+
+Buckle, from the strap W025ISWWK18: steel pin buckle with long side arms that run past the bar, HERMÈS on its front rail, two loops,
+pointed strap end with stitching to the point.
+
+## Wording
+
+- Dial: HERMÈS, PARIS below it, SWISS MADE under the 6 [R].
+- Buckle, front rail: HERMÈS [R].
+- Case back, crown cap, inside of the buckle: not seen.
+
+## Facts from the maker
+
+- Quartz, Swiss made, anti-glare sapphire crystal, water-resistant to 3 bar: [A] 2022-06-02, page of W054118WW00, a 17.2 mm model with
+  stones. Taken for the plain models too until one of their own pages can be read.
+
+## Behaviour
+
+- Hour and minute hands; a seconds hand on the Large only. No date. No lume seen.
+
+## Open
+
+- The full list of current references, with prices.
+- A source for what the millimetres measure, and any thickness.
+- Pictures of the case back, a true side view, the back of the buckle, and any double tour.
+- Search results so far name no current steel double tour.

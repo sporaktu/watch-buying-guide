@@ -1,0 +1,11 @@
+// Measures of the Heure H Large in mm. x right, y up to 12, z out of the dial, z 0 the underside of the mid-case.
+// Across and down: read off the maker's front of W404257WW00, the square body set to 30.5 mm.
+// Heights (z): estimates. No side view and no published thickness was found yet; see research/watch3d/hermes-heure-h.md.
+import { sizeOf } from '../../families/heure-h/size.js';
+
+export const D = {
+  bodyX: 15.25, barY: 15.021, footX1: 17.27, footX0: 9.2, notchX: 11.46, footY: 20.35, footEnd: 1.8, hollowY: 16.2, notchY: 16.4, notchR: 0.5, rimX: 12.05, openX: 11.6, frameX: 7.05, frameY: 7.15, strapW: 22, minuteLen: 9.6, hourLen: 6.1, secondsLen: 9.9,
+  backZ: -1.1, dialZ: 2.6, hourZ: 2.95, minuteZ: 3.2, secondsZ: 3.45, pinZ: 3.6, glassUnder: 3.9, topZ: 4.5, glassTop: 4.6,
+};
+
+export const size = sizeOf({ D, over: { body: 30.5, feet: 34.6, tall: 40.7 } });
