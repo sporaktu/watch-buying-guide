@@ -34,6 +34,10 @@ export const SIZES = {
   'grand-seiko-snowflake': { diameter: 41, thickness: 12.5, lugToLug: 49 },   // M M M
   'gs-lake-suwa': { diameter: 40, thickness: 11.8, lugToLug: 47.9 },   // M M M
   'gshock-gm2110d-navy': { diameter: 44.4, thickness: 11.8, lugToLug: 49.3 },   // M M M
+  'hermes-heure-h-21': { diameter: 21, thickness: 6.2, lugToLug: 24.2 },   // M R R; the letter H: across the feet, and over the feet
+  'hermes-heure-h-25': { diameter: 25, thickness: 6.5, lugToLug: 29.2 },   // M R R; the letter H: across the feet, and over the feet
+  'hermes-heure-h-30': { diameter: 30, thickness: 7, lugToLug: 33.9 },   // M P R; the letter H: across the feet, and over the feet
+  'hermes-heure-h-34': { diameter: 34, thickness: 7.2, lugToLug: 40.2 },   // M R R; the letter H: across the feet, and over the feet
   'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
