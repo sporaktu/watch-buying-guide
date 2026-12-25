@@ -46,7 +46,7 @@ export function numeralLines(D) {
     for (const g of f) {
       for (const l of g.lines) out.push({ hour: +text, closed: !!l.c, line: bend(l).map(([u, v]) => {
         const a = (u + from) * TALL, b = (v - 0.5) * TALL, c = Math.cos(turn * Math.PI / 2), s = Math.sin(turn * Math.PI / 2);
-        return [(x + a * c - b * s) * k, (y + a * s + b * c) * k];
+        return [(x + a * c - b * s) * k, (y + a * s + b * c) * k + (D.figureY || 0)];
       }) });
       from += g.w + GAP;
     }
