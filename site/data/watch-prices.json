@@ -605,6 +605,14 @@
    {"grey": {"low": 5520, "high": 7405, "basis": "asking", "count": 2, "source": "Jomashop and Bezel", "url": "https://shop.getbezel.com/watches/grand-seiko/spring-drive-titanium-snowflake-bracelet/ref-sbga211/id-7459", "date": "2026-12-22"}, "used": {"low": 4500, "high": 5870, "basis": "asking", "count": 3, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/grand-seiko/spring-drive-titanium-snowflake-bracelet/ref-sbga211/id-7459", "date": "2026-12-22"}}
   ]
  },
+ "gs-birch": {
+  "versions": {
+   "SLGB009": {"amount": 10200, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgb009g", "date": "2026-12-24"},
+   "SLGH031": {"amount": 10200, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgh031g", "date": "2026-12-24"},
+   "SLGH033": {"amount": 10200, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgh033g", "date": "2026-12-24"},
+   "SLGH029": {"amount": 11400, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgh029g", "date": "2026-12-24"}
+  }
+ },
  "gs-lake-suwa": {
   "amount": 9800, "by": "archive", "source": "Grand Seiko", "url": "https://web.archive.org/web/20260721175444/https://www.grand-seiko.com/us-en/collections/slga021g", "date": "2026-07-21",
   "market": [
