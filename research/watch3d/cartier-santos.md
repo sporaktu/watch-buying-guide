@@ -18,7 +18,7 @@ Default: WSSA0018, large, steel, silvered opaline dial, US$9,200 [M]. Every one 
 | WSSA0062 | large | steel | graduated green | bracelet | green alligator | 9,200 |
 | WSSA0071 | large | steel | graduated blue | bracelet | blue alligator | 9,200 |
 | WSSA0096 | large | steel | black | bracelet | dark gray alligator | 9,200 |
-| W2SA0009 | large | steel, yellow gold bezel | silvered opaline | bracelet | brown calfskin | see prices |
+| W2SA0009 | large | steel, yellow gold bezel | silvered opaline | bracelet | brown calfskin | 14,200 |
 | W2SA0030 | large | steel, yellow gold bezel | graduated anthracite gray | bracelet | gray alligator | 14,200 |
 | WGSA0029 | large | yellow gold | silvered opaline | bracelet | dark brown alligator | 48,800 |
 | WGSA0018 | large | rose gold | silvered opaline | bracelet | gray alligator | 48,800 |
@@ -76,3 +76,16 @@ The back of the large is hollowed along its length (radius about 128 mm); the me
 - Clasp: two folding blades under a cover that is two half links; one long button at 3 o'clock [R].
 - Lume: in the hour and minute hands of the green, blue and black dials only [M]. No picture of it glowing was found.
 - Date: large only, at 6. Black on silver (silver dials), bold white on black (green, blue, black), gray on gray (W2SA0030) [R].
+
+## The second bands and their buckles
+
+Read off WSSA0039-05, -07 and -09, WGSA0019-04 to -06 and WGSA0028-04 (large and medium on a strap); the maker pictures the other
+second straps only lying flat [R].
+
+- Leather: 20.7 wide at the lugs, two bars of doubled thread around each edge near the case, side stitches 2.4 in from the edge.
+  The same steel end pieces and QuickSwitch bar as the bracelet.
+- Large: a folding buckle with two pushers. The long half's pointed tail lies inside, against the wrist; a stud goes through one hole.
+- Medium: both halves turn around a bar and come back on the inside. Cartier in script is cut in the lower blade and shows through the
+  slot of the upper one.
+- No picture shows either buckle's cover from outside. It is modeled brushed with a polished rim [E].
+- Black rubber (WSSA0039): molded in steps like the links, with a pair of slotted steel screws on each step.
