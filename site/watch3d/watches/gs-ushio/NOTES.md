@@ -92,3 +92,36 @@ The bezel's triangle, numerals and bars are white paint and stay dark.
 - On the 9 o'clock side, the polished facet's width where the bezel covers it. The case's hollow underside.
 - Thickness of the hands and markers, and how high the dial sits under the crystal.
 - The loop measures 207 mm inside; the maker gives the band as 195 mm round. The shape follows a side-on press picture.
+
+## Known faults
+
+- The light along the links is softer than in the maker's low picture, which has nearly black bands beside white ones.
+- The end faces of the lugs at 6 o'clock are paler than the maker's.
+- The GS on the clasp stands out less in the plain studio light than in the display case.
+- The cover of the clasp is 18.9 mm wide; the pictures read 18.45 to 18.65.
+- Small stamped arrows on the inside of the links beside the clasp are not built.
+- The bezel insert shows less of the room at a low angle than the real one, whose far side goes pale.
+- The movement behind the solid back is not built, so there is nothing to see with the back off.
+
+## Measures
+
+564,030 triangles in the three-quarter view, shadows included, 99 draw calls, 16 textures (25 with the back's in view). Case
+27,544, bezel 80,752, bracelet 133,468, clasp 27,809, back about 16,200, hands 3,000.
+
+## Checks run on the finished watch
+
+- `checkDims()` and the loop check: no failures. Both were seen to fail with a wrong figure, the first through the strict
+  picture run as well.
+- Strict six views in both colors, at night and in the display case: no console message, no warning (graphics card).
+- Wrist fit at 160, 193 and 215 mm and on the slimmer arm at 125 and 150 mm: at most 0.26 mm into the skin, limit 0.29. In the
+  hand and Case back views: pass on both arms.
+- With a real pointer: a press on the bezel turns it two clicks, a drag of 60 degrees turns it 20, a drag clockwise does nothing,
+  a press on the dial leaves it alone. The hands agree with the computer's clock.
+- The two colors, three times each way: the same number of shapes, materials and textures each time, and the bezel stays put.
+- Close-up cameras: dial 0,0,62,0,0,8; name 0,-12,32,0,6,8; gauge -12,-14,32,-5,-4,8; pip 0,28,36,0,17,10;
+  notches 60,-35,42,14,-10,8; crown 70,14,46,21,0,4; lug 42,38,55,13,-18,3; low 62,-30,110,0,0,3; links 90,0,52,10,32,-22;
+  lever 180,0,44,0,-14,-58; clasp side 95,-4,60,9,-10,-56; end link 25,45,48,4,23,2.
+
+## Not checked
+
+- Frame rate, Firefox, a real phone.
