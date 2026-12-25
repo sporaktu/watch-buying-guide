@@ -120,15 +120,28 @@ const box = (x0, x1, u0, u1, v0, v1) => { const g = new THREE.BoxGeometry(x1 - x
 /** Something drawn facing +Z, set on a flank: its own x runs along the band. */
 export const onFlank = (g, side, x, u, v) => { g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, side, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(side, 0, 0))); g.translate(side * x, u, v); return g; };
 
-/** A slotted screw in its hole: hole's wall, the two halves of the head, the floor of the slot. */
+/** A round pit in a flank: its wall, and its floor (bin), in which the outlines of what stands there are left open. Every edge is shared, with the flank's
+ *  hole and with the feet of what stands in it: that is how the wrist and hand views know a pit for a part of its link (meeting() in kit/wrist.js). Loose, it swings out of its hole. */
+function pit(out, on, r, deep, stands, bin) {
+  const wall = lathe([[[r, 0], [r, -deep]]], { segs: 20 }), n = wall.attributes.normal, p = wall.attributes.position, path = (l) => l.map(([x, y]) => new THREE.Vector2(x, y));
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, -p.getX(i) / r, -p.getY(i) / r, 0);      // it looks inwards
+  const floor = new THREE.Shape(path(ring20(r))); floor.holes = stands.map((l) => new THREE.Path(path(l)));
+  out.add('dark', on(wall)); out.add(bin, on(new THREE.ShapeGeometry(floor).translate(0, 0, -deep)));
+}
+const ring20 = (r) => Array.from({ length: 20 }, (_, i) => [r * cos(TAU * i / 20), r * sin(TAU * i / 20)]);
+
+/** A slotted screw in its hole: the hole's wall, the two halves of the head, the floor of the slot. */
 export function screw(out, put, K, side, x, u, v, turn) {
-  const r = K.screwR, s = K.slot, a0 = Math.asin(s / r), z1 = -K.sunk, half = Array.from({ length: 9 }, (_, i) => { const a = a0 + (PI - 2 * a0) * i / 8; return [r * cos(a), r * sin(a)]; });
-  const on = (g) => put(onFlank(g, side, x, u, v)), wall = lathe([[[K.ringR, -0.42], [K.ringR, 0]].reverse()], { segs: 20 });
-  // the wall of the hole looks inwards
-  { const n = wall.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -abs(n.getX(i)) * Math.sign(wall.attributes.position.getX(i) || 1), -abs(n.getY(i)) * Math.sign(wall.attributes.position.getY(i) || 1), 0); }
-  out.add('dark', on(wall));
-  for (const t of [0, PI]) { const h = blank(half, { z0: -0.4, z1, bevel: 0.07, steps: 1 }), g = merge([domed(h.top, [0, 0], r, 0.3), h.edge]); g.rotateZ(t + turn * PI / 180); out.add('soft', on(g)); }
-  const floor = new THREE.CircleGeometry(K.ringR, 20); floor.translate(0, 0, z1 - 0.2); out.add('engraved', on(floor));
+  const r = K.screwR, a0 = Math.asin(K.slot / r), z1 = -K.sunk, deep = K.sunk + 0.2, half = Array.from({ length: 9 }, (_, i) => { const a = a0 + (PI - 2 * a0) * i / 8; return [r * cos(a), r * sin(a)]; });
+  const on = (g) => put(onFlank(g, side, x, u, v)), turns = [0, PI].map((t) => t + turn * PI / 180);
+  for (const t of turns) { const h = blank(half, { z0: -deep, z1, bevel: 0.07, steps: 1 }), g = merge([domed(h.top, [0, 0], r, 0.3), h.edge]); g.rotateZ(t); out.add('soft', on(g)); }
+  pit(out, on, K.ringR, deep, turns.map((t) => half.map(([a, b]) => [a * cos(t) - b * sin(t), a * sin(t) + b * cos(t)])), 'engraved');
+}
+/** The plain hole in a flank with the end of a pin in it. */
+export function pinHole(out, put, K, side, x, u, v) {
+  const on = (g) => put(onFlank(g, side, x, u, v)), r = K.pinR, deep = 0.35;
+  out.add('soft', on(lathe([[[r, -deep], [r, -0.12]], [[r, -0.12], [r - 0.06, -0.07], [r * 0.5, -0.05], [0, -0.04]]], { segs: 20 })));
+  pit(out, on, K.holeR, deep, [ring20(r)], 'dark');
 }
 
 /** The profiles of the whole band and what they were checked for. */
@@ -201,8 +214,8 @@ export default (size) => ({
       bar(out, put, S.pads[i], Xi, W, inner, outer(1), { crown: [0.02, 0.05], wall: 'walls', shade: ends, u0 });
       bar(out, put, S.pads[i], -W, -Xi, outer(-1), inner, { crown: [0.05, 0.02], wall: 'walls', shade: ends, u0: u0 + 1.3 });
       bar(out, put, S.bars[i], -Xi - 0.25, Xi + 0.25, { r: 0.02, n: 1, grey: 0.3 }, { r: 0.02, n: 1, grey: 0.3 }, { top: 'brushed', nTop: 1, shade: (u) => 1 - 0.85 * u * u, u0: u0 + 2.1 });
-      // dark behind the slits: from inside the bar, past the plate's end, to short of the pads' ends
-      for (const d of [-1, 1]) out.add('dark', put(box(-Xi - 0.1, Xi + 0.1, ...[d * (o.barL / 2 - 0.15), d * (o.padL / 2 - V)].sort((a, b) => a - b), -0.5, 0.95)));
+      // dark behind the slits between the plates and the pads: one block through the bar to short of the pads' ends (in one piece: it has the link's own middle, by which the hand view turns it)
+      out.add('dark', put(box(-Xi - 0.1, Xi + 0.1, V - o.padL / 2, o.padL / 2 - V, -0.5, 0.95)));
     };
     for (let i = 0; i < B.n; i++) {
       const at = [-o.pinH / 2, o.pinH / 2]; link(half, i, 1, { 1: at.map((u) => [u, 0, K.ringR]) });
@@ -211,11 +224,7 @@ export default (size) => ({
     }
     endPiece(half, D, B, S);
     const hole = [[0, K.holeV, K.holeR]]; link(middle, B.n, 0, { 1: hole, '-1': hole });
-    for (const s of [1, -1]) {
-      const put = placed(B.middle), on = (g) => put(onFlank(g, s, W, 0, K.holeV)), pin = lathe([[[K.pinR, -0.5], [K.pinR, -0.12]], [[K.pinR, -0.12], [K.pinR - 0.06, -0.07], [K.pinR * 0.5, -0.05], [0, -0.04]]], { segs: 20 });
-      const pit = new THREE.CircleGeometry(K.holeR, 20); pit.translate(0, 0, -0.35); middle.add('soft', on(pin)); middle.add('dark', on(pit));
-      const wall = lathe([[[K.holeR, 0], [K.holeR, -0.36]]], { segs: 20 }), n = wall.attributes.normal, p = wall.attributes.position; for (let i = 0; i < n.count; i++) n.setXYZ(i, -p.getX(i) / K.holeR, -p.getY(i) / K.holeR, 0); middle.add('dark', on(wall));
-    }
+    for (const s of [1, -1]) pinHole(middle, placed(B.middle), K, s, W, 0, K.holeV);
     // the 6 o'clock half is this one turned round the axis of the dial
     const all = new Bins(); for (const src of [half, middle]) for (const [bin, list] of Object.entries(src.bins)) for (const g of list) { all.add(bin, g); if (src === half) { const t = g.clone(); t.rotateZ(PI); all.add(bin, t); } }
     const walls = lifted(F.polishedAO.clone(), 0.09, 0.045);      // two walls a hair apart are dark, but not black: 32 to 48 of 255 between the maker's pads [R] WSTA0106-1

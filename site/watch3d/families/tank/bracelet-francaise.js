@@ -11,7 +11,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, lathe } from '../../kit/geo.js';
 import { densify, polyGap, roundCorners } from '../../kit/link.js';
 import { checkBand } from '../../kit/knuckle.js';
-import { bar, Bins, flank, LINK, onFlank, placed, screw } from './bracelet.js';
+import { bar, Bins, flank, LINK, pinHole, placed, screw } from './bracelet.js';
 import { curve as byTable } from './size.js';
 import { lifted } from './finish.js';
 
@@ -200,10 +200,7 @@ export default (size) => ({
       const grey = ([u, v], n, q) => (last && q === 0 ? 0.25 : last && u > to - 0.3 ? 1 : 1 - 0.75 * smooth((1.15 - v) / 0.9) * smooth((abs(n[0]) - 0.35) / 0.4));
       for (const s of [1, -1]) pad(half, put, S.pads[i][0], S.pads[i][1], s * W, s * Xi, { top: padTop, grey, u0: i * 3.7 + s, holes: [...(s > 0 ? screws : []), ...(last ? [hole] : [])] });
       for (const [u, v] of screws) screw(half, put, LINK, 1, W, u, v, K.slots[i]);
-      if (last) for (const s of [1, -1]) {
-        const on = (g) => put(onFlank(g, s, W, hole[0], hole[1])), r = LINK.pinR, wall = lathe([[[hole[2], 0], [hole[2], -0.36]]], { segs: 20 }), n = wall.attributes.normal, p = wall.attributes.position; for (let k = 0; k < n.count; k++) n.setXYZ(k, -p.getX(k) / hole[2], -p.getY(k) / hole[2], 0);
-        half.add('dark', on(wall)); half.add('dark', on(new THREE.CircleGeometry(hole[2], 20).translate(0, 0, -0.35))); half.add('soft', on(lathe([[[r, -0.5], [r, -0.12]], [[r, -0.12], [r - 0.06, -0.07], [r * 0.5, -0.05], [0, -0.04]]], { segs: 20 })));
-      }
+      if (last) for (const s of [1, -1]) pinHole(half, put, LINK, s, W, hole[0], hole[1]);
     });
     const mid = (q, top, i) => bar(half, placed(q.f), q.prof, -X, X, seam, seam, { crown: 0.02, top, wall: 'walls', shade: ends, u0: i * 5.1 + 2 });
     S.plates.forEach((q, i) => mid(q, 'brushed', i)); S.bars.forEach((q, i) => mid(q, 'polished', i)); S.ends.forEach((q) => bar(half, placed(q.f), q.prof, -Xi - 0.02, Xi + 0.02, closed, closed, { top: 'brushed', wall: 'walls', shade: ends, u0: 17.3 }));      // [R] WSTA0105-6: one piece with the pads beside them
