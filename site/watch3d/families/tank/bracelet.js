@@ -31,7 +31,8 @@ export const LINK = {
   barUp: 2.15,          // mm: the tube at the case, its outer face above the band's bar
   tubeGap: 0.23,        // mm between the end plate and the tube beside it
 };
-const K = LINK;
+/** The same for one bracelet: `link` in its dims has the figures that were read otherwise there. */
+export const linkOf = (spec) => ({ ...LINK, ...spec.link });
 
 /** The band's outer face as one curve, [y, z] from the case at 12 round to the case at 6: through the point `up` over each pin, square to the
  *  joint's middle direction, smooth from pin to pin. up < 0 gives the inside. */
@@ -119,7 +120,7 @@ const box = (x0, x1, u0, u1, v0, v1) => { const g = new THREE.BoxGeometry(x1 - x
 export const onFlank = (g, side, x, u, v) => { g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, side, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(side, 0, 0))); g.translate(side * x, u, v); return g; };
 
 /** A slotted screw in its hole: hole's wall, the two halves of the head, the floor of the slot. */
-function screw(out, put, side, x, u, v, turn) {
+function screw(out, put, K, side, x, u, v, turn) {
   const r = K.screwR, s = K.slot, a0 = Math.asin(s / r), z1 = -K.sunk, half = Array.from({ length: 9 }, (_, i) => { const a = a0 + (PI - 2 * a0) * i / 8; return [r * cos(a), r * sin(a)]; });
   const on = (g) => put(onFlank(g, side, x, u, v)), wall = lathe([[[K.ringR, -0.42], [K.ringR, 0]].reverse()], { segs: 20 });
   // the wall of the hole looks inwards
@@ -131,7 +132,7 @@ function screw(out, put, side, x, u, v, turn) {
 
 /** The profiles of the whole band and what they were checked for. */
 export function shapes(B) {
-  const o = B.spec, T = o.padT, down = K.down * T, up = T - down, curve = outerCurve(B, up, K.barUp), fall = K.crown * T;
+  const o = B.spec, K = linkOf(o), T = o.padT, down = K.down * T, up = T - down, curve = outerCurve(B, up, K.barUp), fall = K.crown * T;
   const pads = B.links.map((f) => { const c = seenFrom(curve, f); return profile(-o.padL / 2, o.padL / 2, down, (u) => c(u) - fall * (2 * u / o.padL) ** 2, K.cornerIn * T, K.cornerOut * T, 16); });
   const bars = B.links.map((f) => { const c = seenFrom(curve, f); return profile(-o.barL / 2, o.barL / 2, down, (u) => c(u) - K.barLow, 0.2, 0.2, 5); });
   const plates = B.plates.map((f) => { const c = seenFrom(curve, f); return profile(-o.plateL / 2, o.plateL / 2, down, (u) => c(u) - K.plateLow - K.plateCrown * (2 * u / o.plateL) ** 2, 0.24 * T, 0.28, 12); });
@@ -158,7 +159,7 @@ export function checks(B, S) {
 /** The end piece at 12, in the watch's own (y, z): the two short tubes, the plate between them that carries the first link, and in the window
  *  under it the lever of the quick release. */
 function endPiece(out, D, B, S) {
-  const o = B.spec, e = B.ends[0], bar0 = [D.barY, D.barZ], X = o.plateW / 2, W = o.width / 2, put = (g) => g;
+  const o = B.spec, K = linkOf(o), e = B.ends[0], bar0 = [D.barY, D.barZ], X = o.plateW / 2, W = o.width / 2, put = (g) => g;
   const at = (s, v) => [bar0[0] + s * e.T[0] + v * e.N[0], bar0[1] + s * e.T[1] + v * e.N[1]], wall = D.bodyY + 0.45;   // [R] front: 13.3, dark from there to the brushed bar
   const over = (s0, s1, drop) => S.curve.filter(([y, z]) => { const s = (y - bar0[0]) * e.T[0] + (z - bar0[1]) * e.T[1]; return y > wall + 0.12 && y < D.barY + 12 && z > -12 && s < s1 && s > s0; }).map(([y, z]) => [y - e.N[0] * drop, z - e.N[1] * drop]).reverse();
   const lip = [wall, bar0[1] + sqrt(K.barUp ** 2 - (wall - bar0[0]) ** 2)];     // where the round of the tube meets its flat side to the case
@@ -190,7 +191,7 @@ function endPiece(out, D, B, S) {
 
 export default (size) => ({
   buildBracelet({ metal, model, report }) {
-    const D = size.of(model), B = size.bracelet(model), o = B.spec, F = metal(model), S = shapes(B), group = new THREE.Group(); group.name = 'bracelet';
+    const D = size.of(model), B = size.bracelet(model), o = B.spec, K = linkOf(o), F = metal(model), S = shapes(B), group = new THREE.Group(); group.name = 'bracelet';
     const check = checks(B, S); if (report) { report.bracelet = { ...B.summary, band: check }; for (const t of [...B.failures, ...check.failures]) report.warnings.push(`bracelet: ${t}`); }
     const X = o.plateW / 2, Xi = X + K.seam, W = o.width / 2, half = new Bins(), middle = new Bins(), V = 0.72;
     const ends = (u) => 1 - 0.75 * u ** 4, inner = { r: 0.12, n: 2, grey: 0.3 }, seam = { r: 0.12, n: 2, grey: 0.55 };
@@ -204,7 +205,7 @@ export default (size) => ({
     };
     for (let i = 0; i < B.n; i++) {
       const at = [-o.pinH / 2, o.pinH / 2]; link(half, i, 1, { 1: at.map((u) => [u, 0, K.ringR]) });
-      at.forEach((u, k) => screw(half, placed(B.links[i]), 1, W, u, 0, K.slots[i % K.slots.length][k]));
+      at.forEach((u, k) => screw(half, placed(B.links[i]), K, 1, W, u, 0, K.slots[i % K.slots.length][k]));
       bar(half, placed(B.plates[i]), S.plates[i], -X, X, seam, seam, { crown: 0.02, wall: 'walls', shade: ends, u0: i * 5.1 + 2 });
     }
     endPiece(half, D, B, S);

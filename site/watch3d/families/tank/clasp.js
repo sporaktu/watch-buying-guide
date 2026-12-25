@@ -8,7 +8,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, lathe } from '../../kit/geo.js';
 import { densify, roundCorners } from '../../kit/link.js';
 import { domed, plate as blank } from '../../kit/finishes.js';
-import { Bins, bar, LINK, onFlank, outerCurve } from './bracelet.js';
+import { Bins, bar, linkOf, onFlank, outerCurve } from './bracelet.js';
 import { lifted } from './finish.js';
 import { sans } from './lettering.js';
 
@@ -36,7 +36,7 @@ const readAt = (w) => { const f = (w - READ[0].at) / (READ[1].at - READ[0].at); 
 
 /** Places on the clasp: on(t, d) = [y, z]; dir(t) the band's direction there. */
 export function claspLine(B) {
-  const o = B.spec, R = readAt(o.width), c = outerCurve(B, -(LINK.down * o.padT + C.under)), far = [0]; c.slice(1).forEach((p, i) => far.push(far[i] + hypot(p[0] - c[i][0], p[1] - c[i][1])));
+  const o = B.spec, R = readAt(o.width), c = outerCurve(B, -(linkOf(o).down * o.padT + C.under)), far = [0]; c.slice(1).forEach((p, i) => far.push(far[i] + hypot(p[0] - c[i][0], p[1] - c[i][1])));
   const s0 = far[(c.length - 1) / 2] - R.off;
   const frame = (t) => { const s = s0 + t; let i = 1; while (i < far.length - 1 && far[i] < s) i++; const f = (s - far[i - 1]) / (far[i] - far[i - 1]), dir = (k) => { const a = c[max(k - 1, 0)], b = c[min(k + 1, c.length - 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
     const a = dir(i - 1), b = dir(i), T = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], l = hypot(...T); return { P: [c[i - 1][0] + (c[i][0] - c[i - 1][0]) * f, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * f], T: [T[0] / l, T[1] / l] }; };
