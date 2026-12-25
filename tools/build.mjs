@@ -237,6 +237,7 @@ async function main() {
       benchmarks: path.join(SITE, 'js', 'benchmarks.js'),
       'watch-list': path.join(SITE, 'js', 'watch-list.js'),
       room: path.join(SITE, 'js', 'room.js'),
+      'loading-dial': path.join(SITE, 'js', 'loading-dial.js'),
     },
     outdir: jsOutDir,
     bundle: true,
@@ -282,6 +283,7 @@ async function main() {
   }
   const watchListRel = jsEntry['js/watch-list.js'].rel;
   const roomRel = jsEntry['js/room.js'].rel;
+  const loadingDialRel = jsEntry['js/loading-dial.js'].rel;
   const mainRel = jsEntry['js/main.js'].rel;
   const benchmarksRel = jsEntry['js/benchmarks.js'].rel;
 
@@ -301,6 +303,7 @@ async function main() {
       s = s
         .replaceAll('./js/watch-list.js', `../${watchListRel}`)
         .replaceAll('./js/room.js', `../${roomRel}`)
+        .replaceAll('./js/loading-dial.js', `../${loadingDialRel}`)
         .replaceAll('link[href*="room.css"]', `link[href*="${cssMap['room.css']}"]`);
       if (stamped) {
         s = s.replace("'watch3d/kit/load.js'", `'${tagUrl('watch3d/kit/load.js', version)}'`);
