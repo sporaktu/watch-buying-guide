@@ -138,7 +138,7 @@ export function makeArm(form) {
   // The thumb's first bone runs along the edge of the hand from the corner of the wrist, deep in the pad that moves it: one mass with
   // the palm, thickest half way. It goes on past the thumb's knuckle, thinning inside the thumb itself, so that no neck shows there.
   const T = digits[4], KNUCKLE = T.knots[1], PAST = KNUCKLE + 21, PAD = Array.from({ length: 67 }, (_, i) => {
-    const s = i / 66 * PAST, c = T.at(s, T.C), fat = bell(s - 26, s < 26 ? 15 : 15); return [c[0], c[1] + 6 * fat, c[2] - 3.4 * fat, (9.8 + 4.6 * fat - 5 * (1 - ease(0, 28, s)) - 2.6 * ease(KNUCKLE - 4, PAST, s)) * palm.ball];
+    const s = i / 66 * PAST, c = T.at(s, T.C), fat = bell(s - 26, s < 26 ? 15 : 15); return [c[0], c[1] + 5 * fat, c[2] - 3 * fat, (11.5 + 3.2 * fat - 6.2 * (1 - ease(0, 30, s)) - 2.6 * ease(KNUCKLE - 2, PAST, s)) * palm.ball];
   });
   function thenar(x, y, z) {
     let b = 0, best = 1e9; const n = PAD.length - 1, far = (i) => { const p = PAD[i]; return (x - p[0]) ** 2 + (y - p[1]) ** 2 + (z - p[2]) ** 2; };
