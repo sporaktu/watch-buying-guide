@@ -57,7 +57,7 @@ export const size = sizeOf({
       up: 1.7, down: 1.08, barR: 0.56, headR: 1.06,      // [R3] 131.20.29.20.02.002, picture 3
       widths: [17.5, 16.2, 14.95, 13.8, 13.2],           // [R]
       bar: 'pill', slot: 0.73,                           // [R] steel bars at the sides, a gold or steel capsule in the middle...
-      pillLong: 0.723, pillWide: 1.56, pillSlot: 2.17,   // [R] ...so long as a share of the width; its width along the band, and the notch it lies in
+      pillLong: [9.55, 0.128], pillWide: 1.56, pillSlot: 2.17,   // [R] ...so long beside the clasp, and more by this for each mm the band is wider; its width along the band, and the notch it lies in
     },
   },
 });

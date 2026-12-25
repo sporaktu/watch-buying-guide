@@ -39,7 +39,7 @@ export default (size) => {
   //   teeth     grooves of the crown [R]                                     grain     the underside's brushing runs along this axis [R]
   //   marks     the 29's globe and its Stainless Steel, seen from behind with 12 up: middle, radius or length [R]
   const C = own('case', 'CASE', {
-    12.5: { ridge: 0.43, foot: [0.59, 0.62], bevel: 1.23, turn: 11.0, ledge: [11.72, 0.62], tongue: 13.6, half: 2.6, shade: 0.6, lean: 0.052, headR: 1.43, barR: 1.1, crownR: 1.93, crownEnd: 13.98, teeth: 20, grain: 'y' },
+    12.5: { ridge: 0.43, foot: [0.59, 0.62], bevel: 1.23, turn: 11.0, ledge: [11.72, 0.62], tongue: 13.6, half: 2.6, shade: 0.6, lean: 0.052, headR: 1.16, barR: 1.1, crownR: 1.93, crownEnd: 13.98, teeth: 20, grain: 'y' },
     14: { ridge: 0.45, foot: [0.66, 0.65], bevel: 1.38, turn: 12.32, ledge: [13.08, 0.65], tongue: 15.1, half: 3.5, shade: 0.6, lean: 0.052, headR: 1.5, barR: 1.16, crownR: 2.15, crownEnd: 15.72, teeth: 20, grain: 'y' },
     14.5: { ridge: 0.5, foot: [0.55, 1.1], bevel: 1.45, turn: 13.8, ledge: [14.95, 0.35], tongue: 16.3, half: 2.7, stepped: true, lean: 0.018, headR: 1.41, barR: 1.16, crownR: 2.42, crownEnd: 16.74, teeth: 22, grain: 'x',
       marks: { globe: [-7.13, 12.47, 1.215], steel: [-5.4, -13.06, 5.45] } },

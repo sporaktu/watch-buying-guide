@@ -47,9 +47,9 @@ export const size = sizeOf({ D, over: { across: 25, thick: 8.11, lugToLug: 27.5 
   },
   band: {
     BAND: {
-      depth: -38.15, pin0: [13.37, 0.95],                // searched; [S]
+      depth: -37.75, pin0: [13.37, 1.22],                // searched; [E] 0.3 over the 28's scaled height, or the head hangs clear of an open hand
       up: 1.32, down: 0.98, barR: 0.98, headR: 1.08,     // [R3] 131.10.25.60.02.002, picture 4
-      widths: [15.0, 13.9, 12.8, 12.0, 11.6],            // [R] front and flat pictures: 636 px over all beside the clasp
+      widths: [15.9, 14.6, 13.4, 12.3, 11.6],            // [R] front and flat pictures: 636 px over all beside the clasp
     },
   },
 });

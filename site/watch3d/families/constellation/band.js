@@ -27,7 +27,7 @@ export default (size) => {
     maxTurn: 34 * DEG,
     leastTurn: 0.5 * DEG,   // no joint is quite straight, and none bends backwards
     // widths, all over (the bars' heads), at each bar from the case on; the last one holds to the clasp
-    widths: [17.1, 15.9, 14.75, 13.9, 13.4],     // [R] front picture and flat picture
+    widths: [17.4, 16.3, 15.1, 14.0, 13.4],     // [R] front picture and flat picture
     // the section
     barR: 1.04,             // [R3] the bar's own radius
     headR: 1.15,            // [R3] its round heads, flush with the links' sides, the joints one sees from the side
