@@ -121,14 +121,12 @@ async function shots(name, url, id, folder, refFolder) {
     })()`);
     if (shown !== id) throw new Error(`asked for ${id}, the stage shows ${shown}`);
     for (const v of set.views) {
-      const ok = await page.evaluate(`(async () => {
+      const ok = await page.evaluate(`(() => {
         window.bench.setNight(${!!v.night}, true);
-        const ok = window.bench.setCamera(${JSON.stringify(v.cam)}, true);
-        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))));
-        return ok;
+        return window.bench.setCamera(${JSON.stringify(v.cam)}, true);
       })()`);
       if (ok === false) throw new Error(`the stage refused the camera of "${v.name}" (${v.cam})`);
-      writeFileSync(path.join(out, v.name + '.png'), await page.screenshot());
+      writeFileSync(path.join(out, v.name + '.png'), await lib.steadyShot(page, () => page.evaluate(`window.bench.setCamera(${JSON.stringify(v.cam)}, true)`), { label: `${id} ${v.name}` }));
       console.log(`${v.name}.png`);
     }
     return { watch: id, version: checkFrozen(name).version, loadSeconds: Math.round(state.waited / 100) / 10, triangles: opened.triangles, drawCalls: opened.drawCalls ?? opened.calls, warnings: (opened.warnings || []).length, problems: reasons, renderer: await page.evaluate(`(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER); })()`) };

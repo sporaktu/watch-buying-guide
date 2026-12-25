@@ -24,7 +24,7 @@
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { run, withPage, UsageError } from './watch3d-browser.mjs';
+import { run, withPage, steadyShot, UsageError } from './watch3d-browser.mjs';
 import { seams } from './watch3d-seams.mjs';
 
 const LIMIT = 0.29, SIZES = [160, 193, 215], USAGE = 'usage: node tools/wrist-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]';
@@ -158,7 +158,7 @@ await run(async () => {
           else fail(mm, `the self-test did not notice the ${k} pushed in ${n2(by)}: ${pushed.toFixed(3)}, and ${back.toFixed(3)} put back`);
         }
         console.log(`          self-test: ${said.join(', ') || 'nothing noticed'}`);
-        if (shots) { await ask('beneath()'); await page.frames(2, 100); writeFileSync(path.join(shots, `${name}-${mm}.png`), await page.screenshot()); }
+        if (shots) writeFileSync(path.join(shots, `${name}-${mm}.png`), await steadyShot(page, () => ask('beneath()'), { label: `${name}, ${mm} mm` }));
       }
     }
     for (const m of page.messages) if (m.kind !== 'warning') bad.push(`the page reported: [${m.kind}] ${m.text}`);

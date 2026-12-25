@@ -30,7 +30,7 @@
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { run, withPage, UsageError } from './watch3d-browser.mjs';
+import { run, withPage, steadyShot, UsageError } from './watch3d-browser.mjs';
 import { seams } from './watch3d-seams.mjs';
 import { through } from './watch3d-through.mjs';
 
@@ -136,6 +136,7 @@ async function inPage(seams, through) {
       return { strap: H.strap, model: H.model };
     },
     async stop(name, arm, mm) { H.setWristLook({ arm }); await H.setWrist(mm, name, true); s = name === 'handback' ? -1 : 1; return { ...H.wrist }; },
+    redraw: (name) => H.setView(name, true),
     measure, torn: (pull) => links.torn(pull), holes: (blind) => sight.look(watch, scene.children.find(o => o.name === 'wrist'), s < 0, blind),
   };
 }
@@ -178,7 +179,7 @@ await run(async () => {
         // the head or the band carries the watch, and that one must be felt at once; the other may only pass a steep side of the hand, and is felt a little later
         if (!felt.length) fail('the self-test did not notice the hand 1 mm up into the watch');
         for (const k of ['head', 'band'].filter(k => !felt.includes(k))) { let d = null; for (const mm_ of onCoil && k === 'head' ? [30, 45, 60] : [6]) { d = (await ask(`measure(${mm_})`))[k]; if (d && d.through >= LIMIT) break; } if (!d || d.through < LIMIT) fail(`the self-test did not notice the hand ${onCoil && k === 'head' ? 60 : 6} mm up into the ${k}: ${d ? n2(d.through) : 'not measured'}`); }
-        if (shots) { await page.frames(2, 100); writeFileSync(path.join(shots, `${name}-${arm}-${mm}-${stop}.png`), await page.screenshot()); }
+        if (shots) writeFileSync(path.join(shots, `${name}-${arm}-${mm}-${stop}.png`), await steadyShot(page, () => ask(`redraw('${stop}')`), { label: where }));
       }
     }
     for (const m of page.messages) if (m.kind !== 'warning') bad.push(`the page reported: [${m.kind}] ${m.text}`);
