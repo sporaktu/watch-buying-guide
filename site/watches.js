@@ -135,6 +135,7 @@ window.WBMWatches = [
   { face: 'Black cushion chronograph, teal ring', id: 'brew-metric', name: 'Brew Metric', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue varnish chronograph, two low sub-dials', id: 'patek-5172g', name: 'Patek Philippe 5172G', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver guilloché center, loose diamonds', id: 'happy-sport-33', name: 'Chopard Happy Sport 33', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
