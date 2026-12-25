@@ -20,7 +20,7 @@ const TONE = {   // of: the metal's colour; floor: the light it keeps where it m
 };
 const IN_CASE = 0.4;       // [E] how much of this watch's own room the polish keeps in the display case, which is dark between its lamps
 const LAMPS = 0.6;         // [E] and how much it returns of the case's lamps, read sharp (its blurred ones show their blur as streaks in a flat mirror)
-const SATIN_FLOOR = 0.1;   // [R] light the satin keeps on its unlit side: in the maker's pictures the half towards 6 is the same light grey
+const SATIN_FLOOR = 0.06;   // [R] light the satin keeps on its unlit side: in the maker's pictures the half towards 6 is the same light grey
 
 /** Polished metal in the watch's own room. In the display case it mirrors the lamps there, and under them that room again, dimmed. */
 function mirror(from, rooms, { colour = null, gain = 1, floor = 0xffffff, rough = 0.09 } = {}) {
@@ -49,12 +49,14 @@ function brushed(from, rooms, { colour = null, gain = 1, floor = 0xffffff, level
   const m = from.clone();
   if (rooms) m.envMap = rooms.satin;
   if (colour) m.color.set(colour).multiplyScalar(gain);
+  if (m.normalScale) m.normalScale = m.normalScale.clone().multiplyScalar(1.5);      // [R] the maker's pictures show the strokes plainly at this size
   m.emissive.set(floor); m.emissiveIntensity = level; m.emissiveMap = m.map;
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 #if defined( USE_COLOR )
   totalEmissiveRadiance *= vColor.rgb;
-#endif`);
+#endif`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  reflectedLight.directSpecular *= 0.3;      // the stage's one hard lamp, warm and near the eye's side, burnt the links by 12 to a flat cream`);
   };
   return m;
 }

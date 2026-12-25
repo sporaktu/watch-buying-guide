@@ -38,10 +38,12 @@ vec3 room( vec3 d ) {
 }`;
 const SATIN = `${HELP}
 vec3 room( vec3 d ) {
-  float v = 0.7 + 0.42 * smoothstep( 0.56, 0.74, d.z ) - 0.12 * smoothstep( 0.88, 0.98, d.z );
-  v += mix( 1.35, 0.95, step( 0.0, d.y ) ) * smoothstep( 0.05, 0.25, - d.z ) * smoothstep( 0.6, 0.85, abs( d.y ) );       // the half-moons, a step lighter
+  float v = 0.78 + 0.6 * smoothstep( 0.5, 0.74, d.z ) - 0.2 * smoothstep( 0.86, 0.98, d.z );
+  // the half-moons, a step lighter, from straight on (they look out low) and from the upper right alike
+  v += ( 0.5 + mix( 1.1, 0.75, step( 0.0, d.y ) ) * smoothstep( 0.0, 0.25, - d.z ) ) * smoothstep( 0.68, 0.92, abs( d.y ) );
+  v *= 1.0 + 0.09 * sin( 5.0 * d.x + 2.6 * d.y + 0.6 );        // broad soft panels: brushed metal is never one even grey
   // soft lamps overhead with a grey gap between: what slides over the links as the watch turns
-  v += 0.18 * spot( d, vec3( - 0.55, 0.45, 0.7 ), 0.88, 0.985 ) + 0.3 * spot( d, vec3( 0.7, - 0.25, 0.66 ), 0.9, 0.985 ) + 0.25 * spot( d, vec3( 0.1, - 0.8, 0.6 ), 0.9, 0.985 );
+  v += 0.3 * spot( d, vec3( 0.7, - 0.25, 0.66 ), 0.9, 0.985 ) + 0.25 * spot( d, vec3( 0.1, - 0.8, 0.6 ), 0.9, 0.985 );
   v *= mix( 1.0, 0.76, spot( d, vec3( 0.6, 0.3, 0.74 ), 0.92, 0.985 ) );
   v *= mix( 1.0, 0.55, bar( d.z, - 0.2, 0.02, 0.1 ) * ( 1.0 - smoothstep( 0.55, 0.8, abs( d.x ) ) ) * ( 1.0 - smoothstep( 0.7, 0.9, abs( d.y ) ) ) );
   v += 0.6 * spot( d, vec3( - 0.35, 0.3, - 0.88 ), 0.86, 0.985 );
