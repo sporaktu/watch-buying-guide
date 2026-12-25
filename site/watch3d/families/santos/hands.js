@@ -54,8 +54,10 @@ export default function (size) {
     hourSteel: { out: [0.25, 1.0, 0.42, 7.0, D.hourLen] }, minuteSteel: { out: [0.23, 0.7, 0.335, 10.0, 10.55] },
     hourLume: { out: [0.53, 0.95, 0.8, 6.45, 7.68], win: [0.18, 1.4, 0.44, 6.45, 7.1] },
     minuteLume: { out: [0.42, 0.7, 0.69, 9.72, 10.95], win: [0.12, 1.3, 0.38, 9.72, 10.35] },
-    // half widths of the seconds hand at the tip and at the hub; of its counterweight at the hub and at its flat end, and where that is
-    seconds: { tip: 0.09, root: 0.11, tail0: 0.18, tail1: 0.38, tailY: -4.15 },
+    // the seconds hand: its length, half widths at the tip and at the hub; its counterweight's at the hub and at its flat end, and where that is.
+    // The steel one, on every dial but the white, is shorter and has a longer, narrower counterweight
+    secondsSteel: { len: 11.0, tip: 0.09, root: 0.13, tail0: 0.19, tail1: 0.275, tailY: -4.65 },
+    seconds: { len: D.secondsLen, tip: 0.09, root: 0.11, tail0: 0.18, tail1: 0.38, tailY: -4.15 },
   });
   const HUB = { hour: 1.12, rim: 0.8, minute: 0.8, minuteRim: 0.62, seconds: 0.55, pin: 0.26 };   // NOT IN DIMS: [R] radii, the same on both sizes
   const LOW = 0.045;                    // [E] how high a hand's outer edge stands, of D.handT at the ridge
@@ -83,8 +85,8 @@ export default function (size) {
   }
 
   /** The seconds hand: a flat strip with a round tip, widening behind the hub, its top edge broken all round. */
-  function needle(m, z) {
-    const S = SHAPES.seconds, r = S.tip, end = D.secondsLen - r, T = D.secondsT, nip = 0.02, pts = [[S.root, 0]];
+  function needle(m, z, S) {
+    const r = S.tip, end = S.len - r, T = D.secondsT, nip = 0.02, pts = [[S.root, 0]];
     for (let k = 0; k <= 10; k++) { const a = Math.PI * k / 10; pts.push([r * Math.cos(a), end + r * Math.sin(a)]); }
     pts.push([-S.root, 0]);
     const tail = [[-S.tail0, -0.3], [-S.tail0, -1.1], [-S.tail1, S.tailY], [S.tail1, S.tailY], [S.tail0, -1.1], [S.tail0, -0.3]];
@@ -129,7 +131,7 @@ export default function (size) {
     hm.turn([[0.62, D.dialZ - 0.1], [0.62, a], [HUB.hour, a], [HUB.hour, a + H + 0.012 - e], [HUB.hour - e, a + H + 0.012], [HUB.rim + e, a + H + 0.012], [HUB.rim, a + H + 0.012 - e], [HUB.rim - 0.03, a + 0.05], [0.4, a + 0.05]], [0.5, 0.5, 0.8, 1, 1, 0.7, 0.4, 0.45]);
     sword(mm, ml, SHAPES[`minute${kind}`], b, ridge);
     mm.turn([[0.5, a], [0.5, b], [HUB.minute, b], [HUB.minute, b + H + 0.012 - e], [HUB.minute - e, b + H + 0.012], [HUB.minuteRim + e, b + H + 0.012], [HUB.minuteRim, b + H + 0.012 - e], [HUB.minuteRim - 0.02, b + 0.07], [0.2, b + 0.07]], [0.5, 0.5, 0.8, 1, 1, 0.7, 0.4, 0.45]);
-    needle(sm, c);
+    needle(sm, c, sort === 'blue' ? SHAPES.seconds : SHAPES.secondsSteel);
     sm.turn([[0.36, b], [0.36, c - 0.01], [HUB.seconds, c - 0.01], [HUB.seconds, c + T + 0.012 - 0.02], [HUB.seconds - 0.02, c + T + 0.012], [0.12, c + T + 0.012]], [0.5, 0.5, 0.8, 1, 1]);
     // the steel pin, with the dot sunk in its middle
     pin.turn([[HUB.pin, c], [HUB.pin, D.capZ - 0.03], [HUB.pin - 0.04, D.capZ], [0.13, D.capZ], [0.1, D.capZ - 0.05], [0.07, D.capZ - 0.05], [0.05, D.capZ - 0.02], [0, D.capZ - 0.015]], [0.8, 1, 1, 0.25, 0.2, 0.8, 1], 40);

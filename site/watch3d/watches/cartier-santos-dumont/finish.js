@@ -6,7 +6,7 @@ export function makeMetals(M, rooms) {
   const base = santosMetals(M, rooms), own = [], keep = (m) => { own.push(m); return m; };
   // [R] deep black with a hard, clear skin; the steel shows as thin lines at its edges
   const lacquer = keep(new THREE.MeshPhysicalMaterial({ color: 0x08080a, metalness: 0, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.04 }));
-  lacquer.userData.sparkle = { room: 'soft', strength: 0.6 };
+  lacquer.userData.sparkle = { room: 'sharp', strength: 0.6 };
   // [M] synthetic spinel, a sapphire in the gold cases: a smooth, pointed cabochon
   const gem = (color) => { const m = keep(new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.04, ior: 1.75, reflectivity: 1, clearcoat: 1, clearcoatRoughness: 0.02 })); m.userData.sparkle = { gem: true, room: 'sharp', strength: 1 }; return m; };
   const spinel = gem(0x0f3ba6), sapphire = gem(0x14328c), set = (id) => (id === 'lacquer' ? { ...base.steel, lacquer } : base.of(id));

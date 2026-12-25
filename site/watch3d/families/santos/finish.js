@@ -16,10 +16,15 @@ const STONE = { blue: 0x1238a0, sapphire: 0x1c3fae, black: 0x101114 };     // [R
  * The least light a metal gives back. A mirror that meets no lamp draws black, in the studio and more so in the display case, which is dark
  * between its lamps. The darkest reflections are lifted to a deep tone of the metal's own color, brighter ones keep their value.
  *   studio, box   the least light of the face in the studio and in the display case (on the wrist the studio's)
+ *   blur          the least roughness in the display case: its map of spread lamps is coarse, and a true mirror shows that as clouds
  * The display case turns every reflection down to an eighth, so the shader knows it by that. Night leaves next to none, and the lift goes too.
  */
-function lifted(m, studio, box, deep = 0) {
+function lifted(m, studio, box, deep = 0, blur = 0) {
   m.onBeforeCompile = (s) => {
+    if (blur) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      #ifdef USE_ENVMAP
+      roughnessFactor = max( roughnessFactor, ${blur.toFixed(3)} * ( 1.0 - step( 0.6, envMapIntensity ) ) );
+      #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity ), is = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
@@ -30,7 +35,7 @@ function lifted(m, studio, box, deep = 0) {
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `santos lifted ${studio} ${box} ${deep}`;
+  m.customProgramCacheKey = () => `santos lifted ${studio} ${box} ${deep} ${blur}`;
   return m;
 }
 
@@ -40,7 +45,7 @@ export function makeMetals(M, rooms) {
     const m = keep(from.clone());
     m.color.set(color); m.roughness = rough; if (rooms) m.envMap = rooms.light;
     m.userData = { ...m.userData, sparkle: { room: 'soft', strength: 0.6 } };
-    return lifted(m, ...lift, deep);
+    return lifted(m, ...lift, deep, 0.24);
   };
   const brushed = (from, color, k, lift, deep = 0, rough = null) => {
     const m = keep(from.clone());

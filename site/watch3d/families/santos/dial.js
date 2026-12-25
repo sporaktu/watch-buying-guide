@@ -310,7 +310,8 @@ export default function (size) {
     });
   }
 
-  function buildDial({ renderer, model, metals }) {
+  function buildDial({ renderer, report, model, metals }) {
+    if (dated && -WIN.frame[2] > D.dialY) report.warnings.push(`dial: the date window lies outside the dial: this size's dims.js gives no dial SET`);
     const face = faceOf(model.dial), group = new THREE.Group(), free = [];
     group.name = 'dial';
     const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.receiveShadow = true; group.add(o); return o; };

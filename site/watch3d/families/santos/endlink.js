@@ -56,7 +56,12 @@ export default function (size) {
     const box = (x0, x1, a0, a1, c0, c1) => { for (const [i, u, v] of [[0, 1, 2], [1, 0, 2], [2, 0, 1]]) for (const s of [0, 1]) { const lo = [x0, a0, c0], hi = [x1, a1, c1], n = [0, 0, 0]; n[i] = s ? 1 : -1; B.dark.face([[lo[u], lo[v]], [hi[u], lo[v]], [hi[u], hi[v]], [lo[u], hi[v]]], (p, w) => { const t = []; t[i] = s ? hi[i] : lo[i]; t[u] = p; t[v] = w; return t; }, n); } };
     const LX = D.lugX + 0.04, corner = q.o.runs.find((r2) => r2.name === 'hollow').pts[0], zc = q.at[1] + corner[1] * Math.cos(q.heading);
     box(-LX, LX, bezelY - 0.22, bezelY + 0.12, z0 + 0.4, zc - 0.25);
-    if (!strap) for (const s of [1, -1]) for (let y = bezelY; y < py - 0.3; y += 0.5) box(Math.min(s * LX, s * (X - 0.2)), Math.max(s * LX, s * (X - 0.2)), y, y + 0.5, top + (py - y) * Math.tan(-HEAD) - 0.3, top + (py - y) * Math.tan(-HEAD) + 0.7);
+    if (!strap) for (const s of [1, -1]) {      // sloping with the link's face, short of the lugs' lower edge
+      const a = s * (X - 0.2), b2 = s * LX, y2 = py - 0.3, z = (y, d) => top + (py - y) * Math.tan(-HEAD) + d;
+      for (const [d, n] of [[0.7, 1], [0.2, -1]]) B.dark.face([[a, bezelY], [b2, bezelY], [b2, y2], [a, y2]], (x, y) => [x, y, z(y, d)], [0, 0, n]);
+      for (const [x, n] of [[a, -s], [b2, s]]) B.dark.face([[bezelY, 0.2], [y2, 0.2], [y2, 0.7], [bezelY, 0.7]], (y, d) => [x, y, z(y, d)], [n, 0, 0]);
+      B.dark.face([[a, 0.2], [b2, 0.2], [b2, 0.7], [a, 0.7]], (x, d) => [x, y2, z(y2, d)], [0, 1, 0]);
+    }
   }
   return { lay, under };
 }

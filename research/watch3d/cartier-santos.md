@@ -65,7 +65,7 @@ The back of the large is hollowed along its length (radius about 128 mm); the me
   the V in VII on the printed white and black dials. Not on the green, blue and gray ones [R].
 - Back, steel: Cartier (script); SWISS MADE; AUTOMATIC 000000XX; WATER RESISTANT 100m; STAINLESS STEEL 4072 (large), 4075 (medium).
   The maker's picture has 000000XX where the serial number goes.
-- Back, gold: as above, last line a hallmark, Au 750, two hallmarks, 4071 [R].
+- Back, gold: as above, last line a hallmark, Au 750, two hallmarks, 4071 (large), 4073 (medium) [R]. Titanium: TITANIUM 4683, serial 000000## [R].
 - Clasp, inside: Cartier (script), STAINLESS STEEL. Cover: the double C [R].
 
 ## Behavior
