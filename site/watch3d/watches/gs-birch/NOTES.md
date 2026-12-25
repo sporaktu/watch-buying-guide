@@ -83,3 +83,43 @@ None. Grand Seiko names none and none shows, so nothing glows at night.
 
 Marked `[E]` in the code. The ones that matter most: heights inside the movements (good to about 0.15 mm), the wheels seen through
 holes, the inside of the clasp, the rear face of the bracelet's end links, and the crystal's inner face.
+
+## Known faults
+
+- Dials from a low three-quarter angle: the green and the black ones come out lighter than in the maker's picture taken from there, and
+  the Spring Drive's light ridges fainter. From the front the tones agree within a few steps of 255.
+- 9SA5: a gold "9" of the barrel bridge's lettering shows above the rotor's left arm at rest; in the maker's picture the arm hides it.
+  The balance rim is lit too evenly, and the hairspring shows about four turns of seven.
+- 9RB2: the bridge is brighter right of the rotor's hub than in the maker's picture, the jewels are a flatter pink, and the setting
+  works at the lower left of the crown's side are simplified.
+- In the studio light the bracelet's 6 o'clock half is darker than in the maker's pictures. The display case shows it paler.
+
+## Not done
+
+- The clasp does not open, and its three steps are fixed at one place.
+- The crown does not pull out.
+- Other dials of the same case (Lake Suwa, Atera Valley, Genbi Valley and Mt. Iwate) are not Birch patterns and are not here.
+
+## Measures
+
+16 files of code, 3,632 lines. In the hero view: SLGB009 403,039 triangles and 103 draw calls; SLGH031 413,601 and 109; SLGH033 and
+SLGH029 413,777 and 107. 20 textures (18 on the Hi-Beats). Movements: 9RB2 91,802 triangles in 22 draw calls, 9SA5 103,028 in 30. Dial
+2,853 in 12. Load 1.6 to 2.0 s and 61 frames a second on an RTX 5090, at twice the pixels.
+
+## Checks run
+
+Chromium on an RTX 5090 unless said otherwise; every one passed.
+
+- Six views of each version, the Spring Drive and the Night Birch at night, and the display case: no warnings.
+- Sixteen close-ups on each movement's version: dial, numerals, logo, date, handstack, bezel-edge, crystal-edge, crown, lug, flank,
+  end-link, links, clasp-out, clasp-side, movement, movement-low.
+- `checkDims()` for both lug lengths and `checkBand`, each first seen to fail on a wrong number.
+- Wrist depth at 160, 193 and 215 mm, and at 125 and 150 mm on the feminine arm: at most 0.28 mm (limit 0.29). In the hand and case
+  back up, both calibres: at most 0.10 mm. Cuffs on both arms: none cuts in.
+- Versions changed round four times with the same counts of geometries and textures; an unknown reference refused; the last of three quick
+  wishes wins; glide and ten steps a second measured; the date over midnight and month end; a mouse press on the back.
+- Flat still, and the flat dial with and without WebGL. The GMT-Master II's six views unchanged.
+
+## Not checked
+
+Firefox, a real phone, and frame rate on a slower graphics card.
