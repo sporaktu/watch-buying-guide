@@ -11,7 +11,8 @@ export const chain = {
   turns: [6.4, 5.9, 6.2, 7.3, 7.5, 8.6, 8.8, 8.6, 7.8, 7.0, 6.4, 5.9, 5.5, 5.2, 5.0, 4.8, 4.6, 4.5, 4.4, 4.3, 4.2, 4.2, 4.2],   // [R] S as far as the seventh joint; [E] beyond: the shape is ours, eased to close
   low: 0.965,                // [R] S: the flat underside, below the middle of a side face...
   pin: 0.45,                 // [E] ...and the pins: 0.515 above it. So the middles of the side faces come 5.09 apart at S's bends, as measured
-  half: [6.97, 7.10, 0.024, 6.5],   // [R] F: half the width at the end links; then a - b * mm along the band; [R] K: at the clasp
+  half: [6.97, 7.10, 0.024, 6.15],  // [R] F: half the width at the end links; then a - b * mm along the band, the inner rows (2.92 at F's lower end, 3.0 at the case) showing the distance.
+                             // [R] K, 279178 on its ruler: from about the seventh link of either end it keeps one width, 0.89 of the end link's: 12.3 mm. 279173 on its ruler: half of it 7.0 at the ends, 6.0 to 6.1 in the middle
   inner: 3.0, gap: 0.04,     // [R] F: the polished rows together reach to here, all the way; [E] clearance between rows
   slot: { x: 4.3, y0: 14.2, y1: 15.4, deep: 0.8, bar: 0.36 },   // [R] B: the opening for the spring bar's shoulder, from here out to the lug
   coronet: 28,               // the piece that carries the coronet, counted from 12 o'clock: nine links from 6, six over the blades, eight to 12
@@ -34,10 +35,16 @@ export const jubilee = {
         bead: [[13.8, 4.62], [14.3, 4.42], [14.8, 4.12], [15.1, 3.88], [15.4, 3.68], [15.7, 3.46], [16.0, 3.18], [16.3, 2.76], [16.53, 2.2], [16.59, 1.6], [16.55, 0.8], [16.47, 0], [16.2, -0.6], [15.95, -0.84], [15.7, -0.76]] },
       floor: [[17.5, -1.67], [16.85, -1.24], [16, -0.86], [15.4, -0.63], [14.2, -0.24], [13.2, 0.0], [12.2, 0.12], [11.2, 0.12]],
     },
-    // [R] F, 279160-0009: what the polished rows mirror, in the 12 o'clock half and in the other: [from, to, brightness], degrees; [E] past what F shows
+    // [R] F, 279160-0009: what the polished rows mirror, in the 12 o'clock half and in the other: [from, to, brightness], degrees; [R] K: behind, one pale crest a piece
     TONES: {
-      12: [[-180, -166, 0.7], [-150, -118, 1.2], [-96, -62, 0.45], [-62, -8, 0.95], [-8, 84, 1.35], [106, 126, 0.95], [140, 164, 0.5], [164, 180, 0.7]],
-      6: [[-180, -166, 0.7], [-150, -118, 1.2], [-96, -74, 0.4], [-74, 44, 1.35], [58, 96, 0.36], [112, 140, 0.9], [150, 164, 0.4], [164, 180, 0.7]],
+      12: [[-180, -104, 1.15], [-96, -62, 0.45], [-62, -8, 0.95], [-8, 84, 1.35], [106, 126, 0.95], [133, 180, 1.15]],
+      'end 12': [[-180, -104, 1.15], [-96, -62, 0.45], [-62, -8, 0.95], [-8, 112, 1.3], [118, 126, 0.95], [133, 180, 1.15]],   // the end links' own: their crests are pale as they lie there
+      'end 6': [[-180, -104, 1.15], [-96, -74, 0.4], [-74, 100, 1.25], [112, 140, 0.9], [146, 180, 1.15]],
+      // The brushed outer rows, as a line through [direction, brightness]. [R] F, 279160-0009: a face that leans 10 to 37 degrees toward 12 is pale in the 12 o'clock half,
+      // one from 10 toward 12 to 40 toward 6 in the other, and the rest falls to a dark grey. [E] behind
+      'outer 12': [[-180, 0.95], [-155, 0.8], [-125, 0.3], [-30, 0.22], [-8, 0.35], [14, 1.95], [74, 1.95], [100, 0.35], [130, 0.3], [155, 0.8], [180, 0.95]],
+      'outer 6': [[-180, 0.95], [-155, 0.8], [-125, 0.3], [-60, 0.2], [-38, 0.3], [-14, 1.95], [48, 1.85], [96, 0.5], [120, 0.25], [135, 0.3], [155, 0.8], [180, 0.95]],
+      6: [[-180, -104, 1.15], [-96, -74, 0.4], [-74, 44, 1.35], [58, 96, 0.36], [112, 140, 0.9], [146, 180, 1.15]],
     },
     HEADS: { loose: [29, 31], over: [17, 27], slot: 0.6, plain: 0.43 },    // [R] K: slotted heads on the 3 o'clock side toward 6; over the blades plain ends there and slotted heads at 9
   },

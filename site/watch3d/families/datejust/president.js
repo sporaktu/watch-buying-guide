@@ -177,13 +177,13 @@ export default (size) => {
   const TONES = size.own('jubilee-28', 'TONES');
   const valley = (K) => (y, z) => { const a = Math.abs(Math.atan2(y - K.P / 2, z - (K.C.pin + K.ROUND.at))) / DEG; return a < 90 ? 1 - 0.95 * smooth((a - 42) / 6) + 0.42 * smooth((a - 60) / 5) - 0.32 * smooth((a - 72) / 14) : 0.9; };
   function paintRoom(pmrem, half) {
-    const t = Array.from({ length: 120 }, (_, i) => { const a = 3 * i - 178.5; return (TONES[half].find(([from, to]) => a >= from && a < to) || [0, 0, 0.03])[2]; });
+    const t = Array.from({ length: 120 }, (_, i) => { const a = 3 * i - 178.5, line = TONES[half]; if (line[0].length === 2) { const j = Math.max(1, line.findIndex(p => p[0] >= a)), [p, q] = [line[j - 1], line[j]]; return p[1] + (q[1] - p[1]) * (a - p[0]) / (q[0] - p[0]); } return (TONES[half].find(([from, to]) => a >= from && a < to) || [0, 0, 0.03])[2]; });
     const scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32), mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, toneMapped: false, depthWrite: false,
       vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
       fragmentShader: `varying vec3 vDir;
 const float TONE[ 120 ] = float[ 120 ]( ${t.map(v => v.toFixed(3)).join(', ')} );
-void main() { vec3 d = normalize( vDir ); float a = degrees( atan( ${half === 12 ? '' : '- '}d.y, d.z ) ) / 3.0 + 59.5, f = floor( a ); int i = int( f );
+void main() { vec3 d = normalize( vDir ); float a = degrees( atan( ${/12/.test(half) ? '' : '- '}d.y, d.z ) ) / 3.0 + 59.5, f = floor( a ); int i = int( f );
   float v = mix( TONE[ ( i + 120 ) % 120 ], TONE[ ( i + 121 ) % 120 ], smoothstep( 0.25, 0.75, a - f ) );
   v = mix( v, 0.5, 0.5 * smoothstep( 0.8, 0.98, abs( d.x ) ) ); gl_FragColor = vec4( vec3( 1.0, 0.997, 0.99 ) * v, 1.0 ); }`,
     });
@@ -196,7 +196,7 @@ void main() { vec3 d = normalize( vDir ); float a = degrees( atan( ${half === 12
   // ---------------------------------------------------------------------------------------------------------------
 
   function build(K, { M, F, renderer, report, model } = {}) {
-    const { C, n, P, HEADS } = K, band = solve(K), failures = [...band.failures], all = { brushed: [], side: [], 'inner 12': [], 'inner 6': [], under: [], dark: [] };
+    const { C, n, P, HEADS } = K, band = solve(K), failures = [...band.failures], all = { 'outer 12': [], 'outer 6': [], side: [], 'inner 12': [], 'inner 6': [], 'end 12': [], 'end 6': [], under: [], beneath: [], dark: [] };
     const last = K.seams.length, kc = C.coronet, turnOf = (k) => new THREE.Matrix4().makeTranslation(0, band.base[k][0], band.base[k][1]).multiply(new THREE.Matrix4().makeRotationX(band.heading[k]));
     const ends = [new THREE.Matrix4(), new THREE.Matrix4().makeRotationZ(Math.PI)];
     const E = { outer: endProfile(K, 'outer'), middle: endProfile(K, 'middle'), between: K.END.between && endProfile(K, 'between') };
@@ -211,13 +211,13 @@ void main() { vec3 d = normalize( vDir ); float a = degrees( atan( ${half === 12
     if (K.five) apart(E.middle, place(K.round, 1), 'the end link and the first middle piece');
     if (C.half[0] > D.lugGap / 2 - 0.02) failures.push('the end link is wider than the lugs');
 
-    const flank = valley(K), brushedGrey = (y) => 0.30 + 0.70 * smooth((2 * (P / 2 + 2.46 - Math.abs(y - P / 2)) - 0.05) / 1.3);
+    const flank = valley(K), edgeOf = (y) => 2.46 - Math.abs(y - P / 2), brushedGrey = (y) => 0.34 + 0.66 * smooth((edgeOf(y) - (K.five ? 0.25 : 0.4)) / 0.8);      // [R] F: darker at each joint, where a link comes out from behind the next; [R] K: seen from the side its ends are not black
     /** One piece of row i in the bins, set by the matrix m. half: 12 or 6. */
     const put = (i, poly, x0, x1, m, half, o = {}, down = [0, -1]) => {
       const open = o.open ?? (i === 0 ? -1 : i === last ? 1 : 0), polished = i > 0 && i < last;
-      const s = solid(poly, x0, x1, { ra: open < 0 ? EDGE : HAIR, rb: open > 0 ? EDGE : HAIR, ends: [open < 0 ? 1 : 0.35, open > 0 ? 1 : 0.35], ...o }), inner = `inner ${half}`;
-      if (polished) { const [a, b] = split(s.skin, down); all.under.push(a.applyMatrix4(m)); all[inner].push(b.applyMatrix4(m)); } else all.brushed.push(s.skin.applyMatrix4(m));
-      for (const [g, side] of [[s.a, -1], [s.b, 1]]) (open === side ? all.side : polished ? all[inner] : all.brushed).push(g.applyMatrix4(m));
+      const s = solid(poly, x0, x1, { ra: open < 0 ? EDGE : HAIR, rb: open > 0 ? EDGE : HAIR, ends: [open < 0 ? 1 : 0.35, open > 0 ? 1 : 0.35], ...o }), inner = `${o.end ? 'end' : 'inner'} ${half}`;
+      if (polished) { const [a, b] = split(s.skin, down); all.under.push(a.applyMatrix4(m)); all[inner].push(b.applyMatrix4(m)); } else { const [a, b] = split(s.skin, down, 0.7); all.beneath.push(a.applyMatrix4(m)); all[`outer ${half}`].push(b.applyMatrix4(m)); }
+      for (const [g, side] of [[s.a, -1], [s.b, 1]]) (open === side ? all.side : polished ? all[inner] : all[`outer ${half}`]).push(g.applyMatrix4(m));
     };
 
     for (let k = 0; k < n; k++) {
@@ -258,9 +258,13 @@ void main() { vec3 d = normalize( vDir ); float a = degrees( atan( ${half === 12
     // End links. The outer rows are cut in slices across, so that the spring bar's opening has a round end.
     ends.forEach((m, h) => {
       const rows = rowsAt(K, C.half[0]), half = h ? 6 : 12, S = C.slot, r = (S.y1 - S.y0) / 2, mid = (S.y0 + S.y1) / 2, down = [-0.45, -0.89];
-      const deep = (which) => { const v = K.END[which].bead[0]; return (y, z) => { if (which === 'outer' && y > S.y0 + 0.005 && y < S.y1 - 0.005 && z > -0.5 && z < 1.2) return 0.12; const d = Math.hypot(y - v[0], z - v[1]), f = Math.hypot(y - 18.7, z + 1.3); return Math.min(0.35 + 0.65 * smooth(d / 0.45), which === 'between' && z < 2.6 && y > 16 ? 0.4 : 0.45 + 0.55 * smooth(f / 0.8)); }; };
+      const deep = (which) => { const v = K.END[which].bead[0]; return (y, z) => { if (which === 'outer' && y > S.y0 + 0.005 && y < S.y1 - 0.005 && z > -0.5 && z < 1.2) return 0.12;
+        // [R] F: on the Jubilee's middle rows a black line and a darker step lie past the pale crest, toward 6 in both halves.
+        if (K.five && which === 'middle') { if (half === 6 && y > 17.15 && y < 18) return y < 17.4 ? 0.05 : 0.38; if (half === 12 && y < 15.55 && y > 15.02) return 0.05; }
+        if (which === 'between' && half === 12 && y < 14.9) return y > 14.5 ? 0.05 : 0.4;
+        const d = Math.hypot(y - v[0], z - v[1]), f = Math.hypot(y - 18.7, z + 1.3); return Math.min((0.25 + 0.75 * smooth(d / (which === 'outer' ? 0.9 : 0.45))) * (which === 'outer' ? 0.1 + 0.9 * smooth(d / 0.3) : 1), which === 'between' && z < 2.6 && y > 16 ? 0.4 : 0.45 + 0.55 * smooth(f / 0.8)); }; };
       rows.forEach(([a, b], i) => {
-        const which = i === 0 || i === last ? 'outer' : i % 2 === 0 || !K.five ? 'middle' : 'between', o = { shade: deep(which), ref: [16.5, 9], u: -3 };
+        const which = i === 0 || i === last ? 'outer' : i % 2 === 0 || !K.five ? 'middle' : 'between', o = { end: true, shade: deep(which), ref: [16.5, 9], u: -3 };
         if (which !== 'outer') return put(i, E[which], a, b, m, half, o, down);
         const sg = i ? 1 : -1, cuts = [C.inner + C.gap / 2, ...Array.from({ length: 12 }, (_, j) => S.x + r * (1 - Math.cos(Math.PI / 2 * j / 12))), S.x + r, C.half[0]];
         for (let j = 0; j < cuts.length - 1; j++) {
@@ -283,25 +287,25 @@ void main() { vec3 d = normalize( vDir ); float a = degrees( atan( ${half === 12
     });
 
     const made = [];
-    let inner = [null, null], under = null;
+    let inner = [null, null, null, null, null, null], under = null;
     if (F?.linkTop && M?.brushedAO) {
-      const rooms = [null, null];
+      const rooms = [null, null, null, null, null, null];
       if (renderer) {
         const pmrem = new THREE.PMREMGenerator(renderer);
-        [12, 6].forEach((half, i) => { rooms[i] = paintRoom(pmrem, half); });
+        [12, 6, 'end 12', 'end 6', 'outer 12', 'outer 6'].forEach((half, i) => { rooms[i] = paintRoom(pmrem, half); });
         pmrem.dispose(); made.push(...rooms);
       }
-      inner = rooms.map(r => Object.assign(twin(F.linkTop), r ? { envMap: r.texture } : {}));
+      inner = rooms.map((r, i) => Object.assign(twin(i < 4 ? F.linkTop : M.brushedAO), r ? { envMap: r.texture } : {}));
       made.push(...inner);
       // Toward the wrist the polished rows are brushed, in their own metal. On solid gold M is that already.
       const metal = toneOf(model?.material);
-      if (!F.solid && (metal === 'yellow' || metal === 'everose')) made.push(under = golden(twin(M.brushedAO), metal)); else under = M.brushedAO;
+      if (!F.solid && (metal === 'yellow' || metal === 'everose')) made.push(under = golden(twin(M.brushedAO), metal, null, size.own('finish', 'GOLD', {})[metal])); else under = M.brushedAO;
     }
     const dark = new THREE.MeshStandardMaterial({ color: 0x585858, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true });
     made.push(dark);
     const finishes = {
-      brushed: [M?.brushedAO, 'outer rows, brushed'], side: [F?.linkSide, 'polished sides and pins'], 'inner 12': [inner[0], 'polished rows, 12 o\'clock half'],
-      'inner 6': [inner[1], 'polished rows, 6 o\'clock half'], under: [under, 'polished rows, toward the wrist'], dark: [dark, 'joint shadows'],
+      'outer 12': [inner[4], 'outer rows, brushed, 12 o\'clock half'], 'outer 6': [inner[5], 'outer rows, brushed, 6 o\'clock half'], side: [F?.linkSide, 'polished sides and pins'], 'inner 12': [inner[0], 'polished rows, 12 o\'clock half'],
+      'inner 6': [inner[1], 'polished rows, 6 o\'clock half'], 'end 12': [inner[2], 'end link, polished rows, 12 o\'clock'], 'end 6': [inner[3], 'end link, polished rows, 6 o\'clock'], under: [under, 'polished rows, toward the wrist'], beneath: [M?.brushedAO, 'outer rows, toward the wrist'], dark: [dark, 'joint shadows'],
     };
     const group = new THREE.Group();
     group.name = 'bracelet';

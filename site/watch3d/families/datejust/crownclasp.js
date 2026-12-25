@@ -34,7 +34,7 @@ export default (size) => {
       return T.thick * (0.5 + 0.5 * foot) - 0.24 * g * (1 - ridge) - 0.06 * (1 - g) * s * s;
     };
     const ns = 80, nt = 40, at = (i, j) => {
-      const s = -1 + 2 * i / ns, t = j / nt, r = Math.min(1, t / 0.16), pinch = Math.sqrt(1 - (1 - r) ** 2), v = T.from + (reach(s) - 0) * t;      // the foot is round in plan
+      const s = -1 + 2 * i / ns, t = (j / nt) ** 1.7, r = Math.min(1, t / 0.16), pinch = Math.sqrt(1 - (1 - r) ** 2), v = T.from + (L + (reach(s) - L) * t ** 3) * t;      // the foot is round in plan
       return [s * (t < 0.16 ? wide(0.16 * L) * Math.max(0.02, pinch) : wide(v - T.from)), v, top(s, t)];
     };
     {
