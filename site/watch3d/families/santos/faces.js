@@ -12,7 +12,7 @@
 //   secret         whether the tiny CARTIER is in the V of VII
 //   hands          'blue' steel, 'steel', 'steel lume' steel filled with lume, 'black lume' black filled with lume with a steel seconds hand
 //   disc, digits   the date's ground and its figures; figures: 'thin' or 'bold'
-const SILVER = { weave: 'opaline', ground: '#f2efec', grain: 0.035, numerals: 'black', ink: '#111010', track: true, auto: true, secret: true, hands: 'blue', disc: '#c6c6c5', digits: '#151515', figures: 'thin' };   // [R]
+const SILVER = { weave: 'opaline', ground: '#e6e3e0', grain: 0.07, numerals: 'black', ink: '#111010', track: true, auto: true, secret: true, hands: 'blue', disc: '#c6c6c5', digits: '#151515', figures: 'thin' };   // [R]
 const DARK = { track: true, auto: true, disc: '#131313', digits: '#f4f4f2', figures: 'bold', ink: '#eef0ee' };
 const FACES = {
   silver: SILVER,

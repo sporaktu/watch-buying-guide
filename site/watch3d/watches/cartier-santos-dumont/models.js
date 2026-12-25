@@ -28,7 +28,7 @@ export const models = [
 
 /** Alligator straps, by the name a model gives: color, edge and thread read off the maker's pictures; all are lined in beige calfskin. */
 export const STRAPS = {
-  blue: { kind: 'gator', color: '#2b4860', edge: '#182a3a', stitch: '#203b52' },
+  blue: { kind: 'gator', color: '#122a43', edge: '#0d1a27', stitch: '#1b344b' },
   gray: { kind: 'gator', color: '#6a6a6c', edge: '#3c3c3e', stitch: '#77777a' },
   black: { kind: 'gator', color: '#1d1d1e', edge: '#0d0d0e', stitch: '#1f1f20' },
   navy: { kind: 'gator', color: '#17233c', edge: '#0b111d', stitch: '#1f2c48' },

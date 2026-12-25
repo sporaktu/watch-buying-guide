@@ -128,7 +128,7 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
 
 /** How a skin is finished: gloss, how much of its creases is pressed in and how far their pale tone shows, and the light it scatters. */
 const KINDS = {
-  gator: { tile: 'gator', rough: 0.46, coat: 0.45, coatRough: 0.24, deep: 1, crease: 0.8, tone: 0.5, press: 1 },
+  gator: { tile: 'gator', rough: 0.62, coat: 0.1, coatRough: 0.45, shine: 0.5, deep: 1.15, crease: 0.9, tone: 0.5, press: 1 },
   gloss: { tile: 'gator', rough: 0.42, coat: 0.85, coatRough: 0.15, deep: 1, crease: 0.85, tone: 0.5, press: 1 },
   nubuck: { tile: 'calf', rough: 0.86, coat: 0, coatRough: 0.5, deep: 0.6, crease: 0.25, tone: 0.35, press: 0.7 },
   calf: { tile: 'calf', rough: 0.62, coat: 0.12, coatRough: 0.4, deep: 0, crease: 0, tone: 0.9, press: 1 },
@@ -145,7 +145,7 @@ export function makeLeather({ M, renderer, look, box, marks, creases, plainFrom 
   const wide = Math.min(4096, renderer?.capabilities?.maxTextureSize || 4096), place = { ...box, w: wide, h: wide / 4 };
   const tex = (p, wrap) => { const t = new THREE.DataTexture(p.data, p.width, p.height); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso || 8; t.needsUpdate = true; own.push(t); return t; };
   /** m with grain from the two pictures. body: GLSL that sets press (slopes along u and v), keep (shade) and rough, and may change diffuseColor. light: what it scatters in the studio and in the display case. */
-  const skin = (name, m, uniforms, body, light = [0.2, 0.26]) => {
+  const skin = (name, m, uniforms, body, light = [0.12, 0.2]) => {
     const all = { uBox: { value: new THREE.Vector4(place.p0, place.len, place.half, 0) }, ...uniforms };
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, all);
@@ -172,7 +172,7 @@ export function makeLeather({ M, renderer, look, box, marks, creases, plainFrom 
   const hsl = base.getHSL({}, THREE.SRGBColorSpace), crease = look.crease ? color(look.crease) : new THREE.Color().setHSL(hsl.h, hsl.s * 0.85, hsl.l + 0.13 + 0.1 * hsl.l, THREE.SRGBColorSpace),      // [R] the same dye, paler
      deepTone = base.clone().multiplyScalar(0.62);
   const PLAN = `float low = step( ${(ROW / 2).toFixed(1)}, vMm.y ); vec2 at = vec2( ( vMm.x - uBox.x ) / uBox.y, 0.25 + 0.5 * low + ( vMm.y - low * ${ROW.toFixed(1)} ) / ( 4.0 * uBox.z ) );`;
-  const hide = skin(`hide ${look.kind}`, physical(base, { roughness: K.rough, specularIntensity: K.rough > 0.8 ? 0.35 : 0.8, clearcoat: K.coat, clearcoatRoughness: K.coatRough }), { uTile: { value: tile }, uPlan: { value: plan }, uCrease: { value: crease }, uDeep: { value: deepTone } }, `
+  const hide = skin(`hide ${look.kind}`, physical(base, { roughness: K.rough, specularIntensity: K.shine ?? (K.rough > 0.8 ? 0.35 : 0.8), clearcoat: K.coat, clearcoatRoughness: K.coatRough }), { uTile: { value: tile }, uPlan: { value: plan }, uCrease: { value: crease }, uDeep: { value: deepTone } }, `
     ${PLAN} vec4 fine = texture2D( uTile, vMm / ${TILE.toFixed(1)} ), big = texture2D( uPlan, at );
     press = ( fine.rg - 0.5 ) * ${(2 * K.press).toFixed(2)} + ( big.gb - 0.498 ) * 2.55; keep = big.r;
     float tone = ( fine.a - 0.5 ) * ${(2 * K.tone).toFixed(2)};

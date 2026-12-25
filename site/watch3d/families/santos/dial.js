@@ -121,7 +121,8 @@ export default function (size) {
     ${SENT}
     ${WEAVING}`;
   const WEAVE = {
-    opaline: 'tone = uPale * ( 1.0 + uNoise * grain ); tone *= 0.985 + 0.03 * dot( at, eye.xy ) / HALF;',
+    // satin: a wide, weak light over the grain, which goes from the upper left to the other side as the watch is tipped
+    opaline: 'tone = uPale * ( 1.0 + uNoise * grain ); tone *= 0.9 + 0.1 * smoothstep( - 1.1, 0.9, dot( at, normalize( vec2( - 0.5, 0.65 ) - 2.0 * eye.xy ) ) / HALF );',
     plain: 'tone = uPale * ( 1.0 + uNoise * grain ) * ( 1.0 + 0.5 * pow( max( half1.z, 0.0 ), 40.0 ) );',
     sun: `{
       float s = 0.6 * strokes( at, far, 0.03, 1.1 ) + 0.4 * strokes( at, far, 0.09, 2.5 ), fade = 1.0 - smoothstep( 0.68, 1.5, far / ${D.trackX.toFixed(3)} );
@@ -149,7 +150,7 @@ export default function (size) {
   /** m, a white matt material, made to show the face. date: it is the disc under the window, whose picture is painted in color. */
   function seen(m, face, uniforms, date) {
     Object.assign(m, { clearcoat: 0, specularIntensity: 0, roughness: 1 });
-    const LIT = `float lit = min( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${DAY}, 1.05 );`;
+    const LIT = `float lit = min( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${DAY}, ${face.weave === 'opaline' ? '1.0' : '1.05'} );${face.weave === 'opaline' ? ' lit *= 1.0 + 0.6 * smoothstep( 0.2, 0.5, lit ) * ( 1.0 - lit );' : ''}`;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms);
       if (date) {

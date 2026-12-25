@@ -55,9 +55,9 @@ export default function (size) {
       link.build(B, q.o, { width: q.k < 0 ? () => D.bandW : (y) => taper(s0 + y), screws: true, rand, tongue: q.k >= 0, smart: q.k >= N - SMART });
       if (q.k < 0) end.under(B, q, mirror);
     }
-    // the domed heads mirror the whole room: a little duller than the bezel's flat ones, or the display case's many small lamps come out as mottles
+    // the domed heads mirror the whole room: a little duller than the bezel's flat ones
     const m = metals && metals.of(model.metal), heads = m?.linkScrew?.clone();
-    if (heads) { heads.onBeforeCompile = m.linkScrew.onBeforeCompile; heads.customProgramCacheKey = m.linkScrew.customProgramCacheKey; heads.userData = { ...m.linkScrew.userData }; heads.roughness = 0.24; }
+    if (heads) { heads.onBeforeCompile = m.linkScrew.onBeforeCompile; heads.customProgramCacheKey = m.linkScrew.customProgramCacheKey; heads.userData = { ...m.linkScrew.userData }; heads.roughness = 0.12; }
     const g = new THREE.Group(); g.name = 'bracelet';
     for (const [name, b, mat] of [['links', B.satin, m?.satinAO], ['link edges', B.polished, m?.polishedAO], ['link screws', B.screw, heads], ['link slots', B.slot, m && (model.metal === 'two' ? metals.of('yellow') : m).slot], ['link gaps', B.dark, M?.dark]]) {
       const o = new THREE.Mesh(b.geometry(name === 'links' || name === 'link edges'), mat); o.name = name; o.castShadow = o.receiveShadow = name !== 'link gaps'; g.add(o);

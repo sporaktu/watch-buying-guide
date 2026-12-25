@@ -10,7 +10,7 @@ import { Skin, sheet, smooth, allRound, screw, stand, slope, groupOf, freeing } 
 
 /** The two sides of the crystal: the kit's, without its blue tint and never adding more than `most` to what lies under them (1 is white), so that a pale dial does not burn out when tipped. */
 export function glasses(M) {
-  return [[M.crystal, 0.16, 0.13], [M.crystalInner, 0.07, 0.05]].map(([kit, strength, most]) => {
+  return [[M.crystal, 0.12, 0.06], [M.crystalInner, 0.05, 0.025]].map(([kit, strength, most]) => {
     const m = kit.clone(); m.specularColor.setRGB(1, 1, 1); m.specularIntensity = strength;
     m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       reflectedLight.indirectSpecular /= 1.0 + dot( reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${most.toFixed(3)};`); };
