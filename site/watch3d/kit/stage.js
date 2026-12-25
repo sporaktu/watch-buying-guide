@@ -599,7 +599,7 @@ export async function mount(container, options = {}) {
     const classic = options.light === 'classic';
     const room = look ? Math.max(look.room, roomFor(renderer, quality)) : roomFor(renderer, quality);
     const display = makeDisplay({ renderer, scene, room, graded: !!look });
-    const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key, redraw: () => { if (!raf && ready) redraw(); } }) : null;
+    const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key, ready: () => { if (!raf && ready) redraw(); if (ready && typeof options.onLook === 'function') options.onLook(); } }) : null;
     if (sharp) undo.push(() => sharp.dispose());
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)

@@ -287,8 +287,8 @@ const LENS = `uniform sampler2D map, depth; uniform mat4 sharpProj; uniform vec2
 		gl_FragColor = vec4( sqrt( sum / all ), c.a );
 	}`;
 /** level: the quality level's `look` (kit/quality.js). frozen: the clock is held, for pictures: nothing steps down and nothing eases in.
- *  redraw: draws a frame if none follows by itself. */
-export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, redraw }) {
+ *  ready: told when the look has been built: a frame must be drawn if none follows by itself. */
+export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, ready }) {
   const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene(), tri = new THREE.BufferGeometry();
   tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
@@ -304,7 +304,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, re
   // What still runs, and in what order it goes when the device cannot keep up: the lens, reflections and soft shadows, shade.
   const LADDER = ['lens', 'mirror', 'shade'], runs = Object.fromEntries(LADDER.map((k) => [k, !!level[k]]));
   let slow = 0, crawl = 0, seen = 0, since = 0;
-  let group = null, solid = [], ties = new Map(), held = false;
+  let group = null, solid = [], ties = new Map(), worn = new Map(), held = false;   // worn: a part that has the material on, and which of its materials it is
   let deep = null, a = null, b = null, picture = null, w = 0, h = 0;
   const size = new THREE.Vector2(), v = new THREE.Vector3(), eye = new THREE.Vector3(), was = { eye: new THREE.Vector3(), view: new THREE.Matrix4() };
   let open = 0;                   // how far the macro lens is in, 0 to 1
@@ -333,7 +333,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, re
       const list = [].concat(o.material || []);
       const dress = list.map((m) => (hides(o, m) ? plain(m) : blind));
       if (dress.some((m) => m !== blind)) { o.layers.enable(LAYER); solid.push([o, Array.isArray(o.material) ? dress : dress[0]]); }
-      for (const m of list) if (m.isMeshStandardMaterial && !m.transparent && !ties.has(m)) ties.set(m, null);
+      list.forEach((m, i) => { if (m.isMeshStandardMaterial && !m.transparent && !ties.has(m)) { ties.set(m, null); worn.set(m, [o, i]); } });
     });
     held = false;
     if (frozen) for (const m of ties.keys()) lengthen(m);
@@ -346,11 +346,9 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, re
    *  seconds. Each is built on a stand-in for its material, which takes it over once it is ready: three.js shares a shader
    *  between materials that ask for the same text, so the material itself then has nothing to wait for. */
   function build() {
-    const mine = building = { twin: null, timer: 0 }, wearer = new Map(), jobs = [];
-    for (const [o, dress] of solid) {
-      [].concat(o.material).forEach((m, i) => { if (ties.has(m) && !long(m) && !wearer.has(m)) { wearer.set(m, [o, i]); jobs.push([o, i, m]); } });
-      [].concat(dress).forEach((m, i) => { if (m !== blind && !wearer.has(m)) { wearer.set(m, [o, i]); jobs.push([o, i, null, m]); } });   // and what it wears in the depth picture
-    }
+    const mine = building = { twin: null, timer: 0 }, jobs = [], plains = new Set([blind]);
+    for (const [m, [o, i]] of worn) if (!long(m)) jobs.push([o, i, m]);
+    for (const [o, dress] of solid) [].concat(dress).forEach((m, i) => { if (!plains.has(m)) { plains.add(m); jobs.push([o, i, null, m]); } });   // and what the parts wear in the depth picture
     const compile = (o, i, m) => {      // m on that part alone, in the light of the whole scene
       const was = o.material;
       o.material = Array.isArray(was) ? was.map((x, k) => (k === i ? m : x)) : m;
@@ -362,9 +360,8 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, re
       if (building !== mine) return;
       const [o, i, m, dress] = jobs[at] || [];
       if (!o) {
-        for (const k of ties.keys()) lengthen(k);      // those on nothing that hides: they build theirs when they are first drawn
         building = null; warm = true;
-        if (redraw) redraw();
+        if (ready) ready();
         return;
       }
       if (!until) {
@@ -398,7 +395,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, re
     cancel();
     for (const [o] of solid) o.layers.disable(LAYER);
     for (const [m, u] of ties) if (u) Object.assign(u, blank());
-    solid = []; ties = new Map(); group = null; held = false;
+    solid = []; ties = new Map(); worn = new Map(); group = null; held = false;
   }
   /** The watch's materials take the shared uniforms once three.js has made theirs, and again if it makes them anew. */
   function tie() {
@@ -490,11 +487,11 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, re
     held = true;
   }
   /** After the scene: its picture is kept for the next frame's reflections, and the macro lens is put over it. */
-  function after(target, dt, alone, worn) {
+  function after(target, dt, alone, onWrist) {
     if (group && !building && LADDER.some((k) => runs[k]) && [...ties.keys()].some((m) => !long(m))) building = { twin: null, timer: setTimeout(tryBuild, 0) };
     if (warm) come = Math.min(1, come + dt / 0.5);
     if (!alive() || !camera.isPerspectiveCamera) return;
-    const far = eye.distanceTo(target), close = runs.lens && !worn ? THREE.MathUtils.smoothstep(105 - far, 0, 40) : 0;
+    const far = eye.distanceTo(target), close = runs.lens && !onWrist ? THREE.MathUtils.smoothstep(105 - far, 0, 40) : 0;
     const speed = held && dt > 0 ? eye.distanceTo(was.eye) / dt : 0;
     open = alone || frozen ? 1 : THREE.MathUtils.clamp(open + (speed < 4 ? dt / 0.6 : -dt / 0.2), 0, 1);
     if (runs.mirror || (close > 0 && open > 0)) keep();

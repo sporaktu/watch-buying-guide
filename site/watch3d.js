@@ -770,6 +770,7 @@
       light: lightAsked.classic ? 'classic' : null,
       glare: !lightAsked.low,
       look: sharpAsked ? 'sharp' : null,
+      onLook: () => { if (handle) writeReport(); },   // it comes in after the watch has shown, and the report names its parts
       wrist: wristAsked,
       wristStop,
       wristLook,
