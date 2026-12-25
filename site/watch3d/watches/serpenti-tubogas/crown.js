@@ -42,7 +42,7 @@ function cupGeo() {
 }
 
 /** The stone, clear without transmission: the way of the light through it is worked out at every pixel. The line of sight is bent on entering
- *  and followed to where it leaves: on the metal seat, which is bright round its rim and dark in its middle, or through the dome. What
+ *  and followed to where it leaves: on the metal seat, which is bright with one dark line across it, or through the dome. What
  *  it finds there is coloured by the length of its way. Its own mirror light comes on top, from the stage as ever. */
 export function stoneMaterial() {
   const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.03, ior: 1.62 }), f = (v) => v.toFixed(3);
@@ -54,10 +54,10 @@ export function stoneMaterial() {
         vec3 size = vec3( ${f(STONE.r)}, ${f(STONE.r)}, ${f(STONE.high)} ), p = ( at - vec3( 0.0, 0.0, ${f(STONE.foot)} ) ) / size;
         vec3 n = normalize( p / size ), q = refract( normalize( at - eye ), n, 1.0 / 1.62 ), d = q / size;
         float way = max( 0.0, - 2.0 * dot( p, d ) / dot( d, d ) ); vec3 e = p + way * d; float light;
-        if ( e.z < 0.0 && d.z < 0.0 ) { way = max( 0.0, - p.z / d.z ); e = p + way * d; light = mix( 0.1, 1.15, smoothstep( 0.1, 0.8, length( e.xy ) ) ); }
-        else light = mix( 1.15, 0.5, smoothstep( 0.0, 0.6, e.z ) );
-        light *= mix( 0.4, 1.55, smoothstep( - 0.75, 0.75, - e.y ) );                              // the lamp is above: its light gathers on the far side
-        vec3 c = 0.92 * light * exp( - way * vec3( 0.2, 1.0, 0.56 ) );
+        if ( e.z < 0.0 && d.z < 0.0 ) { way = max( 0.0, - p.z / d.z ); e = p + way * d; light = mix( 0.8, 1.2, smoothstep( 0.1, 0.8, length( e.xy ) ) ) * ( 1.0 - 0.8 * exp( - 70.0 * e.y * e.y ) * ( 1.0 - smoothstep( 0.6, 0.95, abs( e.x ) ) ) ); }
+        else light = mix( 0.82, 0.38, smoothstep( 0.0, 0.6, e.z ) );
+        light *= mix( 0.7, 1.4, smoothstep( - 0.75, 0.75, - e.y ) );                              // the lamp is above: its light gathers on the far side
+        vec3 c = 0.92 * light * exp( - way * vec3( 0.14, 0.82, 0.46 ) );
         return c + 0.2 * vec3( 0.9, 0.1, 0.2 ) * exp( - 7.0 * dot( e.xy - vec2( 0.12, - 0.3 ), e.xy - vec2( 0.12, - 0.3 ) ) );
       }
       ${s.fragmentShader.replace('#include <opaque_fragment>', `
@@ -70,7 +70,7 @@ export function stoneMaterial() {
       #endif
       #include <opaque_fragment>`)}`;
   };
-  m.customProgramCacheKey = () => 'serpenti cabochon';
+  m.customProgramCacheKey = () => 'serpenti cabochon 3';
   return m;
 }
 
