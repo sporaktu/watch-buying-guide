@@ -53,8 +53,8 @@ const PARTS = {
 // What is made again when a version needs another one: key says when, parts what.
 const UNITS = {
   fixed: { key: () => 'always', parts: () => ['movement'] },
-  shell: { key: (m) => `${m.shell} ${m.crown} ${m.plate}`, parts: () => ['case', 'crown', 'back'] },
-  ring: { key: (m) => `${m.bezel} ${m.line}`, parts: () => ['bezel', 'crystal'] },
+  shell: { key: (m) => `${m.shell} ${m.crown} ${m.plate} ${m.mark}`, parts: () => ['case', 'crown', 'back'] },
+  ring: { key: (m) => `${m.bezel} ${m.line} ${m.dial}`, parts: () => ['bezel', 'crystal'] },
   face: { key: (m) => m.dial, parts: () => ['dial'] },
   hands: { key: (m) => m.dial, parts: () => ['hands'] },
   band: { key: (m) => `${m.band} ${m.buckle}`, parts: (m) => (m.band === 'bracelet' ? ['bracelet', 'clasp'] : ['strap', 'buckle']) },

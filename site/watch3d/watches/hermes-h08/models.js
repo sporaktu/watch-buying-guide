@@ -9,14 +9,15 @@
 //   bezel   'titanium', 'black', 'white', 'navy' (the last three ceramic)               finish.js, F.bezels
 //   line    the color of the thin ring round the crystal on four of them, else null
 //   buckle  the strap's buckle and clasp: 'titanium' or 'dlc'
-const T = { shell: 'titanium', crown: 'bright', plate: 'titanium', bezel: 'titanium', line: null, buckle: 'titanium' };
-const D = { ...T, shell: 'dlc', crown: 'dark' }, B = { ...T, shell: 'blue', crown: 'black', plate: 'dlc', bezel: 'black', buckle: 'dlc' };
+//   mark    the words cut in the back's plate, '' where no picture shows them           back.js, WORDS
+const T = { shell: 'titanium', crown: 'bright', plate: 'titanium', bezel: 'titanium', line: null, buckle: 'titanium', mark: '' };
+const D = { ...T, shell: 'dlc', crown: 'dark', mark: 'sp741' }, B = { ...T, shell: 'blue', crown: 'black', plate: 'dlc', bezel: 'black', buckle: 'dlc', mark: 'sp744' };
 const G = { ...T, shell: 'fiber', crown: 'dark', bezel: 'black' };
 
 export const MODELS = [
-  { ref: 'W049427WW00', case: 'titanium', dial: 'black', band: 'bracelet', ...T },
-  { ref: 'W049628WW00', case: 'titanium', dial: 'black', band: 'rubber-orange', ...T },
-  { ref: 'W049627WW00', case: 'titanium', dial: 'black', band: 'rubber-black', ...T },
+  { ref: 'W049427WW00', case: 'titanium', dial: 'black', band: 'bracelet', ...T, mark: 'sp741' },
+  { ref: 'W049628WW00', case: 'titanium', dial: 'black', band: 'rubber-orange', ...T, mark: 'sp741' },
+  { ref: 'W049627WW00', case: 'titanium', dial: 'black', band: 'rubber-black', ...T, mark: 'sp741' },
   { ref: 'W408200WW00', case: 'titanium', dial: 'gray', band: 'bracelet', ...T },
   { ref: 'W408225WW00', case: 'titanium', dial: 'gray', band: 'rubber-slate', ...T },
   { ref: 'W408230WW00', case: 'titanium-ceramic', dial: 'gray-blue', band: 'rubber-gray', ...T, bezel: 'black' },
@@ -25,13 +26,13 @@ export const MODELS = [
   { ref: 'W049432WW00', case: 'dlc', dial: 'black', band: 'webbing-blue', ...D },
   { ref: 'W056950WW00', case: 'blue', dial: 'blue', band: 'rubber-navy', ...B },
   { ref: 'W056988WW00', case: 'blue', dial: 'blue', band: 'webbing-blue', ...B },
-  { ref: 'W057303WW00', case: 'graphene', dial: 'black-gold', band: 'rubber-black', ...B, shell: 'graphene', crown: 'dark' },
-  { ref: 'W060124WW00', case: 'gold', dial: 'anthracite', band: 'rubber-black', ...B, shell: 'gold', crown: 'satin' },
+  { ref: 'W057303WW00', case: 'graphene', dial: 'black-gold', band: 'rubber-black', ...B, shell: 'graphene', crown: 'dark', mark: '' },
+  { ref: 'W060124WW00', case: 'gold', dial: 'anthracite', band: 'rubber-black', ...B, shell: 'gold', crown: 'satin', mark: '' },
   { ref: 'W402990WW00', case: 'fiber', dial: 'black-blue', band: 'rubber-blue', ...G, line: 'blue' },
   { ref: 'W402991WW00', case: 'fiber', dial: 'black-green', band: 'rubber-green', ...G, line: 'green' },
   { ref: 'W402992WW00', case: 'fiber', dial: 'black-orange', band: 'rubber-orange', ...G, line: 'orange' },
   { ref: 'W402993WW00', case: 'fiber', dial: 'black-yellow', band: 'rubber-yellow', ...G, line: 'yellow' },
-  { ref: 'W408396WW00', case: 'fiber-white', dial: 'white', band: 'rubber-white', ...G, shell: 'slate', crown: 'bright', bezel: 'white' },
+  { ref: 'W408396WW00', case: 'fiber-white', dial: 'white', band: 'rubber-white', ...G, shell: 'slate', crown: 'bright', bezel: 'white', mark: 'fiber' },
   { ref: 'W408520WW00', case: 'fiber-blue', dial: 'silver', band: 'rubber-malta', ...G, shell: 'slate', crown: 'navy', bezel: 'navy' },
 ];
 
