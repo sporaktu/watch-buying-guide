@@ -206,15 +206,17 @@ export async function init(){
    * their fan room, and never further out than now. */
   function apart(of){
     if (!marksAt.whole(of)) return around(of, Math.min(NEAREST, marksAt.split(of) * 1.25));
-    if (of.length === 1) return around(of, TOWN);
-    const c = {x: of[0].x, y: of[0].y, s: Math.max(view.s, 2400)};
+    if (of.length === 1 || !ringFits(of.length)) return around(of, TOWN);
+    const c = {x: of[0].x, y: of[0].y, s: Math.max(view.s, TOWN)};
     while (c.s < NEAREST && !roomy(marksAt(c.s).find(m => m.list.includes(of[0])), of.length, c, 200)) c.s = Math.min(NEAREST, c.s * 1.15);
     return c;
   }
   // Whether a dot has room to fan out: it holds nothing else, and no other mark is inside the ring, or beside it where the names go.
   const ring = n => fan(n, coarseTouch() ? 34 : 27), coarseTouch = () => matchMedia('(pointer:coarse)').matches;
+  // A ring too large for the map isn't opened out: the dot stays one dot, and the list beside the map has its brands.
+  const ringFits = n => { const {r} = ring(n); return 2 * r + 24 <= H && 2 * r + 180 <= W; };
   function roomy(k, n, v, beside = 0){
-    if (k.list.length > n) return false;
+    if (k.list.length > n || !ringFits(n)) return false;
     const m = matrix(v.x, v.y, v.s), r = ring(n).r + 10;
     return marksAt(v.s).every(o => { const x = m[0] * (o.x - k.x) + m[1] * (o.y - k.y), y = m[2] * (o.y - k.y); return o === k || Math.hypot(x, y) > r + o.r && (Math.abs(x) > r + beside || Math.abs(y) > r); });
   }
@@ -226,16 +228,17 @@ export async function init(){
     if (!W) return;
     let s = Math.max(2400, Math.min(view.s, OWN)); const mark = s => marksAt(s).find(m => m.list.includes(p));
     while (s < OWN && !marksAt.whole(mark(s).list)) s *= 1.15;
-    if (marksAt.whole(mark(s).list) && mark(s).list.length > 1) s = Math.max(s, apart(mark(s).list).s);
+    const n = mark(s).list.length, fans = marksAt.whole(mark(s).list) && n > 1 && ringFits(n);
+    if (fans) s = Math.max(s, apart(mark(s).list).s);
     // On a wide map the card is likely over the pin: the pin sits a little under the middle, to give it room.
-    const c = hold([p.x, p.y], 0, small.matches ? 0 : H * .16, s, [p.x, p.y]);
+    const c = hold([p.x, p.y], 0, small.matches ? 0 : fans ? Math.max(0, Math.min(H * .16, H / 2 - ring(n).r - 14)) : H * .16, s, [p.x, p.y]);
     go({x: c[0], y: c[1], s});
   }
 
   // ---------- The map: drawing ----------
-  const asked = {};      // the files of the map, each fetched once, when it is first needed; again if it failed
+  const asked = {};      // the files of the map, each fetched once, when it is first needed; again if it failed, but not at every frame
   const get = (file, use) => asked[file] || (asked[file] = fetch(`${SITE_BASE}world/${file}.json`).then(r => { if (!r.ok) throw new Error(`${file}.json: ${r.status}`); return r.json(); })
-    .then(f => { use(f); redraw(); }, e => { delete asked[file]; console.warn(e); }));
+    .then(f => { use(f); redraw(); }, e => { setTimeout(() => delete asked[file], 10000); console.warn(e); }));
   const getFine = () => { get('near', f => { fine = readMap(f); }); get('regions', f => { regions = readRegions(f); }); get('places', f => { cities = [...cities, ...readCities(f)].sort((a, b) => a.from - b.from); }); };
   const getStreets = () => get('openstreetmap', f => { streets = readStreets(f); });
   function colours(){
@@ -329,7 +332,7 @@ export async function init(){
     const one = dot() && oneTown(shown.pins), lit = k => (open ? k.list.includes(open) : dot() && (holds(k.list, shown.pins) || one && holds(shown.pins, k.list)));
     for (const o of put) o.lit = lit(o.k);
     // An opened dot that no zoom can split fans out: its pins on a ring round it, each on a line to where it really is.
-    const out = put.find(o => o.k.list.length > 1 && marksAt.whole(o.k.list) && (open ? o.lit : dot() && holds(o.k.list, shown.pins)) && (view.s > NEAREST * .98 || roomy(o.k, o.k.list.length, view)));
+    const out = put.find(o => o.k.list.length > 1 && marksAt.whole(o.k.list) && (open ? o.lit : dot() && holds(o.k.list, shown.pins)) && (view.s > NEAREST * .98 && ringFits(o.k.list.length) || roomy(o.k, o.k.list.length, view)));
     if (!out || !fanned || fanned.list !== out.k.list) fanned = out ? {list: out.k.list, from: performance.now()} : null;
     let moving = flying;      // the card waits until the map and the fan have come to rest
     if (out) {
@@ -378,6 +381,11 @@ export async function init(){
   function beside(x, y, r, w, h, put, own, names){
     const g = r + 11, mid = x - w / 2, half = y - h / 2, inX = v => Math.max(8, Math.min(W - w - 8, v)), inY = v => Math.max(8, Math.min(H - h - 8, v));
     const spots = [[inX(mid), y - g - h], [inX(x - 26), y - g - h], [inX(x + 26 - w), y - g - h], [x + g, inY(half)], [x - g - w, inY(half)], [x + g, inY(y - 26)], [x - g - w, inY(y - 26)], [x + g, inY(y + 26 - h)], [x - g - w, inY(y + 26 - h)], [inX(mid), y + g], [inX(x - 26), y + g], [inX(x + 26 - w), y + g]];
+    if (own && own.side) {      // or past the whole fan its pin is in, names and all
+      const f = names().filter(t => t.own && t.own.side).map(t => t.box).concat(put.filter(o => o.side).map(o => [o.x - o.r, o.y - o.r, o.x + o.r, o.y + o.r]));
+      const l = Math.min(...f.map(b => b[0])) - 8 - w, t = Math.min(...f.map(b => b[1])) - 8 - h, e = Math.max(...f.map(b => b[2])) + 8, b = Math.max(...f.map(b => b[3])) + 8;
+      spots.push([inX(mid), t], [e, inY(half)], [l, inY(half)], [inX(mid), b]);
+    }
     const fits = ([l, t]) => l >= 4 && t >= 4 && l + w <= W - 4 && t + h <= H - 4;
     if (side !== null && fits(spots[side])) return spots[side];
     const zoom = $('hqIn').parentNode, z = [zoom.offsetLeft, zoom.offsetTop, zoom.offsetLeft + zoom.offsetWidth, zoom.offsetTop + zoom.offsetHeight];

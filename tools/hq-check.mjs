@@ -53,6 +53,8 @@ function madeUp(all) {
   // Bergen: two offices 20 m apart, and three brands at one address 90 m from them.
   const bergen = (name, north) => { hq[name] = put(['Bergen', 'Norway', 60.3913 + north / 111200, 5.3221], 1, { row: names[0], precise: 'address' }); };
   bergen('Near one', 0); bergen('Near two', 20); for (const n of ['one', 'two', 'three']) bergen('Same ' + n, 110);
+  // Lisbon: 26 brands on one pin for the town, as Hong Kong has.
+  for (let i = 0; i < 26; i++) hq['Many ' + String.fromCharCode(97 + i)] = put(['Lisbon', 'Portugal', 38.7223, -9.1393], 1, { row: names[0], precise: 'city' });
   hq['Nobody in the list'] = put(TOWNS[0], 1); hq[names.at(-1)] = { city: 'Nowhere', country: 'USA' };      // both to be left out quietly
   return { ...real, hq, ratings: { ...real.ratings, [UNRATED]: [3, 0, 0, 0, 12, 0] } };
 }
@@ -201,6 +203,11 @@ const PARTS = {
     let k2 = await holding(same[0]); await t.click(k2.x, k2.y); await t.click(k2.x, k2.y); await t.settle(900);
     ok('a double press opens it and leaves it open', (await t.listed()).length === 3 && await title() !== 'Brands by country'); await t.key('Escape');
     await t.open('?brand=same-one'); await sleep(500); ok('a brand at a shared address opens with the dot fanned out, its card clear of all of it', await clear());
+    await t.open('?town=lisbon'); m = await t.marks(); { const b = await t.box('#hqMap canvas'), legs = m.filter((k) => k.leg);
+      ok('a dot for 26 brands fans out too, all of it on the map', legs.length === 26 && !overlaps(m).length && legs.every((k) => k.x > 8 && k.x < b.width - 8 && k.y > 8 && k.y < b.height - 8) && await t.ev(`${HQ}.texts().filter(t => /^Many .$/.test(t.text)).length`) === 26, legs.length); await t.shot('fan-26'); }
+    for (const n of ['a', 'm', 'z']) { await t.open('?brand=many-' + n); await sleep(500);
+      ok(`and the card for one of them (Many ${n}) hides no pin of it`, await t.ev(`(() => { const c = document.getElementById('hqCard').getBoundingClientRect(), b = document.getElementById('hqMap').getBoundingClientRect(), of = ${HQ}.marks().filter(k => k.leg || k.hub); return of.length === 27 && of.every(k => b.x + k.x + k.r < c.left || b.x + k.x - k.r > c.right || b.y + k.y + k.r < c.top || b.y + k.y - k.r > c.bottom); })()`)); }
+    await t.shot('fan-26-card');
     await t.open('?country=Norway'); k2 = await holding(same[0]); await t.click(k2.x, k2.y); await t.settle(1800); const wasOn = await title(); await t.key('Escape');
     ok("closed, a dot opened from a country's list brings that list back", wasOn === 'Bergen' && await title() === 'Norway', [wasOn, await title()]);
     await t.ev(`([...document.querySelectorAll('.hq-towns button,#hqList button')].find(b => b.textContent === 'Bergen').focus(), true)`); await t.key('Enter'); await t.settle(1800); await t.key('Escape');
@@ -311,6 +318,11 @@ const PARTS = {
     await tap(); ok('and a second tap closes it', !(await t.marks()).some((k) => k.leg || k.lit) && await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Brands by country');
     await tap(); const cross = await t.box('.hq-head .hq-x'); ok("the list's cross is big enough for a finger", cross.width >= 40 && cross.height >= 40, cross);
     await t.ev(`(document.querySelector('.hq-head .hq-x').click(), true)`); ok('and closes it too', await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Brands by country');
+    await t.open(); await t.ev(`(${HQ}.look({ ...${HQ}.pins.find(p => p.name === 'Many a'), s: 9000 }), true)`); await t.settle();
+    const many = async () => (await t.marks()).find((k) => k.names.includes('Many a')), poke = async () => { const k = await many(); await touch('touchStart', [k.x, k.y]); await touch('touchEnd'); await t.settle(1200); };
+    await poke(); const big = await many(); ok('a dot for more brands than a phone has room to fan out stays one dot, lit, with all of them in the list', big.lit && big.names.length === 26 && !(await t.marks()).some((k) => k.leg) && (await t.listed()).length === 26, big); await t.shot('dot-26');
+    const row = await t.box('.hq-head h2'), x26 = await t.box('.hq-head .hq-x'); ok("the list's cross stands in the corner, by the title", Math.abs(x26.y + x26.height / 2 - row.y - row.height / 2) < 14 && x26.x > wide.width - 70, [row, x26]);
+    await poke(); ok('and a second tap closes that one too', !(await many()).lit && await t.ev(`document.querySelector('#hqList h2').textContent`) === 'Brands by country');
     await t.open('?brand=tudor'); await t.until(`${HQ}.fine`); await t.settle(); await t.shot('brand-card');
     await t.ev(`(document.querySelector('#hqCard .hq-x').click(), true)`); ok('closing it brings the list back', await t.ev(`document.getElementById('hqList').offsetHeight > 200`));
     await t.open('?country=Switzerland'); await t.until(`${HQ}.fine`); await t.settle(); await t.shot('switzerland');
@@ -358,7 +370,7 @@ const PARTS = {
   },
 
   async time(o) {
-    served = madeUp(600);
+    served = madeUp(800);
     for (const [name, w, h, scale, slow] of [['desktop, 1440 x 900', 1440, 900, 1, 1], ['phone, 390 x 844 at 3, a processor slowed 4 times', 390, 844, 3, 4]]) await withPage({ width: w, height: h, scale }, async (page) => {
       if (w < 500) { await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile: true }); }
       const t = await tools(page, o); await t.open(); const n = await t.ev(`${HQ}.pins.length`);
