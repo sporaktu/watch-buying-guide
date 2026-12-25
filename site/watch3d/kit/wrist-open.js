@@ -13,7 +13,7 @@ const POSE = {
   ring: { bend: [16, 36, 49], lean: 6.5, sink: 1.2 },
   little: { bend: [18, 38, 51], lean: 11.5, sink: 3.4 },
 };
-const THUMB = { line: [[31, -21, -7], [64, -55, -19], [80.5, -81, -29.5], [98.5, -104.5, -37]], up: [-0.5, -0.55, 0.67] };
+const THUMB = { line: [[31, -21, -7], [60, -60.5, -14], [82, -83.5, -20.5], [102.2, -108.5, -26.7]], up: [-0.36, -0.3, 0.88] };
 // Open, the pad of each bone stands out between two folds, which are broader and softer than in a bent finger. The palm's side of FINGER.
 const PADS = [[-0.6, 4], [-0.28, 5], [-0.08, 8], [0.12, 10.2], [0.4, 10.6], [0.6, 11.3], [0.82, 10.6], [1, 8.8], [1.2, 9.7], [1.46, 10.4], [1.78, 9.4], [2, 7.9], [2.2, 8.9], [2.5, 9.6], [2.8, 8.9], [3, 7.8]];
 
@@ -36,10 +36,10 @@ function palmAt(x, y) {
   // the plane it all stands on: deep at the wrist, thin at the knuckles and thinner where the fingers begin
   let p = 24.5 - 14 * ease(30, 104, x);
   const mound = (cx, cy, rx, ry, a, b) => 1 - ease(a, b, hypot((x - cx) / rx, (y - cy) / ry));
-  p += 12.5 * mound(58, -40, 46, 45, 0.45, 1.0);     // the ball of the thumb, steepest where the hand folds round it
+  p += 8.4 * mound(56, -43.3, 58.2, 44.7, 0.1, 1.1);     // the ball of the thumb: broad and low, and no edge to it anywhere
   p += 6 * mound(56, 33, 52, 36, 0.2, 1.1);          // the heel, on the little finger's side
   p += 2.2 * bell(x - 112, 10) * (0.8 + 0.2 * Math.cos((y + 18) / 20.5 * 2 * PI));      // the pads at the roots of the fingers, fullest between them
-  p -= 2.4 * bell(x - 84, 13) * bell(y - 2, 14);    // the hollow
+  p -= 2.1 * bell(x - 84, 13) * bell(y - 2, 14);    // the hollow
   p += 3.5 * ease(6, 40, y) * ease(48, 92, x);     // and the little finger's side comes up when the hand is cupped
   for (const [deep, l] of LINES) {
     let best = 1e9, at = 0; for (let i = 0; i < l.length; i++) { const q = (x - l[i][0]) ** 2 + (y - l[i][1]) ** 2; if (q < best) { best = q; at = i / (l.length - 1); } }
@@ -56,7 +56,7 @@ export function palmSkin({ limb, section, digits, palm: { size: [L, B, H] }, con
   const heads = K.map((k, i) => ball([k[0] - 1.5, k[1], k[2] + 0.2], [15 * L, 10.2 * digits[i].fat * B, 10.6 * digits[i].fat * H]));
   const bones = K.map((k, i) => cone([far_(40), [-13, -4.5, 5, 14][i] * B, 7 * H], [k[0] - 3, k[1], k[2] - 0.3], 11 * H, 10 * digits[i].fat * H));
   // the thumb's first bone in its flesh
-  const P = Array.from({ length: 73 }, (_, i) => { const s = i / 72 * (T.knots[1] + 21), c = T.at(s, T.C); return [...c, (10.5 + 3.5 * bell(s / G - 26, 15) - 5 * (1 - ease(0, 28, s / G)) - 2.8 * ease(T.knots[1] - 4, T.knots[1] + 21, s)) * H]; });
+  const P = Array.from({ length: 73 }, (_, i) => { const s = i / 72 * (T.knots[1] + 27), c = T.at(s, T.C); return [...c, (12 + 2 * bell(s / G - 30, 20) - 5 * (1 - ease(0, 28, s / G)) - 3.6 * ease(T.knots[1] - 12, T.knots[1] + 26, s)) * H]; });
   const first = (x, y, z) => {
     let b = 0, best = 1e9; const n = P.length - 1, far = (i) => (x - P[i][0]) ** 2 + (y - P[i][1]) ** 2 + (z - P[i][2]) ** 2;
     for (let i = 0; i <= n; i += 6) { const q = far(i); if (q < best) { best = q; b = i; } }
@@ -65,9 +65,10 @@ export function palmSkin({ limb, section, digits, palm: { size: [L, B, H] }, con
     const c = P[b], e = P[t < 0 ? b - 1 : min(n, b + 1)]; return sqrt(max(0, best)) - (c[3] + (e[3] - c[3]) * (t < 0 ? -t : t));
   };
   // and the flesh that runs into it from the wrist: without it the hand's edge has a notch there
-  const swell = cone([4, -17 * B, -4 * H], [far_(60), -48 * B, -15.5 * H], 11 * H, 14 * H), into = (d, x, y, z) => { const t = ease(0, 34, x); return t > 0 ? melt(d, swell(x, y, z) + 10 * (1 - t), 20 * t) : d; };
-  // the skin between the thumb and the forefinger: a fold hung between their bones
-  const hung = [[14, 52, 8], [28, 66, 7.5], [40, 78, 6.5], [50, 87, 5.5], [57, 97, 4.5]].map(([s, x, r]) => cone(T.at(s * G, T.C), [far_(x), K[0][1] + 4, 1], r * H, r * H));
+  const swell = cone([4, -17 * B, -4 * H], [far_(51), -46 * B, -10.5 * H], 11 * H, 13.5 * H), into = (d, x, y, z) => { const t = ease(0, 34, x); return t > 0 ? melt(d, swell(x, y, z) + 10 * (1 - t), 20 * t) : d; };
+  // the skin between the thumb and the forefinger: a fold hung between their bones, in bars. For each: how far along the thumb it
+  // starts, how far along the hand it ends, how thick it is, and where its end lies from the forefinger's knuckle, across and in depth
+  const hung = [[20.8, 45.9, 5.7, 0, -3.9], [19.2, 68, 8, 6.4, -8.1], [18.9, 87, 6.7, 2, -0.9], [36.1, 84.4, 4, -12.6, -13.2], [42.3, 96.4, 6.5, 2.2, 4.8]].map(([s, x, r, y, z]) => cone(T.at(s * G, T.C), [far_(x), K[0][1] + y, z], r * H, r * H));
   const webs = [0, 1, 2].map((i) => { const p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 3.5); }; return cone(p(digits[i], 0.42), p(digits[i + 1], 0.42), 6.6, 6.6); });
   // where the palm ends: on the back at the knuckles, on its own side a good way out along the fingers, at the folds they bend at
   const line = (list) => (y) => { let i = 0; while (i < list.length - 2 && y > list[i + 1][0]) i++; const [a, u] = list[i], [b, v] = list[i + 1]; return u + (v - u) * ease(0, 1, (y - a) / (b - a)); };
@@ -104,7 +105,6 @@ export function open(form) {
   const at = [...new Set([...finger.map((r) => r[0]), ...PADS.map((r) => r[0])])].sort((a, b) => a - b), row = (u) => { let i = 0; while (i < finger.length - 2 && u > finger[i + 1][0]) i++; const a = finger[i], b = finger[i + 1], t = clamp((u - a[0]) / (b[0] - a[0]), 0, 1); return a.map((q, k) => q + (b[k] - q) * t); };
   return { ...form, skin: palmSkin, tuck: [3.4, 1.6], grid: { ...form.grid, step: form.grid.step * 0.84, cell: form.grid.cell * 0.84 }, hand: { ...form.hand, folds: [0.62, 1.9],
     finger: at.map((u) => { const [, wide, over] = row(u), slim = 1 - 0.13 * ease(0.7, 2.7, u); return [u, wide * slim, over * slim, padded(u) * slim * fine]; }),
-    thumb: form.hand.thumb.map(([u, ...r]) => { const slim = 1 - 0.1 * ease(1, 2, u); return [u, ...r.map((q) => q * slim)]; }),      // on the wrist it is seen on edge, here its broad side shows
     digits: digits.map((d) => { if (d.thumb) { const [a] = d.line, [b] = THUMB.line; return { ...d, up: THUMB.up, line: THUMB.line.map((q) => q.map((v, j) => a[j] + (v - b[j]) * [L, B, H][j])) }; } const { sink = 0, ...p } = POSE[d.name]; return { ...d, ...p, soft: 2.5, start: [d.start[0], d.start[1], d.start[2] - sink] }; }) } };
 }
 
@@ -139,7 +139,7 @@ export function palmMap(rand) {
   // fine short lines all over, most of them across the hand
   for (let i = 0; i < 150; i++) { const x = 34 + rand() * 90, y = -58 + rand() * 98, a = (y < -18 ? 0.9 : 1.5) + (rand() + rand() - 1) * 1.1, l = 3 + rand() * 7; line([[x, y], [x + Math.cos(a) * l / 2 + rand() - 0.5, y + Math.sin(a) * l / 2 + rand() - 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], 0.016 + 0.018 * rand(), 0.22, 0.6, 0.05 + 0.06 * rand()); }
   // the heel, the ball of the thumb and the pads are red, the hollow is pale and a little yellow; blotches over all of it
-  for (const [x, y, r, v] of [[52, 30, 13, 0.34], [70, 34, 12, 0.3], [88, 36, 10, 0.24], [54, -40, 13, 0.24], [72, -46, 11, 0.24], [112, -18, 7, 0.26], [116, 3, 7, 0.26], [110, 23, 7, 0.28], [104, 36, 7, 0.26], [110, -34, 8, 0.18], [82, -2, 15, -0.2], [66, -4, 11, -0.12]]) dab(pink, x, y, r, v);
+  for (const [x, y, r, v] of [[52, 30, 13, 0.34], [70, 34, 12, 0.3], [88, 36, 10, 0.24], [54, -40, 17, 0.17], [70, -46, 15, 0.17], [112, -18, 7, 0.26], [116, 3, 7, 0.26], [110, 23, 7, 0.28], [104, 36, 7, 0.26], [110, -34, 8, 0.18], [82, -2, 15, -0.2], [66, -4, 11, -0.12]]) dab(pink, x, y, r, v);
   for (let i = 0; i < 420; i++) dab(pink, PALM.x0 + rand() * PALM.size, PALM.y0 + rand() * PALM.size, 1.6 + rand() * rand() * 7, (rand() - 0.5) * 0.26);
   const data = new Uint8Array(4 * N * N), byte = (v) => max(0, min(255, Math.round(v * 255))), at = (x, y) => high[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = 4 * (j * N + i), edge = min(i, j, N - 1 - i, N - 1 - j) < 2 ? 0 : 1; data[o] = byte(0.50196 + edge * (at(i + 1, j) - at(i - 1, j)) / (2 * mm) / 2); data[o + 1] = byte(0.50196 + edge * (at(i, j + 1) - at(i, j - 1)) / (2 * mm) / 2); data[o + 2] = byte(0.35 + edge * pink[j * N + i] * 0.5); data[o + 3] = byte(edge * min(1, red[j * N + i])); }
