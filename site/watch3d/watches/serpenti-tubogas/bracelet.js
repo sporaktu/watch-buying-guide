@@ -74,14 +74,14 @@ function pin(band) {
   return gridGeo(R.length, 20, (i, j, out) => { const f = j / 20 * 2 * PI; out[0] = x + R[i][1]; out[1] = s + R[i][0] * cos(f); out[2] = v + R[i][0] * sin(f); }, null, { closedJ: true, color: (i, j, out) => { out[0] = out[1] = out[2] = i ? 1 : 0.4; } });
 }
 
-/** coil: 'single' or 'double'. trim: the metal of the first strip; the ring, the second strip and the end are steel. */
-function buildBracelet({ model, steel, trim, report }) {
+/** coil: 'single' or 'double'. trim: the metal of the first strip; body: of the ring, the second strip and the end. */
+function buildBracelet({ model, body, trim, report }) {
   const wraps = model && model.coil === 'double' ? 2 : 1, band = BANDS[wraps](), group = new THREE.Group(), P = RIB.pitch, end = band.length - RIB.tail;
   group.name = 'bracelet';
   const add = (g, m, name) => { const o = coilMesh(g, band, m, name); group.add(o); return o; };
-  add(strip(band, RIB.cap - P, RIB.cap - 0.35, end + 0.35), (trim ? trim(model) : steel).coil, 'strip one');
-  add(strip(band, RIB.cap, RIB.cap - 0.35, end + 0.35), steel.coil, 'strip two');
-  add(merge([sleeve(band, 0, RIB.cap, 0.1), tail(band), pin(band)]), steel.coil, 'ring and end');
+  add(strip(band, RIB.cap - P, RIB.cap - 0.35, end + 0.35), trim(model).coil, 'strip one');
+  add(strip(band, RIB.cap, RIB.cap - 0.35, end + 0.35), body(model).coil, 'strip two');
+  add(merge([sleeve(band, 0, RIB.cap, 0.1), tail(band), pin(band)]), body(model).coil, 'ring and end');
   report.bracelet = { coil: true, wraps, length: band.length, ribs: Math.round((end - RIB.cap) / P), clasp: 'none: a sprung coil' };
   return { group };
 }

@@ -2,7 +2,8 @@
 // a single spiral, ref. 101817: what the stage needs to know about it, and which parts it is made of. The kit puts them together
 // (kit/versions.js) and lays the coiled bracelet (kit/coil.js).
 //
-// Built once: case, back, crystal. Built again when a version needs another one: the ring (bezel, crown), the dial, the hands, the band.
+// Built once: the crystal. Built again when a version needs another one: the body (case, back), the ring (bezel, crown), the dial, the
+// hands, the band.
 //
 // Who builds what (the seams). Sizes come from dims.js, the bracelet's from band.js, metals from finish.js:
 //   case.js      the polished steel body from its underside to the bezel's foot, with the neck down to y -20 (buildCase)
@@ -13,8 +14,9 @@
 //   hands.js     hour and minute hands, boss and pin, one child per hand (buildHands)
 //   back.js      the plate under the body and the neck's piece, with screws and engraving (buildBack)
 //   bracelet.js  the whole coil, from the ring behind the neck to its rounded end (buildBracelet)
-// Each part file's default export is { build<Part> }, called with { M, renderer, frozen, report, model, steel, trim }: steel the steel
-// set of finish.js, trim(model) the set of the version's bezel, crown, markers, hands and first strip.
+// Each part file's default export is { build<Part> }, called with { M, renderer, frozen, report, model, steel, body, trim }: steel the
+// steel set of finish.js, body(model) the set of the case, back and second strip, trim(model) that of the bezel, crown, markers, hands
+// and first strip.
 import { inVersions } from '../../kit/versions.js';
 import { checkDims } from './dims.js';
 import { makeTrims } from './finish.js';
@@ -37,11 +39,12 @@ export const about = {
 };
 
 const FIXED = [
-  ['case', () => import('./case.js'), 'buildCase'],
-  ['back', () => import('./back.js'), 'buildBack'],
   ['crystal', () => import('./bezel.js'), 'buildCrystal'],
 ];
+// What each choice of metal is made of: [case, back and second strip; bezel, crown, markers, hands and first strip].
+const MADE = { steel: ['steel', 'steel'], rose: ['steel', 'rose'], yellow: ['steel', 'yellow'], rosegold: ['rose', 'rose'], yellowgold: ['yellow', 'yellow'] };
 const UNITS = {
+  body: { key: (m) => `${MADE[m.metal][0]} ${m.metal === 'steel' ? 'all' : 'part'}`, parts: () => [['case', () => import('./case.js'), 'buildCase'], ['back', () => import('./back.js'), 'buildBack']] },
   face: { key: (m) => `${m.dial} ${m.metal}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
   hands: { key: (m) => m.metal, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
   ring: { key: (m) => m.metal, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./crown.js'), 'buildCrown']] },
@@ -52,6 +55,7 @@ export const build = inVersions({
   size: { checkDims, part: (made) => made }, models, fixed: FIXED, units: UNITS,
   dress({ M }) {
     const trims = makeTrims(M);
-    return { steel: trims.steel, trim: (m) => trims[m && m.metal === 'rose' ? 'rose' : 'steel'], keep: Object.values(trims), dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); } };
+    const of = (i) => (m) => trims[m ? MADE[m.metal][i] : 'steel'];
+    return { steel: trims.steel, body: of(0), trim: of(1), keep: Object.values(trims), dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); } };
   },
 });

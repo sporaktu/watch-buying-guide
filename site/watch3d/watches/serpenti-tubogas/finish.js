@@ -4,6 +4,8 @@ import { COLORS } from '../../kit/materials.js';
 
 // Bulgari's pink gold: green 0.58 and blue 0.38 of red in linear light, over the middle tones of its own pictures of 102123 and 103708.
 export const ROSE = 0xf0bc9c;
+// Its yellow gold: green 0.68 and blue 0.30 of red, off 103648 and 101923.
+export const YELLOW = 0xf0ca8c;
 
 // A coil of ninety small mirrors shows the stage's dark ground in most of them and reads as gunmetal. So each polished face takes part of
 // its light from a plain room of its own: pale walls all round and one dark band a little below the eye, as bright by direction as the ribs
@@ -30,11 +32,11 @@ export function roomed(m, studio = 0.62, box = 0.4, bright = 1.45) {
   return m;
 }
 
-/** trims.steel and trims.rose: { metal, coil (with vertex shading), edge (small facets: markers and hands) }. */
+/** The metals steel, rose and yellow, each { metal, coil (with vertex shading), edge (small facets: markers and hands) }. */
 export function makeTrims() {
   const set = (color) => {
     const metal = (roughness, more) => roomed(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more }));
     return { metal: metal(0.055), coil: metal(0.07, { vertexColors: true }), edge: metal(0.06) };
   };
-  return { steel: set(COLORS.steel), rose: set(ROSE) };
+  return { steel: set(COLORS.steel), rose: set(ROSE), yellow: set(YELLOW) };
 }

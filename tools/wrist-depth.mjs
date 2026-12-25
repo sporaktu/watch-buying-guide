@@ -12,7 +12,7 @@
 // them, every 0.4 mm (a flat face lies deeper in a round wrist than its corners do), copies (InstancedMesh) included.
 // It exits 1, and says why, when for any wrist
 //   - a part lies deeper than 0.29 mm (the kit's own fit stops at 0.25, and at 0.28 for links drawn as copies);
-//   - there is no bracelet or strap, or no clasp or buckle, or together with the head they do not go all the way round;
+//   - there is no bracelet or strap, or no clasp or buckle (a sprung coil has none), or together with the head they do not go all the way round;
 //   - the measuring does not notice the bracelet, then the clasp, pushed into the wrist just past the limit;
 //   - the page reported an error.
 // Exit 2 is wrong usage. The parts are the groups named in site/watch3d/watches/<watch>/index.js.
@@ -138,7 +138,7 @@ await run(async () => {
         console.log(`  ${mm} mm  ${list.map(([k, e]) => `${k} ${n2(e.depth)}`).join('   ')}   (${{ links: `links ${wrist.links > 0 ? '+' : ''}${wrist.links}`, strap: `strap slid ${wrist.slid} mm` }[wrist.how] || wrist.how}, drawn ${wrist.drawn})`);
         for (const [k, e] of list) if (e.depth > LIMIT) fail(mm, `${k} is ${e.depth.toFixed(3)} deep, at ${e.at.map(x => x.toFixed(1))} (${e.mesh})`);
         const has = (names) => names.find(k => parts[k]), band = has(['bracelet', 'strap']), clasp = has(['clasp', 'buckle']);
-        if (!band) fail(mm, 'no part named bracelet or strap was measured'); if (!clasp) fail(mm, 'no part named clasp or buckle was measured');
+        if (!band) fail(mm, 'no part named bracelet or strap was measured'); if (!clasp && wrist.how !== 'coil') fail(mm, 'no part named clasp or buckle was measured');
         if (gap > 0) fail(mm, `nothing was measured over ${gap} degrees of the way round the wrist`);
         const said = [];
         for (const k of [band, clasp].filter(Boolean)) {

@@ -24,14 +24,18 @@ export const D = {
   // crown  [R] side and front
   crown: { y: -0.2, z: 4.35, r: 2.5, x0: 13.0, x1: 15.1, tip: 16.6, stoneR: 1.75, prongs: 4 },
   dialInset: 0.55,            // how far the wall inside the bezel leans in, down to the dial  [R] front
-  crystal: { edge: 0.12, rise: 2.15, thick: 1.1 },   // the edge under the bezel's lip; the dome over it  [R] side
+  roll: 0.4,                  // the bezel's crest over its inner lip  [R] side, at 12 and 6
+  crystal: { edge: 0.06, thick: 1.1 },   // its edge under the bezel's lip; its thickness [E]
   hands: { z: 8.15, hour: 5.15, minute: 7.75, boss: 1.1 },      // the boss's middle; lengths  [R] front
   time: [10, 9],              // on the maker's pictures
 };
 
-/** The bezel's foot, its inner lip and the case's underside along the length.  [R] side picture */
-export const footZ = through([[-16.3, 7.85], [-13, 8.3], [-10, 8.6], [-5, 8.85], [-1, 8.9], [5, 8.5], [10, 7.6], [15, 6.4], [19, 5.65]]);
-export const lipZ = through([[-13, 10.2], [-10, 10.5], [-5, 10.85], [-1, 10.92], [5, 10.55], [10, 9.85], [16.4, 8.45]]);
+// Heights along the length, off the side picture. Its camera stands about 500 mm off, so what is nearer than the middle was brought back by that.
+/** The bezel's foot on the case. */
+export const footZ = through([[-16.3, 8.2], [-13, 8.22], [-10, 8.39], [-5, 8.6], [-1, 8.64], [5, 8.29], [10, 7.5], [15, 6.46], [19, 6.0]]);
+// The crystal's top on the middle line, and how fast it falls away to the sides: it is domed both ways, and the bezel's face runs on from it.
+const crest = through([[-13.4, 11.0], [-10, 12.3], [-5, 13.2], [-2, 13.4], [1.5, 13.3], [5, 12.95], [10, 11.9], [13, 10.75], [15, 9.8], [16.5, 9.0]]);
+const fall = through([[-13.4, 0.04], [-10, 0.036], [-7, 0.0325], [-4, 0.031], [0, 0.0325], [5, 0.038], [10, 0.049], [13, 0.065], [16.5, 0.07]]);
 export const underZ = through([[-20, 0.95], [-16, 1.1], [-10, 1.6], [0, 1.95], [10, 1.9], [19, 1.75]]);
 /** The top of the neck on its middle line, from under the bezel to where the bracelet starts. */
 export const neckTopZ = through([[-20, 6.62], [-19, 6.75], [-18, 7.0], [-17, 7.4], [-16.2, 7.9], [-15, 8.3], [-13, 8.4]]);
@@ -67,8 +71,10 @@ export function bodyRows(n = 90) {
 /** Half the case's width at y. */
 export const bodyHalf = (y) => (y >= 8 ? halfWidth(RIM, y, D.bodyInset) : y <= 4 ? flank(y) : (() => { const t = (8 - y) / 4, s = t * t * (3 - 2 * t); return halfWidth(RIM, y, D.bodyInset) * (1 - s) + flank(y) * s; })());
 
-/** The crystal's outer face over (x, y): it rests on the bezel's lip and is domed over it.  [R] side */
-export const crystalZ = (x, y) => { const q = min(1, shareOf(OPENING, x, y)); return lipZ(y) - D.crystal.edge + D.crystal.rise * (1 - q * q * q); };
+/** The crystal's outer face over (x, y).  [R] side */
+export const crystalZ = (x, y) => crest(y) - fall(y) * x * x;
+/** The bezel's inner lip, f radians from 12 o'clock: the crystal's edge lies just under it. */
+export const lipZ = (f) => crystalZ(...dropAt(OPENING, f)) + D.crystal.edge;
 
 /** What does not add up. Empty when all is well; index.js puts it in the report, and the page shows it as a warning. */
 export function checkDims() {
@@ -78,8 +84,8 @@ export function checkDims() {
   for (let i = 0; i <= 36; i++) {
     const f = PI * i / 36, o = dropAt(RIM, f), q = dropAt(OPENING, f), w = hypot(o[0] - q[0], o[1] - q[1]);
     say(w > 2 && w < 3.9, `the bezel is ${w.toFixed(2)} wide at ${i * 5} degrees`);
-    say(lipZ(q[1]) > footZ(o[1]) + D.bandH + 0.2, `the bezel does not rise at ${i * 5} degrees`);
-    const d = dropAt(OPENING, f, D.dialInset); say(lipZ(q[1]) - D.dialZ > 1.0, `no wall above the dial at ${i * 5} degrees`);
+    say(lipZ(f) + D.roll > footZ(o[1]) + D.bandH + 0.7, `the bezel does not rise at ${i * 5} degrees`);
+    const d = dropAt(OPENING, f, D.dialInset); say(lipZ(f) - D.dialZ > 1.0, `no wall above the dial at ${i * 5} degrees`);
     say(crystalZ(d[0], d[1]) - D.crystal.thick > D.dialZ + 0.05, `the crystal meets the dial at ${i * 5} degrees`);
   }
   say(crystalZ(0, 0) - D.crystal.thick > D.hands.z + 1, 'no room for the hands under the crystal');
