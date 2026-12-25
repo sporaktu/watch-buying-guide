@@ -13,6 +13,7 @@
 //   strap.js     the leather, its lining, stitches, holes and loops; buckle.js: the pin buckle on it, buckle-fold.js: the folding one.
 //   *-francaise.js, *-americaine.js   the same parts of the two curved Tanks, which have cases, crowns and dials of their own.
 //   finish.js    the metals: F is the set of the version's metal.
+import * as THREE from '../../vendor/three.module.js';
 import { inVersions } from '../../kit/versions.js';
 import { makeFinishes } from './finish.js';
 import { faceOf } from './faces.js';
@@ -37,11 +38,37 @@ const UNITS = {
     : [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', m.buckle === 'folding' ? () => import('./buckle-fold.js') : () => import('./buckle.js'), 'buildBuckle']]) },
 };
 
+/** The flat dial (watch3d/flat.js) cuts a watch to a circle as wide as its case at 9 o'clock. A Tank is longer than it is wide, so that circle
+ *  would cut through its numerals. This puts a mark at 9 as far out as the case's corners, which nobody sees (nothing is drawn of it), and takes
+ *  it away at the first tick: flat.js measures before that, and the stage, the wrist and the compare view never meet it. */
+function reaching(built) {
+  let far = 0;
+  const v = new THREE.Vector3();
+  built.group.updateMatrixWorld(true);
+  for (const unit of built.group.children) if (/^case:/.test(unit.name)) unit.traverse((o) => {
+    const p = o.isMesh && o.geometry.getAttribute('position');
+    if (p) for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); far = Math.max(far, Math.hypot(v.x, v.y)); }
+  });
+  if (!far) return built;
+  let mark = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-far, 0, 0, -far, 0, 0, -far, 0, 0], 3)), new THREE.MeshBasicMaterial({ visible: false }));
+  mark.name = 'reach';
+  built.group.add(mark);
+  const { tick } = built;
+  built.tick = (...now) => {
+    if (mark) { mark.removeFromParent(); mark.geometry.dispose(); mark.material.dispose(); mark = null; }
+    tick(...now);
+  };
+  return built;
+}
+
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
-export const tank = (size, models) => inVersions({
-  size, models, fixed: [], units: UNITS,
-  dress({ M }) {
-    const { sets, dispose } = makeFinishes(M);
-    return { metal: (m) => sets[m.metal], face: (m) => faceOf(m.dial), keep: Object.values(sets), dispose };
-  },
-});
+export const tank = (size, models) => {
+  const make = inVersions({
+    size, models, fixed: [], units: UNITS,
+    dress({ M }) {
+      const { sets, dispose } = makeFinishes(M);
+      return { metal: (m) => sets[m.metal], face: (m) => faceOf(m.dial), keep: Object.values(sets), dispose };
+    },
+  });
+  return async (how) => { const built = await make(how); return how.frozen ? reaching(built) : built; };
+};

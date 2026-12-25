@@ -42,7 +42,7 @@ export function checkClassic(d, over) {
   near(2 * d.outerX, over.across, 0.011, 'the width'); near(2 * d.endY, over.long, 0.011, 'the length'); near(d.glassTop - d.backZ, over.thick, 0.011, 'the thickness');
   up([d.trackInX, d.trackOutX, d.numX, d.openX, d.bezelX, d.innerX + 0.001, d.outerX - 1, d.outerX, d.crownX0, d.crownX1, d.crownX2, d.crownX3], 'across');
   up([d.trackInY, d.trackOutY, d.numY, d.openY, d.bezelY, d.bodyY, d.barY, d.endY], 'along');
-  up([d.backZ, d.backEdgeZ, 0, d.dialTop - d.dialT, d.dialTop, d.hourZ, d.minuteZ, d.pinTop, d.glassTop - d.glassT, d.bezelTop, d.glassTop], 'heights');
+  up([d.backZ, d.backEdgeZ, 0, d.dialTop - d.dialT, d.dialTop, d.hourZ, d.minuteZ, ...(d.secondsZ ? [d.secondsZ] : []), d.pinTop, d.glassTop - d.glassT, d.bezelTop, d.glassTop], 'heights');
   need(d.minuteZ - d.hourZ - d.handT >= 0.1, 'the minute hand touches the hour hand'); need(d.hourZ - d.dialTop >= 0.2, 'the hour hand touches the dial');
   need(d.glassTop - d.glassT - d.pinTop >= 0.2, 'the hands touch the crystal');
   need(d.minuteL < d.openX, 'the minute hand reaches the edge of the dial at 3'); need(d.hourL < d.minuteL, 'the hour hand is the longer one');

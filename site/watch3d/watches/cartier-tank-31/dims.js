@@ -15,7 +15,7 @@ const MUST = {
   barY: 18.1, barZ: 2.4, barR: 0.75,
   dialTop: 3.4, dialT: 0.4, trackInX: 5.15, trackInY: 7.2, trackOutX: 6.0, trackOutY: 8.0, numX: 9.85, numY: 12.05, numInX: 7.0, numInY: 9.0,
   dateY: -10.1, dateW: 1.9, dateH: 2.6, dateFrameW: 2.6, dateFrameH: 3.2,
-  hourL: 7.0, minuteL: 10.0, hourW: 1.1, minuteW: 0.9, hubR: 1.1, pinR: 0.3, hourZ: 3.8, minuteZ: 4.12, handT: 0.18, secondZ: 4.45, secondL: 10.0, secondTail: 2.9, pinTop: 4.75,
+  hourL: 7.0, minuteL: 10.0, hourW: 1.1, minuteW: 0.9, hubR: 1.1, pinR: 0.3, hourZ: 3.8, minuteZ: 4.12, handT: 0.18, secondsZ: 4.45, secondsL: 10.0, secondsTail: 2.9, pinTop: 4.75,
 };
 
 /** The bracelet [R] WSTA0053-4, solved from its screws (pins 7.19 to 7.22 apart, plates 4.41 to 4.46): 15 H links, as on the 25.5 mm one. */
