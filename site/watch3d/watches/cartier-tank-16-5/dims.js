@@ -11,7 +11,7 @@ const LOUIS = {
   shoulderZ: 3.3, brancardTop: 4.6, innerTopZ: 4.5, barTopZ: 4.3, barEdgeZ: 3.3, bezelTop: 4.6, glassEdge: 4.75, glassTop: 5.3, glassT: 0.9, backEdgeZ: -0.45, backZ: -0.9, backBevel: 0.7,   // [M] 6.2 over all; [R] side
   sideScrewY: 6.0, sideScrewZ: 1.5, sideScrewR: 0.6,
   backX: 7.55, backY: 8.5, backR: 0.8, backScrewX: 5.9, backScrewY: 7.55, backScrewR: 0.7,     // [R] WGTA0352-5
-  crownZ: 1.6, crownR: 1.85, crownBeads: 16, crownBead: 'round', crownX0: 8.6, crownX1: 9.15, crownX2: 9.95, crownX3: 11.45, coneR0: 1.5, coneR1: 1.18, stoneR: 1.1,
+  crownZ: 1.6, crownR: 1.95, crownBeads: 16, crownBead: 'round', crownX0: 8.54, crownX1: 9.24, crownX2: 10.14, crownX3: 11.42, footR: 1.68, coneR0: 1.74, coneR1: 1.6, stoneR: 1.12,     // [R] front: domed studs on a band (coneR0), a drum down to coneR1, then a slanted edge
   barY: 10.2, barZ: 1.7, barR: 0.7,
   dialTop: 2.7, dialT: 0.4, trackInX: 2.6, trackInY: 3.78, trackOutX: 2.67, trackOutY: 3.85, numX: 4.65, numY: 6.1, numInX: 3.2, numInY: 4.55,
   hourL: 2.95, minuteL: 4.2, hourW: 0.62, minuteW: 0.5, hubR: 0.72, pinR: 0.2, hourZ: 3.1, minuteZ: 3.4, handT: 0.18, pinTop: 3.7,

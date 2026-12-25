@@ -11,7 +11,7 @@ const MUST = {
   shoulderZ: 5.0, brancardTop: 6.15, innerTopZ: 6.0, barTopZ: 5.75, barEdgeZ: 4.6, bezelTop: 5.85, glassTop: 6.4, glassT: 1.0, backEdgeZ: -0.65, backZ: -1.97,   // [M] 8.37 over all; [R] side
   sideScrewY: 10.9, sideScrewZ: 2.4, sideScrewR: 0.7,
   back: 'bevel', backX: 14.0, backY: 16.9, backR: 0.9, backBevel: 3.35, backScrewR: 0.7, backScrews: [[12.9, 9.0], [6.7, 15.75]],     // [R] side; WSTA0053-5 flattened
-  crownZ: 1.8, crownR: 2.65, crownBeads: 16, crownBead: 'round', crownX0: 16.25, crownX1: 17.05, crownX2: 17.9, crownX3: 19.9, coneR0: 2.2, coneR1: 1.7, stoneR: 1.45,   // [R] front: round balls on a flaring collar
+  crownZ: 1.8, crownR: 2.75, crownBeads: 16, crownBead: 'round', crownX0: 16.2, crownX1: 17.18, crownX2: 18.0, crownX3: 19.95, footR: 1.84, coneR0: 2.41, coneR1: 1.74, stoneR: 1.49,   // [R] front, and the macro WSTA0141-3 at 68.8 px a mm: domed studs on a band (coneR0), a back cone from footR, a hollow flare down to coneR1
   barY: 18.1, barZ: 2.4, barR: 0.75,
   dialTop: 3.4, dialT: 0.4, trackInX: 5.15, trackInY: 7.2, trackOutX: 6.0, trackOutY: 8.0, numX: 9.85, numY: 12.05, numInX: 7.0, numInY: 9.0,
   dateY: -10.1, dateW: 1.9, dateH: 2.6, dateFrameW: 2.6, dateFrameH: 3.2,
