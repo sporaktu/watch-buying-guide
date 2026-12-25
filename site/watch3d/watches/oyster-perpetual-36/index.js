@@ -7,7 +7,7 @@ import { oysterPerpetual } from '../../families/oyster-perpetual/build.js';
 
 export const about = {
   id: 'oyster-perpetual-36',
-  label: '3D model of a simple watch in steel, or in steel and gold, with baton markers and a three-link steel bracelet. The caption below names the version. Drag to rotate.',
+  label: '3D model of a simple watch in steel, or in steel with a yellow gold bezel and crown, with baton markers and a three-link steel bracelet. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Rolex Oyster Perpetual 36, ref. 126000.',
   options: { axes, models },

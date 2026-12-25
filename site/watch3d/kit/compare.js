@@ -5,6 +5,7 @@
 // The address (the page writes it; docs/watch3d-compare-view.md has the whole table):
 //   ?compare=<watch>,<watch>...   a watch is its id, or id~choice: the reference or the strap it wears, when not its first
 //   &mode=overlay  &turn=free  &view=<name>  &align=middle  &bracelets=off  &night=1
+import { loadingDial, painted } from '../../js/loading-dial.js';
 import { makeList } from '../../js/watch-list.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { fullName, makePicker } from './picker.js';
@@ -175,8 +176,8 @@ export async function openCompare(page) {
     const head = () => ({ title: el('b'), what: el('span', 'cmp-what'), cost: el('span', 'cmp-price'), size: el('span', 'cmp-size'), wear: el('span', 'cmp-wear') });
     const t = head(), r = head();
     const turnOne = button('cmp-lb', 'Turn slowly', () => { touch(seat); turn(!seat.turning); }, icon(PLAY, SOLID), 'Turn');
-    const ring = el('div', 'cmp-ring'), wait = el('p', 'cmp-wait', 'Waiting'), bar = el('div', 'cmp-mm', el('span'));
-    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), t.wear, turnOne, dropT), ring, wait, bar);
+    const ring = el('div', 'cmp-ring'), bar = el('div', 'cmp-mm', el('span'));
+    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), t.wear, turnOne, dropT), ring, bar), dial = loadingDial(tile);
     tile.tabIndex = 0; tile.setAttribute('role', 'group');
     const eye = button('cmp-eye', 'Show', () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
     const style = choice('How it’s drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
@@ -186,7 +187,7 @@ export async function openCompare(page) {
     const dot = el('i', 'cmp-dot');
     const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.cost, r.size)),
       el('div', 'cmp-ctl', eye, r.wear, dropR), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
-    return { tile, row, t, r, turnOne, drops: [dropT, dropR], ring, wait, bar, eye, style, range, pct, dot, picker: null };
+    return { tile, row, t, r, turnOne, drops: [dropT, dropR], ring, dial, bar, eye, style, range, pct, dot, picker: null };
   }
   /** Names the seat's watch, also when it has become another size of its family. */
   function called(seat) {
@@ -222,14 +223,16 @@ export async function openCompare(page) {
   /** Another model or strap for a watch: its label follows at once, before the new parts are built. */
   function change(seat, worn) {
     seat.want = worn; told(seat);
-    return bench.change(seat, worn).finally(() => { if (seat.want === worn) { seat.want = null; if (ui.has(seat)) told(seat); } });
+    const p = ui.get(seat);
+    if (seat.group) p.dial.start('Changing the watch', { small: true });
+    return painted().then(() => (closed || !ui.has(seat) ? false : bench.change(seat, worn))).finally(() => { if (seat.want === worn && seat.group) p.dial.stop(); if (seat.want === worn) { seat.want = null; if (ui.has(seat)) told(seat); } });
   }
   /** The watch has been built, or wears something else: its label says what. */
   function dressed(seat) {
     const p = ui.get(seat);
     if (!p) return;
     wears(seat, p);
-    p.wait.hidden = p.ring.hidden = true;
+    p.dial.stop(); p.ring.hidden = true;
     p.tile.classList.add('up');
   }
   function addWatch(id, choiceAsked) {
@@ -243,12 +246,13 @@ export async function openCompare(page) {
     p.dot.style.background = seat.tint; p.dot.title = TINT_NAMES[TINTS.indexOf(seat.tint)];
     ui.set(seat, p); called(seat);
     tiles.append(p.tile); legend.append(p.row);
+    p.dial.start('Waiting', { still: true });
     cost(seat);
     openList(false);
     layout(); sync(); refocus(add);
     say(`Loading the ${page.nameOf(id)}`);
     // After the frame that shows the empty tile: a build can hold the page up for a second.
-    const ready = new Promise(r => setTimeout(r, 60)).then(() => { p.wait.textContent = 'Loading the watch'; return bench.build(seat); });
+    const ready = new Promise(r => setTimeout(r, 60)).then(() => bench.build(seat));
     ready.then((ok) => {
       if (!ok || closed) return;
       dressed(seat); sync();
@@ -264,7 +268,7 @@ export async function openCompare(page) {
     if (!p) return;
     if (openPicker && openPicker.seat === seat) openOptions(null);
     if (held === seat) { held = null; down.clear(); }
-    p.tile.remove(); p.row.remove(); p.picker?.el.remove();
+    p.dial.stop(); p.tile.remove(); p.row.remove(); p.picker?.el.remove();
     ui.delete(seat);
     layout(); sync();
   }
@@ -277,7 +281,7 @@ export async function openCompare(page) {
   function sizing(seat) {
     const p = ui.get(seat);
     if (!p) return;
-    p.wait.hidden = p.ring.hidden = false; p.tile.classList.remove('up');
+    p.dial.start('Waiting', { still: true }); p.ring.hidden = false; p.tile.classList.remove('up');
     wears(seat, p); sync();
   }
   function openOptions(seat) {
@@ -354,6 +358,7 @@ export async function openCompare(page) {
       if (!p || !k) continue;
       const mm = [20, 10, 5, 2, 1].find(m => m * k < 130) || 1;
       p.bar.style.width = `${(mm * k).toFixed(1)}px`; p.bar.firstChild.textContent = `${mm} mm`;
+      if (!p.ring.hidden) p.tile.style.setProperty('--ring', `${(SIZES[s.id]?.diameter || 40) * k}px`);
       if (!p.ring.hidden) p.ring.style.width = p.ring.style.height = `${(SIZES[s.id]?.diameter || 40) * k}px`;
     }
     const zooms = bench.seats.map(s => s.pose.zoom), apart = Math.max(...zooms) / Math.min(...zooms) > 1.005;
@@ -490,6 +495,8 @@ export async function openCompare(page) {
     bench = await makeBench(canvas, {
       classic: page.classic, glare: page.glare, night: ask.night, time: page.time, date: page.date, reducedMotion: page.reducedMotion,
       families: page.families, onSizing: sizing,
+      onBuild: (seat) => { const p = ui.get(seat); if (p) p.dial.start('Loading the watch', { small: bench.mode === 'overlay' && bench.seats.some((x) => x.group) }); return painted(); },   // small over the watches already there
+      onStep: (seat, ...step) => { const p = ui.get(seat); if (p) p.dial.at(...step); },
       onError: (seat, err) => { console.error('A watch stopped: its code threw.', err); gone(seat); note(`The ${page.nameOf(seat.id)} stopped.`); },
       onLost: () => { stepDown(pickQuality().id); note('The device shut down the 3D graphics, most likely because it ran out of memory (W4). Close the comparison and open it again.'); },
       onFrame: measures,

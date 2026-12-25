@@ -63,7 +63,7 @@ await run(async () => {
     const kind = (id, k) => ev(`(() => { ${show(id)} s.querySelector('.lab-mode [data-k=${J(String(k))}]').click(); return true; })()`);
     // Presses are ignored while a movement plays, so wait until the dial has stood still for a moment.
     const rest = async (id) => { for (let was = null, n = 0, i = 0; i < 100 && n < 4; i++) { const now = await ev(`${sec(id)}.querySelector('.lab-plate').innerHTML`); n = now === was ? n + 1 : 0; was = now; await sleep(80); } };
-    const loaded = () => ev(`performance.getEntriesByType('resource').map(r => (/js\\/lab\\/([a-z]+)\\.js/.exec(r.name) || [])[1]).filter(Boolean)`);
+    const loaded = () => ev(`performance.getEntriesByType('resource').map(r => { const m = /(?:js\\/lab\\/([a-z]+)\\.js|js\\/c\\/([a-z]+)-[A-Z0-9]+\\.js)/.exec(r.name); return m && (m[1] || m[2]); }).filter(Boolean)`);
     // A real press and drag, by touch on the phone.
     const pointer = async (from, to, steps = 12) => {
       const at = (i) => [from[0] + (to[0] - from[0]) * i / steps, from[1] + (to[1] - from[1]) * i / steps];
