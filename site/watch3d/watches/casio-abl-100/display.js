@@ -46,7 +46,7 @@ export async function buildDisplay({ F, look, frozen = false, report, module = m
   report.warnings.push(...checkSegments(screens()).map(f => `display: ${f}`), ...checkModule().map(f => `display: ${f}`));
 
   // the reflector, a little under the window's walls all round
-  const pane = tris([[roundPoly(windowLine(0.5), 0.3, 5)]]);
+  const pane = tris([[roundPoly(windowLine(0.9), 0.3, 5)]]);
   const ground = mesh(flat(...pane, D.groundZ), F[`${kind}Ground`], 'display ground');
   ground.receiveShadow = true;
   const inks = mesh(flat(...tris(PRINTED.figures), D.lcdZ + 0.01), F[`${kind}Print`], 'display print');

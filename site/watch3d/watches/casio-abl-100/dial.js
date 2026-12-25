@@ -122,7 +122,8 @@ export function plateShape(crown = 0) {
   return g;
 }
 export const easeShape = () => strips([{ line: hole(EASE), z: D.plateZ, lean: 0.35 }, { line: hole(0), z: D.plateZ - EASE, lean: 1.2 }]);
-export const wallShape = () => strips([[D.plateZ - EASE, 1], [D.plateZ - 0.5, 0.6], [D.groundZ - 0.05, 0.35]].map(([z, t]) => ({ line: hole(0), z, lean: Math.PI / 2, t })), (r) => Array(3).fill([1, 0.6, 0.35][r]));
+// The walls stand on the liquid crystal, so its reflector runs on under them; down to the reflector they cut it short of the level lines from the side.
+export const wallShape = () => strips([[D.plateZ - EASE, 1], [D.plateZ - 0.5, 0.6], [D.lcdZ + 0.03, 0.35]].map(([z, t]) => ({ line: hole(0), z, lean: Math.PI / 2, t })), (r) => Array(3).fill([1, 0.6, 0.35][r]));
 /** The shade on what lies below: only from the upper left, as in both of Casio's pictures, and fading inwards. */
 export const shadeShape = () => {
   const steps = [0, 0.12, 0.25, 0.4, 0.58, 0.78, 1];
