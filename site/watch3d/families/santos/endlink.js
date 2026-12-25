@@ -23,8 +23,8 @@ export default function (size) {
     return { k: -1, o, heading: HEAD, at: [py - P * c, pz - P * s] };
   }
 
-  /** The plate on its underside, level with the lugs, and the dark filler behind; into the bags, which this turns to the watch's own axes. */
-  function under(B, q, mirror) {
+  /** The plate on its underside, level with the lugs, and the dark filler behind; into the bags, which this turns to the watch's own axes. strap: leather fills the gap beside the lugs itself. */
+  function under(B, q, mirror, strap = false) {
     const all = Object.values(B), X = D.bandW / 2 - 0.02, nx = S.pocketX, { y0, y: yc, barX, barR, hookX, hookR } = PLATE;
     const top = q.at[1] + q.o.P * Math.sin(q.heading), py = q.at[0] + q.o.P * Math.cos(q.heading), y1 = py - 0.35 * k;
     // level with the lugs' underside, sloping as that does at the bar
@@ -56,7 +56,7 @@ export default function (size) {
     const box = (x0, x1, a0, a1, c0, c1) => { for (const [i, u, v] of [[0, 1, 2], [1, 0, 2], [2, 0, 1]]) for (const s of [0, 1]) { const lo = [x0, a0, c0], hi = [x1, a1, c1], n = [0, 0, 0]; n[i] = s ? 1 : -1; B.dark.face([[lo[u], lo[v]], [hi[u], lo[v]], [hi[u], hi[v]], [lo[u], hi[v]]], (p, w) => { const t = []; t[i] = s ? hi[i] : lo[i]; t[u] = p; t[v] = w; return t; }, n); } };
     const LX = D.lugX + 0.04, corner = q.o.runs.find((r2) => r2.name === 'hollow').pts[0], zc = q.at[1] + corner[1] * Math.cos(q.heading);
     box(-LX, LX, bezelY - 0.22, bezelY + 0.12, z0 + 0.4, zc - 0.25);
-    for (const s of [1, -1]) for (let y = bezelY; y < py - 0.3; y += 0.5) box(Math.min(s * LX, s * (X - 0.2)), Math.max(s * LX, s * (X - 0.2)), y, y + 0.5, top + (py - y) * Math.tan(-HEAD) - 0.3, top + (py - y) * Math.tan(-HEAD) + 0.7);
+    if (!strap) for (const s of [1, -1]) for (let y = bezelY; y < py - 0.3; y += 0.5) box(Math.min(s * LX, s * (X - 0.2)), Math.max(s * LX, s * (X - 0.2)), y, y + 0.5, top + (py - y) * Math.tan(-HEAD) - 0.3, top + (py - y) * Math.tan(-HEAD) + 0.7);
   }
   return { lay, under };
 }

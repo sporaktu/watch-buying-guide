@@ -20,7 +20,7 @@ const FIGURES = {
 
 export default function (size) {
   const { D } = size, { S } = size.part(makeLine), cut = D.slotY + 0.05, foot = 1.75;
-  const dress = Object.fromEntries(Object.entries(STRAPS).map(([k, v]) => [k, { ...v, lining: '#ab9377', under: '#c3b295' }]));
+  const dress = Object.fromEntries(Object.entries(STRAPS).map(([k, v]) => [k, { ...v, lining: '#8d7a65', under: '#a99a82' }]));
 
   function ends({ M, metals }) {
     const steel = metals.steel, W = works(S.base, ['gray', 'steel', 'dark']), u0 = -1.55, u1 = 1.15, w = D.lugX - 0.3, top = -S.faces(0).under + 0.3;

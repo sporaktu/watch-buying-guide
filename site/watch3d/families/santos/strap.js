@@ -55,7 +55,7 @@ export function strapOf(size, K, { straps, ends, cut, foot }) {
       const p0 = cutAt(top(cutAt(S.faces(0).top))), half = (p) => H.half(p) - (rubber && p < last ? 0.18 * Math.exp(-((((((p - rows0) % PITCH) + PITCH) % PITCH) / 0.5) ** 2)) : 0);
       /** The point at p, h off the line; its frame. The first 3 mm are sheared, to end upright at the case. */
       const at = (p, x, h) => { let q; if (p < 3) { const e = cutAt(h), f = (p - p0) / (3 - p0); q = line(e + (3 - e) * f); } else q = line(p); return [x, q.P[0] + q.N[0] * h, q.P[1] + q.N[1] * h]; };
-      const pad = (p) => mix(K.pad[0], K.pad[1], smooth((p - 6) / 40)) * (1 - near(p)) * (rubber ? 0.5 : 1), fall = (p, x) => { const w = S.width(Math.min(p, S.uP)) / 2; return pad(p) * Math.min(1, Math.abs(x) / w) ** 4; };
+      const pad = (p) => mix(0.12, 1, smooth((p + 0.5) / 5)) * mix(K.pad[0], K.pad[1], smooth((p - 6) / 40)) * (1 - near(p)) * (rubber ? 0.5 : 1), fall = (p, x) => { const w = S.width(Math.min(p, S.uP)) / 2; return pad(p) * Math.min(1, Math.abs(x) / w) ** 4; };
       const high = (side, p, x) => (side > 0 ? top(p) - fall(p, x) : -under(p)), normals = new Map();
       const normal = (side, p, x) => {
         const key = side * (p + 1000); let k = normals.get(key);
@@ -176,9 +176,9 @@ export function strapOf(size, K, { straps, ends, cut, foot }) {
     // ---- the loops: the first is sewn into the short half, the second slides on it
     const PLAIN = S.uP + 5;
     o.loops.forEach((back, nth) => {
-      const A = HALF.short, u = S.uP - back - o.loopW / 2, q = S.base(u), s = 2 * S.half - u, w = o.loopW / 2, hx = A.half(u) + 0.3, R = 1.0, low = -A.under(u) - 0.05, hi = S.lift(s) + S.faces(s).top + 0.08, path = [], skin = into('strap loops, hide'), rim = into('strap loops, edge');
+      const A = HALF.short, u = S.uP - back - o.loopW / 2, q = S.base(u), s = 2 * S.half - u, w = o.loopW / 2, hx = A.half(u) + 0.3, R = 1.7, low = -A.under(u) - 0.05, hi = S.lift(s) + S.faces(s).top + 0.08, path = [], skin = into('strap loops, hide'), rim = into('strap loops, edge');
       const corner = (cx, cy, a0) => { for (const a of range(a0, a0 + 90, 7)) { const c = Math.cos(a * Math.PI / 180), d = Math.sin(a * Math.PI / 180); path.push([cx + R * c, cy + R * d, c, d]); } };
-      path.push([0, low, 0, -1]); corner(hx - R, low + R, 270); corner(hx - R, hi - R, 0); path.push([hx / 2, hi + 0.12, 0, 1], [0, hi + 0.16, 0, 1], [-hx / 2, hi + 0.12, 0, 1]); corner(R - hx, hi - R, 90); corner(R - hx, low + R, 180); path.push([0, low, 0, -1]);
+      path.push([0, low, 0, -1]); corner(hx - R, low + R, 270); corner(hx - R, hi - R, 0); for (const x of range(hx - R, R - hx, 10).slice(1, -1)) { const t = x / (hx - R), n = unit([0.5 * t, 1]); path.push([x, hi + 0.25 * (1 - t * t), ...n]); } corner(R - hx, hi - R, 90); corner(R - hx, low + R, 180); path.push([0, low, 0, -1]);
       const run = [0]; path.forEach((p, i) => { if (i) run.push(run[i - 1] + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1])); });
       // [R] WSSA0046-06: a raised band in the middle, a bead along each side
       const thick = (a) => { const d = Math.abs(a); return 0.95 + 0.42 * (1 - smooth((d - 1.55) / 0.35)) + 0.3 * Math.exp(-(((d - w + 0.62) / 0.42) ** 2)); }, less = (p) => (p[3] < -0.5 ? 0.62 : 1);
@@ -203,8 +203,8 @@ export default function (size) {
   /** The steel piece in the end of each half, the same as under the bracelet: the plate with its hooks and the slot for the QuickSwitch bar (endlink.js). */
   const ends = ({ metal, M }) => {
     const B = { satin: bag(), polished: bag(), dark: bag() }, q = end.lay(band.line());
-    for (const mirror of [1, -1]) { for (const b of Object.values(B)) b.at(0, 0, 0, { mirror }); end.under(B, q, mirror); }
+    for (const mirror of [1, -1]) { for (const b of Object.values(B)) b.at(0, 0, 0, { mirror }); end.under(B, q, mirror, true); }
     return [['strap ends', B.satin, metal.satinAO], ['strap end edges', B.polished, metal.polishedAO], ['strap end gaps', B.dark, M.dark]].filter(([, b]) => b.count).map(([name, b, m]) => { const o = new THREE.Mesh(b.geometry(name !== 'strap end gaps'), m); o.name = name; o.castShadow = o.receiveShadow = true; return o; });
   };
-  return strapOf(size, SANTOS, { straps: { ...STRAPS, rubber: { kind: 'rubber', color: '#1b1b1c', edge: '#161617', stitch: '#1b1b1c' } }, ends, cut: D.bezel.at(-1)[1] + 0.05, foot: 2.35 });
+  return strapOf(size, SANTOS, { straps: { ...STRAPS, rubber: { kind: 'rubber', color: '#2c2c2d', edge: '#242425', stitch: '#2c2c2d' } }, ends, cut: D.bezel.at(-1)[1] + 0.05, foot: 2.35 });
 }

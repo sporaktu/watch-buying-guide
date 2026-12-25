@@ -43,14 +43,14 @@ const TILES = {
   },
   /** Calfskin: dark pores in short rows along the strap on a paler ground. */
   calf(r) {
-    const a = noise(r, 74, 110), b = noise(r, 128, 128), c = noise(r, 40, 60), cloud = noise(r, 7, 6), h = new Float32Array(N * N), t = new Float32Array(N * N);
-    for (let i = 0; i < h.length; i++) { const pore = soft((a[i] * 0.8 + b[i] * 0.45 - 0.22) / 0.4); h[i] = -0.011 * pore + 0.004 * c[i]; t[i] = 0.3 * cloud[i] + 0.22 * c[i] - 0.85 * pore + 0.2; }
+    const a = noise(r, 92, 128), b = noise(r, 200, 236), c = noise(r, 150, 70), cloud = noise(r, 7, 6), h = new Float32Array(N * N), t = new Float32Array(N * N);
+    for (let i = 0; i < h.length; i++) { const pore = soft((a[i] * 0.6 + b[i] * 0.7 - 0.16) / 0.5); h[i] = -0.007 * pore + 0.003 * c[i]; t[i] = 0.22 * cloud[i] + 0.35 * c[i] - 0.8 * pore + 0.2; }
     return tileOf(h, t);
   },
   /** Rubber molded with a pebble grain. */
   rubber(r) {
-    const a = noise(r, 64, 64), b = noise(r, 110, 110), h = new Float32Array(N * N), t = new Float32Array(N * N);
-    for (let i = 0; i < h.length; i++) { h[i] = 0.018 * soft((a[i] + 0.5 * b[i] + 0.5) / 0.9); t[i] = 0.25 * b[i]; }
+    const a = noise(r, 96, 96), b = noise(r, 190, 190), h = new Float32Array(N * N), t = new Float32Array(N * N);
+    for (let i = 0; i < h.length; i++) { h[i] = 0.011 * soft((a[i] + 0.6 * b[i] + 0.6) / 1.2); t[i] = 0.25 * b[i]; }
     return tileOf(h, t);
   },
   /** The cord: two strands laid round each other. u along it in turns, v once round. */
@@ -80,7 +80,7 @@ function scales(first, p1, seed) {
  * furrows, holes: [half, p, x, direction].
  */
 function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, plainFrom) {
-  const kx = W / len, ky = H / (4 * half), down = new Float32Array(W * H), shade = new Float32Array(W * H), pale = new Float32Array(W * H), r = rng(1978), f1 = noise(r, 16, 46), f2 = noise(r, 40, 110);
+  const kx = W / len, ky = H / (4 * half), down = new Float32Array(W * H), shade = new Float32Array(W * H), pale = new Float32Array(W * H), r = rng(1978), f1 = noise(r, 46, 13), f2 = noise(r, 100, 34), slow = noise(r, 5, 21);      // f1, f2: strands lying across the strap
   const rowOf = (name) => (name === 'short' ? 0.25 : 0.75) * H, fold = (x, y) => ((y & (N - 1)) * N + (x & (N - 1)));
   const put = (i, d, s, p) => { if (d > down[i]) down[i] = d; if (s > shade[i]) shade[i] = s; if (p > pale[i]) pale[i] = p; };
   if (creases) for (const name of ['short', 'long']) {
@@ -91,17 +91,17 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
         const x = (j - mid) / ky, at = wave(b, x), wide = 0.5 * b.wide * (0.78 + 0.22 * Math.sin(0.7 * x + 3 * b.h));
         for (let i = Math.max(0, Math.ceil((at - 4.5 - p0) * kx)); i < Math.min(W, (at + 4.5 - p0) * kx); i++) {
           if (p0 + i / kx > end) break;
-          const q = fold(i, j), rag = 0.14 * f1[q] + 0.07 * f2[q], d = Math.abs(p0 + i / kx - at) + rag, inside = soft((wide - d) / 0.35), far = Math.max(0, d - wide), folds = Math.max(0, 1 - Math.abs(f1[q] + 0.35 * f2[q]) / 0.32), lip = Math.exp(-(((d - wide) / 0.12) ** 2));
-          put(j * W + i, deep * (0.42 * Math.exp(-far / 1.5) * soft((4.5 - d) / 2) + 0.14 * Math.exp(-far / 0.4) + 0.08 * inside * (folds - 0.4)), 0.24 * inside * (1 - folds) + 0.26 * Math.exp(-far / 1.4) * (1 - inside) * soft((4.5 - d) / 2), clamp(inside * (0.45 + 0.35 * folds) + 0.5 * lip * soft(f1[q] + 0.9)));
+          const q = fold(i, j), rag = 0.22 * slow[q] + 0.05 * f1[q], d = Math.abs(p0 + i / kx - at) + rag, inside = soft((wide - d) / 0.35), far = Math.max(0, d - wide), folds = Math.max(0, 1 - Math.abs(f1[q] + 0.35 * f2[q]) / 0.3), lip = Math.exp(-(((d - wide) / 0.07) ** 2));
+          put(j * W + i, deep * (0.42 * Math.exp(-far / 1.5) * soft((4.5 - d) / 2) + 0.14 * Math.exp(-far / 0.4) + 0.05 * inside * (folds - 0.4)), 0.14 * inside * (1 - folds) + 0.26 * Math.exp(-far / 1.4) * (1 - inside) * soft((4.5 - d) / 2), clamp(inside * (0.22 + 0.78 * folds) + 0.7 * lip * soft(slow[q] + 0.8)));
         }
       }
       if (n) for (const [x0, slant] of b.splits) {
         const a = wave(before, x0), z = Math.min(end, wave(b, x0)), half0 = (a + z) / 2;
         for (let i = Math.max(0, Math.ceil((a - p0) * kx)); i < Math.min(W, (z - p0) * kx); i++) {
-          const p = p0 + i / kx, open = 0.55 * Math.max(0, 1 - Math.min(p - a, z - p) / 1.6) ** 2, at = x0 + slant * (p - half0) + 0.16 * Math.sin(0.62 * p + x0);      // a split opens in a fork where it meets a crease
+          const p = p0 + i / kx, open = 0.9 * Math.max(0, 1 - Math.min(p - a, z - p) / 1.5) ** 2, at = x0 + slant * (p - half0) + 0.16 * Math.sin(0.62 * p + x0);      // a split opens in a fork where it meets a crease
           for (let j = Math.ceil(mid + Math.max(-half, at - 3) * ky); j < mid + Math.min(half, at + 3) * ky; j++) {
-            const q = fold(i, j), d = Math.max(0, Math.abs((j - mid) / ky - at) - open);
-            put(j * W + i, deep * (0.15 * Math.exp(-d / 1.1) * soft((3 - d) / 2) + 0.07 * Math.exp(-d / 0.35) + 0.07 * Math.exp(-((d / 0.13) ** 2))), 0.16 * Math.exp(-d / 1.1) * soft((3 - d) / 2) + 0.4 * Math.exp(-((d / 0.06) ** 2)) * soft(0.4 + f2[q]), 0.9 * Math.exp(-(((d - 0.07) / 0.1) ** 2)) * (0.8 + 0.25 * f1[q]));
+            const q = fold(i, j), e = Math.abs((j - mid) / ky - at), d = Math.max(0, e - open), rim = Math.abs(e - open) + 0.03 * f1[q];
+            put(j * W + i, deep * (0.15 * Math.exp(-d / 1.1) * soft((3 - d) / 2) + 0.07 * Math.exp(-d / 0.35) + 0.07 * Math.exp(-((d / 0.13) ** 2))), 0.16 * Math.exp(-d / 1.1) * soft((3 - d) / 2), 0.95 * Math.exp(-((rim / 0.085) ** 2)) * (0.85 + 0.25 * slow[q]));
           }
         }
       }
@@ -128,8 +128,8 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
 
 /** How a skin is finished: gloss, how much of its creases is pressed in and how far their pale tone shows, and the light it scatters. */
 const KINDS = {
-  gator: { tile: 'gator', rough: 0.46, coat: 0.45, coatRough: 0.24, deep: 1, crease: 0.55, tone: 0.5, press: 1 },
-  gloss: { tile: 'gator', rough: 0.42, coat: 0.85, coatRough: 0.15, deep: 1, crease: 0.6, tone: 0.5, press: 1 },
+  gator: { tile: 'gator', rough: 0.46, coat: 0.45, coatRough: 0.24, deep: 1, crease: 0.8, tone: 0.5, press: 1 },
+  gloss: { tile: 'gator', rough: 0.42, coat: 0.85, coatRough: 0.15, deep: 1, crease: 0.85, tone: 0.5, press: 1 },
   nubuck: { tile: 'calf', rough: 0.86, coat: 0, coatRough: 0.5, deep: 0.6, crease: 0.25, tone: 0.35, press: 0.7 },
   calf: { tile: 'calf', rough: 0.62, coat: 0.12, coatRough: 0.4, deep: 0, crease: 0, tone: 0.9, press: 1 },
   rubber: { tile: 'rubber', rough: 0.55, coat: 0, coatRough: 0.5, deep: 0, crease: 0, tone: 0.2, press: 1.5 },
@@ -169,7 +169,8 @@ export function makeLeather({ M, renderer, look, box, marks, creases, plainFrom 
   };
   const physical = (c, o) => new THREE.MeshPhysicalMaterial({ color: c, metalness: 0, ...o });
   const tile = tex(TILES[K.tile](r), true), plan = tex(planOf(place, K.deep ? creases : null, K.deep, marks.furrows, marks.holes, plainFrom), false), cord = tex(TILES.cord(), true), calf = K.tile === 'calf' ? tile : tex(TILES.calf(r), true);
-  const crease = look.crease ? color(look.crease) : base.clone().lerp(color('#cfc6bd'), 0.28), deepTone = base.clone().multiplyScalar(0.62);
+  const hsl = base.getHSL({}, THREE.SRGBColorSpace), crease = look.crease ? color(look.crease) : new THREE.Color().setHSL(hsl.h, hsl.s * 0.85, hsl.l + 0.13 + 0.1 * hsl.l, THREE.SRGBColorSpace),      // [R] the same dye, paler
+     deepTone = base.clone().multiplyScalar(0.62);
   const PLAN = `float low = step( ${(ROW / 2).toFixed(1)}, vMm.y ); vec2 at = vec2( ( vMm.x - uBox.x ) / uBox.y, 0.25 + 0.5 * low + ( vMm.y - low * ${ROW.toFixed(1)} ) / ( 4.0 * uBox.z ) );`;
   const hide = skin(`hide ${look.kind}`, physical(base, { roughness: K.rough, specularIntensity: K.rough > 0.8 ? 0.35 : 0.8, clearcoat: K.coat, clearcoatRoughness: K.coatRough }), { uTile: { value: tile }, uPlan: { value: plan }, uCrease: { value: crease }, uDeep: { value: deepTone } }, `
     ${PLAN} vec4 fine = texture2D( uTile, vMm / ${TILE.toFixed(1)} ), big = texture2D( uPlan, at );
