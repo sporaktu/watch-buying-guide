@@ -8,7 +8,7 @@
 //   dark      gaps and floors nobody lights
 import { makeTitanium } from '../../kit/materials.js';
 
-const CASE_FLOOR = 0.09;    // [E] as the kit's other all-polished watches: at 0.05 the sides read black in the display case
+const CASE_FLOOR = 0.13;    // [E] as the kit's other all-polished watches: at 0.05 the sides read black in the display case
 
 /** Polished steel in the watch's own room. The display case is dark between its lamps, and a flat mirror that meets none drew black:
  *  there it keeps a grey floor. The case turns every reflection down to an eighth, so the shader knows it by that and adds nothing by day. */

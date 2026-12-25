@@ -14,7 +14,7 @@ export function sewing(rows, { wide = 0.29, high = 0.17 } = {}) {
   for (const row of rows) for (let j = 0; j < row.n; j++) {
     const base = k, odd = 0.93 + 0.14 * ((Math.sin((j + 1) * 12.9898 + row.seed) * 43758.5453) % 1 + 1) % 1;       // no two alike
     for (let a = 0; a < RINGS + 2; a++) {
-      const t = a / (RINGS + 1), e = Math.max(0.03, Math.sin(Math.PI * (0.06 + 0.88 * t))), u = 0.05 + 0.9 * t, fat = e ** 0.45 * odd, up = -0.3 + 0.32 * e ** 0.6;
+      const t = a / (RINGS + 1), e = Math.max(0.03, Math.sin(Math.PI * (0.06 + 0.88 * t))), u = 0.01 + 0.98 * t, fat = e ** 0.36 * odd, up = -0.17 + 0.19 * e ** 0.6;
       for (let b = 0; b < ROUND; b++, k++) {
         const w = TAU * b / ROUND, p = row.seat(j, u, row.slant * (1 - 2 * t) + Math.cos(w) * wide * fat, up + Math.sin(w) * high * fat);
         P[k * 3] = p[0]; P[k * 3 + 1] = p[1]; P[k * 3 + 2] = p[2]; U[k * 2] = t; U[k * 2 + 1] = b / ROUND * 2;

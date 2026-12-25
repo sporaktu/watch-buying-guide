@@ -22,10 +22,10 @@ import { bend, clamp, ease, fromCorners, line, loft, mirrored, mix, quarter, rou
 //    y      c           e           w            f            g             u             o     top
 const LUG = [
   [10.3,  9.70, 0.44, 8.45, 4.55, 8.05, 2.60, 8.80, 1.30, 10.60, 1.60, 10.75, 2.36, 3.95, null],
-  [10.9,  9.69, 0.44, 8.40, 4.20, 7.95, 2.45, 8.70, 1.12, 10.72, 1.30, 10.90, 2.12, 3.78, 5.48],
-  [11.5,  9.68, 0.44, 8.34, 3.90, 7.88, 2.30, 8.56, 1.00, 10.80, 1.12, 10.95, 1.74, 3.56, 5.27],
-  [12.0,  9.64, 0.44, 8.20, 3.68, 7.73, 2.20, 8.40, 0.92, 10.82, 1.03, 10.92, 1.56, 3.38, 5.08],
-  [12.5,  9.57, 0.44, 7.92, 3.52, 7.42, 2.10, 8.12, 0.83, 10.62, 0.93, 10.70, 1.50, 3.21, 4.89],
+  [10.9,  9.69, 0.44, 8.40, 4.02, 7.95, 2.45, 8.70, 1.12, 10.72, 1.30, 10.90, 2.12, 3.78, 5.48],
+  [11.5,  9.68, 0.44, 8.34, 3.80, 7.88, 2.30, 8.56, 1.00, 10.80, 1.12, 10.95, 1.74, 3.56, 5.27],
+  [12.0,  9.64, 0.44, 8.20, 3.64, 7.73, 2.20, 8.40, 0.92, 10.82, 1.03, 10.92, 1.56, 3.38, 5.08],
+  [12.5,  9.57, 0.44, 7.92, 3.51, 7.42, 2.10, 8.12, 0.83, 10.62, 0.93, 10.70, 1.50, 3.21, 4.89],
   [13.0,  9.47, 0.44, 7.52, 3.40, 7.12, 2.00, 7.82, 0.72, 10.28, 0.81, 10.36, 1.46, 3.05, 4.71],
   [13.6,  9.23, 0.46, 7.30, 3.24, 7.05, 1.90, 7.63, 0.59, 9.80, 0.68, 9.90, 1.42, 2.90, 4.51],
   [14.2,  8.83, 0.50, 7.27, 3.10, 7.05, 1.80, 7.60, 0.47, 9.22, 0.56, 9.34, 1.36, 2.76, 4.29],
@@ -65,9 +65,9 @@ const BAR_R = 0.65;      // [E] the bar that holds the strap
 // it falls, how its middle comes up out of the body's roll and then leans, its back's height and how far out the back reaches
 const STUB = { flat: 0.78, fall: 0.46, z0: 4.32, lean: 0.16, rise: 0.62, run: 0.3, start: 10.8, back: 1.25, backY: 12.93, arc: 0.49, root: 10.55 };
 
-// NOT IN DIMS. The crown [R] front picture 040244 and back-5: its radius, the ribs all round, how deep they are, where they end, the
+// NOT IN DIMS. The crown [R] front picture 040244 and back-5: the ribs all round, how deep they are, where they end, the
 // domed disc and how far it swells (parts of the radius or the length); the H: half length and half width, stroke, serif, slab, bar
-const CROWN = { r: 1.43, count: 34, depth: 0.085, ribs: 0.62, disc: 0.62, dome: 0.21, h: [0.35, 0.33, 0.11, 0.25, 0.075, 0.075] };
+const CROWN = { count: 36, depth: 0.1, ribs: 0.61, disc: 0.68, dome: 0.25, h: [0.41, 0.36, 0.12, 0.27, 0.09, 0.09] };
 
 export default (size) => {
   const { D, strap } = size, k = D.half / 11.5, kz = D.railTop[0][1] / 6.75, last = D.lug[D.lug.length - 1];
@@ -232,23 +232,24 @@ export default (size) => {
   }
 
   return {
-    buildCase({ metals }) {
+    buildCase({ metals, model }) {
+      const steel = metals.of(model);
       const group = new THREE.Group(); group.name = 'case';
       const add = (name, g, m) => { const o = new THREE.Mesh(g, m); o.name = name; group.add(o); return o; };
-      add('rails', buildRail(), metals.polishAO);
-      add('flank', buildFlank(), metals.polishAO);
-      add('body', buildBody(), metals.polishAO);
-      add('stubs', buildStubs(), metals.polishAO);
-      add('bars', buildBars(), metals.polishAO);
+      add('rails', buildRail(), steel.polishAO);
+      add('flank', buildFlank(), steel.polishAO);
+      add('body', buildBody(), steel.polishAO);
+      add('stubs', buildStubs(), steel.polishAO);
+      add('bars', buildBars(), steel.polishAO);
       return { group };
     },
-    buildCrown({ metals }) {
+    buildCrown({ metals, model }) {
       const group = new THREE.Group(); group.name = 'crown';
-      const R = own('CROWN_R', CROWN.r * k), L = D.crownX1 - D.crownX0, disc = CROWN.disc * R, sag = CROWN.dome * L, ball = (disc * disc + sag * sag) / (2 * sag);
+      const R = own('CROWN_R', D.crownR), L = D.crownX1 - D.crownX0, disc = CROWN.disc * R, sag = CROWN.dome * L, ball = (disc * disc + sag * sag) / (2 * sag);
       const dome = (r) => L - 0.03 * k - ball + Math.sqrt(Math.max(0, ball * ball - r * r)), s0 = CROWN.ribs * L, s1 = dome(disc), deep = CROWN.depth * R;
       // ribs: round backs, sharp valleys, running out on the smooth shoulder
       const rib = (r, z, phi) => { const f = ease(0, 0.10 * L, z) * (1 - ease(s0 - 0.07 * L, s0 + 0.03 * L, z)); return [r - deep * f * (1 - Math.abs(Math.cos(CROWN.count / 2 * phi))) ** 1.3, z]; };
-      const inShade = (r, z, phi) => mix(1, 0.35, ease(0.45, 1, 1 - Math.abs(Math.cos(CROWN.count / 2 * phi))) * (z > 0.05 * L && z < s0 ? 1 : 0));
+      const inShade = (r, z, phi) => mix(1, 0.15, ease(0.4, 1, 1 - Math.abs(Math.cos(CROWN.count / 2 * phi))) * (z > 0.05 * L && z < s0 ? 1 : 0));
       const shoulder = bend([R, s0], [R, s0 + 0.09 * L], [disc + 0.16 * R, s1 - 0.015 * L], [disc + 0.05 * R, s1], 10), g = 0.03 * R;
       const parts = [
         lathe([[[0, 0.02], [R * 0.86, 0], [R * 0.90, 0]]], { segs: 72, shade: () => 0.3 }),
@@ -276,7 +277,7 @@ export default (size) => {
       const all = merge([...parts.map((p) => (p.attributes.color ? p : shaded(p))), ...letter]);
       // local z runs out along +x, and the letter's x along -z of the watch
       all.rotateY(Math.PI / 2); all.translate(D.crownX0, 0, D.crownZ);
-      const mesh = new THREE.Mesh(all, metals.polishAO); mesh.name = 'crown'; group.add(mesh);
+      const mesh = new THREE.Mesh(all, metals.trim(model).polishAO); mesh.name = 'crown'; group.add(mesh);
       return { group };
     },
   };

@@ -45,14 +45,14 @@ function pores(N, n, r0, r1, deep, dark, h, tone, r, where) {
 const step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 const GRAINS = {
-  // fine and soft: little domes of a quarter of a millimetre that fade in and out, pores between them, faint creases across the strap
+  // fine, soft and even: little domes of a quarter of a millimetre, a pore here and there between them, and no wrinkle anywhere
   swift(N, h, tone, r) {
-    const a = clouds(N, 34, 34, r), b = clouds(N, 34, 34, r), soft = clouds(N, 8, 8, r), p = pebbles(N, 96, 112, 1, r, a, b, 1), wide = pebbles(N, 34, 46, 1, r, a, b, 0.9), hill = clouds(N, 6, 9, r), fine = clouds(N, 230, 230, r);
+    const a = clouds(N, 40, 40, r), b = clouds(N, 40, 40, r), soft = clouds(N, 11, 11, r), p = pebbles(N, 74, 82, 0.9, r, a, b, 0.55), q = clouds(N, 150, 160, r), hill = clouds(N, 6, 7, r);
     for (let k = 0; k < h.length; k++) {
-      const on = 0.3 + 0.7 * step(0.2, 0.8, soft[k]), f = Math.sqrt(step(0, 0.85, p[k])), c = step(0, 0.4, wide[k]);
-      h[k] = 0.0105 * on * f + 0.0035 * c + 0.0016 * fine[k] + 0.035 * hill[k]; tone[k] = 1 - 0.09 * on * (1 - f) - 0.03 * (1 - c) + 0.05 * (hill[k] - 0.5) + 0.03 * (a[k] - 0.5);
+      const on = 0.75 + 0.25 * soft[k], f = Math.sqrt(step(-0.1, 1, p[k])), g = step(0, 0.9, q[k]);
+      h[k] = 0.0125 * on * f + 0.0028 * g + 0.025 * hill[k]; tone[k] = 1 - 0.1 * on * (1 - f) - 0.03 * (1 - g) + 0.04 * (hill[k] - 0.5);
     }
-    pores(N, 4600, 1.0, 1.9, 0.012, 0.3, h, tone, r, soft);
+    pores(N, 5200, 0.9, 1.6, 0.008, 0.24, h, tone, r, null);
   },
   // smooth and waxed: next to no relief, pores in drifts, the dye darker in soft clouds and in the rubbed places
   barenia(N, h, tone, r) {
@@ -127,12 +127,15 @@ async function dress(THREE, look, M) {
   };
   const maps = (g, deep) => ({ map: tex(g.tone, g.N, true), normalMap: tex(g.relief, g.N, false), normalScale: new THREE.Vector2(deep, deep) });
   const colour = (hex, mean = 1) => new THREE.Color(hex).multiplyScalar(1 / mean);
-  const gloss = { swift: [0.56, 0.04, 0.42], barenia: [0.44, 0.16, 0.36], grained: [0.5, 0.12, 0.4], goat: [0.4, 0.2, 0.35], epsom: [0.52, 0.1, 0.4], alligator: [0.36, 0.3, 0.3], rubber: [0.72, 0, 0.5] }[kind];
+  const gloss = { swift: [0.5, 0, 0.42], barenia: [0.4, 0.05, 0.36], grained: [0.46, 0.05, 0.4], goat: [0.4, 0.1, 0.35], epsom: [0.48, 0.03, 0.4], alligator: [0.36, 0.3, 0.3], rubber: [0.72, 0, 0.5] }[kind];
   const deep = { swift: 1.1, barenia: 1, grained: 1.1, goat: 1.1, epsom: 1, alligator: 0.9, rubber: 1 }[kind];
-  const hide = new THREE.MeshPhysicalMaterial({ name: `leather, ${kind}`, color: colour(look.hex, outer.mean).multiplyScalar(LIT), ...maps(outer, deep), vertexColors: true, metalness: look.metal ? 0.75 : 0, roughness: gloss[0], specularIntensity: 0.45, clearcoat: gloss[1], clearcoatRoughness: gloss[2] });
-  const inside = new THREE.MeshStandardMaterial({ name: 'leather, lining', color: colour(look.lining ?? look.hex, inner.mean), ...maps(inner, 1), vertexColors: true, metalness: 0, roughness: 0.68 });
+  // Leather shines in its own colour: wax and dye lie over one another, and what a lamp sends back is a lighter orange on orange, not white.
+  // The renderer's white gloss on a bright dye turned it to salmon [R, beside the maker's front picture].
+  const shine = (hex, share) => { const c = new THREE.Color(hex), top = Math.max(c.r, c.g, c.b, 1e-3); return c.multiplyScalar(1 / top).lerp(new THREE.Color(1, 1, 1), 1 - share); };
+  const hide = new THREE.MeshPhysicalMaterial({ name: `leather, ${kind}`, color: colour(look.hex, outer.mean).multiplyScalar(LIT), ...maps(outer, deep), vertexColors: true, metalness: look.metal ? 0.75 : 0, roughness: gloss[0], specularIntensity: 0.42, specularColor: shine(look.hex, 0.85), clearcoat: gloss[1], clearcoatRoughness: gloss[2] });
+  const inside = new THREE.MeshPhysicalMaterial({ name: 'leather, lining', color: colour(look.lining ?? look.hex, inner.mean).multiplyScalar(LIT), ...maps(inner, 1), vertexColors: true, metalness: 0, roughness: 0.66, specularIntensity: 0.4, specularColor: shine(look.lining ?? look.hex, 0.3) });
   const edge = new THREE.MeshPhysicalMaterial({ name: 'leather, painted edge', color: colour(look.edge ?? look.hex), metalness: 0, roughness: 0.46, specularIntensity: 0.7, vertexColors: true });
-  const twist = twisted(), thread = new THREE.MeshStandardMaterial({ name: 'thread', color: colour(look.thread ?? look.hex, 0.86), map: tex(twist.tone, twist.N, true), normalMap: tex(twist.relief, twist.N, false), normalScale: new THREE.Vector2(0.9, 0.9), metalness: 0, roughness: 0.6 });
+  const twist = twisted(), thread = new THREE.MeshPhysicalMaterial({ name: 'thread', specularIntensity: 0.4, specularColor: shine(look.thread ?? look.hex, 0.8), color: colour(look.thread ?? look.hex, 0.86).multiplyScalar(LIT), map: tex(twist.tone, twist.N, true), normalMap: tex(twist.relief, twist.N, false), normalScale: new THREE.Vector2(0.9, 0.9), metalness: 0, roughness: 0.6 });
   const raw = new THREE.MeshStandardMaterial({ name: 'leather, cut', color: colour(look.edge ?? look.hex).lerp(colour(look.lining ?? look.hex), 0.35), metalness: 0, roughness: 0.85, vertexColors: true });
   return { hide, inside, edge, thread, raw, tile: { hide: TILE[kind][0], inside: TILE.lining[0] } };
 }

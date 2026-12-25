@@ -14,11 +14,11 @@ import { smooth } from './band.js';
 // [R]: 055548 side-6, back-5 and back-7, the Small on its single strap, with the cameras worked out from the case; "front": 040244 front.
 const PITCH = 2.45;          // NOT IN DIMS [R] from slit to slit: 2.35 on the lining, 2.1 to a step of the holes
 const ROW = 1.65;            // NOT IN DIMS [R] the stitches' middle from the edge: 1.6 on the lining, 1.75 on the front
-const SLANT = 0.24;          // NOT IN DIMS [R] a stitch starts this far to one side of the row and ends as far to the other
+const SLANT = 0.27;          // NOT IN DIMS [R] a stitch starts this far to one side of the row and ends as far to the other
 const LINE = 0.85;           // NOT IN DIMS [R] the line pressed in between the stitches and the edge
 const TURN = 2.8;            // NOT IN DIMS [R] the hide comes round the bar and ends here on the underside, mm from the bar; the lining and the first slit begin
 const FOLD = 1.22;           // NOT IN DIMS [R] front: the fold's outside round the bar: the strap ends at y 13.46 with the bar at 14.7
-const HOLE = [0.9, 0.8];     // NOT IN DIMS [R] back-5: half a hole along the strap and across
+export const HOLE = [0.77, 0.74];   // NOT IN DIMS [R] 044312 back-6 and side-4: half a hole along the strap and across: 1.5 with its dark rim
 const POINT = 2.85;          // NOT IN DIMS [R] front: the point begins this many half widths from its end
 const STAMP = [7.35, 3.45];  // NOT IN DIMS [R] back-7: the pressed square on the long piece's lining: its middle from the bar, its side
 const KNOB = [5, 0.5];       // NOT IN DIMS [R] the quick-release bar's knob: how far from the middle, its radius
@@ -87,12 +87,12 @@ export default (size) => {
     const band = path(model), look = leather(model), group = new THREE.Group(); group.name = 'strap';
     for (const f of band.failures) report.warnings.push(`strap: ${f}`);
     return skins(THREE, report, look, M).then((skin) => {
-      for (const p of [band.short, band.long]) piece(p, { band, look, skin, group, metals });
+      for (const p of [band.short, band.long]) piece(p, { band, look, skin, group, metals, model });
       return { group };
     });
   }
 
-  function piece(p, { band, look, skin, group, metals }) {
+  function piece(p, { band, look, skin, group, metals, model }) {
     const long = p.name === 'long', at = onPath(p), { way, L, th, R, bs, bw, foldAt, pw, pr, press, top, under, main, lap, inner } = sectionOf(size, band, p);
     const sewn = look.thread !== undefined;
     // ---- the outline seen from above, for the point: [s, half, outward (s, v), how far in the middle line is]
@@ -160,7 +160,7 @@ export default (size) => {
       if (out && r.phase !== null) h += padded(r.s, d, r.D);
       if (sewn && r.phase !== null) {
         const f = r.phase - Math.round(r.phase), on = r.phase > slits.n + 0.01 ? 0 : 1, e = d - row;
-        h -= on * (0.07 * bump(e, 0.33) + 0.15 * bump(f * pitch, 0.34) * bump(e, 0.26)); dark -= on * (0.2 * bump(e, 0.36) + 0.5 * bump(f * pitch, 0.33) * bump(e, 0.27));
+        h -= on * (0.075 * bump(e, 0.42) + 0.06 * bump(f * pitch, 0.24) * bump(e, 0.24)); dark -= on * (0.1 * bump(e, 0.42) + 0.2 * bump(f * pitch, 0.22) * bump(e, 0.24));
       }
       return [h, Math.max(0.12, dark)];
     };
@@ -216,10 +216,10 @@ export default (size) => {
     if (long) for (const [n, c] of band.holes.entries()) {
       const rims = [outer, lining].map((sh) => {
         // from the square cut in the net to a round of AROUND corners, and by smaller rounds to the hole's own rim
-        const cut = cutOut(sh, c - 1.25, c + 1.25, 1), base = plain(sh), soft = sh.out ? 0.16 : 0.08, seen = cut.ring.map((k) => { const [s, v] = cut.place(k); return Math.atan2(v / hole[1], (s - c) / hole[0]); });
+        const cut = cutOut(sh, c - 1.25, c + 1.25, 1), base = plain(sh), soft = sh.out ? 0.12 : 0.07, seen = cut.ring.map((k) => { const [s, v] = cut.place(k); return Math.atan2(v / hole[1], (s - c) / hole[0]); });
         const dip = (a, b) => base(a, b) - soft * 1.2 * Math.max(0, 1 - Math.max(0, Math.hypot((a - c) / hole[0], b / hole[1]) - 1) * hole[1] / 0.22) ** 2;
         let last = cut.ring, angle = seen;
-        for (const [grow, dark] of [[0.3, 0.97], [0.2, 0.92], [0.12, 0.84], [0.05, 0.7], [0, 0.45]]) {
+        for (const [grow, dark] of [[0.3, 1], [0.2, 0.98], [0.12, 0.95], [0.05, 0.84], [0, 0.5]]) {
           const way = Math.sign(turnOf(seen)), next = Array.from({ length: AROUND }, (_, i) => way * Math.PI * 2 * i / AROUND), ids = next.map((t) => corner(sh, c + (hole[0] + grow) * Math.cos(t), (hole[1] + grow) * Math.sin(t), dip, dark));
           zip(last, angle, ids, next, way, (x, y, z) => tri(sh, x, y, z)); last = ids; angle = next;
         }
@@ -246,6 +246,8 @@ export default (size) => {
       list.forEach(([lo, hi, side], i) => {
         const rim = (r, out) => { const [h] = lift(r, RIM, side, out), d = RIM; return [r.s - d * r.os + r.ns * h, side * (r.h - d * r.ov), r.w + r.nw * h + (r.os && out ? top(r.s - d * r.os) - r.w : 0)]; };
         const a = rim(lo, false), b = rim(hi, lo === undefined || true), thin = Math.min(1, Math.hypot(b[2] - a[2], b[0] - a[0]) / 0.5);
+        // where the folded leather is pared to nothing its two rims would cross: held a hair apart
+        const gap = (b[0] - a[0]) * hi.ns + (b[2] - a[2]) * hi.nw; if (i > nHead + nFlat && !long && gap < 0.03) for (const [c, k] of [[0, hi.ns], [2, hi.nw]]) { const mid = (a[c] + b[c]) / 2; a[c] = mid - 0.015 * k; b[c] = mid + 0.015 * k; }
         K.forEach((f, j) => { const g = (RIM + 0.05) * Math.sin(Math.PI * f) ** 0.6 * thin; P.set(at(a[0] + (b[0] - a[0]) * f + g * hi.os, a[1] + (b[1] - a[1]) * f + side * g * hi.ov, a[2] + (b[2] - a[2]) * f), (i * m + j) * 3); });
       });
       normals(P, N, n, m, false);
@@ -277,7 +279,7 @@ export default (size) => {
     const k = lathe([[[0, 1.05], [knob[1] * 0.55, 1.05]], [[knob[1] * 0.55, 1.05], [knob[1] * 0.98, 0.78]], [[knob[1] * 0.98, 0.78], [knob[1], 0.74], [knob[1], -0.5]]].map((r) => r.slice().reverse()), { segs: 28 });
     const b = at(bs, 0, bw), u = at(bs, 0, bw - 1), dir = new THREE.Vector3(0, u[1] - b[1], u[2] - b[2]).applyAxisAngle(new THREE.Vector3(1, 0, 0), way * 0.42).normalize();
     k.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)); k.translate(way * knob[0] + b[0], b[1] + dir.y * R, b[2] + dir.z * R);
-    add(k, metals.hand, `${id}, knob`);
+    add(k, (metals.trim ? metals.trim(model) : metals).hand, `${id}, knob`);
   }
 
   /** The square stamp pressed into the long piece's lining near the bar. [R] back-7: a P, in this year's straps. */
