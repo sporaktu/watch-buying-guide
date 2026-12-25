@@ -43,10 +43,9 @@ export function lifted(m, studio = 0.12, box = 0.1) {
       #ifdef USE_ENVMAP
       { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity );
         float front = clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0.0, 1.0 ), turn = mix( mix( 0.75, 1.5, smoothstep( 0.6, 0.98, front ) ), mix( 0.3, 2.6, smoothstep( 0.6, 1.0, front ) ), room );
-        float least = max( mix( ${f(box)}, ${f(studio)}, room ) * turn * lit, 1e-4 ), mine = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
+        float least = max( mix( ${f(box)}, ${f(studio)}, room ) * turn * lit, 1e-4 );
         float up = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
-        vec3 deep = pow( diffuseColor.rgb, vec3( 1.0 + 0.55 * clamp( 1.0 - up / mine, 0.0, 1.0 ) ) );
-        outgoingLight = mix( deep / max( dot( deep, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
+        outgoingLight = mix( diffuseColor.rgb / max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
         float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );
         outgoingLight += lit * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 ); }
       #endif

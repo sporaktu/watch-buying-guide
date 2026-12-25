@@ -121,5 +121,5 @@ middle, the Américaine's side pictures give 8.5 where the maker states 8.54.
 
 - A picture of the back of: the plain quartz Must; the quartz medium and small Louis Cartier; WGTA0061 and WGTA0062; the small and medium Française; the steel and
   rose gold large Américaine; the steel and rose gold small one. Their case numbers are not known here and are left off.
-- Beat rate (but for the skeleton), power reserve and the calibre of the quartz and solar movements: not on the pages.
+- Beat rate and power reserve (but for the skeleton: 28,800 beats an hour, about 50 hours), and the calibre of the quartz and solar movements: not on the pages.
 - Lug to lug apart from the height of the case, which is the same thing on a Tank.
