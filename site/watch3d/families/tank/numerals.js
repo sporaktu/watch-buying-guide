@@ -3,7 +3,8 @@
 // [R] Traced, not a font: every edge is a straight line fitted to the maker's macro pictures (82.4 and 93.6 px a mm) and, left of x -6.5,
 // to his front pictures (22.8 and 24.9), first flattened on the minute track; the points scatter 0.001 to 0.004 mm about their lines.
 //   large WSTA0106   solarLarge WSTA0138   small WSTA0107   solarSmall WSTA0137   louisLarge WGTA0343   louisSmall WGTA0358
-//   woundLarge WGTA0062   woundSmall WGTA0061 (60 to 80 px a mm): eight different prints, none a scaled copy of another.
+//   woundLarge WGTA0062   woundSmall WGTA0061   mustDate WSTA0053   louisXL WGTA0346   louisMini WGTA0336 (60 to 91 px a mm): eleven
+//   different prints, none a scaled copy of another.
 //
 // Every numeral stands between two lines, the inner one at its foot: the numerals over 12 and under 6 between two level lines, those at the
 // sides between two upright ones. Along a line a place is one number, u (x, or y at the sides).
@@ -16,6 +17,9 @@
 //            the thin stroke there, [x, y, x, y, width]
 //   track    the two frames' half sizes (outer x, y, inner x, y), the widths of frame, minute and hour marks. The marks point at the
 //            middle, one every 6 degrees; tall: the maker's camera stood a little low, so heights came out that much short, and with them the rays
+//   frame    where there is no minute track: one thin frame's half sizes and width
+//   auto     AUTOMATIC: the middle of each letter, base line, cap height, how wide the letters are, the pen
+//   date     the date's hole: its middle (x, y), the hole, the frame round it (across, along each), the figures' height and pen
 //   foot     how thick a serif is, where not 0.083
 //   name, swiss   [left, right, base line, cap height] and for swiss the stroke; slab: with little feet
 //   open     the dial's opening the print was made for (openX, openY)
@@ -220,13 +224,87 @@ export const SETS = {
     sign: { cap: 0.2, wide: 0.86, bolder: 0.01, from: [-6.771, 5.039], to: [-5.349, 2.951], at: [-0.01, 0.259, 0.542, 0.796, 1.838, 2.126, 2.521], stubs: [[-7, 5.46, -6.92, 5.26, 0.1], [-7, 5.4, -6.97, 5.25, 0.08], [-5.06, 2.5, -5.18, 2.69, 0.075]] },
     track: [4.532, 5.749, 3.927, 5.148, 0.044, 0.055, 0.432, 1.006], name: [-2.515, 2.585, 3.148, 0.566], swiss: [-1.885, 1.908, -8.852, 0.365, 0.065], foot: 0.075, open: [7.6, 9],
   },
+  mustDate: {
+    lines: { top: [8.989, 12.048], bot: [-9.008, -12.037], left: [-6.975, -9.868], right: [6.922, 9.861] },
+    strokes: {
+      XII: { on: 'top', thick: [[-0.412, 0.463, -1.928, -1.065], [0.789, 1.566, 0.803, 1.579], [1.988, 2.756, 2.001, 2.777]], thin: [[-1.873, 0.427, 0.095]] },
+      I: { on: 'top', thick: [[5.022, 5.907, 6.837, 7.723]], thin: [] },
+      II: { on: 'right', thick: [[3.702, 4.618, 5.384, 6.28], [5.077, 5.975, 6.765, 7.647]], thin: [] },
+      III: { on: 'right', thick: [[-1.626, -0.845, -1.63, -0.849], [-0.437, 0.341, -0.44, 0.336], [0.745, 1.53, 0.741, 1.527]], thin: [] },
+      IIII: { on: 'right', thick: [[-7.763, -6.888, -9.439, -8.571], [-6.451, -5.571, -8.129, -7.257], [-5.132, -4.239, -6.815, -5.928], [-3.814, -2.927, -5.497, -4.612]], thin: [] },
+      V: { on: 'bot', thick: [[4.278, 5.221, 7.242, 8.297]], thin: [[5.141, 5.394, 0.124]], V: true },
+      VII: { on: 'bot', thick: [[-6.466, -5.579, -8.196, -7.321], [-5.09, -4.208, -6.834, -5.953], [-3.604, -2.909, -3.675, -2.909]], thin: [[-2.95, -5.43, 0.11, 0, 0.39]], V: true },
+      VIII: { on: 'left', thick: [[-6.33, -5.441, -8.029, -7.149], [-5.01, -4.12, -6.71, -5.832], [-3.694, -2.796, -5.404, -4.514], [-7.823, -6.95, -10.831, -9.756]], thin: [[-7.817, -8.412, 0.099]], V: true },
+      IX: { on: 'left', thick: [[-1.677, -0.9, -1.691, -0.923], [0.959, 1.834, -0.592, 0.293]], thin: [[-0.517, 1.751, 0.08]] },
+      X: { on: 'left', thick: [[5.567, 6.351, 5.307, 6.062]], thin: [[3.675, 7.928, 0.111]] },
+      XI: { on: 'top', thick: [[-5.64, -4.532, -8.741, -7.655], [-4.123, -3.229, -5.893, -4.997]], thin: [[-7.044, -6.205, 0.096]] },
+    },
+    serifs: {
+      top: [[[-7.34, -6.804], [-5.968, -2.981], [-2.138, -1.572], [-0.657, 3.006], [4.774, 6.133]], [[-9.057, -7.323], [-6.468, -4.734], [-2.188, -0.825], [0.105, 3.02], [6.548, 7.97]]],
+      right: [[[-8.033, -2.663], [-1.919, 1.851], [3.459, 6.211]], [[-9.709, -4.335], [-1.92, 1.85], [5.147, 7.904]]],
+      bot: [[[-6.719, -3.933]], [[-8.465, -5.493], [-3.915, -2.665], [5.134, 5.654], [6.843, 8.572]]],
+      left: [[[-6.595, -2.553], [-1.898, -0.211], [0.69, 2.086], [3.383, 4.071], [5.328, 6.579]], [[-11.117, -9.399], [-8.636, -4.245], [-1.922, 0.527], [1.459, 1.97], [5.089, 6.289], [7.546, 8.227]]],
+    },
+    sign: { cap: 0.268, wide: 0.86, bolder: 0, from: [-5.196, -11.874], to: [-4.001, -10.446], at: [-0.015, 0.314, 0.678, 1.016, 1.271, 1.529, 1.863] },
+    track: [5.965, 7.995, 5.18, 7.208, 0.079, 0.093, 0.52, 1.002], name: [-3.695, 3.785, 4.394, 0.829], swiss: [-2.43, 2.4, -12.955, 0.422, 0.075], auto: { at: [-2.775, -2.025, -1.317, -0.602, 0.292, 1.11, 1.74, 2.22, 2.8], base: -5.378, cap: 0.514, wide: 1.058, pen: 0.111 }, foot: 0.085, open: [11.1, 13.7], date: [0.02, -10.17, 2.04, 2.77, 2.64, 3.33, 1.55, 0.125],
+  },
+  louisXL: {
+    lines: { top: [8.2, 10.864], bot: [-8.17, -10.83], left: [-6.548, -9.126], right: [6.527, 9.112] },
+    strokes: {
+      XII: { on: 'top', thick: [[-0.66, 0.012, -2.011, -1.34], [0.32, 0.927, 0.324, 0.923], [1.319, 1.923, 1.319, 1.926]], thin: [[-2.014, -0.008, 0.082]] },
+      I: { on: 'top', thick: [[4.47, 5.17, 6.02, 6.717]], thin: [] },
+      II: { on: 'right', thick: [[2.962, 3.64, 4.431, 5.118], [4.099, 4.792, 5.577, 6.264]], thin: [] },
+      III: { on: 'right', thick: [[-1.272, -0.671, -1.264, -0.669], [-0.282, 0.315, -0.271, 0.322], [0.701, 1.302, 0.715, 1.31]], thin: [] },
+      IIII: { on: 'right', thick: [[-6.989, -6.303, -8.428, -7.741], [-5.839, -5.161, -7.302, -6.604], [-4.701, -4.017, -6.151, -5.463], [-3.558, -2.875, -5.011, -4.321]], thin: [] },
+      V: { on: 'bot', thick: [[3.671, 4.419, 6.228, 7.085]], thin: [[4.396, 4.609, 0.08]], V: true },
+      VI: { on: 'bot', thick: [[-1.303, -0.7, -1.304, -0.701], [0.026, 0.602, 0.951, 1.601]], thin: [[0.595, -0.372, 0.086]], V: true },
+      VII: { on: 'bot', thick: [[-6.071, -5.381, -7.624, -6.937], [-4.935, -4.232, -6.484, -5.789], [-3.793, -3.244, -3.854, -3.248]], thin: [[-3.26, -5.39, 0.09, 0, 0.387]], V: true },
+      VIII: { on: 'left', thick: [[-5.662, -4.978, -7.125, -6.478], [-4.524, -3.857, -5.982, -5.319], [-3.392, -2.701, -4.843, -4.167], [-6.96, -6.315, -9.558, -8.693]], thin: [[-6.971, -7.497, 0.074]], V: true },
+      IX: { on: 'left', thick: [[-1.383, -0.781, -1.36, -0.797], [0.878, 1.555, -0.428, 0.223]], thin: [[-0.463, 1.53, 0.069]] },
+      X: { on: 'left', thick: [[4.49, 5.105, 4.304, 4.883]], thin: [[2.823, 6.573, 0.088]] },
+      XI: { on: 'top', thick: [[-5.325, -4.447, -8.048, -7.194], [-4.076, -3.379, -5.625, -4.934]], thin: [[-6.603, -5.856, 0.081]] },
+    },
+    serifs: {
+      top: [[[-6.864, -6.391], [-5.659, -3.116], [-2.223, -1.738], [-0.927, 2.168], [4.226, 5.412]], [[-8.359, -6.834], [-6.086, -4.655], [-2.266, -1.082], [-0.277, 2.16], [5.759, 6.982]]],
+      right: [[[-7.267, -2.638], [-1.515, 1.547], [2.675, 5.024]], [[-8.712, -4.036], [-1.45, 1.553], [4.136, 6.535]]],
+      bot: [[[-6.369, -3.954], [-1.549, -0.47]], [[-7.86, -5.482], [-4.091, -3.004], [-1.557, -0.148], [0.708, 1.86], [4.404, 4.827], [5.902, 7.411]]],
+      left: [[[-5.932, -2.41], [-1.604, -0.189], [0.618, 1.819], [2.604, 3.202], [4.259, 5.342]], [[-9.835, -8.37], [-7.706, -3.872], [-1.439, 0.44], [1.418, 1.65], [4.084, 5.086], [6.199, 6.818]]],
+    },
+    sign: { cap: 0.24, wide: 0.86, bolder: 0.03, from: [-5.217, -10.723], to: [-4.199, -9.494], at: [0.022, 0.279, 0.587, 0.854, 1.058, 1.263, 1.55] },
+    track: [5.553, 7.212, 4.887, 6.555, 0.056, 0.094, 0.458, 1.01], name: [-3.116, 3.106, 4.005, 0.677], swiss: [-1.833, 2.06, -11.865, 0.34, 0.071], auto: { at: [-2.17, -1.595, -1.007, -0.465, 0.205, 0.882, 1.365, 1.738, 2.153], base: -4.665, cap: 0.433, wide: 1.036, pen: 0.063 }, foot: 0.062, open: [10, 12.5],
+  },
+  louisMini: {
+    lines: { top: [4.411, 5.799], bot: [-4.468, -5.792], left: [-3.217, -4.595], right: [3.205, 4.575] },
+    strokes: {
+      XII: { on: 'top', thick: [[-0.311, 0.138, -1.077, -0.619], [0.237, 0.623, 0.237, 0.627], [0.793, 1.184, 0.787, 1.181]], thin: [[-1.033, 0.071, 0.103]] },
+      I: { on: 'top', thick: [[2.433, 2.883, 3.182, 3.633]], thin: [] },
+      II: { on: 'right', thick: [[1.39, 1.845, 2.162, 2.611], [2.039, 2.483, 2.803, 3.261]], thin: [] },
+      III: { on: 'right', thick: [[-0.757, -0.376, -0.775, -0.385], [-0.207, 0.171, -0.221, 0.173], [0.345, 0.727, 0.328, 0.727]], thin: [] },
+      IIII: { on: 'right', thick: [[-3.559, -3.111, -4.35, -3.887], [-2.917, -2.475, -3.705, -3.246], [-2.277, -1.832, -3.062, -2.615], [-1.641, -1.194, -2.426, -1.975]], thin: [] },
+      V: { on: 'bot', thick: [[2.113, 2.542, 3.268, 3.819]], thin: [[2.526, 2.643, 0.103]], V: true },
+      VI: { on: 'bot', thick: [[-0.724, -0.291, -0.729, -0.295], [0.036, 0.428, 0.556, 0.989]], thin: [[0.424, -0.139, 0.112]], V: true },
+      VII: { on: 'bot', thick: [[-3.266, -2.818, -4.019, -3.567], [-2.628, -2.178, -3.382, -2.932], [-1.921, -1.531, -2.055, -1.652]], thin: [[-1.54, -2.765, 0.101]], V: true },
+      VIII: { on: 'left', thick: [[-2.938, -2.482, -3.724, -3.266], [-2.296, -1.848, -3.077, -2.629], [-1.657, -1.2, -2.442, -1.991], [-3.614, -3.078, -5.015, -4.437]], thin: [[-3.611, -3.833, 0.106]], V: true },
+      IX: { on: 'left', thick: [[-0.765, -0.374, -0.774, -0.37], [0.475, 0.929, -0.288, 0.162]], thin: [[-0.211, 0.885, 0.106]] },
+      X: { on: 'left', thick: [[2.354, 2.757, 2.252, 2.637]], thin: [] },
+      XI: { on: 'top', thick: [[-2.863, -2.282, -4.319, -3.736], [-2.156, -1.701, -2.967, -2.502]], thin: [[-3.485, -3.133, 0.104]] },
+    },
+    serifs: {
+      top: [[[-3.667, -3.281], [-3.04, -1.576], [-1.208, -0.788], [-0.484, 1.335], [2.312, 3.05]], [[-4.403, -3.553], [-3.341, -2.349], [-1.214, -0.475], [-0.134, 1.273], [3.045, 3.759]]],
+      right: [[[-3.7, -1.053], [-0.918, 0.877], [1.258, 2.652]], [[-4.478, -1.824], [-0.91, 0.878], [2.01, 3.395]]],
+      bot: [[[-3.406, -2.04], [-0.874, -0.152]], [[-4.126, -2.519], [-2.199, -1.493], [-0.874, 0.08], [0.398, 1.125], [2.44, 2.842], [3.095, 3.927]]],
+      left: [[[-3.089, -1.074], [-0.919, 0.031], [0.314, 1.076], [1.38, 1.839], [2.2, 2.908]], [[-5.125, -4.27], [-4.057, -1.813], [-0.922, 0.324], [0.643, 1.062], [2.11, 2.754], [3.29, 3.719]]],
+    },
+    sign: { cap: 0.15, wide: 0.86, bolder: 0, from: [-4.372, 3.14], to: [-3.389, 1.817], at: [0.007, 0.174, 0.359, 1.214, 1.347, 1.488, 1.647], stubs: [[-4.595, 3.43, -4.47, 3.265, 0.12], [-3.217, 1.6, -3.32, 1.737, 0.12]] },
+    frame: [2.657, 3.884, 0.04], name: [-2.191, 2.214, 2.49, 0.486], swiss: [-1.13, 1.28, -6.265, 0.212, 0.045], foot: 0.08, open: [5.2, 6.75],
+  },
 };
 /** The black lacquer dial's two lines, [R] WSTA0108-2 (72 px a mm). */
 export const PLAIN = { open: [9.1, 10.75], name: [-3.16, 3.1, 4.28, 0.7], swiss: [-2, 1.97, -10.65, 0.3, 0.05], slab: true };
 /** The same two lines on the guilloché rays, [R] WGTA0211-2. */
 export const RAYS = { open: [9.1, 10.75], name: [-3.08, 3.17, 4.267, 0.715], swiss: [-1.83, 2.04, -10.41, 0.329, 0.05], slab: true };
 
-const SETS_OF = { must: [SETS.large, SETS.small], solar: [SETS.solarLarge, SETS.solarSmall], louis: [SETS.louisLarge, SETS.louisSmall], wound: [SETS.woundLarge, SETS.woundSmall], plain: [PLAIN], rays: [RAYS] };
+const SETS_OF = { must: [SETS.large, SETS.small], solar: [SETS.solarLarge, SETS.solarSmall], louis: [SETS.louisLarge, SETS.louisSmall, SETS.louisMini], wound: [SETS.woundLarge, SETS.woundSmall], date: [SETS.mustDate], stamped: [SETS.louisXL], plain: [PLAIN], rays: [RAYS] };
 /** The print `kind` for a dial with this opening, and how much it is stretched across and along: not at all on the watch it was traced from. */
 export function printFor(D, kind) {
   if (!SETS_OF[kind]) throw new Error(`no print ${kind}`);
@@ -297,6 +375,13 @@ export function numerals(set) {
   return all;
 }
 
+/** The one thin frame of a dial without minute marks. */
+export function frame(set) {
+  const [ox, oy, w] = set.frame, f = w / 2, out = [];
+  for (const s of [-1, 1]) out.push(bar([-ox - f, s * oy], [ox + f, s * oy], w), bar([s * ox, -oy - f], [s * ox, oy + f], w));
+  return out.map((p) => (area(p) < 0 ? p.reverse() : p));
+}
+
 /** The minute track as polygons: two thin frames, 48 short lines and 12 thick blocks between them, each along its own ray from the middle. */
 export function track(set) {
   const [ox, oy, ix, iy, frame, minute, hour, tall] = set.track, out = [], turn = (p) => (area(p) < 0 ? p.reverse() : p), f = frame / 2;
@@ -361,6 +446,33 @@ export function drawSwiss(x, set) {
   for (const [ch, at] of LINE) { put(x, SWISS[ch], at); if (set.slab && SLAB[ch]) put(x, SLAB[ch], at); }
   x.restore(); x.stroke();        // the pen is round again: only the path was stretched
 }
+// AUTOMATIC: the same pen, the letters round their own middle, hundredths of the height, base line at 0
+const AUTO = {
+  A: 'M-58 0L-8 100L8 100L58 0M-40 27L40 27', U: 'M-48 100L-48 34C-48 10 -32 0 0 0C32 0 48 10 48 34L48 100', T: 'M-58 100L58 100M0 100L0 0',
+  O: 'M0 100C-40 100 -56 84 -56 50C-56 16 -40 0 0 0C40 0 56 16 56 50C56 84 40 100 0 100Z', M: 'M-60 0L-56 100L0 22L56 100L60 0', I: 'M0 0L0 100',
+  C: 'M52 80C42 94 28 100 4 100C-36 100 -54 82 -54 50C-54 18 -36 0 4 0C28 0 42 6 52 20',
+};
+/** AUTOMATIC over 6. */
+export function drawAuto(x, set) {
+  const { at, base, cap, wide, pen } = set.auto, ky = (cap - pen) / 100;
+  x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = pen; x.beginPath();
+  [...'AUTOMATIC'].forEach((ch, i) => { x.save(); x.translate(at[i], base + pen / 2); x.scale(ky * wide, ky); put(x, AUTO[ch]); x.restore(); });
+  x.stroke();
+}
+// The date's figures: the middle of the pen's line, 67 wide and 100 high. [R] 9 from WSTA0053-3; the others drawn to match it [E]
+const FIGURES = [
+  'M33 100C10 100 0 88 0 68L0 32C0 12 10 0 33 0C57 0 67 12 67 32L67 68C67 88 57 100 33 100Z', 'M14 82L38 100L38 0', 'M1 78C3 93 14 100 33 100C54 100 66 91 66 74C66 60 58 52 40 40C16 25 0 16 0 0L67 0',
+  'M2 80C5 94 16 100 33 100C53 100 64 91 64 76C64 61 54 53 36 53L26 53M36 53C56 53 67 43 67 27C67 9 54 0 33 0C13 0 2 7 0 22', 'M50 0L50 100L0 28L67 28', 'M62 100L9 100L4 54C12 62 21 65 34 65C56 65 67 53 67 33C67 12 54 0 33 0C14 0 3 7 0 21',
+  'M67 79C64 94 53 100 34 100C12 100 0 90 0 70L0 34C0 50 15 56 34 56C57 56 67 48 67 27C67 8 55 0 34 0C12 0 0 8 0 25L0 38', 'M0 100L67 100L24 0',
+  'M33 100C14 100 4 91 4 77C4 62 15 54 33 54C52 54 63 62 63 77C63 91 53 100 33 100ZM33 54C12 54 0 44 0 27C0 9 12 0 33 0C55 0 67 9 67 27C67 44 55 54 33 54Z', 'M0 21C3 6 14 0 33 0C55 0 67 10 67 30L67 66C67 50 52 44 33 44C10 44 0 52 0 73C0 92 12 100 33 100C55 100 67 92 67 75L67 62',
+];
+/** A day of the month round the middle of its hole; two figures stand closer and narrower. */
+export function drawDate(x, day, high, pen, wide = 1) {
+  const t = [...String(day)], k = (high - pen) / 100, w = (t.length > 1 ? 0.68 : 1) * wide, step = 67 * k * w + 2.3 * pen;
+  x.lineCap = 'butt'; x.lineJoin = 'round'; x.lineWidth = pen; x.beginPath();
+  t.forEach((n, i) => { x.save(); x.translate((i - (t.length - 1) / 2) * step, -50 * k); x.scale(k * w, k); x.translate(-33.5, 0); put(x, FIGURES[n]); x.restore(); });
+  x.stroke();
+}
 /** The hidden signature. */
 export function drawSign(x, set) {
   const { cap, wide, bolder, from, to, at } = set.sign, angle = Math.atan2(to[1] - from[1], to[0] - from[0]), k = cap / NAME_CAP;
@@ -371,6 +483,6 @@ export function drawSign(x, set) {
 /** The whole print of a dial in the canvas's current colour: fillStyle and strokeStyle the same, millimetres, y up. */
 export function drawPrint(x, { set, scale }) {
   x.save(); x.scale(...scale);
-  if (set.strokes) { fillAll(x, [...Object.values(numerals(set)).flat(), ...track(set)]); drawSign(x, set); }
-  drawName(x, set); drawSwiss(x, set); x.restore();
+  if (set.strokes) { fillAll(x, [...Object.values(numerals(set)).flat(), ...(set.frame ? frame(set) : track(set))]); drawSign(x, set); }
+  drawName(x, set); drawSwiss(x, set); if (set.auto) drawAuto(x, set); x.restore();
 }

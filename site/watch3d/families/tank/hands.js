@@ -10,10 +10,18 @@ const DEG = Math.PI / 180, f = (v) => v.toFixed(4);
 // NOT IN DIMS: the hands' own shape. [R] WSTA0106-4 and WSTA0138-4 (82.4 px a mm), WSTA0107-3 and WSTA0137-4 (93.6), each hand turned
 // upright: root: how wide 1 mm from the middle; wide: at the shoulder; point: from the shoulder to the tip; hub, disc: the radii of the hour
 // hand's hub and of the minute hand's. D.hourW and D.minuteW (0.95 and 0.78, 0.86 and 0.62) are wider than any of the pictures show.
+// date: WSTA0053-3 (67.9 px a mm), stamped: WGTA0346-3 (59.6), mini: WGTA0336-4 (90.8). open: D.openX, by which the shape is chosen. long: the
+// hands' reach where D's is off (7.0 and 10.0, 5.4 and 8.4, 2.95 and 4.2). second: the seconds hand's bar [at the hub, at the end], its counterweight likewise, that one's corners, its hub; line: only for that line's watches
 const SHAPE = {
-  large: { hour: { root: 0.47, wide: 0.69, point: 0.69 }, minute: { root: 0.43, wide: 0.64, point: 0.77 }, hub: 1.01, disc: 0.79 },
-  open: { hour: { root: 0.48, wide: 0.79, point: 0.95 }, minute: { root: 0.45, wide: 0.71, point: 1.15 }, hub: 1.1, disc: 0.82 },      // the skeleton's [R] WHTA0040-3 (60.6 px a mm)
-  small: { hour: { root: 0.38, wide: 0.6, point: 0.6 }, minute: { root: 0.25, wide: 0.49, point: 0.5 }, hub: 0.93, disc: 0.75 },
+  date: { open: 11.1, hour: { root: 0.47, wide: 0.72, point: 0.75, long: 7.1 }, minute: { root: 0.43, wide: 0.67, point: 0.62, long: 10.1 }, hub: 1.28, disc: 0.97, pin: 0.32,
+    second: { bar: [0.28, 0.19], tail: [0.33, 0.39], corner: 0.07, hub: 0.606 } },
+  stamped: { open: 10, hour: { root: 0.42, wide: 0.75, point: 0.77, long: 5.53 }, minute: { root: 0.18, wide: 0.49, point: 0.5, long: 8.48 }, hub: 1.02, disc: 0.76, pin: 0.34 },
+  mini: { open: 5.2, hour: { root: 0.34, wide: 0.59, point: 0.62, long: 3.06 }, minute: { root: 0.23, wide: 0.46, point: 0.48, long: 4.14 }, hub: 0.91, disc: 0.77, pin: 0.277 },
+  large: { open: 9.1, hour: { root: 0.47, wide: 0.69, point: 0.69 }, minute: { root: 0.43, wide: 0.64, point: 0.77 }, hub: 1.01, disc: 0.79 },
+  small: { open: 7.6, hour: { root: 0.38, wide: 0.6, point: 0.6 }, minute: { root: 0.25, wide: 0.49, point: 0.5 }, hub: 0.93, disc: 0.75 },
+  francaise: { line: 'francaise', open: 10.35, hour: { root: 0.44, wide: 0.69, point: 0.75 }, minute: { root: 0.38, wide: 0.64, point: 0.75 }, hub: 1, disc: 0.77,      // WSTA0067-6 (63.5 px a mm)
+    second: { bar: [0.12, 0.12], tail: [0.13, 0.45], corner: 0.02, hub: 0.55 } },
+  skeleton: { hour: { root: 0.48, wide: 0.79, point: 0.95 }, minute: { root: 0.45, wide: 0.71, point: 1.15 }, hub: 1.1, disc: 0.82 },      // the skeleton's [R] WHTA0040-3 (60.6 px a mm)
 };
 const DOME = 0.085;        // how far a blade falls from its ridge to its edge [E] from the light across it: bright, blue and navy side by side
 const EDGE = 0.022;        // the soft edge between dome and side wall [R] a hairline of light in WSTA0138-4
@@ -25,6 +33,13 @@ const FLARE = 0.09;        // the hour blade widens where it runs into its hub [
 const BLUES = [[0, [10, 24, 50]], [0.2, [14, 42, 78]], [0.7, [20, 66, 114]], [1.4, [12, 90, 144]], [2.6, [42, 152, 198]], [5, [120, 196, 222]]];
 
 const GOLD = 0xead09a;      // [R] WGTA0211-2: the flat hub (206,182,133), the blades (232,218,173) to (172,141,94)
+
+/** The shape of a watch's hands: of those read off its own line, else of the Must's and the Louis Cartier's, the one with the nearest dial. */
+function shapeOf(D, line) {
+  if (D.window) return SHAPE.skeleton;
+  const all = Object.values(SHAPE).filter((s) => s.open), own = all.filter((s) => s.line === line && Math.abs(s.open - D.openX) < 0.8);
+  return (own.length ? own : all.filter((s) => !s.line)).reduce((a, b) => (Math.abs(b.open - D.openX) < Math.abs(a.open - D.openX) ? b : a));
+}
 
 /** Steel that shows its own oxide: the room's light picks the place on the scale from navy to bright blue, so it is never black nor grey. */
 function blued() {
@@ -64,12 +79,13 @@ function sheet(rows, out) {
   }
 }
 
-/** A sword from y = start to y = long, its ridge at z = top, its underside at z = foot. */
-function blade({ long, root, wide, point, start, foot, top, flare = 0 }) {
-  const out = { p: [], n: [] }, S = long - point, body = (y) => (root + (wide - root) * (y - 1) / (S - 1)) / 2, W = 0.012, N = 14;
+/** A sword from y = start to y = long, its ridge at z = top, its underside at z = foot; round: no point but an end with corners of that radius. */
+function blade({ long, root, wide, point, start, foot, top, flare = 0, round = 0, dome = DOME }) {
+  if (round) point = round;
+  const DOME = dome, out = { p: [], n: [] }, S = long - point, body = (y) => (root + (wide - root) * (y - 1) / (S - 1)) / 2, W = 0.012, N = 14;
   const swell = (y) => { const d = y - start; return flare && d < flare ? flare - Math.sqrt(Math.max(flare * flare - (flare - d) ** 2, 0)) : 0; };
-  const side = [(y) => body(y) + swell(y), (y) => W + (body(S) - W) * (long - y) / point];
-  const parts = [[...(flare ? [0, 0.08, 0.25, 0.5, 0.75, 1].map((t) => start + flare * t) : [start]), ...[1, 2, 3, 4].map((t) => start + flare + (S - start - flare) * t / 4)], [0, 0.25, 0.5, 0.75, 1].map((t) => S + point * t)];
+  const side = [(y) => body(y) + swell(y), round ? (y) => Math.max(body(S) - round + Math.sqrt(Math.max(round * round - (y - S) ** 2, 0)), W) : (y) => W + (body(S) - W) * (long - y) / point];
+  const parts = [[...(flare ? [0, 0.08, 0.25, 0.5, 0.75, 1].map((t) => start + flare * t) : [start]), ...[1, 2, 3, 4].map((t) => start + flare + (S - start - flare) * t / 4)], (round ? [0, 0.38, 0.71, 0.92, 1] : [0, 0.25, 0.5, 0.75, 1]).map((t) => S + point * t)];
   parts.forEach((ys, part) => {
     const edge = side[part], top_ = [], soft = [[], []], wall = [[], []], under = [];
     for (const y of ys) {
@@ -86,7 +102,7 @@ function blade({ long, root, wide, point, start, foot, top, flare = 0 }) {
     sheet(top_, out); sheet(under, out); for (const k of [0, 1]) { sheet(soft[k], out); sheet(wall[k], out); }
   });
   // the end that stands at the hub, and the blunt point
-  for (const [y, e, h, n] of [[start, side[0](start), body(start), -1], [long, W, body(long), 1]]) {
+  for (const [y, e, h, n] of [[start, side[0](start), body(start), -1], [long, side[1](long), body(long), 1]]) {
     const row = [], low = [];
     for (let j = 0; j <= N; j++) { const x = e * (2 * j / N - 1); row.push([x, y, top - DOME * Math.min((x / h) ** 2, 1.3), 0, n, 0]); low.push([x, y, foot, 0, n, 0]); }
     sheet([row, low], out);
@@ -109,27 +125,38 @@ function clean(g) { const o = g.index ? g.toNonIndexed() : g; if (o !== g) g.dis
 
 export default (size) => ({
   buildHands({ M, metal, face, model, report }) {
-    const D = size.of(model), F = metal(model), kind = face(model).hands, shape = SHAPE[D.window ? 'open' : D.openX > 8.35 ? 'large' : 'small'], group = new THREE.Group(), own = []; group.name = 'hands'; group.position.y = D.pivotY || 0;
+    const D = size.of(model), F = metal(model), kind = face(model).hands, shape = shapeOf(D, model.line), bore = shape.pin ?? D.pinR, group = new THREE.Group(), own = []; group.name = 'hands'; group.position.y = D.pivotY || 0;
     const steel = kind === 'blue' ? blued() : kind === 'gold' ? lifted(new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.27 }), 0.2, 0.2) : lifted(M.rhodium.clone(), 0.14, 0.14); const pin = lifted(new THREE.MeshPhysicalMaterial({ color: 0xcbccce, metalness: 1, roughness: 0.2 }), 0.14, 0.12); own.push(steel, pin);      // [R] steel in the gold cases too
     const add = (to, g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); to.add(o); return o; };
 
     // from the dial up: the hour hand and its hub, 0.05 of air, the minute hand's hub and the hand on it, the pin
-    const hourTop = D.minuteZ - 0.09, discTop = D.minuteZ + D.handT - 0.012, hole = D.pinR, make = (name, parts) => { const g = new THREE.Group(); g.name = name; add(g, merge(parts), steel, name); group.add(g); return g; };
-    const hour = make('hour hand', [blade({ ...shape.hour, long: D.hourL, start: shape.hub - 0.03, foot: D.hourZ, top: D.hourZ + D.handT, flare: FLARE }), hub(shape.hub, D.hourZ - 0.02, hourTop, { round: 0.05, hole, dome: 0.006 })]);
-    const minute = make('minute hand', [blade({ ...shape.minute, long: D.minuteL, start: shape.disc - 0.075, foot: D.minuteZ, top: D.minuteZ + D.handT }), hub(shape.disc, D.minuteZ - 0.04, discTop, { round: 0.06, hole, dome: 0.012 })]);
+    const hourTop = D.minuteZ - 0.09, discTop = D.minuteZ + D.handT - 0.012, hole = bore, segs = D.secondsL ? 48 : 72, make = (name, parts) => { const g = new THREE.Group(); g.name = name; add(g, merge(parts), steel, name); group.add(g); return g; };
+    const hour = make('hour hand', [blade({ long: D.hourL, ...shape.hour, start: shape.hub - 0.03, foot: D.hourZ, top: D.hourZ + D.handT, flare: FLARE }), hub(shape.hub, D.hourZ - 0.02, hourTop, { round: 0.05, hole, dome: 0.006, segs })]);
+    const minute = make('minute hand', [blade({ long: D.minuteL, ...shape.minute, start: shape.disc - 0.075, foot: D.minuteZ, top: D.minuteZ + D.handT }), hub(shape.disc, D.minuteZ - 0.04, discTop, { round: 0.06, hole, dome: 0.012, segs })]);
 
-    const p = D.pinR - 0.028, lip = D.pinTop - 0.045, crown = []; for (let i = 0; i <= 6; i++) { const a = i / 6; crown.push([p * (1 - a), lip + 0.045 * (1 - (1 - a) ** 2.4)]); } crown[6][0] = 0.0005;
+    let seconds = null;
+    if (D.secondsL && !shape.second) report.warnings.push('hands: no shape for the seconds hand');
+    else if (D.secondsL) {
+      const { bar, tail, corner, hub: r } = shape.second, z = D.secondsZ, top = z + 0.12, thin = { foot: z, top, dome: 0.035, start: r - 0.05 };
+      const back = blade({ ...thin, long: D.secondsTail, root: tail[0], wide: tail[1], round: corner }); back.rotateZ(Math.PI);
+      seconds = make('seconds hand', [blade({ ...thin, long: D.secondsL, root: bar[0], wide: bar[1], round: bar[1] / 2 }), back, hub(r, z - 0.03, top + 0.03, { round: 0.045, hole, dome: 0.01, segs })]);
+    }
+
+    const p = bore - 0.028, lip = D.pinTop - 0.045, crown = []; for (let i = 0; i <= 6; i++) { const a = i / 6; crown.push([p * (1 - a), lip + 0.045 * (1 - (1 - a) ** 2.4)]); } crown[6][0] = 0.0005;
+    // [R] the pin of the automatic one is a tube with a rounded lip
+    if (seconds) { crown.length = 0; const q = 0.12, m = (p + q) / 2, w = (p - q) / 2; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI; crown.push([m + w * Math.cos(a), lip + 0.045 * Math.sin(a)]); } crown.push([q, lip - 0.12], [0.0005, lip - 0.12]); }
     add(group, clean(lathe([[[p, D.dialTop - 0.05], [p, lip]], crown], { segs: 40 })), pin, 'pin');
     add(group, clean(lathe([[[0.42, D.dialTop - 0.05], [0.42, D.hourZ]]], { segs: 24 })), F.dark, 'cannon');
 
-    const stack = [['the dial', D.dialTop], ['the hour hand', D.hourZ - 0.02], ['its hub', hourTop], ['the minute hand\'s hub', D.minuteZ - 0.04], ['its top', discTop], ['the pin', D.pinTop], ['the crystal', D.glassTop - D.glassT]];
+    const stack = [['the dial', D.dialTop], ['the hour hand', D.hourZ - 0.02], ['its hub', hourTop], ['the minute hand\'s hub', D.minuteZ - 0.04], ['its top', discTop], ...(seconds ? [['the seconds hand', D.secondsZ - 0.03], ['its hub', D.secondsZ + 0.15]] : []), ['the pin', D.pinTop], ['the crystal', D.glassTop - D.glassT]];
     for (let i = 1; i < stack.length; i++) if (stack[i][1] - stack[i - 1][1] < 0.02) report.warnings.push(`hands: ${stack[i][0]} does not clear ${stack[i - 1][0]}`);
 
-    /** Local time; both hands glide, nothing here moves by itself. */
+    /** Local time; all hands glide; nothing here moves by itself. */
     const tick = (now) => {
       const m = now.getMinutes() + (now.getSeconds() + now.getMilliseconds() / 1000) / 60, h = (now.getHours() % 12) + m / 60;
       minute.rotation.z = -m * 6 * DEG; hour.rotation.z = -h * 30 * DEG;
+      if (seconds) seconds.rotation.z = -(now.getSeconds() + now.getMilliseconds() / 1000) * 6 * DEG;
     };
-    return { group, tick, hands: { hour, minute }, dispose() { for (const o of own) o.dispose(); } };
+    return { group, tick, hands: { hour, minute, ...(seconds && { seconds }) }, dispose() { for (const o of own) o.dispose(); } };
   },
 });
