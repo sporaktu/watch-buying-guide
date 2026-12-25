@@ -80,7 +80,7 @@ function scales(first, p1, seed) {
  * furrows, holes: [half, p, x, direction].
  */
 function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, plainFrom) {
-  const kx = W / len, ky = H / (4 * half), down = new Float32Array(W * H), shade = new Float32Array(W * H), pale = new Float32Array(W * H), r = rng(1978), f1 = noise(r, 46, 13), f2 = noise(r, 100, 34), slow = noise(r, 5, 21);      // f1, f2: strands lying across the strap
+  const kx = W / len, ky = H / (4 * half), down = new Float32Array(W * H), shade = new Float32Array(W * H), pale = new Float32Array(W * H), r = rng(1978), f1 = noise(r, 84, 42), f2 = noise(r, 190, 96), slow = noise(r, 5, 21);      // f1, f2: strands lying across the strap
   const rowOf = (name) => (name === 'short' ? 0.25 : 0.75) * H, fold = (x, y) => ((y & (N - 1)) * N + (x & (N - 1)));
   const put = (i, d, s, p) => { if (d > down[i]) down[i] = d; if (s > shade[i]) shade[i] = s; if (p > pale[i]) pale[i] = p; };
   if (creases) for (const name of ['short', 'long']) {
@@ -91,8 +91,8 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
         const x = (j - mid) / ky, at = wave(b, x), wide = 0.5 * b.wide * (0.78 + 0.22 * Math.sin(0.7 * x + 3 * b.h));
         for (let i = Math.max(0, Math.ceil((at - 4.5 - p0) * kx)); i < Math.min(W, (at + 4.5 - p0) * kx); i++) {
           if (p0 + i / kx > end) break;
-          const q = fold(i, j), rag = 0.22 * slow[q] + 0.05 * f1[q], d = Math.abs(p0 + i / kx - at) + rag, inside = soft((wide - d) / 0.35), far = Math.max(0, d - wide), folds = Math.max(0, 1 - Math.abs(f1[q] + 0.35 * f2[q]) / 0.3), lip = Math.exp(-(((d - wide) / 0.07) ** 2));
-          put(j * W + i, deep * (0.42 * Math.exp(-far / 1.5) * soft((4.5 - d) / 2) + 0.14 * Math.exp(-far / 0.4) + 0.05 * inside * (folds - 0.4)), 0.3 * inside * (1 - folds) + 0.3 * Math.exp(-far / 0.9) * (1 - inside) * soft((4.5 - d) / 2), clamp(inside * (0.22 + 0.78 * folds) + 0.7 * lip * soft(slow[q] + 0.8)));
+          const q = fold(i, j), rag = 0.22 * slow[q] + 0.05 * f1[q], d = Math.abs(p0 + i / kx - at) + rag, inside = soft((wide - d) / 0.35), far = Math.max(0, d - wide), folds = Math.max(0, 1 - Math.abs(f1[q] + 0.5 * f2[q]) / 0.42), lip = Math.exp(-(((d - wide) / 0.07) ** 2));
+          put(j * W + i, deep * (0.42 * Math.exp(-far / 1.5) * soft((4.5 - d) / 2) + 0.14 * Math.exp(-far / 0.4) + 0.05 * inside * (folds - 0.4)), 0.2 * inside * (1 - folds) + 0.3 * Math.exp(-far / 0.9) * (1 - inside) * soft((4.5 - d) / 2), clamp(inside * (0.34 + 0.6 * folds) + 0.7 * lip * soft(slow[q] + 0.8)));
         }
       }
       if (n) for (const [x0, slant] of b.splits) {
