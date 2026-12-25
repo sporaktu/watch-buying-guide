@@ -94,7 +94,8 @@ export function makeList(owner) {
     list.replaceChildren(...groups.map((g) => g.el));
     count.textContent = owner.count ? owner.count() : '';
     sift();
-    point(items.find((x) => x.row.value === was) || items.find((x) => x.row.value === at) || inSight()[0]);
+    const seen = inSight();
+    point(seen.find((x) => x.row.value === was) || seen.find((x) => x.row.value === at) || seen[0]);
   }
   /** Leaves the entries that have every word looked for, and the letters that have a brand among them. */
   function sift() {
@@ -102,6 +103,7 @@ export function makeList(owner) {
     for (const x of items) x.el.hidden = !words.every((w) => x.text.includes(w));
     for (const g of groups) g.el.hidden = g.items.every((x) => x.el.hidden);
     for (const b of letters) b.disabled = !groups.some((g) => !g.el.hidden && g.letter === b.textContent);
+    none.textContent = cools ? 'No cool movement by that name. Show all looks through every watch.' : 'No watch by that name';
     none.hidden = inSight().length > 0;
   }
   /** Makes an entry the one the keys act on. */

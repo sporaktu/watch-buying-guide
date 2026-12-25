@@ -752,7 +752,7 @@ html:has(.wl.sheet){overflow:hidden}
 .wl .wl-cools:hover{background:var(--ground)}
 .wl .wl-cools[aria-pressed="true"]{--jewel-gap:var(--ink);background:var(--ink);color:var(--paper)}
 .wl-cools-n{margin-left:auto;font-weight:400;font-variant-numeric:lining-nums tabular-nums}
-.wl-none{position:absolute;left:14px;top:12px;margin:0;color:var(--muted)}
+.wl-none{position:absolute;left:14px;right:48px;top:12px;margin:0;color:var(--muted)}
 .wl-rail{flex:none;width:34px;display:flex;flex-direction:column;padding:4px 0;border-left:1px solid var(--rule);touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
 .wl .wl-rail button{flex:1 1 0;width:100%;height:auto;min-height:0;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:500 12px/1 var(--font);cursor:pointer}
 .wl .wl-rail button:disabled{color:var(--muted);opacity:.4;cursor:default}

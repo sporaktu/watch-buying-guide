@@ -709,7 +709,7 @@
   // Bring the stage to the watch the reader asked for: show it if it is built, or build it, or switch to it.
   function open() {
     if (!on) return;
-    if (handle && !pending && handle.about && handle.about.id === want) { show(); return; }
+    if (handle && !pending && handle.about && handle.about.id === want) { show(); if (coolAsked) { const id = coolAsked; coolAsked = null; if (id === want) showCool(); } return; }
     // In full screen the canvas stays (hiding it would leave full screen) with the last watch's picture under the label.
     if (handle) { handle.stop(); if (!handle.fullscreen) handle.canvas.hidden = true; }
     failRow.hidden = true; delete stage.dataset.watch3dFail;
@@ -975,11 +975,13 @@
     return c && { ...c, id, seen: c.here && !wristAsked && (view.value || turnedFrom) === c.view };
   }
   const look = name => { view.value = name; view.dispatchEvent(new Event('change', { bubbles: true })); };
+  let coolAsked = null;   // the watch whose button was pressed while it was loading, and has to change its version first: open() does it then
   /** Its button: turns the watch to its movement, first putting on the version that has it, and pressed again, back. */
   async function showCool() {
     const c = coolNow();
     if (!c) return;
     if (c.seen) { look('hero'); say('Three-quarter view.'); return; }
+    if (!c.here && (!handle || pending)) { coolAsked = c.id; say('Loading the 3D watch, then turning it to its movement.'); return; }
     if (!c.here && (!await toModel(c.ref, '') || want !== c.id || !on)) return;
     look(c.view);
     say(`${view.selectedOptions[0].textContent}. ${c.why}. ${c.here ? '' : sayPrice()}`.trim());
