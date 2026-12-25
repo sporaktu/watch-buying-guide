@@ -46,7 +46,7 @@ export const about = {
 
 const PARTS = [
   ['case', () => import('./case.js'), 'buildCase', l => l.metal],
-  ['bezel', () => import('./bezel.js'), 'buildBezel', l => `${l.metal} ${Boolean(l.plate.ring)}`],
+  ['bezel', () => import('./bezel.js'), 'buildBezel', l => `${l.metal} ${l.plate.finish === 'grain' ? l.plate.ground : 'black rim'}`],     // the rim wears the plate's own paint where that is sandy
   ['dial', () => import('./dial.js'), 'buildDial', (l, ref) => ref],
   ['display', () => import('./display.js'), 'buildDisplay', l => l.lcd],
   ['back', () => import('./back.js'), 'buildBack', () => 'steel'],
