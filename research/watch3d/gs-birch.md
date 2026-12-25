@@ -73,14 +73,15 @@ Read off the maker's own pictures.
 
 - **Dial, all:** GS (applied), Grand Seiko (printed blackletter).
 - **SLGB009:** SPRING DRIVE / UFA; at the foot JAPAN 9RB2 and -0AB0 T 1.
-- **SLGH031:** HI-BEAT 36000 / 80 HOURS; at the foot JAPAN 9SA5 and -00C0 R 2 (the R is the least sure).
+- **SLGH031, SLGH033, SLGH029:** HI-BEAT 36000 / 80 HOURS; at the foot JAPAN 9SA5 and -00C0 R 2, the same on all three
+  (clearest on the green and black ones).
 - **SLGB009 back ring:** WATER RESIST 10BAR; EB in a hexagon, ST.STEEL; MADE IN JAPAN J; 000001; a U with a bar over it; B6
   in a box; 9RB2-0AE0. **SLGH031:** the same places, with MADE IN JAPAN A, A4 in a box, 9SA5-00N0. **SLGH029:** as the SLGH031, with
   9SA5-00M0, and TITANIUM in place of EB and ST.STEEL.
 - **Back crystal:** the lion in a circle with Grand Seiko and stars round it, in white.
 - **Rotors:** SPRING DRIVE ULTRA FINE ACCURACY; HI-BEAT 36000 POWER RESERVE 80 HOURS.
 - **Bridges:** GS and Grand Seiko, blue on the 9RB2, gold on the 9SA5, which also has the serial 10000001.
-- **Crown, clasp:** a raised GS each, the clasp's in a square frame.
+- **Crown, clasp:** a raised GS each, the clasp's in a rectangular frame, upside down when 12 is up.
 
 ## Behaviour
 
@@ -90,7 +91,6 @@ Read off the maker's own pictures.
 
 ## Not found
 
-- The second foot-of-dial code of SLGH033 and SLGH029, and a picture of the SLGH033's back: its boxed mark and case code are
-  left plain.
+- A picture of the SLGH033's back: its boxed mark and case code are left plain.
 - The words under the end links and first links: there is engraving there, not readable. Left plain.
 - How deep the pressed pattern is, the inside of the case, the heights of single bridges: estimates.

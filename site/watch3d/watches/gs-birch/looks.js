@@ -13,6 +13,6 @@ const HI_BEAT = { cal: '9SA5', birch: 'deep', print: ['HI-BEAT 36000', '80 HOURS
 export const LOOKS = {
   SLGB009: { cal: '9RB2', metal: 'steel', birch: 'fine', tone: 'white', seconds: 'blue', print: ['SPRING DRIVE', 'UFA'], foot: ['JAPAN 9RB2', '-0AB0 T 1'], ring: { origin: 'J', box: 'B6', code: '9RB2-0AE0', serial: '000001', metal: 'ST.STEEL' } },
   SLGH031: { ...HI_BEAT, metal: 'steel', tone: 'white', seconds: 'blue', foot: ['JAPAN 9SA5', '-00C0 R 2'], ring: { origin: 'A', box: 'A4', code: '9SA5-00N0', serial: '000001', metal: 'ST.STEEL' } },
-  SLGH033: { ...HI_BEAT, metal: 'steel', tone: 'green', seconds: 'steel', foot: ['JAPAN 9SA5', null], ring: { origin: 'A', box: null, code: null, serial: '000001', metal: 'ST.STEEL' } },
-  SLGH029: { ...HI_BEAT, metal: 'titanium', tone: 'night', seconds: 'steel', foot: ['JAPAN 9SA5', null], ring: { origin: 'A', box: 'A4', code: '9SA5-00M0', serial: '000001', metal: 'TITANIUM' } },
+  SLGH033: { ...HI_BEAT, metal: 'steel', tone: 'green', seconds: 'steel', foot: ['JAPAN 9SA5', '-00C0 R 2'], ring: { origin: 'A', box: null, code: null, serial: '000001', metal: 'ST.STEEL' } },
+  SLGH029: { ...HI_BEAT, metal: 'titanium', tone: 'night', seconds: 'steel', foot: ['JAPAN 9SA5', '-00C0 R 2'], ring: { origin: 'A', box: 'A4', code: '9SA5-00M0', serial: '000001', metal: 'TITANIUM' } },
 };
