@@ -2,6 +2,8 @@
 // the crown, the thickness over all, and lug to lug. From each watch's research file and dims.js; a figure those do not
 // give is left out. M the maker's, P press, R read off a picture. Two builds of one real watch carry the same figures.
 // of: a reference of the same watch that measures otherwise, by its number, with only the figures that differ.
+// called: the number the maker names the size by, where that isn't the case's width (a rectangular watch sold by its height).
+// Only the size's name in WBMFamilies must match it; diameter stays the true width, and the labels show that.
 export const SIZES = {
   'alpine-eagle-41': { diameter: 41, thickness: 9.7, lugToLug: 47 },   // M M P
   'anordain-model-1-plum-fume': { diameter: 41, thickness: 11, lugToLug: 50 },   // M M M

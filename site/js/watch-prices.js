@@ -122,7 +122,9 @@ export function makePrices(list) {
 let asked = null;
 /** Fetches the list, once, and tells the page. A failure is forgotten, so the next call tries again. */
 export function start() {
-  return asked || (asked = import('./data.js').then((m) => m.data('watch-list')).then((list) => {
+  // The cool movements (cool.js) come with them, so that a list or the page is laid out once. Without them there are no marks.
+  const cool = (m) => Promise.all([import('./cool.js'), m.data('movements')]).then(([c, list]) => { window.WBMCool = c.makeCool(list); }, (e) => { console.warn('No marks for cool movements.', e); });
+  return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m)])).then(([list]) => {
     window.WBMPrices = makePrices(list);
     document.dispatchEvent(new Event('wbm-prices'));
   }).catch(() => { asked = null; }));
