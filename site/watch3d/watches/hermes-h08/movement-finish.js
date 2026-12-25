@@ -11,16 +11,16 @@ export function makeMetals(M) {
   const plain = (color, roughness, strength, more = {}) => tag(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more }), strength);
   const mats = {
     // brushed in long arcs that lean the same way over the whole caliber: a middle far outside it
-    face: tag(K.grain({ centre: [-26, -9], fine: 0.03, color: 0xdcdcdd, roughness: 0.34, relief: 0.07, tone: 0.13, anisotropy: 0.7 }), 0.95),
-    frost: plain(0xb4b2b1, 0.58, 0.8),
+    face: tag(K.grain({ centre: [-26, -9], fine: 0.03, color: 0xcbcaca, roughness: 0.33, relief: 0.12, tone: 0.22, anisotropy: 0.75 }), 0.84),
+    frost: plain(0xb4b2b1, 0.58, 0.8, { side: THREE.DoubleSide }),
     edge: plain(0xe2e2e4, 0.2, 0.9),
-    pearl: tag(K.perlage({ pitch: 1.05, spot: 1.05, color: 0xcfcfd1, roughness: 0.34 }), 0.85),
+    pearl: tag(K.perlage({ pitch: 1.05, spot: 1.05, dish: 0.08, tone: 0.1, color: 0xc4c4c6, roughness: 0.42, anisotropy: 0.6 }), 0.72),
     ray: tag(K.sunburst({ rays: 520, color: 0xd4d4d6, roughness: 0.3 }), 0.9),
-    gold: plain(0xe9b04c, 0.27, 0.95),
+    gold: tag(K.grain({ centre: [0, 0], fine: 0.05, color: 0xf0c470, roughness: 0.27, relief: 0.05, tone: 0.12, anisotropy: 0.5 }), 0.95),
     steel: plain(0xc9c9cc, 0.3, 0.9),
-    dark: tag(new THREE.MeshStandardMaterial({ color: 0x17171a, metalness: 0.4, roughness: 0.6 }), 0.8),
-    stone: tag(new THREE.MeshPhysicalMaterial({ color: 0x4a1160, metalness: 0, roughness: 0.12, ior: 1.77, clearcoat: 0.35, clearcoatRoughness: 0.05, emissive: 0x3a0a4c, emissiveIntensity: 0.5, specularIntensity: 0.6 }), 0.5),
-    rotor: tag(K.sunburst({ rays: 1500, color: 0xdcdcdd, roughness: 0.34, relief: 0.07, tone: 0.13, anisotropy: 0.7 }), 0.95),
+    dark: tag(new THREE.MeshStandardMaterial({ color: 0x232326, metalness: 0.4, roughness: 0.55 }), 0.8),
+    stone: tag(new THREE.MeshPhysicalMaterial({ color: 0x7a2a9c, metalness: 0.45, roughness: 0.14, ior: 1.77, clearcoat: 0.35, clearcoatRoughness: 0.05, emissive: 0x2c0838, emissiveIntensity: 0.2 }), 0.9),
+    rotor: tag(K.sunburst({ rays: 1500, color: 0xcbcaca, roughness: 0.33, relief: 0.12, tone: 0.22, anisotropy: 0.75 }), 0.84),
   };
   own.push(...Object.values(mats));
   return { mats, dispose() { for (const m of own) m.dispose(); } };

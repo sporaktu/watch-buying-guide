@@ -27,7 +27,7 @@ export function buildMovement({ M, frozen = false, report = {} }) {
   const warn = (t) => report.warnings.push(`movement: ${t}`);
   for (const f of S.checkShapes()) warn(f);
   const group = new THREE.Group(), mv = new THREE.Group(); mv.name = 'H1837'; mv.rotation.y = Math.PI; group.add(mv);
-  const { mats, dispose: drop } = makeMetals(M), veil = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false });
+  const { mats, dispose: drop } = makeMetals(M), veil = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
   const bag = {}, veils = [];
   const add = (key, g, s = 1, to = bag) => { if (g.userData.lost > 0.02) warn(`a face of ${key} lost ${g.userData.lost.toFixed(3)} mm2 (${g.attributes.position.count})`); (to[key] ||= []).push(shade(g, s)); };
   const mesh = (list, m, name, casts) => { const o = new THREE.Mesh(merge(list), m); o.name = name; o.castShadow = !!casts; o.receiveShadow = true; return o; };
@@ -38,12 +38,13 @@ export function buildMovement({ M, frozen = false, report = {} }) {
   const patterned = (key, outline, z, { holes = [], figs, under = H_UNDER, to = bag }) => {
     const body = plate(outline, { holes, z0: under, z1: z, bevel: 0.075, holeBevel: 0.05 }); add('edge', body.edge, wall(z), to);
     add(key, sheet(S.inward(outline, 0.075), z, [...holes.map((h) => S.inward(h, -0.05)), ...figs]), 1, to);
-    for (const f of figs) { add('frost', sunk(f, z, DEEP), 0.3, to); add('frost', sheet(f, z - DEEP), 0.92, to); }
+    for (const f of figs) { add('frost', sunk(f, z, DEEP, 0.034), 0.24, to); add('frost', sheet(f, z - DEEP), 0.92, to); }
   };
   /** A slotted screw in its sink. */
-  const setScrew = ([at, r, deg], z, up = 0.05, sink = 0.07) => {
-    const s = screw(at, r, z - 0.25, z + up, deg, { slot: 0.13, bevel: 0.04 }); add('steel', s.head, 1); add('dark', s.slot, 1);
-    add('dark', turned(at, [[r - 0.03, z + 0.008], [r + sink, z + 0.008]], 40), 0.9);
+  const setScrew = ([at, r, deg], z, up = 0.07, sink = 0.035) => {
+    const s = screw(at, r, z - 0.25, z + up, deg, { slot: 0.13, bevel: 0.04 }); s.slot.computeBoundingBox(); s.slot.translate(0, 0, z + 0.022 - s.slot.boundingBox.max.z);      // the kit's slot floor would lie under the plate
+    add('steel', s.head, 0.95); add('dark', s.slot, 1);
+    add('dark', turned(at, [[r - 0.03, z + 0.006], [r + sink, z + 0.006]], 40), 0.9);
   };
   /** A pierced stone in its sink: domed ring, oil cup, the pivot's end. */
   const setStone = ([at, r], z) => {
@@ -56,11 +57,11 @@ export function buildMovement({ M, frozen = false, report = {} }) {
   // ---- floor, main plate, the ring of the automatic work, the small plates
   add('dark', turned([0, 0], [[0, H_FLOOR], [WALL_R, H_FLOOR]], 96), 0.35);
   const well = S.circle(S.BAL.at, S.BAL.r + 0.3, 72);
-  lay('pearl', plate(S.circle([0, 0], S.R_P, 140), { holes: [well], z0: H_FLOOR, z1: H_PLATE, bevel: 0.06 }), H_PLATE);
-  add('pearl', sheet(S.circle(S.BAL.at, S.BAL.r + 0.35, 72), H_WELL), 0.6);
+  { const p = plate(S.circle([0, 0], S.R_P, 140), { holes: [well], z0: H_FLOOR, z1: H_PLATE, bevel: 0.05, holeBevel: 0 }); add('pearl', p.top, 1); add('edge', p.edge, 0.4); }
+  add('pearl', sheet(S.circle(S.BAL.at, S.BAL.r + 0.35, 72), H_WELL), 0.36);
   {
     const barrel = S.circle(S.BARREL.at, S.BARREL.r + 0.3, 90), left = S.circle(S.LEFT.at, S.LEFT.r + 0.12, 60);
-    let ring = [S.RING]; for (const h of [barrel, left]) ring = ring.flatMap((l) => S.cut(S.ccw(l), h, true)).filter((l) => Math.abs(S.area(l)) > 0.5);
+    let ring = [S.RING]; for (const h of [barrel, left, S.circle(S.THIRD.at, S.THIRD.r + 0.14, 80)]) ring = ring.flatMap((l) => S.cut(S.ccw(l), h, true)).filter((l) => Math.abs(S.area(l)) > 0.5);
     for (const l of ring) lay('face', plate(l, { holes: S.within(S.CLICK[0], l) ? [S.CLICK] : [], z0: H_PLATE - 0.02, z1: H_RING, bevel: 0.05, holeBevel: 0.05 }), H_RING);
     S.SCREWS.ring.forEach((s) => setScrew(s, H_RING));
     lay('face', plate(S.LOW, { holes: S.PINS.map((p) => S.circle(p, 0.24, 24)), z0: H_PLATE - 0.02, z1: H_LOW, bevel: 0.06, holeBevel: 0.03 }), H_LOW);
@@ -70,7 +71,7 @@ export function buildMovement({ M, frozen = false, report = {} }) {
     add('steel', loose(plate(S.CLICK.map(([x, y]) => [x, y]), { z0: H_PLATE, z1: H_RING - 0.36, bevel: 0 }).top), 0.25);
     for (let i = 0; i < 6; i++) { const y = 0.82 - i * 0.31; add('steel', plate([[-9.55, y - 0.07], [-9.15, y - 0.04], [-9.15, y + 0.04], [-9.55, y + 0.07]], { z0: H_PLATE, z1: H_RING - 0.16, bevel: 0.03 }).top, 0.85); }
     // the clamps that hold the movement in the case, and the eccentric beside the lower one
-    const far = (l) => l.map(([x, y]) => { const a = -178 * DEG; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; }), t = S.SCREWS.tab;
+    const far = (l) => l.map(([x, y]) => { const a = -187.5 * DEG; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; }), t = S.SCREWS.tab;
     for (const [l, c] of [[S.TAB, t], [far(S.TAB), [far([t[0]])[0], t[1], 70]]]) { lay('steel', plate(l, { z0: H_PLATE - 0.02, z1: H_LOW + 0.03, bevel: 0.06 }), H_LOW + 0.03); setScrew(c, H_LOW + 0.03, 0.08); }
     for (const [x, y, r] of S.EIGHT) add('dark', turned([x, y], [[0, H_PLATE + 0.02], [r, H_PLATE + 0.02]], 32), 0.8);
     S.SCREWS.eight.forEach((s) => setScrew(s, H_PLATE + 0.1, 0.12)); add('steel', turned([-4.5, -10.85], [[0, H_PLATE + 0.12], [0.2, H_PLATE + 0.1], [0.24, H_PLATE + 0.02]], 20), 0.8);
@@ -90,12 +91,13 @@ export function buildMovement({ M, frozen = false, report = {} }) {
       holes: [...S.JEWELS.train.map((j) => setStone(j, H_TRAIN)), rev],
       figs: S.figures(field(S.TRAIN), S.PATTERN.train, [...lands(S.JEWELS.train), S.circle(S.REV.at, S.REV.hole + 0.17, 56), S.inward(box, -0.12), S.circle([0, 0], 3.3, 60)]),
     });
-    const word = [...line('H18', N.cap, { x: N.at[0] - 0.62, y: N.at[1], gap: 0.3 }), ...THREE_.map((l) => l.map(([x, y]) => [N.at[0] + 0.42 + x * N.cap, N.at[1] + (y - 0.5) * N.cap])), ...line('7', N.cap, { x: N.at[0] + 1.06, y: N.at[1] })];
+    let x = -1.22; const word = [['H', 0.64], ['1', 0.3], ['8', 0.56], ['3', 0.52], ['7', 0.54]].flatMap(([c, w]) => {      // [R] spread over 2.45 of the frame's 3.1
+      const x0 = N.at[0] + x, l = c === '3' ? THREE_.map((q) => q.map(([u, v]) => [x0 + u * N.cap, N.at[1] + (v - 0.5) * N.cap])) : line(c, N.cap, { x: x0 + w * N.cap / 2, y: N.at[1] }); x += w * N.cap + 0.277; return l; });
     add('dark', groove(word, 0.085, H_TRAIN + 0.006, 0.4), 2.2); add('dark', groove([[...box, box[0]]], N.line, H_TRAIN + 0.006, 0.4), 2.2);
     patterned('face', S.RIGHT, H_TRAIN, { holes: S.JEWELS.right.map((j) => setStone(j, H_TRAIN)), figs: S.figures(field(S.RIGHT), S.PATTERN.right, [...lands(S.JEWELS.right), S.circle([0, 0], 3.3, 60)]) });
     patterned('face', S.COCK, H_COCK, { figs: S.figures(field(S.COCK), S.PATTERN.cock, [S.circle(S.BAL.at, 1.62, 60)]), under: -1.96 });
     const big = S.SCREWS.big;
-    lay('face', plate(S.COVER, { z0: H_PLATE, z1: H_COVER, bevel: 0.07 }), H_COVER); S.SCREWS.cover.forEach((s) => setScrew(s, H_COVER)); setScrew(big, H_COVER, 0.1, 0.2);
+    lay('face', plate(S.COVER, { z0: H_PLATE, z1: H_COVER, bevel: 0.07 }), H_COVER); S.SCREWS.cover.forEach((s) => setScrew(s, H_COVER)); setScrew(big, H_COVER, 0.1, 0.06); add('edge', turned(big[0], [[big[1] + 0.05, H_COVER + 0.003], [big[1] + 0.17, H_COVER + 0.012]], 48), 0.55);
     for (const k of [-0.42, 0.42]) add('dark', groove([[[-0.62, k], [0.62, k]].map(([x, y]) => { const a = big[2] * DEG; return [big[0][0] + x * Math.cos(a) - y * Math.sin(a), big[0][1] + x * Math.sin(a) + y * Math.cos(a)]; })], 0.07, H_COVER + 0.112), 1);     // [R] two more lines beside its slot
     add('steel', turned([-6.55, -0.12], [[0, H_COVER - 0.03], [0.17, H_COVER - 0.03], [0.24, H_COVER + 0.03], [0.27, H_COVER - 0.04]], 24), 0.9);
     // the polished head of the balance bridge: its arm with the stud, the ring round the shock setting
@@ -118,8 +120,9 @@ export function buildMovement({ M, frozen = false, report = {} }) {
     set('gold', wheel({ r: b.r, teeth: 80, depth: 0.19, rim: 0.62, hub: 0.8, spokes: 5, spokeW: 0.42, z0: H_WHEEL - 0.08, z1: H_WHEEL + 0.06, bevel: 0.03, phase: 90 * DEG }), b.at, 1, 0.55);
     set('gold', wheel({ r: S.LEFT.r, teeth: 36, depth: 0.22, rim: 0.4, hub: 0.5, spokes: 4, spokeW: 0.3, z0: H_WHEEL - 0.05, z1: H_WHEEL + 0.1 }), S.LEFT.at, 1.05, 0.5);
     add('dark', turned(S.REV.at, [[0, H_UNDER + 0.03], [S.REV.hole + 0.05, H_UNDER + 0.03]], 40), 1.2);
+    set('ray', plate(gearOutline(1.36, 34, 0.12), { z0: -2.26, z1: -2.16, bevel: 0 }), S.REV.at, 0.6, 0.3); setScrew([S.REV.at, 0.42, 55], -2.1);
     // the lever's bridge, seen between the balance's arms, with the escape wheel's stone and a pallet's
-    lay('steel', plate(S.soft([[-3.0, -2.6], [-1.9, -2.7], [-1.7, -3.7], [-1.25, -4.3], [-1.5, -5.1], [-2.6, -4.9], [-3.2, -5.8], [-5.6, -6.6], [-6.8, -5.6], [-6.4, -4.4]], 0.35), { z0: H_WELL - 0.02, z1: -2.75, bevel: 0.05 }), -2.75);
+    lay('steel', plate(S.soft([[-3.0, -2.6], [-1.9, -2.7], [-1.7, -3.7], [-1.25, -4.3], [-1.5, -5.1], [-2.6, -4.9], [-3.2, -5.8], [-5.6, -6.6], [-6.8, -5.6], [-6.4, -4.4]], 0.35), { z0: H_WELL - 0.02, z1: -2.75, bevel: 0.05 }), -2.75); for (const k of ['steel', 'edge']) { const g = bag[k][bag[k].length - 1]; shade(g, 0.6); }
     setStone([[-2.2, -3.55], 0.3], -2.74); add('stone', plate([[-2.15, -5.0], [-1.55, -4.8], [-1.6, -4.62], [-2.2, -4.82]], { z0: -2.8, z1: -2.7, bevel: 0.02 }).top, 1.5);
     setScrew([[-6.55, -1.75], 0.42, 70], -2.9); setScrew([[-3.9, -6.9], 0.5, 20], -2.95);
   }
@@ -128,27 +131,27 @@ export function buildMovement({ M, frozen = false, report = {} }) {
   add('ray', turned([0, 0], [[0.3, H_ROTOR + 0.0], [1.84, H_ROTOR - 0.0], [1.88, H_ROTOR - 0.05]], 72), 1);
   add('dark', turned([0, 0], [[0, H_ROTOR - 0.14], [2.9, H_ROTOR - 0.14]], 64), 0.8);
   add('stone', turned([0, 0], [[0, H_ROTOR - 0.05], [0.24, H_ROTOR - 0.07], [0.31, H_ROTOR - 0.13]], 28), 0.8);
-  S.SCREWS.cap.forEach((s) => setScrew(s, H_ROTOR + 0.004, 0.05, 0.04));
+  S.SCREWS.cap.forEach((s) => setScrew(s, H_ROTOR + 0.004, 0.06, 0.03));
 
   // soft shade under the edges that hang over lower ground
   veils.push(halo(S.TRAIN, H_RING + 0.015, 0.4, 0.45), halo(S.COCK, H_LOW + 0.02, 0.4, 0.45), halo(S.RING, H_PLATE + 0.02, 0.35, 0.5));
 
-  const casts = { face: 1, edge: 1 }, fixed = new THREE.Group(); fixed.name = 'caliber fixed'; mv.add(fixed);
+  const casts = { face: 1 }, fixed = new THREE.Group(); fixed.name = 'caliber fixed'; mv.add(fixed);
   for (const [k, list] of Object.entries(bag)) fixed.add(mesh(list, mats[k], `caliber ${k}`, casts[k]));
   { const o = mesh(veils, veil, 'caliber shade'); o.renderOrder = 1; fixed.add(o); }
 
   // ---- what turns: each wheel an object of its own
   const turner = (name, p, parts, key = 'gold') => { const o = mesh(parts.map(([g, s]) => shade(g, s)), mats[key], name); o.position.set(p[0], p[1], 0); mv.add(o); return o; };
   const both = (w, s = 1, e = 0.6) => [[w.top, s], [w.edge, e]];
-  const reversing = turner('reversing wheel', S.REV.at, [...both(wheel({ r: S.REV.r, teeth: 20, depth: 0.2, rim: 0.36, hub: 0.3, spokes: 0, bore: 0.6, z0: -2.1, z1: -1.88, bevel: 0.03 })), [turned([0, 0], [[0, -2.02], [0.3, -2.02], [0.34, -2.1]], 20), 0.5]]);
+  const reversing = turner('reversing wheel', S.REV.at, [...both(wheel({ r: S.REV.r, teeth: 20, depth: 0.2, rim: 0.36, hub: 0.3, spokes: 0, bore: 0.6, z0: -2.1, z1: -1.88, bevel: 0.03 }))]);
   const third = turner('third wheel', S.THIRD.at, both(wheel({ r: S.THIRD.r, teeth: 70, depth: 0.16, rim: 0.34, hub: 0.5, spokes: 4, spokeW: 0.28, z0: H_WHEEL - 0.1, z1: H_WHEEL + 0.04 })));
-  const middle = turner('center wheel', [0, 0], both(wheel({ r: 4.05, teeth: 90, depth: 0.17, rim: 0.5, hub: 0.8, spokes: 4, spokeW: 0.4, z0: H_WHEEL - 0.2, z1: H_WHEEL - 0.06 })));
+  const fourth = turner('fourth wheel', S.FOURTH.at, both(wheel({ r: S.FOURTH.r, teeth: 60, depth: 0.15, rim: 0.4, hub: 0.5, spokes: 4, spokeW: 0.25, z0: H_WHEEL - 0.2, z1: H_WHEEL - 0.06 })));
   const B = S.BAL, balance = turner('balance', B.at, [
     ...both(plate(S.circle([0, 0], B.r, 130), { holes: [S.circle([0, 0], B.r - 0.36, 120)], z0: H_BAL - 0.42, z1: H_BAL, bevel: 0.05 }), 1, 0.7),
     ...both(wheel({ r: B.r - 0.3, rim: 0.08, hub: 0.62, spokes: 4, spokeW: 0.5, z0: H_BAL - 0.32, z1: H_BAL - 0.16, bevel: 0.03, phase: 20 * DEG }), 1, 0.7),
     ...[0, 1, 2, 3].flatMap((k) => { const p = S.polar(3.05, 20 + 90 * k); return [[turned(p, [[0, H_BAL - 0.05], [0.17, H_BAL - 0.05], [0.22, H_BAL - 0.09], [0.22, H_BAL - 0.17]], 20), 1]]; }),
     [turned([0, 0], [[0, H_BAL + 0.08], [0.3, H_BAL + 0.08], [0.34, H_BAL + 0.02], [0.34, H_BAL - 0.2]], 20), 0.7]]);
-  const spring = hairspring({ r0: 0.42, r1: 2.45, turns: 12, width: 0.035, height: 0.1, z: H_SPRING - 0.12, color: 0xa6a6aa }); spring.name = 'balance spring'; spring.position.copy(balance.position); mv.add(spring);
+  const spring = hairspring({ r0: 0.42, r1: 2.45, turns: 15, width: 0.045, height: 0.1, z: H_SPRING - 0.12, color: 0xa6a6aa }); spring.name = 'balance spring'; spring.position.copy(balance.position); mv.add(spring);
 
   // ---- the rotor, drawn hanging
   const rotor = new THREE.Group(); rotor.name = 'rotor';
@@ -164,16 +167,16 @@ export function buildMovement({ M, frozen = false, report = {} }) {
     const figs = S.figures(S.inward(f1, 0.13), S.PATTERN.rotor, [S.inward(n0, -0.13)]);
     put('rotor', sheet(S.inward(S.WEB, 0.075), z, [S.circle([0, 0], R.eye, 90), f0]), 1);
     put('rotor', sheet(f1, z, [n0, ...figs]), 1); put('rotor', sheet(n1, z, letters), 1); for (const l of islands) put('rotor', sheet(l, z), 1);
-    put('frost', sheet(S.inward(f0, 0.02), low), 0.92);
-    for (const l of [f0, n0, ...figs, ...letters]) put('frost', sunk(l, z, DEEP), 0.3);
+    put('frost', sheet(S.inward(f0, 0.02), low), 0.76);
+    for (const l of [f0, n0, ...figs, ...letters]) put('frost', sunk(l, z, DEEP, 0.034), 0.24);
     for (const l of [f1, n1, ...islands]) put('frost', sunk(l, z, DEEP, 0.022, true), 0.3);
     // the words round the rim, cut and filled dark
     const r = S.RIM, words = r.words.flatMap(([w, a, b]) => round(w, r.cap, r.feet, (a + b) / 2, { inward: true, span: b - a + (w === '-' ? 0.6 : 1.45) }));
-    put('dark', groove(words, r.pen, z + 0.006, 0.4), 2.4);
+    put('dark', groove(words, r.pen, z + 0.006, 0.4), 2);
     // the heavy rim: it falls away from the face in a round, upright at its edge, its two ends rounded
     const n = 180, prof = [[R.face - 0.02, z - 0.012], [R.face + 0.12, z - 0.05], [11.5, z - 0.17], [11.95, z - 0.22], [12.25, z - 0.27], [R.rim, H_RIM], [R.lip, H_RIM - 0.22], [R.lip, H_RIMFOOT]];
     const ends = prof.map(([q]) => Math.asin(S.tipY(Math.min(q, R.lip)) / q)), spot = (i, j, o) => { const [q, h] = prof[i], a0 = Math.PI - ends[i], a = a0 + (TAU + ends[i] - a0) * j / n; o[0] = q * Math.cos(a); o[1] = q * Math.sin(a); o[2] = h; };
-    put('ray', gridGeo(prof.length, n + 1, spot, (i, j, u) => { const o = []; spot(i, j, o); u[0] = o[0]; u[1] = o[1]; }), (h, px, py) => { const q = Math.hypot(px, py); return h < H_RIM - 0.1 ? 0.35 : q < 11.02 ? 0.75 : 0.62 + 0.38 * Math.min(1, Math.max(0, (q - 11.3) / 0.9)); });
+    put('ray', gridGeo(prof.length, n + 1, spot, (i, j, u) => { const o = []; spot(i, j, o); u[0] = o[0]; u[1] = o[1]; }), (h, px, py) => { const q = Math.hypot(px, py); return h < H_RIM - 0.1 ? 0.35 : q < 11.05 ? 0.5 : q < 11.4 ? 0.36 : q < 11.8 ? 0.3 : q < 12.1 ? 0.6 : 1; });
     for (const s of [-1, 1]) {      // the end's own wall
       const m = 14, g = gridGeo(m + 1, 2, (i, j, o) => { const q = 10.4 + (R.lip - 10.4) * i / m, k = prof.findIndex(([v]) => v >= q), a = prof[Math.max(0, k - 1)], b = prof[Math.max(0, k)], h = q <= prof[0][0] ? z - 0.02 : a[1] + (b[1] - a[1]) * (q - a[0]) / (b[0] - a[0] || 1); const y = q < 10.97 ? -0.13 + 0.05 * (q - 10.4) / 0.57 : S.tipY(q); o[0] = s * Math.sqrt(q * q - y * y); o[1] = y; o[2] = j ? h : H_RIMFOOT; }, null, { flip: s > 0 });
       put('edge', g, 0.75);
@@ -191,7 +194,7 @@ export function buildMovement({ M, frozen = false, report = {} }) {
   const tick = (date, dt, camera) => {
     const t = beat(date, D.beats / 2), turns = (t.beats + t.step) % (D.beats * 3600) / (D.beats * 60);     // minutes, within the hour
     balance.rotation.z = AMPLITUDE * t.swing; spring.userData.wind(balance.rotation.z);
-    middle.rotation.z = turns * TAU; third.rotation.z = -turns * TAU / 7.5;
+    fourth.rotation.z = turns * TAU; third.rotation.z = -turns * TAU / 7.5;
     rotor.rotation.z = hang.step(dt, camera, mv, frozen); reversing.rotation.z = -2.6 * rotor.rotation.z;
   };
   rotor.rotation.z = frozen ? rest : 0;

@@ -89,28 +89,29 @@ export function figures(field, { s0, c, turned = false }, lands = []) {
       : [[r[0][0], r[0][1]], [r[0][2], r[0][1]], [r[0][2], r[0][3]], [r[0][0], r[0][3]]];
     let loops = cut(ccw(l.map(([x, s]) => put(x, s))), f);
     for (const g of lands) loops = loops.flatMap((q) => cut(q, g, true));
-    out.push(...loops.map(ccw).filter((q) => { let e = 0; q.forEach((p, i) => { const b = q[(i + 1) % q.length]; e += Math.hypot(p[0] - b[0], p[1] - b[1]); }); const a = area(q); return a > 0.012 && a / e > 0.03; }));    // no splinters
+    out.push(...loops.map(ccw).filter((q) => { let e = 0; q.forEach((p, i) => { const b = q[(i + 1) % q.length]; e += Math.hypot(p[0] - b[0], p[1] - b[1]); }); const a = area(q); return a > 0.03 && a / e > 0.045; }));    // no splinters
   }
   return out;
 }
 
 // ---- the fixed parts
-export const R_C = 9.06, R_B = 11.45, R_P = 12.45;       // the train bridges' edge, the ring's edge, the main plate's
+export const R_C = 9.06;                    // [R] the train bridges' edge
+export const R_B = 11.45, R_P = 12.45;      // NOT IN DIMS: the ring's edge (plateMvR has 11.65) and, a step lower, the plate's grained border, which dims.js has no figure for [R] back-tt.png
 export const BARREL = { at: [-1.85, 6.65], r: 3.46 }, LEFT = { at: [-5.65, 4.3], r: 2.0 }, REV = { at: [-1.67, 3.05], r: 1.2, hole: 1.42 };
-export const THIRD = { at: [4.9, -2.8], r: 2.65 };       // behind the slot by H1837 and at the lower right edge
+export const THIRD = { at: [4.9, -2.8], r: 3.15 }, FOURTH = { at: [-2.0, 0.3], r: 2.15 };       // behind the slot by H1837 and at the lower right edge; FOURTH: its teeth show over the balance [E]
 export const BAL = { at: [-4.93, -4.15], r: 3.88 };
 const LOBE = [[-5.98, 0.3], [-5.52, 0.85], [-5.42, 1.4], [-5.58, 1.95], [-6.05, 2.4], [-6.72, 2.62], [-7.2, 2.48], [-7.62, 2.08], [-8.5, 1.12], [-8.98, 0.95]];
-export const TRAIN = [[9.05, 0.15], [6.2, -0.2], [3.5, -0.5], [1.5, -0.9], [-2, -0.6], [-3.4, -0.06], [-5.98, -0.05], ...LOBE, ...arcs(R_C, 173.6, 151, [0, 0], 2), [-7.4, 4.72], [-6.98, 5.2], [-6.66, 5.85], ...arcs(R_C, 136, 1.2, [0, 0], 2)];
-export const RIGHT = [[-0.72, -2.8], [-0.72, -6.2], [-0.52, -6.6], [1.05, -8.0], [1.28, -8.35], [1.28, -8.96], ...arcs(R_C, -81.5, -39, [0, 0], 2), ...arcs(1.75, -80, 20, [5.0, -2.85], 9).map(([x, y]) => [x + 1.35, y - 0.78]), ...arcs(R_C, -21, -2, [0, 0], 2), [6.2, -0.65], [5.6, -0.95], [4.6, -1.95], [3, -2], [1.8, -2.4]];
+export const TRAIN = soft([[9.05, 0.15], [6.2, -0.2], [3.5, -0.5], [1.5, -0.9], [-2, -0.6], [-3.4, -0.06], [-5.98, -0.05], ...LOBE, ...arcs(R_C, 173.6, 151, [0, 0], 2), [-7.4, 4.72], [-6.98, 5.2], [-6.66, 5.85], ...arcs(R_C, 136, 1.2, [0, 0], 2)], 0.22);
+export const RIGHT = soft([[-0.72, -2.8], [-0.72, -6.2], [-0.52, -6.6], [1.05, -8.0], [1.28, -8.35], [1.28, -8.96], ...arcs(R_C, -81.5, -41, [0, 0], 2), ...[[8.7, -39.6], [8.46, -36], [8.36, -30], [8.46, -24], [8.7, -20.4]].map(([q, a]) => polar(q, a)), ...arcs(R_C, -19, -2, [0, 0], 2), [6.2, -0.65], [5.6, -0.95], [4.6, -1.95], [3, -2], [1.8, -2.4]], 0.22);
 const SCREW_C = [-2.03, -8.98];
-export const COCK = [[-4.3, -4.0], [-3.4, -4.45], [0.7, -8.5], [0.8, -8.85], [0.58, -9.06], [-1.3, -8.96], ...arcs(0.7, 12, 148, SCREW_C, 12), [-2.78, -8.5], [-3.6, -8.2], [-3.69, -8.0], [-3.69, -7.42], [-4.0, -6.92], [-5.1, -5.86], [-5.3, -5.0]];
-export const HEAD = [...arcs(1.53, -160, 92, BAL.at, 5), [-6.3, -2.74], [-7.0, -2.42], [-7.35, -2.45], [-7.62, -2.85], [-7.4, -3.55], [-6.95, -4.2]];
+export const COCK = cut(ccw(soft([[-4.3, -4.0], [-3.4, -4.45], [0.7, -8.5], [0.8, -8.85], [0.58, -9.06], [-1.3, -8.96], ...arcs(0.7, 12, 148, SCREW_C, 12), [-2.78, -8.5], [-3.6, -8.2], [-3.69, -8.0], [-3.69, -7.42], [-4.0, -6.92], [-5.1, -5.86], [-5.3, -5.0]], 0.2)), circle(BAL.at, 1.2, 60), true)[0];
+export const HEAD = soft([...arcs(1.53, -160, 92, BAL.at, 5), [-6.3, -2.74], [-7.0, -2.42], [-7.35, -2.45], [-7.62, -2.85], [-7.4, -3.55], [-6.95, -4.2]], 0.4);
 export const STUD = [-7.02, -3.2];
-export const COVER = [[-5.9, -0.1], ...LOBE.map(([x, y]) => [x + 0.01, y - 0.01]), [-9.07, 0.6], [-9.07, -1.1], [-8.75, -1.75], [-7.98, -1.35], [-7.3, -0.78], [-7.12, -0.2], [-6.5, 0.22]];
-export const LOW = [[-5.1, -8.6], [-5.95, -9.75], [-5.0, -10.25], [-4.3, -9.65], [-3.85, -9.42], [-3.3, -9.5], [-2.5, -9.98], [-1.85, -10.3], [-1.45, -10.7], [-1.25, -11.38], ...arcs(R_B, -95.8, -85.2, [0, 0], 2), [0.95, -8.5], [-0.8, -8.2], [-3.2, -7.6], [-4.2, -8.15]];
-export const RING = [...arcs(R_B, -83.2, 197.4, [0, 0], 2), [-10.95, -3.78], [-10.5, -4.12], [-9.95, -4.16], [-9.35, -3.82], [-8.88, -3.1], [-8.58, -2.4], [-8.02, -1.52], [-7.3, -0.9], [-7.05, -0.3], [-7.0, 0.6], [-7.5, 2], ...arcs(8.4, 163, -80.7, [0, 0], 3)];
+export const COVER = soft([[-5.9, -0.1], ...LOBE.map(([x, y]) => [x + 0.01, y - 0.01]), [-9.07, 0.6], [-9.07, -1.1], [-8.75, -1.75], [-7.98, -1.35], [-7.3, -0.78], [-7.12, -0.2], [-6.5, 0.22]], 0.3);
+export const LOW = soft([[-5.1, -8.6], [-5.95, -9.75], [-5.0, -10.25], [-4.3, -9.65], [-3.85, -9.42], [-3.3, -9.5], [-2.5, -9.98], [-1.85, -10.3], [-1.45, -10.7], [-1.25, -11.38], ...arcs(R_B, -95.8, -85.2, [0, 0], 2), [0.95, -8.5], [-0.8, -8.2], [-3.2, -7.6], [-4.2, -8.15]], 0.3);
+export const RING = soft([...arcs(R_B, -83.2, 197.4, [0, 0], 2), [-10.95, -3.78], [-10.5, -4.12], [-9.95, -4.16], [-9.35, -3.82], [-8.88, -3.1], [-8.58, -2.4], [-8.02, -1.52], [-7.3, -0.9], [-7.05, -0.3], [-7.0, 0.6], [-7.5, 2], ...arcs(8.4, 163, -80.7, [0, 0], 3)], 0.35);
 export const CLICK = [...arcs(0.24, 0, 180, [-9.35, 0.85], 30), ...arcs(0.24, 180, 360, [-9.35, -0.8], 30)];
-export const TAB = [[-3.55, -12.4], [-3.45, -11.2], [-3.1, -10.62], [-2.5, -10.38], [-1.95, -10.48], [-1.5, -11], [-1.38, -12.55]];
+export const TAB = soft([[-3.55, -12.4], [-3.45, -11.2], [-3.1, -10.62], [-2.5, -10.38], [-1.95, -10.48], [-1.5, -11], [-1.38, -12.55]], 0.25);
 // jewels: middle, radius of the stone, radius of its land (plain, no pattern)
 export const JEWELS = {
   train: [[[-1.85, 6.65], 0.5, 0.72], [[-5.65, 4.3], 0.38, 0.58], [[-5.02, 2.22], 0.38, 0.55], [[5.35, 4.2], 0.42, 0.62]],
@@ -118,7 +119,7 @@ export const JEWELS = {
 };
 // screws: middle, head radius, slot's way in degrees
 export const SCREWS = {
-  ring: [[[-6.55, 7.77], 0.64, -50], [[-10.48, 1.63], 0.42, 85], [[-9.83, -2.55], 0.62, 6], [[9.95, 1.0], 0.55, 40], [[9.6, -1.7], 0.6, 100]],
+  ring: [[[-6.55, 7.77], 0.64, -50], [[-10.48, 1.63], 0.42, 85], [[-9.83, -2.55], 0.62, 6], [[10.1, 1.0], 0.5, 40], [[9.98, -1.8], 0.55, 100]],
   cover: [[[-8.18, 0.0], 0.58, -48]], big: [[-6.52, 1.32], 0.84, -68], low: [[SCREW_C, 0.58, 28]], tab: [[-2.52, -11.35], 0.9, 40], eight: [[[-3.82, -10.27], 0.44, 50]],
   cap: [[[-0.13, 0.8], 0.4, -30], [[-0.62, -0.53], 0.4, -40], [[0.83, -0.25], 0.42, -50]],
 };
@@ -126,13 +127,14 @@ export const PINS = [[-4.85, -9.22], [0.17, -10.47]], EIGHT = [[-3.82, -10.27, 0
 export const STAR = { at: [-7.45, -7.95], r: 0.62, waist: 0.17, turn: 18 };
 // where the pattern begins, by bridge (figures)
 export const PATTERN = { train: { s0: -1.11, c: 7.55, turned: true }, right: { s0: 1.29, c: -6.42, turned: true }, cock: { s0: -3.44, c: -6.42, turned: true }, rotor: { s0: -9.48, c: 1.17 } };
-export const NAME = { at: [5.72, 0.98], w: 3.1, h: 0.86, cap: 0.5, line: 0.075 };      // H1837 in its frame
+export const NAME = { at: [5.72, 0.98], w: 3.1, h: 0.86, cap: 0.52, line: 0.075 };      // H1837 in its frame
 
 // ---- the rotor, drawn hanging: the weight down and the words upright. On back-tt.png it is turned 99.5 degrees.
 export const REST = 99.5;
+// NOT IN DIMS: the rim is lit out to 12.45 on back-tt.png and black beyond, where dims.js has mvR 12.8 (published); lip 12.62 is an estimate between the two.
 export const ROTOR = { face: 10.97, rim: 12.45, lip: 12.62, hub: 3.6, eye: 2.86, groove: 9.92, inner: 3.74, line: 0.15 };
 const side = [[-10.97, -0.08], [-10.4, -0.13], [-9.95, -0.45], [-9.66, -1.0], [-9.32, -1.48], [-8.9, -1.72], [-5.4, -2.82], [-5.02, -2.86], [-4.68, -2.7], [-3.95, -1.98]], flip = (l) => l.map(([x, y]) => [-x, y]).reverse();
-export const WEB = [...side, ...arcs(ROTOR.hub, 200, -20, [0, 0], 3), ...flip(side), ...arcs(ROTOR.face, -0.4, -179.6, [0, 0], 2).slice(1, -1)];
+export const WEB = soft([...side, ...arcs(ROTOR.hub, 200, -20, [0, 0], 3), ...flip(side), ...arcs(ROTOR.face, -0.4, -179.6, [0, 0], 2).slice(1, -1)], 0.4);
 /** Where the rim's rounded end lies at radius r: its height. */
 export const tipY = (r) => -0.08 - 1.25 * Math.max(0, (r - 11.15) / 1.47) ** 2.2;
 const cusp = [[-9.7, -2.06], [-5.05, -3.4], [-3.5, -2.13], [-3.0, -2.13]];
