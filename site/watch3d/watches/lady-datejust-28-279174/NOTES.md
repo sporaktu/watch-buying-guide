@@ -61,6 +61,9 @@ says so.
 - The dark band along the case's flank stops a little short of the lug tips.
 - The Oyster's links far from the case look shorter from the front than on Rolex's pictures: Rolex lays the band flatter there than in
   its own side view, which this one follows. Its outer rows are about 0.2 mm narrower at the second link.
+- The Jubilee and the President follow Rolex's side view too, so below the case their links look shorter from the front than on its pictures, with
+  weaker steps of black and white. The President's first joints sit 0.5 mm too far out, and no side view of a real one was found.
+- From behind, the polished rows of the Jubilee and the President show thin dark lines the photographs lack.
 - No picture of an open clasp of a 28 was found. The inside of both clasps, their blades and hinges, is an estimate.
 - The dark sides of the gold hands are black; Rolex's are dark brown. The applied coronet is flatter than the real one.
 - On the white Roman dial the left wall of the date window is too pale.
