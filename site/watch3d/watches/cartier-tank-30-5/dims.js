@@ -21,7 +21,7 @@ const FRANCAISE = {
   // --- dial [R] WSTA0067-6 laid flat on its hour blocks: raised metal numerals, blocks and lines for the minutes, three cut frames, a date at 3 beside a short III; the hands from the same picture
   dialTop: 4.85, dialT: 0.4, numT: 0.15,
   trackX: 5.59, trackY: 5.575, frameOut: 6.205, frameIn: 4.935, numInX: 6.65, numInY: 6.59, numX: 9.49, numY: 9.43, dateX: 6.84, dateW: 2.31, dateH: 2.03,
-  hourL: 5.6, minuteL: 8.6, secondsL: 8.58, secondsTail: 3.53, hourW: 0.79, minuteW: 0.65, hubR: 1, pinR: 0.28, hourZ: 5.22, minuteZ: 5.54, secondsZ: 5.8, handT: 0.2, pinTop: 6.12,
+  hourL: 5.6, minuteL: 8.6, secondsL: 8.58, secondsTail: 3.53, hourW: 0.79, minuteW: 0.65, hubR: 1, pinR: 0.28, hourZ: 5.19, minuteZ: 5.51, secondsZ: 5.77, handT: 0.2, pinTop: 6.09,
 };
 
 /** The bracelet [R] side: nine links a side, the last but one short, each with a round end in the hollow end of the next. Every pad of WSTA0067-7 was fitted to one outline
