@@ -10,6 +10,8 @@
 //
 // Depth is in millimetres into the skin; below 0 the part is clear of it. It is taken at every corner and on the faces between
 // them, every 0.4 mm (a flat face lies deeper in a round wrist than its corners do), copies (InstancedMesh) included.
+// The skin is the wrist's own outline, the same all along the stretch a watch covers. A sprung coil winds on up the forearm, where the
+// arm has another shape: past that stretch it is measured against the arm as drawn (skinAt in site/watch3d/kit/wrist-arm.js).
 // It exits 1, and says why, when for any wrist
 //   - a part lies deeper than 0.29 mm (the kit's own fit stops at 0.25, and at 0.28 for links drawn as copies);
 //   - a link has come open: two meshes of the band that met edge to edge as the watch was built lie more than 0.1 mm apart
@@ -43,11 +45,12 @@ function serve(site) {
 
 /** Runs in the page. Gives window.DEPTH: open(watch, choice, mm), size(mm), measure(only?), push(part, by), torn(pull?). seams: watch3d-seams.mjs. */
 async function inPage(seams) {
-  const THREE = await import('/watch3d/vendor/three.module.js'), fit = await import('/watch3d/kit/wrist-fit.js'), { mount } = await import('/watch3d/kit/stage.js');
+  const THREE = await import('/watch3d/vendor/three.module.js'), fit = await import('/watch3d/kit/wrist-fit.js'), { makeArm, MAN } = await import('/watch3d/kit/wrist-arm.js'), { WOMAN } = await import('/watch3d/kit/wrist-woman.js'), { mount } = await import('/watch3d/kit/stage.js');
   // The stage hands out no scene. The one it draws is the one a lamp is put in; the watch is the group put in it.
   const add = THREE.Object3D.prototype.add; let scene = null;
   THREE.Object3D.prototype.add = function (...all) { if (this.isScene && all.some(o => o && o.isDirectionalLight)) scene = this; return add.apply(this, all); };
   const PART = /^(case|bezel|dial|hands|back|movement|head|crystal|crown|bracelet|strap|clasp|buckle)\b/, STEP = 0.4;
+  const EVEN = [-28, 24], arms = {};       // from where to where along it the arm has the wrist's own outline (wrist-arm.js)
   let H = null, watch = null, mm = 0; const links = seams(THREE);
 
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return [].concat(o.material).some(m => m && m.visible); };
@@ -61,7 +64,8 @@ async function inPage(seams) {
 
   function measure(only) {
     const arm = scene.children.find(o => o.name === 'wrist'), section = fit.sectionOf(mm), mid = arm.position.z, parts = {}, round = new Uint8Array(72);
-    const deep = (y, z) => fit.radiusOf(section, y, z - mid) - Math.hypot(y, z - mid), turn = (r) => Math.atan2(r[1], r[2] - mid) / Math.PI * 36 + 36;
+    const { arm: whose, how } = H.wrist, made = how === 'coil' ? arms[whose] ||= makeArm(whose === 'f' ? WOMAN : MAN) : null, k_ = mm / fit.GIRTH;
+    const deep = (x, y, z) => (made && (x < EVEN[0] || x > EVEN[1]) ? -k_ * made.skinAt(x / k_, y / k_, (z - mid) / k_) : fit.radiusOf(section, y, z - mid) - Math.hypot(y, z - mid)), turn = (r) => Math.atan2(r[1], r[2] - mid) / Math.PI * 36 + 36;
     const one = new THREE.Matrix4(), m = new THREE.Matrix4(), v = new THREE.Vector3();
     watch.updateMatrixWorld(true);
     watch.traverse((o) => {
@@ -79,9 +83,9 @@ async function inPage(seams) {
           let a = q.map(turn); if (Math.max(...a) - Math.min(...a) > 36) a = a.map(x => (x < 36 ? x + 72 : x));   // across the very bottom, where the count starts again
           const lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 36) for (let i = Math.floor(lo); i <= hi; i++) round[i % 72] = 1;
           // No point of a face is further from its nearest corner than the longest side: a face that much clearer is not walked.
-          const k = Math.max(...q.map(r => deep(r[1], r[2]))) + long < e.depth ? 0 : Math.max(1, Math.ceil(long / STEP));
+          const k = Math.max(...q.map(r => deep(...r))) + long < e.depth ? 0 : Math.max(1, Math.ceil(long / STEP));
           for (let i = 0; i <= k && k; i++) for (let j = 0; j <= k - i; j++) {
-            const f = i / k, g = j / k, r = [0, 1, 2].map(x => q[0][x] * (1 - f - g) + q[1][x] * f + q[2][x] * g), d = deep(r[1], r[2]);
+            const f = i / k, g = j / k, r = [0, 1, 2].map(x => q[0][x] * (1 - f - g) + q[1][x] * f + q[2][x] * g), d = deep(...r);
             if (d > e.depth) { e.depth = d; e.at = r; e.mesh = o.name || top.name; }
           }
         }

@@ -15,9 +15,10 @@ export const YELLOW = 0xf0ca8c;
 // d: the direction mirrored, in the watch's axes (+Z out of the dial, +Y to 12). The room stands still as the watch turns.
 const ROOM = `float side = abs( d.x ), e = degrees( asin( clamp( d.y, -1.0, 1.0 ) ) ); e += e < 0.0 ? 9.0 * smoothstep( 0.45, 0.8, side ) : 0.0;
 float up = 0.42 + 0.27 * smoothstep( 5.0, 24.0, e ) + 0.27 * smoothstep( 24.0, 48.0, e ) - 0.55 * smoothstep( 54.0, 80.0, e );
-float down = 0.6 + 0.26 * smoothstep( 18.0, 36.0, - e ) - 0.24 * smoothstep( 70.0, 88.0, - e );
+float down = 0.6 + 0.34 * smoothstep( 18.0, 36.0, - e ) - 0.3 * smoothstep( 62.0, 88.0, - e );
 up = mix( max( up, level ), 0.98, smoothstep( 0.4, 0.68, side ) ); down = max( down, level );
 float v = e > - 9.0 ? mix( black, up, smoothstep( - 7.0 + 3.0 * wide, - 2.0 + 5.0 * wide, e ) ) : mix( black, down, smoothstep( 11.0 + 3.0 * wide, 17.0 + 4.0 * wide, - e ) );
+v *= 1.0 - 0.2 * smoothstep( - 0.05, 0.3, d.x ) * smoothstep( 0.8, 0.5, side );
 v *= 1.0 - 0.25 * exp( - pow( ( d.x + 0.3 ) / 0.09, 2.0 ) ) - 0.14 * exp( - pow( ( d.x - 0.36 ) / 0.08, 2.0 ) );
 return v * mix( 0.55, 1.0, smoothstep( - 0.6, 0.1, d.z ) );`;
 
@@ -40,7 +41,7 @@ export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, 
       #endif
       #include <opaque_fragment>`)}`;
   };
-  m.customProgramCacheKey = () => `tubogas room 4 ${studio} ${box} ${f(bright)} ${level} ${black}`;
+  m.customProgramCacheKey = () => `tubogas room 5 ${studio} ${box} ${f(bright)} ${level} ${black}`;
   return m;
 }
 
