@@ -24,9 +24,10 @@ export const LETTERS = {
   R: ['####.', '#...#', '####.', '#..#.', '#...#'], I: ['.###.', '..#..', '..#..', '..#..', '.###.'], H: ['#...#', '#...#', '#####', '#...#', '#...#'],
   M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], O: ['.###.', '#...#', '#...#', '#...#', '.###.'],                       // [R] so far; the rest from the same blocks [E]
   E: ['#####', '#....', '####.', '#....', '#####'], D: ['####.', '#...#', '#...#', '#...#', '####.'], W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
-  L: ['#....', '#....', '#....', '#....', '#####'], P: ['####.', '#...#', '####.', '#....', '#....'], ' ': ['.....', '.....', '.....', '.....', '.....'],
+  L: ['#....', '#....', '#....', '#....', '#####'], G: ['.###.', '#....', '#.###', '#...#', '.###.'], P: ['####.', '#...#', '####.', '#....', '#....'], ' ': ['.....', '.....', '.....', '.....', '.....'],
   0: ['.###.', '#..##', '#.#.#', '##..#', '.###.'], 1: ['..#..', '.##..', '..#..', '..#..', '.###.'], 2: ['####.', '....#', '.###.', '#....', '#####'], 3: ['####.', '....#', '.###.', '....#', '####.'],
   4: ['#..#.', '#..#.', '#####', '...#.', '...#.'], 5: ['#####', '#....', '####.', '....#', '####.'],
+  6: ['.###.', '#....', '####.', '#...#', '.###.'], 7: ['#####', '....#', '...#.', '..#..', '..#..'], 8: ['.###.', '#...#', '.###.', '#...#', '.###.'], 9: ['.###.', '#...#', '.####', '....#', '.###.'],
   // the four-letter words' narrow letters, from the manual's figures [R]
   c: ['.##', '#..', '#..', '#..', '.##'], n: ['#...#', '##..#', '#.#.#', '#..##', '#...#'], t: ['###', '.#.', '.#.', '.#.', '.#.'],
 };
@@ -116,6 +117,8 @@ export function light(s) {
 /** A list of failures: every segment a screen names must exist, and no two segments may touch. */
 export function checkSegments(screens) {
   const bad = [], all = new Set(SEGMENTS.map(s => s.id));
+  for (const [name, s] of screens) for (const ch of NARROW[s.word] || s.word || '') if (!LETTERS[ch]) bad.push(`${name}: no letter ${ch}`);
+  if (bad.length) return bad;
   for (const [name, s] of screens) for (const id of light(s)) if (!all.has(id)) bad.push(`${name}: there is no segment ${id}`);
   for (const d of DAYS) if (blocksOf(d).some(id => +id.split(':')[1] > COLUMNS - 1)) bad.push(`${d} is wider than the row`);
   const box = SEGMENTS.filter(s => /^[dbn]/.test(s.id)).map(s => { const p = s.shapes[0][0]; return [s.id, Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[1]))]; });

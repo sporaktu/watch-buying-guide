@@ -95,6 +95,8 @@ export function screens() {
   for (let d = 1; d <= 7; d++) out.push([DAYS[at(d).getDay()], makeModule().screen(at(d), true)]);
   const m = makeModule(); m.press.adjust(); out.push(['steps', m.screen(at(1), true)]); m.press.adjust();
   for (const k of ['stopwatch', 'timer', 'dual', 'alarm']) { m.press.mode(); m.press.up(); out.push([k, m.screen(at(1), true)]); }
+  for (let i = 2; i <= 6; i++) { m.press.search(); out.push([`alarm ${i}`, m.screen(at(1), true)]); }
+  const w = makeModule(); w.press.mode(); w.press.up(); for (let n = 1; n < 10; n++) { w.press.search(); w.pass(1); w.press.adjust(); w.press.search(); out.push([`lap ${w.state.sw.no}`, w.screen(at(1), true)]); }
   m.press.mode(); m.pass(1); m.pass(2.5); m.press.up(); m.pass(4); out.push(['connected', m.screen(at(1), true)]);
   return out;
 }
