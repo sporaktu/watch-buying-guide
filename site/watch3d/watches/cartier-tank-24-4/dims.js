@@ -20,8 +20,8 @@ const AMERICAINE = {
   barY: 20.7, barZ: 0.9, barR: 0.75,
   // --- crown [R] side, front: eight flat sides, a collar, a faceted stone
   crownZ: 3.8, crownSides: 8, crownR: 2.85, crownX0: 12.3, crownX1: 13.7, crownX2: 14.5, crownX3: 15.7, collarR: 2.5, stoneR: 2.0,
-  // --- dial [R] front: a track with arched ends (corners at trackCorner), numerals that lean towards the middle
-  dialT: 0.4, trackX: 4.2, trackCorner: 8.4, trackY: 9.7, trackInX: 3.0, trackInCorner: 7.4, trackInY: 8.2, numX: 7.3, numY: 14.7,
+  // --- dial [R] front: a track with arched ends (corners at trackCorner), numerals that lean towards the middle; dialTop is the plate's height at the middle, glassTop less dialUnder
+  dialTop: 5.64, dialT: 0.4, trackX: 4.2, trackCorner: 8.4, trackY: 9.7, trackInX: 3.0, trackInCorner: 7.4, trackInY: 8.2, numX: 7.3, numY: 14.7,
   hourL: 5.0, minuteL: 7.4, hourW: 0.95, minuteW: 0.8, hubR: 1.0, pinR: 0.28, hourZ: 6.0, minuteZ: 6.33, handT: 0.2, pinTop: 6.75,
 };
 
