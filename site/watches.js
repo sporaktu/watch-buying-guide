@@ -144,6 +144,7 @@ window.WBMWatches = [
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
   { face: 'Pink sunray, lumed batons, 28 mm', id: 'lady-datejust-28-279174', name: 'Rolex Lady-Datejust 28', builtBy: 'Claude Opus 5.6' },
   { face: 'Rectangular dial, railway track', id: 'jlc-reverso-small', name: 'Jaeger-LeCoultre Reverso Classic Small', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver drop, fine rays', id: 'serpenti-tubogas', name: 'Bulgari Serpenti Tubogas', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver square dial, outlined numerals', id: 'cape-cod-31', name: 'Hermès Cape Cod 31 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver square dial, outlined numerals and date', id: 'cape-cod-37', name: 'Hermès Cape Cod 37 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver square dial, square minute track', id: 'cape-cod-41', name: 'Hermès Cape Cod 41 mm', builtBy: 'Claude Opus 5.6' },

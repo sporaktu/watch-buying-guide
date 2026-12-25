@@ -1,7 +1,7 @@
 // The Hermès Cape Cod Large, 37 mm, in the versions Hermès lists (models.js), by default in steel on the étoupe single tour strap,
 // ref. W043640WW00: what the stage needs to know about it. How it is built is shared by the Cape Cod's sizes
 // (site/watch3d/families/cape-cod/); its measurements are in dims.js.
-import { capeCod } from '../../families/cape-cod/build.js';
+import { capeCod, outline } from '../../families/cape-cod/build.js';
 import { size } from './dims.js';
 import { axes, models } from './models.js';
 
@@ -17,6 +17,7 @@ export const about = {
     clasp: { dir: [0.12, -0.16, -1], dist: 182, target: [-6, -1.5, -30.5] },
     bracelet: { dir: [0.5, -0.9, 0.33], dist: 192, target: [-5, -9.5, -20.5] },
   },
+  flat: { outline: outline(size) },      // the flat picture is cut to the case, not to a circle
   options: { axes, models },
 };
 

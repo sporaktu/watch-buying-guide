@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "afc96912907de038",
-  "sha": "5d790990b1e5b405"
+  "input": "45c73caf2fe75224",
+  "sha": "8e6ba7d34e2dd520"
  },
  "watches": {
   "navitimer": {
@@ -319,6 +319,10 @@
   "jlc-reverso-small": {
    "input": "8c8dcf0453d470c9",
    "sha": "775bd0aa6cce01b3"
+  },
+  "serpenti-tubogas": {
+   "input": "b955e938d948cbb9",
+   "sha": "5e1b6040a0e99e02"
   },
   "cape-cod-31": {
    "input": "2e942dd99d2e47e7",

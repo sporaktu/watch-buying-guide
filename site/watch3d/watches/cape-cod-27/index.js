@@ -1,7 +1,7 @@
 // The Hermès Cape Cod Mini, 27 mm, in the versions Hermès lists (models.js), by default in steel on the natural Barenia single tour strap,
 // ref. W408339WW00: what the stage needs to know about it. How it is built is shared by the Cape Cod's sizes
 // (site/watch3d/families/cape-cod/); its measurements are in dims.js.
-import { capeCod } from '../../families/cape-cod/build.js';
+import { capeCod, outline } from '../../families/cape-cod/build.js';
 import { size } from './dims.js';
 import { axes, models } from './models.js';
 
@@ -16,6 +16,7 @@ export const about = {
     back: { dir: [0.6, 0.1, -0.79], dist: 165, target: [-9, -1, -15] },
     bracelet: { dir: [0.5, -0.9, 0.33], dist: 160, target: [-4, -8, -18] },
   },
+  flat: { outline: outline(size) },      // the flat picture is cut to the case, not to a circle
   options: { axes, models },
 };
 
