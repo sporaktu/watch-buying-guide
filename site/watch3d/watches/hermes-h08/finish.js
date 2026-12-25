@@ -34,6 +34,25 @@ function mottle(g, S) {
   for (let k = 0; k < 9000; k++) { const v = 110 + r() * 90; g.fillStyle = `rgba(${v},${v},${v},0.5)`; const x = r() * S, y = r() * S; g.fillRect(x, y, 1 + 2 * r(), 1 + r()); }
 }
 
+/** Bright metal that never goes quite black: where the room gives it nothing, it still sees a dim gray sky, lighter upward. It fades with the room at
+ *  night, and on the wrist it is off, since that room is light all round. three's clone() drops it, so it goes on last. */
+const LEAST = 0.13;              // [E] by eye: the bracelet's center pieces read about 70 of 255 where they were 40
+const CASE_DAY = 1 / 8;          // the envMapIntensity the display case gives a dressed material by day (kit/display.js)
+function lift(m, level) {
+  const least = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeRender = (_, scene) => { least.value = scene.children.some((o) => o.name === 'wrist room') ? 0 : level * Math.min(1, m.envMap ? m.envMapIntensity / CASE_DAY : scene.environmentIntensity); };
+  m.onBeforeCompile = (sh, r) => {
+    before.call(m, sh, r); sh.uniforms.h08Least = least;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float h08Least;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, normal ), viewMatrix ), seen = reflectedLight.indirectSpecular;
+        vec3 sky = h08Least * mix( 0.75, 1.5, smoothstep( -0.5, 0.9, ray.y ) ) * diffuseColor.rgb;
+        reflectedLight.indirectSpecular = sqrt( seen * seen + sky * sky ); }`);
+  };
+  m.customProgramCacheKey = () => `${key}|h08 least`;
+  return m;
+}
+
 export function makeFinish(M) {
   const F = {}, ti = makeTitanium(M);
   // The maker's pictures show this titanium as an even gray, lighter and cooler than the kit's.
@@ -50,7 +69,7 @@ export function makeFinish(M) {
   };
   // [R] satin titanium (168, 164, 163) lit, (125, 120, 120) shaded; DLC (69, 65, 62); blue PVD (44, 60, 77); rose gold (240, 193, 153); graphene (55, 55, 55)
   F.metals = {
-    titanium: { satin: ti.satin, satinAO: ti.satinAO, polished: tint(M.polished, 0xd3cfcb), polishedAO: tint(M.polishedAO, 0xd3cfcb), blast: ti.blasted },
+    titanium: { satin: ti.satin, satinAO: ti.satinAO, polished: lift(tint(M.polished, 0xd3cfcb), LEAST), polishedAO: lift(tint(M.polishedAO, 0xd3cfcb), LEAST), blast: ti.blasted },
     dlc: coated(0x4b4a4a, 0x626161),
     blue: coated(0x263f5c, 0x34547a),
     gold: coated(0xd9b28c, 0xe8c09c),
@@ -71,7 +90,7 @@ export function makeFinish(M) {
   // Ceramic: brushed like metal on top, glossy on its sides.
   const ceramic = (top, side, ring) => ({ top: tint(ti.satin, top, { metalness: 0.6, roughness: 0.42 }), wall: gloss(side), bevel: gloss(side), ring });
   const streaky = ti.satin.clone(); streaky.normalScale.set(0.85, 0.85);        // the bezel's grain is coarser than the case's
-  const steel = tint(M.polished, 0xd9d7d4);
+  const steel = lift(tint(M.polished, 0xd9d7d4), 0.6 * LEAST);
   F.bezels = {
     titanium: { top: streaky, wall: F.metals.titanium.polished, bevel: F.metals.titanium.polished, ring: steel },
     black: ceramic(0x4a4a4b, 0x141415, steel),
