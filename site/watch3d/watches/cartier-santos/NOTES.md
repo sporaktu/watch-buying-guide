@@ -141,8 +141,8 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
 - Strict six views: no warnings, and the whole watch in every one.
 - `checkDims()` is empty and the loop check passes; both seen to fail when broken on purpose.
 - `tools/wrist-depth.mjs` at 160, 193 and 215 mm on the bracelet, the leather and the rubber: nothing lies deeper than 0.27 mm (limit
-  0.29). `tools/held-depth.mjs` passes for both bands. `tools/cloth-check.mjs`: no sleeve cuts the watch.
-- Every version looked at from the front and at an angle, in the studio light; five of them in the display case; two at night.
+  0.29). `tools/held-depth.mjs` passes for the bracelet, the leather, the rubber and the titanium. `tools/cloth-check.mjs`: no sleeve cuts the watch.
+- Every reference looked at from the front and at an angle, and most of the second straps, in the studio light or the display case; two at night.
 
 ## Not checked
 

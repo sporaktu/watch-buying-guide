@@ -45,7 +45,7 @@ Claude Opus 5.6 throughout; cheaper helpers (Haiku) did the picture searches.
 - **Case:** one slim bent body, brushed, with a narrow polished bevel; on WSSA0046 its top is black lacquer between thin steel lines.
 - **Crown:** a ring of 16 beads and a smooth, pointed stone.
 - **Bezel:** a polished frame that falls away outward and bends with the watch, eight slotted screws, steel rings around them in the lacquer.
-- **Dial:** four faces. Silver with flat black numerals; gray and blue with raised gold numerals and a sunk square of 180 rays; black with
+- **Dial:** four faces. Silver with flat black numerals and two squares pressed in as fine gray lines; gray and blue with raised gold numerals and a sunk square of 180 rays; black with
   raised steel numerals and thirteen squares cut one inside the other.
 - **Back:** four slopes to a square panel, four screws, engraved by metal and movement.
 - **Strap:** alligator with large square scales, beige lining, two loops, a pin buckle like a C with a point, and at each lug a
