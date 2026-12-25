@@ -24,7 +24,8 @@ import { flat, matrix, readMap, readStreets, pinsOf, clusterer, WORLD, NEAREST }
 
 let SITE = path.join(import.meta.dirname, '..', 'site');
 const J = JSON.stringify;
-const real = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8'));
+const offices = () => JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8'));
+let real = offices();
 
 // ---------- Offices made up for the check ----------
 const TOWNS = [
@@ -414,7 +415,7 @@ async function tools(page, o, prefix = '') {
 await run(async () => {
   const o = {}, args = process.argv.slice(2);
   while (args.length) { const k = args.shift(); if (!['--only', '--shots', '--site'].includes(k) || !args.length) throw new UsageError('usage: node tools/hq-check.mjs [--site DIR] [--only sums,desktop,phone,webkit,time] [--shots DIR]'); o[k.slice(2)] = args.shift(); }
-  if (o.site) SITE = path.resolve(o.site);
+  if (o.site) { SITE = path.resolve(o.site); real = offices(); }
   const parts = o.only ? o.only.split(',') : ['sums', 'desktop', 'phone', 'webkit'];
   if (parts.some((p) => !PARTS[p])) throw new UsageError(`the parts are ${Object.keys(PARTS).join(', ')}`);
   if (o.shots) mkdirSync(o.shots, { recursive: true });
