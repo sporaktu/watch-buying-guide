@@ -37,6 +37,7 @@ export const about = {
   options: { axes, models },
 };
 
+const INKED = ['278608-4001', '275378-5011', '278608-6001'];       // their dials are printed in an ink of their own: INK in dial.js
 const onStrap = (m) => m.band !== 'bracelet';
 const trimOf = (m) => (m.metal === 'steel' ? 'steel' : m.metal === 'steel-yellow' ? 'yellow' : 'rose');
 
@@ -51,7 +52,7 @@ export const build = inVersions({
     head: { key: (m) => m.metal, parts: () => [
       ['case', () => import('./case.js'), 'buildCase'], ['bezel', () => import('./bezel.js'), 'buildBezel'], ['back', () => import('./back.js'), 'buildBack']] },
     crown: { key: (m) => `${trimOf(m)} ${m.crown}`, parts: () => [['crown', () => import('./crown.js'), 'buildCrown']] },
-    face: { key: (m) => `${m.dial} ${trimOf(m)}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
+    face: { key: (m) => `${m.dial} ${trimOf(m)} ${INKED.includes(m.ref) ? m.ref : ''}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
     // the hands are a unit of their own: watch3d/flat.js takes their pictures by hiding every other group of the watch
     hands: { key: trimOf, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
     stones: { key: (m) => `${m.stones} ${trimOf(m)}`, parts: () => [['stones', () => import('./stones.js'), 'buildStones']] },

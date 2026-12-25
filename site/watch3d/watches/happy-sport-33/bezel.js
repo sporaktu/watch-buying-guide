@@ -15,7 +15,7 @@ const GLASS_EDGE = [[13.25, 7.2], [13.25, 7.55], [13.05, 7.66], [12.5, 7.82]];
 const GLASS = { top: 0.05, edge: 0.12, under: 0.015, floor: 0.012, floorUnder: 0.008 };
 
 function add(group, geo, mat, name, order = 0) {
-  const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; m.castShadow = m.receiveShadow = !order; group.add(m); return m;
+  const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; m.castShadow = false; m.receiveShadow = !order; group.add(m); return m;       // the ring's own shadow drew a hard crescent on the dial, which no picture shows
 }
 const spans = (list) => list.slice(1).map((b, i) => [list[i], b]);      // every stretch its own run: sharp edges
 

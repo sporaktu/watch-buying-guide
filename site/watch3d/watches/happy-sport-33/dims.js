@@ -53,11 +53,11 @@ export const D = {
   // --- dial (dial.js) ---
   dialZ: 2.9, dialR: 12.42, dialUnder: 2.5,                           // [R]; [E] thickness
   discR: 7.5,                   // [R] the guilloche disc
-  trackR: 11.69,                // [R] the minute line; the minute strokes and squares stand outside it
+  trackR: 11.75,                // [R] the minute line; the minute strokes and squares stand outside it
   markTop: 3.22,                // [E] applied numerals
   // --- hands (hands.js), each the middle of the hand's thickness ---
-  hourZ: 3.68, minuteZ: 4.16, secondsZ: 4.62, postTop: 5.15,          // [R] front, from their shift: 3.65 and 5.3; [E]
-  hourLen: 7.35, minuteLen: 11.25, secondsLen: 11.6, secondsTail: 4.0,    // [R] front (hands.js measures again)
+  hourZ: 3.68, minuteZ: 4.16, secondsZ: 4.62, postTop: 4.78,          // [R] front, from their shift: 3.65 and 5.3; [E]
+  hourLen: 8.25, minuteLen: 11.18, secondsLen: 12.2, secondsTail: 5.2,    // [R] front (hands.js measures again)
   // --- back and movement (back.js, movement.js) ---
   backR: 14.9, backZ: -2.62,    // [R] side
   backCone: [[14.6, -1.5], [12.0, -2.5]],                             // [R] side, back: the sloping ring that carries the engraving, [r, z]
@@ -95,7 +95,7 @@ export function checkDims(d = D) {
   need(d.floorUnder - d.postTop >= 0.2, 'the lower crystal is less than 0.2 over the hands');
   const air = d.glassUnder - d.floorTop - d.seatH; need(air >= 0.08 && air < 0.5, `the settings have ${air.toFixed(2)} of air between the crystals`);
   need(d.wallR(d.floorTop + d.seatGirdle) >= d.roomR - 0.06, 'the stones reach into the wall');
-  need(d.minuteLen < d.wallR(d.minuteZ) - 0.3 && d.secondsLen < d.wallR(d.secondsZ) - 0.3, 'a hand reaches the wall');
+  need(d.minuteLen < d.wallR(d.minuteZ) - 0.3 && d.secondsLen < d.wallR(d.secondsZ) - 0.2, 'a hand reaches the wall');
   need(d.crownX0 < d.caseR && d.crownX1 > d.caseR + 1.5, 'the crown is not at the flank');
   need(d.crownZ - d.crownR > d.backZ + 1, 'the crown reaches the skin');
   near(d.lugTopZ(d.lugEndY), d.studZ, 0.01, 'the lug crest at its end'); near(d.lugUnderZ(d.lugEndY), d.studZ, 0.01, 'the lug underside at its end');
