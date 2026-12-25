@@ -17,7 +17,7 @@
 //   movement-9rb2.js, movement-9sa5.js   what shows through the back, and the steel holder ring round it. The rotor is a child
 //                named 'rotor' and the part returns spin(speed)
 //   bracelet.js  both end links and the seven links of each half, up to pin 7      clasp.js  everything between the two pins 7
-//   emblem.js (GS, the blackletter name, the lion), facets.js, lettering.js, birch.js   no parts: helpers
+//   birch.js   the bark. The brand marks, letters and facets come from ../gs-lake-suwa/ (emblem.js, lettering.js, facets.js)
 // A part is built again only when what it depends on changes: KEY below says what that is.
 // The flat still reads the groups by name: glass is meshes whose names contain 'crystal', each hand is one child of the hands
 // group, and the bracelet, clasp, back and 'back movement' are left out by their names.
