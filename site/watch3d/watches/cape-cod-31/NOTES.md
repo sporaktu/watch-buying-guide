@@ -105,7 +105,6 @@ lamps, they keep a gray floor and mirror a soft window straight ahead (`finish.j
 
 ## Known faults
 
-- In the display case the name on the buckle looks nearly black; on Hermès's pictures it is a gray cut in the steel.
 - The bracelet turns away from the case a little early: its second joint stands 25.5 mm from the middle, against 25.9 above and 27.7 below on
   Hermès's picture. A little of the bar shows beside the lugs, which it does not there.
 - Hermès's pictures show the back's emblem with finer lines than are modelled.
@@ -126,3 +125,25 @@ because its camera looks slightly down.
 | Double tour (W040243WW00) | 677,531 | 63 |
 | Single tour (W040232WW00) | 496,667 | 63 |
 | Steel bracelet (W403520WW00) | 759,455 | 35 |
+
+## Checks run on the finished watch
+
+On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026, for all four sizes together.
+
+- Strict six views, exit 0 and no warnings: W408339WW00, W408330WW00, W040243WW00, W040232WW00, W403520WW00, W043640WW00, W043651WW00,
+  W044344WW00, W055453WW00, W408275WW00. In the display case: W040243WW00, W043640WW00, W044344WW00, W408307WW00, W060115WW00, W408276WW00.
+  At night: W040243WW00 and W408275WW00.
+- Every one of the 36 versions was drawn from the front and at an angle and looked at, beside Hermès's own front picture where there is one.
+- All 36 versions built in Node: no warning, nothing broken, `checkDims()` empty in all four sizes; the checks were seen to fail when a figure
+  was changed on purpose.
+- Every version put on in turn and back again, twice, two at once, and thrown away: right version each time, nothing left in memory.
+- On the wrist (`tools/wrist-depth.mjs`): the feminine arm at 125 and 150 mm, the masculine one at 160, 193 and 215 mm. The deepest part of any
+  strap, bracelet, buckle or back lies 0.27 mm in the skin; the limit is 0.29.
+- In the hand (`tools/held-depth.mjs`), both views: passes for both tours, the bracelet, the folding clasps and the rubber; deepest 0.12 mm.
+- Sleeves (`tools/cloth-check.mjs`): 550 over the four sizes, none through a watch.
+- The GMT-Master II, for comparison: 736,705 triangles and 253 draw calls, as before this watch was built.
+
+## Not checked
+
+Firefox, a real phone, the frame rate, the date in another time zone. The model has not been held beside a real Cape Cod: everything rests on
+photographs.

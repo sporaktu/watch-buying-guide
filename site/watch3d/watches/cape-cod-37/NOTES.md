@@ -33,8 +33,15 @@ None. The hands' filling is white, but Hermès names no luminous material, so it
 What the Small's notes say holds here too. For this size alone:
 
 - The enamel and silicon dials of the limited versions (Crepuscule and its like) are gone from the maker's lists and are not built.
+- On a hand much smaller than Hermès sells this double tour for, the long strap lies on the edge of the palm and lifts the head: by 4 mm on the
+  feminine arm at 125 mm, by 2.5 mm on the masculine one at 160 mm. Hermès gives 6.7 to 7.3 inches (170 to 185 mm). At 150 and 193 mm it lies
+  as it should. It comes from how the In hand view lays any strap that goes round twice, not from this watch.
 
 ## Measures
 
 The front beside Hermès's W043640WW00 at 20.03 px a mm: case edges within 0.05 mm, lug height 1.1% short, crown 0.3% short, numerals' widths
 within 2.8% and their places within 0.25 mm. Single tour 511,195 triangles and 72 draw calls, double tour 710,491 and 72.
+
+## Checks run, and what was not checked
+
+The same for all four sizes: see the Small's notes (`site/watch3d/watches/cape-cod-31/NOTES.md`).

@@ -43,3 +43,7 @@ What the Small's notes say holds here too. For this size alone:
 
 The front beside Hermès's W408339WW00 at 15.05 px a mm: case edges within 0.2 mm (2.0%), crown 2.0% short. Single tour 489,359 triangles and
 65 draw calls, double tour 657,503 and 65.
+
+## Checks run, and what was not checked
+
+The same for all four sizes: see the Small's notes (`site/watch3d/watches/cape-cod-31/NOTES.md`).

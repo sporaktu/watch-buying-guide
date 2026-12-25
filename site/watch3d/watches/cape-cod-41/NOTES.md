@@ -55,3 +55,7 @@ What the Small's notes say holds here too. For this size alone:
 
 The front beside Hermès's W044344WW00: case edges within 0.35 mm (2.2%), lug height 0.4% short, crown 1.1% short. The quartz watch on a strap has
 507,107 triangles and 67 draw calls.
+
+## Checks run, and what was not checked
+
+The same for all four sizes: see the Small's notes (`site/watch3d/watches/cape-cod-31/NOTES.md`).
