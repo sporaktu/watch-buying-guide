@@ -12,19 +12,24 @@ float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + 
 // The case: white in front, a black band toward 12 and 6 that crosses the lugs near their tips, a dark sweep over the roots of
 // the two lower lugs [R, front picture]; to the sides a white tent, a step darker square on (so a flank does not melt into a
 // pale page), with a dark line where it opens toward the viewer [R, side view: the flank's top 0.9 mm is black].
-const CASE = `
+// The bands lie where the steel of the size's own lugs and flanks turns to them, so a size may give its own (size table rooms, CASE): tips the
+// two black bands, side how far to the sides they reach, flank the dark line [from, to, softness], step how much darker a flank is square on and in two stripes beside that, edge what else it shows.
+const CASE_BANDS = { tips: 'bar( t, 2.17, 2.34, 0.02 ) + bar( t, - 2.06, - 1.55, 0.02 )', side: '0.28, 0.36', flank: '0.22, 0.52, 0.03', step: '0.22', edge: '' };
+const caseRoom = (own) => `
 float room( vec3 d ) {
   float ay = abs( d.y ), ax = abs( d.x );
   float v = mix( 0.75, 1.55, smoothstep( - 0.2, 0.8, d.z ) ) * ( 0.96 + 0.1 * d.y );
   float t = atan( d.y, d.z );
-  v = mix( v, 0.02, ( bar( t, 2.17, 2.34, 0.02 ) + bar( t, - 2.06, - 1.55, 0.02 ) ) * ( 1.0 - smoothstep( 0.28, 0.36, ax ) ) );
+  v = mix( v, 0.02, ( ${own.tips} ) * ( 1.0 - smoothstep( ${own.side}, ax ) ) );
   v = mix( v, mix( 0.02, 0.17, 1.0 - smoothstep( - 0.42, - 0.16, d.y ) ), bar( d.y, - 0.46, - 0.03, 0.015 ) * smoothstep( 0.72, 0.82, d.z ) );
-  float wall = mix( 0.98, 0.8, smoothstep( - 0.1, 0.5, - d.y ) ) * ( 1.0 - 0.22 * smoothstep( 0.8, 0.97, ax ) );
-  wall = mix( wall, 0.05, bar( d.z, 0.22, 0.52, 0.03 ) );
-  wall *= 1.0 - 0.22 * bar( ay, 0.62, 0.74, 0.05 );
-  v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );
+  float wall = mix( 0.98, 0.8, smoothstep( - 0.1, 0.5, - d.y ) ) * ( 1.0 - ${own.step} * smoothstep( 0.8, 0.97, ax ) );
+  wall = mix( wall, 0.05, bar( d.z, ${own.flank} ) );
+  wall *= 1.0 - ${own.step} * bar( ay, 0.62, 0.74, 0.05 );
+  v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );${own.edge}
   return v * mix( 0.5, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );
 }`;
+
+const CASE = caseRoom(CASE_BANDS);
 
 // The date lens's face: one soft light with no edges, so that a tilted lens gleams and the studio's lamps leave no hard patch on it.
 const LENS = `
@@ -145,11 +150,15 @@ function paint(pmrem, glsl) {
   return target;
 }
 
-/** The rooms as environment maps. Call dispose() when the watch is freed: the stage does not own them. */
-export function makeRooms(renderer) {
+/**
+ * The rooms as environment maps. Call dispose() when the watch is freed: the stage does not own them. size: for a size that gives bands of
+ * its own for the case; caseLight is then that room as text and a name for it, for the finish (caselight.js).
+ */
+export function makeRooms(renderer, size) {
+  const own = size ? size.own('rooms', 'CASE', CASE_BANDS) : CASE_BANDS, caseText = caseRoom(own);
   const pmrem = new THREE.PMREMGenerator(renderer), made = {};
-  for (const [name, glsl] of Object.entries({ case: CASE, lens: LENS, crown: CROWN, bezel: BEZEL, flutes: FLUTES, band: BAND, brush: BRUSH, links: LINKS, side: SIDE, clasp: CLASP, back: BACK })) made[name] = paint(pmrem, glsl);
+  for (const [name, glsl] of Object.entries({ case: caseText, lens: LENS, crown: CROWN, bezel: BEZEL, flutes: FLUTES, band: BAND, brush: BRUSH, links: LINKS, side: SIDE, clasp: CLASP, back: BACK })) made[name] = paint(pmrem, glsl);
   pmrem.dispose();
   const maps = Object.fromEntries(Object.entries(made).map(([k, t]) => [k, t.texture]));
-  return { ...maps, dispose() { for (const t of Object.values(made)) t.dispose(); } };
+  return { ...maps, caseLight: [COMMON + caseText, caseText === CASE ? 'case' : `case ${own.tips}${own.side}${own.flank}${own.step}${own.edge}`], dispose() { for (const t of Object.values(made)) t.dispose(); } };
 }
