@@ -7,6 +7,7 @@
 // over the first joint. Underneath, as on the maker's picture: a brushed bar as wide as the plates, and beside it two flat
 // corners engraved 7776 and 7786 with a notch each for the quick-release pin.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { merge } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
 import { D, flankR, lugTop, lugTopHeading, lugUnder } from './dims.js';
@@ -185,5 +186,6 @@ export function buildBracelet({ M = {}, F = {}, report } = {}) {
     numbers(marks, F, group);
     const other = new THREE.Group(); other.rotation.z = Math.PI; numbers(marks, F, other); group.add(other);
   }
+  bothSides(group, 'bracelet-brushed');      // the links are open at their ends
   return { group };
 }
