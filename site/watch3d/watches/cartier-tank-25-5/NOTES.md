@@ -93,6 +93,10 @@ Gold takes its colour from its brightness, brown in the dark and pale in the lig
 `site/watch3d/families/tank/finish.js`). The brushing is a tile of streaks 0.05 to 0.15 mm wide on top of the kit's finer scratches: up and down by 10 per
 cent of the light on WSTA0106 (maker 10), 7 on WSTA0105 (6) and 15 on WSTA0083 (19).
 
+The straps have a softer room of the same kind. The studio's lamps stand above 12, which laid a grey haze over the leather there and left the half below 6
+nearly black: 49 and 11 on the black calf where the maker's front has 41 and 33. Now it is 47 and 41, the brown alligator 74 and 67 (76 and 52), the tan one
+136 and 130 (158 and 167). How much of the room each hide mirrors (`gleam` in `site/watch3d/families/tank/leather.js`) was matched to the maker's fronts.
+
 The display case, the wrist and the night view put their own rooms in the place of these, and there the metal is as the kit makes it.
 
 ## Known faults
@@ -102,6 +106,7 @@ The display case, the wrist and the night view put their own rooms in the place 
 - On the smallest Française the IX is a little too light (189 against 166) and the raised print a little faint.
 - The shade inside the Française's date window is weaker than the maker's.
 - STAINLESS STEEL on the Must's folding clasp is hard to read in the studio's light; in the display case it reads well.
+- On the wrist the curved cases stand clear of the skin at their middle: the smallest Française by 0.63 mm, the large steel Américaine by 0.28 to 0.55.
 - The creases of a leather strap are the same on every width of the same hide.
 
 ## Not done
@@ -115,7 +120,7 @@ The display case, the wrist and the night view put their own rooms in the place 
 - Started 19:23 on 2026-12-24, with a stop of about three hours that evening; the first commit at 20:02.
 - About 6,700 lines of JavaScript in 70 files: the family in `site/watch3d/families/tank/` and eleven watch folders with measurements and versions only.
   Nothing added to or changed in `site/watch3d/kit/` here (two small changes went in by pull requests of their own: a case may say where it ends,
-  `caseEnd`, 261, and the short note under a choice that changes more than three other parts); in `tools/` one line in the list the complications page is
+  `caseEnd`, 261, and the short note under a choice that changes more than three other parts, 262); in `tools/` one line in the list the complications page is
   made from.
 - Drawn each frame, shadow pass included: 256,922 triangles in 68 draw calls for WSTA0106. The others lie between 176,648 (WSTA0116) and 285,088
   (WGTA0346), but for the skeleton with its movement: 419,000 in 266 (WHTA0040). The GMT-Master II before this watch: 736,705 and 253.
@@ -123,3 +128,27 @@ The display case, the wrist and the night view put their own rooms in the place 
   dial 212. On leather the strap has 61,428 and the buckle 8,880.
 - A change of version takes at most 1.2 s the first time, on the skeleton.
 - Six of the 41 references are sold with a second strap. Each strap is a version of its own at the same price, which makes 47.
+
+## Checks run on the finished watch
+
+On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026, except where another is named.
+
+- Strict six views: all eleven sizes, and WSTA0136, WGTA0011, WSTA0141, WGTA0344 and WHTA0040; at night four versions; in the display case eight. All exit 0
+  with no warnings, the whole watch in every view. Pictures of the bracelet versions were shot one commit before the straps got their light.
+- The straight front of all 47 versions, each laid beside the maker's. Close-ups of 13. Close-up cameras (az, el, distance, x, y, z): dial 0,0,45,0,0,3;
+  crown 35,-20,45,14.5,0,2; clasp 0,78,100,0,2,-48; link 30,40,95,0,18,1; strap 0,25,95,0,22,0; buckle 0,80,95,0,1,-53; lining 200,30,130,0,20,-15.
+- Numerals against the maker's close-ups, largest offset in mm: 0.011 (25.5 Must), 0.012 (22), 0.008 (24.4), 0.017 (19.4), 0.015 (15.2). Outlines only: 0.019
+  or less (solar, Louis Cartier, 27.75), 0.038 (16.5), 0.049 (31).
+- On the wrist: every size and each kind of band on the feminine arm at 125, 150 and 200 mm and the masculine at 160, 193 and 215: nothing deeper than
+  0.28 mm in the skin. In the hand and from the back: nothing through a finger. The shirt cuff keeps 0.33 mm or more.
+- `checkDims()` is empty for every size, the loop of links and the path of the strap among its checks.
+- Every version put on twice leaves the same number of parts; the hands agree with the clock; the skeleton's balance passes its middle eight times a second.
+- Dark faces: none in the studio (twelve versions) nor in the display case (eight).
+- The page: clean console on all eleven; the flat dial with and without WebGL; the panel on a phone, a tablet and a wide window, in full screen and side by
+  side (these need pull request 262); pick cards, loading dial and random pick; four sizes in WebKit with an iPhone profile.
+- `tools/guide-check.mjs` and `tools/lab-check.mjs` fail, and fail the same way on main without this watch: one counts 108 recommended brands where the
+  site has 109, the other reads a sentence about the moon phase.
+
+## Not checked
+
+Firefox, a real phone, the frame rate, and `tools/watch3d-loopcheck.mjs`, which looks for a bracelet file in the watch's own folder and finds none in a family.
