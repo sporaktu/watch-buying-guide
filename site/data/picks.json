@@ -3149,6 +3149,55 @@
    "watch3d": "gs-lake-suwa"
   },
   {
+   "key": "grand-seiko-ushio-300-diver",
+   "img": "grand-seiko-ushio-300-diver",
+   "brand": "Grand Seiko",
+   "brandKey": "Grand Seiko",
+   "origin": "Japan",
+   "model": "Ushio 300 Diver, Spring Drive U.F.A., blue dial (SLGB023)",
+   "price": "$12,400",
+   "priceNote": " on titanium bracelet",
+   "chips": [
+    "Dive watch",
+    "40.8mm titanium",
+    "±20 sec/year"
+   ],
+   "why": "Ushio means tide, and the dial looks like the sea at dusk, bright in the middle and nearly black at the edge. The seconds hand glides across it without a tick. At 40.8mm it's the smallest dive watch Grand Seiko makes.",
+   "reserveH": 72,
+   "buy": [
+    {
+     "name": "Grand Seiko website",
+     "note": "$12,400",
+     "url": "https://www.grand-seiko.com/us-en/collections/slgb023g"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Bezel had one unworn at $12,295 in December 2026, about list.",
+   "used": "Bezel had one used at $12,145 in December 2026. That's an ask, not a sale.",
+   "site": {
+    "name": "grand-seiko.com",
+    "url": "https://www.grand-seiko.com/us-en/collections/slgb023g"
+   },
+   "tags": [
+    "long",
+    "accurate",
+    "easy"
+   ],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Grand Seiko 9RB1",
+    "movementNote": "Spring Drive, self-winding, rated to ±20 seconds a year, 72-hour power reserve",
+    "case": "40.8mm titanium, 12.9mm thick, 48.5mm lug-to-lug",
+    "water": "300m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "21mm",
+    "band": "Titanium three-link",
+    "adjust": "Yes: 6mm in three steps, no tools, plus an 18mm diver's extension"
+   },
+   "watch3d": "gs-ushio",
+   "watch3dRef": "SLGB023"
+  },
+  {
    "key": "oris-propilot-x-kermit",
    "img": "oris-propilot-x-kermit",
    "brand": "Oris",
@@ -4945,6 +4994,7 @@
   "glashutte-original-seaq-39-5-blue": "This is the diver for someone who wants German finishing on view through the back. It costs $500 more than the Omega Seamaster 007 Edition, rates to 200m instead of 300m, and runs 40 hours to the Omega's 55. You're paying for the dial and the movement.",
   "omega-seamaster-diver-300m-007": "Get this one if the usual glossy blue diver leaves you cold and you like matte brown and titanium. It's $3,900 more than the Aqua Terra 41, and it has no date. I think the clean dial is better for it.",
   "grand-seiko-slga021-lake-suwa": "Choose it over the Snowflake if you want a darker dial, a steel case and five days of reserve. It's $2,900 more. Grand Seiko's live pages for it are gone, so it may be out of production, and you might have to hunt for one.",
+  "grand-seiko-ushio-300-diver": "Pick it over the Snowflake if you'll swim with it. You pay $5,500 more and get 300m, a dive bezel, a clasp that adjusts without tools and a far more accurate movement. There's no date. The green one (SLGB025) costs the same.",
   "oris-propilot-x-kermit": "You get Oris's five-day Calibre 400 in titanium with a joke that only comes out once a month. It costs $1,200 more than the Aquis Calibre 400, which is the more sensible buy. The catch is the clasp, which can't be fine-tuned, so size it carefully.",
   "formex-aria-ardesia-grey": "This is Formex going upmarket, at about four times the price of the Essence. What you get is a very thin case, a tungsten micro-rotor and a silicon hairspring. You give up water resistance, and for now you may have to wait or find a dealer with a first-batch piece.",
   "horage-supersede-date": "It's the Horage to buy if you travel, because the hour hand jumps on its own while the minutes keep running. It lists at CHF 2,300 more than the DecaFlux, which has the longer reserve. Check the promotion before you decide, since I didn't see an end date.",
@@ -5212,6 +5262,16 @@
   "grand-seiko-slga021-lake-suwa": [
    ["reserve","The indicator is on the movement side, so take the watch off to check how much is left."],
    ["date","The date is at 3 o'clock."]
+  ],
+  "grand-seiko-ushio-300-diver": [
+   [
+    "dive",
+    "The bezel turns one way in 120 clicks. Set the triangle to the minute hand before you go in."
+   ],
+   [
+    "reserve",
+    "The gauge sits between 7 and 9 o'clock. Full is three days."
+   ]
   ],
   "oris-propilot-x-kermit": [
    ["date","The date is at 6 o'clock. On the 1st of the month Kermit appears there instead of a number."]
