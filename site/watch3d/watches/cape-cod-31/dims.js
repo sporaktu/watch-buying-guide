@@ -41,10 +41,10 @@ const strap = {
   half0: 6.95, half1: 6, taper: 62, thick0: 2.1, thick1: 1.8,     // [P] 14 to 12 mm; thickness [R] from the edge in the side pictures
   caseHalf: 11.5, gap: 0.7, even: 0.35, straight: 6,              // [R] the second turn lies this far beside the case; [E] how it gets there
   pinLoop: 2.6, foldA: 8, fall: 11,                               // [R] the buckle's pin and the leather folded round it, and how the long piece goes over them
-  barA: 8.6, railA: 14.2, tongueA: 4.4,                           // [R] from the pin to the cross bar, to the front rail; from the bar back to the hole
-  holeStep: 6.5,                                                  // [R]
-  single: { pin: 60, tail: 27, holes: 7, holeAt: 3 },             // [R] where the pin is along the wrist, how far the point goes past it
-  double: { pin: 88, tail: 31, holes: 5, holeAt: 2 },             // [R]
+  barA: 8.6, railA: 14.6, tongueA: 4.2,                           // [R] from the pin to the cross bar, to the front rail; from the bar back to the hole
+  holeStep: 5.3,                                                  // [R] two stitches and a bit
+  single: { pin: 54, tail: 25, holes: 6, holeAt: 4 },             // [R] where the pin is along the wrist, how far the point goes past it; the last hole is 24 from the point
+  double: { pin: 88, tail: 30.3, holes: 6, holeAt: 3 },           // [R]
 };
 
 export const size = sizeOf({ D, strap, over: { across: 23 } });

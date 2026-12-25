@@ -21,7 +21,7 @@ import { inVersions } from '../../kit/versions.js';
 import { makeMetals } from './finish.js';
 import { makeRooms } from './rooms.js';
 import { faceOf } from './faces.js';
-import { LEATHERS } from './leathers.js';
+import { leatherOf } from './leathers.js';
 
 export const FIXED = [
   ['case', () => import('./case.js'), 'buildCase'],
@@ -32,8 +32,8 @@ export const FIXED = [
 export const UNITS = {
   face: { key: (m) => m.dial || 'silver', parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
   // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
-  hands: { key: () => 'steel', parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
-  band: { key: (m) => `${m.tour} ${m.strap}`, parts: () => [
+  hands: { key: (m) => m.dial || 'silver', parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
+  band: { key: (m) => `${m.tour} ${m.leather || m.strap} ${m.clasp || ''}`, parts: () => [
     ['strap', () => import('./strap.js'), 'buildStrap'],
     ['buckle', () => import('./buckle.js'), 'buildBuckle'],
   ] },
@@ -46,7 +46,7 @@ export const capeCod = (size, models) => inVersions({
     const rooms = makeRooms(renderer), metals = makeMetals(M, rooms);
     // metals: finish.js; face(model): its dial; leather(model): the strap's colours; path(model): the strap's way round the wrist
     return {
-      metals, rooms, face: (m) => faceOf(m.dial), leather: (m) => LEATHERS[m.strap], path: (m) => size.band(m.tour),
+      metals, rooms, face: (m) => faceOf(m.dial), leather: leatherOf, path: (m) => size.band(m.tour),
       keep: [rooms, metals], dispose() { metals.dispose(); rooms.dispose(); },
     };
   },
