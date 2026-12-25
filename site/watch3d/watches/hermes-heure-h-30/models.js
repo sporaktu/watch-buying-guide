@@ -9,6 +9,7 @@ export const axes = [
     { id: 'etoupe', name: 'Étoupe', swatch: '#927f70', phrase: 'étoupe leather strap' },
     { id: 'gold', name: 'Gold-brown', swatch: '#c27a42', phrase: 'gold-brown leather strap' },
     { id: 'ink', name: 'Green-black', swatch: '#343a38', phrase: 'green-black leather strap' },
+    { id: 'etoupe-double', name: 'Étoupe, double tour', swatch: '#927f70', phrase: 'étoupe leather strap that goes twice round the wrist' },
   ] },
 ];
 
@@ -19,4 +20,5 @@ export const models = [
   { ref: 'W404389WW00', metal: 'gold', strap: 'etoupe' },
   { ref: 'W404391WW00', metal: 'gold', strap: 'gold' },
   { ref: 'W404392WW00', metal: 'gold', strap: 'ink' },
+  { ref: 'WKB0083WK18218', metal: 'steel', strap: 'etoupe-double' },   // the maker's own strap for this size, sold apart from the watch
 ];
