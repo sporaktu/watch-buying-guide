@@ -441,3 +441,22 @@ export function diffStats(a, b) {
   }
   return { any: (any / count) * 100, over8: (over8 / count) * 100, over24: (over24 / count) * 100, largest, count };
 }
+
+/**
+ * Photographs a stopped stage once freshly drawn frames agree. On Chromium's ANGLE OpenGL backend, an early
+ * WebGL2 MSAA frame can drop one draw call's color while keeping its depth; waiting on animation frames while
+ * the stage is stopped draws nothing new and leaves the missing part in the picture. `redraw` must trigger a
+ * fresh WebGL draw on the page before each capture.
+ */
+export async function steadyShot(page, redraw, { alike = 3, tries = 12, same = 0.001, wait = [2, 60], label = 'picture' } = {}) {
+  let last = null, matched = 0;
+  for (let n = 0; n < tries; n++) {
+    await redraw();
+    await page.frames(...wait);
+    const png = await page.screenshot(), img = readPng(png);
+    matched = last && diffStats(last, img).over24 <= same ? matched + 1 : 1;
+    if (matched === alike) return png;
+    last = img;
+  }
+  throw new Error(`${label} never came out the same ${alike} frames in a row (${tries} tries)`);
+}
