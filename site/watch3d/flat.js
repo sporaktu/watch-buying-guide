@@ -144,6 +144,9 @@ export async function open(id) {
       if (Math.abs(v.y) < 0.6 && -v.x > reach) reach = -v.x;
     }
   });
+  // A head that is not round gives its outline, about.flat.outline: [[x, y], ...] in mm. The picture is scaled to it and cut to it.
+  const outline = (mod.about && mod.about.flat && mod.about.flat.outline) || null;
+  if (outline) reach = Math.max(...outline.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y))));
   if (!(reach > 5 && reach < 40)) throw new Error(`flat: ${id}: could not find the case's edge (${reach})`);
   // The flat drawings' case is 396 of the box's 400 units across.
   const half = (reach + 0.05) * 200 / 198;
@@ -215,7 +218,9 @@ export async function open(id) {
       const b = picture(over, 0, 0, size, size);
       const bx = b.getContext('2d');
       bx.globalCompositeOperation = 'destination-in';
-      bx.beginPath(); bx.arc(size / 2, size / 2, reach * k, 0, 2 * Math.PI); bx.fill();
+      bx.beginPath();
+      if (outline) { for (const [x, y] of outline) bx.lineTo(size / 2 + x * k, size / 2 - y * k); bx.closePath(); } else bx.arc(size / 2, size / 2, reach * k, 0, 2 * Math.PI);
+      bx.fill();
       // each hand alone, in its box
       const pics = [];
       if (hands) {
