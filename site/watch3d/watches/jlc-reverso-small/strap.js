@@ -142,17 +142,19 @@ function drawAll({ PLAN, L, rows, holes, furrows, plain }) {
       const quills = near[y < H / 2 ? 0 : 1];
       for (let x = 0; x < W; x++) {
         const k = y * W + x, q = ((y * step) & m) * N + ((x * step) & m), g1 = grain[q], n1 = net[q], X = x * step, Y = y * step, way = smooth(0.5 + 1.6 * mid[(((Y >> 1) & m) * N) + ((X >> 1) & m)]), w1 = mix(swirl[((X + Y) & m) * N + ((X - Y) & m)], swirl[((X - Y) & m) * N + ((X + Y) & m)], way);
-        let line = 0.5 + 0.5 * clamp(0.9 * w1 + 0.7 * n1 + 0.5 * g1, -1, 1), h = 0, dark = 0;
+        // fine pale wrinkles that cross in a net, small dark pores between them
+        let line = clamp(0.3 + 0.5 * smooth(1 - Math.abs(g1 + 0.35 * n1) / 0.42) + 0.4 * smooth(1 - Math.abs(w1 + 0.5 * g1) / 0.5) - 0.25 * smooth(0.5 - n1), 0, 1), h = 0, dark = 0;
+        const pore = smooth((-g1 - 0.35) / 0.4) * (1 - line);
         for (const o of quills) {
           const a = (x - o.cx) / kx, b = (y - o.cy) / ky, z = Math.sqrt(a * a + b * b) / o.rad;
           if (z > 2.6) continue;
           // the skin runs in rings round a bump; the bump has a dark rim, deepest on one side, and the pit of the quill in its middle
           const round = smooth((2.6 - z) / 1.3), w = z + 0.06 * w1 + 0.05 * n1 + 0.05 * mid[q], ring = 0.5 + 0.5 * Math.cos(w * 17 + 1.5 * mid[q]), side = 0.62 + 0.38 * Math.cos(Math.atan2(b, a) - o.turn), rim = Math.exp(-(((w - 0.86) / 0.17) ** 2)), pit = Math.exp(-(((Math.hypot(a / o.rad - 0.12, b / o.rad + 0.08) + 0.1 * n1) / 0.24) ** 2));
-          line = mix(line, z > 0.95 ? mix(line, ring, 0.55 * side) : 0.35 * line + 0.2 * ring, round);
-          h -= 0.07 * rim * side + 0.16 * pit; dark = Math.max(dark, 0.95 * rim * side, 0.95 * pit, z < 1.15 ? 0.5 * smooth((1.15 - w) / 0.35) + 0.4 * Math.max(0, n1 + 0.5 * w1) * smooth((1 - z) / 0.2) : 0.16 * smooth((2 - z) / 0.9));
+          line = mix(line, z > 0.95 ? mix(line, ring, 0.7 * side) : 0.8 * line, round);
+          h -= 0.07 * rim * side + 0.05 * pit; dark = Math.max(dark, 0.95 * rim * side, 0.3 * pit, z < 1.05 ? 0.26 * smooth((1.05 - w) / 0.3) : (0.2 + 0.3 * side * (1 - ring)) * smooth((2.1 - z) / 0.9));
         }
-        ht[k] = h - 0.022 * line + 0.003 * g1 + 0.006 * mid[q];
-        px(k, base, light, clamp(0.55 + 0.4 * cloud[q] + 0.25 * mid[q] + 0.4 * g1, 0, 1), 1.12 - 0.3 * line);
+        ht[k] = h + 0.012 * line - 0.012 * pore + 0.004 * mid[q];
+        px(k, base, light, clamp(0.1 + 0.2 * cloud[q] + 0.12 * mid[q] + 0.75 * line, 0, 1), 1 - 0.16 * pore);
         if (dark > 0) { const e = 4 * k, c = Math.min(1, dark); for (let z = 0; z < 3; z++) color[e + z] = mix(color[e + z], pale[z] * (1 - 0.5 * c * c), c); }
       }
     }

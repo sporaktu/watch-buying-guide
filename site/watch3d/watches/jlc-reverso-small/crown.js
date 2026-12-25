@@ -13,7 +13,7 @@ const R = DIMS.crownR, VALLEY = 2.07, CREST = 0.07;           // front, 89.9 px 
 // front: along the crown, from the case's middle: the valleys begin, the crests begin; the crests roll over, the cap begins; its middle; how far the emblem stands out
 const BACK = DIMS.crownX0, BACK_CREST = 10.73, ROLL = 12.05, CAP = DIMS.crownX1, MIDDLE = 12.46, RELIEF = 0.15;
 const COLLAR_X = 10.2, COLLAR_R = 1.98, STEM_R = 0.95, STEM_X = 9.6;       // front: the collar's back; [E] the rest
-const EMBLEM_W = 3.13, EMBLEM_Y = 0.15, GROOVE = 0.235, BEVEL = 0.035;     // side, 60.6 px a mm in the cap's plane: 760, 36 and 57 px of a four-fold enlargement; [E] the bevel
+const EMBLEM_W = 3.13, EMBLEM_Y = 0.15, GROOVE = 0.235, BEVEL = 0.035, LINE = 0.07;     // side, 60.6 px a mm in the cap's plane: 760, 36 and 57 px of a four-fold enlargement; [E] the bevel; the dark line round the foot as wide as in the picture
 
 /** The teeth's outline: [y, z, ny, nz, r]; a valley is there twice, once for each flank. Seen from 3 o'clock 12 is up and the back of the watch on the right. */
 function teeth() {
@@ -54,15 +54,17 @@ export async function buildCrown({ F, D, report }) {
   for (const side of [1, -1]) {
     const foot = dense(half, 0.1), top = insetPoly(foot, BEVEL), m = foot.length, on = ([x, y], up) => { const r = Math.hypot(x, y + EMBLEM_Y); return [cap(r) + up, y + EMBLEM_Y, -side * x]; };
     const leaning = ([x, y]) => { const Y = y + EMBLEM_Y, k = fall(1); return [1, k * Y, -side * x * k]; };
+    const wide = insetPoly(foot, -LINE);
     const ids = top.map((p) => skin.point(on(p, RELIEF), leaning(p)));
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(top.map(([x, y]) => new THREE.Vector2(x, y)), [])) skin.tri(ids[a], ids[b], ids[c]);
     for (let i = 0; i < m; i++) {
       const k = (i + 1) % m, a = foot[i], b = foot[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], nY = out[1], nZ = -side * out[0];
-      skin.grid(2, 2, (u, v) => ({ p: on(v ? b : a, u ? RELIEF - BEVEL : -0.03), n: [0, nY, nZ], uv: [u, v], shade: u ? 0.8 : 0.35 }));
+      skin.grid(2, 2, (u, v) => ({ p: on(v ? b : a, u ? RELIEF - BEVEL : -0.03), n: [0, nY, nZ], uv: [u, v], shade: u ? 0.6 : 0.12 }));
+      skin.grid(2, 2, (u, v) => { const p = u ? (v ? b : a) : (v ? wide[k] : wide[i]); return { p: on(p, 0.004), n: leaning(p), uv: [u, v], shade: u ? 0.1 : 0.75 }; });      // the dark line round its foot
       skin.grid(2, 2, (u, v) => ({ p: u ? on(v ? top[k] : top[i], RELIEF) : on(v ? b : a, RELIEF - BEVEL), n: [1, nY, nZ], uv: [u, v] }));
     }
   }
-  const o = new THREE.Mesh(skin.geometry(), F.brightAO); o.name = 'crown, teeth, cap and emblem'; o.castShadow = o.receiveShadow = true; group.add(o);
+  const o = new THREE.Mesh(skin.geometry(), F.crown); o.name = 'crown, teeth, cap and emblem'; o.castShadow = o.receiveShadow = true; group.add(o);
   const box = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position);
   if (skin.triangles > 25000) report.warnings.push(`crown: ${skin.triangles} triangles, over 25000`);
   if (box.max.x > D.crownTop + 0.01 || box.max.z > D.midZ - D.floorTop - 0.3) report.warnings.push(`crown: it reaches ${box.max.x.toFixed(2)} out and ${box.max.z.toFixed(2)} round`);

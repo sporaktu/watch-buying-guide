@@ -18,11 +18,11 @@ export const LEATHERS = {
   blue:    { name: 'blue alligator', kind: 'alligator', base: 0x091d3e, light: 0x203862, crease: 0x56688a, thread: 0x1d3356, lining: 0xd9c29c },
   taupe:   { name: 'taupe alligator', kind: 'alligator', base: 0x573e33, light: 0x6e564c, crease: 0xab9a92, thread: 0x6b5346, lining: 0xd9c29c },
   red:     { name: 'vermilion red alligator', kind: 'alligator', base: 0x850f07, light: 0x9a1718, crease: 0xbc4043, thread: 0x9a1a16, lining: 0xd9c29c },
-  carmine: { name: 'carmine red alligator', kind: 'alligator', base: 0x3e0d14, light: 0x55202b, crease: 0x9a4a60, thread: 0x57182a, lining: 0xd9c29c },
-  green:   { name: 'green alligator', kind: 'alligator', base: 0x002c0d, light: 0x0a4a2a, crease: 0x3f8f63, thread: 0x0a4a26, lining: 0xd9c29c },
+  carmine: { name: 'carmine red alligator', kind: 'alligator', base: 0x3e0d14, light: 0x55202b, crease: 0x8a5562, thread: 0x57182a, lining: 0xd9c29c },
+  green:   { name: 'green alligator', kind: 'alligator', base: 0x002c0d, light: 0x0a4a2a, crease: 0x437a5d, thread: 0x0a4a26, lining: 0xd9c29c },
   black:   { name: 'black alligator', kind: 'alligator', base: 0x0c0b0c, light: 0x232222, crease: 0x757070, thread: 0x171515, lining: 0xd9c29c },
   grey:    { name: 'grey alligator', kind: 'alligator', base: 0x4a3f3e, light: 0x62575a, crease: 0xa1999b, thread: 0x5f5453, lining: 0xd9c29c },
-  ostrich: { name: 'light brown ostrich', kind: 'ostrich', base: 0xb86c42, light: 0xcb8a5e, crease: 0x6a2e14, thread: 0xdcb87e, lining: 0xd9c29c },
+  ostrich: { name: 'light brown ostrich', kind: 'ostrich', base: 0xa9572a, light: 0xc98755, crease: 0x5a2410, thread: 0xdcb87e, lining: 0xd9c29c },
 };
 
 /** The dial's colours, alike on every version but for the emblem. */
@@ -35,10 +35,11 @@ export const DIAL = { ground: 0xdcdfe3, centre: 0xf3f5f9, ray: 0xc4c7cc, opaline
  *   facet         { lo, hi, box }: for small flat facets, which each show one single spot of the room. The least light then runs from lo to hi
  *                 of the metal's own brightness with the direction the facet mirrors (up and to the left is bright), as in a workshop's
  *                 window light, so that neighbouring facets part into three tones at any angle. box: the share of it in the display case
+ *   shaded        the vertex colours darken the least light too, so that a line meant to be dark stays dark
  * Night leaves next to no room at all, and there the lift goes with it.
  * The page's tone curve takes a little off all three channels alike, which turns dark gold to olive; the last line gives it back first.
  */
-export function lifted(m, studio = 0.13, box = 0.11, facet = null) {
+export function lifted(m, studio = 0.13, box = 0.11, facet = null, shaded = false) {
   const f = (v) => v.toFixed(3);
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
@@ -47,6 +48,7 @@ export function lifted(m, studio = 0.13, box = 0.11, facet = null) {
         float least = mix( ${f(box)}, ${f(studio)}, room ), mine = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
         ${facet ? `vec3 seen = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix );
         least = max( least, mine * mix( ${f(facet.lo)}, ${f(facet.hi)}, smoothstep( 0.3, 0.93, dot( seen, vec3( -0.451, 0.551, 0.702 ) ) ) ) * mix( ${f(facet.box)}, 1.0, room ) );` : ''}
+        ${shaded ? 'least *= vColor.r * vColor.r;' : ''}
         least = max( least * lit, 1e-4 );
         float up = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
         vec3 deep = pow( diffuseColor.rgb, vec3( 1.0 + 0.55 * clamp( 1.0 - up / mine, 0.0, 1.0 ) ) );      // gold that mirrors gold: redder as it darkens
@@ -56,7 +58,7 @@ export function lifted(m, studio = 0.13, box = 0.11, facet = null) {
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `reverso lifted ${studio} ${box} ${facet ? Object.values(facet).join(' ') : ''}`;
+  m.customProgramCacheKey = () => `reverso lifted ${studio} ${box} ${facet ? Object.values(facet).join(' ') : ''} ${shaded}`;
   return m;
 }
 
@@ -80,6 +82,7 @@ export function makeFinish(M, metal) {
   // --- the metal the watch is made of
   mat('bright', lifted(of(M.polished, 0.06)));                                   // polished: shoulders, gadroons, sides, crown, bracelet
   mat('brightAO', of(M.polished, 0.06)); F.brightAO.vertexColors = true; lifted(F.brightAO);   // darkened by vertex colours in its corners
+  mat('crown', of(M.polished, 0.1)); F.crown.vertexColors = true; lifted(F.crown, 0.2, 0.18, { lo: 0.3, hi: 1.05, box: 0.85 }, true);   // the crown: its low cap a soft run of light, so that the emblem's dark outline shows on it
   mat('flat', lifted(of(M.polished, 0.08), 0.24, 0.2, { lo: 0.24, hi: 0.78, box: 0.8 }));      // broad flat mirrors that show one spot of the room: the plain back, the lugs' fronts. A soft run of light over them
   mat('sharp', lifted(of(M.polished, 0.05), 0.12, 0.1, { lo: 0.16, hi: 1.15, box: 0.72 }));    // small facets
   mat('brushed', lifted(of(M.brushed, 0.34), 0.12, 0.1));                        // straight brushing along U: the case's end faces, the carriage's bevels and outside
