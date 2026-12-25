@@ -18,10 +18,10 @@ const FRANCAISE = {
   backZ: -1.18, backEdgeZ: -0.73, backX: 9.25, backY: 9.3, backR: 1.2, fieldX: 7.2, fieldY: 7.05, fieldR: 1.2, backScrews: [[8.2, 8.3]], backScrewR: 0.55,     // [M] 6.79 over all; [R] side for y and z; [E] across and the screws: of this line only the large one's back is shown (WSTA0067-8)
   // --- crown [R] side, macro: seven flat sides in a round recess of the flank (opened to the front by a notch, its half width notchIn at its floor and notchOut at the flank), a collar, a domed stone
   crownZ: 1.75, crownSides: 7, crownR: 2.42, recessR: 2.75, notchIn: 1.44, notchOut: 1.72, crownX0: 10.1, crownX1: 11.05, crownX2: 11.64, crownX3: 12.55, collarR: 1.9, stoneR: 1.38,
-  // --- dial [R] front and macro: raised metal numerals, dashes and dots for the minutes, two engraved frames
+  // --- dial [R] WSTA0129-4 laid flat on its hour blocks: raised metal numerals, blocks and lines for the minutes, three cut frames; the hands from the same picture
   dialTop: 3.4, dialT: 0.4, numT: 0.13,
-  trackX: 3.78, trackY: 3.8, frameOut: 4.2, frameIn: 3.35, numInX: 4.5, numInY: 4.65, numX: 6.4, numY: 6.55,
-  hourL: 3.75, minuteL: 5.6, hourW: 0.8, minuteW: 0.66, hubR: 0.85, pinR: 0.24, hourZ: 3.74, minuteZ: 4.05, handT: 0.18, pinTop: 4.4,
+  trackX: 3.77, trackY: 3.785, frameOut: 4.22, frameIn: 3.355, numInX: 4.51, numInY: 4.55, numX: 6.43, numY: 6.42,
+  hourL: 3.95, minuteL: 5.74, hourW: 0.53, minuteW: 0.44, hubR: 0.86, pinR: 0.24, hourZ: 3.74, minuteZ: 4.05, handT: 0.18, pinTop: 4.4,
 };
 
 /** The bracelet [R] side: ten links a side, each with a round end in the hollow end of the next. Every pad of WSTA0129-5 was fitted to one outline (0.01 to 0.04 off), both

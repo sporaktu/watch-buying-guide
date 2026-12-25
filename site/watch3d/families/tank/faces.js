@@ -19,10 +19,12 @@ export const FACES = {
   'flinque-date': { print: 'date', finish: 'ripples', ground: 0xeaeaea, shade: 0xa4a4a4, light: 0xdedede, disc: 0xbdbdbd, frame: 0xc8c8c8, ink: 0x0e0e0e, hands: 'blue', pattern: 'ripples' },
   // the large Louis Cartier: rays pressed into the whole dial, a glossy raised print [R] WGTA0346-1, WGTA0346-3
   stamped: { print: 'stamped', finish: 'stamped', ground: 0xe1dcd4, ink: 0x100e0d, hands: 'blue', pattern: 'stamped' },
-  brushed: { print: 'raised', ground: 0xe2e2e1, ink: 0x1a1817, hands: 'blue' },                             // [R] WSTA0105-1
-  'brushed-date': { print: 'raised', ground: 0xe2e2e1, ink: 0x1a1817, hands: 'blue' },                      // [R] WSTA0067-1
-  sunray: { print: 'raised', ground: 0xe6e5e3, ink: 0x1a1817, hands: 'blue', pattern: 'sunray' },           // [R] WSTA0129-1
-  'sunray-gold': { print: 'raised', ground: 0xe3d8c6, ink: 0x1a1817, hands: 'blue', pattern: 'sunray' },    // [R] WGTA0344-1, "golden sunray"
+  // the Française, dial-francaise.js. light, shade: the brightest and the darkest rays, ground: their mean; metal: the raised numerals' flat top; groove: the frames, where they have a
+  // colour of their own [R] the flattened macros WSTA0105-3, WSTA0067-6, WSTA0129-4, WGTA0344-4, checked against the front pictures (230, 219, 227 and 228 222 215 beside the hub)
+  brushed: { print: 'raised', pattern: 'brushed', ground: 0xe6e6e6, ink: 0x131313, metal: 0xafafaf, hands: 'blue' },
+  'brushed-date': { print: 'raised', pattern: 'brushed', ground: 0xdbdbdb, ink: 0x1c1c1c, metal: 0x8a8b8f, hands: 'blue' },
+  sunray: { print: 'raised', pattern: 'sunray', ground: 0xdedede, light: 0xf0f0f0, shade: 0xc3c3c3, ink: 0x1b1b1b, metal: 0xb5b5b5, hands: 'blue' },
+  'sunray-gold': { print: 'raised', pattern: 'sunray', ground: 0xddd6cd, light: 0xefebe5, shade: 0xbcb1a5, ink: 0x1e1814, metal: 0x5e5954, groove: 0xf0dfc2, hands: 'blue' },      // "golden sunray"
   satin: { print: 'roman', ground: 0xe6e6e5, ink: 0x141210, hands: 'blue' },                                // [R] WSTA0083-1
   'sunray-print': { print: 'roman', ground: 0xdedede, ink: 0x141210, hands: 'blue', pattern: 'sunray' },    // [R] WSTA0116-1
   eggshell: { print: 'roman', ground: 0xded9ce, ink: 0x3a302a, hands: 'rhodium' },                          // [R] WGTA0296-1
