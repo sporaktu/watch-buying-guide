@@ -7,6 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, merge } from '../../kit/geo.js';
 import { letters } from '../../kit/type.js';
+import { twin } from './finish.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -21,15 +22,24 @@ export default (size) => {
   const HOLE_R = size.own('case', 'HOLE_R', 16);              // the hole in the seat's floor
   // NOT IN DIMS: the nose. The top keeps to lugTop() and topAt(), then rolls down to the facet's crease, where it is 63 to 67 degrees
   // steep [R, side view]: over the last 2.8 mm at the outer edge and 3 at the inner corner.
-  const NOSE_OUT = 2.8, NOSE_IN = 3, NOSE_POWER = 2.2;
+  const { out: NOSE_OUT, in: NOSE_IN, power: NOSE_POWER } = size.own('case', 'NOSE', { out: 2.8, in: 3, power: 2.2 });
   // The crease's height across the lug: 0 at the inner corner, 0.28 past the middle, 0.15 at the flank, so the facet is a lens [E].
-  const creaseZ = (u) => 0.94 * u - 0.79 * u * u;
+  const CREASE = size.own('case', 'CREASE', [0, 0.94, -0.79]), creaseZ = (u) => CREASE[0] + CREASE[1] * u + CREASE[2] * u * u;
   // NOT IN DIMS: the facet at the tip: 73 degrees steep on the side view, from the crease down to z -0.6, then a round of about 0.45.
   const OUT = size.own('case', 'OUT', 13);      // a line x near the lugs' outer edge at the tip, from which that edge is sought
-  const FACET_Z = -0.6, FACET_COT = 0.3, FACET_E = D.lugTipY - 0.005, ROUND_E = D.lugTipOuterY - 0.2;
+  const FACET_Z = size.own('case', 'FACET_Z', -0.6), FACET_COT = size.own('case', 'FACET_COT', 0.3), FACET_E = D.lugTipY - 0.005, ROUND_E = D.lugTipOuterY - size.own('case', 'TIP_ROUND', 0.2);
   // NOT IN DIMS: how far the flank's top and foot lie inside its widest line. The front view shows 0.1 to 0.15 of flank outside the
   // bright edge [R]; how the bow is spread over the height is estimated.
-  const BARREL_TOP = 0.2, BARREL_FOOT = 0.07, BARREL_POWER = 2.5, BELLY = 0.45;
+  const BARREL_TOP = 0.2, BARREL_FOOT = 0.07, BARREL_POWER = size.own('case', 'BARREL_POWER', 2.5), BELLY = 0.45;
+  // How far in the flank's top edge lies, for a size measured along its whole length: [y, inset], eased through; else it follows BARREL_TOP and the height.
+  const INSET = size.own('case', 'INSET', []);
+  function insetAt(y) {
+    let i = 0;
+    while (i < INSET.length - 2 && y > INSET[i + 1][0]) i++;
+    const p = (k) => INSET[Math.min(INSET.length - 1, Math.max(0, k))], [a, b, c, d] = [i ? p(i - 1) : [-INSET[1][0], INSET[1][1]], p(i), p(i + 1), p(i + 2)];
+    const h = c[0] - b[0], t = Math.min(1, (y - b[0]) / h), m0 = (c[1] - a[1]) / (c[0] - a[0]) * h, m1 = d === c ? c[1] - b[1] : (d[1] - b[1]) / (d[0] - b[0]) * h;
+    return b[1] * (1 + 2 * t) * (1 - t) ** 2 + m0 * t * (1 - t) ** 2 + c[1] * t * t * (3 - 2 * t) + m1 * t * t * (t - 1);
+  }
   const RIM_R = size.own('case', 'RIM_R', 17.93), RIM_Z = 0.03, RIM_RISE = 0.65;   // [E] the underside comes down to the case back's ring in a cone
   const EDGE = 0.05;              // the broken edge round the tip, underneath and inside the lugs
 
@@ -42,12 +52,13 @@ export default (size) => {
   // --- the faces as formulas, for x > 0 and y >= 0 ----------------------------------------------------------------------
   /** The tip is cut slightly slanted: along a line across the lug, y + skew * (x - IN) stays the same. */
   const SKEW = (D.lugTipY - D.lugTipOuterY) / (flankX(D.lugTipOuterY) - IN);
-  const along = (x, y) => y + SKEW * smooth(16, 21.5, y) * (x - IN);
+  const SKEWED = size.own('case', 'SKEWED', [16, 21.5]), LEAN = size.own('case', 'TOP_LEAN', [9.5, 18.5]);     // where along y the slant and the lean set in and are full
+  const along = (x, y) => y + SKEW * smooth(...SKEWED, y) * (x - IN);
 
   /** The polished top. */
   function topZ(x, y) {
     const u = Math.max(0, (x - IN) / (flankX(y) - IN)), nose = NOSE_IN + (NOSE_OUT - NOSE_IN) * u, s = along(x, y) - (D.lugTipY - nose);
-    const lean = 0.62 * u + 0.38 * u * u, plain = lugTop(y) - D.lugLean * smooth(9.5, 18.5, y) * lean;
+    const lean = 0.62 * u + 0.38 * u * u, plain = lugTop(y) - D.lugLean * smooth(...LEAN, y) * lean;
     if (s <= 0) return plain;
     // how far the roll must bring the top down where it meets the facet
     const z = creaseZ(u), e = FACET_E - FACET_COT * (z - FACET_Z);
@@ -63,7 +74,7 @@ export default (size) => {
   function flankAt(y, z) {
     const foot = lugUnder(y), x = flankX(y), tall = Math.max(1.2, topZ(x, y) - foot), k = Math.pow(tall / (D.caseTop - D.flankLow), 1.3);
     const q = (z - foot) / tall - BELLY;
-    return x - (q > 0 ? BARREL_TOP * k * Math.pow(q / (1 - BELLY), BARREL_POWER) : BARREL_FOOT * k * Math.pow(-q / BELLY, BARREL_POWER));
+    return x - (q > 0 ? (INSET.length ? insetAt(y) : BARREL_TOP * k) * Math.pow(q / (1 - BELLY), BARREL_POWER) : BARREL_FOOT * k * Math.pow(-q / BELLY, BARREL_POWER));
   }
   function flankN(y, z) {
     const y0 = Math.max(0, y - H);
@@ -132,7 +143,8 @@ export default (size) => {
     return { a: { p: [flankAt(y, z), y, z], n: flankN(y, z) }, b: at(x - wide) };
   }
   /** The bright edge along the top: 0.05 beside the bezel at 3 o'clock, 0.2 down the lug, narrow again at the tip [R, front view: 0.13 to 0.27]. */
-  const bevelW = (y) => EDGE + 0.15 * smooth(1, 9, y) * (1 - smooth(D.lugTipY - 3.7, D.lugTipY - 0.5, y));
+  const BRIGHT = size.own('case', 'BRIGHT', { wide: 0.15, y0: 1, y1: 9, end: 3.7 });
+  const bevelW = (y) => EDGE + BRIGHT.wide * smooth(BRIGHT.y0, BRIGHT.y1, y) * (1 - smooth(D.lugTipY - BRIGHT.end, D.lugTipY - 0.5, y));
 
   // --- meshes from rows of points with their normals --------------------------------------------------------------------
   /** Rows of { p, n } to a mesh, mirrored to the quarter (sx, sy) and wound to agree with the normals. grain: the axis brushing runs along. */
@@ -222,11 +234,13 @@ export default (size) => {
   /** The radius at which the cone round the case back has come up to the underside, at the height y on it. */
   const coneR = (y) => RIM_R + (lugUnder(y) - RIM_Z) / RIM_RISE;
 
+  const RIM_SEEK = size.own('case', 'RIM_SEEK', 18.5);      // a radius a little outside the cone's foot, from which its edge is sought
+
   /** The round parts, a quarter: the underside round the opening, the seat's floor and the wall of the hole. */
   function rings() {
     const out = [], wall = (a) => Y1 / Math.max(1e-6, Math.sin(a)), polar = (r, a, z, n) => ({ p: [r * Math.cos(a), r * Math.sin(a), z], n });
     const fan = (fn) => range(60).map((t) => fn(t * Math.PI / 2));
-    const rimR = (a) => { let r = 18.5; for (let i = 0; i < 20; i++) r = coneR(r * Math.sin(a)); return r; };
+    const rimR = (a) => { let r = RIM_SEEK; for (let i = 0; i < 20; i++) r = coneR(r * Math.sin(a)); return r; };
     const down = [0, 0, -1];
     out.push(fan((a) => [D.backR, Math.min(RIM_R, wall(a))].map(r => polar(r, a, RIM_Z, down))));
     out.push(fan((a) => {
@@ -267,16 +281,21 @@ export default (size) => {
     3: (x) => { x.moveTo(0.05, 1); x.lineTo(0.57, 1); x.lineTo(0.29, 0.62); x.bezierCurveTo(0.72, 0.62, 0.72, 0, 0.31, 0); x.bezierCurveTo(0.14, 0, 0.04, 0.09, 0.01, 0.22); },
     4: (x) => { x.moveTo(0.46, 0); x.lineTo(0.46, 1); x.lineTo(0, 0.28); x.lineTo(0.62, 0.28); },
     6: (x) => { x.moveTo(0.55, 0.88); x.bezierCurveTo(0.4, 1.08, 0.02, 1.05, 0.02, 0.42); x.bezierCurveTo(0.02, -0.14, 0.6, -0.14, 0.6, 0.31); x.bezierCurveTo(0.6, 0.7, 0.08, 0.7, 0.03, 0.33); },
+    5: (x) => { x.moveTo(0.56, 1); x.lineTo(0.13, 1); x.lineTo(0.07, 0.56); x.bezierCurveTo(0.3, 0.74, 0.62, 0.62, 0.62, 0.32); x.bezierCurveTo(0.62, -0.1, 0.1, -0.1, 0.01, 0.2); },
+    9: (x) => { x.moveTo(0.07, 0.12); x.bezierCurveTo(0.22, -0.08, 0.6, -0.05, 0.6, 0.58); x.bezierCurveTo(0.6, 1.14, 0.02, 1.14, 0.02, 0.69); x.bezierCurveTo(0.02, 0.3, 0.54, 0.3, 0.59, 0.67); },
     7: (x) => { x.moveTo(0.02, 1); x.lineTo(0.61, 1); x.bezierCurveTo(0.4, 0.68, 0.24, 0.36, 0.2, 0); },
     8: (x) => { x.ellipse(0.31, 0.75, 0.24, 0.25, 0, 0, 2 * Math.PI); x.moveTo(0.6, 0.25); x.ellipse(0.31, 0.25, 0.29, 0.25, 0, 0, 2 * Math.PI); },
     0: (x) => { x.ellipse(0.31, 0.5, 0.29, 0.5, 0, 0, 2 * Math.PI); },
   };
 
+  // The figures stand over the slot on the larger cases and under it on the smallest: height of their foot, distance from one to the next, their size.
+  const FIGURED = size.own('case', 'FIGURED', { z: 4.34, pitch: 1.33, tall: 0.75 }), WORDS = size.own('case', 'WORDS', { z: 0.68, cap: 0.76, long: 9.87, weight: 400 });
+
   /** The engraved wall's steel: brushed along the wall, with dark-filled cuts. Its picture covers the wall from corner to corner.
    *  engrave(ref) cuts the reference, which differs from version to version. */
-  function engraved(M) {
+  function engraved(M, solid) {
     const k = 2048 / D.lugGap, H = Math.round(D.seatZ * k);
-    const steel = M.brushed.clone(), picture = (q, colour) => { const t = new THREE.CanvasTexture(q); t.anisotropy = M.maxAniso; if (colour) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const steel = solid ? twin(M.brushed) : M.brushed.clone(), picture = (q, colour) => { const t = new THREE.CanvasTexture(q); t.anisotropy = M.maxAniso; if (colour) t.colorSpace = THREE.SRGBColorSpace; return t; };
     steel.name = 'engraved wall';
     steel.map = null; steel.normalMap = null; steel.bumpMap = null; steel.bumpScale = 1.5;
     let cut = '';
@@ -297,14 +316,14 @@ export default (size) => {
         x.fillRect(...at);
         y.fillStyle = `rgba(0,0,0,${0.02 + 0.06 * rnd()})`; y.fillRect(...at);
       }
-      for (const [q, ink] of [[x, '#191919'], [y, '#000']]) {
+      for (const [q, ink] of [[x, size.own('case', 'INK', '#191919')], [y, '#000']]) {
         q.setTransform(k, 0, 0, -k, c.width / 2, c.height);   // mm: to the reader's right, and height z
         q.strokeStyle = q.fillStyle = ink; q.lineCap = q.lineJoin = 'round';
         [...ref].forEach((ch, i) => {
-          q.save(); q.translate((i - 2.5) * 1.33 - 0.31 * 0.75, 4.34); q.scale(0.75, 0.75);
+          q.save(); q.translate((i - 2.5) * FIGURED.pitch - 0.31 * FIGURED.tall, FIGURED.z); q.scale(FIGURED.tall, FIGURED.tall);
           q.lineWidth = 0.13; q.beginPath(); FIGURES[ch](q); q.stroke(); q.restore();
         });
-        q.save(); q.translate(0, 0.68); letters(q, 'ORIG.ROLEX DESIGN', 0.76, { weight: 400, fit: 9.87 }); q.restore();
+        q.save(); q.translate(0, WORDS.z); letters(q, 'ORIG.ROLEX DESIGN', WORDS.cap, { weight: WORDS.weight, fit: WORDS.long }); q.restore();
       }
       const old = [steel.map, steel.bumpMap];
       steel.map = picture(c, true); steel.bumpMap = picture(h);
@@ -331,7 +350,7 @@ export default (size) => {
     const cut = merge(wallRows(true).map(r => skin(r, 1, 1, 0))), at = cut.attributes.position, uv = cut.attributes.uv;
     for (let i = 0; i < at.count; i++) uv.setXY(i, (IN - at.getX(i)) / D.lugGap, at.getZ(i) / D.seatZ);
 
-    const group = new THREE.Group(), wall = engraved(M);
+    const group = new THREE.Group(), wall = engraved(M, !!F.solid);
     group.name = 'case';
     group.add(mesh(merge(steel), F.case, 'case, polished'), mesh(merge(brushed), M.brushed, 'case, brushed underside'), mesh(cut, wall.steel, 'wall between the lugs at 12, engraved'));
 

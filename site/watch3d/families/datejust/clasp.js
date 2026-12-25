@@ -17,6 +17,7 @@ import { BRUSH_TILE, extrude, merge, polyArea } from '../../kit/geo.js';
 import { densify, normals2, piece, roundCorners, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { DEG, knuckleLink } from '../../kit/knuckle.js';
 import band from './band.js';
+import { golden, twin } from './finish.js';
 import { coronet, coronetSolid } from './coronet.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
@@ -42,15 +43,23 @@ export default (size) => {
     swingLong: 1.22, swingShort: 1.12, swingDeep: 2.2,   // and how far the flanks' edges do, over this depth below the top
   });
   const TOP = COVER.top + COVER.step, W = COVER.half, G = COVER.strip;
-  const CORONET = size.own('clasp', 'CORONET', { h: 4.75, at: -3.6, up: 0.4, ball: 1.32 });   // NOT IN DIMS: K, 4.85 by 4.45; its balls are bolder than the dial's
+  const CORONET = size.own('clasp', 'CORONET', { h: 4.75, at: -3.6, up: 0.4, ball: 1.32, grow: 0 });   // NOT IN DIMS: K, 4.85 by 4.45; its balls are bolder than the dial's
   /** [E] the blades: heights by K (-1.9 to -2.9 beyond the cover) if they are 12.4 wide, the rest after E. */
   const BLADE = size.own('clasp', 'BLADE', { half: 6.2, rail: 0.66, u0: -13.5, u1: 26.1, h: -2.45, high: -1.8, low: -3.0, hinge: 0.8 });
 
   // The stub links: the figures of bracelet.js, which stops at the last screw.
-  const LIP_TOP = 1.3, LIP_UNDER = 1.45, CENTRE_GAP = 0.5, EDGE = 0.09, HAIR = 0.10, HAIR_CENTRE = 0.12, BURY = 0.3, INK = 0.06;
-  const PIN_R = 0.18, PINS = [[1.78, 0.5], [1.87, -0.5]], FLANK_DOME = 0.006;
-  const HEAD_R = 1.02, PIN_END_R = 0.68, SLOT_HALF = 0.19, HEAD_RIM = 0.05, HEAD_TOP = 0.055, HEAD_FLOOR = 0.022;
-  const STUB_IN = 12.3;          // [E] the stubs end here, under the cover
+  const LIP_TOP = size.own('bracelet', 'LIP_TOP', 1.3), LIP_UNDER = size.own('bracelet', 'LIP_UNDER', 1.45), CENTRE_GAP = size.own('bracelet', 'CENTRE_GAP', 0.5), EDGE = 0.09, HAIR = size.own('bracelet', 'HAIR', 0.10), HAIR_CENTRE = size.own('bracelet', 'HAIR_CENTRE', 0.12), BURY = 0.3, INK = 0.06;
+  const PIN_R = size.own('bracelet', 'PIN_R', 0.18), PINS = size.own('bracelet', 'PINS', [[1.78, 0.5], [1.87, -0.5]]), FLANK_DOME = 0.006;
+  const HEAD_R = size.own('bracelet', 'HEAD_R', 1.02), PIN_END_R = size.own('bracelet', 'PIN_END_R', 0.68), SLOT_HALF = size.own('bracelet', 'SLOT_HALF', 0.19), HEAD_RIM = 0.05, HEAD_TOP = 0.055, HEAD_FLOOR = 0.022;
+  const STUB_IN = size.own('clasp', 'STUB_IN', 12.3);          // [E] the stubs end here, under the cover
+
+  /** [E] what lies inside the cover: the lining behind the split (its top, its lower edge, and along the clasp its near end and its far
+   *  end above and below), the core, the Easylink (half its width, both ends, underside, top; its pins' places, half length and radius), and the
+   *  hinge (half its middle barrel, half the tongue on it, the radius of its pin). */
+  const INSIDE = size.own('clasp', 'INSIDE', {
+    sill: { h: 1.95, low: -1.5, u: [-10.5, -7.6, -8.6] }, core: [5.9, -12.0, 7.7, -1.74, 1.4],
+    easy: [6.6, 8.5, 12.0, -1.45, 1.1], easyPins: [9.6, 11.0], easyHalf: 6.85, easyR: 0.5, middle: 2.65, tongue: 2.6, pinR: 0.66,
+  });
 
   const clamp01 = (t) => Math.min(1, Math.max(0, t)), lerp = (a, b, t) => a + (b - a) * t;
   const range = (a, b, step) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / step)); return Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n)); };
@@ -248,16 +257,16 @@ export default (size) => {
     }
     // What the split shows: a dark sheet inside the lid and the walls themselves, so that no light comes through it from any side [K];
     // toward the wrist that is lined with steel.
-    const sill = [[0, 1.95], [W - 0.17, 1.95, 0.12], [W - 0.17, -1.5]], lined = sill.map(([x, h, r]) => [x ? x - 0.08 : 0, h - 0.08 * (h > 0 ? 1 : 0), r]);
+    const sill = [[0, INSIDE.sill.h], [W - 0.17, INSIDE.sill.h, 0.12], [W - 0.17, INSIDE.sill.low]], lined = sill.map(([x, h, r]) => [x ? x - 0.08 : 0, h - 0.08 * (h > 0 ? 1 : 0), r]);
     for (const sg of [1, -1]) for (const [bin, pts, face, grey] of [['dark', sill, 1, INK], ['inside', lined, -1, 0.5]]) {
       const run = route(pts);
-      S.sheet(bin, run.length, 5, (i, j) => { const p = run[i], low = smooth((1.6 - p.h) / 1.2); return [sg * p.x, lerp(-10.5, lerp(-7.6, -8.6, low), j / 4), p.h, sg * face * p.nx, 0, face * p.nh, grey]; });
+      S.sheet(bin, run.length, 5, (i, j) => { const p = run[i], low = smooth((1.6 - p.h) / 1.2); return [sg * p.x, lerp(INSIDE.sill.u[0], lerp(INSIDE.sill.u[1], INSIDE.sill.u[2], low), j / 4), p.h, sg * face * p.nx, 0, face * p.nh, grey]; });
     }
   }
 
   /** The coronet in relief on the long piece's strip, laid on its curve, balls toward the split. */
   function buildCoronet(S, line) {
-    const flat = coronetSolid({ h: CORONET.h, z0: -0.06, z1: CORONET.up, shoulder: 0.05, n: 12 }), geos = [flat];
+    const flat = coronetSolid({ h: CORONET.h, z0: -0.06, z1: CORONET.up, shoulder: 0.05, grow: CORONET.grow, n: 12 }), geos = [flat];
     for (const [x, y, r0] of coronet(CORONET.h, 0, 0, 4).balls) {
       const r = r0 * CORONET.ball;
       geos.push(new THREE.SphereGeometry(r, 26, 14, 0, 2 * Math.PI, 0, Q * 1.25).rotateX(Q).translate(x, y, CORONET.up - r * 0.62).toNonIndexed());
@@ -369,7 +378,7 @@ export default (size) => {
     const q = line.at(e * start), shade = rolled(centre, [e * q.c, e * q.s], [-q.s, q.c]), uRef = [...lay(PIN - 2, R), e * (PIN - 2)];
     const x0 = (i) => () => ROWS[i].x0, x1 = (i) => () => ROWS[i].x1, bright = sideBright(EDGE, 0, { n: 5, rings: 7 }), down = [q.s, -q.c];
     const c = piece(centre, shade, x0(1), x1(1), { a: sideHair(HAIR_CENTRE), b: sideHair(HAIR_CENTRE), crown: 0.02, nTop: 4, hairGrey: 0.42, uRef, satinUnder: down });
-    S.put('centre', c.skin); S.put('brushed', c.under); S.put('shadow', c.polished);
+    S.put('centre', c.skin); S.put(S.centreUnder, c.under); S.put('shadow', c.polished);
     for (const i of [0, 2]) {
       const out = i - 1, g = piece(bar.map(v => v.slice()), bar.map(() => 1), x0(i), x1(i), { a: out < 0 ? bright : sideHair(HAIR), b: out > 0 ? bright : sideHair(HAIR), crown: out < 0 ? [0.03, 0.02] : [0.02, 0.03], nTop: 4, hairGrey: 0.42, uRef });
       S.put('brushed', g.skin);
@@ -393,7 +402,7 @@ export default (size) => {
       S.put('side', seat(end.steel)); S.put('dark', seat(end.dark));
     }
     // The pin in the open gap before the centre piece, a dark sheet through its middle, and dark behind the lines between the rows.
-    for (const [v, h] of PINS) S.barrel('brushed', ROWS[1].x0 - BURY, ROWS[1].x1 + BURY, e * (PIN - v), h, PIN_R, { grey: 0.9, segs: 20 });
+    for (const [v, h] of PINS) S.barrel(S.centreUnder, ROWS[1].x0 - BURY, ROWS[1].x1 + BURY, e * (PIN - v), h, PIN_R, { grey: 0.9, segs: 20 });
     const slab = (ua, ub, h) => [lay(ua, -h), lay(ub, -h), lay(ub, h), lay(ua, h)];
     S.put('dark', filler(slab(PIN - R + 0.4, start - 0.4, 0.05), ROWS[1].x0 - BURY, ROWS[1].x1 + BURY));
     const disc = Array.from({ length: 24 }, (_, i) => { const a = 2 * Math.PI * i / 24; return [p.y + (R - 0.17) * Math.cos(a), p.o + (R - 0.17) * Math.sin(a)]; });
@@ -405,7 +414,7 @@ export default (size) => {
   // ---------------------------------------------------------------------------------------------------------------------
 
   function buildInside(S) {
-    const B = BLADE, tint = (g, grey) => g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(grey), 3));
+    const B = BLADE, I = INSIDE, o = B.low + 3.0, tint = (g, grey) => g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(grey), 3));
     // The outer blade: a channel, open toward the wrist. Its two rails carry the hinge pin in an eye that stands out a little [R] K,
     // and end in a round at 6 o'clock [R] E.
     const eye = 0.95, near = 3.2, lowAt = (u) => B.low - 0.35 * smooth((u - B.u1 + near) / (near - 0.4)), us = range(B.u0, B.u1, 0.45), rail = [];
@@ -418,29 +427,32 @@ export default (size) => {
       for (const q of [g.skin, g.capA, g.capB]) S.put('edges', tint(q, 1));
     }
     const inner = B.half - B.rail;
-    S.plate('blade', 'edges', inner + 0.1, B.u0, B.u1 - 0.6, -2.12, B.high - 0.02, { rc: 0.3, r: 0.06 });
+    S.plate('blade', 'edges', inner + 0.1, B.u0, B.u1 - 0.6, -2.12 + o, B.high - 0.02, { rc: 0.3, r: 0.06 });
     // The inner blade, which lies in the channel against the wrist.
-    S.plate('blade', 'edges', inner - 0.12, B.u0 + 1.5, B.u1 - 1.9, -2.78, -2.24, { rc: 1.0, r: 0.14 });
+    S.plate('blade', 'edges', inner - 0.12, B.u0 + 1.5, B.u1 - 1.9, -2.78 + o, -2.24 + o, { rc: 1.0, r: 0.14 });
     // The hinge between them, under the last link: three barrels on one pin, whose round heads show in the rails.
     const h = (B.high + lowAt(B.u1)) / 2;
-    for (const [a, b] of [[-inner + 0.05, -2.75], [-2.65, 2.65], [2.75, inner - 0.05]]) S.barrel('edges', a, b, B.u1, h, B.hinge);
-    S.barrel('edges', -B.half - 0.2, B.half + 0.2, B.u1, h, 0.66, { ease: 0.2 });
-    S.plate('blade', 'edges', 2.6, B.u1 - 2.3, B.u1 - 0.3, h - 0.3, h + 0.25, { rc: 0.2, r: 0.08 });
+    for (const [a, b] of [[-inner + 0.05, -I.middle - 0.1], [-I.middle, I.middle], [I.middle + 0.1, inner - 0.05]]) S.barrel('edges', a, b, B.u1, h, B.hinge);
+    S.barrel('edges', -B.half - 0.2, B.half + 0.2, B.u1, h, I.pinR, { ease: 0.2 });
+    S.plate('blade', 'edges', I.tongue, B.u1 - 2.3, B.u1 - 0.3, h - 0.3, h + 0.25, { rc: 0.2, r: 0.08 });
     // And the bar at the fold by the 6 o'clock end.
-    S.barrel('edges', -inner + 0.05, inner - 0.05, B.u0 + 0.15, -2.42, 0.56);
-    S.plate('blade', 'edges', 2.6, B.u0 + 0.2, B.u0 + 2.2, -2.62, -2.2, { rc: 0.2, r: 0.08 });
+    S.barrel('edges', -inner + 0.05, inner - 0.05, B.u0 + 0.15, -2.42 + o, 0.56);
+    S.plate('blade', 'edges', I.tongue, B.u0 + 0.2, B.u0 + 2.2, -2.62 + o, -2.2 + o, { rc: 0.2, r: 0.08 });
     // The core between the blades and the lid: steel, a little in the shade.
-    S.plate('inside', 'inside', 5.9, -12.0, 7.7, -1.74, 1.4, { rc: 0.4, r: 0.12, grey: 0.6 });
+    S.plate('inside', 'inside', ...I.core, { rc: 0.4, r: 0.12, grey: 0.6 });
     // The Easylink, folded away by the 12 o'clock stub: a plain link on two pins.
-    S.plate('blade', 'edges', 6.6, 8.5, 12.0, -1.45, 1.1, { rc: 0.5, r: 0.5 });
-    for (const u of [9.6, 11.0]) S.barrel('edges', -6.85, 6.85, u, -0.2, 0.5);
+    S.plate('blade', 'edges', ...I.easy, { rc: 0.5, r: 0.5 });
+    for (const u of I.easyPins) S.barrel('edges', -I.easyHalf, I.easyHalf, u, -0.2, I.easyR);
   }
 
   // ---------------------------------------------------------------------------------------------------------------------
 
-  async function buildClasp({ M, F, report }) {
+  async function buildClasp({ M, F, report, model = null }) {
     const loop = solveBand(), { halves, tilt } = loop, seam = halves[0].seam, line = middleLine(loop), S = workshop(line);
     const warn = (t) => { if (report) (report.warnings ||= []).push(`clasp: ${t}`); };
+    // the centre pieces' wrist side and pins, in the metal of the row where that is gold right through (bracelet.js)
+    const gold = size.own('bracelet', 'SOLID_ROW', false) && M?.brushedAO && (model?.material === 'yellow' || model?.material === 'everose');
+    S.centreUnder = gold ? 'gold' : 'brushed';
     buildCover(S);
     const high = S.seen.high;
     buildStub(S, line, 1);
@@ -462,6 +474,7 @@ export default (size) => {
       brushed: [M?.brushedAO, 'brushed bands and stub links'], strip: [F?.claspTop, 'polished centre strip'], flank: [F?.linkSide, 'polished flanks of the cover'],
       edges: [F?.claspEdge, 'polished edges and hinges'],
       coronet: [F?.claspTop, 'coronet'], centre: [F?.linkTop, 'stub links, polished centre'], side: [F?.linkSide, 'stub links, polished sides and screws'],
+      gold: [gold && golden(twin(M.brushedAO), model.material, null, size.own('finish', 'GOLD', {})[model.material]), 'stub links, brushed gold'],
       blade: [F?.claspBlade, 'blades'], inside: [F?.claspInside, 'inside of the cover'], shadow: [dark, 'sides between the rows'], dark: [dark, 'joint shadows'],
     };
     const group = new THREE.Group(), set = new THREE.Matrix4().makeTranslation(0, seam[0], seam[1]).multiply(new THREE.Matrix4().makeRotationX(tilt)).multiply(new THREE.Matrix4().makeRotationY(Math.PI));
