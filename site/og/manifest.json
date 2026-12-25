@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "853f26346f94fca8",
-  "sha": "8ea50f7208884e8f"
+  "sha": "4b5e70a6f1927968"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -335,6 +335,30 @@
   "yacht-master-42-226627": {
    "input": "2b7c2f0415ece30b",
    "sha": "59da0646ae361f73"
+  },
+  "gs-ushio": {
+   "input": "7cacf329344bbe17",
+   "sha": "a99e86302e10cf8a"
+  },
+  "constellation-28": {
+   "input": "6ce4aa01a53b6222",
+   "sha": "5f2933aee969a156"
+  },
+  "constellation-29": {
+   "input": "72d7f2ba9b25c793",
+   "sha": "0709b75ad1b9d895"
+  },
+  "constellation-25": {
+   "input": "26c35794e5b92f0c",
+   "sha": "bbb28e845c1d7cac"
+  },
+  "happy-sport-33": {
+   "input": "99996c60f2d800c1",
+   "sha": "dcd18b97c029c80d"
+  },
+  "hermes-h08": {
+   "input": "f1ea22288d51d05a",
+   "sha": "dcec40a10504e14d"
   },
   "cape-cod-31": {
    "input": "2e942dd99d2e47e7",

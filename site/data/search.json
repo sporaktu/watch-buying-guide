@@ -89,6 +89,7 @@
 ["Glashütte Original SeaQ 39.5mm, blue sunray dial (1-39-11-09-61-70)","Dive watch · 39.5mm · 200m · Micro-adjust clasp · Display back","glashutte-original-seaq-39-5-blue"],
 ["Omega Seamaster Diver 300M 007 Edition, brown dial (210.90.42.20.01.001)","Dive watch · Titanium · Master Chronometer · Chronometer · 41mm and up","omega-seamaster-diver-300m-007"],
 ["Grand Seiko Evolution 9 Spring Drive 5 Days, Lake Suwa dark blue dial (SLGA021)","Spring Drive · 40mm · 5-day power reserve · 65+ hour reserve · Chronometer · Display back","grand-seiko-slga021-lake-suwa"],
+["Grand Seiko Ushio 300 Diver, Spring Drive U.F.A., blue dial (SLGB023)","Dive watch · 40.8mm titanium · ±20 sec/year · 65+ hour reserve · Chronometer · Micro-adjust clasp","grand-seiko-ushio-300-diver"],
 ["Oris ProPilot X Kermit Edition, green dial (01 400 7778 7157-Set)","39mm titanium · 5-day power reserve · Fun dial · 65+ hour reserve · Display back","oris-propilot-x-kermit"],
 ["Formex Aria Manufacture Chronometer, Ardesia Grey (0513.1.5133.100)","6.9mm thin · Micro-rotor · COSC chronometer · 65+ hour reserve · Chronometer · Micro-adjust clasp · Display back","formex-aria-ardesia-grey"],
 ["Horage Supersede Date, Cenote Blue dial","Integrated bracelet · Jumping hour hand · 39.5mm · 65+ hour reserve · Chronometer · Micro-adjust clasp · Display back","horage-supersede-date"],
@@ -129,6 +130,9 @@
 ["Audemars Piguet Royal Oak \"Jumbo\" Extra-Thin yellow gold, smoked gold dial (16202BA.OO.1240BA.02)","Solid gold · 39mm · Smoked dial · Display back","audemars-piguet-royal-oak-jumbo-gold"],
 ["Patek Philippe Chronograph 5172G, blue dial (5172G-001)","Chronograph · 41mm · Hand-wound · 65+ hour reserve · Chronometer · Deployant strap · 41mm and up · Display back","patek-philippe-5172g"],
 ["Jaeger-LeCoultre Reverso Classic Small, silver dial (Q2608442)","Dress watch · 21 x 35.8mm · Hand-wound · Light dial · Deployant strap","jaeger-lecoultre-reverso-classic-small"],
+["Omega Constellation 28mm Quartz, mother-of-pearl dial (131.10.28.60.05.001)","Integrated bracelet · 28mm · Mother-of-pearl dial · Light dial","omega-constellation-28-pearl"],
+["Chopard Happy Sport 33, silver guilloché dial (278608-3002)","Loose diamonds · 33mm · In-house automatic · Light dial · Display back","chopard-happy-sport-33"],
+["Hermès H08, black dial (W049427WW00)","Titanium · 39mm · Cushion case · Display back","hermes-h08"],
 ["Hermès Cape Cod 31mm, orange double tour strap (W040243WW00)","Quartz · 31mm by 23mm · Double tour strap · Light dial · Micro-adjust clasp","hermes-cape-cod-31"]
 ],
 "lab": {"date":["Pointer date","Ring date"],"bezel":["Rotating bezel with a marker","Dive bezel","Inner rotating bezel","Countdown bezel","Compass bezel"],"stopwatch":["Flyback"],"seconds":[],"gmt":["GMT (second time zone)","GMT, caller type","12-hour bezel (second time zone)","Jumping local hour hand"],"daydate":[],"tachymeter":[],"reserve":["Power reserve indicator"],"moon":[],"calendar":["Complete calendar"],"sliderule":[],"telemeter":[],"worldtime":[],"alarm":[]},
