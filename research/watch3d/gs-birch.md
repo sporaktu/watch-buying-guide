@@ -100,3 +100,11 @@ Read off the maker's own pictures.
 - A picture of the SLGH033's back: its boxed mark and case code are left plain.
 - The words under the end links and first links: there is engraving there, not readable. Left plain.
 - How deep the pressed pattern is, the inside of the case, the heights of single bridges: estimates.
+
+## Colors of the Night Birch
+
+- Its front picture is lit by a blue forest, so it cannot be used for color. On plain white (the maker's product_dammy1, drama and
+  caseside pictures) and in Fratello's photo of the four Hi-Beats the ground is a nearly even black, a hair warm (26, 22, 22 in the
+  middle tones), and the ridges are coppery (127, 109, 101).
+- Titanium beside steel in Fratello's photo, middle tones of the links: 190, 182, 179 and 78, 74, 71, where the steel is 230, 229, 227 and
+  42, 42, 42. The maker's own pictures are graded nearly even (179, 179, 177).

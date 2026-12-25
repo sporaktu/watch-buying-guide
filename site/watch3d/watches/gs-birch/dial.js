@@ -264,7 +264,8 @@ const TONES = {
   fine: { ground: '#edeeef', ring: '#cfd2d5', print: '#2a2e34' },
   deep: { ground: '#d8dbdd', ring: '#d2d5d8', print: '#23282b' },
   green: { ground: '#203436', crest: '#2c8268', ring: '#10292a', print: '#f1f2f4' },
-  night: { ground: '#191a20', crest: '#7d7270', ring: '#101015', print: '#e6eaf3' },
+  // not from its front picture, which a blue forest lights: from the three taken on plain white, and Fratello's photo
+  night: { ground: '#1b191a', crest: '#866c61', ring: '#121112', print: '#ebe9e8' },
 };
 const toneOf = (look) => ({ ...COL.dials[look.tone], ...TONES[look.tone === 'white' ? look.birch : look.tone] });
 

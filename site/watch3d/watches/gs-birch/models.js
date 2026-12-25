@@ -6,7 +6,7 @@ export const axes = [
     { id: 'white-spring-drive', name: 'White, Spring Drive U.F.A.', swatch: '#e9eaea', phrase: 'White Birch SLGB009, silver-white dial over the Spring Drive U.F.A. movement' },
     { id: 'white-hi-beat', name: 'White, Hi-Beat 36000', swatch: '#d4d7da', phrase: 'White Birch SLGH031, deeply ridged silver-white dial over the mechanical Hi-Beat movement' },
     { id: 'green-hi-beat', name: 'Green, Hi-Beat 36000', swatch: '#123c34', phrase: 'green birch dial, SLGH033, over the mechanical Hi-Beat movement' },
-    { id: 'night-hi-beat', name: 'Night Birch, titanium', swatch: '#17171a', phrase: 'Night Birch SLGH029, black dial in a titanium case, over the mechanical Hi-Beat movement' },
+    { id: 'night-hi-beat', name: 'Night Birch, titanium', swatch: '#1d1918', phrase: 'Night Birch SLGH029, black dial in a titanium case, over the mechanical Hi-Beat movement' },
   ] },
 ];
 export const models = [

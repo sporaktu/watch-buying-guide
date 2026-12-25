@@ -16,8 +16,8 @@ export const COL = {
   gold: '#c79a2e',           // [R] the gold in the 9SA5 bridge's engraving
   ruby: 0xc0207a,            // [R] the jewels look magenta, not red
   gilt: 0xd0a446,            // [R] balance, wheels, jewel settings
-  titanium: 0xe8e6df,        // [R] over the kit's steel: in the maker's matching pictures of both, 7% darker on the flank, links and
-                             //     end link, and 10% in the blue; a shade more here, so that it tells beside the steel ones
+  titanium: 0xe8e0d9,        // [R] over the kit's steel. How dark: 7% down, from the maker's matching pictures of both. How warm: from
+                             // Fratello's photo of both together, where green is 4 to 5% and blue 6 to 9% below red and the steel is even
 };
 
 // Zaratsu faces are broad flat mirrors, so each shows one small patch of the room, and in both of the site's lights most of
