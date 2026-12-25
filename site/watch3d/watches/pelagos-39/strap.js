@@ -12,6 +12,7 @@
 // Lengths marked [R] are read off ref/r2-rubber-strap-full-length-front-ablogtowatch.jpg at 33.9 px/mm, as distances d
 // from the watch's centre with the strap laid flat; d = FLAT0 + u on the short piece and FLAT0 + s on the long one.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { DEG, solveLoop, checkLoop } from '../../kit/loop.js';
 import { BRUSH_TILE, roundPoly, insetPoly } from '../../kit/geo.js';
 import { D, lugPoint, lugUnder } from './dims.js';
@@ -643,5 +644,6 @@ export function buildStrap({ F, report }) {
   const triangles = rubber.triangles + gap.triangles + 2 * metal.triangles;
   if (triangles > 45000) report.warnings.push(`strap: ${triangles} triangles, over 45,000`);
   report.strap = { triangles, rubber: rubber.triangles, endPieces: 2 * metal.triangles, ...S.summary };
+  bothSides(group, 'end-piece-12', 'end-piece-6');
   return { group };
 }

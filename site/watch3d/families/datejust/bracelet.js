@@ -10,6 +10,7 @@
 // merged by finish. The 6 o'clock half is the 12 o'clock half turned half round, not mirrored, so no face is flipped.
 // Pictures: F the maker's front, S its side view, E and K two dealer photographs of one 126300 (three-quarter; case back).
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { BRUSH_TILE, merge, polyArea, roundPoly } from '../../kit/geo.js';
 import { normals2, piece, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { DEG, checkBand, knuckleLink, linkBends, placeLink } from '../../kit/knuckle.js';
@@ -437,6 +438,7 @@ export default (size) => {
       Object.assign(summary, { triangles: tris, drawCalls: group.children.length, turn0Deg: turn0s.map(t => +(t / DEG).toFixed(1)), band: bands.map(b => ({ ripple: b.ripple, step: b.step, mismatch: b.mismatch, seam: b.seam })) });
       report.warnings.push(...failures.map(f => `bracelet: ${f}`));
     }
+    bothSides(group, ...[12, 6].map((h) => `bracelet, ${h} o'clock half: polished sides and screws`));
     return { group };
   }
 
