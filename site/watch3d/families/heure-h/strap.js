@@ -30,9 +30,11 @@ export default (size) => {
 
 function strapOf(S) {
   const { o, B } = S;
-  /** One piece: its line, half width, outside and inside at s, its length, and which way s runs away from the fold at the case. */
-  const piece = (name) => {
-    const long = name === 'long', end = long ? S.long : S.uP, at = long ? S.longLine : S.shortLine, half = long ? S.longHalf : (s) => S.width(s) / 2;
+  /** One piece: its line, half width, outside and inside at s, its length, and which way s runs away from the fold at the case. flat: laid out
+   *  straight, x across, y along from the case, z outwards, with the same corners in the same order (kit/wrist-twice.js asks for it). */
+  const LAID = (s) => ({ P: [s, 0], T: [1, 0], N: [0, 1], x: 0 });
+  const piece = (name, flat = false) => {
+    const long = name === 'long', end = long ? S.long : S.uP, at = flat ? LAID : long ? S.longLine : S.shortLine, half = long ? S.longHalf : (s) => S.width(s) / 2;
     const fat = (s) => Math.max(1 - smooth(s / 4), long ? 0 : 1 - smooth((end - s) / 4));
     const R = (s) => { const f = S.faces(s); return { mid: ((f.top - f.under) / 2) * (1 - fat(s)), r: ((f.top + f.under) / 2) * (1 - fat(s)) + o.foldR * fat(s) }; };
     const ease = (w) => Math.min(EASE, w * 0.6), crown = (s) => CROWN * (1 - fat(s));
@@ -46,7 +48,7 @@ function strapOf(S) {
       const q = at(s), { mid, r } = R(s), c = Math.cos(a * Math.PI) * (r - inset) + mid, d = Math.sin(a * Math.PI) * (r - inset) * away;
       t[0] = x + (q.x || 0); t[1] = q.P[0] + q.N[0] * c + q.T[0] * d; t[2] = q.P[1] + q.N[1] * c + q.T[1] * d;
     };
-    return { name, long, end, at, half, ease, put, fold, R };
+    return { name, long, flat, end, at, half, ease, put, fold, R };
   };
 
   /** The leather of one piece, by what it is made of: { hide, lining, edge } lists of geometry. */
@@ -75,7 +77,7 @@ function strapOf(S) {
         to.push(sheet(33, 4, (i, j, t) => { const [s, x] = spot(i, j); p.put(s, x, side, 0, t); }, (i, j, t) => uv(...spot(i, j), t), facing(h, side)));
       }
     }
-    for (const h of holes) out.edge.push(gridGeo(33, 2, (i, j, t) => { const a = (TAU * (i % 32)) / 32; p.put(h + B.holeR * Math.cos(a), B.holeR * Math.sin(a), j ? 1 : -1, 0, t); }, (i, j, t) => uv(i / 8, j, t)));
+    for (const h of holes) out.edge.push(gridGeo(33, 2, (i, j, t) => { const a = (TAU * (i % 32)) / 32; p.put(h + B.holeR * Math.cos(a), B.holeR * Math.sin(a), j ? 1 : -1, 0, t); }, (i, j, t) => uv(i / 8, j, t), { flip: p.flat }));
     // the painted edges, round from the outside to the inside
     const arcs = [...range(0, 1, 4).map((a) => [1, a]), ...range(1, 0, 4).map((a) => [-1, a])];
     const rim = (s, k, [side, a]) => { const w = p.half(s), e = p.ease(w); return [k * (w - e + e * Math.sin((a * Math.PI) / 2)), side, e * (1 - Math.cos((a * Math.PI) / 2))]; };
@@ -101,7 +103,7 @@ function strapOf(S) {
     for (let i = 0; i <= n; i++) for (const k of [1, -1]) for (const side of [1, -1]) {
       const s = 5 + (i + 0.5) * B.stitch, x = (v) => k * Math.max(0.9, p.half(v) - inX), a = B.stitch * 0.4;
       const path = range(0, 1, turns).map((v) => { const u = Math.sin(Math.PI * v) ** 0.55, e = s + a * (2 * v - 1); return { s: e, x: x(e) + LEAN * (v - 0.5) * side, up: THREAD * (1.25 * u - 1), r: THREAD * (0.55 + 0.45 * u) }; });
-      list.push(gridGeo(turns + 1, sides + 1, (g, j, t) => { const q = path[g], w = (TAU * (j % sides)) / sides; p.put(q.s, q.x + q.r * Math.cos(w), side, -(q.up + q.r * 0.8 * Math.sin(w)), t); }, (g, j, t) => { t[0] = g / 4; t[1] = j / sides; }, { flip: (side < 0) !== p.long }));       // the long piece runs the other way, so its threads turn the other way
+      list.push(gridGeo(turns + 1, sides + 1, (g, j, t) => { const q = path[g], w = (TAU * (j % sides)) / sides; p.put(q.s, q.x + q.r * Math.cos(w), side, -(q.up + q.r * 0.8 * Math.sin(w)), t); }, (g, j, t) => { t[0] = g / 4; t[1] = j / sides; }, { flip: (side < 0) !== (p.long && !p.flat) }));       // the long piece runs the other way, so its threads turn the other way
     }
     return merge(list);
   }
@@ -124,10 +126,13 @@ function strapOf(S) {
     const tile = new THREE.DataTexture(grain(K.grain), PX, PX); tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.generateMipmaps = true; tile.minFilter = THREE.LinearMipmapLinearFilter; tile.magFilter = THREE.LinearFilter; tile.anisotropy = M.maxAniso || 8; tile.needsUpdate = true;
     const skin = (color, depth, roughness) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 0, normalMap: depth ? tile : null, normalScale: new THREE.Vector2(depth, depth) });
     const hide = skin(K.hide, K.depth, K.rough), lining = skin(LINING, 0.25, 0.72), edge = skin(K.edge, 0, 0.5), sewn = skin(K.thread, 0, 0.75);
-    const add = (name, list, material) => { const m = new THREE.Mesh(merge(list), material); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); };
+    const add = (name, list, material) => { const m = new THREE.Mesh(merge(list), material); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
     for (const name of ['short', 'long']) {
       const p = piece(name), g = leather(p);
-      add(`strap-${name}, hide`, g.hide, hide); add(`strap-${name}, lining`, g.lining, lining); add(`strap-${name}, edge`, g.edge, edge); add(`strap-${name}, thread`, [thread(p)], sewn);
+      const made = { hide: add(`strap-${name}, hide`, g.hide, hide), lining: add(`strap-${name}, lining`, g.lining, lining), edge: add(`strap-${name}, edge`, g.edge, edge), thread: add(`strap-${name}, thread`, [thread(p)], sewn) };
+      if (!p.long || !S.twice) continue;
+      let laid = null; const flat = () => (laid ||= { ...leather(piece(name, true)), thread: [thread(piece(name, true))] });
+      for (const [k, m] of Object.entries(made)) m.userData.straight = () => merge(flat()[k]);      // it goes round twice: in the open hand it hangs from this
     }
     add('strap-loops, leather', B.loops.flatMap(loop), hide);
     return { group };
