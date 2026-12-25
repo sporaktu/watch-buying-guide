@@ -6,11 +6,15 @@ import * as THREE from '../../vendor/three.module.js';
 const ROOM = `
 float hill( float v, float at, float wide ) { float q = ( v - at ) / wide; return exp( - q * q ); }
 float room( vec3 d ) {
-  float v = mix( 0.6, 1.15, smoothstep( - 0.7, 0.8, d.y + 0.3 * d.z ) );
+  // Every other face of the case is flat too, and from any one place it mirrors only some 7 degrees of the room. So the room is soft slanting
+  // bands, 40 degrees from light to light: whichever way the watch is turned, each face runs from light to gray and the light travels over it.
+  float a = degrees( atan( d.y, abs( d.z ) + 0.0001 ) ), b = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) );
+  float band = 0.5 + 0.5 * sin( radians( ( a - 0.75 * b ) * 9.0 + 35.0 ) );
+  float v = ( 0.34 + 0.98 * smoothstep( 0.0, 1.0, band ) ) * mix( 0.85, 1.12, smoothstep( - 0.7, 0.8, d.y ) );
   float plate = smoothstep( 0.8, 0.985, d.z );                                            // what the front plate sees, looked at from the front
   v = mix( v, 1.5 + 2.2 * d.y, plate ) * ( 1.0 - 0.88 * hill( d.y, - 0.028, 0.036 ) * plate );      // light, with one soft grey band [R]
   float side = smoothstep( 0.35, 0.6, abs( d.x ) ) * ( 1.0 - smoothstep( 0.25, 0.55, d.z ) );
-  v = mix( v, 0.85 - 0.5 * hill( d.y, - 0.3, 0.2 ) + 0.25 * sin( 9.0 * d.y + 4.0 * d.z ), side );      // the flanks: light, one darker stretch
+  v = mix( v, 0.8 - 0.45 * hill( d.y, - 0.3, 0.2 ) + 0.42 * sin( 9.0 * d.y + 7.0 * d.z ), side );      // the flanks: light, one darker stretch
   v += 2.0 * hill( d.x, - 0.55, 0.1 ) * hill( d.y, 0.5, 0.14 ) * step( 0.0, d.z );                      // two lamps for the round edges
   v += 1.6 * hill( d.x, 0.4, 0.1 ) * hill( d.y, 0.72, 0.1 ) * step( d.z, 0.3 );
   return max( v, 0.12 );
