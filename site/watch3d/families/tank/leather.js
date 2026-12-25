@@ -87,14 +87,14 @@ function drawSmooth() {
 /** The hammered-looking hide [R] WGTA0336-1: soft lumps one to two millimetres wide, longer along the strap than across, with no sharp creases. */
 function drawPebbled() {
   const r = rng(336), n = 1024, a = noise(r, n, 9, 11), b = noise(r, n, 9, 11), mid = noise(r, n, 7, 9), fine = noise(r, n, 200, 200), folds = noise(r, n, 60, 26), cloud = noise(r, n, 5, 5), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
-  // soft round heads, 2 mm along the strap and 1.3 across, that run into each other: every head a bell, so that no edge stands between two
-  const U = 11, V = 17, P = Float32Array.from({ length: U * V * 3 }, () => r()), du = TILE / U, dv = TILE / V;
+  // separate round heads, 1.7 mm along the strap and 1.25 across: each a low dome, joined by a soft maximum, so that a valley runs between any two
+  const U = 13, V = 18, P = Float32Array.from({ length: U * V * 3 }, () => r()), du = TILE / U, dv = TILE / V, K = 7;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const e = y * n + x, u = x / n * U + 0.35 * a[e], v = y / n * V + 0.45 * b[e], i = Math.floor(u), j = Math.floor(v); let h = 0;
+    const e = y * n + x, u = x / n * U + 0.25 * a[e], v = y / n * V + 0.4 * b[e], i = Math.floor(u), j = Math.floor(v); let sum = 0;
     for (let q = -2; q < 3; q++) for (let p = -2; p < 3; p++) {
-      const k = 3 * ((((j + q) % V + V) % V) * U + ((i + p) % U + U) % U), dx = (i + p + 0.15 + 0.7 * P[k] - u) * du / 0.78, dy = (j + q + 0.15 + 0.7 * P[k + 1] - v) * dv / 0.5; h += (0.65 + 0.5 * P[k + 2]) * Math.exp(-0.5 * (dx * dx + dy * dy));
+      const jj = ((j + q) % V + V) % V, k = 3 * (jj * U + ((i + p) % U + U) % U), dx = (i + p + 0.1 + 0.6 * P[k] + 0.5 * (jj % 2) - u) * du / 1.05, dy = (j + q + 0.12 + 0.76 * P[k + 1] - v) * dv / 0.72; sum += Math.exp(K * (0.75 + 0.35 * P[k + 2] - dx * dx - dy * dy));
     }
-    const bump = Math.min(1.25, h); ht[e] = 0.13 * bump * (0.8 + 0.3 * mid[e]) + 0.006 * folds[e] + 0.001 * fine[e]; sh[e] = 0.28 * Math.max(0, 1 - bump) ** 1.5; tone[e] = 0.15 * cloud[e] + 0.08 * fine[e];
+    const h = Math.log(sum + 1) / K; ht[e] = 0.17 * h * (0.85 + 0.25 * mid[e]) + 0.004 * folds[e] + 0.001 * fine[e]; sh[e] = 0.55 * clamp(1 - h / 0.6, 0, 1) ** 1.4; tone[e] = 0.15 * cloud[e] + 0.08 * fine[e];
   }
   return picture(n, n, n / TILE, n / TILE, ht, sh, tone, true);
 }
@@ -156,7 +156,7 @@ export const stampSize = () => [SCRIPT_W * STAMP.high + 2 * STAMP.pad, 1.5 * STA
 /** The materials of one leather: { hide, lining, thread, sewn, hole, dispose }. */
 export async function makeLeather(id, { M }) {
   const L = LEATHERS[id], own = [], keep = (x) => { own.push(x); return x; }, gator = L.kind === 'alligator';
-  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 8], () => (gator ? [drawPores(), drawScales(), drawLining()] : [{ grain: drawGrain, smooth: drawSmooth, brushed: drawBrushed, pebbled: drawPebbled }[L.kind](), drawLining()]));
+  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 9], () => (gator ? [drawPores(), drawScales(), drawLining()] : [{ grain: drawGrain, smooth: drawSmooth, brushed: drawBrushed, pebbled: drawPebbled }[L.kind](), drawLining()]));
   const tex = (p, wrap) => { const t = keep(new THREE.DataTexture(p.data, p.width, p.height)); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; return t; };
   const stamp = keep(new THREE.CanvasTexture(drawStamp())); stamp.anisotropy = M.maxAniso;
   /** body sets press (the way the surface leans, in uv), keepLight, and may change diffuseColor. */
@@ -184,7 +184,7 @@ export async function makeLeather(id, { M }) {
       vec4 big = texture2D( uPlan, vec2( ( vHide.x - ${PLAN.p0.toFixed(1)} ) / ${PLAN.len.toFixed(1)}, 0.25 + 0.5 * min( k, 1.0 ) + ( vHide.y - k * ${ROW.toFixed(1)} ) / ${(4 * PLAN.half).toFixed(1)} ) );
       float on = step( k, 1.5 ); press = ${lean('fine', 1)} + ${lean('big', 1)} * on; keepLight = mix( 1.0, big.b, on ); diffuseColor.rgb *= 1.0 + ${L.crease === 0xc98f4e ? '1.5' : '0.5'} * ( fine.a - 0.5 ) + 0.5 * on * ( big.a - 0.5 );
       ${L.crease ? 'diffuseColor.rgb = mix( diffuseColor.rgb, uCrease, on * smoothstep( 0.04, 0.45, 1.0 - big.b ) ); keepLight = mix( 1.0, keepLight, 0.3 );' : ''} ${seam}`, 0.26, 0.32)
-    : skin(L.kind, new THREE.MeshPhysicalMaterial({ color: L.hide, metalness: 0, roughness: { smooth: 0.5, pebbled: 0.34 }[L.kind] || 0.46, specularIntensity: { grain: 0.85, pebbled: 1 }[L.kind] || 0.6 }), { uTile: { value: tex(pics[0], true) } }, `
+    : skin(L.kind, new THREE.MeshPhysicalMaterial({ color: L.hide, metalness: 0, roughness: { smooth: 0.5, pebbled: 0.42 }[L.kind] || 0.46, specularIntensity: { grain: 0.85, pebbled: 1 }[L.kind] || 0.6 }), { uTile: { value: tex(pics[0], true) } }, `
       vec4 fine = texture2D( uTile, vHide / ${TILE.toFixed(1)} ); float calm = ${L.kind === 'grain' ? '0.4 + 0.6 * smoothstep( 0.5, 6.0, vHide.x )' : '1.0'};
       press = ${lean('fine', 1.15)} * calm; keepLight = mix( 1.0, fine.b, calm ); diffuseColor.rgb *= 1.0 + 0.6 * ( fine.a - 0.5 ); ${seam}`, 0.26, 0.32);
   const lining = skin('lining', new THREE.MeshPhysicalMaterial({ color: L.lining, metalness: 0, roughness: 0.7, specularIntensity: 0.4 }), { uTile: { value: tex(pics[pics.length - 1], true) }, uStamp: { value: stamp }, uInk: { value: new THREE.Color(L.stamp) } }, `

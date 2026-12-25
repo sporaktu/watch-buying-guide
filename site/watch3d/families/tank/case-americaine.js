@@ -125,7 +125,7 @@ export default (size) => ({
       brushed.flat([...a, ...b.slice(1, -1).reverse().map(([y, z]) => [-y, z])], ([y, z]) => [D.innerX, y, z], [-1, 0, 0], ([y, z]) => [y / TILE, z / TILE]);
     }
     for (const s of [bright, brushed, dark, floor]) s.side = 1;
-    const foot = q.rear(D.bodyY) + 0.02, glass = curve(D.glass);
+    const foot = D.window ? curve(D.plate)(D.bezelY) + 0.3 : q.rear(D.bodyY) + 0.02, glass = curve(D.glass);      // the skeleton's back plate reaches under its bars
     for (const k of [1, -1]) buildBar(q, brushed, k, { full: 0.2, low: 0.14, foot, solid: D.window });
     if (D.window) buildOpenFrame(D, grained, bright, brushed); else { buildFrame(D, grained); buildInside(D, dark, (y) => q.rear(y) + 0.25); }
     // the bent fronts mirror every lamp in small: a little softer than the straight Tank's, as in the maker's fronts [R]

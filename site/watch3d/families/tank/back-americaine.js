@@ -70,7 +70,7 @@ export function americaineBack({ M, D, F, model, renderer, report }) {
     add(wall(outer, base, (y) => base(y) - STEP), F.soft, 'back window'); add(wall(inner, (y) => base(y) - STEP, () => -0.3), F.soft, 'back window wall');
     const lip = skin(), row = (list) => [...list, list[0]].map(([x, y]) => lip.v([x, y, base(y) - STEP], [0, -tilt(y), 1])); lip.strip(row(outer), row(inner)); add(lip.geo(), F.satin, 'back window lip');
     // the plate's inside, which one sees past the movement from the front
-    const under = skin(), flush = (list) => [...list, list[0]].map(([x, y]) => under.v([x, y, -0.3], [0, 0, -1])); under.strip(flush(inner), flush(outer.map(([x, y]) => [x * (X - 0.4) / wx, y * (Y - 0.4) / wy]))); add(under.geo(), F.dark, 'back inside');
+    const under = skin(), flush = (list) => [...list, list[0]].map(([x, y]) => under.v([x, y, -0.3], [0, 0, -1])); under.strip(flush(inner), flush(outer.map(([x, y]) => [x * (X - 0.4) / wx, y * (Y - 0.4) / wy]))); add(under.geo(), F.satin, 'back inside');
     const pane = M.crystal.clone(), g = new THREE.PlaneGeometry(2 * wx - 0.06, 2 * wy - 0.06, 1, 40), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, base(q.getY(i)) - 0.05); g.computeVertexNormals(); pane.specularIntensity = 0.1; glass.push(pane);
     const o = new THREE.Mesh(g, pane); o.name = 'crystal back'; o.renderOrder = 18; group.add(o);
     // --- the five-sided socket: a round hole, a floor in it with a five-sided opening, its sides and bottom

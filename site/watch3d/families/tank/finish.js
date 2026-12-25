@@ -11,6 +11,20 @@ export const METALS = {
   platinum: { base: 0xd6d6d4, deep: 0x7c7c7a },
 };
 
+/** Gold is no one colour: in the maker's pictures its shade is deep (blue to red 0.41 in yellow gold, 0.53 in rose) and its lights are pale (0.83,
+ *  0.87), where a renderer's gold keeps one tint throughout [R] WGTA0211-1, WGTA0011-1. The tint is raised to a power that falls as the light
+ *  grows; the light itself stays. Steel and platinum have next to no tint, so it does nothing to them. */
+const DEPTH = `{ vec3 tint = max( diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 1e-4 ) ), vec3( 0.02 ) ), luma = vec3( 0.2126, 0.7152, 0.0722 );
+        float was = dot( outgoingLight, luma ), seen = pow( clamp( was, 0.0, 1.0 ), 0.4545 ); outgoingLight *= pow( tint, vec3( mix( 0.55, -0.6, smoothstep( 0.4, 1.0, seen ) ) ) );
+        outgoingLight *= was / max( dot( outgoingLight, luma ), 1e-5 ); }`;
+/** The same for a metal that needs no lifting; the kit's own changes to its shader stay. */
+function deepened(m) {
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey?.() || '';
+  m.onBeforeCompile = (s, r) => { before?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${DEPTH}\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => `tank deepened ${key}`;
+  return m;
+}
+
 /**
  * A polished face turned away from every lamp mirrors a nearly black room, and none may go black: the darkest reflections are lifted to a
  * deep tone of the metal's own colour while brighter ones keep their value. studio, box: the least light of the face in the studio (and on
@@ -29,6 +43,7 @@ export function lifted(m, studio = 0.12, box = 0.1) {
         float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );
         outgoingLight += lit * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 ); }
       #endif
+      ${DEPTH}
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `tank lifted ${studio} ${box}`;
@@ -52,8 +67,9 @@ export function makeFinishes(M) {
   const dark = mat(new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside
   const sets = {};
   for (const [name, c] of Object.entries(METALS)) {
+    const gold = name === 'rose' || name === 'yellow';
     const metal = (roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color: c.base, metalness: 1, roughness, ...more });
-    const tint = (m) => { const k = m.clone(); k.color.set(c.base); return mat(k); };   // the kit's brushed steel in this metal's colour
+    const tint = (m) => { const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; k.customProgramCacheKey = m.customProgramCacheKey; k.color.set(c.base); return mat(gold ? deepened(k) : k); };   // the kit's brushed steel in this metal's colour
     sets[name] = {
       name, base: c.base,
       polished: mat(lifted(metal(0.09), 0.24)),
