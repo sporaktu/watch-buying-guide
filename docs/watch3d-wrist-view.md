@@ -83,6 +83,14 @@ the 12 o'clock end of the clasp, which stays whole on the other half; a strap pa
 at its real joints: a link keeps its shape, end links and lugs belong to the case, a strap turns round its spring bar. Each half
 then falls as low as its joints and the skin let it (`hang()`).
 
+**A link moves as one, whatever its finishes.** A link that is brushed above and satin below is drawn as two meshes, and the kit
+sorts a bracelet mesh by mesh. Until 24 December 2026 each finish was given its joint by its own middle, so near the lugs the
+underside could swing with the band while the rest of the same bar stayed with the case. The bar opened and one looked through
+it at the palm; the owner saw it on the Formex Essence 39. Now pieces that share an open edge are one body (`meeting()` and
+`embody()` in `wrist.js`): what is copied, taken out, straightened or turned round a joint is the whole body. A body is never
+longer than 1.7 links, so a strip of shade that runs on under the next link does not tie the two together. A body that goes on
+in a part of the case stays there; a strap that does, like the pad under one Black Bay Chrono, leaves the case over 5 mm.
+
 **The head** lies on a soft bed (`rest()`): the palm pushes back by how far it is pressed in, and the head is turned until that
 is level. This has one answer, so a small change of the skin moves it a little. A rigid head on three points does not: it leaned
 up to 39 degrees. Every watch leans 11 to 14 degrees, the slope of the palm towards the pads. The fingers close by the width of
@@ -94,6 +102,12 @@ Turned over is a second seating, on the crystal, and not the first one seen from
 `wrist-depth.mjs`, and for each strap or bracelet it can be given (`<watch>=<strap or version>`). On 23 December 2026 all 75
 watches passed on the band they open with, and so did 12 straps and 23 versions with another band or bezel. A band is taken for a
 strap when its meshes are named `strap`, however many pieces it is modelled in, so name it for what it is.
+
+The same tool looks for a band one can see through, in two ways. Every edge where one finish ends and the next goes on, as the
+watch was built, must still have both sides together (`tools/watch3d-seams.mjs`; 0.1 mm). And from 32 directions at each lug no
+more than 0.25 mm² of palm or air may show through a face that is not drawn (`tools/watch3d-through.mjs`). The second finds a
+band that was left open on the inside when it was modelled, where nobody could see it on a closed loop: give the part its
+missing wall, or have it drawn from both sides with `bothSides()` (`kit/both-sides.js`). `wrist-depth.mjs` asks the first too.
 
 **Going to and from these stops is a cut.** The watch comes off the wrist, which no camera path shows. The first time costs a
 hand of 38,000 corners, so a worker makes it once the watch has been worn for a second (`wrist-ahead.js`); if the reader is
@@ -394,6 +408,9 @@ wrist needs beyond what was built; `how`, whether that was made up by `links`, b
   must go lower than that, or lie wholly beyond the lugs. An end link belongs to the head if it reaches in under the bezel.
 - Links as pieces of their own (no corners shared between one row and the next), so that whole ones can be told apart and
   copied. A bracelet drawn as one skin is taken for a strap.
+- The finishes of one link meeting edge to edge, their corners within 0.005 mm of each other: that is how the kit knows that they
+  are one link.
+- Links closed all round, on the wrist side and at the lugs too: in the open hand they are seen from every side.
 - A clasp or buckle that is named so, by its group or its meshes: it is told by that name.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
 - Nothing that moves a bracelet's corners in `tick`.
