@@ -631,7 +631,6 @@ export async function mount(container, options = {}) {
 
     const M = makeMaterials(renderer, await brush);
     clearGlass(M);
-    if (sharp) sharp.mark(M);
     undo.push(() => { M.brushN.dispose(); M.brushC.dispose(); });
     // The kit's own materials and textures, and the studio: kept when a watch is freed, so the next one can use them.
     const shared = new Set();
@@ -726,7 +725,7 @@ export async function mount(container, options = {}) {
     function dress(group) {
       display.wear(group, studio);
       if (worn) wrist.wear(group, studio);
-      if (sharp) sharp.wear(group);   // before night, which leaves its glass out of the halo
+      if (sharp) sharp.wear(group);
       night.adopt(group);
       group.traverse((o) => {
         for (const m of [].concat(o.material || [])) {

@@ -5,8 +5,6 @@
 //   - the watch in its own metal: a polished face follows its reflection through the depth of the picture, and where that
 //     meets another part it shows that part, from the frame before, and not the room;
 //   - lamp shadows that are crisp where a part touches and soften with the drop;
-//   - glass: what is seen through the bent edge of the crystal is shifted as sapphire shifts it. Where the glass is flat
-//     nothing is touched, so the dial stays as crisp as it was;
 //   - a macro lens: close up and nearly still, what is far out of the focus softens.
 //
 // The first three are done inside the watches' own shaders, at the point where the room's light is known and before the
@@ -19,7 +17,6 @@ import * as THREE from '../vendor/three.module.js';
 const LAYER = 9;                 // the parts drawn into the depth picture
 const REACH = 30;                // mm a reflection is followed
 const RADIUS = 2.4;              // mm round a spot that can shade it
-const IOR = 1.77, THICK = 1.8;   // the crystal: sapphire, mm
 const chunk = THREE.ShaderChunk;
 
 // ---- What every metal, dial and strap gets ---------------------------------------------------------------------------
@@ -92,12 +89,23 @@ const PARS = `
 					vec2 rim = smoothstep( vec2( 0.0 ), vec2( 0.06 ), at ) * smoothstep( vec2( 0.0 ), vec2( 0.06 ), 1.0 - at );
 					float blur = rough * rough * 0.9 * t * sharpProj[ 1 ][ 1 ] * 0.5 * sharpSize.z / sharpFar( q.z );
 					vec3 light = sharpLight( textureLod( sharpP, at, log2( max( 1.0, 2.0 * blur ) ) ).rgb );
-					return vec4( light, ahead * rim.x * rim.y * ( 1.0 - smoothstep( 0.75, 1.0, t / ${REACH.toFixed(1)} ) ) );
+					float off = length( ( q.xy - A.xy ) / sharpSize.xy );      // a part met within a few pixels is not resolved: the shade tells of it
+					return vec4( light, ahead * smoothstep( 1.5, 5.0, off ) * rim.x * rim.y * ( 1.0 - smoothstep( 0.75, 1.0, t / ${REACH.toFixed(1)} ) ) );
 				}
 			}
 			last = s; before = ray;
 		}
 		return vec4( 0.0 );
+	}
+	/** 1 on a face, 0 where it turns within two pixels either way: a groove or a thin edge, which rays through a depth picture only speckle. */
+	float sharpCalm() {
+		vec2 at = gl_FragCoord.xy * sharpSize.xy;
+		vec3 here = textureLod( sharpG, at, 0.0 ).xyz * 2.0 - 1.0; float least = 1.0;
+		for ( int i = 0; i < 8; i ++ ) {
+			float a = float( i ) * 0.7853982;
+			least = min( least, dot( here, textureLod( sharpG, at + 2.2 * vec2( cos( a ), sin( a ) ) * sharpSize.xy, 0.0 ).xyz * 2.0 - 1.0 ) );
+		}
+		return smoothstep( 0.55, 0.92, least );
 	}
 	/** What the lobe of a face meets: one ray for a mirror, a few spread over the lobe for satin. */
 	vec4 sharpMirror( const in vec3 P, const in vec3 N, const in vec3 V, const in float rough ) {
@@ -129,10 +137,11 @@ const ROOM = `
 		vec2 shade = sharpShade( - geometryPosition.z );
 		float ao = sharpAO = mix( 1.0, shade.x, sharpOn.x ), facing = saturate( dot( geometryNormal, geometryViewDir ) );
 		float kept = saturate( pow( facing + ao, exp2( - 16.0 * material.roughness - 1.0 ) ) - 1.0 + ao );
-		float shows = 1.0 - smoothstep( 0.3, 0.55, material.roughness ), most = max( material.specularColorBlended.r, max( material.specularColorBlended.g, material.specularColorBlended.b ) );
+		// a groove that turns within a pixel cannot be followed by one ray: it would only speckle
+		float shows = ( 1.0 - smoothstep( 0.3, 0.55, material.roughness ) ) * ( 1.0 - smoothstep( 0.2, 0.6, length( fwidth( geometryNormal ) ) ) ), most = max( material.specularColorBlended.r, max( material.specularColorBlended.g, material.specularColorBlended.b ) );
 		if ( sharpOn.y > 0.0 && shade.y > 0.0 && shows > 0.0 && most + pow( 1.0 - facing, 5.0 ) > 0.025 ) {
 			sharpHit = sharpMirror( geometryPosition, geometryNormal, geometryViewDir, material.roughness );
-			sharpHit = vec4( sharpHit.rgb * sharpHit.a, sharpHit.a ) * sharpOn.y * shows;
+			sharpHit = vec4( sharpHit.rgb * sharpHit.a, sharpHit.a ) * sharpOn.y * shows * sharpCalm();
 		}
 		// between metal walls light goes on from one to the next: a gap is dark, not black
 		radiance *= mix( sharpOpen( kept, material.specularColorBlended ), vec3( 1.0 ), 0.35 * material.specularColorBlended ); clearcoatRadiance *= kept;
@@ -274,37 +283,6 @@ const LENS = `uniform sampler2D map, depth; uniform mat4 sharpProj; uniform vec2
 		}
 		gl_FragColor = vec4( sqrt( sum / all ), c.a );
 	}`;
-const GLASS_VERTEX = 'varying vec3 vP, vN; void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); vP = p.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * p; }';
-const GLASS = `uniform sampler2D map, depth; uniform mat4 sharpProj; uniform vec2 px; uniform vec3 axis, bed; varying vec3 vP, vN; ${DEPTH}
-	vec2 seenAt( vec3 p ) { vec4 c = sharpProj * vec4( p, 1.0 ); return c.xy / c.w * 0.5 + 0.5; }
-	/** Where the sight line d ends, on the dial's level h under the glass, having come in through a face turned to n and gone out through one turned to m. */
-	vec3 through( vec3 d, vec3 n, vec3 m, vec3 up, float h ) {
-		vec3 i = refract( d, n, 1.0 / ${IOR.toFixed(2)} ), o = refract( i, m, ${IOR.toFixed(2)} );
-		if ( dot( o, o ) < 0.5 ) o = i;
-		return vP + i * min( h, ${THICK.toFixed(1)} ) / max( - dot( i, up ), 0.25 ) + o * max( h - ${THICK.toFixed(1)}, 0.0 ) / max( - dot( o, up ), 0.2 );
-	}
-	void main() {
-		vec2 at = gl_FragCoord.xy * px;
-		float z = textureLod( depth, at, 0.0 ).r;
-		vec3 d = normalize( vP ), n = normalize( vN ), up = dot( axis, d ) > 0.0 ? - axis : axis;
-		float c = - dot( d, n );
-		if ( z >= 1.0 || c < 0.06 || - dot( d, up ) < 0.12 || dot( n, up ) < 0.3 ) discard;   // not the upright edge: what is seen there is the glass itself
-		float h = dot( vP - bed, up );
-		if ( h < 0.1 || sharpFar( z ) < - vP.z ) discard;
-		// Domes only. A bevel would show a second, cut-off piece of the dial beside the first; in studio pictures it is one bright line, which its sheen is already.
-		float dome = smoothstep( 0.72, 0.82, dot( n, up ) );
-		if ( dome <= 0.0 ) discard;
-		vec2 off = dome * ( seenAt( through( d, n, n, up, h ) ) - seenAt( through( d, up, up, up, h ) ) );
-		off /= 1.0 + length( off / px * px.y ) * 2.0 * - vP.z / sharpProj[ 1 ][ 1 ];      // never far: a steep rim would throw the dial about
-		float len = length( off / px );
-		if ( len < 0.7 ) discard;
-		off *= smoothstep( 0.7, 2.5, len );
-		vec2 to = at + off;
-		vec4 mid = textureLod( map, to, 0.0 );
-		vec3 light = vec3( textureLod( map, at + off * 0.993, 0.0 ).r, mid.g, textureLod( map, at + off * 1.007, 0.0 ).b );
-		gl_FragColor = vec4( light * ( 1.0 - 0.45 * pow( 1.0 - c, 3.0 ) ), mid.a );
-	}`;
-
 /** level: the quality level's `look` (kit/quality.js). frozen: the clock is held, for pictures: nothing steps down and nothing eases in. */
 export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) {
   const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene(), tri = new THREE.BufferGeometry();
@@ -319,16 +297,12 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
   const shade = pass({ facing: { value: null }, depth: sharpZ, px: small, height: { value: 1 }, count: { value: new THREE.Vector2(...(level.shade || [1, 1])) } }, SHADE);
   const blur = pass({ facing: { value: null }, depth: sharpZ, px: small, way: { value: new THREE.Vector2() } }, BLUR);
   const lens = pass({ map: sharpP, depth: sharpZ, px: whole, aim: { value: new THREE.Vector2(0.5, 0.5) }, strength: { value: 0 }, height: { value: 1 } }, LENS, LENS_VERTEX);
-  const beneath = { value: null }, axis = { value: new THREE.Vector3() }, bed = { value: new THREE.Vector3() };
-  const glass = new THREE.ShaderMaterial({ uniforms: { map: beneath, depth: sharpZ, sharpProj, px: whole, axis, bed }, vertexShader: GLASS_VERTEX, fragmentShader: GLASS,
-    transparent: true, depthWrite: false, toneMapped: false, blending: THREE.NoBlending });
-
-  // What still runs, and in what order it goes when the device cannot keep up: the lens, reflections and soft shadows, shade, glass.
-  const LADDER = ['lens', 'mirror', 'shade', 'glass'], runs = Object.fromEntries(LADDER.map((k) => [k, !!level[k]]));
+  // What still runs, and in what order it goes when the device cannot keep up: the lens, reflections and soft shadows, shade.
+  const LADDER = ['lens', 'mirror', 'shade'], runs = Object.fromEntries(LADDER.map((k) => [k, !!level[k]]));
   let slow = 0, crawl = 0, seen = 0, since = 0;
-  let group = null, solid = [], panes = [], ties = new Map(), copied = false, held = false;
-  let deep = null, a = null, b = null, picture = null, under = null, w = 0, h = 0;
-  const size = new THREE.Vector2(), v = new THREE.Vector3(), eye = new THREE.Vector3(), was = { eye: new THREE.Vector3(), view: new THREE.Matrix4() }, m4 = new THREE.Matrix4();
+  let group = null, solid = [], ties = new Map(), held = false;
+  let deep = null, a = null, b = null, picture = null, w = 0, h = 0;
+  const size = new THREE.Vector2(), v = new THREE.Vector3(), eye = new THREE.Vector3(), was = { eye: new THREE.Vector3(), view: new THREE.Matrix4() };
   let open = 0;                   // how far the macro lens is in, 0 to 1
 
   // Made now and not at their first use, which would hold up the first zoom.
@@ -349,58 +323,20 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
     bare();
     if (!g) return;
     group = g;
-    const glasses = [], sheens = [];
     g.traverse((o) => {
       if (!o.isMesh) return;
       const list = [].concat(o.material || []);
       const dress = list.map((m) => (hides(o, m) ? plain(m) : blind));
       if (dress.some((m) => m !== blind)) { o.layers.enable(LAYER); solid.push([o, Array.isArray(o.material) ? dress : dress[0]]); }
       for (const m of list) if (m.isMeshStandardMaterial && !m.transparent && !ties.has(m)) ties.set(m, null);
-      if (!Array.isArray(o.material) && o.material.userData && o.material.userData.sharpGlass) glasses.push(o);
-      else if (list.length && list.every((m) => m.transparent && !m.depthWrite && (m.blending === THREE.AdditiveBlending || /crystal|glass|lens/i.test(o.name)))) sheens.push(o);
     });
-    // A date lens is glass on the glass, and what it shows is drawn enlarged already: only a crystal's whole width bends.
-    const wide = (o) => { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); return o.geometry.boundingSphere.radius; }, most = Math.max(0, ...glasses.map(wide));
-    if (runs.glass) for (const o of glasses) {
-      if (wide(o) < 0.6 * most || /lens|cyclops/i.test(o.name)) { sheens.push(o); continue; }
-      const s = new THREE.Mesh(o.geometry, glass);
-      s.name = 'refraction'; s.raycast = none; s.renderOrder = 999; s.frustumCulled = o.frustumCulled;
-      const level = bedOf(o);
-      if (level === null) continue;
-      s.onBeforeRender = (r) => {
-        if (!copied) { r.copyFramebufferToTexture(under); copied = true; }
-        bed.value.set(0, 0, level).applyMatrix4(group.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
-        glass.uniformsNeedUpdate = true;
-      };
-      panes.push([o, s, o.renderOrder]);
-      o.renderOrder += 1000; o.add(s); s.updateMatrixWorld(true);
-    }
-    if (panes.length) for (const o of sheens) { panes.push([o, null, o.renderOrder]); o.renderOrder += 1000; }   // the light on the glass, and what stands for the body of its edge, lie over it
     held = false;
-  }
-  /** The level, along the watch's axis, of what lies under a crystal: the dial, or a movement. Null when nothing does. */
-  function bedOf(o) {
-    group.updateMatrixWorld(true);
-    const into = m4.copy(group.matrixWorld).invert().multiply(o.matrixWorld);
-    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-    const box = o.geometry.boundingBox.clone().applyMatrix4(into), mid = box.getCenter(new THREE.Vector3()), reach = Math.min(box.max.x - box.min.x, box.max.y - box.min.y) / 2;
-    const down = mid.z > 0 ? -1 : 1, ray = new THREE.Raycaster(), levels = [];
-    ray.layers.set(LAYER);
-    for (const turn of [0.35, 1.9, 4.1]) {
-      const from = new THREE.Vector3(mid.x + 0.7 * reach * Math.cos(turn), mid.y + 0.7 * reach * Math.sin(turn), down < 0 ? box.min.z : box.max.z);
-      ray.set(from.applyMatrix4(group.matrixWorld), new THREE.Vector3(0, 0, down).transformDirection(group.matrixWorld));
-      const hit = ray.intersectObjects(solid.map(([m]) => m), false)[0];
-      if (hit) levels.push(from.copy(hit.point).applyMatrix4(m4.copy(group.matrixWorld).invert()).z);
-    }
-    return levels.length ? levels.sort((p, q) => p - q)[levels.length >> 1] : null;
   }
   function bare() {
     for (const [o] of solid) o.layers.disable(LAYER);
-    unglaze();
     for (const [m, u] of ties) if (u) Object.assign(u, blank());
     solid = []; ties = new Map(); group = null; held = false;
   }
-  function unglaze() { for (const [o, s, order] of panes) { if (s) s.removeFromParent(); o.renderOrder = order; } panes = []; }
   /** The watch's materials take the shared uniforms once three.js has made theirs, and again if it makes them anew. */
   function tie() {
     for (const [m, had] of ties) {
@@ -421,22 +357,20 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
     b = new THREE.WebGLRenderTarget(W, H, { ...opts, depthBuffer: false });
     picture = new THREE.FramebufferTexture(w, h);
     picture.generateMipmaps = true; picture.minFilter = THREE.LinearMipmapLinearFilter; picture.magFilter = THREE.LinearFilter;
-    under = new THREE.FramebufferTexture(w, h); under.minFilter = under.magFilter = THREE.LinearFilter;
     small.value.set(1 / W, 1 / H); whole.value.set(1 / w, 1 / h);
     shade.uniforms.height.value = H; lens.uniforms.height.value = h;
-    sharpZ.value = deep.depthTexture; sharpP.value = picture; beneath.value = under;
+    sharpZ.value = deep.depthTexture; sharpP.value = picture;
     sharpSize.value.set(1 / w, 1 / h, h, level.mirror || 0);
     held = false;
   }
-  function drop() { for (const t of [deep, a, b, picture, under]) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); } deep = a = b = picture = under = null; }
+  function drop() { for (const t of [deep, a, b, picture]) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); } deep = a = b = picture = null; }
 
-  const alive = () => group && (runs.lens || runs.mirror || runs.shade || runs.glass);
+  const alive = () => group && (runs.lens || runs.mirror || runs.shade);
   function paint(material, to) { quad.material = material; renderer.setRenderTarget(to); renderer.render(quadScene, quadCamera); }
 
   /** Before the scene: the depth picture and the shade. dark: how much of night has fallen. alone: no frame follows by itself.
    *  True when the scene must be drawn twice, the first time only for its reflections. */
   function before(dark, alone) {
-    copied = false;
     if (!alive() || !camera.isPerspectiveCamera) { sharpOn.value.set(0, 0, 0, 0); sharpSoft.value.x = 0; return false; }
     fit(); tie();
     camera.updateMatrixWorld();
@@ -464,7 +398,6 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
       renderer.setRenderTarget(null); renderer.autoClear = set.auto; renderer.shadowMap.autoUpdate = set.shadows; renderer.setClearColor(set.clear, set.alpha);
     }
     sharpG.value = runs.shade ? a.texture : deep.texture;
-    axis.value.set(0, 0, 1).transformDirection(group.matrixWorld).transformDirection(camera.matrixWorldInverse);
     sharpGain.value = 1 / renderer.toneMappingExposure;
     eye.setFromMatrixPosition(camera.matrixWorld);
     const jump = !held || eye.distanceTo(was.eye) > 0.25 * eye.length();
@@ -481,7 +414,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
     keep();
     was.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     sharpPrev.value.multiplyMatrices(was.view, camera.matrixWorld);
-    sharpOn.value.y = 1 - dark; copied = false;
+    sharpOn.value.y = 1 - dark;
   }
   /** The canvas as it is now, with its smaller copies, which three.js does not make for a picture taken this way. */
   function keep() {
@@ -510,8 +443,6 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
 
   return {
     wear, bare, before, again, after,
-    /** Marks the crystal, so that every watch's copy of it is known. */
-    mark(M) { M.crystal.userData.sharpGlass = true; },
     get parts() { return LADDER.filter((k) => runs[k]); },
     /** Told each frame's true length, in seconds. Under ten frames a second two parts go at a time. False once there is nothing left to take off: the glare is then next (kit/display.js). */
     pace(dt) {
@@ -519,10 +450,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
       seen++; since += dt; if (dt > 0.028) slow++; if (dt > 0.1) crawl++;
       if (seen < 60 && (since < 2 || seen < 4)) return true;   // four at least: the first after the page was hidden is long
       if (slow > seen * 0.75) {
-        for (const next of LADDER.filter((k) => runs[k]).slice(0, crawl > seen * 0.75 ? 2 : 1)) {
-          runs[next] = false;
-          if (next === 'glass') unglaze();
-        }
+        for (const next of LADDER.filter((k) => runs[k]).slice(0, crawl > seen * 0.75 ? 2 : 1)) runs[next] = false;
         if (!LADDER.some((k) => runs[k])) { drop(); w = h = 0; }
       }
       seen = slow = crawl = since = 0;
@@ -530,7 +458,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
     },
     dispose() {
       bare(); drop();
-      for (const m of [shade, blur, lens, glass, blind, ...Object.values(facing)]) m.dispose();
+      for (const m of [shade, blur, lens, blind, ...Object.values(facing)]) m.dispose();
       tri.dispose();
     },
   };

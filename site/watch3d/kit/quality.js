@@ -15,16 +15,16 @@
 //   glare      the small stars on the hottest pixels, by the display case's lamps
 //   look       what of the sharper look (?look=sharp, kit/sharp.js) the level can afford, or null: the reflection maps' size, the pixels
 //              of the depth picture, the shade's directions and steps, the steps of a reflection, its rays on satin, the widest lamp shadow's edge
-//              (texels of a 4096 map; 0: the plain shadow), the bent glass and the macro lens
+//              (texels of a 4096 map; 0: the plain shadow) and the macro lens
 //   keep       whether the pictures the textures were painted from are kept once they are on the graphics card, and the watch
 //              while the flat dials show
 export const QUALITY = {
   full: { id: 'full', room: 512, shadow: 0, texture: Infinity, ratio: 2, pixels: 3840 * 2160, glare: true, keep: true,
-    look: { room: 1024, pixels: 3840 * 2160, shade: [3, 6], mirror: 48, rays: 4, soft: 14, glass: true, lens: true } },
+    look: { room: 1024, pixels: 3840 * 2160, shade: [3, 6], mirror: 48, rays: 4, soft: 14, lens: true } },
   tablet: { id: 'tablet', room: 512, shadow: 2048, texture: 2048, ratio: 2, pixels: 3.6e6, glare: true, keep: false,
-    look: { room: 512, pixels: 1.8e6, shade: [2, 5], mirror: 24, soft: 0, glass: true, lens: false } },
+    look: { room: 512, pixels: 1.8e6, shade: [2, 5], mirror: 24, soft: 0, lens: false } },
   light: { id: 'light', room: 256, shadow: 2048, texture: 2048, ratio: 2, pixels: 2.6e6, glare: true, keep: false,
-    look: { room: 256, pixels: 9e5, shade: [2, 4], mirror: 0, soft: 0, glass: false, lens: false } },
+    look: { room: 256, pixels: 9e5, shade: [2, 4], mirror: 0, soft: 0, lens: false } },
   lightest: { id: 'lightest', room: 256, shadow: 1024, texture: 1024, ratio: 1.5, pixels: 1.2e6, glare: false, keep: false, look: null },
 };
 const ORDER = ['full', 'tablet', 'light', 'lightest'];
