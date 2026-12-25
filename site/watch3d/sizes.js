@@ -44,6 +44,7 @@ export const SIZES = {
   'hermes-heure-h-25': { diameter: 21, called: 25, thickness: 6.5, lugToLug: 29.2 },   // M R R; the letter H: the square body without the feet, and the height over the feet
   'hermes-heure-h-30': { diameter: 26, called: 30, thickness: 7, lugToLug: 33.9 },   // M P R; the letter H: the square body without the feet, and the height over the feet
   'hermes-heure-h-34': { diameter: 30.5, called: 34, thickness: 7.2, lugToLug: 40.2 },   // M R R; the letter H: the square body without the feet, and the height over the feet
+  'happy-sport-33': { diameter: 33, thickness: 10.84, lugToLug: 38.5 },   // M M R
   'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
