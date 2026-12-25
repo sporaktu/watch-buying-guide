@@ -19,6 +19,7 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
   m.emissive.set(0xffffff); m.emissiveIntensity = floor;
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  vec3 stray = totalEmissiveRadiance;     // goes out at night with the rest
 #ifdef USE_ENVMAP
   totalEmissiveRadiance *= 1.0 - smoothstep( 0.3, 0.7, envMapIntensity );
   {   // lighter where the face mirrors what is above and in front, darker below: a flat face would otherwise be one plain gray
@@ -34,9 +35,11 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
 #endif
 #if defined( USE_COLOR )
   totalEmissiveRadiance *= vColor.rgb;     // the painted shade in the creases stays
+  // and what the steel beside it throws in: Hermès's side pictures read 45 of 255 in the gap under the rail, never black [R]
+  totalEmissiveRadiance += 0.17 * stray * ( 1.0 - vColor.r );
 #endif`);
   };
-  m.customProgramCacheKey = () => 'cape-cod-steel-4';
+  m.customProgramCacheKey = () => 'cape-cod-steel-5';
   return m;
 }
 
