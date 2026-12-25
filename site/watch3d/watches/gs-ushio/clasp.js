@@ -338,8 +338,8 @@ function pieces(o, skin, S, P) {
       const a = six ? edge : HAIR;
       bar(b, po, gO, d > 0 ? () => xo : () => -w, d > 0 ? () => w : () => -xo, { a: d > 0 ? a : 'flank', b: d > 0 ? 'flank' : a, grain, round: outer.round });
     }
-    if (six) bar(b, pi, gC, () => -xo - edge, () => xo + edge, { a: edge, b: edge, nTop: 4, grain });
-    else for (const [x0, x1, a, c] of [[-xc, -CUT - LINE / 2, HAIR, 0.04], [-CUT + LINE / 2, CUT - LINE / 2, 0.04, 0.04], [CUT + LINE / 2, xc, 0.04, HAIR]]) bar(b, pi, gC, () => x0, () => x1, { a, b: c, nTop: x1 - x0 > 3 ? 3 : 1, grain });
+    if (six) bar(b, pi, gC, () => -xo - edge, () => xo + edge, { a: edge, b: edge, nTop: 4, grain, round: inner.round });
+    else for (const [x0, x1, a, c] of [[-xc, -CUT - LINE / 2, HAIR, 0.04], [-CUT + LINE / 2, CUT - LINE / 2, 0.04, 0.04], [CUT + LINE / 2, xc, 0.04, HAIR]]) bar(b, pi, gC, () => x0, () => x1, { a, b: c, nTop: x1 - x0 > 3 ? 3 : 1, grain, round: inner.round });
     f.into(o, b, six);
     const h = bins();
     for (const d of [-1, 1]) {
@@ -389,7 +389,7 @@ function under(P, o) {
 // ---- the whole ------------------------------------------------------------------------------------------------------------
 
 export async function buildClasp({ F = {}, report } = {}) {
-  const S = solveBand(), skin = bandSkin(S), lay = layer(S, skin), bad = [], P = pen(lay, bad), o = { satin: [], mirror: [], dark: [], blast: [], red: [] };
+  const S = solveBand(), skin = bandSkin(S), lay = layer(S, skin), bad = [], P = pen(lay, bad), o = { satin: [], roll: [], mirror: [], dark: [], blast: [], red: [] };
   cover(P, o, bad); lever(P, o, lay); pieces(o, skin, S, P); under(P, o);
 
   // --- checks: the seams to the last links; nothing further towards the wrist than the blades
@@ -399,7 +399,7 @@ export async function buildClasp({ F = {}, report } = {}) {
     if (d < 0.08 || d > 0.2) bad.push(`${d} mm between ${name}, not 0.08 to 0.2`);
   }
   const group = new THREE.Group(), field = F.tiBlast ? F.tiBlast.clone() : new THREE.MeshStandardMaterial(), red = new THREE.MeshPhysicalMaterial({ name: 'red mark', color: 0x9c0a16, metalness: 0, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05 });
-  const mats = { satin: F.tiSatinAO, mirror: F.tiMirrorAO, dark: F.dark, blast: field, red };
+  const mats = { satin: F.tiSatinAO, roll: F.tiRoll, mirror: F.tiMirrorAO, dark: F.dark, blast: field, red };
   // [R] the lever's ground is nearly as light as the brushed cover on the closed clasp; the shared blasted finish is for the darker grounds
   field.name = 'ground of the lever'; field.color.set(0xa39f98); field.userData.sparkle = { room: 'soft', strength: 1 };
   let n = 0, deep = Infinity;

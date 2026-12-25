@@ -185,10 +185,10 @@ function body(out) {
   const alongY = (p) => [p[1] / T, p[2] / T], flat = (p) => [p[1] / T, p[0] / T];      // the hair runs along the case everywhere
   const nearBezel = (p) => 0.6 + 0.4 * soft(19.6, 21.2, Math.hypot(p[0], p[1]));       // the bezel stands close over the tops there
   // [R] The long facet sweeps from light at the guards to dark at the lug tips: 243 down to 59 on the low picture at 6 o'clock,
-  // 235 to 110 at 12. The rooms here are too even to draw that by themselves.
-  const sweep = (p) => mix(1.1, 0.6, clamp((Math.abs(p[1]) - 7) / 16)) ** 2.2;
+  // 235 to 110 at 12. The studio in finish.js draws most of that; this helps it a little.
+  const sweep = (p) => mix(1.05, 0.85, clamp((Math.abs(p[1]) - 7) / 16)) ** 2;
   // [R] the wedge beside the end link is smooth and fades from 235 under the bezel to 50 or 100 at the tip; it sees the end link's side
-  const wedge = (p) => mix(0.5, 0.2, soft(17, 21, Math.abs(p[1]))) * mix(0.75, 1, clamp((Math.abs(p[0]) - IN) / 0.35));
+  const wedge = (p) => mix(1, 0.5, soft(17, 21, Math.abs(p[1]))) * mix(0.75, 1, clamp((Math.abs(p[0]) - IN) / 0.35));
   const nearCrown = (p) => 1 - 0.4 * Math.exp(-((Math.max(0, Math.hypot(p[1], p[2] - D.crownZ) - 3.5)) ** 2) / 0.35);
 
   for (const S of SIDE) {
@@ -204,7 +204,7 @@ function body(out) {
       else for (const sy of [1, -1]) put(sheet(turn(rows, sy), uv, face, { even, band }), shade);
     };
     strip('flankLo', 'flankHi', 4, () => [sx, 0, 0], satin, alongY, 1, { from: S.crown ? GY : 0, to: STRAIGHT });
-    strip('flankHi', 'facetLo', 1, () => [sx, 0, 0.6], polish, alongY, 1);
+    strip('flankHi', 'facetLo', 1, () => [sx, 0, 0.6], polish, alongY, 1, { shade: 0.3 });      // [R] the thin dark line that closes the white facet on the front picture
     strip('facetLo', 'facetHi', 6, () => [sx, 0, 1], (g, s) => out.facet.push(tint(g, s)), flat, 1.6, { shade: sweep, band: true });
     strip('facetHi', 'topOut', 1, () => [0.3 * sx, 0, 1], polish, flat, 1);
     strip('flankLo', 'slopeOut', 1, () => [sx, 0, -0.6], polish, alongY, 1, { shade: 0.5 });
@@ -239,7 +239,7 @@ function body(out) {
       // The two end faces.
       const topRow = topEnd.map((e, j) => { const [x, z] = topAt(e, j / COLS); return [x, e, z]; }), soleRow = soleEnd.map((e, j) => { const [x, z] = soleAt(e, j / SOLES); return [x, e, z]; });
       const low = [IN, TIP, NOSE], corner = [noseX, noseY, noseZ(noseX)];
-      polish(facet([low, corner, tip('flankHi'), tip('facetLo'), tip('facetHi'), ...[...topRow].reverse()].map(put), put(END_N)), 0.6);
+      polish(facet([low, corner, tip('flankHi'), tip('facetLo'), tip('facetHi'), ...[...topRow].reverse()].map(put), put(END_N)), 0.9);
       polish(facet([low, corner, tip('flankLo'), tip('slopeOut'), tip('slopeIn'), ...[...soleRow].reverse()].map(put), put(CUT_N)), 0.6);
 
       // The flank's end with its drilled hole, then the lug's inner face with the same hole.
@@ -330,7 +330,7 @@ function crown(out) {
     quad(rest, xyz(ra, a, front(ra)), xyz(rb, b, front(rb)), xyz(CONE_R, b, CONE_X), xyz(CONE_R, a, CONE_X), [cone(a, 1, k), cone(b, 1, k), cone(b, 1, k), cone(a, 1, k)], none);
     quad(rest, xyz(1.2, a, D.crownX0), xyz(1.2, b, D.crownX0), xyz(rb, b, back(rb)), xyz(ra, a, back(ra)), [[0, 0, -1], [0, 0, -1], [0, 0, -1], [0, 0, -1]], none);
   });
-  out.satin.push(tint(place(geometry(...lands)), (p) => mix(0.7, 1, soft(20.2, 21.4, p[0]))));
+  out.roll.push(tint(place(geometry(...lands)), (p) => mix(0.7, 1, soft(20.2, 21.4, p[0]))));
   out.polish.push(tint(place(geometry(...rest)), (p) => mix(0.55, 1, soft(20.2, 21.4, p[0])) * mix(0.55, 1, soft(r0 + 0.02, R - 0.06, Math.hypot(p[1], p[2] - D.crownZ) + (p[0] > TURN + 0.05 ? 1 : 0)))));
   // The rim: a rounded polished ring, falling inward to the matt ground.
   const rm = (RIM_R + D.crownFaceR) / 2, rw = RIM_R - rm, bow = Array.from({ length: 17 }, (_, i) => { const a = Math.PI * i / 16; return [rm + rw * Math.cos(a), D.crownX2 - 0.24 + 0.24 * Math.sin(a)]; });
@@ -348,7 +348,7 @@ function crown(out) {
 function facetMetal(F, report) {
   if (typeof F.again !== 'function') return F.tiMirrorAO;      // the node checks
   const m = F.again(F.tiMirrorAO.clone(), 'ti'), before = m.onBeforeCompile, trial = { fragmentShader: '#include <opaque_fragment>' };
-  const swept = (s) => { before(s); s.fragmentShader = s.fragmentShader.replace(/float low = ([\d.]+)/, 'float low = $1 * clamp( 2.4 * pow( vColor.r, 1.5 ), 0.5, 2.6 )'); };
+  const swept = (s) => { before(s); s.fragmentShader = s.fragmentShader.replace(/float low = ([\d.]+)/, 'float low = $1 * clamp( 2.4 * pow( vColor.r, 4.0 ), 0.5, 2.6 )'); };
   m.name = 'polished titanium, long facet'; m.onBeforeCompile = swept; m.customProgramCacheKey = () => 'gs ushio facet';
   swept(trial);
   if (!trial.fragmentShader.includes('vColor')) report?.warnings.push('case: finish.js words its least brightness in another way; the long facet is flat in the display case');
@@ -356,12 +356,12 @@ function facetMetal(F, report) {
 }
 
 export async function buildCase({ F, report }) {
-  const group = new THREE.Group(), out = { satin: [], polish: [], facet: [], dark: [], blast: [] };
+  const group = new THREE.Group(), out = { satin: [], polish: [], roll: [], facet: [], dark: [], blast: [] };
   group.name = 'case';
   const { nearCrown } = body(out);
   guards(out, nearCrown);
   crown(out);
-  for (const [k, mat, name] of [['satin', F.tiSatinAO, 'case brushed'], ['polish', F.tiMirrorAO, 'case polished'], ['facet', facetMetal(F, report), 'case facet'], ['dark', F.dark, 'case inside'], ['blast', F.tiBlast, 'crown ground']]) {
+  for (const [k, mat, name] of [['satin', F.tiSatinAO, 'case brushed'], ['polish', F.tiMirrorAO, 'case polished'], ['roll', F.tiRoll, 'crown lands'], ['facet', facetMetal(F, report), 'case facet'], ['dark', F.dark, 'case inside'], ['blast', F.tiBlast, 'crown ground']]) {
     const m = new THREE.Mesh(merge(out[k]), mat);
     m.name = name; m.castShadow = k !== 'dark' && k !== 'blast'; m.receiveShadow = true;
     group.add(m);

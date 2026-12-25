@@ -26,6 +26,7 @@ export const RAISED = 0.09;       // [R] the center row stands a little proud: o
 export const EDGE = 0.32;         // [R] the polished edge along a flank's top: 0.37 seen from in front, 0.25 from the side
 const EDGE_END = 0.06, EDGE_UNDER = 0.14;   // [R] round the flank's ends it is a thin crisp line; [E] under it
 export const SEAM = 0.13;         // [E] two bars of a row stand this far apart at their tips; on the low picture they touch
+const CROWN = 8 * Math.PI / 180;  // [E] how much rounder than the band a link's top looks to the light, at each end
 const HAIR = 0.08;                // [E] radius of an edge beside a hairline
 const LINE = 0.06;                // [R] the cut lines on the links, 1.5 px at 23.6 px/mm
 const LINE_END = 0.18;            // [R] on the end link they are wider grooves, 4.7 px
@@ -35,9 +36,9 @@ const LINE_END = 0.18;            // [R] on the end link they are wider grooves,
  */
 export const SHAPE = {
   lug: { top: [-1.4, UP, 0.42, 10], tip: [-1.47, -0.4, 0.5], under: [-0.65, -DOWN, 0.55] },
-  clasp: { top: [6.48, UP, 0.8, 14], tip: [6.75, -0.25, 0.55], under: [5.2, -DOWN, 0.55] },
+  clasp: { top: [6.48, UP, 1.2, 16], tip: [6.75, -0.25, 0.55], under: [5.2, -DOWN, 0.55] },
   centreLug: { top: [2.2, UP + RAISED, 0.36], under: [2.13, -DOWN, 0.25] },
-  tongue: { under: [-1.1, -DOWN, 0.5], slope: [0.6, -0.95, 0.6], tip: [2.07, -0.15, 0.55], top: [1.8, UP + RAISED, 0.8] },   // from the next pin
+  tongue: { under: [-1.1, -DOWN, 0.5], slope: [0.6, -0.95, 0.6], tip: [2.07, -0.15, 0.55], top: [1.8, UP + RAISED, 1.2, 14] },   // from the next pin
   hole: [0.6, 0.46],              // [R] radius of the pin hole on the first link and on the others: 1.22 and 0.92 across
   holed: [0, 3, 4, 5, 6],         // [R] links 1, 4, 5, 6 and 7 of both halves, on both flanks
 };
@@ -98,7 +99,7 @@ const range = (a, b, step) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) 
 
 /** The side outlines of link k's bars, in the 12 o'clock half's own [y, z]. */
 export function barOutlines(skin, k) {
-  const s0 = k * P, { lug, clasp, centreLug, tongue } = SHAPE, put = ([s, h, r, n]) => [...skin(s0 + s, h), r, n], next = ([s, h, r]) => put([P + s, h, r]);
+  const s0 = k * P, { lug, clasp, centreLug, tongue } = SHAPE, put = ([s, h, r, n]) => [...skin(s0 + s, h), r, n], next = ([s, h, r, n]) => put([P + s, h, r, n]);
   const run = (a, b, h) => range(a, b, 0.65).map((s) => skin(s0 + s, h));
   return {
     outer: outline([put(lug.under), ...run(lug.under[0] + 0.7, clasp.under[0] - 0.7, -DOWN), put(clasp.under), put(clasp.tip), put(clasp.top),
@@ -110,13 +111,19 @@ export function barOutlines(skin, k) {
 
 // ---- geometry -------------------------------------------------------------------------------------------------------------
 
-export const bins = () => ({ satin: [], mirror: [], dark: [] });
+export const bins = () => ({ satin: [], roll: [], mirror: [], dark: [] });
 
 function geometry(pos, nor, uv, col, idx) {
   const g = new THREE.BufferGeometry();
   for (const [name, list, w] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, w));
   g.setIndex(idx);
   return g;
+}
+
+/** The points that idx uses, and no others, as a geometry of their own. */
+function part(pos, nor, uv, col, idx) {
+  const used = [...new Set(idx)], to = new Map(used.map((v, i) => [v, i])), take = (a, m) => used.flatMap((v) => a.slice(v * m, v * m + m));
+  return geometry(take(pos, 3), take(nor, 3), take(uv, 2), take(col, 3), idx.map((v) => to.get(v)));
 }
 
 /** Triangles (a flat list of corners [x, y, z]) with flat faces; the grain runs along Y, also on a face that looks sideways. */
@@ -199,10 +206,18 @@ export function bar(out, prof, grey, xa, xb, { a, b, nTop = 3, grain, lean = 0, 
     const dr = w.map((v, i) => { const o = w[at(i - 1)], u = w[at(i + 1)]; return v.cut || o.cut || u.cut ? 0 : (u.r - o.r) / Math.max(1e-6, len[at(i - 1) + 1] - len[at(i - 1)] + len[i + 1] - len[i]); });
     return { e, dir, X, w, dr, n: e === 'flank' ? F : 2 };
   });
-  const grid = (cols, make) => {                                     // cols + 1 columns over the whole outline
-    const pos = [], no = [], uv = [], col = [], idx = [], w = cols + 1;
+  // [R] The brushing stops where a bar rolls over at its ends: the maker's pictures show a polished strip there, black on the
+  // side that looks to 6 and white on the side that looks to 12. rolls[i]: the outline from point i to the next is such a strip.
+  const rolls = prof.map((_, i) => !!round && !!(round[i] || round[at(i + 1)]) && Math.min(nor[i][1], nor[at(i + 1)][1]) > -0.1);
+  // [R] On the front pictures every link runs from light to dark along its own length: its top is ground rounder than this smooth
+  // band's. The shape stays the band's; only the light sees the rounder top, CROWN more at each end.
+  const tops = prof.flatMap((p, i) => (nor[i][1] > 0.5 && !(round && round[i]) ? [p[0]] : [])), mid = (Math.min(...tops) + Math.max(...tops)) / 2, reach = (Math.max(...tops) - Math.min(...tops)) / 2 || 1;
+  const crowned = (i) => { if (!round || round[i] || nor[i][1] <= 0.5) return nor[i]; const t = CROWN * Math.max(-1, Math.min(1, (prof[i][0] - mid) / reach)), c = Math.cos(t), s = Math.sin(t); return [nor[i][0] * c + nor[i][1] * s, nor[i][1] * c - nor[i][0] * s]; };
+  const grid = (cols, make, split = false) => {                      // cols + 1 columns over the whole outline
+    const pos = [], no = [], uv = [], col = [], idx = [], rolled = [], w = cols + 1;
     for (let i = 0; i <= n; i++) for (let j = 0; j < w; j++) { const v = make(at(i), j, i); pos.push(...v.p); no.push(...v.n); uv.push(U(i), v.p[0] / BRUSH_TILE); col.push(v.g, v.g, v.g); }
-    for (let i = 0; i < n; i++) for (let j = 0; j < cols; j++) { const k = i * w + j; idx.push(k, k + w, k + 1, k + w, k + w + 1, k + 1); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < cols; j++) { const k = i * w + j; (split && rolls[i] ? rolled : idx).push(k, k + w, k + 1, k + w, k + w + 1, k + 1); }
+    if (rolled.length) out.roll.push(part(pos, no, uv, col, rolled));
     return geometry(pos, no, uv, col, idx);
   };
   const edgePoint = (s, i, f) => {                                   // f: 0 at the skin, 1 at the side face
@@ -211,7 +226,7 @@ export function bar(out, prof, grey, xa, xb, { a, b, nTop = 3, grain, lean = 0, 
     return { p: [s.X(y) - s.dir * r * (1 - v), y, z], n: [s.dir * v / l, (m[0] * c - m[1] * k) / l, (m[1] * c + m[0] * k) / l], phi };
   };
   const [A, Z] = S;
-  out.satin.push(grid(nTop, (i, j) => { const p = edgePoint(A, i, 0).p, e = edgePoint(Z, i, 0).p; return { p: [p[0] + (e[0] - p[0]) * j / nTop, p[1], p[2]], n: [0, ...nor[i]], g: grey[i] }; }));
+  out.satin.push(grid(nTop, (i, j) => { const p = edgePoint(A, i, 0).p, e = edgePoint(Z, i, 0).p; return { p: [p[0] + (e[0] - p[0]) * j / nTop, p[1], p[2]], n: [0, ...crowned(i)], g: grey[i] }; }, true));
   for (const s of S) {
     const flank = s.e === 'flank';
     out[flank ? 'mirror' : 'satin'].push(grid(s.n, (i, j) => {
@@ -276,7 +291,7 @@ function link(out, skin, L, k) {
     if (SHAPE.holed.includes(k)) hole(o, half(0), d, lean, SHAPE.hole[k ? 1 : 0]);
   }
   // the centre bar in three strips: the slits between them are the two cut lines
-  for (const [x0, x1, a, b] of [[-cx, -cut - LINE / 2, HAIR, 0.04], [-cut + LINE / 2, cut - LINE / 2, 0.04, 0.04], [cut + LINE / 2, cx, 0.04, HAIR]]) bar(o, centre, gC, () => x0, () => x1, { a, b, nTop: x1 - x0 > 3 ? 3 : 1, grain });
+  for (const [x0, x1, a, b] of [[-cx, -cut - LINE / 2, HAIR, 0.04], [-cut + LINE / 2, cut - LINE / 2, 0.04, 0.04], [cut + LINE / 2, cx, 0.04, HAIR]]) bar(o, centre, gC, () => x0, () => x1, { a, b, nTop: x1 - x0 > 3 ? 3 : 1, grain, round: poly.centre.round });
   const m = new THREE.Matrix4().makeRotationX(h).setPosition(0, ...pin);
   for (const b of Object.keys(o)) out[b].push(...o[b].map((g) => g.applyMatrix4(m)));
 
@@ -365,8 +380,11 @@ function loft(out, poly, x0, x1, { ra = 0, rb = 0, open = [false, false], n = 5,
     }
     rings.push(ring);
   }
-  for (let j = 0; j < cols.length - 1; j++) for (let i = 0; i < m; i++) { const a = j * (m + 1) + i, b = a + m + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); }
+  // [R] the wide roll at the front of the end link is polished as the links' ends are
+  const arcs = first.round || [], up = normals2(first), roll = (i) => [i, (i + 1) % m].every((j) => up[j][1] > -0.1) && [i, (i + 1) % m].some((j) => arcs[j] && arcs[j][0] > 0.6), rolled = [];
+  for (let j = 0; j < cols.length - 1; j++) for (let i = 0; i < m; i++) { const a = j * (m + 1) + i, b = a + m + 1; (roll(i) ? rolled : idx).push(a, a + 1, b + 1, a, b + 1, b); }
   out.satin.push(geometry(pos, nor, uv, col, idx));
+  if (rolled.length) out.roll.push(part(pos, nor, uv, col, rolled));
   [[rings[0], x0, -1], [rings[rings.length - 1], x1, 1]].forEach(([ring, x, dir], w) => {
     if (open[w]) return;
     const t = [];
@@ -437,7 +455,7 @@ export function buildBracelet({ F = {}, report } = {}) {
   // The end links take no shadow: their tops lie along the lamp's rays at 6 o'clock, where a shadow map breaks into bands.
   // The shade under the bezel is in their vertex colors.
   group.add(mesh(both(link12.satin), F.tiSatinAO, 'links'), mesh(both(end12.satin), F.tiSatinAO, 'end links', false),
-    mesh(both([...link12.mirror, ...end12.mirror]), F.tiMirrorAO, 'polished edges', false), mesh(both([...link12.dark, ...end12.dark]), F.dark, 'seams'));
+    mesh(both([...link12.roll, ...end12.roll]), F.tiRoll, 'polished link ends', false), mesh(both([...link12.mirror, ...end12.mirror]), F.tiMirrorAO, 'polished edges', false), mesh(both([...link12.dark, ...end12.dark]), F.dark, 'seams'));
 
   if (report) {
     let n = 0;

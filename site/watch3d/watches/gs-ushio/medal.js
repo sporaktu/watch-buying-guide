@@ -81,7 +81,7 @@ export function pebbledGround(F, outlines) {
 
 /** The relief's tops: lapped, but not a mirror, so they stay paler than the ground. */
 export function reliefTop(F) {
-  const m = F.again(F.tiMirror.clone(), 'ti');
+  const m = F.again(F.tiMirror.clone(), 'ti'); m.envMap = F.room;      // the pale room: these tops face straight back
   m.name = 'lapped relief'; m.color.set(0xd9d6d0); m.roughness = 0.2;
   return m;
 }

@@ -61,6 +61,35 @@ function sky(renderer, small = false) {
   return room;
 }
 
+/** The room the titanium mirrors in the ordinary light, read off the maker's own pictures: this watch laid under their cameras says
+ *  which way every polished pixel looks, and the pictures how bright it is there. White to both sides and up towards 12, a low grey
+ *  in front, near black down towards 6, with two thin dark cards. So a mirror comes out white or black, and the brushing beside it
+ *  grey. soft: the same light for the brushed faces, three quarters filled in. */
+function studio(renderer, soft = false) {
+  const scene = new THREE.Scene(), ball = new THREE.SphereGeometry(60, 64, 48);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir;
+      float card( float at, float w ) { return exp( - at * at / ( w * w ) ); }
+      void main() {
+        vec3 d = normalize( vDir );
+        float up = smoothstep( -0.1, 0.4, d.y ), side = smoothstep( 0.32, 0.62, abs( d.x ) ) * mix( smoothstep( -0.66, -0.24, d.y ), smoothstep( -0.52, -0.12, d.y ), step( 0.0, d.x ) );
+        float v = 0.16 + 0.48 * smoothstep( 0.5, 0.95, d.z ) * smoothstep( -0.5, 0.05, d.y ) + 0.5 * smoothstep( 0.5, 0.95, - d.z ) * smoothstep( -0.38, -0.1, d.y ) + 0.4 * smoothstep( 0.86, 0.99, - d.y );
+        v += 1.62 * max( up * ( 0.62 + 0.38 * smoothstep( -0.2, 0.5, d.z ) ), side );
+        v *= 1.0 - 0.72 * card( d.y - 0.22 - 0.3 * d.x, 0.055 ) * smoothstep( 0.35, 0.7, d.z );
+        v *= 1.0 - 0.62 * card( d.z + 0.12 - 0.25 * d.y, 0.07 ) * smoothstep( 0.2, 0.5, d.y );
+        v = max( v, 0.15 );
+        ${soft ? 'v = ( 0.74 + 0.46 * v ) * ( 1.0 - 0.4 * smoothstep( 0.75, 0.98, - d.y ) );' : ''}
+        gl_FragColor = vec4( vec3( v ), 1.0 );
+      }`,
+  });
+  scene.add(new THREE.Mesh(ball, mat));
+  const pmrem = new THREE.PMREMGenerator(renderer), room = pmrem.fromScene(scene, 0, 0.1, 200, { size: 512 });
+  pmrem.dispose(); ball.dispose(); mat.dispose();
+  return room;
+}
+
 /** Take most of the lamps' own tint off a metal and leave `tone`, the metal's. least: what a whole flat shows at the least in
  *  the display case, whose room is nearly black between the lamps. A clone needs it again. */
 function toned(m, tone, key, least = 0) {
@@ -95,8 +124,11 @@ const WELL = `{ float over = dot( geometryViewDir, normalize( ( viewMatrix * vec
 // shift with the place on the watch as well as with the way the light leaves it, and they sweep over it as it turns. Half as
 // strong in the display case, whose lamps draw most of this themselves.
 const NEAR = `{ vec3 out_ = reflect( - geometryViewDir, geometryNormal ) * mat3( viewMatrix ), at_ = cameraPosition + geometryPosition * mat3( viewMatrix );
-  vec3 q = out_ + at_ / 34.0;
-  float band = 0.7 + 0.56 * smoothstep( -0.95, 0.95, sin( 5.0 * q.y + 3.2 * q.z + 1.3 * q.x + 1.1 ) );
+  vec3 q = out_ + at_ / 27.0;
+  float band = 0.62 + 0.72 * smoothstep( -0.95, 0.95, sin( 6.0 * q.y + 3.2 * q.z + 1.3 * q.x + 0.6 ) );
+  // [R] An upright brushed flank mirrors the table, not the lamps: darker than the white facet above it on the low picture.
+  float upright = smoothstep( 0.75, 0.95, abs( dot( geometryNormal, normalize( ( viewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz ) ) ) );
+  band *= 1.0 - 0.45 * upright * smoothstep( 0.05, 0.45, - out_.z );
   #ifdef USE_ENVMAP
   band = mix( 1.0, band, mix( 0.5, 1.0, step( 0.6, envMapIntensity ) ) );
   #endif
@@ -105,10 +137,10 @@ const TI = [1.025, 1.0, 0.95], RH = [1.0, 1.0, 1.0];
 
 /** Call once in build(). F.dispose() frees the room. */
 export function makeFinish(M, renderer) {
-  const F = {}, room = renderer ? sky(renderer) : null, near = renderer ? sky(renderer, true) : null;      // none in node
+  const F = {}, room = renderer ? sky(renderer) : null, near = renderer ? sky(renderer, true) : null, bright = renderer ? studio(renderer) : null, even = renderer ? studio(renderer, true) : null;      // none in node
   F.room = room ? room.texture : null;
-  F.dispose = () => { for (const r of [room, near]) if (r) r.dispose(); };
-  const own = (m, k = 1) => { if (room) { m.envMap = room.texture; m.envMapIntensity = k; } return m; };
+  F.dispose = () => { for (const r of [room, near, bright, even]) if (r) r.dispose(); };
+  const own = (m, k = 1, from = room) => { if (from) { m.envMap = from.texture; m.envMapIntensity = k; } return m; };
   const sparkle = (m, strength, kind = 'sharp') => { m.userData.sparkle = { room: kind, strength }; return m; };
   /** For a part that must clone a toned material (clone() loses the tone): F.again(clone, 'ti' | 'satin' | 'turned' | 'rh' | 'hand').
    *  turned: satin without the bands, for a face turned on a lathe. */
@@ -119,14 +151,15 @@ export function makeFinish(M, renderer) {
 
   // --- titanium: polished (facets, bezel edge, link flanks) and brushed (flank, lug tops, links, clasp, bezel ring)
   const T = makeTitanium(M);
-  F.tiMirror = sparkle(F.again(own(new THREE.MeshPhysicalMaterial({ name: 'polished titanium', color: COL.mirror, metalness: 1, roughness: 0.045 })), 'ti'), 1.8);
-  F.tiMirrorAO = sparkle(F.again(own(F.tiMirror.clone()), 'ti'), 1.8); F.tiMirrorAO.vertexColors = true;
+  F.tiMirror = sparkle(F.again(own(new THREE.MeshPhysicalMaterial({ name: 'polished titanium', color: COL.mirror, metalness: 1, roughness: 0.045 }), 1, bright), 'ti'), 1.8);
+  F.tiMirrorAO = sparkle(F.again(own(F.tiMirror.clone(), 1, bright), 'ti'), 1.8); F.tiMirrorAO.vertexColors = true;
+  F.tiRoll = sparkle(F.again(own(F.tiMirror.clone(), 1, bright), 'ti'), 1.6); F.tiRoll.vertexColors = true; F.tiRoll.roughness = 0.12; F.tiRoll.name = 'polished link end';      // the links' rolled ends, the crown's lands
   F.tiSatin = new BrushedMaterial().copy(T.satin); F.tiSatin.name = 'brushed titanium';
   F.tiSatin.color.set(COL.satin); F.tiSatin.metalness = 1; F.tiSatin.roughness = 0.33; F.tiSatin.anisotropy = 0.5; F.tiSatin.normalScale.set(0.24, 0.24);
   F.tiSatinAO = F.tiSatin.clone(); F.tiSatinAO.vertexColors = true;
-  for (const m of [F.tiSatin, F.tiSatinAO]) sparkle(F.again(own(m, 1.05), 'satin'), 1.1);
-  F.tiWall = also(F.again(F.tiSatin.clone(), 'turned'), 'well', WELL); F.tiWall.name = 'wall round the dial';
-  F.tiSeat = also(F.again(F.tiMirror.clone(), 'ti'), 'well', WELL); F.tiSeat.name = 'seat of the crystal';
+  for (const m of [F.tiSatin, F.tiSatinAO]) sparkle(F.again(own(m, 1.05, even), 'satin'), 1.1);
+  F.tiWall = also(F.again(F.tiSatin.clone(), 'turned'), 'well', WELL); own(F.tiWall, 1.05); F.tiWall.name = 'wall round the dial';
+  F.tiSeat = also(F.again(F.tiMirror.clone(), 'ti'), 'well', WELL); own(F.tiSeat); F.tiSeat.name = 'seat of the crystal';
   F.tiBlast = T.blasted; F.tiBlast.color.set(COL.blast);     // grounds of engravings, the crown's face
   F.dark = new THREE.MeshStandardMaterial({ name: 'dark', color: 0x100f0e, metalness: 0.4, roughness: 0.7 });   // seams, holes, gaskets
   // --- hands, markers, applied letters
