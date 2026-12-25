@@ -316,7 +316,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
 
   // What still runs, and in what order it goes when the device cannot keep up: the lens, reflections and soft shadows, shade, glass.
   const LADDER = ['lens', 'mirror', 'shade', 'glass'], runs = Object.fromEntries(LADDER.map((k) => [k, !!level[k]]));
-  let slow = 0, seen = 0, since = 0;
+  let slow = 0, crawl = 0, seen = 0, since = 0;
   let group = null, solid = [], panes = [], ties = new Map(), copied = false, held = false;
   let deep = null, a = null, b = null, picture = null, under = null, w = 0, h = 0;
   const size = new THREE.Vector2(), v = new THREE.Vector3(), eye = new THREE.Vector3(), was = { eye: new THREE.Vector3(), view: new THREE.Matrix4() }, m4 = new THREE.Matrix4();
@@ -500,18 +500,19 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
     /** Marks the crystal, so that every watch's copy of it is known. */
     mark(M) { M.crystal.userData.sharpGlass = true; },
     get parts() { return LADDER.filter((k) => runs[k]); },
-    /** Told each frame's length. False once there is nothing left to take off: the glare is then next (kit/display.js). */
+    /** Told each frame's true length, in seconds. Under ten frames a second two parts go at a time. False once there is nothing left to take off: the glare is then next (kit/display.js). */
     pace(dt) {
       if (!LADDER.some((k) => runs[k])) return false;
-      seen++; since += dt; if (dt > 0.028) slow++;
-      if (seen < 60 && since < 2) return true;
+      seen++; since += dt; if (dt > 0.028) slow++; if (dt > 0.1) crawl++;
+      if (seen < 60 && (since < 2 || seen < 4)) return true;   // four at least: the first after the page was hidden is long
       if (slow > seen * 0.75) {
-        const next = LADDER.find((k) => runs[k]);
-        runs[next] = false;
-        if (next === 'glass') unglaze();
+        for (const next of LADDER.filter((k) => runs[k]).slice(0, crawl > seen * 0.75 ? 2 : 1)) {
+          runs[next] = false;
+          if (next === 'glass') unglaze();
+        }
         if (!LADDER.some((k) => runs[k])) { drop(); w = h = 0; }
       }
-      seen = slow = since = 0;
+      seen = slow = crawl = since = 0;
       return true;
     },
     dispose() {

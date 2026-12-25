@@ -1823,7 +1823,7 @@ export async function mount(container, options = {}) {
     }
     let near = false;   // told by onNear
     function step(now) {
-      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+      const took = Math.max(0, (now - last) / 1000), dt = Math.min(0.1, took); last = now;
       if (flight) {
         flight.t = Math.min(1, flight.t + dt / 1.1);
         const k = ease(flight.t);
@@ -1848,7 +1848,7 @@ export async function mount(container, options = {}) {
       if (current) current.tick(clock(), dt, camera);
       if (night.step(dt)) relight();   // out of the case once it is dark
       stepped = dt;
-      if (!frozen) { if (!sharp || !sharp.pace(dt)) display.pace(dt); if (!reducedMotion) display.drift(dt); }
+      if (!frozen) { if (!sharp || !sharp.pace(took)) display.pace(dt); if (!reducedMotion) display.drift(dt); }
       draw();
     }
     // The loop runs only with a watch to show; show() stops it, and the caller starts it again when it wants it.

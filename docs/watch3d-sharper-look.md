@@ -19,7 +19,7 @@ This is not in `docs/watch3d-playbook.md` because the playbook is frozen with th
 
 `kit/quality.js` says what each level gets (`look`): `full` all of it, `tablet` no lens and no soft shadows, `light` the
 shade alone, `lightest` nothing. When three frames in four take over 28 ms, the parts go one by one in the order lens,
-mirror, shade, glass, and only then the glare.
+mirror, shade, glass (two at a time under ten frames a second), and only then the glare.
 
 `mount(..., { look: 'sharp' })` and `{ look: 'plain' }` override the address. The report on the page carries `look` when
 it is on: read it before you trust a picture.
