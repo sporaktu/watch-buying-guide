@@ -11,27 +11,29 @@
 //   hands.js     hour and minute hand, hubs and pin.
 //   bracelet.js  end pieces, H links and centre plates, screws; clasp.js: the folding clasp under the middle links, clasp-push.js: the extra-large one's, with two push pieces.
 //   strap.js     the leather, its lining, stitches, holes and loops; buckle.js: the pin buckle on it, buckle-fold.js: the folding one.
-//   *-francaise.js   the same parts of the Tank Française, which has another case, crown, dial and bracelet.
+//   *-francaise.js, *-americaine.js   the same parts of the two curved Tanks, which have cases, crowns and dials of their own.
 //   finish.js    the metals: F is the set of the version's metal.
 import { inVersions } from '../../kit/versions.js';
 import { makeFinishes } from './finish.js';
 import { faceOf } from './faces.js';
 
-const metalBand = (m) => m.band.startsWith('bracelet'), francaise = (m) => m.line === 'francaise';
+const metalBand = (m) => m.band.startsWith('bracelet');
+/** Where the curved Tanks have a part of their own; every other line shares the file named in UNITS. */
+const OWN = {
+  francaise: { case: () => import('./case-francaise.js'), crown: () => import('./crown-francaise.js'), dial: () => import('./dial-francaise.js'), bracelet: () => import('./bracelet-francaise.js') },
+  americaine: { case: () => import('./case-americaine.js'), crown: () => import('./crown-americaine.js'), dial: () => import('./dial-americaine.js') },
+};
+const own = (m, file, usual) => (OWN[m.line] && OWN[m.line][file]) || usual;
 const UNITS = {
-  case: { key: (m) => `${m.line} ${m.metal}`, parts: (m) => (francaise(m)
-    ? [['case', () => import('./case-francaise.js'), 'buildCase'], ['crystal', () => import('./case-francaise.js'), 'buildCrystal']]
-    : [['case', () => import('./case.js'), 'buildCase'], ['crystal', () => import('./case.js'), 'buildCrystal']]) },
-  crown: { key: (m) => `${m.line} ${m.metal} ${m.stone || 'blue'}`, parts: (m) => [francaise(m) ? ['crown', () => import('./crown-francaise.js'), 'buildCrown'] : ['crown', () => import('./crown.js'), 'buildCrown']] },
+  case: { key: (m) => `${m.line} ${m.metal}`, parts: (m) => ['case', 'crystal'].map((name) => [name, own(m, 'case', () => import('./case.js')), name === 'case' ? 'buildCase' : 'buildCrystal']) },
+  crown: { key: (m) => `${m.line} ${m.metal} ${m.stone || 'blue'}`, parts: (m) => [['crown', own(m, 'crown', () => import('./crown.js')), 'buildCrown']] },
   back: { key: (m) => `${m.line} ${m.metal} ${m.back} ${m.no || ''}`, parts: () => [['back', () => import('./back.js'), 'buildBack']] },
-  face: { key: (m) => `${m.line} ${m.dial}`, parts: (m) => [francaise(m) ? ['dial', () => import('./dial-francaise.js'), 'buildDial'] : ['dial', () => import('./dial.js'), 'buildDial']] },
+  face: { key: (m) => `${m.line} ${m.dial}`, parts: (m) => [['dial', own(m, 'dial', () => import('./dial.js')), 'buildDial']] },
   // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
   hands: { key: (m) => `${m.line} ${faceOf(m.dial).hands}`, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
-  band: { key: (m) => `${m.line} ${m.metal} ${m.band} ${m.loops || ''} ${m.release || ''} ${m.buckle || ''} ${metalBand(m) ? m.back : ''}`, parts: (m) => {
-    if (!metalBand(m)) return [['strap', () => import('./strap.js'), 'buildStrap'], m.buckle === 'folding' ? ['buckle', () => import('./buckle-fold.js'), 'buildBuckle'] : ['buckle', () => import('./buckle.js'), 'buildBuckle']];
-    return [francaise(m) ? ['bracelet', () => import('./bracelet-francaise.js'), 'buildBracelet'] : ['bracelet', () => import('./bracelet.js'), 'buildBracelet'],
-      /-auto$/.test(m.back) ? ['clasp', () => import('./clasp-push.js'), 'buildClasp'] : ['clasp', () => import('./clasp.js'), 'buildClasp']];
-  } },
+  band: { key: (m) => `${m.line} ${m.metal} ${m.band} ${m.loops || ''} ${m.release || ''} ${m.buckle || ''} ${metalBand(m) ? m.back : ''}`, parts: (m) => (metalBand(m)
+    ? [['bracelet', own(m, 'bracelet', () => import('./bracelet.js')), 'buildBracelet'], ['clasp', /-auto$/.test(m.back) ? () => import('./clasp-push.js') : () => import('./clasp.js'), 'buildClasp']]
+    : [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', m.buckle === 'folding' ? () => import('./buckle-fold.js') : () => import('./buckle.js'), 'buildBuckle']]) },
 };
 
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */

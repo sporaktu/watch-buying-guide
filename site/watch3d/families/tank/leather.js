@@ -21,6 +21,11 @@ export const LEATHERS = {
   'brushed-burgundy': { kind: 'brushed', bare: 1, hide: 0x86162e, thread: 0x86162e, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },         // WGTA0358, WGTA0061
   'brushed-brown': { kind: 'brushed', bare: 1, hide: 0x55311b, thread: 0x55311b, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
   'alligator-burgundy': { kind: 'alligator', hide: 0x4d0f20, thread: 0x6e2438, lining: 0x9b907c, sewn: 0xb0a68e, stamp: 0x6a2f3c, crease: 0x2b2126, gloss: 1 },       // WGTA0373
+  'alligator-navy': { kind: 'alligator', hide: 0x1b2536, thread: 0x232f4a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0xa0606c },            // WSTA0083, WGTA0300
+  'alligator-plum': { kind: 'alligator', hide: 0x45141f, thread: 0x541c2a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0x8a5058 },            // WGTA0296
+  'alligator-wine': { kind: 'alligator', hide: 0x4e1019, thread: 0x64202a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0xa0606c },            // WGTA0371
+  'alligator-navy-shiny': { kind: 'alligator', bare: 1, hide: 0x0c1226, thread: 0x0c1226, lining: 0xbfae90, sewn: 0xbfae90, stamp: 0xc0606e, gloss: 2 },            // WSTA0116, WSTA0117
+  'alligator-rust': { kind: 'alligator', bare: 1, hide: 0x5e2110, thread: 0x5e2110, lining: 0xbfae90, sewn: 0xbfae90, stamp: 0xc0606e, crease: 0xa8552c, gloss: 2 },    // WGTA0340
   'alligator-shiny': { kind: 'alligator', bare: 1, hide: 0x0b0b0c, thread: 0x0b0b0c, lining: 0xb39f86, sewn: 0xb39f86, stamp: 0xb0626e, gloss: 2 },                  // WGTA0352
   'pebbled-black': { kind: 'pebbled', bare: 1, hide: 0x141415, thread: 0x141415, lining: 0xb39f86, sewn: 0xb39f86, stamp: 0xb0626e },                                // WGTA0336
 };

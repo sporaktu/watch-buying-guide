@@ -62,6 +62,9 @@ window.WBMFamilies = [
     { watch: 'cartier-tank-21-2', name: '21.2 mm' },
     { watch: 'cartier-tank-27', name: '27 mm' },
     { watch: 'cartier-tank-30-5', name: '30.5 mm' },
+    { watch: 'cartier-tank-15-2', name: '15.2 mm' },
+    { watch: 'cartier-tank-19-4', name: '19.4 mm' },
+    { watch: 'cartier-tank-24-4', name: '24.4 mm' },
   ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
@@ -153,6 +156,9 @@ window.WBMWatches = [
   { face: 'Silver square, raised Roman numerals, small', id: 'cartier-tank-21-2', name: 'Cartier Tank 21.2 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver square, raised Roman numerals', id: 'cartier-tank-27', name: 'Cartier Tank 27 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver square, raised Roman numerals, date at 3', id: 'cartier-tank-30-5', name: 'Cartier Tank 30.5 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Long silver rectangle, Roman numerals, mini', id: 'cartier-tank-15-2', name: 'Cartier Tank 15.2 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Long silver rectangle, Roman numerals, small', id: 'cartier-tank-19-4', name: 'Cartier Tank 19.4 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Long silver rectangle, Roman numerals', id: 'cartier-tank-24-4', name: 'Cartier Tank 24.4 mm', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];

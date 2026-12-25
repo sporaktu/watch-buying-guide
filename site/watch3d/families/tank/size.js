@@ -80,3 +80,20 @@ export function checkFrancaise(d, over) {
   need(d.minuteL < d.openX, 'the minute hand reaches the edge of the dial at 3'); need(d.hourL < d.minuteL, 'the hour hand is the longer one');
   return bad;
 }
+
+/** The checks of the Tank Américaine: a long case, a crystal and a dial all curved from 12 to 6. */
+export function checkAmericaine(d, over) {
+  const bad = [], need = (ok, text) => { if (!ok) bad.push(text); }, near = (a, b, e, what) => need(Math.abs(a - b) <= e, `${what} is ${a.toFixed(3)}, not ${b}`);
+  const up = (list, what) => { for (let i = 1; i < list.length; i++) need(list[i] > list[i - 1], `${what}: ${list[i]} comes after ${list[i - 1]}`); };
+  near(2 * d.outerX, over.across, 0.011, 'the width'); near(2 * d.endY, over.long, 0.011, 'the length'); near(d.glassTop - d.backZ, over.thick, 0.011, 'the thickness');
+  const front = curve(d.front), ridge = curve(d.ridge), rearTop = curve(d.rearTop), rear = curve(d.rear), glass = curve(d.glass), dial = (y) => glass(y) - d.dialUnder;
+  near(glass(0), d.glassTop, 0.001, 'the crystal at the middle');
+  for (let y = 0; y <= d.endY; y += 0.5) { need(front(y) - ridge(y) > 0.2, `the front edge is gone at y ${y}`); need(ridge(y) - rearTop(y) > 0.5, `the flank is gone at y ${y}`); need(rearTop(y) - rear(y) > 0.1, `the rear bevel is gone at y ${y}`); }
+  for (let y = 0; y <= d.openY; y += 0.5) need(Math.abs(glass(y) - front(y)) < 0.35, `the crystal stands ${(glass(y) - front(y)).toFixed(2)} over the case at y ${y}`);
+  up([d.trackInX, d.trackX, d.numX, d.openX, d.bezelX, d.innerX + 0.001, d.outerX - 1, d.outerX], 'across'); up([d.trackInY, d.trackY, d.numY, d.openY, d.bezelY, d.bodyY, d.barY, d.endY], 'along');
+  up([d.backZ, 0, dial(0) - d.dialT, dial(0), d.hourZ, d.minuteZ, d.pinTop, d.glassTop - d.glassT, d.glassTop], 'heights');
+  need(d.minuteZ - d.hourZ - d.handT >= 0.1, 'the minute hand touches the hour hand'); need(d.hourZ - dial(0) >= 0.25, 'the hour hand touches the dial');
+  for (const [l, z] of [[d.minuteL, d.minuteZ + d.handT / 2], [0, d.pinTop]]) need(glass(l) - d.glassT - z >= 0.15, `the hands touch the crystal ${l} from the middle`);
+  need(d.minuteL < d.openX || d.minuteZ > dial(0) + 0.2, 'the minute hand reaches the edge of the dial at 3'); need(d.hourL < d.minuteL, 'the hour hand is the longer one');
+  return bad;
+}
