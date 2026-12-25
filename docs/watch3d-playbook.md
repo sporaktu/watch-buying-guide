@@ -192,14 +192,27 @@ the reader first sees is a still picture baked from your 3D dial.
    - Whether a watch is marked customizable is never written anywhere: it follows from its `options` and `straps`
      (`choicesOf` in `site/watch3d/kit/options.js`).
    - `node tools/watch-prices.mjs` prints every price, source and date as a table, with the count of unknowns.
-7. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
+7. **A cool movement, if it has one**: an entry under your id in `site/data/movements.json` (alphabetical), then
+   `node tools/data.mjs`. It puts the words "Cool movement" on the watch in the lists, on its page and on its pick, as a
+   button that turns the watch to the movement and says why. Most watches get none. Give it only when
+   - the movement is built in 3D (your `movement.js`), shows through the case back, and has something to look at that a
+     plain automatic doesn't: a chronograph whose levers show, a micro-rotor, a skeleton rotor, real decoration. A stock
+     movement behind glass is not enough by itself, however well built; or
+   - it does something you can see from the front: a gliding seconds hand, a skeleton dial.
+
+   The entry is `"<id>": {"why": "Hand-wound chronograph: work the pushers and watch the levers move"}`. `why` is one line
+   of 20 to 90 letters with no full stop, naming what the reader will see on the model, and true by your research file.
+   `"view": "front"` (or `hero`, `side`) where that is where it shows; left out, it is the case back. Where only some
+   versions have it, `"only": ["<reference>"]` and `"with": "the display back"`, what those versions have, in words: the
+   button then puts that version on first. Name each entry and its reason in your report: the owner has the last word.
+8. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
    (designs, and "one of the eight") if you added a face.
 
 ### 2.5 Files a watch's pull request may touch
 
 `site/watch3d/watches/<id>/**`, `research/watch3d/<id>.md`, `site/watches.js` (one row), `site/dials.js` (one entry,
 only if needed), `site/watch3d/stills/<id>.webp`, `site/watch3d/stills/data.js` (your entry only),
-`site/data/releases.json`, `site/data/watch-prices.json` (your entry only) and the four files `node tools/data.mjs`
+`site/data/releases.json`, `site/data/watch-prices.json` and `site/data/movements.json` (your entry only) and the four files `node tools/data.mjs`
 rewrites, `README.md` (counts), and what
 `node tools/embeds.mjs --watches <id>` writes for your watch: `site/watch/<id>/`, `site/og/watch/<id>.webp`,
 `site/og/manifest.json`, the home page's share tags and your brand's own page and card. Nothing else.
@@ -680,6 +693,7 @@ Works:
 - [ ] `checkDims()` empty; the loop or strap check empty; each has been seen to fail.
 - [ ] Flat dial: the still shows this watch's dial and hands; `?dial=<slug>` and `&gl=0` load with a clean console.
 - [ ] `node tools/data.mjs --check` exits 0.
+- [ ] A movement worth turning the watch over for has its entry in `site/data/movements.json`, and any other has none.
 - [ ] Share pages and preview images current: run `node tools/embeds.mjs --watches <id>` and `node tools/embeds.mjs --check` exits 0.
 
 Looks:
