@@ -46,6 +46,8 @@ export const size = sizeOf({ D, over: { across: 35.1, thick: 8.83, lugToLug: 42 
     thickness: 2.75, over: 1.65,            // [R]
   } },
   // the second strap, on its folding buckle (strapline.js, 'double')
+  bracelet: { screwAt: 0.68, endScrew: 2.4 },   // [R] WSSA0029's front: the screws nearer to the middle than the large's
+  clasp: { plaqueX: 5.03, plaqueY: 3.1, markHigh: 8.3, markWide: 4.2 },   // [R]
   strap: { line: {
     kind: 'double', bar: [17.8, 1.2], heading0: -34 * Math.PI / 180, lugX: 9.24, segments: 65,
     width: 18.3, end: 14.6, top: 1.4, under: 1.35, endTop: 1.0, endUnder: 0.95,   // [E] by the large's

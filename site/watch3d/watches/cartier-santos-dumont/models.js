@@ -18,8 +18,8 @@ export const axes = [
 
 export const models = [
   { ref: 'WSSA0085', metal: 'steel', dial: 'silver', strap: 'blue', movement: 'quartz', number: '4228' },
-  { ref: 'W2SA0046', metal: 'two', dial: 'silver', strap: 'gray', movement: 'quartz', number: '4228' },
-  { ref: 'W2SA0036', metal: 'two', dial: 'gray', strap: 'gray', movement: 'quartz', number: '4228' },
+  { ref: 'W2SA0046', metal: 'two', dial: 'silver', strap: 'gray', movement: 'quartz', number: '4240' },
+  { ref: 'W2SA0036', metal: 'two', dial: 'gray', strap: 'gray', movement: 'quartz', number: '4240' },
   { ref: 'WSSA0046', metal: 'lacquer', dial: 'black', strap: 'black', movement: 'hand', number: '4298' },
   { ref: 'WGSA0115', metal: 'yellow', dial: 'blue', strap: 'navy', movement: 'quartz', number: '4227' },
   { ref: 'WGSA0139', metal: 'yellow', dial: 'silver', strap: 'navy', movement: 'hand', number: '4297' },

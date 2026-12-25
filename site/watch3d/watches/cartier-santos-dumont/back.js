@@ -38,21 +38,23 @@ function strokes(x, list, k = 1, cx = 0, y = 0, mx = 0, my = 0) {
 const gold750 = (x, cx, y) => { shape(x, WORDS.HALLMARK, 1, cx - 4.48, y); shape(x, WORDS.AU750, 1, cx - 1.09, y); shape(x, WORDS.SCALES, 1, cx + 3.07, y); shape(x, WORDS.DIAMOND, 1, cx + 4.4, y); };
 
 const MONO = (() => { const p = MONOGRAM.flatMap((q) => q[1]), x = p.map((q) => q[0]), y = p.map((q) => q[1]), lo = Math.min(...y), hi = Math.max(...y); return { x: (Math.min(...x) + Math.max(...x)) / 2, y: (lo + hi) / 2, k: 4.6 / (hi - lo) }; })();
-/** Everything cut into the back of a version, in mm with y up; w: { hand, gold, two }. [R] */
-function engrave(x, { hand, gold, two }) {
+/** Everything cut into the back of a version, in mm with y up; w: { hand, gold, two, number }. [R] */
+function engrave(x, { hand, gold, two, number }) {
   x.fillStyle = x.strokeStyle = '#fff';
   const turned = (text, cx, cy, deg, len) => { x.save(); x.translate(cx, cy); x.rotate(deg * Math.PI / 180); letters(x, text, 0.95, { weight: 400, family: SANS, fit: len }); x.restore(); };
   if (hand) {
     shape(x, SCRIPT, gold ? 10.5 : 11.2, 0, gold ? 7.6 : 7.9);
-    if (gold) { strokes(x, MONOGRAM); shape(x, WORDS.MECANIQUE, 1, 0, -4.46); serial(x, -2.28, -6.33, 8, 0.95); word(x, '4297', 5.13, -6.32, 0.95, 2.7); gold750(x, 0, -8.52); }
-    else { strokes(x, SIGNATURE); word(x, 'STAINLESS STEEL', 0, -4.5, 0.95, 12.5); serial(x, -1.9, -6.45, 9.9, 0.95); word(x, '4298', 5.5, -6.45, 0.95, 2.9); shape(x, WORDS.MECANIQUE, 1, 0, -8.4); }
+    if (gold) { strokes(x, MONOGRAM); shape(x, WORDS.MECANIQUE, 1, 0, -4.46); serial(x, -2.28, -6.33, 8, 0.95); word(x, number, 5.13, -6.32, 0.95, 2.7); gold750(x, 0, -8.52); }
+    else { strokes(x, SIGNATURE); word(x, 'STAINLESS STEEL', 0, -4.5, 0.95, 12.5); serial(x, -1.9, -6.45, 9.9, 0.95); word(x, number, 5.5, -6.45, 0.95, 2.9); shape(x, WORDS.MECANIQUE, 1, 0, -8.4); }
     turned('WATER RESISTANT', -12, -0.1, 90, 12.6); turned('SWISS MADE', 12, -0.05, -90, 8.5);
   } else {
-    shape(x, SCRIPT, 11.4, 0, 7.5); strokes(x, MONOGRAM, MONO.k, 0, 3.3, MONO.x, MONO.y);
-    if (!gold) word(x, 'STAINLESS STEEL', 0, -0.15, 0.95, 12.75);
-    word(x, 'SWISS MADE', 0, -2, 0.95, 9.2); word(x, 'WATER RESISTANT', 0, -3.85, 0.95, 13.5);
-    serial(x, -1.85, -5.65, 10.3, 0.95); word(x, gold ? '4227' : '4228', 5.6, -5.65, 0.95, 3);
-    if (gold || two) gold750(x, 0, gold ? -7.6 : -7.9);
+    // off the maker's own back of W2SA0046; the plain steel and the gold quartz backs, which it does not show, are set the same way
+    shape(x, SCRIPT, 11.4, 0, 8.1); strokes(x, MONOGRAM, MONO.k * 5.1 / 4.6, 0, 3.2, MONO.x, MONO.y);
+    if (!gold) word(x, 'STAINLESS STEEL', 0, -0.65, 1.02, 12.8);
+    word(x, 'SWISS MADE', 0, -2.67, 1.02, 9.2); word(x, 'WATER RESISTANT', 0, -4.68, 1.02, 13.6);
+    serial(x, -2.55, -6.7, 9.35, 1.0); word(x, number, 5.62, -6.7, 1.0, 3.2);
+    if (gold) gold750(x, 0, -8.9);
+    if (two) { shape(x, WORDS.HALLMARK, 1, -3.16, -9.16); shape(x, WORDS.AU750, 1, -1.5, -9.16); shape(x, WORDS.SCALES, 1, 0.29, -9.16); shape(x, WORDS.DIAMOND, 1, 1.7, -9.16); }
   }
 }
 
@@ -110,11 +112,12 @@ export default function (size) {
       satin.grid(m + 1, 2, (i, j) => { const q = outer(i), z = high(q.p[0], q.p[1]) - 0.05; return { p: j ? [q.p[0], q.p[1], Math.min(z, up)] : q.p, n: [Math.cos(q.a), Math.sin(q.a), 0] }; });
     });
     const gold = model.metal === 'yellow' || model.metal === 'rose', two = model.metal === 'two', own = [];
-    if (two) {   // [R] W2SA0011's back: a gold plate 10.05 x 1.7 with a screw at each end
-      const h = -D.panelZ + 0.03, a = roundRect(5.02, 0.85, 0.2, 5, 1).map(([x, y]) => [x, y - 7.9]);
+    if (two) {   // [R] W2SA0046-04: a round-cornered gold plate 10.1 x 1.85 with a screw at each end
+      const h = -D.panelZ + 0.03, a = roundRect(5.05, 0.92, 0.5, 6, 1).map(([x, y]) => [x, y - 9.16]);
       sheet(plaque, a, [], () => h); a.forEach((p, i) => { const q = a[(i + 1) % a.length], t = unit([q[0] - p[0], q[1] - p[1]]); plaque.grid(2, 2, (u, v) => ({ p: [...(u ? q : p), h - v * 0.1], n: [t[1], -t[0], 0] })); });
+      const small = screw({ r: 0.5, wide: 0.17, deep: 0.1, high: 0.04 }); for (const [x, deg] of [[-4.24, 40], [4.22, -52]]) { const put = stand(x, -9.16, h, [0, 0, 1], deg); heads.add(small.head, put); slots.add(small.slot, put); }
     }
-    const cut = maps(M, { hand: model.movement === 'hand', gold, two }), ink = S.engraved.clone(); ink.onBeforeCompile = S.engraved.onBeforeCompile; ink.customProgramCacheKey = S.engraved.customProgramCacheKey;   // clone() leaves these behind
+    const cut = maps(M, { hand: model.movement === 'hand', gold, two, number: model.number }), ink = S.engraved.clone(); ink.onBeforeCompile = S.engraved.onBeforeCompile; ink.customProgramCacheKey = S.engraved.customProgramCacheKey;   // clone() leaves these behind
     Object.assign(ink, { map: cut.map, normalMap: cut.normalMap, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); own.push(ink, cut.map, cut.normalMap);
     const uv = (x, y) => [x / 2 / HALF + 0.5, y / 2 / HALF + 0.5], lift = two ? 0.045 : 0.01;
     if (sheet(sign, [[-px, -py], [px, -py], [px, py], [-px, py]], [], () => -D.panelZ + lift, { uv, step: 30 }) > 1e-3) bad.push('the engraving\'s ground has a hole');
