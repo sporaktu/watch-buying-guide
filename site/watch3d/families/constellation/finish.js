@@ -16,7 +16,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { calm, golden, twin } from '../datejust/finish.js';
 import { keepLight } from '../datejust/caselight.js';
-import { BAND, POLISH, SATIN, makeRooms } from './rooms.js';
+import { BAND, POLISH_IN_CASE, SATIN, makeRooms } from './rooms.js';
 
 export { twin };
 
@@ -49,7 +49,7 @@ export function makeFinish(M, renderer) {
   };
   const set = (id) => {
     const gold = GOLD[id];
-    const polished = (shaded) => { const m = metal(M.polished, 'polish', POLISH, id, gold, shaded); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return m; };
+    const polished = (shaded) => { const m = metal(M.polished, 'polish', POLISH_IN_CASE, id, gold, shaded); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return m; };
     const brushed = (room, text, shaded) => { const m = metal(M.satin, room, text, id, gold, shaded); m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK; return m; };
     const facet = M.polished.clone();
     facet.color.set(id === 'white' ? WHITE[1] : 0xf2f2f2); facet.roughness = 0.3; facet.emissive.set(0xffffff); facet.emissiveIntensity = 0.08;

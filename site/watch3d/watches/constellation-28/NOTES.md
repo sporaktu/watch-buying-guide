@@ -51,7 +51,7 @@ Two hands, no seconds, no date. Nothing can be pressed. **Nothing glows**: Omega
 ## Tricks, stated
 
 - The dials are drawn so that they show the colour in Omega's pictures, whatever the light: they do not mirror the room. The small gold parts take most of their light from a room written for them.
-- In the display case the metal shows the case's lamps and, under them, a dim copy of this watch's own rooms (`site/watch3d/families/datejust/caselight.js`).
+- In the display case the metal shows the case's lamps and, under them, a dim copy of this watch's own rooms (`site/watch3d/families/datejust/caselight.js`). The polish uses a copy with its dark bars lifted (`POLISH_IN_CASE`): at their own depth, whole link flanks on the all-polished versions went as black as the page.
 - The links' tops are made for the turns of this loop, so that the band is smooth; a real bracelet's links are all alike.
 - The crown's grooves have painted shade in the wall that looks down.
 - The brushed bezel is painted a little darker by the glass and lighter toward its outer edge, as much as in Omega's pictures at eight hours. The even room does not give that.

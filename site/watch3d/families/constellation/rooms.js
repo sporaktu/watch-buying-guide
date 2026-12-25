@@ -37,6 +37,9 @@ float room( vec3 d ) {
   v = mix( v, 0.95 + 0.5 * d.y, smoothstep( 142.0, 158.0, up ) );
   return v;
 }`;
+/** The polish's room as the display case keeps it (caselight.js), its dark bars lifted: at their own depth whole flanks and links went as black there as the page behind them. */
+export const POLISH_IN_CASE = `${POLISH.replace('float room(', 'float mirrored(')}
+float room( vec3 d ) { return max( 0.95, mirrored( d ) ); }`;
 export const SATIN = `${HELP}
 float room( vec3 d ) {
   float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) ), up = abs( a ), side = abs( s );
