@@ -128,6 +128,49 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 .dial-stage.full ~ .dial-name.model{min-height:4.05em}
 .dial-wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;margin:0;padding:12px 14px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:500 15px/1 var(--font);white-space:nowrap;pointer-events:none}
 .dial-wait:empty{display:none}
+/* Shown only if the wait is long, like the loading dial, which has the same words and takes its place (js/loading-dial.js). */
+.dial-wait{animation:ld-in 0s .25s both}
+.dial-stage[data-ld] .dial-wait{width:1px;height:1px;overflow:hidden;padding:0;border:0;clip-path:inset(50%)}
+/* The loading dial: a watch being set. It stands in the middle of what is loading, and what is there already steps back. */
+.ld{--d:clamp(96px,30%,190px);--ld-ink:#18181a;--ld-ground:#fff;--ld-face:#fbfbf8;--ld-case:#18181a;--ld-hour:#24408e;--ld-lit:#24408e;--ld-second:#d3311f;--ld-day:#c4d0f5;--ld-night:#24408e;--ld-at:0;
+  position:absolute;z-index:1;left:50%;top:50%;width:var(--d);transform:translate(-50%,-50%);color:var(--ld-ink);pointer-events:none;user-select:none;-webkit-user-select:none;contain:layout style;animation:ld-in .2s .25s both}
+.ld-now{animation-delay:0s;animation-duration:0s}
+.ld-gone{animation:ld-out .18s both}
+@keyframes ld-in{from{opacity:0}}
+@keyframes ld-out{to{opacity:0}}
+.ld-watch{position:relative;aspect-ratio:1}
+.ld-watch :is(i,b,svg){position:absolute;display:block}
+.ld svg{inset:0;width:100%;height:100%}
+.ld-track{color:var(--ld-lit);-webkit-mask:conic-gradient(from -3deg,#000 calc(var(--ld-at)*6deg),transparent 0);mask:conic-gradient(from -3deg,#000 calc(var(--ld-at)*6deg),transparent 0)}
+.ld :is(.ld-hour,.ld-minute,.ld-second){left:50%;bottom:50%;transform-origin:50% 100%;will-change:transform}
+.ld-hour{width:8%;height:22%;margin-left:-4%;background:var(--ld-hour)}
+.ld-minute{width:4.6%;height:35%;margin-left:-2.3%;background:currentColor}
+.ld-second{width:1.6%;height:40%;margin-left:-.8%;background:var(--ld-second)}
+.ld-second::after{content:"";position:absolute;left:-75%;top:100%;width:250%;height:24%;background:inherit}
+.ld-cap{left:46%;top:46%;width:8%;height:8%;border-radius:50%;background:var(--ld-second)}
+.ld-crown{left:98.5%;top:39.5%;width:9.5%;height:21%;overflow:hidden;background:var(--ld-case);will-change:transform}
+.ld-crown>i{left:22%;right:0;top:0;height:300%;background:repeating-linear-gradient(var(--ld-face) 0 2.2%,transparent 0 5.5555%);opacity:.8;transform:translateY(-66.667%);will-change:transform}
+/* Day and night go round under the window, once in twenty-four hours. */
+.ld-window{left:39%;top:65.5%;width:22%;height:22%;border-radius:50%;overflow:hidden}
+.ld-sky{left:-70%;top:-5%;width:240%;height:240%;background:linear-gradient(var(--ld-day) 50%,var(--ld-night) 0);border-radius:50%;will-change:transform}
+.ld-sky b{left:39.5%;top:12.4%;width:21%;height:21%;border-radius:50%;background:var(--yellow)}
+.ld-sky b+b{top:66.6%;background:radial-gradient(circle at 24% 38%,transparent 52%,#f4f4ee 54%)}
+.ld p{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);font:500 16px/22px var(--font);text-align:center;white-space:nowrap;text-shadow:0 0 3px var(--ld-ground),0 0 5px var(--ld-ground),0 0 8px var(--ld-ground),0 0 8px var(--ld-ground)}
+.ld-still .ld-watch{opacity:.55}
+/* In a corner of the watch's place, while the watch can still be turned. */
+.ld-small{--d:64px;left:auto;top:auto;right:28px;bottom:20px;transform:none}
+.ld-small p{left:auto;right:calc(100% + 12px);top:50%;transform:translateY(-50%);font-size:15px}
+@media (max-width:599.98px),(max-height:499.98px){.ld-small{--d:56px;right:20px}.ld-small p{display:none}}
+/* With reduced motion nothing goes round: the sun and the moon take turns, slowly, in a dial that stands still. */
+.ld-calm .ld-second{display:none}
+.ld-calm .ld-window{background:var(--ld-night)}
+.ld-calm .ld-window::after{content:"";position:absolute;inset:24%;border-radius:50%;background:radial-gradient(circle at 24% 38%,transparent 52%,#f4f4ee 54%)}
+.ld-calm .ld-sky{z-index:1;animation:ld-day 2.4s .25s ease-in-out infinite alternate}
+@keyframes ld-day{0%,20%{opacity:1}80%,100%{opacity:0}}
+@media (prefers-color-scheme:dark){.ld{--ld-ink:#eeeee8;--ld-ground:#0b0b0e;--ld-face:#1b1b1f;--ld-case:#8e8e88;--ld-hour:#93a9ee;--ld-lit:#f0b90b;--ld-second:#ff5b46;--ld-day:#b3c1f0}}
+.dial-stage:not(.classic) .ld,.cmp:not(.lit) .ld{--ld-ink:#eeeee8;--ld-ground:#0b0b0e;--ld-face:#1b1b1f;--ld-case:#8e8e88;--ld-hour:#93a9ee;--ld-lit:#f0b90b;--ld-second:#ff5b46;--ld-day:#b3c1f0}
+.live3d .ld,.cmp.lit .ld{--ld-ink:#18181a;--ld-ground:#fff;--ld-face:#fbfbf8;--ld-case:#18181a;--ld-hour:#24408e;--ld-lit:#24408e;--ld-second:#d3311f;--ld-day:#c4d0f5}
+.dial-stage[data-ld="full"] :is(#dial,canvas.watch3d){opacity:.22;transition:opacity .2s .25s}
 .dial-ctl{display:flex;margin-top:16px}
 .dial-ctl.dial-wear{margin-top:-1px;flex-wrap:wrap}
 .dial-ctl button:disabled{opacity:.45;cursor:default}
@@ -405,9 +448,8 @@ section{margin-top:88px}
 .is-3d .live3d-stage{visibility:visible}
 .is-3d canvas:focus-visible{outline:2px solid #18181a;outline-offset:-2px}
 .photo.is-3d > :is(.zoom,.look,.nophoto),.photo.is-failed > :is(.zoom,.look,.nophoto){visibility:hidden}
-.photo.is-loading > :is(.zoom,.look,.nophoto){opacity:.28}
-.live3d-wait{position:absolute;inset:0;display:none;place-items:center;margin:0;color:#18181a;font-size:16px;font-weight:500;pointer-events:none}
-.is-loading .live3d-wait{display:grid}
+.photo.is-loading > :is(.zoom,.look,.nophoto){opacity:.28;transition:opacity .2s .25s}
+.live3d .ld{--d:clamp(84px,34%,150px);top:calc(50% - 22px)}
 .live3d-fail{position:absolute;inset:0;overflow:auto;padding:20px 22px 56px;color:#18181a;background:#fff}
 .live3d-fail p{margin:0;font-size:16px;line-height:1.45}
 .live3d-fail .btn3d{left:auto;right:0;padding:0 14px}
