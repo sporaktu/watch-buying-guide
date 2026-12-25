@@ -1,4 +1,4 @@
-// The Must's case back (the Louis Cartier's two are in back-gold.js, the extra-large Must's in back-auto.js): a plate with a wide shallow bevel, brushed from 12 to 6, held by screws in the bevel, and Cartier's words cut into it.
+// The Must's case back (the Louis Cartier's two are in back-gold.js, the extra-large Must's in back-auto.js, the Française's in back-francaise.js): a plate with a wide shallow bevel, brushed from 12 to 6, held by screws in the bevel, and Cartier's words cut into it.
 // Built facing +Z in a group turned half a turn about the 12-6 line: +X is on the right as you look at the back with 12 up.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge, roundPoly, BRUSH_TILE, TAU } from '../../kit/geo.js';
@@ -6,6 +6,7 @@ import { script, sans } from './lettering.js';
 import { engrave } from './engrave.js';
 import { goldBack, screws } from './back-gold.js';
 import { autoBack } from './back-auto.js';
+import { francaiseBack } from './back-francaise.js';
 
 // What each back says: [words, foot of the line, cap height, length], mm, for the 25.5 mm case; the 22 mm one carries it at its own scale.
 // [R] WSTA0138-6 and WSTA0122-6, flattened by the four screws. OOOOOO## is the maker's own stand-in for the serial number.
@@ -19,6 +20,7 @@ const SCRIPT = { y: 7.05, h: 2.25 };  // [R] the same pictures
 export default (size) => ({
   buildBack({ metal, model, renderer, report }) {
     if (size.of(model).flank) return goldBack({ D: size.of(model), F: metal(model), model, renderer, report });
+    if (model.line === 'francaise') return francaiseBack({ D: size.of(model), F: metal(model), model, renderer, report });
     if (size.of(model).back === 'bevel') return autoBack({ D: size.of(model), F: metal(model), model, renderer, report });
     const D = size.of(model), F = metal(model), group = new THREE.Group(), own = []; group.name = 'back'; group.rotation.y = Math.PI;
     const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); return o; };

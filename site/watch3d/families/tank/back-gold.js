@@ -8,7 +8,7 @@ import { script, sans, mecanique, mark } from './lettering.js';
 import { engrave } from './engrave.js';
 
 /** Triangles from corners that carry their own normals; each is turned to agree with them. */
-function skin() {
+export function skin() {
   const P = [], N = [], U = [], I = [];
   const v = (p, n, uv = [p[1] / BRUSH_TILE, p[0] / BRUSH_TILE]) => { const l = Math.hypot(...n) || 1; P.push(...p); N.push(n[0] / l, n[1] / l, n[2] / l); U.push(...uv); return P.length / 3 - 1; };
   const at = (i) => [P[3 * i], P[3 * i + 1], P[3 * i + 2]];
