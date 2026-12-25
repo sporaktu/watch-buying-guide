@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "45c73caf2fe75224",
-  "sha": "cc033f966facbf02"
+  "input": "afc96912907de038",
+  "sha": "3c3b0529c04c2b28"
  },
  "watches": {
   "navitimer": {
@@ -315,6 +315,22 @@
   "lady-datejust-28-279174": {
    "input": "39c176af2e108c39",
    "sha": "5d9bb57610453693"
+  },
+  "cape-cod-31": {
+   "input": "2e942dd99d2e47e7",
+   "sha": "fd958f9a4c80c5b6"
+  },
+  "cape-cod-37": {
+   "input": "fecf21910f803711",
+   "sha": "2194d73bf13208a2"
+  },
+  "cape-cod-41": {
+   "input": "7ad12604de23680a",
+   "sha": "7432f950b22bd702"
+  },
+  "cape-cod-27": {
+   "input": "309a5ac2b79ce60b",
+   "sha": "21e3a77a7bd5c2cc"
   }
  },
  "brands": {
