@@ -52,12 +52,13 @@ The site fits a bracelet by adding or taking links and closing it at a clasp. A 
 - `tools/lie-same.mjs` in the pictures folder showed that watches without a coil lie exactly as they did on main.
 - `tools/wrist-depth.mjs` and `tools/held-depth.mjs` learned about it: no clasp is asked of a coil, a turn on the forearm is measured against the
   forearm, and in the hand the coil may carry the head.
+- The double ends about 51 mm up the arm, higher than any watch before it, so a cuff may now be pulled back to 60 mm (`kit/wrist.js`, `kit/wrist-over.js`).
 
 ## Wording on the watch
 
 Dial: BVLGARI, SWISS, MADE; AUTOMATIC as well on the automatic. Back of the quartz: BVLGARI, FABRIQUE EN SUISSE, and SP 35 S on steel only, read off
-Sotheby's photograph of a steel one of about 2010. Back of the automatic: Au 750 18K, BVLGARI, SUISSE, three hallmarks and a data matrix. Numbers that
-belong to one watch are left out.
+Sotheby's photograph of a steel one of about 2010. Back of the automatic: Au 750 18K, BVLGARI, SUISSE, three hallmarks as far as they can be
+read, and a data matrix whose squares follow the maker's picture; what it says was not read. Numbers that belong to one watch are left out.
 
 ## Straps
 
@@ -89,12 +90,14 @@ None. No picture shows any, so in the night view nothing on the watch glows, the
 ## Estimates
 
 The thickness (the maker gives none; 13.4 mm over the crystal is read off its side picture), heights inside the head, the slope of the rays, the
-heights of markers, name bar and hands, depth and height of the stones and their setting, and everything of the movement that the rotor covers.
+heights of markers, name bar and hands, the automatic's balance (no picture shows it) and the depth of its movement (built 1.2 mm deep behind the window), depth and height of the stones and their setting, and everything of the movement that the rotor covers.
 
 ## Known faults
 
 - The stones nearest 12 are a little darker than on the maker's picture, and the beads rounder and tidier.
+- The automatic's case is the quartz one's. The maker's is about 1 mm deeper at the side, with a round pocket behind the crown.
 - The white dial reads slightly warmer than the maker's.
+- With arm hair at its longest on a 160 mm wrist, one hair ends 0.49 mm short of the double's tail; the cuff check asks for 0.50.
 - In the hand, dial up, the head stands about 4 cm over the palm, on its coil.
 
 ## Not done
