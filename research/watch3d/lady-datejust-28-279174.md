@@ -9,7 +9,7 @@ Marks: **[M]** the maker's, **[P]** press or a dealer, **[R]** read off a pictur
 - **88 references.** Rolex's 2026 catalogue has a picture for 291 codes of the Lady-Datejust 28. The picture host answers plain requests with 200 for a reference that exists and 404
   otherwise; nine more families were asked for and none exists. 125 of the 291 have a bezel or a case set with diamonds (279135RBR, 279138RBR, 279139RBR, 279381RBR, 279383RBR, 279384RBR,
   279458RBR, 279459RBR). Of the other 166, 78 have stones on the dial, read off their pictures. All of those are left out by choice; what remains is 88. [M]
-- rolex.com itself refuses plain programs (403), and nothing was disguised to get round that. Metal, bezel and dial were read off each picture and compared with saved copies of the maker's own pages, which list no stones on any of the versions built that could be read (all 68 in steel and in steel with gold). [M]
+- rolex.com itself refuses plain programs (403), and nothing was disguised to get round that. Metal, bezel and dial were read off each picture and compared with saved copies of the maker's own pages, which list no stones on any of the 88 and agree with the pictures on all four points. [M]
 - A 2026 picture does not prove that a version is sold today.
 
 | Family | Metal | Bezel | Versions | Bracelets |
@@ -24,7 +24,11 @@ Marks: **[M]** the maker's, **[P]** press or a dealer, **[R]** read off a pictur
 | 279178 | yellow gold | fluted | 10 | President, Jubilee |
 
 - In steel and in steel with gold, odd codes wear the Jubilee and even ones the Oyster. In solid gold the first code of each pair wears the President, the second the Jubilee. Read off all 88 front pictures. [R]
-- Thirteen dials: with batons pink, silver, dark gray, champagne, chocolate and sundust; with Roman numerals the same six and white.
+- Thirteen dials: with batons pink, silver, dark gray, champagne, chocolate and sundust; with Roman numerals the same six and white. Rolex's pages now call the sundust dial "Rosé-colour"; the
+  name here is the one the Datejust 41 has for the same dial.
+- List prices rose more than once in the year to October 2026: the yellow gold watch on the President was $31,100 on a page saved in December 2025, $33,700 in April 2026 and $35,300 in October. So a
+  version whose own page is older than the last rise takes the price of a version that costs the same (same metal, bezel, bracelet and kind of dial), and says so. Batons and Roman numerals cost
+  the same in every group. [M]
 - Front pictures: `https://media.rolex.com/image/upload/q_auto:best/f_png/c_limit,w_3840/v1/a677b2c664f6/catalogue/2026/upright-c/m279174-0001`; dials without hands, square on: the same with
   `raw-dial-constant-size-with-shadow`; night pictures: `luminescence`.
 - Side views, from the retailer Hausmann: `https://hausmann-co.com/wp-content/uploads/rolex-bespoke-assets-2026/model_feature_assets_landscape/material_landscape/m279160-0013--060.webp` and the same for
