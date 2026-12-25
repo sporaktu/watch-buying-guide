@@ -12,14 +12,7 @@ import { lifted } from './finish.js';
 import { emblemOutline, drawWordmark } from './logo.js';
 
 const P = {
-  // NOT IN DIMS: the plate is narrower than dims.js has it (floorX 9.05, floorEdge 9.55, plateX 10). Three pictures agree: outside: its flat is 8.0 to 8.2
-  // either side of the middle, hardly wider than the 15.17 slot; end: the lugs' feet stand 8.1 out; open 1 and 2, fitted again with the edges
-  // of the plate and the 68 middles of the perlage: floor to 7.75, bevel to 8.1, side at 8.2.
-  floorX: 7.75, edgeX: 8.1, sideX: 8.2,
-  // NOT IN DIMS: the floor lies deeper than -0.12. side: the brushed bevel begins no higher than -0.39; open 1 and 2: their bevels are half as wide as
-  // a fall from -0.12 would make them (the fit gives -0.64).
-  floor: -0.4,
-  round: 0.14,           // NOT IN DIMS: open 1: the bright line along the plate's lower edge is 0.12 to 0.15 wide (underRound 0.35)
+  floorX: D.floorX, edgeX: D.floorEdge, sideX: D.plateX, floor: D.floorTop, round: D.underRound,
   footX: 8.1,            // [R] end: the lugs' feet at the tips
   stripY: 12.24, grooveIn: 12.35, grooveOut: 12.45, grooveDeep: 0.1,   // [R] open 2: a plain strip beyond the discs, then a fine groove along the wall's foot
   // the perlage [R]: 68 middles measured in open 1 and 2. 8 across by 8 along, on a square grid with a disc either side of the middle; radius 1.7 to 2.1.
@@ -35,7 +28,7 @@ const P = {
   slotTurn: 2.9, slotKnee: 2.3,
   tipDrop: 0.32,         // [R] front: the tips' outer corners are rounded off this much
   joint: 0.035,          // [R] side
-  leverX: 5.15, leverY: 15.05, leverR: 0.5,        // NOT IN DIMS: outside: the levers' middles; side: 1.0 across. At D.leverY (14.6) one would stand in the slot's wall
+  leverX: D.leverX, leverY: D.leverY, leverR: 0.5,    // [R] side: 1.0 across
 };
 
 const mm = (v) => v / BRUSH_TILE;

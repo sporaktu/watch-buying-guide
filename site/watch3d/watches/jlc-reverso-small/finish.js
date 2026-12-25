@@ -11,18 +11,18 @@ export const METALS = {
 };
 
 /**
- * The straps, read off the maker's flat pictures: the 30th to 70th percentile of each strap is its base, the 90th its creases and lit rims.
+ * The straps, read off the maker's flat pictures and corrected after each strap was laid beside its own.
  *   base, light   the scales; light where they catch the room     crease   the pale lines between them     thread, lining
  */
 export const LEATHERS = {
-  blue:    { name: 'blue alligator', kind: 'alligator', base: 0x112443, light: 0x324461, crease: 0x56688a, thread: 0x1d3356, lining: 0xd9c29c },
-  taupe:   { name: 'taupe alligator', kind: 'alligator', base: 0x614437, light: 0x826a5f, crease: 0xab9a92, thread: 0x6b5346, lining: 0xd9c29c },
-  red:     { name: 'vermilion red alligator', kind: 'alligator', base: 0x9c1309, light: 0xb21d20, crease: 0xd2575b, thread: 0x9a1a16, lining: 0xd9c29c },
-  carmine: { name: 'carmine red alligator', kind: 'alligator', base: 0x461016, light: 0x6e3540, crease: 0xad8f96, thread: 0x57182a, lining: 0xd9c29c },
-  green:   { name: 'green alligator', kind: 'alligator', base: 0x003410, light: 0x0e6039, crease: 0x6c8c7d, thread: 0x0a4a26, lining: 0xd9c29c },
-  black:   { name: 'black alligator', kind: 'alligator', base: 0x111010, light: 0x3b3939, crease: 0x757070, thread: 0x171515, lining: 0xd9c29c },
-  grey:    { name: 'grey alligator', kind: 'alligator', base: 0x564a49, light: 0x756a6a, crease: 0xa1999b, thread: 0x5f5453, lining: 0xd9c29c },
-  ostrich: { name: 'light brown ostrich', kind: 'ostrich', base: 0xbd6a34, light: 0xc67643, crease: 0x8a4a22, thread: 0x9a5426, lining: 0xd9c29c },
+  blue:    { name: 'blue alligator', kind: 'alligator', base: 0x0d1d3a, light: 0x25365a, crease: 0x56688a, thread: 0x1d3356, lining: 0xd9c29c },
+  taupe:   { name: 'taupe alligator', kind: 'alligator', base: 0x553a2c, light: 0x6b5143, crease: 0xab9a92, thread: 0x6b5346, lining: 0xd9c29c },
+  red:     { name: 'vermilion red alligator', kind: 'alligator', base: 0x850f07, light: 0x9a1718, crease: 0xbc4043, thread: 0x9a1a16, lining: 0xd9c29c },
+  carmine: { name: 'carmine red alligator', kind: 'alligator', base: 0x3e0d14, light: 0x55202b, crease: 0x9a4a60, thread: 0x57182a, lining: 0xd9c29c },
+  green:   { name: 'green alligator', kind: 'alligator', base: 0x002c0d, light: 0x0a4a2a, crease: 0x3f8f63, thread: 0x0a4a26, lining: 0xd9c29c },
+  black:   { name: 'black alligator', kind: 'alligator', base: 0x0c0b0c, light: 0x232222, crease: 0x757070, thread: 0x171515, lining: 0xd9c29c },
+  grey:    { name: 'grey alligator', kind: 'alligator', base: 0x4a3f3e, light: 0x62575a, crease: 0xa1999b, thread: 0x5f5453, lining: 0xd9c29c },
+  ostrich: { name: 'light brown ostrich', kind: 'ostrich', base: 0xa35228, light: 0xb96f3f, crease: 0x5e260e, thread: 0xdcb87e, lining: 0xd9c29c },
 };
 
 /** The dial's colours, alike on every version but for the emblem. */

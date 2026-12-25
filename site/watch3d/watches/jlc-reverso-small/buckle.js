@@ -76,7 +76,7 @@ export function buildBuckle({ F, S, look, report }) {
 
   // ------------------------------------------------------------------------------------------------------------ the pin buckle, all [E]
   const pin = () => {
-    const HALF = 7.25, WIDE = 8.5, FOOT = -0.95, BAR = [8.35, 10.75] /* NOT IN DIMS: clear of the hole in use, whose middle is at 7.55 (band.js has 7.6 to 10.6 [E]) */, REST = lie(BAR[0]) + 0.06, climb = (a) => ease((a + 0.6) / 8);
+    const HALF = 7.25, WIDE = 8.5, FOOT = -0.95, BAR = [o.frame0, o.frame1], REST = lie(BAR[0]) + 0.06, climb = (a) => ease((a + 0.6) / 8);
     const lo = (a) => mix(-0.85, REST, climb(a)), hi = (a) => mix(0.85, REST + 1.15, climb(a));
     const top = frame({ half: HALF, wide: WIDE, foot: FOOT, bar0: BAR[0], bar1: BAR[1], bow0: 0.25, bow1: 0.55, r0: 0.9, r1: 2.3, lo, hi, dome: 0.32, round: 0.4 });
     rod(into('buckle, inside'), -HALF - 0.2, HALF + 0.2, 0, 0, o.pivotR);                       // its spring bar

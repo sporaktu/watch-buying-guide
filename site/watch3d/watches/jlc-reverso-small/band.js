@@ -31,11 +31,11 @@ const STRAP = {
   tip: 13,                  // [R] strap flats: a pointed arch
   stitchIn: 1.35,           // [R] strap flats
   stitch: 2.9,              // [R] side picture: from hole to hole
-  stitchAt: 3.0, crossAt: 3.0,                // [E]
+  stitchAt: 3.0, crossAt: 5.4,                // [E]; [R] flat: the row of stitches across the short piece, from its folded end
   pivotR: 0.6, foldR: 1.25, // [E]
   slot: 0.8, slotBack: 1.3, // [E]
   gap: 0.08,
-  frame0: 7.6, frame1: 10.6,   // [E] the pin buckle's front bar begins and ends this far on from P (buckle.js)
+  frame0: 8.35, frame1: 10.75,   // [E] the pin buckle's front bar begins and ends this far on from P (buckle.js)
   holeR: 0.65, holeAt: 7.55,   // [R] hole; [E] from P to the hole in use
   loops: [11.6, 17.9], loopW: 5.5, loopT: 1.2,    // [R] strap flats: two loops 5.5 wide, close together; their places [E]
 };

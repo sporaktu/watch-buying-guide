@@ -19,18 +19,10 @@ const RT = 0.7, RB = 0.2, CALF = 0.55;   // [front] the rolled edge of the hide;
 const TURN = 2.0, TURN2 = 6.6, STEP = 0.14;      // [old] the hide comes about 3 mm back round the bar; at the buckle to just past the cross stitches [E]; it stands STEP off the lining
 const PAD = [0.75, 0.42];                // [front] the outside falls this much from its padded middle to its edges, at the lugs and at the end [E]
 const THREAD = 0.35, ROW_END = 8.4;       // [front] half a thread's width, 0.65 to 0.7 at its thickest; [E] the side rows of the short piece end under the first loop
-const CROSS = 5.4;                       // NOT IN DIMS: [flat] the row of stitches across the short piece, from its folded end (band.js crossAt: 3.0 [E])
 const APEX = 2.4;                        // [flat] the row of stitches meets this far from the tip
 const FOLD = 1.1;                        // [E] the fold round the buckle's bar, on the wrist's side: pared, so that it lies no deeper than the lining by more than 0.2
 const TILE = 12, SIDE = 10;              // mm to a tile of the lining; steps along one side of the square round a hole
 const HALF = 9.2;                        // half the height of a piece's row in the pictures, mm: the outside and its turned sides
-
-// NOT IN DIMS: shades corrected after the strap was laid beside the maker's flat pictures (finish.js has the rest)
-const SHADES = {
-  blue: { base: 0x0d1d3a, light: 0x25365a }, red: { base: 0x850f07, light: 0x9a1718, crease: 0xbc4043 }, carmine: { base: 0x3e0d14, light: 0x55202b, crease: 0x9a4a60 },
-  green: { base: 0x002c0d, light: 0x0a4a2a, crease: 0x3f8f63 }, black: { base: 0x0c0b0c, light: 0x232222 }, grey: { base: 0x4a3f3e, light: 0x62575a }, taupe: { base: 0x553a2c, light: 0x6b5143 },
-  ostrich: { base: 0xa35228, light: 0xb96f3f, crease: 0x5e260e, thread: 0xdcb87e },         // [flat] the ostrich strap is sewn with a cream thread
-};
 
 // The scales, read off the pictures. Each row across: [where the crease that ends it lies in the middle of the strap (mm from the bar), its
 // slope across, its width, then the lengthways splits of the scales before it as [x at the row's start, x at its end]]. x to the watch's
@@ -190,7 +182,7 @@ function drawAll({ PLAN, L, rows, holes, furrows, plain }) {
 
 // ------------------------------------------------------------------------------------------------------------------ the strap
 export async function buildStrap({ M, S, look, renderer, report }) {
-  const o = S.o, L = { ...look.leather, ...SHADES[look.band] }, ostrich = L.kind === 'ostrich', group = new THREE.Group(), own = []; group.name = 'strap';
+  const o = S.o, L = look.leather, ostrich = L.kind === 'ostrich', group = new THREE.Group(), own = []; group.name = 'strap';
   const lists = {}, into = (name) => (lists[name] ||= []);
 
   // ---- the two pieces: line, faces, outline
@@ -345,7 +337,7 @@ export async function buildStrap({ M, S, look, renderer, report }) {
     for (const d of range(0, total, Math.ceil(total / 0.2))) furrows.push([piece, ...point(d)]);
   };
   for (const side of [1, -1]) sew('short', range(o.stitchAt, S.uP - ROW_END, 60).map((s) => [s, side * (halfAt.short(s) - o.stitchIn)]), o.stitch);
-  { const s = S.uP - CROSS, h = halfAt.short(s) - 1.5; sew('short', range(-h, h, 12).map((x) => [s, x]), o.stitch); }
+  { const s = S.uP - o.crossAt, h = halfAt.short(s) - 1.5; sew('short', range(-h, h, 12).map((x) => [s, x]), o.stitch); }
   const row = outline('long').map((q) => inset(q, o.stitchIn)).filter((q) => q[0] > o.stitchAt && q[0] < o.long - APEX - 0.6);
   row.unshift([o.stitchAt, halfAt.long(o.stitchAt) - o.stitchIn]); row.push([o.long - APEX, 0]);
   sew('long', [...row, ...row.slice(0, -1).reverse().map(([s, x]) => [s, -x])], o.stitch);

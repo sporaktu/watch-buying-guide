@@ -78,12 +78,12 @@ export const D = {
 
   // --- the carriage (watch's axes)
   gapY: 0.05,            // [R] side: between the case's end faces and the carriage's end walls
-  floorTop: -0.12,       // [E] the perlaged floor under the case
+  floorTop: -0.4,        // [R] side: the brushed bevel begins no higher than -0.39; the turned pictures' bevels fit -0.64
   under: -1.6,           // [M] 7.4 over all: its flat outside against the wrist
-  floorX: 9.05, floorEdge: 9.55, floorEdgeZ: -0.95,   // [R] turned, side: the floor is flat to floorX, then a brushed bevel falls to floorEdge, 0.95 below
-  plateX: 10.0,          // [R] turned: the plate's outer side, polished, from floorEdgeZ down
+  floorX: 7.75, floorEdge: 8.1, floorEdgeZ: -0.95,    // [R] turned pictures (with 68 middles of the perlage), outside, end: flat to floorX, then a brushed bevel falls to floorEdge
+  plateX: 8.2,           // [R] outside: the plate's outer side, polished, from floorEdgeZ down
   plateY: 13.25, plateZ: 0.92,       // [R] side: the plate's ends run in under the lug blocks: a fine L-shaped joint, along y = 13.25 up to z = 0.92, and in to the end wall
-  underRound: 0.35,      // [E] the plate's long lower edges are rounded
+  underRound: 0.14,      // [R] turned: the plate's long lower edges are rounded
   // --- the lug blocks: one at each end, a sloping polished front with a slot for the strap
   wallY: 12.55,          // their end walls, sandblasted, with a step where the studs run
   lugTip: 17.89,         // [M] half of 35.78
@@ -96,7 +96,7 @@ export const D = {
   lugUnder: [[12.55, -1.6], [16.6, -1.6], [17.1, -1.45], [17.4, -1.1], [17.55, -0.7]],
   lugEnd: [[-0.7, 17.55], [0.0, 17.76], [0.85, 17.89]],   // y of the tips' end faces by z
   barY: 15.6, barZ: 0.9, barR: 0.65,   // [E] the strap's bar; the strap leaves 36 degrees down through it [R] side
-  leverY: 14.6, leverZ: -2.08,         // [R] side: a quick-release lever stands 0.48 proud of the underside
+  leverX: 5.15, leverY: 15.05, leverZ: -2.08,         // [R] outside, side: a quick-release lever stands 0.48 proud of the underside
 
   // --- dial [R] front, in the dial's plane, from the hands' middle. y up
   beadX: 6.83, beadY: 8.75, beadW: 0.2,             // the row of tiny raised squares along the dial's edge
@@ -119,9 +119,11 @@ export const lugHalf = (y) => curve(D.lugPlan, Math.abs(y));
 export const lugCrestZ = (y) => curve(D.lugCrest, Math.abs(y));
 export const lugFacetZ = (y) => curve(D.lugFacet, Math.abs(y));
 export const lugUnderZ = (y) => curve(D.lugUnder, Math.abs(y));
-/** The blocks' front at (x, y): the case's own arch and shoulder, narrowed with the block, falling with its crest and ending in the facet's edge. */
+/** The blocks' front at (x, y): beside the case it is the case's own arch, rolling round with its shoulder and on past the seam to the facet's edge, a
+ *  hair lower; further out the same line, narrowed with the block and falling with its crest. [R] the three-quarter pictures */
+const LUG_ARCH = [...D.section.slice(0, -1), [D.halfW, -0.59]], LUG_FALL = D.halfT + 0.59;
 export const lugFrontZ = (x, y) => {
-  const t = Math.min(1, Math.abs(x) / lugHalf(y)), arch = (D.halfT - sectionZ(t * 10.5)) / (D.halfT - sectionZ(10.5));
+  const arch = (D.halfT - curve(LUG_ARCH, Math.min(1, Math.abs(x) / lugHalf(y)) * D.halfW)) / LUG_FALL;
   return lugCrestZ(y) + (lugFacetZ(y) - lugCrestZ(y)) * arch;
 };
 
