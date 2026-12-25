@@ -34,6 +34,8 @@ export const about = {
   label: '3D model of a small round watch with loose diamonds that slide and spin between two sapphire crystals over the dial, on a steel bracelet or a strap. The caption below names the version. Drag to rotate, and the stones run to the lower side.',
   hint: 'Drag to rotate: the loose stones slide and spin.',
   caption: 'After the Chopard Happy Sport 33 mm, ref. 278608-3002.',
+  // the stage's own Back view cuts off the clasp and the buckle of a loop this small: a little further away, and looking at the loop's middle
+  views: { back: { dir: [0.6, 0.1, -0.79], dist: 184, target: [-5.5, -0.3, -12.2] } },
   options: { axes, models },
 };
 

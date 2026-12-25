@@ -44,7 +44,7 @@ metals' light. Builders made the case, crown, bezel and crystals; the bracelet a
 - **Dials** (`dial.js`, `dial-paint.js`, `dial-light.js`, `marks.js`): 120 curved ridges in relief, white and turquoise mother-of-pearl, applied Roman
   numerals and waisted batons, hands with their needle.
 - **Bracelet and clasp** (`band.js`, `bracelet-links.js`, `bracelet.js`, `clasp.js`): 22 links on 42 pins, three rows, slotted screws on the last four a
-  side, steel barrels in the gaps, a folding clasp that closes on a hairline between two half links.
+  side, steel hinge pieces in the gaps, a folding clasp that closes on a hairline between two half links.
 - **Straps** (`strap-path.js`, `strap.js`, `strap-skin.js`, `buckle.js`): three glossy alligators, two semi-matte or matte ones, a woven denim, each with its own
   scales or weave, lining, thread, two loops and a pin buckle.
 - **Case back** (`back.js`, `engrave.js`): the polished ring, six slotted screws in their seats, the engravings traced from Chopard's pictures.
@@ -131,3 +131,32 @@ No picture shows these, so they are judged by eye (`[E]` in the code):
 
 - The clasp and the buckle do not open. Pulling the crown is not modelled.
 - No complication on the Common complications page fits: the watch has a center seconds hand and no date.
+
+## Measures
+
+3,459 lines in 29 files. On its bracelet 588,263 triangles and 136 draw calls, on a strap 436,964 to 444,528 and 106 or 107. The movement has 52,876 triangles in 19 draw
+calls. The first picture shows after 1.6 to 1.9 s. The longest paint is the turquoise dial at 0.40 s; the straps take 0.18 to 0.27 s and the guilloché 0.16 s.
+
+## Checks run on the finished watch
+
+NVIDIA RTX 5090 through ANGLE, window 1440 x 900 at 2 device pixels, clock pinned at 10:08:30 unless said otherwise.
+
+| Check | Result |
+|---|---|
+| Strict six views (`tools/watch3d-shots.sh`), all ten versions; the display case; night; the phone version (`quality=light`) | exit 0, no warnings |
+| `checkDims()`, the bracelet's loop, the strap's path, the stones' motion (whole test in node) | no failures; a thickness broken on purpose fails the page |
+| Loose stones under a real pointer, three versions | slide 136 to 188 mm, spin 4 to 19 turns, deepest overlap 0.0002 mm, still after 6 s, 60 frames a second |
+| Ten versions switched three times round | geometries and textures come back to the same count; 0.4 to 1.4 s a change |
+| Wrist, feminine arm 125 and 150 mm, masculine 160, 193 and 215 mm, four versions (`tools/wrist-depth.mjs`) | back 0.25, strap at most 0.26, bracelet 0.08, clasp 0.00 mm into the skin; limit 0.29 |
+| In hand and Case back (`tools/held-depth.mjs`), four versions | pass |
+| Flat still and the page without WebGL | clean console, hands at 10:08:30 |
+| `tools/data.mjs --check`, `tools/embeds.mjs --check` | pass |
+| GMT-Master II, six views | exit 0, 736,705 triangles, 253 draw calls, as before |
+
+Close-up cameras (az, el, distance, x, y, z): dial 0,0,60,0,0,4; hub 15,20,34,0,0,4.5; stones 0,-12,32,0,-10.5,6.5; stoneside 35,-30,40,4,-10,6; numerals
+-10,14,36,0,9.5,3.5; bezeledge 62,10,42,13,4,5; glass 80,4,50,0,0,7; crown 72,16,36,17,0,1.5; lug 40,30,44,13,14,3; backring 150,14,46,0,9,-2; movement
+143,6,70,0,0,-1; balance 212,18,40,-2,4,-1.5; bandside 90,4,60,0,-26,-24; claspclose 180,-4,60,0,0,-48; claspside 90,0,46,8,0,-48; endlink 10,30,46,0,18,1.
+
+## Not checked
+
+- Firefox, Safari and a real phone. The wrist checks were run for four of the ten versions; the other six share their shapes.
