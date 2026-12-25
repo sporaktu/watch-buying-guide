@@ -35,6 +35,15 @@ export const about = {
   hint: 'Drag to rotate. Click the caseback to spin the rotor.',
   caption: 'After the Grand Seiko Evolution 9 White Birch.',
   options: { axes, models },
+  // The kit's own opening and back views cut the bracelet off at the picture's edge. These keep its directions and hold the
+  // whole watch, with a fortieth of the picture to spare (worked out from the model's own corners). The front view is the kit's.
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 172, target: [-2.3, 6, -10.9] },
+    side: { dir: [1, 0.06, 0.03], dist: 182, target: [0.1, -0.1, -22.4] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 189, target: [-4.8, -1.7, -11.9] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 170, target: [4.6, -0.5, -29.4] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 165, target: [1.2, -5.4, -19.2] },
+  },
 };
 
 // name, loader, the function the file exports, and what the part depends on. Loaders are spelled out so the browser resolves
