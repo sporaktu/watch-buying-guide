@@ -33,6 +33,7 @@ export const SIZES = {
   'gmt-master-ii-126720vtnr': { diameter: 40, thickness: 12, lugToLug: 48 },   // M P P
   'grand-seiko-snowflake': { diameter: 41, thickness: 12.5, lugToLug: 49 },   // M M M
   'gs-lake-suwa': { diameter: 40, thickness: 11.8, lugToLug: 47.9 },   // M M M
+  'gs-ushio': { diameter: 40.8, thickness: 12.9, lugToLug: 48.5 },   // M M M
   'gshock-gm2110d-navy': { diameter: 44.4, thickness: 11.8, lugToLug: 49.3 },   // M M M
   'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M

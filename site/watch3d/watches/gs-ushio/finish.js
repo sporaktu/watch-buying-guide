@@ -1,0 +1,114 @@
+// The Ushio diver's own finishes, beside the kit's (M): high-intensity titanium, polished and hairline-brushed; the hands'
+// and markers' rhodium; the ceramic, its white paint, the crystal's neighbors and the lume. index.js makes them once and
+// hands them to every part as F, so parts built apart match. A part that needs a map of its own clones a material here and
+// adds the map; it does not change the color or the roughness. What has a version's color is made by the part itself.
+//
+// NO PART USES M.polished, M.brushed OR M.satin: those are steel. This watch is titanium everywhere outside.
+// tiSatin and handTop carry a grain and need surface coordinates: uv = mm / BRUSH_TILE, u along the grain (kit/geo.js), or
+// the part comes out flat black. The mirrors need none, but they need true normals: a flat must be flat.
+//
+// How the titanium is told from steel: it is darker, a little warm (red over blue by 5 in 255), and its brushing is softer.
+// The approach (a pale room of its own for the mirrors, the lamps' tint taken out) is the grand-seiko-snowflake's.
+import * as THREE from '../../vendor/three.module.js';
+import { makeTitanium } from '../../kit/materials.js';
+import { BrushedMaterial } from '../../kit/brushed.js';
+
+export const COL = {
+  mirror: 0xb9b5ae,       // polished titanium
+  satin: 0xaeaaa3,        // hairline brushing: (217,216,208) in bright light, (170,168,160) in shade, on Monochrome's side-on picture
+  blast: 0x8f8b85,        // matt grounds of engravings
+  rhodium: 0xd3d4d4,      // frames of the hands and markers, applied GS
+  hand: 0xc3c4c3,         // the hands' brushed tops
+  white: 0xe9eae8,        // the paint in the bezel's cuts, the dial's print
+  lume: 0xe9ebe6,         // LumiBrite by day: a white, slightly green
+};
+/** LumiBrite in the dark, sampled off the maker's night picture: (160,237,176), the bezel's pip (172,253,206). */
+export const GLOW = '#a0edb0', GLOW_PIP = '#acfdce';
+
+/** The room the polished titanium mirrors in the ordinary light: a pale overcast sky, never dark over an area as large as a
+ *  flat sees, with a grey horizon and thin dark lines that draw an edge as it turns. Directions are the watch's. */
+function sky(renderer) {
+  const scene = new THREE.Scene(), ball = new THREE.SphereGeometry(60, 48, 32);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir;
+      float glow( vec3 d, vec3 at, float from, float to ) { return smoothstep( cos( to ), cos( from ), dot( d, normalize( at ) ) ); }
+      float line( float a, float at, float w ) { return 1.0 - smoothstep( 0.6 * w, 0.6 * w + 1.2 + 0.8 * w, abs( a - at ) ); }
+      void main() {
+        vec3 d = normalize( vDir );
+        float el = degrees( asin( clamp( d.z, -1.0, 1.0 ) ) ), az = degrees( atan( d.y, d.x ) );
+        float v = 0.5 + 0.28 * smoothstep( -0.2, 0.55, d.z ) + 0.2 * smoothstep( -0.7, 0.8, d.y ) + 0.26 * ( 1.0 - smoothstep( -0.8, -0.1, d.z ) );
+        v += 1.1 * glow( d, vec3( -0.5, 0.62, 0.62 ), 0.28, 0.62 );
+        v += 0.8 * glow( d, vec3( 0.8, 0.12, 0.55 ), 0.22, 0.5 );
+        v += 0.5 * glow( d, vec3( 0.05, -0.85, 0.5 ), 0.25, 0.6 );
+        v += 0.8 * glow( d, vec3( -0.3, 0.5, -0.8 ), 0.3, 0.7 );
+        v += 0.35 * glow( d, vec3( 0.6, -0.4, -0.7 ), 0.3, 0.7 );
+        v = mix( v, 0.32, 0.85 * line( el, 14.0, 1.4 ) );
+        float low = ( 1.0 - smoothstep( 2.0, 14.0, el ) ) * smoothstep( -46.0, -30.0, el );
+        v = mix( v, 0.18, 0.85 * line( az, 31.0, 3.0 ) * low );
+        v = mix( v, 0.18, 0.85 * line( az, -147.0, 4.0 ) * low );
+        v = mix( v, 0.15, 0.7 * line( az, 118.0, 1.4 ) * low );
+        v = mix( v, 0.15, 0.7 * line( az, -62.0, 1.4 ) * low );
+        gl_FragColor = vec4( vec3( v ), 1.0 );
+      }`,
+  });
+  scene.add(new THREE.Mesh(ball, mat));
+  const pmrem = new THREE.PMREMGenerator(renderer), room = pmrem.fromScene(scene, 0, 0.1, 200, { size: 512 });
+  pmrem.dispose(); ball.dispose(); mat.dispose();
+  return room;
+}
+
+/** Take most of the lamps' own tint off a metal and leave `tone`, the metal's. least: what a whole flat shows at the least in
+ *  the display case, whose room is nearly black between the lamps. A clone needs it again. */
+function toned(m, tone, key, least = 0) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
+        outgoingLight = mix( outgoingLight, light * vec3( ${tone.map((v) => v.toFixed(3)).join(', ')} ), 0.75 * metalnessFactor );
+        #ifdef USE_ENVMAP
+        ${least ? `{ float low = ${least.toFixed(3)} * ( 1.0 - step( 0.6, envMapIntensity ) ) * smoothstep( 0.08, 0.2, envMapIntensity ) * smoothstep( 0.001, 0.008, light );
+          outgoingLight *= pow( pow( light, 4.0 ) + pow( low, 4.0 ), 0.25 ) / light; }` : ''}
+        #endif
+      }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => `gs ushio ${key} ${least}`;
+  return m;
+}
+const TI = [1.025, 1.0, 0.95], RH = [1.0, 1.0, 1.0];
+
+/** Call once in build(). F.dispose() frees the room. */
+export function makeFinish(M, renderer) {
+  const F = {}, room = renderer ? sky(renderer) : null;      // none in node
+  F.room = room ? room.texture : null;
+  F.dispose = () => { if (room) room.dispose(); };
+  const own = (m, k = 1) => { if (room) { m.envMap = room.texture; m.envMapIntensity = k; } return m; };
+  const sparkle = (m, strength, kind = 'sharp') => { m.userData.sparkle = { room: kind, strength }; return m; };
+  /** For a part that must clone a toned material (clone() loses the tone): F.again(clone, 'ti' | 'satin' | 'rh' | 'hand'). */
+  F.again = (m, kind) => toned(m, kind === 'rh' || kind === 'hand' ? RH : TI, kind, { ti: 0.13, satin: 0, rh: 0.1, hand: 0 }[kind]);
+
+  // --- titanium: polished (facets, bezel edge, link flanks) and brushed (flank, lug tops, links, clasp, bezel ring)
+  const T = makeTitanium(M);
+  F.tiMirror = sparkle(F.again(own(new THREE.MeshPhysicalMaterial({ name: 'polished titanium', color: COL.mirror, metalness: 1, roughness: 0.045 })), 'ti'), 1.8);
+  F.tiMirrorAO = sparkle(F.again(own(F.tiMirror.clone()), 'ti'), 1.8); F.tiMirrorAO.vertexColors = true;
+  F.tiSatin = new BrushedMaterial().copy(T.satin); F.tiSatin.name = 'brushed titanium';
+  F.tiSatin.color.set(COL.satin); F.tiSatin.metalness = 1; F.tiSatin.roughness = 0.33; F.tiSatin.anisotropy = 0.5; F.tiSatin.normalScale.set(0.24, 0.24);
+  F.tiSatinAO = F.tiSatin.clone(); F.tiSatinAO.vertexColors = true;
+  for (const m of [F.tiSatin, F.tiSatinAO]) sparkle(F.again(own(m, 1.05), 'satin'), 1.1);
+  F.tiBlast = T.blasted; F.tiBlast.color.set(COL.blast);     // grounds of engravings, the crown's face
+  F.dark = new THREE.MeshStandardMaterial({ name: 'dark', color: 0x100f0e, metalness: 0.4, roughness: 0.7 });   // seams, holes, gaskets
+  // --- hands, markers, applied letters
+  F.rhodium = sparkle(F.again(own(new THREE.MeshPhysicalMaterial({ name: 'polished rhodium', color: COL.rhodium, metalness: 1, roughness: 0.05 }), 0.85), 'rh'), 1.8);
+  F.handTop = new BrushedMaterial().copy(T.satin); F.handTop.name = 'brushed rhodium';
+  F.handTop.color.set(COL.hand); F.handTop.metalness = 1; F.handTop.roughness = 0.3; F.handTop.normalScale.set(0.18, 0.18);
+  sparkle(F.again(own(F.handTop, 1), 'hand'), 1.3);
+  // --- paint and lume
+  F.white = new THREE.MeshPhysicalMaterial({ name: 'white paint', color: COL.white, metalness: 0, roughness: 0.5, specularIntensity: 0.5 });
+  F.lume = M.lume.clone(); F.lume.name = 'lume'; F.lume.color.set(COL.lume); F.lume.userData.lume = { color: GLOW, strength: 1 };
+  F.lumePip = F.lume.clone(); F.lumePip.name = 'lume of the pip'; F.lumePip.userData.lume = { color: GLOW_PIP, strength: 1 };
+  return F;
+}
+
+/** The ceramic of a version's bezel: gloss over a deep color. bezel.js makes one a version and frees it. */
+export const makeCeramic = (color) => new THREE.MeshPhysicalMaterial({ name: 'ceramic', color, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03, specularIntensity: 0.6 });

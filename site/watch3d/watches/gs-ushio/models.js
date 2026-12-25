@@ -1,0 +1,16 @@
+// The two versions Grand Seiko sells, both Spring Drive U.F.A. on the titanium bracelet at one price. Only colors differ: the
+// dial's paint, the flange round it, and the ceramic insert. The first is the watch the page is about.
+// [R] every color: medians of the maker's front picture of that reference, laid flat (research/watch3d/gs-ushio.md, "Colors").
+//   dial: [middle of the disc, its edge, a lit crest, a trough]     flange: the ring that carries the minute track
+//   insert: the ceramic in even light
+export const MODELS = [
+  { ref: 'SLGB023', dial: 'blue', paint: ['#1c2b4b', '#061225', '#3e537c', '#0f1c37'], flange: '#16213c', insert: 0x0d1930 },
+  { ref: 'SLGB025', dial: 'green', paint: ['#596965', '#192521', '#899c97', '#404f4c'], flange: '#233330', insert: 0x22352b },
+];
+// What the options panel offers (kit/options.js, kit/picker.js): the one choice there is.
+export const AXES = [{ id: 'dial', name: 'Dial and bezel', choices: [
+  { id: 'blue', name: 'Blue', swatch: '#1f3a72', phrase: 'blue dial and bezel' },
+  { id: 'green', name: 'Green', swatch: '#2d5a48', phrase: 'green dial and bezel' },
+] }];
+
+export const modelOf = (ref) => MODELS.find((m) => m.ref === ref) || MODELS[0];
