@@ -13,6 +13,7 @@ const EDGE = 0.13;             // the round of its front edge; the back one is h
 const BOW = 0.05;              // [E] how far the normal turns over a flat side to either edge, so that it is not one tone
 const RISE = 0.12;             // the front face climbs this much to the collar
 const LIP = 0.07;              // the steel shown round the stone
+const DEEP = 2.2;              // [R] WSTA0067-7, WSTA0105-4: seen end on, the flat stone is deep blue with a dark middle
 const TUBE = 0.8;              // [E] the tube behind it, as a share of its radius
 
 export default (size) => ({
@@ -51,7 +52,7 @@ export default (size) => ({
 
     // --- the stone [R]: its outline over the length, within 0.03
     const L = D.crownX3 - X2, line = [[D.stoneR, X2 - 0.1], ...steps(32, (k) => { const t = 1 - (1 - k) ** 2; return [k === 1 ? 0 : D.stoneR * (1 - t ** 1.3) ** 0.6, X2 + L * t]; })];
-    const stone = cabochon(model.stone || 'spinel', X2, D.crownZ, L, D.stoneR);
+    const stone = cabochon(model.stone || 'spinel', X2, D.crownZ, L, D.stoneR, DEEP);
     add(lay(lathe([line], { segs: 72 })), stone, 'crown stone');
     return { group, dispose() { stone.dispose(); } };
   },

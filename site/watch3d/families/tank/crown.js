@@ -19,7 +19,7 @@ const FOOT = 0.05;             // [E] air between the crown's back and the flank
 const TUBE = 1.3;              // [E] the tube it turns on, seen only in that gap
 
 /** The stones by model.stone: how much of red, green and blue each takes away per mm of the light's way through it. */
-const STONES = {
+export const STONES = {
   spinel: [2.8, 0.66, 0.3],      // the Must's blue synthetic spinel [R]: median of the maker's front pictures (3, 96, 151)
   sapphire: [2.6, 0.97, 0.54],   // [R] the gold Louis Cartier's: median (4, 62, 102)
   ruby: [0.35, 3.2, 2.2],        // [E] platinum's; not measured yet
@@ -29,16 +29,17 @@ const STONES = {
  * A clear coloured stone without a second render pass: each view ray is bent into the stone, thrown back by its seat and its skin, and let
  * out into the room; what it meets there is dimmed by the colour over the length of its way. So the middle, where the way is long, is
  * nearly black and the far edge gathers light. For this the stone counts as half an ellipsoid of the given length and radius.
+ * deep: how much more a way along the crown counts than one across it, for a flat stone that is as dark in the middle as a tall one.
  */
-export function cabochon(name, foot, z, length, radius) {
+export function cabochon(name, foot, z, length, radius, deep = 1) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.1, ior: 1.72, specularIntensity: 0.45 });
   m.onBeforeCompile = (s) => {
-    s.uniforms.stoneAt = { value: new THREE.Vector3(foot, 0, z) }; s.uniforms.stoneSize = { value: new THREE.Vector2(length, radius) }; s.uniforms.stoneTakes = { value: new THREE.Vector3(...STONES[name]) };
+    s.uniforms.stoneAt = { value: new THREE.Vector3(foot, 0, z) }; s.uniforms.stoneSize = { value: new THREE.Vector2(length, radius) }; s.uniforms.stoneDeep = { value: deep }; s.uniforms.stoneTakes = { value: new THREE.Vector3(...STONES[name]) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 stoneAt; varying vec3 vStone, vStoneEye, vStoneNormal; varying mat3 vStoneTurn;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vStone = position - stoneAt; vStoneNormal = normal; vStoneEye = ( inverse( modelMatrix ) * vec4( cameraPosition, 1.0 ) ).xyz - stoneAt;
         vStoneTurn = mat3( modelMatrix ); vStoneTurn /= length( vStoneTurn[ 0 ] );`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 stoneSize; uniform vec3 stoneTakes; varying vec3 vStone, vStoneEye, vStoneNormal; varying mat3 vStoneTurn;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 stoneSize; uniform float stoneDeep; uniform vec3 stoneTakes; varying vec3 vStone, vStoneEye, vStoneNormal; varying mat3 vStoneTurn;')
       .replace('#include <opaque_fragment>', `
       #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_PMREM )
       {
@@ -48,7 +49,7 @@ export function cabochon(name, foot, z, length, radius) {
         for ( int i = 0; i < 5; i ++ ) {
           float toSeat = d.x < 0.0 ? max( P.x, 0.0 ) / -d.x : 1e5;
           vec3 a = P * E, b = d * E; float A = dot( b, b ), B = dot( a, b ), toSkin = max( ( sqrt( max( B * B - A * ( dot( a, a ) - 1.0 ), 0.0 ) ) - B ) / A, 1e-3 );
-          float t = min( toSeat, toSkin ); P += d * t; way += t;
+          float t = min( toSeat, toSkin ); P += d * t; way += t * length( d * vec3( stoneDeep, 1.0, 1.0 ) );
           if ( toSeat < toSkin ) { d.x = -d.x; left *= 0.75; continue; }
           vec3 m = normalize( P * E * E ), go = refract( d, -m, 1.72 );
           float back = 1.0;

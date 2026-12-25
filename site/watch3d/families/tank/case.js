@@ -246,9 +246,9 @@ function buildInside(D, s) {
   s.flat(pts(o), ([x, y]) => [x, y, 0.02], [0, 0, -1]);
 }
 
-/** What the case's shadow is drawn with: its own shape, but no higher than `top`. At its full height it would lay 0.7 mm of shade on the dial. */
-export function lowShadow(top) {
-  const m = new THREE.MeshDepthMaterial(), z = top.toFixed(3);
+/** What the case's shadow is drawn with: its own shape, but no higher than `top` (less bend * y * y over a curved dial). At its full height it would lay 0.7 mm of shade on the dial. */
+export function lowShadow(top, bend = 0) {
+  const m = new THREE.MeshDepthMaterial(), z = top.toFixed(3) + (bend ? ` - ${bend.toFixed(5)} * transformed.y * transformed.y` : '');
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.z = min( transformed.z, ${z} );`); };
   m.customProgramCacheKey = () => `tank low shadow ${z}`;
   return m;

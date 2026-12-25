@@ -1,6 +1,7 @@
 // The Tank Française's case, curved from 12 to 6: two brancards whose brushed front falls in a gentle arc to a polished panel in the flank,
 // the recess of the crown cut into the +X one, the bars above and under the dial, the frame down to the dial; and the crystal, curved with it.
 // Axes: size.js. [M] maker, [R] read off a picture, [E] estimate. Built for the +X, +Y quarter and mirrored: skin() winds the faces.
+// The Américaine's case (case-americaine.js) uses the parts of the body and the crystal from here.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE as TILE } from '../../kit/geo.js';
 import { lifted } from './finish.js';
@@ -15,7 +16,7 @@ const LINE = 0.07;             // [R] WSTA0105-3: the thin polished round about 
 const EASE = 0.06;             // [E] the round of the inner edges
 const TAIL = 0.4;              // [E] WSTA0067-8, WSTA0105-4: the brushed end runs this far past the panel's lower corner
 const FLOOR = 0.1;             // [R] fronts: the recess is this much deeper than the crown's back (D.crownX0)
-const BOW = 0.07;              // [E] how far the panel's normal turns over its length, so that its light changes
+const BOW = 0.12;              // [E] how far the panel's normal turns over its length, so that its light changes
 const LOW = 0.06;              // [E] the bars lie this much under the brancards
 const GAP = 0.04;              // the hairline between a bar's end and the brancard
 const RIM = 0.08;              // [R] WSTA0105-3: the metal seen outside the crystal
@@ -68,7 +69,7 @@ function buildHalf(q, k, cut, bright, brushed) {
     const s = S[j], a = step(P, j), b = step(S, j), xe = end(j <= q.cut ? p[0] : 99); if (j) along += hypot(s[0] - S[j - 1][0], s[1] - S[j - 1][1]);
     return U.map((t) => {
       const x = lerp(x0, xe, t), u = q.u(x), [y, z] = q.at(p, s, x), ty = lerp(b[0], a[0], u * u), tz = lerp(b[1], a[1], u * u), f = 2 * u / (rimX - x0), wy = (p[0] - s[0]) * f, wz = (p[1] - s[1]) * f;
-      return { p: [x, k * y, z], n: unit([-(ty * wz - tz * wy), -k * tz, ty]), u: [along / TILE, (x + z) / TILE] };   // along x across: outward in the picture's plane, leaning to the flank
+      return { p: [x, k * y, z], n: unit([-(ty * wz - tz * wy), -k * tz, ty]), u: [along / TILE, t * 1.08 * (rimX - x0) / TILE] };   // along x across; the grain keeps to its own line from 12 to 6
     });
   }));
   // --- the inner edge
@@ -109,16 +110,16 @@ function buildInner(q, brushed) {
 }
 
 /** The bar between frame and band (k 1: at 12) with the case's wall under it: brushed over the short way, or polished and fuller. */
-function buildBar(q, s, k) {
-  const { D, front } = q, y0 = D.bezelY + 0.03, y1 = D.bodyY, full = D.barFinish === 'polished' ? 0.16 : 0.03, e0 = 0.07, e1 = 0.12, foot = D.backEdgeZ + 0.25, xe = D.innerX - GAP;
-  const top = (y) => { const t = (y - y0) / (y1 - y0); return front(y) - LOW - full * (2 * t - 1) ** 2; }, line = [[y0, top(y0) - 1]];
+export function buildBar({ D, front }, s, k, { full = D.barFinish === 'polished' ? 0.16 : 0.03, low = LOW, foot = D.backEdgeZ + 0.25, solid = false } = {}) {
+  const y0 = D.bezelY + 0.03, y1 = D.bodyY, e0 = 0.07, e1 = 0.12, xe = D.innerX - GAP;
+  const top = (y) => { const t = (y - y0) / (y1 - y0); return front(y) - low - full * (2 * t - 1) ** 2; }, line = [[y0, solid ? foot : top(y0) - 1]], yb = solid ? y0 - 0.1 : D.backY - 0.6;
   for (const t of steps(4, (t) => t * PI / 2)) line.push([y0 + e0 * (1 - cos(t)), top(y0 + e0) - e0 * (1 - sin(t))]);
   for (const y of steps(14, (t) => lerp(y0 + e0, y1 - e1, t)).slice(1)) line.push([y, top(y)]);
   for (const t of steps(5, (t) => t * PI / 2).slice(1)) line.push([y1 - e1 * (1 - sin(t)), top(y1 - e1) - e1 * (1 - cos(t))]);
   line.push([y1, foot + 0.08], [y1 - 0.08, foot]);
   const n = outward(line); n[0] = [-1, 0]; n[n.length - 1] = unit([1, -1]);
   let u = 0; s.grid(line.map((p, i) => { if (i) u += hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]); return [-xe, xe].map((x) => ({ p: [x, k * p[0], p[1]], n: [0, k * n[i][0], n[i][1]], u: [u / TILE, x / TILE] })); }));
-  s.quad([-xe, k * (y1 - 0.08), foot], [xe, k * (y1 - 0.08), foot], [xe, k * (D.backY - 0.6), foot], [-xe, k * (D.backY - 0.6), foot], [0, 0, -1]);
+  s.quad([-xe, k * (y1 - 0.08), foot], [xe, k * (y1 - 0.08), foot], [xe, k * yb, foot], [-xe, k * yb, foot], [0, 0, -1]);
   for (const g of [-1, 1]) s.flat([...line, [y0, foot]].map(([y, z]) => [k * y, z]), ([y, z]) => [g * xe, y, z], [g, 0, 0]);
 }
 
@@ -134,7 +135,7 @@ function stations() {
 }
 const ROUND = stations();
 /** A skin through such rectangles whose height goes with y: levels [{ hx, hy, r, z: (y) => , b }], b the normal's angle from outward (0) over up (90) to inward (180). */
-function wrap(s, levels, tile = TILE) {
+export function wrap(s, levels, tile = TILE) {
   let v = 0;
   s.grid(levels.map((l, i) => {
     const b = l.b * PI / 180; if (i) v += hypot(l.hx - levels[i - 1].hx, l.z(0) - levels[i - 1].z(0));
@@ -146,27 +147,61 @@ function wrap(s, levels, tile = TILE) {
 }
 
 /** What frame and crystal share: the crystal stands in a thin rim, on a ledge that is put where it seems to lie through the sapphire. */
-function seat(D) {
-  const front = curve(D.front), glass = curve(D.glass), box = (d, r) => ({ hx: D.bezelX - d, hy: D.bezelY - d, r }), corner = max(0.22, D.bezelR);
-  return { front, glass, box, corner, open: (d) => ({ hx: D.openX + d, hy: D.openY + d, r: D.openR + d }), ledge: (y) => glass(y) - D.glassT / INDEX - 0.02 };
+export function seat(D) {
+  const front = D.frameUnder ? ((f) => (y) => f(y) - D.frameUnder)(curve(D.front)) : curve(D.front), glass = curve(D.glass), box = (d, r) => ({ hx: D.bezelX - d, hy: D.bezelY - d, r }), corner = max(0.22, D.bezelR);
+  const bed = D.dialUnder ? (y) => glass(y) - D.dialUnder : () => D.dialTop;
+  return { front, glass, bed, box, corner, open: (d) => ({ hx: D.openX + d, hy: D.openY + d, r: D.openR + d }), ledge: (y) => glass(y) - D.glassT / INDEX - 0.02 };
 }
 
-function buildFrame(D, s) {
-  const { front, box, corner, open, ledge } = seat(D), e = 0.03, at = (d) => (y) => front(y) + d, L = [{ ...box(0, 0.15), z: at(-1), b: 0 }];
+export function buildFrame(D, s) {
+  const { front, bed, box, corner, open, ledge } = seat(D), e = 0.03, at = (d) => (y) => front(y) + d, L = [{ ...box(0, 0.15), z: at(-1), b: 0 }];
   for (const t of steps(3, (t) => t)) L.push({ ...box(e * (1 - cos(t * PI / 2)), 0.15), z: at(-0.02 - e * (1 - sin(t * PI / 2))), b: 90 * t });
   L.push({ ...box(RIM - 0.02, corner), z: at(-0.02), b: 90 }, { ...box(RIM, corner), z: at(-0.04), b: 150 }, { ...box(RIM, corner), z: ledge, b: 180 });
   wrap(s, L, GRAIN);
   const low = (d) => (y) => ledge(y) - d;
   wrap(s, [{ ...box(RIM, corner), z: ledge, b: 96 }, { ...open(LEDGE), z: low(0.05), b: 96 }], GRAIN);
-  wrap(s, [{ ...open(LEDGE), z: low(0.05), b: 118 }, ...[1, 2, 3].map((i) => ({ ...open(LEDGE - 0.05 * i), z: low(0.05 + 0.035 * i * i), b: 118 + 17 * i })), { ...open(0.02), z: () => D.dialTop + 0.06, b: 172 }, { ...open(0), z: () => D.dialTop, b: 176 }, { ...open(0), z: () => D.dialTop - 0.25, b: 180 }], GRAIN);
+  wrap(s, [{ ...open(LEDGE), z: low(0.05), b: 118 }, ...[1, 2, 3].map((i) => ({ ...open(LEDGE - 0.05 * i), z: low(0.05 + 0.035 * i * i), b: 118 + 17 * i })), { ...open(0.02), z: (y) => bed(y) + 0.06, b: 172 }, { ...open(0), z: bed, b: 176 }, { ...open(0), z: (y) => bed(y) - 0.25, b: 180 }], GRAIN);
+}
+
+/** A sheet over a rounded rectangle whose height goes with y, facing the front (n 1) or the back (-1). */
+export function sheet(s, { hx, hy, r }, z, n) {
+  const half = (y) => { const d = max(0, abs(y) - hy + r); return hx - r + sqrt(max(0, r * r - d * d)); };
+  s.grid(steps(40, (t) => -hy * cos(PI * t)).map((y) => { const lean = (z(y + 0.05) - z(y - 0.05)) / 0.1, m = unit([0, -lean * n, n]); return [-1, 0, 1].map((x) => ({ p: [x * half(y), y, z(y)], n: m })); }));
 }
 
 /** The dark inside: a tub under the dial, seen only through the hairlines. */
-function buildInside(D, s) {
-  const front = curve(D.front), hx = D.innerX + 0.1, hy = D.bodyY - 0.3, floor = D.dialTop - D.dialT - 0.05, top = min(front(hy) - 0.5, D.dialTop + 0.3), o = { hx, hy, r: 0.05 }, i = { hx: D.openX + 0.35, hy: D.openY + 0.35, r: D.openR + 0.35 }, z = (h) => () => h;
-  wrap(s, [{ ...o, z: z(0.25), b: 0 }, { ...o, z: z(top), b: 0 }]); wrap(s, [{ ...o, z: z(top), b: 90 }, { ...i, z: z(top), b: 90 }]); wrap(s, [{ ...i, z: z(top), b: 180 }, { ...i, z: z(floor), b: 180 }]);
-  s.flat(ROUND(i.hx, i.hy, i.r).map((p) => [p[0], p[1]]), ([x, y]) => [x, y, floor], [0, 0, 1]);
-  s.flat(ROUND(o.hx, o.hy, o.r).map((p) => [p[0], p[1]]), ([x, y]) => [x, y, 0.25], [0, 0, -1]);
+export function buildInside(D, s, under = () => 0.25) {
+  const { front, bed } = seat(D), hx = D.innerX + 0.1, hy = D.bodyY - 0.3, floor = (y) => bed(y) - D.dialT - 0.05, o = { hx, hy, r: 0.05 }, i = { hx: D.openX + 0.35, hy: D.openY + 0.35, r: D.openR + 0.35 };
+  const top = D.dialUnder ? (y) => bed(y) + 0.3 : () => min(front(hy) - 0.5, D.dialTop + 0.3);
+  wrap(s, [{ ...o, z: under, b: 0 }, { ...o, z: top, b: 0 }]); wrap(s, [{ ...o, z: top, b: 90 }, { ...i, z: top, b: 90 }]); wrap(s, [{ ...i, z: top, b: 180 }, { ...i, z: floor, b: 180 }]);
+  sheet(s, i, floor, 1); sheet(s, o, under, -1);
+}
+
+/** The frame's metal: fine soft grain. */
+export function grainOf(M, F, k = 0.6) {
+  const m = lifted(F.soft.clone(), 0.2, 0.18); m.roughness = 0.5; m.normalMap = grainMap(); m.normalMap.anisotropy = M.maxAniso || 1; m.normalScale = new THREE.Vector2(k, k);
+  return m;
+}
+
+/** The crystal, bent from 12 to 6. In an open case (D.window) it lies inside the frame, else it covers it. */
+export function crystalOf(M, D) {
+  const { front, glass, box, corner, open } = seat(D), group = new THREE.Group(), edge = skin(), pane = skin(), under = skin(), seal = skin(), c = D.window ? 0.03 : 0.08, G = RIM + 0.02; group.name = 'crystal';
+  const inn = (d) => (D.window ? open(-0.01 - d) : box(G + d, max(0.05, corner - d)));
+  wrap(edge, [{ ...inn(0), z: D.window ? (y) => glass(y) - 0.4 : (y) => front(y) - 0.06, b: 0 }, { ...inn(0), z: (y) => glass(y) - c, b: 0 }, ...[1, 2, 3, 4].map((k) => ({ ...inn(c * (1 - cos(k / 4 * PI / 2))), z: (y) => glass(y) - c + c * sin(k / 4 * PI / 2), b: 90 * k / 4 }))]);
+  sheet(pane, inn(c), glass, 1); sheet(under, D.window ? inn(0.02) : open(0), (y) => glass(y) - D.glassT, -1);
+  if (!D.window) wrap(seal, [{ ...box(RIM - 0.01, corner), z: (y) => front(y) - 0.07, b: 90 }, { ...inn(0.02), z: (y) => front(y) - 0.07, b: 90 }]);
+  const face = M.crystal.clone(), inner = M.crystalInner.clone(), rim = M.crystal.clone();
+  face.specularIntensity = 0.035; inner.specularIntensity = 0.008; rim.specularIntensity = 0.18;   // as on the Must
+  for (const [name, s, m, order] of [...(D.window ? [] : [['gasket', seal, M.gasket, 0]]), ['crystal edge', edge, rim, 18], ['crystal underside', under, inner, 19], ['crystal', pane, face, 20]]) {
+    const o = new THREE.Mesh(s.geo(), m); o.name = name; o.renderOrder = order; group.add(o);
+  }
+  return { group };
+}
+
+/** Puts the pieces of a case together: [name, faces, metal]; no shadow falls from higher than `top` over the dial. */
+export function assemble(group, pieces, shadow) {
+  for (const [name, s, m] of pieces) { const o = new THREE.Mesh(s.geo(), m); o.name = name; o.castShadow = o.receiveShadow = true; o.customDepthMaterial = shadow; group.add(o); }
+  return { group, dispose() { shadow.dispose(); } };
 }
 
 export default (size) => ({
@@ -180,29 +215,7 @@ export default (size) => ({
     bright.side = brushed.side = 1;
     for (const k of [1, -1]) buildBar(q, D.barFinish === 'polished' ? bright : brushed, k);
     buildFrame(D, grained); buildInside(D, dark);
-    const grain = lifted(F.soft.clone(), 0.2, 0.18);
-    grain.roughness = 0.5; grain.normalMap = grainMap(); grain.normalMap.anisotropy = M.maxAniso || 1; grain.normalScale = new THREE.Vector2(0.6, 0.6);
-    const shadow = lowShadow(D.dialTop + SHADE);
-    for (const [name, s, m] of [['brancards', brushed, F.brushed], ['flank panels', bright, F.polished], ['frame', grained, grain], ['case inside', dark, F.dark]]) {
-      const o = new THREE.Mesh(s.geo(), m); o.name = name; o.castShadow = o.receiveShadow = true; o.customDepthMaterial = shadow; group.add(o);
-    }
-    return { group, dispose() { shadow.dispose(); } };
+    return assemble(group, [['brancards', brushed, F.brushed], ['flank panels', bright, F.polished], ['frame', grained, grainOf(M, F)], ['case inside', dark, F.dark]], lowShadow(D.dialTop + SHADE));
   },
-
-  buildCrystal({ M, model }) {
-    const D = size.of(model), { front, glass, box, corner, open } = seat(D), group = new THREE.Group(), edge = skin(), pane = skin(), under = skin(), seal = skin(), c = 0.08, G = RIM + 0.02; group.name = 'crystal';
-    const inn = (d) => box(G + d, max(0.05, corner - d)), sheet = (s, { hx, hy, r }, z, n) => {
-      const half = (y) => { const d = max(0, abs(y) - hy + r); return hx - r + sqrt(max(0, r * r - d * d)); };
-      s.grid(steps(40, (t) => -hy * cos(PI * t)).map((y) => { const lean = (z(y + 0.05) - z(y - 0.05)) / 0.1, m = unit([0, -lean * n, n]); return [-1, 0, 1].map((x) => ({ p: [x * half(y), y, z(y)], n: m })); }));
-    };
-    wrap(edge, [{ ...inn(0), z: (y) => front(y) - 0.06, b: 0 }, { ...inn(0), z: (y) => glass(y) - c, b: 0 }, ...[1, 2, 3, 4].map((k) => ({ ...inn(c * (1 - cos(k / 4 * PI / 2))), z: (y) => glass(y) - c + c * sin(k / 4 * PI / 2), b: 90 * k / 4 }))]);
-    sheet(pane, inn(c), glass, 1); sheet(under, open(0), (y) => glass(y) - D.glassT, -1);
-    wrap(seal, [{ ...box(RIM - 0.01, corner), z: (y) => front(y) - 0.07, b: 90 }, { ...inn(0.02), z: (y) => front(y) - 0.07, b: 90 }]);
-    const face = M.crystal.clone(), inner = M.crystalInner.clone(), rim = M.crystal.clone();
-    face.specularIntensity = 0.035; inner.specularIntensity = 0.008; rim.specularIntensity = 0.18;   // as on the Must
-    for (const [name, s, m, order] of [['gasket', seal, M.gasket, 0], ['crystal edge', edge, rim, 18], ['crystal underside', under, inner, 19], ['crystal', pane, face, 20]]) {
-      const o = new THREE.Mesh(s.geo(), m); o.name = name; o.renderOrder = order; group.add(o);
-    }
-    return { group };
-  },
+  buildCrystal: ({ M, model }) => crystalOf(M, size.of(model)),
 });

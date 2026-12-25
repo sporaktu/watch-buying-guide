@@ -11,15 +11,15 @@ const AMERICAINE = {
   innerX: 4.87, cornerR: 2.1, bodyY: 11.0, bezelX: 4.82, bezelY: 9.1, bezelR: 0.15, openX: 4.5, openY: 8.75, openR: 0.25,
   // --- heights along the case [R] side: the front's polished round edge, the ridge where the brushed flank begins, where the polished rear bevel begins, the rear edge
   front: [[0, 6.25], [4, 6.06], [8, 5.2], [12, 3.58], [13.95, 2.5]],
-  ridge: [[0, 5.07], [4, 4.9], [8, 4.12], [12, 2.8], [13.95, 2.0]],
+  ridge: [[0, 4.85], [4, 4.66], [8, 3.81], [10, 3.07], [12, 2.5], [13.95, 2.05]],     // the line runs 1.4 behind the front and closes up to it in the last 3 mm
   rearTop: [[0, 0.8], [8, 0.75], [12, 0.45], [13.95, 0.15]],
   rear: [[0, 0], [8, -0.03], [12, -0.22], [13.95, -0.4]],
   glass: [[0, 6.38], [4, 6.2], [8, 5.32], [9, 4.98]], glassTop: 6.38, glassT: 0.8, dialUnder: 2.1,         // [R] the crystal shows as a thin line over the case in the side picture; [E] thickness; the dial lies this far under its front all along
   backZ: -0.14, plate: [[0, -0.14], [8, -0.25], [10.75, -0.42]], backX: 6.6, backY: 10.75, backR: 1.2, backScrews: [[5.55, 9.63]], backScrewR: 0.6,     // [M] 6.52 over all; [R] side; WSTA0116-5, flattened by its screws
   sideScrewY: 7.0, sideScrewZ: 2.6, sideScrewR: 0.65, endPinR: 0.45,         // [R] side: slotted; the ends of the band's bar are plain domes
   barY: 12.6, barZ: 1.1, barR: 0.6,
-  // --- crown [R] side, front: eight flat sides, a collar, a faceted stone
-  crownZ: 2.3, crownSides: 8, crownR: 2.07, crownX0: 7.7, crownX1: 8.9, crownX2: 9.5, crownX3: 10.4, collarR: 1.65, stoneR: 1.23,
+  // --- crown [R] side, front: eight flat sides, a ring and a collar, a faceted stone; crownR is half the width across the flats
+  crownZ: 2.3, crownSides: 8, crownR: 1.97, crownX0: 7.7, crownX1: 9.07, crownX2: 9.78, crownX3: 10.47, ringR: 1.68, collarR: 1.63, stoneR: 1.22,
   // --- dial [R] front: a track with arched ends (corners at trackCorner), numerals that lean towards the middle; dialTop is the plate's height at the middle, glassTop less dialUnder
   dialTop: 4.28, dialT: 0.4, trackX: 2.47, trackCorner: 4.75, trackY: 5.3, trackInX: 1.77, trackInCorner: 4.15, trackInY: 4.6, numX: 4.15, numY: 8.05,
   hourL: 2.9, minuteL: 3.95, hourW: 0.75, minuteW: 0.62, hubR: 0.85, pinR: 0.25, hourZ: 4.63, minuteZ: 4.93, handT: 0.18, pinTop: 5.3,

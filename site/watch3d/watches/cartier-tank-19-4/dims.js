@@ -11,15 +11,15 @@ const AMERICAINE = {
   innerX: 6.5, cornerR: 2.6, bodyY: 14.4, bezelX: 6.45, bezelY: 12.0, bezelR: 0.15, openX: 6.05, openY: 11.6, openR: 0.3,
   // --- heights along the case [R] side: the front's polished round edge, the ridge where the brushed flank begins, where the polished rear bevel begins, the rear edge
   front: [[0, 6.43], [4, 6.24], [8, 5.66], [12, 4.56], [16, 2.74], [17.7, 1.6]],
-  ridge: [[0, 5.18], [4, 5.0], [8, 4.6], [12, 3.55], [16, 2.16], [17.7, 1.2]],
+  ridge: [[0, 5.0], [4, 4.82], [8, 4.24], [12, 3.12], [14.6, 2.25], [16, 1.95], [17.7, 1.25]],     // the line runs 1.42 behind the front and closes up to it in the last 3 mm
   rearTop: [[0, 0.77], [8, 0.62], [12, 0.2], [16, -0.45], [17.7, -0.7]],
   rear: [[0, 0], [8, -0.24], [12, -0.48], [16, -0.86], [17.7, -1.05]],
   glass: [[0, 6.62], [4, 6.4], [8, 5.86], [12, 4.62]], glassTop: 6.62, glassT: 0.85, dialUnder: 2.25,      // [R] the crystal shows over the case in the side picture; [E] thickness; the dial lies this far under its front all along
   backZ: -0.14, plate: [[0, -0.14], [8, -0.4], [12, -0.72], [14.2, -0.88]], backX: 8.9, backY: 14.2, backR: 1.3, backScrews: [[7.4, 12.92]], backScrewR: 0.62,     // [M] 6.76 over all; [R] side; WGTA0356-4, flattened by its screws
   sideScrewY: 8.5, sideScrewZ: 2.64, sideScrewR: 0.68, endPinR: 0.45,        // [R] side: slotted; the ends of the band's bar are plain domes
   barY: 16.27, barZ: 0.55, barR: 0.65,
-  // --- crown [R] side, front: eight flat sides, a collar, a faceted stone
-  crownZ: 2.1, crownSides: 8, crownR: 2.39, crownX0: 9.8, crownX1: 11.1, crownX2: 11.8, crownX3: 12.8, collarR: 2.03, stoneR: 1.56,
+  // --- crown [R] side, front: eight flat sides, a ring and a collar, a faceted stone; crownR is half the width across the flats
+  crownZ: 2.1, crownSides: 8, crownR: 2.36, crownX0: 9.8, crownX1: 11.1, crownX2: 11.95, crownX3: 12.6, ringR: 2.19, collarR: 2.07, stoneR: 1.5,
   // --- dial [R] front: a track with arched ends (corners at trackCorner), numerals that lean towards the middle; dialTop is the plate's height at the middle, glassTop less dialUnder
   dialTop: 4.37, dialT: 0.4, trackX: 3.28, trackCorner: 6.4, trackY: 7.2, trackInX: 2.32, trackInCorner: 5.5, trackInY: 6.15, numX: 5.7, numY: 10.9,
   hourL: 3.55, minuteL: 5.0, hourW: 0.85, minuteW: 0.7, hubR: 0.93, pinR: 0.26, hourZ: 4.76, minuteZ: 5.06, handT: 0.18, pinTop: 5.45,
