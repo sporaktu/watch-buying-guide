@@ -148,11 +148,20 @@ export function centre(K, section, line, half, { g, r, deep, round = false, trim
 }
 
 /** The dark joint inside the links, from pin to pin and from x0 to x1: two round barrels on the pins and a web between them. */
-export function joint(K, len, x0, x1, { r = 0.95, web = 0.6, at = [0, 0], turn = 0 } = {}) {
+export function joint(K, len, x0, x1, { r = 0.95, web = 0.6, at = [0, 0], turn = 0, gap = null } = {}) {
   const a = Math.asin(web / r) / DEG, pts = [], arc = (cy, from, to) => { for (let i = 0; i <= 10; i++) { const t = (from + (to - from) * i / 10) * DEG; pts.push([cy + r * Math.cos(t), r * Math.sin(t)]); } };
   arc(len, -180 + a, 180 - a); arc(0, a, 360 - a);
   const c = Math.cos(turn), s = Math.sin(turn), poly = pts.map(([y, z]) => [at[0] + y * c - z * s, at[1] + y * s + z * c]);
   prism(K, DARK, poly, x0, x1);
+  // the hinge pieces: steel round each pin and along the web, dark only for `gap` in the middle, which is all a straight bracelet shows. Where a
+  // small wrist opens a joint wide, steel shows and not a black hole
+  if (gap !== null) for (const [cy, d] of [[0, 1], [len, -1]]) {
+    const R = r + 0.03, h = web + 0.04, b = Math.asin(h / R), e = len / 2 - gap, half = [];
+    for (let i = 0; i <= 14; i++) { const t = b + (2 * Math.PI - 2 * b) * i / 14; half.push([cy + d * R * Math.cos(t), R * Math.sin(t)]); }
+    for (const [y, z] of [[e - 0.12, -h], [e - 0.03, 0.04 - h], [e, 0.14 - h], [e, h - 0.14], [e - 0.03, h - 0.04], [e - 0.12, h]]) half.push([cy + d * y, z]);
+    const c1 = Math.cos(turn), s1 = Math.sin(turn);
+    prism(K, FLOOR, (d > 0 ? half : half.reverse()).map(([y, z]) => [at[0] + y * c1 - z * s1, at[1] + y * s1 + z * c1]), x0 + 0.02, x1 - 0.02);
+  }
 }
 /** The steel barrel that shows in the middle of a gap, with the dark of the joint on both sides of it. [R] front. */
 export function barrel(K, y, x0, x1, { r = 0.21, z = 0.62 } = {}) { prism(K, POLISHED, Array.from({ length: 14 }, (_, i) => { const t = i / 14 * 2 * Math.PI; return [y + r * Math.cos(t), z + r * Math.sin(t)]; }), x0, x1); }

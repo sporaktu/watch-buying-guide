@@ -48,7 +48,9 @@ metals' light. Builders made the case, crown, bezel and crystals; the bracelet a
 - **Straps** (`strap-path.js`, `strap.js`, `strap-skin.js`, `buckle.js`): three glossy alligators, two semi-matte or matte ones, a woven denim, each with its own
   scales or weave, lining, thread, two loops and a pin buckle.
 - **Case back** (`back.js`, `engrave.js`): the polished ring, six slotted screws in their seats, the engravings traced from Chopard's pictures.
-- **Movement** (`movement.js`, `movement-parts.js`, `movement-finish.js`): calibre 09.01-C as seen through the glass.
+- **Movement** (`movement.js`, `movement-parts.js`, `movement-finish.js`): calibre 09.01-C as seen through the glass, its outlines traced on Chopard's
+  picture: three striped bridges, the outer plates with their screws, pins and jewels, the gold balance with its spring, cock and regulator, and the
+  striped rotor on its toothed bearing with a sunburst hub. The lettering is raised.
 
 ## Wording on the watch
 
@@ -57,7 +59,7 @@ metals' light. Builders made the case, crown, bezel and crystals; the bracelet a
 | Dial | Chopard (script), AUTOMATIC, SWISS MADE |
 | Case back, all | » HAPPY SPORT «, Chopard (script) |
 | Case back, some | STAINLESS STEEL (278608-3010, -3012, -6013, -4001); 8608 (278608-3012, -6001, -6013, -4001); Au750 and two hallmarks (275378) |
-| Rotor and bridge | Chopard (script), CHOPARD, and what the rotor leaves of the jewel count |
+| Rotor and bridge | Chopard (script), CHOPARD, TWENTY-SEVEN, JEWELS. Chopard's pictures show only EVEN and LS beside the rotor; the rest is inferred from its 27 jewels |
 | Buckle | Chopard (script) |
 | Strap lining | 16/14, 070 and 105 (its width and lengths), Chopard (script) |
 
@@ -70,6 +72,7 @@ picture to draw as more than outlines. The clasp's inside is plain: no picture s
   bodies in the plane, 240 steps a second. Tested in a real page with a real pointer: each stone slid 138 to 180 mm and spun 3 to 16 turns while the watch was
   dragged about; the deepest overlap was 0.0002 mm; all lay still within six seconds. They cannot meet the hands: the lower sapphire lies between.
 - The hands follow the reader's clock. The seconds hand makes seven steps a second (25,200 an hour), as the balance does.
+- The balance beats at 3.5 Hz and the rotor swings when the view is turned, then settles. With the clock pinned both stand as in Chopard's picture.
 - There is no date and nothing on the watch can be pressed.
 
 ## Lume
@@ -88,6 +91,9 @@ None. Nothing on the watch glows, so the night view shows only its outline.
   the broad polished faces would go black there. On the wrist the wrist's own room is mirrored and nothing else.
 - **The wall round the dial and the settings** mirror a picture of the dial taken from above, not the dial itself.
 - **The dial, numerals and hands** send the color of Chopard's picture times how much light falls there (`dial-light.js`), so a lamp cannot wash them out.
+- **The movement's finishes** are worked out per pixel, with no painted picture, and lit mostly by lamps that go with the reader's eye, because
+  the page's own light is too even to bring out a stripe.
+- **The flat still** of the dial draws the hands over the stones; on the watch the stones pass over the hands.
 - **The bezel** casts no shadow. Its shadow drew a hard crescent on the dial, which no picture shows.
 - **Engravings** on the back and the buckle are laid 0.02 mm over the metal as gray shapes with a dark line round them, which is how they look. They are
   not cut into it.
@@ -108,7 +114,7 @@ No picture shows these, so they are judged by eye (`[E]` in the code):
   were drawn after a press picture.
 - The clasp's blades, catches and hinges, and the inside of its bow. The strap's thickness; the buckle's size, because two scales in Chopard's picture of it
   disagree by a fifth.
-- In the movement, every height and what the rotor hides.
+- In the movement, every height, the balance's swing, the gold wheel's teeth, and what lies under the rotor (it shows only when the rotor swings).
 
 ## Known faults
 
@@ -118,6 +124,7 @@ No picture shows these, so they are judged by eye (`[E]` in the code):
 - The hollow behind the crown is dark gray where Chopard's is nearly black.
 - The white mother-of-pearl is a little flatter than the maker's. The turquoise matches in color and character, not cloud for cloud.
 - The upper half of a strap is lighter and the lower half darker than in Chopard's pictures, because the page's light comes from above; the mean agrees.
+- The movement's grain has about two thirds of the contrast of Chopard's. When the rotor has swung far round, the plate it uncovers is plain.
 - Lugs and end links are 20 to 50 levels darker than Chopard's in the display case, which is a dark room.
 
 ## Not done

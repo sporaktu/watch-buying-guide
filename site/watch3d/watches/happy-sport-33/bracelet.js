@@ -28,14 +28,14 @@ function outerLink(screws) {
     pebble(K, poly, [0, BAND.linkA, 0.02], X0, X1, s, { lean: () => BAND.lean });
     if (screws) screw(K, s * X1, BAND.linkA, 0, s, screws[s > 0 ? 0 : 1]);
   }
-  joint(K, BAND.linkA, -X0 - 0.4, X0 + 0.4);
+  joint(K, BAND.linkA, -X0 - 0.4, X0 + 0.4, { gap: BAND.linkA / 2 - BAND.endCentre + 0.1 });
   for (const s of [1, -1]) barrel(K, BAND.linkA / 2, ...(s > 0 ? [0.14, HALF - 0.06] : [0.06 - HALF, -0.14]));
   return K;
 }
 function centreLink(sort, trim) {
   const K = new Skin(), poly = outline(BAND.linkB, BAND.endCentre);
   centre(K, () => poly, [0, BAND.linkB, 0.02], HALF, { ...sort, trim });
-  joint(K, BAND.linkB, -X1 + 0.3, X1 - 0.3);
+  joint(K, BAND.linkB, -X1 + 0.3, X1 - 0.3, { gap: BAND.linkB / 2 - BAND.endOuter + 0.1 });
   for (const s of [1, -1]) barrel(K, BAND.linkB / 2, ...(s > 0 ? [X0 + 0.08, X1 - 0.2] : [0.2 - X1, -X0 - 0.08]));
   return K;
 }
@@ -68,7 +68,7 @@ function endLink() {
   }
   const slit = (x, w = wall(x)) => [[w - AIR + 0.03, 0.4], [w + 0.3, 0.4], [w + 0.3, 4.4], [w - AIR + 0.03, 4.4]], xs = Array.from({ length: 27 }, (_, i) => ({ x: -7.8 + 0.6 * i, d: 0, a: 0 }));
   carry(K, { section: slit, cols: () => xs, line: null, side: DARK, matOf: () => DARK });                       // in the slit at the case's wall
-  joint(K, 1.9, -X1 + 0.5, X1 - 0.5, { r: 0.7, web: 0.5, at: [py, pz], turn: Math.atan2(1.5, -1.25) });
+  joint(K, 1.9, -X1 + 0.5, X1 - 0.5, { r: 0.7, web: 0.5, at: [py, pz], turn: Math.atan2(1.5, -1.25), gap: 0.12 });
   return K;
 }
 
