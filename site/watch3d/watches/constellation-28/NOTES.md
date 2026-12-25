@@ -90,6 +90,8 @@ Laid half over Omega's front at one scale, case, bezel, claws, numerals, dial, m
 - Six views of each size, by day and at night, strict: no warning. All 30 versions were looked at beside Omega's fronts, and in the display case.
 - Going through every version three times brings geometry and texture counts back to the same numbers.
 - Wrist: 125 to 200 mm on the feminine arm, 160 to 215 on the other, nothing deeper than 0.25 mm. In the hand and from the back: clear. Sleeves: 675 tried, none touches.
+- No polished face goes black in the six views, in the studio light or the display case. The only patches under 55 of 255 are the slots round the link pins and the ring round each pin, which are dark on the real watch.
+- At night nothing glows, stones and aventurine included; polished edges and hands catch the moonlight of the night view.
 - Phone levels light and lightest, the flat dial, and WebKit with an iPhone profile: clean.
 - Close-up cameras: dial 0,0,45,0,0,5; hands 35,12,34,0,0,5; star 0,-20,30,0,-5,5; numerals 0,20,32,0,12,5; claws 60,25,40,12,0,3; crown 80,18,40,15,0,2; links 70,40,50,4,20,-3; links from the side 90,3,42,0,20,-6; clasp 180,0,60,0,0,-36; the 29's movement 165,25,34,2,2,-3.
 - Not checked: a real phone, Firefox, the frame rate.
