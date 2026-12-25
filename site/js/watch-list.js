@@ -7,8 +7,9 @@
 //                            holds the entries and the value: scripts go on setting select.value (then call sync()) and get
 //                            its change event. Until this file has loaded, or if it cannot be had, the select works as it is.
 //
-// An entry (a row) is { value, brand, name, price, choices, note, more }: name without the brand, which its heading says;
-// price and choices as js/watch-prices.js words them; note for a lower-quality render; more for a line of anything else.
+// An entry (a row) is { value, brand, name, price, choices, cool, note, more }: name without the brand, which its heading says;
+// price and choices as js/watch-prices.js words them; cool, { word, why }, marks a cool movement (js/cool.js), and a list that has
+// any gets a button that leaves only those, each with its why; note for a lower-quality render; more for a line of anything else.
 // window.WBMRow (watches.js) makes one from a watch's id. Its look is .wl in style.css.
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -45,7 +46,10 @@ export function makeList(owner) {
   if (find) { find.type = 'search'; find.placeholder = 'Find a watch'; find.autocomplete = 'off'; find.setAttribute('aria-label', 'Find a watch'); }
   const any = owner.random ? button('wl-any', 'Random watch', make('span', '', 'Random')) : null;
   if (any) { any.insertAdjacentHTML('afterbegin', owner.random.mark); any.addEventListener('click', () => { shut(); owner.random.act(); }); }
-  const el = make('div', 'wl', make('div', 'wl-head', make('p', '', owner.title), count, close), ...(any ? [make('div', 'wl-top', ...(find ? [find] : []), any)] : find ? [find] : []), make('div', 'wl-body', list, none, rail, bubble));
+  let cools = false;   // only the cool movements; stays as the reader left it while the page is open
+  const howMany = make('span', 'wl-cools-n'), coolB = button('wl-cools', '', make('i', 'jewel'), make('span', ''), howMany);
+  coolB.addEventListener('click', () => { cools = !cools; build(); list.scrollTop = 0; });
+  const el = make('div', 'wl', make('div', 'wl-head', make('p', '', owner.title), count, close), ...(any ? [make('div', 'wl-top', ...(find ? [find] : []), any)] : find ? [find] : []), coolB, make('div', 'wl-body', list, none, rail, bubble));
   el.hidden = true;
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', owner.title);
   list.id = id; list.tabIndex = 0;
@@ -61,7 +65,14 @@ export function makeList(owner) {
   function build() {
     const at = owner.current ? owner.current() : '', was = active && active.row.value;
     items = []; groups = [];
-    for (const row of arrange(owner.rows())) {
+    const rows = owner.rows(), marked = rows.filter((r) => r.cool);
+    coolB.hidden = !marked.length || marked.length === rows.length; cools = cools && !coolB.hidden;
+    if (!coolB.hidden) {
+      const words = window.WBMCool.words;
+      coolB.children[1].textContent = words; howMany.textContent = cools ? 'Show all' : marked.length;
+      coolB.setAttribute('aria-pressed', String(cools)); coolB.setAttribute('aria-label', `${words} only, ${marked.length} watches`);
+    }
+    for (const row of arrange(cools ? marked : rows)) {
       let g = groups[groups.length - 1];
       if (!g || g.brand !== row.brand) {
         const head = make('p', 'wl-brand', row.brand); head.setAttribute('aria-hidden', 'true');
@@ -70,19 +81,21 @@ export function makeList(owner) {
         groups.push(g);
       }
       const words = make('span', 'wl-words', make('span', 'wl-name', row.name));
-      for (const [cls, text] of [['wl-price', row.price], ['wl-more', row.more], ['wl-note', row.note]]) if (text) words.append(make('span', cls, text));
+      if (row.cool) words.append(make('span', 'wl-line', ...(row.price ? [make('span', 'wl-price', row.price)] : []), make('span', 'wl-cool', make('i', 'jewel'), row.cool.word)), ...(cools ? [make('span', 'wl-why', row.cool.why)] : []));
+      for (const [cls, text] of [['wl-price', row.cool ? '' : row.price], ['wl-more', row.more], ['wl-note', row.note]]) if (text) words.append(make('span', cls, text));
       const o = make('div', 'wl-row', words);
       if (row.choices) o.append(make('span', 'wl-choices', row.choices));
       o.id = `${id}-${items.length}`;
       o.setAttribute('role', 'option'); o.setAttribute('aria-selected', String(row.value === at));
-      o.setAttribute('aria-label', [fullName(row), row.price, row.choices, row.more, row.note].filter(Boolean).join(', '));
-      const item = { row, el: o, text: plain(`${fullName(row)} ${row.more || ''} ${row.note || ''}`), short: plain(row.name) };
+      o.setAttribute('aria-label', [fullName(row), row.price, row.choices, row.cool && (cools ? `${row.cool.word}: ${row.cool.why}` : row.cool.word), row.more, row.note].filter(Boolean).join(', '));
+      const item = { row, el: o, text: plain(`${fullName(row)} ${row.more || ''} ${row.note || ''} ${row.cool ? row.cool.word : ''}`), short: plain(row.name) };
       items.push(item); g.items.push(item); g.el.append(o);
     }
     list.replaceChildren(...groups.map((g) => g.el));
     count.textContent = owner.count ? owner.count() : '';
     sift();
-    point(items.find((x) => x.row.value === was) || items.find((x) => x.row.value === at) || inSight()[0]);
+    const seen = inSight();
+    point(seen.find((x) => x.row.value === was) || seen.find((x) => x.row.value === at) || seen[0]);
   }
   /** Leaves the entries that have every word looked for, and the letters that have a brand among them. */
   function sift() {
@@ -90,6 +103,7 @@ export function makeList(owner) {
     for (const x of items) x.el.hidden = !words.every((w) => x.text.includes(w));
     for (const g of groups) g.el.hidden = g.items.every((x) => x.el.hidden);
     for (const b of letters) b.disabled = !groups.some((g) => !g.el.hidden && g.letter === b.textContent);
+    none.textContent = cools ? 'No cool movement by that name. Show all looks through every watch.' : 'No watch by that name';
     none.hidden = inSight().length > 0;
   }
   /** Makes an entry the one the keys act on. */
@@ -130,7 +144,7 @@ export function makeList(owner) {
   // A screen reader's press has no pointer.
   rail.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && !ev.detail) { jump(b.textContent); letGo(); list.focus({ preventScroll: true }); } });
   // A press on the rail or a brand's name leaves the focus where it is.
-  el.addEventListener('mousedown', (ev) => { if (!ev.target.closest('input,.wl-x,.wl-any')) ev.preventDefault(); });
+  el.addEventListener('mousedown', (ev) => { if (!ev.target.closest('input,.wl-x,.wl-any,.wl-cools')) ev.preventDefault(); });
 
   function choose(item) {
     if (!item) return;
@@ -153,7 +167,7 @@ export function makeList(owner) {
     ev.stopPropagation();   // the viewer's own keys (arrows, W, N, F) are not for here
     if (ev.key === 'Escape') { ev.preventDefault(); dismiss('escape'); return; }
     if (ev.key === 'Tab') { if (!ev.shiftKey && ev.target === list) { dismiss('away'); } return; }
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target === close || ev.target === any) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target === close || ev.target === any || ev.target === coolB) return;
     const all = inSight(), at = all.indexOf(active), page = Math.max(1, Math.floor(list.clientHeight / (active ? active.el.offsetHeight : 48)) - 1);
     const to = { ArrowDown: at + 1, ArrowUp: at - 1, PageDown: at + page, PageUp: at - page, ...(ev.target === find ? {} : { Home: 0, End: all.length - 1 }) }[ev.key];
     if (to !== undefined) { ev.preventDefault(); point(all[Math.max(0, Math.min(all.length - 1, to))]); reveal(active); return; }
