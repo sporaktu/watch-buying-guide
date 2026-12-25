@@ -1,0 +1,43 @@
+// Shared dimensions of the Constellation 29 mm (Co-Axial, calibre 8700), mm. Sources: research/watch3d/constellation-small.md.
+// [M] maker, [R] read off the maker's front picture of 131.20.29.20.02.002 (33.05 px a mm), [E] estimate: no side view of this size
+// was found, so how the maker's 12.00 divides into crystal, case and back is set from the 28's and from Monochrome's photographs.
+// Axes as in ../constellation-28/dims.js. No three.js here: node loads this file.
+import { sizeOf } from '../../families/constellation/size.js';
+
+export const D = {
+  clawX: 14.5,        // [M] 29 across, at the claws
+  endY: 15.6,         // [M] 31.20 from end to end
+  flankR: 14.35, flankY: 5.7, edgeIn: 0.6,         // [R] 8.9 half wide at the ends
+  coneR: 13.7, caseTop: 6.35, coneSlope: 0.55,     // [E] a deeper case than the 28's, its top at the same slope
+  endZ: 4.4, endRound: 0.3, facetSlope: 1.4, footZ: 1.9,        // [E]
+  bezelR: 14.02,      // [R]
+  bezelIn: 11.05, bezelLipZ: 7.75, bezelCrestR: 11.9, bezelCrestZ: 7.85,    // [R], heights [E]
+  bezelShoulderR: 13.76, bezelShoulderZ: 7.6, bezelEdgeZ: 7.28, bezelFootZ: 5.95,
+  clawY0: 1.5, clawY1: 4.1, clawUp: 0.06, clawFootZ: 1.35,      // [R], heights [E]
+  glassR: 10.95, glassEdgeZ: 7.4, glassThick: 0.7, glassTop: 8.75,          // [E]
+  rehautTopR: 10.8, rehautTopZ: 7.35,
+  dialR: 10.36, dialZ: 5.2,                        // [R], [E]
+  markerR0: 7.1, markerR1: 9.85, markerH: 0.32,    // [R]
+  gemR: 8.75, gemSeat: 0.6,                        // [R]
+  hourLen: 6.3, minuteLen: 9.35, secondsLen: 9.95, // [R]
+  hourZ: 5.78, minuteZ: 6.05, secondsZ: 6.32, capZ: 6.42,       // [E]
+  dateY: -8.0, dateR: 1.02, dateFrameR: 1.28, discZ: 4.85,      // [R] middle, opening and ring of the round date window
+  crownX0: 14.35, crownX1: 16.7, crownR: 2.35, crownZ: 2.9,     // [R], height [E]
+  backZ: -3.25,       // [M] 12.00 thick over all
+  backR: 12.75,       // [R]
+};
+// the maker gives 11.67 for two Sedna versions and 12.20 for the aventurine one; the case drawn is the 12.00 one (NOTES.md)
+export const size = sizeOf({
+  D, over: { across: 29, thick: 12.0, lugToLug: 31.2 },
+  // tables the part files look up (size.own)
+  band: {
+    BAND: {
+      pitch: 7.03, short: 4.65, endPiece: 4.9, plate: 11.15,     // [R] 386, 255, 269 and 612 px of the flat picture at 54.9 px a mm
+      depth: -31.1, pin0: [16.05, 2.2],                  // searched; [R], height [E]
+      widths: [17.5, 16.2, 14.95, 13.8, 13.2],           // [R]
+      bar: 'pill', slot: 0.73,                           // [R] steel bars at the sides, a gold or steel capsule in the middle...
+      pillLong: 0.723, pillWide: 1.56, pillSlot: 2.17,   // [R] ...so long as a share of the width; its width along the band, and the notch it lies in
+    },
+  },
+});
+export const checkDims = size.checkDims;

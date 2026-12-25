@@ -1,0 +1,84 @@
+// The metals of the Constellation. Each is one set with the same names, so a part asks for `satin` or `polished` and never for a colour:
+//
+//   polished    a mirror in this watch's own light room (rooms.js)
+//   polishedAO  the same for a part that carries grey vertex colours (kit/link.js's pieces): without them it draws black
+//   satin       brushed metal in the kit's studio, with its grain (needs uv in mm)
+//   satinAO     the same with grey vertex colours
+//   facet       cut faces too small for a true mirror: markers, hands, star, omega, date ring, gem holders
+//
+//   steel       the kit's own; white: white gold, a hair warmer; sedna: Omega's 18K rose alloy; yellow: 18K yellow gold
+//
+// Colours are read off the maker's front pictures [R]: Sedna runs from (222,165,141) on the brushed bezel's dark side over (244,194,168)
+// to (252,220,203) on the polished claws; yellow from (226,177,119) over (245,203,143) to (252,224,184).
+import * as THREE from '../../vendor/three.module.js';
+import { makeRooms } from './rooms.js';
+
+const TONE = {   // of: the metal's colour; floor: the light it keeps where it mirrors nothing (put out at night by the stage)
+  white: { of: 0xeeece8, pale: 0xf4f3f1, floor: 0x1c1c1c, gain: 1 },
+  sedna: { of: 0xeab394, pale: 0xf6cfb8, floor: 0x4a2414, gain: 1.12 },
+  yellow: { of: 0xecc27e, pale: 0xf8dda6, floor: 0x4a3008, gain: 1.12 },
+};
+const CASE_FLOOR = 0.09;   // [E] grey that polished metal keeps in the display case, which is dark between its lamps
+const EVEN = 0.5;          // [E] how much of the display case's soft lamps the wide polished faces return: at 1 they look white, at 0.3 dull
+const SATIN_FLOOR = 0.1;   // [R] light the satin keeps on its unlit side: in the maker's pictures the half towards 6 is the same light grey
+
+/** Polished metal in the watch's own room. In the display case it takes that room's soft lamps instead. floor: see CASE_FLOOR. */
+function mirror(from, rooms, { colour = null, gain = 1, floor = 0xffffff, rough = 0.09 } = {}) {
+  const m = from.clone();
+  m.roughness = rough;
+  if (colour) m.color.set(colour).multiplyScalar(gain);
+  if (rooms) m.envMap = rooms.map;
+  m.userData = { ...m.userData, sparkle: { room: 'soft', strength: EVEN } };
+  m.emissive.set(floor); m.emissiveIntensity = CASE_FLOOR;
+  // by day the room is light enough: the floor is for the display case, whose lamps are drawn eight times brighter and turned down to an eighth
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#ifdef USE_ENVMAP
+  totalEmissiveRadiance *= 1.0 - smoothstep( 0.3, 0.7, envMapIntensity );
+#endif
+#if defined( USE_COLOR )
+  totalEmissiveRadiance *= vColor.rgb;
+#endif`);
+  };
+  return m;
+}
+
+/** Brushed metal with a floor under its dark side; the floor carries the grain and the painted shade in the joints. */
+function brushed(from, { colour = null, gain = 1, floor = 0xffffff, level = SATIN_FLOOR } = {}) {
+  const m = from.clone();
+  if (colour) m.color.set(colour).multiplyScalar(gain);
+  m.emissive.set(floor); m.emissiveIntensity = level; m.emissiveMap = m.map;
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#if defined( USE_COLOR )
+  totalEmissiveRadiance *= vColor.rgb;
+#endif`);
+  };
+  return m;
+}
+
+function facet(from, hex, floor, level) {
+  const m = from.clone();
+  m.color.set(hex); m.roughness = 0.3;
+  m.emissive.set(floor); m.emissiveIntensity = level;
+  return m;
+}
+
+/** The sets { steel, white, sedna, yellow } and what frees them. */
+export function makeFinish(M, renderer) {
+  const rooms = renderer ? makeRooms(renderer) : null;
+  const set = (t) => {
+    const c = t ? { colour: t.of, gain: t.gain, floor: t.pale } : {};
+    const satin = t ? { ...c, floor: t.of } : {};
+    return {
+      polished: mirror(M.polished, rooms, c), polishedAO: mirror(M.polishedAO, rooms, c),
+      satin: brushed(M.satin, satin), satinAO: brushed(M.brushedAO, satin),
+      facet: t ? facet(M.polished, t.pale, t.floor, 1) : facet(M.polished, 0xf2f2f2, 0xffffff, 0.08),
+    };
+  };
+  const metals = { steel: set(null), white: set(TONE.white), sedna: set(TONE.sedna), yellow: set(TONE.yellow) };
+  return {
+    rooms, metals,
+    dispose() { for (const s of Object.values(metals)) for (const m of Object.values(s)) m.dispose(); if (rooms) rooms.dispose(); },
+  };
+}

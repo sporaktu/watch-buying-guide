@@ -53,6 +53,11 @@ window.WBMFamilies = [
     { watch: 'ranger-79950', name: '39 mm' },
     { watch: 'ranger-36-79930', name: '36 mm' },
   ] },
+  { id: 'constellation', name: 'Omega Constellation', sizes: [
+    { watch: 'constellation-28', name: '28 mm' },
+    { watch: 'constellation-29', name: '29 mm' },
+    { watch: 'constellation-25', name: '25 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -135,6 +140,9 @@ window.WBMWatches = [
   { face: 'Black cushion chronograph, teal ring', id: 'brew-metric', name: 'Brew Metric', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue varnish chronograph, two low sub-dials', id: 'patek-5172g', name: 'Patek Philippe 5172G', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
+  { face: 'Mother-of-pearl, claws and a star', id: 'constellation-28', name: 'Omega Constellation 28', builtBy: 'Claude Opus 5.6' },
+  { face: 'Frosted silver, gold claws, a star and a round date', id: 'constellation-29', name: 'Omega Constellation 29', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver sunray, rose gold batons and a star', id: 'constellation-25', name: 'Omega Constellation 25', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
