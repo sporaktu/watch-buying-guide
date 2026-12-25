@@ -44,14 +44,18 @@ html.comparing{overflow:hidden!important}
 .cmp-tile button[aria-pressed="true"]{background:var(--on);color:#111}
 .cmp-tile select,.cmp-row select{max-width:150px;text-overflow:ellipsis}
 .cmp-ring{position:absolute;left:50%;top:calc(50% + var(--top,0px)/2);transform:translate(-50%,-50%);border:1px dashed var(--soft);border-radius:50%;pointer-events:none}
-.cmp-wait{position:absolute;left:0;right:0;top:calc(50% + var(--top,0px)/2 - .6em);text-align:center;color:var(--soft);pointer-events:none}
+.cmp-tile .ld{--d:clamp(64px,calc(var(--ring,140px)*.72),190px);top:calc(50% + var(--top,0px)/2)}
+.cmp-tile .ld-small{--d:56px;top:auto}
+.cmp-stage{--ld-ink:var(--on)}
 /* As wide as so many millimetres of watch. */
 .cmp-mm{position:absolute;left:14px;bottom:10px;height:6px;border:1px solid var(--soft);border-top:0;color:var(--soft);font-size:12.5px;pointer-events:none}
 .cmp-mm span{position:absolute;left:0;bottom:7px;white-space:nowrap}
 .cmp-note{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:10px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);z-index:3}
 /* In the overlay one tile takes the pointer, and the panel has the names. */
 .cmp[data-mode="overlay"] .cmp-tile{box-shadow:none}
-.cmp[data-mode="overlay"] .cmp-tile .cmp-label,.cmp[data-mode="overlay"] .cmp-tile~.cmp-tile{display:none}
+.cmp[data-mode="overlay"] .cmp-tile .cmp-label,.cmp[data-mode="overlay"] .cmp-tile~.cmp-tile:not(:has(>.ld:not(.ld-still))){display:none}
+.cmp[data-mode="overlay"] .cmp-tile~.cmp-tile{pointer-events:none}
+.cmp[data-mode="overlay"] .cmp-tile~.cmp-tile>:not(.ld){display:none}
 
 .cmp-side{grid-column:2;grid-row:2;width:clamp(270px,26vw,330px);overflow:auto;border-left:1px solid var(--ink);overscroll-behavior:contain}
 .cmp-side .cmp-seg button{flex:1;padding:0 8px;font-size:14px;min-height:40px}
