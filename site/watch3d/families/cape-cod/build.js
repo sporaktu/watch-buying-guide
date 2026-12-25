@@ -43,11 +43,11 @@ export const UNITS = {
 export const capeCod = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,
   dress({ M, renderer }) {
-    const rooms = makeRooms(renderer), metals = makeMetals(M, rooms);
+    const rooms = makeRooms(renderer), metals = makeMetals(M, rooms, models);
     // metals: finish.js; face(model): its dial; leather(model): the strap's colours; path(model): the strap's way round the wrist
     return {
       metals, rooms, face: (m) => faceOf(m.dial), leather: leatherOf, path: (m) => size.band(m.tour),
-      keep: [rooms, metals], dispose() { metals.dispose(); rooms.dispose(); },
+      keep: [rooms, ...Object.values(metals.sets)], dispose() { metals.dispose(); rooms.dispose(); },
     };
   },
 });

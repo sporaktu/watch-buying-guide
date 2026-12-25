@@ -6,6 +6,8 @@
 //   satinAO   the same with vertex colours
 //   hand      hands and other small cut faces: softer, or a true mirror shows either a lamp or the dark
 //   dark      gaps and floors nobody lights
+import { makeTitanium } from '../../kit/materials.js';
+
 const CASE_FLOOR = 0.09;    // [E] as the kit's other all-polished watches: at 0.05 the sides read black in the display case
 
 /** Polished steel in the watch's own room. The display case is dark between its lamps, and a flat mirror that meets none drew black:
@@ -30,9 +32,40 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
   return m;
 }
 
-export function makeMetals(M, rooms) {
-  const polish = brightSteel(M.polished, rooms), polishAO = brightSteel(M.polishedAO, rooms);
-  const hand = brightSteel(M.polished, rooms, { rough: 0.2, floor: 0.14 });
-  const set = { polish, polishAO, hand, satin: M.satin, satinAO: M.brushedAO, brushed: M.brushed, brushedAO: M.brushedAO, dark: M.dark };
-  return { ...set, dispose() { for (const m of [polish, polishAO, hand]) m.dispose(); } };
+// The yellow gold's color, read off the lit rails of Hermès's own Mini in gold: #ebcc99 where it is light, #a4754c in its shade [R].
+const GOLD = 0xe3bd80;
+
+/** The metals of a size, for the versions in models: the names above in steel, and in .sets the same names for each metal that is sold.
+ *  of(model): the set of the case; trim(model): of the crown, and of what is gold on the steel and gold watch. */
+export function makeMetals(M, rooms, models = []) {
+  const has = (name) => models.some((m) => m.metal === name), made = [];
+  const keep = (m) => { made.push(m); return m; };
+  const bright = (from, given) => keep(brightSteel(from, rooms, given));
+  const steel = {
+    polish: bright(M.polished), polishAO: bright(M.polishedAO), hand: bright(M.polished, { rough: 0.2, floor: 0.14 }),
+    satin: M.satin, satinAO: M.brushedAO, brushed: M.brushed, brushedAO: M.brushedAO, dark: M.dark,
+  };
+  const sets = { steel };
+  if (has('gold') || has('two-tone')) {
+    // A clone leaves out how a material changes the shader, so each bright one is made anew from the kit's and then colored.
+    const gold = (m) => { m.color.set(GOLD); m.emissive.set(GOLD); return m; };
+    const satin = keep(M.satin.clone()), satinAO = keep(M.brushedAO.clone());
+    satin.color.set(GOLD); satinAO.color.set(GOLD);
+    sets.gold = {
+      polish: gold(bright(M.polished)), polishAO: gold(bright(M.polishedAO)), hand: gold(bright(M.polished, { rough: 0.2, floor: 0.14 })),
+      satin, satinAO, brushed: satin, brushedAO: satinAO, dark: M.dark,
+    };
+  }
+  if (has('titanium')) {
+    const ti = makeTitanium(M);
+    // Grade 5 on this watch: grayer and a little lighter than the kit's grade 2 [R]
+    for (const m of [ti.satin, ti.satinAO]) m.color.set(0xa9a8a6);
+    ti.blasted.color.set(0x8f8e8c);
+    made.push(ti.satin, ti.satinAO, ti.blasted, ti.tooth, ti.satin.map, ti.satin.normalMap);
+    const edge = bright(M.polished, { rough: 0.16 }); edge.color.set(0xb4b2ae);
+    sets.titanium = { polish: edge, polishAO: ti.satinAO, hand: steel.hand, satin: ti.satin, satinAO: ti.satinAO, brushed: ti.satin, brushedAO: ti.satinAO, blasted: ti.blasted, tooth: ti.tooth, dark: M.dark };
+  }
+  const of = (m) => (m && sets[m.metal]) || steel;
+  const trim = (m) => (m && m.metal === 'two-tone' ? sets.gold : of(m));
+  return { ...steel, sets, of, trim, dispose() { for (const m of made) m.dispose(); } };
 }
