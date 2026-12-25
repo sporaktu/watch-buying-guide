@@ -288,7 +288,7 @@ html[data-dock="name"] .r-title{right:calc(54% + var(--r-m));bottom:calc(var(--r
 html[data-dock="name"] .dial-wrap>.watch-opts{left:46%;max-height:42dvh;border-left-width:1px}
 }
 /* A low one: how to use the watch gives way, so that there is room for the watch over its name. */
-@media (min-width:600px) and (max-width:859.98px) and (min-height:440.02px) and (max-height:800px) and (scripting:enabled){.r-hint{display:none}.r-made,.r-cools,.r-figures{margin-top:12px}}
+@media (min-width:600px) and (max-width:859.98px) and (min-height:440.02px) and (max-height:800px) and (scripting:enabled){.r-title:has(.r-cools:not([hidden])) .r-hint{display:none}.r-made,.r-cools,.r-figures{margin-top:12px}}
 /* An upright phone. */
 @media (max-width:599.98px) and (min-height:440.02px) and (scripting:enabled){
 html[data-page="home"]{--r-m:16px;--r-top:calc(52px + var(--r-t));--r-low:calc(72px + var(--r-b))}
