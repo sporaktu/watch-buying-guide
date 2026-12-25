@@ -129,6 +129,7 @@ because its camera looks slightly down.
 |---|---|---|
 | Double tour (W040243WW00) | 677,530 | 62 |
 | Single tour (W040232WW00) | 496,666 | 62 |
+| Pink lacquer dial, double tour (W059608WW00) | 753,859 | 62 |
 | Steel bracelet (W403520WW00) | 759,454 | 34 |
 
 ## Checks run on the finished watch
@@ -136,8 +137,8 @@ because its camera looks slightly down.
 On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026, for all four sizes together.
 
 - Strict six views, exit 0 and no warnings: W408339WW00, W408330WW00, W040243WW00, W040232WW00, W403520WW00, W043640WW00, W043651WW00,
-  W044344WW00, W055453WW00, W408275WW00. In the display case: W040243WW00, W043640WW00, W044344WW00, W408307WW00, W060115WW00, W408276WW00.
-  At night: W040243WW00 and W408275WW00.
+  W044344WW00, W055453WW00, W408275WW00, W059608WW00, W056488WW00, W055461WW00. In the display case: W040243WW00, W043640WW00, W044344WW00,
+  W408307WW00, W060115WW00, W408276WW00, W059608WW00, W056488WW00. At night: W040243WW00, W408275WW00, W056488WW00.
 - Every one of the 48 versions was drawn from the front and at an angle and looked at, beside Hermès's own front picture where there is one.
 - All 48 versions built in Node: no warning, nothing broken, `checkDims()` empty in all four sizes; the checks were seen to fail when a figure
   was changed on purpose.
@@ -146,7 +147,7 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
   strap, bracelet, buckle or back lies 0.27 mm in the skin; the limit is 0.29.
 - In the hand (`tools/held-depth.mjs`), both views: passes for both tours, the bracelet, the folding clasps and the rubber; deepest 0.17 mm.
 - Sleeves (`tools/cloth-check.mjs`): 550 over the four sizes, none through a watch.
-- Phone mode (`quality=light`): six views of W040243WW00 and W408275WW00, exit 0 and no warnings. In WebKit with an iPhone 15 profile, a change
+- Phone mode (`quality=light`): six views of W040243WW00, W408275WW00, W059608WW00 and W056488WW00, exit 0 and no warnings. In WebKit with an iPhone 15 profile, a change
   of every choice in all four sizes (`tools/webkit-options-check.mjs`): passes.
 - The flat dial of each size, and the still without WebGL: no message in the console.
 - The GMT-Master II, for comparison: 736,705 triangles and 253 draw calls, as before this watch was built.
