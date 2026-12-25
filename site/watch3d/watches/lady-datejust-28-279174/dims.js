@@ -136,7 +136,9 @@ export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 10.85, lugTo
   finish: { GOLD: {
     yellow: { dark: [1.06, 0.85, 0.75], low: [1.85, 1.11, 0.61], high: [1.352, 1.262, 0.829], from: [0.0, 0.56, 0.59] },
     everose: { dark: [1.51, 0.72, 0.65], low: [2.02, 0.98, 0.68], high: [1.758, 1.501, 1.357], from: [0.0, 0.0, 0.0] },
-  } },
+  },
+  // [R] the coronet and the markers' frames, their brightest places: 254, 222, 165 and 252, 220, 205 on 279178-0003 and 279175-0008
+  APPLIED: { yellow: [1.62, 1.44, 0.83], everose: [2.34, 1.76, 1.47] } },
   crown: { SCALE: 0.8805, LONG: 1.07 },        // [R] F: the 36's crown drawn in to 5.23 across, but 2.68 long instead of 2.5
   back: { DRUM: 11.0, GUTTERS: 112, LID: true },          // [R] K: 110 to 113 by fitting even spacing to Rolex's picture from behind
   bezel: { DOMED: true, BOW: 0.095, CREST_R: 11.69, LIP_R: 11.56, BEVEL_Z: 7.46, LEDGE: 11.415, SLIT_R: 13.26, FOOT_Z: 5.43 },
