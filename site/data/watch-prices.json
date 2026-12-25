@@ -1012,5 +1012,22 @@
    {"for": "the yellow gold watch", "match": {"metal": "yellow"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "Two listings only: $37,875 at DavidSW and $39,500 at Jomashop."}, "used": {"low": 34720, "high": 36560, "basis": "asking", "count": 4, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.bobswatches.com/pre-owned-rolex-yacht-master-42-ref-226658-18k-yellow-gold-on-oysterflex.html", "date": "2026-12-22"}},
    {"for": "the white gold watch", "match": {"metal": "white"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $36,150 at Jomashop."}, "used": {"low": 28495, "high": 31950, "basis": "asking", "count": 9, "source": "Bob's Watches, SwissWatchExpo and The 1916 Company", "url": "https://www.bobswatches.com/used-rolex-yacht-master-42-ref-226659-black-dial.html", "date": "2026-12-22"}}
   ]
+ },
+ "cartier-tank-25-5": {
+  "versions": {
+   "WSTA0106": {"amount": 4400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0106.html", "date": "2026-12-24"},
+   "WSTA0136": {"amount": 3900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0136.html", "date": "2026-12-24"},
+   "WSTA0108": {"amount": 4100, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0108.html", "date": "2026-12-24"},
+   "WSTA0122": {"amount": 4400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-solarbeat%E2%84%A2-watch-CRWSTA0122.html", "date": "2026-12-24"},
+   "WSTA0138": {"amount": 3900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0138.html", "date": "2026-12-24"}
+  }
+ },
+ "cartier-tank-22": {
+  "versions": {
+   "WSTA0107": {"amount": 4100, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0107.html", "date": "2026-12-24"},
+   "WSTA0135": {"amount": 3750, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0135.html", "date": "2026-12-24"},
+   "WSTA0121": {"amount": 4100, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-solarbeat%E2%84%A2-watch-CRWSTA0121.html", "date": "2026-12-24"},
+   "WSTA0137": {"amount": 3750, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0137.html", "date": "2026-12-24"}
+  }
  }
 }
