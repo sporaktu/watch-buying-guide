@@ -18,7 +18,7 @@ const WALL = 5.4, LEDGE = 7.0;                                 // [E] the cover'
 const SCREWS = [[-14.05, 1.73], [6.95, 2.6]], SCREW = 0.95;     // [R] along the band and below the top; 21 apart, 1.9 across
 const BUTTON = { y0: -11.6, y1: -5.8, top: 0.55, low: 2.72, out: 0.95, gap: 0.22 };   // [R] 5.8 long, 2.2 high
 const PLAQUE = { y: -9.05, long: 5.9, wide: 8.4, r: 0.95, band: 0.55, high: 0.28, floor: 0.03, letters: 4.5 };   // [R] a rectangle, wider than long
-const BLADE = { mid: -1.5, R: 62.5, low: -1.5, high: 2.6, half: 5.1, rail: 3.8, pivot: 20.2, r: 1.2 };   // [R] height, line and pivot; [E] the split into a middle and two rails
+const BLADE = { mid: -1.5, R: 62.5, low: -1.5, high: 3.0, half: 5.1, rail: 3.8, pivot: 20.2, r: 1.2 };   // [R] height, line and pivot; [E] the split into a middle and two rails
 
 const crest = (y) => COVER.crest - (y - COVER.mid) ** 2 / (2 * COVER.R), lean = (y) => Math.atan((y - COVER.mid) / COVER.R);
 const under = (y) => BLADE.low - (y - BLADE.mid) ** 2 / (2 * BLADE.R);
@@ -86,7 +86,8 @@ function button(o, d, cut) {
   o.brushed.lay(b.top, put(0)); o.edge.lay(b.edge, put(0));
   // the wall of the cut-out, and its dark floor
   const ring = [...cut, cut[0]].map(([y, dd]) => inside(y, dd)), cy = ring.reduce((t, p) => t + p[0], 0) / ring.length, cz = ring.reduce((t, p) => t + p[1], 0) / ring.length;
-  o.brushed.net([0, 0.9].map(deep => ring.map(([y, z], i) => o.brushed.v(d * (x - deep), y, z, 0, cy - y, cz - z, i * 0.4 / BRUSH_TILE, deep / BRUSH_TILE, 0.3))));
+  let run = 0; const past = ring.map((p, i) => (run += i ? Math.hypot(p[0] - ring[i - 1][0], p[1] - ring[i - 1][1]) : 0));
+  o.brushed.net([0, 0.9].map(deep => ring.map(([y, z], i) => o.brushed.v(d * (x - deep), y, z, 0, cy - y, cz - z, past[i] / BRUSH_TILE, deep / BRUSH_TILE, 0.3))));
   const m = o.dark.v(d * (x - 0.9), cy, cz, d, 0, 0), r = ring.map(([y, z]) => o.dark.v(d * (x - 0.9), y, z, d, 0, 0)); for (let i = 1; i < r.length; i++) o.dark.tri(m, r[i - 1], r[i]);
 }
 /** The plaque: a raised polished frame, a matt floor, and the letters with their heads towards the free end. */
@@ -141,10 +142,12 @@ function ends(o) {
 
 function blades(o) {
   const { high, half, rail, pivot, r } = BLADE, zp = under(pivot) + r, tint = 0.72, g = { fine: true, grey: tint }, dim = { fine: true, grey: 0.4 };
-  const nose = span(-Math.PI / 2, Math.PI / 2, 10).map(a => [pivot + r * Math.cos(a), zp + r * Math.sin(a)]);
+  // the end at the pivot: square across, its two corners rounded
+  const lean = Math.atan((under(pivot + 0.1) - under(pivot - 0.1)) / 0.2), [c, s] = [Math.cos(lean), Math.sin(lean)], far = 1.08, up1 = 1.0;
+  const nose = [[far - 0.45, 0.45 - r, 0.45, -Math.PI / 2], [far - 0.6, up1 - 0.6, 0.6, 0]].flatMap(([u, w, k, a]) => span(a, a + Math.PI / 2, 5).map(b => { const [m, n] = [u + k * Math.cos(b), w + k * Math.sin(b)]; return [pivot + m * c - n * s, zp + m * s + n * c]; }));
   // a rail: along the wrist from the pivot, then up to the cross bar in the cover's free end
   const tip = -11.45, rails = [...span(tip, pivot, 20).slice(0, -1).map(y => [y, under(y)]), ...nose, ...span(pivot - 1.2, -9.4, 16).map(y => [y, under(y) + high]),
-    [-11.4, 2.5], [-13.4, 4.2], [-14.6, 3.3], [-13.0, 1.75], [-10.9, 0.95], [-10.15, 0.45], [-10.1, -0.1], [-10.35, -0.7], [-10.8, -1.25], [-11.25, -1.65]];
+    [-11.4, 2.75], [-13.4, 4.2], [-14.6, 3.3], [-13.0, 1.75], [-10.9, 0.95], [-10.15, 0.45], [-10.1, -0.1], [-10.35, -0.7], [-10.8, -1.25], [-11.25, -1.65]];
   bar(o, rails, rail, half, dim, { ...g, holes: [{ y: pivot, z: zp, r: 0.73 }] }, { grey: tint }); bar(o, rails, -half, -rail, { ...g, holes: [{ y: pivot, z: zp, r: 0.73 }] }, dim, { grey: tint });
   for (const d of [-1, 1]) { filled(o, d * half, d, pivot, zp, 0.73, { pin: true, deep: 0.3 }); }
   // the wide middle one, fixed to the end piece at 6 by its neck
@@ -154,7 +157,7 @@ function blades(o) {
   const wing = [...neck, ...span(-14.2, -11.6, 4).map(y => [y, under(y)]), [-11.75, under(-11.75) + 0.16], [-12.6, under(-12.6) + 0.42], [-13.5, -1.6], [-14.4, -1.05], [-15.2, -0.25], ...lift];
   bar(o, wing, rail - 0.08, half, null, g, { grey: tint }); bar(o, wing, -half, -rail + 0.08, g, null, { grey: tint });
   // no light comes through between the blades and the cover
-  const core = [...span(-15.0, 18.7, 14).map(y => [y, under(y) + 1.1]), [18.7, 0.2], [16.4, 1.0], ...span(15.4, -15.0, 12).map(y => inside(y, 1.3))], dark = { brushed: o.dark, edge: o.dark };
+  const core = [...span(-15.0, 17.0, 14).map(y => [y, under(y) + 1.1]), [16.2, 1.2], ...span(15.4, -15.0, 12).map(y => inside(y, 1.3))], dark = { brushed: o.dark, edge: o.dark };
   bar(dark, core, 0.2 - rail, rail - 0.2);
   // the cross bar the rails turn on, and the catch: a small post with a round head
   rod(o.edge, 0.95, -WALL, WALL, ...inside(...SCREWS[0]));

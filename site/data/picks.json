@@ -3149,6 +3149,87 @@
    "watch3d": "gs-lake-suwa"
   },
   {
+   "key": "grand-seiko-slgb009-white-birch",
+   "img": "grand-seiko-slgb009-white-birch",
+   "brand": "Grand Seiko",
+   "brandKey": "Grand Seiko",
+   "origin": "Japan",
+   "model": "Evolution 9 Spring Drive U.F.A., White Birch dial (SLGB009)",
+   "price": "$10,200",
+   "priceNote": " on steel bracelet",
+   "chips": ["Spring Drive","40mm","20 seconds a year"],
+   "why": "The dial is pressed to look like birch bark, and the blued seconds hand glides over it without a tick. Grand Seiko rates it to 20 seconds a year, which is better than most quartz watches manage.",
+   "reserveH": 72,
+   "buy": [
+    {
+     "name": "Grand Seiko website",
+     "url": "https://www.grand-seiko.com/us-en/collections/slgb009g",
+     "note": "$10,200"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "grand-seiko.com",
+    "url": "https://www.grand-seiko.com/us-en/collections/slgb009g"
+   },
+   "tags": ["long","light","easy","accurate"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Grand Seiko 9RB2",
+    "movementNote": "Spring Drive, self-winding, about ±20 seconds a year, power reserve indicator on the back",
+    "case": "40mm steel, 11.7mm thick, 47.2mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Box-shaped sapphire, display back",
+    "lug": "22mm",
+    "band": "Steel three-row bracelet",
+    "adjust": "Yes: 6mm in three 2mm steps, no tools"
+   },
+   "watch3d": "gs-birch"
+  },
+  {
+   "key": "grand-seiko-slgh031-white-birch",
+   "img": "grand-seiko-slgh031-white-birch",
+   "brand": "Grand Seiko",
+   "brandKey": "Grand Seiko",
+   "origin": "Japan",
+   "model": "Evolution 9 Hi-Beat 36000, White Birch dial (SLGH031)",
+   "price": "$10,200",
+   "priceNote": " on steel bracelet",
+   "chips": ["Hi-Beat 36,000 vph","40mm","80-hour power reserve"],
+   "why": "The all-mechanical White Birch, with deeper ridges in its bark dial than the Spring Drive one. Turn it over for the striped bridges and a balance that beats ten times a second.",
+   "reserveH": 80,
+   "buy": [
+    {
+     "name": "Grand Seiko website",
+     "url": "https://www.grand-seiko.com/us-en/collections/slgh031g",
+     "note": "$10,200"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "grand-seiko.com",
+    "url": "https://www.grand-seiko.com/us-en/collections/slgh031g"
+   },
+   "tags": ["long","light","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Grand Seiko 9SA5",
+    "movementNote": "Automatic, 36,000 vph, +5 to -3 seconds a day, twin barrels",
+    "case": "40mm steel, 11.7mm thick, 47mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Box-shaped sapphire, display back",
+    "lug": "22mm",
+    "band": "Steel three-row bracelet",
+    "adjust": "Yes: 6mm in three 2mm steps, no tools"
+   },
+   "watch3d": "gs-birch",
+   "watch3dRef": "SLGH031"
+  },
+  {
    "key": "oris-propilot-x-kermit",
    "img": "oris-propilot-x-kermit",
    "brand": "Oris",
@@ -4762,6 +4843,8 @@
   "glashutte-original-seaq-39-5-blue": "This is the diver for someone who wants German finishing on view through the back. It costs $500 more than the Omega Seamaster 007 Edition, rates to 200m instead of 300m, and runs 40 hours to the Omega's 55. You're paying for the dial and the movement.",
   "omega-seamaster-diver-300m-007": "Get this one if the usual glossy blue diver leaves you cold and you like matte brown and titanium. It's $3,900 more than the Aqua Terra 41, and it has no date. I think the clean dial is better for it.",
   "grand-seiko-slga021-lake-suwa": "Choose it over the Snowflake if you want a darker dial, a steel case and five days of reserve. It's $2,900 more. Grand Seiko's live pages for it are gone, so it may be out of production, and you might have to hunt for one.",
+  "grand-seiko-slgb009-white-birch": "Choose it over the Lake Suwa if you want a white dial, a clasp you can adjust on the wrist and far better accuracy. It's $400 more and runs for three days instead of five.",
+  "grand-seiko-slgh031-white-birch": "Choose it over the Spring Drive White Birch if you want a traditional balance and a bolder dial for the same $10,200. The Spring Drive one keeps much better time.",
   "oris-propilot-x-kermit": "You get Oris's five-day Calibre 400 in titanium with a joke that only comes out once a month. It costs $1,200 more than the Aquis Calibre 400, which is the more sensible buy. The catch is the clasp, which can't be fine-tuned, so size it carefully.",
   "formex-aria-ardesia-grey": "This is Formex going upmarket, at about four times the price of the Essence. What you get is a very thin case, a tungsten micro-rotor and a silicon hairspring. You give up water resistance, and for now you may have to wait or find a dealer with a first-batch piece.",
   "horage-supersede-date": "It's the Horage to buy if you travel, because the hour hand jumps on its own while the minutes keep running. It lists at CHF 2,300 more than the DecaFlux, which has the longer reserve. Check the promotion before you decide, since I didn't see an end date.",
@@ -5018,6 +5101,13 @@
   ],
   "grand-seiko-slga021-lake-suwa": [
    ["reserve","The indicator is on the movement side, so take the watch off to check how much is left."],
+   ["date","The date is at 3 o'clock."]
+  ],
+  "grand-seiko-slgb009-white-birch": [
+   ["reserve","The indicator is on the movement side, so take the watch off to check how much is left."],
+   ["date","The date is at 3 o'clock."]
+  ],
+  "grand-seiko-slgh031-white-birch": [
    ["date","The date is at 3 o'clock."]
   ],
   "oris-propilot-x-kermit": [

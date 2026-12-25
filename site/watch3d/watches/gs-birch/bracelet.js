@@ -73,8 +73,8 @@ export class Skin {
 }
 /** One Skin a finish: brushed, edge (polished), dark (no light), head (the flat faces of screws and pins). */
 export const bins = () => ({ brushed: new Skin(), edge: new Skin(), dark: new Skin(), head: new Skin() });
-export const box = (o, x0, x1, y0, y1, z0, z1) => o.add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
-export const rod = (o, r, x0, x1, y = 0, z = 0, segs = 24) => o.add(new THREE.CylinderGeometry(r, r, x1 - x0, segs).rotateZ(q).translate((x0 + x1) / 2, y, z));
+export const box = (o, x0, x1, y0, y1, z0, z1, grey = 1) => o.add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), grey);
+export const rod = (o, r, x0, x1, y = 0, z = 0, segs = 24, grey = 1) => o.add(new THREE.CylinderGeometry(r, r, x1 - x0, segs).rotateZ(q).translate((x0 + x1) / 2, y, z), grey);
 export function mesh(list, mat, name, shade = true) {
   const m = new THREE.Mesh(merge(list), mat);
   m.name = name; m.castShadow = true; m.receiveShadow = shade;
@@ -104,12 +104,12 @@ export function sheet(o, runsAt, xs, { grey = 1, at = 0, n = null } = {}) {
   const X = (j, p) => (typeof xs[j] === 'function' ? xs[j](p) : xs[j]);
   const cols = xs.map((_, j) => runsAt(typeof xs[j] === 'number' ? xs[j] : 0));
   cols[0].forEach((run, r) => {
-    const L = [0]; for (let i = 1; i < run.length; i++) L.push(L[i - 1] + Math.hypot(run[i].y - run[i - 1].y, run[i].z - run[i - 1].z));
-    // the hair's place runs on along the band: it is counted from the point nearest the middle of the top
-    const top = run.reduce((b, p, i) => (p.n[1] > 0.9 && (b < 0 || Math.abs(p.y - P / 2) < Math.abs(run[b].y - P / 2)) ? i : b), -1), ref = Math.max(0, top);
+    // the hair's place runs on along the band: it is counted from the point marked `from`, or the one nearest the middle of the top
+    const set = run.findIndex(p => p.from), top = set >= 0 ? set : run.reduce((b, p, i) => (p.n[1] > 0.9 && (b < 0 || Math.abs(p.y - P / 2) < Math.abs(run[b].y - P / 2)) ? i : b), -1), ref = Math.max(0, top);
+    const far = cols.map((c) => { const q = c[r], L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i].y - q[i - 1].y, q[i].z - q[i - 1].z)); return L.map(l => q[ref].y - (l - L[ref])); });
     o.net(run.map((_, i) => xs.map((_, j) => {
       const p = cols[j][r][i], x = X(j, p), nx = (n ? n[j] : 0) + (p.nx || 0), k = Math.sqrt(Math.max(0, 1 - nx * nx));
-      return o.v(x, p.y, p.z, nx, p.n[0] * k, p.n[1] * k, (at + run[ref].y - (L[i] - L[ref])) / BRUSH_TILE, x / BRUSH_TILE, (p.g ?? 1) * grey);
+      return o.v(x, p.y, p.z, nx, p.n[0] * k, p.n[1] * k, (at + far[j][i]) / BRUSH_TILE, x / BRUSH_TILE, (p.g ?? 1) * grey);
     })));
   });
 }
@@ -138,8 +138,9 @@ export function filled(out, x, dir, y, z, r, { slot = null, pin = false, deep = 
   const ring = (R, d) => Array.from({ length: segs + 1 }, (_, i) => { const a = 2 * Math.PI * i / segs; return [(d ? x : face(y + R * Math.cos(a))) - dir * d, y + R * Math.cos(a), z + R * Math.sin(a), Math.cos(a), Math.sin(a)]; });
   const wall = (o, R0, d0, R1, d1, nx, nr, g) => o.net([[R0, d0], [R1, d1]].map(([R, d]) => ring(R, d).map((p, i) => o.v(p[0], p[1], p[2], nx, nr * p[3], nr * p[4], i * r * 0.26 / BRUSH_TILE, d / BRUSH_TILE, g))));
   const disc = (o, R, d) => { const c = o.v(x - dir * d, y, z, dir, 0, 0, 0, 0), l = ring(R, d).map(p => o.v(p[0], p[1], p[2], dir, 0, 0, (p[1] - y) / BRUSH_TILE, (p[2] - z) / BRUSH_TILE)); for (let i = 0; i < segs; i++) o.tri(c, l[i], l[i + 1]); };
-  wall(out.brushed, r, 0, r, deep, 0, -1, 0.35);
-  if (slot === null && !pin) { disc(out.dark, r, deep); return; }
+  const bare = slot === null && !pin;
+  wall(out.brushed, r, 0, r, deep, 0, -1, bare ? 0.12 : 0.35);
+  if (bare) { disc(out.dark, r, deep); return; }
   const R = slot === null ? r * 0.8 : r - 0.07, d = slot === null ? 0.22 : 0.24;
   disc(out.dark, r, deep);
   disc(out.head, R - 0.05, d); wall(out.edge, R - 0.05, d, R, d + 0.05, dir, 1, 1); wall(out.edge, R, d + 0.05, R, deep, 0, 1, 1);
@@ -267,9 +268,9 @@ function link(out, c, s, end) {
   // no light through the hairline between the rows
   const seam = [2.2, 2.9, 5.0, 5.7], strip = [...seam.map((y, i) => [y, i % 3 ? c.under(y)[0] + 0.3 : -0.2]), ...seam.slice().reverse().map(y => [y, c.top(y)[0] - 0.35])].map(([y, z]) => new THREE.Vector2(z, y));
   for (const d of [-1, 1]) out.dark.add(slab(strip, d * (cx + 0.04), 0.3));
-  box(out.dark, -X, X, NOSE + GAP + 0.3, P - NOSE - GAP - 0.3, -0.8, 0.8);
-  box(out.dark, -cx - 0.4, cx + 0.4, NOSE - 0.55, NOSE + GAP + 0.6, -0.45, 0.45);
-  for (const d of [-1, 1]) { const l = [d * (cx - 0.4), d * X].sort((m, n) => m - n); box(out.dark, l[0], l[1], P - NOSE - GAP - 0.6, P - NOSE + 0.55, -0.45, 0.45); }
+  box(out.brushed, -X, X, NOSE + GAP + 0.3, P - NOSE - GAP - 0.3, -0.8, 0.8, DEEP);
+  box(out.brushed, -cx - 0.4, cx + 0.4, NOSE - 0.55, NOSE + GAP + 0.6, -0.45, 0.45, DEEP);
+  for (const d of [-1, 1]) { const l = [d * (cx - 0.4), d * X].sort((m, n) => m - n); box(out.brushed, l[0], l[1], P - NOSE - GAP - 0.6, P - NOSE + 0.55, -0.45, 0.45, DEEP); }
 }
 
 // ---- the end link, at 12 o'clock in the watch's own axes ------------------------------------------------------------------
@@ -286,12 +287,13 @@ const plateZ = (y) => lugUnder(y) + 0.35;        // [E] its plain underside, a l
 const NOTCH = 9.2, OUT = 10.88;                  // [R] from NOTCH out the underside is cut away about the spring bar
 const LINE = { w: 0.16, d: 0.12 };                // [R] the two lines are open grooves here
 
+const CEIL = 5.36;                                // [R] the case's own wall comes down to 5.45 there: the end link stays under it
 const back = (R, x) => Math.sqrt(R * R - x * x);
 const tilt = (pts, sign) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.y - a.y, b.z - a.z) || 1; return { ...p, n: [sign * (b.z - a.z) / l, -sign * (b.y - a.y) / l] }; });
 /** Points of one of those lines with the normals of its outer side. */
 const over = (f, y0, y1, n) => Array.from({ length: n + 1 }, (_, i) => { const y = y0 + (y1 - y0) * i / n, m = (f(y + 0.05) - f(y - 0.05)) / 0.1, l = Math.hypot(1, m); return { y, z: f(y), n: [-m / l, 1 / l] }; });
 const along = (f, y0, y1, n) => Array.from({ length: n + 1 }, (_, i) => { const y = y0 + (y1 - y0) * i / n; return { y, z: f(y) }; });
-const shade = (pts, x) => pts.map(p => ({ ...p, g: 0.45 + 0.55 * Math.min(1, Math.max(0, (Math.hypot(x, p.y) - 18.75) / 0.9)) }));   // under the bezel
+const shade = (pts, x) => pts.map(p => ({ ...p, z: Math.min(p.z, CEIL), g: 0.45 + 0.55 * Math.min(1, Math.max(0, (Math.hypot(x, p.y) - 18.75) / 0.9)) }));   // under the bezel
 const flat = (a, b, n, g = 1) => [{ ...a, n, g }, { ...b, n, g }];
 /** The hidden back of both parts: the wall against the case, a shelf, and the wall that clears the back's ring. */
 function rear(x, topZ, low) {
@@ -308,17 +310,18 @@ function ridgeRuns(x) {
   // from the roll back over the pin and up onto the ridge
   const h = put({ y: NOSE - ROLL[0], z: UP, n: [0, 1] }), y1 = 23.1, m1 = (RIDGE(y1 + 0.01) - RIDGE(y1 - 0.01)) / 0.02, g = Math.hypot(1, m1), len = Math.hypot(h.y - y1, h.z - RIDGE(y1)), ease = [];
   for (let i = 0; i <= 6; i++) { const u = 1 - i / 6, A = 2 * u ** 3 - 3 * u * u + 1, B = u ** 3 - 2 * u * u + u, C = -2 * u ** 3 + 3 * u * u, E = u ** 3 - u * u; ease.push({ y: A * y1 + B * len / g + C * h.y + E * len * c, z: A * RIDGE(y1) + B * len * m1 / g + C * h.z + E * len * s }); }
-  const top1 = [...tilt([...ease, ...along(RIDGE, y1, y1 - 0.3, 1).slice(1)], 1).slice(0, -1), ...over(RIDGE, y1, 18, 14).slice(1), ...over(RIDGE, 18, yi, 2).slice(1)];
-  return [tilt([...along(plateZ, y0, f.y, 4)], 1), flat(f, e, [s, -c]), [...nose.slice(0, -1), ...shade(top1, x)], ...rear(x, RIDGE(yi), plateZ(y0))];
+  const ys = Math.max(18, yi + 0.2), top1 = [...tilt([...ease, ...along(RIDGE, y1, y1 - 0.3, 1).slice(1)], 1).slice(0, -1), ...over(RIDGE, y1, ys, 14).slice(1), ...over(RIDGE, ys, yi, 2).slice(1)];
+  top1[0].from = true;
+  return [tilt([...along(plateZ, y0, f.y, 4)], 1), flat(f, e, [s, -c]), [...nose.slice(0, -1), ...shade(top1, x)], ...rear(x, Math.min(CEIL, RIDGE(yi)), plateZ(y0))];
 }
 function cheekRuns(x, notch) {
   const y0 = back(CLEAR, x), yi = back(WALL, x), tip = Array.from({ length: 11 }, (_, i) => { const a = TIP.a1 + (TIP.a0 - TIP.a1) * i / 10; return { y: TIP.y + TIP.r * Math.cos(a), z: TIP.z + TIP.r * Math.sin(a), n: [Math.cos(a), Math.sin(a)] }; });
   const e = tip[0], dir = [Math.sin(TIP.a1), -Math.cos(TIP.a1)]; let t = 0; while (e.z + dir[1] * t > plateZ(e.y + dir[0] * t) && t < 6) t += 0.01;
-  const f = { y: e.y + dir[0] * t, z: e.z + dir[1] * t }, n = [Math.cos(TIP.a1), Math.sin(TIP.a1)], top1 = [...over(CHEEK, 22.469, 17.6, 14), ...over(CHEEK, 17.6, yi, 5).slice(1)];
-  top1[0].n = tip[10].n;
+  const f = { y: e.y + dir[0] * t, z: e.z + dir[1] * t }, n = [Math.cos(TIP.a1), Math.sin(TIP.a1)], ys = Math.max(17.6, yi + 0.3), top1 = [...over(CHEEK, 22.469, ys, 14), ...over(CHEEK, ys, yi, 5).slice(1)];
+  top1[0].n = tip[10].n; top1[0].from = true;
   const low = notch ? [tilt(along(plateZ, y0, 19.75, 3), 1), flat({ y: 19.75, z: plateZ(19.75) }, { y: 19.75, z: 0.12 }, [1, 0], 0.4), flat({ y: 19.75, z: 0.12 }, { y: 21.9, z: 0.12 }, [0, -1], 0.3), flat({ y: 21.9, z: 0.12 }, { y: e.y, z: e.z }, [-0.77, -0.64], 0.5)]
     : [tilt(along(plateZ, y0, f.y, 6), 1), flat(f, e, n, 0.8)];
-  return [...low, [...tip.slice(0, -1).map(p => ({ ...p, g: 0.65 + 0.35 * Math.min(1, Math.max(0, p.n[1] + 0.4)) })), ...shade(top1, x)], ...rear(x, CHEEK(yi), plateZ(y0))];
+  return [...low, [...tip.slice(0, -1).map(p => ({ ...p, g: 0.65 + 0.35 * Math.min(1, Math.max(0, p.n[1] + 0.4)) })), ...shade(top1, x)], ...rear(x, Math.min(CEIL, CHEEK(yi)), plateZ(y0))];
 }
 function endLink(out) {
   const { x0 } = rowsAt(BAND.widthLug)[2], cx = rowsAt(BAND.widthLug)[1].x1, at = -PIN[0], span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
@@ -338,11 +341,13 @@ function endLink(out) {
     rod(out.edge, 0.38, ...X(NOTCH - 0.1, 11.05), D.holeY, D.holeZ, 20); rod(out.edge, 0.62, ...X(9.95, 10.3), D.holeY, D.holeZ, 20);
     box(out.dark, ...X(BAND.rowCentre / 2 - 0.5, BAND.rowCentre / 2 + 0.5), 19.4, 21.6, -1.1, 0.6);
     out.dark.add(slab([[-1, 19.4], [-1, 21.6], [0.1, 22.5], [1.0, 22.1], [3.4, 19.4]].map(p => new THREE.Vector2(...p)), d * (BAND.rowCentre / 2 + 0.04), 0.3));
-    // under the round nose, so that no light comes through the joint
-    const [a, b] = [0.4, 1.7].map(t => [TIP.y + TIP.r * Math.cos(TIP.a1) + Math.sin(TIP.a1) * t, TIP.z + TIP.r * Math.sin(TIP.a1) - Math.cos(TIP.a1) * t]), n = [0.45 * Math.cos(TIP.a1), 0.45 * Math.sin(TIP.a1)];
-    out.dark.add(slab([a, b, [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]].map(([y, z]) => new THREE.Vector2(z, y)), d * (5.15 + NOTCH) / 2, NOTCH - 5.2));
+    // the slot between the round nose and the first link's upright face, filled a little under the surface
+    const h = BAND.heading0, spot = (t, u) => { const l = u - NOSE, y = BAND.pin0[0] + l * Math.cos(h) - t * Math.sin(h), z = BAND.pin0[1] + l * Math.sin(h) + t * Math.cos(h); return new THREE.Vector2(z, y); };
+    out.brushed.add(slab([spot(1.0, 0.12), spot(1.0, -0.66), spot(-0.6, -0.66), spot(-0.6, 0.12)], d * (5.15 + 10.45) / 2, 5.3), DEEP);
   }
 }
+
+const DEEP = 0.28;   // [E] how much light steel keeps down in a joint
 
 // ---- the whole ----------------------------------------------------------------------------------------------------------
 
@@ -368,12 +373,12 @@ export function buildBracelet({ M, S = {}, report }) {
       // 9 o'clock is -X at 12 and +X at 6. A plain hole on both sides of the first link, slotted heads from the fifth on
       const end = k === 0 ? () => ({ r: HOLE, deep: 0.6 }) : k >= SCREWED ? (dir) => ({ r: SCREW, slot: 0.6 + k * 1.3 + dir * half }) : null;
       link(l, shapes[half > 0 ? 12 : 6][k], s, end);
-      rod(l.dark, 1.45, -bandWidth(s) / 2 + 0.65, bandWidth(s) / 2 - 0.65);
+      rod(l.brushed, 1.45, -bandWidth(s) / 2 + 0.65, bandWidth(s) / 2 - 0.65, 0, 0, 24, DEEP);   // the knuckle seen in the joint: steel in shadow
       const m = new THREE.Matrix4().makeRotationX(L.heading[k]).setPosition(0, ...L.pins[k]);
       for (const b of Object.keys(l)) if (l[b].I.length) all[b].push(turn(l[b].geometry().applyMatrix4(m)));
     }
   }
-  const group = new THREE.Group(), steel = shaded(S.brushed, M), bright = S.edge || (M && M.polished);
+  const group = new THREE.Group(), steel = shaded(S.brushed, M), bright = S.zaratsu || (M && M.polished);
   group.add(mesh(all.brushed, steel, 'links'), mesh(all.ends, steel, 'end links', false), mesh([...all.edge, ...all.endEdge], bright, 'polished edges', false), mesh(all.head, S.satin || (M && M.satin), 'screw heads', false), mesh(all.dark, M && M.gasket, 'seams'));
   if (report) report.bracelet.triangles = group.children.reduce((t, m) => t + m.geometry.index.count / 3, 0);
   return { group };
