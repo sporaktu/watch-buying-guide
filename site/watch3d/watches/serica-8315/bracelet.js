@@ -14,6 +14,7 @@
 //   mesh       wire loops with slightly flattened crowns, dark where they touch and between them. From afar that dark
 //              would flicker, so it fades as a wire gets down to a few pixels (byPixels)
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { BRUSH_TILE, extrude, lathe, merge, roundPoly } from '../../kit/geo.js';
 import { BRACELET, solveBand, reportBand } from './band.js';
 import { LINK, lugTop } from './dims.js';
@@ -402,5 +403,6 @@ export function buildBracelet({ M, F = {}, report }) {
     if (far.length) group.add(loops(way, far, coarse, wire, `mesh under the clasp, ${hour}`, MESH.top, 1));
     group.add(loops(way, inside, short, wire, `mesh inside, ${hour}`, MESH.under, -1));
   }
+  bothSides(group, 'clips, 12', 'clips, 6');
   return { group };
 }
