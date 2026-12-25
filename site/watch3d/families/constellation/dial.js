@@ -213,12 +213,12 @@ export default (size) => {
     return g;
   }
   /** What the wall mirrors, painted: the dial's colour at its foot and the ends of the markers [R] 131.10.28.60.02.002, picture 2. */
-  function paintWall(face, W) {
+  function paintWall(face, W) {      // in greys: on a gold watch the wall's metal colours it
     const c = document.createElement('canvas'), H = c.height = 64, x = (c.width = W, c.getContext('2d')), dial = new THREE.Color().setRGB(...face.foot.map((v) => v / 255), THREE.SRGBColorSpace);
     const pale = Math.max(dial.r, dial.g, dial.b), tone = (t, k = 1) => `#${new THREE.Color(1, 1, 1).lerp(dial, t).multiplyScalar(k).getHexString()}`;
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, tone(0.15)); g.addColorStop(0.45, tone(0.45)); g.addColorStop(0.9, tone(0.75)); g.addColorStop(1, tone(0.8, 0.5)); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    const gold = { white: '168,166,162', sedna: '196,120,88', yellow: '190,128,48' }[face.metal], r = D.dialR, half = (face.markers === 'diamond' ? GEM.holder * 0.8 : BATON.out) / (TAU * r) * W;
+    const gold = face.metal === 'white' ? '168,166,162' : '150,148,145', r = D.dialR, half = (face.markers === 'diamond' ? GEM.holder * 0.8 : BATON.out) / (TAU * r) * W;
     for (const i of hours()) for (const lap of [0, W]) {
       const at = (((0.25 - i / 12) % 1) + 1) % 1 * W - lap, s = x.createLinearGradient(at - 1.3 * half, 0, at + 1.3 * half, 0), a = pale > 0.4 ? 0.45 : 0.4;
       s.addColorStop(0, `rgba(${gold},0)`); s.addColorStop(0.2, `rgba(${gold},${a})`); s.addColorStop(0.8, `rgba(${gold},${a})`); s.addColorStop(1, `rgba(${gold},0)`);
@@ -255,7 +255,7 @@ export default (size) => {
     add(plateGeometry(), plate, 'dial plate');
 
     // [R] the wall is in shadow: on steel from 0.2 of the light under 12 to 0.48 at 6, on gold about twice as much
-    const gilt = model.metal !== 'steel' ? 1.9 : 1, wall = keep(relief(trim(model).facet, { room: `return ${gilt.toFixed(1)} * mix( 0.24, 0.55, smoothstep( - 0.75, 0.75, d.y ) ) * ( 1.0 - 0.12 * d.x );`, share: 0.85, name: `constellation wall ${gilt}` }));
+    const gilt = model.metal !== 'steel' ? 1.7 : 1, wall = keep(relief(trim(model).facet, { room: `return ${gilt.toFixed(1)} * mix( 0.24, 0.55, smoothstep( - 0.75, 0.75, d.y ) ) * ( 1.0 - 0.12 * d.x );`, share: 0.85, name: `constellation wall ${gilt}` }));
     wall.map = texture(paintWall(face, fit(renderer, 2048)), true); wall.roughness = 0.38;
     add(wallGeometry(), wall, 'rehaut');
 

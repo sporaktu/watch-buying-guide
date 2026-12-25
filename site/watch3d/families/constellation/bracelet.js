@@ -242,7 +242,7 @@ export default (size) => {
 
   // The same steps from end to end for the top, the sides and the underside, so that they meet point on point; WALL: the round of an end's lip.
   const STEPS = PILL ? [0, 0.022, 0.055, 0.095, 0.14, 0.2, 0.32, 0.5, 0.68, 0.8, 0.86, 0.905, 0.945, 0.978, 1] : [0, 0.025, 0.07, 0.13, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.87, 0.93, 0.975, 1], WALL = 0.05;
-  const shadeEnd = (d) => 0.55 + 0.45 * smooth(d / 0.22);       // a little shade along a top's edge, where the slot begins
+  const shadeEnd = (d) => 0.3 + 0.7 * smooth(d / 0.22);       // [R] a dark line along a top's edge, where the slot begins
 
   /** One link, or the end piece: { S, out: { top, side, under, polished } }, each a list of geometries. turnA: the bend at its first pin. */
   const link = (L, k) => piece(shape(L, k), k ? Math.abs(L.turns[k - 1]) : 22 * DEG, k);

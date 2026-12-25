@@ -30,7 +30,7 @@ const GOLD = {
 const TINT = { sedna: 0xeabca4, yellow: 0xecc389 };
 const WHITE = [0xeeece8, 0xf4f3f1];      // [E] white gold: its polish, its cut faces
 const GLARE = 0.7;                       // [R] the share of the stage's hard lamps taken off: they laid one white sheet over the brushed faces and burnt a claw blue
-const LINES = [0.5, 0.2], SCRATCHES = [0.5, 0.35];      // [R] how often the kit's 9 mm tile of scratches repeats: rows 0.09 and 0.05 mm apart, which still show with the whole watch in view
+const LINES = [0.7, 0.38], SCRATCHES = [0.7, 0.75];     // [R] how often the kit's 9 mm tile of scratches repeats: rows 0.045 and 0.025 mm apart. Its own are half that and melt into one tone with the whole watch in view; at 0.09 it looked like wood
 const STREAK = 0.34;                     // [E] how far the brushing draws a reflection out. The kit's 0.48 blurs a link's light and dark into one tone
 
 /** The sets { steel, white, sedna, yellow }, the rooms, and what frees them. */
