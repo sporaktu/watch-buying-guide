@@ -14,7 +14,7 @@ import { D } from './dims.js';
 
 export const BRACELET = {
   pitch: 3.75,              // [R] side: pin to pin, half a visible link (links 7.26 to 7.55 apart along a row)
-  segments: 16, head: 8,    // [E] rigid pieces a half, and half the clasp: with these the band closes on the same wrist as the strap
+  segments: 16, head: 9.375,    // [E] rigid pieces a half, and half the clasp: two and a half pitches, so the bricks run on across the seam unbroken
   pin0: [18.9, -2.0],       // [R] side: the screw in the first outer link, just off the lug's tip
   heading0: -35 * DEG,      // [R] side
   peak: 0.24, spread: 0.2, second: 0.25, base: 0.35, maxTurn: 24 * DEG,
