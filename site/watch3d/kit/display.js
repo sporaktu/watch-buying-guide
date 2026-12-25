@@ -86,11 +86,12 @@ function lampDiscs(list) {
 // The sharper look's room (kit/sharp.js): the cards are soft boxes with a lamp behind the cloth, brighter towards one end and
 // falling off to the frame, and a long one overhead. Added to what the plain room has, so steel keeps its tone.
 const GRADED = `{
-          float up = smoothstep( 0.05, 0.8, d.y );
-          v += 0.55 * card( az, - 1.05, - 0.55 ) * card( d.y, 0.05, 0.8 ) * ( pow( up, 2.0 ) * exp( - pow( ( az + 0.8 ) / 0.16, 2.0 ) ) - 0.25 );
-          v += 0.5 * card( az, 0.72, 0.98 ) * card( d.y, - 0.6, 0.75 ) * ( exp( - pow( ( d.y - 0.25 ) / 0.3, 2.0 ) ) - 0.45 );
-          v += 0.35 * card( abs( az ), 2.1, 2.6 ) * card( d.y, - 0.3, 0.7 ) * ( smoothstep( - 0.3, 0.7, d.y ) - 0.5 );
-          v += 0.4 * smoothstep( 0.45, 0.8, d.y ) * ( 1.0 - smoothstep( 0.8, 0.86, d.y ) ) * ( 0.5 + 0.5 * cos( az ) );
+          float up = clamp( ( d.y - 0.05 ) / 0.75, 0.0, 1.0 ), along = clamp( ( d.y + 0.6 ) / 1.35, 0.0, 1.0 );
+          v += card( az, - 1.05, - 0.55 ) * card( d.y, 0.05, 0.8 ) * ( 1.5 * up * up * exp( - pow( ( az + 0.8 ) / 0.17, 2.0 ) ) - 0.3 );
+          v += card( az, 0.72, 0.98 ) * card( d.y, - 0.6, 0.75 ) * ( 1.1 * exp( - pow( ( along - 0.62 ) / 0.2, 2.0 ) ) - 0.26 );
+          v += card( abs( az ), 2.1, 2.6 ) * card( d.y, - 0.3, 0.7 ) * ( 0.75 * smoothstep( - 0.3, 0.7, d.y ) - 0.24 );
+          float over = smoothstep( 0.3, 0.86, d.y );      // the long box overhead: bright to the front, gone at the back
+          v += 0.8 * over * over * smoothstep( - 0.9, 0.9, d.z / max( length( d.xz ), 1e-3 ) ) - 0.05 * over;
         }`;
 
 /** The room without its lamps: dark, a shade lighter overhead, with a few dim cards that keep the shape of the steel. */

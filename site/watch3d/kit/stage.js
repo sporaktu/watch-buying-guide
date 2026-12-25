@@ -1915,6 +1915,7 @@ export async function mount(container, options = {}) {
         triangles: drawn.triangles, drawCalls: drawn.calls,
         geometries: info.memory.geometries, textures: info.memory.textures,
         warnings: [...problems, ...warnings],
+        ...(sharp && { look: sharp.parts }),
       };
     }
     // show() calls run one after another, and only the last one asked for puts its watch in the scene: an earlier call
