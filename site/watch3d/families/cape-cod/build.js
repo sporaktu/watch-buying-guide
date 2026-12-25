@@ -24,6 +24,7 @@
 //   rubber.js    the titanium watch's rubber strap (buildStrap) and what closes it (buildBuckle).
 //   links.js     the bracelet, steel or steel and gold (buildBracelet), and its clasp (buildClasp).
 //   finish.js    the metals; rooms.js: the light room the polished steel mirrors; leathers.js, faces.js: colours.
+import * as THREE from '../../vendor/three.module.js';
 import { inVersions } from '../../kit/versions.js';
 import { makeMetals } from './finish.js';
 import { makeRooms } from './rooms.js';
@@ -52,15 +53,33 @@ export const UNITS = {
   } },
 };
 
+/** How far the flat dial reaches. The flat dial (site/watch3d/flat.js) cuts the head out as a circle as wide as the case is at 9 o'clock,
+ *  which would take the ends off a case longer than it is wide. So where the clock is pinned, as it is there, the head carries one
+ *  triangle without area, which draws nothing, as far out at 9 o'clock as the tips of the lugs are from the middle. */
+function reach(watch) {
+  let far = 0; const v = new THREE.Vector3();
+  watch.getObjectByName('case').traverse((o) => {
+    const p = o.isMesh && o.geometry.attributes.position; if (!p) return;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); far = Math.max(far, Math.hypot(v.x, v.y)); }
+  });
+  const g = new THREE.BufferGeometry(), at = [-far - 0.1, 0, 4];
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...at, ...at, ...at], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  const mark = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ name: 'draws nothing' })); mark.name = 'how far the flat dial reaches';
+  return mark;
+}
+
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
-export const capeCod = (size, models) => inVersions({
-  size, models, fixed: FIXED, units: UNITS,
-  dress({ M, renderer }) {
-    const rooms = makeRooms(renderer), metals = makeMetals(M, rooms, models);
-    // metals: finish.js, metals.of(model): its case's, metals.trim(model): its crown's, hands' and buckle's; face(model): its dial; leather(model): the strap's colours; path(model): the strap's way round the wrist
-    return {
-      metals, rooms, face: (m) => faceOf(m.dial), leather: leatherOf, path: (m) => size.of(m).band(m.tour),
-      keep: [rooms, ...Object.values(metals.sets)], dispose() { metals.dispose(); rooms.dispose(); },
-    };
-  },
-});
+export const capeCod = (size, models) => {
+  const build = inVersions({
+    size, models, fixed: FIXED, units: UNITS,
+    dress({ M, renderer }) {
+      const rooms = makeRooms(renderer), metals = makeMetals(M, rooms, models);
+      // metals: finish.js, metals.of(model): its case's, metals.trim(model): its crown's, hands' and buckle's; face(model): its dial; leather(model): the strap's colours; path(model): the strap's way round the wrist
+      return {
+        metals, rooms, face: (m) => faceOf(m.dial), leather: leatherOf, path: (m) => size.of(m).band(m.tour),
+        keep: [rooms, ...Object.values(metals.sets)], dispose() { metals.dispose(); rooms.dispose(); },
+      };
+    },
+  });
+  return async (given) => { const watch = await build(given); if (given.frozen) watch.group.add(reach(watch.group)); return watch; };
+};

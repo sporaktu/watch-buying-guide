@@ -10,6 +10,12 @@ export const about = {
   label: '3D model of a very small steel or yellow gold watch: a square sunburst dial in a rectangular case between two rounded rails, on a leather strap that goes once or twice round the wrist. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Hermès Cape Cod 27 mm, ref. W408339WW00.',
+  // further back and to one side of the stage's own places, so that the whole double strap is in every picture
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 155, target: [-3, 4, -9.5] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 165, target: [-9, -1, -15] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 160, target: [-4, -8, -18] },
+  },
   options: { axes, models },
 };
 
