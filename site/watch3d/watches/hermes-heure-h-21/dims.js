@@ -9,4 +9,4 @@ export const D = {
   backZ: -1.3, dialZ: 3.1, hourZ: 3.45, minuteZ: 3.7, pinZ: 3.9, glassUnder: 4.2, topZ: 4.8, footZ: 3.1, glassTop: 4.9,
 };
 
-export const size = sizeOf({ D, over: { body: 17.2, feet: 20, tall: 24.2 }, band: { STRAP: { heading0: -12 * Math.PI / 180 } }, bracelet: { LINKS: { pitch: 4.5, segments: 16, flat: 2, width: 12.5, gapX: 0.12, gapA: 0.6, corner: 0.6, round: 0.26 } } });
+export const size = sizeOf({ D, over: { body: 17.2, feet: 20, tall: 24.2 }, band: { STRAP: { heading0: -12 * Math.PI / 180 } }, bracelet: { LINKS: { heading0: -10 * Math.PI / 180, pitch: 4.5, segments: 16, flat: 2, width: 12.5, gapX: 0.12, gapA: 0.6, corner: 0.6, round: 0.26 } } });
