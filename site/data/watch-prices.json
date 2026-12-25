@@ -1019,7 +1019,13 @@
    "WSTA0136": {"amount": 3900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0136.html", "date": "2026-12-24"},
    "WSTA0108": {"amount": 4100, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0108.html", "date": "2026-12-24"},
    "WSTA0122": {"amount": 4400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-solarbeat%E2%84%A2-watch-CRWSTA0122.html", "date": "2026-12-24"},
-   "WSTA0138": {"amount": 3900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0138.html", "date": "2026-12-24"}
+   "WSTA0138": {"amount": 3900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0138.html", "date": "2026-12-24"},
+   "WGTA0343": {"amount": 13900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0343.html", "date": "2026-12-24"},
+   "WGTA0011": {"amount": 15800, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0011.html", "date": "2026-12-24"},
+   "WGTA0062": {"amount": 15800, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0062.html", "date": "2026-12-24"},
+   "WGTA0062-brown": {"amount": 15800, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0062.html", "date": "2026-12-24"},
+   "WGTA0211": {"amount": 16000, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0211.html", "date": "2026-12-24"},
+   "WGTA0303": {"amount": 22300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0303.html", "date": "2026-12-24"}
   }
  },
  "cartier-tank-22": {
@@ -1027,7 +1033,13 @@
    "WSTA0107": {"amount": 4100, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0107.html", "date": "2026-12-24"},
    "WSTA0135": {"amount": 3750, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0135.html", "date": "2026-12-24"},
    "WSTA0121": {"amount": 4100, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-solarbeat%E2%84%A2-watch-CRWSTA0121.html", "date": "2026-12-24"},
-   "WSTA0137": {"amount": 3750, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0137.html", "date": "2026-12-24"}
+   "WSTA0137": {"amount": 3750, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0137.html", "date": "2026-12-24"},
+   "WGTA0342": {"amount": 12400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0342.html", "date": "2026-12-24"},
+   "WGTA0358": {"amount": 12400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-watch-CRWGTA0358.html", "date": "2026-12-24"},
+   "WGTA0358-brown": {"amount": 12400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-watch-CRWGTA0358.html", "date": "2026-12-24"},
+   "WGTA0010": {"amount": 14200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0010.html", "date": "2026-12-24"},
+   "WGTA0061": {"amount": 14200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0061.html", "date": "2026-12-24"},
+   "WGTA0061-burgundy": {"amount": 14200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-louis-cartier-watch-CRWGTA0061.html", "date": "2026-12-24"}
   }
  }
 }

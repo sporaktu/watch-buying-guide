@@ -25,20 +25,56 @@ const DOTS = [[194.5, 74, 5.4], [263, 48.5, 6.6], [369.5, 73, 6]], TIP = [[119, 
 export const SCRIPT_W = 372 / 100;    // the word's length for a C one unit high
 
 const catmull = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
-/** Cartier in script, its C h high, centred on (cx, cy). grow: how much fatter or thinner than it is, in the same unit as h. */
-export function script(x, cx, cy, h, grow = 0) {
-  const k = h / 100, X = (u) => cx + (u - 191) * k, Y = (v) => cy + (62 - v) * k;
-  for (const s of STROKES) {
+/** Strokes of [x, y down, width] drawn as filled shapes; X and Y take them to where they belong, k is their unit, grow as in script(). */
+function brush(x, strokes, X, Y, k, grow) {
+  for (const s of strokes) {
     const L = [], R = [], at = (i) => s[Math.min(Math.max(i, 0), s.length - 1)], n = 7, all = [];
     for (let i = 0; i < s.length - 1; i++) for (let j = i ? 1 : 0; j <= n; j++) all.push([0, 1, 2].map((q) => catmull(at(i - 1)[q], at(i)[q], at(i + 1)[q], at(i + 2)[q], j / n)));
     all.forEach((p, i) => {
-      const a = all[Math.max(i - 1, 0)], b = all[Math.min(i + 1, all.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = p[2] / 2 + grow / k / 2;
+      const a = all[Math.max(i - 1, 0)], b = all[Math.min(i + 1, all.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = Math.max(p[2], 1) / 2 + grow / k / 2;
       const nx = -(b[1] - a[1]) / l * w, ny = (b[0] - a[0]) / l * w; L.push([p[0] + nx, p[1] + ny]); R.unshift([p[0] - nx, p[1] - ny]);
     });
     x.beginPath(); for (const [i, p] of [...L, ...R].entries()) (i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1]))); x.closePath(); x.fill();
   }
+}
+/** Cartier in script, its C h high, centred on (cx, cy). grow: how much fatter or thinner than it is, in the same unit as h. */
+export function script(x, cx, cy, h, grow = 0) {
+  const k = h / 100, X = (u) => cx + (u - 191) * k, Y = (v) => cy + (62 - v) * k;
+  brush(x, STROKES, X, Y, k, grow);
   for (const [u, v, r] of DOTS) { x.beginPath(); x.arc(X(u), Y(v), r * k + grow / 2, 0, 2 * Math.PI); x.fill(); }
   x.beginPath(); TIP.forEach((p, i) => (i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1])))); x.closePath(); x.fill();
+}
+
+// mécanique in italics, traced off the same picture (241.8 units a mm there): the base line at 355, the small letters 180 high, 1840 long
+const MECANIQUE = [
+  [[44, 226, 14], [68, 194, 12], [96, 178, 12]], [[104, 182, 24], [80, 262, 32], [48, 355, 32]], [[104, 236, 8], [150, 192, 12], [196, 174, 16], [220, 192, 24], [196, 266, 32], [162, 355, 32]],
+  [[220, 236, 8], [266, 192, 12], [316, 173, 16], [340, 192, 26], [318, 256, 32], [284, 332, 30], [288, 356, 18], [312, 342, 10], [356, 312, 14]],
+  [[424, 262, 8], [476, 250, 14], [526, 218, 20], [532, 186, 16], [496, 176, 10], [444, 204, 16], [408, 266, 30], [406, 326, 32], [440, 358, 20], [482, 346, 10], [514, 322, 14]], [[490, 128, 16], [522, 84, 24], [556, 44, 30]],
+  [[704, 204, 22], [692, 180, 16], [656, 176, 12], [606, 204, 16], [566, 268, 30], [568, 328, 32], [604, 358, 20], [642, 346, 10], [668, 332, 14]],
+  [[884, 180, 12], [838, 186, 10], [786, 206, 14], [736, 256, 28], [708, 318, 32], [722, 356, 18], [764, 334, 10], [812, 282, 10], [872, 188, 10]], [[882, 178, 24], [858, 244, 32], [824, 332, 30], [828, 356, 18], [852, 340, 10], [886, 310, 14]],
+  [[918, 226, 14], [944, 194, 12], [972, 178, 12]], [[980, 182, 24], [958, 262, 32], [926, 355, 32]], [[984, 236, 8], [1034, 192, 12], [1086, 173, 16], [1108, 194, 26], [1086, 258, 32], [1052, 332, 30], [1056, 356, 18], [1082, 340, 10], [1126, 308, 14]],
+  [[1166, 214, 14], [1196, 188, 12], [1232, 176, 18], [1232, 204, 26], [1206, 264, 32], [1174, 332, 30], [1178, 356, 18], [1206, 342, 10], [1258, 308, 14]],
+  [[1480, 176, 10], [1420, 180, 10], [1360, 206, 14], [1312, 262, 28], [1288, 320, 32], [1304, 356, 18], [1348, 334, 10], [1404, 278, 10], [1464, 190, 10]], [[1470, 178, 24], [1430, 300, 32], [1398, 400, 32], [1386, 456, 30]], [[1326, 472, 12], [1360, 462, 14], [1390, 456, 16], [1430, 472, 12]],
+  [[1504, 214, 14], [1534, 188, 12], [1572, 176, 18], [1572, 204, 26], [1546, 264, 32], [1512, 332, 30], [1518, 356, 18], [1556, 334, 10], [1610, 276, 10], [1676, 184, 10]], [[1686, 178, 24], [1650, 258, 32], [1614, 332, 30], [1618, 356, 18], [1644, 340, 10], [1690, 308, 14]],
+  [[1748, 262, 8], [1800, 250, 14], [1850, 218, 20], [1858, 186, 16], [1822, 176, 10], [1770, 204, 16], [1734, 266, 30], [1732, 326, 32], [1766, 358, 20], [1808, 346, 10], [1840, 322, 14]],
+];
+/** The word with small letters h high, its foot at y, centred on cx. */
+export function mecanique(x, cx, y, h, grow = 0) {
+  const k = h / 180, X = (u) => cx + (u - 952) * k, Y = (v) => y + (355 - v) * k;
+  brush(x, MECANIQUE, X, Y, k, grow); x.beginPath(); x.arc(X(1248), Y(76), 20 * k + grow / 2, 0, 2 * Math.PI); x.fill();
+}
+
+// The marks beside the words, each in a box of its own from -1 to 1 [R] WGTA0010-7, WGTA0352-5. The two assay marks are 0.6 mm small: their outlines
+// are the pictures', what stands inside is drawn as far as it can be read.
+const MARKS = {
+  fish: ['M-1 .02 C-.62 .92 -.1 1 .08 .86 C.36 .66 .62 .14 .99 -.98 L.99 .98 C.62 -.1 .36 -.66 .08 -.88 C-.1 -1.02 -.62 -.9 -1 .02 Z', 'M-.75 .22 A.07 .13 0 1 0 -.61 .22 A.07 .13 0 1 0 -.75 .22'],
+  maker: ['M1 0 A1 1 0 1 0 -1 0 A1 1 0 1 0 1 0', 'M0 .82 C.72 .4 .72 -.4 0 -.82 C-.72 -.4 -.72 .4 0 .82', 'M.3 .26 C.18 .44 -.28 .44 -.28 0 C-.28 -.44 .18 -.44 .3 -.26', 'M.2 .9 C-.1 .98 -.2 .84 0 .82 C.2 .8 .1 .68 -.18 .74', 'M-.2 -.94 L0 -.7 L.2 -.94', 'M-.62 .56 L-.3 .62 M.62 .56 L.3 .62 M-.62 -.56 L-.3 -.62 M.62 -.56 L.3 -.62'],
+  scales: ['M0 .84 C.5 1.2 1 .7 1 0 C1 -.7 .5 -1.2 0 -.84 C-.5 -1.2 -1 -.7 -1 0 C-1 .7 -.5 1.2 0 .84', 'M-.62 .42 L.62 .42 M0 .62 L0 -.5 M-.22 -.5 L.22 -.5', 'M-.62 .42 L-.84 -.22 L-.4 -.22 Z M.62 .42 L.84 -.22 L.4 -.22 Z'],
+  head: ['M-1 0 L-.45 .98 L.42 .98 L1 0 L.42 -.98 L-.45 -.98 Z', 'M-.6 .1 C-.3 .7 .3 .7 .5 .1 C.3 -.1 .1 0 0 -.4 C-.2 -.7 -.5 -.4 -.6 .1 M-.3 .5 L-.5 -.3 M.1 .5 L-.1 -.3'],
+};
+/** One of the marks, half as wide as rx and half as high as ry, in lines w wide. */
+export function mark(x, name, cx, cy, rx, ry, w) {
+  for (const d of MARKS[name]) { const p = new Path2D(); p.addPath(new Path2D(d), { a: rx, b: 0, c: 0, d: ry, e: cx, f: cy }); x.lineWidth = w; x.lineJoin = x.lineCap = 'round'; x.stroke(p); }
 }
 
 // [advance, path], one unit high, y up

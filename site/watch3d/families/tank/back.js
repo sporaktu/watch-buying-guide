@@ -1,9 +1,10 @@
-// The case back: a plate with a wide shallow bevel, brushed from 12 to 6, held by screws in the bevel, and Cartier's words cut into it.
+// The Must's case back (the Louis Cartier's two are in back-gold.js): a plate with a wide shallow bevel, brushed from 12 to 6, held by screws in the bevel, and Cartier's words cut into it.
 // Built facing +Z in a group turned half a turn about the 12-6 line: +X is on the right as you look at the back with 12 up.
 import * as THREE from '../../vendor/three.module.js';
-import { gridGeo, merge, roundPoly, bevelPlate, xform, BRUSH_TILE, TAU } from '../../kit/geo.js';
+import { gridGeo, merge, roundPoly, BRUSH_TILE, TAU } from '../../kit/geo.js';
 import { script, sans } from './lettering.js';
-import { widest } from './finish.js';
+import { engrave } from './engrave.js';
+import { goldBack, screws } from './back-gold.js';
 
 // What each back says: [words, foot of the line, cap height, length], mm, for the 25.5 mm case; the 22 mm one carries it at its own scale.
 // [R] WSTA0138-6 and WSTA0122-6, flattened by the four screws. OOOOOO## is the maker's own stand-in for the serial number.
@@ -16,6 +17,7 @@ const SCRIPT = { y: 7.05, h: 2.25 };  // [R] the same pictures
 
 export default (size) => ({
   buildBack({ metal, model, renderer, report }) {
+    if (size.of(model).flank) return goldBack({ D: size.of(model), F: metal(model), model, renderer, report });
     const D = size.of(model), F = metal(model), group = new THREE.Group(), own = []; group.name = 'back'; group.rotation.y = Math.PI;
     const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); return o; };
     const EDGE = -D.backEdgeZ, TOP = -D.backZ, B = D.backBevel, ix = D.backX - B, iy = D.backY - B, r = D.backScrewR, sx = D.backScrewX, sy = D.backScrewY;
@@ -54,34 +56,14 @@ export default (size) => ({
     add(gridGeo(wall.length, n, (i, j, o) => { const [inn, z, under] = wall[i], p = rim[j], q = cen[j]; o[0] = p[0] - q[0] * inn; o[1] = p[1] - q[1] * inn; o[2] = z ?? height(o[0], o[1]) - under; }, (i, j, o) => { o[0] = j / 12; o[1] = i / 8; }, { closedJ: true, flip: true }), F.polished, 'back edge');
 
     // --- screws [R]: flat polished heads with three short slots from the rim, in round holes; each has come to rest at its own angle
-    const heads = [], cups = [], floors = [], R = r - 0.05;
-    [[1, 1, 0.4], [-1, 1, 1.3], [-1, -1, 2.2], [1, -1, 0.9]].forEach(([qx, qy, turn]) => {
-      const x = qx * sx, y = qy * sy, z = height(x, y) - 0.03, t = [x, y, 0], out = [];
-      for (let k = 0; k < 3; k++) {     // the outline: an arc, then a slot running in from the rim
-        const a = turn + k * TAU / 3, half = Math.asin(0.13 / R), c = Math.cos(a), s = Math.sin(a), at = (u, v) => [c * u - s * v, s * u + c * v];
-        out.push(at(R * Math.cos(half), -0.13), at(R * 0.46, -0.13), at(R * 0.46, 0.13), at(R * Math.cos(half), 0.13));
-        for (let i = 1; i < 12; i++) { const q = a + half + (TAU / 3 - 2 * half) * i / 12; out.push([R * Math.cos(q), R * Math.sin(q)]); }
-      }
-      heads.push(xform(bevelPlate(out, z - 0.35, z, 0.035), { t }));
-      cups.push(xform(gridGeo(2, 40, (i, j, o) => { const q = TAU * j / 40, u = x + r * Math.cos(q), v = y + r * Math.sin(q); o[0] = u - x; o[1] = v - y; o[2] = i ? height(u, v) + 0.002 : z - 0.4; }, (i, j, o) => { o[0] = j / 8; o[1] = i; }, { closedJ: true }), { t }));
-      floors.push(xform(new THREE.CircleGeometry(r + 0.01, 32), { t: [x, y, z - 0.2] }));
-    });
-    add(merge(heads), F.polished, 'back screws'); add(merge(cups), F.soft, 'back screw holes'); add(merge(floors), F.dark, 'back screw floors');
+    for (const [g, m, name] of screws([[1, 1, 0.4], [-1, 1, 1.3], [-1, -1, 2.2], [1, -1, 0.9]].map(([qx, qy, turn]) => [qx * sx, qy * sy, turn]), r, height, 3, F)) add(g, m, name);
 
-    // --- the words, a hair above the plate: frosted floors with one side of each cut in shade and the other catching light
-    const K = D.backX / 11.95, V = D.backY / 12.85, W = 2 * ix - 0.4, H = 2 * iy - 0.4, wide = widest(renderer, 2048), px = wide / H, list = (WORDS[model.back] || WORDS['must-quartz'])(K > 0.95);
-    const canvas = () => { const c = document.createElement('canvas'); c.width = Math.round(W * px); c.height = Math.round(H * px); return c; };
-    const words = (x, grow = 0) => {
+    // --- the words
+    const K = D.backX / 11.95, V = D.backY / 12.85, list = (WORDS[model.back] || WORDS['must-quartz'])(K > 0.95);
+    const { mesh, own: made } = engrave({ W: 2 * ix - 0.4, H: 2 * iy - 0.4, top: TOP, F, renderer, words: (x, grow) => {
       script(x, 0.1 * K, SCRIPT.y * V, SCRIPT.h * K, grow);
       for (const [t, y, cap, w] of list) sans(x, t, 0, y * V - grow / 2, cap * K + grow, w * K + grow, 0.115 + grow);
-    };
-    const draw = (c, color, dx = 0, dy = 0, grow = 0) => { const x = c.getContext('2d'); x.setTransform(px, 0, 0, -px, c.width / 2 + dx * px, c.height / 2 - dy * px); x.fillStyle = x.strokeStyle = color; words(x, grow); };
-    const color = canvas(), relief = canvas(), b = relief.getContext('2d');
-    draw(color, 'rgb(255,255,255)', 0.018, -0.018, 0.03); draw(color, 'rgb(92,92,94)', -0.014, 0.014, 0.02); draw(color, 'rgb(206,206,208)');
-    b.fillStyle = '#fff'; b.fillRect(0, 0, relief.width, relief.height); draw(relief, '#000');
-    const map = new THREE.CanvasTexture(color), bumpMap = new THREE.CanvasTexture(relief); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = bumpMap.anisotropy = 8;
-    const cut = new THREE.MeshPhysicalMaterial({ color: F.base, map, bumpMap, bumpScale: 1.2, metalness: 1, roughness: 0.42, transparent: true, depthWrite: false }); own.push(map, bumpMap, cut);
-    const layer = add(new THREE.PlaneGeometry(W, H), cut, 'back words'); layer.position.z = TOP + 0.02; layer.castShadow = false; layer.renderOrder = 2;
+    } }); group.add(mesh); own.push(...made);
 
     report.back = { triangles: group.children.reduce((s, m) => s + (m.geometry.index || m.geometry.attributes.position).count / 3, 0) };
     return { group, dispose() { for (const o of own) o.dispose(); } };

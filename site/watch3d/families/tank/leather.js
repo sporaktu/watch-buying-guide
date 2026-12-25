@@ -54,10 +54,10 @@ function picture(w, h, kx, ky, ht, shade, tone, wrap) {
 /** Grained calf [R] WSTA0136-5, WSTA0138-6: low pebbles a little over a millimetre wide, some creases deep and some hardly there, and a net of fine wrinkles over all. */
 function drawGrain() {
   const r = rng(136), n = 1024, a = noise(r, n, 9, 9), b = noise(r, n, 9, 9), fine = noise(r, n, 256, 256), cloud = noise(r, n, 5, 5), c0 = noise(r, n, 14, 12);
-  const big = pebbles(r, n, TILE, 18, 16, a, b, 0.9), small = pebbles(r, n, TILE, 52, 60, b, a, 0.5), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
+  const big = pebbles(r, n, TILE, 21, 17, a, b, 0.8), small = pebbles(r, n, TILE, 52, 60, b, a, 0.5), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
   for (let i = 0; i < ht.length; i++) {
-    const deep = clamp(0.55 + 0.75 * c0[i], 0.12, 1), c = Math.exp(-big[i] / 0.07), f = Math.exp(-small[i] / 0.04), dome = Math.min(1, big[i] / 0.75);
-    ht[i] = 0.044 * deep * Math.sqrt(dome * (2 - dome)) + 0.011 * smooth(small[i] / 0.2) + 0.005 * fine[i]; sh[i] = 0.6 * deep * c + 0.14 * f; tone[i] = 0.25 * cloud[i] + 0.15 * fine[i];
+    const deep = clamp(0.8 + 0.35 * c0[i], 0.5, 1), c = Math.exp(-big[i] / 0.06), f = Math.exp(-small[i] / 0.04), dome = Math.min(1, big[i] / 0.75);
+    ht[i] = 0.05 * deep * Math.sqrt(dome * (2 - dome)) + 0.011 * smooth(small[i] / 0.2) + 0.005 * fine[i]; sh[i] = 0.34 * deep * c + 0.08 * f; tone[i] = 0.25 * cloud[i] + 0.15 * fine[i];
   }
   return picture(n, n, n / TILE, n / TILE, ht, sh, tone, true);
 }
@@ -113,7 +113,7 @@ export const stampSize = () => [SCRIPT_W * STAMP.high + 2 * STAMP.pad, 1.5 * STA
 /** The materials of one leather: { hide, lining, thread, sewn, hole, dispose }. */
 export async function makeLeather(id, { M }) {
   const L = LEATHERS[id], own = [], keep = (x) => { own.push(x); return x; }, gator = L.kind === 'alligator';
-  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 3], () => (gator ? [drawPores(), drawScales(), drawLining()] : [drawGrain(), drawLining()]));
+  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 4], () => (gator ? [drawPores(), drawScales(), drawLining()] : [drawGrain(), drawLining()]));
   const tex = (p, wrap) => { const t = keep(new THREE.DataTexture(p.data, p.width, p.height)); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; return t; };
   const stamp = keep(new THREE.CanvasTexture(drawStamp())); stamp.anisotropy = M.maxAniso;
   /** body sets press (the way the surface leans, in uv), keepLight, and may change diffuseColor. */

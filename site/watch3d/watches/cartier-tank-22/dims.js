@@ -1,6 +1,7 @@
 // Measures of the Cartier Tank 22 mm wide, in mm. Sources: research/watch3d/cartier-tank.md.
 // [M] the maker's page; [R] read off one of the maker's own 2048 px pictures; [E] estimate, chosen so that the parts fit.
 //   must   WSTA0107: front 24.85 px a mm, side 23.2; WSTA0135 and WSTA0137 (strap): front 24.85
+//   louis  WGTA0342: front 25.05, side 45.7; wound: WGTA0010: front 25.18, back 40.3 (straight from behind), side 24.7
 //   The side picture shows 6.33 mm over all where the maker states 6.6: heights read off it are stretched by 1.04.
 // Axes and the zero of z: families/tank/size.js.
 import { sizeOf } from '../../families/tank/size.js';
@@ -33,6 +34,28 @@ const STRAP = {
   holes: 7, inUse: 5, holeAt: 5.4, holePitch: 6.6, holeR: 0.7, loops: [7.6, 16.4], loopW: 5.0, loopT: 1.4, stitchIn: 1.3, stitch: 3.4, stitchAt: 5.5,
 };
 
+/** The Tank Louis Cartier, small, quartz: thinner than the Must, a cambered crystal, a slimmer crown, and a back plate as long and as wide as
+ *  the case; z = 0 is the joint between the two. */
+const LOUIS = {
+  ...MUST, flank: 'joint',
+  brancardTop: 4.6, innerTopZ: 4.5, shoulderZ: 3.3, barTopZ: 4.3, barEdgeZ: 3.3, bezelTop: 4.65, glassEdge: 4.8, glassTop: 5.45, glassT: 0.9,   // [M] 6.35 over all; [R] metal 5.5, crystal 0.9 over it
+  backEdgeZ: -0.45, backZ: -0.9, backBevel: 0.7, backScrewX: 8.4, backScrewY: 10.2,     // [R] the mini's back (WGTA0352-5), [E] carried over to this width: none of this one is shown
+  sideScrewY: 7.21, sideScrewZ: 1.4, sideScrewR: 0.7,
+  crownZ: 1.57, crownR: 2.22, crownX0: 11.1, crownX1: 11.95, crownX2: 13.5, crownX3: 15.2, coneR0: 1.83, coneR1: 1.45, stoneR: 1.33,
+  barZ: 1.7, dialTop: 2.7, hourZ: 3.1, minuteZ: 3.42, pinTop: 3.78,
+};
+/** The same, hand-wound: flanks rounded to the front and to the back, the back a cushion held by four screws. */
+const WOUND = {
+  ...MUST, flank: 'round',
+  brancardTop: 4.95, innerTopZ: 4.85, shoulderZ: 3.6, barTopZ: 4.6, barEdgeZ: 3.6, bezelTop: 4.8, glassEdge: 5.05, glassTop: 5.57, glassT: 0.9,
+  backX: 10.1, backY: 11.1, backR: 0.8, backEdgeZ: -0.5, backZ: -1.05, backBevel: 3, backScrews: [[8.96, 9.97]],     // [R] WGTA0010-7
+  sideScrewY: 7.2, sideScrewZ: 1.8, sideScrewR: 0.75,
+  crownZ: 1.6, crownR: 2.22, crownX0: 11.1, crownX1: 11.95, crownX2: 13.45, crownX3: 15.2, coneR0: 1.83, coneR1: 1.45, stoneR: 1.33,
+  dialTop: 2.75, hourZ: 3.15, minuteZ: 3.47, pinTop: 3.85,
+};
+
 export const size = sizeOf({
   must: { D: MUST, over: { across: 22, long: 29.5, thick: 6.6 }, bracelet: BRACELET, strap: STRAP },
+  louis: { D: LOUIS, over: { across: 22, long: 29.5, thick: 6.35 }, strap: STRAP },
+  wound: { D: WOUND, over: { across: 22, long: 29.5, thick: 6.62 }, strap: STRAP },
 });
