@@ -91,7 +91,7 @@ function seenAs(m, key, { ridges = false, shell = null, play = 0 } = {}) {
 
 export function buildDial({ F, metals, model, renderer }) {
   const group = new THREE.Group(), look = { ...LOOK[model.dial], ...INK[model.ref] }, trim = metals(model).trim, z = D.dialZ, free = []; group.name = 'dial';
-  const keep = (t) => { free.push(t); return t; }, aniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 1, map = keep(colourMap(look, aniso));
+  const keep = (t) => { free.push(t); return t; }, aniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 1, map = keep(colourMap(look, aniso, Math.min(4096, renderer ? renderer.capabilities.maxTextureSize : 4096)));      // phones get less: kit/quality.js
   const add = (g, m, name, casts = false) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = casts; o.receiveShadow = true; group.add(o); return o; };
   const plate = (runs) => planarUV(lathe(runs, { segs: 180 }), HALF);
 
