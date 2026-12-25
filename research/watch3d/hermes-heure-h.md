@@ -24,10 +24,12 @@ them read on the maker's page yet.
 |---|---|---|---|---|
 | Mini | W403480WW00 | steel | étoupe Swift, white stitch | $3,675 |
 | Mini | W407842WW00 | steel | steel bracelet | none for the US |
-| Mini | W403477WW00 | yellow gold plated | étoupe, white stitch | not found |
+| Mini | W403477WW00 | yellow gold plated | étoupe, white stitch | $4,100 |
 | Mini | W404370WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,100 |
 | Mini | W404371WW00 | yellow gold plated | black Epsom, black stitch | $4,100 |
-| Small | W403486WW00 | steel | étoupe, white stitch | not found |
+| Small | W403486WW00 | steel | étoupe, white stitch | $3,875 |
+| Small | W404215WW00 | steel | gold-brown Epsom, white stitch | $3,675 |
+| Small | W404216WW00 | steel | black Epsom, black stitch | $3,675 |
 | Small | W407845WW00 | steel | steel bracelet | $4,500 |
 | Small | W404380WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,250 |
 | Small | W404381WW00 | yellow gold plated | black Epsom, black stitch | $4,250 |
@@ -36,11 +38,12 @@ them read on the maker's page yet.
 | Medium | W404230WW00 | steel | green-black Epsom, dark stitch | $4,000 |
 | Medium | W404389WW00 | yellow gold plated | étoupe, white stitch | $4,375 or $4,000 |
 | Medium | W404391WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,375 |
-| Medium | W404392WW00 | yellow gold plated | green-black Epsom, dark stitch | not found |
+| Medium | W404392WW00 | yellow gold plated | green-black Epsom, dark stitch | $4,375 |
 | Large | W404255WW00 | steel | gold-brown Epsom, white stitch | none for the US |
 | Large | W404256WW00 | steel | black Epsom, black stitch | $4,225 |
-| Large | W404257WW00 | steel | smooth tan leather, white stitch | not found |
+| Large | W404257WW00 | steel | smooth tan leather, white stitch | $4,225 |
 | Large | W404411WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,675 |
+| Large | W404412WW00 | yellow gold plated | black Epsom, black stitch | $4,475, the result names no reference |
 
 Left out because they carry stones: W404323, W404342, W404343 (stones on the case), W404258, W404448, W404450, W404452 (stones as hour
 markers). No front picture could be opened for W055538, W054073, W053843, W058017 and W036783, so they are not in the table.
