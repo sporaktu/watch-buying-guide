@@ -311,6 +311,18 @@
   "patek-6119": {
    "input": "9dea614accabc86e",
    "sha": "91667005690c148d"
+  },
+  "constellation-28": {
+   "input": "6ce4aa01a53b6222",
+   "sha": "d3825a9ef9b964ea"
+  },
+  "constellation-29": {
+   "input": "72d7f2ba9b25c793",
+   "sha": "b063e2f8dbd1d8ef"
+  },
+  "constellation-25": {
+   "input": "26c35794e5b92f0c",
+   "sha": "17055b9c849cf325"
   }
  },
  "brands": {

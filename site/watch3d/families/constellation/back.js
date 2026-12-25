@@ -66,8 +66,8 @@ export default (size) => {
   }
 
   /** Colour, roughness and height of the ring's engraving in one canvas: white metal, grey cuts. */
-  function engraving(maxAniso) {
-    const { c, x } = mmCanvas(3072, HALF);
+  function engraving(maxAniso, most) {
+    const { c, x } = mmCanvas(Math.min(3072, most), HALF);
     x.fillStyle = '#ffffff'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
     const bend = ([a, b]) => { const r = WORD.r + b, t = a / (WORD.r + 0.5); return [r * Math.sin(t), r * Math.cos(t)]; };
     const cut = (tone, grow) => {
@@ -103,13 +103,13 @@ export default (size) => {
     return { m, t };
   }
 
-  function buildBack({ M, metals, report }) {
+  function buildBack({ M, renderer, metals, report }) {
     const group = new THREE.Group(), inner = new THREE.Group(), mine = [];
     group.name = 'back'; inner.rotation.y = Math.PI; group.add(inner);
     const S = metals.steel, keep = (x) => { mine.push(x); return x; };
     const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = true; inner.add(m); return m; };
 
-    const edge = keep(copyOf(S.polished)), words = keep(engraving(M.maxAniso));
+    const edge = keep(copyOf(S.polished)), words = keep(engraving(M.maxAniso, renderer ? renderer.capabilities.maxTextureSize : 3072));
     edge.map = words; edge.roughness = 0.11;
     const top = section(), rim = top[top.length - 1];
     add(planarUV(lathe([top], { segs: 256 }), HALF), edge, 'back ring');
