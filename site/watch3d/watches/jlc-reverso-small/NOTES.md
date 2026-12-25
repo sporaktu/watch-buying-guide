@@ -90,7 +90,7 @@ watch therefore carries one triangle without area at the distance of the lug tip
 - **The bracelet's length and clasp**: the maker's pictures show neither. It has 17 pieces a half and a folding clasp hidden under links that run on.
 - **The pin buckle**, all of it, and the thicknesses of the folding buckle's blades. Strap lengths are the maker's; the path round the bar is not.
 - **The time the turn takes**: 0.75 seconds out, 1.5 over, 0.75 home.
-- **The minute hand of the quartz watches** creeps like the other's. How far it steps was not found.
+- **The minute hand of the quartz watches** creeps like the other's; how far it really steps was not found.
 
 ## Known faults
 
@@ -104,3 +104,36 @@ watch therefore carries one triangle without area at the distance of the lug tip
 ## Not done
 
 The movement, which no version shows; pulling or winding the crown; changing the strap by its levers.
+
+## Measures
+
+2,482 lines in 17 files of code, 241 KB, and these notes. A drawn frame, shadows included: 323,000 triangles in 64 draw calls on the folding buckle,
+321,000 to 333,000 in 56 to 58 on the pin buckle, 523,000 in 51 and 562,000 in 49 on the two bracelets (budget 850,000 and 300). Textures: 16 to 28, the
+largest the dial's and the strap's at 4,096 pixels; phones get 2,048. A strap takes about 0.6 seconds to paint. The watch shows after about 2 seconds.
+
+## Checks run on the finished watch
+
+On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2, clock at 10:08:30 on 26 November 2026.
+
+- The six views of all twelve versions, and at night and in the display case for the steel strap, steel bracelet and gold ones: strict, exit 0, no
+  warnings. The 19 close-ups below, on the strap, the bracelet and in gold, and the case half over and fully turned: the same.
+- `checkDims`, `checkFlip`, the strap's check and the bracelet's: nothing. Each was seen to fail when a figure was spoiled on purpose.
+- The case never comes nearer than 0.4 mm to the carriage on its whole way round.
+- The front against the maker's own at one scale: the twelve numerals lie within 0.04 mm of theirs and are 1.85 to 1.92 mm tall against 1.90 to 1.95.
+- By real pointer events: a tap slides, turns and seats the case, a second brings it back, a tap in mid-way holds it, V does the same, a drag or a tap
+  beside it does nothing; six versions three times round with nothing left in memory; a version changed while the case is open.
+- WebKit with an iPhone 15's profile: loads in about 2 seconds, and a tap turns the case over and back.
+- Skin depth on every band: at 160, 193 and 215 mm the deepest is the bracelet, 0.284 mm at 215 (limit 0.29); on the smaller arm at 125 and 150 mm the
+  carriage, 0.25. Lying in either hand, dial up or turned over: 0.05 mm at most.
+- No polished part goes black in the six views, in the studio light or the display case, on the strap and on the bracelet.
+- The leathers against the maker's flat pictures: hue and creases agree. Under the page's lamps the dark alligators read lighter than the maker's.
+- The GMT-Master II before and after: 736,705 triangles, 253 draw calls.
+
+Close-up cameras (azimuth, elevation, distance, point looked at): dial 0,0,50,0,0,2; name 0,-8,32,0,3,2; numerals -18,22,32,-5,-5,2; hands
+22,25,32,0,1,2; edge 30,-30,34,6,-8,2; low 20,-55,55,0,0,2; crown 90,6,32,12,0,0; ridges 25,35,34,4,11,1; lug 32,32,38,7,15,0; flank
+90,2,60,8,0,-1; strap 18,36,46,0,24,-6; buckle 180,-10,56,0,0,-46; lining 75,-12,52,0,22,-22; stamps 212,0,44,0,2,-4; stamps-low
+206,-8,38,0,-6,-4; edge-side 60,55,44,8,14,0. With `&flip=45e-2`: open-half 28,24,64,4,0,2; perlage 8,30,42,0,2,-1; wall -12,-28,36,0,10,-1.
+
+## Not checked
+
+Frame rate; Firefox; a real phone or Safari.

@@ -123,15 +123,19 @@ function paintPerlage(halfX, halfY, most, aniso) {
     const ring = new Float32Array(M + 1), warp = new Float32Array(M + 1); let a = 0, b = 0;
     for (let i = 0; i <= M; i++) { if (i % 3 === 0) a = (rand() - 0.5) * 0.26; if (i % 13 === 0) b = (rand() - 0.5) * 0.16; ring[i] = a + b; warp[i] = rand() * TAU; }
     const lean = [(rand() - 0.5) * 0.03, (rand() - 0.5) * 0.03], cx = (d.x + halfX) * k, cy = (d.y + halfY) * k;
-    const x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(W - 1, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(H - 1, Math.ceil(cy + R));
+    const x0 = Math.max(0, Math.floor(cx - R - 1)), x1 = Math.min(W - 1, Math.ceil(cx + R + 1)), y0 = Math.max(0, Math.floor(cy - R - 1)), y1 = Math.min(H - 1, Math.ceil(cy + R + 1));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.sqrt(dx * dx + dy * dy); if (r > R) continue;
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.sqrt(dx * dx + dy * dy); if (r > R + 1) continue;
       const ux = dx / Math.max(r, 1e-3), uy = dy / Math.max(r, 1e-3), t = r / R, i = r | 0;
       let s = ring[i] * (0.65 + 0.35 * Math.sin(warp[(i / 5) | 0] + 3 * Math.atan2(uy, ux))) * Math.min(1, r / 4) + 0.05 * t;
-      if (R - r < 2) s += 0.14;                                     // the disc's own rim, a hair deeper than the one it lies on
+      s += 0.14 * smooth(1 - Math.abs(R - 1.5 - r) / 2.5);           // the disc's own rim, a hair deeper than the one it lies on
+      const on = smooth((R + 1 - r) / 2), under = 1 - on;            // over its last two pixels it runs into what lies under it, or its edge would show as steps
       const nx = s * ux + lean[0], ny = s * uy + lean[1], l = 127 / Math.sqrt(1 + nx * nx + ny * ny), o = 4 * (y * W + x);
-      N[o] = 128 + nx * l; N[o + 1] = 128 + ny * l; N[o + 2] = 128 + l;
-      if (!(x & 1) && !(y & 1)) { const q = 4 * ((y >> 1) * w + (x >> 1)); G[q] = 128 + 127 * ux; G[q + 1] = 128 + 127 * uy; G[q + 2] = 255 * smooth((r - 2) / 8); }
+      N[o] = N[o] * under + (128 + nx * l) * on; N[o + 1] = N[o + 1] * under + (128 + ny * l) * on; N[o + 2] = N[o + 2] * under + (128 + l) * on;
+      if (!(x & 1) && !(y & 1)) {
+        const q = 4 * ((y >> 1) * w + (x >> 1)), way = (G[q] - 128) * ux + (G[q + 1] - 128) * uy < 0 ? -under : under;       // a scratch has no head or tail: turned so that the two add up
+        G[q] = 128 + (G[q] - 128) * way + 127 * ux * on; G[q + 1] = 128 + (G[q + 1] - 128) * way + 127 * uy * on; G[q + 2] = G[q + 2] * under + 255 * smooth((r - 2) / 8) * on;
+      }
     }
   }
   return { normal: texture(N, W, H, { aniso }), grain: texture(G, w, h, { aniso }) };
