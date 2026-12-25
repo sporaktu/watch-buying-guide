@@ -76,12 +76,12 @@ export class Bins {
   }
 }
 
-/** A flat face at x, its outline and holes in (u, v), looking to side +1 or -1. */
-function flank(outline, holes, x, side, grey) {
-  const flat = [outline, ...holes].flat(), v2 = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), P = [], N = [], U = [], C = [];
+/** A flat face at x (a function of u), its outline and holes in (u, v), looking to side +1 or -1. lean: how far its normals turn outwards at its rim, as polishing leaves them. */
+function flank(outline, holes, x, side, grey, lean = 0) {
+  const flat = [outline, ...holes].flat(), mid = [0, 1].map((k) => (max(...outline.map((p) => p[k])) + min(...outline.map((p) => p[k]))) / 2), far = [0, 1].map((k) => max(...outline.map((p) => abs(p[k] - mid[k])))), v2 = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), P = [], N = [], U = [], C = [];
   for (const t of THREE.ShapeUtils.triangulateShape(v2(outline), holes.map(v2))) {
     const [a, b, c] = t.map((i) => flat[i]), ccw = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) > 0;
-    for (const p of ccw === side > 0 ? [a, b, c] : [a, c, b]) { P.push(x, p[0], p[1]); N.push(side, 0, 0); U.push(p[0] / BRUSH_TILE, p[1] / BRUSH_TILE); C.push(grey, grey, grey); }
+    for (const p of ccw === side > 0 ? [a, b, c] : [a, c, b]) { P.push(x(p[0]), p[0], p[1]); const nu = lean * (p[0] - mid[0]) / far[0], nv = lean * (p[1] - mid[1]) / far[1], l = hypot(1, nu, nv); N.push(side / l, nu / l, nv / l); U.push(p[0] / BRUSH_TILE, p[1] / BRUSH_TILE); C.push(grey, grey, grey); }
   }
   const g = new THREE.BufferGeometry();
   for (const [k, l, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, s));
@@ -89,26 +89,27 @@ function flank(outline, holes, x, side, grey) {
 }
 
 /**
- * One piece: prof pushed from x0 to x1. a, b: its two sides, { r: the round of the edge, n: steps round it, grey: how much light the side gets,
- * bright: the edge is polished under the piece too, holes: circles [u, v, r] left open in it }. under: the finish of what faces the wrist.
+ * One piece: prof pushed from x0 to x1 (numbers, or functions of u). a, b: its two sides, { r: the round of the edge, n: steps round it, grey: how much light the side gets,
+ * bright: the edge is polished under the piece too, holes: circles [u, v, r] left open in it }. under: the finish of what faces the wrist, wall: of its two ends.
  * shade(nu, nv): the light on a face by the way it looks.
  */
-export function bar(out, put, prof, x0, x1, a, b, { top = 'polished', under = 'brushed', nTop = 2, crown = 0, u0 = 0, shade = () => 1 } = {}) {
-  const side = (s) => ({ r: s.r, n: s.n, rings: 1, dome: 0 }), G = sweep(prof, () => x0, () => x1, { a: side(a), b: side(b), crown, nTop }), n = G.n, nor = normals2(prof), len = [0];
+export function bar(out, put, prof, x0, x1, a, b, { top = 'polished', under = 'brushed', wall = top, nTop = 2, crown = 0, u0 = 0, shade = () => 1 } = {}) {
+  const side = (s) => ({ r: s.r, n: s.n, rings: 1, dome: 0 }), [xa, xb] = [x0, x1].map((v) => (typeof v === 'function' ? v : () => v)), G = sweep(prof, xa, xb, { a: side(a), b: side(b), crown, nTop }), n = G.n, nor = normals2(prof), len = [0];
   for (let i = 1; i <= n; i++) { const p = prof[i - 1], q = prof[i % n]; len.push(len[i - 1] + hypot(q[0] - p[0], q[1] - p[1])); }
   const jA0 = 2, jA1 = jA0 + a.n, jB0 = jA1 + nTop + 2, jB1 = jB0 + b.n, light = prof.map((_, i) => shade(...nor[i]));
   const uv = (i, j, x, o) => { o[0] = (u0 + len[i]) / BRUSH_TILE; o[1] = x / BRUSH_TILE; };
   const grey = (i, j) => { const q = G.kinds[j], l = light[i % n]; if (!q.fil) return l; const s = q.fil < 0 ? a : b, f = sin(q.phi); return s.bright ? l + (1 - l) * f : l + (min(l, s.grey) - l) * f * f; };
-  const down = (i) => nor[i % n][1] < -0.45, sA = a.bright ? jA1 : jA0, sB = b.bright ? jB0 : jB1;
-  for (let i = 0; i < n;) {      // runs of rows that face the wrist, and runs that do not
-    let e = i + 1; while (e < n && (down(e) && down(e + 1)) === (down(i) && down(i + 1))) e++;
-    out.add((down(i) && down(i + 1)) ? under : top, put(strip(G, sA, sB, uv, grey, i, e))); i = e;
+  const kind = (i) => { const q = nor[i % n], w = nor[(i + 1) % n]; return min(abs(q[0]), abs(w[0])) > 0.9 ? wall : max(q[1], w[1]) < -0.45 ? under : top; };
+  const sA = a.bright ? jA1 : jA0, sB = b.bright ? jB0 : jB1;
+  for (let i = 0; i < n;) {      // runs of rows of one finish
+    let e = i + 1; while (e < n && kind(e) === kind(i)) e++;
+    out.add(kind(i), put(strip(G, sA, sB, uv, grey, i, e))); i = e;
   }
   if (a.bright) out.add('polished', put(strip(G, jA0, jA1, uv, grey)));
   if (b.bright) out.add('polished', put(strip(G, jB0, jB1, uv, grey)));
-  for (const [s, x, dir] of [[a, x0, -1], [b, x1, 1]]) {
+  for (const [s, x, dir] of [[a, xa, -1], [b, xb, 1]]) {
     const c = Array.isArray(crown) ? crown[dir < 0 ? 0 : 1] : crown, ring = insetPoly2(prof, s.r + c), round = ([u, v, r]) => Array.from({ length: 20 }, (_, i) => [u + r * cos(TAU * i / 20), v + r * sin(TAU * i / 20)]);
-    out.add(s.finish || top, put(flank(ring, (s.holes || []).map(round), x, dir, s.bright ? 0.95 : s.grey)));
+    out.add(s.finish || top, put(flank(ring, (s.holes || []).map(round), x, dir, s.bright ? 0.95 : s.grey, s.lean)));
   }
 }
 
@@ -176,14 +177,15 @@ function endPiece(out, D, B, S) {
     // the band's bar runs into the brancard
     const pin = new THREE.CylinderGeometry(0.55, 0.55, D.innerX + 0.4 - W + 0.5, 16, 1); pin.rotateZ(PI / 2); pin.translate(s * (W - 0.5 + (D.innerX + 0.4 - W + 0.5) / 2), bar0[0], bar0[1]); out.add('soft', pin);
   }
-  bar(out, put, shell, arm - X - 0.004, X - arm + 0.004, cut, cut, { under: 'shaded', shade: (u, v) => (v < -0.5 ? 0.35 : 1) });
+  bar(out, put, shell, arm - X - 0.004, X - arm + 0.004, cut, cut, { under: 'shaded', shade: (u, v) => (v < -0.5 ? 0.35 : dim(u, v)) });
   // the lever [R] WSTA0122-6: a thick rounded grip across the window, a narrower neck, and the sleeve round the bar
   const G = X - arm - 0.12, lay = placed({ P: bar0, th: e.th }), c = { r: 0.12, n: 2, grey: 0.5 }, round = (p) => densify(roundCorners(p), 1.3, 0.06, 0.62), soft = { under: 'polished', nTop: 1 };
   bar(out, lay, round([[win - 2.25, -1.6, 0.75, 5], [win - 0.12, -1.6, 0.75, 5], [win - 0.12, 0.2], [win - 2.25, 0.2]]), -G, G, c, c, soft);
   bar(out, lay, round([[0.4, -0.95, 0.1, 2], [win - 2.0, -0.95, 0.1, 2], [win - 2.0, 0.2], [0.4, 0.2]]), -0.46 * G, 0.46 * G, c, c, soft);
   bar(out, lay, Array.from({ length: 24 }, (_, i) => [1.05 * cos(TAU * i / 24), 1.05 * sin(TAU * i / 24)]), -G, G, c, c, { ...soft, shade: () => 0.8 });
-  // dark behind the slits: between tubes, plate, brancards and the brushed bar
-  out.add('dark', box(-D.innerX - 0.1, D.innerX + 0.1, D.bodyY - 0.2, D.barY + 1.2, 1.0, 2.7));
+  // dark behind the slits: along the brushed bar, and beside the tubes; the sleeve stays open to the back
+  out.add('dark', box(-D.innerX - 0.1, D.innerX + 0.1, D.bodyY - 0.2, wall + 0.2, 1.2, 2.7));
+  for (const s of [1, -1]) for (const [x0, x1] of [[X - 0.1, X + K.tubeGap + 0.1], [W - 0.1, D.innerX + 0.1]]) out.add('dark', box(...(s > 0 ? [x0, x1] : [-x1, -x0]), wall + 0.1, D.barY + 1.2, 1.4, 2.6));
 }
 
 export default (size) => ({
@@ -191,19 +193,19 @@ export default (size) => ({
     const D = size.of(model), B = size.bracelet(model), o = B.spec, F = metal(model), S = shapes(B), group = new THREE.Group(); group.name = 'bracelet';
     const check = checks(B, S); if (report) { report.bracelet = { ...B.summary, band: check }; for (const t of [...B.failures, ...check.failures]) report.warnings.push(`bracelet: ${t}`); }
     const X = o.plateW / 2, Xi = X + K.seam, W = o.width / 2, half = new Bins(), middle = new Bins(), V = 0.72;
-    const ends = (u, v) => 1 - 0.5 * u * u * (v < 0 ? 0.7 : 1), inner = { r: 0.12, n: 2, grey: 0.3 }, seam = { r: 0.12, n: 2, grey: 0.55 };
+    const ends = (u) => 1 - 0.75 * u ** 4, inner = { r: 0.12, n: 2, grey: 0.3 }, seam = { r: 0.12, n: 2, grey: 0.55 };
     const link = (out, i, s, holes) => {      // holes: { 1: [...], '-1': [...] } in the crown's flank and in the other
-      const f = B.links[i], put = placed(f), outer = (side) => ({ r: 0.3, n: 4, bright: true, holes: holes[side] || [] }), u0 = i * 3.7;
-      bar(out, put, S.pads[i], Xi, W, inner, outer(1), { crown: [0.02, 0.05], shade: ends, u0 });
-      bar(out, put, S.pads[i], -W, -Xi, outer(-1), inner, { crown: [0.05, 0.02], shade: ends, u0: u0 + 1.3 });
-      bar(out, put, S.bars[i], -Xi - 0.25, Xi + 0.25, { r: 0.02, n: 1, grey: 0.3 }, { r: 0.02, n: 1, grey: 0.3 }, { top: 'brushed', nTop: 1, shade: (u, v) => 1 - 0.75 * u * u, u0: u0 + 2.1 });
+      const f = B.links[i], put = placed(f), outer = (side) => ({ r: 0.3, n: 4, bright: true, lean: 0.07, holes: holes[side] || [] }), u0 = i * 3.7;
+      bar(out, put, S.pads[i], Xi, W, inner, outer(1), { crown: [0.02, 0.05], wall: 'walls', shade: ends, u0 });
+      bar(out, put, S.pads[i], -W, -Xi, outer(-1), inner, { crown: [0.05, 0.02], wall: 'walls', shade: ends, u0: u0 + 1.3 });
+      bar(out, put, S.bars[i], -Xi - 0.25, Xi + 0.25, { r: 0.02, n: 1, grey: 0.3 }, { r: 0.02, n: 1, grey: 0.3 }, { top: 'brushed', nTop: 1, shade: (u) => 1 - 0.85 * u * u, u0: u0 + 2.1 });
       // dark behind the slits: from inside the bar, past the plate's end, to short of the pads' ends
       for (const d of [-1, 1]) out.add('dark', put(box(-Xi - 0.1, Xi + 0.1, ...[d * (o.barL / 2 - 0.15), d * (o.padL / 2 - V)].sort((a, b) => a - b), -0.5, 0.95)));
     };
     for (let i = 0; i < B.n; i++) {
       const at = [-o.pinH / 2, o.pinH / 2]; link(half, i, 1, { 1: at.map((u) => [u, 0, K.ringR]) });
       at.forEach((u, k) => screw(half, placed(B.links[i]), 1, W, u, 0, K.slots[i % K.slots.length][k]));
-      bar(half, placed(B.plates[i]), S.plates[i], -X, X, seam, seam, { crown: 0.02, shade: (u, v) => 1 - 0.55 * u * u, u0: i * 5.1 + 2 });
+      bar(half, placed(B.plates[i]), S.plates[i], -X, X, seam, seam, { crown: 0.02, wall: 'walls', shade: ends, u0: i * 5.1 + 2 });
     }
     endPiece(half, D, B, S);
     const hole = [[0, K.holeV, K.holeR]]; link(middle, B.n, 0, { 1: hole, '-1': hole });
@@ -214,7 +216,8 @@ export default (size) => ({
     }
     // the 6 o'clock half is this one turned round the axis of the dial
     const all = new Bins(); for (const src of [half, middle]) for (const [bin, list] of Object.entries(src.bins)) for (const g of list) { all.add(bin, g); if (src === half) { const t = g.clone(); t.rotateZ(PI); all.add(bin, t); } }
-    group.add(...all.meshes({ polished: F.polishedAO, brushed: F.brushedAO, shaded: F.brushedAO, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'links'));
-    return { group };
+    const walls = F.polishedAO.clone();      // a clone has no lift: two walls a hair apart are dark
+    group.add(...all.meshes({ polished: F.polishedAO, walls, brushed: F.brushedAO, shaded: F.brushedAO, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'links'));
+    return { group, dispose() { walls.dispose(); } };
   },
 });

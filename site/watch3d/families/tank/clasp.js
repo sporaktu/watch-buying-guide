@@ -5,7 +5,7 @@
 // It is drawn on the smooth curve through the links' undersides (outerCurve of bracelet.js, turned inwards): t runs along that curve from
 // 12 to 6 with 0 in the middle of the clasp, d goes from there towards the wrist, x across as the watch's.
 import * as THREE from '../../vendor/three.module.js';
-import { lathe } from '../../kit/geo.js';
+import { BRUSH_TILE, lathe } from '../../kit/geo.js';
 import { densify, roundCorners } from '../../kit/link.js';
 import { domed, plate as blank } from '../../kit/finishes.js';
 import { Bins, bar, LINK, onFlank, outerCurve } from './bracelet.js';
@@ -23,7 +23,7 @@ const C = {
   rise: 5.2,             // [R] over so much the inside comes down to the hinge
   // along t from the middle: where the slot begins, the blade's head, its stem
   slot0: 1.6, head0: 2.4, head1: 3.15, wide0: 4.3,
-  seam: 0.05,            // [E]
+  seam: 0.11,            // [R] the dark line round the blades
 };
 /** Read off for two widths, and drawn between them for others: the hinges apart (straight across), the clasp's middle towards 12 from the
  *  bracelet's, and the words: [middle, length, height] on the 12 side and the 6 side. */
@@ -48,34 +48,40 @@ export function claspLine(B) {
 export default (size) => ({
   buildClasp({ metal, model, renderer }) {
     const B = size.bracelet(model), o = B.spec, F = metal(model), L = claspLine(B), p = L.end, out = new Bins(), group = new THREE.Group(); group.name = 'clasp';
-    const k = o.plateW / 12.3, W = 0.4 * o.plateW, W1 = 0.374 * o.plateW, W0 = 0.341 * o.plateW, stem = 1.75 * k, head = 3.0 * k, hinge = 0.415 * o.plateW, same = (g) => g;
+    const k = o.plateW / 12.3, W = 0.4 * o.plateW, W1 = 0.374 * o.plateW, W0 = 0.341 * o.plateW, stem = 1.75 * k, head = 3.0 * k, hinge = 0.415 * o.plateW;
+    // back from a height y to t, and the grain laid along t so that it runs on from piece to piece
+    const table = Array.from({ length: 121 }, (_, i) => { const t = (i / 60 - 1) * 1.2 * p; return [L.on(t, 0.8)[0], t]; }), tAt = (y) => { let i = 1; while (i < 120 && table[i][0] > y) i++; const [a, b] = [table[i - 1], table[i]]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); };
+    const same = (q) => { const P = q.attributes.position, U = q.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, tAt(P.getY(i)) / BRUSH_TILE, P.getX(i) / BRUSH_TILE); return q; };
     const inner = (t) => C.thick + (C.deep - C.thick) * smooth((abs(t) - (p - C.rise)) / (C.rise - 0.9));
     // a slab between two depths from t0 to t1, seen from the side; r: the round of its inner corners at the two ends
-    const slab = (t0, t1, d0, d1, r0 = 0.1, r1 = r0, step = 1.15) => {
-      const n = max(1, Math.ceil((t1 - t0) / step)), at = (i, d) => { const t = t0 + (t1 - t0) * i / n; return L.on(t, typeof d === 'function' ? d(t) : d); }, pts = [];
+    const slab = (t0, t1, d0, d1, r0 = 0.1, r1 = r0, swell = false) => {
+      // the points stand closer where the inside bends down to the hinge, and where the rails swell out
+      const ts = [t0]; for (let t = t0; typeof d1 === 'function' && t < t1;) { t += swell && abs(abs(t) - C.wide0 - 0.6) < 0.95 ? 0.26 : abs(t) > p - C.rise - 0.6 ? 0.62 : 1; if (t < t1 - 0.3) ts.push(t); } if (typeof d1 !== 'function') { const m = Math.ceil((t1 - t0) / 1.5); for (let i = 1; i < m; i++) ts.push(t0 + (t1 - t0) * i / m); } ts.push(t1);
+      const n = ts.length - 1, at = (i, d) => { const t = ts[i]; return L.on(t, typeof d === 'function' ? d(t) : d); }, pts = [];
       for (let i = 0; i <= n; i++) pts.push([...at(n - i, d1), i === 0 ? r1 : i === n ? r0 : 0, 3]);
       for (let i = 0; i <= n; i++) pts.push([...at(i, d0), 0, 0]);
       let a = 0; pts.forEach((q, i) => { const s = pts[(i + 1) % pts.length]; a += q[0] * s[1] - s[0] * q[1]; }); if (a < 0) pts.reverse();
       return densify(roundCorners(pts), 99, 0.05, 1.6);
     };
-    const edge = (r = 0.1) => ({ r, n: 2, bright: true }), cut = { r: 0, n: 1, grey: 1 }, seam = { r: 0.05, n: 1, bright: true }, satin = { top: 'satin', under: 'satin', nTop: 1 };
-    const both = (prof, x0, x1, a, b) => { bar(out, same, prof, x0, x1, a, b, satin); bar(out, same, prof, -x1, -x0, b, a, satin); };
+    const edge = (r = 0.1) => ({ r, n: 2, bright: true }), cut = { r: 0, n: 1, grey: 1 }, seam = { r: 0.035, n: 1, bright: true }, satin = { top: 'satin', under: 'satin', nTop: 1 };
+    const both = (prof, x0, x1, a, b) => { const back = typeof x1 === 'function' ? (y) => -x1(y) : -x1; bar(out, same, prof, x0, x1, a, b, satin); bar(out, same, prof, back, -x0, b, a, satin); };
     // the base plate, polished at its edges, and dark in the slots and seams on it
-    bar(out, same, slab(-p, p, 0, C.base, 0.02, 0.02, 1.5), -W, W, { ...edge(0.12), finish: 'polished' }, { ...edge(0.12), finish: 'polished' }, satin);
+    bar(out, same, slab(-p, p, 0, C.base, 0.02), -W, W, { ...edge(0.12), finish: 'polished' }, { ...edge(0.12), finish: 'polished' }, satin);
     const low = C.base - 0.06;
-    for (const [t0, t1] of [[-p + 0.6, -C.slot0 + 0.1], [C.slot0 - 0.1, p - 0.6]]) bar(out, same, slab(t0, t1, low, C.base + 0.06, 0, 0, 2.5), -head - 0.1, head + 0.1, cut, cut, { top: 'dark', under: 'dark', nTop: 1 });
+    for (const [t0, t1] of [[-p + 0.6, -C.slot0 + 0.1], [C.slot0 - 0.1, p - 0.6]]) bar(out, same, slab(t0, t1, low, C.base + 0.06, 0), -head - 0.1, head + 0.1, cut, cut, { top: 'dark', under: 'dark', nTop: 1 });
     // the frame: the bridge in the middle, and at both sides rails that grow wider past the bridge
     const g = C.seam;
     bar(out, same, slab(-C.slot0, C.slot0, low, inner, 0.08), -head - g - 0.004, head + g + 0.004, cut, cut, satin);
-    both(slab(-p + 0.5, p - 0.5, low, inner), head + g, W0, cut, edge());
+    // [R] past the bridge its rails swell out in a soft S
+    const wide = (y) => W0 + (W1 - W0) * smooth((abs(tAt(y)) - C.wide0) / 1.3);
+    both(slab(-p + 0.5, p - 0.5, low, inner, 0.1, 0.1, true), head + g, wide, cut, edge());
     for (const s of [-1, 1]) {
       const run = (a, b, r0, r1) => (s > 0 ? slab(a, b, low, inner, r0, r1) : slab(-b, -a, low, inner, r1, r0));
-      both(run(C.wide0, p - 0.5, 0.35, 0.05), W0 - 0.12, W1, cut, edge());
       both(run(C.head1 + g, p - 0.5, 0.05, 0.05), stem + g, head + g + 0.004, seam, cut);
       // the blade: its head in the slot, its stem out to the hinge
       const h = { r: 0.06, n: 2, bright: true };
-      bar(out, same, run(C.head0, C.head1, 0.1, 0.05), -head, head, h, h, satin);
-      bar(out, same, run(C.head1 - 0.15, p - 0.5, 0, 0.05), -stem, stem, seam, seam, satin);
+      both(run(C.head0, C.head1, 0.1, 0.05), stem - 0.2, head, cut, h);
+      bar(out, same, run(C.head0, p - 0.5, 0.1, 0.05), -stem, stem, seam, seam, satin);
       // the hinge: three barrels, and a screw head at either end
       const [ey, ez] = L.on(s * p, C.eyeR), third = 2 * hinge / 3, turn = s > 0 ? 8 : -5;
       for (const i of [-1, 0, 1]) {
@@ -104,7 +110,7 @@ export default (size) => ({
         const H = cap * 1.7, wide = len + cap, W2 = 1024, H2 = Math.round(W2 * H / wide), c = document.createElement('canvas'); c.width = W2; c.height = H2;
         const x = c.getContext('2d'), u = W2 / wide; x.clearRect(0, 0, W2, H2); x.setTransform(u, 0, 0, -u, W2 / 2, H2 / 2);
         // a light lower lip, then the cut itself
-        x.strokeStyle = 'rgba(255,255,255,0.55)'; sans(x, text, 0.03, -cap / 2 - 0.035, cap, len, 0.13); x.strokeStyle = '#4b4c4e'; sans(x, text, 0, -cap / 2, cap, len, 0.135);
+        x.strokeStyle = 'rgba(255,255,255,0.4)'; sans(x, text, 0.03, -cap / 2 - 0.035, cap, len, 0.13); x.strokeStyle = '#333437'; sans(x, text, 0, -cap / 2, cap, len, 0.135);
         const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = min(8, renderer?.capabilities?.getMaxAnisotropy?.() || 1);
         const m = lifted(F.engraved.clone(), 0.12, 0.1); m.color.set(0xffffff); m.map = map; m.transparent = true; m.depthWrite = false; own.push(map, m);
         const n = 16, P = [], N = [], U = [], I = [];
