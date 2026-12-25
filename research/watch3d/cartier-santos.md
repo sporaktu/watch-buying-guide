@@ -24,7 +24,7 @@ Default: WSSA0018, large, steel, silvered opaline dial, US$9,200 [M]. Every one 
 | WGSA0018 | large | rose gold | silvered opaline | bracelet | gray alligator | 48,800 |
 | WGSA0019 | large | rose gold | silvered opaline | gray alligator | calfskin (color not shown) | 25,000 |
 | WSSA0039 | large | steel and ADLC | black | black rubber | black alligator | 9,850 |
-| WSSA0089 | large | titanium | white | bracelet | dark gray alligator | 11,500 |
+| WSSA0089 | large | titanium | silvered opaline | bracelet | dark gray alligator | 11,500 |
 | WSSA0029 | medium | steel | silvered opaline | bracelet | tan calfskin | 8,400 |
 | WSSA0061 | medium | steel | graduated green | bracelet | green alligator | 8,400 |
 | WSSA0063 | medium | steel | graduated blue | bracelet | blue alligator | 8,400 |

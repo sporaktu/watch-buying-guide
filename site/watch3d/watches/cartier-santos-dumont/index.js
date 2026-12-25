@@ -21,6 +21,10 @@ export const about = {
   hint: 'Drag to rotate.',
   caption: 'After the Santos-Dumont large, 31.4 mm, ref. WSSA0085.',
   options: { axes, models },
+  views: {       // the stage's own cut off the strap
+    hero: { dir: [0.38, 0.41, 0.83], dist: 165, target: [-0.7, 6, -11.6] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 186, target: [-5.8, -1.4, -12.6] },
+  },
 };
 
 const FIXED = [['crystal', () => import('./bezel.js'), 'buildCrystal']];

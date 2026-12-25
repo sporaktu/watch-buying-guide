@@ -35,6 +35,14 @@ const UNITS = {
   band: { key: (m) => (m.band === 'strap' ? `${m.leather} ${m.metal}` : `${m.band} ${m.metal}`), parts: (m) => (m.band === 'bracelet' ? BRACELET : STRAP) },
 };
 
+/** The stage's own views that would cut off the bracelet, set a little farther off or aside. Both sizes share them, so a change of size shows true to scale. */
+export const views = {
+  hero: { dir: [0.38, 0.41, 0.83], dist: 172, target: [-1.4, 5.8, -11.2] },
+  side: { dir: [1, 0.06, 0.03], dist: 188, target: [0, 0, -23.2] },
+  back: { dir: [0.6, 0.1, -0.79], dist: 200, target: [-6.3, -1.3, -13] },
+  clasp: { dir: [0.12, -0.16, -1], dist: 178, target: [3.5, -1.2, -29.4] },
+};
+
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
 export const santos = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,
