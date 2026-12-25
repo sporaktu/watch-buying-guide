@@ -41,8 +41,8 @@ What the Small's notes say holds here too. For this size alone:
 
 ## Measures
 
-The front beside Hermès's W408339WW00 at 15.05 px a mm: case edges within 0.2 mm (2.0%), crown 2.0% short. Single tour 489,359 triangles and
-65 draw calls, double tour 657,503 and 65.
+The front beside Hermès's W408339WW00 at 15.05 px a mm: case edges within 0.2 mm (2.0%), crown 2.0% short. Single tour 489,358 triangles and
+64 draw calls, double tour 657,502 and 64.
 
 ## Checks run, and what was not checked
 

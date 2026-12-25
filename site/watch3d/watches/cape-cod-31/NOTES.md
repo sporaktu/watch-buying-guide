@@ -122,9 +122,9 @@ because its camera looks slightly down.
 
 | Version | Triangles | Draw calls |
 |---|---|---|
-| Double tour (W040243WW00) | 677,531 | 63 |
-| Single tour (W040232WW00) | 496,667 | 63 |
-| Steel bracelet (W403520WW00) | 759,455 | 35 |
+| Double tour (W040243WW00) | 677,530 | 62 |
+| Single tour (W040232WW00) | 496,666 | 62 |
+| Steel bracelet (W403520WW00) | 759,454 | 34 |
 
 ## Checks run on the finished watch
 
@@ -139,8 +139,11 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
 - Every version put on in turn and back again, twice, two at once, and thrown away: right version each time, nothing left in memory.
 - On the wrist (`tools/wrist-depth.mjs`): the feminine arm at 125 and 150 mm, the masculine one at 160, 193 and 215 mm. The deepest part of any
   strap, bracelet, buckle or back lies 0.27 mm in the skin; the limit is 0.29.
-- In the hand (`tools/held-depth.mjs`), both views: passes for both tours, the bracelet, the folding clasps and the rubber; deepest 0.12 mm.
+- In the hand (`tools/held-depth.mjs`), both views: passes for both tours, the bracelet, the folding clasps and the rubber; deepest 0.17 mm.
 - Sleeves (`tools/cloth-check.mjs`): 550 over the four sizes, none through a watch.
+- Phone mode (`quality=light`): six views of W040243WW00 and W408275WW00, exit 0 and no warnings. In WebKit with an iPhone 15 profile, a change
+  of every choice in all four sizes (`tools/webkit-options-check.mjs`): passes.
+- The flat dial of each size, and the still without WebGL: no message in the console.
 - The GMT-Master II, for comparison: 736,705 triangles and 253 draw calls, as before this watch was built.
 
 ## Not checked

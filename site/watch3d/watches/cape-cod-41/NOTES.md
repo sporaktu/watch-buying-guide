@@ -54,7 +54,7 @@ What the Small's notes say holds here too. For this size alone:
 ## Measures
 
 The front beside Hermès's W044344WW00: case edges within 0.35 mm (2.2%), lug height 0.4% short, crown 1.1% short. The quartz watch on a strap has
-507,107 triangles and 67 draw calls.
+507,106 triangles and 66 draw calls, the steel automatic 565,793 and 101, the titanium one 350,118 and 89.
 
 ## Checks run, and what was not checked
 
