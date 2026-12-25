@@ -62,7 +62,7 @@ export const D = {
   backR: 14.9, backZ: -2.62,    // [R] side
   backCone: [[14.6, -1.5], [12.0, -2.5]],                             // [R] side, back: the sloping ring that carries the engraving, [r, z]
   backGlassR: 11.4, backGlassLow: -2.62, backGlassUp: -2.02,          // [R] back; [E] 0.12 proud of the ring, and its thickness
-  backRingR: 9.95, backRingZ: -1.92,                                  // [R] the brushed ring under the glass's edge: its opening; [E]
+  backRingR: 9.88, backRingZ: -1.92,                                  // [R] the brushed ring under the glass's edge: its opening; [E]
   moveR: 10.6, moveTop: 2.45, moveLow: -1.2,                          // [M] 3.65 thick; [E] where it lies
   screwR: 14.1, screws: 6,      // [R] back: slotted screws, the first at 12
 };

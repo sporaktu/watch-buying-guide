@@ -101,7 +101,9 @@ function buildBack({ M, F, metals, model }) {
   ring.push(flatRing(13.2, SEAT_R, SEAT_Z, { segs: 160, down: true }));
   for (const g of ring) if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
   add(ring, body.polished, 'back ring', true);
-  add([lathe([[[D.backGlassR + 0.02, -2.28], [11.7, -2.3], [IN[0] - 0.14, IN[1] + 0.03]]], { segs: 128 })], F.gasket, 'back gasket');
+  // [R] a hollow of shaded metal, then the fine dark line the glass sits in
+  add([lathe([[[D.backGlassR + 0.07, -2.3], [11.56, -2.3], [11.68, -2.33], [11.8, -2.4], [IN[0] - 0.14, IN[1] + 0.03]]], { segs: 160 })], body.groove, 'back step');
+  add([lathe([[[D.backGlassR - 0.02, -2.28], [D.backGlassR + 0.07, -2.3]]], { segs: 128 })], F.gasket, 'back gasket');
 
   // --- under the glass: a brushed ring and its wall, down to the movement ---
   add([lathe([[[D.backRingR, D.backRingZ + 0.04], [D.backRingR + 0.05, D.backRingZ], [D.backGlassR + 0.1, D.backRingZ]]], { segs: 160 }), lathe([[[D.backRingR, D.moveLow + 0.1], [D.backRingR, D.backRingZ + 0.04]]], { segs: 160 })], body.satin, 'back inner ring');
