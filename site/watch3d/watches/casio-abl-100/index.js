@@ -40,6 +40,7 @@ export const about = {
   hint: 'Drag to rotate. The four buttons work: ADJUST shows the steps, LIGHT the backlight.',
   caption: 'After the Casio Vintage ABL-100.',
   options: { axes, models },
+  views: { back: { dir: [0.6, 0.1, -0.79], dist: 182, target: [0, 0, -22] } },   // the kit's own cuts the clasp off
   flat: { outline },
 };
 
