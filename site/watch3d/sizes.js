@@ -13,8 +13,11 @@ export const SIZES = {
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
   'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
   'brew-metric': { diameter: 36, thickness: 10.75, lugToLug: 41.5 },   // M P P
-  'cartier-tank-22': { diameter: 22, thickness: 6.6, lugToLug: 29.5 },   // M M M; the width and the length of the case
-  'cartier-tank-25-5': { diameter: 25.5, thickness: 6.6, lugToLug: 33.7 },   // M M M; the width and the length of the case
+  'cartier-tank-16-5': { diameter: 16.5, thickness: 6.2, lugToLug: 24 },   // M M M; the width and the length of the case
+  'cartier-tank-22': { diameter: 22, thickness: 6.6, lugToLug: 29.5, of: { WGTA0342: { thickness: 6.35 }, WGTA0358: { thickness: 6.35 }, 'WGTA0358-brown': { thickness: 6.35 }, WGTA0010: { thickness: 6.62 }, WGTA0061: { thickness: 6.62 }, 'WGTA0061-burgundy': { thickness: 6.62 } } },   // M M M; the width and the length of the case
+  'cartier-tank-25-5': { diameter: 25.5, thickness: 6.6, lugToLug: 33.7, of: { WGTA0343: { thickness: 6.33 } } },   // M M M; the width and the length of the case
+  'cartier-tank-27-75': { diameter: 27.75, thickness: 8.18, lugToLug: 38.1 },   // M M M; the width and the length of the case
+  'cartier-tank-31': { diameter: 31, thickness: 8.37, lugToLug: 41 },   // M M M; the width and the length of the case
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P

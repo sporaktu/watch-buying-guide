@@ -102,8 +102,8 @@ export function solveStrap(D, spec) {
   need(holeS[holeS.length - 1] <= o.long - o.tip + 1, 'the last hole is in the tip');
   need(holeS[0] > 12, 'the first hole is too near the case');
   const a0 = loop(uP), a1 = loop(uP + o.frame1), bend = Math.abs((a1.P[0] - a0.P[0]) * a0.N[0] + (a1.P[1] - a0.P[1]) * a0.N[1]);
-  // the buckle is curved itself, by about 0.8 over its length in the maker's side picture
-  need(bend < 1, `the strap bends ${bend.toFixed(2)} mm away under the buckle`);
+  // the buckle is curved itself: by about 0.8 over its length in the maker's side pictures, by 1.1 on the 16.5 mm one (`bendMax`)
+  need(bend < (o.bendMax || 1), `the strap bends ${bend.toFixed(2)} mm away under the buckle`);
   for (let u = 3; u < half; u += 1) { const q = loop(u), f = faces(u), y = Math.abs(q.P[0] - q.N[0] * f.under), h = q.P[1] - q.N[1] * f.under; if (y < D.backY && h > D.backZ) failures.push(`the strap runs into the case back at u ${u}`); }
   const at = (u) => loop(u).P.map((v) => +v.toFixed(2));
   const summary = { off: +off.toFixed(2), half, buckleAt: at(uP), bottomZ: at(half)[1], widest: +(2 * Math.max(...pins.map((p) => p[0]))).toFixed(1), overlap: +(o.long - sP).toFixed(1), bend: +bend.toFixed(2) };

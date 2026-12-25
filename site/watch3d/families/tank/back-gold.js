@@ -87,6 +87,13 @@ const WOUND = {
   small: { name: [0, 5.8, 2.49], mec: 0.87, swiss: [-1.04, 1.03, 8.91], fish: [-3, -2.45, 1.4, 0.65], no: [2.6, -2.96, 1.03, 3.2], serial: [-4.86, 1, 9.65], marks: -6.2, title: [-0.75, -6.78, 1.1, 3.6] },
   large: { name: [0, 6.5, 2.95], mec: 0.85, swiss: [-1.27, 1.12, 9.06], fish: [-3.05, -2.75, 1.42, 0.65], no: [2.6, -3.26, 1.08, 3.25], serial: [-5.25, 1.05, 9.7], marks: -6.95, title: [-0.8, -7.6, 1.1, 3.6] },
 };
+// [R] automatic, WGTA0357-5 flattened by its eight screws (2.3 px off at the most)
+const auto = (D, m) => (x, grow) => {
+  const S = (t, cx, y, cap, w) => sans(x, t, cx, y - grow / 2, cap + grow, w + grow, 0.12 + grow), line = 0.055 + grow;
+  script(x, 0, 7.4, 2.94, grow); S('AUTOMATIC', 0, -0.32, 1.06, 8.1); S('SWISS MADE', 0, -2.38, 1.06, 8.8); S('WATER RESISTANT', 0, -4.4, 1.06, 13);
+  if (m.no) { S('OOOOOO##', -2.15, -6.5, 1.06, 9.4); S(m.no, 5.45, -6.5, 1.06, 3.06); } else S('OOOOOO##', 0, -6.5, 1.06, 9.4);
+  mark(x, 'maker', -4.35, -8.35, 0.4, 0.8, line); S(m.metal === 'platinum' ? 'Pt 950' : 'Au 750', -1.05, -8.97, 1.15, 3.5); mark(x, 'scales', 3.05, -8.35, 0.42, 0.42, line * 0.8); mark(x, 'head', 4.35, -8.35, 0.46, 0.42, line * 0.8);
+};
 const wound = (D, m) => (x, grow) => {
   const T = D.outerX > 12 ? WOUND.large : WOUND.small, S = (t, cx, y, cap, w) => sans(x, t, cx, y - grow / 2, cap + grow, w + grow, 0.12 + grow), line = 0.055 + grow;
   script(x, ...T.name, grow); mecanique(x, 0, T.mec, 0.8, grow); S('SWISS MADE', 0, ...T.swiss); mark(x, 'fish', ...T.fish, line); if (m.no) S(m.no, ...T.no);
@@ -105,7 +112,7 @@ export function goldBack({ D, F, model, renderer, report }) {
   const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); };
   add(plate, F.brushed, 'back plate'); add(edge, F.polished, 'back edge');
   for (const [g, m, name] of screws(at.map(([x, y], i) => [x, y, 0.5 + 1.37 * i]), D.backScrewR, height, joint ? 3 : 1, F)) add(g, m, name);
-  const { mesh, own } = engrave({ W, H, top: TOP, F, renderer, words: (joint ? quartz : wound)(D, model) }); group.add(mesh);
+  const { mesh, own } = engrave({ W, H, top: TOP, F, renderer, words: (joint ? quartz : model.back === 'louis-auto' ? auto : wound)(D, model) }); group.add(mesh);
   report.back = { triangles: group.children.reduce((s, o) => s + (o.geometry.index || o.geometry.attributes.position).count / 3, 0) };
   return { group, dispose() { for (const o of own) o.dispose(); } };
 }

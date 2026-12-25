@@ -56,6 +56,9 @@ window.WBMFamilies = [
   { id: 'cartier-tank', name: 'Cartier Tank', sizes: [
     { watch: 'cartier-tank-25-5', name: '25.5 mm' },
     { watch: 'cartier-tank-22', name: '22 mm' },
+    { watch: 'cartier-tank-16-5', name: '16.5 mm' },
+    { watch: 'cartier-tank-27-75', name: '27.75 mm' },
+    { watch: 'cartier-tank-31', name: '31 mm' },
   ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
@@ -141,6 +144,9 @@ window.WBMWatches = [
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
   { face: 'Silvered rectangle, Roman numerals, blue sword hands', id: 'cartier-tank-25-5', name: 'Cartier Tank 25.5 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silvered rectangle, Roman numerals, small', id: 'cartier-tank-22', name: 'Cartier Tank 22 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Tiny gold rectangle, Roman numerals', id: 'cartier-tank-16-5', name: 'Cartier Tank 16.5 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Cream rectangle with rays, Roman numerals', id: 'cartier-tank-27-75', name: 'Cartier Tank 27.75 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver rectangle, Roman numerals, date at 6', id: 'cartier-tank-31', name: 'Cartier Tank 31 mm', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
