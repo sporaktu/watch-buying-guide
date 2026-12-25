@@ -97,6 +97,8 @@ watch therefore carries one triangle without area at the distance of the lug tip
 - The outside of the carriage may not match the 2026 watches (above).
 - There is no button for the turn, only the tap, the V key and the hint under the watch. A watch cannot add a button to the page's controls.
 - The crown stands level with the middle of the case, as in the side pictures; in the maker's front picture it seems 0.4 mm lower.
+- Seen from the side the bracelet's links bend a little less than the maker's, and their ends are less round.
+- The green strap has about 20 levels too much red in its middle tone.
 - The carmine strap's slanting folds are simpler than the real strap's, and a fine line shows at the very tip of the straps.
 - The seal and "3 bar" on the carriage are set in a plain serif letter, not traced from the watch's own.
 - The drawn dial, which shows only where neither the 3D model nor its still can, is a simple one: no rays, no ribbed edge.
@@ -107,7 +109,7 @@ The movement, which no version shows; pulling or winding the crown; changing the
 
 ## Measures
 
-2,482 lines in 17 files of code, 241 KB, and these notes. A drawn frame, shadows included: 323,000 triangles in 64 draw calls on the folding buckle,
+2,497 lines in 17 files of code, 236 KB, and these notes. A drawn frame, shadows included: 323,000 triangles in 64 draw calls on the folding buckle,
 321,000 to 333,000 in 56 to 58 on the pin buckle, 523,000 in 51 and 562,000 in 49 on the two bracelets (budget 850,000 and 300). Textures: 16 to 28, the
 largest the dial's and the strap's at 4,096 pixels; phones get 2,048. A strap takes about 0.6 seconds to paint. The watch shows after about 2 seconds.
 
