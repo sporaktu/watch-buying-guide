@@ -13,6 +13,7 @@ export const axes = [
   ] },
   { id: 'dial', name: 'Dial', choices: [
     { id: 'sunray', name: 'Silvered, sunray', swatch: '#e2e1df', phrase: 'silvered sunray dial with raised numerals' },
+    { id: 'sunray-gold', name: 'Golden, sunray', swatch: '#e3d8c6', phrase: 'golden sunray dial with raised numerals' },
   ] },
   { id: 'band', name: 'Bracelet or strap', choices: [
     { id: 'bracelet', name: 'Steel bracelet', swatch: '#cbccce', phrase: 'steel bracelet' },
@@ -20,8 +21,8 @@ export const axes = [
   ] },
 ];
 
-const francaise = { line: 'francaise', model: 'francaise', movement: 'quartz', dial: 'sunray', back: 'francaise-quartz' };
+const francaise = { line: 'francaise', model: 'francaise', movement: 'quartz', back: 'francaise-quartz' };
 export const models = [
-  { ref: 'WSTA0129', ...francaise, metal: 'steel', band: 'bracelet' },
-  { ref: 'WGTA0344', ...francaise, metal: 'yellow', band: 'bracelet-gold' },
+  { ref: 'WSTA0129', ...francaise, metal: 'steel', dial: 'sunray', band: 'bracelet' },
+  { ref: 'WGTA0344', ...francaise, metal: 'yellow', dial: 'sunray-gold', band: 'bracelet-gold', stone: 'sapphire' },
 ];

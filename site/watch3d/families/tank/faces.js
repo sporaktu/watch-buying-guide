@@ -19,6 +19,7 @@ export const FACES = {
   brushed: { print: 'raised', ground: 0xe2e2e1, ink: 0x1a1817, hands: 'blue' },                             // [R] WSTA0105-1
   'brushed-date': { print: 'raised', ground: 0xe2e2e1, ink: 0x1a1817, hands: 'blue' },                      // [R] WSTA0067-1
   sunray: { print: 'raised', ground: 0xe6e5e3, ink: 0x1a1817, hands: 'blue', pattern: 'sunray' },           // [R] WSTA0129-1
+  'sunray-gold': { print: 'raised', ground: 0xe3d8c6, ink: 0x1a1817, hands: 'blue', pattern: 'sunray' },    // [R] WGTA0344-1, "golden sunray"
   satin: { print: 'roman', ground: 0xe6e6e5, ink: 0x141210, hands: 'blue' },                                // [R] WSTA0083-1
   'sunray-print': { print: 'roman', ground: 0xdedede, ink: 0x141210, hands: 'blue', pattern: 'sunray' },    // [R] WSTA0116-1
   eggshell: { print: 'roman', ground: 0xded9ce, ink: 0x3a302a, hands: 'rhodium' },                          // [R] WGTA0296-1

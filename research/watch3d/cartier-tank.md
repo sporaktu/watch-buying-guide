@@ -38,7 +38,7 @@ Case width by height by thickness in mm, US list price, all from the product pag
 | WGTA0357 | Louis Cartier, large | same | yellow gold | automatic | same | gray alligator | 17,500 |
 | WGTA0373 | Louis Cartier, large | same | platinum | automatic | same, ruby | burgundy alligator | 25,300 |
 | WSTA0129 | Française, small | 21.2 x 25.7 x 6.79 | steel | quartz | silvered sunray, blued, blue spinel | steel bracelet | 4,450 |
-| WGTA0344 | Française, small | same | yellow gold | quartz | same, sapphire | yellow gold bracelet | 27,700 |
+| WGTA0344 | Française, small | same | yellow gold | quartz | golden sunray, blued, sapphire | yellow gold bracelet | 27,700 |
 | WSTA0105 | Française, medium | 27 x 32 x 7.08 | steel | quartz | silvered, blued, blue spinel | steel bracelet | 5,700 |
 | WSTA0067 | Française, large | 30.5 x 36.7 x 10.11 | steel | automatic, date | same | steel bracelet | 6,950 |
 | WSTA0116 | Américaine, mini | 15.2 x 27.9 x 6.52 | steel | quartz | silvered sunray, blued, faceted blue spinel | shiny blue alligator | 3,850 |
