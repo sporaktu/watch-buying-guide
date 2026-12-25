@@ -54,7 +54,7 @@ export function makeTrims() {
   const set = (color, own = {}) => {
     const metal = (roughness, more, room) => roomed(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more }), { ...own, ...room });
     return { metal: metal(0.055), coil: metal(0.07, { vertexColors: true }), edge: metal(0.06, {}, { level: 0.62, black: own.wide ? 0.58 : 0.4 }),
-      plate: metal(0.07, {}, { level: 0.62, black: 0.5 }) };
+      plate: metal(0.07, {}, { level: 0.62, black: 0.5, behind: 0.95 }) };
   };
   return { steel: set(STEEL), rose: set(ROSE, GOLD), yellow: set(YELLOW, GOLD) };
 }
