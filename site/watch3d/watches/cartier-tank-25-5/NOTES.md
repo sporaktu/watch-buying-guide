@@ -81,3 +81,24 @@ at the movement's 28,800 beats an hour. Nothing on any Tank glows, so at night o
 - Every height inside the skeleton's movement; the places of its parts, front and back, are read off two pictures.
 - The clasp's screws on the side away from the crown, and the way the hinges are held.
 - The creases of the alligator straps beyond the first two rows.
+- How high the Française's numerals stand, how deep its date window is, and every figure of its date but 1 and 8.
+- On the largest Must, every figure of the date but those in the maker's pictures.
+
+## Light
+
+No light of its own. The metals are tuned for all three rooms, the studio, the display case and the wrist. In the studio the brushed bars above and below the
+dial are evened out: the maker's are 198 and 185 in brightness, the studio's lamps alone gave 233 and 129.
+
+## Known faults
+
+- The polished sides run from light to dark more gently than in the maker's pictures, where a dark edge often stands beside a bright one.
+- On the smallest Française the IX is a little too light (189 against 166) and the raised print a little faint.
+- The shade inside the Française's date window is weaker than the maker's.
+- STAINLESS STEEL on the Must's folding clasp is hard to read in the studio's light; in the display case it reads well.
+- The creases of a leather strap are the same on every width of the same hide.
+
+## Not done
+
+- The clasps and buckles do not open.
+- The calibres 1917 MC and 1899 MC are not modelled: their backs are closed.
+- Versions set with stones, and the Tank Cintrée, Tank Normale and Tank à Guichets, which are watches of their own.
