@@ -12,7 +12,7 @@ const BAND = 0.1;              // the band under the beads is this much wider th
 const BEAD = { w: 0.63, l: 0.95 };   // a bead's width round the crown and its length along it
 const LIP = 0.07;              // the steel shown round the stone
 const EDGE = 0.13;             // the round where the cone meets the lip
-const STEP = { in: 0.21, l: 0.26 };   // [R] crowns.png: the Louis Cartier's cone ends in a flat slant instead, this far in and along
+const STEP = { in: 0.21, l: 0.32 };   // [R] the Louis Cartier's cone ends in a flat slant instead, this far in and along; the outline fits four of the maker's fronts within 0.1
 const FOOT = 0.05;             // [E] air between the crown's back and the flank
 const TUBE = 1.3;              // [E] the tube it turns on, seen only in that gap
 
@@ -76,7 +76,7 @@ export default (size) => ({
     const D = size.of(model), F = metal(model), group = new THREE.Group(), own = []; group.name = 'crown';
     const X0 = D.crownX0, X = min(D.outerX + FOOT, X0 - 0.09), X1 = D.crownX1, X2 = D.crownX2, band = D.coneR0 + BAND, N = D.crownBeads, lip = D.stoneR + LIP;
     // [R] crowns.png: on a slimmer crown the sixteen beads are narrower and as long as their band allows
-    const wide = BEAD.w * min(1, D.crownR / 2.5), long = min(BEAD.l, X1 - X0 - 0.05), slant = !!D.flank;
+    const wide = BEAD.w * min(1, D.crownR / 2.5), long = min(BEAD.l, X1 - X0), slant = !!D.flank;
     const lay = (g) => xform(g, { ry: PI / 2, t: [0, 0, D.crownZ] });
     const add = (g, m, name) => { const o = new THREE.Mesh(lay(g), m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); return o; };
     /** A quarter round from a to b that leaves a along the direction of c. */
