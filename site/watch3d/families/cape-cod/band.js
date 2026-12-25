@@ -54,20 +54,25 @@ function outline({ girth, wide, top, nTop, nBelow }) {
   return { on, half: l, girth: 2 * l, a, b, p, step };
 }
 
-/** strap: the family's measures of a strap (size.strap), tour: 'single' or 'double'. */
-export function solveBand(strap, tour) {
-  const T = { ...strap, ...strap[tour] }, O = outline(T), L = O.girth, failures = [], double = tour === 'double';
-  const need = (ok, text) => { if (!ok) failures.push(text); };
-
-  // --- setting off: a straight line from under the bar to where it first touches the outline
+/** What hangs from the bars, of whatever kind: the outline for the measures T, and the way a piece sets off to it from the bar at 12, in a
+ *  straight line from under the bar to where it first touches. q0: the bar, as a q; qTouch: that place; setOff(q), and mirrored() for 6. */
+export function hang(T) {
+  const O = outline(T);
   const from = [T.barY - T.barDrop * Math.sin(T.barLean * DEG), T.barZ - T.barDrop * Math.cos(T.barLean * DEG)];
   let touch = 0, best = -Infinity;
   O.p.forEach(([y, z], i) => { if (y > from[0] + 1 && z > O.p[O.p.length - 1][1] / 2) { const m = (z - from[1]) / (y - from[0]); if (m > best) { best = m; touch = i; } } });
   const qTouch = touch * O.step, off = O.p[touch], run = Math.hypot(off[0] - from[0], off[1] - from[1]), q0 = qTouch - run;   // q0: the bar, as a q
   const ty = (off[0] - from[0]) / run, tz = (off[1] - from[1]) / run;
-  need(qTouch > 0 && best < -0.1 && best > -3, `the strap sets off at a slope of ${best.toFixed(2)}`);
   const setOff = (q) => (q >= qTouch ? O.on(q) : [from[0] + ty * (q - q0), from[1] + tz * (q - q0), -tz, ty]);
   const mirrored = ([y, z, ny, nz]) => [-y, z, -ny, nz];
+  return { O, q0, qTouch, slope: best, setOff, mirrored };
+}
+
+/** strap: the family's measures of a strap (size.strap), tour: 'single' or 'double'. */
+export function solveBand(strap, tour) {
+  const T = { ...strap, ...strap[tour] }, { O, q0, qTouch, slope: falls, setOff, mirrored } = hang(T), L = O.girth, failures = [], double = tour === 'double';
+  const need = (ok, text) => { if (!ok) failures.push(text); };
+  need(qTouch > 0 && falls < -0.1 && falls > -3, `the strap sets off at a slope of ${falls.toFixed(2)}`);
 
   // --- how wide and thick, by the mm along the leather
   const half = (s) => T.half0 + (T.half1 - T.half0) * smooth((s - 4) / (T.taper - 4));
@@ -177,6 +182,6 @@ export function solveBand(strap, tour) {
   need(bend > 4, `the strap bends round ${bend.toFixed(1)} mm`);
   return {
     tour, strap: T, outline: O, L, q0, qTouch, pin, bar, side, short, long, buckle, hole, holes, under, over, out, setOff, failures,
-    summary: { girth: L, wide: 2 * O.a, deep: 2 * O.b, short: short.length, long: long.length, setsOff: Math.atan(best) / DEG, bend, side, pinAt: (pin - q0) / span },
+    summary: { girth: L, wide: 2 * O.a, deep: 2 * O.b, short: short.length, long: long.length, setsOff: Math.atan(falls) / DEG, bend, side, pinAt: (pin - q0) / span },
   };
 }

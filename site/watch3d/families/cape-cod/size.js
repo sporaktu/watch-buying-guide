@@ -7,6 +7,7 @@
 //
 // Axes: mm, +Z out of the dial, +Y to 12, +X to 3, z 0 the underside of the back plate.
 import { solveBand } from './band.js';
+import { solveChain } from './chain.js';
 
 /** A table of [y, value] pairs read as a smooth curve of |y| (monotone cubic, so it never swings past its own points). */
 export function curve(table) {
@@ -60,6 +61,7 @@ export function sizeOf({ D, strap, over, ...tables }) {
     need(D.medalR < Math.min(D.screwX, D.screwY), 'the medallion runs into the screws');
     need(D.crownX0 > D.half - 0.6 && D.crownX1 > D.crownX0 + 1 && D.crownZ - D.crownR > 0, 'the crown is out of place');
     for (const tour of ['single', 'double']) if (strap[tour]) for (const f of size.band(tour).failures) bad.push(`${tour} tour: ${f}`);
+    if (tables.links) for (const f of size.chain().failures) bad.push(`bracelet: ${f}`);
     return bad;
   }
 
@@ -75,6 +77,8 @@ export function sizeOf({ D, strap, over, ...tables }) {
   const part = (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); };
   /** The strap's path (band.js), once or twice round. */
   const band = (tour) => (bands[tour] ??= solveBand(strap, tour));
-  const size = { D, strap, over, own, railTop, railUnder, railX, faceZ, glassTop, glassUnder, band, checkDims, part };
+  /** The bracelet's way (chain.js), for a size that has one. */
+  let links; const chain = () => (links ??= solveChain(size, tables.links.CHAIN));
+  const size = { D, strap, over, own, railTop, railUnder, railX, faceZ, glassTop, glassUnder, band, chain, checkDims, part };
   return size;
 }

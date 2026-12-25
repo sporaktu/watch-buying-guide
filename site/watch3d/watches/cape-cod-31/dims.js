@@ -47,5 +47,17 @@ const strap = {
   double: { pin: 88, tail: 30.3, holes: 6, holeAt: 3 },           // [R]
 };
 
-export const size = sizeOf({ D, strap, over: { across: 23 } });
+// The bracelet, W403520WW00 and W060115WW00. [R] is read on their front pictures; how thick it is and how the clasp lies cannot be seen there.
+const links = {
+  CHAIN: {
+    pitch: 6.0, first: 3.4,                    // [R] from link to link in one row; from the spring bar to the first pin
+    barY: 14.85, barZ: 2.2,                    // [R], [E]
+    up: 1.3, down: 1.3,                        // [E] the links above and below the line of the pins
+    steps: 47,                                 // [E] closes round a wrist of 162 mm; Hermès gives 155 to 170 [M]
+    lid: 4, maxTurn: 24,                       // [E] steps either side of the middle that lie on the clasp's blades
+    rows: { middle: 1.3, between: [1.3, 4.2], outer: [4.2, 6.95] },     // [R] x of the rows' edges
+  },
+};
+
+export const size = sizeOf({ D, strap, links, over: { across: 23 } });
 export const checkDims = size.checkDims;
