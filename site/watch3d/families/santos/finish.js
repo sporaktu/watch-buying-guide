@@ -9,9 +9,15 @@
 // Colors read off the maker's pictures (research/watch3d/cartier-santos.md). A part that wants another shade clones first.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, rng } from '../../kit/geo.js';
+import { SENT } from '../rolex-sunray.js';
 import { ROOM } from './rooms.js';
 
 const GOLD = { yellow: { tone: 0xe8c983, floor: 0x553c12, cut: 0x8a6a33 }, rose: { tone: 0xe9b48f, floor: 0x5a2e18, cut: 0x8f5c42 } };   // [R]
+// [R] gold's color at a brightness of 0.05, 0.2, 0.4 and 0.7 on the maker's pictures, as shares of that brightness: deep and brown in the dark, pale in the light
+const RAMP = {
+  yellow: [[1.93, 0.81, 0.15], [1.66, 0.885, 0.18], [1.45, 0.93, 0.34], [1.25, 0.97, 0.59]],
+  rose: [[2.28, 0.69, 0.25], [1.97, 0.775, 0.33], [1.61, 0.87, 0.47], [1.3, 0.94, 0.68]],
+};
 const STONE = { blue: 0x1238a0, sapphire: 0x1c3fae, black: 0x101114 };     // [R] the crown's stone: synthetic spinel, sapphire in rose gold, black
 
 const SHADE = { room: 'santosShade', k: 0.6, keep: 0.4 };
@@ -44,15 +50,17 @@ function streaks() {
  * The least light a metal gives back. A mirror that meets no lamp draws black, in the studio and more so in the display case, which is dark
  * between its lamps. The darkest reflections are lifted to a deep tone of the metal's own color, brighter ones keep their value.
  *   studio, box   the least light of the face in the studio and in the display case (on the wrist the studio's)
- *   gold          its color runs from deep and brown in the dark reflections to pale in the bright ones, as gold's does [R]
+ *   gold          'yellow' or 'rose': every brightness gets the color it has on the maker's pictures (RAMP), worked back through the stage's tone curve
  *   lamp          the share of the stage's three lamps the face gives back: they lie on brushed metal as one white sheet, and the room is lost
  *   drawn         { room, k, keep }: in the display case, how much of one of our own rooms is drawn, and what is kept of the case's own
  *   lines         { map, k }: the streaks of brushed metal and how far they go up and down
  * The display case turns every reflection down to an eighth but not the lamps, so the shader knows it by the two together: nightfall turns both down.
  */
-function lifted(m, [studio, box], { gold = false, drawn = null, lamp = 1, lines = null } = {}) {
+function lifted(m, [studio, box], { gold = null, drawn = null, lamp = 1, lines = null } = {}) {
+  const at = gold && RAMP[gold].map((c) => `vec3( ${c.map((v) => v.toFixed(3)).join(', ')} )`);
   m.onBeforeCompile = (s) => {
     const put = (chunk, code) => { s.fragmentShader = s.fragmentShader.replace(`#include <${chunk}>`, `#include <${chunk}>\n${code}`); };
+    if (gold) s.fragmentShader = `${SENT}\n${s.fragmentShader}`;
     if (drawn) s.fragmentShader = `${ROOM}\n${s.fragmentShader}`;
     if (lines) {
       s.uniforms.uLines = { value: lines.map }; s.fragmentShader = `uniform sampler2D uLines;\n${s.fragmentShader}`;
@@ -72,8 +80,11 @@ function lifted(m, [studio, box], { gold = false, drawn = null, lamp = 1, lines 
       { float room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity ), is = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
         float least = max( mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, room ) * lit, 1e-5 ), up = pow( pow( is, 4.0 ) + pow( least, 4.0 ), 0.25 );
         vec3 tint = max( diffuseColor.rgb, vec3( 1e-3 ) ), own = tint / dot( tint, vec3( 0.2126, 0.7152, 0.0722 ) );
-        vec3 seen = mix( own * up, outgoingLight * ( up / is ), clamp( is / least, 0.0, 1.0 ) ) * ${gold ? 'pow( own, vec3( clamp( 1.55 - 4.0 * up, - 0.42, 0.85 ) ) )' : '1.0'};
-        outgoingLight = seen * ( up / max( dot( seen, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ) ); }
+        vec3 seen = mix( own * up, outgoingLight * ( up / is ), clamp( is / least, 0.0, 1.0 ) );
+        outgoingLight = seen * ( up / max( dot( seen, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ) );
+        ${gold ? `float show = max( up - min( 0.04, 0.5 * up ), 1e-4 );
+        vec3 hue = mix( mix( mix( ${at[0]}, ${at[1]}, smoothstep( 0.05, 0.2, show ) ), ${at[2]}, smoothstep( 0.2, 0.4, show ) ), ${at[3]}, smoothstep( 0.4, 0.7, show ) );
+        outgoingLight = sent( mix( hue, vec3( 1.0 ), 0.8 * smoothstep( 0.8, 1.6, show ) ) * min( show, 1.0 ) );` : ''} }
       #endif
       #include <opaque_fragment>`);
   };
@@ -83,13 +94,13 @@ function lifted(m, [studio, box], { gold = false, drawn = null, lamp = 1, lines 
 
 export function makeMetals(M, rooms) {
   const own = [], keep = (m) => { own.push(m); return m; }, lines = keep(streaks()); lines.anisotropy = M.maxAniso || 1;
-  const mirror = (color, rough, lift, gold = false) => {
+  const mirror = (color, rough, lift, gold = null) => {
     const m = keep(M.polished.clone());
     m.color.set(color); m.roughness = rough; if (rooms) m.envMap = rooms.light;
     m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } };
     return lifted(m, lift, { gold, lamp: 0.5, drawn: { room: 'santosLight', k: 0.62, keep: 0.7 } });
   };
-  const brushed = (color, k, lift, { gold = false, fine = 0.1, lamp = 0.25 } = {}) => {
+  const brushed = (color, k, lift, { gold = null, fine = 0.1, lamp = 0.25 } = {}) => {
     const m = keep(M.satin.clone());
     m.color.set(color).multiplyScalar(k); m.roughness = 0.26; m.anisotropy = 0.4; if (rooms) m.envMap = rooms.shade;
     m.userData = { ...m.userData, sparkle: { room: 'soft', strength: 0.5 } };
@@ -103,7 +114,7 @@ export function makeMetals(M, rooms) {
   steel.bezel = steel.crown = steel.screw = steel.linkScrew = steel.polished;
   const gold = (id) => {
     const { tone, floor, cut: line } = GOLD[id];
-    const s = { ...pair(() => brushed(tone, 1.4, [0.06, 0.07], { gold: true }), (r) => mirror(tone, r, [0.03, 0.06], true)), slot: cut(line), engraved: cut(floor) };
+    const s = { ...pair(() => brushed(tone, 1.65, [0.06, 0.07], { gold: id }), (r) => mirror(new THREE.Color(tone).multiplyScalar(1.12), r, [0.03, 0.06], id)), slot: cut(line), engraved: cut(floor) };
     s.bezel = s.crown = s.screw = s.linkScrew = s.polished;
     return s;
   };

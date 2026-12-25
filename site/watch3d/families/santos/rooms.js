@@ -16,8 +16,9 @@ float santosLight( vec3 d ) {
   float v = mix( 0.56, 1.1, smoothstep( - 9.0, 5.0, a - b ) );
   v = mix( v, 1.25, smoothstep( 26.0, 34.0, a ) );
   v = mix( v, 0.3, 0.7 * santosBar( a, 17.0, 23.0, 2.0 ) );
-  v = mix( v, 0.08, santosBar( a, 43.0, 55.0, 2.5 ) );
-  v = mix( v, 0.08, santosBar( a, - 53.0, - 41.0, 2.5 ) + santosBar( a, - 88.0, - 76.0, 3.0 ) );
+  float ahead = 1.0 - smoothstep( 0.3, 0.5, s );      // not on the crown's guards, which lean out to 3
+  v = mix( v, 0.2, ahead * santosBar( a, 44.0, 54.0, 5.0 ) );
+  v = mix( v, 0.2, ahead * santosBar( a, - 52.0, - 42.0, 5.0 ) + santosBar( a, - 88.0, - 76.0, 4.0 ) );
   v = mix( v, 1.3, santosBar( a, 74.0, 104.0, 5.0 ) + santosBar( a, - 72.0, - 57.0, 3.0 ) );
   // two uprights: they cross the bezel as the watch is turned from side to side
   v = mix( v, 0.14, 0.9 * step( 0.0, d.z ) * ( santosBar( b, 28.0, 36.0, 1.5 ) + santosBar( b, - 47.0, - 39.0, 1.5 ) ) );
@@ -25,9 +26,9 @@ float santosLight( vec3 d ) {
   float back = smoothstep( 0.05, 0.4, - d.z );
   v = mix( v, 0.8 + 0.35 * d.y, back );
   v = mix( v, 0.14, back * ( santosBar( d.y, - 0.52, - 0.36, 0.03 ) + santosBar( d.y, 0.3, 0.42, 0.03 ) ) );
-  // to the sides, for the bevels and the flanks: white high up, one crisp dark line, light again low down
+  // to the sides, for the bevels and the flanks: white down to the horizon (the crown's guards look there), one crisp dark line, light again low down
   float wall = mix( 0.5, 1.35, smoothstep( - 0.6, 0.7, d.z + 0.5 * d.y ) );
-  wall = mix( wall, 0.06, santosBar( d.z + 0.15 * d.y, - 0.02, 0.2, 0.025 ) );
+  wall = mix( wall, 0.06, santosBar( d.z + 0.15 * d.y, - 0.27, - 0.05, 0.025 ) );
   wall = mix( wall, 0.2, 0.85 * santosBar( d.y, - 0.62, - 0.4, 0.05 ) );
   v = mix( v, wall, smoothstep( 0.62, 0.8, s ) );
   // two lamps for crisp lights on round edges
