@@ -15,6 +15,7 @@ const RING = 0.27;             // the ring's length along the crown
 const TUBE = 0.75;             // [E] the tube behind it, as a share of its radius
 // The stone's cut, as shares of its radius: the table's corners, and the points where three facets meet
 const TABLE = 0.63, POINT = 0.9;
+const CLEAR = 0.42;            // [R] WGTA0300-4, WGTA0296-3: the light goes to and fro in a cut stone, so its colour per mm is this much weaker than the cabochon's
 const BELOW = 0.95;            // [E] the depth of its cut under the setting, seen only as the light it throws back
 
 /** The stone's facets, x from its setting: the table, eight kites from the table's corners to the setting, eight triangles on the table's
@@ -42,7 +43,7 @@ function cut(L, r) {
 function cutStone(name, foot, z, L, planes) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.06, ior: 1.76, specularIntensity: 0.7 });
   m.onBeforeCompile = (s) => {
-    s.uniforms.stoneAt = { value: new THREE.Vector3(foot, 0, z) }; s.uniforms.stoneTop = { value: L }; s.uniforms.stoneCut = { value: planes.map((p) => new THREE.Vector4(...p)) }; s.uniforms.stoneTakes = { value: new THREE.Vector3(...STONES[name]) };
+    s.uniforms.stoneAt = { value: new THREE.Vector3(foot, 0, z) }; s.uniforms.stoneTop = { value: L }; s.uniforms.stoneCut = { value: planes.map((p) => new THREE.Vector4(...p)) }; s.uniforms.stoneTakes = { value: new THREE.Vector3(...STONES[name]).multiplyScalar(CLEAR) };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 stoneAt; varying vec3 vStone, vStoneEye, vStoneNormal; varying mat3 vStoneTurn;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vStone = position - stoneAt; vStoneNormal = normal; vStoneEye = ( inverse( modelMatrix ) * vec4( cameraPosition, 1.0 ) ).xyz - stoneAt;
@@ -69,10 +70,10 @@ function cutStone(name, foot, z, L, planes) {
           float back = 1.0;
           if ( dot( go, go ) > 0.5 ) {
             back = 0.076 + 0.924 * pow( 1.0 - clamp( dot( go, m ), 0.0, 1.0 ), 5.0 );
-            // the room a little out of focus, never quite dark by day; under the setting lies the crown's dark inside
+            // the room a little out of focus, never quite dark by day; the setting behind it throws some of the light back
             vec3 way3 = envMapRotation * ( vStoneTurn * go );
             vec3 room = mix( textureLod( envMap, way3, roughnessToMip( 0.2 ) ).rgb, textureLod( envMap, way3, roughnessToMip( 0.6 ) ).rgb, 0.4 ) * envMapIntensity;
-            room = max( room, vec3( 0.3 * smoothstep( 0.05, 0.1, envMapIntensity ) ) ) * ( below ? 0.25 : 1.0 );
+            room = max( room, vec3( 0.3 * smoothstep( 0.05, 0.1, envMapIntensity ) ) ) * ( below ? 0.6 : 1.0 );
             glow += left * ( 1.0 - back ) * exp( -stoneTakes * way ) * min( room, vec3( 4.0 ) );
           }
           left *= back; d = reflect( d, -m );
