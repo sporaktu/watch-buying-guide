@@ -12,6 +12,7 @@ const DEG = Math.PI / 180, f = (v) => v.toFixed(4);
 // hand's hub and of the minute hand's. D.hourW and D.minuteW (0.95 and 0.78, 0.86 and 0.62) are wider than any of the pictures show.
 const SHAPE = {
   large: { hour: { root: 0.47, wide: 0.69, point: 0.69 }, minute: { root: 0.43, wide: 0.64, point: 0.77 }, hub: 1.01, disc: 0.79 },
+  open: { hour: { root: 0.48, wide: 0.79, point: 0.95 }, minute: { root: 0.45, wide: 0.71, point: 1.15 }, hub: 1.1, disc: 0.82 },      // the skeleton's [R] WHTA0040-3 (60.6 px a mm)
   small: { hour: { root: 0.38, wide: 0.6, point: 0.6 }, minute: { root: 0.25, wide: 0.49, point: 0.5 }, hub: 0.93, disc: 0.75 },
 };
 const DOME = 0.085;        // how far a blade falls from its ridge to its edge [E] from the light across it: bright, blue and navy side by side
@@ -108,7 +109,7 @@ function clean(g) { const o = g.index ? g.toNonIndexed() : g; if (o !== g) g.dis
 
 export default (size) => ({
   buildHands({ M, metal, face, model, report }) {
-    const D = size.of(model), F = metal(model), kind = face(model).hands, shape = SHAPE[D.openX > 8.35 ? 'large' : 'small'], group = new THREE.Group(), own = []; group.name = 'hands';
+    const D = size.of(model), F = metal(model), kind = face(model).hands, shape = SHAPE[D.window ? 'open' : D.openX > 8.35 ? 'large' : 'small'], group = new THREE.Group(), own = []; group.name = 'hands'; group.position.y = D.pivotY || 0;
     const steel = kind === 'blue' ? blued() : kind === 'gold' ? lifted(new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.27 }), 0.2, 0.2) : lifted(M.rhodium.clone(), 0.14, 0.14); const pin = lifted(new THREE.MeshPhysicalMaterial({ color: 0xcbccce, metalness: 1, roughness: 0.2 }), 0.14, 0.12); own.push(steel, pin);      // [R] steel in the gold cases too
     const add = (to, g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); to.add(o); return o; };
 

@@ -22,13 +22,14 @@ const metalBand = (m) => m.band.startsWith('bracelet');
 const OWN = {
   francaise: { case: () => import('./case-francaise.js'), crown: () => import('./crown-francaise.js'), dial: () => import('./dial-francaise.js'), bracelet: () => import('./bracelet-francaise.js') },
   americaine: { case: () => import('./case-americaine.js'), crown: () => import('./crown-americaine.js'), dial: () => import('./dial-americaine.js') },
+  skeleton: { case: () => import('./case-americaine.js'), crown: () => import('./crown-americaine.js'), dial: () => import('./skeleton.js') },     // its movement is its dial
 };
 const own = (m, file, usual) => (OWN[m.line] && OWN[m.line][file]) || usual;
 const UNITS = {
   case: { key: (m) => `${m.line} ${m.metal}`, parts: (m) => ['case', 'crystal'].map((name) => [name, own(m, 'case', () => import('./case.js')), name === 'case' ? 'buildCase' : 'buildCrystal']) },
   crown: { key: (m) => `${m.line} ${m.metal} ${m.stone || 'blue'}`, parts: (m) => [['crown', own(m, 'crown', () => import('./crown.js')), 'buildCrown']] },
   back: { key: (m) => `${m.line} ${m.metal} ${m.back} ${m.no || ''}`, parts: () => [['back', () => import('./back.js'), 'buildBack']] },
-  face: { key: (m) => `${m.line} ${m.dial}`, parts: (m) => [['dial', own(m, 'dial', () => import('./dial.js')), 'buildDial']] },
+  face: { key: (m) => `${m.line} ${m.dial} ${m.dial === 'open' ? m.metal : ''}`, parts: (m) => [['dial', own(m, 'dial', () => import('./dial.js')), 'buildDial']] },
   // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
   hands: { key: (m) => `${m.line} ${faceOf(m.dial).hands}`, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
   band: { key: (m) => `${m.line} ${m.metal} ${m.band} ${m.loops || ''} ${m.release || ''} ${m.buckle || ''} ${metalBand(m) ? m.back : ''}`, parts: (m) => (metalBand(m)

@@ -1079,7 +1079,11 @@
    "WGTA0300": {"amount": 20300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-watch-CRWGTA0300.html", "date": "2026-12-24"},
    "WGTA0134": {"amount": 20300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-watch-CRWGTA0134.html", "date": "2026-12-24"},
    "WGTA0296": {"amount": 28300, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-watch-CRWGTA0296.html", "date": "2026-12-24"},
-   "WGTA0371": {"amount": 28600, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-watch-CRWGTA0371.html", "date": "2026-12-24"}
+   "WGTA0371": {"amount": 28600, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-watch-CRWGTA0371.html", "date": "2026-12-24"},
+   "WHTA0040": {"amount": 48600, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-skeleton-watch-CRWHTA0040.html", "date": "2026-12-24"},
+   "WHTA0040-gray": {"amount": 48600, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-skeleton-watch-CRWHTA0040.html", "date": "2026-12-24"},
+   "WHTA0041": {"amount": 56500, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-skeleton-watch-CRWHTA0041.html", "date": "2026-12-24"},
+   "WHTA0041-gray": {"amount": 56500, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-skeleton-watch-CRWHTA0041.html", "date": "2026-12-24"}
   }
  },
  "cartier-tank-19-4": {

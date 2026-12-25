@@ -19,10 +19,10 @@ const WORDS = {
 const SCRIPT = { y: 7.05, h: 2.25 };  // [R] the same pictures
 
 export default (size) => ({
-  buildBack({ metal, model, renderer, report }) {
+  buildBack({ M, metal, model, renderer, report }) {
     if (size.of(model).flank) return goldBack({ D: size.of(model), F: metal(model), model, renderer, report });
     if (model.line === 'francaise') return francaiseBack({ D: size.of(model), F: metal(model), model, renderer, report });
-    if (model.line === 'americaine') return americaineBack({ D: size.of(model), F: metal(model), model, renderer, report });
+    if (model.line === 'americaine' || model.line === 'skeleton') return americaineBack({ M, D: size.of(model), F: metal(model), model, renderer, report });
     if (size.of(model).back === 'bevel') return autoBack({ D: size.of(model), F: metal(model), model, renderer, report });
     const D = size.of(model), F = metal(model), group = new THREE.Group(), own = []; group.name = 'back'; group.rotation.y = Math.PI;
     const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); return o; };

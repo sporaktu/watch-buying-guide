@@ -24,5 +24,6 @@ export const FACES = {
   'sunray-print': { print: 'roman', ground: 0xdedede, ink: 0x141210, hands: 'blue', pattern: 'sunray' },    // [R] WSTA0116-1
   eggshell: { print: 'roman', ground: 0xded9ce, ink: 0x3a302a, hands: 'rhodium' },                          // [R] WGTA0296-1
   deco: { print: 'deco', ground: 0x500410, ink: 0xe0d8d6, hands: 'rhodium' },                               // [R] WGTA0371-1
+  open: { print: 'open', ground: 0xc9c9cb, ink: 0x141314, hands: 'blue' },                                  // the skeleton: skeleton.js is its dial
 };
 export const faceOf = (id) => { const f = FACES[id]; if (!f) throw new Error(`no face ${id}`); return f; };
