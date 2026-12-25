@@ -44,6 +44,8 @@ const blend = (u, s) => { const t = amount(s); return [s * (1 + t * (u[0] - 1)),
 export const matrix = (x, y, s) => blend(upright(x, y), s);
 /** The scale at which one pixel is this many metres. */
 export const scaleOf = metres => 6371000 / metres;
+/** As close as the map goes: 1.2 m a pixel. The two nearest offices that are not at one address, 19 m apart, stand clear there. */
+export const NEAREST = scaleOf(1.2);
 
 /** Where the middle of the window must be for the point p to be drawn dx, dy pixels from it. from: a guess to start at. */
 export function hold(p, dx, dy, s, from){
@@ -74,6 +76,8 @@ function unpack(text, step){
   while (i < text.length) { x += next(); y += next(); out.push(...flat(x * step, y * step)); }
   return out;
 }
+const box = lists => { const b = [1e9, 1e9, -1e9, -1e9]; for (const l of lists) for (let i = 0; i < l.length; i += 2) { b[0] = Math.min(b[0], l[i]); b[1] = Math.min(b[1], l[i + 1]); b[2] = Math.max(b[2], l[i]); b[3] = Math.max(b[3], l[i + 1]); } return b; };
+const boxed = rings => ({rings, box: box(rings)});
 /** A map file ready to draw: rings and lines as lists of points, each country with the box it fills. */
 export function readMap(file){
   const arcs = file.arcs.map(a => unpack(a, file.step));
@@ -85,13 +89,33 @@ export function readMap(file){
     }
     return out;
   };
-  const box = lists => { const b = [1e9, 1e9, -1e9, -1e9]; for (const l of lists) for (let i = 0; i < l.length; i += 2) { b[0] = Math.min(b[0], l[i]); b[1] = Math.min(b[1], l[i + 1]); b[2] = Math.max(b[2], l[i]); b[3] = Math.max(b[3], l[i + 1]); } return b; };
-  const boxed = rings => ({rings, box: box(rings)});
   return {
     land: file.land.map(c => ({name: c.n, at: flat(...c.at), ...boxed(c.r.map(ring))})),
     lakes: file.lakes.map(l => boxed([ring(l)])),
     coast: file.coast.map(i => boxed([arcs[i]])), border: file.border.map(i => boxed([arcs[i]])), inner: file.inner.map(i => boxed([arcs[i]])),
   };
+}
+
+/** The lines and names of states, cantons, provinces and the like, by country. across: how wide a usual one is, in flat units. */
+export function readRegions(file){
+  const arcs = file.arcs.map(a => unpack(a, file.step));
+  return file.of.map(c => ({across: c.w * RAD, lines: c.l.map(i => boxed([arcs[i]])), names: c.r.map(([name, lon, lat, w]) => { const [x, y] = flat(lon, lat); return {name: name.toUpperCase().split('').join('\u200a'), x, y, across: w * RAD}; })}));
+}
+/** Well-known cities, the most important first. from: the scale each is named at. The file counts in web map zooms. */
+export const readCities = file => file.cities.map(([name, lon, lat, zoom]) => { const [x, y] = flat(lon, lat); return {name, x, y, from: 256 / (2 * Math.PI) * 2 ** zoom}; });
+/** The street-scale cells around the offices, from OpenStreetMap: a cell without a shore is all land. Each is worked out when first drawn. */
+export function readStreets(file){
+  const {size, step} = file;
+  const read = ([i, j], texts) => (texts || []).map(text => {
+    const out = []; let k = 0, x = 0, y = 0;
+    const next = () => { let v = 0, by = 0, c; do { c = text.charCodeAt(k++) - 63; v |= (c & 31) << by; by += 5; } while (c >= 32); return v & 1 ? ~(v >> 1) : v >> 1; };
+    while (k < text.length) { x += next(); y += next(); out.push(...flat(i * size + x * step, j * size + y * step)); }
+    return out;
+  });
+  return file.cells.map(c => {
+    const [i, j] = c.at, w = i * size, s = j * size, edge = [...flat(w, s), ...flat(w + size, s), ...flat(w + size, s + size), ...flat(w, s + size)]; let held;
+    return {box: box([edge]), edge, get parts(){ return held || (held = Object.fromEntries(['sea', 'water', 'shore', 'border', 'region'].map(n => [n, read(c.at, c[n])]))); }};
+  });
 }
 
 // ---------- The pins ----------
@@ -108,7 +132,7 @@ export function pinsOf(B){
     // [known, value, cred, cool, ...]: the last three of these are all 0 for a brand not rated yet, and it has no dot on the Brand map.
     const rated = (B.ratings && B.ratings[row[0]] || []).slice(1, 4).some(n => n > 0);
     const status = B.status && B.status[row[0]] || null, was = B.was && B.was[row[0]] || '';
-    return {rated, status, was, name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, where: q.city === q.country ? q.city : `${q.city}, ${q.country}`, note: q.note || '', lat: q.lat, lon: q.lon, x, y};
+    return {rated, status, was, name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, where: q.city === q.country ? q.city : `${q.city}, ${q.country}`, note: q.note || '', exact: q.precise === 'address', lat: q.lat, lon: q.lon, x, y};
   }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
 }
 /** How large a mark is, in pixels from its middle: a dot for one brand, a disc with a number for more. */
@@ -152,6 +176,27 @@ export function clusterer(pins){
     held.set(n, marks);
     return marks;
   };
-  /** The marks at a scale. They are worked out in steps, each for the smallest scale it serves, so none overlap in between. */
-  return s => at(Math.floor(Math.log2(s) * STEP + 1e-6));
+  // The marks at a scale. They are worked out in steps, each for the smallest scale it serves, so none overlap in between.
+  const step = s => Math.floor(Math.log2(s) * STEP + 1e-6), marksAt = s => at(step(s));
+  // The marks no zoom can split: brands at one address, or in one town center.
+  let last = null;
+  const deepest = p => { last = last || new Map(marksAt(NEAREST).flatMap(m => m.list.map(q => [q, m]))); return last.get(p); };
+  /** Whether these brands stay under one mark however near the map goes. */
+  marksAt.whole = list => { const d = deepest(list[0]); return list.every(p => deepest(p) === d); };
+  /** The least scale at which these brands are split as far as they can be. */
+  marksAt.split = list => {
+    const parts = new Set(list.map(deepest)), last = step(NEAREST), least = step(200); let n = last;
+    const apart = n => at(n).filter(m => m.list.some(p => parts.has(deepest(p)) && list.includes(p))).length >= parts.size;
+    while (n > least && apart(n - 1)) n--;
+    return n === last ? NEAREST : 2 ** (n / STEP);
+  };
+  return marksAt;
+}
+
+/** Where the pins of a mark that can't be split stand when it is opened: on a ring round it, half on each side, their heights evenly
+ * apart so each has room for its name. Returns {r, at: [[dx, dy, side], ...]} for n pins, gap pixels apart. */
+export function fan(n, gap){
+  const left = Math.floor(n / 2), right = n - left, tall = (Math.max(left, right) - 1) * gap / 2, r = Math.max(44, tall + 16);
+  const side = (count, sign) => Array.from({length: count}, (_, i) => { const dy = (i - (count - 1) / 2) * gap; return [sign * Math.sqrt(r * r - dy * dy), dy, sign]; });
+  return {r, at: [...side(left, -1), ...side(right, 1)]};
 }
