@@ -36,13 +36,13 @@ export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, 
         vec3 seen = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ), turn = fwidth( seen );
         // a curve so tight that a pixel holds the whole room shows the room's mean, or its dark band breaks up into dots
         float drawn = mix( photoRoom( seen, ${f(level)}, ${f(black)}, ( 1.0 - plain ) * ${f(wide)}, ${f(behind)} ), 0.5, smoothstep( 0.12, 0.5, max( turn.y, max( turn.x, turn.z ) ) ) );
-        // gold is deeper where it mirrors shade and goes pale where it mirrors light
-        vec3 room = pow( diffuseColor.rgb * ${f(bright)}, vec3( clamp( 3.35 - 3.2 * drawn, 0.62, 2.6 ) ) ); room = mix( room, vec3( max( room.r, max( room.g, room.b ) ) ), 0.4 * smoothstep( 0.82, 1.0, drawn ) ) * drawn;
+        // gold is deeper where it mirrors shade and goes pale where it mirrors light; more so in the dark rooms, where the lamps' own light pales it
+        vec3 room = pow( diffuseColor.rgb * ${f(bright)}, vec3( mix( clamp( 3.35 - 3.2 * drawn, 0.62, 2.6 ), mix( 2.1, 0.6, sqrt( drawn ) ), plain ) ) ); room = mix( room, vec3( max( room.r, max( room.g, room.b ) ) ), 0.4 * smoothstep( 0.82, 1.0, drawn ) ) * drawn;
         outgoingLight = mix( outgoingLight * mix( 0.3, 1.0, drawn ) + room * smoothstep( ${f(-soft)}, ${f(0.7 - soft / 2)}, drawn ) * ${f(box)} * lit, mix( outgoingLight, room, ${f(studio)} ), plain ); }
       #endif
       #include <opaque_fragment>`)}`;
   };
-  m.customProgramCacheKey = () => `tubogas room 6 ${studio} ${box} ${f(bright)} ${level} ${black} ${wide} ${behind} ${soft}`;
+  m.customProgramCacheKey = () => `tubogas room 7 ${studio} ${box} ${f(bright)} ${level} ${black} ${wide} ${behind} ${soft}`;
   return m;
 }
 
