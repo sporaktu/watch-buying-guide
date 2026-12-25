@@ -38,3 +38,8 @@ What the Small's notes say holds here too. For this size alone:
 - The Mini's crown, back plate and thickness are the Small's, scaled.
 - The gold cases take their color from two of Hermès's pictures of gold Cape Cods, at one light.
 - W408331WW00 (black leather) is not built: only a dealer's title names it, and Hermès's own copies show neither its dial nor its strap.
+
+## Measures
+
+The front beside Hermès's W408339WW00 at 15.05 px a mm: case edges within 0.2 mm (2.0%), crown 2.0% short. Single tour 489,359 triangles and
+65 draw calls, double tour 657,503 and 65.

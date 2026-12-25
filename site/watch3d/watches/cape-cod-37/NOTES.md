@@ -33,3 +33,8 @@ None. The hands' filling is white, but Hermès names no luminous material, so it
 What the Small's notes say holds here too. For this size alone:
 
 - The enamel and silicon dials of the limited versions (Crepuscule and its like) are gone from the maker's lists and are not built.
+
+## Measures
+
+The front beside Hermès's W043640WW00 at 20.03 px a mm: case edges within 0.05 mm, lug height 1.1% short, crown 0.3% short, numerals' widths
+within 2.8% and their places within 0.25 mm. Single tour 511,195 triangles and 72 draw calls, double tour 710,491 and 72.

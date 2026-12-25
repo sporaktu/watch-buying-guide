@@ -50,3 +50,8 @@ What the Small's notes say holds here too. For this size alone:
 - The serial number on the titanium back is one read in a press photograph.
 - The chain relief under the rubber is painted with light and shade, not cut.
 - The movement's far side, the wheels under the bridges and the winding work are not modelled.
+
+## Measures
+
+The front beside Hermès's W044344WW00: case edges within 0.35 mm (2.2%), lug height 0.4% short, crown 1.1% short. The quartz watch on a strap has
+507,107 triangles and 67 draw calls.

@@ -114,3 +114,15 @@ lamps, they keep a gray floor and mirror a soft window straight ahead (`finish.j
 
 - The buckle and the clasp do not open, and the strap cannot be changed by hand: Configure does that.
 - The quartz movement is not modelled. The back is closed and nobody shows it.
+
+## Measures
+
+The front beside Hermès's W040244WW00 at 27.68 px a mm, both seen from far off: case edges within 0.3 mm (2.5%), lug height and crown within
+the width of the line, numerals' widths within 1.9%. The print and the hub stand 0.3 mm lower on Hermès's picture, all by the same amount,
+because its camera looks slightly down.
+
+| Version | Triangles | Draw calls |
+|---|---|---|
+| Double tour (W040243WW00) | 677,531 | 63 |
+| Single tour (W040232WW00) | 496,667 | 63 |
+| Steel bracelet (W403520WW00) | 759,455 | 35 |
