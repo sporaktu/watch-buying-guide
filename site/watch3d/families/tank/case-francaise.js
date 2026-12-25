@@ -12,21 +12,22 @@ const { PI, sin, cos, sqrt, hypot, min, max, abs } = Math;
 const smooth = (t) => { const x = min(1, max(0, t)); return x * x * (3 - 2 * x); };
 
 // NOT IN DIMS, all in mm:
-const LINE = 0.07;             // [R] WSTA0105-3: the thin polished round about the panel
-const EASE = 0.06;             // [E] the round of the inner edges
+const LINE = { brushed: 0.07, polished: 0.1 };    // [R] WSTA0105-3, WGTA0344-4: the thin polished round about the panel; on the gold one the front runs over into it
+const EASE = { brushed: 0.06, polished: 0.1 };    // [E] the round of the inner edges
 const TAIL = 0.4;              // [E] WSTA0067-8, WSTA0105-4: the brushed end runs this far past the panel's lower corner
 const FLOOR = 0.1;             // [R] fronts: the recess is this much deeper than the crown's back (D.crownX0)
 const BOW = 0.12;              // [E] how far the panel's normal turns over its length, so that its light changes
 const LOW = 0.06;              // [E] the bars lie this much under the brancards
+const SHADED = 0.45;           // [E] how much light reaches the floor of the crown's recess
 const GAP = 0.04;              // the hairline between a bar's end and the brancard
 const RIM = 0.08;              // [R] WSTA0105-3: the metal seen outside the crystal
 const LEDGE = 0.22;            // [R] WSTA0105-3: the smooth slope between the grained ledge and the dial, as seen from the front
 
 /** The brancard's two outlines seen from the side, for y > 0: P the panel's in the flank, S the silhouette, which is its inner edge.
  *  Between them the skin lies on an arc, level at the inner edge [R]: the notch at the crown and the bow of the ends both fit it. */
-function sides(D) {
+function sides(D, finish) {
   const front = curve(D.front), top = curve(D.panelTop), bottom = curve(D.panelBottom), k = D.endY / 16;
-  const y1 = D.panelY - 0.75 * k, reach = D.endY - D.panelY, corner = D.panelBottom.at(-1), floorX = D.crownX0 - FLOOR, rimX = D.outerX - LINE, x0 = D.innerX + EASE;
+  const y1 = D.panelY - 0.75 * k, reach = D.endY - D.panelY, corner = D.panelBottom.at(-1), floorX = D.crownX0 - FLOOR, line = LINE[finish], ease = EASE[finish], rimX = D.outerX - line, x0 = D.innerX + ease;
   const shift = (y) => reach * smooth((y / y1 - 0.45) / 0.55);
   const ys = [...steps(4, (t) => D.notchIn * t), ...steps(4, (t) => lerp(D.notchIn, D.notchOut, t)).slice(1), ...steps(30, (t) => lerp(D.notchOut, y1, 1 - (1 - t) ** 1.5)).slice(1)];
   const tail = [corner[0] + TAIL * k, corner[1] - 0.03];
@@ -41,7 +42,7 @@ function sides(D) {
   // the underside, from the middle out to the corner
   const under = (y) => { const w = smooth((y / corner[0] - 0.6) / 0.4); return [[y, bottom(y)], [y + w * TAIL * k, bottom(y) - 0.03 * w]]; };
   const u = (x) => (x - x0) / (rimX - x0), at = (p, s, x) => [0, 1].map((i) => s[i] + (p[i] - s[i]) * u(x) ** 2);
-  return { D, P, S, front, top, bottom, under, corner, tail, floorX, rimX, x0, at, u, cut: 8, skinZ: (y, x) => lerp(front(y), top(y), u(x) ** 2) };
+  return { D, P, S, front, top, bottom, under, corner, tail, floorX, rimX, x0, line, ease, soft: finish === 'polished', at, u, cut: 8, skinZ: (y, x) => lerp(front(y), top(y), u(x) ** 2) };
 }
 
 /** Which way is out at each point of an open line that runs from the middle over the tip: [y, z] pairs. */
@@ -60,25 +61,28 @@ function recess(q) {
 }
 
 /** One half (k 1: towards 12) of a brancard; cut: the recess, or nothing on the 9 side. */
-function buildHalf(q, k, cut, bright, brushed) {
-  const { D, P, S, under, corner, floorX, rimX, x0 } = q, end = (y) => (!cut || y > D.notchOut - 1e-6 ? rimX : y < D.notchIn + 1e-6 ? floorX : lerp(floorX, rimX, (y - D.notchIn) / (D.notchOut - D.notchIn)));
-  const U = [0, 0.14, 0.28, 0.42, 0.56, 0.68, 0.8, 0.9, 1], m = ([y, z]) => [k * y, z];
-  // --- the brushed skin: its normal from the two ways along it
-  const step = (L, j) => { const a = L[max(0, j - 1)], b = L[min(L.length - 1, j + 1)]; return j ? [b[0] - a[0], b[1] - a[1]] : [1, 0]; };
-  let along = 0;
-  brushed.grid(P.map((p, j) => {
-    const s = S[j], a = step(P, j), b = step(S, j), xe = end(j <= q.cut ? p[0] : 99); if (j) along += hypot(s[0] - S[j - 1][0], s[1] - S[j - 1][1]);
-    return U.map((t) => {
-      const x = lerp(x0, xe, t), u = q.u(x), [y, z] = q.at(p, s, x), ty = lerp(b[0], a[0], u * u), tz = lerp(b[1], a[1], u * u), f = 2 * u / (rimX - x0), wy = (p[0] - s[0]) * f, wz = (p[1] - s[1]) * f;
-      return { p: [x, k * y, z], n: unit([-(ty * wz - tz * wy), -k * tz, ty]), u: [along / TILE, t * 1.08 * (rimX - x0) / TILE] };   // along x across; the grain keeps to its own line from 12 to 6
-    });
-  }));
+function buildHalf(q, k, cut, bright, brushed, floor) {
+  const { D, P, S, under, corner, floorX, rimX, x0, line, ease } = q, m = ([y, z]) => [k * y, z];
+  // --- the front: its normal from the two ways along it. The strip beside the crown is a net of its own, so that the notch leaves the rest alone
+  const step = (L, j) => {
+    if (!j) return [1, 0]; const a = L[j - 1], b = L[j], c = L[min(L.length - 1, j + 1)], h = hypot(b[0] - a[0], b[1] - a[1]), g = hypot(c[0] - b[0], c[1] - b[1]);
+    return g < 1e-9 ? [b[0] - a[0], b[1] - a[1]] : [0, 1].map((i) => (b[i] - a[i]) / h * g + (c[i] - b[i]) / g * h);
+  };
+  const X1 = [0, 0.16, 0.32, 0.48, 0.63, 0.77, 0.89, 1].map((t) => lerp(x0, floorX, t)), X2 = [0, 1 / 3, 2 / 3, 1], xs = [...X1, ...X2.slice(1).map((t) => lerp(floorX, rimX, t))], along = [0];
+  for (let j = 1; j < S.length; j++) along.push(along[j - 1] + hypot(S[j][0] - S[j - 1][0], S[j][1] - S[j - 1][1]));
+  const spot = (j, x) => {
+    const p = P[j], s = S[j], a = step(P, j), b = step(S, j), u = q.u(x), [y, z] = q.at(p, s, x), ty = lerp(b[0], a[0], u * u), tz = lerp(b[1], a[1], u * u), f = 2 * u / (rimX - x0), wy = (p[0] - s[0]) * f, wz = (p[1] - s[1]) * f;
+    return { p: [x, k * y, z], n: unit([-(ty * wz - tz * wy), -k * tz, ty]), u: [along[j] / TILE, 1.08 * (x - x0) / TILE] };   // along x across; the grain keeps to its own line from 12 to 6
+  };
+  brushed.grid(P.map((_, j) => X1.map((x) => spot(j, x))));
+  const edgeX = (j) => (cut && j < q.cut ? lerp(floorX, rimX, (P[j][0] - D.notchIn) / (D.notchOut - D.notchIn)) : rimX), from = cut ? q.cut / 2 : 0;
+  brushed.grid(P.slice(from).map((_, i) => X2.map((t) => spot(from + i, lerp(floorX, edgeX(from + i), t)))));
   // --- the inner edge
   const so = outward(S, [0, 1]);
-  brushed.grid(S.map((s, j) => steps(3, (t) => { const c = cos(t * PI / 2), d = sin(t * PI / 2), [y, z] = [0, 1].map((i) => s[i] - so[j][i] * EASE * (1 - c) * (j < S.length - 1)); return { p: [x0 - EASE * d, k * y, z], n: unit([-d, k * so[j][0] * c, so[j][1] * c]), u: [y / TILE, z / TILE] }; })));
+  brushed.grid(S.map((s, j) => steps(3, (t) => { const c = cos(t * PI / 2), d = sin(t * PI / 2), [y, z] = [0, 1].map((i) => s[i] - so[j][i] * ease * (1 - c) * (j < S.length - 1)); return { p: [x0 - ease * d, k * y, z], n: unit([-d, k * so[j][0] * c, so[j][1] * c]), u: [y / TILE, z / TILE] }; })));
   // --- the underside
   const yr = cut ? cut.yr : 0, cols = [...(cut ? steps(5, (t) => [yr * t, floorX]) : []), ...steps(16, (t) => [lerp(yr, corner[0], t), rimX])], slope = (y) => (q.bottom(y + 0.01) - q.bottom(max(0, y - 0.01))) / (y < 0.01 ? 0.01 + y : 0.02);
-  brushed.grid(cols.map(([y, xe]) => { const [p, s] = under(y), n = unit([0, k * slope(y), -1]); return [D.innerX, ...U.map((t) => lerp(x0, xe, t))].map((x) => { const w = max(0, q.u(x)) ** 2; return { p: [x, k * lerp(s[0], p[0], w), lerp(s[1], p[1], w)], n, u: [y / TILE, x / TILE] }; }); }), (i) => cut && i === 5);
+  brushed.grid(cols.map(([y, xe]) => { const [p, s] = under(y), n = unit([0, k * slope(y), -1]); return [D.innerX, ...xs.map((x) => min(x, xe))].map((x) => { const w = max(0, q.u(x)) ** 2; return { p: [x, k * lerp(s[0], p[0], w), lerp(s[1], p[1], w)], n, u: [y / TILE, x / TILE] }; }); }), (i) => cut && i === 5);
 
   // --- the panel and the polished line round it
   const low = steps(12, (t) => lerp(corner[0], yr, t)).slice(1).map((y) => under(y)[0]);
@@ -90,10 +94,13 @@ function buildHalf(q, k, cut, bright, brushed) {
     if (!cut && (j === 0 || j === n - 1)) return [0, j ? -1 : 1];
     const a = wrap(j - 1), b = wrap(j + 1), e = unit([-(p[1] - a[1]), p[0] - a[0]]), f = unit([-(b[1] - p[1]), b[0] - p[0]]), l = 1 + e[0] * f[0] + e[1] * f[1]; return [(e[0] + f[0]) / max(l, 0.5), (e[1] + f[1]) / max(l, 0.5)];
   });
+  // where the round starts: 0 straight up, else at the front's own slant there, so that no crease is left between them
+  const lean = edge.map((p, j) => { const i = j + (cut ? q.cut : 0); if (!q.soft || i >= P.length) return 0; const o = unit(inn[j]), f = 2 / (rimX - x0); return Math.atan(max(0, -((P[i][0] - S[i][0]) * o[0] + (P[i][1] - S[i][1]) * o[1]) * f)); });
+  const inset = lean.map((a) => line * cos(a) / (1 - sin(a)));
   const loop = cut ? [...edge.keys(), 0] : [...edge.keys()];
-  bright.grid(loop.map((j) => steps(3, (t) => { const c = cos(t * PI / 2), d = sin(t * PI / 2), [y, z] = [0, 1].map((i) => edge[j][i] - inn[j][i] * LINE * (1 - c)), o = unit(inn[j]); return { p: [rimX + LINE * d, k * y, z], n: [d, k * o[0] * c, o[1] * c] }; })));
+  bright.grid(loop.map((j) => steps(q.soft ? 6 : 3, (t) => { const a = lerp(lean[j], PI / 2, t), e = line / (1 - sin(lean[j])), [y, z] = [0, 1].map((i) => edge[j][i] - inn[j][i] * e * (cos(lean[j]) - cos(a))), o = unit(inn[j]); return { p: [rimX + e * (sin(a) - sin(lean[j])), k * y, z], n: [sin(a), k * o[0] * cos(a), o[1] * cos(a)] }; })));
   const mid = (q.top(0) + q.bottom(0)) / 2;
-  bright.flat(edge.map((p, j) => m([p[0] - inn[j][0] * LINE, p[1] - inn[j][1] * LINE])), ([y, z]) => [D.outerX, y, z], ([y, z]) => [1, BOW * y / D.panelY, BOW * (z - mid) / 2]);
+  bright.flat(edge.map((p, j) => m([p[0] - inn[j][0] * inset[j], p[1] - inn[j][1] * inset[j]])), ([y, z]) => [D.outerX, y, z], ([y, z]) => [1, BOW * y / D.panelY, BOW * (z - mid) / 2]);
   if (!cut) return;
 
   // --- the recess: its walls and half its floor
@@ -101,12 +108,12 @@ function buildHalf(q, k, cut, bright, brushed) {
   bright.grid(depth.map((l) => l.notch.map(([y, z]) => ({ p: [l.x, k * y, z], n: [out[0], k * out[1], 0] }))));
   bright.grid(depth.map((l) => l.round.map(([y, z]) => ({ p: [l.x, k * y, z], n: [0, -k * y / D.recessR, (D.crownZ - z) / D.recessR] }))));
   const l = depth.at(-1);
-  brushed.flat([...steps(4, (t) => [D.notchIn * t, q.skinZ(D.notchIn * t, floorX)]), ...l.notch.slice(1), ...l.round.slice(1), ...steps(5, (t) => [yr * (1 - t), q.bottom(yr * (1 - t))]).slice(1)].map(m), ([y, z]) => [floorX, y, z], [1, 0, 0], ([y, z]) => [y / TILE, z / TILE]);
+  floor.flat([...steps(4, (t) => [D.notchIn * t, q.skinZ(D.notchIn * t, floorX)]), ...l.notch.slice(1), ...l.round.slice(1), ...steps(5, (t) => [yr * (1 - t), q.bottom(yr * (1 - t))]).slice(1)].map(m), ([y, z]) => [floorX, y, z], [1, 0, 0], ([y, z]) => [y / TILE, z / TILE]);
 }
 
 /** The inner face of a brancard, both halves in one. */
 function buildInner(q, brushed) {
-  const so = outward(q.S, [0, 1]), half = [...q.S.slice(0, -1).map((s, j) => [s[0] - so[j][0] * EASE, s[1] - so[j][1] * EASE]), ...steps(12, (t) => q.under(q.corner[0] * (1 - t))[1])];
+  const so = outward(q.S, [0, 1]), half = [...q.S.slice(0, -1).map((s, j) => [s[0] - so[j][0] * q.ease, s[1] - so[j][1] * q.ease]), ...steps(12, (t) => q.under(q.corner[0] * (1 - t))[1])];
   brushed.flat([...half, ...half.slice(1, -1).reverse().map(([y, z]) => [-y, z])], ([y, z]) => [q.D.innerX, y, z], [-1, 0, 0], ([y, z]) => [y / TILE, z / TILE]);
 }
 
@@ -184,6 +191,12 @@ export function grainOf(M, F, k = 0.6) {
   return m;
 }
 
+/** The polish of a bent front: it mirrors every lamp in small, so it is a little softer than the straight Tank's, as in the maker's pictures. */
+export function softened(F, roughness = 0.17) { const m = lifted(F.polished.clone(), 0.24); m.roughness = roughness; return m; }
+
+/** The same metal in the shade of the crown. */
+function shaded(m) { const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; k.customProgramCacheKey = m.customProgramCacheKey; k.color.multiplyScalar(SHADED); return k; }
+
 /** The crystal, bent from 12 to 6. In an open case (D.window) it lies inside the frame, else it covers it. */
 export function crystalOf(M, D) {
   const { front, glass, box, corner, open } = seat(D), group = new THREE.Group(), edge = skin(), pane = skin(), under = skin(), seal = skin(), c = D.window ? 0.03 : 0.08, G = RIM + 0.02; group.name = 'crystal';
@@ -207,16 +220,17 @@ export function assemble(group, pieces, shadow) {
 
 export default (size) => ({
   buildCase({ M, metal, model }) {
-    const D = size.of(model), F = metal(model), group = new THREE.Group(), bright = skin(), brushed = skin(), grained = skin(), dark = skin(), q = sides(D), cut = recess(q); group.name = 'case';
+    const D = size.of(model), F = metal(model), group = new THREE.Group(), bright = skin(), brushed = skin(), grained = skin(), dark = skin(), floor = skin(), polished = model.metal !== 'steel', q = sides(D, polished ? 'polished' : 'brushed'), cut = recess(q); group.name = 'case';   // [R] WGTA0344-4: the gold one's brancards are polished all over
     for (const side of [1, -1]) {
       bright.side = brushed.side = side;
-      for (const k of [1, -1]) buildHalf(q, k, side > 0 && cut, bright, brushed);
+      for (const k of [1, -1]) buildHalf(q, k, side > 0 && cut, bright, brushed, floor);
       buildInner(q, brushed);
     }
     bright.side = brushed.side = 1;
     for (const k of [1, -1]) buildBar(q, D.barFinish === 'polished' ? bright : brushed, k);
     buildFrame(D, grained); buildInside(D, dark);
-    return assemble(group, [['brancards', brushed, F.brushed], ['flank panels', bright, F.polished], ['frame', grained, grainOf(M, F)], ['case inside', dark, F.dark]], lowShadow(D.dialTop + SHADE));
+    const front = polished ? softened(F, 0.32) : F.brushed;     // [R] WGTA0344-4: its light is nearly even from edge to edge
+    return assemble(group, [['brancards', brushed, front], ['crown recess', floor, shaded(front)], ['flank panels', bright, F.polished], ['frame', grained, grainOf(M, F)], ['case inside', dark, F.dark]], lowShadow(D.dialTop + SHADE));
   },
   buildCrystal: ({ M, model }) => crystalOf(M, size.of(model)),
 });
