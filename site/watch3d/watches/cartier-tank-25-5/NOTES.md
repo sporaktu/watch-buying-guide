@@ -86,12 +86,19 @@ at the movement's 28,800 beats an hour. Nothing on any Tank glows, so at night o
 
 ## Light
 
-No light of its own. The metals are tuned for all three rooms, the studio, the display case and the wrist. In the studio the brushed bars above and below the
-dial are evened out: the maker's are 198 and 185 in brightness, the studio's lamps alone gave 233 and 129.
+In the studio the metal mirrors rooms of its own (`site/watch3d/families/tank/rooms.js`): a brightness for every direction, read off the maker's fronts at
+places whose reflected direction was worked out on the built shape. The kit's studio, a dark room with a few lamps, showed the long straight sides as hard
+stripes. Across the left side of WSTA0106 the maker has 155, 207, 236, 244, 242, 226, 187 and 172, this watch 170, 206, 236, 243, 242, 226, 190 and 172.
+Gold takes its colour from its brightness, brown in the dark and pale in the light, measured on five of the maker's gold fronts (`HUES` in
+`site/watch3d/families/tank/finish.js`). The brushing is a tile of streaks 0.05 to 0.15 mm wide on top of the kit's finer scratches: up and down by 10 per
+cent of the light on WSTA0106 (maker 10), 7 on WSTA0105 (6) and 15 on WSTA0083 (19).
+
+The display case, the wrist and the night view put their own rooms in the place of these, and there the metal is as the kit makes it.
 
 ## Known faults
 
-- The polished sides run from light to dark more gently than in the maker's pictures, where a dark edge often stands beside a bright one.
+- The brushed sides of the steel Française are a little even: 196 on the left and 180 on the right, where the maker has 230 and 165.
+- In the maker's pictures a thin near-black line runs along the inner edge of each polished side; here it is grey.
 - On the smallest Française the IX is a little too light (189 against 166) and the raised print a little faint.
 - The shade inside the Française's date window is weaker than the maker's.
 - STAINLESS STEEL on the Must's folding clasp is hard to read in the studio's light; in the display case it reads well.
@@ -106,8 +113,10 @@ dial are evened out: the maker's are 198 and 185 in brightness, the studio's lam
 ## Measures
 
 - Started 19:23 on 2026-12-24, with a stop of about three hours that evening; the first commit at 20:02.
-- About 6,500 lines of JavaScript in 69 files: the family in `site/watch3d/families/tank/` and eleven watch folders with measurements and versions
-  only. Nothing added to or changed in `site/watch3d/kit/` here (a case may now say where it ends, `caseEnd`, by a pull request of its own, 261); in `tools/` one line in the list the complications page is made from.
+- About 6,700 lines of JavaScript in 70 files: the family in `site/watch3d/families/tank/` and eleven watch folders with measurements and versions only.
+  Nothing added to or changed in `site/watch3d/kit/` here (two small changes went in by pull requests of their own: a case may say where it ends,
+  `caseEnd`, 261, and the short note under a choice that changes more than three other parts); in `tools/` one line in the list the complications page is
+  made from.
 - Drawn each frame, shadow pass included: 256,922 triangles in 68 draw calls for WSTA0106. The others lie between 176,648 (WSTA0116) and 285,088
   (WGTA0346), but for the skeleton with its movement: 419,000 in 266 (WHTA0040). The GMT-Master II before this watch: 736,705 and 253.
 - Triangles by part, without the shadow pass: bracelet 66,480; crown 27,984; clasp 13,342; case 12,670; hands 5,262; back 1,980; crystal 500;
