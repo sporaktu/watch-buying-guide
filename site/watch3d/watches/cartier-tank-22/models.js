@@ -20,5 +20,5 @@ export const models = [
   { ref: 'WSTA0107', ...must, movement: 'quartz', dial: 'silver', band: 'bracelet', back: 'must-quartz' },
   { ref: 'WSTA0135', ...must, movement: 'quartz', dial: 'silver', band: 'calf-black', back: 'must-quartz' },
   { ref: 'WSTA0121', ...must, movement: 'solar', dial: 'solar', band: 'bracelet', back: 'must-solar' },
-  { ref: 'WSTA0137', ...must, movement: 'solar', dial: 'solar', band: 'calf-black', back: 'must-solar' },
+  { ref: 'WSTA0137', ...must, movement: 'solar', dial: 'solar', band: 'calf-black', loops: 'flat', back: 'must-solar' },
 ];

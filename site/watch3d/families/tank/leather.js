@@ -10,7 +10,7 @@ import { script, SCRIPT_W } from './lettering.js';
 
 /** Colours, sRGB, read off the maker's pictures. sewn: the thread on the lining's side. release: quick-release bars. */
 export const LEATHERS = {
-  'calf-black': { kind: 'grain', hide: 0x17171a, thread: 0x1a1a1c, lining: 0xbfa17e, sewn: 0xb39a85, stamp: 0x5b6068, release: true },
+  'calf-black': { kind: 'grain', hide: 0x17171a, thread: 0x1a1a1c, lining: 0x9d8b76, sewn: 0xb8a998, stamp: 0x55514d, release: true },
   'alligator-black': { kind: 'alligator', hide: 0x19191a, thread: 0x3b3b3d, lining: 0x8d6a4d, sewn: 0xc4b594, stamp: 0x4a3c32, release: true },
 };
 
@@ -51,13 +51,13 @@ function picture(w, h, kx, ky, ht, shade, tone, wrap) {
   return { data: d, width: w, height: h };
 }
 
-/** Grained calf [R] WSTA0136-1: pebbles 1.5 to 2.5 mm wide with sharp creases, each broken up again by a finer net. */
+/** Grained calf [R] WSTA0136-5, WSTA0138-6: low pebbles a little over a millimetre wide, some creases deep and some hardly there, and a net of fine wrinkles over all. */
 function drawGrain() {
-  const r = rng(136), n = 1024, a = noise(r, n, 9, 9), b = noise(r, n, 9, 9), fine = noise(r, n, 256, 256), cloud = noise(r, n, 5, 5);
-  const big = pebbles(r, n, TILE, 13, 15, a, b, 0.8), small = pebbles(r, n, TILE, 34, 40, b, a, 0.4), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
+  const r = rng(136), n = 1024, a = noise(r, n, 9, 9), b = noise(r, n, 9, 9), fine = noise(r, n, 256, 256), cloud = noise(r, n, 5, 5), c0 = noise(r, n, 14, 12);
+  const big = pebbles(r, n, TILE, 18, 16, a, b, 0.9), small = pebbles(r, n, TILE, 52, 60, b, a, 0.5), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
   for (let i = 0; i < ht.length; i++) {
-    const deep = 0.5 + 0.5 * a[i], c = Math.exp(-big[i] / 0.12), f = Math.exp(-small[i] / 0.06), dome = Math.min(1, big[i] / 1.1);
-    ht[i] = 0.062 * deep * Math.sqrt(dome * (2 - dome)) + 0.007 * smooth(small[i] / 0.3) + 0.0045 * fine[i]; sh[i] = 0.7 * deep * c + 0.1 * f; tone[i] = 0.25 * cloud[i] + 0.15 * fine[i];
+    const deep = clamp(0.55 + 0.75 * c0[i], 0.12, 1), c = Math.exp(-big[i] / 0.07), f = Math.exp(-small[i] / 0.04), dome = Math.min(1, big[i] / 0.75);
+    ht[i] = 0.044 * deep * Math.sqrt(dome * (2 - dome)) + 0.011 * smooth(small[i] / 0.2) + 0.005 * fine[i]; sh[i] = 0.6 * deep * c + 0.14 * f; tone[i] = 0.25 * cloud[i] + 0.15 * fine[i];
   }
   return picture(n, n, n / TILE, n / TILE, ht, sh, tone, true);
 }
@@ -99,7 +99,7 @@ function drawScales() {
 /** The lining: smooth calf with fine dark pores. */
 function drawLining() {
   const r = rng(138), n = 512, a = noise(r, n, 170, 120), b = noise(r, n, 60, 60), cloud = noise(r, n, 4, 4), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
-  for (let i = 0; i < ht.length; i++) { const pore = smooth((a[i] - 0.34) / 0.3); ht[i] = 0.002 * b[i] - 0.004 * pore; sh[i] = 0.2 * pore; tone[i] = 0.2 * cloud[i] + 0.1 * b[i]; }
+  for (let i = 0; i < ht.length; i++) { const pore = smooth((a[i] - 0.34) / 0.3); ht[i] = 0.0015 * b[i] - 0.0015 * pore; sh[i] = 0.035 * pore; tone[i] = 0.12 * cloud[i] + 0.05 * b[i]; }
   return picture(n, n, n / 14, n / 14, ht, sh, tone, true);
 }
 /** Cartier's signature as it is pressed into the lining: white on black, x along the strap. */
@@ -113,7 +113,7 @@ export const stampSize = () => [SCRIPT_W * STAMP.high + 2 * STAMP.pad, 1.5 * STA
 /** The materials of one leather: { hide, lining, thread, sewn, hole, dispose }. */
 export async function makeLeather(id, { M }) {
   const L = LEATHERS[id], own = [], keep = (x) => { own.push(x); return x; }, gator = L.kind === 'alligator';
-  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 2], () => (gator ? [drawPores(), drawScales(), drawLining()] : [drawGrain(), drawLining()]));
+  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 3], () => (gator ? [drawPores(), drawScales(), drawLining()] : [drawGrain(), drawLining()]));
   const tex = (p, wrap) => { const t = keep(new THREE.DataTexture(p.data, p.width, p.height)); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; return t; };
   const stamp = keep(new THREE.CanvasTexture(drawStamp())); stamp.anisotropy = M.maxAniso;
   /** body sets press (the way the surface leans, in uv), keepLight, and may change diffuseColor. */
@@ -147,7 +147,7 @@ export async function makeLeather(id, { M }) {
     vec4 fine = texture2D( uTile, vHide / 14.0 ); press = ${lean('fine', 1)}; keepLight = fine.b; diffuseColor.rgb *= 1.0 + 0.4 * ( fine.a - 0.5 );
     vec2 inside = step( vec2( 0.0 ), vRow ) * step( vRow, vec2( 1.0 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, uInk, 0.9 * inside.x * inside.y * texture2D( uStamp, vRow ).r );`, 0.14, 0.16);
   // two strands laid round each other: uv = [mm along the stitch, once round it]
-  const twist = 'float lay = abs( sin( 3.14159 * ( vHide.x / 0.62 + vHide.y * 2.0 ) ) ); press = vec2( 0.45, 0.2 ) * cos( 6.28318 * ( vHide.x / 0.62 + vHide.y * 2.0 ) ); keepLight = 0.45 + 0.55 * pow( lay, 0.6 );';
+  const twist = 'float lay = abs( sin( 3.14159 * ( vHide.x / 0.62 + vHide.y * 2.0 ) ) ); press = vec2( 0.35, 0.15 ) * cos( 6.28318 * ( vHide.x / 0.62 + vHide.y * 2.0 ) ); keepLight = 0.62 + 0.38 * pow( lay, 0.6 );';
   const thread = (name, color) => skin(name, new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.6, specularIntensity: 0.5 }), {}, twist, 0.26, 0.32);
   return { L, hide, lining, thread: thread('thread', L.thread), sewn: thread('sewn', L.sewn), hole: keep(new THREE.MeshStandardMaterial({ color: 0x0b0a0a, metalness: 0, roughness: 0.95, side: THREE.DoubleSide })), dispose() { for (const x of own) x.dispose(); } };
 }

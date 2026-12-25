@@ -56,8 +56,8 @@ export function makeFinishes(M) {
     const tint = (m) => { const k = m.clone(); k.color.set(c.base); return mat(k); };   // the kit's brushed steel in this metal's colour
     sets[name] = {
       name, base: c.base,
-      polished: mat(lifted(metal(0.06))),
-      polishedAO: mat(lifted(metal(0.06, { vertexColors: true }))),      // darkened by vertex colours in its corners
+      polished: mat(lifted(metal(0.09), 0.24)),
+      polishedAO: mat(lifted(metal(0.09, { vertexColors: true }), 0.24)),      // darkened by vertex colours in its corners
       soft: mat(lifted(metal(0.2), 0.14, 0.12)),                         // small round things, or each mirrors the whole room in small
       brushed: tint(M.brushed), brushedAO: tint(M.brushedAO), satin: tint(M.satin),
       engraved: mat(new THREE.MeshPhysicalMaterial({ color: c.deep, metalness: 1, roughness: 0.45 })),

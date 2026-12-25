@@ -24,7 +24,7 @@ const UNITS = {
   face: { key: (m) => `${m.line} ${m.dial}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
   // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
   hands: { key: (m) => `${m.line} ${faceOf(m.dial).hands}`, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
-  band: { key: (m) => `${m.line} ${m.metal} ${m.band}`, parts: (m) => (steelBand(m)
+  band: { key: (m) => `${m.line} ${m.metal} ${m.band} ${m.loops || ''}`, parts: (m) => (steelBand(m)
     ? [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']]
     : [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', () => import('./buckle.js'), 'buildBuckle']]) },
 };
