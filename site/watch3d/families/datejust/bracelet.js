@@ -26,13 +26,13 @@ export default (size) => {
 
   // NOT IN DIMS: the link's side profile. The first link's flank on S, fitted with the kit's own profile (1% of its area off):
   // thickness 3.07, corners of 1.2 to 1.5 on the outer face and 1.45 on the wrist face, bent for joints of 16 to 25 degrees.
-  const LIP_TOP = 1.3, LIP_UNDER = 1.45;
+  const LIP_TOP = size.own('bracelet', 'LIP_TOP', 1.3), LIP_UNDER = size.own('bracelet', 'LIP_UNDER', 1.45);
   const FOLLOW = 0.85, DESIGN_TURN = 22 * DEG;   // 1: tops curved for their own joints alone; 0: all links alike, for this turn
-  const CROWN_TURN = 4.4 * DEG;   // extra bend at each joint: the most that kit/knuckle.js's checkBand passes; S has more
+  const CROWN_TURN = size.own('bracelet', 'CROWN_TURN', 4.4) * DEG;   // extra bend at each joint: the most that kit/knuckle.js's checkBand passes; S has more
   // NOT IN DIMS: the open gap between two centre bars. On F the polish stops for 2.1 to 2.65 from the pin on: the round (1.55),
   // this gap and the start of the next bar's roll. The pin shows in it 0.35 wide on F, and bright from the wrist side on K. Drawn
   // as two rods, one for each side it is seen from.
-  const CENTRE_GAP = 0.5, PIN_R = 0.18, PINS = [[1.78, 0.5], [1.87, -0.5]];
+  const CENTRE_GAP = size.own('bracelet', 'CENTRE_GAP', 0.5), PIN_R = size.own('bracelet', 'PIN_R', 0.18), PINS = size.own('bracelet', 'PINS', [[1.78, 0.5], [1.87, -0.5]]);
   // NOT IN DIMS: the links' width off F, the picture's depth taken out: 20.0 at 3.4 mm along the band from pin 0, 18.4 at 13.4,
   // 16.8 at 23.4; eased into the clasp's width.
   const LINK_W0 = size.own('bracelet', 'LINK_W0', 20.55), LINK_TAPER = size.own('bracelet', 'LINK_TAPER', 0.165), TAPER_TO = size.own('bracelet', 'TAPER_TO', 27);
@@ -47,15 +47,20 @@ export default (size) => {
   // third of them is the clasp's. In a half's own frame the heads face -X: 9 o'clock above and, turned with it, 3 o'clock below.
   const FIRST_SCREW = size.own('bracelet', 'FIRST_SCREW', [4, 3]), HEAD_SIDE = -1;
   // NOT IN DIMS: E, against the round end of the bar (1.55): head 0.64 to 0.72 of it, plain end 0.42 to 0.45, slot 0.4 wide.
-  const HEAD_R = 1.02, PIN_END_R = 0.68, SLOT_HALF = 0.19, HEAD_RIM = 0.05, HEAD_TOP = 0.055, HEAD_FLOOR = 0.022;
+  const HEAD_R = size.own('bracelet', 'HEAD_R', 1.02), PIN_END_R = size.own('bracelet', 'PIN_END_R', 0.68), SLOT_HALF = size.own('bracelet', 'SLOT_HALF', 0.19), HEAD_RIM = 0.05, HEAD_TOP = 0.055, HEAD_FLOOR = 0.022;
 
   const END_IN = D.wallY - 0.2;  // the end link runs in to here, inside the case
   const END_TOP = D.bezelZ0 - 0.1;   // and stays under the bezel's skirt
   const END_FLOOR = 0.1;         // [E] its underside lies this far above the lugs': flush to the eye on K
-  const TAB_BLEND = 4.3;         // [E] the tab's underside starts to drop to a link's full depth this far before pin 0
+  const TAB_BLEND = size.own('bracelet', 'TAB_BLEND', 4.3);         // [E] the tab's underside starts to drop to a link's full depth this far before pin 0
   const SHOULDER_ROWS = R + GAP; // the shoulders stop here, a gap short of the first link's round
   // NOT IN DIMS: the two release slots of the spring bar on K: 1.25 by 2.4, open to the lug, 3.1 in from the shoulder's end.
-  const SLOT = size.own('bracelet', 'SLOT', { x: 8.1, y0: 19.35, y1: 20.6, deep: 0.8, barR: 0.36, collarR: 0.52 });
+  const SLOT = size.own('bracelet', 'SLOT', { x: 8.1, y0: 19.35, y1: 20.6, deep: 0.8, barR: 0.36, collarR: 0.52, collar: [9.0, 9.35] });
+
+  // Where the end link's middle does not follow the lugs: its top line, z = top - drop * ((y - root) / 6) ** power, from under the
+  // bezel to its round about pin 0. It then stands proud of the two shoulders, which keep to the lugs and end at |y| = SHOULDER_Y.
+  const TAB = size.own('bracelet', 'TAB', null), SHOULDER_Y = size.own('bracelet', 'SHOULDER_Y', null);
+  const BAND_FROM = size.own('bracelet', 'BAND_FROM', 0);   // the smoothness of the band is judged from here on, in links from pin 0
 
   function linkWidth(s) {
     if (s <= TAPER_TO) return LINK_W0 - LINK_TAPER * s;
@@ -142,7 +147,7 @@ export default (size) => {
    * seen: where along the bar its hidden sides show, in the V between two bars of the next row: steel in half shade there.
    * Returns that side as a function face(y, z) -> x.
    */
-  function bar(i, poly, shade, x0, x1, uRef, out, { q = null, down = [0, -1], seen = null } = {}) {
+  function bar(i, poly, shade, x0, x1, uRef, out, { q = null, down = [0, -1], seen = null, walls = false } = {}) {
     const centre = i === 1, open = q && !centre ? i - 1 : 0;
     const bright = sideBright(EDGE, 0, { n: 5, rings: 7 }), hair = sideHair(centre ? HAIR_CENTRE : HAIR);
     const crown = open < 0 ? [CROWN_OUTER, 0.02] : open > 0 ? [0.02, CROWN_OUTER] : CROWN_CENTRE;
@@ -151,6 +156,7 @@ export default (size) => {
     out.brushed.push(...g.under.map(inCentre));
     // Sides inside a hairline are matt: polished steel seen edge-on mirrors the studio however dark its vertex colour.
     g.polished.forEach((side, k) => {
+      if (walls) { out.top.push(side); return; }   // sides that stand in the open
       const mine = open === (k ? 1 : -1), pos = side.attributes.position, col = side.attributes.color;
       for (let v = 0; v < pos.count; v++) {
         if (mine) col.setXYZ(v, 1, 1, 1);
@@ -294,6 +300,8 @@ export default (size) => {
     const topIn = (from) => { const n = Math.ceil((from - sIn) / 0.25); return Array.from({ length: n }, (_, i) => { const p = pt(from + (sIn - from) * (i + 1) / n, UP); return [p[0], Math.min(p[1], END_TOP)]; }); };
     const flatTo = (y1, more = []) => [...Array.from({ length: 12 }, (_, i) => yIn + (y1 - yIn) * i / 12).filter(y => more.every(m => Math.abs(m - y) > 0.12)), ...more].sort((a, b) => a - b).map(y => [y, floor(y)]);
 
+    if (TAB) return raisedTab({ pt, dir, floor, topIn, flatTo, sIn, yIn });
+
     // The tab: flat under the case, then down to a link's full depth and round about pin 0.
     const pin = pt(0, 0), d0 = dir(0), yB = pin[0] - TAB_BLEND, sU = -0.1, tab = flatTo(yB);
     const p1 = [yB, floor(yB)], p2 = pt(sU, -DOWN), d2 = dir(sU), ch = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
@@ -331,6 +339,46 @@ export default (size) => {
     };
   }
 
+  /** The end link of a watch whose TAB is given: the middle on its own line, the shoulders under the lugs' line and hollowed round pin 0. */
+  function raisedTab({ pt, dir, floor, topIn, flatTo, sIn, yIn }) {
+    const pin = B.pinAt, zAt = (y) => TAB.top - TAB.drop * ((y - TAB.root) / 6) ** TAB.power, slope = (y) => (zAt(y + 1e-4) - zAt(y - 1e-4)) / 2e-4;
+    // the point of the line that lies square over the pin
+    let y0 = pin[0], y1 = pin[0] + 2 * R;
+    for (let i = 0; i < 50; i++) { const y = (y0 + y1) / 2; if ((y - pin[0]) + (zAt(y) - pin[1]) * slope(y) < 0) y0 = y; else y1 = y; }
+    const yEnd = y0, l = Math.hypot(1, slope(yEnd)), d0 = [1 / l, slope(yEnd) / l], a0 = Math.atan2(d0[1], d0[0]), RT = Math.hypot(yEnd - pin[0], zAt(yEnd) - pin[1]);   // its own round, a little larger than a link's
+    const top = Array.from({ length: 34 }, (_, i) => { const y = yEnd + (yIn - yEnd) * i / 33, z = zAt(y); return [y, END_TOP - 0.06 * Math.log(1 + Math.exp((END_TOP - z) / 0.06))]; });   // eased under the bezel
+    const yB = pin[0] - TAB_BLEND, tab = flatTo(yB), p1 = [yB, floor(yB)], p2 = [pin[0] + RT * d0[1], pin[1] - RT * d0[0]], ch = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const t1 = [ch, (floor(yB + 0.05) - floor(yB - 0.05)) / 0.1 * ch], t2 = [d0[0] * ch, d0[1] * ch];
+    for (let i = 0; i < 16; i++) {
+      const t = i / 16, h = [2 * t ** 3 - 3 * t * t + 1, t ** 3 - 2 * t * t + t, 3 * t * t - 2 * t ** 3, t ** 3 - t * t];
+      tab.push([0, 1].map(c => h[0] * p1[c] + h[1] * t1[c] + h[2] * p2[c] + h[3] * t2[c]));
+    }
+    for (let i = 0; i <= 54; i++) { const a = a0 - Math.PI / 2 + Math.PI * i / 54; tab.push([pin[0] + RT * Math.cos(a), pin[1] + RT * Math.sin(a)]); }
+    tab.push(...top.slice(1));
+
+    // A shoulder: its top rolls over to a hollow that keeps a gap clear of the first link's round, down to its underside.
+    const clear = R + GAP, along = (s) => Math.max(...Array.from({ length: 13 }, (_, i) => { const a = Math.PI / 2 * i / 12; return pt(s - LIP_TOP + LIP_TOP * Math.cos(a), UP - LIP_TOP + LIP_TOP * Math.sin(a))[0]; }));
+    let sO = 0;
+    while (along(sO) > SHOULDER_Y) sO -= 0.005;
+    const roll = Array.from({ length: 25 }, (_, i) => { const a = Math.PI / 2 * i / 24; return pt(sO - LIP_TOP + LIP_TOP * Math.cos(a), UP - LIP_TOP + LIP_TOP * Math.sin(a)); });
+    const far = (p) => Math.hypot(p[0] - pin[0], p[1] - pin[1]), under = [], lip = roll.filter((p) => far(p) > clear);
+    let yF = yIn; while (yF < pin[0] - 0.2 && far([yF, floor(yF)]) > clear) yF += 0.005;
+    const from = Math.atan2(floor(yF) - pin[1], yF - pin[0]), full = (a) => (a < 0 ? a + 2 * Math.PI : a);
+    const face = lip[0], to = Math.atan2(face[1] - pin[1], face[0] - pin[0]);
+    for (let i = 0; i <= 14; i++) { const a = full(from) + (full(to) - full(from)) * i / 14, r = clear + (far(face) - clear) * smooth(i / 14) ** 1.5; under.push([pin[0] + r * Math.cos(a), pin[1] + r * Math.sin(a)]); }
+    const raw = [...flatTo(yF - 0.1, [SLOT.y0, SLOT.y1]).map(p => [...p, 0]), ...under.slice(0, -1).map((p, i) => [...p, i ? 0 : 0.2]), ...lip.map(p => [...p, 0]), ...topIn(sO - LIP_TOP).map(p => [...p, 0])];
+    const sE = sO - 1.0, core = [], back = [];
+    for (let i = 0; i <= 16; i++) { const a = pt(sIn + 0.05 + (sE - sIn - 0.05) * i / 16, UP - 0.55), b = [a[0], Math.max(floor(a[0]) + 0.45, pin[1] + Math.sqrt(Math.max(0, (clear + 0.2) ** 2 - (a[0] - pin[0]) ** 2)))]; core.push(a[1] > b[1] ? b : a); back.unshift(a); }
+    const am = (full(from) + full(to)) / 2, u = [Math.cos(am), Math.sin(am)], w = [-u[1] * 0.2, u[0] * 0.2], strip = (r, k) => [pin[0] + u[0] * r + k * w[0], pin[1] + u[1] * r + k * w[1]];
+    return {
+      pin, d0, floor,
+      tab: { poly: tab, ends: [{ d: d0, up: [-d0[1], d0[0]], dark: ROUND_DARK }], uRef: [...top[0], 0] },
+      shoulder: { poly: roundPoly(raw, 0, 8), ends: [{ e: [pin[0] + u[0] * clear, pin[1] + u[1] * clear], d: [-u[0], -u[1]] }], uRef: [...pt(sO - LIP_TOP, UP), sO - LIP_TOP] },
+      core: [...core, ...back],
+      tongue: [strip(clear + 0.5, 1), strip(clear + 0.5, -1), strip(R - 0.4, -1), strip(R - 0.4, 1)],
+    };
+  }
+
   /**
    * Cuts the release slot in a shoulder's underside. g: the shoulder's skin, `cols` columns wide; sg: its side. The profile
    * has points at the slot's two ends; the column nearest its inner end is moved there and the faces outside it are dropped.
@@ -360,14 +408,14 @@ export default (size) => {
     quad(t, c(x, y0, z0), c(x, y1, z1), c(x, y1, zt), c(x, y0, zt));
     out.dark.push(flat(t, INK));
     const y = (y0 + y1) / 2, z = (z0 + z1) / 2 + 0.5;
-    out.brushed.push(rod(y, z, SLOT.barR, sg * (x - 0.1), sg * xo, 0.4), rod(y, z, SLOT.collarR, sg * 9.0, sg * 9.35, 0.4, { ends: true }));
+    out.brushed.push(rod(y, z, SLOT.barR, sg * (x - 0.1), sg * xo, 0.4), rod(y, z, SLOT.collarR, sg * SLOT.collar[0], sg * SLOT.collar[1], 0.4, { ends: true }));
   }
 
   function endLinkGeometry(E) {
     const rows = rowsAt(B.widthLug), out = bin(), down = [-0.38, -0.925];   // between the underside's lie at the case and at pin 0
     rows.forEach((r, i) => {
       const { poly, ends, uRef } = i === 1 ? E.tab : E.shoulder, before = out.brushed.length;
-      bar(i, poly, i === 1 ? rolls(poly, ends) : shades(poly, ends), () => r.x0, () => r.x1, uRef, out, { down });
+      bar(i, poly, i === 1 ? rolls(poly, ends) : shades(poly, ends), () => r.x0, () => r.x1, uRef, out, { down, walls: i === 1 && !!TAB });
       if (i !== 1) {
         const skin = out.brushed[before];
         cutSlot(skin, skin.attributes.position.count / (poly.length + 1), i - 1, E.floor);
@@ -398,7 +446,7 @@ export default (size) => {
     const bands = halves.map((L, h) => checkBand(L, {
       outer: [E.shoulder.poly, ...profs[h].map((q, k) => placeLink(L, k, q.outer))],
       centre: [E.tab.poly, ...profs[h].map((q, k) => placeLink(L, k, q.centre))],
-      thickness: UP + DOWN, turn0: turn0s[h], from: 0, to: L.pins.length - 1.2,
+      thickness: UP + DOWN, turn0: turn0s[h], from: BAND_FROM, to: L.pins.length - 1.2,
     }));
     bands.forEach((b, h) => failures.push(...b.failures.map(f => `${h ? 6 : 12} o'clock half: ${f}`)));
     const first = halves[0].pins[0];

@@ -21,6 +21,7 @@ const DEFAULT_SITE = path.join(TOOLS, '..', 'site');
 const DEFAULT_WATCHES = [
   'datejust-41-126300',
   'datejust-36-126233',
+  'lady-datejust-28-279174',
   'explorer',
   'oyster-perpetual-36',
   'oyster-perpetual-41-opus56',

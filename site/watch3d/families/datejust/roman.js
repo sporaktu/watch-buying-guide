@@ -4,7 +4,7 @@
 // A numeral is drawn along the circle: `t` mm clockwise from its hour, `r` from the dial's centre, tops outward.
 import diamondsOf from './diamonds.js';
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, bevelPlate, insetPoly, merge, polyArea } from '../../kit/geo.js';
+import { DEG, bevelPlate, insetPoly, merge, polyArea, roundPoly } from '../../kit/geo.js';
 import { calm } from './finish.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
@@ -54,7 +54,7 @@ export default (size) => {
   // The coronet, how far ROLEX to DATEJUST stand higher than on the baton dials, and the track round the numerals.
   const AROUND = size.own('roman', 'AROUND', { crest: [10.2, 13.5], raise: 1.0, track: { inner: 14.13, outer: 14.6, line: 0.075, bar: 0.08, five: 0.125 } });     // [R] the 41
   const numeralRoom = (face) => (face.finish === 'lacquer' ? { room: NUMERAL_ON_WHITE, share: 0.95, name: 'numeral on white' } : { room: NUMERAL_ROOM, share: 0.9, name: 'numeral' });
-  const roman = {
+  const plainRoman = {
     bars: null, crest: AROUND.crest, raise: AROUND.raise,     // [R] on the 41 a smaller coronet, higher up, and ROLEX to DATEJUST with it
     track: (x, { railroad }) => railroad(x, { ...AROUND.track }),
     outlines: plainSets,
@@ -62,6 +62,80 @@ export default (size) => {
       merge(plainSets.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, D.dialZ + PLAIN.high, PLAIN.bevel))),
       relief(F.gold, numeralRoom(face)), 'marker numerals',
     ]],
+  };
+
+  // -------------------------------------------------------------------------------------------------- the joined, rolled numerals
+  // A size whose Roman dials have numerals with serifs, each cast in one piece with rounded flanks: { at, r1, u1, u0, r0, round, wide, wall, rise }.
+  // `at`: for each hour its outline and then its openings, points going round. A point is [t, r]: r the height over the dial's centre, or one of the
+  // four letters that stand for circles, 'T' the top of the serifs, 't' their underside, 'b' and 'B' the same at the foot. A third number is its corner's own radius. Two neighbours on one
+  // circle are joined along it. The 41 and the 36 have none.
+  const SERIFED = size.own('roman', 'SERIFED', null);
+  function serifed() {
+    const S = SERIFED, R = { T: S.r1, t: S.u1, b: S.u0, B: S.r0 }, LEVELS = 5;
+    /** The points of a ring, corners marked with their radius and the points between them on a circle with none. */
+    const ring = (list) => {
+      const out = [], n = list.length, y = (t, q) => (typeof q === 'string' ? Math.sqrt(R[q] ** 2 - t * t) : q);
+      list.forEach(([t, q, own], i) => {
+        const [u, p] = list[(i + 1) % n];
+        out.push([t, y(t, q), own ?? S.round]);
+        if (typeof q !== 'string' || p !== q) return;
+        const m = Math.floor(Math.abs(u - t) / 0.28);
+        for (let k = 1; k < m; k++) { const v = t + (u - t) * k / m; out.push([v, y(v, q), 0]); }
+      });
+      return polyArea(out) < 0 ? out.reverse() : out;
+    };
+    const mm = ([t, r], hour) => { const c = Math.cos(hour * 30 * DEG), s = Math.sin(hour * 30 * DEG); return [t * c + r * s, r * c - t * s]; };
+    /** The ring drawn in by d toward the metal, its corners rounded: tighter where the metal stands out, wider where it is hollow. */
+    const drawn = (pts, d, hole) => {
+      const moved = insetPoly(pts, hole ? -d : d), n = pts.length;
+      return roundPoly(moved.map((p, i) => {
+        if (!pts[i][2]) return [...p, 0];
+        const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], q = pts[i], out = (q[0] - a[0]) * (b[1] - q[1]) - (q[1] - a[1]) * (b[0] - q[0]) > 0;
+        return [...p, out !== hole ? Math.max(0.006, pts[i][2] - d) : pts[i][2] + d];
+      }), 0, 3);
+    };
+    const outlines = [], geos = [];
+    for (const [hour, sets] of Object.entries(S.at)) {
+      const h = Number(hour), P = [], N = [], rings = sets.map(ring);
+      const put = (p, z, n) => { P.push(...mm(p, h), z); const l = Math.hypot(...n), [a, b] = mm(n, h); N.push(a / l, b / l, n[2] / l); };
+      const tops = rings.map((pts, r) => {
+        const hole = r > 0, rows = [{ p: drawn(pts, 0, hole), z: D.dialZ - 0.02, up: 0 }];
+        for (let k = 0; k <= LEVELS; k++) {
+          const a = 90 * DEG * k / LEVELS;
+          rows.push({ p: drawn(pts, S.wide * (1 - Math.cos(a)), hole), z: D.dialZ + S.wall + S.rise * Math.sin(a), up: Math.sin(a) / S.rise, out: Math.cos(a) / S.wide });
+        }
+        const foot = rows[0].p, n = foot.length;
+        const way = foot.map((_, i) => { const a = foot[(i + n - 1) % n], b = foot[(i + 1) % n], x = b[1] - a[1], y = a[0] - b[0], l = Math.hypot(x, y) || 1; return hole ? [-x / l, -y / l] : [x / l, y / l]; });
+        const normal = (row, i) => [way[i][0] * (row.out ?? 1), way[i][1] * (row.out ?? 1), row.up];
+        for (let k = 1; k < rows.length; k++) for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n, A = rows[k - 1], B = rows[k], q = [[A, i], [A, j], [B, j], [A, i], [B, j], [B, i]];
+          for (const [row, v] of hole ? q.reverse() : q) put(row.p[v], row.z, normal(row, v));
+        }
+        if (hole) foot.reverse();
+        return rows.at(-1).p;
+      });
+      outlines.push(rings.map((pts, r) => { const q = drawn(pts, 0, r > 0).map((p) => mm(p, h)); return r ? q.reverse() : q; }));
+      const V = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), all = tops.flat(), z = D.dialZ + S.wall + S.rise;
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(V(tops[0]), tops.slice(1).map((t) => V(t)))) {
+        const [p, q, r] = [all[a], all[b], all[c]], up = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0;
+        for (const v of up ? [p, q, r] : [p, r, q]) put(v, z, [0, 0, 1]);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 3 !== 2), 2));
+      geos.push(g);
+    }
+    return { outlines, geometry: () => merge(geos) };
+  }
+  // Their tops are white, a black line runs along the flanks that look down or aside, thinnest toward 12, with a pale lip outside it [R].
+  const ROLLED_ROOM = `vec3 n = normalize( d + vec3( 0.0, 0.0, 1.0 ) ); vec2 way = n.xy / max( length( n.xy ), 0.001 );
+float up = dot( way, vec2( - 0.26, 0.966 ) ), low = 1.0 - smoothstep( 0.35, 0.95, up );
+float line = smoothstep( 0.22, 0.4, n.z ) * ( 1.0 - smoothstep( 0.62, 0.84, n.z ) ) * mix( 0.25, 1.0, low );
+return mix( mix( 0.98 + 0.2 * up * ( 1.0 - n.z ) - 0.9 * ( 1.0 - n.z ) * low, 0.03, line ), 0.72, low * ( 1.0 - smoothstep( 0.18, 0.3, n.z ) ) );`;
+  const cast = SERIFED && serifed();
+  const roman = !cast ? plainRoman : {
+    ...plainRoman, track: AROUND.track ? plainRoman.track : () => {}, edge: AROUND.edge, outlines: cast.outlines,
+    make: ({ F, relief }) => [[cast.geometry(), relief(F.gold, { room: ROLLED_ROOM, share: 0.95, name: 'rolled numeral' }), 'marker numerals']],
   };
 
   // ------------------------------------------------------------------------------------------------- the numerals set with diamonds

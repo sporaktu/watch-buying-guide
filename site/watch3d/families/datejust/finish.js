@@ -192,6 +192,12 @@ export function golden(m, metal, bright, own) {
   m.customProgramCacheKey = () => (own ? `${k}|gold ${[dark, low, high, from].join(' ')}` : `${k}|dj41 ${metal}${bright || ''}`);
   return m;
 }
+// The solid gold watches, and the gold each is made of. Everything on them is gold, down to the links and the blades of the clasp.
+const SOLID = { gold: 'yellow', rose: 'everose' };
+/** The colour of a version's gold parts: its material, or the gold a solid gold watch is made of. */
+export const toneOf = (material) => SOLID[material] || material;
+const ALL = ['case', 'caseAO', 'backAO', 'bezel', 'flutes', 'crown', 'crownAO', 'linkTop', 'linkSide', 'claspTop', 'claspEdge', 'claspBlade', 'claspInside', 'gold', 'hand', 'hub'];
+const ALL_KIT = ['brushed', 'brushedAO', 'satin'];      // of the kit's materials: the brushed faces
 // What is gold in each: on white Rolesor only the bezel (crown and bracelet are steel; hands and markers are white gold on all steel ones).
 const WORN = {
   white: ['bezel', 'flutes'],
@@ -200,13 +206,20 @@ const WORN = {
 };
 /**
  * The finishes for a watch in this metal: F itself for steel, otherwise F with its gold parts' materials in the metal's colour.
+ * A solid gold watch (SOLID) has all of F in gold, and in G.M the kit's brushed steel M in gold too.
  * `applied`: by metal, what the brightest places of the gold on the dial are times steel, for a size whose dial says so.
  */
-export function inMetal(F, metal, applied = {}) {
+export function inMetal(F, material, applied = {}, M = null) {
+  const metal = toneOf(material), solid = metal !== material;
   if (!WORN[metal]) return F;
   const G = Object.create(F);
-  G.made = WORN[metal].map((key) => {
+  G.made = (solid ? ALL : WORN[metal]).map((key) => {
     return (G[key] = golden(twin(F[key]), metal, key === 'gold' ? applied[metal] : null));
   });
+  if (solid && M) {
+    G.solid = metal;
+    G.M = Object.create(M);        // the parts of this version get these in place of the kit's (assemble.js)
+    for (const key of ALL_KIT) G.made.push(G.M[key] = golden(twin(M[key]), metal));
+  }
   return G;
 }

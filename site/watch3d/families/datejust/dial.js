@@ -89,6 +89,9 @@ export default (size) => {
   // NOT IN DIMS: SWISS and MADE stand on the circle r 14.36 with their feet outward: edges along r 14.2, positive toward 3 o'clock [R, N].
   const EDGE = size.own('dial', 'EDGE', { text: 'SWISSMADE', r: 14.2, foot: 14.362, cap: 0.312, pv: 0.068, ph: 0.058,
     at: [-2.59, -2.224, -2.19, -1.692, -1.634, -1.562, -1.49, -1.124, -1.07, -0.696, 0.69, 1.16, 1.224, 1.672, 1.748, 2.16, 2.232, 2.58] });
+  // A size with a small coronet to either side of SWISS MADE in place of the one between the words: { at: their angles from 6, positive toward
+  // 3 o'clock, r: the middle of their height, h, wide, bold: a line round each }, mm. A layout may have an `edge` of its own: { ...EDGE, coronets }.
+  const EDGE_CORONETS = size.own('dial', 'EDGE_CORONETS', null);
   const EDGE_CORONET = size.own('dial', 'EDGE_CORONET', { x: -0.008, y: -14.207, h: 0.64, wide: 1.12 });   // [R] N: 0.64 tall and 0.67 across, a little fuller than the applied one
 
   // The figures of the minute track: pen lines in mm from the middle of the figure, 0 at the foot. Third number: corner radius.
@@ -125,11 +128,13 @@ export default (size) => {
   // up to 0.08). There is no 30: SWISS, a coronet and MADE stand between the marks 28 and 32, and the marks 29 and 31 are left out.
   const TRACK = size.own('dial', 'TRACK', [[5, '5', 0.02], [10, '1', -0.562, '0', 0.282], [15, '1', -0.578, '5', 0.238], [20, '2', -0.514, '0', 0.457], [25, '2', -0.5, '5', 0.474],
     [35, '3', -0.496, '5', 0.515], [40, '4', -0.464, '0', 0.494], [45, '4', -0.512, '5', 0.455], [50, '5', -0.49, '0', 0.526], [55, '5', -0.474, '5', 0.53], [60, '6', -0.504, '0', 0.53]]);
-  const MARKS = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && i !== 29 && i !== 31);
+  const MARKS = size.own('dial', 'MARKS', Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && i !== 29 && i !== 31));
+  const SHORT = size.own('dial', 'SHORT', {});      // marks that start farther out than the others: { minute: radius }
   const MARK_W = size.own('dial', 'MARK_W', 0.082);     // NOT IN DIMS: the minute marks' width, [R] N 0.080 and F 0.085
   // A size whose baton dials have a broad bar at each five in place of the figures: { w, round } (the 36). The 41 has none.
   const FIVE = size.own('dial', 'FIVE', null);
   // ROLEX is drawn as the 41's letters; another size's print stretches them: across, up, and where the foot stands.
+  const ROLEX_BOLD = size.own('dial', 'ROLEX_BOLD', 0);      // a line round those letters, mm of the 41's: small print is heavier for its size
   const ROLEX_FIT = size.own('dial', 'ROLEX_FIT', { sx: 1, sy: 1, foot: ROLEX_FOOT });
 
   const HOURS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -156,7 +161,7 @@ export default (size) => {
   function minuteMarks(x) {
     x.lineCap = 'round'; x.lineWidth = MARK_W;
     for (const i of MARKS) {
-      const s = Math.sin(i * 6 * DEG), q = Math.cos(i * 6 * DEG), a = D.trackR0 + MARK_W / 2, b = D.trackR1 - MARK_W / 2;
+      const s = Math.sin(i * 6 * DEG), q = Math.cos(i * 6 * DEG), a = (SHORT[i] ?? D.trackR0) + MARK_W / 2, b = D.trackR1 - MARK_W / 2;
       x.beginPath(); x.moveTo(a * s, a * q); x.lineTo(b * s, b * q); x.stroke();
     }
   }
@@ -186,18 +191,23 @@ export default (size) => {
     x.save(); x.translate(0, lay.raise);
     x.translate(0, ROLEX_FIT.foot); x.scale(ROLEX_FIT.sx, ROLEX_FIT.sy); x.translate(0, -ROLEX_FOOT);
     for (const { d } of Object.values(ROLEX)) x.fill(new Path2D(d), 'evenodd');
+    if (ROLEX_BOLD) { x.lineWidth = ROLEX_BOLD; x.lineJoin = 'round'; for (const { d } of Object.values(ROLEX)) x.stroke(new Path2D(d)); }
     x.restore();
     for (const L of LINES) {
       const up = L.y[0] > 0 ? lay.raise : 0;
       [...L.text].forEach((ch, i) => pen(x, SANS[ch], L.at[2 * i], L.at[2 * i + 1], L.y[0] + up, L.y[1] + up, L.pv * (lay.thin || 1), L.ph * (lay.thin || 1)));
     }
-    [...EDGE.text].forEach((ch, i) => {
-      const mid = (EDGE.at[2 * i] + EDGE.at[2 * i + 1]) / 2, half = (EDGE.at[2 * i + 1] - EDGE.at[2 * i]) / 2;
-      x.save(); x.rotate(mid / EDGE.r); x.translate(0, -EDGE.foot);
-      pen(x, SANS[ch], -half, half, 0, EDGE.cap, EDGE.pv, EDGE.ph);
+    const E = lay.edge ? { ...EDGE, ...lay.edge } : EDGE, pair = E.coronets || EDGE_CORONETS;
+    [...E.text].forEach((ch, i) => {
+      const mid = (E.at[2 * i] + E.at[2 * i + 1]) / 2, half = (E.at[2 * i + 1] - E.at[2 * i]) / 2;
+      x.save(); x.rotate(mid / E.r); x.translate(0, -E.foot);
+      pen(x, SANS[ch], -half, half, 0, E.cap, E.pv, E.ph);
       x.restore();
     });
-    x.save(); x.translate(EDGE_CORONET.x, EDGE_CORONET.y); x.scale(EDGE_CORONET.wide, 1); drawCoronet(x, 0, 0, EDGE_CORONET.h); x.restore();
+    if (pair) for (const a of pair.at) {
+      x.save(); x.rotate(a); x.translate(0, -pair.r); x.scale(pair.wide, 1); drawCoronet(x, 0, 0, pair.h); if (pair.bold) { x.lineWidth = pair.bold; x.lineJoin = 'round'; x.stroke(); } x.restore();
+    }
+    else { x.save(); x.translate(EDGE_CORONET.x, EDGE_CORONET.y); x.scale(EDGE_CORONET.wide, 1); drawCoronet(x, 0, 0, EDGE_CORONET.h); x.restore(); }
   }
 
   /** The white dial: lacquer, print and the soft shade round what stands on it. One canvas, in the dial's own millimetres. */
@@ -336,6 +346,18 @@ export default (size) => {
     }
   }
 
+  // The date window: how far its left and right side bow outward at the dial's surface and at the foot, and the radii of its corners there.
+  const WINDOW = size.own('dial', 'WINDOW', { bow: 0, bowIn: 0, inner: 0.1, soft: 0.42 });
+  /** A window's outline: a box, or one whose upright sides bow outward, with points along them. */
+  function frameOutline(hx, hy, r, bow) {
+    const l = box(hx, hy, r); if (!WINDOW.bow) return l;
+    const out = [], n = l.length;
+    l.forEach((p, i) => {
+      const q = l[(i + 1) % n], long = Math.abs(q[1] - p[1]) > hy;
+      for (let k = 0; k < (long ? 8 : 1); k++) { const y = p[1] + (q[1] - p[1]) * k / 8; out.push([p[0] + Math.sign(p[0]) * bow * (1 - (y / hy) ** 2), y]); }
+    });
+    return out;
+  }
   const DISC_Z = D.dialZ - D.dateDepth - 0.07;
   /**
    * The plate with its window. The window's side rolls over from the flat dial, steeper and steeper, to a crisp foot; or, on the sunray
@@ -344,7 +366,7 @@ export default (size) => {
   function plateGeometry(frame = 'soft') {
     const m = mesher(), z = D.dialZ, at = (l) => l.map(([x, y]) => [x + D.dateX, y]);
     const ring = Array.from({ length: 220 }, (_, i) => [PLATE_R * Math.cos(TAU * i / 220), PLATE_R * Math.sin(TAU * i / 220)]);
-    const inner = box(D.dateInX, D.dateInY, 0.1), outer = box(D.dateHalfX, D.dateHalfY, frame === 'bevel' ? 0.03 : 0.42), n = inner.length;
+    const inner = frameOutline(D.dateInX, D.dateInY, WINDOW.inner, WINDOW.bowIn), outer = frameOutline(D.dateHalfX, D.dateHalfY, frame === 'bevel' ? 0.03 : WINDOW.soft, WINDOW.bow), n = inner.length;
     face(m, z, ring, at(outer));
     const END = 72 * DEG, rows = [];
     if (frame === 'bevel') {
@@ -377,13 +399,17 @@ export default (size) => {
   // A baton's section [R, F and the dealer's three-quarter picture e]: upright walls, a broad facet along each long side, square
   // ends with a hair bevel, a narrow flat top, and the lume a little below it.
   // NOT IN DIMS: the facet is 0.15 to 0.17 wide in plan on F; on picture e facet and wall show as 25 to 35, which gives its drop.
-  const FACET = size.own('dial', 'FACET', 0.15), FACET_DROP = 0.13;       // the flat top left between the facets must stay wider than the lume
-  const NIP = 0.04, LUME_SUNK = 0.05, LUME_CORNER = 0.09;
+  const FACET = size.own('dial', 'FACET', 0.15), FACET_DROP = size.own('dial', 'FACET_DROP', 0.13);       // the flat top left between the facets must stay wider than the lume
+  const NIP = 0.04, LUME_SUNK = size.own('dial', 'LUME_SUNK', 0.05), LUME_CORNER = size.own('dial', 'LUME_CORNER', 0.09);
+  // A size whose batons have the broad facet on all four sides, mitred at the corners: for each hour what its four facets show on Rolex's front, 0 to
+  // 255: the one toward the hour before, the one toward the next, the outer end, the inner end.
+  const FOUR = size.own('dial', 'FOUR_FACETS', null);
+  const seenLight = (v) => sent('#' + Math.round(v).toString(16).padStart(2, '0').repeat(3)).r;
   function batons(B) {
     const gold = mesher(), lume = mesher(), top = D.markerTop, z0 = D.dialZ - 0.04, W = B.w / 2, L = (B.r1 - B.r0) / 2, middle = (B.r0 + B.r1) / 2;
     const tilt = Math.atan2(FACET, FACET_DROP), side = (t) => [Math.cos(t), 0, Math.sin(t)], end = (t) => [0, Math.cos(t), Math.sin(t)];
     const w = (z) => W - FACET * Math.max(0, (z - top + FACET_DROP) / FACET_DROP);
-    const l = (z) => L - Math.max(0, z - top + NIP);
+    const l = (z) => L - (FOUR ? FACET * Math.max(0, (z - top + FACET_DROP) / FACET_DROP) : Math.max(0, z - top + NIP));
     const hole = box(B.lumeW / 2, (B.lume1 - B.lume0) / 2, LUME_CORNER), sunk = box(B.lumeW / 2 - 0.03, (B.lume1 - B.lume0) / 2 - 0.03, LUME_CORNER - 0.03);
     const off = (B.lume0 + B.lume1) / 2 - middle, slide = (o) => o.map(([a, b]) => [a, b + off]);
     const [H, S] = [slide(hole), slide(sunk)], zl = top - LUME_SUNK, bend = top - FACET_DROP;
@@ -396,17 +422,19 @@ export default (size) => {
         for (const e of [1, -1]) {
           const a = long ? [e * w(za), -e * l(za), za] : [e * w(za), e * l(za), za], b = long ? [e * w(za), e * l(za), za] : [-e * w(za), e * l(za), za];
           const d = long ? [e * w(zb), -e * l(zb), zb] : [e * w(zb), e * l(zb), zb], f = long ? [e * w(zb), e * l(zb), zb] : [-e * w(zb), e * l(zb), zb];
-          gold.tag(facet ? e : 0);
+          gold.tag(!facet ? 0 : FOUR ? 1 + seenLight(FOUR[h][long ? (e < 0 ? 0 : 1) : e > 0 ? 2 : 3]) : e);
           const turn = (n) => dir([e * n[0], e * n[1], n[2]]);
           gold.quad(at(a), at(b), at(f), at(d), turn(na), turn(na), turn(nb), turn(nb));
         }
       };
       // each step ends at the same heights on the sides and the ends, so the corners meet
-      band(z0, bend, side(0), side(0), true); band(z0, bend, end(0), end(0)); band(bend, top - NIP, end(0), end(0));
+      band(z0, bend, side(0), side(0), true); band(z0, bend, end(0), end(0)); if (!FOUR) band(bend, top - NIP, end(0), end(0));
       facet = true;
+      if (FOUR) { band(bend, top, side(tilt), side(tilt), true); band(bend, top, end(tilt), end(tilt)); } else {
       band(bend, top - NIP, side(tilt), side(tilt), true); band(top - NIP, top, side(tilt), side(tilt), true);
       facet = false;
-      band(top - NIP, top, end(45 * DEG), end(45 * DEG));
+      band(top - NIP, top, end(45 * DEG), end(45 * DEG)); }
+      facet = false;
       gold.tag(0);
       face(g, top, [[-w(top), -l(top)], [w(top), -l(top)], [w(top), l(top)], [-w(top), l(top)]], H);
       for (let j = 0, n = H.length; j < n; j++) {       // the opening's thin bright lip
@@ -427,7 +455,17 @@ export default (size) => {
     m.onBeforeCompile = (s, renderer) => {
       s.vertexShader = `attribute float facet;\n${vary}${s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vFacet = facet; vFacetOut = normalize( normal.xy + vec2( 1e-6 ) );`)}`;
-      s.fragmentShader = vary + s.fragmentShader.replace('#include <opaque_fragment>', `
+      // with four facets each has its own tone, 1 more than the light it sends; a dark one turns pale and a pale one dark as the watch is tipped
+      if (FOUR) s.fragmentShader = vary + s.fragmentShader.replace('#include <opaque_fragment>', `
+      #ifdef USE_ENVMAP
+        if ( vFacet > 0.5 ) {
+          vec3 eye = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
+          float tone = vFacet - 1.0, held = 0.5 + 0.5 * cos( 2.7 * dot( eye.xy, vec2( - 0.34, 0.94 ) ) );
+          outgoingLight = mix( outgoingLight, vec3( envMapIntensity * mix( clamp( 1.1 - tone, 0.05, 1.0 ), tone, held ) ), smoothstep( 0.1, 0.45, envMapIntensity ) );
+        }
+      #endif
+      #include <opaque_fragment>`);
+      else s.fragmentShader = vary + s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
         if ( abs( vFacet ) > 0.5 ) {
           vec3 eye = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
@@ -439,7 +477,7 @@ export default (size) => {
       #include <opaque_fragment>`);
       before.call(m, s, renderer);          // a gold frame's colour goes over the two tones
     };
-    m.customProgramCacheKey = () => `${key}|dj41 baton facets`;
+    m.customProgramCacheKey = () => `${key}|dj41 baton facets${FOUR ? ' four' : ''}`;
     return m;
   }
 
@@ -462,8 +500,8 @@ export default (size) => {
     8: [0.966, 'M.5 1C.78 1 .93 .9 .93 .77C.93 .63 .78 .53 .5 .53C.22 .53 .07 .63 .07 .77C.07 .9 .22 1 .5 1ZM.5 .53C.82 .53 1 .43 1 .265C1 .1 .82 0 .5 0C.18 0 0 .1 0 .265C0 .43 .18 .53 .5 .53Z'],
     9: [0.92, S6],
   };
-  const DATE_PV = 0.2, DATE_PH = 0.176, DATE_GAP = 0.105;   // NOT IN DIMS: [R] F through the lens, 0.34, 0.30 and 0.18, over 1.7
-  const DISC = { w: 3.3, h: 2.2, ground: '#e3e6ea' };   // NOT IN DIMS: the ground, [R] F: 236 beside a dial of 252; a touch cool, as the studio's light is warm here
+  const { pv: DATE_PV, ph: DATE_PH, gap: DATE_GAP, wide: DATE_WIDE } = size.own('dial', 'DATE_PEN', { pv: 0.2, ph: 0.176, gap: 0.105, wide: 1 });   // NOT IN DIMS: [R] F through the lens, 0.34, 0.30 and 0.18, over 1.7
+  const DISC = size.own('dial', 'DISC', { w: 3.3, h: 2.2, ground: '#e3e6ea', drop: 0 });   // NOT IN DIMS: the ground, [R] F: 236 beside a dial of 252; a touch cool, as the studio's light is warm here
   function paintDate(c, day) {
     const x = c.getContext('2d'), k = c.width / DISC.w, H = D.dateH;
     x.setTransform(1, 0, 0, 1, 0, 0);
@@ -477,9 +515,9 @@ export default (size) => {
     const top = k * (DISC.h / 2 - D.dateInY), left = k * (DISC.w / 2 - D.dateInX);
     shade(0, top, 0, top + 0.34 * k, 0.5); shade(left, 0, left + 0.2 * k, 0, 0.3);
     shade(c.width - left, 0, c.width - left - 0.1 * k, 0, 0.16); shade(0, c.height - top, 0, c.height - top - 0.07 * k, 0.12);
-    x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
+    x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2 + DISC.drop * k);     // drop: how far under the window's middle the figures stand
     x.strokeStyle = '#0b0b0b';
-    const set = [...String(day)].map(q => [q, DATE[q][0] * H, DATE[q][1]]);
+    const set = [...String(day)].map(q => [q, DATE[q][0] * H * DATE_WIDE, DATE[q][1]]);
     let at = -(set.reduce((s, q) => s + q[1], 0) + DATE_GAP * (set.length - 1)) / 2;
     for (const [q, w, lines] of set) {
       x.save();
@@ -581,7 +619,7 @@ export default (size) => {
   }
   /** The rounded lip on top of the rehaut (the thin bright line on F), a low step, and the pale ring out to the bezel. */
   function ledgeGeometry() {
-    const r = D.rehautR, z = D.rehautZ, lip = 0.04, step = r + 0.34;
+    const r = D.rehautR, z = D.rehautZ, lip = 0.04, step = r + size.own('dial', 'LEDGE_STEP', 0.34);
     return lathe([
       [[D.ledgeR, D.ledgeZ], [step + 0.03, z + 0.09]], [[step + 0.03, z + 0.09], [step, z + 0.02]],
       [[step, z + 0.02], [r + 2 * lip, z - 0.01]], arc(r + lip, z - 0.01, lip, 0, 200 * DEG, 10),
@@ -652,16 +690,28 @@ export default (size) => {
   /** The plate of any dial but the white one: `plan` is paintPlan()'s. */
   function plateOf(F, face, ground, plan) {
     const brushed = face.finish === 'sunray' || face.finish === 'ombre';
-    return seenPlate(F.lacquer.clone(), {
+    const m = seenPlate(F.lacquer.clone(), {
       map: plan, ground, sunray: face.finish === 'sunray', dark: new THREE.Color(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: 'dj41 dial',
       rim: { ...RIM, soft: 0.16, ground: brushed ? RIM.brushed : RIM.lacquer }, declare: face.within ? 'uniform vec3 uWithin;\n' : '',
       window: [face.within ? 'tone = mix( tone, uWithin * ( 0.75 - 0.35 * facing.y ), cut * abs( facing.y ) );' : '',
         face.finish === 'pearl' ? 'tone = mix( tone, uFrame * ( facing.z < 0.2 ? 0.2 : 0.35 + 0.8 * abs( facing.y ) + 0.2 * facing.y ), cut );     // the window has a frame of the metal' : ''],
     });
+    if (!face.window) return m;
+    // the four faces of the window in colours of their own
+    const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (s, renderer) => {
+      before.call(m, s, renderer);
+      s.uniforms.uWindow = { value: face.window.map((c) => new THREE.Color(c)) };
+      s.fragmentShader = `uniform vec3 uWindow[ 4 ];\n${s.fragmentShader.replace('vec3 key = ', `tone = mix( tone, facing.z < 0.2 ? uDark * 0.2 : abs( facing.y ) > abs( facing.x ) ? ( facing.y < 0.0 ? uWindow[ 0 ] : uWindow[ 3 ] ) : ( facing.x > 0.0 ? uWindow[ 1 ] : uWindow[ 2 ] ), cut );
+          vec3 key = `)}`;
+    };
+    m.customProgramCacheKey = () => `${key} window`;
+    return m;
   }
 
+  const OWN_FACES = size.own('faces', 'FACES', {});      // what this size has of its own on a shared row of faces.js
   async function buildDial({ M, F, renderer, report, model }) {
-    const face = faceOf(model), made = await LAYOUT[face.set ? 'roman-set' : face.layout](), first = !model || model.dial === 'white';
+    const face = faceOf(model, OWN_FACES), made = await LAYOUT[face.set ? 'roman-set' : face.layout](), first = !model || model.dial === 'white';
     const lay = face.finish === 'pearl' ? { ...made, track: () => {}, thin: 0.85 } : made;    // mother-of-pearl: no track, and a finer print [R] 126234-0019
     const group = new THREE.Group(), began = performance.now();
     const add = (g, mat, name, cast = false) => {
@@ -715,7 +765,7 @@ export default (size) => {
     }
 
     const page = document.createElement('canvas');
-    page.width = 1056; page.height = 704;
+    page.width = 1056; page.height = Math.round(1056 * DISC.h / DISC.w);
     const dates = texture(page, true), disc = add(new THREE.PlaneGeometry(DISC.w, DISC.h), new THREE.MeshStandardMaterial({ map: dates, roughness: 0.75, metalness: 0 }), 'date disc');
     disc.position.set(D.dateX, 0, DISC_Z);
     disc.userData.plainBeside = DISC.ground;
