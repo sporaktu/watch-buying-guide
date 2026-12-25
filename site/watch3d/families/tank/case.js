@@ -18,11 +18,13 @@ const UNDER = 0.05;          // [E] the break of the pad's edge
 const EASE = 0.07;           // [E] the round of the inner edges
 const NOTCH = { w: 1.04, d: 0.75, over: 0.6 };   // [R] c-back-zoom, 47.9 px a mm: along the bar, into it; [E] how far past the band's bar it goes up
 const SLOT = 0.25;           // [R] side: the slot of a flank screw
+const SUNK = 0.06;          // [E] the head lies this deep, so that none of it stands out of the round flank
 const SLOT_TURN = [[-54, 22], [35, -70]];        // degrees from 12, seen from outside, +X side 12 and 6 [R] side; -X side [E]
 const RIM = 0.16;            // [R] macro: the frame's bright rim outside the crystal
 const LEDGE_IN = 0.1;        // [R] macro: the thin upright wall between the grained ledge and the dial's edge, as seen from the front
 const GRAIN = 2;             // one tile of the frame's grain; the grains are 0.05 to 0.08 across [R] macro
 const LINE = 0.03;           // [R] macro: the hairline between frame and bars
+const SHADE = 0.4;           // [E] the case throws its shadow as if it stood only this far over the dial: a thin line of shade, as in the maker's front
 const GAP = 0.04;            // [R] macro: the hairline between a bar's end and the brancard
 const LEDGE_FALL = 0.35;     // [R] WSTA0106-7: the grained ledge slopes down this much towards the dial
 const INDEX = 1.77;           // sapphire: what lies under it looks nearer by this factor
@@ -83,11 +85,13 @@ const R4 = round4();
 /** A skin through rounded rectangles: levels [{ hx, hy, r, z, b }], b the normal's angle from straight outward (0) over up (90) to inward (180);
  *  or fall: how steeply it falls inward at the sides and at 12 and 6. */
 function loft(s, levels, tile = BRUSH_TILE) {
-  let v = 0;
+  // one length round for all the levels, or a map would lean over further and further; a sloping face takes its map straight from above
+  const first = R4.on(levels[0].hx, levels[0].hy, levels[0].r), round = [0]; let v = 0;
+  for (let j = 1; j < first.length; j++) round.push(round[j - 1] + hypot(first[j][0] - first[j - 1][0], first[j][1] - first[j - 1][1]));
   s.grid(levels.map((l, i) => {
     if (i) { const o = levels[i - 1]; v += hypot(l.hx - o.hx, l.z - o.z); }
-    let u = 0; const pts = R4.on(l.hx, l.hy, l.r), b = l.b * PI / 180;
-    return pts.map((p, j) => { if (j) u += hypot(p[0] - pts[j - 1][0], p[1] - pts[j - 1][1]); const c = R4.at[j][2], e = R4.at[j][3]; return { p: [p[0], p[1], l.z], n: l.fall ? unit([-c * l.fall[0], -e * l.fall[1], 1]) : [c * cos(b), e * cos(b), sin(b)], u: [u / tile, v / tile] }; });
+    const b = (l.b ?? 90) * PI / 180;
+    return R4.on(l.hx, l.hy, l.r).map(([x, y], j) => { const c = R4.at[j][2], e = R4.at[j][3]; return { p: [x, y, l.z], n: l.fall ? unit([-c * l.fall[0], -e * l.fall[1], 1]) : [c * cos(b), e * cos(b), sin(b)], u: l.fall ? [x / tile, y / tile] : [round[j] / tile, v / tile] }; });
   }));
 }
 
@@ -228,6 +232,14 @@ function buildInside(D, s) {
   s.flat(pts(o), ([x, y]) => [x, y, 0.02], [0, 0, -1]);
 }
 
+/** What the case's shadow is drawn with: its own shape, but no higher than `top`. At its full height it would lay 0.7 mm of shade on the dial. */
+function lowShadow(top) {
+  const m = new THREE.MeshDepthMaterial(), z = top.toFixed(3);
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.z = min( transformed.z, ${z} );`); };
+  m.customProgramCacheKey = () => `tank low shadow ${z}`;
+  return m;
+}
+
 /** The fine even grain of the frame: a tile GRAIN mm wide of soft bumps. */
 function grainMap(size = 128, seed = 11) {
   const r = rng(seed), raw = Float32Array.from({ length: size * size }, () => r() - 0.5), at = (a, x, y) => a[((y + size) % size) * size + ((x + size) % size)];
@@ -248,7 +260,7 @@ export default (size) => ({
       buildBrancard(D, bright, dark);
       SLOT_TURN[side > 0 ? 0 : 1].forEach((deg, i) => {
         // local +Z looks out of the flank, local +Y to 12
-        const y = i ? -D.sideScrewY : D.sideScrewY, head = screwHead(D.sideScrewR - 0.03), m = new THREE.Matrix4().makeRotationY(side * PI / 2).setPosition(side * brancard(D).wallX(D.sideScrewZ), y, D.sideScrewZ).multiply(new THREE.Matrix4().makeRotationZ((90 + deg) * PI / 180));
+        const y = i ? -D.sideScrewY : D.sideScrewY, head = screwHead(D.sideScrewR - 0.03), m = new THREE.Matrix4().makeRotationY(side * PI / 2).setPosition(side * (brancard(D).wallX(D.sideScrewZ) - SUNK), y, D.sideScrewZ).multiply(new THREE.Matrix4().makeRotationZ((90 + deg) * PI / 180));
         for (const g of head.halves) bright.add(g, m);
         floor.add(head.floor, m);
       });
@@ -258,11 +270,12 @@ export default (size) => ({
     buildFrame(D, grained);
     buildInside(D, dark);
     const grain = lifted(F.soft.clone(), 0.2, 0.18);
-    grain.roughness = 0.27; grain.normalMap = grainMap(); grain.normalMap.anisotropy = M.maxAniso || 1; grain.normalScale = new THREE.Vector2(0.5, 0.5);
+    grain.roughness = 0.5; grain.normalMap = grainMap(); grain.normalMap.anisotropy = M.maxAniso || 1; grain.normalScale = new THREE.Vector2(0.6, 0.6);
+    const shadow = lowShadow(D.dialTop + SHADE);
     for (const [name, s, m] of [['brancards', bright, F.polished], ['brushed bars', brushed, F.brushed], ['frame', grained, grain], ['case inside', dark, F.dark], ['screw slots', floor, F.engraved]]) {
-      const o = new THREE.Mesh(s.geo(), m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o);
+      const o = new THREE.Mesh(s.geo(), m); o.name = name; o.castShadow = o.receiveShadow = true; o.customDepthMaterial = shadow; group.add(o);
     }
-    return { group };
+    return { group, dispose() { shadow.dispose(); } };
   },
 
   buildCrystal({ M, model }) {
@@ -275,7 +288,7 @@ export default (size) => ({
     loft(seal, [{ ...inset(RIM - 0.02, ri), z: D.bezelTop - 0.08, b: 90 }, { ...inn(0.02), z: D.bezelTop - 0.08, b: 90 }]);
     // over a white dial the glass throws little back; its eased edge is where it shows
     const face = M.crystal.clone(), inner = M.crystalInner.clone(), rim = M.crystal.clone();
-    face.specularIntensity = 0.035; inner.specularIntensity = 0.008; rim.specularIntensity = 0.3;
+    face.specularIntensity = 0.035; inner.specularIntensity = 0.008; rim.specularIntensity = 0.18;
     for (const [name, s, m, order] of [['gasket', seal, M.gasket, 0], ['crystal edge', edge, rim, 18], ['crystal underside', under, inner, 19], ['crystal', pane, face, 20]]) {
       const o = new THREE.Mesh(s.geo(), m); o.name = name; o.renderOrder = order; group.add(o);
     }
