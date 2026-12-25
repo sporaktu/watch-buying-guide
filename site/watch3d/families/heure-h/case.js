@@ -38,7 +38,8 @@ export default (size) => {
     const upper = [{ line: line(0), z: D.footZ }, ...quarter.map((a) => ({ line: line(-EDGE * (1 - Math.cos(a))), z: D.topZ - EDGE * (1 - Math.sin(a)) }))];
     if ([lower, upper].some((rows) => new Set(rows.map((r) => r.line.length)).size !== 1)) throw new Error('the outline changes its points as it is moved in');
     const mouth = open(D.rimX + RIM / 2), seat = open(D.rimX), lip = open(D.openX);
-    group.add(mesh('case body', merge([wall(lower), wall(upper), face(low(-UNDER), 0, { down: true }), ...pockets.map((p) => face(p, D.footZ, { down: true }))]), T.polished));
+    const body = mesh('case body', merge([wall(lower), wall(upper), face(low(-UNDER), 0, { down: true }), ...pockets.map((p) => face(p, D.footZ, { down: true }))]), T.polished);
+    body.userData.caseEnd = D.footY; group.add(body);      // the wrist and hand views take 18 mm for case unless a shorter one says so (kit/wrist.js)
     group.add(mesh('case front', face(line(-EDGE), D.topZ, { holes: [mouth] }), T.front));
     group.add(mesh('case rim', merge([wall([{ line: seat, z: D.topZ - 0.12 }, { line: mouth, z: D.topZ }], { inward: true }), wall([{ line: seat, z: D.glassUnder - 0.04 }, { line: seat, z: D.topZ - 0.12 }], { inward: true })]), T.polished));
     group.add(mesh('case ledge', face(seat, D.glassUnder - 0.04, { holes: [lip] }), T.polished));
