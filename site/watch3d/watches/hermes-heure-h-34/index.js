@@ -1,6 +1,6 @@
 // The Hermès Heure H Large in the versions Hermès sells (models.js), by default ref. W404257WW00: what the stage needs to know about it.
 // How it is built is shared by the sizes (site/watch3d/families/heure-h/); its measurements are in dims.js.
-import { heureH, views } from '../../families/heure-h/build.js';
+import { flat, heureH, views } from '../../families/heure-h/build.js';
 import { size } from './dims.js';
 import { axes, models } from './models.js';
 
@@ -10,6 +10,7 @@ export const about = {
   hint: 'Drag to rotate.',
   caption: 'After the Hermès Heure H Large, ref. W404257WW00.',
   views,
+  flat: flat(size),
   options: { axes, models },
 };
 

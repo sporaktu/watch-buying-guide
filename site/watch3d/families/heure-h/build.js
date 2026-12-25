@@ -34,6 +34,9 @@ const UNITS = {
 };
 
 /** The views that differ from the stage's own: the strap's loop is taller than a bracelet's, and the whole watch has to be in each. */
+/** The flat picture is cut to the letter H, not to a circle, which would take the corners off the dial. */
+export const flat = (size) => ({ outline: size.outline().map(([x, y]) => [x, y]) });
+
 export const views = {
   hero: { dir: [0.38, 0.41, 0.83], dist: 200, target: [0, 7, -15] },
   back: { dir: [0.497, 0.105, -0.861], dist: 200, target: [0, 0, -22] },
