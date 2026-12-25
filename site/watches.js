@@ -155,6 +155,7 @@ window.WBMWatches = [
   { face: 'Mother-of-pearl, claws and a star', id: 'constellation-28', name: 'Omega Constellation 28', builtBy: 'Claude Opus 5.6' },
   { face: 'Frosted silver, gold claws, a star and a round date', id: 'constellation-29', name: 'Omega Constellation 29', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, rose gold batons and a star', id: 'constellation-25', name: 'Omega Constellation 25', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver guilloché center, loose diamonds', id: 'happy-sport-33', name: 'Chopard Happy Sport 33', builtBy: 'Claude Opus 5.6' },
   { face: 'Black cushion dial, numerals facing out', id: 'hermes-h08', name: 'Hermès H08', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {

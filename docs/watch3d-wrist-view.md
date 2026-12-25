@@ -422,6 +422,11 @@ of the above fits it, so it has a way of its own (`coil.js`; `wind()` and `sprun
 - The kit's axes: millimetres, the dial facing +z, 12 o'clock at +y, and the bracelet in a closed loop in the plane of y and z.
 - Parts of the head that never go lower than 9 mm under z = 0, so they are not taken for bracelet. Parts of the bracelet
   must go lower than that, or lie wholly beyond the lugs. An end link belongs to the head if it reaches in under the bezel.
+- A case that ends 18 mm or more from the dial's middle, along 12 to 6, or a word that it does not. Up to 18 mm the kit takes
+  everything for case and holds it stiff. On a shorter watch that takes in the first links or the start of the strap, and the
+  watch then stands on them, off the skin and off the palm. So one mesh of such a case says where the case ends, in millimetres
+  from the dial's middle: `mesh.userData.caseEnd = 12.85`. Whatever else belongs to the head and reaches further still counts.
+  A watch that says nothing is fitted as before.
 - Links as pieces of their own (no corners shared between one row and the next), so that whole ones can be told apart and
   copied. A bracelet drawn as one skin is taken for a strap.
 - The finishes of one link meeting edge to edge, their corners within 0.005 mm of each other: that is how the kit knows that they
