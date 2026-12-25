@@ -30,6 +30,13 @@ export const D = {
 export const size = sizeOf({
   D, over: { across: 29, thick: 12.0, lugToLug: 31.2 },
   // tables the part files look up (size.own)
+  hands: {   // [R], front of 131.20.29.20.02.002
+    HOUR: { hub: 1.07, neck: 0.36, wide: 0.53, at: 2.1, tip: 0.115, point: 0.13, cut: [0.31, 0.062, 0.7, 0.4] },
+    MINUTE: { hub: 0.8, neck: 0.29, wide: 0.45, at: 2.1, tip: 0.1, point: 0.14, cut: [0.23, 0.056, 0.615, 0.36] },
+  },
+  markers: {
+    LOGO: { y: 5.0, high: 1.43, wide: 1.76 }, SIGN: { y: -5.42, r: 0.68 }, GEM: { r: 8.76, holder: 0.8, stone: 0.605 },    // [R]
+  },
   band: {
     BAND: {
       pitch: 7.03, short: 4.65, endPiece: 4.9, plate: 11.15,     // [R] 386, 255, 269 and 612 px of the flat picture at 54.9 px a mm

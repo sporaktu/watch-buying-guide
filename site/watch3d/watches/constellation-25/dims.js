@@ -26,6 +26,14 @@ export const D = {
 };
 export const size = sizeOf({ D, over: { across: 25, thick: 8.11, lugToLug: 27.5 },
   // tables the part files look up (size.own)
+  hands: {   // [S] the 28's at the length of this size's hands
+    HOUR: { hub: 0.83, neck: 0.3, wide: 0.49, at: 1.77, tip: 0.105, point: 0.12, cut: [0.29, 0.056, 0.7, 0.27] },
+    MINUTE: { hub: 0.65, neck: 0.245, wide: 0.41, at: 1.77, tip: 0.095, point: 0.13, cut: [0.212, 0.05, 0.615, 0.25] },
+    PIN: 0.32,
+  },
+  markers: {
+    BATON: { out: 0.31, in: 0.155 }, LOGO: { y: 3.8, high: 1.4, wide: 1.72 }, SIGN: { y: -4.83, r: 0.66 }, GEM: { r: 7.48, holder: 0.71, stone: 0.54 },    // [R]
+  },
   band: {
     BAND: {
       depth: -32.75, pin0: [13.37, 0.95],                // searched; [S]
