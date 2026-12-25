@@ -245,7 +245,11 @@ export default (size) => {
       if (s * t > 0) quad(q[0], q[1], q[2], q[3], [s, 0, 0], 0.12); else quad(q[0], q[3], q[2], q[1], [s, 0, 0], 0.12);
     }
     const hy = yb[yb.length - 1], eye = D.plateZ ? own('EYE', 12.8) : 0;      // [E] open where a window in the back shows the movement
-    if (!eye) quad([-hx, -hy, foot], [-hx, hy, foot], [hx, hy, foot], [hx, -hy, foot], [0, 0, -1], 0.12);
+    if (!eye) {
+      // dark over the plate; what lies outside the plate's edge is seen from behind, polished like the rest
+      const px = Math.min(hx, D.plateHalfX - 0.04), py = Math.min(hy, D.plateHalfY - 0.04), flat = (x0, y0, x1, y1, shade) => { if (x1 - x0 > 1e-6 && y1 - y0 > 1e-6) quad([x0, y0, foot], [x0, y1, foot], [x1, y1, foot], [x1, y0, foot], [0, 0, -1], shade); };
+      flat(-px, -py, px, py, 0.12); flat(-hx, -hy, -px, hy, 0.85); flat(px, -hy, hx, hy, 0.85); flat(-px, py, px, hy, 0.85); flat(-px, -hy, px, -py, 0.85);
+    }
     else {
       const m = 96, on = (i) => { const a = 2 * Math.PI * (i + 0.5) / m; return [Math.cos(a), Math.sin(a)]; }, far = ([x, y]) => { const s = Math.max(Math.abs(x) / hx, Math.abs(y) / hy); return [x / s, y / s, foot]; };
       const near = ([x, y]) => [eye * x, eye * y, foot], corner = (a, b) => [a, b].every((p) => Math.abs(Math.abs(p[0]) - hx) < 1e-9) || [a, b].every((p) => Math.abs(Math.abs(p[1]) - hy) < 1e-9);

@@ -24,8 +24,8 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
   {   // lighter where the face mirrors what is above and in front, darker below: a flat face would otherwise be one plain gray
     vec3 to = inverseTransformDirection( reflect( - normalize( vViewPosition ), normal ), viewMatrix );
     float shine = mix( 0.7, 1.75, smoothstep( - 0.45, 0.75, to.y + 0.35 * to.z ) );
-    // and straight ahead a soft window, its lower edge slanting: the frame round the dial catches it as in Hermès's pictures [R]
-    float ahead = smoothstep( 0.6, 0.95, to.z );
+    // and straight ahead, or straight behind for the back, a soft window, its lower edge slanting: the frame round the dial catches it as in Hermès's pictures [R]
+    float ahead = smoothstep( 0.6, 0.95, abs( to.z ) );
     shine += ahead * ( 1.9 * smoothstep( - 0.2, 0.24, to.y + 0.55 * to.x ) + 0.35 );
     totalEmissiveRadiance *= shine;
   }
@@ -36,7 +36,7 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
   totalEmissiveRadiance *= vColor.rgb;     // the painted shade in the creases stays
 #endif`);
   };
-  m.customProgramCacheKey = () => 'cape-cod-steel-3';
+  m.customProgramCacheKey = () => 'cape-cod-steel-4';
   return m;
 }
 

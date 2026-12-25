@@ -24,15 +24,18 @@ const LINK = {
   bevel: 0.34, bevelDown: 0.3,    // [R] the bevel round the top: how wide, how deep
   underSide: [0.22, 0.24],        // [E] the round along the underside: how wide, how deep...
   underEnd: [0.31, 1.0],          // [E] ...and at the ends, where the next link swings in
-  round: 1.05, outside: 1.6, inside: 0.42,    // [R] corners seen from above: of the inner rows; of the outer links towards the edge, towards the middle
+  round: 0.9, outside: 1.4, inside: 0.42,     // [R] corners seen from above: of the inner rows; of the outer links towards the edge, towards the middle
 };
 const FIRST = {
-  back: 1.5, roll: 1.5,           // [R] the outer first link reaches this far behind the bar, and rolls over it
-  middle: 0.9, scoop: 0.28,       // [R] the middle one stops short of the case's stub, and is hollowed a little for it
-  sleeve: [1.45, 1.5, 1.36, 1.3], // [R] the sleeve: from this x, half its length; [E] its height above the bar and below it
-  cut: 0.45,                      // [R] its corner beside the stub
+  // [R] how far behind the bar they reach, where the top breaks into a facet and where that ends in a round edge
+  back: 1.5, crease: [0.3, 1.08],
+  middle: { back: 1.05, crease: [-0.17, 0.2], scoop: 0.35 },    // [R] the middle one is shorter, breaks 0.45 sooner and is hollowed for the case's stub
+  slope: 0.62, soft: 0.05,        // [E] how much the facet falls a mm; the breaks are this soft
+  sleeve: [1.45, 1.5, 1.24, 1.2], // [R] the sleeve: from this x, half its length; [E] its height above the bar and below it
+  front: 0.4,                     // [R] the round of its other edge
+  cut: 0.38,                      // [R] its corner beside the stub
 };
-const CORE = { half: 5.2, low: -0.2, high: 0.14, over: 0.15 };      // [E] the dark slab: inside the corners of the outer links
+const CORE = { half: 5.5, low: -0.2, high: 0.14, over: 0.15 };      // [E] the dark slab: inside the corners of the outer links
 const CLASP = {
   half: 3.85,                     // [R] the blade is 7.7 wide
   low: -1.0, thick: 0.4,          // [E] from the pins; the skin lies 1.3 under them
@@ -57,17 +60,24 @@ const curve = (a) => { const b = 1 - a, w = b * b + 1.5 * a * b + a * a; return 
  *   ys               the rows along its sides, between the corners
  *   top, under       z of the two faces at y;  above, below: the bevels [wide, deep] for the share t (0 along a side, 1 across an end)
  *   shade            (x, y, z, out) -> gray; out is the way out of the outline there, or null on the two faces
+ *   keep             up to here the rows lie at the same y on both sides; else they are stretched both ways from the middle
  *   bend             moves a finished point along y: (x, y) -> y
  */
-function link({ x0, x1, y0, y1, r, ys, top, under, above, below, shade, bend = null, across = 4, steps = 7 }) {
+function link({ x0, x1, y0, y1, r, ys, top, under, above, below, shade, bend = null, keep, across = 4, steps = 7 }) {
   const C = [[x0, y0, 1, 1, r[0]], [x1, y0, -1, 1, r[1]], [x1, y1, -1, -1, r[2]], [x0, y1, 1, -1, r[3]]];
   const centre = (i) => { const [x, y, sx, sy, q] = C[i]; return [x + sx * q, y + sy * q, q]; };
   // the outline, anticlockwise: [the corner it belongs to or the two it runs between, how far along, the turn of its way out]
   const line = [], turns = [Math.PI, 1.5 * Math.PI, 0, 0.5 * Math.PI];
   const corner = (i) => { for (let k = 0; k < steps; k++) line.push({ i, a: turns[i], t: k / steps, round: true }); };
   const side = (i, j, a, ts) => { for (const t of ts) line.push({ i, j, a, t }); };
-  const lo = Math.min(...ys), hi = Math.max(...ys), way = ys.map((y) => (y - lo) / (hi - lo)).filter((t) => t > 0.01 && t < 0.99).sort((p, q) => p - q);      // as many on either side
-  const rows = (i, j) => [0, ...(centre(j)[1] > centre(i)[1] ? way : way.map((t) => 1 - t).reverse())];
+  // as many rows on either side: up to keep at their own places, so that a crease runs straight across, and beyond it stretched to the corner
+  const lo = Math.min(...ys), hi = Math.max(...ys), list = [...ys].sort((p, q) => p - q), foot = Math.max(centre(0)[1], centre(1)[1]), sure = keep ?? 0;
+  const rows = (i, j) => {
+    const a = centre(i)[1], b = centre(j)[1], [near, far] = a < b ? [a, b] : [b, a];
+    const at = list.map((y) => (y > sure ? sure + (y - sure) * (far - sure) / (hi - sure) : keep === undefined ? sure + (y - sure) * (near - sure) / (lo - sure) : y));
+    const t = at.filter((y, k) => list[k] < hi - 0.01 && (keep === undefined ? list[k] > lo + 0.01 : y > foot + 0.01)).map((y) => (y - a) / (b - a));
+    return [0, ...(a < b ? t : t.reverse())];
+  };
   const ends = span(0, 1, across).slice(0, -1);
   corner(0); side(0, 1, 1.5 * Math.PI, ends); corner(1); side(1, 2, 0, rows(1, 2)); corner(2); side(2, 3, 0.5 * Math.PI, ends); corner(3); side(3, 0, Math.PI, rows(3, 0));
   const M = line.length, bevel = 6, low = 5, wall = 3;
@@ -82,7 +92,7 @@ function link({ x0, x1, y0, y1, r, ys, top, under, above, below, shade, bend = n
   const fit = (q, t, d, part) => { const [a, b] = [q.i, q.j ?? q.i].map((i) => Math.min(d, C[i][4] * part)); return mix(a, b, q.round ? 0 : t); };
   const slope = (f, y) => (f(y + 1e-3) - f(y - 1e-3)) / 2e-3;
   const rim = (q, t, k) => {
-    const n = on(q, t, 0), e = n[3] * n[3], [w0, h] = above(e, n[1]), [v0, g] = below(e, n[1]), w = fit(q, t, w0, 0.95), v = fit(q, t, v0, 0.75), at = on(q, t, w), bt = on(q, t, v);
+    const n = on(q, t, 0), e = n[3] * n[3], [w0, h] = above(e, n[1]), [v0, g] = below(e, n[1]), w = fit(q, t, w0, 0.95), v = fit(q, t, v0, 0.68), at = on(q, t, w), bt = on(q, t, v);
     const zt = top(at[1]), zb = under(bt[1]), st = clamp(slope(top, at[1]) * n[3], -4, 4) * w, sb = clamp(slope(under, bt[1]) * n[3], -4, 4) * v, zh = zt + st - h, zl = zb + sb + g;
     let d = 0, z;
     if (k <= bevel) { const [m, f] = curve(k / bevel); d = w * (1 - m - f); z = zt + st * (m + f) - h * f; }
@@ -188,33 +198,42 @@ export default (size) => {
   /** The links on a bar: two outer ones, the middle one and two sleeves, y from the bar towards the first pin. */
   function firstLinks() {
     const { B, L, F, h, half, up, down, top, under, above, below, shadeOf, ROWS, o0, g } = plan(), mid = B.first - h / 2, end = mid + half, [xs, reach, high, low] = F.sleeve;
-    // half a turn round the bar: a quarter of an ellipse that is cut off just before it stands upright
+    // The top behind the bar: flat, a facet, a round edge. How far it has fallen at y, both breaks a little soft.
+    const ramp = (t) => (t <= -F.soft ? 0 : t >= F.soft ? t : (t + F.soft) ** 2 / (4 * F.soft));
+    const fall = (y, tall, { back, crease: [c0, c1] } = F) => {
+      const t = -y, flat = F.slope * (c1 - c0); if (t < c1) return Math.min(ramp(t - c0) * F.slope, flat);
+      const u = clamp((t - c1) / (back - c1 + 0.01), 0, 0.985), q = 1 - Math.sqrt(1 - u), turn = flat + F.slope * (back - c1);
+      return flat * (1 - q) ** 2 + 2 * turn * q * (1 - q) + tall * 0.88 * q * q;
+    };
+    /** The rows of the top for that, from the end to the first break. */
+    const breaks = ({ back, crease: [c0, c1] }) => [...span(0, 1, 6).map((t) => -back + (back - c1) * t * t * (2 - t)), -c1 + 0.03, -(c0 + c1) / 2, ...[1, 0.4, -0.4, -1].map((t) => -c0 - t * F.soft)];
+    // half a turn round the bar for the underside: a quarter of an ellipse that is cut off just before it stands upright
     const roll = (y, from, r, tall) => { const t = clamp((from + r - y) / r, 0, 0.992); return tall * (1 - Math.sqrt(1 - t * t)); };
     const back = -F.back, plainTop = (y) => (y > mid ? top(y - mid) : up), plainUnder = (y) => (y > mid ? under(y - mid) : -down);
-    const outerTop = (y) => plainTop(y) - roll(y, back - 0.01, F.roll, up), outerUnder = (y) => plainUnder(y) + roll(y, back - 0.01, F.roll, down);
-    const sleeveTop = (y) => high - roll(-Math.abs(y), -reach - 0.01, reach, high), sleeveUnder = (y) => -low + roll(-Math.abs(y), -reach - 0.01, reach, low);
+    const outerTop = (y) => plainTop(y) - fall(y, up), outerUnder = (y) => plainUnder(y) + roll(y, back - 0.01, F.back, down);
+    const sleeveTop = (y) => high - (y < 0 ? fall(y * F.back / reach, high) : roll(-y, -reach - 0.01, F.front, high * 0.8)), sleeveUnder = (y) => -low + roll(-Math.abs(y), -reach - 0.01, reach, low);
     // what stands beside them: the sleeve, then nothing, then the first link of the row between
     const near = (y) => (y < reach ? sleeveTop(clamp(y, -reach, reach)) : y > B.first - h / 2 + 0.6 ? top(clamp(y - B.first - h / 2, -half, half)) : -9), beside = (y) => outerTop(clamp(y, back, end));
-    const round = [...span(0, 1, 9).map((t) => back + F.roll * (1 - Math.cos(t * Math.PI / 2)))], ys = [...round, ...span(0.3, end, 12)];
+    const behind = breaks(F), ys = [...behind, 0.1, ...span(0.5, end, 11)];
     // the bevel narrows to almost nothing where the link rolls round the bar, and is as on the others at its far end
-    const grow = (y, to) => { const t = smooth((y - back - 0.1) / F.roll); return to.map((v) => mix(0.06, v, t)); }, list = [];
+    const grow = (y, to, from = back) => { const t = smooth((y - from - 0.1) / -from); return to.map((v) => mix(0.06, v, t)); }, list = [];
     for (const s of [1, -1]) {
       const R = s > 0 ? ROWS.right : ROWS.left, r = s > 0 ? [0.2, 0.2, L.outside, L.inside] : [0.2, 0.2, L.inside, L.outside];
-      list.push(link({ x0: R.x[0], x1: R.x[1], y0: back, y1: end, r, ys, top: outerTop, under: outerUnder, above: (e, y) => (y < 0 ? grow(y, above()) : above()), below: (e, y) => (y < 0 ? grow(y, L.underSide) : below(e)), shade: shadeOf(s > 0 ? [near, null] : [null, near], outerTop, outerUnder), across: 6 }));
-      const x = s > 0 ? [xs, o0 - g] : [-o0 + g, -xs], q = s > 0 ? [F.cut, 0.2, 0.2, 0.2] : [0.2, F.cut, 0.2, 0.2], turn = span(0, 1, 11).map((t) => -reach * Math.cos(t * Math.PI));
+      list.push(link({ x0: R.x[0], x1: R.x[1], y0: back, y1: end, r, ys, keep: 0.5, top: outerTop, under: outerUnder, above: (e, y) => (y < 0 ? grow(y, above()) : above()), below: (e, y) => (y < 0 ? grow(y, L.underSide) : below(e)), shade: shadeOf(s > 0 ? [near, null] : [null, near], outerTop, outerUnder), across: 6 }));
+      const x = s > 0 ? [xs, o0 - g] : [-o0 + g, -xs], q = s > 0 ? [F.cut, 0.2, 0.2, 0.2] : [0.2, F.cut, 0.2, 0.2], turn = [...behind.map((y) => y * reach / F.back), 0.2, 0.7, ...span(0, 1, 6).map((t) => reach - F.front * (1 - t) ** 2)];
       const edge = (e) => [mix(0.12, 0.05, smooth(e * 2)), mix(0.1, 0.05, smooth(e * 2))];
-      list.push(link({ x0: x[0], x1: x[1], y0: -reach, y1: reach, r: q, ys: turn, top: sleeveTop, under: sleeveUnder, above: edge, below: edge, shade: shadeOf([beside, beside], sleeveTop, sleeveUnder), steps: 5 }));
+      list.push(link({ x0: x[0], x1: x[1], y0: -reach, y1: reach, r: q, ys: turn, keep: 0.75, top: sleeveTop, under: sleeveUnder, above: edge, below: edge, shade: shadeOf([beside, beside], sleeveTop, sleeveUnder), steps: 5 }));
     }
-    const M = ROWS.middle, y0 = -F.middle, w = M.x[1];
-    list.push(link({ x0: M.x[0], x1: M.x[1], y0, y1: end, r: [0.36, 0.36, L.round, L.round], ys: span(y0, end, 14), top: plainTop, under: plainUnder, above, below: (e, y) => (y < 0 ? [0.22, 0.24] : below(e)), shade: shadeOf([near, near], plainTop, plainUnder), across: 6,
-      bend: (x, y) => y + F.scoop * (1 - clamp(Math.abs(x) / w) ** 2) * smooth((y0 + 1.6 - y) / 1.6) }));
+    const M = ROWS.middle, w = M.x[1], A = F.middle, y0 = -A.back, midTop = (y) => plainTop(y) - fall(y, up, A), midUnder = (y) => plainUnder(y) + roll(y, y0 - 0.01, A.back, down);
+    list.push(link({ x0: M.x[0], x1: M.x[1], y0, y1: end, r: [0.2, 0.2, L.round, L.round], ys: [...breaks(A), ...span(0.5, end, 11)], keep: 0.4, top: midTop, under: midUnder, above: (e, y) => (y < 0.4 ? grow(y - 0.4, above(), y0 - 0.4) : above()), below: (e, y) => (y < 0 ? grow(y, L.underSide, y0) : below(e)), shade: shadeOf([near, near], midTop, midUnder), across: 8,
+      bend: (x, y) => y + A.scoop * (1 - clamp(Math.abs(x) / w) ** 2) * smooth((y0 + 1.5 - y) / 1.5) }));
     return list;
   }
 
   /** The dark slab of a step, or on a first step the fins between its links. */
   function core(s) {
     const { B, Q, T, h, o0 } = plan(), a = -h / 2 - Q.over, b = h / 2 + Q.over;
-    if (s.end) return [[-o0 - 0.2, -o0 + 0.1], [-B.rows.middle - 0.2, -B.rows.middle + 0.2], [B.rows.middle - 0.2, B.rows.middle + 0.2], [o0 - 0.1, o0 + 0.2]].map(([x0, x1]) => onBar(box(x0, x1, -1.0, B.first, Q.low, Q.high), s));
+    if (s.end) return [[-o0 - 0.2, -o0 + 0.1], [-B.rows.middle - 0.2, -B.rows.middle + 0.2], [B.rows.middle - 0.2, B.rows.middle + 0.2], [o0 - 0.1, o0 + 0.2]].map(([x0, x1]) => onBar(box(x0, x1, -0.5, B.first, Q.low, Q.high), s));
     const thin = Math.abs(s.k - plan().chain.middle) <= B.lid + 1;
     // cut in two on every other step, so that the slabs repeat with the links and not twice as often
     return [place(box(-Q.half, Q.half, a, b, thin ? T.over + 0.03 : Q.low, Q.high, s.k % 2 ? 2 : 1), s)];
