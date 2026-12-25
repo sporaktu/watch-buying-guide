@@ -78,7 +78,7 @@ export class Bins {
 }
 
 /** A flat face at x (a function of u), its outline and holes in (u, v), looking to side +1 or -1. lean: how far its normals turn outwards at its rim, as polishing leaves them. */
-function flank(outline, holes, x, side, grey, lean = 0) {
+export function flank(outline, holes, x, side, grey, lean = 0) {
   const flat = [outline, ...holes].flat(), mid = [0, 1].map((k) => (max(...outline.map((p) => p[k])) + min(...outline.map((p) => p[k]))) / 2), far = [0, 1].map((k) => max(...outline.map((p) => abs(p[k] - mid[k])))), v2 = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), P = [], N = [], U = [], C = [];
   for (const t of THREE.ShapeUtils.triangulateShape(v2(outline), holes.map(v2))) {
     const [a, b, c] = t.map((i) => flat[i]), ccw = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) > 0;
@@ -114,13 +114,13 @@ export function bar(out, put, prof, x0, x1, a, b, { top = 'polished', under = 'b
   }
 }
 
-const placed = (f) => (g) => { g.rotateX(f.th); g.translate(0, f.P[0], f.P[1]); return g; };
+export const placed = (f) => (g) => { g.rotateX(f.th); g.translate(0, f.P[0], f.P[1]); return g; };
 const box = (x0, x1, u0, u1, v0, v1) => { const g = new THREE.BoxGeometry(x1 - x0, u1 - u0, v1 - v0); g.translate((x0 + x1) / 2, (u0 + u1) / 2, (v0 + v1) / 2); return g; };
 /** Something drawn facing +Z, set on a flank: its own x runs along the band. */
 export const onFlank = (g, side, x, u, v) => { g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, side, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(side, 0, 0))); g.translate(side * x, u, v); return g; };
 
 /** A slotted screw in its hole: hole's wall, the two halves of the head, the floor of the slot. */
-function screw(out, put, K, side, x, u, v, turn) {
+export function screw(out, put, K, side, x, u, v, turn) {
   const r = K.screwR, s = K.slot, a0 = Math.asin(s / r), z1 = -K.sunk, half = Array.from({ length: 9 }, (_, i) => { const a = a0 + (PI - 2 * a0) * i / 8; return [r * cos(a), r * sin(a)]; });
   const on = (g) => put(onFlank(g, side, x, u, v)), wall = lathe([[[K.ringR, -0.42], [K.ringR, 0]].reverse()], { segs: 20 });
   // the wall of the hole looks inwards

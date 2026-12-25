@@ -24,10 +24,16 @@ const FRANCAISE = {
   hourL: 5.3, minuteL: 8.3, secondsL: 8.4, secondsTail: 3.7, hourW: 1.0, minuteW: 0.82, hubR: 1.05, pinR: 0.28, hourZ: 5.22, minuteZ: 5.54, secondsZ: 5.8, handT: 0.2, pinTop: 6.12,
 };
 
-/** The bracelet [R] side: nine links a side, the last but one short, each with a round end in the hollow end of the next; both halves of the loop averaged. */
+/** The bracelet [R] side: nine links a side, the last but one short, each with a round end in the hollow end of the next. Every pad of WSTA0067-7 was fitted to one outline
+ *  (0.01 to 0.05 off), both halves of the loop averaged. A pin is the middle of a round end; nose is a pad's outline from its pin, lip the hollow end's from the pin that lies in it. */
 const BRACELET = {
-  pitch: 9.97, short: 6.99, last: 7.6, start: [18.31, 0.01], headings: [-36.3, -50.5, -73.5, -95.6, -116.6, -131.4, -154.4, -171.4, -173.5],
-  width: 21.5, plateW: 15.4, padL: 9.66, padT: 3.15, endY0: 13.75, endY1: 21.1,
+  pitch: 9.83, short: 6.74, last: 9.3, start: [16.96, 0.47], headings: [-34.3, -48.8, -70.5, -91.8, -113.3, -129.6, -151.2, -167.2, -171.4],
+  width: 21.5, plateW: 15.4, padT: 3.17, endY0: 13.75,
+  nose: [[0.0, -1.33], [0.2, -1.27], [0.49, -1.16], [0.77, -1.0], [0.98, -0.8], [1.15, -0.54], [1.26, -0.1], [1.24, 0.27], [1.16, 0.51], [1.04, 0.73], [0.86, 0.94], [0.63, 1.11], [0.37, 1.25], [-0.01, 1.43], [-0.6, 1.65, 1], [-1.81, 1.82], [-3.0, 1.93]],
+  lip: [[2.43, 1.76], [1.82, 1.63], [1.63, 1.56], [1.51, 1.46], [1.47, 1.33], [1.48, 1.17], [1.62, 0.9], [1.76, 0.6], [1.84, 0.15], [1.78, -0.28], [1.67, -0.55], [1.56, -0.75], [1.59, -0.88], [1.69, -0.98], [2.0, -1.01]],
+  lastTop: [[9.2, 1.52], [8.4, 1.59], [7.2, 1.68], [6.0, 1.72], [4.8, 1.68], [3.6, 1.6], [3.0, 1.53]], sink: { short: -0.03, last: -0.3 }, open: 0.03,
+  bar: [4.8, 7.08], screw: [3.6, 0.48], firstScrew: [3.3, 0], screws: [0, 5, 6, 7, 8], hole: [7.27, -0.77],     // the polished bar [R] front; screws on the links with these numbers from the case
+  endTop: [[13.75, 5.6], [15, 5.0], [16, 4.4], [17, 3.7], [17.8, 3.08], [19, 2.13], [20, 1.22]],     // the end piece's outer face [R] side: seen from y 17.8 on, before that it runs under the case's front line
 };
 
 export const size = sizeOf({

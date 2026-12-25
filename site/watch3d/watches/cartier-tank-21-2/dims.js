@@ -24,10 +24,16 @@ const FRANCAISE = {
   hourL: 3.75, minuteL: 5.6, hourW: 0.8, minuteW: 0.66, hubR: 0.85, pinR: 0.24, hourZ: 3.74, minuteZ: 4.05, handT: 0.18, pinTop: 4.4,
 };
 
-/** The bracelet [R] side: ten links a side, each with a round end in the hollow end of the next; both halves of the loop averaged. */
+/** The bracelet [R] side: ten links a side, each with a round end in the hollow end of the next. Every pad of WSTA0129-5 was fitted to one outline (0.01 to 0.04 off), both
+ *  halves of the loop averaged. A pin is the middle of a round end; nose is a pad's outline from its pin, lip the hollow end's from the pin that lies in it, u towards the clasp, v out. */
 const BRACELET = {
-  pitch: 7.03, last: 5.6, start: [13.54, 0.03], headings: [-33.5, -46.5, -62.4, -82.4, -101.3, -119.3, -136.2, -154.2, -170.6, -174.7],
-  width: 14.8, plateW: 10.5, padL: 6.32, padT: 2.75, endY0: 9.7, endY1: 15.3,
+  pitch: 6.95, last: 7.11, start: [11.35, 0.49], headings: [-27.9, -43.0, -57.7, -77.6, -96.0, -113.2, -131.2, -147.9, -164.7, -174.9],
+  width: 14.8, plateW: 10.5, padT: 2.75, endY0: 9.7, pads: 'polished',
+  nose: [[-0.04, -1.12], [0.21, -1.1], [0.37, -1.07], [0.51, -1.01], [0.68, -0.89], [0.87, -0.68], [0.98, -0.5], [1.08, -0.24], [1.12, 0.06], [1.05, 0.38], [0.91, 0.63], [0.7, 0.88], [0.46, 1.07], [0.16, 1.22], [-0.33, 1.39], [-0.74, 1.49], [-1.41, 1.6], [-2.24, 1.7], [-3.0, 1.75]],
+  lip: [[2.8, 1.75], [2.2, 1.68], [1.93, 1.59], [1.75, 1.45], [1.68, 1.25], [1.7, 1.08], [1.77, 0.88], [1.88, 0.6], [1.95, 0.25], [1.89, -0.21], [1.77, -0.6], [1.78, -0.74], [1.87, -0.86], [2.1, -0.9]],
+  lastTop: [[7.1, 1.55], [6.6, 1.59], [5.4, 1.66], [4.2, 1.69], [3.2, 1.67]], sink: { last: -0.1 }, open: 0.17,
+  bar: [3.9, 5.65], screw: [3.2, 0.23], firstScrew: [2.98, 0.15], screws: [0, 8, 9], hole: [5.4, -0.47],     // the polished bar [R] front; screws on the links with these numbers from the case
+  endTop: [[9.7, 4.1], [10.7, 3.6], [11.5, 3.05], [12.25, 2.55], [13.5, 1.72], [14.55, 0.95]],     // the end piece's outer face [R] side: seen from y 12.2 on, before that it runs under the case's front line
 };
 
 export const size = sizeOf({
