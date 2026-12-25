@@ -27,7 +27,7 @@ const table = (p) => (x) => { let i = 0; while (i < p.length - 2 && x > p[i + 1]
 // ---- the outline ---------------------------------------------------------------------------------------------------------------
 const TOP = 7.5;                                       // above this height on the dial the body lies wholly under the bezel
 const NECK = -19.6;                                    // where the coil's middle line starts (band.js: start.at)
-// NOT IN DIMS: bodyHalf swings by 0.15 between y 8 and 3, and turns sharply at y -18: both would show as a wave. Here it runs on evenly.
+// NOT IN DIMS: bodyHalf swings by up to 0.28 between y 8 and 3, and turns sharply at y -18: both would show as a wave. Here it runs on evenly.
 const SIDE = [[-24, 8.45], [-20.4, 8.47], [-19.6, 8.5], [-18.8, 8.61], [-18, 8.85], [-17, 9.35]];
 const half = (() => { const a = bodyHalf(8), b = bodyHalf(2.5), ma = (bodyHalf(8.2) - bodyHalf(8)) / 0.2, mb = (bodyHalf(2.5) - bodyHalf(2.3)) / 0.2, h = 5.5, neck = table(SIDE);
   return (y) => { if (y >= 8 || (y <= 2.5 && y > -17)) return bodyHalf(y); if (y <= -17) return neck(y); const t = (y - 2.5) / h; return b + (a - b) * t * t * (3 - 2 * t) + h * (mb * t * (1 - t) ** 2 + ma * t * t * (t - 1)); }; })();

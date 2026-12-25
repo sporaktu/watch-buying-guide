@@ -106,7 +106,7 @@ function sans(text, cap, width, w = 0.145) {
   let x = 0; const out = [];
   const put = (c, dx) => out.push(...shifted(c, dx, 0)), scaled = (c) => c.map(({ outer, holes }) => ({ outer: outer.map(([a, b]) => [a * cap, b * cap]), holes }));
   for (const ch of text) {
-    if (ch === ' ') { x += 0.4 * cap; continue; }
+    if (ch === ' ') { x += 0.6 * cap; continue; }
     const own = OWN[ch], base = ch === 'Q' ? 'O' : ch; let wide;
     if (!own || ch === 'Q') { const l = letters(base, cap, { w }); wide = l.width; put(l.list[0].contours, x + wide / 2); }
     if (own) { wide = own[0] * cap; put(scaled(own[1](w)), x); }
@@ -129,8 +129,8 @@ function buildBack({ M, steel, body, model }) {
   add(merge(screws.map((s) => s.heads)), steel.metal, 'back screws'); add(merge(screws.map((s) => s.dark)), M.gasket, 'back screw bores');
 
   const dark = new THREE.MeshStandardMaterial({ color: 0x2c2d2d, metalness: 0.55, roughness: 0.55 }), light = new THREE.MeshStandardMaterial({ color: 0xf2f2f0, metalness: 0.9, roughness: 0.3 });
-  group.add(engraving([shifted(bowed(wordmark(1.35, { word: 'BVLGARI', width: 14.6 }), 60), 0, 3.0), shifted(sans('FABRIQUE EN SUISSE', 1.1, 14.6), 0, -1.7)], dark, light, 'back words'));
-  if (!model || model.metal === 'steel') group.add(engraving([shifted(sans('SP 35 S', 1.1, 4.8), 0, -5.0)], dark, light, 'back model code'));      // the code of the steel watch; the others' is not known
+  group.add(engraving([shifted(bowed(wordmark(1.35, { word: 'BVLGARI', width: 14.6 }), 60), 0, 3.0), shifted(sans('FABRIQUE EN SUISSE', 0.92, 14.1), 0, -1.7)], dark, light, 'back words'));
+  if (!model || model.metal === 'steel') group.add(engraving([shifted(sans('SP 35 S', 0.9, 4.5), 0, -5.0)], dark, light, 'back model code'));      // the code of the steel watch; the others' is not known
   return { group };
 }
 export default { buildBack };
