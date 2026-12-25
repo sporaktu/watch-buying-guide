@@ -40,6 +40,8 @@ export default (size) => {
     endGap: 0.16,        // [E] between a bar's crisp end and the next link's round (0.016 of the pitch)
     topGap: 0.10,        // [E] the end link's top sits this far below the lug tops
     pinBaseY: 25.45,     // [R] S: where along the lug-top line the first screw is hung (the line runs on past the tip)
+    pinAt: null,         // or its place itself, where the end link's middle does not follow the lugs
+    firstTurn: null,     // the turn at the joint after the first link, where a picture gives it; else it is solved with the rest
   });
 
   /** The three rows across the bracelet at width w: [{ index, outer, x0, x1 }], left to right, each inset by half the row gap. */
@@ -58,7 +60,7 @@ export default (size) => {
 
   /** The first screw, hung under the lug-top curve so the end link's top follows the lugs. Returns [y, z]. */
   function firstPin(o = BAND) {
-    return underLugTop(o.pinBaseY, o.topGap + o.thicknessUp);
+    return o.pinAt || underLugTop(o.pinBaseY, o.topGap + o.thicknessUp);
   }
 
   /** Solve A x = b for a small square matrix. */
@@ -102,7 +104,7 @@ export default (size) => {
     const G = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0) - 1 / n));
     for (let i = 0; i < n - 1; i++) if (i !== nu - 1) { G[i][i]++; G[i + 1][i + 1]++; G[i][i + 1]--; G[i + 1][i]--; }
     let t = Array(n).fill((o.heading0 - end) / n);
-    const held = new Map();
+    const held = new Map(o.firstTurn == null ? [] : [[0, o.firstTurn], [n - 1, o.firstTurn]]);
     for (let tries = 0; tries <= n; tries++) {
       for (let round = 0; round < 80; round++) {
         const c = miss(t), J = c.map(() => []);
@@ -158,7 +160,7 @@ export default (size) => {
     if (Math.hypot(p0[0] - o.pin0[0], p0[1] - o.pin0[1]) > 0.002) failures.push(`the written pin0 ${o.pin0} is not the pin hung from the lug top, [${p0.map(v => v.toFixed(3))}]`);
     const rows = rowsAt(widthAt(0, o), o);
     if (rows[0].x0 < -D.lugGap / 2 || rows[2].x1 > D.lugGap / 2) failures.push('the end link is wider than the gap between the lugs');
-    if (Math.max(o.heading0, o.heading0Lower) > Math.atan(lugSlope(o.pinBaseY)) + 1e-9) failures.push('the first link leaves above the line of the lug top');
+    if (!o.pinAt && Math.max(o.heading0, o.heading0Lower) > Math.atan(lugSlope(o.pinBaseY)) + 1e-9) failures.push('the first link leaves above the line of the lug top');
     // The end of the first link's round lies 0.4 to 1.2 inside the lug tip; seen from above the seam then shows near the tip, as on F.
     const inside = D.lugTipY - (p0[0] - r - o.endGap / 2);
     const [least, most] = size.own('band', 'SEAM_INSIDE', [0.4, 1.2]);
@@ -179,8 +181,8 @@ export default (size) => {
     }));
     const last = Math.min(...halves.map(L => L.s[L.s.length - 1]));
     if (widthAt(last, o) > o.widthClasp + 0.01) failures.push('the taper is not spent before the clasp');
-    const taper = widthAt(last, o) / D.lugGap;
-    if (taper < 0.72 || taper > 0.8) failures.push(`the bracelet narrows to ${taper.toFixed(2)} of the lug width, not 0.72 to 0.80`);
+    const taper = widthAt(last, o) / D.lugGap, [narrow, wide] = size.own('band', 'TAPER', [0.72, 0.8]);
+    if (taper < narrow || taper > wide) failures.push(`the bracelet narrows to ${taper.toFixed(2)} of the lug width, not ${narrow.toFixed(2)} to ${wide.toFixed(2)}`);
     const summary = {
       failures,
       pin0: p0.map(v => +v.toFixed(3)),

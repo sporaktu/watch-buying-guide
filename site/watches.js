@@ -30,6 +30,7 @@ window.WBMFamilies = [
   { id: 'datejust', name: 'Rolex Datejust', sizes: [
     { watch: 'datejust-41-126300', name: '41 mm' },
     { watch: 'datejust-36-126233', name: '36 mm' },
+    { watch: 'lady-datejust-28-279174', name: '28 mm' },
   ] },
   { id: 'tudor-royal', name: 'Tudor Royal', sizes: [
     { watch: 'tudor-royal-gold', name: '40 mm' },
@@ -140,6 +141,7 @@ window.WBMWatches = [
   { face: 'Black cushion chronograph, teal ring', id: 'brew-metric', name: 'Brew Metric', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue varnish chronograph, two low sub-dials', id: 'patek-5172g', name: 'Patek Philippe 5172G', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
+  { face: 'Pink sunray, lumed batons, 28 mm', id: 'lady-datejust-28-279174', name: 'Rolex Lady-Datejust 28', builtBy: 'Claude Opus 5.6' },
   { face: 'Mother-of-pearl, claws and a star', id: 'constellation-28', name: 'Omega Constellation 28', builtBy: 'Claude Opus 5.6' },
   { face: 'Frosted silver, gold claws, a star and a round date', id: 'constellation-29', name: 'Omega Constellation 29', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, rose gold batons and a star', id: 'constellation-25', name: 'Omega Constellation 25', builtBy: 'Claude Opus 5.6' },
