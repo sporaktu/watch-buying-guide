@@ -12,6 +12,7 @@ import { makeFinishes, plate, jewel, screw, ringPts, gearOutline, crossings, cen
 import { mmCanvas } from '../../kit/type.js';
 import { D, MOVE, moveZ1, BACKS } from './dims.js';
 import { GS, WORD, GS_SIZE, WORD_SIZE } from '../gs-lake-suwa/emblem.js';
+import { sans } from '../gs-lake-suwa/lettering.js';
 
 const at = (x, y) => [x + 0.13, y - 0.15];
 const low = (x, y, d) => [x + 0.13 + 0.3 * d, y - 0.15];
@@ -152,6 +153,26 @@ function rotorWords(z0, z1) {
   }
   return { top: join(tops), edge: join(edges), lines };
 }
+// [R] the line stamped on the bridge's lower rim, under the rotor: 9RB2A 1 JAPAN, a screw, THIRTY FOUR JEWELS. Each letter with the
+// angle of its middle and how far it is stretched, read off two photographs of the watch with the rotor aside (they agree to
+// half a degree); tops towards the middle. The O is as narrow as a nought.
+const STAMP = { cap: 0.76, r: 11.76, weight: 0.12, letters: [['9', -48.7, 1.1], ['R', -44.5, 1.05], ['B', -40.5, 1.08], ['2', -36.4, 1.15], ['A', -32.1, 0.95], ['1', -26.8, 1],
+  ['J', -19.2, 1.2], ['A', -15.1, 0.95], ['P', -11, 1.08], ['A', -6.8, 0.95], ['N', -2.5, 1],
+  ['T', 15.8, 1.2], ['H', 19.7, 0.68], ['I', 23.3, 1], ['R', 26.6, 1.05], ['T', 30.8, 1.2], ['Y', 35.5, 1.05], ['F', 41.6, 0.66], ['0', 45.7, 1.2], ['U', 50, 1.02], ['R', 54.6, 1.05],
+  ['J', 60.4, 1.2], ['E', 64.9, 1.15], ['W', 69.1, 0.8], ['E', 73.6, 1.15], ['L', 77.7, 1.2], ['S', 81.6, 1.15]] };
+function stampLine(x) {
+  const { cap, r, weight: t } = STAMP;
+  for (const [ch, deg, wide] of STAMP.letters) {
+    x.save(); x.translate(r * Math.cos(deg * DEG), r * Math.sin(deg * DEG)); x.rotate((deg + 90) * DEG);
+    if (ch === 'H' || ch === 'F') {
+      const w = wide / 2, h = t / 2;
+      x.scale(cap, cap); x.lineWidth = t; x.lineCap = 'butt'; x.beginPath(); x.moveTo(-w + h, -0.5); x.lineTo(-w + h, 0.5);
+      if (ch === 'H') { x.moveTo(w - h, -0.5); x.lineTo(w - h, 0.5); x.moveTo(-w + h, 0.03); x.lineTo(w - h, 0.03); } else { x.moveTo(-w + h, 0.5 - h); x.lineTo(w, 0.5 - h); x.moveTo(-w + h, 0.03); x.lineTo(w * 0.8, 0.03); }
+      x.stroke();
+    } else sans(x, ch, cap, { weight: t, wide });
+    x.restore();
+  }
+}
 const flat = (l) => Array.from({ length: l.length / 2 }, (_, i) => [l[2 * i] / 1000, l[2 * i + 1] / 1000]);
 /** Outlines of a brand mark on the bridge: [[outer, ...holes], ...] in mm. */
 const mark = (set, size, width, c) => set.map(g => g.map(l => spun(flat(l).map(p => [p[0] * width / size[0], p[1] * width / size[0]]), TURN * DEG, c)));
@@ -252,13 +273,19 @@ export async function build9RB2({ M, F, S: steel, frozen, report }) {
     [P.gilt, 0.92, 0.21], [P.darkC, 0.27, 0.12], [P.hubScrew, 0.86, 0.16], [P.hub1, 0.8, 0.06], [P.hub2, 0.7, 0.05], [P.barrel, 1.05, 0.15], ...THREADS.map(c => [c, 0.25, 0.15])];
   put(solid(field, [[insetPoly(fan, FAN_CUT), FAN_CUT], [CLICK, 0.05], ...bores.map(([c, r, b]) => [disc(c, r, r > 0.5 ? 72 : 36), b])], { z0: UNDER, z1: DECK, bevel: 0.05, bare: words.map(g => ccw(g[0])), lit: 0.42 }));
   // the deck round it, a bite out of its edge at the regulation screw
-  const BITE = low(-11.4, 1.37, 0.6), BITE_R = 0.56, deck = (() => {
-    const a = Math.atan2(BITE[1], BITE[0]) / DEG, q = BITE_R, d = Math.hypot(...BITE), k = DECK_R * DECK_R - q * q;
-    const w = Math.acos((d * d + k) / (2 * d * DECK_R)) / DEG, v = Math.acos((k - d * d) / (2 * d * q)) / DEG;
-    // points whose polished edge would run past the corner give way to it
-    const rim = arc(DECK_R, a + w, a + 360 - w, 420), bite = arc(q, a - v, a - 360 + v, 60, BITE), e = DECK_CUT + 0.02;
-    return [...rim.filter((p, i, l) => !i || i === l.length - 1 || Math.hypot(p[0] * (1 - e / DECK_R) - BITE[0], p[1] * (1 - e / DECK_R) - BITE[1]) > q + e),
-      ...bite.slice(1, -1).filter(p => Math.hypot(BITE[0] + (p[0] - BITE[0]) * (1 + e / q), BITE[1] + (p[1] - BITE[1]) * (1 + e / q)) < DECK_R - e)];
+  const BITE = low(-11.4, 1.37, 0.6), BITE_R = 0.56, RIM_SCREW = [11.86 * Math.cos(7.4 * DEG), 11.86 * Math.sin(7.4 * DEG)];
+  const deck = (() => {
+    const e = DECK_CUT + 0.02, bites = [[RIM_SCREW, 0.87], [BITE, BITE_R]].map(([c, q]) => {
+      const a = (Math.atan2(c[1], c[0]) / DEG + 360) % 360, d = Math.hypot(...c), k = DECK_R * DECK_R - q * q;
+      return { c, q, a, w: Math.acos((d * d + k) / (2 * d * DECK_R)) / DEG, v: Math.acos((k - d * d) / (2 * d * q)) / DEG };
+    });
+    // points whose polished edge would run past a corner give way to it
+    return bites.flatMap((b, i) => {
+      const n = bites[(i + 1) % 2], rim = arc(DECK_R, b.a + b.w, n.a - n.w + (i ? 360 : 0), 210), bite = arc(n.q, n.a - n.v, n.a - 360 + n.v, 60, n.c);
+      const clear = (p, { c, q }) => Math.hypot(p[0] * (1 - e / DECK_R) - c[0], p[1] * (1 - e / DECK_R) - c[1]) > q + e;
+      return [...rim.filter((p, k, l) => !k || k === l.length - 1 || (clear(p, b) && clear(p, n))),
+        ...bite.slice(1, -1).filter(p => Math.hypot(n.c[0] + (p[0] - n.c[0]) * (1 + e / n.q), n.c[1] + (p[1] - n.c[1]) * (1 + e / n.q)) < DECK_R - e)];
+    });
   })();
   put(solid(deck, [[insetPoly(field, 0.03), 0], [disc(P.set1, 1.0, 72), 0.11], [disc(P.set2, 1.0, 72), 0.11], [WINDOW1, 0.08], [WINDOW2, 0.08], [disc(THREAD_LOW, 0.24, 36), 0.09]], { z0: UNDER, z1: DECK - 0.05, bevel: DECK_CUT, steps: 4 }));
 
@@ -327,15 +354,16 @@ export async function build9RB2({ M, F, S: steel, frozen, report }) {
   }
 
   // ---- the lower rim: one long piece on the crown side, one on the other, held by three screws
-  const SWITCH = low(-13.05, 3.17, 0.85), SW = 1.36, RSCREW = [[low(-7.65, -9.35, 0.85), 4], [low(-7.5, 9.65, 0.75), 2], [[11.59, 1.73], 72]];
+  const SWITCH = low(-13.05, 3.17, 0.85), SW = 1.36, RSCREW = [[low(-7.65, -9.35, 0.85), 4], [low(-7.5, 9.65, 0.75), 2], [RIM_SCREW, 72]];
   const near = (t) => { const q = reach(t * DEG, SWITCH, SW, false); return q == null ? RIM_R[0] : Math.min(RIM_R[0], q); };
   const dip = (t, c, w, d) => { const k = Math.abs(t - c) / w; return k < 1 ? d * (1 + Math.cos(Math.PI * k)) / 2 : 0; };
   const crownSide = sector(117, 251, t => Math.max(10.95, reach(t * DEG, BITE, BITE_R, true) ?? 0), t => near(t) - dip(t, 226.9, 1.6, 1.05) - dip(t, 238.3, 1.6, 1.0) - dip(t, 133.3, 1.6, 0.95), 0.3);
-  const farSide = sector(-54.6, 85.4, 10.95, RIM_R[1], 1);
-  const seat = (i) => [disc(RSCREW[i][0], i < 2 ? 0.75 : 0.61, 56), 0.02];
+  // the other piece is cut off square at both ends, with a boss round its screw
+  const farSide = ccw([...Array.from({ length: 282 }, (_, i) => { const t = -54.6 + 140.3 * i / 281, q = Math.max(RIM_R[1], reach(t * DEG, RIM_SCREW, 1.1, true) ?? 0); return [q * Math.cos(t * DEG), q * Math.sin(t * DEG)]; }), ...arc(10.7, 87.6, -55.8, 120)]);
+  const seat = (i) => [disc(RSCREW[i][0], i < 2 ? 0.75 : 0.7, 56), 0.02];
   put(solid(crownSide, [seat(0), seat(1), [roundPoly([[-6.42, 10.2, 0.1], [-5.8, 10.54, 0.1], [-6.01, 10.9, 0.1], [-6.65, 10.54, 0.1]], 0.1, 4), 0.03]], { z0: RIM - 0.55, z1: RIM, bevel: 0.07 }));
   put(solid(farSide, [seat(2)], { z0: RIM - 0.55, z1: RIM, bevel: 0.07 }));
-  RSCREW.forEach(([c, deg], i) => bolt(c, i < 2 ? 0.73 : 0.59, RIM + 0.03, deg));
+  RSCREW.forEach(([c, deg], i) => bolt(c, i < 2 ? 0.73 : 0.68, RIM + 0.03, deg));
   // plus and minus beside the switch, and the arc of its scale
   { const sign = (o, c) => { const q = ccw(o.map(p => [p[0] + c[0], p[1] + c[1]])); still.dark.push(sheet(q, RIM + 0.004, [insetPoly(q, 0.035)])); }, a = 0.075, b = 0.27;
     sign([[-b, -a], [-a, -a], [-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a]], [-10.8, 4.8]); sign(box(-a, -b, a, b), [-11.9, 0.25]);
@@ -423,6 +451,9 @@ export async function build9RB2({ M, F, S: steel, frozen, report }) {
     x.filter = 'none'; x.fillStyle = g; x.fillRect(-18, -18, 36, 36);
   };
   shade(join([sheet(crownSide, RIM + 0.012, []), sheet(farSide, RIM + 0.012, []), sheet(insetPoly(fan, 0.05), DECK - 0.34)]), dusk((x, blur) => {
+    // the stamped line: shade on the side of each stroke towards the light, and a little on its floor
+    blur(0.012); x.strokeStyle = 'rgba(6,7,9,0.85)'; stampLine(x);
+    x.globalCompositeOperation = 'destination-out'; x.strokeStyle = 'rgba(0,0,0,0.7)'; lean(x, 0.035, () => stampLine(x)); x.globalCompositeOperation = 'source-over';
     x.lineJoin = 'round'; fall(x, 12, 14, 0.4);
     blur(0.14); line(x, 0.5, 0.7, deck); blur(0.03); line(x, 0.14, 0.95, deck);
     blur(0.12); lean(x, 0.1, () => line(x, 0.42, 0.75, insetPoly(fan, 0.1)));

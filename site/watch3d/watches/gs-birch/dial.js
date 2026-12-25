@@ -8,7 +8,7 @@ import { sans, sansWidth } from '../gs-lake-suwa/lettering.js';
 import { Facets } from '../gs-lake-suwa/facets.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
-import { barkMaps } from './birch.js';
+import { barkMaps, METAL } from './birch.js';
 
 const HALF = 15.6;                     // half the painted square, mm
 const DEG = Math.PI / 180;
@@ -32,8 +32,8 @@ const PRINT = {
   },
 };
 const MINUTE = 0.095;                  // [R] a minute's tick across
-const WORDMARK = { w: 8.5, at: [0.18, 5.92] };
-const APPLIED = { w: 2.86, at: [0.1, 8.13], up: 0.17 };   // its top stays under the hour hand
+const WORDMARK = { w: 8.5, at: [0.18, 5.92], off: 0.018 };
+const APPLIED = { w: 2.86, at: [0.1, 8.13], up: 0.13 };   // its top stays under the hour hand
 
 // NOT IN DIMS: the date's frame, both kinds the same but for the length. Corners at half heights y; z over the dial.
 const DATE = {
@@ -75,63 +75,86 @@ function setLine(str, cap, fit, o) {
   if (str.length > 1) o.wide = Math.min(1.3, Math.max(0.95, (fit - (str.length - 1) * cap * 0.16) / plain));
   const w = [...str].map(ch => widthOf(ch, o) * cap), gap = str.length > 1 ? (fit - w.reduce((a, b) => a + b, 0)) / (str.length - 1) : 0;
   let s = -(str.length > 1 ? fit : w[0]) / 2;
-  return [...str].map((ch, i) => { const at = s + w[i] / 2; s += w[i] + gap; return [ch, at]; });
+  return [...str].map((ch, i) => { const at = s + w[i] / 2; s += w[i] + gap; return [ch, at - (ch === 'A' && str[i - 1] === 'F' ? 0.1 * cap : 0)]; });   // the A tucks in under the F
+}
+
+/** The wordmark, its strokes a little thinner than the traced ones: a hair is taken off all round each letter. */
+function wordmark(x) {
+  const c = document.createElement('canvas'), k = 128, w = WORDMARK.w + 0.4, h = 1.8, t = c.getContext('2d');
+  c.width = Math.round(w * k); c.height = Math.round(h * k);
+  t.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
+  t.fillStyle = x.fillStyle; t.lineJoin = 'round'; t.lineWidth = 2 * WORDMARK.off;
+  for (const g of WORD) {                                    // fillMark leaves the letter's outline as the current path
+    t.globalCompositeOperation = 'source-over'; fillMark(t, [g], { width: WORDMARK.w });
+    t.globalCompositeOperation = 'destination-out'; t.stroke();
+  }
+  x.save(); x.translate(...WORDMARK.at); x.scale(1, -1); x.drawImage(c, -w / 2, -h / 2, w, h); x.restore();
 }
 
 /** Everything printed, in the current fill and stroke, on a canvas in mm with y up. */
 function print(x, look) {
-  const p = PRINT[look.cal], o = { weight: look.tone === 'white' ? 0.165 : 0.14, wide: 1.06 };
-  fillMark(x, WORD, { width: WORDMARK.w, at: WORDMARK.at });
+  const p = PRINT[look.cal], o = { weight: look.tone === 'white' ? 0.18 : 0.145, wide: 1.06 };
+  wordmark(x);
   look.print.forEach((str, i) => {
     const [mx, my, cap, fit] = p.rows[i];
     for (const [ch, at] of setLine(str, cap, fit, o)) { x.save(); x.translate(mx + at, my); letter(x, ch, cap, o); x.restore(); }
   });
-  const small = { weight: 0.17, wide: 1.25 };
+  const small = { weight: look.tone === 'white' ? 0.21 : 0.17, wide: 1.25 };
   look.foot.forEach((str, side) => str && str.split(' ').forEach((part, i) => {
     const [deg, fit, cap] = p.foot[side][i];
     for (const [ch, at] of setLine(part, cap, fit, small)) onCircle(x, p.r, deg - at / p.r / DEG, () => letter(x, ch, cap, small), true);
   }));
+  if (look.tone === 'white' && x.fillStyle !== '#808c00') x.fillStyle = '#0c0d0f';                    // the ticks are blacker than the letters
   const [t0, t1] = p.tick;
   for (let i = 0; i < 60; i++) {
     const w = (i % 5 ? MINUTE : i ? p.hour[1] : p.hour[0]) / 2;
     x.save(); x.rotate(-i * 6 * DEG); x.fillRect(-w, t0, 2 * w, t1 - t0); x.restore();
   }
-  if (look.cal === '9SA5') x.fillRect(DATE.x1['9SA5'] - 0.1, -0.25, 0.69, 0.5);   // the block between the date's frame and the ring
+  if (look.cal === '9SA5') { x.save(); x.globalAlpha = look.tone === 'white' ? 1 : 0.65; x.fillRect(DATE.x1['9SA5'] - 0.1, -0.25, 0.69, 0.5); x.restore(); }   // the block between the date's frame and the ring; grey on the dark dials
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Markers: lines running from the centre outwards, each a point of the cross-section; both ends are cut by planes.
 // ---------------------------------------------------------------------------------------------------------------
 
-// NOT IN DIMS: heights over the dial of the flat tops, the upright foot and the floor of a groove, solved from how far each corner
-// moves between the front and the three-quarter picture, on the markers at 12 and 9: groove 0.13 deep, nose falling 0.23.
-const TOP = 0.37, FOOT = 0.14, VEE = 0.24;
+// NOT IN DIMS: heights over the dial of the flat tops, the upright foot and the floor of a groove. Fitted by laying the
+// built edges over the maker's three-quarter picture of the SLGB009, to about 0.05: groove 0.13 deep, nose falling 0.23.
+const TOP = 0.37, FOOT = 0.14, VEE = 0.24, NOTCH = 0.2;   // NOTCH: how far a groove runs out into the sloping inner end
 
 /**
  * tops: [[x0, x1], ...] of the flat tops, left to right. r0, r1: the foot's ends; t0, t1: the tops' ends.
  * w0: half width of the foot at r0; w1: at r1, or at `cut` where the outer corners are cut off.
+ * dip: turns the right side's mirror a little downwards; the maker's 12 has that slope dark square on, though it looks as far up as others.
+ * Each long side is one plane falling from the tops' edge to FOOT at w1; the foot narrows inwards, so the upright wall under it
+ * grows from FOOT at the outer end to nearly the tops at the inner one.
  */
-function marker({ tops, r0, r1, t0, t1, w0, w1, cut = null, nose = null }) {
+function marker({ tops, r0, r1, t0, t1, w0, w1, cut = null, nose = null, dip = 0 }) {
+  const aim = (f, pts, n) => { const at = f.N.length, l = Math.hypot(...n); f.face(pts, n); for (let i = at; i < f.N.length; i++) f.N[i] = n[(i - at) % 3] / l; };
   const flat = new Facets([0, (r0 + r1) / 2, -4]), shiny = new Facets([0, (r0 + r1) / 2, -4]);
-  const inner = (z) => r0 + (z - FOOT) / (TOP - FOOT) * (t0 - r0), outer = (z) => r1 + (z - FOOT) / (TOP - FOOT) * (t1 - r1);
+  const inner = (z) => (z < TOP ? t0 - NOTCH : t0), outer = (z) => r1 + (z - FOOT) / (TOP - FOOT) * (t1 - r1);
   const line = [];
   tops.forEach(([a, b], i) => { if (i) line.push([(tops[i - 1][1] + a) / 2, VEE]); line.push([a, TOP], [b, TOP]); });
-  const end = cut ?? r1, side = nose ?? w1, last = line.length - 1;
+  const end = cut ?? r1, side = nose ?? w1, last = line.length - 1, lip = line[last][0];
+  // where the side's plane, the end's plane and the upright wall meet
+  const fall = (TOP - FOOT) / (w1 - lip), rise = (TOP - FOOT) / (t0 - r0), taper = (w1 - w0) / (end - r0);
+  const rc = r0 + (TOP - (w0 - lip) * fall - FOOT) / (rise + taper * fall), wc = w0 + taper * (rc - r0), zc = FOOT + rise * (rc - r0);
+  const ending = [0, -rise, 1];                              // the whole inner end mirrors as one plane, the grooves' mouths too
   for (let i = 0; i < last; i++) {
-    const [xa, za] = line[i], [xb, zb] = line[i + 1];
-    (za === zb ? flat : shiny).face([[xa, inner(za), za], [xb, inner(zb), zb], [xb, outer(zb), zb], [xa, outer(za), za]], [za - zb, 0, xb - xa]);
-    shiny.face([[xa, inner(za), za], [xb, inner(zb), zb], [xb, r0, FOOT], [xa, r0, FOOT]], [0, -1, 1]);
+    const [xa, za] = line[i], [xb, zb] = line[i + 1], a = [xa, inner(za), za], b = [xb, inner(zb), zb];
+    (za === zb ? flat : shiny).face([a, b, [xb, outer(zb), zb], [xa, outer(za), za]], [za - zb, 0, xb - xa]);
+    aim(shiny, [a, b, [xb, r0, FOOT]], ending); aim(shiny, [a, [xb, r0, FOOT], [xa, r0, FOOT]], ending);
     shiny.face([[xa, outer(za), za], [xb, outer(zb), zb], [xb, r1, FOOT], [xa, r1, FOOT]], [0, 1, 1]);
   }
-  for (const [s, x] of [[-1, line[0][0]], [1, line[last][0]]]) {
-    const a = [x, inner(TOP), TOP], b = [x, outer(TOP), TOP], p = [s * w0, r0, FOOT], q = [s * w1, end, FOOT], c = [x, r0, FOOT], o = [s * side, r1, FOOT];
-    shiny.face([a, c, p], [0, -1, 1]);                       // the inner end's corner
-    shiny.face([a, b, q], [s, 0, 1]); shiny.face([a, q, p], [s, 0, 1]);   // the long slope beside the tops
+  for (const s of [-1, 1]) {
+    const x = s * lip, a = [x, t0, TOP], b = [x, outer(TOP), TOP], p = [s * w0, r0, FOOT], q = [s * w1, end, FOOT], c = [x, r0, FOOT], o = [s * side, r1, FOOT], k = [s * wc, rc, zc];
+    aim(shiny, [a, c, p, k], ending);                        // the inner end runs right across
+    aim(shiny, [a, b, q, k], [s * fall, s > 0 ? -dip : 0, 1]);   // the long slope beside the tops
     shiny.face([b, q, o], [s, 1, 1]);
-    if (Math.abs(x) < side) shiny.face([b, o, [x, r1, FOOT]], [0, 1, 1]);
+    if (lip < side) shiny.face([b, o, [x, r1, FOOT]], [0, 1, 1]);
+    shiny.face([k, q, [s * w1, end, -0.05], [s * w0, r0, -0.05], p], [s, 0, 0]);
   }
-  const plan = [[-w0, r0], [w0, r0], [w1, end], ...(cut ? [[side, r1], [-side, r1]] : []), [-w1, end]];
-  plan.forEach((a, i) => { const b = plan[(i + 1) % plan.length]; shiny.face([[...a, FOOT], [...b, FOOT], [...b, -0.05], [...a, -0.05]], [a[1] - b[1], b[0] - a[0], 0].map(v => -v)); });
+  const plan = [[w1, end], ...(cut ? [[side, r1], [-side, r1]] : []), [-w1, end]];
+  for (const [a, b] of [[[-w0, r0], [w0, r0]], ...plan.slice(1).map((v, i) => [plan[i], v])]) shiny.face([[...a, FOOT], [...b, FOOT], [...b, -0.05], [...a, -0.05]], [b[1] - a[1], a[0] - b[0], 0]);
   return { flat, shiny };
 }
 
@@ -139,7 +162,7 @@ function markers() {
   const flat = [], shiny = [], at = [0, 0, Z];
   // NOT IN DIMS: the figures of the brief, checked on the front and three-quarter pictures
   const bar = marker({ tops: [[-0.5025, -0.2975], [0.2975, 0.5025]], r0: 10.13, r1: 14.45, t0: 10.68, t1: 14.42, w0: 0.65, w1: 0.895 });
-  const twelve = marker({ tops: [[-1.34, -0.76], [-0.24, 0.24], [0.76, 1.34]], r0: 10.05, r1: 14.42, t0: 10.6, t1: 14.33, w0: 1.44, w1: 2.2, cut: 13.95, nose: 1.42 });
+  const twelve = marker({ tops: [[-1.34, -0.76], [-0.24, 0.24], [0.76, 1.34]], r0: 10.05, r1: 14.42, t0: 10.6, t1: 14.33, w0: 1.44, w1: 2.2, cut: 13.95, nose: 1.42, dip: 0.13 });
   for (let h = 0; h < 12; h++) {
     if (h === 3) continue;                                   // the date's place
     const b = h ? bar : twelve;
@@ -180,7 +203,9 @@ const FIGURE = {
 };
 
 /** The white disc behind the window, painted again when the day changes. */
-function dateFace(cal, aniso, open) {   // open: half width and half height of the window, mm
+const DISC = ['#dfe2e3', '#20232b'];   // NOT IN DIMS: the white disc and its figure as the front pictures show them, a little cooler and greyer than COL has them
+const NIGHT_DISC = ['#0b0b0e', '#e9eaf0'];   // NOT IN DIMS: the SLGH029 alone has a black disc with a white figure, in both of the maker's pictures
+function dateFace(cal, aniso, open, dark) {   // open: half width and half height of the window, mm
   const c = document.createElement('canvas'), map = new THREE.CanvasTexture(c), wide = 3.9, w = 1024, h = 768, k = w / wide;
   c.width = w; c.height = h;
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
@@ -192,8 +217,8 @@ function dateFace(cal, aniso, open) {   // open: half width and half height of t
       if (day === shown || !(day > 0)) return;
       shown = day;
       x.setTransform(1, 0, 0, 1, 0, 0);
-      x.fillStyle = COL.dateDisc; x.fillRect(0, 0, w, h);
-      x.strokeStyle = COL.ink; x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 3;
+      x.fillStyle = dark ? NIGHT_DISC[0] : DISC[0]; x.fillRect(0, 0, w, h);
+      x.strokeStyle = dark ? NIGHT_DISC[1] : DISC[1]; x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 3;
       const s = String(day), two = s.length > 1, W = (two ? DATE.pair[0] : one) / high, gap = DATE.pair[1], t = two ? DATE.pair[2] : 0.155, ws = [...s].map(ch => (ch === '1' ? (two ? 0.5 : 0.6) : W));
       let at = -(ws.reduce((a, b) => a + b, 0) + gap * (s.length - 1)) / 2;
       [...s].forEach((ch, i) => {
@@ -206,7 +231,7 @@ function dateFace(cal, aniso, open) {   // open: half width and half height of t
       // the frame's shade on the disc, deepest under its upper and left sides
       x.setTransform(k, 0, 0, k, w / 2, h / 2);
       x.beginPath(); x.rect(-9, -9, 18, 18); x.rect(open[0], -open[1], -2 * open[0], 2 * open[1]);
-      x.shadowColor = 'rgba(60,66,74,0.75)'; x.fillStyle = '#5a6068';
+      x.shadowColor = dark ? 'rgba(0,0,0,0.8)' : 'rgba(60,66,74,0.85)'; x.fillStyle = dark ? '#000' : '#5a6068';
       for (const [blur, dx, dy] of [[0.42, 0.1, 0.13], [0.16, 0.03, 0.04]]) { x.shadowBlur = blur * k; x.shadowOffsetX = dx * k; x.shadowOffsetY = dy * k; x.fill('evenodd'); }
       x.shadowColor = 'transparent';
       map.needsUpdate = true;
@@ -220,132 +245,197 @@ function dateFace(cal, aniso, open) {   // open: half width and half height of t
 
 /** How each press is drawn (birch.js barkMaps). */
 const BARK = {
-  fine: { slope: 1.7, rough: 0.12, long: 0.25, rag: 0.8, dark: 0.25, soil: 0.035, speck: 0.08, side: 0, grain: 0.12 },
-  deep: { slope: 1.9, rough: 0.14, long: 0.13, rag: 0.6, dark: 0.25, soil: 0.045, speck: 0.08, side: 1, grain: 0.14 },
-  dark: { slope: 1.9, rough: 0.12, long: 0.1, rag: 0.7, dark: 0.2, soil: 0.05, speck: 0.14, side: 1, grain: 0.1 },   // the deep press in green and black
+  fine: { slope: 1, rough: 0.05, grit: [0.016, 0.024], fray: 0.45 },
+  deep: { slope: 1, rough: 0.07, grit: [0.014, 0.02], fray: 0.45 },
+  dark: { slope: 1, rough: 0.07, grit: [0.018, 0.026], fray: 0.7, edge: true },      // the deep press in green and black: beaded hairlines
 };
-/** How light or dark a fold shows [seen square on, added when seen from the lower right, least, most], and how far the whole plate
- *  goes down as it tilts. NOT IN DIMS: read off the maker's two views of each dial. Square on the fine press has dark grooves, which
- *  turn light from the lower right; on the deep press the light goes over from one side of a fold to the other. */
+/** How light or dark the lines show, swing: [seen square on, added when seen from the lower right, least, most]; sand: how far the
+ *  sand shows [square on, from the lower right]; dim: how far the ground goes down on the way there; keep: what is held of a line
+ *  where it is neither dark nor light; soft: 1 where the lines broaden on the way to the lower right; deepest, highest: how far a groove can go down and a ridge up at most.
+ *  NOT IN DIMS: [E] set against the maker's two views of each dial, by eye and by the spread of tones. Square on the fine press has
+ *  dark grooves, which turn light from the lower right; the ridges of the deep press stay light and open and close. */
 const FOLD = {
-  fine: { swing: [0.58, -1.4, -0.5, 1.0], dim: 0.36 },
-  deep: { swing: [-0.56, 1.15, -0.75, 0.62], dim: 0.26 },
-  dark: { swing: [-1.3, 3.0, -1.6, 1.7], dim: 0.1 },
+  fine: { swing: [1.55, -2.7, -0.95, 1.5], sand: [0.058, 0.085], dim: 0.27, keep: 0.25, deepest: 0.6, highest: 0.22, soft: 1 },
+  deep: { swing: [0.84, 0.1, 0.65, 0.95], sand: [0.1, 0.11], dim: 0.03, keep: 0, deepest: 0.36, highest: 0.22 },
+  dark: { swing: [1.23, 0.3, 0.9, 1.5], sand: [0.08, 0.14], dim: 0.05, keep: 0, deepest: 0.5, highest: 1 },
 };
-// NOT IN DIMS: sampled again on the maker's front pictures laid flat, without markers, hands, print and their shade: middle, darkest and brightest hundredths
+// NOT IN DIMS: sampled again on the maker's front pictures laid flat, without markers, hands, print and their shade
 const TONES = {
-  white: { ground: '#dcdddf', deep: '#8b9197', crest: '#f9f9f9' },
-  green: { ground: '#2b4144', deep: '#030706', crest: '#437f6e' },
-  night: { ground: '#26282f', deep: '#050406', crest: '#665d5a' },
+  fine: { ground: '#edeeef', ring: '#cfd2d5', print: '#2a2e34' },
+  deep: { ground: '#d8dbdd', ring: '#d2d5d8', print: '#23282b' },
+  green: { ground: '#203436', crest: '#2c8268', ring: '#10292a', print: '#f1f2f4' },
+  night: { ground: '#191a20', crest: '#7d7270', ring: '#101015', print: '#e6eaf3' },
 };
+const toneOf = (look) => ({ ...COL.dials[look.tone], ...TONES[look.tone === 'white' ? look.birch : look.tone] });
 
-const SILVER = { lit: [0.53, 0.2, 0.7, 0.4], inCase: [1.7, 0.84], wrist: 1.5 };   // see silvered() below
-
-/** Soft shade on the plate round whatever stands on it: the parts are too low for the stage's shadows to show it. */
+/** Short dark shade on the plate to the lower right of whatever stands on it: the parts are too low for the stage's shadows to show it.
+ *  NOT IN DIMS: read across the markers of the SLGB009's front picture: 0.2 across at its darkest, gone by 0.35, thrown to 4 o'clock. */
 function shade(x, k, look, dark) {
-  const d = DATE, ink = `rgba(${dark ? '0,0,0' : '70,76,84'},`;
+  const d = DATE, ink = dark ? 'rgba(0,0,0,0.8)' : 'rgba(80,86,94,0.95)';
   x.save();
-  x.fillStyle = `${ink}0.5)`; x.shadowColor = `${ink}0.7)`; x.shadowBlur = 0.34 * k; x.shadowOffsetX = 0.08 * k; x.shadowOffsetY = 0.1 * k;
+  x.fillStyle = x.shadowColor = ink; x.shadowBlur = 0.12 * k; x.shadowOffsetX = 0.18 * k; x.shadowOffsetY = 0.11 * k;
   const quad = (deg, w0, r0, w1, r1) => { x.save(); x.rotate(-deg * DEG); x.beginPath(); x.moveTo(-w0, r0); x.lineTo(w0, r0); x.lineTo(w1, r1); x.lineTo(-w1, r1); x.closePath(); x.fill(); x.restore(); };
   for (let h = 1; h < 12; h++) if (h !== 3) quad(h * 30, 0.65, 10.13, 0.895, 14.45);
   quad(0, 1.44, 10.05, 2.2, 13.95);
   x.fillRect(d.x0, -d.y, d.x1[look.cal] - d.x0, 2 * d.y);
-  x.shadowBlur = 0.16 * k; x.shadowOffsetX = 0.05 * k; x.shadowOffsetY = 0.06 * k;
+  x.shadowBlur = 0.09 * k; x.shadowOffsetX = 0.11 * k; x.shadowOffsetY = 0.08 * k;
   fillMark(x, GS, { width: APPLIED.w, at: APPLIED.at });
   x.restore();
 }
 
+/** Slow upright unevenness of the ground, a few tenths across and a millimetre or two long [E]: noise on a small canvas, drawn large. */
+function mottle(x, deep) {
+  const c = document.createElement('canvas'), w = 160, h = 40, s = c.getContext('2d');
+  c.width = w; c.height = h;
+  const im = new ImageData(w, h);
+  let r = 9;
+  for (let i = 0; i < w * h; i++) { r = (r * 16807) % 2147483647; const v = 2 * r / 2147483647 - 1; im.data.fill(v > 0 ? 255 : 0, 4 * i, 4 * i + 3); im.data[4 * i + 3] = 255 * deep * Math.abs(v) * 2.2; }
+  s.putImageData(im, 0, 0);
+  x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(c, -HALF, -HALF, 2 * HALF, 2 * HALF); x.restore();
+}
+
 function paint(look, renderer, aniso) {
-  const max = renderer ? renderer.capabilities.maxTextureSize : 4096, big = Math.min(4096, max), n = Math.min(2048, max), tone = { ...COL.dials[look.tone], ...TONES[look.tone] };
+  const max = renderer ? renderer.capabilities.maxTextureSize : 4096, big = Math.min(4096, max), n = Math.min(2048, max), tone = toneOf(look), dark = look.tone !== 'white';
   const time = [performance.now()], lap = () => time.push(performance.now());
-  const { color, normal, fold } = barkMaps(look.birch, n, HALF, tone, { ...BARK[look.tone === 'white' ? look.birch : 'dark'] });
+  const { normal, fold } = barkMaps(look.birch, n, HALF, BARK[dark ? 'dark' : look.birch]);
   const sheet = (data) => { const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer), n, n), 0, 0); return c; };
-  const ringOf = (x, style) => { x.fillStyle = style; x.beginPath(); x.arc(0, 0, HALF * 1.5, 0, PI * 2); x.arc(0, 0, D.dialR, 0, PI * 2, true); x.fill('evenodd'); };
+  const ringOf = (x, style, r = D.dialR) => { x.fillStyle = style; x.beginPath(); x.arc(0, 0, HALF * 1.5, 0, PI * 2); x.arc(0, 0, r, 0, PI * 2, true); x.fill('evenodd'); };
   const lay = (x, c) => { x.save(); x.scale(1, -1); x.drawImage(c, -HALF, -HALF, 2 * HALF, 2 * HALF); x.restore(); };
   lap();
   const face = mmCanvas(big, HALF), x = face.x;
-  lay(x, sheet(color));
-  shade(x, face.k, look, look.tone !== 'white');
+  x.fillStyle = tone.ground; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+  mottle(x, dark ? 0.012 : look.birch === 'deep' ? 0.05 : 0.02);
+  shade(x, face.k, look, dark);
+  ringOf(x, dark ? 'rgba(0,0,0,0.6)' : '#7d8288', D.dialR - 0.045);          // the thin dark line where the plate meets the ring
   ringOf(x, tone.ring);
+  if (x.createConicGradient) {                                               // satin: paler below, darker at the upper left
+    const g = x.createConicGradient(0, 0, 0);
+    for (let i = 0; i <= 24; i++) { const v = Math.cos(i * 15 * DEG + 60 * DEG); g.addColorStop(i / 24, v > 0 ? `rgba(255,255,255,${0.3 * v})` : `rgba(90,96,104,${-0.22 * v})`); }
+    if (!dark) ringOf(x, g);
+  }
   x.fillStyle = x.strokeStyle = tone.print;
   print(x, look);
   lap();
-  // red: the folds (middle: flat), green: roughness, blue: metal. Silvered bark under thin lacquer, a satin ring, ink with no metal in it
+  // red: the lines (middle: flat), green: roughness, blue: metal and sand. Silvered bark under thin lacquer, a satin ring, ink with no metal in it
   const surf = mmCanvas(n, HALF), s = surf.x;
   lay(s, sheet(fold));
-  ringOf(s, 'rgb(128,105,120)');
+  ringOf(s, `rgb(128,105,${METAL})`, D.dialR - 0.045);
   s.fillStyle = s.strokeStyle = 'rgb(128,140,0)';
   print(s, look);
   const bumps = mmCanvas(n, HALF), b = bumps.x;
   lay(b, sheet(normal));
-  ringOf(b, 'rgb(128,128,255)');
+  ringOf(b, 'rgb(128,128,255)', D.dialR - 0.045);
   lap();
   const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   return { map: tex(face.c, true), surface: tex(surf.c), normalMap: tex(bumps.c), ms: time.slice(1).map((t, i) => Math.round(t - time[i])) };
 }
 
-/** What both dials' materials know of the folds: `birchFold`, how far this point is lighter (+) or darker (-) from where it is seen. */
+/** What the plate's material knows of the bark: `birchLine`, how far this point is lighter (+) or darker (-) from where it is seen. */
 const FOLDS = `
-uniform vec4 uFold; uniform float uDim; uniform mat3 normalMatrix;
-float birchSide() { return dot( normalize( vViewPosition ), normalize( normalMatrix * vec3( 0.758, -0.652, 0.0 ) ) ); }
-float birchFold() { return ( texture2D( roughnessMap, vRoughnessMapUv ).r * 255.0 - 128.0 ) / 127.0 * clamp( uFold.x + uFold.y * birchSide(), uFold.z, uFold.w ); }
-float birchTilt() { float up = abs( dot( normalize( vViewPosition ), normalize( normalMatrix * vec3( 0.0, 0.0, 1.0 ) ) ) ); return 1.0 - uDim * smoothstep( 0.08, 0.6, 1.0 - up ); }
+uniform vec4 uFold; uniform vec2 uSand; uniform vec3 uHold; uniform vec4 uCrest; uniform float uTop, uSoft; uniform mat3 normalMatrix; uniform mat4 modelViewMatrix;
+// where the eye is, mostly as the dial's middle sees it, so that the bark does not fade from one side of the dial to the other close up
+float birchSide() {
+  vec3 eye = normalize( mix( normalize( vViewPosition ), normalize( - ( modelViewMatrix * vec4( 0.0, 0.0, 7.0, 1.0 ) ).xyz ), 0.7 ) );
+  return dot( eye, normalize( normalMatrix * vec3( 0.758, -0.652, 0.0 ) ) );
+}
+// the painted tone with the bark on it, worked out as the eye sees tones, not as light
+vec3 birchBark( vec3 c ) {
+  float side = birchSide(), go = clamp( uFold.x + uFold.y * side, uFold.z, uFold.w );
+  vec3 s = texture2D( roughnessMap, vRoughnessMapUv ).rgb * 255.0;
+  vec2 px = fwidth( vRoughnessMapUv ) * vec2( textureSize( roughnessMap, 0 ) );
+  float wide = uSoft * smoothstep( 0.1, 0.8, side ), soft = textureLod( roughnessMap, vRoughnessMapUv, max( 2.6, log2( max( px.x, px.y ) + 1e-4 ) ) ).r * 255.0;
+  float f = ( mix( s.r, 128.0 + 1.7 * ( soft - 128.0 ), wide ) - 128.0 ) / 127.0, sand = s.b > 60.0 ? ( s.b - ${METAL.toFixed(1)} ) / 14.0 : 0.0, bark = smoothstep( 40.0, 60.0, s.b );
+  float v = f * go - uHold.y * abs( f ) * ( 1.0 - smoothstep( 0.0, 0.4, abs( go ) ) );     // a line stays a little dark where it goes over from dark to light
+  float low = 1.0 - uHold.z * ( 1.0 - exp( min( v, 0.0 ) / uHold.z ) ), high = max( v, 0.0 );
+  vec3 g = pow( c, vec3( 1.0 / 2.2 ) );
+  float up = uTop * ( 1.0 - exp( - high / uTop ) );
+  vec3 pale = mix( g, vec3( max( g.r, max( g.g, g.b ) ) ), up / uTop ) * ( 1.0 + up );        // a crest is plain white
+  g = mix( pale, mix( g, uCrest.rgb, min( high, 1.15 ) ), uCrest.a );
+  g *= mix( vec3( 1.0 ), vec3( 0.97, 0.995, 1.03 ), clamp( - v, 0.0, 1.0 ) );                 // the grooves are a cold grey
+  return pow( max( g * low * ( 1.0 + sand * mix( uSand.x, uSand.y, smoothstep( 0.1, 0.8, abs( side ) ) ) ), 0.0 ), vec3( 2.2 ) ) * ( 1.0 - uHold.x * bark * smoothstep( 0.1, 0.8, side ) );
+}
 `;
-const foldUniforms = (f) => ({ uFold: { value: new THREE.Vector4(...f.swing) }, uDim: { value: f.dim } });
+/** The stage's neutral tone curve the other way round, so that a painted tone comes out on the screen as it was painted. */
+const SHOW = `
+vec3 birchShow( vec3 t ) {
+  float p = max( t.r, max( t.g, t.b ) );
+  if ( p > 0.88 ) { float q = 0.88 + 0.085 * ( 1.0 - exp( ( 0.88 - p ) / 0.085 ) ); t *= q / p; p = q; }      // white, not blown out
+  if ( p > 0.76 ) t *= ( 0.52 + 0.0576 / ( 1.0 - p ) ) / p;
+  float x = min( t.r, min( t.g, t.b ) );
+  return t + ( x < 0.04 ? sqrt( max( x, 0.0 ) / 6.25 ) - x : 0.04 );
+}
+`;
+
+/** NOT IN DIMS: how strongly the stage lights each part seen square on: [studio, display case, wrist]. Read off renders. */
+const LIGHT = { pale: [1.42, 1.55, 1], dark: [1.6, 1.75, 1], disc: [1.6, 1.08, 1] };
 
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');
 /**
- * Holds the pale dial between flat white and dark grey. The studio's lamp drives a white plate past white and wipes the bark
- * out; the display case leaves it grey. Above `u.x` the light climbs along a shoulder `u.y` high, u.w gives the folds back what
- * the shoulder took, and u.z takes the lamps' tint off; c is the case's own scale: how far the shading is drawn out, how bright.
+ * Shows a painted tone as painted under the light it usually gets, and lets the site's light move it only so far: the studio's lamp
+ * would drive a white plate past white and wipe the bark out, and the display case would leave it grey.
+ *   usual: the light on it square on, [studio, display case, wrist];  soft: how far it follows less light (1: all the way);
+ *   gain: how much lighter it gets at most.  By night it follows the light all the way down.
+ *   folds: the plate's bark, crest: the colour of its ridges (dark dials);  shadow: what is left where the hands take the lamp away
  */
-function silvered(m, u, c, wrist, folds = null) {
-  const f = folds && foldUniforms(folds), uSilver = { value: new THREE.Vector4(...u) }, uCase = { value: new THREE.Vector2(...c) }, uWrist = { value: 0 };
-  m.onBeforeRender = (_, scene) => { uWrist.value = onWrist(scene) ? wrist : 0; };
+function painted(m, { usual, soft = 0.4, gain = 0.04, folds = null, crest = null, shadow = 1 }) {
+  const c = new THREE.Color(crest ?? '#ffffff').convertLinearToSRGB(), uLit = { value: new THREE.Vector4(usual[0], soft, gain, 1) }, uShadow = { value: shadow };
+  const f = folds && { uFold: { value: new THREE.Vector4(...folds.swing) }, uSand: { value: new THREE.Vector2(...folds.sand) }, uHold: { value: new THREE.Vector3(folds.dim, folds.keep, folds.deepest) }, uCrest: { value: new THREE.Vector4(c.r, c.g, c.b, crest ? 1 : 0) }, uTop: { value: folds.highest }, uSoft: { value: folds.soft ?? 0 } };
+  m.onBeforeRender = (_, scene) => {
+    const day = uLit.value.w = Math.min(1, m.envMap ? m.envMapIntensity * 8 : scene.environmentIntensity);
+    uLit.value.x = 1 + day * (usual[onWrist(scene) ? 2 : m.envMap ? 1 : 0] - 1);              // the display case gives a kit steel 1/8 by day
+  };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSilver, uCase, uWrist }, f);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', (f ? FOLDS : '') + 'uniform vec4 uSilver; uniform vec2 uCase; uniform float uWrist;\nvoid main() {').replace('#include <opaque_fragment>', `
+    Object.assign(s.uniforms, { uLit, uShadow }, f);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `${SHOW}${f ? FOLDS : ''}uniform vec4 uLit; uniform float uShadow;\nvoid main() {`).replace('#include <opaque_fragment>', `
       {
-        float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ), shown = light;
-        if ( uWrist > 0.0 ) shown = light * uWrist;
-        #ifdef USE_ENVMAP
-        else if ( envMapIntensity < 0.6 && diffuseColor.g > 0.2 ) shown = uCase.y * pow( light / 0.9, light < 0.9 ? uCase.x : 2.0 );
+        const vec3 grey = vec3( 0.2126, 0.7152, 0.0722 );
+        float seen = dot( outgoingLight, grey ) / max( dot( diffuseColor.rgb, grey ), 0.03 ), x = seen / uLit.x;
+        float level = x < 1.0 ? mix( x, pow( max( x, 1e-4 ), uLit.y ), uLit.w ) : 1.0 + uLit.z * ( 1.0 - exp( 1.5 * ( 1.0 - x ) ) );
+        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+        if ( receiveShadow && uShadow < 1.0 ) { DirectionalLightShadow q = directionalLightShadows[ 0 ]; level *= mix( uShadow, 1.0, getShadow( directionalShadowMap[ 0 ], q.shadowMapSize, q.shadowIntensity, q.shadowBias, q.shadowRadius, vDirectionalShadowCoord[ 0 ] ) ); }
         #endif
-        if ( shown > uSilver.x ) {
-          float full = shown;
-          shown = uSilver.x + uSilver.y * log( 1.0 + ( full - uSilver.x ) / uSilver.y );
-          #if NUM_DIR_LIGHTS > 0 && defined( USE_NORMALMAP_TANGENTSPACE )
-          vec3 lamp = directionalLights[ 0 ].direction;
-          float relief = max( dot( normal, lamp ), 0.0 ) / max( dot( nonPerturbedNormal, lamp ), 0.25 );
-          shown *= mix( 1.0, clamp( relief, 0.6, 1.25 ), uSilver.w * clamp( 2.0 * ( 1.0 - shown / full ), 0.0, 1.0 ) );
-          #endif
-        }
-        ${f ? 'shown *= pow( max( 1.0 + birchFold(), 0.05 ), 2.2 ) * birchTilt();' : ''}
-        shown *= mix( 0.12, 1.0, smoothstep( 0.02, 0.14, diffuseColor.g ) );                  // the print stays black where the plate shines
-        outgoingLight = mix( outgoingLight, vec3( light ), uSilver.z ) * shown / light;
-        ${f ? 'outgoingLight *= mix( vec3( 1.0 ), vec3( 0.955, 0.995, 1.035 ), clamp( - 2.0 * birchFold(), 0.0, 1.0 ) );' : ''}
+        vec3 tone = ${f ? 'birchBark( diffuseColor.rgb )' : 'diffuseColor.rgb'} * level;
+        outgoingLight = mix( tone, birchShow( tone ), uLit.w );
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => (f ? 'birch silver, folds' : 'birch silver');
+  m.customProgramCacheKey = () => (f ? 'birch painted, bark' : 'birch painted');
   return m;
 }
-/** The green and black dials keep their colour: what they mirror is bent over towards `most`, so no tilt turns them grey. A fold's
- *  lit side goes over to `crest`, the other side goes down, less so seen square on, where the maker's grooves hardly show. */
-function lacquered(m, most, lamps, folds, crest) {
-  const f = foldUniforms(folds), uCrest = { value: new THREE.Color(crest) };
+
+/**
+ * The markers' silver. NOT IN DIMS: on the maker's front pictures every slope that looks up mirrors white (245 to 250) and every
+ * slope that looks down dark grey (50 to 110), whichever marker it is on, and the flat tops lie between (200 to 225): one broad pale
+ * window above, a little to the left. Seen from the side the tops are white, and what leans towards the eye is mid grey. The site's
+ * two rooms have none such, so these small faces would all come out one grey. They mirror that window here, with `real` of the
+ * site's own room and its lamps over it. It goes out at night with the room.
+ *   k: how bright;  flat: what a face shows that looks straight at the eye;  low: what the dark half gives
+ */
+function windowed(kit, name, { k = 1.6, flat = 0.62, low = 0.125, real = 0.18, color = null } = {}) {
+  const m = kit.clone(), uDay = { value: 0 }, uPane = { value: new THREE.Vector4(k, flat, low, real) };
+  m.name = name;
+  if (color != null) m.color.multiply(new THREE.Color(color));
+  m.onBeforeRender = (_, scene) => { uDay.value = onWrist(scene) ? 0 : Math.min(1, m.envMap ? m.envMapIntensity * 8 : scene.environmentIntensity); };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, f, { uCrest });
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `${FOLDS}uniform vec3 uCrest;\nvoid main() {`).replace('#include <map_fragment>', `#include <map_fragment>
-      { float f = birchFold();
-        diffuseColor.rgb = f > 0.0 ? mix( diffuseColor.rgb, uCrest, 1.1 * smoothstep( 0.35, 1.25, f ) ) : diffuseColor.rgb * pow( max( 1.0 + f * mix( 0.35, 1.0, smoothstep( 0.2, 0.8, birchSide() ) ), 0.04 ), 2.2 );
-        diffuseColor.rgb *= birchTilt(); }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      { vec3 a = reflectedLight.indirectSpecular, b = reflectedLight.directSpecular;
-        float open = pow( clamp( 1.0 + 0.9 * birchFold(), 0.03, 1.0 ), 1.6 );                 // no lamp reaches the floor of a groove
-        reflectedLight.indirectSpecular *= open * ${most.toFixed(3)} / ( ${most.toFixed(3)} + max( a.r, max( a.g, a.b ) ) );
-        reflectedLight.directSpecular *= open * ${lamps.toFixed(3)} / ( ${lamps.toFixed(3)} + max( b.r, max( b.g, b.b ) ) ); }`);
+    Object.assign(s.uniforms, { uDay, uPane });
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uDay; uniform vec4 uPane;
+      float birchPane( vec3 d, vec3 eye ) {
+        float up = 0.966 * d.y - 0.259 * d.x, off = length( d.xy );
+        float front = mix( uPane.y, mix( uPane.z * ( 1.0 + 0.8 * smoothstep( 0.76, 0.84, d.z ) ), 1.0, smoothstep( 0.07, 0.17, up ) ), smoothstep( 0.12, 0.45, off ) );
+        float away = - dot( d.xy, eye.xy ) / max( dot( eye.xy, eye.xy ), 0.01 );              // 1 for a flat top, less for a face that leans towards the eye
+        float side = mix( uPane.z + 0.03 + 0.1 * smoothstep( 0.2, 0.9, up ), 0.62 + 0.38 * smoothstep( -0.7, 0.5, up ), smoothstep( 0.78, 0.94, away ) );
+        return mix( uPane.z, mix( front, side, smoothstep( 0.25, 0.6, length( eye.xy ) ) ), smoothstep( -0.25, 0.05, d.z ) );     // the upright walls stay dark
+      }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 d = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+        float pane = birchPane( d, transformDirectionByInverseViewMatrix( geometryViewDir, viewMatrix ) );
+        vec3 room = reflectedLight.indirectSpecular * uPane.w * ( 0.05 + 0.95 * pane );        // the room's own lamps, paler and never brighter than the face allows
+        float lit = dot( room, vec3( 0.2126, 0.7152, 0.0722 ) );
+        room = mix( room, vec3( lit ), 0.7 ) * min( 1.0, ( 0.04 + 0.5 * pane ) / max( lit, 1e-4 ) );
+        reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, room, uDay ) + uDay * uPane.x * pane * mix( vec3( 0.86, 0.98, 1.12 ), vec3( 1.0 ), smoothstep( 0.1, 0.5, pane ) ) * diffuseColor.rgb;
+        reflectedLight.directSpecular *= mix( 1.0, 0.04 + 0.96 * pane, uDay ); }`);
   };
-  m.customProgramCacheKey = () => `birch lacquer ${most} ${lamps}`;
+  m.customProgramCacheKey = () => 'birch window';
   return m;
 }
 
@@ -371,20 +461,22 @@ export async function buildDial({ M, F, look, renderer, report }) {
   const pale = look.tone === 'white', skin = new THREE.MeshPhysicalMaterial({
     name: `birch ${look.tone}`, map: art.map, normalMap: art.normalMap, roughnessMap: art.surface, roughness: 1, metalnessMap: art.surface, metalness: 1, specularIntensity: pale ? 1 : 0.5,
   });
-  if (pale) { skin.userData.sparkle = { room: 'soft', strength: 1 }; silvered(skin, SILVER.lit, SILVER.inCase, SILVER.wrist, FOLD[look.birch]); } else lacquered(skin, 0.045, 0.1, FOLD.dark, TONES[look.tone].crest);
+  skin.userData.sparkle = { room: 'soft', strength: 1 };
+  painted(skin, pale ? { usual: LIGHT.pale, folds: FOLD[look.birch], shadow: 0.62 } : { usual: LIGHT.dark, soft: 0.5, gain: 0.12, folds: FOLD.dark, crest: TONES[look.tone].crest, shadow: 0.62 });
   add(merge([field, ring]), skin, 'dial plate and minute ring', false);
   add(lathe([[[D.glassR, D.rehautZ], [D.ringR, D.ringZ - 0.02]]], { segs: 200 }), M.rehaut, 'rehaut', false);
 
-  const marks = markers();
-  add(marks.shiny, F.silver, 'markers');
-  add(marks.flat, M.brushed, 'markers, brushed tops', false);
+  const marks = markers(), cut = windowed(M.rhodium || M.polished, 'markers, cut faces'), tops = windowed(M.brushed, 'markers, brushed tops', { flat: 0.68 });
+  add(marks.shiny, cut, 'markers');
+  add(marks.flat, tops, 'markers, brushed tops', false);
   const f = frame(look.cal);
-  add(f.bright, F.silver, 'date frame');
+  add(f.bright, windowed(M.rhodium || M.polished, 'date frame, polished', { k: 1.05 }), 'date frame');
   add(f.grained, M.satin, 'date frame, inner walls', false);
   const gs = raisedMark(GS, { width: APPLIED.w, at: APPLIED.at, z0: Z - 0.02, z1: Z + APPLIED.up, bevel: 0.03 });
-  add(merge(gs.flatMap(l => [l.top, l.edge])), F.silver, 'applied GS');
+  add(merge(gs.map(l => l.top)), windowed(M.rhodium || M.polished, 'applied GS, tops', { flat: 1 }), 'applied GS');
+  add(merge(gs.map(l => l.edge)), windowed(M.rhodium || M.polished, 'applied GS, walls', { k: 0.6, flat: 0.12, low: 0.1, real: 0.08, color: '#a9adb3' }), 'applied GS, walls', false);
 
-  const date = dateFace(look.cal, aniso, [(x1 - d.x0) / 2 - d.ledge, d.y - d.ledge]);
-  add(new THREE.PlaneGeometry(...date.size).translate(f.cx, 0, d.discZ), silvered(new THREE.MeshPhysicalMaterial({ name: 'date disc', map: date.map, roughness: 0.6, specularIntensity: 0.3 }), [0.7, 0.1, 1, 0], [1, 0.8], 1.3), 'date disc', false);
+  const date = dateFace(look.cal, aniso, [(x1 - d.x0) / 2 - d.ledge, d.y - d.ledge], look.tone === 'night');
+  add(new THREE.PlaneGeometry(...date.size).translate(f.cx, 0, d.discZ), painted(new THREE.MeshPhysicalMaterial({ name: 'date disc', map: date.map, roughness: 0.6, specularIntensity: 0.3 }), { usual: LIGHT.disc }), 'date disc', false);
   return { group, tick(now) { date.show(report.date = now.getDate()); } };
 }

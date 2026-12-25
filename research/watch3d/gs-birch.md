@@ -81,6 +81,8 @@ Read off the maker's own pictures.
 - **Back crystal:** the lion in a circle with Grand Seiko and stars round it, in white.
 - **Rotors:** SPRING DRIVE ULTRA FINE ACCURACY; HI-BEAT 36000 POWER RESERVE 80 HOURS.
 - **Bridges:** GS and Grand Seiko, blue on the 9RB2, gold on the 9SA5, which also has the serial 10000001.
+  On the 9RB2's lower rim, seen when the rotor swings away: 9RB2A 1 JAPAN and THIRTY FOUR JEWELS (Monochrome's and
+  Revolution's photos of the back). The plate under it ends in TIME CORP; the word before it is hidden, so it is left plain.
 - **Crown, clasp:** a raised GS each, the clasp's in a rectangular frame, upside down when 12 is up.
 
 ## Behaviour
