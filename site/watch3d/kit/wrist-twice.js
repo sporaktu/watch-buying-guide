@@ -8,7 +8,7 @@
 // leaves its bar), z out from the wrist, 0 anywhere inside the leather; with normals. It is asked for once, the first time the watch is laid in a
 // hand, and never drawn. The short piece, its keepers and its buckle carry nothing. A strap without it is laid as it always was.
 
-const NEAR = 4, straights = new WeakMap();      // NEAR: how much of the strap, from the lug, tells where the straight one starts and which way it goes
+const NEAR = 4, MISS = 0.8, straights = new WeakMap();      // NEAR: how much of the strap, from the lug, tells where the straight one starts and which way it goes. MISS: how far the two may lie apart there, in mm
 const straightOf = (o) => { let g = straights.get(o.geometry); if (!g) { g = o.userData.straight(); straights.set(o.geometry, g); } return g.attributes; };
 
 /**
@@ -33,6 +33,8 @@ export function twiceRound(parts, corners, s, reach) {
   let c = 0, d = 0; for (const q of near) { const a = q[0] - mean[0], b = q[1] - mean[1], e = q[2] * side - mean[2], f = q[3] - mean[3]; c += a * e + b * f; d += a * f - b * e; }
   const r = Math.hypot(c, d) || 1; c /= r; d /= r;
   const set = (l, h) => { const a = l - mean[0], b = h * s - mean[1]; return [mean[2] + a * c - b * d, mean[3] + a * d + b * c]; };
+  const miss = Math.max(...near.map((q) => { const [y, u] = set(q[0], q[1] * s); return Math.hypot(y - q[2] * side, u - q[3]); }));
+  if (miss > MISS) throw new Error(`${own[0].o.name}: laid out straight it lies ${miss.toFixed(2)} mm off the strap at its lug`);
   const found = new Map(), bar = []; let least = Infinity, inside = Infinity;
   for (const p of own) {
     const { position: a, normal: m } = straightOf(p.o);

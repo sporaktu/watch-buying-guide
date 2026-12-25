@@ -20,7 +20,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
 
   // ---- The band: its two halves, from the lug to where they part. s is how far along a half a place is, from its lug.
   const { W, did } = t, has = W.has, all = t.parts.flatMap((p) => p.pieces).filter((q) => q.n), strap = did.how === 'strap';
-  const twice = strap ? twiceRound(t.parts, corners, s, has) : null;      // a strap that goes round the wrist twice, laid out straight (wrist-twice.js); null for every other band
+  const twice = twiceRound(t.parts, corners, s, has);      // a strap that goes round the wrist twice, laid out straight (wrist-twice.js), whether it slides through its buckle or is sold in lengths; null for every other band
   const named = (o, is) => { for (; o && o !== t.group; o = o.parent) if (is.test(o.name)) return true; return false; }, isClasp = (o) => named(o, /clasp|buckle/i);
   const own = all.filter((q) => (q.clasp = isClasp(q.part.o))), u0 = own.length ? Math.min(...own.map((q) => q.u0)) : has / 2, u1 = own.length ? Math.max(...own.map((q) => q.u1)) : has / 2;
   // A bracelet parts at one end of its clasp, which stays whole on the half from 6. A strap comes out of its buckle, which stays on its short half;
@@ -102,7 +102,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
   const halves = [0, 1].map((h) => {
     const b = bins[h]; if (b.end < 15) return null; const side = h ? 1 : -1, m = thickness / 2;
     const near = (map, i, f, bad) => { let v = bad; for (let j = i - 2; j <= i + 2; j++) if (Number.isFinite(map[j])) v = f(v, map[j]); return v; };
-    const holds = !own.length ? INF : strap ? (h === (six ? 1 : 0) ? alongOf(h, h ? u0 : u1) : INF) : h ? INF : has - u1;
+    const holds = !own.length ? INF : strap || twice ? (h === (six ? 1 : 0) ? alongOf(h, h ? u0 : u1) : INF) : h ? INF : has - u1;
     const root = roots[h], { start, bar } = root, zero = Math.floor(Math.min(start, 0)) - (bar ? 0 : 1), pin = bar && !root.tongue ? barOf(root).map((q, i) => q * (i ? s : side)) : null;      // zero: from where it is reckoned
     return { side, end: b.end, wide: b.wide, zero, links: links && !bar, from: start - zero, length: b.end - zero, rigid: holds - zero, pitch: bar ? 6 : pitch, whole: !!pin,
       built: (i) => { if (pin && i <= 0) return pin; if (twice && h === twice.half) return twice.line(i + zero, m); const u = clamped(alongOf(h, i + zero), -10, has + 10), q = W.built(u); return [(q[0] + q[2] * m) * side, (q[1] + q[3] * m) * s]; },
