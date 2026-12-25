@@ -13,6 +13,7 @@ import { BRUSH_TILE, lathe, merge } from '../../kit/geo.js';
 import { densify, insetPoly2, normals2, polyGap, roundCorners, strip, sweep } from '../../kit/link.js';
 import { checkBand } from '../../kit/knuckle.js';
 import { domed, plate as blank } from '../../kit/finishes.js';
+import { lifted } from './finish.js';
 
 const { PI, sin, cos, sqrt, hypot, abs, min, max } = Math, TAU = 2 * PI;
 
@@ -217,7 +218,7 @@ export default (size) => ({
     }
     // the 6 o'clock half is this one turned round the axis of the dial
     const all = new Bins(); for (const src of [half, middle]) for (const [bin, list] of Object.entries(src.bins)) for (const g of list) { all.add(bin, g); if (src === half) { const t = g.clone(); t.rotateZ(PI); all.add(bin, t); } }
-    const walls = F.polishedAO.clone();      // a clone has no lift: two walls a hair apart are dark
+    const walls = lifted(F.polishedAO.clone(), 0.045, 0.045);      // two walls a hair apart are dark, but not black: 32 to 48 of 255 between the maker's pads [R] WSTA0106-1
     group.add(...all.meshes({ polished: F.polishedAO, walls, brushed: F.brushedAO, shaded: F.brushedAO, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'links'));
     return { group, dispose() { walls.dispose(); } };
   },
