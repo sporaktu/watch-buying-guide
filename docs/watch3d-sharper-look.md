@@ -20,13 +20,14 @@ This is not in `docs/watch3d-playbook.md` because the playbook is frozen with th
 shade alone, `lightest` nothing. When three frames in four take over 28 ms, the parts go one by one in the order lens,
 mirror, shade (two at a time under ten frames a second), and only then the glare.
 
-`mount(..., { look: 'sharp' })` and `{ look: 'plain' }` override the address. The parts step down only while the frame loop runs: a test page must call
-`handle.start()`. The report on the page carries `look` when
-it is on: read it before you trust a picture.
+`mount(..., { look: 'sharp' })` and `{ look: 'plain' }` override the address. The parts step down only while the
+frame loop runs: a test page must call `handle.start()`. The report on the page carries `look` when it is on: read it
+before you trust a picture.
 
-The longer shaders take 1 to 3 seconds to build on a first visit. So the watch is shown plain first, they are built one
-at a time on stand-ins for the materials with frames drawn between them, and the look then comes in over half a second; `handle.look` is empty
-until then. With a held clock (`time`, as for pictures) the look is there from the first frame.
+The longer shaders take seconds to build on a first visit. So the watch is shown plain first, and they are built one at a
+time on stand-ins for the materials, with frames drawn between them. The look then comes in over half a second, some 2 to
+8 seconds after the watch on a first visit; `handle.look` is empty until then, and `onLook` is called. With a held clock
+(`time`, as for pictures) the look is there from the first frame.
 
 ## What a watch must keep to
 
