@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SITE = path.join(TOOLS, '..', 'site');
 
-// Every Configure family (plus both Datejust sizes and Tudor Royal sizes with day-date / mother-of-pearl) and every
+// Every Configure family (plus every Datejust size and Tudor Royal sizes with day-date / mother-of-pearl) and every
 // standalone watch with about.options.
 const DEFAULT_WATCHES = [
   'datejust-41-126300',
