@@ -225,7 +225,7 @@ export default (size) => ({
     // dark in the wedge between the two halves under the wrist, or one would see along it from the side
     const z = S.at(S.far[S.far.length - 1] / 2).p[1], e = max(0.012, o.open - 0.02), wedge = densify([[-e, z + o.padT - 0.4], [0, z + 0.2], [e, z + o.padT - 0.4]], 99, 0.05, 1.5);
     bar(all, (g) => g, wedge, 0.3 - W, W - 0.3, cut, cut, { top: 'dark', under: 'dark', wall: 'dark', nTop: 1 });
-    const walls = lifted(F.polishedAO.clone(), 0.09, 0.045);      // two walls a hair apart are dark, but not black: 32 to 48 of 255 between the maker's pads [R] WSTA0106-1
+    const walls = lifted(F.polishedAO.clone(), 0.09, 0.045); walls.envMap = null;      // two walls a hair apart are dark, but not black: 32 to 48 of 255 between the maker's pads [R] WSTA0106-1
     group.add(...all.meshes({ polished: F.polishedAO, walls, brushed: F.brushedAO, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'links'));
     return { group, dispose() { walls.dispose(); } };
   },

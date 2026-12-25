@@ -187,7 +187,7 @@ export function buildInside(D, s, under = () => 0.25) {
 
 /** The frame's metal: fine soft grain. */
 export function grainOf(M, F, k = 0.6) {
-  const m = lifted(F.soft.clone(), 0.2, 0.18); m.roughness = 0.5; m.normalMap = grainMap(); m.normalMap.anisotropy = M.maxAniso || 1; m.normalScale = new THREE.Vector2(k, k);
+  const m = lifted(F.soft.clone(), 0.2, 0.18); m.envMap = F.brushed.envMap; m.roughness = 0.5; m.normalMap = grainMap(); m.normalMap.anisotropy = M.maxAniso || 1; m.normalScale = new THREE.Vector2(k, k);
   return m;
 }
 

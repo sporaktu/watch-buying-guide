@@ -40,8 +40,8 @@ const UNITS = {
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
 export const tank = (size, models) => inVersions({
   size, models, fixed: [], units: UNITS,
-  dress({ M }) {
-    const { sets, dispose } = makeFinishes(M);
+  dress({ M, renderer }) {
+    const { sets, dispose } = makeFinishes(M, renderer, models[0].line);
     return { metal: (m) => sets[m.metal], face: (m) => faceOf(m.dial), keep: Object.values(sets), dispose };
   },
 });

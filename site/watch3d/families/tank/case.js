@@ -283,7 +283,7 @@ export default (size) => ({
     buildBar(D, brushed, 1); buildBar(D, brushed, -1);
     buildFrame(D, grained);
     buildInside(D, dark);
-    const grain = lifted(F.soft.clone(), 0.2, 0.18);
+    const grain = lifted(F.soft.clone(), 0.2, 0.18); grain.envMap = F.brushed.envMap;
     grain.roughness = 0.5; grain.normalMap = grainMap(); grain.normalMap.anisotropy = M.maxAniso || 1; grain.normalScale = new THREE.Vector2(1, 1).multiplyScalar(D.flank === 'round' ? 0.15 : 0.6);   // [R] WGTA0010-4: the hand-wound one's ledge is plain
     const shadow = lowShadow(D.dialTop + SHADE);
     for (const [name, s, m] of [['brancards', bright, F.polished], ['brushed bars', brushed, F.brushed], ['frame', grained, grain], ['case inside', dark, F.dark], ['screw slots', floor, F.engraved]]) {

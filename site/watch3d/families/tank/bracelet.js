@@ -227,7 +227,7 @@ export default (size) => ({
     for (const s of [1, -1]) pinHole(middle, placed(B.middle), K, s, W, 0, K.holeV);
     // the 6 o'clock half is this one turned round the axis of the dial
     const all = new Bins(); for (const src of [half, middle]) for (const [bin, list] of Object.entries(src.bins)) for (const g of list) { all.add(bin, g); if (src === half) { const t = g.clone(); t.rotateZ(PI); all.add(bin, t); } }
-    const walls = lifted(F.polishedAO.clone(), 0.09, 0.045);      // two walls a hair apart are dark, but not black: 32 to 48 of 255 between the maker's pads [R] WSTA0106-1
+    const walls = lifted(F.polishedAO.clone(), 0.09, 0.045); walls.envMap = null;      // two walls a hair apart are dark, but not black: 32 to 48 of 255 between the maker's pads [R] WSTA0106-1
     group.add(...all.meshes({ polished: F.polishedAO, walls, brushed: F.brushedAO, shaded: F.brushedAO, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'links'));
     return { group, dispose() { walls.dispose(); } };
   },
