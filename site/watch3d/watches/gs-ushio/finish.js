@@ -14,8 +14,8 @@ import { makeTitanium } from '../../kit/materials.js';
 import { BrushedMaterial } from '../../kit/brushed.js';
 
 export const COL = {
-  mirror: 0xb9b5ae,       // polished titanium
-  satin: 0xaeaaa3,        // hairline brushing: (217,216,208) in bright light, (170,168,160) in shade, on Monochrome's side-on picture
+  mirror: 0xc0bcb5,       // polished titanium
+  satin: 0xbcb8b1,        // hairline brushing: (217,216,208) in bright light, (170,168,160) in shade, on Monochrome's side-on picture
   blast: 0x8f8b85,        // matt grounds of engravings
   rhodium: 0xd3d4d4,      // frames of the hands and markers, applied GS
   hand: 0xc3c4c3,         // the hands' brushed tops
