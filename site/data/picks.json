@@ -3149,6 +3149,55 @@
    "watch3d": "gs-lake-suwa"
   },
   {
+   "key": "grand-seiko-ushio-300-diver",
+   "img": "grand-seiko-ushio-300-diver",
+   "brand": "Grand Seiko",
+   "brandKey": "Grand Seiko",
+   "origin": "Japan",
+   "model": "Ushio 300 Diver, Spring Drive U.F.A., blue dial (SLGB023)",
+   "price": "$12,400",
+   "priceNote": " on titanium bracelet",
+   "chips": [
+    "Dive watch",
+    "40.8mm titanium",
+    "±20 sec/year"
+   ],
+   "why": "Ushio means tide, and the dial looks like the sea at dusk, bright in the middle and nearly black at the edge. The seconds hand glides across it without a tick. At 40.8mm it's the smallest dive watch Grand Seiko makes.",
+   "reserveH": 72,
+   "buy": [
+    {
+     "name": "Grand Seiko website",
+     "note": "$12,400",
+     "url": "https://www.grand-seiko.com/us-en/collections/slgb023g"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Bezel had one unworn at $12,295 in December 2026, about list.",
+   "used": "Bezel had one used at $12,145 in December 2026. That's an ask, not a sale.",
+   "site": {
+    "name": "grand-seiko.com",
+    "url": "https://www.grand-seiko.com/us-en/collections/slgb023g"
+   },
+   "tags": [
+    "long",
+    "accurate",
+    "easy"
+   ],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Grand Seiko 9RB1",
+    "movementNote": "Spring Drive, self-winding, rated to ±20 seconds a year, 72-hour power reserve",
+    "case": "40.8mm titanium, 12.9mm thick, 48.5mm lug-to-lug",
+    "water": "300m",
+    "crystal": "Sapphire, solid case back",
+    "lug": "21mm",
+    "band": "Titanium three-link",
+    "adjust": "Yes: 6mm in three steps, no tools, plus an 18mm diver's extension"
+   },
+   "watch3d": "gs-ushio",
+   "watch3dRef": "SLGB023"
+  },
+  {
    "key": "oris-propilot-x-kermit",
    "img": "oris-propilot-x-kermit",
    "brand": "Oris",
@@ -4414,6 +4463,101 @@
    "watch3d": "alpine-eagle-41"
   },
   {
+   "key": "cartier-santos-large",
+   "img": "cartier-santos-large",
+   "brand": "Cartier",
+   "brandKey": "Cartier",
+   "origin": "France/Switzerland",
+   "model": "Santos de Cartier large, steel (WSSA0018)",
+   "price": "$9,200",
+   "priceNote": " on steel bracelet, with a second strap in calfskin",
+   "chips": [
+    "Automatic",
+    "39.8mm square",
+    "Tool-free strap swap"
+   ],
+   "why": "It's square and covered in screws, yet nothing about it feels hard. The case curves with your wrist and the bracelet carries on the line, so it wears lower than its size suggests. The blue stone in the crown is a nice bit of jewelry on a sports watch.",
+   "reserveH": 42,
+   "buy": [
+    {
+     "name": "Cartier website",
+     "note": "$9,200 list price (December 2026)",
+     "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "cartier.com",
+    "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html"
+   },
+   "tags": [
+    "light",
+    "fold"
+   ],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Cartier 1847 MC",
+    "movementNote": "Automatic, about 42-hour power reserve",
+    "case": "39.8mm steel, 9.4mm thick, 47.5mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, solid case back",
+    "band": "Steel with screwed links, 21mm tapering to 16mm",
+    "adjust": "No fine steps: links come off by hand with a push button (SmartLink)",
+    "strap": "Folding clasp in steel: tan calfskin, included"
+   },
+   "watch3d": "cartier-santos",
+   "watch3dRef": "WSSA0018"
+  },
+  {
+   "key": "cartier-santos-dumont-large",
+   "img": "cartier-santos-dumont-large",
+   "brand": "Cartier",
+   "brandKey": "Cartier",
+   "origin": "France/Switzerland",
+   "model": "Santos-Dumont large, steel (WSSA0085)",
+   "price": "$5,250",
+   "priceNote": " on blue alligator strap",
+   "chips": [
+    "Dress watch",
+    "31.4mm wide",
+    "Quartz"
+   ],
+   "why": "This is the Santos dressed for dinner. It's thin and flat with two blue hands, a beaded crown and no date to break up the dial. It slips under a cuff and you forget it's there.",
+   "buy": [
+    {
+     "name": "Cartier website",
+     "note": "$5,250 list price (December 2026)",
+     "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0085.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "cartier.com",
+    "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0085.html"
+   },
+   "tags": [
+    "light"
+   ],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Cartier quartz",
+    "movementNote": "Quartz, hours and minutes only",
+    "battery": "About 6 years",
+    "case": "31.4mm steel, 7.3mm thick, 43.5mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Sapphire, solid case back",
+    "band": "Blue alligator",
+    "adjust": "No: ordinary strap, sized by its holes",
+    "strap": "Pin buckle: blue alligator"
+   },
+   "watch3d": "cartier-santos-dumont",
+   "watch3dRef": "WSSA0085"
+  },
+  {
    "key": "universal-geneve-polerouter-date",
    "img": "universal-geneve-polerouter-date",
    "brand": "Universal Genève",
@@ -4736,6 +4880,99 @@
    },
    "watch3d": "jlc-reverso-small",
    "watch3dRef": "Q2608442"
+  },
+  {
+   "key": "omega-constellation-28-pearl",
+   "img": "omega-constellation-28-pearl",
+   "brand": "Omega",
+   "brandKey": "Omega",
+   "origin": "Switzerland",
+   "model": "Constellation 28mm Quartz, mother-of-pearl dial (131.10.28.60.05.001)",
+   "price": "$3,900",
+   "priceNote": " on steel bracelet",
+   "chips": ["Integrated bracelet","28mm","Mother-of-pearl dial"],
+   "why": "Polished claws grip the bezel at 3 and 9, and the Roman numerals are cut into the steel. The mother-of-pearl dial changes as it catches the light, and the slim links wrap a small wrist like jewelry.",
+   "buy": [
+    {
+     "name": "Omega website",
+     "note": "$3,900",
+     "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286005001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "About $3,430 at Prestige Time, with the shop's warranty instead of Omega's five years.",
+   "used": "I don't have a reliable used price for this dial. One silver 28mm was listed at $3,295.",
+   "site": {
+    "name": "omegawatches.com",
+    "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286005001"
+   },
+   "tags": ["light"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Omega Calibre 4061",
+    "movementNote": "Quartz, 5-year warranty",
+    "battery": "364 cell, about 4 years",
+    "case": "28mm steel, 8.5mm thick, 30.5mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Domed sapphire, solid case back",
+    "lug": "Integrated bracelet",
+    "band": "Steel, integrated, brushed with polished bars",
+    "adjust": "Slight: butterfly clasp with Omega's comfort setting. Omega gives no figure"
+   },
+   "watch3d": "constellation-28",
+   "watch3dRef": "131.10.28.60.05.001"
+  },
+  {
+   "key": "chopard-happy-sport-33",
+   "img": "chopard-happy-sport-33",
+   "brand": "Chopard",
+   "brandKey": "Chopard",
+   "origin": "Switzerland",
+   "model": "Happy Sport 33, silver guilloché dial (278608-3002)",
+   "price": "$11,300",
+   "priceNote": " on steel bracelet",
+   "chips": [
+    "Loose diamonds",
+    "33mm",
+    "In-house automatic"
+   ],
+   "why": "Five diamonds slide and spin over the dial between two sapphire crystals every time you move your wrist. Under them is a proper watch, with a 33mm steel case and an automatic movement you can see through the back.",
+   "reserveH": 42,
+   "tags": [
+    "light"
+   ],
+   "buy": [
+    {
+     "name": "Chopard website",
+     "url": "https://www.chopard.com/en-us/watch/278608-3002.html",
+     "note": "$11,300 in December 2026"
+    },
+    {
+     "name": "Prestige Time",
+     "url": "https://www.prestigetime.com/Chopard-Happy-Sport-Automatic-33mm-278608-3002.html",
+     "note": "grey-market listing, December 2026"
+    }
+   ],
+   "greyOk": true,
+   "grey": "One grey seller, Prestige Time, was asking $9,265 in December 2026. You'd get the seller's warranty rather than Chopard's.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "chopard.com",
+    "url": "https://www.chopard.com/en-us/watch/278608-3002.html"
+   },
+   "tier": "step-up",
+   "specs": {
+    "movement": "Chopard 09.01-C",
+    "movementNote": "Automatic, 42-hour power reserve, 25,200 beats an hour",
+    "case": "33mm steel, 10.84mm thick, about 38.5mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Two sapphires with the stones between them, sapphire display back",
+    "lug": "None listed",
+    "band": "Steel, three polished rows",
+    "adjust": "None listed for the folding clasp",
+    "strap": "None listed"
+   },
+   "watch3d": "happy-sport-33"
   }
  ],
  "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models carry the latest price I have for each. Some of those are from earlier in 2026, and the Oyster Perpetual 41's and Sinn 104's are from 2025. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
@@ -4801,7 +5038,7 @@
   "baume-mercier": "The movement is what your $4,300 is paying for. It was built for the brand, runs five days and resists magnets, and the warranty stretches to eight years when you register the watch.",
   "farer": "There's very little risk in buying one. Farer gives you 30 days to send it back and guarantees the movement for five years, and that movement is a top-grade Swiss one with about 68 hours of reserve.",
   "halios": "The best value here, if you can catch one. A one-person maker is giving you titanium, double-domed sapphire, 200m of water resistance and a 65-hour Swiss movement. Batches come and go fast, and every color was sold out at last check, so only go for it when one is open.",
-  "trafford-crossroads-s-40-fern": "It's the only square watch in the list, and you'll be winding its Swiss Sellita movement every day or two. Fern was a first-season color and has sold out. The permanent Core version in blue or red is the same watch, on pre-order.",
+  "trafford-crossroads-s-40-fern": "You'll be winding its Swiss Sellita movement every day or two. Fern was a first-season color and has sold out. The permanent Core version in blue or red is the same watch, on pre-order.",
   "mido-ocean-star-39-champagne": "At 10.5mm thick, it's the slimmest real dive watch here, and it still has a screw-down crown, 200m of water resistance and a 72-hour reserve. The bezel insert is aluminum, and the diver's extension is the only adjustment in the clasp.",
   "hamilton-khaki-field-expedition-white": "Hamilton supplied field watches to the US military, and this one sticks to that easy-to-read style. For about $1,200 you get a tough everyday watch with a Swiss movement that goes 80 hours on a full wind.",
   "certina": "Spec for spec, no other dive watch here gives you as much for the money. It's rated to 300m and certified to the ISO dive-watch standard. The 80-hour movement is one of the longest-running at this price, and its hairspring shrugs off magnets.",
@@ -4850,6 +5087,7 @@
   "glashutte-original-seaq-39-5-blue": "This is the diver for someone who wants German finishing on view through the back. It costs $500 more than the Omega Seamaster 007 Edition, rates to 200m instead of 300m, and runs 40 hours to the Omega's 55. You're paying for the dial and the movement.",
   "omega-seamaster-diver-300m-007": "Get this one if the usual glossy blue diver leaves you cold and you like matte brown and titanium. It's $3,900 more than the Aqua Terra 41, and it has no date. I think the clean dial is better for it.",
   "grand-seiko-slga021-lake-suwa": "Choose it over the Snowflake if you want a darker dial, a steel case and five days of reserve. It's $2,900 more. Grand Seiko's live pages for it are gone, so it may be out of production, and you might have to hunt for one.",
+  "grand-seiko-ushio-300-diver": "Pick it over the Snowflake if you'll swim with it. You pay $5,500 more and get 300m, a dive bezel, a clasp that adjusts without tools and a far more accurate movement. There's no date. The green one (SLGB025) costs the same.",
   "oris-propilot-x-kermit": "You get Oris's five-day Calibre 400 in titanium with a joke that only comes out once a month. It costs $1,200 more than the Aquis Calibre 400, which is the more sensible buy. The catch is the clasp, which can't be fine-tuned, so size it carefully.",
   "formex-aria-ardesia-grey": "This is Formex going upmarket, at about four times the price of the Essence. What you get is a very thin case, a tungsten micro-rotor and a silicon hairspring. You give up water resistance, and for now you may have to wait or find a dealer with a first-batch piece.",
   "horage-supersede-date": "It's the Horage to buy if you travel, because the hour hand jumps on its own while the minutes keep running. It lists at CHF 2,300 more than the DecaFlux, which has the longer reserve. Check the promotion before you decide, since I didn't see an end date.",
@@ -4871,6 +5109,7 @@
   "timex-marlin-hand-wound-34": "Buy it for the ritual of winding a watch every morning without spending much. Seiko's 5 Sports costs more at $350, but it winds itself and takes a swim, which this one shouldn't. Expect the acrylic crystal to pick up scratches.",
   "timex-q-marbella-blue": "For $219 the integrated-bracelet look is hard to argue with. Tissot's PRX quartz costs $450 and adds sapphire, 100m and a date. Here it's mineral glass and 50m, so keep your expectations in line with the price.",
   "timex-q-marbella-34-gold": "Go gold if you want a dressier Marbella, and know that this finish comes at 34mm. It's $10 more than the bigger steel and blue one. It's gold-tone steel rather than solid gold, so don't expect the color to take abuse forever.",
+  "omega-constellation-28-pearl": "Get it if you want a small dress watch you never have to wind. The black, silver and peacock blue dials are $400 less and come fully polished. A 29mm automatic with a date and a glass back exists too, but it starts at $8,500. Nothing on it glows, there's no seconds hand, and 30m of water resistance is for rain and washing up, not swimming.",
   "tissot-prx-40-quartz-blue": "This is my pick if you want sapphire and 100m in an integrated-bracelet watch without paying for an automatic. It's roughly twice the price of Timex's Marbella. There's no micro-adjust, so get the links sized carefully.",
   "brew-metric-retro-black": "Get it if you want a proper chronograph to play with and don't want to pay for a mechanical one. Studio Underd0g's hand-wound chronograph is $850, nearly twice as much. The limits here are 50m of water resistance and a counter that runs to an hour.",
   "citizen-tsuyosa-turquoise": "Sapphire and a slick three-row bracelet for under $500 is the appeal against Seiko's $350 5 Sports and its Hardlex. Water resistance stops at 50m, though. The power reserve is short too, so expect to reset it after a weekend off.",
@@ -4882,14 +5121,23 @@
   "audemars-piguet-royal-oak-jumbo-gold": "This is the same watch as the steel Jumbo in shape, movement and bracelet, for $56,300 more at list. You're paying for the gold and that smoked dial. If you love the design but want to wear it without thinking about it, the steel one is the easier call.",
   "vacheron-constantin-overseas-4520v": "Of the big integrated-bracelet watches here, this is the one that gives you the most for daily use. It's rated to 150m against the Royal Oak's 50m and lists for $10,900 less than the steel Jumbo. It's thicker and wider, and asking prices above list mean a boutique is where the value is.",
   "chopard-alpine-eagle-41": "Here's the integrated sports watch for someone who doesn't want the obvious one. It lists for less than half the Royal Oak Jumbo, adds a COSC certificate and 100m of water resistance, and grey asking prices run well under retail. That discount cuts both ways if you sell.",
+  "cartier-santos-large": "Buy it for the bracelet as much as the looks. You can take links out and swap to the calf strap without a tool. On paper a Rolex or an Omega for the same money keeps better time and runs longer. The 35.1mm medium costs $800 less and drops the date.",
+  "cartier-santos-dumont-large": "It's the cheapest way into a Santos, and quartz suits a watch you'll wear now and then because it's always right when you pick it up. If you'd rather wind it, the hand-wound version with black lacquer is $8,550. Keep it away from water, since 30m only covers splashes.",
   "universal-geneve-polerouter-date": "You buy this for the dial and the small rotor, which leaves most of the movement in view. It costs more than the Alpine Eagle and I couldn't find market prices, so I can't tell you what it'd fetch later. The steel bracelet comes only with this blue dial. The black one is on alligator.",
   "jlc-master-control-chronograph-calendar": "You get a column-wheel chronograph, day, date, month and moon phase in one 40mm case. It's under a quarter of the Patek 5172G, though you give up hand-winding and get a busier dial. Used asks sit thousands below list, so look there first.",
   "jlc-master-control-chronometre-date": "I'd pick this over bigger integrated watches if your wrist is small or you wear long sleeves. It lists for $2,800 less than the Alpine Eagle and runs ten hours longer. There's no lume at all and only 50m of water resistance, so it's a smart daily watch rather than a tough one.",
   "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail.",
   "jaeger-lecoultre-reverso-classic-small": "I'd pick this for a small wrist, or if round dress watches leave you cold. You can have the blank side engraved, or just flip it over when your hands are busy. The quartz version is $1,200 less and never needs winding, and the steel bracelet adds $950. The catches are a strap width of 15mm, 30m of water resistance and no seconds hand.",
-  "bulgari-serpenti-tubogas-steel-black": "I'd pick this one for the bracelet. Bulgari winds two long strips of steel into one flexible coil, with no links to take out, so try both lengths on before you buy. It tells hours and minutes and nothing else, and at 30m it isn't one for the pool."
+  "bulgari-serpenti-tubogas-steel-black": "I'd pick this one for the bracelet. Bulgari winds two long strips of steel into one flexible coil, with no links to take out, so try both lengths on before you buy. It tells hours and minutes and nothing else, and at 30m it isn't one for the pool.",
+  "chopard-happy-sport-33": "Buy it for the diamonds, because nothing else here has them loose. It's small, it's rated to only 30m, and on the bracelet it costs $1,810 more than the same watch on a blue alligator strap. Stay with plain steel unless you really want the gold: the two-tone one on a bracelet is $18,700."
  },
  "how": {
+  "cartier-santos-large": [
+   [
+    "date",
+    "The date sits at 6 o'clock."
+   ]
+  ],
   "jack-mason-frontier-gmt-alpine": [
    [
     "gmt",
@@ -5109,6 +5357,16 @@
   "grand-seiko-slga021-lake-suwa": [
    ["reserve","The indicator is on the movement side, so take the watch off to check how much is left."],
    ["date","The date is at 3 o'clock."]
+  ],
+  "grand-seiko-ushio-300-diver": [
+   [
+    "dive",
+    "The bezel turns one way in 120 clicks. Set the triangle to the minute hand before you go in."
+   ],
+   [
+    "reserve",
+    "The gauge sits between 7 and 9 o'clock. Full is three days."
+   ]
   ],
   "oris-propilot-x-kermit": [
    ["date","The date is at 6 o'clock. On the 1st of the month Kermit appears there instead of a number."]

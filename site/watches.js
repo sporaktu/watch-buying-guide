@@ -32,6 +32,10 @@ window.WBMFamilies = [
     { watch: 'datejust-36-126233', name: '36 mm' },
     { watch: 'lady-datejust-28-279174', name: '28 mm' },
   ] },
+  { id: 'santos-de-cartier', name: 'Cartier Santos', sizes: [
+    { watch: 'cartier-santos', name: '39.8 mm' },
+    { watch: 'cartier-santos-medium', name: '35.1 mm' },
+  ] },
   { id: 'tudor-royal', name: 'Tudor Royal', sizes: [
     { watch: 'tudor-royal-gold', name: '40 mm' },
     { watch: 'tudor-royal-36', name: '36 mm' },
@@ -53,6 +57,11 @@ window.WBMFamilies = [
   { id: 'ranger', name: 'Tudor Ranger', sizes: [
     { watch: 'ranger-79950', name: '39 mm' },
     { watch: 'ranger-36-79930', name: '36 mm' },
+  ] },
+  { id: 'constellation', name: 'Omega Constellation', sizes: [
+    { watch: 'constellation-28', name: '28 mm' },
+    { watch: 'constellation-29', name: '29 mm' },
+    { watch: 'constellation-25', name: '25 mm' },
   ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
@@ -86,6 +95,9 @@ window.WBMWatches = [
   { face: 'Black and burgundy GMT, gilt', id: 'black-bay-58-gmt', name: 'Tudor Black Bay 58 GMT', builtBy: 'Claude Opus 5.6' },
   { face: 'White lacquer, lumed batons', id: 'datejust-41-126300', name: 'Rolex Datejust 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Polar white, orange 24-hour hand', id: 'explorer-ii-226570', name: 'Rolex Explorer II', builtBy: 'Claude Opus 5.6' },
+  { face: 'Square Roman, screwed bezel', id: 'cartier-santos', name: 'Cartier Santos 39.8 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Square Roman, two hands', id: 'cartier-santos-dumont', name: 'Cartier Santos-Dumont', builtBy: 'Claude Opus 5.6' },
+  { face: 'Square Roman, no date', id: 'cartier-santos-medium', name: 'Cartier Santos 35.1 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Champagne sunray day and date', id: 'tudor-royal-gold', name: 'Tudor Royal 40 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, gold Roman numerals', id: 'tudor-royal-36', name: 'Tudor Royal 36 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, gold batons, no date', id: 'tudor-royal-30', name: 'Tudor Royal 30 mm', builtBy: 'Claude Opus 5.6' },
@@ -139,6 +151,11 @@ window.WBMWatches = [
   { face: 'Pink sunray, lumed batons, 28 mm', id: 'lady-datejust-28-279174', name: 'Rolex Lady-Datejust 28', builtBy: 'Claude Opus 5.6' },
   { face: 'Rectangular dial, railway track', id: 'jlc-reverso-small', name: 'Jaeger-LeCoultre Reverso Classic Small', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver drop, fine rays', id: 'serpenti-tubogas', name: 'Bulgari Serpenti Tubogas', builtBy: 'Claude Opus 5.6' },
+  { face: 'Sea-textured blue diver, arrow minute hand', id: 'gs-ushio', name: 'Grand Seiko Ushio 300 Diver', builtBy: 'Claude Opus 5.6' },
+  { face: 'Mother-of-pearl, claws and a star', id: 'constellation-28', name: 'Omega Constellation 28', builtBy: 'Claude Opus 5.6' },
+  { face: 'Frosted silver, gold claws, a star and a round date', id: 'constellation-29', name: 'Omega Constellation 29', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver sunray, rose gold batons and a star', id: 'constellation-25', name: 'Omega Constellation 25', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver guilloché center, loose diamonds', id: 'happy-sport-33', name: 'Chopard Happy Sport 33', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
