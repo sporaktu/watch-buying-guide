@@ -99,7 +99,7 @@ Turned over is a second seating, on the crystal, and not the first one seen from
 
 **The limit** is 0.29 mm through the skin as drawn, as on the wrist, and 2 mm for how far the skin gives.
 `node tools/held-depth.mjs` measures it for any watch, at both stops and on both arms; run it for a new watch as you run
-`wrist-depth.mjs`, and for each strap or bracelet it can be given (`<watch>=<strap or version>`). On 23 December 2026 all 75
+`wrist-depth.mjs`, and for each strap or bracelet it can be given (`<watch>=<strap or version>`). On 24 December 2026 all 77
 watches passed on the band they open with, and so did 12 straps and 23 versions with another band or bezel. A band is taken for a
 strap when its meshes are named `strap`, however many pieces it is modelled in, so name it for what it is.
 
