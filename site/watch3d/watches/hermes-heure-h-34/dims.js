@@ -5,6 +5,7 @@ import { sizeOf } from '../../families/heure-h/size.js';
 
 export const D = {
   bodyX: 15.25, barY: 15.021, footX1: 17.27, footX0: 9.2, notchX: 11.46, footY: 20.1, footEnd: 1.8, hollowY: 16.2, notchY: 16.4, notchR: 0.5, rimX: 12.05, openX: 11.6, frameX: 7.05, frameY: 7.15, strapW: 22.6, minuteLen: 9.6, hourLen: 6.1, secondsLen: 9.9,
+  crownR: 2.17, crownL: 2.4, crownZ: 2.15,
   backZ: -1.1, dialZ: 2.6, hourZ: 2.95, minuteZ: 3.2, secondsZ: 3.45, pinZ: 3.6, glassUnder: 3.9, topZ: 4.5, glassTop: 4.6,
 };
 
