@@ -14,11 +14,12 @@ import { D } from './dims.js';
 
 export const BRACELET = {
   pitch: 3.75,              // [R] side: pin to pin, half a visible link (links 7.26 to 7.55 apart along a row)
-  segments: 16, head: 9.375,    // [E] rigid pieces a half, and half the clasp: two and a half pitches, so the bricks run on across the seam unbroken
+  segments: 17, head: 9.375,    // [E] rigid pieces a half, and half the clasp: two and a half pitches, so the bricks run on across the seam unbroken
   pin0: [18.9, -2.0],       // [R] side: the screw in the first outer link, just off the lug's tip
   heading0: -35 * DEG,      // [R] side
   peak: 0.24, spread: 0.2, second: 0.25, base: 0.35, maxTurn: 24 * DEG,
   thicknessUp: 1.3, thicknessDown: 1.25,   // [R] side: 2.55, the pins in the middle
+  bowLeast: 0.1, bowMost: 0.42,            // [E] how far a link's middle line is bent over its length: as the band is where it hangs, within these
   endGap: 0.12,             // [R] side, front: between two links of one row
   rowGap: 0.06,             // [R] front: between the rows
   widthLug: 15.05, widthClasp: 12.6, taperLength: 62,    // [R] front: 15.0 in the lugs, 13.8 after 21 mm; the rest [E]

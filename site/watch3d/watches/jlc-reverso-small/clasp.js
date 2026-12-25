@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge } from '../../kit/geo.js';
 import { linkGeo, outline, plan, seat } from './bracelet.js';
-import { BRACELET } from './links.js';
+import { BRACELET, rowsOf } from './links.js';
 
 const P = BRACELET.pitch;
 const BLADE = { half: 10.6, wide: 7.6, thick: 0.75, arch: 95 }, LEAF = { from: 1.2, wide: 6.6, thick: 0.55 }, AIR = 0.05;       // [E]
@@ -24,8 +24,8 @@ export async function buildClasp({ F, B, look }) {
   const group = new THREE.Group(), { L, o } = B, N = o.segments, { ends, row, edgeOf } = plan(B), dress = look.calibre === 'quartz' ? 'quartz' : 'manual', geos = [], z0 = L.pins[N][1], under = z0 + o.thicknessDown;
   group.name = 'clasp';
   const mesh = (name, list, m) => { const e = new THREE.Mesh(merge(list), m); e.name = name; e.castShadow = e.receiveShadow = true; group.add(e); };
-  // the bricks run on: three rows, two rows, and in the middle three rows that lie across the seam
-  for (const half of [1, -1]) for (const [k, rows] of [[0, [0, 2, 4]], [1, [1, 3]], ...(half > 0 ? [[2, [0, 2, 4]]] : [])]) for (const r of rows)
+  // the bricks run on; the last piece lies across the seam
+  for (const half of [1, -1]) for (const k of half > 0 ? [0, 1, 2] : [0, 1]) for (const r of rowsOf(N + k))
     geos.push(...linkGeo({ profile: outline(...ends, 0.06), side: row(r, (N + k) * P), dress, edge: edgeOf(r), at: seat([L.pins[N][0] - k * P, z0], Math.PI, half) }));
   mesh('clasp cover', geos, F.brightAO);
   const arch = (lift) => (y) => under + lift + (y * y) / (2 * BLADE.arch), leaf = arch(AIR), base = arch(AIR + LEAF.thick + AIR);

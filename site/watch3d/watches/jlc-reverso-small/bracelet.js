@@ -108,7 +108,7 @@ export function buildBracelet({ M, F = null, look = null, report = null }) {
   group.name = 'bracelet';
   const bright = (F && F.brightAO) || M.polished, plain = (F && F.bright) || M.polished, dark = (F && F.dark) || M.dark || M.gasket;
   // every link is bent as the band is where it hangs, so the tops run in one line
-  const bowOf = (k) => { const half = P - GAP / 2, t = Math.abs(((L.turns[k - 1] ?? L.turns[0]) + (L.turns[k] ?? L.turns[N - 1])) / 2); return Math.min(0.42, Math.max(0.1, half * half * t / (2 * P))); };
+  const bowOf = (k) => { const half = P - GAP / 2, t = Math.abs(((L.turns[k - 1] ?? L.turns[0]) + (L.turns[k] ?? L.turns[N - 1])) / 2); return Math.min(o.bowMost, Math.max(o.bowLeast, half * half * t / (2 * P))); };
   const shapes = L.heading.slice(0, N).map((_, k) => outline(...ends, bowOf(k)));
   const geos = [];
   // the end link: rows 1, 3 and 5 stop at the lug's tip, rows 2 and 4 reach on over the first pin
