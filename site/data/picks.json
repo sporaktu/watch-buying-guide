@@ -5014,6 +5014,46 @@
     "strap": "Rubber and webbing versions come with a titanium folding clasp"
    },
    "watch3d": "hermes-h08"
+  },
+  {
+   "key": "hermes-cape-cod-31",
+   "img": "hermes-cape-cod-31",
+   "brand": "Hermès",
+   "brandKey": "Hermès",
+   "origin": "France/Switzerland",
+   "model": "Cape Cod 31mm, orange double tour strap (W040243WW00)",
+   "price": "$3,825",
+   "priceNote": " on the double tour strap (Hermès's US price as of April 2026)",
+   "chips": ["Quartz","31mm by 23mm","Double tour strap"],
+   "why": "The case borrows its shape from a link of anchor chain, so you get a square sitting inside a rectangle. The strap goes around your wrist twice, which makes it half watch and half bracelet.",
+   "buy": [
+    {
+     "name": "Hermès website",
+     "note": "$3,825 as of April 2026",
+     "url": "https://www.hermes.com/us/en/product/cape-cod-watch-small-model-31mm-W040243WW00/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "hermes.com",
+    "url": "https://www.hermes.com/us/en/product/cape-cod-watch-small-model-31mm-W040243WW00/"
+   },
+   "tags": ["light","easy"],
+   "tier": "core",
+   "specs": {
+    "movement": "Swiss quartz (Hermès doesn't name it)",
+    "movementNote": "Quartz, hours and minutes only",
+    "battery": "Hermès doesn't list the type",
+    "case": "Steel, 31mm tall by 23mm wide; Hermès doesn't list the thickness",
+    "water": "3 bar (30m)",
+    "crystal": "Sapphire with an anti-glare treatment",
+    "adjust": "No: pin buckle",
+    "strap": "Orange Swift calfskin, long double tour, interchangeable, steel pin buckle"
+   },
+   "watch3d": "cape-cod-31",
+   "watch3dRef": "W040243WW00"
   }
  ],
  "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models carry the latest price I have for each. Some of those are from earlier in 2026, and the Oyster Perpetual 41's and Sinn 104's are from 2025. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",

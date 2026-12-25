@@ -15,6 +15,10 @@ export const SIZES = {
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
   'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
   'brew-metric': { diameter: 36, thickness: 10.75, lugToLug: 41.5 },   // M P P
+  'cape-cod-27': { called: 27, diameter: 21, thickness: 6, lugToLug: 30.6 },   // M P R
+  'cape-cod-31': { called: 31, diameter: 23, thickness: 6.75, lugToLug: 33.1 },   // M R R
+  'cape-cod-37': { called: 37, diameter: 29, lugToLug: 40.7 },   // M R
+  'cape-cod-41': { called: 41, diameter: 33, lugToLug: 46.3, of: { W408196WW00: { thickness: 10.36 }, W408275WW00: { thickness: 10.36 }, W408276WW00: { thickness: 10.36 }, W408277WW00: { thickness: 10.36 } } },   // M R, P
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P
