@@ -20,7 +20,7 @@ export const COL = {
   rhodium: 0xd3d4d4,      // frames of the hands and markers, applied GS
   hand: 0xc3c4c3,         // the hands' brushed tops
   white: 0xe9eae8,        // the paint in the bezel's cuts, the dial's print
-  lume: 0xe9ebe6,         // LumiBrite by day: a white, slightly green
+  lume: 0xdbe3df,         // LumiBrite by day: a white, slightly green; the lamps are warm, so the paint is cooler than it looks
 };
 /** LumiBrite in the dark, sampled off the maker's night picture: (160,237,176), the bezel's pip (172,253,206). */
 export const GLOW = '#a0edb0', GLOW_PIP = '#acfdce';

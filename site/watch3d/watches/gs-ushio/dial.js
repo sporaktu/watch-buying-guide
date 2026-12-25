@@ -139,11 +139,15 @@ function paintSurface() {
   return s.c;
 }
 
-/** Lacquer that keeps its color: what it mirrors is bent over towards `most`, so no tilt turns the dial grey. */
+/** Lacquer that keeps its color: what it mirrors takes most of the paint's hue and is bent over towards `most`, so no tilt
+ *  turns the dial grey, and the warm lamps leave no brown on it. */
 function lacquer(m, most, lamps) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      { vec3 a = reflectedLight.indirectSpecular, b = reflectedLight.directSpecular;
+      { vec3 hue = mix( vec3( 1.0 ), diffuseColor.rgb / max( 1e-3, max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) ), 0.65 );
+        reflectedLight.indirectSpecular = hue * dot( reflectedLight.indirectSpecular, vec3( 0.3333 ) );
+        reflectedLight.directSpecular = hue * dot( reflectedLight.directSpecular, vec3( 0.3333 ) );
+        vec3 a = reflectedLight.indirectSpecular, b = reflectedLight.directSpecular;
         reflectedLight.indirectSpecular *= ${most.toFixed(3)} / ( ${most.toFixed(3)} + max( a.r, max( a.g, a.b ) ) );
         reflectedLight.directSpecular *= ${lamps.toFixed(3)} / ( ${lamps.toFixed(3)} + max( b.r, max( b.g, b.b ) ) ); }`);
   };
@@ -184,6 +188,7 @@ export async function buildDial({ M, F, report, look }) {
   add(marks.lume, pebbled(F.lume, pebble), 'markers, lume');
   add(gaugeHand(), F.rhodium, 'reserve hand');
   const frost = F.again(F.rhodium.clone(), 'rh'); frost.name = 'frosted rhodium'; frost.roughness = 0.3; frost.color.set(0xe9eaea);
+  if (F.room) { frost.envMap = F.room; frost.envMapIntensity = 1.45; }
   const gs = raisedMark(GS, { width: DIAL.gs.w, at: [0, DIAL.gs.y], z0: Z - 0.02, z1: Z + DIAL.gs.up, bevel: 0.035 });
   add(merge(gs.map((l) => l.top)), frost, 'applied GS, tops');
   add(merge(gs.map((l) => l.edge)), F.rhodium, 'applied GS, edges');
