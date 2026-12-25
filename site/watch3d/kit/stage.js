@@ -599,7 +599,7 @@ export async function mount(container, options = {}) {
     const classic = options.light === 'classic';
     const room = look ? Math.max(look.room, roomFor(renderer, quality)) : roomFor(renderer, quality);
     const display = makeDisplay({ renderer, scene, room, graded: !!look });
-    const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key }) : null;
+    const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key, redraw: () => { if (!raf && ready) redraw(); } }) : null;
     if (sharp) undo.push(() => sharp.dispose());
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
@@ -1507,7 +1507,7 @@ export async function mount(container, options = {}) {
     let stepped = 0;   // seconds since the frame before
     function draw() {
       if (worn) { wrist.evening(night.level); wrist.backdrop(); }
-      if (sharp && sharp.before(night.level, !raf)) { renderer.render(scene, camera); sharp.again(night.level); }
+      if (sharp && sharp.before(night.level, !raf)) { renderer.render(scene, camera); sharp.again(); }
       renderer.render(scene, camera);
       drawn.triangles = renderer.info.render.triangles; drawn.calls = renderer.info.render.calls;
       if (sharp) sharp.after(controls.target, stepped, !raf, worn);

@@ -11,6 +11,9 @@
 // colour of the metal is counted, so gold reflects as gold and a brushed face blurs what it shows. That is done by adding to
 // three.js's shader text, never by changing a line of it (but one, in the shadows), as many watches look lines up in it. All of it
 // waits on uniforms that are 0 until `wear` ties a watch's materials to them.
+//
+// The longer shaders take seconds to build on a first visit. So a watch is first drawn plain, with the text left out
+// (SHARP_LOOK); the longer ones are built beside it while it can be turned, and the look then comes in over half a second.
 
 import * as THREE from '../vendor/three.module.js';
 
@@ -22,7 +25,7 @@ const chunk = THREE.ShaderChunk;
 // ---- What every metal, dial and strap gets ---------------------------------------------------------------------------
 const DEPTH = `float sharpFar( float z ) { return sharpProj[ 3 ][ 2 ] / ( 2.0 * z - 1.0 + sharpProj[ 2 ][ 2 ] ); }   // mm from the eye, along the view`;
 const PARS = `
-#ifdef STANDARD
+#ifdef SHARP_LOOK
 	uniform sampler2D sharpG, sharpZ, sharpP;   // facing and shade; depth; the picture before
 	uniform vec4 sharpOn;                       // how much: shade, reflections; the rays of a satin face
 	uniform vec4 sharpSize;                     // one over the picture's size, its height, the steps of a reflection
@@ -129,7 +132,7 @@ const PARS = `
 #endif
 `;
 const ROOM = `
-#if defined( STANDARD ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+#if defined( SHARP_LOOK ) && defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
 	#define SHARP_HERE
 	float sharpAO = 1.0;
 	vec4 sharpHit = vec4( 0.0 );
@@ -167,13 +170,13 @@ const LAMPS = `
 // A soft lamp: near what casts it a shadow is crisp, further off its edge widens. The map answers only "nearer or not", so how far
 // off the caster is comes from asking again with the spot raised towards the lamp.
 const SOFT_PARS = `
-#ifdef STANDARD
+#ifdef SHARP_LOOK
 	uniform vec4 sharpSoft;   // on; the widest edge in texels; how far up is asked, as depth in the map
 #endif
 `;
 const PCF = /bool frustumTest = inFrustum && shadowCoord\.z <= 1\.0;\s*if \( frustumTest \) \{/;
 const SOFT = `bool frustumTest = inFrustum && shadowCoord.z <= 1.0;
-			#ifdef STANDARD
+			#ifdef SHARP_LOOK
 			if ( frustumTest && sharpSoft.x > 0.0 ) {
 				vec2 texel = vec2( 1.0 ) / shadowMapSize;
 				float phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2, high = 0.0, lit = 0.0;
@@ -283,8 +286,9 @@ const LENS = `uniform sampler2D map, depth; uniform mat4 sharpProj; uniform vec2
 		}
 		gl_FragColor = vec4( sqrt( sum / all ), c.a );
 	}`;
-/** level: the quality level's `look` (kit/quality.js). frozen: the clock is held, for pictures: nothing steps down and nothing eases in. */
-export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) {
+/** level: the quality level's `look` (kit/quality.js). frozen: the clock is held, for pictures: nothing steps down and nothing eases in.
+ *  redraw: draws a frame if none follows by itself. */
+export function makeSharp({ renderer, scene, camera, level, frozen, keyLight, redraw }) {
   const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene(), tri = new THREE.BufferGeometry();
   tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
@@ -304,6 +308,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
   let deep = null, a = null, b = null, picture = null, w = 0, h = 0;
   const size = new THREE.Vector2(), v = new THREE.Vector3(), eye = new THREE.Vector3(), was = { eye: new THREE.Vector3(), view: new THREE.Matrix4() };
   let open = 0;                   // how far the macro lens is in, 0 to 1
+  let warm = false, building = null, come = 0, fullMirror = 0;   // whether any material has the longer shader; the build under way; how far the look has come in
 
   // Made now and not at their first use, which would hold up the first zoom.
   for (const k of [runs.shade && shade, runs.shade && blur, runs.lens && lens]) if (k) { quad.material = k; renderer.compile(quadScene, quadCamera); }
@@ -331,8 +336,66 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
       for (const m of list) if (m.isMeshStandardMaterial && !m.transparent && !ties.has(m)) ties.set(m, null);
     });
     held = false;
+    if (frozen) for (const m of ties.keys()) lengthen(m);
+    warm = [...ties.keys()].some(long);
+    if (!warm) come = frozen ? 1 : 0;
+  }
+  const long = (m) => !!m.defines && 'SHARP_LOOK' in m.defines;
+  function lengthen(m) { if (!long(m)) { m.defines = { ...m.defines, SHARP_LOOK: '' }; m.needsUpdate = true; } }
+  /** Builds the longer shaders one at a time, with frames drawn between them: all at once they would hold the picture for
+   *  seconds. Each is built on a stand-in for its material, which takes it over once it is ready: three.js shares a shader
+   *  between materials that ask for the same text, so the material itself then has nothing to wait for. */
+  function build() {
+    const mine = building = { twin: null, timer: 0 }, wearer = new Map(), jobs = [];
+    for (const [o, dress] of solid) {
+      [].concat(o.material).forEach((m, i) => { if (ties.has(m) && !long(m) && !wearer.has(m)) { wearer.set(m, [o, i]); jobs.push([o, i, m]); } });
+      [].concat(dress).forEach((m, i) => { if (m !== blind && !wearer.has(m)) { wearer.set(m, [o, i]); jobs.push([o, i, null, m]); } });   // and what it wears in the depth picture
+    }
+    const compile = (o, i, m) => {      // m on that part alone, in the light of the whole scene
+      const was = o.material;
+      o.material = Array.isArray(was) ? was.map((x, k) => (k === i ? m : x)) : m;
+      try { renderer.compile({ traverse: (f) => f(o), traverseVisible() {} }, camera, scene); } finally { o.material = was; }
+    };
+    let at = 0, until = 0;
+    const next = (ms) => { mine.timer = setTimeout(() => { try { step(); } catch (err) { failed(err); } }, ms); };
+    function step() {
+      if (building !== mine) return;
+      const [o, i, m, dress] = jobs[at] || [];
+      if (!o) {
+        for (const k of ties.keys()) lengthen(k);      // those on nothing that hides: they build theirs when they are first drawn
+        building = null; warm = true;
+        if (redraw) redraw();
+        return;
+      }
+      if (!until) {
+        until = performance.now() + 20000;
+        if (m) {
+          mine.twin = Object.create(m);
+          Object.defineProperty(mine.twin, '_listeners', { value: {}, writable: true });
+          mine.twin.defines = { ...m.defines, SHARP_LOOK: '' };
+        }
+        compile(o, i, mine.twin || dress);
+      }
+      const p = renderer.properties.get(mine.twin || dress).currentProgram;
+      if (p && !p.isReady() && performance.now() < until) { next(4); return; }
+      if (m) { lengthen(m); compile(o, i, m); mine.twin.dispose(); mine.twin = null; }
+      at++; until = 0;
+      next(12);
+    }
+    step();
+  }
+  // The watch is on screen already: whatever goes wrong here, it stays there, plain.
+  function tryBuild() {
+    try { build(); } catch (err) { failed(err); }
+  }
+  function failed(err) { console.warn('watch3d: the sharper look could not be built; the watch stays plain.', err); cancel(); for (const k of LADDER) runs[k] = false; }
+  function cancel() {
+    if (!building) return;
+    const { twin, timer } = building; building = null; clearTimeout(timer);
+    if (twin) twin.dispose();
   }
   function bare() {
+    cancel();
     for (const [o] of solid) o.layers.disable(LAYER);
     for (const [m, u] of ties) if (u) Object.assign(u, blank());
     solid = []; ties = new Map(); group = null; held = false;
@@ -365,7 +428,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
   }
   function drop() { for (const t of [deep, a, b, picture]) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); } deep = a = b = picture = null; }
 
-  const alive = () => group && (runs.lens || runs.mirror || runs.shade);
+  const alive = () => group && warm && (runs.lens || runs.mirror || runs.shade);
   function paint(material, to) { quad.material = material; renderer.setRenderTarget(to); renderer.render(quadScene, quadCamera); }
 
   /** Before the scene: the depth picture and the shade. dark: how much of night has fallen. alone: no frame follows by itself.
@@ -403,18 +466,19 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
     const jump = !held || eye.distanceTo(was.eye) > 0.25 * eye.length();
     if (jump) was.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     sharpPrev.value.multiplyMatrices(was.view, camera.matrixWorld);
-    const day = 1 - dark, twice = runs.mirror && day > 0 && (jump || alone || frozen);
+    const day = (1 - dark) * (alone ? 1 : come), twice = runs.mirror && day > 0 && (jump || alone || frozen);
     sharpOn.value.set(runs.shade ? day : 0, runs.mirror && !jump ? day : 0, level.rays || 1, 0);
+    fullMirror = day;
     const cam = keyLight.shadow.camera;
     sharpSoft.value.set(runs.mirror && level.soft ? 1 : 0, level.soft * keyLight.shadow.mapSize.x / 4096, 1.2 / (cam.far - cam.near), 0);
     return twice;
   }
   /** Between the two: the first picture is what the second one mirrors. */
-  function again(dark) {
+  function again() {
     keep();
     was.view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     sharpPrev.value.multiplyMatrices(was.view, camera.matrixWorld);
-    sharpOn.value.y = 1 - dark;
+    sharpOn.value.y = fullMirror;
   }
   /** The canvas as it is now, with its smaller copies, which three.js does not make for a picture taken this way. */
   function keep() {
@@ -427,6 +491,8 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
   }
   /** After the scene: its picture is kept for the next frame's reflections, and the macro lens is put over it. */
   function after(target, dt, alone, worn) {
+    if (group && !building && LADDER.some((k) => runs[k]) && [...ties.keys()].some((m) => !long(m))) building = { twin: null, timer: setTimeout(tryBuild, 0) };
+    if (warm) come = Math.min(1, come + dt / 0.5);
     if (!alive() || !camera.isPerspectiveCamera) return;
     const far = eye.distanceTo(target), close = runs.lens && !worn ? THREE.MathUtils.smoothstep(105 - far, 0, 40) : 0;
     const speed = held && dt > 0 ? eye.distanceTo(was.eye) / dt : 0;
@@ -443,10 +509,12 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
 
   return {
     wear, bare, before, again, after,
-    get parts() { return LADDER.filter((k) => runs[k]); },
+    /** The parts drawn now: none until the longer shaders are built. */
+    get parts() { return warm ? LADDER.filter((k) => runs[k]) : []; },
     /** Told each frame's true length, in seconds. Under ten frames a second two parts go at a time. False once there is nothing left to take off: the glare is then next (kit/display.js). */
     pace(dt) {
       if (!LADDER.some((k) => runs[k])) return false;
+      if (!warm || building) { seen = slow = crawl = since = 0; return true; }   // building shaders slows the frames; that passes
       seen++; since += dt; if (dt > 0.028) slow++; if (dt > 0.1) crawl++;
       if (seen < 60 && (since < 2 || seen < 4)) return true;   // four at least: the first after the page was hidden is long
       if (slow > seen * 0.75) {

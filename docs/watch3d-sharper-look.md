@@ -24,6 +24,10 @@ mirror, shade (two at a time under ten frames a second), and only then the glare
 `handle.start()`. The report on the page carries `look` when
 it is on: read it before you trust a picture.
 
+The longer shaders take 1 to 3 seconds to build on a first visit. So the watch is shown plain first, they are built one
+at a time on stand-ins for the materials with frames drawn between them, and the look then comes in over half a second; `handle.look` is empty
+until then. With a held clock (`time`, as for pictures) the look is there from the first frame.
+
 ## What a watch must keep to
 
 - A copy that its shader moves (what a date lens enlarges) must be named `..., magnified`, as now. It gets no shade and
