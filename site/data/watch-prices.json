@@ -112,6 +112,19 @@
    {"for": "the M79470-0004 (opaline dial, steel bracelet)", "match": {"dial": "opaline", "band": "bracelet"}, "grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
   ]
  },
+ "cape-cod-31": {
+  "versions": {
+   "W040243WW00": {"amount": 3825, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20260403130342/https://www.hermes.com/us/en/product/cape-cod-watch-small-model-31mm-W040243WW00/", "date": "2026-04-03"},
+   "W040246WW00": {"amount": 3825, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20261121184057/https://www.hermes.com/us/en/category/timepieces/?filters_param=country%253Dus%2526fh_location%253D--%25252Fcategories%25253C%25257Bwatcheswatchmaking%25257D%252F", "date": "2026-11-21"},
+   "W040233WW00": {"amount": 3675, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20250505233027/https://bck.hermes.com/products?category=WATCHESWOMEN&sort=relevance&pagesize=48&locale=us_en", "date": "2025-05-05"},
+   "W056582WW00": {"amount": 3825, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20261019223127/https://www.hermes.com/us/en/category/timepieces/", "date": "2026-10-19"},
+   "W040245WW00": {"state": "unknown", "note": "No copy of Hermès’s US page that I could read shows a price for this version.", "date": "2026-12-25"},
+   "W040232WW00": {"amount": 3400, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20250325232308/https://www.hermes.com/us/en/category/watches/women/", "date": "2025-03-25"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-25", "note": "No listing was opened for this watch."}, "used": {"state": "unread", "date": "2026-12-25", "note": "No listing was opened for this watch."}}
+  ]
+ },
  "casio-a1000d": {
   "state": "unknown", "note": "Casio doesn’t list this reference in the US, and I found no authorized dealer or press price.", "date": "2026-12-22",
   "market": [
