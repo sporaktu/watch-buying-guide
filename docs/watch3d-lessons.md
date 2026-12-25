@@ -284,9 +284,9 @@ Two rules apply to every part. The figures in them are the margins I worked to, 
 Nothing turns, so the group `hands` works another way. Each segment that comes and goes is a child of `hands` of its own, in its
 place for good, that `tick` switches with `visible` from the date it is given (also when `frozen`).
 
-- It carries `userData.shown = { of, on }`: `of` is the field of the clock it follows (`second`, `minute`, `hour`, `day` or
-  `date`) and `on` a string with a `'1'` at each value of that field at which it is lit, `'0'` elsewhere. A date's string has 32
-  places, the first unused. The flat dial and its still (`flat.js`, `stills/still.js`, `tools/flat-stills.mjs`) read that rule. A
+- It carries `userData.shown = { of, on }`: `of` is the field of the clock it follows (`second`, `minute`, `hour`, `day`,
+  `date`, `month` or `year`) and `on` a string with a `'1'` at each value of that field at which it is lit, `'0'` elsewhere. A date's string has 32
+  places, the first unused; a month's has 12, January first; a year's has 100, by its last two figures. The flat dial and its still (`flat.js`, `stills/still.js`, `tools/flat-stills.mjs`) read that rule. A
   child without one always shows, so ordinary hands are as before.
 - Work out `visible` and `on` from one table, as `casio-a1000d/segments.js` does, and read every value of the clock back from it.
 - Segments that no time of day lights (a stopwatch's, `24H`) go outside the group, or the bake photographs them.
