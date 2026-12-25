@@ -54,9 +54,10 @@ function streaks() {
  *   lamp          the share of the stage's three lamps the face gives back: they lie on brushed metal as one white sheet, and the room is lost
  *   drawn         { room, k, keep }: in the display case, how much of one of our own rooms is drawn, and what is kept of the case's own
  *   lines         { map, k }: the streaks of brushed metal and how far they go up and down
+ *   facets        the crown: what it mirrors from above and from below is graphite, so that its facets stand apart [R]
  * The display case turns every reflection down to an eighth but not the lamps, so the shader knows it by the two together: nightfall turns both down.
  */
-function lifted(m, [studio, box], { gold = null, drawn = null, lamp = 1, lines = null } = {}) {
+function lifted(m, [studio, box], { gold = null, drawn = null, lamp = 1, lines = null, facets = false } = {}) {
   const at = gold && RAMP[gold].map((c) => `vec3( ${c.map((v) => v.toFixed(3)).join(', ')} )`);
   m.onBeforeCompile = (s) => {
     const put = (chunk, code) => { s.fragmentShader = s.fragmentShader.replace(`#include <${chunk}>`, `#include <${chunk}>\n${code}`); };
@@ -77,6 +78,8 @@ function lifted(m, [studio, box], { gold = null, drawn = null, lamp = 1, lines =
         outgoingLight = outgoingLight * ${drawn.keep.toFixed(2)} + diffuseColor.rgb * ${drawn.k.toFixed(2)} * ${drawn.room}( way );
       }
       #endif` : ''}
+      ${facets ? `{ vec3 up = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ); float pitch = abs( degrees( atan( up.y, up.z ) ) );
+        outgoingLight *= 1.0 - 0.76 * smoothstep( 66.0, 74.0, pitch ) * ( 1.0 - smoothstep( 134.0, 142.0, pitch ) ) * ( 1.0 - smoothstep( 0.45, 0.65, abs( up.x ) ) ); }` : ''}
       { float room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity ), is = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
         float least = max( mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, room ) * lit, 1e-5 ), up = pow( pow( is, 4.0 ) + pow( least, 4.0 ), 0.25 );
         vec3 tint = max( diffuseColor.rgb, vec3( 1e-3 ) ), own = tint / dot( tint, vec3( 0.2126, 0.7152, 0.0722 ) );
@@ -88,17 +91,17 @@ function lifted(m, [studio, box], { gold = null, drawn = null, lamp = 1, lines =
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `santos lifted ${studio} ${box} ${gold} ${drawn ? drawn.room + drawn.k + drawn.keep : ''} ${lamp} ${lines ? lines.k : 0}`;
+  m.customProgramCacheKey = () => `santos lifted ${studio} ${box} ${gold} ${drawn ? drawn.room + drawn.k + drawn.keep : ''} ${lamp} ${lines ? lines.k : 0} ${facets}`;
   return m;
 }
 
 export function makeMetals(M, rooms) {
   const own = [], keep = (m) => { own.push(m); return m; }, lines = keep(streaks()); lines.anisotropy = M.maxAniso || 1;
-  const mirror = (color, rough, lift, gold = null) => {
+  const mirror = (color, rough, lift, gold = null, facets = false) => {
     const m = keep(M.polished.clone());
     m.color.set(color); m.roughness = rough; if (rooms) m.envMap = rooms.light;
     m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } };
-    return lifted(m, lift, { gold, lamp: 0.5, drawn: { room: 'santosLight', k: 0.62, keep: 0.7 } });
+    return lifted(m, lift, { gold, facets, lamp: 0.5, drawn: { room: 'santosLight', k: 0.62, keep: 0.7 } });
   };
   const brushed = (color, k, lift, { gold = null, fine = 0.1, lamp = 0.25 } = {}) => {
     const m = keep(M.satin.clone());
@@ -111,18 +114,18 @@ export function makeMetals(M, rooms) {
   const pair = (satin, polished) => ({ satin: satin(), satinAO: satin(), polished: polished(0.05), polishedAO: polished(0.08) });
 
   const steel = { ...pair(() => brushed(0xdcdddd, 1.15, [0.06, 0.07]), (r) => mirror(0xf0f1f1, r, [0.03, 0.06])), slot: cut(0x5a5c5e), engraved: cut(0x4b4d50) };
-  steel.bezel = steel.crown = steel.screw = steel.linkScrew = steel.polished;
+  steel.bezel = steel.screw = steel.linkScrew = steel.polished; steel.crown = mirror(0xf0f1f1, 0.05, [0.03, 0.06], null, true);
   const gold = (id) => {
     const { tone, floor, cut: line } = GOLD[id];
     const s = { ...pair(() => brushed(tone, 1.65, [0.06, 0.07], { gold: id }), (r) => mirror(new THREE.Color(tone).multiplyScalar(1.12), r, [0.03, 0.06], id)), slot: cut(line), engraved: cut(floor) };
-    s.bezel = s.crown = s.screw = s.linkScrew = s.polished;
+    s.bezel = s.screw = s.linkScrew = s.polished; s.crown = mirror(new THREE.Color(tone).multiplyScalar(1.12), 0.05, [0.03, 0.06], id, true);
     return s;
   };
   const yellow = gold('yellow'), rose = gold('rose');
   const black = { ...pair(() => brushed(0x757576, 1, [0.012, 0.02], { lamp: 0.4 }), (r) => mirror(0x57575a, r + 0.05, [0.008, 0.015])), slot: steel.slot, engraved: cut(0x0b0b0c, 0.7) };      // [R] the coated steel is a dark gray that takes the light
   black.bezel = black.satin; black.crown = black.polished; black.screw = black.linkScrew = steel.polished;            // [R] the screws stay bright
   const blast = () => {
-    const m = keep(M.satin.clone()); m.color.set(0x9c9fa2); m.roughness = 0.5; if (rooms) m.envMap = rooms.shade;
+    const m = keep(M.satin.clone()); m.color.set(0x9ea0a1); m.roughness = 0.5; if (rooms) m.envMap = rooms.shade;
     for (const t of ['map', 'roughnessMap', 'bumpMap', 'normalMap']) if (m[t]) m[t] = null;
     m.anisotropy = 0; return lifted(m, [0.05, 0.07], { lamp: 0.4, drawn: SHADE });
   };
