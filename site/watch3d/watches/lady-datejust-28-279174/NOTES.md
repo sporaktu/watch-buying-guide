@@ -78,6 +78,8 @@ says so.
 - 496,146 to 831,750 triangles, 102 to 127 draw calls. Each dial builds and paints in under half a second.
 - The 41 and the 36, five versions each from six sides, are the same as on main to 1 in 255 in all 60 pictures, and so are two Roman dials of
   the 36. Twenty old addresses of the two open the same watch, version and title as before.
+- The eleven other watches that load a file of the Datejust family (Explorer, GMT-Master II, Yacht-Master, Oyster Perpetual, Tudor Black Bay), 31
+  versions from four sides, are the same as on main to 1 in 255 in all 124 pictures.
 - `tools/wrist-depth.mjs` passes on the feminine arm (125, 150, 200 mm) and the masculine one (160, 193, 215 mm), `tools/held-depth.mjs` on
   both, each with an Oyster, a Jubilee and a President. The deepest is the case back, 0.25 mm into the skin.
 - `tools/watch3d-loopcheck.mjs` passes for all three bracelets, `tools/webkit-options-check.mjs` for all three sizes.
