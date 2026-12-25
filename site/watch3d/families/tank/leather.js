@@ -15,17 +15,17 @@ export const LEATHERS = {
   'alligator-black': { kind: 'alligator', hide: 0x19191a, thread: 0x3b3b3d, lining: 0x8d6a4d, sewn: 0xc4b594, stamp: 0x4a3c32 },
   'alligator-gray': { kind: 'alligator', hide: 0x424346, thread: 0x6b6b6a, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x6a4a50 },          // WGTA0343, WGTA0303
   'alligator-brown': { kind: 'alligator', hide: 0x3b2e2b, thread: 0x4b3b35, lining: 0x8b8278, sewn: 0x8d8a80, stamp: 0x55504b },         // WGTA0011
-  'alligator-tan': { kind: 'alligator', hide: 0x883c10, thread: 0xad7a44, lining: 0x988a79, sewn: 0x8d8a7c, stamp: 0x5c5248, crease: 0xc4935a, gloss: 2 },      // WGTA0010, WGTA0342
+  'alligator-tan': { kind: 'alligator', hide: 0x883c10, thread: 0xa88154, lining: 0x988a79, sewn: 0x8d8a7c, stamp: 0x5c5248, crease: 0xc4935a, gloss: 2 },      // WGTA0010, WGTA0342
   'calf-teal': { kind: 'smooth', hide: 0x1b4354, thread: 0x255a70, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },                  // WGTA0062
   'calf-brown': { kind: 'smooth', hide: 0x5e3822, thread: 0x8a5d40, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
   'brushed-burgundy': { kind: 'brushed', bare: 1, hide: 0x86162e, thread: 0x86162e, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },         // WGTA0358, WGTA0061
   'brushed-brown': { kind: 'brushed', bare: 1, hide: 0x55311b, thread: 0x55311b, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
-  'alligator-burgundy': { kind: 'alligator', hide: 0x4d0f20, thread: 0x6e2438, lining: 0x9b907c, sewn: 0xb0a68e, stamp: 0x6a2f3c, crease: 0x2b2126, gloss: 1 },       // WGTA0373
-  'alligator-navy': { kind: 'alligator', hide: 0x1b2536, thread: 0x232f4a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0xa0606c },            // WSTA0083, WGTA0300
+  'alligator-burgundy': { kind: 'alligator', hide: 0x4d0f20, thread: 0x5a1a28, lining: 0x9b907c, sewn: 0xb0a68e, stamp: 0x6a2f3c, crease: 0x2b2126, gloss: 1 },       // WGTA0373
+  'alligator-navy': { kind: 'alligator', hide: 0x1b2536, thread: 0x1c2639, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0xa0606c },            // WSTA0083, WGTA0300
   'alligator-plum': { kind: 'alligator', hide: 0x45141f, thread: 0x541c2a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0x8a5058 },            // WGTA0296
   'alligator-wine': { kind: 'alligator', hide: 0x4e1019, thread: 0x64202a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0xa0606c },            // WGTA0371
   'alligator-navy-shiny': { kind: 'alligator', bare: 1, hide: 0x0c1226, thread: 0x0c1226, lining: 0xbfae90, sewn: 0xbfae90, stamp: 0xc0606e, gloss: 2 },            // WSTA0116, WSTA0117
-  'alligator-rust': { kind: 'alligator', bare: 1, hide: 0x5e2110, thread: 0x5e2110, lining: 0xbfae90, sewn: 0xbfae90, stamp: 0xc0606e, crease: 0xa8552c, gloss: 2 },    // WGTA0340
+  'alligator-rust': { kind: 'alligator', bare: 1, hide: 0x5e2110, thread: 0x5e2110, lining: 0xbfae90, sewn: 0xbfae90, stamp: 0xc0606e, crease: 0x8c4726, gloss: 2 },    // WGTA0340
   'alligator-shiny': { kind: 'alligator', bare: 1, hide: 0x0b0b0c, thread: 0x0b0b0c, lining: 0xb39f86, sewn: 0xb39f86, stamp: 0xb0626e, gloss: 2 },                  // WGTA0352
   'pebbled-black': { kind: 'pebbled', bare: 1, hide: 0x141415, thread: 0x141415, lining: 0xb39f86, sewn: 0xb39f86, stamp: 0xb0626e },                                // WGTA0336
 };
@@ -85,8 +85,8 @@ function drawSmooth() {
 }
 /** The hammered-looking hide [R] WGTA0336-1: soft lumps one to two millimetres wide, longer along the strap than across, with no sharp creases. */
 function drawPebbled() {
-  const r = rng(336), n = 1024, a = noise(r, n, 11, 13), b = noise(r, n, 11, 13), fine = noise(r, n, 200, 200), cloud = noise(r, n, 5, 5), cell = pebbles(r, n, TILE, 13, 19, a, b, 0.9), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
-  for (let i = 0; i < ht.length; i++) { const d = Math.min(1, cell[i] / 0.95); ht[i] = 0.13 * smooth(d) + 0.02 * a[i] + 0.002 * fine[i]; sh[i] = 0.3 * (1 - smooth(d * 1.6)); tone[i] = 0.15 * cloud[i] + 0.08 * fine[i]; }
+  const r = rng(336), n = 1024, a = noise(r, n, 9, 11), b = noise(r, n, 9, 11), mid = noise(r, n, 26, 34), fine = noise(r, n, 200, 200), cloud = noise(r, n, 5, 5), cell = pebbles(r, n, TILE, 17, 11, a, b, 1.1), ht = new Float32Array(n * n), sh = new Float32Array(n * n), tone = new Float32Array(n * n);
+  for (let i = 0; i < ht.length; i++) { const d = Math.min(1, cell[i] / 1.1), dome = Math.sqrt(d * (2 - d)); ht[i] = 0.1 * dome + 0.022 * mid[i] + 0.0015 * fine[i]; sh[i] = 0.22 * (1 - dome) ** 2; tone[i] = 0.15 * cloud[i] + 0.08 * fine[i]; }
   return picture(n, n, n / TILE, n / TILE, ht, sh, tone, true);
 }
 /** Brushed calf [R] WGTA0061-2: fine even ribs along the strap, five or six to the millimetre. */
@@ -147,7 +147,7 @@ export const stampSize = () => [SCRIPT_W * STAMP.high + 2 * STAMP.pad, 1.5 * STA
 /** The materials of one leather: { hide, lining, thread, sewn, hole, dispose }. */
 export async function makeLeather(id, { M }) {
   const L = LEATHERS[id], own = [], keep = (x) => { own.push(x); return x; }, gator = L.kind === 'alligator';
-  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 5], () => (gator ? [drawPores(), drawScales(), drawLining()] : [{ grain: drawGrain, smooth: drawSmooth, brushed: drawBrushed, pebbled: drawPebbled }[L.kind](), drawLining()]));
+  const pics = await kept('cartier-tank', `leather ${L.kind}`, [L.kind, 6], () => (gator ? [drawPores(), drawScales(), drawLining()] : [{ grain: drawGrain, smooth: drawSmooth, brushed: drawBrushed, pebbled: drawPebbled }[L.kind](), drawLining()]));
   const tex = (p, wrap) => { const t = keep(new THREE.DataTexture(p.data, p.width, p.height)); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; return t; };
   const stamp = keep(new THREE.CanvasTexture(drawStamp())); stamp.anisotropy = M.maxAniso;
   /** body sets press (the way the surface leans, in uv), keepLight, and may change diffuseColor. */

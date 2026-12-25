@@ -96,10 +96,12 @@ const SANS = {
   9: [0.63, 'M.07 .23 C.09 .08 .18 0 .31 0 C.51 0 .6 .22 .6 .54 C.6 .83 .51 1 .32 1 C.15 1 .04 .87 .04 .69 C.04 .5 .15 .38 .31 .38 C.46 .38 .57 .48 .59 .62'],
   '#': [0.8, 'M.2 0 L.34 1 M.46 0 L.6 1 M.02 .32 L.7 .32 M.08 .68 L.76 .68'], u: [0.56, 'M.05 .72 L.05 .22 C.05 .06 .13 0 .25 0 C.4 0 .5 .1 .5 .28 M.5 .72 L.5 0'], t: [0.4, 'M.2 .95 L.2 .16 C.2 .03 .26 0 .38 .02 M.03 .72 L.38 .72'], ' ': [0.26, ''],
 };
-/** A line of plain capitals, cap high and width long, its foot at y, centred on x0. weight: the stroke against the cap height. */
+/** A line of plain capitals, cap high and width long, its foot at y, centred on x0. weight: the stroke against the cap height. The letters are drawn
+ *  wider or narrower to fill the line, as Cartier's are, with a tenth of their height between them; the strokes stay as thick. */
 export function sans(x, text, x0, y, cap, width, weight = 0.115) {
-  const g = [...text].map((c) => SANS[c]), sum = g.reduce((s, q) => s + q[0], 0), k = cap * (1 - weight), gap = (width - cap * weight - sum * k) / Math.max(g.length - 1, 1);
+  const g = [...text].map((c) => SANS[c]), sum = g.reduce((s, q) => s + q[0], 0), k = cap * (1 - weight), n = Math.max(g.length - 1, 1), room = width / k - weight / (1 - weight);
+  const wide = Math.min(1.45, Math.max(0.7, (room - 0.1 * n) / sum)), gap = (room - wide * sum) / n;
   x.save(); x.lineWidth = weight / (1 - weight); x.lineJoin = 'round'; x.lineCap = 'butt'; x.translate(x0 - width / 2 + cap * weight / 2, y + cap * weight / 2); x.scale(k, k);
-  for (const [w, d] of g) { x.stroke(new Path2D(d)); x.translate(w + gap / k, 0); }
+  for (const [w, d] of g) { const p = new Path2D(); p.addPath(new Path2D(d), { a: wide, b: 0, c: 0, d: 1, e: 0, f: 0 }); x.stroke(p); x.translate(w * wide + gap, 0); }
   x.restore();
 }

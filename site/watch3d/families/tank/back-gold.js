@@ -39,15 +39,21 @@ export function screws(at, r, height, slots, F) {
 
 function cushion(D) {
   const X = D.backX, Y = D.backY, EDGE = -D.backEdgeZ, TOP = -D.backZ, B = D.backBevel, r = D.backScrewR, cr = D.backR, [sx] = D.backScrews[0], a = Math.min(X - sx, Y - D.backScrews[0][1], r + 0.3);
-  const height = (x, y) => TOP - (TOP - EDGE) * Math.min(1, Math.max(0, Math.abs(x) - X + B, Math.abs(y) - Y + B) / B) ** 1.6;
+  const height = (x, y) => {
+    const u = Math.max(0, Math.abs(x) - X + B) / B, v = Math.max(0, Math.abs(y) - Y + B) / B, m = Math.max(u, v), h = Math.max(0, 1 - Math.abs(u - v) / 0.3);      // the crease between two slopes is soft
+    return TOP - (TOP - EDGE) * Math.min(1, m + (m > 0 ? (1 - m) * h * h * 0.075 * Math.min(1, 4 * Math.min(u, v)) : 0)) ** 1.6;
+  };
   const slope = (x, y) => { const e = 0.02; return [-(height(x + e, y) - height(x - e, y)) / (2 * e), -(height(x, y + e) - height(x, y - e)) / (2 * e), 1]; };
   /** A place on the square plan, drawn in where the plate's corners are round. */
   const place = (x, y) => { const u = Math.abs(x) - X + cr, v = Math.abs(y) - Y + cr; if (u <= 0 || v <= 0) return [x, y]; const k = Math.max(u, v) / Math.hypot(u, v); return [Math.sign(x) * (X - cr + u * k), Math.sign(y) * (Y - cr + v * k)]; };
   const lines = (edge, holes) => { const stops = [...new Set([-edge, edge, ...holes.flatMap((c) => [c - a, c + a, -c - a, a - c])].map((v) => +v.toFixed(5)))].sort((p, q) => p - q), out = [stops[0]];
-    for (let i = 1; i < stops.length; i++) { const l = stops[i] - stops[i - 1], hole = holes.some((c) => Math.abs(Math.abs((stops[i] + stops[i - 1]) / 2) - c) < 1e-3), n = hole ? 8 : Math.max(1, Math.ceil(l / 0.55)); for (let k = 1; k <= n; k++) out.push(stops[i - 1] + l * k / n); } return out; };
+    for (let i = 1; i < stops.length; i++) { const l = stops[i] - stops[i - 1], hole = holes.some((c) => Math.abs(Math.abs((stops[i] + stops[i - 1]) / 2) - c) < 1e-3), n = hole ? 8 : Math.max(1, Math.ceil(l / 0.3)); for (let k = 1; k <= n; k++) out.push(stops[i - 1] + l * k / n); } return out; };
   const at = [1, -1].flatMap((p) => [1, -1].flatMap((q) => D.backScrews.map(([x, y]) => [p * x, q * y]))), xs = lines(X, [sx]), ys = lines(Y, D.backScrews.map((s) => s[1]));
   const m = skin(), node = xs.map((x) => ys.map((y) => { const p = place(x, y); return m.v([...p, height(...p)], slope(...p)); })), inside = (x, y) => at.some(([u, v]) => Math.abs(x - u) < a - 1e-3 && Math.abs(y - v) < a - 1e-3);
-  for (let i = 1; i < xs.length; i++) for (let j = 1; j < ys.length; j++) if (!inside((xs[i] + xs[i - 1]) / 2, (ys[j] + ys[j - 1]) / 2)) { m.tri(node[i - 1][j - 1], node[i][j - 1], node[i][j]); m.tri(node[i - 1][j - 1], node[i][j], node[i - 1][j]); }
+  for (let i = 1; i < xs.length; i++) for (let j = 1; j < ys.length; j++) if (!inside((xs[i] + xs[i - 1]) / 2, (ys[j] + ys[j - 1]) / 2)) {
+    const [p, q, s, t] = [node[i - 1][j - 1], node[i][j - 1], node[i][j], node[i - 1][j]];
+    if ((xs[i] + xs[i - 1]) * (ys[j] + ys[j - 1]) > 0) { m.tri(p, q, s); m.tri(p, s, t); } else { m.tri(p, q, t); m.tri(q, s, t); }      // along the crease of its corner
+  }
   const find = (list, v) => list.findIndex((q) => Math.abs(q - v) < 1e-3);
   for (const [u, v] of at) {
     const i0 = find(xs, u - a), j0 = find(ys, v - a), round = []; for (let k = 0; k < 8; k++) round.push([i0 + k, j0]); for (let k = 0; k < 8; k++) round.push([i0 + 8, j0 + k]); for (let k = 0; k < 8; k++) round.push([i0 + 8 - k, j0 + 8]); for (let k = 0; k < 8; k++) round.push([i0, j0 + 8 - k]); round.push(round[0]);
