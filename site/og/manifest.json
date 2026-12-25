@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "45c73caf2fe75224",
-  "sha": "cc033f966facbf02"
+  "input": "afc96912907de038",
+  "sha": "3c3b0529c04c2b28"
  },
  "watches": {
   "navitimer": {
@@ -311,6 +311,22 @@
   "patek-6119": {
    "input": "9dea614accabc86e",
    "sha": "91667005690c148d"
+  },
+  "hermes-heure-h-25": {
+   "input": "684b53746cd186f7",
+   "sha": "6d1d0e03770e7b82"
+  },
+  "hermes-heure-h-21": {
+   "input": "23ca9567f36071db",
+   "sha": "dfe4b671f8ce84f5"
+  },
+  "hermes-heure-h-30": {
+   "input": "80b9775c0e1d9c2e",
+   "sha": "4b88b111ba014130"
+  },
+  "hermes-heure-h-34": {
+   "input": "e5519384512ffd47",
+   "sha": "c11fc3f6790a467b"
   }
  },
  "brands": {
