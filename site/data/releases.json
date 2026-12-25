@@ -9,6 +9,14 @@
   ]
  },
  {
+  "id": 246,
+  "date": "2026-12-25",
+  "title": "A closer Headquarters map",
+  "notes": [
+   "The Headquarters map now zooms in to the street, with cities, states and cantons to find your way by. Click an open dot again and it closes."
+  ]
+ },
+ {
   "id": 240,
   "date": "2026-12-24",
   "title": "Cool movements",
