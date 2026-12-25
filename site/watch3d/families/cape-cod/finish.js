@@ -21,6 +21,10 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 #ifdef USE_ENVMAP
   totalEmissiveRadiance *= 1.0 - smoothstep( 0.3, 0.7, envMapIntensity );
+  {   // lighter where the face mirrors what is above and in front, darker below: a flat face would otherwise be one plain gray
+    vec3 to = inverseTransformDirection( reflect( - normalize( vViewPosition ), normal ), viewMatrix );
+    totalEmissiveRadiance *= mix( 0.7, 1.75, smoothstep( - 0.45, 0.75, to.y + 0.35 * to.z ) );
+  }
 #else
   totalEmissiveRadiance *= 0.0;
 #endif
@@ -28,7 +32,7 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
   totalEmissiveRadiance *= vColor.rgb;     // the painted shade in the creases stays
 #endif`);
   };
-  m.customProgramCacheKey = () => 'cape-cod-steel';
+  m.customProgramCacheKey = () => 'cape-cod-steel-2';
   return m;
 }
 

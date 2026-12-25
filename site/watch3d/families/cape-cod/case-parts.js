@@ -88,17 +88,6 @@ export function shaded(g, s = 1) {
   return g;
 }
 
-/** A closed outline (points [x, y], anticlockwise) as a wall: profile is a list of [inset, z] from the top down; normals follow the
- *  profile and the outline, both smooth. inward: the wall of a hole. */
-export function outlineWall(outline, profile, { inward = false, shade = () => 1, normals } = {}) {
-  const n = outline.length;
-  return gridGeo(profile.length, n, (i, j, o) => {
-    const [d, z] = profile[i], p = outline[j], m = normals[j];
-    o[0] = p[0] - m[0] * d; o[1] = p[1] - m[1] * d; o[2] = z;
-  }, (i, j, o) => { const p = outline[j % n]; o[0] = p[1] / BRUSH_TILE; o[1] = p[0] / BRUSH_TILE; },
-  { closedJ: true, flip: inward, color: (i, j, o) => { o[0] = o[1] = o[2] = shade(i, j); } });
-}
-
 /** A rectangle with round corners as points and outward normals, anticlockwise from the middle of its right side's lower end. */
 export function roundRect(hx, hy, r, steps = 10, side = 1) {
   const pts = [], nor = [], quad = [[1, -1, -90], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]];

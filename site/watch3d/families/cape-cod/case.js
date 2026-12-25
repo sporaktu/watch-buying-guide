@@ -21,16 +21,16 @@ import { bend, clamp, ease, fromCorners, line, loft, mirrored, mix, quarter, rou
 //   o      the height at which the rail stands out furthest;  top: the rail's crest (null: size.railTop)
 //    y      c           e           w            f            g             u             o     top
 const LUG = [
-  [10.3,  9.70, 0.44, 8.45, 4.55, 8.05, 2.60, 8.80, 1.30, 10.60, 1.60, 10.75, 2.36, 3.95, null],
-  [10.9,  9.69, 0.44, 8.40, 4.02, 7.95, 2.45, 8.70, 1.12, 10.72, 1.30, 10.90, 2.12, 3.78, 5.48],
-  [11.5,  9.68, 0.44, 8.34, 3.80, 7.88, 2.30, 8.56, 1.00, 10.80, 1.12, 10.95, 1.74, 3.56, 5.27],
-  [12.0,  9.64, 0.44, 8.20, 3.64, 7.73, 2.20, 8.40, 0.92, 10.82, 1.03, 10.92, 1.56, 3.38, 5.08],
-  [12.5,  9.57, 0.44, 7.92, 3.51, 7.42, 2.10, 8.12, 0.83, 10.62, 0.93, 10.70, 1.50, 3.21, 4.89],
-  [13.0,  9.47, 0.44, 7.52, 3.40, 7.12, 2.00, 7.82, 0.72, 10.28, 0.81, 10.36, 1.46, 3.05, 4.71],
-  [13.6,  9.23, 0.46, 7.30, 3.24, 7.05, 1.90, 7.63, 0.59, 9.80, 0.68, 9.90, 1.42, 2.90, 4.51],
-  [14.2,  8.83, 0.50, 7.27, 3.10, 7.05, 1.80, 7.60, 0.47, 9.22, 0.56, 9.34, 1.36, 2.76, 4.29],
-  [14.8,  8.20, 0.54, 7.27, 2.94, 7.06, 1.75, 7.62, 0.35, 8.60, 0.42, 8.74, 1.30, 2.60, 4.03],
-  [15.4,  7.82, 0.50, 7.27, 2.77, 7.07, 1.72, 7.66, 0.26, 8.02, 0.30, 8.16, 1.22, 2.42, 3.70],
+  [10.3,  9.70, 0.44, 8.45, 4.55, 8.05, 2.60, 8.80, 1.30, 10.60, 1.60, 10.92, 2.18, 3.95, null],
+  [10.9,  9.69, 0.44, 8.40, 4.02, 7.95, 2.45, 8.70, 1.12, 10.72, 1.30, 11.06, 1.80, 3.78, 5.50],
+  [11.5,  9.68, 0.44, 8.34, 3.80, 7.88, 2.30, 8.56, 1.00, 10.80, 1.12, 11.08, 1.58, 3.56, 5.30],
+  [12.0,  9.64, 0.44, 8.20, 3.64, 7.73, 2.20, 8.40, 0.92, 10.82, 1.03, 10.98, 1.52, 3.38, 5.12],
+  [12.5,  9.57, 0.44, 7.92, 3.51, 7.42, 2.10, 8.12, 0.83, 10.62, 0.93, 10.70, 1.50, 3.21, 4.93],
+  [13.0,  9.47, 0.44, 7.52, 3.40, 7.12, 2.00, 7.82, 0.72, 10.28, 0.81, 10.36, 1.46, 3.05, 4.72],
+  [13.6,  9.23, 0.46, 7.30, 3.24, 7.05, 1.90, 7.63, 0.59, 9.80, 0.68, 9.90, 1.42, 2.90, 4.48],
+  [14.2,  8.83, 0.50, 7.27, 3.10, 7.05, 1.80, 7.60, 0.47, 9.22, 0.56, 9.34, 1.36, 2.76, 4.23],
+  [14.8,  8.20, 0.54, 7.27, 2.94, 7.06, 1.75, 7.62, 0.35, 8.60, 0.42, 8.74, 1.30, 2.60, 3.95],
+  [15.4,  7.82, 0.50, 7.27, 2.77, 7.07, 1.72, 7.66, 0.26, 8.02, 0.30, 8.16, 1.22, 2.42, 3.66],
   [15.9,  7.60, 0.42, 7.27, 2.58, 7.09, 1.70, 7.60, 0.42, 7.78, 0.46, 7.90, 1.16, 2.24, 3.30],
   [16.25, 7.46, 0.28, 7.28, 2.38, 7.13, 1.68, 7.44, 0.74, 7.56, 0.78, 7.66, 1.20, 2.08, 2.84],
   [16.47, 7.36, 0.16, 7.28, 2.12, 7.20, 1.66, 7.33, 1.14, 7.37, 1.16, 7.41, 1.34, 1.90, 2.36],
@@ -49,25 +49,26 @@ const FLANK = [
   [8.9,   11.15, 1.58, 10.34, 0.56, 2.20],
   [9.5,   11.17, 1.48, 10.40, 0.34, 2.07],
   [10.1,  11.19, 1.40, 10.45, 0.18, 1.95],
-  [10.7,  11.20, 1.36, 10.48, 0.24, 1.86],
-  [11.1,  11.20, 1.38, 10.54, 0.42, 1.86],
-  [11.45, 11.20, 1.44, 10.72, 0.64, 1.88],
-  [11.7,  11.17, 1.54, 10.92, 0.96, 1.86],
-  [11.9,  11.10, 1.62, 11.02, 1.42, 1.78],
+  [10.7,  11.20, 1.36, 10.48, 0.24, 1.98],
+  [11.1,  11.19, 1.38, 10.54, 0.42, 2.02],
+  [11.45, 11.16, 1.42, 10.70, 0.64, 2.02],
+  [11.7,  11.09, 1.50, 10.86, 0.96, 1.98],
+  [11.9,  11.00, 1.60, 10.96, 1.38, 1.92],
 ];
 const CREST = 0.45;      // [R] the rail's crest, from the crease (0) to the outer edge (1)
 const SINK = 0.16;       // [E] the face rounds down this far into the crease beside the rail
 const DARK = 0.08;       // [R] the shade in the crease between rail and face, black on every picture
 const SAG = 0.20;        // [R] at 3 and 9 o'clock the crease under the rail runs this much lower than size.railUnder
-const END_BULGE = 0.10;  // [R] the body's end wall stands out this far below the roll
+const END = { out: 0.10, high: 1.62, low: 0.72, r: 0.035 };   // [R] the body's end under its roll: a flat wall that stands out this far, down to a step, and a second one
+const FOOT = { y: 11.76, up: 0.5 };   // [R] the lug's flat underside begins here with a sharp step; before it the steel lies this much higher
 const BAR_R = 0.65;      // [E] the bar that holds the strap
 // NOT IN DIMS. The stub over the strap's end [R] front pictures and camera solve: its flat middle's half width, how far the facet beside
 // it falls, how its middle comes up out of the body's roll and then leans, its back's height and how far out the back reaches
-const STUB = { flat: 0.78, fall: 0.46, z0: 4.32, lean: 0.16, rise: 0.62, run: 0.3, start: 10.8, back: 1.25, backY: 12.93, arc: 0.49, root: 10.55 };
+const STUB = { flat: 0.78, fall: 0.46, z0: 4.32, lean: 0.16, rise: 0.56, run: 0.42, start: 10.8, back: 1.25, backY: 12.93, arc: 0.49, root: 10.55 };
 
 // NOT IN DIMS. The crown [R] front picture 040244 and back-5: the ribs all round, how deep they are, where they end, the
 // domed disc and how far it swells (parts of the radius or the length); the H: half length and half width, stroke, serif, slab, bar
-const CROWN = { count: 36, depth: 0.1, ribs: 0.61, disc: 0.68, dome: 0.25, h: [0.41, 0.36, 0.12, 0.27, 0.09, 0.09] };
+const CROWN = { count: 36, depth: 0.1, ribs: 0.61, disc: 0.68, dome: 0.25, h: [0.40, 0.37, 0.15, 0.27, 0.10, 0.12] };
 
 export default (size) => {
   const { D, strap } = size, k = D.half / 11.5, kz = D.railTop[0][1] / 6.75, last = D.lug[D.lug.length - 1];
@@ -97,9 +98,13 @@ export default (size) => {
     const table = railRows(), read = rows(table), n = table.length - 1, ts = [];
     for (let i = 0; i < n; i++) { const m = i < 6 ? 4 : 6; for (let q = 0; q < m; q++) ts.push(i + q / m); }
     ts.push(n);
+    // the step at the root of the lug's flat underside, with rows of its own so that it stays sharp
+    const F = own('FOOT', { y: Y(FOOT.y), up: FOOT.up * kz }), tOf = (y) => { let a = 6, b = n; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (read(m)[0] < y) a = m; else b = m; } return a; };
+    for (const d of [-0.12, -0.10, -0.085, -0.05, -0.015, 0, 0.02]) ts.push(tOf(F.y + d * k));
+    ts.sort((a, b) => a - b);
     const sec = { wall: [], flat: [], edge: [], tube: [] }, dark = [], ys = [];
     for (const t of ts) {
-      const [y, xc, dc, xe, ze, xw, zw, xf, zf, xg, zg, xu, zu, zo, top] = read(t), xo = Math.max(size.railX(y), xu), zc = top - dc;
+      const [y, xc, dc, xe, ze, xw, zw, xf, zf0, xg, zg0, xu, zu, zo, top] = read(t), up = F.up * (1 - ease(F.y - 0.1 * k, F.y, y)), zf = zf0 + up, zg = Math.min(zg0 + up, Math.max(zg0, zu)), xo = Math.max(size.railX(y), xu), zc = top - dc;
       const xt = mix(xc, xo, CREST);
       // the lug's upper face: level at the crease, falling towards the gap, then over a fine edge into the upright wall
       const wide = Math.max(0.01, xc - xe), over = Math.min(0.35 * k, wide), face = [], r = Math.min(0.09 * k, 0.4 * wide, 0.2 * (ze - zw));
@@ -154,7 +159,11 @@ export default (size) => {
     const S = own('STUB', { flat: STUB.flat * k, fall: STUB.fall * kz, z0: STUB.z0 * kz, lean: STUB.lean * kz / k, rise: STUB.rise * kz, run: STUB.run * k, start: Y(STUB.start), back: STUB.back * kz, backY: Y(STUB.backY), arc: STUB.arc * k, root: Y(STUB.root) });
     const hw = D.stubHalf, y1 = D.stubY, r = 0.07 * k, list = [];
     // its top comes up out of the body's roll and falls a little towards the end
-    const top = (y) => { const h = S.z0 - S.lean * (y - S.start) + S.rise * Math.exp(-(y - S.start) / S.run); return y < S.start ? Math.min(h, size.faceZ(y) - 0.02) : h; }, z1 = top(y1);
+    // (it must leave the roll once and for good: a dip there flares its foot)
+    const top = (y) => {
+      const d = y - S.start, f = size.faceZ(Math.min(y, D.bodyY)), h = S.z0 - S.lean * d + S.rise * Math.exp(-d / S.run);
+      return d < 0 ? Math.min(h, f - 0.02) : clamp(h, f + 0.25 * Math.min(d, 0.4 * k), f + 1.6 * d + 8 * d * d / k);
+    }, z1 = top(y1);
     const end = (x, z) => y1 - S.arc * (x / hw) ** 2 - (y1 - S.backY) * clamp((z1 - z) / (z1 - S.back)) * (1 - S.arc * (x / hw) ** 2 / (y1 - S.backY));
     // the section at y, anticlockwise with x right and z up: middle, facets, sides, back
     const loop = (y) => { const h = top(y), low = S.back, P = softPoly([[S.flat, h], [-S.flat, h], [-hw, h - S.fall], [-hw, low], [hw, low], [hw, h - S.fall]], [0.5 * k, 0.5 * k, 0.2 * k, r, r, 0.2 * k], 4); const p = P[6], q = P[7]; P.splice(7, 0, ...[1, 2, 3, 4, 5, 6, 7].map((i) => [mix(p[0], q[0], i / 8), mix(p[1], q[1], i / 8)])); return P; };
@@ -182,18 +191,20 @@ export default (size) => {
 
   /** The body: its face with the opening, the rolled ends down to the back plate, the wall of the opening. */
   function buildBody() {
-    const hx = X(10.0), h1 = X(9.5), h0 = D.openHalfX + 0.1 * k, foot = D.plateThick - 0.22, y1 = Math.min(D.faceEndY - 0.1, D.openHalfY + 0.42), out = [];
+    const hx = D.plateHalfX > X(9.9) ? Math.min(D.plateHalfX, X(10.34)) - 0.08 * k : X(10.0), h1 = X(9.5), h0 = D.openHalfX + 0.1 * k, foot = D.plateThick - 0.22, y1 = Math.min(D.faceEndY - 0.1, D.openHalfY + 0.42), out = [];
     const slope = (y) => (size.faceZ(y + 1e-3) - size.faceZ(y - 1e-3)) / 2e-3;
     // --- the two ends: one profile in (y, z), drawn across the body
     const prof = [], zEnd = size.faceZ(D.bodyY);
     for (let i = 0; i <= 26; i++) { const y = D.bodyY - (D.bodyY - y1) * Math.cos(Math.PI / 2 * i / 26); prof.push([y, size.faceZ(y)]); }
-    const deep = zEnd - foot, bulge = own('END_BULGE', END_BULGE * k);
-    for (let i = 1; i <= 12; i++) { const t = i / 12; prof.push([D.bodyY + bulge * Math.sin(Math.PI * Math.min(1, t * 1.25)) ** 0.9 * (t < 0.8 ? 1 : 0), zEnd - deep * t]); }
-    const cut = roundRect(D.openHalfX, D.openHalfY, D.openR, 10, 6), groove = own('GROOVE', D.grooveOut), n = cut.pts.length;
-    const side = [0, 0.1, 0.2, 0.32, 0.44, 0.56, 0.7, 1].map((t) => mix(h1, hx, t)), xsBand = [...side.map((x) => -x).reverse(), -h1 / 2, 0, h1 / 2, ...side];
+    // under the roll two flat steps with sharp lines, each edge a small round
+    const W = own('END', { out: END.out * k, high: END.high * kz, low: END.low * kz, r: END.r * k }), yo = D.bodyY + W.out, roll = prof.length, yp = Math.min(D.plateHalfY, D.bodyY - 0.24) - 0.25;
+    const steps = softPoly([[D.bodyY, zEnd], [D.bodyY, zEnd - 0.15 * kz], [yo, zEnd - 0.3 * kz], [yo, W.high], [D.bodyY, W.high], [D.bodyY, W.low], [yp, W.low], [yp, foot], [0, foot], [0, zEnd]], W.r, 3);
+    prof.push(...steps.slice(6, 42), [yp, W.low], [yp, foot]);
+    const cut = roundRect(D.openHalfX, D.openHalfY, D.openR, 32, 8), groove = own('GROOVE', D.grooveOut), n = cut.pts.length;
+    const side = [0, 0.1, 0.2, 0.32, 0.44, 0.56, 0.7, 1].map((t) => mix(h1, hx, t)), xsBand = [...side.slice(1).map((x) => -x).reverse(), ...side.slice(1)];
     const sink = (x) => -SINK * kz * (0.3 * clamp((Math.abs(x) - h0) / (X(9.74) - h0)) ** 2 + 0.7 * ease(h1, X(9.74), Math.abs(x)) ** 1.2), beside = (x) => mix(1, DARK, ease(X(9.52), X(9.68), Math.abs(x)));
-    const endBand = (xs) => gridGeo(prof.length, xs.length, (i, j, o) => { o[0] = xs[j]; o[1] = prof[i][0]; o[2] = prof[i][1] + (i < prof.length - 13 ? sink(xs[j]) : i < prof.length - 1 ? sink(xs[j]) * (prof.length - 1 - i) / 13 : 0); }, (i, j, o) => { o[0] = prof[i][0] / BRUSH_TILE; o[1] = xs[j] / BRUSH_TILE; },
-      { flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = beside(xs[j]); } });
+    const endBand = (xs) => gridGeo(prof.length, xs.length, (i, j, o) => { o[0] = xs[j]; o[1] = prof[i][0]; o[2] = prof[i][1] + (i < roll ? sink(xs[j]) : 0); }, (i, j, o) => { o[0] = prof[i][0] / BRUSH_TILE; o[1] = xs[j] / BRUSH_TILE; },
+      { flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = i < roll ? beside(xs[j]) : i > prof.length - 4 ? 0.12 : 1; } });
     // --- the face round the opening: rings from the opening's edge over the groove to a rectangle
     const outer = cut.pts.map(([x, y]) => { const s = Math.max(Math.abs(x) / h1, Math.abs(y) / y1); return [x / s, y / s]; });
     // the rectangle's corners belong to the ring
@@ -201,15 +212,25 @@ export default (size) => {
     const e = 0.06 * k, w = 0.045 * k, ring = [[0, -0.05 * k - 0.02], [0.02 * k, -0.02 * k], [e, 0], [groove - w, 0], [groove - w * 0.5, -w * 0.9], [groove, -w * 1.25], [groove + w * 0.5, -w * 0.9], [groove + w, 0]];
     const rings = ring.map(([d, dz]) => cut.pts.map(([x, y], j) => { const [nx, ny] = cut.nor[j], px = x + nx * d, py = y + ny * d; return [px, py, size.faceZ(py) + dz]; }));
     const inner = rings[rings.length - 1];
-    for (const s of [0.33, 0.66, 1]) rings.push(inner.map(([x, y], j) => { const px = mix(x, outer[j][0], s), py = mix(y, outer[j][1], s); return [px, py, size.faceZ(py) + sink(px)]; }));
+    for (const s of [0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 1]) rings.push(inner.map(([x, y], j) => { const px = mix(x, outer[j][0], s), py = mix(y, outer[j][1], s); return [px, py, size.faceZ(py) + sink(px)]; }));
     const lip = (a, b) => gridGeo(b - a + 1, n, (i, j, o) => { [o[0], o[1], o[2]] = rings[a + i][j]; }, (i, j, o) => { const p = rings[a + i][j % n]; o[0] = p[1] / BRUSH_TILE; o[1] = p[0] / BRUSH_TILE; },
       { closedJ: true, color: (i, j, o) => { o[0] = o[1] = o[2] = a + i >= 4 && a + i <= 6 ? 0.25 : 1; } });
-    const flat = (g) => { const p = g.attributes.position, m = g.attributes.normal; for (let i = 0; i < p.count; i++) { const s = slope(p.getY(i)), l = Math.hypot(1, s); m.setXYZ(i, 0, -s / l, 1 / l); } return g; };
+    // one true normal for the face wherever two of its pieces meet, or the mirror shows the seam
+    const flat = (g) => {
+      const p = g.attributes.position, m = g.attributes.normal;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); if (Math.abs(y) > D.faceEndY || p.getZ(i) < D.dialZ) continue; const a = (sink(x + 1e-3) - sink(x - 1e-3)) / 2e-3, b = slope(y), l = Math.hypot(1, a, b); m.setXYZ(i, -a / l, -b / l, 1 / l); }
+      return g;
+    };
     out.push(lip(0, 2), flat(lip(2, 3)), lip(3, 7), flat(lip(7, rings.length - 1)));
-    const strip = gridGeo(25, side.length, (i, j, o) => { const y = mix(-y1, y1, i / 24); o[0] = side[j]; o[1] = y; o[2] = size.faceZ(y) + sink(side[j]); }, (i, j, o) => { o[0] = mix(-y1, y1, i / 24) / BRUSH_TILE; o[1] = side[j] / BRUSH_TILE; },
+    // the bands beside and beyond the rings take their points from the outermost ring, so that no hairline opens between them
+    const yStrip = [];
+    for (const [x, y] of outer) { if (Math.abs(x - h1) < 1e-9) yStrip.push(y); if (Math.abs(y - y1) < 1e-9) xsBand.push(x); }
+    for (const a of [yStrip, xsBand]) a.sort((p, q) => p - q);
+    const strip = gridGeo(yStrip.length, side.length, (i, j, o) => { const y = yStrip[i]; o[0] = side[j]; o[1] = y; o[2] = size.faceZ(y) + sink(side[j]); }, (i, j, o) => { o[0] = yStrip[i] / BRUSH_TILE; o[1] = side[j] / BRUSH_TILE; },
       { flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = beside(side[j]); } });
+    flat(strip);
     out.push(strip, mirrored(strip, 0));
-    const band = endBand(xsBand);
+    const band = flat(endBand(xsBand));
     out.push(band, mirrored(band, 1));
     // --- the wall of the opening, down to under the dial
     const floor = D.dialZ - 0.3, top = (j) => rings[0][j][2];
@@ -219,8 +240,8 @@ export default (size) => {
     const yb = prof.map((p) => p[0]), corners = [];
     const quad = (a, b, c, d, m, s) => { for (const v of [a, b, c, a, c, d]) corners.push([v, m, s]); };
     for (const s of [1, -1]) for (const t of [1, -1]) for (let i = 0; i < prof.length - 1; i++) {
-      const [ya, za] = prof[i], [yc, zc] = prof[i + 1], x = s * hx;
-      const q = [[x, 0, i ? za : size.faceZ(0)], [x, 0, zc], [x, t * yc, zc], [x, t * ya, za]];
+      const dip = (n) => (n < roll ? sink(hx) : 0), ya = prof[i][0], yc = prof[i + 1][0], za = prof[i][1] + dip(i), zc = prof[i + 1][1] + dip(i + 1), x = s * hx;
+      const q = [[x, 0, i ? za : size.faceZ(0) + dip(0)], [x, 0, zc], [x, t * yc, zc], [x, t * ya, za]];
       if (s * t > 0) quad(q[0], q[1], q[2], q[3], [s, 0, 0], 0.12); else quad(q[0], q[3], q[2], q[1], [s, 0, 0], 0.12);
     }
     quad([-hx, -yb[yb.length - 1], foot], [-hx, yb[yb.length - 1], foot], [hx, yb[yb.length - 1], foot], [hx, -yb[yb.length - 1], foot], [0, 0, -1], 0.12);
@@ -254,7 +275,7 @@ export default (size) => {
       const parts = [
         lathe([[[0, 0.02], [R * 0.86, 0], [R * 0.90, 0]]], { segs: 72, shade: () => 0.3 }),
         lathe([[[R * 0.90, 0], [R * 0.96, 0.02 * L], [R, 0.07 * L], [R, 0.12 * L], ...line([R, 0.12 * L], [R, s0 - 0.08 * L], 3), ...line([R, s0 - 0.08 * L], [R, s0], 6), ...shoulder]], { segs: CROWN.count * 12, mod: rib, shade: inShade }),
-        lathe([[[disc + 0.05 * R, s1], [disc + 0.05 * R - g * 0.4, s1 - g], [disc, s1 - g], [disc - 0.2 * g, s1 + 0.004]]], { segs: 96, shade: () => 0.12 }),
+        lathe([[[disc + 0.05 * R, s1], [disc + 0.05 * R - g * 0.4, s1 - g], [disc, s1 - g], [disc - 0.2 * g, dome(disc - 0.2 * g)]]], { segs: 96, shade: () => 0.12 }),
         lathe([Array.from({ length: 15 }, (_, i) => { const r = (disc - 0.2 * g) * (1 - i / 14); return [r, dome(r)]; })], { segs: 96 }),
         // the tube it screws down on
         lathe([[[0.62 * R, -0.75 * k], [0.62 * R, 0.05]]], { segs: 48, shade: () => 0.2 }),

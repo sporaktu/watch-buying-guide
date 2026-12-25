@@ -14,7 +14,7 @@ import { smooth } from './band.js';
 // [R]: 055548 side-6, back-5 and back-7, the Small on its single strap, with the cameras worked out from the case; "front": 040244 front.
 const PITCH = 2.45;          // NOT IN DIMS [R] from slit to slit: 2.35 on the lining, 2.1 to a step of the holes
 const ROW = 1.65;            // NOT IN DIMS [R] the stitches' middle from the edge: 1.6 on the lining, 1.75 on the front
-const SLANT = 0.27;          // NOT IN DIMS [R] a stitch starts this far to one side of the row and ends as far to the other
+const SLANT = 0.24;          // NOT IN DIMS [R] a stitch starts this far to one side of the row and ends as far to the other
 const LINE = 0.85;           // NOT IN DIMS [R] the line pressed in between the stitches and the edge
 const TURN = 2.8;            // NOT IN DIMS [R] the hide comes round the bar and ends here on the underside, mm from the bar; the lining and the first slit begin
 const FOLD = 1.22;           // NOT IN DIMS [R] front: the fold's outside round the bar: the strap ends at y 13.46 with the bar at 14.7

@@ -2,24 +2,51 @@
 // slope away from it all round; the flank that looks to 6 is black and the rest is light, and that is what makes them stand out from
 // the pale dial [R]. The minute hand's round hub lies on the hour hand's wider one, with the end of the pin in the middle.
 //
-// Every hand is drawn pointing to 12 and turned about the pin; heights and lengths come from dims.js. Another size gives its own tables
-// through size.own('hands', NAME). The time comes from the date passed to tick(), and nothing moves by dt.
+// Every hand is drawn pointing to 12 and turned about the pin; heights and lengths come from dims.js. The tables are the Small's; dials.js
+// gives the other sizes' and dials'. The time comes from the date passed to tick(), and nothing moves by dt.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge } from '../../kit/geo.js';
+import { tablesOf } from './dials.js';
 import { brightSteel } from './finish.js';
 
+/** The polished metal of hands and raised numerals, in the colour of the set of metals given (finish.js): steel or gold. tone: how light. */
+export function cardSteel(M, rooms, trim, tone = 1) {
+  // What a flank mirrors that looks to 6: a black card low on that side of the room. The polished steel's own room (rooms.js) is light all
+  // round over the dial, and hands without a dark side sank into the pale plate; in the display case, where steel mirrors less, a paler one.
+  const CARD = `
+  #if defined( USE_ENVMAP )
+  { vec3 away = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+    float card = smoothstep( 0.12, 0.36, - away.y ) * ( 1.0 - smoothstep( 0.72, 0.9, away.z ) );
+    outgoingLight *= 1.0 - card * mix( 0.78, 0.93, smoothstep( 0.3, 0.7, envMapIntensity ) ); }
+  #endif
+  #include <opaque_fragment>`;
+  const m = brightSteel(M.polished, rooms, { rough: 0.14, floor: 0.14 }), base = m.onBeforeCompile;
+  m.color.copy(trim.hand.color); m.emissive.copy(trim.hand.emissive);
+  if (m.emissive.getHex() === 0xffffff) m.color.multiply(new THREE.Color(1.2, 1.17, 1.1));      // [R] steel: the flat tops and the hub are nearly as light as the dial on the picture
+  m.color.multiplyScalar(tone); m.emissive.multiplyScalar(tone);
+  m.onBeforeCompile = (shader, renderer) => { base(shader, renderer); shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', CARD); };
+  m.customProgramCacheKey = () => 'cape-cod-hand';
+  return m;
+}
+
 export default (size) => {
-  const { D } = size, own = (name, value) => size.own('hands', name, value), k = D.handW / 0.72;
+  const made = new Map();
+  return { buildHands(kit) { const dial = kit.model?.dial || 'silver'; if (!made.has(dial)) made.set(dial, layout(size, dial)); return made.get(dial)(kit); } };
+};
+
+/** The hands of one dial of a size: gives their build(kit). */
+function layout(size, dial) {
+  const { D } = size, own = tablesOf(size, 'hands', dial), k = D.handW / 0.72;
   // NOT IN DIMS, mm on the Small, [R] on the front picture:
   //   top       half the width of the flat top          short   from the end of the top to the tip
   //   start     from the pin to where the baton is at its full width, hour and minute; round: how long its rounded end there is
   //   neck      the neck's half width
   const BATON = own('BATON', { top: 0.13 * k, short: 0.2 * k, start: [1.5 * k, 1.76 * k], round: 0.28 * k, neck: 0.1 * k });
   const HUB = own('HUB', { minute: 0.68 * k, hole: 0.25 * k, pin: 0.19 * k });      // [R] the minute hand's hub, the hole in it and the pin
-  // White filling in place of the flat top, none on the Small: { half, from, short } its half width, where it begins, how far short of the tip it ends
-  const FILL = own('FILL', null);
-  // Only for a size with D.secondsZ: { len, half, tail, tailHalf, hub }
-  const SECONDS = own('SECONDS', { len: D.minuteLen * 0.85, half: 0.09 * k, tail: 2 * k, tailHalf: 0.13 * k, hub: 0.55 * k });
+  // White filling in place of the flat top, none on the Small: { half, from, short, lume } its half width, where it begins, how far short of the tip it ends, whether it glows
+  const FILL = own('FILL', null), LENGTH = own('LENGTH', { hour: D.hourLen, minute: D.minuteLen });
+  // Only for a size with D.secondsZ: { len, half, tail, tailHalf, hub }; paddle { from, half }: a wide round end on the tail; color: lacquered
+  const SECONDS = own('SECONDS', { len: D.secondsLen ?? LENGTH.minute * 0.85, half: 0.09 * k, tail: 2 * k, tailHalf: 0.13 * k, hub: 0.55 * k });
   const EASE = 0.018, DROP = 0.55;       // [E] the eased edges; how much of a hand's thickness its flanks take
   // [E] each hand is as thick as the room to the next one allows
   const HOUR_T = Math.min(0.2, D.minuteZ - D.hourZ - 0.06), MINUTE_T = Math.min(0.2, (D.secondsZ ?? D.capZ) - D.minuteZ - 0.06);
@@ -71,9 +98,15 @@ export default (size) => {
     return { steel: merge(parts), fill };
   }
 
+  /** The wide round-ended piece behind the hub of the lacquered seconds hand, flat with an eased edge. */
+  function paddleOf({ from, half }, tail, z, zt) {
+    const line = baton(half, -tail, -from, half, half), mid = line.map(([, y]) => [0, Math.min(-from - half, Math.max(-tail + half, y))]);
+    return skin([[toward(line, mid, 0.08), z], [line, z + EASE], [line, zt - EASE], [toward(line, mid, 0.08), zt], [toward(line, mid, 0.5), zt + 0.002], [mid, zt + 0.003]]);
+  }
+
   /** The thin seconds hand with its tail, wider at the end, and a ridge along it. */
   function needle(z) {
-    const { len, half, tail, tailHalf, hub } = SECONDS, zt = z + SECONDS_T, P = [], N = [], U = [], idx = [];
+    const { len, half, tail, tailHalf, hub, paddle } = SECONDS, zt = z + SECONDS_T, P = [], N = [], U = [], idx = [];
     const run = [[-tail, tailHalf], [-tail * 0.45, half], [len, half * 0.7]], put = (v, n) => { P.push(...v); N.push(...n); U.push(0, 0); };
     for (const s of [1, -1]) for (let i = 0; i < 2; i++) {
       const [[a, wa], [b, wb]] = [run[i], run[i + 1]], at = P.length / 3, tip = [[s * wa, a, z + 0.02], [s * wb, b, z + 0.02], [0, b, zt], [0, a, zt]];
@@ -83,37 +116,25 @@ export default (size) => {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(idx);
-    return merge([g, lathe([[[HUB.hole, z], [hub, z], [hub, zt - 0.02]], [[hub, zt - 0.02], [hub - 0.03, zt], [HUB.hole, zt]]], { segs: 72 })]);
+    const more = paddle ? [paddleOf(paddle, tail, z, zt)] : [];
+    return merge([g, ...more, lathe([[[HUB.hole, z], [hub, z], [hub, zt - 0.02]], [[hub, zt - 0.02], [hub - 0.03, zt], [HUB.hole, zt]], [[HUB.hole, zt], [HUB.hole, z]]], { segs: 72 })]);
   }
 
-  // What a flank mirrors that looks to 6: a black card low on that side of the room. The polished steel's own room (rooms.js) is light all
-  // round over the dial, and hands without a dark side sank into the pale plate; in the display case, where steel mirrors less, a paler one.
-  const CARD = `
-  #if defined( USE_ENVMAP )
-  { vec3 away = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-    float card = smoothstep( 0.12, 0.36, - away.y ) * ( 1.0 - smoothstep( 0.72, 0.9, away.z ) );
-    outgoingLight *= 1.0 - card * mix( 0.78, 0.93, smoothstep( 0.3, 0.7, envMapIntensity ) ); }
-  #endif
-  #include <opaque_fragment>`;
-  function handSteel(M, rooms) {
-    const m = brightSteel(M.polished, rooms, { rough: 0.14, floor: 0.14 }), base = m.onBeforeCompile;
-    m.color.multiply(new THREE.Color(1.2, 1.17, 1.1));      // [R] the flat tops and the hub are nearly as light as the dial on the picture
-    m.onBeforeCompile = (shader, renderer) => { base(shader, renderer); shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', CARD); };
-    m.customProgramCacheKey = () => 'cape-cod-hand';
-    return m;
-  }
-
-  function buildHands({ M, metals, rooms }) {
-    const group = new THREE.Group(), steel = handSteel(M, rooms), white = FILL && new THREE.MeshStandardMaterial({ color: FILL.color ?? 0xe9e9e6, metalness: 0, roughness: 0.6 });
+  return function buildHands({ M, metals, rooms, face, model }) {
+    const group = new THREE.Group(), steel = cardSteel(M, rooms, metals.trim(model), own('TONE', 1)), kept = [steel];
+    const white = FILL && (FILL.lume ? M.lume.clone() : new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.6 }));
+    if (white) { white.color.set(FILL.lume ? 0xd6d7d3 : 0xeeeeea); if (FILL.lume) white.userData.lume = { color: '#8fe6d2', strength: 0.7 }; kept.push(white); }
+    const paint = SECONDS.color && new THREE.MeshPhysicalMaterial({ color: SECONDS.color, metalness: 0, roughness: 0.45 });
+    if (paint) kept.push(paint);
     group.name = 'hands';
     const put = (name, parts) => {
       const h = new THREE.Group(); h.name = name; h.position.set(D.hubX, D.hubY, 0);
       for (const [geo, mat, what] of parts) if (geo) { const m = new THREE.Mesh(geo, mat); m.name = `${name}: ${what}`; m.castShadow = m.receiveShadow = true; h.add(m); }
       group.add(h); return h;
     };
-    const h = hand(D.hourLen, BATON.start[0], D.hourZ, HOUR_T, { r: D.hubR, hole: HUB.hole }), m = hand(D.minuteLen, BATON.start[1], D.minuteZ, MINUTE_T, { r: HUB.minute, hole: HUB.hole });
+    const h = hand(LENGTH.hour, BATON.start[0], D.hourZ, HOUR_T, { r: D.hubR, hole: HUB.hole }), m = hand(LENGTH.minute, BATON.start[1], D.minuteZ, MINUTE_T, { r: HUB.minute, hole: HUB.hole });
     const hour = put('hour', [[h.steel, steel, 'steel'], [h.fill, white, 'filling']]), minute = put('minute', [[m.steel, steel, 'steel'], [m.fill, white, 'filling']]);
-    const seconds = D.secondsZ && put('seconds', [[needle(D.secondsZ), steel, 'steel']]);
+    const seconds = D.secondsZ && put('seconds', [[needle(D.secondsZ), paint || steel, paint ? 'lacquer' : 'steel']]);
     // the pin with its domed end, on a post from the dial, and a dark floor in the hole round it
     const dome = Array.from({ length: 7 }, (_, i) => { const a = Math.PI / 2 * i / 6; return [HUB.pin * Math.cos(a), D.capZ - 0.06 + 0.06 * Math.sin(a)]; });
     const floor = D.minuteZ + MINUTE_T * 0.35;
@@ -125,8 +146,7 @@ export default (size) => {
     return { group, tick(date) {
       const s = date.getSeconds(), min = date.getMinutes() + (s + date.getMilliseconds() / 1000) / 60, hr = date.getHours() % 12 + min / 60;
       hour.rotation.z = turn(hr * 30); minute.rotation.z = turn(min * 6);
-      if (seconds) seconds.rotation.z = turn(s * 6);      // quartz: a step a second
-    } };
-  }
-  return { buildHands };
-};
+      if (seconds) seconds.rotation.z = turn((face(model).automatic ? Math.floor((s + date.getMilliseconds() / 1000) * 8) / 8 : s) * 6);      // quartz: a step a second; the automatic beats eight times
+    }, dispose() { for (const m of kept) m.dispose(); } };
+  };
+}

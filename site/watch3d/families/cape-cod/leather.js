@@ -132,11 +132,21 @@ async function dress(THREE, look, M) {
   // Leather shines in its own colour: wax and dye lie over one another, and what a lamp sends back is a lighter orange on orange, not white.
   // The renderer's white gloss on a bright dye turned it to salmon [R, beside the maker's front picture].
   const shine = (hex, share) => { const c = new THREE.Color(hex), top = Math.max(c.r, c.g, c.b, 1e-3); return c.multiplyScalar(1 / top).lerp(new THREE.Color(1, 1, 1), 1 - share); };
+  // A lamp drives a bright dye past what the page can show, and its tone mapping then bleaches it: orange came out pink. So the light that
+  // leaves the leather is held under that brink with its hue kept, in any room and for any dye. [R] orange: 241, 103, 44 for the maker's 239, 103, 34
+  const held = (m) => {
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float most = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+  if ( most > 0.7 ) { outgoingLight *= ( 0.7 + 0.35 * ( 1.0 - exp( ( 0.7 - most ) / 0.35 ) ) ) / most; most = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ); }
+  outgoingLight = mix( outgoingLight, vec3( most ), 0.02 );
+#include <opaque_fragment>`); };
+    m.customProgramCacheKey = () => 'cape-cod-leather'; return m;
+  };
   const hide = new THREE.MeshPhysicalMaterial({ name: `leather, ${kind}`, color: colour(look.hex, outer.mean).multiplyScalar(LIT), ...maps(outer, deep), vertexColors: true, metalness: look.metal ? 0.75 : 0, roughness: gloss[0], specularIntensity: 0.42, specularColor: shine(look.hex, 0.85), clearcoat: gloss[1], clearcoatRoughness: gloss[2] });
   const inside = new THREE.MeshPhysicalMaterial({ name: 'leather, lining', color: colour(look.lining ?? look.hex, inner.mean).multiplyScalar(LIT), ...maps(inner, 1), vertexColors: true, metalness: 0, roughness: 0.66, specularIntensity: 0.4, specularColor: shine(look.lining ?? look.hex, 0.3) });
   const edge = new THREE.MeshPhysicalMaterial({ name: 'leather, painted edge', color: colour(look.edge ?? look.hex), metalness: 0, roughness: 0.46, specularIntensity: 0.7, vertexColors: true });
   const twist = twisted(), thread = new THREE.MeshPhysicalMaterial({ name: 'thread', specularIntensity: 0.4, specularColor: shine(look.thread ?? look.hex, 0.8), color: colour(look.thread ?? look.hex, 0.86).multiplyScalar(LIT), map: tex(twist.tone, twist.N, true), normalMap: tex(twist.relief, twist.N, false), normalScale: new THREE.Vector2(0.9, 0.9), metalness: 0, roughness: 0.6 });
   const raw = new THREE.MeshStandardMaterial({ name: 'leather, cut', color: colour(look.edge ?? look.hex).lerp(colour(look.lining ?? look.hex), 0.35), metalness: 0, roughness: 0.85, vertexColors: true });
+  for (const m of [hide, inside, thread]) held(m);
   return { hide, inside, edge, thread, raw, tile: { hide: TILE[kind][0], inside: TILE.lining[0] } };
 }
 

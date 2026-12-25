@@ -48,8 +48,9 @@ export default (size) => ({
     })();
     // the hidden inner face, so that the plate is closed
     const inside = fromCorners(edge.pts.flatMap((p, j) => { const q = edge.pts[(j + 1) % m]; return [[0, 0], q, p].map((c) => [[c[0], c[1], -D.plateThick], [0, 0, -1], 0.3]); }));
-    add('plate', turn(merge([face, shaded(wall([[0, -bevel], [0, -D.plateThick]])), inside])), steel.satin);
-    const bright = [shaded(wall([[bevel, 0], [bevel * 0.45, -bevel * 0.16], [bevel * 0.12, -bevel * 0.5], [0, -bevel]]))];
+    add('plate', turn(merge([face, inside])), steel.satin);
+    // its edge is polished, a thin bright rim on every picture from the side
+    const bright = [shaded(wall([[0, -bevel], [0, -D.plateThick]])), shaded(wall([[bevel, 0], [bevel * 0.45, -bevel * 0.16], [bevel * 0.12, -bevel * 0.5], [0, -bevel]]))];
 
     // --- the ribbed border, its walls towards the plate and the field, all of it below the plate
     const per = 10, nj = RIBS * per, back = (j) => { const t = (j % per) / per, c = Math.min(1, Math.abs(t - 0.5) / 0.5); return mix(-sunk.valley, -sunk.rib, 1 - Math.max(0, (c - 0.45) / 0.55) ** 1.6); };
