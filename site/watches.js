@@ -187,14 +187,14 @@ for (const w of window.WBMWatches) {
   w.pageName = w.compared ? w.shareName : w.fullName;             // the title of its page, and of the tab while it shows (WBMTitle, go.js)
 }
 // A watch as an entry of the watch lists (js/watch-list.js): its brand, its name without it, and, once the prices are here
-// (js/watch-prices.js), what it costs and what can be changed. One entry may stand for several watches: those whose line is its.
+// (js/watch-prices.js), what it costs, what can be changed and whether its movement is a cool one (js/cool.js). One entry may stand for several watches: those whose line is its.
 window.WBMRow = id => {
-  const all = window.WBMWatches, w = all.find(x => x.id === id), P = window.WBMPrices;
+  const all = window.WBMWatches, w = all.find(x => x.id === id), P = window.WBMPrices, C = window.WBMCool;
   if (!w) return { brand: '', name: id };
   const ids = all.filter(x => (x.line || x.id) === (w.line || w.id)).map(x => x.id);
   const [, name, note] = /^(.*?)(?: \(([^()]*(?:build|render)[^()]*)\))?$/.exec(w.listName);
   return {
     brand: w.brand, name: name.startsWith(w.brand + ' ') ? name.slice(w.brand.length + 1) : name,
-    note: note ? note.charAt(0).toUpperCase() + note.slice(1) : '', price: P ? P.price(ids) : '', choices: P ? P.choices(ids) : '',
+    note: note ? note.charAt(0).toUpperCase() + note.slice(1) : '', price: P ? P.price(ids) : '', choices: P ? P.choices(ids) : '', cool: C ? C.row(ids) : null,
   };
 };
