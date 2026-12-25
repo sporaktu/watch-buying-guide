@@ -2810,6 +2810,46 @@
    "watch3d": "tudor-royal-gold"
   },
   {
+   "key": "cartier-tank-must-large",
+   "img": "cartier-tank-must-large",
+   "brand": "Cartier",
+   "brandKey": "Cartier",
+   "origin": "France/Switzerland",
+   "model": "Tank Must, large (WSTA0106)",
+   "price": "$4,400",
+   "priceNote": "",
+   "chips": ["Quartz","25.5 x 33.7mm","Steel bracelet"],
+   "why": "The two bars down the sides carry straight on into the bracelet, so the case and band look like one piece. That was the idea in 1917 and it still works. Roman numerals, blue sword hands and a blue stone in the crown finish it off.",
+   "buy": [
+    {
+     "name": "Cartier website",
+     "note": "$4,400 list price (December 2026)",
+     "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0106.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "cartier.com",
+    "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0106.html"
+   },
+   "tags": ["light"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Cartier quartz",
+    "movementNote": "Quartz, two hands, made to run longer on a battery",
+    "battery": "Cartier states no type or life",
+    "case": "25.5 x 33.7mm steel, 6.6mm thick",
+    "water": "30m",
+    "crystal": "Cartier doesn't say which glass; solid case back",
+    "band": "Steel bracelet you can swap without tools, hidden folding clasp",
+    "adjust": "None listed"
+   },
+   "watch3d": "cartier-tank-25-5",
+   "watch3dRef": "WSTA0106"
+  },
+  {
    "key": "tudor-pelagos-39",
    "img": "tudor-pelagos-39",
    "brand": "Tudor",
@@ -4754,6 +4794,7 @@
   "rolex-datejust-41-126300": "Against the Explorer 36, you get a date and more size for $1,050 more. The smooth bezel keeps it sober, so skip it if you want the fluted look. The Jubilee only adds $200 at list, and it's the one I'd try on first.",
   "rolex-explorer-ii-226570": "For at least $1,200 less than a steel GMT-Master II, you still get the jumping local hour. What you give up is the turning bezel, so it tracks one other time zone and no more. It's also a lot of watch at 50mm lug-to-lug, so try it on a smaller wrist before you commit.",
   "tudor-royal-40-gold": "Here you get a solid gold bezel, gold-capped crown and center links, and a day and date, for less than a steel Datejust 41. You give up easy strap swaps, since the bracelet is built into the design. If gold isn't your thing, the steel Royal costs a good deal less.",
+  "cartier-tank-must-large": "Buy it for the shape. It's 6.6mm thick, so it slides under a cuff, and it's quartz, so it's always ready. There's a solar version with the same case for less on a strap. It's only rated to 30m, so take it off before you swim.",
   "tudor-pelagos-39": "It costs less than the 42mm blue Pelagos at $6,025 and fits far more wrists. You trade the bigger watch's 500m for 200m, which is still plenty for swimming and diving. There's no date and no color choice, and I don't think it needs either.",
   "tudor-ranger-39-dune": "The Ranger is the tool watch here for people who don't need a bezel or a date. It costs far less than the Explorer 36 at $7,900 and still has a certified movement and a T-fit clasp. The painted numerals don't glow, so at night you're reading the hands and hour dots.",
   "tudor-black-bay-one-41-blue": "This is the Black Bay for someone who never turns the bezel. You lose the dive scale and get a dressier watch that costs less than the Pelagos 39. Its 50.2mm lug-to-lug is long, though, so measure your wrist first.",
