@@ -19,8 +19,9 @@ const EDGE = 0.022;        // the soft edge between dome and side wall [R] a hai
 const FLARE = 0.09;        // the hour blade widens where it runs into its hub [R]
 
 // NOT IN DIMS: blued steel, screen colours from shade to light. [R] WSTA0106-4 and 0138-4 across the blades: (17,26,40) to (5,30,60) at the
-// dark edge, (18,61,109) on the flat hub (which mirrors about 0.65 of white in the studio, seen from the front), (9,102,153) to (0,112,194), (30,160,198) to (0,169,231) in the light
-const BLUES = [[0.0, [8, 22, 48]], [0.2, [12, 40, 80]], [0.65, [16, 62, 112]], [1.2, [8, 102, 160]], [2.2, [30, 160, 212]], [5, [120, 200, 232]]];
+// dark edge, (18,61,109) on the flat hub (which mirrors about 0.65 of white in the studio, seen from the front), (9,102,153) to (0,112,194), (30,160,198) to (0,169,231) in the light;
+// the whole of WSTA0106-4's hands: median (23,70,117), lightest tenth (72,164,197). Navy with one narrow bright line, never cyan all over
+const BLUES = [[0, [10, 24, 50]], [0.2, [14, 42, 78]], [0.7, [20, 66, 114]], [1.4, [12, 90, 144]], [2.6, [42, 152, 198]], [5, [120, 196, 222]]];
 
 /** Steel that shows its own oxide: the room's light picks the place on the scale from navy to bright blue, so it is never black nor grey. */
 function blued() {
