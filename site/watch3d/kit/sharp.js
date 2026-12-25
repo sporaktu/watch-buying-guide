@@ -105,7 +105,7 @@ const PARS = `
 			float a = float( i ) * 0.7853982;
 			least = min( least, dot( here, textureLod( sharpG, at + 2.2 * vec2( cos( a ), sin( a ) ) * sharpSize.xy, 0.0 ).xyz * 2.0 - 1.0 ) );
 		}
-		return smoothstep( 0.55, 0.92, least );
+		return smoothstep( 0.8, 0.97, least );
 	}
 	/** What the lobe of a face meets: one ray for a mirror, a few spread over the lobe for satin. */
 	vec4 sharpMirror( const in vec3 P, const in vec3 N, const in vec3 V, const in float rough ) {

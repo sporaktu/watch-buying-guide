@@ -36,6 +36,8 @@ it is on: read it before you trust a picture.
 
 - A reflection can show only what is in the picture. The far side of the crown, or a link off the edge of the window,
   is not there to mirror, and the studio shows as before.
+- Grooves a pixel or two wide (the steps of the Portugieser's bezel, the gap round the Explorer's dial) can still speckle a
+  little at the closest zoom.
 - The compare view and the pictures in a page's frame (cards) are drawn plain.
 - It fades out as night falls, so the lume is as it was.
 
