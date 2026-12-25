@@ -19,6 +19,11 @@ export function sizeOf(lines) {
     /** The bracelet's chain, the strap's path of a version. */
     bracelet: (m) => once(`${m.line} bracelet`, () => (line(m).bracelet.pitch ? solveNested : solveBracelet)(line(m).D, line(m).bracelet)),
     strap: (m) => once(`${m.line} strap ${m.buckle || ''}`, () => (m.buckle === 'folding' ? solveFolding : solveStrap)(line(m).D, line(m).strap)),
+    /** The head's outline for the flat dial (watch3d/flat.js, about.flat.outline): the case with its crown, a hair over. */
+    outline(m) {
+      const { outerX, endY, crownX3 } = line(m).D, o = 0.1, y = endY + o, l = -outerX - o, r = crownX3 + o;
+      return [[l, -y], [r, -y], [r, y], [l, y]];
+    },
     /** Failures of every line, empty when all hold. */
     checkDims() {
       const bad = [];

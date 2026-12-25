@@ -13,6 +13,7 @@ export const about = {
   views: {
     back: { dir: [0.6, 0.1, -0.79], dist: 165, target: [-1.4, -0.5, -21.1] },
   },
+  flat: { outline: size.outline(models[0]) },     // the flat dial shows the whole case and is not cut to a circle
   options: { axes, models },
 };
 

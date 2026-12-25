@@ -14,6 +14,7 @@ export const about = {
     hero: { dir: [0.38, 0.41, 0.83], dist: 165, target: [-2.2, 0.9, -19.4] },
     back: { dir: [0.6, 0.1, -0.79], dist: 170, target: [-1.7, 0.1, -21.3] },
   },
+  flat: { outline: size.outline(models[0]) },     // the flat dial shows the whole case and is not cut to a circle
   options: { axes, models },
 };
 

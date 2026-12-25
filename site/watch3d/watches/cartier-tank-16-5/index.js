@@ -15,6 +15,7 @@ export const about = {
     side: { dir: [1, 0.06, 0.03], dist: 170, target: [0.2, 0.2, -27.7] },
     back: { dir: [0.6, 0.1, -0.79], dist: 176, target: [-5.2, -0.5, -24] },
   },
+  flat: { outline: size.outline(models[0]) },     // the flat dial shows the whole case and is not cut to a circle
   options: { axes, models },
 };
 

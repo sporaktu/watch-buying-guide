@@ -17,6 +17,7 @@ export const about = {
     clasp: { dir: [0.12, -0.16, -1], dist: 194, target: [-1.2, 0.8, -20.3] },
     bracelet: { dir: [0.5, -0.9, 0.33], dist: 164, target: [-1.4, -2.6, -25] },
   },
+  flat: { outline: size.outline(models[0]) },     // the flat dial shows the whole case and is not cut to a circle
   options: { axes, models },
 };
 
