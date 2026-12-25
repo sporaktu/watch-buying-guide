@@ -1,5 +1,6 @@
 // The versions Cartier sells of the Tank 22 mm wide, the first is the default. Where each was found: research/watch3d/cartier-tank.md.
-// line: which measures (dims.js); back: which engraving (families/tank/back.js); stone: the cabochon, a spinel where nothing is said;
+// line: which measures (dims.js); back: which engraving (families/tank/back.js); loops: 'flat' where the strap's two are plain;
+// release: quick-release bars; stone: the cabochon, a spinel where nothing is said;
 // no: the case number on the back, only where a picture shows it.
 // A choice two widths share has the same id and name in both. A watch sold with two straps is listed once with each.
 export const axes = [
@@ -35,9 +36,9 @@ export const axes = [
 const must = { line: 'must', model: 'must', metal: 'steel' }, louis = { line: 'louis', model: 'louis', movement: 'quartz', back: 'louis-quartz', stone: 'sapphire' }, wound = { line: 'wound', model: 'louis', movement: 'wound', back: 'louis-wound', stone: 'sapphire' };
 export const models = [
   { ref: 'WSTA0107', ...must, movement: 'quartz', dial: 'silver', band: 'bracelet', back: 'must-quartz' },
-  { ref: 'WSTA0135', ...must, movement: 'quartz', dial: 'silver', band: 'calf-black', back: 'must-quartz' },
+  { ref: 'WSTA0135', ...must, movement: 'quartz', dial: 'silver', band: 'calf-black', release: true, back: 'must-quartz' },
   { ref: 'WSTA0121', ...must, movement: 'solar', dial: 'solar', band: 'bracelet', back: 'must-solar' },
-  { ref: 'WSTA0137', ...must, movement: 'solar', dial: 'solar', band: 'calf-black', loops: 'flat', back: 'must-solar' },
+  { ref: 'WSTA0137', ...must, movement: 'solar', dial: 'solar', band: 'calf-black', release: true, loops: 'flat', back: 'must-solar' },
   { ref: 'WGTA0342', ...louis, metal: 'yellow', dial: 'grained', band: 'alligator-tan' },
   { ref: 'WGTA0358', ...louis, metal: 'yellow', dial: 'grained', band: 'brushed-burgundy' },
   { ref: 'WGTA0358-brown', ...louis, metal: 'yellow', dial: 'grained', band: 'brushed-brown' },

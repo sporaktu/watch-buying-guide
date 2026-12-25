@@ -36,7 +36,7 @@ export function sheet(ni, nj, vert) {
 export default (size) => ({
   async buildStrap({ M, metal, model, report }) {
     const D = size.of(model), S = size.strap(model), o = S.o, group = new THREE.Group(), lists = {}, into = (name, g) => (lists[name] ||= []).push(g); group.name = 'strap';
-    const mats = await makeLeather(model.band, { M }), F = metal(model);
+    const mats = await makeLeather(model.band, { M }), F = metal(model), bare = mats.L.kind === 'brushed', groove = bare ? 0 : GROOVE;     // bare: no stitches at all
 
     // ---- the pieces as surfaces
     const lines = { short: S.shortLine, long: S.longLine }, had = new Map(), tip0 = o.long - o.tip, slot0 = S.uP - SLOT.back;
@@ -65,6 +65,7 @@ export default (size) => ({
     const runs = new Map();
     for (const list of Object.values(rows)) for (const path of list) { const run = [0]; for (let i = 1; i < path.length; i++) run.push(run[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); runs.set(path, { run, n: Math.round(run[run.length - 1] / o.stitch) }); }
     const seam = (piece, s, x) => {
+      if (bare) return [9, 0];
       let best = 81, at = 0;
       for (const path of rows[piece]) { const { run, n } = runs.get(path), all = run[run.length - 1];
         for (let i = 1; i < path.length; i++) {
@@ -73,7 +74,7 @@ export default (size) => ({
         } }
       return [Math.sqrt(best), at];
     };
-    const outside = (piece, s, x) => T(piece, s) - mix(PAD[0], PAD[1], smooth((s - 5) / 40)) * smooth(s / 4) * (1 - near(piece, s)) * Math.min(1, Math.abs(x) / full(s)) ** 2.6 - GROOVE * Math.exp(-((seam(piece, s, x)[0] / 0.4) ** 2));
+    const outside = (piece, s, x) => T(piece, s) - mix(PAD[0], PAD[1], smooth((s - 5) / 40)) * smooth(s / 4) * (1 - near(piece, s)) * Math.min(1, Math.abs(x) / full(s)) ** 2.6 - groove * Math.exp(-((seam(piece, s, x)[0] / 0.4) ** 2));
     const end = { short: S.uP, long: o.long }, A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], E = [0, 0, 0];
     /** The way out of the outside at a spot, from its neighbours, so that every sheet of it agrees where two meet. */
     const normal = (piece, s, x, n) => {
@@ -132,7 +133,7 @@ export default (size) => ({
           if (w.x0) into(`${hide}, holes`, sheet(17, 2, (i, j, v) => { spot(Math.PI * i / 16, k * w.x0, j ? 0.02 : 1, v); v.n = [-k, 0, 0]; }));
         }
       }
-      if (mats.L.release) {      // the quick-release pin in its slot on the inside
+      if (model.release) {      // the quick-release pin in its slot on the inside
         const k = piece === 'short' ? 1 : -1, q = line(piece, PIN.s), x1 = k * PIN.x * full(0) / 9.52, x0 = x1 - k * PIN.long, off = -U(piece, PIN.s), at = (x, s, h, v) => { v.p = [x, q.P[0] + q.T[0] * s + q.N[0] * h, q.P[1] + q.T[1] * s + q.N[1] * h]; }, out = (v, x, s, h) => { v.n = [x, q.T[0] * s + q.N[0] * h, q.T[1] * s + q.N[1] * h]; };
         into(`${hide}, holes`, sheet(25, 2, (i, j, v) => { const a = TAU * i / 24, c = Math.cos(a), e = Math.sin(a); at((c * k > 0 ? x1 : x0) + (j ? 0.5 * c : 0), j ? 0.5 * e : 0, off - 0.02, v); out(v, 0, 0, -1); }));
         into(`${hide}, pin`, sheet(2, 13, (i, j, v) => { const a = TAU * j / 12; at(i ? x1 : x0 + k * 0.4, 0.24 * Math.cos(a), off + 0.05 + 0.24 * Math.sin(a), v); out(v, 0, Math.cos(a), Math.sin(a)); }));
@@ -152,8 +153,8 @@ export default (size) => ({
     };
     const sew = (piece, path, n, faces) => { const { run } = runs.get(path), all = run[run.length - 1], spot = (d) => { let i = 1; while (i < run.length - 1 && run[i] < d) i++; const t = (d - run[i - 1]) / (run[i] - run[i - 1]); return path[i - 1].map((q, c) => mix(q, path[i][c], t)); };
       for (let k = 0; k < n; k++) for (const face of faces) stitch(`strap-${piece}, ${face > 0 ? 'thread' : 'sewn'}`, piece, spot(all * k / n), spot(all * (k + 1) / n), face); };
-    for (const piece of ['short', 'long']) for (const path of rows[piece]) sew(piece, path, runs.get(path).n, [1, -1]);
-    { const s = S.uP - BACK - 1.4, h = full(s) - o.stitchIn, path = [[s, -h], [s, h]]; runs.set(path, { run: [0, 2 * h] }); sew('short', path, Math.round(2 * h / 2.6), [-1]); }      // [R] WSTA0136-5: the row across before the buckle
+    if (!bare) for (const piece of ['short', 'long']) for (const path of rows[piece]) sew(piece, path, runs.get(path).n, [1, -1]);
+    if (!bare) { const s = S.uP - BACK - 1.4, h = full(s) - o.stitchIn, path = [[s, -h], [s, h]]; runs.set(path, { run: [0, 2 * h] }); sew('short', path, Math.round(2 * h / 2.6), [-1]); }      // [R] WSTA0136-5: the row across before the buckle
     // [R] WSTA0138-5: two turns of thread round each edge of the short piece just before the buckle
     for (const k of [1, -1]) for (const e of [-0.27, 0.27]) {
       const s = S.uP - 4.3 + e, f = line('short', s), h = full(s), hi = T('short', s), lo = -U('short', s), r = 0.27, path = [[h - 1.5, hi - 0.2], [h - 0.5, hi - 0.02], [h - 0.08, hi - 0.4], [h, (hi + lo) / 2], [h - 0.08, lo + 0.35], [h - 0.5, lo + 0.02], [h - 1.5, lo + 0.2]];
