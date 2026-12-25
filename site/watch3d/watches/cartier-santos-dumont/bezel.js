@@ -7,7 +7,7 @@
 // [M] maker, [R] read off a picture, [E] estimate.
 import { BRUSH_TILE } from '../../kit/geo.js';
 import { Skin, sheet, smooth, screw, stand, slope, groupOf, freeing } from '../../families/santos/case.js';
-import { fitted } from '../../families/santos/bezel.js';
+import { fitted, glasses } from '../../families/santos/bezel.js';
 import { roundRect } from './dims.js';
 
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
@@ -100,6 +100,7 @@ export default function (size) {
   }
 
   function buildCrystal({ M, report }) {
+    const glass = glasses(M);
     const outer = new Skin(), inner = new Skin(), gasket = new Skin(), p0 = roundRect(D.openX - GAP, D.openY - GAP, D.openR - GAP, 20, 10), N = p0.length, z = (y) => rim(y) + over, dz = slope(z), low = (y) => z(y) - D.glassT;
     const edge = p0.map((p, i) => { const a = p0[(i + N - 1) % N], b = p0[(i + 1) % N], t = unit([b[0] - a[0], b[1] - a[1]]); return { p, n: [t[1], -t[0]] }; }), flat = edge.map(({ p, n }) => [p[0] - SOFT * n[0], p[1] - SOFT * n[1]]), uv = (x, y) => [x / 30, y / 30];
     if (Math.max(sheet(outer, flat, [], z, { uv }), sheet(inner, flat, [], low, { up: -1, uv })) > 1e-3 && report?.warnings) report.warnings.push('the crystal has a hole in it');
@@ -109,7 +110,7 @@ export default function (size) {
       return { p: [p[0] - n[0] * r, y, z(y) - SOFT * (1 - Math.cos(f))], n: unit([n[0] * Math.sin(f), n[1] * Math.sin(f) - dz(y) * Math.cos(f), Math.cos(f)]) };
     });
     gasket.grid(N + 1, 2, (i, j) => { const { p, n } = edge[i % N], d = j ? -0.1 : 0.08; return { p: [p[0] + n[0] * d, p[1] + n[1] * d, low(p[1]) - 0.03], n: [0, 0, 1] }; });   // the seal under the crystal's edge
-    return freeing(groupOf('crystal', outer.mesh('crystal top', M.crystal, false), inner.mesh('crystal underside', M.crystalInner, false), gasket.mesh('gasket', M.gasket, false)));
+    return freeing(groupOf('crystal', outer.mesh('crystal top', glass[0], false), inner.mesh('crystal underside', glass[1], false), gasket.mesh('gasket', M.gasket, false)), glass);
   }
   return { buildBezel, buildCrystal, height };
 }

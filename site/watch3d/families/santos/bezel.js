@@ -8,6 +8,17 @@ import { BRUSH_TILE } from '../../kit/geo.js';
 import { roundRect } from './size.js';
 import { Skin, sheet, smooth, allRound, screw, stand, slope, groupOf, freeing } from './case.js';
 
+/** The two sides of the crystal: the kit's, without its blue tint and never adding more than `most` to what lies under them (1 is white), so that a pale dial does not burn out when tipped. */
+export function glasses(M) {
+  return [[M.crystal, 0.16, 0.13], [M.crystalInner, 0.07, 0.05]].map(([kit, strength, most]) => {
+    const m = kit.clone(); m.specularColor.setRGB(1, 1, 1); m.specularIntensity = strength;
+    m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.indirectSpecular /= 1.0 + dot( reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${most.toFixed(3)};`); };
+    m.customProgramCacheKey = () => `santos glass ${most}`;
+    return m;
+  });
+}
+
 /** The even polynomial of the given number of terms that comes nearest to a table [[y, z], ...]: a curve with no waves in it. */
 export function fitted(table, terms = 3) {
   const e = table[table.length - 1][0], A = Array.from({ length: terms }, () => Array(terms + 1).fill(0));
@@ -93,6 +104,7 @@ export default function (size) {
   }
 
   function buildCrystal({ M, report }) {
+    const glass = glasses(M);
     const outer = new Skin(), inner = new Skin(), gasket = new Skin(), G = GLASS_GAP, E = GLASS_EDGE;
     const rim = ringOf(D.openX - G, D.openY - G, D.openR - G), N = rim.length, z = (y) => top(y) + over, dz = slope(z), low = (y) => z(y) - D.glassT;
     const flat = rim.map(({ p, n }) => [p[0] - E * n[0], p[1] - E * n[1]]), uv = (x, y) => [x / 30, y / 30];
@@ -105,7 +117,7 @@ export default function (size) {
     });
     // the seal under the crystal's edge: only a hairline of it shows
     gasket.grid(N + 1, 2, (i, j) => { const { p, n } = rim[i % N], d = j ? -0.02 : 0.08; return { p: [p[0] + n[0] * d, p[1] + n[1] * d, low(p[1]) - 0.03], n: [0, 0, 1] }; });
-    return freeing(groupOf('crystal', outer.mesh('crystal top', M.crystal, false), inner.mesh('crystal underside', M.crystalInner, false), gasket.mesh('gasket', M.gasket, false)));
+    return freeing(groupOf('crystal', outer.mesh('crystal top', glass[0], false), inner.mesh('crystal underside', glass[1], false), gasket.mesh('gasket', M.gasket, false)), glass);
   }
   return { buildBezel, buildCrystal };
 }

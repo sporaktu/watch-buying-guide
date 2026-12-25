@@ -45,10 +45,22 @@ export const size = sizeOf({ D, over: { across: 35.1, thick: 8.83, lugToLug: 42 
     headings: [-40, -51, -62, -73, -85, -97, -107.1, -122.3, -132.5, -150, -157.5, -167.5],   // [R] the last six; [E] the first
     thickness: 2.75, over: 1.65,            // [R]
   } },
-  // the second strap, on its folding buckle (strapline.js, 'double')
+  dial: {
+    SET: 'medium', BLOCK: 0.53, SECRET: { x: -4.885, y: -9.2, w: 1.59, deg: 52.7 },
+    SWISS: { cap: 0.3, y: -10.87, at: [[-1.97, -0.25], [0.35, 1.95]] }, THIN: [[-4.18, -8.42], [-5.36, -9.95]],
+  },      // [R]
+  hands: { SHAPES: {
+    hour: { out: [0.25, 1.0, 0.43, 5.95, 6.85] }, minute: { out: [0.35, 0.7, 0.47, 9.0, 9.88] },
+    hourSteel: { out: [0.25, 1.0, 0.43, 5.95, 6.85] }, minuteSteel: { out: [0.35, 0.7, 0.47, 9.0, 9.88] },
+    hourLume: { out: [0.5, 0.95, 0.78, 5.85, 7.0], win: [0.19, 1.55, 0.41, 5.85, 6.45] },
+    minuteLume: { out: [0.47, 0.7, 0.68, 8.7, 9.9], win: [0.125, 1.28, 0.4, 8.68, 9.4] },
+    seconds: { len: 9.8, tip: 0.09, root: 0.13, tail0: 0.13, tail1: 0.19, tailY: -3.0 },
+    secondsSteel: { len: 9.8, tip: 0.1, root: 0.14, tail0: 0.17, tail1: 0.21, tailY: -3.0 },
+  } },      // [R]
   case: { GUARD_DROP: 1.05 },                   // [R]
   bracelet: { screwAt: 0.68, endScrew: 2.4 },   // [R] WSSA0029's front: the screws nearer to the middle than the large's
   clasp: { plaqueX: 5.03, plaqueY: 3.1, markHigh: 8.3, markWide: 4.2 },   // [R]
+  // the second strap, on its folding buckle (strapline.js, 'double')
   strap: { line: {
     kind: 'double', bar: [17.8, 1.2], heading0: -34 * Math.PI / 180, lugX: 9.24, segments: 65,
     width: 18.3, end: 14.6, top: 1.4, under: 1.35, endTop: 1.0, endUnder: 0.95,   // [E] by the large's
