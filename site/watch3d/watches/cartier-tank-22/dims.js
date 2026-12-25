@@ -47,7 +47,7 @@ const LOUIS = {
 /** The same, hand-wound: flanks rounded to the front and to the back, the back a cushion held by four screws. */
 const WOUND = {
   ...MUST, flank: 'round',
-  brancardTop: 4.95, innerTopZ: 4.85, shoulderZ: 3.6, barTopZ: 4.6, barEdgeZ: 3.6, bezelTop: 4.8, glassEdge: 5.05, glassTop: 5.57, glassT: 0.9,
+  brancardTop: 4.95, innerTopZ: 4.85, shoulderZ: 3.6, barTopZ: 4.6, barEdgeZ: 3.6, bezelTop: 4.8, glassEdge: 5.3, glassTop: 5.57, glassT: 0.9,
   backX: 10.1, backY: 11.1, backR: 0.8, backEdgeZ: -0.5, backZ: -1.05, backBevel: 3, backScrews: [[8.96, 9.97]],     // [R] WGTA0010-7
   sideScrewY: 7.2, sideScrewZ: 1.8, sideScrewR: 0.75,
   crownZ: 1.6, crownR: 2.22, crownX0: 11.1, crownX1: 11.95, crownX2: 13.45, crownX3: 15.2, coneR0: 1.83, coneR1: 1.45, stoneR: 1.33,
