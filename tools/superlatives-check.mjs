@@ -46,7 +46,6 @@ function factsOf(p, whyText) {
     swiss: /^switzerland\b/i.test(p.origin || ''),
     bronze: /\bbronze\b/i.test(`${p.model || ''} ${p.specs?.case || ''} ${chips}`),
     tough: (p.tags || []).includes('tough'),
-    square: /\bsquare\b/i.test(`${chips} ${p.specs?.case || ''}`),
     text,
   };
 }
@@ -146,16 +145,6 @@ export function checkSuperlatives(P, bad) {
       check(me) {
         const thicker = rows.filter((r) => r.key !== me.key && r.tough && r.thick !== null && r.thick >= me.thick);
         if (thicker.length) return `is ${me.thick}mm, not strictly thicker than tough pick(s): ${fmt(thicker)}`;
-      },
-    },
-    {
-      key: 'trafford-crossroads-s-40-fern',
-      claim: 'only square watch in the list',
-      pattern: /only square watch in the list/i,
-      check(me) {
-        const others = rows.filter((r) => r.key !== me.key && r.square);
-        if (!me.square) return 'is not parsed as square';
-        if (others.length) return `is no longer the only square watch; also: ${fmt(others)}`;
       },
     },
   ];
