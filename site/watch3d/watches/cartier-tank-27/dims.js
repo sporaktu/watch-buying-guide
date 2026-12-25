@@ -33,6 +33,10 @@ const BRACELET = {
   lip: [[2.56, 1.81], [1.83, 1.72], [1.52, 1.65], [1.38, 1.52], [1.33, 1.35], [1.36, 1.12], [1.51, 0.84], [1.64, 0.52], [1.7, 0.1], [1.64, -0.3], [1.54, -0.54], [1.41, -0.78], [1.41, -0.92], [1.5, -1.02], [1.77, -1.06]],
   lastTop: [[8.0, 1.52], [7.2, 1.63], [6.0, 1.74], [4.8, 1.8], [3.6, 1.78], [3.0, 1.74]], sink: { short: -0.3, last: -0.1 }, open: 0.17,
   bar: [3.97, 6.16], screw: [3.33, 0.25], firstScrew: [3.23, 0.05], screws: [0, 5, 6, 7, 8], hole: [6.0, -0.58],     // the polished bar [R] front; screws on the links with these numbers from the case
+  // the folding clasp [R] side: its middle, how far it leans, its outer face from the middle to the ends (alike to both sides), its hinges; [R] inside, WSTA0105-6: the widths,
+  // the T slots and the word on the 12 side [middle, length, height]. It is narrower than the plates, about as wide as the large Must's.
+  clasp: { y: -0.4, lean: 0.0075, line: [[0, -45.6], [3, -45.55], [5, -45.42], [7.4, -45.12], [9, -44.85], [11, -44.37], [13, -43.72], [15.3, -42.8], [17.4, -41.66], [19, -40.72]],
+    eye: 17.27, eyeR: 1.5, screwR: 1.0, slot: 0.16, slots: true, wide: 11.5, hinge: 5.0, slot0: 1.23, head0: 1.74, head1: 2.9, wide0: 3.6, swell: 1.6, swiss: [9.75, 6.2, 0.77] },
   endTop: [[11.9, 4.45], [13, 4.0], [14, 3.38], [15, 2.62], [15.85, 1.95], [17, 1.08], [18, 0.36]],     // the end piece's outer face [R] side: seen from y 15.8 on, before that it runs under the case's front line
 };
 

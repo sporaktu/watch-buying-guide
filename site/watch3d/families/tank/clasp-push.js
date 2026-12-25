@@ -78,11 +78,13 @@ export const stadium = (l, w, n = 10) => [1, -1].flatMap((s) => Array.from({ len
 
 export default (size) => ({
   buildClasp({ metal, model, renderer }) {
-    const B = size.bracelet(model), o = B.spec, F = metal(model), S = shapes(B), k = o.plateW / C.plateW, out = new Bins(), group = new THREE.Group(); group.name = 'clasp';
+    const B = size.bracelet(model), o = B.spec, F = metal(model), S = o.clasp ? null : shapes(B), k = o.plateW / C.plateW, out = new Bins(), group = new THREE.Group(); group.name = 'clasp';
     const [ey, ez] = C.eye, wide = (y) => { const a = abs(y); return a <= C.flat ? C.wide : C.blade + (C.wide - C.blade) * max(0, 1 - (a - C.flat) / (C.ease - C.flat)) ** 1.9; };
     const ring = (a) => { const t = a * PI / 180; return [ey + C.eyeR * cos(t), ez + C.eyeR * sin(t), cos(t), sin(t)]; }, neg = (f) => (y) => -f(y), at = (v) => () => v;
     // where the block lies: under the middle link's underside, turned a little
-    const low = B.middle.P[1] + linkOf(o).down * o.padT, tilt = C.tilt * PI / 180, place = new THREE.Matrix4().makeRotationX(tilt).setPosition(0, C.off * k, low + (C.gap - C.low) * k);
+    // `clasp` in the dims says so where it was read off itself (Française, WSTA0067-7)
+    const own = o.clasp, tilt = own ? own.lean : C.tilt * PI / 180, place = new THREE.Matrix4().makeRotationX(tilt);
+    if (own) place.setPosition(0, own.y, own.z - C.low * k); else place.setPosition(0, C.off * k, B.middle.P[1] + linkOf(o).down * o.padT + (C.gap - C.low) * k);
     place.multiply(new THREE.Matrix4().makeScale(k, k, k));
 
     // the block: its middle, and a slanted end on either side
@@ -110,7 +112,7 @@ export default (size) => ({
         out.add('soft', on(lathe([[[rim, -0.05], [rim, z0 + R * cos(a1)]], Array.from({ length: 7 }, (_, i) => { const a = a1 * (1 - i / 6); return [rim / r * R * sin(a), z0 + R * cos(a)]; })], { segs: 28 })));
       }
       // the lug that carries the hinge, up into the link over it
-      const links = [...B.links.map((f, i) => [f, S.pads[i]]), ...B.plates.map((f, i) => [f, S.plates[i]])], e = (mirror ? -1 : 1) * ey, p = new THREE.Vector3(), inside = (z) => { p.set(0, e, z).applyMatrix4(place); return links.some(([f, poly]) => { const dy = p.y - f.P[0], dz = p.z - f.P[1], u = dy * f.T[0] + dz * f.T[1], v = dy * f.N[0] + dz * f.N[1]; return v > -S.down + 0.1 && v < 2 && u > poly.reduce((m, q) => min(m, q[0]), 9) && u < poly.reduce((m, q) => max(m, q[0]), -9); }); };
+      const links = own ? B.links.map((f) => [f, [[-f.len / 2, 0], [f.len / 2, 0]]]) : [...B.links.map((f, i) => [f, S.pads[i]]), ...B.plates.map((f, i) => [f, S.plates[i]])], e = (mirror ? -1 : 1) * ey, p = new THREE.Vector3(), inside = (z) => { p.set(0, e, z).applyMatrix4(place); return links.some(([f, poly]) => { const dy = p.y - f.P[0], dz = p.z - f.P[1], u = dy * f.T[0] + dz * f.T[1], v = dy * f.N[0] + dz * f.N[1]; return v > (own ? -0.6 : 0.1 - S.down) && v < 2 && u > poly.reduce((m, q) => min(m, q[0]), 9) && u < poly.reduce((m, q) => max(m, q[0]), -9); }); };
       let z = ez - C.eyeR; while (z > ez - 6 && !inside(z)) z -= 0.05;
       body(out, { outer: line(e - 0.6, e + 0.6, z, 2), inner: line(e - 0.6, e + 0.6, ez - 0.6, 2), x0: at(-C.tongue + 0.4), x1: at(C.tongue - 0.4), r0: 0.05, r1: 0.05 });
       for (const s of [1, -1]) { const w = (v) => [-1, 1].map((x) => ({ p: [x * (C.tongue - 0.45), e + s * 0.6, v], n: [0, s, 0] })); out.add('satin', skin(w(z), w(ez - 0.6))); }
@@ -131,17 +133,17 @@ export default (size) => ({
       const face = new THREE.ShapeGeometry(new THREE.Shape(turn(cap.map(([u, v, nu, nv]) => [u - nu * R, v - nv * R])))); out.add('soft', on(face, P.x));
     }
 
-    // the small screw in its inside
-    { const q = C.screw, a0 = Math.asin(q.slot / q.r), half = Array.from({ length: 11 }, (_, i) => { const a = a0 + (PI - 2 * a0) * i / 10; return [q.r * cos(a), q.r * sin(a)]; }), set = (g) => { g.rotateZ(q.turn * PI / 180); g.translate(q.x, q.y, C.up); return g; };
+    // the small screw in its inside; the Française has a second one across from it [R] WSTA0067-9
+    for (const w of own && own.screws === 2 ? [1, -1] : [1]) { const q = C.screw, a0 = Math.asin(q.slot / q.r), half = Array.from({ length: 11 }, (_, i) => { const a = a0 + (PI - 2 * a0) * i / 10; return [q.r * cos(a), q.r * sin(a)]; }), set = (g) => { g.rotateZ(q.turn * PI / 180); g.translate(w * q.x, w * q.y, C.up); return g; };
       out.add('dark', set(new THREE.CircleGeometry(q.r + 0.07, 28).translate(0, 0, 0.01)));
       for (const t of [0, PI]) { const h = blank(half, { z0: 0.005, z1: 0.07, bevel: 0.04, steps: 2 }); for (const g of [domed(h.top, [0, 0], q.r, 0.25), h.edge]) out.add('soft', set(g.rotateZ(t))); }
       out.add('engraved', set(new THREE.PlaneGeometry(2 * q.r - 0.04, 2 * q.slot + 0.02).translate(0, 0, 0.02))); }
 
     for (const m of out.meshes({ satin: F.satin, polished: F.polished, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'clasp')) { m.geometry.applyMatrix4(place); group.add(m); }
-    const { mesh, own } = engrave({ W: 12.4, H: 2 * C.end - 0.3, top: C.up, F, renderer, words: (x, grow) => {
+    const { mesh, own: ours } = engrave({ W: 12.4, H: 2 * C.end - 0.3, top: C.up, F, renderer, words: (x, grow) => {
       script(x, 0, C.cartier[0], C.cartier[1], grow); const [y, len, cap] = C.steel; sans(x, 'STAINLESS STEEL', 0, y - cap / 2, cap, len, 0.16 + grow / cap);
     } });
     mesh.name = 'clasp, words'; mesh.updateMatrix(); mesh.geometry.applyMatrix4(mesh.matrix).applyMatrix4(place); mesh.position.set(0, 0, 0); group.add(mesh);
-    return { group, dispose() { for (const m of own) m.dispose(); } };
+    return { group, dispose() { for (const m of ours) m.dispose(); } };
   },
 });

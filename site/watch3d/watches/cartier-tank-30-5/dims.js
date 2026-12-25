@@ -33,6 +33,8 @@ const BRACELET = {
   lip: [[2.43, 1.76], [1.82, 1.63], [1.63, 1.56], [1.51, 1.46], [1.47, 1.33], [1.48, 1.17], [1.62, 0.9], [1.76, 0.6], [1.84, 0.15], [1.78, -0.28], [1.67, -0.55], [1.56, -0.75], [1.59, -0.88], [1.69, -0.98], [2.0, -1.01]],
   lastTop: [[9.2, 1.52], [8.4, 1.59], [7.2, 1.68], [6.0, 1.72], [4.8, 1.68], [3.6, 1.6], [3.0, 1.53]], sink: { short: -0.03, last: -0.3 }, open: 0.03,
   bar: [4.8, 7.08], screw: [3.6, 0.48], firstScrew: [3.3, 0], screws: [0, 5, 6, 7, 8], hole: [7.27, -0.77],     // the polished bar [R] front; screws on the links with these numbers from the case
+  // the clasp with push pieces [R] side: the same part as the extra-large Must's (families/tank/clasp-push.js); the middle of its block and the block's outer face
+  clasp: { y: -0.05, z: -53.42, lean: 0, screws: 2 },
   endTop: [[13.75, 5.6], [15, 5.0], [16, 4.4], [17, 3.7], [17.8, 3.08], [19, 2.13], [20, 1.22]],     // the end piece's outer face [R] side: seen from y 17.8 on, before that it runs under the case's front line
 };
 

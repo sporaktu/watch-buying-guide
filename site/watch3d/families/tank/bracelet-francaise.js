@@ -26,6 +26,7 @@ const K = {
   shortGap: 0.5,               // [R] WSTA0067-8: in the short and the last links two plates meet over so much dark
   slant: 0.4, crease: 0.8, tip: 0.15,      // [R] front and WSTA0067-8: at the plates a pad's hollow end, the crease before its round end and that end lie so much further on than at the flank
   noseR: 1.42,                 // [R] side: the round of the end piece in the first link's hollow
+  strip: 0.17,                 // [E] how far off the round ends the dark strips in their joints lie
   rim: 0.12, inner: 0.1,       // [E] the round of a pad's edges
   slots: [3, 0, 0, 0, 0, 2, -8, 0, 12, 0],
 };
@@ -176,12 +177,12 @@ export function endShapes(D, B, S) {
   // the shoulder follows the tongue until its round begins
   const round = []; for (let a = 38; a > -112; a -= 10) round.push([py + K.noseR * cos(a * PI / 180), pz + K.noseR * sin(a * PI / 180)]);
   const keep = top.filter((p) => hypot(p[0] - py, p[1] - pz) > K.noseR + 0.75 && p[0] < py + 0.9), bend = through([keep[keep.length - 2], keep[keep.length - 1], round[0], round[1]], 6).slice(6, 13);
-  const shoulder = densify(roundCorners([[o.endY0, foot + 0.02], ...round.slice().reverse(), ...bend.slice().reverse(), ...keep.slice(0, -1).reverse()].map(([y, z], i) => (i ? [y - 0.01, z - 0.02] : [y, z]))), 99, 0.06, 0.62);
+  const shoulder = densify(roundCorners([[o.endY0, foot + 0.004], ...round.slice().reverse(), ...bend.slice().reverse(), ...keep.slice(0, -1).reverse()].map(([y, z], i) => (i ? [y - 0.002, z - 0.004] : [y, z]))), 99, 0.06, 0.62);
   return { tongue, shoulder };
 }
 function endPiece(out, D, B, S) {
   const X = B.spec.plateW / 2, W = D.innerX - 0.03, same = (g) => g, { tongue, shoulder } = endShapes(D, B, S);
-  const shade = (u, v) => (v < -0.5 ? 0.9 : 1 - 0.55 * max(0, u) ** 3), cut = { r: 0, n: 1, grey: 0.6 }, rim = { r: 0.07, n: 1, grey: 0.7 };
+  const shade = (u, v) => (v < -0.5 ? 0.9 : 1 - 0.55 * max(0, u) ** 3), cut = { r: 0, n: 1, grey: 1 }, rim = { r: 0.07, n: 1, grey: 0.7 };
   bar(out, same, tongue, -X, X, cut, cut, { top: 'brushed', wall: 'brushed', nTop: 1, shade });
   for (const s of [1, -1]) bar(out, same, shoulder, s > 0 ? X - 0.2 : -W, s > 0 ? W : 0.2 - X, s > 0 ? cut : rim, s > 0 ? rim : cut, { top: 'brushed', wall: 'brushed', nTop: 1, shade });
 }
@@ -191,11 +192,11 @@ export default (size) => ({
     const D = size.of(model), B = size.bracelet(model), o = B.spec, F = metal(model), S = shapes(B), group = new THREE.Group(); group.name = 'bracelet';
     const check = checks(B, S); if (report) { report.bracelet = { ...B.summary, band: check }; for (const t of [...B.failures, ...check.failures]) report.warnings.push(`bracelet: ${t}`); }
     const X = o.plateW / 2, Xi = X + K.seam, W = o.width / 2, half = new Bins(), padTop = o.pads === 'polished' ? 'polished' : 'brushed';
-    const ends = (u) => 1 - 0.7 * u ** 4, seam = { r: 0.1, n: 2, grey: 0.55 };
+    const ends = (u) => 1 - 0.7 * u ** 4, seam = { r: 0.1, n: 2, grey: 0.55 }, closed = { r: 0.02, n: 1, grey: 0.9 }, cut = { r: 0, n: 1, grey: 1 };
     B.links.slice(0, B.n).forEach((f, i) => {
       const put = placed(f), from = -f.len / 2, to = f.len / 2, sc = i === 0 ? o.firstScrew : o.screw, screws = o.screws.includes(i) ? [[from + sc[0], sc[1], LINK.ringR]] : [], last = f.kind === 'last', hole = [from + o.hole[0], o.hole[1], LINK.holeR];
       // the light in the joints: a round end in the hollow of the next, and the hollow itself
-      const grey = ([u, v], n) => (last && u > to - 0.3 ? 1 : 1 - 0.75 * smooth((1.15 - v) / 0.9) * smooth((abs(n[0]) - 0.35) / 0.4));
+      const grey = ([u, v], n, q) => (last && q === 0 ? 0.25 : last && u > to - 0.3 ? 1 : 1 - 0.75 * smooth((1.15 - v) / 0.9) * smooth((abs(n[0]) - 0.35) / 0.4));
       for (const s of [1, -1]) pad(half, put, S.pads[i][0], S.pads[i][1], s * W, s * Xi, { top: padTop, grey, u0: i * 3.7 + s, holes: [...(s > 0 ? screws : []), ...(last ? [hole] : [])] });
       for (const [u, v] of screws) screw(half, put, LINK, 1, W, u, v, K.slots[i]);
       if (last) for (const s of [1, -1]) {
@@ -204,10 +205,14 @@ export default (size) => ({
       }
     });
     const mid = (q, top, i) => bar(half, placed(q.f), q.prof, -X, X, seam, seam, { crown: 0.02, top, wall: 'walls', shade: ends, u0: i * 5.1 + 2 });
-    S.plates.forEach((q, i) => mid(q, 'brushed', i)); S.bars.forEach((q, i) => mid(q, 'polished', i)); S.ends.forEach((q) => mid(q, 'brushed', 3));
+    S.plates.forEach((q, i) => mid(q, 'brushed', i)); S.bars.forEach((q, i) => mid(q, 'polished', i)); S.ends.forEach((q) => bar(half, placed(q.f), q.prof, -Xi - 0.02, Xi + 0.02, closed, closed, { top: 'brushed', wall: 'walls', shade: ends, u0: 17.3 }));      // [R] WSTA0105-6: one piece with the pads beside them
     // dark behind the slits beside the bars and between two plates that meet: from inside one to inside the other
     const back = (s0, s1) => { const a = S.slab(s0, s1, 1.0, 0.1, 0.1, 2), g = new THREE.BoxGeometry(2 * Xi + 0.1, s1 - s0, 1.0); g.translate(0, 0, -1.6); half.add('dark', placed(a.f)(g)); };
     B.links.slice(0, B.n).forEach((f, i) => { const at = (u) => S.along(i, u), g = K.gap; if (f.kind === 'whole') { back(at(o.bar[0] - g - 0.25), at(o.bar[0] + 0.25)); back(at(o.bar[1] - 0.25), at(o.bar[1] + g + 0.25)); } else back(at(o.bar[0] - g - 0.25), at(o.bar[0] - g + K.shortGap + 0.25)); });
+    // dark in the pads' joints, or one would see through from straight on: a thin strip half way between a round end and the hollow it lies in
+    const strip = (put, round) => { const n = round.length, off = (d) => round.map((p, i) => { const a = round[max(i - 1, 0)], b = round[min(i + 1, n - 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [p[0] + (b[1] - a[1]) / l * d, p[1] - (b[0] - a[0]) / l * d]; }), prof = [...off(K.strip + 0.05), ...off(K.strip).reverse()]; for (const s of [1, -1]) bar(half, put, prof, s > 0 ? X - 0.1 : 0.4 - W, s > 0 ? W - 0.4 : 0.1 - X, cut, cut, { top: 'dark', under: 'dark', wall: 'dark', nTop: 1 }); };
+    B.links.slice(0, B.n - 1).forEach((f, i) => { const to = f.len / 2; strip(placed(f), S.pads[i][0][0].filter(([u, v]) => u > to + 0.25 && v > -1 && v < 0.95)); });
+    { const [y, z] = B.pins[0], a0 = Math.atan2(B.links[0].T[1], B.links[0].T[0]); strip((g) => g, Array.from({ length: 11 }, (_, i) => { const a = a0 + (i / 10 - 0.5) * 1.5; return [y + K.noseR * cos(a), z + K.noseR * sin(a)]; })); }
     endPiece(half, D, B, S);
     const all = new Bins(); for (const [bin, list] of Object.entries(half.bins)) for (const g of list) { all.add(bin, g); const t = g.clone(); t.rotateZ(PI); all.add(bin, t); }
     // dark in the hair line under the wrist

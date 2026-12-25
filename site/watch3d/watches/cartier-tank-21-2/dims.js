@@ -33,6 +33,10 @@ const BRACELET = {
   lip: [[2.8, 1.75], [2.2, 1.68], [1.93, 1.59], [1.75, 1.45], [1.68, 1.25], [1.7, 1.08], [1.77, 0.88], [1.88, 0.6], [1.95, 0.25], [1.89, -0.21], [1.77, -0.6], [1.78, -0.74], [1.87, -0.86], [2.1, -0.9]],
   lastTop: [[7.1, 1.55], [6.6, 1.59], [5.4, 1.66], [4.2, 1.69], [3.2, 1.67]], sink: { last: -0.1 }, open: 0.17,
   bar: [3.9, 5.65], screw: [3.2, 0.23], firstScrew: [2.98, 0.15], screws: [0, 8, 9], hole: [5.4, -0.47],     // the polished bar [R] front; screws on the links with these numbers from the case
+  // the folding clasp [R] side: its middle, how far it leans, its outer face from the middle to the ends (alike to both sides), its hinges; [R] inside, WSTA0129-6: the widths,
+  // the T slots and the word on the 12 side [middle, length, height]
+  clasp: { y: 0.19, lean: -0.0127, line: [[0, -42.92], [3, -42.89], [5, -42.8], [7.8, -42.45], [9.2, -42.12], [10.8, -41.62], [12.5, -40.98], [14, -40.32], [15.86, -39.27], [17, -38.6]],
+    eye: 15.81, eyeR: 1.38, screwR: 0.92, slot: 0.18, slots: true, wide: 10.6, hinge: 4.6, slot0: 1.12, head0: 1.5, head1: 2.58, wide0: 3.25, swell: 1.6, swiss: [8.6, 5.6, 0.75] },
   endTop: [[9.7, 4.1], [10.7, 3.6], [11.5, 3.05], [12.25, 2.55], [13.5, 1.72], [14.55, 0.95]],     // the end piece's outer face [R] side: seen from y 12.2 on, before that it runs under the case's front line
 };
 
