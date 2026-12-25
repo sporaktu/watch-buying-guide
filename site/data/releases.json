@@ -7,7 +7,16 @@
    "The Rolex Lady-Datejust 28 joins the 41 and 36 under Size, with all 88 versions Rolex sells without diamonds. Pick steel, steel and gold, or solid yellow or Everose gold, on the Oyster, Jubilee or President bracelet.",
    "It has its own case, crown, dials and bracelets. The Jubilee and the President close with a hidden clasp, so all you see of it is a small Rolex coronet. Every version shows its price."
   ]
- }, {
+ },
+ {
+  "id": 246,
+  "date": "2026-12-25",
+  "title": "A closer Headquarters map",
+  "notes": [
+   "The Headquarters map now zooms in to the street, with cities, states and cantons to find your way by. Click an open dot again and it closes."
+  ]
+ },
+ {
   "id": 240,
   "date": "2026-12-24",
   "title": "Cool movements",
