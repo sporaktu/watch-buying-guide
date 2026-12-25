@@ -32,7 +32,7 @@ const LINES = { hair: [[0.5, 0.42], [0.5, 0.8]], band: [[0.6, 0.5], [0.6, 0.8]] 
 export const COL = {
   light: { ground: 0x8f938a, groundCase: 0xa3a79d, digit: 0x0a0c0f, print: 0x15181b, line: 0x4a4e4a },   // [R] a4a89a on the picture
   dark: { ground: 0x1c1c1d, groundCase: 0x242425, digit: 0x8f8a83, print: 0xd9dcdd, line: 0x5d564f },    // [R] 262626 and the figures 57514b in Casio's dull light, brighter seen square on
-  led: '#ffc440',                                        // [M] "LED: Amber". Its yellow heart [R]; led() below turns it amber away from the lamp
+  led: '#ffc440', glow: '#ff9416',                      // [M] "LED: Amber". Its yellow heart, and the color it spreads [R]; led() below turns it amber away from the lamp
 };
 
 /** The LED sits behind the left edge at half height: how bright its light is over the window [R] (Casio's picture ABL-100WE-1A_LED). For uv in mm from the middle. */
@@ -97,7 +97,7 @@ export function makeFinish(M, renderer) {
   }
   // Light figures on dark let the light through; dark figures stop it. So by night the lit thing is the ground on one and the figures on the other.
   ground.light.emissiveMap = F.darkDigit.emissiveMap = shine;       // by day their own light is black, so the map does nothing
-  ground.light.userData.lume = { color: COL.led, strength: 0.42 };
+  ground.light.userData.lume = { color: COL.glow, strength: 0.3 };     // the kit's halo adds its own light: fitted by eye to Casio's picture of the lit display
   F.darkDigit.userData.lume = { color: COL.led, strength: 0.42 };
   F.lightGround = ground.light; F.darkGround = ground.dark;
   F.shadow = new THREE.MeshBasicMaterial({ color: 0x23261f, transparent: true, opacity: 0.17, depthWrite: false });
