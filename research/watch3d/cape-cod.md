@@ -78,7 +78,7 @@ W408331WW00, W408373WW00, W408375WW00, W408376WW00.
   and grained in the middle. Back engraved TITANIUM and CC5.841 with a serial number round a sapphire window. 10.36 mm thick [P].
 - **Mini.** Front: W408339WW00, 15.05 px a mm. Sunburst dial with four raised numerals, or none on the taupe, slate and burgundy dials. Heights
   are scaled from the Small [E]; a dealer gives 6 mm [P].
-- **Bracelet of the Small.** Fronts of W060115WW00 (18.17 px a mm) and W403520WW00. Five rows, 13.9 mm wide, one link every 6.0 mm, the rows
+- **Bracelet of the Small.** Fronts of W060115WW00 (18.17 px a mm) and W403520WW00. Five rows, 13.9 mm wide, one link every 6.9 mm, the rows
   between half a link further on. On the watch in steel and gold only those two rows are gold.
 
 ## Movements

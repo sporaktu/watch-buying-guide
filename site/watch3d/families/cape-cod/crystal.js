@@ -5,13 +5,8 @@ import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge } from '../../kit/geo.js';
 import { roundSquare } from './numerals.js';
 
-/** The glass of a version: the heights of its top and its underside at y. Arched from 12 to 6 like the steel cases, flat on the titanium
- *  one, whose top is flat [R]: there as high as the other at its middle [E]. */
-export function glassOf(size, model) {
-  if (model?.metal !== 'titanium') return { top: size.glassTop, under: size.glassUnder, flat: false };
-  const z = size.own('crystal', 'FLAT_Z', size.D.glassZ);
-  return { top: () => z, under: () => z - size.D.glassThick, flat: true };
-}
+/** The glass of a size: the heights of its top and its underside at y, arched from 12 to 6 on the steel and the titanium cases alike [R]. */
+export const glassOf = (size) => ({ top: size.glassTop, under: size.glassUnder });
 
 export default (size) => {
   const { D } = size, own = (name, value) => size.own('crystal', name, value);
@@ -25,11 +20,11 @@ export default (size) => {
 
   const loop = (d) => roundSquare(D.openHalfX - PLAY - d, D.openHalfY - PLAY - d, Math.max(0.05, D.openR - PLAY - d), LOOP);
   /** A net over the plate from the line at inset d to its middle, on the arch z(y), looking up or down. */
-  function arch(d, z, up, flat) {
+  function arch(d, z, up) {
     const { p } = loop(d), rows = [1, 0.9, 0.75, 0.6, 0.45, 0.3, 0.15, 0], s = up ? 1 : -1;
     const g = gridGeo(rows.length, p.length, (i, j, o) => { o[0] = p[j][0] * rows[i]; o[1] = p[j][1] * rows[i]; o[2] = z(o[1]); }, null, { closedJ: true, flip: up });
     const P = g.attributes.position, N = g.attributes.normal;      // the arch's own normals: it is a parabola
-    for (let i = 0; i < P.count; i++) { const k = flat ? 0 : P.getY(i) / D.faceR, l = Math.hypot(1, k); N.setXYZ(i, 0, s * k / l, s / l); }
+    for (let i = 0; i < P.count; i++) { const k = P.getY(i) / D.faceR, l = Math.hypot(1, k); N.setXYZ(i, 0, s * k / l, s / l); }
     return g;
   }
   /** The glass from the foot of its side to where the arch begins. */
@@ -51,14 +46,14 @@ export default (size) => {
     ]);
   }
 
-  function buildCrystal({ M, model }) {
-    const group = new THREE.Group(), glass = glassOf(size, model);
+  function buildCrystal({ M }) {
+    const group = new THREE.Group(), glass = glassOf(size);
     group.name = 'crystal';
     const outer = M.crystal.clone(), inner = M.crystalInner.clone();
     outer.specularIntensity = GLASS.outer; inner.specularIntensity = GLASS.inner;
     const add = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; group.add(m); return m; };
-    add(merge([arch(EDGE, glass.top, true, glass.flat), ...rim(glass)]), outer, 'crystal-outer', 20);
-    add(arch(0, glass.under, false, glass.flat), inner, 'crystal-inner', 19);
+    add(merge([arch(EDGE, glass.top, true), ...rim(glass)]), outer, 'crystal-outer', 20);
+    add(arch(0, glass.under, false), inner, 'crystal-inner', 19);
     const grey = new THREE.MeshStandardMaterial({ color: own('RING_COLOUR', 0x7b7c7c), metalness: 0, roughness: 0.55, vertexColors: true });
     grey.userData.sparkle = { room: 'soft', strength: 1 };
     add(ring(glass), grey, 'gasket', 0).receiveShadow = true;

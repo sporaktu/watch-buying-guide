@@ -3,7 +3,7 @@
 // together and changed is the kit's (kit/versions.js). Nothing on the watch is pressed or turned by the reader. What moves: the hands.
 //
 // Nothing is the same on every version, so everything is a unit that is built again when a version needs another one: the case with its
-// crown by the metal, the back by the metal and the movement, the crystal by the shape of the case, then the face, the hands, the band.
+// crown by the metal and the movement (an automatic is deeper), the back and the crystal too, then the face, the hands, the band.
 //
 // Who builds what (the seams). Every size comes from dims.js by way of size.js, and from band.js for the strap:
 //   case.js      the two rails from tip to tip with the lugs, the body between them, its face up to the crystal's groove, the flank
@@ -12,7 +12,7 @@
 //   back.js      the brushed plate from z 0 to D.plateThick with its four screws and the sunk medallion.
 //   dial.js      the dial at z D.dialZ, its numerals and print, and the wall from it up to the crystal (buildDial).
 //   numerals.js  the shapes of the numerals and the letters, as outlines.
-//   titanium.js  the titanium case, flat on top, with its own crown (buildCase, buildCrown).
+//   titanium.js  the titanium case, flat from side to side, with its own crown (buildCase, buildCrown).
 //   window.js    the back of the automatics: a plate with four screws round a sapphire window (buildBack).
 //   movement.js  the H1912 behind that window (buildMovement).
 //   crystal.js   the sapphire between size.glassUnder and size.glassTop with the grey line round it; meshes named 'crystal...', the
@@ -29,23 +29,23 @@ import { makeMetals } from './finish.js';
 import { makeRooms } from './rooms.js';
 import { faceOf } from './faces.js';
 import { leatherOf } from './leathers.js';
+import { automatic } from './size.js';
 
 const titanium = (m) => m.metal === 'titanium';
-/** The automatics are the versions whose back shows the movement: the two dials with a date window and a seconds hand. */
-export const automatic = (m) => m.dial === 'waffle' || m.dial === 'anthracite';
+const kind = (m) => (automatic(m) ? 'automatic' : 'quartz');
 const CASE = () => import('./case.js'), TITANIUM = () => import('./titanium.js'), RUBBER = () => import('./rubber.js'), LINKS = () => import('./links.js');
 
 export const FIXED = [];
 export const UNITS = {
-  case: { key: (m) => m.metal, parts: (m) => [['case', titanium(m) ? TITANIUM : CASE, 'buildCase'], ['crown', titanium(m) ? TITANIUM : CASE, 'buildCrown']] },
-  back: { key: (m) => `${m.metal} ${automatic(m) ? 'automatic' : 'quartz'}`, parts: (m) => (automatic(m)
+  case: { key: (m) => `${m.metal} ${kind(m)}`, parts: (m) => [['case', titanium(m) ? TITANIUM : CASE, 'buildCase'], ['crown', titanium(m) ? TITANIUM : CASE, 'buildCrown']] },
+  back: { key: (m) => `${m.metal} ${kind(m)}`, parts: (m) => (automatic(m)
     ? [['back', () => import('./window.js'), 'buildBack'], ['movement', () => import('./movement.js'), 'buildMovement']]
     : [['back', () => import('./back.js'), 'buildBack']]) },
-  crystal: { key: (m) => (titanium(m) ? 'flat' : 'arched'), parts: () => [['crystal', () => import('./crystal.js'), 'buildCrystal']] },
+  crystal: { key: kind, parts: () => [['crystal', () => import('./crystal.js'), 'buildCrystal']] },
   face: { key: (m) => m.dial, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
   // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
   hands: { key: (m) => m.dial, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
-  band: { key: (m) => `${m.tour} ${m.leather || m.strap} ${m.clasp || ''}`, parts: (m) => {
+  band: { key: (m) => `${m.tour} ${m.leather || m.strap} ${m.clasp || ''} ${kind(m)}`, parts: (m) => {
     if (m.tour === 'bracelet') return [['bracelet', LINKS, 'buildBracelet'], ['clasp', LINKS, 'buildClasp']];
     if (m.strap.startsWith('rubber')) return [['strap', RUBBER, 'buildStrap'], ['buckle', RUBBER, 'buildBuckle']];
     return [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', m.clasp === 'folding' ? () => import('./folding.js') : () => import('./buckle.js'), 'buildBuckle']];
@@ -59,7 +59,7 @@ export const capeCod = (size, models) => inVersions({
     const rooms = makeRooms(renderer), metals = makeMetals(M, rooms, models);
     // metals: finish.js, metals.of(model): its case's, metals.trim(model): its crown's, hands' and buckle's; face(model): its dial; leather(model): the strap's colours; path(model): the strap's way round the wrist
     return {
-      metals, rooms, face: (m) => faceOf(m.dial), leather: leatherOf, path: (m) => size.band(m.tour),
+      metals, rooms, face: (m) => faceOf(m.dial), leather: leatherOf, path: (m) => size.of(m).band(m.tour),
       keep: [rooms, ...Object.values(metals.sets)], dispose() { metals.dispose(); rooms.dispose(); },
     };
   },

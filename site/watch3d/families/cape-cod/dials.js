@@ -6,6 +6,7 @@
 //
 //   dial   NUMERALS { h, gap, line, thin, at }   height over all, space between two figures, the ink line's width, how much is taken
 //                                                off each side of the traced strokes, the middles by hour; an hour left out has none
+//          FILLS    { top, foot }   how light the grey fields are at the head and at the foot of the dial, against the Small's
 //          RAISED   { high, ease, wall, sink, tone }   numerals that stand on the dial; wall and sink: a rim round a white filling;
 //                                                tone: how light their metal is, where it would be lost on a pale dial
 //          WORDS    a list, see numerals.js
@@ -14,7 +15,7 @@
 //          CENTRE   { half, corner, y } a square field in the middle: band (the pale one the track lies on), cells or grain
 //          SUNRAY   { dark, pale } the brushed rays' colours as they are seen: in the shade and in the two light fans
 //          RIDGE    { half, wide, high } a fine raised line round the dial;  LINES { pitch, wide } cut from side to side
-//   hands  BATON, HUB, FILL, SECONDS, LENGTH, TONE as in hands.js
+//   hands  BATON, HUB, FILL, SECONDS, LENGTH, LOOK as in hands.js
 import { placed, spaced } from './numerals.js';
 
 const each = (t) => Object.fromEntries(Object.entries(t).map(([h, [x, y]]) => [h, [x, y]]));
@@ -54,18 +55,20 @@ const TABLES = {
   },
   29: {
     dial: { '*': {
-      NUMERALS: { h: 2.95, gap: 0.42, line: 0.085, thin: 0.072, at: each({ 12: [-0.25, 8.45], 1: [5.09, 8.45], 2: [8.82, 5.26], 4: [8.84, -5.16], 5: [5.24, -8.49], 6: [0, -8.49], 7: [-5.19, -8.49], 8: [-8.79, -5.09], 9: [-8.79, 0.07], 10: [-7.99, 5.26], 11: [-4.81, 8.45] }) },
+      NUMERALS: { h: 2.95, gap: 0.42, line: 0.106, thin: 0.072, at: each({ 12: [-0.25, 8.45], 1: [5.09, 8.45], 2: [8.82, 5.26], 4: [8.84, -5.16], 5: [5.24, -8.49], 6: [0, -8.49], 7: [-5.19, -8.49], 8: [-8.79, -5.09], 9: [-8.79, 0.07], 10: [-7.99, 5.26], 11: [-4.81, 8.45] }) },
       WORDS: [placed('HERMES', [-2.52, 2.52], [4.39, 5.14], 0.12), placed('PARIS', [-1.64, 1.64], [3.54, 4.09], 0.1)],
+      FILLS: { top: 1.25, foot: 1 },
       TRACK: { r: 6.45, long: 0.28, wide: 0.1, heavy: [0.33, 0.22], bare: [13, 14, 15, 16, 17], pearls: [0, 30, 45], pearl: 0.35 },
       DATE: { at: [7.12, 0], half: [1, 0.76], corner: 0.15, frame: { half: [1.485, 1.28], corner: 0.5, line: 0.07 }, figures: { h: 1.12, s: 0.12, gap: 0.05 } },
     } },
-    hands: { '*': { FILL: { half: 0.165, from: 2, short: 0.35 }, SECONDS: { len: 8.17, half: 0.11, tail: 2.3, tailHalf: 0.15, hub: 0.62 } } },
+    hands: { '*': { LOOK: { tone: 0.75, card: 0.6, rough: 0.3, floor: 0.2 }, FILL: { half: 0.14, from: 2, short: 0.35 }, SECONDS: { len: 8.17, half: 0.14, end: 1, tail: 2.3, tailHalf: 0.14, hub: 0.62 } } },
   },
   33: {
     dial: {
       '*': {
-        NUMERALS: { h: 3.5, gap: 0.5, line: 0.1, thin: 0.09, at: each({ 12: [0, 9.9], 1: [5.74, 9.9], 2: [10.25, 6.0], 4: [10.3, -6.0], 5: [5.85, -10], 6: [0, -10], 7: [-5.6, -10], 8: [-10.26, -6.0], 9: [-10.26, 0], 10: [-9.5, 6.0], 11: [-5.96, 9.9] }) },
+        NUMERALS: { h: 3.5, gap: 0.5, line: 0.075, thin: 0.09, at: each({ 12: [0, 9.9], 1: [5.74, 9.9], 2: [10.25, 6.0], 4: [10.3, -6.0], 5: [5.85, -10], 6: [0, -10], 7: [-5.6, -10], 8: [-10.26, -6.0], 9: [-10.26, 0], 10: [-9.5, 6.0], 11: [-5.96, 9.9] }) },
         WORDS: [placed('HERMES', [-2.88, 2.88], [4.08, 4.86], 0.135), placed('PARIS', [-1.93, 1.93], [3.13, 3.71], 0.11), placed('sWIss MADE', [-2.45, 2.45], [-12.42, -12.0], 0.075)],
+        FILLS: { top: 1.5, foot: 1.5 },
         TRACK: { x: 6.33, y: 6.5, long: 0.42, wide: 0.1, heavy: [0.46, 0.28] },
         CENTRE: { half: [6.95, 7.12], corner: 0.5, y: 0, band: 1.1 },
         DATE: { at: [10.45, 0], half: [1.28, 1.0], corner: 0.05, bevel: 0.3, figures: { h: 1.5, s: 0.21, gap: 0.1 } },
@@ -88,10 +91,10 @@ const TABLES = {
       },
     },
     hands: {
-      '*': { LENGTH: LONG, BATON: { top: 0.13, short: 0.2, start: [2.3, 2.3], round: 0.3, neck: 0.13 }, HUB: { minute: 0.86, hole: 0.24, pin: 0.18 }, SECONDS: { len: 11.6, half: 0.09, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
-      waffle: { SECONDS: { len: 11.3, half: 0.09, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
+      '*': { LENGTH: LONG, LOOK: { tone: 0.85, card: 0.85, rough: 0.2, floor: 0.17 }, BATON: { top: 0.13, short: 0.2, start: [2.3, 2.3], round: 0.3, neck: 0.13 }, HUB: { minute: 0.86, hole: 0.24, pin: 0.18 }, SECONDS: { len: 11.6, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
+      waffle: { SECONDS: { len: 11.3, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
       // the bright orange hand with a paddle behind the hub, over white-filled batons
-      anthracite: { TONE: 0.45, FILL: { half: 0.17, from: 2.35, short: 0.3, lume: true }, SECONDS: { len: 11, half: 0.1, tail: 4.2, tailHalf: 0.1, hub: 0.86, paddle: { from: 2.1, half: 0.42 }, color: 0xf0643c } },
+      anthracite: { LOOK: { tone: 0.45, card: 0.6, rough: 0.2, floor: 0.14 }, FILL: { half: 0.17, from: 2.35, short: 0.3, lume: true }, SECONDS: { len: 11, half: 0.1, tail: 4.2, tailHalf: 0.1, hub: 0.86, paddle: { from: 2.1, half: 0.42 }, color: 0xf0643c } },
     },
   },
 };

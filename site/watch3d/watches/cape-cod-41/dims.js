@@ -47,5 +47,14 @@ const strap = {
   double: { pin: 97, tail: 33, holes: 6, holeAt: 3 },              // [E]
 };
 
-export const size = sizeOf({ D, strap, over: { across: 33 } });
+// The automatics are deeper: 10.36 mm in all on the titanium one [M, by the press]; the steel one holds the same movement [E].
+const deep = { D: {
+  railTop: [[0, 10.35], [4, 10.3], [9, 9.95], [12.5, 9.5], [14.8, 8.9], [17.6, 7.7], [20.6, 5.7], [22.5, 3.4], [23.3, 1.7]],   // [E]
+  railUnder: [[0, 6.6], [3.4, 6.5], [7.4, 6.2], [10.7, 5.8], [14, 5.2], [16.4, 4.4], [17.7, 3.6], [19.3, 2.5], [20.9, 1.6], [23.3, 0.9]],   // [E]
+  flankZ: 1.0, faceZ: 9.8, glassZ: 9.85, glassThick: 1.1,           // [E]
+  dialZ: 7.0, printZ: 7.02, hourZ: 7.4, minuteZ: 7.7, secondsZ: 7.98, capZ: 8.2,   // [E]
+  plateThick: 1.0, crownR: 2.8, crownZ: 4.4, crownX1: 19.6,         // [E], the crown [R]
+} };
+
+export const size = sizeOf({ D, strap, deep, over: { across: 33 } });
 export const checkDims = size.checkDims;

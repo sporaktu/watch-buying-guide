@@ -1,0 +1,24 @@
+# Hermès Cape Cod, Large 37 mm, by default W043640WW00
+
+One size of the Cape Cod range. The part files are shared by the sizes and stand in `site/watch3d/families/cape-cod/`; this folder holds the
+Large's measurements (`dims.js`) and versions (`models.js`). How the parts are built, their wording and their finish are in the Small's notes
+(`site/watch3d/watches/cape-cod-31/NOTES.md`). Every figure's source is in `research/watch3d/cape-cod.md`.
+
+## The versions
+
+Steel, opaline silvered dial, quartz with seconds and date: W043640WW00 on étoupe Swift and W043638WW00 on natural Barenia, single tour;
+W043651WW00 on étoupe Swift and W043653WW00 on natural Barenia, double tour.
+
+## What is this size's own
+
+- Everything on the front is read off W043640WW00 (20.03 px a mm) and the heights off a camera solve on a side view of the same case.
+- The dial: eleven numerals with a black outline, a round minute track with raised dots at 12, 6 and 9, the date at 3 in a frame.
+- The hands: batons with a white filling in a steel frame, and a thin gray seconds hand.
+
+## Behaviour
+
+The date shows today's day. The seconds hand of this quartz watch goes once a second.
+
+## Lume
+
+None. The hands' filling is white, but Hermès names no luminous material, so it stays dark at night.

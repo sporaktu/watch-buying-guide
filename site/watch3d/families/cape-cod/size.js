@@ -23,8 +23,14 @@ export function curve(table) {
   };
 }
 
-/** over: what the maker publishes and checkDims() holds the measures to: { across }. */
-export function sizeOf({ D, strap, over, ...tables }) {
+/** The automatics are the versions whose back shows the movement: the two dials with a date at 6. */
+export const automatic = (m) => m.dial === 'waffle' || m.dial === 'anthracite';
+
+/** over: what the maker publishes and checkDims() holds the measures to: { across }.
+ *  deep: { D, strap, ... } what the automatics of the size have otherwise: their movement needs a deeper case than the quartz one. A part
+ *  file never sees the difference: its functions are made for both, and the version asked for picks. */
+export function sizeOf({ deep, ...given }) {
+  const { D, strap, over, ...tables } = given;
   const railTop = curve(D.railTop), railUnder = curve(D.railUnder);
   /** The rail's outer edge seen from the front, as a positive x at y: straight, then round to the tip. */
   const railX = curve([[0, D.half], [D.railBendY, D.half], ...D.lug.map(([x, y]) => [y, x])]);
@@ -62,6 +68,7 @@ export function sizeOf({ D, strap, over, ...tables }) {
     need(D.crownX0 > D.half - 0.6 && D.crownX1 > D.crownX0 + 1 && D.crownZ - D.crownR > 0, 'the crown is out of place');
     for (const tour of ['single', 'double']) if (strap[tour]) for (const f of size.band(tour).failures) bad.push(`${tour} tour: ${f}`);
     if (tables.links) for (const f of size.chain().failures) bad.push(`bracelet: ${f}`);
+    if (other) for (const f of other.checkDims()) bad.push(`automatic: ${f}`);
     return bad;
   }
 
@@ -74,11 +81,21 @@ export function sizeOf({ D, strap, over, ...tables }) {
 
   const made = new Map(), bands = {};
   /** The part file made for this size: make is its default export. */
-  const part = (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); };
+  const part = (make) => {
+    if (made.has(make)) return made.get(make);
+    const mine = make(size), theirs = other?.part(make);
+    const both = !other ? mine : Object.fromEntries(Object.entries(mine).map(([name, f]) =>
+      [name, typeof f === 'function' ? (kit, ...rest) => (kit?.model && automatic(kit.model) ? theirs : mine)[name](kit, ...rest) : f]));
+    made.set(make, both);
+    return both;
+  };
   /** The strap's path (band.js), once or twice round. */
   const band = (tour) => (bands[tour] ??= solveBand(strap, tour));
   /** The bracelet's way (chain.js), for a size that has one. */
   let links; const chain = () => (links ??= solveChain(size, tables.links.CHAIN));
+  const other = deep && sizeOf({ ...tables, over, ...deep, D: { ...D, ...deep.D }, strap: { ...strap, ...deep.strap } });
   const size = { D, strap, over, own, railTop, railUnder, railX, faceZ, glassTop, glassUnder, band, chain, checkDims, part };
+  /** The size as a version has it. */
+  size.of = (m) => (other && automatic(m) ? other : size);
   return size;
 }

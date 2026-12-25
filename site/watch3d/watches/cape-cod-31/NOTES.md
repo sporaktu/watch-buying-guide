@@ -1,0 +1,104 @@
+# Hermès Cape Cod, Small 31 mm: the main notes of the range
+
+Four sizes, one line in the list. The part files are shared and stand in `site/watch3d/families/cape-cod/`; each size's folder holds its own
+measurements (`dims.js`) and versions (`models.js`). What is here about shapes and finish goes for all sizes; the notes of the Mini
+(`cape-cod-27`), the Large (`cape-cod-37`) and the 41 mm (`cape-cod-41`) say what is theirs. Every figure's source is in
+`research/watch3d/cape-cod.md`.
+
+## Which watch
+
+The Small model in steel with the opaline silvered dial, quartz, 31 mm by Hermès's count and 23 mm wide. By default W040243WW00, on the long
+double tour strap in orange Swift calfskin. Twelve versions:
+
+| Reference | Dial | Strap |
+|---|---|---|
+| W040243WW00, W040246WW00, W040233WW00 | silvered | double tour: orange Swift, étoupe Swift, natural Barenia |
+| W400554WW00, W056582WW00, W055623WW00 | silvered | double tour: gold Epsom, black, navy |
+| W040245WW00, W040232WW00, W040231WW00 | silvered | single tour: étoupe Swift, natural Barenia, black Epsom |
+| W403297WW00 | lined silver with four raised numerals | single tour, rose sakura Swift |
+| W403520WW00 | silvered | steel bracelet |
+| W060115WW00 | silvered with gold numerals | steel and gold bracelet, gold crown |
+
+## What differs from the task
+
+- The task has small and large sizes. Hermès sells four now: Mini 27, Small 31, Large 37 and 41 mm. All four are here.
+- Hermès calls the Small 31 mm "lug to lug". On its own pictures, scaled by its 23 mm width, it is 33.1 mm from tip to tip. The model follows
+  the pictures.
+- hermes.com refused to be read. Its facts come from copies of its pages in the Internet Archive.
+
+## How it was built
+
+Every shape is made from numbers in code; no picture is laid on the model. The case was measured on Hermès's front picture (27.68 px a mm),
+and its heights by solving the camera of two more, a side and a three-quarter back.
+
+| Unit | Parts | Changes with |
+|---|---|---|
+| case | case, crown | the metal |
+| back | back, or window and movement | the metal, quartz or automatic |
+| crystal | crystal | the shape of the case, arched or flat |
+| face | dial | the dial |
+| hands | hands | the dial |
+| band | strap and buckle, folding clasp, or bracelet and clasp | the strap, once or twice round, the clasp |
+
+## What is modelled
+
+- **Case.** Two round rails from lug tip to lug tip, arched along the watch, with a square body between them, as a link of anchor chain. The
+  lugs grow out of the body under the rails. A flank bulges out below each rail. Two faceted stubs reach over the strap's ends, and a steel bar
+  crosses between each pair of lugs. The crown is ribbed all round, with an H on its domed end.
+- **Dial.** The outlines of the twelve numerals, traced from Hermès's picture, with a thin plate of brushed gray metal in each. A polished wall
+  goes up to the crystal and mirrors the dial's edge, as in the picture. No date and no seconds hand: the Small has neither.
+- **Hands.** Polished batons with a flat top and sloping flanks, on a thin neck.
+- **Back.** A brushed plate with four slotted screws. In it, sunk, the round emblem with its relief: a carriage, horse and groom on a rope bar,
+  an H in a round frame, winged staffs and scrolls inside a ribbed border.
+- **Strap.** Two pieces of padded leather over a tan lining with painted edges, real holes, and every stitch as a body of its own on both faces.
+  The leather has its own grain: fine Swift, smooth Barenia with its uneven tone, pressed Epsom, goatskin, alligator.
+- **Double tour.** The long piece hangs from the bar at 6. It goes under the wrist, up the 12 o'clock side, over the top beside the case on the
+  9 o'clock side, down the 6 o'clock side and into the buckle on the short piece. It really goes round twice, as one path.
+- **Buckle.** A bent frame with a tongue, a pin and two leather keepers.
+- **Bracelet.** Five rows of rounded links, the rows between them half a link further on.
+
+## Wording on the watch
+
+| Where | Text | Read from |
+|---|---|---|
+| Dial | HERMÈS, PARIS, SWISS MADE | Hermès's front pictures |
+| Crown | H | Hermès's side and back pictures |
+| Back | the emblem with its H, no words | Hermès's pictures of the back |
+| Buckle | HERMÈS | Hermès's picture of the double tour |
+
+Left plain, because no picture can be read: the pressed square and a faint line of print on the strap's lining, the smallest lines in the
+back's emblem, and the bracelet clasp's signature, which dealers mention and nobody shows. Older watches have reference and serial numbers on
+the back; Hermès's present pictures show none.
+
+## Straps
+
+Colors are read off Hermès's pictures of each reference, off the lit middle of the leather, and stand in
+`site/watch3d/families/cape-cod/leathers.js`. Barenia and étoupe have white thread; the others are sewn in their own color.
+
+## Behaviour
+
+The hands show the time; there is nothing to press. Versions change under Configure without loading the page again.
+
+## Lume
+
+None. Hermès names no luminous material on this size, and the watch stays dark at night.
+
+## Tricks, stated
+
+- The black outlines and the words are painted on the dial's plate. The numerals' gray is a separate thin plate, so that it catches light.
+- The mirror image of the dial's edge in the wall round it is painted.
+- The holes of a strap that no other version shows are holes in the leather, not dark spots.
+- The crystal only adds what it mirrors, so it cannot veil the dial.
+
+## Light
+
+The case is all polished steel. In the kit's studio, a dark room with a few lamps, it came out nearly black, while Hermès's pictures show it
+light with thin dark lines. So the polished parts mirror a light room of their own (`rooms.js`). In the display case, which is dark between its
+lamps, they keep a gray floor and mirror a soft window straight ahead (`finish.js`).
+
+## Estimates
+
+- Everything marked [E] in `dims.js`: the crystal's height over the case, the dial's depth under it, the thickness of the leather, the
+  bracelet's thickness.
+- How deep the emblem's relief is. Its shapes are traced, its smallest figures simplified.
+- The crown has 36 ribs, from their spacing in the front pictures.

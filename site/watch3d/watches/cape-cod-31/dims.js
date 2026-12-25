@@ -50,10 +50,10 @@ const strap = {
 // The bracelet, W403520WW00 and W060115WW00. [R] is read on their front pictures; how thick it is and how the clasp lies cannot be seen there.
 const links = {
   CHAIN: {
-    pitch: 6.0, first: 3.4,                    // [R] from link to link in one row; from the spring bar to the first pin
+    pitch: 6.9, first: 4.1,                    // [R] from link to link in one row, as W403520WW00 shows it least tilted (6.7 and more); from the spring bar to the first pin
     barY: 14.85, barZ: 2.2,                    // [R], [E]
     up: 1.3, down: 1.3,                        // [E] the links above and below the line of the pins
-    steps: 47,                                 // [E] closes round a wrist of 162 mm; Hermès gives 155 to 170 [M]
+    steps: 41,                                 // [E] closes round a wrist of 163 mm; Hermès gives 155 to 170 [M]
     lid: 4, maxTurn: 24,                       // [E] steps either side of the middle that lie on the clasp's blades
     rows: { middle: 1.3, between: [1.3, 4.2], outer: [4.2, 6.95] },     // [R] x of the rows' edges
   },

@@ -58,6 +58,7 @@ function layout(size, dial) {
   // What the other dials have besides, see dials.js
   const RAISED = own('RAISED', null), DATE = own('DATE', null), CENTRE = own('CENTRE', null), RIDGE = own('RIDGE', null), LINES = own('LINES', null);
 
+  const FILLS = own('FILLS', null);
   const FIELD_Z = D.printZ + 0.012, COARSE = 0.4;      // [E] the top of the grey fields; their grain is that much coarser than the kit's steel [R]
   const HALF = Math.max(D.openHalfX, D.openHalfY);     // what the canvas covers, from the middle of the dial
   const RING = D.ringW - 0.06;                         // the wall runs on under the grey line round the crystal by the rest
@@ -366,13 +367,19 @@ function layout(size, dial) {
       add(merge([sheet({ out: middle, holes: [] }, z, (a, b) => [a / 3.4, b / 3.4], report), moulding([middle.slice().reverse()], [[-0.1, z], [0, D.dialZ]])]), m, 'dial middle');
     }
     if (CENTRE?.cells) { const m = keep(painted.clone()); m.vertexColors = true; add(cells(), m, 'dial cells').castShadow = true; }
-    const steel = RAISED || DATE?.bevel || RIDGE ? keep(cardSteel(M, rooms, metals.trim(model), RAISED?.tone)) : null;
+    const steel = RAISED || DATE?.bevel || RIDGE ? keep(cardSteel(M, rooms, metals.trim(model), { tone: RAISED?.tone })) : null;
     if (RAISED) {
       const { metal, white } = standing(report);
       if (hours.length) add(metal, steel, 'dial numerals').castShadow = true;
       if (white) { const m = keep(M.lume.clone()); m.color.set(0xa4a5a2); m.userData.lume = { color: '#8fe6d2', strength: 0.7 }; add(white, m, 'dial numerals filling'); }
     } else if (hours.length) {
-      add(merge(fields.flatMap((f) => [sheet(f, FIELD_Z, grain, report), ...loops(f).map((p) => side(p, D.dialZ - 0.01, FIELD_Z, grain))])), brushed(face.fill, FIELD), 'dial numerals');
+      const g = merge(fields.flatMap((f) => [sheet(f, FIELD_Z, grain, report), ...loops(f).map((p) => side(p, D.dialZ - 0.01, FIELD_Z, grain))])), m = brushed(face.fill, FIELD);
+      if (FILLS) {
+        const at = g.attributes.position, c = new Float32Array(at.count * 3);
+        for (let i = 0; i < at.count; i++) c.fill(FILLS.foot + (FILLS.top - FILLS.foot) * Math.min(1, Math.max(0, 0.5 + at.getY(i) / (2 * D.dialHalfY))), i * 3, i * 3 + 3);
+        g.setAttribute('color', new THREE.BufferAttribute(c, 3)); m.vertexColors = true;
+      }
+      add(g, m, 'dial numerals');
     }
     if (RIDGE) {
       const r = RIDGE.wide / 2, o = square(RIDGE.half, 0.12), m = brushed(face.ground, RIDGE_METAL);
