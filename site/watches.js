@@ -53,6 +53,12 @@ window.WBMFamilies = [
     { watch: 'ranger-79950', name: '39 mm' },
     { watch: 'ranger-36-79930', name: '36 mm' },
   ] },
+  { id: 'cape-cod', name: 'Hermès Cape Cod', sizes: [
+    { watch: 'cape-cod-31', name: '31 mm' },
+    { watch: 'cape-cod-37', name: '37 mm' },
+    { watch: 'cape-cod-41', name: '41 mm' },
+    { watch: 'cape-cod-27', name: '27 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -136,6 +142,9 @@ window.WBMWatches = [
   { face: 'Blue varnish chronograph, two low sub-dials', id: 'patek-5172g', name: 'Patek Philippe 5172G', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver square dial, outlined numerals', id: 'cape-cod-31', name: 'Hermès Cape Cod 31 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square dial, outlined numerals and date', id: 'cape-cod-37', name: 'Hermès Cape Cod 37 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square dial, square minute track', id: 'cape-cod-41', name: 'Hermès Cape Cod 41 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Sunburst silver, four numerals', id: 'cape-cod-27', name: 'Hermès Cape Cod 27 mm', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
