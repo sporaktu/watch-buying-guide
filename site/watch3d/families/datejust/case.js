@@ -30,7 +30,7 @@ export default (size) => {
   const FACET_Z = size.own('case', 'FACET_Z', -0.6), FACET_COT = size.own('case', 'FACET_COT', 0.3), FACET_E = D.lugTipY - 0.005, ROUND_E = D.lugTipOuterY - size.own('case', 'TIP_ROUND', 0.2);
   // NOT IN DIMS: how far the flank's top and foot lie inside its widest line. The front view shows 0.1 to 0.15 of flank outside the
   // bright edge [R]; how the bow is spread over the height is estimated.
-  const BARREL_TOP = 0.2, BARREL_FOOT = 0.07, BARREL_POWER = 2.5, BELLY = 0.45;
+  const BARREL_TOP = 0.2, BARREL_FOOT = 0.07, BARREL_POWER = size.own('case', 'BARREL_POWER', 2.5), BELLY = 0.45;
   // How far in the flank's top edge lies, for a size measured along its whole length: [y, inset], eased through; else it follows BARREL_TOP and the height.
   const INSET = size.own('case', 'INSET', []);
   function insetAt(y) {

@@ -48,9 +48,13 @@ export function sizeOf({ D, over, ...tables }) {
     return D.flankLow + (D.lugTipUnder - D.flankLow) * Math.pow(u, 2.1);
   }
 
+  // Where the outline straightens again toward the lug tips, [from this y, by this much a mm squared], for a size where it was read.
+  const FLARE = own('case', 'FLARE', null);
+
   /** Outer edge of the case seen from above, as a positive x at y. */
   function flankX(y) {
-    return D.caseR - D.flankBend * (Math.hypot(y, D.flankFrom) - D.flankFrom);
+    const x = D.caseR - D.flankBend * (Math.hypot(y, D.flankFrom) - D.flankFrom);
+    return FLARE ? x + FLARE[1] * clamp0(Math.abs(y) - FLARE[0]) ** 2 : x;
   }
 
   /** How far below the lens plane the height z looks to be: the sapphire counts for its thickness over its index. */

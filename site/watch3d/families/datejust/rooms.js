@@ -13,8 +13,8 @@ float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + 
 // the two lower lugs [R, front picture]; to the sides a white tent, a step darker square on (so a flank does not melt into a
 // pale page), with a dark line where it opens toward the viewer [R, side view: the flank's top 0.9 mm is black].
 // The bands lie where the steel of the size's own lugs and flanks turns to them, so a size may give its own (size table rooms, CASE): tips the
-// two black bands, side how far to the sides they reach, flank the dark line [from, to, softness].
-const CASE_BANDS = { tips: 'bar( t, 2.17, 2.34, 0.02 ) + bar( t, - 2.06, - 1.55, 0.02 )', side: '0.28, 0.36', flank: '0.22, 0.52, 0.03' };
+// two black bands, side how far to the sides they reach, flank the dark line [from, to, softness], edge what else a flank shows from the front.
+const CASE_BANDS = { tips: 'bar( t, 2.17, 2.34, 0.02 ) + bar( t, - 2.06, - 1.55, 0.02 )', side: '0.28, 0.36', flank: '0.22, 0.52, 0.03', edge: '' };
 const caseRoom = (own) => `
 float room( vec3 d ) {
   float ay = abs( d.y ), ax = abs( d.x );
@@ -25,7 +25,7 @@ float room( vec3 d ) {
   float wall = mix( 0.98, 0.8, smoothstep( - 0.1, 0.5, - d.y ) ) * ( 1.0 - 0.22 * smoothstep( 0.8, 0.97, ax ) );
   wall = mix( wall, 0.05, bar( d.z, ${own.flank} ) );
   wall *= 1.0 - 0.22 * bar( ay, 0.62, 0.74, 0.05 );
-  v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );
+  v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );${own.edge}
   return v * mix( 0.5, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );
 }`;
 
@@ -160,5 +160,5 @@ export function makeRooms(renderer, size) {
   for (const [name, glsl] of Object.entries({ case: caseText, lens: LENS, crown: CROWN, bezel: BEZEL, flutes: FLUTES, band: BAND, brush: BRUSH, links: LINKS, side: SIDE, clasp: CLASP, back: BACK })) made[name] = paint(pmrem, glsl);
   pmrem.dispose();
   const maps = Object.fromEntries(Object.entries(made).map(([k, t]) => [k, t.texture]));
-  return { ...maps, caseLight: [COMMON + caseText, caseText === CASE ? 'case' : `case ${own.tips}${own.side}${own.flank}`], dispose() { for (const t of Object.values(made)) t.dispose(); } };
+  return { ...maps, caseLight: [COMMON + caseText, caseText === CASE ? 'case' : `case ${own.tips}${own.side}${own.flank}${own.edge}`], dispose() { for (const t of Object.values(made)) t.dispose(); } };
 }
