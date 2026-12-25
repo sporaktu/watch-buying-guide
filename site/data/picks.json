@@ -5019,6 +5019,47 @@
     "strap": "None listed"
    },
    "watch3d": "happy-sport-33"
+  },
+  {
+   "key": "hermes-h08",
+   "img": "hermes-h08",
+   "brand": "Hermès",
+   "brandKey": "Hermès",
+   "origin": "Switzerland",
+   "model": "H08, black dial (W049427WW00)",
+   "price": "$8,150",
+   "priceNote": " on titanium bracelet ($7,500 on rubber)",
+   "chips": ["Titanium","39mm","Cushion case"],
+   "why": "The numerals have the same soft corners as the case, and nobody else's look like them. Satin titanium keeps it light on the wrist, and the polished pieces down the middle of the bracelet catch the sun.",
+   "reserveH": 50,
+   "buy": [
+    {
+     "name": "Hermès website",
+     "note": "$8,150 on the bracelet in December 2026",
+     "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "hermes.com",
+    "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08"
+   },
+   "tags": [],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Hermès H1837",
+    "movementNote": "Automatic, made by Vaucher, 50-hour power reserve",
+    "case": "39mm satin titanium, 10.6mm thick, about 45.4mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, display back",
+    "lug": "About 21mm (reviews list it as 20mm)",
+    "band": "Titanium, satin links with polished centers",
+    "adjust": "None listed",
+    "strap": "Rubber and webbing versions come with a titanium folding clasp"
+   },
+   "watch3d": "hermes-h08"
   }
  ],
  "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models carry the latest price I have for each. Some of those are from earlier in 2026, and the Oyster Perpetual 41's and Sinn 104's are from 2025. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
@@ -5050,6 +5091,7 @@
  },
  "rows": {"NOMOS":"Nomos","Grand Seiko":"Grand Seiko mechanical","Casio":"Casio and G-Shock"},
  "why": {
+  "hermes-h08": "I like that a fashion house made a sports watch that doesn't borrow from anyone. The automatic movement comes from Vaucher, and you can see it through the back. What you give up for the money is a chronometer rating and a longer power reserve, and the bracelet doesn't taper.",
   "seagull-1963-42": "This is the cheapest way to get a full column-wheel chronograph. The 42mm case suits a big wrist. You'll need to wind it every couple of days, and it's rated to 30m.",
   "stowa-marine-original-41": "Flip it over to see what you're paying for. The top-grade Unitas has Geneva stripes, blued screws and a screw balance, and that's a lot of movement for the money. It's rated to 50m.",
   "laco-bremerhaven-42-5": "Laco's version of the Unitas movement is properly decorated, with Geneva stripes, heat-blued screws and sunray-finished wheels engraved with the Laco logo. Its 100m water resistance also ties for the best of the hand-wound picks. Check the price on Laco's own site first, because US dealers charge more.",
@@ -5179,6 +5221,9 @@
   "chopard-happy-sport-33": "Buy it for the diamonds, because nothing else here has them loose. It's small, it's rated to only 30m, and on the bracelet it costs $1,810 more than the same watch on a blue alligator strap. Stay with plain steel unless you really want the gold: the two-tone one on a bracelet is $18,700."
  },
  "how": {
+  "hermes-h08": [
+   ["date","The date sits at an angle between 4 and 5 o'clock."]
+  ],
   "cartier-santos-large": [
    [
     "date",
