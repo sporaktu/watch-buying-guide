@@ -21,6 +21,8 @@ const spline = (K, t) => { const i = Math.min(K.length - 2, Math.floor(t)), f = 
 export default (size) => ({
   buildBuckle({ metal, model, report }) {
     const S = size.strap(model), o = S.o, F = metal(model), group = new THREE.Group(), q = S.loop(S.uP), wide = o.end / 2 - 8.1; group.name = 'buckle';
+    // another width of strap moves the arms and draws the front bar out or in between them
+    const out = (x) => (x > 8.1 ? x + wide : x * (1 + wide / 8.1));
     const at = (x, a, h, p) => { p[0] = x; p[1] = q.P[0] + q.T[0] * a + q.N[0] * h; p[2] = q.P[1] + q.T[1] * a + q.N[1] * h; };
     const way = (x, a, h) => [x, q.T[0] * a + q.N[0] * h, q.T[1] * a + q.N[1] * h];
     /** The height of the long piece over the buckle's own level at a: its outside (side 1) or its underside (-1). */
@@ -34,7 +36,7 @@ export default (size) => ({
       const hi = mix(head - 0.5 * (1 - smooth(t / 1.2)), rest(mid) + BAR, bar), d = Math.min(DOME, 0.45 * Math.hypot(ox - ix, oa - ia) + 0.1), wall = hi - d, pts = [[0.07, lowO], [0, lowO + 0.12], [0, mix(lowO, wall, 0.5)], [0, wall]];
       for (const w of range(0, 180, 10).slice(1, -1)) pts.push([0.5 - 0.5 * Math.cos(w * DEG), wall + d * Math.sin(w * DEG) ** 0.8]);
       pts.push([1, wall], [1, mix(lowI, wall, 0.5)], [1, lowI + 0.12], [0.93, lowI]);
-      return pts.map(([e, h]) => [mix(ox, ix, e) + wide, mix(oa, ia, e), h]);
+      return pts.map(([e, h]) => [out(mix(ox, ix, e)), mix(oa, ia, e), h]);
     };
     const rings = steps.map(ring); rings[rings.length - 1].forEach((p) => { p[0] = 0; });
     for (const k of [1, -1]) {
