@@ -17,7 +17,7 @@ export const D = {
   rehautTopR: 9.4, rehautTopZ: 5.67,
   dialR: 8.77, dialZ: 3.85,                        // [R], [S]
   markerR0: 6.0, markerR1: 8.2, markerH: 0.28,     // [R]
-  gemR: 7.45, gemSeat: 0.55,                       // [R]
+  gemR: 7.35, gemSeat: 0.55,                       // [R]
   hourLen: 5.35, minuteLen: 7.95,                  // [R]
   hourZ: 4.37, minuteZ: 4.6, capZ: 4.79,           // [S]
   crownX0: 12.45, crownX1: 13.75, crownR: 1.85, crownZ: 1.95,               // [R], [S]
@@ -35,11 +35,11 @@ export const size = sizeOf({ D, over: { across: 25, thick: 8.11, lugToLug: 27.5 
     RING: 8.05, SATIN: [7.92, 6.72], K: 0.892, WORD: { r: 8.72, long: 9.2 }, GLOBE: { x: -9.65, y: 0.18, r: 1.23 }, STEEL: { r: 9.42, long: 5.35, at: 90.2 },
   },
   dial: {   // [R], front of 131.10.25.60.02.002
-    WORD: { x: 0, y: 2.58, wide: 4.68, high: 0.86, pen: 0.15 }, NAME: { x: 0.01, y: -3.72, long: 5.63 },
-    SWISS: { r: 8.5, cap: 0.29, words: [['SWISS', 10, 1.75], ['MADE', -9.04, 1.49]] },
+    WORD: { x: 0, y: 2.64, wide: 4.5, high: 0.87, pen: 0.15, diamond: { x: 0.02, y: 2.94, wide: 4.82, high: 0.91, pen: 0.185 } }, NAME: { x: 0.01, y: -3.43, long: 5.5 },
+    SWISS: { r: 8.13, cap: 0.28, words: [['SWISS', 10, 1.67], ['MADE', -9.04, 1.43]], diamond: { r: 8.42 } },
   },
   markers: {
-    BATON: { out: 0.31, in: 0.155 }, LOGO: { y: 3.8, high: 1.4, wide: 1.72 }, SIGN: { y: -4.83, r: 0.66 }, GEM: { r: 7.48, holder: 0.71, stone: 0.54 },    // [R]
+    BATON: { out: 0.31, in: 0.155 }, LOGO: { y: 3.77, high: 1.38, wide: 1.66, diamond: { y: 4.05 } }, SIGN: { y: -4.6, r: 0.67 }, GEM: { r: 7.35, holder: 0.685, stone: 0.525 },    // [R]
   },
   band: {
     BAND: {

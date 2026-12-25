@@ -9,9 +9,9 @@ import { OMEGA, STAR, scaled } from './letters.js';
 export default (size) => {
   const { D, own } = size;
   const BATON = own('markers', 'BATON', { out: 0.34, in: 0.168 });                   // [R] half widths at the outer and the inner end
-  const LOGO = own('markers', 'LOGO', { y: 4.55, high: 1.45, wide: 1.76 });          // [R] the omega's feet, its height and width
-  const SIGN = own('markers', 'SIGN', { y: -5.45, r: 0.72 });                        // [R] the star's middle and points
-  const GEM = own('markers', 'GEM', { r: 8.52, holder: 0.78, stone: 0.605 });        // [R] middle of a holder, its radius, the stone's
+  const LOGO = own('markers', 'LOGO', { y: 4.46, high: 1.4, wide: 1.68, diamond: { y: 4.82 } });          // [R] the omega's feet, its height and width
+  const SIGN = own('markers', 'SIGN', { y: -5.02, r: 0.685 });                        // [R] the star's middle and points
+  const GEM = own('markers', 'GEM', { r: 8.58, holder: 0.77, stone: 0.6 });        // [R] middle of a holder, its radius, the stone's
 
   const soup = (P, N = null) => {
     const g = new THREE.BufferGeometry();
@@ -85,7 +85,8 @@ return mix( 0.07, 1.16, smoothstep( - 0.62, 0.12, s + 0.35 * d.z ) ) * mix( 1.0,
     const f = face(model), made = [], hours = Array.from({ length: 12 }, (_, h) => h).filter((h) => !(D.dateY && h === 6));
     const cut = relief(f.gold.facet, { room: TRIM_ROOM, share: 0.7, name: 'constellation trim' }); made.push(cut);
     const add = (g, m, name) => { const mesh = new THREE.Mesh(g, m); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); };
-    const omega = bevelPlate(scaled(OMEGA, LOGO.high, 0, LOGO.y, LOGO.wide / 1.15).outline, 0, 0.2, 0.028).translate(0, 0, D.dialZ);
+    const logo = f.markers === 'diamond' ? { ...LOGO, ...LOGO.diamond } : LOGO;      // the diamond dials carry it a little higher [R]
+    const omega = bevelPlate(scaled(OMEGA, logo.high, 0, logo.y, logo.wide / 1.15).outline, 0, 0.2, 0.028).translate(0, 0, D.dialZ);
     const applied = [omega, star().translate(0, 0, D.dialZ)];
     if (f.markers === 'diamond') {
       applied.push(...hours.map((h) => put(holder(h * 71), h, GEM.r)));

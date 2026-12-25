@@ -18,7 +18,7 @@ export const D = {
   rehautTopR: 10.8, rehautTopZ: 7.35,
   dialR: 10.36, dialZ: 5.2,                        // [R], [E]
   markerR0: 7.1, markerR1: 9.85, markerH: 0.32,    // [R]
-  gemR: 8.75, gemSeat: 0.6,                        // [R]
+  gemR: 8.86, gemSeat: 0.6,                        // [R]
   hourLen: 6.3, minuteLen: 9.35, secondsLen: 9.95, // [R]
   hourZ: 5.78, minuteZ: 6.05, secondsZ: 6.32, capZ: 6.42,       // [E]
   dateY: -8.0, dateR: 1.02, dateFrameR: 1.28, discZ: 4.85,      // [R] middle, opening and ring of the round date window
@@ -38,13 +38,14 @@ export const size = sizeOf({
     RING: 10.82, WORD: { r: 11.3, long: 8.6 }, DOME: 2, OPEN: { r: 10.6, pins: { r: 11.78, size: 0.54 } },
   },
   dial: {   // [R], fronts of 131.20.29.20.02.002 and 131.10.29.20.52.001
-    WORD: { x: 0.05, y: 3.84, wide: 4.88, high: 0.93, pen: 0.2 }, NAME: { x: 0.03, y: 2.66, long: 5.72 },
-    LINES: [['CO-AXIAL', -3.47, 0.4, 3.28], ['MASTER CHRONOMETER', -4.25, 0.4, 6.86]],
+    WORD: { x: 0.05, y: 3.9, wide: 4.87, high: 0.92, pen: 0.2 }, NAME: { x: 0.03, y: 2.74, long: 5.7 },
+    LINES: [['CO-AXIAL', -3.37, 0.43, 3.28], ['MASTER CHRONOMETER', -4.11, 0.43, 6.84]],
     SWISS: { r: 9.88, cap: 0.33, words: [['SWISS', 6.2, 1.76], ['MADE', -5.8, 1.55]] },
+    TONES: { 'aventurine-diamonds': { top: [7, 1, 24], foot: [8, 2, 27] } },     // [R] nearly black, where the 25's is a clear dark blue
     TRACK: { r0: 9.3, r1: 9.98, wide: 0.05, short: [9.72, 10.02] },
   },
   markers: {
-    LOGO: { y: 5.0, high: 1.43, wide: 1.76 }, SIGN: { y: -5.42, r: 0.68 }, GEM: { r: 8.76, holder: 0.8, stone: 0.605 },    // [R]
+    LOGO: { y: 5.05, high: 1.41, wide: 1.74 }, SIGN: { y: -5.36, r: 0.685 }, GEM: { r: 8.86, holder: 0.8, stone: 0.605 },    // [R]
   },
   band: {
     BAND: {

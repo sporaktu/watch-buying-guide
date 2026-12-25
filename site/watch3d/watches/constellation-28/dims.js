@@ -34,7 +34,7 @@ export const D = {
   dialR: 10.06, dialZ: 4.0,                // [R], [R3]
   // markers and hands
   markerR0: 6.95, markerR1: 9.5, markerH: 0.3,     // [R], height [E]
-  gemR: 8.55, gemSeat: 0.6,                // [R] middle of a diamond marker, radius of its holder: read again by whoever builds it
+  gemR: 8.58, gemSeat: 0.6,                // [R] middle of a diamond marker, radius of its holder: read again by whoever builds it
   hourLen: 6.2, minuteLen: 9.1,            // [R]
   hourZ: 4.55, minuteZ: 4.8, capZ: 5.0,    // [R3] middles of the hands' plates; the pin's top
   // crown

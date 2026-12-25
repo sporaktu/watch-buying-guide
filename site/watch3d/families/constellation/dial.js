@@ -23,18 +23,21 @@ export default (size) => {
   const HALF = D.dialR + 0.02, DATED = D.dateY !== undefined;
   // [R] the print of the 28: [middle x, feet y, width] of the wordmark and its pen; the script's length and feet; SWISS and MADE: their middle's
   // distance out, height, and for each word its angle from 6 (clockwise) and its width
-  const WORD = own('dial', 'WORD', { x: 0.03, y: 3.3, wide: 4.78, high: 0.86, pen: 0.155 });
-  const NAME = own('dial', 'NAME', { x: -0.01, y: -4.07, long: 5.67 });
+  // The dials with diamonds have the wordmark and the omega a little higher and bolder [R]: `diamond` holds what is theirs
+  const WORD = own('dial', 'WORD', { x: 0.03, y: 3.26, wide: 4.74, high: 0.87, pen: 0.15, diamond: { y: 3.66, wide: 4.82, high: 0.9, pen: 0.185 } });
+  const NAME = own('dial', 'NAME', { x: -0.01, y: -3.94, long: 5.6 });
   const SWISS = own('dial', 'SWISS', { r: 9.72, cap: 0.3, words: [['SWISS', 9.75, 1.73], ['MADE', -8.65, 1.5]] });
   const LINES = own('dial', 'LINES', []);              // the Co-Axial's two lines: [text, middle's y, height, width]
   const TRACK = own('dial', 'TRACK', null);            // the baton 29's minute strokes: { r0, r1, wide, short: [r0, r1] of the one between SWISS and MADE }
-  const LOGO = own('markers', 'LOGO', { y: 4.55, high: 1.45, wide: 1.76 }), SIGN = own('markers', 'SIGN', { y: -5.45, r: 0.72 });
-  const BATON = own('markers', 'BATON', { out: 0.34, in: 0.168 }), GEM = own('markers', 'GEM', { r: 8.52, holder: 0.78, stone: 0.605 });
+  const LOGO = own('markers', 'LOGO', { y: 4.46, high: 1.4, wide: 1.68, diamond: { y: 4.82 } }), SIGN = own('markers', 'SIGN', { y: -5.02, r: 0.685 });
+  const BATON = own('markers', 'BATON', { out: 0.34, in: 0.168 }), GEM = own('markers', 'GEM', { r: 8.58, holder: 0.77, stone: 0.6 });
+  const lookOf = (table, face) => (face.markers === 'diamond' ? { ...table, ...table.diamond } : table);
   const hours = () => Array.from({ length: 12 }, (_, i) => i).filter((i) => !(DATED && i === 6));
 
   // ------------------------------------------------------------------------------------------------- the plan: print and shade
   /** Red: the print. Green: the shade round what stands on the dial. 255 is none of either. */
   function paintPlan(px, face) {
+    const word = lookOf(WORD, face), logo = lookOf(LOGO, face), swiss = lookOf(SWISS, face);
     const { c, x, k } = mmCanvas(px, HALF);
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, px, px); x.setTransform(k, 0, 0, -k, px / 2, px / 2);
     x.globalCompositeOperation = 'multiply';
@@ -50,7 +53,7 @@ export default (size) => {
         else { x.moveTo(-BATON.in, D.markerR0); x.lineTo(BATON.in, D.markerR0); x.lineTo(BATON.out, D.markerR1); x.lineTo(-BATON.out, D.markerR1); x.closePath(); }
         x.fill(); x.restore();
       }
-      fillShapes(x, [scaled(OMEGA, LOGO.high, 0, LOGO.y, LOGO.wide / 1.15)]);
+      fillShapes(x, [scaled(OMEGA, logo.high, 0, logo.y, logo.wide / 1.15)]);
       fillShapes(x, [{ outline: STAR.map(([a, b]) => [a * SIGN.r, SIGN.y + b * SIGN.r]), holes: [] }]);
       if (DATED) { x.beginPath(); x.arc(0, D.dateY, D.dateFrameR, 0, TAU); x.fill(); }
     };
@@ -58,18 +61,18 @@ export default (size) => {
     // the print
     x.fillStyle = x.strokeStyle = 'rgb(0,255,255)';
     const wide = (w) => { const xs = w.flatMap((s) => s.outline.map((p) => p[0])); return Math.max(...xs) - Math.min(...xs); };
-    const bare = wide(wordmark(WORD.pen, 0)), gap = (WORD.wide / WORD.high - bare) / 4;
-    fillShapes(x, wordmark(WORD.pen, gap).map((s) => scaled(s, WORD.high, WORD.x, WORD.y)));
+    const bare = wide(wordmark(word.pen, 0)), gap = (word.wide / word.high - bare) / 4;
+    fillShapes(x, wordmark(word.pen, gap).map((s) => scaled(s, word.high, word.x, word.y)));
     strokeScript(x, NAME.long, NAME.x, NAME.y);
     for (const [text, y, cap, fit] of LINES) { x.save(); x.translate(0, y); letters(x, text, cap, { weight: 500, fit }); x.restore(); }
     // the maker's wide capitals: Jost pulled out to the width read off the pictures
-    for (const [text, at, fit] of SWISS.words) {
-      const STRETCH = 1.42, chars = [...text]; x.save(); x.font = `600 ${SWISS.cap / 0.7 * 100}px Jost`;
+    for (const [text, at, fit] of swiss.words) {
+      const STRETCH = 1.42, chars = [...text]; x.save(); x.font = `600 ${swiss.cap / 0.7 * 100}px Jost`;
       const w = chars.map((ch) => x.measureText(ch).width / 100 * STRETCH), space = (fit - w.reduce((a, b) => a + b, 0)) / (chars.length - 1); x.restore();
       let s = -fit / 2;
       chars.forEach((ch, i) => {
         const mid = s + w[i] / 2; s += w[i] + space;
-        onCircle(x, SWISS.r, 180 + at - mid / SWISS.r / DEG, () => { x.scale(STRETCH, 1); letters(x, ch, SWISS.cap, { weight: 600 }); }, true);
+        onCircle(x, swiss.r, 180 + at - mid / swiss.r / DEG, () => { x.scale(STRETCH, 1); letters(x, ch, swiss.cap, { weight: 600 }); }, true);
       });
     }
     if (TRACK && face.markers === 'baton') for (let m = 0; m < 60; m++) {
@@ -119,6 +122,7 @@ export default (size) => {
       ${PEARL_SHINE}${EVEN}
       vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
         vec3 p = texture2D( uPearl, at.yx / ( 2.3 * DIAL_R ) + 0.5 ).rgb;
+        p = mix( vec3( dot( p, vec3( 0.3, 0.55, 0.15 ) ) ), p, 0.3 );                  // [R] all but white, with bluish grey clouds
         return even( at ) * ( 2.0 * p ) * pearlShine( p, normalize( eye + lamp ).xy );
       }`,
     silk: `uniform vec3 uDark; uniform vec3 uPale;
@@ -156,7 +160,7 @@ export default (size) => {
         vec2 slant = ( hash3( cell + seed + 17.3 ).xy - 0.5 ) * 1.5;
         vec2 away = slant - lean; float glint = exp( - dot( away, away ) * 7.0 );
         vec3 tint = g.z < 0.42 ? vec3( 0.95, 0.97, 1.0 ) : g.z < 0.9 ? vec3( 0.06, 0.33, 0.8 ) : vec3( 1.0, 0.5, 0.22 );
-        return body * ( vec3( 0.028, 0.02, 0.16 ) + lit * glint * tint );
+        return body * ( vec3( 0.012, 0.004, 0.012 ) + 3.4 * uPale + lit * glint * tint );       // the ones that do not answer show as a lighter blue
       }
       vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
         float dots = length( fwidth( at ) ) * 0.7071; vec2 lean = 0.9 * eye.xy, deep = eye.xy / max( eye.z, 0.35 );
@@ -166,7 +170,9 @@ export default (size) => {
       }`,
   };
   const pearls = {};
-  function groundOf(face, keep) {
+  const TONES = own('dial', 'TONES', {});      // where a size's dial of the same name is not quite the same colour
+  function groundOf(of, keep) {
+    const face = { ...of, ...TONES[of.id] };
     const uniforms = { uInk: { value: sent(new THREE.Color(face.print)) }, uDark: { value: linear(face.dark || face.foot) }, uPale: { value: linear(face.pale || face.top) } };
     if (face.ground === 'sunray') {
       const f = FANS[face.fans];

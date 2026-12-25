@@ -28,7 +28,9 @@ export const OMEGA = (() => {
 /** The five letters, 5.75 wide over all, centred: a list of shapes. gap: between two letters. */
 export function wordmark(w = 0.2, gap = 0.13) {
   const O = { outline: ring(0.5, 0.5, 0.52, 56), holes: [ring(0.5, 0.5, 0.52 - w, 44)] };
-  const s = w * 1.12, M = { outline: [[0, 0], [s, 0], [0.27 + s * 0.45, 0.62], [0.62, 0], [0.7, 0], [1.05 - s * 0.45, 0.62], [1.32 - s, 0], [1.32, 0], [1.02, 1], [0.93, 1], [0.66, 0.44], [0.39, 1], [0.3, 1]], holes: [] };
+  // the M: splayed legs and a V down to the feet, all strokes one pen wide
+  const lean = 0.3, s = w * Math.hypot(1, lean), v = 0.62, dip = (s - 2 * (0.66 - v)) / lean, up = (v - s) / (2 * lean), top = Math.max(0.3 + 0.04, v - lean + s);
+  const M = { outline: [[0, 0], [s, 0], [s + lean * up, up], [v, 0], [1.32 - v, 0], [1.32 - s - lean * up, up], [1.32 - s, 0], [1.32, 0], [1.02, 1], [1.32 - top, 1], [0.66, dip], [top, 1], [0.3, 1]], holes: [] };
   const E = { outline: [[0, 0], [0.62, 0], [0.62, w], [w, w], [w, 0.5 - w / 2], [0.57, 0.5 - w / 2], [0.57, 0.5 + w / 2], [w, 0.5 + w / 2], [w, 1 - w], [0.62, 1 - w], [0.62, 1], [0, 1]], holes: [] };
   const G = { outline: [...arc(0.5, 0.5, 0.52, 38, 350, 44), [1.02, 0.53], [0.56, 0.53], [0.56, 0.53 - w], ...arc(0.5, 0.5, 0.52 - w, 335, 38, 36)], holes: [] };
   const A = { outline: [[0, 0], [s, 0], [s + 0.13, 0.27], [1.06 - s - 0.13, 0.27], [1.06 - s, 0], [1.06, 0], [0.58, 1], [0.48, 1]], holes: [[[s + 0.13 + w * 0.42, 0.27 + w * 0.9], [0.53, 1 - w * 1.5], [1.06 - s - 0.13 - w * 0.42, 0.27 + w * 0.9]].reverse()] };
