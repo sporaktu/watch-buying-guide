@@ -28,7 +28,8 @@ The scale of every picture is the maker's case width across the two rails. With 
 and the space between the lugs 14.3 and 19.7 mm, against straps sold as 14 and 19 mm, so the width is right and the "lug to lug" is not the
 distance from tip to tip. The model follows the pictures.
 
-Water resistance 3 bar, sapphire crystal with an anti-glare treatment, interchangeable strap with a pin buckle [M]. The maker gives no
+Water resistance 3 bar, sapphire crystal with an anti-glare treatment, interchangeable strap with a pin buckle [M]. The titanium watch is
+rated to 10 bar and its numerals and hands are filled with Super-LumiNova, its color not given [P]. The maker gives no
 thickness. Dealers list 6.5 and 6.8 mm for the Small [P]; the pictures give 6.75 mm to the top of the rails [R].
 
 ## The maker's words
@@ -74,7 +75,8 @@ W408331WW00, W408373WW00, W408375WW00, W408376WW00.
 - **41 mm quartz.** Front: W044344WW00, 8.53 px a mm, so good to about 0.1 mm. The minute track is a square. Heights are the Large's, scaled [E].
 - **41 mm automatic, steel.** Front: W055453WW00, 8.46 px a mm. Raised polished numerals without an outline, a sunk middle with small raised squares, the
   minute track on its white border, AUTOMATIC under the hands, the date at 6.
-- **41 mm automatic, titanium.** Press photographs. The top is flat and brushed in one plane, the flanks are blasted. The dial is dark, brushed outside
+- **41 mm automatic, titanium.** Press photographs, three of them solved together. The top is one brushed surface with no crease between rails and body,
+  arched from 12 to 6 and straight from side to side; the flanks are blasted. The dial is dark, brushed outside
   and grained in the middle. Back engraved TITANIUM and CC5.841 with a serial number round a sapphire window. 10.36 mm thick [P].
 - **Mini.** Front: W408339WW00, 15.05 px a mm. Sunburst dial with four raised numerals, or none on the taupe, slate and burgundy dials. Heights
   are scaled from the Small [E]; a dealer gives 6 mm [P].
@@ -94,5 +96,5 @@ W408331WW00, W408373WW00, W408375WW00, W408376WW00.
 - What is under the crystal's edge: no picture shows the height of the crystal over the case, or of the dial below it.
 - The clasp of the bracelet, open or closed. Dealers call it a hidden double folding clasp signed Hermès [P]. No picture shows the signature.
 - The back of the automatic in steel. The maker's text gives it a sapphire case back.
-- What closes the rubber strap. Two magazines write "titanium folding clasp & steel pin buckle", the press page of a third "pin buckle". One thing fits
-  both: a titanium folding clasp with a steel tongue [E].
+- The color of the titanium watch's Super-LumiNova, and any name on its folding clasp. The clasp itself is on a photograph by Fratello: two blasted
+  titanium blades, a push button on each side, and a pin buckle's frame with a steel tongue on the outside [P].

@@ -73,7 +73,7 @@ the back; Hermès's present pictures show none.
 ## Straps
 
 Colors are read off Hermès's pictures of each reference, off the lit middle of the leather, and stand in
-`site/watch3d/families/cape-cod/leathers.js`. Barenia and étoupe have white thread; the others are sewn in their own color.
+`site/watch3d/families/cape-cod/leathers.js`. Barenia, étoupe and gold Epsom have pale thread; the others are sewn in their own color.
 
 ## Behaviour
 
@@ -87,7 +87,7 @@ None. Hermès names no luminous material on this size, and the watch stays dark 
 
 - The black outlines and the words are painted on the dial's plate. The numerals' gray is a separate thin plate, so that it catches light.
 - The mirror image of the dial's edge in the wall round it is painted.
-- The holes of a strap that no other version shows are holes in the leather, not dark spots.
+- The strap's holes are real holes, not dark spots.
 - The crystal only adds what it mirrors, so it cannot veil the dial.
 
 ## Light
