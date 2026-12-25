@@ -18,7 +18,7 @@ const FACET = [2.7, 1.0], FACET_S = [4.5, 15];      // [R] the facet's width and
 const SOFT = 0.3;                                   // [E] the round at the inside edge
 const TAB = { s: 4.4, x: 7.3, h: 1.9 };             // [R] the corners cut away underneath, where the spring bar's ends are
 const BORDER = 1.5, RELIEF = 0.3, RELIEF0 = 7;      // [R] the plain edge round the H's, [E] their height, [R] where they begin
-const STITCH = { rubber: { a: 0.94, r: 1.27, H: 0.56, sink: 0.6, rx: 0.58, rs: 0.68, wild: 0.3 }, webbing: { a: 1.04, r: 0.98, H: 0.5, sink: 0.42, rx: 0.86, rs: 0.62, wild: 0.35 } };   // [R] half a step across, a row along; the rubber's off 402990WW00_detail_wm_104 (60 px/mm)
+const STITCH = { rubber: { a: 0.94, r: 1.2, H: 0.52, sink: 0.56, rx: 0.68, rs: 0.68, wild: 0.8, joint: [9, 0.62, 0.55] }, webbing: { a: 1.04, r: 0.92, H: 0.56, sink: 0.48, rx: 0.74, rs: 0.76, wild: 0.35, joint: [0.24, 9, 0.5] } };   // [R] half a step across, a row along; the rubber's off 402990WW00_detail_wm_104 (60 px/mm)
 const STRIP = 1.95, TIP_R = 3.6;                    // [R] half the plain strip with the holes; [E] the tip's corners
 const SEW = { at: [4.5, 6.4], len: 2.0, gap: 0.35, r: 0.17 };   // [R] the two rows of thread, 052 px/mm
 
@@ -67,6 +67,15 @@ function reliefMap(size, height, deep, aniso = 8) {
   g.putImageData(im, 0, 0);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t;
 }
+/** The same tile as a gray to lay over the color: `low` in the hollows, white on top. */
+function toneMap(size, height, low, aniso = 8) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'), im = g.createImageData(size, size);
+  for (let y = 0, k = 0; y < size; y++) for (let x = 0; x < size; x++, k += 4) { im.data[k] = im.data[k + 1] = im.data[k + 2] = 255 * (low + (1 - low) * Math.min(1, height(x / size, y / size) * 1.15)); im.data[k + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
+}
 /** Seamless noise of a few sizes, 0..1. */
 function noise(seed, cells) {
   const at = (n, i, j) => hash(((i % n) + n) % n, ((j % n) + n) % n, seed + n);
@@ -95,14 +104,14 @@ const between = (a, b, holes, half) => { const cut = holes.filter((s) => s - hal
 
 /** Stitches of a weave as heights over the panel: each a plump bump with its neighbors half a step on in the next row, thin threads joining them. */
 function stitches(o) {
-  const { a, r, rx, rs, wild } = o;
+  const { a, r, rx, rs, wild, joint: [jw, jl, jh] } = o;      // joint: the thread between stitches, half its width across and along, and its height
   return (x, s) => {
     let most = 0; const row = Math.round(s / r);
     for (let k = row - 1; k <= row + 1; k++) {
       const off = ((k % 2) + 2) % 2 * a, i = Math.round((x - off) / (2 * a)), jx = (hash(i, k) - 0.5) * 0.22 * wild, js = (hash(i, k, 1) - 0.5) * 0.2 * wild, big = 1 - 0.16 * wild * hash(i, k, 2);
       const dx = (x - off - i * 2 * a - jx) / (rx * big), ds = (s - k * r - js + dx * 0.05 * wild) / (rs * big), q = 1 - Math.abs(dx) ** 2.3 - Math.abs(ds) ** 2.3;
       if (q > 0) most = Math.max(most, Math.sqrt(q) * (0.86 + 0.14 * hash(i, k, 3)));
-      const e = 1 - Math.abs((s - k * r) / 0.4) ** 2; if (e > 0) most = Math.max(most, 0.42 * Math.sqrt(e));   // the thread between two of them
+      const e = 1 - Math.min(1, Math.abs((s - k * r) / jl)) ** 2 - Math.min(1, Math.abs((x - off - i * 2 * a) / jw)) ** 2; if (e > 0) most = Math.max(most, jh * Math.sqrt(e));   // the thread between two of them
     }
     return most;
   };
@@ -156,7 +165,7 @@ function rubberPiece(P) {
   // the panel: a floor below the shoulders with the canvas on it, walls round it, and on the long piece the plain strip with the holes
   const z0 = long ? holes[holes.length - 1] - 5 : 1e9, z1 = long ? holes[0] + 3.2 : -1, inStrip = (s) => s > z0 && s < z1;
   const top = (x, s) => { const e = Math.min(1, (p(s) - Math.abs(x)) / 0.12, (s - p0) / 0.12, (p1 - s) / 0.12, inStrip(s) || long && s > z0 - 0.15 && s < z1 + 0.15 ? Math.max((Math.abs(x) - STRIP) / 0.12, (z0 - s) / 0.12, (s - z1) / 0.12) : 1); return T(s) - o.sink * Math.max(0, e) + o.H * bump(x, s) * Math.max(0, Math.min(1, e)); };
-  const dark = (x, s) => { const e = Math.min(1, (p(s) - Math.abs(x)) / 0.12, (s - p0) / 0.12, (p1 - s) / 0.12); return e <= 0 ? 1 : 0.26 + 0.74 * Math.min(1, bump(x, s) * 1.15) ** 1.3; };
+  const dark = (x, s) => { const e = Math.min(1, (p(s) - Math.abs(x)) / 0.12, (s - p0) / 0.12, (p1 - s) / 0.12); return e <= 0 ? 1 : 0.24 + 0.76 * Math.min(1, bump(x, s) * 1.15) ** 1.3; };
   const cols = (from, to) => { const out_ = [from, from + 0.12]; for (let i = Math.ceil((from + 0.3) / (o.a / 5)); i * o.a / 5 < to - 0.3; i++) out_.push(i * o.a / 5); return [...out_, to - 0.12, to]; };
   const lines = (from, to) => { const l = [from, from + 0.12]; for (let i = Math.ceil((from + 0.2) / (o.r / 5)); i * o.r / 5 < to - 0.2; i++) l.push(i * o.r / 5); return [...l, to - 0.12, to]; };
   const field = (from, to, x0, x1) => {   // the panel narrows, so its columns are drawn in with it
@@ -253,17 +262,18 @@ export function buildStrap({ M, look, report }) {
   if (report) { report.bracelet = summary; reportLoop(report, 'strap', failures); }
   const color = new THREE.Color(band.color);
   if (band.kind === 'rubber') {
+    color.multiplyScalar(0.84);      // the swatch's color is the strap as lit; in this light the maker's orange, (222, 106, 46), needs the paint that much darker
     const n = noise(3, [[16, 1], [48, 0.9], [120, 0.7]]);
-    const mat = new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.62, specularIntensity: 0.55, vertexColors: true, normalMap: reliefMap(512, n, 1.3, aniso), normalScale: new THREE.Vector2(0.5, 0.5) });
-    const ribbed = mat.clone(); ribbed.normalMap = reliefMap(256, ribs, 1.5, aniso); ribbed.normalScale.setScalar(0.7);
+    const mat = new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.66, specularIntensity: 0.4, vertexColors: true, normalMap: reliefMap(512, n, 1.3, aniso), normalScale: new THREE.Vector2(0.5, 0.5) });
+    const lump = noise(5, [[9, 1], [22, 0.8], [56, 0.5]]), ribbed = mat.clone(); ribbed.normalMap = reliefMap(256, (u, v) => 0.35 * ribs(u, v) + 1.6 * lump(u, v), 4, aniso); ribbed.normalScale.setScalar(0.8);
     for (const long of [false, true]) { const w = rubberPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.k.mesh(mat, n), w.cloth.mesh(ribbed, `${n}, canvas`)); }
     const k = new Skin(); for (const K of S.keepers) keeper(k, S, K, 1.7, RUB_TILE); group.add(k.mesh(mat, 'strap-keepers'));
   } else {
     // filaments running along each stitch, and the edges' twill: short floats, each row a step further, leaning towards the center
     const fil = noise(9, [[64, 1]]), threads = (u, v) => 0.6 * hash(Math.floor(u * 64), 1) * Math.abs(Math.sin(Math.PI * u * 64)) + 0.4 * fil(u, v * 0.2);
-    const twill = (u, v) => { const n = 9, y = v * n + u * n, r = Math.floor(y), a = y - r, x = u * 4 + r * 0.25, b = x - Math.floor(x); return Math.sin(Math.PI * a) ** 0.7 * Math.min(1, 6 * Math.min(b, 1 - b)) * 0.8 + 0.2 * hash(Math.floor(u * 160), r); };
-    const base = { color, metalness: 0, roughness: 0.62, specularIntensity: 0.5, sheen: 0.18, sheenRoughness: 0.5, sheenColor: color.clone().lerp(new THREE.Color(0xffffff), 0.12), vertexColors: true };
-    const a = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, threads, 0.7, aniso) }), b = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, twill, 3, aniso) }), c = new THREE.MeshPhysicalMaterial({ ...base, color: color.clone().multiplyScalar(1.15) });
+    const twill = (u, v) => { const x = u * 12 + 4 * v, c = Math.floor(x), a = x - c, y = v * 2 + c * 0.25, b = y - Math.floor(y); return Math.sin(Math.PI * a) ** 0.6 * Math.min(1, 7 * Math.min(b, 1 - b)) ** 0.7 * 0.85 + 0.15 * hash(Math.floor(a * 8), ((c % 4) + 4) % 4); };
+    const base = { color, metalness: 0, roughness: 0.4, specularIntensity: 1, sheen: 0.25, sheenRoughness: 0.5, sheenColor: color.clone().lerp(new THREE.Color(0xffffff), 0.12), vertexColors: true };
+    const a = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, threads, 1.0, aniso) }), b = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, twill, 5, aniso), map: toneMap(256, twill, 0.3, aniso) }), c = new THREE.MeshPhysicalMaterial({ ...base, color: color.clone().lerp(new THREE.Color(0x3f468c), 0.2) });
     for (const long of [false, true]) { const w = webbingPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.mid.mesh(a, n), w.edge.mesh(b, `${n}, edge`), w.sew.mesh(c, `${n}, thread`)); }
     const k = new Skin(); for (const K of S.keepers) keeper(k, S, K, 0.8, EDGE_TILE); group.add(k.mesh(b, 'strap-keepers'));
   }

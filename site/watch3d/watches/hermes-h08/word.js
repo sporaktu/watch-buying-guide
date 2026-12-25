@@ -25,8 +25,8 @@ function fine(P) {
   return out;
 }
 /** Lay the word on a surface. put(a, b, h) -> [x, y, z] for a mm to the right of its middle, b mm up from its middle and h above the steel.
- *  wide, tall: its size; line: a groove's width; narrow: the letters' own width against the clasp link's. */
-export function engraveWord(K, { wide, tall, line, narrow = 1, put, mat = 'satin' }) {
+ *  wide, tall: its size; line: a groove's width; narrow: the letters' own width against the clasp link's; tone: the grays across a groove. */
+export function engraveWord(K, { wide, tall, line, narrow = 1, put, mat = 'satin', tone = [0.85, 0.3, 0.07, 0.3, 0.85] }) {
   const sum = GLYPHS.reduce((s, g) => s + g[0] * narrow, 0), air = (wide / tall - sum) / (GLYPHS.length - 1), w = line / 2, sub = (p, q) => p.map((v, k) => v - q[k]);
   let at = -wide / tall / 2;
   for (const [own, ...lines] of GLYPHS) {
@@ -41,7 +41,7 @@ export function engraveWord(K, { wide, tall, line, narrow = 1, put, mat = 'satin
       K.add(mat, surf(n + 1, 5, (i, j) => {
         const p = P[i % n], d = side[i % n], f = [-1, -0.8, 0, 0.8, 1][j], a = p[0] + d[0] * w * f, b = p[1] + d[1] * w * f, lean = [0, -0.8, 0, 0.8, 0][j] * -1;
         const o = put(a, b, j % 4 ? 0.022 : 0.012), A = sub(put(a + 0.01, b, 0), put(a, b, 0)), B = sub(put(a, b + 0.01, 0), put(a, b, 0)), H = sub(put(a, b, 0.01), put(a, b, 0));
-        return [...o, ...[0, 1, 2].map((k) => H[k] + lean * (d[0] * A[k] + d[1] * B[k])), a, b, [0.85, 0.3, 0.07, 0.3, 0.85][j]];
+        return [...o, ...[0, 1, 2].map((k) => H[k] + lean * (d[0] * A[k] + d[1] * B[k])), a, b, tone[j]];
       }));
     }
     at += own * narrow + air;

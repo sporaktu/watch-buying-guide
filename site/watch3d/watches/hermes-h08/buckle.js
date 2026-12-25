@@ -6,6 +6,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { solveStrap, CLASP } from './strapband.js';
 import { BANDS } from './models.js';
+import { curve } from './dims.js';
 import { mesher, surf, barrel, plain } from './bracelet-shapes.js';
 import { engraveWord } from './word.js';
 
@@ -13,7 +14,7 @@ const EYE = { h: -3.6, r: 3.1 }, ARM = 1.9;                                  // 
 const BAR = { long: 5.4, h0: 0.35, t: 1.9, ledge: 1.15, step: 0.32 };        // [R] the cross bar: along the band, over the strap, its thickness, the lower ledge along its far edge
 const BIG = { r: 1.95, out: 1.7 }, SMALL = { h: -2.7, r: 1.25, collar: 2.0, out: 1.5 };   // [R]
 const TONGUE = { h: -2.0, w: 2.0, t: 1.05 };                                 // [R]
-const WORD = { wide: 6.9, tall: 1.45, line: 0.1, narrow: 0.66, x: 5.0 };      // [R] from just inside the arm on the crown's side to the tongue
+const WORD = { wide: 7.5, tall: 1.45, line: 0.11, narrow: 0.72, x: 5.1, tone: [1, 0.5, 0.22, 0.5, 1] };      // [R] from just inside the arm on the crown's side to the tongue
 const LEAF = { x: 8.2, h0: -CLASP.deep, t: 2.1, hinge: 1.3, pin: 0.72 };     // [R] the blades
 const WORK = 0.16;                                                           // [E] an ordinary edge
 
@@ -51,19 +52,41 @@ export function buildBuckle({ F, look, report = {} }) {
   // ---- the frame: two arms from the eyes to the cross bar, over the strap
   const T = S.thick(2 * S.half - S.uFrame), bar = T + BAR.h0 + BAR.t / 2, f = CLASP.frame, top = bar + BAR.t / 2;
   K.set(plain(0));
+  const near = f - BAR.long / 2, far = f + BAR.long / 2;
+  // One loop, drawn between its inner and its outer edge: seen from above the arms run straight, the elbows are round outside and tight
+  // inside. How high it lies and how thick it is follow from u alone.
+  const lie = curve([[CLASP.big, EYE.h], [18.2, EYE.h + 0.75], [22, -1.0], [25, 0.55 * bar], [near - 0.5, bar - 0.12], [near + 0.3, bar], [far, bar]]), fat = curve([[CLASP.big, 2.9], [18.2, 2.45], [22, 2.05], [25, 1.6], [near - 0.5, 1.08], [near + 0.3, BAR.t / 2], [far, BAR.t / 2]]);
+  const slope = (u) => { const a = Math.max(CLASP.big, u - 0.15), b = Math.min(far, u + 0.15), p = at(a, lie(a)), q = at(b, lie(b)), l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  const up = (() => { const u = far - 1, p = at(u, 0), q = at(u, 1), t = slope(u); return Math.sign((q[0] - p[0]) * -t[1] + (q[1] - p[1]) * t[0]); })();
+  const RO = 3.3, stations = [], n1 = 22;                                    // [R] the elbow's outside radius
+  for (let i = 0; i <= n1; i++) { const u = CLASP.big + (near - CLASP.big) * i / n1; stations.push({ I: [X, u], O: [X + ARM, u], ei: [1, 0], eo: [1, 0], t: 0 }); }
+  for (let i = 1; i <= 3; i++) stations.push({ I: [X, near], O: [X + ARM, near + (far - RO - near) * i / 3], ei: [1, 0], eo: [1, 0], t: 0.25 * i / 3 });
+  for (let i = 1; i <= 14; i++) { const a = Math.PI / 2 * i / 14; stations.push({ I: [X, near], O: [X + ARM - RO + RO * Math.cos(a), far - RO + RO * Math.sin(a)], ei: i < 8 ? [1, 0] : [0, 1], eo: [Math.cos(a), Math.sin(a)], t: 0.25 + 0.75 * i / 14 }); }
+  for (let i = 1; i <= 6; i++) { const k = 1 - i / 6; stations.push({ I: [X * k, near], O: [(X + ARM - RO) * k, far], ei: [0, 1], eo: [0, 1], t: 1 }); }
+  const loop = [...stations, ...stations.slice(0, -1).reverse().map((q) => ({ I: [-q.I[0], q.I[1]], O: [-q.O[0], q.O[1]], ei: [-q.ei[0], q.ei[1]], eo: [-q.eo[0], q.eo[1]], t: q.t }))];
+  /** The loop's outline: [how far from the inner edge, from the outer edge, how far below the top (or, below 0, above the underside)]. */
+  const ledge = (t) => 0.5 + (BAR.ledge - 0.5) * t, step = (t) => 0.14 + (BAR.step - 0.14) * t, b = 0.13, r = 0.42;
+  const spot = (q, k) => {
+    const L = ledge(q.t), S0 = step(q.t), W0 = Math.hypot(q.O[0] - q.I[0], q.O[1] - q.I[1]);
+    const [e, d] = [[0, b], [b, 0], [W0 - L - 0.08, 0], [W0 - L + 0.05, S0], [W0 - r, S0], [W0 - r * 0.3, S0 + r * 0.3], [W0, S0 + r], [W0, -b], [W0 - b, 0], [b, 0], [0, -b]][k], m = e / W0;
+    const x = q.I[0] + (q.O[0] - q.I[0]) * m, u = q.I[1] + (q.O[1] - q.I[1]) * m, c = at(u, lie(u)), t = slope(u), N = [-t[1] * up, t[0] * up], h = k < 7 ? fat(u) - d : -fat(u) - d;
+    return { p: [x, c[0] + N[0] * h, c[1] + N[1] * h], N, t, u, x };
+  };
+  // each face: its two lines, then at each the share of its normal that points out of the inner edge, out of the outer edge, and up
+  for (const [k0, k1, A, B] of [[0, 1, [1, 0, 1]], [1, 2, [0, 0, 1]], [2, 3, [0, 1, 0.35]], [3, 4, [0, 0, 1]], [4, 5, [0, 0.35, 1], [0, 1, 1]], [5, 6, [0, 1, 1], [0, 1, 0.1]], [6, 7, [0, 1, 0]], [7, 8, [0, 1, -1]], [8, 9, [0, 0, -1]], [9, 10, [1, 0, -1]], [10, 0, [1, 0, 0]]]) {
+    K.add('satin', surf(loop.length, 2, (i, j) => {
+      const q = loop[i], { p, N, t, u, x } = spot(q, j ? k1 : k0), [wi, wo, wn] = j && B ? B : A, ex = wo * q.eo[0] - wi * q.ei[0], eu = wo * q.eo[1] - wi * q.ei[1];
+      return [...p, ex, eu * t[0] + wn * N[0], eu * t[1] + wn * N[1], u, x, k0 === 2 ? 0.55 : 1];
+    }));
+  }
   for (const s of [1, -1]) {
     const x0 = s > 0 ? X : -X - ARM, x1 = x0 + ARM;
-    sweep('satin', through([[CLASP.big, EYE.h, 2.9], [18.2, EYE.h + 0.75, 2.45], [22, -1.0, 2.1], [25.6, 1.35, 1.8], [28.3, bar - 0.35, 1.35], [f - 0.2, bar, BAR.t / 2], [f + BAR.long / 2 - 0.35, bar - 0.12, BAR.t / 2 - 0.12]], 26), x0, x1, { e: 0.3, caps: [0, 1] });
     across('satin', EYE.r, x0, x1, CLASP.big, EYE.h);
     // the dark ring round the button and the button, domed
     const face = s > 0 ? x1 : x0, ring = (r) => surf(49, 2, (i, j) => { const a = i / 48 * 2 * Math.PI, [y, z] = at(CLASP.big, EYE.h), q = j ? r : r - 0.3; return [face + s * 0.012, y + q * Math.cos(a), z + q * Math.sin(a), s, 0, 0]; });
     K.add('shadow', ring(BIG.r + 0.14));
   }
   across('polished', BIG.r, -X - ARM - BIG.out, X + ARM + BIG.out, CLASP.big, EYE.h, 0.5);
-  // the cross bar: its broad face, a step down, the ledge along the far edge
-  const near = f - BAR.long / 2, far = f + BAR.long / 2;
-  sweep('satin', line(near, far - BAR.ledge, bar, BAR.t / 2), -X - 0.5, X + 0.5, { e: 0.14 });
-  sweep('satin', line(far - BAR.ledge - 0.1, far, bar - BAR.step / 2, (BAR.t - BAR.step) / 2), -X - 0.5, X + 0.5, { e: 0.22 });
   engraveWord(K, { ...WORD, put: (a, b, h) => { const p = at((near + far - BAR.ledge) / 2 - b, top + h); return [WORD.x - a, ...p]; } });
   // the tongue: round its own bar between the arms, up through the hole and down into its notch in the cross bar
   across('satin', 0.8, -X - 0.3, X + 0.3, CLASP.tongue, TONGUE.h);
