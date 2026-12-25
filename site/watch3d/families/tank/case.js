@@ -11,15 +11,20 @@ const steps = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 const unit = (v) => { const l = hypot(...v) || 1; return v.map((c) => c / l); };
 
 // NOT IN DIMS, all in mm:
-const FALL = 0.69;           // [R] side picture, at the ends: the round reaches 3.5 mm down from the top, as a share of the brancard's height
-const ROUND = 1.85;          // [R] the same outline: a little fuller than an ellipse. The far outline in WSTA0106-7 (12.35 mm at 28.4 degrees) says it runs all round
-const FOOT = 0.68;           // [R] WSTA0138-6: the flat pad below is this much smaller all round (2.5 mm wide, its end at y 16.16)
-const UNDER = 0.05;          // [E] the break of the pad's edge
+// The brancard's section by D.flank. fall: how far down the front round reaches, as a share of the brancard's height, round: its fullness (2 is an
+// ellipse); foot: how much smaller the flat underside is all round, under: the break of its edge; back: how high a round to the back reaches.
+const FLANKS = {
+  must: { fall: 0.69, round: 1.85, foot: 0.68, under: 0.05 },   // [R] side picture, at the ends; WSTA0138-6: the pad is 2.5 mm wide, its end at y 16.16. The far outline in WSTA0106-7 says the round runs all round
+  joint: { fall: 0.6, round: 1.9, foot: 0, under: 0.05 },       // [R] the end's outline in WGTA0342-4 within 0.04; upright down to the joint, where the two breaks make the fine line
+  round: { fall: 0.65, round: 2.15, foot: 0.55, under: 0.012, back: 0.75 },   // [R] the end's outline in WGTA0011-7 within 0.02; the pad from WGTA0011-9 and WGTA0010-6
+};
+const FULL = 0.949;          // where the round to the back is cut off by the flat underside: at 73 degrees, a crisp edge as in WGTA0010-6
+const CREST = 0.8334;        // [R] macro: the front round takes this much of the brancard's width, the rest falls to the inner edge
 const EASE = 0.07;           // [E] the round of the inner edges
 const NOTCH = { w: 1.04, d: 0.75, over: 0.6 };   // [R] c-back-zoom, 47.9 px a mm: along the bar, into it; [E] how far past the band's bar it goes up
 const SLOT = 0.25;           // [R] side: the slot of a flank screw
 const SUNK = 0.06;          // [E] the head lies this deep, so that none of it stands out of the round flank
-const SLOT_TURN = [[-54, 22], [35, -70]];        // degrees from 12, seen from outside, +X side 12 and 6 [R] side; -X side [E]
+const SLOT_TURN = { must: [[-54, 22], [35, -70]], joint: [[0, 4], [62, -28]], round: [[-38, -40], [15, 70]] };   // degrees from 12, seen from outside, +X side 12 and 6 [R] side pictures; -X side [E]
 const RIM = 0.16;            // [R] macro: the frame's bright rim outside the crystal
 const LEDGE_IN = 0.1;        // [R] macro: the thin upright wall between the grained ledge and the dial's edge, as seen from the front
 const GRAIN = 2;             // one tile of the frame's grain; the grains are 0.05 to 0.08 across [R] macro
@@ -98,29 +103,36 @@ function loft(s, levels, tile = BRUSH_TILE) {
 // ---------------------------------------------------------------------------------------------------------------- a brancard
 /** The +X brancard: one profile runs all round it. off(z): how far its side stands in from the outline; topAt: how high its skin is at (x, y). */
 function brancard(D) {
-  const xc = D.outerX - D.cornerR, yc = D.endY - D.cornerR, deep = D.cornerR - 0.02;
-  const T = D.brancardTop, a = D.cornerR, b = FALL * T, wide = T - b;
-  const off = (z) => (z < wide ? FOOT * ((wide - z) / (wide - UNDER)) ** 2 : a * (1 - (1 - ((z - wide) / b) ** ROUND) ** (1 / ROUND)));
-  const slope = (z) => { if (z < wide) return -2 * FOOT * (wide - z) / (wide - UNDER) ** 2; const t = (z - wide) / b; return a / b * t ** (ROUND - 1) * (1 - t ** ROUND) ** (1 / ROUND - 1); };
-  const sag = (x) => (x < xc ? (T - D.innerTopZ) * ((xc - x) / (xc - D.innerX)) ** 2 : 0);   // the crest is where the round ends
+  const k = FLANKS[D.flank || 'must'], R = min(D.cornerR, D.outerX - D.innerX - EASE), xc = D.outerX - R, yc = D.endY - R, deep = R - 0.02;
+  const T = D.brancardTop, a = min(R, CREST * (D.outerX - D.innerX)), b = k.fall * T, wide = T - b, low = k.back || wide, crest = D.outerX - a, P = k.round;
+  const foot = (z) => (low - z) / (low - k.under), cut = 1 - sqrt(1 - FULL * FULL);
+  const off = (z) => (z >= wide ? a * (1 - (1 - ((z - wide) / b) ** P) ** (1 / P)) : z >= low ? 0 : k.back ? k.foot * (1 - sqrt(1 - (FULL * foot(z)) ** 2)) / cut : k.foot * foot(z) ** 2);
+  const slope = (z) => {
+    if (z >= wide) { const t = (z - wide) / b; return a / b * t ** (P - 1) * (1 - t ** P) ** (1 / P - 1); }
+    if (z >= low) return 0;
+    const t = foot(z), q = FULL * t; return (k.back ? -k.foot / cut * q * FULL / sqrt(1 - q * q) : -2 * k.foot * t) / (low - k.under);
+  };
+  const sag = (x) => (x < crest ? (T - D.innerTopZ) * ((crest - x) / (crest - D.innerX)) ** 2 : 0);   // the crest is where the round ends
   const topAt = (x, y) => {
-    const ay = abs(y), d = ay > yc ? (x > xc ? D.cornerR - hypot(x - xc, ay - yc) : D.endY - ay) : D.outerX - x, q = min(1, max(0, d / a));
-    return wide + (b - sag(x)) * (1 - (1 - q) ** ROUND) ** (1 / ROUND);
+    const ay = abs(y), d = ay > yc ? (x > xc ? R - hypot(x - xc, ay - yc) : D.endY - ay) : D.outerX - x, q = min(1, max(0, d / a));
+    return wide + (b - sag(x)) * (1 - (1 - q) ** P) ** (1 / P);
   };
   const normalAt = (x, y) => { const h = 2e-4; return unit([(topAt(x - h, y) - topAt(x + h, y)) / (2 * h), (topAt(x, y - h) - topAt(x, y + h)) / (2 * h), 1]); };
-  return { a, xc, yc, deep, off, slope, topAt, normalAt, wallX: (z) => D.outerX - off(z) };
+  /** Heights for the rows from the pad's edge up to z: close together where the side turns fast. */
+  const climb = (z) => (k.back ? [...steps(7, (t) => low - (low - k.under) / FULL * sin(Math.asin(FULL) * (1 - t))), (low + z) / 2] : [0, 0.25, 0.5, 0.75].map((t) => lerp(k.under, z, t)));
+  return { k, R, a, xc, yc, deep, off, slope, topAt, normalAt, climb, wallX: (z) => D.outerX - off(z) };
 }
 
-function buildBrancard(D, s, dark) {
-  const B = brancard(D), x0 = D.innerX + EASE, hw = min(0.95, D.sideScrewZ - UNDER - 0.3), Y = D.sideScrewY, Z = D.sideScrewZ;
+function buildBrancard(D, s, dark, rings) {
+  const B = brancard(D), x0 = D.innerX + EASE, { foot: FOOT, under: UNDER } = B.k, hw = min(0.95, D.sideScrewZ - 0.35), Y = D.sideScrewY, Z = D.sideScrewZ;
   // stations along the outer outline from the inner edge at 12 round to the inner edge at 6
   const st = [], at = (x, y, a) => st.push({ x, y, nx: sin(a), ny: cos(a) });
   for (const t of [0, 0.5, 1]) at(lerp(x0, B.xc, t), D.endY, 0);
-  for (let k = 1; k <= 16; k++) { const a = k / 16 * PI / 2; at(B.xc + D.cornerR * sin(a), B.yc + D.cornerR * cos(a), a); }
+  for (let k = 1; k <= 16; k++) { const a = k / 16 * PI / 2; at(B.xc + B.R * sin(a), B.yc + B.R * cos(a), a); }
   const win = steps(6, (t) => t), ys = [...win.map((t) => Y + hw - 2 * hw * t), ...win.map((t) => -Y + hw - 2 * hw * t)];
   const w0 = st.length; for (const y of ys) at(D.outerX, y, PI / 2);
   const w1 = w0 + win.length;
-  for (let k = 0; k <= 16; k++) { const a = PI / 2 + k / 16 * PI / 2; at(B.xc + D.cornerR * sin(a), -B.yc + D.cornerR * cos(a), a); }
+  for (let k = 0; k <= 16; k++) { const a = PI / 2 + k / 16 * PI / 2; at(B.xc + B.R * sin(a), -B.yc + B.R * cos(a), a); }
   for (const t of [0.5, 1]) at(lerp(B.xc, x0, t), -D.endY, PI);
   for (const q of st) if (q.nx < 1e-9) q.nx = 0;
 
@@ -129,7 +141,7 @@ function buildBrancard(D, s, dark) {
   const a0 = Math.atan(-B.slope(UNDER)), wallZ = steps(6, (t) => Z - hw + 2 * hw * t);
   for (let k = 4; k >= 1; k--) { const a = lerp(a0, PI / 2, k / 4), e = UNDER / (1 - sin(a0)); put((q) => out(q, FOOT + e * (cos(a0) - cos(a)), UNDER - e * (sin(a) - sin(a0)), cos(a), -sin(a))); }
   const side = (z) => { const l = Math.atan(B.slope(z)); put((q) => out(q, B.off(z), z, cos(l), sin(l))); };
-  for (const t of [0, 0.25, 0.5, 0.75]) side(lerp(UNDER, Z - hw, t));
+  B.climb(Z - hw).forEach(side);
   const first = rows.length; wallZ.forEach(side);
   const DOME = 20, f0 = Math.acos(1 - B.off(Z + hw) / B.a), f1 = Math.acos(1 - B.deep / B.a);
   for (let k = 1; k <= DOME; k++) { const d = B.a * (1 - cos(lerp(f0, f1, k / DOME))); put((q) => { const v = out(q, d, 0, 1, 0), [x, y] = v.p; return { p: [x, y, B.topAt(x, y)], n: B.normalAt(x, y) }; }); }
@@ -142,7 +154,8 @@ function buildBrancard(D, s, dark) {
 
   // the inner edge: the outline of the bar's section, rounded over into the flat inner face
   const col = rows.map((r) => r[0]), back = rows.map((r) => r[r.length - 1]).reverse(), low = { n: [0, 0, -1] }, by = D.barY, h = NOTCH.w / 2;
-  const main = [{ p: [x0, by + h, 0], ...low }, ...col, ...strip[0].slice(1), ...back.slice(1), { p: [x0, -by - h, 0], ...low }], rest = [{ p: [x0, -by + h, 0], ...low }, { p: [x0, by - h, 0], ...low }];
+  const open = !D.flank;   // [R] WGTA0011-9, WGTA0010-6: the hand-wound one's pads run on without a notch; the quartz one's are hidden
+  const round = [...col, ...strip[0].slice(1), ...back.slice(1)], main = open ? [{ p: [x0, by + h, 0], ...low }, ...round, { p: [x0, -by - h, 0], ...low }] : [...round, round[0]], rest = [{ p: [x0, -by + h, 0], ...low }, { p: [x0, by - h, 0], ...low }];
   const eased = (line) => {
     const r = line.map(({ p, n }) => {
       const s0 = min(0.95, max(0, -n[0])), a0 = Math.asin(s0), m = unit([n[1], n[2]]), e = EASE / (1 - s0);
@@ -151,12 +164,12 @@ function buildBrancard(D, s, dark) {
     s.grid(r);
     return r.map((q) => [q[4].p[1], q[4].p[2]]);
   };
-  const top = D.barZ + NOTCH.over, inner = [...eased(main), [-by - h, top], [-by + h, top], ...eased(rest), [by - h, top], [by + h, top]];
+  const top = D.barZ + NOTCH.over, inner = open ? [...eased(main), [-by - h, top], [-by + h, top], ...eased(rest), [by - h, top], [by + h, top]] : eased(main).slice(1);
   s.flat(inner, ([y, z]) => [D.innerX, y, z], [-1, 0, 0]);
   // the flat underside, with the two notches at the band's bars
   const xn = D.innerX + NOTCH.d, foot = rows[0].map((v) => [v.p[0], v.p[1]]);
-  s.flat([...foot, [x0, -by - h], [xn, -by - h], [xn, -by + h], [x0, -by + h], [x0, by - h], [xn, by - h], [xn, by + h], [x0, by + h]], ([x, y]) => [x, y, 0], [0, 0, -1]);
-  for (const c of [by, -by]) {
+  s.flat(!open ? foot : [...foot, [x0, -by - h], [xn, -by - h], [xn, -by + h], [x0, -by + h], [x0, by - h], [xn, by - h], [xn, by + h], [x0, by + h]], ([x, y]) => [x, y, 0], [0, 0, -1]);
+  if (open) for (const c of [by, -by]) {
     const a = c - h, b = c + h, X = D.innerX;
     dark.quad([X, a, 0], [xn, a, 0], [xn, a, top], [X, a, top], [0, 1, 0]); dark.quad([X, b, 0], [xn, b, 0], [xn, b, top], [X, b, top], [0, -1, 0]);
     dark.quad([xn, a, 0], [xn, b, 0], [xn, b, top], [xn, a, top], [-1, 0, 0]); dark.quad([X, a, top], [xn, a, top], [xn, b, top], [X, b, top], [0, 0, -1]);
@@ -172,7 +185,7 @@ function buildBrancard(D, s, dark) {
     const dir = ring.map(([y, z]) => unit([y - c, z - Z])), hole = (r, x, n, u) => dir.map(([a, b]) => { const z = Z + b * r; return { p: [B.wallX(z) - x, c + a * r, z], n: [u, -a * n, -b * n] }; });
     for (const t of [1 / 3, 2 / 3, 1]) q.push(hole(rh + lip * (1 - sin(t * PI / 2)), lip * (1 - cos(t * PI / 2)), sin(t * PI / 2), cos(t * PI / 2)));
     s.grid(q);
-    dark.grid([hole(rh, lip, 1, 0), hole(rh, 0.42, 1, 0)]); dark.grid([hole(rh, 0.42, 0, 1), hole(0.01, 0.42, 0, 1)]);
+    rings.grid([hole(rh, lip, 1, 0), hole(rh, 0.42, 1, 0)]); rings.grid([hole(rh, 0.42, 0, 1), hole(0.01, 0.42, 0, 1)]);
   }
 }
 
@@ -203,7 +216,8 @@ function buildBar(D, s, k) {
 /** The crystal's outline and the levels under it, shared by frame and glass. */
 function seat(D) {
   const inset = (d, r) => ({ hx: D.bezelX - d, hy: D.bezelY - d, r: r ?? max(0.05, D.bezelR - d) }), ri = max(0.25, D.bezelR - RIM);   // [R] macro: inside the rim the corners are rounder
-  return { inset, ri, glass: inset(RIM + 0.03, ri), ledge: min(D.bezelTop - 0.08, D.glassTop - D.glassT / INDEX - 0.02), below: min(D.innerTopZ, D.bezelTop) - 0.6 };   // the ledge stands where the sapphire over it makes it seem to stand
+  const edge = D.glassEdge ?? D.glassTop;   // how high the crystal stands at its rim
+  return { inset, ri, glass: inset(RIM + 0.03, ri), edge, ledge: min(D.bezelTop - 0.08, edge - (edge - D.glassTop + D.glassT) / INDEX - 0.02), below: min(D.innerTopZ, D.bezelTop) - 0.6 };   // the ledge stands where the sapphire over it makes it seem to stand
 }
 
 function buildFrame(D, s) {
@@ -254,23 +268,23 @@ function grainMap(size = 128, seed = 11) {
 export default (size) => ({
   buildCase({ M, metal, model }) {
     const D = size.of(model), F = metal(model), group = new THREE.Group(); group.name = 'case';
-    const bright = skin(), brushed = skin(), grained = skin(), dark = skin(), floor = skin();
+    const bright = skin(), brushed = skin(), grained = skin(), dark = skin(), floor = skin(), rings = /yellow|rose/.test(F.name) ? floor : dark;   // round a gold screw the gap glows deep red-brown [R]
     for (const side of [1, -1]) {
-      bright.side = dark.side = side;
-      buildBrancard(D, bright, dark);
-      SLOT_TURN[side > 0 ? 0 : 1].forEach((deg, i) => {
+      bright.side = dark.side = floor.side = side;
+      buildBrancard(D, bright, dark, rings);
+      SLOT_TURN[D.flank || 'must'][side > 0 ? 0 : 1].forEach((deg, i) => {
         // local +Z looks out of the flank, local +Y to 12
         const y = i ? -D.sideScrewY : D.sideScrewY, head = screwHead(D.sideScrewR - 0.03), m = new THREE.Matrix4().makeRotationY(side * PI / 2).setPosition(side * (brancard(D).wallX(D.sideScrewZ) - SUNK), y, D.sideScrewZ).multiply(new THREE.Matrix4().makeRotationZ((90 + deg) * PI / 180));
         for (const g of head.halves) bright.add(g, m);
         floor.add(head.floor, m);
       });
     }
-    bright.side = dark.side = 1;
+    bright.side = dark.side = floor.side = 1;
     buildBar(D, brushed, 1); buildBar(D, brushed, -1);
     buildFrame(D, grained);
     buildInside(D, dark);
     const grain = lifted(F.soft.clone(), 0.2, 0.18);
-    grain.roughness = 0.5; grain.normalMap = grainMap(); grain.normalMap.anisotropy = M.maxAniso || 1; grain.normalScale = new THREE.Vector2(0.6, 0.6);
+    grain.roughness = 0.5; grain.normalMap = grainMap(); grain.normalMap.anisotropy = M.maxAniso || 1; grain.normalScale = new THREE.Vector2(1, 1).multiplyScalar(D.flank === 'round' ? 0.15 : 0.6);   // [R] WGTA0010-4: the hand-wound one's ledge is plain
     const shadow = lowShadow(D.dialTop + SHADE);
     for (const [name, s, m] of [['brancards', bright, F.polished], ['brushed bars', brushed, F.brushed], ['frame', grained, grain], ['case inside', dark, F.dark], ['screw slots', floor, F.engraved]]) {
       const o = new THREE.Mesh(s.geo(), m); o.name = name; o.castShadow = o.receiveShadow = true; o.customDepthMaterial = shadow; group.add(o);
@@ -280,11 +294,16 @@ export default (size) => ({
 
   buildCrystal({ M, model }) {
     const D = size.of(model), { glass, inset, ri } = seat(D), group = new THREE.Group(); group.name = 'crystal';
-    const T = D.glassTop, c = 0.1, foot = seat(D).ledge + 0.02, inn = (d) => ({ hx: glass.hx - d, hy: glass.hy - d, r: max(0.05, glass.r - d) });   // [E] the ease of its edge
+    const T = seat(D).edge, rise = D.glassTop - T, c = 0.1, foot = seat(D).ledge + 0.02, inn = (d) => ({ hx: glass.hx - d, hy: glass.hy - d, r: max(0.05, glass.r - d) });   // [E] the ease of its edge
     const edge = skin(), pane = skin(), under = skin(), seal = skin();
     loft(edge, [{ ...glass, z: foot, b: 0 }, { ...glass, z: T - c, b: 0 }, ...[1, 2, 3, 4].map((k) => ({ ...inn(c * (1 - cos(k / 4 * PI / 2))), z: T - c + c * sin(k / 4 * PI / 2), b: 90 * k / 4 }))]);
-    pane.flat(R4.on(inn(c).hx, inn(c).hy, inn(c).r), ([x, y]) => [x, y, T], [0, 0, 1]);
-    under.flat(R4.on(D.openX, D.openY, D.openR), ([x, y]) => [x, y, T - D.glassT], [0, 0, -1]);
+    if (rise) {
+      // cambered both ways, level along its rim: a parabola from 12 to 6 fits WGTA0342-4 within 0.04
+      const { hx, hy, r } = inn(c), half = (y) => { const d = max(0, abs(y) - hy + r); return hx - r + sqrt(max(0, r * r - d * d)); }, z = (x, y) => T + rise * (1 - min(1, abs(x) / half(y)) ** 2) * (1 - min(1, abs(y) / hy) ** 2);
+      const ys = steps(32, (t) => -hy * cos(PI * t)), xs = steps(24, (t) => -cos(PI * t));
+      pane.grid(ys.map((y) => xs.map((u) => { const x = u * half(y), n = [2 * rise * x / hx ** 2 * (1 - (y / hy) ** 2), 2 * rise * y / hy ** 2 * (1 - (x / hx) ** 2), 1]; return { p: [x, y, z(x, y)], n: unit(n) }; })));
+    } else pane.flat(R4.on(inn(c).hx, inn(c).hy, inn(c).r), ([x, y]) => [x, y, T], [0, 0, 1]);
+    under.flat(R4.on(D.openX, D.openY, D.openR), ([x, y]) => [x, y, D.glassTop - D.glassT], [0, 0, -1]);
     loft(seal, [{ ...inset(RIM - 0.02, ri), z: D.bezelTop - 0.08, b: 90 }, { ...inn(0.02), z: D.bezelTop - 0.08, b: 90 }]);
     // over a white dial the glass throws little back; its eased edge is where it shows
     const face = M.crystal.clone(), inner = M.crystalInner.clone(), rim = M.crystal.clone();

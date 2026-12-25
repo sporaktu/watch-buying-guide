@@ -12,6 +12,7 @@ const BAND = 0.1;              // the band under the beads is this much wider th
 const BEAD = { w: 0.63, l: 0.95 };   // a bead's width round the crown and its length along it
 const LIP = 0.07;              // the steel shown round the stone
 const EDGE = 0.13;             // the round where the cone meets the lip
+const STEP = { in: 0.21, l: 0.26 };   // [R] crowns.png: the Louis Cartier's cone ends in a flat slant instead, this far in and along
 const FOOT = 0.05;             // [E] air between the crown's back and the flank
 const TUBE = 1.3;              // [E] the tube it turns on, seen only in that gap
 
@@ -73,30 +74,33 @@ function cabochon(name, foot, z, length, radius) {
 export default (size) => ({
   buildCrown({ metal, model }) {
     const D = size.of(model), F = metal(model), group = new THREE.Group(), own = []; group.name = 'crown';
-    const X = D.outerX + FOOT, X0 = D.crownX0, X1 = D.crownX1, X2 = D.crownX2, band = D.coneR0 + BAND, N = D.crownBeads, lip = D.stoneR + LIP;
+    const X0 = D.crownX0, X = min(D.outerX + FOOT, X0 - 0.09), X1 = D.crownX1, X2 = D.crownX2, band = D.coneR0 + BAND, N = D.crownBeads, lip = D.stoneR + LIP;
+    // [R] crowns.png: on a slimmer crown the sixteen beads are narrower and as long as their band allows
+    const wide = BEAD.w * min(1, D.crownR / 2.5), long = min(BEAD.l, X1 - X0 - 0.05), slant = !!D.flank;
     const lay = (g) => xform(g, { ry: PI / 2, t: [0, 0, D.crownZ] });
     const add = (g, m, name) => { const o = new THREE.Mesh(lay(g), m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); return o; };
     /** A quarter round from a to b that leaves a along the direction of c. */
     const round = (a, c, b, n = 6) => steps(n, (t) => [(1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]]);
 
     // --- the turned body: each run is [radius, place along the crown]
-    const back = [band - 0.02, X0 - 0.03], cone0 = [band - 0.015, X1], cone1 = [lip + EDGE * 1.6, X2 - EDGE];
+    const back = [band - 0.02, X0 - 0.03], cone0 = [band - 0.015, X1], cone1 = slant ? [lip + STEP.in, X2 - STEP.l] : [lip + EDGE * 1.6, X2 - EDGE];
+    const end = slant ? [...round(cone1, [lip + STEP.in - 0.01, X2 - STEP.l + 0.06], [lip + STEP.in - 0.05, X2 - STEP.l + 0.1], 5), ...round([lip + 0.07, X2 - 0.04], [lip + 0.03, X2], [lip + 0.02, X2], 3)] : round(cone1, [lip + EDGE * 0.7, X2], [lip + 0.02, X2], 7);
     const cone = steps(10, (t) => [cone0[0] + (cone1[0] - cone0[0]) * t + 0.05 * t * (1 - t), cone0[1] + (cone1[1] - cone0[1]) * t]);   // [E] a little full, so that its light changes along it
     add(lathe([
       [[TUBE, D.outerX - 0.9], [TUBE, X]],
       [[TUBE, X], [band - 0.24, X]],
-      [...round([band - 0.24, X], [band - 0.17, X], [band - 0.15, X + 0.05], 4), ...round(back, [band, X0 - 0.03], [band, X0 - 0.01], 3)],
-      [...cone, ...round(cone1, [lip + EDGE * 0.7, X2], [lip + 0.02, X2], 7).slice(1)],
+      [...round([band - 0.24, X], [band - 0.17, X], [band - 0.15, min(X + 0.05, X0 - 0.045)], 4), ...round(back, [band, X0 - 0.03], [band, X0 - 0.01], 3)],
+      [...cone, ...end.slice(1)],
       [[lip + 0.02, X2], [D.stoneR + 0.02, X2 - 0.01]],
       [[D.stoneR + 0.02, X2 - 0.01], [D.stoneR - 0.02, X2 - 0.12]],
     ], { segs: 128 }), F.polished, 'crown body');
     // the band under the beads, darker close to each of them, with a hairline at either side
-    const near = (phi) => { const p = TAU / N, a = (((phi % p) + p) % p); return min(a, p - a) * band / (BEAD.w / 2); };   // 1 at a bead's edge
-    const shade = (r, z, phi, t) => { const e = max(near(phi), abs(z - (X0 + X1) / 2) / (BEAD.l / 2)), k = min(1, max(0, (e - 0.95) / 0.45)); return t < 0.02 || t > 0.98 ? 0.3 : 0.32 + 0.68 * k * k * (3 - 2 * k); };
+    const near = (phi) => { const p = TAU / N, a = (((phi % p) + p) % p); return min(a, p - a) * band / (wide / 2); };   // 1 at a bead's edge
+    const shade = (r, z, phi, t) => { const e = max(near(phi), abs(z - (X0 + X1) / 2) / (long / 2)), k = min(1, max(0, (e - 0.95) / 0.45)); return t < 0.02 || t > 0.98 ? 0.3 : 0.32 + 0.68 * k * k * (3 - 2 * k); };
     add(lathe([[[band, X0 - 0.01], [band - 0.03, X0], [band - 0.03, X0 + 0.01], [band, X0 + 0.02], ...steps(6, (t) => [band, X0 + 0.04 + (X1 - X0 - 0.08) * t]), [band, X1 - 0.02], [band - 0.03, X1 - 0.01], [band - 0.03, X1 - 0.005], [band - 0.015, X1]]], { segs: N * 16, shade }), F.polishedAO, 'crown band');
 
     // --- the beads: half a rod with round ends, lying along the crown
-    const w = BEAD.w / 2, half = BEAD.l / 2 - w, high = D.crownR - band, mid = (X0 + X1) / 2, AROUND = 28, UP = 9, bead = [];
+    const w = wide / 2, half = long / 2 - w, high = D.crownR - band, mid = (X0 + X1) / 2, AROUND = 28, UP = 9, bead = [];
     const one = gridGeo(UP + 1, AROUND, (i, j, o) => {
       const a = (i / UP) * PI / 2 * 1.06 - 0.06 * PI / 2, f = (j / AROUND) * TAU, r = w * max(0, cos(a)), c = cos(f), e = i === UP ? 0 : 1;
       o[0] = band + high * sin(a); o[1] = r * e * sin(f); o[2] = mid + r * e * c + half * Math.tanh(c * 5);
