@@ -60,11 +60,13 @@ export default (size) => {
     return { group };
   }
 
-  /** The crystal: a flat sapphire whose top edge is eased, seen only by what it reflects. */
+  /** The crystal: a flat sapphire whose top edge is eased, seen only by what it reflects. A flat glass mirrors one direction across its whole
+   *  face, so at the kit's strength (0.2 and 0.09) a tipped view laid a white veil over the white dial and its print. */
   async function buildCrystal({ M }) {
     const group = new THREE.Group(), x = D.rimX - SEAL - 0.02, ease = 0.18; group.name = 'crystal';
     const g = merge([wall([{ line: open(x), z: D.glassUnder }, { line: open(x), z: D.glassTop - ease }, { line: open(x - ease), z: D.glassTop }]), face(open(x - ease), D.glassTop)]);
-    const over = mesh('crystal', g, M.crystal, false), under = mesh('crystal underside', face(open(x), D.glassUnder), M.crystalInner, false);
+    const top = M.crystal.clone(), low = M.crystalInner.clone(); top.specularIntensity = 0.07; low.specularIntensity = 0.025;
+    const over = mesh('crystal', g, top, false), under = mesh('crystal underside', face(open(x), D.glassUnder), low, false);
     over.renderOrder = 3; under.renderOrder = 2; group.add(under, over);
     return { group };
   }
