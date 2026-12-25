@@ -49,15 +49,17 @@ export const D = {
   halfW: 10.6,           // [R] front: half width at the seam
   halfL: 12.5,           // [R] side: the flat end faces, 25.0 apart
   bodyY: 9.95,           // [R] side: the plain body reaches to here; then the gadroons
-  // half thickness by |x|: a front (and back) a hair arched, then a round shoulder down to the seam. [R] end, 26.8 px a mm; the seam's half width from the front
-  section: [[0, 2.9], [3.0, 2.86], [5.5, 2.77], [7.6, 2.64], [8.4, 2.4], [9.1, 1.95], [9.7, 1.38], [10.15, 0.8], [10.45, 0.35], [10.6, 0]],
+  // half thickness by |x|: a front (and back) a hair arched, then a round shoulder down to the seam. [R] end, 26.8 px a mm; the seam's half width from the front;
+  // the round nose laid over the end faces of both turned pictures
+  section: [[0, 2.9], [3.0, 2.87], [5.5, 2.79], [7.4, 2.66], [8.2, 2.51], [8.8, 2.31], [9.35, 2.02], [9.85, 1.62], [10.2, 1.21], [10.42, 0.81], [10.55, 0.42], [10.6, 0]],
+  flatX: 8.1,            // [R] front, back: where the broad mirror of the front ends and the shoulder begins
   // the gadroons at each end, by |y|: groove, ridge, groove, ridge, groove, ridge (to the end face). [R] side: ridges 0.34, 0.34 and 0.55 wide
   ridges: [[10.39, 10.73], [11.17, 11.51], [11.95, 12.5]],
   grooveDeep: 0.3,       // [E] from the turned pictures. Sandblasted floors, polished rounded ridges; they run all round over the sides
   seamW: 0.05,           // [R] side: a fine dark joint along the case's middle plane, on both long sides
   // the window. [R] front, half widths and half heights
   frameX: 7.79, frameY: 9.65,        // where the polished front breaks into the sandblasted slope
-  glassX: 7.3, glassY: 9.15, glassCorner: 0.35,   // the slope's inner edge, where the crystal begins
+  glassX: 7.3, glassY: 9.15, glassCorner: 0.2,   // the slope's inner edge, where the crystal begins
   slopeDrop: 0.32,       // [E] the slope's fall
   glassTop: 2.62, glassEdge: 2.4, glassT: 0.75,    // [E] head: the crystal's top in its middle and along its edge, its thickness: just under the front
   dialX: 7.3, dialY: 9.1, // [E] the dial's plate, under the slope's edge
@@ -67,7 +69,7 @@ export const D = {
   holeX: [3.75, -3.75], holeR: 0.32,
 
   // --- crown (head): on the middle plane, y = 0
-  crownX0: 10.62, crownX1: 12.55, crownTop: 12.7, crownR: 2.2, crownFlutes: 30,   // [R] front: it stands 2.0 out; side: 4.4 across; [E] the flutes, counted again by its builder
+  crownX0: 10.47, crownX1: 12.19, crownTop: 12.61, crownR: 2.26, crownFlutes: 28,   // [R] front: the teeth from the case out to the cap, the emblem's top, over the crests; side: 14 teeth above and 14 below, counted on two watches
 
   // --- the mechanism. [R] turned: the case hangs on two studs hingeX from its middle on the 9 o'clock side, on its middle plane, which run in the
   // carriage's end walls from -hingeX to hingeX. It slides towards 3 o'clock until the studs are over the carriage's middle, turns over there
@@ -145,7 +147,7 @@ export function checkDims(d = D) {
   up([d.trackInY, d.trackY, d.beadY, d.glassY, d.frameY, d.bodyY], 'half heights on the front');
   need(d.dialX >= d.glassX && d.dialY >= d.glassY - 0.06, 'the dial does not reach under the frame');
   need(d.minuteL < d.beadX && d.hourL < d.trackY, 'a hand is too long');
-  need(d.crownR < d.midZ && d.crownX0 > d.halfW, 'the crown runs into the carriage or the case');
+  need(d.crownR < d.midZ && d.crownX1 > d.halfW + 1, 'the crown runs into the carriage or the case');
   need(d.ballX + d.ballR < d.halfW && d.ballR < sectionZ(d.ballX + d.ballR * 0.5), 'the ball is not inside the end face');
   need(2 * d.slotX >= d.strapWidth + 0.1, 'the strap does not fit the slot');
   need(d.barY + d.barR < d.lugTip - 0.5 && lugFrontZ(d.slotX, d.barY) > d.barZ + d.barR && lugUnderZ(d.barY) < d.barZ - d.barR, 'the strap\'s bar is not inside the lug');

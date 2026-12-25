@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 
 /** The two metals, sRGB, read off the maker's pictures (medians of lit areas); research/watch3d/jlc-reverso-small.md. */
 export const METALS = {
-  steel: { steel: true, hand: 0x1b5fa8, handDeep: 0x0f3f70, emblem: 0xe6e7e8 },           // hands blued: (15,64,112) in the middle tone, (35,98,163) lit
+  steel: { steel: true, hand: 0x0f5a98, handDeep: 0x0a3a66, emblem: 0xe6e7e8 },           // hands blued: (15,64,112) in the middle tone, (35,98,163) lit
   pink: { gold: 0xf0bfa0, goldDeep: 0xb07a5e, hand: 0xf0bfa0, handDeep: 0xc79a80, emblem: 0xf0bfa0 },   // 18 ct pink gold: hub (243,207,181), sandblasted slope (206,167,148)
 };
 
@@ -26,7 +26,7 @@ export const LEATHERS = {
 };
 
 /** The dial's colours, alike on every version but for the emblem. */
-export const DIAL = { ground: 0xe6e6e6, centre: 0xe2e2e2, ray: 0xd0d0d0, opaline: 0xe7e7e7, ink: 0x050505, printedEmblem: 0xb9babb };
+export const DIAL = { ground: 0xdcdfe3, centre: 0xf3f5f9, ray: 0xc4c7cc, opaline: 0xe2e5e8, ink: 0x050505, printedEmblem: 0xb0b2b4 };
 
 /**
  * A polished face turned away from every lamp mirrors a nearly black room. The owner's rule is that none may go black, so the darkest

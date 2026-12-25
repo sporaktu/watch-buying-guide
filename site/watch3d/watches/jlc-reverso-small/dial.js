@@ -1,5 +1,5 @@
 // The dial, on the same plate in three dresses. All: a silvery outer field brushed from 12 to 6, black numerals a little proud of it, a sunk
-// rectangular track whose strokes run along the minutes' true rays, a row of tiny raised squares along the edge. Hand-wound: a centre of
+// rectangular track whose strokes run along the minutes' true rays, a ribbon of tiny ribs along the edge. Hand-wound: a centre of
 // 72 rays, bright and grey in turn, with the emblem applied (steel, or gold on the gold watch). Quartz: a plain opaline centre, the emblem
 // printed in grey.
 // The print is one canvas, coverage only (red: ink, green: the grey emblem). Brushing, rays, grain and the numerals' relief are slopes worked out
@@ -16,7 +16,7 @@ const RAD = Math.PI / 180;
 const TICK = { x0: 3.77, x1: 4.21, y0: 5.17, y1: 5.57, w: 0.105, hour: 0.3 };
 const SINK = 0.1, BEVEL_OUT = 0.07, BEVEL_IN = 0.15;       // [E] the track's depth; [R] the widths of its two bevels
 const RAYS = 72;                          // [R] light and dark pairs: a Fourier count at three distances from the middle gives 72.1 to 72.3
-const BEAD = { pitch: 0.4366, long: 0.27, wide: 0.17, high: 0.07 };     // [R] pitch by the same count along the upper and lower rows; [E] height
+const BEAD = { pitch: 0.4366, long: 0.425, wide: 0.2, high: 0.055 };     // [R] pitch by the same count along the upper and lower rows, touching; [E] height
 
 // --- the numerals, drawn over the maker's front enlarged to 179.8 px a mm. Each in the square it was drawn in: 413 across, y down, its middle at D.numerals
 const PX = 179.8, MID = 206.5;
@@ -48,9 +48,16 @@ function numeral(x, hour, px, py) {
   x.restore();
 }
 
-// SWISS and MADE as outlines, the same narrow heavy capitals as on the Master Control dial of the jlc-master-control-chronometre-date folder; feet at 0, 393 units tall, their middles at 0.
-const SWISS = [[-466,393,-458,392,-447,381,-445,354,-471,253,-472,227,-484,183,-492,130,-497,122,-508,121,-517,127,-516,156,-498,246,-497,269,-484,316,-475,374],[-344,334,-329,332,-325,323,-357,301,-362,292,-362,281,-347,255,-302,205,-294,172,-305,147,-324,120,-359,110,-401,126,-421,126,-424,132,-427,159,-422,186,-417,191,-412,186,-394,149,-371,132,-361,130,-344,134,-328,158,-329,173,-365,211,-393,250,-399,274,-394,296,-384,314,-370,324],[-252,315,-208,312,-199,305,-197,255,-187,187,-184,178,-179,174,-169,179,-150,215,-147,228,-152,279,-155,285,-168,293,-164,303,-130,302,-106,294,-105,288,-111,267,-105,204,-96,173,-90,167,-79,172,-60,211,-56,228,-40,260,-42,280,-23,286,-1,278,-1,268,-14,254,-45,205,-50,185,-70,154,-90,104,-106,75,-110,74,-113,78,-131,181,-138,190,-148,184,-192,94,-198,91,-204,95,-230,225,-230,245,-244,294,-255,307],[21,277,60,277,85,270,90,266,75,249,68,226,53,121,50,84,54,76,67,65,67,58,63,56,42,55,25,60,8,56,-4,65,-3,72,11,79,15,85,34,227,31,257,19,271],[163,263,180,264,210,253,231,256,232,199,229,191,222,192,200,236,181,248,168,246,153,226,152,212,159,197,219,132,225,119,227,99,226,90,203,55,185,47,158,43,102,56,98,104,101,113,108,113,129,82,158,60,178,66,189,80,192,94,187,107,168,130,129,166,119,186,117,214,129,242,142,255],[325,253,354,242,377,247,384,241,386,211,380,185,372,188,348,222,332,232,322,231,312,223,304,203,316,178,373,121,383,100,383,90,366,51,351,37,306,30,261,38,255,44,252,64,254,95,258,102,266,100,284,67,307,51,333,51,345,68,348,85,344,98,310,130,292,142,274,167,269,189,271,203,282,231],[497,277,509,274,518,256,512,220,500,12,496,4,489,0,478,7,475,21,478,116,482,142,484,259,488,270]];
-const MADE = [[-501,275,-493,273,-484,263,-482,232,-483,190,-478,102,-481,83,-476,64,-481,45,-479,8,-486,0,-499,3,-504,15,-511,178,-509,215,-514,251,-511,264],[-243,254,-211,255,-201,247,-202,241,-214,227,-218,196,-208,67,-204,57,-190,47,-189,43,-221,35,-239,36,-256,32,-262,36,-261,44,-247,59,-243,81,-248,142,-246,176,-249,184,-254,186,-263,178,-271,142,-311,34,-317,36,-322,44,-375,157,-381,162,-388,160,-390,151,-383,102,-386,75,-377,46,-362,36,-361,31,-370,25,-410,23,-418,25,-419,31,-407,40,-404,48,-405,145,-409,163,-407,178,-415,214,-420,221,-434,229,-435,238,-428,241,-391,242,-377,235,-361,210,-315,112,-305,105,-299,109,-298,129,-259,241],[-90,268,-80,266,-64,245,-51,213,-33,181,-1,113,16,81,28,71,25,63,-11,60,-28,55,-37,57,-40,65,-28,75,-26,86,-43,116,-54,125,-62,127,-108,118,-117,113,-123,76,-119,67,-108,57,-111,50,-126,44,-150,42,-158,46,-157,57,-144,78,-141,98,-133,120,-114,198,-106,216,-95,262],[-87,201,-95,194,-96,177,-105,153,-105,143,-98,138,-69,141,-62,149,-77,193],[142,294,156,294,191,275,213,248,229,198,225,154,205,116,175,90,117,72,88,73,59,66,56,75,68,86,71,95,67,150,53,239,46,262,32,278,36,282,65,290],[109,274,137,271,161,255,169,244,192,192,191,159,177,126,152,104,118,92,108,97,102,121,89,213,88,263,95,271],[360,332,376,333,385,325,387,293,380,293,368,307,357,314,321,312,303,306,294,293,298,275,298,253,306,228,316,223,355,236,363,243,370,259,377,260,384,237,386,193,379,189,367,206,357,211,326,210,316,207,307,189,315,135,320,126,328,123,369,133,387,142,417,177,421,172,421,153,414,130,409,124,400,120,337,106,271,99,267,105,281,120,282,149,273,192,267,247,256,291,239,300,237,306,268,318,288,319,305,324],[458,391,465,392,470,387,479,368,514,137,512,126,504,120,495,123,487,137,479,175,477,198,472,213,458,327,446,374,448,384]];
+// SWISS and MADE: plain bold capitals, 100 units tall with their feet at 0, drawn after the maker's front enlarged (0.31 tall; SWISS 1.26 and MADE 1.13 wide)
+const BOLD = {
+  S: [66, 'M65 72C63 91 51 101 33 101C14 101 2 90 2 73C2 57 12 50 31 45C42 42 46 39 46 31C46 22 41 17 33 17C24 17 19 22 18 32L0 32C2 11 14 -1 33 -1C53 -1 66 10 66 30C66 46 57 54 38 59C26 62 22 65 22 72C22 79 26 84 33 84C41 84 45 80 46 72Z'],
+  W: [101, 'M0 100L21 100L33 33L42 100L59 100L70 33L81 100L101 100L81 0L61 0L50.5 64L40 0L20 0Z'],
+  I: [21, 'M0 0L0 100L21 100L21 0Z'],
+  M: [84, 'M0 0L0 100L28 100L42 33L56 100L84 100L84 0L65 0L65 76L48 0L36 0L19 76L19 0Z'],
+  A: [76, 'M0 0L27 100L49 100L76 0L55 0L49.5 22L26.5 22L21 0ZM31 38L45 38L38 72Z'],
+  D: [72, 'M0 0L0 100L33 100C60 100 72 82 72 50C72 18 60 0 33 0ZM20 17L31 17C46 17 51 29 51 50C51 71 46 83 31 83L20 83Z'],
+  E: [62, 'M0 0L0 100L61 100L61 82L20 82L20 60L57 60L57 43L20 43L20 18L62 18L62 0Z'],
+};
 
 /** The print: red where there is black ink, green where the quartz watch has its grey emblem. */
 function print(D, h) {
@@ -70,8 +77,11 @@ function print(D, h) {
     x.fill(); x.strokeStyle = '#f00'; x.lineWidth = 2 * e; x.lineJoin = 'round'; x.stroke();
   }
   drawWordmark(x, D.nameX, D.nameY, D.nameW);
-  const word = (list, mx) => { const s = D.swissCap / 393; x.beginPath(); for (const l of list) { for (let i = 0; i < l.length; i += 2) x[i ? 'lineTo' : 'moveTo'](mx + l[i] * s, D.swissY - D.swissCap / 2 + l[i + 1] * s); x.closePath(); } x.fill('evenodd'); };
-  word(SWISS, -D.swissX); word(MADE, D.madeX);
+  const word = (text, mx, wide) => {
+    const gap = 5, all = [...text].reduce((a, ch) => a + BOLD[ch][0] + gap, -gap), k = D.swissCap / 100, kx = wide / all; let at = -all / 2;
+    for (const ch of text) { x.save(); x.translate(mx + at * kx, D.swissY - D.swissCap / 2); x.scale(kx, k); x.fill(new Path2D(BOLD[ch][1]), 'evenodd'); x.restore(); at += BOLD[ch][0] + gap; }
+  };
+  word('SWISS', -D.swissX, 1.26); word('MADE', D.madeX, 1.13);
   // the printed emblem. It lies clear of all ink, so a plain fill keeps the channels apart
   x.fillStyle = '#0f0'; x.beginPath();
   emblemOutline(D.emblemW, 12).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](D.emblemX + a, D.emblemY + b)); x.closePath(); x.fill();
@@ -107,7 +117,7 @@ function silver(D, map, streak, grain, rays) {
   const m = new THREE.MeshPhysicalMaterial({ color: DIAL.ground, map, metalness: 0.5, roughness: 0.46 });
   const col = (hex) => ({ value: new THREE.Color(hex) }), f = (v) => v.toFixed(4);
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uStreak: { value: streak }, uGrain: { value: grain }, uInk: col(DIAL.ink), uCentre: col(rays ? 0xf0f0f0 : DIAL.opaline), uRay: col(DIAL.ray), uPrinted: col(DIAL.printedEmblem) });
+    Object.assign(s.uniforms, { uStreak: { value: streak }, uGrain: { value: grain }, uInk: col(DIAL.ink), uCentre: col(rays ? DIAL.centre : DIAL.opaline), uRay: col(DIAL.ray), uPrinted: col(DIAL.printedEmblem) });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt; varying vec3 vAtX, vAtY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position.xy; vAtX = normalMatrix * vec3( 1.0, 0.0, 0.0 ); vAtY = normalMatrix * vec3( 0.0, 1.0, 0.0 );');
     s.fragmentShader = s.fragmentShader
@@ -121,14 +131,16 @@ function silver(D, map, streak, grain, rays) {
         vec3 b1 = texture2D( uStreak, vAt / vec2( 6.1, 17.0 ) ).rgb * 2.0 - 1.0, b2 = texture2D( uStreak, vAt / vec2( 14.3, 31.0 ) + 0.37 ).rgb * 2.0 - 1.0;
         // the outer field: brushed from 12 to 6, fine and a little grainy
         dGrad = field * ( vec2( b1.x * 0.16 + b2.x * 0.07, 0.0 ) + fine.xy * 0.08 ) + ( 1.0 - field ) * fine.xy * 0.07;
-        tone = 1.0 + field * ( 0.10 * b1.z + 0.07 * b2.z + 0.05 * fine.z ) + ( 1.0 - field ) * 0.03 * fine.z;
+        tone = 1.0 + field * ( 0.13 * b1.z + 0.08 * b2.z + 0.10 * fine.z ) + ( 1.0 - field ) * 0.05 * fine.z;
+        vec2 out2 = abs( vAt ) - vec2( ${f(D.beadX)}, ${f(D.beadY)} ); tone *= 1.0 - 0.5 * smoothstep( 0.09, 0.14, max( out2.x, out2.y ) );      // the ledge outside the ribs lies in the case's shade
+        vec2 line = abs( vAt ) - vec2( ${f(D.trackX)}, ${f(D.trackY)} ); tone *= 1.0 - 0.38 * ( 1.0 - smoothstep( 0.02, 0.06, abs( max( line.x, line.y ) + 0.03 ) ) );
         vec3 ground = diffuseColor.rgb;
         ${rays ? `
         float far = max( length( vAt ), 1e-3 ), turn = atan( vAt.x, vAt.y ) * ${f(RAYS / (2 * Math.PI))}, wide = clamp( length( fwidth( vAt ) ) / far * ${f(RAYS / (2 * Math.PI))}, 0.02, 1.0 );
         float q = abs( fract( turn ) - 0.5 ), dark = 1.0 - smoothstep( 0.25 - 0.5 * wide, 0.25 + 0.5 * wide, q ); dark = mix( dark, 0.5, smoothstep( 0.35, 0.9, wide ) );
         ground = mix( ground, mix( uCentre, uRay, dark ), centre );
         dGrad += centre * ( vec2( vAt.y, - vAt.x ) / far * 0.10 * ( 2.0 * dark - 1.0 ) + dark * ( fine.xy * 0.12 + fine2.xy * 0.05 ) );
-        tone += centre * dark * ( 0.07 * fine.z + 0.03 * fine2.z );`
+        tone += centre * dark * ( 0.12 * fine.z + 0.05 * fine2.z );`
       : `
         ground = mix( ground, uCentre, centre );
         dGrad += centre * ( fine.xy * 0.08 + fine2.xy * 0.04 ); tone += centre * ( 0.025 * fine.z + 0.015 * fine2.z );`}
@@ -144,9 +156,9 @@ function silver(D, map, streak, grain, rays) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.32, inked );')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - max( inked, 0.8 * seen.g * ' + (rays ? '0.0' : '1.0') + ' );')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal - normalize( vAtX ) * dGrad.x - normalize( vAtY ) * dGrad.y );')
-      // where a lamp's whole glow falls on the dial it would wash out: bright light is held back, dim light left alone
+      // where a lamp's whole glow falls on the dial it would wash out: bright light is held back, dim light left alone. Held as light, not as colour, so the bright and the grey rays keep their distance
       .replace('#include <opaque_fragment>', `
-        { float light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), top = 0.74; outgoingLight *= ( light > top ? top + 0.08 * ( 1.0 - exp( ( top - light ) / 0.08 ) ) : light ) / max( light, 1e-4 ); }
+        { float own = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.3 ), light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / own, top = 0.84; outgoingLight *= ( light > top ? top + 0.12 * ( 1.0 - exp( ( top - light ) / 0.12 ) ) : light ) / max( light, 1e-4 ); }
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `reverso dial ${rays}`;
@@ -163,15 +175,18 @@ function rings(list) {
 
 export async function buildDial({ D, F, look, renderer, frozen, report }) {
   const group = new THREE.Group(), began = performance.now(), manual = look.calibre === 'manual', z = D.dialTop; group.name = 'dial';
-  const size = widest(renderer), [c] = await kept('jlc-reverso-small', 'dial', [size, 1], () => [print(D, size)]);      // 4096 tall: 221 pixels a mm
+  const size = widest(renderer), [c] = await kept('jlc-reverso-small', 'dial', [size, 2], () => [print(D, size)]);      // 4096 tall: 221 pixels a mm
   const map = new THREE.CanvasTexture(c); map.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
   const streak = tile(512, 22, 1931), grain = tile(512, 1, 846);
   const parts = [rings([[D.dialX, D.dialY, z - D.dialT], [D.dialX, D.dialY, z], [D.trackX, D.trackY, z], [D.trackX - BEVEL_OUT, D.trackY - BEVEL_OUT, z - SINK],
     [D.trackInX + BEVEL_IN, D.trackInY + BEVEL_IN, z - SINK], [D.trackInX, D.trackInY, z]])];
-  // the raised squares: two rows of 31 and two of 39, pressed out of the plate, their sides sloping
+  // the ribbon of ribs along the edge: 31 above and below, 39 at the sides, each a little barrel across the row, its neighbour touching
   const bead = (x, y, alongX) => {
-    const l = BEAD.long / 2, w = BEAD.wide / 2, s = 0.035, [a, b] = alongX ? [l, w] : [w, l], g = rings([[a, b, z - 0.01], [a - s, b - s, z + BEAD.high]]);
-    g.translate(x, y, 0); parts.push(g);
+    const l = BEAD.long / 2, w = BEAD.wide / 2, N = 6, P = [], n = [], at = (i) => { const a = (2 * i / N - 1), h = BEAD.high * (1 - a * a); return [a * l, z + h, 2 * BEAD.high * a / l]; };
+    const put = (u, v, h, su) => { const k = Math.hypot(su, 1); if (alongX) { P.push(u, v, h); n.push(su / k, 0, 1 / k); } else { P.push(-v, u, h); n.push(0, su / k, 1 / k); } };
+    for (let i = 0; i < N; i++) { const [u0, h0, s0] = at(i), [u1, h1, s1] = at(i + 1); put(u0, -w, h0, s0); put(u1, -w, h1, s1); put(u1, w, h1, s1); put(u0, -w, h0, s0); put(u1, w, h1, s1); put(u0, w, h0, s0); }
+    for (const e of [-1, 1]) for (let i = 0; i < N; i++) { const [u0, h0] = at(i), [u1, h1] = at(i + 1), q = [[u0, z - 0.01], [u1, z - 0.01], [u1, h1], [u0, h0]]; for (const k of e < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { P.push(...(alongX ? [q[k][0], e * w, q[k][1]] : [-e * w, q[k][0], q[k][1]])); n.push(...(alongX ? [0, e, 0] : [-e, 0, 0])); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.translate(x, y, 0); parts.push(g);
   };
   const nx = 2 * Math.round((D.beadX - 0.2) / BEAD.pitch) + 1, ny = 2 * Math.round((D.beadY - 0.2) / BEAD.pitch) + 1;
   for (let i = 0; i < nx; i++) for (const k of [-1, 1]) bead((i - (nx - 1) / 2) * BEAD.pitch, k * D.beadY, true);
