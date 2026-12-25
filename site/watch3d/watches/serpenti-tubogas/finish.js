@@ -20,38 +20,41 @@ up = mix( max( up, level ), 0.98, smoothstep( 0.4, 0.68, side ) ); down = max( d
 float v = e > - 9.0 ? mix( black, up, smoothstep( - 7.0 + 3.0 * wide, - 2.0 + 5.0 * wide, e ) ) : mix( black, down, smoothstep( 11.0 + 3.0 * wide, 17.0 + 4.0 * wide, - e ) );
 v *= 1.0 - 0.2 * smoothstep( - 0.05, 0.3, d.x ) * smoothstep( 0.8, 0.5, side );
 v *= 1.0 - 0.25 * exp( - pow( ( d.x + 0.3 ) / 0.09, 2.0 ) ) - 0.14 * exp( - pow( ( d.x - 0.36 ) / 0.08, 2.0 ) );
-return v * mix( 0.55, 1.0, smoothstep( - 0.6, 0.1, d.z ) );`;
+return v * mix( behind, 1.0, smoothstep( - 0.6, 0.1, d.z ) );`;
 
 /** The metal m with that room in it. `studio`: how much of what is seen it makes up in the plain light. In the display case and on the wrist,
  *  dark rooms with small lamps, it is laid under what the lamps give, with a wider dark band: `box` is its brightness there. white: what the metal's brightest
  *  channel shows where the room is brightest. level: the least brightness off the dark band, black: the band's own (flat tops that all
- *  mirror the same place would otherwise go dark together). */
-export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, black = 0.012 } = {}) {
+ *  mirror the same place would otherwise go dark together). wide: how much wider the dark band is in those dark rooms, behind: how bright the room is
+ *  behind the watch, soft: how much of the room's half light they add. */
+export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, black = 0.012, wide = 1, behind = 0.55, soft = 0 } = {}) {
   const f = (v) => v.toFixed(3), bright = white / Math.max(m.color.r, m.color.g, m.color.b);
   m.onBeforeCompile = (s) => {
-    s.fragmentShader = `float photoRoom( vec3 d, float level, float black, float wide ) { ${ROOM} }\n${s.fragmentShader.replace('#include <opaque_fragment>', `
+    s.fragmentShader = `float photoRoom( vec3 d, float level, float black, float wide, float behind ) { ${ROOM} }\n${s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float plain = smoothstep( 0.45, 0.7, envMapIntensity ), lit = smoothstep( 0.02, 0.1, envMapIntensity );
         vec3 seen = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ), turn = fwidth( seen );
         // a curve so tight that a pixel holds the whole room shows the room's mean, or its dark band breaks up into dots
-        float drawn = mix( photoRoom( seen, ${f(level)}, ${f(black)}, 1.0 - plain ), 0.5, smoothstep( 0.12, 0.5, max( turn.y, max( turn.x, turn.z ) ) ) );
+        float drawn = mix( photoRoom( seen, ${f(level)}, ${f(black)}, ( 1.0 - plain ) * ${f(wide)}, ${f(behind)} ), 0.5, smoothstep( 0.12, 0.5, max( turn.y, max( turn.x, turn.z ) ) ) );
         // gold is deeper where it mirrors shade and goes pale where it mirrors light
-        vec3 room = pow( diffuseColor.rgb * ${f(bright)}, vec3( mix( 2.4, 0.7, sqrt( drawn ) ) ) ); room = mix( room, vec3( max( room.r, max( room.g, room.b ) ) ), 0.4 * smoothstep( 0.82, 1.0, drawn ) ) * drawn;
-        outgoingLight = mix( outgoingLight * mix( 0.3, 1.0, drawn ) + room * smoothstep( 0.0, 0.7, drawn ) * ${f(box)} * lit, mix( outgoingLight, room, ${f(studio)} ), plain ); }
+        vec3 room = pow( diffuseColor.rgb * ${f(bright)}, vec3( clamp( 3.35 - 3.2 * drawn, 0.62, 2.6 ) ) ); room = mix( room, vec3( max( room.r, max( room.g, room.b ) ) ), 0.4 * smoothstep( 0.82, 1.0, drawn ) ) * drawn;
+        outgoingLight = mix( outgoingLight * mix( 0.3, 1.0, drawn ) + room * smoothstep( ${f(-soft)}, ${f(0.7 - soft / 2)}, drawn ) * ${f(box)} * lit, mix( outgoingLight, room, ${f(studio)} ), plain ); }
       #endif
       #include <opaque_fragment>`)}`;
   };
-  m.customProgramCacheKey = () => `tubogas room 5 ${studio} ${box} ${f(bright)} ${level} ${black}`;
+  m.customProgramCacheKey = () => `tubogas room 6 ${studio} ${box} ${f(bright)} ${level} ${black} ${wide} ${behind} ${soft}`;
   return m;
 }
 
 /** The metals steel, rose and yellow, each { metal, coil (with vertex shading), edge (small facets: markers and hands),
  *  plate (one flat face, the back: a mirror so large would go dark all at once) }. */
 export function makeTrims() {
-  const set = (color) => {
-    const metal = (roughness, more, room) => roomed(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more }), room);
-    return { metal: metal(0.055), coil: metal(0.07, { vertexColors: true }), edge: metal(0.06, {}, { level: 0.62, black: 0.3 }),
+  // Gold's shade is a deep red-gold, never brown: it gets less of the dark band than steel, and more light from behind.
+  const GOLD = { wide: 0.3, behind: 0.85, soft: 0.3 };
+  const set = (color, own = {}) => {
+    const metal = (roughness, more, room) => roomed(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more }), { ...own, ...room });
+    return { metal: metal(0.055), coil: metal(0.07, { vertexColors: true }), edge: metal(0.06, {}, { level: 0.62, black: own.wide ? 0.58 : 0.4 }),
       plate: metal(0.07, {}, { level: 0.62, black: 0.5 }) };
   };
-  return { steel: set(STEEL), rose: set(ROSE), yellow: set(YELLOW) };
+  return { steel: set(STEEL), rose: set(ROSE, GOLD), yellow: set(YELLOW, GOLD) };
 }

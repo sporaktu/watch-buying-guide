@@ -6,7 +6,7 @@ import { D, dropAt, lipZ } from './dims.js';
 import { BAR, printing } from './dial-print.js';
 
 // Everything that differs from dial to dial. ground: the plate; room: how much of the display case's light it takes; sheen: what a lit ray adds and a shaded one takes away; ink: the print.
-// marks: how light the markers are at 6 and at 12; bar: whether the name stands on a bar; gold: the name in the trim's metal. Read off 101817, 102824, 102123, 103708, 102790, 103070, 103903.
+// marks: how light steel markers are at 6 and at 12 (gold ones are nearly even); bar: whether the name stands on a bar; gold: the name in the trim's metal. Read off 101817, 102824, 102123, 103708, 102790, 103070, 103903.
 const DIALS = {
   silver: { ground: 0xb0b1b2, sheen: [0.15, 0.15, 0.152], rough: 0.5, room: 1.25, ink: 0x101114, bar: true, marks: [0.62, 1.1] },
   white: { ground: 0xbdbdbb, sheen: [0.14, 0.14, 0.139], rough: 0.5, room: 1.25, ink: 0x101114, bar: true },
@@ -101,7 +101,7 @@ function markerMaterial(base, report, shade) {
 function buildDial({ model, trim, report }) {
   const group = new THREE.Group(); group.name = 'dial';
   let look = DIALS[model.dial]; if (!look) { report.warnings.push(`dial: no colour for "${model.dial}"`); look = DIALS.silver; }
-  const metal = trim(model).edge, plate = plateMaterial(look, report, true), plain = plateMaterial(look, report, false), marks = markerMaterial(metal, report, look.marks || [0.78, 1.08]);
+  const metal = trim(model).edge, plate = plateMaterial(look, report, true), plain = plateMaterial(look, report, false), marks = markerMaterial(metal, report, model.metal === 'steel' && look.marks || [0.9, 1.08]);
   const ink = new THREE.MeshStandardMaterial({ color: look.ink, metalness: 0, roughness: 0.5 }), made = [plate, plain, marks, ink];
   const add = (geo, material, name, casts = false) => { const k = new THREE.Mesh(geo, material); k.name = name; k.castShadow = casts; k.receiveShadow = true; group.add(k); };
 
