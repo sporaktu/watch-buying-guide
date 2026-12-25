@@ -151,6 +151,7 @@ window.WBMWatches = [
   { face: 'Silver grained dial, hobnail bezel', id: 'patek-6119', name: 'Patek Philippe Calatrava 6119', builtBy: 'Claude Opus 5.6' },
   { face: 'Pink sunray, lumed batons, 28 mm', id: 'lady-datejust-28-279174', name: 'Rolex Lady-Datejust 28', builtBy: 'Claude Opus 5.6' },
   { face: 'Rectangular dial, railway track', id: 'jlc-reverso-small', name: 'Jaeger-LeCoultre Reverso Classic Small', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver drop, fine rays', id: 'serpenti-tubogas', name: 'Bulgari Serpenti Tubogas', builtBy: 'Claude Opus 5.6' },
   { face: 'Silvered rectangle, Roman numerals, blue sword hands', id: 'cartier-tank-25-5', name: 'Cartier Tank 25.5 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silvered rectangle, Roman numerals, small', id: 'cartier-tank-22', name: 'Cartier Tank 22 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Tiny gold rectangle, Roman numerals', id: 'cartier-tank-16-5', name: 'Cartier Tank 16.5 mm', builtBy: 'Claude Opus 5.6' },
