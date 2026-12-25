@@ -114,8 +114,8 @@ hand of 38,000 corners, so a worker makes it once the watch has been worn for a 
 quicker the page waits for it without standing still. After that, laying a watch in the hand takes about 0.4 s of the page's time.
 `again()` in `stage.js` draws the picture once more when the skin's program is ready: a single frame drawn before that had no ring.
 
-**What is still weaker than a photograph**: the skin is smoother than a real palm, and
-the hold is one hold: every watch is laid the same way, with the same tilt of the band.
+**What is still weaker than a photograph**: the skin is smoother than a real palm, the web beside
+the thumb is a little shallow and has a low ridge in it, and the hold is one hold: every watch is laid the same way, with the same tilt of the band.
 
 ## The files
 
@@ -172,7 +172,7 @@ comes out through a form that thins inside it (`thenar`). If you move the thumb,
 
 **In the open hand the thumb lies wide**, about 60 degrees from the middle finger, its broad pad half turned to the reader
 (`THUMB` in `wrist-open.js`). The edge from the wrist to its tip is nearly one line, and the skin to the forefinger hangs in a
-deep U (`hung` in `palmSkin`: five bars from the thumb's bone to the forefinger's side). Those bars and the ball of the thumb also
+wide curve (`hung` in `palmSkin`: five bars from the thumb's bone to the forefinger's side). Those bars and the ball of the thumb also
 carry the watch: a palm 1 mm lower there leaves a small head in the air, and a bump of 2 mm opens a stiff bracelet. After any
 change run `held-depth.mjs` over every watch; the first to complain are `constellation-25`, `gs-lake-suwa`, `octo-finissimo`,
 `citizen-tsuyosa` and `formex-aria`.
