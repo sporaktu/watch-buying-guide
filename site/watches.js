@@ -30,6 +30,7 @@ window.WBMFamilies = [
   { id: 'datejust', name: 'Rolex Datejust', sizes: [
     { watch: 'datejust-41-126300', name: '41 mm' },
     { watch: 'datejust-36-126233', name: '36 mm' },
+    { watch: 'lady-datejust-28-279174', name: '28 mm' },
   ] },
   { id: 'tudor-royal', name: 'Tudor Royal', sizes: [
     { watch: 'tudor-royal-gold', name: '40 mm' },
@@ -145,6 +146,7 @@ window.WBMWatches = [
   { face: 'White square dial in a letter H, 21 mm', id: 'hermes-heure-h-21', name: 'Hermès Heure H Mini', builtBy: 'Claude Opus 5.6' },
   { face: 'White square dial in a letter H, 30 mm', id: 'hermes-heure-h-30', name: 'Hermès Heure H Medium', builtBy: 'Claude Opus 5.6' },
   { face: 'White square dial in a letter H, 34 mm', id: 'hermes-heure-h-34', name: 'Hermès Heure H Large', builtBy: 'Claude Opus 5.6' },
+  { face: 'Pink sunray, lumed batons, 28 mm', id: 'lady-datejust-28-279174', name: 'Rolex Lady-Datejust 28', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
