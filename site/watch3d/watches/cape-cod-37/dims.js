@@ -13,7 +13,7 @@ const D = {
   gapY: 17.0, gapChamfer: 1.2, gapChamferY: 14.95,   // [R] below y 17 that edge swings out to x 11.1 at the body
   bodyY: 14.75,         // [R] ends of the body: it is square
   stubHalf: 1.75, stubY: 17.0, stubFace: 0.9,    // [R] the stub in the middle of each end: half its width, how far it reaches, half its flat middle face
-  openHalfX: 11.18, openHalfY: 11.22, openR: 1.75,   // [R] the crystal's outer edge
+  openHalfX: 11.2, openHalfY: 11.2, openR: 1.53,   // [R] the crystal's outer edge
   grooveOut: 0.22,      // [R] a fine line round it, this far outside
   dialHalfX: 10.65, dialHalfY: 10.65, dialR: 0.95,   // [R] what is seen of the dial
   // --- heights
@@ -21,7 +21,7 @@ const D = {
   railUnder: [[0, 4.3], [3, 4.2], [6.5, 3.95], [9.4, 3.65], [12.3, 3.25], [14.5, 2.65], [15.6, 2.0], [17, 1.25], [18.4, 0.6], [20.6, 0.3]],   // [R] so too: the crease under the rail, then the lug's underside
   flankZ: 0.67,         // [R] the bulging side of the body under the crease ends here, over the back plate
   faceZ: 6.5, faceR: 118, faceEndY: 12.8, endDrop: 2.3,   // [E] the body's face: its height, its arch, where it goes over the end and how far down
-  glassZ: 6.55, glassThick: 0.9, ringW: 0.27,    // [E] height and thickness; [R] the grey line round it
+  glassZ: 6.55, glassThick: 0.9, ringW: 0.35,    // [E] height and thickness; [R] the grey line round it
   // --- dial and hands
   dialZ: 4.15, printZ: 4.17,                     // [E]
   hourZ: 4.5, minuteZ: 4.76, secondsZ: 5.0, capZ: 5.2,    // [E] undersides of the hands and top of the pin

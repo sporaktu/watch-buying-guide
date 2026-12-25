@@ -13,7 +13,7 @@ const D = {
   gapY: 12.3, gapChamfer: 1.35, gapChamferY: 10.95,  // [R] below y 12.3 that edge swings out to x 7.8 at the body
   bodyY: 10.6,          // [R] ends of the body: it is square
   stubHalf: 1.3, stubY: 12.8, stubFace: 0.6,     // [R] the stub in the middle of each end: half its width, how far it reaches, half its flat middle face
-  openHalfX: 8.14, openHalfY: 8.2, openR: 1.35,  // [R] the crystal's outer edge
+  openHalfX: 8.14, openHalfY: 8.2, openR: 1.2,  // [R] the crystal's outer edge
   grooveOut: 0.18,      // [R] a fine line round it, this far outside
   dialHalfX: 7.5, dialHalfY: 7.6, dialR: 0.8,    // [R] what is seen of the dial
   // --- heights

@@ -62,6 +62,7 @@ export function sizeOf({ deep = {}, ...given }) {
     if (D.secondsZ) need(D.minuteZ < D.secondsZ - 0.15 && D.secondsZ < D.capZ - 0.05, 'the seconds hand is out of order');
     need(glassUnder(0) - D.capZ >= 0.2, `under 0.2 mm between the hands and the crystal (${(glassUnder(0) - D.capZ).toFixed(2)})`);
     need(glassUnder(D.minuteLen) - D.minuteZ >= 0.2, 'the minute hand touches the crystal at its tip');
+    if (D.secondsZ) need(glassUnder(D.secondsLen) - D.secondsZ - 0.1 >= 0.2, `the seconds hand is ${(glassUnder(D.secondsLen) - D.secondsZ - 0.1).toFixed(2)} from the crystal at its tip`);
     need(D.minuteLen < Math.min(D.dialHalfX, D.dialHalfY) && D.hourLen < D.minuteLen, 'a hand is longer than it may be');
     need(D.plateHalfX < D.half && D.plateHalfY <= D.bodyY + 0.1 && D.screwX < D.plateHalfX - 0.5 && D.screwY < D.plateHalfY - 0.5, 'the back plate or its screws are out of place');
     need(D.medalR < Math.min(D.screwX, D.screwY), 'the medallion runs into the screws');

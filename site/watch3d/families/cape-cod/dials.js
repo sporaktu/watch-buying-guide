@@ -20,8 +20,6 @@ import { placed, spaced } from './numerals.js';
 
 const each = (t) => Object.fromEntries(Object.entries(t).map(([h, [x, y]]) => [h, [x, y]]));
 const MINI_WORDS = (up) => [placed('HERMES', [-2.22, 2.22], [3.1 + up, 3.7 + up], 0.115), placed('PARIS', [-1.5, 1.5], [2.42 + up, 2.88 + up], 0.09), placed('sWIss MADE', [-2, 2], [-6.67, -6.38], 0.06)];
-// the 41's hands are longer on both of Hermès's pictures than dims.js has them [R]
-const LONG = { hour: 7.75, minute: 11.2 };
 
 const TABLES = {
   21: {
@@ -91,7 +89,7 @@ const TABLES = {
       },
     },
     hands: {
-      '*': { LENGTH: LONG, LOOK: { tone: 0.85, card: 0.75, rough: 0.2, floor: 0.17 }, BATON: { top: 0.13, short: 0.2, start: [2.3, 2.3], round: 0.3, neck: 0.13 }, HUB: { minute: 0.86, hole: 0.24, pin: 0.18 }, SECONDS: { len: 11.6, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
+      '*': { LOOK: { tone: 0.85, card: 0.75, rough: 0.2, floor: 0.17 }, BATON: { top: 0.13, short: 0.2, start: [2.3, 2.3], round: 0.3, neck: 0.13 }, HUB: { minute: 0.86, hole: 0.24, pin: 0.18 }, SECONDS: { len: 11.6, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
       waffle: { SECONDS: { len: 11.3, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
       // the bright orange hand with a paddle behind the hub, over white-filled batons
       anthracite: { LOOK: { tone: 0.45, card: 0.6, rough: 0.2, floor: 0.14 }, FILL: { half: 0.17, from: 2.35, short: 0.3, lume: true }, SECONDS: { len: 11, half: 0.1, tail: 4.2, tailHalf: 0.1, hub: 0.86, paddle: { from: 2.1, half: 0.42 }, color: 0xf0643c } },

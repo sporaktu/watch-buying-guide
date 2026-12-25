@@ -13,7 +13,7 @@ const D = {
   gapY: 18.9, gapChamfer: 1.75, gapChamferY: 16.6,   // [R] below y 18.9 that edge swings out to x 12.7 at the body
   bodyY: 16.4,          // [R] ends of the body: it is square
   stubHalf: 1.7, stubY: 19.2, stubFace: 0.95,    // [R] the stub in the middle of each end: half its width, how far it reaches, half its flat middle face
-  openHalfX: 13.15, openHalfY: 13.5, openR: 1.9,     // [R] the crystal's outer edge
+  openHalfX: 13.15, openHalfY: 13.5, openR: 1.75,     // [R] the crystal's outer edge
   grooveOut: 0.24,      // [R] a fine line round it, this far outside
   dialHalfX: 12.55, dialHalfY: 12.85, dialR: 1.0,    // [R] what is seen of the dial
   // --- heights
@@ -21,11 +21,11 @@ const D = {
   railUnder: [[0, 4.85], [3.4, 4.75], [7.4, 4.45], [10.7, 4.1], [14, 3.65], [16.4, 3.0], [17.7, 2.3], [19.3, 1.4], [20.9, 0.7], [23.3, 0.3]],   // [E] so too
   flankZ: 0.75,         // [E] the bulging side of the body under the crease ends here, over the back plate
   faceZ: 7.35, faceR: 135, faceEndY: 14.4, endDrop: 2.6,   // [E] the body's face: its height, its arch, where it goes over the end and how far down
-  glassZ: 7.4, glassThick: 1.0, ringW: 0.3,      // [E] height and thickness; [R] the grey line round it
+  glassZ: 7.4, glassThick: 0.85, ringW: 0.42,      // [E] height and thickness; [R] the grey line round it
   // --- dial and hands
   dialZ: 4.85, printZ: 4.87,                     // [E]
   hourZ: 5.2, minuteZ: 5.48, secondsZ: 5.74, capZ: 5.96,   // [E] undersides of the hands and top of the pin
-  hourLen: 6.4, minuteLen: 9.8, secondsLen: 9.5, secondsTail: 2.2, hubR: 1.15, handW: 0.7,   // [R]
+  hourLen: 7.75, minuteLen: 11.2, secondsLen: 11.6, secondsTail: 1.6, hubR: 1.15, handW: 0.7,   // [R]
   hubX: 0, hubY: 0,
   // --- back and crown
   plateHalfX: 13.4, plateHalfY: 15.95, plateR: 1.0, plateThick: 0.75,    // [E] the Large's, to this size
@@ -60,14 +60,14 @@ const deep = {
   waffle: { D: { ...DEEP,
     railTop: [[0, 10], [4, 9.95], [9, 9.6], [12.5, 9.15], [14.8, 8.6], [17.6, 7.5], [20.6, 5.6], [22.5, 3.4], [23.3, 1.7]],   // [E]
     railUnder: [[0, 6.6], [3.4, 6.5], [7.4, 6.2], [10.7, 5.8], [14, 5.2], [16.4, 4.4], [17.7, 3.6], [19.3, 2.5], [20.9, 1.6], [23.3, 0.9]],   // [E]
-    flankZ: 1.9, faceZ: 9.45, glassZ: 9.5, glassThick: 1.1, crownZ: 4.2,             // [E]
+    flankZ: 1.9, faceZ: 9.45, glassZ: 9.5, glassThick: 0.9, crownZ: 4.2, secondsLen: 11.3,             // [E]
   }, strap: { barZ: 3.1 } },                                        // [E]
   // in titanium: 10.36 mm in all [M, by the press]. The case is solved from five press photographs at once, good to 0.25 mm: its top is
   // 8.8 over the plate's face. What is left is the window behind and the crystal in front [E]
   anthracite: { D: { ...DEEP, flush: true,                          // rails and body are one surface
     railTop: [[0, 9.85], [5, 9.7], [10, 9.26], [13, 8.8], [16.4, 8.08], [19.4, 7.2], [23, 5.74]],      // [R]
     railUnder: [[0, 5.4], [10, 4.6], [15, 3.6], [17, 2.8], [21, 2.8], [22, 3.6], [23, 4.2]],           // [R]
-    flankZ: 2.9, faceZ: 9.85, faceR: 89, glassZ: 10.36, glassThick: 1.3, crownZ: 4.0,                  // [R], the glass [E]
+    flankZ: 2.9, faceZ: 9.85, faceR: 89, glassZ: 10.36, glassThick: 1.3, crownZ: 4.0, secondsLen: 11,                  // [R], the glass [E]
   }, strap: { barY: 20.95, barZ: 3.6 } },                           // [R]
 };
 
