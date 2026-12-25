@@ -59,7 +59,6 @@ export const about = {
       ] },
       { id: 'band', name: 'Band', choices: [
         { id: 'blue', name: 'Blue alligator', swatch: SWATCH('blue'), group: 'Strap', phrase: 'on a blue alligator strap' },
-        { id: 'bracelet', name: 'Steel bracelet', swatch: '#c9cdd1', group: 'Bracelet', phrase: 'on a steel bracelet' },
         { id: 'taupe', name: 'Taupe alligator', swatch: SWATCH('taupe'), group: 'Strap', phrase: 'on a taupe alligator strap' },
         { id: 'red', name: 'Vermilion red alligator', swatch: SWATCH('red'), group: 'Strap', phrase: 'on a vermilion red alligator strap' },
         { id: 'carmine', name: 'Carmine red alligator', swatch: SWATCH('carmine'), group: 'Strap', phrase: 'on a carmine red alligator strap' },
@@ -67,6 +66,7 @@ export const about = {
         { id: 'black', name: 'Black alligator', swatch: SWATCH('black'), group: 'Strap', phrase: 'on a black alligator strap' },
         { id: 'grey', name: 'Gray alligator', swatch: SWATCH('grey'), group: 'Strap', phrase: 'on a gray alligator strap' },
         { id: 'ostrich', name: 'Light brown ostrich', swatch: SWATCH('ostrich'), group: 'Strap', phrase: 'on a light brown ostrich strap' },
+        { id: 'bracelet', name: 'Steel bracelet', swatch: '#c9cdd1', group: 'Bracelet', phrase: 'on a steel bracelet' },
       ] },
     ],
     models: MODELS,
