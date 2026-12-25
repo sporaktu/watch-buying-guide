@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "853f26346f94fca8",
-  "sha": "4b5e70a6f1927968"
+  "sha": "37b2c9f5c166d969"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -219,6 +219,22 @@
   "patek-6119": {
    "input": "9dea614accabc86e",
    "sha": "91667005690c148d"
+  },
+  "hermes-heure-h-25": {
+   "input": "684b53746cd186f7",
+   "sha": "147a53769adf9c9b"
+  },
+  "hermes-heure-h-21": {
+   "input": "23ca9567f36071db",
+   "sha": "07d59a5be8bc29e9"
+  },
+  "hermes-heure-h-30": {
+   "input": "80b9775c0e1d9c2e",
+   "sha": "494e22d4d57202bd"
+  },
+  "hermes-heure-h-34": {
+   "input": "e5519384512ffd47",
+   "sha": "f08b1e7cb25e78b9"
   },
   "pelagos-39": {
    "input": "7b12fe7b4fdfd1cb",
