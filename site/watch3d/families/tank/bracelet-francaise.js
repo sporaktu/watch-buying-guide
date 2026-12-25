@@ -26,7 +26,7 @@ const K = {
   shortGap: 0.5,               // [R] WSTA0067-8: in the short and the last links two plates meet over so much dark
   slant: 0.4, crease: 0.8, tip: 0.15,      // [R] front and WSTA0067-8: at the plates a pad's hollow end, the crease before its round end and that end lie so much further on than at the flank
   noseR: 1.42,                 // [R] side: the round of the end piece in the first link's hollow
-  strip: 0.17,                 // [E] how far off the round ends the dark strips in their joints lie
+  strip: [0.09, -0.04],        // [E] so much thicker than the narrowest joint are the dark strips on the round ends: beside the plates, and further out
   rim: 0.12, inner: 0.1,       // [E] the round of a pad's edges
   slots: [3, 0, 0, 0, 0, 2, -8, 0, 12, 0],
 };
@@ -206,17 +206,27 @@ export default (size) => ({
     });
     const mid = (q, top, i) => bar(half, placed(q.f), q.prof, -X, X, seam, seam, { crown: 0.02, top, wall: 'walls', shade: ends, u0: i * 5.1 + 2 });
     S.plates.forEach((q, i) => mid(q, 'brushed', i)); S.bars.forEach((q, i) => mid(q, 'polished', i)); S.ends.forEach((q) => bar(half, placed(q.f), q.prof, -Xi - 0.02, Xi + 0.02, closed, closed, { top: 'brushed', wall: 'walls', shade: ends, u0: 17.3 }));      // [R] WSTA0105-6: one piece with the pads beside them
-    // dark behind the slits beside the bars and between two plates that meet: from inside one to inside the other
-    const back = (s0, s1) => { const a = S.slab(s0, s1, 1.0, 0.1, 0.1, 2), g = new THREE.BoxGeometry(2 * Xi + 0.1, s1 - s0, 1.0); g.translate(0, 0, -1.6); half.add('dark', placed(a.f)(g)); };
-    B.links.slice(0, B.n).forEach((f, i) => { const at = (u) => S.along(i, u), g = K.gap; if (f.kind === 'whole') { back(at(o.bar[0] - g - 0.25), at(o.bar[0] + 0.25)); back(at(o.bar[1] - 0.25), at(o.bar[1] + g + 0.25)); } else back(at(o.bar[0] - g - 0.25), at(o.bar[0] - g + K.shortGap + 0.25)); });
-    // dark in the pads' joints, or one would see through from straight on: a thin strip half way between a round end and the hollow it lies in
-    const strip = (put, round) => { const n = round.length, off = (d) => round.map((p, i) => { const a = round[max(i - 1, 0)], b = round[min(i + 1, n - 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [p[0] + (b[1] - a[1]) / l * d, p[1] - (b[0] - a[0]) / l * d]; }), prof = [...off(K.strip + 0.05), ...off(K.strip).reverse()]; for (const s of [1, -1]) bar(half, put, prof, s > 0 ? X - 0.1 : 0.4 - W, s > 0 ? W - 0.4 : 0.1 - X, cut, cut, { top: 'dark', under: 'dark', wall: 'dark', nTop: 1 }); };
-    B.links.slice(0, B.n - 1).forEach((f, i) => { const to = f.len / 2; strip(placed(f), S.pads[i][0][0].filter(([u, v]) => u > to + 0.25 && v > -1 && v < 0.95)); });
-    { const [y, z] = B.pins[0], a0 = Math.atan2(B.links[0].T[1], B.links[0].T[0]); strip((g) => g, Array.from({ length: 11 }, (_, i) => { const a = a0 + (i / 10 - 0.5) * 1.5; return [y + K.noseR * cos(a), z + K.noseR * sin(a)]; })); }
+    // a dark core in every plate, bar and tongue that reaches the pads on both sides: it closes the slits beside the bars and the seams beside the pads.
+    // Those of the plates are cut once more: of one kind with the bars', they would halve the pitch the wrist view finds.
+    const core = (s0, s1, cuts) => { const a = S.slab(s0, s1, 1.0, 0.1, 0.1, 2), g = new THREE.BoxGeometry(2 * Xi + 0.1, s1 - s0, 0.5, cuts); g.translate(0, 0, -1.35); half.add('dark', placed(a.f)(g)); };
+    B.links.slice(0, B.n).forEach((f, i) => {
+      const at = (u) => S.along(i, u), g = K.gap, whole = f.kind === 'whole';
+      core(at(o.bar[0] - g - 0.25), at(whole ? o.bar[1] + g + 0.25 : o.bar[0] - g + K.shortGap + 0.25), 1);
+      core(i ? S.along(i - 1, (B.links[i - 1].kind === 'whole' ? o.bar[1] + g : o.bar[0] - g + K.shortGap) + 0.3) : at(1.9), at(o.bar[0] - g - 0.3), 2);
+    });
+    // dark in the pads' joints, or one would see through from straight on: a strip on each round end that nearly fills the hollow it lies in
+    const strip = (put, round) => {
+      const n = round.length, off = (d) => round.map((p, i) => { const a = round[max(i - 1, 0)], b = round[min(i + 1, n - 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [p[0] + (b[1] - a[1]) / l * d, p[1] - (b[0] - a[0]) / l * d]; });
+      // the pads' ends slant, so their joint is wider beside the plates: two steps
+      const step = (X + W) / 2; for (const [thick, x0, x1, from] of [[K.strip[0], X - 0.1, step, 0.03], [K.strip[1], step - 0.05, W - 0.4, 0.06]]) { const prof = [...off(check.gaps.pads + thick), ...off(from).reverse()]; for (const s of [1, -1]) bar(half, put, prof, s > 0 ? x0 : -x1, s > 0 ? x1 : -x0, cut, cut, { top: 'dark', under: 'dark', wall: 'dark', nTop: 1 }); }
+    };
+    B.links.slice(0, B.n - 1).forEach((f, i) => { const to = f.len / 2; strip(placed(f), S.pads[i][0][0].filter(([u, v]) => u > to + 0.25 && v > -0.7 && v < 0.55)); });
+    { const [y, z] = B.pins[0], a0 = Math.atan2(B.links[0].T[1], B.links[0].T[0]); strip((g) => g, Array.from({ length: 11 }, (_, i) => { const a = a0 + (i / 10 - 0.5) * 1.1; return [y + K.noseR * cos(a), z + K.noseR * sin(a)]; })); }
     endPiece(half, D, B, S);
     const all = new Bins(); for (const [bin, list] of Object.entries(half.bins)) for (const g of list) { all.add(bin, g); const t = g.clone(); t.rotateZ(PI); all.add(bin, t); }
-    // dark in the hair line under the wrist
-    const z = S.at(S.far[S.far.length - 1] / 2).p[1], sheet = new THREE.PlaneGeometry(2 * W - 0.3, o.padT - 0.5); sheet.rotateX(PI / 2); sheet.translate(0, 0, z + o.padT / 2); all.add('dark', sheet); all.add('dark', sheet.clone().rotateZ(PI));
+    // dark in the wedge between the two halves under the wrist, or one would see along it from the side
+    const z = S.at(S.far[S.far.length - 1] / 2).p[1], e = max(0.012, o.open - 0.02), wedge = densify([[-e, z + o.padT - 0.4], [0, z + 0.2], [e, z + o.padT - 0.4]], 99, 0.05, 1.5);
+    bar(all, (g) => g, wedge, 0.3 - W, W - 0.3, cut, cut, { top: 'dark', under: 'dark', wall: 'dark', nTop: 1 });
     const walls = F.polishedAO.clone();      // a clone has no lift: two walls a hair apart are dark
     group.add(...all.meshes({ polished: F.polishedAO, walls, brushed: F.brushedAO, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'links'));
     return { group, dispose() { walls.dispose(); } };

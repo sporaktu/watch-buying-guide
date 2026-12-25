@@ -12,6 +12,8 @@ import { skin, stadium } from './clasp-push.js';
 
 const { PI, sin, cos, hypot, min, max, abs } = Math;
 
+/** Half a round end, from its side at (x, u0) to just before its middle at u1: flatter in the middle than an ellipse. */
+function bow(x, u0, u1, n) { return Array.from({ length: n }, (_, i) => { const a = (PI / 2) * i / n, c = cos(a) ** (2 / 2.6); return [x * c, u0 + (u1 - u0) * sin(a)]; }); }
 /** NOT IN DIMS, mm, for a D 23.5 wide that ends at u 101.7; another D stretches them across and shifts them along. */
 const C = {
   at: [101.7, 11.75, 9.65],
@@ -23,8 +25,8 @@ const C = {
   seam: 1.67, tongue: 72,                      // [R] the lines in the blade stand so far from the middle; [E] and end here, under the leather
   arm: [9.25, 10.3],                           // [E] the two arms from the blade to the frame, round the edges of the leather
   // [R] WGTA0300-6, good to about 0.4: half the frame's outline from its crossbar round to the end, and half its window
-  frame: [[6.3, 93.15, 1.1, 5], [7.3, 91.05, 0.25, 3], [10.3, 91.05, 0.2, 3], [10.3, 92.35, 0.2, 3], [9.65, 92.35, 0.2, 3], [9.65, 95.3, 1.5, 4], [9.1, 97.4, 2, 5], [7.6, 99.2, 2.5, 5], [4.2, 100.42, 6, 5]],
-  frameEnd: 100.75, window: [[6.9, 95.45, 0.9, 6], [6.9, 97.1, 0.8, 6], [4.4, 98.1, 5, 5]], windowEnd: 98.55,
+  frame: [[6.3, 93.15, 1.1, 5], [7.3, 91.05, 0.25, 3], [10.3, 91.05, 0.2, 3], [10.3, 92.35, 0.2, 3], [9.65, 92.35, 0.2, 3], ...bow(9.65, 95.1, 100.75, 14)],
+  frameEnd: 100.75, window: [[6.9, 95.45, 0.9, 6], ...bow(6.9, 96.95, 98.55, 12)], windowEnd: 98.55,
   pin: [86.4, 0, 0.72],                        // [R] WGTA0300-5: the 12 piece's bar, seen between its end and the horns: u, v, r
 };
 

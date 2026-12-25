@@ -68,6 +68,7 @@ export default (size) => ({
     const slab = (t0, t1, d0, d1, r0 = 0.1, r1 = r0, swell = false) => {
       // the points stand closer where the inside bends down to the hinge, and where the rails swell out
       const ts = [t0]; for (let t = t0; typeof d1 === 'function' && t < t1;) { t += swell && abs(abs(t) - C.wide0 - C.swell / 2 + 0.05) < C.swell / 2 + 0.3 ? 0.26 : abs(t) > p - C.rise - 0.6 ? 0.62 : 1; if (t < t1 - 0.3) ts.push(t); } if (typeof d1 !== 'function') { const m = Math.ceil((t1 - t0) / 1.5); for (let i = 1; i < m; i++) ts.push(t0 + (t1 - t0) * i / m); } ts.push(t1);
+      if (own && typeof d1 === 'function') { ts.splice(1, 0, t0 + 0.13); ts.push(t1 - 0.13); ts.sort((a, b) => a - b); }      // polished: level right up to its rounded ends
       const n = ts.length - 1, at = (i, d) => { const t = ts[i]; return L.on(t, typeof d === 'function' ? d(t) : d); }, pts = [];
       for (let i = 0; i <= n; i++) pts.push([...at(n - i, d1), i === 0 ? r1 : i === n ? r0 : 0, 3]);
       for (let i = 0; i <= n; i++) pts.push([...at(i, d0), 0, 0]);
@@ -116,8 +117,8 @@ export default (size) => ({
       // the lug that carries the hinge, up into the link over it [E]: hidden in the pictures
       const a = L.on(s * p, C.eyeR), b = L.on(s * p, 0), n = [0, 1].map((i) => (b[i] - a[i]) / C.eyeR), T = L.dir(s * p), v = (h) => max(...B.links.map((f) => { const y = a[0] + n[0] * h - f.P[0], z = a[1] + n[1] * h - f.P[1]; return abs(y * f.T[0] + z * f.T[1]) < f.len / 2 ? y * f.N[0] + z * f.N[1] : -9; }));
       let h = C.eyeR; while (h < 6 && v(h) < -0.6) h += 0.05;
-      const at = (u, e) => [a[0] + T[0] * u + n[0] * e, a[1] + T[1] * u + n[1] * e], q = [at(-0.7, 0.5), at(0.7, 0.5), at(0.7, h), at(-0.7, h)]; let turn = 0; q.forEach((c, i) => { const e = q[(i + 1) % 4]; turn += c[0] * e[1] - e[0] * c[1]; }); if (turn < 0) q.reverse();
-      bar(out, same, densify(q, 99, 0.05, 1), -stem, stem, cut, cut, satin);
+      const at = (u, e) => [a[0] + T[0] * u + n[0] * e, a[1] + T[1] * u + n[1] * e], q = [at(-0.45, 0.5), at(0.45, 0.5), at(0.45, h), at(-0.45, h)]; let turn = 0; q.forEach((c, i) => { const e = q[(i + 1) % 4]; turn += c[0] * e[1] - e[0] * c[1]; }); if (turn < 0) q.reverse();
+      bar(out, same, densify(q, 99, 0.05, 1), 0.3 - stem, stem - 0.3, cut, cut, { top: 'engraved', under: 'engraved', wall: 'engraved', nTop: 1 });
     }
     const face = own && o.pads === 'polished' ? F.polished : F.satin;      // [R] WSTA0129-6, WGTA0344-6: the small one is polished inside too
     group.add(...out.meshes({ satin: face, polished: F.polished, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'clasp'));
