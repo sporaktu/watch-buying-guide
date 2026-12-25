@@ -203,6 +203,7 @@ window.WBMWatches = [
   { face: 'Long silver rectangle, Roman numerals, mini', id: 'cartier-tank-15-2', name: 'Cartier Tank 15.2 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Long silver rectangle, Roman numerals, small', id: 'cartier-tank-19-4', name: 'Cartier Tank 19.4 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Long silver rectangle, Roman numerals', id: 'cartier-tank-24-4', name: 'Cartier Tank 24.4 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Gold digital, cut corners', id: 'casio-abl-100', name: 'Casio Vintage ABL-100', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];

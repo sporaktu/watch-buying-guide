@@ -30,7 +30,7 @@
   "sliderule": ["navitimer", "sinn-903-jubilaeum"],
   "moon": ["jlc-master-control-chronograph-calendar"],
   "calendar": ["jlc-master-control-chronograph-calendar"],
-  "alarm-digital": ["casio-a1000d", "gshock-gm2110d-navy", "casio-ga2100"],
+  "alarm-digital": ["casio-a1000d", "gshock-gm2110d-navy", "casio-ga2100", "casio-abl-100"],
   "worldtime-digital": ["casio-ga2100", "gshock-gm2110d-navy"]
  }
 }

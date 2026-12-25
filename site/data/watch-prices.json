@@ -284,6 +284,19 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing opened with a US-dollar price; eBay (403), where used listings would be; Chrono24 and WatchCharts 403."}}
   ]
  },
+ "casio-abl-100": {
+  "versions": {
+   "ABL-100WEG-9A": {"amount": 99.95, "by": "archive", "source": "Casio", "url": "https://web.archive.org/web/20250619193147/https://www.casio.com/us/watches/casio/product.ABL-100WEG-9A/", "date": "2025-06-19", "note": "The Gadgeteer gave $94.95 on Casio US in November 2026."},
+   "ABL-100WE-1A": {"amount": 79.95, "by": "archive", "source": "Casio", "url": "https://web.archive.org/web/20250817070303/https://www.casio.com/us/watches/casio/product.ABL-100WE-1A/", "date": "2025-08-17", "note": "The Gadgeteer gave $94.95 on Casio US in November 2026."},
+   "ABL-100WE-1B": {"state": "unknown", "note": "I could not find a US price for this version.", "date": "2026-12-25"},
+   "ABL-100WE-2A": {"amount": 94.95, "by": "press", "source": "Notebookcheck", "url": "https://www.notebookcheck.net/Casio-launches-two-new-vintage-watches-with-Bluetooth-step-tracking.1358064.0.html", "date": "2026-08-18"},
+   "ABL-100WE-7A": {"amount": 94.95, "by": "press", "source": "Notebookcheck", "url": "https://www.notebookcheck.net/Casio-launches-two-new-vintage-watches-with-Bluetooth-step-tracking.1358064.0.html", "date": "2026-08-18"},
+   "ABL-100WEGG-1B": {"state": "unknown", "note": "I could not find a US price for this version. Casio’s dealer in Hong Kong asks HK$1,440.", "date": "2026-12-25"}
+  },
+  "market": [
+   {"for": "gold", "match": {"version": "gold"}, "grey": {"low": 115, "high": 115, "basis": "asking", "count": 1, "source": "Reeds Jewelers", "url": "https://www.reeds.com/casio-vintage-gold-tone-stainless-steel-connected-digital-watch-41-6x37-9mm-abl100weg-9avt-plu20655668.html", "date": "2026-12-25"}, "used": {"state": "unread", "date": "2026-12-25", "note": "eBay and Chrono24 refused (403)."}}
+  ]
+ },
  "casio-ga2100": {
   "amount": 110, "by": "archive", "source": "Casio", "url": "https://web.archive.org/web/20260401021703/https://www.casio.com/us/watches/gshock/product.GA-2100-1A1/", "date": "2026-04-01",
   "market": [
