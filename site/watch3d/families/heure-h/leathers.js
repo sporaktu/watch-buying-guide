@@ -1,0 +1,51 @@
+// The leathers of the Heure H's straps: color, grain, thread and painted edge, read off the maker's own fronts [R]; and the grain itself,
+// made here as a small tile of slopes that repeats. No three.js: node can load it.
+import { rng } from '../../kit/geo.js';
+
+export const LEATHERS = {
+  etoupe: { hide: 0x927f70, grain: 'smooth', depth: 0.35, rough: 0.52, thread: 0xe9e3d8, edge: 0x5b4c42 },
+  gold: { hide: 0xc27a42, grain: 'pressed', depth: 0.9, rough: 0.5, thread: 0xefe6d6, edge: 0x7c3f1d },
+  black: { hide: 0x262426, grain: 'pressed', depth: 0.9, rough: 0.5, thread: 0x1b1a1c, edge: 0x131213 },
+  ink: { hide: 0x272b2a, grain: 'pressed', depth: 0.9, rough: 0.52, thread: 0x1c1f1e, edge: 0x131514 },
+  natural: { hide: 0xb87443, grain: 'smooth', depth: 0.22, rough: 0.42, thread: 0xefe6d6, edge: 0x6a381a },
+};
+export const LINING = 0xb79a7c;                  // [E] no picture shows the inside
+export const TILE = 11, PX = 512;                // the tile: this many mm, this many pixels
+
+const smooth = (t) => t * t * (3 - 2 * t), made = new Map();
+/** Smooth noise of n by n cells on the tile, closing on itself. */
+function noise(r, n) {
+  const g = Float32Array.from({ length: n * n }, () => r() * 2 - 1), out = new Float32Array(PX * PX);
+  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
+    const u = (x / PX) * n, v = (y / PX) * n, i = u | 0, j = v | 0, a = smooth(u - i), b = smooth(v - j), k = (i + 1) % n, l = (j + 1) % n;
+    out[y * PX + x] = (g[j * n + i] * (1 - a) + g[j * n + k] * a) * (1 - b) + (g[l * n + i] * (1 - a) + g[l * n + k] * a) * b;
+  }
+  return out;
+}
+/** Epsom's pressed grain: long little cushions with furrows between them, every row leaning a little [R]. */
+function cushions(r, across, along) {
+  const at = Array.from({ length: across * along }, () => [0.15 + 0.7 * r(), 0.15 + 0.7 * r()]), out = new Float32Array(PX * PX);
+  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
+    const u = (x / PX) * across, v = (y / PX) * along, i = u | 0, j = v | 0; let a = 9, b = 9;
+    for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
+      const c = at[((j + q + along) % along) * across + ((i + p + across) % across)], du = i + p + c[0] - u, dv = j + q + c[1] - v, d = Math.hypot(du + 0.45 * dv, dv);
+      if (d < a) { b = a; a = d; } else if (d < b) b = d;
+    }
+    out[y * PX + x] = Math.min(1, (b - a) / 0.42);
+  }
+  return out;
+}
+/** RGBA bytes of a normal map for one grain. */
+export function grain(kind) {
+  if (made.has(kind)) return made.get(kind);
+  const r = rng(kind === 'pressed' ? 1996 : 419), h = new Float32Array(PX * PX), soft = noise(r, 9), fine = noise(r, 120);
+  if (kind === 'pressed') { const c = cushions(r, 14, 22); for (let i = 0; i < h.length; i++) h[i] = 0.055 * Math.sqrt(c[i]) + 0.004 * fine[i] + 0.02 * soft[i]; }
+  else { const mid = noise(r, 46); for (let i = 0; i < h.length; i++) h[i] = 0.02 * soft[i] + 0.007 * mid[i] + 0.005 * fine[i]; }
+  const out = new Uint8Array(PX * PX * 4), k = PX / TILE / 2, m = PX - 1;
+  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
+    const a = -(h[y * PX + ((x + 1) & m)] - h[y * PX + ((x - 1) & m)]) * k, b = -(h[((y + 1) & m) * PX + x] - h[((y - 1) & m) * PX + x]) * k, l = Math.hypot(a, b, 1), e = 4 * (y * PX + x);
+    out[e] = 127.5 + (127 * a) / l; out[e + 1] = 127.5 + (127 * b) / l; out[e + 2] = 127.5 + 127 / l; out[e + 3] = 255;
+  }
+  made.set(kind, out);
+  return out;
+}
