@@ -44,7 +44,7 @@ function cupGeo() {
 /** The stone, clear without transmission: the way of the light through it is worked out at every pixel. The line of sight is bent on entering
  *  and followed to where it leaves: on the metal seat, which is bright round its rim and dark in its middle, or through the dome. What
  *  it finds there is coloured by the length of its way. Its own mirror light comes on top, from the stage as ever. */
-function stoneMaterial() {
+export function stoneMaterial() {
   const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.03, ior: 1.62 }), f = (v) => v.toFixed(3);
   m.userData.sparkle = { gem: false, room: 'soft', strength: 1 };            // seventy small lamps in one drop read as glitter: it gets their soft light, and two windows of its own
   m.onBeforeCompile = (s) => {

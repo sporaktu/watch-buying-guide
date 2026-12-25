@@ -1,4 +1,4 @@
-// The Bulgari Serpenti Tubogas in the versions Bulgari sells without diamonds (models.js), by default in steel with the silver dial and
+// The Bulgari Serpenti Tubogas in the versions Bulgari sells with a plain or a diamond bezel (models.js), by default in steel with the silver dial and
 // a single spiral, ref. 101817: what the stage needs to know about it, and which parts it is made of. The kit puts them together
 // (kit/versions.js) and lays the coiled bracelet (kit/coil.js).
 //
@@ -9,7 +9,9 @@
 //   case.js      the polished steel body from its underside to the bezel's foot, with the neck down to y -20 (buildCase)
 //   bezel.js     the domed ring over the body, from the foot to the crystal's edge, with the wall inside it down to the dial (buildBezel);
 //                the crystal (buildCrystal, meshes named 'crystal...')
+//   bezel-diamonds.js  the same ring with a crescent of set diamonds down each side (buildDiamondBezel)
 //   crown.js     the pronged crown and its cabochon (buildCrown)
+//   crown-auto.js, back-auto.js, movement.js  the automatic's fluted crown, its back with a window, and the movement behind it
 //   dial.js      the dial with its rays, print, applied markers (buildDial)
 //   hands.js     hour and minute hands, boss and pin, one child per hand (buildHands)
 //   back.js      the plate under the body and the neck's piece, with screws and engraving (buildBack)
@@ -43,11 +45,15 @@ const FIXED = [
 ];
 // What each choice of metal is made of: [case, back and second strip; bezel, crown, markers, hands and first strip].
 const MADE = { steel: ['steel', 'steel'], rose: ['steel', 'rose'], yellow: ['steel', 'yellow'], rosegold: ['rose', 'rose'], yellowgold: ['yellow', 'yellow'] };
+const kind = (m) => (m.auto ? 'automatic' : 'quartz');
 const UNITS = {
-  body: { key: (m) => `${MADE[m.metal][0]} ${m.metal === 'steel' ? 'all' : 'part'}`, parts: () => [['case', () => import('./case.js'), 'buildCase'], ['back', () => import('./back.js'), 'buildBack']] },
-  face: { key: (m) => `${m.dial} ${m.metal}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
-  hands: { key: (m) => m.metal, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
-  ring: { key: (m) => m.metal, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./crown.js'), 'buildCrown']] },
+  body: { key: (m) => `${MADE[m.metal][0]} ${m.metal === 'steel' ? 'all' : 'part'} ${kind(m)}`, parts: (m) => [['case', () => import('./case.js'), 'buildCase'],
+    ...(m.auto ? [['back', () => import('./back-auto.js'), 'buildBackAuto'], ['movement', () => import('./movement.js'), 'buildMovement']] : [['back', () => import('./back.js'), 'buildBack']])] },
+  face: { key: (m) => `${m.dial} ${m.metal} ${kind(m)}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
+  hands: { key: (m) => `${m.metal} ${kind(m)}`, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
+  ring: { key: (m) => `${m.metal} ${m.bezel} ${kind(m)}`, parts: (m) => [
+    m.bezel === 'diamonds' ? ['bezel', () => import('./bezel-diamonds.js'), 'buildDiamondBezel'] : ['bezel', () => import('./bezel.js'), 'buildBezel'],
+    m.auto ? ['crown', () => import('./crown-auto.js'), 'buildCrownAuto'] : ['crown', () => import('./crown.js'), 'buildCrown']] },
   band: { key: (m) => `${m.coil} ${m.metal}`, parts: () => [['bracelet', () => import('./bracelet.js'), 'buildBracelet']] },
 };
 
