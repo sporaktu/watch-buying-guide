@@ -9,6 +9,8 @@
 //   bentBar the same on the Américaine, whose bars lean out to 12 and to 6
 //   satin   the brushed Française: light, with one soft dark band, lower on the left side than on the right
 //   band    brushed links
+//   hide    leather: a wide soft light over the top and a weaker one from below. These are lights, not tones on the screen: leather is painted
+//           by them as anything is
 //
 // Two angles serve all: a, up and down (0 straight out of the dial, 90 to 12), and b, to the side (90 to 3). Each number below was read off the
 // maker's front at a place whose reflected direction was worked out on the built shape: WSTA0106, WSTA0083, WSTA0105 [R]. The rooms stand still
@@ -46,6 +48,9 @@ const ROOMS = {
     return mix( v, 0.6 + 0.2 * d.y, smoothstep( 0.0, 0.5, - d.z ) );`,
   band: `${AXES}
     return ${through('up', [[0, 0.62], [44, 0.88], [72, 0.92], [84, 0.78], [94, 0.55], [100, 0.55], [114, 0.88], [132, 0.82], [152, 0.48], [180, 0.6]])} * ( 1.0 - 0.1 * d.x );`,
+  hide: `${AXES}
+    float over = smoothstep( 22.0, 48.0, up ) * ( 1.0 - smoothstep( 96.0, 124.0, up ) ) * ( 1.0 - smoothstep( 0.12, 0.62, side ) );
+    return 0.6 + over * ( d.y > 0.0 ? 0.8 : 0.7 );`,
 };
 
 /** Every room made here that still stands: a material that wears one of them is in the studio. */

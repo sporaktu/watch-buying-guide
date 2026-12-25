@@ -38,7 +38,7 @@ export function sheet(ni, nj, vert) {
 export default (size) => ({
   async buildStrap({ M, metal, model, report }) {
     const D = size.of(model), S = size.strap(model), o = S.o, group = new THREE.Group(), lists = {}, into = (name, g) => (lists[name] ||= []).push(g); group.name = 'strap';
-    const mats = await makeLeather(model.band, { M }), F = metal(model), bare = !!mats.L.bare, groove = bare ? 0 : GROOVE;     // bare: no stitches at all
+    const F = metal(model), mats = await makeLeather(model.band, { M, room: F.hideRoom }), bare = !!mats.L.bare, groove = bare ? 0 : GROOVE;     // bare: no stitches at all
 
     // ---- the pieces as surfaces
     const lines = { short: S.shortLine, long: S.longLine }, had = new Map(), cut = S.shortEnd, long = cut ? S.long : o.long, tip0 = long - o.tip, slot0 = S.uP - SLOT.back;
