@@ -5,9 +5,10 @@
 //   pearl-chain   white lacquer with fine flakes in it, the links let into it in mother-of-pearl, each edge a thin raised steel line
 //
 // Both have the same link: straight sides with half-round ends as wide as the link itself, a band all round and a bar across the middle.
-// So one set of lines serves for both. Fitted to Hermès's front pictures by laying the drawn lines over them [R]: the pink dial to
-// 0.06 mm (16.4 px a mm), the pearl one to 0.1 mm (9.6 px a mm). On the pearl one, which is the Large, everything is 1.345 times as large
-// and lies 0.4 mm further to 3, and the corners of the openings are rounded.
+// So one set of lines serves for both, with each dial's own measures. They were fitted to Hermès's front pictures and lie on them to about a
+// pixel, judged by eye: 0.06 mm on the pink dial (16.4 px a mm), 0.1 mm on the pearl one (9.6 px a mm) [R]. The pearl one is the Large: its
+// links are a third wider and their openings too, the straight sides a quarter longer, the bar a sixth thicker, the corners of the openings
+// rounded, and the drawing lies about 0.4 mm further to 3 than the Small's would, enlarged as the dial is.
 //
 // Everything about these dials is here: their colours, their words, what dials.js gives the others, and the shapes. dial.js and hands.js ask
 // for it by the dial's name. Places are mm from the middle of the dial, +X to 3, +Y to 12. [R] measured, [E] estimate. NOT IN DIMS, all of them.
@@ -47,7 +48,7 @@ const CHAINS = {
     inlaid: {
       wire: 0.2, high: 0.05,                           // [R] the steel line's width; [E] how far it stands up
       step: 0.02,                                      // [E] the shell of one link over the other's: only so that the two do not flicker
-      shell: 0xd2d3d5, seeds: [56488, 60169],          // [R] its colour; which piece of shell each link is cut from
+      shell: 0xdadbdd, seeds: [56488, 60169],          // [R] its colour; which piece of shell each link is cut from
       // [R] soft clouds in it, besides its own: [link, u, v, radius, colour, how strong], u across the link and v along it
       clouds: [
         [0, -5.5, 3.4, 3.2, '245,228,234', 0.6], [0, -4.9, -1.6, 2.6, '238,229,229', 0.6], [0, -5, -5.4, 2.4, '226,226,224', 0.6], [0, -1.8, 0.4, 2.6, '190,195,200', 0.7], [0, 2.4, 0.2, 2, '236,238,241', 0.5], [0, 4.7, 2.2, 2.8, '234,237,240', 0.75], [0, 5, -3.6, 3.2, '187,192,197', 0.75], [0, 3, 6.2, 2.4, '206,210,216', 0.5],

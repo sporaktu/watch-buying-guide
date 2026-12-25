@@ -11,6 +11,7 @@
 //                tube (buildCrown). Not the back plate.
 //   back.js      the brushed plate from z 0 to D.plateThick with its four screws and the sunk medallion.
 //   dial.js      the dial at z D.dialZ, its numerals and print, and the wall from it up to the crystal (buildDial).
+//   anchor.js    the two dials drawn with the anchor chain, pink lacquer and mother-of-pearl, for dial.js.
 //   numerals.js  the shapes of the numerals and the letters, as outlines.
 //   titanium.js  the titanium case, flat from side to side, with its own crown (buildCase, buildCrown).
 //   window.js    the back of the automatics: a plate with four screws round a sapphire window (buildBack).
