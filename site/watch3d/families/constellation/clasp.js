@@ -19,7 +19,7 @@ import { mmCanvas } from '../../kit/type.js';
 import band from './band.js';
 import bracelet from './bracelet.js';
 import { OMEGA, scaled, wordmark, fillShapes } from './letters.js';
-import { copyOf, fit } from './finish.js';
+import { fit, twin } from './finish.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const value = (v, s) => (typeof v === 'function' ? v(s) : v);
@@ -167,12 +167,12 @@ export default (size) => {
 
     const mesh = (list, mat, name) => { if (!list.length) return; const g = merge(list.map((q) => q)); if (!g) { warn(`the ${name} pieces could not be merged`); return; } const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = m.receiveShadow = true; inner.add(m); return m; };
     // on the polished versions the plate shines too, as their links do
-    mesh(S.satin, polish ? steel.polishedAO : steel.satinAO, 'clasp plate'); mesh(S.polished, steel.polishedAO, 'clasp, polished edges');
-    mesh(S.inside, steel.polishedAO, 'clasp frame and blades'); mesh(S.under, steel.satinAO, 'clasp block');
+    mesh(S.satin, polish ? steel.polishedAO : steel.bandAO, 'clasp plate'); mesh(S.polished, steel.polishedAO, 'clasp, polished edges');
+    mesh(S.inside, steel.polishedAO, 'clasp frame and blades'); mesh(S.under, steel.bandAO, 'clasp block');
     mesh(S.dark.map((g) => { g.deleteAttribute('color'); return g; }), M.dark, 'clasp slots');
 
-    const { t, H } = engraving(M.maxAniso, fit(renderer, 1536)), ink = copyOf(steel.satin), drop = JOINT.up + 0.012;
-    ink.map = t; ink.emissiveMap = t; ink.normalMap = null; ink.transparent = true; ink.depthWrite = false; ink.polygonOffset = true; ink.polygonOffsetFactor = -2; ink.name = 'clasp engraving';
+    const { t, H } = engraving(M.maxAniso, fit(renderer, 1536)), ink = twin(steel.band), drop = JOINT.up + 0.012;
+    ink.map = t; ink.normalMap = null; ink.transparent = true; ink.depthWrite = false; ink.polygonOffset = true; ink.polygonOffsetFactor = -2; ink.name = 'clasp engraving';
     const words = new THREE.Mesh(gridGeo(2, 25, (i, j, o) => { [o[0], o[1], o[2]] = arc([i ? H : -H, mix(-H, H, j / 24), drop]); }, (i, j, o) => { o[0] = i; o[1] = j / 24; }), ink);
     words.name = 'clasp engraving'; words.receiveShadow = true; inner.add(words);
 
@@ -184,7 +184,7 @@ export default (size) => {
     const geo = Object.fromEntries(Object.entries(own3).map(([k, l]) => [k, merge(l)]));
     for (const [turn, name] of [[0, '12'], [Math.PI, '6']]) for (const [k, g] of Object.entries(geo)) {
       if (!g) { warn(`the end piece's ${k} faces could not be merged`); continue; }
-      const m = new THREE.Mesh(g, k === 'satin' ? steel.satinAO : steel.polishedAO); m.name = `clasp end piece, ${name} o'clock, ${k}`; m.rotation.z = turn; m.castShadow = m.receiveShadow = true; group.add(m);
+      const m = new THREE.Mesh(g, k === 'satin' ? steel.bandAO : steel.polishedAO); m.name = `clasp end piece, ${name} o'clock, ${k}`; m.rotation.z = turn; m.castShadow = m.receiveShadow = true; group.add(m);
     }
     if (report) report.clasp = { frameRadius: +r2.toFixed(1), frameAir: +clear(r2).toFixed(3), deepest: +(claspZ - (topAt - T)).toFixed(2), wide: +(2 * WIDE).toFixed(2) };
     return { group, dispose() { t.dispose(); ink.dispose(); } };

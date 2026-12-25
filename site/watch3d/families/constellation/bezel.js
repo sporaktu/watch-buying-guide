@@ -9,6 +9,7 @@
 // there is a row at the height of every corner of every letter, so each stroke cuts whole cells out of the surface and nothing
 // overlaps. Between two numerals the rows are arcs. The holes get a broken rim, sloping walls and a blasted floor.
 import * as THREE from '../../vendor/three.module.js';
+import { twin } from './finish.js';
 import { DEG, BRUSH_TILE, arc, gridGeo, insetPoly, lathe, merge, polyArea, rng, roundPoly } from '../../kit/geo.js';
 
 /** The part file for one size of the Constellation (size.js). */
@@ -319,8 +320,7 @@ export default (size) => {
 
   /** The metal's own colour, blasted: matt, a shade darker than the ring. */
   function blasted(metal, M) {
-    const m = metal.polishedAO.clone();
-    m.onBeforeCompile = metal.polishedAO.onBeforeCompile;     // a clone does not take it along
+    const m = twin(metal.polishedAO);
     m.roughness = 0.5; m.color.multiplyScalar(0.86);
     m.normalMap = pits(); m.normalMap.anisotropy = M.maxAniso || 1; m.normalScale = new THREE.Vector2(0.48, 0.48);
     return m;
@@ -339,7 +339,7 @@ export default (size) => {
     // the ring between lip and glass, which runs in under the glass and closes the gap to the rehaut
     // [R] it is clear enough to take the colour of the metal round it: grey on steel, tan on gold (187, 146, 115 on the front of 131.20.28.60.05.002)
     const grey = new THREE.MeshStandardMaterial({ color: 0x85898b, metalness: 0, roughness: 0.85 }), a = D.bezelIn + 0.02, g = D.glassEdgeZ;
-    if (model.metal !== 'steel') grey.color.lerp(metal.polished.color, 0.6).multiplyScalar(0.72);
+    if (model.metal !== 'steel') grey.color.lerp(metal.tint, 0.6).multiplyScalar(0.72);
     group.add(part(lathe([[[a, GASKET_Z], [GASKET_R + 0.015, GASKET_Z]], [[GASKET_R + 0.015, GASKET_Z], [GASKET_R, GASKET_Z - 0.02], [GASKET_R, g - 0.02]], [[GASKET_R, g - 0.02], [D.rehautTopR - 0.06, g - 0.02], [D.rehautTopR - 0.06, g - 0.06]]], { segs: 200 }), grey, 'bezel gasket'));
     // something dark behind the hairline gaps beside the claws
     group.add(part(lathe([[[EDGE_R - 0.06, topZ(EDGE_R) - 0.32], [(EDGE_R + LIP_R) / 2, topZ((EDGE_R + LIP_R) / 2) - 0.32], [LIP_R - 0.01, LIP_Z - 0.32], [LIP_R - 0.01, LIP_Z - 0.07]]], { segs: 96 }), M.gasket, 'bezel gap shadow'));

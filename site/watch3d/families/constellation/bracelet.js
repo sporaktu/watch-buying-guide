@@ -510,7 +510,7 @@ export default (size) => {
     const checks = check(L, made, fail);
 
     const group = new THREE.Group(), count = {}; group.name = 'bracelet';
-    const mats = { satin: steel?.satinAO, polished: steel?.polishedAO, bars: gold?.polishedAO }, names = { satin: 'bracelet, satin steel', polished: 'bracelet, polished steel', bars: 'bracelet, bars' };
+    const mats = { satin: steel?.bandAO, polished: steel?.polishedAO, bars: gold?.polishedAO }, names = { satin: 'bracelet, satin steel', polished: 'bracelet, polished steel', bars: 'bracelet, bars' };
     const geo = Object.fromEntries(Object.entries(parts).map(([f, list]) => [f, merge(list)]));
     for (const [turn, name] of [[0, '12 o\'clock half'], [Math.PI, '6 o\'clock half']]) {
       const half = new THREE.Group(); half.rotation.z = turn; half.name = `bracelet, ${name}`;

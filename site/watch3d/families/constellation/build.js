@@ -51,7 +51,7 @@ export const constellation = (size, models, { movement = false } = {}) => inVers
     const { rooms, metals, dispose } = makeFinish(M, renderer);
     return {
       rooms, metals, trim: (m) => metals[m.metal], surface: surfaceOf, face: (m) => { const f = faceOf(m); return { ...f, gold: metals[f.metal] }; },
-      keep: [rooms.map, rooms.satin, ...Object.values(metals)], dispose,
+      keep: [rooms.polish, rooms.satin, rooms.band, ...Object.values(metals)], dispose,
     };
   },
 });

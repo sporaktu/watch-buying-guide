@@ -11,7 +11,7 @@ import { lathe, flatRing, planarUV, merge, rng, DEG, TAU } from '../../kit/geo.j
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { STAR, strokeScript } from './letters.js';
 import { FIELD, PLATES, SKY, paintGlobe } from './marks.js';
-import { copyOf, fit } from './finish.js';
+import { fit, twin } from './finish.js';
 
 const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 const ccw = (p) => (area(p) < 0 ? [...p].reverse() : p);
@@ -109,7 +109,7 @@ export default (size) => {
     const S = metals.steel, keep = (x) => { mine.push(x); return x; };
     const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = true; inner.add(m); return m; };
 
-    const edge = keep(copyOf(S.polished)), words = keep(engraving(M.maxAniso, fit(renderer, 3072)));
+    const edge = keep(twin(S.polished)), words = keep(engraving(M.maxAniso, fit(renderer, 3072)));
     edge.map = words; edge.roughness = 0.11;
     const top = section(), rim = top[top.length - 1];
     add(planarUV(lathe([top], { segs: 256 }), HALF), edge, 'back ring');

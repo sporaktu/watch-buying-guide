@@ -1,53 +1,62 @@
-// What this watch's metal mirrors in the studio light. The kit's studio is a dark room with a few lamps, and a wide flat mirror (the links
-// and the case's top on the polished versions, the claws, the flanks, the clasp) shows one patch of it at a time: mostly the dark. Its brushed
-// faces come out white towards 12 and dull towards 6. In the maker's pictures both are light all round: the polish nearly white, with one
-// soft dark reflection at the upper right, a grey one at either left corner and black lines along the edges; the satin one even light grey,
-// a step lighter on the half-moons. So each gets a room of its own, written as a brightness for every direction d in the watch's axes (+Z out
-// of the dial, +Y to 12, +X to 3). The brightnesses were worked out from 13 places on the front of 131.10.28.60.01.001 and 8 on that of
-// 131.20.29.20.02.002 [R]: 0.55 of a room's brightness leaves the steel. A room stands still while the camera goes round, so its bands slide
-// over the metal. The display case and the wrist put their own rooms in place of these; night dims them with everything else.
+// What this watch's metal mirrors: three rooms of its own, each written as a brightness for every direction d in the watch's axes (+Z out of
+// the dial, +Y to 12, +X to 3). The kit's studio is a dark room with a few lamps, and the wide flat faces here (links, case top, half-moons)
+// show one small patch of it at a time, mostly the dark. In Omega's pictures the polish is light with crisp dark lines, and brushed steel is a
+// mid grey that falls from light to dark over every link [R]. A room stands still while the camera goes round, so its lights slide over the metal.
+//
+//   POLISH  polished faces: light, with dark bars across it
+//   SATIN   the brushed case top and bezel
+//   BAND    the brushed links and the clasp
+//
+// Two angles serve all three: a, up and down (0 straight out of the dial, 90 to 12, -90 to 6), and s, to the side (90 to 3). Seen from the front
+// the first link by the case looks from 41 to 75 degrees of a, the next from 87 to 121, the last from 134 to 162; the case's cone at 58 and the
+// half-moons at 115, all the same towards 6. In the hero view everything looks about 25 degrees lower. The brightnesses were worked out from the
+// front pictures of 131.10.28.60.05.001 and 131.10.28.60.01.001 on the built shapes [R]; steel gives back 0.56 of them. In the display case
+// families/datejust/caselight.js draws a dim copy; the wrist puts its own room in their place, and night dims them with everything else.
 import * as THREE from '../../vendor/three.module.js';
 
 const HELP = `
-float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
-float spot( vec3 d, vec3 at, float far, float near ) { return smoothstep( far, near, dot( d, normalize( at ) ) ); }`;
-/** The polish's room as shader text: `vec3 room( vec3 d )`. finish.js draws it a second time, dimmed, under the display case's lamps. */
-export const MIRROR = `${HELP}
-vec3 room( vec3 d ) {
-  float side = smoothstep( 0.45, 0.75, abs( d.x ) );
-  // straight over the dial a light grey, whiter round it, where the bezel's arc looks; a step greyer again towards the sides, for the cone
-  float v = mix( 1.0, 1.95, smoothstep( 0.52, 0.72, d.z ) ) - 0.6 * smoothstep( 0.84, 0.97, d.z );
-  // two dark reflections opposite each other, which the claws and the bezel beside them catch; kept off black
-  v = mix( v, 0.2, max( spot( d, vec3( 0.78, 0.34, 0.52 ), 0.945, 0.985 ), spot( d, vec3( - 0.78, - 0.34, 0.52 ), 0.945, 0.985 ) ) );
-  // a grey sheen that parts the flat faces, softer at the lower right
-  v *= 1.0 - 0.3 * spot( d, vec3( 0.25, 0.55, 0.8 ), 0.93, 0.985 ) - 0.18 * spot( d, vec3( - 0.3, - 0.75, 0.6 ), 0.92, 0.985 );
-  // the half-moons look out low over 12 and 6: the whitest faces of all
-  v = mix( v, 1.9, smoothstep( 0.1, 0.2, - d.z ) * smoothstep( 0.55, 0.8, abs( d.y ) ) );
-  // the horizon: a thin dark band, which draws the black line along every rounded edge
-  v = mix( v, mix( 0.13, 0.4, smoothstep( 0.6, 0.85, abs( d.y ) ) ), bar( d.z, - 0.12, 0.04, 0.06 ) * ( 1.0 - 0.7 * side ) );
-  // the side walls, for the flanks and the claws' outer faces: white above, one soft dark reflection low down
-  float wall = 0.8 + 0.4 * smoothstep( - 0.6, 0.7, d.y );
-  wall *= mix( 1.0, 0.45, bar( d.z + 0.15 * d.y, - 0.6, - 0.36, 0.09 ) ) * ( 1.0 + 0.14 * sin( 9.0 * d.y + 4.0 * d.z ) );
-  v = mix( v, wall, side * ( 1.0 - smoothstep( 0.2, 0.55, d.z ) ) );
-  // under the watch, for the back and the clasp: light, with a grey fall towards 6
-  v = mix( v, mix( 0.7, 1.2, smoothstep( - 0.7, 0.6, d.y ) ), smoothstep( 0.4, 0.62, - d.z ) );
-  // two lamps for crisp lights on the round edges
-  v += 2.2 * bar( d.x, - 0.66, - 0.4, 0.03 ) * bar( d.y, 0.32, 0.66, 0.03 ) * step( 0.0, d.z );
-  v += 1.8 * bar( d.x, 0.22, 0.5, 0.03 ) * bar( d.y, 0.62, 0.85, 0.03 ) * step( d.z, 0.0 );
-  return v * vec3( 1.0, 0.997, 0.99 );
+float ramp( float v, float a, float b ) { return pow( smoothstep( a, b, v ), 1.5 ) * ( 1.0 - smoothstep( b, b + 1.6, v ) ); }
+float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }`;
+export const POLISH = `${HELP}
+float room( vec3 d ) {
+  float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) ), up = abs( a ), side = abs( s );
+  // straight over the dial a gray, where the bezel's inner edge looks; white round it
+  float v = mix( 2.3, 0.85, smoothstep( 0.955, 0.988, d.z ) );
+  // three dark bars across, between the links from the front and over them as the watch turns: each comes up slowly and ends in a crisp edge
+  v *= 1.0 - ( 1.0 - mix( 0.3, 0.08, smoothstep( 8.0, 22.0, side ) ) ) * ramp( up, 13.0, 29.5 ) * ( 1.0 - smoothstep( 40.0, 55.0, side ) );
+  v = mix( v, 1.05, smoothstep( 30.0, 32.0, up ) );
+  v = mix( v, 2.6, smoothstep( 38.0, 72.0, up ) );
+  v *= 1.0 - 0.94 * ramp( up, 66.0, 80.0 );
+  v *= 1.0 - 0.95 * ramp( up, 78.0, 139.0 ) * ( 1.0 - 0.4 * bar( up, 112.0, 117.0, 2.0 ) );
+  // the case's cone, a step grayer than the links beside it
+  v *= 1.0 - 0.45 * bar( side, 17.0, 42.0, 6.0 ) * bar( up, 42.0, 72.0, 6.0 );
+  // two uprights, in the claws' rounded ends: near black at the upper right and the lower left
+  v = mix( v, 0.06, bar( s * sign( a ), 54.0, 66.0, 2.0 ) * smoothstep( 1.0, 6.0, up ) );
+  v = mix( v, 0.45, bar( s * sign( a ), - 66.0, - 56.0, 2.0 ) );
+  // under the watch, for the back and the clasp: light, with one soft dark line
+  v = mix( v, 0.95 + 0.5 * d.y, smoothstep( 142.0, 158.0, up ) );
+  return v;
 }`;
-const SATIN = `${HELP}
-vec3 room( vec3 d ) {
-  float v = 0.78 + 0.6 * smoothstep( 0.5, 0.74, d.z ) - 0.2 * smoothstep( 0.86, 0.98, d.z );
-  // the half-moons, a step lighter, from straight on (they look out low) and from the upper right alike
-  v += ( 0.5 + mix( 1.1, 0.75, step( 0.0, d.y ) ) * smoothstep( 0.0, 0.25, - d.z ) ) * smoothstep( 0.68, 0.92, abs( d.y ) );
-  v *= 1.0 + 0.09 * sin( 5.0 * d.x + 2.6 * d.y + 0.6 );        // broad soft panels: brushed metal is never one even grey
-  // soft lamps overhead with a grey gap between: what slides over the links as the watch turns
-  v += 0.3 * spot( d, vec3( 0.7, - 0.25, 0.66 ), 0.9, 0.985 ) + 0.25 * spot( d, vec3( 0.1, - 0.8, 0.6 ), 0.9, 0.985 );
-  v *= mix( 1.0, 0.76, spot( d, vec3( 0.6, 0.3, 0.74 ), 0.92, 0.985 ) );
-  v *= mix( 1.0, 0.55, bar( d.z, - 0.2, 0.02, 0.1 ) * ( 1.0 - smoothstep( 0.55, 0.8, abs( d.x ) ) ) * ( 1.0 - smoothstep( 0.7, 0.9, abs( d.y ) ) ) );
-  v += 0.6 * spot( d, vec3( - 0.35, 0.3, - 0.88 ), 0.86, 0.985 );
-  return v * vec3( 1.0, 1.0, 0.995 );
+export const SATIN = `${HELP}
+float room( vec3 d ) {
+  float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) ), up = abs( a ), side = abs( s );
+  // dark over the dial, light round it, and always darker to the sides than to 12 and 6: the two light fans on the bezel
+  float low = degrees( acos( clamp( d.z, - 1.0, 1.0 ) ) );
+  float v = mix( 0.88, 1.5, smoothstep( 8.0, 66.0, low ) );
+  v *= 1.0 - 0.34 * smoothstep( 14.0, 60.0, side );
+  v *= 1.0 - 0.56 * bar( side, 14.0, 44.0, 8.0 ) * bar( up, 44.0, 72.0, 8.0 );
+  // soft boxes, one light and one dark, that the bezel and the cone meet as the watch turns
+  v *= 1.0 + 0.36 * sin( radians( up * 5.0 - 200.0 + s * 2.0 ) );
+  return v;
+}`;
+export const BAND = `${HELP}
+float room( vec3 d ) {
+  float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) ), up = abs( a );
+  // one soft box after another, 46.5 degrees apart as the links are: each falls from light by the case to dark, and the light goes from link to link
+  float at = fract( ( up - 33.0 ) / 46.5 );
+  float v = mix( mix( 2.1, 0.02, smoothstep( 0.0, 0.8, at ) ), 2.1, smoothstep( 0.84, 1.0, at ) );
+  v *= mix( 0.94, 0.72, smoothstep( 72.0, 104.0, a ) );      // the links further off towards 12 are darker
+  return v * ( 1.0 - 0.0035 * s );
 }`;
 
 function baked(renderer, room, size) {
@@ -56,7 +65,7 @@ function baked(renderer, room, size) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, toneMapped: false, depthWrite: false,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `varying vec3 vDir; ${room}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
+    fragmentShader: `varying vec3 vDir; ${room}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ) * vec3( 1.0, 0.998, 0.992 ), 1.0 ); }`,
   });
   scene.add(new THREE.Mesh(geo, mat));
   const target = pmrem.fromScene(scene, 0, 0.1, 100, { size });
@@ -64,8 +73,8 @@ function baked(renderer, room, size) {
   return target;
 }
 
-/** The rooms as environment maps: { map, satin, dispose() }. The watch frees them: the stage does not own them. */
+/** The rooms as environment maps: { polish, satin, band, dispose() }. The watch frees them: the stage does not own them. */
 export function makeRooms(renderer) {
-  const mirror = baked(renderer, MIRROR, 512), satin = baked(renderer, SATIN, 256);
-  return { map: mirror.texture, satin: satin.texture, dispose() { mirror.dispose(); satin.dispose(); } };
+  const made = [baked(renderer, POLISH, 512), baked(renderer, SATIN, 256), baked(renderer, BAND, 256)];
+  return { polish: made[0].texture, satin: made[1].texture, band: made[2].texture, dispose() { for (const t of made) t.dispose(); } };
 }
