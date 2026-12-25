@@ -93,7 +93,7 @@ export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
       vec3 gemLight( vec3 d, float blur ) {
         #ifdef ENVMAP_TYPE_PMREM
           // the case is black between its lamps: this watch's own room stays under them, as it does for the metal (finish.js)
-          vec3 far = normalize( vGemOut * d ), lamp = textureLod( envMap, envMapRotation * far, blur ).rgb * envMapIntensity; float own = 1.5 * caseFill * room( far );
+          vec3 far = normalize( vGemOut * d ), lamp = textureLod( envMap, envMapRotation * far, blur ).rgb * envMapIntensity; float own = 1.5 * caseFill * room( far, 0.0 );
           return sqrt( lamp * lamp + own * own );
         #else
           return vec3( 0.0 );

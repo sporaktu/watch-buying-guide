@@ -39,7 +39,7 @@ export function satin(F, metal) {
       mat3 own = mat3( vX, vY, cross( vX, vY ) ); mat2 back = mat2( cos( turn ), sin( turn ), - sin( turn ), cos( turn ) );
       vec3 eye = normalize( vViewPosition ) * own, face = normalize( normal * own ), d = reflect( - eye, face );
       float up = ( back * d.xy ).y / max( length( d.xy ), 1e-4 ) * degrees( acos( clamp( d.z, -1.0, 1.0 ) ) );
-      float tone = mix( 0.93, 1.24, smoothstep( -16.0, 28.0, up ) ) * ${gold ? '1.1' : '1.0'};${FALLS}
+      float tone = mix( 0.93, 1.24, smoothstep( -16.0, 28.0, up ) ) * ${gold ? '1.1' : '1.12'};${FALLS}
       float under = 1.0 - 0.72 * smoothstep( 0.3, 0.8, - ( back * face.xy ).y );
       outgoingLight = ( sent( diffuseColor.rgb * tone ) * here * ${(1 - MIRROR).toFixed(2)} + totalSpecular ) * under;
       }

@@ -28,7 +28,7 @@ function buildBezel({ F, metals, model }) {
   add(group, lathe([
     [[D.bezelR - 0.6, FOOT], [R - 0.05, FOOT]], [[R - 0.05, FOOT], [R - 0.045, 5.5]], [[R - 0.045, 5.5], [R, 5.55]],      // [R] side: a fine step at the band's foot
     [[R, 5.55], [R, 5.75], ...roll, ...dome.slice(1), ...lip, [D.bezelIn, 7.4], [D.bezelIn, 7.2]],
-  ], { segs: SEGS }), trim.polished, 'bezel');
+  ], { segs: SEGS }), trim.dome, 'bezel');
   add(group, lathe([[[R - 0.12, 5.1], [R - 0.12, 5.55]]], { segs: 128 }), F.dark, 'bezel seam');
 
   // round the glass and under its edge: a dark line, a turned ring with one bright line in it, and the wall's own rim. [R] front, 278608-3012 at 12 o'clock
