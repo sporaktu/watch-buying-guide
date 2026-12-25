@@ -1185,7 +1185,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (!sleeve) sleeve = wardrobe.makeSleeve(made, { fine, shadow: SHADOW });
       // on the open hand the wrist is bare: a cuff comes to where it bends
       let edge = holds ? -12 : Infinity; if (worn && !holds) worn.traverse((o) => { if (shown(o)) corners(o, (x) => { if (x < edge) edge = x; }); });
-      edge = Math.max(-45, Math.min(holds ? -12 : -15, edge === Infinity ? -21 : edge)) - GAP;
+      edge = Math.max(-60, Math.min(holds ? -12 : -15, edge === Infinity ? -21 : edge)) - GAP;
       let over = null; if (STYLES[shirt].cuffed && cuff !== 'back' && worn && !holds) {
         const bulk = feel(), go = under = sleeve.goes(shirt, cloth, mm / GIRTH, bulk, cuff === 'half' ? 0 : bulk.to + 6);
         if (go.edge > edge + GAP) { edge = go.edge; over = bulk; }
