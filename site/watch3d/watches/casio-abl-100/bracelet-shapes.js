@@ -96,6 +96,7 @@ export function bar(S, { prof, mid, x0, x1, a, b, skins, lean = 0.02, uv = [0, 0
     }, m);
   }
   for (const [s, e] of [[-1, a], [1, b]]) {
+    // gray by height: dark deep in a gap
     const dim = (z) => (e.deep ? 0.16 + 0.84 * Math.min(1, Math.max(0, (Math.abs(z) - 0.25) / 0.7)) ** 1.5 : 1), order = (l) => (s < 0 ? l.slice().reverse() : l);
     const fs = order(Array.from({ length: E + 1 }, (_, k) => Math.PI / 2 * k / E));
     S.grid('edge', n + 1, fs.length, (i, j) => { const r = row[i % n], q = edge(r, s, e, fs[j]); return { ...q, u: tex(r.y, s * q.p[0] - q.p[2]), c: dim(q.p[2]) * (e.deep ? 1 - 0.6 * Math.sin(fs[j]) : 1) }; }, m);

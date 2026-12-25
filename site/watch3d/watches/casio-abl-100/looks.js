@@ -14,7 +14,7 @@ export const LOOKS = {
   'ABL-100WE-2A': { metal: 'chrome', band: 'steel', slider: 'steel', lcd: 'light',
     plate: { ground: '#0b2242', finish: 'gloss', ring: '#6f7478', line: '#e4e6ec', casio: '#e8ebef', step: '#e3e7ec', illuminator: '#8b9098', dots: '#888787', words: '#e3e7ec', water: '#8b9098', rule: '#b6b4bb', bluetooth: '#e3e7ec' } },
   'ABL-100WE-7A': { metal: 'chrome', band: 'steel', slider: 'steel', lcd: 'light',
-    plate: { ground: '#bfc0c3', finish: 'grain', ring: '#8d8d90', line: '#1a191c', casio: '#111013', step: '#111013', illuminator: '#5a5b5e', dots: '#6f6e71', words: '#1b1a1d', water: '#5a5b5e', rule: '#1a191c', bluetooth: '#111013' } },
+    plate: { ground: '#bfc0c3', finish: 'grain', ring: '#747477', line: '#1a191c', casio: '#111013', step: '#111013', illuminator: '#5a5b5e', dots: '#6f6e71', words: '#1b1a1d', water: '#5a5b5e', rule: '#1a191c', bluetooth: '#111013' } },
   'ABL-100WEGG-1B': { metal: 'gunmetal', band: 'black', slider: 'black', lcd: 'dark',
     plate: { ground: '#030306', finish: 'gloss', ring: '#8897a2', line: '#e4e8ea', casio: '#dfe4e6', step: '#d9dee0', illuminator: '#9eb1bc', dots: '#8f9fa9', words: '#dde1e3', water: '#a9bbc6', rule: '#a1b2bd', bluetooth: '#dce1e3' } },
 };

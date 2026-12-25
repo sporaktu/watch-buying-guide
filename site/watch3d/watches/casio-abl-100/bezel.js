@@ -92,12 +92,12 @@ export async function buildBezel({ M, F, S, look, report }) {
   const run = []; cols.forEach((c, i) => run.push(i ? run[i - 1] + Math.hypot(c.p[0] - cols[i - 1].p[0], c.p[1] - cols[i - 1].p[1]) : 0));     // the lines run along the glass's edge
   const band = (list, shade = null) => all4(skin(cols.map(({ p, n }) => list.map(([d, z]) => [p[0] - n[0] * d, p[1] - n[1] * d, z])), [0, 0, 1], { shade, uv: (p, i, j) => [run[i], list[j][0]] }));
   const add3 = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; if (order) m.renderOrder = order; else m.castShadow = m.receiveShadow = true; group.add(m); return m; };
-  if (look.plate.ring) add3(merge(band(RIM.black)), F.rim, 'black rim');
+  if (look.plate.finish !== 'grain') add3(merge(band(RIM.black)), F.rim, 'black rim');
   else {
-    // three matte steps, each darker than the one outside it, behind a fine dark line at the glass: the plate's own sandy gold paint [R], shaded by vertex colors
+    // three matte steps (two on the gray plate, whose printed ring follows them), each darker than the one outside it, behind a fine dark line at the glass: the plate's own sandy gold paint [R], shaded by vertex colors
     const sand = grains(), m = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(look.plate.ground).multiply(new THREE.Color().setRGB(0.80, 0.83, 0.855)), map: sand, metalness: 0.72, roughness: 0.43, specularIntensity: 0.6, vertexColors: true });
     m.userData.sparkle = { room: 'soft', strength: 0.9 }; own.push(m, sand);
-    const list = [[[-0.05, 6.55], [0.045, 6.55], RIM.tone[3]]], g = RIM.gold; let d0 = 0.045;
+    const list = [[[-0.05, 6.55], [0.045, 6.55], RIM.tone[3]]], g = look.plate.ring ? RIM.gold.slice(0, 2) : RIM.gold; let d0 = 0.045;
     g.forEach(([d, z], k) => { list.push([[d0, z], [d - 0.03, z], RIM.tone[k]], [[d - 0.03, z], [d, z - 0.025], [d, (g[k + 1] || [0, D.plateZ - 0.01])[1]], RIM.tone[k] * 0.8]); d0 = d; });
     add3(merge(list.flatMap(l => { const c = l.pop(); return band(l, () => c); })), m, 'rim steps');
   }

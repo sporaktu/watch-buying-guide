@@ -22,7 +22,7 @@ export { twin };
 
 // Gold as a color for every brightness, read off Casio's two matching pictures (measure: gray 94 to 241 against gold 189, 144, 75 to 255, 223, 155) [R].
 const GOLD = { dark: [1.83, 0.80, 0.14], low: [1.56, 0.90, 0.31], high: [1.30, 0.97, 0.47], from: [0.2, 0.2, 0.2] };
-const COLOR = { gold: 0xc9cbce, chrome: 0xd2d5d8, steel: 0xc6c8ca, gunmetal: 0x74747b, black: 0x3f4044 };   // [R] the last two against Jebsen's picture; gold is steel under its curve
+const COLOR = { gold: 0xc9cbce, chrome: 0xd2d5d8, steel: 0xc6c8ca, gunmetal: 0x909098, black: 0x55565c };   // [R] the last two against Jebsen's picture; gold is steel under its curve
 const SOFT = 0.12;                                       // [E] the plated resin's polish
 const GLARE = { polished: 0.55, hair: 0.75, band: 0.7 };   // [E] the share of the stage's hard lamps taken off, which lay as a white sheet over flat faces
 const KEEP = { polished: [2.9, 0.2], hair: [2.4, 0.3], band: [2.8, 0.4] };   // [E] the rooms' dim copies in the display case: how bright, and never under
@@ -57,11 +57,11 @@ export function makeFinish(M, renderer) {
   const metal = (id) => {
     if (sets[id]) return sets[id];
     const isGold = id === 'gold';
-    const dress = (from, kind, text, set = {}) => {
+    const dress = (from, kind, text, set = {}, dull = 1) => {
       const room = isGold ? lifted(text, kind === 'band' ? 'band' : 'case') : text, m = from.clone();
       const map = rooms.at(`${kind} ${isGold}`, room, kind === 'polished' ? 512 : 256);
       if (map) m.envMap = map;
-      m.color.set(COLOR[id]);
+      m.color.set(COLOR[id]).multiplyScalar(dull);
       Object.assign(m, set);
       keepLight(calm(m, GLARE[kind]), inCase(room, ...KEEP[kind]), `abl-100 ${kind} ${isGold}`);
       return isGold ? golden(m, 'abl-100', null, GOLD) : m;
@@ -74,7 +74,7 @@ export function makeFinish(M, renderer) {
       polished: mirror(false), edge: mirror(false, 0.16), edgeAO: mirror(true, 0.16),
       hair: lined('hair', HAIR, { anisotropy: 0.4 }),
       band: lined('band', BAND, { anisotropy: 0.36 }), bandAO: lined('band', BAND, { anisotropy: 0.36, vertexColors: true }),
-      fold: dress(M.satin, 'band', BAND, { roughness: 0.42, map: null, normalMap: null, anisotropy: 0 }),
+      fold: dress(M.satin, 'band', BAND, { roughness: 0.42, map: null, normalMap: null, anisotropy: 0 }, 0.62),     // [E] the wrist side lies in the band's own shade
     };
   };
 
