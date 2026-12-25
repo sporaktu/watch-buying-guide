@@ -5,7 +5,7 @@
 //   insert: the ceramic in even light
 export const MODELS = [
   { ref: 'SLGB023', dial: 'blue', paint: ['#2c364b', '#131a28', '#54668a', '#1c2331'], flange: '#1f2436', insert: 0x0d1930 },
-  { ref: 'SLGB025', dial: 'green', paint: ['#5d6863', '#1b2522', '#96a69f', '#454e4a'], flange: '#29312f', insert: 0x22352b },
+  { ref: 'SLGB025', dial: 'green', paint: ['#5d6863', '#1b2522', '#96a69f', '#454e4a'], flange: '#29312f', insert: 0x25342d },
 ];
 // What the options panel offers (kit/options.js, kit/picker.js): the one choice there is.
 export const AXES = [{ id: 'dial', name: 'Dial and bezel', choices: [
