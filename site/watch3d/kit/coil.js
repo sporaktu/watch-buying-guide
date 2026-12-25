@@ -128,12 +128,13 @@ export function wornPath(band, { skin, mid, press = 0.05, most = 0.2 }) {
   return path;
 }
 
-/** The flat shape bent along a path: a new shape, with the flat one's own index and everything else it carries. */
-export function bend(flat, path) {
+/** The flat shape bent along a path: a new shape, with the index and everything else that `like` carries (the flat shape itself, or the
+ *  bent one it takes the place of, on which others may have put marks of their own). */
+export function bend(flat, path, like = flat) {
   const g = new THREE.BufferGeometry(), p = flat.getAttribute('position'), n = flat.getAttribute('normal'), P = new Float32Array(3 * p.count), Q = new Float32Array(3 * p.count), o = [0, 0, 0, 0, 0, 0];
   for (let i = 0, k = 0; i < p.count; i++, k += 3) { path.put(p.getX(i), p.getY(i), p.getZ(i), n.getX(i), n.getY(i), n.getZ(i), o); P[k] = o[0]; P[k + 1] = o[1]; P[k + 2] = o[2]; Q[k] = o[3]; Q[k + 1] = o[4]; Q[k + 2] = o[5]; }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 3));
-  for (const name of ['uv', 'color']) if (flat.getAttribute(name)) g.setAttribute(name, flat.getAttribute(name).clone());
+  for (const name of Object.keys(like.attributes)) if (name !== 'position' && name !== 'normal') g.setAttribute(name, like.getAttribute(name).clone());
   if (flat.index) g.setIndex(flat.index.clone());
   return g;
 }
@@ -152,7 +153,7 @@ export function relay(meshes, along) {
   const paths = new Map(), list = [];
   for (const o of meshes) {
     const { flat, band } = o.userData.coil; if (!paths.has(band)) paths.set(band, along(band));
-    list.push({ o, was: o.geometry }); o.geometry = bend(flat, paths.get(band));
+    list.push({ o, was: o.geometry }); o.geometry = bend(flat, paths.get(band), o.geometry);
   }
   return list;
 }
