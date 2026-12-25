@@ -6,9 +6,9 @@ import { D, dropAt, lipZ } from './dims.js';
 import { BAR, printing } from './dial-print.js';
 
 // Everything that differs from dial to dial. ground: the plate; room: how much of the display case's light it takes; sheen: what a lit ray adds and a shaded one takes away; ink: the print.
-// bar: whether the name stands on a bar; gold: the name in the trim's metal. Read off 101817, 102824, 102123, 103708, 102790, 103070, 103903.
+// marks: how light the markers are at 6 and at 12; bar: whether the name stands on a bar; gold: the name in the trim's metal. Read off 101817, 102824, 102123, 103708, 102790, 103070, 103903.
 const DIALS = {
-  silver: { ground: 0xb0b1b2, sheen: [0.15, 0.15, 0.152], rough: 0.5, room: 1.25, ink: 0x101114, bar: true },
+  silver: { ground: 0xb0b1b2, sheen: [0.15, 0.15, 0.152], rough: 0.5, room: 1.25, ink: 0x101114, bar: true, marks: [0.62, 1.1] },
   white: { ground: 0xbdbdbb, sheen: [0.14, 0.14, 0.139], rough: 0.5, room: 1.25, ink: 0x101114, bar: true },
   black: { ground: 0x15161e, sheen: [0.05, 0.055, 0.066], rough: 0.46, ink: 0xe9eef2, bar: true },
   green: { ground: 0x0b4a36, sheen: [0.003, 0.055, 0.033], rough: 0.4, ink: 0xe6e8e6, bar: false },
@@ -54,7 +54,7 @@ function plateMaterial(look, report, rays) {
       vec3 nObj = normalize( vLie );
       ${rays ? `{ float r = max( length( vDial.xy ), 1e-3 ), w = sin( atan( vDial.y, vDial.x ) * ${f(RAYS)} );
         float dots = 6.28319 * r / ${f(RAYS)} / max( length( fwidth( vDial.xy ) ), 1e-6 );
-        float deep = smoothstep( 1.1, 5.0, r ) * smoothstep( 2.0, 4.5, dots );
+        float deep = smoothstep( 0.5, 3.2, r ) * smoothstep( 1.6, 3.6, dots );
         nObj = normalize( vec3( vec2( - vDial.y, vDial.x ) / r * ( ${f(LEAN)} * deep * w / sqrt( w * w + 0.12 ) ), 1.0 ) ); }` : ''}
       normal = normalize( normalMatrix * nObj );`);
     q = patch(report, q, '#include <opaque_fragment>', `{
@@ -76,29 +76,32 @@ function plateMaterial(look, report, rays) {
 const waves = (list) => list.map((a, k) => `( ${f(a)} ) * cos( ${k}.0 * a )`).join(' + ');
 /** The wall's upper edge as a sum of cosines of the angle round the drop, for the shader. */
 const LIP = Array.from({ length: 7 }, (_, k) => { let s = 0; for (let i = 0; i < 360; i++) s += lipZ(i * Math.PI / 180) * Math.cos(k * i * Math.PI / 180); return s / (k ? 180 : 360); });
-function markerMaterial(base, report) {
+function markerMaterial(base, report, shade) {
   const m = base.clone();
   m.onBeforeCompile = (s, r) => {
     base.onBeforeCompile(s, r);
-    s.vertexShader = patch(report, s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vMark;\nvarying vec3 vFrom;\nvarying float vUp;');
-    s.vertexShader = patch(report, s.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvMark = position; vUp = normal.z; vFrom = ( inverse( modelViewMatrix ) * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz;');
-    s.fragmentShader = `varying vec3 vMark;\nvarying vec3 vFrom;\nvarying float vUp;\n${patch(report, s.fragmentShader, '#include <opaque_fragment>', `{
+    s.vertexShader = patch(report, s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vMark;\nvarying vec3 vFrom;\nvarying vec3 vWay;');
+    s.vertexShader = patch(report, s.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvMark = position; vWay = normal; vFrom = ( inverse( modelViewMatrix ) * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz;');
+    s.fragmentShader = `varying vec3 vMark;\nvarying vec3 vFrom;\nvarying vec3 vWay;\n${patch(report, s.fragmentShader, '#include <opaque_fragment>', `{
         vec3 d = reflect( normalize( vMark - vFrom ), vec3( 0.0, 0.0, 1.0 ) );
         vec2 p = vMark.xy - vec2( ${f(D.C[0])}, ${f(D.C[1])} ); float a = atan( p.x, p.y );
         p += d.xy / max( d.z, 0.05 ) * ( ${waves(LIP)} - vMark.z ); a = atan( p.x, p.y );
-        float hit = smoothstep( -0.03, 0.03, length( p ) - ( ${waves(D.OPENING)} ) ) * smoothstep( 0.9, 0.99, vUp );
+        float hit = smoothstep( -0.03, 0.03, length( p ) - ( ${waves(D.OPENING)} ) ) * smoothstep( 0.9, 0.99, vWay.z );
+        // lighter towards 12 and darker towards 6, and a dark line along the edges that look down and to the right
+        outgoingLight *= mix( ${f(shade[0])}, ${f(shade[1])}, smoothstep( -13.0, 13.0, vMark.y ) );
+        vec2 side = vWay.xy / max( length( vWay.xy ), 1e-3 ); outgoingLight *= mix( 1.0, 0.68 + 0.42 * dot( side, vec2( -0.5, 0.87 ) ), smoothstep( 0.98, 0.8, vWay.z ) );
         outgoingLight = mix( outgoingLight, outgoingLight * diffuseColor.rgb * 0.5, hit );
       }
       #include <opaque_fragment>`)}`;
   };
-  m.customProgramCacheKey = () => `${base.customProgramCacheKey()} dial marker`;
+  m.customProgramCacheKey = () => `${base.customProgramCacheKey()} dial marker ${shade}`;
   return m;
 }
 
 function buildDial({ model, trim, report }) {
   const group = new THREE.Group(); group.name = 'dial';
   let look = DIALS[model.dial]; if (!look) { report.warnings.push(`dial: no colour for "${model.dial}"`); look = DIALS.silver; }
-  const metal = trim(model).edge, plate = plateMaterial(look, report, true), plain = plateMaterial(look, report, false), marks = markerMaterial(metal, report);
+  const metal = trim(model).edge, plate = plateMaterial(look, report, true), plain = plateMaterial(look, report, false), marks = markerMaterial(metal, report, look.marks || [0.78, 1.08]);
   const ink = new THREE.MeshStandardMaterial({ color: look.ink, metalness: 0, roughness: 0.5 }), made = [plate, plain, marks, ink];
   const add = (geo, material, name, casts = false) => { const k = new THREE.Mesh(geo, material); k.name = name; k.castShadow = casts; k.receiveShadow = true; group.add(k); };
 
