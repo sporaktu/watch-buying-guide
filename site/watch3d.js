@@ -171,6 +171,7 @@
     const q = new URLSearchParams(location.search);
     return { classic: q.get('light') === 'classic', low: q.get('display') === 'low' };
   } catch (e) { return { classic: false, low: false }; } })();
+  const sharpAsked = (() => { try { return new URLSearchParams(location.search).get('look') === 'sharp'; } catch (e) { return false; } })();   // the sharper look (watch3d/kit/sharp.js)
   if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
   // Shooting mode (?shot=1, for tools/watch3d-shots.sh and tools/watch3d-closeup.mjs): keeps the pre-room layout
   // (style.css) with the page's chrome hidden, so the watch stands alone and centred on the plain backdrop at the same
@@ -270,6 +271,7 @@
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (lightAsked.classic) u.set('light', 'classic');
     if (lightAsked.low) u.set('display', 'low');
+    if (sharpAsked) u.set('look', 'sharp');
     if (shotAsked) u.set('shot', '1');
     // Preserve frozen screenshot clock params when present.
     try {
@@ -767,6 +769,8 @@
       night: nightAsked,
       light: lightAsked.classic ? 'classic' : null,
       glare: !lightAsked.low,
+      look: sharpAsked ? 'sharp' : null,
+      onLook: () => { if (handle) writeReport(); },   // it comes in after the watch has shown, and the report names its parts
       wrist: wristAsked,
       wristStop,
       wristLook,
@@ -871,7 +875,7 @@
         classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onAddress: (first, query) => {
           if (comparing !== mine) return;
-          const keep = ['light', 'display', 'time', 'date'].map(k => { const v = new URLSearchParams(location.search).get(k); return v && (k !== 'light' || v === 'classic') ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
+          const keep = ['light', 'display', 'look', 'time', 'date'].map(k => { const v = new URLSearchParams(location.search).get(k); return v && (k !== 'light' || v === 'classic') ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
           const target = watchUrl(first, (query + keep).replace(/^&/, ''));
           if (target === last) return;
           last = target;

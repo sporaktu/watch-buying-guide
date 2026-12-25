@@ -83,8 +83,19 @@ function lampDiscs(list) {
   return g;
 }
 
+// The sharper look's room (kit/sharp.js): the cards are soft boxes with a lamp behind the cloth, brighter towards one end and
+// falling off to the frame, and a long one overhead. Added to what the plain room has, so steel keeps its tone.
+const GRADED = `{
+          float up = clamp( ( d.y - 0.05 ) / 0.75, 0.0, 1.0 ), along = clamp( ( d.y + 0.6 ) / 1.35, 0.0, 1.0 );
+          v += card( az, - 1.05, - 0.55 ) * card( d.y, 0.05, 0.8 ) * ( 1.5 * up * up * exp( - pow( ( az + 0.8 ) / 0.17, 2.0 ) ) - 0.3 );
+          v += card( az, 0.72, 0.98 ) * card( d.y, - 0.6, 0.75 ) * ( 1.1 * exp( - pow( ( along - 0.62 ) / 0.2, 2.0 ) ) - 0.26 );
+          v += card( abs( az ), 2.1, 2.6 ) * card( d.y, - 0.3, 0.7 ) * ( 0.75 * smoothstep( - 0.3, 0.7, d.y ) - 0.24 );
+          float over = smoothstep( 0.3, 0.86, d.y );      // the long box overhead: bright to the front, gone at the back
+          v += 0.8 * over * over * smoothstep( - 0.9, 0.9, d.z / max( length( d.xz ), 1e-3 ) ) - 0.05 * over;
+        }`;
+
 /** The room without its lamps: dark, a shade lighter overhead, with a few dim cards that keep the shape of the steel. */
-function buildRoom() {
+function buildRoom(graded) {
   const scene = new THREE.Scene();
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, toneMapped: false,
@@ -99,6 +110,7 @@ function buildRoom() {
         v += 0.34 * card( az, 0.72, 0.98 ) * card( d.y, -0.6, 0.75 );
         v += 0.3 * card( abs( az ), 2.1, 2.6 ) * card( d.y, -0.3, 0.7 );
         v += 0.3 * smoothstep( 0.8, 0.9, d.y );
+        ${graded ? GRADED : ''}
         gl_FragColor = vec4( v * ${GAIN.toFixed(1)} * vec3( 1.0, 0.99, 0.98 ), 1.0 );
       }`,
   });
@@ -111,8 +123,8 @@ function buildRoom() {
   return scene;
 }
 
-function makeRooms(renderer, size) {
-  const pmrem = new THREE.PMREMGenerator(renderer), scene = buildRoom();
+function makeRooms(renderer, size, graded) {
+  const pmrem = new THREE.PMREMGenerator(renderer), scene = buildRoom(graded);
   const sharp = pmrem.fromScene(scene, 0, 0.1, 200, { size });
   const soft = pmrem.fromScene(scene, SPREAD, 0.1, 200, { size });
   pmrem.dispose();
@@ -167,7 +179,7 @@ function isGem(o) {
   return tag && tag.gem !== undefined ? !!tag.gem : /^diamonds?$/i.test(o.name);
 }
 
-export function makeDisplay({ renderer, scene, room: roomSize = ROOM }) {
+export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = false }) {
   let on = false, rooms = null, glow = null, glints = null;
   let stones = [];                 // the glints laid over the watch's gems
   let glareOn = true;              // false once it has proved too much for the device (see pace)
@@ -300,7 +312,7 @@ export function makeDisplay({ renderer, scene, room: roomSize = ROOM }) {
     get on() { return on; },
     get room() { return rooms.sharp; },
     get gain() { return GAIN; },
-    set(to) { on = !!to; if (on && !rooms) rooms = makeRooms(renderer, roomSize); if (!on) bare(); },
+    set(to) { on = !!to; if (on && !rooms) rooms = makeRooms(renderer, roomSize, graded); if (!on) bare(); },
     get glareOn() { return glareOn; },
     /** false: without the glare, for a weak graphics card. */
     allowGlare(yes) { glareOn = !!yes; },
