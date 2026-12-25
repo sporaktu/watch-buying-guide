@@ -90,7 +90,9 @@ export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
       .replace('void main() {', `
       vec3 gemLight( vec3 d, float blur ) {
         #ifdef ENVMAP_TYPE_PMREM
-          return textureLod( envMap, envMapRotation * normalize( vGemOut * d ), blur ).rgb * envMapIntensity;
+          // the case is black between its lamps: this watch's own room stays under them, as it does for the metal (finish.js)
+          vec3 far = normalize( vGemOut * d ), lamp = textureLod( envMap, envMapRotation * far, blur ).rgb * envMapIntensity; float own = 1.5 * caseFill * room( far );
+          return sqrt( lamp * lamp + own * own );
         #else
           return vec3( 0.0 );
         #endif
@@ -100,7 +102,7 @@ export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
         for ( int i = 0; i < ${n}; i ++ ) { float e = dot( gemPlanes[ i ].xyz, p ) - gemPlanes[ i ].w; if ( e > most && dot( gemPlanes[ i ].xyz, view ) < 0.0 ) { most = e; n = gemPlanes[ i ].xyz; } }
         const float ior = ${K.ior.toFixed(3)};
         float f0 = pow( ( ior - 1.0 ) / ( ior + 1.0 ), 2.0 ), gloss = f0 + ( 1.0 - f0 ) * pow( 1.0 - max( - dot( view, n ), 0.0 ), 5.0 );
-        vec3 seen = gloss * gemLight( reflect( view, n ), 0.0 ), left = vec3( 1.0 - gloss ), d = refract( view, n, 1.0 / ior );
+        vec3 seen = gloss * min( gemLight( reflect( view, n ), 0.0 ), vec3( 4.0 ) ), left = vec3( 1.0 - gloss ), d = refract( view, n, 1.0 / ior );
         for ( int b = 0; b < ${bounces}; b ++ ) {
           float far = 1e3; vec3 m = n;
           for ( int i = 0; i < ${n}; i ++ ) {
@@ -113,11 +115,11 @@ export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
             float out1 = sqrt( k ), rs = ( ior * c - out1 ) / ( ior * c + out1 ), rp = ( ior * out1 - c ) / ( ior * out1 + c );
             back = 0.5 * ( rs * rs + rp * rp );
             vec3 way = refract( d, - m, ior ), light;
-            if ( way.z < -0.05 && m.z < 0.3 ) light = gemCup * gemLight( vec3( 0.0, 0.0, 1.0 ), 5.0 ) * 0.4;      // out at the bottom: into the cup
+            if ( way.z < -0.05 && m.z < 0.3 ) light = gemCup * gemLight( vec3( 0.0, 0.0, 1.0 ), 5.0 ) * 0.7;      // out at the bottom: into the cup
             else {
               vec3 red = refract( d, - m, ior - ${(K.spread / 2).toFixed(4)} ), blue = refract( d, - m, ior + ${(K.spread / 2).toFixed(4)} );
               light = vec3( gemLight( red, 0.0 ).r, gemLight( way, 0.0 ).g, gemLight( dot( blue, blue ) > 0.1 ? blue : way, 0.0 ).b );
-              light *= 1.0 - 0.92 * smoothstep( 0.90, 0.955, - dot( way, view ) );     // the reader's own head and shoulders stand in the light it came from: the dark arrows in a stone
+              light *= 1.0 - 0.88 * smoothstep( 0.935, 0.975, - dot( way, view ) );     // the reader's own head and shoulders stand in the light it came from: the dark arrows in a stone
             }
             seen += left * ( 1.0 - back ) * light;
           }
