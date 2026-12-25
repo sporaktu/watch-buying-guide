@@ -2,7 +2,7 @@
 // minute marks and the words printed in black, and the Roman numerals as pieces of metal set on it, flat and polished with rolled edges.
 //
 // Each numeral is put together from straight strokes and small feet; united() joins them into one outline, and that is raised as a plate. How far
-// a place lies from the outline is painted into the same picture as the print (green: the outline 1, 0.09 mm away 0), and the shader rolls
+// a place lies from the outline is painted into the same picture as the print (green: the outline 1, 0.1 mm away 0), and the shader rolls
 // the edges by it and lays a soft shade round the metal's foot. The metal mirrors one broad light over the watch's upper left, as in the maker's
 // pictures: up there its edges flash, down on the right they are nearly black, and the flat top keeps its tone.
 import * as THREE from '../../vendor/three.module.js';
@@ -51,7 +51,7 @@ const DIALS = {
     },
     grooves: { frames: [[4.21, 4.235], [3.36, 3.35], [6.73, 6.78]], corner: 0.17, gap: [-1.83, 1.75] },
     track: { x: 3.77, y: 3.785, hour: [0.36, 0.38], quarter: 0.36, minute: [0.065, 0.3], round: 0.06 },
-    name: [-2.53, 2.51, 1.89, 0.555], swiss: [-1.47, 1.51, -6.9, 0.28, 0.06],
+    name: [-2.53, 2.51, 1.89, 0.555], swiss: [-1.47, 1.51, -6.9, 0.28, 0.052],
     // in the X: its thin stroke is only two printed stubs, and between them stands CAR over the thick stroke and TIER under it
     sign: { cap: 0.165, wide: 0.86, bolder: 0.012, from: [-5.994, 4.043], to: [-4.84, 2.385], at: [0, 0.21, 0.445, 1.49, 1.647, 1.804, 2.02] },
     stubs: [[[-6.33, 4.735], [-6.33, 4.145], 0.115], [[-4.6, 2.35], [-4.59, 1.83], 0.135]],
@@ -114,7 +114,7 @@ const DIALS = {
     date: { x: 6.84, y: 0.03, frame: [1.155, 1.015], hole: [0.82, 0.7], slope: 0.22, disc: 0.36, digit: [0.59, 0.85, 0.135], one: 0.15, gap: 0.12 },
   },
 };
-const ROLL = 0.09, WINDOW = 0.07;      // [R] the edge of the metal is rolled over so far; half the width of a groove
+const ROLL = 0.1, WINDOW = 0.07;      // [R] the edge of the metal is rolled over so far; half the width of a groove
 /** The figures of the dial that fits this case. */
 export const dialOf = (D) => Object.values(DIALS).reduce((a, b) => (abs(b.grooves.frames[2][0] - D.openX) < abs(a.grooves.frames[2][0] - D.openX) ? b : a));
 
@@ -277,24 +277,29 @@ const PATTERN = {
   brushed: `
     vec3 h = normalize( eye + lamp( 1.0 ) ); float along = h.y / h.z - 0.309;
     tone *= mix( 0.8, 1.0, exp( -5.0 * along * along ) );
-    tone *= 1.0 + uGrain * ( 1.1 * grain( vec2( at.x, at.y * 0.022 ), 0.02, dots ) + 0.8 * grain( vec2( at.x + 3.7, at.y * 0.05 ), 0.045, dots ) + 0.5 * grain( vec2( at.x + 9.1, at.y * 0.012 ), 0.16, dots ) + 0.6 * grain( at, 0.022, dots ) );`,
+    tone *= 1.0 + uGrain * ( 1.15 * grain( vec2( at.x, at.y * 0.035 ), 0.017, dots ) + 0.7 * grain( vec2( at.x + 3.7, at.y * 0.07 ), 0.036, dots ) + 0.25 * grain( vec2( at.x + 9.1, at.y * 0.03 ), 0.11, dots ) + 0.9 * grain( at + 5.3, 0.021, dots ) );`,
   // rays from the middle: light where they lie square to a lamp. Two lamps make the four bright fans of WSTA0129-4, at 45, 130, 225 and 310 degrees
   sunray: `
     float far = max( length( at ), 1e-3 ), turn = atan( at.x, at.y ); vec2 out_ = at / far; vec3 a = normalize( eye + lamp( 1.0 ) ), b = normalize( eye + lamp( -1.0 ) );
-    float p = dot( out_, a.xy ) / a.z, q = dot( out_, b.xy ) / b.z, hair = grain( vec2( turn * 8.0, far * 0.012 ), 0.03, dots * 8.0 / max( far, 1.0 ) ) + 0.7 * grain( vec2( turn * 8.0 + 5.0, far * 0.03 ), 0.09, dots * 8.0 / max( far, 1.0 ) );
-    float sheer = exp( -p * p / 0.042 ) + 0.92 * exp( -q * q / 0.042 ) + 0.4 * out_.x * out_.x; sheer = clamp( sheer / ( 1.0 + 0.12 * sheer ) + 0.9 * uGrain * hair, 0.0, 1.05 );
-    tone = mix( sqrt( uShade ), sqrt( uLight ), sheer ); tone *= tone; tone *= 1.0 + uGrain * ( 0.5 * hair + 0.35 * grain( at, 0.022, dots ) );`,
+    float p = dot( out_, a.xy ) / a.z, q = dot( out_, b.xy ) / b.z, wide = dots * 6.0 / max( far, 1.0 ),
+      hair = grain( vec2( turn * 6.0, far * 0.03 ), 0.02, wide ) + 0.8 * grain( vec2( turn * 6.0 + 5.0, far * 0.05 ), 0.045, wide ) + 0.5 * grain( vec2( turn * 6.0 + 11.0, far * 0.02 ), 0.11, wide );
+    float sheer = exp( -p * p / 0.042 ) + 0.92 * exp( -q * q / 0.042 ) + 0.4 * out_.x * out_.x; sheer = clamp( sheer / ( 1.0 + 0.12 * sheer ) + 1.1 * uGrain * hair, 0.0, 1.05 );
+    tone = mix( sqrt( uShade ), sqrt( uLight ), sheer ); tone *= tone; tone *= 1.0 + uGrain * ( 0.55 * hair + 0.9 * grain( at + 5.3, 0.021, dots ) );`,
 };
-const GRAIN = { brushed: 0.12, sunray: 0.12 };
+const GRAIN = { brushed: 0.14, 'brushed-date': 0.1, sunray: 0.15, 'sunray-gold': 0.17 };      // [R] the macros: 9, 6, 10 and 12 steps of 255 from dot to dot
+// The frames [R] the macros, against the ground: the groove's floor where it runs up and down and where it runs across, its edge turned from the lamp, its edge turned to it
+const FRAME = { brushed: [0.97, 0.84, 0.7, 1.05], 'brushed-date': [1.04, 1.05, 0.9, 1.07], sunray: [1.07, 1.12, 0.84, 1.12], 'sunray-gold': [1, 1, 0.86, 1.08] };
+// how wide the print's edge is rolled: the 21.2's is thick and soft, the others' thin
+const THICK = { sunray: 0.05, 'sunray-gold': 0.05 };
 
 /** The dial's plate: brushing, frames, print and the shade at the numerals' foot. The slopes round the date have no brushing. */
-function groundOf(paint_, dots, [w, h], face, set) {
+function groundOf(paint_, dots, [w, h], face, set, id) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }), color = (c) => ({ value: new THREE.Color(c) }), { frames, corner, gap, beside } = set.grooves;
   return hook(m, `ground ${face.pattern}`, {
     uniforms: { uPaint: { value: paint_ }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots }, uGround: color(face.ground), uLight: color(face.light ?? face.ground), uShade: color(face.shade ?? face.ground), uInk: color(face.ink), uCut: color(face.groove ?? face.ground), uFloor: { value: face.groove === undefined ? 0 : 1 },
-      uGrain: { value: GRAIN[face.pattern] }, uFrames: { value: frames.map((v) => new THREE.Vector2(...v)) }, uGap: { value: new THREE.Vector4(...gap, ...(beside || [9, 9])) } },
+      uGrain: { value: GRAIN[id] }, uFrame: { value: new THREE.Vector4(...FRAME[id]) }, uThick: { value: THICK[id] ?? 0.018 }, uFrames: { value: frames.map((v) => new THREE.Vector2(...v)) }, uGap: { value: new THREE.Vector4(...gap, ...(beside || [9, 9])) } },
     head: `
-uniform vec3 uLight, uShade, uInk, uCut; uniform float uGrain, uFloor; uniform vec2 uFrames[ 3 ]; uniform vec4 uGap;`,
+uniform vec3 uLight, uShade, uInk, uCut; uniform float uGrain, uFloor, uThick; uniform vec4 uFrame; uniform vec2 uFrames[ 3 ]; uniform vec4 uGap;`,
     swaps: [
       ['#include <roughnessmap_fragment>', `${AT}
   float roughnessFactor = 1.0;`],
@@ -312,46 +317,49 @@ uniform vec3 uLight, uShade, uInk, uCut; uniform float uGrain, uFloor; uniform v
       if ( i == 2 && at.y < 0.0 && q.y > q.x ) open_ = smoothstep( uGap.x - soft, uGap.x, at.x ) * ( 1.0 - smoothstep( uGap.y, uGap.y + soft, at.x ) );
       if ( i == 0 && at.x > 0.0 && q.x > q.y ) open_ = smoothstep( uGap.z - soft, uGap.z, at.y ) * ( 1.0 - smoothstep( uGap.w, uGap.w + soft, at.y ) );
       float in_ = ( 1.0 - smoothstep( 1.0 - 0.6 * dots / w, 1.0 + 0.9 * dots / w, abs( g ) ) ) * ( 1.0 - open_ ) * min( ${f(WINDOW)} / w, 1.0 );
-      float steep = sign( g ) * smoothstep( 0.25, 0.95, abs( g ) ), side_ = -steep * dot( away, key.xy );       // the wall leans back towards the middle of the groove
-      vec3 floor_ = mix( tone * mix( vec3( 0.93 ), vec3( 1.04 ), uFloor ), uCut, uFloor * 0.85 );
-      tone = mix( tone, min( floor_ * ( 1.0 + ( side_ > 0.0 ? 0.16 : 0.42 ) * side_ / 0.6 ), vec3( 0.93 ) ), in_ );
+      float side_ = -sign( g ) * dot( away, key.xy ) / 0.68, rim = smoothstep( 0.45, 0.85, abs( g ) ), cross_ = abs( away.y );       // the wall leans back towards the middle of the groove
+      vec3 floor_ = mix( tone * mix( uFrame.x, uFrame.y, cross_ ), uCut, uFloor * 0.85 );
+      tone = mix( tone, min( floor_ * mix( 1.0, side_ > 0.0 ? mix( 1.0, uFrame.w, side_ ) : mix( 1.0, uFrame.z, min( -1.2 * side_, 1.0 ) ), rim ), vec3( 0.93 ) ), in_ );
     }
   } else tone *= 1.0 + 0.45 * dot( vFace.xy, key.xy );       // the slopes of the date's frame
   vec4 dab = textureGrad( uPaint, spot, 0.7 * dx / uSize, 0.7 * dy / uSize );
   // the print stands up a little: its edges shine where they face the lamp
-  float e = max( 0.016, dots ), lod = log2( max( 0.03, dots ) * uDots );
+  float e = max( uThick * 0.6, dots ), lod = log2( max( uThick * 1.2, dots ) * uDots );
   vec2 slope = vec2( textureLod( uPaint, spot + vec2( e, 0.0 ) / uSize, lod ).r - textureLod( uPaint, spot - vec2( e, 0.0 ) / uSize, lod ).r, textureLod( uPaint, spot + vec2( 0.0, e ) / uSize, lod ).r - textureLod( uPaint, spot - vec2( 0.0, e ) / uSize, lod ).r );
-  float shine = smoothstep( 0.1, 0.5, -dot( slope, normalize( key.xy + 1e-4 ) ) ) * ( 1.0 - smoothstep( 0.03, 0.08, dots ) );
+  float shine = smoothstep( 0.12, 0.6, -dot( slope, normalize( key.xy + 1e-4 ) ) ) * ( 1.0 - smoothstep( 0.03, 0.08, dots ) );
   float foot = vFace.z > 0.98 ? textureLod( uPaint, spot, max( log2( dots * uDots ), 0.0 ) ).g : 0.0;
   vec3 ground = tone * lit * ( 1.0 - 0.34 * foot * foot );
-  outgoingLight = sent( mix( ground, uInk * lit + 0.16 * shine * lit, dab.r ) );
+  outgoingLight = sent( mix( ground, uInk * lit + 0.11 * shine * lit, dab.r ) );
 }
 #include <opaque_fragment>`],
     ],
   });
 }
 
-/** The numerals' metal. uGround is the tone of its flat top. */
-function metalOf(paint_, dots, [w, h], color) {
+/** The numerals' metal. uGround is the tone of its flat top; row: the middle lines of the rows across and beside, and half their height. */
+function metalOf(paint_, dots, [w, h], color, row) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
   return hook(m, 'numerals', {
-    uniforms: { uPaint: { value: paint_ }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots }, uGround: { value: new THREE.Color(color) } },
+    uniforms: { uPaint: { value: paint_ }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots }, uGround: { value: new THREE.Color(color) }, uRow: { value: new THREE.Vector3(...row) } },
     head: `
-// how high the rolled edge stands here, in parts of its round
-float high( vec2 spot, float lod ) { float g = textureLod( uPaint, spot, lod ).g; return sqrt( max( 1.0 - g * g, 0.0 ) ); }`,
+uniform vec3 uRow;`,
     swaps: [
       ['#include <roughnessmap_fragment>', `${AT}
   float roughnessFactor = 1.0;`],
       ['#include <opaque_fragment>', `{
   ${LIT}
-  float e = max( 0.011, 0.7 * dots ), lod = max( log2( max( dots, 0.007 ) * uDots ), 0.0 );
-  vec3 n = normalize( vec3( ( high( spot - vec2( e, 0.0 ) / uSize, lod ) - high( spot + vec2( e, 0.0 ) / uSize, lod ) ), ( high( spot - vec2( 0.0, e ) / uSize, lod ) - high( spot + vec2( 0.0, e ) / uSize, lod ) ), 2.0 * e / ${f(ROLL)} ) );
-  if ( vFace.z < 0.1 ) n = normalize( vFace );
+  // the way to the outline and how near it is: there the metal is rolled over
+  float e = max( 0.012, 0.8 * dots ), lod = max( log2( max( dots, 0.008 ) * uDots ), 0.0 ), g = textureLod( uPaint, spot, lod ).g;
+  vec2 way = vec2( textureLod( uPaint, spot + vec2( e, 0.0 ) / uSize, lod ).g - textureLod( uPaint, spot - vec2( e, 0.0 ) / uSize, lod ).g, textureLod( uPaint, spot + vec2( 0.0, e ) / uSize, lod ).g - textureLod( uPaint, spot - vec2( 0.0, e ) / uSize, lod ).g ) * ${f(ROLL / 2)} / e;
+  float sure = min( length( way ), 1.0 ), lean = 1.15 * g * smoothstep( 0.1, 0.8, sure ); vec2 to = way / max( length( way ), 1e-4 );
+  // [R] in every numeral the tone falls from its upper edge to its lower one: its top is a little domed across the row
+  vec2 dome = abs( at.y ) > uRow.y - uRow.z ? vec2( 0.0, at.y - sign( at.y ) * uRow.y ) : vec2( at.x - sign( at.x ) * uRow.x, 0.0 );
+  vec3 n = normalize( vec3( to * sin( lean ) + 0.05 * clamp( dome / uRow.z, -1.0, 1.0 ), cos( lean ) ) ); if ( vFace.z < 0.1 ) n = normalize( vFace );
   vec3 eye = ours( normalize( vViewPosition ) ), key = lamp( 1.0 ), back = reflect( -eye, n );
   // one broad light round the lamp: the flat top lies on its slope, so the tone runs over the dial and goes as the watch turns
-  float lean = 1.0 - n.z, s = dot( back, key ), k = 1.0 + 3.0 * ( s - 0.733 ), low = mix( 0.6, 0.1, smoothstep( 0.02, 0.35, lean ) );
-  k = low + max( k - low, 0.0 ); if ( back.z < 0.0 ) k *= 0.45;        // there it mirrors the dark line at its own foot
-  vec3 tone = k < 1.0 ? uGround * k : mix( uGround, vec3( 0.92 ), 1.0 - exp( -1.7 * ( k - 1.0 ) ) );
+  float s = dot( back, key ), away_ = clamp( -1.6 * dot( n.xy, key.xy ), 0.0, 1.0 ), low = mix( 0.62, 0.08, smoothstep( 0.05, 0.3, away_ ) ), k = max( low, 1.0 + 2.6 * ( s - 0.733 ) );
+  k = mix( k, max( k, 1.9 ), smoothstep( 0.1, 0.35, dot( n.xy, key.xy ) ) );       // the roll on the lit side stays bright down to the dial
+  vec3 tone = k < 1.0 ? uGround * k : mix( uGround, vec3( 0.94 ), 1.0 - exp( -1.5 * ( k - 1.0 ) ) );
   outgoingLight = sent( tone * lit );
 }
 #include <opaque_fragment>`],
@@ -401,11 +409,11 @@ export default (size) => ({
     const cut = d ? [roundPoly([[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([a, b]) => [d.x + a * d.frame[0], d.y + b * d.frame[1]]), 0.03, 3)] : [];
     const sheet = blank(edge, { holes: cut, z0: top - D.dialT, z1: top, bevel: 0 }), parts = [sheet.top, sheet.edge];
     if (d) parts.push(ring([...d.frame, 0.03, top], [...d.hole, 0.09, top - d.slope], [d.x, d.y]), ring([...d.hole, 0.09, top - d.slope], [...d.hole, 0.09, top - d.disc - 0.02], [d.x, d.y]));
-    add('dial plate', merge(parts.map(bare)), groundOf(paint_, k, [w, h], look, set));
+    add('dial plate', merge(parts.map(bare)), groundOf(paint_, k, [w, h], look, set, model.dial));
 
     // the numerals
     const raised = outlines.flatMap(({ border, holes }) => { const p = blank(border, { holes, z0: top - 0.02, z1: top + D.numT, bevel: 0.03, steps: 2 }); return [bare(p.top), bare(p.edge)]; });
-    const metal = add('dial numerals', merge(raised), metalOf(paint_, k, [w, h], look.metal ?? 0x9c9ca0)); metal.castShadow = true;
+    const metal = add('dial numerals', merge(raised), metalOf(paint_, k, [w, h], look.metal, [(set.lines.left[0] + set.lines.left[1]) / -2, (set.lines.top[0] + set.lines.top[1]) / 2, (set.lines.top[1] - set.lines.top[0] + set.foot) / 2])); metal.castShadow = true;
 
     let tick;
     if (d) {
