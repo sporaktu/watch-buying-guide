@@ -9,6 +9,6 @@ const BRASS = 0xcfae6e;             // [R] the pin in the middle of the steel Sm
 /** One set for each metal: { polished, front, inner, hand, pin, figure }. */
 export function makeTrims(M, rooms, { pin = 'metal' } = {}) {
   const like = (rough, tint) => { const m = brightSteel(M.polished, rooms); m.roughness = rough; if (tint) { m.color.set(tint); m.emissive.set(GOLD_FLOOR); m.emissiveIntensity = 1; } return m; };
-  const set = (tint) => ({ polished: like(0.1, tint), front: like(0.16, tint), inner: like(0.38, tint), hand: like(0.2, tint), figure: like(0.24, tint), pin: like(0.3, tint || (pin === 'brass' ? BRASS : null)) });
+  const set = (tint) => ({ polished: like(0.1, tint), front: like(0.1, tint), inner: like(0.38, tint), hand: like(0.2, tint), figure: like(0.24, tint), pin: like(0.3, tint || (pin === 'brass' ? BRASS : null)) });
   return { steel: set(null), gold: set(GOLD) };
 }

@@ -8,7 +8,7 @@ float hill( float v, float at, float wide ) { float q = ( v - at ) / wide; retur
 float room( vec3 d ) {
   float v = mix( 0.6, 1.15, smoothstep( - 0.7, 0.8, d.y + 0.3 * d.z ) );
   float plate = smoothstep( 0.8, 0.985, d.z );                                            // what the front plate sees, looked at from the front
-  v = mix( v, 1.75 + 1.2 * d.y, plate ) * ( 1.0 - 0.6 * hill( d.y, - 0.032, 0.034 ) * plate );      // light, with one soft grey band [R]
+  v = mix( v, 1.5 + 2.2 * d.y, plate ) * ( 1.0 - 0.88 * hill( d.y, - 0.028, 0.036 ) * plate );      // light, with one soft grey band [R]
   float side = smoothstep( 0.35, 0.6, abs( d.x ) ) * ( 1.0 - smoothstep( 0.25, 0.55, d.z ) );
   v = mix( v, 0.85 - 0.5 * hill( d.y, - 0.3, 0.2 ) + 0.25 * sin( 9.0 * d.y + 4.0 * d.z ), side );      // the flanks: light, one darker stretch
   v += 2.0 * hill( d.x, - 0.55, 0.1 ) * hill( d.y, 0.5, 0.14 ) * step( 0.0, d.z );                      // two lamps for the round edges
