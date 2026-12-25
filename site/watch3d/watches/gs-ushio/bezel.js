@@ -31,9 +31,9 @@ const CUT = { lip: 0.022, deep: 0.11, side: 0.055 };   // [E] the ceramic's shar
 const LIP = { r0: 14.66, r1: 14.84, z: 10.56 };        // [R] radii of the bright ring between the black gap and the crystal; z [E]
 const BEVEL = 0.3;                  // [E] the crystal's bevel, as wide as it is high: glassEdgeZ to glassTop
 // How strongly each layer of the crystal reflects. The kit's 0.2 laid a grey veil over a flat dial.
-const GLASS = { face: 0.032, inner: 0.01, bevel: 0.05 };
+const GLASS = { face: 0.035, inner: 0.01 };
 
-const MOST = 150000;                // triangles
+const MOST = 150000, CALLS = 14;    // triangles; draw calls, where a part that casts a shadow is drawn twice
 
 // ---------------------------------------------------------------------------------------------------------------------
 // geometry
@@ -367,9 +367,8 @@ function crystal(M) {
   const coat = (from, name, k) => { const m = from.clone(); m.name = name; m.specularIntensity = k; return m; };
   const wall = [[R - 0.02, D.glassUnder], [R - 0.02, E]], slant = [[R - 0.02, E], [r, T - 0.02]];
   g.add(
-    part(lathe([[[r, T], [r - 0.2, T], [0.2, T], [0, T]]], { segs: 240 }), coat(M.crystal, 'crystal', GLASS.face), 'crystal', { ...q, order: 20 }),
+    part(lathe([[[R, LIP.z - 0.1], [R, E]], [[R, E], [r, T]], [[r, T], [r - 0.2, T], [0.2, T], [0, T]]], { segs: 240 }), coat(M.crystal, 'crystal', GLASS.face), 'crystal', { ...q, order: 20 }),
     part(lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.3, D.glassUnder], [R - 0.05, D.glassUnder]]], { segs: 180 }), coat(M.crystalInner, 'crystal underside', GLASS.inner), 'crystal underside', { ...q, order: 19 }),
-    part(lathe([[[R, LIP.z - 0.1], [R, E]], [[R, E], [r, T]]], { segs: 240 }), coat(M.crystal, 'crystal bevel', GLASS.bevel), 'crystal bevel', { ...q, order: 21 }),
     part(lathe([wall, slant], { segs: 240 }), glassBody({ floor: 0.04, edge: 0.4, from: 0.75 }), 'crystal edge body', { ...q, order: 18 }),
     part(lathe([wall, slant], { segs: 240 }), glassBody({ edge: 0.55, from: 0.4, to: 0.8, far: true }), 'crystal far edge body', { ...q, order: 17 }),
     part(lathe([[[R + 0.004, E - 0.03], [R + 0.004, E], [R - 0.03, E + 0.034]]], { segs: 240 }), glassBody({ floor: 0.08, edge: 0.14, tint: 0xdfe5e8, from: 0.3, to: 0.8, line: true }), 'crystal corner line', { ...q, order: 22 }),
@@ -407,13 +406,14 @@ export async function buildBezel({ M, F, report, look }) {
   ], { segs: 240 });
   group.add(turning, part(dark, F.dark, 'bezel gasket'), part(seat, F.tiMirror, 'bezel seat'), crystal(M));
 
-  let triangles = 0;
-  group.traverse((o) => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+  let triangles = 0, calls = 0;
+  group.traverse((o) => { if (o.isMesh) calls += o.castShadow ? 2 : 1; if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   const box = new THREE.Box3().setFromObject(turning), p = metal.mirror.attributes.position, warn = (s) => report.warnings.push(`bezel: ${s}`);
   let atTwelve = 0;                 // the blocks' faces reach +Y at full radius only when one stands at 12
   for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < 0.3) atTwelve = Math.max(atTwelve, p.getY(i));
-  report.bezel = { triangles, widest: +box.max.x.toFixed(3), marks: top.marks, faceOff: +top.off.toFixed(5) };
+  report.bezel = { triangles, calls, widest: +box.max.x.toFixed(3), marks: top.marks, faceOff: +top.off.toFixed(5) };
   if (triangles > MOST) warn(`${triangles} triangles, over ${MOST}`);
+  if (calls > CALLS) warn(`${calls} draw calls, over ${CALLS}`);
   if (Math.abs(box.max.y - D.bezelR) > 0.01) warn(`widest at r ${box.max.y.toFixed(3)}, not ${D.bezelR}`);
   if (Math.abs(atTwelve - D.bezelR) > 0.01) warn(`no block at 12 (r ${atTwelve.toFixed(2)} there)`);
   if (top.marks !== 70) warn(`${top.marks} cuts in the insert, not 70`);      // 59 minutes, two digits more at each of five numerals, the triangle
