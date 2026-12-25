@@ -94,6 +94,11 @@
   function shape(sh, inset) {
     const R = 198 - inset;
     if (sh === 'oct') { const pts = []; for (let i = 0; i < 8; i++) pts.push(f1(R * Math.sin(rad(22.5 + i * 45))), f1(-R * Math.cos(rad(22.5 + i * 45)))); return { k: 'poly', pts }; }
+    if (sh === 'drop') {   // a snake's head: narrow at 12, blunt at 6; its middle a little above the hands
+      const pts = [], a = [15.187, -.984, 2.538, .691, -.101, .253, -.038], s = R / 19.08;
+      for (let i = 0; i < 90; i++) { const f = rad(i * 4), r = a.reduce((t, q, k) => t + q * Math.cos(k * f), 0); pts.push(f1(s * r * Math.sin(f)), f1(-s * (1.5 + r * Math.cos(f)))); }
+      return { k: 'poly', pts };
+    }
     if (sh === 'cushion') return { k: 'rect', x: -R, y: -R, w: 2 * R, h: 2 * R, rx: R * .46 };
     if (sh === 'softoct') return { k: 'rect', x: -R, y: -R * .92, w: 2 * R, h: 2 * R * .92, rx: R * .5 };
     if (sh === 'beaded') {   // a round case with a toothed edge: 56 rounded teeth with sharp valleys between them
@@ -149,6 +154,12 @@
         [187, 152, 92].forEach(r => ring(r, col, 1.4));
         for (let i = 0; i < 60; i++) L(i % 5 ? 170 : 152, 187, i * 6, i % 5 ? 1.2 : 2.4, 'print');
         each((h, d) => { if (h % 2) L(92, 152, d, 1.2, 'print'); else N(h || 12, 122, d, 30, { col, wt: 400 }); }); break;
+      case 'drop': {   // batons that follow a drop-shaped dial, and tall Roman numerals at 12 and 6; in tenths of a millimetre of the watch
+        const q = 1.3, line = (x1, y1, x2, y2, w) => put(P, { k: 'line', x1: x1 * q, y1: -y1 * q, x2: x2 * q, y2: -y2 * q, stroke: col, sw: w * q });
+        [[34, 55, 55, 97], [44, 22, 75, 43], [47, -2, 83, -2], [48, -28, 84, -52], [32, -57, 62, -112]].forEach(([a, b, c_, d]) => { line(a, b, c_, d, 7); line(-a, b, -c_, d, 7); });
+        line(-24, 82, -5, 153, 7); line(-5, 98, -22, 153, 4); line(5, 98, 5, 153, 7); line(16, 82, 16, 153, 7);
+        line(-17, -61, -8, -122, 7); line(0, -61, -8, -122, 4); line(11, -61, 11, -122, 7); break;
+      }
       case 'museum': put(P, { k: 'circle', cx: 0, cy: -140, r: 19, fill: col }); break;
       case 'field': each((h, d) => { N(h || 12, 142, d, 30, { col: lu, wt: 500 }); N(h ? h + 12 : 24, 100, d, 15, { col: lu, wt: 400 }); within(turn(d), () => T(180, 5, lu)); }); break;
       case 'sandwich': each((h, d) => { if (m.only.includes(h)) N(h || 12, 138, d, 52, { col: lu, wt: 400 }); else if (h % 3) B(150, d, 44, 8, lu); }); break;
@@ -310,6 +321,7 @@
   //   part or one field of it, keeps the default for the part's tag, which dial3d.js lists with the finishes.
   const D = [
     { n: 'Sea-textured blue diver, arrow minute hand', fin: { case: { mat: 'brush circular', edge: 'polish', ew: 3 }, bezel: 'ceramic', dial: 'grained', applied: 'polish', handBody: 'satin', cap: 'satin' }, a: 'after the Grand Seiko Ushio 300 Diver', cf: '#a8a49d', Rd: 150, bz: { t: 'dive', f: '#10203c', fg: '#e9eae8' }, face: '#1a2a4c', mc: '#e9ebe6', lume: '#e9ebe6', mst: '#d3d4d4', tk: 'ticks', tc: '#d9dade', mk: { t: 'baton', w: 14, len: 30, dbl: 1, r: 143, ap: 1, lu: 1 }, hd: ['arrow', '#cfd0d0', 92, 142, 18, 15, { lume: '#e9ebe6', tail: 26 }], sc: ['lolli', '#c9caca', 152, { lume: '#e9ebe6' }], x: [['pr', -37, 65, 44, 180, 280, '#c9caca', 272, '#c9caca']], pin: '#c3c4c3' },
+    { n: 'Silver drop, fine rays', fin: { case: 'polish', bezel: { mat: 'polish', prof: 'dome', h: 3, w: 16 }, dial: 'sunray', applied: 'polish', handBody: 'polish', cap: 'polish' }, a: 'after the Bulgari Serpenti Tubogas', cs: 'drop', ds: 'drop', cf: '#d3d5d8', Rd: 152, face: '#cfd0d1', pat: ['sun', '#e6e7e8', '#b2b4b6'], mc: '#84888d', tk: null, mk: { t: 'drop', ap: 1 }, hd: ['sword', '#8b8f94', 67, 101, 12, 10, { tail: 0 }], sc: null, pin: '#e2e4e6' },
     { n: 'Rectangular dial, railway track', fin: { case: 'polish', dial: 'grained' }, a: 'after the Jaeger-LeCoultre Reverso Classic Small', cs: 'rect', cf: '#d3d5d8', sq: 1, mx: .6, my: .8, face: '#e6e6e6', mc: '#050505', tk: 'rail', tc: '#050505', ra: 92, rb: 106, mk: { t: 'arabic', r: 150, s: 30, w: 0, len: 0, wt: 400 }, hd: ['baton', '#1b5fa8', 62, 92, 9, 8, { tail: 0 }], sc: null, pin: '#1b5fa8' },
     { n: 'Pink sunray, lumed batons, 28 mm', fin: { case: { mat: 'polish' }, bezel: 'polish', dial: 'sunray', applied: 'polish', handBody: 'polish', cap: 'polish' }, a: 'after the Rolex Lady-Datejust 28', face: '#e6c9cb', mc: '#d9dbdd', lume: '#fdfdfb', mst: '#c3c7cb', tk: 'ticks', tc: '#1a1516', date: 3, mk: { t: 'baton', w: 16, len: 50, r: 145, only: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11], ap: 1, lu: 1 }, hd: ['baton', '#a9aeb3', 104, 162, 15, 14, { lume: '#fdfdfb', tail: 32 }], sc: ['thin', '#8d9297', 170], x: [['date', 3, 130, '#fdfdfb', '#141414', '#d3d6d9']], pin: '#c3c7cb' },
     { n: 'Silver grained dial, hobnail bezel', fin: { case: 'polish', bezel: { mat: 'polish', prof: 'chamfer', h: 2.4, w: 12 }, dial: 'grained', applied: 'polish', handBody: 'polish', cap: 'polish' }, a: 'after the Patek Philippe Calatrava 6119R', cf: '#d9a47b', Rd: 172, bz: { f: '#e0ad85' }, face: '#e9e2d9', mc: '#dca67c', mst: '#a86f49', tk: 'rail', ra: 152.5, rb: 159, tc: '#15110f', mk: { t: 'baton', w: 9.8, len: 45, r: 123, dbl: 1, only: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11], ap: 1 }, hd: ['dauphine', '#dca67c', 100, 155, 15, 15, { st: '#a86f49', tail: 30 }], sc: { at: [0, 76.6], r: 51, col: '#c98f64', tc: '#15110f', f: '#e9e2d9', n: 12 }, pin: '#dca67c' },
