@@ -6,8 +6,8 @@ import { script, sans } from './lettering.js';
 import { widest } from './finish.js';
 
 // What each back says: [words, foot of the line, cap height, length], mm, for the 25.5 mm case; the 22 mm one carries it at its own scale.
-// [R] WSTA0138-6 and WSTA0122-6, flattened by the four screws. 000000## is the maker's own stand-in for the serial number.
-const STEEL = [['WATER RESISTANT', -3.12, 0.92, 11.55], ['SWISS MADE', -4.67, 0.92, 8.4], ['STAINLESS STEEL', -6.29, 0.92, 11.45], ['000000##', -7.85, 0.94, 9.15]];
+// [R] WSTA0138-6 and WSTA0122-6, flattened by the four screws. OOOOOO## is the maker's own stand-in for the serial number.
+const STEEL = [['WATER RESISTANT', -3.12, 0.92, 11.55], ['SWISS MADE', -4.67, 0.92, 8.4], ['STAINLESS STEEL', -6.29, 0.92, 11.45], ['OOOOOO##', -7.85, 0.94, 9.15]];
 const WORDS = {
   'must-solar': (large) => [...STEEL, [large ? '4563' : '4564', -9.42, 0.94, 2.95]],
   'must-quartz': () => STEEL,         // no picture shows this back: its case number is not known and is left off
