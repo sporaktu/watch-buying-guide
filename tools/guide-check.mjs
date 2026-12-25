@@ -14,9 +14,15 @@
 // On the phone profile the bar is the dock at the foot of the screen: the search and the filters are used through its sheets.
 // The home page is opened on a flat dial (?dial=1&gl=0), so the 3D watch does not slow it. Uses watch3d-browser.mjs, so
 // nothing is installed. It waits for what it expects rather than for a time, so a part takes well under a minute.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { withPage, run, sleep, UsageError } from './watch3d-browser.mjs';
 import { PAGES } from '../site/js/pages.js';
+
+// How many brands the data holds, so the list checks follow it.
+const BRANDS = JSON.parse(readFileSync(new URL('../site/data/brands.json', import.meta.url))).tiers.reduce((n, t) => n + t.rows.length, 0);
+// By the address made with the old name, the name the brand has now.
+const WAS = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL('../site/data/brands.json', import.meta.url))).was || {})
+  .map(([name, was]) => [was.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name]));
 
 const FLAT = '?dial=1&gl=0';
 const J = JSON.stringify;
@@ -137,7 +143,7 @@ async function main() {
 const PARTS = {
   async pages(t) {
     const titles = new Set();
-    const rel = [...PAGES.map((p) => [p.path + (p.id === 'home' ? FLAT : ''), p.label]), ['watch/explorer/?gl=0', '3D watches'], ['brand/tudor/', 'Every brand']];
+    const rel = [...PAGES.map((p) => [p.path + (p.id === 'home' ? FLAT : ''), p.label]), ['watch/explorer/?gl=0', '3D watches'], ['brand/tudor/', 'Brands']];
     for (const [path, label] of rel) {
       const ok = await t.open(path, `document.querySelectorAll('#railNav .rs-h, .rail .rs-h').length === ${PAGES.length}`);
       const got = JSON.parse(await t.page.evaluate(`JSON.stringify({ title: document.title, h1: document.querySelectorAll('h1').length, on: [...document.querySelectorAll('.rail .rs-h[aria-current]')].map(a => a.textContent).join(), row: ((document.querySelector('.jump [aria-current]') || {}).textContent) || '', wide: document.documentElement.scrollWidth - innerWidth, links: [...document.querySelectorAll('.jump a')].map(a => a.href), rail: [...document.querySelectorAll('.rail .rs-h')].map(a => a.href) })`));
@@ -220,11 +226,11 @@ const PARTS = {
     if (await count(ROWS) !== 24) t.fail(`brands: ${await count(ROWS)} rows before any scrolling`);
     await t.expect('brands, the end of the list', end, /^brands\/\?show=all&page=1-[23]$/, `!${at(R)}.startsWith('1–24 ')`); await t.still(); await sleep(400);
     const jump = await count(ROWS);
-    console.log(`  one jump to the foot of the page: ${jump} rows of 440`);
+    console.log(`  one jump to the foot of the page: ${jump} rows of ${BRANDS}`);
     if (jump > 96) t.fail(`brands: one jump to the foot of the page added ${jump - 24} rows`);
     const calm = await t.page.evaluate(`({ focus: document.activeElement === document.body, said: document.querySelector('#rowPager + [aria-live]').textContent, up: document.getElementById('rowPager').getBoundingClientRect().top > innerHeight })`);
     if (!calm.focus) t.fail('brands: the keyboard moved when a page was added by itself');
-    if (!/^24 more brands\. \d+ of 440 shown\.$/.test(calm.said)) t.fail(`brands: a screen reader is told "${calm.said}"`);
+    if (!new RegExp(`^24 more brands\\. \\d+ of ${BRANDS} shown\\.$`).test(calm.said)) t.fail(`brands: a screen reader is told "${calm.said}"`);
     if (!calm.up) t.fail('brands: the end of the list is still on the screen');
     // Read on, a screen at a time, then reload: the same rows and the same place.
     for (let i = 0; i < 12; i++) { await t.page.evaluate(`(scrollBy({ top: innerHeight * .9, behavior: 'instant' }), true)`); await sleep(60); }
@@ -241,7 +247,7 @@ const PARTS = {
     for (let i = 0; i < 12 && await count(ROWS) < 108; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
     if (!await t.until(`document.querySelectorAll('${ROWS}').length === 108 && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the 108 recommended`);
     // The whole list from an address, built a page at a time.
-    await t.open('brands/?show=all&page=1-19', `document.querySelectorAll('${ROWS}').length === 440`);
+    await t.open(`brands/?show=all&page=1-${Math.ceil(BRANDS / 24)}`, `document.querySelectorAll('${ROWS}').length === ${BRANDS}`);
     // A brand's own page: the list grows and the address stays the brand's.
     await t.open('brand/tudor/', `document.querySelector('#rows .row.found, #rows .row[data-b]')`); await t.still(); const b0 = await count(ROWS);
     await t.expect("a brand's page, the end of the list", end, 'brand/tudor/', `document.querySelectorAll('${ROWS}').length > ${b0}`);
@@ -311,7 +317,13 @@ const PARTS = {
     await t.expect('back to the map', 'history.back()', 'map/', `document.documentElement.dataset.page === 'map' && /^Brand map/.test(document.title)`);
     // A filter changed on a brand's own page makes it the list's address, and the tab says so.
     await t.open('brand/tudor/', `document.querySelector('#rows .row[data-b]') && /^Tudor/.test(document.title)`);
-    await t.expect("a filter on a brand's page", `document.querySelector('#show [data-k="all"]').click()`, 'brands/?show=all', `/^Every brand/.test(document.title)`);
+    await t.expect("a filter on a brand's page", `document.querySelector('#show [data-k="all"]').click()`, 'brands/?show=all', `/^Brands/.test(document.title)`);
+    // A brand that changed its name: the address made with the old one still opens its row, under the new name.
+    for (const [was, name] of Object.entries(WAS)) {
+      const there = await t.open(`brand/${was}/`, `${seen(row(name))} && document.title.startsWith(${J(name)})`);
+      console.log(`  ${there ? 'ok  ' : '    '} the old address brand/${was}/`);
+      if (!there) t.fail(`brand/${was}/ doesn't open ${name}`);
+    }
     // What's new: the dot shows until the newest entry has been opened, and stays away after.
     await t.open(FLAT); await t.page.evaluate(`(localStorage.removeItem('wbm-news'), true)`);
     await t.open(FLAT);

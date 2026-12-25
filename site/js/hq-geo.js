@@ -119,7 +119,7 @@ export function readStreets(file){
 }
 
 // ---------- The pins ----------
-/** Every brand with a known head office, from data/brands.json. One without is left out. A row that holds several brands has an
+/** The brands with a known head office, from data/brands.json. One without is left out. A row that holds several brands has an
  * office for each: the others are listed under their own names, with the row they belong to. */
 export function pinsOf(B){
   const rows = new Map(B.tiers.flatMap(t => t.rows.map(r => [r[0], r])));
@@ -131,7 +131,8 @@ export function pinsOf(B){
     const [x, y] = flat(q.lon < MIDDLE - 180 ? q.lon + 360 : q.lon, q.lat);
     // [known, value, cred, cool, ...]: the last three of these are all 0 for a brand not rated yet, and it has no dot on the Brand map.
     const rated = (B.ratings && B.ratings[row[0]] || []).slice(1, 4).some(n => n > 0);
-    return {rated, name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, where: q.city === q.country ? q.city : `${q.city}, ${q.country}`, note: q.note || '', exact: q.precise === 'address', lat: q.lat, lon: q.lon, x, y};
+    const status = B.status && B.status[row[0]] || null, was = B.was && B.was[row[0]] || '';
+    return {rated, status, was, name: shared ? name.split(/,\s*|\s+and\s+/)[0] : name, row: row[0], price: row[3] || '', city: q.city, place: q.city + '|' + q.country, region: q.region || '', country: q.country, where: q.city === q.country ? q.city : `${q.city}, ${q.country}`, note: q.note || '', exact: q.precise === 'address', lat: q.lat, lon: q.lon, x, y};
   }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'}));
 }
 /** How large a mark is, in pixels from its middle: a dot for one brand, a disc with a number for more. */

@@ -83,6 +83,39 @@ function shellFiles(PAGES, MOVED, bad) {
   return files;
 }
 
+// ---- Brands that have stopped or are stopping: brands.json "status", keyed by the brand's name. Each is { state, label, note?,
+// source, checked }. state is "closed", "closing" (still selling what is left) or "discontinued" (its owner stopped the name),
+// and label is what the pages show. A year in "Closed 2024" is the year it stopped trading or making watches. Such a brand is
+// never Worth a look or Recommended, so it can have no pick.
+// "was" is the name a brand went by before, keyed by the name it has now; the old name's address still opens it.
+const STATUS_LABEL = { closed: /^Closed \d{4}$/, closing: /^Winding down, closing by \S.*\d{4}$/, discontinued: /^Discontinued$/ };
+const STATUS_KEYS = new Set(['state', 'label', 'note', 'source', 'checked']);
+const addressOf = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/&/g, ' and ').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');   // as brandSlug (site/js/util.js)
+function checkStatus(B, P, names, bad) {
+  const picked = new Set(P.picks.map((p) => P.rows[p.brandKey] || p.brandKey));
+  for (const [name, st] of Object.entries(B.status || {})) {
+    const at = `brands.json: status "${name}"`;
+    if (!names.has(name)) bad(`${at} isn't a brand`);
+    if (!st || typeof st !== 'object') { bad(`${at} should be { state, label, source, checked }`); continue; }
+    for (const k of Object.keys(st)) if (!STATUS_KEYS.has(k)) bad(`${at} has "${k}", which isn't a field`);
+    if (!STATUS_LABEL[st.state]) bad(`${at}: state is "closed", "closing" or "discontinued"`);
+    else if (typeof st.label !== 'string' || !STATUS_LABEL[st.state].test(st.label)) bad(`${at}: a "${st.state}" label reads like ${{ closed: '"Closed 2024"', closing: '"Winding down, closing by July 2027"', discontinued: '"Discontinued"' }[st.state]}`);
+    if (st.note !== undefined && (typeof st.note !== 'string' || !st.note)) bad(`${at}: note is one short line, or left out`);
+    if (typeof st.source !== 'string' || !/^https:\/\/\S+$/.test(st.source)) bad(`${at}: source is an https address`);
+    if (!/^\d{4}-\d\d-\d\d$/.test(st.checked || '')) bad(`${at}: checked is the date it was last looked at, as 2026-12-24`);
+    if (picked.has(name)) bad(`${at}: it has a pick in picks.json, and a brand that has stopped can't be recommended`);
+  }
+  const taken = new Set([...names].map(addressOf));
+  for (const [name, was] of Object.entries(B.was || {})) {
+    const at = `brands.json: was "${name}"`;
+    if (!names.has(name)) bad(`${at} isn't a brand`);
+    if (typeof was !== 'string' || !was) { bad(`${at} should be the old name`); continue; }
+    if (taken.has(addressOf(was))) bad(`${at}: the old name "${was}" has the same address as another brand or old name`);
+    taken.add(addressOf(was));
+  }
+}
+
 // ---- Where each brand is run from: brands.json "hq", keyed by the brand's name, for the map of head offices.
 // { city, region?, country, lat, lon, precise: "address" | "city", source, checked, note?, row? }. A row that names more
 // than one company keeps its own entry for the first, and each other company has one under its own name whose "row" says
@@ -94,12 +127,12 @@ const HQ_BOXES = {
   'Belgium': [[49.4, 51.6, 2.5, 6.4]], 'Canada': [[41.6, 83.2, -141.1, -52.6]], 'China': [[18, 53.6, 73.5, 135]],
   'Czech Republic': [[48.5, 51.1, 12, 18.9]], 'Denmark': [[54.5, 57.8, 8, 15.2]], 'Estonia': [[57.5, 59.7, 21.7, 28.2]],
   'Finland': [[59.7, 70.1, 20.5, 31.6]], 'France': [[41.3, 51.2, -5.2, 9.6]], 'Germany': [[47.2, 55.1, 5.8, 15.1]],
-  'Hong Kong': [[22.1, 22.6, 113.8, 114.5]], 'Iceland': [[63.2, 66.6, -24.6, -13.4]], 'India': [[6.7, 35.7, 68, 97.5]],
+  'Hong Kong': [[22.1, 22.6, 113.8, 114.5]], 'Greece': [[34.8, 41.8, 19.3, 28.3]], 'Iceland': [[63.2, 66.6, -24.6, -13.4]], 'Indonesia': [[-11, 6, 95, 141]], 'India': [[6.7, 35.7, 68, 97.5]],
   'Ireland': [[51.4, 55.4, -10.5, -6]], 'Israel': [[29.4, 33.4, 34.2, 35.9]], 'Italy': [[35.4, 47.1, 6.6, 18.6]],
-  'Japan': [[24, 45.6, 122.9, 146]], 'Liechtenstein': [[47, 47.3, 9.45, 9.65]], 'Luxembourg': [[49.4, 50.2, 5.7, 6.55]],
+  'Japan': [[24, 45.6, 122.9, 146]], 'Liechtenstein': [[47, 47.3, 9.45, 9.65]], 'Lithuania': [[53.8, 56.5, 20.9, 26.9]], 'Luxembourg': [[49.4, 50.2, 5.7, 6.55]],
   'Malaysia': [[0.8, 7.5, 99.6, 119.3]], 'Monaco': [[43.72, 43.76, 7.4, 7.45]], 'Netherlands': [[50.7, 53.6, 3.3, 7.3]],
-  'New Zealand': [[-47.4, -34.3, 166.3, 178.7]], 'Norway': [[57.9, 71.2, 4.5, 31.2]], 'Poland': [[49, 54.9, 14.1, 24.2]],
-  'Portugal': [[36.9, 42.2, -9.6, -6.1]], 'Russia': [[41, 82, 19.6, 180]], 'Singapore': [[1.15, 1.48, 103.6, 104.1]],
+  'New Zealand': [[-47.4, -34.3, 166.3, 178.7]], 'Norway': [[57.9, 71.2, 4.5, 31.2]], 'Philippines': [[4.5, 21.2, 116.9, 126.7]], 'Poland': [[49, 54.9, 14.1, 24.2]], 'Qatar': [[24.4, 26.2, 50.7, 51.7]],
+  'Portugal': [[36.9, 42.2, -9.6, -6.1]], 'Puerto Rico': [[17.9, 18.6, -67.3, -65.2]], 'Russia': [[41, 82, 19.6, 180]], 'Singapore': [[1.15, 1.48, 103.6, 104.1]],
   'Slovenia': [[45.4, 46.9, 13.3, 16.6]], 'South Korea': [[33, 38.7, 124.5, 131]], 'Spain': [[36, 43.8, -9.4, 4.4], [27.6, 29.5, -18.2, -13.3]],
   'Sweden': [[55.3, 69.1, 10.9, 24.2]], 'Switzerland': [[45.8, 47.9, 5.9, 10.6]], 'Taiwan': [[21.8, 25.4, 119.9, 122.1]],
   'Thailand': [[5.6, 20.5, 97.3, 105.7]], 'Turkey': [[35.8, 42.2, 25.6, 44.9]], 'UK': [[49.8, 60.9, -8.7, 1.8]],
@@ -327,7 +360,10 @@ export async function build({ check = false } = {}) {
   for (const r of rows) {
     if (names.has(r[0])) bad(`brands.json: "${r[0]}" is listed twice`);
     names.add(r[0]);
-    if (!B.ratings[r[0]]) bad(`brands.json: "${r[0]}" has no ratings`);
+    const rating = B.ratings[r[0]];
+    if (!rating) { bad(`brands.json: "${r[0]}" has no ratings`); continue; }
+    const marks = rating.slice(0, 4);   // known, value, cred, cool: 1 to 5 each, or all 0 for a brand not rated yet
+    if (!(marks.every((n) => n === 0) || marks.every((n) => Number.isInteger(n) && n >= 1 && n <= 5))) bad(`brands.json: "${r[0]}" ratings must be 1 to 5, or all 0 for not rated yet`);
   }
   for (const k of Object.keys(B.links)) if (!names.has(k)) bad(`brands.json: links has "${k}", which isn't a brand`);
   for (const k of Object.keys(B.ratings)) if (!names.has(k)) bad(`brands.json: ratings has "${k}", which isn't a brand`);
@@ -341,6 +377,7 @@ export async function build({ check = false } = {}) {
     if (!Array.isArray(s) || !['904L', 'own'].includes(s[0]) || typeof s[1] !== 'string' || !s[1]) bad(`brands.json: steel "${k}" should be ["904L" or "own", "which steel, on which models"]`);
   }
   checkHeadOffices(B, rows, names, bad);
+  checkStatus(B, D.picks, names, bad);
 
   // ---- The photos every record names
   const photo = (name, where) => { if (name && !D.photos.photos[name]) bad(`${where}: no photo "${name}" (photos.json; add it with tools/photos.mjs)`); };
@@ -403,7 +440,7 @@ export async function build({ check = false } = {}) {
     guide,
     picks: tagged.map((p) => [p.brand + ' ' + p.model, uniq([...(p.chips || []), ...(p.tags || []).map((t) => label[t])]).join(SEP), p.key]),
     lab: Object.fromEntries(LAB.map(([id, name]) => [id, uniq([name, ...Object.values(P.functions).filter((h) => h.demo && h.demo.split('-')[0] === id).map((h) => h.n)]).slice(1)])),
-    brands: rows.map((r) => [r[0], [r[1], r[4]].filter(Boolean).join(SEP), r[1] ? 1 : 0]),
+    brands: rows.map((r) => [r[0], [r[1], r[4], (D.brands.was || {})[r[0]]].filter(Boolean).join(SEP), r[1] ? 1 : 0]),
     models: rows.flatMap((r, b) => (D.models[r[0]] || []).map((m, i) => [m.name, b, i])),
   };
   const searchText = record(search);

@@ -143,8 +143,10 @@ export async function init(){
     link(`brand/${brandSlug(p.row)}/`, 'Brand page'); if (p.rated) link(`${pathOf('map')}?brand=${brandSlug(p.row)}`, 'Brand map');
     card.replaceChildren(h, x, el('p', 'hq-where', p.region && p.city !== p.country && !p.region.startsWith(p.city) ? `${p.city}, ${p.region}, ${p.country}` : p.where));
     if (p.note) card.append(el('p', 'hq-note', p.note));
-    if (p.price) card.append(el('p', 'hq-price', p.price.startsWith('$') ? `Typically ${p.price} new` : p.price));
+    if (p.status && p.status.note) card.append(el('p', 'hq-note', p.status.note));
+    if (p.price) card.append(el('p', 'hq-price', !p.price.startsWith('$') ? p.price : p.status && p.status.state !== 'closing' ? `Was typically ${p.price} new` : `Typically ${p.price} new`));
     card.append(links);
+    if (p.status) { const m = el('p', 'hq-status'); m.append(el('span', 'tag gone', p.status.label)); h.after(m); }
     card.setAttribute('aria-label', p.name);
   }
   small.addEventListener('change', () => { showCard(); redraw(); });
@@ -543,7 +545,7 @@ export async function init(){
   const entries = [
     ...towns.map(([place, of]) => ({name: FIND.prep(of[0].city), sub: FIND.prep(of[0].country), side: `${of[0].country}, ${plural(of.length, 'brand')}`, go: () => showTown(place, true)})),
     ...countries.map(([name, of]) => ({name: FIND.prep(name), sub: null, side: plural(of.length, 'brand'), go: () => showCountry(name, true)})),
-    ...pins.map(p => ({name: FIND.prep(p.name), sub: FIND.prep(p.city), side: p.where, go: () => openBrand(p)})),
+    ...pins.map(p => ({name: FIND.prep(p.name), sub: FIND.prep(p.was ? `${p.was} ${p.city}` : p.city), side: p.status ? `${p.status.label}, ${p.where}` : p.where, go: () => openBrand(p)})),
   ];
   let hits = [], on = -1;
   const shut = () => { found.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); on = -1; };
@@ -576,7 +578,7 @@ export async function init(){
 
   // ---------- Start ----------
   // What the address asks for. Without a map yet (no size), the first measure goes there.
-  const ask = new URLSearchParams(location.search), first = {brand: pins.find(p => brandSlug(p.name) === ask.get('brand')), town: towns.find(t => townSlug(t[1][0]) === ask.get('town')), country: countries.find(c => c[0] === ask.get('country'))};
+  const ask = new URLSearchParams(location.search), first = {brand: pins.find(p => brandSlug(p.name) === ask.get('brand')) || pins.find(p => p.was && brandSlug(p.was) === ask.get('brand')), town: towns.find(t => townSlug(t[1][0]) === ask.get('town')), country: countries.find(c => c[0] === ask.get('country'))};
   list(); q.disabled = false;
   let begun = false;
   function measure(){

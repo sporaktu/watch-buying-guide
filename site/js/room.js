@@ -10,7 +10,7 @@
 import { makeList } from './watch-list.js';
 
 export const ROOM = '(scripting:enabled)';   // a browser too old to know the last part (Safari before 17) keeps the page of style.css, in both files
-const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side'], ['hand', 'In hand'], ['handback', 'Case back']];
+const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side'], ['cuff', 'Cuff'], ['hand', 'In hand'], ['handback', 'Case back']];
 // The room's three shapes, as in room.css. wide: what opens stands at the edges. low, a phone lying down: the same, smaller.
 // upright, a phone or a small tablet: the watch over its name, Configure in the page between the name and the foot line (the
 // dock), and what else opens is a sheet from the lower edge.

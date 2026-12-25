@@ -88,8 +88,10 @@ function loadData() {
       const open = !!rng && rng[1] === Infinity;
       const cost = !rng ? null : open ? rng[0] : Math.sqrt(rng[0] * rng[1]);
       const des = cred + cool;
-      const worth = sum >= 12 && value >= 4;
+      const status = (brandsData.status && brandsData.status[name]) || null;
+      const worth = !status && sum >= 12 && value >= 4;
       const skip = sum > 0 && sum <= 6;
+      const rated = sum > 0;
       const link = brandsData.links[name] || {};
       const steel = brandsData.steel && brandsData.steel[name] ? brandsData.steel[name] : null;
       brands.push({
@@ -103,8 +105,10 @@ function loadData() {
         standout: r[4],
         note: r[5] || '',
         known, value, cred, cool, lines, unusual: !!unusual,
-        sum, rng, open, cost, des, worth, skip,
+        sum, rng, open, cost, des, worth, skip, rated,
         steel: steel ? { level: steel[0], line: steel[1] } : null,
+        status,
+        was: (brandsData.was && brandsData.was[name]) || '',
         why: (brandsData.why && brandsData.why[name]) || '',
         micro: (brandsData.micro || []).includes(name) && des >= 7,
         img: link.img || '',
@@ -228,8 +232,8 @@ const CARD_LINES = {
     line: "Well-made mechanical watches: what's inside, what they cost, and where to buy each one." },
   lab: { title: 'Common complications', big: 'common complications', alt: 'A working model of a watch with a moonphase',
     line: 'Working models of the date, the GMT, the chronograph, the moonphase and more. Turn the crowns and press the buttons.' },
-  brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
-    line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
+  brands: { title: 'Brands', big: 'brands', alt: 'Watches from nine of the brands in the list',
+    line: 'More than 750 watch brands, with ratings for fame, value, credibility and character on the ones I know.' },
   hq: { title: 'Brand headquarters on a world map', big: 'headquarters', alt: 'A world map with a pin on each watch brand\'s head office',
     line: "A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name." },
 };
@@ -374,16 +378,18 @@ function buildPages(data) {
   if (!notes || !brandsPage.includes('</section>')) throw new Error('site/brands/index.html has no <!-- key:start --> ... <!-- key:end --> in its section');
   const mapFirst = brandsPage.replace(notes, '').replace('</section>', () => notes + '</section>');
   const mapTitle = 'Brand map: cost vs. desirability';
-  const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`;
+  const mapDesc = `${brands.filter((b) => b.rated).length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`;
   const [, mapWords] = /<div class="sub-head"><h2>Brand map<\/h2><p>([\s\S]*?)<\/p><\/div>/.exec(brandsPage) || [];
   if (!mapWords) throw new Error('site/brands/index.html has no heading over the map');
   // On its own page the map's heading is the page's, and its filters have no list to speak of.
+  const MAP_DESC = 'The brands the list is showing are in full color, and the list under the map holds the same information as a table.';
+  if (!brandsPage.includes(MAP_DESC)) throw new Error('site/brands/index.html: the map\'s description has changed; change MAP_DESC in tools/embeds.mjs');
   const words = mapWords.replace('the ones the list is showing', 'the ones the filters keep').replace(' The filters above work on the map as well as the list.', '');
   let mapPage = titled(mapFirst, mapTitle, mapDesc)
     .replace('data-page="brands"', 'data-page="map"')
     .replace(/<div class="sec-head page-head">[\s\S]*?<\/div>/, () => `<div class="sec-head page-head"><h1>Brand map</h1><p>${words}</p></div>`)
     .replace(/ *<div class="sub-head"><h2>Brand map<\/h2>[\s\S]*?<\/div>\n/, '')
-    .replace('The brands the list is showing are in full color, and the list under the map holds the same information as a table.', 'The brands the filters keep are in full color, and the Every brand page holds the same information as a list.')
+    .replace(MAP_DESC, 'The brands the filters keep are in full color, and the Brands page holds the same information as a list.')
     .replace(/ *<div class="rows" id="rows"><\/div>\n *<nav class="pager" id="rowPager"[^>]*><\/nav>\n/, '')
     .replace(/<a class="other-view"[^>]*>[^<]*<\/a>/, '<a class="other-view" id="otherView" href="../brands/">See these as a list</a>');
   mapPage = between(mapPage, 'nav', navBlock('map', '../'), 'the map page');
@@ -392,7 +398,7 @@ function buildPages(data) {
     description: mapDesc,
     url: `${SITE_URL}map/`,
     imageRel: 'og/map.webp',
-    imageAlt: `Brand map plotting ${brands.length} watch brands by cost, desirability, and value`,
+    imageAlt: `Brand map plotting ${brands.filter((b) => b.rated).length} watch brands by cost, desirability, and value`,
     themeColor: '#24408e',
   })}\n<!-- og:end -->`, 'the map page'));
   const brandShell = deeper(mapFirst).replace('data-page="brands"', 'data-page="brand"');
@@ -417,8 +423,9 @@ function buildPages(data) {
 
   // Brand pages (the map and the list, with the brand's share tags)
   for (const b of brands) {
-    const ratingStr = `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5`;
+    const ratingStr = b.rated ? `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5` : 'Not rated yet';
     const parts = [b.country, b.priceText, ratingStr];
+    if (b.status) parts.unshift(b.status.label);
     if (b.worth) parts.push('Worth a look');
     if (b.picks.length) parts.push(`${b.picks.length} ${b.picks.length === 1 ? 'pick' : 'picks'}`);
     let desc = `${b.knownFor} (${parts.join(' · ')}).`;
@@ -429,15 +436,18 @@ function buildPages(data) {
       ? `${b.name} — 3D render of the ${b.previewWatch.shareName}`
       : b.previewKind === 'pick'
         ? `${b.name} — featured pick ${b.previewPick.model}`
-        : `${b.name} — ratings and position on the brand map`;
-    files.set(`brand/${b.slug}/index.html`, between(titled(brandShell, b.name, desc), 'og', `<!-- og:start -->\n${ogTags({
+        : b.rated ? `${b.name} — ratings and position on the brand map` : `${b.name} — price and country`;
+    const page = between(titled(brandShell, b.name, desc), 'og', `<!-- og:start -->\n${ogTags({
       title: b.name,
       description: desc,
       url: `${SITE_URL}brand/${b.slug}/`,
       imageRel: b.imageRel,
       imageAlt,
       themeColor: b.picks.length || b.worth ? '#f0b90b' : '#24408e',
-    })}\n<!-- og:end -->`, `brand/${b.slug}`));
+    })}\n<!-- og:end -->`, `brand/${b.slug}`);
+    files.set(`brand/${b.slug}/index.html`, page);
+    // A brand that changed its name keeps its old address: the same page, with the new address as the one it names.
+    if (b.was) files.set(`brand/${slugify(b.was)}/index.html`, page);
   }
 
   // A field that has gone missing would be written into every page, and --check would agree with it, as it makes the pages the same way.
@@ -448,12 +458,15 @@ function buildPages(data) {
   return files;
 }
 
+// Every folder under site/brand/: a brand's own, and the old address of one that changed its name.
+const brandDirs = (brands) => new Set(brands.flatMap((b) => (b.was ? [b.slug, slugify(b.was)] : [b.slug])));
+
 function inputHashes(data) {
   const { watches, brands, tierBands } = data;
   const mapPayload = {
     v: CARD_VERSION,
     site: SITE_NAME,
-    brands: brands.map((b) => [b.name, b.cost && Math.round(b.cost), b.open, b.des, b.value, b.skip, b.worth, b.picks.length > 0, b.steel ? b.steel.level : '']),
+    brands: brands.filter((b) => b.rated).map((b) => [b.name, b.cost && Math.round(b.cost), b.open, b.des, b.value, b.skip, b.worth, b.picks.length > 0, b.steel ? b.steel.level : '']),
     tiers: tierBands.map((t) => [t.name, t.band]),
   };
   const out = {
@@ -478,7 +491,7 @@ function inputHashes(data) {
       priceText: b.priceText, known: b.known, value: b.value, cred: b.cred, cool: b.cool,
       des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip,
       unusual: b.unusual, micro: b.micro, steel: b.steel ? b.steel.level : '', pickCount: b.picks.length,
-      standout: b.standout, pickInfo,
+      standout: b.standout, pickInfo, ...(b.status ? { status: b.status.label } : {}),
     }));
   }
   return out;
@@ -529,7 +542,7 @@ function startStaticServer() {
 
 function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   const { brands, picks, tierBands } = data;
-  const priced = brands.filter((b) => b.cost != null);
+  const priced = brands.filter((b) => b.rated && b.cost != null);
   const LO = Math.min(...priced.map((b) => b.rng[0]));
   const HI = Math.max(...priced.map((b) => (b.open ? b.cost : b.rng[1])), ...priced.map((b) => b.cost));
   const cuts = tierBands.map((t) => t.band[0]).filter((c) => c > 0);
@@ -545,7 +558,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   const cy = (des) => yBot - ((des - 1.5) / 9.0) * (yBot - yTop);
 
   // Deterministic jitter inside each desirability row so overlapping dots fan cleanly like a beeswarm.
-  const sorted = [...brands].sort((a, b) => (a.cost || 1e9) - (b.cost || 1e9) || a.name.localeCompare(b.name));
+  const sorted = brands.filter((b) => b.rated).sort((a, b) => (a.cost || 1e9) - (b.cost || 1e9) || a.name.localeCompare(b.name));
   const placed = [];
   const r = 5.4;
   const pts = [];
@@ -576,7 +589,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
     'Casio and G-Shock', 'Seiko', 'Tissot', 'Hamilton', 'Mido', 'Formex', 'Farer', 'Christopher Ward',
     'Longines', 'Sinn', 'Damasko', 'Oris', 'NOMOS', 'Tudor', 'Omega', 'Grand Seiko mechanical',
     'Rolex', 'Breitling', 'IWC', 'Jaeger-LeCoultre', 'Patek Philippe', 'Audemars Piguet',
-    'F.P. Journe', 'A. Lange & Söhne', 'Cartier', 'Vacheron Constantin', 'Akrivia', 'Scurfa',
+    'F.P. Journe', 'A. Lange & Söhne', 'Cartier', 'Vacheron Constantin', 'Rexhep Rexhepi', 'Scurfa',
     'Citizen', 'Baltic', 'Lorier', 'Traska', 'Zenith', 'Blancpain', 'MB&F', 'Invicta', 'Daniel Wellington',
   ];
   const labelBoxes = [];
@@ -655,7 +668,7 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
   <rect x="0" y="0" width="${W}" height="${H}" fill="#e7e7e2"/>
   <rect x="18" y="18" width="${W - 36}" height="${H - 36}" fill="#fbfbf8" stroke="#18181a" stroke-width="1.5"/>
   <text x="42" y="54" font-size="28" font-weight="500" fill="#18181a" letter-spacing="-0.02em">Brand map</text>
-  <text x="194" y="54" font-size="15.5" fill="#5d5d59">${brands.length} brands · ${picks.length} picks · cost vs. desirability · ${esc(SITE_NAME)}</text>
+  <text x="194" y="54" font-size="15.5" fill="#5d5d59">${brands.filter((b) => b.rated).length} brands · ${picks.length} picks · cost vs. desirability · ${esc(SITE_NAME)}</text>
   <text x="844" y="54" text-anchor="end" font-size="12.5" fill="#5d5d59">Value:</text>
   ${swatches}
   <circle cx="1018" cy="50" r="6.5" fill="#4365ba" stroke="#f0b90b" stroke-width="2.6"/>
@@ -694,6 +707,7 @@ function worldSvgMarkup(pins, W = CARD_W, H = 440) {
 }
 
 function ratingRowsHtml(b) {
+  if (!b.rated) return '<div class="mr"><span class="ml" style="grid-column:1/-1">Not rated yet</span></div>';
   const rows = [['Known', b.known], ['Value', b.value], ['Cred', b.cred], ['Cool', b.cool]];
   return rows.map(([label, val]) => {
     const pips = [1, 2, 3, 4, 5].map((i) => `<span class="pip${i <= val ? ' on' : ''}"></span>`).join('');
@@ -703,6 +717,7 @@ function ratingRowsHtml(b) {
 
 function tagsHtml(b) {
   const tags = [];
+  if (b.status) tags.push(`<span class="tag gone">${esc(b.status.label)}</span>`);
   if (b.worth) tags.push('<span class="tag w">Worth a look</span>');
   if (b.picks.length) tags.push('<span class="tag pk">Pick</span>');
   if (b.unusual) tags.push('<span class="tag u">Unusual</span>');
@@ -714,7 +729,7 @@ function tagsHtml(b) {
 
 function miniMapSvg(data, b, W = 500, H = 370) {
   const { brands } = data;
-  const priced = brands.filter((x) => x.cost != null);
+  const priced = brands.filter((x) => x.rated && x.cost != null);
   const LO = Math.min(...priced.map((x) => x.rng[0]));
   const HI = Math.max(...priced.map((x) => (x.open ? x.cost : x.rng[1])), ...priced.map((x) => x.cost));
   const padL = 44, padR = 34, padT = 26, padB = 46;
@@ -727,7 +742,7 @@ function miniMapSvg(data, b, W = 500, H = 370) {
   const valCol = ['', '#9ab4eb', '#819ee2', '#6587d5', '#4365ba', '#24408e'];
 
   const dots = brands.map((x) => {
-    if (x.name === b.name) return '';
+    if (x.name === b.name || !x.rated) return '';
     const px = x.cost == null ? slotX : cx(x.cost);
     const py = cy(x.des);
     return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="${x.skip ? 'none' : '#c6c6bf'}" stroke="${x.skip ? '#b2b2aa' : 'none'}" stroke-width="0.9" opacity="0.8"/>`;
@@ -747,7 +762,7 @@ function miniMapSvg(data, b, W = 500, H = 370) {
   }).join('');
 
   const hlColor = b.worth || b.picks.length ? '#d3311f' : (valCol[b.value] || '#24408e');
-  const marker = `
+  const marker = !b.rated ? '' : `
     <line x1="${bx.toFixed(1)}" y1="${yTop}" x2="${bx.toFixed(1)}" y2="${yBot}" stroke="${hlColor}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
     <line x1="${padL}" y1="${by.toFixed(1)}" x2="${W - 14}" y2="${by.toFixed(1)}" stroke="${hlColor}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
     <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="${hlColor}" opacity="0.16"/>
@@ -755,7 +770,7 @@ function miniMapSvg(data, b, W = 500, H = 370) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:'Jost','Futura',sans-serif">
     <rect x="0" y="0" width="${W}" height="${H}" fill="#fbfbf8"/>
-    <text x="${padL}" y="15" font-size="12" font-weight="500" fill="#5d5d59" letter-spacing="0.06em">POSITION ON THE BRAND MAP</text>
+    <text x="${padL}" y="15" font-size="12" font-weight="500" fill="#5d5d59" letter-spacing="0.06em">${b.rated ? 'POSITION ON THE BRAND MAP' : 'THE BRAND MAP'}</text>
     ${yTicks}
     <line x1="${padL}" y1="${yBot}" x2="${W - 14}" y2="${yBot}" stroke="#18181a" stroke-width="1.2"/>
     <line x1="${padL}" y1="${yTop}" x2="${padL}" y2="${yBot}" stroke="#18181a" stroke-width="1.2"/>
@@ -784,6 +799,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
     .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
     .tag{font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;padding:4px 10px;border:1.5px solid #18181a;color:#18181a}
     .tag.w{background:#18181a;color:#fbfbf8}
+    .tag.gone{background:#d3311f;border-color:#d3311f;color:#fbfbf8}
     .tag.pk{background:#f0b90b;border-color:#18181a;color:#18181a}
     .tag.u{border-color:#d3311f;color:#d3311f}
     .tag.st{background:#e7e7e2}
@@ -815,7 +831,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
             <p class="eyebrow">${esc(SITE_NAME)}</p>
             <div class="tags">${tagsHtml(b)}</div>
             <h1>${esc(b.name)}</h1>
-            <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
+            <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}${b.status && b.status.state !== 'closing' ? ' when sold new' : ''}</p>
             <p class="pick-model">Featured pick: ${esc(p.model)}<span>${esc(p.price)}</span></p>
           </div>
           <div class="meters">${ratingRowsHtml(b)}</div>
@@ -823,7 +839,9 @@ function brandCardHtml(data, b, fontBaseUrl) {
       </div>
     </body></html>`;
   }
-  const mapSub = b.cost == null
+  const mapSub = !b.rated
+    ? 'Not rated yet, so it has no dot'
+    : b.cost == null
     ? `No list price · Desirability <b>${b.des}/10</b> · Value <b>${b.value}/5</b>`
     : b.open
       ? `From <b>$${Math.round(b.cost).toLocaleString('en-US')}+</b> · Desirability <b>${b.des}/10</b> · Value <b>${b.value}/5</b>`
@@ -835,7 +853,7 @@ function brandCardHtml(data, b, fontBaseUrl) {
           <p class="eyebrow">${esc(SITE_NAME)}</p>
           <div class="tags">${tagsHtml(b)}</div>
           <h1>${esc(b.name)}</h1>
-          <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
+          <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}${b.status && b.status.state !== 'closing' ? ' when sold new' : ''}</p>
           <p class="known">${esc(b.knownFor)}</p>
         </div>
         <div class="meters">${ratingRowsHtml(b)}</div>
@@ -904,7 +922,7 @@ run(async () => {
     // Check no stale extra share page dirs
     for (const [sub, expectedSet] of [
       ['watch', new Set(watches.map((w) => w.id))],
-      ['brand', new Set(brands.map((b) => b.slug))],
+      ['brand', brandDirs(brands)],
     ]) {
       const dir = path.join(SITE, sub);
       if (existsSync(dir)) {
@@ -977,7 +995,7 @@ run(async () => {
     for (const f of readdirSync(dir)) if (!keepSet.has(f)) rmSync(path.join(dir, f), { recursive: true, force: true });
   };
   cleanDir(path.join(SITE, 'watch'), new Set(watches.map((w) => w.id)));
-  cleanDir(path.join(SITE, 'brand'), new Set(brands.map((b) => b.slug)));
+  cleanDir(path.join(SITE, 'brand'), brandDirs(brands));
   cleanDir(path.join(OG_DIR, 'watch'), new Set(watches.map((w) => `${w.id}.webp`)));
   cleanDir(path.join(OG_DIR, 'brand'), new Set(brands.filter((b) => b.previewKind !== 'watch').map((b) => `${b.slug}.webp`)));
 

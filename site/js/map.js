@@ -25,7 +25,7 @@ export function init() {
   const cuts = tierBands.map(t => t.band[0]).filter(c => c > 0);  // where one price tier ends and the next begins
   // Cost is one figure: the middle of a closed range (on a log scale, so the geometric middle), or the
   // starting price of an open-ended one. Two brands have no list price at all.
-  const dots = IX.all.map(x => {
+  const dots = IX.all.filter(x => x.sum > 0).map(x => {   // a brand I have not rated has no place on the chart
     const open = !!x.rng && x.rng[1] === Infinity, des = x.cred + x.cool;
     const cost = !x.rng ? null : open ? x.rng[0] : Math.sqrt(x.rng[0] * x.rng[1]);
     return { x, name: x.r[0], cost, open, des, val: x.value, pick: x.picks.length > 0, skip: x.skip, worth: x.worth, steel: x.steel && x.steel.level,
@@ -287,7 +287,7 @@ export function init() {
     // Worth a look and the picks come first, then the best known; logo-first brands come last.
     // With a filter on, every brand it keeps may be named, and the faded dots are no obstacle: a name may sit over them.
     const rank = d => d === sel ? 99 : (d.worth ? 4 : 0) + (d.pick ? 3 : 0) - (d.skip ? 1 : 0) + d.x.known / 10 + d.x.sum / 1000;
-    const some = shown.size < dots.length;
+    const some = shown.size < IX.all.length;
     const want = dots.filter(d => d === sel || (on(d) && (some || d.worth || d.pick || d.x.known >= 4))).sort((a, b) => rank(b) - rank(a) || a.x.i - b.x.i);
     const band = new Map(); g.bands.forEach(b => { b.m.forEach(d => band.set(d, b)); if (g.cap) boxes.push([g.pad, b.y0, g.pad + b.capW, b.y0 + g.cap]); });   // names keep off the band's own name
     const ink = [], along = (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2), pts = []; for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); return pts; };   // points along the leaders drawn so far
@@ -364,9 +364,10 @@ export function init() {
   const sentence = d => {
     const x = d.x, p = !x.rng ? 'No list price, ' + x.r[3].toLowerCase() : 'Typical price ' + (d.open ? 'from ' + money(x.rng[0]) + ' with no top' : money(x.rng[0]) + ' to ' + money(x.rng[1]));
     return `${d.name}, ${x.r[1]}. ${p}. Value ${d.val} of 5, desirability ${d.des} of 10.` +
-      (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (x.steel ? ' Steel: ' + x.steel.line + '.' : '') + (d.skip ? ' Mostly sells a logo.' : '');
+      (x.status ? ' ' + x.status.label + '.' : '') + (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (x.steel ? ' Steel: ' + x.steel.line + '.' : '') + (d.skip ? ' Mostly sells a logo.' : '');
   };
   function tags(parent, d) {
+    if (d.x.status) H('span', 'tag gone', parent, d.x.status.label);
     if (d.worth) H('span', 'tag w', parent, 'Worth a look');
     if (d.pick) H('span', 'tag pk', parent, 'Pick');
     if (d.x.unusual) H('span', 'tag u', parent, 'Unusual');
@@ -420,6 +421,7 @@ export function init() {
   }
   function select(d, fromExternal) {
     if (d === sel) return;
+    if (!fromExternal) absent = '';
     sel = d; place(selRing, d); range(act || sel); fill();
     if (act) showTip(act);                                        // its tooltip says whether it is the chosen one
     clearTimeout(labelTimer); labels(false);
@@ -427,9 +429,10 @@ export function init() {
   }
 
   // The detail panel under the chart.
+  let absent = '';   // the brand being looked at, when it has no dot
   function fill() {
     detail.textContent = '';
-    if (!sel) { H('p', 'md-hint', detail, 'Click a dot to see the brand here, or move to it with the arrow keys and press Enter.'); return; }
+    if (!sel) { H('p', 'md-hint', detail, absent ? `I haven't rated ${absent} yet, so it has no dot.` : 'Click a dot to see the brand here, or move to it with the arrow keys and press Enter.'); return; }
     const x = sel.x, r = x.r, box = H('div', 'md', detail), t = H('span', 't', box);
     const a = (parent, href, str, out) => { if (!href) return H('span', '', parent, str); const e = H('a', '', parent, str); e.href = href; if (out) { e.target = '_blank'; e.rel = 'noopener'; } return e; };
     if (r[8]) t.insertAdjacentHTML('beforeend', `<img ${IX.photoAttrs(r[8], 'spot')} alt="" decoding="async" width="176" height="176">`);
@@ -438,7 +441,7 @@ export function init() {
     H('p', 'md-from', main, r[1]); H('p', 'md-known', main, r[2]);
     box.insertAdjacentHTML('beforeend', IX.meters(x));            // the same four rating bars as the list
     const dl = H('dl', 'md-facts', box), fact = name => { const row = H('div', '', dl); H('dt', '', row, name); return H('dd', '', row); };
-    fact('Typical new').textContent = r[3] + (x.lines ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
+    fact(x.gone ? 'Price when sold new' : 'Typical new').textContent = r[3] + (x.lines && !x.gone ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
     a(fact('Standout watch'), r[7], r[4], true);
     if (x.steel) fact('Steel').textContent = x.steel.line;
     if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'My picks' : 'My pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, `${SITE_BASE}${pathOf('picks')}?pick=${encodeURIComponent(p.key)}`, p.model); H('span', '', li, ', ' + p.price); }); }
@@ -448,10 +451,11 @@ export function init() {
     copyB.setAttribute('aria-label', sm.name);
     copyB.title = sm.name;
     box.insertAdjacentHTML('beforeend', IX.scores(x));            // the same three combined scores as the list
+    if (x.status && x.status.note) { const y = H('p', 'md-why', box); H('b', '', y, x.status.label); y.append(x.status.note); }
     if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'My take'); y.append(x.why); }   // the same reason as on its row in the list
     if (IX.modelsHtml) box.insertAdjacentHTML('beforeend', IX.modelsHtml(x));   // the same main models as on its row
     go.addEventListener('click', () => IX.reveal(x));
-    copyB.addEventListener('click', () => shareLink(copyB, { title: r[0], text: `${r[2]} (${r[1]} · ${r[3]}).`, url: shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/' }));
+    copyB.addEventListener('click', () => shareLink(copyB, { title: r[0], text: `${r[2]} (${[r[1], r[3], x.status && x.status.label].filter(Boolean).join(' · ')}).`, url: shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/' }));
     clr.addEventListener('click', () => { select(null); plot.focus(); });
   }
 
@@ -559,7 +563,7 @@ export function init() {
     mapCopy.title = mm.name;
     mapCopy.addEventListener('click', () => shareLink(mapCopy, {
       title: 'Brand map: cost vs. desirability',
-      text: `${IX.all.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`,
+      text: `${dots.length} watch brands plotted by typical new price against enthusiast desirability, colored by value for money.`,
       url: shareBase() + 'map/',
     }));
   }
@@ -567,7 +571,9 @@ export function init() {
   document.addEventListener('wbm-brand-select', e => {
     const x = e.detail;
     const d = x ? dots.find(q => q.x === x) : null;
-    select(d || null, true);
+    absent = x && !d ? x.r[0] : '';
+    if (d || sel) select(d || null, true);
+    else fill();
   });
   // The map's place on the page stays hidden until here: if anything above failed, or the first drawing does, the page
   // shows no empty frame and the list carries on without the map.
