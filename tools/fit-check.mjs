@@ -207,7 +207,7 @@ await lib.run(async () => {
           await resize(s); await look('hq', s, ROOT, { first: '.hq-zoom button,.hq-find input' });
           if (!some) continue;
           await row('.hq-lands button'); await look('hq country', s, ROOT);
-          await row('.hq-b'); await look('hq card', s, CARD, { panel: CARD }); await press(`document.querySelector('.hq-x')`);
+          await row('.hq-b'); await look('hq card', s, CARD, { panel: CARD }); await press(`document.querySelector('.hq-card .hq-x')`);
           await ev(`(() => { const i = document.getElementById('hqQ'); i.focus(); i.value = 'ge'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle(); await look('hq search', s, FOUND, { panel: FOUND });
           await ev(`(() => { const i = document.getElementById('hqQ'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.blur(); [...document.querySelectorAll('.hq-acts button')].at(-1)?.click(); })()`); await lib.sleep(900);
         }
