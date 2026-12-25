@@ -14,17 +14,31 @@ export default (size) => {
   const open = (x, steps) => square(x, x, D.rimX * RIM_R + (x - D.rimX), steps);
   const mesh = (name, geometry, material, shadow = true) => { const m = new THREE.Mesh(geometry, material); m.name = name; m.castShadow = shadow; m.receiveShadow = shadow; return m; };
 
-  /** The steel H, solid from its underside up, with the opening down to the dial's level. */
+  /** The strap and the bracelet are wider than the gap between the feet, so they pass behind them: below D.footZ each foot keeps only the leg
+   *  outside the strap [E]. low(grow): the outline down there; pockets: the four undersides of the feet that look down on the strap. */
+  function pocketed(line) {
+    const px = Math.max(D.strapW, own('bracelet', 'LINKS', {}).width || 0, own('case', 'BEHIND', 0)) / 2 + 0.2, full = line(0);
+    const cut = (p, grow = 0) => (Math.abs(p[1]) > D.barY + grow + 1e-6 && Math.abs(p[0]) < px - grow ? [Math.sign(p[0]) * (px - grow), p[1]] : p), moved = full.map((p) => cut(p));
+    const keep = moved.map((p, i) => { const q = moved[(i + moved.length - 1) % moved.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
+    const low = (grow) => line(grow).map((p) => cut(p, grow)).filter((_, i) => keep[i]);
+    const pockets = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => {
+      const own_ = full.filter((p) => p[0] * sx > 1e-6 && p[1] * sy > D.barY + 1e-6 && Math.abs(p[0]) < px).map((p) => [p[0] * sx, p[1] * sy]).sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+      const ring = [[px, own_[0][1]], ...own_, [Math.min(px, own_[own_.length - 1][0]), D.barY], [px, D.barY]], out = ring.filter((p, i) => { const q = ring[(i + ring.length - 1) % ring.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
+      const turned = out.map((p) => [p[0] * sx, p[1] * sy]), area = turned.reduce((s, p, i) => { const q = turned[(i + 1) % turned.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+      return area > 0 ? turned : turned.reverse();
+    });
+    return { low, pockets };
+  }
+
+  /** The steel H, from its underside up, with the opening down to the dial's level. */
   async function buildCase({ trim, model, M }) {
     const group = new THREE.Group(), T = trim(model); group.name = 'case';
-    const line = (grow) => size.outline(10, grow);
-    const rows = [
-      ...quarter.map((a) => ({ line: line(-UNDER * (1 - Math.sin(a))), z: UNDER * (1 - Math.cos(a)) })),
-      ...quarter.map((a) => ({ line: line(-EDGE * (1 - Math.cos(a))), z: D.topZ - EDGE * (1 - Math.sin(a)) })),
-    ];
-    if (new Set(rows.map((r) => r.line.length)).size !== 1) throw new Error('the outline changes its points as it is moved in');
+    const line = (grow) => size.outline(10, grow), { low, pockets } = pocketed(line);
+    const lower = [...quarter.map((a) => ({ line: low(-UNDER * (1 - Math.sin(a))), z: UNDER * (1 - Math.cos(a)) })), { line: low(0), z: D.footZ }];
+    const upper = [{ line: line(0), z: D.footZ }, ...quarter.map((a) => ({ line: line(-EDGE * (1 - Math.cos(a))), z: D.topZ - EDGE * (1 - Math.sin(a)) }))];
+    if ([lower, upper].some((rows) => new Set(rows.map((r) => r.line.length)).size !== 1)) throw new Error('the outline changes its points as it is moved in');
     const mouth = open(D.rimX + RIM / 2), seat = open(D.rimX), lip = open(D.openX);
-    group.add(mesh('case body', merge([wall(rows), face(line(-UNDER), 0, { down: true })]), T.polished));
+    group.add(mesh('case body', merge([wall(lower), wall(upper), face(low(-UNDER), 0, { down: true }), ...pockets.map((p) => face(p, D.footZ, { down: true }))]), T.polished));
     group.add(mesh('case front', face(line(-EDGE), D.topZ, { holes: [mouth] }), T.front));
     group.add(mesh('case rim', merge([wall([{ line: seat, z: D.topZ - 0.12 }, { line: mouth, z: D.topZ }], { inward: true }), wall([{ line: seat, z: D.glassUnder - 0.04 }, { line: seat, z: D.topZ - 0.12 }], { inward: true })]), T.polished));
     group.add(mesh('case ledge', face(seat, D.glassUnder - 0.04, { holes: [lip] }), T.polished));

@@ -93,7 +93,7 @@ export default (size) => {
 
   /** Two blades that meet in the middle under the lowest links. Plain, because no picture of the clasp was found [E]. */
   async function buildClasp({ trim, model }) {
-    const S = solved(), { o } = S, group = new THREE.Group(), z = S.L.pins[o.segments][1]; group.name = 'buckle';
+    const S = solved(), { o } = S, group = new THREE.Group(), z = S.L.pins[o.segments][1]; group.name = 'clasp';
     const long = o.flat * o.pitch - 0.3, blade = (s) => put(pad(0, o.width * 0.32, long / 2 - 0.05, 0.6, -o.under, -o.under + o.blade, { round: 0.12, foot: 0.12 }), { P: [s * long / 2, z], T: [-1, 0], N: [0, -1] });
     group.add(mesh('clasp blades', merge([blade(1), blade(-1)]), trim(model).inner));
     return { group };
