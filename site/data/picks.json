@@ -4463,6 +4463,101 @@
    "watch3d": "alpine-eagle-41"
   },
   {
+   "key": "cartier-santos-large",
+   "img": "cartier-santos-large",
+   "brand": "Cartier",
+   "brandKey": "Cartier",
+   "origin": "France/Switzerland",
+   "model": "Santos de Cartier large, steel (WSSA0018)",
+   "price": "$9,200",
+   "priceNote": " on steel bracelet, with a second strap in calfskin",
+   "chips": [
+    "Automatic",
+    "39.8mm square",
+    "Tool-free strap swap"
+   ],
+   "why": "It's square and covered in screws, yet nothing about it feels hard. The case curves with your wrist and the bracelet carries on the line, so it wears lower than its size suggests. The blue stone in the crown is a nice bit of jewelry on a sports watch.",
+   "reserveH": 42,
+   "buy": [
+    {
+     "name": "Cartier website",
+     "note": "$9,200 list price (December 2026)",
+     "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "cartier.com",
+    "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html"
+   },
+   "tags": [
+    "light",
+    "fold"
+   ],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Cartier 1847 MC",
+    "movementNote": "Automatic, about 42-hour power reserve",
+    "case": "39.8mm steel, 9.4mm thick, 47.5mm lug-to-lug",
+    "water": "100m",
+    "crystal": "Sapphire, solid case back",
+    "band": "Steel with screwed links, 21mm tapering to 16mm",
+    "adjust": "No fine steps: links come off by hand with a push button (SmartLink)",
+    "strap": "Folding clasp in steel: tan calfskin, included"
+   },
+   "watch3d": "cartier-santos",
+   "watch3dRef": "WSSA0018"
+  },
+  {
+   "key": "cartier-santos-dumont-large",
+   "img": "cartier-santos-dumont-large",
+   "brand": "Cartier",
+   "brandKey": "Cartier",
+   "origin": "France/Switzerland",
+   "model": "Santos-Dumont large, steel (WSSA0085)",
+   "price": "$5,250",
+   "priceNote": " on blue alligator strap",
+   "chips": [
+    "Dress watch",
+    "31.4mm wide",
+    "Quartz"
+   ],
+   "why": "This is the Santos dressed for dinner. It's thin and flat with two blue hands, a beaded crown and no date to break up the dial. It slips under a cuff and you forget it's there.",
+   "buy": [
+    {
+     "name": "Cartier website",
+     "note": "$5,250 list price (December 2026)",
+     "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0085.html"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "cartier.com",
+    "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0085.html"
+   },
+   "tags": [
+    "light"
+   ],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Cartier quartz",
+    "movementNote": "Quartz, hours and minutes only",
+    "battery": "About 6 years",
+    "case": "31.4mm steel, 7.3mm thick, 43.5mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Sapphire, solid case back",
+    "band": "Blue alligator",
+    "adjust": "No: ordinary strap, sized by its holes",
+    "strap": "Pin buckle: blue alligator"
+   },
+   "watch3d": "cartier-santos-dumont",
+   "watch3dRef": "WSSA0085"
+  },
+  {
    "key": "universal-geneve-polerouter-date",
    "img": "universal-geneve-polerouter-date",
    "brand": "Universal Genève",
@@ -4850,7 +4945,7 @@
   "baume-mercier": "The movement is what your $4,300 is paying for. It was built for the brand, runs five days and resists magnets, and the warranty stretches to eight years when you register the watch.",
   "farer": "There's very little risk in buying one. Farer gives you 30 days to send it back and guarantees the movement for five years, and that movement is a top-grade Swiss one with about 68 hours of reserve.",
   "halios": "The best value here, if you can catch one. A one-person maker is giving you titanium, double-domed sapphire, 200m of water resistance and a 65-hour Swiss movement. Batches come and go fast, and every color was sold out at last check, so only go for it when one is open.",
-  "trafford-crossroads-s-40-fern": "It's the only square watch in the list, and you'll be winding its Swiss Sellita movement every day or two. Fern was a first-season color and has sold out. The permanent Core version in blue or red is the same watch, on pre-order.",
+  "trafford-crossroads-s-40-fern": "You'll be winding its Swiss Sellita movement every day or two. Fern was a first-season color and has sold out. The permanent Core version in blue or red is the same watch, on pre-order.",
   "mido-ocean-star-39-champagne": "At 10.5mm thick, it's the slimmest real dive watch here, and it still has a screw-down crown, 200m of water resistance and a 72-hour reserve. The bezel insert is aluminum, and the diver's extension is the only adjustment in the clasp.",
   "hamilton-khaki-field-expedition-white": "Hamilton supplied field watches to the US military, and this one sticks to that easy-to-read style. For about $1,200 you get a tough everyday watch with a Swiss movement that goes 80 hours on a full wind.",
   "certina": "Spec for spec, no other dive watch here gives you as much for the money. It's rated to 300m and certified to the ISO dive-watch standard. The 80-hour movement is one of the longest-running at this price, and its hairspring shrugs off magnets.",
@@ -4932,6 +5027,8 @@
   "audemars-piguet-royal-oak-jumbo-gold": "This is the same watch as the steel Jumbo in shape, movement and bracelet, for $56,300 more at list. You're paying for the gold and that smoked dial. If you love the design but want to wear it without thinking about it, the steel one is the easier call.",
   "vacheron-constantin-overseas-4520v": "Of the big integrated-bracelet watches here, this is the one that gives you the most for daily use. It's rated to 150m against the Royal Oak's 50m and lists for $10,900 less than the steel Jumbo. It's thicker and wider, and asking prices above list mean a boutique is where the value is.",
   "chopard-alpine-eagle-41": "Here's the integrated sports watch for someone who doesn't want the obvious one. It lists for less than half the Royal Oak Jumbo, adds a COSC certificate and 100m of water resistance, and grey asking prices run well under retail. That discount cuts both ways if you sell.",
+  "cartier-santos-large": "Buy it for the bracelet as much as the looks. You can take links out and swap to the calf strap without a tool. On paper a Rolex or an Omega for the same money keeps better time and runs longer. The 35.1mm medium costs $800 less and drops the date.",
+  "cartier-santos-dumont-large": "It's the cheapest way into a Santos, and quartz suits a watch you'll wear now and then because it's always right when you pick it up. If you'd rather wind it, the hand-wound version with black lacquer is $8,550. Keep it away from water, since 30m only covers splashes.",
   "universal-geneve-polerouter-date": "You buy this for the dial and the small rotor, which leaves most of the movement in view. It costs more than the Alpine Eagle and I couldn't find market prices, so I can't tell you what it'd fetch later. The steel bracelet comes only with this blue dial. The black one is on alligator.",
   "jlc-master-control-chronograph-calendar": "You get a column-wheel chronograph, day, date, month and moon phase in one 40mm case. It's under a quarter of the Patek 5172G, though you give up hand-winding and get a busier dial. Used asks sit thousands below list, so look there first.",
   "jlc-master-control-chronometre-date": "I'd pick this over bigger integrated watches if your wrist is small or you wear long sleeves. It lists for $2,800 less than the Alpine Eagle and runs ten hours longer. There's no lume at all and only 50m of water resistance, so it's a smart daily watch rather than a tough one.",
@@ -4940,6 +5037,12 @@
   "bulgari-serpenti-tubogas-steel-black": "I'd pick this one for the bracelet. Bulgari winds two long strips of steel into one flexible coil, with no links to take out, so try both lengths on before you buy. It tells hours and minutes and nothing else, and at 30m it isn't one for the pool."
  },
  "how": {
+  "cartier-santos-large": [
+   [
+    "date",
+    "The date sits at 6 o'clock."
+   ]
+  ],
   "jack-mason-frontier-gmt-alpine": [
    [
     "gmt",
