@@ -78,7 +78,7 @@ export function makeFinish(M) {
   // [R] satin titanium (168, 164, 163) lit, (125, 120, 120) shaded; DLC (69, 65, 62); blue PVD (44, 60, 77); rose gold (243, 196, 155)
   F.metals = {
     titanium: { satin: ti.satin, satinAO: ti.satinAO, polished: tint(M.polished, 0xd3cfcb), polishedAO: tint(M.polishedAO, 0xd3cfcb), blast: ti.blasted },
-    dlc: coated(0x3a3633, 0x55504d),
+    dlc: coated(0x4b4a4a, 0x626161),
     blue: coated(0x263f5c, 0x34547a),
     gold: coated(0xd99c6b, 0xe8b183),
     graphene: composite(tile(512, 6, mottle, M), 0x3c3c3d, 0.62),
@@ -97,7 +97,7 @@ export function makeFinish(M) {
   const steel = tint(M.polished, 0xd9d7d4);
   F.bezels = {
     titanium: { top: ti.satin, wall: F.metals.titanium.polished, bevel: F.metals.titanium.polished, ring: steel },
-    black: ceramic(0x3a3a3b, 0x141415, steel),
+    black: ceramic(0x4a4a4b, 0x141415, steel),
     white: ceramic(0xf2f2f2, 0xf0f0f0, steel),
     navy: ceramic(0x1f4a80, 0x163a6b, steel),
   };

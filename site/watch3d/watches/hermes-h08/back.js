@@ -61,7 +61,7 @@ export function buildBack({ M, F, look }) {
   add(merge(dark), F.shadow, 'back screw seats');
   const words = WORDS[look.mark || ''].flatMap(([text, x, y, turn, width]) => line(text, CAP, { x, y, turn, width }));
   let ink = null;
-  if (words.length) { ink = S.satin.clone(); ink.map = null; ink.normalMap = null; ink.color.multiplyScalar(look.plate === 'dlc' ? 1.9 : 0.3); add(groove(words, PEN, high + 0.006), ink, 'back engraving').castShadow = false; }
+  if (words.length) { ink = new THREE.MeshStandardMaterial(look.plate === 'dlc' ? { color: 0x8d8a87, metalness: 0.5, roughness: 0.6 } : { color: 0x2c2a29, metalness: 0.35, roughness: 0.7 }); add(groove(words, PEN, high + 0.006, 0.35), ink, 'back engraving').castShadow = false; }
   // The sapphire: its outer and inner face.
   const glass = (r, z, m, name, order) => { const g = new THREE.CircleGeometry(r, 96); g.translate(0, 0, z); const o = new THREE.Mesh(g, m); o.name = name; o.renderOrder = order; seen.add(o); };
   const quiet = M.crystal.clone(); quiet.specularIntensity = 0.1; glass(LIP[1] + 0.02, high - 0.07, quiet, 'crystal back', 21);
