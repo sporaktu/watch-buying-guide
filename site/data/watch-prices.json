@@ -762,6 +762,13 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"low": 7995, "high": 7995, "basis": "asking", "count": 1, "source": "Bob's Watches", "url": "https://www.bobswatches.com/grand-seiko/evolution-9-1.html", "date": "2026-12-22"}}
   ]
  },
+ "gs-ushio": {
+  "versions": {
+   "SLGB023": {"amount": 12400, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgb023g", "date": "2026-12-24"},
+   "SLGB025": {"amount": 12400, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgb025g", "date": "2026-12-24"}
+  },
+  "market": [{"for": "blue", "match": {"dial": "blue"}, "grey": {"low": 12295, "high": 12295, "basis": "asking", "count": 1, "source": "Bezel", "url": "https://shop.getbezel.com/watches/grand-seiko/evolution-9-spring-drive-u.f.a.-ushio-300-diver-40.8-titanium-blue-bracelet/ref-slgb023g/id-49837", "date": "2026-12-24"}, "used": {"low": 12145, "high": 12145, "basis": "asking", "count": 1, "source": "Bezel", "url": "https://shop.getbezel.com/watches/grand-seiko/evolution-9-spring-drive-u.f.a.-ushio-300-diver-40.8-titanium-blue-bracelet/ref-slgb023g/id-49837", "date": "2026-12-24"}}, {"for": "green", "match": {"dial": "green"}, "grey": {"state": "thin", "date": "2026-12-24"}, "used": {"state": "thin", "date": "2026-12-24"}}]
+ },
  "gshock-gm2110d-navy": {
   "amount": 330, "by": "press", "source": "G-Central", "url": "https://www.g-central.com/specs/g-shock-gm-2110/", "date": "2026-12-22",
   "market": [
