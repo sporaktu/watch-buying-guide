@@ -229,7 +229,7 @@ async function checkFamilies(bad) {
       if (!ids.has(s.watch)) { bad(`${at}: ${s.watch} isn't in WBMWatches`); continue; }
       if (seen.has(s.watch)) bad(`${at}: ${s.watch} is already a size`);
       seen.add(s.watch);
-      const mm = (SIZES[s.watch] || {}).diameter;
+      const size = SIZES[s.watch] || {}, mm = size.called ?? size.diameter;   // called: the size the maker sells it as, where that isn't the width
       if (s.name !== `${mm} mm`) bad(`${at}: ${s.watch} is called "${s.name}", and sizes.js says ${mm} mm`);
       given[s.watch] = (await kit(`watches/${s.watch}/index.js`)).about.options;
     }
