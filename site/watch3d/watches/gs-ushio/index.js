@@ -39,6 +39,16 @@ export const about = {
   hint: 'Drag to rotate. Click the bezel\'s notched edge to turn it one minute, or drag it around. It only turns counterclockwise.',
   caption: 'After the Grand Seiko Evolution 9 Spring Drive U.F.A. Ushio 300 Diver.',
   options: { axes: AXES, models: MODELS },
+  // The kit's directions, moved so that the whole watch, its bracelet and clasp included, is in every view (worked out from
+  // the parts' own corners). The side view stands level with the case.
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 172, target: [-2.8, 6.4, -10.9] },
+    front: { dir: [0, 0, 1], dist: 166, target: [1.6, 0, 2] },
+    side: { dir: [1, 0.06, 0.03], dist: 182, target: [0.2, 0, -24.7] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 175, target: [-7.7, -1.9, -14.1] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 170, target: [2.7, 0, -29.7] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 165, target: [0.9, -6.4, -21.3] },
+  },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
