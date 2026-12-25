@@ -4,8 +4,8 @@ import { rng } from '../../kit/geo.js';
 
 export const LEATHERS = {
   etoupe: { hide: 0x928279, grain: 'smooth', depth: 0.35, rough: 0.52, thread: 0xe9e3d8, edge: 0x5b4c42 },
-  gold: { hide: 0xba683a, grain: 'pressed', depth: 1.4, rough: 0.5, thread: 0xefe6d6, edge: 0x7c3f1d },
-  black: { hide: 0x262426, grain: 'pressed', depth: 1.4, rough: 0.5, thread: 0x1b1a1c, edge: 0x131213 },
+  gold: { hide: 0xba683a, grain: 'pressed', depth: 0.62, rough: 0.5, thread: 0xefe6d6, edge: 0x7c3f1d },
+  black: { hide: 0x262426, grain: 'pressed', depth: 0.62, rough: 0.5, thread: 0x1b1a1c, edge: 0x131213 },
   natural: { hide: 0xb87443, grain: 'smooth', depth: 0.22, rough: 0.42, thread: 0xefe6d6, edge: 0x6a381a },
 };
 export const LINING = 0xb79a7c;                  // [E] no picture shows the inside
@@ -34,7 +34,7 @@ function cushions(r, along, across, lean, wave) {
       const d = Math.hypot(h * c0 - g * s0, 0.6 * (h * s0 + g * c0));                      // across the row, and along it
       if (d < a) { b = a; a = d; top = c[2]; } else if (d < b) b = d;
     }
-    const e = Math.min(1, (b - a) / 0.75); out[y * PX + x] = top * (1 - (1 - e) ** 2);
+    const e = Math.min(1, (b - a) / 0.95); out[y * PX + x] = top * Math.sin((e * Math.PI) / 2) ** 0.8;
   }
   return out;
 }
