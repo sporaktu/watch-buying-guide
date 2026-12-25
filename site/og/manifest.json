@@ -375,6 +375,22 @@
   "hermes-h08": {
    "input": "f1ea22288d51d05a",
    "sha": "dcec40a10504e14d"
+  },
+  "cape-cod-31": {
+   "input": "2e942dd99d2e47e7",
+   "sha": "fd958f9a4c80c5b6"
+  },
+  "cape-cod-37": {
+   "input": "fecf21910f803711",
+   "sha": "cfcdbe03390f6445"
+  },
+  "cape-cod-41": {
+   "input": "7ad12604de23680a",
+   "sha": "85b8e4e876ca36da"
+  },
+  "cape-cod-27": {
+   "input": "309a5ac2b79ce60b",
+   "sha": "ca4edb9211f84600"
   }
  },
  "brands": {
