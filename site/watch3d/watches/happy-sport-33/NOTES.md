@@ -25,6 +25,8 @@ measured on Chopard's own front, back, side and clasp pictures of each reference
   278640-3002. Chopard's text for -3009 does not say so; its picture shows a diamond-set bezel.
 - Left out because they are another watch: 278640-3001, -3003, -4001 and -4002, "Happy Sport The First", quartz, 9.68 mm thick, seven stones, another
   dial and another bracelet.
+- The outer links are mirror-polished, like the center ones, not brushed: Chopard's front picture at full size shows no grain on them and the same hard
+  black reflections.
 - 275378-5011's crown: Chopard writes "ruby cabochon", its picture shows a cut stone. Cut here.
 - 275378-5001's crown: Chopard writes aquamarine, its picture shows a deep blue stone, the same as the sapphires. Blue here.
 - Chopard counts 149 parts in the movement, Monochrome 159. aBlogtoWatch gives 12.65 mm of thickness, Chopard 10.84. Chopard's stand.
@@ -86,9 +88,14 @@ None. Nothing on the watch glows, so the night view shows only its outline.
   to the other. Gravity is a ninth of the real one, or they would be gone before the eye followed.
 - **The stones' light** is traced: for each point the line of sight is bent into the stone, followed from facet to facet up to seven times, and
   reads the room where it comes out, red and blue a little apart.
-- **The metal's light** is three rooms drawn for this watch (`room.js`): one for the case and its flat faces, one for the bezel with a tall dark card at
-  3 and at 9, one for the links with cards for their turned-down ends. In the display case 70% of the same rooms stay under the lamps, or
-  the broad polished faces would go black there. On the wrist the wrist's own room is mirrored and nothing else.
+- **The metal's light.** The steel is the kit's own polished and satin steel. Its settings are a color a touch whiter and one of three rooms drawn
+  for this watch (`room.js`) to mirror: one for the case and its flat faces, one for the bezel, black from 2 to 5 and from 7 to 10 o'clock, and one for the
+  links, in which each link runs from gray to white and ends in a dark line. Two shared helpers do the rest (`families/datejust/`): `calm()` takes half
+  of the studio's hard lamps off, and `keepLight()` leaves a dim copy of the room under the lamps in the display case, so no broad face goes black there.
+  Gold, the hands and the numerals, and polished metal that stands over the dial have a shader of this watch's own (`light()` in `finish.js`, `dial-light.js`),
+  because the kit has no metal that mirrors a dial. On the wrist all of it mirrors the wrist's own room and nothing else.
+- **The steel hands and numerals** have a slanting edge 0.05 mm wide that is drawn dark, darkest towards 6. On a silver dial that line is what sets them
+  apart in Chopard's pictures. The gold ones need none and have none.
 - **The wall round the dial and the settings** mirror a picture of the dial taken from above, not the dial itself.
 - **The dial, numerals and hands** send the color of Chopard's picture times how much light falls there (`dial-light.js`), so a lamp cannot wash them out.
 - **The movement's finishes** are worked out per pixel, with no painted picture, and lit mostly by lamps that go with the reader's eye, because
@@ -101,8 +108,16 @@ None. Nothing on the watch glows, so the night view shows only its outline.
 
 ## Light
 
-`about.light` is unchanged. The bezel in the front view beside Chopard's front picture, 0 to 255, halfway across it, from 12 round by 3 in steps of 45 degrees:
-ours 244, 163, 32, 201, 241, 163, 32, 201; Chopard 236, 178, 44, 162, 253, 163, 32, 206.
+`about.light` is unchanged. Our front view in the studio light beside Chopard's front picture, 0 to 255:
+
+| Place | Ours | Chopard |
+|---|---|---|
+| Bezel, halfway across, from 12 round by 3 in steps of 45 degrees | 224, 175, 22, 142, 246, 142, 21, 175 | 236, 178, 44, 162, 253, 163, 32, 206 |
+| Outer links, darkest twentieth, middle, lightest twentieth | 96, 178, 243 | 69, 184, 250 |
+| Center links, the same | 82, 180, 241 | 55, 183, 246 |
+| Lugs | 227 to 235 | 218 to 252 |
+| Numerals | 199 to 227 | 188 to 228 |
+| Dial | 228 | 208 to 230 |
 
 The Back view stands a little further off than the stage's own and looks at the middle of the loop (`about.views`): the stage's cut off the clasp and the
 buckle of a loop this small. The other five views are the stage's.
@@ -128,7 +143,9 @@ No picture shows these, so they are judged by eye (`[E]` in the code):
 - The white mother-of-pearl is a little flatter than the maker's. The turquoise matches in color and character, not cloud for cloud.
 - The upper half of a strap is lighter and the lower half darker than in Chopard's pictures, because the page's light comes from above; the mean agrees.
 - The movement's grain has about two thirds of the contrast of Chopard's. When the rotor has swung far round, the plate it uncovers is plain.
-- Lugs and end links are 20 to 50 levels darker than Chopard's in the display case, which is a dark room.
+- In the display case, which is a dark room, the lugs are 47 to 64 levels darker than in Chopard's picture and the end links up to 59.
+- The dark line across each link is about half as wide as Chopard's and less black, and on the links next to the case it falls inside the link where
+  Chopard's lies at its end.
 
 ## Not done
 
@@ -137,7 +154,7 @@ No picture shows these, so they are judged by eye (`[E]` in the code):
 
 ## Measures
 
-3,461 lines in 29 files. On its bracelet 588,263 triangles and 136 draw calls, on a strap 436,964 to 444,528 and 106 or 107. The movement has 52,876 triangles in 19 draw
+3,496 lines in 29 files. On its bracelet 589,453 triangles (588,263 on the two-tone one) and 136 draw calls, on a strap 436,964 to 444,528 and 106 or 107. The movement has 52,876 triangles in 19 draw
 calls. The first picture shows after 1.6 to 1.9 s. The longest paint is the turquoise dial at 0.40 s; the straps take 0.18 to 0.27 s and the guilloché 0.16 s.
 
 ## Checks run on the finished watch

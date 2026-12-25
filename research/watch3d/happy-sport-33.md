@@ -69,6 +69,10 @@ shows a full diamond bezel), -6003, -6004; 275378-0001, -0002, -1003, -5003, -50
 - Bracelet [R]: 15.7 wide with no taper; rows 4.2, 7.1, 4.2; ten links a half and one split at the seam; pitch 6.95; a link's side is a capsule
   6.65 by 3.3; outer ends lean 6 degrees, the inner corner toward the clasp; the four links nearest the clasp on each side carry a screw.
 - Bezel, light [R]: its polished dome is brightest at 12 and 6 and has a tall dark reflection at 3 and at 9, on every steel version.
+- Polished steel, light [R], 278608-3002_01, 0 to 255: each link rises from about 135 at its 12 o'clock end to about 245 and ends in a crisp black line (2 to
+  15), in both halves of the band; the outer links have no grain and are polished like the center ones. Bezel 22 to 44 at 3 and 9, black at its outer edge. A
+  thin dark line (13 to 37) runs down the outside of every lug. Hands: a run across each from 228 to 199 (hour) and 217 to 181 (minute) inside a dark
+  outline of about 0.05 mm. Numerals 188 to 228 with a dark line thickest towards 6, on a dial of 208 to 230.
 - Buckle [R], 278608-3001_05 and _06; strap 16 mm at the lugs. The buckle picture's length and width scales disagree by a fifth, so its size is [E].
 - Strap [M], stamped in the lining: 16/14 mm wide, 70 and 105 mm long. Six holes [R] on 278608-6013_06.
 - Six strap skins [R]: blue-black glossy alligator (278608-3001, 275378-5001), gray-green (-3010) and red (275378-5011) glossy, slate blue semi-matte
