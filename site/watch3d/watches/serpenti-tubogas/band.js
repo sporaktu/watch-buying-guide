@@ -6,8 +6,8 @@ import { makeBand } from '../../kit/coil.js';
 
 export const RIB = {
   pitch: 2.55,               // from rib to rib on the tube's middle line: 65 ribs a turn  [R]
-  step: 0.4,                 // how far each rib stands over the ledge behind it  [R]
-  flat: 0.76,                // the share of the pitch its flat face takes  [R]
+  step: 0.36,                 // how far each rib stands over the ledge behind it  [R]
+  flat: 0.84,                // the share of the pitch its flat face takes  [R]
   cap: 2.6,                  // the plain steel ring where the strips begin  [R]
   tail: 8,                   // the rounded end  [R]
   round: 0.95,               // the tube's long edges

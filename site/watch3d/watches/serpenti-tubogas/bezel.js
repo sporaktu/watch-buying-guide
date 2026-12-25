@@ -42,8 +42,9 @@ function buildCrystal({ M }) {
     const f = TAU * j / 160, p = dropAt(D.OPENING, f, inset), t = Math.sin(i / 25 * Math.PI / 2);
     out[0] = D.C[0] + (p[0] - D.C[0]) * t; out[1] = D.C[1] + (p[1] - D.C[1]) * t; out[2] = crystalZ(out[0], out[1]) - drop;
   }, null, { closedJ: true, flip: true });
-  const top = new THREE.Mesh(dome(0.02, 0), M.crystal), low = new THREE.Mesh(dome(0.1, D.crystal.thick), M.crystalInner);
+  const clear = (m, strength) => { const c = m.clone(); c.specularIntensity = strength; return c; }, glass = [clear(M.crystal, 0.085), clear(M.crystalInner, 0.03)];
+  const top = new THREE.Mesh(dome(0.02, 0), glass[0]), low = new THREE.Mesh(dome(0.1, D.crystal.thick), glass[1]);
   top.name = 'crystal'; low.name = 'crystal inner'; top.renderOrder = 6; low.renderOrder = 5; group.add(low, top);
-  return { group };
+  return { group, dispose() { for (const m of glass) m.dispose(); } };
 }
 export default { buildBezel, buildCrystal };

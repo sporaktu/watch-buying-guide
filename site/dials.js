@@ -95,7 +95,7 @@
     const R = 198 - inset;
     if (sh === 'oct') { const pts = []; for (let i = 0; i < 8; i++) pts.push(f1(R * Math.sin(rad(22.5 + i * 45))), f1(-R * Math.cos(rad(22.5 + i * 45)))); return { k: 'poly', pts }; }
     if (sh === 'drop') {   // a snake's head: narrow at 12, blunt at 6; its middle a little above the hands
-      const pts = [], a = [15.158, -1.121, 2.393, .614, .012, .41, -.036, .017, .05], s = R / 19.08;
+      const pts = [], a = [15.187, -.984, 2.538, .691, -.101, .253, -.038], s = R / 19.08;
       for (let i = 0; i < 90; i++) { const f = rad(i * 4), r = a.reduce((t, q, k) => t + q * Math.cos(k * f), 0); pts.push(f1(s * r * Math.sin(f)), f1(-s * (1.5 + r * Math.cos(f)))); }
       return { k: 'poly', pts };
     }

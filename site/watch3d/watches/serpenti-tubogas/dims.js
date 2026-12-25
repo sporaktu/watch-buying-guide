@@ -5,10 +5,11 @@ import { through } from '../../kit/through.js';
 
 const { cos, sin, hypot, abs, max, min, PI } = Math;
 
-// The drop shapes as r(f) round C, f from 12 o'clock: a sum of cosines, so both sides are alike.  [R] the two-tone's front picture
+// The drop shapes as r(f) round C, f from 12 o'clock: a sum of cosines, so both sides are alike, chosen so that
+// the curve bends evenly (an uneven one shows at once in the polished bezel).  [R] the two-tone's front picture
 const C = [0, 1.5];
-const RIM = [15.158, -1.121, 2.393, 0.614, 0.012, 0.41, -0.036, 0.017, 0.05];         // the bezel's outer edge, 35.2 x 25.9
-const OPENING = [11.924, -0.771, 2.471, 0.601, 0.176, 0.365, 0.013, 0.091, 0.01];    // its inner edge, on the crystal
+const RIM = [15.187, -0.984, 2.538, 0.691, -0.101, 0.253, -0.038, -0.003, 0.007, -0.007];      // the bezel's outer edge, 35.2 x 26.1
+const OPENING = [12.025, -0.659, 2.522, 0.598, 0.076, 0.33, -0.046, 0.043, 0.012, -0.015, 0.009, -0.006];      // its inner edge, on the crystal
 const radius = (list, f) => list.reduce((s, a, k) => s + a * cos(k * f), 0);
 
 export const D = {

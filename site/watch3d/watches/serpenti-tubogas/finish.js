@@ -12,23 +12,26 @@ export const YELLOW = 0xf0ca8c;
 // of Bulgari's own pictures show it (101817 and 103003, front; the brightness of the rib flats against the way they mirror).
 // d: the direction mirrored, in the watch's axes (+Z out of the dial, +Y to 12). The room stands still as the watch turns.
 const ROOM = `float a = degrees( atan( d.y, abs( d.z ) + 1e-4 ) ), side = abs( d.x );
-float v = a > - 27.0 ? mix( 0.24, mix( 0.56, 0.95, smoothstep( - 8.0, 20.0, a ) ), smoothstep( - 30.0, - 11.0, a ) ) : mix( 0.24, 0.88, smoothstep( - 28.0, - 50.0, a ) );
-v = mix( v, 0.8, smoothstep( 0.45, 0.8, side ) ) * ( 1.0 - 0.55 * smoothstep( 0.42, 0.55, side ) * ( 1.0 - smoothstep( 0.62, 0.8, side ) ) );
-return v * mix( 0.86, 1.0, smoothstep( - 0.5, 0.2, d.z ) );`;
+float up = 0.42 + 0.27 * smoothstep( 6.0, 24.0, a ) + 0.27 * smoothstep( 24.0, 48.0, a ) - 0.4 * smoothstep( 76.0, 90.0, a );
+float down = 0.6 + 0.26 * smoothstep( 18.0, 36.0, - a ) - 0.24 * smoothstep( 70.0, 88.0, - a );
+float v = a > - 8.5 ? mix( 0.012, up, smoothstep( - 6.5, - 2.0, a ) ) : mix( 0.012, down, smoothstep( 11.0, 16.0, - a ) );
+v = mix( v, 0.86, smoothstep( 0.55, 0.85, side ) ) * ( 1.0 - 0.85 * smoothstep( 0.86, 0.9, side ) * ( 1.0 - smoothstep( 0.93, 0.97, side ) ) );
+return v * mix( 0.55, 1.0, smoothstep( - 0.6, 0.1, d.z ) );`;
 
-/** The metal m with that room in it: `studio` and `box` say how much of what is seen it makes up, in the plain light and in the display case. */
-export function roomed(m, studio = 0.62, box = 0.4, bright = 1.45) {
-  const f = (v) => v.toFixed(3);
+/** The metal m with that room in it: `studio` and `box` say how much of what is seen it makes up, in the plain light and in the display case;
+ *  white: what the metal's brightest channel shows where the room is brightest. */
+export function roomed(m, { studio = 0.92, box = 0.6, white = 1.02 } = {}) {
+  const f = (v) => v.toFixed(3), bright = white / Math.max(m.color.r, m.color.g, m.color.b);
   m.onBeforeCompile = (s) => {
     s.fragmentShader = `float photoRoom( vec3 d ) { ${ROOM} }\n${s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float plain = smoothstep( 0.45, 0.7, envMapIntensity ), lit = smoothstep( 0.04, 0.12, envMapIntensity );
         vec3 seen = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix );
-        outgoingLight = mix( outgoingLight, diffuseColor.rgb * ${f(bright)} * mix( min( envMapIntensity * 1.6, 0.62 ), 1.0, plain ) * photoRoom( seen ), lit * mix( ${f(box)}, ${f(studio)}, plain ) ); }
+        outgoingLight = mix( outgoingLight, diffuseColor.rgb * ${f(bright)} * mix( min( envMapIntensity * 1.9, 0.74 ), 1.0, plain ) * photoRoom( seen ), lit * mix( ${f(box)}, ${f(studio)}, plain ) ); }
       #endif
       #include <opaque_fragment>`)}`;
   };
-  m.customProgramCacheKey = () => `tubogas room ${studio} ${box} ${bright}`;
+  m.customProgramCacheKey = () => `tubogas room ${studio} ${box} ${f(bright)}`;
   return m;
 }
 
