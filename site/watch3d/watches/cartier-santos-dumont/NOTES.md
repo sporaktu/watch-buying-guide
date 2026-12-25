@@ -75,7 +75,7 @@ None. At night the watch is dark, as the real one is.
 
 ## Tricks, stated
 
-- The light room, the least light on metal, the dials' colors and the clear crystal are the Santos's: see its notes.
+- The two rooms the metal mirrors, its least light, the gold's colors, the dials' colors and the clear crystal are the Santos's: see its notes.
 - **The 180 rays and the black dial's grooves are drawn as light and shade** on their flanks, not cut. The sunk square and the
   plate with the name are cut.
 

@@ -87,6 +87,8 @@ export function ring(b, F, half, r0, r1, h, { n = 8, grey = 1 } = {}) {
 /**
  * A domed, slotted screw head in its hole. out: { head, floor, hole } bags. r: the head; turn: the slot's angle; dome: height of its middle over
  * the rim, which stands at height `rim`. gap: width of the dark ring, which goes down as a wall of depth `deep`.
+ * Returns the foot of that wall as [a, b, h], once round. A hole whose floor ends on just those corners makes one body of link and screw: the page
+ * moves pieces that share an edge together, and a screw that shares none can be left behind in the open hand.
  */
 export function screwHead({ head, floor }, F, { r, turn = 0, dome = 0.16, rim = 0, wide = 0.1 * 2, cut = 0.2, n = 10, deep = 0.3 }) {
   const co = Math.cos(turn), si = Math.sin(turn), h = (a, b) => rim + dome * (1 - (a * a + b * b) / (r * r)), t = wide / 2, e = 0.05;
@@ -101,7 +103,10 @@ export function screwHead({ head, floor }, F, { r, turn = 0, dome = 0.16, rim = 
     // the slot's wall
     head.sheet([0, 1].map((f) => xs.map((x) => head.v(p(x, s * t, f ? low : h(x, t)), d(0, -s, 0), 0.7, [x, f]))));
   }
-  floor.sheet([-1, 1].map((s) => [-1, 1].map((q) => floor.v(p(q * (A + 0.02), s * t, low), d(0, 0, 1), 0.8))));
+  const foot = Array.from({ length: n + 1 }, (_, i) => -A * Math.cos(Math.PI * i / n));
+  floor.sheet([-1, 1].map((s) => [-A - 0.02, ...foot, A + 0.02].map((x) => floor.v(p(x, s * t, low), d(0, 0, 1), 0.8))));
+  const at = (x, s) => { const a = x * r / R, b = s * Math.sqrt(Math.max(0, R * R - x * x)) * r / R; return [a * co - b * si, a * si + b * co, rim - deep]; };
+  return [...foot.map((x) => at(x, 1)), ...foot.slice().reverse().map((x) => at(x, -1))];
 }
 
 /** Loops of [u, v] sorted into shapes with holes: [{ outer, holes }], by what lies inside what. */

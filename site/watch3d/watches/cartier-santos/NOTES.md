@@ -94,13 +94,16 @@ Nothing else glows, and nothing at all on the silvered and gray dials. No pictur
 
 ## Tricks, stated
 
-- **Polished metal mirrors a light room of its own** (`rooms.js`). The bezel is one long mirror, and in the kit's dark studio it would show mostly
-  the dark. The room is light with one soft gray band near each end, as in the maker's pictures.
+- **The metal mirrors two rooms of its own** (`rooms.js`). Polished metal sees a light one with a slanting soft edge and a gray band where
+  the bezel bends away to 12 and to 6; brushed metal sees soft boxes 52 degrees apart, so every link runs from light to dark. The
+  rooms stand still, so their lights move over the watch as it turns. In the display case, whose small lamps leave a long bezel and wide links in one
+  tone, a share of the same rooms is drawn in the shader. On the wrist the page's own room is mirrored.
+- **The stage's three lamps count for a quarter on brushed metal and half on polished.** They lay on it as a white sheet.
+- **The brushing is drawn twice:** the kit's fine scratches, and light lines 0.05 to 0.15 mm apart that still show when the whole watch is in the picture.
+- **Gold takes its color from a table by brightness** (`RAMP` in `finish.js`), read off the maker's pictures: brown in the dark, pale in the light.
 - **Brushed and polished metal have a least light** (`lifted()` in `finish.js`), so no face goes black when it finds no lamp. Night puts it out.
-- **In the display case polished metal is a little less sharp than a mirror.** That light's map of lamps is coarse, and a true mirror
-  showed it as clouds.
 - **The dials are painted in the colors read off the pictures** and worked back through the page's tone curve, so the white does not
-  burn out and the black does not go gray. The light and the hands' shadows still dim them.
+  burn out and the black does not go gray. The silvered dial's satin sheen moves with the view, but never goes above its own tone.
 - **The crystal reflects less than sapphire and has no blue tint** (`glasses()` in `bezel.js`), or the dial would fade when tipped.
 - **Dark fillers** close the joints between links and the space behind the end link.
 - **The coated back is lighter than the coating**, or its engraving could not be read.
@@ -120,7 +123,6 @@ the bracelet.
 
 ## Known faults
 
-- Seen tipped under the studio's lamps, the middle of the silvered dial is near white.
 - The engraving on the back uses the reader's own sans-serif type, so its letters differ a little from one device to the next.
 - The steel and gold watch's ring at the dial is steel; one maker's picture of the medium could be read as pale gold there.
 

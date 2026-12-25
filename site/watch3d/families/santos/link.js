@@ -181,8 +181,10 @@ export default function (size) {
       B.satin.sheet([fine.map(([x, y, h]) => put(x, y, h)), rim((hole + HS) / 2).map(([x, y]) => put(x, y)), rim(hole).map(([x, y]) => put(x, y))], { closed: true });
       const n = nn(c), F = frame([side * sx, c, z(c)], [1, 0, 0], [0, n[1], -n[0]], [0, n[0], n[1]]);
       B.dark.sheet([0.02, -0.34].map((h) => rim(hole).map(([x, y]) => B.dark.v([side * (sx + x), c + y, z(c + y) + h - 0.02], [-side * x, -y, 0]))), { closed: true });
-      B.dark.sheet([[-1, -1], [1, -1], [1, 1], [-1, 1]].reduce((m, [x, y], i) => { const v = B.dark.v(F.p(x * hole, y * hole, -0.33), F.d(0, 0, 1)); (m[i < 2 ? 0 : 1] ||= []).push(v); if (i === 3) m[1].reverse(); return m; }, []));
-      screwHead({ head: B.screw, floor: B.slot }, F, { r: S.screwR, turn: rand() * Math.PI, dome: 0.15, rim: 0.0, wide: 0.21 * k, cut: 0.2, n: 18 });
+      const foot = screwHead({ head: B.screw, floor: B.slot }, F, { r: S.screwR, turn: rand() * Math.PI, dome: 0.15, rim: 0.0, wide: 0.21 * k, cut: 0.2, n: 18 });
+      // the hole's floor, from the foot of its wall to the foot of the screw's: edge to edge with both
+      const spot = new Map(), key = (x, y) => `${x},${y}`, low = rim(hole).map(([x, y]) => { spot.set(key(x, y), [side * (sx + x), c + y, z(c + y) - 0.36]); return [x, y]; });
+      B.dark.face(low, (x, y) => spot.get(key(x, y)), F.d(0, 0, 1), { holes: [foot.map(([x, y, h]) => { spot.set(key(side * x, y), F.p(x, y, h)); return [side * x, y]; })] });
     }
     if (smart) {
       // SmartLink: the pin's round end in one side, and the button that lets it go on the underside by the same edge

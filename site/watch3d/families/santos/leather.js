@@ -92,7 +92,7 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
         for (let i = Math.max(0, Math.ceil((at - 4.5 - p0) * kx)); i < Math.min(W, (at + 4.5 - p0) * kx); i++) {
           if (p0 + i / kx > end) break;
           const q = fold(i, j), rag = 0.22 * slow[q] + 0.05 * f1[q], d = Math.abs(p0 + i / kx - at) + rag, inside = soft((wide - d) / 0.35), far = Math.max(0, d - wide), folds = Math.max(0, 1 - Math.abs(f1[q] + 0.35 * f2[q]) / 0.3), lip = Math.exp(-(((d - wide) / 0.07) ** 2));
-          put(j * W + i, deep * (0.42 * Math.exp(-far / 1.5) * soft((4.5 - d) / 2) + 0.14 * Math.exp(-far / 0.4) + 0.05 * inside * (folds - 0.4)), 0.14 * inside * (1 - folds) + 0.26 * Math.exp(-far / 1.4) * (1 - inside) * soft((4.5 - d) / 2), clamp(inside * (0.22 + 0.78 * folds) + 0.7 * lip * soft(slow[q] + 0.8)));
+          put(j * W + i, deep * (0.42 * Math.exp(-far / 1.5) * soft((4.5 - d) / 2) + 0.14 * Math.exp(-far / 0.4) + 0.05 * inside * (folds - 0.4)), 0.3 * inside * (1 - folds) + 0.3 * Math.exp(-far / 0.9) * (1 - inside) * soft((4.5 - d) / 2), clamp(inside * (0.22 + 0.78 * folds) + 0.7 * lip * soft(slow[q] + 0.8)));
         }
       }
       if (n) for (const [x0, slant] of b.splits) {
@@ -101,7 +101,7 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
           const p = p0 + i / kx, open = 0.9 * Math.max(0, 1 - Math.min(p - a, z - p) / 1.5) ** 2, at = x0 + slant * (p - half0) + 0.16 * Math.sin(0.62 * p + x0);      // a split opens in a fork where it meets a crease
           for (let j = Math.ceil(mid + Math.max(-half, at - 3) * ky); j < mid + Math.min(half, at + 3) * ky; j++) {
             const q = fold(i, j), e = Math.abs((j - mid) / ky - at), d = Math.max(0, e - open), rim = Math.abs(e - open) + 0.03 * f1[q];
-            put(j * W + i, deep * (0.15 * Math.exp(-d / 1.1) * soft((3 - d) / 2) + 0.07 * Math.exp(-d / 0.35) + 0.07 * Math.exp(-((d / 0.13) ** 2))), 0.16 * Math.exp(-d / 1.1) * soft((3 - d) / 2), 0.95 * Math.exp(-((rim / 0.085) ** 2)) * (0.85 + 0.25 * slow[q]));
+            put(j * W + i, deep * (0.15 * Math.exp(-d / 1.1) * soft((3 - d) / 2) + 0.07 * Math.exp(-d / 0.35) + 0.07 * Math.exp(-((d / 0.13) ** 2))), 0.24 * Math.exp(-d / 0.5) * soft((3 - d) / 2), 0.95 * Math.exp(-((rim / 0.085) ** 2)) * (0.85 + 0.25 * slow[q]));
           }
         }
       }
@@ -128,7 +128,7 @@ function planOf({ p0, len, half, w: W, h: H }, creases, deep, furrows, holes, pl
 
 /** How a skin is finished: gloss, how much of its creases is pressed in and how far their pale tone shows, and the light it scatters. */
 const KINDS = {
-  gator: { tile: 'gator', rough: 0.62, coat: 0.1, coatRough: 0.45, shine: 0.5, deep: 1.15, crease: 0.9, tone: 0.5, press: 1 },
+  gator: { tile: 'gator', rough: 0.56, coat: 0.12, coatRough: 0.4, shine: 0.6, deep: 1.45, crease: 0.95, tone: 0.75, press: 1.6 },
   gloss: { tile: 'gator', rough: 0.42, coat: 0.85, coatRough: 0.15, deep: 1, crease: 0.85, tone: 0.5, press: 1 },
   nubuck: { tile: 'calf', rough: 0.86, coat: 0, coatRough: 0.5, deep: 0.6, crease: 0.25, tone: 0.35, press: 0.7 },
   calf: { tile: 'calf', rough: 0.62, coat: 0.12, coatRough: 0.4, deep: 0, crease: 0, tone: 0.9, press: 1 },
