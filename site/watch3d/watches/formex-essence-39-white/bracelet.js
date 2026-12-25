@@ -89,7 +89,7 @@ function endLink(S, B, line, failures) {
     S.grid('brush', edge.length, 7, (i, j) => {
       const p = edge[i], s = p.s - e * p.n[0], h = p.h - e * p.n[1], hs = p.s < s1 ? up : BAND.up - OPEN(p.s + q);
       if (!j) return V(m * (half - e), p.s, p.h, [0, ...p.n], [p.s, half], 1);
-      const H = Math.min(h, [0, h, mix(h, hs, 0.5), hs + 0.02, hs - 0.15, hs - 0.4, p.s < -1.4 ? -1.1 : -0.05][j]);
+      const H = Math.min(h, [0, h, mix(h, hs, 0.5), hs + 0.02, hs - 0.15, hs - 0.4, p.s < -1.4 ? -1.1 : low.foot1[0].h][j]);      // down to where the round end below begins: a slit there shows the hand
       return V(m * half, s, H, [m, 0, 0], [s, H + 7], shade(H, hs));
     });
     S.face('brush', [...low.foot1, ...low.under.slice(1), ...low.foot0.slice(1)].map(p => [p.s - e * p.n[0], p.h - e * p.n[1]]), [], ([s, h]) => V(m * half, s, h, [m, 0, 0], [s, h], 0.1));
@@ -115,7 +115,7 @@ function endLink(S, B, line, failures) {
     const N = polyNormals(pts), n = pts.length, inner = out > 0 ? insetPoly(pts, ease) : insetPoly(pts, -ease);
     S.grid(key, n + 1, 3, (i, j) => { const k = i % n, p = j ? pts[k] : inner[k], nn = [out * N[k][0], out * N[k][1]]; return { p: at(p[0], p[1], j === 2 ? w1 : j ? w0 - ease : w0), n: dir(j ? [nn[0], nn[1], j === 1 ? 0.3 : 0] : [0, 0, 1]), uv: T2(j === 2 ? w1 : w0, i * 0.1), g: [1, g0, g1][j] }; });
   };
-  wall(contour, 0, -0.75, 1, e, 'brush', 0.45, 0.08);
+  wall(contour, 0, -1.3, 1, e, 'brush', 0.45, 0.08);      // deep enough that nobody looks in over it beside the lug
   for (const m of [1, -1]) {
     wall(stadium(m * SLOT.x, SLOT.y, SLOT.half, SLOT.r), 0, -0.55, -1, e, 'brush', 0.5, 0.08);
     const knob = stadium(m * SLIDE.x, SLOT.y, SLIDE.half, SLIDE.r);

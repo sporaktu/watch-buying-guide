@@ -69,7 +69,22 @@ export function toggle(button) {
   if (live && live.host === host) close('Photo shown'); else open(host, button);
 }
 
-function open(host, button) {
+/** The card's Cool movement was pressed: the watch turned to its movement, live already or not, or back from it. */
+export function toggleCool(mark) {
+  const host = mark.closest('.photo');
+  if (!live || live.host !== host) { open(host, host.querySelector('.btn3d'), mark); return; }
+  const l = live, back = l.cool;
+  turned(l, back ? null : mark);
+  if (l.handle) { l.handle.setView(back ? 'hero' : mark.dataset.view); say(l, back ? 'Three-quarter view.' : `${mark.dataset.why}.`); }
+}
+/** cool: the mark whose movement the watch is turned to, or null. */
+function turned(l, cool) {
+  l.cool = cool;
+  const mark = l.host.querySelector('.cool3d');
+  if (mark) mark.setAttribute('aria-pressed', String(!!cool));
+}
+
+function open(host, button, cool = null) {
   close();
   const l = live = { host, button, id: button.dataset.watch3d, ref: button.dataset.ref || null, handle: null, near: true, restarts: [], undo: [] };
   l.box = el('div', 'live3d');
@@ -78,6 +93,7 @@ function open(host, button) {
   l.dial = loadingDial(l.box);
   button.after(l.box);   // after the button, so Tab goes on from it to the watch
   label(button, host.querySelector('img') ? 'Show photo' : 'Close 3D');
+  turned(l, cool);
   const eye = new IntersectionObserver(([e]) => { l.near = e.isIntersecting; run(l); }, { rootMargin: '120px' });
   eye.observe(host);
   // A window opened over the page covers the card, unless the card is in it.
@@ -97,6 +113,7 @@ function close(words) {
   l.box.remove();
   l.host.classList.remove('is-loading', 'is-3d', 'is-failed');
   label(l.button, 'View in 3D');
+  turned(l, null);
   say(l, words || '');
 }
 function free(l) {
@@ -127,6 +144,7 @@ async function build(l, words = 'Loading the watch') {
       watch: l.id, model: l.ref, families: window.WBMFamilies,
       embedded: true, wheelZoom: 'modifier', fullscreen: false, shadowSize: 2048,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      onInteract: () => { if (live === l) turned(l, null); },
       onStep: (...step) => { if (wanted()) l.dial.at(...step); },
       onLost: () => { if (wanted()) fail(l, coded('The WebGL context was lost.', 'W4')); },
       onError: err => { if (wanted()) fail(l, coded(err, 'W7')); },
@@ -136,11 +154,12 @@ async function build(l, words = 'Loading the watch') {
     if (!h) return;
     if (!wanted()) { h.dispose(); return; }
     l.handle = h;
+    if (l.cool) { h.setView(l.cool.dataset.view, true); h.setView(l.cool.dataset.view); }   // there at once, then as the reader's own choice, so the slow turn waits
     l.host.classList.remove('is-loading');
     l.host.classList.add('is-3d');
     l.dial.stop();
     run(l);
-    say(l, '3D watch shown. Drag to rotate it.');
+    say(l, `3D watch shown. ${l.cool ? `${l.cool.dataset.why}. ` : ''}Drag to rotate it.`);
   } catch (err) { if (wanted()) fail(l, err); else console.warn('The 3D watch could not be shown.', err); }
 }
 
