@@ -39,6 +39,8 @@ html[data-page="home"] .jump a[aria-current]::before,.r-t:is([aria-pressed="true
 #dialStage:not(:has(>.watch3d-zoom.full)){--fx:45vw;--fy:var(--r-top);--fw:55vw;--fh:calc(100vh - var(--r-top) - var(--r-low));position:fixed;inset:0;z-index:0;width:auto;height:auto;margin:0;padding:0;aspect-ratio:auto;background:var(--r-bg)}
 #dialStage:not(:has(>.watch3d-zoom.full)) #dial{--s:calc(min(var(--fw),var(--fh))*.86);position:absolute;inset:auto;left:calc(var(--fx) + var(--fw)/2 - var(--s)/2);top:calc(var(--fy) + var(--fh)/2 - var(--s)/2);width:var(--s);height:var(--s)}
 #dialStage:not(:has(>.watch3d-zoom.full)) #dialWait{left:calc(var(--fx) + var(--fw)/2);top:calc(var(--fy) + var(--fh)/2);border-color:var(--r-rule);background:var(--r-bg);color:var(--r-ink)}
+#dialStage:not(:has(>.watch3d-zoom.full))>.ld:not(.ld-small){--d:clamp(96px,calc(min(var(--fw),var(--fh))*.32),210px);left:calc(var(--fx) + var(--fw)/2);top:calc(var(--fy) + var(--fh)/2)}
+#dialStage:not(:has(>.watch3d-zoom.full))>.ld-small{left:calc(var(--fx) + var(--fw) - 92px);right:auto;top:calc(var(--fy) + var(--fh) - 84px);bottom:auto}
 /* The wrist's own buttons are shown by the stage with a style of their own, so this has to outweigh it. */
 #dialStage:has(>.watch3d-zoom:not(.full))>.watch3d-wrist{display:none!important}
 #dialStage>.watch3d-zoom:not(.full)>:not(.w3-wrist){display:none}

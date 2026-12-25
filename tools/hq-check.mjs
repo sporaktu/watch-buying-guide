@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the Headquarters page (site/headquarters/, js/hq.js): its pins, marks, list, cards and search.
 //
-//   node tools/hq-check.mjs [--only sums,desktop,phone,webkit,time] [--shots DIR]
+//   node tools/hq-check.mjs [--site DIR] [--only sums,desktop,phone,webkit,time] [--shots DIR]
 //
 //   sums     no browser: every office in data/brands.json is in the country it says, on the outlines the page draws, and two
 //            places on the drawn map are as far apart as they are on the Earth
@@ -22,7 +22,8 @@ import path from 'node:path';
 import { withPage, run, sleep, UsageError } from './watch3d-browser.mjs';
 import { flat, matrix, readMap, readStreets, pinsOf, clusterer, WORLD, NEAREST } from '../site/js/hq-geo.js';
 
-const SITE = path.join(import.meta.dirname, '..', 'site'), J = JSON.stringify;
+let SITE = path.join(import.meta.dirname, '..', 'site');
+const J = JSON.stringify;
 const real = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8'));
 
 // ---------- Offices made up for the check ----------
@@ -410,7 +411,8 @@ async function tools(page, o, prefix = '') {
 
 await run(async () => {
   const o = {}, args = process.argv.slice(2);
-  while (args.length) { const k = args.shift(); if (!['--only', '--shots'].includes(k) || !args.length) throw new UsageError('usage: node tools/hq-check.mjs [--only sums,desktop,phone,webkit,time] [--shots DIR]'); o[k.slice(2)] = args.shift(); }
+  while (args.length) { const k = args.shift(); if (!['--only', '--shots', '--site'].includes(k) || !args.length) throw new UsageError('usage: node tools/hq-check.mjs [--site DIR] [--only sums,desktop,phone,webkit,time] [--shots DIR]'); o[k.slice(2)] = args.shift(); }
+  if (o.site) SITE = path.resolve(o.site);
   const parts = o.only ? o.only.split(',') : ['sums', 'desktop', 'phone', 'webkit'];
   if (parts.some((p) => !PARTS[p])) throw new UsageError(`the parts are ${Object.keys(PARTS).join(', ')}`);
   if (o.shots) mkdirSync(o.shots, { recursive: true });
