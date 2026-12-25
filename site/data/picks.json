@@ -4743,6 +4743,48 @@
     "strap": "Folding clasp in white gold"
    },
    "watch3d": "patek-5172g"
+  },
+  {
+   "key": "jaeger-lecoultre-reverso-classic-small",
+   "img": "jaeger-lecoultre-reverso-classic-small",
+   "brand": "Jaeger-LeCoultre",
+   "brandKey": "Jaeger-LeCoultre",
+   "origin": "Switzerland",
+   "model": "Reverso Classic Small, silver dial (Q2608442)",
+   "price": "$8,400",
+   "priceNote": " in steel on a strap (maker's price as of November 2026)",
+   "chips": ["Dress watch","21 x 35.8mm","Hand-wound"],
+   "why": "The case slides sideways in its frame, turns over and clicks shut with its blank polished back facing out. On the other side is a silvery dial with a railway minute track and blued hands. At 21mm wide it suits a small wrist and hides under any cuff.",
+   "reserveH": 50,
+   "buy": [
+    {
+     "name": "Jaeger-LeCoultre website",
+     "note": "$8,400 as of November 2026",
+     "url": "https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic/reverso-classic-q2608442"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "jaeger-lecoultre.com",
+    "url": "https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic/reverso-classic-q2608442"
+   },
+   "tags": ["light","fold"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Jaeger-LeCoultre Calibre 846",
+    "movementNote": "Hand-wound, 50-hour power reserve, hours and minutes only",
+    "case": "21mm wide steel, 35.8mm long, 7.4mm thick",
+    "water": "30m",
+    "crystal": "None listed",
+    "lug": "15mm",
+    "band": "Five-row polished steel bracelet on its own version ($9,350)",
+    "adjust": "None listed on the folding buckle",
+    "strap": "Folding clasp included: blue alligator on a steel double folding buckle, quick-release"
+   },
+   "watch3d": "jlc-reverso-small",
+   "watch3dRef": "Q2608442"
   }
  ],
  "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models carry the latest price I have for each. Some of those are from earlier in 2026, and the Oyster Perpetual 41's and Sinn 104's are from 2025. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
@@ -4894,7 +4936,8 @@
   "universal-geneve-polerouter-date": "You buy this for the dial and the small rotor, which leaves most of the movement in view. It costs more than the Alpine Eagle and I couldn't find market prices, so I can't tell you what it'd fetch later. The steel bracelet comes only with this blue dial. The black one is on alligator.",
   "jlc-master-control-chronograph-calendar": "You get a column-wheel chronograph, day, date, month and moon phase in one 40mm case. It's under a quarter of the Patek 5172G, though you give up hand-winding and get a busier dial. Used asks sit thousands below list, so look there first.",
   "jlc-master-control-chronometre-date": "I'd pick this over bigger integrated watches if your wrist is small or you wear long sleeves. It lists for $2,800 less than the Alpine Eagle and runs ten hours longer. There's no lume at all and only 50m of water resistance, so it's a smart daily watch rather than a tough one.",
-  "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail."
+  "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail.",
+  "jaeger-lecoultre-reverso-classic-small": "I'd pick this for a small wrist, or if round dress watches leave you cold. You can have the blank side engraved, or just flip it over when your hands are busy. The quartz version is $1,200 less and never needs winding, and the steel bracelet adds $950. The catches are a strap width of 15mm, 30m of water resistance and no seconds hand."
  },
  "how": {
   "cartier-santos-large": [
