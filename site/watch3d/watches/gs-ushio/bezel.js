@@ -9,10 +9,9 @@ import { D, insertZ } from './dims.js';
 import { makeCeramic } from './finish.js';
 
 // ---- the ring --------------------------------------------------------------------------------------------------------
-// NOT IN DIMS: the notches' floor is not upright. It leans: r 19.54 at its upper end, 19.9 at its foot (dims bezelNotchR 19.7
-// is its middle), which is why it shows so well from in front. Half the mouth, half the floor, and where the blocks' lower
+// The notches' floor is not upright: it leans, which is why it shows so well from in front. Half the mouth, half the floor, and where the blocks' lower
 // slope ends (bezelZ0) were solved with it.
-const NOTCH = { mouth: 0.7, floor: 0.337, topR: 19.54, footR: 19.9 };
+const NOTCH = { mouth: 0.7, floor: 0.337, topR: D.bezelNotchR0, footR: D.bezelNotchR1 };
 const FOOT_R = 19.78;               // [R] the lower slope runs in to here at bezelZ0
 const EDGE = 0.045;                 // [E] the fine polished edge round every notch, a bright line on the macros
 const LINE = 0.13;                  // [R] how much light is left in the dark hairline round each block's top, as on the front picture
@@ -20,9 +19,9 @@ const HOLLOW = { floor: 0.3, wall: 0.3 };   // [R] and in the notches: dark sati
 const GRAIN = 1.6;                  // the ring's hairlines are finer than the case's
 const RIM_R = 19.16;                // [E] the ring's inner edge; the insert's wall stands 0.06 inside it, a thin dark line
 // ---- the insert ------------------------------------------------------------------------------------------------------
-// NOT IN DIMS: its inner edge. On the front picture the face ends at r 15.2, a bright and then dark bevel follows, and the
-// ceramic's own wall is at 14.95 (dims insertR0 14.85 is where the black gap ends and the metal lip begins).
-const INNER = { faceR: 15.2, bevelR: 15.0, bevelZ: 10.55, wallR: 14.95 };
+// Its inner edge. On the front picture the face ends at r 15.2, a bright and then dark bevel follows down to the ceramic's own
+// wall, and a black gap runs from there to the metal lip at 14.85.
+const INNER = { faceR: 15.2, bevelR: 15.0, bevelZ: 10.55, wallR: D.insertR0 };
 const FACE = [15.27, 18.66];        // the plain cone the scale is cut into; the turned edges take over from here
 const RIM = 0.3;                    // [R] how much light is left on the polished outer bevel, nearly black round most of the front picture
 const SHEEN = 0.25;                 // the most the gloss adds: the real one goes from deep to steel blue, never to white or grey

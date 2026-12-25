@@ -40,20 +40,23 @@ export const D = {
   guardTopZ: 4.72,      // [R] height of the flank's upper corner at guardY...
   guardLowZ: 2.4,       // [R] ...and of its lower one
   guardInTopZ: 6.2,     // [R] the facet's upper corner at guardEndY
-  recessX: 18.6,        // [E] the flat floor of the crown's opening
+  recessX: 18.5,        // [R] the flat floor of the crown's opening
+  recessLowZ: 1.7,      // [R] the opening is cut down to here
   caseTopR: 19.2,       // [E] the case's top is carried in to here under the bezel
   caseTopZ: 7.15,       // [R] highest line of the case, just under the bezel
   underR: 18.7,         // [R] the polished slope under the flank comes in to here at z = 0, where the back begins
   crownZ: 3.92,         // [R] crown axis height; it points along +X
   crownR: 3.2,          // [R] over the lands between its grooves
   crownRootR: 2.85,     // [R] floor of the grooves
+  crownGrooves: 8,      // [R] counted on the side-on picture, unrolled about the crown's middle
   crownX0: 20.0,        // [R] the body starts here, behind the guards...
   crownX1: 23.6,        // [R] ...and turns over here into a polished rim
   crownX2: 24.06,       // [R] the flat matt face with the raised GS
   crownFaceR: 2.2,      // [R] radius of that matt face
   // --- bezel, insert, crystal (bezel.js). It turns: 120 clicks, anticlockwise only ---
   bezelR: 20.4,         // [M] 40.8 across, over the 30 blocks of its edge
-  bezelNotchR: 19.7,    // [R] floor of the 30 notches between them
+  bezelNotchR0: 19.54,  // [R] floor of the 30 notches between them: it leans, from here at its upper end...
+  bezelNotchR1: 19.9,   // [R] ...to here at its foot
   bezelNotches: 30,     // [R] counted by the ring's pattern on the front picture: 12 degrees apart, a block at 12 o'clock
   bezelZ0: 7.47,        // [R] underside; a thin dark line shows between it and the case
   bezelLandZ0: 8.05,    // [R] the blocks' upright outer face from here...
@@ -62,7 +65,7 @@ export const D = {
   insertR1: 19.1,       // [R] outer edge of the ceramic
   insertRimZ: 9.62,     // [R] foot of the insert's polished outer bevel
   insertBevelR: 18.75,  // [R] the bevel ends here and the face begins
-  insertR0: 14.85,      // [R] inner edge of the ceramic
+  insertR0: 14.95,      // [R] inner edge of the ceramic; its face ends in a bevel from 15.2
   insertZ17: 10.49,     // [R] height of its face at r 17...
   insertSlope: 0.186,   // [R] ...falling outward by this much a mm: a cone of 10.5 degrees
   glassR: 14.6,         // [R] edge of the crystal
@@ -116,10 +119,10 @@ export const HANDS = {
   seconds: { tip: 13.41, w: 0.24, lume: 4.54, lumeR: 0.98, cap: 0.92 },     // [R] the round lume plot stands on the short end
 };
 
-const half = curve([[0, 19.95], [3, 19.85], [6, 19.55], [8, 19.05], [9, 18.68], [10, 18.3], [11, 17.95], [12, 17.6], [13, 17.22], [14, 16.86], [15, 16.5], [16, 16.13], [17, 15.75], [18, 15.4], [19, 15.02], [20, 14.66], [21, 14.28], [22, 13.9], [23, 13.5], [24, 13.1]]);
+const half = curve([[0, 20], [3, 19.82], [6, 19.28], [8, 18.73], [9, 18.41], [10, 18.07], [11, 17.7], [12, 17.34], [13, 16.98], [14, 16.62], [15, 16.28], [16, 15.93], [17, 15.59], [18, 15.25], [19, 14.91], [20, 14.57], [21, 14.22], [22, 13.86], [23, 13.5], [24, 13.1]]);
 const guard = curve([[3.55, 21.1], [6.9, 20.5], [8, 20.0], [9, 19.5], [10, 19.0], [11, 18.48], [12, 18.0], [13, 17.53], [14, 17.06], [15, 16.6], [16, 16.18], [17, 15.78], [18, 15.4], [19, 15.02], [20, 14.66], [21, 14.28], [22, 13.9], [23, 13.5], [24, 13.1]]);
-/** [R] Half width of the case at a height y from the middle (the flank's plane): the 9 o'clock side, and the 3 o'clock side
- *  with its crown guards, which run nearly straight from the lug's end. The two agree from y 17 out. */
+/** [R] Half width of the case at a height y from the middle (the flank's plane): the 9 o'clock side ([E] inside y 7.5, where the
+ *  bezel hides it), and the 3 o'clock side with its crown guards, which run nearly straight from the lug's end. */
 export const halfX = (y, crownSide = false) => (crownSide ? guard : half)(Math.abs(y));
 const flankT = curve([[0, 4.55], [6.9, 4.72], [8.4, 4.92], [9.9, 5.06], [11.5, 5.12], [13, 5.02], [14.5, 4.8], [16, 4.45], [17.5, 4.02], [19, 3.46], [21, 2.7], [22.8, 1.97], [23.4, 1.72]]);
 /** [R] Upper edge of the brushed flank at y; the polished facet stands on it. */
@@ -127,9 +130,10 @@ export const flankTop = (y) => flankT(Math.abs(y));
 const ridgeT = curve([[0, 7.1], [5.9, 7.1], [7.3, 7.08], [8.7, 7.0], [10.1, 6.86], [11.6, 6.62], [13, 6.31], [14.5, 5.93], [16, 5.47], [17.5, 4.95], [19, 4.32], [21, 3.4], [22.8, 2.5], [23.4, 2.2]]);
 /** [R] Height of the ridge between that polished facet and the brushed top. */
 export const ridgeZ = (y) => ridgeT(Math.abs(y));
-const facetW = curve([[0, 1.35], [8, 1.35], [12, 1.25], [16, 0.95], [20, 0.55], [23, 0.32]]);
-/** [E] How far in from the flank that ridge stands, in plan. The case's builder measures it. */
-export const ridgeX = (y, crownSide = false) => halfX(y, crownSide) - facetW(Math.abs(y));
+const facetPlain = curve([[0, 0.34], [4, 0.42], [8, 0.6], [12, 0.645], [14, 0.6], [16, 0.575], [18, 0.56], [20, 0.53], [22, 0.45], [24, 0.38]]);
+const ridgeCrown = curve([[3.55, 20.72], [4.2, 20.32], [5, 19.88], [6, 19.36], [6.9, 18.9], [8, 18.42], [9, 18.03], [10, 17.64], [11, 17.24], [12, 16.86], [13, 16.49], [14, 16.13], [15, 15.77], [16, 15.41], [17, 15.05], [18, 14.71], [19, 14.38], [20, 14.08], [21, 13.77], [22, 13.45], [23, 13.12], [24, 12.78]]);
+/** [R] Where that ridge stands, in plan; at 9 o'clock [E] inside y 12. */
+export const ridgeX = (y, crownSide = false) => { const a = Math.abs(y); return crownSide ? ridgeCrown(a) : half(a) - facetPlain(a); };
 const flankU = curve([[0, 2.35], [6.9, 2.4], [10, 1.85], [13, 1.28], [16, 0.67], [19, 0.0], [21.6, -0.68]]);
 /** [R] Lower edge of the brushed flank at y; the polished slope to the underside starts here. */
 export const flankUnder = (y) => flankU(Math.abs(y));
@@ -158,7 +162,7 @@ export function checkDims() {
   near('minute scale on the insert', insertZ(17), 10.49, 0.01);
   less('case under the bezel', D.caseTopZ, D.bezelZ0, 0.2);
   less('bezel blocks in order', D.bezelLandZ0, D.bezelLandZ1, 0.5);
-  less('insert in the ring', D.insertR1, D.bezelNotchR, 0.3);
+  less('insert in the ring', D.insertR1, D.bezelNotchR0, 0.3);
   less('crystal inside the insert', D.glassR, D.insertR0, 0.1);
   less('crystal proud of the insert', insertZ(D.insertR0), D.glassEdgeZ, 0.1);
   less('wall inside the crystal', D.rehautR, D.glassR, 0.1);

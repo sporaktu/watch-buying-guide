@@ -8,7 +8,7 @@
 // a bright line EDGE wide.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE as T, gridGeo, lathe, merge, flatRing } from '../../kit/geo.js';
-import { D, halfX, flankTop, flankUnder, ridgeZ, lugUnder, curve } from './dims.js';
+import { D, halfX, flankTop, flankUnder, ridgeX, ridgeZ, lugUnder, curve } from './dims.js';
 import { GS, raisedMark } from './emblem.js';
 
 const IN = D.lugGap / 2, GY = D.guardY, GE = D.guardEndY, R0 = D.underR;
@@ -20,8 +20,7 @@ const CAP = 7.25;           // NOT IN DIMS: the top levels off here, 0.22 under 
 const WALL = 18.9;          // the wall between the lugs that the end links meet, as agreed with bracelet.js
 // NOT IN DIMS: the wall and the crown's recess end under a lip, r 19.6 to 19.7, its edge from 6.85 to 7.2 (low picture)
 const LIP = 19.65, LIP_Z0 = 6.85, LIP_Z1 = 7.2;
-const FLOOR = 18.5;         // NOT IN DIMS (recessX 18.6 [E]): the recess floor on the low picture, both of its corners
-const LEDGE = 1.7;          // NOT IN DIMS: the opening is cut down to here, side-on picture, both ends
+const FLOOR = D.recessX, LEDGE = D.recessLowZ;
 
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v)), soft = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
@@ -31,15 +30,9 @@ const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map(c => c / l);
 
 // ---- outlines and edge lines, for y >= 0 ----
 
-// NOT IN DIMS: the 9 o'clock outline, both lugs on the front picture with the flank's height given: 0.2 to 0.35 inside
-// dims.js from y 8 to 20. Inside y 7.5 the bezel hides it [E].
-const plain = curve([[0, 20], [3, 19.82], [6, 19.28], [8, 18.73], [9, 18.41], [10, 18.07], [11, 17.7], [12, 17.34], [13, 16.98], [14, 16.62], [15, 16.28], [16, 15.93], [17, 15.59], [18, 15.25], [19, 14.91], [20, 14.57], [21, 14.22], [22, 13.86], [23, 13.5], [24, 13.1]]);
+const plain = (y) => halfX(y);
 // the 3 o'clock outline is dims.js's, but its corner at the guard's facet is a true corner
 const guarded = curve([GY, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24].map(y => [y, halfX(y, true)]));
-// NOT IN DIMS (facetW [E]): the polished facet's width in plan, front picture for y 12 and out. Under that the 3 o'clock side
-// comes from the low and the side-on picture, the 9 o'clock side is [E].
-const widthPlain = curve([[0, 0.34], [4, 0.42], [8, 0.6], [12, 0.645], [14, 0.6], [16, 0.575], [18, 0.56], [20, 0.53], [22, 0.45], [24, 0.38]]);
-const ridgeCrown = curve([[3.55, 20.72], [4.2, 20.32], [5, 19.88], [6, 19.36], [6.9, 18.9], [8, 18.42], [9, 18.03], [10, 17.64], [11, 17.24], [12, 16.86], [13, 16.49], [14, 16.13], [15, 15.77], [16, 15.41], [17, 15.05], [18, 14.71], [19, 14.38], [20, 14.08], [21, 13.77], [22, 13.45], [23, 13.12], [24, 12.78]]);
 const ridgeDrop = curve([[3.55, 0.2], [4.3, 0.07], [5, 0.01], [6, 0]]);      // [R] the ridge dips to the opening, side-on
 // [R] how steeply the brushed top rises inward from the ridge: 0.59 at y 18, 0.61 at 20, 0.66 at 22 (three pictures), and down to the inner corner of the tip at (10.5, 23.71, 3.35); inside 14 [E]
 const RISE = { true: curve([[3.55, 0.36], [4.5, 0.24], [6, 0.24], [10, 0.38], [14, 0.5], [18, 0.587], [20, 0.61], [22, 0.645], [23, 0.585], [24, 0.49]]), false: curve([[0, 0.2], [6, 0.25], [10, 0.38], [14, 0.5], [18, 0.587], [20, 0.61], [22, 0.645], [23, 0.585], [24, 0.49]]) };
@@ -60,7 +53,7 @@ const chord = (y) => (GY - y) / (GY - GE), guardAt = (y) => mix(D.guardX, D.guar
 const SIDE = [true, false].map((c) => {
   const top = (y) => (c && y < GY ? [guardAt(y), mix(D.guardTopZ, D.guardInTopZ, chord(y))] : [(c ? guarded : plain)(y), flankTop(y)]);
   const low = (y) => (c && y < GY ? [guardAt(y), D.guardLowZ] : [(c ? guarded : plain)(y), flankUnder(y)]);
-  const ridge = (y) => (c ? [ridgeCrown(y), ridgeZ(y) - ridgeDrop(Math.min(6, y))] : [plain(y) - widthPlain(y), ridgeZ(y)]);
+  const ridge = (y) => (c ? [ridgeX(y, true), ridgeZ(y) - ridgeDrop(Math.min(6, y))] : [ridgeX(y), ridgeZ(y)]);
   // where the slope to the underside hangs from: the flank's lower edge, and beside the guards the line under them
   const foot = (y) => (y < RING_Y ? [Math.sqrt(R0 * R0 - y * y), under0(y)] : [footOut(y), under0(y)]);
   // From y 13 on the strip over the second line keeps its tilt while it runs out; a turning one flashes under every lamp.
@@ -304,9 +297,9 @@ function guards(out, nearCrown) {
 
 // ---- crown ----
 
-// NOT IN DIMS: eight grooves, 45 degrees apart, one towards the dial: the side-on picture unrolled about the crown's middle
+// Eight grooves, 45 degrees apart, one towards the dial: the side-on picture unrolled about the crown's middle
 // shows them at 0, 45, 90 ... 315, and the front picture has one square in front. 14 degrees wide at the top.
-const GROOVES = 8, OPEN = 14 * TAU / 360, BED = 10.5 * TAU / 360;
+const GROOVES = D.crownGrooves, OPEN = 14 * TAU / 360, BED = 10.5 * TAU / 360;
 const TURN = 23.17;         // NOT IN DIMS (crownX1 23.6): the lands end here on the front picture; a chamfer goes on in...
 const CONE_X = 23.47, CONE_R = 2.62;      // [R] ...to here
 const RIM_R = 2.72;         // [R] the polished rim, 2.71 and 2.85 on the front picture, 2.5 at its crest on the side-on one
