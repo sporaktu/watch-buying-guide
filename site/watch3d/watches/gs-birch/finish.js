@@ -54,6 +54,42 @@ function withRoom(kit, name, k, color = null) {
   return m;
 }
 
+/**
+ * The silver of markers and hands. [R]: on the maker's front pictures every slope that looks up mirrors white (245 to 250) and every
+ * slope that looks down dark grey (50 to 110), whichever marker it is on, and the flat tops lie between (200 to 225): one broad pale
+ * window above, a little to the left. Seen from the side the tops are white, and what leans towards the eye is mid grey. The site's
+ * two rooms have none such, so these small faces would all come out one grey. They mirror that window here, with `real` of the
+ * site's own room and its lamps over it. It goes out at night with the room.
+ *   k: how bright;  flat: what a face shows that looks straight at the eye;  low: what the dark half gives
+ */
+export function windowed(kit, name, { k = 1.6, flat = 0.62, low = 0.125, real = 0.18, color = null } = {}) {
+  const m = kit.clone(), uDay = { value: 0 }, uPane = { value: new THREE.Vector4(k, flat, low, real) };
+  m.name = name;
+  if (color != null) m.color.multiply(new THREE.Color(color));
+  m.onBeforeRender = (_, scene) => { uDay.value = onWrist(scene) ? 0 : Math.min(1, m.envMap ? m.envMapIntensity * 8 : scene.environmentIntensity); };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uDay, uPane });
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uDay; uniform vec4 uPane;
+      float birchPane( vec3 d, vec3 eye ) {
+        float up = 0.966 * d.y - 0.259 * d.x, off = length( d.xy );
+        float front = mix( uPane.y, mix( uPane.z * ( 1.0 + 0.8 * smoothstep( 0.76, 0.84, d.z ) ), 1.0, smoothstep( 0.07, 0.17, up ) ), smoothstep( 0.12, 0.45, off ) );
+        float away = - dot( d.xy, eye.xy ) / max( dot( eye.xy, eye.xy ), 0.01 );              // 1 for a flat top, less for a face that leans towards the eye
+        float side = mix( uPane.z + 0.03 + 0.1 * smoothstep( 0.2, 0.9, up ), 0.62 + 0.38 * smoothstep( -0.7, 0.5, up ), smoothstep( 0.78, 0.94, away ) );
+        return mix( uPane.z, mix( front, side, smoothstep( 0.25, 0.6, length( eye.xy ) ) ), smoothstep( -0.25, 0.05, d.z ) );     // the upright walls stay dark
+      }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 d = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+        float pane = birchPane( d, transformDirectionByInverseViewMatrix( geometryViewDir, viewMatrix ) );
+        vec3 room = reflectedLight.indirectSpecular * uPane.w * ( 0.05 + 0.95 * pane );        // the room's own lamps, paler and never brighter than the face allows
+        float lit = dot( room, vec3( 0.2126, 0.7152, 0.0722 ) );
+        room = mix( room, vec3( lit ), 0.7 ) * min( 1.0, ( 0.04 + 0.5 * pane ) / max( lit, 1e-4 ) );
+        reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, room, uDay ) + uDay * uPane.x * pane * mix( vec3( 0.86, 0.98, 1.12 ), vec3( 1.0 ), smoothstep( 0.1, 0.5, pane ) ) * diffuseColor.rgb;
+        reflectedLight.directSpecular *= mix( 1.0, 0.04 + 0.96 * pane, uDay ); }`);
+  };
+  m.customProgramCacheKey = () => 'birch window';
+  return m;
+}
+
 /** Call once in build(), before any part. No part of these watches glows, so nothing is tagged for the night view. */
 export function makeFinish(M) {
   const F = {}, sets = {};
@@ -74,10 +110,16 @@ export function makeFinish(M) {
     return sets[name];
   };
   F.sets = sets;
-  F.silver = withRoom(M.rhodium || M.polished, 'polished markers', 0.8);   // markers, hands, applied GS: the same on all four
-  F.hand = withRoom(M.brushed, 'brushed hands', 0.9);                      // flat to the front, where the display case is dark
+  /** Markers and hands: { cut, top }, the polished slopes and the brushed tops. On the dark dials the maker's are a good step
+   *  darker, tops 105 to 180 of 255 against 200 to 225 [R]. */
+  const PANES = { white: [{}, { flat: 0.68 }], dark: [{ k: 1.3, flat: 0.45 }, { k: 1.3, flat: 0.4 }] };
+  F.silver = (tone) => (sets[`silver ${tone}`] ||= { cut: windowed(M.rhodium || M.polished, `cut faces, ${tone} dial`, PANES[tone][0]), top: windowed(M.brushed, `brushed tops, ${tone} dial`, PANES[tone][1]) });
+  F.rehaut = withRoom(M.rehaut, 'ring inside the crystal', 1);
+  F.rehaut.color.set(0xc9cdd1);                                            // [R] pale on the white dials' pictures
+  F.cap = windowed(M.polished, 'cap', { flat: 1, low: 0.55 });              // [R] plain white from the front
   F.edge = withRoom(M.polished, 'polished bridge edges', 0.6);             // the movements' cut bevels
   F.blued = new THREE.MeshPhysicalMaterial({ name: 'blued steel', color: COL.blued, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.1 });
+  F.bluedHand = windowed(F.blued, 'blued seconds hand', { k: 2.6, flat: 0.5, low: 0.2, real: 0.3 });   // [R] a pale line along its lit side
   F.gilt = new THREE.MeshPhysicalMaterial({ name: 'gilt', color: COL.gilt, metalness: 1, roughness: 0.28 });
   F.ruby = new THREE.MeshPhysicalMaterial({ name: 'ruby', color: COL.ruby, metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 });
   return F;

@@ -31,7 +31,7 @@ const stations = (rows, bent) => {
 function blade(rows, top, { bent = false, strip = null } = {}) {
   const slopes = new Facets(), face = new Facets(), grain = new Facets(), tip = rows[rows.length - 1][0];
   const st = stations(rows, bent).map(([y, w, b]) => {
-    const z = top + (bent ? sag(y, tip) : 0);
+    const z = top;
     return { y, w, f: w - b, z, foot: z - FALL * Math.min(1, b / 0.15), under: z - THICK };
   });
   const c = strip ? strip[0] : 0, d = strip ? strip[1] : 0;
@@ -50,7 +50,9 @@ function blade(rows, top, { bent = false, strip = null } = {}) {
     if (c) slopes.face([[0, e.y, e.under], [q * c, e.y, e.under], [q * c, e.y, e.z - d], [0, e.y, e.z - d]], [0, s, 0]);
     slopes.face([[q * c, e.y, e.under], [q * e.w, e.y, e.under], [q * e.w, e.y, e.foot], [q * e.f, e.y, e.z], [q * c, e.y, e.z]], [0, s, 0]);
   }
-  return { slopes: slopes.geometry(), face: face.geometry(), grain: c ? grain.geometry() : null };
+  // bent once the faces know which way they look, so the slope along the bend is one mirror and not a row of small ones
+  const bend = (g) => { const p = g.attributes.position; if (bent) for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + sag(p.getY(i), tip)); return g; };
+  return { slopes: bend(slopes.geometry()), face: bend(face.geometry()), grain: c ? grain.geometry() : null };
 }
 
 /** Needle and tail in one: a flattened round, its top flat in the middle, its sides rounded off. */
@@ -95,6 +97,7 @@ const all = (...g) => merge(g.map(plain));
 
 export async function buildHands({ M, F, look }) {
   const strip = M.satin.clone(); strip.name = 'grained strip'; strip.color.multiplyScalar(0.55);   // [R] darker than the brushed tops from every side
+  const { cut, top: brushed } = F.silver(look.tone === 'white' ? 'white' : 'dark');
   const group = new THREE.Group(), hands = {}, made = [], blue = look.seconds === 'blue', spring = look.cal === '9RB2';
   const hand = (name, parts) => {
     const g = new THREE.Group();
@@ -107,15 +110,15 @@ export async function buildHands({ M, F, look }) {
   // each hand carries its own pipe, so nothing under the centre is open
   const hourPipe = lathe([[[0.95, D.dialZ - 0.05], [0.95, ht - THICK]]], { segs: 48 });
   const minutePipe = lathe([[[0.62, ht - 0.02], [0.62, mt - THICK]]], { segs: 40 });
-  hand('hour', [[hour.face, F.hand, 'brushed top'], [all(hour.slopes, hourPipe), F.silver, 'polished slopes'], [hour.grain, strip, 'grained strip']]);
-  hand('minute', [[minute.face, F.hand, 'brushed top'], [all(minute.slopes, minutePipe), F.silver, 'polished slopes']]);
+  hand('hour', [[hour.face, brushed, 'brushed top'], [all(hour.slopes, hourPipe), cut, 'polished slopes'], [hour.grain, strip, 'grained strip']]);
+  hand('minute', [[minute.face, brushed, 'brushed top'], [all(minute.slopes, minutePipe), cut, 'polished slopes']]);
 
   const b1 = s1 + 0.1, inner = spring ? CAP : blue ? TUBE : 0.43;     // top of the ring round the boss
   const boss = lathe([[[RING, s0 - 0.02], [RING, b1 - 0.05]], [[RING, b1 - 0.05], [RING - 0.06, b1]], [[RING - 0.06, b1], [inner, b1]], [[0.2, s0 - 0.02], [RING, s0 - 0.02]]], { segs: 56 });
   const post = lathe([[[0.34, mt - 0.05], [0.34, s0]]], { segs: 32 });
   const parts = [], dome = (r, z0, z1) => { const row = []; for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI / 2; row.push([r * Math.cos(a), z0 + (z1 - z0) * Math.sin(a)]); } row[10][0] = 0; return lathe([row], { segs: 48 }); };
   let steel = [post];
-  if (spring) steel.push(dome(CAP, b1 - 0.01, top));
+  if (spring) parts.push([dome(CAP, b1 - 0.01, top), F.cap, 'cap']);
   else if (blue) {                                                     // a tube with its end open
     steel.push(lathe([[[TUBE, b1 - 0.02], [TUBE, b1 + 0.05]], [[TUBE, b1 + 0.05], [0.12, b1 + 0.05]]], { segs: 32 }));
     parts.push([plain(new THREE.CircleGeometry(0.125, 24).translate(0, 0, b1 + 0.02)), M.dark, 'end of the tube']);
@@ -124,8 +127,8 @@ export async function buildHands({ M, F, look }) {
     parts.push([plain(new THREE.CircleGeometry(0.39, 48).translate(0, 0, b1 + 0.09)), M.satin, 'cap']);
   }
   const body = all(needle([s0, s1]), boss);
-  if (blue) parts.push([body, F.blued, 'blued steel']); else steel.push(body);
-  hand('seconds', [...parts, [all(...steel), F.silver, 'polished steel']]);
+  if (blue) parts.push([body, F.bluedHand, 'blued steel']); else steel.push(body);
+  hand('seconds', [...parts, [all(...steel), cut, 'polished steel']]);
 
   return {
     group,
