@@ -169,7 +169,7 @@ export function buildClasp({ M, S = {}, report }) {
   const { L } = solveBand(), o = bins(), group = new THREE.Group();
   cover(o); plaque(o); ends(o); blades(o);
   const lay = (s) => s.geometry().rotateY(Math.PI).translate(0, 0, L.seam[1]), bright = S.edge || (M && M.polished);
-  group.add(mesh([lay(o.brushed)], shaded(S.brushed, M), 'clasp, brushed'), mesh([lay(o.edge)], bright, 'clasp, polished edges', false), mesh([lay(o.head)], S.satin || (M && M.satin), 'clasp, satin', false), mesh([lay(o.dark)], M && M.gasket, 'clasp, seams'));
+  group.add(mesh([lay(o.brushed)], S.band || shaded(S.brushed, M), 'clasp, brushed'), mesh([lay(o.edge)], bright, 'clasp, polished edges', false), mesh([lay(o.head)], S.satin || (M && M.satin), 'clasp, satin', false), mesh([lay(o.dark)], M && M.gasket, 'clasp, seams'));
   group.name = 'clasp';
   if (report) report.clasp = { triangles: group.children.reduce((t, m) => t + m.geometry.index.count / 3, 0), cover: +(COVER.hinge - COVER.free).toFixed(1) };
   return { group };

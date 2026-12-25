@@ -382,7 +382,7 @@ export function buildBracelet({ M, S = {}, report }) {
       for (const b of Object.keys(l)) if (l[b].I.length) all[b].push(turn(l[b].geometry().applyMatrix4(m)));
     }
   }
-  const group = new THREE.Group(), steel = shaded(S.brushed, M), bright = S.zaratsu || (M && M.polished);
+  const group = new THREE.Group(), steel = S.band || shaded(S.brushed, M), bright = S.zaratsu || (M && M.polished);
   group.add(mesh(all.brushed, steel, 'links'), mesh(all.ends, steel, 'end links', false), mesh([...all.edge, ...all.endEdge], bright, 'polished edges', false), mesh(all.head, S.satin || (M && M.satin), 'screw heads', false), mesh(all.dark, M && M.gasket, 'seams'));
   if (report) report.bracelet.triangles = group.children.reduce((t, m) => t + m.geometry.index.count / 3, 0);
   return { group };

@@ -28,7 +28,7 @@ const RATCHET = 2.02;       // [E] the two ratchet wheels
 const BALANCE = 2.42;       // [R] top of the balance's rim
 const PLATE = 3.3;          // [R] the main plate with its circular graining
 const R_BODY = 15.3;        // [R] the movement's body; its flange has the published diameter
-const REST = 1.4 * DEG;     // [R] how the rotor hangs in the maker's picture of the cased back
+const REST = -1.4 * DEG;    // [R] how the rotor hangs in both of the maker's pictures: its arm by the crown just covers the fifth small ruby and the engraving's first figure
 const AMPLITUDE = 2.4;      // [E] the balance's swing either way, radians
 const BEAT = 100;           // [M] milliseconds a half-swing: 36,000 an hour
 const BEV = 0.16;           // [R] width of the bridges' polished edge
@@ -223,9 +223,9 @@ const TRAIN = [[-9.55, 7.7], [-10.9, 5.7], [-10.72, 5.35, 1], [-10.57, 4.85, 1],
   [-2.5, -2.3], [-2.05, -1.2, 1], [-1.9, 0, 1], [-1.95, 1.6, 1], [-2.18, 3.7], [-3.3, 4.02, 1], [-4.2, 4.42, 1], [-5.0, 4.96, 1], [-6.0, 5.75, 1], [-7.0, 6.47, 1], [-8.0, 7.05, 1], [-8.9, 7.47, 1]];
 const UPPER = [[6.7, 10.22], [5.5, 9.0], [4.0, 7.3, 1], [3.45, 6.55, 1], [2.95, 5.85, 1], [2.35, 5.22, 1], [1.6, 4.72, 1], [0.7, 4.33, 1], [-0.2, 4.12, 1], [-1.2, 4.0, 1], [-1.75, 3.95], [-1.7, 2.6], [0.6, 2.55, 1], [2.3, 1.8, 1], [2.9, 1.9], [3.45, 2.62], [4.22, 3.4], [4.28, 3.85, 1], [4.5, 4.4, 1], [4.9, 4.92, 1], [5.4, 5.3, 1], [6.0, 5.5, 1], [6.6, 5.56, 1], [7.02, 5.55], [7.9, 6.17], [8.9, 6.8], [9.75, 7.25], [9.1, 7.95, 1], [8.4, 8.72, 1], [7.6, 9.53, 1]];
 const RIGHT = [[10.45, 6.33], [9.0, 5.58], [8.0, 5.04, 1], [7.45, 4.76, 1], [6.9, 4.66, 1], [6.35, 4.54, 1], [5.86, 4.22, 1], [5.52, 3.72, 1], [5.35, 3.15, 1], [5.08, 2.7], [4.15, 1.9], [4.42, 1.2, 1], [4.5, 0.2, 1], [4.4, -0.72], [5.3, -0.35, 1], [6.2, -0.1, 1], [6.95, 0.03, 1], [7.5, -0.06, 1], [8.1, -0.3, 1], [8.8, -0.47, 1], [9.5, -0.48, 1], [10.3, -0.3, 1], [11.2, 0.05, 1], [12.27, 0.3], [12.24, 1.1, 1], [12.12, 2.1, 1], [11.87, 3.1, 1], [11.48, 4.25, 1], [11.0, 5.3, 1]];
-const BARREL = [[-12.2, 1.9], [-12.36, 1.0, 1], [-12.41, 0, 1], [-12.33, -1.0, 1], [-12.13, -2.0, 1], [-11.85, -3.2, 1], [-11.6, -4.3, 1], [-11.33, -4.98], [-10.85, -5.02, 1], [-10.35, -5.3, 1], [-10.02, -5.75, 1], [-9.88, -6.3, 1], [-9.95, -6.95],   // below here the weight hides it [E]
+const BARREL = [[-12.2, 1.5], [-12.36, 0.8, 1], [-12.41, 0, 1], [-12.33, -1.0, 1], [-12.13, -2.0, 1], [-11.85, -3.2, 1], [-11.6, -4.3, 1], [-11.33, -4.98], [-10.85, -5.02, 1], [-10.35, -5.3, 1], [-10.02, -5.75, 1], [-9.88, -6.3, 1], [-9.95, -6.95],   // below here the weight hides it [E]
   ...arc(12.15, 218.5, 350, 44).map(p => [...p, 1]), [12.08, -1.33], [11.2, -1.42, 1], [10.0, -1.68, 1], [9.2, -1.74, 1], [8.5, -1.65, 1], [7.85, -1.4, 1], [7.4, -1.12], [6.6, -1.2, 1], [5.92, -1.47],
-  ...arc(6.1, -14.5, -133, 40).slice(1, -1).map(p => [...p, 1]), [-4.3, -4.41], ...arc(2.36, -60, -164, 12, [-5.71, -2.45]).slice(1, -1).map(p => [...p, 1]), [-8.0, -3.05], [-8.1, -2.0, 1], [-8.28, -1.2, 1], [-8.6, -0.55, 1], [-9.05, 0.05, 1], [-9.6, 0.65, 1], [-10.2, 1.2, 1], [-10.9, 1.6, 1], [-11.6, 1.84, 1]];
+  ...arc(6.1, -14.5, -133, 40).slice(1, -1).map(p => [...p, 1]), [-4.3, -4.41], ...arc(2.36, -60, -164, 12, [-5.71, -2.45]).slice(1, -1).map(p => [...p, 1]), [-8.0, -3.05], [-8.1, -2.0, 1], [-8.28, -1.2, 1], [-8.6, -0.55, 1], [-9.05, 0.05, 1], [-9.6, 0.51, 1], [-10.2, 0.94, 1], [-10.9, 1.26, 1], [-11.6, 1.45, 1]];
 // the frosted lower rim; it runs on a little under the bridge that stands on it
 const RIMS = [
   [[-8.75, 12.6], [-11.95, 9.45], [-9.05, 8.28], [-6.0, 9.0], [-6.45, 10.75]],
@@ -431,7 +431,7 @@ export async function build9SA5({ M, F, S, frozen, report }) {
   const decks = { cock: top(COCK), train: top(TRAIN), upper: top(UPPER), right: top(RIGHT), barrel: top(BARREL) };
   const small = (c) => [disc(c, 0.53, 44), 0.08], large = (c) => [disc(c, 1.05, 64), 0.14];
   // [R] two lines round the axis at the crown's end of the barrel bridge; the rotor hides the end of the longer one in every picture
-  const gold = [...marks(), ...evenArc('FORTY-SEVEN JEWELS', 10.47, 181.8, 3.256, 0.6), ...evenArc('9SA5A', 11.46, 178.75, 3.03, 0.6)], goldCut = engraved(gold, at(DECK)), serial = plainArc('10000001', 11.42, 4.6, 0.62, 0.42), serialCut = engraved(serial, at(DECK), { deep: 0.05 });
+  const gold = [...marks(), ...evenArc('FORTY-SEVEN JEWELS', 10.47, 184.0, 3.256, 0.6), ...evenArc('9SA5A', 11.46, 180.95, 3.03, 0.6)], goldCut = engraved(gold, at(DECK)), serial = plainArc('10000001', 11.42, 4.6, 0.62, 0.42), serialCut = engraved(serial, at(DECK), { deep: 0.05 });
   const deck = (line, holes, h, inks = []) => put(solid(line, holes, { z0: at(h), z1: at(DECK), bevel: BEV, inks: inks.map(g => g[0]) }), 'deck');
   deck(decks.cock, [[disc(AXIS, 1.02, 64), 0.08]], COCK_UNDER);
   deck(decks.train, [...['j1', 'j2', 'j3', 'j4', 'j6', 'k2'].map(k => small(J[k])), [disc(DECK_SCREW, 0.75, 52), 0.06]], UNDER);
@@ -605,7 +605,7 @@ export async function build9SA5({ M, F, S, frozen, report }) {
     if (BALANCE - 0.14 - COCK_UNDER < 0.15) report.warnings.push('movement: the balance runs too close to its bridge');
   }
 
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 2.2 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2 - REST, rest: REST, pull: 26, drag: 2.2 });
   const tick = (date, dt, camera) => {
     rotor.rotation.z = hang.step(dt, camera, body, frozen);
     if (frozen) return;

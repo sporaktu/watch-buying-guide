@@ -76,7 +76,7 @@ const only = (() => {
 export async function build({ M, renderer, frozen = false, model = null }) {
   const group = new THREE.Group();
   group.name = 'watch';
-  const report = { warnings: [] }, F = makeFinish(M);
+  const report = { warnings: [] }, F = makeFinish(M, renderer);
 
   // What a part made is freed when it is taken off. What the kit and finish.js made stays: other parts wear it.
   const kept = () => {
@@ -150,6 +150,7 @@ export async function build({ M, renderer, frozen = false, model = null }) {
     disposed = true; asked++;
     for (const { part } of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
     for (const m of [...Object.values(F), ...Object.values(F.sets).flatMap(s => Object.values(s))]) if (m && m.isMaterial) m.dispose();
+    F.dispose();
   };
   return { group, tick, press, dispose, report, setModel, get model() { return worn.ref; } };
 }

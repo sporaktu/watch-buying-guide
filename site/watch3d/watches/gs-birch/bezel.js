@@ -51,7 +51,9 @@ function crystal(M) {
 
   const outer = M.crystal.clone(), inner = M.crystalInner.clone();        // own copies: other parts share M
   outer.name = 'crystal outside'; inner.name = 'crystal inside';
-  outer.specularIntensity = 0.13; inner.specularIntensity = 0.06;
+  // [R] Coated inside, so it hardly shows. At 0.13 and 0.06 a lamp in it laid a grey veil over the dark dials from low down:
+  // the green one read 163, 165, 167 under it and 63, 61, 57 with the crystal taken off, against the maker's 13, 44, 41.
+  outer.specularIntensity = 0.045; inner.specularIntensity = 0.02;
   // A lamp in the glass lightens what is behind it towards white and never past it: plain adding washed the white dials out.
   for (const m of [outer, inner]) { m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcColorFactor; }
   // The kit's glass only adds reflections; the ground edge also has a faint pale body.

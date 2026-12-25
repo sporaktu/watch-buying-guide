@@ -2,6 +2,8 @@
 // A part takes its case metals from F.metal(look.metal), never from M directly: the Night Birch is titanium.
 // A part that needs a map of its own (the dial, the engraving) clones the material here and adds the map.
 import * as THREE from '../../vendor/three.module.js';
+import { calm } from '../../families/datejust/finish.js';
+import { BAND, POLISH, SATIN, keepRoom, makeRooms } from './rooms.js';
 
 export const COL = {
   dials: {                   // [R] sampled on the maker's front pictures; ground, the pressed-in dark, the lit crest
@@ -32,6 +34,7 @@ float birchRoom( vec3 d ) {
   float side = 0.5 + 0.5 * sin( 5.0 * d.y + 3.0 * d.z + 0.6 );
   return 0.15 + 0.5 * mix( fold * fold, side * side, smoothstep( 0.7, 0.95, abs( d.x ) ) );
 }`;
+const GLARE = 0.8;        // the share of the stage's hard lamps taken off the case metal, as on the Constellation
 const CASE_DAY = 1 / 8;   // what the display case gives a kit steel by day (kit/display.js, GAIN)
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');
 
@@ -92,24 +95,41 @@ export function windowed(kit, name, { k = 1.6, flat = 0.62, low = 0.125, real = 
 }
 
 /** Call once in build(), before any part. No part of these watches glows, so nothing is tagged for the night view. */
-export function makeFinish(M) {
-  const F = {}, sets = {};
+export function makeFinish(M, renderer) {
+  const F = {}, sets = {}, rooms = renderer ? makeRooms(renderer) : null;
   const tint = (kit, name, color) => { const m = kit.clone(); m.name = name; m.color.multiply(new THREE.Color(color)); if (kit.userData.sparkle) m.userData.sparkle = { ...kit.userData.sparkle }; return m; };
-  /** The metals of a case and its bracelet: { zaratsu, edge, polished, brushed, satin }. zaratsu: broad mirrors (lug facets,
-   *  bezel slope, lug ends, crown cap). edge: narrow polished edges and bevels. brushed: hairline. satin: fine blasted. */
+  // The kit's tile of scratches, laid a little coarser than its own two rows in 9 mm: just coarse enough to show as hairline with
+  // the head in view, as on the maker's pictures. At the Constellation's 0.38 and 0.75 it read as stripes on these broad links.
+  const laid = (map, along, across) => { if (!map) return map; const t = map.clone(); t.repeat.set(along, across); t.needsUpdate = true; return t; };
+  F.hairMap = laid(M.brushed.map, 0.8, 1); F.hairNormal = laid(M.brushed.normalMap, 0.8, 1.2);
+  const HAIR = { map: F.hairMap, normalMap: F.hairNormal, anisotropy: 0.36, roughness: 0.22, normalScale: new THREE.Vector2(0.2, 0.2) };     // [E] a shorter streak than the kit's 0.56, which blurs a link's pale and dark into one
+  // The kit's steel in one of this watch's own rooms. calm: less of the stage's hard lamps, which laid one white sheet over the
+  // brushing. keepRoom: a share of the same room in the display case, whose own is nearly black. calm is the Datejust's.
+  const roomed = (kit, name, room, text, k, color, more = {}) => {
+    const m = tint(kit, name, color ?? 0xffffff);
+    Object.assign(m, more);
+    if (rooms) m.envMap = rooms[room];
+    return keepRoom(calm(m, GLARE), text, k, room);
+  };
+  /** The metals of a case and its bracelet: { zaratsu, edge, polished, brushed, band, satin }. zaratsu: broad mirrors (lug facets,
+   *  bezel slope, lug ends, crown cap). edge: narrow polished edges and bevels. brushed: the case's hairline. band: the links' and the
+   *  clasp's, for parts with grey vertex colours only (without them it draws black). satin: fine blasted. */
   F.metal = (name) => {
     if (!sets[name]) {
       const c = name === 'titanium' ? COL.titanium : null;
       sets[name] = {
-        zaratsu: withRoom(M.polished, `zaratsu ${name}`, 1, c),
-        edge: withRoom(M.polished, `polished edges ${name}`, 0.6, c),
+        zaratsu: roomed(M.polished, `zaratsu ${name}`, 'polish', POLISH, 2.5, c),
+        edge: roomed(M.polished, `polished edges ${name}`, 'polish', POLISH, 2.1, c),
         polished: c == null ? M.polished : tint(M.polished, 'polished titanium', c),
-        brushed: withRoom(M.brushed, `brushed ${name}`, 0.55, c),   // hairline: pale from every side, as in the maker's pictures
+        brushed: roomed(M.brushed, `brushed ${name}`, 'satin', SATIN, 2.1, c, HAIR),
+        band: roomed(M.brushedAO, `brushed links ${name}`, 'band', BAND, 2.3, c, { ...HAIR, vertexColors: true }),
         satin: c == null ? M.satin : tint(M.satin, 'satin titanium', c),
       };
     }
     return sets[name];
   };
+  F.dispose = () => { if (rooms) rooms.dispose(); for (const t of [F.hairMap, F.hairNormal]) if (t) t.dispose(); };
+  if (rooms) Object.assign(F, { roomPolish: rooms.polish, roomBand: rooms.band, roomSatin: rooms.satin });     // index.js keeps every texture it finds here
   F.sets = sets;
   /** Markers and hands: { cut, top }, the polished slopes and the brushed tops. On the dark dials the maker's are a good step
    *  darker, tops 105 to 180 of 255 against 200 to 225 [R]. */

@@ -68,8 +68,15 @@ None. Grand Seiko names none and none shows, so nothing glows at night.
 - The dials' tone is painted, and the site's light may move it only so far (`painted` in `dial.js`), because the studio's lamp would
   wash the white ones out and the display case would darken them.
 - Markers and hands mirror a drawn window (`windowed` in `finish.js`); the site's own room gives these small faces one flat grey.
-- Zaratsu faces, narrow edges and brushed steel keep a least light of their own (`withRoom` in `finish.js`), so that none goes black.
-  Both drawn lights go out at night and are off on the wrist.
+- The case, bezel, links and clasp mirror three rooms of the watch's own (`rooms.js`), read off the maker's front and three-quarter
+  pictures with the model laid under the maker's cameras: one for the Zaratsu faces, one for the links, one for the brushed case. They
+  are the kit's own steels with settings: `M.polished`, `M.brushed`, and `M.brushedAO` where a part carries painted shade. `calm` from
+  the Datejust takes four fifths of the stage's hard lamps off them.
+- In the display case the same steels keep a dim copy of their room (`keepRoom` in `rooms.js`). It is the Datejust's `keepLight` with a
+  lower floor: 0.12 for 0.4, because 0.4 turned the dark sweeps grey.
+- The ring inside the crystal and the movements' cut bevels keep a drawn least light (`withRoom` in `finish.js`).
+  All drawn lights go out at night and are off on the wrist.
+- The green and black dials go darker as they tip (`tipped` in `dial.js`), as in the maker's three-quarter pictures.
 - Ground that the hands and print cover in every picture is filled in with pieces of the same pattern from elsewhere on that dial.
 - The three Hi-Beats share one pressing. The real ones differ a little from watch to watch.
 - Shade in the bracelet's joints, on the movements' plates and round the markers is painted.
@@ -86,13 +93,13 @@ holes, the inside of the clasp, the rear face of the bracelet's end links, and t
 
 ## Known faults
 
-- Dials from a low three-quarter angle: the green and the black ones come out lighter than in the maker's picture taken from there, and
-  the Spring Drive's light ridges fainter. From the front the tones agree within a few steps of 255.
-- 9SA5: a gold "9" of the barrel bridge's lettering shows above the rotor's left arm at rest; in the maker's picture the arm hides it.
-  The balance rim is lit too evenly, and the hairspring shows about four turns of seven.
+- From three-quarter the dark sweep under the bezel is narrower and paler than in the maker's picture, and each link goes from pale to
+  dark more softly. The brushed ring on the bezel is more even than the real one.
+- In the display case the lamps lay small bright points on the bezel, which the maker's pictures don't have.
+- From three-quarter the Spring Drive's bark shows as fine upright streaks; the maker's shows pale curved ridges.
+- 9SA5: the balance rim is lit too evenly, and the hairspring shows about four turns of seven.
 - 9RB2: the bridge is brighter right of the rotor's hub than in the maker's picture, the jewels are a flatter pink, and the setting
   works at the lower left of the crown's side are simplified.
-- In the studio light the bracelet's 6 o'clock half is darker than in the maker's pictures. The display case shows it paler.
 - A picture now and then lacks one large mesh (the hand, the bracelet, the room). With `tools/held-depth.mjs` as it is: 8 of 148 pictures
   of this watch, none of 116 of the Lake Suwa and the Sinn 556. With other scripts at the same views: none of 912. No graphics error was
   reported and the cause is not known. Look at every picture, and shoot again if a part is missing.

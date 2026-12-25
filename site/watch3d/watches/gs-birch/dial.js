@@ -260,12 +260,13 @@ const FOLD = {
   dark: { swing: [1.23, 0.3, 0.9, 1.5], sand: [0.08, 0.14], dim: 0.05, keep: 0, deepest: 0.5, highest: 1 },
 };
 // NOT IN DIMS: sampled again on the maker's front pictures laid flat, without markers, hands, print and their shade
+// tipped: [R] from the maker's three-quarter camera the green plate is (13,44,41) where it is (41,69,71) from the front; the black one hardly changes
 const TONES = {
   fine: { ground: '#edeeef', ring: '#cfd2d5', print: '#2a2e34' },
   deep: { ground: '#d8dbdd', ring: '#d2d5d8', print: '#23282b' },
-  green: { ground: '#203436', crest: '#2c8268', ring: '#10292a', print: '#f1f2f4' },
+  green: { tipped: 0.42, ground: '#203436', crest: '#2c8268', ring: '#10292a', print: '#f1f2f4' },
   // not from its front picture, which a blue forest lights: from the three taken on plain white, and Fratello's photo
-  night: { ground: '#1b191a', crest: '#866c61', ring: '#121112', print: '#ebe9e8' },
+  night: { tipped: 0.85, ground: '#1b191a', crest: '#866c61', ring: '#121112', print: '#ebe9e8' },
 };
 const toneOf = (look) => ({ ...COL.dials[look.tone], ...TONES[look.tone === 'white' ? look.birch : look.tone] });
 
@@ -377,21 +378,23 @@ const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');
  *   usual: the light on it square on, [studio, display case, wrist];  soft: how far it follows less light (1: all the way);
  *   gain: how much lighter it gets at most.  By night it follows the light all the way down.
  *   folds: the plate's bark, crest: the colour of its ridges (dark dials);  shadow: what is left where the hands take the lamp away
+ *   tipped: what is left of the tone seen from low down
  */
-function painted(m, { usual, soft = 0.4, gain = 0.04, folds = null, crest = null, shadow = 1 }) {
-  const c = new THREE.Color(crest ?? '#ffffff').convertLinearToSRGB(), uLit = { value: new THREE.Vector4(usual[0], soft, gain, 1) }, uShadow = { value: shadow };
+function painted(m, { usual, soft = 0.4, gain = 0.04, folds = null, crest = null, shadow = 1, tipped = 1 }) {
+  const c = new THREE.Color(crest ?? '#ffffff').convertLinearToSRGB(), uLit = { value: new THREE.Vector4(usual[0], soft, gain, 1) }, uShadow = { value: shadow }, uTipped = { value: tipped };
   const f = folds && { uFold: { value: new THREE.Vector4(...folds.swing) }, uSand: { value: new THREE.Vector2(...folds.sand) }, uHold: { value: new THREE.Vector3(folds.dim, folds.keep, folds.deepest) }, uCrest: { value: new THREE.Vector4(c.r, c.g, c.b, crest ? 1 : 0) }, uTop: { value: folds.highest }, uSoft: { value: folds.soft ?? 0 } };
   m.onBeforeRender = (_, scene) => {
     const day = uLit.value.w = Math.min(1, m.envMap ? m.envMapIntensity * 8 : scene.environmentIntensity);
     uLit.value.x = 1 + day * (usual[onWrist(scene) ? 2 : m.envMap ? 1 : 0] - 1);              // the display case gives a kit steel 1/8 by day
   };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uLit, uShadow }, f);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `${SHOW}${f ? FOLDS : ''}uniform vec4 uLit; uniform float uShadow;\nvoid main() {`).replace('#include <opaque_fragment>', `
+    Object.assign(s.uniforms, { uLit, uShadow, uTipped }, f);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `${SHOW}${f ? FOLDS : ''}uniform vec4 uLit; uniform float uShadow; uniform float uTipped;\nvoid main() {`).replace('#include <opaque_fragment>', `
       {
         const vec3 grey = vec3( 0.2126, 0.7152, 0.0722 );
         float seen = dot( outgoingLight, grey ) / max( dot( diffuseColor.rgb, grey ), 0.03 ), x = seen / uLit.x;
         float level = x < 1.0 ? mix( x, pow( max( x, 1e-4 ), uLit.y ), uLit.w ) : 1.0 + uLit.z * ( 1.0 - exp( 1.5 * ( 1.0 - x ) ) );
+        level *= mix( uTipped, 1.0, smoothstep( 0.42, 0.9, abs( dot( normalize( vViewPosition ), normalize( vNormal ) ) ) ) );
         #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
         if ( receiveShadow && uShadow < 1.0 ) { DirectionalLightShadow q = directionalLightShadows[ 0 ]; level *= mix( uShadow, 1.0, getShadow( directionalShadowMap[ 0 ], q.shadowMapSize, q.shadowIntensity, q.shadowBias, q.shadowRadius, vDirectionalShadowCoord[ 0 ] ) ); }
         #endif
@@ -427,7 +430,7 @@ export async function buildDial({ M, F, look, renderer, report }) {
     name: `birch ${look.tone}`, map: art.map, normalMap: art.normalMap, roughnessMap: art.surface, roughness: 1, metalnessMap: art.surface, metalness: 1, specularIntensity: pale ? 1 : 0.5,
   });
   skin.userData.sparkle = { room: 'soft', strength: 1 };
-  painted(skin, pale ? { usual: LIGHT.pale, folds: FOLD[look.birch], shadow: 0.62 } : { usual: LIGHT.dark, soft: 0.5, gain: 0.12, folds: FOLD.dark, crest: TONES[look.tone].crest, shadow: 0.62 });
+  painted(skin, pale ? { usual: LIGHT.pale, folds: FOLD[look.birch], shadow: 0.62 } : { usual: LIGHT.dark, soft: 0.5, gain: 0.12, folds: FOLD.dark, crest: TONES[look.tone].crest, shadow: 0.62, tipped: TONES[look.tone].tipped });
   add(merge([field, ring]), skin, 'dial plate and minute ring', false);
   add(lathe([[[D.glassR, D.rehautZ], [D.ringR, D.ringZ - 0.02]]], { segs: 200 }), pale ? F.rehaut : M.rehaut, 'rehaut', false);
 
