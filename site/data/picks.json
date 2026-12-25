@@ -4648,6 +4648,52 @@
     "strap": "Folding clasp in white gold"
    },
    "watch3d": "patek-5172g"
+  },
+  {
+   "key": "hermes-heure-h-small-gold",
+   "brand": "Hermès",
+   "brandKey": "Hermès",
+   "origin": "Switzerland",
+   "model": "Heure H Small, gold plated (W404380WW00)",
+   "price": "$4,025",
+   "priceNote": " on leather (Hermès's US price in December 2025)",
+   "chips": [
+    "Quartz",
+    "Square dial",
+    "Two hands"
+   ],
+   "why": "The case is the brand's initial, and it still works as a watch: the dial sits square in the middle and the numerals are easy to read. It's about 21mm across the body, so it suits a small wrist best.",
+   "buy": [
+    {
+     "name": "Hermès website",
+     "note": "maker's page",
+     "url": "https://www.hermes.com/us/en/product/heure-h-watch-small-model-25mm-W404380WW00/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "hermes.com",
+    "url": "https://www.hermes.com/us/en/product/heure-h-watch-small-model-25mm-W404380WW00/"
+   },
+   "tags": [
+    "light"
+   ],
+   "tier": "core",
+   "specs": {
+    "movement": "Swiss quartz",
+    "movementNote": "Hours and minutes",
+    "battery": "None listed",
+    "case": "Gold-plated steel, 21mm wide",
+    "water": "30m",
+    "crystal": "Sapphire with anti-glare coating",
+    "adjust": "No: pin buckle",
+    "strap": "Gold-brown Epsom calfskin on a gold-plated pin buckle"
+   },
+   "img": "hermes-heure-h-small-gold",
+   "watch3d": "hermes-heure-h-25",
+   "watch3dRef": "W404380WW00"
   }
  ],
  "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models carry the latest price I have for each. Some of those are from earlier in 2026, and the Oyster Perpetual 41's and Sinn 104's are from 2025. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
@@ -4713,7 +4759,7 @@
   "baume-mercier": "The movement is what your $4,300 is paying for. It was built for the brand, runs five days and resists magnets, and the warranty stretches to eight years when you register the watch.",
   "farer": "There's very little risk in buying one. Farer gives you 30 days to send it back and guarantees the movement for five years, and that movement is a top-grade Swiss one with about 68 hours of reserve.",
   "halios": "The best value here, if you can catch one. A one-person maker is giving you titanium, double-domed sapphire, 200m of water resistance and a 65-hour Swiss movement. Batches come and go fast, and every color was sold out at last check, so only go for it when one is open.",
-  "trafford-crossroads-s-40-fern": "It's the only square watch in the list, and you'll be winding its Swiss Sellita movement every day or two. Fern was a first-season color and has sold out. The permanent Core version in blue or red is the same watch, on pre-order.",
+  "trafford-crossroads-s-40-fern": "Square watches are rare in this list, and you'll be winding this one's Swiss Sellita movement every day or two. Fern was a first-season color and has sold out. The permanent Core version in blue or red is the same watch, on pre-order.",
   "mido-ocean-star-39-champagne": "At 10.5mm thick, it's the slimmest real dive watch here, and it still has a screw-down crown, 200m of water resistance and a 72-hour reserve. The bezel insert is aluminum, and the diver's extension is the only adjustment in the clasp.",
   "hamilton-khaki-field-expedition-white": "Hamilton supplied field watches to the US military, and this one sticks to that easy-to-read style. For about $1,200 you get a tough everyday watch with a Swiss movement that goes 80 hours on a full wind.",
   "certina": "Spec for spec, no other dive watch here gives you as much for the money. It's rated to 300m and certified to the ISO dive-watch standard. The 80-hour movement is one of the longest-running at this price, and its hairspring shrugs off magnets.",
@@ -4797,7 +4843,8 @@
   "universal-geneve-polerouter-date": "You buy this for the dial and the small rotor, which leaves most of the movement in view. It costs more than the Alpine Eagle and I couldn't find market prices, so I can't tell you what it'd fetch later. The steel bracelet comes only with this blue dial. The black one is on alligator.",
   "jlc-master-control-chronograph-calendar": "You get a column-wheel chronograph, day, date, month and moon phase in one 40mm case. It's under a quarter of the Patek 5172G, though you give up hand-winding and get a busier dial. Used asks sit thousands below list, so look there first.",
   "jlc-master-control-chronometre-date": "I'd pick this over bigger integrated watches if your wrist is small or you wear long sleeves. It lists for $2,800 less than the Alpine Eagle and runs ten hours longer. There's no lume at all and only 50m of water resistance, so it's a smart daily watch rather than a tough one.",
-  "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail."
+  "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail.",
+  "hermes-heure-h-small-gold": "The letter is the whole design, so you'll know quickly if you like it. The Small is about 21mm across the body and 6.5mm thick by my estimate, and it runs on a Swiss quartz movement, so there's nothing to wind. Hermès rates it to 30m and says to keep it away from water on leather. It also comes in plain steel, on other leathers and in three more sizes."
  },
  "how": {
   "jack-mason-frontier-gmt-alpine": [
