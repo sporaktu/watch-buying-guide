@@ -13,7 +13,7 @@ This is not in `docs/watch3d-playbook.md` because the playbook is frozen with th
 | Contact shade | `shade` | From a picture of the watch's depth, how closed in each spot is by what stands round it. It holds back the room's light, and the lamps' a little |
 | The watch in its own metal | `mirror` | A polished face follows its reflection through the depth picture and shows the part it meets, from the frame before. Satin sends four short rays and blurs them |
 | Lamp shadows | with `mirror` | Crisp where a part touches, softer with the drop. Full quality only |
-| Glass | `glass` | What is seen through the crystal's bevel or dome is shifted as sapphire shifts it. Where that is under a pixel nothing is drawn, so the middle of the dial is untouched |
+| Glass | `glass` | What is seen through a domed crystal's edge is shifted as sapphire shifts it. Bevels are left as they were: bending the dial there showed a second, cut-off piece of it. Where that is under a pixel nothing is drawn, so the middle of the dial is untouched |
 | Macro lens | `lens` | Nearer than about 100 mm and nearly still, what lies more than 12 mm behind or before the focus softens |
 | Studio | none | A 1024 reflection map at full quality, and soft boxes that fall off instead of flat cards (`GRADED` in `kit/display.js`) |
 
@@ -21,7 +21,8 @@ This is not in `docs/watch3d-playbook.md` because the playbook is frozen with th
 shade alone, `lightest` nothing. When three frames in four take over 28 ms, the parts go one by one in the order lens,
 mirror, shade, glass (two at a time under ten frames a second), and only then the glare.
 
-`mount(..., { look: 'sharp' })` and `{ look: 'plain' }` override the address. The report on the page carries `look` when
+`mount(..., { look: 'sharp' })` and `{ look: 'plain' }` override the address. The parts step down only while the frame loop runs: a test page must call
+`handle.start()`. The report on the page carries `look` when
 it is on: read it before you trust a picture.
 
 ## What a watch must keep to

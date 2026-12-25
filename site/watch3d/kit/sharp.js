@@ -44,6 +44,10 @@ const PARS = `
 		}
 		return sum.y > 0.05 ? vec2( sum.x / sum.y, 1.0 ) : vec2( 1.0, 0.0 );
 	}
+	/** The shade with the light that comes back off the walls themselves: pale, steel and golden ones fill their own corners (Jimenez 2016). */
+	vec3 sharpOpen( const in float ao, const in vec3 wall ) {
+		return max( vec3( ao ), ( ( ao * ( 2.0404 * wall - 0.3324 ) + ( - 4.7951 * wall + 0.6417 ) ) * ao + ( 2.7552 * wall + 0.6903 ) ) * ao );
+	}
 	/** The light a pixel of the finished picture stood for: sRGB and the Neutral tone mapping undone. */
 	vec3 sharpLight( vec3 c ) {
 		c = mix( c / 12.92, pow( ( c + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, c ) );
@@ -98,16 +102,18 @@ const PARS = `
 	/** What the lobe of a face meets: one ray for a mirror, a few spread over the lobe for satin. */
 	vec4 sharpMirror( const in vec3 P, const in vec3 N, const in vec3 V, const in float rough ) {
 		vec3 R = reflect( - V, N );
-		float noise = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
+		vec2 cell = floor( gl_FragCoord.xy * 0.5 ), turn = floor( gl_FragCoord.xy ) - 2.0 * cell;
+		float mine = turn.x + 2.0 * turn.y, square = fract( 52.9829189 * fract( dot( cell, vec2( 0.06711056, 0.00583715 ) ) ) ), noise = fract( square + 0.25 * mine );
 		if ( rough < 0.09 || sharpOn.z < 1.5 ) return sharpTrace( P, N, R, rough, noise, sharpSize.w );
 		vec3 T = normalize( cross( abs( R.z ) < 0.9 ? vec3( 0.0, 0.0, 1.0 ) : vec3( 1.0, 0.0, 0.0 ), R ) ), B = cross( R, T );
 		vec4 sum = vec4( 0.0 );
 		for ( float i = 0.0; i < 8.0; i ++ ) {
 			if ( i >= sharpOn.z ) break;
-			float r = rough * rough * 1.3 * sqrt( ( i + 0.5 ) / sharpOn.z ), a = 2.39996 * i + 6.2831853 * noise;
+			float k = 4.0 * i + mine;      // of the 4 x rays the square has between its pixels
+			float r = rough * rough * 1.3 * sqrt( ( k + 0.5 ) / ( 4.0 * sharpOn.z ) ), a = 2.39996 * k + 6.2831853 * square;
 			vec3 way = normalize( R + r * ( cos( a ) * T + sin( a ) * B ) );
 			if ( dot( way, N ) <= 0.01 ) continue;
-			vec4 hit = sharpTrace( P, N, way, rough, fract( noise + i * 0.618 ), 0.4 * sharpSize.w );
+			vec4 hit = sharpTrace( P, N, way, rough, fract( square + k * 0.618 ), 0.4 * sharpSize.w );
 			sum += vec4( min( hit.rgb, vec3( 6.0 ) ) * hit.a, hit.a );
 		}
 		return vec4( sum.rgb / max( sum.a, 1e-4 ), sum.a / sharpOn.z );
@@ -128,15 +134,16 @@ const ROOM = `
 			sharpHit = sharpMirror( geometryPosition, geometryNormal, geometryViewDir, material.roughness );
 			sharpHit = vec4( sharpHit.rgb * sharpHit.a, sharpHit.a ) * sharpOn.y * shows;
 		}
-		radiance *= kept; clearcoatRadiance *= kept;
-		// light that comes back off a pale or golden wall fills its own corners (Jimenez 2016)
-		vec3 wall = material.diffuseColor, open = max( vec3( ao ), ( ( ao * ( 2.0404 * wall - 0.3324 ) + ( - 4.7951 * wall + 0.6417 ) ) * ao + ( 2.7552 * wall + 0.6903 ) ) * ao );
+		// between metal walls light goes on from one to the next: a gap is dark, not black
+		radiance *= mix( sharpOpen( kept, material.specularColorBlended ), vec3( 1.0 ), 0.35 * material.specularColorBlended ); clearcoatRadiance *= kept;
+		vec3 open = sharpOpen( ao, material.diffuseColor );
 		iblIrradiance *= open; irradiance *= open;
 	}
 	if ( sharpOn.y > 0.0 ) {      // the four pixels of a square share what they found, which takes the grain out
 		vec2 side = fract( floor( gl_FragCoord.xy ) * 0.5 ) * 2.0 - 0.5;
 		vec4 mean = max( sharpHit - dFdx( sharpHit ) * side.x - dFdy( sharpHit - dFdx( sharpHit ) * side.x ) * side.y, 0.0 );
-		sharpHit = mix( sharpHit, mean, smoothstep( 0.05, 0.12, material.roughness ) );
+		float torn = smoothstep( 0.1, 0.5, abs( dFdx( sharpHit.a ) ) + abs( dFdy( sharpHit.a ) ) );      // a mirror stays sharp but where one found a part and the next did not
+		sharpHit = mix( sharpHit, mean, max( torn, smoothstep( 0.05, 0.12, material.roughness ) ) );
 		radiance = radiance * ( 1.0 - min( sharpHit.a, 1.0 ) ) + sharpHit.rgb;
 		clearcoatRadiance = clearcoatRadiance * ( 1.0 - min( sharpHit.a, 1.0 ) ) + sharpHit.rgb;
 	}
@@ -284,8 +291,10 @@ const GLASS = `uniform sampler2D map, depth; uniform mat4 sharpProj; uniform vec
 		if ( z >= 1.0 || c < 0.06 || - dot( d, up ) < 0.12 || dot( n, up ) < 0.3 ) discard;   // not the upright edge: what is seen there is the glass itself
 		float h = dot( vP - bed, up );
 		if ( h < 0.1 || sharpFar( z ) < - vP.z ) discard;
-		vec3 out_ = normalize( mix( up, n, smoothstep( 0.72, 0.82, dot( n, up ) ) ) );      // a dome is a dome beneath too; a bevel is not
-		vec2 off = seenAt( through( d, n, out_, up, h ) ) - seenAt( through( d, up, up, up, h ) );
+		// Domes only. A bevel would show a second, cut-off piece of the dial beside the first; in studio pictures it is one bright line, which its sheen is already.
+		float dome = smoothstep( 0.72, 0.82, dot( n, up ) );
+		if ( dome <= 0.0 ) discard;
+		vec2 off = dome * ( seenAt( through( d, n, n, up, h ) ) - seenAt( through( d, up, up, up, h ) ) );
 		off /= 1.0 + length( off / px * px.y ) * 2.0 * - vP.z / sharpProj[ 1 ][ 1 ];      // never far: a steep rim would throw the dial about
 		float len = length( off / px );
 		if ( len < 0.7 ) discard;
@@ -321,6 +330,9 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
   let deep = null, a = null, b = null, picture = null, under = null, w = 0, h = 0;
   const size = new THREE.Vector2(), v = new THREE.Vector3(), eye = new THREE.Vector3(), was = { eye: new THREE.Vector3(), view: new THREE.Matrix4() }, m4 = new THREE.Matrix4();
   let open = 0;                   // how far the macro lens is in, 0 to 1
+
+  // Made now and not at their first use, which would hold up the first zoom.
+  for (const k of [runs.shade && shade, runs.shade && blur, runs.lens && lens]) if (k) { quad.material = k; renderer.compile(quadScene, quadCamera); }
 
   const facing = {};              // the plain material a part wears in the depth picture, by its sides and shading
   const plain = (m) => {
@@ -471,6 +483,7 @@ export function makeSharp({ renderer, scene, camera, level, frozen, keyLight }) 
     sharpPrev.value.multiplyMatrices(was.view, camera.matrixWorld);
     sharpOn.value.y = 1 - dark; copied = false;
   }
+  /** The canvas as it is now, with its smaller copies, which three.js does not make for a picture taken this way. */
   function keep() {
     renderer.copyFramebufferToTexture(picture);
     const gl = renderer.getContext();
