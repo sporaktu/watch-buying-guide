@@ -8,13 +8,14 @@ measurements (`dims.js`) and versions (`models.js`). What is here about shapes a
 ## Which watch
 
 The Small model in steel with the opaline silvered dial, quartz, 31 mm by Hermès's count and 23 mm wide. By default W040243WW00, on the long
-double tour strap in orange Swift calfskin. Twelve versions:
+double tour strap in orange Swift calfskin. Fourteen versions:
 
 | Reference | Dial | Strap |
 |---|---|---|
 | W040243WW00, W040246WW00, W040233WW00 | silvered | double tour: orange Swift, étoupe Swift, natural Barenia |
 | W400554WW00, W056582WW00, W055623WW00 | silvered | double tour: gold Epsom, black, navy |
-| W040245WW00, W040232WW00, W040231WW00 | silvered | single tour: étoupe Swift, natural Barenia, black Epsom |
+| W059608WW00 | pink lacquer stamped with the anchor chain, no numerals | double tour, glycine Athena calfskin |
+| W040242WW00, W040245WW00, W040232WW00, W040231WW00 | silvered | single tour: orange Swift, étoupe Swift, natural Barenia, black Epsom |
 | W403297WW00 | lined silver with four raised numerals | single tour, rose sakura Swift |
 | W403520WW00 | silvered | steel bracelet |
 | W060115WW00 | silvered with gold numerals | steel and gold bracelet, gold crown |
@@ -56,6 +57,10 @@ and its heights by solving the camera of two more, a side and a three-quarter ba
   9 o'clock side, down the 6 o'clock side and into the buckle on the short piece. It really goes round twice, as one path.
 - **Buckle.** A bent frame with a tongue, a pin and two leather keepers.
 - **Bracelet.** Five rows of rounded links, the rows between them half a link further on.
+
+- **Pink lacquer dial (W059608WW00).** Horizontal ridges over the whole field and the anchor chain's two links in ridges that follow their
+  outline, one over the other, drawn from Hermès's straight front. HERMÈS PARIS stands at upper left, SWISS MADE at lower left. The hands are
+  plain steel without a fill.
 
 ## Wording on the watch
 
@@ -133,8 +138,8 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
 - Strict six views, exit 0 and no warnings: W408339WW00, W408330WW00, W040243WW00, W040232WW00, W403520WW00, W043640WW00, W043651WW00,
   W044344WW00, W055453WW00, W408275WW00. In the display case: W040243WW00, W043640WW00, W044344WW00, W408307WW00, W060115WW00, W408276WW00.
   At night: W040243WW00 and W408275WW00.
-- Every one of the 36 versions was drawn from the front and at an angle and looked at, beside Hermès's own front picture where there is one.
-- All 36 versions built in Node: no warning, nothing broken, `checkDims()` empty in all four sizes; the checks were seen to fail when a figure
+- Every one of the 48 versions was drawn from the front and at an angle and looked at, beside Hermès's own front picture where there is one.
+- All 48 versions built in Node: no warning, nothing broken, `checkDims()` empty in all four sizes; the checks were seen to fail when a figure
   was changed on purpose.
 - Every version put on in turn and back again, twice, two at once, and thrown away: right version each time, nothing left in memory.
 - On the wrist (`tools/wrist-depth.mjs`): the feminine arm at 125 and 150 mm, the masculine one at 160, 193 and 215 mm. The deepest part of any

@@ -6,7 +6,7 @@
 // gives the other sizes' and dials'. The time comes from the date passed to tick(), and nothing moves by dt.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge } from '../../kit/geo.js';
-import { tablesOf } from './dials.js';
+import { tablesFor } from './anchor.js';
 import { brightSteel } from './finish.js';
 
 const PALE = new THREE.Color(1.02, 1.2, 1.42);      // [R] gold on a dial is a paler yellow than the case's: (244, 227, 168) on the picture
@@ -41,7 +41,7 @@ export default (size) => {
 
 /** The hands of one dial of a size: gives their build(kit). */
 function layout(size, dial) {
-  const { D } = size, own = tablesOf(size, 'hands', dial), k = D.handW / 0.72;
+  const { D } = size, own = tablesFor(size, 'hands', dial), k = D.handW / 0.72;
   // NOT IN DIMS, mm on the Small, [R] on the front picture:
   //   top       half the width of the flat top          short   from the end of the top to the tip
   //   start     from the pin to where the baton is at its full width, hour and minute; round: how long its rounded end there is
@@ -50,7 +50,7 @@ function layout(size, dial) {
   const HUB = own('HUB', { minute: 0.68 * k, hole: 0.25 * k, pin: 0.19 * k });      // [R] the minute hand's hub, the hole in it and the pin
   // White filling in place of the flat top, none on the Small: { half, from, short, lume } its half width, where it begins, how far short of the tip it ends, whether it glows
   const FILL = own('FILL', null), LENGTH = own('LENGTH', { hour: D.hourLen, minute: D.minuteLen });
-  // Only for a size with D.secondsZ: { len, half, tail, tailHalf, hub, end }, end: its width at the tip against half; paddle { from, half }: a wide round end on the tail; color: lacquered
+  // Only for a size with D.secondsZ, and null for a dial of it that has none: { len, half, tail, tailHalf, hub, end }, end: its width at the tip against half; paddle { from, half }: a wide round end on the tail; color: lacquered
   const SECONDS = own('SECONDS', { len: D.secondsLen ?? LENGTH.minute * 0.85, half: 0.09 * k, tail: 2 * k, tailHalf: 0.13 * k, hub: 0.55 * k, end: 0.7 });
   // How light the metal is and how much of its dark side is left, where the pictures show it greyer and more even than the Small's
   const LOOK = own('LOOK', { tone: 1, card: 1, rough: 0.14 }), THIN = { tone: 0.62, card: 0.6, rough: 0.3, floor: 0.25 };      // [R] the steel seconds hand: an even grey line
@@ -135,8 +135,8 @@ function layout(size, dial) {
     const group = new THREE.Group(), steel = cardSteel(M, rooms, metals.trim(model), LOOK), kept = [steel];
     const white = FILL && (FILL.lume ? M.lume.clone() : new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.6 }));
     if (white) { white.color.set(FILL.lume ? 0xa4a5a2 : 0xeeeeea); if (FILL.lume) white.userData.lume = { color: '#8fe6d2', strength: 0.7 }; kept.push(white); }
-    const paint = SECONDS.color && new THREE.MeshPhysicalMaterial({ color: SECONDS.color, metalness: 0, roughness: 0.45 });
-    const thin = D.secondsZ && !paint && cardSteel(M, rooms, metals.trim(model), THIN);
+    const paint = SECONDS?.color && new THREE.MeshPhysicalMaterial({ color: SECONDS.color, metalness: 0, roughness: 0.45 });
+    const thin = D.secondsZ && SECONDS && !paint && cardSteel(M, rooms, metals.trim(model), THIN);
     for (const m of [paint, thin]) if (m) kept.push(m);
     group.name = 'hands';
     const put = (name, parts) => {
@@ -146,7 +146,7 @@ function layout(size, dial) {
     };
     const h = hand(LENGTH.hour, BATON.start[0], D.hourZ, HOUR_T, { r: D.hubR, hole: HUB.hole }), m = hand(LENGTH.minute, BATON.start[1], D.minuteZ, MINUTE_T, { r: HUB.minute, hole: HUB.hole });
     const hour = put('hour', [[h.steel, steel, 'steel'], [h.fill, white, 'filling']]), minute = put('minute', [[m.steel, steel, 'steel'], [m.fill, white, 'filling']]);
-    const seconds = D.secondsZ && put('seconds', [[needle(D.secondsZ), paint || thin, paint ? 'lacquer' : 'steel']]);
+    const seconds = D.secondsZ && SECONDS && put('seconds', [[needle(D.secondsZ), paint || thin, paint ? 'lacquer' : 'steel']]);
     // the pin with its domed end, on a post from the dial, and a dark floor in the hole round it
     const dome = Array.from({ length: 7 }, (_, i) => { const a = Math.PI / 2 * i / 6; return [HUB.pin * Math.cos(a), D.capZ - 0.06 + 0.06 * Math.sin(a)]; });
     const floor = D.minuteZ + MINUTE_T * 0.35;

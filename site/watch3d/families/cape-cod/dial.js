@@ -10,13 +10,13 @@
 // have a square field in its middle, a date, a raised line round it. A plate that is not nearly white paint has its print on a clear
 // sheet of its own over it.
 //
-// Every table here is the Small's; dials.js gives the other sizes' and dials'. Places are mm from the hub, +X to 3, +Y to 12.
+// The two dials with the anchor chain are drawn in anchor.js. Every table here is the Small's; dials.js gives the other sizes' and dials'. Places are mm from the hub, +X to 3, +Y to 12.
 // [R] measured on the front picture (27.68 px a mm), [E] estimate. NOT IN DIMS, all of them.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, gridGeo, lathe, merge, rng, xform } from '../../kit/geo.js';
 import { SENT, seenPlate, sent } from '../rolex-sunray.js';
+import { chainOf, inlaid, stamped, tablesFor } from './anchor.js';
 import { glassOf } from './crystal.js';
-import { tablesOf } from './dials.js';
 import { faceOf } from './faces.js';
 import { cardSteel } from './hands.js';
 import { PLACES, area, dateFigures, inset, numeral, roundSquare, word } from './numerals.js';
@@ -31,7 +31,7 @@ export default (size) => {
 
 /** One dial of a size: the lines of everything on it, and build(kit). */
 function layout(size, dial) {
-  const { D } = size, own = tablesOf(size, 'dial', dial);
+  const { D } = size, own = tablesFor(size, 'dial', dial), chain = chainOf(dial);
   const fx = D.dialHalfX / SMALL.x, fy = D.dialHalfY / SMALL.y, fit = (at) => at.map(([a, b]) => [a * fx, b * fx]);
 
   // The numerals: how tall they are over their outlines, the space between two figures, the black line's width, how much thinner every
@@ -75,7 +75,7 @@ function layout(size, dial) {
   const SUNK = 0.1;                                    // [E] the black dial's middle, this much lower
   const DOTS = 12;                                     // points on a rounded corner of a window or a field
 
-  const shown = { all: () => true, four: (h) => h % 3 === 0, none: () => false }[faceOf(dial).numerals || 'all'];
+  const shown = { all: () => true, four: (h) => h % 3 === 0, none: () => false }[(chain?.face || faceOf(dial)).numerals || 'all'];
   const hours = Object.entries(NUMERALS.at).filter(([h]) => shown(+h)).map(([h, [x, y]]) => numeral(h, NUMERALS, x + D.hubX, y + D.hubY)).flat();
   const inner = (d) => hours.map(({ out, holes }) => ({ out: inset(out, d), holes: holes.map((p) => inset(p, d)) }));
   const fields = inner(NUMERALS.line);
@@ -341,7 +341,7 @@ function layout(size, dial) {
 
   function build({ M, renderer, metals, rooms, report, model, face: ofModel }) {
     most = Math.min(PX, renderer?.capabilities?.maxTextureSize || PX);
-    const group = new THREE.Group(), face = ofModel(model), paper = face.sheen === 'opaline', map = picture(face, M.maxAniso, paper ? PX : 1024), kept = [map];
+    const group = new THREE.Group(), face = chain?.face || ofModel(model), paper = face.sheen === 'opaline', map = chain?.stamped ? null : picture(face, M.maxAniso, paper ? PX : 1024), kept = map ? [map] : [];
     group.name = 'dial';
     const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.receiveShadow = true; group.add(m); return m; };
     const keep = (m) => { kept.push(m); return m; };
@@ -352,7 +352,8 @@ function layout(size, dial) {
     // partly metal, or what meets a dark part of the room goes black
     const brushed = (color, { bright, metal, tint }) => { const m = keep(metals.brushed.clone()); m.color.set(color).multiplyScalar(bright); if (tint) m.color.multiply(new THREE.Color(...tint)); m.metalness = metal; return m; };
     const grain = (a, b) => [b / BRUSH_TILE, COARSE * a / BRUSH_TILE];
-    if (paper) add(LINES ? lined(rim) : sheet({ out: rim, holes }, D.dialZ, seen, report), painted, 'dial plate');
+    if (chain?.stamped) for (const [geo, mat, name] of stamped(D, chain, WORDS, { sheet, moulding })) add(geo, keep(mat), name);
+    else if (paper) add(LINES ? lined(rim) : sheet({ out: rim, holes }, D.dialZ, seen, report), painted, 'dial plate');
     else if (face.sheen === 'sunburst') add(sheet({ out: rim, holes }, D.dialZ, seen, report), rays(face, M, keep), 'dial plate');
     else {
       add(sheet({ out: rim, holes: [...holes, ...(CENTRE?.grain ? [middle.slice().reverse()] : [])] }, D.dialZ, grain, report), brushed(face.ground, SATIN), 'dial plate');
@@ -362,7 +363,9 @@ function layout(size, dial) {
       add(CENTRE?.grain ? merge([sheet({ out: rim, holes: [...holes, middle.slice().reverse()] }, D.dialZ + over, seen, report), sheet({ out: middle, holes: [] }, D.dialZ - SUNK + over, seen, report)]) : sheet({ out: rim, holes }, D.dialZ + over, seen, report), ink, 'dial print');
     }
     add(merge([back({ out: rim, holes: [] }, D.dialZ - 0.3), side(rim, D.dialZ - 0.3, D.dialZ, () => [0, 0])]), metals.dark, 'dial back');
-    add(wall(glassOf(size, model).under), keep(mirror(painted, face)), 'dial wall').receiveShadow = false;
+    const sides = chain?.stamped ? new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: 0.3, roughness: 0.45 }) : mirror(painted, face);
+    if (chain?.stamped) { sides.color.setRGB(0.29, 0.28, 0.275); sides.userData.sparkle = { room: 'soft', strength: 1 }; }      // [R] plain gray steel: no ridge shows in it on the picture
+    add(wall(glassOf(size, model).under), keep(sides), 'dial wall').receiveShadow = false;
     if (CENTRE?.grain) {      // the field in the middle: sandblasted, a little lower than the brushed plate
       const m = keep(new THREE.MeshPhysicalMaterial({ color: face.ground, metalness: 0.25, roughness: 0.62, normalMap: keep(leather(M.maxAniso)), normalScale: new THREE.Vector2(0.27, 0.27) })), z = D.dialZ - SUNK;
       m.color.multiply(new THREE.Color(1.14, 1.11, 1.08)); m.userData.sparkle = { room: 'soft', strength: 1 };
@@ -391,6 +394,7 @@ function layout(size, dial) {
       const r = TRACK.pearl, dome = Array.from({ length: 9 }, (_, i) => { const a = Math.PI / 2 * i / 8; return [r * Math.cos(a), D.dialZ + 0.16 * Math.sin(a)]; }), pearl = keep(new THREE.MeshPhysicalMaterial({ color: 0xe4e2dd, metalness: 0, roughness: 0.3 }));
       add(merge(TRACK.pearls.map((i) => { const a = i * Math.PI / 30; return xform(lathe([dome], { segs: 40 }), { t: [D.hubX + TRACK.r * Math.sin(a), D.hubY + TRACK.r * Math.cos(a), 0] }); })), pearl, 'dial pearls');
     }
+    if (chain?.inlaid) for (const [geo, mat, name] of inlaid(D, chain, cardSteel(M, rooms, metals.trim(model), { tone: 0.8, card: 0.6, rough: 0.25, floor: 0.2 }), keep)) add(geo, keep(mat), name);
     let tick;
     if (DATE) {
       const d = date(face, M.maxAniso), b = DATE.bevel || 0.05, look = keep(new THREE.MeshPhysicalMaterial({ map: keep(d.map), metalness: 0.2, roughness: 0.5, specularIntensity: 0.45 }));

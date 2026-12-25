@@ -6,14 +6,20 @@ Large's measurements (`dims.js`) and versions (`models.js`). How the parts are b
 
 ## The versions
 
-Steel, opaline silvered dial, quartz with seconds and date: W043640WW00 on étoupe Swift and W043638WW00 on natural Barenia, single tour;
-W043651WW00 on étoupe Swift and W043653WW00 on natural Barenia, double tour.
+- Steel, opaline silvered dial, quartz with seconds and date, single tour: W043640WW00 on étoupe Swift, W043638WW00 on natural Barenia,
+  W043642WW00 on orange Swift, W055497WW00 on navy Swift, W055725WW00 on smooth black leather, W056556WW00 on gold Epsom.
+- The same, double tour: W043651WW00 on étoupe Swift, W043653WW00 on natural Barenia, W043649WW00 on orange Swift, W055785WW00 on navy Swift,
+  W056570WW00 on black Epsom.
+- Steel, white dial with the anchor chain in mother-of-pearl, hours and minutes only: W056488WW00 on navy Swift, single tour.
 
 ## What is this size's own
 
 - Everything on the front is read off W043640WW00 (20.03 px a mm) and the heights off a camera solve on a side view of the same case.
 - The dial: eleven numerals with a black outline, a round minute track with raised dots at 12, 6 and 9, the date at 3 in a frame.
 - The hands: batons with a white filling in a steel frame, and a thin gray seconds hand.
+
+- The mother-of-pearl chain dial (W056488WW00): the links' path is measured on Hermès's one picture of it, with the Small's blue dial on the same
+  drawing used where a hand covers the line. Its hands are plain steel, and it has no seconds and no date.
 
 ## Behaviour
 

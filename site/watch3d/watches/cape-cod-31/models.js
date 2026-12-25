@@ -9,6 +9,8 @@ export const models = [
   { ref: 'W400554WW00', metal: 'steel', dial: 'silver', tour: 'double', strap: 'gold-epsom' },
   { ref: 'W056582WW00', metal: 'steel', dial: 'silver', tour: 'double', strap: 'black' },
   { ref: 'W055623WW00', metal: 'steel', dial: 'silver', tour: 'double', strap: 'navy' },
+  { ref: 'W059608WW00', metal: 'steel', dial: 'glycine', tour: 'double', strap: 'glycine' },
+  { ref: 'W040242WW00', metal: 'steel', dial: 'silver', tour: 'single', strap: 'orange' },
   { ref: 'W040245WW00', metal: 'steel', dial: 'silver', tour: 'single', strap: 'etoupe' },
   { ref: 'W040232WW00', metal: 'steel', dial: 'silver', tour: 'single', strap: 'barenia' },
   { ref: 'W040231WW00', metal: 'steel', dial: 'silver', tour: 'single', strap: 'black-epsom' },

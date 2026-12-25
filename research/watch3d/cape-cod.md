@@ -60,17 +60,42 @@ Every figure is in `site/watch3d/watches/cape-cod-31/dims.js` with its mark.
 
 ## The versions built
 
-36 references: 9 of the Mini, 12 of the Small, 4 of the Large, 11 of the 41 mm. They stand in `models.js` in each size's folder. A version counts as
-current when a copy of the maker's own list or product page from 2025 or 2026 has it, or, for the titanium colors, when the 2026 press pages do.
+48 references: 9 of the Mini, 14 of the Small, 12 of the Large, 13 of the 41 mm. They stand in `models.js` in each size's folder. A version counts as
+current when a copy from 2025 or 2026 of the maker's own list, product page or product picture has it, or, for the titanium colors, when the 2026
+press pages do. Three of the Large (W055497WW00, W043649WW00, W055785WW00) stand on the maker's product pages as search results of December 2026
+summed them up; the pages themselves could not be opened.
 Prices are the maker's US list prices where a copy shows one. Five are from its French list, in euros with 20% tax: W408302WW00, W055623WW00,
-W055346WW00, W055453WW00 and W403851WW00. The three titanium watches on the 2026 rubber straps are priced from the press (Watchonista). Five have no
-readable price: W408330WW00, W408308WW00, W040245WW00, W040231WW00 and W403297WW00.
+W055346WW00, W055453WW00 and W403851WW00. The three titanium watches on the 2026 rubber straps are priced from the press (Watchonista). Three
+prices are dealers' own, read on 25 December 2026: W040245WW00 and W055436WW00 at Lepage in euros, W043649WW00 at Feldmar in dollars. The thirteen
+marked "unknown" in `site/data/watch-prices.json` have no price that could be read.
+
+What the later ones were read from [R], for lack of a description by the maker that could be opened:
+
+- W059608WW00, Small, short double tour: "stamped dial with translucent glycine-tinted lacquer" and the anchor chain, by a search summary of the
+  maker's page; its look is measured on the pictures of W059608WW00 and of W059607WW00, the same watch on another strap length.
+- W056488WW00, Large: only the maker's picture of November 2025. A white dial with the chain in mother-of-pearl, no numerals, no date, no stones.
+- W055725WW00, Large: only a close picture of July 2025. The strap is a smooth, waxed black leather, taken to be the black Barenia of the 41 mm [E].
+- W056556WW00, Large: only a small picture of July 2025. A tan strap with the crossed grain of Epsom and white stitching, taken to be the gold Epsom of
+  the Small [E].
+- W056570WW00 on black Epsom, W055785WW00 and W055497WW00 on navy Swift, W043642WW00 and W043649WW00 on orange, W040242WW00 on orange, W055436WW00 on
+  black alligator and W055461WW00 on matte abyss blue alligator: pictures or search summaries of the maker's pages, on parts already proven.
 
 Left out because stones are set in them [M]: W403691WW00, W044221WW00, W403521WW00, W403522WW00, W408361WW00, W408354WW00, W408311WW00, W408305WW00,
-W054726WW00, W059549WW00.
+W054726WW00, W059549WW00, W044225WW00, W044287WW00, W044294WW00, W044243WW00, W052160WW00, W052161WW00, W052162WW00, W056143WW00, W056193WW00,
+W060168WW00, W060169WW00, W047276WW00, W052441WW00, W059548WW00, W048310WW00, W048311WW00, W408349WW00 and W054748WW00, whose dotted gold square is
+a line of diamonds.
 
-Named somewhere, but with no picture or description that could be read, so not built: W059352WW00, W056578WW00, W043642WW00, W403850WW00,
-W408331WW00, W408373WW00, W408375WW00, W408376WW00.
+Left out because only the strap's length differs from one that is built: W043667WW00, W043669WW00, W043665WW00, W059607WW00, W055544WW00.
+
+No longer sold, by the maker's pages or its dealers: W055248WW00, W041312WW00 and the cuff strap W044331WW00.
+
+Still at a dealer (Lepage in France, Feldmar in the US, both read on 25 December 2026), but on no copy of the maker's own pages from 2025 or 2026, so not
+built: W043662WW00, W044237WW00 (black coating), W047612WW00, W047636WW00 and W056583WW00 (Large, automatic), W055588WW00 (yellow strap),
+W056515WW00, W056505WW00, W059605WW00 (pink dial on the steel bracelet), W055309WW00, W403288WW00.
+
+Named somewhere, but with no picture or description that could be read, so not built: W403286WW00 (a Small tagged blue, US$3,800 in the
+US list of May 2025), W052583WW00, W052587WW00, W055348WW00, W040234WW00, W040247WW00, W043643WW00, W059352WW00, W056578WW00, W403850WW00,
+W408331WW00, W408373WW00, W408375WW00 and W408376WW00.
 
 ## Measured on the other sizes [R]
 

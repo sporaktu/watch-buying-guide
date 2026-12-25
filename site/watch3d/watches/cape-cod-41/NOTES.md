@@ -7,9 +7,9 @@ One size of the Cape Cod range. The part files are shared by the sizes and stand
 ## The versions
 
 - Steel, opaline silvered dial, quartz with seconds and date, pin buckle, single tour: W044344WW00 on natural Barenia, W044350WW00 on étoupe
-  Swift, W044347WW00 on black Barenia, W055346WW00 on navy.
+  Swift, W044347WW00 on black Barenia, W055346WW00 on navy, W055436WW00 on black alligator.
 - Steel, checkered dial, automatic with the date at 6, folding clasp, single tour: W055453WW00 on étoupe Swift, W403851WW00 on matte green
-  alligator, W055360WW00 on Havana alligator.
+  alligator, W055360WW00 on Havana alligator, W055461WW00 on matte abyss blue alligator.
 - Titanium, anthracite dial, automatic, folding clasp, single tour on rubber: W408196WW00 black, W408275WW00 blue, W408276WW00 yellow,
   W408277WW00 orange.
 
