@@ -34,6 +34,12 @@ export const size = sizeOf({
     HOUR: { hub: 1.07, neck: 0.36, wide: 0.53, at: 2.1, tip: 0.115, point: 0.13, cut: [0.31, 0.062, 0.7, 0.4] },
     MINUTE: { hub: 0.8, neck: 0.29, wide: 0.45, at: 2.1, tip: 0.1, point: 0.14, cut: [0.23, 0.056, 0.615, 0.36] },
   },
+  dial: {   // [R], fronts of 131.20.29.20.02.002 and 131.10.29.20.52.001
+    WORD: { x: 0.05, y: 3.84, wide: 4.88, high: 0.93, pen: 0.2 }, NAME: { x: 0.03, y: 2.66, long: 5.72 },
+    LINES: [['CO-AXIAL', -3.47, 0.4, 3.28], ['MASTER CHRONOMETER', -4.25, 0.4, 6.86]],
+    SWISS: { r: 9.88, cap: 0.33, words: [['SWISS', 6.2, 1.76], ['MADE', -5.8, 1.55]] },
+    TRACK: { r0: 9.3, r1: 9.98, wide: 0.05, short: [9.72, 10.02] },
+  },
   markers: {
     LOGO: { y: 5.0, high: 1.43, wide: 1.76 }, SIGN: { y: -5.42, r: 0.68 }, GEM: { r: 8.76, holder: 0.8, stone: 0.605 },    // [R]
   },

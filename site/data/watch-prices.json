@@ -21,7 +21,10 @@
    "131.10.25.60.53.001": {"amount": 5900, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13110256053001", "date": "2026-12-24"},
    "131.20.25.60.55.001": {"amount": 7300, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13120256055001", "date": "2026-12-24"},
    "131.20.25.60.55.002": {"amount": 7300, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-25-mm-13120256055002", "date": "2026-12-24"}
-  }
+  },
+  "market": [
+   {"for": "steel, silver silk dial with diamond markers", "match": {"metal": "steel", "dial": "silk-diamonds"}, "grey": {"low": 3600, "high": 3600, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-25mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
+  ]
  },
  "constellation-28": {
   "versions": {
@@ -40,7 +43,12 @@
    "131.20.28.60.55.001": {"amount": 7600, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286055001", "date": "2026-12-24"},
    "131.20.28.60.55.002": {"amount": 7600, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286055002", "date": "2026-12-24"},
    "131.20.28.60.58.001": {"amount": 7300, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13120286058001", "date": "2026-12-24"}
-  }
+  },
+  "market": [
+   {"for": "the steel versions with baton markers", "match": {"metal": "steel", "dial": ["pearl", "black", "silver", "peacock", "sky", "blush"]}, "grey": {"low": 3080, "high": 3430, "basis": "asking", "count": 6, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-28mm.html", "date": "2026-12-24"}, "used": {"low": 3295, "high": 3295, "basis": "asking", "count": 1, "source": "Bob's Watches", "url": "https://www.bobswatches.com/omega/pre-owned-omega-constellation-silver-dial.html", "date": "2026-12-24"}},
+   {"for": "steel with diamond markers", "match": {"metal": "steel", "dial": ["pearl-diamonds", "green-diamonds", "purple-diamonds"]}, "grey": {"low": 3960, "high": 4220, "basis": "asking", "count": 3, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-28mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "steel and Sedna gold with baton markers", "match": {"metal": "sedna", "dial": "pearl"}, "grey": {"low": 5895, "high": 5895, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Quartz-28mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
+  ]
  },
  "constellation-29": {
   "versions": {
@@ -54,7 +62,13 @@
    "131.20.29.20.55.002": {"amount": 12800, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292055002", "date": "2026-12-24"},
    "131.20.29.20.52.002": {"amount": 12500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292052002", "date": "2026-12-24"},
    "131.20.29.20.58.001": {"amount": 12500, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-co-axial-master-chronometer-29-mm-13120292058001", "date": "2026-12-24"}
-  }
+  },
+  "market": [
+   {"for": "steel and yellow gold, mother-of-pearl with baton markers", "match": {"metal": "yellow", "dial": "pearl"}, "grey": {"low": 10200, "high": 10200, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "steel and gold, silver or champagne dial with diamond markers", "match": {"metal": ["sedna", "yellow"], "dial": ["crystal-diamonds", "champagne-diamonds"]}, "grey": {"low": 11000, "high": 11000, "basis": "asking", "count": 3, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "steel and Sedna gold, mother-of-pearl with diamond markers", "match": {"metal": "sedna", "dial": "pearl-diamonds"}, "grey": {"low": 11260, "high": 11260, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}},
+   {"for": "the aventurine dial", "match": {"dial": "aventurine-diamonds"}, "grey": {"low": 12930, "high": 12930, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
+  ]
  },
  "timex-q-marbella-gold": {
   "amount": 229, "by": "maker", "source": "Timex", "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000", "date": "2026-12-22",

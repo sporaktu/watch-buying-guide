@@ -31,6 +31,10 @@ export const size = sizeOf({ D, over: { across: 25, thick: 8.11, lugToLug: 27.5 
     MINUTE: { hub: 0.65, neck: 0.245, wide: 0.41, at: 1.77, tip: 0.095, point: 0.13, cut: [0.212, 0.05, 0.615, 0.25] },
     PIN: 0.32,
   },
+  dial: {   // [R], front of 131.10.25.60.02.002
+    WORD: { x: 0, y: 2.58, wide: 4.68, high: 0.86, pen: 0.15 }, NAME: { x: 0.01, y: -3.72, long: 5.63 },
+    SWISS: { r: 8.5, cap: 0.29, words: [['SWISS', 10, 1.75], ['MADE', -9.04, 1.49]] },
+  },
   markers: {
     BATON: { out: 0.31, in: 0.155 }, LOGO: { y: 3.8, high: 1.4, wide: 1.72 }, SIGN: { y: -4.83, r: 0.66 }, GEM: { r: 7.48, holder: 0.71, stone: 0.54 },    // [R]
   },

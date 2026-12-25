@@ -37,8 +37,8 @@ export const constellation = (size, models, { movement = false } = {}) => inVers
   ],
   units: {
     case: { key: surfaceOf, parts: () => [['case', () => import('./case.js'), 'buildCase']] },
-    // two dials that differ only in their markers are one plate; the gold is the date ring's
-    dial: { key: (m) => { const f = faceOf(m); return `${f.ground} ${f.top} ${f.print} ${f.metal}`; }, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
+    // its markers count: the 29 prints a minute track for its batons only, and either kind leaves its own shade on the plate
+    dial: { key: (m) => { const f = faceOf(m); return `${f.id} ${f.metal} ${m.metal}`; }, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
     // the markers are parts of their own, so that batons and diamonds change places without the dial knowing
     markers: { key: (m) => { const f = faceOf(m); return `${f.markers} ${f.metal}`; }, parts: () => [['markers', () => import('./markers.js'), 'buildMarkers']] },
     // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every other group of the watch
