@@ -59,3 +59,32 @@ used as a texture.
 | Pip on the bezel | `F.lumePip` | #acfdce | 1 | the same picture |
 
 The bezel's triangle, numerals and bars are white paint and stay dark.
+
+## Tricks, stated
+
+- The dial's sea is a drawn height field. Its color and the way it takes light come from two canvases; the plate itself is flat.
+- The dial mirrors only its own blue or green, so no tilt turns it gray or brown.
+- The turned face of the back carries its own fan of light: three wedges that sweep as the watch turns, as turned metal does.
+  The stage's key lamp only grazes that face, and its shadow map drew a crosshatch there, so the face takes no shadows.
+- The wall round the dial and the crystal's seat are darker seen from straight ahead than from low down. The maker's front
+  picture shows them nearly black and its low picture shows them bright.
+- The titanium has its own pale room to mirror and its own tone, a little warm. Polished faces keep a least brightness, so none
+  goes black.
+- The long polished facet on the case is partly painted: its sweep from light to dark is in the vertex colors.
+- The bezel's notches, the outlines of its blocks and the insert's rim have painted shading.
+- The scale on the insert is really cut in, 0.11 mm deep.
+- Each link's top is made for its own two joints, so the band is one smooth curve. A real bracelet's links are all alike.
+- The dark in the seams is painted into the links' ends, with satin metal behind it.
+
+## Light
+
+`about.light` is not set: the page's lamps are unchanged.
+
+## Estimates
+
+- How the 12.9 mm splits into back, case, bezel and crystal: read off a side-on picture, good to about 0.15 mm.
+- The bezel scale's depth (0.11), the crystal's bevel (0.3), the metal lip inside it and the pip's dome (0.05).
+- The depth of the back's medallion (0.38), the slope round the back and the notches' floor.
+- On the 9 o'clock side, the polished facet's width where the bezel covers it. The case's hollow underside.
+- Thickness of the hands and markers, and how high the dial sits under the crystal.
+- The loop measures 207 mm inside; the maker gives the band as 195 mm round. The shape follows a side-on press picture.
