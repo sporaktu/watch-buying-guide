@@ -4,45 +4,14 @@
 // Outlines are read off the maker's front picture laid flat at each hand's own height, 90 px/mm.
 // The seconds hand GLIDES: a Spring Drive has no beat, so its angle follows the time without a step.
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, DEG, insetPoly, lathe, merge, polyArea } from '../../kit/geo.js';
+import { DEG, insetPoly, lathe, merge } from '../../kit/geo.js';
 import { D, HANDS } from './dims.js';
+import { ccw, face, flat, mirrored, strip } from './plates.js';
 import { PEBBLE_MM, pebbled, pebbleMap } from './pebble.js';
 
 const EDGE = 0.045;   // [E] the polished break round a hand's edge
 const SINK = 0.05;    // [E] the lume stands this far under the top: a dark hairline round it, no step to speak of
 const MIN_AIR = 0.1;
-
-const mirrored = (right) => [...right, ...right.filter(([x]) => x > 1e-6).reverse().map(([x, y]) => [-x, y])];
-const ccw = (p) => (polyArea(p) < 0 ? [...p].reverse() : p);
-
-/** Flat triangles from a list of corners; u runs along the hand, as its brushing does. */
-function flat(P, tile = BRUSH_TILE) {
-  const g = new THREE.BufferGeometry(), U = [];
-  for (let i = 0; i < P.length; i += 3) U.push(P[i + 1] / tile, P[i] / tile);
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-  g.computeVertexNormals();
-  return g;
-}
-/** The flat between an outline (anticlockwise) and its windows, at height z, looking up or down. */
-function face(outline, windows, z, up = true) {
-  const v = (p) => new THREE.Vector2(p[0], p[1]), all = [outline, ...windows].flat(), P = [];
-  for (const t of THREE.ShapeUtils.triangulateShape(outline.map(v), windows.map((w) => w.map(v)))) {
-    let [a, b, c] = t.map((i) => all[i]);
-    if (((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0) !== up) [b, c] = [c, b];
-    for (const p of [a, b, c]) P.push(p[0], p[1], z);
-  }
-  return P;
-}
-/** The strip between two outlines of the same corners, a at za and b at zb; outward for an anticlockwise pair going up. */
-function strip(a, za, b, zb) {
-  const P = [];
-  for (let i = 0; i < a.length; i++) {
-    const j = (i + 1) % a.length, p = [...a[i], za], q = [...a[j], za], r = [...b[j], zb], s = [...b[i], zb];
-    P.push(...p, ...q, ...r, ...p, ...r, ...s);
-  }
-  return P;
-}
 
 /** A hand's plate: { top (brushed), edge (polished), lume } for an outline with windows. */
 function plate(outline, windows, [z0, z1]) {
