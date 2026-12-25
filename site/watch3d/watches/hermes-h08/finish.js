@@ -36,7 +36,7 @@ function mottle(g, S) {
 
 /** Bright metal that never goes quite black: where the room gives it nothing, it still sees a dim gray sky, lighter upward. It fades with the room at
  *  night, and on the wrist it is off, since that room is light all round. three's clone() drops it, so it goes on last. */
-const LEAST = 0.13;              // [E] by eye: the bracelet's center pieces read about 70 of 255 where they were 40
+const LEAST = 0.165;             // [E] by eye: the bracelet's center pieces read 57 of 255 or more in all six views, where they went down to 38
 const CASE_DAY = 1 / 8;          // the envMapIntensity the display case gives a dressed material by day (kit/display.js)
 function lift(m, level) {
   const least = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey();
@@ -61,7 +61,7 @@ export function makeFinish(M) {
   const ao = (m) => { const c = m.clone(); c.vertexColors = true; return c; };
   const coated = (satin, bright, more) => {              // a metal or a coating on it, brushed and polished
     const s = tint(ti.satin, satin, more), p = tint(M.polished, bright);
-    return { satin: s, satinAO: ao(s), polished: p, polishedAO: ao(p), blast: tint(ti.blasted, satin) };
+    return { satin: s, satinAO: ao(s), polished: lift(p, LEAST), polishedAO: lift(ao(p), LEAST), blast: tint(ti.blasted, satin) };
   };
   const composite = (map, color, roughness) => {
     const s = new THREE.MeshPhysicalMaterial({ color, map, metalness: 0, roughness, specularIntensity: 0.6 }), p = tint(s, color, { roughness: 0.3 });
@@ -83,7 +83,7 @@ export function makeFinish(M) {
   const gloss = (hex) => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 });
   const crown = (body, face = body) => ({ body, face });
   F.crowns = {
-    bright: crown(tint(M.polished, 0xe2dfdc)), dark: crown(tint(M.polished, 0x6e6a68)), black: crown(tint(M.polished, 0x3f3f40)),
+    bright: crown(lift(tint(M.polished, 0xe2dfdc), 0.6 * LEAST)), dark: crown(lift(tint(M.polished, 0x6e6a68), LEAST)), black: crown(lift(tint(M.polished, 0x3f3f40), 2 * LEAST)),
     satin: crown(tint(ti.satin, 0x4a4a4b)), navy: crown(tint(M.polished, 0x2b568f)),
   };
   F.crowns.satin.body.userData.sparkle = { strength: 1 };

@@ -81,6 +81,9 @@ Every version is given that color; only the first has a night picture.
 - Black rubber, black DLC, graphene and the satin black crown get more of the display case's room than the kit gives matt parts, or they sink
   into its ground.
 - The titanium is a touch lighter and cooler than the kit's, to match the maker's pictures.
+- Polished metal has a least reflection (`lift` in `finish.js`): where the room gives it nothing it still sees a dim gray sky, lighter upward. The
+  bracelet's flat center pieces mirrored the dark side of the room and read 38 of 255; they now read 57 or more. It fades with the lamps at night and
+  is off on the wrist.
 
 ## Light
 
@@ -103,12 +106,30 @@ in each.
 - In the studio light the orange rubber turns salmon on its flat shoulders, and the rotor's pattern is fainter than in photographs.
 - The rotor's rim lacks the darker ribbed band inside it.
 - The coarse grain of the fiber versions' dials is a little rockier than the real one.
-- The polished pieces beside the clasp look dark brown from straight behind in the display case.
+- The black buckle's and black crown's polished parts are near black away from their highlights, as gloss black is.
 
 ## Not done
 
 W049433, W408395 and W408201 are listed by the maker but look the same as W057303, W408396 and W408231 in its pictures, so they have no version of their
 own. No stones: no list showed any.
+
+## Measures
+
+The stage's own count, hero view, on an NVIDIA GeForce RTX 5090: bracelet 412,218 triangles in 105 draw calls; rubber 520,543 in 115; webbing 611,111 in
+119. 74 to 78 geometries, 9 to 12 textures (more in the display case and at night, which are the kit's). On screen after about 2 s.
+Front view against the maker's own front picture (W049628WW00, 40 px/mm): case, lugs, bezel, dial, numerals, bars, words, date and hands lie within
+about 1%.
+
+## Checks run
+
+`checkDims()`, the bracelet loop and both straps pass and were each seen to fail. Strict six views pass on the bracelet, rubber and webbing, in the studio,
+in the display case, at night and with `quality=light`. Wrist view at 160, 193 and 215 mm and on the feminine arm at 125 and 150 mm: deepest
+0.25 mm (limit 0.29). In the hand: both arms pass on all three bands. Clock, seconds steps, balance, three tours of six versions, a click on the case
+back, the flat dial with and without WebGL, and switching versions in WebKit on an iPhone profile all pass.
+
+## Not checked
+
+Frame rate as a number, Firefox, and a real phone.
 
 ## Close-up cameras
 
