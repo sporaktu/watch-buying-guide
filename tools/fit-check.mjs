@@ -6,7 +6,7 @@
 // else lies over it, when its words do not fit it, or when a panel is larger than the window. A control in something that
 // scrolls is scrolled to first. On a window at least 1000 x 500 the 3D watch's own buttons must be in sight before any scrolling.
 //
-//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps compare menu lab hq (all, if none is named)
+//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps cool compare menu lab hq (all, if none is named)
 //   SIZES=1280x720,1097x617 node tools/fit-check.mjs <site-url> full           only these sizes
 //   SHARE=1/3 node tools/fit-check.mjs <site-url> page                          the first of three shares of the sizes
 //   SHOTS=/some/folder node tools/fit-check.mjs <site-url>                      a picture of each part at each size, too
@@ -14,11 +14,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 
-const PARTS = ['page', 'straps', 'full', 'fullstraps', 'compare', 'menu', 'lab', 'hq'];
+const PARTS = ['page', 'straps', 'full', 'fullstraps', 'cool', 'compare', 'menu', 'lab', 'hq'];
 const SCREENS = [[1536, 864], [1280, 720], [1097, 617], [1366, 768], [1600, 900], [1280, 800], [1024, 768]], ZOOMS = [1, 1.1, 1.25];
 const BARS = [[1536, 756], [1280, 630], [1097, 540]];   // the first three with the browser's tabs and address over the page
 const OTHERS = [[1920, 1080], [1440, 900], [820, 1180, true], [390, 844, true], [844, 390, true]];   // true: a touch screen
 const OPTIONS = 'datejust-41-126300', STRAPS = 'portugieser-chrono';
+const COOL = ['patek-5172g', 'jlc-master-control-chronograph-calendar', 'nomos-ludwig-38-enamel'];   // with a cool movement: a watch with versions, the longest name, one where only another version has it
 
 /** In the page: what is wrong with the controls in `root`, as a list of lines. first: the ones to be in sight unscrolled. */
 const AUDIT = `(root, first) => {
@@ -129,7 +130,7 @@ await lib.run(async () => {
     const put = () => ev(`document.activeElement && document.activeElement.blur()`);
 
     for (const part of parts) {
-      if (!['compare', 'menu', 'lab', 'hq'].includes(part)) {
+      if (!['cool', 'compare', 'menu', 'lab', 'hq'].includes(part)) {
         const full = part.startsWith('full'), sold = part === 'page' || part === 'full', IS = `document.documentElement.dataset.full === 'yes'`;
         const n = { page: 'page', straps: 'straps', full: 'full', fullstraps: 'full straps' }[part], AREA = 'document.body', first = '.r-low button,.r-bar button';
         await open(sold ? OPTIONS : STRAPS);
@@ -159,6 +160,28 @@ await lib.run(async () => {
           await configure(false); await put(); await look(`${n} configure closed`, s, AREA, { first });
         }
       }
+      // The mark of a cool movement (site/js/cool.js): in sight or in More, doesn't move Configure, turns the watch and says why.
+      if (part === 'cool') for (const id of COOL) {
+        const MARK = `[...document.querySelectorAll('.r-cool')].find(b => b.offsetWidth)`, WHY = `[...document.querySelectorAll('.r-why,.r-bar-why')].some(e => e.offsetWidth && e.getBoundingClientRect().bottom <= innerHeight)`;
+        const VIEW = `document.getElementById('dialView').value`, FILTER = `document.querySelector('.wl:not([hidden]) .wl-cools')`, n = `cool ${id.split('-')[0]}`;
+        await open(id); const opts = await ev(`!!${PANELP}`);
+        for (const s of sizes) {
+          if (opts) await fresh();
+          await resize(s); await put();
+          await look(n, s, 'document.body', { first: '.r-low button,.r-bar button,.r-title button' });
+          if (opts) await should(`${s[0]}x${s[1]} ${n}: the mark leaves Configure where it was`, `(() => { const at = () => JSON.stringify(${PANELP}.getBoundingClientRect()), was = at(), r = document.querySelector('.r-cools'); r.style.setProperty('display', 'none', 'important'); const now = at(); r.style.removeProperty('display'); return was === now; })()`);
+          const seen = await ev(`!!(${MARK})`);
+          if (seen) { await should(`${s[0]}x${s[1]} ${n}: the mark is 44 px tall`, `(${MARK}).offsetHeight >= 44`); await press(MARK); } else await roomPress('Cool movement');
+          await until(`${VIEW} === 'back' && document.querySelector('.r-cool').getAttribute('aria-pressed') === 'true'`, `${n}: the turn to the movement`, 20000); await settle();
+          if (seen) await should(`${s[0]}x${s[1]} ${n}: why is in sight`, WHY);
+          await look(`${n} turned`, s, 'document.body', { first: '.r-low button,.r-bar button,.r-title button' });
+          if (seen) await press(MARK); else await roomPress('Cool movement');
+          await should(`${s[0]}x${s[1]} ${n}: pressed again, the three-quarter view`, `${VIEW} === 'hero'`);
+          await press(ROOMLIST); await press(FILTER); await look(`${n} only`, s, LIST, { panel: LIST });
+          await should(`${s[0]}x${s[1]} ${n}: every row left has the mark and why`, `(() => { const r = [...document.querySelectorAll('.wl:not([hidden]) .wl-row')].filter(e => e.offsetWidth); return r.length > 10 && r.every(e => e.querySelector('.wl-cool') && e.querySelector('.wl-why') && /Cool movement: /.test(e.getAttribute('aria-label'))); })()`);
+          await press(FILTER); await key('Escape');
+        }
+      }
       if (part === 'compare') {
         const ROOT = `document.querySelector('.cmp')`;
         await resize([1280, 720]);   // how many watches Compare holds is settled as it opens: two on a phone, the last size of the part before
@@ -184,7 +207,7 @@ await lib.run(async () => {
           await resize(s); await look('hq', s, ROOT, { first: '.hq-zoom button,.hq-find input' });
           if (!some) continue;
           await row('.hq-lands button'); await look('hq country', s, ROOT);
-          await row('.hq-b'); await look('hq card', s, CARD, { panel: CARD }); await press(`document.querySelector('.hq-x')`);
+          await row('.hq-b'); await look('hq card', s, CARD, { panel: CARD }); await press(`document.querySelector('.hq-card .hq-x')`);
           await ev(`(() => { const i = document.getElementById('hqQ'); i.focus(); i.value = 'ge'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await settle(); await look('hq search', s, FOUND, { panel: FOUND });
           await ev(`(() => { const i = document.getElementById('hqQ'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.blur(); [...document.querySelectorAll('.hq-acts button')].at(-1)?.click(); })()`); await lib.sleep(900);
         }

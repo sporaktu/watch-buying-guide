@@ -18,6 +18,7 @@
 // the plain round ends the other way about. Merged by finish; each bar is still a piece of its own (no shared corners).
 // Runs in node: no canvas, and F may be missing.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { BRUSH_TILE, gridGeo, merge, polyArea } from '../../kit/geo.js';
 import { piece, sideBright, sideHair, strip, normals2, roundCorners, polyGap, smooth } from '../../kit/link.js';
 import { checkBand, knuckleLink, linkBends, placeLink } from '../../kit/knuckle.js';
@@ -412,5 +413,6 @@ export function buildBracelet({ M, F = null, report = {} }) {
   if (!Array.isArray(report.warnings)) report.warnings = [];
   reportLoop(report, 'bracelet', failures);
   report.warnings.push(...warn.map(f => `bracelet: ${f}`));
+  bothSides(group, 'bracelet ends, brushed');
   return { group, loop: L };
 }

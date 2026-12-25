@@ -28,8 +28,8 @@ const SHUFFLE = 'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 
  * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, act: object }} o
  *        info(): { handle (null while a watch is being built, and then waiting is true), waiting, flat, worn, brand, name, said, hint, ref, made, price: { kind, price } | null,
  *                market: [{ name, range }], sources(): Node[], fail: { words, buttons: [{ label, act }] } | null, configure: true, false or null (none), soon (Configure will be open once the watch is built),
- *                straps: [{ id, name }], strap, pinned, share }
- *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), configure(open), pin(), random() }
+ *                straps: [{ id, name }], strap, pinned, share, cool: { word, why, seen } | null (js/cool.js; seen: the watch is turned to its movement) }
+ *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), configure(open), pin(), random(), cool() }
  * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void }}
  */
 export function makeRoom({ stage, view, info, rows, current, count, act }) {
@@ -60,7 +60,12 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const figures = make('dl', 'r-figures'), sources = make('div', 'r-sources'), more = button('r-t r-link');
   sources.id = 'roomSources'; more.setAttribute('aria-controls', sources.id);
   const trouble = make('div', 'r-trouble');
-  title.append(stepper, name, made, trouble, figures, sources, more);
+  // A cool movement: the mark is a button that turns the watch to it, with why beside it. In the watch's own line along the top the why
+  // comes only once it is pressed, over the watch.
+  const coolMark = () => { const word = make('span'), b = button('r-t r-cool', make('i', 'jewel'), word); b.setAttribute('aria-describedby', 'roomWhy'); b.addEventListener('click', () => act.cool()); return { b, word }; };
+  const cool = coolMark(), barCool = coolMark(), why = make('p', 'r-why'), coolRow = make('div', 'r-cools', cool.b, why), barWhy = make('p', 'r-bar-why');
+  why.id = 'roomWhy'; barWhy.setAttribute('aria-hidden', 'true'); document.body.append(barWhy);
+  title.append(stepper, name, coolRow, made, trouble, figures, sources, more);
   more.addEventListener('click', () => { told = !told; sync(); });
 
   // ---- The watch's own line along the top, while it is worn
@@ -68,7 +73,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   pages.dataset.nav = 'secs'; pages.setAttribute('aria-haspopup', 'dialog');
   const exit = button('r-t r-exit'), exitIcon = make('span'), exitWord = make('span', 'r-exit-w', 'Exit full screen');   // in full screen, at the line's right end
   exit.append(exitIcon, exitWord); exit.addEventListener('click', () => press('full'));
-  bar.append(pages, barPick.el, barRef, barCost, exit);
+  bar.append(pages, barPick.el, barRef, barCool.b, barCost, exit);
 
   // ---- The list of watches, at the left edge from line to line
   const list = makeList({
@@ -154,6 +159,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   strapB.addEventListener('click', straps);
   moreB.addEventListener('click', () => open(moreB, 'More', () => {
     const all = [];
+    if (now.cool && !cool.b.offsetWidth && !barCool.b.offsetWidth) all.push({ words: now.cool.word, on: now.cool.seen, act: () => act.cool() });
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
     if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => act.configure(!now.configure) });
     if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
@@ -298,9 +304,13 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     root.dataset.bar = p.bar ? 'yes' : 'no';
     if (!p.name) label(p);
     // Where the watch's own line is too long for one row, the price goes without its words, and then the name is cut short.
-    bar.dataset.tight = '';
-    if (p.bar) for (const t of ['price', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
+    // The mark of a cool movement goes before the name is cut (it is in More then); a reference with no room left beside it goes first.
+    bar.dataset.tight = ''; bar.dataset.ref = '';
+    if (p.bar && now.cool) { const r = barRef.getBoundingClientRect(); if (r.width < 130 && (barRef.scrollWidth > barRef.clientWidth || barRef.scrollHeight > barRef.clientHeight)) bar.dataset.ref = 'no'; }
+    if (p.bar) for (const t of ['price', 'cool', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
     if (upright.matches) p.frame = above(p);
+    barWhy.hidden = !(p.bar && now.cool && now.cool.seen);
+    if (!barWhy.hidden) { const b = bar.parentElement.getBoundingClientRect().bottom; Object.assign(barWhy.style, { left: `${p.frame.x}px`, width: `${p.frame.w}px`, top: `${Math.round(b)}px` }); const h = Math.max(0, Math.ceil(b + barWhy.offsetHeight - p.frame.y)); p.frame = { ...p.frame, y: p.frame.y + h, h: p.frame.h - h }; }
     gone.clear();
     const seen = () => {
       for (const id of QUIET) { const c = control(id); parts[id].hidden = !c || gone.has(id) || (id === 'turn' && now.worn) || (id === 'full' && filled); }
@@ -316,6 +326,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (gone.delete('gaps')) { seen(); if (low.scrollWidth > low.clientWidth) { gone.add('gaps'); seen(); } }   // what went after them may have left room for them
     // The next watch may have its picker in the other place: the part that was pressed keeps the focus there.
     for (const [one, other] of [[pick, barPick], [barPick, pick]]) if (one.el.contains(held) && !held.offsetWidth && other.el.offsetWidth) other.el.children[[...one.el.children].indexOf(held)].focus({ preventScroll: true });
+    if ((held === cool.b || held === barCool.b) && !held.offsetWidth) [cool.b, barCool.b].find((b) => b.offsetWidth)?.focus({ preventScroll: true });
     reveal();
     goTo(p.frame);
   }
@@ -371,6 +382,11 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     const [, one, rest] = /\bref\. (.+?)(?=, | \(|\. |\.?$)(.*)$/.exec(now.said) || [];
     barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), brief ? '' : ` ${now.made}`] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
     barCost.replaceChildren(...(now.price ? [make('b', '', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`)] : []));
+    coolRow.hidden = barCool.b.hidden = !now.cool;
+    if (now.cool) {
+      put(why, now.cool.why); put(barWhy, now.cool.why);
+      for (const m of [cool, barCool]) { put(m.word, now.cool.word); m.b.setAttribute('aria-pressed', String(now.cool.seen)); m.b.title = now.cool.seen ? 'Turn the watch back' : 'Turn the watch to its movement'; }
+    }
     trouble.hidden = !now.fail; made.hidden = !!now.fail;
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;

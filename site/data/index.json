@@ -4,8 +4,9 @@
   "brands": "c5a1da4685",
   "models": "6bea45adcc",
   "photos": "86f4c31fda",
-  "releases": "71cc955bde",
+  "releases": "eb98bda31f",
   "benchmarks": "20d224c19a",
+  "movements": "bc4c272d27",
   "search": "84fe869f54",
   "watch-list": "0e1ad08b9e"
  },
@@ -15,5 +16,5 @@
   "models": 384,
   "photos": 773
  },
- "latest": 235
+ "latest": 246
 }

@@ -549,7 +549,7 @@ async function main() {
     cssMap['hq.css'],
     cssMap['lab.css'],
     cssMap['benchmarks.css'],
-    'world/world.json',
+    'world/world.json', 'world/cities.json',
     'watch3d/flat.js',
     goHashed,
     watchesHashed,

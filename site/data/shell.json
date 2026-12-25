@@ -23,6 +23,7 @@
   "js/benchmarks.js",
   "js/brands.js",
   "js/card3d.js",
+  "js/cool.js",
   "js/data.js",
   "js/data/labs.js",
   "js/find.js",
@@ -75,6 +76,7 @@
   "watch3d/stills/data.js",
   "watch3d/stills/still.js",
   "watches.js",
+  "world/cities.json",
   "world/world.json"
  ]
 }
