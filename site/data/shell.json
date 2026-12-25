@@ -46,6 +46,7 @@
   "js/lab/tachymeter.js",
   "js/lab/telemeter.js",
   "js/lab/worldtime.js",
+  "js/loading-dial.js",
   "js/main.js",
   "js/map.js",
   "js/nav.js",
