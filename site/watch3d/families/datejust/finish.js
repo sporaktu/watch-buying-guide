@@ -157,7 +157,7 @@ export function makeFinish(M, rooms) {
   F.lume.color.set(0xedf1f3);
   F.lume.userData.lume = { ...LUME };
   // In the display case these two went all but black (caselight.js). They are steel in every metal the watch is sold in.
-  keepLight(F.case, LIGHTS.case, 'case');       // the flanks and the lugs' bright edges
+  keepLight(F.case, ...rooms.caseLight);       // the flanks and the lugs' bright edges
   keepLight(F.linkSide, LIGHTS.side, 'side');   // the sides of the links and of the clasp
   return F;
 }
