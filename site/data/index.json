@@ -1,12 +1,12 @@
 {
  "files": {
   "picks": "bbf8b761d6",
-  "brands": "e66ec3e3bb",
+  "brands": "277a992200",
   "models": "b90bae4f88",
   "photos": "86f4c31fda",
-  "releases": "db9a3203e6",
+  "releases": "7757a0323f",
   "benchmarks": "be91637a5a",
-  "search": "f5ec834206",
+  "search": "051effbffa",
   "watch-list": "0e1ad08b9e"
  },
  "counts": {
@@ -15,5 +15,5 @@
   "models": 384,
   "photos": 773
  },
- "latest": 237
+ "latest": 236
 }

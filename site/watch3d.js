@@ -147,19 +147,21 @@
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
-  // wrist (130 to 230); ?from=far, above, side, hand or handback is the camera stop. Kept in the address while the watch is worn.
-  // ?arm=, ?skin=, ?ring=, ?shirt= and ?sleeve= are which arm, its skin tone, wedding band and shirt (kit/wrist-look.js); the stage says what they came to.
+  // wrist (130 to 230); ?from=far, above, side, cuff, hand or handback is the camera stop. Kept in the address while the watch is worn.
+  // ?arm=, ?skin=, ?hair=, ?ring=, ?shirt=, ?cloth= and ?cuff= are which arm, its skin tone and hair, wedding band, sleeve, its cloth and how far
+  // its cuff is pulled (kit/wrist-look.js); the stage says what they came to. Older addresses have a garment in ?shirt= and ?sleeve=.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   let wristAsked = false, wristStop = null, wristLook = {};
-  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, scene: w.scene, shirt: w.shirt, ...(w.usual ? {} : { sleeve: w.sleeve }) });   // the first arm goes unsaid
+  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, scene: w.scene, shirt: w.shirt, ...(w.shirt === 'none' ? {} : { cloth: w.cloth }), ...(w.cuffed ? { cuff: w.cuff } : {}), ...(w.plainHair ? {} : { hair: w.hair }) });   // the first arm goes unsaid, and hair as it was before there was a choice
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
-    wristStop = wristAsked && ['far', 'above', 'side', 'hand', 'handback'].includes(from) ? from : null;
-    wristLook = {}; if (wristAsked) for (const k of ['scene', 'arm', 'skin', 'ring', 'shirt', 'sleeve']) if (q.get(k)) wristLook[k] = q.get(k);
+    wristStop = wristAsked && ['far', 'above', 'side', 'cuff', 'hand', 'handback'].includes(from) ? from : null;
+    wristLook = {}; if (wristAsked) for (const k of ['scene', 'arm', 'skin', 'hair', 'ring', 'shirt', 'sleeve', 'cloth', 'cuff']) if (q.get(k)) wristLook[k] = q.get(k);
     if (wristAsked > 1 && !wristLook.arm) wristLook.arm = 'm';   // an address with a size and no arm was copied from the first one,
     if (wristAsked > 1 && !wristLook.shirt) wristLook.shirt = 'tee';   // and one with no shirt before there were any
-    if (wristLook.shirt && !wristLook.sleeve) wristLook.sleeve = 'usual';
+    if (wristLook.shirt) { wristLook.usual = 'usual'; if (!wristLook.cuff) wristLook.cuff = 'back'; }   // a cuff was always pushed back before it could be moved
+    if (wristAsked > 1 && !wristLook.hair) wristLook.hair = 'usual';
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
   // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three
@@ -237,7 +239,7 @@
     const rf = refOf(id); if (rf && rf !== st) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
-    if (wristAsked) for (const k in wristLook) u.set(k, wristLook[k]);
+    if (wristAsked) for (const k in wristLook) if (wristLook[k] !== 'usual' && k !== 'usual') u.set(k, wristLook[k]);
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (lightAsked.classic) u.set('light', 'classic');
     if (lightAsked.low) u.set('display', 'low');
@@ -542,7 +544,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -880,7 +882,7 @@
     if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
     freed = null;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
     controls(true);
     mark(false);
     open();
