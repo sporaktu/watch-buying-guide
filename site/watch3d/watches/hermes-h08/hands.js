@@ -24,7 +24,9 @@ export function buildHands({ F, face, report }) {
   const mesh = (to, g, m, name, casts = true) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = casts; o.receiveShadow = true; to.add(o); return o; };
   // the glass-fiber versions' seconds hand is painted, all the others are metal or coated metal
   const painted = face.grain === 'coarse';
-  const satin = (color) => { const m = F.metals.titanium.satin.clone(); m.color.set(color); m.metalness = 0.6; m.roughness = 0.42; return m; };
+  // [R] bead-smooth satin in the macros, no lines to be seen
+  // half its light is its own color: a flat metal top turned black or white as the lamps went round
+  const satin = (color) => new THREE.MeshPhysicalMaterial({ color: new THREE.Color(color).multiplyScalar(0.8), metalness: 0.45, roughness: 0.42 });
   const bright = (color) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness: 0.16 });
   const paint = (color) => new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.45 });
   const topM = satin(face.hand), sideM = bright(face.hand);

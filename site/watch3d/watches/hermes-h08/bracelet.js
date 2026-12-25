@@ -7,12 +7,12 @@ import * as THREE from '../../vendor/three.module.js';
 import { reportLoop } from '../../kit/loop.js';
 import { D, curve, lugTopZ } from './dims.js';
 import { BAND, checkBracelet, solveBand, frameOf } from './band.js';
-import { HALF, NOTCH, LINK, mesher, plate, notched, block, pillow, dark, screw, bow, under, through, link, shade, frame, plain } from './bracelet-shapes.js';
+import { HALF, NOTCH, LINK, mesher, plate, notched, block, pillow, dark, screw, barrel, bow, under, through, link, shade, frame, plain } from './bracelet-shapes.js';
 
 // The loop check changes BRACELET.segments to prove that it can fail; the band calls the same figure `links`.
 export const BRACELET = { ...BAND, segments: BAND.links };
 
-const PILLOW = { up: 1.62, end: 0.7, dome: 0.16, edge: 0.28, curl: 1.2 };   // [R] crest and ends over the pins' line; [E] the fall across, the soft edge
+const PILLOW = { up: 1.62, end: 0.6, dome: 0.16, edge: 0.28, curl: 1.2 };   // [R] crest and ends over the pins' line; [E] the fall across, the soft edge
 const FIRST = { short: 0.35, end: 0.4 };    // NOT IN DIMS: [R] the first piece stops 1.35 short of the end piece's inner edge (049427WW00_front_104), so its case end is shorter and lower
 const SCREWS = { 0: -1, 3: 1, 4: 1, 5: 1, 6: 1 };   // [R] the links with a screw on the 12 o'clock half, crown side, and at which end: 1 towards the clasp. None on the 6 o'clock half
 const GAP = 0.1;                            // [R] the dark line between the end piece and the case
@@ -41,9 +41,12 @@ const END = (() => {
 function endPiece(K) {
   plate(K, { ...notched({ half: END.half, t0: 0, t1: END.len, r0: 0, r1: 0, n1: END.floor }), top: END.top, bot: END.bot, side: shade });
   // the bar behind it, seen beside the case back, cut short at its corners (049427WW00_back_106, 408200WW00_back_wm_106)
-  const y0 = D.endY + GAP, y1 = 21.0;
+  const y0 = D.endY + GAP, y1 = 21.5;
   plate(K, { ...block({ x0: -8.9, x1: 8.9, t0: y0, t1: y1 }), top: (t) => [t, 1.0, 0, 1], bot: (t) => [t, -0.35, 0, -1], side: shade });
-  for (const s of [-1, 1]) dark(K, [s > 0 ? 8.8 : -10.3, s > 0 ? 10.3 : -8.8, y0 + 0.1, 20.6, 0.1, 0.5]);
+  for (const s of [-1, 1]) {      // in each corner the spring bar's end, going into the lug (its bore is at y 20.9, z 0.6 in case.js), and the dark over it
+    barrel(K, 'polished', 0.42, s > 0 ? 8.7 : -10.7, s > 0 ? 10.7 : -8.7, 20.9, 0.6);
+    dark(K, [s > 0 ? 8.8 : -10.3, s > 0 ? 10.3 : -8.8, y0 + 0.1, 21.4, 1.1, 1.3]);
+  }
 }
 
 /** Polygons (closed, of [y, z]) that touch or cross: the least distance, 0 when they cross. */
@@ -88,7 +91,7 @@ export function buildBracelet({ F, report }) {
       } else polished(K, j);
       // [E] what keeps daylight out: a dark bar in every seam, a dark sheet under the piece and its gaps
       const h = j ? 0.2 : -0.2;
-      dark(K, [-HALF + 0.5, HALF - 0.5, -0.95, 0.95, -0.35, 0.3]);
+      dark(K, [-HALF + 0.15, HALF - 0.15, -0.95, 0.95, -0.9, 0.55]);
       dark(K, [-NOTCH - 0.6, NOTCH + 0.6, j ? -5 : -4.35, 5, h - 0.1, h + 0.1]);
     });
   }

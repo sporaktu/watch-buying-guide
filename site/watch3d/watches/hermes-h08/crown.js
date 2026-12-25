@@ -46,7 +46,7 @@ function letter() {
   const { w, h, serifW: s, serifH: t, stem, bar } = H, x0 = w / 2, x1 = x0 - s, m = x0 - s / 2, a = m + stem / 2, b = m - stem / 2, y0 = h / 2, y1 = y0 - t, c = bar / 2;
   const quarter = [[b, c], [b, y1], [x1, y1], [x1, y0], [x0, y0], [x0, y1], [a, y1]], inner = new Set([0, 1, 6]);        // inner corners stay sharp
   const P = [], q = quarter.map((p, i) => ({ p, sharp: inner.has(i) })), flip = (l, sx, sy) => l.map(({ p, sharp }) => ({ p: [sx * p[0], sy * p[1]], sharp }));
-  const pts = [...flip(q, 1, -1).reverse(), ...q].reverse(), loop = [...pts, ...flip(pts, -1, 1).reverse()].reverse();
+  const loop = [...q, ...flip(q, 1, -1).reverse(), ...flip(q, -1, -1), ...flip(q, -1, 1).reverse()].reverse();
   loop.forEach(({ p, sharp }, i) => {
     if (sharp) { P.push(p); return; }
     const u = loop[(i + loop.length - 1) % loop.length].p, v = loop[(i + 1) % loop.length].p, to = (o) => { const l = Math.hypot(o[0] - p[0], o[1] - p[1]); return [p[0] + (o[0] - p[0]) * H.round / l, p[1] + (o[1] - p[1]) * H.round / l]; };
@@ -73,9 +73,12 @@ export function buildCrown({ F, look }) {
   const boss = [turned([[STEP_X, R - ROUND], [STEP_X, BOSS_R - 0.05]]), turned([[STEP_X - 0.05, BOSS_R], ...arc, [BOSS_X, DISC_R + 0.08]]), turned([[BOSS_X, DISC_R + 0.08], [BOSS_X - 0.05, DISC_R + 0.03], [BOSS_X - 0.05, DISC_R]]), turned([[BOSS_X - 0.06, DISC_R], [rimX, DISC_R]])];
   add([...barrel(), ...boss], body, 'crown');
   const loop = [...h, h[0]], walls = loop.slice(0, -1).map((p, i) => { const q = loop[i + 1], n = [0, -(q[1] - p[1]), q[0] - p[0]]; return sheet([p, q].map(([y, u]) => [0, H.deep].map((d) => ({ p: [domeX(y, u) - d, y, D.crownZ + u], n, uv: [y, u] })))); });
-  add([cap(rim, [h], 0), ...walls], face, 'crown face');
-  const matte = face.clone();                           // the letter's floor: the crown's own metal, blasted
-  matte.normalMap = F.tooth; matte.roughness = 0.55;
+  // The disc is smooth on every crown, the brushed black one too (060124WW00_side_105), and a little softer than the barrel's polish.
+  const disc = face.clone(); disc.map = disc.normalMap = null; if (disc.anisotropy) disc.anisotropy = 0; disc.roughness = 0.2;
+  add([cap(rim, [h], 0), ...walls], disc, 'crown face');
+  // The letter's floor is etched: matte, and about half as bright as the disc on every version (titanium 110 to 220, DLC 95 to 155) [R].
+  const matte = disc.clone(); matte.color.multiplyScalar(0.5); matte.roughness = 0.5;
+  matte.normalMap = F.tooth; matte.normalScale = new THREE.Vector2(0.3, 0.3);
   add([cap(h, [], H.deep)], matte, 'crown letter');
   add([turned([[19.2, COLLAR_R], [X0 - 0.08, COLLAR_R]]), turned([[X0 - 0.08, COLLAR_R], [X0 - 0.08, 1]])], F.metals[look.shell].satin, 'crown collar');
   const back = sheet(steps(0, TAU, 48).map((a) => [1, R - ROUND].map((r) => ({ p: at(X0, r, a), n: [-1, 0, 0] }))));

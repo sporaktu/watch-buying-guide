@@ -5,13 +5,14 @@
 import * as THREE from '../../vendor/three.module.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, TAU } from '../../kit/geo.js';
+import { clothOf } from './case-cloth.js';
 import { D, BEZEL_Q, CASE_Q, smoothQuarter, ringOf, deckZ, flankLowZ, lugLowZ } from './dims.js';
 
 const EDGE = 0.07;          // [E] the crisp edges' round: a hair of light on 049430WW00_side_105
 const BORE_R17 = 17, FLOOR_Z = 4.9, DRUM_R = 13.35;       // the hollow; [E] the floor just under the dial, the drum just outside the window
-// NOT IN DIMS: the underside behind the plate and in the strip between the lugs, 0.2 above the plate's face [E]. On 049427WW00_back_106 the
+// NOT IN DIMS: the underside behind the plate and in the strip between the lugs [E]: the plate's side reaches up past it, to -0.30. On 049427WW00_back_106 the
 // lug's underside stands out over that strip in a small step, and comes down to the plate's level where it meets it.
-const BASE_Z = -0.45;
+const BASE_Z = -0.38;
 // NOT IN DIMS: the lug's spring-bar hole. y [R] back-tt.png, the bars at 105 px of 960 (20.9); height and radius [E]
 export const LUG_BORE = { y: 20.9, z: 0.6, r: 0.5, deep: 1.1 };
 
@@ -67,9 +68,9 @@ const offPlate = off(PLATE), offBezel = off(BEZEL);
 
 /** The underside outside |x| = lugIn: it leaves the flank's lower edge steeply, flattens [R] 049628WW00_back_105, and meets the plate at its level. */
 function lowZ(x, y) {
-  const a = Math.abs(y), lug = lerp(BASE_Z, lugLowZ(Math.max(14, a)), ease(offPlate(Math.abs(x), a) / 2.6));
-  const d = Math.max(0, outX(a) - Math.abs(x)) * outN(a), t = Math.min(1, d / lerp(1.2, 2.6, ease((a - 6) / 8)));
-  return lerp(lug, flankLowZ(a), (1 - t) ** 2);
+  const a = Math.abs(y), gap = offPlate(Math.abs(x), a), lug = lerp(BASE_Z, lugLowZ(Math.max(14, a)), ease(gap / 2.6));
+  const d = Math.max(0, outX(a) - Math.abs(x)) * outN(a), t = Math.min(1, d / Math.min(lerp(1.2, 2.6, ease((a - 6) / 8)), d + gap + 1e-6));     // down before the plate's edge, or light shows between
+  return lerp(lug, flankLowZ(a), (1 - t) ** 1.7);
 }
 const slope = (f, x, y, up) => { const h = 0.02, k = up ? 1 : -1; return [-k * (f(x + h, y) - f(x - h, y)) / (2 * h), -k * (f(x, y + h) - f(x, y - h)) / (2 * h), k]; };
 
@@ -78,13 +79,12 @@ const deckGray = (x, y) => 1 - 0.45 * Math.exp(-offBezel(x, y) / 0.35);
 const crownGray = (y, z) => 1 - 0.5 * Math.exp(-Math.max(0, Math.hypot(y, z - D.crownZ) - D.crownR + 0.1) / 0.45);
 const plateGray = (x, y) => 1 - 0.45 * Math.exp(-offPlate(x, y) / 0.25);
 
-/** One quarter: sx, sy the signs of x and y. `laid`: a composite, cut from a stack of cloth. */
+/** One quarter: sx, sy the signs of x and y. `laid`: a composite, cut from a stack of cloth. Gives the top and underside (g), the sides (cut) and the bores. */
 function quarter(sx, sy, laid) {
-  const g = [], at = (x, y, z) => [sx * x, sy * y, z], put = (n) => [sx * n[0], sy * n[1], n[2]];
+  const g = [], cut = [], at = (x, y, z) => [sx * x, sy * y, z], put = (n) => [sx * n[0], sy * n[1], n[2]];
   // Grain [R] 049628WW00_front_101: lengthwise on the top as on the flank. The cloth's lines lie across on the top, 408396WW00_front_wm_101.
   const flat = (x, y) => (laid ? [sx * x, sy * y] : [sy * y, sx * x]);
-  // On the flank the cloth is cut edge on, so its lines draw out lengthwise and close up: 402990WW00_detail_wm_104.
-  const side = (s, z) => (laid ? [sy * s * 0.4, z * 1.6 + 5 * sx] : [sy * s, z]), sideGray = laid ? 0.8 : 1;
+  const side = (s, z) => [sy * s, z + 5 * sx];
 
   // top and underside: each row runs from the hollow, by way of x = lugIn, to the edge
   const field = (f, up, hole, gray, inner) => {
@@ -101,40 +101,41 @@ function quarter(sx, sy, laid) {
   g.push(sheet(step.map((p) => [BASE_Z, lowZ(D.lugIn, p.iy)].map((z) => ({ p: at(D.lugIn, p.iy, z), n: put([-1, 0, 0]), uv: [sy * p.iy, z], g: 0.6 })))));
 
   // flank, and the round of its two edges
-  const top = Q.map((p) => deckZ(p.ix, p.iy)), bottom = Q.map((p) => lowZ(p.ix, p.iy)), hi = top.map((z) => z - EDGE), lo = Q.map((p) => flankLowZ(p.y));
-  const shade = (y, z) => sideGray * (sx > 0 ? crownGray(y, z) : 1);
-  g.push(sheet(Q.map((p, i) => steps(lo[i], hi[i], 9).map((z) => ({ p: at(p.x, p.y, z), n: put([p.nx, p.ny, 0]), uv: side(p.s, z), g: shade(p.y, z) })))));
+  const top = Q.map((p) => deckZ(p.ix, p.iy)), bottom = Q.map((p) => lowZ(p.ix, p.iy)), hi = top.map((z) => z - EDGE), lo = bottom.map((z) => z + EDGE);
+  const shade = (y, z) => (sx > 0 ? crownGray(y, z) : 1);
+  cut.push(sheet(Q.map((p, i) => steps(lo[i], hi[i], 9).map((z) => ({ p: at(p.x, p.y, z), n: put([p.nx, p.ny, 0]), uv: side(p.s, z), g: shade(p.y, z) })))));
   const round = (z0, z1, f, up) => Q.map((p, i) => {
     const n = unit(slope(f, p.ix, p.iy, up));
     return steps(0, Math.PI / 2, 3).map((a) => { const c = Math.cos(a), s = Math.sin(a), x = lerp(p.ix, p.x, c), y = lerp(p.iy, p.y, c); return { p: at(x, y, lerp(z0[i], z1[i], s)), n: put([p.nx * c + n[0] * s, p.ny * c + n[1] * s, n[2] * s]), uv: side(p.s, z0[i] + 0.1 * a), g: shade(y, z0[i]) }; });
   });
   const crease = round(hi, top, deckZ, true), foot = round(lo, bottom, lowZ, false);
-  g.push(sheet(crease), sheet(foot));
+  cut.push(sheet(crease), sheet(foot));
 
   // the lug's inner side, with the hole for the bar
   const first = Q.findIndex((p) => p.iy >= D.endY - 1e-6), lug = Q.slice(first).map((p) => p.iy), end = Q.length - 1, last = (rows) => rows[end].map((c) => [Math.abs(c.p[1]), c.p[2]]);
   const loop = [...lug.map((y) => [y, deckZ(D.lugIn, y)]), ...last(crease).slice(0, -1).reverse(), ...last(foot).slice(0, -1), ...lug.slice().reverse().map((y) => [y, lowZ(D.lugIn, y)])];
   const bore = steps(0, TAU, 24).slice(0, -1).map((a) => [LUG_BORE.y + LUG_BORE.r * Math.cos(a), LUG_BORE.z + LUG_BORE.r * Math.sin(a)]);
   const all = [...loop, ...bore], v2 = (l) => l.map((p) => new THREE.Vector2(...p)), tris = THREE.ShapeUtils.triangulateShape(v2(loop), [v2(bore)]);
-  for (const t of tris) { const c = t.map((i) => ({ p: at(D.lugIn, ...all[i]), n: put([-1, 0, 0]), uv: [sy * all[i][0], all[i][1]], g: 0.75 * sideGray })); g.push(sheet([[c[0], c[1]], [c[2], c[2]]])); }
+  for (const t of tris) { const c = t.map((i) => ({ p: at(D.lugIn, ...all[i]), n: put([-1, 0, 0]), uv: [sy * all[i][0], all[i][1]], g: 0.75 })); cut.push(sheet([[c[0], c[1]], [c[2], c[2]]])); }
 
   // the end wall between the lugs
-  g.push(sheet(steps(0, D.lugIn, 10).map((x) => steps(0, 1, 4).map((t) => { const z = lerp(BASE_Z, deckZ(x, D.endY), t); return { p: at(x, D.endY, z), n: put([0, 1, 0]), uv: [sx * x, z], g: sideGray * lerp(0.5, 0.95, t * t) }; }))));
+  cut.push(sheet(steps(0, D.lugIn, 10).map((x) => steps(0, 1, 4).map((t) => { const z = lerp(BASE_Z, deckZ(x, D.endY), t); return { p: at(x, D.endY, z), n: put([0, 1, 0]), uv: [sx * x, z], g: lerp(0.5, 0.95, t * t) }; }))));
 
   const dark = [], tube = (pt, n) => steps(0, TAU, 24).map((a) => [0, LUG_BORE.deep].map((d) => ({ p: pt(LUG_BORE.r, a, d), n: n(a) })));
   dark.push(sheet(tube((r, a, d) => at(D.lugIn + d, LUG_BORE.y + r * Math.cos(a), LUG_BORE.z + r * Math.sin(a)), (a) => put([0, -Math.cos(a), -Math.sin(a)]))));
   dark.push(sheet(steps(0, TAU, 24).map((a) => [LUG_BORE.r, 0].map((r) => ({ p: at(D.lugIn + LUG_BORE.deep, LUG_BORE.y + r * Math.cos(a), LUG_BORE.z + r * Math.sin(a)), n: put([-1, 0, 0]) })))));
-  return { g, dark };
+  return { g, cut, dark };
 }
 
 export function buildCase({ F, look, report }) {
-  const group = new THREE.Group(), metal = F.metals[look.shell], laid = look.shell === 'fiber' || look.shell === 'slate';
-  const four = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => quarter(sx, sy, laid));
+  const group = new THREE.Group(), metal = F.metals[look.shell].satinAO, cloth = clothOf(look.shell, metal);
+  const four = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => quarter(sx, sy, !!cloth));
   // inside, out of sight but for what little shows past the bezel and round the movement: wall, floor under the dial, drum behind the plate
   const turn = (run, n) => sheet(steps(0, TAU, 96).map((a) => run.map(([r, z]) => ({ p: [r * Math.cos(a), r * Math.sin(a), z], n: [n[0] * Math.cos(a), n[0] * Math.sin(a), n[1]] }))));
   const hollow = [turn([[BORE_R17, FLOOR_Z], [BORE_R17, 6.4]], [-1, 0]), turn([[DRUM_R, FLOOR_Z], [BORE_R17, FLOOR_Z]], [0, 1]), turn([[DRUM_R, -0.6], [DRUM_R, FLOOR_Z]], [-1, 0])];
   const add = (list, material, name) => { const m = new THREE.Mesh(mergeGeometries(list, false), material); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
-  add(four.flatMap((q) => q.g), metal.satinAO, 'case shell');
+  if (cloth) { add(four.flatMap((q) => q.g), cloth.top, 'case shell'); add(four.flatMap((q) => q.cut), cloth.edge, 'case sides'); }
+  else add(four.flatMap((q) => [...q.g, ...q.cut]), metal, 'case shell');
   add([...hollow, ...four.flatMap((q) => q.dark)], F.shadow, 'case hollow');
   for (const m of group.children) if (m.geometry.attributes.position.array.some((v) => !Number.isFinite(v))) report.warnings.push(`case: ${m.name} has points that are not numbers`);
   return { group };

@@ -25,27 +25,27 @@ export const CLASP = {
 };
 export const SPECS = {
   rubber: {
-    width: [[0, 20.8], [4, 20.7], [12, 20.45], [28, 19.8], [45, 19.1], [62, 18.5], [90, 18.3], [111, 18.2], [116, 17.4], [119, 15.6]],   // [R] to 28: the ratio to the untapered bracelet on 408225 and 402992's fronts; then [E]
+    width: [[0, 20.8], [4, 20.7], [12, 20.45], [28, 19.8], [45, 19.1], [62, 18.5], [90, 18.3], [120, 18.2]],   // [R] to 28: the ratio to the untapered bracelet on 408225 and 402992's fronts; then [E]
     panel: [[0, 12.7], [40, 11.8], [70, 11.2], [120, 11.0]],     // [R] the woven panel in the middle
     panel0: 1.0,                                                 // [R] it begins this far from the case
-    thick: [[0, 3.7], [6, 3.6], [22, 3.0], [48, 2.5], [120, 2.4]],   // [E] from the side pictures
+    thick: [[0, 3.4], [6, 3.4], [22, 2.9], [48, 2.5], [120, 2.4]],   // [E] from the side pictures
     keepers: [{ from: 1.2, w: 6.4 }, { from: 7.9, w: 6.4 }],     // [R] back from the bar: one molded piece with a groove between
     keeperT: 1.4, tail: 19.5,                                    // [E]; [R] the tip shows 5 past the keepers on 060124WW00_back_106
-    holes: 7, holePitch: 6.2, holeW: 2.6, holeL: 1.7,            // [R] soft rectangles, long across... see strap.js
+    holes: 7, used: 0, holePitch: 6.2, holeR: 1.25,              // [R] soft squares 2.5 across; none beyond the one in use (049628WW00_side_104)
   },
   webbing: {
     width: [[0, 20.6], [12, 20.4], [40, 19.9], [80, 19.6], [120, 19.4]],     // [R] 049432WW00_front_101: hardly any taper
     panel: [[0, 13], [120, 12.4]], panel0: 0,
-    thick: [[0, 3.6], [5.5, 3.5], [7.5, 2.3], [120, 2.2]],       // [R] doubled and sewn for the first 6.5
+    thick: [[0, 3.3], [5.5, 3.3], [7.5, 2.3], [120, 2.2]],       // [R] doubled and sewn for the first 6.5
     keepers: [{ from: 5.5, w: 7 }, { from: 17, w: 7 }],          // [R] two sewn loops
     keeperT: 1.6, tail: 29,
-    holes: 6, holePitch: 6.4, holeW: 1.7, holeL: 1.7,            // [R] round, heat-cut
+    holes: 6, used: 2, holePitch: 6.4, holeR: 0.8,               // [R] round, heat-cut; two beyond the one in use (049432WW00_back_105)
   },
 };
 export const LOOP = {
   half: 88,             // [E] the same length as the bracelet, wall to clasp middle
   head: 6,              // [E] the level stretch
-  start: [19.2, 1.55],  // [E] (y, z) of the inside face at the wall: the outside then runs on from the lug's top line
+  start: [19.2, 1.0],   // [R] (y, z) of the inside face at the wall: the outside then lies about half a millimeter under the lugs' tops (side-rub.png)
   heading0: -30 * DEG,  // [R] along the lug's top
   peak: 0.16, spread: 0.2, peak2: 0.74, spread2: 0.17, second: 0.75, base: 0.38,   // [E] the wrist's shape
   claspAt: 16,          // [R] the clasp's bar lies this far before the lowest point, so the clasp hangs in the middle
@@ -70,7 +70,7 @@ export function solveStrap(kind = 'rubber', over = {}) {
   const at = (u, h) => { const p = frame(u); return [p.y + p.ny * h, p.z + p.nz * h]; };
   const width = curve(o.width), panel = curve(o.panel), thick = curve(o.thick), smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
   const uBar = half - o.claspAt, uHole = uBar + o.hole, uFrame = uBar + o.frame;
-  const sHole = 2 * half - uHole, holes = Array.from({ length: o.holes }, (_, i) => sHole - i * o.holePitch);   // the one in use, then on towards the case
+  const sHole = 2 * half - uHole, holes = Array.from({ length: o.holes }, (_, i) => sHole + (o.used - i) * o.holePitch);   // from the tip towards the case; holes[used] is the one in use
   const uTip = uBar - o.tail, lenLong = 2 * half - uTip;
   // Over the clasp the long piece rises from the loop's line to lie on the end of the short one.
   const gap = 0.12, lift = (u) => (thick(Math.min(u, uBar)) + gap) * (1 - smooth((u - uBar - 1.5) / 11));

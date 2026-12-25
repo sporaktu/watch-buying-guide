@@ -9,18 +9,27 @@ import { GLOW } from './finish.js';
 import { number, inset, eased, HERMES, SWISS } from './numerals.js';
 import { Mould, framed } from './dial-solids.js';
 
-const HALF = D.dialR + 0.1;          // half the painted canvas, mm
+// The plate is painted and grained as if its bowl were laid out flat, so that nothing is drawn out on the steep rim.
+const flatR = (() => { const n = 60, T = [[D.bowlR, D.bowlR]]; for (let i = 1; i <= n; i++) { const a = T[i - 1], r = D.bowlR + (D.dialR - D.bowlR) * Math.sin(i / n * Math.PI / 2); T.push([r, a[1] + Math.hypot(r - a[0], dialZ(r) - dialZ(a[0]))]); }
+  return (r) => { if (r <= D.bowlR) return r; let i = 0; while (i < n - 1 && r > T[i + 1][0]) i++; return T[i][1] + (T[i + 1][1] - T[i][1]) * (r - T[i][0]) / (T[i + 1][0] - T[i][0]); }; })();
+const HALF = flatR(D.dialR) + 0.05;  // half the painted canvas, mm
+const MIN_W = 0.13;                  // NOT IN DIMS: a minute mark's width. [R] research file; dims.js has minW twice, and the minute hand's 1.2 wins
 const NUM_R = 12.77;                 // NOT IN DIMS: the numerals' middle. [R] they reach from 11.48 to 14.05 on 049628WW00_front_101 (12, 3, 6 and 9 o'clock)
 const GAP = 0.07, GAP_DEEP = 0.1;    // [R] the dark line on each side of the ring, SJX's macros; [E] its depth
 const BAR_UP = 0.035;                // [E] thickness of the bars' paint
 const SLOPE = 0.24;                  // [R] how far a sloped window narrows, 408396WW00_front_wm_101
 const DATE_CAP = 1.08;               // [R] height of two figures, work/words.png: each 1.08 wide, 0.11 apart
-const DATE_ONE = 1.55;               // [R] a figure alone on the 2023 and later discs, 408200WW00_front_wm_101
+const DATE_ONE = 1.5;                // [R] a figure alone: 1.55 on 408200WW00_front_wm_101, 1.45 on 049427WW00_front_wm_108
 const discZ = D.dialZ - D.dialThick;
 
 const mesh = (g, m, name, casts) => { const o = new THREE.Mesh(g, m); o.name = name; o.receiveShadow = true; o.castShadow = !!casts; return o; };
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
+
+// The kit's rooms light a face on its front to about 1.25 of its color in the studio and 0.75 in the display case. Pale dials would lose their
+// grain and grooves in the first, dark ones turn black in the second, so each is set between the two. [E] by eye in both rooms
+const tone = (c) => { const l = new THREE.Color(c).getHSL({}).l; return new THREE.Color().setScalar(l > 0.5 ? 0.78 : l < 0.21 ? 1.2 : 1); };
+const toned = (c) => new THREE.Color(c).multiply(tone(c));
 
 /** A smooth noise that meets itself at the edges: white noise blurred over r pixels, three times. */
 function blurred(size, r, seed) {
@@ -33,12 +42,12 @@ function blurred(size, r, seed) {
   let v = 0; for (const x of a) v += x * x; v = Math.sqrt(v / a.length); for (let i = 0; i < a.length; i++) a[i] /= v;
   return a;
 }
-/** The grain's heights, and `mm`, the size of its tile. Coarse: worm-like pebbles about 0.12 across, like fine leather. [R] 402990WW00_front_wm_101 */
+/** The grain's heights, and `mm`, the size of its tile. Coarse: pebbles about 0.12 across, like fine leather. [R] 402990WW00_front_wm_101 */
 function grain(kind) {
-  if (kind !== 'coarse') { const a = blurred(512, 1, 3); return { size: 512, mm: 7, h: a, k: 0.5 }; }
-  const a = blurred(1024, 3, 5), b = blurred(1024, 6, 5);
-  for (let i = 0; i < a.length; i++) a[i] = Math.tanh(1.3 * (a[i] - 0.75 * b[i])) * 1.5;
-  return { size: 1024, mm: 15, h: a, k: 1.5 };
+  if (kind !== 'coarse') { const a = blurred(512, 1, 3); return { size: 512, mm: 6, h: a, k: 0.4 }; }
+  const a = blurred(1024, 3, 5), b = blurred(1024, 8, 6), c = blurred(1024, 1, 7);
+  for (let i = 0; i < a.length; i++) a[i] = Math.tanh(0.9 * a[i] + 0.4 * b[i]) * 1.5 + 0.12 * c[i];
+  return { size: 1024, mm: 11, h: a, k: 1.1 };
 }
 function normals({ size, mm, h, k }, aniso) {
   const d = new Uint8Array(size * size * 4), m = size - 1;
@@ -57,6 +66,15 @@ function specks({ size, h }, strength) {
   x.putImageData(im, 0, 0); return c;
 }
 
+/** Turned brushing: streaks a few millimetres long that run round the ring (U), each a few hundredths wide. */
+function streaks(aniso) {
+  const w = 512, h = 256, r = rng(11), a = new Float32Array(w * h), d = new Uint8Array(w * h * 4);
+  for (let n = 0; n < 5200; n++) { const y = (r() * h) | 0, x0 = (r() * w) | 0, len = 40 + r() * r() * 300, v = (r() - 0.5) * 2; for (let i = 0; i < len; i++) a[y * w + ((x0 + (i | 0)) % w)] += v * Math.sin(Math.PI * i / len); }
+  for (let i = 0; i < a.length; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = Math.max(120, Math.min(255, 222 + 15 * a[i])); d[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 9 / 5);   // the ring's V is mm / 9
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true; return t;
+}
+
 function stroke(x, word) {
   x.lineCap = x.lineJoin = 'round';
   x.save(); x.translate(-word.at[0] / word.px, word.y + word.at[1] / word.px); x.scale(1 / word.px, -1 / word.px);
@@ -70,14 +88,16 @@ function paint(x, k, face, g) {
   const pale = new THREE.Color(face.field).getHSL({}).l, tile = specks(g, face.grain === 'coarse' ? 0.035 : face.ringKind === 'grooved' ? 0.012 : pale > 0.8 ? 0.05 : pale > 0.5 ? 0.09 : 0.05);
   const p = x.createPattern(tile, 'repeat'), s = g.mm / g.size;
   x.save(); x.scale(s, s); x.fillStyle = p; x.fillRect(-HALF / s, -HALF / s, 2 * HALF / s, 2 * HALF / s); x.restore();
+  // the two grooves of a dial without a ring of its own lie in their own shade
+  if (face.ringKind === 'none') for (const [w, a] of [[0.26, 0.25], [0.18, 0.35], [0.1, 0.35]]) { x.strokeStyle = `rgba(0,0,0,${a})`; x.lineWidth = w; for (const r of [D.ring0, D.ring1]) { x.beginPath(); x.arc(0, 0, r, 0, 2 * Math.PI); x.stroke(); } }
   for (let i = 0; i < 60; i++) {
-    const five = i % 5 === 0, w = five ? D.fiveW : D.minW;
+    const five = i % 5 === 0, w = five ? D.fiveW : MIN_W;
     x.save(); x.rotate(-i * 6 * DEG); x.fillStyle = hex(five ? face.five : face.minute); x.beginPath(); x.roundRect(-w / 2, D.min0, w, D.min1 - D.min0, 0.035); x.fill(); x.restore();
   }
   x.strokeStyle = x.fillStyle = hex(face.text);
   stroke(x, HERMES);
   x.lineWidth = SWISS.pen;
-  for (const [d, at] of SWISS.letters) { x.save(); x.rotate(at / SWISS.r); x.translate(0, -SWISS.r); x.scale(SWISS.cap, -SWISS.cap); x.stroke(new Path2D(d)); x.restore(); }
+  for (const [d, at] of SWISS.letters) { x.save(); x.rotate(at / SWISS.r); x.translate(0, -flatR(SWISS.r)); x.scale(SWISS.cap, -SWISS.cap * (flatR(SWISS.r + 0.1) - flatR(SWISS.r - 0.1)) / 0.2); x.stroke(new Path2D(d)); x.restore(); }
 }
 
 /** Leaves out what lies over a convex, anticlockwise outline: a triangle that crosses it is cut along its edges. */
@@ -109,7 +129,7 @@ export function buildDial({ M, F, face, renderer, report }) {
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
   const relief = normals(g, aniso), ms = performance.now() - t0;
   if (ms > 2000) report.warnings.push(`dial: painted in ${Math.round(ms)} ms`);
-  const fieldM = new THREE.MeshPhysicalMaterial({ map, normalMap: relief, normalScale: new THREE.Vector2(1, 1).multiplyScalar(coarse ? 0.8 : face.ringKind === 'grooved' ? 0.12 : 0.45), roughness: coarse ? 0.5 : 0.62, metalness: 0, specularIntensity: coarse ? 0.6 : 0.4 });
+  const fieldM = new THREE.MeshPhysicalMaterial({ color: tone(face.field), map, normalMap: relief, normalScale: new THREE.Vector2(1, 1).multiplyScalar(coarse ? 0.8 : face.ringKind === 'grooved' ? 0.12 : 0.45), roughness: coarse ? 0.5 : 0.62, metalness: 0, specularIntensity: coarse ? 0.6 : 0.4 });
 
   // ---- the window: along the radius at dateAt, its figures' tops towards 1 o'clock
   const turn = (90 - D.dateAt) * DEG, co = Math.cos(turn), si = Math.sin(turn), mid = (D.date0 + D.date1) / 2;
@@ -124,7 +144,7 @@ export function buildDial({ M, F, face, renderer, report }) {
     // no ring: one surface with two soft grooves
     ? [[[0.01, z], ...[D.ring0, D.ring1].flatMap((r) => [-0.17, -0.12, -0.07, 0, 0.07, 0.12, 0.17].map((d) => [r + d, z - 0.075 * Math.cos(Math.min(1, Math.abs(d) / 0.15) * Math.PI / 2) ** 1.5])), [12.8, z], ...bowl]]
     : [[[0.01, z], [4, z], [r0 - lip, z]], [[r0 - lip, z], [r0 - lip * 0.3, z - lip * 0.3], [r0, z - lip]], [[r3, z - lip], [r3 + lip * 0.3, z - lip * 0.3], [r3 + lip, z]], [...flat(r3 + lip, 12.8, 1), ...bowl]];
-  const planar = (geo) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF)); return geo; };
+  const planar = (geo) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)), q = flatR(r) / (r * 2 * HALF); uv.setXY(i, 0.5 + p.getX(i) * q, 0.5 + p.getY(i) * q); } return geo; };
   // lathe wants its section anticlockwise: from the outside in
   const spin = (runs, o) => lathe(runs.map((r) => [...r].reverse()).reverse(), { segs: 192, ...o });
   add(planar(cutOut(spin(plate), win)), fieldM, 'dial plate');
@@ -136,12 +156,13 @@ export function buildDial({ M, F, face, renderer, report }) {
     add(cutOut(spin([wall(r0, z - lip, r0, deep), wall(r0, deep, r1, deep), wall(r1, deep, r1, ringZ), wall(r2, ringZ, r2, deep), wall(r2, deep, r3, deep), wall(r3, deep, r3, z - lip)]), win), gapM, 'dial ring gaps');
     let ringM, ring = [[[r1, ringZ], [r2, ringZ]]];
     if (face.ringKind === 'brushed') {
-      ringM = F.metals.titanium.satin.clone(); ringM.color.set(face.ring); ringM.metalness = 0.72; ringM.roughness = 0.42; ringM.anisotropy = 0.7; ringM.normalScale.setScalar(0.7);
-    } else ringM = new THREE.MeshPhysicalMaterial({ color: face.ring, roughness: face.ringKind === 'smooth' ? 0.42 : 0.55, metalness: 0, specularIntensity: 0.55 });
+      // anisotropy alone gives the two fans of light; the streaks are its own, long and round the middle
+      ringM = new THREE.MeshPhysicalMaterial({ color: face.ring, metalness: 0.85, roughness: 0.4, anisotropy: 0.8, anisotropyRotation: Math.PI / 2, map: streaks(aniso), userData: { sparkle: { room: 'sharp', strength: 1 } } });
+    } else ringM = new THREE.MeshPhysicalMaterial({ color: toned(face.ring), roughness: face.ringKind === 'smooth' ? 0.42 : 0.55, metalness: 0, specularIntensity: 0.55 });
     if (face.ringKind === 'grooved') {          // [R] eight turned circles, 408396WW00_front_wm_101
-      const n = 8, m = 8, w = (r2 - r1 - 0.1) / n; ring = [[[r1, ringZ], ...Array.from({ length: n * m + 1 }, (_, i) => [r1 + 0.05 + w * i / m, ringZ - 0.028 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / m))]), [r2, ringZ]]];
+      const n = 8, m = 8, w = (r2 - r1 - 0.1) / n; ring = [[[r1, ringZ], ...Array.from({ length: n * m + 1 }, (_, i) => [r1 + 0.05 + w * i / m, ringZ - 0.055 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / m))]), [r2, ringZ]]];
     }
-    add(cutOut(spin(ring, { segs: 256 }), win), ringM, 'dial ring');
+    add(cutOut(spin(ring, { segs: face.ringKind === 'grooved' ? 256 : 720 }), win), ringM, 'dial ring');
   }
 
   // ---- hour bars: paint with a little body
@@ -163,7 +184,7 @@ export function buildDial({ M, F, face, renderer, report }) {
   const paintFrame = face.frameKind === 'paint';
   const sideM = new THREE.MeshPhysicalMaterial({ color: face.frame, metalness: paintFrame ? 0 : 1, roughness: 0.2 });
   // the frame's top is flat and satin, and must never turn into a black mirror
-  const topM = new THREE.MeshPhysicalMaterial({ color: face.frame, metalness: paintFrame ? 0 : 0.55, roughness: 0.42 });
+  const topM = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(face.frame).multiplyScalar(paintFrame ? 1 : 0.72), metalness: paintFrame ? 0 : 0.35, roughness: 0.42 });
   add(metal.geometry(), sideM, 'numeral sides', true); add(top.geometry(), topM, 'numeral frames');
   const lumeM = new THREE.MeshStandardMaterial({ color: face.fill, roughness: 0.6 });
   if (face.glows !== false) lumeM.userData.lume = { color: GLOW, strength: 0.9 };
@@ -176,13 +197,13 @@ export function buildDial({ M, F, face, renderer, report }) {
   // its upper edge follows the step at the ring
   edge.strip(low, discZ - 0.02, high, z - 0.002);
   if (!none) for (let i = 1; i < edge.P.length; i += 3) { const r = Math.hypot(edge.P[i - 1], edge.P[i]); if (edge.P[i + 1] > discZ + 0.1 && r < D.ring1) edge.P[i + 1] = zr - 0.002; }
-  add(edge.geometry(), new THREE.MeshStandardMaterial({ color: sloped ? (face.field === ground ? ground : mix(ground, face.field, 0.35)) : ground, roughness: 0.6 }), 'date window edge');
-  add(lathe([[[12.0, discZ], [8.5, discZ]]], { segs: 96 }), new THREE.MeshStandardMaterial({ color: ground, roughness: 0.6 }), 'date disc');
+  add(edge.geometry(), new THREE.MeshStandardMaterial({ color: sloped ? toned(mix(ground, face.field, 0.5)).multiplyScalar(0.8) : ground, roughness: 0.6 }), 'date window edge');
+  add(lathe([[[12.0, discZ], [8.5, discZ]]], { segs: 96 }), new THREE.MeshStandardMaterial({ color: sloped ? toned(ground) : ground, roughness: 0.6 }), 'date disc');
   const figures = mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: figure, roughness: 0.55 }), 'date figures'); group.add(figures);
   let shown = 0;
   const tick = (date) => {
     const n = date.getDate(); if (n === shown) return; shown = n;
-    const alone = n < 10 && sloped, s = (alone ? DATE_ONE : DATE_CAP) / 2.58, thin = alone ? 0.05 : sloped ? 0.05 : 0.085, m = new Mould();
+    const alone = n < 10, s = (alone ? DATE_ONE : DATE_CAP) / 2.58, thin = alone ? 0.05 : sloped ? 0.05 : 0.085, m = new Mould();
     for (const loops of number(n)) { const L = loops.map((l) => inset(l, thin).map((p) => place([p[0] * s, p[1] * s]))); m.cap(L[0], L.slice(1), discZ + 0.02); }
     figures.geometry.dispose(); figures.geometry = m.geometry();
   };

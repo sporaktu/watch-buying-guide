@@ -87,11 +87,11 @@ export function through(T3, curve, up) {
   return (t) => { const q = Math.max(a, Math.min(b, t)), p = Math.max(a, q - 0.05), r = Math.min(b, q + 0.05), [n, m] = unit([-(Z(r) - Z(p)), Y(r) - Y(p)]); return [Y(q), Z(q), n * up, m * up]; };
 }
 /** Steps along a piece from a to b, close together where its wrist side turns up at t0 and t1. */
-function steps(a, b, t0, r0, t1, r1, more = []) {
+function steps(a, b, t0, r0, t1, r1, more = [], n = 10) {
   const s = new Set([a, b, ...more]);
   for (let i = 1; i <= 7; i++) { const k = Math.sin(T * i / 7); if (r0) s.add(t0 + r0 - r0 * k); if (r1) s.add(t1 - r1 + r1 * k); }
   if (r0) s.add(t0 + r0); if (r1) s.add(t1 - r1);
-  for (const v of range(t0 + (r0 || 0), t1 - (r1 || 0), 10)) s.add(v);
+  for (const v of range(t0 + (r0 || 0), t1 - (r1 || 0), n)) s.add(v);
   const out = [];
   for (const v of [...s].filter((q) => q >= a - 1e-9 && q <= b + 1e-9).sort((p, q) => p - q)) if (!out.length || v - out[out.length - 1] > 1e-4) out.push(v);
   return out;
@@ -108,7 +108,10 @@ export function plate(K, { cells, rim, top, bot, edge = EDGE, q = 2, dome = null
     K.add(topMat, surf(c.length, c[0].t.length, (i, j) => { const x = c[i].x, t = c[i].t[j], p = up(x, t); return [x, p[0], p[1], p[4], p[2], p[3], u0 + t, v0 + x, face]; }));
     K.add(botMat, surf(c.length, c[0].t.length, (i, j) => { const x = c[i].x, t = c[i].t[j], p = bot(t); return [x, p[0], p[1], 0, p[2], p[3], u0 + t, v0 + 20 + x, face]; }));
   }
-  for (const run of rim) K.add(sideMat, surf(run.pts.length, 2 * q + 2, (i, j) => {
+  for (const run of rim) {
+    const along = [0];                                      // the grain follows the outline
+    run.pts.forEach((r, i) => { if (i) along.push(along[i - 1] + Math.hypot(r.x - run.pts[i - 1].x, r.t - run.pts[i - 1].t)); });
+    K.add(sideMat, surf(run.pts.length, 2 * q + 2, (i, j) => {
     const r = run.pts[i], high = j <= q, a = T * (high ? j : 2 * q + 1 - j) / q, s = Math.sin(a), c = Math.cos(a);
     const x = r.xi + (r.x - r.xi) * s, t = r.ti + (r.t - r.ti) * s, p = high ? up(x, t) : bot(t);
     const A = top(t), B = bot(t), d = unit([A[0] - B[0], A[1] - B[1]]), out = [r.nx, r.nt * d[1], -r.nt * d[0]];
@@ -116,40 +119,41 @@ export function plate(K, { cells, rim, top, bot, edge = EDGE, q = 2, dome = null
     const off = edge * (1 - c) * Math.sqrt(Math.max(0, 1 - (r.nt * (p[2] * d[1] - p[3] * d[0])) ** 2));
     const grey = side(run.kind, high ? 0 : 1, r, s);
     return [x, p[0] - p[2] * off, p[1] - p[3] * off, out[0] * s + (p[4] || 0) * c, out[1] * s + p[2] * c, out[2] * s + p[3] * c,
-      u0 + (run.kind === 'end' ? x : t), v0 + (run.kind === 'end' ? t : x) + (high ? 0 : 2.5), grey];
-  }));
+      u0 + along[i], v0 + p[1], grey];
+    }));
+  }
 }
 
 /** Outline and faces of a block from x0 to x1 with a notch in the middle of an end where n0 or n1 gives the notch's floor (else null). */
-export function notched({ half = HALF, wide = NOTCH, r = R_NOTCH, t0, t1, r0, r1, n0 = null, n1 = null, edge = EDGE }) {
+export function notched({ half = HALF, wide = NOTCH, r = R_NOTCH, t0, t1, r0, r1, n0 = null, n1 = null, edge = EDGE, n = 12 }) {
   const b = edge, W = wide + b, H = half - b, a0 = n0 == null ? t0 + b : n0 - r, a1 = n1 == null ? t1 - b : n1 + r;
-  const mid = range(a0, a1, 12), all = steps(t0 + b, t1 - b, t0, r0, t1, r1, mid).filter((v) => v <= a0 + 1e-6 || v >= a1 - 1e-6 || mid.some((m) => Math.abs(m - v) < 1e-6));
-  const arc = range(0, T, 8), cx = wide - r, cells = [], rim = [];
+  const mid = range(a0, a1, n), all = steps(t0 + b, t1 - b, t0, r0, t1, r1, mid, n).filter((v) => v <= a0 + 1e-6 || v >= a1 - 1e-6 || mid.some((m) => Math.abs(m - v) < 1e-6));
+  const arc = range(0, T, 14), cx = wide - r, cells = [], rim = [];
   // the middle: every column runs from notch to notch, with the same steps as the blocks where it meets them
   const X = [...arc.map((a) => -(cx + (r + b) * Math.cos(a))), -cx / 3, cx / 3, ...arc.map((a) => cx + (r + b) * Math.sin(a))];
   const inAt = (x) => { const d = Math.max(0, Math.abs(x) - cx); return r - Math.sqrt(Math.max(0, (r + b) ** 2 - d * d)); };       // from the floor into the notch
-  cells.push(X.map((x) => { const lo = n0 == null ? a0 : n0 - inAt(x), hi = n1 == null ? a1 : n1 + inAt(x); return { x, t: range(lo, hi, 12) }; }));
+  cells.push(X.map((x) => { const lo = n0 == null ? a0 : n0 - inAt(x), hi = n1 == null ? a1 : n1 + inAt(x); return { x, t: range(lo, hi, n) }; }));
   for (const s of [-1, 1]) {
     cells.push([W, H].map((x) => ({ x: s * x, t: all })));
     const f = all.map((t) => ({ x: s * half, xi: s * H, t, ti: t, nx: s, nt: 0 }));
     f[0].t = t0; f[f.length - 1].t = t1;
     rim.push({ kind: 'flank', pts: f });
   }
-  for (const [n, e, t, at] of [[n0, -1, t0, a0], [n1, 1, t1, a1]]) {
-    if (n == null) { rim.push({ kind: 'end', pts: [-half, half].map((x) => ({ x, xi: Math.sign(x) * H, t, ti: t - e * b, nx: 0, nt: e })) }); continue; }
+  for (const [f, e, t, at] of [[n0, -1, t0, a0], [n1, 1, t1, a1]]) {
+    if (f == null) { rim.push({ kind: 'end', pts: [-half, half].map((x) => ({ x, xi: Math.sign(x) * H, t, ti: t - e * b, nx: 0, nt: e })) }); continue; }
     for (const s of [-1, 1]) rim.push({ kind: 'end', pts: [wide, half].map((x) => ({ x: s * x, xi: s * (x === half ? H : W), t, ti: t - e * b, nx: 0, nt: e })) });
     const wall = all.filter((v) => (v - at) * e > 1e-6);
     if (e > 0) wall.reverse();                              // from the link's end inwards
     const leg = (s) => wall.map((v, i) => ({ x: s * wide, xi: s * W, t: i ? v : t, ti: v, nx: -s, nt: 0 }));
-    const c0 = n + e * r, bend = (s) => arc.map((a) => ({ x: s * (cx + r * Math.cos(a)), xi: s * (cx + (r + b) * Math.cos(a)), t: c0 - e * r * Math.sin(a), ti: c0 - e * (r + b) * Math.sin(a), nx: -s * Math.cos(a), nt: e * Math.sin(a) }));
+    const c0 = f + e * r, bend = (s) => arc.map((a) => ({ x: s * (cx + r * Math.cos(a)), xi: s * (cx + (r + b) * Math.cos(a)), t: c0 - e * r * Math.sin(a), ti: c0 - e * (r + b) * Math.sin(a), nx: -s * Math.cos(a), nt: e * Math.sin(a) }));
     rim.push({ kind: 'notch', pts: [...leg(-1), ...bend(-1), ...bend(1).reverse(), ...leg(1).reverse()] });
   }
   return { cells, rim, edge };
 }
 
 /** A plain block from x0 to x1. */
-export function block({ x0, x1, t0, t1, r0 = 0, r1 = 0, edge = EDGE }) {
-  const b = edge, t = steps(t0 + b, t1 - b, t0, r0, t1, r1), last = t.length - 1;
+export function block({ x0, x1, t0, t1, r0 = 0, r1 = 0, edge = EDGE, n = 10 }) {
+  const b = edge, t = steps(t0 + b, t1 - b, t0, r0, t1, r1, [], n), last = t.length - 1;
   const flank = (x, s) => ({ kind: 'flank', pts: t.map((v, i) => ({ x, xi: x - s * b, t: i === 0 ? t0 : i === last ? t1 : v, ti: v, nx: s, nt: 0 })) });
   const end = (v, e) => ({ kind: 'end', pts: [[x0, x0 + b], [x1, x1 - b]].map(([x, xi]) => ({ x, xi, t: v, ti: v - e * b, nx: 0, nt: e })) });
   return { cells: [[x0 + b, x1 - b].map((x) => ({ x, t }))], rim: [flank(x0, -1), flank(x1, 1), end(t0, -1), end(t1, 1)], edge };
@@ -157,7 +161,7 @@ export function block({ x0, x1, t0, t1, r0 = 0, r1 = 0, edge = EDGE }) {
 
 /** A pillow: a rounded rectangle, or, with `floor`, one whose far end is hollowed for the next pillow as a link's notch is. */
 export function pillow({ half = PILLOW, t0, t1, r = 2.0, edge, floor = null, rows = 22 }) {
-  const b = edge, cx = half - r, arc = range(0, T, 9), rn = R_NOTCH, cn = NOTCH - rn;
+  const b = edge, cx = half - r, arc = range(0, T, 14), rn = R_NOTCH, cn = NOTCH - rn;
   const X = [...arc.map((a) => -(cx + (r - b) * Math.cos(a))), ...range(-cx, cx, 8).slice(1, -1), ...arc.map((a) => cx + (r - b) * Math.sin(a))];
   const out = (x) => { const d = Math.max(0, Math.abs(x) - cx); return r - Math.sqrt(Math.max(0, (r - b) ** 2 - d * d)); };
   const hol = (x, k) => { const d = Math.max(0, Math.abs(x) - cn); return floor + rn - Math.sqrt(Math.max(0, (rn + k) ** 2 - d * d)); };
@@ -190,9 +194,9 @@ const onFlank = (K, sign, t, h) => (name, g, grey) => { g.rotateZ(sign * T); g.r
 export function screw(K, sign, t, h = 0) {
   const put = onFlank(K, sign, t, h), turn = (rand() - 0.5) * 1.2, a0 = Math.asin(SCREW.slot / SCREW.head);
   put('shadow', disc(SCREW.r, 0.015, 0));
-  for (const k of [0, Math.PI]) put('polished', surf(15, 4, (i, j) => {
+  for (const k of [0, Math.PI]) put('satin', surf(15, 4, (i, j) => {
     const a = a0 + (Math.PI - 2 * a0) * i / 14, x = SCREW.head * Math.cos(a), y = SCREW.slot + (SCREW.head * Math.sin(a) - SCREW.slot) * j / 3, z = 0.035 + 0.02 * (1 - (x * x + y * y) / SCREW.head ** 2);
-    return [x, y, z, 0.22 * x, 0.22 * y, 1, x, y, 1];
+    return [x, y, z, 0.12 * x, 0.12 * y, 1, x, y, 1];
   }).rotateZ(k + turn));
 }
 /** A push-button in its collar. */
@@ -200,7 +204,7 @@ export function button(K, sign, t, h, { r, tall, collar }) {
   const put = onFlank(K, sign, t, h);
   put('shadow', disc(collar, 0.015, 0));
   put('polished', lathe([[[collar, 0], [collar - 0.05, 0.05], [collar - 0.13, 0.05], [collar - 0.16, 0.01]]], { segs: 40 }), 0.8);
-  put('polished', lathe([[[r, 0], [r, tall - 0.14]], [[r, tall - 0.14], [r - 0.04, tall - 0.05], [r - 0.13, tall]], [[r - 0.13, tall], [r * 0.6, tall + 0.05], [r * 0.3, tall + 0.075], [0.001, tall + 0.08]]], { segs: 48 }));
+  put('polished', lathe([[[r, 0], [r, tall - 0.14]], [[r, tall - 0.14], [r - 0.04, tall - 0.05], [r - 0.13, tall]], [[r - 0.13, tall], [r * 0.6, tall + 0.02], [r * 0.3, tall + 0.03], [0.001, tall + 0.033]]], { segs: 48 }));
 }
 /** A bar across the band: the barrel of a hinge from x0 to x1, its ends domed when `head` is given. */
 export function barrel(K, mat, r, x0, x1, y, z, head = 0) {
