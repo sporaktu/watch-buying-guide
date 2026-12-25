@@ -1,9 +1,120 @@
-// STAND-IN for the clasp.
+// The Tank's hidden folding clasp under the middle of the steel bracelet, closed: a long curved base plate that follows the inside of the
+// links, on it a frame and in the frame two blades with T-shaped heads, and at both ends a hinge in three barrels. [R] read off WSTA0106-7
+// (from inside), WSTA0106-5 and WSTA0107-4 (side); [E] estimate. Every length across follows the centre plates' width.
+//
+// It is drawn on the smooth curve through the links' undersides (outerCurve of bracelet.js, turned inwards): t runs along that curve from
+// 12 to 6 with 0 in the middle of the clasp, d goes from there towards the wrist, x across as the watch's.
 import * as THREE from '../../vendor/three.module.js';
+import { lathe } from '../../kit/geo.js';
+import { densify, roundCorners } from '../../kit/link.js';
+import { domed, plate as blank } from '../../kit/finishes.js';
+import { Bins, bar, LINK, onFlank, outerCurve } from './bracelet.js';
+import { lifted } from './finish.js';
+import { sans } from './lettering.js';
+
+const { PI, sin, cos, hypot, min, max, abs } = Math;
+const smooth = (t) => { const c = min(1, max(0, t)); return c * c * (3 - 2 * c); };
+
+/** NOT IN DIMS, mm. */
+const C = {
+  under: 0.16,           // [E] how far it lies under the smooth curve: the links' flat undersides dip 0.11 past it
+  base: 0.45, thick: 1.2, deep: 2.15,      // [R] the base plate; all of it in the middle; and beside the hinges
+  eyeR: 1.25, screwR: 0.95, slot: 0.13,    // [R] the hinge and its screw
+  rise: 5.2,             // [R] over so much the inside comes down to the hinge
+  // along t from the middle: where the slot begins, the blade's head, its stem
+  slot0: 1.6, head0: 2.4, head1: 3.15, wide0: 4.3,
+  seam: 0.05,            // [E]
+};
+/** Read off for two widths, and drawn between them for others: the hinges apart (straight across), the clasp's middle towards 12 from the
+ *  bracelet's, and the words: [middle, length, height] on the 12 side and the 6 side. */
+const READ = [
+  { at: 16.05, hinges: 33.4, off: 0.84, steel: [9.8, 7.6, 0.7], swiss: [7.7, 5.4, 0.7] },
+  { at: 18.9, hinges: 37.64, off: 1.18, steel: [9.8, 8.2, 0.76], swiss: [9.6, 6.1, 0.76] },
+];
+const mix = (a, b, f) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], f)) : a + (b - a) * f);
+const readAt = (w) => { const f = (w - READ[0].at) / (READ[1].at - READ[0].at); return Object.fromEntries(['hinges', 'off', 'steel', 'swiss'].map((k) => [k, mix(READ[0][k], READ[1][k], f)])); };
+
+/** Places on the clasp: on(t, d) = [y, z]; dir(t) the band's direction there. */
+export function claspLine(B) {
+  const o = B.spec, R = readAt(o.width), c = outerCurve(B, -(LINK.down * o.padT + C.under)), far = [0]; c.slice(1).forEach((p, i) => far.push(far[i] + hypot(p[0] - c[i][0], p[1] - c[i][1])));
+  const s0 = far[(c.length - 1) / 2] - R.off;
+  const frame = (t) => { const s = s0 + t; let i = 1; while (i < far.length - 1 && far[i] < s) i++; const f = (s - far[i - 1]) / (far[i] - far[i - 1]), dir = (k) => { const a = c[max(k - 1, 0)], b = c[min(k + 1, c.length - 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+    const a = dir(i - 1), b = dir(i), T = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], l = hypot(...T); return { P: [c[i - 1][0] + (c[i][0] - c[i - 1][0]) * f, c[i - 1][1] + (c[i][1] - c[i - 1][1]) * f], T: [T[0] / l, T[1] / l] }; };
+  const on = (t, d) => { const { P, T } = frame(t); return [P[0] + T[1] * d, P[1] - T[0] * d]; };   // N = (-T1, T0) looks away from the wrist
+  let lo = 10, hi = 30; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2, a = on(-m, C.eyeR), b = on(m, C.eyeR); if (hypot(a[0] - b[0], a[1] - b[1]) < R.hinges) lo = m; else hi = m; }
+  return { on, dir: (t) => frame(t).T, end: lo, R };
+}
+
 export default (size) => ({
-  buildClasp({ metal, model }) {
-    const B = size.bracelet(model), group = new THREE.Group(); group.name = 'clasp';
-    const m = new THREE.Mesh(new THREE.BoxGeometry(B.spec.plateW - 1, 30, 1), metal(model).satin); m.position.set(0, 0, B.middle.P[1] + B.spec.padT / 2 + 0.6); group.add(m);
-    return { group };
+  buildClasp({ metal, model, renderer }) {
+    const B = size.bracelet(model), o = B.spec, F = metal(model), L = claspLine(B), p = L.end, out = new Bins(), group = new THREE.Group(); group.name = 'clasp';
+    const k = o.plateW / 12.3, W = 0.4 * o.plateW, W1 = 0.374 * o.plateW, W0 = 0.341 * o.plateW, stem = 1.75 * k, head = 3.0 * k, hinge = 0.415 * o.plateW, same = (g) => g;
+    const inner = (t) => C.thick + (C.deep - C.thick) * smooth((abs(t) - (p - C.rise)) / (C.rise - 0.9));
+    // a slab between two depths from t0 to t1, seen from the side; r: the round of its inner corners at the two ends
+    const slab = (t0, t1, d0, d1, r0 = 0.1, r1 = r0, step = 1.15) => {
+      const n = max(1, Math.ceil((t1 - t0) / step)), at = (i, d) => { const t = t0 + (t1 - t0) * i / n; return L.on(t, typeof d === 'function' ? d(t) : d); }, pts = [];
+      for (let i = 0; i <= n; i++) pts.push([...at(n - i, d1), i === 0 ? r1 : i === n ? r0 : 0, 3]);
+      for (let i = 0; i <= n; i++) pts.push([...at(i, d0), 0, 0]);
+      let a = 0; pts.forEach((q, i) => { const s = pts[(i + 1) % pts.length]; a += q[0] * s[1] - s[0] * q[1]; }); if (a < 0) pts.reverse();
+      return densify(roundCorners(pts), 99, 0.05, 1.6);
+    };
+    const edge = (r = 0.1) => ({ r, n: 2, bright: true }), cut = { r: 0, n: 1, grey: 1 }, seam = { r: 0.05, n: 1, bright: true }, satin = { top: 'satin', under: 'satin', nTop: 1 };
+    const both = (prof, x0, x1, a, b) => { bar(out, same, prof, x0, x1, a, b, satin); bar(out, same, prof, -x1, -x0, b, a, satin); };
+    // the base plate, polished at its edges, and dark in the slots and seams on it
+    bar(out, same, slab(-p, p, 0, C.base, 0.02, 0.02, 1.5), -W, W, { ...edge(0.12), finish: 'polished' }, { ...edge(0.12), finish: 'polished' }, satin);
+    const low = C.base - 0.06;
+    for (const [t0, t1] of [[-p + 0.6, -C.slot0 + 0.1], [C.slot0 - 0.1, p - 0.6]]) bar(out, same, slab(t0, t1, low, C.base + 0.06, 0, 0, 2.5), -head - 0.1, head + 0.1, cut, cut, { top: 'dark', under: 'dark', nTop: 1 });
+    // the frame: the bridge in the middle, and at both sides rails that grow wider past the bridge
+    const g = C.seam;
+    bar(out, same, slab(-C.slot0, C.slot0, low, inner, 0.08), -head - g - 0.004, head + g + 0.004, cut, cut, satin);
+    both(slab(-p + 0.5, p - 0.5, low, inner), head + g, W0, cut, edge());
+    for (const s of [-1, 1]) {
+      const run = (a, b, r0, r1) => (s > 0 ? slab(a, b, low, inner, r0, r1) : slab(-b, -a, low, inner, r1, r0));
+      both(run(C.wide0, p - 0.5, 0.35, 0.05), W0 - 0.12, W1, cut, edge());
+      both(run(C.head1 + g, p - 0.5, 0.05, 0.05), stem + g, head + g + 0.004, seam, cut);
+      // the blade: its head in the slot, its stem out to the hinge
+      const h = { r: 0.06, n: 2, bright: true };
+      bar(out, same, run(C.head0, C.head1, 0.1, 0.05), -head, head, h, h, satin);
+      bar(out, same, run(C.head1 - 0.15, p - 0.5, 0, 0.05), -stem, stem, seam, seam, satin);
+      // the hinge: three barrels, and a screw head at either end
+      const [ey, ez] = L.on(s * p, C.eyeR), third = 2 * hinge / 3, turn = s > 0 ? 8 : -5;
+      for (const i of [-1, 0, 1]) {
+        const a = third / 2 - 0.025, r = C.eyeR, e = i === 0 ? 0.1 : 0.16, q = lathe([[[0, -a], [r - e, -a]], Array.from({ length: 4 }, (_, j) => [r - e + e * sin(j * PI / 6), -a + e - e * cos(j * PI / 6)]), [[r, -a + e], [r, a - e]], Array.from({ length: 4 }, (_, j) => [r - e + e * cos(j * PI / 6), a - e + e * sin(j * PI / 6)]), [[r - e, a], [0, a]]], { segs: 28 });
+        q.rotateY(PI / 2); q.translate(i * third, ey, ez); out.add('soft', q);
+      }
+      for (const side of [1, -1]) {
+        const on = (q) => onFlank(q, side, hinge - 0.025, ey, ez), r = C.screwR, slotted = o.claspSlots ?? o.width > 17;   // NOT IN DIMS: [R] the 25.5 has slotted screws, the 22 plain domes
+        const rim = lathe([[[r + 0.07, 0.012], [r - 0.02, 0.012]]], { segs: 28 }); out.add('dark', on(rim));
+        if (slotted) {
+          const a0 = Math.asin(C.slot / r), half = Array.from({ length: 13 }, (_, i) => { const a = a0 + (PI - 2 * a0) * i / 12; return [r * cos(a), r * sin(a)]; });
+          for (const t of [0, PI]) { const h = blank(half, { z0: -0.1, z1: 0.1, bevel: 0.06, steps: 2 }); for (const q of [domed(h.top, [0, 0], r, 0.35), h.edge]) { q.rotateZ(t + PI / 2 + turn * PI / 180); out.add('soft', on(q)); } }
+          const floor = new THREE.PlaneGeometry(2 * C.slot + 0.02, 2 * r); floor.rotateZ(turn * PI / 180); floor.translate(0, 0, 0.02); out.add('engraved', on(floor));
+        } else {
+          const R = 2.4, zc = 0.24 - R, a1 = Math.asin(r / R), cap = Array.from({ length: 7 }, (_, i) => { const a = a1 * (1 - i / 6); return [R * sin(a), zc + R * cos(a)]; });
+          out.add('soft', on(lathe([[[r, -0.05], cap[0]], cap], { segs: 28 })));
+        }
+      }
+    }
+    group.add(...out.meshes({ satin: F.satin, polished: F.polished, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'clasp'));
+
+    // the words, cut into the blades' insides: they read from 12 to 6 with their feet towards 9 o'clock. The solar clasps are plain (WSTA0122-7, WSTA0121-7).
+    const own = [];
+    if (model.back !== 'must-solar') {
+      const words = (text, mid, [, len, cap]) => {
+        const H = cap * 1.7, wide = len + cap, W2 = 1024, H2 = Math.round(W2 * H / wide), c = document.createElement('canvas'); c.width = W2; c.height = H2;
+        const x = c.getContext('2d'), u = W2 / wide; x.clearRect(0, 0, W2, H2); x.setTransform(u, 0, 0, -u, W2 / 2, H2 / 2);
+        // a light lower lip, then the cut itself
+        x.strokeStyle = 'rgba(255,255,255,0.55)'; sans(x, text, 0.03, -cap / 2 - 0.035, cap, len, 0.13); x.strokeStyle = '#4b4c4e'; sans(x, text, 0, -cap / 2, cap, len, 0.135);
+        const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = min(8, renderer?.capabilities?.getMaxAnisotropy?.() || 1);
+        const m = lifted(F.engraved.clone(), 0.12, 0.1); m.color.set(0xffffff); m.map = map; m.transparent = true; m.depthWrite = false; own.push(map, m);
+        const n = 16, P = [], N = [], U = [], I = [];
+        for (let i = 0; i <= n; i++) { const t = mid + (i / n - 0.5) * wide, [y, z] = L.on(t, inner(t) + 0.02), T = L.dir(t); for (const j of [0, 1]) { P.push((j - 0.5) * H, y, z); N.push(0, T[1], -T[0]); U.push(i / n, j); } }
+        for (let i = 0; i < n; i++) { const a = 2 * i; I.push(a, a + 2, a + 3, a, a + 3, a + 1); }
+        const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I);
+        const mesh = new THREE.Mesh(q, m); mesh.name = `clasp, ${text.toLowerCase()}`; mesh.renderOrder = 2; group.add(mesh);
+      };
+      words('STAINLESS STEEL', -L.R.steel[0], L.R.steel); words('SWISS MADE', L.R.swiss[0], L.R.swiss);
+    }
+    return { group, dispose() { for (const m of own) m.dispose(); } };
   },
 });
