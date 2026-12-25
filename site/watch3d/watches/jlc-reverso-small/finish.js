@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 
 /** The two metals, sRGB, read off the maker's pictures (medians of lit areas); research/watch3d/jlc-reverso-small.md. */
 export const METALS = {
-  steel: { steel: true, hand: 0x0f5a98, handDeep: 0x0a3a66, emblem: 0xe6e7e8 },           // hands blued: (15,64,112) in the middle tone, (35,98,163) lit
+  steel: { steel: true, hand: 0x0f548c, handDeep: 0x0a3a66, emblem: 0xe6e7e8 },           // hands blued: (15,64,112) in the middle tone, (35,98,163) lit
   pink: { gold: 0xf0bfa0, goldDeep: 0xb07a5e, hand: 0xf0bfa0, handDeep: 0xc79a80, emblem: 0xf0bfa0 },   // 18 ct pink gold: hub (243,207,181), sandblasted slope (206,167,148)
 };
 
@@ -87,8 +87,8 @@ export function makeFinish(M, metal) {
   mat('blast', lifted(made(L.steel ? 0xb4b6b8 : 0xcf9e84, 0.55), 0.16, 0.14));   // sandblasted: the gadroons' grooves, the window's slope, the carriage's end walls. Its grain is the part's own map
   mat('engraved', made(L.steel ? 0x77797c : L.goldDeep, 0.5));                   // the floor of an engraving
   // --- hands, emblem
-  mat('hand', lifted(made(L.hand, metal === 'steel' ? 0.2 : 0.1), 0.06, 0.05, { lo: 0.2, hi: 1.1, box: 0.8 }));
-  mat('emblem', lifted(made(L.emblem, 0.1), 0.2, 0.16));
+  mat('hand', lifted(made(L.hand, metal === 'steel' ? 0.32 : 0.16), 0.06, 0.05, { lo: 0.2, hi: 1.1, box: 0.8 }));
+  mat('emblem', lifted(made(L.emblem, 0.22), 0.5, 0.4));
   // --- steel whatever the case is, and what is dark
   mat('steel', lifted(M.polished.clone()));                                      // the pin in the hands' middle, the sprung balls, the bars
   mat('dark', new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside

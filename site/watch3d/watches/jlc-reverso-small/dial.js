@@ -85,6 +85,10 @@ function print(D, h) {
   // the printed emblem. It lies clear of all ink, so a plain fill keeps the channels apart
   x.fillStyle = '#0f0'; x.beginPath();
   emblemOutline(D.emblemW, 12).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](D.emblemX + a, D.emblemY + b)); x.closePath(); x.fill();
+  // blue: the soft shade the raised emblem of the hand-wound watch throws round its foot
+  x.globalCompositeOperation = 'lighter'; x.lineJoin = 'round'; x.translate(0.015, -0.025); x.strokeStyle = 'rgba(0,0,255,0.25)';
+  x.beginPath(); emblemOutline(D.emblemW, 12).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](D.emblemX + a, D.emblemY + b)); x.closePath();
+  for (const w of [0.03, 0.07, 0.12, 0.18]) { x.lineWidth = w; x.stroke(); }
   return c;
 }
 
@@ -123,7 +127,7 @@ function silver(D, map, streak, grain, rays) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vAt; varying vec3 vAtX, vAtY; uniform sampler2D uStreak, uGrain; uniform vec3 uInk, uCentre, uRay, uPrinted;')
       .replace('#include <map_fragment>', `
-        vec2 seen = texture2D( map, vMapUv, -0.8 ).rg; float inked = 1.0 - pow( 1.0 - seen.r, 1.7 );      // black strokes seen from afar stay black and do not thin out to grey
+        vec3 seen = texture2D( map, vMapUv, -0.8 ).rgb; float inked = 1.0 - pow( 1.0 - seen.r, 1.7 );      // black strokes seen from afar stay black and do not thin out to grey
         vec2 dGrad = vec2( 0.0 ); float tone = 1.0;
         vec2 in2 = step( abs( vAt ), vec2( ${f(D.trackInX)}, ${f(D.trackInY)} ) ); float centre = in2.x * in2.y;
         vec2 ou2 = step( abs( vAt ), vec2( ${f(D.trackX)}, ${f(D.trackY)} ) ); float field = 1.0 - ou2.x * ou2.y;
@@ -133,11 +137,16 @@ function silver(D, map, streak, grain, rays) {
         dGrad = field * ( vec2( b1.x * 0.16 + b2.x * 0.07, 0.0 ) + fine.xy * 0.08 ) + ( 1.0 - field ) * fine.xy * 0.07;
         tone = 1.0 + field * ( 0.13 * b1.z + 0.08 * b2.z + 0.10 * fine.z ) + ( 1.0 - field ) * 0.05 * fine.z;
         vec2 out2 = abs( vAt ) - vec2( ${f(D.beadX)}, ${f(D.beadY)} ); tone *= 1.0 - 0.5 * smoothstep( 0.09, 0.14, max( out2.x, out2.y ) );      // the ledge outside the ribs lies in the case's shade
+        // the ribs of the edge, drawn as well as built: each runs from light to shade along the row, with a dark joint to the next and a fine line inside
+        float lip = max( out2.x, out2.y ), sideways = step( out2.y, out2.x ), run = ( mix( vAt.x, vAt.y, sideways ) ) / ${f(BEAD.pitch)}, near = fract( run + 0.5 ) - 0.5, soft = clamp( fwidth( run ), 0.02, 1.0 ), rib = ( 1.0 - smoothstep( 0.095, 0.115, abs( lip ) ) ) * ( 1.0 - smoothstep( 0.4, 1.0, soft ) );
+        tone *= 1.0 + rib * ( 0.16 * near - 0.02 - 0.42 * smoothstep( 0.43 - soft, 0.47, abs( near ) ) );
+        tone *= 1.0 - 0.34 * ( 1.0 - smoothstep( 0.012, 0.035, abs( lip + 0.115 ) ) );
         vec2 line = abs( vAt ) - vec2( ${f(D.trackX)}, ${f(D.trackY)} ); tone *= 1.0 - 0.38 * ( 1.0 - smoothstep( 0.02, 0.06, abs( max( line.x, line.y ) + 0.03 ) ) );
         vec3 ground = diffuseColor.rgb;
         ${rays ? `
         float far = max( length( vAt ), 1e-3 ), turn = atan( vAt.x, vAt.y ) * ${f(RAYS / (2 * Math.PI))}, wide = clamp( length( fwidth( vAt ) ) / far * ${f(RAYS / (2 * Math.PI))}, 0.02, 1.0 );
         float q = abs( fract( turn ) - 0.5 ), dark = 1.0 - smoothstep( 0.25 - 0.5 * wide, 0.25 + 0.5 * wide, q ); dark = mix( dark, 0.5, smoothstep( 0.35, 0.9, wide ) );
+        float rim0 = min( ${f(D.trackInX)} - abs( vAt.x ), ${f(D.trackInY)} - abs( vAt.y ) ), arch = 0.17 * pow( clamp( q / 0.25, 0.0, 1.0 ), 1.6 ); dark *= smoothstep( -0.012, 0.012, rim0 - arch );      // the grey rays end in a point at the frame, as pleats do
         ground = mix( ground, mix( uCentre, uRay, dark ), centre );
         dGrad += centre * ( vec2( vAt.y, - vAt.x ) / far * 0.10 * ( 2.0 * dark - 1.0 ) + dark * ( fine.xy * 0.12 + fine2.xy * 0.05 ) );
         tone += centre * dark * ( 0.12 * fine.z + 0.05 * fine2.z );`
@@ -145,7 +154,7 @@ function silver(D, map, streak, grain, rays) {
         ground = mix( ground, uCentre, centre );
         dGrad += centre * ( fine.xy * 0.08 + fine2.xy * 0.04 ); tone += centre * ( 0.025 * fine.z + 0.015 * fine2.z );`}
         diffuseColor.rgb = ground * tone;
-        ${rays ? '' : 'diffuseColor.rgb = mix( diffuseColor.rgb, uPrinted, seen.g );'}
+        ${rays ? 'diffuseColor.rgb *= 1.0 - 0.5 * seen.b;' : 'diffuseColor.rgb = mix( diffuseColor.rgb, uPrinted, seen.g );'}
         diffuseColor.rgb = mix( diffuseColor.rgb, uInk, inked );
         // the ink stands a little proud: its edges are rounded, read off the same picture two pixels blurred
         vec2 px = vec2( 0.03 / ${f(2 * HALF_X)}, 0.03 / ${f(2 * HALF_Y)} );
@@ -175,7 +184,7 @@ function rings(list) {
 
 export async function buildDial({ D, F, look, renderer, frozen, report }) {
   const group = new THREE.Group(), began = performance.now(), manual = look.calibre === 'manual', z = D.dialTop; group.name = 'dial';
-  const size = widest(renderer), [c] = await kept('jlc-reverso-small', 'dial', [size, 2], () => [print(D, size)]);      // 4096 tall: 221 pixels a mm
+  const size = widest(renderer), [c] = await kept('jlc-reverso-small', 'dial', [size, 3], () => [print(D, size)]);      // 4096 tall: 221 pixels a mm
   const map = new THREE.CanvasTexture(c); map.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
   const streak = tile(512, 22, 1931), grain = tile(512, 1, 846);
   const parts = [rings([[D.dialX, D.dialY, z - D.dialT], [D.dialX, D.dialY, z], [D.trackX, D.trackY, z], [D.trackX - BEVEL_OUT, D.trackY - BEVEL_OUT, z - SINK],
@@ -196,7 +205,7 @@ export async function buildDial({ D, F, look, renderer, frozen, report }) {
   plate.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   const face = new THREE.Mesh(plate, silver(D, map, streak, grain, manual)); face.name = 'dial face'; face.castShadow = face.receiveShadow = true; group.add(face);
   if (manual) {
-    const g = bevelPlate(emblemOutline(D.emblemW, 10), z - 0.01, z + 0.11, 0.028, { drop: 0.045 }); g.translate(D.emblemX, D.emblemY, 0);
+    const g = bevelPlate(emblemOutline(D.emblemW, 10), z - 0.01, z + 0.11, 0.04, { drop: 0.05 }); g.translate(D.emblemX, D.emblemY, 0);
     const o = new THREE.Mesh(g, F.emblem); o.name = 'applied emblem'; o.castShadow = o.receiveShadow = true; group.add(o);
   }
   // the pin the hands turn on
