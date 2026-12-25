@@ -35,6 +35,15 @@ bracelet with clasp, dial, and a movement each. Hands and back were built with t
 
 A part is built again only when something it depends on changes (`KEY` in `index.js`).
 
+## What is modelled
+
+- Case with four faceted lugs, crown with its pocket, bezel, box crystal, and a back that is a different shape on the two calibres.
+- Bracelet of seven links a half with a pin at every joint, end links, and the clasp with its folding blades, side buttons and
+  three-step slide. It is shown closed.
+- Two dial patterns, pressed: `birch.js` reads the lines of each off the maker's front picture and gives them a height.
+- Both movements as parts. 9RB2: bridge, plate, coil block, glide wheel, barrel, reserve hand, rotor. 9SA5: balance with its hairspring
+  and studs, double escapement as far as it shows, barrels, train, bridges, rotor.
+
 ## Wording on the watch
 
 As read on the maker's pictures; the list is in the research file and in `looks.js`. What could not be read is left plain:
@@ -53,3 +62,24 @@ None. The bracelet is the only thing Grand Seiko sells these on.
 ## Lume
 
 None. Grand Seiko names none and none shows, so nothing glows at night.
+
+## Tricks, stated
+
+- The dials' tone is painted, and the site's light may move it only so far (`painted` in `dial.js`), because the studio's lamp would
+  wash the white ones out and the display case would darken them.
+- Markers and hands mirror a drawn window (`windowed` in `finish.js`); the site's own room gives these small faces one flat grey.
+- Zaratsu faces, narrow edges and brushed steel keep a least light of their own (`withRoom` in `finish.js`), so that none goes black.
+  Both drawn lights go out at night and are off on the wrist.
+- Ground that the hands and print cover in every picture is filled in with pieces of the same pattern from elsewhere on that dial.
+- The three Hi-Beats share one pressing. The real ones differ a little from watch to watch.
+- Shade in the bracelet's joints, on the movements' plates and round the markers is painted.
+- The movements' fine lettering is painted shade, except the words on the rotors and the 9SA5's gold.
+
+## Light
+
+`about.light` is unchanged.
+
+## Estimates
+
+Marked `[E]` in the code. The ones that matter most: heights inside the movements (good to about 0.15 mm), the wheels seen through
+holes, the inside of the clasp, the rear face of the bracelet's end links, and the crystal's inner face.
