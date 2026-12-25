@@ -11,16 +11,16 @@ import { script, SCRIPT_W } from './lettering.js';
 /** Colours, sRGB, read off the maker's pictures. sewn: the thread on the lining's side. crease: the tone of an alligator's creases where they are lighter
  *  than its scales; gloss: how strongly a shiny one is polished. kind: 'grain', 'alligator', 'smooth' or 'brushed' (ribbed along, no stitches). */
 export const LEATHERS = {
-  'calf-black': { kind: 'grain', hide: 0x17171a, thread: 0x1a1a1c, lining: 0x9d8b76, sewn: 0xb8a998, stamp: 0x55514d },
+  'calf-black': { kind: 'grain', hide: 0x131314, thread: 0x1a1a1c, lining: 0x9d8b76, sewn: 0xb8a998, stamp: 0x55514d },
   'alligator-black': { kind: 'alligator', hide: 0x19191a, thread: 0x3b3b3d, lining: 0x8d6a4d, sewn: 0xc4b594, stamp: 0x4a3c32 },
   'alligator-gray': { kind: 'alligator', hide: 0x424346, thread: 0x6b6b6a, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x6a4a50 },          // WGTA0343, WGTA0303
-  'alligator-brown': { kind: 'alligator', hide: 0x3b2e2b, thread: 0x4b3b35, lining: 0x8b8278, sewn: 0x8d8a80, stamp: 0x55504b },         // WGTA0011
-  'alligator-tan': { kind: 'alligator', hide: 0x883c10, thread: 0xa88154, lining: 0x988a79, sewn: 0x8d8a7c, stamp: 0x5c5248, crease: 0xc4935a, gloss: 2 },      // WGTA0010, WGTA0342
-  'calf-teal': { kind: 'smooth', hide: 0x1b4354, thread: 0x255a70, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },                  // WGTA0062
-  'calf-brown': { kind: 'smooth', hide: 0x5e3822, thread: 0x8a5d40, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
-  'brushed-burgundy': { kind: 'brushed', bare: 1, hide: 0x86162e, thread: 0x86162e, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },         // WGTA0358, WGTA0061
-  'brushed-brown': { kind: 'brushed', bare: 1, hide: 0x55311b, thread: 0x55311b, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
-  'alligator-burgundy': { kind: 'alligator', hide: 0x4d0f20, thread: 0x5a1a28, lining: 0x9b907c, sewn: 0xb0a68e, stamp: 0x6a2f3c, crease: 0x2b2126, gloss: 1 },       // WGTA0373
+  'alligator-brown': { kind: 'alligator', hide: 0x322828, thread: 0x4b3b35, lining: 0x8b8278, sewn: 0x8d8a80, stamp: 0x55504b },         // WGTA0011
+  'alligator-tan': { kind: 'alligator', hide: 0x6b3412, thread: 0xa88154, lining: 0x988a79, sewn: 0x8d8a7c, stamp: 0x5c5248, crease: 0xc4935a, gloss: 2 },      // WGTA0010, WGTA0342
+  'calf-teal': { kind: 'smooth', hide: 0x163a48, thread: 0x255a70, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },                  // WGTA0062
+  'calf-brown': { kind: 'smooth', hide: 0x4d3020, thread: 0x8a5d40, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
+  'brushed-burgundy': { kind: 'brushed', bare: 1, hide: 0x793742, thread: 0x793742, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },         // WGTA0358, WGTA0061
+  'brushed-brown': { kind: 'brushed', bare: 1, hide: 0x614333, thread: 0x614333, lining: 0x9d8b76, sewn: 0xa89a86, stamp: 0x5c5248 },
+  'alligator-burgundy': { kind: 'alligator', hide: 0x491c29, thread: 0x5a1a28, lining: 0x9b907c, sewn: 0xb0a68e, stamp: 0x6a2f3c, crease: 0x2b2126, gloss: 1 },       // WGTA0373
   'alligator-navy': { kind: 'alligator', hide: 0x1b2536, thread: 0x1c2639, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0xa0606c },            // WSTA0083, WGTA0300
   'alligator-plum': { kind: 'alligator', hide: 0x45141f, thread: 0x541c2a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0x8a5058 },            // WGTA0296
   'alligator-wine': { kind: 'alligator', hide: 0x4e1019, thread: 0x64202a, lining: 0xa8977f, sewn: 0xb7a68c, stamp: 0xa0606c },            // WGTA0371
@@ -184,7 +184,7 @@ export async function makeLeather(id, { M }) {
       vec4 big = texture2D( uPlan, vec2( ( vHide.x - ${PLAN.p0.toFixed(1)} ) / ${PLAN.len.toFixed(1)}, 0.25 + 0.5 * min( k, 1.0 ) + ( vHide.y - k * ${ROW.toFixed(1)} ) / ${(4 * PLAN.half).toFixed(1)} ) );
       float on = step( k, 1.5 ); press = ${lean('fine', 1)} + ${lean('big', 1)} * on; keepLight = mix( 1.0, big.b, on ); diffuseColor.rgb *= 1.0 + ${L.crease === 0xc98f4e ? '1.5' : '0.5'} * ( fine.a - 0.5 ) + 0.5 * on * ( big.a - 0.5 );
       ${L.crease ? 'diffuseColor.rgb = mix( diffuseColor.rgb, uCrease, on * smoothstep( 0.04, 0.45, 1.0 - big.b ) ); keepLight = mix( 1.0, keepLight, 0.3 );' : ''} ${seam}`, 0.26, 0.32)
-    : skin(L.kind, new THREE.MeshPhysicalMaterial({ color: L.hide, metalness: 0, roughness: { smooth: 0.5, pebbled: 0.42 }[L.kind] || 0.46, specularIntensity: { grain: 0.85, pebbled: 1 }[L.kind] || 0.6 }), { uTile: { value: tex(pics[0], true) } }, `
+    : skin(L.kind, new THREE.MeshPhysicalMaterial({ color: L.hide, metalness: 0, roughness: { smooth: 0.5, pebbled: 0.42 }[L.kind] || 0.46, specularIntensity: { grain: 0.6, pebbled: 1 }[L.kind] || 0.6 }), { uTile: { value: tex(pics[0], true) } }, `
       vec4 fine = texture2D( uTile, vHide / ${TILE.toFixed(1)} ); float calm = ${L.kind === 'grain' ? '0.4 + 0.6 * smoothstep( 0.5, 6.0, vHide.x )' : '1.0'};
       press = ${lean('fine', 1.15)} * calm; keepLight = mix( 1.0, fine.b, calm ); diffuseColor.rgb *= 1.0 + 0.6 * ( fine.a - 0.5 ); ${seam}`, 0.26, 0.32);
   const lining = skin('lining', new THREE.MeshPhysicalMaterial({ color: L.lining, metalness: 0, roughness: 0.7, specularIntensity: 0.4 }), { uTile: { value: tex(pics[pics.length - 1], true) }, uStamp: { value: stamp }, uInk: { value: new THREE.Color(L.stamp) } }, `

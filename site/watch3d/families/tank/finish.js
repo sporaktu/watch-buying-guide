@@ -17,17 +17,23 @@ export const METALS = {
 const DEPTH = `{ vec3 tint = max( diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 1e-4 ) ), vec3( 0.02 ) ), luma = vec3( 0.2126, 0.7152, 0.0722 );
         float was = dot( outgoingLight, luma ), seen = pow( clamp( was, 0.0, 1.0 ), 0.4545 ); outgoingLight *= pow( tint, vec3( mix( 0.55, -0.6, smoothstep( 0.4, 1.0, seen ) ) ) );
         outgoingLight *= was / max( dot( outgoingLight, luma ), 1e-5 ); }`;
-/** The same for a metal that needs no lifting; the kit's own changes to its shader stay. */
+/** The brushed metals: the same depth, and in the bright rooms less of a step between a bar that looks up and one that looks down. The maker's
+ *  two bars are 198 and 185 [R] WSTA0106-1; the studio's lamps made them 233 and 129. The kit's own changes to the shader stay. */
+const EVEN = `
+  #ifdef USE_ENVMAP
+  { float seen = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ); outgoingLight *= mix( 1.0, 0.68 * pow( seen, -0.5 ), step( 0.6, envMapIntensity ) ); }
+  #endif`;
 function deepened(m) {
   const before = m.onBeforeCompile, key = m.customProgramCacheKey?.() || '';
-  m.onBeforeCompile = (s, r) => { before?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${DEPTH}\n#include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => `tank deepened ${key}`;
+  m.onBeforeCompile = (s, r) => { before?.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `${EVEN}\n${DEPTH}\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => `tank evened ${key}`;
   return m;
 }
 
 /**
  * A polished face turned away from every lamp mirrors a nearly black room, and none may go black: the darkest reflections are lifted to a
- * deep tone of the metal's own colour while brighter ones keep their value. studio, box: the least light of the face in the studio (and on
+ * deep tone of the metal's own colour while brighter ones keep their value. That tone is brightest where the face looks at the viewer and
+ * falls away to its edges, as in the maker's pictures, whose rounded sides run 100, 204, 244, 248, 241, 189, 142 across [R] WGTA0303-1. studio, box: the least light of the face in the studio (and on
  * the wrist) and in the display case. Night leaves next to no room at all, and there the lift goes with it.
  */
 export function lifted(m, studio = 0.12, box = 0.1) {
@@ -36,7 +42,8 @@ export function lifted(m, studio = 0.12, box = 0.1) {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity );
-        float least = max( mix( ${f(box)}, ${f(studio)}, room ) * lit, 1e-4 ), mine = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
+        float front = clamp( dot( normalize( normal ), normalize( vViewPosition ) ), 0.0, 1.0 ), turn = mix( mix( 0.75, 1.5, smoothstep( 0.6, 0.98, front ) ), mix( 0.3, 2.6, smoothstep( 0.6, 1.0, front ) ), room );
+        float least = max( mix( ${f(box)}, ${f(studio)}, room ) * turn * lit, 1e-4 ), mine = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
         float up = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
         vec3 deep = pow( diffuseColor.rgb, vec3( 1.0 + 0.55 * clamp( 1.0 - up / mine, 0.0, 1.0 ) ) );
         outgoingLight = mix( deep / max( dot( deep, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
@@ -67,9 +74,8 @@ export function makeFinishes(M) {
   const dark = mat(new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside
   const sets = {};
   for (const [name, c] of Object.entries(METALS)) {
-    const gold = name === 'rose' || name === 'yellow';
     const metal = (roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color: c.base, metalness: 1, roughness, ...more });
-    const tint = (m) => { const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; k.customProgramCacheKey = m.customProgramCacheKey; k.color.set(c.base); return mat(gold ? deepened(k) : k); };   // the kit's brushed steel in this metal's colour
+    const tint = (m) => { const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; k.customProgramCacheKey = m.customProgramCacheKey; k.color.set(c.base); return mat(deepened(k)); };   // the kit's brushed steel in this metal's colour
     sets[name] = {
       name, base: c.base,
       polished: mat(lifted(metal(0.09), 0.24)),
