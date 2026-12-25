@@ -16,6 +16,7 @@ import { OMEGA, scaled } from './letters.js';
 import { mmCanvas } from '../../kit/type.js';
 import { paintGlobe, paintSteel } from './marks.js';
 import band from './band.js';
+import { fit } from './finish.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -286,8 +287,8 @@ export default (size) => {
   });
 
   /** The 29's globe and words, cut into the underside: a thin sheet a hair under it, clear but for the cuts. */
-  function engraving(maxAniso) {
-    const [gx, gy, gr] = C.marks.globe, [wx, wy, long] = C.marks.steel, HALF = 3, up = 1.4, down = -1.4, { c, x } = mmCanvas(1536, HALF);
+  function engraving(maxAniso, px) {
+    const [gx, gy, gr] = C.marks.globe, [wx, wy, long] = C.marks.steel, HALF = 3, up = 1.4, down = -1.4, { c, x } = mmCanvas(px, HALF);
     // [R] shade only, so it darkens whatever the brushed steel shows: the globe is a light grey, the words are darker
     x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#000'; paintGlobe(x, 0, up, gr);
     x.globalCompositeOperation = 'destination-in'; x.fillStyle = 'rgba(0,0,0,0.42)'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
@@ -305,7 +306,7 @@ export default (size) => {
 
   function mesh(geo, mat, name, cast = false) { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; return m; }
 
-  function buildCase({ M, metals, surface, model, report }) {
+  function buildCase({ M, renderer, metals, surface, model, report }) {
     const group = new THREE.Group(); group.name = 'case';
     const steel = metals.steel, finish = steel[surface(model)], g = geos(finish === steel.polished), warn = (t) => { if (report) (report.warnings ??= []).push(`case: ${t}`); };
     group.add(
@@ -320,7 +321,7 @@ export default (size) => {
     if (HEAD_X < TONGUE + 1) warn('no room between the tongue and the bar\'s heads');
     if (C.turn < UNDER_IN_R + 0.1) warn('the underside ends inside the back');
     if (moonY(0) < TOP_IN_R) warn('the half-moon runs in under the bezel');
-    const cuts = C.marks ? engraving(M?.maxAniso) : null;
+    const cuts = C.marks ? engraving(M?.maxAniso, fit(renderer, 1536)) : null;
     if (cuts) group.add(cuts.mesh);
     return { group, dispose: cuts?.dispose };
   }

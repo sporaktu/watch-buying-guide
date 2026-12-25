@@ -19,7 +19,7 @@ import { mmCanvas } from '../../kit/type.js';
 import band from './band.js';
 import bracelet from './bracelet.js';
 import { OMEGA, scaled, wordmark, fillShapes } from './letters.js';
-import { copyOf } from './finish.js';
+import { copyOf, fit } from './finish.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const value = (v, s) => (typeof v === 'function' ? v(s) : v);
@@ -103,8 +103,8 @@ export default (size) => {
   }
 
   /** The omega over the maker's name, cut into the plate: a grey floor, its upper walls in shade and its lower ones catching the light. */
-  function engraving(maxAniso) {
-    const H = 4.6, { c, x } = mmCanvas(1536, H), shapes = [scaled(OMEGA, SIGN.h, 0, SIGN.at, SIGN.w / 1.15), ...wordmark(0.205).map((q) => scaled(q, WORD.h, 0, WORD.at, WORD.w / 5.75))];
+  function engraving(maxAniso, px) {
+    const H = 4.6, { c, x } = mmCanvas(px, H), shapes = [scaled(OMEGA, SIGN.h, 0, SIGN.at, SIGN.w / 1.15), ...wordmark(0.205).map((q) => scaled(q, WORD.h, 0, WORD.at, WORD.w / 5.75))];
     const pass = (tone, dy) => { x.save(); x.translate(0, dy); x.fillStyle = tone; fillShapes(x, shapes); x.restore(); };
     pass('#ffffff', -0.035); pass('#3f4043', 0.012); 
     x.save(); x.beginPath(); for (const s of shapes) for (const l of [s.outline, ...s.holes]) { l.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); } x.clip('evenodd');
@@ -125,7 +125,7 @@ export default (size) => {
     };
   }
 
-  function buildClasp({ M, metals, surface, model, report }) {
+  function buildClasp({ M, renderer, metals, surface, model, report }) {
     const { L, claspZ } = solveBand(), group = new THREE.Group(), inner = new THREE.Group(), steel = metals.steel, polish = surface(model) === 'polished';
     group.name = 'clasp'; inner.name = 'clasp, inner'; inner.rotation.x = Math.PI; inner.position.set(0, L.seam[0], claspZ); group.add(inner);
     const warn = (t) => report?.warnings?.push(`clasp: ${t}`), S = { satin: [], polished: [], inside: [], dark: [], under: [] };
@@ -171,7 +171,7 @@ export default (size) => {
     mesh(S.inside, steel.polishedAO, 'clasp frame and blades'); mesh(S.under, steel.satinAO, 'clasp block');
     mesh(S.dark.map((g) => { g.deleteAttribute('color'); return g; }), M.dark, 'clasp slots');
 
-    const { t, H } = engraving(M.maxAniso), ink = copyOf(steel.satin), drop = JOINT.up + 0.012;
+    const { t, H } = engraving(M.maxAniso, fit(renderer, 1536)), ink = copyOf(steel.satin), drop = JOINT.up + 0.012;
     ink.map = t; ink.emissiveMap = t; ink.normalMap = null; ink.transparent = true; ink.depthWrite = false; ink.polygonOffset = true; ink.polygonOffsetFactor = -2; ink.name = 'clasp engraving';
     const words = new THREE.Mesh(gridGeo(2, 25, (i, j, o) => { [o[0], o[1], o[2]] = arc([i ? H : -H, mix(-H, H, j / 24), drop]); }, (i, j, o) => { o[0] = i; o[1] = j / 24; }), ink);
     words.name = 'clasp engraving'; words.receiveShadow = true; inner.add(words);

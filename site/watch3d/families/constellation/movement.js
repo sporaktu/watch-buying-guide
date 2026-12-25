@@ -17,6 +17,7 @@ import { mmCanvas, polar } from '../../kit/type.js';
 import { kept } from '../../kit/kept.js';
 import { beat, centred, domed, hairspring, jewel, makeFinishes, plate, ringPts, rotorSwing, screw, wheel } from '../../kit/finishes.js';
 import { OMEGA, fillShapes, scaled } from './letters.js';
+import { fit } from './finish.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const C = (r, clock) => polar(r, clock);
@@ -123,7 +124,7 @@ export default (size) => {
       t.anisotropy = aniso; t.repeat.set(1 / (2 * half), 1 / (2 * half)); t.offset.set(0.5, 0.5); t.needsUpdate = true;      // uv are mm
       return t;
     };
-    const [col, nor, way] = await kept('constellation-29', 'calibre 8700 waves', [ARMS, 1536], () => waves(1536).map((data) => ({ data, width: 1536, height: 1536 })));
+    const side = fit(renderer, 1536), [col, nor, way] = await kept('constellation-29', 'calibre 8700 waves', [ARMS, side], () => waves(side).map((data) => ({ data, width: side, height: side })));
 
     // a movement lies flat and mirrors the dark floor, so all of its steel is partly matt
     const metal = (color, roughness, more = {}) => keep(new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more }));
@@ -221,7 +222,7 @@ export default (size) => {
     { const j = jewel([0, -0.04], 0.32, WEB - 0.02, { segs: 24 }); mesh(join([j.stone, flat(hole([0, -0.04], 0.1, 12), WEB - 0.14)], 'the middle jewel'), mats.ruby, 'rotor jewel', rotor); }
 
     // the red words: a dark wall, the lacquer in it
-    const inked = (paint, red, n = 2048) => { const { c, x } = mmCanvas(n, HALF); x.fillStyle = x.strokeStyle = '#5a1512'; paint(x, 0.035); x.save(); x.translate(0.006, -0.01); x.fillStyle = x.strokeStyle = red; paint(x, 0.008); x.restore(); return keep(new THREE.MeshStandardMaterial({ map: image(c, { colour: true }), transparent: true, roughness: 0.45, metalness: 0, depthWrite: false })); };
+    const inked = (paint, red, n = fit(renderer, 2048)) => { const { c, x } = mmCanvas(n, HALF); x.fillStyle = x.strokeStyle = '#5a1512'; paint(x, 0.035); x.save(); x.translate(0.006, -0.01); x.fillStyle = x.strokeStyle = red; paint(x, 0.008); x.restore(); return keep(new THREE.MeshStandardMaterial({ map: image(c, { colour: true }), transparent: true, roughness: 0.45, metalness: 0, depthWrite: false })); };
     const R = 7.23, names = mesh(flat(under(6.66, 7.8), WEB + 0.045), inked((x, pen) => {
       const [px, py] = C(R, 254.7), o = scaled(OMEGA, 0.76, 0, -0.38); x.save(); x.translate(px, py); x.rotate((180 - 254.7) * DEG); fillShapes(x, [o]); x.lineWidth = 2 * pen; x.beginPath(); o.outline.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); x.stroke(); x.restore();
       for (const [t, a, b] of [['OMEGA', 240.6, 216.1], ['MASTER', 204.7, 178.4], ['CO-AXIAL', 165.1, 129.4], ['8700', 118.2, 105.1]]) around(x, t, R, a, b, 0.7, { pen });

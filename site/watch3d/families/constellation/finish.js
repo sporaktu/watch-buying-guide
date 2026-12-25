@@ -98,3 +98,6 @@ export function copyOf(m) {
   c.onBeforeCompile = m.onBeforeCompile;
   return c;
 }
+
+/** The side of a canvas on this device: n, or what the kit allows a phone (docs/watch3d-phones.md). */
+export const fit = (renderer, n) => (renderer ? Math.min(n, renderer.capabilities.maxTextureSize) : n);

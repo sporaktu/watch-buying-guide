@@ -16,6 +16,7 @@ import { relief } from '../../kit/gems.js';
 import { pearlTexture, PEARL_SHINE } from '../../kit/pearl.js';
 import { DAY, SENT, seenPlate, sent } from '../rolex-sunray.js';
 import { OMEGA, STAR, fillShapes, scaled, strokeScript, wordmark } from './letters.js';
+import { fit } from './finish.js';
 
 const linear = (c) => (Array.isArray(c) ? new THREE.Color().setRGB(...c.map((v) => v / 255), THREE.SRGBColorSpace) : new THREE.Color(c));
 
@@ -212,8 +213,8 @@ export default (size) => {
     return g;
   }
   /** What the wall mirrors, painted: the dial's colour at its foot and the ends of the markers [R] 131.10.28.60.02.002, picture 2. */
-  function paintWall(face) {
-    const c = document.createElement('canvas'), W = c.width = 2048, H = c.height = 64, x = c.getContext('2d'), dial = new THREE.Color().setRGB(...face.foot.map((v) => v / 255), THREE.SRGBColorSpace);
+  function paintWall(face, W) {
+    const c = document.createElement('canvas'), H = c.height = 64, x = (c.width = W, c.getContext('2d')), dial = new THREE.Color().setRGB(...face.foot.map((v) => v / 255), THREE.SRGBColorSpace);
     const pale = Math.max(dial.r, dial.g, dial.b), tone = (t, k = 1) => `#${new THREE.Color(1, 1, 1).lerp(dial, t).multiplyScalar(k).getHexString()}`;
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, tone(0.15)); g.addColorStop(0.45, tone(0.45)); g.addColorStop(0.9, tone(0.75)); g.addColorStop(1, tone(0.8, 0.5)); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -245,7 +246,7 @@ export default (size) => {
     const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.receiveShadow = true; group.add(o); return o; };
     const texture = (c, colour) => { const t = keep(new THREE.CanvasTexture(c)); t.anisotropy = M.maxAniso || 8; t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t; };
 
-    const px = Math.min(3072, renderer ? renderer.capabilities.maxTextureSize : 3072), plan = texture(paintPlan(px, face), false), paintMs = performance.now() - began;
+    const px = fit(renderer, 3072), plan = texture(paintPlan(px, face), false), paintMs = performance.now() - began;
     const plate = seenPlate(keep(new THREE.MeshPhysicalMaterial({ color: 0xffffff })), {
       map: plan, ground: groundOf(face, keep), sunray: face.ground === 'sunray', window: PALE.has(face.ground) ? STEADY : [''], dark: linear(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: `constellation ${D.dialR}`,
       // the edge of the bezel throws a soft shade on the dial, on the side of the light
@@ -255,7 +256,7 @@ export default (size) => {
 
     // [R] the wall is in shadow: on steel from 0.2 of the light under 12 to 0.48 at 6, on gold about twice as much
     const gilt = model.metal !== 'steel' ? 1.9 : 1, wall = keep(relief(trim(model).facet, { room: `return ${gilt.toFixed(1)} * mix( 0.24, 0.55, smoothstep( - 0.75, 0.75, d.y ) ) * ( 1.0 - 0.12 * d.x );`, share: 0.85, name: `constellation wall ${gilt}` }));
-    wall.map = texture(paintWall(face), true); wall.roughness = 0.38;
+    wall.map = texture(paintWall(face, fit(renderer, 2048)), true); wall.roughness = 0.38;
     add(wallGeometry(), wall, 'rehaut');
 
     let tick = null;
