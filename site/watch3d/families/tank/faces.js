@@ -2,7 +2,7 @@
 // the hand-wound Louis Cartier's, each traced for itself, or only the name and SWISS MADE ('plain' on lacquer, 'rays' on the guilloché).
 // mini: the ground of the 16.5 mm width where it is another [R] WGTA0352-1, WGTA0336-1
 // finish: how the surface takes the light (dial.js, LOOK). ground, ink: sRGB, read off the maker's pictures (research/watch3d/cartier-tank.md).
-// hands: 'blue' (blued steel), 'rhodium' or 'gold'. pattern: what is cut into the ground, with the tones it needs: light and shade.
+// hands: 'blue' (blued steel), 'rhodium' (polished), 'matt' (matt rhodium) or 'gold'. pattern: what is cut into the ground, with the tones it needs: light and shade.
 export const FACES = {
   silver: { print: 'must', finish: 'silver', ground: 0xece8e2, ink: 0x1a1817, hands: 'blue' },          // the quartz Must: a warm silvered white, fine grained
   solar: { print: 'solar', finish: 'solar', ground: 0xeeeeee, ink: 0x1a1817, hands: 'blue' },   // SolarBeat: whiter, the light passes through the numerals
@@ -25,10 +25,10 @@ export const FACES = {
   'brushed-date': { print: 'raised', pattern: 'brushed', ground: 0xdbdbdb, ink: 0x1c1c1c, metal: 0x8a8b8f, hands: 'blue' },
   sunray: { print: 'raised', pattern: 'sunray', ground: 0xdedede, light: 0xf0f0f0, shade: 0xc6c6c6, ink: 0x1b1b1b, metal: 0xbababa, hands: 'blue' },
   'sunray-gold': { print: 'raised', pattern: 'sunray', ground: 0xddd6cd, light: 0xefebe5, shade: 0xbcb1a5, ink: 0x1e1814, metal: 0x5e5954, groove: 0xf0dfc2, hands: 'blue' },      // "golden sunray"
-  satin: { print: 'roman', ground: 0xe6e6e5, ink: 0x141210, hands: 'blue' },                                // [R] WSTA0083-1
-  'sunray-print': { print: 'roman', ground: 0xdedede, ink: 0x141210, hands: 'blue', pattern: 'sunray' },    // [R] WSTA0116-1
-  eggshell: { print: 'roman', ground: 0xded9ce, ink: 0x3a302a, hands: 'rhodium' },                          // [R] WGTA0296-1
-  deco: { print: 'deco', ground: 0x500410, ink: 0xe0d8d6, hands: 'rhodium' },                               // [R] WGTA0371-1
+  satin: { print: 'arch', finish: 'satin', pattern: 'satin', ground: 0xe6e6e6, ink: 0x161616, hands: 'blue' },                                                   // [R] WSTA0083-1, WSTA0117-1
+  'sunray-print': { print: 'arch', finish: 'sunray', pattern: 'sunray', ground: 0xe4e4e4, shade: 0xbebebe, ink: 0x1c1c1c, hands: 'blue' },               // [R] WSTA0116-3: brightest at 1 and 11, darkest at 3 and 9
+  eggshell: { print: 'eggshell', finish: 'eggshell', ground: 0xddd9ce, ink: 0x46382f, hands: 'matt' },                                                     // [R] WGTA0296-1, -2
+  deco: { print: 'deco', finish: 'deco', pattern: 'deco', ground: 0x4f050f, satin: 0x640b1a, light: 0x570616, shade: 0x36030b, ink: 0xe8e7e9, hands: 'matt' },   // [R] WGTA0371-3
   open: { print: 'open', ground: 0xc9c9cb, ink: 0x141314, hands: 'blue' },                                  // the skeleton: skeleton.js is its dial
 };
 export const faceOf = (id) => { const f = FACES[id]; if (!f) throw new Error(`no face ${id}`); return f; };

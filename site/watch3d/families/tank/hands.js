@@ -24,6 +24,10 @@ const SHAPE = {
   francaiseMedium: { line: 'francaise', open: 9, hour: { root: 0.41, wide: 0.65, point: 0.7 }, minute: { root: 0.41, wide: 0.61, point: 0.78 }, hub: 0.9, disc: 0.78, pin: 0.258 },
   francaiseLarge: { line: 'francaise', open: 10.35, hour: { root: 0.44, wide: 0.79, point: 0.8 }, minute: { root: 0.37, wide: 0.65, point: 0.87 }, hub: 1, disc: 0.78, pin: 0.228,
     second: { bar: [0.13, 0.13], tail: [0.14, 0.42], corner: 0.02, hub: 0.49 } },
+  // the Tank Américaine [R] macros flattened at 100 px a mm: WSTA0083-3 (and WGTA0296-2), WSTA0117-3, WSTA0116-3; long where D is short of the picture (5.0, 3.55 and 5.0, 2.9)
+  americaine: { line: 'americaine', open: 7.9, hour: { root: 0.5, wide: 0.81, point: 0.88, long: 5.32 }, minute: { root: 0.49, wide: 0.78, point: 1.08 }, hub: 1, disc: 0.78, pin: 0.358 },
+  americaineSmall: { line: 'americaine', open: 6.05, hour: { root: 0.39, wide: 0.575, point: 0.67, long: 3.61 }, minute: { root: 0.37, wide: 0.54, point: 0.75, long: 5.16 }, hub: 0.89, disc: 0.74, pin: 0.268 },
+  americaineMini: { line: 'americaine', open: 4.5, hour: { root: 0.38, wide: 0.585, point: 0.53, long: 3.05 }, minute: { root: 0.33, wide: 0.575, point: 0.62 }, hub: 0.85, disc: 0.655, pin: 0.262 },
   skeleton: { hour: { root: 0.48, wide: 0.79, point: 0.95 }, minute: { root: 0.45, wide: 0.71, point: 1.15 }, hub: 1.1, disc: 0.82 },      // the skeleton's [R] WHTA0040-3 (60.6 px a mm)
 };
 const DOME = 0.085;        // how far a blade falls from its ridge to its edge [E] from the light across it: bright, blue and navy side by side
@@ -65,6 +69,30 @@ function blued() {
     #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'tank blued steel';
+  return m;
+}
+
+/** The matt rhodium of the Américaine's platinum watches [R] WGTA0296-2, WGTA0371-3: across a blade the light rolls softly from 247 on the side of the
+ *  lamp over 210 on the level to 85 on the far side. The page's room is too even for that, so each spot is laid lighter or darker by how it faces the lamp. */
+function matt() {
+  const m = lifted(new THREE.MeshPhysicalMaterial({ color: 0xdcdcdb, metalness: 1, roughness: 0.36 }), 0.2, 0.2), lift = m.onBeforeCompile;
+  m.onBeforeCompile = (s) => {
+    lift(s);
+    // the hand's own axis, square to the dial also when the watch lies on a wrist
+    for (const [a, b] of [['void main() {', 'varying vec3 vLevel;\nvoid main() {'], ['#include <begin_vertex>', '#include <begin_vertex>\n  vLevel = normalize( ( modelViewMatrix * vec4( 0.0, 0.0, 1.0, 0.0 ) ).xyz );']]) s.vertexShader = s.vertexShader.replace(a, b);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vLevel;\nvoid main() {');
+    const from = '#include <opaque_fragment>', at = s.fragmentShader.lastIndexOf(from); if (at < 0) throw new Error(`the page's shader has no ${from}`);
+    s.fragmentShader = `${s.fragmentShader.slice(0, at)}{
+      vec3 lamp = normalize( ( viewMatrix * vec4( -70.0, 89.0, 122.0, 0.0 ) ).xyz );      // the page's key lamp, kit/stage.js
+      #if NUM_DIR_LIGHTS > 0
+        lamp = directionalLights[ 0 ].direction;
+      #endif
+      float level = dot( normalize( vLevel ), lamp ), faces = max( dot( normal, lamp ), 0.05 ) / max( level, 0.3 );
+      outgoingLight *= 0.8 * pow( faces, faces < 1.0 ? 3.2 : 1.2 );
+    }
+    ${s.fragmentShader.slice(at)}`;
+  };
+  m.customProgramCacheKey = () => 'tank matt rhodium';
   return m;
 }
 
@@ -129,7 +157,9 @@ function clean(g) { const o = g.index ? g.toNonIndexed() : g; if (o !== g) g.dis
 export default (size) => ({
   buildHands({ M, metal, face, model, report }) {
     const D = size.of(model), F = metal(model), kind = face(model).hands, shape = shapeOf(D, model.line), bore = shape.pin ?? D.pinR, group = new THREE.Group(), own = []; group.name = 'hands'; group.position.y = D.pivotY || 0;
-    const steel = kind === 'blue' ? blued() : kind === 'gold' ? lifted(new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.27 }), 0.2, 0.2) : lifted(M.rhodium.clone(), 0.14, 0.14); const pin = lifted(new THREE.MeshPhysicalMaterial({ color: 0xcbccce, metalness: 1, roughness: 0.2 }), 0.14, 0.12); own.push(steel, pin);      // [R] steel in the gold cases too
+    const steel = kind === 'blue' ? blued() : kind === 'gold' ? lifted(new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.27 }), 0.2, 0.2) : kind === 'matt' ? matt()
+      : lifted(M.rhodium.clone(), 0.14, 0.14);
+    const pin = lifted(new THREE.MeshPhysicalMaterial({ color: 0xcbccce, metalness: 1, roughness: 0.2 }), 0.14, 0.12); own.push(steel, pin);      // [R] steel in the gold cases too
     const add = (to, g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); to.add(o); return o; };
 
     // from the dial up: the hour hand and its hub, 0.05 of air, the minute hand's hub and the hand on it, the pin

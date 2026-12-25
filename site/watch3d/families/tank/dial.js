@@ -13,8 +13,8 @@ import { printFor, drawPrint, drawDate } from './numerals.js';
 const f = (v) => v.toFixed(5);
 // How each ground takes the light. day: what a white matt dial gives back by day, on which the tones are laid; raise: how far the print
 // stands up (its slope at the edge) [R] WSTA0106-4 and 0107-3 show a grey light along its upper left edges, the SolarBeat macros none;
-// grain: how far the tone moves from grain to grain [R] 1.3 % in the front picture, 2.5 % in the macro, 0.03 mm across
-const LOOK = {
+// flat: how much light the level face of the ink swallows; grain: how far the tone moves from grain to grain [R] 1.3 % in the front picture, 2.5 % in the macro, 0.03 mm across
+export const LOOK = {
   silver: { raise: 0.05, gloss: 0.24, most: 0.3, grain: 0.05 },
   solar: { raise: 0.012, gloss: 0.3, most: 0.12, grain: 0.03 },
   black: { raise: 0.012, gloss: 0.07, most: 0.35, grain: 0, lacquer: true },
@@ -24,6 +24,10 @@ const LOOK = {
   gray: { raise: 0.012, gloss: 0.3, most: 0.1, grain: 0.03 },
   ripples: { raise: 0.012, gloss: 0.3, most: 0.1, grain: 0.07 },
   stamped: { raise: 0.05, gloss: 0.22, most: 0.3, grain: 0.03, spark: 0.12 },        // [R] WGTA0346-3: the print stands up and shines like the silver one's
+  satin: { raise: 0.05, gloss: 0.24, most: 0.3, grain: 0.04, flat: 0.016 },                       // the Américaine's [R] WSTA0083-3, WSTA0116-3, WGTA0296-2, WGTA0371-3
+  sunray: { raise: 0.05, gloss: 0.24, most: 0.3, grain: 0.05, flat: 0.016 },
+  eggshell: { raise: 0.012, gloss: 0.3, most: 0.08, grain: 0.075, spark: 0.16 },
+  deco: { raise: 0.02, gloss: 0.4, most: 0.1, grain: 0.05 },
   disc: { raise: 0, gloss: 0.4, most: 0.05, grain: 0.3 }, wall: { raise: 0, gloss: 0.4, most: 0.05, grain: 0.05 },
 };
 // NOT IN DIMS: the waves of the hand-wound dials [R] WGTA0062-1 and WGTA0061-1 (60.5 and 64 px a mm), unrolled round the middle: twelve lobes, a
@@ -122,13 +126,14 @@ uniform vec3 uLight; uniform vec2 uField;`, tone: `{
 };
 
 const sum4 = (list, lay) => list.map(([c, s], i) => `seen4[ ${i} ] * ( ${f(c)} * cos( ${i + 1}.0 * ph ) + ${f(s)} * sin( ${i + 1}.0 * ph ) )`).join(' + ');
-PATTERN.ripples = { head: `
-uniform vec3 uLight, uShade; uniform vec2 uField;
-/** The light of a brushing that runs along \`along\` under a lamp of the maker's that stands at \`lamp\` over the page. */
+const FAN = `/** The light of a brushing that runs along \`along\` under a lamp of the maker's that stands at \`lamp\` over the page. */
 float fan( vec2 along, vec3 lamp ) {
   vec3 h = normalize( normalize( vViewPosition ) + normalize( ( viewMatrix * vec4( lamp, 0.0 ) ).xyz ) ); vec2 lean = vec2( dot( h, vAcross ), dot( h, vUp ) );
   float q = dot( along, lean ); return exp( -4.5 * q * q / ( 0.164 + 0.55 * max( dot( lean, lean ) - 0.133, 0.0 ) ) );
-}`, tone: `{
+}`;
+PATTERN.ripples = { head: `
+uniform vec3 uLight, uShade; uniform vec2 uField;
+${FAN}`, tone: `{
     float far = length( at ), turn = atan( at.x, at.y ); vec2 out_ = at / max( far, 1e-3 );
     // outside: brushed from the middle outwards, under two lamps [R]: brightest at 1 and 7, less at 4 and 11, darkest at 3 and 9
     float hair = grain( vec2( turn * 10.0, far * 0.05 ), 0.03, dots * 10.0 / max( far, 1.0 ) ) + 0.3 * grain( vec2( turn * 10.0 + 5.0, far * 0.06 ), 0.07, dots * 10.0 / max( far, 1.0 ) );
@@ -152,6 +157,24 @@ PATTERN.stamped = { head: '', tone: `{
     vec2 across = vec2( at.y, -at.x ) / max( far, 1e-3 );
     tone = uGround * exp( 2.2 * seen * ( ${f(STAMP.high)} * cos( ph ) - ${f(STAMP.lit)} * min( far, 11.0 ) * sin( ph ) * dot( across, vLean ) / 0.365 ) );
   }` };
+// The Américaine's: brushed from 12 to 6; brushed from the middle outwards; and the burgundy dial's three finishes, which a second picture deals out
+const HAIRS = `
+/** Fine hairs along y; and hairs from the middle outwards. */
+float straight( vec2 at, float dots ) { return grain( vec2( at.x, at.y * 0.07 ), 0.022, dots ) + 0.7 * grain( vec2( at.x + 9.0, at.y * 0.1 ), 0.034, dots ) + 0.3 * grain( vec2( at.x + 5.0, at.y * 0.04 ), 0.06, dots ); }
+float outwards( vec2 at, float dots ) {
+  float far = length( at ), turn = atan( at.x, at.y ), wide = dots * 10.0 / max( far, 1.0 );
+  return grain( vec2( turn * 10.0, far * 0.05 ), 0.03, wide ) + 0.5 * grain( vec2( turn * 10.0 + 5.0, far * 0.06 ), 0.07, wide );
+}
+/** The light of a sunray brushing: two lamps, one on either side, so that it is darkest at 3 and 9 [R]. */
+float sunrays( vec2 at ) { vec2 along = at / max( length( at ), 1e-3 ); return min( fan( along, vec3( -100.0, 45.0, 122.0 ) ) + fan( along, vec3( 100.0, 25.0, 122.0 ) ), 1.0 ); }
+`;
+PATTERN.satin = { head: FAN + HAIRS, tone: `tone = uGround * ( 1.0 + 0.17 * straight( at, dots ) );` };
+PATTERN.sunray = { head: `uniform vec3 uShade;${FAN}${HAIRS}`, tone: `tone = mix( uShade, uGround, sunrays( at ) ) * ( 1.0 + 0.24 * outwards( at, dots ) );` };
+PATTERN.deco = { head: `uniform vec3 uShade, uLight, uSatin; uniform sampler2D uFields;${FAN}${HAIRS}`, tone: `{
+    float kind = textureGrad( uFields, spot, dx / uSize, dy / uSize ).r, satin = smoothstep( 0.6, 0.9, kind ), rays = 1.0 - smoothstep( 0.1, 0.4, kind );
+    tone = mix( uGround, uSatin * ( 1.0 + 0.27 * straight( at, dots ) ), satin );
+    tone = mix( tone, mix( uShade, uLight, sunrays( at ) ) * ( 1.0 + 0.36 * outwards( at, dots ) ), rays );
+  }` };
 // The date: its disc lies under the hole, whose edge throws a shadow on it; the four walls of the frame lean inwards and take the light by their lean
 PATTERN.disc = { head: '\nuniform vec2 uField;', tone: `{
     vec3 l = vec3( dot( vLamp, vAcross ), dot( vLamp, vUp ), 0.0 ); l.z = max( sqrt( max( 1.0 - dot( l.xy, l.xy ), 0.0 ) ), 0.3 );
@@ -163,17 +186,19 @@ PATTERN.wall = { head: '', tone: `{
     tone = uGround * exp( ( side < 0.0 ? 2.4 : 1.0 ) * side ) * ( 1.0 + 0.1 * grain( at * vec2( abs( n.x ) > abs( n.y ) ? 1.0 : 0.05, abs( n.x ) > abs( n.y ) ? 0.05 : 1.0 ), 0.02, dots ) );
   }` };
 
-function plateMaterial(print, dots, [w, h], face, look, field) {
+/** The plate's material. bent: the plate is not flat; more: the pattern's own uniforms. */
+export function plateMaterial(print, dots, [w, h], face, look, field, { bent = false, more = {} } = {}) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
-  const cut = face.pattern && PATTERN[face.pattern], tones = {}, plain = look.lacquer;
+  const cut = face.pattern && PATTERN[face.pattern], tones = { ...more }, plain = look.lacquer;
   if (face.light !== undefined) tones.uLight = { value: new THREE.Color(face.light) };
   if (face.shade !== undefined) tones.uShade = { value: new THREE.Color(face.shade) };
+  if (face.satin !== undefined) tones.uSatin = { value: new THREE.Color(face.satin) };
   if (field) tones.uField = { value: new THREE.Vector2(...field) };
   m.userData.sparkle = { room: plain ? 'sharp' : 'soft', strength: 1 };       // the display case gives matt parts half its room; the dial takes all of it
-  return hook(m, `${face.pattern || ''} ${JSON.stringify(look)}`, {
+  return hook(m, `${face.pattern || ''} ${bent} ${JSON.stringify(look)}`, {
     uniforms: { ...tones, uPrint: { value: print }, uGround: { value: new THREE.Color(face.ground) }, uInk: { value: new THREE.Color(face.ink) }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots } },
     vertex: [['void main() {', 'varying vec3 vAt; varying vec3 vAcross; varying vec3 vUp;\nvoid main() {'], ['#include <begin_vertex>', `#include <begin_vertex>
-  vAt = position; vAcross = normalize( ( modelViewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz ); vUp = normalize( ( modelViewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );`]],
+  vAt = position; vAcross = normalize( ( modelViewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz ); vUp = normalize( ( modelViewMatrix * vec4( ${bent ? '0.0, normal.z + 1e-4, -normal.y' : '0.0, 1.0, 0.0'}, 0.0 ) ).xyz );`]],
     head: HEAD + (cut ? GROOVE + cut.head : ''),
     swaps: [
       ['#include <roughnessmap_fragment>', `
@@ -193,7 +218,7 @@ function plateMaterial(print, dots, [w, h], face, look, field) {
     dawn = smoothstep( 0.05, 0.1, envMapIntensity );
   #endif
   float lit = min( dot( totalDiffuse, LIGHT ) / day, 1.03 ), gloss = dot( totalSpecular, LIGHT ) * mix( 1.0, 0.6, box );
-  gloss *= gloss * gloss / ( gloss * gloss + 0.0036 ) / ( 1.0 + gloss / ${f(look.most)} );        // flat ink stays black, its lit edges shine
+  gloss *= gloss * gloss / ( gloss * gloss + ${f(look.flat ?? 0.0036)} ) / ( 1.0 + gloss / ${f(look.most)} );        // flat ink stays black, its lit edges shine
   float speck = ${look.grain ? `${f(look.grain)} * ( grain( at, 0.032, dots ) + 0.5 * grain( at + 7.3, 0.011, dots ) + 0.45 * grain( at + 3.1, 0.09, dots ) )` : '0.0'};
   lit = pow( lit, 1.35 );                       // [R] the hands' shadows are deeper than the page's lamps leave them
   ${look.spark ? `{ float s = max( grain( at + 11.7, 0.036, dots ) * 2.0, 0.0 ); speck += ${f(look.spark)} * s * s * s * s; }` : ''}
@@ -248,17 +273,23 @@ function buildDate(group, own, [x0, y0, w, h, W, H, high, pen], D, face, rendere
   return tick;
 }
 
+/** A picture painted in white on black, millimetres from the middle, y up, as a texture of one channel. */
+export function picture(w, h, high, renderer, paint) {
+  const k = high / h, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = high;
+  const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
+  x.fillStyle = x.strokeStyle = '#fff'; paint(x);
+  const t = new THREE.CanvasTexture(c); t.format = THREE.RedFormat; t.colorSpace = THREE.NoColorSpace; t.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
+  return t;
+}
+
 export default (size) => ({
   buildDial({ face, model, renderer }) {
     const D = size.of(model), kind = face(model), look = kind.mini && D.openX < 6 ? { ...kind, ground: kind.mini } : kind, group = new THREE.Group(), own = []; group.name = 'dial';
 
     // the print, white on black: only what the opening shows
-    const w = 2 * D.openX, h = 2 * D.openY, high = widest(renderer), k = high / h, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = high;
-    const x = c.getContext('2d');
-    x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
-    x.fillStyle = x.strokeStyle = '#fff'; const p = printFor(D, look.print); drawPrint(x, p);
-    const print = new THREE.CanvasTexture(c); own.push(print);
-    print.format = THREE.RedFormat; print.colorSpace = THREE.NoColorSpace; print.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
+    const w = 2 * D.openX, h = 2 * D.openY, high = widest(renderer), k = high / h, p = printFor(D, look.print);
+    const print = picture(w, h, high, renderer, (x) => drawPrint(x, p)); own.push(print);
 
     const X = D.bezelX - 0.1, Y = D.bezelY - 0.1, r = Math.max(D.bezelR - 0.1, 0.1);
     const edge = roundPoly([[X, -Y], [X, Y], [-X, Y], [-X, -Y]], r, 8), date = p.set.date;

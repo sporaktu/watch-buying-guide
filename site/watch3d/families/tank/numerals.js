@@ -433,17 +433,20 @@ function put(x, d, dx = 0) {
 }
 
 /** CARTIER under 12. */
-export function drawName(x, set) {
+export function drawName(x, set) {      // set.heavy: how much thicker its strokes are, mm
   const [x0, x1, base, cap] = set.name;
   x.save(); x.translate(x0, base); x.scale((x1 - x0) / (NAME_RIGHT - NAME_LEFT), cap / NAME_CAP); x.translate(-NAME_LEFT, 0);
-  x.beginPath(); for (const g of NAME) put(x, g.d, g.dx); x.fill('evenodd'); x.restore();
+  x.beginPath(); for (const g of NAME) put(x, g.d, g.dx); x.fill('evenodd'); if (set.heavy) { x.lineJoin = 'round'; x.lineWidth = set.heavy * NAME_CAP / cap; x.stroke(); } x.restore();
 }
-/** SWISS MADE at the lower edge. */
+/** SWISS MADE at the lower edge; set.swiss has a sixth figure where the line hangs like a chain: the radius of its arc, whose middle lies above. */
 export function drawSwiss(x, set) {
-  const [x0, x1, base, cap, w] = set.swiss, kx = (x1 - x0 - w) / LINE_W, ky = (cap - w) / 100;
+  const [x0, x1, base, cap, w, r] = set.swiss, kx = (x1 - x0 - w) / LINE_W, ky = (cap - w) / 100, wide = { S: 105, W: 157, I: 0, M: 125, A: 132, D: 103, E: 90 };
   x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = w; x.beginPath();
-  x.save(); x.translate(x0 + w / 2, base + w / 2); x.scale(kx, ky);
-  for (const [ch, at] of LINE) { put(x, SWISS[ch], at); if (set.slab && SLAB[ch]) put(x, SLAB[ch], at); }
+  x.save(); x.translate(r ? (x0 + x1) / 2 : x0 + w / 2, base + w / 2); if (!r) x.scale(kx, ky);
+  for (const [ch, at] of LINE) {
+    if (r) { const a = (at + wide[ch] / 2 - LINE_W / 2) * kx / r; x.save(); x.translate(r * Math.sin(a), r * (1 - Math.cos(a))); x.rotate(a); x.scale(kx, ky); put(x, SWISS[ch], -wide[ch] / 2); x.restore(); continue; }
+    put(x, SWISS[ch], at); if (set.slab && SLAB[ch]) put(x, SLAB[ch], at);
+  }
   x.restore(); x.stroke();        // the pen is round again: only the path was stretched
 }
 // AUTOMATIC: the same pen, the letters round their own middle, hundredths of the height, base line at 0
