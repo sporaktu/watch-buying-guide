@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "853f26346f94fca8",
-  "sha": "8ea50f7208884e8f"
+  "sha": "fa0d2365667a9b82"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -335,6 +335,10 @@
   "yacht-master-42-226627": {
    "input": "2b7c2f0415ece30b",
    "sha": "59da0646ae361f73"
+  },
+  "gs-ushio": {
+   "input": "7cacf329344bbe17",
+   "sha": "a99e86302e10cf8a"
   },
   "hermes-h08": {
    "input": "f1ea22288d51d05a",
