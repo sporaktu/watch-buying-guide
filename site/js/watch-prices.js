@@ -8,8 +8,8 @@
 // for the scripts that are not modules (watch3d.js, dials.js) and the kit, which is handed them by the page.
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const SIGN = { USD: '$', GBP: '£', EUR: '€', CHF: 'CHF ' };
-const COIN = { GBP: 'pounds', EUR: 'euros', CHF: 'Swiss francs' };
+const SIGN = { USD: '$', GBP: '£', EUR: '€', CHF: 'CHF ', AUD: 'A$', CAD: 'CA$' };
+const COIN = { GBP: 'pounds', EUR: 'euros', CHF: 'Swiss francs', AUD: 'Australian dollars', CAD: 'Canadian dollars' };
 // Where a price was read: [in the details, in a label, in a label with very little room].
 const BY = {
   maker: ['checked', 'list price', 'list'],

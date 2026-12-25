@@ -15,7 +15,7 @@ import { readOptions } from './options.js';
 import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
 import { expect } from './kept.js';
-import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
+import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures, pickLook } from './quality.js';
 export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
 
 /** The parts of a watch that go round the wrist, among its group's children. */
@@ -280,6 +280,8 @@ export function freeGroup(group, shared, own) {
  *                the whole container. Asked at each change of size, and when the page calls the handle's reframe()
  *        onControls: called whenever a control's name, picture or state has changed, for a page that draws a line of its own
  *                from the handle's controls. The stage's own row is still made; the page may leave it unseen
+ *        look: 'sharp' or 'plain', whatever the address says (kit/sharp.js). onLook: called with nothing once the sharper look is
+ *                in, a few seconds after the watch on a first visit; `look` and `report.look` on the handle then name its parts.
  *        onNear: called with true when the reader has come closer than the view they chose by a fifth, and with false when back
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
@@ -502,6 +504,11 @@ export async function mount(container, options = {}) {
   brush.catch(() => {});
   const reducedMotion = !!options.reducedMotion;
   const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
+  // The sharper look (?look=sharp, or options.look): fetched only when it is asked for, and not for a picture in a page's frame.
+  let look = options.embedded ? null : pickLook(quality, options.look);
+  // Before any shader is made: it adds to their text. If it cannot be had, the watch shows plain.
+  const sharpKit = look ? await join('./sharp.js').catch((err) => { console.warn('watch3d: the sharper look could not be loaded; the watch is drawn plain.', err); return null; }) : null;
+  if (!sharpKit) look = null;
   const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
 
   // The lettering is drawn on canvases in Jost, which the page's stylesheet declares.
@@ -592,8 +599,10 @@ export async function mount(container, options = {}) {
     // The display case (kit/display.js): small hard lamps in a dark room, so facets flash. It is the light by day, unless
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
     const classic = options.light === 'classic';
-    const room = roomFor(renderer, quality);
-    const display = makeDisplay({ renderer, scene, room });
+    const room = look ? Math.max(look.room, roomFor(renderer, quality)) : roomFor(renderer, quality);
+    const display = makeDisplay({ renderer, scene, room, graded: !!look });
+    const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key, ready: () => { if (!raf && ready) redraw(); if (ready && typeof options.onLook === 'function') options.onLook(); } }) : null;
+    if (sharp) undo.push(() => sharp.dispose());
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
     undo.push(() => { night.adopt(null); display.dispose(); scene.environment = dayMap; });
@@ -696,6 +705,7 @@ export async function mount(container, options = {}) {
       const on = !worn && !classic && !(night.on && night.level === 1);
       if (on === display.on && !anew) return;
       night.adopt(null);   // night's notes of the materials are taken again below, in the new light
+      if (sharp) sharp.bare();
       if (wrist) wrist.bare();
       night.mood = worn ? wrist.mood : null;
       display.set(on);
@@ -717,6 +727,7 @@ export async function mount(container, options = {}) {
     function dress(group) {
       display.wear(group, studio);
       if (worn) wrist.wear(group, studio);
+      if (sharp) sharp.wear(group);
       night.adopt(group);
       group.traverse((o) => {
         for (const m of [].concat(o.material || [])) {
@@ -1495,10 +1506,13 @@ export async function mount(container, options = {}) {
     // The frame: the scene, then the case's glare and (at night) the lume's halo over it. The counts the report gives are
     // the scene's alone.
     const drawn = { triangles: 0, calls: 0 };
+    let stepped = 0;   // seconds since the frame before
     function draw() {
       if (worn) { wrist.evening(night.level); wrist.backdrop(); }
+      if (sharp && sharp.before(night.level, !raf)) { renderer.render(scene, camera); sharp.again(); }
       renderer.render(scene, camera);
       drawn.triangles = renderer.info.render.triangles; drawn.calls = renderer.info.render.calls;
+      if (sharp) sharp.after(controls.target, stepped, !raf, worn);
       if (display.on) display.glare();   // also while it fades to night: what is no longer hot has none
       if (night.level > 0) { if (worn) wrist.mute(true); night.halo(); if (worn) wrist.mute(false); }
     }
@@ -1810,7 +1824,7 @@ export async function mount(container, options = {}) {
     }
     let near = false;   // told by onNear
     function step(now) {
-      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+      const took = Math.max(0, (now - last) / 1000), dt = Math.min(0.1, took); last = now;
       if (flight) {
         flight.t = Math.min(1, flight.t + dt / 1.1);
         const k = ease(flight.t);
@@ -1834,7 +1848,8 @@ export async function mount(container, options = {}) {
       if (close !== near && !flight) { near = close; if (typeof options.onNear === 'function') options.onNear(near); }
       if (current) current.tick(clock(), dt, camera);
       if (night.step(dt)) relight();   // out of the case once it is dark
-      if (!frozen) { display.pace(dt); if (!reducedMotion) display.drift(dt); }
+      stepped = dt;
+      if (!frozen) { if (!sharp || !sharp.pace(took)) display.pace(dt); if (!reducedMotion) display.drift(dt); }
       draw();
     }
     // The loop runs only with a watch to show; show() stops it, and the caller starts it again when it wants it.
@@ -1873,7 +1888,7 @@ export async function mount(container, options = {}) {
       if (held) { held = null; controls.enabled = true; }
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
-      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
+      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); if (sharp) sharp.bare(); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
       views = worn ? wrist.views : VIEWS;
       keepOut.makeEmpty(); measured = false;
       restoreSettings();
@@ -2159,7 +2174,7 @@ export async function mount(container, options = {}) {
       const on = to !== false, was = worn;
       if (on !== was) {
         if (full.saved) full.saved.watch = null;   // leaving full screen then has no camera to go back to
-        flight = null; night.adopt(null); display.bare();
+        flight = null; night.adopt(null); if (sharp) sharp.bare(); display.bare();
         worn = on;
         if (on) wrist.open(current && current.group, stop || 'wearer'); else wrist.close();
         controls.maxDistance = on ? wrist.far : FARTHEST; controls.minDistance = NEAREST;   // guard() sets the wrist's own
@@ -2212,7 +2227,7 @@ export async function mount(container, options = {}) {
       canvas,
       get views() { return Object.keys(views); },
       get about() { return current ? current.about : null; },
-      get report() { return current ? current.report : null; },
+      get report() { return current && current.report && sharp ? { ...current.report, look: sharp.parts } : current ? current.report : null; },   // the look comes in after the watch, and may go again
       setView,
       setCamera,
       start,
@@ -2234,6 +2249,8 @@ export async function mount(container, options = {}) {
       setWristLook,
       get light() { return classic ? 'classic' : 'case'; },
       get glare() { return display.glareOn; },
+      /** The parts of the sharper look that are drawn now; null when it was not asked for. */
+      get look() { return sharp ? sharp.parts : null; },
       quality: quality.id,
       get strap() { return current && current.strap ? current.strap() : null; },
       setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),

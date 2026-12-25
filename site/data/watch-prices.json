@@ -70,6 +70,32 @@
    {"for": "the aventurine dial", "match": {"dial": "aventurine-diamonds"}, "grey": {"low": 12930, "high": 12930, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
   ]
  },
+ "hermes-h08": {
+  "versions": {
+   "W049427WW00": {"amount": 8150, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W049628WW00": {"amount": 7500, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W049627WW00": {"amount": 11700, "currency": "AUD", "by": "maker", "source": "Hermès Australia", "url": "https://www.hermes.com/au/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24", "note": "Not on Hermès’s US list that day. Includes 10% Australian tax."},
+   "W408200WW00": {"amount": 8150, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W408225WW00": {"amount": 11700, "currency": "AUD", "by": "maker", "source": "Hermès Australia", "url": "https://www.hermes.com/au/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24", "note": "Not on Hermès’s US list that day. Includes 10% Australian tax."},
+   "W408230WW00": {"amount": 8600, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W408231WW00": {"amount": 13400, "currency": "AUD", "by": "maker", "source": "Hermès Australia", "url": "https://www.hermes.com/au/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24", "note": "Not on Hermès’s US list that day. Includes 10% Australian tax."},
+   "W049430WW00": {"amount": 7500, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W049432WW00": {"amount": 7500, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W056950WW00": {"amount": 8600, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W056988WW00": {"amount": 13400, "currency": "AUD", "by": "maker", "source": "Hermès Australia", "url": "https://www.hermes.com/au/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24", "note": "Not on Hermès’s US list that day. Includes 10% Australian tax."},
+   "W057303WW00": {"amount": 9900, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W060124WW00": {"amount": 19100, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W402990WW00": {"amount": 8600, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W402991WW00": {"amount": 8600, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W402992WW00": {"amount": 8600, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W402993WW00": {"amount": 8600, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W408396WW00": {"amount": 8600, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
+   "W408520WW00": {"amount": 13200, "currency": "CAD", "by": "maker", "source": "Hermès Canada", "url": "https://www.hermes.com/ca/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24", "note": "Not on Hermès’s US list that day. Before tax. Gear Patrol gave $8,600 in October 2026."}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "Chrono24, WatchCharts and Jomashop refused, and no other dealer’s current H08 listing could be read."}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24, WatchCharts and Hodinkee refused, and no other current H08 listing could be read."}}
+  ]
+ },
  "timex-q-marbella-gold": {
   "amount": 229, "by": "maker", "source": "Timex", "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000", "date": "2026-12-22",
   "market": [

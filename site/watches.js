@@ -169,6 +169,7 @@ window.WBMWatches = [
   { face: 'Frosted silver, gold claws, a star and a round date', id: 'constellation-29', name: 'Omega Constellation 29', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, rose gold batons and a star', id: 'constellation-25', name: 'Omega Constellation 25', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver guilloché center, loose diamonds', id: 'happy-sport-33', name: 'Chopard Happy Sport 33', builtBy: 'Claude Opus 5.6' },
+  { face: 'Black cushion dial, numerals facing out', id: 'hermes-h08', name: 'Hermès H08', builtBy: 'Claude Opus 5.6' },
   { face: 'Silvered rectangle, Roman numerals, blue sword hands', id: 'cartier-tank-25-5', name: 'Cartier Tank 25.5 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silvered rectangle, Roman numerals, small', id: 'cartier-tank-22', name: 'Cartier Tank 22 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Tiny gold rectangle, Roman numerals', id: 'cartier-tank-16-5', name: 'Cartier Tank 16.5 mm', builtBy: 'Claude Opus 5.6' },
