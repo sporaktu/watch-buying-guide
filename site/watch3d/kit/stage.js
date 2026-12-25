@@ -245,6 +245,11 @@ export function freeGroup(group, shared, own) {
  *                watch's options are then those of all its sizes, with the size as the first choice (kit/family.js)
  *        onSizing: called with true when another size starts to be built in place of the one showing, and with false when
  *                that has ended, whatever came of it. onModel follows, as for any other choice
+ *        onStep: called as a watch is brought in and built: 'files' with how many are here and how many are known of, 'parts' once
+ *                its parts are built, and 'ready' once the first picture of it can be drawn
+ *        onWait: called with 'wrist', 'hand', 'look', 'strap' or 'model' when a change of that kind begins that can hold the picture
+ *                up, and with null once none is left. It may return a promise, which is waited for first: the page needs a frame to
+ *                say so in, as the work can hold up the whole page. painted(), such a promise for a watch about to be built
  *        onWant: called with { id, strap } or { id, ref } as soon as another strap or model is asked for, whoever asked, and
  *                with null once it is on the watch or came to nothing: what is said about the watch can follow the choice
  *                at once, before the new parts are built
@@ -264,7 +269,7 @@ export function freeGroup(group, shared, own) {
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
  *        wrist: true, or the wrist's size in mm (130 to 230; 125 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
- *                stop to open at, 'wearer', 'far', 'above', 'side', 'hand' or 'handback'
+ *                stop to open at, 'wearer', 'far', 'above', 'side', 'cuff', 'hand' or 'handback'
  *        onWrist: called with { on, mm, stop, arm, skin, ring } when the reader goes in or out of that view, or changes any of them
  *        wristLook: { arm, skin, ring }, which arm (m or f), its skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left
  *                out, what this device last had
@@ -1121,7 +1126,7 @@ export async function mount(container, options = {}) {
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to just the watch' } },
-      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, shirt, wrist size, skin tone and wedding band', name: 'Wrist settings: arm, shirt, size, skin tone and wedding band', act: () => openArm(!armOpen) },
+      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, sleeve, cuff, skin tone, hair and wedding band', name: 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', act: () => openArm(!armOpen) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
       { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view' },
@@ -1903,6 +1908,15 @@ export async function mount(container, options = {}) {
     // show() calls run one after another, and only the last one asked for puts its watch in the scene: an earlier call
     // that finds a later one waiting resolves without showing anything.
     let latest = 0, queue = Promise.resolve();
+    const onStep = (...what) => { if (typeof options.onStep === 'function') options.onStep(...what); };
+    // The changes that can hold the picture up, while they are on their way (options.onWait). done: ends it.
+    const holding = new Set();
+    function waitFor(what) {
+      if (!ready || typeof options.onWait !== 'function') return { begun: null, done() {} };
+      const mine = {};
+      holding.add(mine);
+      return { begun: options.onWait(what), done() { if (holding.delete(mine) && !holding.size) options.onWait(null); } };
+    }
     // keep: another size takes this one's place, and is seen from where this one was (see setSize).
     async function load(id, ticket, strap, model, keep) {
       if (disposed) throw new Error('The 3D watch has been disposed');
@@ -1910,7 +1924,7 @@ export async function mount(container, options = {}) {
       expect(id);
       stop();
       unload();
-      const mod = await bring(`../watches/${id}/index.js`);
+      const [mod] = await Promise.all([bring(`../watches/${id}/index.js`, (n, of) => onStep('files', n, of)), ready && options.painted ? options.painted() : null]);
       if (disposed || ticket !== latest) return;
       if (!mod.about || mod.about.id !== id || typeof mod.build !== 'function') throw new Error(`watches/${id}/index.js does not export about and build`);
       const a = mod.about;
@@ -1974,6 +1988,7 @@ export async function mount(container, options = {}) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
+      onStep('parts');
       shrinkData(built.group, quality, shared, texturesOf);
       scene.add(built.group);
       if (worn) wrist.fit(built.group);
@@ -2008,6 +2023,7 @@ export async function mount(container, options = {}) {
         const mine = current;
         await compiled();
         if (disposed || current !== mine) return;   // freed meanwhile
+        onStep('ready');
         renderOnce();
       } catch (err) {
         unload();
@@ -2054,9 +2070,9 @@ export async function mount(container, options = {}) {
       const was = current;
       if (!was || !was.setStrap || !was.straps.some(t => t.id === id)) return false;
       if (was.strap() === id) { syncStraps(); return true; }
-      const mine = want({ id: was.about.id, strap: id });
+      const mine = want({ id: was.about.id, strap: id }), wait = waitFor('strap');
       let done;
-      try { done = await was.setStrap(id); } finally { if (wanted === mine) want(null); }
+      try { await wait.begun; done = was === current && !disposed && await was.setStrap(id); } finally { wait.done(); if (wanted === mine) want(null); }
       if (!done || was !== current || disposed) return false;
       refit(was);
       return true;
@@ -2085,13 +2101,13 @@ export async function mount(container, options = {}) {
       const ticket = ++modelTicket;
       if (!was.changing && was.model() === to.ref) { syncOptions(); return true; }
       const late = () => ticket !== modelTicket || was !== current || disposed;
-      const mine = want({ id: was.about.id, ref: to.ref });
+      const mine = want({ id: was.about.id, ref: to.ref }), wait = waitFor('model');
       let done;
       was.changing++;
-      try { done = await was.setModel(to); } catch (err) {
+      try { await wait.begun; done = !late() && await was.setModel(to); } catch (err) {
         if (!late()) throw err;
         console.warn(`The 3D watch could not be made a ${ref}, which was no longer wanted.`, err);
-      } finally { was.changing--; if (wanted === mine) want(null); }
+      } finally { wait.done(); was.changing--; if (wanted === mine) want(null); }
       if (!done || late()) return false;
       refit(was);
       return true;
@@ -2118,7 +2134,12 @@ export async function mount(container, options = {}) {
     // On the wrist (kit/wrist.js), or off it again. to: true, false, or the wrist's size in mm. Resolves true once it is so.
     // silent: another view is about to be put, so no camera of its own.
     async function setWrist(to, stop, instant, silent) {
-      const mine = ++wristAsked;
+      const mine = ++wristAsked, wait = to !== false && (!worn || (Object.prototype.hasOwnProperty.call(wrist.views, stop) && (wrist.wants(stop) || wrist.cuts(stop)))) ? waitFor(/^hand/.test(stop) ? 'hand' : 'wrist') : null;
+      try { return await onWrist(mine, wait, to, stop, instant, silent); } finally { if (wait) wait.done(); }
+    }
+    async function onWrist(mine, wait, to, stop, instant, silent) {
+      if (wait && wait.begun) await wait.begun;
+      if (disposed) return false;
       if (to !== false && !wrist) {
         const kit = await join('./wrist.js');
         if (disposed) return false;
@@ -2151,22 +2172,33 @@ export async function mount(container, options = {}) {
       syncKeys(); syncArm();
       if (ready && current && !raf) redraw();
       if (ready) toldWrist();
+      if (on) onceMore();
       return true;
     }
-    /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, ring, shirt, sleeve }, any of them. Kept until the wrist is asked for. */
-    function setWristLook(look) {
+    /** Some graphics drivers leave out what is drawn the very first time by a shader just made, and a new cloth is that: so the picture,
+     *  which is drawn only when something moves, is drawn again a moment after a sleeve is put on. Not for the usual one, whose shader comes with the arm. */
+    let twice = [];
+    function onceMore() { twice.forEach(clearTimeout); twice = []; if (wrist.look.shirt === 'none' || wrist.look.shirt === 'short' && wrist.look.cloth === 'gray') return; twice = [120, 600].map((ms) => setTimeout(() => { if (!disposed && worn && ready && !raf) redraw(); }, ms)); }
+    /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, hair, ring, shirt, cloth, cuff }, any of them. Kept until the wrist is asked for. */
+    function setWristLook(look, passing = false) {
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
-      const was = wrist.look.arm, aim = wrist.views.far.target;
-      if (!wrist.setLook(look)) return;
+      const wait = worn && !passing ? waitFor('look') : null;   // a slider on its way waits for nothing
+      if (wait && wait.begun) wait.begun.then(() => { if (!disposed) putLook(look, passing, wait); }); else putLook(look, passing, wait);
+    }
+    function putLook(look, passing, wait) {
+      const was = wrist.look.arm, aim = wrist.views.far.target, end = () => { if (wait) wait.done(); };
+      let changed = false;
+      try { changed = wrist.setLook(look); } finally { if (!changed) end(); }
+      if (!changed) return;
       const coming = wrist.ready(), put = () => {
         if (disposed) return;
         wrist.fetched();
         if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
         if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();
-        toldWrist();
+        if (!passing) { toldWrist(); onceMore(); }      // passing: a slider on its way
       };
-      if (coming) coming.then(put); else put();
+      if (coming) coming.then(put).finally(end); else try { put(); } finally { end(); }
     }
     function toldWrist() { if (typeof options.onWrist === 'function') options.onWrist({ on: worn, mm: wrist ? wrist.mm : 0, stop: worn ? home.name : '', ...(wrist && wrist.look) }); }
 

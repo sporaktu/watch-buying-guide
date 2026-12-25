@@ -1,6 +1,6 @@
 {
  "map": {
-  "input": "719ba3c09ef27111",
+  "input": "de8036bea22242c1",
   "sha": "56fb9a625024f757"
  },
  "watches": {
@@ -635,8 +635,8 @@
    "sha": "e7613a1cd805c6bc"
   },
   "pulsar": {
-   "input": "4dc75344cbf7a2ab",
-   "sha": "03c6a8c30df1d637"
+   "input": "d956b6ea8da47731",
+   "sha": "78ca849aa6ea9c90"
   },
   "knot": {
    "input": "6cea75ef7b84a85c",
@@ -671,8 +671,8 @@
    "sha": "049a4d8d2cf255fd"
   },
   "undone": {
-   "input": "86aac02279ce2b6c",
-   "sha": "6e6781e0cdfc656e"
+   "input": "bffe09b0573567c7",
+   "sha": "2da72813084f341f"
   },
   "vario": {
    "input": "f7aa307a6d02acea",
@@ -887,8 +887,8 @@
    "sha": "277092b3eca38fa4"
   },
   "nth": {
-   "input": "d948c25e6f4deba7",
-   "sha": "aaee4b751d873ff6"
+   "input": "e49db82b9aaae7e3",
+   "sha": "7576b3bef14b4184"
   },
   "astor-banks": {
    "input": "99e41837aed1c81d",
@@ -947,8 +947,8 @@
    "sha": "198b40e0a5ff4eb7"
   },
   "dennison": {
-   "input": "37d2891cee663c73",
-   "sha": "03c4543d099509ad"
+   "input": "72e2f5606f8f183e",
+   "sha": "c8955a46cdb0f14b"
   },
   "herbelin": {
    "input": "4b6bad848b373944",
@@ -1011,8 +1011,8 @@
    "sha": "7a50c346b3a2d013"
   },
   "nivrel": {
-   "input": "f4ef3fde3912f9aa",
-   "sha": "db8bab9abe83407c"
+   "input": "297f892be9de4542",
+   "sha": "da986120f0a88233"
   },
   "bruno-sohnle": {
    "input": "07e5d7372c721ce2",
@@ -1139,8 +1139,8 @@
    "sha": "1b55145f1f7e9f58"
   },
   "ocean-crawler": {
-   "input": "01b94fd87e1aa0f0",
-   "sha": "78ec91f68fb36478"
+   "input": "0086aee1621635c7",
+   "sha": "a0e8e2292f1c8f46"
   },
   "feynman": {
    "input": "8af73c4a63a3e406",
@@ -1347,8 +1347,8 @@
    "sha": "32d47f832d091893"
   },
   "dodane": {
-   "input": "d08d216f826c6d38",
-   "sha": "dc41ac14f79551bc"
+   "input": "4b83e6b7b7c0efab",
+   "sha": "c7930dbb2eb8c6ca"
   },
   "airain": {
    "input": "6a47234b9c123be7",
@@ -1975,8 +1975,8 @@
    "sha": "efd3e446e4c51a15"
   },
   "atelier-de-chronometrie": {
-   "input": "579332aab52aca27",
-   "sha": "8e23f15afeae9ed2"
+   "input": "0ca8213a3c1b5d50",
+   "sha": "da9fcb5e7c52f94a"
   },
   "dornbluth-and-sohn": {
    "input": "8ac31edd1ef3c417",
@@ -3437,6 +3437,14 @@
   "lorige": {
    "input": "6e7ff18e19c2eb69",
    "sha": "579b3532b158e776"
+  },
+  "av86": {
+   "input": "8f3c6b7d4a99164f",
+   "sha": "0c68f2fa12869458"
+  },
+  "rexhep-rexhepi": {
+   "input": "4984159c21b6b497",
+   "sha": "b0b9d98821a3239e"
   }
  },
  "benchmarks": {
@@ -3461,8 +3469,8 @@
    "sha": "fe07688c55b2b359"
   },
   "brands": {
-   "input": "fc88b0aebc7dbc07",
-   "sha": "afc32e17dbf8d766"
+   "input": "9280826be4f9850d",
+   "sha": "811ee8b38d31aa05"
   },
   "hq": {
    "input": "f017b06af68ce8e4",

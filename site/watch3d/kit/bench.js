@@ -59,7 +59,8 @@ function aim(p, q) {
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {{ classic?: boolean, glare?: boolean, night?: boolean, time?: string, date?: string, reducedMotion?: boolean,
- *           families?: object[], onSizing(seat): void, onError(seat, err): void, onLost(): void, onFrame?(): void }} options
+ *           families?: object[], onSizing(seat): void, onBuild?(seat): Promise | void, onStep?(seat, step, done?, of?): void, onError(seat, err): void, onLost(): void, onFrame?(): void }} options
+ *        onBuild: a seat's turn to be built has come; what it returns is waited for. onStep: how far it has got, as the stage's
  *        families: as the stage's; onSizing: another size is being built in the seat, whose id and ref are already the new ones
  */
 export async function makeBench(canvas, options) {
@@ -154,8 +155,11 @@ export async function makeBench(canvas, options) {
     const ticket = seat.ticket || 0, over = () => seat.gone || disposed || (seat.ticket || 0) !== ticket;
     const job = queue.then(async () => {
       if (over()) return false;
+      const step = (...what) => { if (options.onStep && !over()) options.onStep(seat, ...what); };
+      if (options.onBuild) await options.onBuild(seat);
+      if (over()) return false;
       const open = async () => {
-        const mod = await join(`../watches/${seat.id}/index.js`), a = mod.about;
+        const mod = await join(`../watches/${seat.id}/index.js`, (n, of) => step('files', n, of)), a = mod.about;
         if (!a || a.id !== seat.id || typeof mod.build !== 'function') throw new Error(`watches/${seat.id}/index.js does not export about and build`);
         return { mod, a, own: optionsOf(a), ...(await soldAs(a, options.families)) };
       };
@@ -180,6 +184,7 @@ export async function makeBench(canvas, options) {
         drop();
       };
       if (over()) { seat.free(); return false; }
+      step('parts');
       Object.assign(seat, { about: a, sold, straps, built, group: built.group });
       root.add(built.group);
       refit(seat);

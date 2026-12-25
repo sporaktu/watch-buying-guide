@@ -322,7 +322,7 @@ export function makeArm(form) {
   };
   /** The skin in the direction `deg` round the arm at x, as [y, z, distance from the axis]. */
   function skinOut(x, deg) {
-    const s = sin(deg * D), c = cos(deg * D); let a = 6, b = 70;
+    const s = sin(deg * D), c = cos(deg * D); let a = 6, b = 70; if (skinAt(x, 70 * s, 70 * c) < 0) { a = 70; b = 130; }      // a biceps reaches further out
     for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (skinAt(x, m * s, m * c) < 0) a = m; else b = m; }
     return [b * s, b * c, b];
   }
@@ -426,5 +426,22 @@ export function makeArm(form) {
     }
     return out;
   }
-  return { size: form.palm.size, RING, STUMP, UPPER, LAST, digits, skinAt, skinOut, bend, armMesh, bareFinger, rebend, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs };
+  /** What a hairier arm has besides: they lie as those do, but in locks that go one way, and grow sparse towards the wrist and the elbow.
+   *  Returns (n) => the first n of them or more, which finds only those not found before. */
+  function moreHairs(rand) {
+    const out = [], long = form.hairs[1], turn = (x, d) => 0.30 * sin(x / 31 + d / 24) + 0.22 * sin(x / 13 - d / 15 + 2) + 0.12 * sin(x / 6 + d / 9);
+    return (n) => {
+      while (out.length < n) {
+        const x = -23 - rand() * 285, deg = (rand() + rand() - 1) * 128 + 12; if (rand() > min(1, (-x - 14) / 42) * min(1, (312 + x) / 70)) continue;
+        // to the skin by steps as long as it is off, which it nearly says: there are thousands to find while a slider moves
+        const s = sin(deg * D), c = cos(deg * D), e = 0.4; let r = 34, off = skinAt(x, r * s, r * c), rise = 1;
+        for (let i = 0; i < 9 && Math.abs(off) > 0.01; i++) { const was = off, by = max(-9, min(9, -off / rise)); r += by; off = skinAt(x, r * s, r * c); rise = max(0.4, min(2.5, (off - was) / by)); }
+        const y = r * s, z = r * c, f = [skinAt(x + e, y, z) - off, skinAt(x, y + e, z) - off, skinAt(x, y, z + e) - off], l = hypot(...f) || 1, up = f.map((q) => q / l);
+        const a = 0.5 + 0.34 * (rand() + rand() - 1) + deg * 0.002 + turn(x, deg), side = [0, up[2], -up[1]], way = [cos(a), side[1] * sin(a), side[2] * sin(a)], root = [x, y, z]; bend([x, y, z], way); bend(root, up);
+        out.push({ root, way, lift: up, long: (3.5 + rand() * 6) * long * min(1, 0.45 + (-x - 14) / 90), bend: 0.2 + 0.45 * rand() });
+      }
+      return out;
+    };
+  }
+  return { size: form.palm.size, RING, STUMP, UPPER, LAST, digits, skinAt, skinOut, bend, armMesh, bareFinger, rebend, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs, moreHairs };
 }

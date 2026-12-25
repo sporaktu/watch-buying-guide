@@ -60,18 +60,25 @@ function importsOf(url) {
   }
   return known.get(url);
 }
-async function all(url, seen) {
+async function all(url, seen, arrived) {
   if (seen.has(url)) return;
   seen.add(url);
-  await Promise.all((await importsOf(url)).map(u => all(u, seen)));
+  const more = (await importsOf(url)).map(u => all(u, seen, arrived));   // known of before this one is counted
+  arrived();
+  await Promise.all(more);
 }
 
+/** That bring() takes a function to count with: an older deploy's copy would take it for a path. */
+export const counts = true;
 /** The module at a path from kit/, like './stage.js', once it and the paths after it are all here. An error with stale: true
- *  is a bad answer, which only another spelling can mend: see fresh(). */
+ *  is a bad answer, which only another spelling can mend: see fresh(). A function after the paths is called as each file arrives,
+ *  with how many are here and how many are known of so far, which grows as they are read. */
 export async function bring(...paths) {
+  const counted = typeof paths[paths.length - 1] === 'function' ? paths.pop() : null;
   const urls = paths.map(p => { const u = new URL(p, here); u.search = mine ? `?v=${encodeURIComponent(mine)}` : ''; return u.href; });
   const seen = new Set();
-  await Promise.all(urls.map(u => all(u, seen)));
+  let count = 0;
+  await Promise.all(urls.map(u => all(u, seen, () => { count++; if (counted) counted(count, seen.size); })));
   // A browser that keeps nothing between the two asks the server a second time here, and can get a bad answer then.
   return import(urls[0]).catch(err => {
     if (!(err instanceof SyntaxError) && /import|fetch|load failed/i.test(err.message)) err.stale = true;
@@ -89,12 +96,13 @@ export const join = (...paths) => bring(...paths).catch(err => {
 });
 
 /** As bring(), and after a bad answer again under another spelling, a few times. version: the deploy to take the files from, if
- *  not this one's. Each spelling's kit is a kit of its own, so this is for what starts something new, not for adding to it. */
-export async function fresh(paths, version = mine) {
+ *  not this one's. Each spelling's kit is a kit of its own, so this is for what starts something new, not for adding to it.
+ *  counted: called as bring()'s function is, by a copy of this file that knows of it. */
+export async function fresh(paths, version = mine, counted = null) {
   for (let n = version === mine ? 0 : 1; ; n++) {
     try {
-      const kit = n ? await import(`${SITE}${'/'.repeat(n)}watch3d/kit/load.js${version ? `?v=${encodeURIComponent(version)}` : ''}`) : { bring };
-      return await kit.bring(...paths);
+      const kit = n ? await import(`${SITE}${'/'.repeat(n)}watch3d/kit/load.js${version ? `?v=${encodeURIComponent(version)}` : ''}`) : { bring, counts };
+      return await kit.bring(...paths, ...(counted && kit.counts ? [counted] : []));
     } catch (err) {
       if (n && !err.code3d && !(err instanceof SyntaxError)) err.stale = true;   // that spelling's load.js did not arrive
       if (!err.stale) throw err;

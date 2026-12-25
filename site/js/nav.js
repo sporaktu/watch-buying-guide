@@ -20,7 +20,7 @@ export function start(){
   // by the buttons that carry data-nav.
   const wideOnes = matchMedia('(min-width:1200px)'), room = PAGE === 'home' ? matchMedia('(scripting:enabled)') : null;
   const wide = {get matches(){ return wideOnes.matches && !(room && room.matches); }, addEventListener(type, f){ wideOnes.addEventListener(type, f); if (room) room.addEventListener(type, f); }};
-  // The page the navigation marks: a brand's own page is under Every brand.
+  // The page the navigation marks: a brand's own page is under Brands.
   const HERE = PAGE === 'brand' ? 'brands' : PAGE, FILTERS = !!$('index'), LIST = FILTERS && PAGE !== 'map';
 
   const rail = el('nav', 'rail'); rail.id = 'rail';
@@ -114,7 +114,7 @@ export function start(){
     if (LIST && B && drawn('index')) {
       out.push(item(list, 'Search and filters', () => document.querySelector('#index .controls'), 'sub'));
       if ($('map') && !$('map').hidden) out.push(item(list, 'Brand map', () => $('map'), 'sub'));
-      // Every brand the filters keep, in the list's order, with the price tiers' names when the list shows them.
+      // All the brands the filters keep, in the list's order, with the price tiers' names when the list shows them.
       let at = null;
       for (const x of B.order) {
         const show = () => draw('index').then(() => B.page(x));
