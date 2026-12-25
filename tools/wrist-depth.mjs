@@ -12,13 +12,9 @@
 // them, every 0.4 mm (a flat face lies deeper in a round wrist than its corners do), copies (InstancedMesh) included.
 // It exits 1, and says why, when for any wrist
 //   - a part lies deeper than 0.29 mm (the kit's own fit stops at 0.25, and at 0.28 for links drawn as copies);
-<<<<<<< HEAD
-//   - there is no bracelet or strap, or no clasp or buckle (a sprung coil has none), or together with the head they do not go all the way round;
-=======
 //   - a link has come open: two meshes of the band that met edge to edge as the watch was built lie more than 0.1 mm apart
 //     (tools/watch3d-seams.mjs), or the check does not notice one of them pulled 1 mm away;
-//   - there is no bracelet or strap, or no clasp or buckle, or together with the head they do not go all the way round;
->>>>>>> origin/main
+//   - there is no bracelet or strap, or no clasp or buckle (a sprung coil has none), or together with the head they do not go all the way round;
 //   - the measuring does not notice the bracelet, then the clasp, pushed into the wrist just past the limit;
 //   - the page reported an error.
 // Exit 2 is wrong usage. The parts are the groups named in site/watch3d/watches/<watch>/index.js.

@@ -596,14 +596,13 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function hold(group, same) {
     unfit(); worn = group;
     let t = same && measured && measured.group === group && measured.mm === mm ? measured.t : null;      // only turned over
-<<<<<<< HEAD
     const coils = coilsOf(group);
-    if (!t) { t = coils.length ? sprung(group) : taken(group, false); if (t.did.how === 'strap') t = taken(group, true); measured = { group, mm, t }; }
+    if (!t) {
+      if (coils.length) t = sprung(group);
+      else { t = taken(group, false); if (t.did.how === 'strap') t = taken(group, true); if (t.did.how !== 'links') embody(t.parts, t.kept, t.W.has, 0, () => 0); }
+      measured = { group, mm, t };
+    }
     const back = !!STOPS[stop].over, drawn = back ? relay(coils, (band) => freePath(band, { open: ASIDE })) : [], r = lain = layIn({ kit: { corners, faces }, made, list: made.list, mesh, t, k: mm / GIRTH, back, lies: STOPS[stop].lies, bare: !BANDS[look.ring].swatch }), g = arm.geometry.attributes;
-=======
-    if (!t) { t = taken(group, false); if (t.did.how === 'strap') t = taken(group, true); if (t.did.how !== 'links') embody(t.parts, t.kept, t.W.has, 0, () => 0); measured = { group, mm, t }; }
-    const back = !!STOPS[stop].over, r = lain = layIn({ kit: { corners, faces }, made, list: made.list, mesh, t, k: mm / GIRTH, back, lies: STOPS[stop].lies, bare: !BANDS[look.ring].swatch }), g = arm.geometry.attributes;
->>>>>>> origin/main
     for (const n of ['position', 'normal', 'finger']) { g[n].array.set(r[n]); g[n].needsUpdate = true; } arm.geometry.boundingSphere = null;
     fitted = [...drawn, ...r.fitted]; r.bare = !BANDS[look.ring].swatch; r.matrix.decompose(arm.position, arm.quaternion, v); arm.scale.setScalar(mm / GIRTH); arm.updateMatrixWorld(true); follow();
     if (!press) { press = new THREE.DataTexture(new Uint8Array(SHEET.side ** 2), SHEET.side, SHEET.side, THREE.RedFormat); press.minFilter = press.magFilter = THREE.LinearFilter; press.unpackAlignment = 1; arm.material.userData.press.value = press; }
