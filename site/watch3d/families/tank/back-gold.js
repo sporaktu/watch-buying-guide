@@ -71,7 +71,10 @@ function full(D) {
   /** Half of the outline, from the recess at 12 round the flank to the recess at 6, drawn in by b; [x, y, nx, ny]. */
   const half = (b, R = D.cornerR) => {
     const top = Math.max(0, ix - X + R), from = Math.asin(Math.sqrt(1 - (top / (R - b)) ** 2)), out = top ? [] : [[ix, Y - b, 0, 1]];     // a round corner may reach the recess
-    for (const q of [1, -1]) for (let i = 0; i <= 20; i++) { const w = q > 0 ? from * (1 - i / 20) : -from * i / 20; out.push([X - R + (R - b) * Math.cos(w), q * (Y - R) + (R - b) * Math.sin(w), Math.cos(w), Math.sin(w)]); }
+    for (const q of [1, -1]) {
+      for (let i = 0; i <= 20; i++) { const w = q > 0 ? from * (1 - i / 20) : -from * i / 20; out.push([X - R + (R - b) * Math.cos(w), q * (Y - R) + (R - b) * Math.sin(w), Math.cos(w), Math.sin(w)]); }
+      if (q > 0) out.push([X - b, 0, 1, 0]);      // a corner halfway down the flank: kit/wrist.js takes a mesh with none within 12 mm of the middle for a part of the band
+    }
     if (!top) out.push([ix, b - Y, 0, -1]); return out;
   };
   const rows = [[0.05, 0, 0.7, -0.7], [0, 0.05, 1, 0], [0, EDGE - 0.03, 1, 0], [0.03, EDGE + 0.01, null], [B - 0.03, TOP - 0.02, null], [B, TOP, 0.35, 0.94]], l = Math.hypot(TOP - EDGE, B), cham = [(TOP - EDGE) / l, B / l];
