@@ -29,13 +29,13 @@ export const about = {
   label: '3D model of a small watch with a drop-shaped head like a snake\'s, on a polished coiled bracelet that winds round the wrist once or twice. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Bulgari Serpenti Tubogas, ref. 101817.',
-  views: {
-    hero: { dir: [0.38, 0.41, 0.83], dist: 190, target: [-8, -1, -14] },
-    front: { dir: [0, 0, 1], dist: 170, target: [-7, -4, 0] },
+  views: {      // each keeps the double spiral whole in the frame, the widest thing any version has
+    hero: { dir: [0.38, 0.41, 0.83], dist: 190, target: [-10.4, -1, -12.9] },
+    front: { dir: [0, 0, 1], dist: 170, target: [-7.2, -4, 0] },
     side: { dir: [1, 0.06, 0.03], dist: 185, target: [-5, -3.8, -15] },
-    back: { dir: [0.55, 0.1, -0.79], dist: 190, target: [-9, -3.5, -15] },
-    clasp: { dir: [-0.75, -0.2, -0.62], dist: 180, target: [-10, -3, -15] },
-    bracelet: { dir: [0.5, -0.9, 0.33], dist: 185, target: [-8, -4, -15] },
+    back: { dir: [0.55, 0.1, -0.79], dist: 190, target: [-14.4, -3.5, -18.8] },
+    clasp: { dir: [-0.75, -0.2, -0.62], dist: 180, target: [-12.8, -3, -11.6] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 185, target: [-12.8, -7.1, -16] },
   },
   options: { axes, models },
 };
