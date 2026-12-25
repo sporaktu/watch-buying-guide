@@ -136,7 +136,7 @@ export async function build({ M, renderer, frozen = false, model }) {
     report.warnings = [...base, ...worn.failed, ...parts.flatMap(([, p]) => p.own.warnings)];
     report.model = worn.model.ref;
     report.parts = parts.map(([name]) => name);
-    report.flip = { at: flip.at, clear: way.least };
+    report.flip = { clear: way.least };
     report.band = worn.look.leather ? { ...straps[worn.look.length].summary, ...report.strap } : { ...B.summary, ...report.bracelet };
   };
   const find = (m) => MODELS.find((x) => x.ref === (m && m.ref ? m.ref : m));
@@ -179,7 +179,6 @@ export async function build({ M, renderer, frozen = false, model }) {
   const place = () => {
     const p = pose(flip.at);
     for (const { part, head } of Object.values(worn.parts)) if (head) { part.group.position.set(p.x, 0, p.z); part.group.rotation.set(0, -p.turn, 0); }
-    report.flip = { at: flip.at, clear: way.least };
   };
   const turnOver = () => { flip.press(); place(); };
 

@@ -108,7 +108,7 @@ export const D = {
   swissY: -8.4, swissCap: 0.31, swissX: 1.27, madeX: 1.31,      // SWISS and MADE: middles either side of the 6
 
   // --- hands [R] front; heights [E] head
-  minuteL: 6.28, hourL: 4.26, hubR: 0.86, capR: 0.62, pinR: 0.25,
+  minuteL: 6.28, hourL: 4.26, hubR: 0.86, capR: 0.7, pinR: 0.25,
   hourZ: 0.98, minuteZ: 1.2, handT: 0.12, handsTop: 1.55,      // each hand's underside; the top of the pin
 };
 

@@ -88,9 +88,9 @@ export function makeFinish(M, metal) {
   mat('engraved', made(L.steel ? 0x77797c : L.goldDeep, 0.5));                   // the floor of an engraving
   // --- hands, emblem
   mat('hand', lifted(made(L.hand, metal === 'steel' ? 0.32 : 0.16), 0.06, 0.05, { lo: 0.2, hi: 1.1, box: 0.8 }));
-  mat('emblem', lifted(made(L.emblem, 0.22), 0.3, 0.26, { lo: 0.25, hi: 1.2, box: 0.92 }));      // its face the brightest thing on the dial, its lower bevels dark
+  mat('emblem', lifted(made(L.emblem, 0.22), 0.3, 0.26, { lo: 0.22, hi: 1.75, box: 0.95 }));      // its face the brightest thing on the dial, its lower bevels dark
   // --- steel whatever the case is, and what is dark
-  mat('steel', lifted(M.polished.clone()));                                      // the pin in the hands' middle, the sprung balls, the bars
+  { const soft = M.polished.clone(); soft.roughness = 0.34; mat('steel', lifted(soft, 0.2, 0.18)); }                                      // the pin in the hands' middle, the sprung balls, the bars: small rounds with one soft light on them. A sharp mirror this small gathers every lamp of the room and glitters like a stone
   mat('dark', new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside
   F.dispose = () => { for (const m of own) m.dispose(); };
   return F;
