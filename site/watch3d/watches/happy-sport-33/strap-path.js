@@ -31,7 +31,7 @@ const STRAP = {
   slot: 0.8, slotBack: 1.3, // [E]
   gap: 0.08,
   frame0: 8.4, frame1: 12.2,   // [R] the buckle's front bar begins and ends this far on from P (buckle.js)
-  holes: [66.9, 72.9, 78.9, 84.9, 90.9, 96.9], holeR: 0.75, inUse: 2, holeAt: 7.1,   // [R] about 6 apart; [E]
+  holes: [60.9, 66.9, 72.9, 78.9, 84.9, 90.9], holeR: 0.75, inUse: 3, holeAt: 7.1,   // [R] 278608-6013_06: six, about 6 apart, three above the buckle, the last 15 from the tip
   loops: [6.2, 11.1], loopW: 4.6, loopT: 1.2,    // [R]
 };
 
