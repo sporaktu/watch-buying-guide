@@ -30,3 +30,11 @@ Seven more that Hermès lists have diamonds or other stones and are left out.
 ## Lume
 
 None is named for this size, and the watch stays dark at night.
+
+## Known faults and what is not done
+
+What the Small's notes say holds here too. For this size alone:
+
+- The Mini's crown, back plate and thickness are the Small's, scaled.
+- The gold cases take their color from two of Hermès's pictures of gold Cape Cods, at one light.
+- W408331WW00 (black leather) is not built: only a dealer's title names it, and Hermès's own copies show neither its dial nor its strap.

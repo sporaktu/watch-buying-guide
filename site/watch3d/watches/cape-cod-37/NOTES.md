@@ -22,3 +22,14 @@ The date shows today's day. The seconds hand of this quartz watch goes once a se
 ## Lume
 
 None. The hands' filling is white, but Hermès names no luminous material, so it stays dark at night.
+
+## What is estimated
+
+- The front and the plate, its screws and its emblem are measured, on Hermès's pictures of W043640WW00 and W044299WW00. The emblem's
+  drawing itself is the Small's, traced where the picture is sharper.
+
+## Known faults and what is not done
+
+What the Small's notes say holds here too. For this size alone:
+
+- The enamel and silicon dials of the limited versions (Crepuscule and its like) are gone from the maker's lists and are not built.

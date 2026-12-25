@@ -40,3 +40,13 @@ The date shows today's day. The quartz watch's seconds hand goes once a second; 
 
 Super-LumiNova on the titanium watch's numerals and hands, by the press; its color is not given anywhere I could read, so it glows a
 pale blue-green [E]. Nothing on the steel versions glows.
+
+## Known faults and what is not done
+
+What the Small's notes say holds here too. For this size alone:
+
+- The folding clasp is built from one press photograph of the rubber strap's clasp. Its outer side, and how it holds a leather strap, are
+  estimates; the steel clasp copies the titanium one.
+- The serial number on the titanium back is one read in a press photograph.
+- The chain relief under the rubber is painted with light and shade, not cut.
+- The movement's far side, the wheels under the bridges and the winding work are not modelled.
