@@ -1246,7 +1246,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     get dial() { return aimed(); },
     /** After the camera has been kept out of the arm and the watch: that was no zoom. */
     stands(target) { stood = camera.position.distanceTo(target); sat.copy(camera.position); got.copy(sat).sub(target).normalize(); },
-    get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, views, mood, panel, choices, poseOf,
+    get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, wants: (at) => !!STOPS[at] && lacks(at), views, mood, panel, choices, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group, at) {
       if (at && STOPS[at]) stop = at;
