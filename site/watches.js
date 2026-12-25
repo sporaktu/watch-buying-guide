@@ -32,6 +32,10 @@ window.WBMFamilies = [
     { watch: 'datejust-36-126233', name: '36 mm' },
     { watch: 'lady-datejust-28-279174', name: '28 mm' },
   ] },
+  { id: 'santos-de-cartier', name: 'Cartier Santos', sizes: [
+    { watch: 'cartier-santos', name: '39.8 mm' },
+    { watch: 'cartier-santos-medium', name: '35.1 mm' },
+  ] },
   { id: 'tudor-royal', name: 'Tudor Royal', sizes: [
     { watch: 'tudor-royal-gold', name: '40 mm' },
     { watch: 'tudor-royal-36', name: '36 mm' },
@@ -99,6 +103,9 @@ window.WBMWatches = [
   { face: 'Black and burgundy GMT, gilt', id: 'black-bay-58-gmt', name: 'Tudor Black Bay 58 GMT', builtBy: 'Claude Opus 5.6' },
   { face: 'White lacquer, lumed batons', id: 'datejust-41-126300', name: 'Rolex Datejust 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Polar white, orange 24-hour hand', id: 'explorer-ii-226570', name: 'Rolex Explorer II', builtBy: 'Claude Opus 5.6' },
+  { face: 'Square Roman, screwed bezel', id: 'cartier-santos', name: 'Cartier Santos 39.8 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Square Roman, two hands', id: 'cartier-santos-dumont', name: 'Cartier Santos-Dumont', builtBy: 'Claude Opus 5.6' },
+  { face: 'Square Roman, no date', id: 'cartier-santos-medium', name: 'Cartier Santos 35.1 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Champagne sunray day and date', id: 'tudor-royal-gold', name: 'Tudor Royal 40 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, gold Roman numerals', id: 'tudor-royal-36', name: 'Tudor Royal 36 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, gold batons, no date', id: 'tudor-royal-30', name: 'Tudor Royal 30 mm', builtBy: 'Claude Opus 5.6' },
