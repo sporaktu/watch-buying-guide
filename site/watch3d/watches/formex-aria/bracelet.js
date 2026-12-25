@@ -5,6 +5,7 @@
 // The half towards 12 is built; the half towards 6 is the same merged geometry turned half a turn about the watch's axis,
 // as the real two halves are alike. Each finish is one mesh a half: 2 x 4 draws.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { gridGeo, lathe, merge, roundPoly, BRUSH_TILE } from '../../kit/geo.js';
 import { BAND, linkSide, solveBand } from './band.js';
 import { D, flankLow } from './dims.js';
@@ -121,5 +122,6 @@ export function buildBracelet({ F = {}, report }) {
   twelve.name = 'links 12'; six.name = 'links 6'; six.rotation.z = Math.PI;
   for (const m of meshes) { twelve.add(m); six.add(m.clone()); }
   group.add(twelve, six);
+  bothSides(group, 'links ti');
   return { group };
 }

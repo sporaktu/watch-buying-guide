@@ -12,6 +12,8 @@
 // them, every 0.4 mm (a flat face lies deeper in a round wrist than its corners do), copies (InstancedMesh) included.
 // It exits 1, and says why, when for any wrist
 //   - a part lies deeper than 0.29 mm (the kit's own fit stops at 0.25, and at 0.28 for links drawn as copies);
+//   - a link has come open: two meshes of the band that met edge to edge as the watch was built lie more than 0.1 mm apart
+//     (tools/watch3d-seams.mjs), or the check does not notice one of them pulled 1 mm away;
 //   - there is no bracelet or strap, or no clasp or buckle, or together with the head they do not go all the way round;
 //   - the measuring does not notice the bracelet, then the clasp, pushed into the wrist just past the limit;
 //   - the page reported an error.
@@ -21,6 +23,7 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { run, withPage, UsageError } from './watch3d-browser.mjs';
+import { seams } from './watch3d-seams.mjs';
 
 const LIMIT = 0.29, SIZES = [160, 193, 215], USAGE = 'usage: node tools/wrist-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]';
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -38,14 +41,14 @@ function serve(site) {
   });
 }
 
-/** Runs in the page. Gives window.DEPTH: open(watch, choice, mm), size(mm), measure(only?), push(part, by). */
-async function inPage() {
+/** Runs in the page. Gives window.DEPTH: open(watch, choice, mm), size(mm), measure(only?), push(part, by), torn(pull?). seams: watch3d-seams.mjs. */
+async function inPage(seams) {
   const THREE = await import('/watch3d/vendor/three.module.js'), fit = await import('/watch3d/kit/wrist-fit.js'), { mount } = await import('/watch3d/kit/stage.js');
   // The stage hands out no scene. The one it draws is the one a lamp is put in; the watch is the group put in it.
   const add = THREE.Object3D.prototype.add; let scene = null;
   THREE.Object3D.prototype.add = function (...all) { if (this.isScene && all.some(o => o && o.isDirectionalLight)) scene = this; return add.apply(this, all); };
   const PART = /^(case|bezel|dial|hands|back|movement|head|crystal|crown|bracelet|strap|clasp|buckle)\b/, STEP = 0.4;
-  let H = null, watch = null, mm = 0;
+  let H = null, watch = null, mm = 0; const links = seams(THREE);
 
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return [].concat(o.material).some(m => m && m.visible); };
   /** The part a mesh belongs to: the clasp or buckle it is in, which can itself stand in the bracelet; else the outermost group with
@@ -91,12 +94,13 @@ async function inPage() {
   window.DEPTH = {
     async open(id, choice, size, arm) {
       if (H) H.dispose(); document.body.innerHTML = '<div id="s"></div>'; scene = null; mm = size;
-      H = await mount(document.getElementById('s'), { watch: id, strap: choice, model: choice, wrist: mm, wristLook: { arm }, time: '10:08:30', date: '2026-11-26', fullscreen: false });
+      H = await mount(document.getElementById('s'), { watch: id, strap: choice, model: choice, time: '10:08:30', date: '2026-11-26', fullscreen: false });
       const groups = scene.children.filter(o => !o.isMesh && !o.isLight && o.children.length); if (groups.length !== 1) throw new Error(`${groups.length} groups in the scene where the watch alone was expected`);
-      watch = groups[0]; return { strap: H.strap, model: H.model };
+      watch = groups[0]; links.mark(watch);      // as it was built: it is not worn yet
+      H.setWristLook({ arm }); await H.setWrist(mm, 'wearer', true); return { strap: H.strap, model: H.model };
     },
     size: (n) => { mm = n; return H.setWrist(n, 'wearer', true); },
-    wrist: () => ({ ...H.wrist }),
+    wrist: () => ({ ...H.wrist }), torn: (pull) => links.torn(pull),
     measure(only) { const r = measure(only); for (const e of Object.values(r.parts)) delete e.tops; return r; },
     /** Moves a part straight into the wrist at its deepest point, measures it there, and puts it back. */
     push(name, by) {
@@ -123,7 +127,7 @@ await run(async () => {
 
   await withPage({ width: 900, height: 900 }, async (page) => {
     await page.goto(`${base}/blank`);
-    await page.evaluate(`(${inPage})()`);
+    await page.evaluate(`(${inPage})(${seams})`);
     const ask = (call) => page.evaluate(`Promise.resolve(DEPTH.${call}).then(r => JSON.stringify(r) || 'null')`).then(JSON.parse);
     for (const [id, choice] of watches) {
       const name = choice ? `${id}=${choice}` : id, fail = (mm, why) => { bad.push(`${name}, ${mm} mm: ${why}`); console.log(`      FAIL: ${why}`); };
@@ -137,6 +141,9 @@ await run(async () => {
         if (!wrist.on || wrist.mm !== mm) { fail(mm, 'the watch is not on this wrist'); continue; }
         console.log(`  ${mm} mm  ${list.map(([k, e]) => `${k} ${n2(e.depth)}`).join('   ')}   (${{ links: `links ${wrist.links > 0 ? '+' : ''}${wrist.links}`, strap: `strap slid ${wrist.slid} mm` }[wrist.how] || wrist.how}, drawn ${wrist.drawn})`);
         for (const [k, e] of list) if (e.depth > LIMIT) fail(mm, `${k} is ${e.depth.toFixed(3)} deep, at ${e.at.map(x => x.toFixed(1))} (${e.mesh})`);
+        const torn = await ask('torn()');
+        if (torn.torn) fail(mm, `links have come open: ${torn.long} mm of edge, ${torn.open === 'gone' ? 'in places with one side gone' : `up to ${torn.open} mm apart`}; ${torn.worst.slice(0, 4).join('; ')}`);
+        if (torn.seams && (await ask('torn(1)')).torn <= torn.torn) fail(mm, 'the self-test did not notice a link pulled 1 mm open');
         const has = (names) => names.find(k => parts[k]), band = has(['bracelet', 'strap']), clasp = has(['clasp', 'buckle']);
         if (!band) fail(mm, 'no part named bracelet or strap was measured'); if (!clasp) fail(mm, 'no part named clasp or buckle was measured');
         if (gap > 0) fail(mm, `nothing was measured over ${gap} degrees of the way round the wrist`);

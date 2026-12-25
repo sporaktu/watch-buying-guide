@@ -7,11 +7,12 @@ import { setAddress, urlOf } from './sections.js';
 import { pathOf } from './pages.js';
 import { data } from './data.js';
 import { tagPick } from './tags.js';
+import { makeCool } from './cool.js';
 
 // data/picks.json: the picks, the note under the cards, the filter buttons over them ([id, label]) and the note each
 // filter shows, the brand-list row of a pick whose brand is named differently there, why each pick is there and how to
 // use it, and what each function those how-tos name does.
-const D = await data('picks');
+const [D, COOL] = await Promise.all([data('picks'), data('movements').then(makeCool, e => { console.warn('No marks for cool movements.', e); return makeCool({}); })]);
 export const PICKS = D.picks, HOW = D.functions, PF = D.filters;
 const FOOT = D.foot, PF_NOTE = D.notes, PICK_ROW = D.rows, PICK_WHY = D.why, PICK_HOW = D.how;
 
@@ -29,6 +30,9 @@ const page3d = p => `${SITE_BASE}watch/${encodeURIComponent(p.watch3d)}/${p.watc
 const mark = (cls, d) => `<svg class="${cls}" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const MARKS = mark('to-photo', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.500 8.500h.01') + mark('to-3d', 'M12 2.5l8.500 4.750v9.500L12 21.500l-8.500-4.750v-9.500zM3.500 7.250L12 12l8.500-4.750M12 12v9.500');
 const view3d = (p, name) => p.watch3d ? `<button type="button" class="btn3d" data-watch3d="${esc(p.watch3d)}"${p.watch3dRef ? ` data-ref="${esc(p.watch3dRef)}"` : ''} data-page="${esc(page3d(p))}" data-name="${name}" aria-label="View in 3D: ${name}">${MARKS}<span>View in 3D</span></button><p class="vh" role="status"></p>` : '';
+// The mark of a cool movement (cool.js), on a pick whose own version has one: a button that opens the 3D watch turned to it (card3d.js).
+const coolOf = p => { const c = p.watch3d && COOL.of(p.watch3d, p.watch3dRef); return c && c.here ? c : null; };
+const coolMark = (p, name) => { const c = coolOf(p); return c ? `<button type="button" class="cool3d" aria-pressed="false" data-view="${c.view}" data-why="${esc(c.why)}" data-page="${esc(page3d(p) + (p.watch3dRef ? '&' : '?') + 'view=' + c.view)}" aria-label="${c.word}: ${name}. See it in 3D"><i class="jewel"></i>${c.word}</button>` : ''; };
 // Everything a card says about a pick. The window a photo opens (below) shows the same thing beside a larger photo.
 export function cardBody(p){
   const pct = Math.min(100, (p.reserveH || 0) / 120 * 100), sp = p.specs || {};
@@ -39,7 +43,7 @@ export function cardBody(p){
       <h3>${esc(p.model)}</h3>
       <p class="price">${esc(p.price)}<small>${esc((p.priceNote || '').trim())}</small></p>
       <dl class="specs">
-        ${sp.movement ? `<div class="movement"><dt>Movement</dt><dd>${esc(sp.movement)}<small>${esc(sp.movementNote || '')}</small></dd></div>` : ''}
+        ${sp.movement ? `<div class="movement"><dt>Movement</dt><dd>${esc(sp.movement)}<small>${esc(sp.movementNote || '')}</small>${coolOf(p) ? `<small class="cool-why"><i class="jewel"></i>${esc(coolOf(p).why)}</small>` : ''}</dd></div>` : ''}
         ${p.reserveH ? `<div class="reserve"><dt>Power reserve</dt><dd>${p.reserveH} hours<span>${days(p.reserveH).toLowerCase()}</span>
           <div class="gauge" role="img" aria-label="${p.reserveH} of 120 hours. The red mark is three days."><i style="width:${pct}%"></i><b style="left:${72/120*100}%"></b></div></dd></div>` : ''}
         ${SPEC.filter(([k]) => sp[k]).map(([k,l]) => `<div><dt>${l}</dt><dd>${esc(sp[k])}</dd></div>`).join('')}
@@ -66,7 +70,7 @@ export function cardBody(p){
 function card(p){
   const alt = esc(p.brand + ' ' + p.model);
   return `<article class="card" data-key="${esc(p.key)}">
-    <div class="photo">${p.img ? `<button type="button" class="zoom" data-pick="${esc(p.key)}" aria-label="${alt}: larger photo and full details"><img ${photoAttrs(p.img, 'pick')} alt="${alt}" loading="lazy" decoding="async" width="800" height="600"></button>` : `<span class="nophoto">Photo on the brand's website</span>`}${view3d(p, alt)}</div>
+    <div class="photo">${p.img ? `<button type="button" class="zoom" data-pick="${esc(p.key)}" aria-label="${alt}: larger photo and full details"><img ${photoAttrs(p.img, 'pick')} alt="${alt}" loading="lazy" decoding="async" width="800" height="600"></button>` : `<span class="nophoto">Photo on the brand's website</span>`}${view3d(p, alt)}${coolMark(p, alt)}</div>
     ${cardBody(p)}
   </article>`;
 }
@@ -131,14 +135,14 @@ export function init(){
     focus(){ const p = list()[(pages.b - 1) * SIZE], c = p && card$(p.key); if (c) quietFocus(c); }});
   // If card3d.js does not arrive, the watch's own page opens in its place.
   document.addEventListener('click', e => {
-    const b = e.target.closest('.btn3d[data-watch3d]'); if (!b) return;
-    import('./card3d.js').then(m => m.toggle(b), err => { console.warn('card3d.js did not arrive.', err); location.href = b.dataset.page; });
+    const b = e.target.closest('.btn3d[data-watch3d],.cool3d'); if (!b) return;
+    import('./card3d.js').then(m => (b.matches('.cool3d') ? m.toggleCool : m.toggle)(b), err => { console.warn('card3d.js did not arrive.', err); location.href = b.dataset.page; });
   });
   if (windows) document.addEventListener('click', e => {
     const z = e.target.closest('.zoom[data-pick]'); if (!z) return;
     const p = PICKS.find(q => q.key === z.dataset.pick); if (!p) return;
     const alt = esc(p.brand + ' ' + p.model);
-    openShot(`<div class="shot-grid"><div class="photo"><img ${photoAttrs(p.img, 'shot')} alt="${alt}" width="800" height="600">${view3d(p, alt)}</div>${cardBody(p)}</div>`, p.brand + ' ' + p.model);
+    openShot(`<div class="shot-grid"><div class="photo"><img ${photoAttrs(p.img, 'shot')} alt="${alt}" width="800" height="600">${view3d(p, alt)}${coolMark(p, alt)}</div>${cardBody(p)}</div>`, p.brand + ' ' + p.model);
     document.querySelectorAll('#shot details.buy:not(.how)').forEach(d => { d.open = true; });
   });
   draw();
