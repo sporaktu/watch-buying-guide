@@ -112,9 +112,9 @@ holes, the inside of the clasp, the rear face of the bracelet's end links, and t
 
 ## Measures
 
-16 files of code, 3,632 lines. In the hero view: SLGB009 403,039 triangles and 103 draw calls; SLGH031 413,601 and 109; SLGH033 and
-SLGH029 413,777 and 107. 20 textures (18 on the Hi-Beats). Movements: 9RB2 91,802 triangles in 22 draw calls, 9SA5 103,028 in 30. Dial
-2,853 in 12. Load 1.6 to 2.0 s and 61 frames a second on an RTX 5090, at twice the pixels.
+17 files of code, 3,770 lines. In the hero view: SLGB009 403,039 triangles and 103 draw calls; SLGH031 413,601 and 109; SLGH033 and
+SLGH029 413,777 and 107. 23 textures (21 on the Hi-Beats). Movements: 9RB2 91,802 triangles in 22 draw calls, 9SA5 103,028 in 30. Dial
+2,853 in 12. Load 1.7 to 2.3 s and 61 frames a second on an RTX 5090, at twice the pixels.
 
 ## Checks run
 
