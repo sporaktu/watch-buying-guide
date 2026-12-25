@@ -56,12 +56,12 @@ export default (size) => {
     const spine = range(0, 1, n).map((v) => { const p = curve.getPoint(v), [a, b] = girth(v), k = v > 0.92 ? Math.sqrt(1 - ((v - 0.92) / 0.0805) ** 2) : 1; return [0, p.y, p.z, a * k, b * k]; });
     return [rod(put, spine, [0, 0.35, 1]), rod(put, [[-w - 0.12, 0, hBar, bar * 1.05, bar * 1.05 * FLAT], [-w, 0, hBar, hub, hub * FLAT], [w, 0, hBar, hub, hub * FLAT], [w + 0.12, 0, hBar, bar * 1.05, bar * 1.05 * FLAT]], [0, 0, 1])];
   }
-  /** The name in the front rail: a patch on the metal that shows only the letters. */
+  /** The name in the front rail, to be read with the rail at the top [R]: a patch on the metal that shows only the letters. */
   function name() {
     const w = NAME.wide * W, c = document.createElement('canvas'), x = c.getContext('2d'), across = w + 0.4, turn = 0.95, tall = turn * 2 * rail; c.width = 2048; c.height = Math.round((2048 * tall) / across);
     const s = 2048 / across; x.setTransform(s, 0, 0, -s, c.width / 2, c.height / 2); x.fillStyle = x.strokeStyle = '#ffffff'; slab(x, 'HERMÈS', 0, 0, NAME.cap * W, w);
     const map = new THREE.CanvasTexture(c); map.anisotropy = 8;
-    const pos = (i, j, t) => { const u = (i / 24 - 0.5) * across, v = (j / 8 - 0.5) * 2 * turn, e = 0.012; put(-u, B.rail + Math.sin(v) * (rail + e), hRail + Math.cos(v) * (rail * FLAT + e), t); };
+    const pos = (i, j, t) => { const u = (i / 24 - 0.5) * across, v = (j / 8 - 0.5) * 2 * turn, e = 0.012; put(u, B.rail - Math.sin(v) * (rail + e), hRail + Math.cos(v) * (rail * FLAT + e), t); };
     const uv = (i, j, t) => { t[0] = i / 24; t[1] = 1 - j / 8; }, g = gridGeo(25, 9, pos, uv), k = 3 * (12 * 9 + 4), m = g.attributes.normal.array;
     return { map, g: m[k + 1] * q.N[0] + m[k + 2] * q.N[1] < 0 ? gridGeo(25, 9, pos, uv, { flip: true }) : g };
   }
@@ -71,7 +71,7 @@ export default (size) => {
     const add = (label, geometry, material) => { const m = new THREE.Mesh(geometry, material); m.name = label; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
     add('buckle frame', merge(frame()), T.polished); add('buckle tang', merge(tang()), T.polished);
     const b = 0.62, L = X - arm * 0.4; add('buckle bar', rod(put, [[-L, 0, 0, b, b], [0, 0, 0, b, b], [L, 0, 0, b, b]], [0, 0, 1], 14), T.inner);
-    if (globalThis.document) { const { map, g } = name(), cut = T.inner.clone(); cut.alphaMap = map; cut.transparent = true; cut.depthWrite = false; cut.roughness = 0.62; cut.color.multiplyScalar(0.62); add('buckle name', g, cut).castShadow = false; }
+    if (globalThis.document) { const { map, g } = name(), cut = T.inner.clone(); cut.alphaMap = map; cut.transparent = true; cut.depthWrite = false; cut.roughness = 0.62; cut.color.multiplyScalar(0.34); add('buckle name', g, cut).castShadow = false; }
     // the metal must keep off the leather that passes under it
     for (const s of range(S.sP - B.rail - 1.5, S.sP + B.arms, 40)) { const [a, h] = over(s); if (Math.abs(a - B.rail) < rail && h > hRail - rail * FLAT) report.warnings.push('buckle: the rail is in the strap'); if (Math.abs(a) < bar && h > hBar - bar * FLAT) report.warnings.push('buckle: the bar is in the strap'); }
     report.buckle = { wide: +(2 * (X + arm)).toFixed(2), high: +(hBar + bar * FLAT).toFixed(2), rail: +hRail.toFixed(2) };

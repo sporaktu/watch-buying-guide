@@ -24,6 +24,7 @@ const STRAP = {
   taper: 70, narrow: 0.86,                     // [E] the width at the buckle as a share of the width at the case
   top: 1.05, under: 0.95, endTop: 0.9, endUnder: 0.8, foldR: 1.35, gap: 0.08,                     // [E] flat, hardly padded
   short: 72, holes: 6, inUse: 2,               // [E] the piece's length; six holes, the third in use
+  blunt: 0.12,                                 // [E] half the width left at the very end of the point
   alongMax: 14.2,                              // [E] a wider strap has a wider buckle, not a longer one: lengths along it stop growing here
 };
 
@@ -41,7 +42,7 @@ export function solveStrap(size, spec = {}) {
 
   const width = (s) => D.strapW + (W - D.strapW) * smooth(s / o.taper);
   /** Half the long piece's width at s: the taper, then the point, two bowed sides that meet at the end. */
-  const longHalf = (s) => { const t = (s - (long - B.tip)) / B.tip; return width(s) / 2 * (t <= 0 ? 1 : t >= 1 ? 0 : 1 - t ** 2.1); };
+  const longHalf = (s) => { const t = (s - (long - B.tip)) / B.tip; return Math.max(o.blunt, width(s) / 2 * (t <= 0 ? 1 : t >= 1 ? 0 : 1 - t ** 2.1)); };
   const faces = (s) => { const e = smooth((s - 10) / 40); return { top: o.top + (o.endTop - o.top) * e, under: o.under + (o.endUnder - o.under) * e }; };
 
   const dir = L.pins.map((_, k) => ((k === 0 ? L.heading[0] : L.heading[k - 1]) + (k === N ? L.headHeading : L.heading[k])) / 2);

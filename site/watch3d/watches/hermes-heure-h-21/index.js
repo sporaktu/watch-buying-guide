@@ -1,6 +1,6 @@
 // The Hermès Heure H Mini in the versions Hermès sells (models.js), by default ref. W403480WW00: what the stage needs to know about it.
 // How it is built is shared by the sizes (site/watch3d/families/heure-h/); its measurements are in dims.js.
-import { heureH } from '../../families/heure-h/build.js';
+import { heureH, views } from '../../families/heure-h/build.js';
 import { size } from './dims.js';
 import { axes, models } from './models.js';
 
@@ -9,6 +9,7 @@ export const about = {
   label: '3D model of a Hermès Heure H Mini: a flat polished case in the shape of the letter H, a square white dial with raised numerals and a leather strap with a pin buckle. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Hermès Heure H Mini, ref. W403480WW00.',
+  views,
   options: { axes, models },
 };
 

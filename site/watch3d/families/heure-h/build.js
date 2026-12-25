@@ -29,6 +29,13 @@ const UNITS = {
   band: { key: (m) => `${m.strap} ${m.metal}`, parts: () => [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', () => import('./buckle.js'), 'buildBuckle']] },
 };
 
+/** The views that differ from the stage's own: the strap's loop is taller than a bracelet's, and the whole watch has to be in each. */
+export const views = {
+  hero: { dir: [0.38, 0.41, 0.83], dist: 200, target: [0, 7, -15] },
+  back: { dir: [0.497, 0.105, -0.861], dist: 200, target: [0, 0, -22] },
+  clasp: { dir: [0.12, -0.16, -1], dist: 182, target: [0, 0, -30] },
+};
+
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
 export const heureH = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,

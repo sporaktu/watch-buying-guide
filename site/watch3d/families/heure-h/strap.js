@@ -74,6 +74,7 @@ export default (size) => {
     const arcs = [...range(0, 1, 4).map((a) => [1, a]), ...range(1, 0, 4).map((a) => [-1, a])];
     const rim = (s, k, [side, a]) => { const w = p.half(s), e = p.ease(w); return [k * (w - e + e * Math.sin((a * Math.PI) / 2)), side, e * (1 - Math.cos((a * Math.PI) / 2))]; };
     for (const k of [1, -1]) for (const c of chunks(list)) out.edge.push(sheet(c.length, arcs.length, (i, j, t) => { const [x, side, inset] = rim(c[i], k, arcs[j]); p.put(c[i], x, side, inset, t); }, (i, j, t) => uv(c[i], j / 9, t), [k, 0, 0]));
+    if (p.long) out.edge.push(sheet(3, 2, (i, j, t) => p.put(p.end, (i - 1) * p.half(p.end), j ? 1 : -1, 0, t), (i, j, t) => uv(i, j, t), [0, ...p.at(p.end).T]));   // the blunt end of the point
     // the folds
     for (const [s, away] of p.long ? [[0, -1]] : [[0, -1], [p.end, 1]]) {
       const q = p.at(s), w = p.half(s), e = p.ease(w), m = 16, far = [0, q.T[0] * away, q.T[1] * away];
@@ -94,7 +95,7 @@ export default (size) => {
     for (let i = 0; i <= n; i++) for (const k of [1, -1]) for (const side of [1, -1]) {
       const s = 5 + (i + 0.5) * B.stitch, x = (v) => k * Math.max(0.9, p.half(v) - inX), a = B.stitch * 0.4;
       const path = range(0, 1, turns).map((v) => { const u = Math.sin(Math.PI * v) ** 0.55, e = s + a * (2 * v - 1); return { s: e, x: x(e) + LEAN * (v - 0.5) * side, up: THREAD * (1.25 * u - 1), r: THREAD * (0.55 + 0.45 * u) }; });
-      list.push(gridGeo(turns + 1, sides + 1, (g, j, t) => { const q = path[g], w = (TAU * (j % sides)) / sides; p.put(q.s, q.x + q.r * Math.cos(w), side, -(q.up + q.r * 0.8 * Math.sin(w)), t); }, (g, j, t) => { t[0] = g / 4; t[1] = j / sides; }, { flip: side < 0 }));
+      list.push(gridGeo(turns + 1, sides + 1, (g, j, t) => { const q = path[g], w = (TAU * (j % sides)) / sides; p.put(q.s, q.x + q.r * Math.cos(w), side, -(q.up + q.r * 0.8 * Math.sin(w)), t); }, (g, j, t) => { t[0] = g / 4; t[1] = j / sides; }, { flip: (side < 0) !== p.long }));       // the long piece runs the other way, so its threads turn the other way
     }
     return merge(list);
   }
