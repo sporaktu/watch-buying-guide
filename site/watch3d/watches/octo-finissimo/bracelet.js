@@ -2,6 +2,7 @@
 // band.js's solved loop. The clasp's own two halves are clasp.js; the link's shape is links.js.
 // buildBracelet is not async and paints nothing: tools/watch3d-loopcheck.mjs runs it in node with no materials.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { rng } from '../../kit/geo.js';
 import { checkBand, placeLink } from '../../kit/knuckle.js';
 import { BAND, TURN0, solveBand } from './band.js';
@@ -128,5 +129,6 @@ export function buildBracelet({ F = {}, report }) {
   summary.band = { ripple: smooth.ripple, step: smooth.step, mismatch: smooth.mismatch, seam: smooth.seam };
   summary.failures = [...failures, ...smooth.failures];
   summary.failures.forEach(warn);
+  bothSides(group, 'links satin');
   return { group };
 }

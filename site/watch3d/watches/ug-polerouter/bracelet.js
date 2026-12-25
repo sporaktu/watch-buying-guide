@@ -14,6 +14,7 @@
 // On the wrist (docs/watch3d-wrist-view.md) the kit puts whole links in or takes them out, so everything here is cut at the joints
 // and shares no corner with the next link. One piece the length of a half would make it take the band for a strap.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { BRUSH_TILE, gridGeo, merge } from '../../kit/geo.js';
 import { bandLine, checkBand } from '../../kit/knuckle.js';
 import { polyGap, sideBright, sideHair, strip, sweep } from '../../kit/link.js';
@@ -449,5 +450,6 @@ export function buildBracelet({ F = null, report = {} } = {}) {
     group.add(h);
   }
   Object.assign(summary, { band: band.figures, turn0Deg: +(path.turn0 * 180 / Math.PI).toFixed(1), triangles: tris, meshes });
+  bothSides(group, 'bracelet side');
   return { group, dispose: () => plain?.dispose() };
 }

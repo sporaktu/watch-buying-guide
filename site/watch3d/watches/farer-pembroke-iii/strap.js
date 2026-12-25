@@ -16,6 +16,7 @@
 // colour and a half-size one of normals and shading; only what is pressed into the surface (the stitching's groove,
 // the holes' rims) also moves the top's own points.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { D, flankR, lugTop, lugUnder } from './dims.js';
 import { STRAPS, solveStrap } from './band.js';
@@ -1045,5 +1046,6 @@ export async function buildStrap({ M, F, report, look = 'sailcloth' }) {
     headRoom: +headRoom.toFixed(3), lugRoom: +lugRoom.toFixed(3), lugAir: +lugAir.toFixed(3), leverRoom: +leverRoom.toFixed(3),
     lapRoom: +lapRoom.toFixed(3), lapCentres: +lapCentres.toFixed(3), foldRoom: +foldRoom.toFixed(3),
   };
+  bothSides(group, 'quick-release slots');
   return { group };
 }

@@ -13,6 +13,7 @@
 //
 // Marks: [R] measured on 0011-cover-gallery-bracelet-c.png (12.75 px a mm), [E] estimated.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
 import strapband from './fabric-line.js';
 
@@ -367,6 +368,7 @@ export default (size) => {
     group.traverse(o => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
     report.strap = { ...L.summary, triangles, draws: group.children.length, paintMs };
     for (const f of L.failures) report.warnings.push(`strap: ${f}`);
+    bothSides(group, 'strap cloth');      // at the lugs one looks in under the loops
     return { group };
   }
 
