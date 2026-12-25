@@ -8,7 +8,7 @@ import { sizeOf, checkAmericaine } from '../../families/tank/size.js';
 /** The Tank Américaine, small. */
 const AMERICAINE = {
   outerX: 9.7, endY: 17.7,             // [M] half of 19.4 and of 35.4
-  innerX: 6.5, cornerR: 2.6, bodyY: 14.4, bezelX: 6.45, bezelY: 12.0, bezelR: 0.15, openX: 6.05, openY: 11.6, openR: 0.3,
+  innerX: 6.5, cornerR: 2.6, bodyY: 14.4, bezelX: 6.45, bezelY: 12.0, bezelR: 0.15, openX: 6.12, openY: 11.73, openR: 0.3,
   // --- heights along the case [R] side: the front's polished round edge, the ridge where the brushed flank begins, where the polished rear bevel begins, the rear edge
   front: [[0, 6.43], [4, 6.24], [8, 5.66], [12, 4.56], [16, 2.74], [17.7, 1.6]],
   ridge: [[0, 5.0], [4, 4.82], [8, 4.24], [12, 3.12], [14.6, 2.25], [16, 1.95], [17.7, 1.25]],     // the line runs 1.42 behind the front and closes up to it in the last 3 mm

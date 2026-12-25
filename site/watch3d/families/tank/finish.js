@@ -13,9 +13,11 @@ export const METALS = {
 
 /** Gold is no one colour: in the maker's pictures its shade is deep (blue to red 0.41 in yellow gold, 0.53 in rose) and its lights are pale (0.83,
  *  0.87), where a renderer's gold keeps one tint throughout [R] WGTA0211-1, WGTA0011-1. The tint is raised to a power that falls as the light
- *  grows; the light itself stays. Steel and platinum have next to no tint, so it does nothing to them. */
+ *  grows; the light itself stays. Yellow gold keeps its colour further into the light than rose gold; the shader tells it by its tint, so clones and
+ *  painted parts follow by themselves. Steel and platinum have next to no tint, so it does nothing to them. */
 const DEPTH = `{ vec3 tint = max( diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 1e-4 ) ), vec3( 0.02 ) ), luma = vec3( 0.2126, 0.7152, 0.0722 );
-        float was = dot( outgoingLight, luma ), seen = pow( clamp( was, 0.0, 1.0 ), 0.4545 ); outgoingLight *= pow( tint, vec3( mix( 0.55, -0.6, smoothstep( 0.4, 1.0, seen ) ) ) );
+        float was = dot( outgoingLight, luma ), seen = pow( clamp( was, 0.0, 1.0 ), 0.4545 ), yellow = 1.0 - smoothstep( 0.387, 0.41, tint.b );
+        outgoingLight *= pow( tint, vec3( mix( mix( 0.55, -0.6, smoothstep( 0.4, 1.0, seen ) ), mix( 0.75, -0.55, smoothstep( 0.55, 0.98, seen ) ), yellow ) ) );
         outgoingLight *= was / max( dot( outgoingLight, luma ), 1e-5 ); }`;
 /** The brushed metals: the same depth, and in the bright rooms less of a step between a bar that looks up and one that looks down. The maker's
  *  two bars are 198 and 185 [R] WSTA0106-1; the studio's lamps made them 233 and 129. The kit's own changes to the shader stay. */
