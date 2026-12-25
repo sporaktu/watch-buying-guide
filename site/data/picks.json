@@ -4882,6 +4882,47 @@
    "watch3dRef": "Q2608442"
   },
   {
+   "key": "omega-constellation-28-pearl",
+   "img": "omega-constellation-28-pearl",
+   "brand": "Omega",
+   "brandKey": "Omega",
+   "origin": "Switzerland",
+   "model": "Constellation 28mm Quartz, mother-of-pearl dial (131.10.28.60.05.001)",
+   "price": "$3,900",
+   "priceNote": " on steel bracelet",
+   "chips": ["Integrated bracelet","28mm","Mother-of-pearl dial"],
+   "why": "Polished claws grip the bezel at 3 and 9, and the Roman numerals are cut into the steel. The mother-of-pearl dial changes as it catches the light, and the slim links wrap a small wrist like jewelry.",
+   "buy": [
+    {
+     "name": "Omega website",
+     "note": "$3,900",
+     "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286005001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "About $3,430 at Prestige Time, with the shop's warranty instead of Omega's five years.",
+   "used": "I don't have a reliable used price for this dial. One silver 28mm was listed at $3,295.",
+   "site": {
+    "name": "omegawatches.com",
+    "url": "https://www.omegawatches.com/en-us/watch-omega-constellation-quartz-28-mm-13110286005001"
+   },
+   "tags": ["light"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Omega Calibre 4061",
+    "movementNote": "Quartz, 5-year warranty",
+    "battery": "364 cell, about 4 years",
+    "case": "28mm steel, 8.5mm thick, 30.5mm lug-to-lug",
+    "water": "30m",
+    "crystal": "Domed sapphire, solid case back",
+    "lug": "Integrated bracelet",
+    "band": "Steel, integrated, brushed with polished bars",
+    "adjust": "Slight: butterfly clasp with Omega's comfort setting. Omega gives no figure"
+   },
+   "watch3d": "constellation-28",
+   "watch3dRef": "131.10.28.60.05.001"
+  },
+  {
    "key": "hermes-h08",
    "img": "hermes-h08",
    "brand": "Hermès",
@@ -5058,6 +5099,7 @@
   "timex-marlin-hand-wound-34": "Buy it for the ritual of winding a watch every morning without spending much. Seiko's 5 Sports costs more at $350, but it winds itself and takes a swim, which this one shouldn't. Expect the acrylic crystal to pick up scratches.",
   "timex-q-marbella-blue": "For $219 the integrated-bracelet look is hard to argue with. Tissot's PRX quartz costs $450 and adds sapphire, 100m and a date. Here it's mineral glass and 50m, so keep your expectations in line with the price.",
   "timex-q-marbella-34-gold": "Go gold if you want a dressier Marbella, and know that this finish comes at 34mm. It's $10 more than the bigger steel and blue one. It's gold-tone steel rather than solid gold, so don't expect the color to take abuse forever.",
+  "omega-constellation-28-pearl": "Get it if you want a small dress watch you never have to wind. The black, silver and peacock blue dials are $400 less and come fully polished. A 29mm automatic with a date and a glass back exists too, but it starts at $8,500. Nothing on it glows, there's no seconds hand, and 30m of water resistance is for rain and washing up, not swimming.",
   "tissot-prx-40-quartz-blue": "This is my pick if you want sapphire and 100m in an integrated-bracelet watch without paying for an automatic. It's roughly twice the price of Timex's Marbella. There's no micro-adjust, so get the links sized carefully.",
   "brew-metric-retro-black": "Get it if you want a proper chronograph to play with and don't want to pay for a mechanical one. Studio Underd0g's hand-wound chronograph is $850, nearly twice as much. The limits here are 50m of water resistance and a counter that runs to an hour.",
   "citizen-tsuyosa-turquoise": "Sapphire and a slick three-row bracelet for under $500 is the appeal against Seiko's $350 5 Sports and its Hardlex. Water resistance stops at 50m, though. The power reserve is short too, so expect to reset it after a weekend off.",
