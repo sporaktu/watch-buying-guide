@@ -70,6 +70,14 @@
    {"for": "the aventurine dial", "match": {"dial": "aventurine-diamonds"}, "grey": {"low": 12930, "high": 12930, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Omega-Constellation-Co-Axial-Master-Chronometer-29mm.html", "date": "2026-12-24"}, "used": {"state": "unread", "date": "2026-12-24", "note": "Chrono24 and eBay refused (403), and I found no pre-owned listing of it that I could open."}}
   ]
  },
+ "gs-birch": {
+  "versions": {
+   "SLGB009": {"amount": 10200, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgb009g", "date": "2026-12-24"},
+   "SLGH031": {"amount": 10200, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgh031g", "date": "2026-12-24"},
+   "SLGH033": {"amount": 10200, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgh033g", "date": "2026-12-24"},
+   "SLGH029": {"amount": 11400, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgh029g", "date": "2026-12-24"}
+  }
+ },
  "hermes-h08": {
   "versions": {
    "W049427WW00": {"amount": 8150, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
