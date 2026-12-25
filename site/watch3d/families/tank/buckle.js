@@ -51,7 +51,7 @@ export default (size) => ({
     bright.push(sheet(2, 21, (i, j, v) => { const w = TAU * j / 20; at((2 * i - 1) * (8.6 + wide), o.pivotR * Math.cos(w), o.pivotR * Math.sin(w), v.p); v.n = way(0, Math.cos(w), Math.sin(w)); }));
 
     // ---- the tang: from its eye on the bar, under the long piece, up through the hole in use and over on to the front bar
-    const H = S.sP - S.holeS[o.inUse], tip = 9.75, level = rest(10.5) + BAR - 0.08;
+    const H = S.sP - S.holeS[o.inUse], tip = 9.5, level = rest(10.5) + BAR - 0.08;
     const keys = [[0.3, 0.1], [1.6, 0.05], [H - 1.7, lie(H - 1.7, -1) - 0.5], [H - 0.55, lie(H, -1) - 0.28], [H - 0.05, mix(lie(H, -1), lie(H, 1), 0.55)], [H + 0.35, lie(H, 1) + 0.3], [H + 1.2, Math.max(level, lie(H, 1) + 0.6)], [tip - 0.8, level + 0.06], [tip, level]];
     const line = range(0, keys.length - 1, 64).map((t) => spline(keys, t)), ends = [1, 0.96, 0.82, 0.55, 0.05], all = [...line.map((p) => [...p, 1]), ...ends.slice(1).map((c) => [line[64][0] + TANG[1] * Math.sqrt(1 - c * c), line[64][1], c])];
     bright.push(sheet(all.length, 21, (i, j, v) => {

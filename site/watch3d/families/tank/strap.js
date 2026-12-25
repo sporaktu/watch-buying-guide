@@ -104,7 +104,9 @@ export default (size) => ({
           v.uv = [s, k * (x + (low ? RT + 2 + RB * a : RT * a)) + shift[piece]]; v.uv1 = [9, 0];
         }));
         const flat = (name, how, i0, i1, d) => into(name, sheet(i1 - i0 + 1, 5, (i, j, v) => { const [s, x] = inset(rim[i0 + i], d), from = name === lining && piece === 'short' ? 0 : start(s, x); under[how](piece, s, k * mix(from, x, j / 4), v); }));
-        flat(hide, 'hide', 0, iTurn + 1, LIP); flat(lining, 'lining', iTurn, iBack, LIP - 0.04); if (piece === 'short') flat(hide, 'hide', iBack - 1, last, LIP);
+        flat(hide, 'hide', 0, iTurn + 1, LIP); flat(lining, 'lining', iTurn, iBack, LIP - 0.04);
+        into(lining, sheet(iBack - iTurn + 1, 2, (i, j, v) => { const q = rim[iTurn + i], [s, x] = inset(q, LIP - 0.04), f = line(piece, s); put(piece, s, k * x, -U(piece, s) - (j ? LINED : -0.02), v.p); v.n = [k * q.nx, q.ns * f.T[0], q.ns * f.T[1]]; v.uv = [s, k * x]; v.uv1 = [9, 9]; }));      // the lining's own thin edge
+        if (piece === 'short') flat(hide, 'hide', iBack - 1, last, LIP);
       }
       if (piece === 'long') {      // the middle, whole between the holes and cut round each
         const R = o.holeR, deep = rim.map((q) => inset(q, COLS[0])), low = rim.map((q) => inset(q, LIP - 0.04));
@@ -117,8 +119,8 @@ export default (size) => ({
           strip(i0, last);
         }
         const [ts] = [iTurn + 1]; into(hide, sheet(ts + 1, 3, (i, j, v) => under.hide(piece, rim[i].s, middle(low[i][1]) * (j - 1), v)));
-        for (const h of S.holeS) into(`${hide}, holes`, sheet(29, 2, (a, j, v) => { const b = TAU * a / 28, s = h + R * Math.cos(b), x = R * Math.sin(b); put(piece, s, x, j ? outside(piece, s, x) - 0.02 : 0.02 - U(piece, s) - LINED, v.p); v.n = [-Math.sin(b), 0.001, 0]; }));
-      } else for (const k of [1, -1]) into(`${hide}, holes`, sheet(9, 2, (i, j, v) => { const s = mix(slot0, S.uP, (i / 8) ** 2); put(piece, s, k * slotAt(s), j ? T(piece, s) - 0.02 : 0.02 - U(piece, s), v.p); v.n = [-k, 0, 0]; }));
+        for (const h of S.holeS) into(`${hide}, holes`, sheet(29, 2, (a, j, v) => { const b = TAU * a / 28, s = h + R * Math.cos(b), x = R * Math.sin(b); put(piece, s, x, j ? outside(piece, s, x) : -U(piece, s) - LINED, v.p); v.n = [-Math.sin(b), 0.001, 0]; }));
+      } else for (const k of [1, -1]) into(`${hide}, holes`, sheet(9, 2, (i, j, v) => { const s = mix(slot0, S.uP, (i / 8) ** 2); put(piece, s, k * slotAt(s), j ? outside(piece, s, k * slotAt(s)) : -U(piece, s), v.p); v.n = [-k, 0, 0]; }));
 
       // round the case's bar, and the short piece round the buckle's
       for (const w of [{ s: 0, dir: -1, y: Math.max(1.2, D.barY - D.bodyY - 0.15), x0: 0 }, ...(piece === 'short' ? [{ s: S.uP, dir: 1, y: o.foldR, x0: SLOT.half }] : [])]) {
@@ -143,7 +145,7 @@ export default (size) => ({
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], r = face > 0 ? 0.36 : 0.27, lean = face > 0 ? 0.08 : 0.3, from = face > 0 ? 0.03 : 0.12;
       into(name, sheet(9, 8, (i, j, v) => {
         const t = i / 8, g = mix(from, 1 - from, t), w = Math.PI * (j / 7 * 1.2 - 0.1), rr = r * Math.sin(Math.PI * (0.08 + 0.84 * t)) ** 0.35, y = lean * (1 - 2 * t) + rr * Math.cos(w), s = a[0] + d[0] * l * g - d[1] * y, x = a[1] + d[1] * l * g + d[0] * y, f = line(piece, s);
-        const lift = -0.36 + 0.3 * Math.sin(Math.PI * t) ** 0.35 + rr * Math.sin(w), slope = 0.9 * (0.5 - t) ** 3 * 8;
+        const lift = -0.44 + 0.3 * Math.sin(Math.PI * t) ** 0.35 + rr * Math.sin(w), slope = 0.9 * (0.5 - t) ** 3 * 8;
         put(piece, s, x, face > 0 ? outside(piece, s, x) + 0.1 + lift : -(U(piece, s) + LINED + 0.02 + lift), v.p);
         const c = Math.cos(w), e = Math.sin(w) * face, ns = -d[1] * c - d[0] * slope, nx = d[0] * c - d[1] * slope; v.n = [nx, e * f.N[0] + ns * f.T[0], e * f.N[1] + ns * f.T[1]]; v.uv = [t * l, j / 7]; v.uv1 = [9, 0];
       }));
@@ -164,7 +166,7 @@ export default (size) => ({
       const round = (cx, cy, a0) => { for (const a of range(a0, a0 + 90, 6)) path.push([cx + R * Math.cos(a * DEG), cy + R * Math.sin(a * DEG), Math.cos(a * DEG), Math.sin(a * DEG)]); };
       path.push([0, lo, 0, -1], [hx - R - 2, lo, 0, -1]); round(hx - R, lo + R, 270); round(hx - R, hi - R, 0); path.push([hx - R - 3, hi, 0, 1], [0, hi, 0, 1], [3 + R - hx, hi, 0, 1]); round(R - hx, hi - R, 90); round(R - hx, lo + R, 180); path.push([2 + R - hx, lo, 0, -1], [0, lo, 0, -1]);
       const run = [0]; path.forEach((p, i) => { if (i) run.push(run[i - 1] + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1])); });
-      const thick = (a) => 0.62 * o.loopT + 0.38 * o.loopT * Math.exp(-(((Math.abs(a) - w + 0.85) / 0.42) ** 2)), prof = [[-w + 0.15, 0], [-w, 0.25], ...range(-w + 0.12, w - 0.12, 20).map((a) => [a, thick(a)]), [w, 0.25], [w - 0.15, 0]];
+      const thick = (a) => o.loopT * (0.7 + 0.3 * Math.exp(-(((Math.abs(a) - w + 0.95) / 0.6) ** 4)) - 0.25 * smooth((Math.abs(a) - w + 0.4) / 0.3)), prof = [[-w + 0.15, 0], [-w, 0.25], ...range(-w + 0.1, w - 0.1, 30).map((a) => [a, thick(a)]), [w, 0.25], [w - 0.15, 0]];
       into('strap-loops', sheet(path.length, prof.length, (i, j, v) => {
         const [x, y, nx, ny] = path[i], [a, t0] = prof[j], b = prof[Math.max(j - 1, 0)], c = prof[Math.min(j + 1, prof.length - 1)], thin = ny < -0.5 ? 0.55 : 1, t = t0 * thin, da = c[0] - b[0], dt = (c[1] - b[1]) * thin, l = Math.hypot(da, dt), m = da / l, g = -dt / l, h = y + ny * t;
         v.p = [x + nx * t, q.P[0] + q.N[0] * h + q.T[0] * a, q.P[1] + q.N[1] * h + q.T[1] * a]; v.n = [nx * m, ny * m * q.N[0] + g * q.T[0], ny * m * q.N[1] + g * q.T[1]]; v.uv = [run[i] + back, a + 2 * ROW]; v.uv1 = [9, 0];
