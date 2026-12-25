@@ -4,8 +4,8 @@
 //   dial: [middle of the disc, its edge, a lit crest, a trough]     flange: the ring that carries the minute track
 //   insert: the ceramic in even light
 export const MODELS = [
-  { ref: 'SLGB023', dial: 'blue', paint: ['#222c4a', '#0f1628', '#46588a', '#171d2f'], flange: '#16213c', insert: 0x0d1930 },
-  { ref: 'SLGB025', dial: 'green', paint: ['#53665f', '#16241f', '#8aa39a', '#3b4c47'], flange: '#233330', insert: 0x22352b },
+  { ref: 'SLGB023', dial: 'blue', paint: ['#2c364b', '#131a28', '#54668a', '#1c2331'], flange: '#16213c', insert: 0x0d1930 },
+  { ref: 'SLGB025', dial: 'green', paint: ['#5d6863', '#1b2522', '#96a69f', '#454e4a'], flange: '#233330', insert: 0x22352b },
 ];
 // What the options panel offers (kit/options.js, kit/picker.js): the one choice there is.
 export const AXES = [{ id: 'dial', name: 'Dial and bezel', choices: [

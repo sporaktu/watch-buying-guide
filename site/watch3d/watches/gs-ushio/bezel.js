@@ -404,7 +404,7 @@ export async function buildBezel({ M, F, report, look }) {
     [[LIP.r0 + 0.03, LIP.z], [LIP.r0, LIP.z - 0.03]], [[LIP.r0, LIP.z - 0.03], [LIP.r0, D.rehautZ + 0.02]],
     [[LIP.r0, D.rehautZ + 0.02], [D.rehautR - 0.02, D.rehautZ + 0.02]], [[D.rehautR - 0.02, D.rehautZ + 0.02], [D.rehautR - 0.02, D.rehautZ - 0.25]],
   ], { segs: 240 });
-  group.add(turning, part(dark, F.dark, 'bezel gasket'), part(seat, F.tiMirror, 'bezel seat'), crystal(M));
+  group.add(turning, part(dark, F.dark, 'bezel gasket'), part(seat, F.tiSeat, 'bezel seat'), crystal(M));
 
   let triangles = 0, calls = 0;
   group.traverse((o) => { if (o.isMesh) calls += o.castShadow ? 2 : 1; if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });

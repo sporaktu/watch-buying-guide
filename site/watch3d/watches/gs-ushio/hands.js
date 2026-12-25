@@ -23,6 +23,7 @@ function plate(outline, windows, [z0, z1]) {
       ...strip(out, z0, out, z1 - EDGE), ...strip(out, z1 - EDGE, inner, z1), ...face(out, [], z0, false),
       ...wins.flatMap((w) => { const back = [...w].reverse(); return strip(back, z1 - SINK - 0.04, back, z1); }),
     ]),
+    groove: windows.length ? flat(beds.flatMap((w) => face(w, [insetPoly(w, 0.055)], z1 - SINK + 0.02))) : null,
     lume: windows.length ? flat(beds.flatMap((w) => face(w, [], z1 - SINK)), PEBBLE_MM) : null,
   };
 }
@@ -49,14 +50,14 @@ export function buildHands({ F, report }) {
   // --- hour. The bar goes on widening past the middle; the tail is cut off by two long corners [R]
   const h = HANDS.hour;
   const hp = plate(mirrored([[0.4, -h.tail], [1.62, -0.97], [h.tipW / 2, h.tip]]), [[[-0.76, 2.17], [0.76, 2.17], [0.39, 7.7], [-0.39, 7.7]]], D.hourZ);
-  const hour = hand('hour', [[hp.top, F.handTop], [hp.edge, F.rhodium], [hp.lume, lume, false], [boss(0.8, D.dialZ - 0.05, D.hourZ[0] + 0.02), F.dark]]);
+  const hour = hand('hour', [[hp.top, F.handTop], [hp.edge, F.rhodium], [hp.lume, lume, false], [hp.groove, F.groove, false], [boss(0.8, D.dialZ - 0.05, D.hourZ[0] + 0.02), F.dark]]);
 
   // --- minute: the head, its neck and the bar are one plate with two windows [R]
   const m = HANDS.minute, base = 8.62;
   const mp = plate(
     mirrored([[0.37, -m.tail - 0.1], [1.43, -2.42], [0.57, base], [m.headW / 2 + 0.03, base], [0, m.tip]]),
     [[[-0.55, 2.15], [0.55, 2.15], [0.205, 8.52], [-0.205, 8.52]], [[-1.1, 9.02], [1.1, 9.02], [0, 11.52]]], D.minuteZ);
-  const minute = hand('minute', [[mp.top, F.handTop], [mp.edge, F.rhodium], [mp.lume, lume, false], [boss(0.95, D.hourZ[1] - 0.03, D.minuteZ[0] + 0.02), F.dark]]);
+  const minute = hand('minute', [[mp.top, F.handTop], [mp.edge, F.rhodium], [mp.lume, lume, false], [mp.groove, F.groove, false], [boss(0.95, D.hourZ[1] - 0.03, D.minuteZ[0] + 0.02), F.dark]]);
 
   // --- seconds: needle, the short arm with its plot, the cap [R]
   const s = HANDS.seconds, [z0, z1] = D.secondsZ, w = s.w / 2, R = s.lumeR, r = 0.77, at = [0, -s.lume];

@@ -229,7 +229,7 @@ export function bar(out, prof, grey, xa, xb, { a, b, nTop = 3, grain, lean = 0, 
 }
 
 /** Light left at a height h on the end of a bar that faces its neighbour across a gap; w: how near the end, 0 to 1. */
-const seamGrey = (h, w) => 1 - w * 0.62 * smooth((UP - 0.1 - h) / 0.75) * (1 - 0.75 * smooth((-0.35 - h) / (DOWN - 0.35)));
+const seamGrey = (h, w) => 1 - w * 0.86 * smooth((UP - 0.1 - h) / 0.62) * (1 - 0.75 * smooth((-0.35 - h) / (DOWN - 0.35)));
 
 // Engraved figures as pen strokes, one unit high, read left to right: stamped marks are single lines on the real one too.
 const curveOf = (cx, cy, rx, ry, a0, a1, n = 9) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
@@ -294,7 +294,7 @@ function link(out, skin, L, k) {
   out.satin.push(...mirrorX([at(clasp.tip[0] - 0.35, -0.3), at(P + lug.tip[0] + 0.35, -0.3), at(P + lug.tip[0] + 0.35, 0.05), at(clasp.tip[0] - 0.35, 0.05)], 5, bandWidth(s0 + P) / 2 - 0.4, FLOOR));
   seamFloor(out, skin, k + 1);
 }
-const FLOOR = 0.3;                                       // light left on the metal down in a seam
+const FLOOR = 0.12;                                      // light left on the metal down in a seam
 /** The floor of the seam between a tongue's end and the next centre bar, about pin j. */
 const seamFloor = (out, skin, j) => { const s = j * P, a = SHAPE.tongue.tip[0] - 0.35, b = SHAPE.centreLug.under[0] + 0.35; out.satin.push(prism([skin(s + a, -0.2), skin(s + b, -0.2), skin(s + b, 0.15), skin(s + a, 0.15)], -5.05, 5.05, FLOOR)); };
 

@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, lathe, flatRing, gridGeo, merge } from '../../kit/geo.js';
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
+import { also } from './finish.js';
 import { arcSans, sans } from './letters.js';
 import { medalParts, pebbledGround, reliefTop } from './medal.js';
 
@@ -58,15 +59,34 @@ const BOX = { r: 12.5, at: 48.3, w: 1.55, h: 1.04, cap: 0.68 };   // [R] "A0" in
 
 function engraving(M) {
   const HALF = 13.8, { c, x } = mmCanvas(3072, HALF);
-  x.strokeStyle = x.fillStyle = '#ffffff';
-  for (const { r, cap, weight, words } of LINES) for (const [text, a, b] of words) arcSans(x, text, r, 180 - (a + b) / 2, cap, { weight, inward: true, fit: (b - a) * DEG * r });
-  onCircle(x, BOX.r, 180 - BOX.at, () => { sans(x, 'A0', BOX.cap, { weight: 0.12 }); x.lineWidth = 0.09; x.strokeRect(-BOX.w / 2, -BOX.h / 2, BOX.w, BOX.h); }, true);
+  // Twice: a dark line a little wider, then the pale one, so the words keep an edge where a bright wedge crosses them.
+  for (const [ink, more] of [['#5f5c57', 0.07], ['#ffffff', 0]]) {
+    x.strokeStyle = x.fillStyle = ink;
+    for (const { r, cap, weight, words } of LINES) for (const [text, a, b] of words) arcSans(x, text, r, 180 - (a + b) / 2, cap, { weight: weight + more, inward: true, fit: (b - a) * DEG * r });
+    onCircle(x, BOX.r, 180 - BOX.at, () => { sans(x, 'A0', BOX.cap, { weight: 0.12 + more }); x.lineWidth = 0.09 + more; x.strokeRect(-BOX.w / 2, -BOX.h / 2, BOX.w, BOX.h); }, true);
+  }
   const map = new THREE.CanvasTexture(c); map.anisotropy = M.maxAniso; map.colorSpace = THREE.SRGBColorSpace;
   const g = flatRing(8.8, HALF - 0.1, FACE + 0.006, { segs: 160 }), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF));
   return new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({
     name: 'laser engraving', color: 0xdedbd4, metalness: 0.4, roughness: 0.75, map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   }));
+}
+
+/**
+ * The turned face's fan of light. Turning leaves rings of fine grooves, and a groove throws a lamp back only where it lies
+ * square to the line halfway between lamp and eye: so each lamp is a pair of bright wedges through the middle, which sweep
+ * round as the watch turns. The site's rooms are too even to draw them, so three lamps are worked out here, placed so that
+ * the wedges fall where they do on the maker's picture. They only share out the light that is there: at night they go dark.
+ */
+const FAN = [[0.25, 0.75, -0.6, 0.13, 0.62], [-0.72, 0.5, -0.5, 0.09, 0.5], [0.85, -0.12, -0.5, 0.06, 0.26]];   // direction in the watch, width, strength
+function fanned(F) {
+  const m = F.again(F.tiSatin.clone(), 'satin'), lamp = ([x, y, z, w, k]) => `fan += ${k.toFixed(2)} * exp( - pow2( dot( normalize( normalize( ( viewMatrix * vec4( ${[x, y, z].map((v) => v.toFixed(3)).join(', ')}, 0.0 ) ).xyz ) + geometryViewDir ), groove ) / ${w.toFixed(2)} ) );`;
+  m.name = 'turned titanium';
+  also(m, 'fan', `{ vec3 groove = normalize( cross( geometryNormal, material.anisotropyT ) ); float fan = 0.74;
+    ${FAN.map(lamp).join('\n    ')}
+    reflectedLight.indirectSpecular *= fan; reflectedLight.directSpecular *= fan; }`);
+  return m;
 }
 
 export async function buildBack({ M, F, report }) {
@@ -81,7 +101,8 @@ export async function buildBack({ M, F, report }) {
     lathe([[[D.backFaceR, FACE - 0.03], [D.backFaceR - 0.03, FACE]]], { segs: 240 })]), F.tiMirror, 'back edge');
   // the turned face: rings, so that the grain keeps its scale from the rim to the medallion
   const rings = [D.backFaceR - 0.03, 13, 11, 9, D.backRimR];
-  add(merge([...rings.slice(1).map((r, i) => lathe([[[rings[i], FACE], [r, FACE]]], { segs: 240 })), ...o.floors]), F.tiSatin, 'back face');
+  add(merge([...rings.slice(1).map((r, i) => lathe([[[rings[i], FACE], [r, FACE]]], { segs: 240 }))]), fanned(F), 'back face').receiveShadow = false;   // the key lamp only grazes it: its shadow map drew a weave there
+  add(merge(o.floors), F.tiSatin, 'back notch floors');
   add(medal.top, reliefTop(F), 'back relief');
   add(medal.ground, pebbledGround(F, medal.outlines), 'back medallion ground');
   add(lathe([[[JOINT, 0.02], [RIM - 0.05, 0.02]]], { segs: 160 }), F.dark, 'back joint');

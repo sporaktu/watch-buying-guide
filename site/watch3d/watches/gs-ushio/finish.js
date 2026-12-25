@@ -20,7 +20,7 @@ export const COL = {
   rhodium: 0xd3d4d4,      // frames of the hands and markers, applied GS
   hand: 0xc3c4c3,         // the hands' brushed tops
   white: 0xe9eae8,        // the paint in the bezel's cuts, the dial's print
-  lume: 0xdbe3df,         // LumiBrite by day: a white, slightly green; the lamps are warm, so the paint is cooler than it looks
+  lume: 0xc6cdc9,         // LumiBrite by day: a white, slightly green; the lamps are warm, so the paint is cooler than it looks
 };
 /** LumiBrite in the dark, sampled off the maker's night picture: (160,237,176), the bezel's pip (172,253,206). */
 export const GLOW = '#a0edb0', GLOW_PIP = '#acfdce';
@@ -78,6 +78,18 @@ function toned(m, tone, key, least = 0) {
   m.customProgramCacheKey = () => `gs ushio ${key} ${least}`;
   return m;
 }
+/** One more thing done to the light a metal sends back (reflectedLight), after whatever its shader does already. */
+export function also(m, key, glsl) {
+  const before = m.onBeforeCompile, was = m.customProgramCacheKey();
+  m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${glsl}`); };
+  m.customProgramCacheKey = () => `${was} ${key}`;
+  return m;
+}
+// The wall round the dial and the crystal's seat stand upright in a well: seen from in front they mirror the dark dial at their
+// foot, not the sky. On the maker's front picture they are (45,51,56) to (71,71,78); from low down they are bright brushed metal.
+const WELL = `{ float over = dot( geometryViewDir, normalize( ( viewMatrix * vec4( 0.0, 0.0, 1.0, 0.0 ) ).xyz ) );
+  float sky = mix( 0.66, 0.2, smoothstep( 0.45, 0.97, over ) );
+  reflectedLight.indirectSpecular *= sky; reflectedLight.directSpecular *= sky; }`;
 const TI = [1.025, 1.0, 0.95], RH = [1.0, 1.0, 1.0];
 
 /** Call once in build(). F.dispose() frees the room. */
@@ -98,6 +110,8 @@ export function makeFinish(M, renderer) {
   F.tiSatin.color.set(COL.satin); F.tiSatin.metalness = 1; F.tiSatin.roughness = 0.33; F.tiSatin.anisotropy = 0.5; F.tiSatin.normalScale.set(0.24, 0.24);
   F.tiSatinAO = F.tiSatin.clone(); F.tiSatinAO.vertexColors = true;
   for (const m of [F.tiSatin, F.tiSatinAO]) sparkle(F.again(own(m, 1.05), 'satin'), 1.1);
+  F.tiWall = also(F.again(F.tiSatin.clone(), 'satin'), 'well', WELL); F.tiWall.name = 'wall round the dial';
+  F.tiSeat = also(F.again(F.tiMirror.clone(), 'ti'), 'well', WELL); F.tiSeat.name = 'seat of the crystal';
   F.tiBlast = T.blasted; F.tiBlast.color.set(COL.blast);     // grounds of engravings, the crown's face
   F.dark = new THREE.MeshStandardMaterial({ name: 'dark', color: 0x100f0e, metalness: 0.4, roughness: 0.7 });   // seams, holes, gaskets
   // --- hands, markers, applied letters
@@ -110,6 +124,7 @@ export function makeFinish(M, renderer) {
   // --- paint and lume
   F.white = new THREE.MeshPhysicalMaterial({ name: 'white paint', color: COL.white, metalness: 0, roughness: 0.5, specularIntensity: 0.5 });
   F.lume = M.lume.clone(); F.lume.name = 'lume'; F.lume.color.set(COL.lume); F.lume.userData.lume = { color: GLOW, strength: 1 };
+  F.groove = new THREE.MeshStandardMaterial({ name: 'groove round the lume', color: 0x6f7a76, metalness: 0, roughness: 0.8 });   // [R] a thin gray-green line round every bed
   F.lumePip = F.lume.clone(); F.lumePip.name = 'lume of the pip'; F.lumePip.userData.lume = { color: GLOW_PIP, strength: 1 };
   return F;
 }

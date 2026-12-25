@@ -23,6 +23,7 @@ const turned = (poly, a) => { const c = Math.cos(a * DEG), s = Math.sin(a * DEG)
 // ---------------------------------------------------------------------------------------------------------------
 const FOOT = 0.3, SLOPE = 0.215;       // [R] height of the foot [E], width of the slope seen from above
 const RIM = 0.14, PROUD = 0.045;       // [R] the bed's border round the plate; [E] how far the plate stands over it
+const GROOVE = 0.04;                   // [R] the thin line round the plate, a pixel wide on the maker's front picture
 const LIP = 0.075;                     // [E] the bed lies this far under the edge
 
 function marker(outline, h) {
@@ -30,17 +31,18 @@ function marker(outline, h) {
   const z = Z + h, low = z - LIP, back = (p) => [...p].reverse();
   return {
     frame: [...strip(out, Z - 0.06, out, Z + FOOT), ...strip(out, Z + FOOT, edge, z), ...strip(back(bed), low - 0.03, back(edge), z)],
+    groove: face(insetPoly(plate, -GROOVE), [plate], low + 0.02),
     lume: [...face(insetPoly(bed, -0.01), [], low), ...strip(plate, low - 0.01, top, low + PROUD), ...face(top, [], low + PROUD)],
   };
 }
 const barOf = ({ r0, r1, w }) => [[-w / 2, r0], [w / 2, r0], [w / 2, r1], [-w / 2, r1]];
 
 function markers() {
-  const frame = [], lume = [], add = (m) => { frame.push(...m.frame); lume.push(...m.lume); };
+  const frame = [], lume = [], groove = [], add = (m) => { frame.push(...m.frame); lume.push(...m.lume); groove.push(...m.groove); };
   for (let i = 1; i < 12; i++) { const m = i % 3 ? DIAL.marker : DIAL.marker369; add(marker(turned(barOf(m), i * 30), m.h)); }
   const t = DIAL.marker12, right = [[0, t.y0], [t.x0, t.y0], [t.x1, t.shoulderY], [t.topX, t.y1], [0, t.y1]];
   for (const s of [1, -1]) add(marker(right.map(([x, y]) => [s * x, y]), t.h));
-  return { frame: flat(frame), lume: flat(lume, PEBBLE_MM) };
+  return { frame: flat(frame), lume: flat(lume, PEBBLE_MM), groove: flat(groove) };
 }
 
 /** The gauge's hand: a tapering bar with a ridge of slopes on a turned boss, polished all over. */
@@ -144,7 +146,7 @@ function paintSurface() {
 function lacquer(m, most, lamps) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      { vec3 hue = mix( vec3( 1.0 ), diffuseColor.rgb / max( 1e-3, max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) ), 0.65 );
+      { vec3 hue = mix( vec3( 1.0 ), diffuseColor.rgb / max( 1e-3, max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ) ), 0.5 );
         reflectedLight.indirectSpecular = hue * dot( reflectedLight.indirectSpecular, vec3( 0.3333 ) );
         reflectedLight.directSpecular = hue * dot( reflectedLight.directSpecular, vec3( 0.3333 ) );
         vec3 a = reflectedLight.indirectSpecular, b = reflectedLight.directSpecular;
@@ -181,11 +183,12 @@ export async function buildDial({ M, F, report, look }) {
     for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
   }
   const face3d = add(merge([plate, track]), paint(height, look), 'dial plate and minute ring');
-  add(lathe([[[D.rehautR, D.rehautZ], [D.flangeR1, D.flangeZ1 - 0.02]]], { segs: 200 }), F.tiSatin, 'wall above the dial');
+  add(lathe([[[D.rehautR, D.rehautZ], [D.flangeR1, D.flangeZ1 - 0.02]]], { segs: 200 }), F.tiWall, 'wall above the dial');
 
   const marks = markers(), pebble = pebbleMap();
   add(marks.frame, F.rhodium, 'markers');
   add(marks.lume, pebbled(F.lume, pebble), 'markers, lume');
+  add(marks.groove, F.groove, 'markers, groove').castShadow = false;
   add(gaugeHand(), F.rhodium, 'reserve hand');
   const frost = F.again(F.rhodium.clone(), 'rh'); frost.name = 'frosted rhodium'; frost.roughness = 0.3; frost.color.set(0xe9eaea);
   if (F.room) { frost.envMap = F.room; frost.envMapIntensity = 1.45; }
