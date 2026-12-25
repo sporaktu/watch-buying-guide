@@ -1,11 +1,107 @@
-// STAND-IN for the dial.
+// The dial: one flat plate under the case's frame. The print is painted once, white on black, as a mask (numerals.js has the shapes); the
+// shader takes everything else from it: the ink's colour, the raised edge of the pad print and its gloss. So one picture serves all.
+// The silvered ground is a matt surface that takes the room's light and the hands' shadows; its tone is worked out in screen colours from
+// the maker's front picture, so it can neither bleach nor turn grey when the watch tips. The black lacquer mirrors the room instead.
 import * as THREE from '../../vendor/three.module.js';
+import { bevelPlate, roundPoly } from '../../kit/geo.js';
+import { widest } from './finish.js';
+import { printFor, drawPrint } from './numerals.js';
+
+const f = (v) => v.toFixed(5);
+// How each ground takes the light. day: what a white matt dial gives back by day, on which the tones are laid; raise: how far the print
+// stands up (its slope at the edge) [R] WSTA0106-4 and 0107-3 show a grey light along its upper left edges, the SolarBeat macros none;
+// grain: how far the tone moves from grain to grain [R] 1.3 % in the front picture, 2.5 % in the macro, 0.03 mm across
+const LOOK = {
+  silver: { raise: 0.05, gloss: 0.24, most: 0.3, grain: 0.05 },
+  solar: { raise: 0.012, gloss: 0.3, most: 0.12, grain: 0.03 },
+  plain: { raise: 0.012, gloss: 0.07, most: 0.35, grain: 0 },
+};
+const DAY = 1.63, DAY_CASE = 1.63;
+
+/** Puts lines into three.js's own shader; a line it no longer has is an error, not a silent miss. */
+function hook(m, key, { uniforms, vertex, head, swaps }) {
+  const put = (src, [from, to]) => { if (!src.includes(from)) throw new Error(`the page's shader has no ${from}`); return src.replace(from, () => to); };
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, uniforms); s.vertexShader = vertex.reduce(put, s.vertexShader); s.fragmentShader = [['void main() {', `${head}\nvoid main() {`], ...swaps].reduce(put, s.fragmentShader); };
+  m.customProgramCacheKey = () => `tank dial ${key}`;
+  return m;
+}
+
+const HEAD = `
+varying vec3 vAt; varying vec3 vAcross; varying vec3 vUp;
+uniform sampler2D uPrint; uniform vec3 uGround, uInk; uniform vec2 uSize; uniform float uDots;
+const vec3 LIGHT = vec3( 0.2126, 0.7152, 0.0722 );
+// the light that must leave a surface for the screen to show the colour c: the page's Neutral tone curve turned back
+vec3 sent( vec3 c ) {
+  float top = max( c.r, max( c.g, c.b ) );
+  if ( top > 0.76 ) c *= ( 0.0576 / ( 1.0 - min( top, 0.97 ) ) + 0.52 ) / top;
+  float low = min( c.r, min( c.g, c.b ) );
+  return c + ( low < 0.04 ? sqrt( max( low, 0.0 ) / 6.25 ) - low : 0.04 );
+}
+float chance( ivec2 p ) {
+  uvec2 v = uvec2( p ) * 1664525u + 1013904223u;
+  v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u; v.x += v.y * 1664525u; v ^= v >> 16u;
+  return float( v.x ) / 4294967296.0 - 0.5;
+}
+/** Grain \`wide\` mm across; finer than the screen's dots it fades. */
+float grain( vec2 at, float wide, float dots ) {
+  vec2 p = at / wide, i = floor( p ), t = smoothstep( 0.0, 1.0, p - i ); ivec2 n = ivec2( i );
+  return mix( mix( chance( n ), chance( n + ivec2( 1, 0 ) ), t.x ), mix( chance( n + ivec2( 0, 1 ) ), chance( n + ivec2( 1, 1 ) ), t.x ), t.y ) * ( 1.0 - smoothstep( 0.6, 1.8, dots / wide ) );
+}`;
+
+function plateMaterial(print, dots, [w, h], face, look, plain) {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
+  m.userData.sparkle = { room: plain ? 'sharp' : 'soft', strength: 1 };       // the display case gives matt parts half its room; the dial takes all of it
+  return hook(m, plain ? 'plain' : face.solar ? 'solar' : 'silver', {
+    uniforms: { uPrint: { value: print }, uGround: { value: new THREE.Color(face.ground) }, uInk: { value: new THREE.Color(face.ink) }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots } },
+    vertex: [['void main() {', 'varying vec3 vAt; varying vec3 vAcross; varying vec3 vUp;\nvoid main() {'], ['#include <begin_vertex>', `#include <begin_vertex>
+  vAt = position; vAcross = normalize( ( modelViewMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz ); vUp = normalize( ( modelViewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );`]],
+    head: HEAD,
+    swaps: [
+      ['#include <roughnessmap_fragment>', `
+  vec2 at = vAt.xy, dx = dFdx( at ), dy = dFdy( at ), spot = at / uSize + 0.5;
+  float dots = max( max( length( dx ), length( dy ) ), 1e-4 );
+  float ink = textureGrad( uPrint, spot, 0.7 * dx / uSize, 0.7 * dy / uSize ).r;
+  float roughnessFactor = ${plain ? f(look.gloss) : `mix( 1.0, ${f(look.gloss)}, ink )`};`],
+      ['#include <normal_fragment_maps>', `
+  { float blur = max( log2( 0.075 * uDots ), log2( dots * uDots ) ), e = 0.04;
+    vec2 slope = vec2( textureLod( uPrint, spot + vec2( e, 0.0 ) / uSize, blur ).r - textureLod( uPrint, spot - vec2( e, 0.0 ) / uSize, blur ).r,
+      textureLod( uPrint, spot + vec2( 0.0, e ) / uSize, blur ).r - textureLod( uPrint, spot - vec2( 0.0, e ) / uSize, blur ).r ) / ( 2.0 * e );
+    normal = normalize( normal - ${f(look.raise)} * ink * ( vAcross * slope.x + vUp * slope.y ) ); }`],
+      ['#include <opaque_fragment>', `{
+  float day = ${f(DAY)}, dawn = 1.0;
+  #ifdef USE_ENVMAP
+    day = mix( ${f(DAY_CASE)}, day, smoothstep( 0.15, 0.6, envMapIntensity ) );
+    dawn = smoothstep( 0.05, 0.1, envMapIntensity );
+  #endif
+  float lit = min( dot( totalDiffuse, LIGHT ) / day, 1.03 ), gloss = dot( totalSpecular, LIGHT );
+  gloss *= gloss * gloss / ( gloss * gloss + 0.0036 ) / ( 1.0 + gloss / ${f(look.most)} );        // flat ink stays black, its lit edges shine
+  float speck = ${look.grain ? `${f(look.grain)} * ( grain( at, 0.032, dots ) + 0.5 * grain( at + 7.3, 0.011, dots ) + 0.45 * grain( at + 3.1, 0.09, dots ) )` : '0.0'};
+  lit = pow( lit, 1.35 );                       // [R] the hands' shadows are deeper than the page's lamps leave them
+  vec3 ground = uGround * lit * ( 1.0 + speck ), print = uInk * lit;
+  ${plain ? 'ground += gloss * ( 1.0 - ink );' : 'print += gloss;'}
+  outgoingLight = sent( mix( ground, print, ink ) );
+}
+#include <opaque_fragment>`],
+    ],
+  });
+}
+
 export default (size) => ({
-  buildDial({ face, model }) {
-    const D = size.of(model), f = face(model), group = new THREE.Group(); group.name = 'dial';
-    const box = (w, h, d, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })); m.position.set(x, y, z); group.add(m); };
-    box(2 * D.innerX, 2 * D.bezelY, D.dialT, 0, 0, D.dialTop - D.dialT / 2, f.ground);
-    for (const [x, y] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) box(x ? 2 : 0.8, x ? 0.8 : 2, 0.04, x * 7, y * 8, D.dialTop + 0.02, f.ink);
-    return { group };
+  buildDial({ face, model, renderer }) {
+    const D = size.of(model), look = face(model), plain = look.print === 'plain', group = new THREE.Group(), own = []; group.name = 'dial';
+
+    // the print, white on black: only what the opening shows
+    const w = 2 * D.openX, h = 2 * D.openY, high = widest(renderer), k = high / h, c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = high;
+    const x = c.getContext('2d');
+    x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
+    x.fillStyle = x.strokeStyle = '#fff'; drawPrint(x, printFor(D, { solar: look.solar, plain }));
+    const print = new THREE.CanvasTexture(c); own.push(print);
+    print.format = THREE.RedFormat; print.colorSpace = THREE.NoColorSpace; print.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
+
+    const X = D.bezelX - 0.1, Y = D.bezelY - 0.1, r = Math.max(D.bezelR - 0.1, 0.1);
+    const plate = bevelPlate(roundPoly([[X, -Y], [X, Y], [-X, Y], [-X, -Y]], r, 8), D.dialTop - D.dialT, D.dialTop, 0.03, { under: true });
+    const m = plateMaterial(print, k, [w, h], look, LOOK[plain ? 'plain' : look.solar ? 'solar' : 'silver'], plain); own.push(plate, m);
+    const mesh = new THREE.Mesh(plate, m); mesh.name = 'dial plate'; mesh.receiveShadow = true; group.add(mesh);
+    return { group, dispose() { for (const o of own) o.dispose(); } };
   },
 });

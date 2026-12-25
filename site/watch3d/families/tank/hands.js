@@ -1,11 +1,130 @@
-// STAND-IN for the hands.
+// The hands: two swords of blued steel, or of rhodium on the black dial. Each blade is a gentle dome across, straight sides widening from
+// the hub to a shoulder, then a short sharp point; each sits on a round hub of its own with a rounded rim, the minute hand's on top, and a
+// polished steel pin stands in the middle. Lengths and heights are D's; widths and hubs are read off the macros, see SHAPE.
 import * as THREE from '../../vendor/three.module.js';
+import { lathe, merge } from '../../kit/geo.js';
+import { lifted } from './finish.js';
+
+const DEG = Math.PI / 180, f = (v) => v.toFixed(4);
+
+// NOT IN DIMS: the hands' own shape. [R] WSTA0106-4 and WSTA0138-4 (82.4 px a mm), WSTA0107-3 and WSTA0137-4 (93.6), each hand turned
+// upright: root: how wide 1 mm from the middle; wide: at the shoulder; point: from the shoulder to the tip; hub, disc: the radii of the hour
+// hand's hub and of the minute hand's. D.hourW and D.minuteW (0.95 and 0.78, 0.86 and 0.62) are wider than any of the pictures show.
+const SHAPE = {
+  large: { hour: { root: 0.47, wide: 0.69, point: 0.69 }, minute: { root: 0.43, wide: 0.64, point: 0.77 }, hub: 1.01, disc: 0.79 },
+  small: { hour: { root: 0.38, wide: 0.6, point: 0.6 }, minute: { root: 0.25, wide: 0.49, point: 0.5 }, hub: 0.93, disc: 0.75 },
+};
+const DOME = 0.085;        // how far a blade falls from its ridge to its edge [E] from the light across it: bright, blue and navy side by side
+const EDGE = 0.022;        // the soft edge between dome and side wall [R] a hairline of light in WSTA0138-4
+const FLARE = 0.09;        // the hour blade widens where it runs into its hub [R]
+
+// NOT IN DIMS: blued steel, screen colours from shade to light. [R] WSTA0106-4 and 0138-4 across the blades: (17,26,40) to (5,30,60) at the
+// dark edge, (18,61,109) on the flat hub (which mirrors about 0.65 of white in the studio, seen from the front), (9,102,153) to (0,112,194), (30,160,198) to (0,169,231) in the light
+const BLUES = [[0.0, [8, 22, 48]], [0.2, [12, 40, 80]], [0.65, [16, 62, 112]], [1.2, [8, 102, 160]], [2.2, [30, 160, 212]], [5, [120, 200, 232]]];
+
+/** Steel that shows its own oxide: the room's light picks the place on the scale from navy to bright blue, so it is never black nor grey. */
+function blued() {
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.24 });
+  m.userData.sparkle = { room: 'soft', strength: 1 };
+  const tone = ([r, g, b]) => { const c = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); return `vec3( ${f(c.r)}, ${f(c.g)}, ${f(c.b)} )`; };
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{
+      float light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), dawn = 1.0;
+      #ifdef USE_ENVMAP
+        dawn = smoothstep( 0.02, 0.1, envMapIntensity );        // at night the scale's dark end goes down with the room
+      #endif
+      vec3 c = ${tone(BLUES[0][1])};
+      ${BLUES.slice(1).map(([at, rgb], i) => `c = mix( c, ${tone(rgb)}, smoothstep( ${f(BLUES[i][0])}, ${f(at)}, light ) );`).join('\n      ')}
+      c *= mix( clamp( light * 6.0, 0.0, 1.0 ), 1.0, dawn );
+      float low = min( c.r, min( c.g, c.b ) );
+      outgoingLight = c + ( low < 0.04 ? sqrt( max( low, 0.0 ) / 6.25 ) - low : 0.04 );      // the page's tone curve turned back
+    }
+    #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'tank blued steel';
+  return m;
+}
+
+/** A surface from rows of [x, y, z, nx, ny, nz]. */
+function sheet(rows, out) {
+  const n = rows[0].length;
+  for (let i = 0; i + 1 < rows.length; i++) for (let j = 0; j + 1 < n; j++) {
+    const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j + 1], d = rows[i + 1][j];
+    for (const t of [[a, b, c], [a, c, d]]) {
+      const u = [0, 1, 2].map((k) => t[1][k] - t[0][k]), v = [0, 1, 2].map((k) => t[2][k] - t[0][k]), m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      if (Math.hypot(...m) < 1e-9) continue;
+      const right = m[0] * t[0][3] + m[1] * t[0][4] + m[2] * t[0][5] > 0;
+      for (const p of right ? t : [t[0], t[2], t[1]]) { out.p.push(p[0], p[1], p[2]); const l = Math.hypot(p[3], p[4], p[5]); out.n.push(p[3] / l, p[4] / l, p[5] / l); }
+    }
+  }
+}
+
+/** A sword from y = start to y = long, its ridge at z = top, its underside at z = foot. */
+function blade({ long, root, wide, point, start, foot, top, flare = 0 }) {
+  const out = { p: [], n: [] }, S = long - point, body = (y) => (root + (wide - root) * (y - 1) / (S - 1)) / 2, W = 0.012, N = 14;
+  const swell = (y) => { const d = y - start; return flare && d < flare ? flare - Math.sqrt(Math.max(flare * flare - (flare - d) ** 2, 0)) : 0; };
+  const side = [(y) => body(y) + swell(y), (y) => W + (body(S) - W) * (long - y) / point];
+  const parts = [[...(flare ? [0, 0.08, 0.25, 0.5, 0.75, 1].map((t) => start + flare * t) : [start]), ...[1, 2, 3, 4].map((t) => start + flare + (S - start - flare) * t / 4)], [0, 0.25, 0.5, 0.75, 1].map((t) => S + point * t)];
+  parts.forEach((ys, part) => {
+    const edge = side[part], top_ = [], soft = [[], []], wall = [[], []], under = [];
+    for (const y of ys) {
+      const e = edge(y), h = body(y), g = 1e-4, sl = (edge(Math.min(y + g, ys[ys.length - 1])) - edge(Math.max(y - g, ys[0]))) / (Math.min(y + g, ys[ys.length - 1]) - Math.max(y - g, ys[0])), dh = (body(y + g) - body(y - g)) / (2 * g);
+      const z = (x) => top - DOME * Math.min((x / h) ** 2, 1.3), inn = Math.max(e - EDGE, e * 0.3), row = [], low = [];
+      for (let j = 0; j <= N; j++) { const x = inn * (2 * j / N - 1); row.push([x, y, z(x), 2 * DOME * x / (h * h), -2 * DOME * x * x * dh / h ** 3, 1]); low.push([e * (2 * j / N - 1), y, foot, 0, 0, -1]); }
+      top_.push(row); under.push([low[0], low[N]]);
+      [-1, 1].forEach((s, k) => {
+        const o = [s, -Math.max(-1.5, Math.min(1.5, sl))], l = Math.hypot(...o), nx = o[0] / l, ny = o[1] / l, zi = z(inn), zo = zi - EDGE;
+        soft[k].push([[s * inn, y, zi, nx * 0.55, ny * 0.55, 0.83], [s * e, y, zo, nx * 0.9, ny * 0.9, 0.43]]);
+        wall[k].push([[s * e, y, zo, nx, ny, 0], [s * e, y, foot, nx, ny, 0]]);
+      });
+    }
+    sheet(top_, out); sheet(under, out); for (const k of [0, 1]) { sheet(soft[k], out); sheet(wall[k], out); }
+  });
+  // the end that stands at the hub, and the blunt point
+  for (const [y, e, h, n] of [[start, side[0](start), body(start), -1], [long, W, body(long), 1]]) {
+    const row = [], low = [];
+    for (let j = 0; j <= N; j++) { const x = e * (2 * j / N - 1); row.push([x, y, top - DOME * Math.min((x / h) ** 2, 1.3), 0, n, 0]); low.push([x, y, foot, 0, n, 0]); }
+    sheet([row, low], out);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(out.n, 3));
+  return g;
+}
+
+/** A round hub with a rounded rim, very slightly domed, bored for the pin. */
+function hub(r, z0, z1, { round, hole, dome, segs = 72 }) {
+  const rim = [], face = [];
+  for (let i = 0; i <= 5; i++) { const a = i / 5 * Math.PI / 2; rim.push([r - round + round * Math.cos(a), z1 - dome - round + round * Math.sin(a)]); }
+  const top = (q) => z1 - dome * ((q - hole) / (r - round - hole)) ** 2;
+  for (let i = 0; i <= 4; i++) { const q = r - round + (hole + 0.02 - r + round) * i / 4; face.push([q, top(q)]); }
+  const g = lathe([[[hole, z0], [r, z0]], [[r, z0], rim[0]], rim, face, [face[4], [hole, z1 - 0.02]], [[hole, z1 - 0.02], [hole, z0]]], { segs });
+  return clean(g);
+}
+/** Without index and picture places, so that turned and drawn pieces go into one mesh. */
+function clean(g) { const o = g.index ? g.toNonIndexed() : g; if (o !== g) g.dispose(); o.deleteAttribute('uv'); return o; }
+
 export default (size) => ({
-  buildHands({ model }) {
-    const D = size.of(model), group = new THREE.Group(), mat = new THREE.MeshPhysicalMaterial({ color: 0x1f5f9a, metalness: 1, roughness: 0.2 }); group.name = 'hands';
-    const hand = (l, w, z) => { const h = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w, l, D.handT), mat); m.position.set(0, l / 2, z + D.handT / 2); h.add(m); group.add(h); return h; };
-    const hour = hand(D.hourL, D.hourW, D.hourZ), minute = hand(D.minuteL, D.minuteW, D.minuteZ);
-    const tick = (date) => { const m = date.getMinutes() + date.getSeconds() / 60; minute.rotation.z = -m * Math.PI / 30; hour.rotation.z = -((date.getHours() % 12) + m / 60) * Math.PI / 6; };
-    return { group, tick };
+  buildHands({ M, metal, face, model, report }) {
+    const D = size.of(model), F = metal(model), blue = face(model).hands === 'blue', shape = SHAPE[D.openX > 8.35 ? 'large' : 'small'], group = new THREE.Group(), own = []; group.name = 'hands';
+    const steel = blue ? blued() : lifted(M.rhodium.clone(), 0.14, 0.14); own.push(steel);
+    const add = (to, g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); to.add(o); return o; };
+
+    // from the dial up: the hour hand and its hub, 0.05 of air, the minute hand's hub and the hand on it, the pin
+    const hourTop = D.minuteZ - 0.09, discTop = D.minuteZ + D.handT - 0.012, hole = D.pinR, make = (name, parts) => { const g = new THREE.Group(); g.name = name; add(g, merge(parts), steel, name); group.add(g); return g; };
+    const hour = make('hour hand', [blade({ ...shape.hour, long: D.hourL, start: shape.hub - 0.03, foot: D.hourZ, top: D.hourZ + D.handT, flare: FLARE }), hub(shape.hub, D.hourZ - 0.02, hourTop, { round: 0.05, hole, dome: 0.006 })]);
+    const minute = make('minute hand', [blade({ ...shape.minute, long: D.minuteL, start: shape.disc - 0.075, foot: D.minuteZ, top: D.minuteZ + D.handT }), hub(shape.disc, D.minuteZ - 0.04, discTop, { round: 0.06, hole, dome: 0.012 })]);
+
+    const p = D.pinR - 0.028, lip = D.pinTop - 0.045, crown = []; for (let i = 0; i <= 6; i++) { const a = i / 6; crown.push([p * (1 - a), lip + 0.045 * (1 - (1 - a) ** 2.4)]); } crown[6][0] = 0.0005;
+    add(group, clean(lathe([[[p, D.dialTop - 0.05], [p, lip]], crown], { segs: 40 })), F.soft, 'pin');
+    add(group, clean(lathe([[[0.42, D.dialTop - 0.05], [0.42, D.hourZ]]], { segs: 24 })), F.dark, 'cannon');
+
+    const stack = [['the dial', D.dialTop], ['the hour hand', D.hourZ - 0.02], ['its hub', hourTop], ['the minute hand\'s hub', D.minuteZ - 0.04], ['its top', discTop], ['the pin', D.pinTop], ['the crystal', D.glassTop - D.glassT]];
+    for (let i = 1; i < stack.length; i++) if (stack[i][1] - stack[i - 1][1] < 0.02) report.warnings.push(`hands: ${stack[i][0]} does not clear ${stack[i - 1][0]}`);
+
+    /** Local time; both hands glide, nothing here moves by itself. */
+    const tick = (now) => {
+      const m = now.getMinutes() + (now.getSeconds() + now.getMilliseconds() / 1000) / 60, h = (now.getHours() % 12) + m / 60;
+      minute.rotation.z = -m * 6 * DEG; hour.rotation.z = -h * 30 * DEG;
+    };
+    return { group, tick, hands: { hour, minute }, dispose() { for (const o of own) o.dispose(); } };
   },
 });
