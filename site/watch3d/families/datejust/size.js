@@ -110,7 +110,7 @@ export function sizeOf({ D, over, ...tables }) {
   function own(part, name, value) {
     const given = tables[part]?.[name];
     if (given === undefined) return value;
-    return typeof value === 'object' && !Array.isArray(value) ? { ...value, ...given } : given;
+    return value && typeof value === 'object' && !Array.isArray(value) ? { ...value, ...given } : given;
   }
 
   const made = new Map();

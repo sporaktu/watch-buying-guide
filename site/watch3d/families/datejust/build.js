@@ -79,7 +79,7 @@ const isSolid = (m) => toneOf(m.material) !== m.material;
 const BODY = { key: (m) => (isSolid(m) ? m.material : 'steel'), parts: () => PARTS.slice(0, 2) };
 
 const finish = (M, renderer, size) => {
-  const rooms = makeRooms(renderer), F = makeFinish(M, rooms);
+  const rooms = makeRooms(renderer, size), F = makeFinish(M, rooms);
   return { F, dress: (metal) => inMetal(F, metal, size.own('finish', 'APPLIED', {}), M), dispose: () => rooms.dispose() };
 };
 

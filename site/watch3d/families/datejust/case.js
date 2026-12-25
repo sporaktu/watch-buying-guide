@@ -31,6 +31,15 @@ export default (size) => {
   // NOT IN DIMS: how far the flank's top and foot lie inside its widest line. The front view shows 0.1 to 0.15 of flank outside the
   // bright edge [R]; how the bow is spread over the height is estimated.
   const BARREL_TOP = 0.2, BARREL_FOOT = 0.07, BARREL_POWER = 2.5, BELLY = 0.45;
+  // How far in the flank's top edge lies, for a size measured along its whole length: [y, inset], eased through; else it follows BARREL_TOP and the height.
+  const INSET = size.own('case', 'INSET', []);
+  function insetAt(y) {
+    let i = 0;
+    while (i < INSET.length - 2 && y > INSET[i + 1][0]) i++;
+    const p = (k) => INSET[Math.min(INSET.length - 1, Math.max(0, k))], [a, b, c, d] = [i ? p(i - 1) : [-INSET[1][0], INSET[1][1]], p(i), p(i + 1), p(i + 2)];
+    const h = c[0] - b[0], t = Math.min(1, (y - b[0]) / h), m0 = (c[1] - a[1]) / (c[0] - a[0]) * h, m1 = d === c ? c[1] - b[1] : (d[1] - b[1]) / (d[0] - b[0]) * h;
+    return b[1] * (1 + 2 * t) * (1 - t) ** 2 + m0 * t * (1 - t) ** 2 + c[1] * t * t * (3 - 2 * t) + m1 * t * t * (t - 1);
+  }
   const RIM_R = size.own('case', 'RIM_R', 17.93), RIM_Z = 0.03, RIM_RISE = 0.65;   // [E] the underside comes down to the case back's ring in a cone
   const EDGE = 0.05;              // the broken edge round the tip, underneath and inside the lugs
 
@@ -65,7 +74,7 @@ export default (size) => {
   function flankAt(y, z) {
     const foot = lugUnder(y), x = flankX(y), tall = Math.max(1.2, topZ(x, y) - foot), k = Math.pow(tall / (D.caseTop - D.flankLow), 1.3);
     const q = (z - foot) / tall - BELLY;
-    return x - (q > 0 ? BARREL_TOP * k * Math.pow(q / (1 - BELLY), BARREL_POWER) : BARREL_FOOT * k * Math.pow(-q / BELLY, BARREL_POWER));
+    return x - (q > 0 ? (INSET.length ? insetAt(y) : BARREL_TOP * k) * Math.pow(q / (1 - BELLY), BARREL_POWER) : BARREL_FOOT * k * Math.pow(-q / BELLY, BARREL_POWER));
   }
   function flankN(y, z) {
     const y0 = Math.max(0, y - H);

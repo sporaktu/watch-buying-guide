@@ -1,0 +1,56 @@
+# Rolex Lady-Datejust 28, every version without set stones: notes on the 3D model
+
+A tribute model for a site that makes no money. Every shape is drawn in code; no picture, font file or outline of the maker's is in
+it. Measures: `dims.js`, `dial-size.js`, `oyster-size.js`, `jubilee-size.js`, `president-size.js`. Sources:
+`research/watch3d/lady-datejust-28-279174.md`.
+
+## Which watch
+
+The 88 references of the Lady-Datejust 28 in Rolex's 2026 catalogue that carry no stones, listed in `models.js`:
+
+| Family | Metal and bezel | Bracelets | Versions |
+|---|---|---|---|
+| 279160 | Oystersteel, smooth | Oyster, Jubilee | 14 |
+| 279161 | Everose Rolesor, smooth | Oyster, Jubilee | 10 |
+| 279163 | yellow Rolesor, smooth | Oyster, Jubilee | 10 |
+| 279171 | Everose Rolesor, fluted | Oyster, Jubilee | 10 |
+| 279173 | yellow Rolesor, fluted | Oyster, Jubilee | 10 |
+| 279174 | white Rolesor, fluted | Oyster, Jubilee | 14 |
+| 279175 | Everose gold, fluted | President, Jubilee | 10 |
+| 279178 | yellow gold, fluted | President, Jubilee | 10 |
+
+Left out on purpose: every version with diamonds on the dial, the bezel or the case. The catalogue has 291 pictures of the 28; 203 of
+them show set stones. It opens as 279174-0001: white Rolesor, fluted bezel, Jubilee, pink dial. The case back is solid, so the calibre
+2236 is not to be seen.
+
+## Shared with the 41 and the 36, and its own
+
+The part files are in `site/watch3d/families/datejust/`; the 41's NOTES.md describes them. `index.js` here only names the watch.
+
+- **Shared as it is:** how the case, the crown's teeth, the back's tool flutes, the coronet, the markers, the hands and the date lens
+  are made, the finishes, and the gold of the two-metal versions.
+- **The 28's own measures:** all of them. It is not a smaller 36. Beside the 36 the case is 28.1 mm across (35.8), 14 mm between the lugs
+  (20) and 33.6 mm from tip to tip (43.5), but only 0.95 mm thinner. The crown is slimmer and no shorter. The smooth bezel's dome is
+  flatter, the fluted one has 62 flutes (76). The print and the date are larger for their dial. The lugs' flanks lean in further
+  toward the top. The reference between the lugs stands under the slot, not over it.
+- **Only on the 28:** solid yellow and Everose gold, down to the back and the blades of the clasp (`finish.js`); the President bracelet and
+  a Jubilee whose links run on over a hidden Crownclasp (`president.js`, `crownclasp.js`); Roman dials without minute marks; the pink dial.
+
+## The bracelets
+
+- **Oyster:** six links above the clasp and five below. The Oysterclasp has its own cover, 27 mm long.
+- **Jubilee and President:** one unbroken chain of 23 links. Of the clasp one sees only a small coronet that stands on the band and opens
+  it. A dealer's President, laid on a ruler, has 25 links. This one is two shorter, for a wrist of about 150 mm.
+- The President has three rows of half-round links, brushed outside and polished in the middle.
+
+## Behaviour and lume
+
+As on the 41 and the 36: eight beats a second, the date at midnight. The bars and the hands of the bar dials glow. The Roman dials do
+not: Rolex's pages name Chromalight on the bar dials only.
+
+## Prices
+
+`site/data/watch-prices.json` has an entry for each reference, all US list prices. rolex.com refuses plain programs, so they come from
+saved copies of Rolex's own pages and, for two versions, from an authorized dealer's pages read on 24 December 2026. 68 were read for
+the version itself. 20 take the figure of a version that costs the same (same metal, bezel, bracelet and kind of dial), and their note
+says so.

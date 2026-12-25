@@ -113,11 +113,16 @@ export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 10.85, lugTo
   case: {
     OUT: 8.3, SEAT_R: 13.64, HOLE_R: 11.15, RIM_R: 13.13, RIM_SEEK: 13.6,
     TOP_LEAN: [7, 12], UNDER: 7.8, SKEWED: [12.3, 16.6],       // [R] S: where the lean sets in and is full, where the flank's lower edge starts to fall
-    NOSE: { out: 1.9, in: 2.1, power: 2.2 }, BRIGHT: { wide: 0.15, y0: 0.8, y1: 7, end: 2.9 },
+    NOSE: { out: 1.9, in: 2.1, power: 2.2 }, BRIGHT: { wide: 0, y0: 0.8, y1: 7, end: 2.9 },
+    // [R] F of 279160-0002, the mean of the readings above and below the middle: how far inside the outline the flank's top edge lies
+    INSET: [[0, 0.34], [2, 0.36], [4, 0.41], [6, 0.5], [8, 0.48], [10, 0.4], [12, 0.3], [13, 0.22], [14, 0.16], [15, 0.1], [17, 0.05]],
     // [R] K, 279178 and 279160: from the bezel down, the slot, the figures, the words. On the 36 and the 41 the figures stand over the slot.
     SLOT: { x: 4.9, z0: 3.3, z1: 4.4, deep: 0.4 }, FIGURED: { z: 1.98, pitch: 1.21, tall: 0.78 }, WORDS: { z: 0.66, cap: 0.82, long: 8.95, weight: 300 },
     INK: '#7c7c7a',      // [R] K: the cuts are plain steel or gold, not filled
   },
+  // [R] F: the black bands lie at 15.2 to 15.6 above, soft on their inner side, and from 15.9 to 16.6 below, where the lugs slope 60 to 70 degrees; S: the flank is dark
+  // from 4.1 up to its top edge
+  rooms: { CASE: { tips: 'bar( t, 2.41, 2.8, 0.07 ) + bar( t, - 2.24, - 1.97, 0.02 )', side: '0.36, 0.44', flank: '0.22, 0.72, 0.03' } },
   // [R] F and S: the lens reaches 0.3 over the start of the crystal's round; the lug's tip is 1.14 wide. N: the markers and the coronet
   // reach out to between the minute marks, which leave their places free
   limits: { LENS_OVER: 0.35, TIP_WIDE: 1.1, OPENING: 0.6, MARKERS_TO: 9.73 },
