@@ -47,9 +47,9 @@ export const views = {
 export const heureH = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,
   dress({ M, renderer }) {
-    const rooms = makeRooms(renderer), trims = makeTrims(M, rooms, size.own('finish', 'METALS', {}));
+    const rooms = makeRooms(renderer, size.D.footY / 14.6), trims = makeTrims(M, rooms, size.own('finish', 'METALS', {}));
     // on the bracelet the pin in the middle of the hands is steel, also where the leather versions have a brass one [R]
-    const links = { ...trims.steel, pin: trims.steel.hand };
+    const links = { ...trims.steel, pin: trims.steel.hub };
     return {
       rooms, trims, trim: (m) => (onLinks(m) ? links : trims[m.metal]),
       keep: [rooms, ...Object.values(trims)], dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); rooms.dispose(); },

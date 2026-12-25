@@ -6,7 +6,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, merge } from '../../kit/geo.js';
 import { solveStrap } from './band.js';
-import { LEATHERS, LINING, TILE, PX, grain } from './leathers.js';
+import { LEATHERS, LINING, TILE, PX, grain, even } from './leathers.js';
 
 const EASE = 0.32, CROWN = 0.1;                  // [E] the rounded edge; how much the outside falls from its middle to its edges
 const CELL = 1.5, MIDDLE = 1.05;                 // half the square worked round a hole; half the plain strip down the short piece
@@ -124,7 +124,7 @@ function strapOf(S) {
     if (!K) throw new Error(`no leather called ${model.strap}`);
     report.warnings.push(...S.failures.map((f) => `strap: ${f}`)); report.strap = S.summary;
     const tile = new THREE.DataTexture(grain(K.grain), PX, PX); tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.generateMipmaps = true; tile.minFilter = THREE.LinearMipmapLinearFilter; tile.magFilter = THREE.LinearFilter; tile.anisotropy = M.maxAniso || 8; tile.needsUpdate = true;
-    const skin = (color, depth, roughness) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 0, normalMap: depth ? tile : null, normalScale: new THREE.Vector2(depth, depth) });
+    const skin = (color, depth, roughness) => even(new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 0, normalMap: depth ? tile : null, normalScale: new THREE.Vector2(depth, depth) }));
     const hide = skin(K.hide, K.depth, K.rough), lining = skin(LINING, 0.25, 0.72), edge = skin(K.edge, 0, 0.5), sewn = skin(K.thread, 0, 0.75);
     const add = (name, list, material) => { const m = new THREE.Mesh(merge(list), material); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
     for (const name of ['short', 'long']) {

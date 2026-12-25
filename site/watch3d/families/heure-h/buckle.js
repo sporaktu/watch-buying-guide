@@ -7,6 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, merge } from '../../kit/geo.js';
 import { solveStrap } from './band.js';
 import { slab } from './lettering.js';
+import { twin } from '../datejust/finish.js';
 
 const SHARE = { arm: 0.143, rail: 0.124, bar: 0.118, hub: 0.17, corner: 0.15, tip: 0.55 };   // [R] thicknesses and the corner, as shares of the strap's width
 const FLAT = 0.84, AIR = 0.12, DROP = 1.5;                                                  // [E] height over width of the metal; its clearance; how far the arms fall
@@ -69,9 +70,9 @@ export default (size) => {
   async function buildBuckle({ trim, model, report }) {
     const group = new THREE.Group(), T = trim(model); group.name = 'buckle';
     const add = (label, geometry, material) => { const m = new THREE.Mesh(geometry, material); m.name = label; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
-    add('buckle frame', merge(frame()), T.polished); add('buckle tang', merge(tang()), T.polished);
+    add('buckle frame', merge(frame()), T.round); add('buckle tang', merge(tang()), T.round);
     const b = 0.62, L = X - arm * 0.4; add('buckle bar', rod(put, [[-L, 0, 0, b, b], [0, 0, 0, b, b], [L, 0, 0, b, b]], [0, 0, 1], 14), T.inner);
-    if (globalThis.document) { const { map, g } = name(), cut = T.inner.clone(); cut.alphaMap = map; cut.transparent = true; cut.depthWrite = false; cut.roughness = 0.62; cut.color.multiplyScalar(0.34); add('buckle name', g, cut).castShadow = false; }
+    if (globalThis.document) { const { map, g } = name(), cut = twin(T.inner); cut.onBeforeRender = T.inner.onBeforeRender; cut.alphaMap = map; cut.transparent = true; cut.depthWrite = false; cut.roughness = 0.62; cut.color.multiplyScalar(0.34); add('buckle name', g, cut).castShadow = false; }
     // the metal must keep off the leather that passes under it
     for (const s of range(S.sP - B.rail - 1.5, S.sP + B.arms, 40)) { const [a, h] = over(s); if (Math.abs(a - B.rail) < rail && h > hRail - rail * FLAT) report.warnings.push('buckle: the rail is in the strap'); if (Math.abs(a) < bar && h > hBar - bar * FLAT) report.warnings.push('buckle: the bar is in the strap'); }
     report.buckle = { wide: +(2 * (X + arm)).toFixed(2), high: +(hBar + bar * FLAT).toFixed(2), rail: +hRail.toFixed(2) };

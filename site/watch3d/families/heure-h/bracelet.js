@@ -17,6 +17,7 @@ const LINKS = {
   heading0: -20 * DEG, peak: 0.26, spread: 0.2, second: 0.25, base: 0.35, maxTurn: 26 * DEG,   // [E]
   blade: 0.5,                                  // [E] the blades' thickness, taken out of the lowest links
 };
+const SHADE = 0.14;                            // [R] near black between the cushions
 const FOOT = 0.3;                              // [E] how far the plates' lower edges are cut back, so that the links can turn
 const EDGE = 5, DOME = 7;                      // rows over the soft edge, and from there to the middle
 const BEND = 6, ALONG = 7;                     // steps round a corner, and points added along each straight side
@@ -81,11 +82,13 @@ export default (size) => {
     const S = solved(), { o } = S, group = new THREE.Group(), T = trim(model); group.name = 'strap';
     const col = o.width / 3, hx = col / 2 - o.gapX / 2, ha = o.pitch / 2 - o.gapA / 2;
     const cushions = (q) => [-1, 0, 1].map((c) => put(pad(c * col, hx, ha, o.corner, o.top - o.step - 0.15, o.top, { round: o.round, bowX: o.bowX, bowY: o.bowA }), q));
-    const plate = (q) => put(pad(0, o.width / 2 - 0.06, o.pitch / 2 - 0.05, 0.35, q.low ? -o.under + o.blade + 0.02 : -o.under, o.top - o.step, { round: 0.25, foot: FOOT }), q);
+    const plate = (q) => put(shaded(pad(0, o.width / 2 - 0.06, o.pitch / 2 - 0.05, 0.35, q.low ? -o.under + o.blade + 0.02 : -o.under, o.top - o.step, { round: 0.25, foot: FOOT })), q);
+    // only the plates' outer side lies in the cushions' shade; the side to the wrist is open steel
+    const shaded = (g) => { const n = g.attributes.normal, c = new Float32Array(n.count * 3); for (let i = 0; i < n.count; i++) c.fill(n.getZ(i) < -0.4 ? 0.9 : SHADE, 3 * i, 3 * i + 3); return g.setAttribute('color', new THREE.BufferAttribute(c, 3)); };
     const half = Math.ceil(S.links.length / 2);
     for (const [name, list] of [['twelve', S.links.slice(0, half)], ['six', S.links.slice(half)]]) {
-      group.add(mesh(`links ${name}, cushions`, merge(list.flatMap(cushions)), T.polished));
-      group.add(mesh(`links ${name}, plates`, merge(list.map(plate)), T.polished));
+      group.add(mesh(`links ${name}, cushions`, merge(list.flatMap(cushions)), T.link));
+      group.add(mesh(`links ${name}, plates`, merge(list.map(plate)), T.under));
     }
     if (report) { report.bracelet = S.summary; report.warnings.push(...S.failures.map((f) => `bracelet: ${f}`)); }
     return { group };
@@ -95,7 +98,7 @@ export default (size) => {
   async function buildClasp({ trim, model }) {
     const S = solved(), { o } = S, group = new THREE.Group(), z = S.L.pins[o.segments][1]; group.name = 'clasp';
     const long = o.flat * o.pitch - 0.3, blade = (s) => put(pad(0, o.width * 0.32, long / 2 - 0.05, 0.6, -o.under, -o.under + o.blade, { round: 0.12, foot: 0.12 }), { P: [s * long / 2, z], T: [-1, 0], N: [0, -1] });
-    group.add(mesh('clasp blades', merge([blade(1), blade(-1)]), trim(model).inner));
+    group.add(mesh('clasp blades', merge([blade(1), blade(-1)]), trim(model).front));
     return { group };
   }
   return { buildBracelet, buildClasp };

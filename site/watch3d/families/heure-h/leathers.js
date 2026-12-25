@@ -3,13 +3,36 @@
 import { rng } from '../../kit/geo.js';
 
 export const LEATHERS = {
-  etoupe: { hide: 0x928279, grain: 'smooth', depth: 0.35, rough: 0.52, thread: 0xe9e3d8, edge: 0x5b4c42 },
-  gold: { hide: 0xba683a, grain: 'pressed', depth: 0.62, rough: 0.5, thread: 0xefe6d6, edge: 0x7c3f1d },
+  etoupe: { hide: 0x9d8d83, grain: 'smooth', depth: 0.35, rough: 0.52, thread: 0xe9e3d8, edge: 0x5b4c42 },
+  gold: { hide: 0xd29063, grain: 'pressed', depth: 0.85, rough: 0.5, thread: 0xefe6d6, edge: 0x7c3f1d },
   black: { hide: 0x262426, grain: 'pressed', depth: 0.62, rough: 0.5, thread: 0x1b1a1c, edge: 0x131213 },
-  natural: { hide: 0xb87443, grain: 'smooth', depth: 0.22, rough: 0.42, thread: 0xefe6d6, edge: 0x6a381a },
+  natural: { hide: 0xcc8b61, grain: 'smooth', depth: 0.22, rough: 0.42, thread: 0xefe6d6, edge: 0x6a381a },
 };
 export const LINING = 0xb79a7c;                  // [E] no picture shows the inside
 export const TILE = 22, PX = 1024;               // the tile: this many mm, this many pixels
+
+/**
+ * The studio's key lamp stands over 12, so the half of a strap above the case came out more than twice as bright as the half below it. On the
+ * maker's fronts the two differ by a sixth [R]. From KNEE up the lamps' light on the leather is held back to the power HOLD. It goes by the
+ * strap's own curve and not by the grain's slopes, so the grain keeps its light and dark. The kit has no setting for this.
+ */
+const KNEE = 1.0, HOLD = 0.2;
+export function even(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    #if NUM_DIR_LIGHTS > 0
+    {
+      const vec3 EYE = vec3( 0.2126, 0.7152, 0.0722 );
+      float lit = dot( reflectedLight.indirectDiffuse, EYE ) / max( dot( diffuseColor.rgb, EYE ), 1e-3 );
+      for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) lit += dot( directionalLights[ i ].color, EYE ) * max( dot( nonPerturbedNormal, directionalLights[ i ].direction ), 0.0 ) * RECIPROCAL_PI;
+      float held = lit > ${KNEE.toFixed(2)} ? pow( lit / ${KNEE.toFixed(2)}, ${(HOLD - 1).toFixed(2)} ) : 1.0;
+      reflectedLight.directDiffuse *= held; reflectedLight.indirectDiffuse *= held; reflectedLight.directSpecular *= held; reflectedLight.indirectSpecular *= held;
+    }
+    #endif`);
+  };
+  m.customProgramCacheKey = () => `heure h leather ${KNEE} ${HOLD}`;
+  return m;
+}
 
 const smooth = (t) => t * t * (3 - 2 * t), made = new Map();
 /** Smooth noise of n by n cells on the tile, closing on itself. */

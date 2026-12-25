@@ -35,13 +35,15 @@ export default (size) => {
     const group = new THREE.Group(), T = trim(model); group.name = 'case';
     const line = (grow) => size.outline(10, grow), { low, pockets } = pocketed(line);
     const lower = [...quarter.map((a) => ({ line: low(-UNDER * (1 - Math.sin(a))), z: UNDER * (1 - Math.cos(a)) })), { line: low(0), z: D.footZ }];
-    const upper = [{ line: line(0), z: D.footZ }, ...quarter.map((a) => ({ line: line(-EDGE * (1 - Math.cos(a))), z: D.topZ - EDGE * (1 - Math.sin(a)) }))];
+    const broken = quarter.map((a) => ({ line: line(-EDGE * (1 - Math.cos(a))), z: D.topZ - EDGE * (1 - Math.sin(a)) })), upper = [{ line: line(0), z: D.footZ }, broken[0]];
     if ([lower, upper].some((rows) => new Set(rows.map((r) => r.line.length)).size !== 1)) throw new Error('the outline changes its points as it is moved in');
     const mouth = open(D.rimX + RIM / 2), seat = open(D.rimX), lip = open(D.openX);
     const body = mesh('case body', merge([wall(lower), wall(upper), face(low(-UNDER), 0, { down: true }), ...pockets.map((p) => face(p, D.footZ, { down: true }))]), T.polished);
     body.userData.caseEnd = D.footY; group.add(body);      // the wrist and hand views take 18 mm for case unless a shorter one says so (kit/wrist.js)
+    group.add(mesh('case edge', wall(broken), T.edge));
     group.add(mesh('case front', face(line(-EDGE), D.topZ, { holes: [mouth] }), T.front));
-    group.add(mesh('case rim', merge([wall([{ line: seat, z: D.topZ - 0.12 }, { line: mouth, z: D.topZ }], { inward: true }), wall([{ line: seat, z: D.glassUnder - 0.04 }, { line: seat, z: D.topZ - 0.12 }], { inward: true })]), T.polished));
+    group.add(mesh('case rim edge', wall([{ line: seat, z: D.topZ - 0.12 }, { line: mouth, z: D.topZ }], { inward: true }), T.edge));
+    group.add(mesh('case rim', wall([{ line: seat, z: D.glassUnder - 0.04 }, { line: seat, z: D.topZ - 0.12 }], { inward: true }), T.polished));
     group.add(mesh('case ledge', face(seat, D.glassUnder - 0.04, { holes: [lip] }), T.polished));
     group.add(mesh('case inner wall', wall([{ line: lip, z: D.dialZ - 0.05 }, { line: lip, z: D.glassUnder - 0.04 }], { inward: true }), T.inner));
     group.add(mesh('gasket', wall([{ line: open(D.rimX - SEAL), z: D.glassUnder }, { line: open(D.rimX - SEAL), z: D.topZ - 0.1 }], { inward: true }), M.gasket, false));
@@ -55,7 +57,7 @@ export default (size) => {
     const barrel = lathe([[[R * 0.9, stem], [R * 0.985, stem + 0.05], [R, stem + 0.16]], [[R, stem + 0.16], [R, L - cap - 0.14]], [[R, L - cap - 0.14], [R * 0.96, L - cap - 0.03], [R * 0.9, L - cap]]], { segs: flutes * 14, mod: cut });
     const dome = lathe([[[R * 0.9, L - cap], [R * 0.86, L - cap + 0.06]], arc(0, L - R * 2.6, R * 2.6, Math.acos((R * 0.86) / (R * 2.6)), Math.PI / 2, 10)], { segs: 96 });
     const foot = lathe([[[R * 0.5, -0.6], [R * 0.5, stem]], [[R * 0.5, stem], [R * 0.9, stem]].reverse()], { segs: 64 });
-    const g = mesh('crown', merge([barrel, dome]), T.polished), f = mesh('crown stem', foot, T.inner);
+    const g = mesh('crown', merge([barrel, dome]), T.round), f = mesh('crown stem', foot, T.inner);
     for (const m of [g, f]) { m.geometry.rotateY(Math.PI / 2); m.geometry.translate(D.bodyX, 0, D.crownZ); group.add(m); }
     return { group };
   }
