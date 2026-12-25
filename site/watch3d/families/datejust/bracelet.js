@@ -14,6 +14,7 @@ import { BRUSH_TILE, merge, polyArea, roundPoly } from '../../kit/geo.js';
 import { normals2, piece, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { DEG, checkBand, knuckleLink, linkBends, placeLink } from '../../kit/knuckle.js';
 import band from './band.js';
+import { golden, twin } from './finish.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -37,7 +38,7 @@ export default (size) => {
   // 16.8 at 23.4; eased into the clasp's width.
   const LINK_W0 = size.own('bracelet', 'LINK_W0', 20.55), LINK_TAPER = size.own('bracelet', 'LINK_TAPER', 0.165), TAPER_TO = size.own('bracelet', 'TAPER_TO', 27);
   const EDGE = 0.09;             // NOT IN DIMS: the thin bright edge between an outer bar's top and its polished side, F and E
-  const HAIR = 0.10, HAIR_CENTRE = 0.12;       // edges beside the hairlines between the rows, F
+  const HAIR = size.own('bracelet', 'HAIR', 0.10), HAIR_CENTRE = size.own('bracelet', 'HAIR_CENTRE', 0.12);       // edges beside the hairlines between the rows, F
   const CROWN_OUTER = 0.03, CROWN_CENTRE = 0.02;   // [E] fall of a top across its row: all but flat
   const FLANK_DOME = 0.006;      // [E] the polished sides are flat: one even tone on S
   const RIM = EDGE + 0.15, BURY = 0.3;   // dark fillers stop this far inside the bracelet's sides, and run this far into steel
@@ -59,7 +60,8 @@ export default (size) => {
 
   // Where the end link's middle does not follow the lugs: its top line, z = top - drop * ((y - root) / 6) ** power, from under the
   // bezel to its round about pin 0. It then stands proud of the two shoulders, which keep to the lugs and end at |y| = SHOULDER_Y.
-  const TAB = size.own('bracelet', 'TAB', null), SHOULDER_Y = size.own('bracelet', 'SHOULDER_Y', null);
+  const TAB = size.own('bracelet', 'TAB', null), SHOULDER_Y = size.own('bracelet', 'SHOULDER_Y', null), SHOULDER_LIP = size.own('bracelet', 'SHOULDER_LIP', LIP_TOP);
+  const SOLID_ROW = size.own('bracelet', 'SOLID_ROW', false);   // on a watch in steel and gold the centre row is gold right through
   const BAND_FROM = size.own('bracelet', 'BAND_FROM', 0);   // the smoothness of the band is judged from here on, in links from pin 0
 
   function linkWidth(s) {
@@ -124,11 +126,11 @@ export default (size) => {
     const nor = normals2(poly);
     return poly.map((p, i) => {
       let v = 1;
-      for (const { d, up, dark: [a, b] } of ends) {
+      for (const { d, up, dark: [a, b], ramp = 5, shade = 0.03 } of ends) {
         const out = nor[i][0] * d[0] + nor[i][1] * d[1], t = Math.atan2(out, nor[i][0] * up[0] + nor[i][1] * up[1]) / DEG;
-        if (t < a - 5 || out < 0) continue;
-        const deep = 0.03 + 0.27 * smooth((t - b) / 6), back = smooth((t - 105) / 60);   // and out again toward the wrist side
-        v = Math.min(v, 1 - (1 - deep) * smooth((t - a + 5) / 5) * (1 - back));
+        if (t < a - ramp || out < 0) continue;
+        const deep = shade + 0.27 * smooth((t - b) / 6), back = smooth((t - 105) / 60);   // and out again toward the wrist side
+        v = Math.min(v, 1 - (1 - deep) * smooth((t - a + ramp) / ramp) * (1 - back));
       }
       return v;
     });
@@ -160,8 +162,10 @@ export default (size) => {
       const mine = open === (k ? 1 : -1), pos = side.attributes.position, col = side.attributes.color;
       for (let v = 0; v < pos.count; v++) {
         if (mine) col.setXYZ(v, 1, 1, 1);
+        else if (centre && SOLID_ROW && seen != null) { const c = 0.12 + 0.83 * (1 - smooth((Math.abs(pos.getY(v) - seen) - 1.1) / 0.8)); col.setXYZ(v, c, c, c); }
         else if (seen != null) { const c = 0.42 + 1.3 * (1 - smooth((Math.abs(pos.getY(v) - seen) - 0.7) / 0.8)); col.setXYZ(v, c, c, c); }
       }
+      if (centre && SOLID_ROW && seen != null) { out.brushed.push(inCentre(side)); return; }   // the row's own metal shows in the V
       (mine ? out.side : out.dark).push(side);
     });
     if (!open) return null;
@@ -347,6 +351,8 @@ export default (size) => {
     for (let i = 0; i < 50; i++) { const y = (y0 + y1) / 2; if ((y - pin[0]) + (zAt(y) - pin[1]) * slope(y) < 0) y0 = y; else y1 = y; }
     const yEnd = y0, l = Math.hypot(1, slope(yEnd)), d0 = [1 / l, slope(yEnd) / l], a0 = Math.atan2(d0[1], d0[0]), RT = Math.hypot(yEnd - pin[0], zAt(yEnd) - pin[1]);   // its own round, a little larger than a link's
     const top = Array.from({ length: 34 }, (_, i) => { const y = yEnd + (yIn - yEnd) * i / 33, z = zAt(y); return [y, END_TOP - 0.06 * Math.log(1 + Math.exp((END_TOP - z) / 0.06))]; });   // eased under the bezel
+    // [R] F: its polish goes dark already short of the round, where it is as steep as TAB.steep (degrees)
+    const back = -a0 - TAB.steep * DEG, turned = ([y, z]) => [y * Math.cos(back) - z * Math.sin(back), y * Math.sin(back) + z * Math.cos(back)];
     const yB = pin[0] - TAB_BLEND, tab = flatTo(yB), p1 = [yB, floor(yB)], p2 = [pin[0] + RT * d0[1], pin[1] - RT * d0[0]], ch = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
     const t1 = [ch, (floor(yB + 0.05) - floor(yB - 0.05)) / 0.1 * ch], t2 = [d0[0] * ch, d0[1] * ch];
     for (let i = 0; i < 16; i++) {
@@ -356,25 +362,27 @@ export default (size) => {
     for (let i = 0; i <= 54; i++) { const a = a0 - Math.PI / 2 + Math.PI * i / 54; tab.push([pin[0] + RT * Math.cos(a), pin[1] + RT * Math.sin(a)]); }
     tab.push(...top.slice(1));
 
-    // A shoulder: its top rolls over to a hollow that keeps a gap clear of the first link's round, down to its underside.
-    const clear = R + GAP, along = (s) => Math.max(...Array.from({ length: 13 }, (_, i) => { const a = Math.PI / 2 * i / 12; return pt(s - LIP_TOP + LIP_TOP * Math.cos(a), UP - LIP_TOP + LIP_TOP * Math.sin(a))[0]; }));
+    // A shoulder: its top rolls over to an end that drops straight to the first link's round, then keeps a gap clear of it, down to
+    // its underside.
+    const clear = R + GAP, along = (s) => Math.max(...Array.from({ length: 13 }, (_, i) => { const a = Math.PI / 2 * i / 12; return pt(s - SHOULDER_LIP + SHOULDER_LIP * Math.cos(a), UP - SHOULDER_LIP + SHOULDER_LIP * Math.sin(a))[0]; }));
     let sO = 0;
     while (along(sO) > SHOULDER_Y) sO -= 0.005;
-    const roll = Array.from({ length: 25 }, (_, i) => { const a = Math.PI / 2 * i / 24; return pt(sO - LIP_TOP + LIP_TOP * Math.cos(a), UP - LIP_TOP + LIP_TOP * Math.sin(a)); });
-    const far = (p) => Math.hypot(p[0] - pin[0], p[1] - pin[1]), under = [], lip = roll.filter((p) => far(p) > clear);
+    const roll = Array.from({ length: 25 }, (_, i) => { const a = Math.PI / 2 * i / 24; return pt(sO - SHOULDER_LIP + SHOULDER_LIP * Math.cos(a), UP - SHOULDER_LIP + SHOULDER_LIP * Math.sin(a)); });
+    const far = (p) => Math.hypot(p[0] - pin[0], p[1] - pin[1]), under = [], lip = roll.slice(roll.reduce((m, p, i) => (p[0] > roll[m][0] ? i : m), 0));
     let yF = yIn; while (yF < pin[0] - 0.2 && far([yF, floor(yF)]) > clear) yF += 0.005;
     const from = Math.atan2(floor(yF) - pin[1], yF - pin[0]), full = (a) => (a < 0 ? a + 2 * Math.PI : a);
-    const face = lip[0], to = Math.atan2(face[1] - pin[1], face[0] - pin[0]);
-    for (let i = 0; i <= 14; i++) { const a = full(from) + (full(to) - full(from)) * i / 14, r = clear + (far(face) - clear) * smooth(i / 14) ** 1.5; under.push([pin[0] + r * Math.cos(a), pin[1] + r * Math.sin(a)]); }
-    const raw = [...flatTo(yF - 0.1, [SLOT.y0, SLOT.y1]).map(p => [...p, 0]), ...under.slice(0, -1).map((p, i) => [...p, i ? 0 : 0.2]), ...lip.map(p => [...p, 0]), ...topIn(sO - LIP_TOP).map(p => [...p, 0])];
-    const sE = sO - 1.0, core = [], back = [];
-    for (let i = 0; i <= 16; i++) { const a = pt(sIn + 0.05 + (sE - sIn - 0.05) * i / 16, UP - 0.55), b = [a[0], Math.max(floor(a[0]) + 0.45, pin[1] + Math.sqrt(Math.max(0, (clear + 0.2) ** 2 - (a[0] - pin[0]) ** 2)))]; core.push(a[1] > b[1] ? b : a); back.unshift(a); }
+    const face = lip[0], to = Math.acos(Math.max(-1, Math.min(1, (face[0] - pin[0]) / clear))), foot = pin[1] + clear * Math.sin(to);
+    for (let i = 0; i <= 14; i++) { const a = full(from) + (full(to) - full(from)) * i / 14; under.push([pin[0] + clear * Math.cos(a), pin[1] + clear * Math.sin(a)]); }
+    for (let i = 1; i <= 6; i++) under.push([face[0], foot + (face[1] - foot) * i / 6]);
+    const raw = [...flatTo(yF - 0.1, [SLOT.y0, SLOT.y1]).map(p => [...p, 0]), ...under.slice(0, -1).map((p, i) => [...p, i === 14 ? 0.06 : i ? 0 : 0.2]), ...lip.map(p => [...p, 0]), ...topIn(sO - SHOULDER_LIP).map(p => [...p, 0])];
+    const sE = sO - 1.0, core = [], rear = [];
+    for (let i = 0; i <= 16; i++) { const a = pt(sIn + 0.05 + (sE - sIn - 0.05) * i / 16, UP - 0.55), b = [a[0], Math.max(floor(a[0]) + 0.45, pin[1] + Math.sqrt(Math.max(0, (clear + 0.2) ** 2 - (a[0] - pin[0]) ** 2)))]; core.push(a[1] > b[1] ? b : a); rear.unshift(a); }
     const am = (full(from) + full(to)) / 2, u = [Math.cos(am), Math.sin(am)], w = [-u[1] * 0.2, u[0] * 0.2], strip = (r, k) => [pin[0] + u[0] * r + k * w[0], pin[1] + u[1] * r + k * w[1]];
     return {
       pin, d0, floor,
-      tab: { poly: tab, ends: [{ d: d0, up: [-d0[1], d0[0]], dark: ROUND_DARK }], uRef: [...top[0], 0] },
-      shoulder: { poly: roundPoly(raw, 0, 8), ends: [{ e: [pin[0] + u[0] * clear, pin[1] + u[1] * clear], d: [-u[0], -u[1]] }], uRef: [...pt(sO - LIP_TOP, UP), sO - LIP_TOP] },
-      core: [...core, ...back],
+      tab: { poly: tab, ends: [{ d: turned(d0), up: turned([-d0[1], d0[0]]), dark: TAB.dark, ramp: 2, shade: 0.1 }], uRef: [...top[0], 0] },
+      shoulder: { poly: roundPoly(raw, 0, 8), ends: [{ e: [pin[0] + u[0] * clear, pin[1] + u[1] * clear], d: [-u[0], -u[1]] }], uRef: [...pt(sO - SHOULDER_LIP, UP), sO - SHOULDER_LIP] },
+      core: [...core, ...rear],
       tongue: [strip(clear + 0.5, 1), strip(clear + 0.5, -1), strip(R - 0.4, -1), strip(R - 0.4, 1)],
     };
   }
@@ -434,7 +442,8 @@ export default (size) => {
   // ---------------------------------------------------------------------------------------------------------------
 
   /** G: the metal of the centre row, on a watch that has its wrist side and pins in that metal too; left out, they are M's. */
-  function buildBracelet({ M, G = M, F, report }) {
+  function buildBracelet({ M, G = M, F, report, model = null }) {
+    if (SOLID_ROW && M?.brushedAO && (model?.material === 'yellow' || model?.material === 'everose')) G = { brushedAO: golden(twin(M.brushedAO), model.material, null, size.own('finish', 'GOLD', {})[model.material]) };
     const { halves, failures, summary } = solveBand();
     if (report) {
       report.bracelet = summary;
