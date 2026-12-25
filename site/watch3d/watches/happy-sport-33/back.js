@@ -103,10 +103,12 @@ function buildBack({ M, F, metals, model }) {
   add(ring, body.polished, 'back ring', true);
   // [R] a hollow of shaded metal, then the fine dark line the glass sits in
   add([lathe([[[D.backGlassR + 0.07, -2.3], [11.56, -2.3], [11.68, -2.33], [11.8, -2.4], [IN[0] - 0.14, IN[1] + 0.03]]], { segs: 160 })], body.groove, 'back step');
-  add([lathe([[[D.backGlassR - 0.02, -2.28], [D.backGlassR + 0.07, -2.3]]], { segs: 128 })], F.gasket, 'back gasket');
+  add([lathe([[[D.backGlassR + 0.07, D.backRingZ + 0.02], [D.backGlassR + 0.07, -2.3]]], { segs: 128 }), lathe([[[D.backGlassR - 0.02, -2.28], [D.backGlassR + 0.07, -2.3]]], { segs: 128 })], F.gasket, 'back gasket');      // and the wall behind the glass's edge
 
   // --- under the glass: a brushed ring and its wall, down to the movement ---
   add([lathe([[[D.backRingR, D.backRingZ + 0.04], [D.backRingR + 0.05, D.backRingZ], [D.backGlassR + 0.1, D.backRingZ]]], { segs: 160 }), lathe([[[D.backRingR, D.moveLow + 0.1], [D.backRingR, D.backRingZ + 0.04]]], { segs: 160 })], body.satin, 'back inner ring');
+
+  add([lathe([[[D.moveR + 0.04, 0.4], [D.moveR + 0.04, D.moveLow + 0.05]]], { segs: 96 }), lathe([[[D.moveR + 0.04, D.moveLow + 0.05], [D.backRingR, D.moveLow + 0.1]]], { segs: 96 })], F.dark, 'back holder');      // round the movement: what is seen past its edge from low down
 
   // --- the screws, always steel ---
   const heads = [], slots = [];

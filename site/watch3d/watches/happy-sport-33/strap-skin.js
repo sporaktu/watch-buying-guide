@@ -108,6 +108,9 @@ function drawScales(scales, half, stitches) {
   return x.getImageData(0, 0, c.width, c.height).data;
 }
 
+/** How much is there at d mm outside a hole's edge: a ramp four pixels wide, so the cut at half of it runs smooth between the pixels. */
+const edge = (d, px) => Math.round(255 * Math.min(1, Math.max(0, 0.5 + d * px / 4)));
+
 /**
  * The outside of a strap: { w, h, colour, normal }, both RGBA bytes, v upwards with the first row at v 0. name: of SKINS.
  * stitches: [{ us: [[u0, v0, u1, v1], ...] }], where each stitch goes in and comes out. holes: [[u, v, r]] and slot: [u0, u1, v, half], cut right through.
@@ -150,7 +153,7 @@ export function outside(name, { stitches = [], holes = [], slot = null } = {}) {
     // the loops: three pressed lines run round each. [R]
     for (let j = Math.floor((LOOP_V - 3.5) * PX); j < H; j++) { const v = (j + 0.5) / PX - LOOP_V; let p = 0; for (const o of [-1.25, 0, 1.25]) p += Math.exp(-(((v - o) / 0.11) ** 2)); for (let i = 0; i < W; i++) { const k = j * W + i; h[k] -= 0.07 * p; for (let c = 0; c < 3; c++) colour[k * 4 + c] *= 1 - 0.3 * p; } }
   }
-  for (const [cu, cv, r] of holes) dab(cu, cv, r + 0.35, (k, t, q) => { if (q < r) colour[k * 4 + 3] = 0; else h[k] -= 0.12 * (1 - (q - r) / 0.35) ** 2; });
+  for (const [cu, cv, r] of holes) dab(cu, cv, r + 0.35, (k, t, q) => { colour[k * 4 + 3] = edge(q - r, PX); if (q >= r) h[k] -= 0.12 * (1 - (q - r) / 0.35) ** 2; });
   if (slot) for (let j = Math.floor((slot[2] - slot[3]) * PX); j < (slot[2] + slot[3]) * PX; j++) for (let i = Math.floor(slot[0] * PX); i < slot[1] * PX; i++) colour[(j * W + i) * 4 + 3] = 0;
   function dab(cu, cv, r, put) {
     for (let j = Math.max(0, Math.floor((cv - r) * PX)); j <= Math.min(H - 1, (cv + r) * PX); j++) for (let i = Math.max(0, Math.floor((cu - r) * PX)); i <= Math.min(W - 1, (cu + r) * PX); i++) { const q = Math.hypot((i + 0.5) / PX - cu, (j + 0.5) / PX - cv); if (q <= r) put(j * W + i, 1 - q / r, q); }
@@ -203,7 +206,7 @@ export function inside(tone, { stamps = [], stitches = [], holes = [], script })
   const dab = (cu, cv, rad, put) => { for (let j = Math.max(0, Math.floor((cv - rad) * px)); j <= Math.min(H - 1, (cv + rad) * px); j++) for (let i = Math.max(0, Math.floor((cu - rad) * px)); i <= Math.min(W - 1, (cu + rad) * px); i++) { const q = Math.hypot((i + 0.5) / px - cu, (j + 0.5) / px - cv); if (q <= rad) put((j * W + i), q); } };
   for (let k = 0; k < 9000; k++) dab(r() * LINING.u, r() * LINING.v, 0.07 + 0.03 * r(), (at) => { h[at] -= 0.012; for (let q = 0; q < 3; q++) colour[at * 4 + q] *= 0.95; });      // pores
   for (const { us } of stitches) for (const q of us) for (const [a, b] of [[q[0], q[1]], [q[2], q[3]]]) dab(a, b, 0.3, (at, l) => { h[at] -= 0.08 * (1 - l / 0.3); });
-  for (const [a, b, rad] of holes) dab(a, b, rad, (at) => { colour[at * 4 + 3] = 0; });
+  for (const [a, b, rad] of holes) dab(a, b, rad + 0.2, (at, q) => { colour[at * 4 + 3] = edge(q - rad, LINING.px); });
   slopes(h, W, H, px, normal);
   return { w: W, h: H, colour, normal };
 }
