@@ -45,7 +45,7 @@ Hours and minutes; the Large also has a seconds hand. Nothing glows at night, so
 
 ## Light
 
-`about.light` unchanged. In the display case the front plate takes 1.35 times the room's light.
+`about.light` unchanged. In the display case the front plate takes 1.35 times the light of the room in steel and 1.9 times in gold.
 
 ## Estimates
 
