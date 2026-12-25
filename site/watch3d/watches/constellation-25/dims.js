@@ -10,9 +10,8 @@ export const D = {
   coneR: 11.7, caseTop: 4.8, coneSlope: 0.55,      // [S]
   endZ: 2.88, endRound: 0.27, facetSlope: 1.4, footZ: 1.55,     // [S]
   bezelR: 11.88,      // [R]
-  bezelIn: 9.62, bezelLipZ: 6.05, bezelCrestR: 10.3, bezelCrestZ: 6.15,     // [R], heights [S]
-  bezelShoulderR: 11.65, bezelShoulderZ: 5.92, bezelEdgeZ: 5.64, bezelFootZ: 4.35,
-  clawY0: 1.28, clawY1: 3.5, clawUp: 0.06, clawFootZ: 1.05,     // [R], heights [S]
+  bezelIn: 9.62, bezelLipZ: 6.05, bezelEdgeZ: 5.27, bezelFootZ: 4.35,     // [R], heights [S]
+  clawY0: 1.28, clawY1: 3.5, clawUp: 0.06, clawFootZ: 0.4,     // [R], heights [S]
   glassR: 9.52, glassEdgeZ: 5.72, glassThick: 0.6, glassTop: 6.62,          // [E]
   rehautTopR: 9.4, rehautTopZ: 5.67,
   dialR: 8.77, dialZ: 3.85,                        // [R], [S]
@@ -33,6 +32,11 @@ export const size = sizeOf({ D, over: { across: 25, thick: 8.11, lugToLug: 27.5 
   },
   back: {    // [R], portrait1 of 131.10.25.60.02.002
     RING: 8.05, SATIN: [7.92, 6.72], K: 0.892, WORD: { r: 8.72, long: 9.2 }, GLOBE: { x: -9.65, y: 0.18, r: 1.23 }, STEEL: { r: 9.42, long: 5.35, at: 90.2 },
+  },
+  bezel: {   // [R] the numerals, front of 131.10.25.60.52.001 (BROAD) and 131.10.25.60.02.002 (FINE)
+    BROAD: { r0: 10.02, r1: 11.43, w: 0.31, pitch: 0.575, xw: 0.645, xh: 0.36, xi: 1.08, vw: 0.74, vh: 0.33, va: 0, vi: 1.165 },
+    FINE: { r0: 9.92, r1: 11.45, w: 0.285, pitch: 0.535, xw: 0.585, xh: 0.33, xi: 1.02, vw: 0.69, vh: 0.28, va: 0, vi: 1.11, round: 0.04 },
+    EIGHT: 2.1,
   },
   dial: {   // [R], front of 131.10.25.60.02.002
     WORD: { x: 0, y: 2.64, wide: 4.5, high: 0.87, pen: 0.15, diamond: { x: 0.02, y: 2.94, wide: 4.82, high: 0.91, pen: 0.185 } }, NAME: { x: 0.01, y: -3.43, long: 5.5 },

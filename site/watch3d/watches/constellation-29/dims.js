@@ -11,9 +11,8 @@ export const D = {
   coneR: 13.7, caseTop: 6.35, coneSlope: 0.55,     // [E] a deeper case than the 28's, its top at the same slope
   endZ: 4.4, endRound: 0.3, facetSlope: 1.4, footZ: 1.9,        // [E]
   bezelR: 14.02,      // [R]
-  bezelIn: 11.05, bezelLipZ: 7.75, bezelCrestR: 11.9, bezelCrestZ: 7.85,    // [R], heights [E]
-  bezelShoulderR: 13.76, bezelShoulderZ: 7.6, bezelEdgeZ: 7.28, bezelFootZ: 5.95,
-  clawY0: 1.5, clawY1: 4.1, clawUp: 0.06, clawFootZ: 1.35,      // [R], heights [E]
+  bezelIn: 11.05, bezelLipZ: 7.75, bezelEdgeZ: 6.82, bezelFootZ: 5.95,    // [R], heights [E]
+  clawY0: 1.5, clawY1: 4.1, clawUp: 0.06, clawFootZ: 0.7,      // [R], heights [E]
   glassR: 10.95, glassEdgeZ: 7.4, glassThick: 0.7, glassTop: 8.75,          // [E]
   rehautTopR: 10.8, rehautTopZ: 7.35,
   dialR: 10.36, dialZ: 5.2,                        // [R], [E]
@@ -21,7 +20,7 @@ export const D = {
   gemR: 8.86, gemSeat: 0.6,                        // [R]
   hourLen: 6.3, minuteLen: 9.35, secondsLen: 9.95, // [R]
   hourZ: 5.78, minuteZ: 6.05, secondsZ: 6.32, capZ: 6.42,       // [E]
-  dateY: -8.0, dateR: 1.02, dateFrameR: 1.28, discZ: 4.85,      // [R] middle, opening and ring of the round date window
+  dateY: -8.0, dateR: 1.02, dateFrameR: 1.28, discZ: 4.97,      // [R] middle, opening and ring of the round date window
   crownX0: 14.35, crownX1: 16.7, crownR: 2.35, crownZ: 2.9,     // [R], height [E]
   backZ: -3.25,       // [M] 12.00 thick over all
   backR: 12.75,       // [R]
@@ -36,6 +35,10 @@ export const size = sizeOf({
   },
   back: {    // [R], portrait1 of 131.20.29.20.02.002
     RING: 10.82, WORD: { r: 11.3, long: 8.6 }, DOME: 2, OPEN: { r: 10.6, pins: { r: 11.78, size: 0.54 } },
+  },
+  bezel: {   // [R] the numerals, front of 131.20.29.20.02.002
+    BROAD: { r0: 11.6, r1: 13.5, w: 0.37, pitch: 0.625, xw: 0.755, xh: 0.4, xi: 1.19, vw: 0.885, vh: 0.37, va: 0, vi: 1.32 },
+    EIGHT: 1.2,
   },
   dial: {   // [R], fronts of 131.20.29.20.02.002 and 131.10.29.20.52.001
     WORD: { x: 0.05, y: 3.9, wide: 4.87, high: 0.92, pen: 0.2 }, NAME: { x: 0.03, y: 2.74, long: 5.7 },

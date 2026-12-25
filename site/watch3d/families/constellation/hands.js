@@ -3,6 +3,9 @@
 // (picture 2, 155 px a mm, each hand turned upright) and the front of 131.20.29.20.02.002 [R]; thicknesses are [E].
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, lathe, merge, arc } from '../../kit/geo.js';
+import { relief } from '../../kit/gems.js';
+
+const HAND_ROOM = `return mix( 0.42, 0.95, smoothstep( - 0.22, 0.24, dot( d.xy, vec2( - 0.45, 0.8 ) ) + 0.12 * d.z ) );`;
 
 export default (size) => {
   const { D, own } = size;
@@ -68,7 +71,8 @@ export default (size) => {
 
   function buildHands({ metals, face, model, frozen }) {
     const group = new THREE.Group(); group.name = 'hands';
-    const gold = face(model).gold.facet, turn = {};
+    // [R] the two faces of a hand: the one that looks to the upper left light, the other a middle tone, on every dial
+    const gold = relief(face(model).gold.facet, { room: HAND_ROOM, share: 0.8, name: 'constellation hand' }), turn = {};
     const add = (name, list, z, material = gold) => {
       const g = new THREE.Group(), m = new THREE.Mesh(merge(list.map(plain)), material);
       m.position.z = z; m.name = `${name} hand`; m.castShadow = m.receiveShadow = true; g.name = name; g.add(m); group.add(g); turn[name] = g; return g;
@@ -93,7 +97,7 @@ export default (size) => {
       turn.hour.rotation.z = -h * 30 * DEG; turn.minute.rotation.z = -m * 6 * DEG;
       if (turn.seconds) turn.seconds.rotation.z = -Math.floor(s * 7) / 7 * 6 * DEG;      // seven steps a second [M: 25,200 an hour]
     };
-    return { group, tick };
+    return { group, tick, dispose() { gold.dispose(); } };
   }
   return { buildHands };
 };

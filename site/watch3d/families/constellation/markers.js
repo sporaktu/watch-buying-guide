@@ -3,7 +3,7 @@
 // (pictures 2 and 3) and 131.10.28.60.60.001 (pictures 2 and 3) and the fronts of all three sizes [R]; heights are [E].
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, bevelPlate, merge, xform } from '../../kit/geo.js';
-import { STONE_ROOM, brilliant, gemMaterial, relief } from '../../kit/gems.js';
+import { brilliant, gemMaterial, relief } from '../../kit/gems.js';
 import { OMEGA, STAR, scaled } from './letters.js';
 
 export default (size) => {
@@ -76,26 +76,34 @@ export default (size) => {
 
   const put = (g, h, r = 0, z = D.dialZ) => { const a = h * 30 * DEG; return xform(g, { rz: -a, t: [r * Math.sin(a), r * Math.cos(a), z] }); };
 
-  // [R, by eye] what the small gold faces mirror: near white from the top left, a dark brown or black low on the right, middling between
+  // [R, by eye] what the small gold faces mirror. The batons' flat tops are near white; every face that slopes is dark, the ones that look to
+  // the upper left less so. The omega stands flat and is a middle grey, or full gold, a little lighter towards 12.
   const TRIM_ROOM = `float s = dot( d.xy, vec2( - 0.45, 0.8 ) );
-return mix( 0.07, 1.16, smoothstep( - 0.62, 0.12, s + 0.35 * d.z ) ) * mix( 1.0, 0.92, smoothstep( 0.86, 0.97, d.z ) );`;
+return mix( mix( 0.1, 0.62, smoothstep( - 0.35, 0.85, s ) ), 1.05, smoothstep( 0.66, 0.93, d.z ) );`;
+  const LOGO_ROOM = `return mix( 0.2, 0.66 + 0.5 * d.y, smoothstep( 0.4, 0.9, d.z ) );`;
+  // the star's ten faces: light and dark by turns, whichever way they look
+  const STAR_ROOM = `return mix( 0.08, 1.1, smoothstep( - 0.35, 0.45, dot( d.xy, vec2( - 0.75, 0.55 ) ) ) );`;
+  // [R] the stones of 131.10.28.60.60.001 close up: white, grey and black facets in about even shares
+  const GEM_ROOM = `float a = sin( 11.0 * d.x + 3.0 * d.y + 0.4 ) + sin( 9.0 * d.y - 4.0 * d.x + 1.3 ) + 0.6 * sin( 17.0 * d.x - 13.0 * d.y );
+return mix( 0.05, 1.35, smoothstep( - 1.5, 0.7, a ) );`;
 
   function buildMarkers({ M, face, model }) {
     const group = new THREE.Group(); group.name = 'markers';
     const f = face(model), made = [], hours = Array.from({ length: 12 }, (_, h) => h).filter((h) => !(D.dateY && h === 6));
-    const cut = relief(f.gold.facet, { room: TRIM_ROOM, share: 0.7, name: 'constellation trim' }); made.push(cut);
+    const cutTo = (room, name) => { const m = relief(f.gold.facet, { room, share: 0.8, name: `constellation ${name}` }); made.push(m); return m; };
     const add = (g, m, name) => { const mesh = new THREE.Mesh(g, m); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); };
     const logo = f.markers === 'diamond' ? { ...LOGO, ...LOGO.diamond } : LOGO;      // the diamond dials carry it a little higher [R]
     const omega = bevelPlate(scaled(OMEGA, logo.high, 0, logo.y, logo.wide / 1.15).outline, 0, 0.2, 0.028).translate(0, 0, D.dialZ);
-    const applied = [omega, star().translate(0, 0, D.dialZ)];
+    add(plain(omega), cutTo(LOGO_ROOM, 'logo'), 'omega'); add(plain(star().translate(0, 0, D.dialZ)), cutTo(STAR_ROOM, 'star'), 'star');
+    const applied = [];
     if (f.markers === 'diamond') {
       applied.push(...hours.map((h) => put(holder(h * 71), h, GEM.r)));
-      const white = gemMaterial(M, { room: STONE_ROOM, share: 0.75, name: 'constellation stone', strength: 4 }); made.push(white);
+      const white = gemMaterial(M, { room: GEM_ROOM, share: 0.8, name: 'constellation stone', strength: 4 }); made.push(white);
       // no two stones lie quite alike: each is turned its own way and leans up to 3 degrees
       const stones = hours.map((h) => put(xform(xform(brilliant(GEM.stone, 11 + 173 * h), { rz: (h * 47 % 45) * DEG }), { rx: 3 * Math.sin(h * 2.4) * DEG, ry: 3 * Math.cos(h * 4.1) * DEG, t: [0, 0, 0.2] }), h, GEM.r));
       add(merge(stones.map(plain)), white, 'marker stones');
     } else applied.push(...hours.map((h) => put(baton(), h)));
-    add(merge(applied.map(plain)), cut, f.markers === 'diamond' ? 'omega, star and diamond holders' : 'omega, star and batons');
+    add(merge(applied.map(plain)), cutTo(TRIM_ROOM, 'trim'), f.markers === 'diamond' ? 'diamond holders' : 'batons');
     return { group, dispose() { for (const m of made) m.dispose(); } };
   }
   return { buildMarkers };

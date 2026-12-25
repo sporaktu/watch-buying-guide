@@ -12,6 +12,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, lathe } from '../../kit/geo.js';
 import { letters, mmCanvas, onCircle } from '../../kit/type.js';
+import { relief } from '../../kit/gems.js';
 import { pearlTexture, PEARL_SHINE } from '../../kit/pearl.js';
 import { SENT, seenPlate, sent } from '../rolex-sunray.js';
 import { OMEGA, STAR, fillShapes, scaled, strokeScript, wordmark } from './letters.js';
@@ -137,7 +138,7 @@ export default (size) => {
         vec2 line = cos( s * 72.2 );                                              // 0.087 mm from line to line
         float fine = 1.0 - smoothstep( 0.02, 0.06, length( fwidth( at ) ) * 0.7071 );
         float turn = 0.05 * dot( normalize( eye + lamp ).xy, vec2( 1.0, 0.0 ) );
-        return even( at ) * ( 1.0 + fine * ( 0.13 * a * line.x + 0.13 * b * line.y ) + ( 0.05 + turn ) * ( a - 0.5 ) + ( 0.05 - turn ) * ( b - 0.5 ) - 0.02 );
+        return even( at ) * ( 1.0 + fine * ( 0.2 * a * line.x + 0.2 * b * line.y ) + ( 0.08 + turn ) * ( a - 0.5 ) + ( 0.08 - turn ) * ( b - 0.5 ) - 0.02 );
       }`,
     crystal: `uniform vec3 uDark; uniform vec3 uPale;
       ${HASH}${EVEN}
@@ -240,7 +241,9 @@ export default (size) => {
     });
     add(plateGeometry(), plate, 'dial plate');
 
-    const wall = keep(trim(model).facet.clone()); wall.map = texture(paintWall(face), true); wall.roughness = 0.38;
+    // [R] the wall is in shadow: on steel from 0.2 of the light under 12 to 0.48 at 6, on gold about half as much again
+    const gilt = model.metal !== 'steel' ? 1.5 : 1, wall = keep(relief(trim(model).facet, { room: `return ${gilt.toFixed(1)} * mix( 0.24, 0.55, smoothstep( - 0.75, 0.75, d.y ) ) * ( 1.0 - 0.12 * d.x );`, share: 0.85, name: `constellation wall ${gilt}` }));
+    wall.map = texture(paintWall(face), true); wall.roughness = 0.38;
     add(wallGeometry(), wall, 'rehaut');
 
     let tick = null;

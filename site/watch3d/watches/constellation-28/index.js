@@ -12,12 +12,12 @@ export const about = {
   caption: 'After the Omega Constellation 28 mm, ref. 131.10.28.60.05.001.',
   // a small watch on a round, shallow loop: the camera stands nearer than the stage's own, and the clasp hangs higher
   views: {
-    hero: { dir: [0.62, -0.5, 0.9], dist: 150, target: [0, 0, -8] },
+    hero: { dir: [0.38, 0.41, 0.83], dist: 150, target: [0, 0, -8] },
     front: { dir: [0, 0, 1], dist: 132, target: [0, 0, 0] },
     side: { dir: [1, 0.06, 0.03], dist: 150, target: [0, 0, -13] },
-    back: { dir: [0, 0, -1], dist: 132, target: [0, 0, 0] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 140, target: [0, 0, -10] },     // past the clasp, which is as wide as half the back
     clasp: { dir: [0.12, -0.16, -1], dist: 140, target: [0, 0, -30] },
-    bracelet: { dir: [0.75, 0.75, 0.35], dist: 160, target: [0, 0, -13] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 150, target: [0, -3, -14] },
   },
   options: { axes, models },
 };

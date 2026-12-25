@@ -2,7 +2,7 @@
 //
 //   polished    a mirror in this watch's own light room (rooms.js)
 //   polishedAO  the same for a part that carries grey vertex colours (kit/link.js's pieces): without them it draws black
-//   satin       brushed metal in the kit's studio, with its grain (needs uv in mm)
+//   satin       brushed metal in this watch's own even room, with its grain (needs uv in mm)
 //   satinAO     the same with grey vertex colours
 //   facet       cut faces too small for a true mirror: markers, hands, star, omega, date ring, gem holders
 //
@@ -15,8 +15,8 @@ import { makeRooms } from './rooms.js';
 
 const TONE = {   // of: the metal's colour; floor: the light it keeps where it mirrors nothing (put out at night by the stage)
   white: { of: 0xeeece8, pale: 0xf4f3f1, floor: 0x1c1c1c, gain: 1 },
-  sedna: { of: 0xeab394, pale: 0xf6cfb8, floor: 0x4a2414, gain: 1.12 },
-  yellow: { of: 0xecc27e, pale: 0xf8dda6, floor: 0x4a3008, gain: 1.12 },
+  sedna: { of: 0xeabca4, pale: 0xf6cfb8, floor: 0x4a2414, gain: 1.12 },
+  yellow: { of: 0xecc389, pale: 0xf8dda6, floor: 0x4a3008, gain: 1.12 },
 };
 const CASE_FLOOR = 0.09;   // [E] grey that polished metal keeps in the display case, which is dark between its lamps
 const EVEN = 0.5;          // [E] how much of the display case's soft lamps the wide polished faces return: at 1 they look white, at 0.3 dull
@@ -44,8 +44,9 @@ function mirror(from, rooms, { colour = null, gain = 1, floor = 0xffffff, rough 
 }
 
 /** Brushed metal with a floor under its dark side; the floor carries the grain and the painted shade in the joints. */
-function brushed(from, { colour = null, gain = 1, floor = 0xffffff, level = SATIN_FLOOR } = {}) {
+function brushed(from, rooms, { colour = null, gain = 1, floor = 0xffffff, level = SATIN_FLOOR } = {}) {
   const m = from.clone();
+  if (rooms) m.envMap = rooms.satin;
   if (colour) m.color.set(colour).multiplyScalar(gain);
   m.emissive.set(floor); m.emissiveIntensity = level; m.emissiveMap = m.map;
   m.onBeforeCompile = (shader) => {
@@ -72,7 +73,7 @@ export function makeFinish(M, renderer) {
     const satin = t ? { ...c, floor: t.of } : {};
     return {
       polished: mirror(M.polished, rooms, c), polishedAO: mirror(M.polishedAO, rooms, c),
-      satin: brushed(M.satin, satin), satinAO: brushed(M.brushedAO, satin),
+      satin: brushed(M.satin, rooms, satin), satinAO: brushed(M.brushedAO, rooms, satin),
       facet: t ? facet(M.polished, t.pale, t.floor, 1) : facet(M.polished, 0xf2f2f2, 0xffffff, 0.08),
     };
   };
@@ -81,4 +82,11 @@ export function makeFinish(M, renderer) {
     rooms, metals,
     dispose() { for (const s of Object.values(metals)) for (const m of Object.values(s)) m.dispose(); if (rooms) rooms.dispose(); },
   };
+}
+
+/** A part's own copy of a shared material: clone() leaves the shader's additions behind, this takes them along. */
+export function copyOf(m) {
+  const c = m.clone();
+  c.onBeforeCompile = m.onBeforeCompile;
+  return c;
 }

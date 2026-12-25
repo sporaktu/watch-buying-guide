@@ -21,13 +21,12 @@ export const D = {
   // the bezel
   bezelR: 13.4,       // [R] outer edge
   bezelIn: 10.7, bezelLipZ: 6.35,          // [R3] the lip at the crystal
-  bezelCrestR: 11.5, bezelCrestZ: 6.45,    // [R3]
-  bezelShoulderR: 13.15, bezelShoulderZ: 6.2, bezelEdgeZ: 5.9,   // [R3] the shoulder, rounded into the wall
+  bezelEdgeZ: 5.47,   // [R3] its top falls to here in one arc, and is broken over into the wall
   bezelFootZ: 4.6,    // the wall runs into the case down to here
   // the claws: two each side, straight across, wrapped over the edge and down the flank
   clawY0: 1.45, clawY1: 3.9,   // [R] from the middle piece outward
   clawUp: 0.06,       // [R] their tops stand a hair over the bezel
-  clawFootZ: 1.1,     // [R3] their lower ends
+  clawFootZ: 0.45,    // [R3] their lower ends
   // crystal, rehaut, dial
   glassR: 10.6, glassEdgeZ: 6.0, glassThick: 0.6, glassTop: 6.95,   // [E] a low dome over the lip; its top closes the maker's 8.48
   rehautTopR: 10.5, rehautTopZ: 5.95,      // [R]

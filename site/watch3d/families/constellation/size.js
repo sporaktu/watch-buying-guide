@@ -25,12 +25,10 @@ export function sizeOf({ D, over, ...tables }) {
   /** Half the width of the half-moon at y: where the cone and the facet meet (0 where the cone is still the lower one on the 12-6 line). */
   function moonX(y) { const r = D.coneR + (D.caseTop - facetZ(y)) / D.coneSlope, q = r * r - y * y; return q > 0 && r > Math.abs(y) ? Math.sqrt(q) : 0; }
 
-  /** Top of the bezel (and of the claws, which stand D.clawUp over it) at radius r: from the lip a hair up to the crest, then down to the shoulder. */
+  /** Top of the bezel (the claws stand D.clawUp over it) at radius r: one arc, falling 0.85 mm on the 28 from its lip to its edge. */
   function bezelZ(r) {
-    const { bezelIn: a, bezelCrestR: b, bezelShoulderR: c } = D;
-    if (r <= b) { const t = (r - a) / (b - a); return D.bezelLipZ + (D.bezelCrestZ - D.bezelLipZ) * t * (2 - t); }
-    const t = (r - b) / (c - b);
-    return D.bezelCrestZ - (D.bezelCrestZ - D.bezelShoulderZ) * t * t;
+    const lip = D.bezelIn + 0.05, fall = (D.bezelLipZ - 0.03 - D.bezelEdgeZ) / (D.bezelR - 0.04 - lip) ** 2;
+    return D.bezelLipZ - 0.03 - fall * (r - lip) ** 2;
   }
 
   /** Underside of the crystal at radius r (its top is D.glassThick higher). */
@@ -43,9 +41,9 @@ export function sizeOf({ D, over, ...tables }) {
     need(Math.abs(D.glassTop - D.backZ - over.thick) < 0.02, `thickness is ${(D.glassTop - D.backZ).toFixed(2)}, not ${over.thick}`);
     need(Math.abs(D.endY * 2 - over.lugToLug) < 0.02, `lug to lug is ${(D.endY * 2).toFixed(2)}, not ${over.lugToLug}`);
     need(D.flankR < D.clawX && D.flankR > D.bezelR, 'the case does not lie between the bezel and the claws');
-    need(D.dialR < D.rehautTopR && D.rehautTopR <= D.glassR && D.glassR < D.bezelIn && D.bezelIn < D.bezelCrestR && D.bezelCrestR < D.bezelShoulderR && D.bezelShoulderR < D.bezelR, 'dial, rehaut, crystal and bezel radii are out of order');
+    need(D.dialR < D.rehautTopR && D.rehautTopR <= D.glassR && D.glassR < D.bezelIn && D.bezelIn < D.bezelR, 'dial, rehaut, crystal and bezel radii are out of order');
     need(D.dialZ < D.rehautTopZ && D.rehautTopZ < D.glassEdgeZ + 0.01 && D.glassEdgeZ < D.glassTop - D.glassThick, 'dial, rehaut and crystal heights are out of order');
-    need(D.bezelFootZ < D.bezelEdgeZ && D.bezelEdgeZ < D.bezelShoulderZ && D.bezelShoulderZ < D.bezelCrestZ && D.bezelLipZ <= D.bezelCrestZ, 'the bezel heights are out of order');
+    need(D.bezelFootZ < D.bezelEdgeZ && D.bezelEdgeZ < D.bezelLipZ - 0.5, 'the bezel heights are out of order');
     need(D.bezelFootZ < topZ(0, D.bezelR) - 0.02 && D.bezelFootZ < coneZ(D.bezelR, 0) - 0.02, 'the bezel does not reach down into the case');
     need(D.bezelEdgeZ > coneZ(D.bezelR, 0) + 0.2, 'no wall of the bezel shows over the case');
     const y0 = D.endY - D.endRound, xc = flankX(y0, D.edgeIn);
@@ -54,7 +52,7 @@ export function sizeOf({ D, over, ...tables }) {
     need(moon > D.bezelR - 0.05 && moon < D.bezelR + 0.6, `the half-moon starts at y ${moon.toFixed(2)}, not beside the bezel (${D.bezelR})`);
     need(D.footZ > 0.5 && D.footZ < coneZ(xc, y0) - 0.6, 'the flank has no height at the case\'s end');
     need(D.clawY0 > 0 && D.clawY1 > D.clawY0 + 1.5 && D.clawFootZ < D.bezelEdgeZ - 2 && D.clawFootZ > 0, 'the claws are out of order');
-    need(D.crownX0 > D.flankR - 0.2 && D.crownX1 > D.crownX0 + 1 && D.crownZ - D.crownR > -0.2 && D.crownZ + D.crownR < D.bezelCrestZ, 'the crown does not sit on the flank');
+    need(D.crownX0 > D.flankR - 0.2 && D.crownX1 > D.crownX0 + 1 && D.crownZ - D.crownR > -0.2 && D.crownZ + D.crownR < D.bezelLipZ, 'the crown does not sit on the flank');
     need(D.crownR < D.flankY && D.backR < D.flankR - 0.9 && D.backR > D.dialR, 'crown or back are too wide');
     need(D.markerR1 < D.dialR && D.markerR0 < D.markerR1 && D.gemR + D.gemSeat < D.dialR, 'the markers leave the dial');
     need(D.dialZ + D.markerH <= D.hourZ - 0.1, 'the hour hand does not clear the markers');
