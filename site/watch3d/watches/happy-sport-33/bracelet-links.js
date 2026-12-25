@@ -187,8 +187,9 @@ export function screw(K, x, y, z, side, turn, R = BAND.screwR) {
 }
 /** Where a piece stands on the loop: its first pin at [y, z], its length along heading; half 1 is the 6 o'clock side. */
 export const placer = ([y, z], heading, half) => new THREE.Matrix4().makeRotationZ(half * Math.PI).multiply(new THREE.Matrix4().makeTranslation(0, y, z)).multiply(new THREE.Matrix4().makeRotationX(heading));
-/** A link's finishes from the version's metals, in the order of POLISHED, SATIN, ... Without metals (node) they stay empty. */
-export const finishes = (metals, model, F) => { const m = metals && metals(model); return m ? [m.body.polished, m.body.satin, F && F.dark, m.trim.polished, m.trim.satin, m.body.groove, m.trim.groove] : []; };
+/** A link's finishes from the version's metals, in the order of POLISHED, SATIN, ... Without metals (node) they stay empty.
+ *  kind 'polished' is for the end links, which stand with the lugs in the light. */
+export const finishes = (metals, model, F, kind = 'link') => { const m = metals && metals(model); return m ? [m.body[kind], m.body.satin, F && F.dark, m.trim[kind], m.trim.satin, m.body.groove, m.trim.groove] : []; };
 /** One shape, placed many times: links are turned whole on a wrist (kit/wrist.js), and share their corners. */
 export function links(group, K, mats, places, name) {
   const { g, used } = K.build(), o = new THREE.InstancedMesh(g, used.map((m) => mats[m]), places.length);

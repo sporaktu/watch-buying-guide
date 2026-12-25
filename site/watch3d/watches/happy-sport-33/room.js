@@ -7,7 +7,8 @@ import * as THREE from '../../vendor/three.module.js';
 
 export const ROOM = `
 float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
-float room( vec3 d, float dome ) {
+float room( vec3 d, float whose ) {
+  float dome = step( 0.5, whose ) * step( whose, 1.5 ), link = step( 1.5, whose );
   float away = acos( clamp( d.z, -1.0, 1.0 ) ), flat2 = max( length( d.xy ), 1e-4 ), side = abs( d.x ) / flat2;
   // a white room, greyer straight in front, so that flat faces and hands keep their edges
   float v = mix( 0.52, 1.12, smoothstep( 0.1, 0.75, away ) ) + 0.1 * smoothstep( 0.3, 1.0, - d.y ) * smoothstep( 0.6, 1.0, away );
@@ -19,6 +20,11 @@ float room( vec3 d, float dome ) {
   v = mix( v, 0.16, bar( away, 1.62, 1.72, 0.03 ) * 0.8 );
   // behind the watch: pale, with two soft grey folds for the bright rings of the back
   v = mix( v, 0.92 + 0.22 * sin( 5.0 * d.x + 3.0 * d.y + 0.6 ), smoothstep( 2.0, 2.4, away ) );
+  // the links' own room (2): [R] on 278608-3002_01 and _06 each runs from white to near black at one end, less at the other, and the lugs do not
+  float ends = bar( d.y, - 0.93, - 0.72, 0.035 ) + 0.55 * bar( d.y, 0.76, 0.9, 0.03 );
+  v = mix( v, 0.1, ends * ( 1.0 - smoothstep( 0.3, 0.6, abs( d.x ) ) ) * link * 0.85 );
+  // the case back's ring has dark patches at 4 and 8 o'clock [R]
+  v = mix( v, 0.13, bar( d.y, - 0.44, - 0.14, 0.06 ) * smoothstep( 0.46, 0.56, abs( d.x ) ) * smoothstep( 2.2, 2.35, away ) * 0.9 );
   // the bezel's own room (dome 1): Chopard's stands between two tall dark cards, and its outer two thirds mirror them at 3 and at 9. The links'
   // flat flanks would go black in the same cards from the side, so nothing else sees them. Under them, at the bezel's edge, is light again
   float tall = bar( away, 1.27, 1.62, 0.035 );
@@ -34,13 +40,13 @@ float room( vec3 d, float dome ) {
   return v;
 }`;
 
-/** The room, or the bezel's, as an environment map: { texture, dispose() }. The stage does not own it, so the watch frees it. */
-export function makeRoom(renderer, dome = 0) {
+/** The room (0), the bezel's (1) or the links' (2) as an environment map: { texture, dispose() }. The stage does not own it, so the watch frees it. */
+export function makeRoom(renderer, whose = 0) {
   const pmrem = new THREE.PMREMGenerator(renderer), geo = new THREE.SphereGeometry(50, 48, 32), scene = new THREE.Scene();
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, toneMapped: false, depthWrite: false,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `varying vec3 vDir; ${ROOM}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ), ${dome.toFixed(1)} ) * vec3( 0.99, 0.996, 1.0 ), 1.0 ); }`,
+    fragmentShader: `varying vec3 vDir; ${ROOM}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ), ${whose.toFixed(1)} ) * vec3( 0.99, 0.996, 1.0 ), 1.0 ); }`,
   });
   scene.add(new THREE.Mesh(geo, mat));
   const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });

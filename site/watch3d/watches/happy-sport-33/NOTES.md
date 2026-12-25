@@ -1,0 +1,126 @@
+# Chopard Happy Sport 33 mm: how this model was made
+
+## Which watch
+
+The 33 mm automatic Happy Sport, reference 278608-3002 first: steel, silver dial with a guilloché center, five loose diamonds, on its steel
+bracelet. Nine more versions are under Configure. Facts, sources, scales and samples are in `research/watch3d/happy-sport-33.md`. Everything was
+measured on Chopard's own front, back, side and clasp pictures of each reference (3307 by 4677 pixels, 46.4 pixels a millimetre on the front).
+
+| Reference | Metal | Dial | Loose stones | On | Crown |
+|---|---|---|---|---|---|
+| 278608-3002 | steel | silver, guilloché | 5 diamonds | steel bracelet | sapphire |
+| 278608-3001 | steel | silver, guilloché | 5 diamonds | blue alligator | sapphire |
+| 278608-3010 | steel | ivory, guilloché | 5 diamonds | gray-green alligator | green tourmaline |
+| 278608-3012 | steel | mother-of-pearl | 3 diamonds, 2 pearl hearts | navy denim | sapphire |
+| 278608-6002 | steel and rose gold | silver, guilloché | 5 diamonds | two-tone bracelet | sapphire |
+| 278608-6001 | steel and rose gold | silver, guilloché | 5 diamonds | blue alligator, semi-matte | sapphire |
+| 278608-6013 | steel and rose gold | turquoise mother-of-pearl | 5 diamonds | light blue alligator | aquamarine |
+| 278608-4001 | steel and yellow gold | silver, guilloché | 5 diamonds | blue alligator, semi-matte | sapphire |
+| 275378-5001 | rose gold | silver, guilloché | 5 diamonds | blue alligator | sapphire |
+| 275378-5011 | rose gold | silver, guilloché | 2 diamonds, 3 rubies | red alligator | ruby |
+
+## What differs from the task, and from the maker's own words
+
+- Left out because stones are set in the bezel, case or dial: 278608-3003, -3009, -6003, -6004, 275378-0001, -0002, -1003, -5003, -5004, -5010 and
+  278640-3002. Chopard's text for -3009 does not say so; its picture shows a diamond-set bezel.
+- Left out because they are another watch: 278640-3001, -3003, -4001 and -4002, "Happy Sport The First", quartz, 9.68 mm thick, seven stones, another
+  dial and another bracelet.
+- 275378-5011's crown: Chopard writes "ruby cabochon", its picture shows a cut stone. Cut here.
+- 275378-5001's crown: Chopard writes aquamarine, its picture shows a deep blue stone, the same as the sapphires. Blue here.
+- Chopard counts 149 parts in the movement, Monochrome 159. aBlogtoWatch gives 12.65 mm of thickness, Chopard 10.84. Chopard's stand.
+
+## How it was built
+
+A lead made the research file, the dimensions, the loose stones and their motion, the stone shader, the straps and buckle, the case back and the
+metals' light. Builders made the case, crown, bezel and crystals; the bracelet and clasp; the dials and hands; the movement.
+
+## What is modelled
+
+- **Loose stones** (`stones.js`, `motion.js`, `gem.js`): each diamond and ruby is a whole round brilliant, 57 facets, in a closed setting with a milled
+  edge that stands on a point. They lie between the two sapphires, over the hands, in a round room 0.1 mm higher than they are. Hearts are
+  plates of shell in a polished rim.
+- **Case** (`case.js`), **crown** (`crown.js`), **bezel and crystals** (`bezel.js`): one polished body with the lugs grown out of it, an octagonal stud on
+  each lug, a crown with ten flats and a cut stone, a plain domed bezel, the bright wall round the dial that mirrors the numerals.
+- **Dials** (`dial.js`, `dial-paint.js`, `dial-light.js`, `marks.js`): 120 curved ridges in relief, white and turquoise mother-of-pearl, applied Roman
+  numerals and waisted batons, hands with their needle.
+- **Bracelet and clasp** (`band.js`, `bracelet-links.js`, `bracelet.js`, `clasp.js`): 22 links on 42 pins, three rows, slotted screws on the last four a
+  side, steel barrels in the gaps, a folding clasp that closes on a hairline between two half links.
+- **Straps** (`strap-path.js`, `strap.js`, `strap-skin.js`, `buckle.js`): three glossy alligators, two semi-matte or matte ones, a woven denim, each with its own
+  scales or weave, lining, thread, two loops and a pin buckle.
+- **Case back** (`back.js`, `engrave.js`): the polished ring, six slotted screws in their seats, the engravings traced from Chopard's pictures.
+- **Movement** (`movement.js`, `movement-parts.js`, `movement-finish.js`): calibre 09.01-C as seen through the glass.
+
+## Wording on the watch
+
+| Where | Words |
+|---|---|
+| Dial | Chopard (script), AUTOMATIC, SWISS MADE |
+| Case back, all | » HAPPY SPORT «, Chopard (script) |
+| Case back, some | STAINLESS STEEL (278608-3010, -3012, -6013, -4001); 8608 (278608-3012, -6001, -6013, -4001); Au750 and two hallmarks (275378) |
+| Rotor and bridge | Chopard (script), CHOPARD, and what the rotor leaves of the jewel count |
+| Buckle | Chopard (script) |
+| Strap lining | 16/14, 070 and 105 (its width and lengths), Chopard (script) |
+
+Left out: the number 131941 stamped on the movement in two of Chopard's pictures, because it belongs to one watch. The two hallmarks are too small in the
+picture to draw as more than outlines. The clasp's inside is plain: no picture shows it open.
+
+## Behavior
+
+- **The stones** slide and spin as the watch is turned, knock against each other and the wall, and come to rest. They are worked out as solid
+  bodies in the plane, 240 steps a second. Tested in a real page with a real pointer: each stone slid 138 to 180 mm and spun 3 to 16 turns while the watch was
+  dragged about; the deepest overlap was 0.0002 mm; all lay still within six seconds. They cannot meet the hands: the lower sapphire lies between.
+- The hands follow the reader's clock. The seconds hand makes seven steps a second (25,200 an hour), as the balance does.
+- There is no date and nothing on the watch can be pressed.
+
+## Lume
+
+None. Nothing on the watch glows, so the night view shows only its outline.
+
+## Tricks, stated
+
+- **Gravity.** On the page the watch stands still and the camera goes round it. So "down" for the stones is worked out from the camera, as for a
+  reader who looks down at the watch in the hand at 52 degrees. Straight from the front the stones lie at 6 o'clock; seen from one side they run
+  to the other. Gravity is a ninth of the real one, or they would be gone before the eye followed.
+- **The stones' light** is traced: for each point the line of sight is bent into the stone, followed from facet to facet up to seven times, and
+  reads the room where it comes out, red and blue a little apart.
+- **The metal's light** is three rooms drawn for this watch (`room.js`): one for the case and its flat faces, one for the bezel with a tall dark card at
+  3 and at 9, one for the links with cards for their turned-down ends. In the display case 70% of the same rooms stay under the lamps, or
+  the broad polished faces would go black there. On the wrist the wrist's own room is mirrored and nothing else.
+- **The wall round the dial and the settings** mirror a picture of the dial taken from above, not the dial itself.
+- **The dial, numerals and hands** send the color of Chopard's picture times how much light falls there (`dial-light.js`), so a lamp cannot wash them out.
+- **The bezel** casts no shadow. Its shadow drew a hard crescent on the dial, which no picture shows.
+- **Engravings** on the back and the buckle are laid 0.02 mm over the metal as gray shapes with a dark line round them, which is how they look. They are
+  not cut into it.
+- **Links** are all made for their own two pins; a real bracelet's are alike.
+
+## Light
+
+`about.light` is unchanged. The bezel in the front view beside Chopard's front picture, 0 to 255, halfway across it, from 12 round by 3 in steps of 45 degrees:
+ours 244, 163, 32, 201, 241, 163, 32, 201; Chopard 236, 178, 44, 162, 253, 163, 32, 206.
+
+## Estimates
+
+No picture shows these, so they are judged by eye (`[E]` in the code):
+
+- Heights in the head: both sapphires' thickness, the dial's and hands' heights, the room for the stones (each within about 0.2 mm).
+- How deep a stone sits in its setting and the point it stands on.
+- The ridges' steepness, the hands' slight dome, the numerals' slight lean. W, D, E and half the A of SWISS MADE lie under stones in every picture and
+  were drawn after a press picture.
+- The clasp's blades, catches and hinges, and the inside of its bow. The strap's thickness; the buckle's size, because two scales in Chopard's picture of it
+  disagree by a fifth.
+- In the movement, every height and what the rotor hides.
+
+## Known faults
+
+- In Chopard's front pictures the bracelet lies more open and reaches about 3 mm further up and down than ours. Its size round the wrist agrees with the side picture.
+- The bow under the clasp is 1.04 mm thick and stands 1.18 mm in; Chopard's is about 1.7 thick and stands about 2 in. Kept thinner so that it does not
+  sink into the wrist.
+- The hollow behind the crown is dark gray where Chopard's is nearly black.
+- The white mother-of-pearl is a little flatter than the maker's. The turquoise matches in color and character, not cloud for cloud.
+- The upper half of a strap is lighter and the lower half darker than in Chopard's pictures, because the page's light comes from above; the mean agrees.
+- Lugs and end links are 20 to 50 levels darker than Chopard's in the display case, which is a dark room.
+
+## Not done
+
+- The clasp and the buckle do not open. Pulling the crown is not modelled.
+- No complication on the Common complications page fits: the watch has a center seconds hand and no date.

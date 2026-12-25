@@ -61,7 +61,7 @@ export const build = inVersions({
       : [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']]) },
   },
   dress({ M, renderer }) {
-    const room = makeRoom(renderer), domeRoom = makeRoom(renderer, 1), F = makeFinish(M, room, domeRoom);
-    return { F, metals: F.metals, keep: [room, domeRoom, ...F.all], dispose() { F.dispose(); room.dispose(); domeRoom.dispose(); } };
+    const room = makeRoom(renderer), domeRoom = makeRoom(renderer, 1), linkRoom = makeRoom(renderer, 2), F = makeFinish(M, room, domeRoom, linkRoom);
+    return { F, metals: F.metals, keep: [room, domeRoom, linkRoom, ...F.all], dispose() { F.dispose(); room.dispose(); domeRoom.dispose(); linkRoom.dispose(); } };
   },
 });

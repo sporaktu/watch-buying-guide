@@ -5,6 +5,7 @@
 //   F.steel, F.rose, F.yellow     a metal each: { polished, polishedAO, satin, hand, groove, floor }
 //       polished    case, bezel, crown, links, clasp, buckle; polishedAO the same with vertex colours for shade in corners
 //       dome        the bezel: polished, in a room of its own with tall dark cards at 3 and 9 (room.js)
+//       link        the bracelet's links: polished, in a room with cards for their turned-down ends
 //       satin       the wrist side of the links and clasp, the back's inner ring; uv in mm / BRUSH_TILE with U along the grain, as M.satin
 //       hand        numerals, hands: flat faces a shade softer than polished
 //       groove      the cut down the middle of the centre links: grey steel in the shade of its own walls
@@ -28,9 +29,10 @@ export const COL = { steel: 0xd3d4d5, rose: 0xecc9a9, yellow: 0xedd089, engrave:
 const FILL = 0.7, LEAST = 0.13, CASE_DAY = 1 / 8;       // CASE_DAY: the strength kit/display.js gives a polished metal by day
 const worn = (scene) => scene.children.some((o) => o.name === 'wrist');
 
-export function makeFinish(M, room, domeRoom = room) {
+export function makeFinish(M, room, domeRoom = room, linkRoom = room) {
+  const rooms = [room, domeRoom, linkRoom];
   const own = [], keep = (m) => { own.push(m); return m; };
-  const lightOf = (m, scene) => (worn(scene) ? 'wrist' : m.envMap && m.envMap !== room.texture && m.envMap !== domeRoom.texture ? 'case' : 'studio');
+  const lightOf = (m, scene) => (worn(scene) ? 'wrist' : m.envMap && !rooms.some((r) => r.texture === m.envMap) ? 'case' : 'studio');
 
   // the dial as the metal over it sees it: a map from above, half its width in mm, and none until the dial is there
   const dialSeen = { map: { value: null }, half: { value: 13 }, there: { value: 0 } };
@@ -45,9 +47,9 @@ export function makeFinish(M, room, domeRoom = room) {
     }`;
 
   /** Puts a metal in this watch's light. gold: dark reflections in gold are redder than bright ones, as in the maker's pictures. */
-  function light(m, { gold = false, fill = FILL, k = 1, over = false, dome = 0 } = {}) {
+  function light(m, { gold = false, fill = FILL, k = 1, over = false, whose = 0 } = {}) {
     const u = { value: 0 }, before = m.onBeforeCompile;
-    m.envMap = (dome ? domeRoom : room).texture; m.envMapIntensity = k;
+    m.envMap = rooms[whose].texture; m.envMapIntensity = k;
     m.onBeforeRender = (_, scene) => { dialSeen.there.value = dialSeen.map.value ? 1 : 0; u.value = lightOf(m, scene) === 'case' ? fill * Math.min(1, m.envMapIntensity / CASE_DAY / k) : 0; };
     m.onBeforeCompile = (s, r) => {
       if (before) before.call(m, s, r);
@@ -62,7 +64,7 @@ export function makeFinish(M, room, domeRoom = room) {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${ROOM}\n${over ? OVER : ''}`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           { vec3 ray = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-            vec3 least = caseFill * max( ${LEAST.toFixed(2)}, room( ray, ${dome.toFixed(1)} ) ) * diffuseColor.rgb;
+            vec3 least = caseFill * max( ${LEAST.toFixed(2)}, room( ray, ${whose.toFixed(1)} ) ) * diffuseColor.rgb;
             reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least );
             ${over ? `vec3 lit = max( textureLod( envMap, envMapRotation * ( vOverIn * vec3( 0.0, 0.0, 1.0 ) ), 6.0 ).rgb * envMapIntensity, vec3( caseFill ) );
             vec4 met = dialMet( ray, lit ); reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, met.rgb * diffuseColor.rgb, met.a );
@@ -73,8 +75,8 @@ export function makeFinish(M, room, domeRoom = room) {
             outgoingLight = mix( outgoingLight, hue * peak, 0.85 ); }` : ''}
           #include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => `happy sport metal ${gold} ${LEAST} ${over} ${dome}`;
-    m.userData.lit = { gold, fill, k, over, dome };
+    m.customProgramCacheKey = () => `happy sport metal ${gold} ${LEAST} ${over} ${whose}`;
+    m.userData.lit = { gold, fill, k, over, whose };
     return m;
   }
   /** A copy that keeps its place in the light. The part that asks for it frees it. */
@@ -99,7 +101,8 @@ export function makeFinish(M, room, domeRoom = room) {
     return {
       name: gold || 'steel',
       polished: keep(light(phys(0.05), { gold: !!gold })),
-      dome: keep(light(phys(0.05), { gold: !!gold, dome: 1 })),
+      dome: keep(light(phys(0.05), { gold: !!gold, whose: 1 })),
+      link: keep(light(phys(0.05), { gold: !!gold, whose: 2 })),
       polishedAO: keep(light(phys(0.05, { vertexColors: true }), { gold: !!gold })),
       satin: keep(light(satin, { gold: !!gold, fill: 0.7 })),
       hand: keep(light(phys(0.16), { gold: !!gold, fill: 0.75 })),

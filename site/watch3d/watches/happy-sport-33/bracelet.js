@@ -81,7 +81,7 @@ export function buildBracelet({ metals, model, F, report } = {}) {
   SLOTS.forEach((slots, i) => links(group, outerLink(slots), mats, both(S.outer.slice(N - BAND.screws).filter((_, k) => k % 2 === i)), `outer links with screws, ${i + 1}`));
   links(group, centreLink(WIDE, false), mats, both(mids.filter((l) => l.k % 2 === 0)), 'centre links');
   links(group, centreLink(HAIR, true), mats, both(mids.filter((l) => l.k % 2 === 1)), 'centre links, second sort');
-  links(group, endLink(), mats, [0, 1].map((half) => new THREE.Matrix4().makeRotationZ(half * Math.PI)), 'end links');
+  links(group, endLink(), finishes(metals, model, F, 'polished'), [0, 1].map((half) => new THREE.Matrix4().makeRotationZ(half * Math.PI)), 'end links');
   return { group };
 }
 export default { buildBracelet };

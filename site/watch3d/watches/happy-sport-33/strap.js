@@ -160,11 +160,12 @@ async function buildStrap({ model, renderer, report }) {
   // --- the sheets ---
   const holeAt = S.holeS.map((s) => [s + LEAD, LONG_V, o.holeR]), stitches = rows.map((r) => ({ us: r.us }));
   const skinMaps = outside(name, { stitches, holes: holeAt, slot });
-  // the stamps' right-hand side: -x on the long piece, +x on the short, their tops to the lug. [R] back pictures
-  const big = name === 'denim' || name === 'light-blue' ? 24 : 16.4, L0 = TURN + LEAD, stamp = (mid, len, dir) => [
-    { text: '16/14', u: L0 + 3.2, v: mid, turn: dir, size: 1.75, flip: false }, { text: len, u: L0 + 6.5, v: mid, turn: dir, size: 1.75 }, { name: true, u: L0 + 11.6 + big / 2, v: mid, turn: dir + 1, size: big }];
-  const script = (x, size) => { const k = size / (1810); x.scale(k, k); x.beginPath(); for (const run of CHOPARD) { for (let i = 0; i < run.length; i += 2) { if (i) x.lineTo(run[i], run[i + 1]); else x.moveTo(run[0], run[1]); } x.closePath(); } x.fill('evenodd'); };
-  const liningMaps = inside(own.lining, { stamps: [...stamp(LONG_V, '105', 1), ...stamp(SHORT_V, '070', 1)], stitches: rows.map((r) => ({ us: r.us })), holes: holeAt, script });
+  // [R] back pictures: the figures' tops point to the lug on both pieces, and the name reads downwards on both, seen with 12 up. The short piece
+  // lies on the sheet as in a mirror, so what is pressed into it is turned over
+  const big = name === 'denim' || name === 'light-blue' ? 24 : 16.4, L0 = TURN + LEAD, stamp = (mid, len, dir, flip) => [
+    { text: '16/14', u: L0 + 3.2, v: mid, turn: dir, size: 1.75, flip }, { text: len, u: L0 + 6.5, v: mid, turn: dir, size: 1.75, flip }, { name: true, u: L0 + 11.6 + big / 2, v: mid, turn: dir + 1, size: big, flip }];
+  const script = (x, size) => { const k = size / (1810); x.scale(k, -k); x.beginPath(); for (const run of CHOPARD) { for (let i = 0; i < run.length; i += 2) { if (i) x.lineTo(run[i], run[i + 1]); else x.moveTo(run[0], run[1]); } x.closePath(); } x.fill('evenodd'); };
+  const liningMaps = inside(own.lining, { stamps: [...stamp(LONG_V, '105', -1, false), ...stamp(SHORT_V, '070', 1, true)], stitches: rows.map((r) => ({ us: r.us })), holes: holeAt, script });
 
   const maps = [];
   const tex = (m) => { const a = texture(m.colour, m.w, m.h, true, aniso), b = texture(m.normal, m.w, m.h, false, aniso); maps.push(a, b); return { map: a, normalMap: b }; };
