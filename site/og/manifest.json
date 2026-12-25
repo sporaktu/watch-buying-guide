@@ -1,32 +1,104 @@
 {
  "map": {
-  "input": "45c73caf2fe75224",
+  "input": "d55708edaaf2c56d",
   "sha": "8e6ba7d34e2dd520"
  },
  "watches": {
-  "navitimer": {
-   "input": "90f6cb592a7ec31f",
-   "sha": "3e42fc89c17a8c0a"
+  "alpine-eagle-41": {
+   "input": "6993ae252e340724",
+   "sha": "745295867a217d73"
   },
-  "gmt-master-ii": {
-   "input": "6f7a90db9d276d04",
-   "sha": "6153d2f6c813d822"
+  "anordain-model-1-plum-fume": {
+   "input": "c697160be346d16a",
+   "sha": "35e3ec190c034471"
   },
-  "explorer": {
-   "input": "ec82d60cc6718d2f",
-   "sha": "a2b34c116afdf6a4"
+  "anordain-model-1-porcelain": {
+   "input": "52d83cc0c721f522",
+   "sha": "9112ccc341b4e5cb"
+  },
+  "aqua-terra-41": {
+   "input": "88236246041a253a",
+   "sha": "f8beaadbf3045ffd"
+  },
+  "baltic-aquascaphe-blue-gilt": {
+   "input": "b9e770b23291bce0",
+   "sha": "5429da258e9aadd2"
+  },
+  "black-bay-58-gmt": {
+   "input": "a409667f2b2bd7e1",
+   "sha": "c223ad217c879652"
   },
   "black-bay-chrono": {
    "input": "202817f87eebe818",
    "sha": "0ce33f3d220f7b44"
   },
-  "portugieser-chrono": {
-   "input": "286ec4fdfb3adbf7",
-   "sha": "9539d812510b7285"
+  "black-bay-one-41": {
+   "input": "589f9370a357cb18",
+   "sha": "5c3b45a77db05dcd"
   },
-  "yacht-master": {
-   "input": "d8242415c10feffb",
-   "sha": "a7eb25a1c3da7269"
+  "black-bay-pro-opaline": {
+   "input": "22411face25ec322",
+   "sha": "33ea41c26fce4187"
+  },
+  "brew-metric": {
+   "input": "f9c5f200432dcfb9",
+   "sha": "e5caaeeb2877856b"
+  },
+  "cartier-santos": {
+   "input": "14bda1df2f3a15bc",
+   "sha": "ed5c12e227d93225"
+  },
+  "cartier-santos-dumont": {
+   "input": "45272f82f0c17338",
+   "sha": "4d733c0acfdf8b83"
+  },
+  "cartier-santos-medium": {
+   "input": "2020488121d960ca",
+   "sha": "ecd5d49cb2a62f48"
+  },
+  "casio-a1000d": {
+   "input": "edacb95b11049332",
+   "sha": "20b6aa7ccad94011"
+  },
+  "casio-ga2100": {
+   "input": "d9dabc08d1c38f18",
+   "sha": "b0d49a757b85b034"
+  },
+  "citizen-tsuyosa": {
+   "input": "a03e25699d24ca4a",
+   "sha": "ed78ef4c96466c48"
+  },
+  "damasko-dk36-2": {
+   "input": "1e56422ac329604d",
+   "sha": "fe565414a05b22ee"
+  },
+  "datejust-126233": {
+   "input": "f16958c0f08139c1",
+   "sha": "978d26ba03cd2bb1"
+  },
+  "datejust-36-126233": {
+   "input": "6708db89925ef0ed",
+   "sha": "e39b3a85d0ca8596"
+  },
+  "datejust-41-126300": {
+   "input": "e4f3d7ca21d953ee",
+   "sha": "29287dae71e7106f"
+  },
+  "doxa-sub-300-aquamarine": {
+   "input": "844edbf6b300edee",
+   "sha": "da0b2a3220aedd62"
+  },
+  "explorer": {
+   "input": "ec82d60cc6718d2f",
+   "sha": "a2b34c116afdf6a4"
+  },
+  "explorer-40-224270": {
+   "input": "195ba1a363b02692",
+   "sha": "cdbddd7a6be0992e"
+  },
+  "explorer-ii-226570": {
+   "input": "faa3523b6244f4d8",
+   "sha": "2d3327bd65f6af91"
   },
   "farer-pembroke-iii": {
    "input": "e3415ae633d78503",
@@ -36,273 +108,109 @@
    "input": "416f2e819db0ccf3",
    "sha": "4045e82e5c05ecaa"
   },
-  "gmt-master-ii-126720vtnr": {
-   "input": "b15cbdafad74f504",
-   "sha": "d234f5de0cd98272"
-  },
-  "jlc-master-control-chronometre-date": {
-   "input": "7c3ce2e960d5bd77",
-   "sha": "b0d2871f5cce09c8"
-  },
-  "datejust-126233": {
-   "input": "f16958c0f08139c1",
-   "sha": "978d26ba03cd2bb1"
-  },
-  "oyster-perpetual-124300": {
-   "input": "320bcbf807cdc037",
-   "sha": "df20911362a8ae65"
-  },
-  "oyster-perpetual-41-sonnet": {
-   "input": "754a8f9a9167a0dc",
-   "sha": "576b32477f2aa1e5"
-  },
-  "datejust-36-126233": {
-   "input": "6708db89925ef0ed",
-   "sha": "e39b3a85d0ca8596"
-  },
-  "oyster-perpetual-41-opus56": {
-   "input": "41a14c2508972d65",
-   "sha": "f2b3f5ebd7c7f4ec"
-  },
-  "tudor-royal-gold": {
-   "input": "03e46aa5aceb5599",
-   "sha": "f2269bf2c5cd1435"
-  },
-  "oyster-perpetual-41-sonnet56": {
-   "input": "bfc37c011d84e56c",
-   "sha": "83e41583febd3330"
-  },
-  "pelagos-39": {
-   "input": "7b12fe7b4fdfd1cb",
-   "sha": "6dd4311aceae2e49"
-  },
-  "ranger-79950": {
-   "input": "39b9e5a70588340d",
-   "sha": "9e6ab72cf59389d3"
-  },
-  "black-bay-58-gmt": {
-   "input": "a409667f2b2bd7e1",
-   "sha": "c223ad217c879652"
-  },
-  "glashutte-original-seaq": {
-   "input": "75552d4835d28a86",
-   "sha": "cf2d099fc2b4872d"
-  },
-  "datejust-41-126300": {
-   "input": "e4f3d7ca21d953ee",
-   "sha": "29287dae71e7106f"
-  },
-  "explorer-ii-226570": {
-   "input": "faa3523b6244f4d8",
-   "sha": "2d3327bd65f6af91"
-  },
-  "sinn-903-jubilaeum": {
-   "input": "d3326321e436cd3c",
-   "sha": "65d553e09860fc46"
-  },
   "formex-aria": {
    "input": "35847e9a099ef27b",
    "sha": "51d8c8ebe68834fb"
-  },
-  "sinn-556-i": {
-   "input": "0397298fb5169305",
-   "sha": "b40bfcacfba4074b"
-  },
-  "alpine-eagle-41": {
-   "input": "6993ae252e340724",
-   "sha": "745295867a217d73"
-  },
-  "vc-overseas-4520v": {
-   "input": "1db99c31de62721e",
-   "sha": "b1abb4b3d075eff6"
-  },
-  "royal-oak-jumbo": {
-   "input": "452e2d99053cce64",
-   "sha": "8d196355d270377b"
-  },
-  "royal-oak-jumbo-gold": {
-   "input": "d467760b53e15fbf",
-   "sha": "3bd67abcd011699f"
-  },
-  "grand-seiko-snowflake": {
-   "input": "bb89a0120ad7809d",
-   "sha": "93d8c9a79938d5ef"
-  },
-  "doxa-sub-300-aquamarine": {
-   "input": "844edbf6b300edee",
-   "sha": "da0b2a3220aedd62"
-  },
-  "serica-8315": {
-   "input": "f5c74bff281b822f",
-   "sha": "e20a820799a14262"
-  },
-  "hydroconquest-2026": {
-   "input": "dfafca09e559975e",
-   "sha": "5162611146370f56"
-  },
-  "sinn-104": {
-   "input": "0d229817c99111b4",
-   "sha": "afc4d8ff0b389bf8"
-  },
-  "aqua-terra-41": {
-   "input": "88236246041a253a",
-   "sha": "f8beaadbf3045ffd"
-  },
-  "seamaster-007": {
-   "input": "448b001d5b547192",
-   "sha": "279155beed12ef13"
-  },
-  "ug-polerouter": {
-   "input": "8f43ddd650da193d",
-   "sha": "99cbf9d081edabee"
-  },
-  "anordain-model-1-porcelain": {
-   "input": "52d83cc0c721f522",
-   "sha": "9112ccc341b4e5cb"
-  },
-  "anordain-model-1-plum-fume": {
-   "input": "c697160be346d16a",
-   "sha": "35e3ec190c034471"
-  },
-  "serica-6190-commando": {
-   "input": "392aa787c0318f20",
-   "sha": "42dac3098e85fae8"
-  },
-  "jlc-master-control-chronograph-calendar": {
-   "input": "ca6ed14ce700084a",
-   "sha": "cec9754191544323"
-  },
-  "black-bay-one-41": {
-   "input": "589f9370a357cb18",
-   "sha": "5c3b45a77db05dcd"
-  },
-  "horage-supersede": {
-   "input": "a7421d756272840c",
-   "sha": "ea5ae275b1a321e0"
-  },
-  "casio-a1000d": {
-   "input": "edacb95b11049332",
-   "sha": "20b6aa7ccad94011"
-  },
-  "gs-lake-suwa": {
-   "input": "4b594a32490cc1ec",
-   "sha": "b54bc2d9c705d4f7"
-  },
-  "black-bay-pro-opaline": {
-   "input": "22411face25ec322",
-   "sha": "33ea41c26fce4187"
-  },
-  "oris-propilot-x-kermit": {
-   "input": "89e5ce58fedb142b",
-   "sha": "0ece04d8b5c75043"
-  },
-  "oris-pointer-date-473": {
-   "input": "07e9baa3ccb4c229",
-   "sha": "07bf3c0b2cbcdb11"
-  },
-  "portugieser-automatic-42": {
-   "input": "77d1f39bcd315afc",
-   "sha": "0419e19204b0745a"
-  },
-  "baltic-aquascaphe-blue-gilt": {
-   "input": "b9e770b23291bce0",
-   "sha": "5429da258e9aadd2"
-  },
-  "damasko-dk36-2": {
-   "input": "1e56422ac329604d",
-   "sha": "fe565414a05b22ee"
-  },
-  "octo-finissimo": {
-   "input": "90f0622d50830148",
-   "sha": "21aedf32d7e02b64"
-  },
-  "nomos-ludwig-38-enamel": {
-   "input": "f657160368ec6c34",
-   "sha": "92753514baae242a"
-  },
-  "gshock-gm2110d-navy": {
-   "input": "cdb364c627bdecc7",
-   "sha": "128c8912d69d1fb0"
   },
   "formex-essence-39-white": {
    "input": "9231ef1700ae3389",
    "sha": "150c13566cad9699"
   },
-  "oris-propilot-x-115": {
-   "input": "fe5700b6c02d19a8",
-   "sha": "5be5bd69ba84b78c"
+  "glashutte-original-seaq": {
+   "input": "75552d4835d28a86",
+   "sha": "cf2d099fc2b4872d"
+  },
+  "gmt-master-ii": {
+   "input": "6f7a90db9d276d04",
+   "sha": "6153d2f6c813d822"
+  },
+  "gmt-master-ii-126720vtnr": {
+   "input": "b15cbdafad74f504",
+   "sha": "d234f5de0cd98272"
+  },
+  "grand-seiko-snowflake": {
+   "input": "bb89a0120ad7809d",
+   "sha": "93d8c9a79938d5ef"
+  },
+  "gs-lake-suwa": {
+   "input": "4b594a32490cc1ec",
+   "sha": "b54bc2d9c705d4f7"
+  },
+  "gshock-gm2110d-navy": {
+   "input": "cdb364c627bdecc7",
+   "sha": "128c8912d69d1fb0"
   },
   "horage-decaflux": {
    "input": "9ad592e143daf377",
    "sha": "3a7ef1ff710ec37b"
   },
-  "stowa-marine-41": {
-   "input": "01a34c4e4072fad9",
-   "sha": "5bd4a084c5d26eb3"
+  "horage-supersede": {
+   "input": "a7421d756272840c",
+   "sha": "ea5ae275b1a321e0"
   },
-  "timex-q-marbella-blue": {
-   "input": "9069c77007569e9e",
-   "sha": "bfb5fd399c340365"
+  "hydroconquest-2026": {
+   "input": "dfafca09e559975e",
+   "sha": "5162611146370f56"
   },
-  "timex-marlin": {
-   "input": "452d8d3716ea512b",
-   "sha": "80b77b99e20cb48c"
+  "jlc-master-control-chronograph-calendar": {
+   "input": "ca6ed14ce700084a",
+   "sha": "cec9754191544323"
   },
-  "citizen-tsuyosa": {
-   "input": "a03e25699d24ca4a",
-   "sha": "ed78ef4c96466c48"
+  "jlc-master-control-chronometre-date": {
+   "input": "7c3ce2e960d5bd77",
+   "sha": "b0d2871f5cce09c8"
   },
-  "seiko-5-srpd": {
-   "input": "a2385681e932453a",
-   "sha": "cfaff20ad304bc01"
+  "jlc-reverso-small": {
+   "input": "8c8dcf0453d470c9",
+   "sha": "775bd0aa6cce01b3"
   },
-  "studio-underd0g-watermel0n": {
-   "input": "c0a2a5b089a6b439",
-   "sha": "d96e08cb2242d75b"
+  "lady-datejust-28-279174": {
+   "input": "39c176af2e108c39",
+   "sha": "5d9bb57610453693"
   },
-  "casio-ga2100": {
-   "input": "d9dabc08d1c38f18",
-   "sha": "b0d49a757b85b034"
+  "navitimer": {
+   "input": "90f6cb592a7ec31f",
+   "sha": "3e42fc89c17a8c0a"
   },
-  "timex-q-marbella-gold": {
-   "input": "55feef9b69da1c6c",
-   "sha": "dc366f56b626672f"
+  "nomos-ludwig-38-enamel": {
+   "input": "f657160368ec6c34",
+   "sha": "92753514baae242a"
   },
-  "tissot-prx-40-quartz": {
-   "input": "cf8bb97c15d80979",
-   "sha": "ff77fe2c0206f7f1"
+  "octo-finissimo": {
+   "input": "90f0622d50830148",
+   "sha": "21aedf32d7e02b64"
   },
-  "brew-metric": {
-   "input": "f9c5f200432dcfb9",
-   "sha": "e5caaeeb2877856b"
+  "oris-pointer-date-473": {
+   "input": "07e9baa3ccb4c229",
+   "sha": "07bf3c0b2cbcdb11"
   },
-  "ranger-36-79930": {
-   "input": "509ad7aa6c5d08b2",
-   "sha": "681af2226550f8b4"
+  "oris-propilot-x-115": {
+   "input": "fe5700b6c02d19a8",
+   "sha": "5be5bd69ba84b78c"
   },
-  "yacht-master-37-268622": {
-   "input": "3d5ae269a4740597",
-   "sha": "422e115eea394e9f"
+  "oris-propilot-x-kermit": {
+   "input": "89e5ce58fedb142b",
+   "sha": "0ece04d8b5c75043"
   },
-  "yacht-master-42-226627": {
-   "input": "2b7c2f0415ece30b",
-   "sha": "59da0646ae361f73"
-  },
-  "explorer-40-224270": {
-   "input": "195ba1a363b02692",
-   "sha": "cdbddd7a6be0992e"
+  "oyster-perpetual-124300": {
+   "input": "320bcbf807cdc037",
+   "sha": "df20911362a8ae65"
   },
   "oyster-perpetual-36": {
    "input": "e3fa54cfadb6c9d4",
    "sha": "46bfee2bffd97452"
   },
-  "tudor-royal-36": {
-   "input": "fca6ea216713be8f",
-   "sha": "ce53738492ac10b2"
+  "oyster-perpetual-41-opus56": {
+   "input": "41a14c2508972d65",
+   "sha": "f2b3f5ebd7c7f4ec"
   },
-  "tudor-royal-30": {
-   "input": "c284f113a84ac464",
-   "sha": "3d9fffacebf12cc8"
+  "oyster-perpetual-41-sonnet": {
+   "input": "754a8f9a9167a0dc",
+   "sha": "576b32477f2aa1e5"
+  },
+  "oyster-perpetual-41-sonnet56": {
+   "input": "bfc37c011d84e56c",
+   "sha": "83e41583febd3330"
   },
   "patek-5172g": {
    "input": "0e196b69fa6d2a2c",
@@ -312,17 +220,121 @@
    "input": "9dea614accabc86e",
    "sha": "91667005690c148d"
   },
-  "lady-datejust-28-279174": {
-   "input": "39c176af2e108c39",
-   "sha": "5d9bb57610453693"
+  "pelagos-39": {
+   "input": "7b12fe7b4fdfd1cb",
+   "sha": "6dd4311aceae2e49"
   },
-  "jlc-reverso-small": {
-   "input": "8c8dcf0453d470c9",
-   "sha": "775bd0aa6cce01b3"
+  "portugieser-automatic-42": {
+   "input": "77d1f39bcd315afc",
+   "sha": "0419e19204b0745a"
+  },
+  "portugieser-chrono": {
+   "input": "286ec4fdfb3adbf7",
+   "sha": "9539d812510b7285"
+  },
+  "ranger-36-79930": {
+   "input": "509ad7aa6c5d08b2",
+   "sha": "681af2226550f8b4"
+  },
+  "ranger-79950": {
+   "input": "39b9e5a70588340d",
+   "sha": "9e6ab72cf59389d3"
+  },
+  "royal-oak-jumbo": {
+   "input": "452e2d99053cce64",
+   "sha": "8d196355d270377b"
+  },
+  "royal-oak-jumbo-gold": {
+   "input": "d467760b53e15fbf",
+   "sha": "3bd67abcd011699f"
+  },
+  "seamaster-007": {
+   "input": "448b001d5b547192",
+   "sha": "279155beed12ef13"
+  },
+  "seiko-5-srpd": {
+   "input": "a2385681e932453a",
+   "sha": "cfaff20ad304bc01"
+  },
+  "serica-6190-commando": {
+   "input": "392aa787c0318f20",
+   "sha": "42dac3098e85fae8"
+  },
+  "serica-8315": {
+   "input": "f5c74bff281b822f",
+   "sha": "e20a820799a14262"
   },
   "serpenti-tubogas": {
    "input": "b955e938d948cbb9",
    "sha": "5e1b6040a0e99e02"
+  },
+  "sinn-104": {
+   "input": "0d229817c99111b4",
+   "sha": "afc4d8ff0b389bf8"
+  },
+  "sinn-556-i": {
+   "input": "0397298fb5169305",
+   "sha": "b40bfcacfba4074b"
+  },
+  "sinn-903-jubilaeum": {
+   "input": "d3326321e436cd3c",
+   "sha": "65d553e09860fc46"
+  },
+  "stowa-marine-41": {
+   "input": "01a34c4e4072fad9",
+   "sha": "5bd4a084c5d26eb3"
+  },
+  "studio-underd0g-watermel0n": {
+   "input": "c0a2a5b089a6b439",
+   "sha": "d96e08cb2242d75b"
+  },
+  "timex-marlin": {
+   "input": "452d8d3716ea512b",
+   "sha": "80b77b99e20cb48c"
+  },
+  "timex-q-marbella-blue": {
+   "input": "9069c77007569e9e",
+   "sha": "bfb5fd399c340365"
+  },
+  "timex-q-marbella-gold": {
+   "input": "55feef9b69da1c6c",
+   "sha": "dc366f56b626672f"
+  },
+  "tissot-prx-40-quartz": {
+   "input": "cf8bb97c15d80979",
+   "sha": "ff77fe2c0206f7f1"
+  },
+  "tudor-royal-30": {
+   "input": "c284f113a84ac464",
+   "sha": "3d9fffacebf12cc8"
+  },
+  "tudor-royal-36": {
+   "input": "fca6ea216713be8f",
+   "sha": "ce53738492ac10b2"
+  },
+  "tudor-royal-gold": {
+   "input": "03e46aa5aceb5599",
+   "sha": "f2269bf2c5cd1435"
+  },
+  "ug-polerouter": {
+   "input": "8f43ddd650da193d",
+   "sha": "99cbf9d081edabee"
+  },
+  "vc-overseas-4520v": {
+   "input": "1db99c31de62721e",
+   "sha": "b1abb4b3d075eff6"
+  },
+  "yacht-master": {
+   "input": "d8242415c10feffb",
+   "sha": "a7eb25a1c3da7269"
+  },
+  "yacht-master-37-268622": {
+   "input": "3d5ae269a4740597",
+   "sha": "422e115eea394e9f"
+  },
+  "yacht-master-42-226627": {
+   "input": "2b7c2f0415ece30b",
+   "sha": "59da0646ae361f73"
   },
   "gs-birch": {
    "input": "b4a3cbf17ae67819",
@@ -334,949 +346,1893 @@
    "input": "0e58330cd6be8d86",
    "sha": "7a58e1ed2d67ec66"
   },
-  "casio-and-g-shock": {
-   "input": "a5cbca8da5b3caf8",
-   "sha": "f0c426770c677534"
-  },
-  "citizen": {
-   "input": "f9374d2b8801dca2",
-   "sha": "690664ef9c595f73"
-  },
-  "orient": {
-   "input": "2bb7dcc891dbbf96",
-   "sha": "93d0dc5504ab6a91"
-  },
-  "seiko": {
-   "input": "dc7b08166a6cae44",
-   "sha": "0e0151e98e726fd1"
-  },
-  "seagull": {
-   "input": "2d14a2495b06703a",
-   "sha": "1ffaeead340fb737"
-  },
-  "zelos": {
-   "input": "e242c6cb65420e90",
-   "sha": "7c7b43e03f995727"
-  },
-  "boldr": {
-   "input": "5f408b554ac0bf15",
-   "sha": "8cdf282c8c79ae3c"
-  },
-  "sternglas": {
-   "input": "c9339dca1e66df26",
-   "sha": "6b2b5bb7b3e3d20d"
-  },
-  "laco": {
-   "input": "ae35431a23427b7e",
-   "sha": "9be574eb8487f150"
-  },
-  "swatch": {
-   "input": "564df8c127ce82f5",
-   "sha": "2bb346e664dbddf9"
-  },
-  "timex": {
-   "input": "8eb604f6e1de6c54",
-   "sha": "04aa8d84150598ed"
-  },
-  "bulova": {
-   "input": "b6ebf2a5f43778cb",
-   "sha": "896dc5051e753353"
-  },
-  "dan-henry": {
-   "input": "323180ec0689ffd6",
-   "sha": "453b31c53e8e67aa"
-  },
-  "brew": {
-   "input": "2498c7d93b34daac",
-   "sha": "a2b7e4449da4ef70"
-  },
-  "san-martin-addiesdive-phoibos": {
-   "input": "b95ea9feaefa1690",
-   "sha": "9c24fda2579485c5"
-  },
-  "fossil": {
-   "input": "8efa1eb01eb9c814",
-   "sha": "e6e24d49f43c5f63"
-  },
-  "invicta": {
-   "input": "d7148d0a95f2ddaf",
-   "sha": "d70868d4be38bdd7"
-  },
-  "stuhrling": {
-   "input": "69a017356fe87661",
-   "sha": "7b66aaa40d08c9f0"
-  },
-  "armitron": {
-   "input": "0fb85af02c8752b6",
-   "sha": "8382a450d3d8890b"
-  },
-  "nixon": {
-   "input": "cfd46176cf60a4bc",
-   "sha": "b3b9cea53ad2da03"
-  },
-  "mvmt": {
-   "input": "18108bab92445373",
-   "sha": "dcd3e198ccdca9b7"
-  },
-  "bertucci": {
-   "input": "705b0b961838273e",
-   "sha": "4661c766ce292368"
-  },
-  "islander": {
-   "input": "9356ae5a3d2ec866",
-   "sha": "4b8d31cbd71d0648"
-  },
-  "helm": {
-   "input": "261b0fd57dfbcdc8",
-   "sha": "d567e2603b8433ea"
-  },
-  "deep-blue": {
-   "input": "e05ce85f2dc5643a",
-   "sha": "fa39ba7beec372d2"
-  },
-  "michael-kors": {
-   "input": "a96b8e2d67fb696a",
-   "sha": "1bc1540ef8ad1d89"
-  },
-  "guess": {
-   "input": "b11d802b3ae06e3f",
-   "sha": "54f3e112c00d39f0"
-  },
-  "tommy-hilfiger": {
-   "input": "e56bb3d0e684c1f0",
-   "sha": "0a32fb85daa81f05"
-  },
-  "calvin-klein": {
-   "input": "c05826c34ec92e86",
-   "sha": "9d05a5740d520e8b"
-  },
-  "diesel": {
-   "input": "d571f5ca835eec76",
-   "sha": "111453a5b1c27028"
-  },
-  "emporio-armani": {
-   "input": "e33f82efec8fca44",
-   "sha": "2131bdcda5bd7dc2"
-  },
-  "lacoste": {
-   "input": "3f4ffedeea5ea2e5",
-   "sha": "06a14095c0fca7e7"
-  },
-  "boss": {
-   "input": "3bfa0948376d8d55",
-   "sha": "a9237fdb2ffe1f78"
-  },
-  "swarovski": {
-   "input": "b84cca8ebf8b04be",
-   "sha": "9af072d9f7358714"
-  },
-  "jacques-lemans": {
-   "input": "4e4ae1fc5624169c",
-   "sha": "be8ed353d34a54f4"
-  },
-  "daniel-wellington": {
-   "input": "e12c752baf85f3c6",
-   "sha": "ee028530eb8eb9d8"
-  },
-  "tid": {
-   "input": "519497a6aa0be0f4",
-   "sha": "bb8aadf1b1c00da9"
-  },
-  "skagen": {
-   "input": "ac98de3130388cf7",
-   "sha": "533dcd17558a3b5f"
-  },
-  "nordgreen": {
-   "input": "7da5a1dcc7082926",
-   "sha": "66965ee640c8133b"
-  },
-  "bering": {
-   "input": "83066cd6c9d0300d",
-   "sha": "331e989d1b6a49ba"
-  },
-  "arne-jacobsen": {
-   "input": "dd368c6bc0c32e15",
-   "sha": "75c79556629db06a"
-  },
-  "ice-watch": {
-   "input": "f52cbae05583b65f",
-   "sha": "da31c38bc3963f50"
-  },
-  "komono": {
-   "input": "920dafdf6c414644",
-   "sha": "3a83f38efbd9f8e1"
-  },
-  "cluse": {
-   "input": "89c8ee3201247531",
-   "sha": "516b336445269197"
-  },
-  "tw-steel": {
-   "input": "e33725d75249c308",
-   "sha": "d2c7c813a13b98c1"
-  },
-  "festina": {
-   "input": "eb53b88766ee2bc3",
-   "sha": "e839fe5340718c2d"
-  },
-  "pierre-lannier": {
-   "input": "dd3d3a6790f94b8b",
-   "sha": "89bcf973aba0a259"
-  },
-  "briston": {
-   "input": "d64e7eecb422118e",
-   "sha": "3dc561d347dc065d"
-  },
-  "d1-milano": {
-   "input": "76026a4a8530edc0",
-   "sha": "50c18b37e58997ff"
-  },
-  "sector": {
-   "input": "9d1e9a54766e30e2",
-   "sha": "0677da9c44098ddc"
-  },
-  "lilienthal-berlin": {
-   "input": "90d7e3e49c7a3bb6",
-   "sha": "34f4721bd2c6c3d4"
-  },
-  "zeppelin": {
-   "input": "88cdf61f283799dd",
-   "sha": "a2ad9e08f01ba9ab"
-  },
-  "iron-annie": {
-   "input": "e6ede39d8de297cf",
-   "sha": "29b23c55cb3e21ce"
-  },
-  "mondaine": {
-   "input": "dddd18f6f008e69e",
-   "sha": "883570250d26aa6b"
-  },
-  "wenger": {
-   "input": "645949ef8078f70d",
-   "sha": "2de2d90701623a40"
-  },
-  "swiss-military-hanowa": {
-   "input": "6f5b685429e32727",
-   "sha": "84b8bd193c297ca1"
-  },
-  "luminox": {
-   "input": "3b8a0d8d4129627e",
-   "sha": "f334b1f0b332f9c2"
-  },
-  "traser": {
-   "input": "db664fcaa68380fa",
-   "sha": "3f53c796f5f2ccbb"
-  },
-  "roamer": {
-   "input": "27645e323f4f45d5",
-   "sha": "e4346745d3086ed5"
-  },
-  "claude-bernard": {
-   "input": "4965c4061937a946",
-   "sha": "3b44c816b53510fc"
-  },
-  "mathey-tissot": {
-   "input": "a9ec33e77d7ef880",
-   "sha": "6f5ac946d697e490"
-  },
-  "grovana": {
-   "input": "f50795bbb56a2c0b",
-   "sha": "5a80f721c1a75afe"
-  },
-  "rotary": {
-   "input": "c37c1b4decfa05b8",
-   "sha": "41350f14ec4e3162"
-  },
-  "sekonda": {
-   "input": "840cfbc00245e6a9",
-   "sha": "63125ff40f60e1cd"
-  },
-  "accurist": {
-   "input": "7de614651c04222d",
-   "sha": "31cea4962715cfcf"
-  },
-  "mr-jones-watches": {
-   "input": "df9a10b4943d4ed7",
-   "sha": "4de1e32b6a515d20"
-  },
-  "smiths": {
-   "input": "25b6f7429a62282b",
-   "sha": "96cdff89dc99acae"
-  },
-  "geckota": {
-   "input": "3b36d4cd3f43662b",
-   "sha": "9db6cf0bc9942d52"
-  },
-  "nite": {
-   "input": "f2853d9ee870994e",
-   "sha": "9bfc5f79b6a153d9"
-  },
-  "scurfa": {
-   "input": "87b908f56b0a4563",
-   "sha": "adf46a9a4fe41b53"
-  },
-  "ingersoll": {
-   "input": "7c84ecae41507dcb",
-   "sha": "a7d7583e214bb5a0"
-  },
-  "borealis": {
-   "input": "c56be477634c4363",
-   "sha": "461829e8dd6de30d"
-  },
-  "vostok": {
-   "input": "b3c25c6313421640",
-   "sha": "744ad1cf9abfa8ce"
-  },
-  "sturmanskie": {
-   "input": "1e5743c9955ed6bd",
-   "sha": "940540149a86aa03"
-  },
-  "luch": {
-   "input": "bf243be46e25fc47",
-   "sha": "f5b060c7201658cc"
-  },
-  "hmt": {
-   "input": "e4117d42b6674134",
-   "sha": "d121fa871cce55fd"
-  },
-  "titan": {
-   "input": "4d53f5da79481892",
-   "sha": "c47e7b221b21d2a3"
-  },
-  "q-and-q": {
-   "input": "8331f107c1417275",
-   "sha": "2f0f1942f9723524"
-  },
-  "lorus": {
-   "input": "bb6df5be6963a7f5",
-   "sha": "e7613a1cd805c6bc"
-  },
-  "pulsar": {
-   "input": "d956b6ea8da47731",
-   "sha": "78ca849aa6ea9c90"
-  },
-  "knot": {
-   "input": "6cea75ef7b84a85c",
-   "sha": "edff02476cab8197"
-  },
-  "kuoe": {
-   "input": "f9c9b7e1725822e3",
-   "sha": "459565c47259a773"
-  },
-  "ciga-design": {
-   "input": "251b26b5d60baae3",
-   "sha": "113c52a2d8c54f2b"
-  },
-  "pagani-design": {
-   "input": "b3c1847d423533f4",
-   "sha": "415cdbc9e3cc9046"
-  },
-  "steeldive": {
-   "input": "044593530bfe35c5",
-   "sha": "485478f90dc73c6e"
-  },
-  "sugess": {
-   "input": "c88a2c2c9bc2d04c",
-   "sha": "3d2320546ff19124"
-  },
-  "spinnaker": {
-   "input": "41cbbae09989885f",
-   "sha": "a20b5d7372bd185e"
-  },
-  "avi-8": {
-   "input": "3ebb2fedc6ee1d61",
-   "sha": "049a4d8d2cf255fd"
-  },
-  "undone": {
-   "input": "bffe09b0573567c7",
-   "sha": "2da72813084f341f"
-  },
-  "vario": {
-   "input": "f7aa307a6d02acea",
-   "sha": "a1492612e2082f41"
-  },
-  "momentum": {
-   "input": "86a4fb9d48b08eb5",
-   "sha": "7a51e0cc7ce41cbe"
-  },
-  "hemel": {
-   "input": "429366afa6db0927",
-   "sha": "019b9420cc4f4f74"
-  },
-  "locke-and-king": {
-   "input": "56de29322126613b",
-   "sha": "684106d75d18f4c6"
-  },
-  "tissot": {
-   "input": "f2dcbf6593ad1c57",
-   "sha": "3fa341fe81100272"
-  },
-  "hamilton": {
-   "input": "e062a161627765bb",
-   "sha": "98fb6582e5923f73"
-  },
-  "certina": {
-   "input": "2051475959cbb74f",
-   "sha": "3e971323014970b4"
-  },
-  "mido": {
-   "input": "1801d6fdea378860",
-   "sha": "860a1deff81e6469"
-  },
-  "victorinox": {
-   "input": "12bd31d67b78d698",
-   "sha": "58a929150dffa575"
-  },
-  "edox": {
-   "input": "18615941d54ff1c6",
-   "sha": "686090969fa22cf3"
-  },
-  "glycine": {
-   "input": "8c90c418bd1ddf02",
-   "sha": "f33b67d6433b0c97"
-  },
-  "squale": {
-   "input": "20676a62c8659a27",
-   "sha": "d69aea52c74229fc"
-  },
-  "zodiac": {
-   "input": "2ca31b084aca799f",
-   "sha": "155fcf1e01cad45e"
-  },
-  "doxa": {
-   "input": "e9de1a33ee5cd350",
-   "sha": "604c52e09ce6e9a9"
-  },
-  "raymond-weil": {
-   "input": "b49d45a11df4ea4e",
-   "sha": "67fbdf80968aed81"
-  },
-  "frederique-constant": {
-   "input": "361e26e176830c1c",
-   "sha": "8f6d3bf61d4515de"
-  },
-  "maurice-lacroix": {
-   "input": "ee9e0837e546ba62",
-   "sha": "02ec5ef7bdbcf3f7"
-  },
-  "alpina": {
-   "input": "e12d8d566874ac32",
-   "sha": "ce0b1d9a95df1569"
-  },
-  "studio-underd0g": {
-   "input": "516e44ef85aa6edd",
-   "sha": "dec970c96c06acec"
-  },
-  "marloe": {
-   "input": "f8891099477133a7",
-   "sha": "4c6a14353a28a62b"
-  },
-  "stowa": {
-   "input": "284c7ba3725428cf",
-   "sha": "05466f0555c63f2d"
-  },
-  "junghans": {
-   "input": "fe3ba046673b0137",
-   "sha": "70f1ea31d59402b2"
-  },
-  "steinhart": {
-   "input": "0aa8372da9f719d6",
-   "sha": "e933598f0a56cca4"
-  },
-  "archimede": {
-   "input": "1f11d7e46eb75207",
-   "sha": "60ec4e745e962534"
-  },
-  "baltic": {
-   "input": "aa925c3398385799",
-   "sha": "fab55c75b3b77d1f"
-  },
-  "lip": {
-   "input": "a9a21cfec0eaa759",
-   "sha": "bf9ac1a48113106c"
-  },
-  "yema": {
-   "input": "56b4c9b101d11ee3",
-   "sha": "46c2f527257b950e"
-  },
-  "serica": {
-   "input": "47b8570fa9624e92",
-   "sha": "976c01bee23e98f5"
-  },
-  "furlan-marri": {
-   "input": "d9cc9b5fd328957b",
-   "sha": "b6502049668e11d8"
-  },
-  "maen": {
-   "input": "bf44b7a8be497037",
-   "sha": "e578b4433f2d4b91"
-  },
-  "unimatic": {
-   "input": "1cb17e479a5c969c",
-   "sha": "25db1a5128ecc703"
-  },
-  "out-of-order": {
-   "input": "0e5cbcaa7ad641dd",
-   "sha": "e97f0e0cf2904273"
-  },
-  "halios": {
-   "input": "2d67b42392ea9171",
-   "sha": "256a5d9504be7fa5"
-  },
-  "traska": {
-   "input": "e66a1164ddec1700",
-   "sha": "4b2e59d77902a360"
-  },
-  "vaer": {
-   "input": "5f633832e6b0ab62",
-   "sha": "5a15775917ac0fc6"
-  },
-  "trafford": {
-   "input": "53bb8365a749ca22",
-   "sha": "9bc420070e3dd738"
-  },
-  "benrus": {
-   "input": "9359a8b6e05d617f",
-   "sha": "3ae10d22235137b9"
-  },
-  "raven": {
-   "input": "ef30d3ea091d1755",
-   "sha": "bf66641aa01b8da0"
-  },
-  "autodromo": {
-   "input": "f9f59ce114176741",
-   "sha": "ac8f51f656a5c26f"
-  },
-  "shinola": {
-   "input": "94f3411fb78f7ee7",
-   "sha": "66410973d0c5b172"
-  },
-  "seiko-prospex-and-presage": {
-   "input": "86d8c4cb3035726d",
-   "sha": "8ca9fcd5f4dc30d4"
-  },
-  "orient-star": {
-   "input": "2b45991b9a136e24",
-   "sha": "b3351803e46521c9"
-  },
-  "citizen-series-8-and-promaster": {
-   "input": "464b9f22ee330dd5",
-   "sha": "d45dd33cc4bd4963"
-  },
-  "kentex": {
-   "input": "08dbb90ea9205ac8",
-   "sha": "28e4484d7e69708a"
-  },
-  "movado": {
-   "input": "d21b06ecfa6630b8",
-   "sha": "182360426590beba"
-  },
-  "jack-mason": {
-   "input": "93d6eef873e8d9f5",
-   "sha": "c4af9366530fd155"
-  },
-  "tsao-baltimore": {
-   "input": "b98ca45523a35bbc",
-   "sha": "c7244fc5774ddc0c"
-  },
-  "vero": {
-   "input": "ce7f394fa3067782",
-   "sha": "35e30715d2d931d8"
-  },
-  "mk-ii": {
-   "input": "bc9ea5db918b1032",
-   "sha": "d5b5b602b827445a"
-  },
-  "tornek-rayville": {
-   "input": "55d472de24a3c40e",
-   "sha": "216c14625aa9e0fd"
-  },
-  "sangin-instruments": {
-   "input": "60cebb6e37769933",
-   "sha": "1e2f70c8a13aa0de"
-  },
-  "lum-tec": {
-   "input": "8db6cc0f598993c6",
-   "sha": "092bc6d971d03c08"
+  "22-studio": {
+   "input": "bfef526166dc84a1",
+   "sha": "ea609aa5e8b97807"
+  },
+  "5280-watch-company": {
+   "input": "379fd0e344e3bbd4",
+   "sha": "9747ddc6199b0962"
+  },
+  "a-lange-and-sohne": {
+   "input": "8e979a8ef6e28467",
+   "sha": "550d852070e71916"
   },
   "abingdon-co": {
    "input": "3e03bb4b9980736f",
    "sha": "277092b3eca38fa4"
   },
-  "nth": {
-   "input": "e49db82b9aaae7e3",
-   "sha": "7576b3bef14b4184"
-  },
-  "astor-banks": {
-   "input": "99e41837aed1c81d",
-   "sha": "7c3b9f1b5807aadb"
-  },
-  "xeric": {
-   "input": "9befbac261d3c7fb",
-   "sha": "8f19942fb07f446f"
-  },
-  "marathon": {
-   "input": "1bff0711ac7e50fc",
-   "sha": "5c12c8e6a9c06644"
-  },
-  "heron": {
-   "input": "d3755646155f9208",
-   "sha": "5474e48816721104"
-  },
-  "christopher-ward": {
-   "input": "085d93e8b6e7b42b",
-   "sha": "be86df6a0adf131c"
-  },
-  "elliot-brown": {
-   "input": "9d2b5bd5c1a67b80",
-   "sha": "c5b33eb0d755bb52"
-  },
-  "cwc": {
-   "input": "83c16b7487007bb8",
-   "sha": "f04acb875a7d43b0"
-  },
-  "duckworth-prestex": {
-   "input": "634f6bed22102296",
-   "sha": "6dd6c567c702c3d5"
-  },
-  "paulin": {
-   "input": "faf0b2c3aae8f1a7",
-   "sha": "4043b9a789d1d884"
-  },
-  "isotope": {
-   "input": "b12dc39db4ded94e",
-   "sha": "ffd32b0f5b228c42"
-  },
-  "william-wood": {
-   "input": "b95b9cf4f380ffa1",
-   "sha": "a071c669af885414"
-  },
-  "bamford": {
-   "input": "e95cee1d98f340a5",
-   "sha": "b604bf50953e2a69"
-  },
-  "clemence": {
-   "input": "dac4eef709dc12d4",
-   "sha": "72a28a251e83f0a0"
-  },
-  "alsta": {
-   "input": "b65b9db16d384d80",
-   "sha": "198b40e0a5ff4eb7"
-  },
-  "dennison": {
-   "input": "72e2f5606f8f183e",
-   "sha": "c8955a46cdb0f14b"
-  },
-  "herbelin": {
-   "input": "4b6bad848b373944",
-   "sha": "1d22bd9e6a3b734e"
-  },
-  "march-la-b": {
-   "input": "2e3eb11decd79d70",
-   "sha": "c60f92331d08d2ca"
-  },
-  "charlie-paris": {
-   "input": "770f82e29a0f8796",
-   "sha": "8e82c7ff97cc3edd"
-  },
-  "beaubleu": {
-   "input": "93257e1c212644fa",
-   "sha": "e1128240814c6f06"
-  },
-  "depancel": {
-   "input": "36aa739b19205f9c",
-   "sha": "df5d5187314ac8d0"
-  },
-  "awake": {
-   "input": "1f497ea746ae263f",
-   "sha": "6db535a573a30eef"
-  },
-  "venezianico": {
-   "input": "aa649bf1e5c49d87",
-   "sha": "b4bbcaae30b5ca42"
-  },
-  "echo-neutra": {
-   "input": "31eae9ff57745bd0",
-   "sha": "f273bc5d2f77c6b5"
-  },
-  "locman": {
-   "input": "fdc78d60853ab93a",
-   "sha": "6ccf01f35e52c62f"
-  },
-  "gucci": {
-   "input": "1b9bfc347fffaf05",
-   "sha": "0da9b5a87c8336da"
-  },
-  "circula": {
-   "input": "d2152b8126531bb3",
-   "sha": "4f32d7a859b97fee"
-  },
-  "dekla": {
-   "input": "36a3f66e9b4251ac",
-   "sha": "7ce6de5784685968"
-  },
-  "aristo": {
-   "input": "b61fd89ec7087f30",
-   "sha": "f098d22e6329d6d2"
-  },
-  "botta": {
-   "input": "94649fa7b5e5f9f1",
-   "sha": "630e34c0a7f3e9b4"
-  },
-  "defakto": {
-   "input": "85e1c82d1819e3c9",
-   "sha": "7a50c346b3a2d013"
-  },
-  "nivrel": {
-   "input": "297f892be9de4542",
-   "sha": "da986120f0a88233"
-  },
-  "bruno-sohnle": {
-   "input": "07e5d7372c721ce2",
-   "sha": "de838c1768ec1a16"
-  },
-  "limes": {
-   "input": "cab0910e4e8e518b",
-   "sha": "3b6ab8b3f3fe5995"
-  },
-  "zeno": {
-   "input": "f604d769cca535a3",
-   "sha": "5dd24003e462091e"
-  },
-  "aerowatch": {
-   "input": "c44776ce72752022",
-   "sha": "1d3c70d40a9cb7fc"
-  },
-  "delma": {
-   "input": "b1976d1b3506ef71",
-   "sha": "f14da7b156a76494"
-  },
-  "epos": {
-   "input": "ebe2a61e8cf0a307",
-   "sha": "df685e650fc1c46d"
-  },
-  "nivada-grenchen": {
-   "input": "b270af466c4c5e89",
-   "sha": "4b8ba506bd498913"
-  },
-  "titoni": {
-   "input": "8b36ee955c6f2b09",
-   "sha": "36e16b6e4f83b85b"
-  },
-  "davosa": {
-   "input": "51adab80987bbeff",
-   "sha": "206951d891e98f0f"
-  },
-  "ollech-and-wajs": {
-   "input": "8d6fbf3c49c7c8e2",
-   "sha": "eab1cf62329836cf"
-  },
-  "catorex": {
-   "input": "8a64cb5af656826b",
-   "sha": "170161e49c154f53"
-  },
-  "direnzo": {
-   "input": "8234618429515abb",
-   "sha": "e3c7c694012a7947"
-  },
-  "straton": {
-   "input": "06517e95cc058784",
-   "sha": "35cbb136a1651456"
-  },
-  "aevig": {
-   "input": "228c521d84020956",
-   "sha": "5599bf7c99c2620b"
-  },
-  "batavi": {
-   "input": "9b78a92508fa60ad",
-   "sha": "1be2d9e0ab500229"
-  },
-  "gavox": {
-   "input": "1300770027d312f6",
-   "sha": "ce5be1d88a183fda"
+  "abinger": {
+   "input": "68e62aea3b36aca5",
+   "sha": "f0806f09c8b61c06"
   },
   "about-vintage": {
    "input": "743b6774ce66a372",
    "sha": "ce6cdc8308a3fed8"
   },
-  "ole-mathiesen": {
-   "input": "7b4fbbc1a85e1fbf",
-   "sha": "ddf1a4602834a8e4"
+  "accurist": {
+   "input": "7de614651c04222d",
+   "sha": "31cea4962715cfcf"
   },
-  "von-doren": {
-   "input": "f0632678ca76dd15",
-   "sha": "abde2172af7c95bd"
+  "accutron": {
+   "input": "3ebf34458576a9e8",
+   "sha": "4c7c232073e2be3d"
   },
-  "nezumi": {
-   "input": "5b2dc5f57a8812ec",
-   "sha": "9c7c963f62dfdc52"
+  "adidas": {
+   "input": "e176b59eb995b1d3",
+   "sha": "45fa78148e700487"
   },
-  "raketa": {
-   "input": "e2f91ab9f46157cb",
-   "sha": "0de24a8f19341ac2"
+  "adpt": {
+   "input": "b7f141a43a354d49",
+   "sha": "1039a3727dba5ee2"
   },
-  "bangalore-watch-company": {
-   "input": "f093188fdcbe43be",
-   "sha": "ba386fad6f55a3f1"
+  "adriatica": {
+   "input": "093f478e8729fefb",
+   "sha": "fe069e4e169a5861"
   },
-  "kiwame-tokyo": {
-   "input": "412d6037a609060d",
-   "sha": "acf9d67188d24b2c"
+  "aera": {
+   "input": "be8e9e6a4e290887",
+   "sha": "c0ea6ab24d837fb3"
   },
-  "fiyta": {
-   "input": "8be58375f58ad156",
-   "sha": "63676cfa57ddd26e"
+  "aerowatch": {
+   "input": "c44776ce72752022",
+   "sha": "1d3c70d40a9cb7fc"
   },
-  "bausele": {
-   "input": "5c9d3a02bbd245af",
-   "sha": "1acf5ab766e80172"
+  "aevig": {
+   "input": "228c521d84020956",
+   "sha": "5599bf7c99c2620b"
   },
-  "second-hour": {
-   "input": "9fce31312b05b39d",
-   "sha": "f4368aeb81eda315"
+  "aigi": {
+   "input": "6b818136b5772ed8",
+   "sha": "479b93c8be0a9969"
   },
-  "magrette": {
-   "input": "ef6e96800ced55bb",
-   "sha": "93f974becb97ab06"
+  "airain": {
+   "input": "6a47234b9c123be7",
+   "sha": "de60b3454c29c599"
   },
-  "lorier": {
-   "input": "6bce1f7cfd9df38c",
-   "sha": "89782d963a2b68f1"
+  "akhor": {
+   "input": "f54ae98a90677cf5",
+   "sha": "76e81af7f8adc363"
   },
-  "nodus": {
-   "input": "41dd031329f6d8b9",
-   "sha": "654f4ad5073fee3c"
+  "akrivia": {
+   "input": "d52504b7ff3fffc0",
+   "sha": "2e5a3df81196714b"
   },
-  "dufrane": {
-   "input": "280946b40b8a6672",
-   "sha": "c525cf04139dda95"
+  "al-time": {
+   "input": "e9a0dcdbeb55819d",
+   "sha": "1776261f2e955e5b"
   },
-  "camp-watches": {
-   "input": "449c54611a6a3294",
-   "sha": "1b55145f1f7e9f58"
+  "alanti": {
+   "input": "6b4c059c985c00c2",
+   "sha": "15fd639fdcdfb673"
   },
-  "ocean-crawler": {
-   "input": "0086aee1621635c7",
-   "sha": "a0e8e2292f1c8f46"
+  "albishorn": {
+   "input": "d41fc1c826f013f0",
+   "sha": "f4dcadfdc8fe952f"
   },
-  "feynman": {
-   "input": "8af73c4a63a3e406",
-   "sha": "f56375c9ad6bc0b0"
+  "alexander-shorokhoff": {
+   "input": "7b25066b128b1a4a",
+   "sha": "8bb3f4a580c4687f"
   },
-  "beaufort": {
-   "input": "74ac5fe8f1e93d1d",
-   "sha": "6b8be3ea258583de"
+  "alkin": {
+   "input": "a446f2690668be7e",
+   "sha": "3f698adfa5214b68"
   },
-  "pitzmann": {
-   "input": "6eae73c528a35212",
-   "sha": "a74ee72c7a78a3f7"
+  "allemano-time": {
+   "input": "af7c3111f9c53ccf",
+   "sha": "8a271ab797713ac1"
   },
-  "nectere": {
-   "input": "b687d5f12874da33",
-   "sha": "8ae39363540908c6"
+  "alpharo": {
+   "input": "4f472c5b7a61e0d0",
+   "sha": "95a4c7445c4f6a19"
   },
-  "ocean-to-orbit": {
-   "input": "3fdb69a0e06f621e",
-   "sha": "3a65912ada235b5f"
+  "alpina": {
+   "input": "e12d8d566874ac32",
+   "sha": "ce0b1d9a95df1569"
   },
-  "gorilla": {
-   "input": "6bf9d1520590458f",
-   "sha": "d574032028d44adb"
+  "alsta": {
+   "input": "b65b9db16d384d80",
+   "sha": "198b40e0a5ff4eb7"
   },
-  "oris": {
-   "input": "05d95220822ecc66",
-   "sha": "b2b66102f0562e62"
+  "alto": {
+   "input": "1ed8398f1360ec00",
+   "sha": "946355bd877ebfcc"
   },
-  "longines": {
-   "input": "5d9beecdedf3192d",
-   "sha": "0b255c48644bf232"
+  "amida": {
+   "input": "fd646982c64d2e4e",
+   "sha": "ce1f6ceb62718de1"
   },
-  "rado": {
-   "input": "2340b2aa6c2ecc28",
-   "sha": "73271aea2a94de27"
+  "andersen-geneve": {
+   "input": "0945f7de459da85b",
+   "sha": "bbb5efe0d511b8f8"
   },
-  "tag-heuer": {
-   "input": "87c62ede6ab9ca5d",
-   "sha": "c4c0cba3dd25925b"
+  "andoandoando": {
+   "input": "bd72f299462e8aa2",
+   "sha": "bb823358956a6c8a"
   },
-  "norqain": {
-   "input": "5f9cddefef573d7e",
-   "sha": "14060f66caa69c98"
+  "andreas-strehler": {
+   "input": "1d041144729f1278",
+   "sha": "0c851eef3d29fbeb"
   },
-  "baume-and-mercier": {
-   "input": "5a54a0675adcb6de",
-   "sha": "7b17e193ff1ce332"
+  "angelus": {
+   "input": "35ee14fd49d8f4f4",
+   "sha": "c6bd93888287b53c"
   },
-  "montblanc": {
-   "input": "167ae0a98ad16cda",
-   "sha": "416b61e1fff03bde"
+  "anne-klein": {
+   "input": "8c62ff7717c5457d",
+   "sha": "713df07252245954"
   },
-  "bell-and-ross": {
-   "input": "2cac7da85ae3fba7",
-   "sha": "6da3175bf03c2383"
+  "anoma": {
+   "input": "fd180a3ab16a3ea2",
+   "sha": "2af6eb20ba11c8af"
+  },
+  "anonimo": {
+   "input": "e7b4b824901ba43c",
+   "sha": "7aaf14886b08d6cf"
+  },
+  "anordain": {
+   "input": "9a35c35fd64d35c7",
+   "sha": "e92d1aed9fb93b4f"
+  },
+  "aquastar": {
+   "input": "cb5d751ef5bce460",
+   "sha": "37c19634452037a0"
+  },
+  "aragon": {
+   "input": "b0547b9c0f2adab5",
+   "sha": "0382925a48c3f71d"
+  },
+  "arcange": {
+   "input": "b65aaf09160fc913",
+   "sha": "da9e76ec8edac10d"
+  },
+  "archimede": {
+   "input": "1f11d7e46eb75207",
+   "sha": "60ec4e745e962534"
+  },
+  "aristo": {
+   "input": "b61fd89ec7087f30",
+   "sha": "f098d22e6329d6d2"
+  },
+  "arken": {
+   "input": "70b9aa08f375e95d",
+   "sha": "068f2f3df8bbe11a"
+  },
+  "armand-nicolet": {
+   "input": "53b0ff373f6d65b3",
+   "sha": "6258e4bd5d6a8b01"
+  },
+  "armani-exchange": {
+   "input": "58a2daf56d22ee18",
+   "sha": "0dd3b66b877066a8"
+  },
+  "armida": {
+   "input": "410b59bd7b83fb09",
+   "sha": "ea7b71af8f369262"
+  },
+  "armin-strom": {
+   "input": "6d44d6b8307620b9",
+   "sha": "33dbf3d237c0a7f9"
+  },
+  "armitron": {
+   "input": "0fb85af02c8752b6",
+   "sha": "8382a450d3d8890b"
+  },
+  "arne-jacobsen": {
+   "input": "dd368c6bc0c32e15",
+   "sha": "75c79556629db06a"
+  },
+  "arnold-and-son": {
+   "input": "65fa5d869dd198fa",
+   "sha": "685fc2f50b8569d3"
+  },
+  "arsene-lippens": {
+   "input": "542ae755ae01f427",
+   "sha": "fa327d3d31261cfb"
+  },
+  "artime": {
+   "input": "b1c78fd32f54902d",
+   "sha": "30c20927bacc33b5"
+  },
+  "artya": {
+   "input": "4b8425dee6ededa3",
+   "sha": "57496db511731795"
+  },
+  "asterisk": {
+   "input": "dac3523dd4ff9f51",
+   "sha": "3d50fd8e9e0154e1"
+  },
+  "astor-banks": {
+   "input": "99e41837aed1c81d",
+   "sha": "7c3b9f1b5807aadb"
+  },
+  "atelier-de-chronometrie": {
+   "input": "0ca8213a3c1b5d50",
+   "sha": "da9fcb5e7c52f94a"
+  },
+  "atelier-wen": {
+   "input": "81a66ebb8e184bb1",
+   "sha": "204875931b621d33"
+  },
+  "atlantic": {
+   "input": "2fa8b8d3e5ae001f",
+   "sha": "19d1ab615fbe5acd"
+  },
+  "atowak": {
+   "input": "b0795907b219e462",
+   "sha": "b2dc96a379dafa2f"
+  },
+  "audaz": {
+   "input": "d303a35db4e6d5fb",
+   "sha": "03e4fe16381de9bc"
+  },
+  "audemars-piguet": {
+   "input": "0f75f7252c22bd3e",
+   "sha": "4ff80c937ae4bc92"
+  },
+  "auricoste": {
+   "input": "96f7c1980cbad9b1",
+   "sha": "32d47f832d091893"
+  },
+  "autodromo": {
+   "input": "f9f59ce114176741",
+   "sha": "ac8f51f656a5c26f"
+  },
+  "av86": {
+   "input": "8f3c6b7d4a99164f",
+   "sha": "0c68f2fa12869458"
+  },
+  "avi-8": {
+   "input": "3ebb2fedc6ee1d61",
+   "sha": "049a4d8d2cf255fd"
+  },
+  "aviator": {
+   "input": "85d92a2305a6fbf2",
+   "sha": "57dba9ef50b930f9"
+  },
+  "awake": {
+   "input": "1f497ea746ae263f",
+   "sha": "6db535a573a30eef"
+  },
+  "azimuth": {
+   "input": "fa9eff22c57ac252",
+   "sha": "a487517e82396f99"
+  },
+  "b-onie": {
+   "input": "e2803e962d6720dc",
+   "sha": "7168a2409282746d"
+  },
+  "b-r-m": {
+   "input": "4ec441efe502b2cf",
+   "sha": "db37cf25e58363ea"
+  },
+  "ba111od": {
+   "input": "193bda525557eadd",
+   "sha": "a02c40026edc3c87"
+  },
+  "backes-and-strauss": {
+   "input": "adb6bd3adc2c2e45",
+   "sha": "e724b1d5b4b571ba"
+  },
+  "bahrami-watches": {
+   "input": "2ea7a17192b53ee9",
+   "sha": "eca45a4df6ab929b"
   },
   "ball": {
    "input": "1d8e7fd043a4042c",
    "sha": "f720f59d6e8b7a1a"
   },
-  "fortis": {
-   "input": "bc9503aa579210eb",
-   "sha": "006e55d40958d998"
+  "balmain": {
+   "input": "4ddd0918e20f95d5",
+   "sha": "0eaed87d7f6420ab"
   },
-  "formex": {
-   "input": "b6ec445e9035e9a7",
-   "sha": "555c540a0e8e7501"
+  "baltic": {
+   "input": "aa925c3398385799",
+   "sha": "fab55c75b3b77d1f"
+  },
+  "bamford": {
+   "input": "e95cee1d98f340a5",
+   "sha": "b604bf50953e2a69"
+  },
+  "bangalore-watch-company": {
+   "input": "f093188fdcbe43be",
+   "sha": "ba386fad6f55a3f1"
+  },
+  "batavi": {
+   "input": "9b78a92508fa60ad",
+   "sha": "1be2d9e0ab500229"
+  },
+  "baume-and-mercier": {
+   "input": "5a54a0675adcb6de",
+   "sha": "7b17e193ff1ce332"
+  },
+  "bausele": {
+   "input": "5c9d3a02bbd245af",
+   "sha": "1acf5ab766e80172"
+  },
+  "beaubleu": {
+   "input": "93257e1c212644fa",
+   "sha": "e1128240814c6f06"
+  },
+  "beaucroft": {
+   "input": "8264c73272798d10",
+   "sha": "1fc0317890ea567e"
+  },
+  "beaufort": {
+   "input": "74ac5fe8f1e93d1d",
+   "sha": "6b8be3ea258583de"
+  },
+  "beauregard": {
+   "input": "507e600d99a72db6",
+   "sha": "98a44a5c93322624"
+  },
+  "bedaa": {
+   "input": "6fb915c76b43b471",
+   "sha": "5c69ef34ef02995f"
+  },
+  "behrens": {
+   "input": "ed199df5a0ad5097",
+   "sha": "19e6b72025e452ee"
+  },
+  "bell-and-ross": {
+   "input": "2cac7da85ae3fba7",
+   "sha": "6da3175bf03c2383"
+  },
+  "benrus": {
+   "input": "9359a8b6e05d617f",
+   "sha": "3ae10d22235137b9"
+  },
+  "benzinger": {
+   "input": "9ec9392f1f649c3c",
+   "sha": "b775b18b19095a1a"
+  },
+  "bering": {
+   "input": "83066cd6c9d0300d",
+   "sha": "331e989d1b6a49ba"
+  },
+  "berneron": {
+   "input": "95f1633868d20a4d",
+   "sha": "2fedec0ebfa0b41f"
+  },
+  "bernhard-lederer": {
+   "input": "f30a2d47db556a68",
+   "sha": "a531d985208d5d7a"
+  },
+  "bertucci": {
+   "input": "705b0b961838273e",
+   "sha": "4661c766ce292368"
+  },
+  "bianchet": {
+   "input": "1dfb645f8c65ed68",
+   "sha": "ee750c11517a8267"
+  },
+  "bimbu": {
+   "input": "7a10a0e7896a76d9",
+   "sha": "450b87e26a89b4f6"
+  },
+  "biver": {
+   "input": "6bc60529728a1986",
+   "sha": "4b1a5089e89e816f"
+  },
+  "black-corner": {
+   "input": "d25f6f086230c5e1",
+   "sha": "4a17c9f717263ef1"
+  },
+  "blackout": {
+   "input": "3b36f3d2a9dfd692",
+   "sha": "10edc208436822b9"
+  },
+  "blancpain": {
+   "input": "b89711dc2d7bddb7",
+   "sha": "6ff7ea524e22d1b0"
+  },
+  "blok": {
+   "input": "642e8372161610cd",
+   "sha": "1dd6309dcd1e27bb"
+  },
+  "blutezeit-wien": {
+   "input": "c464e92a0b6fda06",
+   "sha": "5e764126fca8b4f6"
+  },
+  "boccia-titanium": {
+   "input": "65d5a2c6469a19d7",
+   "sha": "a4aa1c2b4bbe5e01"
+  },
+  "boldr": {
+   "input": "5f408b554ac0bf15",
+   "sha": "8cdf282c8c79ae3c"
+  },
+  "bomberg": {
+   "input": "bf4df859aeb550f3",
+   "sha": "daf81bde0c613949"
+  },
+  "borealis": {
+   "input": "c56be477634c4363",
+   "sha": "461829e8dd6de30d"
+  },
+  "boss": {
+   "input": "3bfa0948376d8d55",
+   "sha": "a9237fdb2ffe1f78"
+  },
+  "botta": {
+   "input": "94649fa7b5e5f9f1",
+   "sha": "630e34c0a7f3e9b4"
+  },
+  "boucheron": {
+   "input": "0cc9988c4727dfbb",
+   "sha": "e98d9fd17a06bc04"
+  },
+  "bovet": {
+   "input": "4d5a32ef88f52069",
+   "sha": "09c71b136f9e0513"
+  },
+  "bowa": {
+   "input": "63a6c4de7a802a3f",
+   "sha": "396a77e500d1867b"
+  },
+  "bower": {
+   "input": "74a41b4392a490c5",
+   "sha": "7739d9a803519e14"
+  },
+  "braun": {
+   "input": "d8ab279f1ceebf90",
+   "sha": "d0206b22a962bf2f"
+  },
+  "bravur": {
+   "input": "9bd06f882dd3bef9",
+   "sha": "302d82bb0cc91e09"
+  },
+  "breda": {
+   "input": "ba5e1dd3058d9896",
+   "sha": "ffac6b2b08c8d31f"
+  },
+  "breguet": {
+   "input": "ada839ccef833721",
+   "sha": "daafb0688c4f62a2"
+  },
+  "breil": {
+   "input": "b622e7022d4a8b9c",
+   "sha": "a6c1cef340a4f82b"
+  },
+  "brellum": {
+   "input": "088dcbdd0606504e",
+   "sha": "8d845404a1b17faa"
+  },
+  "bremoir": {
+   "input": "ec493df3d56777dc",
+   "sha": "49b1b02b1f8c92ea"
   },
   "bremont": {
    "input": "941d7b200678c9a2",
    "sha": "58cbee472e15d0ce"
   },
-  "fears": {
-   "input": "72d90bf77e2b140c",
-   "sha": "0d796e0cabe65bcd"
+  "breva-geneve": {
+   "input": "853faafb8d842eac",
+   "sha": "9ac08732c9eb475e"
   },
-  "nomos": {
-   "input": "be4249a2bea80035",
-   "sha": "35d9977bdd1c2468"
+  "brew": {
+   "input": "2498c7d93b34daac",
+   "sha": "a2b7e4449da4ef70"
   },
-  "sinn": {
-   "input": "d5993c343edde157",
-   "sha": "f2ed63df8701b193"
+  "briston": {
+   "input": "d64e7eecb422118e",
+   "sha": "3dc561d347dc065d"
+  },
+  "brooklands-watch-company": {
+   "input": "2d1a83152554bf77",
+   "sha": "5de60c580b7f4327"
+  },
+  "bruno-sohnle": {
+   "input": "07e5d7372c721ce2",
+   "sha": "de838c1768ec1a16"
+  },
+  "buccellati": {
+   "input": "14082513c647e35d",
+   "sha": "aa6d2332c8169951"
+  },
+  "buci-paris": {
+   "input": "b85489f2a0620190",
+   "sha": "94b144fbb71b6692"
+  },
+  "bulgari": {
+   "input": "5f714b05caf494e7",
+   "sha": "5a1a9f277489b22e"
+  },
+  "bulova": {
+   "input": "b6ebf2a5f43778cb",
+   "sha": "896dc5051e753353"
+  },
+  "bvor": {
+   "input": "484ca2267e969bae",
+   "sha": "d3d234343d9d8c6f"
+  },
+  "byrne": {
+   "input": "5a98fdc7369e4b66",
+   "sha": "0a8755e044824a36"
+  },
+  "cadola": {
+   "input": "1136feb865305713",
+   "sha": "6101c83fba1b209a"
+  },
+  "calvin-klein": {
+   "input": "c05826c34ec92e86",
+   "sha": "9d05a5740d520e8b"
+  },
+  "calypso": {
+   "input": "6f1615f6611bdc77",
+   "sha": "cc5da71de2861a53"
+  },
+  "camp-watches": {
+   "input": "449c54611a6a3294",
+   "sha": "1b55145f1f7e9f58"
+  },
+  "candino": {
+   "input": "3514b459128f2abc",
+   "sha": "b1fa64666b67db25"
+  },
+  "canopy": {
+   "input": "fc8b67a4c694c99b",
+   "sha": "c62501d0997a57f7"
+  },
+  "canuck-timepieces": {
+   "input": "fed6d8ba33003198",
+   "sha": "48f86a969ceff401"
+  },
+  "carl-suchy-and-sohne": {
+   "input": "a11f08404456e8b9",
+   "sha": "2da48ddadcc3c026"
+  },
+  "carl-von-zeyten": {
+   "input": "70d7f0df667aff91",
+   "sha": "3a282ac359f3511d"
+  },
+  "carlingue": {
+   "input": "67b5351ebcb09b9f",
+   "sha": "b46c3c1f28cc3fc8"
+  },
+  "cartier": {
+   "input": "0cb2e10da072830d",
+   "sha": "fd81b22f30f5b4ed"
+  },
+  "casio-and-g-shock": {
+   "input": "a5cbca8da5b3caf8",
+   "sha": "f0c426770c677534"
+  },
+  "catorex": {
+   "input": "8a64cb5af656826b",
+   "sha": "170161e49c154f53"
+  },
+  "caught": {
+   "input": "b1eccf58c2bd8c18",
+   "sha": "e13fd33d754ac4b2"
+  },
+  "cedric-johner": {
+   "input": "e5b83942022b15dc",
+   "sha": "19ef52c894135396"
+  },
+  "celadon": {
+   "input": "51ad8f54dbef0c6a",
+   "sha": "a05f42340d87907d"
+  },
+  "celeste-watch-company": {
+   "input": "60d50b3db143f8c8",
+   "sha": "72f7fcc75756ff08"
+  },
+  "century": {
+   "input": "7e4c25b8031a49d8",
+   "sha": "a40826d150ac0b4c"
+  },
+  "certina": {
+   "input": "2051475959cbb74f",
+   "sha": "3e971323014970b4"
+  },
+  "chanel": {
+   "input": "52b2fc2190f62283",
+   "sha": "b296e37ce4a5a690"
+  },
+  "charles-frodsham": {
+   "input": "f52aa3ade8f5e491",
+   "sha": "90b1110fdd4140f6"
+  },
+  "charles-girardier": {
+   "input": "14ff46ebefa066bc",
+   "sha": "7510ffd36f3d4241"
+  },
+  "charlie-paris": {
+   "input": "770f82e29a0f8796",
+   "sha": "8e82c7ff97cc3edd"
+  },
+  "charriol": {
+   "input": "5d3e999bf7ed01f7",
+   "sha": "cd48f6574746420a"
+  },
+  "chaumet": {
+   "input": "786eef5ff61c0663",
+   "sha": "ba8f6ac0dee937ca"
+  },
+  "chopard": {
+   "input": "88e0007c48e3c7d4",
+   "sha": "c8950c6420341a6a"
+  },
+  "christiaan-van-der-klaauw": {
+   "input": "211eb07e5b097906",
+   "sha": "7004235bc1a13e16"
+  },
+  "christophe-claret": {
+   "input": "021bbf836e4b77ee",
+   "sha": "f57472f02a7be8c5"
+  },
+  "christopher-ward": {
+   "input": "085d93e8b6e7b42b",
+   "sha": "be86df6a0adf131c"
+  },
+  "chronofixe": {
+   "input": "bb484967be77c435",
+   "sha": "76382730a49bd2f4"
+  },
+  "chronoswiss": {
+   "input": "b8eb1250a13fbb7e",
+   "sha": "290a517b398734c5"
+  },
+  "ciga-design": {
+   "input": "251b26b5d60baae3",
+   "sha": "113c52a2d8c54f2b"
+  },
+  "cime-geneve": {
+   "input": "de932758c48fc986",
+   "sha": "99fd9a40d47e2864"
+  },
+  "cimier": {
+   "input": "75a0fa77ae83bc79",
+   "sha": "a4fe0a77d61fd9ef"
+  },
+  "circula": {
+   "input": "d2152b8126531bb3",
+   "sha": "4f32d7a859b97fee"
+  },
+  "citizen": {
+   "input": "f9374d2b8801dca2",
+   "sha": "690664ef9c595f73"
+  },
+  "citizen-series-8-and-promaster": {
+   "input": "464b9f22ee330dd5",
+   "sha": "d45dd33cc4bd4963"
+  },
+  "claude-bernard": {
+   "input": "4965c4061937a946",
+   "sha": "3b44c816b53510fc"
+  },
+  "claude-meylan": {
+   "input": "c10bb17b7521ffa3",
+   "sha": "28a2d3ed48db0467"
+  },
+  "clemence": {
+   "input": "dac4eef709dc12d4",
+   "sha": "72a28a251e83f0a0"
+  },
+  "clio-blue": {
+   "input": "49a8fd8e20323812",
+   "sha": "d9854014b252905b"
+  },
+  "cluse": {
+   "input": "89c8ee3201247531",
+   "sha": "516b336445269197"
+  },
+  "coach": {
+   "input": "806c53a3bd921549",
+   "sha": "b88e4bcb75d16da5"
+  },
+  "coblor": {
+   "input": "456b3a3f369f5018",
+   "sha": "a5788d621ef7d355"
+  },
+  "code41": {
+   "input": "30aa7e097ea2b547",
+   "sha": "a3f7a39d709f2af7"
+  },
+  "col-and-mcarthur": {
+   "input": "532c74f2211caf09",
+   "sha": "b2cffd51a426cb47"
+  },
+  "continental": {
+   "input": "0eebd5577d2ad32a",
+   "sha": "dca5b6956b967784"
+  },
+  "cornavin": {
+   "input": "0f6d91e5b1da8566",
+   "sha": "1c05cc985c6faffe"
+  },
+  "corniche": {
+   "input": "5dfd3921e59550fc",
+   "sha": "e9e16f7e38c2b49f"
+  },
+  "corum": {
+   "input": "6e18a597a739524e",
+   "sha": "8495af244191950f"
+  },
+  "credor": {
+   "input": "d13ea680fb5f8f33",
+   "sha": "655bfe9cc7f70073"
+  },
+  "crepas": {
+   "input": "99f592ede3f36f84",
+   "sha": "39022646f6d3b8f0"
+  },
+  "cuervo-y-sobrinos": {
+   "input": "291c4c638e91aeff",
+   "sha": "bfecbdbd68719d7a"
+  },
+  "cvstos": {
+   "input": "2436978e4cfcf70d",
+   "sha": "f4a6cff5831387c5"
+  },
+  "cwc": {
+   "input": "83c16b7487007bb8",
+   "sha": "f04acb875a7d43b0"
+  },
+  "cyrus": {
+   "input": "9f2b357446108e98",
+   "sha": "c0731657c47d6335"
+  },
+  "czapek": {
+   "input": "9daffac12cac1568",
+   "sha": "5f3569d0a46a2cb2"
+  },
+  "d1-milano": {
+   "input": "76026a4a8530edc0",
+   "sha": "50c18b37e58997ff"
   },
   "damasko": {
    "input": "f67a2afe47f62b17",
    "sha": "cda7fbddcfdfd663"
   },
-  "muhle-glashutte": {
-   "input": "c01201528e3bca50",
-   "sha": "cc938934e9169f1a"
+  "dan-henry": {
+   "input": "323180ec0689ffd6",
+   "sha": "453b31c53e8e67aa"
   },
-  "union-glashutte": {
-   "input": "64ce5bc387caa8ad",
-   "sha": "66f268b3cd70a61c"
+  "daniel-roth": {
+   "input": "39b1a9edf32c3a29",
+   "sha": "b10ca7ff26e9b90a"
   },
-  "tutima": {
-   "input": "4b8218ca7420f7ad",
-   "sha": "b6c72ddc07fd2617"
+  "daniel-wellington": {
+   "input": "e12c752baf85f3c6",
+   "sha": "ee028530eb8eb9d8"
   },
-  "hanhart": {
-   "input": "44ce1763a23641aa",
-   "sha": "546c3e8e92ee126d"
+  "danish-design": {
+   "input": "1c2358046380f5fd",
+   "sha": "b622ecad00672666"
   },
-  "monta": {
-   "input": "0ca00a63269eafc2",
-   "sha": "5e2cdbbed2b16e2a"
+  "daumier": {
+   "input": "f832447a503a8190",
+   "sha": "9e2ee5eb0ff8d515"
   },
-  "king-seiko": {
-   "input": "cb032a380f2b36b1",
-   "sha": "8df0660cd20d2778"
+  "david-candaux": {
+   "input": "9a507bdbc331f448",
+   "sha": "4f6c1ad449f57d04"
+  },
+  "davosa": {
+   "input": "51adab80987bbeff",
+   "sha": "206951d891e98f0f"
+  },
+  "de-bethune": {
+   "input": "36d1a7beefaa8386",
+   "sha": "953408f7d63b707d"
+  },
+  "de-carvalho": {
+   "input": "f2dcaa90ca12df18",
+   "sha": "e2e73dbfbd2d8c5d"
+  },
+  "de-rijke-and-co": {
+   "input": "5bb1ef804064ffa3",
+   "sha": "9db2efe87e3b862e"
+  },
+  "deep-blue": {
+   "input": "e05ce85f2dc5643a",
+   "sha": "fa39ba7beec372d2"
+  },
+  "defakto": {
+   "input": "85e1c82d1819e3c9",
+   "sha": "7a50c346b3a2d013"
+  },
+  "dekla": {
+   "input": "36a3f66e9b4251ac",
+   "sha": "7ce6de5784685968"
+  },
+  "delbana": {
+   "input": "71de07fb2c8b5ad3",
+   "sha": "00fa5214e9985f48"
+  },
+  "delft-watch-works": {
+   "input": "6bb8bb76a75d6c5b",
+   "sha": "b0767f4eda7eca4e"
+  },
+  "delma": {
+   "input": "b1976d1b3506ef71",
+   "sha": "f14da7b156a76494"
+  },
+  "demarco": {
+   "input": "7d4ed07d1192bbd7",
+   "sha": "366598a7c7fc31a5"
+  },
+  "dennison": {
+   "input": "72e2f5606f8f183e",
+   "sha": "c8955a46cdb0f14b"
+  },
+  "depancel": {
+   "input": "36aa739b19205f9c",
+   "sha": "df5d5187314ac8d0"
+  },
+  "destell": {
+   "input": "f7ff7733fd0fb258",
+   "sha": "44bec95927622181"
+  },
+  "detrash": {
+   "input": "c8b9bac2cd1552b1",
+   "sha": "af88a14045b76b87"
+  },
+  "devon": {
+   "input": "5a44329887b5e994",
+   "sha": "437254f4b694ddd8"
+  },
+  "dewitt": {
+   "input": "63a4eff9f5da88cf",
+   "sha": "09ac08c8ea16e444"
+  },
+  "diesel": {
+   "input": "d571f5ca835eec76",
+   "sha": "111453a5b1c27028"
+  },
+  "dievas": {
+   "input": "2a961a1b54a46ac0",
+   "sha": "2134d06902d81051"
+  },
+  "dior": {
+   "input": "51755301c1d20b3c",
+   "sha": "be9cc18bf48c0ad1"
+  },
+  "direnzo": {
+   "input": "8234618429515abb",
+   "sha": "e3c7c694012a7947"
+  },
+  "dkny": {
+   "input": "cd95a843d578bdb9",
+   "sha": "e06d9010e6d7b4ed"
+  },
+  "dodane": {
+   "input": "4b83e6b7b7c0efab",
+   "sha": "c7930dbb2eb8c6ca"
+  },
+  "dolce-and-gabbana": {
+   "input": "7095b1a1648cee4c",
+   "sha": "336f3c5ef0e0f46e"
+  },
+  "done": {
+   "input": "b6b6362fb354de86",
+   "sha": "78e98f84c4117bf3"
+  },
+  "dornbluth-and-sohn": {
+   "input": "8ac31edd1ef3c417",
+   "sha": "e52f597bd513721f"
+  },
+  "doxa": {
+   "input": "e9de1a33ee5cd350",
+   "sha": "604c52e09ce6e9a9"
+  },
+  "duckworth-prestex": {
+   "input": "634f6bed22102296",
+   "sha": "6dd6c567c702c3d5"
+  },
+  "dufa": {
+   "input": "3e4a551cddebad43",
+   "sha": "a81368c4d4c2c625"
+  },
+  "dufrane": {
+   "input": "280946b40b8a6672",
+   "sha": "c525cf04139dda95"
+  },
+  "dugena": {
+   "input": "8651a945aebce8e9",
+   "sha": "88576a107921ea38"
+  },
+  "dwiss": {
+   "input": "637c7f842c003530",
+   "sha": "b812b88930ac47ae"
+  },
+  "e-stohlman-watch-co": {
+   "input": "4033d7eb30aaa4ec",
+   "sha": "357f8d5bb6e07cc0"
+  },
+  "earthen-co": {
+   "input": "6410d05bff879aad",
+   "sha": "6577cff934d755ab"
+  },
+  "ebel": {
+   "input": "561b18c972baadb1",
+   "sha": "15bf6aaeb9398f36"
+  },
+  "eberhard-and-co": {
+   "input": "86cc51a1cf1e13b5",
+   "sha": "2c81ceaf7bcad90c"
+  },
+  "echo-neutra": {
+   "input": "31eae9ff57745bd0",
+   "sha": "f273bc5d2f77c6b5"
+  },
+  "edouard-koehn": {
+   "input": "a501c3f22bbd925a",
+   "sha": "23333bf00378439e"
+  },
+  "edox": {
+   "input": "18615941d54ff1c6",
+   "sha": "686090969fa22cf3"
+  },
+  "edward-christopher": {
+   "input": "1924626c402030bd",
+   "sha": "d9990f63ea01a342"
+  },
+  "egard": {
+   "input": "10fab4d56ac30492",
+   "sha": "c99bfe9a7b5b0727"
+  },
+  "electra": {
+   "input": "afe1f59c784fe215",
+   "sha": "13bb875cfabd9f89"
+  },
+  "elka-watch-co": {
+   "input": "7c6280365a9d71ac",
+   "sha": "d09049a295b61fd4"
+  },
+  "elliot-brown": {
+   "input": "9d2b5bd5c1a67b80",
+   "sha": "c5b33eb0d755bb52"
+  },
+  "elysee": {
+   "input": "8417b03985f010e7",
+   "sha": "bf43ee6c35f7d0b3"
+  },
+  "ember-watch-company": {
+   "input": "2992aa95a265071d",
+   "sha": "900eaf3ad43752fa"
+  },
+  "emerton-scott": {
+   "input": "f49ca8381d57696d",
+   "sha": "6b576b00b1d8e7fd"
+  },
+  "emporio-armani": {
+   "input": "e33f82efec8fca44",
+   "sha": "2131bdcda5bd7dc2"
+  },
+  "enchant": {
+   "input": "bb59309f76ea26cf",
+   "sha": "ed749e122d125e98"
+  },
+  "eone": {
+   "input": "2f9dc2df2f88fee2",
+   "sha": "a77c3aee50ce47dd"
+  },
+  "epos": {
+   "input": "ebe2a61e8cf0a307",
+   "sha": "df685e650fc1c46d"
+  },
+  "ercigoj": {
+   "input": "837688f838406dc6",
+   "sha": "70c0f92fa17d8607"
+  },
+  "erebus": {
+   "input": "f8eb6f65f1696828",
+   "sha": "b65e0efba453cc6b"
+  },
+  "eska": {
+   "input": "33783f9968c48b02",
+   "sha": "c93493a5884cb54f"
+  },
+  "eterna": {
+   "input": "6f2cfd77b5eb3e76",
+   "sha": "47910eefd0a30eb7"
+  },
+  "exaequo": {
+   "input": "18ec58f96b8ab383",
+   "sha": "d9dcebd80f2ece2f"
+  },
+  "eza": {
+   "input": "1ebab65d084b65a3",
+   "sha": "3da6e32a2d5880c8"
+  },
+  "f-p-journe": {
+   "input": "0c85ad35cb8e413d",
+   "sha": "f2a8bbc2c00582a5"
+  },
+  "farr-and-swit": {
+   "input": "958bea9ccf9ac8d1",
+   "sha": "e6f3f7566ca4a1b4"
+  },
+  "favre-bulle": {
+   "input": "dfe43467c95a32fb",
+   "sha": "31d2717770d034df"
+  },
+  "favre-leuba": {
+   "input": "c12250e10913a4c0",
+   "sha": "451b1a7a8666ac31"
+  },
+  "fears": {
+   "input": "72d90bf77e2b140c",
+   "sha": "0d796e0cabe65bcd"
+  },
+  "felipe-pikullik": {
+   "input": "d5b40f432b90d3fc",
+   "sha": "1f21dd95544e6adc"
+  },
+  "ferdinand-berthoud": {
+   "input": "4f9542a2f74a2758",
+   "sha": "1f0306155c4c10f8"
+  },
+  "ferragamo": {
+   "input": "d85b1b156a9cc4a7",
+   "sha": "5e2fa154c1d25bdb"
+  },
+  "ferro-and-company": {
+   "input": "d16628814f5d8bb7",
+   "sha": "3eb71f9dacf06c56"
+  },
+  "festina": {
+   "input": "eb53b88766ee2bc3",
+   "sha": "e839fe5340718c2d"
+  },
+  "feynman": {
+   "input": "8af73c4a63a3e406",
+   "sha": "f56375c9ad6bc0b0"
+  },
+  "fiyta": {
+   "input": "8be58375f58ad156",
+   "sha": "63676cfa57ddd26e"
+  },
+  "formex": {
+   "input": "b6ec445e9035e9a7",
+   "sha": "555c540a0e8e7501"
+  },
+  "fortis": {
+   "input": "bc9503aa579210eb",
+   "sha": "006e55d40958d998"
+  },
+  "fossil": {
+   "input": "8efa1eb01eb9c814",
+   "sha": "e6e24d49f43c5f63"
+  },
+  "franc-vila": {
+   "input": "e3f3c8f02b349f8e",
+   "sha": "ef352ee5fd4de5b0"
+  },
+  "franck-muller": {
+   "input": "f6ef819d3c9190cd",
+   "sha": "45dc3cd8f52229a9"
+  },
+  "frederique-constant": {
+   "input": "361e26e176830c1c",
+   "sha": "8f6d3bf61d4515de"
+  },
+  "furlan-marri": {
+   "input": "d9cc9b5fd328957b",
+   "sha": "b6502049668e11d8"
+  },
+  "fwm": {
+   "input": "7c8c5b8a9d6e40ae",
+   "sha": "5a26733fb7542f38"
+  },
+  "g-gerlach": {
+   "input": "44650ecc371a6133",
+   "sha": "2a8737a4a1b7fea3"
+  },
+  "gaga-milano": {
+   "input": "3573bb437d96ee92",
+   "sha": "4dc7a7df77eba392"
+  },
+  "gallet": {
+   "input": "39fe5cceffa8c6aa",
+   "sha": "e52678c61347e35e"
+  },
+  "gambrell-renard": {
+   "input": "bc1877942a370502",
+   "sha": "0f48d1fad658fc10"
+  },
+  "garrick": {
+   "input": "40c4624794d2357d",
+   "sha": "30ae440ec785d022"
+  },
+  "gavox": {
+   "input": "1300770027d312f6",
+   "sha": "ce5be1d88a183fda"
+  },
+  "geckota": {
+   "input": "3b36d4cd3f43662b",
+   "sha": "9db6cf0bc9942d52"
+  },
+  "genus": {
+   "input": "8621c54d12a027c3",
+   "sha": "91173788b20133c5"
+  },
+  "geoshop": {
+   "input": "5978fd356b225c95",
+   "sha": "5429df41db93eb4c"
+  },
+  "geovani": {
+   "input": "72ef71154c4a138d",
+   "sha": "5ed0e69273942844"
+  },
+  "gerald-charles": {
+   "input": "0522d84d0b46506e",
+   "sha": "8a9f3d0f5b3f37b5"
+  },
+  "gerald-genta": {
+   "input": "8dc774d8356991ff",
+   "sha": "a51baf411ea5865a"
+  },
+  "gevril": {
+   "input": "2f3b5362140bb595",
+   "sha": "a2fa2b01dc421842"
+  },
+  "girard-perregaux": {
+   "input": "10e3fd851107b0ab",
+   "sha": "a396804d0b7bfb8d"
+  },
+  "giuliano-mazzuoli": {
+   "input": "f61ebee3a307a902",
+   "sha": "58e28c990d9e6df7"
+  },
+  "glashutte-original": {
+   "input": "bf70b38c2f6cae68",
+   "sha": "c8010385b54af4b9"
+  },
+  "glycine": {
+   "input": "8c90c418bd1ddf02",
+   "sha": "f33b67d6433b0c97"
+  },
+  "golby": {
+   "input": "c90579234e2d4afb",
+   "sha": "5b071eb89460046f"
+  },
+  "good-evil": {
+   "input": "5dc5d9d6e2c02533",
+   "sha": "020b1fbdd29afb62"
+  },
+  "gorilla": {
+   "input": "6bf9d1520590458f",
+   "sha": "d574032028d44adb"
+  },
+  "gos": {
+   "input": "87986a0a4ee139a7",
+   "sha": "e9b72c37773d97ab"
+  },
+  "graham": {
+   "input": "c63a198bba4873d0",
+   "sha": "7ccc38f289de5b09"
+  },
+  "grand-seiko-mechanical": {
+   "input": "7d5ebb03d36ab159",
+   "sha": "436ea8a2947dcbba"
   },
   "grand-seiko-quartz": {
    "input": "ada87eff61415d4d",
    "sha": "e552dfa028b06ec2"
   },
-  "the-citizen-quartz": {
-   "input": "c5e2d4b9f6e23fab",
-   "sha": "4f922aa9f260bd7f"
+  "grandeur": {
+   "input": "be0f1b4216bd89e6",
+   "sha": "3e8c89333e8b557d"
+  },
+  "gravithin": {
+   "input": "79812d189b1a1ad3",
+   "sha": "8f6666cca8851e2f"
+  },
+  "gresham": {
+   "input": "c2864868eb71a901",
+   "sha": "032431f383d09f60"
+  },
+  "greubel-forsey": {
+   "input": "bf46e7e9d9bc2226",
+   "sha": "24536dc138ec5dc9"
+  },
+  "gronefeld": {
+   "input": "dbc5886ac5ba2423",
+   "sha": "30dacb38b753059f"
+  },
+  "grovana": {
+   "input": "f50795bbb56a2c0b",
+   "sha": "5a80f721c1a75afe"
+  },
+  "gruppo-ardito-watches": {
+   "input": "3669c777f14a2d9f",
+   "sha": "a3565f882c7884d0"
+  },
+  "gucci": {
+   "input": "1b9bfc347fffaf05",
+   "sha": "0da9b5a87c8336da"
+  },
+  "guebly": {
+   "input": "7e3e1c962ee58416",
+   "sha": "7eab087744b30594"
+  },
+  "guess": {
+   "input": "b11d802b3ae06e3f",
+   "sha": "54f3e112c00d39f0"
+  },
+  "guinand": {
+   "input": "9cea78bbebe1ab09",
+   "sha": "30e5f04d6785492f"
+  },
+  "gustave-and-cie": {
+   "input": "8eae40d8624482af",
+   "sha": "3674e780012e4813"
+  },
+  "h-moser-and-cie": {
+   "input": "1eddc1e52aeaa4ed",
+   "sha": "597d5aaf869398a9"
+  },
+  "h2o": {
+   "input": "9b4121157f655ecb",
+   "sha": "4d4aa8673f2ef961"
+  },
+  "h992": {
+   "input": "d61a762a1602ae70",
+   "sha": "52e4ce6dcb931568"
+  },
+  "habring": {
+   "input": "245c27e38a164d87",
+   "sha": "4b60c701b20cdd5f"
+  },
+  "hagora-watches": {
+   "input": "a162ac18a0b9ad05",
+   "sha": "1bad5e199b6f6ca3"
+  },
+  "haigh-and-hastings": {
+   "input": "237acae712b663cc",
+   "sha": "5a5b0d663794fc76"
+  },
+  "hajime-asaoka": {
+   "input": "8ae4c30b2a4c6521",
+   "sha": "fe181aa39fea52a5"
+  },
+  "halchimy": {
+   "input": "97109b5b7baacefa",
+   "sha": "39820ced564eb372"
+  },
+  "halcyon": {
+   "input": "7c209752e33f35ef",
+   "sha": "950626cfdc29d88d"
+  },
+  "halda": {
+   "input": "3e17368fc51ef992",
+   "sha": "a135be74a268918b"
+  },
+  "haldimann": {
+   "input": "6f198086b7ae5710",
+   "sha": "63470a21e5567be5"
+  },
+  "haldor": {
+   "input": "7ce15ef110f4cc20",
+   "sha": "e8e72730aad3cbe8"
+  },
+  "halios": {
+   "input": "2d67b42392ea9171",
+   "sha": "256a5d9504be7fa5"
+  },
+  "hamilton": {
+   "input": "e062a161627765bb",
+   "sha": "98fb6582e5923f73"
+  },
+  "hampden": {
+   "input": "c9295bb9c0073306",
+   "sha": "5e636a15b4fb0f65"
+  },
+  "hamtun": {
+   "input": "8c3187de6d4b0d04",
+   "sha": "dc566973e0506587"
+  },
+  "hanhart": {
+   "input": "44ce1763a23641aa",
+   "sha": "546c3e8e92ee126d"
+  },
+  "harry-winston": {
+   "input": "f526fb312bdc4efb",
+   "sha": "5428a4f06b21b116"
+  },
+  "haute-rive": {
+   "input": "9f48c496004a42b4",
+   "sha": "419348dfe8988388"
+  },
+  "hautlence": {
+   "input": "4537d4730800e0f4",
+   "sha": "3ede643d5a34a014"
+  },
+  "havaan-tuvali": {
+   "input": "c0ec431f2588e48f",
+   "sha": "5dd8b434c643151f"
+  },
+  "haven": {
+   "input": "fbeedb66b7f0b1b9",
+   "sha": "b0b3d6bad38f48cc"
+  },
+  "havid-nagan": {
+   "input": "fd617c2c11ba658e",
+   "sha": "80a8f2767bd96e47"
+  },
+  "hegid": {
+   "input": "e75e64642bbb47ee",
+   "sha": "682951de05070675"
+  },
+  "heinrich": {
+   "input": "77645f2465e7db4e",
+   "sha": "a30ed50d9691132e"
+  },
+  "helicon": {
+   "input": "8d0efaeaadf557bc",
+   "sha": "c1404aef765b7f6c"
+  },
+  "helm": {
+   "input": "261b0fd57dfbcdc8",
+   "sha": "d567e2603b8433ea"
+  },
+  "hemel": {
+   "input": "429366afa6db0927",
+   "sha": "019b9420cc4f4f74"
+  },
+  "hentschel-hamburg": {
+   "input": "ac960c5df5c44ea1",
+   "sha": "170ffc0ea3f038d6"
+  },
+  "herbelin": {
+   "input": "4b6bad848b373944",
+   "sha": "1d22bd9e6a3b734e"
+  },
+  "hermes": {
+   "input": "c1a27331f25b7fe0",
+   "sha": "251b12e1cd16df72"
+  },
+  "heron": {
+   "input": "d3755646155f9208",
+   "sha": "5474e48816721104"
+  },
+  "hgp": {
+   "input": "c74c9f38f0eb9a96",
+   "sha": "97e05e45beea355c"
+  },
+  "hitori": {
+   "input": "98119ddf666f74de",
+   "sha": "c61d4af07e269f4b"
+  },
+  "hmt": {
+   "input": "e4117d42b6674134",
+   "sha": "d121fa871cce55fd"
+  },
+  "holthinrichs": {
+   "input": "5e9e648f73d8e91b",
+   "sha": "1e38feef5c49f1b4"
+  },
+  "horage": {
+   "input": "8f9e1d98b4e237f8",
+   "sha": "3747baa2c27ba5fe"
+  },
+  "horologically-unique": {
+   "input": "97613da53c06f50f",
+   "sha": "1d865f3e46da45da"
+  },
+  "htd": {
+   "input": "78215dcc5af077f5",
+   "sha": "9ea3a0e104661729"
+  },
+  "hublot": {
+   "input": "b8a4ac4d70364197",
+   "sha": "e33e53d2cd5b0637"
+  },
+  "humbert-droz": {
+   "input": "02eec597944fccc5",
+   "sha": "2a29cb6544310a3b"
+  },
+  "hyt": {
+   "input": "db360e2eb9c25935",
+   "sha": "f48e003b9b080e9b"
+  },
+  "i-am-the-watch": {
+   "input": "5b96866fe452fc27",
+   "sha": "d81f100e85893321"
+  },
+  "i-t-a": {
+   "input": "c7b207a3cbe1b7da",
+   "sha": "5be8d392df9ea547"
+  },
+  "ianos": {
+   "input": "0c38fdb156ddc71b",
+   "sha": "808fd1f2e93495db"
+  },
+  "ice-watch": {
+   "input": "f52cbae05583b65f",
+   "sha": "da31c38bc3963f50"
+  },
+  "id-geneve": {
+   "input": "b1b3102f5f8db94c",
+   "sha": "7d148b034fd2706e"
+  },
+  "inercy": {
+   "input": "8bb8b10ff0e5b24a",
+   "sha": "e4a2b075511cdf0f"
+  },
+  "ingersoll": {
+   "input": "7c84ecae41507dcb",
+   "sha": "a7d7583e214bb5a0"
+  },
+  "invicta": {
+   "input": "d7148d0a95f2ddaf",
+   "sha": "d70868d4be38bdd7"
+  },
+  "iota": {
+   "input": "e435677ef2d081d0",
+   "sha": "743ce3f7222675ab"
+  },
+  "iron-annie": {
+   "input": "e6ede39d8de297cf",
+   "sha": "29b23c55cb3e21ce"
+  },
+  "islander": {
+   "input": "9356ae5a3d2ec866",
+   "sha": "4b8d31cbd71d0648"
+  },
+  "isotope": {
+   "input": "b12dc39db4ded94e",
+   "sha": "ffd32b0f5b228c42"
+  },
+  "issey-miyake": {
+   "input": "18480930c60df9a0",
+   "sha": "443f7b32903565f5"
+  },
+  "itay-noy": {
+   "input": "99e6677dd0a4b5b2",
+   "sha": "d33df2b7ae18135a"
+  },
+  "j-n-shapiro": {
+   "input": "bbcdcf0c8aa2e29d",
+   "sha": "23aa183e9fc1a645"
+  },
+  "jack-mason": {
+   "input": "93d6eef873e8d9f5",
+   "sha": "c4af9366530fd155"
+  },
+  "jacob-and-co": {
+   "input": "cd8dd2b6a760d7c9",
+   "sha": "a3179a451379222d"
+  },
+  "jacob-jensen": {
+   "input": "1c57aafd7f5bbfae",
+   "sha": "37ce77f4ad7290d4"
+  },
+  "jacques-bianchi": {
+   "input": "6e3a66d770dd9cd6",
+   "sha": "e8338489120df0ef"
+  },
+  "jacques-du-manoir": {
+   "input": "17feea1f11819c59",
+   "sha": "e1da1bdb31b6bf31"
+  },
+  "jacques-lemans": {
+   "input": "4e4ae1fc5624169c",
+   "sha": "be8ed353d34a54f4"
+  },
+  "jaquet-droz": {
+   "input": "68d41f39c47083a9",
+   "sha": "c6ba0459d1cdfede"
+  },
+  "jdm-military": {
+   "input": "56661345f6f8dc65",
+   "sha": "9068cfb79c291f66"
+  },
+  "jowissa": {
+   "input": "f92db4a92b68f3a9",
+   "sha": "12f1b6e085e5d500"
+  },
+  "js-watch-co": {
+   "input": "d3de8ac8b328dfa7",
+   "sha": "0795bed77011088c"
+  },
+  "junghans": {
+   "input": "fe3ba046673b0137",
+   "sha": "70f1ea31d59402b2"
+  },
+  "junkers": {
+   "input": "775a209ee802e1ad",
+   "sha": "d02f6b6588599820"
+  },
+  "justin-richardson": {
+   "input": "0cad6ffd8be20d53",
+   "sha": "5fcf9c669647ba43"
+  },
+  "kari-voutilainen": {
+   "input": "29f2082e298483eb",
+   "sha": "f507d4eb357b801d"
+  },
+  "kelton": {
+   "input": "041a718734452ff7",
+   "sha": "d18b71dc3b65e3bb"
+  },
+  "kentex": {
+   "input": "08dbb90ea9205ac8",
+   "sha": "28e4484d7e69708a"
+  },
+  "kerbedanz": {
+   "input": "47981663a2295ec8",
+   "sha": "cb5648b386b22b40"
+  },
+  "kienzle-1822": {
+   "input": "46c00635f95f0fe0",
+   "sha": "44efaf704aaf7d58"
+  },
+  "kikuchi-nakagawa": {
+   "input": "d19dfff43a91976f",
+   "sha": "7f540a9fc171bdad"
+  },
+  "king-seiko": {
+   "input": "cb032a380f2b36b1",
+   "sha": "8df0660cd20d2778"
+  },
+  "kiwame-tokyo": {
+   "input": "412d6037a609060d",
+   "sha": "acf9d67188d24b2c"
+  },
+  "knot": {
+   "input": "6cea75ef7b84a85c",
+   "sha": "edff02476cab8197"
+  },
+  "kollokium": {
+   "input": "b6dfac0027722cca",
+   "sha": "efc947742ee8f8b4"
+  },
+  "komono": {
+   "input": "920dafdf6c414644",
+   "sha": "3a83f38efbd9f8e1"
+  },
+  "konstantin-chaykin": {
+   "input": "94f5f0210fed66b5",
+   "sha": "7e659b034048a0fe"
+  },
+  "krayon": {
+   "input": "b2b17ae89e0029b8",
+   "sha": "5eb3b40c0652698c"
+  },
+  "kross-studio": {
+   "input": "d837c820bd145d63",
+   "sha": "ed2ad28996797a6e"
+  },
+  "kudoke": {
+   "input": "0805640aebc8eb4f",
+   "sha": "0fe0bf9bca200209"
+  },
+  "kuoe": {
+   "input": "f9c9b7e1725822e3",
+   "sha": "459565c47259a773"
+  },
+  "kurono-tokyo": {
+   "input": "cf017a92aea0a6b6",
+   "sha": "4436b698c1adfd6c"
+  },
+  "laco": {
+   "input": "ae35431a23427b7e",
+   "sha": "9be574eb8487f150"
+  },
+  "lacoste": {
+   "input": "3f4ffedeea5ea2e5",
+   "sha": "06a14095c0fca7e7"
+  },
+  "laine": {
+   "input": "5c7d4bc3437c3984",
+   "sha": "1e320591da765fa0"
+  },
+  "lang-and-heyne": {
+   "input": "39492f68a4de150c",
+   "sha": "0990a4835f2a157d"
+  },
+  "laurent-ferrier": {
+   "input": "af9119bec6f33708",
+   "sha": "15009cc3c57b2462"
+  },
+  "laventure": {
+   "input": "4e7cd13afc54021b",
+   "sha": "a128bf3110eeafdd"
+  },
+  "le-forban-securite-mer": {
+   "input": "4c5502bfe71f6e7f",
+   "sha": "8eddf486654f7995"
+  },
+  "le-jour": {
+   "input": "66c5ee9e2bb00c25",
+   "sha": "7da5179ba45487ff"
+  },
+  "le-rhone": {
+   "input": "3b2639b44510f0f6",
+   "sha": "8c70053a9f9cbcf2"
+  },
+  "lebois-and-co": {
+   "input": "7300273301c8ff12",
+   "sha": "9aaa607ed94a3d5a"
+  },
+  "leger-a-fah": {
+   "input": "36e07fc2b026003b",
+   "sha": "b545dbd864e77831"
+  },
+  "lehmann": {
+   "input": "7d0269932da116e9",
+   "sha": "9f51fdfa5de64d6d"
+  },
+  "leica": {
+   "input": "5fe173e5d4463e78",
+   "sha": "84baaec7fda40a0e"
+  },
+  "lilienthal-berlin": {
+   "input": "90d7e3e49c7a3bb6",
+   "sha": "34f4721bd2c6c3d4"
+  },
+  "lima-watch": {
+   "input": "2a980351c25ae8c0",
+   "sha": "cc5804ad4a86a2f1"
+  },
+  "limes": {
+   "input": "cab0910e4e8e518b",
+   "sha": "3b6ab8b3f3fe5995"
+  },
+  "limit": {
+   "input": "897f34380c902619",
+   "sha": "a0eae1def970d935"
+  },
+  "linde-werdelin": {
+   "input": "c4e1187d64469799",
+   "sha": "1165487aa0c1c303"
+  },
+  "lip": {
+   "input": "a9a21cfec0eaa759",
+   "sha": "bf9ac1a48113106c"
+  },
+  "lobner": {
+   "input": "aae53b87bcd57f3b",
+   "sha": "b3fe06598d56e91d"
+  },
+  "locke-and-king": {
+   "input": "56de29322126613b",
+   "sha": "684106d75d18f4c6"
+  },
+  "locman": {
+   "input": "fdc78d60853ab93a",
+   "sha": "6ccf01f35e52c62f"
+  },
+  "longines": {
+   "input": "5d9beecdedf3192d",
+   "sha": "0b255c48644bf232"
+  },
+  "lorca": {
+   "input": "c894434152f569e2",
+   "sha": "1af303eebaa08d27"
+  },
+  "lorier": {
+   "input": "6bce1f7cfd9df38c",
+   "sha": "89782d963a2b68f1"
+  },
+  "lorige": {
+   "input": "6e7ff18e19c2eb69",
+   "sha": "579b3532b158e776"
+  },
+  "lorus": {
+   "input": "bb6df5be6963a7f5",
+   "sha": "e7613a1cd805c6bc"
+  },
+  "lotus": {
+   "input": "af3ad523882bcfb2",
+   "sha": "d462d3e65b139ce2"
+  },
+  "louis-erard": {
+   "input": "c3845760566e1f2e",
+   "sha": "3d80a1a736851028"
+  },
+  "louis-moinet": {
+   "input": "34bb32e56ad9a96e",
+   "sha": "d49b9573aecb0195"
+  },
+  "louis-vuitton": {
+   "input": "08dc5118d2b0275f",
+   "sha": "5c84c0d276b33f81"
+  },
+  "louis-xvi": {
+   "input": "e7f20bddf7f378bb",
+   "sha": "b73112038a0a39e3"
+  },
+  "luch": {
+   "input": "bf243be46e25fc47",
+   "sha": "f5b060c7201658cc"
+  },
+  "lucien-rochat": {
+   "input": "8a7c33da92637c2e",
+   "sha": "86b3c237c00237a2"
+  },
+  "lucky-harvey": {
+   "input": "69123ea5c073dd71",
+   "sha": "7c354e2d4b13efb2"
+  },
+  "ludovic-ballouard": {
+   "input": "9f08b46206039d88",
+   "sha": "d6c9aed6ae3d24ef"
+  },
+  "lum-tec": {
+   "input": "8db6cc0f598993c6",
+   "sha": "092bc6d971d03c08"
+  },
+  "luminox": {
+   "input": "3b8a0d8d4129627e",
+   "sha": "f334b1f0b332f9c2"
+  },
+  "lundis-bleus": {
+   "input": "86083d9deab1ea33",
+   "sha": "3e07a2248693a4d8"
+  },
+  "mad-hudson-watches": {
+   "input": "0bec688d421b2d1a",
+   "sha": "364a6dc9d1a16009"
+  },
+  "maen": {
+   "input": "bf44b7a8be497037",
+   "sha": "e578b4433f2d4b91"
+  },
+  "magellan": {
+   "input": "12a7f702f74cab2f",
+   "sha": "cf838090fb0b3494"
+  },
+  "magrette": {
+   "input": "ef6e96800ced55bb",
+   "sha": "93f974becb97ab06"
+  },
+  "maison-du-temps": {
+   "input": "a66f7cde29b34841",
+   "sha": "f469a3f8ef9897ee"
+  },
+  "maison-horlogere-palmer": {
+   "input": "b512b40428d91452",
+   "sha": "0d6d0871625235e3"
+  },
+  "makina": {
+   "input": "c682da6a39c11802",
+   "sha": "2dac1006b63a34a1"
+  },
+  "makoto": {
+   "input": "bd0442fe4dc80604",
+   "sha": "a9d20d0d654c1d9f"
+  },
+  "marathon": {
+   "input": "1bff0711ac7e50fc",
+   "sha": "5c12c8e6a9c06644"
+  },
+  "march-la-b": {
+   "input": "2e3eb11decd79d70",
+   "sha": "c60f92331d08d2ca"
+  },
+  "marco-lang": {
+   "input": "7a88a5cda8119262",
+   "sha": "5e136ef054de432a"
+  },
+  "marin-instruments": {
+   "input": "0e327c5b20af7b00",
+   "sha": "663938fd49f875e7"
+  },
+  "marli-new-york": {
+   "input": "7f683cc7ec5d57a6",
+   "sha": "630d9d683b380915"
+  },
+  "marloe": {
+   "input": "f8891099477133a7",
+   "sha": "4c6a14353a28a62b"
+  },
+  "marvin": {
+   "input": "1fca4fcd4b942117",
+   "sha": "47c8d7bd63da07cd"
+  },
+  "masahiro-kikuno": {
+   "input": "d6c05e9e4924a2e9",
+   "sha": "7334e826e76303ab"
+  },
+  "maserati": {
+   "input": "e66072affbd916a7",
+   "sha": "2e698e8d32e7ecaa"
+  },
+  "massena-lab": {
+   "input": "70add131551693ee",
+   "sha": "4a9a7ae0b17a1d8b"
+  },
+  "mat-watches": {
+   "input": "52123da7974fdf44",
+   "sha": "c7c977e5821f2036"
+  },
+  "mater-made": {
+   "input": "372a85cdcb0cda03",
+   "sha": "0072d6df90af8548"
+  },
+  "mathey-tissot": {
+   "input": "a9ec33e77d7ef880",
+   "sha": "6f5ac946d697e490"
+  },
+  "maurice-de-mauriac": {
+   "input": "ce09d2af39f2f0eb",
+   "sha": "948562ecb6a000ff"
+  },
+  "maurice-lacroix": {
+   "input": "ee9e0837e546ba62",
+   "sha": "02ec5ef7bdbcf3f7"
+  },
+  "mauron-musy": {
+   "input": "f703bfafaca34aa1",
+   "sha": "29f73f967b0a80c0"
+  },
+  "max-twelve": {
+   "input": "b852522b11c465a8",
+   "sha": "78a66374cce46354"
+  },
+  "mb-and-f": {
+   "input": "bfc1e34120e43491",
+   "sha": "c9d3e1ddaecf924d"
+  },
+  "mcquaide": {
+   "input": "a06695a143b855bf",
+   "sha": "549aaef3f7fe7569"
+  },
+  "mec": {
+   "input": "1d02f0cbe2b0b0f8",
+   "sha": "7a07c2715bb24876"
+  },
+  "meistersinger": {
+   "input": "aba2d79358eed74b",
+   "sha": "f09061c2990ea5ee"
+  },
+  "memorigin": {
+   "input": "895434025ae82d46",
+   "sha": "6a3cf8f92c156087"
+  },
+  "mezei-watch-company": {
+   "input": "bf23c18f509971a3",
+   "sha": "0951b95ce38f7aa5"
+  },
+  "mhd": {
+   "input": "add47f097c2a1e7c",
+   "sha": "a19236200186657a"
+  },
+  "michael-kors": {
+   "input": "a96b8e2d67fb696a",
+   "sha": "1bc1540ef8ad1d89"
+  },
+  "micro-milspec": {
+   "input": "2aadb5e717144621",
+   "sha": "a2a286eed01e44c4"
+  },
+  "mido": {
+   "input": "1801d6fdea378860",
+   "sha": "860a1deff81e6469"
+  },
+  "millechron": {
+   "input": "14d4cf8a5b035f39",
+   "sha": "9b87c5d49bfe0c44"
+  },
+  "milus": {
+   "input": "40a76413665c3e7e",
+   "sha": "56464b4d49c73af8"
   },
   "minase": {
    "input": "61e680f629a9555f",
@@ -1286,2181 +2242,1237 @@
    "input": "3837438fa24ac630",
    "sha": "963d1b46e5db3db4"
   },
-  "accutron": {
-   "input": "3ebf34458576a9e8",
-   "sha": "4c7c232073e2be3d"
-  },
-  "weiss": {
-   "input": "bc3eeb1349c1dfdc",
-   "sha": "60966377da7f6ed5"
-  },
-  "oak-and-oscar": {
-   "input": "9a6bb63cdc601fc4",
-   "sha": "7c693f5ae736ce4c"
-  },
-  "resco-instruments": {
-   "input": "3a914b940787ed94",
-   "sha": "179492e89131bcd1"
-  },
-  "vortic": {
-   "input": "a85202f150592b8f",
-   "sha": "a47a39794a1e7434"
-  },
-  "lorca": {
-   "input": "c894434152f569e2",
-   "sha": "1af303eebaa08d27"
-  },
-  "massena-lab": {
-   "input": "70add131551693ee",
-   "sha": "4a9a7ae0b17a1d8b"
-  },
-  "toledano-and-chan": {
-   "input": "2a70581f0031955f",
-   "sha": "c3aaf978183abb86"
-  },
-  "ralph-lauren": {
-   "input": "d2befa4daf2c8bc0",
-   "sha": "b9f74cc221c4bf6e"
-  },
-  "vertex": {
-   "input": "20d838978fa602da",
-   "sha": "dab9884aade85fdd"
-  },
-  "pinion": {
-   "input": "dc4181e31f7514d7",
-   "sha": "831e044cd9985ba3"
-  },
-  "schofield": {
-   "input": "0abdee19f68b7daa",
-   "sha": "05f7a7ef1945186a"
-  },
-  "zero-west": {
-   "input": "100ae18990a4838d",
-   "sha": "08dc0cdbe3cfb958"
-  },
-  "anoma": {
-   "input": "fd180a3ab16a3ea2",
-   "sha": "2af6eb20ba11c8af"
-  },
-  "pequignet": {
-   "input": "fba6a56e7662d334",
-   "sha": "970b928140d961cd"
-  },
-  "hegid": {
-   "input": "e75e64642bbb47ee",
-   "sha": "682951de05070675"
-  },
-  "ralf-tech": {
-   "input": "cc11ba2e16991c68",
-   "sha": "fe9e0494d8f522f9"
-  },
-  "zrc": {
-   "input": "ff7485a7ec98a1f9",
-   "sha": "c390220e603133d2"
-  },
-  "auricoste": {
-   "input": "96f7c1980cbad9b1",
-   "sha": "32d47f832d091893"
-  },
-  "dodane": {
-   "input": "4b83e6b7b7c0efab",
-   "sha": "c7930dbb2eb8c6ca"
-  },
-  "airain": {
-   "input": "6a47234b9c123be7",
-   "sha": "de60b3454c29c599"
-  },
-  "reservoir": {
-   "input": "1571ec6eba0b791e",
-   "sha": "4e8c6d78226b07c4"
-  },
-  "space-one": {
-   "input": "95328230cb4e60ba",
-   "sha": "242fad43f5b78af8"
-  },
-  "u-boat": {
-   "input": "74a8af2bfb67caba",
-   "sha": "4c5cf3ba9b9ccda5"
-  },
-  "anonimo": {
-   "input": "e7b4b824901ba43c",
-   "sha": "7aaf14886b08d6cf"
-  },
-  "giuliano-mazzuoli": {
-   "input": "f61ebee3a307a902",
-   "sha": "58e28c990d9e6df7"
-  },
-  "meistersinger": {
-   "input": "aba2d79358eed74b",
-   "sha": "f09061c2990ea5ee"
-  },
-  "guinand": {
-   "input": "9cea78bbebe1ab09",
-   "sha": "30e5f04d6785492f"
-  },
-  "wempe-glashutte": {
-   "input": "174d588542b46545",
-   "sha": "1c33632f68af4c2c"
-  },
-  "schaumburg": {
-   "input": "354a918e38a8ea03",
-   "sha": "cbba57f790bd9f3b"
-  },
-  "temption": {
-   "input": "2eba0953e5544267",
-   "sha": "38215495b51f15d9"
-  },
-  "uts-munchen": {
-   "input": "d1f2a83dda96a491",
-   "sha": "1a29c9222f324366"
-  },
-  "vulcain": {
-   "input": "b355b1dd49f217ff",
-   "sha": "c6b3ad01b8cc2bf7"
-  },
-  "aquastar": {
-   "input": "cb5d751ef5bce460",
-   "sha": "37c19634452037a0"
-  },
-  "favre-leuba": {
-   "input": "c12250e10913a4c0",
-   "sha": "451b1a7a8666ac31"
-  },
-  "eterna": {
-   "input": "6f2cfd77b5eb3e76",
-   "sha": "47910eefd0a30eb7"
-  },
-  "ebel": {
-   "input": "561b18c972baadb1",
-   "sha": "15bf6aaeb9398f36"
-  },
-  "armand-nicolet": {
-   "input": "53b0ff373f6d65b3",
-   "sha": "6258e4bd5d6a8b01"
-  },
-  "perrelet": {
-   "input": "96d6063002931983",
-   "sha": "97224b1131ebd975"
-  },
-  "milus": {
-   "input": "40a76413665c3e7e",
-   "sha": "56464b4d49c73af8"
-  },
-  "maurice-de-mauriac": {
-   "input": "ce09d2af39f2f0eb",
-   "sha": "948562ecb6a000ff"
-  },
-  "claude-meylan": {
-   "input": "c10bb17b7521ffa3",
-   "sha": "28a2d3ed48db0467"
-  },
-  "eberhard-and-co": {
-   "input": "86cc51a1cf1e13b5",
-   "sha": "2c81ceaf7bcad90c"
-  },
-  "brellum": {
-   "input": "088dcbdd0606504e",
-   "sha": "8d845404a1b17faa"
-  },
-  "amida": {
-   "input": "fd646982c64d2e4e",
-   "sha": "ce1f6ceb62718de1"
-  },
-  "albishorn": {
-   "input": "d41fc1c826f013f0",
-   "sha": "f4dcadfdc8fe952f"
-  },
-  "laventure": {
-   "input": "4e7cd13afc54021b",
-   "sha": "a128bf3110eeafdd"
-  },
-  "kollokium": {
-   "input": "b6dfac0027722cca",
-   "sha": "efc947742ee8f8b4"
-  },
-  "de-rijke-and-co": {
-   "input": "5bb1ef804064ffa3",
-   "sha": "9db2efe87e3b862e"
-  },
-  "sjoo-sandstrom": {
-   "input": "86fbd1d9da6c01b9",
-   "sha": "459d490cc4eac742"
-  },
-  "micro-milspec": {
-   "input": "2aadb5e717144621",
-   "sha": "a2a286eed01e44c4"
-  },
-  "straum": {
-   "input": "665ee30074f7eafc",
-   "sha": "a842bcbce2832cf2"
-  },
-  "s-u-f-helsinki": {
-   "input": "90319cd0b427822e",
-   "sha": "a6cd7d3aeea10045"
-  },
-  "js-watch-co": {
-   "input": "d3de8ac8b328dfa7",
-   "sha": "0795bed77011088c"
-  },
-  "prim": {
-   "input": "f9408e63eb9ce004",
-   "sha": "694c1c6f3a06c290"
-  },
-  "behrens": {
-   "input": "ed199df5a0ad5097",
-   "sha": "19e6b72025e452ee"
-  },
-  "celadon": {
-   "input": "51ad8f54dbef0c6a",
-   "sha": "a05f42340d87907d"
-  },
-  "anordain": {
-   "input": "9a35c35fd64d35c7",
-   "sha": "e92d1aed9fb93b4f"
-  },
-  "atelier-wen": {
-   "input": "81a66ebb8e184bb1",
-   "sha": "204875931b621d33"
-  },
-  "kurono-tokyo": {
-   "input": "cf017a92aea0a6b6",
-   "sha": "4436b698c1adfd6c"
-  },
-  "tesse": {
-   "input": "2a7dd2ea4c9eaacc",
-   "sha": "43bbb6535ce0ad51"
-  },
-  "enchant": {
-   "input": "bb59309f76ea26cf",
-   "sha": "ed749e122d125e98"
-  },
-  "selten": {
-   "input": "4dbe0e0e14c0e0c2",
-   "sha": "5cc8ba2f65a6c3f1"
-  },
-  "valerarch": {
-   "input": "94b75244297afb19",
-   "sha": "f8159d6be1903daf"
-  },
-  "horologically-unique": {
-   "input": "97613da53c06f50f",
-   "sha": "1d865f3e46da45da"
-  },
-  "tourby": {
-   "input": "e1a97dbacef180de",
-   "sha": "5200fa1618abbf90"
-  },
-  "ophion": {
-   "input": "067e5add33def039",
-   "sha": "a8834a9d891936a3"
-  },
-  "aera": {
-   "input": "be8e9e6a4e290887",
-   "sha": "c0ea6ab24d837fb3"
-  },
-  "lebois-and-co": {
-   "input": "7300273301c8ff12",
-   "sha": "9aaa607ed94a3d5a"
-  },
-  "elka-watch-co": {
-   "input": "7c6280365a9d71ac",
-   "sha": "d09049a295b61fd4"
-  },
-  "bravur": {
-   "input": "9bd06f882dd3bef9",
-   "sha": "302d82bb0cc91e09"
-  },
-  "omega": {
-   "input": "fb3febcb8df48ad8",
-   "sha": "145a78955bc69df2"
-  },
-  "cartier": {
-   "input": "0cb2e10da072830d",
-   "sha": "fd81b22f30f5b4ed"
-  },
-  "panerai": {
-   "input": "a15ef15a5008924f",
-   "sha": "a45a118380cf9d6d"
-  },
-  "zenith": {
-   "input": "6abbff09a568f277",
-   "sha": "495130e75ba4ba54"
-  },
-  "chopard": {
-   "input": "88e0007c48e3c7d4",
-   "sha": "c8950c6420341a6a"
-  },
-  "ulysse-nardin": {
-   "input": "3a9519db7d9528bc",
-   "sha": "e432d0efaa51f247"
-  },
-  "girard-perregaux": {
-   "input": "10e3fd851107b0ab",
-   "sha": "a396804d0b7bfb8d"
-  },
-  "hublot": {
-   "input": "b8a4ac4d70364197",
-   "sha": "e33e53d2cd5b0637"
-  },
-  "glashutte-original": {
-   "input": "bf70b38c2f6cae68",
-   "sha": "c8010385b54af4b9"
-  },
-  "grand-seiko-mechanical": {
-   "input": "7d5ebb03d36ab159",
-   "sha": "436ea8a2947dcbba"
-  },
-  "credor": {
-   "input": "d13ea680fb5f8f33",
-   "sha": "655bfe9cc7f70073"
-  },
-  "the-citizen-mechanical": {
-   "input": "4fe6dd049c9510b6",
-   "sha": "4016e15d0ad457e9"
-  },
-  "bulgari": {
-   "input": "5f714b05caf494e7",
-   "sha": "5a1a9f277489b22e"
-  },
-  "hermes": {
-   "input": "c1a27331f25b7fe0",
-   "sha": "251b12e1cd16df72"
-  },
-  "chanel": {
-   "input": "52b2fc2190f62283",
-   "sha": "b296e37ce4a5a690"
-  },
-  "dior": {
-   "input": "51755301c1d20b3c",
-   "sha": "be9cc18bf48c0ad1"
-  },
-  "porsche-design": {
-   "input": "5500463edeb66a86",
-   "sha": "bde94e2aa58f7d1b"
-  },
-  "lehmann": {
-   "input": "7d0269932da116e9",
-   "sha": "9f51fdfa5de64d6d"
-  },
-  "chronoswiss": {
-   "input": "b8eb1250a13fbb7e",
-   "sha": "290a517b398734c5"
-  },
-  "corum": {
-   "input": "6e18a597a739524e",
-   "sha": "8495af244191950f"
-  },
-  "graham": {
-   "input": "c63a198bba4873d0",
-   "sha": "7ccc38f289de5b09"
-  },
-  "horage": {
-   "input": "8f9e1d98b4e237f8",
-   "sha": "3747baa2c27ba5fe"
-  },
-  "carl-suchy-and-sohne": {
-   "input": "a11f08404456e8b9",
-   "sha": "2da48ddadcc3c026"
-  },
-  "linde-werdelin": {
-   "input": "c4e1187d64469799",
-   "sha": "1165487aa0c1c303"
-  },
-  "b-r-m": {
-   "input": "4ec441efe502b2cf",
-   "sha": "db37cf25e58363ea"
-  },
-  "patek-philippe": {
-   "input": "8b9e9a56b0eac2ac",
-   "sha": "7359d6ebc79b689f"
-  },
-  "audemars-piguet": {
-   "input": "0f75f7252c22bd3e",
-   "sha": "4ff80c937ae4bc92"
-  },
-  "breguet": {
-   "input": "ada839ccef833721",
-   "sha": "daafb0688c4f62a2"
-  },
-  "blancpain": {
-   "input": "b89711dc2d7bddb7",
-   "sha": "6ff7ea524e22d1b0"
-  },
-  "piaget": {
-   "input": "7bb5668ad5e00b2c",
-   "sha": "6ca1d92ccfa10d06"
-  },
-  "parmigiani-fleurier": {
-   "input": "0eca66bfef437826",
-   "sha": "69bd405d3231c23b"
-  },
-  "richard-mille": {
-   "input": "769d60e2553f95b2",
-   "sha": "d01576e76bab667e"
-  },
-  "a-lange-and-sohne": {
-   "input": "8e979a8ef6e28467",
-   "sha": "550d852070e71916"
-  },
-  "moritz-grossmann": {
-   "input": "6262c1aa2b770d49",
-   "sha": "39625277e2183476"
-  },
-  "louis-vuitton": {
-   "input": "08dc5118d2b0275f",
-   "sha": "5c84c0d276b33f81"
-  },
-  "van-cleef-and-arpels": {
-   "input": "249a7baf020ff10b",
-   "sha": "27ffc0d8fb2ae525"
-  },
-  "harry-winston": {
-   "input": "f526fb312bdc4efb",
-   "sha": "5428a4f06b21b116"
-  },
-  "jacob-and-co": {
-   "input": "cd8dd2b6a760d7c9",
-   "sha": "a3179a451379222d"
-  },
-  "roger-dubuis": {
-   "input": "07e23deb0d80d2f2",
-   "sha": "61ee3cdfda9c6f5c"
-  },
-  "franck-muller": {
-   "input": "f6ef819d3c9190cd",
-   "sha": "45dc3cd8f52229a9"
-  },
-  "bovet": {
-   "input": "4d5a32ef88f52069",
-   "sha": "09c71b136f9e0513"
-  },
-  "arnold-and-son": {
-   "input": "65fa5d869dd198fa",
-   "sha": "685fc2f50b8569d3"
-  },
-  "angelus": {
-   "input": "35ee14fd49d8f4f4",
-   "sha": "c6bd93888287b53c"
-  },
-  "ferdinand-berthoud": {
-   "input": "4f9542a2f74a2758",
-   "sha": "1f0306155c4c10f8"
-  },
-  "daniel-roth": {
-   "input": "39b1a9edf32c3a29",
-   "sha": "b10ca7ff26e9b90a"
-  },
-  "gerald-genta": {
-   "input": "8dc774d8356991ff",
-   "sha": "a51baf411ea5865a"
-  },
-  "jaquet-droz": {
-   "input": "68d41f39c47083a9",
-   "sha": "c6ba0459d1cdfede"
-  },
-  "dewitt": {
-   "input": "63a4eff9f5da88cf",
-   "sha": "09ac08c8ea16e444"
-  },
-  "bianchet": {
-   "input": "1dfb645f8c65ed68",
-   "sha": "ee750c11517a8267"
-  },
-  "devon": {
-   "input": "5a44329887b5e994",
-   "sha": "437254f4b694ddd8"
-  },
-  "louis-erard": {
-   "input": "c3845760566e1f2e",
-   "sha": "3d80a1a736851028"
-  },
-  "sartory-billard": {
-   "input": "21bb27309c5672ea",
-   "sha": "0e4d45480adf7d5a"
-  },
-  "habring": {
-   "input": "245c27e38a164d87",
-   "sha": "4b60c701b20cdd5f"
-  },
-  "h-moser-and-cie": {
-   "input": "1eddc1e52aeaa4ed",
-   "sha": "597d5aaf869398a9"
-  },
-  "czapek": {
-   "input": "9daffac12cac1568",
-   "sha": "5f3569d0a46a2cb2"
-  },
-  "armin-strom": {
-   "input": "6d44d6b8307620b9",
-   "sha": "33dbf3d237c0a7f9"
-  },
-  "ressence": {
-   "input": "8be11e34dbd1a309",
-   "sha": "2ddabad35e695b2a"
-  },
-  "kudoke": {
-   "input": "0805640aebc8eb4f",
-   "sha": "0fe0bf9bca200209"
-  },
-  "lang-and-heyne": {
-   "input": "39492f68a4de150c",
-   "sha": "0990a4835f2a157d"
-  },
-  "gronefeld": {
-   "input": "dbc5886ac5ba2423",
-   "sha": "30dacb38b753059f"
-  },
-  "laurent-ferrier": {
-   "input": "af9119bec6f33708",
-   "sha": "15009cc3c57b2462"
-  },
-  "f-p-journe": {
-   "input": "0c85ad35cb8e413d",
-   "sha": "f2a8bbc2c00582a5"
-  },
-  "de-bethune": {
-   "input": "36d1a7beefaa8386",
-   "sha": "953408f7d63b707d"
-  },
-  "mb-and-f": {
-   "input": "bfc1e34120e43491",
-   "sha": "c9d3e1ddaecf924d"
-  },
-  "kari-voutilainen": {
-   "input": "29f2082e298483eb",
-   "sha": "f507d4eb357b801d"
-  },
-  "naoya-hida": {
-   "input": "a4fb6e033cc380a4",
-   "sha": "e7a88bed4078213f"
-  },
-  "hajime-asaoka": {
-   "input": "8ae4c30b2a4c6521",
-   "sha": "fe181aa39fea52a5"
-  },
-  "greubel-forsey": {
-   "input": "bf46e7e9d9bc2226",
-   "sha": "24536dc138ec5dc9"
-  },
-  "urwerk": {
-   "input": "4991b5a17f0a9209",
-   "sha": "7a9adce19945b7b0"
-  },
-  "hyt": {
-   "input": "db360e2eb9c25935",
-   "sha": "f48e003b9b080e9b"
-  },
-  "akrivia": {
-   "input": "d52504b7ff3fffc0",
-   "sha": "2e5a3df81196714b"
-  },
-  "philippe-dufour": {
-   "input": "f873ed1816068171",
-   "sha": "9013fad836fbffbd"
-  },
-  "romain-gauthier": {
-   "input": "5233159fd68c549a",
-   "sha": "709840cb5cfc3d8d"
-  },
-  "christophe-claret": {
-   "input": "021bbf836e4b77ee",
-   "sha": "f57472f02a7be8c5"
-  },
-  "andreas-strehler": {
-   "input": "1d041144729f1278",
-   "sha": "0c851eef3d29fbeb"
-  },
-  "ludovic-ballouard": {
-   "input": "9f08b46206039d88",
-   "sha": "d6c9aed6ae3d24ef"
-  },
-  "hautlence": {
-   "input": "4537d4730800e0f4",
-   "sha": "3ede643d5a34a014"
-  },
-  "cyrus": {
-   "input": "9f2b357446108e98",
-   "sha": "c0731657c47d6335"
-  },
-  "louis-moinet": {
-   "input": "34bb32e56ad9a96e",
-   "sha": "d49b9573aecb0195"
-  },
-  "speake-marin": {
-   "input": "b74375ef81283a63",
-   "sha": "8a148ffec4cee705"
-  },
-  "singer-reimagined": {
-   "input": "c9850cec3842dbeb",
-   "sha": "ce74b5c348b62d68"
-  },
-  "biver": {
-   "input": "6bc60529728a1986",
-   "sha": "4b1a5089e89e816f"
-  },
-  "raul-pages": {
-   "input": "9d8b1c3b2b2dadd8",
-   "sha": "574232d68909baf3"
-  },
-  "petermann-bedat": {
-   "input": "3915c73cb5ccf489",
-   "sha": "4baae3a81282be76"
-  },
-  "simon-brette": {
-   "input": "1188b2c855fc704c",
-   "sha": "06446950d48f08b9"
-  },
-  "sylvain-pinaud": {
-   "input": "54a73b9a6d1cb550",
-   "sha": "7f3867e43db6dc09"
-  },
-  "david-candaux": {
-   "input": "9a507bdbc331f448",
-   "sha": "4f6c1ad449f57d04"
-  },
-  "krayon": {
-   "input": "b2b17ae89e0029b8",
-   "sha": "5eb3b40c0652698c"
-  },
-  "bernhard-lederer": {
-   "input": "f30a2d47db556a68",
-   "sha": "a531d985208d5d7a"
-  },
-  "berneron": {
-   "input": "95f1633868d20a4d",
-   "sha": "2fedec0ebfa0b41f"
-  },
-  "schwarz-etienne": {
-   "input": "8651c0b7e2acff54",
-   "sha": "375000803cfaefb0"
-  },
-  "ochs-und-junior": {
-   "input": "824b13b72bb4e649",
-   "sha": "dfe01945e8bf1c9f"
-  },
-  "andersen-geneve": {
-   "input": "0945f7de459da85b",
-   "sha": "bbb5efe0d511b8f8"
-  },
-  "haldimann": {
-   "input": "6f198086b7ae5710",
-   "sha": "63470a21e5567be5"
-  },
-  "lundis-bleus": {
-   "input": "86083d9deab1ea33",
-   "sha": "3e07a2248693a4d8"
-  },
-  "laine": {
-   "input": "5c7d4bc3437c3984",
-   "sha": "1e320591da765fa0"
-  },
-  "sarpaneva": {
-   "input": "473aa85293c8be31",
-   "sha": "a96b5a398182b146"
-  },
-  "gos": {
-   "input": "87986a0a4ee139a7",
-   "sha": "e9b72c37773d97ab"
-  },
-  "urban-jurgensen": {
-   "input": "59c7079fecc2c528",
-   "sha": "fd8de75a78874d75"
-  },
-  "christiaan-van-der-klaauw": {
-   "input": "211eb07e5b097906",
-   "sha": "7004235bc1a13e16"
-  },
-  "holthinrichs": {
-   "input": "5e9e648f73d8e91b",
-   "sha": "1e38feef5c49f1b4"
-  },
-  "vianney-halter": {
-   "input": "4f2e46433bd46e40",
-   "sha": "650179a91b6d1b44"
-  },
-  "trilobe": {
-   "input": "4e6296f5281a06db",
-   "sha": "c914178cd01c0cbb"
-  },
-  "theo-auffret": {
-   "input": "67abdcd29f9265be",
-   "sha": "1773b0baacfd5b81"
-  },
-  "remy-cools": {
-   "input": "992cbcf3f5c8ddc8",
-   "sha": "efd3e446e4c51a15"
-  },
-  "atelier-de-chronometrie": {
-   "input": "0ca8213a3c1b5d50",
-   "sha": "da9fcb5e7c52f94a"
-  },
-  "dornbluth-and-sohn": {
-   "input": "8ac31edd1ef3c417",
-   "sha": "e52f597bd513721f"
-  },
-  "benzinger": {
-   "input": "9ec9392f1f649c3c",
-   "sha": "b775b18b19095a1a"
-  },
-  "hentschel-hamburg": {
-   "input": "ac960c5df5c44ea1",
-   "sha": "170ffc0ea3f038d6"
-  },
-  "marco-lang": {
-   "input": "7a88a5cda8119262",
-   "sha": "5e136ef054de432a"
-  },
-  "felipe-pikullik": {
-   "input": "d5b40f432b90d3fc",
-   "sha": "1f21dd95544e6adc"
-  },
-  "roger-w-smith": {
-   "input": "31a34620a964b305",
-   "sha": "2a159f52829ec4f2"
-  },
-  "charles-frodsham": {
-   "input": "f52aa3ade8f5e491",
-   "sha": "90b1110fdd4140f6"
-  },
-  "garrick": {
-   "input": "40c4624794d2357d",
-   "sha": "30ae440ec785d022"
-  },
-  "struthers": {
-   "input": "317fda95e0c802ed",
-   "sha": "ea5c6947b57d282b"
-  },
-  "rgm": {
-   "input": "501493833d9a8259",
-   "sha": "f70a51302c59bdf3"
-  },
-  "j-n-shapiro": {
-   "input": "bbcdcf0c8aa2e29d",
-   "sha": "23aa183e9fc1a645"
-  },
-  "konstantin-chaykin": {
-   "input": "94f5f0210fed66b5",
-   "sha": "7e659b034048a0fe"
-  },
-  "itay-noy": {
-   "input": "99e6677dd0a4b5b2",
-   "sha": "d33df2b7ae18135a"
-  },
-  "nicholas-hacko": {
-   "input": "50871cca181e12ce",
-   "sha": "f6b6c7fd901a1db7"
-  },
-  "kikuchi-nakagawa": {
-   "input": "d19dfff43a91976f",
-   "sha": "7f540a9fc171bdad"
-  },
-  "masahiro-kikuno": {
-   "input": "d6c05e9e4924a2e9",
-   "sha": "7334e826e76303ab"
-  },
-  "otsuka-lotec": {
-   "input": "4b611324ac124e31",
-   "sha": "982a32ec73eef3d7"
-  },
-  "armani-exchange": {
-   "input": "58a2daf56d22ee18",
-   "sha": "0dd3b66b877066a8"
-  },
-  "boccia-titanium": {
-   "input": "65d5a2c6469a19d7",
-   "sha": "a4aa1c2b4bbe5e01"
-  },
-  "aragon": {
-   "input": "b0547b9c0f2adab5",
-   "sha": "0382925a48c3f71d"
-  },
-  "blok": {
-   "input": "642e8372161610cd",
-   "sha": "1dd6309dcd1e27bb"
-  },
-  "breil": {
-   "input": "b622e7022d4a8b9c",
-   "sha": "a6c1cef340a4f82b"
-  },
-  "b-onie": {
-   "input": "e2803e962d6720dc",
-   "sha": "7168a2409282746d"
-  },
-  "haigh-and-hastings": {
-   "input": "237acae712b663cc",
-   "sha": "5a5b0d663794fc76"
-  },
-  "lotus": {
-   "input": "af3ad523882bcfb2",
-   "sha": "d462d3e65b139ce2"
-  },
-  "pacific-watch-co": {
-   "input": "a88e9f27851cf449",
-   "sha": "17859fecd4cc9c91"
-  },
-  "vivienne-westwood": {
-   "input": "6223e472741155b2",
-   "sha": "00d3f0f92faeca96"
-  },
-  "aigi": {
-   "input": "6b818136b5772ed8",
-   "sha": "479b93c8be0a9969"
-  },
-  "asterisk": {
-   "input": "dac3523dd4ff9f51",
-   "sha": "3d50fd8e9e0154e1"
-  },
-  "clio-blue": {
-   "input": "49a8fd8e20323812",
-   "sha": "d9854014b252905b"
-  },
-  "demarco": {
-   "input": "7d4ed07d1192bbd7",
-   "sha": "366598a7c7fc31a5"
-  },
-  "gravithin": {
-   "input": "79812d189b1a1ad3",
-   "sha": "8f6666cca8851e2f"
-  },
-  "omnis": {
-   "input": "3c3c93c63b7eabe1",
-   "sha": "c41e00a488757804"
-  },
-  "richelieu": {
-   "input": "fa0a381c0ba1f097",
-   "sha": "bcd1e5c8d054e66d"
-  },
-  "royal-london": {
-   "input": "6f083d3e5b90fb96",
-   "sha": "1c6b1d8fd33cfc8e"
-  },
-  "spirit": {
-   "input": "fad05567cb67ac5e",
-   "sha": "3995799b10903b1d"
-  },
-  "swan-and-edgar": {
-   "input": "11db439df1241327",
-   "sha": "1eff83c19a33922e"
-  },
-  "thomas-earnshaw": {
-   "input": "ee01bb03a82ec1ff",
-   "sha": "18211b5d86c69de4"
-  },
-  "cadola": {
-   "input": "1136feb865305713",
-   "sha": "6101c83fba1b209a"
-  },
-  "coach": {
-   "input": "806c53a3bd921549",
-   "sha": "b88e4bcb75d16da5"
-  },
-  "dufa": {
-   "input": "3e4a551cddebad43",
-   "sha": "a81368c4d4c2c625"
-  },
-  "egard": {
-   "input": "10fab4d56ac30492",
-   "sha": "c99bfe9a7b5b0727"
-  },
-  "jacques-du-manoir": {
-   "input": "17feea1f11819c59",
-   "sha": "e1da1bdb31b6bf31"
-  },
-  "kelton": {
-   "input": "041a718734452ff7",
-   "sha": "d18b71dc3b65e3bb"
-  },
-  "quantum": {
-   "input": "04ac195c8eff9b14",
-   "sha": "dd14d9881b75517a"
-  },
-  "calypso": {
-   "input": "6f1615f6611bdc77",
-   "sha": "cc5da71de2861a53"
-  },
-  "destell": {
-   "input": "f7ff7733fd0fb258",
-   "sha": "44bec95927622181"
-  },
-  "i-am-the-watch": {
-   "input": "5b96866fe452fc27",
-   "sha": "d81f100e85893321"
-  },
-  "lucien-rochat": {
-   "input": "8a7c33da92637c2e",
-   "sha": "86b3c237c00237a2"
-  },
-  "morellato": {
-   "input": "0c6109d062b1d0b5",
-   "sha": "542b0cb6f90b191d"
-  },
-  "pierre-ricaud": {
-   "input": "16e5636c75d26a79",
-   "sha": "0beb40d21d219fe2"
-  },
-  "rms-zeitmeister": {
-   "input": "28f0efc5dbf5ef61",
-   "sha": "4769d7eaee505aa7"
-  },
-  "wilk-watchworks": {
-   "input": "71a19883003d802d",
-   "sha": "44750985f5ac275d"
-  },
-  "al-time": {
-   "input": "e9a0dcdbeb55819d",
-   "sha": "1776261f2e955e5b"
-  },
-  "audaz": {
-   "input": "d303a35db4e6d5fb",
-   "sha": "03e4fe16381de9bc"
-  },
-  "danish-design": {
-   "input": "1c2358046380f5fd",
-   "sha": "b622ecad00672666"
-  },
-  "detrash": {
-   "input": "c8b9bac2cd1552b1",
-   "sha": "af88a14045b76b87"
-  },
-  "dugena": {
-   "input": "8651a945aebce8e9",
-   "sha": "88576a107921ea38"
-  },
-  "geoshop": {
-   "input": "5978fd356b225c95",
-   "sha": "5429df41db93eb4c"
-  },
-  "i-t-a": {
-   "input": "c7b207a3cbe1b7da",
-   "sha": "5be8d392df9ea547"
-  },
-  "normalzeit": {
-   "input": "5634c8eb437e735a",
-   "sha": "f4e84caee487a680"
-  },
-  "oozoo": {
-   "input": "d407dfd357518eec",
-   "sha": "d9cc95c433719162"
-  },
-  "paul-hewitt": {
-   "input": "fcb91d4358a96072",
-   "sha": "142d48d1229ae0f4"
-  },
-  "ruhla": {
-   "input": "2399cb1274ac87e3",
-   "sha": "87b25f736d6065f0"
-  },
-  "vratislavia-conceptum": {
-   "input": "045f08d57fe7ea7f",
-   "sha": "87cb38063497fb6e"
-  },
-  "nubeo": {
-   "input": "3beeac4ef788dd08",
-   "sha": "bd0301158078ce75"
-  },
-  "pompeak": {
-   "input": "a254a8f6eaad7204",
-   "sha": "272705fbeb6ef5e1"
-  },
-  "tikkers": {
-   "input": "91addcc6ada19725",
-   "sha": "11df1af1d8bb57b5"
-  },
-  "triwa": {
-   "input": "39f1d45a3800bbd9",
-   "sha": "da89324858af8854"
-  },
-  "andoandoando": {
-   "input": "bd72f299462e8aa2",
-   "sha": "bb823358956a6c8a"
-  },
-  "canuck-timepieces": {
-   "input": "fed6d8ba33003198",
-   "sha": "48f86a969ceff401"
-  },
-  "elysee": {
-   "input": "8417b03985f010e7",
-   "sha": "bf43ee6c35f7d0b3"
-  },
-  "hgp": {
-   "input": "c74c9f38f0eb9a96",
-   "sha": "97e05e45beea355c"
-  },
-  "jdm-military": {
-   "input": "56661345f6f8dc65",
-   "sha": "9068cfb79c291f66"
-  },
-  "kienzle-1822": {
-   "input": "46c00635f95f0fe0",
-   "sha": "44efaf704aaf7d58"
-  },
-  "obaku": {
-   "input": "eba7a1947a035ec8",
-   "sha": "4160657c5458d6dc"
-  },
-  "ratio": {
-   "input": "7e7debbde3a73c97",
-   "sha": "5265c71ce721a655"
-  },
-  "rodania": {
-   "input": "b482071569873f1d",
-   "sha": "edb607c524b44879"
-  },
-  "tacs": {
-   "input": "0467dd4da77d5982",
-   "sha": "7374f018ff8fe138"
-  },
-  "true-north": {
-   "input": "597e3860525eb7da",
-   "sha": "8c4edc4e26cff6f7"
-  },
-  "adidas": {
-   "input": "e176b59eb995b1d3",
-   "sha": "45fa78148e700487"
-  },
-  "anne-klein": {
-   "input": "8c62ff7717c5457d",
-   "sha": "713df07252245954"
-  },
-  "armida": {
-   "input": "410b59bd7b83fb09",
-   "sha": "ea7b71af8f369262"
-  },
-  "bowa": {
-   "input": "63a6c4de7a802a3f",
-   "sha": "396a77e500d1867b"
-  },
-  "carl-von-zeyten": {
-   "input": "70d7f0df667aff91",
-   "sha": "3a282ac359f3511d"
-  },
-  "dkny": {
-   "input": "cd95a843d578bdb9",
-   "sha": "e06d9010e6d7b4ed"
-  },
-  "gustave-and-cie": {
-   "input": "8eae40d8624482af",
-   "sha": "3674e780012e4813"
-  },
-  "hamtun": {
-   "input": "8c3187de6d4b0d04",
-   "sha": "dc566973e0506587"
-  },
-  "maserati": {
-   "input": "e66072affbd916a7",
-   "sha": "2e698e8d32e7ecaa"
-  },
-  "trussardi": {
-   "input": "2dc937de3a589a27",
-   "sha": "2c39c62c39f28970"
-  },
-  "bower": {
-   "input": "74a41b4392a490c5",
-   "sha": "7739d9a803519e14"
-  },
-  "continental": {
-   "input": "0eebd5577d2ad32a",
-   "sha": "dca5b6956b967784"
-  },
-  "farr-and-swit": {
-   "input": "958bea9ccf9ac8d1",
-   "sha": "e6f3f7566ca4a1b4"
-  },
-  "lima-watch": {
-   "input": "2a980351c25ae8c0",
-   "sha": "cc5804ad4a86a2f1"
-  },
-  "mad-hudson-watches": {
-   "input": "0bec688d421b2d1a",
-   "sha": "364a6dc9d1a16009"
-  },
-  "off-white": {
-   "input": "21074f6d20d63dac",
-   "sha": "6fa585fb20a46d4b"
-  },
-  "rolf-cremer": {
-   "input": "faaeed109461d342",
-   "sha": "249316697c5e2e33"
-  },
-  "adpt": {
-   "input": "b7f141a43a354d49",
-   "sha": "1039a3727dba5ee2"
-  },
-  "caught": {
-   "input": "b1eccf58c2bd8c18",
-   "sha": "e13fd33d754ac4b2"
-  },
-  "fwm": {
-   "input": "7c8c5b8a9d6e40ae",
-   "sha": "5a26733fb7542f38"
-  },
-  "limit": {
-   "input": "897f34380c902619",
-   "sha": "a0eae1def970d935"
-  },
-  "mater-made": {
-   "input": "372a85cdcb0cda03",
-   "sha": "0072d6df90af8548"
-  },
-  "slow": {
-   "input": "07cab900a294e737",
-   "sha": "e87136cd76c730ac"
-  },
-  "storm": {
-   "input": "be44148d1b9b5c39",
-   "sha": "1c62c2a158336c12"
-  },
-  "torgoen": {
-   "input": "50c18c356838f7cd",
-   "sha": "bdaec1912a7896d9"
-  },
-  "adriatica": {
-   "input": "093f478e8729fefb",
-   "sha": "fe069e4e169a5861"
-  },
-  "braun": {
-   "input": "d8ab279f1ceebf90",
-   "sha": "d0206b22a962bf2f"
-  },
-  "corniche": {
-   "input": "5dfd3921e59550fc",
-   "sha": "e9e16f7e38c2b49f"
-  },
-  "good-evil": {
-   "input": "5dc5d9d6e2c02533",
-   "sha": "020b1fbdd29afb62"
-  },
-  "iota": {
-   "input": "e435677ef2d081d0",
-   "sha": "743ce3f7222675ab"
-  },
-  "maison-du-temps": {
-   "input": "a66f7cde29b34841",
-   "sha": "f469a3f8ef9897ee"
-  },
-  "olivia-burton": {
-   "input": "baf68a885cf33250",
-   "sha": "33279d9d30b0de60"
-  },
-  "prevail": {
-   "input": "5e2a83cdb35cc2c8",
-   "sha": "7ac0e7aec8fca2e6"
-  },
-  "redwood": {
-   "input": "3007e6b3fdee8248",
-   "sha": "aee5a484a8b10772"
-  },
-  "ted-baker": {
-   "input": "e825b7219d19a722",
-   "sha": "e51c4b460fa09514"
-  },
-  "tory-burch": {
-   "input": "0e519609a136f83c",
-   "sha": "8f03637ad690b989"
-  },
-  "breda": {
-   "input": "ba5e1dd3058d9896",
-   "sha": "ffac6b2b08c8d31f"
-  },
-  "eone": {
-   "input": "2f9dc2df2f88fee2",
-   "sha": "a77c3aee50ce47dd"
-  },
-  "issey-miyake": {
-   "input": "18480930c60df9a0",
-   "sha": "443f7b32903565f5"
-  },
-  "nautica": {
-   "input": "05957cba71ecb4a1",
-   "sha": "1927e4cf6f14a9d6"
-  },
-  "reiser": {
-   "input": "15df570dd090fd54",
-   "sha": "de96b458ae64d243"
-  },
-  "rosefield": {
-   "input": "c2e32bc3b8508fd8",
-   "sha": "a2b56f5191f5aa73"
-  },
-  "scout": {
-   "input": "f4e8fd2a70e746d1",
-   "sha": "d42384a9bb78f4e9"
-  },
-  "delft-watch-works": {
-   "input": "6bb8bb76a75d6c5b",
-   "sha": "b0767f4eda7eca4e"
-  },
-  "havaan-tuvali": {
-   "input": "c0ec431f2588e48f",
-   "sha": "5dd8b434c643151f"
-  },
-  "jacob-jensen": {
-   "input": "1c57aafd7f5bbfae",
-   "sha": "37ce77f4ad7290d4"
-  },
-  "le-forban-securite-mer": {
-   "input": "4c5502bfe71f6e7f",
-   "sha": "8eddf486654f7995"
-  },
-  "makina": {
-   "input": "c682da6a39c11802",
-   "sha": "2dac1006b63a34a1"
-  },
-  "mcquaide": {
-   "input": "a06695a143b855bf",
-   "sha": "549aaef3f7fe7569"
-  },
-  "monbrey": {
-   "input": "f6ad773eb6418d99",
-   "sha": "c39b4fe539586945"
-  },
-  "nepro": {
-   "input": "f2c5f30137ac2e91",
-   "sha": "e602bdeab664b053"
-  },
-  "olto-8": {
-   "input": "3fa192045b2a0139",
-   "sha": "674339ce22db9406"
-  },
-  "rosenbusch": {
-   "input": "76fdc23be0ca87eb",
-   "sha": "8a97f8ec679b9ce1"
-  },
-  "sevenfriday": {
-   "input": "9bb1004812299de0",
-   "sha": "4e263ec4beeb4290"
-  },
-  "sunrex": {
-   "input": "22dd04d98b98dd82",
-   "sha": "5292ea6a5ad00cca"
-  },
-  "xicorr": {
-   "input": "91d6b036f1fe1525",
-   "sha": "d3d402343b088816"
-  },
-  "22-studio": {
-   "input": "bfef526166dc84a1",
-   "sha": "ea609aa5e8b97807"
-  },
-  "arcange": {
-   "input": "b65aaf09160fc913",
-   "sha": "da9e76ec8edac10d"
-  },
-  "bremoir": {
-   "input": "ec493df3d56777dc",
-   "sha": "49b1b02b1f8c92ea"
-  },
-  "erebus": {
-   "input": "f8eb6f65f1696828",
-   "sha": "b65e0efba453cc6b"
-  },
-  "ferro-and-company": {
-   "input": "d16628814f5d8bb7",
-   "sha": "3eb71f9dacf06c56"
-  },
-  "le-jour": {
-   "input": "66c5ee9e2bb00c25",
-   "sha": "7da5179ba45487ff"
-  },
-  "louis-xvi": {
-   "input": "e7f20bddf7f378bb",
-   "sha": "b73112038a0a39e3"
-  },
-  "makoto": {
-   "input": "bd0442fe4dc80604",
-   "sha": "a9d20d0d654c1d9f"
-  },
-  "monceau": {
-   "input": "2dfb8878e9436c84",
-   "sha": "3a6647bfd71f8b72"
-  },
-  "qlocktwo": {
-   "input": "abee5fd5ce9c5941",
-   "sha": "ff23eb133efccc7b"
-  },
-  "trematic": {
-   "input": "617e4b5f24e899b9",
-   "sha": "d30b9c9ad96b4521"
-  },
-  "whitby-watch-co": {
-   "input": "b9306c5b65962412",
-   "sha": "bafc6df7c534f1a9"
-  },
-  "alpharo": {
-   "input": "4f472c5b7a61e0d0",
-   "sha": "95a4c7445c4f6a19"
-  },
-  "atlantic": {
-   "input": "2fa8b8d3e5ae001f",
-   "sha": "19d1ab615fbe5acd"
-  },
-  "beaucroft": {
-   "input": "8264c73272798d10",
-   "sha": "1fc0317890ea567e"
-  },
-  "monro-adventure": {
-   "input": "7faca021235bf8ef",
-   "sha": "a9d4a802d2719c02"
-  },
-  "omologato": {
-   "input": "858ff50d5b9c49b6",
-   "sha": "61feae0f7b5cb5a6"
-  },
-  "papar-watch-co": {
-   "input": "87bd74508308bdf0",
-   "sha": "fd030367b87a0b4b"
-  },
-  "rsw": {
-   "input": "308a9f90d1ff8efb",
-   "sha": "9ed9b1743ed863ec"
-  },
-  "shanghai": {
-   "input": "ce7213f6b3f88df3",
-   "sha": "6ef799d9c47a5eb3"
-  },
-  "thomas-sabo": {
-   "input": "8666749651d99510",
-   "sha": "1e3fe7847175a065"
-  },
-  "vostok-europe": {
-   "input": "1eed5d2ee90f68e4",
-   "sha": "3ba0a374f6833c5e"
-  },
-  "gresham": {
-   "input": "c2864868eb71a901",
-   "sha": "032431f383d09f60"
-  },
-  "halcyon": {
-   "input": "7c209752e33f35ef",
-   "sha": "950626cfdc29d88d"
-  },
-  "marin-instruments": {
-   "input": "0e327c5b20af7b00",
-   "sha": "663938fd49f875e7"
-  },
-  "mezei-watch-company": {
-   "input": "bf23c18f509971a3",
-   "sha": "0951b95ce38f7aa5"
-  },
-  "ontic": {
-   "input": "53a31e88d185b62f",
-   "sha": "a833e0f19286ec3b"
-  },
-  "swiss-military-by-chrono": {
-   "input": "77e633bccbcc94a7",
-   "sha": "410bb0c654e82141"
-  },
-  "trifoglio-italia": {
-   "input": "83bb338cf7db4d34",
-   "sha": "8073d274ffaee5d7"
-  },
-  "vapaus": {
-   "input": "0c0cf7136ebfa599",
-   "sha": "6eafdcf2771917c6"
-  },
-  "abinger": {
-   "input": "68e62aea3b36aca5",
-   "sha": "f0806f09c8b61c06"
-  },
-  "candino": {
-   "input": "3514b459128f2abc",
-   "sha": "b1fa64666b67db25"
-  },
-  "electra": {
-   "input": "afe1f59c784fe215",
-   "sha": "13bb875cfabd9f89"
-  },
-  "exaequo": {
-   "input": "18ec58f96b8ab383",
-   "sha": "d9dcebd80f2ece2f"
-  },
-  "heinrich": {
-   "input": "77645f2465e7db4e",
-   "sha": "a30ed50d9691132e"
-  },
-  "mhd": {
-   "input": "add47f097c2a1e7c",
-   "sha": "a19236200186657a"
-  },
-  "roberto-cavalli": {
-   "input": "a262929013180f2c",
-   "sha": "6b24503b89ec4337"
-  },
-  "sye-start-your-engine": {
-   "input": "c8521760d2402c6e",
-   "sha": "b3af67df5a8034e3"
-  },
-  "trintec": {
-   "input": "ae7c33700e014880",
-   "sha": "e1918b623076482c"
-  },
-  "velini": {
-   "input": "9986c7776164a01c",
-   "sha": "1bd905075f1d32cc"
-  },
-  "alanti": {
-   "input": "6b4c059c985c00c2",
-   "sha": "15fd639fdcdfb673"
-  },
-  "arken": {
-   "input": "70b9aa08f375e95d",
-   "sha": "068f2f3df8bbe11a"
-  },
-  "bedaa": {
-   "input": "6fb915c76b43b471",
-   "sha": "5c69ef34ef02995f"
-  },
-  "buci-paris": {
-   "input": "b85489f2a0620190",
-   "sha": "94b144fbb71b6692"
-  },
-  "canopy": {
-   "input": "fc8b67a4c694c99b",
-   "sha": "c62501d0997a57f7"
-  },
-  "daumier": {
-   "input": "f832447a503a8190",
-   "sha": "9e2ee5eb0ff8d515"
-  },
-  "eza": {
-   "input": "1ebab65d084b65a3",
-   "sha": "3da6e32a2d5880c8"
-  },
-  "gruppo-ardito-watches": {
-   "input": "3669c777f14a2d9f",
-   "sha": "a3565f882c7884d0"
-  },
-  "haldor": {
-   "input": "7ce15ef110f4cc20",
-   "sha": "e8e72730aad3cbe8"
-  },
-  "helicon": {
-   "input": "8d0efaeaadf557bc",
-   "sha": "c1404aef765b7f6c"
-  },
-  "mount-west-watch-co": {
-   "input": "af7ca481b629fe35",
-   "sha": "325826ba7bef8609"
-  },
-  "optima": {
-   "input": "5183a2fa655a0edd",
-   "sha": "f33db30af6556c31"
-  },
-  "veriwatch": {
-   "input": "98557e2bf7881b73",
-   "sha": "8948fdd20200c979"
-  },
-  "wise": {
-   "input": "c685bfed39ab7e8b",
-   "sha": "5b9d3e1a28f7050b"
-  },
-  "aviator": {
-   "input": "85d92a2305a6fbf2",
-   "sha": "57dba9ef50b930f9"
-  },
-  "col-and-mcarthur": {
-   "input": "532c74f2211caf09",
-   "sha": "b2cffd51a426cb47"
-  },
-  "dievas": {
-   "input": "2a961a1b54a46ac0",
-   "sha": "2134d06902d81051"
-  },
-  "hampden": {
-   "input": "c9295bb9c0073306",
-   "sha": "5e636a15b4fb0f65"
-  },
-  "marvin": {
-   "input": "1fca4fcd4b942117",
-   "sha": "47c8d7bd63da07cd"
-  },
-  "mudita": {
-   "input": "66118ec41a107c78",
-   "sha": "c6e8ae11ada78459"
-  },
-  "stella-watch-company": {
-   "input": "e2a450e28c115dcb",
-   "sha": "0d127fc2a8f20b63"
-  },
-  "chronofixe": {
-   "input": "bb484967be77c435",
-   "sha": "76382730a49bd2f4"
-  },
-  "ember-watch-company": {
-   "input": "2992aa95a265071d",
-   "sha": "900eaf3ad43752fa"
-  },
-  "hitori": {
-   "input": "98119ddf666f74de",
-   "sha": "c61d4af07e269f4b"
-  },
-  "orion": {
-   "input": "13a4021902ec538b",
-   "sha": "e61dc57b85d27ed8"
-  },
-  "roebuck": {
-   "input": "465bcd0b1c4049fa",
-   "sha": "46da887e8a4f7b27"
-  },
-  "sandoz": {
-   "input": "c39ab2bc24a37a22",
-   "sha": "8b352d057e955d55"
-  },
-  "stewart-dawson": {
-   "input": "22ba8d1bb05f5cd3",
-   "sha": "30cecd4553f55dee"
-  },
-  "wmt": {
-   "input": "7e6b0ac3e7f2a21b",
-   "sha": "1c0627e88a15d13b"
-  },
-  "zenea": {
-   "input": "656ed5a7aa8946ff",
-   "sha": "6d9eb958a176ab36"
-  },
-  "carlingue": {
-   "input": "67b5351ebcb09b9f",
-   "sha": "b46c3c1f28cc3fc8"
-  },
-  "emerton-scott": {
-   "input": "f49ca8381d57696d",
-   "sha": "6b576b00b1d8e7fd"
-  },
-  "htd": {
-   "input": "78215dcc5af077f5",
-   "sha": "9ea3a0e104661729"
-  },
-  "mat-watches": {
-   "input": "52123da7974fdf44",
-   "sha": "c7c977e5821f2036"
-  },
-  "murex": {
-   "input": "ce69bdeb3966a297",
-   "sha": "00b9aa57cef4f82a"
-  },
-  "oriorwaith-j-sarnowski": {
-   "input": "7e9d6cfe3b1cd4cd",
-   "sha": "cdcc1f0f56d72579"
-  },
-  "peren": {
-   "input": "bb952ad909e31e5d",
-   "sha": "fc32a97495fac6cf"
-  },
-  "slomo-watches": {
-   "input": "1c5775f1f3d66e35",
-   "sha": "bee1ac0e304fb77b"
-  },
-  "tsar-bomba": {
-   "input": "a5258a73d35dfb7a",
-   "sha": "7c9ce29b28e8cb7c"
-  },
-  "wolbrook": {
-   "input": "a3b7838c90b56baf",
-   "sha": "40788d8ce3a5c5b4"
-  },
-  "golby": {
-   "input": "c90579234e2d4afb",
-   "sha": "5b071eb89460046f"
-  },
-  "h2o": {
-   "input": "9b4121157f655ecb",
-   "sha": "4d4aa8673f2ef961"
-  },
-  "jowissa": {
-   "input": "f92db4a92b68f3a9",
-   "sha": "12f1b6e085e5d500"
-  },
-  "satori": {
-   "input": "921968de7bcff396",
-   "sha": "f29749b1ecce3d15"
-  },
-  "technomarine": {
-   "input": "a4fab3482349e1fb",
-   "sha": "6e2406b876a6cdb9"
-  },
-  "utinam": {
-   "input": "8a365f1eacf6ff32",
-   "sha": "a4460a65283ce2be"
-  },
-  "alkin": {
-   "input": "a446f2690668be7e",
-   "sha": "3f698adfa5214b68"
-  },
-  "bahrami-watches": {
-   "input": "2ea7a17192b53ee9",
-   "sha": "eca45a4df6ab929b"
-  },
-  "black-corner": {
-   "input": "d25f6f086230c5e1",
-   "sha": "4a17c9f717263ef1"
-  },
-  "bvor": {
-   "input": "484ca2267e969bae",
-   "sha": "d3d234343d9d8c6f"
-  },
-  "celeste-watch-company": {
-   "input": "60d50b3db143f8c8",
-   "sha": "72f7fcc75756ff08"
-  },
-  "g-gerlach": {
-   "input": "44650ecc371a6133",
-   "sha": "2a8737a4a1b7fea3"
-  },
-  "humbert-droz": {
-   "input": "02eec597944fccc5",
-   "sha": "2a29cb6544310a3b"
-  },
-  "junkers": {
-   "input": "775a209ee802e1ad",
-   "sha": "d02f6b6588599820"
-  },
-  "philip-watch": {
-   "input": "2266bd44535928e8",
-   "sha": "f23ba69ad699c8ef"
-  },
-  "viis": {
-   "input": "f719d33d2fc600c9",
-   "sha": "6336be4e251fc1b0"
-  },
-  "west-end-watch-co": {
-   "input": "ec90f00923052c45",
-   "sha": "e0605686823c6b5f"
-  },
-  "worden": {
-   "input": "4b7c8f11cc114af3",
-   "sha": "6087918c2dd74e6a"
-  },
-  "balmain": {
-   "input": "4ddd0918e20f95d5",
-   "sha": "0eaed87d7f6420ab"
-  },
-  "crepas": {
-   "input": "99f592ede3f36f84",
-   "sha": "39022646f6d3b8f0"
-  },
-  "delbana": {
-   "input": "71de07fb2c8b5ad3",
-   "sha": "00fa5214e9985f48"
-  },
-  "earthen-co": {
-   "input": "6410d05bff879aad",
-   "sha": "6577cff934d755ab"
-  },
-  "hagora-watches": {
-   "input": "a162ac18a0b9ad05",
-   "sha": "1bad5e199b6f6ca3"
-  },
-  "olivier-meylan": {
-   "input": "8ae5feb1d759016d",
-   "sha": "a8ff7568f994d533"
-  },
-  "alexander-shorokhoff": {
-   "input": "7b25066b128b1a4a",
-   "sha": "8bb3f4a580c4687f"
-  },
-  "allemano-time": {
-   "input": "af7c3111f9c53ccf",
-   "sha": "8a271ab797713ac1"
-  },
-  "cuervo-y-sobrinos": {
-   "input": "291c4c638e91aeff",
-   "sha": "bfecbdbd68719d7a"
-  },
-  "ercigoj": {
-   "input": "837688f838406dc6",
-   "sha": "70c0f92fa17d8607"
-  },
-  "ferragamo": {
-   "input": "d85b1b156a9cc4a7",
-   "sha": "5e2fa154c1d25bdb"
-  },
-  "gallet": {
-   "input": "39fe5cceffa8c6aa",
-   "sha": "e52678c61347e35e"
-  },
-  "sortie": {
-   "input": "5e773a58d991e04b",
-   "sha": "700dcd46ba439cc1"
-  },
-  "treiber": {
-   "input": "b681d7ae357d997b",
-   "sha": "b0e172e11fcceaef"
-  },
-  "edward-christopher": {
-   "input": "1924626c402030bd",
-   "sha": "d9990f63ea01a342"
-  },
-  "haven": {
-   "input": "fbeedb66b7f0b1b9",
-   "sha": "b0b3d6bad38f48cc"
-  },
-  "jacques-bianchi": {
-   "input": "6e3a66d770dd9cd6",
-   "sha": "e8338489120df0ef"
-  },
-  "blutezeit-wien": {
-   "input": "c464e92a0b6fda06",
-   "sha": "5e764126fca8b4f6"
-  },
-  "eska": {
-   "input": "33783f9968c48b02",
-   "sha": "c93493a5884cb54f"
-  },
-  "memorigin": {
-   "input": "895434025ae82d46",
-   "sha": "6a3cf8f92c156087"
-  },
-  "ritmo-mundo": {
-   "input": "b9a463d4c0b99cca",
-   "sha": "381367ad65f146a4"
-  },
-  "white-star": {
-   "input": "4460e920c90e6bdf",
-   "sha": "9431e6dc77f9e53d"
-  },
-  "atowak": {
-   "input": "b0795907b219e462",
-   "sha": "b2dc96a379dafa2f"
-  },
-  "charriol": {
-   "input": "5d3e999bf7ed01f7",
-   "sha": "cd48f6574746420a"
-  },
-  "coblor": {
-   "input": "456b3a3f369f5018",
-   "sha": "a5788d621ef7d355"
-  },
-  "nomadic": {
-   "input": "0f308bd40c14f3b7",
-   "sha": "80c698416d1b1c8a"
-  },
-  "voxel": {
-   "input": "f6127d5e0497d854",
-   "sha": "40bcaeef35d6b829"
-  },
-  "code41": {
-   "input": "30aa7e097ea2b547",
-   "sha": "a3f7a39d709f2af7"
-  },
-  "leger-a-fah": {
-   "input": "36e07fc2b026003b",
-   "sha": "b545dbd864e77831"
-  },
-  "lucky-harvey": {
-   "input": "69123ea5c073dd71",
-   "sha": "7c354e2d4b13efb2"
-  },
-  "moriarty-watches": {
-   "input": "da53e72b25f1dfe4",
-   "sha": "3945aa19e5508de9"
-  },
-  "pinchbeck": {
-   "input": "75bcccdb5409633b",
-   "sha": "58e45dfbbd399afb"
-  },
-  "raidillon": {
-   "input": "7d0060bd6fa07c74",
-   "sha": "8aa61405b6238f32"
-  },
-  "bomberg": {
-   "input": "bf4df859aeb550f3",
-   "sha": "daf81bde0c613949"
-  },
-  "chaumet": {
-   "input": "786eef5ff61c0663",
-   "sha": "ba8f6ac0dee937ca"
-  },
-  "geovani": {
-   "input": "72ef71154c4a138d",
-   "sha": "5ed0e69273942844"
-  },
-  "ianos": {
-   "input": "0c38fdb156ddc71b",
-   "sha": "808fd1f2e93495db"
-  },
-  "oraorea": {
-   "input": "aaa4257b813c6afa",
-   "sha": "113474f01ad51e18"
-  },
-  "sidereus": {
-   "input": "e47b9eb4701151a1",
-   "sha": "f0de8f71ed69d56c"
-  },
-  "timeless": {
-   "input": "38dc4aa729cc118f",
-   "sha": "dd4e698f96f4ae16"
-  },
-  "dwiss": {
-   "input": "637c7f842c003530",
-   "sha": "b812b88930ac47ae"
-  },
-  "gevril": {
-   "input": "2f3b5362140bb595",
-   "sha": "a2fa2b01dc421842"
-  },
-  "peacock": {
-   "input": "469a770e732690c0",
-   "sha": "ec9560ca3c1be1ff"
-  },
-  "timor": {
-   "input": "4b4125506bb49ab7",
-   "sha": "e34b6dcf2731cee2"
-  },
-  "versace": {
-   "input": "766b58717edd36b9",
-   "sha": "852378ac2ca63c20"
-  },
-  "waltham": {
-   "input": "b273bd6c9365a096",
-   "sha": "d1c9317b12891459"
-  },
-  "ba111od": {
-   "input": "193bda525557eadd",
-   "sha": "a02c40026edc3c87"
-  },
-  "e-stohlman-watch-co": {
-   "input": "4033d7eb30aaa4ec",
-   "sha": "357f8d5bb6e07cc0"
-  },
-  "version-watches": {
-   "input": "f60adf62747520ec",
-   "sha": "2202d8a4607b9a76"
-  },
-  "arsene-lippens": {
-   "input": "542ae755ae01f427",
-   "sha": "fa327d3d31261cfb"
-  },
-  "cornavin": {
-   "input": "0f6d91e5b1da8566",
-   "sha": "1c05cc985c6faffe"
-  },
-  "favre-bulle": {
-   "input": "dfe43467c95a32fb",
-   "sha": "31d2717770d034df"
-  },
-  "inercy": {
-   "input": "8bb8b10ff0e5b24a",
-   "sha": "e4a2b075511cdf0f"
-  },
-  "millechron": {
-   "input": "14d4cf8a5b035f39",
-   "sha": "9b87c5d49bfe0c44"
+  "minim": {
+   "input": "f03b1fabe9d4c2be",
+   "sha": "9a43ccf9ad7130fd"
+  },
+  "mk-ii": {
+   "input": "bc9ea5db918b1032",
+   "sha": "d5b5b602b827445a"
   },
   "moels-and-co": {
    "input": "1e3319ca8a194ed1",
    "sha": "6ec7158a654976ca"
   },
-  "rec": {
-   "input": "3308d8ff8e59e02c",
-   "sha": "1cdebbac66ea9d62"
+  "momentum": {
+   "input": "86a4fb9d48b08eb5",
+   "sha": "7a51e0cc7ce41cbe"
   },
-  "done": {
-   "input": "b6b6362fb354de86",
-   "sha": "78e98f84c4117bf3"
+  "monbrey": {
+   "input": "f6ad773eb6418d99",
+   "sha": "c39b4fe539586945"
   },
-  "h992": {
-   "input": "d61a762a1602ae70",
-   "sha": "52e4ce6dcb931568"
+  "monceau": {
+   "input": "2dfb8878e9436c84",
+   "sha": "3a6647bfd71f8b72"
+  },
+  "mondaine": {
+   "input": "dddd18f6f008e69e",
+   "sha": "883570250d26aa6b"
+  },
+  "monro-adventure": {
+   "input": "7faca021235bf8ef",
+   "sha": "a9d4a802d2719c02"
+  },
+  "monta": {
+   "input": "0ca00a63269eafc2",
+   "sha": "5e2cdbbed2b16e2a"
+  },
+  "montblanc": {
+   "input": "167ae0a98ad16cda",
+   "sha": "416b61e1fff03bde"
+  },
+  "morellato": {
+   "input": "0c6109d062b1d0b5",
+   "sha": "542b0cb6f90b191d"
+  },
+  "moriarty-watches": {
+   "input": "da53e72b25f1dfe4",
+   "sha": "3945aa19e5508de9"
+  },
+  "moritz-grossmann": {
+   "input": "6262c1aa2b770d49",
+   "sha": "39625277e2183476"
+  },
+  "mount-west-watch-co": {
+   "input": "af7ca481b629fe35",
+   "sha": "325826ba7bef8609"
+  },
+  "movado": {
+   "input": "d21b06ecfa6630b8",
+   "sha": "182360426590beba"
+  },
+  "mr-jones-watches": {
+   "input": "df9a10b4943d4ed7",
+   "sha": "4de1e32b6a515d20"
+  },
+  "mudita": {
+   "input": "66118ec41a107c78",
+   "sha": "c6e8ae11ada78459"
+  },
+  "muhle-glashutte": {
+   "input": "c01201528e3bca50",
+   "sha": "cc938934e9169f1a"
+  },
+  "murex": {
+   "input": "ce69bdeb3966a297",
+   "sha": "00b9aa57cef4f82a"
+  },
+  "mvmt": {
+   "input": "18108bab92445373",
+   "sha": "dcd3e198ccdca9b7"
   },
   "nalla-neram": {
    "input": "258e9ac382aaac98",
    "sha": "d4ae16f157fa844b"
   },
-  "schaefer-and-companions": {
-   "input": "9c4ccdf5478bda0d",
-   "sha": "c6e8d1a4af94b791"
+  "naoya-hida": {
+   "input": "a4fb6e033cc380a4",
+   "sha": "e7a88bed4078213f"
   },
-  "blackout": {
-   "input": "3b36f3d2a9dfd692",
-   "sha": "10edc208436822b9"
+  "nautica": {
+   "input": "05957cba71ecb4a1",
+   "sha": "1927e4cf6f14a9d6"
   },
-  "cimier": {
-   "input": "75a0fa77ae83bc79",
-   "sha": "a4fe0a77d61fd9ef"
+  "nectere": {
+   "input": "b687d5f12874da33",
+   "sha": "8ae39363540908c6"
   },
-  "gaga-milano": {
-   "input": "3573bb437d96ee92",
-   "sha": "4dc7a7df77eba392"
+  "nepro": {
+   "input": "f2c5f30137ac2e91",
+   "sha": "e602bdeab664b053"
   },
-  "justin-richardson": {
-   "input": "0cad6ffd8be20d53",
-   "sha": "5fcf9c669647ba43"
+  "nezumi": {
+   "input": "5b2dc5f57a8812ec",
+   "sha": "9c7c963f62dfdc52"
   },
-  "max-twelve": {
-   "input": "b852522b11c465a8",
-   "sha": "78a66374cce46354"
+  "nicholas-hacko": {
+   "input": "50871cca181e12ce",
+   "sha": "f6b6c7fd901a1db7"
   },
-  "minim": {
-   "input": "f03b1fabe9d4c2be",
-   "sha": "9a43ccf9ad7130fd"
+  "nite": {
+   "input": "f2853d9ee870994e",
+   "sha": "9bfc5f79b6a153d9"
   },
-  "piccola-and-jofrette": {
-   "input": "2a7942aaeed83614",
-   "sha": "035a5b8bf23eb6b3"
+  "nivada-grenchen": {
+   "input": "b270af466c4c5e89",
+   "sha": "4b8ba506bd498913"
   },
-  "temporal-works": {
-   "input": "39918a7fc33a2030",
-   "sha": "76a73548a2896a95"
+  "nivrel": {
+   "input": "297f892be9de4542",
+   "sha": "da986120f0a88233"
   },
-  "wren": {
-   "input": "c068dc257c861ef9",
-   "sha": "7e458549d2f6883d"
+  "nixon": {
+   "input": "cfd46176cf60a4bc",
+   "sha": "b3b9cea53ad2da03"
   },
-  "triton": {
-   "input": "5c11aef9f7d64766",
-   "sha": "1f02f44b7199708d"
+  "nodus": {
+   "input": "41dd031329f6d8b9",
+   "sha": "654f4ad5073fee3c"
   },
-  "grandeur": {
-   "input": "be0f1b4216bd89e6",
-   "sha": "3e8c89333e8b557d"
+  "nomadic": {
+   "input": "0f308bd40c14f3b7",
+   "sha": "80c698416d1b1c8a"
   },
-  "gambrell-renard": {
-   "input": "bc1877942a370502",
-   "sha": "0f48d1fad658fc10"
+  "nomos": {
+   "input": "be4249a2bea80035",
+   "sha": "35d9977bdd1c2468"
   },
-  "5280-watch-company": {
-   "input": "379fd0e344e3bbd4",
-   "sha": "9747ddc6199b0962"
+  "nordgreen": {
+   "input": "7da5a1dcc7082926",
+   "sha": "66965ee640c8133b"
   },
-  "halchimy": {
-   "input": "97109b5b7baacefa",
-   "sha": "39820ced564eb372"
+  "normalzeit": {
+   "input": "5634c8eb437e735a",
+   "sha": "f4e84caee487a680"
   },
-  "brooklands-watch-company": {
-   "input": "2d1a83152554bf77",
-   "sha": "5de60c580b7f4327"
+  "norqain": {
+   "input": "5f9cddefef573d7e",
+   "sha": "14060f66caa69c98"
+  },
+  "nth": {
+   "input": "e49db82b9aaae7e3",
+   "sha": "7576b3bef14b4184"
+  },
+  "nubeo": {
+   "input": "3beeac4ef788dd08",
+   "sha": "bd0301158078ce75"
+  },
+  "oak-and-oscar": {
+   "input": "9a6bb63cdc601fc4",
+   "sha": "7c693f5ae736ce4c"
+  },
+  "obaku": {
+   "input": "eba7a1947a035ec8",
+   "sha": "4160657c5458d6dc"
+  },
+  "ocean-crawler": {
+   "input": "0086aee1621635c7",
+   "sha": "a0e8e2292f1c8f46"
+  },
+  "ocean-to-orbit": {
+   "input": "3fdb69a0e06f621e",
+   "sha": "3a65912ada235b5f"
+  },
+  "ochs-und-junior": {
+   "input": "824b13b72bb4e649",
+   "sha": "dfe01945e8bf1c9f"
+  },
+  "off-white": {
+   "input": "21074f6d20d63dac",
+   "sha": "6fa585fb20a46d4b"
+  },
+  "ole-mathiesen": {
+   "input": "7b4fbbc1a85e1fbf",
+   "sha": "ddf1a4602834a8e4"
+  },
+  "olivia-burton": {
+   "input": "baf68a885cf33250",
+   "sha": "33279d9d30b0de60"
+  },
+  "olivier-meylan": {
+   "input": "8ae5feb1d759016d",
+   "sha": "a8ff7568f994d533"
+  },
+  "ollech-and-wajs": {
+   "input": "8d6fbf3c49c7c8e2",
+   "sha": "eab1cf62329836cf"
+  },
+  "olto-8": {
+   "input": "3fa192045b2a0139",
+   "sha": "674339ce22db9406"
+  },
+  "omega": {
+   "input": "fb3febcb8df48ad8",
+   "sha": "145a78955bc69df2"
+  },
+  "omnis": {
+   "input": "3c3c93c63b7eabe1",
+   "sha": "c41e00a488757804"
+  },
+  "omologato": {
+   "input": "858ff50d5b9c49b6",
+   "sha": "61feae0f7b5cb5a6"
+  },
+  "ontic": {
+   "input": "53a31e88d185b62f",
+   "sha": "a833e0f19286ec3b"
+  },
+  "oozoo": {
+   "input": "d407dfd357518eec",
+   "sha": "d9cc95c433719162"
+  },
+  "ophion": {
+   "input": "067e5add33def039",
+   "sha": "a8834a9d891936a3"
+  },
+  "optima": {
+   "input": "5183a2fa655a0edd",
+   "sha": "f33db30af6556c31"
+  },
+  "oraorea": {
+   "input": "aaa4257b813c6afa",
+   "sha": "113474f01ad51e18"
+  },
+  "orient": {
+   "input": "2bb7dcc891dbbf96",
+   "sha": "93d0dc5504ab6a91"
+  },
+  "orient-star": {
+   "input": "2b45991b9a136e24",
+   "sha": "b3351803e46521c9"
+  },
+  "orion": {
+   "input": "13a4021902ec538b",
+   "sha": "e61dc57b85d27ed8"
+  },
+  "oriorwaith-j-sarnowski": {
+   "input": "7e9d6cfe3b1cd4cd",
+   "sha": "cdcc1f0f56d72579"
+  },
+  "oris": {
+   "input": "05d95220822ecc66",
+   "sha": "b2b66102f0562e62"
+  },
+  "otsuka-lotec": {
+   "input": "4b611324ac124e31",
+   "sha": "982a32ec73eef3d7"
+  },
+  "out-of-order": {
+   "input": "0e5cbcaa7ad641dd",
+   "sha": "e97f0e0cf2904273"
+  },
+  "pacific-watch-co": {
+   "input": "a88e9f27851cf449",
+   "sha": "17859fecd4cc9c91"
+  },
+  "pagani-design": {
+   "input": "b3c1847d423533f4",
+   "sha": "415cdbc9e3cc9046"
+  },
+  "panerai": {
+   "input": "a15ef15a5008924f",
+   "sha": "a45a118380cf9d6d"
+  },
+  "papar-watch-co": {
+   "input": "87bd74508308bdf0",
+   "sha": "fd030367b87a0b4b"
   },
   "parivas": {
    "input": "a391c7c45f9b48fb",
    "sha": "0f8a1d6d0318e110"
   },
-  "buccellati": {
-   "input": "14082513c647e35d",
-   "sha": "aa6d2332c8169951"
+  "parmigiani-fleurier": {
+   "input": "0eca66bfef437826",
+   "sha": "69bd405d3231c23b"
   },
-  "tiffany-and-co": {
-   "input": "02e7e832758d4673",
-   "sha": "65dfc8844eb81b79"
+  "patek-philippe": {
+   "input": "8b9e9a56b0eac2ac",
+   "sha": "7359d6ebc79b689f"
   },
-  "leica": {
-   "input": "5fe173e5d4463e78",
-   "sha": "84baaec7fda40a0e"
+  "paul-hewitt": {
+   "input": "fcb91d4358a96072",
+   "sha": "142d48d1229ae0f4"
   },
-  "robot": {
-   "input": "0a38bcddf529baee",
-   "sha": "cc208bd9d5a1f47d"
+  "paulin": {
+   "input": "faf0b2c3aae8f1a7",
+   "sha": "4043b9a789d1d884"
   },
-  "staudt": {
-   "input": "7b4142f435b116b6",
-   "sha": "c96d3986eefa0c12"
+  "peacock": {
+   "input": "469a770e732690c0",
+   "sha": "ec9560ca3c1be1ff"
   },
-  "zannetti": {
-   "input": "4e267c59138098a3",
-   "sha": "53388e65120fb59a"
+  "pequignet": {
+   "input": "fba6a56e7662d334",
+   "sha": "970b928140d961cd"
   },
-  "boucheron": {
-   "input": "0cc9988c4727dfbb",
-   "sha": "e98d9fd17a06bc04"
+  "peren": {
+   "input": "bb952ad909e31e5d",
+   "sha": "fc32a97495fac6cf"
   },
-  "backes-and-strauss": {
-   "input": "adb6bd3adc2c2e45",
-   "sha": "e724b1d5b4b571ba"
+  "perrelet": {
+   "input": "96d6063002931983",
+   "sha": "97224b1131ebd975"
   },
-  "magellan": {
-   "input": "12a7f702f74cab2f",
-   "sha": "cf838090fb0b3494"
+  "petermann-bedat": {
+   "input": "3915c73cb5ccf489",
+   "sha": "4baae3a81282be76"
   },
-  "vieren": {
-   "input": "2a1919ab211351fd",
-   "sha": "4838dae20c5386a5"
+  "philip-watch": {
+   "input": "2266bd44535928e8",
+   "sha": "f23ba69ad699c8ef"
   },
-  "century": {
-   "input": "7e4c25b8031a49d8",
-   "sha": "a40826d150ac0b4c"
+  "philippe-dufour": {
+   "input": "f873ed1816068171",
+   "sha": "9013fad836fbffbd"
   },
-  "marli-new-york": {
-   "input": "7f683cc7ec5d57a6",
-   "sha": "630d9d683b380915"
+  "piaget": {
+   "input": "7bb5668ad5e00b2c",
+   "sha": "6ca1d92ccfa10d06"
   },
-  "dolce-and-gabbana": {
-   "input": "7095b1a1648cee4c",
-   "sha": "336f3c5ef0e0f46e"
-  },
-  "artya": {
-   "input": "4b8425dee6ededa3",
-   "sha": "57496db511731795"
-  },
-  "edouard-koehn": {
-   "input": "a501c3f22bbd925a",
-   "sha": "23333bf00378439e"
-  },
-  "qian-guobiao": {
-   "input": "bc97e467924e21cb",
-   "sha": "dc626847d776262a"
-  },
-  "renaud-tixier": {
-   "input": "e3026377d851fd7f",
-   "sha": "ce185c7a99805a44"
-  },
-  "mec": {
-   "input": "1d02f0cbe2b0b0f8",
-   "sha": "7a07c2715bb24876"
+  "piccola-and-jofrette": {
+   "input": "2a7942aaeed83614",
+   "sha": "035a5b8bf23eb6b3"
   },
   "pierre-deroche": {
    "input": "553b027ceab66dcf",
    "sha": "db6d934586eccd89"
   },
-  "breva-geneve": {
-   "input": "853faafb8d842eac",
-   "sha": "9ac08732c9eb475e"
+  "pierre-lannier": {
+   "input": "dd3d3a6790f94b8b",
+   "sha": "89bcf973aba0a259"
   },
-  "charles-girardier": {
-   "input": "14ff46ebefa066bc",
-   "sha": "7510ffd36f3d4241"
+  "pierre-ricaud": {
+   "input": "16e5636c75d26a79",
+   "sha": "0beb40d21d219fe2"
   },
-  "cvstos": {
-   "input": "2436978e4cfcf70d",
-   "sha": "f4a6cff5831387c5"
+  "pinchbeck": {
+   "input": "75bcccdb5409633b",
+   "sha": "58e45dfbbd399afb"
   },
-  "havid-nagan": {
-   "input": "fd617c2c11ba658e",
-   "sha": "80a8f2767bd96e47"
+  "pinion": {
+   "input": "dc4181e31f7514d7",
+   "sha": "831e044cd9985ba3"
   },
-  "le-rhone": {
-   "input": "3b2639b44510f0f6",
-   "sha": "8c70053a9f9cbcf2"
+  "pitzmann": {
+   "input": "6eae73c528a35212",
+   "sha": "a74ee72c7a78a3f7"
   },
-  "vanguart": {
-   "input": "f47b2a19fac0d175",
-   "sha": "a4298f3dd69fc911"
+  "pompeak": {
+   "input": "a254a8f6eaad7204",
+   "sha": "272705fbeb6ef5e1"
   },
-  "akhor": {
-   "input": "f54ae98a90677cf5",
-   "sha": "76e81af7f8adc363"
-  },
-  "beauregard": {
-   "input": "507e600d99a72db6",
-   "sha": "98a44a5c93322624"
-  },
-  "cedric-johner": {
-   "input": "e5b83942022b15dc",
-   "sha": "19ef52c894135396"
-  },
-  "genus": {
-   "input": "8621c54d12a027c3",
-   "sha": "91173788b20133c5"
-  },
-  "kerbedanz": {
-   "input": "47981663a2295ec8",
-   "sha": "cb5648b386b22b40"
-  },
-  "quinting": {
-   "input": "ec55c35ed9ca3b75",
-   "sha": "20946b29c9eb8033"
-  },
-  "rudis-sylva": {
-   "input": "56d5e9a6d2afc148",
-   "sha": "02b86133aea51d21"
-  },
-  "youhr": {
-   "input": "5d15bf6b5f2e6512",
-   "sha": "e0980d76b2d27cfb"
-  },
-  "alto": {
-   "input": "1ed8398f1360ec00",
-   "sha": "946355bd877ebfcc"
-  },
-  "halda": {
-   "input": "3e17368fc51ef992",
-   "sha": "a135be74a268918b"
-  },
-  "franc-vila": {
-   "input": "e3f3c8f02b349f8e",
-   "sha": "ef352ee5fd4de5b0"
-  },
-  "lobner": {
-   "input": "aae53b87bcd57f3b",
-   "sha": "b3fe06598d56e91d"
-  },
-  "maison-horlogere-palmer": {
-   "input": "b512b40428d91452",
-   "sha": "0d6d0871625235e3"
-  },
-  "vyntage": {
-   "input": "dc9d38f2dda7ffbc",
-   "sha": "109ad9dbad3f6e6a"
-  },
-  "gerald-charles": {
-   "input": "0522d84d0b46506e",
-   "sha": "8a9f3d0f5b3f37b5"
-  },
-  "guebly": {
-   "input": "7e3e1c962ee58416",
-   "sha": "7eab087744b30594"
-  },
-  "id-geneve": {
-   "input": "b1b3102f5f8db94c",
-   "sha": "7d148b034fd2706e"
-  },
-  "azimuth": {
-   "input": "fa9eff22c57ac252",
-   "sha": "a487517e82396f99"
-  },
-  "taos": {
-   "input": "aaa200d442b27758",
-   "sha": "4ffb4a9a32e05eba"
-  },
-  "de-carvalho": {
-   "input": "f2dcaa90ca12df18",
-   "sha": "e2e73dbfbd2d8c5d"
-  },
-  "kross-studio": {
-   "input": "d837c820bd145d63",
-   "sha": "ed2ad28996797a6e"
+  "porsche-design": {
+   "input": "5500463edeb66a86",
+   "sha": "bde94e2aa58f7d1b"
   },
   "pragma": {
    "input": "745d674248c31975",
    "sha": "b9ff9dc6deef013d"
   },
-  "stollenwurm": {
-   "input": "bea86dc05b6da3ec",
-   "sha": "d4129528c0ac6200"
+  "prevail": {
+   "input": "5e2a83cdb35cc2c8",
+   "sha": "7ac0e7aec8fca2e6"
   },
-  "bimbu": {
-   "input": "7a10a0e7896a76d9",
-   "sha": "450b87e26a89b4f6"
+  "prim": {
+   "input": "f9408e63eb9ce004",
+   "sha": "694c1c6f3a06c290"
   },
-  "artime": {
-   "input": "b1c78fd32f54902d",
-   "sha": "30c20927bacc33b5"
+  "pulsar": {
+   "input": "d956b6ea8da47731",
+   "sha": "78ca849aa6ea9c90"
   },
-  "cime-geneve": {
-   "input": "de932758c48fc986",
-   "sha": "99fd9a40d47e2864"
+  "q-and-q": {
+   "input": "8331f107c1417275",
+   "sha": "2f0f1942f9723524"
   },
-  "mauron-musy": {
-   "input": "f703bfafaca34aa1",
-   "sha": "29f73f967b0a80c0"
+  "qian-guobiao": {
+   "input": "bc97e467924e21cb",
+   "sha": "dc626847d776262a"
   },
-  "byrne": {
-   "input": "5a98fdc7369e4b66",
-   "sha": "0a8755e044824a36"
+  "qlocktwo": {
+   "input": "abee5fd5ce9c5941",
+   "sha": "ff23eb133efccc7b"
   },
-  "haute-rive": {
-   "input": "9f48c496004a42b4",
-   "sha": "419348dfe8988388"
+  "quantum": {
+   "input": "04ac195c8eff9b14",
+   "sha": "dd14d9881b75517a"
   },
-  "lorige": {
-   "input": "6e7ff18e19c2eb69",
-   "sha": "579b3532b158e776"
+  "quinting": {
+   "input": "ec55c35ed9ca3b75",
+   "sha": "20946b29c9eb8033"
   },
-  "av86": {
-   "input": "8f3c6b7d4a99164f",
-   "sha": "0c68f2fa12869458"
+  "rado": {
+   "input": "2340b2aa6c2ecc28",
+   "sha": "73271aea2a94de27"
+  },
+  "raidillon": {
+   "input": "7d0060bd6fa07c74",
+   "sha": "8aa61405b6238f32"
+  },
+  "raketa": {
+   "input": "e2f91ab9f46157cb",
+   "sha": "0de24a8f19341ac2"
+  },
+  "ralf-tech": {
+   "input": "cc11ba2e16991c68",
+   "sha": "fe9e0494d8f522f9"
+  },
+  "ralph-lauren": {
+   "input": "d2befa4daf2c8bc0",
+   "sha": "b9f74cc221c4bf6e"
+  },
+  "ratio": {
+   "input": "7e7debbde3a73c97",
+   "sha": "5265c71ce721a655"
+  },
+  "raul-pages": {
+   "input": "9d8b1c3b2b2dadd8",
+   "sha": "574232d68909baf3"
+  },
+  "raven": {
+   "input": "ef30d3ea091d1755",
+   "sha": "bf66641aa01b8da0"
+  },
+  "raymond-weil": {
+   "input": "b49d45a11df4ea4e",
+   "sha": "67fbdf80968aed81"
+  },
+  "rec": {
+   "input": "3308d8ff8e59e02c",
+   "sha": "1cdebbac66ea9d62"
+  },
+  "redwood": {
+   "input": "3007e6b3fdee8248",
+   "sha": "aee5a484a8b10772"
+  },
+  "reiser": {
+   "input": "15df570dd090fd54",
+   "sha": "de96b458ae64d243"
+  },
+  "remy-cools": {
+   "input": "992cbcf3f5c8ddc8",
+   "sha": "efd3e446e4c51a15"
+  },
+  "renaud-tixier": {
+   "input": "e3026377d851fd7f",
+   "sha": "ce185c7a99805a44"
+  },
+  "resco-instruments": {
+   "input": "3a914b940787ed94",
+   "sha": "179492e89131bcd1"
+  },
+  "reservoir": {
+   "input": "1571ec6eba0b791e",
+   "sha": "4e8c6d78226b07c4"
+  },
+  "ressence": {
+   "input": "8be11e34dbd1a309",
+   "sha": "2ddabad35e695b2a"
   },
   "rexhep-rexhepi": {
    "input": "4984159c21b6b497",
    "sha": "b0b9d98821a3239e"
+  },
+  "rgm": {
+   "input": "501493833d9a8259",
+   "sha": "f70a51302c59bdf3"
+  },
+  "richard-mille": {
+   "input": "769d60e2553f95b2",
+   "sha": "d01576e76bab667e"
+  },
+  "richelieu": {
+   "input": "fa0a381c0ba1f097",
+   "sha": "bcd1e5c8d054e66d"
+  },
+  "ritmo-mundo": {
+   "input": "b9a463d4c0b99cca",
+   "sha": "381367ad65f146a4"
+  },
+  "rms-zeitmeister": {
+   "input": "28f0efc5dbf5ef61",
+   "sha": "4769d7eaee505aa7"
+  },
+  "roamer": {
+   "input": "27645e323f4f45d5",
+   "sha": "e4346745d3086ed5"
+  },
+  "roberto-cavalli": {
+   "input": "a262929013180f2c",
+   "sha": "6b24503b89ec4337"
+  },
+  "robot": {
+   "input": "0a38bcddf529baee",
+   "sha": "cc208bd9d5a1f47d"
+  },
+  "rodania": {
+   "input": "b482071569873f1d",
+   "sha": "edb607c524b44879"
+  },
+  "roebuck": {
+   "input": "465bcd0b1c4049fa",
+   "sha": "46da887e8a4f7b27"
+  },
+  "roger-dubuis": {
+   "input": "07e23deb0d80d2f2",
+   "sha": "61ee3cdfda9c6f5c"
+  },
+  "roger-w-smith": {
+   "input": "31a34620a964b305",
+   "sha": "2a159f52829ec4f2"
+  },
+  "rolf-cremer": {
+   "input": "faaeed109461d342",
+   "sha": "249316697c5e2e33"
+  },
+  "romain-gauthier": {
+   "input": "5233159fd68c549a",
+   "sha": "709840cb5cfc3d8d"
+  },
+  "rosefield": {
+   "input": "c2e32bc3b8508fd8",
+   "sha": "a2b56f5191f5aa73"
+  },
+  "rosenbusch": {
+   "input": "76fdc23be0ca87eb",
+   "sha": "8a97f8ec679b9ce1"
+  },
+  "rotary": {
+   "input": "c37c1b4decfa05b8",
+   "sha": "41350f14ec4e3162"
+  },
+  "royal-london": {
+   "input": "6f083d3e5b90fb96",
+   "sha": "1c6b1d8fd33cfc8e"
+  },
+  "rsw": {
+   "input": "308a9f90d1ff8efb",
+   "sha": "9ed9b1743ed863ec"
+  },
+  "rudis-sylva": {
+   "input": "56d5e9a6d2afc148",
+   "sha": "02b86133aea51d21"
+  },
+  "ruhla": {
+   "input": "2399cb1274ac87e3",
+   "sha": "87b25f736d6065f0"
+  },
+  "s-u-f-helsinki": {
+   "input": "90319cd0b427822e",
+   "sha": "a6cd7d3aeea10045"
+  },
+  "san-martin-addiesdive-phoibos": {
+   "input": "b95ea9feaefa1690",
+   "sha": "9c24fda2579485c5"
+  },
+  "sandoz": {
+   "input": "c39ab2bc24a37a22",
+   "sha": "8b352d057e955d55"
+  },
+  "sangin-instruments": {
+   "input": "60cebb6e37769933",
+   "sha": "1e2f70c8a13aa0de"
+  },
+  "sarpaneva": {
+   "input": "473aa85293c8be31",
+   "sha": "a96b5a398182b146"
+  },
+  "sartory-billard": {
+   "input": "21bb27309c5672ea",
+   "sha": "0e4d45480adf7d5a"
+  },
+  "satori": {
+   "input": "921968de7bcff396",
+   "sha": "f29749b1ecce3d15"
+  },
+  "schaefer-and-companions": {
+   "input": "9c4ccdf5478bda0d",
+   "sha": "c6e8d1a4af94b791"
+  },
+  "schaumburg": {
+   "input": "354a918e38a8ea03",
+   "sha": "cbba57f790bd9f3b"
+  },
+  "schofield": {
+   "input": "0abdee19f68b7daa",
+   "sha": "05f7a7ef1945186a"
+  },
+  "schwarz-etienne": {
+   "input": "8651c0b7e2acff54",
+   "sha": "375000803cfaefb0"
+  },
+  "scout": {
+   "input": "f4e8fd2a70e746d1",
+   "sha": "d42384a9bb78f4e9"
+  },
+  "scurfa": {
+   "input": "87b908f56b0a4563",
+   "sha": "adf46a9a4fe41b53"
+  },
+  "seagull": {
+   "input": "2d14a2495b06703a",
+   "sha": "1ffaeead340fb737"
+  },
+  "second-hour": {
+   "input": "9fce31312b05b39d",
+   "sha": "f4368aeb81eda315"
+  },
+  "sector": {
+   "input": "9d1e9a54766e30e2",
+   "sha": "0677da9c44098ddc"
+  },
+  "seiko": {
+   "input": "dc7b08166a6cae44",
+   "sha": "0e0151e98e726fd1"
+  },
+  "seiko-prospex-and-presage": {
+   "input": "86d8c4cb3035726d",
+   "sha": "8ca9fcd5f4dc30d4"
+  },
+  "sekonda": {
+   "input": "840cfbc00245e6a9",
+   "sha": "63125ff40f60e1cd"
+  },
+  "selten": {
+   "input": "4dbe0e0e14c0e0c2",
+   "sha": "5cc8ba2f65a6c3f1"
+  },
+  "serica": {
+   "input": "47b8570fa9624e92",
+   "sha": "976c01bee23e98f5"
+  },
+  "sevenfriday": {
+   "input": "9bb1004812299de0",
+   "sha": "4e263ec4beeb4290"
+  },
+  "shanghai": {
+   "input": "ce7213f6b3f88df3",
+   "sha": "6ef799d9c47a5eb3"
+  },
+  "shinola": {
+   "input": "94f3411fb78f7ee7",
+   "sha": "66410973d0c5b172"
+  },
+  "sidereus": {
+   "input": "e47b9eb4701151a1",
+   "sha": "f0de8f71ed69d56c"
+  },
+  "simon-brette": {
+   "input": "1188b2c855fc704c",
+   "sha": "06446950d48f08b9"
+  },
+  "singer-reimagined": {
+   "input": "c9850cec3842dbeb",
+   "sha": "ce74b5c348b62d68"
+  },
+  "sinn": {
+   "input": "d5993c343edde157",
+   "sha": "f2ed63df8701b193"
+  },
+  "sjoo-sandstrom": {
+   "input": "86fbd1d9da6c01b9",
+   "sha": "459d490cc4eac742"
+  },
+  "skagen": {
+   "input": "ac98de3130388cf7",
+   "sha": "533dcd17558a3b5f"
+  },
+  "slomo-watches": {
+   "input": "1c5775f1f3d66e35",
+   "sha": "bee1ac0e304fb77b"
+  },
+  "slow": {
+   "input": "07cab900a294e737",
+   "sha": "e87136cd76c730ac"
+  },
+  "smiths": {
+   "input": "25b6f7429a62282b",
+   "sha": "96cdff89dc99acae"
+  },
+  "sortie": {
+   "input": "5e773a58d991e04b",
+   "sha": "700dcd46ba439cc1"
+  },
+  "space-one": {
+   "input": "95328230cb4e60ba",
+   "sha": "242fad43f5b78af8"
+  },
+  "speake-marin": {
+   "input": "b74375ef81283a63",
+   "sha": "8a148ffec4cee705"
+  },
+  "spinnaker": {
+   "input": "41cbbae09989885f",
+   "sha": "a20b5d7372bd185e"
+  },
+  "spirit": {
+   "input": "fad05567cb67ac5e",
+   "sha": "3995799b10903b1d"
+  },
+  "squale": {
+   "input": "20676a62c8659a27",
+   "sha": "d69aea52c74229fc"
+  },
+  "staudt": {
+   "input": "7b4142f435b116b6",
+   "sha": "c96d3986eefa0c12"
+  },
+  "steeldive": {
+   "input": "044593530bfe35c5",
+   "sha": "485478f90dc73c6e"
+  },
+  "steinhart": {
+   "input": "0aa8372da9f719d6",
+   "sha": "e933598f0a56cca4"
+  },
+  "stella-watch-company": {
+   "input": "e2a450e28c115dcb",
+   "sha": "0d127fc2a8f20b63"
+  },
+  "sternglas": {
+   "input": "c9339dca1e66df26",
+   "sha": "6b2b5bb7b3e3d20d"
+  },
+  "stewart-dawson": {
+   "input": "22ba8d1bb05f5cd3",
+   "sha": "30cecd4553f55dee"
+  },
+  "stollenwurm": {
+   "input": "bea86dc05b6da3ec",
+   "sha": "d4129528c0ac6200"
+  },
+  "storm": {
+   "input": "be44148d1b9b5c39",
+   "sha": "1c62c2a158336c12"
+  },
+  "stowa": {
+   "input": "284c7ba3725428cf",
+   "sha": "05466f0555c63f2d"
+  },
+  "straton": {
+   "input": "06517e95cc058784",
+   "sha": "35cbb136a1651456"
+  },
+  "straum": {
+   "input": "665ee30074f7eafc",
+   "sha": "a842bcbce2832cf2"
+  },
+  "struthers": {
+   "input": "317fda95e0c802ed",
+   "sha": "ea5c6947b57d282b"
+  },
+  "studio-underd0g": {
+   "input": "516e44ef85aa6edd",
+   "sha": "dec970c96c06acec"
+  },
+  "stuhrling": {
+   "input": "69a017356fe87661",
+   "sha": "7b66aaa40d08c9f0"
+  },
+  "sturmanskie": {
+   "input": "1e5743c9955ed6bd",
+   "sha": "940540149a86aa03"
+  },
+  "sugess": {
+   "input": "c88a2c2c9bc2d04c",
+   "sha": "3d2320546ff19124"
+  },
+  "sunrex": {
+   "input": "22dd04d98b98dd82",
+   "sha": "5292ea6a5ad00cca"
+  },
+  "swan-and-edgar": {
+   "input": "11db439df1241327",
+   "sha": "1eff83c19a33922e"
+  },
+  "swarovski": {
+   "input": "b84cca8ebf8b04be",
+   "sha": "9af072d9f7358714"
+  },
+  "swatch": {
+   "input": "564df8c127ce82f5",
+   "sha": "2bb346e664dbddf9"
+  },
+  "swiss-military-by-chrono": {
+   "input": "77e633bccbcc94a7",
+   "sha": "410bb0c654e82141"
+  },
+  "swiss-military-hanowa": {
+   "input": "6f5b685429e32727",
+   "sha": "84b8bd193c297ca1"
+  },
+  "sye-start-your-engine": {
+   "input": "c8521760d2402c6e",
+   "sha": "b3af67df5a8034e3"
+  },
+  "sylvain-pinaud": {
+   "input": "54a73b9a6d1cb550",
+   "sha": "7f3867e43db6dc09"
+  },
+  "tacs": {
+   "input": "0467dd4da77d5982",
+   "sha": "7374f018ff8fe138"
+  },
+  "tag-heuer": {
+   "input": "87c62ede6ab9ca5d",
+   "sha": "c4c0cba3dd25925b"
+  },
+  "taos": {
+   "input": "aaa200d442b27758",
+   "sha": "4ffb4a9a32e05eba"
+  },
+  "technomarine": {
+   "input": "a4fab3482349e1fb",
+   "sha": "6e2406b876a6cdb9"
+  },
+  "ted-baker": {
+   "input": "e825b7219d19a722",
+   "sha": "e51c4b460fa09514"
+  },
+  "temporal-works": {
+   "input": "39918a7fc33a2030",
+   "sha": "76a73548a2896a95"
+  },
+  "temption": {
+   "input": "2eba0953e5544267",
+   "sha": "38215495b51f15d9"
+  },
+  "tesse": {
+   "input": "2a7dd2ea4c9eaacc",
+   "sha": "43bbb6535ce0ad51"
+  },
+  "the-citizen-mechanical": {
+   "input": "4fe6dd049c9510b6",
+   "sha": "4016e15d0ad457e9"
+  },
+  "the-citizen-quartz": {
+   "input": "c5e2d4b9f6e23fab",
+   "sha": "4f922aa9f260bd7f"
+  },
+  "theo-auffret": {
+   "input": "67abdcd29f9265be",
+   "sha": "1773b0baacfd5b81"
+  },
+  "thomas-earnshaw": {
+   "input": "ee01bb03a82ec1ff",
+   "sha": "18211b5d86c69de4"
+  },
+  "thomas-sabo": {
+   "input": "8666749651d99510",
+   "sha": "1e3fe7847175a065"
+  },
+  "tid": {
+   "input": "519497a6aa0be0f4",
+   "sha": "bb8aadf1b1c00da9"
+  },
+  "tiffany-and-co": {
+   "input": "02e7e832758d4673",
+   "sha": "65dfc8844eb81b79"
+  },
+  "tikkers": {
+   "input": "91addcc6ada19725",
+   "sha": "11df1af1d8bb57b5"
+  },
+  "timeless": {
+   "input": "38dc4aa729cc118f",
+   "sha": "dd4e698f96f4ae16"
+  },
+  "timex": {
+   "input": "8eb604f6e1de6c54",
+   "sha": "04aa8d84150598ed"
+  },
+  "timor": {
+   "input": "4b4125506bb49ab7",
+   "sha": "e34b6dcf2731cee2"
+  },
+  "tissot": {
+   "input": "f2dcbf6593ad1c57",
+   "sha": "3fa341fe81100272"
+  },
+  "titan": {
+   "input": "4d53f5da79481892",
+   "sha": "c47e7b221b21d2a3"
+  },
+  "titoni": {
+   "input": "8b36ee955c6f2b09",
+   "sha": "36e16b6e4f83b85b"
+  },
+  "toledano-and-chan": {
+   "input": "2a70581f0031955f",
+   "sha": "c3aaf978183abb86"
+  },
+  "tommy-hilfiger": {
+   "input": "e56bb3d0e684c1f0",
+   "sha": "0a32fb85daa81f05"
+  },
+  "torgoen": {
+   "input": "50c18c356838f7cd",
+   "sha": "bdaec1912a7896d9"
+  },
+  "tornek-rayville": {
+   "input": "55d472de24a3c40e",
+   "sha": "216c14625aa9e0fd"
+  },
+  "tory-burch": {
+   "input": "0e519609a136f83c",
+   "sha": "8f03637ad690b989"
+  },
+  "tourby": {
+   "input": "e1a97dbacef180de",
+   "sha": "5200fa1618abbf90"
+  },
+  "trafford": {
+   "input": "53bb8365a749ca22",
+   "sha": "9bc420070e3dd738"
+  },
+  "traser": {
+   "input": "db664fcaa68380fa",
+   "sha": "3f53c796f5f2ccbb"
+  },
+  "traska": {
+   "input": "e66a1164ddec1700",
+   "sha": "4b2e59d77902a360"
+  },
+  "treiber": {
+   "input": "b681d7ae357d997b",
+   "sha": "b0e172e11fcceaef"
+  },
+  "trematic": {
+   "input": "617e4b5f24e899b9",
+   "sha": "d30b9c9ad96b4521"
+  },
+  "trifoglio-italia": {
+   "input": "83bb338cf7db4d34",
+   "sha": "8073d274ffaee5d7"
+  },
+  "trilobe": {
+   "input": "4e6296f5281a06db",
+   "sha": "c914178cd01c0cbb"
+  },
+  "trintec": {
+   "input": "ae7c33700e014880",
+   "sha": "e1918b623076482c"
+  },
+  "triton": {
+   "input": "5c11aef9f7d64766",
+   "sha": "1f02f44b7199708d"
+  },
+  "triwa": {
+   "input": "39f1d45a3800bbd9",
+   "sha": "da89324858af8854"
+  },
+  "true-north": {
+   "input": "597e3860525eb7da",
+   "sha": "8c4edc4e26cff6f7"
+  },
+  "trussardi": {
+   "input": "2dc937de3a589a27",
+   "sha": "2c39c62c39f28970"
+  },
+  "tsao-baltimore": {
+   "input": "b98ca45523a35bbc",
+   "sha": "c7244fc5774ddc0c"
+  },
+  "tsar-bomba": {
+   "input": "a5258a73d35dfb7a",
+   "sha": "7c9ce29b28e8cb7c"
+  },
+  "tutima": {
+   "input": "4b8218ca7420f7ad",
+   "sha": "b6c72ddc07fd2617"
+  },
+  "tw-steel": {
+   "input": "e33725d75249c308",
+   "sha": "d2c7c813a13b98c1"
+  },
+  "u-boat": {
+   "input": "74a8af2bfb67caba",
+   "sha": "4c5cf3ba9b9ccda5"
+  },
+  "ulysse-nardin": {
+   "input": "3a9519db7d9528bc",
+   "sha": "e432d0efaa51f247"
+  },
+  "undone": {
+   "input": "bffe09b0573567c7",
+   "sha": "2da72813084f341f"
+  },
+  "unimatic": {
+   "input": "1cb17e479a5c969c",
+   "sha": "25db1a5128ecc703"
+  },
+  "union-glashutte": {
+   "input": "64ce5bc387caa8ad",
+   "sha": "66f268b3cd70a61c"
+  },
+  "urban-jurgensen": {
+   "input": "59c7079fecc2c528",
+   "sha": "fd8de75a78874d75"
+  },
+  "urwerk": {
+   "input": "4991b5a17f0a9209",
+   "sha": "7a9adce19945b7b0"
+  },
+  "utinam": {
+   "input": "8a365f1eacf6ff32",
+   "sha": "a4460a65283ce2be"
+  },
+  "uts-munchen": {
+   "input": "d1f2a83dda96a491",
+   "sha": "1a29c9222f324366"
+  },
+  "vaer": {
+   "input": "5f633832e6b0ab62",
+   "sha": "5a15775917ac0fc6"
+  },
+  "valerarch": {
+   "input": "94b75244297afb19",
+   "sha": "f8159d6be1903daf"
+  },
+  "van-cleef-and-arpels": {
+   "input": "249a7baf020ff10b",
+   "sha": "27ffc0d8fb2ae525"
+  },
+  "vanguart": {
+   "input": "f47b2a19fac0d175",
+   "sha": "a4298f3dd69fc911"
+  },
+  "vapaus": {
+   "input": "0c0cf7136ebfa599",
+   "sha": "6eafdcf2771917c6"
+  },
+  "vario": {
+   "input": "f7aa307a6d02acea",
+   "sha": "a1492612e2082f41"
+  },
+  "velini": {
+   "input": "9986c7776164a01c",
+   "sha": "1bd905075f1d32cc"
+  },
+  "venezianico": {
+   "input": "aa649bf1e5c49d87",
+   "sha": "b4bbcaae30b5ca42"
+  },
+  "veriwatch": {
+   "input": "98557e2bf7881b73",
+   "sha": "8948fdd20200c979"
+  },
+  "vero": {
+   "input": "ce7f394fa3067782",
+   "sha": "35e30715d2d931d8"
+  },
+  "versace": {
+   "input": "766b58717edd36b9",
+   "sha": "852378ac2ca63c20"
+  },
+  "version-watches": {
+   "input": "f60adf62747520ec",
+   "sha": "2202d8a4607b9a76"
+  },
+  "vertex": {
+   "input": "20d838978fa602da",
+   "sha": "dab9884aade85fdd"
+  },
+  "vianney-halter": {
+   "input": "4f2e46433bd46e40",
+   "sha": "650179a91b6d1b44"
+  },
+  "victorinox": {
+   "input": "12bd31d67b78d698",
+   "sha": "58a929150dffa575"
+  },
+  "vieren": {
+   "input": "2a1919ab211351fd",
+   "sha": "4838dae20c5386a5"
+  },
+  "viis": {
+   "input": "f719d33d2fc600c9",
+   "sha": "6336be4e251fc1b0"
+  },
+  "vivienne-westwood": {
+   "input": "6223e472741155b2",
+   "sha": "00d3f0f92faeca96"
+  },
+  "von-doren": {
+   "input": "f0632678ca76dd15",
+   "sha": "abde2172af7c95bd"
+  },
+  "vortic": {
+   "input": "a85202f150592b8f",
+   "sha": "a47a39794a1e7434"
+  },
+  "vostok": {
+   "input": "b3c25c6313421640",
+   "sha": "744ad1cf9abfa8ce"
+  },
+  "vostok-europe": {
+   "input": "1eed5d2ee90f68e4",
+   "sha": "3ba0a374f6833c5e"
+  },
+  "voxel": {
+   "input": "f6127d5e0497d854",
+   "sha": "40bcaeef35d6b829"
+  },
+  "vratislavia-conceptum": {
+   "input": "045f08d57fe7ea7f",
+   "sha": "87cb38063497fb6e"
+  },
+  "vulcain": {
+   "input": "b355b1dd49f217ff",
+   "sha": "c6b3ad01b8cc2bf7"
+  },
+  "vyntage": {
+   "input": "dc9d38f2dda7ffbc",
+   "sha": "109ad9dbad3f6e6a"
+  },
+  "waltham": {
+   "input": "b273bd6c9365a096",
+   "sha": "d1c9317b12891459"
+  },
+  "weiss": {
+   "input": "bc3eeb1349c1dfdc",
+   "sha": "60966377da7f6ed5"
+  },
+  "wempe-glashutte": {
+   "input": "174d588542b46545",
+   "sha": "1c33632f68af4c2c"
+  },
+  "wenger": {
+   "input": "645949ef8078f70d",
+   "sha": "2de2d90701623a40"
+  },
+  "west-end-watch-co": {
+   "input": "ec90f00923052c45",
+   "sha": "e0605686823c6b5f"
+  },
+  "whitby-watch-co": {
+   "input": "b9306c5b65962412",
+   "sha": "bafc6df7c534f1a9"
+  },
+  "white-star": {
+   "input": "4460e920c90e6bdf",
+   "sha": "9431e6dc77f9e53d"
+  },
+  "wilk-watchworks": {
+   "input": "71a19883003d802d",
+   "sha": "44750985f5ac275d"
+  },
+  "william-wood": {
+   "input": "b95b9cf4f380ffa1",
+   "sha": "a071c669af885414"
+  },
+  "wise": {
+   "input": "c685bfed39ab7e8b",
+   "sha": "5b9d3e1a28f7050b"
+  },
+  "wmt": {
+   "input": "7e6b0ac3e7f2a21b",
+   "sha": "1c0627e88a15d13b"
+  },
+  "wolbrook": {
+   "input": "a3b7838c90b56baf",
+   "sha": "40788d8ce3a5c5b4"
+  },
+  "worden": {
+   "input": "4b7c8f11cc114af3",
+   "sha": "6087918c2dd74e6a"
+  },
+  "wren": {
+   "input": "c068dc257c861ef9",
+   "sha": "7e458549d2f6883d"
+  },
+  "xeric": {
+   "input": "9befbac261d3c7fb",
+   "sha": "8f19942fb07f446f"
+  },
+  "xicorr": {
+   "input": "91d6b036f1fe1525",
+   "sha": "d3d402343b088816"
+  },
+  "yema": {
+   "input": "56b4c9b101d11ee3",
+   "sha": "46c2f527257b950e"
+  },
+  "youhr": {
+   "input": "5d15bf6b5f2e6512",
+   "sha": "e0980d76b2d27cfb"
+  },
+  "zannetti": {
+   "input": "4e267c59138098a3",
+   "sha": "53388e65120fb59a"
+  },
+  "zelos": {
+   "input": "e242c6cb65420e90",
+   "sha": "7c7b43e03f995727"
+  },
+  "zenea": {
+   "input": "656ed5a7aa8946ff",
+   "sha": "6d9eb958a176ab36"
+  },
+  "zenith": {
+   "input": "6abbff09a568f277",
+   "sha": "495130e75ba4ba54"
+  },
+  "zeno": {
+   "input": "f604d769cca535a3",
+   "sha": "5dd24003e462091e"
+  },
+  "zeppelin": {
+   "input": "88cdf61f283799dd",
+   "sha": "a2ad9e08f01ba9ab"
+  },
+  "zero-west": {
+   "input": "100ae18990a4838d",
+   "sha": "08dc0cdbe3cfb958"
+  },
+  "zodiac": {
+   "input": "2ca31b084aca799f",
+   "sha": "155fcf1e01cad45e"
+  },
+  "zrc": {
+   "input": "ff7485a7ec98a1f9",
+   "sha": "c390220e603133d2"
   }
  },
  "benchmarks": {
@@ -3468,29 +3480,29 @@
   "sha": "d1d82e51f7edd2bc"
  },
  "pages": {
-  "home": {
-   "input": "0f41f9a982a9ef31",
-   "sha": "c19c7cf350088ecc"
+  "brands": {
+   "input": "9280826be4f9850d",
+   "sha": "811ee8b38d31aa05"
   },
   "guide": {
    "input": "eb99040f0110db9e",
    "sha": "ea54a433658ee92c"
   },
-  "picks": {
-   "input": "e9a25f7bd5d5347d",
-   "sha": "c3e0f340d3c735a7"
+  "home": {
+   "input": "0f41f9a982a9ef31",
+   "sha": "c19c7cf350088ecc"
+  },
+  "hq": {
+   "input": "f017b06af68ce8e4",
+   "sha": "bb750ac8dbf25860"
   },
   "lab": {
    "input": "879dfe36927fd606",
    "sha": "fe07688c55b2b359"
   },
-  "brands": {
-   "input": "9280826be4f9850d",
-   "sha": "811ee8b38d31aa05"
-  },
-  "hq": {
-   "input": "f017b06af68ce8e4",
-   "sha": "bb750ac8dbf25860"
+  "picks": {
+   "input": "e9a25f7bd5d5347d",
+   "sha": "c3e0f340d3c735a7"
   }
  }
 }
