@@ -12,7 +12,40 @@ naming a maker page that could not be opened, [R] read off a picture, [E] estima
 ## Which watch
 
 Heure H, quartz, in every size, metal, dial color and strap the maker sells now, except those set with stones (owner's decision of
-2026-12-24, 19:28). The list of current references is still being made; see "Open".
+2026-12-24, 19:28). The versions are below.
+
+## Versions without stones
+
+Metal, dial and strap color are read off the maker's own front picture of each reference [R], because the search results contradict each
+other. Leather names come from search results naming the maker's page [S]. Prices are US list prices from search results [S], none of
+them read on the maker's page yet.
+
+| Size | Reference | Case | Strap or bracelet | Price [S] |
+|---|---|---|---|---|
+| Mini | W403480WW00 | steel | étoupe Swift, white stitch | $3,675 |
+| Mini | W407842WW00 | steel | steel bracelet | none for the US |
+| Mini | W403477WW00 | yellow gold plated | étoupe, white stitch | not found |
+| Mini | W404370WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,100 |
+| Mini | W404371WW00 | yellow gold plated | black Epsom, black stitch | $4,100 |
+| Small | W403486WW00 | steel | étoupe, white stitch | not found |
+| Small | W407845WW00 | steel | steel bracelet | $4,500 |
+| Small | W404380WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,250 |
+| Small | W404381WW00 | yellow gold plated | black Epsom, black stitch | $4,250 |
+| Medium | W404223WW00 | steel | étoupe, white stitch | $4,000 |
+| Medium | W404229WW00 | steel | gold-brown Epsom, white stitch | $4,000 |
+| Medium | W404230WW00 | steel | green-black Epsom, dark stitch | $4,000 |
+| Medium | W404389WW00 | yellow gold plated | étoupe, white stitch | $4,375 or $4,000 |
+| Medium | W404391WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,375 |
+| Medium | W404392WW00 | yellow gold plated | green-black Epsom, dark stitch | not found |
+| Large | W404255WW00 | steel | gold-brown Epsom, white stitch | none for the US |
+| Large | W404256WW00 | steel | black Epsom, black stitch | $4,225 |
+| Large | W404257WW00 | steel | smooth tan leather, white stitch | not found |
+| Large | W404411WW00 | yellow gold plated | gold-brown Epsom, white stitch | $4,675 |
+
+Left out because they carry stones: W404323, W404342, W404343 (stones on the case), W404258, W404448, W404450, W404452 (stones as hour
+markers). No front picture could be opened for W055538, W054073, W053843, W058017 and W036783, so they are not in the table.
+
+Double tour: search results name it only as a strap sold on its own, for the Mini, Small and Medium. No watch reference with one was found.
 
 ## Sizes
 
@@ -69,7 +102,6 @@ pointed strap end with stitching to the point.
 
 ## Open
 
-- The full list of current references, with prices.
+- Whether the table above is complete, and the prices that are missing or contradict each other.
 - A source for what the millimetres measure, and any thickness.
 - Pictures of the case back, a true side view, the back of the buckle, and any double tour.
-- Search results so far name no current steel double tour.
