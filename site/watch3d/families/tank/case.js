@@ -1,14 +1,14 @@
 // The Tank's case: two brancards (the long side bars) with their screws, the body between them with the brushed bars at 12 and 6, the
 // frame round the crystal down to the dial's edge, the dark inside; and the crystal. Axes: size.js. [M] maker, [R] read off a picture,
-// [E] estimate. Everything is made for the +X side and mirrored: skin() turns each face to agree with its normals.
+// [E] estimate. Everything is made for the +X side and mirrored: skin() turns each face to agree with its normals. The cases of the other lines use its helpers.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, bevelPlate, rng } from '../../kit/geo.js';
 import { lifted } from './finish.js';
 
 const { PI, sin, cos, sqrt, hypot, min, max, abs } = Math;
-const lerp = (a, b, t) => a + (b - a) * t;
-const steps = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
-const unit = (v) => { const l = hypot(...v) || 1; return v.map((c) => c / l); };
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const steps = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+export const unit = (v) => { const l = hypot(...v) || 1; return v.map((c) => c / l); };
 
 // NOT IN DIMS, all in mm:
 // The brancard's section by D.flank. fall: how far down the front round reaches, as a share of the brancard's height, round: its fullness (2 is an
@@ -27,15 +27,15 @@ const SUNK = 0.06;          // [E] the head lies this deep, so that none of it s
 const SLOT_TURN = { must: [[-54, 22], [35, -70]], joint: [[0, 4], [62, -28]], round: [[-38, -40], [15, 70]] };   // degrees from 12, seen from outside, +X side 12 and 6 [R] side pictures; -X side [E]
 const RIM = 0.16;            // [R] macro: the frame's bright rim outside the crystal
 const LEDGE_IN = 0.1;        // [R] macro: the thin upright wall between the grained ledge and the dial's edge, as seen from the front
-const GRAIN = 2;             // one tile of the frame's grain; the grains are 0.05 to 0.08 across [R] macro
+export const GRAIN = 2;             // one tile of the frame's grain; the grains are 0.05 to 0.08 across [R] macro
 const LINE = 0.03;           // [R] macro: the hairline between frame and bars
-const SHADE = 0.4;           // [E] the case throws its shadow as if it stood only this far over the dial: a thin line of shade, as in the maker's front
+export const SHADE = 0.4;           // [E] the case throws its shadow as if it stood only this far over the dial: a thin line of shade, as in the maker's front
 const GAP = 0.04;            // [R] macro: the hairline between a bar's end and the brancard
 const LEDGE_FALL = 0.35;     // [R] WSTA0106-7: the grained ledge slopes down this much towards the dial
-const INDEX = 1.77;           // sapphire: what lies under it looks nearer by this factor
+export const INDEX = 1.77;           // sapphire: what lies under it looks nearer by this factor
 
 /** Collects faces with given normals. side: -1 mirrors all that is put in. Each face is wound to agree with its normals. */
-function skin() {
+export function skin() {
   const P = [], N = [], U = [], I = [];
   const s = {
     side: 1,
@@ -55,10 +55,10 @@ function skin() {
         s.face(id[i][j], id[i + 1][j], id[i + 1][j + 1]); s.face(id[i][j], id[i + 1][j + 1], id[i][j + 1]);
       }
     },
-    /** A flat face: its outline in two coordinates, their place in space, one normal. */
-    flat(outline, at, n) {
+    /** A flat face: its outline in two coordinates, their place in space, one normal (or the normal by the point), the map's place by the point. */
+    flat(outline, at, n, map) {
       const pts = outline.filter((p, i) => { const q = outline[(i + 1) % outline.length]; return hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; });
-      const id = pts.map((p) => s.put(at(p), n));
+      const id = pts.map((p) => s.put(at(p), typeof n === 'function' ? n(p) : n, map && map(p)));
       for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(p[0], p[1])), [])) s.face(id[a], id[b], id[c]);
     },
     quad(a, b, c, d, n) { const id = [a, b, c, d].map((p) => s.put(p, n)); s.face(id[0], id[1], id[2]); s.face(id[0], id[2], id[3]); },
@@ -247,7 +247,7 @@ function buildInside(D, s) {
 }
 
 /** What the case's shadow is drawn with: its own shape, but no higher than `top`. At its full height it would lay 0.7 mm of shade on the dial. */
-function lowShadow(top) {
+export function lowShadow(top) {
   const m = new THREE.MeshDepthMaterial(), z = top.toFixed(3);
   m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.z = min( transformed.z, ${z} );`); };
   m.customProgramCacheKey = () => `tank low shadow ${z}`;
@@ -255,7 +255,7 @@ function lowShadow(top) {
 }
 
 /** The fine even grain of the frame: a tile GRAIN mm wide of soft bumps. */
-function grainMap(size = 128, seed = 11) {
+export function grainMap(size = 128, seed = 11) {
   const r = rng(seed), raw = Float32Array.from({ length: size * size }, () => r() - 0.5), at = (a, x, y) => a[((y + size) % size) * size + ((x + size) % size)];
   const h = raw.map((_, i) => { const x = i % size, y = (i / size) | 0; let v = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) v += at(raw, x + a, y + b) * (2 - abs(a)) * (2 - abs(b)); return v / 9; });
   const d = new Uint8Array(size * size * 4);

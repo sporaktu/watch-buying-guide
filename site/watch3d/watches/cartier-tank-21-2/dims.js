@@ -16,8 +16,8 @@ const FRANCAISE = {
   panelBottom: [[0, 0.22], [3, 0.18], [5, 0.08], [7, -0.04], [8, -0.12], [9.85, -0.49]], panelY: 11.96,     // from its lower corner at y 9.85 the panel's edge runs straight up to the tip
   glass: [[0, 5.61], [3, 5.49], [5, 5.33], [6, 5.2], [7, 5.06], [8, 4.88]], glassTop: 5.61, glassT: 0.85,   // [E] thickness
   backZ: -1.18, backEdgeZ: -0.73, backX: 9.25, backY: 9.3, backR: 1.2, fieldX: 7.2, fieldY: 7.05, fieldR: 1.2, backScrews: [[8.2, 8.3]], backScrewR: 0.55,     // [M] 6.79 over all; [R] side for y and z; [E] across and the screws: of this line only the large one's back is shown (WSTA0067-8)
-  // --- crown [R] side, macro: seven flat sides in a round recess of the flank, a collar, a domed stone
-  crownZ: 1.75, crownSides: 7, crownR: 2.45, recessR: 2.75, crownX0: 10.1, crownX1: 11.35, crownX2: 11.85, crownX3: 12.8, stoneR: 1.5,
+  // --- crown [R] side, macro: seven flat sides in a round recess of the flank (opened to the front by a notch, its half width notchIn at its floor and notchOut at the flank), a collar, a domed stone
+  crownZ: 1.75, crownSides: 7, crownR: 2.42, recessR: 2.75, notchIn: 1.44, notchOut: 1.72, crownX0: 10.1, crownX1: 11.05, crownX2: 11.64, crownX3: 12.55, collarR: 1.9, stoneR: 1.38,
   // --- dial [R] front and macro: raised metal numerals, dashes and dots for the minutes, two engraved frames
   dialTop: 3.4, dialT: 0.4, numT: 0.13,
   trackX: 3.78, trackY: 3.8, frameOut: 4.2, frameIn: 3.35, numInX: 4.5, numInY: 4.65, numX: 6.4, numY: 6.55,

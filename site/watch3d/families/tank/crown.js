@@ -30,7 +30,7 @@ const STONES = {
  * out into the room; what it meets there is dimmed by the colour over the length of its way. So the middle, where the way is long, is
  * nearly black and the far edge gathers light. For this the stone counts as half an ellipsoid of the given length and radius.
  */
-function cabochon(name, foot, z, length, radius) {
+export function cabochon(name, foot, z, length, radius) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.1, ior: 1.72, specularIntensity: 0.45 });
   m.onBeforeCompile = (s) => {
     s.uniforms.stoneAt = { value: new THREE.Vector3(foot, 0, z) }; s.uniforms.stoneSize = { value: new THREE.Vector2(length, radius) }; s.uniforms.stoneTakes = { value: new THREE.Vector3(...STONES[name]) };
