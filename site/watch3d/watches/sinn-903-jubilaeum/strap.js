@@ -6,6 +6,7 @@
 // buckle the short piece's end is folded round the pivot bar and cut away in the middle for the tang. The holes in the
 // long piece are real: the skin and the lining are cut by the map's alpha and a dark tube joins them.
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { solveStrap, strapFaces, strapWidth, longHalf } from './strapband.js';
 
@@ -231,5 +232,6 @@ export async function buildStrap({ F, M, report }) {
     mesh(merge([...skin, ...keeper]), leather, 'strap-leather'), mesh(merge(lining), liningMat, 'strap-lining'),
     mesh(merge([...edge, ...keeperEdge]), edgeMat, 'strap-edges'), mesh(merge(tube), holeMat, 'strap-holes'), mesh(merge(thread), threadMat, 'strap-stitching'),
   );
+  bothSides(group, 'strap-leather', 'strap-edges');      // the free keeper stands open once the strap is off the wrist
   return { group };
 }

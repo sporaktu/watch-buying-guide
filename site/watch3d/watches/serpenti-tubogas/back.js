@@ -117,13 +117,13 @@ function sans(text, cap, width, w = 0.145) {
 }
 
 function buildBack({ M, steel, body, model }) {
-  const group = new THREE.Group(); group.name = 'back'; const { metal } = body ? body(model) : steel;
+  const group = new THREE.Group(); group.name = 'back'; const { metal, plate: mirror } = body ? body(model) : steel;
   const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; group.add(o); return o; };
   // the automatic versions (model.auto) have a glass in this plate, their own words and a mark; until they are built they get the plain plate
   let f = PI / 2; { let a = PI / 2, b = PI; for (let i = 0; i < 40; i++) { f = (a + b) / 2; if (dropAt(D.RIM, f, SCREW.inset)[0] > SCREW.low) a = f; else b = f; } }
   const low = dropAt(D.RIM, f, SCREW.inset), onPlate = [[0, dropAt(D.RIM, 0, SCREW.inset)[1]], low, [-low[0], low[1]]], [nx, ny] = SCREW.neck, inNeck = [[nx, ny], [-nx, ny]];
   const r = SCREW.r, p = plate(onPlate.map(([x, y]) => [x, y, r])), onFace = (x, y) => plateZ(insetAt(x, y));
-  add(p.rim, metal, 'back rim'); add(p.flat, metal, 'back plate'); add(p.seam, M.gasket, 'back seam');
+  add(p.rim, metal, 'back rim'); add(p.flat, mirror, 'back plate'); add(p.seam, M.gasket, 'back seam');
   add(neckPiece(inNeck.map(([x, y]) => [x, y, r])), metal, 'back neck piece');
   const screws = [...onPlate.map((q, i) => screw(q, onFace, [78, 62, 96][i], false)), ...inNeck.map((q, i) => screw(q, neckZ, [101, 70][i], true))];
   add(merge(screws.map((s) => s.heads)), steel.metal, 'back screws'); add(merge(screws.map((s) => s.dark)), M.gasket, 'back screw bores');

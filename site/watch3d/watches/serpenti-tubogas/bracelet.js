@@ -26,7 +26,7 @@ function section(j, w, h, out, r = RIB.round) {
 // One rib from the watch's side to the tail's, [share of the pitch, height]: a quick rounded rise, the flat, the step down to a ledge.
 const S = RIB.step, F = RIB.flat;
 const PROFILE = [[0, -S], [0.012, -S + 0.1], [0.03, -0.15], [0.06, -0.06], [0.1, -0.016], [0.16, 0], [F - 0.06, 0], [F - 0.025, -0.016], [F - 0.008, -0.05], [F, -0.11], [F + 0.004, -S + 0.06], [F + 0.02, -S], [1, -S]];
-const shadeOf = (h) => 0.16 + 0.84 * min(1, max(0, (h + S) / S)) ** 0.8;
+const shadeOf = (h) => 0.1 + 0.9 * min(1, max(0, (h + S) / S)) ** 0.8;
 
 /** One strip, wound from the ring to the end: `lead` mm behind the ring its first lap starts. */
 function strip(band, lead, from, to) {

@@ -5,12 +5,12 @@ import { bevelPlate, roundPoly, merge } from '../../kit/geo.js';
 import { D, dropAt, lipZ } from './dims.js';
 import { BAR, printing } from './dial-print.js';
 
-// Everything that differs from dial to dial. ground: the plate; sheen: what a lit ray adds and a shaded one takes away; ink: the print.
+// Everything that differs from dial to dial. ground: the plate; room: how much of the display case's light it takes; sheen: what a lit ray adds and a shaded one takes away; ink: the print.
 // bar: whether the name stands on a bar; gold: the name in the trim's metal. Read off 101817, 102824, 102123, 103708, 102790, 103070, 103903.
 const DIALS = {
-  silver: { ground: 0xb0b1b2, sheen: [0.15, 0.15, 0.152], rough: 0.5, ink: 0x101114, bar: true },
-  white: { ground: 0xbdbcb8, sheen: [0.14, 0.14, 0.138], rough: 0.5, ink: 0x101114, bar: true },
-  black: { ground: 0x17161b, sheen: [0.05, 0.055, 0.066], rough: 0.46, ink: 0xe9eef2, bar: true },
+  silver: { ground: 0xb0b1b2, sheen: [0.15, 0.15, 0.152], rough: 0.5, room: 1.25, ink: 0x101114, bar: true },
+  white: { ground: 0xbdbdbb, sheen: [0.14, 0.14, 0.139], rough: 0.5, room: 1.25, ink: 0x101114, bar: true },
+  black: { ground: 0x15161e, sheen: [0.05, 0.055, 0.066], rough: 0.46, ink: 0xe9eef2, bar: true },
   green: { ground: 0x0b4a36, sheen: [0.003, 0.055, 0.033], rough: 0.4, ink: 0xe6e8e6, bar: false },
   brown: { ground: 0x4b2115, sheen: [0.066, 0.017, 0.009], rough: 0.42, ink: 0xd9b18f, bar: false, gold: true },
 };
@@ -45,6 +45,7 @@ const patch = (report, src, at, code) => { if (!src.includes(at)) { report.warni
 // finer than about two pixels. The lit flank adds the sheen and the other loses it, as a lamp up and to the left would do, by the light there is.
 function plateMaterial(look, report, rays) {
   const m = new THREE.MeshPhysicalMaterial({ color: look.ground, metalness: 0, roughness: look.rough, specularIntensity: 0.7 });
+  if (look.room) m.userData.sparkle = { strength: look.room };      // a pale plate goes grey in the display case, whose room is dark
   m.onBeforeCompile = (s) => {
     s.vertexShader = patch(report, s.vertexShader, '#include <common>', '#include <common>\nvarying vec3 vDial;\nvarying vec3 vFrom;\nvarying vec3 vLie;');
     s.vertexShader = patch(report, s.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvDial = position; vLie = normal; vFrom = ( inverse( modelViewMatrix ) * vec4( 0.0, 0.0, 0.0, 1.0 ) ).xyz;');

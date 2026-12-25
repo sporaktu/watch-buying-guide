@@ -57,7 +57,7 @@ export function stoneMaterial() {
         if ( e.z < 0.0 && d.z < 0.0 ) { way = max( 0.0, - p.z / d.z ); e = p + way * d; light = mix( 0.1, 1.15, smoothstep( 0.1, 0.8, length( e.xy ) ) ); }
         else light = mix( 1.15, 0.5, smoothstep( 0.0, 0.6, e.z ) );
         light *= mix( 0.4, 1.55, smoothstep( - 0.75, 0.75, - e.y ) );                              // the lamp is above: its light gathers on the far side
-        vec3 c = light * exp( - way * vec3( 0.06, 0.62, 0.3 ) );
+        vec3 c = 0.92 * light * exp( - way * vec3( 0.2, 1.0, 0.56 ) );
         return c + 0.2 * vec3( 0.9, 0.1, 0.2 ) * exp( - 7.0 * dot( e.xy - vec2( 0.12, - 0.3 ), e.xy - vec2( 0.12, - 0.3 ) ) );
       }
       ${s.fragmentShader.replace('#include <opaque_fragment>', `

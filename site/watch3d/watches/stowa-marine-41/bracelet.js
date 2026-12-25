@@ -4,6 +4,7 @@
 // The 6 o'clock half is the mirror image of the 12 o'clock half, as in milanaise-flieger40sg-p3202.png.
 // It runs in node without a canvas and without materials (tools/watch3d-loopcheck.mjs).
 import * as THREE from '../../vendor/three.module.js';
+import { bothSides } from '../../kit/both-sides.js';
 import { BRUSH_TILE, gridGeo, merge } from '../../kit/geo.js';
 import { BRACELET, solveBand } from './band.js';
 export { BRACELET };
@@ -327,5 +328,6 @@ export function buildBracelet({ F = {}, S = solveBand(), report = {} }) {
   const [tube, hollow] = tubes(S), dark = [hollow, core(S)];
   add(merge([tube, mirrored(tube)]), F.satin, 'tubes');
   add(merge(dark.flatMap((g) => [g, mirrored(g)])), F.dark, 'mesh core');
+  bothSides(group, 'mesh end wire');
   return { group };
 }
