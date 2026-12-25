@@ -101,9 +101,16 @@ export function checkDims() {
   return bad;
 }
 
+const TABLES = { strap: { line: {
+  // the alligator strap on its pin buckle (families/santos/strapline.js, 'pin'); [R] off the side picture of WSSA0046 at 11.68 px a mm where marked
+  kind: 'pin', bar: [17.6, 0.4], heading0: -31 * Math.PI / 180, lugX: 8.97, segments: 66,
+  width: 17.7, end: 14.8, top: 1.3, under: 1.15, endTop: 0.9, endUnder: 0.85, taper: 75,   // [R] at the lugs; [E] at the buckle
+  at: 77.5, frame0: 9.2, frame1: 13.2, foldR: 1.3, tail: 24,   // [R] the buckle's bar, its front, how far the tail goes past the bar
+  loops: [3.8, 11.8], loopW: 6.2, holes: [54.4, 60.4, 66.4, 72.4, 78.4, 84.4], inUse: 4,   // [R] loops from the bar, their width; [E] holes 6 apart
+} } };
 const made = new Map();
 /** What kit/versions.js and the part files take: the measures, the curves above, and part(make) for a part file's default export. */
 export const size = {
-  D, over, outline, bezelLine, satinTop, flankTop, flankLow, under, rim, fall, across, bezelZ, backZ, checkDims, own: (part, name, value) => value,
+  D, over, outline, bezelLine, satinTop, flankTop, flankLow, under, rim, fall, across, bezelZ, backZ, checkDims, own: (part, name, value) => TABLES[part]?.[name] ?? value,
   part(make) { if (!made.has(make)) made.set(make, make(size)); return made.get(make); },
 };

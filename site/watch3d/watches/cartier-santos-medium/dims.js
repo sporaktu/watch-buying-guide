@@ -44,5 +44,12 @@ export const size = sizeOf({ D, over: { across: 35.1, thick: 8.83, lugToLug: 42 
     pin0: [19.9, 0.1],                      // [R]
     headings: [-40, -51, -62, -73, -85, -97, -107.1, -122.3, -132.5, -150, -157.5, -167.5],   // [R] the last six; [E] the first
     thickness: 2.75, over: 1.65,            // [R]
+  } },
+  // the second strap, on its folding buckle (strapline.js, 'double')
+  strap: { line: {
+    kind: 'double', bar: [17.8, 1.2], heading0: -34 * Math.PI / 180, lugX: 9.24, segments: 65,
+    width: 18.3, end: 14.6, top: 1.4, under: 1.35, endTop: 1.0, endUnder: 0.95,   // [E] by the large's
+    at: 79, between: 12, hinge: 25, tail: 21,     // [E] the bar of the half at 12; from it to the other half's; [R] to the hinge; the tails
+    holes: [66, 72.5], holes12: [58, 64.5],       // [E]
   } } });
 export const { checkDims } = size;

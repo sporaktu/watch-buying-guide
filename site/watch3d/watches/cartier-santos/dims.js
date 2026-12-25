@@ -49,5 +49,12 @@ export const size = sizeOf({ D, over: { across: 39.8, thick: 9.38, lugToLug: 47.
     pin0: [22.45, -0.6],                    // [R] the end link's pin
     headings: [-36.7, -48.1, -59.6, -75.5, -93, -107.4, -125.1, -138.3, -149, -158.7, -169.1],   // [R] each link's own slope there, degrees
     thickness: 2.95, over: 1.8,             // [R] the link, and how much of it is outside the pin
+  } },
+  // the second strap, on its folding buckle (strapline.js, 'fold'); [R] off the side picture of WSSA0039 at 16.5 px a mm where marked
+  strap: { line: {
+    kind: 'fold', bar: [19.9, 0.8], heading0: -34 * Math.PI / 180, lugX: 10.45,   // [R] the bar lies under the bezel's end
+    width: 20.7, end: 17.6, top: 1.45, under: 1.4, endTop: 1.05, endUnder: 1.05,   // [R] 2.8 thick at the lugs, about 2.1 at the buckle
+    at: 80, cover: 14.8, hinge: 26, tail: 20,     // [E] the cover's bar; [R] the cover along the strap, bar to hinge, bar to the tip of the tail
+    holes: [57, 63.5, 70, 76.5, 83], inUse: 2,   // [R] 6.5 apart; [E] which
   } } });
 export const { checkDims } = size;
