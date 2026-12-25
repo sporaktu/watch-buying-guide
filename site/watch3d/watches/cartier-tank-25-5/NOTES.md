@@ -102,3 +102,15 @@ dial are evened out: the maker's are 198 and 185 in brightness, the studio's lam
 - The clasps and buckles do not open.
 - The calibres 1917 MC and 1899 MC are not modelled: their backs are closed.
 - Versions set with stones, and the Tank Cintrée, Tank Normale and Tank à Guichets, which are watches of their own.
+
+## Measures
+
+- Started 19:23 on 2026-12-24, with a stop of about three hours that evening; the first commit at 20:02.
+- About 6,500 lines of JavaScript in 69 files: the family in `site/watch3d/families/tank/` and eleven watch folders with measurements and versions
+  only. Nothing added to or changed in `site/watch3d/kit/`; in `tools/` one line in the list the complications page is made from.
+- Drawn each frame, shadow pass included: 256,082 triangles in 68 draw calls for WSTA0106. The others lie between 190,060 (WGTA0352) and 285,088
+  (WGTA0346), at most 74 draw calls. The GMT-Master II before this watch: 736,705 and 253.
+- Triangles by part, without the shadow pass: bracelet 66,480; crown 27,984; clasp 13,342; case 12,670; hands 5,262; back 1,980; crystal 500;
+  dial 212. On leather the strap has 61,428 and the buckle 8,880.
+- A change of version takes at most 1.2 s the first time, on the skeleton.
+- Six of the 41 references are sold with a second strap. Each strap is a version of its own at the same price, which makes 47.
