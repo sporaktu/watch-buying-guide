@@ -109,7 +109,7 @@ function clean(g) { const o = g.index ? g.toNonIndexed() : g; if (o !== g) g.dis
 export default (size) => ({
   buildHands({ M, metal, face, model, report }) {
     const D = size.of(model), F = metal(model), kind = face(model).hands, shape = SHAPE[D.openX > 8.35 ? 'large' : 'small'], group = new THREE.Group(), own = []; group.name = 'hands';
-    const steel = kind === 'blue' ? blued() : kind === 'gold' ? lifted(new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.27 }), 0.2, 0.2) : lifted(M.rhodium.clone(), 0.14, 0.14); own.push(steel);
+    const steel = kind === 'blue' ? blued() : kind === 'gold' ? lifted(new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: 0.27 }), 0.2, 0.2) : lifted(M.rhodium.clone(), 0.14, 0.14); const pin = lifted(new THREE.MeshPhysicalMaterial({ color: 0xcbccce, metalness: 1, roughness: 0.2 }), 0.14, 0.12); own.push(steel, pin);      // [R] steel in the gold cases too
     const add = (to, g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); to.add(o); return o; };
 
     // from the dial up: the hour hand and its hub, 0.05 of air, the minute hand's hub and the hand on it, the pin
@@ -118,7 +118,7 @@ export default (size) => ({
     const minute = make('minute hand', [blade({ ...shape.minute, long: D.minuteL, start: shape.disc - 0.075, foot: D.minuteZ, top: D.minuteZ + D.handT }), hub(shape.disc, D.minuteZ - 0.04, discTop, { round: 0.06, hole, dome: 0.012 })]);
 
     const p = D.pinR - 0.028, lip = D.pinTop - 0.045, crown = []; for (let i = 0; i <= 6; i++) { const a = i / 6; crown.push([p * (1 - a), lip + 0.045 * (1 - (1 - a) ** 2.4)]); } crown[6][0] = 0.0005;
-    add(group, clean(lathe([[[p, D.dialTop - 0.05], [p, lip]], crown], { segs: 40 })), F.soft, 'pin');
+    add(group, clean(lathe([[[p, D.dialTop - 0.05], [p, lip]], crown], { segs: 40 })), pin, 'pin');
     add(group, clean(lathe([[[0.42, D.dialTop - 0.05], [0.42, D.hourZ]]], { segs: 24 })), F.dark, 'cannon');
 
     const stack = [['the dial', D.dialTop], ['the hour hand', D.hourZ - 0.02], ['its hub', hourTop], ['the minute hand\'s hub', D.minuteZ - 0.04], ['its top', discTop], ['the pin', D.pinTop], ['the crystal', D.glassTop - D.glassT]];

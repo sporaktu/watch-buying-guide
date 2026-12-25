@@ -67,7 +67,7 @@ float grain( vec2 at, float wide, float dots ) {
 const GROOVE = `
 vec2 vLean;
 float sheen( vec2 along ) {
-  float q = dot( along, vLean ); q *= q / 0.164;
+  float q = dot( along, vLean ); q *= q / ( 0.164 + 0.55 * max( dot( vLean, vLean ) - 0.133, 0.0 ) );      // tipped far, the fan stays wide
   return q < 0.8 ? 1.0 - q : 0.2 * exp( 4.0 - 5.0 * q );
 }
 `;
@@ -93,13 +93,14 @@ uniform vec3 uLight; uniform vec2 uField;`, tone: `{
     float far = length( at ), turn = atan( at.x, at.y ); vec2 out_ = at / max( far, 1e-3 );
     // outside: brushed from the middle outwards
     float hair = grain( vec2( turn * 8.0, far * 0.012 ), 0.03, dots * 8.0 / max( far, 1.0 ) ) + 0.7 * grain( vec2( turn * 8.0 + 5.0, far * 0.03 ), 0.08, dots * 8.0 / max( far, 1.0 ) );
-    vec3 brushed = uGround * ( mix( 0.8, 1.19, sheen( out_ ) ) + 0.09 * hair );
+    vec3 brushed = uGround * ( mix( 0.84, 1.16, sheen( out_ ) ) + 0.2 * hair );
     // inside: the waves, height cos( 2 pi ring )
     float lobe = fract( turn * ${f(WAVES.lobes / (2 * Math.PI))} ) * 2.0 - 1.0, ring = ( far - ${f(WAVES.deep)} * ( 1.0 - lobe * lobe ) ) / ${f(WAVES.pitch)} - ${f(WAVES.phase)};
     vec2 climb = out_ + vec2( out_.y, -out_.x ) * ( ${f(WAVES.deep * 4 * WAVES.lobes / (2 * Math.PI))} * lobe / max( far, 0.5 ) );
     float steep = length( climb ), seen = 1.0 - smoothstep( 0.22, 0.46, dots * steep / ${f(WAVES.pitch)} );
     float lit = sin( ring * PI2 ) * dot( climb / steep, vLean ) / 0.365, high = cos( ring * PI2 );
-    vec3 waves = uLight * exp( seen * ( 0.27 * lit + 0.13 * high - 0.07 * high * high ) );
+    float relief = seen * ( 0.29 * lit + 0.15 * high - 0.09 * high * high );
+    vec3 waves = uLight * exp( relief * mix( vec3( 1.0, 1.13, 1.24 ), vec3( 1.0 ), step( 0.0, relief ) ) );      // [R] their shade is warm
     // the field's edge: a low step whose wall leans outwards
     vec2 in_ = uField - abs( at ); float inside = min( in_.x, in_.y ), w = max( 0.03, dots );
     vec2 wall = in_.x < in_.y ? vec2( sign( at.x ), 0.0 ) : vec2( 0.0, sign( at.y ) );
