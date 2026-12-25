@@ -41,7 +41,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
 
   // A strap that goes on in a part of the case (a pad that lies under the back and whose ends lie under the strap) is held there: it leaves the
   // case bit by bit, over EASE mm, and what is sewn to it (the same name but for the last word) with it. from: where that begins, along its half.
-  const EASE = 9, sewn = (q) => q.part.o.name.replace(/\s*\S+$/, ''), ties = all.filter((q) => q.body.tied && q.half >= 0 && !still(q)).map((q) => ({ half: q.half, name: sewn(q), from: alongOf(q.half, q.half ? q.u0 : q.u1) }));
+  const EASE = 5, sewn = (q) => q.part.o.name.replace(/\s*\S+$/, ''), ties = all.filter((q) => q.body.tied && q.half >= 0 && !still(q)).map((q) => ({ half: q.half, name: sewn(q), from: alongOf(q.half, q.half ? q.u0 : q.u1) }));
   if (ties.length) for (const q of all) q.tie = still(q) ? null : ties.find((e) => e.half === q.half && e.name === sewn(q)) || null;
 
   // ---- The head: its underside, and its top for the fingers
