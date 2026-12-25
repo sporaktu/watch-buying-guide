@@ -22,8 +22,8 @@ export const FOLD = {
   cover: [84.7, 101.7], bar: [88.5, 91.1], coverIn: 9.65, coverOut: 11.75,              // the D from end to end, its crossbar, half widths
   coverTop: [[84.7, 1.3], [88.6, 2.05], [92.5, 2.55], [96.6, 2.7], [101.7, 2.5]], coverT: 0.95,          // its outer face, and how thick it is
   flankIn: [[85.2, -5.1], [88, -5.3], [92, -5.1], [95, -4.65], [98.1, -4.1]],           // its flanks' edge towards the wrist
-  post: [94.6, 97],      // the inner frame's crossbar: [R] WSTA0141-4 and -7, WGTA0300-6, good to about 0.8
-  frameIn: [[92.8, -5.3], [94.5, -5.55], [97, -5.6], [99, -5.2], [100.5, -4.3], [102.2, -2.6]], frameT: 0.95,      // its face towards the wrist
+  post: [93.15, 95.45],  // the inner frame's crossbar: [R] WSTA0141-4, set right for its perspective by the D's two flanks, good to about 0.3
+  frameIn: [[90.5, -4.8], [93.2, -4.6], [95.5, -4.2], [97, -3.9], [98.5, -3.35], [99.75, -2.4], [100.75, -1.85]], frameT: 0.95,      // its face towards the wrist
   holes: 7, holeEnd: 100.4, holePitch: 6.2, holeR: 0.75,      // six holes are seen below the D in WSTA0141-5; the last lies under the D's round [E]. No picture shows a pin in any
 };
 

@@ -46,7 +46,7 @@ const evenly = (line, m) => Array.from({ length: m + 1 }, (_, k) => { const y = 
 const faced = (line, side) => line.map((p, i) => { if (p.length > 2) return p; const a = line[max(i - 1, 0)], b = line[min(i + 1, line.length - 1)], l = hypot(b[0] - a[0], b[1] - a[1]), s = side * sign(b[0] - a[0]); return [p[0], p[1], -s * (b[1] - a[1]) / l, s * (b[0] - a[0]) / l]; });
 
 /** A skin between two rows of points { p, n }; each quad is turned the way its normals look. */
-function skin(A, B, mirror) {
+export function skin(A, B, mirror) {
   const P = [], N = [], U = [], m = mirror ? -1 : 1, v = (q) => { P.push(q.p[0], m * q.p[1], q.p[2]); N.push(q.n[0], m * q.n[1], q.n[2]); U.push(m * q.p[1] / BRUSH_TILE, q.p[0] / BRUSH_TILE + (abs(q.n[0]) > 0.7 ? q.p[2] / BRUSH_TILE : 0)); };
   for (let i = 0; i + 1 < A.length; i++) for (const [a, b, c] of [[A[i], A[i + 1], B[i + 1]], [A[i], B[i + 1], B[i]]]) {
     const e = b.p.map((q, k) => q - a.p[k]), f = c.p.map((q, k) => q - a.p[k]), w = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], d = w[0] * (a.n[0] + b.n[0] + c.n[0]) + w[1] * (a.n[1] + b.n[1] + c.n[1]) + w[2] * (a.n[2] + b.n[2] + c.n[2]);
@@ -74,7 +74,7 @@ function body(out, { outer, inner, x0, x1, r0, r1, flanks = [true, true], mirror
   [-1, 1].forEach((s, i) => { if (flanks[i]) add('satin', row(O, s, PI / 2), row(I, s, PI / 2)); });
 }
 
-const stadium = (l, w, n = 10) => [1, -1].flatMap((s) => Array.from({ length: n + 1 }, (_, i) => { const a = -PI / 2 + PI * i / n; return [s * (l - w + w * cos(a)), s * w * sin(a), s * cos(a), s * sin(a)]; }));
+export const stadium = (l, w, n = 10) => [1, -1].flatMap((s) => Array.from({ length: n + 1 }, (_, i) => { const a = -PI / 2 + PI * i / n; return [s * (l - w + w * cos(a)), s * w * sin(a), s * cos(a), s * sin(a)]; }));
 
 export default (size) => ({
   buildClasp({ metal, model, renderer }) {
