@@ -111,7 +111,7 @@ const DIALS = {
     track: { x: 5.59, y: 5.575, hour: [0.385, 0.43], quarter: 0.45, minute: [0.046, 0.4], round: 0.04, skip: [13, 14, 15, 16, 17] },
     name: [-3.38, 3.4, 2.935, 0.7], swiss: [-2.37, 2.37, -10.05, 0.35, 0.055], auto: { left: -2.704, foot: -4, cap: 0.4375, pen: 0.04 },
     sign: { cap: 0.185, wide: 0.86, bolder: 0, from: [-4.767, -8.976], to: [-3.839, -7.964], at: [0, 0.224, 0.476, 0.74, 0.906, 1.11, 1.373] },
-    date: { x: 6.84, y: 0.03, frame: [1.155, 1.015], hole: [0.82, 0.7], slope: 0.22, disc: 0.36, digit: [0.59, 0.85, 0.135], one: 0.15, gap: 0.12 },
+    date: { x: 6.84, y: 0.03, frame: [1.155, 1.015], hole: [0.82, 0.7], slope: 0.22, disc: 0.36, digit: [0.58, 0.85, 0.15], one: 0.155, gap: 0.11 },
   },
 };
 const ROLL = 0.1, WINDOW = 0.07;      // [R] the edge of the metal is rolled over so far; half the width of a groove
@@ -283,21 +283,22 @@ const PATTERN = {
     float far = max( length( at ), 1e-3 ), turn = atan( at.x, at.y ); vec2 out_ = at / far; vec3 a = normalize( eye + lamp( 1.0 ) ), b = normalize( eye + lamp( -1.0 ) );
     float p = dot( out_, a.xy ) / a.z, q = dot( out_, b.xy ) / b.z, wide = dots * 6.0 / max( far, 1.0 ),
       hair = grain( vec2( turn * 6.0, far * 0.03 ), 0.02, wide ) + 0.8 * grain( vec2( turn * 6.0 + 5.0, far * 0.05 ), 0.045, wide ) + 0.5 * grain( vec2( turn * 6.0 + 11.0, far * 0.02 ), 0.11, wide );
-    float sheer = exp( -p * p / 0.042 ) + 0.92 * exp( -q * q / 0.042 ) + 0.4 * out_.x * out_.x; sheer = clamp( sheer / ( 1.0 + 0.12 * sheer ) + 1.1 * uGrain * hair, 0.0, 1.05 );
+    float sheer = exp( -p * p / 0.038 ) + 0.94 * exp( -q * q / 0.038 ) + 0.1 * out_.x * out_.x; sheer = clamp( sheer / ( 1.0 + 0.12 * sheer ) + 1.1 * uGrain * hair, 0.0, 1.05 );
     tone = mix( sqrt( uShade ), sqrt( uLight ), sheer ); tone *= tone; tone *= 1.0 + uGrain * ( 0.55 * hair + 0.9 * grain( at + 5.3, 0.021, dots ) );`,
 };
-const GRAIN = { brushed: 0.14, 'brushed-date': 0.1, sunray: 0.15, 'sunray-gold': 0.17 };      // [R] the macros: 9, 6, 10 and 12 steps of 255 from dot to dot
+const GRAIN = { brushed: 0.26, 'brushed-date': 0.18, sunray: 0.24, 'sunray-gold': 0.28 };      // [R] the macros: 9, 6, 10 and 12 steps of 255 from dot to dot
 // The frames [R] the macros, against the ground: the groove's floor where it runs up and down and where it runs across, its edge turned from the lamp, its edge turned to it
-const FRAME = { brushed: [0.97, 0.84, 0.7, 1.05], 'brushed-date': [1.04, 1.05, 0.9, 1.07], sunray: [1.07, 1.12, 0.84, 1.12], 'sunray-gold': [1, 1, 0.86, 1.08] };
+// in tones of the screen, hence the power below
+const FRAME = { brushed: [0.97, 0.86, 0.7, 1.05], 'brushed-date': [1.03, 1.04, 0.92, 1.06], sunray: [1.02, 1.05, 0.86, 1.08], 'sunray-gold': [1, 1, 0.88, 1.05] };
 // how wide the print's edge is rolled: the 21.2's is thick and soft, the others' thin
-const THICK = { sunray: 0.05, 'sunray-gold': 0.05 };
+const THICK = { sunray: 0.07, 'sunray-gold': 0.07 };
 
 /** The dial's plate: brushing, frames, print and the shade at the numerals' foot. The slopes round the date have no brushing. */
 function groundOf(paint_, dots, [w, h], face, set, id) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0 }), color = (c) => ({ value: new THREE.Color(c) }), { frames, corner, gap, beside } = set.grooves;
   return hook(m, `ground ${face.pattern}`, {
     uniforms: { uPaint: { value: paint_ }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots }, uGround: color(face.ground), uLight: color(face.light ?? face.ground), uShade: color(face.shade ?? face.ground), uInk: color(face.ink), uCut: color(face.groove ?? face.ground), uFloor: { value: face.groove === undefined ? 0 : 1 },
-      uGrain: { value: GRAIN[id] }, uFrame: { value: new THREE.Vector4(...FRAME[id]) }, uThick: { value: THICK[id] ?? 0.018 }, uFrames: { value: frames.map((v) => new THREE.Vector2(...v)) }, uGap: { value: new THREE.Vector4(...gap, ...(beside || [9, 9])) } },
+      uGrain: { value: GRAIN[id] }, uFrame: { value: new THREE.Vector4(...FRAME[id].map((v) => v ** 2.2)) }, uThick: { value: THICK[id] ?? 0.018 }, uFrames: { value: frames.map((v) => new THREE.Vector2(...v)) }, uGap: { value: new THREE.Vector4(...gap, ...(beside || [9, 9])) } },
     head: `
 uniform vec3 uLight, uShade, uInk, uCut; uniform float uGrain, uFloor, uThick; uniform vec4 uFrame; uniform vec2 uFrames[ 3 ]; uniform vec4 uGap;`,
     swaps: [
@@ -317,11 +318,11 @@ uniform vec3 uLight, uShade, uInk, uCut; uniform float uGrain, uFloor, uThick; u
       if ( i == 2 && at.y < 0.0 && q.y > q.x ) open_ = smoothstep( uGap.x - soft, uGap.x, at.x ) * ( 1.0 - smoothstep( uGap.y, uGap.y + soft, at.x ) );
       if ( i == 0 && at.x > 0.0 && q.x > q.y ) open_ = smoothstep( uGap.z - soft, uGap.z, at.y ) * ( 1.0 - smoothstep( uGap.w, uGap.w + soft, at.y ) );
       float in_ = ( 1.0 - smoothstep( 1.0 - 0.6 * dots / w, 1.0 + 0.9 * dots / w, abs( g ) ) ) * ( 1.0 - open_ ) * min( ${f(WINDOW)} / w, 1.0 );
-      float side_ = -sign( g ) * dot( away, key.xy ) / 0.68, rim = smoothstep( 0.45, 0.85, abs( g ) ), cross_ = abs( away.y );       // the wall leans back towards the middle of the groove
+      float side_ = -sign( g ) * dot( away, key.xy ) / 0.68, rim = smoothstep( 0.45, 0.75, abs( g ) ), cross_ = abs( away.y );       // the wall leans back towards the middle of the groove
       vec3 floor_ = mix( tone * mix( uFrame.x, uFrame.y, cross_ ), uCut, uFloor * 0.85 );
-      tone = mix( tone, min( floor_ * mix( 1.0, side_ > 0.0 ? mix( 1.0, uFrame.w, side_ ) : mix( 1.0, uFrame.z, min( -1.2 * side_, 1.0 ) ), rim ), vec3( 0.93 ) ), in_ );
+      tone = mix( tone, min( floor_ * mix( 1.0, side_ > 0.0 ? mix( 1.0, uFrame.w, side_ ) : mix( 1.0, uFrame.z, min( -1.4 * side_, 1.0 ) ), rim ), vec3( 0.93 ) ), in_ );
     }
-  } else tone *= 1.0 + 0.45 * dot( vFace.xy, key.xy );       // the slopes of the date's frame
+  } else { lit = sqrt( lit ); tone *= 1.0 + 0.5 * max( dot( vFace.xy, key.xy ), 0.0 ); }       // the slopes of the date's frame: little darker than the dial on the shaded side, a little lighter on the other [R]
   vec4 dab = textureGrad( uPaint, spot, 0.7 * dx / uSize, 0.7 * dy / uSize );
   // the print stands up a little: its edges shine where they face the lamp
   float e = max( uThick * 0.6, dots ), lod = log2( max( uThick * 1.2, dots ) * uDots );
@@ -329,7 +330,7 @@ uniform vec3 uLight, uShade, uInk, uCut; uniform float uGrain, uFloor, uThick; u
   float shine = smoothstep( 0.12, 0.6, -dot( slope, normalize( key.xy + 1e-4 ) ) ) * ( 1.0 - smoothstep( 0.03, 0.08, dots ) );
   float foot = vFace.z > 0.98 ? textureLod( uPaint, spot, max( log2( dots * uDots ), 0.0 ) ).g : 0.0;
   vec3 ground = tone * lit * ( 1.0 - 0.34 * foot * foot );
-  outgoingLight = sent( mix( ground, uInk * lit + 0.11 * shine * lit, dab.r ) );
+  outgoingLight = sent( mix( ground, uInk * lit + 0.15 * shine * lit, dab.r ) );
 }
 #include <opaque_fragment>`],
     ],
@@ -354,12 +355,16 @@ uniform vec3 uRow;`,
   float sure = min( length( way ), 1.0 ), lean = 1.15 * g * smoothstep( 0.1, 0.8, sure ); vec2 to = way / max( length( way ), 1e-4 );
   // [R] in every numeral the tone falls from its upper edge to its lower one: its top is a little domed across the row
   vec2 dome = abs( at.y ) > uRow.y - uRow.z ? vec2( 0.0, at.y - sign( at.y ) * uRow.y ) : vec2( at.x - sign( at.x ) * uRow.x, 0.0 );
-  vec3 n = normalize( vec3( to * sin( lean ) + 0.05 * clamp( dome / uRow.z, -1.0, 1.0 ), cos( lean ) ) ); if ( vFace.z < 0.1 ) n = normalize( vFace );
+  vec3 n = normalize( vec3( to * sin( lean ) + 0.04 * clamp( dome / uRow.z, -1.0, 1.0 ), cos( lean ) ) ); if ( vFace.z < 0.1 ) n = normalize( vFace );
   vec3 eye = ours( normalize( vViewPosition ) ), key = lamp( 1.0 ), back = reflect( -eye, n );
   // one broad light round the lamp: the flat top lies on its slope, so the tone runs over the dial and goes as the watch turns
-  float s = dot( back, key ), away_ = clamp( -1.6 * dot( n.xy, key.xy ), 0.0, 1.0 ), low = mix( 0.62, 0.08, smoothstep( 0.05, 0.3, away_ ) ), k = max( low, 1.0 + 2.6 * ( s - 0.733 ) );
-  k = mix( k, max( k, 1.9 ), smoothstep( 0.1, 0.35, dot( n.xy, key.xy ) ) );       // the roll on the lit side stays bright down to the dial
-  vec3 tone = k < 1.0 ? uGround * k : mix( uGround, vec3( 0.94 ), 1.0 - exp( -1.5 * ( k - 1.0 ) ) );
+  float s = dot( back, key ), turn = dot( to, normalize( key.xy + 1e-4 ) ) * smoothstep( 0.1, 0.8, sure );
+  float k = clamp( 1.0 + 1.9 * ( s - 0.733 ), 0.62, 1.22 );       // the flat never goes black, nor as light as the dial: the hours stay readable
+  k = mix( k, 2.3, smoothstep( 0.05, 0.45, turn ) * smoothstep( 0.1, 0.35, g ) );       // the roll towards the lamp shines
+  k = mix( k, 0.1, ( 1.0 - smoothstep( -0.5, 0.3, turn ) ) * smoothstep( 0.42, 0.75, g ) );       // the roll away from it mirrors the dark
+  k *= mix( 1.0, 0.45, smoothstep( 0.8, 0.95, g ) * ( 1.0 - smoothstep( 0.2, 0.5, turn ) ) );       // and right at the foot a dark line
+  if ( vFace.z < 0.1 ) k = 0.3 + 0.5 * max( dot( vFace.xy, key.xy ), 0.0 );
+  vec3 tone = min( uGround * k, vec3( 0.93 ) );
   outgoingLight = sent( tone * lit );
 }
 #include <opaque_fragment>`],
@@ -385,7 +390,7 @@ function disc({ hole, digit: [wide, tall, pen], one, gap }, face, aniso) {
   const x = c.getContext('2d'), tone = new THREE.Color(face.ground).getStyle(), ink = new THREE.Color(face.ink).getStyle();
   const show = (day) => {
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = tone; x.fillRect(0, 0, c.width, c.height);
-    for (const [dx, dy, reach, dark] of [[0, 1, 0.42, 0.42], [1, 0, 0.36, 0.4], [-1, 0, 0.12, 0.2]]) { const g = x.createLinearGradient(dx < 0 ? c.width : 0, 0, dx * reach * k + (dx < 0 ? c.width : 0), dy * reach * k); g.addColorStop(0, `rgba(20,20,22,${dark})`); g.addColorStop(0.5, `rgba(20,20,22,${dark * 0.28})`); g.addColorStop(1, 'rgba(20,20,22,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
+    for (const [dx, dy, reach, dark] of [[0, 1, 0.4, 0.55], [1, 0, 0.4, 0.6], [-1, 0, 0.1, 0.3]]) { const g = x.createLinearGradient(dx < 0 ? c.width : 0, 0, dx * reach * k + (dx < 0 ? c.width : 0), dy * reach * k); g.addColorStop(0, `rgba(20,20,22,${dark})`); g.addColorStop(0.5, `rgba(20,20,22,${dark * 0.3})`); g.addColorStop(1, 'rgba(20,20,22,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); }
     x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2); x.strokeStyle = ink; x.lineCap = 'round'; x.lineJoin = 'round';
     const list = [...String(day)], w = list.map((d) => (d === '1' ? one : wide)), all = w.reduce((s, v) => s + v, gap * (list.length - 1)); let at = -all / 2;
     list.forEach((d, i) => {
