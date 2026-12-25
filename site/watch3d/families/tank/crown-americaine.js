@@ -15,7 +15,7 @@ const RING = 0.27;             // the ring's length along the crown
 const TUBE = 0.75;             // [E] the tube behind it, as a share of its radius
 // The stone's cut, as shares of its radius: the table's corners, and the points where three facets meet
 const TABLE = 0.63, POINT = 0.9;
-const CLEAR = 0.42;            // [R] WGTA0300-4, WGTA0296-3: the light goes to and fro in a cut stone, so its colour per mm is this much weaker than the cabochon's
+const CLEAR = 0.5;             // [R] WGTA0300-4, WGTA0296-3: the light goes to and fro in a cut stone, so its colour per mm is this much weaker than the cabochon's
 const BELOW = 0.95;            // [E] the depth of its cut under the setting, seen only as the light it throws back
 
 /** The stone's facets, x from its setting: the table, eight kites from the table's corners to the setting, eight triangles on the table's
@@ -73,12 +73,12 @@ function cutStone(name, foot, z, L, planes) {
             // the room a little out of focus, never quite dark by day; the setting behind it throws some of the light back
             vec3 way3 = envMapRotation * ( vStoneTurn * go );
             vec3 room = mix( textureLod( envMap, way3, roughnessToMip( 0.2 ) ).rgb, textureLod( envMap, way3, roughnessToMip( 0.6 ) ).rgb, 0.4 ) * envMapIntensity;
-            room = max( room, vec3( 0.3 * smoothstep( 0.05, 0.1, envMapIntensity ) ) ) * ( below ? 0.6 : 1.0 );
+            room = max( room, vec3( 0.16 * smoothstep( 0.05, 0.1, envMapIntensity ) ) ) * ( below ? 0.5 : 1.0 );
             glow += left * ( 1.0 - back ) * exp( -stoneTakes * way ) * min( room, vec3( 4.0 ) );
           }
           left *= back; d = reflect( d, -m );
         }
-        glow += left * exp( -stoneTakes * way ) * 0.35 * smoothstep( 0.05, 0.1, envMapIntensity );   // what is still going to and fro
+        glow += left * exp( -stoneTakes * way ) * 0.18 * smoothstep( 0.05, 0.1, envMapIntensity );   // what is still going to and fro
         outgoingLight += glow;
       }
       #else

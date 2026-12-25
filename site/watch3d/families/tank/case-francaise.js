@@ -26,17 +26,18 @@ const LEDGE = 0.22;            // [R] WSTA0105-3: the smooth slope between the g
  *  Between them the skin lies on an arc, level at the inner edge [R]: the notch at the crown and the bow of the ends both fit it. */
 function sides(D) {
   const front = curve(D.front), top = curve(D.panelTop), bottom = curve(D.panelBottom), k = D.endY / 16;
-  const y1 = D.panelY - 0.3 * k, reach = D.endY - D.panelY, corner = D.panelBottom.at(-1), floorX = D.crownX0 - FLOOR, rimX = D.outerX - LINE, x0 = D.innerX + EASE;
+  const y1 = D.panelY - 0.75 * k, reach = D.endY - D.panelY, corner = D.panelBottom.at(-1), floorX = D.crownX0 - FLOOR, rimX = D.outerX - LINE, x0 = D.innerX + EASE;
   const shift = (y) => reach * smooth((y / y1 - 0.45) / 0.55);
   const ys = [...steps(4, (t) => D.notchIn * t), ...steps(4, (t) => lerp(D.notchIn, D.notchOut, t)).slice(1), ...steps(30, (t) => lerp(D.notchOut, y1, 1 - (1 - t) ** 1.5)).slice(1)];
   const tail = [corner[0] + TAIL * k, corner[1] - 0.03];
-  /** Over the tip T to the corner C: a round of the length r, then straight. */
-  const over = (A, T, C, r) => {
-    const l = hypot(C[0] - T[0], C[1] - T[1]), B = [0, 1].map((i) => T[i] + (C[i] - T[i]) * r / l);
+  /** Over the tip to the corner C: a round of the length r that reaches just as far out as T, then straight. */
+  const over = (A, tip, C, r) => {
+    const l = hypot(C[0] - tip[0], C[1] - tip[1]), B = [0, 1].map((i) => tip[i] + (C[i] - tip[i]) * r / l), T = [...tip];
+    for (let i = 0; i < 40; i++) { const d = 2 * T[0] - A[0] - B[0], t = min(1, max(0, (T[0] - A[0]) / d)); T[0] += tip[0] - ((1 - t) ** 2 * A[0] + 2 * t * (1 - t) * T[0] + t * t * B[0]); }
     return [...steps(9, (t) => [0, 1].map((i) => (1 - t) ** 2 * A[i] + 2 * t * (1 - t) * T[i] + t * t * B[i])).slice(1), ...steps(8, (t) => [0, 1].map((i) => lerp(B[i], C[i], t))).slice(1)];
   };
-  const P = [...ys.map((y) => [y, top(y)]), ...over([y1, top(y1)], [D.panelY, top(D.panelY)], corner, 0.6 * k)];
-  const S = [...ys.map((y) => [y + shift(y), front(y + shift(y))]), ...over([y1 + reach, front(y1 + reach)], [D.endY, front(D.endY)], tail, 0.6 * k)];
+  const P = [...ys.map((y) => [y, top(y)]), ...over([y1, top(y1)], [D.panelY, top(D.panelY)], corner, 1.1 * k)];
+  const S = [...ys.map((y) => [y + shift(y), front(y + shift(y))]), ...over([y1 + reach, front(y1 + reach)], [D.endY, front(D.endY)], tail, 1.1 * k)];
   // the underside, from the middle out to the corner
   const under = (y) => { const w = smooth((y / corner[0] - 0.6) / 0.4); return [[y, bottom(y)], [y + w * TAIL * k, bottom(y) - 0.03 * w]]; };
   const u = (x) => (x - x0) / (rimX - x0), at = (p, s, x) => [0, 1].map((i) => s[i] + (p[i] - s[i]) * u(x) ** 2);
