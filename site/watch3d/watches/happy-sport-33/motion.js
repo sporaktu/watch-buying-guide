@@ -156,12 +156,12 @@ export function makeStones({ seats, room, o = MOTION }) {
  * Runs the stones through a long, rough handling and lists what went wrong: one in another or in the wall, one that never
  * comes to rest, or a pinned picture that is not the same twice. bad is empty when nothing did.
  */
-export function checkStones(setup) {
+export function checkStones(setup, full = true) {
   const bad = [], S = makeStones(setup), need = (ok, t) => { if (!ok) bad.push(t); };
   need(S.deepest() <= 5e-4, `the stones' first places overlap by ${S.deepest().toFixed(3)}`);
   let deepest = -1, slid = 0, turned = 0, seed = 11, slowest = 0, restless = 0;
   const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-  for (let n = 0; n < 24; n++) {
+  for (let n = 0; n < (full ? 24 : 2); n++) {
     const az = 6.283 * rnd(), tip = 1.5 * rnd(), down = [Math.sin(tip) * Math.cos(az), Math.sin(tip) * Math.sin(az), -Math.cos(tip)];
     for (let k = 0; k < 20; k++) {
       const was = S.stones.map((p) => [p.x, p.y, p.a]);
@@ -171,6 +171,7 @@ export function checkStones(setup) {
     }
   }
   need(deepest < 0.01, `a stone ran ${deepest.toFixed(3)} into another or into the wall`);
+  if (!full) return { bad, deepest: +deepest.toFixed(4) };
   need(slid > 60, 'the stones hardly slide'); need(turned > 6, 'the stones hardly spin');
   for (let n = 0; n < 16; n++) {
     const az = n * 0.3927, down = [0.62 * Math.cos(az), 0.62 * Math.sin(az), -0.785];

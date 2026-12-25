@@ -18,7 +18,7 @@ const row = (kinds) => kinds.map((kind, i) => { const a = -Math.PI / 2 + (i - 2)
 export const LAID = {
   diamonds: row(['diamond', 'diamond', 'diamond', 'diamond', 'diamond']),
   rubies: row(['diamond', 'ruby', 'ruby', 'diamond', 'ruby']),
-  hearts: [['diamond', -9.1, -6.55, 0.4], ['shell', -4.0, -7.2, 0.26], ['diamond', 0, -11.25, 1.1], ['shell-pink', 4.0, -7.2, -0.49], ['diamond', 9.1, -6.55, 2]],
+  hearts: [['diamond', -8.256, -7.7, 0.4], ['shell', -3.562, -9.437, 0.255], ['diamond', -0.117, -11.289, 1.1], ['shell-pink', 3.363, -9.507, -0.269], ['diamond', 8.095, -7.869, 2]],       // as the solver left them, from the picture's places
 };
 const heartR = (a) => { const t = Math.abs(((a - Math.PI / 2) % TAU + 3 * Math.PI) % TAU - Math.PI) / (5 * Math.PI / 180), i = Math.min(35, Math.floor(t)); return D.heart[i] + (D.heart[i + 1] - D.heart[i]) * (t - i); };
 /** A heart as joined rounds, for its knocks: [x, y, r], all inside its outline and touching it. */
@@ -30,8 +30,8 @@ const HEART = (() => {
 })();
 export const seatOf = ([kind, x, y, a]) => (kind.startsWith('shell') ? { x, y, a, parts: HEART } : { x, y, a, r: D.seatR, spin: Math.sin(7 * x) > 0 ? 1 : -1 });
 
-/** Where the knocking and sliding of a version is checked, for node and for report.warnings. */
-export const checkVersion = (stones) => checkStones({ seats: LAID[stones].map(seatOf), room: D.roomR });
+/** Where the knocking and sliding of a version is checked: whole in node, which takes up to 2.4 s, and a short run of it on the page for report.warnings. */
+export const checkVersion = (stones, full = true) => checkStones({ seats: LAID[stones].map(seatOf), room: D.roomR }, full);
 
 function buildSeat() {
   const h = D.seatH, g = D.seatGirdle, R = D.seatR, r = D.seatRimR, s = D.stoneShowR;
@@ -77,7 +77,7 @@ export const live = { now: null };
 function buildStones({ frozen = false, report, model, F, metals }) {
   const kind = model.stones, laid = LAID[kind], group = new THREE.Group(), trim = metals(model).trim;
   group.name = 'stones';
-  const checked = checkVersion(kind);
+  const checked = checkVersion(kind, false);
   if (report) { report.warnings.push(...checked.bad.map((t) => `stones: ${t}`), ...checkGem().map((t) => `stones: ${t}`)); report.stones = checked; }
 
   const seat = buildSeat(), metal = F.overDial(F.copy(trim.polished)), cup = trim.polished.color, girdle = D.seatH + 0.04 - gemHeights().top * D.stoneR;
