@@ -77,6 +77,7 @@ export const SIZES = {
   'tudor-royal-30': { diameter: 30, thickness: 8.7, lugToLug: 35.8 },   // M P P
   'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
   'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
+  'jlc-reverso-small': { diameter: 21, thickness: 7.4, lugToLug: 35.8 },   // M M M; a rectangle: 21 is its width
   'yacht-master': { diameter: 40, thickness: 11.6, lugToLug: 47.1 },   // M P P
   'yacht-master-37-268622': { diameter: 37, thickness: 10.8, lugToLug: 43.6 },   // M P P
   'yacht-master-42-226627': { diameter: 42, thickness: 11.6, lugToLug: 50.3 },   // M P P
