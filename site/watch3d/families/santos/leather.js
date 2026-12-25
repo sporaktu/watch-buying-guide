@@ -136,9 +136,9 @@ const KINDS = {
 };
 
 /**
- * The materials of a strap. look: { kind, color, edge, stitch, crease, lining }; box: the plan's place { p0, len, half }; marks: { furrows, holes };
+ * The materials of a strap. look: { kind, color, edge, stitch, crease, lining, under }; box: the plan's place { p0, len, half }; marks: { furrows, holes };
  * creases: { short, long }; plainFrom: from here on the half at 12 has no scales (it is hidden, or taken for the loops).
- * Returns { hide, lining, edge, thread, hole, all, dispose }.
+ * Returns { hide, lining, edge, thread, sewn, hole, all, dispose }.
  */
 export function makeLeather({ M, renderer, look, box, marks, creases, plainFrom }) {
   const K = KINDS[look.kind], own = [], color = (c) => new THREE.Color(c), r = rng(1904), base = color(look.color);
@@ -180,7 +180,8 @@ export function makeLeather({ M, renderer, look, box, marks, creases, plainFrom 
   const lining = look.kind === 'rubber' ? hide : skin('lining', physical(look.lining ? color(look.lining) : base.clone().multiplyScalar(0.72), { roughness: 0.72, specularIntensity: 0.45 }), { uTile: { value: calf } }, `
     vec4 fine = texture2D( uTile, vMm.yx / ${TILE.toFixed(1)} ); press = ( fine.gr - 0.5 ) * 1.4; diffuseColor.rgb *= 1.0 + 0.42 * ( fine.a - 0.5 );`, [0.14, 0.18]);
   const edge = look.kind === 'rubber' ? hide : skin('edge', physical(color(look.edge), { roughness: 0.5, specularIntensity: 0.7, clearcoat: 0.25, clearcoatRoughness: 0.35 }), {}, '', [0.24, 0.3]);
-  const thread = skin('thread', physical(color(look.stitch), { roughness: 0.7, specularIntensity: 0.4 }), { uTile: { value: cord } }, 'vec4 fine = texture2D( uTile, vMm ); press = ( fine.rg - 0.5 ) * 0.9; diffuseColor.rgb *= 0.42 + 0.85 * fine.a;', [0.26, 0.32]);
+  const cordOf = (name, c) => skin(name, physical(color(c), { roughness: 0.7, specularIntensity: 0.4 }), { uTile: { value: cord } }, 'vec4 fine = texture2D( uTile, vMm ); press = ( fine.rg - 0.5 ) * 0.9; diffuseColor.rgb *= 0.42 + 0.85 * fine.a;', [0.26, 0.32]);
+  const thread = cordOf('thread', look.stitch), sewn = look.under ? cordOf('sewn', look.under) : thread;      // the lining may be sewn in another color
   const hole = skin('hole', physical(color(look.edge).multiplyScalar(0.5), { roughness: 0.95, specularIntensity: 0.2, side: THREE.DoubleSide }), {}, '', [0.1, 0.12]);
-  return { hide, lining, edge, thread, hole, all: own, dispose() { for (const x of own) x.dispose(); } };
+  return { hide, lining, edge, thread, sewn, hole, all: own, dispose() { for (const x of own) x.dispose(); } };
 }

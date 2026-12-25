@@ -9,7 +9,7 @@ import { roundRect } from './size.js';
 import { Skin, sheet, smooth, allRound, screw, stand, slope, groupOf, freeing } from './case.js';
 
 /** The even polynomial of the given number of terms that comes nearest to a table [[y, z], ...]: a curve with no waves in it. */
-export function fitted(table, terms = 5) {
+export function fitted(table, terms = 3) {
   const e = table[table.length - 1][0], A = Array.from({ length: terms }, () => Array(terms + 1).fill(0));
   for (const [y, z] of table) { const p = Array.from({ length: terms }, (_, k) => (y / e) ** (2 * k)); for (let i = 0; i < terms; i++) { for (let j = 0; j < terms; j++) A[i][j] += p[i] * p[j]; A[i][terms] += p[i] * z; } }
   for (let i = 0; i < terms; i++) {
@@ -18,7 +18,8 @@ export function fitted(table, terms = 5) {
     for (let r = 0; r < terms; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c <= terms; c++) A[r][c] -= f * A[i][c]; }
   }
   const c = A.map((r, i) => r[terms] / r[i]);
-  return (y) => { const t = Math.min(1.02, Math.abs(y) / e) ** 2; let s = 0; for (let k = terms - 1; k >= 0; k--) s = s * t + c[k]; return s; };
+  const off = table[0][1] - c[0];   // the height on the 3-9 line is kept to the hundredth: the watch's thickness hangs on it
+  return (y) => { const t = Math.min(1.02, Math.abs(y) / e) ** 2; let s = 0; for (let k = terms - 1; k >= 0; k--) s = s * t + c[k]; return s + off * Math.max(0, 1 - t) ** 2; };
 }
 
 export default function (size) {

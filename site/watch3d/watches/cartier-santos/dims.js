@@ -55,6 +55,6 @@ export const size = sizeOf({ D, over: { across: 39.8, thick: 9.38, lugToLug: 47.
     kind: 'fold', bar: [19.9, 0.8], heading0: -34 * Math.PI / 180, lugX: 10.45,   // [R] the bar lies under the bezel's end
     width: 20.7, end: 17.6, top: 1.45, under: 1.4, endTop: 1.05, endUnder: 1.05,   // [R] 2.8 thick at the lugs, about 2.1 at the buckle
     at: 80, cover: 14.8, hinge: 26, tail: 20,     // [E] the cover's bar; [R] the cover along the strap, bar to hinge, bar to the tip of the tail
-    holes: [57, 63.5, 70, 76.5, 83], inUse: 2,   // [R] 6.5 apart; [E] which
+    holes: [57.6, 64.1, 70.6, 77.1, 83.6], inUse: 3,   // [R] 6.5 apart; [E] which
   } } });
 export const { checkDims } = size;

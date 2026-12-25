@@ -25,17 +25,20 @@ export default function (size) {
 
   // ---- the engraving. Places read off WSSA0039-06 (large), mm from the plate's middle; the medium's (WSSA0029-06) are the same less 2%
   const K = 0.8 + 0.2 * D.backPanelX / 12.9, CAP = 1.11, HALF = 10.7, PX = 2048;   // [R]
-  const NUMBER = own('back', 'NUMBER', D.backHollowR ? '4072' : '4075');            // [M]
+  // [M] the last line by metal: the case's metal and the watch's number. Read off WSSA0018-07, WGSA0029-07, WSSA0089-05 (large), WSSA0029-06, WGSA0030-05 (medium)
+  const NUMBER = own('back', 'NUMBER', D.backHollowR ? { steel: '4072', gold: '4071', titanium: '4683' } : { steel: '4075', gold: '4073', titanium: '' });
   const SANS = "Arial, 'Liberation Sans', Helvetica, Roboto, sans-serif";
   /** One word between two places on a line. */
   const word = (x, text, a, b, y, cap = CAP) => { x.save(); x.translate((a + b) / 2, y); letters(x, text, cap, { weight: 400, family: SANS, fit: b - a }); x.restore(); };
   /** 000000XX in the wide round figures of the serial number. */
-  function serial(x, a, b, y) {
+  function serial(x, a, b, y, hash = false) {
     const n = 8, p = (b - a) / n, w = p * 0.92, t = 0.16;
     x.save(); x.lineWidth = t; x.lineCap = 'butt';
     for (let i = 0; i < n; i++) {
       const c = a + p * (i + 0.5); x.beginPath();
-      if (i < 6) x.ellipse(c, y, (w - t) / 2, (CAP - t) / 2, 0, 0, 2 * Math.PI);
+      if (i >= 6 && hash) for (const s of [1, -1]) {   // the titanium watch is pictured with 000000##
+        x.moveTo(c + s * 0.18 - 0.12, y - CAP / 2); x.lineTo(c + s * 0.18 + 0.12, y + CAP / 2); x.moveTo(c - w / 2, y + s * 0.19); x.lineTo(c + w / 2, y + s * 0.19);
+      } else if (i < 6) x.ellipse(c, y, (w - t) / 2, (CAP - t) / 2, 0, 0, 2 * Math.PI);
       else for (const s of [1, -1]) { x.moveTo(c - w / 2, y - s * CAP / 2); x.lineTo(c + w / 2, y + s * CAP / 2); }
       x.stroke();
     }
@@ -51,15 +54,17 @@ export default function (size) {
     x.restore();
   }
   /** The cuts as two maps. floor: how much the floor of a cut hides the metal: little in pale steel, all of it in the black [R]. */
-  function engraving(M, gold, floor) {
+  function engraving(M, metal, floor) {
+    const gold = metal === 'yellow' || metal === 'rose', titanium = metal === 'titanium';
     const { c, x } = mmCanvas(PX, HALF); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, PX, PX); x.restore();
     x.fillStyle = x.strokeStyle = '#fff'; x.scale(K, K);
     x.beginPath(); trace(x, SCRIPT, 14.5, 0, 7.68); x.fill('evenodd');
     word(x, 'SWISS MADE', -4.6, 4.57, -2.06);
-    word(x, 'AUTOMATIC', -9.97, -1.56, -4.2); serial(x, 0.13, 9.94, -4.2);
+    word(x, 'AUTOMATIC', -9.97, -1.56, -4.2); serial(x, 0.13, 9.94, -4.2, titanium);
     word(x, 'WATER RESISTANT', -9.97, 3.65, -6.35); word(x, '100m', 6.35, 9.97, -6.35);
-    if (gold) { hallmarks(x, -8.5); word(x, 'Au 750', -6.2, -2.1, -8.5, 0.98); word(x, '4071', 5.7, 9.1, -8.5); }
-    else { word(x, 'STAINLESS STEEL', -8.95, 3.78, -8.5); word(x, NUMBER, 5.4, 8.67, -8.5); }
+    if (gold) { hallmarks(x, -8.5); word(x, 'Au 750', -6.2, -2.1, -8.5, 0.98); word(x, NUMBER.gold, 5.7, 9.1, -8.5); }
+    else if (titanium) { word(x, 'TITANIUM', -6.04, 0.5, -8.5); if (NUMBER.titanium) word(x, NUMBER.titanium, 2.8, 5.9, -8.5); }
+    else { word(x, 'STAINLESS STEEL', -8.95, 3.78, -8.5); word(x, NUMBER.steel, 5.4, 8.67, -8.5); }
 
     const src = x.getImageData(0, 0, PX, PX).data, W = PX, k = PX / 2 / HALF, m = new Float32Array(W * W), s = new Float32Array(W * W);
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) m[(W - 1 - j) * W + i] = src[(j * W + i) * 4] / 255;   // row 0 is the lowest
@@ -112,10 +117,10 @@ export default function (size) {
       heads.add(one.head, put); slots.add(one.slot, put); dark.add(ringed, put);
     });
 
-    // the bars that let go of the band: a round-ended bar with a wider middle toward the case, level with the lugs' underside
+    // the bars that let go of the band: a round-ended bar with a wider middle toward the case, sunk a little below the lugs' underside
     const { x: hx, w: hw, mid, y: yc } = BAR, foot = END + 0.15, r = hw, arc = (cx, cy, rr, a0, a1, k = 8) => Array.from({ length: k + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / k) * Math.PI / 180; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; });
     const shape = [...arc(-mid + 0.2, foot + 0.2, 0.2, 180, 270, 4), ...arc(mid - 0.2, foot + 0.2, 0.2, 270, 360, 4), ...(yc - hw - foot > 0.05 ? [[mid, yc - hw]] : []), ...arc(hx - r, yc, r, 270, 450, 14), ...arc(-hx + r, yc, r, 90, 270, 14), ...(yc - hw - foot > 0.05 ? [[-mid, yc - hw]] : [])];
-    const lie = slope(below)(yc), level = (y) => below(yc) + 0.02 + lie * (Math.abs(y) - yc);
+    const lie = slope(below)(yc), level = (y) => Math.min(below(yc) - 0.12 + lie * (Math.abs(y) - yc), panel(y) - 0.03);   // [E] a little under the lugs, never past the back
     for (const sy of [1, -1]) {
       const c = shape.map(([x, y]) => [x, sy * y]);
       if (sheet(bars, c, [], level) > 1e-3) bad.push('a bar of the back has a hole');
@@ -123,7 +128,7 @@ export default function (size) {
       shape.forEach(([x, y], i) => { const [u, v] = shape[(i + 1) % shape.length], t = unit([u - x, v - y]), N = [t[1], -t[0], 0]; bars.grid(2, 2, (a, b) => { const q = a ? [u, v] : [x, y]; return { p: [...q, level(q[1]) - (b ? 1.1 : 0)], n: N }; }, 1, sy); });
     }
 
-    const gold = model.metal === 'yellow' || model.metal === 'rose', cut = engraving(M, gold, model.metal === 'black' ? 0.97 : gold ? 0.6 : 0.42), black = model.metal === 'black';
+    const gold = model.metal === 'yellow' || model.metal === 'rose', cut = engraving(M, model.metal, model.metal === 'black' ? 0.97 : gold ? 0.6 : 0.42), black = model.metal === 'black';
     const like = (m) => Object.assign(m.clone(), { onBeforeCompile: m.onBeforeCompile, customProgramCacheKey: m.customProgramCacheKey });   // clone() leaves these behind
     // the coated back is a lighter gray than the front, with its cuts all but black [R, WSSA0039-06]; the metal's least light would fill them
     const ink = black ? new THREE.MeshStandardMaterial({ color: 0x030303, metalness: 0, roughness: 0.8 }) : like(S.engraved), plate = like(S.satin);
@@ -134,7 +139,7 @@ export default function (size) {
     if (report?.warnings) report.warnings.push(...bad);
 
     const lettering = sign.mesh('back engraving', ink, false); lettering.renderOrder = 1;
-    const group = groupOf('back', satin.mesh('back plate', plate), bright.mesh('back plate edge', S.polished), heads.mesh('back screws', S.screw), slots.mesh('back screw slots', S.slot), dark.mesh('back gaps', M.dark), bars.mesh('QuickSwitch bars', gray), lettering);
+    const group = groupOf('back', satin.mesh('back plate', plate), ...(S.polished === S.screw ? [heads.add(bright, new THREE.Matrix4()).mesh('back screws and edge', S.screw)] : [bright.mesh('back plate edge', S.polished), heads.mesh('back screws', S.screw)]), slots.mesh('back screw slots', S.slot), dark.mesh('back gaps', M.dark), bars.mesh('QuickSwitch bars', gray), lettering);
     group.rotation.y = Math.PI;
     return freeing(group, [ink, plate, gray, cut.map, cut.normalMap]);
   }

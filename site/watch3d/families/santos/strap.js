@@ -30,7 +30,7 @@ const SANTOS = {
   },
 };
 
-/** The straps of a watch. K: figures as SANTOS; straps: name -> look; ends({ metals, model, M }) -> what holds the halves to the case; cut: |y| of the leather's end; foot: how deep it is there. */
+/** The straps of a watch. K: figures as SANTOS; straps: name -> look; ends({ metals, metal, model, M }) -> meshes of what holds the halves to the case, with their own materials as `.own`; cut: |y| of the leather's end; foot: how deep it is there. */
 export function strapOf(size, K, { straps, ends, cut, foot }) {
   const { S } = size.part(makeLine), o = S.o, pin = o.kind === 'pin', double = o.kind === 'double';
 
@@ -138,7 +138,7 @@ export function strapOf(size, K, { straps, ends, cut, foot }) {
         continue;
       }
       // ---- the thread, on both faces, each stitch slanting a little across the row from hole to hole
-      const thread = into(`strap-${name}, thread`), R = K.thread;
+      const thread = into(`strap-${name}, thread`), sewn = look.under ? into(`strap-${name}, sewn`) : thread, R = K.thread;
       const sew = (path, pitch) => {
         const acc = [0]; for (let i = 1; i < path.length; i++) acc.push(acc[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
         const total = acc[acc.length - 1], n = Math.max(1, Math.round(total / pitch)), on = (d) => { let i = 1; while (i < acc.length - 1 && acc[i] < d) i++; const t = (d - acc[i - 1]) / (acc[i] - acc[i - 1]); return path[i - 1].map((v, k) => mix(v, path[i][k], t)); };
@@ -146,7 +146,7 @@ export function strapOf(size, K, { straps, ends, cut, foot }) {
         for (let d = 0; d <= total; d += 0.25) marks.furrows.push([name, ...on(d)]);
         for (let k = 0; k < n; k++) for (const face of [1, -1]) {
           const a = on(total * k / n), b = on(total * (k + 1) / n), l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], e = [-d[1], d[0]], lean = 0.14;
-          thread.grid(9, 8, (i, j) => {
+          (face > 0 ? thread : sewn).grid(9, 8, (i, j) => {
             const t = 0.5 - 0.5 * Math.cos(Math.PI * i / 8), f = (j / 7 * 260 - 40) * Math.PI / 180, r = R * (0.78 + 0.22 * Math.sin(Math.PI * t)) * Math.sin(Math.PI * (0.05 + 0.9 * t)) ** 0.15, y = lean * (1 - 2 * t) + r * Math.cos(f), g = -0.02 + 1.04 * t;
             const p = a[0] + d[0] * l * g + e[0] * y, x = a[1] + d[1] * l * g + e[1] * y, z = -0.36 + 0.34 * Math.sin(Math.PI * t) ** 0.35 + 0.85 * r * Math.sin(f), q = line(p), c = Math.cos(f), s = Math.sin(f) * face;
             return { p: at(p, x, high(face, p, x) + face * z), n: unit([e[1] * c + 0, e[0] * c * q.T[0] + q.N[0] * s, e[0] * c * q.T[1] + q.N[1] * s]), u: [t * l / 1.5, j / 7] };
@@ -189,11 +189,11 @@ export function strapOf(size, K, { straps, ends, cut, foot }) {
     });
 
     const p0 = Math.min(HALF.short.p0, HALF.long.p0) - 0.5, leather = makeLeather({ M, renderer, look, marks, creases: K.creases, plainFrom: double ? 1e3 : PLAIN, box: { p0, len: Math.max(HALF.long.length, HALF.short.length, PLAIN + 16) + 1 - p0, half: o.width / 2 + 0.6 } });
-    const metal = metals.of(model.metal), of = { hide: leather.hide, lining: leather.lining, edge: leather.edge, thread: leather.thread, holes: leather.hole, 'screw holes': leather.hole };
+    const metal = metals.of(model.metal), of = { hide: leather.hide, lining: leather.lining, edge: leather.edge, thread: leather.thread, sewn: leather.sewn, holes: leather.hole, 'screw holes': leather.hole };
     const parts = Object.entries(skins).filter(([, k]) => k.I.length).map(([name, k]) => k.mesh(name, name === 'strap screws' ? metals.steel.screw : name === 'strap screw slots' ? metals.steel.slot : of[name.split(', ')[1]]));
-    const group = groupOf('strap', ...parts, ...ends({ metals, metal, model, M }));
+    const held = ends({ metals, metal, model, M }), group = groupOf('strap', ...parts, ...held);
     if (report) report.strap.paintMs = Math.round(performance.now() - t0);
-    return freeing(group, [leather]);
+    return freeing(group, [leather, ...(held.own || [])]);
   }
   return { buildStrap };
 }

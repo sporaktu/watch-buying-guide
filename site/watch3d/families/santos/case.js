@@ -248,6 +248,7 @@ export default function (size) {
     bright.grid(ny.length, 2, (i, j) => ({ p: [j ? D.notchX : topX, ny[i], satinTop(ny[i]) - (j ? 0.08 : 0)], n: nb }));
     // the tube the crown turns on, and a floor under the dial that lets no light through
     dark.grid(33, 2, (i, j) => { const a = TAU * i / 32, r1 = D.crownR * 0.55; return { p: [j ? D.crownX0 + 0.4 : D.notchX - 0.3, r1 * Math.cos(a), D.crownZ + r1 * Math.sin(a)], n: [0, Math.cos(a), Math.sin(a)] }; });
+    dark.grid(43, 2, (i, j) => { const a = TAU * i / 42, r1 = j ? 0.3 : 2.74 * D.crownR / 3.2; return { p: [D.crownX0 + 0.004, r1 * Math.cos(a), D.crownZ + r1 * Math.sin(a)], n: [-1, 0, 0] }; });   // the crown's back
     const deck = D.dialZ - 1.2, floor = plain.cols.map(({ p, n }) => [Math.min(p[0] - n[0], D.notchX - 0.1), p[1] - n[1]]).filter((p) => p[1] < END - 0.05);
     sheet(dark, allRound(floor, floor), [], () => deck);
     if (report?.warnings) report.warnings.push(...bad);
@@ -257,8 +258,8 @@ export default function (size) {
   }
 
   /** The crown, built along +Z and laid along +X: a seven-sided prism, both ends turned off round, a collar, the faceted stone. */
-  function buildCrown({ M, metals, model }) {
-    const body = new Skin(), gem = new Skin(), back = new Skin(), K = D.crownR / 3.2, L = D.crownX1 - D.crownX0, flat = D.crownR * Math.cos(Math.PI / 7), Kx = L / 3.7;
+  function buildCrown({ metals, model }) {
+    const body = new Skin(), gem = new Skin(), K = D.crownR / 3.2, L = D.crownX1 - D.crownX0, flat = D.crownR * Math.cos(Math.PI / 7), Kx = L / 3.7;
     // NOT IN DIMS: [R] WSSA0062-03: the turned shape that cuts the prism, as [x from the case side, radius] on the large
     const INNER = [[0, 2.72], [0.18, 2.88], [0.46, 3.21]], OUTER = [[2.45, 3.21], [2.85, 3.08], [3.2, 2.885], [3.42, 2.66], [3.55, 2.4], [3.6, 2.2]];
     const cutAt = (T, r) => { let i = 0; const up = T[1][1] > T[0][1]; while (i < T.length - 2 && (up ? T[i + 1][1] < r : T[i + 1][1] > r)) i++; const [a, b] = [T[i], T[i + 1]]; return a[0] + (b[0] - a[0]) * (r - a[1]) / (b[1] - a[1]); };
@@ -281,7 +282,6 @@ export default function (size) {
     const s = D.crownStoneR, top = L + 0.02, rc = 2.2 * K, runs = [[[rc + 0.02, 3.6 * Kx - 0.02, 0], [s + 0.2, 3.6 * Kx - 0.02, 0]], [[s + 0.2, 3.6 * Kx - 0.05, 90], [s + 0.2, top - 0.06, 90], [s + 0.18, top - 0.018, 45], [s + 0.14, top, 0], [s + 0.05, top, 0], [s + 0.01, top - 0.04, -60], [s - 0.02, top - 0.2, -90]]];
     const turn = (skin, run, segs = 56) => skin.grid(segs + 1, run.length, (i, j) => { const a = TAU * i / segs, [r, x, d] = run[j], e = d * Math.PI / 180; return { p: [r * Math.cos(a), r * Math.sin(a), x], n: [Math.sin(e) * Math.cos(a), Math.sin(e) * Math.sin(a), Math.cos(e)] }; });
     runs.forEach((r) => turn(body, r));
-    turn(back, [[2.74 * K, 0.004, 180], [0.3, 0.004, 180]], 42);
     // the stone, cut like a brilliant's crown: an eight-sided table, eight stars, eight kites, sixteen girdle facets [R: WSSA0018-06]
     const hTop = D.crownStoneX - D.crownX0, h = (t) => (L - 0.12) + (hTop - L + 0.12) * t, P = (r, k, z) => [r * s * Math.cos(k * TAU / 16), r * s * Math.sin(k * TAU / 16), z];
     const facet = (...q) => { const v = (a, b) => b.map((x, i) => x - a[i]); let n = unit(cross(v(q[0], q[1]), v(q[0], q[2]))); if (n[2] < 0) n = n.map((x) => -x); const id = q.map((p) => gem.point(p, n, [p[0], p[1]])); for (let i = 1; i + 1 < id.length; i++) gem.tri(id[0], id[i], id[i + 1]); };
@@ -290,7 +290,7 @@ export default function (size) {
     for (let k = 0; k < 8; k++) { facet(tb(k), md(k), tb(k + 1)); facet(tb(k), md(k - 1), gd(2 * k)); facet(tb(k), gd(2 * k), md(k)); facet(md(k), gd(2 * k), gd(2 * k + 1)); facet(md(k), gd(2 * k + 1), gd(2 * k + 2)); }
     const lay = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)).setPosition(D.crownX0, 0, D.crownZ);
     const put = (skin) => new Skin().add(skin, lay);
-    return freeing(groupOf('crown', put(body).mesh('crown', brightOf(metals, model.metal, 'crown')), put(gem).mesh('crown stone', metals.stone(model.metal)), put(back).mesh('crown, back', M.dark)));
+    return freeing(groupOf('crown', put(body).mesh('crown', brightOf(metals, model.metal, 'crown')), put(gem).mesh('crown stone', metals.stone(model.metal))));
   }
   return { buildCase, buildCrown };
 }
