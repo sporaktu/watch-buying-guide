@@ -9,7 +9,7 @@ import { sizeOf } from '../../families/tank/size.js';
 /** The Tank Must, small. Heights, crown and screws are the large one's: both sides agree within the pictures' error. */
 const MUST = {
   outerX: 11, endY: 14.75,             // [M]
-  innerX: 8.12, cornerR: 2.4, bodyY: 11.14, bezelX: 8.08, bezelY: 9.6, bezelR: 0.15, openX: 7.6, openY: 9.0, openR: 0.6,
+  innerX: 8.12, cornerR: 2.95, bodyY: 11.14, bezelX: 8.08, bezelY: 9.6, bezelR: 0.15, openX: 7.6, openY: 9.0, openR: 0.6,
   shoulderZ: 3.75, brancardTop: 5.1, innerTopZ: 5.0, barTopZ: 4.75, barEdgeZ: 3.7, bezelTop: 4.85, glassTop: 5.4, glassT: 1.0, backEdgeZ: -0.6, backZ: -1.2,
   sideScrewY: 7.1, sideScrewZ: 1.95, sideScrewR: 0.7,
   backX: 10.2, backY: 11.14, backR: 1.0, backBevel: 1.86, backScrewX: 9.2, backScrewY: 10.05, backScrewR: 0.73,
