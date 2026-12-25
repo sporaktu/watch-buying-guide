@@ -30,7 +30,7 @@ export async function buildClasp({ F, B, look }) {
   mesh('clasp cover', geos, F.brightAO);
   const arch = (lift) => (y) => under + lift + (y * y) / (2 * BLADE.arch), leaf = arch(AIR), base = arch(AIR + LEAF.thick + AIR);
   mesh('clasp leaves', [...blade(LEAF.from, BLADE.half - 0.7, LEAF.wide, LEAF.thick, leaf, 1.2), ...blade(-BLADE.half + 0.7, -LEAF.from, LEAF.wide, LEAF.thick, leaf, 1.2)], F.satin);
-  mesh('clasp blade', blade(-BLADE.half, BLADE.half, BLADE.wide, BLADE.thick, base, 2.2), F.bright);
+  mesh('clasp blade', blade(-BLADE.half, BLADE.half, BLADE.wide, BLADE.thick, base, 2.2), F.flat);
   const pins = []; for (const s of [-1, 1]) { const y = s * (BLADE.half - 0.4); pins.push(barrel(0.62, -2.6, 2.6, y, base(y) + 0.1)); }
   mesh('clasp hinges', pins, F.bright);
   return { group };

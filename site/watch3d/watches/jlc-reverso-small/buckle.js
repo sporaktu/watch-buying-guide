@@ -168,7 +168,7 @@ export function buildBuckle({ F, S, look, report }) {
   }
 
   let triangles = 0;
-  const metal = { frame: F.bright, inside: F.satin, blades: F.bright, emblem: F.sharp, line: F.dark };
+  const metal = { frame: F.bright, inside: F.satin, blades: F.flat, emblem: F.sharp, line: F.dark };
   for (const [name, list] of Object.entries(lists)) { const mesh = new THREE.Mesh(merge(list), metal[name.split(', ')[1]]); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); triangles += mesh.geometry.index.count / 3; }
   report.buckle = { kind: look.buckle, triangles, draws: group.children.length, ...size };
   if (triangles > 30000) report.warnings.push(`buckle: ${triangles} triangles`);
