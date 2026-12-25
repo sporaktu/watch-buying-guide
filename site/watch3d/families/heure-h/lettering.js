@@ -24,24 +24,26 @@ const LETTERS = {
   ' ': { w: 0.5, draw() {} },
 };
 /** A half-round bowl with its flat side to the left. */
-function bowl(x, { out: [a, b, c, d], in: [e, f, g, h] }) {
+function bowl(x, { out: [a, b, c, d], in: [e, f, g, h] }, more) {
   const half = (l, r, y0, y1) => { const m = (y0 + y1) / 2, q = Math.min((y1 - y0) / 2, r - l), v = (y1 - y0) / 2; x.moveTo(l, y0); x.lineTo(r - q, y0); x.ellipse(r - q, m, q, v, 0, -Math.PI / 2, Math.PI / 2); x.lineTo(l, y1); x.closePath(); };
-  x.beginPath(); half(a, b, c, d); half(e, f, g, h); x.fill('evenodd');
+  x.beginPath(); half(a, b, c, d); half(e, f, g, h); x.fill('evenodd'); if (more) { x.lineWidth = more; x.stroke(); }
 }
 /** The two bows of an S: heavy across the middle, light at the ends. */
-function bends(x) {
-  x.beginPath(); x.lineCap = 'butt'; x.lineWidth = 0.13;
+function bends(x, more) {
+  x.beginPath(); x.lineCap = 'butt'; x.lineWidth = 0.13 + more;
   x.moveTo(0.665, 0.7); x.bezierCurveTo(0.62, 0.88, 0.5, 0.94, 0.36, 0.94); x.bezierCurveTo(0.16, 0.94, 0.08, 0.84, 0.08, 0.745); x.bezierCurveTo(0.08, 0.42, 0.68, 0.64, 0.68, 0.27); x.bezierCurveTo(0.68, 0.14, 0.56, 0.06, 0.38, 0.06); x.bezierCurveTo(0.22, 0.06, 0.09, 0.13, 0.04, 0.31); x.stroke();
-  x.beginPath(); x.lineWidth = 0.2; x.moveTo(0.14, 0.67); x.bezierCurveTo(0.24, 0.53, 0.5, 0.53, 0.62, 0.36); x.stroke();
+  x.beginPath(); x.lineWidth = 0.2 + more; x.moveTo(0.14, 0.67); x.bezierCurveTo(0.24, 0.53, 0.5, 0.53, 0.62, 0.36); x.stroke();
 }
 
-/** A word in the current fill and stroke colors, `cap` high and `wide` across, its middle at (cx, cy). */
-export function slab(x, text, cx, cy, cap, wide) {
+/** A word in the current fill and stroke colors, `cap` high and `wide` across, its middle at (cx, cy). more: how much every stroke is thickened,
+ *  as a share of the height: printed ink spreads, and thin strokes fade out at the distance a watch is seen from. */
+export function slab(x, text, cx, cy, cap, wide, more = 0) {
   const list = [...text].map((c) => LETTERS[c]), sum = list.reduce((s, l) => s + l.w, 0) * cap, gap = (wide - sum) / (list.length - 1);
   let at = cx - wide / 2;
   for (const l of list) {
     x.save(); x.translate(at, cy - cap / 2); x.scale(cap, cap);
-    x.beginPath(); l.draw(x); x.fill('nonzero'); if (l.ring) bowl(x, l.ring); if (l.bend) bends(x);
+    x.lineJoin = 'miter'; x.miterLimit = 2;
+    x.beginPath(); l.draw(x); x.fill('nonzero'); if (more) { x.lineWidth = more; x.stroke(); } if (l.ring) bowl(x, l.ring, more); if (l.bend) bends(x, more);
     x.restore(); at += l.w * cap + gap;
   }
   return gap;

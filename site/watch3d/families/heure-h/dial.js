@@ -9,7 +9,7 @@ import { slab } from './lettering.js';
 
 const ACROSS = 7.5, PIXELS = 4096;
 const INK = '#1b1b1d', WHITE = 0xf1f0ee;                                  // [R]
-const NAME = { y: 3.36, cap: 0.67, wide: 4.8 }, CITY = { y: 2.59, cap: 0.4, wide: 2.27 }, SWISS = { y: -7.2, cap: 0.3, wide: 3.84 };   // [R]
+const NAME = { y: 3.36, cap: 0.67, wide: 4.8, more: 0.025 }, CITY = { y: 2.59, cap: 0.4, wide: 2.27, weight: 700 }, SWISS = { y: -7.2, cap: 0.3, wide: 3.84, more: 0.08 };   // [R]
 const FIGURE = { wide: 0.17, high: 0.13, ease: 0.05 }, LINE = { wide: 0.1, high: 0.07, ease: 0.03, r: 0.62 };                         // [R] widths; [E] heights
 
 export default (size) => {
@@ -18,14 +18,14 @@ export default (size) => {
 
   /** The plate's picture: plain white and the three lines of print. */
   async function print(aniso) {
-    if (globalThis.document?.fonts) await document.fonts.load('500 100px Jost');
+    if (globalThis.document?.fonts) await document.fonts.load(`${city.weight} 100px Jost`);
     const c = document.createElement('canvas'), x = c.getContext('2d'), s = PIXELS / (2 * half); c.width = c.height = PIXELS;
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, PIXELS, PIXELS);
     x.setTransform(s, 0, 0, -s, PIXELS / 2, PIXELS / 2); x.fillStyle = x.strokeStyle = INK;
     const y = D.figureY || 0;
-    slab(x, 'HERMÈS', 0, name.y * k + y, name.cap * k, name.wide * k);
-    slab(x, 'SWISS MADE', 0, swiss.y * k, swiss.cap * k, swiss.wide * k);
-    x.save(); x.translate(0, city.y * k + y); letters(x, 'PARIS', city.cap * k, { weight: 500, fit: city.wide * k }); x.restore();
+    slab(x, 'HERMÈS', 0, name.y * k + y, name.cap * k, name.wide * k, name.more);
+    slab(x, 'SWISS MADE', 0, swiss.y * k, swiss.cap * k, swiss.wide * k, swiss.more);
+    x.save(); x.translate(0, city.y * k + y); letters(x, 'PARIS', city.cap * k, { weight: city.weight, fit: city.wide * k }); x.restore();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso || 8;
     return t;
   }
