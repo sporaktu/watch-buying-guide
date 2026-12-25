@@ -52,6 +52,7 @@ export const SIZES = {
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
   'jlc-master-control-chronograph-calendar': { diameter: 40, thickness: 12.05, lugToLug: 47 },   // M M P
   'jlc-master-control-chronometre-date': { diameter: 38, thickness: 8.4, lugToLug: 41.8 },   // M M R (press says about 45, over the first links)
+  'lady-datejust-28-279174': { diameter: 28, thickness: 10.5, lugToLug: 33.5 },   // M P R; press has lug to lug from 32 to 35
   'navitimer': { diameter: 41, thickness: 13.6, lugToLug: 47 },   // M M P
   'nomos-ludwig-38-enamel': { diameter: 37.5, thickness: 6.7, lugToLug: 47.5 },   // M M M; ref. 237, with the glass back, is 6.8
   'octo-finissimo': { diameter: 40, thickness: 6.4, lugToLug: 46 },   // M M P
@@ -90,6 +91,7 @@ export const SIZES = {
   'tudor-royal-30': { diameter: 30, thickness: 8.7, lugToLug: 35.8 },   // M P P
   'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
   'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
+  'jlc-reverso-small': { diameter: 21, thickness: 7.4, lugToLug: 35.8 },   // M M M; a rectangle: 21 is its width
   'yacht-master': { diameter: 40, thickness: 11.6, lugToLug: 47.1 },   // M P P
   'yacht-master-37-268622': { diameter: 37, thickness: 10.8, lugToLug: 43.6 },   // M P P
   'yacht-master-42-226627': { diameter: 42, thickness: 11.6, lugToLug: 50.3 },   // M P P
