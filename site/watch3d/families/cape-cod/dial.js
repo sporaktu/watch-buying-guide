@@ -124,8 +124,9 @@ function layout(size, dial) {
     if (!clear && hours.length) put(face.raised ? (face.metal === 'gold' ? 0xc9a25c : 0x9a9b9d) : face.fill, fields.flatMap(({ out, holes }) => [out, ...holes]));
   }
 
-  function picture(face, anisotropy, px = PX, clear = false) {
-    const c = document.createElement('canvas'); c.width = c.height = px;
+  let most = PX;      // no larger than this reader's graphics card takes: the kit lowers it on a phone or tablet
+  function picture(face, anisotropy, size = PX, clear = false) {
+    const px = Math.min(size, most), c = document.createElement('canvas'); c.width = c.height = px;
     const x = c.getContext('2d', { willReadFrequently: true });      // drawn by the processor: a card can leave so large a canvas blank
     x.setTransform(px / (2 * HALF), 0, 0, -px / (2 * HALF), px / 2, px / 2);
     paint(x, face, clear);
@@ -338,7 +339,8 @@ function layout(size, dial) {
     } };
   }
 
-  function build({ M, metals, rooms, report, model, face: ofModel }) {
+  function build({ M, renderer, metals, rooms, report, model, face: ofModel }) {
+    most = Math.min(PX, renderer?.capabilities?.maxTextureSize || PX);
     const group = new THREE.Group(), face = ofModel(model), paper = face.sheen === 'opaline', map = picture(face, M.maxAniso, paper ? PX : 1024), kept = [map];
     group.name = 'dial';
     const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.receiveShadow = true; group.add(m); return m; };
