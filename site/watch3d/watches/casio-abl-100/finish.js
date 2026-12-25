@@ -86,19 +86,23 @@ export function makeFinish(M, renderer) {
   F.rim = new THREE.MeshPhysicalMaterial({ color: 0x050608, metalness: 0, roughness: 0.3 });          // the black under the glass's edge on the versions that are not gold
 
   // The display. The reflector behind the liquid crystal is the only thing that gives light: the amber LED lights it.
+  // The kit darkens every painted thing by night but what glows. Without this the reflector keeps its gray of the day under the amber, and on the wrist
+  // at dusk, where the room is not black, the display turned cream. The glow's red is full, so the red of its own light says how far the night has come.
+  const unlit = (m) => 1 - 0.92 * m.emissive.r;
   const ground = {}, shine = F.shine = led();
   for (const kind of ['light', 'dark']) {
     const c = COL[kind], day = new THREE.Color(c.ground), inside = new THREE.Color(c.groundCase);
     const g = ground[kind] = new THREE.MeshPhysicalMaterial({ color: c.ground, metalness: 0, roughness: 0.6, sheen: 0.15, sheenRoughness: 0.5 });
-    g.onBeforeRender = () => { g.color.copy(g.envMap ? inside : day); };   // the display case gives every material a room of its own, and its light is warm and lower
+    g.onBeforeRender = () => { g.color.copy(g.envMap ? inside : day).multiplyScalar(unlit(g)); g.specularIntensity = unlit(g); g.sheen = 0.15 * unlit(g); };   // the display case gives every material a room of its own, and its light is warm and lower
     F[`${kind}Digit`] = new THREE.MeshStandardMaterial({ color: c.digit, metalness: 0, roughness: 0.6, envMapIntensity: 0.12, side: THREE.DoubleSide });
+    if (kind === 'dark') { const d = F.darkDigit, own = new THREE.Color(c.digit); d.onBeforeRender = () => { d.color.copy(own).multiplyScalar(unlit(d)); }; }
     F[`${kind}Print`] = new THREE.MeshStandardMaterial({ color: c.print, metalness: 0, roughness: 0.55 });
     F[`${kind}Line`] = new THREE.MeshStandardMaterial({ color: c.line, metalness: 0, roughness: 0.6 });
   }
   // Light figures on dark let the light through; dark figures stop it. So by night the lit thing is the ground on one and the figures on the other.
   ground.light.emissiveMap = F.darkDigit.emissiveMap = shine;       // by day their own light is black, so the map does nothing
   ground.light.userData.lume = { color: COL.glow, strength: 0.3 };     // the kit's halo adds its own light: fitted by eye to Casio's picture of the lit display
-  F.darkDigit.userData.lume = { color: COL.led, strength: 0.42 };
+  F.darkDigit.userData.lume = { color: COL.glow, strength: 0.42 };
   F.lightGround = ground.light; F.darkGround = ground.dark;
   F.shadow = new THREE.MeshBasicMaterial({ color: 0x23261f, transparent: true, opacity: 0.17, depthWrite: false });
   F.unlit = new THREE.MeshBasicMaterial({ color: 0x1b2028, transparent: true, opacity: 0, depthWrite: false });      // segments that are off: seen only at a slant (display.js)

@@ -79,7 +79,7 @@ Casio's 8.2 mm with the glass 0.9 over the plate [E] and the back 7.3 under it [
 11.07. Both strips fall about 40 degrees. The body is 36.9 wide between the guards, the guards 37.9. Guards from |y| 3.3 to 9.75. Buttons at
 y 6.04 either side, 2.45 across, their faces at x 19.9, so 39.8 over the buttons.
 
-**Plate**: the window 20.2 x 13.5 with cut corners, its middle 0.15 under the plate's. The words' places are in `print.js`; each was read on the
+**Plate**: the window 20.2 x 13.5 with cut corners, its middle 0.15 under the plate's. The words' places are in `dial-print.js`; each was read on the
 black watch's and the gold watch's picture and the two agree to 0.1 to 0.2 mm.
 
 **Display** (own segments, all seen lit in Arno Welzel's picture of the test screen): the day of the week on 17 x 5 small blocks 0.387 x 0.433
@@ -100,7 +100,8 @@ owner's); the cover is gold.
 
 **Colours**: sampled for all six versions at the same places; in `looks.js`. Casio's pictures of the gold and of the chrome watch are the same picture
 but for the metal, so the gold's colour for each brightness was read off the pair: a grey of 115 becomes 189, 144, 77; of 174, 204, 160, 95;
-of 241, 255, 223, 155.
+of 241, 255, 223, 155. The case's walls go deeper: chrome of 60 is gold of 136, 88, 14 there. A flat face is never one tone: the
+bezel below the glass falls from 209 at the left to 95 at the right on the chrome watch, above it from 255 to 149.
 
 ## Wording
 
