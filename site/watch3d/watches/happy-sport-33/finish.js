@@ -2,10 +2,12 @@
 // clones the material here with F.copy(m) and adds the map; it does not change the colour, metalness or roughness. If a finish reads wrong
 // in a part, say so; do not retune it there. (A plain clone() loses what is written into the shader: always F.copy.)
 //
-//   F.steel, F.rose, F.yellow     a metal each: { polished, polishedAO, satin, hand, groove, floor }
+//   F.steel, F.rose, F.yellow     a metal each: { polished, dome, link, polishedAO, satin, hand, groove, floor }. Steel is the kit's M.polished and
+//       M.satin with settings: a room of this watch's (room.js), a color. What the kit has no setting for comes from the Datejust's shared helpers,
+//       calm() for the lamps and keepLight() for the display case. Gold, and metal that stands over the dial, carry this file's own light()
 //       polished    case, bezel, crown, links, clasp, buckle; polishedAO the same with vertex colours for shade in corners
-//       dome        the bezel: polished, in a room of its own with tall dark cards at 3 and 9 (room.js)
-//       link        the bracelet's links: polished, in a room with cards for their turned-down ends
+//       dome        the bezel: polished, in a room of its own, black from 2 to 5 and 7 to 10 o'clock (room.js)
+//       link        the bracelet's links: polished, in a room that gives each one a run from gray to white and a dark line
 //       satin       the wrist side of the links and clasp, the back's inner ring; uv in mm / BRUSH_TILE with U along the grain, as M.satin
 //       hand        numerals, hands: flat faces a shade softer than polished
 //       groove      the cut down the middle of the centre links: grey steel in the shade of its own walls
@@ -17,7 +19,9 @@
 //   F.overDial(m)                 lets a polished copy that stands over the dial mirror it: the wall round it and the stones' settings show the
 //       numerals, the track and the rays of the guilloche, as in the maker's pictures. dial.js gives the picture of itself: F.dialSeen
 import * as THREE from '../../vendor/three.module.js';
-import { ROOM } from './room.js';
+import { calm } from '../../families/datejust/finish.js';
+import { keepLight } from '../../families/datejust/caselight.js';
+import { ROOM, roomOf } from './room.js';
 import { D } from './dims.js';
 
 // sRGB. Steel: Chopard's Lucent Steel, a little whiter than the kit's. Golds: the ratio of the three channels, in linear light, over the
@@ -27,6 +31,8 @@ export const COL = { steel: 0xd3d4d5, rose: 0xecc9a9, yellow: 0xedd089, engrave:
 // The display case is nearly black between its lamps, and wide polished faces went black there. FILL of this watch's own room stays under
 // them, never less than LEAST; the lamps flash far over that. On the wrist the room is real light all round, and the fill is off.
 const FILL = 0.7, LEAST = 0.13, CASE_DAY = 1 / 8;       // CASE_DAY: the strength kit/display.js gives a polished metal by day
+const GLARE = 0.5;              // the share of the studio's hard lamps taken off steel: they lay on the links as white sheets
+const IN_CASE = [1.6, 1.5, 1.8];    // the display case keeps a dim copy of each room under its lamps (caselight.js): how much brighter than the Datejust's
 const worn = (scene) => scene.children.some((o) => o.name === 'wrist');
 
 export function makeFinish(M, room, domeRoom = room, linkRoom = room) {
@@ -79,12 +85,23 @@ export function makeFinish(M, room, domeRoom = room, linkRoom = room) {
     m.userData.lit = { gold, fill, k, over, whose };
     return m;
   }
+  /** The kit's steel in one of this watch's rooms. */
+  function kitLight(m, { whose = 0, glare = GLARE } = {}) {
+    m.envMap = rooms[whose].texture; m.envMapIntensity = 1; m.color.setHex(COL.steel);
+    keepLight(calm(m, glare), roomOf(whose, IN_CASE[whose]), `happy sport room ${whose}`);
+    m.userData.lit = { kit: true, whose, glare, gold: false };
+    return m;
+  }
   /** A copy that keeps its place in the light. The part that asks for it frees it. */
-  const copy = (m, more = {}) => { const c = m.clone(); if (m.userData.lit) { c.onBeforeCompile = () => {}; light(c, m.userData.lit); } return Object.assign(c, more); };
+  const copy = (m, more = {}) => {
+    const c = m.clone(), { lit } = m.userData;
+    if (lit) { c.onBeforeCompile = () => {}; (lit.kit ? kitLight : light)(c, lit); if (lit.kit) c.color.copy(m.color); }
+    return Object.assign(c, more);
+  };
 
   /** Lets a polished copy mirror the dial. Its mesh must be in the scene when it is drawn. */
   const overDial = (m) => {
-    const u = m.userData.watchIn = { value: new THREE.Matrix4() }, lit = { ...m.userData.lit, over: true };
+    const u = m.userData.watchIn = { value: new THREE.Matrix4() }, lit = { ...m.userData.lit, fill: FILL, over: true };
     m.onBeforeCompile = () => {}; light(m, lit);
     const was = m.onBeforeRender;
     m.onBeforeRender = (r, scene, camera, geometry, object, group) => {
@@ -97,14 +114,17 @@ export function makeFinish(M, room, domeRoom = room, linkRoom = room) {
 
   const metal = (color, gold) => {
     const phys = (roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more });
-    const satin = M.satin.clone(); satin.color.setHex(color);
+    const satin = gold && M.satin.clone(); if (gold) satin.color.setHex(color);
+    const kit = !gold && { polished: keep(kitLight(M.polished.clone())), dome: keep(kitLight(M.polished.clone(), { whose: 1 })), link: keep(kitLight(M.polished.clone(), { whose: 2 })), polishedAO: keep(kitLight(M.polishedAO.clone())), satin: keep(kitLight(M.satin.clone())) };
     return {
       name: gold || 'steel',
-      polished: keep(light(phys(0.05), { gold: !!gold })),
-      dome: keep(light(phys(0.05), { gold: !!gold, whose: 1 })),
-      link: keep(light(phys(0.05), { gold: !!gold, whose: 2 })),
-      polishedAO: keep(light(phys(0.05, { vertexColors: true }), { gold: !!gold })),
-      satin: keep(light(satin, { gold: !!gold, fill: 0.7 })),
+      ...(kit || {
+        polished: keep(light(phys(0.05), { gold: true })),
+        dome: keep(light(phys(0.05), { gold: true, whose: 1 })),
+        link: keep(light(phys(0.05), { gold: true, whose: 2 })),
+        polishedAO: keep(light(phys(0.05, { vertexColors: true }), { gold: true })),
+        satin: keep(light(satin, { gold: true })),
+      }),
       hand: keep(light(phys(0.16), { gold: !!gold, fill: 0.75 })),
       groove: keep(light(phys(0.42, { color: new THREE.Color(color).multiplyScalar(0.5) }), { gold: !!gold, fill: 0.7 })),
       floor: keep(new THREE.MeshStandardMaterial({ color: gold ? new THREE.Color(color).multiplyScalar(0.3) : COL.engrave, metalness: 0.4, roughness: 0.7 })),

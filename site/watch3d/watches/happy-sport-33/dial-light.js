@@ -27,6 +27,9 @@ export const AXES = ['varying vec3 vAt, vX, vY;', `
 
 // A third of what these pieces show is the room they mirror; the rest is satin, paler where a face looks up to 12. [R] the flat tops on 278608-3002_01
 // read 188 to 217 of 255, palest at 11, 12 and 1; the gold ones stand nearer their full colour. Faces turned to 6 are nearly black there.
+// Steel on a silver dial is pale on pale: there Chopard's pieces stand out by a dark line all round, thickest towards 6, by a run from light to gray
+// across each hand (228 to 199, 217 to 181), and by going darker than the dial when the watch is tipped. EDGE: how wide the cut edge is, mm [R].
+export const EDGE = (metal) => (metal.userData.lit.gold ? 0 : 0.05);
 const MIRROR = 0.34;
 export function satin(F, metal) {
   const gold = metal.userData.lit.gold, m = F.copy(metal, { metalness: MIRROR, roughness: 0.26 }), turn = { value: 0 };
@@ -39,8 +42,8 @@ export function satin(F, metal) {
       mat3 own = mat3( vX, vY, cross( vX, vY ) ); mat2 back = mat2( cos( turn ), sin( turn ), - sin( turn ), cos( turn ) );
       vec3 eye = normalize( vViewPosition ) * own, face = normalize( normal * own ), d = reflect( - eye, face );
       float up = ( back * d.xy ).y / max( length( d.xy ), 1e-4 ) * degrees( acos( clamp( d.z, -1.0, 1.0 ) ) );
-      float tone = mix( 0.93, 1.24, smoothstep( -16.0, 28.0, up ) ) * ${gold ? '1.1' : '1.12'};${FALLS}
-      float under = 1.0 - 0.72 * smoothstep( 0.3, 0.8, - ( back * face.xy ).y );
+      float tone = ${gold ? 'mix( 0.93, 1.24, smoothstep( -16.0, 28.0, up ) ) * 1.1' : 'mix( 0.6, 1.24, smoothstep( -34.0, 24.0, up ) )'};${FALLS}
+      float under = ${gold ? '1.0 - 0.72 * smoothstep( 0.3, 0.8, - ( back * face.xy ).y )' : 'mix( 1.0, mix( 0.09, 0.4, smoothstep( -0.2, 0.9, ( back * face.xy ).y ) ), smoothstep( 0.35, 0.7, length( face.xy ) ) )'};
       outgoingLight = ( sent( diffuseColor.rgb * tone ) * here * ${(1 - MIRROR).toFixed(2)} + totalSpecular ) * under;
       }
       #include <opaque_fragment>`);

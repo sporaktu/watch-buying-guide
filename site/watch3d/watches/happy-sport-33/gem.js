@@ -74,10 +74,10 @@ const KINDS = {
 };
 
 /**
- * A stone's material. base: a clear-cut metal of the watch's (F.steel.polished); cup: the colour of its setting. Free it with the part.
+ * A stone's material. cup: the colour of its setting. Free it with the part.
  */
 export function gemMaterial(F, kind, { cup = 0xd3d4d5, bounces = 7 } = {}) {
-  const K = KINDS[kind], S = shared(), n = S.planes.length, m = F.copy(F.steel.polished);
+  const K = KINDS[kind], S = shared(), n = S.planes.length, m = F.copy(F.steel.hand, { roughness: 0.05 });
   const own = m.onBeforeCompile;
   m.name = kind;
   m.userData.sparkle = { gem: false, room: 'sharp', strength: 1 };      // no glints from the kit: this shader finds the lamps itself, by the stone's true paths

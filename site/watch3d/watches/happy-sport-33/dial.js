@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, planarUV, polyArea, insetPoly, DEG } from '../../kit/geo.js';
 import { PEARL_SHINE, pearlTexture } from '../../kit/pearl.js';
 import { D } from './dims.js';
-import { AXES, FALLS, SENT, satin } from './dial-light.js';
+import { AXES, EDGE as cutEdge, FALLS, SENT, satin } from './dial-light.js';
 import { BATON, NUMERALS } from './marks.js';
 import { HALF, RIDGE, colourMap, grain, guilloche, seenMap } from './dial-paint.js';
 
@@ -49,7 +49,7 @@ function solid(outline, z0, z1, deg = 0, b = 0.018) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
   return g.rotateZ(-deg * DEG);
 }
-const marks = () => merge([...NUMERALS.map((m) => solid(m.line, D.dialZ - 0.2, D.markTop)), ...[1, 2, 4, 5, 7, 8, 10, 11].map((h) => solid(BATON, D.dialZ - 0.2, D.markTop, h * 30))]);
+const marks = (b) => merge([...NUMERALS.map((m) => solid(m.line, D.dialZ - 0.2, D.markTop, 0, b)), ...[1, 2, 4, 5, 7, 8, 10, 11].map((h) => solid(BATON, D.dialZ - 0.2, D.markTop, h * 30, b))]);
 
 // LIGHT ON THE DIAL. The map is what the maker's picture shows from in front, so the shader sends that colour, times two things:
 //   how much light falls there (dial-light.js);
@@ -105,7 +105,7 @@ export function buildDial({ F, metals, model, renderer }) {
     add(plate([[[D.dialR, D.dialUnder], [D.dialR, z]], [[D.dialR, z], [EDGE, z]], [[EDGE, z], [EDGE - 0.02, z - 0.007], [EDGE - 0.035, z - STEP]], [[EDGE - 0.035, z - STEP], [RIM - 0.01, z - STEP - FALL]]]), seenAs(ground, 'ground'), 'dial plate');
     add(plate([[[RIM, z - STEP - FALL], [0.2, z - STEP - FALL]]]), seenAs(cut, 'ridges', { ridges: true }), 'guilloche');
   }
-  add(marks(), keep(satin(F, trim.hand).m), 'numerals', true);
+  add(marks(cutEdge(trim.hand) || 0.018), keep(satin(F, trim.hand).m), 'numerals', true);
 
   const seen = keep(seenMap(look, map.image, `#${trim.hand.color.getHexString()}`));
   if (F.dialSeen) { F.dialSeen.map.value = seen; F.dialSeen.half.value = HALF; }

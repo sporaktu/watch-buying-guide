@@ -5,7 +5,7 @@
 // All of one metal, the seconds hand too, on the gold versions as well [R] 278608-4001, -6002, -6013, 275378-5011.
 import * as THREE from '../../vendor/three.module.js';
 import { D } from './dims.js';
-import { satin } from './dial-light.js';
+import { EDGE, satin } from './dial-light.js';
 import { gridGeo, lathe, merge } from '../../kit/geo.js';
 
 const T = 0.16;            // [E] thickness at the edge
@@ -28,14 +28,17 @@ function fine(table) {
   return [...out, table[table.length - 1]];
 }
 
-/** One blade about height z: a domed top, straight sides, a flat underside. dome: how far the edges lie below the middle at the widest. */
-function blade(table, z, { dome = 0.05, back = false } = {}) {
+/** One blade about height z: a domed top, straight sides, a flat underside. dome: how far the edges lie below the middle at the widest; cut: the
+ *  width of a slanting edge between top and sides, or 0. */
+function blade(table, z, { dome = 0.05, back = false, cut = 0 } = {}) {
   const line = fine(table), wide = Math.max(...line.map((q) => q[1]));
   const top = z + T / 2, s = back ? -1 : 1, across = 8, fall = (w, f) => dome * (w / wide) * f * f;
   const grid = (nj, at) => gridGeo(line.length, nj, (i, j, o) => { const [x, h] = at(line[i][1], j); o[0] = -s * x; o[1] = s * line[i][0]; o[2] = h; }, (i, j, o) => { o[0] = line[i][0] / 9; o[1] = j / 9; });
-  const face = grid(across + 1, (w, j) => { const f = 2 * j / across - 1; return [w * f, top - fall(w, f)]; });
-  const side = (e) => grid(2, (w, j) => [e * w, j === (e > 0 ? 1 : 0) ? z - T / 2 : top - fall(w, 1)]);
-  return [face, side(1), side(-1), grid(2, (w, j) => [w * (1 - 2 * j), z - T / 2])];
+  const off = (w) => Math.min(cut, 0.4 * w), low = (w) => top - fall(w, 1) - 0.9 * off(w);
+  const face = grid(across + 1, (w, j) => { const f = 2 * j / across - 1, u = w - off(w); return [u * f, top - fall(w, w ? u * f / w : 0)]; });
+  const side = (e) => grid(2, (w, j) => [e * w, j === (e > 0 ? 1 : 0) ? z - T / 2 : low(w)]);
+  const slant = (e) => grid(2, (w, j) => { const u = w - off(w); return j === (e > 0 ? 1 : 0) ? [e * w, low(w)] : [e * u, top - fall(w, w ? u / w : 0)]; });
+  return [face, side(1), side(-1), ...(cut ? [slant(1), slant(-1)] : []), grid(2, (w, j) => [w * (1 - 2 * j), z - T / 2])];
 }
 /** A round boss: a flat ring with a fine round edge, and its pipe going down to `foot`. */
 const boss = (r, z, foot, hole) => {
@@ -47,9 +50,10 @@ export function buildHands({ F, metals, model, report }) {
   const group = new THREE.Group(), H = {}, free = [];  group.name = 'hands';
   const add = (to, geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = true; to.add(m); };
   const hand = (name, parts) => { const g = H[name] = new THREE.Group(), s = satin(F, metals(model).trim.hand); g.name = name; g.userData.lit = s; free.push(s.m); add(g, merge(parts), s.m, `${name} hand`); group.add(g); };
-  hand('hour', [...blade(HOUR, D.hourZ), boss(BOSS.hour, D.hourZ, D.dialZ - 0.1, 0.3)]);
-  hand('minute', [...blade(MINUTE, D.minuteZ), boss(BOSS.minute, D.minuteZ, D.hourZ, 0.3)]);
-  hand('seconds', [...blade(NEEDLE, D.secondsZ, { dome: 0.012 }), ...blade(TAIL, D.secondsZ, { dome: 0.03, back: true }), boss(BOSS.seconds, D.secondsZ, D.minuteZ, 0.2)]);
+  const cut = EDGE(metals(model).trim.hand);
+  hand('hour', [...blade(HOUR, D.hourZ, { cut }), boss(BOSS.hour, D.hourZ, D.dialZ - 0.1, 0.3)]);
+  hand('minute', [...blade(MINUTE, D.minuteZ, { cut }), boss(BOSS.minute, D.minuteZ, D.hourZ, 0.3)]);
+  hand('seconds', [...blade(NEEDLE, D.secondsZ, { dome: 0.012, cut: cut * 0.6 }), ...blade(TAIL, D.secondsZ, { dome: 0.03, back: true, cut: cut * 0.8 }), boss(BOSS.seconds, D.secondsZ, D.minuteZ, 0.2)]);
   // the tube the seconds hand sits on, dark inside, and the pin in it
   const p = POST_TOP;
   add(H.seconds, merge([lathe([[[0.27, D.secondsZ], [0.27, p - 0.03]], [[0.27, p - 0.03], [0.26, p - 0.008], [0.235, p]], [[0.235, p], [0.17, p]], [[0.17, p], [0.15, p - 0.12]]], { segs: 48 }),
