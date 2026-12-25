@@ -1170,6 +1170,12 @@
    {"grey": {"low": 9940, "high": 9950, "basis": "asking", "count": 2, "source": "Jomashop and Prestige Time", "url": "https://www.jomashop.com/omega-seamaster-automatic-chronometer-brown-dial-mens-watch-210-90-42-20-01-001.html", "date": "2026-12-22"}, "used": {"low": 8795, "high": 9295, "basis": "asking", "count": 2, "source": "Bob's Watches", "url": "https://www.bobswatches.com/omega/preowned-omega-seamaster-007-edition-titanium.html", "date": "2026-12-22"}}
   ]
  },
+ "seamaster-first-light": {
+  "amount": 9400, "by": "maker", "source": "Omega", "url": "https://www.omegawatches.com/en-us/watch-omega-seamaster-diver-300m-co-axial-master-chronometer-chronograph-44-mm-21032445101002", "date": "2026-12-25",
+  "market": [
+   {"grey": {"state": "thin", "date": "2026-12-25"}, "used": {"low": 9510, "high": 9510, "basis": "asking", "count": 1, "source": "Chrono24", "url": "https://www.chrono24.com/omega/omega-seamaster-diver-300m-007-first-light--id47953586.htm", "date": "2026-12-25"}}
+  ]
+ },
  "seiko-5-srpd": {
   "versions": {
    "SRPD51": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd51", "date": "2026-12-22"},

@@ -1087,7 +1087,7 @@
    "price": "$3,970",
    "priceNote": " on H-link bracelet (about $3,380 on strap)",
    "chips": ["Chronograph","41mm","Pilot bezel"],
-   "why": "This is a no-nonsense German pilot's watch, black with big white numerals and a domed crystal. At about 17mm tall it ties for the thickest watch in the guide, so forget about hiding it under a sleeve.",
+   "why": "This is a no-nonsense German pilot's watch, black with big white numerals and a domed crystal. At about 17mm tall it's one of the thickest watches in the guide, so forget about hiding it under a sleeve.",
    "reserveH": 48,
    "buy": [
     {
@@ -3142,6 +3142,46 @@
     "strap": "Omega also sells a NATO strap version (210.92)"
    },
    "watch3d": "seamaster-007"
+  },
+  {
+   "key": "omega-seamaster-diver-300m-007-first-light",
+   "img": "omega-seamaster-diver-300m-007-first-light",
+   "brand": "Omega",
+   "brandKey": "Omega",
+   "origin": "Switzerland",
+   "model": "Seamaster Diver 300M 007 First Light, black dial (210.32.44.51.01.002)",
+   "price": "$9,400",
+   "priceNote": " on NATO strap",
+   "chips": ["Dive watch","Chronograph","Master Chronometer"],
+   "why": "The first Bond Diver 300M with a chronograph, made for the 007 First Light video game. The dial, bezel and pushers are all black ceramic, with laser-cut waves on the dial and a bronze-gold counter at 3 o'clock.",
+   "reserveH": 60,
+   "buy": [
+    {
+     "name": "Omega website",
+     "url": "https://www.omegawatches.com/en-us/watch-omega-seamaster-diver-300m-co-axial-master-chronometer-chronograph-44-mm-21032445101002",
+     "note": "$9,400; not sold online when checked, so ask a boutique"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "One unworn full set was asking $9,510 on Chrono24, a little over list. It came out in May 2026, so there aren't many around.",
+   "site": {
+    "name": "omegawatches.com",
+    "url": "https://www.omegawatches.com/en-us/watch-omega-seamaster-diver-300m-co-axial-master-chronometer-chronograph-44-mm-21032445101002"
+   },
+   "tags": ["accurate"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Omega 9900",
+    "movementNote": "Automatic chronograph, Master Chronometer certified by METAS, 60-hour power reserve, resists magnetism over 1.5 tesla",
+    "case": "44mm steel, 17.2mm thick, 52.8mm lug-to-lug",
+    "water": "300m",
+    "crystal": "Domed sapphire, display back with the FIRST LIGHT logo printed under the glass",
+    "lug": "21mm",
+    "band": "Black, grey and beige polyamide NATO strap in two halves, so the back stays clear; titanium pin buckle",
+    "adjust": "Yes: a row of holes in the strap, no tools"
+   },
+   "watch3d": "seamaster-first-light"
   },
   {
    "key": "grand-seiko-slga021-lake-suwa",
@@ -5380,6 +5420,7 @@
   "iwc-portugieser-automatic-42": "Seven days is the reason to spend this much. Leave it off all week and it's still running, with the dial telling you how much is left. If you'd rather have a chronograph, IWC's Portugieser Chronograph costs $5,200 less.",
   "glashutte-original-seaq-39-5-blue": "This is the diver for someone who wants German finishing on view through the back. It costs $500 more than the Omega Seamaster 007 Edition, rates to 200m instead of 300m, and runs 40 hours to the Omega's 55. You're paying for the dial and the movement.",
   "omega-seamaster-diver-300m-007": "Get this one if the usual glossy blue diver leaves you cold and you like matte brown and titanium. It's $3,900 more than the Aqua Terra 41, and it has no date. I think the clean dial is better for it.",
+  "omega-seamaster-diver-300m-007-first-light": "Get this one if you want a dive watch and a stopwatch in one and have the wrist for it. At 44mm and 17.2mm thick it's big and tall. It's $1,900 less than the 007 Edition, and it adds a date and a display back.",
   "grand-seiko-slga021-lake-suwa": "Choose it over the Snowflake if you want a darker dial, a steel case and five days of reserve. It's $2,900 more. Grand Seiko's live pages for it are gone, so it may be out of production, and you might have to hunt for one.",
   "grand-seiko-ushio-300-diver": "Pick it over the Snowflake if you'll swim with it. You pay $5,500 more and get 300m, a dive bezel, a clasp that adjusts without tools and a far more accurate movement. There's no date. The green one (SLGB025) costs the same.",
   "grand-seiko-slgb009-white-birch": "Choose it over the Lake Suwa if you want a white dial, a clasp you can adjust on the wrist and far better accuracy. It's $400 more and runs for three days instead of five.",
@@ -5654,6 +5695,11 @@
   ],
   "omega-seamaster-diver-300m-007": [
    ["dive","Set the bezel's zero to the minute hand and read elapsed minutes off the ring. It only turns one way, and the valve at 10 o'clock is for helium, so leave it closed in daily wear."]
+  ],
+  "omega-seamaster-diver-300m-007-first-light": [
+   ["dive","Set the bezel's zero to the minute hand and read elapsed minutes off the ring. It only turns one way, and the valve at 10 o'clock is for helium, so leave it closed in daily wear."],
+   ["chrono","The pusher at 2 starts and stops it and the one at 4 resets. Running seconds are at 9 o'clock. The bronze counter at 3 has two hands on one center, for minutes and hours, so it times anything up to 12 hours."],
+   ["date","The date is at 6 o'clock."]
   ],
   "grand-seiko-slga021-lake-suwa": [
    ["reserve","The indicator is on the movement side, so take the watch off to check how much is left."],
