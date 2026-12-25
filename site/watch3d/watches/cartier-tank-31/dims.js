@@ -26,16 +26,13 @@ const BRACELET = {
   link: { down: 0.448, cornerIn: 0.37, crown: 0.06, holeV: -0.6 },        // where a link differs from the 25.5's (LINK in families/tank/bracelet.js): 1.5 under the pins
 };
 
+/** The strap [R] WSTA0141, on a folding buckle; the path round the wrist, the holes and the tip are in families/tank/band-fold.js. */
 const STRAP = {
-  half: 86, shape: [[0, -19], [6.4, -21], [10, -31], [13.6, -38], [17.4, -43], [21.2, -53], [25, -66], [28.8, -72], [32.6, -82], [38.2, -93], [44, -105], [47.8, -115], [51.5, -124], [55.2, -131], [58.8, -139], [62.4, -146], [65.8, -153], [69, -159], [72.4, -165], [75.5, -170], [81, -177], [86, -180]],
   width: 23.0, end: 18.2, taper0: 8, taper: 72,
-  top: 1.75, under: 1.45, endTop: 0.95, endUnder: 0.85, pad0: 6, pad1: 52,
-  uP: 83.2, long: 113.8, tip: 9.5, gap: 0.08, foldR: 1.15, pivotR: 0.55,
-  frame0: 9.0, frame1: 12.0,
-  holes: 7, inUse: 5, holeAt: 5.6, holePitch: 6.6, holeR: 0.75,
-  loops: [7.9, 16.8], loopW: 5.4, loopT: 1.5, stitchIn: 1.35, stitch: 3.4, stitchAt: 5.5,
+  top: 1.75, under: 1.45, endTop: 0.95, endUnder: 0.85, pad0: 6, pad1: 44,
+  foldR: 1.15, stitchIn: 1.35, stitch: 3.4, stitchAt: 5.5,
 };
 
 export const size = sizeOf({
-  must: { D: MUST, over: { across: 31, long: 41, thick: 8.37 }, bracelet: BRACELET, strap: STRAP },
+  must: { D: MUST, over: { across: 31, long: 41, thick: 8.37 }, bracelet: BRACELET, strap: STRAP, buckle: 'folding' },
 });

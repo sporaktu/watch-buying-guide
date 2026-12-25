@@ -1,5 +1,6 @@
 // The Tank's leather strap: a short piece from 12 o'clock to the buckle's bar, a long one with holes from 6 o'clock, two loops. Where it
 // runs, how wide and how thick it is comes from band.js (size.strap); the hides are leather.js; the pin buckle is buckle.js.
+// On a folding buckle (buckle-fold.js, the path from band-fold.js) the short piece is cut straight across at the buckle's crossbar, S.shortEnd, and there are no loops.
 // [R] WSTA0138-6 and WSTA0137-6 (inside), WSTA0136-1 and WSTA0108-1 (front), WSTA0138-5 (side): the hide is turned round the edges and the
 // lining set into it; a cushion between the two rows of stitches, a groove along them, a rolled edge outside; at the bars the hide comes
 // round and TURN back on the inside, with the slot of the quick-release pin in it.
@@ -11,6 +12,7 @@ import { ROW, STAMP, makeLeather, stampSize } from './leather.js';
 const RT = 0.5, RB = 0.3, LIP = 0.45, LINED = 0.05;      // [E] the rounds of the edge; how far the hide comes round under it; how proud the lining lies
 const TURN = 2.6, BACK = 5.4;                            // [R] the lining begins this far from the case bar, and ends this far before the buckle's
 const CELL = 1.7, SIDE = 8;                              // half the square round a hole, and the steps along one side of it
+const CORNER = 2.8;                                       // [E] the round corners of a short piece that is cut straight across
 const SLOT = { half: 1.15, back: 1.6 };                    // [E] the slot for the tang
 const PIN = { x: 6.5, s: 0.5, r: 0.6, long: 3.4 };       // [R] the quick-release ball: towards the crown at 12, away from it at 6
 const GROOVE = 0.2, PAD = [0.5, 0.25];                   // [E] depth of the groove; how far the cushion falls to the edge, at the case and further on
@@ -39,29 +41,30 @@ export default (size) => ({
     const mats = await makeLeather(model.band, { M }), F = metal(model), bare = !!mats.L.bare, groove = bare ? 0 : GROOVE;     // bare: no stitches at all
 
     // ---- the pieces as surfaces
-    const lines = { short: S.shortLine, long: S.longLine }, had = new Map(), tip0 = o.long - o.tip, slot0 = S.uP - SLOT.back;
+    const lines = { short: S.shortLine, long: S.longLine }, had = new Map(), cut = S.shortEnd, long = cut ? S.long : o.long, tip0 = long - o.tip, slot0 = S.uP - SLOT.back;
     const line = (piece, s) => { const key = piece + s; let q = had.get(key); if (!q) had.set(key, q = lines[piece](s)); return q; };
     const put = (piece, s, x, off, p) => { const q = line(piece, s); p[0] = x; p[1] = q.P[0] + q.N[0] * off; p[2] = q.P[1] + q.N[1] * off; };
-    const near = (piece, s) => (piece === 'short' ? smooth((s - S.uP + 4.5) / 4.5) : 0);
+    const near = (piece, s) => (piece === 'short' && !cut ? smooth((s - S.uP + 4.5) / 4.5) : 0);
     const T = (piece, s) => mix(S.faces(s).top, o.foldR, near(piece, s)), U = (piece, s) => mix(S.faces(s).under, o.foldR, near(piece, s));
-    const full = (s) => S.width(s) / 2, halfAt = { short: full, long: S.longHalf };
-    const slotAt = (s) => { const d = s - slot0; return d <= 0 ? 0 : d >= SLOT.half ? SLOT.half : Math.sqrt(SLOT.half ** 2 - (SLOT.half - d) ** 2); };
+    const full = (s) => S.width(s) / 2, halfAt = { short: cut ? (s) => (s >= cut ? 0 : full(s) - CORNER + Math.sqrt(CORNER ** 2 - Math.max(0, s - cut + CORNER) ** 2)) : full, long: S.longHalf };
+    const slotAt = (s) => { const d = s - slot0; return cut || d <= 0 ? 0 : d >= SLOT.half ? SLOT.half : Math.sqrt(SLOT.half ** 2 - (SLOT.half - d) ** 2); };
     const uniq = (list) => list.sort((a, b) => a - b).filter((v, i, all) => !i || v - all[i - 1] > 1e-6);
     const stations = {
-      short: uniq([...range(0, TURN, 5), ...range(TURN, S.uP - BACK, 52), ...range(S.uP - BACK, slot0, 4), ...range(0, 1, 7).map((t) => slot0 + SLOT.half * t * t), ...range(slot0 + SLOT.half, S.uP, 3)]),
+      short: cut ? uniq([...range(0, TURN, 5), ...range(TURN, cut - CORNER, 56), ...range(0, 88, 8).map((a) => cut - CORNER + CORNER * Math.sin(a * DEG)), cut]) : uniq([...range(0, TURN, 5), ...range(TURN, S.uP - BACK, 52), ...range(S.uP - BACK, slot0, 4), ...range(0, 1, 7).map((t) => slot0 + SLOT.half * t * t), ...range(slot0 + SLOT.half, S.uP, 3)]),
       long: uniq([...range(0, TURN, 5), ...range(TURN, S.holeS[0] - CELL, 34), ...S.holeS.flatMap((h, i) => [...range(h - CELL, h + CELL, SIDE), ...(S.holeS[i + 1] ? range(h + CELL, S.holeS[i + 1] - CELL, 3) : range(h + CELL, tip0, 9))]), ...range(0, 1, 30).map((t) => tip0 + o.tip * (1 - (1 - t) ** 2.2))]),
     };
     /** The outline of a piece: s, half width and the way out from it, along s and across. Only the tip leans. */
     const outline = (piece) => stations[piece].map((s, i, all) => {
-      const h = halfAt[piece](s); if (piece === 'short' || s < tip0) return { s, h, ns: 0, nx: 1 }; if (i === all.length - 1) return { s, h: 0, ns: 1, nx: 0 };
-      const a = all[i - 1], b = all[i + 1], dh = halfAt.long(b) - halfAt.long(a), l = Math.hypot(b - a, dh); return { s, h, ns: -dh / l, nx: (b - a) / l };
+      const h = halfAt[piece](s); if (piece === 'short' ? !cut || s < cut - CORNER : s < tip0) return { s, h, ns: 0, nx: 1 }; if (i === all.length - 1) return { s, h: 0, ns: 1, nx: 0 };
+      const a = all[i - 1], b = all[i + 1], dh = halfAt[piece](b) - halfAt[piece](a), l = Math.hypot(b - a, dh); return { s, h, ns: -dh / l, nx: (b - a) / l };
     });
-    const inset = (q, d) => [q.s - q.ns * d, Math.max(0.004, q.h - q.nx * d)], O = { short: outline('short'), long: outline('long') };
+    const inset = (q, d) => [q.s - q.ns * d, Math.max(0.0005, q.h - q.nx * d)], O = { short: outline('short'), long: outline('long') };
 
     // ---- the rows of stitches: paths of [s, x], and for any spot how far the nearest is and how many stitches along it
-    const rowEnd = S.uP - o.loops[0] + 0.6, right = O.long.map((q) => inset(q, o.stitchIn)).filter((q) => q[0] > o.stitchAt);
+    const rowEnd = cut ? cut - 2.6 : S.uP - o.loops[0] + 0.6, right = O.long.map((q) => inset(q, o.stitchIn)).filter((q) => q[0] > o.stitchAt);
     right.unshift([o.stitchAt, halfAt.long(o.stitchAt) - o.stitchIn]); right[right.length - 1][1] = 0;
     const rows = { long: [[...right, ...right.slice(0, -1).reverse().map(([s, x]) => [s, -x])]], short: [1, -1].map((k) => range(o.stitchAt, rowEnd, 40).map((s) => [s, k * (full(s) - o.stitchIn)])) };
+    if (cut) rows.short = [[...rows.short[0], ...rows.short[1].reverse()]];      // one row down, across the end and up again
     const runs = new Map();
     for (const list of Object.values(rows)) for (const path of list) { const run = [0]; for (let i = 1; i < path.length; i++) run.push(run[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); runs.set(path, { run, n: Math.round(run[run.length - 1] / o.stitch) }); }
     const seam = (piece, s, x) => {
@@ -75,7 +78,7 @@ export default (size) => ({
       return [Math.sqrt(best), at];
     };
     const outside = (piece, s, x) => T(piece, s) - mix(PAD[0], PAD[1], smooth((s - 5) / 40)) * smooth(s / 4) * (1 - near(piece, s)) * Math.min(1, Math.abs(x) / full(s)) ** 2.6 - groove * Math.exp(-((seam(piece, s, x)[0] / 0.4) ** 2));
-    const end = { short: S.uP, long: o.long }, A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], E = [0, 0, 0];
+    const end = { short: cut || S.uP, long }, A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], E = [0, 0, 0];
     /** The way out of the outside at a spot, from its neighbours, so that every sheet of it agrees where two meet. */
     const normal = (piece, s, x, n) => {
       const e = 0.04, s0 = Math.max(0, s - e), s1 = Math.min(end[piece], s + e), q = line(piece, s);
@@ -91,7 +94,7 @@ export default (size) => ({
 
     const COLS = [1.15, 0.7, 0.35, 0, -0.3, -0.6].map((d) => o.stitchIn + d).concat(RT);
     for (const piece of ['short', 'long']) {
-      const rim = O[piece], last = rim.length - 1, iTurn = rim.findIndex((q) => q.s > TURN - 1e-6), iBack = piece === 'short' ? rim.findIndex((q) => q.s > S.uP - BACK - 1e-6) : last;
+      const rim = O[piece], last = rim.length - 1, iTurn = rim.findIndex((q) => q.s > TURN - 1e-6), iBack = piece === 'short' && !cut ? rim.findIndex((q) => q.s > S.uP - BACK - 1e-6) : last;
       const hide = `strap-${piece}`, lining = `${hide}, lining`, middle = (x) => Math.min(CELL, 0.3 * x);
       const start = (s, x) => (piece === 'short' ? slotAt(s) : middle(x));
       for (const k of [1, -1]) {
@@ -107,7 +110,7 @@ export default (size) => ({
         const flat = (name, how, i0, i1, d) => into(name, sheet(i1 - i0 + 1, 5, (i, j, v) => { const [s, x] = inset(rim[i0 + i], d), from = name === lining && piece === 'short' ? 0 : start(s, x); under[how](piece, s, k * mix(from, x, j / 4), v); }));
         flat(hide, 'hide', 0, iTurn + 1, LIP); flat(lining, 'lining', iTurn, iBack, LIP - 0.04);
         into(lining, sheet(iBack - iTurn + 1, 2, (i, j, v) => { const q = rim[iTurn + i], [s, x] = inset(q, LIP - 0.04), f = line(piece, s); put(piece, s, k * x, -U(piece, s) - (j ? LINED : -0.02), v.p); v.n = [k * q.nx, q.ns * f.T[0], q.ns * f.T[1]]; v.uv = [s, k * x]; v.uv1 = [9, 9]; }));      // the lining's own thin edge
-        if (piece === 'short') flat(hide, 'hide', iBack - 1, last, LIP);
+        if (piece === 'short' && !cut) flat(hide, 'hide', iBack - 1, last, LIP);
       }
       if (piece === 'long') {      // the middle, whole between the holes and cut round each
         const R = o.holeR, deep = rim.map((q) => inset(q, COLS[0])), low = rim.map((q) => inset(q, LIP - 0.04));
@@ -121,10 +124,10 @@ export default (size) => ({
         }
         const [ts] = [iTurn + 1]; into(hide, sheet(ts + 1, 3, (i, j, v) => under.hide(piece, rim[i].s, middle(low[i][1]) * (j - 1), v)));
         for (const h of S.holeS) into(`${hide}, holes`, sheet(29, 2, (a, j, v) => { const b = TAU * a / 28, s = h + R * Math.cos(b), x = R * Math.sin(b); put(piece, s, x, j ? outside(piece, s, x) : -U(piece, s) - LINED, v.p); v.n = [-Math.sin(b), 0.001, 0]; }));
-      } else for (const k of [1, -1]) into(`${hide}, holes`, sheet(9, 2, (i, j, v) => { const s = mix(slot0, S.uP, (i / 8) ** 2); put(piece, s, k * slotAt(s), j ? outside(piece, s, k * slotAt(s)) : -U(piece, s), v.p); v.n = [-k, 0, 0]; }));
+      } else if (!cut) for (const k of [1, -1]) into(`${hide}, holes`, sheet(9, 2, (i, j, v) => { const s = mix(slot0, S.uP, (i / 8) ** 2); put(piece, s, k * slotAt(s), j ? outside(piece, s, k * slotAt(s)) : -U(piece, s), v.p); v.n = [-k, 0, 0]; }));
 
       // round the case's bar, and the short piece round the buckle's
-      for (const w of [{ s: 0, dir: -1, y: Math.max(1.2, D.barY - D.bodyY - 0.15), x0: 0 }, ...(piece === 'short' ? [{ s: S.uP, dir: 1, y: o.foldR, x0: SLOT.half }] : [])]) {
+      for (const w of [{ s: 0, dir: -1, y: Math.max(1.2, D.barY - D.bodyY - 0.15), x0: 0 }, ...(piece === 'short' && !cut ? [{ s: S.uP, dir: 1, y: o.foldR, x0: SLOT.half }] : [])]) {
         const q = line(piece, w.s), h = halfAt[piece](w.s), up = T(piece, w.s), dn = U(piece, w.s), cols = [...range(w.x0, h - RT, 5).map((x) => [x, 0]), ...range(0, 90, 4).slice(1).map((a) => [h - RT + RT * Math.sin(a * DEG), a])];
         const spot = (a, x, less, v) => { const c = Math.cos(a), e = Math.sin(a), ry = c > 0 ? up : dn, nl = Math.hypot(c / ry, e / w.y), n0 = c / ry / nl, n1 = e / w.y / nl, hh = c * ry - n0 * less, y = (e * w.y - n1 * less) * w.dir; v.p = [x, q.P[0] + q.N[0] * hh + q.T[0] * y, q.P[1] + q.N[1] * hh + q.T[1] * y]; return [n0, n1 * w.dir]; };
         for (const k of [1, -1]) {
@@ -154,15 +157,15 @@ export default (size) => ({
     const sew = (piece, path, n, faces) => { const { run } = runs.get(path), all = run[run.length - 1], spot = (d) => { let i = 1; while (i < run.length - 1 && run[i] < d) i++; const t = (d - run[i - 1]) / (run[i] - run[i - 1]); return path[i - 1].map((q, c) => mix(q, path[i][c], t)); };
       for (let k = 0; k < n; k++) for (const face of faces) stitch(`strap-${piece}, ${face > 0 ? 'thread' : 'sewn'}`, piece, spot(all * k / n), spot(all * (k + 1) / n), face); };
     if (!bare) for (const piece of ['short', 'long']) for (const path of rows[piece]) sew(piece, path, runs.get(path).n, [1, -1]);
-    if (!bare) { const s = S.uP - BACK - 1.4, h = full(s) - o.stitchIn, path = [[s, -h], [s, h]]; runs.set(path, { run: [0, 2 * h] }); sew('short', path, Math.round(2 * h / 2.6), [-1]); }      // [R] WSTA0136-5: the row across before the buckle
+    if (!bare && !cut) { const s = S.uP - BACK - 1.4, h = full(s) - o.stitchIn, path = [[s, -h], [s, h]]; runs.set(path, { run: [0, 2 * h] }); sew('short', path, Math.round(2 * h / 2.6), [-1]); }      // [R] WSTA0136-5: the row across before the buckle
     // [R] WSTA0138-5: two turns of thread round each edge of the short piece just before the buckle
-    for (const k of [1, -1]) for (const e of [-0.27, 0.27]) {
+    if (!cut) for (const k of [1, -1]) for (const e of [-0.27, 0.27]) {
       const s = S.uP - 4.3 + e, f = line('short', s), h = full(s), hi = T('short', s), lo = -U('short', s), r = 0.27, path = [[h - 1.5, hi - 0.2], [h - 0.5, hi - 0.02], [h - 0.08, hi - 0.4], [h, (hi + lo) / 2], [h - 0.08, lo + 0.35], [h - 0.5, lo + 0.02], [h - 1.5, lo + 0.2]];
       into('strap-short, thread', sheet(path.length, 9, (i, j, v) => { const a = path[Math.max(i - 1, 0)], b = path[Math.min(i + 1, path.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], w = TAU * j / 8, c = Math.cos(w), t = Math.sin(w); put('short', s + r * t, k * (path[i][0] + n[0] * r * c), path[i][1] + n[1] * r * c, v.p); v.n = [k * n[0] * c, n[1] * c * f.N[0] + t * f.T[0], n[1] * c * f.N[1] + t * f.T[1]]; v.uv = [i * 0.7, j / 8]; v.uv1 = [9, 0]; }));
     }
 
     // ---- the loops: [R] WSTA0136-5, WSTA0108-3: a band with a low rib along each edge; WSTA0138-6 (SolarBeat): plain, cut square
-    o.loops.forEach((back) => {
+    if (!cut) o.loops.forEach((back) => {
       const u = S.uP - back, q = S.loop(u), s = 2 * S.half - u, hx = full(u) + 0.3, w = o.loopW / 2, R = 1.0, lo = -U('short', u) - LINED - 0.04, hi = S.lift(s) + T('long', s) + 0.05, path = [];
       const round = (cx, cy, a0) => { for (const a of range(a0, a0 + 90, 6)) path.push([cx + R * Math.cos(a * DEG), cy + R * Math.sin(a * DEG), Math.cos(a * DEG), Math.sin(a * DEG)]); };
       path.push([0, lo, 0, -1], [hx - R - 2, lo, 0, -1]); round(hx - R, lo + R, 270); round(hx - R, hi - R, 0); path.push([hx - R - 3, hi, 0, 1], [0, hi, 0, 1], [3 + R - hx, hi, 0, 1]); round(R - hx, hi - R, 90); round(R - hx, lo + R, 180); path.push([2 + R - hx, lo, 0, -1], [0, lo, 0, -1]);

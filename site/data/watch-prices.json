@@ -1060,5 +1060,17 @@
    "WSTA0053": {"amount": 6050, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-watch-CRWSTA0053.html", "date": "2026-12-24"},
    "WSTA0141": {"amount": 5700, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-must-de-cartier-watch-CRWSTA0141.html", "date": "2026-12-24"}
   }
+ },
+ "cartier-tank-21-2": {
+  "versions": {
+   "WSTA0129": {"amount": 4450, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-francaise-watch-CRWSTA0129.html", "date": "2026-12-24"},
+   "WGTA0344": {"amount": 27700, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-francaise-watch-CRWGTA0344.html", "date": "2026-12-24"}
+  }
+ },
+ "cartier-tank-27": {
+  "amount": 5700, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-francaise-watch-CRWSTA0105.html", "date": "2026-12-24"
+ },
+ "cartier-tank-30-5": {
+  "amount": 6950, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-francaise-watch-CRWSTA0067.html", "date": "2026-12-24"
  }
 }
