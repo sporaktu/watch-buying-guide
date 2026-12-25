@@ -53,10 +53,54 @@ None on the real watch, none here.
 - The brushing, the rays and the grain of the dial are drawn in its shader, not cut into its surface. The ribs of its edge are built and also drawn.
 - Bright light on the dial is held back so that it does not wash out as the watch turns, and a hand's shadow is made softer than the page's lamp gives.
 - Polished faces are given a least light, so none goes black in the display case. Undersides and joints are darkened by vertex colours.
-- The case hangs on nothing while it turns: the studs run in their groove only as far as the eye can see.
+- The case hangs on nothing while it turns: the studs reach into their groove, but no spring holds them there.
 - The bracelet's links are each bent as the band is where they hang, so the band runs smooth; real links are alike.
 - A dark sheet lies along the bracelet's pins, so no daylight shows between its rows.
 
 ## Light
 
-Unchanged.
+Unchanged: no `about.light`. The Hero, Back and Clasp cameras are moved so that the whole strap is in the picture.
+
+## Wording on the watch
+
+| Where | Text |
+| --- | --- |
+| Dial | the JL emblem; JAEGER-LeCOULTRE on a line with scrolled ends; SWISS and MADE either side of the 6 |
+| Crown | the JL emblem, raised |
+| Plain side of the case | nothing, as the maker says |
+| Outside of the carriage | the emblem over JAEGER-LeCOULTRE near 12; the fish mark over 3 bar, the oval 1000 HOURS / JL / CONTROL seal and SWISS MADE near 6 |
+| Folding buckle | the JL emblem, raised |
+| Pin buckle, bracelet clasp | nothing: no picture of either was found |
+
+The outside of the carriage is the one place where the words come from an older watch. No picture shows it on a 2026 reference, so it follows a
+dealer's photograph of the model before this one, the Q2608440. That watch also has the reference 221.8.86 and a serial number there; both belong to
+that watch alone and are left out.
+
+## The flat dial and the still
+
+The shared bake cuts a watch out as a circle as wide as its case is at 9 o'clock, which took the 12 and the 6 off this one. With the clock pinned the
+watch therefore carries one triangle without area at the distance of the lug tips. It draws nothing. The Casio A1000D does the same.
+
+## Estimates
+
+- **Heights inside the case** (dial, hands, crystal, the slope's fall, the grooves' depth): within about 0.2 mm. The side pictures read 7.09 mm thick
+  where the maker states 7.4, so every height read off them is stretched by 1.044. The maker gives no thickness for the quartz watches; their side
+  picture reads the same, so they have the same case.
+- **The carriage inside**: the heights of its walls (within 0.3 mm), the depth of the groove, seats and holes, and the stud. Both ends are made alike.
+- **The bracelet's length and clasp**: the maker's pictures show neither. It has 17 pieces a half and a folding clasp hidden under links that run on.
+- **The pin buckle**, all of it, and the thicknesses of the folding buckle's blades. Strap lengths are the maker's; the path round the bar is not.
+- **The time the turn takes**: 0.75 seconds out, 1.5 over, 0.75 home.
+- **The minute hand of the quartz watches** creeps like the other's. How far it steps was not found.
+
+## Known faults
+
+- The outside of the carriage may not match the 2026 watches (above).
+- There is no button for the turn, only the tap, the V key and the hint under the watch. A watch cannot add a button to the page's controls.
+- The crown stands level with the middle of the case, as in the side pictures; in the maker's front picture it seems 0.4 mm lower.
+- The carmine strap's slanting folds are simpler than the real strap's, and a fine line shows at the very tip of the straps.
+- The seal and "3 bar" on the carriage are set in a plain serif letter, not traced from the watch's own.
+- The drawn dial, which shows only where neither the 3D model nor its still can, is a simple one: no rays, no ribbed edge.
+
+## Not done
+
+The movement, which no version shows; pulling or winding the crown; changing the strap by its levers.
