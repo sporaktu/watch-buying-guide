@@ -72,13 +72,13 @@ rooms of its own, fewer lamps, visible lines and a color for every brightness, b
 ## Estimates
 
 - No side view of any small size was found. Heights come from one three-quarter picture through its solved camera, good to about 0.1 mm at the case; the back's rings, the blades' thickness and the links' undersides are looser.
-- The rooms are fitted to the front pictures only. On brushed steel the middle brightness of links, cone and bezel is within 10 of 255 of Omega's, 23 on the second link towards 12; on the polished ones within 20, 48 on the ring from 11 to 1. How they look from other sides is by eye.
+- The rooms are fitted to the front pictures only. In the middle, brushed links and case top are 4 to 13 of 255 darker than on Omega's front and the brushed bezel 22; on the polished versions links and case top are 5 to 9 lighter and the bezel 39 darker. How they look from other sides is by eye.
 - The heights of the markers, stones and holders.
 
 ## Known faults
 
 - The rounded ends of two claws, upper right and lower left, are nearly black on every version. Omega's picture of the polished black watch has them so; on its brushed and two-tone pictures they are light. One room serves all.
-- In the studio light a small bluish glint of the side lamp stands in the dark end of the claw at the upper right.
+- In the studio light a small bluish glint of the side lamp stands in the dark end of the claw at the upper right. On the polished versions it reads 177 where Omega's is 43; the claw at the lower left is right (37 for 52).
 - Close up, the grain on the bezel runs in longer arcs than on Omega's.
 - The pale dials (mother-of-pearl, silk, frosted silver) are a light grey in the display case and white in the studio light: less light falls on them there.
 - The clasp's inside is plain: Omega's pictures show no lettering there that can be read.
