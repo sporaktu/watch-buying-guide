@@ -43,6 +43,9 @@ export const views = {
   clasp: { dir: [0.12, -0.16, -1], dist: 178, target: [3.5, -1.2, -29.4] },
 };
 
+/** The flat picture shows the whole square head, lugs and crown and all, and is not cut to a circle. */
+export const flat = ({ D }) => { const r = D.out.at(-1)[1] + 0.1; return { outline: [[-r, -r], [r, -r], [r, r], [-r, r]] }; };
+
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
 export const santos = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,

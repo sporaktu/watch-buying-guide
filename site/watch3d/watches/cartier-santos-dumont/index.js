@@ -10,6 +10,7 @@
 //   strap.js     the alligator strap along strapline.js (buildStrap); buckle.js: its pin buckle (buildBuckle).  finish.js: the metals
 import { inVersions } from '../../kit/versions.js';
 import { makeRooms } from '../../families/santos/rooms.js';
+import { flat } from '../../families/santos/build.js';
 import { makeMetals } from './finish.js';
 import { faceOf } from './faces.js';
 import { size } from './dims.js';
@@ -25,6 +26,7 @@ export const about = {
     hero: { dir: [0.38, 0.41, 0.83], dist: 165, target: [-0.7, 6, -11.6] },
     back: { dir: [0.6, 0.1, -0.79], dist: 186, target: [-5.8, -1.4, -12.6] },
   },
+  flat: flat(size),
 };
 
 const FIXED = [['crystal', () => import('./bezel.js'), 'buildCrystal']];

@@ -1,7 +1,7 @@
 // The Santos de Cartier medium in every version Cartier sells (models.js), by default in steel with the silvered opaline dial, ref. WSSA0029:
 // what the stage needs to know about it. How it is built is shared by the sizes (site/watch3d/families/santos/); its measurements are
 // in dims.js.
-import { santos, views } from '../../families/santos/build.js';
+import { santos, views, flat } from '../../families/santos/build.js';
 import { size } from './dims.js';
 import { axes, models } from './models.js';
 
@@ -12,6 +12,7 @@ export const about = {
   caption: 'After the Santos de Cartier medium, 35.1 mm, ref. WSSA0029.',
   options: { axes, models },
   views,
+  flat: flat(size),
 };
 
 export const build = santos(size, models);

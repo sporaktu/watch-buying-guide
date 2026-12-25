@@ -98,6 +98,7 @@ Nothing else glows, and nothing at all on the silvered and gray dials. No pictur
   the bezel bends away to 12 and to 6; brushed metal sees soft boxes 52 degrees apart, so every link runs from light to dark. The
   rooms stand still, so their lights move over the watch as it turns. In the display case, whose small lamps leave a long bezel and wide links in one
   tone, a share of the same rooms is drawn in the shader. On the wrist the page's own room is mirrored.
+- **The flat picture shows the whole square head**, with its lugs and crown (`flat` in `families/santos/build.js`), and is not cut to a circle.
 - **What the crown mirrors from above and below is darkened** in its shader, so that its upper and lower facets are graphite, as in the maker's pictures.
 - **The stage's three lamps count for a quarter on brushed metal and half on polished.** They lay on it as a white sheet.
 - **The brushing is drawn twice:** the kit's fine scratches, and light lines 0.05 to 0.15 mm apart that still show when the whole watch is in the picture.
