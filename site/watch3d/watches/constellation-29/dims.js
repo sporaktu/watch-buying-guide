@@ -34,6 +34,9 @@ export const size = sizeOf({
     HOUR: { hub: 1.07, neck: 0.36, wide: 0.53, at: 2.1, tip: 0.115, point: 0.13, cut: [0.31, 0.062, 0.7, 0.4] },
     MINUTE: { hub: 0.8, neck: 0.29, wide: 0.45, at: 2.1, tip: 0.1, point: 0.14, cut: [0.23, 0.056, 0.615, 0.36] },
   },
+  back: {    // [R], portrait1 of 131.20.29.20.02.002
+    RING: 10.82, WORD: { r: 11.3, long: 8.6 }, DOME: 2, OPEN: { r: 10.6, pins: { r: 11.78, size: 0.54 } },
+  },
   dial: {   // [R], fronts of 131.20.29.20.02.002 and 131.10.29.20.52.001
     WORD: { x: 0.05, y: 3.84, wide: 4.88, high: 0.93, pen: 0.2 }, NAME: { x: 0.03, y: 2.66, long: 5.72 },
     LINES: [['CO-AXIAL', -3.47, 0.4, 3.28], ['MASTER CHRONOMETER', -4.25, 0.4, 6.86]],

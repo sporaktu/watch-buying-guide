@@ -31,6 +31,9 @@ export const size = sizeOf({ D, over: { across: 25, thick: 8.11, lugToLug: 27.5 
     MINUTE: { hub: 0.65, neck: 0.245, wide: 0.41, at: 1.77, tip: 0.095, point: 0.13, cut: [0.212, 0.05, 0.615, 0.25] },
     PIN: 0.32,
   },
+  back: {    // [R], portrait1 of 131.10.25.60.02.002
+    RING: 8.05, SATIN: [7.92, 6.72], K: 0.892, WORD: { r: 8.72, long: 9.2 }, GLOBE: { x: -9.65, y: 0.18, r: 1.23 }, STEEL: { r: 9.42, long: 5.35, at: 90.2 },
+  },
   dial: {   // [R], front of 131.10.25.60.02.002
     WORD: { x: 0, y: 2.58, wide: 4.68, high: 0.86, pen: 0.15 }, NAME: { x: 0.01, y: -3.72, long: 5.63 },
     SWISS: { r: 8.5, cap: 0.29, words: [['SWISS', 10, 1.75], ['MADE', -9.04, 1.49]] },
