@@ -26,7 +26,7 @@ export const LOOK = {
   stamped: { raise: 0.05, gloss: 0.22, most: 0.3, grain: 0.03, spark: 0.12 },        // [R] WGTA0346-3: the print stands up and shines like the silver one's
   satin: { raise: 0.05, gloss: 0.24, most: 0.3, grain: 0.04, flat: 0.016 },                       // the Américaine's [R] WSTA0083-3, WSTA0116-3, WGTA0296-2, WGTA0371-3
   sunray: { raise: 0.05, gloss: 0.24, most: 0.3, grain: 0.05, flat: 0.016 },
-  eggshell: { raise: 0.012, gloss: 0.3, most: 0.08, grain: 0.075, spark: 0.16 },
+  eggshell: { raise: 0.012, gloss: 0.3, most: 0.08, grain: 0.11, spark: 0.16 },
   deco: { raise: 0.02, gloss: 0.4, most: 0.1, grain: 0.05 },
   disc: { raise: 0, gloss: 0.4, most: 0.05, grain: 0.3 }, wall: { raise: 0, gloss: 0.4, most: 0.05, grain: 0.05 },
 };
@@ -168,8 +168,12 @@ float outwards( vec2 at, float dots ) {
 /** The light of a sunray brushing: two lamps, one on either side, so that it is darkest at 3 and 9 [R]. */
 float sunrays( vec2 at ) { vec2 along = at / max( length( at ), 1e-3 ); return min( fan( along, vec3( -100.0, 45.0, 122.0 ) ) + fan( along, vec3( 100.0, 25.0, 122.0 ) ), 1.0 ); }
 `;
-PATTERN.satin = { head: FAN + HAIRS, tone: `tone = uGround * ( 1.0 + 0.17 * straight( at, dots ) );` };
-PATTERN.sunray = { head: `uniform vec3 uShade;${FAN}${HAIRS}`, tone: `tone = mix( uShade, uGround, sunrays( at ) ) * ( 1.0 + 0.24 * outwards( at, dots ) );` };
+PATTERN.satin = { head: FAN + HAIRS, tone: `tone = uGround * ( 1.0 + 0.13 * straight( at, dots ) );` };
+// The mini's sunray is lit from two lamps high on either side: bright near 40, 130, 230 and 320 degrees, dark at 12 and 6 and at 3 and 9 [R] WSTA0116-3, by angle
+const CROSS = `
+float crossed( vec2 at ) { vec2 along = at / max( length( at ), 1e-3 ); return min( pow( fan( along, vec3( -100.0, 84.0, 122.0 ) ), 1.4 ) + pow( fan( along, vec3( 100.0, 74.0, 122.0 ) ), 1.4 ), 1.0 ); }
+`;
+PATTERN.sunray = { head: `uniform vec3 uShade;${FAN}${HAIRS}${CROSS}`, tone: `tone = mix( uShade, uGround, crossed( at ) ) * ( 1.0 + 0.24 * outwards( at, dots ) );` };
 PATTERN.deco = { head: `uniform vec3 uShade, uLight, uSatin; uniform sampler2D uFields;${FAN}${HAIRS}`, tone: `{
     float kind = textureGrad( uFields, spot, dx / uSize, dy / uSize ).r, satin = smoothstep( 0.6, 0.9, kind ), rays = 1.0 - smoothstep( 0.1, 0.4, kind );
     tone = mix( uGround, uSatin * ( 1.0 + 0.27 * straight( at, dots ) ), satin );

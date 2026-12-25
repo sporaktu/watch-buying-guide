@@ -26,8 +26,8 @@ export const FACES = {
   sunray: { print: 'raised', pattern: 'sunray', ground: 0xdedede, light: 0xf0f0f0, shade: 0xc6c6c6, ink: 0x1b1b1b, metal: 0xbababa, hands: 'blue' },
   'sunray-gold': { print: 'raised', pattern: 'sunray', ground: 0xddd6cd, light: 0xefebe5, shade: 0xbcb1a5, ink: 0x1e1814, metal: 0x5e5954, groove: 0xf0dfc2, hands: 'blue' },      // "golden sunray"
   satin: { print: 'arch', finish: 'satin', pattern: 'satin', ground: 0xe6e6e6, ink: 0x161616, hands: 'blue' },                                                   // [R] WSTA0083-1, WSTA0117-1
-  'sunray-print': { print: 'arch', finish: 'sunray', pattern: 'sunray', ground: 0xe4e4e4, shade: 0xbebebe, ink: 0x1c1c1c, hands: 'blue' },               // [R] WSTA0116-3: brightest at 1 and 11, darkest at 3 and 9
-  eggshell: { print: 'eggshell', finish: 'eggshell', ground: 0xddd9ce, ink: 0x46382f, hands: 'matt' },                                                     // [R] WGTA0296-1, -2
+  'sunray-print': { print: 'arch', finish: 'sunray', pattern: 'sunray', ground: 0xe6e6e6, shade: 0xb5b5b5, ink: 0x1c1c1c, hands: 'blue' },               // [R] WSTA0116-3: brightest at 1 and 11, darkest at 3 and 9
+  eggshell: { print: 'eggshell', finish: 'eggshell', ground: 0xe0dcd1, ink: 0x40312d, hands: 'matt' },                                                     // [R] WGTA0296-1, -2
   deco: { print: 'deco', finish: 'deco', pattern: 'deco', ground: 0x4f050f, satin: 0x640b1a, light: 0x570616, shade: 0x36030b, ink: 0xe8e7e9, hands: 'matt' },   // [R] WGTA0371-3
   open: { print: 'open', ground: 0xc9c9cb, ink: 0x141314, hands: 'blue' },                                  // the skeleton: skeleton.js is its dial
 };
