@@ -100,7 +100,9 @@ nearly black: 49 and 11 on the black calf where the maker's front has 41 and 33.
 The Américaine's crown has one too: seen from the front its lower sides are light, as on the maker's front, and from beside or below they go grey. The shade
 painted on them for the other lights is left out there, because it counted twice and turned them nearly black.
 
-The display case, the wrist and the night view put their own rooms in the place of these, and there the metal is as the kit makes it.
+The display case, the wrist and the night view put their own rooms in the place of these, and there the metal is as the kit makes it. One thing is changed
+there: the case's broad warm panel lay as a brown veil over the three shiny alligators, so in the display case they keep the bright reflections and drop the dim
+ones (`DEEP` in `site/watch3d/families/tank/leather.js`).
 
 ## Known faults
 
@@ -138,7 +140,8 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
 
 - Strict six views: all eleven sizes, and WSTA0136, WGTA0011, WSTA0141, WGTA0344 and WHTA0040; at night four versions; in the display case eight. All exit 0
   with no warnings, the whole watch in every view. Pictures of the bracelet versions were shot one commit before the straps got their light.
-- The straight front of all 47 versions, each laid beside the maker's. Close-ups of 13. Close-up cameras (az, el, distance, x, y, z): dial 0,0,45,0,0,3;
+- The straight front of all 47 versions, in the studio and in the display case, each laid beside the maker's. Close-ups of 13, twelve case backs and twelve
+  clasps and buckles (each shot with only its own parts loaded, `parts=`, because the stage keeps the camera out of the band's loop). Close-up cameras (az, el, distance, x, y, z): dial 0,0,45,0,0,3;
   crown 35,-20,45,14.5,0,2; clasp 0,78,100,0,2,-48; link 30,40,95,0,18,1; strap 0,25,95,0,22,0; buckle 0,80,95,0,1,-53; lining 200,30,130,0,20,-15.
 - Numerals against the maker's close-ups, largest offset in mm: 0.011 (25.5 Must), 0.012 (22), 0.008 (24.4), 0.017 (19.4), 0.015 (15.2). Outlines only: 0.019
   or less (solar, Louis Cartier, 27.75), 0.038 (16.5), 0.049 (31).
