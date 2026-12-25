@@ -13,13 +13,19 @@
 //   ratio      device pixels a CSS pixel, at most
 //   pixels     and in all
 //   glare      the small stars on the hottest pixels, by the display case's lamps
+//   look       what of the sharper look (?look=sharp, kit/sharp.js) the level can afford, or null: the reflection maps' size, the pixels
+//              of the depth picture, the shade's directions and steps, the steps of a reflection, its rays on satin, the widest lamp shadow's edge
+//              (texels of a 4096 map; 0: the plain shadow), the bent glass and the macro lens
 //   keep       whether the pictures the textures were painted from are kept once they are on the graphics card, and the watch
 //              while the flat dials show
 export const QUALITY = {
-  full: { id: 'full', room: 512, shadow: 0, texture: Infinity, ratio: 2, pixels: 3840 * 2160, glare: true, keep: true },
-  tablet: { id: 'tablet', room: 512, shadow: 2048, texture: 2048, ratio: 2, pixels: 3.6e6, glare: true, keep: false },
-  light: { id: 'light', room: 256, shadow: 2048, texture: 2048, ratio: 2, pixels: 2.6e6, glare: true, keep: false },
-  lightest: { id: 'lightest', room: 256, shadow: 1024, texture: 1024, ratio: 1.5, pixels: 1.2e6, glare: false, keep: false },
+  full: { id: 'full', room: 512, shadow: 0, texture: Infinity, ratio: 2, pixels: 3840 * 2160, glare: true, keep: true,
+    look: { room: 1024, pixels: 3840 * 2160, shade: [3, 6], mirror: 48, rays: 4, soft: 14, glass: true, lens: true } },
+  tablet: { id: 'tablet', room: 512, shadow: 2048, texture: 2048, ratio: 2, pixels: 3.6e6, glare: true, keep: false,
+    look: { room: 512, pixels: 1.8e6, shade: [2, 5], mirror: 24, soft: 0, glass: true, lens: false } },
+  light: { id: 'light', room: 256, shadow: 2048, texture: 2048, ratio: 2, pixels: 2.6e6, glare: true, keep: false,
+    look: { room: 256, pixels: 9e5, shade: [2, 4], mirror: 0, soft: 0, glass: false, lens: false } },
+  lightest: { id: 'lightest', room: 256, shadow: 1024, texture: 1024, ratio: 1.5, pixels: 1.2e6, glare: false, keep: false, look: null },
 };
 const ORDER = ['full', 'tablet', 'light', 'lightest'];
 const KEY = 'wbm-3d-quality', ALIVE = 'wbm-3d-alive', DAYS = 7;
@@ -44,9 +50,12 @@ function learned() {
   } catch (e) { return null; }
 }
 // ?quality= of the address the page was opened with: the page has tidied its address by the time this file is here.
-const opened = (() => {
-  try { return new URL((performance.getEntriesByType('navigation')[0] || location).name || location.href).searchParams.get('quality'); } catch (e) { return null; }
-})();
+const asked = (k) => {
+  try { return new URL((performance.getEntriesByType('navigation')[0] || location).name || location.href).searchParams.get(k); } catch (e) { return null; }
+};
+const opened = asked('quality'), sharp = asked('look') === 'sharp';
+/** What of the sharper look to draw at this level, or null for none of it. want: 'sharp', or 'plain' whatever the address says. */
+export const pickLook = (quality, want) => ((want ? want === 'sharp' : sharp) ? quality.look : null);
 /** The level to build at now: one of QUALITY. */
 export function pickQuality() {
   if (opened && known(opened)) return QUALITY[opened];
