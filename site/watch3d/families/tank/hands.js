@@ -11,7 +11,7 @@ const DEG = Math.PI / 180, f = (v) => v.toFixed(4);
 // upright: root: how wide 1 mm from the middle; wide: at the shoulder; point: from the shoulder to the tip; hub, disc: the radii of the hour
 // hand's hub and of the minute hand's. D.hourW and D.minuteW (0.95 and 0.78, 0.86 and 0.62) are wider than any of the pictures show.
 // date: WSTA0053-3 (67.9 px a mm), stamped: WGTA0346-3 (59.6), mini: WGTA0336-4 (90.8). open: D.openX, by which the shape is chosen. long: the
-// hands' reach where D's is off (7.0 and 10.0, 5.4 and 8.4, 2.95 and 4.2). second: the seconds hand's bar [at the hub, at the end], its counterweight likewise, that one's corners, its hub; line: only for that line's watches
+// hands' reach where D's is off (7.0 and 10.0, 5.4 and 8.4, 2.95 and 4.2). second: the seconds hand's bar [at the hub, at the end], its counterweight likewise, that one's corners, its hub; line: only for that line's watches; pin: its radius and 0.028 of air round it
 const SHAPE = {
   date: { open: 11.1, hour: { root: 0.47, wide: 0.72, point: 0.75, long: 7.1 }, minute: { root: 0.43, wide: 0.67, point: 0.62, long: 10.1 }, hub: 1.28, disc: 0.97, pin: 0.32,
     second: { bar: [0.28, 0.19], tail: [0.33, 0.39], corner: 0.07, hub: 0.606 } },
@@ -19,8 +19,11 @@ const SHAPE = {
   mini: { open: 5.2, hour: { root: 0.34, wide: 0.59, point: 0.62, long: 3.06 }, minute: { root: 0.23, wide: 0.46, point: 0.48, long: 4.14 }, hub: 0.91, disc: 0.77, pin: 0.277 },
   large: { open: 9.1, hour: { root: 0.47, wide: 0.69, point: 0.69 }, minute: { root: 0.43, wide: 0.64, point: 0.77 }, hub: 1.01, disc: 0.79 },
   small: { open: 7.6, hour: { root: 0.38, wide: 0.6, point: 0.6 }, minute: { root: 0.25, wide: 0.49, point: 0.5 }, hub: 0.93, disc: 0.75 },
-  francaise: { line: 'francaise', open: 10.35, hour: { root: 0.44, wide: 0.69, point: 0.75 }, minute: { root: 0.38, wide: 0.64, point: 0.75 }, hub: 1, disc: 0.77,      // WSTA0067-6 (63.5 px a mm)
-    second: { bar: [0.12, 0.12], tail: [0.13, 0.45], corner: 0.02, hub: 0.55 } },
+  // the Tank Française [R] macros flattened at 100 px a mm: WSTA0129-4, WSTA0105-3, WSTA0067-6
+  francaiseSmall: { line: 'francaise', open: 7.05, hour: { root: 0.32, wide: 0.53, point: 0.53 }, minute: { root: 0.27, wide: 0.44, point: 0.48 }, hub: 0.86, disc: 0.65, pin: 0.258 },
+  francaiseMedium: { line: 'francaise', open: 9, hour: { root: 0.41, wide: 0.65, point: 0.7 }, minute: { root: 0.41, wide: 0.61, point: 0.78 }, hub: 0.9, disc: 0.78, pin: 0.258 },
+  francaiseLarge: { line: 'francaise', open: 10.35, hour: { root: 0.44, wide: 0.79, point: 0.8 }, minute: { root: 0.37, wide: 0.65, point: 0.87 }, hub: 1, disc: 0.78, pin: 0.228,
+    second: { bar: [0.13, 0.13], tail: [0.14, 0.42], corner: 0.02, hub: 0.49 } },
   skeleton: { hour: { root: 0.48, wide: 0.79, point: 0.95 }, minute: { root: 0.45, wide: 0.71, point: 1.15 }, hub: 1.1, disc: 0.82 },      // the skeleton's [R] WHTA0040-3 (60.6 px a mm)
 };
 const DOME = 0.085;        // how far a blade falls from its ridge to its edge [E] from the light across it: bright, blue and navy side by side
