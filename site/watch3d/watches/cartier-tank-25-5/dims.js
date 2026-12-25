@@ -32,7 +32,7 @@ const MUST = {
   trackInX: 4.3, trackInY: 5.6, trackOutX: 4.93, trackOutY: 6.25,   // the minute track's two frames
   numX: 8.2, numY: 9.6, numInX: 5.72, numInY: 6.98,                 // the numerals stand between these two frames
   // --- hands [R] front, macro; heights [E]
-  hourL: 5.48, minuteL: 7.46, hourW: 0.95, minuteW: 0.78, hubR: 0.97, pinR: 0.26, hourZ: 3.32, minuteZ: 3.66, handT: 0.2, pinTop: 4.05,
+  hourL: 5.48, minuteL: 7.46, pinR: 0.26, hourZ: 3.32, minuteZ: 3.66, handT: 0.2, pinTop: 4.05,
 };
 
 /** The bracelet [R]: 15 H links round the loop, seven with screws on the 12 side, one in the middle with a hole, seven plain ones. */

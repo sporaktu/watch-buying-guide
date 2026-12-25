@@ -14,7 +14,7 @@ const WOUND = {
   crownZ: 2.3, crownR: 2.25, crownBeads: 16, crownX0: 14.18, crownX1: 14.98, crownX2: 16.55, crownX3: 18.33, coneR0: 1.9, coneR1: 1.5, stoneR: 1.33,
   barY: 16.7, barZ: 2.0, barR: 0.75,
   dialTop: 2.85, dialT: 0.4, trackInX: 4.9, trackInY: 6.55, trackOutX: 5.55, trackOutY: 7.2, numX: 9.15, numY: 11.0, numInX: 6.55, numInY: 8.3,
-  hourL: 5.4, minuteL: 8.4, hourW: 1.0, minuteW: 0.82, hubR: 1.0, pinR: 0.28, hourZ: 3.27, minuteZ: 3.6, handT: 0.2, pinTop: 4.0,
+  hourL: 5.4, minuteL: 8.4, pinR: 0.28, hourZ: 3.27, minuteZ: 3.6, handT: 0.2, pinTop: 4.0,
 };
 
 const STRAP = {

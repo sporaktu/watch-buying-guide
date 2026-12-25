@@ -16,7 +16,7 @@ const MUST = {
   crownZ: 1.68, crownR: 2.5, crownBeads: 16, crownX0: 11.25, crownX1: 12.25, crownX2: 13.15, crownX3: 14.97, coneR0: 2.1, coneR1: 1.45, stoneR: 1.33,
   barY: 12.85, barZ: 2.0, barR: 0.75,
   dialTop: 2.9, dialT: 0.4, trackInX: 3.91, trackInY: 5.13, trackOutX: 4.51, trackOutY: 5.75, numX: 7.06, numY: 8.28, numInX: 5.05, numInY: 6.25,
-  hourL: 4.48, minuteL: 6.5, hourW: 0.86, minuteW: 0.62, hubR: 0.9, pinR: 0.25, hourZ: 3.32, minuteZ: 3.66, handT: 0.2, pinTop: 4.05,
+  hourL: 4.48, minuteL: 6.5, pinR: 0.25, hourZ: 3.32, minuteZ: 3.66, handT: 0.2, pinTop: 4.05,
 };
 
 /** [R] 17 H links: eight with screws, one in the middle with a hole, eight plain ones. */
