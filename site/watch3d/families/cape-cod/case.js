@@ -12,6 +12,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge, BRUSH_TILE } from '../../kit/geo.js';
 import { bend, clamp, ease, fromCorners, line, loft, mirrored, mix, quarter, roundRect, rows, shaded, softPoly } from './case-parts.js';
+import { curve } from './size.js';
 
 // NOT IN DIMS. A lug of the Small by sections of constant y, from the end of the body to the tip, in mm. [R] front pictures 040244 and
 // 055548 for x and y; camera solve of 044312 back-5 and side-4 for the heights (its flat underside agrees to 0.1 mm in four places).
@@ -70,17 +71,20 @@ const STUB = { flat: 0.78, fall: 0.46, z0: 4.32, lean: 0.16, rise: 0.56, run: 0.
 // domed disc and how far it swells (parts of the radius or the length); the H: half length and half width, stroke, serif, slab, bar
 const CROWN = { count: 36, depth: 0.1, ribs: 0.61, disc: 0.68, dome: 0.25, h: [0.40, 0.37, 0.15, 0.27, 0.10, 0.12] };
 
+const SMALL = curve([[0, 6.75], [2.6, 6.72], [6.7, 6.3], [10, 5.75], [13, 4.75], [15.3, 3.0], [16.3, 1.6], [16.9, 0.4]]);      // [R] railTop of the Small, whose lug the table is
+
 export default (size) => {
   const { D, strap } = size, k = D.half / 11.5, kz = D.railTop[0][1] / 6.75, last = D.lug[D.lug.length - 1];
   const own = (name, value) => size.own('case', name, value);
   // a place on the Small's lug, carried over to this size: x between the gap and the rail's edge, y between the body's end and the tip
   const X = (x) => D.gapX + (x - 7.24) * (D.half - D.gapX) / 4.26, Y = (y) => (y <= 11.29 ? y * D.bodyY / 11.29 : D.bodyY + (y - 11.29) * (last[1] - D.bodyY) / 5.26);
+  // the rail's crest over a lug: this size's own rail, and over it what the Small's lug stands over the Small's rail; at the tip the table's own height
+  const crest = (y, top) => mix(size.railTop(Y(y)) + (top - SMALL(y)) * kz, top * kz, ease(13, 16.4, y));
   const low = (y) => size.railUnder(y) - SAG * kz * (1 - ease(0, 7 * k, Math.abs(y)));
 
   /** The sections of a rail with its lugs, as a function of the place t: 0 the middle of the case, the last row the tip. */
   function railRows() {
-    const lug = own('LUG', LUG.map(([y, xc, dc, xe, ze, xw, zw, xf, zf, xg, zg, xu, zu, zo, top]) => [Y(y), X(xc), dc * kz, X(xe), ze * kz, X(xw), zw * kz, X(xf), zf * kz, X(xg), zg * kz, X(xu), zu * kz, zo * kz, top === null ? null : top * kz]))
-      .map((r) => [...r.slice(0, 14), r[14] ?? size.railTop(r[0])]);
+    const lug = own('LUG', LUG.map(([y, xc, dc, xe, ze, xw, zw, xf, zf, xg, zg, xu, zu, zo, top]) => [Y(y), X(xc), dc * kz, X(xe), ze * kz, X(xw), zw * kz, X(xf), zf * kz, X(xg), zg * kz, X(xu), zu * kz, zo * kz, top === null ? size.railTop(Y(y)) : crest(y, top)]));
     // between the bodies' ends only the tube is seen; the rest lies inside the body, clear of the room for the dial
     const inX = Math.max(D.openHalfX + 0.35, D.creaseX - 0.7), first = lug[0], ys = [0, 0.2, 0.4, 0.6, 0.76, 0.88].map((f) => f * first[0]);
     const middle = ys.map((y) => { const top = size.railTop(y), u = low(y); return [y, X(9.72), top - size.faceZ(y) + SINK * kz, inX, size.faceZ(y) - 1.1, inX - 0.05, 0.6 * u + 0.4 * top, inX + 0.1, u + 0.12, X(10.4), u - 0.02, X(10.55), u - 0.12, 0.47 * u + 0.53 * top, top]; });
@@ -135,7 +139,9 @@ export default (size) => {
   const both = (list) => { const up = [...list, ...list.map((g) => mirrored(g, 1))]; return merge([...up, ...up.map((g) => mirrored(g, 0))]); };
 
   function buildFlank() {
-    const table = own('FLANK', FLANK.map(([y, xq, zq, xl, zl, zs]) => [y <= 11.29 ? Y(y) : D.bodyY + (y - 11.29) * k, xq * k, zq * kz, xl * k, zl * kz, zs * kz]));
+    // a deep case's back plate stands higher than the window in it, and the flank with it
+    const lift = D.plateZ || 0, up = (z) => lift + z * (kz - lift / 6.75);
+    const table = own('FLANK', FLANK.map(([y, xq, zq, xl, zl, zs]) => [y <= 11.29 ? Y(y) : D.bodyY + (y - 11.29) * k, xq * k, up(zq), xl * k, up(zl), up(zs)]));
     const read = rows(table), n = table.length - 1, ys = [], sec = [], r = 0.1 * k;
     const add = ([y, xq, zq, xl, zl, zs]) => {
       const p = [[xl - 0.5 * k, zl + 0.02], [xl - r, zl]], xs = xq - 0.07 * k, u = Math.min(r, 0.4 * (zs - zq));

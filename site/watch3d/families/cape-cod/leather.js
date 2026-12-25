@@ -60,20 +60,21 @@ const GRAINS = {
     for (let k = 0; k < h.length; k++) { const f = Math.sqrt(step(0, 0.8, p[k])); h[k] = 0.0062 * f + 0.0018 * fine[k] + 0.03 * big[k]; tone[k] = 1 - 0.05 * (1 - f) + 0.17 * (big[k] - 0.5) + 0.11 * (mid[k] - 0.5) + 0.05 * (fine[k] - 0.5); }
     pores(N, 6500, 1.0, 1.8, 0.009, 0.28, h, tone, r, mid);
   },
-  // coarse soft pebbles of a millimetre and more, drawn out aslant, with wrinkles in the furrows between them
-  grained(N, h, tone, r) { pebbled(N, h, tone, r, 15, 21, 0.075); },
-  goat(N, h, tone, r) { pebbled(N, h, tone, r, 19, 23, 0.06); },
-  // a stamped grain: two sets of fine lines crossing aslant, never quite even
+  // soft pebbles of two thirds of a millimetre [R] 056582 and 408310, with wrinkles in the furrows between them; the gold goatskin's
+  // furrows are darker than its pebbles, as the metal wears off nowhere but there
+  grained(N, h, tone, r) { pebbled(N, h, tone, r, 34, 42, 0.05, 0.28); },
+  goat(N, h, tone, r) { pebbled(N, h, tone, r, 29, 33, 0.045, 0.5); },
+  // a stamped grain: two sets of fine lines crossing aslant, 0.8 mm apart [R] 400554, never quite even
   epsom(N, h, tone, r) {
-    const a = clouds(N, 60, 60, r), b = clouds(N, 60, 60, r), big = clouds(N, 6, 6, r), T = Math.PI * 2;
+    const a = clouds(N, 22, 22, r), b = clouds(N, 22, 22, r), big = clouds(N, 6, 6, r), T = Math.PI * 2;
     for (let y = 0, k = 0; y < N; y++) for (let x = 0; x < N; x++, k++) {
-      const u = x / N, v = y / N, p = Math.sin(T * (30 * u + 26 * v + 0.55 * a[k])), q = Math.sin(T * (-34 * u + 30 * v + 0.55 * b[k])), f = step(-0.95, 0.1, p) * step(-0.95, 0.1, q);
-      h[k] = 0.02 * f + 0.02 * big[k]; tone[k] = 1 - 0.13 * (1 - f) + 0.04 * (big[k] - 0.5);
+      const u = x / N, v = y / N, p = Math.sin(T * (15 * u + 13 * v + 0.42 * a[k])), q = Math.sin(T * (-15 * u + 13 * v + 0.42 * b[k])), f = step(-1, -0.45, p) * step(-1, -0.45, q);
+      h[k] = 0.024 * f + 0.02 * big[k]; tone[k] = 1 - 0.2 * (1 - f) + 0.04 * (big[k] - 0.5);
     }
   },
   // big square scales with deep narrow furrows, each scale low in its middle and wrinkled
   alligator(N, h, tone, r) {
-    const a = clouds(N, 9, 9, r), b = clouds(N, 9, 9, r), p = pebbles(N, 6, 4, 0.34, r, a, b, 0.3), fine = pebbles(N, 60, 80, 1, r, clouds(N, 24, 24, r), clouds(N, 24, 24, r), 1.2), big = clouds(N, 5, 7, r);
+    const a = clouds(N, 9, 9, r), b = clouds(N, 9, 9, r), p = pebbles(N, 6, 4, 0.2, r, a, b, 0.2), fine = pebbles(N, 60, 80, 1, r, clouds(N, 24, 24, r), clouds(N, 24, 24, r), 1.2), big = clouds(N, 5, 7, r);
     for (let k = 0; k < h.length; k++) { const f = step(0, 0.16, p[k]), g = Math.sqrt(step(0, 0.8, fine[k])); h[k] = 0.15 * Math.sqrt(f) - 0.02 * step(0.3, 0.9, p[k]) + 0.006 * g; tone[k] = 1 - 0.5 * (1 - f) - 0.07 * (1 - g) + 0.16 * (big[k] - 0.5) + 0.1 * step(0.2, 0.8, p[k]); }
   },
   rubber(N, h, tone, r) { for (let k = 0; k < h.length; k++) { h[k] = 0.002 * r(); tone[k] = 1; } },
@@ -84,9 +85,9 @@ const GRAINS = {
     pores(N, 5200, 0.8, 1.35, 0.014, 0.42, h, tone, r, null);
   },
 };
-function pebbled(N, h, tone, r, cx, cy, deep) {
+function pebbled(N, h, tone, r, cx, cy, deep, dark) {
   const a = clouds(N, 12, 12, r), b = clouds(N, 12, 12, r), big = clouds(N, 5, 5, r), p = pebbles(N, cx, cy, 0.95, r, a, b, 0.7), q = pebbles(N, cx * 4, cy * 4, 1, r, a, b, 1.2);
-  for (let k = 0; k < h.length; k++) { const f = Math.sqrt(step(0, 0.95, p[k])), g = Math.sqrt(step(0, 0.8, q[k])); h[k] = deep * f + 0.007 * g + 0.03 * big[k]; tone[k] = 1 - 0.28 * (1 - f) ** 2 - 0.06 * (1 - g) + 0.05 * (big[k] - 0.5); }
+  for (let k = 0; k < h.length; k++) { const f = Math.sqrt(step(0, 0.95, p[k])), g = Math.sqrt(step(0, 0.8, q[k])); h[k] = deep * f + 0.007 * g + 0.03 * big[k]; tone[k] = 1 - dark * (1 - f) ** 2 - 0.06 * (1 - g) + 0.05 * (big[k] - 0.5); }
 }
 
 /** Paints a grain: { relief, tone: RGBA bytes, N, mean }. mean: of the tone, as light. */

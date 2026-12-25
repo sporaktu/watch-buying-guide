@@ -87,13 +87,23 @@ export default (size) => {
     const band = path(model), look = leather(model), group = new THREE.Group(); group.name = 'strap';
     for (const f of band.failures) report.warnings.push(`strap: ${f}`);
     return skins(THREE, report, look, M).then((skin) => {
-      for (const p of [band.short, band.long]) piece(p, { band, look, skin, group, metals, model });
+      const what = { band, look, skin, metals, model };
+      for (const p of [band.short, band.long]) piece(p, { ...what, group });
+      if (model.clasp !== 'folding') hangs(group, what);
       return { group };
     });
   }
 
-  function piece(p, { band, look, skin, group, metals, model }) {
-    const long = p.name === 'long', at = onPath(p), { way, L, th, R, bs, bw, foldAt, pw, pr, press, top, under, main, lap, inner } = sectionOf(size, band, p);
+  /** The long piece runs on past the buckle, once or twice round, so in the open hand it hangs from its straight shape (kit/wrist-twice.js): the
+   *  same piece built once more, along a straight line, when the hand first asks for it. Never drawn as it is. */
+  function hangs(group, what) {
+    let flat = null; const laid = () => { if (!flat) piece(what.band.long, { ...what, group: flat = new THREE.Group(), straight: true }); return flat; };
+    for (const m of group.children) if (/^strap-long\b/.test(m.name)) m.userData.straight = () => laid().children.find((c) => c.name === m.name).geometry;
+  }
+
+  /** straight: x across, y along from the bar, z out from the wrist, 0 in the middle of the leather. The section, with the bar in it, is the modelled piece's all the same. */
+  function piece(p, { band, look, skin, group, metals, model, straight = false }) {
+    const long = p.name === 'long', at = straight ? (s, v, w) => [v, s, w - S.thick1 / 2] : onPath(p), { way, L, th, R, bs, bw, foldAt, pw, pr, press, top, under, main, lap, inner } = sectionOf(size, band, p);
     const sewn = look.thread !== undefined;
     // ---- the outline seen from above, for the point: [s, half, outward (s, v), how far in the middle line is]
     const wide = p.half(L), PL = POINT * wide, tipR = 0.7;
@@ -277,8 +287,8 @@ export default (size) => {
     }
     // the knob that draws the bar in, standing out of the fold towards the skin, near one lug
     const k = lathe([[[0, 1.05], [knob[1] * 0.55, 1.05]], [[knob[1] * 0.55, 1.05], [knob[1] * 0.98, 0.78]], [[knob[1] * 0.98, 0.78], [knob[1], 0.74], [knob[1], -0.5]]].map((r) => r.slice().reverse()), { segs: 28 });
-    const b = at(bs, 0, bw), u = at(bs, 0, bw - 1), dir = new THREE.Vector3(0, u[1] - b[1], u[2] - b[2]).applyAxisAngle(new THREE.Vector3(1, 0, 0), way * 0.42).normalize();
-    k.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)); k.translate(way * knob[0] + b[0], b[1] + dir.y * R, b[2] + dir.z * R);
+    const hand = straight ? -1 : 1, b = at(bs, 0, bw), u = at(bs, 0, bw - 1), dir = new THREE.Vector3(0, u[1] - b[1], u[2] - b[2]).applyAxisAngle(new THREE.Vector3(1, 0, 0), way * hand * 0.42).normalize();
+    k.scale(1, hand, 1); k.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir)); k.translate(way * knob[0] + b[0], b[1] + dir.y * R, b[2] + dir.z * R);
     add(k, (metals.trim ? metals.trim(model) : metals).hand, `${id}, knob`);
   }
 
