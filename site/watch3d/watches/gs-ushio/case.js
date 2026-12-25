@@ -41,16 +41,20 @@ const guarded = curve([GY, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
 const widthPlain = curve([[0, 0.34], [4, 0.42], [8, 0.6], [12, 0.645], [14, 0.6], [16, 0.575], [18, 0.56], [20, 0.53], [22, 0.45], [24, 0.38]]);
 const ridgeCrown = curve([[3.55, 20.72], [4.2, 20.32], [5, 19.88], [6, 19.36], [6.9, 18.9], [8, 18.42], [9, 18.03], [10, 17.64], [11, 17.24], [12, 16.86], [13, 16.49], [14, 16.13], [15, 15.77], [16, 15.41], [17, 15.05], [18, 14.71], [19, 14.38], [20, 14.08], [21, 13.77], [22, 13.45], [23, 13.12], [24, 12.78]]);
 const ridgeDrop = curve([[3.55, 0.2], [4.3, 0.07], [5, 0.01], [6, 0]]);      // [R] the ridge dips to the opening, side-on
-// [R] how steeply the brushed top rises inward from the ridge: 0.59 at y 18, 0.61 at 20, 0.66 at 22 (three pictures); inside 14 [E]
-const RISE = { true: curve([[3.55, 0.36], [4.5, 0.24], [6, 0.24], [10, 0.38], [14, 0.5], [18, 0.587], [20, 0.61], [22, 0.655], [24, 0.65]]), false: curve([[0, 0.2], [6, 0.25], [10, 0.38], [14, 0.5], [18, 0.587], [20, 0.61], [22, 0.655], [24, 0.65]]) };
+// [R] how steeply the brushed top rises inward from the ridge: 0.59 at y 18, 0.61 at 20, 0.66 at 22 (three pictures), and down to the inner corner of the tip at (10.5, 23.71, 3.35); inside 14 [E]
+const RISE = { true: curve([[3.55, 0.36], [4.5, 0.24], [6, 0.24], [10, 0.38], [14, 0.5], [18, 0.587], [20, 0.61], [22, 0.645], [23, 0.585], [24, 0.49]]), false: curve([[0, 0.2], [6, 0.25], [10, 0.38], [14, 0.5], [18, 0.587], [20, 0.61], [22, 0.645], [23, 0.585], [24, 0.49]]) };
 // NOT IN DIMS: beside the end link the lug's inner edge is a narrow polished facet, 0.79 wide at y 18 and gone at the tip
 const WEDGE_END = 23.6, WEDGE_FALL = 0.33;
 const wedgeX = (y) => Math.max(IN, IN + (WEDGE_END - y) * 0.14);
 // NOT IN DIMS: the foot of the slope under the flank, a nearly straight line on the maker's back picture; it runs into the
 // back's ring at y 8.1, and up to there the ring is the foot
 const RING_Y = 8.1, footOut = curve([[RING_Y, Math.sqrt(R0 * R0 - RING_Y * RING_Y)], [12, 15.86], [16, 14.72], [20.5, 13.4], [23, 12.65]]);
-// NOT IN DIMS: under the guards a second polished slope leads from the flank in to the line the 9 o'clock side has; its depth
-const guardUnder = curve([[3.55, 0.69], [7, 0.85], [10, 0.6], [13, 0.36], [16, 0.17], [18.5, 0]]);
+// NOT IN DIMS: under the guards a second polished slope leads from the flank in to the line the 9 o'clock side has; its depth.
+// It runs out in a point at STRAIGHT, by y 18.5 on the picture.
+const guardUnder = curve([[3.55, 0.69], [7, 0.85], [10, 0.6], [13, 0.36], [16, 0.17], [STRAIGHT, 0]]);
+
+// lugUnder() ends 0.06 over the back's dark joint, which would cover the slope's foot there: the foot stays at 0 beside the ring
+const under0 = (y) => softMin(lugUnder(y), 0, 0.06);
 
 const chord = (y) => (GY - y) / (GY - GE), guardAt = (y) => mix(D.guardX, D.guardEndX, chord(y));
 const SIDE = [true, false].map((c) => {
@@ -58,8 +62,16 @@ const SIDE = [true, false].map((c) => {
   const low = (y) => (c && y < GY ? [guardAt(y), D.guardLowZ] : [(c ? guarded : plain)(y), flankUnder(y)]);
   const ridge = (y) => (c ? [ridgeCrown(y), ridgeZ(y) - ridgeDrop(Math.min(6, y))] : [plain(y) - widthPlain(y), ridgeZ(y)]);
   // where the slope to the underside hangs from: the flank's lower edge, and beside the guards the line under them
-  const hang = (y) => (!c || y >= 18.5 ? low(y) : y < GE ? [plain(y), LEDGE] : [mix(plain(y), guarded(Math.max(GY, y)), soft(13, 18.5, y)), flankUnder(y) - guardUnder(y)]);
-  const foot = (y) => (y < RING_Y ? [Math.sqrt(R0 * R0 - y * y), lugUnder(y)] : [footOut(y), lugUnder(y)]);
+  const foot = (y) => (y < RING_Y ? [Math.sqrt(R0 * R0 - y * y), under0(y)] : [footOut(y), under0(y)]);
+  // From y 13 on the strip over the second line keeps its tilt while it runs out; a turning one flashes under every lamp.
+  const second = (y) => (y < GE ? [plain(y), LEDGE] : [y < 13 ? plain(y) : guarded(y) - (guarded(13) - plain(13)) * guardUnder(y) / guardUnder(13), flankUnder(y) - guardUnder(y)]);
+  // The bright edge must not reach past the second line, or the strip between them folds over and glitters.
+  const slopeOut = (y) => {
+    if (!c) return towards(low(y), foot(y), EDGE);
+    if (y >= STRAIGHT) return towards(low(y), foot(y), EDGE * soft(STRAIGHT, STRAIGHT + 1.5, y));
+    const a = low(y), b = second(y); return towards(a, b, Math.min(EDGE, 0.4 * Math.hypot(a[0] - b[0], a[1] - b[1])));
+  };
+  const hang = (y) => (!c || y >= STRAIGHT ? slopeOut(y) : second(y));
   const topZ = (x, y) => { const [rx, rz] = ridge(y); return softMin(rz + RISE[c](y) * (rx - x), CAP, 0.15); };
   return {
     crown: c, top, low, ridge, hang, foot, topZ,
@@ -67,7 +79,7 @@ const SIDE = [true, false].map((c) => {
       flankLo: (y) => { const p = low(y); return [p[0], p[1] + EDGE]; }, flankHi: (y) => { const p = top(y); return [p[0], p[1] - EDGE]; },
       facetLo: (y) => towards(top(y), ridge(y), EDGE), facetHi: (y) => towards(ridge(y), top(y), EDGE * 0.6),
       topOut: (y) => { const x = ridge(y)[0] - EDGE * 0.6; return [x, topZ(x, y)]; },
-      slopeOut: (y) => towards(low(y), foot(y), EDGE), slopeIn: (y) => towards(foot(y), hang(y), EDGE), hang,
+      slopeOut, slopeIn: (y) => towards(foot(y), hang(y), EDGE), hang,
       soleOut: (y) => { const p = foot(y); return [p[0] - EDGE, p[1]]; },
     },
   };
@@ -91,9 +103,10 @@ const yAt = (u, end) => (u <= STRAIGHT ? u : mix(STRAIGHT, end, u - STRAIGHT));
 
 /**
  * A sheet through rows of points, turned to face `out`. `even` (mm) averages the normals along the rows over that
- * distance, so that a long mirror carries a reflection without ripples.
+ * distance, so that a long mirror carries a reflection without ripples. `band` gives every row one normal: a facet that
+ * is straight across mirrors in clean bands, also beside the corner the guard cuts into its edge.
  */
-function sheet(rows, uv, out, { even = 0 } = {}) {
+function sheet(rows, uv, out, { even = 0, band = false } = {}) {
   const make = (flip) => gridGeo(rows.length, rows[0].length, (i, j, o) => { const p = rows[i][j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; },
     (i, j, o) => { const t = uv(rows[i][j]); o[0] = t[0]; o[1] = t[1]; }, { flip });
   let g = make(false), sum = 0;
@@ -113,6 +126,11 @@ function sheet(rows, uv, out, { even = 0 } = {}) {
       const l = Math.hypot(...s) || 1; n.setXYZ(i * w + j, s[0] / l, s[1] / l, s[2] / l);
     }
   }
+  if (band) rows.forEach((r, i) => {
+    const s = [0, 0, 0], w = r.length;
+    for (let j = 0; j < w; j++) { s[0] += n.getX(i * w + j); s[1] += n.getY(i * w + j); s[2] += n.getZ(i * w + j); }
+    const m = unit(s); for (let j = 0; j < w; j++) n.setXYZ(i * w + j, ...m);
+  });
   // where a sheet closes to nothing there is no normal to work out: it takes the way the sheet faces
   for (let k = 0; k < n.count; k++) if (Math.hypot(n.getX(k), n.getY(k), n.getZ(k)) < 0.5) n.setXYZ(k, ...unit(out([p.getX(k), p.getY(k), p.getZ(k)])));
   return g;
@@ -173,6 +191,11 @@ function body(out) {
   const satin = (g, s) => out.satin.push(tint(g, s)), polish = (g, s) => out.polish.push(tint(g, s)), dark = (g) => out.dark.push(g);
   const alongY = (p) => [p[1] / T, p[2] / T], flat = (p) => [p[1] / T, p[0] / T];      // the hair runs along the case everywhere
   const nearBezel = (p) => 0.6 + 0.4 * soft(19.6, 21.2, Math.hypot(p[0], p[1]));       // the bezel stands close over the tops there
+  // [R] The long facet sweeps from light at the guards to dark at the lug tips: 243 down to 59 on the low picture at 6 o'clock,
+  // 235 to 110 at 12. The rooms here are too even to draw that by themselves.
+  const sweep = (p) => mix(1.1, 0.6, clamp((Math.abs(p[1]) - 7) / 16)) ** 2.2;
+  // [R] the wedge beside the end link is smooth and fades from 235 under the bezel to 50 or 100 at the tip; it sees the end link's side
+  const wedge = (p) => mix(0.5, 0.2, soft(17, 21, Math.abs(p[1]))) * mix(0.75, 1, clamp((Math.abs(p[0]) - IN) / 0.35));
   const nearCrown = (p) => 1 - 0.4 * Math.exp(-((Math.max(0, Math.hypot(p[1], p[2] - D.crownZ) - 3.5)) ** 2) / 0.35);
 
   for (const S of SIDE) {
@@ -182,17 +205,17 @@ function body(out) {
     const across = (us, a, b, n) => us.map(u => { const p = at(a, yAt(u, ends[a])), q = at(b, yAt(u, ends[b])); return Array.from({ length: n + 1 }, (_, j) => mix3(p, q, j / n)); });
     const turn = (rows, sy) => rows.map(r => r.map(p => [sx * p[0], sy * p[1], p[2]]));
     /** A long strip between two edge lines: one from tip to tip, or one each side of the crown's opening. */
-    const strip = (a, b, n, face, put, uv, even, { through = !S.crown, from = 0, to = 99, shade = 1 } = {}) => {
+    const strip = (a, b, n, face, put, uv, even, { through = !S.crown, from = 0, to = 99, shade = 1, band = false } = {}) => {
       const us = (through ? HALF_ROWS.false : half).filter(u => u >= from - 1e-9 && u <= to + 1e-9), rows = across(us, a, b, n);
-      if (through) put(sheet([...turn(rows.slice(us[0] === 0 ? 1 : 0), -1).reverse(), ...turn(rows, 1)], uv, face, { even }), shade);
-      else for (const sy of [1, -1]) put(sheet(turn(rows, sy), uv, face, { even }), shade);
+      if (through) put(sheet([...turn(rows.slice(us[0] === 0 ? 1 : 0), -1).reverse(), ...turn(rows, 1)], uv, face, { even, band }), shade);
+      else for (const sy of [1, -1]) put(sheet(turn(rows, sy), uv, face, { even, band }), shade);
     };
     strip('flankLo', 'flankHi', 4, () => [sx, 0, 0], satin, alongY, 1, { from: S.crown ? GY : 0, to: STRAIGHT });
     strip('flankHi', 'facetLo', 1, () => [sx, 0, 0.6], polish, alongY, 1);
-    strip('facetLo', 'facetHi', 6, () => [sx, 0, 1], polish, flat, 1.6);
+    strip('facetLo', 'facetHi', 6, () => [sx, 0, 1], (g, s) => out.facet.push(tint(g, s)), flat, 1.6, { shade: sweep, band: true });
     strip('facetHi', 'topOut', 1, () => [0.3 * sx, 0, 1], polish, flat, 1);
-    strip('flankLo', 'slopeOut', 1, () => [sx, 0, -0.6], polish, alongY, 1);
-    if (S.crown) strip('slopeOut', 'hang', 5, () => [0.5 * sx, 0, -1], polish, flat, 1.2, { to: 18 });
+    strip('flankLo', 'slopeOut', 1, () => [sx, 0, -0.6], polish, alongY, 1, { shade: 0.5 });
+    if (S.crown) strip('slopeOut', 'hang', 5, () => [0.5 * sx, 0, -1], polish, flat, 1.2, { to: STRAIGHT, band: true, shade: (p) => mix(1, 0.5, soft(12, 17, Math.abs(p[1]))) });
     // The slope to the underside goes on under the crown, so on both sides it is one sheet from tip to tip.
     strip(S.crown ? 'hang' : 'slopeOut', 'slopeIn', 6, () => [sx, 0, -1], polish, flat, 1.6, { through: true });
     strip('slopeIn', 'soleOut', 1, () => [0.3 * sx, 0, -1], polish, flat, 1, { through: true });
@@ -203,7 +226,7 @@ function body(out) {
     const wedgeFoot = (y) => S.topZ(wedgeX(y), y) - WEDGE_FALL * (wedgeX(y) - IN);
     // the underside, hollowed between the slope's foot and the back's ring or the lug's inner edge [R] back picture; how deep [E]
     const inX = (y) => Math.max(IN, Math.sqrt(Math.max(0, R0 * R0 - y * y)));
-    const soleAt = (y, f) => { const xi = Math.min(inX(y), L.soleOut(y)[0]); return [mix(xi, L.soleOut(y)[0], f), lugUnder(y) + 0.3 * Math.sin(Math.PI * f) * soft(RING_Y, 14, y)]; };
+    const soleAt = (y, f) => { const xi = Math.min(inX(y), L.soleOut(y)[0]); return [mix(xi, L.soleOut(y)[0], f), under0(y) + 0.3 * Math.sin(Math.PI * f) * soft(RING_Y, 14, y)]; };
     const SOLES = 8, soleEnd = Array.from({ length: SOLES + 1 }, (_, j) => stop((y) => soleAt(y, j / SOLES), cutPlane));
     const noseY = (() => { let y = 23; for (let k = 0; k < 30; k++) { const x = S.low(y)[0]; y = endPlane(x, noseZ(x)); } return y; })(), noseX = S.low(noseY)[0];
 
@@ -213,18 +236,18 @@ function body(out) {
 
       // The polished facet beside the end link: from the wedge line down to the lug's inner edge, starting inside the wall.
       const from = (f) => { let y = 15; for (let k = 0; k < 20; k++) y = Math.sqrt(18.6 ** 2 - mix(IN, wedgeX(y), f) ** 2); return y; }, WE = WEDGE_END - 0.02;
-      polish(sheet(quarter(Array.from({ length: 25 }, (_, i) => [0, 0.5, 1].map(f => { const y = mix(from(f), WE, i / 24); return [mix(IN, wedgeX(y), f), y, mix(wedgeFoot(y), S.topZ(wedgeX(y), y), f)]; }))), flat, () => [-sx, 0, 1], { even: 0.6 }));
+      polish(sheet(quarter(Array.from({ length: 25 }, (_, i) => [0, 0.5, 1].map(f => { const y = mix(from(f), WE, i / 24); return [mix(IN, wedgeX(y), f), y, mix(wedgeFoot(y), S.topZ(wedgeX(y), y), f)]; }))), flat, () => [-sx, 0, 1], { even: 0.6 }), wedge);
 
       const soleRows = [...run(RING_Y, STRAIGHT, 24), ...LAST];
-      polish(sheet(quarter(soleRows.map(u => soleEnd.map((e, j) => { const y = yAt(u, e), [x, z] = soleAt(y, j / SOLES); return [x, y, z]; }))), flat, () => [0, 0, -1], { even: 1 }));
-      // and the dark step between it and the back's ring
-      dark(sheet(quarter(Array.from({ length: 25 }, (_, i) => { const y = mix(0, Math.sqrt(R0 * R0 - IN * IN), i / 24), x = Math.sqrt(R0 * R0 - y * y); return [[x, y, lugUnder(y)], [x, y, 0.08]]; })), flat, (p) => [-p[0], -p[1], 0]));
+      polish(sheet(quarter(soleRows.map(u => soleEnd.map((e, j) => { const y = yAt(u, e), [x, z] = soleAt(y, j / SOLES); return [x, y, z]; }))), flat, () => [0, 0, -1], { even: 1 }), 0.75);
+      // and the step between it and the back's ring
+      polish(sheet(quarter(Array.from({ length: 25 }, (_, i) => { const y = mix(0, Math.sqrt(R0 * R0 - IN * IN), i / 24), x = Math.sqrt(R0 * R0 - y * y); return [[x, y, under0(y)], [x, y, 0.12]]; })), alongY, (p) => [-p[0], -p[1], 0]), 0.35);
 
       // The two end faces.
       const topRow = topEnd.map((e, j) => { const [x, z] = topAt(e, j / COLS); return [x, e, z]; }), soleRow = soleEnd.map((e, j) => { const [x, z] = soleAt(e, j / SOLES); return [x, e, z]; });
       const low = [IN, TIP, NOSE], corner = [noseX, noseY, noseZ(noseX)];
-      polish(facet([low, corner, tip('flankHi'), tip('facetLo'), tip('facetHi'), ...[...topRow].reverse()].map(put), put(END_N)));
-      polish(facet([low, corner, tip('flankLo'), tip('slopeOut'), tip('slopeIn'), ...[...soleRow].reverse()].map(put), put(CUT_N)));
+      polish(facet([low, corner, tip('flankHi'), tip('facetLo'), tip('facetHi'), ...[...topRow].reverse()].map(put), put(END_N)), 0.6);
+      polish(facet([low, corner, tip('flankLo'), tip('slopeOut'), tip('slopeIn'), ...[...soleRow].reverse()].map(put), put(CUT_N)), 0.6);
 
       // The flank's end with its drilled hole, then the lug's inner face with the same hole.
       const hole = Array.from({ length: 40 }, (_, k) => [D.holeY + D.holeR * Math.cos(TAU * k / 40), D.holeZ + D.holeR * Math.sin(TAU * k / 40)]);
@@ -234,7 +257,7 @@ function body(out) {
       satin(patch([...lo, [corner[1], corner[2]], ...hi, ...seam], [hole], ([y, z]) => put([S.low(y)[0], y, z]), lean, alongY));
       const y0 = Math.sqrt((WALL - 0.15) ** 2 - IN * IN), yr = Math.sqrt(R0 * R0 - IN * IN), inHi = [], inLo = [[y0, 0.04], [yr, 0.04]], yb = soleRow[0][1];
       // both edges go through the very points of the faces they meet, or slivers would show
-      for (const u of soleRows) { const y = yAt(u, soleEnd[0]); if (y > yr) inLo.push([y, lugUnder(y)]); }
+      for (const u of soleRows) { const y = yAt(u, soleEnd[0]); if (y > yr) inLo.push([y, under0(y)]); }
       for (const u of [...half].reverse()) { const y = yAt(u, topEnd[0]); if (y > WEDGE_END) inHi.push([y, S.topZ(IN, y)]); }
       for (let i = 24; i >= 0; i--) { const y = mix(from(0), WE, i / 24); inHi.push([y, wedgeFoot(y)]); }
       if (yb < yr) throw new Error('a lug ends inside the back');
@@ -245,14 +268,14 @@ function body(out) {
     }
   }
 
-  // The wall between the lugs, upright, then out under the lip.
+  // The wall between the lugs, upright, then out under the lip. [R] Near black on the low picture.
   const phi = Math.asin((IN + 0.6) / WALL);
-  for (const mid of [TAU / 4, -TAU / 4]) polish(lathe([[[WALL, 0.02], [WALL, 6.4]], [[WALL, 6.4], [LIP, LIP_Z0]], [[LIP, LIP_Z0], [LIP, LIP_Z1]], [[LIP, LIP_Z1], [LIP - 0.05, CAP - 0.01]], [[LIP - 0.05, CAP - 0.01], [CUFF - 0.05, CAP - 0.01]]], { segs: 48, phi0: mid - phi, phiLen: 2 * phi }), 0.4);
+  for (const mid of [TAU / 4, -TAU / 4]) polish(lathe([[[WALL, 0.02], [WALL, 6.4]], [[WALL, 6.4], [LIP, LIP_Z0]], [[LIP, LIP_Z0], [LIP, LIP_Z1]], [[LIP, LIP_Z1], [LIP - 0.05, CAP - 0.01]], [[LIP - 0.05, CAP - 0.01], [CUFF - 0.05, CAP - 0.01]]], { segs: 48, phi0: mid - phi, phiLen: 2 * phi }), 0.08);
 
   // Dark: the groove under the bezel, a floor under the dial, and one over the back.
   dark(lathe([[[CUFF, 5.9], [CUFF, D.bezelZ0 + 0.28]]], { segs: 160 }));
   dark(flatRing(0, CUFF + 0.05, 6.45, { segs: 96 }));
-  dark(flatRing(0, WALL - 0.02, 0.05, { segs: 120, down: true }));
+  dark(flatRing(0, WALL - 0.02, 0.1, { segs: 160, down: true }));
   return { nearCrown };
 }
 
@@ -262,12 +285,12 @@ function guards(out, nearCrown) {
   const satin = (g, s) => out.satin.push(tint(g, s)), polish = (g, s) => out.polish.push(tint(g, s)), [S] = SIDE;
   const across = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(mix(-GE, GE, i / n), Math.abs(mix(-GE, GE, i / n)))), flat = (p) => [p[1] / T, p[0] / T], alongY = (p) => [p[1] / T, p[2] / T];
   const lipX = (y, r = LIP) => Math.sqrt(r * r - y * y), under = (y) => LIP_Z0 - 0.85 * (LIP - Math.hypot(FLOOR, y));     // [R] the hollow under the lip rises at 45 degrees or so
-  polish(sheet(across(16, (y) => [[FLOOR, y, LEDGE], [FLOOR, y, under(y)]]), alongY, () => [1, 0, 0]), 0.4);
-  polish(sheet(across(16, (y) => [[FLOOR, y, under(y)], [lipX(y), y, LIP_Z0]]), alongY, () => [1, 0, -1]), 0.55);
+  polish(sheet(across(16, (y) => [[FLOOR, y, LEDGE], [FLOOR, y, under(y)]]), alongY, () => [1, 0, 0]), 0.2);
+  polish(sheet(across(16, (y) => [[FLOOR, y, under(y)], [lipX(y), y, LIP_Z0]]), alongY, () => [1, 0, -1]), 0.3);
   polish(sheet(across(16, (y) => [[lipX(y), y, LIP_Z0], [lipX(y), y, LIP_Z1]]), alongY, () => [1, 0, 0]), 0.7);
   polish(sheet(across(16, (y) => [[lipX(y), y, LIP_Z1], [lipX(y, LIP - 0.05), y, CAP]]), alongY, () => [1, 0, 1]), 0.7);
   satin(sheet(across(16, (y) => [[lipX(y, LIP - 0.05), y, CAP], [lipX(y, CUFF - 0.05), y, CAP]]), flat, () => [0, 0, 1]), 0.6);
-  polish(sheet(across(16, (y, a) => [[FLOOR, y, LEDGE], [S.hang(Math.min(a, GE - 1e-6))[0], y, LEDGE]]), flat, () => [0, 0, 1]), 0.45);
+  polish(sheet(across(16, (y, a) => [[FLOOR, y, LEDGE], [S.hang(Math.min(a, GE - 1e-6))[0], y, LEDGE]]), flat, () => [0, 0, 1]), 0.3);
   const n = unit([1, (D.guardEndX - D.guardX) / (GY - GE), 0]);
   for (const sy of [1, -1]) {
     // the flat brushed facet; both of its long edges keep off the bright lines, as the flank's do
@@ -275,7 +298,7 @@ function guards(out, nearCrown) {
     // the opening's upright end: the section of the guard at guardEndY
     const xi = Math.sqrt(CUFF * CUFF - GE * GE), xo = S.line.topOut(GE)[0], top = Array.from({ length: 8 }, (_, j) => { const x = mix(xi, xo, j / 7); return [x, S.topZ(x, GE)]; }).filter(p => p[0] > FLOOR + 0.05);
     const loop = [[FLOOR, LEDGE], S.hang(GE), S.line.slopeOut(GE), S.line.flankLo(GE), S.line.flankHi(GE), S.line.facetLo(GE), S.line.facetHi(GE), ...top.reverse(), [FLOOR, CAP]];
-    polish(patch(loop, [], ([x, z]) => [x, sy * GE, z], () => [0, -sy, 0], (p) => [p[0] / T, p[2] / T]), (p) => mix(0.4, 0.75, soft(19.2, 21, p[0])));
+    polish(patch(loop, [], ([x, z]) => [x, sy * GE, z], () => [0, -sy, 0], (p) => [p[0] / T, p[2] / T]), (p) => mix(0.18, 0.4, soft(19.2, 21, p[0])));
   }
 }
 
@@ -327,15 +350,27 @@ function crown(out) {
   out.blast.push(place(flatRing(0, D.crownFaceR + 0.05, FACE, { segs: 96, tile: 2.6 })));
 }
 
+/** In the display case finish.js lifts every polished face to one least brightness, and a whole lug's facet went flat grey.
+ *  This clone lets that least follow the facet's sweep. */
+function facetMetal(F, report) {
+  if (typeof F.again !== 'function') return F.tiMirrorAO;      // the node checks
+  const m = F.again(F.tiMirrorAO.clone(), 'ti'), before = m.onBeforeCompile, trial = { fragmentShader: '#include <opaque_fragment>' };
+  const swept = (s) => { before(s); s.fragmentShader = s.fragmentShader.replace(/float low = ([\d.]+)/, 'float low = $1 * clamp( 2.4 * pow( vColor.r, 1.5 ), 0.5, 2.6 )'); };
+  m.name = 'polished titanium, long facet'; m.onBeforeCompile = swept; m.customProgramCacheKey = () => 'gs ushio facet';
+  swept(trial);
+  if (!trial.fragmentShader.includes('vColor')) report?.warnings.push('case: finish.js words its least brightness in another way; the long facet is flat in the display case');
+  return m;
+}
+
 export async function buildCase({ F, report }) {
-  const group = new THREE.Group(), out = { satin: [], polish: [], dark: [], blast: [] };
+  const group = new THREE.Group(), out = { satin: [], polish: [], facet: [], dark: [], blast: [] };
   group.name = 'case';
   const { nearCrown } = body(out);
   guards(out, nearCrown);
   crown(out);
-  for (const [k, mat, name] of [['satin', F.tiSatinAO, 'case brushed'], ['polish', F.tiMirrorAO, 'case polished'], ['dark', F.dark, 'case inside'], ['blast', F.tiBlast, 'crown ground']]) {
+  for (const [k, mat, name] of [['satin', F.tiSatinAO, 'case brushed'], ['polish', F.tiMirrorAO, 'case polished'], ['facet', facetMetal(F, report), 'case facet'], ['dark', F.dark, 'case inside'], ['blast', F.tiBlast, 'crown ground']]) {
     const m = new THREE.Mesh(merge(out[k]), mat);
-    m.name = name; m.castShadow = k === 'satin' || k === 'polish'; m.receiveShadow = true;
+    m.name = name; m.castShadow = k !== 'dark' && k !== 'blast'; m.receiveShadow = true;
     group.add(m);
   }
   const box = new THREE.Box3();
