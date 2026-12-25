@@ -2,7 +2,7 @@
 // hands and buckle. Colors are read off the maker's own fronts (research/watch3d/hermes-heure-h.md).
 import { brightSteel } from '../tudor-royal/finish.js';
 
-export const GOLD = 0xe6c27c;       // [R] the plate's middle tone
+export const GOLD = 0xe6c590;       // [R] the plate's middle tone
 const GOLD_FLOOR = 0x5a3d12;        // [R] the darkest gold on the front, a warm brown and never black
 const BRASS = 0xcfae6e;             // [R] the pin in the middle of the steel Small's hands
 
