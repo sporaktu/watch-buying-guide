@@ -1918,7 +1918,6 @@ export async function mount(container, options = {}) {
         triangles: drawn.triangles, drawCalls: drawn.calls,
         geometries: info.memory.geometries, textures: info.memory.textures,
         warnings: [...problems, ...warnings],
-        ...(sharp && { look: sharp.parts }),
       };
     }
     // show() calls run one after another, and only the last one asked for puts its watch in the scene: an earlier call
@@ -2228,7 +2227,7 @@ export async function mount(container, options = {}) {
       canvas,
       get views() { return Object.keys(views); },
       get about() { return current ? current.about : null; },
-      get report() { return current ? current.report : null; },
+      get report() { return current && current.report && sharp ? { ...current.report, look: sharp.parts } : current ? current.report : null; },   // the look comes in after the watch, and may go again
       setView,
       setCamera,
       start,
