@@ -113,7 +113,7 @@ export default (size) => {
   async function buildBezel({ M, F, report }) {
     const group = new THREE.Group();
     group.name = 'bezel';
-    const metal = greyed(F.bezel), ring = new THREE.Mesh(bezelGeometry(), DOMED ? relief(metal, { room: DOME, share: 1, name: 'dome' }) : metal);
+    const metal = greyed(F.bezel), ring = new THREE.Mesh(bezelGeometry(), DOMED ? relief(metal, { room: size.own('bezel', 'ROOM', DOME), share: 1, name: size.own('bezel', 'ROOM_NAME', 'dome') }) : metal);
     ring.name = 'bezel, polished ring';
     ring.castShadow = ring.receiveShadow = true;
 
