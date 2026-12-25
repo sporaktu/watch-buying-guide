@@ -33,7 +33,7 @@ Case width by height by thickness in mm, US list price, all from the product pag
 | WGTA0342 | Louis Cartier, small | 22 x 29.5 x 6.35 | yellow gold | quartz | silvered, blued | tan alligator | 12,400 |
 | WGTA0358 | Louis Cartier, small | same | yellow gold | quartz | same | two brushed calfskin straps, red and brown | 12,400 |
 | WGTA0061, WGTA0062 | Louis Cartier, small and medium | as WGTA0010, WGTA0011 | rose gold | hand-wound | as those | two calfskin straps each | 14,200; 15,800 |
-| WGTA0352, WGTA0336 | Louis Cartier, mini | 16.5 x 24 x 6.05 (table) or 6.2 (text) | yellow gold | quartz | silvered, blued, sapphire | shiny black alligator, both by the text; WGTA0336's picture shows a hammered black skin | 9,300 each |
+| WGTA0352, WGTA0336 | Louis Cartier, mini | 16.5 x 24 x 6.05 (table) or 6.2 (text) | yellow gold | quartz | silvered, blued, sapphire | shiny black alligator, both by the text; WGTA0336's pictures show a hammered black skin and a second strap of brushed navy calf | 9,300 each |
 | WGTA0346 | Louis Cartier, large | 27.75 x 38.1 x 8.18 | rose gold | automatic 1899 MC | stamped rays under yellow varnish, blued, sapphire | brown alligator | 17,500 |
 | WGTA0357 | Louis Cartier, large | same | yellow gold | automatic | same | gray alligator | 17,500 |
 | WGTA0373 | Louis Cartier, large | same | platinum | automatic | same, ruby | burgundy alligator | 25,300 |
@@ -105,9 +105,17 @@ middle, the Américaine's side pictures give 8.5 where the maker states 8.54.
 | Side pictures, pixels a mm | 24.6, 25.2, 23.75 | 23.77, 22.12, 21.3 |
 | Crystal over the case | about 0.2 | 0.1 to 0.2, none on the large |
 | Links a side | 10, 9, 9 (nested, the last but one short on the two larger) | none |
-| Link pitch | 7.03, 8.78, 9.97 | none |
+| Link pitch | 6.95, 8.69, 9.83 | none |
 | Half way round, strap | none | 75.9, 77.9, 89.5 |
 | Crown | seven flat sides, domed stone | eight flat sides, faceted stone |
+
+## Where the pictures and the words differ
+
+- WGTA0336: the text says shiny black alligator, the pictures show a hammered black skin, and one of them a brushed navy strap as well. The pictures are followed.
+- WGTA0352 and WGTA0336: 6.05 mm thick in the table, 6.2 in the text. 6.2 is used.
+- WGTA0010: 6.62 mm in the table, 6.8 in the text. 6.62 is used.
+- WHTA0041, platinum: the back in its picture carries Au 750, as the rose gold one's does. The picture is followed.
+- WGTA0340: dark brown alligator in the text, red-brown in the picture. The picture is followed.
 
 ## Not found
 
