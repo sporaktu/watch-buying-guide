@@ -71,6 +71,9 @@ function shellMap(pink) {
   return t;
 }
 
+/** For tests of a real page, which can import this file too: where the stones of the watch built last are, and whether any overlap. */
+export const live = { now: null };
+
 function buildStones({ frozen = false, report, model, F, metals }) {
   const kind = model.stones, laid = LAID[kind], group = new THREE.Group(), trim = metals(model).trim;
   group.name = 'stones';
@@ -126,8 +129,7 @@ function buildStones({ frozen = false, report, model, F, metals }) {
     if (held && held.every((v, i) => Math.abs(v - down[i]) < 1e-5)) return;
     held = down; run.settle(down); place(down);
   }
-  // for the tests of a real page: where the stones are and whether any overlap
-  if (report) report.stonesNow = () => ({ at: run.stones.map((p) => [p.x, p.y, p.a, p.w]), deepest: run.deepest() });
+  live.now = () => ({ at: run.stones.map((p) => [p.x, p.y, p.a, p.w]), deepest: run.deepest() });
   return { group, tick };
 }
 export default { buildStones };
