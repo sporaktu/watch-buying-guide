@@ -10,6 +10,12 @@ export const about = {
   label: '3D model of a small rectangular steel watch with Roman numerals, blue hands and a blue stone in its crown, on a steel bracelet or a leather strap. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Cartier Tank Must, ref. WSTA0106.',
+  // moved so that the whole watch, in its largest version, is in the picture
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 175, target: [-1.9, 1.4, -19.8] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 182, target: [-2.3, -0.4, -21.8] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 180, target: [0.2, 0.3, -20] },
+  },
   options: { axes, models },
 };
 

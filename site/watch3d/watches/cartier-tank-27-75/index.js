@@ -9,6 +9,13 @@ export const about = {
   label: '3D model of a rectangular watch in gold or platinum with Roman numerals on a dial of fine rays, blue hands and a stone in its crown, on an alligator strap. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Cartier Tank Louis Cartier, ref. WGTA0346.',
+  // moved so that the whole watch, in its largest version, is in the picture
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 182, target: [-2.1, 2, -20] },
+    side: { dir: [1, 0.06, 0.03], dist: 191, target: [0.2, 0, -25.6] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 193, target: [-2.5, -0.4, -22] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 191, target: [0.6, 0.4, -20] },
+  },
   options: { axes, models },
 };
 

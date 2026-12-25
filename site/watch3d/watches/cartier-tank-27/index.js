@@ -9,6 +9,10 @@ export const about = {
   label: '3D model of a rectangular steel watch with raised Roman numerals, two blue hands and a blue stone in its seven-sided crown, on a steel bracelet. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Cartier Tank Française, ref. WSTA0105.',
+  // moved so that the whole watch, in its largest version, is in the picture
+  views: {
+    back: { dir: [0.6, 0.1, -0.79], dist: 165, target: [-1.4, -0.5, -21.1] },
+  },
   options: { axes, models },
 };
 

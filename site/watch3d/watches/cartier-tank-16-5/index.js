@@ -9,6 +9,12 @@ export const about = {
   label: '3D model of a very small rectangular yellow gold watch with Roman numerals, blue hands and a blue stone in its crown, on a black leather strap. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Cartier Tank Louis Cartier, ref. WGTA0352.',
+  // moved so that the whole watch, in its largest version, is in the picture
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 163, target: [-0.5, 2.8, -21.1] },
+    side: { dir: [1, 0.06, 0.03], dist: 170, target: [0.2, 0.2, -27.7] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 176, target: [-5.2, -0.5, -24] },
+  },
   options: { axes, models },
 };
 
