@@ -84,9 +84,11 @@ export const D = {
   // --- screwed back (back.js): everything below z = 0. Solid titanium ---
   backR: 18.55,         // [R] outer edge
   backZ: -1.45,         // [R] its flat face
-  backFaceR: 14.6,      // [R] the turned face ends here and a polished slope runs out to the edge
+  backFaceR: 15.1,      // [R] the turned face ends here and a polished slope runs out...
+  backSlopeR: 17.4,     // [R] ...to here; then a short step down and a dark joint under the case
   backNotches: 6,       // [R] square key notches, 60 degrees apart
-  backNotchR: 16.4,     // [R] middle of a notch, in the slope
+  backNotchR0: 15.8,    // [R] inner wall of a notch; it is open through the slope's edge
+  backRimR: 7.0,        // [R] outer edge of the medallion's sloping rim
   backMedalR: 6.35,     // [R] radius of the sunk medallion with the lion
 };
 
@@ -175,7 +177,8 @@ export function checkDims() {
   less('crown under the bezel', D.crownZ + D.crownR, D.bezelZ0, 0.1);
   less('crown clear of the recess', D.recessX, D.crownX0, 0.5);
   less('back inside the case', D.backR, D.underR);
-  less('notches in the slope', D.backFaceR, D.backNotchR, 0.8);
+  less('notches in the slope', D.backFaceR, D.backNotchR0, 0.5);
+  less('slope inside the edge', D.backSlopeR, D.backR, 0.5);
   less('medallion inside the face', D.backMedalR, D.backFaceR, 5);
   for (const crown of [false, true]) for (let y = crown ? D.guardEndY : 0; y < 23; y += 0.2) {
     if (halfX(y + 0.2, crown) > halfX(y, crown) + 1e-6) { f.push(`the case outline swells at y ${y.toFixed(1)}`); break; }
