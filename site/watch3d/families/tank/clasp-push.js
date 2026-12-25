@@ -141,7 +141,7 @@ export default (size) => ({
 
     for (const m of out.meshes({ satin: F.satin, polished: F.polished, soft: F.soft, engraved: F.engraved, dark: F.dark }, 'clasp')) { m.geometry.applyMatrix4(place); group.add(m); }
     const { mesh, own: ours } = engrave({ W: 12.4, H: 2 * C.end - 0.3, top: C.up, F, renderer, words: (x, grow) => {
-      script(x, 0, C.cartier[0], C.cartier[1], grow); const [y, len, cap] = C.steel; x.save(); x.scale(0.86, 1); sans(x, 'STAINLESS STEEL', 0, y - cap / 2, cap, len / 0.86, 0.155 + grow / cap); x.restore();      // [R] narrow letters, well apart
+      script(x, 0, C.cartier[0], C.cartier[1], grow); const [y, len, cap] = C.steel; x.save(); x.scale(0.86, 1); sans(x, 'STAINLESS STEEL', 0, y - cap / 2, cap, len / 0.86, 0.155 + grow / cap, 1); x.restore();      // [R] narrow letters, well apart
     } });
     mesh.name = 'clasp, words'; mesh.updateMatrix(); mesh.geometry.applyMatrix4(mesh.matrix).applyMatrix4(place); mesh.position.set(0, 0, 0); group.add(mesh);
     return { group, dispose() { for (const m of ours) m.dispose(); } };
