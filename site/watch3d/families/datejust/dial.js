@@ -267,6 +267,7 @@ export default (size) => {
    * green the shade round what stands on the dial, blue the markers themselves, which only the rehaut mirrors.
    */
   const SHADE = [[0.12, 0.02, 0.8], [0.42, 0.13, 0.36]];         // [E] blur, drop and strength of the two shades round a marker
+  const FOOT = size.own('dial', 'FOOT', null);       // the dark line where the dial meets the rehaut, for a size that shows one: { r, w, dark }
   function paintPlan(size, lay, face) {
     const { c, x, k } = mmCanvas(size, HALF), [y0, y1] = lay.crest, crestY = (y0 + y1) / 2, crestH = y1 - y0;
     x.fillStyle = '#fff'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
@@ -287,6 +288,7 @@ export default (size) => {
       bars(-0.02); own(); drawCoronet(x, 0, crestY, crestH);
       x.restore();
     }
+    if (FOOT) { x.strokeStyle = `rgba(255,0,255,${FOOT.dark})`; x.lineWidth = FOOT.w; x.beginPath(); x.arc(0, 0, FOOT.r, 0, TAU); x.stroke(); }
     x.globalCompositeOperation = 'source-over';
     x.fillStyle = '#ffff50'; bars(-0.02); own(); drawCoronet(x, 0, crestY, crestH);
     x.fillStyle = '#ffff00'; bars(0, true);
@@ -535,7 +537,7 @@ export default (size) => {
   const CELLS = ' *ROLEX', CELL = [288, 288];
   // How much of the dial's light the wall and its letters send back, judged against F: there the wall is darkest at 11 (80 to 94 of
   // 255) and palest at 5 (190 to 208), 125 to 145 between, and the letters are near 130 all round.
-  const MIRROR = [0.6, 0.36], FROST = 0.47;
+  const { mirror: MIRROR, dark: WALL_DARK, own: WALL_OWN } = size.own('dial', 'REHAUT', { mirror: [0.6, 0.36], dark: 'vec2( -0.42, 0.907 )', own: 0.86 }), FROST = 0.47;    // dark: toward its darkest place; own: how much of its tone is this
   // On F the wall is the same neutral grey round every dial, white, black or blue: 135 to 153 of 255 on average, and alike from hour to hour [R, ten
   // fronts]. So round a coloured dial it mirrors a pale ground too, with a trace of the dial's own tone and of its print.
   const NEUTRAL = 0.9, OWN = { dial: 0.1, print: 0.25 };
@@ -565,14 +567,14 @@ export default (size) => {
             vec3 seen = mix( ${ground ? 'dialThere' : white}, vec3( 0.42 ), smoothstep( ${(D.dialR - 0.15).toFixed(3)}, ${(D.dialR + 0.35).toFixed(3)}, length( hit ) ) );
             float cut = 1.0 - smoothstep( 0.5, 0.95, texture2D( bumpMap, vBumpMapUv ).r );
             float shut = 0.62 + 0.38 * smoothstep( 0.0, 0.5, vWall.z - ${D.dialZ.toFixed(3)} );       // the corner at the foot
-            vec3 down = diffuseColor.rgb * daylight * seen * ( ${MIRROR[0].toFixed(3)} - ${MIRROR[1].toFixed(3)} * dot( normalize( vWall.xy ), vec2( - 0.42, 0.907 ) ) ) * shut;
-            vec3 polish = mix( reflectedLight.indirectSpecular, down, smoothstep( 0.06, - 0.06, ray.z ) * 0.86 );
+            vec3 down = diffuseColor.rgb * daylight * seen * ( ${MIRROR[0].toFixed(3)} - ${MIRROR[1].toFixed(3)} * dot( normalize( vWall.xy ), ${WALL_DARK} ) ) * shut;
+            vec3 polish = mix( reflectedLight.indirectSpecular, down, smoothstep( 0.06, - 0.06, ray.z ) * ${WALL_OWN.toFixed(3)} );
             reflectedLight.indirectSpecular = mix( polish, diffuseColor.rgb * daylight * ${FROST.toFixed(3)}, cut );
             reflectedLight.directSpecular *= 0.35;
           }
         #endif`)}`;
     };
-    m.customProgramCacheKey = () => (ground ? `dj41 rehaut ${ground.name}` : 'dj41 rehaut');
+    m.customProgramCacheKey = () => `dj41 rehaut ${D.dialR}${ground ? ` ${ground.name}` : ''}`;
     return m;
   }
   /** One cell to each character. Red is height, green roughness: the letters are cut in and frosted, the ground is polished. */
@@ -618,8 +620,13 @@ export default (size) => {
     return g;
   }
   /** The rounded lip on top of the rehaut (the thin bright line on F), a low step, and the pale ring out to the bezel. */
-  function ledgeGeometry() {
+  const STEP_TONES = size.own('dial', 'STEP_TONES', null);     // a grey for every hour from 12 on, 0 to 1, for the band between lip and step, where it is not one tone
+  function ledgeGeometry(piece = 'all') {
     const r = D.rehautR, z = D.rehautZ, lip = 0.04, step = r + size.own('dial', 'LEDGE_STEP', 0.34);
+    if (piece === 'lip') return lathe([arc(r + lip, z - 0.01, lip, 0, 200 * DEG, 10)], { segs: 240 });
+    if (piece === 'step') return lathe([[[step, z + 0.02], [r + 2 * lip, z - 0.01]]], { segs: 240, shade: (_, __, phi) => {
+      const h = (((90 - phi / DEG) / 30) % 12 + 12) % 12, i = Math.floor(h), f = h - i, w = f * f * (3 - 2 * f); return STEP_TONES[i] * (1 - w) + STEP_TONES[(i + 1) % 12] * w; } });
+    if (piece === 'ring') return lathe([[[D.ledgeR, D.ledgeZ], [step + 0.03, z + 0.09]], [[step + 0.03, z + 0.09], [step, z + 0.02]]], { segs: 240 });
     return lathe([
       [[D.ledgeR, D.ledgeZ], [step + 0.03, z + 0.09]], [[step + 0.03, z + 0.09], [step, z + 0.02]],
       [[step, z + 0.02], [r + 2 * lip, z - 0.01]], arc(r + lip, z - 0.01, lip, 0, 200 * DEG, 10),
@@ -687,21 +694,26 @@ export default (size) => {
     return { name: `${face.finish} ${face.within ? 'within' : ''}`, uniforms, glsl: `uniform vec3 uInk;\n${face.finish === 'pearl' ? 'uniform vec3 uFrame;\n' : ''}${SENT}\n${GROUND[face.finish]}\n` };
   }
 
+  // How much brighter the ground is seen inside the Cyclops than beside it (lens.js); the window's own colours are as seen, so they are taken back by it.
+  const LENS_GAIN = size.own('dial', 'LENS_GAIN', 1);
+  // The day's light falls on the window's four sides too, least on the upper and most on the lower: what brings each back to its colour, read off a render.
+  const WINDOW_LIT = [2.4, 1.08, 1, 0.71];
   /** The plate of any dial but the white one: `plan` is paintPlan()'s. */
   function plateOf(F, face, ground, plan) {
     const brushed = face.finish === 'sunray' || face.finish === 'ombre';
     const m = seenPlate(F.lacquer.clone(), {
-      map: plan, ground, sunray: face.finish === 'sunray', dark: new THREE.Color(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: 'dj41 dial',
-      rim: { ...RIM, soft: 0.16, ground: brushed ? RIM.brushed : RIM.lacquer }, declare: face.within ? 'uniform vec3 uWithin;\n' : '',
+      map: plan, ground, sunray: face.finish === 'sunray', dark: new THREE.Color(face.print).g < 0.2, half: HALF, dialZ: D.dialZ, key: `dj41 dial ${HALF} ${D.dialZ} ${face.rim ?? ''}`,     // all that is written into the program and differs by size or dial
+      rim: { ...RIM, soft: 0.16, ground: face.rim ?? (brushed ? RIM.brushed : RIM.lacquer) }, declare: face.within ? 'uniform vec3 uWithin;\n' : '',
       window: [face.within ? 'tone = mix( tone, uWithin * ( 0.75 - 0.35 * facing.y ), cut * abs( facing.y ) );' : '',
         face.finish === 'pearl' ? 'tone = mix( tone, uFrame * ( facing.z < 0.2 ? 0.2 : 0.35 + 0.8 * abs( facing.y ) + 0.2 * facing.y ), cut );     // the window has a frame of the metal' : ''],
     });
+    if (LENS_GAIN !== 1) m.userData = { ...m.userData, lensGain: LENS_GAIN };
     if (!face.window) return m;
     // the four faces of the window in colours of their own
     const before = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (s, renderer) => {
       before.call(m, s, renderer);
-      s.uniforms.uWindow = { value: face.window.map((c) => new THREE.Color(c)) };
+      s.uniforms.uWindow = { value: face.window.map((c, i) => new THREE.Color(c).multiplyScalar(WINDOW_LIT[i] / LENS_GAIN)) };
       s.fragmentShader = `uniform vec3 uWindow[ 4 ];\n${s.fragmentShader.replace('vec3 key = ', `tone = mix( tone, facing.z < 0.2 ? uDark * 0.2 : abs( facing.y ) > abs( facing.x ) ? ( facing.y < 0.0 ? uWindow[ 0 ] : uWindow[ 3 ] ) : ( facing.x > 0.0 ? uWindow[ 1 ] : uWindow[ 2 ] ), cut );
           vec3 key = `)}`;
     };
@@ -777,7 +789,12 @@ export default (size) => {
     add(rehautGeometry(), wall, 'rehaut');
     const pale = F.rehaut.clone();          // satin and pale, 190 to 210 on F
     pale.metalness = 0.5; pale.roughness = 0.45; pale.color.set(0xb4b8bc);
-    add(ledgeGeometry(), pale, 'ledge').userData.noLens = true;   // it meets the top of the rehaut, which lens.js leaves where it is
+    if (STEP_TONES) {
+      const lip = pale.clone(), step = pale.clone();
+      lip.color.set(0xf4f5f6); step.color.set(0xffffff); step.vertexColors = true;
+      add(ledgeGeometry('lip'), lip, 'ledge lip').userData.noLens = true; add(ledgeGeometry('step'), step, 'ledge step').userData.noLens = true;
+    }
+    add(ledgeGeometry(STEP_TONES ? 'ring' : 'all'), pale, 'ledge').userData.noLens = true;   // it meets the top of the rehaut, which lens.js leaves where it is
 
     let day = 0;
     const tick = (date) => {

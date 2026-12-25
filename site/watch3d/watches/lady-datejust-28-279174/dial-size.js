@@ -5,8 +5,8 @@
 export const dial = {
   roman: {
     // The numerals of 279160-0015, each turned upright and enlarged: one piece each, with serifs along two circles and rolled flanks.
-    // `wide`, `wall`, `rise`: the roll's width, and the heights of the upright foot and of the roll over it [E].
-    SERIFED: { r1: 9.42, u1: 9.21, u0: 7.73, r0: 7.52, round: 0.05, wide: 0.095, wall: 0.1, rise: 0.16, at: {
+    // `wide`, `wall`, `rise`, `end`: the roll's width, the heights of the upright foot and of the roll over it, and where on its arc the top begins [E].
+    SERIFED: { r1: 9.42, u1: 9.21, u0: 7.73, r0: 7.52, round: 0.05, wide: 0.095, wall: 0.1, rise: 0.17, end: 72, at: {
       1: [[[-0.41, 'T'], [0.47, 'T'], [0.47, 't'], [0.23, 't'], [0.235, 'b'], [0.465, 'b'], [0.465, 'B'], [-0.455, 'B'], [-0.455, 'b'], [-0.26, 'b'], [-0.25, 't'], [-0.41, 't']]],
       2: [[[-0.8, 'T'], [0.89, 'T'], [0.89, 't'], [0.682, 't'], [0.682, 'b'], [0.865, 'b'], [0.865, 'B'], [-0.825, 'B'], [-0.825, 'b'], [-0.636, 'b'], [-0.636, 't'], [-0.8, 't']],
         [[-0.12, 't'], [0.165, 't'], [0.155, 'b'], [-0.13, 'b']]],
@@ -38,16 +38,16 @@ export const dial = {
   dial: {
     // [R] N: each letter's left and right edge.
     LINES: [
-      { text: 'OYSTERPERPETUAL', y: [3.895, 4.359], pv: 0.082, ph: 0.058, at: [-3.767, -3.344, -3.313, -2.887, -2.792, -2.385, -2.294, -1.903, -1.803, -1.423, -1.323, -0.88, -0.581, -0.122, -0.082, 0.311, 0.405, 0.848, 0.922, 1.377, 1.42, 1.802, 1.886, 2.275, 2.353, 2.786, 2.857, 3.343, 3.447, 3.78] },
-      { text: 'DATeJUST', y: [3.148, 3.709], pv: 0.096, ph: 0.07, at: [-2.762, -2.129, -2.063, -1.328, -1.349, -0.759, -0.651, -0.055, 0.037, 0.596, 0.74, 1.369, 1.489, 2.091, 2.202, 2.786] },
-      { text: 'SUPERLATIVECHRONOMETER', y: [-4.001, -3.596], pv: 0.074, ph: 0.062, at: [-3.416, -3.162, -3.115, -2.85, -2.79, -2.527, -2.47, -2.235, -2.151, -1.902, -1.831, -1.621, -1.582, -1.282, -1.281, -1.03, -0.976, -0.902, -0.853, -0.56, -0.517, -0.281, -0.064, 0.199, 0.259, 0.54, 0.598, 0.853, 0.899, 1.167, 1.245, 1.515, 1.577, 1.84, 1.906, 2.218, 2.283, 2.512, 2.575, 2.816, 2.877, 3.106, 3.194, 3.436] },
-      { text: 'OFFICIALLYCERTIFIED', y: [-4.651, -4.244], pv: 0.074, ph: 0.062, at: [-2.626, -2.365, -2.303, -2.077, -1.993, -1.767, -1.686, -1.613, -1.561, -1.304, -1.237, -1.162, -1.109, -0.805, -0.748, -0.532, -0.479, -0.267, -0.226, 0.029, 0.237, 0.491, 0.556, 0.788, 0.87, 1.13, 1.168, 1.411, 1.471, 1.543, 1.617, 1.841, 1.922, 1.995, 2.072, 2.302, 2.387, 2.65] },
+      { text: 'OYSTERPERPETUAL', y: [3.895, 4.359], pv: 0.076, ph: 0.055, at: [-3.767, -3.344, -3.313, -2.887, -2.792, -2.385, -2.294, -1.903, -1.803, -1.423, -1.323, -0.88, -0.581, -0.122, -0.082, 0.311, 0.405, 0.848, 0.922, 1.377, 1.42, 1.802, 1.886, 2.275, 2.353, 2.786, 2.857, 3.343, 3.447, 3.78] },
+      { text: 'DATeJUST', y: [3.148, 3.709], pv: 0.09, ph: 0.066, at: [-2.762, -2.129, -2.063, -1.328, -1.349, -0.759, -0.651, -0.055, 0.037, 0.596, 0.74, 1.369, 1.489, 2.091, 2.202, 2.786] },
+      { text: 'SUPERLATIVECHRONOMETER', y: [-4.001, -3.596], pv: 0.06, ph: 0.052, at: [-3.416, -3.162, -3.115, -2.85, -2.79, -2.527, -2.47, -2.235, -2.151, -1.902, -1.831, -1.621, -1.582, -1.282, -1.281, -1.03, -0.976, -0.902, -0.853, -0.56, -0.517, -0.281, -0.064, 0.199, 0.259, 0.54, 0.598, 0.853, 0.899, 1.167, 1.245, 1.515, 1.577, 1.84, 1.906, 2.218, 2.283, 2.512, 2.575, 2.816, 2.877, 3.106, 3.194, 3.436] },
+      { text: 'OFFICIALLYCERTIFIED', y: [-4.651, -4.244], pv: 0.06, ph: 0.052, at: [-2.626, -2.365, -2.303, -2.077, -1.993, -1.767, -1.686, -1.613, -1.561, -1.304, -1.237, -1.162, -1.109, -0.805, -0.748, -0.532, -0.479, -0.267, -0.226, 0.029, 0.237, 0.491, 0.556, 0.788, 0.87, 1.13, 1.168, 1.411, 1.471, 1.543, 1.617, 1.841, 1.922, 1.995, 2.072, 2.302, 2.387, 2.65] },
     ],
-    ROLEX_FIT: { sx: 0.7475, sy: 0.757, foot: 4.539 }, ROLEX_BOLD: 0.03,     // 4.12 wide, 0.61 high
+    ROLEX_FIT: { sx: 0.7475, sy: 0.757, foot: 4.539 },     // 4.12 wide, 0.61 high
     TRACK: [],                                                       // no minute figures
     MARKS: Array.from({ length: 60 }, (_, i) => i).filter((i) => i === 0 || i === 15 || (i % 5 && (i < 28 || i > 32))),   // none beside the bars, nor at 28, 29, 31 and 32
     SHORT: { 0: 9.5 },                                               // over the coronet only its outer half
-    MARK_W: 0.078,
+    MARK_W: 0.07,
     EDGE: { r: 9.6, foot: 9.737, cap: 0.32, pv: 0.062, ph: 0.056, at: [-1.961, -1.743, -1.697, -1.346, -1.304, -1.240, -1.193, -0.969, -0.932, -0.713, 0.724, 1.025, 1.079, 1.358, 1.417, 1.674, 1.752, 1.975] },
     EDGE_CORONETS: { at: [-0.2561, 0.2568], r: 9.49, h: 0.5, wide: 1.15, bold: 0.02 },
     FACET: 0.15, FACET_DROP: 0.12, LUME_SUNK: 0.04, LUME_CORNER: 0.06,        // F and N: a facet on all four sides; [E] the depths
@@ -55,24 +55,31 @@ export const dial = {
     WINDOW: { bow: 0.06, bowIn: 0.02, inner: 0.05, soft: 0.3 },       // N: its upright sides bow outward
     RIM: { r: 12.32, high: 2.5, ink: 0.45 },                         // F: the bezel's shadow, a circle set 3.36 off the middle, fitted to 14 points of 279160-0015 within 0.06
     CREST_HOLE: [6.87, 0.41, 0.19],
-    RING_LETTER: 0.56,                                               // F
+    RING_LETTER: 0.47,                                               // F
     DATE_PEN: { pv: 0.156, ph: 0.153, gap: 0.073, wide: 0.93 },      // F through the lens, over 1.5
-    DISC: { w: 2.4, h: 1.7 },
+    DISC: { w: 2.4, h: 1.7, ground: '#d8dbdf' },
+    LENS_GAIN: 1.35,                                                 // F: over the window the ground is 1.3 to 1.5 times as bright as beside the lens
+    // F, 279160-0002 and 279174-0013, round the clock: the engraved wall is darkest at 10, palest at 4; a white lip, and outside it a band that is dark
+    // from 8 to 12 and at 2 and 3 (read through the crystal's edge, which lies over half of it).
+    REHAUT: { mirror: [0.58, 0.36], dark: 'vec2( -0.707, 0.707 )', own: 1 },
+    LEDGE_STEP: 0.42, STEP_TONES: [0.03, 0.9, 0.12, 0.06, 0.9, 0.9, 0.9, 0.85, 0.6, 0.32, 0.14, 0.08],
+    FOOT: { r: 9.95, w: 0.05, dark: 0.4 },
   },
   // [R] F: rows of faces.js read on the 28: its sundust is far redder than the 36's, its chocolate a little; the window's four sides as seen through the lens.
   faces: { FACES: {
-    silver: { dark: '#b8b3ae', pale: '#f4f0eb', fan: 1.7, window: ['#3e3a35', '#403b36', '#b9b5b0', '#b2aea9'] },
-    champagne: { dark: '#d3ae71', pale: '#fde3b2', fan: 1.7, window: ['#714e08', '#6e4b04', '#caa66b', '#c7a368'] },
+    silver: { dark: '#b8b3ae', pale: '#f4f0eb', fan: 1.7, rim: 0.28, window: ['#3e3a35', '#403b36', '#b9b5b0', '#b2aea9'] },
+    champagne: { dark: '#d3ae71', pale: '#fde3b2', fan: 1.7, rim: 0.32, window: ['#714e08', '#6e4b04', '#caa66b', '#c7a368'] },
     chocolate: { dark: '#493127', pale: '#b58771', fan: 2.5, print: '#fbd3bf', window: ['#1a0f0b', '#23150f', '#735346', '#795749'] },
-    sundust: { dark: '#d1aa97', pale: '#ffe6d8', fan: 2, window: ['#70503f', '#785747', '#c19d8c', '#c29d8c'] },
+    sundust: { dark: '#d1aa97', pale: '#ffe6d8', fan: 2, rim: 0.32, window: ['#70503f', '#785747', '#c19d8c', '#c29d8c'] },
   } },
   // [R] F, 279160-0002: lengths, full widths at the tail's end and the tip, and the lume.
+  lens: { CORNER: 0.06, NEAR: { deep: 0.84, from: 0.11, to: 0.5 }, RIMLIGHT: [[0, 0.3], [0.02, 0.85], [0.055, 0.8], [0.1, 0]] },      // F: the date lies 0.2 lower in the lens than on the larger sizes
   hands: {
     HOUR: { tip: 5.74, tail: 2.36, ends: [0.985, 0.735], hub: 1.02, lume: [2.275, 4.75, 0.355] },
     MINUTE: { tip: 8.81, tail: 2.34, ends: [0.89, 0.635], hub: 0.85, lume: [2.3, 7.835, 0.335] },
     SECONDS: { hub: 0.6 },
     NEEDLE: [[-2.75, 0.445], [0, 0.385], [9.41, 0.175]],
-    CAP: 0.79,
+    CAP: 0.79, ROOFED: true,
   },
 };
 

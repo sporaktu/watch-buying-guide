@@ -15,6 +15,7 @@ import { toneOf } from './finish.js';
 //   frame    the sides of the date window: 'bevel', four flat faces in the dial's own colour (every sunray dial), or 'soft', rolled
 //            over (the lacquered ones). `within`: their colour where it is not the ground's
 //            `window`: on a sunray dial, the colours of those faces as seen on Rolex's front: the one at the top, the left, the right, the bottom
+//            `rim`: what the ground keeps of its light in the bezel's shadow, where dial.js's figure for its finish does not fit
 //   print    the colour of every printed line; where it follows the metal of the watch, a value for each metal
 export const FACES = {
   white: { finish: 'lacquer', ground: '#f8f8f6', layout: 'baton', print: '#141414' },     // the approved dial of the 126300-0005
@@ -52,14 +53,14 @@ export const FACES = {
   'olive-roman-set': { finish: 'sunray', dark: '#22411f', pale: '#819972', fan: 1.6, layout: 'roman', set: true, print: '#ffffff' },
   // The eight that only the 28 has, read the same way off its own fronts (279160-0002, 279160-0010, 279174-0007, 279174-0017, 279174-0013, 279173-0009,
   // 279161-0010, 279161-0025) at 146 to 192 spots each; the sunray fits come within 3 to 6 of 255 [R].
-  pink: { finish: 'sunray', dark: '#deb3b7', pale: '#fbdadc', fan: 1.5, layout: 'baton', print: '#060606', window: ['#5a3337', '#5b3338', '#c1989c', '#ba9195'] },
+  pink: { finish: 'sunray', dark: '#deb3b7', pale: '#fbdadc', fan: 1.5, rim: 0.39, layout: 'baton', print: '#060606', window: ['#5a3337', '#5b3338', '#c1989c', '#ba9195'] },
   grey: { finish: 'sunray', dark: '#463831', pale: '#ae9c96', fan: 3.3, layout: 'baton', print: '#ffffff', window: ['#221812', '#261b14', '#554841', '#554741'] },
-  'silver-roman': { finish: 'sunray', dark: '#b8b4ae', pale: '#f4f0ec', fan: 1.7, layout: 'roman', print: '#060606', window: ['#3b3a35', '#3d3b37', '#b8b4b0', '#b0aca7'] },
-  'pink-roman': { finish: 'sunray', dark: '#deb3b7', pale: '#fbdadc', fan: 1.4, layout: 'roman', print: '#060606', window: ['#5a3337', '#5b3338', '#c1989c', '#ba9195'] },
+  'silver-roman': { finish: 'sunray', dark: '#b8b4ae', pale: '#f4f0ec', fan: 1.7, rim: 0.28, layout: 'roman', print: '#060606', window: ['#3b3a35', '#3d3b37', '#b8b4b0', '#b0aca7'] },
+  'pink-roman': { finish: 'sunray', dark: '#deb3b7', pale: '#fbdadc', fan: 1.4, rim: 0.39, layout: 'roman', print: '#060606', window: ['#5a3337', '#5b3338', '#c1989c', '#ba9195'] },
   'grey-roman': { finish: 'sunray', dark: '#463831', pale: '#ae9b96', fan: 3.2, layout: 'roman', print: '#ffffff', window: ['#221812', '#261b14', '#554842', '#554741'] },
-  'champagne-roman': { finish: 'sunray', dark: '#d3af71', pale: '#fee4b2', fan: 1.6, layout: 'roman', print: '#060606', window: ['#724f0b', '#704d06', '#cdaa6f', '#caa76b'] },
+  'champagne-roman': { finish: 'sunray', dark: '#d3af71', pale: '#fee4b2', fan: 1.6, rim: 0.32, layout: 'roman', print: '#060606', window: ['#724f0b', '#704d06', '#cdaa6f', '#caa76b'] },
   'chocolate-roman': { finish: 'sunray', dark: '#493027', pale: '#b48671', fan: 2.4, layout: 'roman', print: '#fbd3bf', window: ['#1a0f0b', '#23150f', '#735346', '#795749'] },
-  'sundust-roman': { finish: 'sunray', dark: '#d2aa98', pale: '#ffe6d8', fan: 1.9, layout: 'roman', print: '#060606', window: ['#70503f', '#785747', '#c19d8c', '#c29d8c'] },
+  'sundust-roman': { finish: 'sunray', dark: '#d2aa98', pale: '#ffe6d8', fan: 1.9, rim: 0.32, layout: 'roman', print: '#060606', window: ['#70503f', '#785747', '#c19d8c', '#c29d8c'] },
 };
 
 // The hands of the baton dials and of the slate dial with green numerals carry a strip of lume; those of the Roman and the diamond dials

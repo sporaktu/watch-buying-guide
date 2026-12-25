@@ -70,6 +70,18 @@ export default (size) => {
   // four letters that stand for circles, 'T' the top of the serifs, 't' their underside, 'b' and 'B' the same at the foot. A third number is its corner's own radius. Two neighbours on one
   // circle are joined along it. The 41 and the 36 have none.
   const SERIFED = size.own('roman', 'SERIFED', null);
+  // The top is flat but shades like a low dome: at its edge it leans as the roll ends there, and 0.14 further in not at all.
+  const EDGE_LEAN = SERIFED ? Math.cos(Math.atan2(Math.sin(SERIFED.end * DEG) / SERIFED.rise, Math.cos(SERIFED.end * DEG) / SERIFED.wide)) : 0;
+  function leaning([x, y], rings) {
+    let near = Infinity, nx = 0, ny = 0;
+    for (const ring of rings) for (let i = 0; i < ring.length; i++) {
+      const [ax, ay] = ring[i], [bx, by] = ring[(i + 1) % ring.length], dx = bx - ax, dy = by - ay;
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))), ox = ax + t * dx - x, oy = ay + t * dy - y, d = Math.hypot(ox, oy);
+      if (d < near) { near = d; nx = ox / (d || 1); ny = oy / (d || 1); }
+    }
+    const l = EDGE_LEAN * Math.max(0, 1 - near / 0.14) ** 1.5;
+    return [nx * l, ny * l, Math.sqrt(1 - l * l)];
+  }
   function serifed() {
     const S = SERIFED, R = { T: S.r1, t: S.u1, b: S.u0, B: S.r0 }, LEVELS = 5;
     /** The points of a ring, corners marked with their radius and the points between them on a circle with none. */
@@ -101,7 +113,7 @@ export default (size) => {
       const tops = rings.map((pts, r) => {
         const hole = r > 0, rows = [{ p: drawn(pts, 0, hole), z: D.dialZ - 0.02, up: 0 }];
         for (let k = 0; k <= LEVELS; k++) {
-          const a = 90 * DEG * k / LEVELS;
+          const a = S.end * DEG * k / LEVELS;
           rows.push({ p: drawn(pts, S.wide * (1 - Math.cos(a)), hole), z: D.dialZ + S.wall + S.rise * Math.sin(a), up: Math.sin(a) / S.rise, out: Math.cos(a) / S.wide });
         }
         const foot = rows[0].p, n = foot.length;
@@ -115,10 +127,16 @@ export default (size) => {
         return rows.at(-1).p;
       });
       outlines.push(rings.map((pts, r) => { const q = drawn(pts, 0, r > 0).map((p) => mm(p, h)); return r ? q.reverse() : q; }));
-      const V = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), all = tops.flat(), z = D.dialZ + S.wall + S.rise;
+      const V = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), all = tops.flat(), z = D.dialZ + S.wall + S.rise * Math.sin(S.end * DEG);
       for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(V(tops[0]), tops.slice(1).map((t) => V(t)))) {
         const [p, q, r] = [all[a], all[b], all[c]], up = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) > 0;
-        for (const v of up ? [p, q, r] : [p, r, q]) put(v, z, [0, 0, 1]);
+        const cut = (a, b, c) => {      // in pieces under 0.07, so the lean below runs smoothly over them
+          const L = [[a, b], [b, c], [c, a]].map(([u, v]) => Math.hypot(u[0] - v[0], u[1] - v[1])), k = L.indexOf(Math.max(...L));
+          if (L[k] > 0.07) { const [u, v, w] = [[a, b, c], [b, c, a], [c, a, b]][k], m = [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2]; cut(u, m, w); cut(m, v, w); return; }
+          const mid = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3];
+          for (const v of [a, b, c]) put(v, z, leaning([v[0] + (mid[0] - v[0]) * 0.05, v[1] + (mid[1] - v[1]) * 0.05], tops));
+        };
+        cut(...(up ? [p, q, r] : [p, r, q]));
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
@@ -131,7 +149,8 @@ export default (size) => {
   const ROLLED_ROOM = `vec3 n = normalize( d + vec3( 0.0, 0.0, 1.0 ) ); vec2 way = n.xy / max( length( n.xy ), 0.001 );
 float up = dot( way, vec2( - 0.26, 0.966 ) ), low = 1.0 - smoothstep( 0.35, 0.95, up );
 float line = smoothstep( 0.22, 0.4, n.z ) * ( 1.0 - smoothstep( 0.62, 0.84, n.z ) ) * mix( 0.25, 1.0, low );
-return mix( mix( 0.98 + 0.2 * up * ( 1.0 - n.z ) - 0.9 * ( 1.0 - n.z ) * low, 0.03, line ), 0.72, low * ( 1.0 - smoothstep( 0.18, 0.3, n.z ) ) );`;
+float lean = length( n.xy );
+return mix( mix( 0.95 + 0.55 * lean * up, 0.03, line ), 0.72, low * ( 1.0 - smoothstep( 0.18, 0.3, n.z ) ) );`;
   const cast = SERIFED && serifed();
   const roman = !cast ? plainRoman : {
     ...plainRoman, track: AROUND.track ? plainRoman.track : () => {}, edge: AROUND.edge, outlines: cast.outlines,
