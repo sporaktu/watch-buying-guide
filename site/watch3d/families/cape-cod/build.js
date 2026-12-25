@@ -32,7 +32,7 @@ import { leatherOf } from './leathers.js';
 import { automatic } from './size.js';
 
 const titanium = (m) => m.metal === 'titanium';
-const kind = (m) => (automatic(m) ? 'automatic' : 'quartz');
+const kind = (m) => (automatic(m) ? m.dial : 'quartz');      // which heights the case has: the quartz watch's, the steel automatic's, the titanium one's
 const CASE = () => import('./case.js'), TITANIUM = () => import('./titanium.js'), RUBBER = () => import('./rubber.js'), LINKS = () => import('./links.js');
 
 export const FIXED = [];

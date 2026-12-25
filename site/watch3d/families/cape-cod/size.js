@@ -27,9 +27,9 @@ export function curve(table) {
 export const automatic = (m) => m.dial === 'waffle' || m.dial === 'anthracite';
 
 /** over: what the maker publishes and checkDims() holds the measures to: { across }.
- *  deep: { D, strap, ... } what the automatics of the size have otherwise: their movement needs a deeper case than the quartz one. A part
- *  file never sees the difference: its functions are made for both, and the version asked for picks. */
-export function sizeOf({ deep, ...given }) {
+ *  deep: { <dial>: { D, strap, ... } } what the versions with that dial have otherwise: the automatics need a deeper case than the quartz
+ *  watch. A part file never sees the difference: its functions are made for each, and the version asked for picks. */
+export function sizeOf({ deep = {}, ...given }) {
   const { D, strap, over, ...tables } = given;
   const railTop = curve(D.railTop), railUnder = curve(D.railUnder);
   /** The rail's outer edge seen from the front, as a positive x at y: straight, then round to the tip. */
@@ -56,8 +56,8 @@ export function sizeOf({ deep, ...given }) {
     need(strap.barY - strap.thick0 > D.bodyY + 0.1, 'the strap runs into the end of the body');
     need(D.stubY > D.bodyY + 1 && D.stubHalf < D.gapX / 2, 'the stub is out of place');
     for (let y = 0; y <= D.lug[D.lug.length - 1][1]; y += 0.25) if (railTop(y) - railUnder(y) < 0.4 && y < D.lug[0][1]) { bad.push(`the rail is thin at y ${y}`); break; }
-    for (let y = 0; y <= D.openHalfY; y += 0.5) if (railTop(y) < faceZ(y) + 0.05) { bad.push(`the rail does not stand above the face at y ${y}`); break; }
-    need(glassTop(0) > faceZ(0) - 0.3 && glassTop(0) < railTop(0), 'the crystal is not between the rails');
+    if (!D.flush) for (let y = 0; y <= D.openHalfY; y += 0.5) if (railTop(y) < faceZ(y) + 0.05) { bad.push(`the rail does not stand above the face at y ${y}`); break; }
+    need(glassTop(0) > faceZ(0) - 0.3 && (D.flush ? glassUnder(0) < railTop(0) : glassTop(0) < railTop(0)), 'the crystal is not in its place in the case');
     need(D.dialZ < D.hourZ - 0.15 && D.hourZ < D.minuteZ - 0.15 && D.minuteZ < D.capZ - 0.1, 'dial and hands are out of order');
     if (D.secondsZ) need(D.minuteZ < D.secondsZ - 0.15 && D.secondsZ < D.capZ - 0.05, 'the seconds hand is out of order');
     need(glassUnder(0) - D.capZ >= 0.2, `under 0.2 mm between the hands and the crystal (${(glassUnder(0) - D.capZ).toFixed(2)})`);
@@ -68,7 +68,7 @@ export function sizeOf({ deep, ...given }) {
     need(D.crownX0 > D.half - 0.6 && D.crownX1 > D.crownX0 + 1 && D.crownZ - D.crownR > 0, 'the crown is out of place');
     for (const tour of ['single', 'double']) if (strap[tour]) for (const f of size.band(tour).failures) bad.push(`${tour} tour: ${f}`);
     if (tables.links) for (const f of size.chain().failures) bad.push(`bracelet: ${f}`);
-    if (other) for (const f of other.checkDims()) bad.push(`automatic: ${f}`);
+    for (const [dial, other] of Object.entries(others)) for (const f of other.checkDims()) bad.push(`${dial}: ${f}`);
     return bad;
   }
 
@@ -83,19 +83,20 @@ export function sizeOf({ deep, ...given }) {
   /** The part file made for this size: make is its default export. */
   const part = (make) => {
     if (made.has(make)) return made.get(make);
-    const mine = make(size), theirs = other?.part(make);
-    const both = !other ? mine : Object.fromEntries(Object.entries(mine).map(([name, f]) =>
-      [name, typeof f === 'function' ? (kit, ...rest) => (kit?.model && automatic(kit.model) ? theirs : mine)[name](kit, ...rest) : f]));
-    made.set(make, both);
-    return both;
+    const mine = make(size), theirs = Object.fromEntries(Object.entries(others).map(([dial, other]) => [dial, other.part(make)]));
+    const all = Object.fromEntries(Object.entries(mine).map(([name, f]) =>
+      [name, typeof f === 'function' ? (kit, ...rest) => (theirs[kit?.model?.dial] || mine)[name](kit, ...rest) : f]));
+    made.set(make, all);
+    return all;
   };
   /** The strap's path (band.js), once or twice round. */
   const band = (tour) => (bands[tour] ??= solveBand(strap, tour));
   /** The bracelet's way (chain.js), for a size that has one. */
   let links; const chain = () => (links ??= solveChain(size, tables.links.CHAIN));
-  const other = deep && sizeOf({ ...tables, over, ...deep, D: { ...D, ...deep.D }, strap: { ...strap, ...deep.strap } });
+  const others = Object.fromEntries(Object.entries(deep).map(([dial, own]) =>
+    [dial, sizeOf({ ...tables, over, ...own, D: { ...D, ...own.D }, strap: { ...strap, ...own.strap } })]));
   const size = { D, strap, over, own, railTop, railUnder, railX, faceZ, glassTop, glassUnder, band, chain, checkDims, part };
   /** The size as a version has it. */
-  size.of = (m) => (other && automatic(m) ? other : size);
+  size.of = (m) => others[m.dial] || size;
   return size;
 }

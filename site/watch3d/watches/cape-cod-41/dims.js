@@ -47,14 +47,29 @@ const strap = {
   double: { pin: 97, tail: 33, holes: 6, holeAt: 3 },              // [E]
 };
 
-// The automatics are deeper: 10.36 mm in all on the titanium one [M, by the press]; the steel one holds the same movement [E].
-const deep = { D: {
-  railTop: [[0, 10.35], [4, 10.3], [9, 9.95], [12.5, 9.5], [14.8, 8.9], [17.6, 7.7], [20.6, 5.7], [22.5, 3.4], [23.3, 1.7]],   // [E]
-  railUnder: [[0, 6.6], [3.4, 6.5], [7.4, 6.2], [10.7, 5.8], [14, 5.2], [16.4, 4.4], [17.7, 3.6], [19.3, 2.5], [20.9, 1.6], [23.3, 0.9]],   // [E]
-  flankZ: 1.0, faceZ: 9.8, glassZ: 9.85, glassThick: 1.1,           // [E]
-  dialZ: 7.0, printZ: 7.02, hourZ: 7.4, minuteZ: 7.7, secondsZ: 7.98, capZ: 8.2,   // [E]
-  plateThick: 1.0, crownR: 2.8, crownZ: 4.4, crownX1: 19.6,         // [E], the crown [R]
-} };
+// The automatics are deeper: a movement 3.9 mm thick, and a window in the back that stands 0.9 out of its plate. z 0 is that window.
+const DEEP = {
+  dialZ: 6.8, printZ: 6.82, hourZ: 7.2, minuteZ: 7.5, secondsZ: 7.78, capZ: 8.0,     // [E]
+  plateZ: 0.9, plateFaceX: 13.3, plateFaceY: 14.0,                  // [E], [R] the plate's brushed face, and the wide bevel round it
+  plateHalfX: 14.4, plateHalfY: 16.45, plateThick: 2.0,             // [R] out to here; [E] up to here
+  screwX: 12.7, screwY: 15.3, screwZ: 1.6,                          // [R] the screws lie in the corners of that bevel
+  crownR: 2.8, crownX1: 19.6,                                       // [R]
+};
+const deep = {
+  // in steel: no picture shows its side or its back, so the heights are the quartz case's, 2.1 mm higher, and the back is the titanium one's
+  waffle: { D: { ...DEEP,
+    railTop: [[0, 10], [4, 9.95], [9, 9.6], [12.5, 9.15], [14.8, 8.6], [17.6, 7.5], [20.6, 5.6], [22.5, 3.4], [23.3, 1.7]],   // [E]
+    railUnder: [[0, 6.6], [3.4, 6.5], [7.4, 6.2], [10.7, 5.8], [14, 5.2], [16.4, 4.4], [17.7, 3.6], [19.3, 2.5], [20.9, 1.6], [23.3, 0.9]],   // [E]
+    flankZ: 1.9, faceZ: 9.45, glassZ: 9.5, glassThick: 1.1, crownZ: 4.2,             // [E]
+  }, strap: { barZ: 3.1 } },                                        // [E]
+  // in titanium: 10.36 mm in all [M, by the press]. The case is solved from five press photographs at once, good to 0.25 mm: its top is
+  // 8.8 over the plate's face. What is left is the window behind and the crystal in front [E]
+  anthracite: { D: { ...DEEP, flush: true,                          // rails and body are one surface
+    railTop: [[0, 9.85], [5, 9.7], [10, 9.26], [13, 8.8], [16.4, 8.08], [19.4, 7.2], [23, 5.74]],      // [R]
+    railUnder: [[0, 5.4], [10, 4.6], [15, 3.6], [17, 2.8], [21, 2.8], [22, 3.6], [23, 4.2]],           // [R]
+    flankZ: 2.9, faceZ: 9.85, faceR: 89, glassZ: 10.36, glassThick: 1.3, crownZ: 4.0,                  // [R], the glass [E]
+  }, strap: { barY: 20.95, barZ: 3.6 } },                           // [R]
+};
 
 export const size = sizeOf({ D, strap, deep, over: { across: 33 } });
 export const checkDims = size.checkDims;

@@ -12,8 +12,8 @@ import { brightSteel } from './finish.js';
 const PALE = new THREE.Color(1.02, 1.2, 1.42);      // [R] gold on a dial is a paler yellow than the case's: (244, 227, 168) on the picture
 
 /** The polished metal of hands and raised numerals, in the colour of the set of metals given (finish.js): steel or gold. tone: how light; card: how
- *  much of the dark side below is left; rough; floor: its own light in the display case. */
-export function cardSteel(M, rooms, trim, { tone = 1, card = 1, rough = 0.14, floor } = {}) {
+ *  much of the dark side below is left; rough; floor: its own light in the display case; cap: the light above which it hardly grows brighter. */
+export function cardSteel(M, rooms, trim, { tone = 1, card = 1, rough = 0.14, floor, cap = 0 } = {}) {
   // What a flank mirrors that looks to 6: a black card low on that side of the room. The polished steel's own room (rooms.js) is light all
   // round over the dial, and hands without a dark side sank into the pale plate; in the display case, where steel mirrors less, a paler one.
   const CARD = `
@@ -21,7 +21,8 @@ export function cardSteel(M, rooms, trim, { tone = 1, card = 1, rough = 0.14, fl
   { vec3 away = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
     float card = smoothstep( 0.12, 0.36, - away.y ) * ( 1.0 - smoothstep( 0.72, 0.9, away.z ) );
     outgoingLight *= 1.0 - ${card.toFixed(3)} * card * mix( 0.78, 0.93, smoothstep( 0.3, 0.7, envMapIntensity ) ); }
-  #endif
+  #endif${cap ? `
+  outgoingLight = min( outgoingLight, ${(cap * 0.92).toFixed(4)} + 0.08 * outgoingLight );` : ''}
   #include <opaque_fragment>`;
   const gold = trim.hand.emissive.getHex() !== 0xffffff, m = brightSteel(M.polished, rooms, { rough, floor: floor ?? (gold ? 0.26 : 0.14) }), base = m.onBeforeCompile;
   m.color.copy(trim.hand.color); m.emissive.copy(trim.hand.emissive);
@@ -29,7 +30,7 @@ export function cardSteel(M, rooms, trim, { tone = 1, card = 1, rough = 0.14, fl
   else { m.color.multiply(PALE); m.emissive.multiply(PALE); }
   m.color.multiplyScalar(tone); m.emissive.multiplyScalar(tone);
   m.onBeforeCompile = (shader, renderer) => { base(shader, renderer); shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', CARD); };
-  m.customProgramCacheKey = () => `cape-cod-hand ${card.toFixed(3)}`;
+  m.customProgramCacheKey = () => `cape-cod-hand ${card.toFixed(3)} ${cap}`;
   return m;
 }
 

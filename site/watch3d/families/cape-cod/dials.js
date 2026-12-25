@@ -61,7 +61,7 @@ const TABLES = {
       TRACK: { r: 6.45, long: 0.28, wide: 0.1, heavy: [0.33, 0.22], bare: [13, 14, 15, 16, 17], pearls: [0, 30, 45], pearl: 0.35 },
       DATE: { at: [7.12, 0], half: [1, 0.76], corner: 0.15, frame: { half: [1.485, 1.28], corner: 0.5, line: 0.07 }, figures: { h: 1.12, s: 0.12, gap: 0.05 } },
     } },
-    hands: { '*': { LOOK: { tone: 0.75, card: 0.6, rough: 0.3, floor: 0.2 }, FILL: { half: 0.14, from: 2, short: 0.35 }, SECONDS: { len: 8.17, half: 0.14, end: 1, tail: 2.3, tailHalf: 0.14, hub: 0.62 } } },
+    hands: { '*': { LOOK: { tone: 0.75, card: 0.4, rough: 0.3, floor: 0.2, cap: 0.62 }, FILL: { half: 0.14, from: 2, short: 0.35 }, SECONDS: { len: 8.17, half: 0.14, end: 1, tail: 2.3, tailHalf: 0.14, hub: 0.62 } } },
   },
   33: {
     dial: {
@@ -91,7 +91,7 @@ const TABLES = {
       },
     },
     hands: {
-      '*': { LENGTH: LONG, LOOK: { tone: 0.85, card: 0.85, rough: 0.2, floor: 0.17 }, BATON: { top: 0.13, short: 0.2, start: [2.3, 2.3], round: 0.3, neck: 0.13 }, HUB: { minute: 0.86, hole: 0.24, pin: 0.18 }, SECONDS: { len: 11.6, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
+      '*': { LENGTH: LONG, LOOK: { tone: 0.85, card: 0.75, rough: 0.2, floor: 0.17 }, BATON: { top: 0.13, short: 0.2, start: [2.3, 2.3], round: 0.3, neck: 0.13 }, HUB: { minute: 0.86, hole: 0.24, pin: 0.18 }, SECONDS: { len: 11.6, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
       waffle: { SECONDS: { len: 11.3, half: 0.09, end: 0.85, tail: 1.6, tailHalf: 0.1, hub: 0.6 } },
       // the bright orange hand with a paddle behind the hub, over white-filled batons
       anthracite: { LOOK: { tone: 0.45, card: 0.6, rough: 0.2, floor: 0.14 }, FILL: { half: 0.17, from: 2.35, short: 0.3, lume: true }, SECONDS: { len: 11, half: 0.1, tail: 4.2, tailHalf: 0.1, hub: 0.86, paddle: { from: 2.1, half: 0.42 }, color: 0xf0643c } },
