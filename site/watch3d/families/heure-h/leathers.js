@@ -4,12 +4,12 @@ import { rng } from '../../kit/geo.js';
 
 export const LEATHERS = {
   etoupe: { hide: 0x928279, grain: 'smooth', depth: 0.35, rough: 0.52, thread: 0xe9e3d8, edge: 0x5b4c42 },
-  gold: { hide: 0xc27a42, grain: 'pressed', depth: 1.4, rough: 0.5, thread: 0xefe6d6, edge: 0x7c3f1d },
+  gold: { hide: 0xba683a, grain: 'pressed', depth: 1.4, rough: 0.5, thread: 0xefe6d6, edge: 0x7c3f1d },
   black: { hide: 0x262426, grain: 'pressed', depth: 1.4, rough: 0.5, thread: 0x1b1a1c, edge: 0x131213 },
   natural: { hide: 0xb87443, grain: 'smooth', depth: 0.22, rough: 0.42, thread: 0xefe6d6, edge: 0x6a381a },
 };
 export const LINING = 0xb79a7c;                  // [E] no picture shows the inside
-export const TILE = 11, PX = 512;                // the tile: this many mm, this many pixels
+export const TILE = 22, PX = 1024;               // the tile: this many mm, this many pixels
 
 const smooth = (t) => t * t * (3 - 2 * t), made = new Map();
 /** Smooth noise of n by n cells on the tile, closing on itself. */
@@ -21,25 +21,29 @@ function noise(r, n) {
   }
   return out;
 }
-/** Epsom's pressed grain: long little cushions with furrows between them, every row leaning a little [R]. */
-function cushions(r, across, along) {
-  const at = Array.from({ length: across * along }, () => [0.15 + 0.7 * r(), 0.15 + 0.7 * r()]), out = new Float32Array(PX * PX);
+/** Epsom's pressed grain: soft uneven cushions in rows that run across the strap on a slope, with furrows between them [R].
+ *  along, across: how many on the tile, along the strap (the picture's x) and across it (its y). lean: how many rows the slope climbs over one
+ *  tile, a whole number so that the tile still closes on itself. wave: slow noise that bends the rows. */
+function cushions(r, along, across, lean, wave) {
+  const at = Array.from({ length: along * across }, () => [0.25 + 0.5 * r(), 0.15 + 0.7 * r(), 0.7 + 0.6 * r()]), out = new Float32Array(PX * PX), wrap = (k, n) => ((k % n) + n) % n;
+  const du = TILE / along, dv = TILE / across, tilt = Math.atan(lean / along), c0 = Math.cos(tilt), s0 = Math.sin(tilt);      // a cell in mm, and the rows' slope
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
-    const u = (x / PX) * across, v = (y / PX) * along, i = u | 0, j = v | 0; let a = 9, b = 9;
-    for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
-      const c = at[((j + q + along) % along) * across + ((i + p + across) % across)], du = i + p + c[0] - u, dv = j + q + c[1] - v, d = Math.hypot(du + 0.45 * dv, dv);
-      if (d < a) { b = a; a = d; } else if (d < b) b = d;
+    const w = wave[y * PX + x], v = (y / PX) * across + 0.25 * w, u = (x / PX) * along - (lean * v) / across + 0.55 * w, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, top = 1;
+    for (let q = -2; q < 3; q++) for (let p = -2; p < 3; p++) {
+      const c = at[wrap(j + q, across) * along + wrap(i + p + lean * Math.floor((j + q) / across), along)], f = j + q + c[1] - v, g = f * dv, h = (i + p + c[0] - u) * du + (lean * f * du) / across;
+      const d = Math.hypot(h * c0 - g * s0, 0.6 * (h * s0 + g * c0));                      // across the row, and along it
+      if (d < a) { b = a; a = d; top = c[2]; } else if (d < b) b = d;
     }
-    out[y * PX + x] = Math.min(1, (b - a) / 0.42);
+    const e = Math.min(1, (b - a) / 0.75); out[y * PX + x] = top * (1 - (1 - e) ** 2);
   }
   return out;
 }
 /** RGBA bytes of a normal map for one grain. */
 export function grain(kind) {
   if (made.has(kind)) return made.get(kind);
-  const r = rng(kind === 'pressed' ? 1996 : 419), h = new Float32Array(PX * PX), soft = noise(r, 9), fine = noise(r, 120);
-  if (kind === 'pressed') { const c = cushions(r, 14, 22); for (let i = 0; i < h.length; i++) h[i] = 0.055 * Math.sqrt(c[i]) + 0.004 * fine[i] + 0.02 * soft[i]; }
-  else { const mid = noise(r, 46); for (let i = 0; i < h.length; i++) h[i] = 0.02 * soft[i] + 0.007 * mid[i] + 0.005 * fine[i]; }
+  const r = rng(kind === 'pressed' ? 1996 : 419), h = new Float32Array(PX * PX), soft = noise(r, 18), fine = noise(r, 240);
+  if (kind === 'pressed') { const c = cushions(r, 20, 12, 11, noise(r, 12)); for (let i = 0; i < h.length; i++) h[i] = 0.15 * c[i] + 0.005 * fine[i] + 0.02 * soft[i]; }
+  else { const mid = noise(r, 92); for (let i = 0; i < h.length; i++) h[i] = 0.02 * soft[i] + 0.007 * mid[i] + 0.005 * fine[i]; }
   const out = new Uint8Array(PX * PX * 4), k = PX / TILE / 2, m = PX - 1;
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
     const a = -(h[y * PX + ((x + 1) & m)] - h[y * PX + ((x - 1) & m)]) * k, b = -(h[((y + 1) & m) * PX + x] - h[((y - 1) & m) * PX + x]) * k, l = Math.hypot(a, b, 1), e = 4 * (y * PX + x);
