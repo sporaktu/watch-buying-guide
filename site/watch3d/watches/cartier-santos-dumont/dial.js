@@ -76,6 +76,7 @@ export default function (size) {
     } else {   // two soft steps down toward the middle
       const step = (hx, hy, r, from, to) => { for (let i = 0; i <= 5; i++) { x.fillStyle = high(Math.round(from + (to - from) * i / 5)); path(x, box(hx - i * 0.016, hy - i * 0.016, r)); x.fill(); } };
       step(D.borderX, D.borderY, 0.2, 128, 104); step(D.squareX, D.squareY, 0.2, 104, 80);
+      if (face.weave === 'sun') for (const [hx, hy] of [[D.squareX, D.squareY], [D.borderX, D.borderY]]) shade(box(hx, hy, 0.12), [0.2, 0.14, 0.08], 0.17);   // [R] on the silver dial both are pressed lines, gray from every side
       if (face.weave === 'rays') { x.fillStyle = high(80); path(x, box(SINK.x, SINK.y, SINK.r)); x.fill(); shade(box(SINK.x, SINK.y, SINK.r), [0.5, 0.3, 0.14], 0.2); }
     }
     shade(box(D.dialX + 0.1, D.dialY + 0.1, D.dialR), [2.8, 2.2, 1.7, 1.3, 0.95, 0.65, 0.4, 0.2], 0.03);   // the ring round the dial
