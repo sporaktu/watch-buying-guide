@@ -18,12 +18,13 @@ export const FOLD = {
   pivot: [53.7, -2.3], pivotR: 1.08, bladeW: 5,                                                                                             // the hinge and half its width
   bladeOut: [[53.7, -1.22], [57, -1.87], [62, -2.0], [67, -2.2], [72, -2.3], [76.5, -2.46], [82, -2.55], [92, -2.6]],
   bladeIn: [[53.7, -3.38], [57, -3.1], [61.2, -3.49], [66, -3.76], [70, -3.92], [78, -4.07], [82, -4.1], [92, -4.1]],
-  bladeEnd: 82,          // the wide part of the blade ends here
-  cover: [84.7, 101.7], bar: [88.5, 91.1], coverIn: 9.65, coverOut: 11.75,                                                                  // the D from end to end, its crossbar, half widths
-  coverTop: [[84.7, 1.3], [88.6, 2.05], [92.5, 2.55], [96.6, 2.7], [101.7, 2.5]], coverT: 0.95,                                             // its outer face, and how thick it is
-  post: [93, 95.6],      // the inner frame's crossbar, with the pin in its middle
-  frameIn: [[85.4, -4.9], [91, -5.2], [94, -5.6], [97, -5.4], [99.5, -4.4], [102, -3.0]], frameT: 0.95,                                     // the inner frame's face towards the wrist
-  holes: 8, inUse: 7, holePitch: 6.2, holeR: 0.75,                                                                                          // counted from the 6 bar; six are seen below the D, one is under its round
+  flare: [81.2, 85.2], bladeEnd: 86.6,                                                  // the blade widens to the buckle's width between these, and ends between the two pieces of leather
+  cover: [84.7, 101.7], bar: [88.5, 91.1], coverIn: 9.65, coverOut: 11.75,              // the D from end to end, its crossbar, half widths
+  coverTop: [[84.7, 1.3], [88.6, 2.05], [92.5, 2.55], [96.6, 2.7], [101.7, 2.5]], coverT: 0.95,          // its outer face, and how thick it is
+  flankIn: [[85.2, -5.1], [88, -5.3], [92, -5.1], [95, -4.65], [98.1, -4.1]],           // its flanks' edge towards the wrist
+  post: [94.6, 97],      // the inner frame's crossbar: [R] WSTA0141-4 and -7, WGTA0300-6, good to about 0.8
+  frameIn: [[92.8, -5.3], [94.5, -5.55], [97, -5.6], [99, -5.2], [100.5, -4.3], [102.2, -2.6]], frameT: 0.95,      // its face towards the wrist
+  holes: 7, holeEnd: 100.4, holePitch: 6.2, holeR: 0.75,      // six holes are seen below the D in WSTA0141-5; the last lies under the D's round [E]. No picture shows a pin in any
 };
 
 /** A smooth line through [u, v] points that never overshoots them (monotone cubic); flat beyond both ends. */
@@ -46,7 +47,7 @@ export function track(pts) {
  *   shortLine(s)   the 12 piece by its length from the 12 bar, 0 .. shortEnd, where it is cut straight across (corners rounded)
  *   longLine(s)    the 6 piece by its length from the 6 bar, 0 .. long, the end of its tip; T runs that way, N outwards
  *   width(s), longHalf(s), faces(s)   as solveStrap's: full width, the 6 piece's half width with its tip, the faces over and under the line
- *   holeS          the holes on the 6 piece by s; sP the one in use, on the pin of the post at uP
+ *   holeS          the holes on the 6 piece by s; sP, uP: the middle of the inner frame's crossbar
  */
 export function solveFolding(D, spec) {
   const o = { ...spec, ...FOLD, ...spec.fold }, failures = [], need = (ok, text) => { if (!ok) failures.push(text); };
@@ -79,13 +80,13 @@ export function solveFolding(D, spec) {
   const width = (s) => o.width + (o.end - o.width) * smooth((s - o.taper0) / (o.taper - o.taper0));
   const longHalf = (s) => { const w = width(s) / 2, t = (s - (long - o.tip)) / o.tip; return t <= 0 ? w : t >= 1 ? 0 : w * Math.pow(1 - t * t, 0.62); };
   const faces = (s) => { const e = smooth((s - o.pad0) / (o.pad1 - o.pad0)); return { top: o.top + (o.endTop - o.top) * e, under: o.under + (o.endUnder - o.under) * e }; };
-  const uP = (o.post[0] + o.post[1]) / 2, sP = sOf(uP), holeS = Array.from({ length: o.holes }, (_, k) => sP + (k - o.inUse) * o.holePitch), shortEnd = o.end12;
+  const uP = (o.post[0] + o.post[1]) / 2, sP = sOf(uP), holeS = Array.from({ length: o.holes }, (_, k) => sOf(o.holeEnd) + (k + 1 - o.holes) * o.holePitch), shortEnd = o.end12;
   const outer = track(o.bladeOut), inner = track(o.bladeIn), top = track(o.coverTop), floor = track(o.frameIn);
 
   need(width(0) <= 2 * D.innerX - 0.1, 'the strap is wider than the gap between the brancards');
   need(width(shortEnd) <= 2 * o.coverIn - 0.3 && 2 * longHalf(sP) <= 2 * o.coverIn - 0.3, 'the strap does not fit between the flanks of the buckle');
   need(shortEnd <= o.bar[0], 'the 12 o\'clock piece runs into the crossbar');
-  need(holeS[0] > 12, 'the first hole is too near the case'); need(long - sP > o.tip + 12, 'the tip is too near the pin');
+  need(holeS[0] > 12, 'the first hole is too near the case'); need(long - sP > o.tip + 12, 'the tip is too near the buckle');
   // nothing runs into anything else: 12 piece, blade, 6 piece, the D over them and the frame under them
   for (let u = o.pivot[0] + 2; u <= 101; u += 1) {
     const s = sOf(u), f = faces(s), g = faces(Math.min(u, shortEnd)), tail = u > o.tip6, q = longLine(s), n = loop(u).N, lean = Math.max(0.5, Math.abs(q.N[0] * n[0] + q.N[1] * n[1])), over = lift(u) + f.top / lean, under = lift(u) - f.under / lean;
