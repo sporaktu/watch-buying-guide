@@ -16,7 +16,7 @@ const LOOK = {
   solar: { raise: 0.012, gloss: 0.3, most: 0.12, grain: 0.03 },
   plain: { raise: 0.012, gloss: 0.07, most: 0.35, grain: 0 },
 };
-const DAY = 1.63, DAY_CASE = 1.63;
+const DAY = 1.59, DAY_CASE = 1.57;
 
 /** Puts lines into three.js's own shader; a line it no longer has is an error, not a silent miss. */
 function hook(m, key, { uniforms, vertex, head, swaps }) {
@@ -68,12 +68,12 @@ function plateMaterial(print, dots, [w, h], face, look, plain) {
       textureLod( uPrint, spot + vec2( 0.0, e ) / uSize, blur ).r - textureLod( uPrint, spot - vec2( 0.0, e ) / uSize, blur ).r ) / ( 2.0 * e );
     normal = normalize( normal - ${f(look.raise)} * ink * ( vAcross * slope.x + vUp * slope.y ) ); }`],
       ['#include <opaque_fragment>', `{
-  float day = ${f(DAY)}, dawn = 1.0;
+  float day = ${f(DAY)}, dawn = 1.0, box = 0.0;
   #ifdef USE_ENVMAP
-    day = mix( ${f(DAY_CASE)}, day, smoothstep( 0.15, 0.6, envMapIntensity ) );
+    box = step( envMapIntensity, 0.6 ); day = mix( day, ${f(DAY_CASE)}, box );      // the display case
     dawn = smoothstep( 0.05, 0.1, envMapIntensity );
   #endif
-  float lit = min( dot( totalDiffuse, LIGHT ) / day, 1.03 ), gloss = dot( totalSpecular, LIGHT );
+  float lit = min( dot( totalDiffuse, LIGHT ) / day, 1.03 ), gloss = dot( totalSpecular, LIGHT ) * mix( 1.0, 0.6, box );
   gloss *= gloss * gloss / ( gloss * gloss + 0.0036 ) / ( 1.0 + gloss / ${f(look.most)} );        // flat ink stays black, its lit edges shine
   float speck = ${look.grain ? `${f(look.grain)} * ( grain( at, 0.032, dots ) + 0.5 * grain( at + 7.3, 0.011, dots ) + 0.45 * grain( at + 3.1, 0.09, dots ) )` : '0.0'};
   lit = pow( lit, 1.35 );                       // [R] the hands' shadows are deeper than the page's lamps leave them

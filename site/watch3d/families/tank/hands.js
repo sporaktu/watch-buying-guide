@@ -33,6 +33,7 @@ function blued() {
       float light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), dawn = 1.0;
       #ifdef USE_ENVMAP
         dawn = smoothstep( 0.02, 0.1, envMapIntensity );        // at night the scale's dark end goes down with the room
+        if ( envMapIntensity < 0.6 ) light = 0.38 * light * light;        // the display case is lit so evenly that the blade would show one blue
       #endif
       vec3 c = ${tone(BLUES[0][1])};
       ${BLUES.slice(1).map(([at, rgb], i) => `c = mix( c, ${tone(rgb)}, smoothstep( ${f(BLUES[i][0])}, ${f(at)}, light ) );`).join('\n      ')}
