@@ -97,6 +97,9 @@ The straps have a softer room of the same kind. The studio's lamps stand above 1
 nearly black: 49 and 11 on the black calf where the maker's front has 41 and 33. Now it is 47 and 41, the brown alligator 74 and 67 (76 and 52), the tan one
 136 and 130 (158 and 167). How much of the room each hide mirrors (`gleam` in `site/watch3d/families/tank/leather.js`) was matched to the maker's fronts.
 
+The Américaine's crown has one too: seen from the front its lower sides are light, as on the maker's front, and from beside or below they go grey. The shade
+painted on them for the other lights is left out there, because it counted twice and turned them nearly black.
+
 The display case, the wrist and the night view put their own rooms in the place of these, and there the metal is as the kit makes it.
 
 ## Known faults
@@ -143,7 +146,7 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
   0.28 mm in the skin. In the hand and from the back: nothing through a finger. The shirt cuff keeps 0.33 mm or more.
 - `checkDims()` is empty for every size, the loop of links and the path of the strap among its checks.
 - Every version put on twice leaves the same number of parts; the hands agree with the clock; the skeleton's balance passes its middle eight times a second.
-- Dark faces: none in the studio (twelve versions) nor in the display case (eight).
+- Dark faces: none in the studio (fifteen versions) nor in the display case (eight).
 - The page: clean console on all eleven; the flat dial with and without WebGL; the panel on a phone, a tablet and a wide window, in full screen and side by
   side (these need pull request 262); pick cards, loading dial and random pick; four sizes in WebKit with an iPhone profile.
 - `tools/guide-check.mjs` and `tools/lab-check.mjs` fail, and fail the same way on main without this watch: one counts 108 recommended brands where the
