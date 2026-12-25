@@ -89,6 +89,7 @@ export const SIZES = {
   'royal-oak-jumbo': { diameter: 39, thickness: 8.1 },   // M M
   'royal-oak-jumbo-gold': { diameter: 39, thickness: 8.1 },   // M M
   'seamaster-007': { diameter: 42, thickness: 13.48, lugToLug: 49.6 },   // M M M
+  'seamaster-first-light': { diameter: 44, thickness: 17.2, lugToLug: 52.8 },   // M M M
   'seiko-5-srpd': { diameter: 42.5, thickness: 13.4, lugToLug: 46 },   // M M M
   'serica-6190-commando': { diameter: 38, thickness: 10.4, lugToLug: 46.5 },   // M M M
   'serica-8315': { diameter: 39, thickness: 12.3, lugToLug: 46.5 },   // M M M

@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "853f26346f94fca8",
-  "sha": "37b2c9f5c166d969"
+  "sha": "eeca7b49d8a61319"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -439,6 +439,10 @@
   "cartier-tank-24-4": {
    "input": "401d843cba3e3c85",
    "sha": "16a30507c78f169a"
+  },
+  "seamaster-first-light": {
+   "input": "ef9795917535c3d5",
+   "sha": "0226bf0a0eef0171"
   }
  },
  "brands": {
