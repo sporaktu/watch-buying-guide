@@ -67,7 +67,7 @@ export function makeFinish(M) {
         zaratsu: withRoom(M.polished, `zaratsu ${name}`, 1, c),
         edge: withRoom(M.polished, `polished edges ${name}`, 0.6, c),
         polished: c == null ? M.polished : tint(M.polished, 'polished titanium', c),
-        brushed: c == null ? M.brushed : tint(M.brushed, 'brushed titanium', c),
+        brushed: withRoom(M.brushed, `brushed ${name}`, 0.55, c),   // hairline: pale from every side, as in the maker's pictures
         satin: c == null ? M.satin : tint(M.satin, 'satin titanium', c),
       };
     }

@@ -81,7 +81,7 @@ export function mesh(list, mat, name, shade = true) {
   return m;
 }
 /** The brushed steel with painted shade in its hollows. */
-export const shaded = (m, M) => { if (!m) return M && M.brushedAO; const c = m.clone(); c.name = `${m.name || 'brushed'}, shaded`; c.vertexColors = true; return c; };
+export const shaded = (m, M) => { if (!m) return M && M.brushedAO; const c = m.clone(); c.name = `${m.name || 'brushed'}, shaded`; c.vertexColors = true; for (const k of ['onBeforeCompile', 'onBeforeRender', 'customProgramCacheKey']) c[k] = m[k]; return c; };
 
 // A side profile is a list of runs, anticlockwise seen from +X; each run is smooth and a new one starts a crease. A point is
 // { y, z, n: [ny, nz], nx?, drop?, g? }: drop is how far it lies under the line of the top, g its shade.
@@ -194,17 +194,19 @@ const CRISP = [...DROPS, CORNER].sort((a, b) => a - b);                      // 
 /** The two side profiles of a link whose joints turn by 2a and 2b. */
 export function linkShape(a, b) {
   const top = track(UP, a, b), under = track(-DOWN, a, b), end = P - NOSE - GAP, tail = NOSE + GAP, far = P + NOSE;
-  const nearFace = (s, way) => rollPoints(top, s, way, [CORNER, CORNER], CRISP);
+  // the near end: its crisp corner is a run of its own, polished to a bright line [R]; the face under it goes down into shade
+  const near = (s) => { const l = rollPoints(top, s, -1, [CORNER, CORNER], CRISP).map(p => ({ ...p, g: 0.75 - 1.0 * Math.min(0.46, p.drop) })), k = l.findIndex(p => p.drop >= CORNER - 1e-9); return [l.slice(0, k + 1), l.slice(k)]; };
   const s0 = meets(under, 0, -1), s1 = meets(under, P, 1), half = (x, pin) => Math.atan2(under(x)[0], x - pin);
-  const outer = [
+  const [edgeO, faceO] = near(-NOSE), [edgeC, faceC] = near(tail);
+  const outer = [[
     ...steps(under, s0, end - FOOT[0], 7, -1, 9).slice(0, -1), ...footPoints(under, end, 1, FOOT, 7), ...rollPoints(top, end, 1, ROLL, ROLLS.slice().reverse()).slice(0, -1),
-    ...steps(top, end - ROLL[0], CORNER - NOSE, 12, 1, 0).slice(0, -1), ...nearFace(-NOSE, -1), ...arcAbout(0, Math.PI, 2 * Math.PI + half(s0, 0), 6),
+    ...steps(top, end - ROLL[0], CORNER - NOSE, 12, 1, 0)], edgeO, [...faceO, ...arcAbout(0, Math.PI, 2 * Math.PI + half(s0, 0), 6)],
   ];
-  const centre = [
+  const centre = [[
     ...arcAbout(P, half(s1, P), 0, 6), ...rollPoints(top, far, 1, ROLL, ROLLS.slice().reverse()).slice(0, -1),
-    ...steps(top, far - ROLL[0], tail + CORNER, 12, 1, 0).slice(0, -1), ...nearFace(tail, -1), ...footPoints(under, tail, -1, [0.8, 0.8], 6).reverse(), ...steps(under, tail + 0.8, s1, 7, -1, 9).slice(1),
+    ...steps(top, far - ROLL[0], tail + CORNER, 12, 1, 0)], edgeC, [...faceC, ...footPoints(under, tail, -1, [0.8, 0.8], 6).reverse(), ...steps(under, tail + 0.8, s1, 7, -1, 9).slice(1)],
   ];
-  return { top, under, end, outer: [outer], centre: [centre] };
+  return { top, under, end, outer, centre };
 }
 // NOT IN DIMS: [R] on the side-on picture the clasp's own ends lean with the band: the slope of their tops over pin 7
 export const LEANS = { 6: 30 * Math.PI / 180, 12: 17.5 * Math.PI / 180 };
@@ -220,7 +222,8 @@ export function linkShapes(L, half) {
 export function outerBar(out, c, dir, inner, half, at, hole = null, lines = 16) {
   const { brushed, edge } = out, x = (y) => dir * half(y), slope = (half(0) - half(1)), pts = outline(c.outer);
   const f = (p) => (p.drop < BEVEL.h + 0.01 ? 0 : FINE);   // no broken edge where the round is
-  sheet(brushed, () => c.outer, [dir * (inner + FINE), ...[0.35, 0.7].map(t => (p) => dir * (inner + FINE + (half(p.y) - BEVEL.w - inner - FINE) * t)), (p) => dir * (half(p.y) - inAt(p.drop) - f(p))], { at });
+  const across = [dir * (inner + FINE), ...[0.35, 0.7].map(t => (p) => dir * (inner + FINE + (half(p.y) - BEVEL.w - inner - FINE) * t)), (p) => dir * (half(p.y) - inAt(p.drop) - f(p))];
+  sheet(brushed, () => [c.outer[0], c.outer[2]], across, { at }); sheet(edge, () => [c.outer[1]], across);
   // the round, from the crisp near corner to where it runs out in the roll of the far end
   const ends = (d) => { const s = rollPoints(c.top, -NOSE, -1, [CORNER, CORNER], [d])[0].y, e = rollPoints(c.top, c.end, 1, ROLL, [d])[0].y; return [s, e]; };
   edge.net(Array.from({ length: lines + 1 }, (_, i) => ROUND.map((r) => {
@@ -261,7 +264,8 @@ const slab = (pts, x, w) => new THREE.ExtrudeGeometry(new THREE.Shape(pts), { de
 function link(out, c, s, end) {
   const half = (y) => bandWidth(s + y) / 2, rows = rowsAt(bandWidth(s)), inner = rows[2].x0, x1 = rows[1].x1;
   for (const dir of [-1, 1]) outerBar(out, c, dir, inner, half, s, end ? end(dir) : null);
-  cutRow(out.brushed, () => c.centre, x1 - FINE, BAND.rowCentre / 2 - BAND.lineIn, CUT, false, s);
+  cutRow(out.brushed, () => [c.centre[0], c.centre[2]], x1 - FINE, BAND.rowCentre / 2 - BAND.lineIn, CUT, false, s);
+  cutRow(out.edge, () => [c.centre[1]], x1 - FINE, BAND.rowCentre / 2 - BAND.lineIn, CUT, false, s);
   const pts = outline(c.centre);
   for (const dir of [-1, 1]) { side(out.brushed, pts, () => dir * x1, dir, { grey: 0.62 }); rim(out.edge, pts, () => dir * x1, dir); }
   const X = half(P) - 0.55, cx = BAND.rowCentre / 2;
@@ -343,7 +347,7 @@ function endLink(out) {
     out.dark.add(slab([[-1, 19.4], [-1, 21.6], [0.1, 22.5], [1.0, 22.1], [3.4, 19.4]].map(p => new THREE.Vector2(...p)), d * (BAND.rowCentre / 2 + 0.04), 0.3));
     // the slot between the round nose and the first link's upright face, filled a little under the surface
     const h = BAND.heading0, spot = (t, u) => { const l = u - NOSE, y = BAND.pin0[0] + l * Math.cos(h) - t * Math.sin(h), z = BAND.pin0[1] + l * Math.sin(h) + t * Math.cos(h); return new THREE.Vector2(z, y); };
-    out.brushed.add(slab([spot(1.0, 0.12), spot(1.0, -0.66), spot(-0.6, -0.66), spot(-0.6, 0.12)], d * (5.15 + 10.45) / 2, 5.3), DEEP);
+    out.brushed.add(slab([spot(1.3, 0.1), spot(1.3, -0.62), spot(-0.6, -0.66), spot(-0.6, 0.12)], d * (5.15 + 10.45) / 2, 5.3), 0.42);
   }
 }
 
