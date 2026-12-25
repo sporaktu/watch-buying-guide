@@ -5,6 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { faceOf } from './faces.js';
+import { twin } from './finish.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -30,6 +31,10 @@ export default (size) => {
   // pivot to 0.62 at its end at 4.25 (secondsTail 4.35).
   const SECONDS = size.own('hands', 'SECONDS', { z: D.secondsZ, thick: 0.12, hub: 0.66 });
   const NEEDLE = size.own('hands', 'NEEDLE', [[-4.25, 0.62], [0, 0.5], [13.8, 0.17]]);
+
+  const ROOFED = size.own('hands', 'ROOFED', false);         // whether the hubs run on in the two faces of their hands, one pale and one dark, in place of a flat top
+  const CAP = size.own('hands', 'CAP', 1);        // how much of the 41's cap and pin, across
+  const PIN_GOLD = size.own('hands', 'PIN_GOLD', false);     // whether the line round the pin takes the gold's colour on a gold watch
 
   function geometry(P) {
     const g = new THREE.BufferGeometry();
@@ -102,8 +107,20 @@ export default (size) => {
   /** A flat hub with a chamfered rim. */
   const disc = (r, z0, z1) => turned([[0, z0], [r - BEVEL, z0], [r, z0 + BEVEL], [r, z1 - BEVEL], [r - BEVEL, z1], [0, z1]]);
 
+  /** A hub with its hand's own two faces: a round roof with a chamfered edge. */
+  function roofed(r, z0, z, n = 40) {
+    const P = [], at = (e, i, q, drop) => { const a = Math.PI * (i / n - 0.5), x = e * q * Math.cos(a); return [x, q * Math.sin(a), z - SLOPE * Math.abs(x) - drop]; };
+    for (const e of [1, -1]) for (let i = 0; i < n; i++) {
+      const [j, k] = e > 0 ? [i, i + 1] : [i + 1, i], a = at(e, j, r - BEVEL, 0), b = at(e, k, r - BEVEL, 0), c = at(e, j, r, BEVEL * 0.8), d = at(e, k, r, BEVEL * 0.8);
+      tri(P, [0, 0, z], a, b);
+      quad(P, a, c, d, b);
+      quad(P, c, [c[0], c[1], z0], [d[0], d[1], z0], d);
+    }
+    return geometry(P);
+  }
+
   async function buildHands({ F, report, model }) {
-    const group = new THREE.Group(), lumed = faceOf(model).lume;
+    const group = new THREE.Group(), lumed = faceOf(model, size.own('faces', 'FACES', {})).lume;
     group.name = 'hands';
     const mesh = (to, geo, mat, name) => {
       const m = new THREE.Mesh(geo, mat);
@@ -122,23 +139,26 @@ export default (size) => {
       const pts = [[-s.tail, s.ends[0]], [s.tip, s.ends[1]]];
       mesh(g, blade(pts, s.z, s.thick, lumed ? s.lume : null), F.hand, `${g.name} hand`);
       if (lumed) mesh(g, strip(s), F.lume, `${g.name} lume`);
-      mesh(g, disc(s.hub, s.z - s.thick - 0.01, s.z + HUB_OVER), hubs, `${g.name} hub`);
+      if (ROOFED) mesh(g, roofed(s.hub, s.z - s.thick - 0.01, s.z + 0.006), F.hand, `${g.name} hub`);
+      else mesh(g, disc(s.hub, s.z - s.thick - 0.01, s.z + HUB_OVER), hubs, `${g.name} hub`);
     }
     mesh(seconds, blade(NEEDLE, SECONDS.z, SECONDS.thick), F.hand, 'seconds hand');
-    mesh(seconds, disc(SECONDS.hub, SECONDS.z - SECONDS.thick - 0.01, SECONDS.z + HUB_OVER), hubs, 'seconds hub');
+    if (ROOFED) mesh(seconds, roofed(SECONDS.hub, SECONDS.z - SECONDS.thick - 0.01, SECONDS.z + 0.006), F.hand, 'seconds hub');
+    else mesh(seconds, disc(SECONDS.hub, SECONDS.z - SECONDS.thick - 0.01, SECONDS.z + HUB_OVER), hubs, 'seconds hub');
 
     // The cap stands still, on the post all the hands turn round. Its top is slightly domed, with the pin in its middle.
     const top = D.capZ - 0.035;
+    const round = (pts) => turned(pts.map(([r, z]) => [r * CAP, z]));
     mesh(cap, merge([
-      turned([[0.4, D.dialZ - 0.05], [0.4, top - 0.12]]),
-      turned([[0, top - 0.13], [0.62, top - 0.13], [0.66, top - 0.09], [0.66, top - 0.06], [0.6, top - 0.015], [0.42, top - 0.004], [0.25, top], [0, top]]),
-      turned([[0.2, top - 0.01], [0.2, D.capZ - 0.025], [0.175, D.capZ], [0, D.capZ]]),
+      round([[0.4, D.dialZ - 0.05], [0.4, top - 0.12]]),
+      round([[0, top - 0.13], [0.62, top - 0.13], [0.66, top - 0.09], [0.66, top - 0.06], [0.6, top - 0.015], [0.42, top - 0.004], [0.25, top], [0, top]]),
+      round([[0.2, top - 0.01], [0.2, D.capZ - 0.025], [0.175, D.capZ], [0, D.capZ]]),
     ]), hubs, 'cap and pin');
     // the fine shadow line round the pin, as the picture shows it
-    const line = F.hub.clone();
+    const line = PIN_GOLD ? twin(F.hub) : F.hub.clone();
     line.envMap = hubs.envMap;
     line.color.set(0x55585c); line.roughness = 0.4;
-    mesh(cap, turned([[0.255, top - 0.005], [0.255, top + 0.008], [0.2, top + 0.008]]), line, 'pin line');
+    mesh(cap, round([[0.255, top - 0.005], [0.255, top + 0.008], [0.2, top + 0.008]]), line, 'pin line');
 
     function tick(date) {
       const s = Math.floor((date.getSeconds() + date.getMilliseconds() / 1000) * BEAT + 1e-6) / BEAT;

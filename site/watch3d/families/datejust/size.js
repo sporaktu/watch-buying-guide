@@ -9,6 +9,8 @@
 export function sizeOf({ D, over, ...tables }) {
   const clamp0 = (v) => Math.max(0, v), smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   const LUG_POWER = 2.2;   // [R] S, within 0.1 mm at six points
+  // Where along the lug its top starts to lean outward and has reached the full lean, and where the flank's lower edge starts to fall.
+  const LEAN = own('case', 'TOP_LEAN', [9.5, 18.5]), UNDER = own('case', 'UNDER', 12);
 
   /**
    * Height of the lug's inner top edge (x = +-lugGap / 2), and of the case top it continues, at a distance |y| from the centre.
@@ -31,7 +33,7 @@ export function sizeOf({ D, over, ...tables }) {
    */
   function topAt(x, y) {
     const u = Math.min(1, clamp0((Math.abs(x) - D.lugGap / 2) / (flankX(y) - D.lugGap / 2)));
-    return lugTop(y) - D.lugLean * smooth((Math.abs(y) - 9.5) / 9) * Math.pow(u, 1.35);
+    return lugTop(y) - D.lugLean * smooth((Math.abs(y) - LEAN[0]) / (LEAN[1] - LEAN[0])) * Math.pow(u, 1.35);
   }
 
   /** A point `depth` below the lug-top curve at y (y > 0), measured square to the curve. Returns [y, z]. */
@@ -40,15 +42,19 @@ export function sizeOf({ D, over, ...tables }) {
     return [y + (s / l) * depth, lugTop(y) - (1 / l) * depth];
   }
 
-  /** The flank's lower edge: flankLow to |y| 12, then down to lugTipUnder at the tip. Also the underside of a lug at any x. */
+  /** The flank's lower edge: flankLow to |y| UNDER, then down to lugTipUnder at the tip. Also the underside of a lug at any x. */
   function lugUnder(y) {
-    const u = clamp0((Math.abs(y) - 12) / (D.lugTipY - 12));
+    const u = clamp0((Math.abs(y) - UNDER) / (D.lugTipY - UNDER));
     return D.flankLow + (D.lugTipUnder - D.flankLow) * Math.pow(u, 2.1);
   }
 
+  // Where the outline straightens again toward the lug tips, [from this y, by this much a mm squared], for a size where it was read.
+  const FLARE = own('case', 'FLARE', null);
+
   /** Outer edge of the case seen from above, as a positive x at y. */
   function flankX(y) {
-    return D.caseR - D.flankBend * (Math.hypot(y, D.flankFrom) - D.flankFrom);
+    const x = D.caseR - D.flankBend * (Math.hypot(y, D.flankFrom) - D.flankFrom);
+    return FLARE ? x + FLARE[1] * clamp0(Math.abs(y) - FLARE[0]) ** 2 : x;
   }
 
   /** How far below the lens plane the height z looks to be: the sapphire counts for its thickness over its index. */
@@ -81,11 +87,11 @@ export function sizeOf({ D, over, ...tables }) {
     need(D.glassTop - D.bezelTop >= 0.8, 'the crystal does not stand proud of the bezel');
     need(D.dialZ < D.rehautZ && D.rehautZ < D.ledgeZ && D.ledgeZ <= D.glassUnder - 0.05, 'dial, rehaut, ledge and crystal are out of order');
     need(D.dialR < D.rehautR && D.rehautR < D.ledgeR && D.ledgeR <= D.bezelInnerR, 'dial, rehaut, ledge and bezel radii are out of order');
-    need(D.lensX + D.lensHalfX < D.glassFlatR, 'the date lens runs over the crystal\'s edge');
+    need(D.lensX + D.lensHalfX < D.glassFlatR + own('limits', 'LENS_OVER', 0), 'the date lens runs over the crystal\'s edge');
     const p = lensPower(D.dialZ - D.dateDepth);
     need(Math.abs(p - over.date) < 0.05, `the date lens makes the window ${p.toFixed(2)} times as large, not ${over.date}`);
     need(D.dateX + D.dateHalfX < D.trackR0, 'the date window runs into the minute track');
-    need(D.trackR0 < D.trackR1 && D.trackR1 < D.dialR && D.batonR1 < D.trackR0 && D.crestY1 < D.trackR0, 'the minute track, the markers and the dial\'s edge are out of order');
+    need(D.trackR0 < D.trackR1 && D.trackR1 < D.dialR && D.batonR1 < own('limits', 'MARKERS_TO', D.trackR0) && D.crestY1 < own('limits', 'MARKERS_TO', D.trackR0), 'the minute track, the markers and the dial\'s edge are out of order');
     need(D.batonR0 < D.lumeR0 && D.lumeR0 < D.lumeR1 && D.lumeR1 < D.batonR1 && D.lumeW < D.batonW, 'the lume does not lie inside its marker');
     need(D.markerTop <= D.hourZ - 0.25, 'the hour hand does not clear the markers');
     const z = [D.hourZ, D.minuteZ, D.secondsZ, D.capZ];
@@ -94,9 +100,9 @@ export function sizeOf({ D, over, ...tables }) {
     need(D.minuteLen < D.trackR1 && D.secondsLen < D.dialR && D.hourLen < D.batonR0, 'a hand is too long');
     need(D.hourLume1 < D.hourLen && D.minuteLume1 < D.minuteLen, 'the lume runs off a hand');
     need(topAt(flankX(D.lugTipOuterY), D.lugTipOuterY) - lugUnder(D.lugTipOuterY) >= 2, 'the lug tip is thinner than 2 mm');
-    need(flankX(D.lugTipY) > D.lugGap / 2 + 1.4, 'the lug is too narrow at its tip');
+    need(flankX(D.lugTipY) > D.lugGap / 2 + own('limits', 'TIP_WIDE', 1.4), 'the lug is too narrow at its tip');
     for (let y = 0; y < D.backRingR; y += 0.5) if (Math.sqrt(D.backRingR ** 2 - y * y) > flankX(y) - 0.3) { bad.push(`the back's ring is wider than the case at y ${y}`); break; }
-    need(D.backFlatR < D.backFluteR0 && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backRingR1 && D.backRingR1 < D.backR && D.backR < D.backRingR - 1, 'the case back radii are out of order');
+    need(D.backFlatR < D.backFluteR0 && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backRingR1 && D.backRingR1 < D.backR + own('limits', 'OPENING', 0) && D.backR < D.backRingR - 1, 'the case back radii are out of order');
     need(D.backZ < D.backFluteZ && D.backFluteZ < D.backRingZ && D.backRingZ < 0, 'the case back heights are out of order');
     return bad;
   }
@@ -108,7 +114,7 @@ export function sizeOf({ D, over, ...tables }) {
   function own(part, name, value) {
     const given = tables[part]?.[name];
     if (given === undefined) return value;
-    return typeof value === 'object' && !Array.isArray(value) ? { ...value, ...given } : given;
+    return value && typeof value === 'object' && !Array.isArray(value) ? { ...value, ...given } : given;
   }
 
   const made = new Map();
