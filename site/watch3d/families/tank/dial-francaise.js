@@ -277,14 +277,14 @@ const PATTERN = {
   brushed: `
     vec3 h = normalize( eye + lamp( 1.0 ) ); float along = h.y / h.z - 0.309;
     tone *= mix( 0.8, 1.0, exp( -5.0 * along * along ) );
-    tone *= 1.0 + uGrain * ( 1.15 * grain( vec2( at.x, at.y * 0.035 ), 0.017, dots ) + 0.7 * grain( vec2( at.x + 3.7, at.y * 0.07 ), 0.036, dots ) + 0.25 * grain( vec2( at.x + 9.1, at.y * 0.03 ), 0.11, dots ) + 0.9 * grain( at + 5.3, 0.021, dots ) );`,
+    tone *= 1.0 + uGrain * ( 1.15 * grain( vec2( at.x, at.y * 0.05 ), 0.017, dots ) + 0.55 * grain( vec2( at.x + 3.7, at.y * 0.09 ), 0.034, dots ) + 0.18 * grain( vec2( at.x + 9.1, at.y * 0.04 ), 0.1, dots ) + 1.15 * grain( at + 5.3, 0.021, dots ) );`,
   // rays from the middle: light where they lie square to a lamp. Two lamps make the four bright fans of WSTA0129-4, at 45, 130, 225 and 310 degrees
   sunray: `
     float far = max( length( at ), 1e-3 ), turn = atan( at.x, at.y ); vec2 out_ = at / far; vec3 a = normalize( eye + lamp( 1.0 ) ), b = normalize( eye + lamp( -1.0 ) );
     float p = dot( out_, a.xy ) / a.z, q = dot( out_, b.xy ) / b.z, wide = dots * 6.0 / max( far, 1.0 ),
-      hair = grain( vec2( turn * 6.0, far * 0.03 ), 0.02, wide ) + 0.8 * grain( vec2( turn * 6.0 + 5.0, far * 0.05 ), 0.045, wide ) + 0.5 * grain( vec2( turn * 6.0 + 11.0, far * 0.02 ), 0.11, wide );
+      hair = grain( vec2( turn * 6.0, far * 0.045 ), 0.018, wide ) + 0.5 * grain( vec2( turn * 6.0 + 5.0, far * 0.07 ), 0.036, wide ) + 0.18 * grain( vec2( turn * 6.0 + 11.0, far * 0.03 ), 0.1, wide );
     float sheer = exp( -p * p / 0.038 ) + 0.94 * exp( -q * q / 0.038 ) + 0.1 * out_.x * out_.x; sheer = clamp( sheer / ( 1.0 + 0.12 * sheer ) + 1.1 * uGrain * hair, 0.0, 1.05 );
-    tone = mix( sqrt( uShade ), sqrt( uLight ), sheer ); tone *= tone; tone *= 1.0 + uGrain * ( 0.55 * hair + 0.9 * grain( at + 5.3, 0.021, dots ) );`,
+    tone = mix( sqrt( uShade ), sqrt( uLight ), sheer ); tone *= tone; tone *= 1.0 + uGrain * ( 0.6 * hair + 1.3 * grain( at + 5.3, 0.021, dots ) );`,
 };
 const GRAIN = { brushed: 0.26, 'brushed-date': 0.18, sunray: 0.24, 'sunray-gold': 0.28 };      // [R] the macros: 9, 6, 10 and 12 steps of 255 from dot to dot
 // The frames [R] the macros, against the ground: the groove's floor where it runs up and down and where it runs across, its edge turned from the lamp, its edge turned to it
@@ -337,13 +337,14 @@ uniform vec3 uLight, uShade, uInk, uCut; uniform float uGrain, uFloor, uThick; u
   });
 }
 
-/** The numerals' metal. uGround is the tone of its flat top; row: the middle lines of the rows across and beside, and half their height. */
-function metalOf(paint_, dots, [w, h], color, row) {
+/** The numerals' metal. uGround is the tone of its flat top; row: the middle lines of the rows across and beside, and half their height; line: how
+ *  much of the dark line at its foot shows on the lit side too [R] plain on the 27, hardly on the others. */
+function metalOf(paint_, dots, [w, h], color, row, line) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
   return hook(m, 'numerals', {
-    uniforms: { uPaint: { value: paint_ }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots }, uGround: { value: new THREE.Color(color) }, uRow: { value: new THREE.Vector3(...row) } },
+    uniforms: { uPaint: { value: paint_ }, uSize: { value: new THREE.Vector2(w, h) }, uDots: { value: dots }, uGround: { value: new THREE.Color(color) }, uRow: { value: new THREE.Vector3(...row) }, uFoot: { value: line } },
     head: `
-uniform vec3 uRow;`,
+uniform vec3 uRow; uniform float uFoot;`,
     swaps: [
       ['#include <roughnessmap_fragment>', `${AT}
   float roughnessFactor = 1.0;`],
@@ -361,8 +362,8 @@ uniform vec3 uRow;`,
   float s = dot( back, key ), turn = dot( to, normalize( key.xy + 1e-4 ) ) * smoothstep( 0.1, 0.8, sure );
   float k = clamp( 1.0 + 1.9 * ( s - 0.733 ), 0.62, 1.22 );       // the flat never goes black, nor as light as the dial: the hours stay readable
   k = mix( k, 2.3, smoothstep( 0.05, 0.45, turn ) * smoothstep( 0.1, 0.35, g ) );       // the roll towards the lamp shines
-  k = mix( k, 0.1, ( 1.0 - smoothstep( -0.5, 0.3, turn ) ) * smoothstep( 0.42, 0.75, g ) );       // the roll away from it mirrors the dark
-  k *= mix( 1.0, 0.45, smoothstep( 0.8, 0.95, g ) * ( 1.0 - smoothstep( 0.2, 0.5, turn ) ) );       // and right at the foot a dark line
+  k = mix( k, 0.1, ( 1.0 - smoothstep( -0.4, 0.35, turn ) ) * smoothstep( 0.36, 0.62, g ) );       // the roll away from it mirrors the dark
+  k *= mix( 1.0, 0.45, smoothstep( 0.8, 0.95, g ) * mix( 1.0, uFoot, smoothstep( 0.2, 0.5, turn ) ) );       // and right at the foot a dark line
   if ( vFace.z < 0.1 ) k = 0.3 + 0.5 * max( dot( vFace.xy, key.xy ), 0.0 );
   vec3 tone = min( uGround * k, vec3( 0.93 ) );
   outgoingLight = sent( tone * lit );
@@ -418,7 +419,7 @@ export default (size) => ({
 
     // the numerals
     const raised = outlines.flatMap(({ border, holes }) => { const p = blank(border, { holes, z0: top - 0.02, z1: top + D.numT, bevel: 0.03, steps: 2 }); return [bare(p.top), bare(p.edge)]; });
-    const metal = add('dial numerals', merge(raised), metalOf(paint_, k, [w, h], look.metal, [(set.lines.left[0] + set.lines.left[1]) / -2, (set.lines.top[0] + set.lines.top[1]) / 2, (set.lines.top[1] - set.lines.top[0] + set.foot) / 2])); metal.castShadow = true;
+    const metal = add('dial numerals', merge(raised), metalOf(paint_, k, [w, h], look.metal, [(set.lines.left[0] + set.lines.left[1]) / -2, (set.lines.top[0] + set.lines.top[1]) / 2, (set.lines.top[1] - set.lines.top[0] + set.foot) / 2], model.dial === 'brushed' ? 0.8 : 0.15)); metal.castShadow = true;
 
     let tick;
     if (d) {
