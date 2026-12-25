@@ -335,7 +335,7 @@ export async function buildCarriage({ M, F, S, renderer, report }) {
   const most = Math.min(2048, renderer?.capabilities?.maxTextureSize || 2048), aniso = M.maxAniso || 8, shine = M.brushed.userData.sparkle, color = F.flat.color;
   const discs = paintPerlage(P.floorX, P.stripY, most, aniso), marks = paintOutside(P.sideX - P.round, D.slotY, most, aniso);
   const own = (o, studio, box) => lifted(new BrushedMaterial({ color, metalness: 1, normalScale: new THREE.Vector2(1, 1), userData: shine ? { sparkle: shine } : {}, ...o }), studio, box);
-  const blast = F.blast.clone(); blast.normalMap = paintGrain(aniso); blast.vertexColors = true; blast.normalScale = new THREE.Vector2(0.8, 0.8); lifted(blast, 0.16, 0.14);
+  const blast = F.blast.clone(); blast.normalMap = paintGrain(aniso); blast.vertexColors = true; blast.normalScale = new THREE.Vector2(0.8, 0.8); lifted(blast, 0.24, 0.2);
   const look = {
     floor: ['carriage floor, perlage', own({ roughness: 0.26, anisotropy: 0.72, anisotropyMap: discs.grain, normalMap: discs.normal }, 0.12, 0.1)],
     outside: ['carriage outside, engraved', own({ roughness: 0.24, anisotropy: 0.56, anisotropyRotation: Math.PI / 2, normalMap: marks.normal, map: marks.color, normalScale: new THREE.Vector2(0.8, 0.8) }, 0.12, 0.1)],

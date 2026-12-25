@@ -152,7 +152,7 @@ function drawAll({ PLAN, L, rows, holes, furrows, plain }) {
           h -= 0.07 * rim * side + 0.16 * pit; dark = Math.max(dark, 0.95 * rim * side, 0.95 * pit, z < 1.15 ? 0.5 * smooth((1.15 - w) / 0.35) + 0.4 * Math.max(0, n1 + 0.5 * w1) * smooth((1 - z) / 0.2) : 0.16 * smooth((2 - z) / 0.9));
         }
         ht[k] = h - 0.022 * line + 0.003 * g1 + 0.006 * mid[q];
-        px(k, base, light, clamp(0.6 + 0.4 * cloud[q] + 0.25 * mid[q] + 0.1 * g1, 0, 1), 1.08 - 0.2 * line);
+        px(k, base, light, clamp(0.55 + 0.4 * cloud[q] + 0.25 * mid[q] + 0.4 * g1, 0, 1), 1.12 - 0.3 * line);
         if (dark > 0) { const e = 4 * k, c = Math.min(1, dark); for (let z = 0; z < 3; z++) color[e + z] = mix(color[e + z], pale[z] * (1 - 0.5 * c * c), c); }
       }
     }

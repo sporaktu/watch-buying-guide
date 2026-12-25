@@ -100,19 +100,21 @@ function gadroons(D) {
   return { runs, end };
 }
 
-/** The sandblasting's grain: fine random dents as a normal map, 2.6 mm wide. */
+/** The sandblasting: fine random dents a fiftieth of a millimetre wide (89.9 px a mm on the maker's front), 5.2 mm to a tile, as a normal map, and the
+ *  bright and dark specks they make as a colour map. */
 function grain() {
-  const n = 128, r = rng(2608442), h = Float32Array.from({ length: n * n }, () => r()), at = (i, j) => h[((j + n) % n) * n + (i + n) % n], d = new Uint8Array(n * n * 4);
-  const soft = (i, j) => (4 * at(i, j) + 2 * (at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1)) + at(i - 1, j - 1) + at(i + 1, j - 1) + at(i - 1, j + 1) + at(i + 1, j + 1)) / 16;
+  const n = 256, r = rng(2608442), h = Float32Array.from({ length: n * n }, () => r()), at = (i, j) => h[((j + n) % n) * n + (i + n) % n], d = new Uint8Array(n * n * 4), c = new Uint8Array(n * n * 4);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = (soft(i - 1, j) - soft(i + 1, j)) * 1.5, y = (soft(i, j - 1) - soft(i, j + 1)) * 1.5, l = Math.hypot(x, y, 1);
-    d.set([x / l, y / l, 1 / l, 1].map((v, k) => (k === 3 ? 255 : Math.round((v * 0.5 + 0.5) * 255))), (j * n + i) * 4);
+    const x = (at(i - 1, j) - at(i + 1, j)) * 0.42, y = (at(i, j - 1) - at(i, j + 1)) * 0.42, l = Math.hypot(x, y, 1), k = (j * n + i) * 4, v = Math.round(186 + 69 * (0.7 * at(i, j) + 0.3 * at(i + 1, j)));
+    d.set([Math.round((x / l * 0.5 + 0.5) * 255), Math.round((y / l * 0.5 + 0.5) * 255), Math.round((1 / l * 0.5 + 0.5) * 255), 255], k); c.set([v, v, v, 255], k);
   }
-  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
-  return t;
+  return [d, c].map((data, q) => {
+    const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat); if (q) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return t;
+  });
 }
-const GRAIN = 2.6;
+const GRAIN = 5.2;
 
 /** A rounded rectangle, anticlockwise from the middle of 3 o'clock: [x, y, nx, ny]. xs: where its long sides carry points, as shares of the straight part. */
 export function frame(X, Y, r, xs, steps = 6) {
@@ -209,7 +211,7 @@ export async function buildCase({ F, D, report }) {
     turned(steel, -D.hingeX, [[s - e, STUD_OUT, 0, 1, 1], [0, STUD_OUT, 0, 1, 1]], 28);
   }
 
-  const sand = F.blast.clone(); sand.vertexColors = true; sand.normalMap = grain(); sand.normalScale = new THREE.Vector2(0.8, 0.8); lifted(sand, 0.16, 0.14);
+  const sand = F.blast.clone(); sand.vertexColors = true; [sand.normalMap, sand.map] = grain(); lifted(sand, 0.24, 0.2);
   let triangles = 0;
   for (const [name, skin, m] of [['case, front rim and plain side', flat, F.flat], ['case, shoulders and gadroons', metal, F.brightAO], ['case, sandblasted', blast, sand], ['case, end faces', ends, F.brushed], ['case, balls and studs', steel, F.steel], ['case, joint and inside', dark, F.dark]]) {
     const o = new THREE.Mesh(skin.geometry(), m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); triangles += skin.triangles;

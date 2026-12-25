@@ -15,14 +15,14 @@ export const METALS = {
  *   base, light   the scales; light where they catch the room     crease   the pale lines between them     thread, lining
  */
 export const LEATHERS = {
-  blue:    { name: 'blue alligator', kind: 'alligator', base: 0x0d1d3a, light: 0x25365a, crease: 0x56688a, thread: 0x1d3356, lining: 0xd9c29c },
-  taupe:   { name: 'taupe alligator', kind: 'alligator', base: 0x553a2c, light: 0x6b5143, crease: 0xab9a92, thread: 0x6b5346, lining: 0xd9c29c },
+  blue:    { name: 'blue alligator', kind: 'alligator', base: 0x091d3e, light: 0x203862, crease: 0x56688a, thread: 0x1d3356, lining: 0xd9c29c },
+  taupe:   { name: 'taupe alligator', kind: 'alligator', base: 0x573e33, light: 0x6e564c, crease: 0xab9a92, thread: 0x6b5346, lining: 0xd9c29c },
   red:     { name: 'vermilion red alligator', kind: 'alligator', base: 0x850f07, light: 0x9a1718, crease: 0xbc4043, thread: 0x9a1a16, lining: 0xd9c29c },
   carmine: { name: 'carmine red alligator', kind: 'alligator', base: 0x3e0d14, light: 0x55202b, crease: 0x9a4a60, thread: 0x57182a, lining: 0xd9c29c },
   green:   { name: 'green alligator', kind: 'alligator', base: 0x002c0d, light: 0x0a4a2a, crease: 0x3f8f63, thread: 0x0a4a26, lining: 0xd9c29c },
   black:   { name: 'black alligator', kind: 'alligator', base: 0x0c0b0c, light: 0x232222, crease: 0x757070, thread: 0x171515, lining: 0xd9c29c },
   grey:    { name: 'grey alligator', kind: 'alligator', base: 0x4a3f3e, light: 0x62575a, crease: 0xa1999b, thread: 0x5f5453, lining: 0xd9c29c },
-  ostrich: { name: 'light brown ostrich', kind: 'ostrich', base: 0xa35228, light: 0xb96f3f, crease: 0x5e260e, thread: 0xdcb87e, lining: 0xd9c29c },
+  ostrich: { name: 'light brown ostrich', kind: 'ostrich', base: 0xb86c42, light: 0xcb8a5e, crease: 0x6a2e14, thread: 0xdcb87e, lining: 0xd9c29c },
 };
 
 /** The dial's colours, alike on every version but for the emblem. */
@@ -80,11 +80,11 @@ export function makeFinish(M, metal) {
   // --- the metal the watch is made of
   mat('bright', lifted(of(M.polished, 0.06)));                                   // polished: shoulders, gadroons, sides, crown, bracelet
   mat('brightAO', of(M.polished, 0.06)); F.brightAO.vertexColors = true; lifted(F.brightAO);   // darkened by vertex colours in its corners
-  mat('flat', lifted(of(M.polished, 0.08), 0.34, 0.24));                         // broad flat mirrors that show one spot of the room: the plain back, the lugs' fronts
+  mat('flat', lifted(of(M.polished, 0.08), 0.24, 0.2, { lo: 0.24, hi: 0.78, box: 0.8 }));      // broad flat mirrors that show one spot of the room: the plain back, the lugs' fronts. A soft run of light over them
   mat('sharp', lifted(of(M.polished, 0.05), 0.12, 0.1, { lo: 0.16, hi: 1.15, box: 0.72 }));    // small facets
   mat('brushed', lifted(of(M.brushed, 0.34), 0.12, 0.1));                        // straight brushing along U: the case's end faces, the carriage's bevels and outside
   mat('satin', lifted(of(M.satin, 0.3), 0.1, 0.1));                              // undersides, bars
-  mat('blast', lifted(made(L.steel ? 0xb4b6b8 : 0xcf9e84, 0.55), 0.16, 0.14));   // sandblasted: the gadroons' grooves, the window's slope, the carriage's end walls. Its grain is the part's own map
+  mat('blast', lifted(made(L.steel ? 0xc6c8ca : 0xe4b59b, 0.55), 0.24, 0.2));   // sandblasted: the gadroons' grooves, the window's slope, the carriage's end walls. Its grain is the part's own map
   mat('engraved', made(L.steel ? 0x77797c : L.goldDeep, 0.5));                   // the floor of an engraving
   // --- hands, emblem
   mat('hand', lifted(made(L.hand, metal === 'steel' ? 0.32 : 0.16), 0.06, 0.05, { lo: 0.2, hi: 1.1, box: 0.8 }));
