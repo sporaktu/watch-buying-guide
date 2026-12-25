@@ -154,6 +154,8 @@ function hub(r, z0, z1, { round, hole, dome, segs = 72 }) {
 /** Without index and picture places, so that turned and drawn pieces go into one mesh. */
 function clean(g) { const o = g.index ? g.toNonIndexed() : g; if (o !== g) g.dispose(); o.deleteAttribute('uv'); return o; }
 
+const BEAT = 8;      // steps a second: calibres 1847 MC (31 mm) and 1853 (30.5 mm), 28,800 beats an hour [P]
+
 export default (size) => ({
   buildHands({ M, metal, face, model, report }) {
     const D = size.of(model), F = metal(model), kind = face(model).hands, shape = shapeOf(D, model.line), bore = shape.pin ?? D.pinR, group = new THREE.Group(), own = []; group.name = 'hands'; group.position.y = D.pivotY || 0;
@@ -184,11 +186,11 @@ export default (size) => ({
     const stack = [['the dial', D.dialTop], ['the hour hand', D.hourZ - 0.02], ['its hub', hourTop], ['the minute hand\'s hub', D.minuteZ - 0.04], ['its top', discTop], ...(seconds ? [['the seconds hand', D.secondsZ - 0.03], ['its hub', D.secondsZ + 0.15]] : []), ['the pin', D.pinTop], ['the crystal', D.glassTop - D.glassT]];
     for (let i = 1; i < stack.length; i++) if (stack[i][1] - stack[i - 1][1] < 0.02) report.warnings.push(`hands: ${stack[i][0]} does not clear ${stack[i - 1][0]}`);
 
-    /** Local time; all hands glide; nothing here moves by itself. */
+    /** Local time. The hour and minute hands glide; the seconds hand steps with the movement, 28,800 beats an hour [P]. Nothing here moves by itself. */
     const tick = (now) => {
       const m = now.getMinutes() + (now.getSeconds() + now.getMilliseconds() / 1000) / 60, h = (now.getHours() % 12) + m / 60;
       minute.rotation.z = -m * 6 * DEG; hour.rotation.z = -h * 30 * DEG;
-      if (seconds) seconds.rotation.z = -(now.getSeconds() + now.getMilliseconds() / 1000) * 6 * DEG;
+      if (seconds) seconds.rotation.z = -(now.getSeconds() + Math.floor(now.getMilliseconds() * BEAT / 1000) / BEAT) * 6 * DEG;
     };
     return { group, tick, hands: { hour, minute, ...(seconds && { seconds }) }, dispose() { for (const o of own) o.dispose(); } };
   },

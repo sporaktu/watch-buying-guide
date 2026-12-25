@@ -122,4 +122,7 @@ middle, the Américaine's side pictures give 8.5 where the maker states 8.54.
 - A picture of the back of: the plain quartz Must; the quartz medium and small Louis Cartier; WGTA0061 and WGTA0062; the small and medium Française; the steel and
   rose gold large Américaine; the steel and rose gold small one. Their case numbers are not known here and are left off.
 - Beat rate and power reserve (but for the skeleton: 28,800 beats an hour, about 50 hours), and the calibre of the quartz and solar movements: not on the pages.
+- Seconds hands of the two automatics [P], read 2026-12-25 as search results, not page by page: the extra-large Must has the 1847 MC at 4 Hz (SJX, https://watchesbysjx.com/2021/04/cartier-tank-must-de-cartier.html),
+  the large Française the 1853 at 28,800 an hour (Galeries Lafayette, https://www.rqz-galerieslafayette.com/tank-francaise-wsta0067.html; SJX, https://watchesbysjx.com/2023/02/cartier-tank-francaise-review.html).
+  Eight steps a second on both. Sources give 40, 42 and 48 hours of reserve for the 1847 MC, so no reserve is stated anywhere on the site.
 - Lug to lug apart from the height of the case, which is the same thing on a Tank.
