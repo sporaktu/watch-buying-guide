@@ -118,11 +118,13 @@ const PARTS = {
       const at = clusterer(list), stuck = at(NEAREST).filter((m) => m.spots.length > 1), one = at(NEAREST).filter((m) => m.list.length > 1);
       ok(`${name}: as near as the map goes, only brands at one position share a dot (${one.length} dots)`, !stuck.length && one.every((m) => at.whole(m.list)), stuck.map((m) => people(m.list)));
     }
-    // At street scale the shores and borders come from another file: there no office may stand in the water.
+    // At street scale the shores and borders come from another file: there no office may stand in the water. The
+    // middle of a town, where only the town is known, can be in its river, but no farther than 40 m from the bank.
     const cells = readStreets(JSON.parse(readFileSync(path.join(SITE, 'world', 'openstreetmap.json'), 'utf8'))), wet = [], bare = [];
+    const bank = (rings, x, y) => Math.min(...rings.flatMap((r) => r.map((_, i) => { if (i % 2) return Infinity; const j = (i + 2) % r.length, dx = r[j] - r[i], dy = r[j + 1] - r[i + 1], t = Math.max(0, Math.min(1, ((x - r[i]) * dx + (y - r[i + 1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(r[i] + t * dx - x, r[i + 1] + t * dy - y) * 6371000; })));
     for (const p of mine) {
       const cell = cells.find((c) => p.x >= c.box[0] && p.x <= c.box[2] && p.y >= c.box[1] && p.y <= c.box[3] && inside([c.edge], p.x, p.y));
-      if (!cell) bare.push(p.name); else if (cell.parts.sea.some((r) => inside([r], p.x, p.y)) && inside(cell.parts.sea, p.x, p.y) || inside(cell.parts.water, p.x, p.y)) wet.push(p.name);
+      if (!cell) bare.push(p.name); else if (cell.parts.sea.some((r) => inside([r], p.x, p.y)) && inside(cell.parts.sea, p.x, p.y) || inside(cell.parts.water, p.x, p.y)) { const m = bank([...cell.parts.sea, ...cell.parts.water], p.x, p.y); if (p.exact || m > 40) wet.push(`${p.name}, ${Math.round(m)} m from the bank`); }
     }
     ok('data/brands.json: every office has the street-scale map round it (if not, run node tools/world-shores.mjs)', !bare.length, bare.join(', '));
     ok('and none of them stands in water there', !wet.length, wet.join(', '));
