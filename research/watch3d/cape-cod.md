@@ -53,8 +53,44 @@ Every figure is in `site/watch3d/watches/cape-cod-31/dims.js` with its mark.
   top beside the case on the 9 o'clock side, goes down the 6 o'clock side and into the buckle, which is on the short piece from 12.
 - **Buckle.** The front rail is engraved HERMÈS; older pictures show it without the accent.
 
+## The versions built
+
+36 references: 9 of the Mini, 12 of the Small, 4 of the Large, 11 of the 41 mm. They stand in `models.js` in each size's folder. A version counts as
+current when a copy of the maker's own list or product page from 2025 or 2026 has it, or, for the titanium colors, when the 2026 press pages do.
+Prices are the maker's US list prices where a copy shows one; a price in euros is from its French list, and four versions have no readable price.
+
+Left out because stones are set in them [M]: W403691WW00, W044221WW00, W403521WW00, W403522WW00, W408361WW00, W408354WW00, W408311WW00, W408305WW00,
+W054726WW00, W059549WW00.
+
+Named somewhere, but with no picture or description that could be read, so not built: W059352WW00, W056578WW00, W043642WW00, W403850WW00,
+W408331WW00, W408373WW00, W408375WW00, W408376WW00.
+
+## Measured on the other sizes [R]
+
+- **Large.** Front: W043640WW00, 20.03 px a mm. Heights: a camera solve on the side view of W044299WW00, good to 0.5 px. Eleven numerals 2.93 mm
+  high, the date at 3 in a frame, a round minute track with raised dots at 12, 6 and 9, a thin seconds hand.
+- **41 mm quartz.** Front: W044344WW00, 8.53 px a mm, so good to about 0.1 mm. The minute track is a square. Heights are the Large's, scaled [E].
+- **41 mm automatic, steel.** Front: W055453WW00, 8.46 px a mm. Raised polished numerals without an outline, a sunk middle with small raised squares, the
+  minute track on its white border, AUTOMATIC under the hands, the date at 6.
+- **41 mm automatic, titanium.** Press photographs. The top is flat and brushed in one plane, the flanks are blasted. The dial is dark, brushed outside
+  and grained in the middle. Back engraved TITANIUM and CC5.841 with a serial number round a sapphire window. 10.36 mm thick [P].
+- **Mini.** Front: W408339WW00, 15.05 px a mm. Sunburst dial with four raised numerals, or none on the taupe, slate and burgundy dials. Heights
+  are scaled from the Small [E]; a dealer gives 6 mm [P].
+- **Bracelet of the Small.** Fronts of W060115WW00 (18.17 px a mm) and W403520WW00. Five rows, 13.9 mm wide, one link every 6.0 mm, the rows
+  between half a link further on. On the watch in steel and gold only those two rows are gold.
+
+## Movements
+
+- Quartz: the maker says "Quartz movement, Swiss Made" and does not name it.
+- Automatic: Hermès H1912, made by Vaucher, 23.8 mm across and 3.9 mm thick, 28 jewels, 28,800 vibrations an hour, 45 hours [P]. Its rim is
+  marked "TWENTY-EIGHT (28) JEWELS ADJUSTED FIVE POSITIONS SWISS MADE" on a press photograph.
+
 ## Not found
 
 - The quartz movement's name and the battery's size.
 - The thickness of any size from the maker.
 - What is under the crystal's edge: no picture shows the height of the crystal over the case, or of the dial below it.
+- The clasp of the bracelet, open or closed. Dealers call it a hidden double folding clasp signed Hermès [P]. No picture shows the signature.
+- The back of the automatic in steel. The maker's text gives it a sapphire case back.
+- What closes the rubber strap. Two magazines write "titanium folding clasp & steel pin buckle", the press page of a third "pin buckle". One thing fits
+  both: a titanium folding clasp with a steel tongue [E].
