@@ -13,7 +13,7 @@
 //                          the pages, their styles, fonts and icons, and every script they start with or load.
 //                          Made from what is in site/, so a new script is listed without anyone having to remember it.
 //
-// The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json and watch-prices.json;
+// The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json, movements.json and watch-prices.json;
 // photos.json is made by tools/photos.mjs.
 // Run this after changing any of them:
 //
@@ -23,7 +23,7 @@
 // It fails, naming each problem, when the data doesn't hang together: a pick whose brand isn't in the brand list, a photo
 // that doesn't exist, a how-to that isn't described, a brand without ratings, a benchmark run of a watch that isn't there or
 // a score out of range, a benchmark's brief changed without a new version, sizes of a family whose options don't fit
-// together, a 3D watch or a version of one without a price entry, and so on.
+// together, a 3D watch or a version of one without a price entry, a cool movement that isn't built, and so on.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -35,7 +35,7 @@ import { checkSuperlatives } from './superlatives-check.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(repo, 'site', 'data');
-const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases', 'benchmarks'];
+const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases', 'benchmarks', 'movements'];
 const SEP = ' · ';
 
 const read = (name) => readFileSync(path.join(dir, name + '.json'), 'utf8');
@@ -256,6 +256,42 @@ async function checkPicks3d(picks, bad) {
   }
 }
 
+// ---- The cool movements (site/data/movements.json; site/js/cool.js; docs/watch3d-playbook.md, section 2.4): { why, view?, only?, with? }
+// by the watch's id. Whether a movement is worth it is a person's call. What can be checked here: that a movement shown through the
+// case back is really built (its watch loads a movement*.js or works.js), and that versions and views are ones the watch has.
+const COOL_VIEWS = ['back', 'front', 'hero', 'side'], COOL_KEYS = new Set(['why', 'view', 'only', 'with']);
+/** Every file a watch's index.js brings in, itself included. */
+function filesOf(id) {
+  const seen = new Set(), todo = [path.join(repo, 'site', 'watch3d', 'watches', id, 'index.js')];
+  while (todo.length) {
+    const f = todo.pop();
+    if (seen.has(f) || !existsSync(f)) continue;
+    seen.add(f);
+    for (const [, from] of readFileSync(f, 'utf8').matchAll(/(?:from|import)\s*\(?\s*'(\.[^']+)'/g)) todo.push(path.resolve(path.dirname(f), from));
+  }
+  return [...seen];
+}
+async function checkMovements(M, bad) {
+  const w = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const ids = new Set(w.window.WBMWatches.map((x) => x.id)), order = Object.keys(M);
+  if (order.join() !== [...order].sort().join()) bad('movements.json: keep the ids in alphabetical order');
+  for (const [id, m] of Object.entries(M)) {
+    const at = `movements.json: ${id}`;
+    if (!ids.has(id)) { bad(`${at} isn't a watch in site/watches.js`); continue; }
+    for (const k of Object.keys(m)) if (!COOL_KEYS.has(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+    if (typeof m.why !== 'string' || m.why.length < 20 || m.why.length > 90 || /[.\s]$/.test(m.why)) bad(`${at}: why is one line of 20 to 90 letters saying what there is to see, with no full stop`);
+    if (m.view !== undefined && (m.view === 'back' || !COOL_VIEWS.includes(m.view))) bad(`${at}: view is ${COOL_VIEWS.slice(1).join(', ')}, or left out for the case back`);
+    if (!m.view && !filesOf(id).some((f) => /^(movement[^/]*|works)\.js$/.test(path.basename(f)))) bad(`${at} shows its movement through the case back, and its files have no movement.js: only a movement built in 3D can have the mark`);
+    if ((m.only === undefined) !== (m.with === undefined)) bad(`${at}: only (the references) and with (what they have, in words: "the display back") go together`);
+    if (m.only === undefined) continue;
+    const { about } = await import(pathToFileURL(path.join(repo, 'site', 'watch3d', 'watches', id, 'index.js')).href), refs = about.options ? about.options.models.map((x) => x.ref) : [];
+    if (!Array.isArray(m.only) || !m.only.length) { bad(`${at}: only is a list of references`); continue; }
+    for (const r of m.only) if (!refs.includes(r)) bad(`${at}: only has "${r}", which isn't one of its versions${refs.length ? ` (${refs.slice(0, 6).join(', ')})` : ': it has none'}`);
+    if (refs.length && refs.every((r) => m.only.includes(r))) bad(`${at}: only names every version, so leave it out`);
+  }
+}
+
 // ---- The 3D watches' prices (site/data/watch-prices.json; docs/watch3d-playbook.md, section 2.4, has the form). Every version
 // of every watch in site/watches.js has an entry, even if it says that no price was found.
 const STATES = ['request', 'discontinued', 'unknown'], READ = ['maker', 'archive', 'dealer', 'press'];
@@ -416,6 +452,7 @@ export async function build({ check = false } = {}) {
   checkBenchmarks(D.benchmarks, bad);
   await checkFamilies(bad);
   await checkPicks3d(P.picks, bad);
+  await checkMovements(D.movements, bad);
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(PAGES, MOVED, bad);
