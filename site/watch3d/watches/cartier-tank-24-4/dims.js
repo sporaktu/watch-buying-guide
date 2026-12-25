@@ -1,6 +1,7 @@
 // Measures of the Cartier Tank 24.4 mm wide, the Tank Américaine, in mm. Sources: research/watch3d/cartier-tank.md.
 // [M] the maker's page; [R] read off one of the maker's own 2048 px pictures; [E] estimate, chosen so that the parts fit.
 //   WSTA0083: front 24.96 px a mm; WGTA0300-4: side 21.3; WGTA0296-3: side 22.56
+//   WHTA0040: front 24.37, close-up 60.6, side 20.72; -6 (tilted): its camera solved from 18 points of the close-up, 3 px over all
 // Axes: families/tank/size.js. Case, crystal and dial are curved from 12 to 6, so z = 0 is the rear edge of the brancards at the middle of the case, and heights
 // are tables [y, z] of one half, both halves of the side picture averaged and scaled to the thickness the maker states.
 import { sizeOf, checkAmericaine } from '../../families/tank/size.js';
@@ -25,6 +26,23 @@ const AMERICAINE = {
   hourL: 5.0, minuteL: 7.4, hourW: 0.95, minuteW: 0.8, hubR: 1.0, pinR: 0.28, hourZ: 6.0, minuteZ: 6.33, handT: 0.2, pinTop: 6.75,
 };
 
+/** The skeleton, hand-wound: a slimmer case, open from front to back, and a grained frame round the crystal that stands proud of the brancards. The movement
+ *  (families/tank/skeleton.js) is flat, its front level with the frame's two ends. */
+const SKELETON = {
+  ...AMERICAINE, window: true,
+  innerX: 8.78, bezelX: 8.75, bezelY: 16.7, openX: 8.2, openY: 16.0,      // [R] close-up: the frame is 0.6 wide all round
+  front: [[0, 7.39], [4, 7.2], [8, 6.66], [12, 5.76], [16, 4.49], [20, 2.58], [22.2, 1.66]],       // [R] side WHTA0040-4, both halves averaged, scaled to 8.24 over all
+  ridge: [[0, 6.31], [4, 6.11], [8, 5.58], [12, 4.68], [16, 3.27], [20, 1.6], [22.2, 0.7]],
+  rearTop: [[0, 1.15], [4, 1.08], [8, 0.8], [12, 0.33], [16, -0.33], [20, -1.17], [22.2, -1.56]],
+  rear: [[0, 0], [4, -0.14], [8, -0.38], [12, -0.61], [16, -1.22], [20, -1.95], [22.2, -2.24]],
+  frame: [[0, 7.67], [4, 7.51], [8, 6.96], [12, 6.04], [16, 4.78], [16.7, 4.55]],                 // the frame's front edge
+  glass: [[0, 7.67], [4, 7.51], [8, 6.96], [12, 6.04], [16, 4.78]], glassTop: 7.67, dialUnder: 3.07,
+  backZ: -0.57, plate: [[0, -0.57], [4, -0.61], [8, -0.8], [12, -1.08], [16, -1.46], [17.6, -1.65]], windowX: 8.0, windowY: 15.6, windowR: 0.4,      // [M] 8.24 over all, the back's crystal included
+  crownZ: 3.35,
+  // --- the movement's own places are in skeleton.js; pivotY: the hands stand above the middle of the case
+  pivotY: 0.54, dialTop: 4.6, hourL: 5.52, minuteL: 7.7, hourW: 0.7, minuteW: 0.68, hubR: 1.04, pinR: 0.35, hourZ: 4.86, minuteZ: 5.17, pinTop: 5.55,
+};
+
 /** The strap [R] WGTA0300-4, -5, -6, on a folding buckle; the rest of its path is in families/tank/band-fold.js. */
 const STRAP = {
   width: 16.6, end: 14.8, taper0: 8, taper: 72,
@@ -36,4 +54,5 @@ const STRAP = {
 
 export const size = sizeOf({
   americaine: { D: AMERICAINE, over: { across: 24.4, long: 44.4, thick: 8.54 }, strap: STRAP, buckle: 'folding', check: checkAmericaine },
+  skeleton: { D: SKELETON, over: { across: 24.4, long: 44.4, thick: 8.24 }, strap: STRAP, buckle: 'folding', check: checkAmericaine },
 });

@@ -84,7 +84,7 @@ function full(D) {
   for (const q of [1, -1]) wall.strip([[-ix, 0], [ix, 0]].map(([x, z]) => wall.v([x, q * by, z], [0, q, 0])), [[-ix, TOP], [ix, TOP]].map(([x, z]) => wall.v([x, q * by, z], [0, q, 0])));
   const right = half(B).map(([x, y]) => [x, y]), line = [[ix, by], ...right, [ix, -by], [-ix, -by], ...right.map(([x, y]) => [-x, y]).reverse(), [-ix, by]], holes = at.map(([x, y]) => Array.from({ length: 40 }, (_, i) => [x + r * Math.cos(TAU * i / 40), y + r * Math.sin(TAU * i / 40)]));
   const V = (p) => new THREE.Vector2(...p), all = [...line, ...holes.flat()].map(([x, y]) => flat.v([x, y, TOP], [0, 0, 1])); for (const t of THREE.ShapeUtils.triangulateShape(line.map(V), holes.map((h) => h.map(V)))) flat.tri(...t.map((i) => all[i]));
-  return { plate: flat.geo(), edge: wall.geo(), height: () => TOP, at, TOP, W: 2 * ix, H: 2 * by - 0.4 };
+  return { plate: flat.geo(), edge: wall.geo(), height: () => TOP, at, TOP, W: 2 * (X - B) - 0.2, H: 2 * Math.min(by, Y - D.cornerR) - 0.4 };
 }
 
 // What stands on them, mm from the middle, x as you read it. sans: [words, middle x, foot, cap height, length].
