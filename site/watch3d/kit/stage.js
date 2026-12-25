@@ -503,8 +503,10 @@ export async function mount(container, options = {}) {
   const reducedMotion = !!options.reducedMotion;
   const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
   // The sharper look (?look=sharp, or options.look): fetched only when it is asked for, and not for a picture in a page's frame.
-  const look = options.embedded ? null : pickLook(quality, options.look);
-  const sharpKit = look ? await join('./sharp.js') : null;   // before any shader is made: it adds to their text
+  let look = options.embedded ? null : pickLook(quality, options.look);
+  // Before any shader is made: it adds to their text. If it cannot be had, the watch shows plain.
+  const sharpKit = look ? await join('./sharp.js').catch((err) => { console.warn('watch3d: the sharper look could not be loaded; the watch is drawn plain.', err); return null; }) : null;
+  if (!sharpKit) look = null;
   const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
 
   // The lettering is drawn on canvases in Jost, which the page's stylesheet declares.
