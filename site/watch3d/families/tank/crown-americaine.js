@@ -15,7 +15,7 @@ const RING = 0.27;             // the ring's length along the crown
 const TUBE = 0.75;             // [E] the tube behind it, as a share of its radius
 // The stone's cut, as shares of its radius: the table's corners, and the points where three facets meet
 const TABLE = 0.63, POINT = 0.9;
-const CLEAR = 0.5;             // [R] WGTA0300-4, WGTA0296-3: the light goes to and fro in a cut stone, so its colour per mm is this much weaker than the cabochon's
+const CLEAR = 0.44;            // [R] WGTA0300-4, WGTA0296-3: the light goes to and fro in a cut stone, so its colour per mm is this much weaker than the cabochon's
 const BELOW = 0.95;            // [E] the depth of its cut under the setting, seen only as the light it throws back
 
 /** The stone's facets, x from its setting: the table, eight kites from the table's corners to the setting, eight triangles on the table's
