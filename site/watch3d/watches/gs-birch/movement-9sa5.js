@@ -180,6 +180,22 @@ const T = 0.13, PLAIN = {
   I: [T, [[[0, 0], [T, 0], [T, 1], [0, 1]]]],
   K: [0.64, [[[0, 0], [T, 0], [T, 0.34], [0.23, 0.46], [0.49, 0], [0.64, 0], [0.32, 0.56], [0.63, 1], [0.47, 1], [T, 0.52], [T, 1], [0, 1]]]],
   O: [0.8, [oval(0.4, 0.5, 0.4, 0.5, 24), oval(0.4, 0.5, 0.4 - T, 0.5 - T, 24)]],
+  F: [0.54, [[[0, 0], [T, 0], [T, 0.43], [0.46, 0.43], [0.46, 0.43 + T], [T, 0.43 + T], [T, 1 - T], [0.54, 1 - T], [0.54, 1], [0, 1]]]],
+  R: [0.61, [[[0, 0], [T, 0], [T, 0.42], [0.27, 0.42], [0.46, 0], [0.61, 0], [0.405, 0.44], [0.53, 0.52], [0.585, 0.62], [0.6, 0.71], [0.585, 0.8], [0.53, 0.9], [0.44, 0.97], [0.33, 1], [0, 1]], [[T, 0.55], [0.32, 0.55], [0.41, 0.58], [0.465, 0.64], [0.475, 0.71], [0.465, 0.78], [0.41, 0.84], [0.32, 0.87], [T, 0.87]]]],
+  P: [0.6, [[[0, 0], [T, 0], [T, 0.4], [0.33, 0.4], [0.46, 0.43], [0.55, 0.51], [0.59, 0.6], [0.6, 0.7], [0.585, 0.8], [0.53, 0.9], [0.44, 0.97], [0.33, 1], [0, 1]], [[T, 0.53], [0.32, 0.53], [0.41, 0.56], [0.465, 0.62], [0.475, 0.7], [0.465, 0.78], [0.41, 0.84], [0.32, 0.87], [T, 0.87]]]],
+  T: [0.66, [[[0.265, 0], [0.395, 0], [0.395, 1 - T], [0.66, 1 - T], [0.66, 1], [0, 1], [0, 1 - T], [0.265, 1 - T]]]],
+  Y: [0.7, [[[0.285, 0], [0.415, 0], [0.415, 0.42], [0.7, 1], [0.55, 1], [0.35, 0.56], [0.15, 1], [0, 1], [0.285, 0.42]]]],
+  V: [0.7, [[[0.28, 0], [0.42, 0], [0.7, 1], [0.56, 1], [0.35, 0.2], [0.14, 1], [0, 1]]]],
+  N: [0.64, [[[0, 0], [T, 0], [T, 0.76], [0.49, 0], [0.64, 0], [0.64, 1], [0.51, 1], [0.51, 0.24], [0.15, 1], [0, 1]]]],
+  M: [0.74, [[[0, 0], [T, 0], [T, 0.7], [0.32, 0.2], [0.42, 0.2], [0.61, 0.7], [0.61, 0], [0.74, 0], [0.74, 1], [0.6, 1], [0.37, 0.4], [0.14, 1], [0, 1]]]],
+  W: [0.84, [[[0.16, 0], [0.29, 0], [0.42, 0.62], [0.55, 0], [0.68, 0], [0.84, 1], [0.71, 1], [0.61, 0.3], [0.48, 0.92], [0.36, 0.92], [0.23, 0.3], [0.13, 1], [0, 1]]]],
+  L: [0.52, [[[0, 0], [0.52, 0], [0.52, T], [T, T], [T, 1], [0, 1]]]],
+  J: [0.53, [strokeOf([[0.46, 1], [0.46, 0.28], [0.43, 0.16], [0.34, 0.085], [0.25, 0.07], [0.14, 0.12], [0.075, 0.24]], T)]],
+  C: [0.62, [strokeOf([[0.57, 0.77], [0.49, 0.885], [0.35, 0.935], [0.2, 0.88], [0.1, 0.74], [0.065, 0.5], [0.1, 0.26], [0.2, 0.12], [0.35, 0.065], [0.49, 0.115], [0.57, 0.23]], T)]],
+  '-': [0.46, [[[0, 0.42], [0.46, 0.42], [0.46, 0.42 + T], [0, 0.42 + T]]]],
+  A: [0.7, [[[0, 0], [0.135, 0], [0.205, 0.25], [0.495, 0.25], [0.565, 0], [0.7, 0], [0.455, 0.87], [0.42, 0.96], [0.35, 1], [0.28, 0.96], [0.245, 0.87]], [[0.24, 0.37], [0.46, 0.37], [0.375, 0.8], [0.35, 0.84], [0.325, 0.8]]]],   // [R] round at the top
+  5: [0.61, [[[0.53, 1], [0.07, 1], [0.03, 0.46], [0.16, 0.46], [0.2, 0.5], [0.3, 0.53], [0.41, 0.49], [0.47, 0.4], [0.475, 0.3], [0.43, 0.19], [0.34, 0.13], [0.23, 0.13], [0.14, 0.18], [0.12, 0.24], [0, 0.2], [0.05, 0.1], [0.15, 0.02], [0.29, 0], [0.43, 0.03], [0.54, 0.12], [0.6, 0.26], [0.605, 0.38], [0.56, 0.52], [0.46, 0.62], [0.33, 0.655], [0.22, 0.635], [0.175, 0.61], [0.19, 0.87], [0.53, 0.87]]]],
+  9: [0.6, [[[0.08, 0.07], [0.2, 0], [0.33, 0.01], [0.47, 0.08], [0.56, 0.22], [0.6, 0.42], [0.6, 0.68], [0.57, 0.83], [0.47, 0.95], [0.31, 1], [0.15, 0.96], [0.04, 0.85], [0, 0.69], [0.04, 0.53], [0.14, 0.41], [0.28, 0.365], [0.4, 0.39], [0.465, 0.44], [0.44, 0.27], [0.38, 0.17], [0.29, 0.125], [0.2, 0.135], [0.14, 0.18]], oval(0.3, 0.685, 0.17, 0.19, 16)]],
 };
 /** A line round the axis at radius r, tops towards the axis, from angle a0 (degrees, anticlockwise from 3 o'clock) onwards. */
 function plainArc(str, r, a0, cap, gap) {
@@ -187,6 +203,15 @@ function plainArc(str, r, a0, cap, gap) {
   return [...str].map((ch) => {
     const [w, loops] = PLAIN[ch], a = a0 * DEG + (s + w / 2) * cap / r; s += w + gap;
     return loops.map(l => turned(l.map(([x, y]) => [(x - w / 2) * cap, (y - 0.5) * cap]), a + Math.PI / 2, [r * Math.cos(a), r * Math.sin(a)]));
+  });
+}
+
+/** The same with every letter on an even step of `step` degrees, the first one's middle at a0, as a machine engraves them. */
+function evenArc(str, r, a0, step, cap) {
+  return [...str].flatMap((ch, i) => {
+    if (ch === ' ') return [];
+    const [w, loops] = PLAIN[ch], a = (a0 + i * step) * DEG;
+    return [loops.map(l => turned(l.map(([x, y]) => [(x - w / 2) * cap, (y - 0.5) * cap]), a + Math.PI / 2, [r * Math.cos(a), r * Math.sin(a)]))];
   });
 }
 
@@ -260,13 +285,47 @@ uniform float leastLight;
 float paleRoom( vec3 d ) { return 0.55 + 0.25 * sin( 2.0 * atan( d.y, d.z ) + 1.5 * d.x + 0.6 ); }`;
 // the same for the narrow polished edges, which show bright and dark folds along their length
 const FOLDS = PALE.replace('0.55 + 0.25 * sin( 2.0 * atan( d.y, d.z ) + 1.5 * d.x + 0.6 )', '0.22 + 0.95 * pow( 0.5 + 0.5 * sin( 2.0 * atan( d.y, d.z ) + 2.4 * d.x + 0.6 ), 2.0 )');
-/** Give a material that least light, `k` strong; `face` rewrites the lines of its shader that lay out the finish. */
-function pale(m, k, key, face = (t) => t, room = PALE) {
-  const kit = m.onBeforeCompile, was = m.customProgramCacheKey, least = { value: 0 };
+/** A light of strength k that follows the room's, for a material's shader. */
+function follow(m, k) {
+  const least = { value: 0 };
   m.onBeforeRender = (_, scene) => {
     const day = m.envMap ? m.envMapIntensity * 8 : scene.environmentIntensity;
     least.value = scene.children.some(o => o.name === 'wrist') ? 0 : k * Math.min(1, day);
   };
+  return least;
+}
+/** [R] The stones show one soft light on the shoulder of the dome, at the upper left, not each small lamp of the room. */
+function oneLight(m) {
+  const least = follow(m, 1.25);
+  m.onBeforeCompile = (s) => {
+    s.uniforms.leastLight = least;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 finCentre;\nvarying vec3 vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOut = normalMatrix * vec3( position.xy - finCentre, 0.0 );');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float leastLight;\nvarying vec3 vOut;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        float shoulder = smoothstep( 0.0, 0.12, dot( geometryNormal, normalize( vOut + vec3( 1e-5 ) ) ) );
+        reflectedLight.directSpecular += vec3( 1.0, 0.84, 0.93 ) * leastLight * shoulder * pow( max( 0.0, dot( geometryNormal, normalize( vec3( -0.27, 0.33, 0.905 ) ) ) ), 70.0 );`);
+  };
+  m.customProgramCacheKey = () => 'movement jewels';
+  return m;
+}
+/** [R] Metal turned round its own middle shines where the turning lies across the light and is dark a quarter turn on. The light
+ *  stands still while the wheel swings. */
+function turnedLight(m) {
+  const kit = m.onBeforeCompile, was = m.customProgramCacheKey;
+  m.onBeforeCompile = (s, r) => {
+    kit.call(m, s, r);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOut = normalMatrix * vec3( position.xy, 0.0 );');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOut;').replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        float across = dot( normalize( cross( geometryNormal, normalize( vOut ) ) ), normalize( vec3( -0.62, 0.78, 0.0 ) ) );
+        float sweep = mix( 0.34, 1.45, pow( 1.0 - across * across, 2.0 ) );
+        reflectedLight.indirectSpecular *= sweep; reflectedLight.directSpecular *= sweep;`);
+  };
+  m.customProgramCacheKey = () => `${was.call(m)} turned`;
+  return m;
+}
+/** Give a material that least light, `k` strong; `face` rewrites the lines of its shader that lay out the finish. */
+function pale(m, k, key, face = (t) => t, room = PALE) {
+  const kit = m.onBeforeCompile, was = m.customProgramCacheKey, least = follow(m, k);
   m.onBeforeCompile = (s, r) => {
     kit.call(m, s, r);
     s.uniforms.leastLight = least;
@@ -307,7 +366,7 @@ export async function build9SA5({ M, F, S, frozen, report }) {
     edge: pale(M.polished.clone(), 1, 'bevels', undefined, FOLDS), dark: K.shadow,   // [R] the cut edges are the brightest lines in every picture
     gilt: pale(tinted(F.gilt, 'gilt parts', 0xe4b04a), 0.45, 'gilt'),
     shade: new THREE.MeshPhysicalMaterial({ name: 'wheels in the shade', color: 0x40331f, metalness: 1, roughness: 0.42 }),
-    ruby: Object.assign(tinted(F.ruby, 'movement jewels', 0xffffff), { vertexColors: true, roughness: 0.12, clearcoatRoughness: 0.08 }),   // the stones carry their own shades
+    ruby: oneLight(Object.assign(tinted(F.ruby, 'movement jewels', 0xffffff), { vertexColors: true, roughness: 0.55, clearcoat: 0.5, clearcoatRoughness: 0.5 })),   // the stones carry their own shades
     slot: new THREE.MeshPhysicalMaterial({ name: 'screw slots', color: 0x5d5a56, metalness: 0.8, roughness: 0.5 }),
     wheel: pale(K.brushed({ angle: 88 * DEG, fine: 0.014, color: 0xd6d7da, roughness: 0.3, tone: 0.34 }), 0.7, 'wheel'),
     head: pale(K.brushed({ angle: 20 * DEG, fine: 0.03, color: 0xc4c5c8, roughness: 0.2, anisotropy: 0.4, tone: 0.05, relief: 0.02 }), 0.35, 'heads'),
@@ -328,9 +387,9 @@ export async function build9SA5({ M, F, S, frozen, report }) {
     still[mat].push(mat === 'grain' ? about(p.top, c) : p.top); still[mat === 'gilt' || mat === 'shade' || mat === 'slot' ? mat : 'edge'].push(p.edge);
   };
   /** [R] a stone in section: a dome, dark towards its edge, with a fine dark ring round a brighter middle and a small oil cup at the pivot. */
-  const cup = (r, z) => {
+  const cup = (r, z, segs) => {
     const dome = [[1, -0.7], [1, -0.24], [0.97, -0.15], [0.9, -0.06], [0.8, 0.01], [0.68, 0.055], [0.56, 0.07], [0.46, 0.05], [0.38, 0], [0.3, -0.1], [0.22, -0.2], [0, -0.24]].map(([q, d]) => [q * r, z + d * r]);
-    const g = loose(lathe([dome.slice(0, 2), dome.slice(1)], { segs: 56 })), p = g.attributes.position, tone = new Float32Array(p.count * 3), col = new THREE.Color();
+    const g = loose(lathe([dome.slice(0, 2), dome.slice(1)], { segs })), p = g.attributes.position, tone = new Float32Array(p.count * 3), col = new THREE.Color();
     const shades = [[0, 0x140109], [0.24, 0x3a0422], [0.34, 0xa81a6c], [0.5, 0xcc3a8c], [0.6, 0xa81a6c], [0.65, 0x4a062c], [0.71, 0xa01463], [0.84, 0x9a1260], [0.94, 0x3a0422], [1.01, 0x18010d]].map(([q, c]) => [q, new THREE.Color(c)]);
     for (let i = 0; i < p.count; i++) {
       const q = Math.hypot(p.getX(i), p.getY(i)) / r; let k = 0; while (k < shades.length - 2 && q > shades[k + 1][0]) k++;
@@ -341,8 +400,8 @@ export async function build9SA5({ M, F, S, frozen, report }) {
   };
   /** A jewel with its top at depth h: the stone's flat ring and cup, and the rounded steel pivot in the middle. */
   const stone = (c, r, h) => {
-    still.ruby.push(move(cup(r, at(h)), c)); still.dark.push(sheet(disc(c, r * 1.12, 32), at(h + 0.3)));
-    const g = new THREE.SphereGeometry(r * 0.21, 24, 12, 0, TAU, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.translate(c[0], c[1], at(h) - r * 0.2); still.grain.push(about(g, c));
+    still.ruby.push(about(move(cup(r, at(h), r > 0.6 ? 56 : 36), c), c)); still.dark.push(sheet(disc(c, r * 1.12, 32), at(h + 0.3)));
+    const g = new THREE.SphereGeometry(r * 0.21, 16, 5, 0, TAU, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.translate(c[0], c[1], at(h) - r * 0.2); still.grain.push(about(g, c));
   };
   const bolt = ([x, y, deg], r, h, mat = 'head', slot = 0.11) => {
     const s = screw([x, y], r, at(h + 0.4), at(h), deg, { slot, bevel: 0.05 });
@@ -355,7 +414,7 @@ export async function build9SA5({ M, F, S, frozen, report }) {
   ];
   const KEY = [10.85, 9.32];   // [R] the opening by 1 o'clock
   for (const [line, big, small] of inRim) put(solid(drawn(line), [...big.map(c => [disc(c, 0.84, 56), 0.07]), ...small.map(c => [disc(c, 0.5, 40), 0.05])], { z0: at(UNDER), z1: at(SHELF), bevel: line === RIMS[3] ? 0.08 : 0.2 }), 'rim');
-  const seiko = plainArc('SEIKO', 14.42, 172.2, 0.52, 0.2), seikoCut = engraved(seiko, at(SHELF), { deep: 0.05 });
+  const seiko = evenArc('SEIKO TIME CORP', 14.45, 173.2, 1.87, 0.5), seikoCut = engraved(seiko, at(SHELF), { deep: 0.05 });   // [R] stamped, no colour
   put(solid(drawn(RIM_ROUND), [...[RIM_SCREWS[2], RIM_SCREWS[5], RIM_SCREWS[6], RIM_SCREWS[7]].map(c => [disc(c, 0.84, 56), 0.07]), [disc(PIVOT, 0.62, 48), 0.07], [disc(RIM_JEWEL, 0.52, 44), 0.06], [disc(PIN, 0.5, 40), 0.03]],
     { z0: at(UNDER), z1: at(SHELF), bevel: 0.12, inks: seiko.map(g => g[0]) }), 'rim');
   still.slot.push(seikoCut.ink); still.rim.push(...seikoCut.tops);
@@ -371,27 +430,28 @@ export async function build9SA5({ M, F, S, frozen, report }) {
   const top = (line) => insetPoly(ccw(drawn(line)), -BEV);
   const decks = { cock: top(COCK), train: top(TRAIN), upper: top(UPPER), right: top(RIGHT), barrel: top(BARREL) };
   const small = (c) => [disc(c, 0.53, 44), 0.08], large = (c) => [disc(c, 1.05, 64), 0.14];
-  const gold = marks(), goldCut = engraved(gold, at(DECK)), serial = plainArc('10000001', 11.42, 4.6, 0.62, 0.42), serialCut = engraved(serial, at(DECK), { deep: 0.05 });
+  // [R] two lines round the axis at the crown's end of the barrel bridge; the rotor hides the end of the longer one in every picture
+  const gold = [...marks(), ...evenArc('FORTY-SEVEN JEWELS', 10.47, 181.8, 3.256, 0.6), ...evenArc('9SA5A', 11.46, 178.75, 3.03, 0.6)], goldCut = engraved(gold, at(DECK)), serial = plainArc('10000001', 11.42, 4.6, 0.62, 0.42), serialCut = engraved(serial, at(DECK), { deep: 0.05 });
   const deck = (line, holes, h, inks = []) => put(solid(line, holes, { z0: at(h), z1: at(DECK), bevel: BEV, inks: inks.map(g => g[0]) }), 'deck');
   deck(decks.cock, [[disc(AXIS, 1.02, 64), 0.08]], COCK_UNDER);
   deck(decks.train, [...['j1', 'j2', 'j3', 'j4', 'j6', 'k2'].map(k => small(J[k])), [disc(DECK_SCREW, 0.75, 52), 0.06]], UNDER);
   deck(decks.upper, [], UNDER);
   deck(decks.right, [small(J.jr), large(BIG.JR)], UNDER, serial);
   // [R] the slot at the edge of the barrel bridge by the crown, with the post in it
-  const slot = clean([...arc(0.42, -30, 150, 14, [-11.1, -3.3]), ...arc(0.42, 150, 330, 14, [-11.35, -3.75])]);
+  const slot = clean([...arc(0.42, -21, 159, 14, [-11.08, -3.55]), ...arc(0.42, 159, 339, 14, [-11.22, -3.95])]);
   deck(decks.barrel, [small(J.k1), large(BIG.K1), large(BIG.K2), [insetPoly(ccw(slot), 0.05), 0.05]], UNDER, gold);
   still.ink.push(goldCut.ink); still.cut.push(serialCut.ink); still.deck.push(...goldCut.tops, ...serialCut.tops);
   for (const k of Object.keys(J)) stone(J[k], 0.46, DECK + 0.07);
   for (const k of Object.keys(BIG)) stone(BIG[k], 0.93, DECK + 0.05);
   bolt(DECK_SCREW, 0.69, DECK + 0.06);
-  { const p = plate(disc([-11.35, -3.75], 0.3, 28), { z0: at(UNDER), z1: at(DECK + 0.25), bevel: 0.08 }); still.edge.push(p.top, p.edge); }
+  { const p = plate(disc([-11.22, -3.95], 0.3, 28), { z0: at(UNDER), z1: at(DECK + 0.25), bevel: 0.08 }); still.edge.push(p.top, p.edge); }
 
   // the balance's upper setting: gilt seat, the stone, and the gilt spring that holds it
   {
     const z = at(DECK + 0.04);
     still.gilt.push(move(lathe([[[0.96, z - 0.5], [0.96, z - 0.03], [0.93, z]], [[0.93, z], [0.75, z]], [[0.75, z], [0.69, z - 0.14]]], { segs: 64 }), AXIS)); still.shade.push(sheet(disc(AXIS, 0.72, 40), z - 0.15));
     const s = new THREE.SphereGeometry(0.5, 28, 8, 0, TAU, 0, Math.PI / 2); s.scale(1, 0.3, 1); s.rotateX(Math.PI / 2); s.translate(...AXIS, z - 0.2);
-    s.setAttribute('color', new THREE.BufferAttribute(new Float32Array(s.attributes.position.count * 3).map((_, i) => [0.52, 0.03, 0.24][i % 3]), 3)); still.ruby.push(s);
+    s.setAttribute('color', new THREE.BufferAttribute(new Float32Array(s.attributes.position.count * 3).map((_, i) => [0.52, 0.03, 0.24][i % 3]), 3)); still.ruby.push(about(s, AXIS));
     // [R] three round bays between three broad feet
     const line = Array.from({ length: 73 }, (_, i) => { const t = TAU * i / 72; return [0.52 - 0.17 * Math.max(0, Math.cos(3 * t)) ** 1.5 + 0.09 * Math.max(0, -Math.cos(3 * t)), t]; });
     const ring = (d) => line.slice(0, -1).map(([q, t]) => [(q + d) * Math.cos(t + 0.5), (q + d) * Math.sin(t + 0.5)]);
@@ -456,7 +516,9 @@ export async function build9SA5({ M, F, S, frozen, report }) {
 
   // ---- soft shadow at the foot of the bridges and down in the balance's well
   const lay = (parent, g, m, name, order) => { const o = mesh(g, m, name); o.renderOrder = order; parent.add(o); };
+  const overhang = (x, blur) => { x.fillStyle = 'rgba(5,6,8,0.5)'; blur(0.7); trace(x, ringPts(17, 120), ringPts(14.35, 120, 0.75, -1.0).reverse()); x.fill('evenodd'); };
   const foot = dusk((x, blur) => {
+    x.save(); trace(x, ringPts(4.6, 72, ...AXIS)); x.clip(); overhang(x, blur); x.restore();   // under the balance that shade falls on the plate
     x.fillStyle = 'rgba(8,9,12,0.8)'; blur(0.22); for (const l of Object.values(decks)) { trace(x, l); x.fill(); }
     x.fillStyle = 'rgba(6,6,8,0.7)'; blur(0.8); trace(x, [[1.5, 7], [5, 9], [9, 12], [13, 9], [13, 5], [5, 1], [-3, 3], [-6, 4.6], [-3, 6.2]]); x.fill();   // the train's side of the plate lies in the dark
     x.fillStyle = 'rgba(6,6,8,0.3)'; blur(0.5); trace(x, ringPts(4.6, 64, ...AXIS)); x.fill(); x.fillStyle = 'rgba(6,6,8,0.8)'; trace(x, ringPts(2.7, 48, ...AXIS)); x.fill();
@@ -468,7 +530,7 @@ export async function build9SA5({ M, F, S, frozen, report }) {
   lay(body, sheet(ringPts(15, 96), at(SHELF - 0.02)), close, 'shadow at the bridges', 1);
 
   // [R] the back's ring stands well above the movement and shades its outer part, most at the upper left and along the top
-  const shade = dusk((x, blur) => { x.fillStyle = 'rgba(5,6,8,0.5)'; blur(0.7); trace(x, ringPts(17, 120), ringPts(14.35, 120, 0.75, -1.0).reverse()); x.fill('evenodd'); });
+  const shade = dusk((x, blur) => { overhang(x, blur); x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; blur(0.3); trace(x, ringPts(4.8, 72, ...AXIS)); x.fill(); });   // the balance stays in the light
   lay(body, sheet(ringPts(15.36, 120), at(DECK - 0.015)), shade, 'shadow of the case back', 2);
 
   // ---- the balance: a gilt rim with four arms, its weights set into cuts, and the spring above it
@@ -485,16 +547,19 @@ export async function build9SA5({ M, F, S, frozen, report }) {
       pin(4.1, 4.62, 0.07, BALANCE + 0.08, BALANCE + 0.22); pin(4.6, 4.82, 0.18, BALANCE + 0.02, BALANCE + 0.28);   // [R] their screws, head outwards
     }
     // [R] turned all round, so the light runs along the rim in bright and dark stretches; the weights are plain polished blocks
-    balance.add(mesh(join(g), pale(K.grain({ centre: [0, 0], fine: 0.03, color: 0xeac06a, roughness: 0.26, anisotropy: 0.85, tone: 0.2 }), 0.5, 'balance'), 'balance-rim'), mesh(join(blocks), pale(tinted(F.gilt, 'balance weights', 0xf0d28c), 0.75, 'gilt'), 'balance-weights'));
+    balance.add(mesh(join(g), turnedLight(pale(K.grain({ centre: [0, 0], fine: 0.03, color: 0xeac06a, roughness: 0.26, anisotropy: 0.85, tone: 0.2 }), 0.75, 'balance')), 'balance-rim'), mesh(join(blocks), pale(tinted(F.gilt, 'balance weights', 0xf0d28c), 0.75, 'gilt'), 'balance-weights'));
     balance.add(mesh(join([lathe([[[0.5, at(BALANCE + 0.6)], [0.5, at(BALANCE - 0.06)], [0.44, at(BALANCE - 0.1)]], [[0.44, at(BALANCE - 0.1)], [0.16, at(BALANCE - 0.1)]], [[0.16, at(BALANCE - 0.1)], [0.1, at(DECK + 0.35)], [0, at(DECK + 0.33)]]], { segs: 36 })]), F.edge, 'balance-staff'));
   }
   body.add(balance);
-  const spring = hairspring({ r0: 0.5, r1: 2.15, turns: 7.5, width: 0.09, height: 0.12, z: at(2.2), color: 0xe4e5e8, segs: 48 });
+  // [R] thirteen turns, pushed over to the lower right, where about seven of them show beside the stud
+  const TURNS = 12.95, R1 = 2.5, OFF = [0.45, -0.35], spring = hairspring({ r0: 0.5, r1: R1, turns: TURNS, width: 0.075, height: 0.12, z: at(2.2), color: 0xe4e5e8, segs: 40 });
+  { const p = spring.geometry.attributes.position, t = spring.geometry.attributes.finTurn; for (let i = 0; i < p.count; i++) { const k = t.getX(i) ** 1.5; p.setXY(i, p.getX(i) + OFF[0] * k, p.getY(i) + OFF[1] * k); } }
   pale(spring.material, 1.2, 'spring');
   spring.position.set(AXIS[0], AXIS[1], 0); body.add(spring);
   // its raised outer coil, which leaves the flat spiral and climbs to the stud
   {
-    const a1 = Math.atan2(STUD[1] - AXIS[1], STUD[0] - AXIS[0]), pts = Array.from({ length: 41 }, (_, i) => { const t = i / 40, a = a1 - (1 - t) * 1.6 * Math.PI, r = 2.15 - 0.75 * Math.sin(Math.PI * t) + (Math.hypot(STUD[0] - AXIS[0], STUD[1] - AXIS[1]) - 2.15) * t * t; return new THREE.Vector3(AXIS[0] + r * Math.cos(a), AXIS[1] + r * Math.sin(a), at(2.12 - 0.3 * Math.min(1, t * 3))); });
+    const a1 = Math.atan2(STUD[1] - AXIS[1], STUD[0] - AXIS[0]), far = Math.hypot(STUD[0] - AXIS[0], STUD[1] - AXIS[1]);
+    const pts = Array.from({ length: 41 }, (_, i) => { const t = i / 40, a = a1 - (1 - t) * 1.6 * Math.PI, r = R1 - 0.75 * Math.sin(Math.PI * t) + (far - R1) * t * t, k = (1 - t) ** 2; return new THREE.Vector3(AXIS[0] + r * Math.cos(a) + OFF[0] * k, AXIS[1] + r * Math.sin(a) + OFF[1] * k, at(2.12 - 0.3 * Math.min(1, t * 3))); });
     body.add(mesh(loose(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, 0.035, 6)), F.edge, 'spring-overcoil'));
   }
   // the escape wheel, one tooth for every two beats

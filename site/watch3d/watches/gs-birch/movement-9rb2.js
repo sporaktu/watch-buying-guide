@@ -8,7 +8,7 @@
 // watch's own millimetres, low() one off the maker's drawing of the bare calibre, for a thing `d` under the bridge's face.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, polyArea, insetPoly, roundPoly, merge, rng, lathe } from '../../kit/geo.js';
-import { makeFinishes, plate, jewel, screw, ringPts, gearOutline, crossings, centred } from '../../kit/finishes.js';
+import { makeFinishes, plate, jewel, screw, ringPts, gearOutline, crossings, centred, rotorSwing } from '../../kit/finishes.js';
 import { mmCanvas } from '../../kit/type.js';
 import { D, MOVE, moveZ1, BACKS } from './dims.js';
 import { GS, WORD, GS_SIZE, WORD_SIZE } from '../gs-lake-suwa/emblem.js';
@@ -29,7 +29,7 @@ const REAR = -moveZ1('9RB2');
 const R = MOVE['9RB2'].d / 2;
 
 // ---- the bridge and the rotor in plan. NOT IN DIMS, all [R]
-const DECK_R = 11.3, DECK_CUT = 0.26;      // foot of the bridge's round polished edge, and its width
+const DECK_R = 11.2, DECK_CUT = 0.26;      // foot of the bridge's round polished edge, and its width
 const FIELD_R = 10.12;                     // the fine step that runs round the bridge
 const RIM_R = [12.9, 12.45];               // the lower rim on the crown side and on the other
 const PLATE_R = 14.55;
@@ -153,21 +153,29 @@ function rotorWords(z0, z1) {
   }
   return { top: join(tops), edge: join(edges), lines };
 }
-// [R] the line stamped on the bridge's lower rim, under the rotor: 9RB2A 1 JAPAN, a screw, THIRTY FOUR JEWELS. Each letter with the
-// angle of its middle and how far it is stretched, read off two photographs of the watch with the rotor aside (they agree to
-// half a degree); tops towards the middle. The O is as narrow as a nought.
-const STAMP = { cap: 0.76, r: 11.76, weight: 0.12, letters: [['9', -48.7, 1.1], ['R', -44.5, 1.05], ['B', -40.5, 1.08], ['2', -36.4, 1.15], ['A', -32.1, 0.95], ['1', -26.8, 1],
-  ['J', -19.2, 1.2], ['A', -15.1, 0.95], ['P', -11, 1.08], ['A', -6.8, 0.95], ['N', -2.5, 1],
-  ['T', 15.8, 1.2], ['H', 19.7, 0.68], ['I', 23.3, 1], ['R', 26.6, 1.05], ['T', 30.8, 1.2], ['Y', 35.5, 1.05], ['F', 41.6, 0.66], ['0', 45.7, 1.2], ['U', 50, 1.02], ['R', 54.6, 1.05],
-  ['J', 60.4, 1.2], ['E', 64.9, 1.15], ['W', 69.1, 0.8], ['E', 73.6, 1.15], ['L', 77.7, 1.2], ['S', 81.6, 1.15]] };
-function stampLine(x) {
-  const { cap, r, weight: t } = STAMP;
-  for (const [ch, deg, wide] of STAMP.letters) {
+// The two stamped lines under the rotor, tops towards the middle: each letter with the angle of its middle and how far it is
+// stretched. The first is on the bridge's lower rim, a screw between its halves; the second on the plate below it. [R] Read off
+// two photographs of the watch with the rotor aside, which agree to half a degree; [E] for SEIKO, which the case hides there: its
+// letters go on at the spacing of the other two words. The O is a nought.
+const STAMPS = [
+  { cap: 0.76, r: 11.76, weight: 0.12, letters: [['9', -48.7, 1.1], ['R', -44.5, 1.05], ['B', -40.5, 1.08], ['2', -36.4, 1.15], ['A', -32.1, 0.95], ['1', -26.8, 1],
+    ['J', -19.2, 1.2], ['A', -15.1, 0.95], ['P', -11, 1.08], ['A', -6.8, 0.95], ['N', -2.5, 1],
+    ['T', 15.8, 1.2], ['H', 19.7, 0.68], ['I', 23.3, 1], ['R', 26.6, 1.05], ['T', 30.8, 1.2], ['Y', 35.5, 1.05], ['F', 41.6, 0.66], ['0', 45.7, 1.2], ['U', 50, 1.02], ['R', 54.6, 1.05],
+    ['J', 60.4, 1.2], ['E', 64.9, 1.15], ['W', 69.1, 0.8], ['E', 73.6, 1.15], ['L', 77.7, 1.2], ['S', 81.6, 1.15]] },
+  { cap: 0.6, r: 13.43, weight: 0.13, letters: [['S', 46.9, 1.25], ['E', 50.6, 1.35], ['I', 53.3, 1], ['K', 56, 1.2], ['0', 60, 1.5],
+    ['T', 65.3, 1.4], ['I', 67.6, 1], ['M', 70.2, 1.1], ['E', 73.9, 1.35], ['C', 78.8, 0.86], ['0', 82.3, 1.5], ['R', 86.1, 1.3], ['P', 89.8, 1.35]] },
+];
+function stampLines(x) {
+  for (const { cap, r, weight: t, letters } of STAMPS) for (const [ch, deg, wide] of letters) {
     x.save(); x.translate(r * Math.cos(deg * DEG), r * Math.sin(deg * DEG)); x.rotate((deg + 90) * DEG);
-    if (ch === 'H' || ch === 'F') {
+    if ('HFC'.includes(ch)) {
       const w = wide / 2, h = t / 2;
-      x.scale(cap, cap); x.lineWidth = t; x.lineCap = 'butt'; x.beginPath(); x.moveTo(-w + h, -0.5); x.lineTo(-w + h, 0.5);
-      if (ch === 'H') { x.moveTo(w - h, -0.5); x.lineTo(w - h, 0.5); x.moveTo(-w + h, 0.03); x.lineTo(w - h, 0.03); } else { x.moveTo(-w + h, 0.5 - h); x.lineTo(w, 0.5 - h); x.moveTo(-w + h, 0.03); x.lineTo(w * 0.8, 0.03); }
+      x.scale(cap, cap); x.lineWidth = t; x.lineCap = 'butt'; x.beginPath();
+      if (ch === 'C') x.ellipse(0, 0, w - h, 0.5 - h, 0, 45 * DEG, 315 * DEG);
+      else {
+        x.moveTo(-w + h, -0.5); x.lineTo(-w + h, 0.5);
+        if (ch === 'H') { x.moveTo(w - h, -0.5); x.lineTo(w - h, 0.5); x.moveTo(-w + h, 0.03); x.lineTo(w - h, 0.03); } else { x.moveTo(-w + h, 0.5 - h); x.lineTo(w, 0.5 - h); x.moveTo(-w + h, 0.03); x.lineTo(w * 0.8, 0.03); }
+      }
       x.stroke();
     } else sans(x, ch, cap, { weight: t, wide });
     x.restore();
@@ -354,7 +362,7 @@ export async function build9RB2({ M, F, S: steel, frozen, report }) {
   }
 
   // ---- the lower rim: one long piece on the crown side, one on the other, held by three screws
-  const SWITCH = low(-13.05, 3.17, 0.85), SW = 1.36, RSCREW = [[low(-7.65, -9.35, 0.85), 4], [low(-7.5, 9.65, 0.75), 2], [RIM_SCREW, 72]];
+  const SWITCH = low(-13.05, 3.17, 0.85), SW = 1.36, RSCREW = [[low(-7.65, -9.35, 0.85), 4], [low(-7.5, 9.65, 0.75), 2], [RIM_SCREW, 130]];
   const near = (t) => { const q = reach(t * DEG, SWITCH, SW, false); return q == null ? RIM_R[0] : Math.min(RIM_R[0], q); };
   const dip = (t, c, w, d) => { const k = Math.abs(t - c) / w; return k < 1 ? d * (1 + Math.cos(Math.PI * k)) / 2 : 0; };
   const crownSide = sector(117, 251, t => Math.max(10.95, reach(t * DEG, BITE, BITE_R, true) ?? 0), t => near(t) - dip(t, 226.9, 1.6, 1.05) - dip(t, 238.3, 1.6, 1.0) - dip(t, 133.3, 1.6, 0.95), 0.3);
@@ -450,12 +458,12 @@ export async function build9RB2({ M, F, S: steel, frozen, report }) {
     const g = x.createRadialGradient(0.2, -0.7, r0, 0.2, -0.7, r1); g.addColorStop(0, 'rgba(6,7,9,0)'); g.addColorStop(0.5, `rgba(6,7,9,${a * 0.55})`); g.addColorStop(1, `rgba(6,7,9,${a})`);
     x.filter = 'none'; x.fillStyle = g; x.fillRect(-18, -18, 36, 36);
   };
-  shade(join([sheet(crownSide, RIM + 0.012, []), sheet(farSide, RIM + 0.012, []), sheet(insetPoly(fan, 0.05), DECK - 0.34)]), dusk((x, blur) => {
-    // the stamped line: shade on the side of each stroke towards the light, and a little on its floor
-    blur(0.012); x.strokeStyle = 'rgba(6,7,9,0.85)'; stampLine(x);
-    x.globalCompositeOperation = 'destination-out'; x.strokeStyle = 'rgba(0,0,0,0.7)'; lean(x, 0.035, () => stampLine(x)); x.globalCompositeOperation = 'source-over';
-    x.lineJoin = 'round'; fall(x, 12, 14, 0.4);
-    blur(0.14); line(x, 0.5, 0.7, deck); blur(0.03); line(x, 0.14, 0.95, deck);
+  shade(join([sheet(crownSide, RIM + 0.012, []), sheet(farSide, RIM + 0.012, []), sheet(insetPoly(fan, 0.05), DECK - 0.34), sheet(sector(43, 94, 13.02, 13.88, 1), PLATE + 0.012)]), dusk((x, blur) => {
+    // the stamped lines: shade on the side of each stroke towards the light, and a little on its floor
+    blur(0.012); x.strokeStyle = 'rgba(6,7,9,0.74)'; stampLines(x);
+    x.globalCompositeOperation = 'destination-out'; x.strokeStyle = 'rgba(0,0,0,0.7)'; lean(x, 0.035, () => stampLines(x)); x.globalCompositeOperation = 'source-over';
+    x.lineJoin = 'round'; x.save(); x.beginPath(); x.arc(0, 0, 13, 0, TAU); x.clip(); fall(x, 12, 14, 0.4); x.restore();
+    blur(0.12); line(x, 0.42, 0.7, deck); blur(0.03); line(x, 0.14, 0.95, deck);
     blur(0.12); lean(x, 0.1, () => line(x, 0.42, 0.75, insetPoly(fan, 0.1)));
   }, 14, 2048), 'shadow on the bridge', 1);
   // [hole, how dark its middle is]: some show a wheel, some nothing
@@ -524,18 +532,15 @@ export async function build9RB2({ M, F, S: steel, frozen, report }) {
   }
   body.rotation.y = Math.PI;
 
-  // The rotor: a push sends it round, friction and its own weight bring it back to where the maker shows it.
-  let speed = 0, turn = 0, rolling = false, glideTurn = 0;
-  const PULL = 10, DRAG = 2;
-  const spin = (v = 22) => { if (!frozen) { speed += v; rolling = true; } };
-  const tick = (date, dt) => {
+  // the rotor hangs, its weight towards whatever is down; stopped, it stands as in the maker's picture
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 2.2 });
+  let glideTurn = 0;
+  const spin = (speed) => { if (!frozen) hang.kick(speed); };
+  const tick = (date, dt, camera) => {
+    rotor.rotation.z = hang.step(dt, camera, body, frozen);
     if (frozen || !(dt > 0)) return;
     glideTurn = (glideTurn + Math.min(dt, 0.1) * 8 * TAU) % TAU;
     glide.rotation.z = glideTurn;
-    if (!rolling) return;
-    for (let left = Math.min(dt, 0.1); left > 1e-5; left -= 1 / 240) { const h = Math.min(left, 1 / 240); speed += (-PULL * Math.sin(turn) - DRAG * speed) * h; turn += speed * h; }
-    if (Math.abs(speed) < 0.004 && Math.abs(Math.sin(turn / 2)) < 0.0006) { speed = turn = 0; rolling = false; }
-    rotor.rotation.z = REST + turn;
   };
   return { group, spin, tick };
 }
