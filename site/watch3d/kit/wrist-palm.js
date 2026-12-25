@@ -2,6 +2,7 @@
 // of these when a stop that shows the hand is first asked for, and lends it what it knows of a watch: corners(), taken(), faces().
 import * as THREE from '../vendor/three.module.js';
 import { SIDE, CELL, HALF, sheet, cover, read, blur, spread, stand, put, rest, layBand } from './wrist-held.js';
+import { twiceRound } from './wrist-twice.js';
 
 const D = Math.PI / 180;
 // Where in the hand the middle of the watch lies (as the first hand is drawn, for a wrist of 193 mm), how far it is turned there, how far the skin
@@ -19,12 +20,14 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
 
   // ---- The band: its two halves, from the lug to where they part. s is how far along a half a place is, from its lug.
   const { W, did } = t, has = W.has, all = t.parts.flatMap((p) => p.pieces).filter((q) => q.n), strap = did.how === 'strap';
+  const twice = strap ? twiceRound(t.parts, corners, s, has) : null;      // a strap that goes round the wrist twice, laid out straight (wrist-twice.js); null for every other band
   const named = (o, is) => { for (; o && o !== t.group; o = o.parent) if (is.test(o.name)) return true; return false; }, isClasp = (o) => named(o, /clasp|buckle/i);
   const own = all.filter((q) => (q.clasp = isClasp(q.part.o))), u0 = own.length ? Math.min(...own.map((q) => q.u0)) : has / 2, u1 = own.length ? Math.max(...own.map((q) => q.u1)) : has / 2;
   // A bracelet parts at one end of its clasp, which stays whole on the half from 6. A strap comes out of its buckle, which stays on its short half;
   // lengthen() has told the two apart: what belongs to the long one has a `tip`. half: 0 the one from 6, 1 the one from 12, -1 both (one piece: it is cut).
-  const body = all.filter((q) => q.long > 25 && !q.clasp), six = strap && body.some((q) => q.u1 > has - 10 && q.tip), tip = strap ? (body.find((q) => q.tip) || {}).tip : null;
+  const body = all.filter((q) => q.long > 25 && !q.clasp), six = twice ? twice.half === 0 : strap && body.some((q) => q.u1 > has - 10 && q.tip), tip = strap ? (body.find((q) => q.tip) || {}).tip : null;
   for (const q of all) { const m = q.body.u; q.half = strap ? (!!q.tip === six ? 0 : 1) : q.clasp || m > u0 + 1 ? 0 : 1; if (!strap && !q.clasp && q.u0 < u0 - 12 && q.u1 > u1 + 12) q.half = -1; }
+  if (twice) for (const q of all) q.half = twice.parts.has(q.part) ? twice.half : 1 - twice.half;
   const halfOf = (q, u) => (q.half < 0 ? (u > (u0 + u1) / 2 ? 0 : 1) : q.half), alongOf = (h, u) => (h ? u : has - u), clamped = (v, a, b) => Math.max(a, Math.min(b, v));
   // Where a half's first joint is, often before the loop leaves the lugs (below 0). A strap turns round its bar, 2 mm from its end, and so does a mesh,
   // which is all small pieces there. A bracelet's first link begins there; what is before it is an end piece, part of the case, and stays (still).
@@ -33,6 +36,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
   const links = did.how === 'links' && !rubber, pitch = links ? did.pitch : 6, middle = (q) => alongOf(halfOf(q, q.body.u), q.body.u);      // of the link it is a part of: a link's finishes are pieces of their own, and go together
   const ofCase = (q) => named(q.part.o, /\blugs?\b/i);      // lugs drawn with the strap
   const roots = [0, 1].map((h) => {
+    if (twice && h === twice.half) return twice.root;
     const mine = all.filter((q) => !q.clasp && (q.half === h || q.half < 0)), end = (q) => alongOf(h, h ? q.u0 : q.u1), root = mine.filter((q) => (links ? middle(q) < -0.25 * pitch : !ofCase(q))), least = Math.min(...root.map(end));
     if (root.length && (!links || (root.length > 40 && root.every((q) => q.long < pitch * 0.9)))) return { bar: true, least, start: clamped(least + 2, -6, 3), tongue: least < -8.5, near: [] };      // tongue: it goes on under the case, and that stays there
     const mids = links ? mine.filter((q) => q.long > pitch * 0.6 && q.long < pitch * 1.8).map((q) => alongOf(h, (q.u0 + q.u1) / 2)).filter((l) => l > -0.25 * pitch) : [];      // each piece's own middle, not its link's: a strip of shade joined to the first link moves the link's middle back, and it would pass for an end piece
@@ -87,7 +91,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
   // how thick it is along each half, from O before the lug: the least and the greatest height off the inside line, and how wide
   const O = 10, N = Math.ceil(has) + 30 + O, bins = [0, 1].map(() => ({ lo: new Float32Array(N).fill(INF), hi: new Float32Array(N).fill(-INF), end: 0, wide: 0 }));
   const flatY = (q, u, y, z) => { const lift = low_(q, u); if (!lift && !q.tip) return [y, z]; const b = W.built(u), a = -slope(q, u), c = Math.cos(a), d = Math.sin(a), py = b[0] + b[2] * lift, pz = b[1] + b[3] * lift, dy = y - py, dz = z - pz; return [b[0] + dy * c - dz * d, b[1] + dy * d + dz * c]; };
-  for (const p of t.parts) corners(p.o, (x, y, z, i, c) => {
+  for (const p of t.parts) if (twice && twice.parts.has(p)) twice.fill(p, bins[twice.half], O, N); else corners(p.o, (x, y, z, i, c) => {
     const q = p.pieces[p.of ? p.of[i] : c]; if (!q || !q.n) return; const u = p.us ? p.us[i] : (q.u0 + q.u1) / 2, h = halfOf(q, u), l = alongOf(h, u), b = bins[h], r = roots[h]; if (r.bar && l < r.least + 8 && (links || !still(q))) r.near.push([y, z, l]);
     if (l < -O || l >= N - O || still(q)) return;
     const [fy, fz] = flatY(q, u, y, z), g = W.height(fy, fz, u), j = Math.round(l) + O; b.lo[j] = Math.min(b.lo[j], g); b.hi[j] = Math.max(b.hi[j], g); if (l > b.end) b.end = l; if (l > 12 && !q.clasp) b.wide = Math.max(b.wide, Math.abs(x));
@@ -101,7 +105,7 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
     const holds = !own.length ? INF : strap ? (h === (six ? 1 : 0) ? alongOf(h, h ? u0 : u1) : INF) : h ? INF : has - u1;
     const root = roots[h], { start, bar } = root, zero = Math.floor(Math.min(start, 0)) - (bar ? 0 : 1), pin = bar && !root.tongue ? barOf(root).map((q, i) => q * (i ? s : side)) : null;      // zero: from where it is reckoned
     return { side, end: b.end, wide: b.wide, zero, links: links && !bar, from: start - zero, length: b.end - zero, rigid: holds - zero, pitch: bar ? 6 : pitch, whole: !!pin,
-      built: (i) => { if (pin && i <= 0) return pin; const u = clamped(alongOf(h, i + zero), -10, has + 10), q = W.built(u); return [(q[0] + q[2] * m) * side, (q[1] + q[3] * m) * s]; },
+      built: (i) => { if (pin && i <= 0) return pin; if (twice && h === twice.half) return twice.line(i + zero, m); const u = clamped(alongOf(h, i + zero), -10, has + 10), q = W.built(u); return [(q[0] + q[2] * m) * side, (q[1] + q[3] * m) * s]; },
       bends: links && !bar ? { first: 26, least: -9, most: 34, own: 0, stiff: 0.00002 } : { first: 22, least: -7, most: 13, own: 0.42, stiff: 0.0016 },
       thick: (i_) => { const i = i_ + zero + O, lo = near(b.lo, i, Math.min, INF), hi = near(b.hi, i, Math.max, -INF); return lo > hi ? [-m, m] : [Math.max(lo, -4) - m, Math.min(hi, 16) - m]; } };
   });
@@ -127,13 +131,14 @@ export function layIn({ kit, made, list, mesh, t, k, back, lies, bare }) {
       o.instanceMatrix = matrix; o.boundingSphere = null; o.boundingBox = null; fitted.push({ o, matrices: was, count: o.count, tint: o.instanceColor }); continue;
     }
     const was = o.geometry, g = was.clone(), p = g.getAttribute('position'), n = g.getAttribute('normal'), inv_ = o.matrixWorld.clone().invert(), i3 = new THREE.Matrix3().setFromMatrix4(inv_), w3 = new THREE.Matrix3().setFromMatrix4(o.matrixWorld), side_ = new Int8Array(p.count).fill(-1); g.deleteAttribute('give');
+    const straight = twice && twice.parts.get(part);
     corners(o, (x, y, z, i) => {
       const e = part.of[i], q = part.pieces[e]; if (e < 0 || !q) return; const u = part.us[i], h = halfOf(q, u), y1 = y, z1 = z; side_[i] = h; if (!band[h] || still(q)) return;
-      let r = rigid[e], turned = 0; if (!r) { r = move(h, alongOf(h, u), q.clasp); if (q.tip) { [y, z] = flatY(q, u, y, z); turned = -slope(q, u); } }
+      let r = rigid[e], turned = 0, flat = null; if (straight) { flat = straight(i); ({ x, y, z } = flat); r = move(h, flat.l, false); } else if (!r) { r = move(h, alongOf(h, u), q.clasp); if (q.tip) { [y, z] = flatY(q, u, y, z); turned = -slope(q, u); } }
       let [yy, zz] = lay2(r, h, y, z), a = r.a * (h ? 1 : -1) * s + turned;
       if (q.tie) { const f = clamped((alongOf(h, u) - q.tie.from) / EASE, 0, 1), k_ = f * f * (3 - 2 * f); yy = y1 + (yy - y1) * k_; zz = z1 + (zz - z1) * k_; a *= k_; }
       v.set(x, yy, zz).applyMatrix4(inv_); p.setXYZ(i, v.x, v.y, v.z);
-      if (n) { v.fromBufferAttribute(n, i).applyMatrix3(w3); const c = Math.cos(a), d = Math.sin(a), ny = v.y, nz = v.z; v.y = ny * c - nz * d; v.z = ny * d + nz * c; v.applyMatrix3(i3).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+      if (n) { if (flat) v.fromArray(flat.n); else v.fromBufferAttribute(n, i).applyMatrix3(w3); const c = Math.cos(a), d = Math.sin(a), ny = v.y, nz = v.z; v.y = ny * c - nz * d; v.z = ny * d + nz * c; v.applyMatrix3(i3).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
     });
     if (part.pieces.some((q) => q.half < 0)) { const ix = g.index ? g.index.array.slice() : Uint32Array.from({ length: p.count }, (_, i) => i); for (let i = 0; i < ix.length; i += 3) if (side_[ix[i]] !== side_[ix[i + 1]] || side_[ix[i]] !== side_[ix[i + 2]]) ix[i + 1] = ix[i + 2] = ix[i]; g.setIndex(new THREE.BufferAttribute(ix, 1)); }
     g.boundingSphere = null; g.boundingBox = null; o.geometry = g; fitted.push({ o, was });
