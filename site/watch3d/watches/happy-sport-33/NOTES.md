@@ -104,6 +104,9 @@ None. Nothing on the watch glows, so the night view shows only its outline.
 `about.light` is unchanged. The bezel in the front view beside Chopard's front picture, 0 to 255, halfway across it, from 12 round by 3 in steps of 45 degrees:
 ours 244, 163, 32, 201, 241, 163, 32, 201; Chopard 236, 178, 44, 162, 253, 163, 32, 206.
 
+The Back view stands a little further off than the stage's own and looks at the middle of the loop (`about.views`): the stage's cut off the clasp and the
+buckle of a loop this small. The other five views are the stage's.
+
 ## Estimates
 
 No picture shows these, so they are judged by eye (`[E]` in the code):
@@ -134,7 +137,7 @@ No picture shows these, so they are judged by eye (`[E]` in the code):
 
 ## Measures
 
-3,459 lines in 29 files. On its bracelet 588,263 triangles and 136 draw calls, on a strap 436,964 to 444,528 and 106 or 107. The movement has 52,876 triangles in 19 draw
+3,461 lines in 29 files. On its bracelet 588,263 triangles and 136 draw calls, on a strap 436,964 to 444,528 and 106 or 107. The movement has 52,876 triangles in 19 draw
 calls. The first picture shows after 1.6 to 1.9 s. The longest paint is the turquoise dial at 0.40 s; the straps take 0.18 to 0.27 s and the guilloché 0.16 s.
 
 ## Checks run on the finished watch
@@ -149,6 +152,8 @@ NVIDIA RTX 5090 through ANGLE, window 1440 x 900 at 2 device pixels, clock pinne
 | Ten versions switched three times round | geometries and textures come back to the same count; 0.4 to 1.4 s a change |
 | Wrist, feminine arm 125 and 150 mm, masculine 160, 193 and 215 mm, four versions (`tools/wrist-depth.mjs`) | back 0.25, strap at most 0.26, bracelet 0.08, clasp 0.00 mm into the skin; limit 0.29 |
 | In hand and Case back (`tools/held-depth.mjs`), four versions | pass |
+| The whole watch in the picture, twelve sets of six views, measured in pixels | at least 32 of 1,470 pixels free on every side |
+| Its pick card's View in 3D button (`SHARE=20/20 node tools/picks-3d-check.mjs every`) | opens 278608-3002, clean console |
 | Flat still and the page without WebGL | clean console, hands at 10:08:30 |
 | `tools/data.mjs --check`, `tools/embeds.mjs --check` | pass |
 | GMT-Master II, six views | exit 0, 736,705 triangles, 253 draw calls, as before |
