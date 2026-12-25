@@ -18,7 +18,7 @@ yellow gold, single or double spiral, with silver, black, white, green or brown 
 - "35 mm" is the head's length. It is 26.8 mm wide, so `sizes.js` carries the true width and `called: 35`.
 - 103818 and 103823 are 103433 and 102098 with the longer bracelet, so they are not versions of their own.
 - 103434, 103819 and 103822 are linked by the maker, but no page of theirs was found: left out.
-- Three versions have no current US price on a page of the maker's that could be read. 103524 and 103070 carry its euro price, unconverted;
+- Four versions have no current US price on a page of the maker's that could be read. 103524 and 103070 carry its euro price, unconverted;
   the two single steel ones carry an authorized dealer's.
 
 ## How it was built
@@ -97,9 +97,43 @@ heights of markers, name bar and hands, the automatic's balance (no picture show
 - The stones nearest 12 are a little darker than on the maker's picture, and the beads rounder and tidier.
 - The automatic's case is the quartz one's. The maker's is about 1 mm deeper at the side, with a round pocket behind the crown.
 - The white dial reads slightly warmer than the maker's.
+- In plain light the steel is a little paler than on the maker's pictures, which have more dark in the ribs.
+- In the display case, seen from the side, a quarter of the small tail end lies in the metal's dark band.
 - With arm hair at its longest on a 160 mm wrist, one hair ends 0.49 mm short of the double's tail; the cuff check asks for 0.50.
 - In the hand, dial up, the head stands about 4 cm over the palm, on its coil.
 
 ## Not done
 
 The longer bracelet (145 mm), which the maker sells under the same number or a second one.
+
+## Measures
+
+- 2,067 lines: 1,894 in 20 files here, 173 in the kit's `coil.js` and `through.js`.
+- On the page, by version: 101817 255,452 triangles in 35 draw calls; a diamond double 390,084 in 36; the automatic double 103905, the heaviest,
+  440,207 in 71. Four or five textures by day.
+- Of these the coil has 109,768 (single) or 180,480 (double), the case 36,556, the diamond bezel 86,800 or 88,172 (automatic), the crown 28,800, the
+  back 27,500, the automatic's movement 39,829.
+- On screen after 1.6 s in Chromium and 1.1 s in WebKit; another version within 1.3 s.
+
+## Checks run on the finished watch
+
+Chromium on an NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES 3.2) unless said otherwise.
+
+- Six views with `tools/watch3d-shots.sh`: 101817, 103149, 101923 and 103905, 101817 also in the display case, 101817 and 103905 also at night: no
+  warning, no message. All 26 versions shot from the front.
+- `checkDims()` is empty, and speaks up when the bezel, dial, hands or crown is moved in a copy.
+- `tools/wrist-depth.mjs` for 101817, 101911, 103903 and 103905, at 125, 150 and 200 mm on the feminine arm and 160, 193 and 215 mm on the
+  masculine: at most 0.28 mm into the skin (limit 0.29).
+- `tools/held-depth.mjs` for the same four, both arms, dial up and case back up: passes.
+- `tools/cloth-check.mjs` for 101817 and 101911: passes but for the one hair named under Known faults.
+- Every button of Configure with a real mouse, `tools/random-pick-check.mjs`, `tools/watch3d-console.mjs`, the flat dial with and without WebGL:
+  no message. `tools/webkit-options-check.mjs` passes in WebKit with an iPhone 15 profile.
+- Black faces: every polished part in the six views, steel in both lights, rose gold and the automatic in the display case. None passes a quarter
+  of its area but the tail end named under Known faults (27 per cent).
+- Close-ups (az,el,dist,x,y,z): 0,0,45,0,0,8; 0,-10,34,0,4,8; 72,18,40,15,0,4; 30,-35,40,8,-12,9; 20,-50,48,0,-20,5; -15,10,45,-19,0,8;
+  60,0,50,0,-28,-14; 90,5,60,14,0,5; 165,10,70,-1,0,0; 165,-5,42,-1,-9,0; 195,20,60,-24,-10,-36; and on 103903 0,0,40,11,0,9;
+  20,-30,34,9,-8,9; 165,10,42,0,0,-1; 150,4,130,-6,-4,-8.
+
+## Not checked
+
+Frame rate; Firefox; a real phone or Safari. The six views were not shot for all 26 versions.
