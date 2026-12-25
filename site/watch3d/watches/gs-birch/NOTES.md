@@ -93,6 +93,9 @@ holes, the inside of the clasp, the rear face of the bracelet's end links, and t
 - 9RB2: the bridge is brighter right of the rotor's hub than in the maker's picture, the jewels are a flatter pink, and the setting
   works at the lower left of the crown's side are simplified.
 - In the studio light the bracelet's 6 o'clock half is darker than in the maker's pictures. The display case shows it paler.
+- A picture now and then lacks one large mesh (the hand, the bracelet, the room). With `tools/held-depth.mjs` as it is: 8 of 148 pictures
+  of this watch, none of 116 of the Lake Suwa and the Sinn 556. With other scripts at the same views: none of 912. No graphics error was
+  reported and the cause is not known. Look at every picture, and shoot again if a part is missing.
 
 ## Not done
 
