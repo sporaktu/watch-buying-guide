@@ -75,6 +75,19 @@ window.WBMFamilies = [
     { watch: 'cape-cod-41', name: '41 mm' },
     { watch: 'cape-cod-27', name: '27 mm' },
   ] },
+  { id: 'cartier-tank', name: 'Cartier Tank', sizes: [
+    { watch: 'cartier-tank-25-5', name: '25.5 mm' },
+    { watch: 'cartier-tank-22', name: '22 mm' },
+    { watch: 'cartier-tank-16-5', name: '16.5 mm' },
+    { watch: 'cartier-tank-27-75', name: '27.75 mm' },
+    { watch: 'cartier-tank-31', name: '31 mm' },
+    { watch: 'cartier-tank-21-2', name: '21.2 mm' },
+    { watch: 'cartier-tank-27', name: '27 mm' },
+    { watch: 'cartier-tank-30-5', name: '30.5 mm' },
+    { watch: 'cartier-tank-15-2', name: '15.2 mm' },
+    { watch: 'cartier-tank-19-4', name: '19.4 mm' },
+    { watch: 'cartier-tank-24-4', name: '24.4 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -178,6 +191,17 @@ window.WBMWatches = [
   { face: 'Silver square dial, square minute track', id: 'cape-cod-41', name: 'Hermès Cape Cod 41 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Sunburst silver, four numerals', id: 'cape-cod-27', name: 'Hermès Cape Cod 27 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Birch bark white, faceted batons', id: 'gs-birch', name: 'Grand Seiko White Birch', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silvered rectangle, Roman numerals, blue sword hands', id: 'cartier-tank-25-5', name: 'Cartier Tank 25.5 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silvered rectangle, Roman numerals, small', id: 'cartier-tank-22', name: 'Cartier Tank 22 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Tiny gold rectangle, Roman numerals', id: 'cartier-tank-16-5', name: 'Cartier Tank 16.5 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Cream rectangle with rays, Roman numerals', id: 'cartier-tank-27-75', name: 'Cartier Tank 27.75 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver rectangle, Roman numerals, date at 6', id: 'cartier-tank-31', name: 'Cartier Tank 31 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square, raised Roman numerals, small', id: 'cartier-tank-21-2', name: 'Cartier Tank 21.2 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square, raised Roman numerals', id: 'cartier-tank-27', name: 'Cartier Tank 27 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver square, raised Roman numerals, date at 3', id: 'cartier-tank-30-5', name: 'Cartier Tank 30.5 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Long silver rectangle, Roman numerals, mini', id: 'cartier-tank-15-2', name: 'Cartier Tank 15.2 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Long silver rectangle, Roman numerals, small', id: 'cartier-tank-19-4', name: 'Cartier Tank 19.4 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Long silver rectangle, Roman numerals', id: 'cartier-tank-24-4', name: 'Cartier Tank 24.4 mm', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];

@@ -19,6 +19,17 @@ export const SIZES = {
   'cape-cod-31': { called: 31, diameter: 23, thickness: 6.75, lugToLug: 33.1 },   // M R R
   'cape-cod-37': { called: 37, diameter: 29, lugToLug: 40.7 },   // M R
   'cape-cod-41': { called: 41, diameter: 33, lugToLug: 46.3, of: { W408196WW00: { thickness: 10.36 }, W408275WW00: { thickness: 10.36 }, W408276WW00: { thickness: 10.36 }, W408277WW00: { thickness: 10.36 } } },   // M R, P
+  'cartier-tank-15-2': { diameter: 15.2, thickness: 6.52, lugToLug: 27.9 },   // M M M; the width and the length of the case
+  'cartier-tank-16-5': { diameter: 16.5, thickness: 6.2, lugToLug: 24 },   // M M M; the width and the length of the case
+  'cartier-tank-22': { diameter: 22, thickness: 6.6, lugToLug: 29.5, of: { WGTA0342: { thickness: 6.35 }, WGTA0358: { thickness: 6.35 }, 'WGTA0358-brown': { thickness: 6.35 }, WGTA0010: { thickness: 6.62 }, WGTA0061: { thickness: 6.62 }, 'WGTA0061-burgundy': { thickness: 6.62 } } },   // M M M; the width and the length of the case
+  'cartier-tank-24-4': { diameter: 24.4, thickness: 8.54, lugToLug: 44.4 },   // M M M; the width and the length of the case
+  'cartier-tank-25-5': { diameter: 25.5, thickness: 6.6, lugToLug: 33.7, of: { WGTA0343: { thickness: 6.33 } } },   // M M M; the width and the length of the case
+  'cartier-tank-27-75': { diameter: 27.75, thickness: 8.18, lugToLug: 38.1 },   // M M M; the width and the length of the case
+  'cartier-tank-19-4': { diameter: 19.4, thickness: 6.76, lugToLug: 35.4 },   // M M M; the width and the length of the case
+  'cartier-tank-21-2': { diameter: 21.2, thickness: 6.79, lugToLug: 25.7 },   // M M M; the width and the length of the case
+  'cartier-tank-27': { diameter: 27, thickness: 7.08, lugToLug: 32 },   // M M M; the width and the length of the case
+  'cartier-tank-30-5': { diameter: 30.5, thickness: 10.11, lugToLug: 36.7 },   // M M M; the width and the length of the case
+  'cartier-tank-31': { diameter: 31, thickness: 8.37, lugToLug: 41 },   // M M M; the width and the length of the case
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P

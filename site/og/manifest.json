@@ -395,6 +395,50 @@
   "gs-birch": {
    "input": "b4a3cbf17ae67819",
    "sha": "c7c200160f1481ce"
+  },
+  "cartier-tank-25-5": {
+   "input": "cec23aea569562b3",
+   "sha": "c3f16ba99b4305a6"
+  },
+  "cartier-tank-22": {
+   "input": "a72831d2ba27a1e3",
+   "sha": "caee5dee2af113a2"
+  },
+  "cartier-tank-16-5": {
+   "input": "d646e7a25f235d48",
+   "sha": "d86ece94a94350d3"
+  },
+  "cartier-tank-27-75": {
+   "input": "05c9066879084bb0",
+   "sha": "47d037258b02a322"
+  },
+  "cartier-tank-31": {
+   "input": "6fe5c86033180e8b",
+   "sha": "dcc37922cd2b663c"
+  },
+  "cartier-tank-21-2": {
+   "input": "2c56333795125763",
+   "sha": "a923e178aa79d5d6"
+  },
+  "cartier-tank-27": {
+   "input": "ef5418c37d948281",
+   "sha": "d93b79528f5feeba"
+  },
+  "cartier-tank-30-5": {
+   "input": "c6ea78f4e4a3f7d8",
+   "sha": "f7e09865bb615068"
+  },
+  "cartier-tank-15-2": {
+   "input": "fdd52ff174c58469",
+   "sha": "6147d9a921224bad"
+  },
+  "cartier-tank-19-4": {
+   "input": "1aa944f9a4730305",
+   "sha": "1df1782739e8bb01"
+  },
+  "cartier-tank-24-4": {
+   "input": "401d843cba3e3c85",
+   "sha": "16a30507c78f169a"
   }
  },
  "brands": {
