@@ -3990,6 +3990,50 @@
    "watch3d": "casio-a1000d"
   },
   {
+   "key": "casio-vintage-abl-100weg-9a",
+   "img": "casio-vintage-abl-100weg-9a",
+   "brand": "Casio",
+   "brandKey": "Casio",
+   "origin": "Japan",
+   "model": "Vintage ABL-100, gold-tone (ABL-100WEG-9A)",
+   "price": "$99.95",
+   "priceNote": " on gold-tone steel bracelet (Casio's US price as of June 2025)",
+   "chips": ["Digital","Step counter","Bluetooth"],
+   "why": "It looks like it came out of a drawer from 1985, and it counts your steps. A bar across the top of the display fills up as you get closer to your goal for the day, and a phone app keeps the log.",
+   "buy": [
+    {
+     "name": "Reeds Jewelers",
+     "note": "$115, sold as ABL100WEG-9AVT",
+     "url": "https://www.reeds.com/casio-vintage-gold-tone-stainless-steel-connected-digital-watch-41-6x37-9mm-abl100weg-9avt-plu20655668.html"
+    },
+    {
+     "name": "Casio website",
+     "note": "$99.95 as of June 2025",
+     "url": "https://www.casio.com/us/watches/casio/product.ABL-100WEG-9A/"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "casio.com",
+    "url": "https://www.casio.com/us/watches/casio/product.ABL-100WEG-9A/"
+   },
+   "tags": ["budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Casio module 3565",
+    "movementNote": "Quartz, digital, 15 seconds a month without the phone",
+    "battery": "CR2016, about 2 years",
+    "case": "37.9mm gold-tone resin, 8.2mm thick, 41.6mm lug-to-lug",
+    "water": "Water resistant (no depth rating given)",
+    "crystal": "Resin, solid steel case back",
+    "band": "Gold-tone steel, seven rows, sliding clasp",
+    "adjust": "Yes: the clasp slides along the bracelet, no links to remove"
+   },
+   "watch3d": "casio-abl-100"
+  },
+  {
    "key": "casio-g-shock-ga-2100-1a1",
    "img": "casio-g-shock-ga-2100-1a1",
    "brand": "Casio",
@@ -5356,6 +5400,7 @@
   "anordain-model-1-plum-fume": "Choose it over the porcelain if you want color and you like winding your watch each morning. It's £795 more, 3mm wider and noticeably longer on the wrist.",
   "baltic-aquascaphe-classic-blue-gilt": "If you like Baltic's bronze Aquascaphe but don't want a case that changes color, this is the steel one to get. It keeps the 200m rating, though you shouldn't expect a date or a clasp that adjusts on the fly.",
   "casio-vintage-a1000d-7": "I like this for anyone who wants the retro digital look with more shine than the plain versions. The LED backlight and steel bracelet cover the basics. Don't swim with it, since Casio calls it water resistant and gives no depth.",
+  "casio-vintage-abl-100weg-9a": "Get it if you want your steps counted without a watch to charge, because the battery lasts about two years. The gold case is plastic, though the bracelet is steel. Keep it out of the pool: like the A1000D, it's called water resistant with no depth given.",
   "casio-g-shock-ga-2100-1a1": "At $110 it gets you the octagonal G-Shock for a third of what the metal-covered one costs. There's 200m of water resistance, a stopwatch, a timer and world time. The catch is legibility, because dark hands over a dark dial aren't easy in dim light.",
   "casio-g-shock-gm-2110d-2b": "Against the $110 all-black GA-2100, the extra money buys the steel bezel cover, the navy dial and the bracelet, since the module inside is the same. It's 146g. Try it on first if you like a G-Shock to disappear on your wrist.",
   "timex-marlin-hand-wound-34": "Buy it for the ritual of winding a watch every morning without spending much. Seiko's 5 Sports costs more at $350, but it winds itself and takes a swim, which this one shouldn't. Expect the acrylic crystal to pick up scratches.",
@@ -5671,6 +5716,9 @@
   ],
   "casio-vintage-a1000d-7": [
    ["daydate","The day and date run along the top of the display above the time."]
+  ],
+  "casio-vintage-abl-100weg-9a": [
+   ["daydate","The day and date sit above the time. The date reads year, month, day."]
   ],
   "casio-g-shock-ga-2100-1a1": [
    ["daydate","A small hand at 9 points to the day, and the display shows month and date."]
