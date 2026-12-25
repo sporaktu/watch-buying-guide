@@ -97,9 +97,9 @@
   {
    "name": "Presage Cocktail Time",
    "type": "dress",
-   "sizes": "38.5, 40.5mm",
+   "sizes": "30.3, 33.8, 38.5, 40.5mm",
    "movement": "Automatic, in-house 4R35 / 4R36",
-   "price": "$450–550",
+   "price": "$450–610",
    "desc": "Dress watch with glossy textured dials inspired by cocktails and a lot of shine for a modest price.",
    "url": "https://www.seikowatches.com/us-en/products/presage/lineup",
    "pic": "m-seiko-presage-cocktail-time"
@@ -119,8 +119,8 @@
    "type": "field",
    "sizes": "38, 39.5mm",
    "movement": "Automatic, in-house 6R35",
-   "price": "$725–900",
-   "desc": "Compact field watch with a compass bezel and a 70-hour power reserve, originally made for Japanese mountaineers.",
+   "price": "$725–995",
+   "desc": "Compact field watch with a compass bezel (39.5mm) or cleaner dial (38mm) and a 70-hour power reserve, originally made for Japanese mountaineers.",
    "url": "",
    "pic": "m-seiko-prospex-alpinist"
   },
@@ -781,7 +781,7 @@
    "type": "chronograph",
    "sizes": "38.5mm",
    "movement": "Hand-wound, Seagull ST1901",
-   "price": "$650–700",
+   "price": "$800–925",
    "desc": "The playful food-and-fruit-dial chronograph that made the brand famous, with a mechanical movement inside.",
    "url": "",
    "pic": "m-studio-underd0g-01series"
@@ -789,19 +789,19 @@
   {
    "name": "02SERIES",
    "type": "sports",
-   "sizes": "",
-   "movement": "Automatic",
-   "price": "$500–700",
-   "desc": "Simpler, cheaper time-only watch with the same fun colors and dial art.",
+   "sizes": "37mm",
+   "movement": "Hand-wound, Sellita SW210-1",
+   "price": "$1,200–1,300",
+   "desc": "Field watch with sapphire dial art and the same bold colors, powered by a Swiss hand-wound caliber.",
    "url": "",
    "pic": "m-studio-underd0g-02series"
   },
   {
    "name": "03SERIES",
    "type": "chronograph",
-   "sizes": "",
+   "sizes": "38.5mm",
    "movement": "Hand-wound, Sellita SW510 M",
-   "price": "$2,100–2,300",
+   "price": "$2,200",
    "desc": "A step-up monopusher chronograph with a Swiss movement and the brand's signature colorful dials.",
    "url": "",
    "pic": "m-studio-underd0g-03series"
@@ -1153,7 +1153,7 @@
    "sizes": "39.5mm",
    "movement": "Automatic, Miyota",
    "price": "$975–1,000",
-   "desc": "Rally-inspired sports watch on a bracelet, mixing steel and titanium.",
+   "desc": "Retired rally-inspired sports watch on a bracelet, mixing steel and titanium.",
    "url": ""
   },
   {
@@ -1162,7 +1162,7 @@
    "sizes": "",
    "movement": "Hand-wound, ETA 7001",
    "price": "$1,250",
-   "desc": "A slim hand-wound watch styled after dashboard gauges from 1950s and 60s racing cars.",
+   "desc": "Retired slim hand-wound watch styled after dashboard gauges from 1950s and 60s racing cars.",
    "url": ""
   },
   {
@@ -1171,7 +1171,7 @@
    "sizes": "",
    "movement": "Mecha-quartz chronograph",
    "price": "$750–800",
-   "desc": "Racing-style quartz chronograph with a dashboard-like dial.",
+   "desc": "Retired racing-style quartz chronograph with a dashboard-like dial.",
    "url": ""
   },
   {
@@ -1180,7 +1180,7 @@
    "sizes": "",
    "movement": "Automatic, Miyota 9039",
    "price": "$895",
-   "desc": "Racing-inspired watch with a vintage dash look. Availability is now limited.",
+   "desc": "Retired racing-inspired watch with a vintage dash look.",
    "url": "",
    "pic": "m-autodromo-monoposto"
   }
@@ -1209,10 +1209,10 @@
   {
    "name": "Prospex Alpinist",
    "type": "field",
-   "sizes": "39.5mm",
+   "sizes": "38, 39.5mm",
    "movement": "Automatic, Seiko 6R35",
    "price": "$725–995",
-   "desc": "Mountaineering watch with an inner compass ring and colorful dials, a long-running Seiko classic.",
+   "desc": "Mountaineering watch with an inner compass ring (39.5mm) or cleaner dial (38mm) and colorful dials, a long-running Seiko classic.",
    "url": "",
    "pic": "m-seiko-prospex-and-presage-prospex-alpinist"
   },
@@ -1229,7 +1229,7 @@
   {
    "name": "Presage Cocktail Time",
    "type": "dress",
-   "sizes": "34, 38.5, 40.5mm",
+   "sizes": "30.3, 33.8, 38.5, 40.5mm",
    "movement": "Automatic, Seiko 4R35",
    "price": "$450–610",
    "desc": "Dress watches with shimmering textured dials inspired by cocktails, a great first mechanical watch.",
@@ -1836,7 +1836,7 @@
    "sizes": "39mm",
    "movement": "Automatic, Swiss",
    "price": "$1,200–1,800",
-   "desc": "The clean military-style field watch that relaunched the brand. Older batches may be sold out.",
+   "desc": "Discontinued military-style field watch that relaunched the brand in 2019.",
    "url": "",
    "pic": "m-ollech-wajs-p-101"
   },
@@ -2069,8 +2069,8 @@
   {
    "name": "Black Bay 58",
    "type": "dive",
-   "sizes": "37, 39mm",
-   "movement": "Automatic, in-house MT5400 (Master Chronometer)",
+   "sizes": "39mm",
+   "movement": "Automatic, in-house MT5402 (COSC) or MT5400-U (Master Chronometer)",
    "price": "$4,975–5,350",
    "desc": "The vintage-inspired 39mm diver that became Tudor's bestseller and a modern classic.",
    "url": "https://www.tudorwatch.com/en/watches/black-bay-58/m79030n-0001",
@@ -2080,9 +2080,9 @@
    "name": "Black Bay GMT / 58 GMT",
    "type": "GMT",
    "sizes": "39, 41mm",
-   "movement": "Automatic GMT, in-house MT5652",
+   "movement": "Automatic GMT, in-house MT5652 (41mm) or MT5450-U Master Chronometer (58 GMT)",
    "price": "$4,900–5,650",
-   "desc": "Travel watch with a red and blue 24-hour bezel, Tudor's answer to luxury GMTs.",
+   "desc": "Travel watches with two-tone 24-hour bezels — the 41mm original in red and blue, and the slimmer 39mm 58 GMT in black and burgundy.",
    "url": "https://www.tudorwatch.com",
    "pic": "m-tudor-black-bay-gmt-58-gmt"
   },
@@ -2174,9 +2174,9 @@
    "name": "Marinemaster",
    "type": "sports",
    "sizes": "40, 44mm",
-   "movement": "Automatic, Fortis Werk 17",
+   "movement": "Automatic, UW-30 (M-40) or Kenissi-made Werk 11 (M-44)",
    "price": "$2,900–3,600",
-   "desc": "Tough everyday sports watch with a 60-minute bezel, bold colors and 200m water resistance.",
+   "desc": "Tough everyday dive watch with a 60-minute bezel, bold colors and 300m (M-40) or 500m (M-44) water resistance.",
    "url": "",
    "pic": "m-fortis-marinemaster"
   },
@@ -2593,7 +2593,7 @@
    "sizes": "approx. 37mm",
    "movement": "Automatic, ETA",
    "price": "$3,900–5,400",
-   "desc": "Minase's most accessible model, a compact sports watch on rubber or a bracelet.",
+   "desc": "Compact sports watch on rubber or a bracelet, the most accessible of Minase's Swiss-ETA lines.",
    "url": "",
    "pic": "m-minase-horizon"
   }
@@ -3168,7 +3168,7 @@
    "sizes": "39mm",
    "movement": "Hand-wound",
    "price": "$2,000–2,400",
-   "desc": "Spanish dress watch inspired by Breguet, with hand-guilloché-style dials and a finely decorated movement.",
+   "desc": "Spanish dress watch inspired by Breguet, with CNC-engraved guilloché dials and a finely decorated movement.",
    "url": ""
   },
   {
@@ -3814,7 +3814,7 @@
    "sizes": "38mm",
    "movement": "Automatic, Swiss",
    "price": "$1,350–3,000",
-   "desc": "The founding model of a small Swiss workshop, a clean three-hand dress watch with an in-house case.",
+   "desc": "Discontinued founding model of a small Swiss workshop, superseded by the Ref. 1120.",
    "url": ""
   },
   {
@@ -3841,7 +3841,7 @@
    "sizes": "38mm",
    "movement": "Automatic, Swiss",
    "price": "$5,000–7,000",
-   "desc": "Kiln-fired enamel dials in deep colors, shortlisted at the Geneva watch awards.",
+   "desc": "Discontinued kiln-fired enamel dress watch, superseded by the Ref. 1120.",
    "url": ""
   }
  ],

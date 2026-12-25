@@ -31,6 +31,7 @@ import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { checkFrozen } from './benchmark.mjs';
+import { checkSuperlatives } from './superlatives-check.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(repo, 'site', 'data');
@@ -402,6 +403,7 @@ export async function build({ check = false } = {}) {
   }
   for (const k of Object.keys(P.how)) if (!keys.has(k)) bad(`picks.json: how has "${k}", which isn't a pick`);
   for (const k of Object.keys(P.why)) if (!keys.has(k)) bad(`picks.json: why has "${k}", which isn't a pick`);
+  checkSuperlatives(P, bad);
 
   // ---- The releases: newest merge first, each id (the pull request's number) once
   const ids = new Set();
