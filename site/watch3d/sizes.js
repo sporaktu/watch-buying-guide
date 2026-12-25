@@ -16,6 +16,9 @@ export const SIZES = {
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P
+  'constellation-25': { diameter: 25, thickness: 8.11, lugToLug: 27.5 },   // M M M
+  'constellation-28': { diameter: 28, thickness: 8.48, lugToLug: 30.5 },   // M M M
+  'constellation-29': { diameter: 29, thickness: 12, lugToLug: 31.2, of: { '131.20.29.20.52.001': { thickness: 11.67 }, '131.20.29.20.55.001': { thickness: 11.67 }, '131.20.29.20.53.002': { thickness: 12.2 } } },   // M M M
   'damasko-dk36-2': { diameter: 40, thickness: 12.3, lugToLug: 48.6 },   // M M M
   'datejust-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // P P P
   'datejust-36-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // M P P
