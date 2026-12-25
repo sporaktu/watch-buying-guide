@@ -21,9 +21,9 @@ const MUST = {
   // --- screws through the flanks [R] side
   sideScrewY: 8.63, sideScrewZ: 1.95, sideScrewR: 0.73,
   // --- back plate [R] the rose gold one from straight behind (43.4 px a mm), the steel ones aslant
-  backX: 11.95, backY: 12.85, backR: 1.0, backBevel: 1.75, backScrewX: 10.94, backScrewY: 11.75, backScrewR: 0.77,
+  backX: 11.95, backY: 12.85, backR: 1.0, backBevel: 1.87, backScrewX: 10.94, backScrewY: 11.75, backScrewR: 0.73,
   // --- crown [R] front, side: collar, ring of beads, cone, stone
-  crownZ: 1.68, crownR: 2.55, crownBeads: 20, crownX0: 13.0, crownX1: 14.05, crownX2: 14.93, crownX3: 16.84, coneR0: 2.1, coneR1: 1.45, stoneR: 1.36,
+  crownZ: 1.68, crownR: 2.55, crownBeads: 16, crownX0: 13.0, crownX1: 14.05, crownX2: 14.93, crownX3: 16.84, coneR0: 2.1, coneR1: 1.45, stoneR: 1.36,
   // --- the bar that holds the band, between the ends of the brancards
   barY: 14.6, barZ: 2.0, barR: 0.75,   // [R] side, back
   // --- dial [R] front and macro; from the hands' middle, which is the dial's
