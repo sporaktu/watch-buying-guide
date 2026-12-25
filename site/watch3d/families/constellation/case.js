@@ -376,7 +376,14 @@ export default (size) => {
     const dome = span(RUNOUT * R, 0, 11);
     turned(dome.map((r) => [r, domeZ(r)]), dome.map(domeN));
     turned([[rings[0].r, 0], [TUBE_R - 0.1, 0]], [[0, -1], [0, -1]]);
-    return solid(P, N, U, idx);
+    // [R] in every groove, above and below the middle alike, the wall that looks down is dark, nearly black in steel, and the one that looks up light
+    const g = solid(P, N, U, idx), C3 = [], wall = g.attributes.normal, spot = g.attributes.position;
+    for (let i = 0; i < spot.count; i++) {
+      const x = spot.getX(i), y = spot.getY(i), r = Math.hypot(x, y) || 1, side = (wall.getY(i) * x - wall.getX(i) * y) / r;
+      const up = side * x / r, z = spot.getZ(i), shade = Math.abs(side) < 0.15 || z > tip ? 1 : lerp(0.26, 0.9, clamp01(0.5 + 1.6 * up)) * (r < 0.925 * R ? 0.72 : 1);
+      C3.push(shade, shade, shade);
+    }
+    return g.setAttribute('color', new THREE.Float32BufferAttribute(C3, 3));
   }
 
   /** The omega in relief, its edge rounded, its foot sunk into the dome it follows; upright with 12 o'clock up, as the crown's side is pictured. */
@@ -404,7 +411,7 @@ export default (size) => {
   function buildCrown({ trim, model }) {
     const group = new THREE.Group(); group.name = 'crown';
     const gold = trim(model).polished, inner = flankX(0) - 1.6 - D.crownX0;
-    group.add(mesh(crownBody(), gold, 'crown body', true), mesh(crownOmega(), gold, 'crown omega'), mesh(lathe([[[TUBE_R, inner], [TUBE_R, 0.02]]], { segs: 64 }), gold, 'crown tube'));
+    group.add(mesh(crownBody(), trim(model).polishedAO, 'crown body', true), mesh(crownOmega(), gold, 'crown omega'), mesh(lathe([[[TUBE_R, inner], [TUBE_R, 0.02]]], { segs: 64 }), gold, 'crown tube'));
     group.rotation.y = Math.PI / 2;
     group.position.set(D.crownX0, 0, D.crownZ);
     return { group };

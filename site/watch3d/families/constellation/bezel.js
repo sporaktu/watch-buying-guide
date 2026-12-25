@@ -294,8 +294,8 @@ export default (size) => {
     return merge([
       lathe([[[LIP_R + 0.05, dip(LIP_R + 0.05)], [LIP_R - 0.005, dip(LIP_R)], ...arc(D.bezelIn + 0.04, LIP_Z - 0.044, 0.04, Math.PI / 2, Math.PI, 5), [D.bezelIn, D.glassEdgeZ - 0.4]]], o),
       lathe([
-        [[R, D.bezelFootZ], [R, STEP_Z - 0.03], [R - 0.015, STEP_Z - 0.012]],
-        [[R - 0.015, STEP_Z - 0.012], [R - 0.07, STEP_Z], [R - 0.045, STEP_Z + 0.03]],
+        [[R - 0.03, D.bezelFootZ], [R - 0.03, STEP_Z - 0.03], [R - 0.045, STEP_Z - 0.012]],     // inside the edge above, which else shows it as a dotted line from the front
+        [[R - 0.045, STEP_Z - 0.012], [R - 0.07, STEP_Z], [R - 0.045, STEP_Z + 0.03]],
         [[R - 0.045, STEP_Z + 0.03], [R - 0.012, STEP_Z + 0.05], [R - 0.012, z - 0.06], ...arc(R - 0.05, z - 0.045, 0.038, 0, 60 * DEG, 5), [EDGE_R - 0.035, dip(EDGE_R - 0.035)], [EDGE_R - 0.08, dip(EDGE_R - 0.08)]],
       ], o),
     ]);

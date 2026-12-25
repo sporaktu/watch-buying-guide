@@ -83,9 +83,9 @@ return mix( mix( 0.1, 0.62, smoothstep( - 0.35, 0.85, s ) ), 1.05, smoothstep( 0
   const LOGO_ROOM = `return mix( 0.2, 0.66 + 0.5 * d.y, smoothstep( 0.4, 0.9, d.z ) );`;
   // the star's ten faces: light and dark by turns, whichever way they look
   const STAR_ROOM = `return mix( 0.08, 1.1, smoothstep( - 0.35, 0.45, dot( d.xy, vec2( - 0.75, 0.55 ) ) ) );`;
-  // [R] the stones of 131.10.28.60.60.001 close up: white, grey and black facets in about even shares
+  // [R] the stones of 131.10.28.60.60.001 close up: mostly white, with grey facets and a few black ones
   const GEM_ROOM = `float a = sin( 11.0 * d.x + 3.0 * d.y + 0.4 ) + sin( 9.0 * d.y - 4.0 * d.x + 1.3 ) + 0.6 * sin( 17.0 * d.x - 13.0 * d.y );
-return mix( 0.05, 1.35, smoothstep( - 1.5, 0.7, a ) );`;
+return mix( 0.07, 1.45, smoothstep( - 2.1, 0.0, a ) );`;
 
   function buildMarkers({ M, face, model }) {
     const group = new THREE.Group(); group.name = 'markers';

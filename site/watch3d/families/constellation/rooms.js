@@ -16,7 +16,7 @@ export const MIRROR = `${HELP}
 vec3 room( vec3 d ) {
   float side = smoothstep( 0.45, 0.75, abs( d.x ) );
   // straight over the dial a light grey, whiter round it, where the bezel's arc looks; a step greyer again towards the sides, for the cone
-  float v = mix( 1.0, 1.75, smoothstep( 0.52, 0.72, d.z ) ) - 0.4 * smoothstep( 0.84, 0.97, d.z );
+  float v = mix( 1.0, 1.95, smoothstep( 0.52, 0.72, d.z ) ) - 0.6 * smoothstep( 0.84, 0.97, d.z );
   // two dark reflections opposite each other, which the claws and the bezel beside them catch; kept off black
   v = mix( v, 0.2, max( spot( d, vec3( 0.78, 0.34, 0.52 ), 0.945, 0.985 ), spot( d, vec3( - 0.78, - 0.34, 0.52 ), 0.945, 0.985 ) ) );
   // a grey sheen that parts the flat faces, softer at the lower right
@@ -38,10 +38,10 @@ vec3 room( vec3 d ) {
 }`;
 const SATIN = `${HELP}
 vec3 room( vec3 d ) {
-  float v = 0.76 + 0.34 * smoothstep( 0.56, 0.74, d.z ) - 0.12 * smoothstep( 0.88, 0.98, d.z );
-  v += mix( 0.85, 0.6, step( 0.0, d.y ) ) * smoothstep( 0.05, 0.25, - d.z ) * smoothstep( 0.6, 0.85, abs( d.y ) );       // the half-moons, a step lighter
+  float v = 0.7 + 0.42 * smoothstep( 0.56, 0.74, d.z ) - 0.12 * smoothstep( 0.88, 0.98, d.z );
+  v += mix( 1.35, 0.95, step( 0.0, d.y ) ) * smoothstep( 0.05, 0.25, - d.z ) * smoothstep( 0.6, 0.85, abs( d.y ) );       // the half-moons, a step lighter
   // soft lamps overhead with a grey gap between: what slides over the links as the watch turns
-  v += 0.32 * spot( d, vec3( - 0.55, 0.45, 0.7 ), 0.88, 0.985 ) + 0.3 * spot( d, vec3( 0.7, - 0.25, 0.66 ), 0.9, 0.985 ) + 0.25 * spot( d, vec3( 0.1, - 0.8, 0.6 ), 0.9, 0.985 );
+  v += 0.18 * spot( d, vec3( - 0.55, 0.45, 0.7 ), 0.88, 0.985 ) + 0.3 * spot( d, vec3( 0.7, - 0.25, 0.66 ), 0.9, 0.985 ) + 0.25 * spot( d, vec3( 0.1, - 0.8, 0.6 ), 0.9, 0.985 );
   v *= mix( 1.0, 0.76, spot( d, vec3( 0.6, 0.3, 0.74 ), 0.92, 0.985 ) );
   v *= mix( 1.0, 0.55, bar( d.z, - 0.2, 0.02, 0.1 ) * ( 1.0 - smoothstep( 0.55, 0.8, abs( d.x ) ) ) * ( 1.0 - smoothstep( 0.7, 0.9, abs( d.y ) ) ) );
   v += 0.6 * spot( d, vec3( - 0.35, 0.3, - 0.88 ), 0.86, 0.985 );

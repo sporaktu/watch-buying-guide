@@ -126,8 +126,8 @@ export default (size) => {
         vec3 p = 0.5 * ( texture2D( uPearl, u, 1.0 ).rgb + texture2D( uPearl, u + 0.004, 2.0 ).rgb );   // read soft: near white its steps would show
         float g = dot( p, vec3( 0.3, 0.55, 0.15 ) ), s = 2.0 * g * pearlShine( p, normalize( eye + lamp ).xy ) - 1.0;
         // [R] all but white: 251 in most places, soft bluish grey clouds down to 234, and a fine curdled bloom over it
-        float grey = 0.17 * smoothstep( 0.12, - 0.32, s ), bloom = 0.05 * ( cloud( at * 1.6 + 3.0 ) - 0.5 ) + 0.035 * ( cloud( at * 4.3 + 9.0 ) - 0.5 );
-        vec3 tint = mix( vec3( 1.0 ), p / max( g, 0.1 ), 0.25 );
+        float grey = 0.12 * smoothstep( 0.12, - 0.36, s ), bloom = 0.04 * ( cloud( at * 1.6 + 3.0 ) - 0.5 ) + 0.025 * ( cloud( at * 4.3 + 9.0 ) - 0.5 );
+        vec3 tint = mix( vec3( 1.0 ), p / max( g, 0.1 ), 0.12 );
         return even( at ) * tint * ( 0.985 - grey + bloom );
       }`,
     silk: `uniform vec3 uDark; uniform vec3 uPale;
@@ -160,7 +160,7 @@ export default (size) => {
         if ( h.z > some ) return vec3( 0.0 );
         float big = r * ( 0.55 + 0.9 * g.x * g.x ), wide = max( big, 0.75 * dots );
         vec2 d = at - ( cell + 0.5 + ( h.xy - 0.5 ) * max( 0.0, 1.0 - 2.4 * big / p ) ) * p;
-        float corner = big / wide * 0.28 * cos( 3.0 * atan( d.y, d.x ) + 6.28 * g.y );          // three-cornered chips
+        float corner = big / wide * 0.17 * cos( 3.0 * atan( d.y, d.x ) + 6.28 * g.y );          // three-cornered chips
         float body = ( 1.0 - smoothstep( 0.72, 1.12, length( d ) / wide * ( 1.0 + corner ) ) ) * ( big * big ) / ( wide * wide );
         vec2 slant = ( hash3( cell + seed + 17.3 ).xy - 0.5 ) * 1.5;
         vec2 away = slant - lean; float glint = exp( - dot( away, away ) * 7.0 );
@@ -170,7 +170,7 @@ export default (size) => {
       vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
         float dots = length( fwidth( at ) ) * 0.7071; vec2 lean = 0.9 * eye.xy, deep = eye.xy / max( eye.z, 0.35 );
         vec3 glass = even( at ) * ( 0.65 + 0.7 * cloud( at * 1.7 ) );
-        return glass + flakes( at + deep * 0.03, eye, lean, 0.27, 0.0, 0.62, 0.052, 1.5, dots ) + flakes( at + deep * 0.14, eye, lean, 0.19, 300.0, 0.6, 0.034, 0.9, dots )
+        return glass + flakes( at + deep * 0.03, eye, lean, 0.27, 0.0, 0.46, 0.046, 1.5, dots ) + flakes( at + deep * 0.14, eye, lean, 0.19, 300.0, 0.52, 0.031, 0.9, dots )
           + 0.55 * flakes( at + deep * 0.3, eye, lean, 0.15, 700.0, 0.7, 0.03, 0.6, dots );
       }`,
   };
@@ -245,8 +245,8 @@ export default (size) => {
     });
     add(plateGeometry(), plate, 'dial plate');
 
-    // [R] the wall is in shadow: on steel from 0.2 of the light under 12 to 0.48 at 6, on gold about half as much again
-    const gilt = model.metal !== 'steel' ? 1.5 : 1, wall = keep(relief(trim(model).facet, { room: `return ${gilt.toFixed(1)} * mix( 0.24, 0.55, smoothstep( - 0.75, 0.75, d.y ) ) * ( 1.0 - 0.12 * d.x );`, share: 0.85, name: `constellation wall ${gilt}` }));
+    // [R] the wall is in shadow: on steel from 0.2 of the light under 12 to 0.48 at 6, on gold about twice as much
+    const gilt = model.metal !== 'steel' ? 1.9 : 1, wall = keep(relief(trim(model).facet, { room: `return ${gilt.toFixed(1)} * mix( 0.24, 0.55, smoothstep( - 0.75, 0.75, d.y ) ) * ( 1.0 - 0.12 * d.x );`, share: 0.85, name: `constellation wall ${gilt}` }));
     wall.map = texture(paintWall(face), true); wall.roughness = 0.38;
     add(wallGeometry(), wall, 'rehaut');
 
