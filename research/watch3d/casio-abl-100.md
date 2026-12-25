@@ -112,6 +112,7 @@ bezel below the glass falls from 209 at the left to 95 at the right on the chrom
   LIGHT, SEARCH, ADJUST, MODE/CONNECT. The serial number is that one watch's and is left off.
 - End pieces, wrist side: S-1518DY.
 - Clasp: CASIO outside; STAINLESS STEEL, CHINA on the wrist side.
+- The PAC-MAN version's back (Strap Habit's photograph) has the same model line, module and radio numbers, R060 and ED, on black steel.
 - Not confirmed: the gold watch's own back. It is taken to be the chrome one's, in bare steel. The black watch's clasp plate is taken to say the same.
 
 ## Behaviour [M]

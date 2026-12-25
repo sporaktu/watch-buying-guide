@@ -89,7 +89,9 @@ the same amber, a little paler.
 
 - Every height inside the 8.2 mm: the three solved cameras are good to 1 mm. No side-on photograph was found.
 - The links' thickness (1.9 mm) and how round their ends are.
-- The back of the gold watch: taken to be the chrome one's, in bare steel. The black watch's clasp plate is taken to say the same as the steel one's.
+- The backs of the gold and of the other versions: taken to be the ABL-100WE-1A's, in bare steel. A photograph of the PAC-MAN version's back
+  carries the same lines (3565, ABL-100WE, the same three radio numbers, R060, ED), so the text is not in much doubt. That back is black, so the
+  color of the WEGG-1B's is. The black watch's clasp plate is taken to say the same as the steel one's.
 - The letters no picture shows on the display (among them G, and the figures 6 to 9 in the small blocks), drawn to match the ones that do.
 
 ## Light
@@ -111,6 +113,20 @@ Tones against Casio's two pictures, through Casio's own camera, red channel, our
 | links at 6 | 0.94 | 0.84 | 0.96 | 0.84 |
 
 The display case is a darker room than Casio's white studio, so the metal is darker there on purpose.
+
+In the display case the gold is deeper as well as darker: on the strips and the bezel its red is 0.79 to 0.99 of Casio's, its green 0.74 to 0.97 and
+its blue 0.63 to 0.91. Tone for tone it is the same gold. Green and blue as shares of red, by how bright the red is:
+
+| Red | 90 to 130 | 130 to 170 | 170 to 200 | 200 to 230 | 230 to 252 |
+|---|---|---|---|---|---|
+| Casio's picture | 0.64, 0.10 | 0.70, 0.23 | 0.81, 0.53 | 0.81, 0.53 | 0.84, 0.59 |
+| ours, display case | 0.73, 0.27 | 0.80, 0.47 | 0.81, 0.49 | 0.80, 0.48 | 0.84, 0.56 |
+| Serpenti 101924 here | 0.65, 0.31 | 0.74, 0.38 | 0.80, 0.46 | 0.86, 0.58 | 0.92, 0.73 |
+
+So the darkest gold is paler than Casio's; nothing turns khaki. The Serpenti's solid gold pales more where it is bright.
+
+Plated plastic against steel: the case is smooth, with soft-edged reflections and no grain but the lined strip's; the bracelet is finely brushed all over.
+Their golds are one hue: the case's outer strip reads 206, 164, 98 and the wide link beside it 191, 148, 82.
 
 ## Known faults
 
