@@ -70,3 +70,17 @@ says so.
 - That the Roman dials do not glow rests on the pages naming no Chromalight; no night picture of one was found.
 - The light the date lens throws on the dial below it is not made.
 - The faults the 41's notes list for the shared parts hold here too.
+
+## Checks run on the finished watch
+
+- Every one of the 88 shot from the front and looked at beside Rolex's picture of the same reference: metal, bezel, bracelet and dial are
+  right on each. None failed, none gave a warning, and the console stayed clean.
+- 496,146 to 831,750 triangles, 102 to 127 draw calls. Each dial builds and paints in under half a second.
+- The 41 and the 36, five versions each from six sides, are the same as on main to 1 in 255 in all 60 pictures, and so are two Roman dials of
+  the 36. Twenty old addresses of the two open the same watch, version and title as before.
+- `tools/wrist-depth.mjs` passes on the feminine arm (125, 150, 200 mm) and the masculine one (160, 193, 215 mm), `tools/held-depth.mjs` on
+  both, each with an Oyster, a Jubilee and a President. The deepest is the case back, 0.25 mm into the skin.
+- `tools/watch3d-loopcheck.mjs` passes for all three bracelets, `tools/webkit-options-check.mjs` for all three sizes.
+- Six sides, close-ups and the display case looked at on six versions, night on three, not on all.
+
+Not checked: a real phone (only WebKit with a phone's profile), and the watch in hand.
