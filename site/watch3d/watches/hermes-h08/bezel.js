@@ -4,13 +4,14 @@
 // [R] 049628WW00_front_101 (40 px/mm), 056950WW00_crop_103, 049427WW00_side_105.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, TAU, gridGeo, merge } from '../../kit/geo.js';
-import { D, ringOf, BEZEL_Q, bezelTop, bezelFoot } from './dims.js';
+import { D, ringOf, BEZEL_Q, bezelTop, bezelFoot, deckZ } from './dims.js';
 
-const EDGE = 0.09;                  // [R] the bright line where the brushed top turns into the side
+const EDGE = 0.05;                  // [R] the bright line where the brushed top turns into the side
 const SEAM = 0.09;                  // [R] the dark line between the bezel and the case
+const LINE = 0.18;                  // [R] the black line on the case round the bezel's foot: it shows 0.07 wide beside the side's bulge
 const BULGE = 0.055;                // [E] how far the polished side stands out in its middle: its reflections sweep, 049427WW00_side_105
 const GROOVE = [18.0, 17.93];       // [R] the hairline between the top and the slope
-const SLOPE = [17.93, 7.54, 17.17, 7.46], ROUND = 0.05;   // [R] radii and heights; [E] how much it arches
+const SLOPE = [17.93, 7.56, 17.17, 7.43], ROUND = 0.045;   // [R] radii and heights; [E] how much it arches
 const RING = [17.13, 16.72];        // [R] the ring at the crystal, 0.4 wide
 const RIM = [16.66, 7.3];           // [E] where the wall down to the dial begins
 const N = 72;                       // steps in a quarter of the outline
@@ -47,6 +48,7 @@ export function buildBezel({ F, look, face }) {
   add([circle(span(0, 1, 6).map((t) => [RING[0] + (RING[1] - RING[0]) * t, 7.44 + 0.07 * Math.sin(Math.PI * t) - 0.06 * t]))], look.line ? F.lines[look.line] : B.ring, 'bezel inner ring');
   // Dark: the seam under the side, the hairline, and the gaps on both sides of the ring.
   add([
+    band((i) => { const p = at(i, LINE), q = at(i, -0.06); return [[...p, deckZ(...p) + 0.012], [...q, deckZ(...at(i, 0)) + 0.012]]; }),      // the black line round its foot
     band((i) => { const p = at(i, 0), low = bezelFoot(...p); return [[...at(i, -0.06), low - 0.25], [...at(i, -0.06), low + SEAM + 0.05]]; }),
     circle([[GROOVE[0] + 0.05, bezelTop(18, 0) - 0.05], [GROOVE[1] - 0.05, bezelTop(18, 0) - 0.05]]),
     circle([[SLOPE[2] + 0.06, 7.38], [RIM[0] - 0.02, 7.3]]),

@@ -28,35 +28,6 @@ function tile(size, mm, paint, M) {
 /** Draws `draw(x, y)` at a point and at its copies over the tile's edges, so that the picture has no seam. */
 const around = (size, reach, x, y, draw) => { for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) if (x + dx > -reach && x + dx < size + reach && y + dy > -reach && y + dy < size + reach) draw(x + dx, y + dy); };
 
-/** Glass fiber under resin, woven: short blocks of threads, lengthwise and across, laid like a broken basket weave. [R] 402990WW00_front */
-function weave(g, S) {
-  const r = rng(8), n = 9, u = S / n;
-  g.fillStyle = '#c6c6c6'; g.fillRect(0, 0, S, S);
-  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    const across = (i + 2 * j + pass) % 3 === 0, w = u * (across ? 0.62 : 1.5), h = u * (across ? 1.5 : 0.62), x = i * u + (r() - 0.5) * u * 0.3, y = j * u + (r() - 0.5) * u * 0.3;
-    const v = 176 + r() * 62, a = 0.55 + r() * 0.35;
-    around(S, 2 * u, x, y, (px, py) => {
-      g.fillStyle = `rgba(${v},${v},${v + 1},${a})`; g.fillRect(px, py, w, h);
-      g.strokeStyle = 'rgba(120,120,122,0.35)'; g.lineWidth = u * 0.05; g.strokeRect(px, py, w, h);
-    });
-    for (let k = 0; k < 5; k++) { const t = (k + r()) / 5, s = 150 + r() * 100; around(S, 2 * u, x, y, (px, py) => { g.strokeStyle = `rgba(${s},${s},${s},0.4)`; g.lineWidth = u * 0.045; g.beginPath(); if (across) { g.moveTo(px + w * t, py); g.lineTo(px + w * t, py + h); } else { g.moveTo(px, py + h * t); g.lineTo(px + w, py + h * t); } g.stroke(); }); }
-  }
-}
-/** The same stuff with a wavy, marbled look: long pale bands that swing, edged by darker threads. [R] 408396WW00_front, 408520WW00_front */
-function slate(g, S) {
-  const r = rng(21), rows = 15;
-  g.fillStyle = '#cfcfd0'; g.fillRect(0, 0, S, S);
-  const wave = (y0, a, p, q) => (x) => y0 + a * Math.sin(2 * Math.PI * (2 * x / S + p)) + a * 0.6 * Math.sin(2 * Math.PI * (5 * x / S + q));
-  for (let j = 0; j < rows; j++) {
-    const y0 = (j + 0.5 * r()) * S / rows, f = wave(y0, S * 0.022, r(), r()), dark = 118 + r() * 60, w = S / rows * (0.08 + 0.3 * r());
-    for (const dy of [-S, 0, S]) {
-      g.strokeStyle = `rgba(${dark},${dark},${dark + 4},${0.25 + 0.4 * r()})`; g.lineWidth = w; g.beginPath();
-      for (let x = 0; x <= S; x += S / 128) { const y = f(x) + dy; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
-      g.strokeStyle = 'rgba(240,240,242,0.5)'; g.lineWidth = w * 0.6; g.beginPath();
-      for (let x = 0; x <= S; x += S / 128) { const y = f(x) + dy + w; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
-    }
-  }
-}
 /** Graphene-filled composite: near black, with a fine even mottle. */
 function mottle(g, S) {
   const r = rng(5); g.fillStyle = '#8e8e8e'; g.fillRect(0, 0, S, S);
@@ -65,6 +36,8 @@ function mottle(g, S) {
 
 export function makeFinish(M) {
   const F = {}, ti = makeTitanium(M);
+  // The maker's pictures show this titanium as an even gray, lighter and cooler than the kit's.
+  for (const m of [ti.satin, ti.satinAO]) m.color.setHex(0x9b9a99); ti.blasted.color.setHex(0x969594);
   const tint = (m, hex, more = {}) => { const c = m.clone(); c.color.setHex(hex); Object.assign(c, more); return c; };
   const ao = (m) => { const c = m.clone(); c.vertexColors = true; return c; };
   const coated = (satin, bright, more) => {              // a metal or a coating on it, brushed and polished
@@ -82,9 +55,11 @@ export function makeFinish(M) {
     blue: coated(0x263f5c, 0x34547a),
     gold: coated(0xd9b28c, 0xe8c09c),
     graphene: composite(tile(512, 6, mottle, M), 0x5c5c5d, 0.55),
-    fiber: composite(tile(1024, 11, weave, M), 0xffffff, 0.45),
-    slate: composite(tile(1024, 16, slate, M), 0xffffff, 0.45),
+    fiber: composite(null, 0xffffff, 0.45),                 // its cloth: case-cloth.js
+    slate: composite(null, 0xffffff, 0.45),
   };
+  // The display case gives matt parts about half its room, and black sinks into its ground.
+  for (const [k, strength] of [['graphene', 1.2], ['dlc', 0.85]]) for (const m of [F.metals[k].satin, F.metals[k].satinAO, F.metals[k].blast]) m.userData.sparkle = { strength };
   F.plates = F.buckles = { titanium: F.metals.titanium, dlc: F.metals.dlc };
   const gloss = (hex) => new THREE.MeshPhysicalMaterial({ color: hex, metalness: 0, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 });
   const crown = (body, face = body) => ({ body, face });
@@ -92,11 +67,13 @@ export function makeFinish(M) {
     bright: crown(tint(M.polished, 0xe2dfdc)), dark: crown(tint(M.polished, 0x6e6a68)), black: crown(tint(M.polished, 0x3f3f40)),
     satin: crown(tint(ti.satin, 0x4a4a4b)), navy: crown(tint(M.polished, 0x2b568f)),
   };
+  F.crowns.satin.body.userData.sparkle = { strength: 1 };
   // Ceramic: brushed like metal on top, glossy on its sides.
   const ceramic = (top, side, ring) => ({ top: tint(ti.satin, top, { metalness: 0.6, roughness: 0.42 }), wall: gloss(side), bevel: gloss(side), ring });
+  const streaky = ti.satin.clone(); streaky.normalScale.set(0.85, 0.85);        // the bezel's grain is coarser than the case's
   const steel = tint(M.polished, 0xd9d7d4);
   F.bezels = {
-    titanium: { top: ti.satin, wall: F.metals.titanium.polished, bevel: F.metals.titanium.polished, ring: steel },
+    titanium: { top: streaky, wall: F.metals.titanium.polished, bevel: F.metals.titanium.polished, ring: steel },
     black: ceramic(0x4a4a4b, 0x141415, steel),
     white: ceramic(0xf2f2f2, 0xf0f0f0, steel),
     navy: ceramic(0x1f4a80, 0x163a6b, steel),

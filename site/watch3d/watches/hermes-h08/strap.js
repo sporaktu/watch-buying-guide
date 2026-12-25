@@ -46,6 +46,15 @@ class Skin {
       if (s > 0) this.i.push(a, b, c, a, c, d); else this.i.push(a, c, b, a, d, c);
     }
   }
+  /** Holds all of it together with empty triangles. The wrist and the hand view move whatever shares corners, and would take the tall wall of a hole,
+   *  a piece of its own, for a keeper. */
+  tie() {
+    const n = this.p.length / 3, first = new Map(), root = Array.from({ length: n }, (_, i) => { const k = `${Math.round(this.p[3 * i] * 500)},${Math.round(this.p[3 * i + 1] * 500)},${Math.round(this.p[3 * i + 2] * 500)}`; if (!first.has(k)) first.set(k, i); return first.get(k); });
+    const find = (k) => { while (root[k] !== k) k = root[k] = root[root[k]]; return k; };
+    for (let k = 0; k < this.i.length; k += 3) { root[find(this.i[k + 1])] = find(this.i[k]); root[find(this.i[k + 2])] = find(this.i[k]); }
+    for (let k = 1; k < n; k++) if (find(k) !== find(0)) { root[find(k)] = find(0); this.i.push(0, k, k); }
+    return this;
+  }
   mesh(material, name, shadow = true) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
@@ -159,6 +168,7 @@ function rubberPiece(P) {
   run(0, TAB.s, () => [TAB.x, TAB.h], () => [TAB.x, 0], 1, [1, 0], () => 0.8);
   for (const m of [-1, 1]) k.grid(2, 2, (i, j) => map(m * (i ? w(TAB.s) : TAB.x), TAB.s, j ? TAB.h : 0), () => out(0, TAB.s, 0, -1, 0), (i, j) => uv(i, j), () => 0.75);
   const side = [[-TAB.x, 0], [TAB.x, 0]]; k.grid(2, 2, (i, j) => map(side[i][0], 0, j ? T(0) : 0), () => out(0, 0, 0, -1, 0), (i, j) => uv(i, j), () => 0.6);   // the end against the case
+  const ear = [[TAB.x, T(0)], [w(0) - f(0), T(0)], [w(0), T(0) - d(0)]]; for (const m of [-1, 1]) k.grid(3, 2, (i, j) => map(m * ear[i][0], 0, j ? ear[i][1] : TAB.h), () => out(0, 0, 0, -1, 0), (i, j) => uv(i, j), () => 0.6);   // and over the cut corners
   // the smooth top before and after the panel
   const flat = (a, b, sh = one) => { const rr = span(a, b, 0.5), xs = [-1, -0.5, 0, 0.5, 1]; k.grid(rr.length, 5, (i, j) => map(xs[j] * p(rr[i]), rr[i], T(rr[i])), (i) => out(0, rr[i], 0, 0, 1), (i, j) => uv(xs[j] * p(rr[i]), rr[i]), sh); };
   flat(0, p0); flat(p1, end);
@@ -234,6 +244,9 @@ function webbingPiece(P) {
     const { runs, cut } = between(0, end, holes, Q); for (const [a, b] of runs) inside(a, b, [-Q, Q]);
     for (const s of cut) holeCell(edge, P, s, Q, P.S.o.holeR, 0, () => 0, -1, uvE, () => 0.7, null);
   }
+  // the end against the case, closed from the inside up to the cloth
+  const cut0 = xs.map((x) => [x, 0, top(x, 0)]); mid.grid(cut0.length, 2, (i, j) => map(cut0[i][0], 0, cut0[i][j + 1]), () => out(0, 0, 0, -1, 0), (i, j) => uvM(cut0[i][0], j), () => 0.5);
+  const rim = sec(0), t0 = T(0) - 0.12, ends = rim.slice(1, 8).map(([x, h], i) => [x, i < 2 ? 0 : t0 - h, h]); for (const m of [-1, 1]) edge.grid(ends.length, 2, (i, j) => map(m * ends[i][0], 0, ends[i][j + 1]), () => out(0, 0, 0, -1, 0), (i, j) => uvE(ends[i][0], j), () => 0.5);
   nose(edge, P, uvE, 0.8);
   // the thread: rows of short stitches across, each a little rope lying in its own dip
   const sew = new Skin(), W = w(5) - 0.6, n = Math.round(2 * W / (SEW.len + SEW.gap)), step = 2 * W / n;
@@ -262,11 +275,13 @@ export function buildStrap({ M, look, report }) {
   if (report) { report.bracelet = summary; reportLoop(report, 'strap', failures); }
   const color = new THREE.Color(band.color);
   if (band.kind === 'rubber') {
-    color.multiplyScalar(0.84);      // the swatch's color is the strap as lit; in this light the maker's orange, (222, 106, 46), needs the paint that much darker
+    const black = color.r + color.g + color.b < 0.16;      // black and dark gray: not darkened, and given more of the display case's room, or they sink into its ground
+    if (!black) color.multiplyScalar(0.84);      // the swatch's color is the strap as lit; in this light the maker's orange, (222, 106, 46), needs the paint that much darker
     const n = noise(3, [[16, 1], [48, 0.9], [120, 0.7]]);
     const mat = new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.66, specularIntensity: 0.4, vertexColors: true, normalMap: reliefMap(512, n, 1.3, aniso), normalScale: new THREE.Vector2(0.5, 0.5) });
+    if (black) mat.userData.sparkle = { strength: 1.1 };
     const lump = noise(5, [[9, 1], [22, 0.8], [56, 0.5]]), ribbed = mat.clone(); ribbed.normalMap = reliefMap(256, (u, v) => 0.35 * ribs(u, v) + 1.6 * lump(u, v), 4, aniso); ribbed.normalScale.setScalar(0.8);
-    for (const long of [false, true]) { const w = rubberPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.k.mesh(mat, n), w.cloth.mesh(ribbed, `${n}, canvas`)); }
+    for (const long of [false, true]) { const w = rubberPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.k.tie().mesh(mat, n), w.cloth.tie().mesh(ribbed, `${n}, canvas`)); }
     const k = new Skin(); for (const K of S.keepers) keeper(k, S, K, 1.7, RUB_TILE); group.add(k.mesh(mat, 'strap-keepers'));
   } else {
     // filaments running along each stitch, and the edges' twill: short floats, each row a step further, leaning towards the center
@@ -274,7 +289,7 @@ export function buildStrap({ M, look, report }) {
     const twill = (u, v) => { const x = u * 12 + 4 * v, c = Math.floor(x), a = x - c, y = v * 2 + c * 0.25, b = y - Math.floor(y); return Math.sin(Math.PI * a) ** 0.6 * Math.min(1, 7 * Math.min(b, 1 - b)) ** 0.7 * 0.85 + 0.15 * hash(Math.floor(a * 8), ((c % 4) + 4) % 4); };
     const base = { color, metalness: 0, roughness: 0.4, specularIntensity: 1, sheen: 0.25, sheenRoughness: 0.5, sheenColor: color.clone().lerp(new THREE.Color(0xffffff), 0.12), vertexColors: true };
     const a = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, threads, 1.0, aniso) }), b = new THREE.MeshPhysicalMaterial({ ...base, normalMap: reliefMap(512, twill, 5, aniso), map: toneMap(256, twill, 0.3, aniso) }), c = new THREE.MeshPhysicalMaterial({ ...base, color: color.clone().lerp(new THREE.Color(0x3f468c), 0.2) });
-    for (const long of [false, true]) { const w = webbingPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.mid.mesh(a, n), w.edge.mesh(b, `${n}, edge`), w.sew.mesh(c, `${n}, thread`)); }
+    for (const long of [false, true]) { const w = webbingPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.mid.tie().mesh(a, n), w.edge.tie().mesh(b, `${n}, edge`), w.sew.mesh(c, `${n}, thread`)); }
     const k = new Skin(); for (const K of S.keepers) keeper(k, S, K, 0.8, EDGE_TILE); group.add(k.mesh(b, 'strap-keepers'));
   }
   return { group };

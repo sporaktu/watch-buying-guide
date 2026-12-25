@@ -45,7 +45,7 @@ export const SPECS = {
 export const LOOP = {
   half: 88,             // [E] the same length as the bracelet, wall to clasp middle
   head: 6,              // [E] the level stretch
-  start: [19.2, 1.0],   // [R] (y, z) of the inside face at the wall: the outside then lies about half a millimeter under the lugs' tops (side-rub.png)
+  start: [19.09, 1.0],   // [R] (y, z) of the inside face at the wall: the outside then lies about half a millimeter under the lugs' tops (side-rub.png)
   heading0: -30 * DEG,  // [R] along the lug's top
   peak: 0.16, spread: 0.2, peak2: 0.74, spread2: 0.17, second: 0.75, base: 0.38,   // [E] the wrist's shape
   claspAt: 16,          // [R] the clasp's bar lies this far before the lowest point, so the clasp hangs in the middle
