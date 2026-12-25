@@ -15,6 +15,10 @@ export const SIZES = {
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
   'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
   'brew-metric': { diameter: 36, thickness: 10.75, lugToLug: 41.5 },   // M P P
+  'cape-cod-27': { called: 27, diameter: 21, thickness: 6, lugToLug: 30.6 },   // M P R
+  'cape-cod-31': { called: 31, diameter: 23, thickness: 6.75, lugToLug: 33.1 },   // M R R
+  'cape-cod-37': { called: 37, diameter: 29, lugToLug: 40.7 },   // M R
+  'cape-cod-41': { called: 41, diameter: 33, lugToLug: 46.3, of: { W408196WW00: { thickness: 10.36 }, W408275WW00: { thickness: 10.36 }, W408276WW00: { thickness: 10.36 }, W408277WW00: { thickness: 10.36 } } },   // M R, P
   'cartier-tank-15-2': { diameter: 15.2, thickness: 6.52, lugToLug: 27.9 },   // M M M; the width and the length of the case
   'cartier-tank-16-5': { diameter: 16.5, thickness: 6.2, lugToLug: 24 },   // M M M; the width and the length of the case
   'cartier-tank-22': { diameter: 22, thickness: 6.6, lugToLug: 29.5, of: { WGTA0342: { thickness: 6.35 }, WGTA0358: { thickness: 6.35 }, 'WGTA0358-brown': { thickness: 6.35 }, WGTA0010: { thickness: 6.62 }, WGTA0061: { thickness: 6.62 }, 'WGTA0061-burgundy': { thickness: 6.62 } } },   // M M M; the width and the length of the case
