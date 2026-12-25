@@ -50,9 +50,9 @@ export async function buildCrown({ F, D, report }) {
   round([[COLLAR_X, COLLAR_R - 0.05, -1, 0, 0.45], [COLLAR_X, STEM_R - 0.05, -1, 0, 0.3]]);
   round([[COLLAR_X + 0.05, STEM_R, 0, 1, 0.35], [STEM_X, STEM_R, 0, 1, 0.35]]);
   // --- the raised emblem: upright with 12 up when the case is seated dial up
-  const half = clip(emblemOutline(EMBLEM_W, 8).map(([x, y]) => [x, y]), GROOVE / 2).filter((p, i, l) => { const q = l[(i + 1) % l.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-4; });
+  const half = clip(emblemOutline(EMBLEM_W, 8).map(([x, y]) => [x, y]), GROOVE / 2).filter((p, i, l) => { const q = l[(i + 1) % l.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.06; });      // no edge shorter than its bevel is wide, or the corner folds over
   for (const side of [1, -1]) {
-    const foot = dense(half, 0.1), top = insetPoly(foot, BEVEL), m = foot.length, on = ([x, y], up) => { const r = Math.hypot(x, y + EMBLEM_Y); return [cap(r) + up, y + EMBLEM_Y, -side * x]; };
+    const foot = dense(half, 0.2), top = insetPoly(foot, BEVEL), m = foot.length, on = ([x, y], up) => { const r = Math.hypot(x, y + EMBLEM_Y); return [cap(r) + up, y + EMBLEM_Y, -side * x]; };
     const leaning = ([x, y]) => { const Y = y + EMBLEM_Y, k = fall(1); return [1, k * Y, -side * x * k]; };
     const wide = insetPoly(foot, -LINE);
     const ids = top.map((p) => skin.point(on(p, RELIEF), leaning(p)));

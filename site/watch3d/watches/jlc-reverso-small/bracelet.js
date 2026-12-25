@@ -137,9 +137,9 @@ export function buildBracelet({ M, F = null, look = null, report = null }) {
     disc(0.43, 0.012, rings); disc(0.29, 0.04, heads);
   }
   for (const [name, list, m] of [['pin wells', rings, dark], ['pin heads', heads, plain]]) { const e = new THREE.Mesh(merge(list), m); e.name = name; group.add(e); }
-  // the band's own check: the rows' tops against the smooth line through the pins. Beans dip where they meet, more than an Oyster's bars do
+  // the band's own check: the rows' tops against the smooth line through the pins.
   const poly = (k) => placeLink(L, k, shapes[k].map(([u, v]) => [u, v])), of = (odd) => shapes.map((_, k) => k).filter((k) => k % 2 === odd).map(poly);
-  const band = checkBand(L, { outer: of(0), centre: of(1), thickness: UP + DOWN, from: 1, to: N - 0.6, limits: { ripple: 0.14, step: 0.08, mismatch: 0.12 } });
+  const band = checkBand(L, { outer: of(0), centre: of(1), thickness: UP + DOWN, from: 1, to: N - 0.6 });
   failures.push(...band.failures);
   if (report) {
     report.bracelet = { ...B.summary, failures, pin0: L.pins[0], seam: L.seam, pins: L.pins.length, links: N, length: B.half, band: { ripple: band.ripple, step: band.step, mismatch: band.mismatch }, dress };

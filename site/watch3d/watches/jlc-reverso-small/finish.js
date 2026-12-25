@@ -28,6 +28,21 @@ export const LEATHERS = {
 /** The dial's colours, alike on every version but for the emblem. */
 export const DIAL = { ground: 0xdcdfe3, centre: 0xf3f5f9, ray: 0xc4c7cc, opaline: 0xe2e5e8, ink: 0x050505, printedEmblem: 0xb0b2b4 };
 
+// Where the watch is, for the light drawn below. The room's strength alone can't say: it is 1 in the studio, about an eighth in the display case, and on
+// the wrist it falls from 1 to 0.085 as evening comes. So a material looks for the wrist view's room, and there its drawn light follows the strength.
+const WHERE = `uniform float onArm;
+  #define ROOM_FULL mix( step( 0.6, envMapIntensity ), 1.0, onArm )
+  #define ROOM_LIT mix( smoothstep( 0.05, 0.1, envMapIntensity ), min( envMapIntensity, 1.0 ), onArm )
+`;
+/** Puts `code` in place of the shader's last step, and tells it whether the watch is on the wrist. */
+export function drawnLight(m, code, key) {
+  const onArm = { value: 0 };
+  m.onBeforeCompile = (s) => { s.uniforms.onArm = onArm; s.fragmentShader = WHERE + s.fragmentShader.replace('#include <opaque_fragment>', code); };
+  m.onBeforeRender = (renderer, scene) => { onArm.value = scene.children.some((o) => o.name === 'wrist room') ? 1 : 0; };
+  m.customProgramCacheKey = () => `reverso ${key}`;
+  return m;
+}
+
 /**
  * A polished face turned away from every lamp mirrors a nearly black room. The owner's rule is that none may go black, so the darkest
  * reflections are lifted to a deep tone of the metal's own colour while brighter ones keep their value.
@@ -41,10 +56,9 @@ export const DIAL = { ground: 0xdcdfe3, centre: 0xf3f5f9, ray: 0xc4c7cc, opaline
  */
 export function lifted(m, studio = 0.13, box = 0.11, facet = null, shaded = false) {
   const f = (v) => v.toFixed(3);
-  m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+  return drawnLight(m, `
       #ifdef USE_ENVMAP
-      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity );
+      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), room = ROOM_FULL, lit = ROOM_LIT, toe = smoothstep( 0.05, 0.1, envMapIntensity );
         float least = mix( ${f(box)}, ${f(studio)}, room ), mine = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
         ${facet ? `vec3 seen = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix );
         least = max( least, mine * mix( ${f(facet.lo)}, ${f(facet.hi)}, smoothstep( 0.3, 0.93, dot( seen, vec3( -0.451, 0.551, 0.702 ) ) ) ) * mix( ${f(facet.box)}, 1.0, room ) );` : ''}
@@ -54,19 +68,16 @@ export function lifted(m, studio = 0.13, box = 0.11, facet = null, shaded = fals
         vec3 deep = pow( diffuseColor.rgb, vec3( 1.0 + 0.55 * clamp( 1.0 - up / mine, 0.0, 1.0 ) ) );      // gold that mirrors gold: redder as it darkens
         outgoingLight = mix( deep / max( dot( deep, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
         float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );
-        outgoingLight += lit * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 ); }
+        outgoingLight += toe * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 ); }
       #endif
-      #include <opaque_fragment>`);
-  };
-  m.customProgramCacheKey = () => `reverso lifted ${studio} ${box} ${facet ? Object.values(facet).join(' ') : ''} ${shaded}`;
-  return m;
+      #include <opaque_fragment>`, `lifted ${studio} ${box} ${facet ? Object.values(facet).join(' ') : ''} ${shaded}`);
 }
 
 /** Shader line for leather and thread: the light a bright room scatters onto their unlit side, which the page's lamps leave nearly
  *  black. keep is a factor in the shader (the shade in a hole). It goes out at night as the lift does. */
 export const scattered = (keep = '1.0', studio = 0.24, box = 0.3) => `
   #ifdef USE_ENVMAP
-  outgoingLight += diffuseColor.rgb * ${keep} * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
+  outgoingLight += diffuseColor.rgb * ${keep} * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, ROOM_FULL ) * ROOM_LIT;
   #endif
   #include <opaque_fragment>`;
 

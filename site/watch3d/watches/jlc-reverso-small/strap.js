@@ -12,7 +12,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, merge, rng } from '../../kit/geo.js';
 import { kept } from '../../kit/kept.js';
 import { smooth } from './band.js';
-import { scattered, widest } from './finish.js';
+import { drawnLight, scattered, widest } from './finish.js';
 
 const NOSE = 2.0;                        // [E] the fold at the buckle reaches this far past its bar
 const RT = 0.7, RB = 0.2, CALF = 0.55;   // [front] the rolled edge of the hide; [E] the lining's corner; [side] the lining's thickness
@@ -371,8 +371,8 @@ export async function buildStrap({ M, S, look, renderer, report }) {
     const t = new THREE.DataTexture(p.data, p.width, p.height), wrap = i > 1 ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.wrapS = t.wrapT = wrap; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
     if (i === 0 || i === 2 || i === 4) t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.anisotropy = M.maxAniso; t.needsUpdate = true; own.push(t); return t;
   });
-  const inRoom = (name, m, studio, box) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `reverso strap ${name} scattered ${studio}`; own.push(m); return m; };
-  const varnish = ostrich ? { roughness: 0.58, specularIntensity: 0.6, clearcoat: 0.22, clearcoatRoughness: 0.42 } : { roughness: 0.42, specularIntensity: 0.8, clearcoat: 0.75, clearcoatRoughness: 0.18 };
+  const inRoom = (name, m, studio, box) => { own.push(m); return drawnLight(m, scattered('1.0', studio, box), `strap ${name} scattered ${studio}`); };
+  const varnish = ostrich ? { roughness: 0.58, specularIntensity: 0.6, clearcoat: 0.22, clearcoatRoughness: 0.42 } : { roughness: 0.42, specularIntensity: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.16 };
   const mats = {
     hide: inRoom('hide', new THREE.MeshPhysicalMaterial({ metalness: 0, map: plan, normalMap: relief, clearcoatNormalMap: relief, clearcoatNormalScale: new THREE.Vector2(0.8, 0.8), ...varnish }), 0.24, 0.3),
     lining: inRoom('lining', new THREE.MeshPhysicalMaterial({ metalness: 0, roughness: 0.68, specularIntensity: 0.5, map: calf, normalMap: calfRelief }), 0.14, 0.16),

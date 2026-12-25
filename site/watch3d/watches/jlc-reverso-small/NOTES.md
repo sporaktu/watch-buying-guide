@@ -126,7 +126,10 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
 - Skin depth on every band: at 160, 193 and 215 mm the deepest is the bracelet, 0.284 mm at 215 (limit 0.29); on the smaller arm at 125 and 150 mm the
   carriage, 0.25. Lying in either hand, dial up or turned over: 0.05 mm at most.
 - No polished part goes black in the six views, in the studio light or the display case, on the strap and on the bracelet.
-- The leathers against the maker's flat pictures: hue and creases agree. Under the page's lamps the dark alligators read lighter than the maker's.
+- The leathers against the maker's flat pictures, in the display case: the middle tone of each lies within 12 levels a channel (blue
+  11, red 9, carmine 7, green 9, black 5, grey 9, taupe 4, ostrich 12). Creases follow the same pictures.
+- The bracelet by the kit's own `checkBand` and its own limits: wander 0.016 of the thickness, steps 0.004, rows 0.014 (limits 0.10, 0.05 and 0.04).
+- On the wrist in the evening the metal darkens with the room. It glowed at first: the light drawn into it took the evening for the display case.
 - The GMT-Master II before and after: 736,705 triangles, 253 draw calls.
 
 Close-up cameras (azimuth, elevation, distance, point looked at): dial 0,0,50,0,0,2; name 0,-8,32,0,3,2; numerals -18,22,32,-5,-5,2; hands
