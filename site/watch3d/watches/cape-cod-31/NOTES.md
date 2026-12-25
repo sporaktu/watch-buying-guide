@@ -35,7 +35,7 @@ and its heights by solving the camera of two more, a side and a three-quarter ba
 |---|---|---|
 | case | case, crown | the metal |
 | back | back, or window and movement | the metal, quartz or automatic |
-| crystal | crystal | the shape of the case, arched or flat |
+| crystal | crystal | quartz or automatic, whose cases differ in height |
 | face | dial | the dial |
 | hands | hands | the dial |
 | band | strap and buckle, folding clasp, or bracelet and clasp | the strap, once or twice round, the clasp |
@@ -102,3 +102,15 @@ lamps, they keep a gray floor and mirror a soft window straight ahead (`finish.j
   bracelet's thickness.
 - How deep the emblem's relief is. Its shapes are traced, its smallest figures simplified.
 - The crown has 36 ribs, from their spacing in the front pictures.
+
+## Known faults
+
+- In the display case the name on the buckle looks nearly black; on Hermès's pictures it is a gray cut in the steel.
+- The bracelet turns away from the case a little early: its second joint stands 25.5 mm from the middle, against 25.9 above and 27.7 below on
+  Hermès's picture. A little of the bar shows beside the lugs, which it does not there.
+- Hermès's pictures show the back's emblem with finer lines than are modelled.
+
+## Not done
+
+- The buckle and the clasp do not open, and the strap cannot be changed by hand: Configure does that.
+- The quartz movement is not modelled. The back is closed and nobody shows it.

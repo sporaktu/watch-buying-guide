@@ -282,17 +282,18 @@ export default (size) => {
       const group = new THREE.Group(); group.name = 'crown';
       const R = own('CROWN_R', D.crownR), L = D.crownX1 - D.crownX0, disc = CROWN.disc * R, sag = CROWN.dome * L, ball = (disc * disc + sag * sag) / (2 * sag);
       const dome = (r) => L - 0.03 * k - ball + Math.sqrt(Math.max(0, ball * ball - r * r)), s0 = CROWN.ribs * L, s1 = dome(disc), deep = CROWN.depth * R;
+      const seat = D.crownIn - D.crownX0;      // it runs in under the rail as far as the flank, as on back-5 [R]: z where it begins
       // ribs: round backs, sharp valleys, running out on the smooth shoulder
-      const rib = (r, z, phi) => { const f = ease(0, 0.10 * L, z) * (1 - ease(s0 - 0.07 * L, s0 + 0.03 * L, z)); return [r - deep * f * (1 - Math.abs(Math.cos(CROWN.count / 2 * phi))) ** 1.3, z]; };
-      const inShade = (r, z, phi) => mix(1, 0.15, ease(0.4, 1, 1 - Math.abs(Math.cos(CROWN.count / 2 * phi))) * (z > 0.05 * L && z < s0 ? 1 : 0));
+      const rib = (r, z, phi) => { const f = ease(seat, seat + 0.10 * L, z) * (1 - ease(s0 - 0.07 * L, s0 + 0.03 * L, z)); return [r - deep * f * (1 - Math.abs(Math.cos(CROWN.count / 2 * phi))) ** 1.3, z]; };
+      const inShade = (r, z, phi) => mix(1, 0.15, ease(0.4, 1, 1 - Math.abs(Math.cos(CROWN.count / 2 * phi))) * (z > seat + 0.05 * L && z < s0 ? 1 : 0));
       const shoulder = bend([R, s0], [R, s0 + 0.09 * L], [disc + 0.16 * R, s1 - 0.015 * L], [disc + 0.05 * R, s1], 10), g = 0.03 * R;
       const parts = [
-        lathe([[[0, 0.02], [R * 0.86, 0], [R * 0.90, 0]]], { segs: 72, shade: () => 0.3 }),
-        lathe([[[R * 0.90, 0], [R * 0.96, 0.02 * L], [R, 0.07 * L], [R, 0.12 * L], ...line([R, 0.12 * L], [R, s0 - 0.08 * L], 3), ...line([R, s0 - 0.08 * L], [R, s0], 6), ...shoulder]], { segs: CROWN.count * 12, mod: rib, shade: inShade }),
+        lathe([[[0, seat + 0.02], [R * 0.86, seat], [R * 0.90, seat]]], { segs: 72, shade: () => 0.3 }),
+        lathe([[[R * 0.90, seat], [R * 0.96, seat + 0.02 * L], [R, seat + 0.07 * L], [R, seat + 0.12 * L], ...line([R, seat + 0.12 * L], [R, s0 - 0.08 * L], 3), ...line([R, s0 - 0.08 * L], [R, s0], 6), ...shoulder]], { segs: CROWN.count * 12, mod: rib, shade: inShade }),
         lathe([[[disc + 0.05 * R, s1], [disc + 0.05 * R - g * 0.4, s1 - g], [disc, s1 - g], [disc - 0.2 * g, dome(disc - 0.2 * g)]]], { segs: 96, shade: () => 0.12 }),
         lathe([Array.from({ length: 15 }, (_, i) => { const r = (disc - 0.2 * g) * (1 - i / 14); return [r, dome(r)]; })], { segs: 96 }),
         // the tube it screws down on
-        lathe([[[0.62 * R, -1.9 * k], [0.62 * R, 0.05]]], { segs: 48, shade: () => 0.2 }),      // its end lies well inside, or it shows from below
+        lathe([[[0.62 * R, -1.9 * k], [0.62 * R, seat + 0.05]]], { segs: 48, shade: () => 0.2 }),      // its end lies well inside, or it shows from below
       ];
       // the raised H on the dome, its two stems along the watch: strips that follow the dome, each with rounded edges
       const letter = [], up = 0.05 * k, e = 0.045 * k, H = CROWN.h.map((v) => v * R);

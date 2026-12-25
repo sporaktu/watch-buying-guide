@@ -31,7 +31,7 @@ const D = {
   plateHalfX: 11.75, plateHalfY: 14.4, plateR: 0.95, plateThick: 0.67,   // [R] camera solve: the screws at 10.47, 13.12
   screwX: 10.47, screwY: 13.12, screwR: 0.6,     // [R]
   medalR: 6.35, medalBorder: 0.95,               // [R] the sunk round picture and its ribbed border
-  crownX0: 14.35, crownX1: 16.7, crownR: 1.99, crownZ: 2.7,    // [R] coin edge and a low dome with a raised H
+  crownX0: 14.35, crownIn: 13.6, crownX1: 16.7, crownR: 1.99, crownZ: 2.7,    // [R] coin edge and a low dome with a raised H
 };
 
 const strap = {

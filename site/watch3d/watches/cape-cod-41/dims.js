@@ -31,7 +31,7 @@ const D = {
   plateHalfX: 13.4, plateHalfY: 15.95, plateR: 1.0, plateThick: 0.75,    // [E] the Large's, to this size
   screwX: 12.0, screwY: 14.55, screwR: 0.62,     // [E]
   medalR: 6.9, medalBorder: 1.03,                // [E]
-  crownX0: 16.35, crownX1: 18.85, crownR: 2.4, crownZ: 3.0,    // [R] coin edge and a low dome with a raised H
+  crownX0: 16.35, crownIn: 15.4, crownX1: 18.85, crownR: 2.4, crownZ: 3.0,    // [R] coin edge and a low dome with a raised H
 };
 
 const strap = {
