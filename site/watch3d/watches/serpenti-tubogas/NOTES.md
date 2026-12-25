@@ -78,6 +78,8 @@ None. No picture shows any, so in the night view nothing on the watch glows, the
 - **Metal** (`finish.js`): ninety small mirrors in the stage's dark room read as gunmetal, so each polished face takes part of its light from a
   drawn room, measured off the ribs in the maker's own front pictures: pale walls and one dark band a little below the eye. It stands still as the
   watch turns, and is off at night. Gold is deeper where it mirrors shade.
+- **Yellow gold** also gets its color by brightness, measured on the maker's fronts of 101923 and 103648: nearly orange in the shade, pale in the
+  light. In one tone all through it read as khaki.
 - **Diamonds**: the shader follows each ray through the stone's facets into a painted room.
 - **Markers**: their dark ends, where they mirror the bezel's wall, are worked out in the shader.
 - **Crystal**: two thin glass skins, with less reflection than the kit's own glass.

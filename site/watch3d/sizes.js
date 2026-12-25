@@ -79,6 +79,9 @@ export const SIZES = {
   'timex-marlin': { diameter: 34, thickness: 10, lugToLug: 41 },   // M M P
   'timex-q-marbella-blue': { diameter: 40.5, thickness: 9.5, lugToLug: 50 },   // M P P
   'tissot-prx-40-quartz': { diameter: 40, thickness: 10.4, lugToLug: 44.6 },   // M M P
+  'cartier-santos': { diameter: 39.8, thickness: 9.38, lugToLug: 47.5 },   // M M M
+  'cartier-santos-medium': { diameter: 35.1, thickness: 8.83, lugToLug: 42 },   // M M M
+  'cartier-santos-dumont': { diameter: 31.4, thickness: 7.3, lugToLug: 43.5 },   // M M M
   'tudor-royal-gold': { diameter: 40, thickness: 11.4, lugToLug: 47 },   // M P P
   'tudor-royal-36': { diameter: 36, thickness: 9.7, lugToLug: 42.4 },   // M P P
   'tudor-royal-30': { diameter: 30, thickness: 8.7, lugToLug: 35.8 },   // M P P
