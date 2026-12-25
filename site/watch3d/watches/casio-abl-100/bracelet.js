@@ -4,6 +4,7 @@
 // A link is a strip of steel folded round its two pins. Each bar is one closed body that shares no corner with another, because the wrist view takes
 // links out and copies them (docs/watch3d-wrist-view.md). Runs in node without materials: tools/watch3d-loopcheck.mjs.
 import * as THREE from '../../vendor/three.module.js';
+import { checkBand } from '../../kit/knuckle.js';
 import { polyGap } from '../../kit/link.js';
 import { D } from './dims.js';
 import { BAND, columnsAt, overhang, pieceProfile, place, solveBand, widthAt } from './band.js';
@@ -129,14 +130,28 @@ function checkBars({ short, long }, e) {
   return { bad, least, f, g };
 }
 
+/** The kit's check that a band is one smooth line, on the visible links of each half. bend: 1 as built; 0 or 3 spoils the links, to see it fail. */
+export function smooth(R, bend = 1) {
+  const n = BAND.segments, out = { failures: [] };
+  for (const half of ['short', 'long']) {
+    const H = R[half], L = { pins: H.pins.slice(0, n + 1), heading: H.heading.slice(0, n), headHeading: H.heading[n], opts: BAND };
+    const of = (row) => H.pieces.filter(p => p.row === row && p.pin < n && !p.tip).map(p => place(linkSide(p.y0, p.y1, p.bend * bend).prof, p.at, p.heading));
+    const { ripple, step, mismatch, failures } = checkBand(L, { outer: of('outer'), centre: of('inner'), thickness: BAND.thicknessUp + BAND.thicknessDown });
+    out[half] = { ripple: ripple.worst, step, mismatch }; out.failures.push(...failures.map(f => `${half} half: ${f}`));
+  }
+  return out;
+}
+
 export function buildBracelet({ F, B, report } = {}) {
   let R;
   try { R = solveBand(); } catch (err) { R = { failures: [err.message], summary: { failures: [err.message], pin0: [...BAND.pin0] } }; }
   const own = R.short ? checkBars(R, endPath()) : { bad: [] };
+  const band = R.short ? smooth(R) : { failures: [] };
   if (report) {
     report.bracelet = R.summary;
+    if (R.short) report.bracelet.smooth = { short: band.short, long: band.long };
     if (R.short) report.bracelet.bars = { least: +own.least.toFixed(3), fingers: +own.f.toFixed(3), plate: +own.g.toFixed(3) };
-    (report.warnings ||= []).push(...[...R.failures, ...own.bad].map(f => `bracelet: ${f}`));
+    (report.warnings ||= []).push(...[...R.failures, ...own.bad, ...band.failures].map(f => `bracelet: ${f}`));
   }
   if (!R.short) return { group: new THREE.Group() };
   const S = steel(), e = endPath();

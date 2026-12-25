@@ -78,7 +78,8 @@ the same amber, a little paler.
 
 ## Tricks, stated
 
-- The links' tops are bent to the loop, each to its own two pins. Real links are all alike.
+- The links' tops are bent to the loop, each to its own two pins. Real links are all alike. The kit's `checkBand` runs in the build (`smooth` in
+  `bracelet.js`): the tops wander 0.012 of the thickness about a smooth line, where 0.10 is allowed.
 - The step screen, the second time zone (UTC) and the alarm (12:00) show made-up but plausible settings.
 - The unlit segments come up only when the watch is seen from the side, and the lit ones lose a third there [P].
 - The wrist view adds and removes links to fit; the real one slides its clasp along instead.
