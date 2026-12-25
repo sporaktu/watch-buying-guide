@@ -75,6 +75,7 @@ export function makeFinish(M) {
   };
   F.sets = sets;
   F.silver = withRoom(M.rhodium || M.polished, 'polished markers', 0.8);   // markers, hands, applied GS: the same on all four
+  F.hand = withRoom(M.brushed, 'brushed hands', 0.9);                      // flat to the front, where the display case is dark
   F.edge = withRoom(M.polished, 'polished bridge edges', 0.6);             // the movements' cut bevels
   F.blued = new THREE.MeshPhysicalMaterial({ name: 'blued steel', color: COL.blued, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.1 });
   F.gilt = new THREE.MeshPhysicalMaterial({ name: 'gilt', color: COL.gilt, metalness: 1, roughness: 0.28 });

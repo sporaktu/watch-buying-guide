@@ -59,15 +59,12 @@ export const D = {
   minuteZ: [7.62, 7.95],// [R]
   secondsZ: [8.08, 8.2],// [R]
   capTop: 8.46,         // [R]
-  // --- case back (back.js): the screwed ring and its crystal, everything below z = 0 ---
-  backR: 18.5,          // [R] outer edge of the ring, a polished slope...
-  backEdgeZ: 0.3,       // [E] ...that starts here, tucked inside the mid-case
-  backFlatR: 15.9,      // [R] ...and ends on the flat satin ring that carries the engraving
-  backZ: -1.7,          // [E] that flat ring
-  backWinR: 13.9,       // [R] the window
-  backTextR: 14.95,     // [R] middle of the engraving
-  backNotches: 6,       // [R] square key notches in the slope, at 30, 90, 150... degrees
-  backNotchR: 16.9,     // [R] their middle
+  // --- case back (back.js): the screwed ring and its crystal, everything below z = 0. What differs by movement is in BACKS ---
+  backR: 18.3,          // [E] its upright edge, inside the case's opening
+  backRimR: 17.93,      // [R] outer edge of the slope that is seen...
+  backRimZ: -1.08,      // [R] ...and its height
+  backZ: -1.8,          // [R] the flat ring at the foot of the slope
+  backNotches: 6,       // [R] square key notches cut into the slope, at 30, 90, 150... degrees
   backGlassZ: -1.9,     // [M] outermost point of the back crystal: 11.7 over all
   backGlassIn: -0.8,    // [E] its inner face
   // --- movements (movement-9rb2.js, movement-9sa5.js) ---
@@ -76,6 +73,13 @@ export const D = {
 };
 
 /** What the two calibres measure, across and high. */
+// The two movements have two backs [R, both back pictures laid flat]: flatR where the slope ends, winR the window, textR the
+// middle of the engraving: on the flat satin ring of the Spring Drive, on the slope between the notches of the Hi-Beats.
+export const BACKS = {
+  '9RB2': { flatR: 15.9, winR: 14.05, textR: 15.0, notchR: 16.25 },
+  '9SA5': { flatR: 15.64, winR: 15.05, textR: 16.45, notchR: 15.95 },
+};
+
 export const MOVE = {
   '9RB2': { d: 30.0, h: 5.02 },   // [P] Monochrome
   '9SA5': { d: 31.6, h: 5.18 },   // [P] press release figures
@@ -152,8 +156,10 @@ export function checkDims(cal = '9RB2') {
   less('movement inside its holder', MOVE[cal].d / 2, D.holderR, 1);
   less('holder inside the case', D.holderR, D.wallR, 0.5);
   less('back inside the case', D.backR, D.wallR);
-  less('window inside the engraving', D.backWinR, D.backTextR, 0.8);
-  less('engraving on the flat ring', D.backTextR, D.backFlatR, 0.8);
+  const B = BACKS[cal];
+  if (B.textR < B.flatR) { less('window inside the engraving', B.winR, B.textR, 0.8); less('engraving on the flat ring', B.textR, B.flatR, 0.8); }
+  else { less('engraving on the slope', B.flatR, B.textR, 0.7); less('engraving inside the rim', B.textR, D.backRimR, 0.7); }
+  less('window inside the flat ring', B.winR, B.flatR, 0.5);
   less('hour hand over the dial', D.dialZ, D.hourZ[0], 0.2);
   less('hour hand inside the markers', HANDS.hour.tip, 10.05, 0.5);
   for (const [a, b, n] of [[D.hourZ, D.minuteZ, 'minute over hour hand'], [D.minuteZ, D.secondsZ, 'seconds over minute hand']]) less(n, a[1], b[0], 0.1);
