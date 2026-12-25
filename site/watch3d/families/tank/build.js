@@ -9,7 +9,7 @@
 //   back.js      everything below z 0 inside the back plate's outline: plate, screws, engraving.
 //   dial.js      the dial's plate and print. faces.js: what each dial looks like. numerals.js: the Roman numerals as outlines.
 //   hands.js     hour and minute hand, hubs and pin.
-//   bracelet.js  end pieces, H links and centre plates, screws; clasp.js: the folding clasp under the middle links.
+//   bracelet.js  end pieces, H links and centre plates, screws; clasp.js: the folding clasp under the middle links, clasp-push.js: the extra-large one's, with two push pieces.
 //   strap.js     the leather, its lining, stitches, holes and loops; buckle.js: the pin buckle on it.
 //   finish.js    the metals: F is the set of the version's metal.
 import { inVersions } from '../../kit/versions.js';
@@ -25,7 +25,7 @@ const UNITS = {
   // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
   hands: { key: (m) => `${m.line} ${faceOf(m.dial).hands}`, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
   band: { key: (m) => `${m.line} ${m.metal} ${m.band} ${m.loops || ''} ${m.release || ''} ${steelBand(m) ? m.back : ''}`, parts: (m) => (steelBand(m)
-    ? [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']]
+    ? [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], m.back === 'must-auto' ? ['clasp', () => import('./clasp-push.js'), 'buildClasp'] : ['clasp', () => import('./clasp.js'), 'buildClasp']]
     : [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', () => import('./buckle.js'), 'buildBuckle']]) },
 };
 
