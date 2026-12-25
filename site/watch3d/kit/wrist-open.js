@@ -66,7 +66,8 @@ export function palmSkin({ limb, section, digits, palm: { size: [L, B, H] }, con
   };
   // and the flesh that runs into it from the wrist: without it the hand's edge has a notch there
   const swell = cone([4, -17 * B, -4 * H], [far_(51), -46 * B, -10.5 * H], 11 * H, 13.5 * H), into = (d, x, y, z) => { const t = ease(0, 34, x); return t > 0 ? melt(d, swell(x, y, z) + 10 * (1 - t), 20 * t) : d; };
-  // the skin between the thumb and the forefinger: a fold hung between their bones
+  // the skin between the thumb and the forefinger: a fold hung between their bones, in bars. For each: how far along the thumb it
+  // starts, how far along the hand it ends, how thick it is, and where its end lies from the forefinger's knuckle, across and in depth
   const hung = [[20.8, 45.9, 5.7, 0, -3.9], [19.2, 68, 8, 6.4, -8.1], [18.9, 87, 6.7, 2, -0.9], [36.1, 84.4, 4, -12.6, -13.2], [42.3, 96.4, 6.5, 2.2, 4.8]].map(([s, x, r, y, z]) => cone(T.at(s * G, T.C), [far_(x), K[0][1] + y, z], r * H, r * H));
   const webs = [0, 1, 2].map((i) => { const p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 3.5); }; return cone(p(digits[i], 0.42), p(digits[i + 1], 0.42), 6.6, 6.6); });
   // where the palm ends: on the back at the knuckles, on its own side a good way out along the fingers, at the folds they bend at

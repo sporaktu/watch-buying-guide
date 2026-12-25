@@ -114,7 +114,7 @@ hand of 38,000 corners, so a worker makes it once the watch has been worn for a 
 quicker the page waits for it without standing still. After that, laying a watch in the hand takes about 0.4 s of the page's time.
 `again()` in `stage.js` draws the picture once more when the skin's program is ready: a single frame drawn before that had no ring.
 
-**What is still weaker than a photograph**: the skin is smoother than a real palm, the thumb stands very straight, and
+**What is still weaker than a photograph**: the skin is smoother than a real palm, and
 the hold is one hold: every watch is laid the same way, with the same tilt of the band.
 
 ## The files
@@ -170,12 +170,21 @@ a front end, and it shows as a swelling with a dent before it at the wrist. The 
 3 mm on the palm's side. Unlike a finger, the thumb is not drawn onto the hand's skin, because its rays only graze it there; it
 comes out through a form that thins inside it (`thenar`). If you move the thumb, `thenar` follows but `wing` does not.
 
-**An even tube with a round end is a toe.** What makes the free part a thumb (`THUMB` in `wrist-hand.js`), each of it measured on
-the scans below: it is widest at its last joint and slimmer before it; it is rather deeper than wide before that joint and a
-third wider than deep at the pad; past the joint the back steps down to the root of the nail and then runs level, while the pad
-curves up to meet it, so the tip stands high; the tip bends back a little (`BACK`). The nail covers half the length of the last
-bone and three quarters of the width there, with rounder corners than a finger's, and skin shows all round it. Laid along the
-forefinger the thumb would reach its middle joint.
+**In the open hand the thumb lies wide**, about 60 degrees from the middle finger, its broad pad half turned to the reader
+(`THUMB` in `wrist-open.js`). The edge from the wrist to its tip is nearly one line, and the skin to the forefinger hangs in a
+deep U (`hung` in `palmSkin`: five bars from the thumb's bone to the forefinger's side). Those bars and the ball of the thumb also
+carry the watch: a palm 1 mm lower there leaves a small head in the air, and a bump of 2 mm opens a stiff bracelet. After any
+change run `held-depth.mjs` over every watch; the first to complain are `constellation-25`, `gs-lake-suwa`, `octo-finissimo`,
+`citizen-tsuyosa` and `formex-aria`.
+
+**An even tube with a round end is a toe.** What makes the free part a thumb (`THUMB` in `wrist-hand.js`), each of it measured
+on the scans below or on photographs of open hands: it is stout, a fifth to a third wider than the forefinger all along; it is
+widest at the pad, just past its last joint, and a little slimmer before that joint; it is about as deep as wide at its base and
+a quarter wider than deep at the pad; its tip is broad and blunt; two creases cross the inside of the joint and one fold its
+root; past the joint the back steps down to the root of the nail and then runs level, while the pad curves up to meet it, so the
+tip stands high; the tip bends back a little (`BACK`). The nail covers half the length of the last bone and three quarters of
+the width there, with rounder corners than a finger's, and skin shows all round it. Laid along the forefinger the thumb would
+reach its middle joint.
 
 The shape was checked against three scans of real hands, laid over ours in cross-sections every 10 mm: a man's forearm
 ([Razionale, CC BY 4.0](https://zenodo.org/records/4646752)), a hand by photogrammetry

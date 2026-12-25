@@ -16,7 +16,7 @@ export function meld(a, b, k, out) {
 // Half its width, how far its back and its pad stand off the line of the bones, by joints: 0 the knuckle, 1 and 2 the next
 // two, 3 the tip; for a finger 20.6 mm across its middle joint. The thumb has a joint fewer and starts at 1.
 export const FINGER = [[-0.6, 4, 4, 4], [-0.28, 5, 5, 5], [-0.08, 7.6, 7.4, 8], [0.12, 9.4, 9, 10.2], [0.35, 9.8, 9, 10.9], [0.68, 9.5, 8.7, 10.2], [0.88, 10, 9.1, 9.2], [1, 10.3, 9.6, 8.5], [1.14, 9.9, 8.9, 8.9], [1.45, 9.0, 7.7, 9.3], [1.78, 8.8, 7.4, 8.5], [2, 9.1, 7.6, 7.6], [2.2, 8.8, 6.9, 8.0], [2.5, 8.5, 5.9, 8.8], [2.8, 8.2, 5.5, 8.4], [3, 7.9, 5.2, 7.8]];
-// Widest at its last joint and slimmer either side of it; from there the back steps down to the root of the nail and then runs
+// Stout: widest at the pad, just past its last joint, a little slimmer before that joint and full again at its root; from there the back steps down to the root of the nail and then runs
 // level, while the pad curves up to a tip that stands high, just under the nail. An even tube with a round end is a toe.
 export const THUMB = [[0, 4, 4, 4], [0.6, 6.4, 6.2, 6.4], [0.8, 8.2, 7.8, 8.2], [0.94, 9.9, 9.1, 9.9], [1.1, 11.6, 10.2, 11.6], [1.28, 12.2, 10.4, 12.4], [1.48, 11.8, 10.1, 12.2], [1.7, 11.3, 9.7, 11.3], [1.88, 11.3, 10.2, 10.7], [2, 11.6, 10.3, 10.5], [2.1, 12.1, 9.5, 11.1], [2.22, 12.6, 8.4, 11.9], [2.34, 12.6, 7.4, 12.1], [2.46, 12.1, 6.7, 11.7], [2.58, 11.3, 6.2, 10.8], [2.7, 10.2, 5.8, 9.5], [2.84, 9, 5.3, 8.1], [3, 7.9, 4.8, 6.6]];
 const BACK = 3;        // how far a thumb's tip bends back off the line of its last bone
@@ -146,8 +146,9 @@ export function sweep(f, hand, to, bare) {
       if (s < last && mine < 0.999) { const g = 0.4, h = unit([hand(p[0] + g, p[1], p[2]) - hand(p[0] - g, p[1], p[2]), hand(p[0], p[1] + g, p[2]) - hand(p[0], p[1] - g, p[2]), hand(p[0], p[1], p[2] + g) - hand(p[0], p[1], p[2] - g)]); n = unit(n.map((w, i_) => w * mine + h[i_] * (1 - mine))); }
       // where the last joint's marks give way to the nail's: just before its root, but under a thumb at the fold, where the change does not show
       const J = s < (f.thumb ? knots[2] + 5 + (root - knots[2] - 5) * ease(-0.75, 0.25, b) : root) ? near : 3;
-      // for the skin's own marks: 40 times the nearest joint's number, and the millimetres past it; to its side; to its back; how much finger
-      const nail = J === 3 ? 6.6 / f.nail[0] : 1, x = J === 3 ? 113.6 + (s - sn) * nail : 40 * mark + clamp(s - knots[near], -19, 19) * (f.thumb && near === 2 ? 1 - 0.62 * ease(0.2, -0.4, b) : 1);      // the two lines inside a thumb's last joint are drawn where its two creases are
+      // for the skin's own marks: 40 times the nearest joint's number, and the millimetres past it; to its side; to its back; how much finger.
+      // Inside a thumb's last joint they are drawn out, so that the two lines there lie in its two creases
+      const nail = J === 3 ? 6.6 / f.nail[0] : 1, x = J === 3 ? 113.6 + (s - sn) * nail : 40 * mark + clamp(s - knots[near], -19, 19) * (f.thumb && near === 2 ? 1 - 0.62 * ease(0.2, -0.4, b) : 1);
       let mx = x, my = r * a * (J >= 2 ? 5.6 / f.nail[1] : 1);
       // the skin's shader draws a nail with squarer corners than a thumb's: its places are drawn in or out to match the plate above
       if (f.thumb && J === 3) { const a_ = abs(x - 113.6) / 6.6, b_ = abs(my) / 5.6, g = a_ + b_ < 0.01 ? 1 : (a_ ** 2.6 + b_ ** 2.6) ** (1 / 2.6) / (a_ ** 3 + b_ ** 3) ** (1 / 3); mx = (x - 113.6) * g; my *= g; 
