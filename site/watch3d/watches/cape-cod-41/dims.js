@@ -61,7 +61,7 @@ const deep = {
     railTop: [[0, 10], [4, 9.95], [9, 9.6], [12.5, 9.15], [14.8, 8.6], [17.6, 7.5], [20.6, 5.6], [22.5, 3.4], [23.3, 1.7]],   // [E]
     railUnder: [[0, 6.6], [3.4, 6.5], [7.4, 6.2], [10.7, 5.8], [14, 5.2], [16.4, 4.4], [17.7, 3.6], [19.3, 2.5], [20.9, 1.6], [23.3, 0.9]],   // [E]
     flankZ: 1.9, faceZ: 9.45, glassZ: 9.5, glassThick: 0.9, crownZ: 4.2, secondsLen: 11.3,             // [E]
-  }, strap: { barZ: 3.1 } },                                        // [E]
+  }, strap: { barZ: 3.1 }, case: { END: { out: 0.14, high: 3.0, low: 1.95, r: 0.05 } } },      // [E] the steps under the ends clear the back's bevel
   // in titanium: 10.36 mm in all [M, by the press]. The case is solved from five press photographs at once, good to 0.25 mm: its top is
   // 8.8 over the plate's face. What is left is the window behind and the crystal in front [E]
   anthracite: { D: { ...DEEP, flush: true,                          // rails and body are one surface

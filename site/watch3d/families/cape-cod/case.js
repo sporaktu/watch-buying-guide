@@ -244,7 +244,17 @@ export default (size) => {
       const q = [[x, 0, i ? za : size.faceZ(0) + dip(0)], [x, 0, zc], [x, t * yc, zc], [x, t * ya, za]];
       if (s * t > 0) quad(q[0], q[1], q[2], q[3], [s, 0, 0], 0.12); else quad(q[0], q[3], q[2], q[1], [s, 0, 0], 0.12);
     }
-    quad([-hx, -yb[yb.length - 1], foot], [-hx, yb[yb.length - 1], foot], [hx, yb[yb.length - 1], foot], [hx, -yb[yb.length - 1], foot], [0, 0, -1], 0.12);
+    const hy = yb[yb.length - 1], eye = D.plateZ ? own('EYE', 12.8) : 0;      // [E] open where a window in the back shows the movement
+    if (!eye) quad([-hx, -hy, foot], [-hx, hy, foot], [hx, hy, foot], [hx, -hy, foot], [0, 0, -1], 0.12);
+    else {
+      const m = 96, on = (i) => { const a = 2 * Math.PI * (i + 0.5) / m; return [Math.cos(a), Math.sin(a)]; }, far = ([x, y]) => { const s = Math.max(Math.abs(x) / hx, Math.abs(y) / hy); return [x / s, y / s, foot]; };
+      const near = ([x, y]) => [eye * x, eye * y, foot], corner = (a, b) => [a, b].every((p) => Math.abs(Math.abs(p[0]) - hx) < 1e-9) || [a, b].every((p) => Math.abs(Math.abs(p[1]) - hy) < 1e-9);
+      for (let i = 0; i < m; i++) {
+        const p = on(i), q = on((i + 1) % m), a = far(p), b = far(q);
+        quad(near(p), near(q), b, a, [0, 0, -1], 0.12);
+        if (!corner(a, b)) for (const v of [a, b, [Math.sign(a[0] + b[0]) * hx, Math.sign(a[1] + b[1]) * hy, foot]]) corners.push([v, [0, 0, -1], 0.12]);
+      }
+    }
     // --- the floor under the dial
     const fx = D.openHalfX + 0.1, fy = D.openHalfY + 0.1;
     quad([-fx, -fy, floor], [fx, -fy, floor], [fx, fy, floor], [-fx, fy, floor], [0, 0, 1], 0.3);
