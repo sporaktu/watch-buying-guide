@@ -65,7 +65,7 @@
   </div>
   <div class="hq-map" id="hqMap" tabindex="0" role="group" aria-label="World map of head offices" aria-describedby="hqDesc">
     <canvas aria-hidden="true"></canvas>
-    <p class="vh" id="hqDesc">The list of brands by country, after the map, holds everything on it. Arrow keys move the map, plus and minus zoom, and 0 shows the whole world.</p>
+    <p class="vh" id="hqDesc">The list of brands by country, after the map, holds everything on it. Arrow keys move the map, plus and minus zoom, 0 shows the whole world, and Escape closes what is open.</p>
     <p class="hq-fail" id="hqFail" hidden>The outlines didn't load, so the pins stand alone. Reload the page when you're back online.</p>
     <div class="hq-tip" id="hqTip" aria-hidden="true" hidden></div>
     <div class="hq-zoom">
@@ -73,7 +73,8 @@
       <button type="button" id="hqOut" aria-label="Zoom out">−</button>
       <button type="button" id="hqWhole">Whole map</button>
     </div>
-    <p class="hq-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">GeoNames</a></p>
+    <p class="hq-bar" id="hqBar" aria-hidden="true" hidden></p>
+    <p class="hq-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">GeoNames</a></p>
   </div>
   <div class="hq-side"><div class="hq-list" id="hqList"></div></div>
   <section class="hq-card" id="hqCard" hidden></section>
