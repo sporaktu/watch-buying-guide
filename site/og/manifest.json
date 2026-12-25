@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "afc96912907de038",
-  "sha": "3c3b0529c04c2b28"
+  "sha": "7a6711ae1a75a069"
  },
  "watches": {
   "navitimer": {
@@ -335,6 +335,10 @@
   "jlc-reverso-small": {
    "input": "8c8dcf0453d470c9",
    "sha": "775bd0aa6cce01b3"
+  },
+  "serpenti-tubogas": {
+   "input": "b955e938d948cbb9",
+   "sha": "5e1b6040a0e99e02"
   }
  },
  "brands": {

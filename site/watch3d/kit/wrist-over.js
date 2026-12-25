@@ -14,7 +14,8 @@ const NA = 120, ROW = 2, SIN = Float64Array.from({ length: NA }, (_, j) => sin(j
 /** A watch as a cuff feels it: for every millimetre along the arm and every two degrees round it, how far out from the arm's middle the
  *  watch and its band reach. add() takes any point of them. */
 export function makeBulk() {
-  const x0 = -44, rows = 96, cols = 180, far = new Float32Array(rows * cols);
+  const x0 = -60, rows = 112, cols = 180,      // from high on the forearm, where a long coil ends, to past the crown
+    far = new Float32Array(rows * cols);
   const b = {
     from: Infinity, to: -Infinity,
     add(x, y, z) {

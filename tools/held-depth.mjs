@@ -16,12 +16,14 @@
 //   - a part goes more than 0.29 mm through the skin (the limit on the wrist), or the skin gives more than 2 mm;
 //   - neither head nor band comes within 0.5 mm of the skin, or there is no band;
 //   - the head is nowhere within 1.5 mm of the skin beneath it (with the dial up a watch is carried by its first links, and the hand is hollow
-//     under it), unless it sits on a strap that runs under its middle and lies on the hand;
+//     under it), unless it sits on a strap that runs under its middle and lies on the hand, or on a sprung coil: that is stiff, stands on the
+//     palm and carries the head some 4 cm up, so there it is the coil that must lie on the hand;
 //   - a link has come open: two meshes of the band that met edge to edge as the watch was built lie more than 0.1 mm apart, so that one sees into
 //     the link or through it (tools/watch3d-seams.mjs), or the check does not notice one of them pulled 1 mm away;
 //   - one sees the hand through more than 0.25 mm² of the band beside a lug, because the inner side of what is there is not drawn (tools/watch3d-through.mjs),
 //     or the check does not notice such a hole made on purpose;
-//   - the measuring does not notice the hand brought 1 mm up into the head or the band, whichever carries the watch, and 6 mm up into the other;
+//   - the measuring does not notice the hand brought 1 mm up into the head or the band, whichever carries the watch, and 6 mm up into the other
+//     (into a head on a coil: up to 60 mm);
 //   - the page reported an error.
 // Exit 2 is wrong usage.
 
@@ -162,8 +164,8 @@ await run(async () => {
       for (const { arm, mm } of hands) for (const stop of ['hand', 'handback']) {
         const where = `${name}, ${arm} ${mm}, ${stop}`, fail = (why) => { bad.push(`${where}: ${why}`); console.log(`    FAIL: ${why}`); };
         const now = await ask(`stop('${stop}', '${arm}', ${mm})`), parts = await ask('measure()'), gives = now.hand ? now.hand.dent : NaN, { head, band } = parts;
-        const up = await ask('measure(1)'), felt = ['head', 'band'].filter(k => up[k] && up[k].through > LIMIT && up[k].through > parts[k].through + 0.25), lies = ['head', 'band'].filter(k => parts[k] && parts[k].through > -LIES), onStrap = head && head.through < -LIFT && band && band.through > -LIES && Math.abs(head.low - band.high) < LIES;
-        console.log(`${where.padEnd(52)} ${Object.entries(parts).map(([k, e]) => `${k} ${n2(e.through)}`).join('  ')}${onStrap ? '  head on its strap' : ''}  gives ${n2(gives)}${gives > GIVES ? ` at ${now.hand.at}` : ''}  (${now.how}, fingers ${now.hand ? now.hand.closed.map(c => c.toFixed(2)).join(' ') : '?'})  1 mm in: ${felt.map(k => `${k} ${n2(up[k].through)}`).join(' ') || 'nothing noticed'}`);
+        const up = await ask('measure(1)'), felt = ['head', 'band'].filter(k => up[k] && up[k].through > LIMIT && up[k].through > parts[k].through + 0.25), lies = ['head', 'band'].filter(k => parts[k] && parts[k].through > -LIES), onStrap = head && head.through < -LIFT && band && band.through > -LIES && Math.abs(head.low - band.high) < LIES, onCoil = now.how === 'coil' && stop === 'hand' && head && head.through < -LIFT && band && band.through > -LIES;
+        console.log(`${where.padEnd(52)} ${Object.entries(parts).map(([k, e]) => `${k} ${n2(e.through)}`).join('  ')}${onStrap ? '  head on its strap' : onCoil ? '  head on its coil' : ''}  gives ${n2(gives)}${gives > GIVES ? ` at ${now.hand.at}` : ''}  (${now.how}, fingers ${now.hand ? now.hand.closed.map(c => c.toFixed(2)).join(' ') : '?'})  1 mm in: ${felt.map(k => `${k} ${n2(up[k].through)}`).join(' ') || 'nothing noticed'}`);
         if (now.stop !== stop || now.arm !== arm || now.mm !== mm) fail(`the page shows ${now.stop}, ${now.arm} ${now.mm}`);
         for (const [k, e] of Object.entries(parts)) if (e.through > LIMIT) fail(`${k} is ${e.through.toFixed(3)} through the skin, at ${e.at.map(x => x.toFixed(1))} (${e.mesh})`);
         const torn = await ask('torn()');
@@ -172,10 +174,10 @@ await run(async () => {
         const holes = (await ask('holes()')).filter(h => h.mm2 > HOLE); if (holes.length) fail(`one sees the hand through the band: ${holes.slice(0, 4).map(h => `${h.mm2.toFixed(2)} mm² of ${h.mesh} at ${h.lug} o'clock, from ${h.up} degrees up and ${h.round} round`).join('; ')}`);
         if (!(await ask('holes(true)')).some(h => h.mm2 > 100)) fail('the self-test did not notice a hole made on purpose');
         if (!(gives <= GIVES)) fail(`the skin gives ${n2(gives)}`);
-        if (!lies.length || !head || (head.through < -LIFT && !onStrap)) fail(`the watch does not lie in the hand: its head is ${head ? (head.through < -9 ? `more than ${LIFT}` : n2(-head.through)) : '?'} above the skin`); if (!band) fail('no part named bracelet or strap was measured');
+        if (!lies.length || !head || (head.through < -LIFT && !onStrap && !onCoil)) fail(`the watch does not lie in the hand: its head is ${head ? (head.through < -9 ? `more than ${LIFT}` : n2(-head.through)) : '?'} above the skin`); if (!band) fail('no part named bracelet or strap was measured');
         // the head or the band carries the watch, and that one must be felt at once; the other may only pass a steep side of the hand, and is felt a little later
         if (!felt.length) fail('the self-test did not notice the hand 1 mm up into the watch');
-        for (const k of ['head', 'band'].filter(k => !felt.includes(k))) { const d = (await ask('measure(6)'))[k]; if (!d || d.through < LIMIT) fail(`the self-test did not notice the hand 6 mm up into the ${k}: ${d ? n2(d.through) : 'not measured'}`); }
+        for (const k of ['head', 'band'].filter(k => !felt.includes(k))) { let d = null; for (const mm_ of onCoil && k === 'head' ? [30, 45, 60] : [6]) { d = (await ask(`measure(${mm_})`))[k]; if (d && d.through >= LIMIT) break; } if (!d || d.through < LIMIT) fail(`the self-test did not notice the hand ${onCoil && k === 'head' ? 60 : 6} mm up into the ${k}: ${d ? n2(d.through) : 'not measured'}`); }
         if (shots) { await page.frames(2, 100); writeFileSync(path.join(shots, `${name}-${arm}-${mm}-${stop}.png`), await page.screenshot()); }
       }
     }

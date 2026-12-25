@@ -125,6 +125,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | File | What is in it |
 |---|---|
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
+| `coil.js` | A sprung coil, a bracelet with no clasp: its shape off the wrist, and how it is wound round an arm. Numbers and geometry only; node can run it |
 | `wrist-hand.js` | The four fingers and the thumb, each a closed surface of its own, and where the ring sits. Numbers only |
 | `wrist-arm.js` | The forearm, wrist, palm and knuckles as one form, the elbow and upper arm, how open each part of it all is to the light, the skin's maps (veins, pink and pale places, creases, pores) and where the fine hairs grow. Numbers only |
 | `wrist-open.js` | The open hand: how its fingers and thumb lie, the relief of the palm and its folds. Measures and numbers only; `wrist-arm.js` builds it |
@@ -400,6 +401,21 @@ The head never moves. The watch's own geometry is kept, and put back when the vi
 wrist needs beyond what was built; `how`, whether that was made up by `links`, by the `strap` or was `drawn` out; `links` and
 `pitch`, how many were put in (or, below 0, taken out) and how long one is; `slid`, how far a strap was moved in its buckle; and
 `drawn`, how much what is left stretched the part underneath (1 is not at all).
+
+### A sprung coil
+
+The Bulgari Serpenti Tubogas has a bracelet with no clasp: a spring that winds round the wrist once or twice and up the forearm. None
+of the above fits it, so it has a way of its own (`coil.js`; `wind()` and `sprung()` in `wrist.js`). A mesh made by `coilMesh()` carries
+`userData.coil`, and a watch with such a mesh is never sorted into links, halves and a clasp. A watch without one never comes near this code.
+
+- The band is drawn flat once and bent along a path. Off the wrist that is a round spring (`freePath`); on the wrist it leaves the watch as
+  it is fixed there, comes down on the skin and follows the arm as drawn, also where the forearm grows wider (`wornPath`).
+- Its length is the same on every wrist. A larger wrist is covered by fewer turns; nothing is added, taken out or drawn out.
+- Where a turn lies along the arm goes by its angle round the wrist, so the turns keep clear of the head and of each other.
+- In the open hand it cannot be parted, and a real one stands up on the palm as a coil. So it does here, and the head is some 4 cm up. For the
+  case back it is drawn 22 mm open, as one does with the fingers.
+- `handle.wrist.how` is `coil`. `wrist-depth.mjs` then asks for no clasp and measures the turns up the forearm against the arm as
+  drawn; `held-depth.mjs` lets the coil carry the head.
 
 ### What a new watch must have for this to work
 
