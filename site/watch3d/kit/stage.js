@@ -280,6 +280,8 @@ export function freeGroup(group, shared, own) {
  *                the whole container. Asked at each change of size, and when the page calls the handle's reframe()
  *        onControls: called whenever a control's name, picture or state has changed, for a page that draws a line of its own
  *                from the handle's controls. The stage's own row is still made; the page may leave it unseen
+ *        look: 'sharp' or 'plain', whatever the address says (kit/sharp.js). onLook: called with nothing once the sharper look is
+ *                in, a few seconds after the watch on a first visit; `look` and `report.look` on the handle then name its parts.
  *        onNear: called with true when the reader has come closer than the view they chose by a fifth, and with false when back
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
