@@ -156,6 +156,13 @@ export const stampSize = () => [SCRIPT_W * STAMP.high + 2 * STAMP.pad, 1.5 * STA
 
 // in its own room (rooms.js) leather takes most of its light from there: the stage's lamps stand above 12, and left the half below 6 in the dark
 const LAMPS = 'reflectedLight.directDiffuse *= 1.0 - 0.65 * tankRoom; reflectedLight.indirectDiffuse *= 1.0 + 0.5 * tankRoom; reflectedLight.directSpecular *= 1.0 - 0.75 * tankRoom;\n#ifdef USE_CLEARCOAT\nclearcoatSpecularDirect *= 1.0 - 0.75 * tankRoom; clearcoatSpecularIndirect *= mix( 1.0, GLEAM, tankRoom );\n#endif\nreflectedLight.indirectSpecular *= mix( 1.0, GLEAM, tankRoom );';
+// The display case has a broad warm panel over it, which lay as a brown veil over the shiny hides where the maker's are deep and black with
+// a few sharp lights: there a shiny hide keeps the bright reflections and drops the dim ones. (The case lights a room at a strength near 0.13.)
+const DEEP = `
+  #if defined( USE_CLEARCOAT ) && defined( USE_ENVMAP )
+  { float inCase = ( 1.0 - tankRoom ) * ( 1.0 - step( 0.4, envMapIntensity ) ), veil = dot( clearcoatSpecularIndirect, vec3( 0.2126, 0.7152, 0.0722 ) );
+    clearcoatSpecularIndirect *= mix( 1.0, 0.12 + 0.88 * smoothstep( 0.03, 0.3, veil ), inCase ); reflectedLight.indirectSpecular *= 1.0 - 0.75 * inCase; }
+  #endif`;
 /** The materials of one leather: { hide, lining, thread, sewn, hole, dispose }. */
 export async function makeLeather(id, { M, room = null }) {
   const L = LEATHERS[id], own = [], keep = (x) => { own.push(x); return x; }, gator = L.kind === 'alligator', gleam = (L.gleam || 1).toFixed(2);
@@ -176,9 +183,9 @@ export async function makeLeather(id, { M, room = null }) {
             vec3 along = c1 * b0.x + c0 * b1.x, across = c1 * b0.y + c0 * b1.y; float most = max( dot( along, along ), dot( across, across ) );
             if ( most > 0.0 ) normal = normalize( normal + ( along * press.x + across * press.y ) * inversesqrt( most ) ); }`)
         .replace('#include <opaque_fragment>', `outgoingLight *= mix( 1.0, keepLight, 0.7 );\n${scattered('keepLight', studio, box)}`);
-      roomed(m, s, LAMPS.replaceAll('GLEAM', gleam));
+      roomed(m, s, LAMPS.replaceAll('GLEAM', gleam) + (L.gloss === 2 ? DEEP : ''));
     };
-    m.customProgramCacheKey = () => `tank leather ${name} ${gleam}`;
+    m.customProgramCacheKey = () => `tank leather ${name} ${gleam} ${L.gloss || 0}`;
     return keep(m);
   };
   const seam = 'float inRow = exp( - pow( vRow.x / 0.42, 2.0 ) ), hole = exp( - pow( ( fract( vRow.y + 0.5 ) - 0.5 ) / 0.1, 2.0 ) ); keepLight *= 1.0 - inRow * ( 0.35 + 0.55 * hole );';
