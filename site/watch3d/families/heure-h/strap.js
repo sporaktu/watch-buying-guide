@@ -77,7 +77,7 @@ function strapOf(S) {
         to.push(sheet(33, 4, (i, j, t) => { const [s, x] = spot(i, j); p.put(s, x, side, 0, t); }, (i, j, t) => uv(...spot(i, j), t), facing(h, side)));
       }
     }
-    for (const h of holes) out.edge.push(gridGeo(33, 2, (i, j, t) => { const a = (TAU * (i % 32)) / 32; p.put(h + B.holeR * Math.cos(a), B.holeR * Math.sin(a), j ? 1 : -1, 0, t); }, (i, j, t) => uv(i / 8, j, t), { flip: p.flat }));
+    for (const h of holes) out.edge.push(gridGeo(33, 2, (i, j, t) => { const a = (TAU * (i % 32)) / 32; p.put(h + B.holeR * Math.cos(a), B.holeR * Math.sin(a), j ? 1 : -1, 0, t); }, (i, j, t) => uv(i / 8, j, t), { flip: !p.flat }));   // its wall faces the middle of the hole
     // the painted edges, round from the outside to the inside
     const arcs = [...range(0, 1, 4).map((a) => [1, a]), ...range(1, 0, 4).map((a) => [-1, a])];
     const rim = (s, k, [side, a]) => { const w = p.half(s), e = p.ease(w); return [k * (w - e + e * Math.sin((a * Math.PI) / 2)), side, e * (1 - Math.cos((a * Math.PI) / 2))]; };
