@@ -4,7 +4,7 @@
 //            'epsom': a fine pressed cross-hatch; 'goat': pebbles with a metallic sheen; 'alligator': large square scales; 'rubber'
 //   thread   the stitching: its own pale thread, or the leather's color; none on rubber
 //   edge     the painted edge; lining: the side on the skin
-const EDGE = 0x45302c, TAN = 0xb9763a;      // [R] nearly every color has the same dark brown edge and the same tan lining
+const EDGE = 0x45302c, TAN = 0xba7a43;      // [R] nearly every color has the same dark brown edge and the same tan lining
 const PALE = 0xece8df;                      // [R]
 export const LEATHERS = {
   orange: { grain: 'swift', hex: 0xf1641e, thread: 0xe85812, edge: EDGE, lining: TAN },
