@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the installable app: the manifest, its icons, and the service worker (site/sw.js) across deploys and offline.
 //
-//   node tools/app-check.mjs [--port N] [--base /path/]      (default port 8790, base /; it runs its own server there)
+//   node tools/app-check.mjs [--port N] [--base /path/] [--build]   (default port 8790, base /; --build checks tools/build.mjs dist output)
 //
 // It makes three copies of site/, stamped as versions check-1, check-2 and check-3 with tools/stamp.mjs, each with a
 // line added to js/main.js, js/picks.js and js/brands.js that writes the version into the page. It serves them in turn
@@ -29,31 +29,42 @@ const BIG = ['img']; // linked, not copied: stamp.mjs must never write to what i
 
 async function main() {
   const args = process.argv.slice(2);
-  let port = 8790, basePath = '/';
+  let port = 8790, basePath = '/', useBuild = false;
   while (args[0] && args[0].startsWith('--')) {
     if (args[0] === '--port') { port = Number(args[1]); args.splice(0, 2); }
     else if (args[0] === '--base') { basePath = args[1]; args.splice(0, 2); }
+    else if (args[0] === '--build') { useBuild = true; args.splice(0, 1); }
     else throw new UsageError(`unknown option ${args[0]}`);
   }
   if (!basePath.startsWith('/')) basePath = '/' + basePath;
   if (!basePath.endsWith('/')) basePath += '/';
-  if (args.length || !(port > 0)) throw new UsageError('usage: node tools/app-check.mjs [--port N] [--base /path/]');
+  if (args.length || !(port > 0)) throw new UsageError('usage: node tools/app-check.mjs [--port N] [--base /path/] [--build]');
 
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'app-check-'));
   let server = null;
   const bad = [];
+  const probe3d = useBuild ? 'watch3d/kit/stage.js' : 'watch3d/kit/geo.js';
   try {
     // ---- The three versions.
     const dirs = {};
     const start = Date.now() / 1000 - 100;
     for (const [n, v] of ['check-1', 'check-2', 'check-3'].entries()) {
       const d = dirs[v] = path.join(tmp, v);
-      cpSync(SITE, d, { recursive: true, filter: (src) => !BIG.includes(path.relative(SITE, src)) });
-      for (const b of BIG) symlinkSync(path.join(SITE, b), path.join(d, b));
-      await new Promise((resolve, reject) => spawn(process.execPath, [path.join(TOOLS, 'stamp.mjs'), v, d], { stdio: 'ignore' })
-        .on('exit', (c) => (c ? reject(new Error('stamp.mjs failed')) : resolve())));
+      if (useBuild) {
+        const src = path.join(tmp, `src-${v}`);
+        cpSync(SITE, src, { recursive: true, filter: (p) => !BIG.includes(path.relative(SITE, p)) });
+        for (const b of BIG) symlinkSync(path.join(SITE, b), path.join(src, b));
+        for (const f of ['main', 'picks', 'brands', 'lab', 'map']) appendFileSync(path.join(src, 'js', f + '.js'), `\ndocument.documentElement.dataset.check${f[0].toUpperCase() + f.slice(1)} = '${v}';\n`);
+        await new Promise((resolve, reject) => spawn(process.execPath, [path.join(TOOLS, 'build.mjs'), '--site', src, '--out', d, '--version', v], { stdio: 'ignore' })
+          .on('exit', (c) => (c ? reject(new Error('build.mjs failed')) : resolve())));
+      } else {
+        cpSync(SITE, d, { recursive: true, filter: (src) => !BIG.includes(path.relative(SITE, src)) });
+        for (const b of BIG) symlinkSync(path.join(SITE, b), path.join(d, b));
+        await new Promise((resolve, reject) => spawn(process.execPath, [path.join(TOOLS, 'stamp.mjs'), v, d], { stdio: 'ignore' })
+          .on('exit', (c) => (c ? reject(new Error('stamp.mjs failed')) : resolve())));
 
-      for (const f of ['main', 'picks', 'brands', 'lab', 'map']) appendFileSync(path.join(d, 'js', f + '.js'), `\ndocument.documentElement.dataset.check${f[0].toUpperCase() + f.slice(1)} = '${v}';\n`);
+        for (const f of ['main', 'picks', 'brands', 'lab', 'map']) appendFileSync(path.join(d, 'js', f + '.js'), `\ndocument.documentElement.dataset.check${f[0].toUpperCase() + f.slice(1)} = '${v}';\n`);
+      }
       // Each deploy's files dated 20 s apart, as real deploys are, so the server never takes one for another's.
       for (const e of readdirSync(d, { recursive: true, withFileTypes: true })) if (e.isFile()) utimesSync(path.join(e.parentPath, e.name), start + n * 20, start + n * 20);
     }
@@ -121,15 +132,15 @@ async function main() {
       const cards = await show('picks/');
       const found = await search('seiko');
       const img = await page.evaluate(`(async () => { const i = document.querySelector('#picks .card img'); i.scrollIntoView(); for (let n = 0; n < 50 && !(i.complete && i.naturalWidth); n++) await new Promise(r => setTimeout(r, 100)); return i.currentSrc.split('/').pop(); })()`);
-      const file3d = (v) => page.evaluate(`fetch(new URL('watch3d/kit/geo.js?v=${v}', ${JSON.stringify(url)})).then((r) => r.text()).then((t) => t.trimEnd().split('\\n//v=').pop(), String)`);   // the version it ends with
+      const file3d = (v) => page.evaluate(`fetch(new URL('${probe3d}?v=${v}', ${JSON.stringify(url)})).then((r) => r.text()).then((t) => t.trimEnd().split('\\n//v=').pop(), String)`);   // the version it ends with
       const kept1 = await file3d('check-1');
       await sleep(1000); // the photo and the 3D file reach the cache behind the page
       // A kept 3D file that is damaged: cut short, it is never used; wrong in another way, the next spelling load.js asks under gets the server's.
       const hurt = (size) => page.evaluate(`(async () => {
-        const c = await caches.open('wbm-3d'), k = (await c.keys()).find((q) => q.url.includes('kit/geo.js')), was = await c.match(k), headers = new Headers(was.headers);
+        const c = await caches.open('wbm-3d'), k = (await c.keys()).find((q) => q.url.includes(${JSON.stringify(probe3d)})), was = await c.match(k), headers = new Headers(was.headers);
         ${size ? "headers.set('x-size', '1');" : ''}
         await c.put(k, new Response(${size ? "'x'" : "''"}, { headers }));
-        const ask = async (slash) => (await (await fetch(new URL(slash + 'watch3d/kit/geo.js?v=check-1', ${JSON.stringify(url)}))).text()).trimEnd().split('\\n//v=').pop();
+        const ask = async (slash) => (await (await fetch(new URL(slash + '${probe3d}?v=check-1', ${JSON.stringify(url)}))).text()).trimEnd().split('\\n//v=').pop();
         const got = [await ask(''), await ask('.//')]; await new Promise((r) => setTimeout(r, 500));
         return [...got, await ask('')].join(' ');
       })()`);

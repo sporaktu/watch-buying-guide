@@ -1,0 +1,17 @@
+// Cloudflare Workers Static Assets configuration for Gray's watch box (grayswatchbox.com).
+// Serves built static files from ./dist with zero Worker invocations (unlimited free static requests).
+// Custom domain grayswatchbox.com is attached in the Cloudflare dashboard during cutover.
+// www.grayswatchbox.com -> https://grayswatchbox.com/ (301, preserving path & query) is handled by a
+// Cloudflare Zone Redirect Rule backed by a proxied www AAAA 100:: DNS record.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "grayswatchbox",
+  "compatibility_date": "2026-12-24",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

@@ -7,7 +7,7 @@
 // All four by default. It serves site/ itself and holds back the files each place waits for. Needs Playwright, as
 // tools/picks-3d-check.mjs does: WKPW is a folder that has it, WK the WebKit to run, CHROME the Chromium.
 import { createServer } from 'node:http';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +45,9 @@ const { chromium, webkit, devices } = playwright();
 let failed = 0, checks = 0;
 const ok = (yes, what, more = '') => { checks++; if (!yes) failed++; console.log(`${yes ? 'ok  ' : 'FAIL'} ${what}${more !== '' ? ` (${more})` : ''}`); };
 
+const LOADING_DIAL_URL = existsSync(path.join(site, 'js', 'loading-dial.js'))
+  ? '/js/loading-dial.js'
+  : `/js/${readdirSync(path.join(site, 'js')).find((f) => /^loading-dial-[A-Z0-9]+\.js$/.test(f))}`;
 const FIRST = 'datejust-41-126300';
 /** Notes every dial that comes and goes, by the page's own clock, as the page can be held up while one is there. */
 const WATCHER = () => {
@@ -191,7 +194,10 @@ async function common(name, browser, options) {
     const { page: size, context: c2 } = await fresh();
     // Its files come, as Configure reads them to offer the size, but its build throws.
     await size.route(/\/watch3d\/watches\/datejust-36-126233\/index\.js/, async (r) => {
-      const body = readFileSync(path.join(site, 'watch3d/watches/datejust-36-126233/index.js'), 'utf8').replace(/export const build = .*;/, "export const build = () => { throw new Error('made to fail'); };");
+      const raw = readFileSync(path.join(site, 'watch3d/watches/datejust-36-126233/index.js'), 'utf8');
+      const body = /export const build = .*;/.test(raw)
+        ? raw.replace(/export const build = .*;/, "export const build = () => { throw new Error('made to fail'); };")
+        : raw.replace(/export\{([^}]+)\}/, (_, list) => `const __failBuild=()=>{throw new Error('made to fail');};export{${list.replace(/\b\w+\s+as\s+build\b/, '__failBuild as build')}}`);
       await r.fulfill({ contentType: 'text/javascript', body });
     });
     await size.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer`);
@@ -206,7 +212,13 @@ async function common(name, browser, options) {
 
   // The track moves by what has really come, for every loader: with the watch's later files held back it is on its way, not full.
   {
-    const later = /\/watch3d\/(watches\/explorer\/(?!index\.js)|families\/)/, at = (p) => p.evaluate(() => Math.max(-1, ...[...document.querySelectorAll('.ld:not(.ld-still)')].map((e) => +getComputedStyle(e).getPropertyValue('--ld-at'))));
+    const chunkRefs = (id) => [...new Set([...readFileSync(path.join(site, `watch3d/watches/${id}/index.js`), 'utf8').matchAll(/kit\/(c-[A-Z0-9]+\.js)/g)].map((m) => m[1]))];
+    const djChunks = new Set(chunkRefs(FIRST));
+    const exChunks = chunkRefs('explorer').filter((c) => !djChunks.has(c));
+    const later = exChunks.length
+      ? new RegExp(`/watch3d/kit/(?:${exChunks.map((c) => c.replace(/\./g, '\\.')).join('|')})`)
+      : /\/watch3d\/(watches\/explorer\/(?!index\.js)|families\/)/;
+    const at = (p) => p.evaluate(() => Math.max(-1, ...[...document.querySelectorAll('.ld:not(.ld-still)')].map((e) => +getComputedStyle(e).getPropertyValue('--ld-at'))));
     const { page: next, context: c } = await fresh();
     await next.goto(`${BASE}watch/${FIRST}/`); await up(next);
     const go = await hold(next, later); await next.evaluate(() => document.querySelector('.r-pick [aria-label^="Next"]').click()); await pause(1200);
@@ -271,12 +283,12 @@ async function common(name, browser, options) {
     say(d && d.calm && d.moving === 0 && d.opacity === 1, 'reduced motion: the dial shows and nothing in it moves', d && `${d.moving} moving`);
     await go(); await up(still); await pause(300);
     say(await clear(still), 'reduced motion: gone once it is there');
-    const peak = await still.evaluate(async () => {
-      const m = await import('/js/loading-dial.js'), host = document.getElementById('dialStage'), x = m.loadingDial(host); let most = 0;
+    const peak = await still.evaluate(async (modUrl) => {
+      const m = await import(modUrl), host = document.getElementById('dialStage'), x = m.loadingDial(host); let most = 0;
       x.start('Short'); const t = performance.now(), e = host.querySelector('.ld');
       while (performance.now() - t < 170) { most = Math.max(most, +getComputedStyle(e).opacity); await new Promise((r) => setTimeout(r, 15)); }
       x.stop(); return [most, host.querySelectorAll('.ld').length];
-    });
+    }, LOADING_DIAL_URL);
     say(peak[0] === 0 && peak[1] === 0, 'a short wait shows nothing', peak.join(', '));
     await c.close();
     const { page: shot, context: c2 } = await fresh(), asked = [], go2 = await hold(shot, all);
