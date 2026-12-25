@@ -4650,6 +4650,48 @@
    "watch3d": "patek-5172g"
   },
   {
+   "key": "jaeger-lecoultre-reverso-classic-small",
+   "img": "jaeger-lecoultre-reverso-classic-small",
+   "brand": "Jaeger-LeCoultre",
+   "brandKey": "Jaeger-LeCoultre",
+   "origin": "Switzerland",
+   "model": "Reverso Classic Small, silver dial (Q2608442)",
+   "price": "$8,400",
+   "priceNote": " in steel on a strap (maker's price as of November 2026)",
+   "chips": ["Dress watch","21 x 35.8mm","Hand-wound"],
+   "why": "The case slides sideways in its frame, turns over and clicks shut with its blank polished back facing out. On the other side is a silvery dial with a railway minute track and blued hands. At 21mm wide it suits a small wrist and hides under any cuff.",
+   "reserveH": 50,
+   "buy": [
+    {
+     "name": "Jaeger-LeCoultre website",
+     "note": "$8,400 as of November 2026",
+     "url": "https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic/reverso-classic-q2608442"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "jaeger-lecoultre.com",
+    "url": "https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic/reverso-classic-q2608442"
+   },
+   "tags": ["light","fold"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Jaeger-LeCoultre Calibre 846",
+    "movementNote": "Hand-wound, 50-hour power reserve, hours and minutes only",
+    "case": "21mm wide steel, 35.8mm long, 7.4mm thick",
+    "water": "30m",
+    "crystal": "None listed",
+    "lug": "15mm",
+    "band": "Five-row polished steel bracelet on its own version ($9,350)",
+    "adjust": "None listed on the folding buckle",
+    "strap": "Folding clasp included: blue alligator on a steel double folding buckle, quick-release"
+   },
+   "watch3d": "jlc-reverso-small",
+   "watch3dRef": "Q2608442"
+  },
+  {
    "key": "hermes-h08",
    "img": "hermes-h08",
    "brand": "Hermès",
@@ -4839,7 +4881,8 @@
   "universal-geneve-polerouter-date": "You buy this for the dial and the small rotor, which leaves most of the movement in view. It costs more than the Alpine Eagle and I couldn't find market prices, so I can't tell you what it'd fetch later. The steel bracelet comes only with this blue dial. The black one is on alligator.",
   "jlc-master-control-chronograph-calendar": "You get a column-wheel chronograph, day, date, month and moon phase in one 40mm case. It's under a quarter of the Patek 5172G, though you give up hand-winding and get a busier dial. Used asks sit thousands below list, so look there first.",
   "jlc-master-control-chronometre-date": "I'd pick this over bigger integrated watches if your wrist is small or you wear long sleeves. It lists for $2,800 less than the Alpine Eagle and runs ten hours longer. There's no lume at all and only 50m of water resistance, so it's a smart daily watch rather than a tough one.",
-  "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail."
+  "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail.",
+  "jaeger-lecoultre-reverso-classic-small": "I'd pick this for a small wrist, or if round dress watches leave you cold. You can have the blank side engraved, or just flip it over when your hands are busy. The quartz version is $1,200 less and never needs winding, and the steel bracelet adds $950. The catches are a strap width of 15mm, 30m of water resistance and no seconds hand."
  },
  "how": {
   "hermes-h08": [

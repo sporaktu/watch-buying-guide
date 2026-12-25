@@ -768,6 +768,27 @@
    {"grey": {"low": 12070, "high": 12070, "basis": "asking", "count": 1, "source": "Alan Furman", "url": "https://alanfurman.com/product/jaeger-lecoultre-master-control-chronometre-date-ref-q4158120/", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "jlc-reverso-small": {
+  "versions": {
+   "Q2608442": {"amount": 8400, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27"},
+   "Q2608142": {"amount": 9350, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27"},
+   "Q2618541": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27"},
+   "Q2618141": {"amount": 8150, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27"},
+   "Q2602542": {"amount": 17900, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27"},
+   "Q2618541-QC1342EZ": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27", "note": "With the blue strap it's sold on. Jaeger-LeCoultre sells this strap on its own for $520."},
+   "Q2618541-QC1354S2": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27", "note": "With the blue strap it's sold on. Jaeger-LeCoultre sells this strap on its own for $520."},
+   "Q2618541-QC1342VZ": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27", "note": "With the blue strap it's sold on. Jaeger-LeCoultre sells this strap on its own for $520."},
+   "Q2618541-QC135472": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27", "note": "With the blue strap it's sold on. Jaeger-LeCoultre sells this strap on its own for $520."},
+   "Q2618541-QC135422": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27", "note": "With the blue strap it's sold on. Jaeger-LeCoultre sells this strap on its own for $520."},
+   "Q2618541-QC1354Y2": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27", "note": "With the blue strap it's sold on. Jaeger-LeCoultre sells this strap on its own for $520."},
+   "Q2618541-QC305477": {"amount": 7200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261127034204id_/https://www.jaeger-lecoultre.com/us-en/watches/reverso/reverso-classic", "date": "2026-11-27", "note": "With the blue strap it's sold on. Jaeger-LeCoultre sells this ostrich strap on its own for $400."}
+  },
+  "market": [
+   {"for": "hand-wound, steel bracelet", "match": {"calibre": "manual", "band": "bracelet"}, "grey": {"low": 7948, "high": 7948, "basis": "asking", "count": 1, "source": "Alan Furman", "url": "https://alanfurman.com/product/jaeger-lecoultre-reverso-classic-monoface-ref-q2608142/", "date": "2026-12-25"}, "used": {"state": "thin", "date": "2026-12-25"}},
+   {"for": "quartz, steel bracelet", "match": {"calibre": "quartz", "band": "bracelet"}, "grey": {"state": "thin", "date": "2026-12-25"}, "used": {"state": "thin", "date": "2026-12-25"}},
+   {"for": "on a strap", "match": {"band": ["blue", "taupe", "red", "carmine", "green", "black", "grey", "ostrich"]}, "grey": {"state": "thin", "date": "2026-12-25"}, "used": {"state": "thin", "date": "2026-12-25"}}
+  ]
+ },
  "navitimer": {
   "amount": 10700, "by": "maker", "source": "Breitling", "url": "https://www.breitling.com/us-en/watches/navitimer/navitimer-b01-chronograph-41-my22/AB0139241C1A1/", "date": "2026-12-22",
   "market": [

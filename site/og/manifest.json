@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "afc96912907de038",
-  "sha": "3c3b0529c04c2b28"
+  "sha": "5d790990b1e5b405"
  },
  "watches": {
   "navitimer": {
@@ -315,6 +315,10 @@
   "lady-datejust-28-279174": {
    "input": "39c176af2e108c39",
    "sha": "5d9bb57610453693"
+  },
+  "jlc-reverso-small": {
+   "input": "8c8dcf0453d470c9",
+   "sha": "775bd0aa6cce01b3"
   },
   "hermes-h08": {
    "input": "f1ea22288d51d05a",
