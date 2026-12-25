@@ -22,8 +22,14 @@ export function sheet(ni, nj, pos, uv, out) {
   return d < 0 ? gridGeo(ni, nj, pos, uv, { flip: true }) : g;
 }
 
+/** The strap in both its lengths: a strap named '...-double' goes twice round the wrist (band.js, TWICE). */
 export default (size) => {
-  const S = solveStrap(size), { o, B } = S;
+  const made = {}, by = (model) => { const k = /-double$/.test(model.strap) ? 'double' : 'single'; return (made[k] ||= strapOf(solveStrap(size, k === 'double' ? { double: {} } : {}))); };
+  return { buildStrap: (a) => by(a.model).buildStrap(a), solved: solveStrap(size) };
+};
+
+function strapOf(S) {
+  const { o, B } = S;
   /** One piece: its line, half width, outside and inside at s, its length, and which way s runs away from the fold at the case. */
   const piece = (name) => {
     const long = name === 'long', end = long ? S.long : S.uP, at = long ? S.longLine : S.shortLine, half = long ? S.longHalf : (s) => S.width(s) / 2;
@@ -33,12 +39,12 @@ export default (size) => {
     /** A point on the band: x across, side 1 outside or -1 inside, `inset` below the surface. */
     const put = (s, x, side, inset, t) => {
       const q = at(s), { mid, r } = R(s), w = half(s), fall = side > 0 && w > 0 ? crown(s) * Math.min(1, Math.abs(x) / w) ** 2 : 0, h = mid + side * (r - inset) - fall;
-      t[0] = x; t[1] = q.P[0] + q.N[0] * h; t[2] = q.P[1] + q.N[1] * h;
+      t[0] = x + (q.x || 0); t[1] = q.P[0] + q.N[0] * h; t[2] = q.P[1] + q.N[1] * h;
     };
     /** A point on a fold: at the case (s 0, away along -T) or at the buckle (s end, away along +T); a 0 is the outside, 1 the inside. */
     const fold = (s, away, x, a, inset, t) => {
       const q = at(s), { mid, r } = R(s), c = Math.cos(a * Math.PI) * (r - inset) + mid, d = Math.sin(a * Math.PI) * (r - inset) * away;
-      t[0] = x; t[1] = q.P[0] + q.N[0] * c + q.T[0] * d; t[2] = q.P[1] + q.N[1] * c + q.T[1] * d;
+      t[0] = x + (q.x || 0); t[1] = q.P[0] + q.N[0] * c + q.T[0] * d; t[2] = q.P[1] + q.N[1] * c + q.T[1] * d;
     };
     return { name, long, end, at, half, ease, put, fold, R };
   };
@@ -112,7 +118,7 @@ export default (size) => {
   }
 
   async function buildStrap({ M, model, report }) {
-    const group = new THREE.Group(), K = LEATHERS[model.strap]; group.name = 'strap';
+    const group = new THREE.Group(), K = LEATHERS[model.strap.replace(/-double$/, '')]; group.name = 'strap';
     if (!K) throw new Error(`no leather called ${model.strap}`);
     report.warnings.push(...S.failures.map((f) => `strap: ${f}`)); report.strap = S.summary;
     const tile = new THREE.DataTexture(grain(K.grain), PX, PX); tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.generateMipmaps = true; tile.minFilter = THREE.LinearMipmapLinearFilter; tile.magFilter = THREE.LinearFilter; tile.anisotropy = M.maxAniso || 8; tile.needsUpdate = true;
@@ -126,5 +132,5 @@ export default (size) => {
     add('strap-loops, leather', B.loops.flatMap(loop), hide);
     return { group };
   }
-  return { buildStrap, solved: S };
-};
+  return { buildStrap };
+}

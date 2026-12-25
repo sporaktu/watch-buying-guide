@@ -28,6 +28,15 @@ const STRAP = {
   alongMax: 14.2,                              // [E] a wider strap has a wider buckle, not a longer one: lengths along it stop growing here
 };
 
+// The double tour: the long piece goes once more round the wrist. It passes beside the case on the 9 o'clock side, away from the crown, and
+// crosses over itself once, low on the 6 o'clock side. The maker's strap gives the widths and the buckle; its way round is an estimate [E].
+const TWICE = {
+  join: 14,                                    // where the second turn leaves the single strap's curve to pass beside the case
+  beside: 1.2,                                 // the air between the feet and the second turn
+  first: [14, 80], again: [14, 76],            // along the piece: where the first turn moves aside, and where the second comes back
+  ramp: 13, air: 0.12,                         // how gently the second turn climbs over the first; the air between them
+};
+
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 
 /** S: all the leather and the buckle need. S.failures lists what is wrong with it, empty when nothing is. */
@@ -68,6 +77,47 @@ export function solveStrap(size, spec = {}) {
   };
 
   const need = (ok, text) => { if (!ok) failures.push(text); };
+  const twice = o.double ? secondTurn() : null;
+  function secondTurn() {
+    const w = { ...TWICE, ...o.double }, off = D.footX1 + W / 2 + w.beside, a = loop(w.join), rest = 2 * half - w.join, zMid = D.backZ + o.under;
+    // over the top of the wrist: one bow from the 12 o'clock side to the 6, its middle resting on the skin beside the case back
+    const k = (4 * (zMid - a.P[1])) / -a.T[1], bow = (q) => {
+      const h = [2 * q ** 3 - 3 * q ** 2 + 1, q ** 3 - 2 * q ** 2 + q, -2 * q ** 3 + 3 * q ** 2, q ** 3 - q ** 2], d = [6 * q ** 2 - 6 * q, 3 * q ** 2 - 4 * q + 1, 6 * q - 6 * q ** 2, 3 * q ** 2 - 2 * q];
+      const A = a.P, M = [-a.T[0] * k, -a.T[1] * k], C = [-a.P[0], a.P[1]], E = [-a.T[0] * k, a.T[1] * k], at = (g) => [0, 1].map((i) => g[0] * A[i] + g[1] * M[i] + g[2] * C[i] + g[3] * E[i]);
+      return { P: at(h), V: at(d) };
+    };
+    const STEPS = 400, run = [0]; for (let i = 1; i <= STEPS; i++) { const p = bow((i - 1) / STEPS).P, q = bow(i / STEPS).P; run.push(run[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
+    const over = run[STEPS], turn = rest - w.join + over;
+    const onBow = (d) => { let i = 1; while (i < STEPS && run[i] < d) i++; const q = bow((i - 1 + (d - run[i - 1]) / (run[i] - run[i - 1])) / STEPS), n = Math.hypot(...q.V), T = q.V.map((v) => v / n); return { P: q.P, T, N: T[0] < 0 ? [T[1], -T[0]] : [-T[1], T[0]] }; };
+    const x1 = (s) => -off * smooth((s - w.first[0]) / (w.first[1] - w.first[0])), x2 = (s) => -off * (1 - smooth((s - w.again[0]) / (w.again[1] - w.again[0])));
+    const cross = []; for (let s = 0; s < half; s += 0.25) if (Math.abs(x1(s) - x2(s)) < W + 0.8) cross.push(s);
+    const c0 = cross[0], c1 = cross[cross.length - 1], high = (s) => faces(s).top + faces(s).under + w.air;
+    const climb = (s) => high(s) * Math.min(smooth((s - c0 + w.ramp) / w.ramp), smooth((c1 + w.ramp - s) / w.ramp));
+    const line = (s) => {
+      if (s <= rest) { const q = loop(2 * half - s); return { P: q.P, T: q.T.map((v) => -v), N: q.N, x: x1(s) }; }
+      if (s < rest + over) return { ...onBow(s - rest), x: -off };
+      const e = s - turn, f = (v) => { const q = longLine(v), h = climb(v); return [q.P[0] + q.N[0] * h, q.P[1] + q.N[1] * h]; }, q = longLine(e);
+      if (climb(e - 0.1) + climb(e + 0.1) === 0) return { ...q, x: x2(e) };
+      const m = f(e - 0.05), n = f(e + 0.05), l = Math.hypot(n[0] - m[0], n[1] - m[1]), T = [(n[0] - m[0]) / l, (n[1] - m[1]) / l]; let N1 = [T[1], -T[0]]; if (N1[0] * q.N[0] + N1[1] * q.N[1] < 0) N1 = N1.map((v) => -v);
+      return { P: f(e), T, N: N1, x: x2(e) };
+    };
+    need(k > 0, 'the second turn cannot reach the skin beside the case');
+    need(W < off - D.footX1 + W / 2, 'the second turn touches the feet of the H');
+    need(c0 - w.ramp > 0 && c1 + w.ramp < sP - B.rail, 'the crossing runs into the case or the buckle');
+    need(off - W / 2 > B.frame / 2 + 0.8, 'the second turn touches the buckle');
+    need(w.first[0] > D.footY - D.barY + 4 && w.again[0] > D.footY - D.barY + 4, 'the strap moves aside before it has left the feet');
+    // the two turns must never share the same place, and nothing may kink
+    let near = 9, sharp = 9e9;
+    for (let s = 0; s < turn + sP - B.rail; s += 1) {
+      const p = line(s), q = line(s + 1), bend = Math.abs(Math.atan2(p.T[0] * q.T[1] - p.T[1] * q.T[0], p.T[0] * q.T[0] + p.T[1] * q.T[1])), step = Math.hypot(q.P[0] - p.P[0], q.P[1] - p.P[1]);
+      if (Math.abs(step - 1) > 0.2) { failures.push(`the second turn jumps ${step.toFixed(2)} mm at ${s}`); break; }
+      if (bend > 1e-6) sharp = Math.min(sharp, step / bend);
+    }
+    for (let s = 2; s < sP - B.rail; s += 0.5) { if (Math.abs(x1(s) - x2(s)) >= W) continue; const p = line(s), q = line(s + turn), e = s; near = Math.min(near, (q.P[0] - p.P[0]) * p.N[0] + (q.P[1] - p.P[1]) * p.N[1] - faces(e).top - faces(e).under); }
+    need(near > 0.05, `the turns run through each other by ${(-near).toFixed(2)} mm where they cross`);
+    need(sharp > 6, `the second turn bends round only ${sharp.toFixed(1)} mm`);
+    return { turn, line, off, cross: [c0, c1], summary: { turn: +turn.toFixed(1), off: +off.toFixed(1), cross: [c0, c1], near: +near.toFixed(2), sharp: +sharp.toFixed(1), overZ: +zMid.toFixed(2) } };
+  }
   need(o.pinOut - o.foldR >= 0.2, 'the fold at the case runs into the steel over the glass');
   need(D.barY + o.pinOut + o.foldR < D.footY + 0.2, 'the fold stands out past the feet');
   need(o.pinZ + o.foldR < D.topZ - 0.3, 'the fold stands above the feet');
@@ -80,5 +130,8 @@ export function solveStrap(size, spec = {}) {
   need(holeS[holeS.length - 1] < long - B.tip * 0.75, 'the last hole is in the point');
   for (let u = 4; u < half; u++) { const q = loop(u), y = Math.abs(q.P[0] - q.N[0] * o.under), z = q.P[1] - q.N[1] * o.under; if (y < D.bodyX - 1 && z > D.backZ) { failures.push(`the strap runs into the case back at u ${u}`); break; } }
   const summary = { W: +W.toFixed(2), half, long: +long.toFixed(1), bend: +bend.toFixed(2), bottomZ: +loop(half).P[1].toFixed(1), buckleAt: m.P.map((v) => +v.toFixed(1)), pointEndsAt: +(uP - B.reach).toFixed(1) };
-  return { o, B, L, W, half, width, longHalf, faces, loop, lift, shortLine: loop, longLine, uP, sP, long, holeS, failures, summary };
+  const S = { o, B, L, W, half, width, longHalf, faces, loop, lift, shortLine: loop, longLine, uP, sP, long, holeS, failures, summary };
+  if (!twice) return S;
+  const n = twice.turn;
+  return { ...S, twice, long: long + n, longLine: twice.line, holeS: holeS.map((s) => s + n), longHalf: (s) => (s < n + sP ? width(s) / 2 : longHalf(s - n)), summary: { ...summary, long: +(long + n).toFixed(1), twice: twice.summary } };
 }
