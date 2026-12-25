@@ -41,7 +41,10 @@ Hours and minutes; the Large also has a seconds hand. Nothing glows at night, so
 ## Tricks, stated
 
 - The front plate mirrors a drawn room (`rooms.js`) with one soft grey band, so that a flat polished face never goes black.
-- The leather's grain is a small tile that repeats every 11 mm.
+- The leather's grain is a drawn tile that repeats every 22 mm: soft cushions in sloping rows for the pressed leather, fine noise for the smooth one.
+- The lines of print are drawn a little heavier than their outlines, so that they carry as much ink as on the maker's pictures.
+- The flat picture is cut to the letter H (`about.flat.outline`).
+- The long piece of a double tour also says how it lies laid out straight (`userData.straight`), which is what hangs in the open hand.
 
 ## Light
 
@@ -55,15 +58,16 @@ Hours and minutes; the Large also has a seconds hand. Nothing glows at night, so
 
 ## Measures
 
-1,235 lines in the family and its four folders. Small: 190,954 triangles and 54 draw calls on leather, 405,410 and 39 on the bracelet,
+1,258 lines in the family and its four folders. Small: 190,954 triangles and 54 draw calls on leather, 405,410 and 39 on the bracelet,
 311,674 and 54 on the double tour. No warnings.
 
 ## Checks
 
 - Shapes, strap path, numerals, buckle and bracelet: node checks on all sizes, each seen to fail on wrong figures.
 - On the wrist, in node: nine bands on both arms, 125 to 215 mm. Nothing deeper than 0.28 mm in the skin (limit 0.29).
-- Sleeves: 100 fits, none touching, nearest 0.42 mm.
-- The front plate's darkest tone is 133 to 135 where the maker's is 147, at the same height.
+- In the open hand and on the wrist, in the browser: every kind of band, both arms, 125 to 215 mm, all within the limits.
+- Sleeves: 400 fits over the four sizes, none touching, nearest 0.37 mm.
+- The front plate's darkest tone is 134 to 135 where the maker's is 147, at the same height.
 
 ## Known faults
 
