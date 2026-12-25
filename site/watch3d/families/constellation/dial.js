@@ -120,11 +120,15 @@ export default (size) => {
         return uDark + uPale * s * s * s;
       }`,
     pearl: `uniform vec3 uDark; uniform vec3 uPale; uniform sampler2D uPearl;
-      ${PEARL_SHINE}${EVEN}
+      ${PEARL_SHINE}${HASH}${EVEN}
       vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
-        vec3 p = texture2D( uPearl, at.yx / ( 2.3 * DIAL_R ) + 0.5 ).rgb;
-        p = mix( vec3( dot( p, vec3( 0.3, 0.55, 0.15 ) ) ), p, 0.3 );                  // [R] all but white, with bluish grey clouds
-        return even( at ) * ( 2.0 * p ) * pearlShine( p, normalize( eye + lamp ).xy );
+        vec2 u = at.yx / ( 2.3 * DIAL_R ) + 0.5;
+        vec3 p = 0.5 * ( texture2D( uPearl, u, 1.0 ).rgb + texture2D( uPearl, u + 0.004, 2.0 ).rgb );   // read soft: near white its steps would show
+        float g = dot( p, vec3( 0.3, 0.55, 0.15 ) ), s = 2.0 * g * pearlShine( p, normalize( eye + lamp ).xy ) - 1.0;
+        // [R] all but white: 251 in most places, soft bluish grey clouds down to 234, and a fine curdled bloom over it
+        float grey = 0.17 * smoothstep( 0.12, - 0.32, s ), bloom = 0.05 * ( cloud( at * 1.6 + 3.0 ) - 0.5 ) + 0.035 * ( cloud( at * 4.3 + 9.0 ) - 0.5 );
+        vec3 tint = mix( vec3( 1.0 ), p / max( g, 0.1 ), 0.25 );
+        return even( at ) * tint * ( 0.985 - grey + bloom );
       }`,
     silk: `uniform vec3 uDark; uniform vec3 uPale;
       ${HASH}${EVEN}
@@ -207,7 +211,7 @@ export default (size) => {
     g.addColorStop(0, tone(0.15)); g.addColorStop(0.45, tone(0.45)); g.addColorStop(0.9, tone(0.75)); g.addColorStop(1, tone(0.8, 0.5)); x.fillStyle = g; x.fillRect(0, 0, W, H);
     const gold = { white: '168,166,162', sedna: '196,120,88', yellow: '190,128,48' }[face.metal], r = D.dialR, half = (face.markers === 'diamond' ? GEM.holder * 0.8 : BATON.out) / (TAU * r) * W;
     for (const i of hours()) for (const lap of [0, W]) {
-      const at = (((0.25 - i / 12) % 1) + 1) % 1 * W - lap, s = x.createLinearGradient(at - 1.3 * half, 0, at + 1.3 * half, 0), a = pale > 0.4 ? 0.75 : 0.5;
+      const at = (((0.25 - i / 12) % 1) + 1) % 1 * W - lap, s = x.createLinearGradient(at - 1.3 * half, 0, at + 1.3 * half, 0), a = pale > 0.4 ? 0.45 : 0.4;
       s.addColorStop(0, `rgba(${gold},0)`); s.addColorStop(0.2, `rgba(${gold},${a})`); s.addColorStop(0.8, `rgba(${gold},${a})`); s.addColorStop(1, `rgba(${gold},0)`);
       x.fillStyle = s; x.fillRect(at - 1.3 * half, H * 0.3, 2.6 * half, H * 0.62);
     }

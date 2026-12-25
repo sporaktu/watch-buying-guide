@@ -11,23 +11,26 @@ import * as THREE from '../../vendor/three.module.js';
 const HELP = `
 float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
 float spot( vec3 d, vec3 at, float far, float near ) { return smoothstep( far, near, dot( d, normalize( at ) ) ); }`;
-const MIRROR = `${HELP}
+/** The polish's room as shader text: `vec3 room( vec3 d )`. finish.js draws it a second time, dimmed, under the display case's lamps. */
+export const MIRROR = `${HELP}
 vec3 room( vec3 d ) {
   float side = smoothstep( 0.45, 0.75, abs( d.x ) );
-  float v = 1.5;
-  v *= mix( 1.0, 0.36, spot( d, vec3( 0.47, 0.52, 0.71 ), 0.94, 0.985 ) );      // the dark reflection, upper right
-  v *= mix( 1.0, 0.68, spot( d, vec3( - 0.5, 0.67, 0.54 ), 0.9, 0.975 ) );
-  v *= mix( 1.0, 0.5, spot( d, vec3( - 0.5, - 0.67, 0.54 ), 0.9, 0.98 ) );
+  // straight over the dial a light grey, whiter round it, where the bezel's arc looks; a step greyer again towards the sides, for the cone
+  float v = mix( 1.0, 1.75, smoothstep( 0.52, 0.72, d.z ) ) - 0.4 * smoothstep( 0.84, 0.97, d.z );
+  // two dark reflections opposite each other, which the claws and the bezel beside them catch; kept off black
+  v = mix( v, 0.2, max( spot( d, vec3( 0.78, 0.34, 0.52 ), 0.945, 0.985 ), spot( d, vec3( - 0.78, - 0.34, 0.52 ), 0.945, 0.985 ) ) );
+  // a grey sheen that parts the flat faces, softer at the lower right
+  v *= 1.0 - 0.3 * spot( d, vec3( 0.25, 0.55, 0.8 ), 0.93, 0.985 ) - 0.18 * spot( d, vec3( - 0.3, - 0.75, 0.6 ), 0.92, 0.985 );
   // the half-moons look out low over 12 and 6: the whitest faces of all
-  v = mix( v, d.y > 0.0 ? 1.95 : 1.7, smoothstep( 0.1, 0.2, - d.z ) * smoothstep( 0.55, 0.8, abs( d.y ) ) );
+  v = mix( v, 1.9, smoothstep( 0.1, 0.2, - d.z ) * smoothstep( 0.55, 0.8, abs( d.y ) ) );
   // the horizon: a thin dark band, which draws the black line along every rounded edge
-  v = mix( v, 0.13, bar( d.z, - 0.13, 0.05, 0.05 ) * ( 1.0 - 0.7 * side ) );
+  v = mix( v, mix( 0.13, 0.4, smoothstep( 0.6, 0.85, abs( d.y ) ) ), bar( d.z, - 0.12, 0.04, 0.06 ) * ( 1.0 - 0.7 * side ) );
   // the side walls, for the flanks and the claws' outer faces: white above, one soft dark reflection low down
-  float wall = 1.15 + 0.35 * smoothstep( - 0.6, 0.7, d.y );
-  wall *= mix( 1.0, 0.42, bar( d.z + 0.15 * d.y, - 0.6, - 0.36, 0.09 ) ) * ( 1.0 + 0.14 * sin( 9.0 * d.y + 4.0 * d.z ) );
+  float wall = 0.8 + 0.4 * smoothstep( - 0.6, 0.7, d.y );
+  wall *= mix( 1.0, 0.45, bar( d.z + 0.15 * d.y, - 0.6, - 0.36, 0.09 ) ) * ( 1.0 + 0.14 * sin( 9.0 * d.y + 4.0 * d.z ) );
   v = mix( v, wall, side * ( 1.0 - smoothstep( 0.2, 0.55, d.z ) ) );
   // under the watch, for the back and the clasp: light, with a grey fall towards 6
-  v = mix( v, mix( 0.95, 1.5, smoothstep( - 0.7, 0.6, d.y ) ), smoothstep( 0.4, 0.62, - d.z ) );
+  v = mix( v, mix( 0.7, 1.2, smoothstep( - 0.7, 0.6, d.y ) ), smoothstep( 0.4, 0.62, - d.z ) );
   // two lamps for crisp lights on the round edges
   v += 2.2 * bar( d.x, - 0.66, - 0.4, 0.03 ) * bar( d.y, 0.32, 0.66, 0.03 ) * step( 0.0, d.z );
   v += 1.8 * bar( d.x, 0.22, 0.5, 0.03 ) * bar( d.y, 0.62, 0.85, 0.03 ) * step( d.z, 0.0 );
@@ -35,11 +38,11 @@ vec3 room( vec3 d ) {
 }`;
 const SATIN = `${HELP}
 vec3 room( vec3 d ) {
-  float v = 0.8 + 0.22 * smoothstep( - 0.2, 0.9, dot( d, vec3( - 0.45, 0.6, 0.66 ) ) );
-  v += 0.55 * smoothstep( 0.05, 0.25, - d.z ) * smoothstep( 0.6, 0.85, abs( d.y ) );       // the half-moons, a step lighter
+  float v = 0.76 + 0.34 * smoothstep( 0.56, 0.74, d.z ) - 0.12 * smoothstep( 0.88, 0.98, d.z );
+  v += mix( 0.85, 0.6, step( 0.0, d.y ) ) * smoothstep( 0.05, 0.25, - d.z ) * smoothstep( 0.6, 0.85, abs( d.y ) );       // the half-moons, a step lighter
   // soft lamps overhead with a grey gap between: what slides over the links as the watch turns
-  v += 0.75 * spot( d, vec3( - 0.55, 0.45, 0.7 ), 0.86, 0.985 ) + 0.5 * spot( d, vec3( 0.75, - 0.2, 0.62 ), 0.88, 0.985 ) + 0.5 * spot( d, vec3( 0.1, - 0.8, 0.6 ), 0.9, 0.985 );
-  v *= mix( 1.0, 0.62, spot( d, vec3( 0.42, 0.4, 0.8 ), 0.9, 0.985 ) );
+  v += 0.32 * spot( d, vec3( - 0.55, 0.45, 0.7 ), 0.88, 0.985 ) + 0.3 * spot( d, vec3( 0.7, - 0.25, 0.66 ), 0.9, 0.985 ) + 0.25 * spot( d, vec3( 0.1, - 0.8, 0.6 ), 0.9, 0.985 );
+  v *= mix( 1.0, 0.76, spot( d, vec3( 0.6, 0.3, 0.74 ), 0.92, 0.985 ) );
   v *= mix( 1.0, 0.55, bar( d.z, - 0.2, 0.02, 0.1 ) * ( 1.0 - smoothstep( 0.55, 0.8, abs( d.x ) ) ) * ( 1.0 - smoothstep( 0.7, 0.9, abs( d.y ) ) ) );
   v += 0.6 * spot( d, vec3( - 0.35, 0.3, - 0.88 ), 0.86, 0.985 );
   return v * vec3( 1.0, 1.0, 0.995 );

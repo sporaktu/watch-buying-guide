@@ -11,30 +11,31 @@
 // Colours are read off the maker's front pictures [R]: Sedna runs from (222,165,141) on the brushed bezel's dark side over (244,194,168)
 // to (252,220,203) on the polished claws; yellow from (226,177,119) over (245,203,143) to (252,224,184).
 import * as THREE from '../../vendor/three.module.js';
-import { makeRooms } from './rooms.js';
+import { MIRROR, makeRooms } from './rooms.js';
 
 const TONE = {   // of: the metal's colour; floor: the light it keeps where it mirrors nothing (put out at night by the stage)
   white: { of: 0xeeece8, pale: 0xf4f3f1, floor: 0x1c1c1c, gain: 1 },
   sedna: { of: 0xeabca4, pale: 0xf6cfb8, floor: 0x4a2414, gain: 1.12 },
   yellow: { of: 0xecc389, pale: 0xf8dda6, floor: 0x4a3008, gain: 1.12 },
 };
-const CASE_FLOOR = 0.09;   // [E] grey that polished metal keeps in the display case, which is dark between its lamps
-const EVEN = 0.5;          // [E] how much of the display case's soft lamps the wide polished faces return: at 1 they look white, at 0.3 dull
+const IN_CASE = 0.4;       // [E] how much of this watch's own room the polish keeps in the display case, which is dark between its lamps
+const LAMPS = 0.6;         // [E] and how much it returns of the case's lamps, read sharp (its blurred ones show their blur as streaks in a flat mirror)
 const SATIN_FLOOR = 0.1;   // [R] light the satin keeps on its unlit side: in the maker's pictures the half towards 6 is the same light grey
 
-/** Polished metal in the watch's own room. In the display case it takes that room's soft lamps instead. floor: see CASE_FLOOR. */
+/** Polished metal in the watch's own room. In the display case it mirrors the lamps there, and under them that room again, dimmed. */
 function mirror(from, rooms, { colour = null, gain = 1, floor = 0xffffff, rough = 0.09 } = {}) {
   const m = from.clone();
   m.roughness = rough;
   if (colour) m.color.set(colour).multiplyScalar(gain);
   if (rooms) m.envMap = rooms.map;
-  m.userData = { ...m.userData, sparkle: { room: 'soft', strength: EVEN } };
-  m.emissive.set(floor); m.emissiveIntensity = CASE_FLOOR;
-  // by day the room is light enough: the floor is for the display case, whose lamps are drawn eight times brighter and turned down to an eighth
+  m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: LAMPS } };
+  m.emissive.set(floor); m.emissiveIntensity = IN_CASE;
+  // Drawn as light of its own, so night puts it out with the rest. The case turns the room's strength down to an eighth, which tells it from the studio
+  // and the wrist: there the metal mirrors a whole room and nothing is added.
   m.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    shader.fragmentShader = MIRROR.replace('vec3 room(', 'vec3 caseRoom(') + '\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 #ifdef USE_ENVMAP
-  totalEmissiveRadiance *= 1.0 - smoothstep( 0.3, 0.7, envMapIntensity );
+  totalEmissiveRadiance *= ( 1.0 - smoothstep( 0.3, 0.7, envMapIntensity ) ) * caseRoom( reflect( - inverseTransformDirection( normalize( vViewPosition ), viewMatrix ), inverseTransformDirection( normal, viewMatrix ) ) );
 #endif
 #if defined( USE_COLOR )
   totalEmissiveRadiance *= vColor.rgb;

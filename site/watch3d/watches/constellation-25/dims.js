@@ -6,9 +6,9 @@ import { sizeOf } from '../../families/constellation/size.js';
 export const D = {
   clawX: 12.5,        // [M] 25 across, at the claws
   endY: 13.75,        // [M] 27.50 from end to end
-  flankR: 12.4, flankY: 4.87, edgeIn: 0.5,         // [R] 7.7 half wide at the ends
+  flankR: 12.45, flankY: 4.66, edgeIn: 0.5,         // [R] 7.7 half wide at the ends
   coneR: 11.7, caseTop: 4.8, coneSlope: 0.55,      // [S]
-  endZ: 2.88, endRound: 0.27, facetSlope: 1.4, footZ: 1.55,     // [S]
+  endZ: 2.755, endRound: 0.27, facetSlope: 1.4, footZ: 1.55,     // [S]
   bezelR: 11.88,      // [R]
   bezelIn: 9.62, bezelLipZ: 6.05, bezelEdgeZ: 5.27, bezelFootZ: 4.35,     // [R], heights [S]
   clawY0: 1.28, clawY1: 3.5, clawUp: 0.06, clawFootZ: 0.4,     // [R], heights [S]
@@ -47,7 +47,8 @@ export const size = sizeOf({ D, over: { across: 25, thick: 8.11, lugToLug: 27.5 
   },
   band: {
     BAND: {
-      depth: -32.75, pin0: [13.37, 0.95],                // searched; [S]
+      depth: -38.15, pin0: [13.37, 0.95],                // searched; [S]
+      up: 1.32, down: 0.98, barR: 0.98, headR: 1.08,     // [R3] 131.10.25.60.02.002, picture 4
       widths: [15.0, 13.9, 12.8, 12.0, 11.6],            // [R] front and flat pictures: 636 px over all beside the clasp
     },
   },

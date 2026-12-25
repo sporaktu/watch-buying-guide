@@ -17,10 +17,10 @@ export default (size) => {
   const BAND = own('band', 'BAND', {
     pitch: 7.15,            // [R] bar to bar, 393 px of the flat picture at 54.9 px a mm
     short: 4.74,            // [R] the short link beside the end piece, 260 px
-    links: 6,               // normal links in each half. As sold there are 7 or 8 [R, Monochrome's photographs]: this one is sized
+    links: 7,               // normal links in each half [R, Monochrome's photographs: 7 or 8 a side as sold]
     endPiece: 4.52,         // [R] last bar to the edge of the clasp's plate, 248 px
     plate: 11.4,            // [R] the clasp's plate, 625 px
-    depth: -32.65,          // z of the last bars: searched for the smoothest loop (`rough` below)
+    depth: -38,             // z of the last bars: searched for the smoothest loop (`rough` below)
     pin0: [14.87, 0.9],     // [R3] (y, z) of the bar in the case
     heading0: -25 * DEG,    // [R3] the first link leaves the case at 25 degrees in the maker's picture
     claspTilt: 11 * DEG,    // [R] the closed clasp is a shallow arc: each end turns up by this much
@@ -29,8 +29,8 @@ export default (size) => {
     // widths, all over (the bars' heads), at each bar from the case on; the last one holds to the clasp
     widths: [17.1, 15.9, 14.75, 13.9, 13.4],     // [R] front picture and flat picture
     // the section
-    barR: 1.18,             // [R3] the bar's own radius
-    headR: 1.3,             // [R3] its round heads, flush with the links' sides, the joints one sees from the side
+    barR: 1.04,             // [R3] the bar's own radius
+    headR: 1.15,            // [R3] its round heads, flush with the links' sides, the joints one sees from the side
     up: 1.32, down: 1.22,   // [R3] the links' top and underside over and under the bars' middles
     slot: 1.15,             // [R] between the top edges of two links, 63 px: the polished bar fills most of it
     slotUnder: 1.5,         // [R] between their lower edges, on the maker's picture of the back: the bend closes this one

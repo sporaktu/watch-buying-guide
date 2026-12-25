@@ -9,12 +9,12 @@ export const D = {
   // the case from above
   clawX: 14.0,        // [M] 28 across, at the claws' outer faces beside the middle piece
   endY: 15.25,        // [M] 30.50 from end to end
-  flankR: 13.9,       // [R] the flank's foot at 9 o'clock, round...
-  flankY: 5.39,       // [R] ...to here, then straight in to 8.66 at the ends
+  flankR: 13.94,       // [R] the flank's foot at 9 o'clock, round...
+  flankY: 5.38,       // [R] ...to here, then straight in to 8.66 at the ends
   edgeIn: 0.55,       // [R] the top's edge lies this far inside the flank's foot
   // the case's heights
   coneR: 13.2, caseTop: 5.0, coneSlope: 0.55,   // [R3] the top: 5.0 beside the bezel, 2.9 at the four corners
-  endZ: 2.9,          // [R3] the straight upper edge of each end...
+  endZ: 2.854,        // [R3] the straight upper edge of each end...
   endRound: 0.3,      // [R3] ...which is rounded over this much
   facetSlope: 1.4,    // [R3] the half-moon's fall, 54 degrees
   footZ: 1.6,         // [R3] the flank's foot, where the lower bevel starts

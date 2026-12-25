@@ -7,9 +7,9 @@ import { sizeOf } from '../../families/constellation/size.js';
 export const D = {
   clawX: 14.5,        // [M] 29 across, at the claws
   endY: 15.6,         // [M] 31.20 from end to end
-  flankR: 14.35, flankY: 5.7, edgeIn: 0.6,         // [R] 8.9 half wide at the ends
+  flankR: 14.44, flankY: 5.49, edgeIn: 0.6,         // [R] 8.9 half wide at the ends
   coneR: 13.7, caseTop: 6.35, coneSlope: 0.55,     // [E] a deeper case than the 28's, its top at the same slope
-  endZ: 4.4, endRound: 0.3, facetSlope: 1.4, footZ: 1.9,        // [E]
+  endZ: 4.198, endRound: 0.3, facetSlope: 1.4, footZ: 1.9,        // [E]
   bezelR: 14.02,      // [R]
   bezelIn: 11.05, bezelLipZ: 7.75, bezelEdgeZ: 6.82, bezelFootZ: 5.95,    // [R], heights [E]
   clawY0: 1.5, clawY1: 4.1, clawUp: 0.06, clawFootZ: 0.7,      // [R], heights [E]
@@ -53,7 +53,8 @@ export const size = sizeOf({
   band: {
     BAND: {
       pitch: 7.03, short: 4.65, endPiece: 4.9, plate: 11.15,     // [R] 386, 255, 269 and 612 px of the flat picture at 54.9 px a mm
-      depth: -31.1, pin0: [16.05, 2.2],                  // searched; [R], height [E]
+      depth: -36, pin0: [16.6, 2.2],                    // searched; [R], height [E]
+      up: 1.7, down: 1.08, barR: 0.56, headR: 1.06,      // [R3] 131.20.29.20.02.002, picture 3
       widths: [17.5, 16.2, 14.95, 13.8, 13.2],           // [R]
       bar: 'pill', slot: 0.73,                           // [R] steel bars at the sides, a gold or steel capsule in the middle...
       pillLong: 0.723, pillWide: 1.56, pillSlot: 2.17,   // [R] ...so long as a share of the width; its width along the band, and the notch it lies in
