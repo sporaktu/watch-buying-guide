@@ -86,7 +86,8 @@ function print(D, h) {
   x.fillStyle = '#0f0'; x.beginPath();
   emblemOutline(D.emblemW, 12).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](D.emblemX + a, D.emblemY + b)); x.closePath(); x.fill();
   // blue: the soft shade the raised emblem of the hand-wound watch throws round its foot
-  x.globalCompositeOperation = 'lighter'; x.lineJoin = 'round'; x.translate(0.015, -0.025); x.strokeStyle = 'rgba(0,0,255,0.25)';
+  x.globalCompositeOperation = 'lighter'; x.lineJoin = 'round'; x.fillStyle = 'rgba(0,0,255,0.9)'; x.fillRect(D.emblemX - 0.04, D.emblemY - 0.34, 0.08, 0.68);      // the groove between its two halves is dark
+  x.translate(0.02, -0.045); x.strokeStyle = 'rgba(0,0,255,0.32)';
   x.beginPath(); emblemOutline(D.emblemW, 12).forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](D.emblemX + a, D.emblemY + b)); x.closePath();
   for (const w of [0.03, 0.07, 0.12, 0.18]) { x.lineWidth = w; x.stroke(); }
   return c;
@@ -146,7 +147,7 @@ function silver(D, map, streak, grain, rays) {
         ${rays ? `
         float far = max( length( vAt ), 1e-3 ), turn = atan( vAt.x, vAt.y ) * ${f(RAYS / (2 * Math.PI))}, wide = clamp( length( fwidth( vAt ) ) / far * ${f(RAYS / (2 * Math.PI))}, 0.02, 1.0 );
         float q = abs( fract( turn ) - 0.5 ), dark = 1.0 - smoothstep( 0.25 - 0.5 * wide, 0.25 + 0.5 * wide, q ); dark = mix( dark, 0.5, smoothstep( 0.35, 0.9, wide ) );
-        float rim0 = min( ${f(D.trackInX)} - abs( vAt.x ), ${f(D.trackInY)} - abs( vAt.y ) ), arch = 0.17 * pow( clamp( q / 0.25, 0.0, 1.0 ), 1.6 ); dark *= smoothstep( -0.012, 0.012, rim0 - arch );      // the grey rays end in a point at the frame, as pleats do
+        float rim0 = min( ${f(D.trackInX)} - abs( vAt.x ), ${f(D.trackInY)} - abs( vAt.y ) ), arch = 0.05 + 0.09 * abs( fract( turn + 0.25 ) - 0.5 ) * 2.0, past = smoothstep( -0.012, 0.012, rim0 - arch ); dark *= past; tone *= 1.0 - 0.07 * past * ( 1.0 - dark ) - 0.12 * centre * ( 1.0 - smoothstep( 0.0, 0.02, abs( rim0 - arch ) ) );      // [R] front, enlarged: the rays end together in a zigzag 0.09 deep, a bright strip beyond it, as pleats do
         ground = mix( ground, mix( uCentre, uRay, dark ), centre );
         dGrad += centre * ( vec2( vAt.y, - vAt.x ) / far * 0.10 * ( 2.0 * dark - 1.0 ) + dark * ( fine.xy * 0.12 + fine2.xy * 0.05 ) );
         tone += centre * dark * ( 0.12 * fine.z + 0.05 * fine2.z );`
@@ -154,7 +155,7 @@ function silver(D, map, streak, grain, rays) {
         ground = mix( ground, uCentre, centre );
         dGrad += centre * ( fine.xy * 0.08 + fine2.xy * 0.04 ); tone += centre * ( 0.025 * fine.z + 0.015 * fine2.z );`}
         diffuseColor.rgb = ground * tone;
-        ${rays ? 'diffuseColor.rgb *= 1.0 - 0.5 * seen.b;' : 'diffuseColor.rgb = mix( diffuseColor.rgb, uPrinted, seen.g );'}
+        ${rays ? 'diffuseColor.rgb *= 1.0 - 0.72 * seen.b;' : 'diffuseColor.rgb = mix( diffuseColor.rgb, uPrinted, seen.g );'}
         diffuseColor.rgb = mix( diffuseColor.rgb, uInk, inked );
         // the ink stands a little proud: its edges are rounded, read off the same picture two pixels blurred
         vec2 px = vec2( 0.03 / ${f(2 * HALF_X)}, 0.03 / ${f(2 * HALF_Y)} );
@@ -184,7 +185,7 @@ function rings(list) {
 
 export async function buildDial({ D, F, look, renderer, frozen, report }) {
   const group = new THREE.Group(), began = performance.now(), manual = look.calibre === 'manual', z = D.dialTop; group.name = 'dial';
-  const size = widest(renderer), [c] = await kept('jlc-reverso-small', 'dial', [size, 3], () => [print(D, size)]);      // 4096 tall: 221 pixels a mm
+  const size = widest(renderer), [c] = await kept('jlc-reverso-small', 'dial', [size, 4], () => [print(D, size)]);      // 4096 tall: 221 pixels a mm
   const map = new THREE.CanvasTexture(c); map.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
   const streak = tile(512, 22, 1931), grain = tile(512, 1, 846);
   const parts = [rings([[D.dialX, D.dialY, z - D.dialT], [D.dialX, D.dialY, z], [D.trackX, D.trackY, z], [D.trackX - BEVEL_OUT, D.trackY - BEVEL_OUT, z - SINK],
@@ -205,7 +206,9 @@ export async function buildDial({ D, F, look, renderer, frozen, report }) {
   plate.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   const face = new THREE.Mesh(plate, silver(D, map, streak, grain, manual)); face.name = 'dial face'; face.castShadow = face.receiveShadow = true; group.add(face);
   if (manual) {
-    const g = bevelPlate(emblemOutline(D.emblemW, 10), z - 0.01, z + 0.11, 0.04, { drop: 0.05 }); g.translate(D.emblemX, D.emblemY, 0);
+    // [R] front, enlarged: two polished halves with a fine groove between them, each with a narrow bevel
+    const all = emblemOutline(D.emblemW, 10), right = all.slice(0, (all.length + 2) / 2).map(([a, b]) => [Math.max(a, 0.017), b]), left = right.map(([a, b]) => [-a, b]).reverse();
+    const g = merge([right, left].map((half) => { const h = bevelPlate(half, z - 0.01, z + 0.11, 0.028, { drop: 0.04 }); return h.index ? h.toNonIndexed() : h; })); g.translate(D.emblemX, D.emblemY, 0);
     const o = new THREE.Mesh(g, F.emblem); o.name = 'applied emblem'; o.castShadow = o.receiveShadow = true; group.add(o);
   }
   // the pin the hands turn on

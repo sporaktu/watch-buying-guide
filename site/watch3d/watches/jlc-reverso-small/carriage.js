@@ -337,7 +337,7 @@ export async function buildCarriage({ M, F, S, renderer, report }) {
   const own = (o, studio, box) => lifted(new BrushedMaterial({ color, metalness: 1, normalScale: new THREE.Vector2(1, 1), userData: shine ? { sparkle: shine } : {}, ...o }), studio, box);
   const blast = F.blast.clone(); blast.normalMap = paintGrain(aniso); blast.vertexColors = true; blast.normalScale = new THREE.Vector2(0.8, 0.8); lifted(blast, 0.24, 0.2);
   const look = {
-    floor: ['carriage floor, perlage', own({ roughness: 0.26, anisotropy: 0.72, anisotropyMap: discs.grain, normalMap: discs.normal }, 0.12, 0.1)],
+    floor: ['carriage floor, perlage', own({ color: color.clone().multiplyScalar(0.42), roughness: 0.3, anisotropy: 0.72, anisotropyMap: discs.grain, normalMap: discs.normal }, 0.07, 0.06)],
     outside: ['carriage outside, engraved', own({ roughness: 0.24, anisotropy: 0.56, anisotropyRotation: Math.PI / 2, normalMap: marks.normal, map: marks.color, normalScale: new THREE.Vector2(0.8, 0.8) }, 0.12, 0.1)],
     flat: ['carriage lugs, fronts', F.flat], sharp: ['carriage lugs, side facets', F.sharp], bright: ['carriage polished edges and tips', F.bright], brushed: ['carriage bevels', F.brushed],
     blast: ['carriage end walls', blast], dark: ['carriage joints and holes', F.dark], satin: ['carriage slots, sides', F.satin], steel: ['carriage bars, levers and small balls', F.steel],
