@@ -128,7 +128,7 @@ export default (size) => ({
     for (const k of [1, -1]) buildBar(q, brushed, k, { full: 0.2, low: 0.14, foot, solid: D.window });
     if (D.window) buildOpenFrame(D, grained, bright, brushed); else { buildFrame(D, grained); buildInside(D, dark, (y) => q.rear(y) + 0.25); }
     const shadow = D.window ? lowShadow(D.dialTop + 0.6) : lowShadow(D.dialTop + SHADE, (glass(0) - glass(D.openY)) / D.openY ** 2);
-    return assemble(group, [['brancards', bright, softened(F)], ['flanks and bars', brushed, F.brushed], ['frame', grained, grainOf(M, F)], ...(D.window && gold ? [] : [['case inside', dark, F.dark]]), ...(gold ? [['screw slots', floor, F.engraved]] : [])], shadow);
+    return assemble(group, [['brancards', bright, softened(F)], ['flanks and bars', brushed, F.brushed], ['frame', grained, grainOf(M, F)], ...(D.window && gold ? [] : [['case inside', dark, F.dark]]), ...(gold ? [['screw slots', floor, F.engraved]] : [])], shadow, D.endY);
   },
   buildCrystal: ({ M, model }) => crystalOf(M, { ...size.of(model), frameUnder: FRAME }),
 });

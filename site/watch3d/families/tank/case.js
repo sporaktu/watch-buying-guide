@@ -289,6 +289,7 @@ export default (size) => ({
     for (const [name, s, m] of [['brancards', bright, F.polished], ['brushed bars', brushed, F.brushed], ['frame', grained, grain], ['case inside', dark, F.dark], ['screw slots', floor, F.engraved]]) {
       const o = new THREE.Mesh(s.geo(), m); o.name = name; o.castShadow = o.receiveShadow = true; o.customDepthMaterial = shadow; group.add(o);
     }
+    group.children[0].userData.caseEnd = D.endY;      // for the wrist and hand views (kit/wrist.js): the band bends from here on
     return { group, dispose() { shadow.dispose(); } };
   },
 

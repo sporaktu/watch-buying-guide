@@ -213,8 +213,9 @@ export function crystalOf(M, D) {
 }
 
 /** Puts the pieces of a case together: [name, faces, metal]; no shadow falls from higher than `top` over the dial. */
-export function assemble(group, pieces, shadow) {
+export function assemble(group, pieces, shadow, end) {
   for (const [name, s, m] of pieces) { const o = new THREE.Mesh(s.geo(), m); o.name = name; o.castShadow = o.receiveShadow = true; o.customDepthMaterial = shadow; group.add(o); }
+  group.children[0].userData.caseEnd = end;      // for the wrist and hand views (kit/wrist.js): the band bends from here on
   return { group, dispose() { shadow.dispose(); } };
 }
 
@@ -230,7 +231,7 @@ export default (size) => ({
     for (const k of [1, -1]) buildBar(q, D.barFinish === 'polished' ? bright : brushed, k);
     buildFrame(D, grained); buildInside(D, dark);
     const front = polished ? softened(F, 0.32) : F.brushed;     // [R] WGTA0344-4: its light is nearly even from edge to edge
-    return assemble(group, [['brancards', brushed, front], ['crown recess', floor, shaded(front)], ['flank panels', bright, F.polished], ['frame', grained, grainOf(M, F)], ['case inside', dark, F.dark]], lowShadow(D.dialTop + SHADE));
+    return assemble(group, [['brancards', brushed, front], ['crown recess', floor, shaded(front)], ['flank panels', bright, F.polished], ['frame', grained, grainOf(M, F)], ['case inside', dark, F.dark]], lowShadow(D.dialTop + SHADE), D.endY);
   },
   buildCrystal: ({ M, model }) => crystalOf(M, size.of(model)),
 });
