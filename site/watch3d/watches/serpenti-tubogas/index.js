@@ -20,7 +20,7 @@
 // steel set of finish.js, body(model) the set of the case, back and second strip, trim(model) that of the bezel, crown, markers, hands
 // and first strip.
 import { inVersions } from '../../kit/versions.js';
-import { checkDims } from './dims.js';
+import { D, checkDims, dropAt } from './dims.js';
 import { makeTrims } from './finish.js';
 import { axes, models } from './models.js';
 
@@ -38,6 +38,7 @@ export const about = {
     bracelet: { dir: [0.5, -0.9, 0.33], dist: 185, target: [-12.8, -7.1, -16] },
   },
   options: { axes, models },
+  flat: { outline: Array.from({ length: 180 }, (_, i) => dropAt(D.RIM, i * Math.PI / 90)) },      // the flat picture is cut to the bezel's drop, not to a circle
 };
 
 const FIXED = [
