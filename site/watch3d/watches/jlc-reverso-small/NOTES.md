@@ -127,7 +127,8 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, window 1440 by 900 at scale 2,
   carriage, 0.25. Lying in either hand, dial up or turned over: 0.05 mm at most.
 - No polished part goes black in the six views, in the studio light or the display case, on the strap and on the bracelet.
 - The leathers against the maker's flat pictures, in the display case: the middle tone of each lies within 12 levels a channel (blue
-  11, red 9, carmine 7, green 9, black 5, grey 9, taupe 4, ostrich 12). Creases follow the same pictures.
+  11, red 9, carmine 7, black 5, grey 9, taupe 4, ostrich 12), but for the green, which has 20 levels too much red. The lightest tones differ more: the
+  maker's pictures are lit flat, ours by lamps. Creases follow the same pictures.
 - The bracelet by the kit's own `checkBand` and its own limits: wander 0.016 of the thickness, steps 0.004, rows 0.014 (limits 0.10, 0.05 and 0.04).
 - On the wrist in the evening the metal darkens with the room. It glowed at first: the light drawn into it took the evening for the display case.
 - The GMT-Master II before and after: 736,705 triangles, 253 draw calls.
