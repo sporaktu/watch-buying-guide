@@ -947,6 +947,66 @@
    {"for": "the M2836C1S0-0001 with the diamond bezel", "match": {"bezel": "diamonds"}, "grey": {"low": 5500, "high": 5500, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abc0e331153562997d2c8df", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "cartier-santos": {
+  "versions": {
+   "WSSA0018": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html", "date": "2026-12-24"},
+   "WSSA0018-strap": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0071": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0071.html", "date": "2026-12-24"},
+   "WSSA0071-strap": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0071.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0062": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0062.html", "date": "2026-12-24"},
+   "WSSA0062-strap": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0062.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0096": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0096.html", "date": "2026-12-24"},
+   "WSSA0096-strap": {"amount": 9200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0096.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "W2SA0009": {"amount": 14200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRW2SA0009.html", "date": "2026-12-24"},
+   "W2SA0009-strap": {"amount": 14200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRW2SA0009.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "W2SA0030": {"amount": 14200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRW2SA0030.html", "date": "2026-12-24"},
+   "W2SA0030-strap": {"amount": 14200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRW2SA0030.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WGSA0029": {"amount": 48800, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWGSA0029.html", "date": "2026-12-24"},
+   "WGSA0029-strap": {"amount": 48800, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWGSA0029.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WGSA0018": {"amount": 48800, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWGSA0018.html", "date": "2026-12-24"},
+   "WGSA0018-strap": {"amount": 48800, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWGSA0018.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0039": {"amount": 9850, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0039.html", "date": "2026-12-24"},
+   "WSSA0039-strap": {"amount": 9850, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0039.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0089": {"amount": 11500, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0089.html", "date": "2026-12-24"},
+   "WSSA0089-strap": {"amount": 11500, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0089.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "No grey dealer listing was opened."}, "used": {"state": "unread", "date": "2026-12-24", "note": "No used listing was opened."}}
+  ]
+ },
+ "cartier-santos-medium": {
+  "versions": {
+   "WSSA0029": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0029.html", "date": "2026-12-24"},
+   "WSSA0029-strap": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0029.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0063": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0063.html", "date": "2026-12-24"},
+   "WSSA0063-strap": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0063.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0061": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0061.html", "date": "2026-12-24"},
+   "WSSA0061-strap": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0061.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WSSA0107": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0107.html", "date": "2026-12-24"},
+   "WSSA0107-strap": {"amount": 8400, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0107.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "W2SA0016": {"amount": 12900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRW2SA0016.html", "date": "2026-12-24"},
+   "W2SA0016-strap": {"amount": 12900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRW2SA0016.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."},
+   "WGSA0030": {"amount": 42900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWGSA0030.html", "date": "2026-12-24"},
+   "WGSA0030-strap": {"amount": 42900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWGSA0030.html", "date": "2026-12-24", "note": "The same watch: both bands come with it."}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "No grey dealer listing was opened."}, "used": {"state": "unread", "date": "2026-12-24", "note": "No used listing was opened."}}
+  ]
+ },
+ "cartier-santos-dumont": {
+  "versions": {
+   "WSSA0085": {"amount": 5250, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-dumont-watch-CRWSSA0085.html", "date": "2026-12-24"},
+   "W2SA0046": {"amount": 7350, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-dumont-watch-CRW2SA0046.html", "date": "2026-12-24"},
+   "W2SA0036": {"amount": 7350, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-dumont-watch-CRW2SA0036.html", "date": "2026-12-24"},
+   "WSSA0046": {"amount": 8550, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-dumont-watch-CRWSSA0046.html", "date": "2026-12-24"},
+   "WGSA0115": {"amount": 15200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-dumont-watch-CRWGSA0115.html", "date": "2026-12-24"},
+   "WGSA0139": {"amount": 17700, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-dumont-watch-CRWGSA0139.html", "date": "2026-12-24"},
+   "WGSA0116": {"amount": 15200, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-dumont-watch-CRWGSA0116.html", "date": "2026-12-24"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "No grey dealer listing was opened."}, "used": {"state": "unread", "date": "2026-12-24", "note": "No used listing was opened."}}
+  ]
+ },
  "tudor-royal-gold": {
   "versions": {
    "M2840D1A3-0002": {"amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31"},
