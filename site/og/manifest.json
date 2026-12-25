@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "afc96912907de038",
-  "sha": "5d790990b1e5b405"
+  "sha": "a32c56b32d8a324e"
  },
  "watches": {
   "navitimer": {
@@ -319,6 +319,10 @@
   "jlc-reverso-small": {
    "input": "8c8dcf0453d470c9",
    "sha": "775bd0aa6cce01b3"
+  },
+  "serpenti-tubogas": {
+   "input": "b955e938d948cbb9",
+   "sha": "5e1b6040a0e99e02"
   },
   "hermes-h08": {
    "input": "f1ea22288d51d05a",

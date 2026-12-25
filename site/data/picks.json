@@ -4324,6 +4324,52 @@
    "watch3d": "octo-finissimo"
   },
   {
+   "key": "bulgari-serpenti-tubogas-steel-black",
+   "img": "bulgari-serpenti-tubogas-steel-black",
+   "brand": "Bulgari",
+   "brandKey": "Bulgari",
+   "origin": "Switzerland",
+   "model": "Serpenti Tubogas steel, black dial, single spiral (102824)",
+   "price": "$7,400",
+   "priceNote": " at The 1916 Company, an authorized dealer (Bulgari's own page showed $6,550 in May 2025)",
+   "chips": ["Coiled bracelet","No clasp","Quartz"],
+   "why": "It's a snake that wraps around your wrist and holds on by itself. The steel coil is a spring, so there's no clasp: you open it a little, slip it on, and the drop-shaped black dial sits on top like the head.",
+   "buy": [
+    {
+     "name": "The 1916 Company",
+     "note": "$7,400, December 2026",
+     "url": "https://www.the1916company.com/watches/bvlgari/serpenti/102824/"
+    },
+    {
+     "name": "Bulgari website",
+     "note": "maker page for reference 102824",
+     "url": "https://www.bulgari.com/en-us/watches/womens/serpenti-tubogas-watch-steel-black-102824"
+    }
+   ],
+   "greyOk": false,
+   "grey": "Three listings for the single-coil steel version, black or silver dial, were asking $5,244 to $6,290 in December 2026 (Timepiece Trader and Alan Furman). Those are asks, not sales.",
+   "used": "I couldn't read a used price. The one listing that opened was already sold.",
+   "site": {
+    "name": "bulgari.com",
+    "url": "https://www.bulgari.com/en-us/watches/womens/serpenti-tubogas-watch-steel-black-102824"
+   },
+   "tags": [],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Bulgari quartz",
+    "movementNote": "Hours and minutes only",
+    "battery": "Bulgari states no type or life",
+    "case": "Polished steel, 35mm long and about 26mm wide",
+    "water": "30m",
+    "crystal": "Bulgari doesn't say what it's made of; solid case back",
+    "lug": "None: the bracelet grows out of the case",
+    "band": "Steel tubogas coil, once around the wrist, no clasp",
+    "adjust": "No: it comes in two lengths, 135 and 145mm, and springs to fit"
+   },
+   "watch3d": "serpenti-tubogas",
+   "watch3dRef": "102824"
+  },
+  {
    "key": "chopard-alpine-eagle-41",
    "img": "chopard-alpine-eagle-41",
    "brand": "Chopard",
@@ -4882,7 +4928,8 @@
   "jlc-master-control-chronograph-calendar": "You get a column-wheel chronograph, day, date, month and moon phase in one 40mm case. It's under a quarter of the Patek 5172G, though you give up hand-winding and get a busier dial. Used asks sit thousands below list, so look there first.",
   "jlc-master-control-chronometre-date": "I'd pick this over bigger integrated watches if your wrist is small or you wear long sleeves. It lists for $2,800 less than the Alpine Eagle and runs ten hours longer. There's no lume at all and only 50m of water resistance, so it's a smart daily watch rather than a tough one.",
   "bulgari-octo-finissimo-automatic": "Thinness is the whole point, and at 6.4mm it undercuts even the Royal Oak Jumbo. You still get 100m of water resistance. What you give up is lume, a date and any fine adjustment in the clasp, so check the fit carefully. With grey asks around $4,000 under the dealer price, I wouldn't pay full retail.",
-  "jaeger-lecoultre-reverso-classic-small": "I'd pick this for a small wrist, or if round dress watches leave you cold. You can have the blank side engraved, or just flip it over when your hands are busy. The quartz version is $1,200 less and never needs winding, and the steel bracelet adds $950. The catches are a strap width of 15mm, 30m of water resistance and no seconds hand."
+  "jaeger-lecoultre-reverso-classic-small": "I'd pick this for a small wrist, or if round dress watches leave you cold. You can have the blank side engraved, or just flip it over when your hands are busy. The quartz version is $1,200 less and never needs winding, and the steel bracelet adds $950. The catches are a strap width of 15mm, 30m of water resistance and no seconds hand.",
+  "bulgari-serpenti-tubogas-steel-black": "I'd pick this one for the bracelet. Bulgari winds two long strips of steel into one flexible coil, with no links to take out, so try both lengths on before you buy. It tells hours and minutes and nothing else, and at 30m it isn't one for the pool."
  },
  "how": {
   "hermes-h08": [
