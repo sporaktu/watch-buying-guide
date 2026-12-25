@@ -1,6 +1,6 @@
 // The hands. Hour: a blunt bar that widens past the middle into a cut-off tail. Minute: an arrow head on a tapering bar. Both
 // are flat plates, brushed along their length, with a hair-thin polished edge and lume let into windows. Seconds: a thin
-// needle whose short end carries a round lume plot in a polished ring, under a turned cap with a dimple.
+// bright needle whose short end, black, carries a round lume plot in a black ring, under a turned cap with a dimple.
 // Outlines are read off the maker's front picture laid flat at each hand's own height, 90 px/mm.
 // The seconds hand GLIDES: a Spring Drive has no beat, so its angle follows the time without a step.
 import * as THREE from '../../vendor/three.module.js';
@@ -73,7 +73,8 @@ export function buildHands({ F, report }) {
   const crown = lathe([[[s.cap - 0.14, D.capTop], [0.13, D.capTop]], [[0.13, D.capTop], [0.05, D.capTop - 0.05], [0, D.capTop - 0.06]]], { segs: 96 });
   const flatten = (g) => (g.index ? g.toNonIndexed() : g);
   const seconds = hand('seconds', [
-    [needle.top, F.handTop], [merge([needle.edge, arm.top, arm.edge, ring, cap].map(flatten)), F.rhodium], [crown, F.handTop],
+    [needle.top, F.handTop], [merge([needle.edge, cap].map(flatten)), F.rhodium], [crown, F.handTop],
+    [merge([arm.top, arm.edge, ring].map(flatten)), F.black],
     [flat(face(circle(r + 0.01), [], z1 - 0.06), PEBBLE_MM), lume, false], [boss(0.7, D.minuteZ[1] - 0.03, z0 + 0.01), F.dark],
   ]);
 

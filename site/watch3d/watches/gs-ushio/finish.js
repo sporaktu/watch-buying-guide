@@ -25,9 +25,10 @@ export const COL = {
 /** LumiBrite in the dark, sampled off the maker's night picture: (160,237,176), the bezel's pip (172,253,206). */
 export const GLOW = '#a0edb0', GLOW_PIP = '#acfdce';
 
-/** The room the polished titanium mirrors in the ordinary light: a pale overcast sky, never dark over an area as large as a
+/** small: the same room with deeper darks, for facets a millimeter wide, which on every close picture are either bright or black.
+ *  The room the polished titanium mirrors in the ordinary light: a pale overcast sky, never dark over an area as large as a
  *  flat sees, with a grey horizon and thin dark lines that draw an edge as it turns. Directions are the watch's. */
-function sky(renderer) {
+function sky(renderer, small = false) {
   const scene = new THREE.Scene(), ball = new THREE.SphereGeometry(60, 48, 32);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, toneMapped: false,
@@ -39,6 +40,7 @@ function sky(renderer) {
         vec3 d = normalize( vDir );
         float el = degrees( asin( clamp( d.z, -1.0, 1.0 ) ) ), az = degrees( atan( d.y, d.x ) );
         float v = 0.5 + 0.28 * smoothstep( -0.2, 0.55, d.z ) + 0.2 * smoothstep( -0.7, 0.8, d.y ) + 0.26 * ( 1.0 - smoothstep( -0.8, -0.1, d.z ) );
+        ${small ? 'v = 0.62 * v - 0.12 + 0.35 * smoothstep( 0.86, 0.97, d.z );' : ''}
         v += 1.1 * glow( d, vec3( -0.5, 0.62, 0.62 ), 0.28, 0.62 );
         v += 0.8 * glow( d, vec3( 0.8, 0.12, 0.55 ), 0.22, 0.5 );
         v += 0.5 * glow( d, vec3( 0.05, -0.85, 0.5 ), 0.25, 0.6 );
@@ -80,9 +82,9 @@ const TI = [1.025, 1.0, 0.95], RH = [1.0, 1.0, 1.0];
 
 /** Call once in build(). F.dispose() frees the room. */
 export function makeFinish(M, renderer) {
-  const F = {}, room = renderer ? sky(renderer) : null;      // none in node
+  const F = {}, room = renderer ? sky(renderer) : null, near = renderer ? sky(renderer, true) : null;      // none in node
   F.room = room ? room.texture : null;
-  F.dispose = () => { if (room) room.dispose(); };
+  F.dispose = () => { for (const r of [room, near]) if (r) r.dispose(); };
   const own = (m, k = 1) => { if (room) { m.envMap = room.texture; m.envMapIntensity = k; } return m; };
   const sparkle = (m, strength, kind = 'sharp') => { m.userData.sparkle = { room: kind, strength }; return m; };
   /** For a part that must clone a toned material (clone() loses the tone): F.again(clone, 'ti' | 'satin' | 'rh' | 'hand'). */
@@ -99,7 +101,9 @@ export function makeFinish(M, renderer) {
   F.tiBlast = T.blasted; F.tiBlast.color.set(COL.blast);     // grounds of engravings, the crown's face
   F.dark = new THREE.MeshStandardMaterial({ name: 'dark', color: 0x100f0e, metalness: 0.4, roughness: 0.7 });   // seams, holes, gaskets
   // --- hands, markers, applied letters
-  F.rhodium = sparkle(F.again(own(new THREE.MeshPhysicalMaterial({ name: 'polished rhodium', color: COL.rhodium, metalness: 1, roughness: 0.05 }), 0.85), 'rh'), 1.8);
+  F.rhodium = sparkle(F.again(own(new THREE.MeshPhysicalMaterial({ name: 'polished rhodium', color: COL.rhodium, metalness: 1, roughness: 0.05 }), 1.05), 'rh'), 1.8);
+  if (near) F.rhodium.envMap = near.texture;
+  F.black = own(new THREE.MeshPhysicalMaterial({ name: 'black polish', color: 0x17181a, metalness: 0.6, roughness: 0.16 }), 0.6);   // the seconds hand's arm and ring [R]
   F.handTop = new BrushedMaterial().copy(T.satin); F.handTop.name = 'brushed rhodium';
   F.handTop.color.set(COL.hand); F.handTop.metalness = 1; F.handTop.roughness = 0.3; F.handTop.normalScale.set(0.18, 0.18);
   sparkle(F.again(own(F.handTop, 1), 'hand'), 1.3);

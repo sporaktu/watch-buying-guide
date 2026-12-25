@@ -25,10 +25,10 @@ export function sea(n, half) {
   const A = hills(19), B = hills(43), C = hills(61), W = hills(7), K1 = hills(97), K2 = hills(131);
   const m = 1024, step = 2 * half / m, coarse = new Float32Array((m + 1) * (m + 1));
   const body = (x, y) => {
-    const wx = x + 0.9 * W(x / 5.5, y / 3.2 + 9), wy = y + 0.62 * W(x / 4.6 + 40, y / 3) + 0.16 * W(x / 1.25, y / 0.9 + 70);
-    const swell = 0.8 * A(wx / 3.8, wy / 1.5), r = B(wx / 2.5 + 7, wy / 0.76 + 3), s = C(wx / 1.1, wy / 0.4);
+    const wx = x + 0.9 * W(x / 5.5, y / 3.2 + 9), wy = y - 0.07 * x + 0.6 * W(x / 6.5 + 40, y / 3) + 0.17 * W(x / 1.4, y / 0.8 + 70);
+    const swell = 0.8 * A(wx / 4.0, wy / 1.3), r = B(wx / 2.6 + 7, wy / 0.68 + 3), s = C(wx / 1.0, wy / 0.42);
     const rough = 0.6 + 0.8 * Math.max(0, 0.5 + W(x / 3.1 + 80, y / 1.9 + 20));       // some stretches are choppy, some slack
-    return swell + rough * (0.5 * (0.42 - Math.abs(r)) + 0.2 * s);    // the folds of |r| are the ledges
+    return swell + rough * (0.4 * (0.42 - Math.abs(r)) + 0.2 * s);    // the folds of |r| are the ledges
   };
   for (let j = 0; j <= m; j++) for (let i = 0; i <= m; i++) {
     const x = -half + i * step, y = half - j * step, h0 = body(x, y);
@@ -40,7 +40,7 @@ export function sea(n, half) {
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5) * q, ui = u | 0, uf = u - ui, k = vi * (m + 1) + ui, x = -half + (i + 0.5) * mm;
       const t = coarse[k] + (coarse[k + 1] - coarse[k]) * uf, b = coarse[k + m + 1] + (coarse[k + m + 2] - coarse[k + m + 1]) * uf;
-      h[j * n + i] = 0.11 * (t + (b - t) * vf) + 0.011 * K1(x / 0.34, y / 0.15) + 0.0042 * K2(x / 0.1, y / 0.07);
+      h[j * n + i] = 0.11 * (t + (b - t) * vf) + 0.0095 * K1(x / 0.21, y / 0.14) + 0.0055 * K2(x / 0.085, y / 0.065);
     }
   }
   return h;
@@ -55,9 +55,9 @@ export function seaColor(h, n, half, paint, fadeR) {
     const y = half - (j + 0.5) * mm;
     for (let i = 0; i < n; i++) {
       const k = j * n + i, up = h[j ? k - n : k], dn = h[j < n - 1 ? k + n : k], sy = (up - dn) / (2 * mm), x = -half + (i + 0.5) * mm;
-      const r = Math.min(1, Math.hypot(x, y) / fadeR), g = 0.9 * r ** 3.2;                    // even over most of the disc, dark at the rim
+      const r = Math.min(1, Math.hypot(x, y) / fadeR), g = 0.95 * r ** 2.3;                   // deepest at the rim, as looking out over deep water
       // the lacquer pools in the lee of each ledge and lies thin on the lip that faces up, which shines through brighter
-      let l = -4.2 * sy + 9 * h[k];
+      let l = -4.2 * sy + 6 * h[k];
       l = l / (1 + 0.42 * Math.abs(l));
       const to = l > 0 ? crest : trough, a = Math.min(1.9, Math.abs(l) * (l > 0 ? 1.15 : 0.95)), o = k * 4;
       for (let c = 0; c < 3; c++) { const v = Math.max(0, mid[c] + (to[c] - mid[c]) * a); out[o + c] = v * (1 - g) + edge[c] * Math.pow(v / mid[c], 0.8) * g; }

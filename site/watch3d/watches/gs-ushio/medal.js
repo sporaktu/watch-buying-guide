@@ -4,6 +4,7 @@
 // picture. Seen from behind with 12 up: x right, y up, z out of the back towards the reader.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge } from '../../kit/geo.js';
+import { mmCanvas } from '../../kit/type.js';
 import { plate } from '../../kit/finishes.js';
 import { D } from './dims.js';
 import { WORD } from './emblem.js';
@@ -34,31 +35,53 @@ const DEG = Math.PI / 180;
 const pairs = (l, k) => { const out = []; for (let i = 0; i < l.length; i += 2) out.push([l[i] * k, l[i + 1] * k]); return out; };
 const round = (p, r, deg) => { const c = Math.cos(deg * DEG), s = Math.sin(deg * DEG); return p.map(([x, y]) => [x * c + (y + r) * s, (y + r) * c - x * s]); };
 
-/** { top, edge, ground, rim }: geometries, the relief's tops at `top` and the ground at `floor`. */
+const HALF = 6.5, GRAIN = 0.62 * PEBBLE_MM;   // half the square of the ground's shading, mm; [R] the ground's grains are finer than the lume's
+
+/** { top, edge, ground, rim, outlines }: geometries, the relief's tops at `top` and the ground at `floor`. */
 export function medalParts({ face, top, floor }) {
+  const outlines = LION.map((piece) => piece.map((l) => pairs(l, 0.01)));   // each [outline, ...holes]
   const relief = LION.map((piece) => plate(pairs(piece[0], 0.01), { holes: piece.slice(1).map((h) => pairs(h, 0.01)), z0: floor - 0.02, z1: top, bevel: 0.035, holeBevel: 0.03, steps: 1 }));
   WORD.forEach((glyph, i) => {
     const x = pairs(glyph[0], 1).map((p) => p[0]), stem = i === 8 ? pairs(WORD[7][0], 1).map((p) => p[0]) : x;     // the point stays over its stem
     const mid = (Math.min(...stem) + Math.max(...stem)) / 2, put = (l) => round(pairs(l, 1).map(([a, b]) => [(a - mid) * 0.001 * LETTERS_K, b * 0.001 * LETTERS_K]), LETTERS_R, LETTERS_AT[i]);
+    outlines.push(glyph.map(put));
     relief.push(plate(put(glyph[0]), { holes: glyph.slice(1).map(put), z0: floor - 0.02, z1: top, bevel: 0.03, holeBevel: 0.03, steps: 1 }));
   });
   for (const a of STARS_AT) {
     const p = Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? STAR.in : STAR.r, t = i * 36 * DEG; return [q * Math.sin(t), q * Math.cos(t)]; });
+    outlines.push([round(p, STAR.at, a)]);
     relief.push(plate(round(p, STAR.at, a), { z0: floor - 0.02, z1: top, bevel: 0.03, steps: 1 }));
   }
   const ground = new THREE.CircleGeometry(D.backMedalR + 0.02, 96), p = ground.attributes.position;
-  for (let i = 0; i < p.count; i++) ground.attributes.uv.setXY(i, p.getX(i) / PEBBLE_MM, p.getY(i) / PEBBLE_MM);
+  ground.setAttribute('uv1', ground.attributes.uv.clone());
+  for (let i = 0; i < p.count; i++) {
+    ground.attributes.uv.setXY(i, p.getX(i) / GRAIN, p.getY(i) / GRAIN);
+    ground.attributes.uv1.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF));
+  }
   ground.translate(0, 0, floor);
   return {
-    top: merge(relief.map((r) => r.top)), edge: merge(relief.map((r) => r.edge)), ground,
+    top: merge(relief.map((r) => r.top)), edge: merge(relief.map((r) => r.edge)), ground, outlines,
     rim: lathe([[[D.backRimR, face], [D.backRimR - 0.1, face - 0.02]], [[D.backRimR - 0.1, face - 0.02], [D.backMedalR + 0.1, floor + 0.12]], [[D.backMedalR + 0.1, floor + 0.12], [D.backMedalR, floor - 0.02]]], { segs: 160 }),
   };
 }
 
-/** The pebbled ground: bright metal, blasted, that glitters grain by grain. */
-export function pebbledGround(F) {
-  const m = F.again(F.tiBlast.clone(), 'ti');
-  m.name = 'pebbled ground'; m.roughness = 0.42; m.metalness = 1;
-  m.normalMap = pebbleMap(11); m.normalScale = new THREE.Vector2(1.1, 1.1);
+/** The pebbled ground: bright metal, blasted, that glitters grain by grain, dark where the relief stands on it. */
+export function pebbledGround(F, outlines) {
+  const m = F.again(F.tiBlast.clone(), 'ti'), { c, x, k } = mmCanvas(1024, HALF);
+  x.fillStyle = '#fff'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+  for (const [blur, a] of [[0.34, 0.5], [0.1, 0.75]]) {
+    x.fillStyle = '#1b1a18'; x.shadowColor = `rgba(16,15,14,${a})`; x.shadowBlur = blur * k; x.shadowOffsetX = 0.03 * k; x.shadowOffsetY = 0.05 * k;
+    for (const o of outlines) { x.beginPath(); for (const l of o) { l.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.closePath(); } x.fill('evenodd'); }
+  }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.channel = 1; map.anisotropy = 8;
+  m.name = 'pebbled ground'; m.color.set(0xaba8a2); m.roughness = 0.5; m.metalness = 1; m.map = map;
+  m.normalMap = pebbleMap(11); m.normalScale = new THREE.Vector2(0.55, 0.55);
+  return m;
+}
+
+/** The relief's tops: lapped, but not a mirror, so they stay paler than the ground. */
+export function reliefTop(F) {
+  const m = F.again(F.tiMirror.clone(), 'ti');
+  m.name = 'lapped relief'; m.color.set(0xd9d6d0); m.roughness = 0.2;
   return m;
 }

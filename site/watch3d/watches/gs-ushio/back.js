@@ -7,7 +7,7 @@ import { TAU, DEG, BRUSH_TILE, lathe, flatRing, gridGeo, merge } from '../../kit
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
 import { arcSans, sans } from './letters.js';
-import { medalParts, pebbledGround } from './medal.js';
+import { medalParts, pebbledGround, reliefTop } from './medal.js';
 
 const FACE = -D.backZ, N = D.backNotches;
 const SLOPE_Z = 0.74;       // [E] height of the polished slope's outer edge; the face stands at 1.45
@@ -45,15 +45,16 @@ function notchedSlope() {
 }
 
 // [R] The engraving, as clock angles seen from behind: each word from its left end to its right, counted from 6 o'clock
-// towards the 9 side of the watch, which is on the reader's right. Tops point to the middle.
+// towards the 9 side of the watch, which is on the reader's right. Tops point to the middle. Read off the unrolled picture,
+// then corrected for the face standing nearer the camera than the notches the picture was laid flat by.
 const LINES = [
-  { r: 9.55, cap: 0.95, weight: 0.13, words: [['000001', -15.1, 18.2]] },
-  { r: 11.07, cap: 0.8, weight: 0.125, words: [['TITANIUM', -52, -21.3], ['DIVER’S', -17.4, 7.4], ['WATCH', 9.9, 31.8]] },
-  { r: 11.02, cap: 0.95, weight: 0.13, words: [['300m', 34.2, 53.4]] },
-  { r: 12.6, cap: 0.8, weight: 0.125, words: [['MADE', -52, -34.6], ['IN', -33.1, -27.6], ['JAPAN', -26.6, -8.3], ['J', -3.8, -1.8]] },
-  { r: 12.44, cap: 1.0, weight: 0.13, words: [['9RB1-0AA0', 4.2, 41]] },
+  { r: 9.55, cap: 0.95, weight: 0.122, words: [['000001', -14.8, 16.9]] },
+  { r: 11.07, cap: 0.8, weight: 0.118, words: [['TITANIUM', -51.1, -21.8], ['DIVER’S', -16.3, 7.6], ['WATCH', 10.8, 32.5]] },
+  { r: 11.02, cap: 0.95, weight: 0.122, words: [['300m', 35.5, 52.4]] },
+  { r: 12.6, cap: 0.8, weight: 0.118, words: [['MADE', -50.6, -35.7], ['IN', -32.7, -28.1], ['JAPAN', -25.4, -8.3], ['J', -3.6, -1.6]] },
+  { r: 12.44, cap: 1.0, weight: 0.122, words: [['9RB1-0AA0', 4.6, 41.0]] },
 ];
-const BOX = { r: 12.5, at: 48.1, w: 1.48, h: 1.04, cap: 0.68 };   // [R] "A0" in a box
+const BOX = { r: 12.5, at: 48.3, w: 1.55, h: 1.04, cap: 0.68 };   // [R] "A0" in a box
 
 function engraving(M) {
   const HALF = 13.8, { c, x } = mmCanvas(3072, HALF);
@@ -64,7 +65,7 @@ function engraving(M) {
   const g = flatRing(8.8, HALF - 0.1, FACE + 0.006, { segs: 160 }), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF));
   return new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({
-    name: 'laser engraving', color: 0xe2e1dd, metalness: 0.55, roughness: 0.7, map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    name: 'laser engraving', color: 0xdedbd4, metalness: 0.4, roughness: 0.75, map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   }));
 }
 
@@ -74,14 +75,15 @@ export async function buildBack({ M, F, report }) {
   group.add(body);
   const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = true; body.add(m); return m; };
   const o = notchedSlope(), medal = medalParts({ face: FACE, top: FACE - 0.08, floor: FACE - 0.38 });
-  add(merge([...o.polished, ...o.walls, medal.rim, medal.top, medal.edge].map((g) => (g.index ? g.toNonIndexed() : g))), F.tiMirror, 'back polished');
+  add(merge([...o.polished, ...o.walls, medal.rim, medal.edge].map((g) => (g.index ? g.toNonIndexed() : g))), F.tiMirror, 'back polished');
   add(merge([
     lathe([[[D.backSlopeR, FLOOR], [D.backSlopeR, SLOPE_Z]], [[RIM, 0.5], [D.backSlopeR, FLOOR]], [[RIM, 0.02], [RIM, 0.5]]], { segs: 240 }),
     lathe([[[D.backFaceR, FACE - 0.03], [D.backFaceR - 0.03, FACE]]], { segs: 240 })]), F.tiMirror, 'back edge');
   // the turned face: rings, so that the grain keeps its scale from the rim to the medallion
   const rings = [D.backFaceR - 0.03, 13, 11, 9, D.backRimR];
   add(merge([...rings.slice(1).map((r, i) => lathe([[[rings[i], FACE], [r, FACE]]], { segs: 240 })), ...o.floors]), F.tiSatin, 'back face');
-  add(medal.ground, pebbledGround(F), 'back medallion ground');
+  add(medal.top, reliefTop(F), 'back relief');
+  add(medal.ground, pebbledGround(F, medal.outlines), 'back medallion ground');
   add(lathe([[[JOINT, 0.02], [RIM - 0.05, 0.02]]], { segs: 160 }), F.dark, 'back joint');
   const text = engraving(M);
   text.name = 'back engraving'; text.renderOrder = 4;

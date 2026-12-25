@@ -75,8 +75,8 @@ function gauge(x, plain, grainy) {
 
 /** Everything printed, in the current fill and stroke. */
 function print(x) {
-  for (const [str, y, fit, cap] of DIAL.lines) { x.save(); x.translate(0, y); sans(x, str.replace("'", '’'), cap, { weight: cap > 0.7 ? 0.108 : 0.12, fit }); x.restore(); }
-  for (const [str, a, fit, cap] of DIAL.foot.lines) arcSans(x, str, DIAL.foot.r, a, cap, { weight: 0.15, wide: 1.3, gap: 0.3, fit, inward: true });
+  for (const [str, y, fit, cap] of DIAL.lines) { x.save(); x.translate(0, y); sans(x, str.replace("'", '’'), cap, { weight: 0.118, fit }); x.restore(); }
+  for (const [str, a, fit, cap] of DIAL.foot.lines) arcSans(x, str, DIAL.foot.r, a, cap, { weight: 0.15, wide: 1.12, fit, inward: true });
   for (let i = 0; i < 60; i++) {
     const t = i % 5 ? DIAL.tick : DIAL.block;
     x.save(); x.rotate(-i * 6 * DEG); x.fillRect(-t.w / 2, t.r0, t.w, t.r1 - t.r0); x.restore();
@@ -101,7 +101,7 @@ function shade(x, k) {
   x.restore();
 }
 
-const ring = (x, style) => { x.fillStyle = style; x.beginPath(); x.arc(0, 0, HALF * 1.5, 0, 7); x.arc(0, 0, D.flangeR0 - 0.02, 0, 7, true); x.fill('evenodd'); };
+const ring = (x, style) => { x.fillStyle = style; x.beginPath(); x.rect(-HALF, -HALF, 2 * HALF, 2 * HALF); x.arc(0, 0, D.flangeR0 - 0.02, 0, 2 * Math.PI); x.fill('evenodd'); };
 const sheet = (data) => { const c = document.createElement('canvas'); c.width = c.height = GRID; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.buffer), GRID, GRID), 0, 0); return c; };
 const lay = (x, c) => { x.save(); x.scale(1, -1); x.drawImage(c, -HALF, -HALF, 2 * HALF, 2 * HALF); x.restore(); };
 
@@ -161,7 +161,7 @@ export async function buildDial({ M, F, report, look }) {
   ring(bumps.x, 'rgb(128,128,255)');
   const normalMap = tex(bumps.c), surface = tex(paintSurface());
   const paint = (h, version) => lacquer(new THREE.MeshPhysicalMaterial({
-    name: `sea, ${version.dial}`, map: tex(paintColor(h, version), true), normalMap, normalScale: new THREE.Vector2(1.25, 1.25),
+    name: `sea, ${version.dial}`, map: tex(paintColor(h, version), true), normalMap, normalScale: new THREE.Vector2(0.9, 0.9),
     roughnessMap: surface, roughness: 1, metalnessMap: surface, metalness: 1, specularIntensity: 0.45,
   }), 0.06, 0.14);
 
@@ -183,7 +183,7 @@ export async function buildDial({ M, F, report, look }) {
   add(marks.frame, F.rhodium, 'markers');
   add(marks.lume, pebbled(F.lume, pebble), 'markers, lume');
   add(gaugeHand(), F.rhodium, 'reserve hand');
-  const frost = F.again(F.rhodium.clone(), 'rh'); frost.name = 'frosted rhodium'; frost.roughness = 0.34;
+  const frost = F.again(F.rhodium.clone(), 'rh'); frost.name = 'frosted rhodium'; frost.roughness = 0.3; frost.color.set(0xe9eaea);
   const gs = raisedMark(GS, { width: DIAL.gs.w, at: [0, DIAL.gs.y], z0: Z - 0.02, z1: Z + DIAL.gs.up, bevel: 0.035 });
   add(merge(gs.map((l) => l.top)), frost, 'applied GS, tops');
   add(merge(gs.map((l) => l.edge)), F.rhodium, 'applied GS, edges');
