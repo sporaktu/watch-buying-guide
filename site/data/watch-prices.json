@@ -1510,5 +1510,59 @@
    "WSTA0116": {"amount": 3850, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-watch-CRWSTA0116.html", "date": "2026-12-24"},
    "WGTA0353": {"amount": 9900, "by": "maker", "source": "Cartier", "url": "https://www.cartier.com/en-us/watches/collections/tank/tank-americaine-watch-CRWGTA0353.html", "date": "2026-12-24"}
   }
+ },
+ "hermes-heure-h-25": {
+  "versions": {
+   "W403486WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404215WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404216WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W403484WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404380WW00": {"amount": 4025, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20251228051141/https://www.hermes.com/us/en/product/heure-h-watch-small-model-25mm-W404380WW00/", "date": "2025-12-28", "note": "Before tax."},
+   "W404381WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "WKB0045WK18107": {"state": "unknown", "note": "Hermès sells this double tour strap on its own, apart from the watch. I found no US price for it that I could read.", "date": "2026-12-24"},
+   "W407845WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}, "used": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}}
+  ]
+ },
+ "hermes-heure-h-21": {
+  "versions": {
+   "W403480WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W403477WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404370WW00": {"amount": 4100, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20260112144118/https://www.hermes.com/us/en/product/heure-h-watch-mini-model-21mm-W404370WW00/", "date": "2026-01-12", "note": "Before tax."},
+   "W404371WW00": {"amount": 4100, "by": "dealer", "source": "Manfredi Jewels", "url": "https://www.manfredijewels.com/products/hermes-heure-h-watch-mini-model-21mm-w404371ww00", "date": "2026-12-24", "note": "Before tax."},
+   "W407842WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "WKB0133WK89300": {"state": "unknown", "note": "Hermès sells this double tour strap on its own, apart from the watch. I found no US price for it that I could read.", "date": "2026-12-24"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}, "used": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}}
+  ]
+ },
+ "hermes-heure-h-30": {
+  "versions": {
+   "W404223WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404229WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404230WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404389WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404391WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404392WW00": {"amount": 4150, "by": "archive", "source": "Hermès", "url": "https://web.archive.org/web/20251227111958/https://www.hermes.com/us/en/product/heure-h-watch-medium-model-30mm-W404392WW00/", "date": "2025-12-27", "note": "Before tax."},
+   "WKB0083WK18218": {"state": "unknown", "note": "Hermès sells this double tour strap on its own, apart from the watch. I found no US price for it that I could read.", "date": "2026-12-24"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}, "used": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}}
+  ]
+ },
+ "hermes-heure-h-34": {
+  "versions": {
+   "W404257WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404255WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404256WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404411WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"},
+   "W404412WW00": {"state": "unknown", "note": "Hermès’s own page would not open for me, and I found no other US list price I could read.", "date": "2026-12-24"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}, "used": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}}
+  ]
  }
 }
