@@ -173,6 +173,18 @@ export async function build({ M, renderer, frozen = false, model }) {
     return true;
   };
 
+  // The flat dial (site/watch3d/flat.js) cuts the head out as a circle as wide as the case is at 9 o'clock, which would take the 12 and the 6 off a
+  // case this much longer than it is wide. So where the clock is pinned, as it is there, the watch carries one triangle without area, which draws
+  // nothing, as far out at 9 o'clock as the tips of the lugs are from the middle.
+  if (frozen) {
+    const far = new THREE.BufferGeometry(), at = [-Math.max(...D.lugPlan.map(([y, x]) => Math.hypot(x, y))) - 0.1, 0, 2];
+    far.setAttribute('position', new THREE.Float32BufferAttribute([...at, ...at, ...at], 3));
+    far.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    const mark = new THREE.Mesh(far, M.dark);
+    mark.name = 'how far the flat dial reaches';
+    group.add(mark);
+  }
+
   // --- the case's way round
   const reduced = !!(globalThis.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const flip = makeFlip({ at: Number(asked('flip')) || 0, still: frozen || reduced });
