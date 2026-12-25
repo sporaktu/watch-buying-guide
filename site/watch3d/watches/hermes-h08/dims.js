@@ -37,8 +37,8 @@ export const D = {
   dialThick: 0.4,       // [E]
   ring0: 8.07, ring1: 10.48,        // [R] the ring
   bar0: 8.6, bar1: 9.9, barW: 0.39, // [R] hour bars, round ends
-  min0: 7.46, min1: 7.97, minW: 0.13, fiveW: 0.22,     // [R] minute track
-  num0: 12.05, num1: 14.65,         // [R] numerals, foot and head
+  min0: 7.46, min1: 7.97, markW: 0.13, fiveW: 0.22,    // [R] minute track
+  num0: 11.48, num1: 14.05,         // [R] numerals, foot and head, read at 12, 3, 6 and 9 o'clock
   numFrame: 0.12, numUp: 0.35,      // [R] bright frame's width; [E] height off the dial
   dateAt: 135, date0: 9.05, date1: 11.5, dateW: 2.0, dateCorner: 0.35,   // [R] window: angle, inner and outer end, width
   // hands: [R] outlines, [E] heights

@@ -81,7 +81,7 @@ ring's edges (spread 0.9 px).
 - Bezel's outline: 18.6 at 3 and 9, 18.2 at 12 and 6, straight for |y| < 8 and |x| < 9, through (15.0, 15.05). Bright bevel round the crystal:
   radius 18.0 to 17.15; crystal's edge and seat to 16.4.
 - Dial: ring 8.07 to 10.48; hour bars 8.6 to 9.9, 0.39 wide, round ends; minute track 7.46 to 7.97, minutes 0.13 wide, fives 0.22.
-- Numerals: 2.6 tall, 12.05 to 14.65 from the centre, strokes about 0.6, a lume field inside a bright frame about 0.12 wide. 8, 9, 10, 11, 12, 1, 2 and 3 have their heads
+- Numerals: 2.6 tall, 11.48 to 14.05 from the centre, strokes about 0.6, a lume field inside a bright frame about 0.12 wide. 8, 9, 10, 11, 12, 1, 2 and 3 have their heads
   outward; 4, 5, 6 and 7 have their feet outward.
 - Hour hand 8.5 long, 1.4 wide, lume 2.2 to 8.25, 0.55 wide. Minute hand 12.5 long, 1.2 wide, lume 8.7 to 12.3, 0.45 wide, open slot 2.25 to 8.25,
   0.48 wide. Seconds hand: tip 8.0, triangle from 6.4, 1.6 wide, orange inside; tail ending in a rounded square ring 1.5 wide, 6.6 to 8.05.

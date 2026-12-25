@@ -75,13 +75,13 @@ export function makeFinish(M) {
     const s = new THREE.MeshPhysicalMaterial({ color, map, metalness: 0, roughness, specularIntensity: 0.6 }), p = tint(s, color, { roughness: 0.3 });
     return { satin: s, satinAO: ao(s), polished: p, polishedAO: ao(p), blast: s };
   };
-  // [R] satin titanium (168, 164, 163) lit, (125, 120, 120) shaded; DLC (69, 65, 62); blue PVD (44, 60, 77); rose gold (243, 196, 155)
+  // [R] satin titanium (168, 164, 163) lit, (125, 120, 120) shaded; DLC (69, 65, 62); blue PVD (44, 60, 77); rose gold (240, 193, 153); graphene (55, 55, 55)
   F.metals = {
     titanium: { satin: ti.satin, satinAO: ti.satinAO, polished: tint(M.polished, 0xd3cfcb), polishedAO: tint(M.polishedAO, 0xd3cfcb), blast: ti.blasted },
     dlc: coated(0x4b4a4a, 0x626161),
     blue: coated(0x263f5c, 0x34547a),
-    gold: coated(0xd99c6b, 0xe8b183),
-    graphene: composite(tile(512, 6, mottle, M), 0x3c3c3d, 0.62),
+    gold: coated(0xd9b28c, 0xe8c09c),
+    graphene: composite(tile(512, 6, mottle, M), 0x5c5c5d, 0.55),
     fiber: composite(tile(1024, 11, weave, M), 0xffffff, 0.45),
     slate: composite(tile(1024, 16, slate, M), 0xffffff, 0.45),
   };
@@ -90,7 +90,7 @@ export function makeFinish(M) {
   const crown = (body, face = body) => ({ body, face });
   F.crowns = {
     bright: crown(tint(M.polished, 0xe2dfdc)), dark: crown(tint(M.polished, 0x6e6a68)), black: crown(tint(M.polished, 0x3f3f40)),
-    satin: crown(tint(ti.satin, 0x2e2e2f)), navy: crown(tint(M.polished, 0x2b568f)),
+    satin: crown(tint(ti.satin, 0x4a4a4b)), navy: crown(tint(M.polished, 0x2b568f)),
   };
   // Ceramic: brushed like metal on top, glossy on its sides.
   const ceramic = (top, side, ring) => ({ top: tint(ti.satin, top, { metalness: 0.6, roughness: 0.42 }), wall: gloss(side), bevel: gloss(side), ring });

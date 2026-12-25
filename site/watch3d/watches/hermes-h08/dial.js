@@ -13,7 +13,7 @@ import { Mould, framed } from './dial-solids.js';
 const flatR = (() => { const n = 60, T = [[D.bowlR, D.bowlR]]; for (let i = 1; i <= n; i++) { const a = T[i - 1], r = D.bowlR + (D.dialR - D.bowlR) * Math.sin(i / n * Math.PI / 2); T.push([r, a[1] + Math.hypot(r - a[0], dialZ(r) - dialZ(a[0]))]); }
   return (r) => { if (r <= D.bowlR) return r; let i = 0; while (i < n - 1 && r > T[i + 1][0]) i++; return T[i][1] + (T[i + 1][1] - T[i][1]) * (r - T[i][0]) / (T[i + 1][0] - T[i][0]); }; })();
 const HALF = flatR(D.dialR) + 0.05;  // half the painted canvas, mm
-const MIN_W = 0.13;                  // NOT IN DIMS: a minute mark's width. [R] research file; dims.js has minW twice, and the minute hand's 1.2 wins
+const MIN_W = D.markW;
 const NUM_R = 12.77;                 // NOT IN DIMS: the numerals' middle. [R] they reach from 11.48 to 14.05 on 049628WW00_front_101 (12, 3, 6 and 9 o'clock)
 const GAP = 0.07, GAP_DEEP = 0.1;    // [R] the dark line on each side of the ring, SJX's macros; [E] its depth
 const BAR_UP = 0.035;                // [E] thickness of the bars' paint

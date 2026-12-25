@@ -18,7 +18,7 @@ const FACET = [2.7, 1.0], FACET_S = [4.5, 15];      // [R] the facet's width and
 const SOFT = 0.3;                                   // [E] the round at the inside edge
 const TAB = { s: 4.4, x: 7.3, h: 1.9 };             // [R] the corners cut away underneath, where the spring bar's ends are
 const BORDER = 1.5, RELIEF = 0.3, RELIEF0 = 7;      // [R] the plain edge round the H's, [E] their height, [R] where they begin
-const STITCH = { rubber: { a: 0.95, r: 1.06, H: 0.62, sink: 0.6, rx: 0.88, rs: 0.62, wild: 1 }, webbing: { a: 1.04, r: 0.98, H: 0.5, sink: 0.42, rx: 0.86, rs: 0.62, wild: 0.35 } };   // [R] half a step across, a row along
+const STITCH = { rubber: { a: 0.94, r: 1.27, H: 0.56, sink: 0.6, rx: 0.58, rs: 0.68, wild: 0.3 }, webbing: { a: 1.04, r: 0.98, H: 0.5, sink: 0.42, rx: 0.86, rs: 0.62, wild: 0.35 } };   // [R] half a step across, a row along; the rubber's off 402990WW00_detail_wm_104 (60 px/mm)
 const STRIP = 1.95, TIP_R = 3.6;                    // [R] half the plain strip with the holes; [E] the tip's corners
 const SEW = { at: [4.5, 6.4], len: 2.0, gap: 0.35, r: 0.17 };   // [R] the two rows of thread, 052 px/mm
 
@@ -72,6 +72,13 @@ function noise(seed, cells) {
   const at = (n, i, j) => hash(((i % n) + n) % n, ((j % n) + n) % n, seed + n);
   return (u, v) => { let s = 0, w = 0; for (const [n, a] of cells) { const x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y), f = smooth(x - i), g = smooth(y - j); s += a * mix(mix(at(n, i, j), at(n, i + 1, j), f), mix(at(n, i, j + 1), at(n, i + 1, j + 1), f), g); w += a; } return s / w; };
 }
+/** The molded threads: ribs along each stitch, leaning a little, and ribs across in the gaps between them. A tile holds two rows of two. */
+const ribs = (u, v) => {
+  const { a, r, rx } = STITCH.rubber, s = u * 2 * r, x = v * 2 * a, near = (t, c, p) => t - c - p * Math.round((t - c) / p);
+  const on = [[0, 0], [a, r]].map(([cx, cs]) => [near(x, cx, 2 * a), near(s, cs, 2 * r)]).sort((p, q) => Math.hypot(p[0] / a, p[1] / r) - Math.hypot(q[0] / a, q[1] / r))[0];
+  const inn = smooth((rx * 0.98 - Math.abs(on[0])) / 0.08) * smooth((r / 2 + 0.05 - Math.abs(on[1])) / 0.08);
+  return mix(0.5 + 0.5 * Math.cos(2 * Math.PI * near(s, 0, r) / (r / 5)), 0.5 + 0.5 * Math.cos(2 * Math.PI * (on[0] + 0.42 * on[1]) / 0.15), inn);
+};
 const RUB_TILE = 6, WEB_TILE = 4.8, EDGE_TILE = 4.8;   // mm a tile covers
 
 /** One piece on the loop. map(x, s, h) -> world; out(x, s, dx, ds, dh) -> a world direction. */
@@ -122,7 +129,7 @@ function nose(skin, P, uv, shade = 0.9) {
 }
 
 function rubberPiece(P) {
-  const k = new Skin(), o = STITCH.rubber, bump = stitches(o), uv = (x, s) => [s / RUB_TILE, x / RUB_TILE], { T, w, p, map, out, end, long, holes } = P, one = () => 1;
+  const k = new Skin(), cloth = new Skin(), o = STITCH.rubber, bump = stitches(o), uv = (x, s) => [s / RUB_TILE, x / RUB_TILE], uvC = (x, s) => [s / (2 * o.r), x / (2 * o.a)], { T, w, p, map, out, end, long, holes } = P, one = () => 1;
   const p0 = P.S.o.panel0, p1 = long ? end - 3.2 : end - 3, grow = (s) => smooth((s - FACET_S[0]) / (FACET_S[1] - FACET_S[0])), f = (s) => mix(0.32, FACET[0], grow(s)), d = (s) => mix(0.3, FACET[1], grow(s));
   const rows = [...new Set([...span(0, p0, 0.5), ...span(p0, 16, 0.6), ...span(16, p1, 1.4), ...span(p1, end, 0.5)])];
   const run = (from, to, a, b, n, dirs, shade = one, list = rows) => {      // between two lines across the section, both given as (s) -> [x, h]
@@ -153,7 +160,7 @@ function rubberPiece(P) {
   const lines = (from, to) => { const l = [from, from + 0.12]; for (let i = Math.ceil((from + 0.2) / (o.r / 5)); i * o.r / 5 < to - 0.2; i++) l.push(i * o.r / 5); return [...l, to - 0.12, to]; };
   const field = (from, to, x0, x1) => {   // the panel narrows, so its columns are drawn in with it
     const rr = lines(from, to), pm = p(from), xs = cols(x0, x1), sx = (x, s) => (Math.abs(Math.abs(x) - pm) < 0.2 ? Math.sign(x) * (p(s) - (pm - Math.abs(x))) : Math.sign(x) * Math.min(Math.abs(x), p(s) - 0.12));
-    k.grid(rr.length, xs.length, (i, j) => { const x = sx(xs[j], rr[i]); return map(x, rr[i], top(x, rr[i])); }, (i, j) => out(xs[j], rr[i], 0, 0, 1), (i, j) => uv(xs[j], rr[i]), (i, j) => dark(sx(xs[j], rr[i]), rr[i]));
+    cloth.grid(rr.length, xs.length, (i, j) => { const x = sx(xs[j], rr[i]); return map(x, rr[i], top(x, rr[i])); }, (i, j) => out(xs[j], rr[i], 0, 0, 1), (i, j) => uvC(sx(xs[j], rr[i]), rr[i]), (i, j) => dark(sx(xs[j], rr[i]), rr[i]));
   };
   if (!long) field(p0, p1, -p(p0), p(p0));
   else {
@@ -187,7 +194,7 @@ function rubberPiece(P) {
     k.grid(ss.length, 2, (i, j) => map(j ? r[2] - e : r[0] + e, ss[i], 0), (i) => out(0, ss[i], 0, 0, -1), (i, j) => uv(j ? r[2] : r[0], ss[i]));
   }
   nose(k, P, uv);
-  return k;
+  return { k, cloth };
 }
 
 function webbingPiece(P) {
@@ -246,7 +253,8 @@ export function buildStrap({ M, look, report }) {
   if (band.kind === 'rubber') {
     const n = noise(3, [[16, 1], [48, 0.9], [120, 0.7]]);
     const mat = new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.62, specularIntensity: 0.55, vertexColors: true, normalMap: reliefMap(512, n, 1.3, aniso), normalScale: new THREE.Vector2(0.5, 0.5) });
-    group.add(rubberPiece(piece(S, false)).mesh(mat, 'strap-short'), rubberPiece(piece(S, true)).mesh(mat, 'strap-long'));
+    const ribbed = mat.clone(); ribbed.normalMap = reliefMap(256, ribs, 1.5, aniso); ribbed.normalScale.setScalar(0.7);
+    for (const long of [false, true]) { const w = rubberPiece(piece(S, long)), n = long ? 'strap-long' : 'strap-short'; group.add(w.k.mesh(mat, n), w.cloth.mesh(ribbed, `${n}, canvas`)); }
     const k = new Skin(); for (const K of S.keepers) keeper(k, S, K, 1.7, RUB_TILE); group.add(k.mesh(mat, 'strap-keepers'));
   } else {
     // filaments running along each stitch, and the edges' twill: short floats, each row a step further, leaning towards the center
