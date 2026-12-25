@@ -1,0 +1,57 @@
+// The Bulgari Serpenti Tubogas in the versions Bulgari sells without diamonds (models.js), by default in steel with the silver dial and
+// a single spiral, ref. 101817: what the stage needs to know about it, and which parts it is made of. The kit puts them together
+// (kit/versions.js) and lays the coiled bracelet (kit/coil.js).
+//
+// Built once: case, back, crystal. Built again when a version needs another one: the ring (bezel, crown), the dial, the hands, the band.
+//
+// Who builds what (the seams). Sizes come from dims.js, the bracelet's from band.js, metals from finish.js:
+//   case.js      the polished steel body from its underside to the bezel's foot, with the neck down to y -20 (buildCase)
+//   bezel.js     the domed ring over the body, from the foot to the crystal's edge, with the wall inside it down to the dial (buildBezel);
+//                the crystal (buildCrystal, meshes named 'crystal...')
+//   crown.js     the pronged crown and its cabochon (buildCrown)
+//   dial.js      the dial with its rays, print, applied markers (buildDial)
+//   hands.js     hour and minute hands, boss and pin, one child per hand (buildHands)
+//   back.js      the plate under the body and the neck's piece, with screws and engraving (buildBack)
+//   bracelet.js  the whole coil, from the ring behind the neck to its rounded end (buildBracelet)
+// Each part file's default export is { build<Part> }, called with { M, renderer, frozen, report, model, steel, trim }: steel the steel
+// set of finish.js, trim(model) the set of the version's bezel, crown, markers, hands and first strip.
+import { inVersions } from '../../kit/versions.js';
+import { checkDims } from './dims.js';
+import { makeTrims } from './finish.js';
+import { axes, models } from './models.js';
+
+export const about = {
+  id: 'serpenti-tubogas',
+  label: '3D model of a small watch with a drop-shaped head like a snake\'s, on a polished coiled bracelet that winds round the wrist once or twice. The caption below names the version. Drag to rotate.',
+  hint: 'Drag to rotate.',
+  caption: 'After the Bulgari Serpenti Tubogas, ref. 101817.',
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 190, target: [-8, -1, -14] },
+    front: { dir: [0, 0, 1], dist: 170, target: [-7, -4, 0] },
+    side: { dir: [1, 0.06, 0.03], dist: 185, target: [-5, -3.8, -15] },
+    back: { dir: [0.55, 0.1, -0.79], dist: 190, target: [-9, -3.5, -15] },
+    clasp: { dir: [-0.75, -0.2, -0.62], dist: 180, target: [-10, -3, -15] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 185, target: [-8, -4, -15] },
+  },
+  options: { axes, models },
+};
+
+const FIXED = [
+  ['case', () => import('./case.js'), 'buildCase'],
+  ['back', () => import('./back.js'), 'buildBack'],
+  ['crystal', () => import('./bezel.js'), 'buildCrystal'],
+];
+const UNITS = {
+  face: { key: (m) => `${m.dial} ${m.metal}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
+  hands: { key: (m) => m.metal, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
+  ring: { key: (m) => m.metal, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./crown.js'), 'buildCrown']] },
+  band: { key: (m) => `${m.coil} ${m.metal}`, parts: () => [['bracelet', () => import('./bracelet.js'), 'buildBracelet']] },
+};
+
+export const build = inVersions({
+  size: { checkDims, part: (made) => made }, models, fixed: FIXED, units: UNITS,
+  dress({ M }) {
+    const trims = makeTrims(M);
+    return { steel: trims.steel, trim: (m) => trims[m && m.metal === 'rose' ? 'rose' : 'steel'], keep: Object.values(trims), dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); } };
+  },
+});

@@ -20,6 +20,7 @@ import * as KYOTO from './wrist-kyoto.js';
 import { open as opened, palmMap, PALM } from './wrist-open.js';
 import { layIn, LIES, SHEET } from './wrist-palm.js';
 import { openAhead, PALM_SEED } from './wrist-ahead.js';
+import { coilsOf, freePath, relay, wornPath } from './coil.js';
 
 const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', shirt: 'wbm-wrist-shirt', cloth: 'wbm-wrist-cloth', cuff: 'wbm-wrist-cuff', hair: 'wbm-wrist-hair', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
 const FAR = 520;                                 // how far off the camera may go
@@ -152,13 +153,13 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   function measure(group, strap) {
     group.updateMatrixWorld(true); findDial(group);
-    const meshes = []; let back = 0, rim = 0;
+    const meshes = [], coils = new Set(coilsOf(group)); let back = 0, rim = 0;
     group.traverse((o) => {
       if (!shown(o)) return;
       const b = { o, x: 0, y0: Infinity, y1: 0, z0: Infinity, z1: -Infinity };
       corners(o, (x, y, z) => {
         const u = Math.abs(y); b.x = Math.max(b.x, Math.abs(x)); b.y0 = Math.min(b.y0, u); b.y1 = Math.max(b.y1, u); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z);
-        if (u < 14 && z > -6) { if (Math.abs(x) < 14) back = Math.min(back, z); else if (Math.abs(x) < 26) rim = Math.min(rim, z); }
+        if (u < 14 && z > -6 && !coils.has(o)) { if (Math.abs(x) < 14) back = Math.min(back, z); else if (Math.abs(x) < 26) rim = Math.min(rim, z); }
       });
       b.head = b.z0 > -9 && b.y0 < 12;   // it is over the middle and never goes down the wrist
       meshes.push(b);
@@ -420,6 +421,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function fit(group, strap = false, same = false) {
     unfit();
     worn = group;
+    const coils = coilsOf(group); if (coils.length) return wind(group, coils, same);
     const { meshes, back, lug, section, top, mid, parts, did } = taken(group, strap), W = did.W;
     if (did.how === 'strap' && !strap) return fit(group, true, same);
     // Nothing goes deeper into the skin than it gives.
@@ -528,15 +530,31 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (same && press && shaded && shaded.press === press && shaded.group === group && shaded.mm === mm) return;      // back from the hand: it is still there
     shade(meshes, section, mid); shaded = { group, mm, press };
   }
+  /** A watch on a sprung coil (coil.js), as taken() gives any other: a coil has no links to add, no clasp and no two halves, so nothing of it is a part to move. */
+  function sprung(group) {
+    const { meshes, back, lug } = measure(group), section = sectionOf(mm), top = back + 0.25;
+    return { group, meshes, back, lug, section, top, mid: top - section.b, parts: [], W: { has: 0, needs: 0, built: () => [1e4, 0, 0, 1] }, did: { how: 'coil', links: 0, pitch: 0, drawn: 1, loose: 0 } };
+  }
+  /** That coil laid round the arm: the same length of it on every wrist, so it goes less far round a larger one. */
+  function wind(group, coils, same) {
+    const { meshes, back, lug, section, top, mid } = sprung(group), k = mm / GIRTH, skin = (x, y, z) => k * made.skinAt(x / k, y / k, (z - mid) / k);
+    fitted.push(...relay(coils, (band) => wornPath(band, { skin, mid })));
+    arm.scale.setScalar(k); arm.position.set(0, 0, mid); arm.updateMatrixWorld(true);
+    held = { top, section, back, lug, short: 0, how: 'coil', links: 0, pitch: 0, drawn: 1, loose: 0, slid: 0 };
+    if (same && press && shaded && shaded.press === press && shaded.group === group && shaded.mm === mm) return;
+    shade(meshes, section, mid); shaded = { group, mm, press };
+  }
+  const ASIDE = 22;         // mm: how far a coil is drawn open in the hand, for its case back to be seen
   let measured = null;      // what hold() found of the watch: { group, mm, t }
   /** The watch laid in the open hand (wrist-palm.js), and the hand brought to it. same: it is the watch that was there, with the same band. */
   function hold(group, same) {
     unfit(); worn = group;
     let t = same && measured && measured.group === group && measured.mm === mm ? measured.t : null;      // only turned over
-    if (!t) { t = taken(group, false); if (t.did.how === 'strap') t = taken(group, true); measured = { group, mm, t }; }
-    const back = !!STOPS[stop].over, r = lain = layIn({ kit: { corners, faces }, made, list: made.list, mesh, t, k: mm / GIRTH, back, lies: STOPS[stop].lies, bare: !BANDS[look.ring].swatch }), g = arm.geometry.attributes;
+    const coils = coilsOf(group);
+    if (!t) { t = coils.length ? sprung(group) : taken(group, false); if (t.did.how === 'strap') t = taken(group, true); measured = { group, mm, t }; }
+    const back = !!STOPS[stop].over, drawn = back ? relay(coils, (band) => freePath(band, { open: ASIDE })) : [], r = lain = layIn({ kit: { corners, faces }, made, list: made.list, mesh, t, k: mm / GIRTH, back, lies: STOPS[stop].lies, bare: !BANDS[look.ring].swatch }), g = arm.geometry.attributes;
     for (const n of ['position', 'normal', 'finger']) { g[n].array.set(r[n]); g[n].needsUpdate = true; } arm.geometry.boundingSphere = null;
-    fitted = r.fitted; r.bare = !BANDS[look.ring].swatch; r.matrix.decompose(arm.position, arm.quaternion, v); arm.scale.setScalar(mm / GIRTH); arm.updateMatrixWorld(true); follow();
+    fitted = [...drawn, ...r.fitted]; r.bare = !BANDS[look.ring].swatch; r.matrix.decompose(arm.position, arm.quaternion, v); arm.scale.setScalar(mm / GIRTH); arm.updateMatrixWorld(true); follow();
     if (!press) { press = new THREE.DataTexture(new Uint8Array(SHEET.side ** 2), SHEET.side, SHEET.side, THREE.RedFormat); press.minFilter = press.magFilter = THREE.LinearFilter; press.unpackAlignment = 1; arm.material.userData.press.value = press; }
     press.image.data.set(r.shade); press.needsUpdate = true; seat(r.ring);
     held = { top: r.report.up, section: t.section, back: t.back, lug: t.lug, short: 0, how: t.did.how, links: 0, pitch: t.did.pitch, drawn: 1, loose: 0, slid: 0, hand: r.report };

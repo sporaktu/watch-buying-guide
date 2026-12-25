@@ -65,6 +65,7 @@ export const SIZES = {
   'serica-8315': { diameter: 39, thickness: 12.3, lugToLug: 46.5 },   // M M M
   'sinn-104': { diameter: 41, thickness: 11.9, lugToLug: 46.5 },   // M M M
   'sinn-556-i': { diameter: 38.5, thickness: 11, lugToLug: 45.5 },   // M M P
+  'serpenti-tubogas': { diameter: 35, thickness: 13, lugToLug: 39 },   // M R R
   'sinn-903-jubilaeum': { diameter: 41, thickness: 14.5, lugToLug: 48.5 },   // M M M
   'stowa-marine-41': { diameter: 41, thickness: 12.1, lugToLug: 50.2 },   // M M M
   'timex-q-marbella-gold': { diameter: 34, thickness: 9, lugToLug: 42 },   // M P R
