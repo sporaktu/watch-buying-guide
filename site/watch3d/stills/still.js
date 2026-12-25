@@ -14,7 +14,7 @@
   const inv = m => { const d = m[0] * m[3] - m[1] * m[2]; return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d]; };
 
   // A display's segment has a rule for when it shows: show: [field, a '1' or '0' for each value of it] (flat.js, showing()).
-  const FIELD = { second: d => d.getSeconds(), minute: d => d.getMinutes(), hour: d => d.getHours(), day: d => d.getDay(), date: d => d.getDate() };
+  const FIELD = { second: d => d.getSeconds(), minute: d => d.getMinutes(), hour: d => d.getHours(), day: d => d.getDay(), date: d => d.getDate(), month: d => d.getMonth(), year: d => d.getFullYear() % 100 };
   const hidden = (h, d, still) => (still && h.seconds) || (h.show && h.show[1][FIELD[h.show[0]](d)] !== '1');
 
   function face(s, img) {

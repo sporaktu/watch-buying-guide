@@ -43,7 +43,7 @@ const inv = m => { const d = m[0] * m[3] - m[1] * m[2]; return [m[3] / d, -m[1] 
 // A segment of a digital display is a child of 'hands' that stands still and comes and goes with the time. It says when in
 // its userData.shown = { of, on }: on[v] is '1' for each value v of the clock's field `of` at which it shows (stills/still.js
 // reads the same rule from stills/data.js). A hand without one always shows.
-const FIELD = { second: d => d.getSeconds(), minute: d => d.getMinutes(), hour: d => d.getHours(), day: d => d.getDay(), date: d => d.getDate() };
+const FIELD = { second: d => d.getSeconds(), minute: d => d.getMinutes(), hour: d => d.getHours(), day: d => d.getDay(), date: d => d.getDate(), month: d => d.getMonth(), year: d => d.getFullYear() % 100 };
 const showing = (o, d) => { const s = o.userData.shown; return !s || s.on[FIELD[s.of](d)] === '1'; };
 const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
