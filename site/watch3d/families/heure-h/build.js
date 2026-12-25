@@ -12,6 +12,7 @@
 //   hands.js           the hands and their pin, one child per hand
 //   strap.js           the leather; leathers.js: its colors and grain
 //   buckle.js          the pin buckle
+//   bracelet.js        the steel bracelet and its clasp, on the Mini and the Small
 //   finish.js, rooms.js   the metals, and the light room the polished ones mirror
 import { inVersions } from '../../kit/versions.js';
 import { makeTrims } from './finish.js';
@@ -21,12 +22,15 @@ const FIXED = [
   ['back', () => import('./back.js'), 'buildBack'],
   ['crystal', () => import('./case.js'), 'buildCrystal'],
 ];
+const onLinks = (m) => m.strap === 'bracelet';
 const UNITS = {
   shell: { key: (m) => m.metal, parts: () => [['case', () => import('./case.js'), 'buildCase'], ['crown', () => import('./case.js'), 'buildCrown']] },
   face: { key: (m) => m.metal, parts: () => [['dial', () => import('./dial.js'), 'buildDial']] },
   // a group of their own: watch3d/flat.js takes the hands' pictures by hiding every group of the watch but theirs
-  hands: { key: (m) => m.metal, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
-  band: { key: (m) => `${m.strap} ${m.metal}`, parts: () => [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', () => import('./buckle.js'), 'buildBuckle']] },
+  hands: { key: (m) => `${m.metal} ${onLinks(m)}`, parts: () => [['hands', () => import('./hands.js'), 'buildHands']] },
+  band: { key: (m) => `${m.strap} ${m.metal}`, parts: (m) => (onLinks(m)
+    ? [['strap', () => import('./bracelet.js'), 'buildBracelet'], ['buckle', () => import('./bracelet.js'), 'buildClasp']]
+    : [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', () => import('./buckle.js'), 'buildBuckle']]) },
 };
 
 /** The views that differ from the stage's own: the strap's loop is taller than a bracelet's, and the whole watch has to be in each. */
@@ -41,8 +45,10 @@ export const heureH = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,
   dress({ M, renderer }) {
     const rooms = makeRooms(renderer), trims = makeTrims(M, rooms, size.own('finish', 'METALS', {}));
+    // on the bracelet the pin in the middle of the hands is steel, also where the leather versions have a brass one [R]
+    const links = { ...trims.steel, pin: trims.steel.hand };
     return {
-      rooms, trims, trim: (m) => trims[m.metal],
+      rooms, trims, trim: (m) => (onLinks(m) ? links : trims[m.metal]),
       keep: [rooms, ...Object.values(trims)], dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); rooms.dispose(); },
     };
   },
