@@ -34,6 +34,15 @@ export const about = {
   hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
   caption: 'After the Hermès H08, ref. W049427WW00.',
   options: { axes: AXES, models: MODELS },
+  // The kit's own directions, moved back to hold the bracelet and either strap whole, worked out from the parts' own corners.
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 183, target: [-2.5, 5.3, -12.3] },
+    front: { dir: [0, 0, 1], dist: 156, target: [1.5, 0, 2] },
+    side: { dir: [1, 0.06, 0.1], dist: 181, target: [2.5, 0.8, -25.6] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 201, target: [-8.5, -0.5, -14.1] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 185, target: [-1, 1.8, -31] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 179, target: [2.7, -6.3, -21.2] },
+  },
 };
 
 const PARTS = {

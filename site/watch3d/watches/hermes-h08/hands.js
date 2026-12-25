@@ -17,7 +17,7 @@ const arc = (cx, cy, r, a, b, step = 8) => { const n = Math.ceil(Math.abs(b - a)
 /** A slot with round ends as a hole. */
 const slot = ([y0, y1, w]) => back([...arc(0, y1 - w / 2, w / 2, 0, 180, 15), ...arc(0, y0 + w / 2, w / 2, 180, 360, 15)]);
 /** A baton with its hub: w half wide, round at the end by r. */
-const baton = (L, w, hub, r) => { const a = Math.acos(w / hub) / DEG; return [...arc(w - r, L - r, r, 0, 90), ...arc(r - w, L - r, r, 90, 180), ...arc(0, 0, hub, 180 - a, 360 + a)]; };
+const baton = (L, w, hub, r) => { const a = Math.acos(w / hub) / DEG; return [...arc(w - r, L - r, r, 0, 90), ...arc(r - w, L - r, r, 90, 180), ...arc(0, 0, hub, 180 - a, 360 + a, 4)]; };
 
 export function buildHands({ F, face, report }) {
   const group = new THREE.Group(), warn = (t) => report.warnings.push(`hands: ${t}`);
@@ -60,7 +60,7 @@ export function buildHands({ F, face, report }) {
   body(hands[2], 'seconds', outline, D.secZ, D.secT, { holes: [hole], wells: [tri], top: secTop, side: secSide, fill: new THREE.MeshStandardMaterial({ color: face.tip, roughness: 0.6 }) });
   const hubM = face.hubTop === undefined ? secSide : bright(face.hubTop);
   collar(hands[2], D.minZ + D.handT - 0.02, D.secZ + 0.02, hubM, 0.8);
-  if (face.hubTop !== undefined) { const disc = new Mould(true), l = arc(0, 0, R + 0.005, 0, 352), z = D.secZ + D.secT; disc.cap(l, [], z + 0.02); mesh(hands[2], disc.geometry(), satin(face.hubTop), 'seconds hand hub'); mesh(hands[2], lathe([[[R + 0.005, D.secZ - 0.01], [R + 0.005, z + 0.02]]], { segs: 48 }), hubM, 'seconds hand hub edge'); }
+  if (face.hubTop !== undefined) { const disc = new Mould(true), l = arc(0, 0, R + 0.005, 0, 356, 4), z = D.secZ + D.secT; disc.cap(l, [], z + 0.02); mesh(hands[2], disc.geometry(), satin(face.hubTop), 'seconds hand hub'); mesh(hands[2], lathe([[[R + 0.005, D.secZ - 0.01], [R + 0.005, z + 0.02]]], { segs: 48 }), hubM, 'seconds hand hub edge'); }
   // the pivot stands still: a small tube with a hollow end. [R] SJX's macro
   const p = D.pivotR, z = D.pivotZ, s = D.secZ + D.secT - 0.05;
   mesh(group, lathe([[[p, s], [p, z - 0.04]], [[p, z - 0.04], [p - 0.04, z], [p * 0.6, z]], [[p * 0.6, z], [p * 0.5, z - 0.07]], [[p * 0.5, z - 0.07], [0.005, z - 0.1]]], { segs: 32 }), F.metals.titanium.polished, 'pivot');
