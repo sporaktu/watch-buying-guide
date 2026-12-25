@@ -168,7 +168,8 @@ async function buildStrap({ model, renderer, report }) {
 
   const maps = [];
   const tex = (m) => { const a = texture(m.colour, m.w, m.h, true, aniso), b = texture(m.normal, m.w, m.h, false, aniso); maps.push(a, b); return { map: a, normalMap: b }; };
-  const GLOSS = { high: { roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.24, normal: 0.8 }, half: { roughness: 0.52, clearcoat: 0.18, clearcoatRoughness: 0.4, normal: 0.85 }, matte: { roughness: 0.78, clearcoat: 0, normal: 0.7 }, cloth: { roughness: 0.95, clearcoat: 0, normal: 1 } }[own.gloss];
+  // the sheen of the leather's body is kept low and a thin sharp coat carries the glints: Chopard's leathers run from nearly black to white
+  const GLOSS = { high: { roughness: 0.5, specularIntensity: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.13, normal: 0.9 }, half: { roughness: 0.55, specularIntensity: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, normal: 0.9 }, matte: { roughness: 0.85, specularIntensity: 0.4, clearcoat: 0, normal: 0.7 }, cloth: { roughness: 0.95, specularIntensity: 0.3, clearcoat: 0, normal: 1 } }[own.gloss];
   const { normal, ...gloss } = GLOSS;
   const m = {
     leather: new THREE.MeshPhysicalMaterial({ ...tex(skinMaps), ...gloss, metalness: 0, alphaTest: 0.5, normalScale: new THREE.Vector2(normal, normal) }),

@@ -60,8 +60,9 @@ export const D = {
   hourLen: 7.35, minuteLen: 11.25, secondsLen: 11.6, secondsTail: 4.0,    // [R] front (hands.js measures again)
   // --- back and movement (back.js, movement.js) ---
   backR: 14.9, backZ: -2.62,    // [R] side
-  backTable: [[14.9, 0.05], [14.9, -0.96], [14.6, -1.5], [11.35, -2.6], [11.2, -2.62], [9.95, -2.62]],     // [R] side, back: the outline, [r, z]
-  backGlassR: 9.9, backGlassLow: -2.45, backGlassUp: -1.6,            // [R]; [E]
+  backCone: [[14.6, -1.5], [12.0, -2.5]],                             // [R] side, back: the sloping ring that carries the engraving, [r, z]
+  backGlassR: 11.4, backGlassLow: -2.62, backGlassUp: -2.02,          // [R] back; [E] 0.12 proud of the ring, and its thickness
+  backRingR: 9.95, backRingZ: -1.92,                                  // [R] the brushed ring under the glass's edge: its opening; [E]
   moveR: 10.6, moveTop: 2.45, moveLow: -1.2,                          // [M] 3.65 thick; [E] where it lies
   screwR: 14.1, screws: 6,      // [R] back: slotted screws, the first at 12
 };
@@ -81,9 +82,11 @@ export function checkDims(d = D) {
   near(2 * d.lugEndY, d.lugToLug, 0.1, 'lug to lug');
   near(2 * d.lugIn, d.lugGap, 0.01, 'the gap between the lugs');
   const rise = (list, what) => { for (let i = 1; i < list.length; i++) if (!(list[i] > list[i - 1])) { bad.push(`${what} are out of order at ${list[i]}`); break; } };
-  rise([d.backZ, d.backGlassLow, d.backGlassUp, d.moveLow, d.dialUnder, d.dialZ, d.markTop, d.hourZ, d.minuteZ, d.secondsZ, d.postTop, d.floorUnder, d.floorTop, d.glassUnder, d.glassEdge, d.glassTop], 'the heights');
+  near(d.backGlassLow, d.backZ, 0.001, 'the lowest point');
+  rise([d.backGlassLow, d.backGlassUp, d.backRingZ, d.moveLow, d.dialUnder, d.dialZ, d.markTop, d.hourZ, d.minuteZ, d.secondsZ, d.postTop, d.floorUnder, d.floorTop, d.glassUnder, d.glassEdge, d.glassTop], 'the heights');
   need(d.moveTop <= d.dialUnder, 'the movement reaches into the dial');
   near(d.moveTop - d.moveLow, 3.65, 0.01, 'the movement');
+  rise([d.backRingR, d.moveR, d.backGlassR, d.backCone[1][0], d.screwR, d.backCone[0][0], d.backR, d.underR], 'the radii of the back');
   rise([d.discR, d.trackR, d.dialR, d.wallR(d.glassUnder), d.glassR, d.bezelR, d.caseR], 'the radii');
   // the hands: 0.1 of air between them with 0.2 thick hands, over the numerals and under the floor
   need(d.hourZ - 0.1 - d.markTop >= 0.1, 'the hour hand does not clear the numerals');

@@ -36,9 +36,9 @@ const C = {
 
 // sRGB. body, dark and light: the field's own tones; groove: the bottom of a groove; lip: its raised, rubbed edge. gloss: strap.js
 export const SKINS = {
-  navy: { scales: A, body: [30, 31, 54], dark: [19, 20, 40], light: [42, 44, 72], groove: [40, 58, 112], lip: [62, 68, 112], thread: 0x35448c, gloss: 'high', lining: [197, 189, 188] },
-  green: { scales: A, body: [62, 72, 58], dark: [46, 55, 43], light: [80, 90, 74], groove: [58, 68, 52], lip: [116, 126, 110], thread: 0x5d6b50, gloss: 'high', lining: [197, 189, 188] },
-  red: { scales: A, body: [118, 24, 31], dark: [94, 16, 22], light: [142, 38, 46], groove: [104, 18, 26], lip: [170, 78, 86], thread: 0x8f2733, gloss: 'high', lining: [197, 189, 188] },
+  navy: { scales: A, body: [30, 31, 54], dark: [19, 20, 40], light: [42, 44, 72], groove: [26, 36, 78], lip: [48, 52, 92], thread: 0x232c5c, gloss: 'high', lining: [197, 189, 188] },
+  green: { scales: A, body: [62, 72, 58], dark: [46, 55, 43], light: [80, 90, 74], groove: [58, 68, 52], lip: [104, 114, 98], thread: 0x465339, gloss: 'high', lining: [197, 189, 188] },
+  red: { scales: A, body: [118, 24, 31], dark: [94, 16, 22], light: [142, 38, 46], groove: [104, 18, 26], lip: [158, 62, 70], thread: 0x741a25, gloss: 'high', lining: [197, 189, 188] },
   slate: { scales: B, body: [62, 69, 82], dark: [36, 43, 56], light: [84, 91, 105], groove: [26, 32, 45], lip: [96, 103, 118], thread: 0x222c44, gloss: 'half', lining: [197, 189, 188] },
   'light-blue': { scales: C, body: [134, 186, 210], dark: [112, 168, 195], light: [152, 199, 220], groove: [96, 152, 180], lip: [164, 208, 226], thread: 0x4c83a8, gloss: 'matte', lining: [167, 147, 131] },
   denim: { weave: true, body: [22, 36, 76], dark: [5, 8, 28], light: [58, 90, 146], weft: [204, 213, 227], thread: 0x2c2a6b, gloss: 'cloth', lining: [169, 153, 137] },
@@ -138,11 +138,11 @@ export function outside(name, { stitches = [], holes = [], slot = null } = {}) {
     }
     for (const { us } of stitches) for (const q of us) for (const [cu, cv] of [[q[0], q[1]], [q[2], q[3]]]) dab(cu, cv, 0.35, (k, t) => { h[k] -= 0.1 * t; });
   } else {
-    const d = drawScales(skin.scales, 8, stitches), fine = noise(256, [[40, 0.5], [90, 1], [128, 0.8]], 3), broad = noise(256, [[5, 1], [11, 0.7], [24, 0.4]], 4), matte = skin.gloss === 'matte';
+    const d = drawScales(skin.scales, 8, stitches), soft = blurred(d, 0, W, H, 7), fine = noise(256, [[40, 0.5], [90, 1], [128, 0.8]], 3), broad = noise(256, [[5, 1], [11, 0.7], [24, 0.4]], 4), matte = skin.gloss === 'matte';
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const k = j * W + i, k4 = k * 4, R = d[k4] / 220, G = d[k4 + 1] / 250, B = d[k4 + 2] / 255, n = fine[(j & 255) * 256 + (i & 255)], w = broad[((j >> 2) & 255) * 256 + ((i >> 2) & 255)];
+      const k = j * W + i, k4 = k * 4, R = soft[k] / 220, G = d[k4 + 1] / 250, B = d[k4 + 2] / 255, n = fine[(j & 255) * 256 + (i & 255)], w = broad[((j >> 2) & 255) * 256 + ((i >> 2) & 255)];
       const R1 = Math.min(1, R), G1 = Math.min(1, G);
-      h[k] = -0.1 * R1 - 0.12 * G1 - 0.045 * Math.min(1, B) + (matte ? 0.0035 : 0.0016) * n + 0.012 * w;
+      h[k] = -0.1 * R1 - 0.12 * G1 - 0.045 * Math.min(1, B) + (matte ? 0.0035 : 0.0014) * n + (matte ? 0.012 : 0.035) * w;
       let t = clamp01(0.5 + 0.42 * w + (matte ? 0.16 : 0.08) * n), lip = clamp01(R1 * 1.5 - 0.35) * (1 - G1) * 0.5 + 0.2 * Math.min(1, B) * (1 - G1), g = clamp01(G1 * 1.1);
       for (let c = 0; c < 3; c++) { let q = dark[c] + (light[c] - dark[c]) * t; q += (skin.lip[c] - q) * lip; colour[k4 + c] = q + (skin.groove[c] - q) * g; }
       colour[k4 + 3] = 255;
@@ -157,6 +157,18 @@ export function outside(name, { stitches = [], holes = [], slot = null } = {}) {
   }
   slopes(h, W, H, PX, normal);
   return { w: W, h: H, colour: new Uint8Array(colour.buffer), normal };
+}
+
+/** One channel of a picture, softened by two box blurs of r pixels each way: the drawn shoulders are steps of a few greys, which would show as rings. */
+function blurred(d, ch, W, H, r) {
+  let a = new Float32Array(W * H), b = new Float32Array(W * H); const n = 2 * r + 1;
+  for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + ch];
+  for (let pass = 0; pass < 2; pass++) {
+    for (let j = 0; j < H; j++) { const o = j * W; let t = a[o] * (r + 1); for (let i = 1; i <= r; i++) t += a[o + i]; for (let i = 0; i < W; i++) { b[o + i] = t / n; t += a[o + Math.min(W - 1, i + r + 1)] - a[o + Math.max(0, i - r)]; } }
+    const t = new Float32Array(W); for (let j = -r; j <= r; j++) { const o = Math.max(0, j) * W; for (let i = 0; i < W; i++) t[i] += b[o + i]; }
+    for (let j = 0; j < H; j++) { const o = j * W, p = Math.min(H - 1, j + r + 1) * W, q = Math.max(0, j - r) * W; for (let i = 0; i < W; i++) { a[o + i] = t[i] / n; t[i] += b[p + i] - b[q + i]; } }
+  }
+  return a;
 }
 
 /** Writes the slopes of a relief in mm as a normal map: x along u, y along v. */
