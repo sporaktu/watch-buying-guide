@@ -71,6 +71,10 @@ The bezel's triangle, numerals and bars are white paint and stay dark.
 - The titanium has its own pale room to mirror and its own tone, a little warm. Polished faces keep a least brightness, so none
   goes black.
 - The long polished facet on the case is partly painted: its sweep from light to dark is in the vertex colors.
+- Brushed metal sees soft bands of light that shift with the place on the watch and sweep as it turns. A photographer's lamps
+  stand close and do this to every flat link; the page's room is far away and gave each flat one matt tone.
+- The bezel insert carries one soft gleam at the upper left, as on the maker's front pictures. It slides round as the watch
+  turns, and it is off at night and on the wrist.
 - The bezel's notches, the outlines of its blocks and the insert's rim have painted shading.
 - The scale on the insert is really cut in, 0.11 mm deep.
 - Each link's top is made for its own two joints, so the band is one smooth curve. A real bracelet's links are all alike.

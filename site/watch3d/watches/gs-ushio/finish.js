@@ -90,6 +90,17 @@ export function also(m, key, glsl) {
 const WELL = `{ float over = dot( geometryViewDir, normalize( ( viewMatrix * vec4( 0.0, 0.0, 1.0, 0.0 ) ).xyz ) );
   float sky = mix( 0.66, 0.2, smoothstep( 0.45, 0.97, over ) );
   reflectedLight.indirectSpecular *= sky; reflectedLight.directSpecular *= sky; }`;
+// Brushed flats. A photographer's soft boxes stand close to a watch, so along one flat link the light runs from pale to dark; the
+// page's room is endlessly far away and gives a flat one tone, which read as matt. So the satin sees soft bands of light that
+// shift with the place on the watch as well as with the way the light leaves it, and they sweep over it as it turns. Half as
+// strong in the display case, whose lamps draw most of this themselves.
+const NEAR = `{ vec3 out_ = reflect( - geometryViewDir, geometryNormal ) * mat3( viewMatrix ), at_ = cameraPosition + geometryPosition * mat3( viewMatrix );
+  vec3 q = out_ + at_ / 34.0;
+  float band = 0.7 + 0.56 * smoothstep( -0.95, 0.95, sin( 5.0 * q.y + 3.2 * q.z + 1.3 * q.x + 1.1 ) );
+  #ifdef USE_ENVMAP
+  band = mix( 1.0, band, mix( 0.5, 1.0, step( 0.6, envMapIntensity ) ) );
+  #endif
+  reflectedLight.indirectSpecular *= band; reflectedLight.directSpecular *= band; }`;
 const TI = [1.025, 1.0, 0.95], RH = [1.0, 1.0, 1.0];
 
 /** Call once in build(). F.dispose() frees the room. */
@@ -99,8 +110,12 @@ export function makeFinish(M, renderer) {
   F.dispose = () => { for (const r of [room, near]) if (r) r.dispose(); };
   const own = (m, k = 1) => { if (room) { m.envMap = room.texture; m.envMapIntensity = k; } return m; };
   const sparkle = (m, strength, kind = 'sharp') => { m.userData.sparkle = { room: kind, strength }; return m; };
-  /** For a part that must clone a toned material (clone() loses the tone): F.again(clone, 'ti' | 'satin' | 'rh' | 'hand'). */
-  F.again = (m, kind) => toned(m, kind === 'rh' || kind === 'hand' ? RH : TI, kind, { ti: 0.13, satin: 0, rh: 0.1, hand: 0 }[kind]);
+  /** For a part that must clone a toned material (clone() loses the tone): F.again(clone, 'ti' | 'satin' | 'turned' | 'rh' | 'hand').
+   *  turned: satin without the bands, for a face turned on a lathe. */
+  F.again = (m, kind) => {
+    toned(m, kind === 'rh' || kind === 'hand' ? RH : TI, kind, { ti: 0.13, rh: 0.1 }[kind] || 0);
+    return kind === 'satin' ? also(m, 'near room', NEAR) : m;
+  };
 
   // --- titanium: polished (facets, bezel edge, link flanks) and brushed (flank, lug tops, links, clasp, bezel ring)
   const T = makeTitanium(M);
@@ -110,7 +125,7 @@ export function makeFinish(M, renderer) {
   F.tiSatin.color.set(COL.satin); F.tiSatin.metalness = 1; F.tiSatin.roughness = 0.33; F.tiSatin.anisotropy = 0.5; F.tiSatin.normalScale.set(0.24, 0.24);
   F.tiSatinAO = F.tiSatin.clone(); F.tiSatinAO.vertexColors = true;
   for (const m of [F.tiSatin, F.tiSatinAO]) sparkle(F.again(own(m, 1.05), 'satin'), 1.1);
-  F.tiWall = also(F.again(F.tiSatin.clone(), 'satin'), 'well', WELL); F.tiWall.name = 'wall round the dial';
+  F.tiWall = also(F.again(F.tiSatin.clone(), 'turned'), 'well', WELL); F.tiWall.name = 'wall round the dial';
   F.tiSeat = also(F.again(F.tiMirror.clone(), 'ti'), 'well', WELL); F.tiSeat.name = 'seat of the crystal';
   F.tiBlast = T.blasted; F.tiBlast.color.set(COL.blast);     // grounds of engravings, the crown's face
   F.dark = new THREE.MeshStandardMaterial({ name: 'dark', color: 0x100f0e, metalness: 0.4, roughness: 0.7 });   // seams, holes, gaskets
@@ -129,5 +144,24 @@ export function makeFinish(M, renderer) {
   return F;
 }
 
+// [R] On the maker's front pictures the glossy insert holds one broad soft gleam, from half past 9 to half past 12. The page's room
+// has no such light, so the ceramic brings it: a pale patch up and to the left that slides round the ring as the watch turns. It
+// follows the strength of the room, so it is out at night, and off on the wrist, where the room is light all round.
+const CASE_DAY = 1 / 8;     // what the display case gives a material by day (kit/display.js), as in the gs-lake-suwa's finish.js
 /** The ceramic of a version's bezel: gloss over a deep color. bezel.js makes one a version and frees it. */
-export const makeCeramic = (color) => new THREE.MeshPhysicalMaterial({ name: 'ceramic', color, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03, specularIntensity: 0.6 });
+export function makeCeramic(color) {
+  const m = new THREE.MeshPhysicalMaterial({ name: 'ceramic', color, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03, specularIntensity: 0.6 });
+  const gleam = { value: 0 };
+  m.onBeforeRender = (_, scene) => {
+    const day = m.envMap ? m.envMapIntensity / CASE_DAY : scene.environmentIntensity;
+    gleam.value = scene.children.some((o) => o.name === 'wrist') ? 0 : 0.2 * Math.min(1, day);
+  };
+  m.onBeforeCompile = (s) => {
+    s.uniforms.gleam = gleam;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float gleam;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 out_ = reflect( - geometryViewDir, geometryNormal ) * mat3( viewMatrix );
+        reflectedLight.indirectSpecular += gleam * vec3( 0.8, 0.93, 1.0 ) * smoothstep( 0.925, 1.0, dot( out_, normalize( vec3( -0.27, 0.27, 0.92 ) ) ) ); }`);
+  };
+  m.customProgramCacheKey = () => 'gs ushio ceramic';
+  return m;
+}

@@ -340,8 +340,10 @@ function glassBody({ floor = 0, edge = 0, tint = 0x34383c, from = 0.6, to = 0.95
  *  of dark colors) from the maker's front picture: (13,28,53) and (12,21,36) in shade, (44,64,89) and (78,111,142) in light. */
 function ceramicOf(look) {
   const m = makeCeramic(look && look.insert !== undefined ? look.insert : 0x0d1930);
+  const gleam = m.onBeforeCompile;      // finish.js's soft light: it lands after this cap, which would swallow it
   m.vertexColors = true;
-  m.onBeforeCompile = (s) => {
+  m.onBeforeCompile = (s, r) => {
+    gleam.call(m, s, r);
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 gloss = ( clearcoatSpecularDirect + clearcoatSpecularIndirect ) * material.clearcoat + reflectedLight.directSpecular + reflectedLight.indirectSpecular;
         float most = max( gloss.r, max( gloss.g, gloss.b ) );
@@ -349,7 +351,7 @@ function ceramicOf(look) {
         hue *= vColor.r * ${SHEEN.toFixed(3)} / ( ${SHEEN.toFixed(3)} + most );
         clearcoatSpecularDirect *= hue; clearcoatSpecularIndirect *= hue; reflectedLight.directSpecular *= hue; reflectedLight.indirectSpecular *= hue; }`);
   };
-  m.customProgramCacheKey = () => `gs ushio ceramic ${SHEEN}`;
+  m.customProgramCacheKey = () => `gs ushio ceramic with its gleam ${SHEEN}`;
   return m;
 }
 

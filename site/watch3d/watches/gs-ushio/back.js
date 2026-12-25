@@ -81,7 +81,7 @@ function engraving(M) {
  */
 const FAN = [[0.25, 0.75, -0.6, 0.13, 0.62], [-0.72, 0.5, -0.5, 0.09, 0.5], [0.85, -0.12, -0.5, 0.06, 0.26]];   // direction in the watch, width, strength
 function fanned(F) {
-  const m = F.again(F.tiSatin.clone(), 'satin'), lamp = ([x, y, z, w, k]) => `fan += ${k.toFixed(2)} * exp( - pow2( dot( normalize( normalize( ( viewMatrix * vec4( ${[x, y, z].map((v) => v.toFixed(3)).join(', ')}, 0.0 ) ).xyz ) + geometryViewDir ), groove ) / ${w.toFixed(2)} ) );`;
+  const m = F.again(F.tiSatin.clone(), 'turned'), lamp = ([x, y, z, w, k]) => `fan += ${k.toFixed(2)} * exp( - pow2( dot( normalize( normalize( ( viewMatrix * vec4( ${[x, y, z].map((v) => v.toFixed(3)).join(', ')}, 0.0 ) ).xyz ) + geometryViewDir ), groove ) / ${w.toFixed(2)} ) );`;
   m.name = 'turned titanium';
   also(m, 'fan', `{ vec3 groove = normalize( cross( geometryNormal, material.anisotropyT ) ); float fan = 0.74;
     ${FAN.map(lamp).join('\n    ')}
