@@ -2771,6 +2771,45 @@
    "watch3d": "explorer-ii-226570"
   },
   {
+   "key": "rolex-land-dweller-40-127334",
+   "img": "rolex-land-dweller-40-127334",
+   "brand": "Rolex",
+   "brandKey": "Rolex",
+   "origin": "Switzerland",
+   "model": "Land-Dweller 40, white honeycomb dial (127334)",
+   "price": "$16,450",
+   "priceNote": " in steel with a white gold bezel",
+   "chips": ["Integrated bracelet","40mm","9.7mm thin"],
+   "why": "The bracelet runs straight out of the case, and one polished edge follows it all the way around your wrist. Turn it over and Rolex's new 5 Hz movement is there behind glass, with a cut-out gold rotor.",
+   "reserveH": 66,
+   "buy": [
+    {
+     "name": "rolex.com",
+     "note": "$16,450 list price; Rolex sells through its authorized dealers",
+     "url": "https://www.rolex.com/en-us/watches/land-dweller/m127334-0001"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "SwissWatchExpo asked $26,215 for an unworn one in December 2026, nearly $10,000 over list. That's one ask, not a sale.",
+   "site": {
+    "name": "rolex.com",
+    "url": "https://www.rolex.com/en-us/watches/land-dweller/m127334-0001"
+   },
+   "tags": ["long","accurate","light"],
+   "tier": "nolimit",
+   "specs": {
+    "movement": "Rolex Calibre 7135",
+    "movementNote": "Automatic, chronometer, 66-hour power reserve",
+    "case": "40mm steel with a white gold bezel, 9.7mm thick",
+    "water": "100m",
+    "crystal": "Sapphire with date magnifier, display back",
+    "band": "Integrated steel Flat Jubilee, five links across",
+    "adjust": "None listed for the hidden folding clasp"
+   },
+   "watch3d": "land-dweller-40-127334"
+  },
+  {
    "key": "tudor-royal-40-gold",
    "img": "tudor-royal-40-gold",
    "brand": "Tudor",
@@ -5411,6 +5450,7 @@
   "rolex-oyster-perpetual-41-124300": "Its current replacement, the 134300, lists at $7,050 and comes in green too. Plain-dial 134300s were asking $9,950–13,675 on the grey market, so the old green isn't unusual in selling far over list. If an authorized dealer will sell you the new one at list, take that over this.",
   "rolex-datejust-41-126300": "Against the Explorer 36, you get a date and more size for $1,050 more. The smooth bezel keeps it sober, so skip it if you want the fluted look. The Jubilee only adds $200 at list, and it's the one I'd try on first.",
   "rolex-explorer-ii-226570": "For at least $1,200 less than a steel GMT-Master II, you still get the jumping local hour. What you give up is the turning bezel, so it tracks one other time zone and no more. It's also a lot of watch at 50mm lug-to-lug, so try it on a smaller wrist before you commit.",
+  "rolex-land-dweller-40-127334": "You're paying for the slim shape and the new movement. A Datejust 41 with the same fluted white gold bezel starts at $11,650, so this asks $4,800 more for a glass back, the honeycomb dial and a case 1.9mm thinner. The one pre-owned example I found was asking far over list, and I'd only buy this at list.",
   "tudor-royal-40-gold": "Here you get a solid gold bezel, gold-capped crown and center links, and a day and date, for less than a steel Datejust 41. You give up easy strap swaps, since the bracelet is built into the design. If gold isn't your thing, the steel Royal costs a good deal less.",
   "cartier-tank-must-large": "Buy it for the shape. It's 6.6mm thick, so it slides under a cuff, and it's quartz, so it's always ready. There's a solar version with the same case for less on a strap. It's only rated to 30m, so take it off before you swim.",
   "tudor-pelagos-39": "It costs less than the 42mm blue Pelagos at $6,025 and fits far more wrists. You trade the bigger watch's 500m for 200m, which is still plenty for swimming and diving. There's no date and no color choice, and I don't think it needs either.",
@@ -5674,6 +5714,9 @@
   "rolex-explorer-ii-226570": [
    ["gmt","The orange hand reads home time against the fixed 24-hour bezel. The main hour hand sets on its own in one-hour jumps."],
    ["date","The date is at 3 o'clock under the magnifier and follows the main hour hand."]
+  ],
+  "rolex-land-dweller-40-127334": [
+   ["date","The date is at 3 o'clock under the magnifier. It changes instantly and has a quick-set."]
   ],
   "tudor-royal-40-gold": [
    ["daydate","The day is spelled out at 12 o'clock and the date sits at 3."]
