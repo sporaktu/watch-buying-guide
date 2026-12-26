@@ -1,13 +1,43 @@
+// The sapphire: flat, 0.7 of its edge standing free of the bezel [R] S. That edge is ground, not polished: a gray band that leans outward to its foot,
+// seen from the front as a gray ring between the bezel's funnel and the clear rounded rim [R] F and S. No Cyclops here (lens.js).
+// The glass itself is two shells that only add light: next to nothing face on, so the dial stays as dark or as white as it is.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
+import { coronet } from '../datejust/coronet.js';
+import bezel from './bezel.js';
 
-// PLACEHOLDER until the real part is built.
+/** The part file for one size of the Land-Dweller (size.js). */
 export default (size) => {
-  const { D } = size;
-  async function buildCrystal({ M, F }) {
+  const { D } = size, { LIP } = size.part(bezel), R = D.glassR, SHOULDER = D.glassTop - 0.22;
+  // NOT IN DIMS: the ground band, [r, z] from its foot beside the bezel up to where the glass turns clear. [R] F: its two edges at 0.41 and 0.1 outside
+  // glassR on both sizes, read through the camera; [R] S: it leans outward by about half its height.
+  const FOOT = [LIP[0] - 0.02, LIP[1] + 0.08], HEAD = [R + 0.09, SHOULDER];
+  const GROUND = 0x77787a;                                // [E] by eye: F shows it from 80 of 255 at 4 o'clock to 150 at 12
+  const MARK = { h: 0.75, y: 1.35, z: 0.3, seen: 0.1 };   // [E] the etched coronet: tiny, below 6 in the glass, there only for a reader who looks for it
+
+  const rim = (n) => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI / 2 * i / n; return [D.glassFlatR + (R - D.glassFlatR) * Math.cos(t), SHOULDER + (D.glassTop - SHOULDER) * Math.sin(t)]; });
+
+  async function buildCrystal({ M, report }) {
     const group = new THREE.Group(); group.name = 'crystal';
-    { const o = new THREE.Mesh(lathe([[[D.glassR, D.glassUnder], [D.glassR, D.glassTop], [0, D.glassTop]]]), M.crystal); o.name = 'crystal'; group.add(o); }
+    let triangles = 0;
+    const add = (geo, material, name, order = 0) => { const m = new THREE.Mesh(geo, material); m.name = name; m.renderOrder = order; group.add(m); triangles += (geo.index ? geo.index.count : geo.attributes.position.count) / 3; return m; };
+    // Closed all round, for it is seen through the glass from inside too: the band outside, the turn at its head, its inner face, and a floor over the rehaut's edge.
+    const ground = M.gasket.clone(); ground.color.set(GROUND); ground.roughness = 0.62;
+    const ring = add(lathe([[[FOOT[0], LIP[1] - 0.24], FOOT], [FOOT, HEAD], [HEAD, [R - 0.01, SHOULDER + 0.01]], [[R - 0.01, SHOULDER + 0.01], [R - 0.01, LIP[1] - 0.24]], [[R - 0.01, LIP[1] - 0.24], [FOOT[0], LIP[1] - 0.24]]], { segs: 240 }), ground, 'gasket, ground edge of the crystal');
+    ring.receiveShadow = true;
+    const face = M.crystal.clone(), edge = M.crystal.clone(), inner = M.crystalInner.clone();
+    face.specularIntensity = 0.03; inner.specularIntensity = 0.006; edge.specularIntensity = 0.6;     // the rounded rim catches a lamp, the flat face hardly
+    add(lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.03, D.glassUnder]]], { segs: 160 }), inner, 'crystal underside', 19);
+    add(lathe([[[D.glassFlatR, D.glassTop], [0.2, D.glassTop], [0, D.glassTop]]], { segs: 240 }), face, 'crystal', 20);
+    add(lathe([rim(8)], { segs: 240 }), edge, 'crystal, rounded rim', 20);
+    // The coronet Rolex etches into the glass with a laser.
+    const { outline, hole } = coronet(MARK.h, 0, 0, 4), shape = new THREE.Shape(outline.map((p) => new THREE.Vector2(...p)));
+    shape.holes.push(new THREE.Path(hole.map((p) => new THREE.Vector2(...p))));
+    const etched = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, transparent: true, opacity: MARK.seen, depthWrite: false });
+    add(new THREE.ShapeGeometry(shape).translate(0, -(R - MARK.y), D.glassTop - MARK.z), etched, 'crystal, etched coronet', 18);
+    report.crystal = { top: D.glassTop, triangles };
     return { group };
   }
+
   return { buildCrystal };
 };
