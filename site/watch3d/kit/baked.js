@@ -5,7 +5,7 @@
 // It dims what comes from all round, the room's light and its reflection, and never a lamp's light or its highlight. A corner without a
 // shade reads 0, which is none, so a part that has none can share its material with one that has.
 import * as THREE from '../vendor/three.module.js';
-import { cut, lengthen, signOf, placeOf, alike, alikeUncut, read, shadeOf } from './baked-shape.js';
+import { cut, lengthen, signOf, placeOf, alike, alikeUncut, read, shadeOf, FORMAT } from './baked-shape.js';
 
 const chunk = THREE.ShaderChunk, HERE = new URL(import.meta.url), version = HERE.searchParams.get('v');
 chunk.color_pars_vertex += `
@@ -54,19 +54,19 @@ chunk.lights_fragment_maps += `
 
 async function get(path, how) {
   const u = new URL(`../baked/${path}`, HERE); if (version && how === 'json') u.searchParams.set('v', version);      // the others are named after what is in them
-  const r = await fetch(u); if (!r.ok) { if (r.status === 404) return null; throw new Error(`${path}: answered ${r.status}`); }
+  const r = await fetch(u, AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {}); if (!r.ok) { if (r.status === 404) return null; throw new Error(`${path}: answered ${r.status}`); }
   return how === 'json' ? r.json() : new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 
 export function makeBaked() {
-  const books = new Map(), files = new Map(), dressed = new Map();      // the watch's list; its files, unpacked; mesh -> { plain, worn }
+  const books = new Map(), files = new Map(), dressed = new Map();      // the watch's list; its files, unpacked; mesh -> { plain, worn, part, froms }
   const keep = (map, key, make) => { if (!map.has(key)) { const job = make(); map.set(key, job); job.catch(() => map.delete(key)); } return map.get(key); };
   let report = null;
   const bookOf = (id) => keep(books, id, () => get(`${id}.json`, 'json'));
   /** The shades of one version of a watch, or null when it has not been baked or they cannot be had: it is then shown without. */
   async function fetchFor(id, model, strap) {
     try {
-      const book = await bookOf(id), n = book ? book.versions[`${model || ''}|${strap || ''}`] : undefined;
+      const book = await bookOf(id), n = book && book.format === FORMAT ? book.versions[`${model || ''}|${strap || ''}`] : undefined;
       if (n === undefined) return null;
       const got = await Promise.all(book.shapes[n].map((f) => keep(files, `${id}/${f}`, () => get(`${id}/${f}.bin`))));
       return got.some((f) => !f) ? null : got.flatMap((f) => read(f));
@@ -76,10 +76,10 @@ export function makeBaked() {
   /** Gives a watch's parts their shade. Before it is bent round a wrist, and again after its strap or its version has changed. */
   function wear(group, parts) {
     const t0 = performance.now(), back = new THREE.Matrix4(), at = new THREE.Matrix4(), left = new Map();
-    for (const [o, d] of dressed) if (o.geometry === d.worn) o.geometry = d.plain;
+    off();
     const before = new Map(dressed); dressed.clear();
     report = { parts: 0, without: [], added: 0, ms: 0 };
-    if (!parts) return;
+    if (!parts) { for (const { worn } of before.values()) worn.dispose(); return; }
     for (const p of parts) { if (!left.has(p.name)) left.set(p.name, []); left.get(p.name).push(p); }
     group.updateMatrixWorld(true); back.copy(group.matrixWorld).invert();
     group.traverse((o) => {
@@ -89,7 +89,7 @@ export function makeBaked() {
       const here = (p) => p.place === undefined || Math.abs(p.place - place) < 0.05; let k = mine.findIndex((p) => alike(p.sign, sign) && here(p)), whole = true;
       if (k < 0) { k = mine.findIndex((p) => alikeUncut(p, sign) && here(p)); whole = false; } if (k < 0) return;
       const [q] = mine.splice(k, 1), p = whole ? q : uncut(q), had = before.get(o);
-      const worn = had && had.plain === g && had.part === p ? had.worn : shaded(g, p); o.geometry = worn; dressed.set(o, { plain: g, worn, part: p }); report.parts++; report.added += worn.getAttribute('position').count - g.getAttribute('position').count;
+      const d = had && had.plain === g && had.part === p ? had : { plain: g, part: p, ...shaded(g, p) }, { worn } = d; o.geometry = worn; dressed.set(o, d); report.parts++; report.added += worn.getAttribute('position').count - g.getAttribute('position').count;
     });
     for (const { worn } of before.values()) if (![...dressed.values()].some((d) => d.worn === worn)) worn.dispose();
     for (const [name, rest] of left) for (let i = 0; i < rest.length; i++) report.without.push(name);
@@ -108,13 +108,52 @@ export function makeBaked() {
     }
     if (froms.length) to.setIndex(new THREE.BufferAttribute(n > 65535 ? Uint32Array.from(index) : Uint16Array.from(index), 1)); else if (g.index) to.setIndex(g.index);
     for (const r of g.groups) to.addGroup(r.start, r.count, r.materialIndex);
-    to.drawRange = { ...g.drawRange }; to.morphAttributes = g.morphAttributes; to.morphTargetsRelative = g.morphTargetsRelative;
+    to.drawRange = g.drawRange; to.morphAttributes = g.morphAttributes; to.morphTargetsRelative = g.morphTargetsRelative;
     to.boundingBox = g.boundingBox; to.boundingSphere = g.boundingSphere;
     to.setAttribute('baked', new THREE.BufferAttribute(shadeOf(p, froms), 1, true));
+    return { worn: to, froms };
+  }
+
+  /** The parts as they were built, for the wrist and the hand (kit/wrist.js) to measure and bend: they tell links by their corners, and a cut one has others. */
+  function off() { for (const [o, d] of dressed) if (o.geometry === d.worn) o.geometry = d.plain; }
+  /** The shade on again, also over what was bent since. traceOf(shape): for one with links put in or taken out, the corner each of its corners was made from. */
+  function on(traceOf = () => null) {
+    for (const [o, d] of dressed) {
+      if (o.geometry === d.plain) o.geometry = d.worn;
+      else if (!o.geometry.getAttribute('baked')) o.geometry = follow(o.geometry, d, traceOf(o.geometry)) || o.geometry;
+    }
+  }
+  const KEY = 0x4000000, same = (a, b) => a === b || (!!a && !!b && a.count === b.count && a.array.every((v, i) => v === b.array[i]));
+  // A bent shape with the same edges cut, each by the two corners it had before it was bent, copied or moved: the surface is the one the wrist made.
+  function follow(g, { plain: was, worn, part, froms }, trace) {
+    const n0 = g.getAttribute('position').count, shade = worn.getAttribute('baked').array; if (!trace && n0 !== part.corners) return null;
+    let lists = froms, index = g.index, of = trace;
+    if (froms.length && !trace && same(g.index, was.index)) index = worn.index;
+    else if (froms.length) {
+      let ix = g.index ? g.index.array : Uint32Array.from({ length: n0 }, (_, i) => i), n = n0, made = part.corners; of = trace ? Array.from(trace) : Array.from({ length: n0 }, (_, i) => i); lists = [];
+      for (const f of froms) {
+        const at = new Map(), touched = new Uint8Array(made), marks = [], seen = new Set(); for (let i = 0; i < f.length; i += 2) { at.set(f[i] * KEY + f[i + 1], made + i / 2); touched[f[i]] = touched[f[i + 1]] = 1; }
+        for (let t = 0; t < ix.length; t += 3) for (let k = 0; k < 3; k++) {
+          const a = ix[t + k], b = ix[t + (k + 1) % 3], p = of[a], q = of[b]; if (a === b || !touched[p] || !touched[q]) continue;
+          const c = at.get(Math.min(p, q) * KEY + Math.max(p, q)), key = Math.min(a, b) * KEY + Math.max(a, b); if (c === undefined || seen.has(key)) continue;
+          seen.add(key); marks.push(t + k); of.push(c);
+        }
+        const c = cut(ix, n, marks); ix = c.index; lists.push(c.from); n += marks.length; made += f.length / 2;
+      }
+      index = new THREE.BufferAttribute(n > 65535 ? Uint32Array.from(ix) : Uint16Array.from(ix), 1);
+    }
+    const to = new THREE.BufferGeometry(); to.name = g.name; to.userData = g.userData; to.drawRange = g.drawRange; to.morphAttributes = g.morphAttributes; to.morphTargetsRelative = g.morphTargetsRelative;
+    for (const [name, a] of Object.entries(g.attributes)) {
+      if (!lists.length) { to.setAttribute(name, a); continue; }
+      let array = a.array; for (const f of lists) array = lengthen(array, a.itemSize, f);
+      to.setAttribute(name, new THREE.BufferAttribute(array, a.itemSize, a.normalized));
+    }
+    if (index) to.setIndex(index); for (const r of g.groups) to.addGroup(r.start, r.count, r.materialIndex);
+    to.setAttribute('baked', new THREE.BufferAttribute(of ? Uint8Array.from(of, (i) => shade[i]) : shade, 1, true));
     return to;
   }
   return {
-    begin: (id) => { bookOf(id).catch(() => {}); }, fetchFor, wear,
+    off, on, begin: (id) => { bookOf(id).catch(() => {}); }, fetchFor, wear,
     drop: () => { dressed.clear(); report = null; },
     get report() { return report; },
   };

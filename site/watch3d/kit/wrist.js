@@ -79,7 +79,7 @@ const SHADOW = `#include <shadowmap_pars_fragment>
           #endif`;
 
 /** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js). */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, fine = 1 }) {
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, fine = 1, shell = null }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -406,6 +406,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (let i = 0; i + 2 < n; i += 3) { const t = [i, i + 1, i + 2].map(j => (ix ? ix.getX(j) : j)); if (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[0]) fn(t); }
   }
   /** A shape with its pieces slid, copied and taken out: the corners to make, [corner, slide, which copy], and the triangles over them. */
+  const traces = new WeakMap();      // for the baked shade (shell: kit/baked.js), which goes on after the bending: the corners such a shape's corners were made from
   function relaid(g, part) {
     const n = part.of.length, ix = g.index, from_ = [], off = [], copy = [], first = part.pieces.map(() => []);
     for (let i = 0; i < n; i++) { from_.push(i); off.push(part.of[i] < 0 ? 0 : part.pieces[part.of[i]].off || 0); copy.push(0); }
@@ -429,6 +430,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (g.groups.length) now.addGroup(start, index.length - start, r.materialIndex);
     }
     now.setIndex(index);
+    if (shell) traces.set(now, from_);
     return { now, from: from_, off, copy };
   }
   /** A watch taken in: what measure() finds, and its bracelet sorted into the pieces it is made of, each with its place along the loop. */
@@ -875,7 +877,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (t.base) room.state.skin.value.set(t.base[0] * 0.87, t.base[1] * 1.02, t.base[2] * 1.14); else room.state.skin.value.set(0.80, 0.62, 0.53);
     for (const [d, yes] of [['TONED', !!t.base], ['BARE', bare]]) if (yes !== (d in m.defines)) { if (yes) m.defines[d] = ''; else delete m.defines[d]; m.needsUpdate = true; }
     ring.visible = !bare; if (!bare) { const m_ = (ring.metal || ring).material; m_.color.set(b.color); m_.roughness = b.roughness; }
-    if (holds) { if (lain && bare !== lain.bare && on && worn) hold(worn); if (lain) lain.bare = bare; return; }
+    if (holds) { if (lain && bare !== lain.bare && on && worn) settle(worn); if (lain) lain.bare = bare; return; }
     if (bare !== (plain !== null && plain.on)) {
       const g = arm.geometry.attributes, names = ['position', 'normal', 'finger', 'open'];
       if (!plain) plain = { on: false, without: made.bareFinger(), with: Object.fromEntries(names.map((n) => [n, g[n].array.slice(banded[0] * g[n].itemSize, banded[1] * g[n].itemSize)])) };
@@ -1221,7 +1223,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     other = now.arm ? now : null; holds = !holds;
   }
   /** Lays the watch as the stop asks: round the wrist or in the hand. */
-  const settle = (group, same) => { felt = null; return holds ? hold(group, same) : fit(group, false, same); };
+  const settle = (group, same) => { felt = null; if (shell) shell.off(); if (holds) hold(group, same); else fit(group, false, same); if (shell) shell.on((g) => traces.get(g)); };
   /** The arm for the stop that is asked for now, if the other one is there. True when it changed. */
   function change() {
     if (!!STOPS[stop].lies === holds) return false;
@@ -1327,11 +1329,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       girth(); clothe(); soon();
     },
     /** Down again. What was made is kept for the next time; dispose() frees it. */
-    close() { if (!on) return; on = false; measured = shaded = null; clearTimeout(later); bare(); unfit(); arm.removeFromParent(); if (sleeve) sleeve.mesh.removeFromParent(); behind.removeFromParent(); panel.style.display = choices.style.display = 'none'; },
+    close() { if (!on) return; on = false; measured = shaded = null; clearTimeout(later); bare(); this.unfit(); arm.removeFromParent(); if (sleeve) sleeve.mesh.removeFromParent(); behind.removeFromParent(); panel.style.display = choices.style.display = 'none'; },
     fit(group) { if (on) { shaded = null; settle(group); clothe(); } },
     /** Whether the way to this stop is a cut: the watch is taken off the wrist, put back on, or turned over in the hand. */
     cuts(name) { return name !== stop && !!(STOPS[name].lies || STOPS[stop].lies); },
-    unfit, wear, bare, strip, light, backdrop,
+    unfit() { unfit(); if (shell) shell.on(); }, wear, bare, strip, light, backdrop,
     resize(to_) {
       const a = ARMS[look.arm], n = Math.round(Math.max(a.least, Math.min(a.most, Number(to_) || a.home)));
       if (n === mm) return false;

@@ -60,6 +60,8 @@ export const alikeUncut = (part, sign) => near(part.sign, sign) && part.rounds.r
 // head: [{ n: name, s: sign, p: place (none for a part that moves), c: [cuts in each round] }, ...], one for each part in it. A cut is written as the distance from the one before
 // it, 7 bits to a byte; a shade in STEPS steps, as the difference from what one would expect there.
 export const STEPS = 63;
+/** One more whenever cut(), the file or what a number in it means changes: a page does not read files of another format, and the check asks for them to be made again. */
+export const FORMAT = 2;
 const guess = (v, i) => (i ? v[i - 1] : 0);
 
 /** parts: [{ name, sign, place, rounds: [marks, ...], shade: Uint8Array in steps, from: [the `from` of each round] }] */

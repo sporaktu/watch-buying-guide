@@ -15,13 +15,14 @@ without a bake is shown as it always was.
 
 - It refuses to run in software. It names the card it casts on, and stops when less than 4 GB of graphics memory is free.
 - `--cpu` does the same sum in plain script: for a small part or a PC without a card, not for a whole watch.
+- Leave the watch's files and the kit alone while it runs: a watch whose scripts changed meanwhile fails and is not written.
 - `--dry` writes nothing, `--loud` says what it is at, `--only "<ref>|<strap>"` does one version and writes nothing,
   `--rays N` sets the rays for each corner (2,048).
 
 `node tools/data.mjs --check` fails when a watch's shapes are no longer those of its bake, and names the command to run.
 A hash of the watch's own scripts settles it at once when nothing was edited. When something was, the watch is built in
-plain node (`tools/bake/node-page.mjs`) and each part's area, middle and spread are compared, so a new color or a comment
-asks for nothing. An edit of a kit file that every watch uses makes it build them all once, some minutes on a small
+plain node (`tools/bake/node-page.mjs`), as it was when the bake was made, and each part's corners, area, middle and
+spread are compared, so a new color or a comment asks for nothing. An edit of a kit file that every watch uses makes it build them all once, some minutes on a small
 machine; `node tools/bake.mjs --check` does the same whenever you like.
 
 ## How it works
@@ -32,7 +33,7 @@ machine; `node tools/bake.mjs --check` does the same whenever you like.
    corner with a WebGPU compute shader. A hit within 4 mm counts in full, and fades to nothing at 14 mm.
 3. Where the shade along an edge is not what its two ends say, the edge is cut and the new corner is cast too, up to eight
    times over. The file says which edges, and the viewer makes the same cuts.
-4. `site/watch3d/kit/baked.js` puts a number on each corner, before the wrist view bends anything, and dims the room's
+4. `site/watch3d/kit/baked.js` puts a number on each corner and dims the room's
    light and its reflection by it. A lamp's own light and highlights are never dimmed. Light that pale and golden
    surfaces throw back into their own corners is given back by a formula.
 
@@ -44,14 +45,18 @@ machine; `node tools/bake.mjs --check` does the same whenever you like.
   of one link) is not cut.
 - **Moving parts.** A hand, a rotor, a loose stone or a case that flips takes shade but casts none on what stands still:
   a hand's shade would stay behind on the dial. A bezel, crown or button that moves in its own place still casts.
-- **Straps and bracelets** are baked in the loop they are modelled in. The wrist view bends them and each corner keeps its
-  number: right where links meet each other, slightly off where the bend opens or closes a gap. The arm casts no shade.
+- **Straps and bracelets** are baked in the loop they are modelled in. The wrist and hand views measure and bend the plain parts,
+  as they do without it, and the cuts and numbers go on after (`off()` and `on()` in `kit/baked.js`). Each corner keeps its number: right where links meet each other, slightly off where the bend opens or closes a gap. The arm casts no shade.
 - **Versions.** One bake for each shape, not for each version, and a part that many versions share is stored once.
 - **With the sharper look** and with parts whose corners are painted dark already (`polishedAO`, `brushedAO`), the darker
   of the two counts, not both.
 - **A part that does not fit is left plain.** Parts are known by name, counts, sums over their corners and place, never by
   order. Browsers round differently, so now and then a part comes out joined another way. It is then shaded by its own
   corners if it had few cuts, else shown without. `handle.baked` lists those in `without`.
+
+- **The files' format has a number** (`FORMAT` in `kit/baked-shape.js`). Raise it when the cutting or the file changes: the
+  page then ignores older bakes, and the check asks for new ones.
+- **A part a watch redraws as it runs** (hands that light themselves, a display) is not cut, so that it goes on changing.
 
 ## Limits
 

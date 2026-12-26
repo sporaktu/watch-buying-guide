@@ -67,5 +67,8 @@ export function shapeOf(o, place) {
   [[0, 0], [1, 1], [2, 2], [0, 1], [1, 2], [2, 0]].forEach(([r, h], q) => { s[q] = s[q] / A - m[r] * m[h]; });
   return [A, ...m, ...s].map((v) => +v.toPrecision(9));
 }
+/** Whether two parts, each { c: corners, q: a sum over them in their order, s: shapeOf }, are one, as the viewer must find it again: corner for corner. Where an engine rounds
+ *  otherwise a flat face may get a few corners more or less, and then all else must be the same to the last figures. */
+export const samePart = (a, b) => (a.c === b.c ? Math.abs(a.q - b.q) < 0.05 + 1e-8 * Math.abs(a.q) && sameShape(a.s, b.s) : Math.abs(a.c - b.c) <= 12 && a.s.every((v, i) => Math.abs(v - b.s[i]) <= 1e-7 * Math.abs(i ? a.s[4] + a.s[5] + a.s[6] : v) + 1e-6));
 /** Whether two such lists of numbers are one shape: a hundredth of a millimetre on a watch-sized part is more than this lets by. */
 export const sameShape = (a, b) => Math.abs(a[0] - b[0]) <= 1e-4 * Math.max(a[0], b[0]) + 1e-4 && [1, 2, 3].every((i) => Math.abs(a[i] - b[i]) < 2e-3) && [4, 5, 6, 7, 8, 9].every((i) => Math.abs(a[i] - b[i]) < 2e-3 + 2e-4 * (a[4] + a[5] + a[6]));

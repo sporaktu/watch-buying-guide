@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { graphOf, checkBakes } from './bake/check.mjs';
+import { graphOf, checkBakes, partsAside, printFor } from './bake/check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE = path.join(ROOT, 'site'), OUT = path.join(SITE, 'watch3d/baked'), PRINTS = path.join(ROOT, 'tools/bake/shapes');
 const FREE = 4096;      // MiB of graphics memory that must be free: the desktop, and at times a language model, use the same card
@@ -59,16 +59,14 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}`, began = performance.now(), failed = []; let peak = 0, bytes = 0, sum = 0, cast = { rays: 0, ms: 0 };
 const watch = before && setInterval(() => { peak = Math.max(peak, mine()); }, 500);
 
-function put(id, r) {
+function put(id, r, source, parts) {
   const dir = path.join(OUT, id); let size = 0; const files = r.files.map((f) => { const raw = Buffer.from(f.bytes, 'base64'), z = gzipSync(raw, { level: 9 }); size += z.length; return { name: createHash('sha256').update(raw).digest('hex').slice(0, 12), of: f.of, z }; });
-  const most = Math.max(...r.shapes.map((_, n) => files.filter((f) => f.of.includes(n)).reduce((s, f) => s + f.z.length, 0)));
+  const most = Math.max(...Array.from({ length: r.shapes }, (_, n) => files.filter((f) => f.of.includes(n)).reduce((s, f) => s + f.z.length, 0)));
   if (!dry && !only) {
     rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true }); mkdirSync(PRINTS, { recursive: true });
     for (const f of files) writeFileSync(path.join(dir, `${f.name}.bin`), f.z);
-    writeFileSync(path.join(OUT, `${id}.json`), `${JSON.stringify({ versions: r.versions, shapes: r.shapes.map((_, n) => files.filter((f) => f.of.includes(n)).map((f) => f.name)) })}\n`);
-    // for the check: each distinct part once, a line each
-    const lines = new Map(), at = (p) => { const s = JSON.stringify(p); if (!lines.has(s)) lines.set(s, lines.size); return lines.get(s); }, shapes = r.shapes.map((s) => s.map(at));
-    writeFileSync(path.join(PRINTS, `${id}.json`), `{"source":"${graphOf(id)}",\n"versions":${JSON.stringify(r.versions)},\n"shapes":${JSON.stringify(shapes)},\n"parts":[\n${[...lines.keys()].join(',\n')}\n]}\n`);
+    writeFileSync(path.join(OUT, `${id}.json`), `${JSON.stringify({ format: r.format, versions: r.versions, shapes: Array.from({ length: r.shapes }, (_, n) => files.filter((f) => f.of.includes(n)).map((f) => f.name)) })}\n`);
+    writeFileSync(path.join(PRINTS, `${id}.json`), printFor(source, r.format, r.moving, parts));      // for the check
   }
   return { size, most, count: files.length };
 }
@@ -76,13 +74,16 @@ function put(id, r) {
 try {
   await withPage({ width: 800, height: 600, scale: 1 }, async (page) => {
     // A page is good for a few watches: three.js keeps some of what it was given.
-    let name = '', n = 0;
+    let name = '', n = 0, i = 0; const source = new Map();
     for (const id of ids) {
-      if (n++ % 8 === 0) { await page.goto(`${url}/bake.html`); name = await page.evaluate(`(async () => { globalThis.loud = ${loud}; ${process.env.BAR ? `globalThis.BAR = ${+process.env.BAR};` : ''} globalThis.B = await import('/bake/page.js'); return B.begin(${JSON.stringify({ cpu })}); })()`); if (n === 1) console.log(cpu ? name : `Casting on: ${name} (nvidia-smi: ${before.name}, ${before.free} MiB free)`); if (!cpu && !/nvidia/i.test(name)) throw new Error(`WebGPU answered with "${name}", which is not the NVIDIA card. Pass --cpu to do without.`); cast = { rays: 0, ms: 0 }; }
-      const t = performance.now();
+      // (and keeps the scripts it began with: a watch that is edited meanwhile must not pass for baked)
+      if (n++ % 8 === 0) { source.clear(); for (const k of ids.slice(i, i + 8)) source.set(k, graphOf(k)); await page.goto(`${url}/bake.html`); name = await page.evaluate(`(async () => { globalThis.loud = ${loud}; ${process.env.BAR ? `globalThis.BAR = ${+process.env.BAR};` : ''} globalThis.B = await import('/bake/page.js'); return B.begin(${JSON.stringify({ cpu })}); })()`); if (n === 1) console.log(cpu ? name : `Casting on: ${name} (nvidia-smi: ${before.name}, ${before.free} MiB free)`); if (!cpu && !/nvidia/i.test(name)) throw new Error(`WebGPU answered with "${name}", which is not the NVIDIA card. Pass --cpu to do without.`); cast = { rays: 0, ms: 0 }; }
+      const t = performance.now(); i++;
       try {
-        const r = await page.evaluate(`B.bakeAndPack(${JSON.stringify(id)}, ${JSON.stringify({ rays, only })})`), s = put(id, r), R = r.stats.rays - cast.rays, ms = r.stats.ms - cast.ms; cast = r.stats; bytes += s.size; sum += R;
-        console.log(`${id}: ${Object.keys(r.versions).length} versions, ${r.shapes.length} shapes, ${Math.round(r.corners / 1000)}K corners + ${Math.round(r.added / 1000)}K added, ${Math.round(s.most / 1024)} KB for a visitor (${Math.round(s.size / 1024)} KB in ${s.count} files), ${((performance.now() - t) / 1000).toFixed(1)} s (build ${(r.times.build / 1000).toFixed(1)}, plan ${(r.times.plan / 1000).toFixed(1)}, shade ${(r.times.rays / 1000).toFixed(1)})${ms ? `, ${(R / 1e9).toFixed(2)} G rays at ${(R / ms / 1e6).toFixed(2)} G a second` : ''}${r.notes.length ? `; ${r.notes.join('; ')}` : ''}`);
+        const parts = dry || only ? null : partsAside(id); if (parts) parts.catch(() => {});
+        const r = await page.evaluate(`B.bakeAndPack(${JSON.stringify(id)}, ${JSON.stringify({ rays, only })})`), known = await parts; if (graphOf(id) !== source.get(id)) throw new Error('its files were changed while it was being baked: run it again');
+        const s = put(id, r, source.get(id), known), R = r.stats.rays - cast.rays, ms = r.stats.ms - cast.ms; cast = r.stats; bytes += s.size; sum += R;
+        console.log(`${id}: ${Object.keys(r.versions).length} versions, ${r.shapes} shapes, ${Math.round(r.corners / 1000)}K corners + ${Math.round(r.added / 1000)}K added, ${Math.round(s.most / 1024)} KB for a visitor (${Math.round(s.size / 1024)} KB in ${s.count} files), ${((performance.now() - t) / 1000).toFixed(1)} s (build ${(r.times.build / 1000).toFixed(1)}, plan ${(r.times.plan / 1000).toFixed(1)}, shade ${(r.times.rays / 1000).toFixed(1)})${ms ? `, ${(R / 1e9).toFixed(2)} G rays at ${(R / ms / 1e6).toFixed(2)} G a second` : ''}${r.notes.length ? `; ${r.notes.join('; ')}` : ''}`);
       } catch (e) { failed.push(id); console.log(`${id}: FAILED: ${String(e.message || e).split('\n').slice(0, 3).join(' ')}`); if (/gave up|crash|closed/i.test(e.message)) n = 0; }
     }
   });

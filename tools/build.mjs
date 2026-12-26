@@ -174,6 +174,7 @@ async function main() {
   for (const f of readdirSync(path.join(SITE, 'watch3d', 'stills'))) {
     if (f.endsWith('.webp')) cpSync(path.join(SITE, 'watch3d', 'stills', f), path.join(outDir, 'watch3d', 'stills', f));
   }
+  cpSync(path.join(SITE, 'watch3d', 'baked'), path.join(outDir, 'watch3d', 'baked'), { recursive: true });
   mkdirSync(path.join(outDir, 'watch3d', 'vendor'), { recursive: true });
   cpSync(
     path.join(SITE, 'watch3d', 'vendor', 'LICENSE-three.txt'),
@@ -346,6 +347,7 @@ async function main() {
     'kit/stage': path.join(SITE, 'watch3d', 'kit', 'stage.js'),
     'kit/compare': path.join(SITE, 'watch3d', 'kit', 'compare.js'),
     'kit/sharp': path.join(SITE, 'watch3d', 'kit', 'sharp.js'),
+    'kit/baked': path.join(SITE, 'watch3d', 'kit', 'baked.js'),
     'kit/wrist': path.join(SITE, 'watch3d', 'kit', 'wrist.js'),
     'kit/wrist-shirt': path.join(SITE, 'watch3d', 'kit', 'wrist-shirt.js'),
     'kit/wrist-woman': path.join(SITE, 'watch3d', 'kit', 'wrist-woman.js'),

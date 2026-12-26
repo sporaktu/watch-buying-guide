@@ -2094,17 +2094,24 @@ export async function mount(container, options = {}) {
       if (was.strap() === id) { syncStraps(); return true; }
       const mine = want({ id: was.about.id, strap: id }), wait = waitFor('strap');
       let done;
-      try { await wait.begun; done = was === current && !disposed && await was.setStrap(id); } finally { wait.done(); if (wanted === mine) want(null); }
-      const shades = done && was === current && !disposed && baked ? await shadesOf(was) : null;
+      let shades = null;
+      try { await wait.begun; if (baked) shades = await shadesOf(was, { strap: id }); done = was === current && !disposed && await was.setStrap(id); } finally { wait.done(); if (wanted === mine) want(null); }
       if (!done || was !== current || disposed) return false;
       refit(was, shades);
       return true;
     }
-    const shadesOf = (was) => baked.fetchFor(was.about.id, was.model && was.model(), was.strap && was.strap());
+    // The baked shades of the watch as it is, or as it will be with a strap or a model that is on its way: they are fetched before its parts change.
+    const wears = (was) => ({ model: was.model ? was.model() : '', strap: was.strap ? was.strap() : '' });
+    const shadesOf = async (was, to) => { const of = { ...wears(was), ...to }; return { of, parts: await baked.fetchFor(was.about.id, of.model, of.strap) }; };
+    const isOf = (was, { of }) => { const now = wears(was); return now.model === of.model && now.strap === of.strap; };
     /** The watch showing has new parts, of a strap or a model: draw a frame with them and bring the report up to date. */
     function refit(was, shades) {
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
-      if (baked) { if (wrist) wrist.unfit(); baked.wear(was.group, shades); }      // onto the parts as they were built, not as the wrist bends them
+      if (baked) {      // onto the parts as they were built, not as the wrist bends them
+        const fits = !!shades && isOf(was, shades); if (wrist) wrist.unfit(); baked.wear(was.group, fits ? shades.parts : null);
+        // Two changes overtook each other, and these are of a watch that never was: plain, until those of this one are here.
+        if (!fits) shadesOf(was).then((s) => { if (was === current && !disposed && isOf(was, s)) refit(was, s); });
+      }
       night.adopt(null); if (worn) wrist.fit(was.group);
       shrinkData(was.group, quality, shared, texturesOf);
       dress(was.group);   // the new strap's materials, by day, then shaded for the level
@@ -2129,11 +2136,11 @@ export async function mount(container, options = {}) {
       const mine = want({ id: was.about.id, ref: to.ref }), wait = waitFor('model');
       let done;
       was.changing++;
-      try { await wait.begun; done = !late() && await was.setModel(to); } catch (err) {
+      let shades = null;
+      try { await wait.begun; if (baked) shades = await shadesOf(was, { model: to.ref }); done = !late() && await was.setModel(to); } catch (err) {
         if (!late()) throw err;
         console.warn(`The 3D watch could not be made a ${ref}, which was no longer wanted.`, err);
       } finally { wait.done(); was.changing--; if (wanted === mine) want(null); }
-      const shades = done && !late() && baked ? await shadesOf(was) : null;
       if (!done || late()) return false;
       refit(was, shades);
       return true;
@@ -2170,7 +2177,7 @@ export async function mount(container, options = {}) {
         const kit = await join('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, ask: {
+          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, ask: {
             stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook,

@@ -3,7 +3,7 @@
 import { versionsOf, buildAt, moment, meshesOf, shapeOf } from './shapes.js';
 import { plant } from './tree.js';
 import { openCard, cast, castHere, drop, SITE } from './rays.js';
-import { cut, lengthen, signOf, placeOf, write, STEPS } from '/watch3d/kit/baked-shape.js';
+import { cut, lengthen, signOf, placeOf, write, STEPS, FORMAT } from '/watch3d/kit/baked-shape.js';
 
 const LIFT = 0.004;         // mm a ray starts off its face
 const POINTS = 8;           // spots about a corner, within SPREAD mm of it: a corner itself often lies inside the part it touches
@@ -31,13 +31,16 @@ const inWatch = (group) => { const back = new T.Matrix4().copy(group.matrixWorld
 function movement(built, list) {
   const at = inWatch(built.group), n = list.length, was = list.map((m) => at(m.o)), still = list.map((m) => shapeOf(m.o, was[list.indexOf(m)].elements));
   const sum = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += ((i % 101) + 1) * a[i]; return s; };
+  // What else of a shape a watch may write anew as it runs (a hand lit by its own rule, a display's segments): a cut copy would not follow.
+  const rest = (g) => [...['normal', 'color', 'uv'].map((k) => (g.getAttribute(k) ? sum(g.getAttribute(k).array) : 0)), g.index ? sum(g.index.array) : 0, g.drawRange.start, g.drawRange.count], first = list.map((m) => rest(m.o.geometry));
   const drawn = list.map((m) => [m.o.geometry, sum(m.o.geometry.getAttribute('position').array), m.copies ? sum(m.o.instanceMatrix.array) : 0, m.copies]);
-  const moves = list.map(() => ({ moves: false, stays: true, tips: false, changes: false, trail: [] }));
+  const moves = list.map(() => ({ moves: false, stays: true, tips: false, changes: false, rewrites: false, trail: [] }));
   const look = () => {
     built.group.updateMatrixWorld(true);
     for (let k = 0; k < n; k++) {
       const { o } = list[k], r = moves[k], g = o.geometry; if (r.changes) continue;
       if (g !== drawn[k][0] || Math.abs(sum(g.getAttribute('position').array) - drawn[k][1]) > 1e-2 || (drawn[k][3] && (o.count !== drawn[k][3] || Math.abs(sum(o.instanceMatrix.array) - drawn[k][2]) > 1e-2))) { r.changes = true; continue; }
+      if (!r.rewrites && rest(g).some((v, i) => v !== first[k][i] && !(Math.abs(v - first[k][i]) < 1e-3))) r.rewrites = true;
       const now = at(o), d = new T.Matrix4().copy(was[k]).invert().premultiply(now), e = d.elements;
       r.trail.push(e.map((v) => Math.round(v * 200) / 200 + 0).join());
       if (now.elements.every((v, i) => Math.abs(v - was[k].elements[i]) < 1e-3)) continue;
@@ -61,26 +64,27 @@ function movement(built, list) {
 
 /** Every version of a watch, those of one shape together. Returns what tools/bake.mjs writes. */
 export async function bake(id, { rays = 2048, only = null, check = false } = {}) {
-  const mod = await import(`/watch3d/watches/${id}/index.js`), out = { id, versions: {}, parts: [], notes: new Set(), times: { build: 0, plan: 0, rays: 0 }, shapes: 0, corners: 0, added: 0, triangles: 0 };
+  const mod = await import(`/watch3d/watches/${id}/index.js`), out = { id, versions: {}, parts: [], notes: new Set(), moving: new Set(), times: { build: 0, plan: 0, rays: 0 }, shapes: 0, corners: 0, added: 0, triangles: 0 };
   const made = new Map(), known = new Map();
   for (const v of versionsOf(mod.about)) {
     if (only && v.key !== only) continue;
     let t = performance.now(); const built = await buildAt(mod, v, { makeMaterials, renderer, camera, frozen: false });
     const list = meshesOf(built.group), at = inWatch(built.group);
-    for (const m of list) { m.place = at(m.o).elements.slice(); m.sign = signOf(m.o.geometry.getAttribute('position'), m.o.geometry.index, m.copies); m.shape = shapeOf(m.o, m.place); }
+    for (const m of list) { m.place = at(m.o).elements.slice(); m.sign = signOf(m.o.geometry.getAttribute('position'), m.o.geometry.index, m.copies); }
     const same = list.map((m) => [m.name, m.sign.join(), placeOf(m.place), m.casts, m.takes].join('|')).sort().join('\n');
     out.times.build += performance.now() - t;
     if (!known.has(same)) {
       t = performance.now(); say(`${v.key}: built, ${list.length} parts`); const { scene, takers } = prepare(built, list); say(`planned: ${scene.count} triangles, ${takers.length} parts to shade`); out.times.plan += performance.now() - t;
       t = performance.now(); const done = await shade(scene, takers, rays, out); out.times.rays += performance.now() - t;
       drop(scene);
-      const mine = [];
+      const mine = [], twice = new Map();
       for (const p of done) {
         const bytes = write([p]); let h = `${p.name}|${bytes.length}|`; const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); for (const b of d.subarray(0, 12)) h += b.toString(16).padStart(2, '0');
+        { const k = (twice.get(h) || 0) + 1; twice.set(h, k); h += `#${k}`; }      // two alike on one watch are two
         if (!made.has(h)) { made.set(h, out.parts.length); out.parts.push({ name: p.name, sign: p.sign, place: p.place, rounds: p.rounds, from: p.from, shade: p.shade }); }
         mine.push(made.get(h));
       }
-      known.set(same, { parts: mine, shapes: list.map((m) => ({ n: m.name, c: m.corners, k: m.copies, m: m.move.moves || m.move.changes ? 1 : 0, u: (m.casts ? 1 : 0) + (m.takes ? 2 : 0), s: m.move.moves || m.move.changes ? shapeOf(m.o, null) : m.shape })) });
+      known.set(same, { parts: mine }); for (const m of list) if (m.move.moves || m.move.changes) out.moving.add(m.name);
       out.shapes++; out.corners = Math.max(out.corners, list.reduce((s, m) => s + m.corners, 0)); out.triangles = Math.max(out.triangles, scene.count);
       if (check) out.check = { list, scene };
     }
@@ -88,7 +92,7 @@ export async function bake(id, { rays = 2048, only = null, check = false } = {})
     try { built.dispose?.(); } catch { /* gone all the same */ }
     built.group.traverse((o) => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { for (const x of Object.values(m)) if (x && x.isTexture) x.dispose(); m.dispose(); } });
   }
-  out.notes = [...out.notes];
+  out.notes = [...out.notes]; out.moving = [...out.moving].sort();
   return out;
 }
 
@@ -148,7 +152,8 @@ const STILL = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
 const far = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1e6, 0, 0, 1]);
 
 async function shade(scene, takers, rays, out) {
-  const jobs = takers.map((m) => new Part(m)), run = async (sites, total) => (card ? cast(card, scene, sites, STILL, total) : castHere(scene, sites, STILL, total));
+  // in an order of their own, since some come as they are fetched: the last cuts a watch may have go to the first that ask
+  const order = (m) => [m.name, m.sign.join(), placeOf(m.place)].join('|'), jobs = takers.map((m) => [order(m), m]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([, m]) => new Part(m)), run = async (sites, total) => (card ? cast(card, scene, sites, STILL, total) : castHere(scene, sites, STILL, total));
   const ask = async (list, each) => {      // list: [part, function that puts its sites]; all parts in one go
     const S = new Sites(); for (const [p, put] of list) { p.first = S.n; put(S); p.last = S.n; }
     return run(S.done(), each);
@@ -163,7 +168,8 @@ async function shade(scene, takers, rays, out) {
     if (!grown.length) break;
     told = await ask(grown.map((p) => [p, (S) => p.corners(S, p.was, rays)]), rays); for (const p of grown) p.learn(told, p.was);
   }
-  if (added >= ALL) out.notes.add('reached the most corners a watch may be given');
+  const full = jobs.filter((p) => p.full); for (const p of full) (out.full = out.full || new Set()).add(p.m.name);
+  if (full.some((p) => p.added < MOST * 0.98)) out.notes.add('reached the most corners a watch may be given');
   out.added = Math.max(out.added, added);
   return jobs.map((p) => p.result()).filter(Boolean);
 }
@@ -186,7 +192,7 @@ class Part {
     const g = m.o.geometry, nor = g.getAttribute('normal'), n = m.corners; this.m = m; this.index = m.ind; this.n = n; this.added = 0; this.rounds = []; this.from = []; this.was = 0; this.done = false;
     this.pos = m.pos; this.nor = new Float32Array(3 * n); for (let i = 0; i < n; i++) { this.nor[3 * i] = nor.getX(i); this.nor[3 * i + 1] = nor.getY(i); this.nor[3 * i + 2] = nor.getZ(i); }
     const u = m.o.userData || {};      // these must keep the corners they have (kit/coil.js, kit/wrist-twice.js), and so must one shown in pieces
-    this.cuts = !(u.coil || u.straight || m.copies || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || g.drawRange.count !== Infinity || Object.values(g.attributes).some((a) => a.isInterleavedBufferAttribute));
+    this.cuts = !(m.move.rewrites || u.coil || u.straight || m.copies || g.groups.length || Object.keys(g.morphAttributes).length || g.drawRange.start || g.drawRange.count !== Infinity || Object.values(g.attributes).some((a) => a.isInterleavedBufferAttribute));
     // of many copies, a few speak for all
     const k = m.at.length, some = k > 6 ? Array.from({ length: 6 }, (_, i) => Math.floor((i + 0.5) * k / 6)) : m.at.map((_, i) => i);
     this.at = some.map((i) => { const e = m.at[i], s = det(e) < 0 ? -1 : 1, q = new T.Matrix3().setFromMatrix4(new T.Matrix4().fromArray(e)).invert().transpose().elements; return { e, s, q }; });
@@ -275,7 +281,7 @@ class Part {
     }
     want = [...with_];
     const marks = [], KEY = 0x4000000;
-    for (const e of want) { const mine = new Map(); for (const c of e.sides) { const t = c - c % 3, i = this.index[c], j = this.index[t + (c + 1) % 3], k = Math.min(i, j) * KEY + Math.max(i, j); if (!mine.has(k)) mine.set(k, c); } if (marks.length + mine.size > most) break; marks.push(...mine.values()); }
+    for (const e of want) { const mine = new Map(); for (const c of e.sides) { const t = c - c % 3, i = this.index[c], j = this.index[t + (c + 1) % 3], k = Math.min(i, j) * KEY + Math.max(i, j); if (!mine.has(k)) mine.set(k, c); } if (marks.length + mine.size > most) { this.full = true; break; } marks.push(...mine.values()); }
     if (!marks.length) return 0;
     marks.sort((x, y) => x - y); const { index, from } = cut(this.index, this.n, marks);
     this.index = index; this.pos = lengthen(this.pos, 3, from); this.nor = lengthen(this.nor, 3, from); this.rounds.push(marks); this.from.push(from); this.was = this.n; this.n += marks.length; this.added += marks.length; this.weld(this.was); return marks.length;
@@ -295,10 +301,10 @@ export function pack(out) {
   for (const [key, v] of Object.entries(out.versions)) { if (!nth.has(v)) { nth.set(v, shapes.length); shapes.push(v); } versions[key] = nth.get(v); }
   const by = new Map(); out.parts.forEach((p, i) => { const k = shapes.map((s, n) => (s.parts.includes(i) ? n : '')).filter((x) => x !== '').join(); if (!by.has(k)) by.set(k, []); by.get(k).push(p); });
   const files = [...by].map(([k, parts]) => ({ of: k.split(',').map(Number), bytes: write(parts) }));
-  return { versions, shapes: shapes.map((s) => s.shapes), files, parts: out.parts.length };
+  return { format: FORMAT, versions, shapes: shapes.length, moving: out.moving, files, parts: out.parts.length };
 }
 const text = (b) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
 export async function bakeAndPack(id, how) {
   const out = await bake(id, how), p = pack(out);
-  return { ...p, files: p.files.map((f) => ({ of: f.of, bytes: text(f.bytes) })), notes: out.notes, times: out.times, corners: out.corners, triangles: out.triangles, added: out.added, stats: stats() };
+  return { ...p, files: p.files.map((f) => ({ of: f.of, bytes: text(f.bytes) })), notes: out.full ? [...out.notes, `parts not cut as finely as they asked: ${[...out.full].join(', ')}`] : out.notes, times: out.times, corners: out.corners, triangles: out.triangles, added: out.added, stats: stats() };
 }
