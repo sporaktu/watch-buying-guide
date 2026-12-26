@@ -5,6 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { coronet } from '../datejust/coronet.js';
 import bezel from './bezel.js';
+import { keepLight } from './finish.js';
 
 /** The part file for one size of the Land-Dweller (size.js). */
 export default (size) => {
@@ -13,17 +14,23 @@ export default (size) => {
   // glassR on both sizes, read through the camera; [R] S: it leans outward by about half its height.
   const FOOT = [LIP[0] - 0.02, LIP[1] + 0.08], HEAD = [R + 0.09, SHOULDER];
   const GROUND = 0x77787a;                                // [E] by eye: F shows it from 80 of 255 at 4 o'clock to 150 at 12
+  const WITHIN = 0xc4c5c7;                                // [R] F: through the glass the same edge is a pale gray band, 200 to 215 of 255
+  // What the two faces of the edge send back in the display case, whose own room is dark all round them (keepLight): the ground one is paler toward 12.
+  const GROUND_ROOM = 'float room( vec3 d ) { return mix( 1.5, 4.2, smoothstep( - 0.4, 0.8, d.y ) ); }', WITHIN_ROOM = 'float room( vec3 d ) { return 3.0; }';
+  const tinted = (from, hex, room) => { const m = from.clone(); m.color.set(hex); m.roughness = 0.62; m.envMap = room; return m; };
   const MARK = { h: 0.75, y: 1.35, z: 0.3, seen: 0.1 };   // [E] the etched coronet: tiny, below 6 in the glass, there only for a reader who looks for it
 
   const rim = (n) => Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI / 2 * i / n; return [D.glassFlatR + (R - D.glassFlatR) * Math.cos(t), SHOULDER + (D.glassTop - SHOULDER) * Math.sin(t)]; });
 
-  async function buildCrystal({ M, report }) {
+  async function buildCrystal({ M, F, report }) {
     const group = new THREE.Group(); group.name = 'crystal';
     let triangles = 0;
     const add = (geo, material, name, order = 0) => { const m = new THREE.Mesh(geo, material); m.name = name; m.renderOrder = order; group.add(m); triangles += (geo.index ? geo.index.count : geo.attributes.position.count) / 3; return m; };
     // Closed all round, for it is seen through the glass from inside too: the band outside, the turn at its head, its inner face, and a floor over the rehaut's edge.
-    const ground = M.gasket.clone(); ground.color.set(GROUND); ground.roughness = 0.62;
-    const ring = add(lathe([[[FOOT[0], LIP[1] - 0.24], FOOT], [FOOT, HEAD], [HEAD, [R - 0.01, SHOULDER + 0.01]], [[R - 0.01, SHOULDER + 0.01], [R - 0.01, LIP[1] - 0.24]], [[R - 0.01, LIP[1] - 0.24], [FOOT[0], LIP[1] - 0.24]]], { segs: 240 }), ground, 'gasket, ground edge of the crystal');
+    const ground = keepLight(tinted(M.gasket, GROUND, F.satin.envMap), GROUND_ROOM, 'land-dweller ground edge'), within = keepLight(tinted(M.gasket, WITHIN, F.satin.envMap), WITHIN_ROOM, 'land-dweller edge within');
+    const inside = [R - 0.01, SHOULDER + 0.01], floor = [R - 0.01, LIP[1] - 0.24];
+    const ring = add(lathe([[[FOOT[0], LIP[1] - 0.24], FOOT], [FOOT, HEAD], [HEAD, inside]], { segs: 240 }), ground, 'gasket, the crystal\'s ground edge');
+    add(lathe([[inside, floor], [floor, [FOOT[0], floor[1]]]], { segs: 240 }), within, 'gasket, the edge from within');
     ring.receiveShadow = true;
     const face = M.crystal.clone(), edge = M.crystal.clone(), inner = M.crystalInner.clone();
     face.specularIntensity = 0.03; inner.specularIntensity = 0.006; edge.specularIntensity = 0.6;     // the rounded rim catches a lamp, the flat face hardly
