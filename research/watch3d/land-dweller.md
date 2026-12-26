@@ -66,7 +66,9 @@ F and S were read through their solved cameras. The side view adds up to 10.04 m
 | Width where the band leaves the case | 25.8 | 23.4 |
 | Width round the clasp | 17.6 | 16.2 |
 | Rotor's outer radius | 15.3 | 13.75 |
-| Teeth of the ring round the glass, counted | 152 | not counted |
+| Teeth of the ring round the glass, counted | 144 | 141, give or take 3 |
+| Thickness of the outer links | 3.1 | 2.8 |
+| Teeth of the crown, counted | 22 | not counted |
 
 - The press gives 46.5 and 43.5 mm from end to end. The 36 agrees with the picture; the 40's picture reads 47.9 and the model follows it.
 - The two sizes hold the same movement. Only the rotor differs.
@@ -77,9 +79,10 @@ F and S were read through their solved cameras. The side view adds up to 10.04 m
 - Dial: ROLEX / OYSTER PERPETUAL / LAND-DWELLER; SUPERLATIVE CHRONOMETER / OFFICIALLY CERTIFIED; SWISS (coronet) MADE.
 - Case back: no words round the glass, only the toothed ring. What reads there is on the movement: PERPETUAL (coronet) CHRONOMETER on the rotor; ROLEX GENEVA SWISS, a framed 7135, THIRTY-NINE and 39 JEWELS on the bridge;
   SUPERLATIVE and ADJUSTED on the rim; SYLOXI on the hairspring.
-- Crown: the coronet over one bar in steel and over dots in Everose.
+- Crown: the coronet over one bar in steel, two dots in Everose, one dot in platinum.
+- Inside the rim of the dial no engraving shows on any of Rolex's pictures of this watch. The dots there are the minute marks, mirrored.
 
 ## Not found
 
-- Any picture of the clasp's inside square on, or of the engraving round the inside of the case from close by.
-- Used and gray-market prices from a page that could be read.
+- Any picture of the clasp's inside square on, close enough to read an engraving, or of the inside of the case's rim from close by.
+- Used and gray-market prices, except one dealer's: SwissWatchExpo asks $26,215 for an unworn 127334.
