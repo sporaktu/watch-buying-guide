@@ -14,7 +14,7 @@ export function cut(index, corners, marks) {
     from[2 * i] = lo; from[2 * i + 1] = hi; touched[lo] = touched[hi] = 1; made.set(lo * KEY + hi, corners + i);
   }
   const at = (a, b) => { if (!touched[a] || !touched[b]) return -1; const n = made.get(a < b ? a * KEY + b : b * KEY + a); return n === undefined ? -1 : n; };
-  const more = [], out = index.slice();
+  const more = [], out = Uint32Array.from(index);      // a new corner may be past what a list of 16 bits can name
   for (let t = 0; t < index.length; t += 3) {
     let a = index[t], b = index[t + 1], c = index[t + 2];
     if (touched[a] + touched[b] + touched[c] < 2) continue;
