@@ -5,7 +5,7 @@ folder holds what is the 36's own: its measurements (`dims.js`) and its versions
 
 ## What is this size's own
 
-- It is as thick as the 40 (9.7 mm) and holds the same movement, under a shorter rotor (13.75 mm from the middle, not 15.3).
+- It is as thick as the 40 (9.7 mm) and holds the same movement with the same rotor. The glass over it is 0.35 mm smaller all round.
 - 56 flutes, not 60, at angles of their own, so it has its own tone tables.
 - 23 outer links like the 40, but shorter (6.25 mm from link to link) and flatter (2.8 mm thick, not 3.1), with its own drape and its own places for the clasp's parts.
 - The honeycomb is laid out anew: 115 cells, the print higher, the markers and the 6 and 9 with their own sizes.

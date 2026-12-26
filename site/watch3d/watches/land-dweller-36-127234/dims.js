@@ -3,7 +3,7 @@
 // Pictures, all Rolex's own: F the front (the same camera as the 40's, 45.81 px a mm), L the whole watch side-on with its bracelet closed
 // (the stone-set 127285TBR, whose case and band are these), U the Everose 36 from beneath.
 // The 36 is not a smaller 40: its thickness, its Cyclops and its movement are the 40's own, its links are 0.3 mm flatter, its bezel has 56 flutes, not
-// 60, its crown is smaller and its rotor shorter. Axes as in the 40's file.
+// 60, its crown is smaller. Axes as in the 40's file.
 import { sizeOf } from '../../families/land-dweller/size.js';
 
 const D = {
@@ -53,19 +53,20 @@ const D = {
   markerTop: 5.12,      // [E]
   hourZ: 5.36, minuteZ: 5.62, secondsZ: 5.88, capZ: 6.14,     // [E]
   // --- back (back.js) ---
-  backR: 17.2,          // [E] from U: the ring of teeth takes up more of this back than of the 40's
+  // U read again through a camera solved on the movement's own wheels (its scale good to 2 percent): rotor, toothed ring and glass are the 40's or nearly
+  backR: 17.62,         // [R] U
   backStepZ: -1.17,
-  backR1: 16.85,        // [E]
+  backR1: 17.2,         // [R] U
   backR1Z: -1.48,
-  backToothR1: 16.4,    // [R] U, against the case's length
-  backToothR0: 15.05,   // [R] U
+  backToothR1: 16.85,   // [R] U
+  backToothR0: 15.95,   // [R] U
   backToothZ: -2.09,
   backZ: -2.2,          // [R] L
-  backGlassR: 14.2,     // [R] U
+  backGlassR: 15.4,     // [R] U
   backGlassZ: -2.12,    // [E]
   backGlassIn: -1.35,   // [E]
-  // --- the movement (movement.js): the 40's own, calibre 7135, under a shorter rotor ---
-  moveR: 13.75,         // [R] U: the rotor's outer edge, from the wheels' size against it
+  // --- the movement (movement.js): the 40's own, calibre 7135 ---
+  moveR: 14.85,         // [R] U: the room for the rotor, which is the 40's own, 14.7
   moveZ0: -1.15,        // [E]
   moveZ1: 3.5,          // [E]
   // --- crown (crown.js) ---
@@ -97,7 +98,7 @@ export const size = sizeOf({
     'yzzzxxsssnn8882244mmmttvvxxxxxvvqqrrrnnqqssttsssqqlliii55xxzzzzz777cc999dddqqzzzzzzoooee777aaaaaabbbaaalllkkk222qqqxxyyywwwrrrnnneeeaa666222111y',
     'zzzwwuuull7773311bbbssvvxxxvvaaddhhjjjnnyyyyyyyzzzzzzzzzyyzzzwwuuukk44422tttzzzvvvuu222222222000000zzzzztttqqqtttwwwxxxuuukkk33388dddfffeeexxuuu',
   ] },
-  back: { GLASS_R: 14.9, BEVEL: 0.65 },       // [R] U
+  back: { BEVEL: 0.45 },       // [R] U
   // The clasp's places along the band, in half pitches from 12, read off the Everose 36 dead side-on; and the metals whose plain pin ends do not show.
   bracelet: { FLUSH: ['everose'] },
   clasp: { HINGE_AT: 17.0, RAIL_END: 26.1, TIP: 29.5, TONGUES: [[27.05, 29.58]] },

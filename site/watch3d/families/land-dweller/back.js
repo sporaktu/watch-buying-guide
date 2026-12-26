@@ -7,6 +7,7 @@
 // its widest, on the edge. One wall of each V takes the light and the other loses it.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, lathe, merge } from '../../kit/geo.js';
+import { keepLight } from './finish.js';
 
 /** The part file for one size of the Land-Dweller (size.js). */
 export default (size) => {
@@ -16,10 +17,11 @@ export default (size) => {
   const EDGE = [D.backToothR1, D.backToothZ];                              // the edge between cone and ring, where the teeth are widest
   // NOT IN DIMS: the outer point of a tooth space, near the top of the cone. [R] P and U: the points lie about 0.8 (40) and 1.1 (36) apart in height.
   const TIP = [D.backR1 - 0.06, D.backR1Z - 0.05];
-  // NOT IN DIMS: the glass's edge and how far in its bevel runs. The 36's is wider [R] U: a gray band from r 14.9 to 14.2.
+  // NOT IN DIMS: the glass's edge and how far in its bevel runs. The 36's is wider [R] U.
   const GLASS_R = size.own('back', 'GLASS_R', D.backGlassR), BEVEL = size.own('back', 'BEVEL', 0.3);
   const CLEAR_R = D.moveR + 0.12;                                          // the dark wall round the movement
   const LIP = 0.07;                                                        // the ring's rounded inner edge
+  const SEAT_ROOM = 'float room( vec3 d ) { return 1.6; }';
   const TUCK = 0.25;                                                       // the wall runs this far up inside the case
 
   const unit = (v) => { const l = Math.hypot(...v); return v.map((a) => a / l); }, mix = (a, b, t) => a + (b - a) * t;
@@ -88,9 +90,11 @@ export default (size) => {
     add(lathe([[...bend, [D.backR, TUCK]]], { segs: 288 }), F.satin, 'case back, shoulder');
     const lip = lathe([arc(INNER, ringZ(INNER) + LIP, LIP, 180, 270).concat([[INNER + 0.001, ringZ(INNER)]]), [[GLASS_R + 0.02, D.backGlassIn + 0.05], [GLASS_R + 0.02, ringZ(INNER) + LIP]]], { segs: 288 });
     add(merge([toothedRing(), gray(lip)]), F.polishAO, 'case back, teeth and ring');
-    // Behind the glass: a dark seat under its edge, a dark wall up round the movement, and a floor that shuts what is left between movement and wall.
+    // Behind the glass: a gray seat under its edge [R] P, a dark wall up round the movement, and a floor that shuts what is left between movement and wall.
     const top = D.moveZ1 + 0.1, seat = D.backGlassIn + 0.02;
-    add(lathe([[[CLEAR_R, seat], [GLASS_R + 0.05, seat]], [[CLEAR_R, top], [CLEAR_R, seat]], [[D.moveR - 0.6, top], [CLEAR_R, top]]], { segs: 144 }), M.dark, 'case back, dark wall round the movement');
+    add(lathe([[[CLEAR_R, top], [CLEAR_R, seat]], [[D.moveR - 0.6, top], [CLEAR_R, top]]], { segs: 144 }), M.dark, 'case back, dark wall round the movement');
+    const seatMetal = M.gasket.clone(); seatMetal.color.set(0x8a888a); seatMetal.roughness = 0.6; seatMetal.envMap = F.satin.envMap; keepLight(seatMetal, SEAT_ROOM, 'land-dweller back seat');
+    add(lathe([[[CLEAR_R, seat], [CLEAR_R + 0.06, seat - 0.05], [GLASS_R + 0.05, seat]]], { segs: 192 }), seatMetal, 'case back, gasket under the glass');
     // The glass: two shells that only add light, wound to face out and in, and its bevel, which is the part of it one sees.
     const face = M.crystal.clone(), inner = M.crystalInner.clone(), rim = M.crystal.clone(); face.specularIntensity = 0.03; inner.specularIntensity = 0.006; rim.specularIntensity = 0.7;
     const flatR = GLASS_R - BEVEL, drop = Math.min(0.22, BEVEL * 0.5), z = D.backGlassZ;
@@ -102,7 +106,7 @@ export default (size) => {
     const { min, max } = new THREE.Box3().setFromObject(group);
     if (Math.abs(min.z - D.backZ) > 0.06 || Math.abs(max.x - D.backR) > 0.01) (report.warnings ||= []).push('back: it is not the size of dims.js');
     report.back = { deepest: +min.z.toFixed(3), across: +(2 * max.x).toFixed(3), teeth: TEETH, toothDepth: +DEEP.toFixed(3), triangles };
-    return { group };
+    return { group, dispose() { for (const m of [seatMetal, face, inner, rim]) m.dispose(); } };
   }
 
   return { buildBack };

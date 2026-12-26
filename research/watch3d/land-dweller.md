@@ -65,13 +65,14 @@ F and S were read through their solved cameras. The side view adds up to 10.04 m
 | From link to link | 6.75 | 6.25 |
 | Width where the band leaves the case | 25.8 | 23.4 |
 | Width round the clasp | 17.6 | 16.2 |
-| Rotor's outer radius | 15.3 | 13.75 |
+| Rotor's outer radius | 14.7 | 14.6, give or take 0.3 |
 | Teeth of the ring round the glass, counted | 144 | 141, give or take 3 |
 | Thickness of the outer links | 3.1 | 2.8 |
 | Teeth of the crown, counted | 22 | not counted |
 
 - The press gives 46.5 and 43.5 mm from end to end. The 36 agrees with the picture; the 40's picture reads 47.9 and the model follows it.
-- The two sizes hold the same movement. Only the rotor differs.
+- The two sizes hold the same movement with the same rotor. A first reading gave the 36 a shorter one; a camera solved on the movement's own wheels corrected it.
+- The dealer's case back picture (C) is taken from 22 degrees off square, so lengths from 12 to 6 read short on it.
 - The 36's honeycomb is laid out on its own, with its text higher on the dial; it is not the 40's made smaller.
 
 ## Wording on the watch [R]

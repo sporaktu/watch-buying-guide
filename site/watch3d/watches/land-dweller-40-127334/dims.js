@@ -68,7 +68,7 @@ const D = {
   backGlassZ: -2.12,    // [E] its outer face
   backGlassIn: -1.35,   // [E] its inner face
   // --- the movement (movement.js) ---
-  moveR: 15.3,          // [R] the dealer's square-on picture: the rotor's outer edge. The rotor is wider here than on the 36; everything under it is one size
+  moveR: 15.3,          // [R] the room round the movement; the rotor itself is 14.7 (movement.js), as on the 36
   moveZ0: -1.15,        // [E] its lowest face, the rotor's
   moveZ1: 3.5,          // [E] and its top, under the dial
   // --- crown (crown.js), on the +X axis ---

@@ -10,6 +10,7 @@ import { bag } from '../santos/solid.js';
 import { coronetSolid } from '../datejust/coronet.js';
 import band from './band.js';
 import bracelet from './bracelet.js';
+import { twin } from './finish.js';
 
 export default (size) => {
   const { D } = size, B = size.part(band), L = size.part(bracelet), P = B.P, SKIN = L.inner.lo;
@@ -154,9 +155,13 @@ export default (size) => {
     TONGUES.forEach(([from], i) => bar((i ? TONGUES[i - 1][1] : RAIL.to) - 0.1, from + 0.1, 0.5, 1.45, 6.7));
     const edge = 7.3 * wide; pin(polish, H, HINGE.t, HINGE.pin, -edge - 0.1, edge + 0.1);
     const add = (name, b, material, colors = true) => { const o = new THREE.Mesh(b.geometry(colors), material || undefined); o.name = name; group.add(o); };
-    add('clasp edges', polish, F && F.polishAO); add('clasp coronet', raised, F && F.facet, false); add('clasp coronet plate', bags.rows, F && F.rowsAO); add('clasp cover', satin, F && F.satinAO);
+    // the plate behind the coronet takes little of the display case's lamps: with the rows' own share it burned out white and the coronet was lost on it
+    // and the coronet's balls, five small mirrors, showed nothing but specks of lamps
+    const calmer = (from, share, tone, rough) => { const m = twin(from); m.onBeforeRender = from.onBeforeRender; m.userData = { ...m.userData, sparkle: { ...m.userData.sparkle, strength: share } }; m.color.multiplyScalar(tone); if (rough) m.roughness = rough; return m; };
+    const plateMetal = F && calmer(F.rowsAO, 0.12, 0.85), crownMetal = F && calmer(F.polishAO, 0.3, 1, 0.14);          // copies of metals that are drawn: a copy's light in the case follows its original's
+    add('clasp edges', polish, F && F.polishAO); add('clasp coronet', raised, crownMetal); add('clasp coronet plate', bags.rows, plateMetal); add('clasp cover', satin, F && F.satinAO);
     add('clasp blades', bags.under, F && F.underAO); add('clasp depth', dark, M && M.dark, false);
-    return { group };
+    return { group, dispose() { plateMetal?.dispose(); crownMetal?.dispose(); } };
   }
   return { buildClasp };
 };
