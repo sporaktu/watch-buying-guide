@@ -2,11 +2,17 @@
    edge to edge, and under it the index, as in an atlas. It keeps the guide pages' paper and ink rather than the home page's dark
    room: this is a page to read, full of small names, and its marks are the blue dots the Brand map uses for the same brands. */
 html[data-page="hq"]{
-  --hq-sea:var(--ground);--hq-land:var(--paper);--hq-coast:#5d5d59;--hq-border:#a9a9a2;--hq-region:#cfcfc8;
+  /* The map, light: ink on paper, with the colors held back so that the pins are the loudest thing on it. */
+  --hq-land:#f7f7f2;--hq-sea:#d9dedd;--hq-deep:#66767a;--hq-ice:#fdfdfc;--hq-town:#efefe9;--hq-wood:#ebeee3;--hq-park:#e1e8d9;
+  --hq-building:#ebebe6;--hq-wall:#dcdcd5;--hq-minor:#e2e2db;--hq-major:#dadad2;--hq-motorway:#cdcdc4;--hq-rail:#d0d0ca;
+  --hq-region:#c9c9c1;--hq-border:#9d9d95;--hq-name:#55554f;--hq-quiet:#71716a;--hq-coast:#8b8b85;
   --hq-mark:var(--blue);--hq-num:#fff;--hq-lit:var(--red);--hq-litnum:#fff;--hq-ink:var(--ink);--hq-muted:var(--muted);
   --foot:calc(var(--dock) + env(safe-area-inset-bottom,0px));--in:clamp(16px,2vw,28px);
 }
-@media (prefers-color-scheme:dark){html[data-page="hq"]{--hq-land:#2a2a2b;--hq-coast:#85857f;--hq-border:#61615d;--hq-region:#444442;--hq-num:#141415;--hq-litnum:#141415}}
+@media (prefers-color-scheme:dark){html[data-page="hq"]{
+  --hq-land:#242425;--hq-sea:#151719;--hq-deep:#6d7a80;--hq-ice:#2c2d2f;--hq-town:#29292a;--hq-wood:#232724;--hq-park:#262d27;
+  --hq-building:#2d2d2e;--hq-wall:#363637;--hq-minor:#343435;--hq-major:#3d3d3e;--hq-motorway:#4b4b4b;--hq-rail:#3a3a3b;
+  --hq-region:#3f3f3e;--hq-border:#64645f;--hq-name:#a9a9a2;--hq-quiet:#8d8d87;--hq-coast:#6a6a65;--hq-num:#141415;--hq-litnum:#141415}}
 @media (min-width:1200px){html[data-page="hq"]{--foot:0px}}
 html[data-page="hq"] body{padding-bottom:0;overflow:hidden}
 html[data-page="hq"] .wrap{display:flex;flex-direction:column;max-width:none;height:100vh;height:100dvh;margin:0;padding:0 0 var(--foot)}
@@ -32,7 +38,9 @@ html[data-page="hq"] main{flex:1;min-height:0}
 .hq-map{position:relative;min-height:0;overflow:hidden;border-block:1px solid var(--ink);background:var(--hq-sea);-webkit-user-select:none;user-select:none}
 .hq-map:focus{outline:none}
 .hq-map:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
-.hq-map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.hq-ground,.hq-pins{position:absolute;inset:0;width:100%;height:100%}
+.hq-pins{touch-action:none;cursor:grab}
+.maplibregl-canvas-container,.maplibregl-canvas{position:absolute;top:0;left:0}   /* all the detailed map needs: its own controls aren't used */
 .hq-zoom{position:absolute;left:var(--in);bottom:16px;display:flex}   /* the emptiest corner of the world: the South Pacific */
 .hq-zoom button{min-width:44px;height:44px;margin-left:-1px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:500 15px/1 var(--font);cursor:pointer;touch-action:manipulation}
 .hq-zoom button:nth-child(-n+2){padding:0;font-size:24px;font-weight:400}
@@ -42,8 +50,9 @@ html[data-page="hq"] main{flex:1;min-height:0}
 .hq-credit{position:absolute;right:0;bottom:0;margin:0;padding:1px 8px 2px;background:color-mix(in srgb,var(--ground) 85%,transparent);color:var(--muted);font-size:12.5px;line-height:1.5}
 .hq-credit a{color:inherit;text-decoration:none}
 .hq-credit a:hover,.hq-credit a:focus-visible{text-decoration:underline}
-.hq-bar{position:absolute;right:8px;bottom:26px;margin:0;border:solid var(--ink);border-width:0 1px 1px;color:var(--ink);font-size:12.5px;line-height:1.5;text-align:center;pointer-events:none;box-sizing:border-box}
-.hq-fail{position:absolute;top:12px;left:var(--in);right:var(--in);color:var(--muted);font-size:15px}
+.hq-bar{position:absolute;right:8px;bottom:26px;margin:0;background:color-mix(in srgb,var(--ground) 85%,transparent);border:solid var(--ink);border-width:0 1px 1px;color:var(--ink);font-size:12.5px;line-height:1.5;text-align:center;pointer-events:none;box-sizing:border-box}
+.hq-fail{position:absolute;top:0;left:0;margin:0;padding:6px var(--in) 7px;max-width:100%;background:var(--paper);border:solid var(--ink);border-width:0 1px 1px 0;font-size:15px;line-height:1.35}
+.hq-fail[hidden]{display:none}
 .hq-tip{position:absolute;z-index:1;top:0;left:0;display:grid;gap:1px;max-width:270px;padding:7px 11px 8px;border:1px solid var(--ink);background:var(--paper);font-size:14px;line-height:1.35;pointer-events:none}
 .hq-tip b{font-size:15.5px;font-weight:500}
 .hq-tip span{color:var(--muted)}
@@ -101,7 +110,9 @@ html[data-page="hq"] main{flex:1;min-height:0}
   .hq-top p{grid-row:auto;margin:7px 0 11px;font-size:15.5px;text-wrap:pretty}
   .hq-found{max-height:calc(100dvh - 210px)}
   .hq-side{height:39vh;height:39dvh}
-  .hq-zoom{bottom:30px}   /* clear of the credit */
+  .hq-zoom{bottom:30px}   /* clear of the credit, which leaves out the one name its owner doesn't ask for, to stay on one line */
+  .hq-credit{font-size:clamp(11px,3.2vw,12.5px);white-space:nowrap}
+  .hq-credit .hq-thanks{display:none}
   .hq-lands{columns:2;column-gap:28px}
   .hq-town{grid-template-columns:minmax(0,1fr);padding:4px 0 6px}
   .hq-town ul{gap:0 20px}

@@ -1,74 +1,39 @@
-// The sums behind the Headquarters page (hq.js): the projection, the straightening of the map as it is zoomed, the map files,
-// and which pins share a mark. Nothing here touches the page, so tools/embeds.mjs draws the share picture with it and
-// tools/hq-check.mjs checks the pins against it.
+// The sums behind the Headquarters page (hq.js): the projection, the small outline of the world, and which pins share a mark.
+// Nothing here touches the page, so tools/embeds.mjs draws the share picture with it and tools/hq-check.mjs checks the pins
+// against it.
 //
-// The world is drawn in the Equal Earth projection (Šavrič, Patterson and Jenny, 2018): countries keep their true relative
-// sizes, and it looks like a wall map. Its price is that places far from the middle lean over, Japan most of all. So as the
-// reader zooms in, the picture is straightened: one matrix undoes the lean and the squash at the middle of the window. The
-// outlines and the pins go through the same matrix, so a pin is always where its place is on the drawn map.
+// Everything is in the projection web maps use (Web Mercator), so a pin stands on the same spot whether the detailed map
+// (hq-map.js) is under it or the outline. A place is [x, y] in units of the Earth's radius, y down; a scale is how many pixels
+// one unit is.
 
-const A1 = 1.340264, A2 = -.081106, A3 = .000893, A4 = .003796, M3 = Math.sqrt(3) / 2, RAD = Math.PI / 180;
-export const MIDDLE = 11;      // the longitude down the middle: the cut at the far side then passes between Russia and Alaska
-const slope = t => { const q = t * t, s = q * q * q; return A1 + 3 * A2 * q + s * (7 * A3 + 9 * A4 * q); };
-const upTo = t => { const q = t * t, s = q * q * q; return t * (A1 + A2 * q + s * (A3 + A4 * q)); };
-const across = f => { const t = Math.asin(M3 * Math.sin(f)); return Math.cos(t) / (M3 * slope(t)); };   // x for each radian east
+const RAD = Math.PI / 180;
+export const MIDDLE = 11;      // the longitude the outline is drawn round: its cut then passes between Russia and Alaska
 
-/** A place on the flat map, in units of the Earth's radius, y down. */
-export function flat(lon, lat){
-  const f = lat * RAD, t = Math.asin(M3 * Math.sin(f));
-  return [(lon - MIDDLE) * RAD * Math.cos(t) / (M3 * slope(t)), -upTo(t)];
-}
-/** The place at a point of the flat map: [longitude from the middle, latitude], in radians, never off the Earth. */
-function unflat(x, y){
-  let t = Math.max(-1, Math.min(1, -y / A1));
-  for (let i = 0; i < 6; i++) t -= (upTo(t) + y) / slope(t);
-  t = Math.max(-1.04, Math.min(1.04, t));
-  const f = Math.asin(Math.max(-1, Math.min(1, Math.sin(t) / M3))), l = x * M3 * slope(t) / Math.cos(t);
-  return [Math.max(-Math.PI, Math.min(Math.PI, l)), Math.max(-1.45, Math.min(1.45, f))];
-}
-// The edges of the drawn world, with a little room: Antarctica is left out.
-const TOP = flat(MIDDLE, 84)[1], FOOT = flat(MIDDLE, -57)[1], SIDE = flat(MIDDLE + 180, 0)[0];
-export const WORLD = {x0: -SIDE, x1: SIDE, y0: TOP, y1: FOOT};
+/** A place on the flat map. */
+export const flat = (lon, lat) => [lon * RAD, -Math.asinh(Math.tan(lat * RAD))];
+/** The place at a point of the flat map: [longitude, latitude]. */
+export const unflat = (x, y) => [x / RAD, Math.atan(Math.sinh(-y)) / RAD];
+/** One turn round the Earth: the map repeats after it. */
+export const TURN = 2 * Math.PI;
+// As far as the map goes: from the edge of the tiles in the north to the Antarctic coast, and past 180 degrees to Alaska in the
+// east. No office is between 180 and 129 degrees west, so none is ever in sight twice.
+export const WORLD = {x0: -Math.PI, x1: 231 * RAD, y0: flat(0, 85)[1], y1: flat(0, -68)[1]};
 
-// What undoes the projection's lean and squash at a point: [a, b, d] for x' = a x + b y, y' = d y. It keeps areas.
-function upright(x, y){
-  const [l, f] = unflat(x, y), h = 1e-4, c = Math.cos(f), k = across(f), lean = (across(f + h) - across(f - h)) / (2 * h) * l;
-  const rise = (upTo(Math.asin(M3 * Math.sin(f + h))) - upTo(Math.asin(M3 * Math.sin(f - h)))) / (2 * h);
-  return [c / k, lean * c / (k * rise), 1 / rise];
-}
-// How far it is straightened at a scale (pixels for each Earth radius): not at all for the world, wholly for a country.
-const LOW = Math.log(500), HIGH = Math.log(1700);
-const amount = s => { const t = Math.max(0, Math.min(1, (Math.log(s) - LOW) / (HIGH - LOW))); return t * t * (3 - 2 * t); };
-const blend = (u, s) => { const t = amount(s); return [s * (1 + t * (u[0] - 1)), s * t * u[1], s * (1 + t * (u[2] - 1))]; };
-/** The matrix the map is drawn with when (x, y) is in the middle of the window at scale s. */
-export const matrix = (x, y, s) => blend(upright(x, y), s);
-/** The scale at which one pixel is this many metres. */
-export const scaleOf = metres => 6371000 / metres;
-/** As close as the map goes: 1.2 m a pixel. The two nearest offices that are not at one address, 19 m apart, stand clear there. */
-export const NEAREST = scaleOf(1.2);
+// Web maps count in zooms: at zoom 0 the world is 512 pixels wide, and each zoom doubles it.
+export const scaleAt = zoom => 512 / TURN * 2 ** zoom;
+export const zoomAt = scale => Math.log2(scale * TURN / 512);
+/** How many metres a pixel is at a scale, at a height y of the flat map: the projection stretches the north and the south. */
+export const metres = (scale, y) => 6371000 / (scale * Math.cosh(y));
+/** As close as the map goes: house numbers would be readable. Offices 20 m apart stand clear from two zooms further out. */
+export const NEAREST = scaleAt(18);
 
-/** Where the middle of the window must be for the point p to be drawn dx, dy pixels from it. from: a guess to start at. */
-export function hold(p, dx, dy, s, from){
-  let c = from;
-  for (let i = 0; i < 5; i++) { const [a, b, d] = matrix(c[0], c[1], s), y = dy / d; c = [p[0] - (dx - b * y) / a, p[1] - y]; }
-  return c;
-}
 /** The middle and scale that show all the points in a window of w by h pixels, no closer than most. */
 export function frame(points, w, h, least, most){
-  const mid = v => (Math.min(...v) + Math.max(...v)) / 2;
-  let c = [mid(points.map(p => p[0])), mid(points.map(p => p[1]))], s = most;
-  for (let i = 0; i < 40; i++) {
-    const [a, b, d] = matrix(c[0], c[1], s), X = points.map(p => a * (p[0] - c[0]) + b * (p[1] - c[1])), Y = points.map(p => d * (p[1] - c[1]));
-    const y = mid(Y) / d; c = [c[0] + (mid(X) - b * y) / a, c[1] + y];
-    const over = Math.max((Math.max(...X) - Math.min(...X)) / w, (Math.max(...Y) - Math.min(...Y)) / h);
-    if (over <= 1 && i > 1) break;
-    if (over > 1) s /= Math.min(over, 1.5);
-    if (s <= least) { s = least; break; }
-  }
-  return {x: c[0], y: c[1], s};
+  const X = points.map(p => p[0]), Y = points.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+  return {x: (x0 + x1) / 2, y: (y0 + y1) / 2, s: Math.max(least, Math.min(most, w / (x1 - x0 || 1e-12), h / (y1 - y0 || 1e-12)))};
 }
 
-// ---------- The map files (site/world/, made by tools/world-map.mjs) ----------
+// ---------- The outline of the world (site/world/world.json, made by tools/world-map.mjs) ----------
 /** An arc's points on the flat map, as [x, y, x, y ...]. */
 function unpack(text, step){
   const out = []; let i = 0, x = 0, y = 0;
@@ -78,7 +43,7 @@ function unpack(text, step){
 }
 const box = lists => { const b = [1e9, 1e9, -1e9, -1e9]; for (const l of lists) for (let i = 0; i < l.length; i += 2) { b[0] = Math.min(b[0], l[i]); b[1] = Math.min(b[1], l[i + 1]); b[2] = Math.max(b[2], l[i]); b[3] = Math.max(b[3], l[i + 1]); } return b; };
 const boxed = rings => ({rings, box: box(rings)});
-/** A map file ready to draw: rings and lines as lists of points, each country with the box it fills. */
+/** The outline ready to draw: rings and lines as lists of points, each country with the box it fills. */
 export function readMap(file){
   const arcs = file.arcs.map(a => unpack(a, file.step));
   const ring = ids => {
@@ -94,28 +59,6 @@ export function readMap(file){
     lakes: file.lakes.map(l => boxed([ring(l)])),
     coast: file.coast.map(i => boxed([arcs[i]])), border: file.border.map(i => boxed([arcs[i]])), inner: file.inner.map(i => boxed([arcs[i]])),
   };
-}
-
-/** The lines and names of states, cantons, provinces and the like, by country. across: how wide a usual one is, in flat units. */
-export function readRegions(file){
-  const arcs = file.arcs.map(a => unpack(a, file.step));
-  return file.of.map(c => ({across: c.w * RAD, lines: c.l.map(i => boxed([arcs[i]])), names: c.r.map(([name, lon, lat, w]) => { const [x, y] = flat(lon, lat); return {name: name.toUpperCase().split('').join('\u200a'), x, y, across: w * RAD}; })}));
-}
-/** Well-known cities, the most important first. from: the scale each is named at. The file counts in web map zooms. */
-export const readCities = file => file.cities.map(([name, lon, lat, zoom]) => { const [x, y] = flat(lon, lat); return {name, x, y, from: 256 / (2 * Math.PI) * 2 ** zoom}; });
-/** The street-scale cells around the offices, from OpenStreetMap: a cell without a shore is all land. Each is worked out when first drawn. */
-export function readStreets(file){
-  const {size, step} = file;
-  const read = ([i, j], texts) => (texts || []).map(text => {
-    const out = []; let k = 0, x = 0, y = 0;
-    const next = () => { let v = 0, by = 0, c; do { c = text.charCodeAt(k++) - 63; v |= (c & 31) << by; by += 5; } while (c >= 32); return v & 1 ? ~(v >> 1) : v >> 1; };
-    while (k < text.length) { x += next(); y += next(); out.push(...flat(i * size + x * step, j * size + y * step)); }
-    return out;
-  });
-  return file.cells.map(c => {
-    const [i, j] = c.at, w = i * size, s = j * size, edge = [...flat(w, s), ...flat(w + size, s), ...flat(w + size, s + size), ...flat(w, s + size)]; let held;
-    return {box: box([edge]), edge, get parts(){ return held || (held = Object.fromEntries(['sea', 'water', 'shore', 'border', 'region'].map(n => [n, read(c.at, c[n])]))); }};
-  });
 }
 
 // ---------- The pins ----------
@@ -143,12 +86,12 @@ export const radius = n => n < 2 ? 5.5 : Math.min(16.5, 8.6 + .5 * Math.sqrt(n))
 export function clusterer(pins){
   const spots = new Map();
   for (const p of pins) { const k = p.lat + ',' + p.lon, o = spots.get(k); if (o) o.push(p); else spots.set(k, [p]); }
-  const start = [...spots.values()].map(list => ({x: list[0].x, y: list[0].y, u: upright(list[0].x, list[0].y), list}));
+  const start = [...spots.values()].map(list => ({x: list[0].x, y: list[0].y, list}));
   const held = new Map(), STEP = 5, GAP = 2, lands = new Map(); for (const p of pins) lands.set(p.country, (lands.get(p.country) || 0) + 1);
   const at = n => {
     if (held.has(n)) return held.get(n);
     const s = 2 ** (n / STEP);
-    let marks = start.map(o => ({x: o.x, y: o.y, m: blend(o.u, s), list: o.list, spots: [o], r: radius(o.list.length)}));
+    let marks = start.map(o => ({x: o.x, y: o.y, list: o.list, spots: [o], r: radius(o.list.length)}));
     for (let again = true; again;) {
       again = false;
       marks.sort((a, b) => b.list.length - a.list.length || (a.list[0].name < b.list[0].name ? -1 : 1));
@@ -156,9 +99,9 @@ export function clusterer(pins){
         const a = marks[i]; if (!a.list.length) continue;
         for (let j = i + 1; j < marks.length; j++) {
           const b = marks[j]; if (!b.list.length) continue;
-          const y = b.y - a.y, dy = a.m[2] * y, far = a.r + b.r + GAP;
+          const dy = (b.y - a.y) * s, far = a.r + b.r + GAP;
           if (dy > far || dy < -far) continue;
-          const dx = a.m[0] * (b.x - a.x) + a.m[1] * y;
+          const dx = (b.x - a.x) * s;
           if (dx * dx + dy * dy >= far * far) continue;
           a.list = a.list.concat(b.list); a.spots = a.spots.concat(b.spots); a.r = radius(a.list.length); b.list = []; again = true;
         }
@@ -185,7 +128,7 @@ export function clusterer(pins){
   marksAt.whole = list => { const d = deepest(list[0]); return list.every(p => deepest(p) === d); };
   /** The least scale at which these brands are split as far as they can be. */
   marksAt.split = list => {
-    const parts = new Set(list.map(deepest)), last = step(NEAREST), least = step(200); let n = last;
+    const parts = new Set(list.map(deepest)), last = step(NEAREST), least = step(40); let n = last;
     const apart = n => at(n).filter(m => m.list.some(p => parts.has(deepest(p)) && list.includes(p))).length >= parts.size;
     while (n > least && apart(n - 1)) n--;
     return n === last ? NEAREST : 2 ** (n / STEP);

@@ -56,7 +56,7 @@ function shellFiles(PAGES, MOVED, bad) {
   const pages = PAGES.map((p) => p.path + 'index.html');
   const files = [
     ...pages, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css',
-    'world/world.json', 'world/cities.json',   // the Headquarters page's coarse outlines and largest cities; the rest of site/world/ is kept once used
+    'world/world.json',   // the Headquarters page's outline of the world; its map library (site/maplibre/) is large and is kept once used
     'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
     ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
     ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),
@@ -456,6 +456,12 @@ export async function build({ check = false } = {}) {
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(PAGES, MOVED, bad);
+
+  // The one other site a page may ask: the Headquarters page's tile server. Its address and the policies that allow it go together.
+  const tiles = new URL((await import('../site/js/map-source.js')).TILES, 'https://self.invalid/').origin, may = tiles === 'https://self.invalid' ? "connect-src 'self';" : `connect-src 'self' ${tiles};`;
+  const rules = readFileSync(path.join(repo, 'cloudflare', '_headers'), 'utf8').split(/\n(?=\/)/);
+  if (!readFileSync(path.join(repo, 'site', 'headquarters', 'index.html'), 'utf8').includes(may)) bad(`site/headquarters/index.html: the policy should have "${may}", for TILES in site/js/map-source.js`);
+  for (const at of ['/headquarters/*', '/maplibre/*']) if (!rules.some((r) => r.startsWith(at + '\n') && r.includes('! Content-Security-Policy') && r.includes(may))) bad(`cloudflare/_headers: ${at} should have "${may}", for TILES in site/js/map-source.js`);
 
   if (problems.length) {
     for (const p of problems) console.error(p);

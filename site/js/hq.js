@@ -1,9 +1,10 @@
 // The Headquarters page: a world map with a pin on every brand's head office, a list of the same brands by country, and a
 // search for a brand or a town. The list and the search hold everything the map does, for a keyboard and a screen reader.
 //
-// The map is drawn on a canvas from outlines that come with the site (site/world/): nothing is asked of any map service. The
-// coarse outlines and the largest cities come with the page; the fine outlines, the regions and more cities the first time the
-// reader zooms in; the shores and borders at street scale when someone goes that near. The sums are in hq-geo.js.
+// The map is two layers. Underneath is the detailed map (hq-map.js): streets, buildings, water and names, fetched once the pins
+// are up. On top is a canvas with the pins, their names and the lines of an opened dot. Until the detailed map has come, and when
+// it can't be had, the canvas also draws a small outline of the world that comes with the site (site/world/), in the same place
+// and at the same scale, so every pin is on the page either way. The sums are in hq-geo.js.
 //
 // A dot for several brands opens when it is pressed: the map goes to where they stand apart, or, when they share one address,
 // they fan out round it. Pressed again it closes, as it does with Escape, a press on the empty map or the list's own cross.
@@ -13,10 +14,14 @@ import { $, still, brandSlug, quietFocus, SITE_BASE } from './util.js';
 import { pathOf } from './pages.js';
 import { setAddress } from './sections.js';
 import { data } from './data.js';
-import { WORLD, NEAREST, radius, matrix, hold, frame, readMap, readRegions, readCities, readStreets, pinsOf, clusterer, fan } from './hq-geo.js';
+import { WORLD, TURN, NEAREST, scaleAt, metres, unflat, radius, frame, readMap, pinsOf, clusterer, fan } from './hq-geo.js';
 
-// In pixels for each Earth radius: fine outlines from here; a town; one brand's own pin; the street-scale shores (100 m a pixel).
-const FINE = 900, TOWN = 9000, OWN = 1300000, STREET = 64000;
+// How near the map goes for a town, for a country with one office, for an office whose street is known, and for one known by its town.
+const TOWN = scaleAt(11), LAND = scaleAt(8), STREET = scaleAt(15), PLACE = scaleAt(12.5);
+// On the detailed map the page names a dot by its town up to here (NAMED in hq-map.js); nearer, the map names the towns itself.
+const OWN = scaleAt(10);
+// The outline of the world is a few kilometres off: past this it would put towns in the sea, and there is only plain ground.
+const ROUGH = scaleAt(7.5);
 const NAMES = {USA: 'United States of America', UK: 'United Kingdom', 'Czech Republic': 'Czechia'};
 const plural = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -24,7 +29,7 @@ const button = (cls, text, act) => { const b = el('button', cls, text); b.type =
 const by = (list, key) => { const m = new Map(); for (const p of list) { const k = p[key], o = m.get(k); if (o) o.push(p); else m.set(k, [p]); } return [...m].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])); };
 
 export async function init(){
-  const stage = $('hqMap'), canvas = stage.querySelector('canvas'), panel = $('hqList'), live = $('hqLive'), card = $('hqCard'), tip = $('hqTip');
+  const stage = $('hqMap'), canvas = stage.querySelector('.hq-pins'), panel = $('hqList'), live = $('hqLive'), card = $('hqCard'), tip = $('hqTip');
   let pins;
   try { pins = pinsOf(await data('brands')); }
   catch (e) { panel.replaceChildren(el('p', 'hq-none', "The list didn't load. Check your connection and reload the page.")); throw e; }
@@ -58,7 +63,7 @@ export async function init(){
   function showCountry(name, focus){
     const c = countries.find(c => c[0] === name); if (!c) return;
     show({kind: 'country', key: name, title: name, pins: c[1]}, focus);
-    fit(c[1], 16000);
+    fit(c[1], LAND);
   }
   const townOf = ([place, of]) => ({kind: 'town', key: of[0].country, place, title: of[0].city, pins: of});
   function showTown(place, focus){
@@ -159,28 +164,27 @@ export async function init(){
 
   // ---------- The map: where it is ----------
   const ctx = canvas.getContext('2d');
-  let W = 0, H = 0, ratio = 1, view = {x: 0, y: 0, s: 200}, flight = 0, queued = 0, coarse = null, fine = null, regions = null, streets = null, cities = [], marks = [], ink = {}, near = null;
-  const least = () => Math.min(W / (WORLD.x1 - WORLD.x0), H / (WORLD.y1 - WORLD.y0));
-  // Never far past the edges of the world, and never closer or further than the map has something to show.
+  let W = 0, H = 0, ratio = 1, view = {x: 0, y: 0, s: 80}, flight = 0, queued = 0, coarse = null, marks = [], ink = {}, near = null, far = 1;
+  // Never far past the edges of the world, and never further out than shows every pin.
   function keep(v){
-    const s = Math.max(least(), Math.min(NEAREST, v.s)), hw = W / 2 / s, hh = H / 2 / s;
-    const side = (c, a, b, half) => Math.max(Math.min(a + half, b - half) - half * .24, Math.min(Math.max(a + half, b - half) + half * .24, c));
-    return {x: side(v.x, WORLD.x0, WORLD.x1, hw), y: side(v.y, WORLD.y0, WORLD.y1, hh), s};
+    const s = Math.max(far, Math.min(NEAREST, v.s)), hw = W / 2 / s, hh = H / 2 / s;
+    const side = (c, a, b, half, more) => Math.max(Math.min(a + half, b - half) - more, Math.min(Math.max(a + half, b - half) + more, c));
+    return {x: side(v.x, WORLD.x0, WORLD.x1, hw, 0), y: side(v.y, WORLD.y0, WORLD.y1, hh, hh * .24), s};
   }
-  function look(v){ view = keep(v); if (view.s > FINE * .6) getFine(); if (view.s > STREET * .5) getStreets(); redraw(); }
-  const spot = (p, m = matrix(view.x, view.y, view.s)) => { const y = p.y - view.y; return [W / 2 + m[0] * (p.x - view.x) + m[1] * y, H / 2 + m[2] * y]; };
-  const place = ([px, py]) => { const [a, b, d] = matrix(view.x, view.y, view.s), y = (py - H / 2) / d; return [view.x + (px - W / 2 - b * y) / a, view.y + y]; };
+  function look(v){ view = keep(v); redraw(); }
+  const spot = p => [W / 2 + (p.x - view.x) * view.s, H / 2 + (p.y - view.y) * view.s];
+  const place = ([px, py]) => [view.x + (px - W / 2) / view.s, view.y + (py - H / 2) / view.s];
   /** The view zoomed by a factor, with the place under p where it was; to: or moved there. */
-  function zoomed(by, p = [W / 2, H / 2], to = p){
-    const s = Math.max(least(), Math.min(NEAREST, view.s * by)), c = hold(place(p), to[0] - W / 2, to[1] - H / 2, s, [view.x, view.y]);
-    return {x: c[0], y: c[1], s};
+  function zoomed(by, p = [W / 2, H / 2], to = p, from = view){
+    const s = Math.max(far, Math.min(NEAREST, from.s * by)), x = from.x + (p[0] - W / 2) / from.s, y = from.y + (p[1] - H / 2) / from.s;
+    return {x: x - (to[0] - W / 2) / s, y: y - (to[1] - H / 2) / s, s};
   }
   const zoomAt = (by, p, to) => look(zoomed(by, p, to));
   let flying = false;
-  const halt = () => { cancelAnimationFrame(flight); if (flying) { flying = false; side = null; redraw(); } };
+  const halt = () => { cancelAnimationFrame(flight); goal = null; if (flying) { flying = false; side = null; redraw(); } };
   // A flight out, across and in again, as van Wijk and Nuij (2003) worked out looks smoothest.
   function fly(to){
-    cancelAnimationFrame(flight); flying = false; to = keep(to);
+    cancelAnimationFrame(flight); goal = null; flying = false; to = keep(to);
     if (still() || !W || document.hidden) return look(to);
     flying = true;
     const a = view, w0 = W / a.s, w1 = W / to.s, dx = to.x - a.x, dy = to.y - a.y, d = Math.hypot(dx, dy), R = 1.42;
@@ -198,15 +202,15 @@ export async function init(){
   }
   const edge = () => Math.min(64, W * .12, H * .18);
   // All of a list's pins in sight. On a narrow map they are kept off the buttons along its foot.
-  const around = (list, most) => {
-    const e = edge(), low = W < 700 ? Math.max(e, 90) : e, v = frame(list.map(p => [p.x, p.y]), W - 2 * e, H - e - low, least(), most);
-    return {...v, y: v.y + (low - e) / 2 / matrix(v.x, v.y, v.s)[2]};
+  const around = (list, most, e = edge()) => {
+    const low = W < 700 ? Math.max(e, 90) : e, v = frame(list.map(p => [p.x, p.y]), W - 2 * edge(), H - e - low, far, most);
+    return {...v, y: v.y + (low - e) / 2 / v.s};
   };
   /** Where a list's brands stand as far apart as they can. Brands that share one address stay under one dot: then as near as gives
    * their fan room, and never further out than now. */
   function apart(of){
     if (!marksAt.whole(of)) return around(of, Math.min(NEAREST, marksAt.split(of) * 1.25));
-    if (of.length === 1 || !ringFits(of.length)) return around(of, TOWN);
+    if (of.length === 1 || !ringFits(of.length)) return around(of, of[0].exact ? STREET : TOWN);
     const c = {x: of[0].x, y: of[0].y, s: Math.max(view.s, TOWN)};
     while (c.s < NEAREST && !roomy(marksAt(c.s).find(m => m.list.includes(of[0])), of.length, c, 200)) c.s = Math.min(NEAREST, c.s * 1.15);
     return c;
@@ -217,116 +221,69 @@ export async function init(){
   const ringFits = n => { const {r} = ring(n); return 2 * r + 24 <= H && 2 * r + 180 <= W; };
   function roomy(k, n, v, beside = 0){
     if (k.list.length > n || !ringFits(n)) return false;
-    const m = matrix(v.x, v.y, v.s), r = ring(n).r + 10;
-    return marksAt(v.s).every(o => { const x = m[0] * (o.x - k.x) + m[1] * (o.y - k.y), y = m[2] * (o.y - k.y); return o === k || Math.hypot(x, y) > r + o.r && (Math.abs(x) > r + beside || Math.abs(y) > r); });
+    const r = ring(n).r + 10;
+    return marksAt(v.s).every(o => { const x = (o.x - k.x) * v.s, y = (o.y - k.y) * v.s; return o === k || Math.hypot(x, y) > r + o.r && (Math.abs(x) > r + beside || Math.abs(y) > r); });
   }
   const fit = (list, most) => { if (W && list.length) fly(around(list, most)); };
-  const home = () => (pins.length ? around(pins, FINE) : {x: 0, y: 0, s: least()});
+  const home = () => (pins.length ? around(pins, scaleAt(4), Math.min(edge(), 30)) : {x: 0, y: 0, s: far});
   const whole = () => fly(home());
-  // A brand chosen from the list or the search: near enough for its pin to stand alone, or in a crowded street with a few others.
+  // A brand chosen from the list or the search: near enough to see its street, or its town when only that is known, and for its pin
+  // to stand alone. Brands at one address fan out there.
   function goTo(p, go = fly){
     if (!W) return;
-    let s = Math.max(2400, Math.min(view.s, OWN)); const mark = s => marksAt(s).find(m => m.list.includes(p));
-    while (s < OWN && !marksAt.whole(mark(s).list)) s *= 1.15;
+    let s = Math.max(p.exact ? STREET : PLACE, view.s); const mark = s => marksAt(s).find(m => m.list.includes(p));
+    while (s < NEAREST && !marksAt.whole(mark(s).list)) s = Math.min(NEAREST, s * 1.15);
     const n = mark(s).list.length, fans = marksAt.whole(mark(s).list) && n > 1 && ringFits(n);
     if (fans) s = Math.max(s, apart(mark(s).list).s);
     // On a wide map the card is likely over the pin: the pin sits a little under the middle, to give it room.
-    const c = hold([p.x, p.y], 0, small.matches ? 0 : fans ? Math.max(0, Math.min(H * .16, H / 2 - ring(n).r - 14)) : H * .16, s, [p.x, p.y]);
-    go({x: c[0], y: c[1], s});
+    go({x: p.x, y: p.y - (small.matches ? 0 : fans ? Math.max(0, Math.min(H * .16, H / 2 - ring(n).r - 14)) : H * .16) / s, s});
   }
 
   // ---------- The map: drawing ----------
-  const asked = {};      // the files of the map, each fetched once, when it is first needed; again if it failed, but not at every frame
-  const get = (file, use) => asked[file] || (asked[file] = fetch(`${SITE_BASE}world/${file}.json`).then(r => { if (!r.ok) throw new Error(`${file}.json: ${r.status}`); return r.json(); })
-    .then(f => { use(f); redraw(); }, e => { setTimeout(() => delete asked[file], 10000); console.warn(e); }));
-  const getFine = () => { get('near', f => { fine = readMap(f); }); get('regions', f => { regions = readRegions(f); }); get('places', f => { cities = [...cities, ...readCities(f)].sort((a, b) => a.from - b.from); }); };
-  const getStreets = () => get('openstreetmap', f => { streets = readStreets(f); });
+  // ground: what the pins stand on. 'outline' until the detailed map is there, 'map' with it, 'failed' when it can't be had.
+  let ground = 'outline', real = null, veil = 1, shownAt = null, unveiled = 0, tried = 0;
+  const TONES = ['land', 'sea', 'deep', 'ice', 'town', 'wood', 'park', 'building', 'wall', 'minor', 'major', 'motorway', 'rail', 'region', 'border', 'name', 'quiet'];
   function colours(){
     const css = getComputedStyle(stage), v = n => css.getPropertyValue('--hq-' + n).trim();
-    for (const n of ['sea', 'land', 'coast', 'border', 'region', 'mark', 'num', 'lit', 'litnum', 'ink', 'muted']) ink[n] = v(n);
+    for (const n of [...TONES, 'coast', 'mark', 'num', 'lit', 'litnum', 'ink', 'muted']) ink[n] = v(n);
     ink.font = css.fontFamily;
   }
+  const note = $('hqFail');
+  const notice = () => { note.hidden = ground !== 'failed' && ground !== 'slow'; note.textContent = note.hidden ? '' : ground === 'slow' ? 'The detailed map is slow to load. Every pin is here meanwhile.' : coarse ? "The detailed map didn't load, so this is a plain outline with every pin." : "The map didn't load, so the pins stand alone."; };
+  /** Fetches the detailed map and puts it under the pins. */
+  async function lay(){
+    if (real || !W) return;
+    tried = performance.now(); const box = $('hqGround');
+    const failed = () => { real = null; ground = 'failed'; veil = 1; notice(); redraw(); };
+    try {
+      const {mapUnder} = await import('./hq-map.js');
+      real = await mapUnder(box, view, ink, [...new Set(pins.map(p => p.city))], what => {
+        if (what === 'failed') return failed();
+        if (what === 'slow') { ground = 'slow'; return notice(); }
+        ground = 'map'; unveiled = performance.now(); kept = ''; notice(); redraw();
+      });
+      if (ground === 'failed') real = null; else { shownAt = null; real.size(); redraw(); }
+    } catch (e) { console.warn(e); failed(); }
+  }
+  // Tried again when the connection is back, and when the reader goes on using the map, but not more than twice a minute.
+  const again = wait => { if (ground === 'failed' && performance.now() - tried > wait) { ground = 'outline'; lay(); } };
+  addEventListener('online', () => again(1000));
   const cost = [];      // how long the last frames took to draw, for tools/hq-check.mjs
-  const redraw = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; const from = performance.now(); paint(); if (cost.push(performance.now() - from) > 240) cost.shift(); }); };
+  const redraw = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; const from = performance.now(); if (ground === 'failed') again(30000); paint(); if (cost.push(performance.now() - from) > 240) cost.shift(); }); };
 
   function paint(){
     if (!W) return;
-    const m = matrix(view.x, view.y, view.s), [a, b, d] = m, ox = W / 2 - a * view.x - b * view.y, oy = H / 2 - d * view.y;
-    // The part of the flat map in the window, for leaving out what is not.
-    const y0 = (-8 - oy) / d, y1 = (H + 8 - oy) / d, xs = [(-8 - ox - b * y0) / a, (-8 - ox - b * y1) / a, (W + 8 - ox - b * y0) / a, (W + 8 - ox - b * y1) / a], x0 = Math.min(...xs), x1 = Math.max(...xs);
-    const seen = o => o.box[0] < x1 && o.box[2] > x0 && o.box[1] < y1 && o.box[3] > y0, cut = view.s > 14000, E = 40;
-    // Close in, a line can run millions of pixels past the window, more than a canvas can place: there each is cut at the window's edge.
-    const trace = (l, close) => {
-      if (cut) return close ? patch(l) : cutLine(l);
-      let px = a * l[0] + b * l[1] + ox, py = d * l[1] + oy; ctx.moveTo(px, py);
-      for (let i = 2, n = l.length; i < n; i += 2) {
-        const y = d * l[i + 1] + oy, x = a * l[i] + b * l[i + 1] + ox;
-        if (i < n - 2 && Math.abs(x - px) + Math.abs(y - py) < .7) continue;    // closer than a pixel can show
-        ctx.lineTo(x, y); px = x; py = y;
-      }
-      if (close) ctx.closePath();
-    };
-    const cutLine = l => {
-      let px = a * l[0] + b * l[1] + ox, py = d * l[1] + oy, pen = false;
-      for (let i = 2, n = l.length; i < n; i += 2) {
-        const y = d * l[i + 1] + oy, x = a * l[i] + b * l[i + 1] + ox;
-        if (pen && i < n - 2 && Math.abs(x - px) + Math.abs(y - py) < .7) continue;
-        let t0 = 0, t1 = 1; const dx = x - px, dy = y - py;
-        for (const [p, q] of [[-dx, px + E], [dx, W + E - px], [-dy, py + E], [dy, H + E - py]]) { if (!p) { if (q < 0) t1 = -1; } else if (p < 0) t0 = Math.max(t0, q / p); else t1 = Math.min(t1, q / p); }
-        if (t0 <= t1) { if (!pen || t0 > 0) ctx.moveTo(px + t0 * dx, py + t0 * dy); ctx.lineTo(px + t1 * dx, py + t1 * dy); pen = t1 === 1; } else pen = false;
-        px = x; py = y;
-      }
-    };
-    const patch = l => {
-      let q = new Array(l.length); for (let i = 0; i < l.length; i += 2) { q[i] = a * l[i] + b * l[i + 1] + ox; q[i + 1] = d * l[i + 1] + oy; }
-      for (const [k, at, sign] of [[0, -E, 1], [0, W + E, -1], [1, -E, 1], [1, H + E, -1]]) {
-        const n = q.length, out = []; if (!n) return;
-        let ux = q[n - 2], uy = q[n - 1], u = sign * ((k ? uy : ux) - at);
-        for (let i = 0; i < n; i += 2) {
-          const x = q[i], y = q[i + 1], v = sign * ((k ? y : x) - at);
-          if (u < 0 !== v < 0) { const t = u / (u - v); out.push(ux + t * (x - ux), uy + t * (y - uy)); }
-          if (v >= 0) out.push(x, y);
-          ux = x; uy = y; u = v;
-        }
-        q = out;
-      }
-      if (q.length < 6) return;
-      ctx.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) ctx.lineTo(q[i], q[i + 1]); ctx.closePath();
-    };
-    const lines = (list, colour, width) => { ctx.beginPath(); for (const o of list) if (seen(o)) for (const r of o.rings) trace(r); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(); };
-
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.lineJoin = 'round';
-    ctx.fillStyle = ink.sea; ctx.fillRect(0, 0, W, H);
-    const map = view.s >= FINE && fine || coarse, cells = view.s >= STREET && streets ? streets.filter(seen) : [];
-    if (map) {
-      ctx.beginPath(); for (const c of map.land) if (seen(c)) for (const r of c.rings) trace(r, true);
-      ctx.fillStyle = ink.land; ctx.fill('evenodd');
-      // Around the offices the street-scale shores and borders take the place of these: their cells are cut out of the lines.
-      if (cells.length) { ctx.save(); ctx.beginPath(); ctx.rect(-E, -E, W + 2 * E, H + 2 * E); for (const c of cells) patch(c.edge); ctx.clip('evenodd'); }
-      // A country's regions come in, faint and then clear, once a usual one is wide enough to tell from the next.
-      if (regions && map === fine) for (const c of regions) { const t = (c.across * view.s - 15) / 12; if (t > 0) { ctx.globalAlpha = Math.min(1, t); lines(c.lines, ink.region, .8); } }
-      ctx.globalAlpha = 1;
-      lines(map.border, ink.border, view.s >= FINE ? 1.5 : .8);
-      ctx.beginPath(); for (const l of map.lakes) if (seen(l)) for (const r of l.rings) trace(r, true);
-      ctx.fillStyle = ink.sea; ctx.fill('evenodd'); ctx.strokeStyle = ink.coast; ctx.lineWidth = .7; ctx.stroke();
-      lines(map.coast, ink.coast, view.s >= FINE ? 1 : .7);
-      if (cells.length) {
-        ctx.restore();
-        const all = (name, close) => { ctx.beginPath(); for (const c of cells) for (const l of c.parts[name]) trace(l, close); };
-        ctx.beginPath(); for (const c of cells) patch(c.edge); ctx.fillStyle = ink.land; ctx.fill('evenodd');
-        ctx.fillStyle = ink.sea; all('sea', true); ctx.fill(); all('water', true); ctx.fill();
-        all('region'); ctx.strokeStyle = ink.region; ctx.lineWidth = .8; ctx.stroke();
-        all('border'); ctx.strokeStyle = ink.border; ctx.lineWidth = 1.5; ctx.stroke();
-        all('shore'); ctx.strokeStyle = ink.coast; ctx.lineWidth = 1; ctx.stroke();
-      }
-      if (shown.kind === 'country' && view.s < STREET) { const c = map.land.find(c => c.name === (NAMES[shown.key] || shown.key)); if (c) lines([c], ink.ink, 2); }
-    }
+    // The ground first, drawn at once: the pins must never be a frame ahead of the streets they stand in.
+    if (real && shownAt !== view) { real.show(view); shownAt = view; }
+    veil = ground === 'map' ? still() ? 0 : Math.max(0, 1 - (performance.now() - unveiled) / 260) : 1;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.lineJoin = 'round'; ctx.clearRect(0, 0, W, H);
+    if (veil) { ctx.globalAlpha = veil; outline(); ctx.globalAlpha = 1; if (veil < 1) redraw(); }
 
     // Each place under a mark that stands for several has a small dot of its own, so the map always shows where they all are.
     marks = marksAt(view.s);
-    const put = marks.map(k => { const [x, y] = spot(k, m); return {k, x, y, r: k.r}; }).filter(o => o.x > -30 && o.x < W + 30 && o.y > -30 && o.y < H + 30);
+    const put = marks.map(k => { const [x, y] = spot(k); return {k, x, y, r: k.r}; }).filter(o => o.x > -30 && o.x < W + 30 && o.y > -30 && o.y < H + 30);
     ctx.fillStyle = ink.mark; ctx.beginPath();
-    for (const k of marks) if (k.spots.length > 1) for (const o of k.spots) { const [x, y] = spot(o, m); if (x > -3 && x < W + 3 && y > -3 && y < H + 3) { ctx.moveTo(x + 1.9, y); ctx.arc(x, y, 1.9, 0, 7); } }
+    for (const k of marks) if (k.spots.length > 1) for (const o of k.spots) { const [x, y] = spot(o); if (x > -3 && x < W + 3 && y > -3 && y < H + 3) { ctx.moveTo(x + 1.9, y); ctx.arc(x, y, 1.9, 0, 7); } }
     ctx.fill();
 
     const one = dot() && oneTown(shown.pins), lit = k => (open ? k.list.includes(open) : dot() && (holds(k.list, shown.pins) || one && holds(shown.pins, k.list)));
@@ -343,7 +300,7 @@ export async function init(){
         ctx.moveTo(out.x, out.y); ctx.lineTo(x, y);
         put.push({k: {list: [p], towns: 1, land: p.country, label: p.name}, x, y, r: radius(1), lit: p === open, side});
       });
-      ctx.strokeStyle = ink.coast; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = ink.muted; ctx.lineWidth = 1; ctx.stroke();
       if (t < 1) { moving = true; redraw(); }
     }
     put.sort((p, q) => p.lit - q.lit || p.k.list.length - q.k.list.length);
@@ -359,22 +316,69 @@ export async function init(){
     // The card stays by its pin, on the side where it hides least; it keeps to that side while the map moves.
     let hidden = null;
     if (open && !small.matches) {
-      const o = put.find(o => o.lit && !o.hub) || put.find(o => o.lit), [x, y] = o ? [o.x, o.y] : spot(open, m), r = o ? o.r : 6, w = card.offsetWidth, h = card.offsetHeight;
-      const at = beside(x, y, r, w, h, put, o, () => texts(put, map, m));
+      const o = put.find(o => o.lit && !o.hub) || put.find(o => o.lit), [x, y] = o ? [o.x, o.y] : spot(open), r = o ? o.r : 6, w = card.offsetWidth, h = card.offsetHeight;
+      const at = beside(x, y, r, w, h, put, o, () => texts(put));
       card.style.transform = `translate(${Math.round(at[0])}px,${Math.round(at[1])}px)`;
       card.style.visibility = x < -20 || x > W + 20 || y < -20 || y > H + 20 ? 'hidden' : '';
       card.style.opacity = moving ? 0 : ''; if (moving) side = null;      // it settles once the map has
       hidden = moving ? null : [at[0] - 4, at[1] - 4, at[0] + w + 4, at[1] + h + 4];
     } else { card.style.transform = card.style.visibility = card.style.opacity = ''; }
-    for (const t of texts(put, map, m, hidden)) {
+    const said = texts(put, hidden);
+    for (const t of said) {
       ctx.font = t.font; ctx.textAlign = 'left';
-      if (t.ring) { ctx.beginPath(); ctx.arc(...t.ring, 2, 0, 7); ctx.fillStyle = ink.land; ctx.fill(); ctx.strokeStyle = ink.muted; ctx.lineWidth = 1; ctx.stroke(); }
       ctx.strokeStyle = ink.land; ctx.lineWidth = 3.5; ctx.strokeText(t.text, t.x, t.y); ctx.fillStyle = t.colour; ctx.fillText(t.text, t.x, t.y);
     }
-    scaleBar();
+    scaleBar(); keepOff(put, said);
   }
   const same = (o, p) => !!o && !!p && o.k.list[0] === p.k.list[0] && o.k.list.length === p.k.list.length;
   let drawn = [], fanned = null, side = null;
+
+  /** The small outline of the world: land, lakes, coasts and borders. */
+  function outline(){
+    ctx.fillStyle = coarse && view.s < ROUGH ? ink.sea : ink.land; ctx.fillRect(0, 0, W, H);
+    if (!coarse || view.s >= ROUGH) return;
+    const s = view.s, ox = W / 2 - s * view.x, oy = H / 2 - s * view.y, x0 = (-8 - ox) / s, x1 = (W + 8 - ox) / s, y0 = (-8 - oy) / s, y1 = (H + 8 - oy) / s;
+    const seen = o => o.box[0] < x1 && o.box[2] > x0 && o.box[1] < y1 && o.box[3] > y0;
+    const trace = (l, close) => {
+      let px = s * l[0] + ox, py = s * l[1] + oy; ctx.moveTo(px, py);
+      for (let i = 2, n = l.length; i < n; i += 2) {
+        const x = s * l[i] + ox, y = s * l[i + 1] + oy;
+        if (i < n - 2 && Math.abs(x - px) + Math.abs(y - py) < .7) continue;    // closer than a pixel can show
+        ctx.lineTo(x, y); px = x; py = y;
+      }
+      if (close) ctx.closePath();
+    };
+    const lines = (list, colour, width) => { ctx.beginPath(); for (const o of list) if (seen(o)) for (const r of o.rings) trace(r); ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(); };
+    ctx.beginPath(); for (const c of coarse.land) if (seen(c)) for (const r of c.rings) trace(r, true);
+    ctx.fillStyle = ink.land; ctx.fill('evenodd');
+    lines(coarse.border, ink.border, .9);
+    ctx.beginPath(); for (const l of coarse.lakes) if (seen(l)) for (const r of l.rings) trace(r, true);
+    ctx.fillStyle = ink.sea; ctx.fill('evenodd');
+    lines(coarse.coast, ink.coast, .7);
+    if (shown.kind === 'country' && ground !== 'map') { const c = coarse.land.find(c => c.name === (NAMES[shown.key] || shown.key)); if (c) lines([c], ink.ink, 1.6); }
+  }
+
+  // Tells the map under the pins what they cover, so that it writes its own names elsewhere. While the map moves this would change
+  // with every frame, and each change makes it place its names again: it is told a few times a second at most.
+  let kept = '', due = 0;
+  function keepOff(put, said){
+    if (ground !== 'map' || due) return;
+    due = setTimeout(() => {
+      due = 0; if (!real) return;
+      const list = [], box = (o, x, y, w, h) => { const at = o.side && hub || o, [lon, lat] = unflat(at.k.x, at.k.y); list.push([lon, lat, Math.round((x - at.x) / 2) * 2, Math.round((y - at.y) / 2) * 2, Math.round(w), Math.round(h)]); };
+      const put = drawn, hub = put.find(o => o.hub), named = new Set(spoken.map(t => t.own));
+      for (const o of put) {
+        // Beside a dot with its town's name the map must not write the name again: a little more room, until the streets show.
+        const more = named.has(o) && o.k.list.length > 1 && view.s < OWN ? 26 : 2;
+        box(o, o.x, o.y, 2 * (o.r + more), 2 * (o.r + more));
+      }
+      if (hub) { const {r} = ring(hub.k.list.length); box(hub, hub.x, hub.y, 2 * r, 2 * r); }      // no name between the lines of an opened dot
+      for (const t of spoken) if (t.own) box(t.own, (t.box[0] + t.box[2]) / 2, (t.box[1] + t.box[3]) / 2, t.box[2] - t.box[0] + 4, t.box[3] - t.box[1] + 2);
+      const now = list.join(';'); if (now !== kept) { kept = now; real.keepOff(list); }
+    }, 160);
+    spoken = said;
+  }
+  let spoken = [];
 
   /** Where the card goes, [left, top]: over, beside or under its pin, whichever covers the fewest marks and names, the nearest
    * counting most. Never over its own pin, and off the zoom buttons where it can be. side: the place it has now. */
@@ -407,58 +411,45 @@ export async function init(){
   // The map's own buttons, credit and scale bar: no name goes under them.
   const controls = () => [$('hqIn').parentNode, stage.parentNode.querySelector('.hq-credit'), measureBar].filter(e => e && !e.hidden && e.offsetWidth).map(e => [e.offsetLeft - 4, e.offsetTop - 4, e.offsetLeft + e.offsetWidth + 4, e.offsetTop + e.offsetHeight + 4]);
   const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split('/')[0];
-  /** The names on the map, in the order they claim their room: the marks' own, then countries, cities and regions. None overlaps
-   * another, a mark or the card. A city and a region are written quieter than any mark, a city with a small open ring. */
-  function texts(put, map, m, hidden){
-    const all = [], taken = put.map(o => [o.x - o.r - 1, o.y - o.r - 1, o.x + o.r + 1, o.y + o.r + 1]), said = new Set();
+  /** The names the page writes itself, in the order they claim their room: the marks' own and, on the outline, countries and towns.
+   * None overlaps another, a mark or the card. The detailed map has its own names, and keeps them off these. */
+  function texts(put, hidden){
+    const all = [], taken = put.map(o => [o.x - o.r - 1, o.y - o.r - 1, o.x + o.r + 1, o.y + o.r + 1]), said = new Set(), alone = ground !== 'map';
     if (hidden) taken.push(hidden);
     taken.push(...controls());
-    if (view.s > 2400) for (const k of marks) if (k.spots.length > 1) for (const p of k.spots) { const [x, y] = spot(p, m); if (x > 0 && x < W && y > 0 && y < H) taken.push([x - 2, y - 2, x + 2, y + 2]); }
+    if (view.s > 2400) for (const k of marks) if (k.spots.length > 1) for (const p of k.spots) { const [x, y] = spot(p); if (x > 0 && x < W && y > 0 && y < H) taken.push([x - 2, y - 2, x + 2, y + 2]); }
     const free = q => q[0] > 3 && q[1] > 3 && q[2] < W - 3 && q[3] < H - 3 && !taken.some(t => t[0] < q[2] && t[2] > q[0] && t[1] < q[3] && t[3] > q[1]);
     const say = (text, font, colour, x, y, box, more) => { taken.push(box); all.push({text, font, colour, x, y, box, ...more}); };
     if (view.s >= 620) for (const o of [...put].sort((p, q) => !!q.side - !!p.side || q.lit - p.lit || q.k.list.length - p.k.list.length)) {
       const one = o.k.list.length === 1, names = o.k.list.map(p => p.name);
       const most = one || o.k.towns > 1 || o.k.list.length * 2 > towns.find(t => t[0] === o.k.place)[1].length;      // a town's name goes to the dot with most of it
-      const text = one ? names[0] : most && !said.has(plain(o.k.label)) ? o.k.label : names.length === 2 ? names.join(', ') : `${names[0]} and ${names.length - 1} more`;
+      // The detailed map names the countries, and near by the towns too.
+      const own = alone ? o.k.label : view.s < OWN ? o.k.town : '';
+      if (!one && !alone && o.k.label !== o.k.town) continue;
+      const text = one ? names[0] : most && own && !said.has(plain(own)) ? own : names.length === 2 ? names.join(', ') : `${names[0]} and ${names.length - 1} more`;
       if (o.hub || o.lit && open && !small.matches && !o.side) { said.add(plain(o.k.town || '')); continue; }      // its card or its fan says it
       if (one && view.s < 1500 && !o.side) continue;
       const font = `${one ? 400 : 500} 14px ${ink.font}`, w = width(font, text), g = o.r + 4, R = [o.x + g, o.y], L = [o.x - g - w, o.y];
       for (const [x, y] of o.side ? [o.side > 0 ? R : L] : [R, L, [o.x - w / 2, o.y - g - 7], [o.x - w / 2, o.y + g + 7]]) {
         const q = [x - 2, y - 8, x + w + 2, y + 8]; if (!free(q)) continue;
-        say(text, font, ink.ink, x, y + .8, q, {own: o}); if (!one && text === o.k.label) said.add(plain(text)); if (text === o.k.land) said.add(plain(NAMES[text] || text)); break;
+        say(text, font, ink.ink, x, y + .8, q, {own: o}); if (!one && text === own) said.add(plain(text)); if (text === o.k.land) said.add(plain(NAMES[text] || text)); break;
       }
     }
-    if (!map) return all;
-    if (view.s >= 620 && view.s < 14000) for (const c of map.land) {
+    if (!alone || !coarse) return all;
+    if (view.s >= 620 && view.s < ROUGH) for (const c of coarse.land) {
       if (said.has(plain(c.name))) continue;
-      const font = `400 15px ${ink.font}`, [x, y] = spot({x: c.at[0], y: c.at[1]}, m); if (x < 0 || x > W || y < 0 || y > H) continue;
+      const font = `400 15px ${ink.font}`, [x, y] = spot({x: c.at[0], y: c.at[1]}); if (x < 0 || x > W || y < 0 || y > H) continue;
       const w = width(font, c.name), q = [x - w / 2 - 3, y - 9, x + w / 2 + 3, y + 9];
       if ((c.box[2] - c.box[0]) * view.s < w * 1.05 || !free(q)) continue;
       say(c.name, font, ink.muted, x - w / 2, y, q);
     }
-    const quiet = `400 12.5px ${ink.font}`, upTo = Math.max(view.s, 200) * 1.1;
-    for (const c of cities) {
-      if (c.from > upTo) break;
-      const [x, y] = spot(c, m); if (x < 0 || x > W || y < 0 || y > H || said.has(plain(c.name)) || !free([x - 3, y - 3, x + 3, y + 3])) continue;
-      const w = width(quiet, c.name);
-      for (const [l, t] of [[x + 6, y], [x - 6 - w, y], [x - w / 2, y - 11], [x - w / 2, y + 11]]) {
-        const q = [l - 2, t - 7, l + w + 2, t + 7]; if (!free(q)) continue;
-        taken.push([x - 3, y - 3, x + 3, y + 3]); said.add(plain(c.name)); say(c.name, quiet, ink.muted, l, t + .6, q, {ring: [x, y]}); break;
-      }
-    }
-    // A town of offices that the large cities' file does not have, once its own dot has split and no longer names it.
+    // A town of offices, once its own dot has split and no longer names it.
+    const quiet = `400 12.5px ${ink.font}`;
     if (view.s >= 12000) for (const [, of] of towns) {
       if (of.length < 2 || said.has(plain(of[0].city))) continue;
-      const [x, y] = spot({x: of.reduce((n, p) => n + p.x, 0) / of.length, y: of.reduce((n, p) => n + p.y, 0) / of.length}, m); if (x < 0 || x > W || y < 0 || y > H) continue;
+      const [x, y] = spot({x: of.reduce((n, p) => n + p.x, 0) / of.length, y: of.reduce((n, p) => n + p.y, 0) / of.length}); if (x < 0 || x > W || y < 0 || y > H) continue;
       const w = width(quiet, of[0].city);
       for (const t of [0, -22, 22, -44, 44, -66, 66]) { const q = [x - w / 2 - 2, y + t - 7, x + w / 2 + 2, y + t + 7]; if (free(q)) { say(of[0].city, quiet, ink.muted, x - w / 2, y + t + .6, q); break; } }
-    }
-    const caps = `400 11px ${ink.font}`;
-    if (regions && map === fine) for (const c of regions) if (c.across * view.s > 27) for (const n of c.names) {
-      if (n.across * view.s < 46) continue;
-      const [x, y] = spot(n, m); if (x < 0 || x > W || y < 0 || y > H) continue;
-      const w = width(caps, n.name), q = [x - w / 2 - 3, y - 7, x + w / 2 + 3, y + 7];
-      if (n.across * view.s > w * 1.02 && free(q)) say(n.name, caps, ink.muted, x - w / 2, y, q);
     }
     return all;
   }
@@ -466,9 +457,9 @@ export async function init(){
   const measureBar = $('hqBar'); let barred = '';
   function scaleBar(){
     if (view.s < 6000) { if (barred) { barred = ''; measureBar.hidden = true; } return; }
-    const metres = 6371000 / view.s, max = metres * 110, ten = 10 ** Math.floor(Math.log10(max)), n = [5, 2, 1].find(k => k * ten <= max) * ten, text = n >= 1000 ? `${n / 1000} km` : `${n} m`, now = text + Math.round(n / metres);
+    const each = metres(view.s, view.y), max = each * 110, ten = 10 ** Math.floor(Math.log10(max)), n = [5, 2, 1].find(k => k * ten <= max) * ten, text = n >= 1000 ? `${n / 1000} km` : `${n} m`, now = text + Math.round(n / each);
     if (now === barred) return;
-    barred = now; measureBar.hidden = false; measureBar.textContent = text; measureBar.style.width = `${Math.round(n / metres)}px`;
+    barred = now; measureBar.hidden = false; measureBar.textContent = text; measureBar.style.width = `${Math.round(n / each)}px`;
   }
 
   // ---------- The map: the pointer, the wheel and the keyboard ----------
@@ -528,10 +519,18 @@ export async function init(){
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('pointerleave', () => { if (!down.size) hover(null); });
+  // The wheel turns in steps; the map follows them smoothly, with the place under the pointer where it was.
+  let goal = null;
+  const follow = () => {
+    if (!goal) return; const left = Math.log(goal.s / view.s);
+    if (Math.abs(left) < .004 || still()) { zoomAt(goal.s / view.s, goal.at); goal = null; return; }
+    zoomAt(Math.exp(left * .26), goal.at); flight = requestAnimationFrame(follow);
+  };
   canvas.addEventListener('wheel', e => {
-    e.preventDefault(); halt(); hover(null);
+    e.preventDefault(); const from = goal ? goal.s : view.s; halt(); hover(null);
     const step = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 300 : 1);
-    zoomAt(Math.exp(-Math.max(-240, Math.min(240, step)) * (e.ctrlKey ? .01 : .0022)), at(e));
+    goal = {s: Math.max(far, Math.min(NEAREST, from * Math.exp(-Math.max(-240, Math.min(240, step)) * (e.ctrlKey ? .01 : .0032)))), at: at(e)};
+    follow();
   }, {passive: false});
   canvas.addEventListener('dblclick', e => { const p = at(e); if (!under(p, 4) && performance.now() - opened > 700) fly(zoomed(2.2, p)); });
   // A pinch on a trackpad in Safari comes as its own kind of event, and with fingers on the glass as well as the pointers.
@@ -592,25 +591,29 @@ export async function init(){
   function measure(){
     const w = stage.clientWidth, h = stage.clientHeight, r = Math.min(2, devicePixelRatio || 1);
     if (!w || !h || w === W && h === H && r === ratio) return;
-    const least0 = W ? least() : 0, whole0 = begun && view.s <= least0 * 1.02;
+    const whole0 = begun && view.s <= far * 1.02;
     W = w; H = h; ratio = r; canvas.width = Math.round(w * r); canvas.height = Math.round(h * r);
+    far = 1; far = pins.length ? home().s : W / TURN;
     if (!begun) {
       begun = true; view = keep(home());
       if (first.brand) { open = first.brand; showCard(); goTo(open, look); }
       else if (first.town) { shown = {...townOf(first.town), from: shown}; list(); view = keep(apart(first.town[1])); }
-      else if (first.country) { shown = {kind: 'country', key: first.country[0], title: first.country[0], pins: first.country[1], from: shown}; list(); view = keep(around(first.country[1], 16000)); }
+      else if (first.country) { shown = {kind: 'country', key: first.country[0], title: first.country[0], pins: first.country[1], from: shown}; list(); view = keep(around(first.country[1], LAND)); }
       address(); look(view);
     } else view = keep(whole0 ? home() : view);
+    if (real) { real.size(); shownAt = null; }
     paint();      // at once: a canvas that changes size is blank
   }
   colours(); new ResizeObserver(measure).observe(stage); measure();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colours(); redraw(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colours(); if (real) { real.colour(ink); kept = ''; } redraw(); });      // new rules forget what the pins cover
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
   // For tools/hq-check.mjs: where a place is drawn, and the marks on the screen.
-  stage.hq = {pins, cost, get view(){ return view; }, look, spot: p => spot(p), place, marks: () => drawn.map(o => ({x: o.x, y: o.y, r: o.r, lit: o.lit, hub: !!o.hub, leg: !!o.side, names: o.k.list.map(p => p.name)})), texts: () => texts(drawn, view.s >= FINE && fine || coarse, matrix(view.x, view.y, view.s)).map(t => ({text: t.text, box: t.box, of: t.own ? 'pin' : t.ring ? 'city' : 'place'})), get fine(){ return !!fine; }, get streets(){ return !!streets; }, get still(){ return !queued && !flying; }};
+  stage.hq = {pins, cost, get view(){ return view; }, look, spot: p => spot(p), place, marks: () => drawn.map(o => ({x: o.x, y: o.y, r: o.r, lit: o.lit, hub: !!o.hub, leg: !!o.side, names: o.k.list.map(p => p.name)})), texts: () => texts(drawn).map(t => ({text: t.text, box: t.box, of: t.own ? 'pin' : 'place'})), get ground(){ return ground; }, get map(){ return real && real.map; }, get still(){ return !queued && !flying && !goal; }};
+  // The detailed map comes once the pins are on the screen, so that it never holds them up, and only when the map is in sight.
+  const seen = new IntersectionObserver(all => { if (all.some(e => e.isIntersecting)) { seen.disconnect(); requestAnimationFrame(() => setTimeout(lay)); } });
   try {
     const r = await fetch(SITE_BASE + 'world/world.json'); if (!r.ok) throw new Error(`world.json: ${r.status}`);
     coarse = readMap(await r.json()); redraw();
-    get('cities', f => { cities = [...readCities(f), ...cities].sort((a, b) => a.from - b.from); });
-  } catch (e) { console.error(e); $('hqFail').hidden = false; }
+  } catch (e) { console.warn(e); }
+  seen.observe(stage);
 }
