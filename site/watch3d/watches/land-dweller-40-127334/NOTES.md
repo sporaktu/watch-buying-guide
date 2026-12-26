@@ -75,6 +75,10 @@ The seconds hand and the coronet do not glow.
 `about.light` is unchanged. The metals are the kit's `M.polished` and `M.satin` with rooms of this watch's own (`rooms.js`, `finish.js`) and the Datejust family's helpers. The flutes
 carry this watch's own tone tables (`flutes.js`), read face by face on Rolex's front. Gold and platinum are fitted to the 127335's and 127336's fronts, which are the 127334's picture in another metal.
 
+The date disc and the lume take the plate's light (`dial-light.js`): how much falls on them, never its colour. Lit as plain paint they went tan and cream under the wrist view's warm lamp, beside a dial that stayed white. The date lens mirrors its room without colour for the same reason. In the display case a white dial is lifted to the studio's light by day; there its cells read 246 of 255, where Rolex's picture has 246 to 247.
+
+The brushing is the kit's own map of scratches, laid finer (a row is 0.011 mm) and with its darkest and palest lines held back.
+
 The wrist view finds the case's end by itself: the case runs down past 18 mm from the middle, so no `userData.caseEnd` is set. The hand view needs nothing either.
 
 ## Estimates
@@ -83,8 +87,7 @@ The depth of the dial's cut (0.09), the height of the window's frame, the thickn
 
 ## Known faults
 
-- On the wrist, in warm light, the date disc and the lume go cream while the dial stays white.
-- In the display case the white dial's cells read 236 of 255 where Rolex's picture has 248. In the studio they match.
+- With the whole watch in view the brushing is fainter than on Rolex's picture: its lines differ by some 5 levels of 255 there, Rolex's by 16. Close up it is fine and even. `GRAIN` and `DEEPEST` in `finish.js` set it.
 - The pale fans in the ice-blue dial's grooves are weaker than Rolex's.
 - The etched coronet at 6 can hardly be seen.
 - The small pin holes beside the clasp's coronet are not built.
