@@ -39,7 +39,7 @@ const GRAIN = 2.5;                        // [R] the scratches' contrast against
 const STREAK = 0.34;                     // [E] how far the brushing draws a reflection out
 
 /** { F: the steel set, dress(material) -> the set for a version's metal, dispose() }: what assemble() asks for as `finish`. */
-export function makeFinish(M, renderer) {
+export function makeFinish(M, renderer, size) {
   const rooms = makeRooms(renderer), djRooms = datejustRooms(renderer), DJ = datejustFinish(M, djRooms), own = [], sets = [];
   const laid = (map, [along, across]) => { if (!map) return map; const t = map.clone(); t.repeat.set(along, across); t.needsUpdate = true; own.push(t); return t; };
   /** The kit's scratches in a copy with more contrast: Rolex's satin shows its grain with the whole watch in view, and the kit's was gone there. */
@@ -62,7 +62,7 @@ export function makeFinish(M, renderer) {
     const ring = id === 'steel' ? 'white' : id, F = {
       id, satin: satin(false), satinAO: satin(true), polish: polish(false), polishAO: polish(true), rowsAO: rows(), under: satin(false, 0.9), underAO: satin(true, 0.9),
       facet: id === 'everose' ? gold(facet) : facet,
-      flutes: landDwellerFlutes(gold(twin(DJ.flutes), GOLD[ring], ring)), hand: id === 'everose' ? gold(twin(DJ.hand)) : twin(DJ.hand),
+      flutes: landDwellerFlutes(gold(twin(DJ.flutes), GOLD[ring], ring), size), hand: id === 'everose' ? gold(twin(DJ.hand)) : twin(DJ.hand),
       lacquer: DJ.lacquer, lume: DJ.lume, lensRoom: DJ.lensRoom, bezelRoom: DJ.bezelRoom,
     };
     F.made = Object.values(F).filter((m) => m && m.isMaterial && m !== DJ.lacquer && m !== DJ.lume);

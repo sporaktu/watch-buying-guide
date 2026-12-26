@@ -11,6 +11,7 @@ export const about = {
   hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the Rolex Land-Dweller 36, ref. 127234.',
   // the stage's own places cut the band off: it stands further out behind the case than most
+  flat: { outline: size.round() },     // the flat dial is cut to the bezel, so that the case's notches do not show as specks at its rim
   views: {
     hero: { dir: [0.38, 0.41, 0.83], dist: 172, target: [0, 3, -10] },
     back: { dir: [0.6, 0.1, -0.79], dist: 184, target: [-7, 0, -15] },

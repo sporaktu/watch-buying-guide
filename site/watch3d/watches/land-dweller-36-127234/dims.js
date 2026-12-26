@@ -27,7 +27,7 @@ const D = {
   bezelEdgeZ: 5.39,
   bezelCrestR: 16.05,   // [R] F
   bezelTop: 6.72,
-  bezelTipR: 15.62,     // [R] F: the valleys' inner ends; the ridges' at 15.95
+  bezelTipR: 15.79,     // [R] F: the valleys' inner ends; the ridges' at 16.22
   flutes: 56,           // [R] F, counted
   // --- crystal (crystal.js) and the Cyclops (lens.js) ---
   glassR: 15.3,         // [R] F
@@ -92,6 +92,12 @@ export const size = sizeOf({
     OUTER: [[0, 1.39], [1.4, 1.39], [2.47, 1.39], [2.65, 1.331], [2.87, 1.095], [3.04, 0.632], [3.08, 0.084], [3.02, -0.49], [2.81, -0.999], [2.49, -1.322], [2.19, -1.42], [1.2, -1.42], [0, -1.42]],
     INNER: [[0, 1.52], [0.9, 1.52], [1.55, 1.503], [2.07, 1.383], [2.54, 1.067], [2.87, 0.555], [2.97, 0], [2.83, -0.666], [2.47, -1.175], [2.05, -1.391], [1.85, -1.42], [0.9, -1.42], [0, -1.42]],
   },
+  bezel: { TIPS: [15.79, 16.22], LIFT: 0.22 },       // [R] F: where valley and ridge end inside, and how much higher the valleys' inner ends lie
+  flutes: { STRIPES: [      // [R] F of the 127234-0001, face by face (flutes.js)
+    'yzzzxxsssnn8882244mmmttvvxxxxxvvqqrrrnnqqssttsssqqlliii55xxzzzzz777cc999dddqqzzzzzzoooee777aaaaaabbbaaalllkkk222qqqxxyyywwwrrrnnneeeaa666222111y',
+    'zzzwwuuull7773311bbbssvvxxxvvaaddhhjjjnnyyyyyyyzzzzzzzzzyyzzzwwuuukk44422tttzzzvvvuu222222222000000zzzzztttqqqtttwwwxxxuuukkk33388dddfffeeexxuuu',
+  ] },
+  back: { GLASS_R: 14.9, BEVEL: 0.65 },       // [R] U
   // The clasp's places along the band, in half pitches from 12, read off the Everose 36 dead side-on; and the metals whose plain pin ends do not show.
   bracelet: { FLUSH: ['everose'] },
   clasp: { HINGE_AT: 17.0, RAIL_END: 26.1, TIP: 29.5, TONGUES: [[27.05, 29.58]] },

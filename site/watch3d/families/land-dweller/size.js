@@ -48,8 +48,11 @@ export function sizeOf({ D, over, ...tables }) {
     return bad;
   }
 
+  /** The bezel's own edge as an outline, for the flat dial. */
+  const round = () => Array.from({ length: 180 }, (_, i) => [(D.bezelR - 0.03) * Math.cos(i * Math.PI / 90), (D.bezelR - 0.03) * Math.sin(i * Math.PI / 90)]);
+
   const made = new Map();
   const part = (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); };
-  const size = { D, over, own, flankX, satinX, topZ, chamferZ, underZ, checkDims, part };
+  const size = { D, over, own, flankX, satinX, topZ, chamferZ, underZ, checkDims, round, part };
   return size;
 }
