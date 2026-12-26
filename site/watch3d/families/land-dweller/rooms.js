@@ -41,7 +41,10 @@ float room( vec3 d ) {
   // It falls from white at the back to gray under the chamfer [R, Rolex's side view], and from a light end to a dark one that change over as the watch turns.
   vec3 to = normalize( cameraPosition - at ), face = normalize( d + to );
   float flank = ( 1.0 - smoothstep( 0.3, 0.45, abs( face.z ) ) ) * smoothstep( - 2.4, - 0.6, at.z );
-  float tone = mix( 5.0, 1.5, smoothstep( 0.0, 3.8, at.z ) ) * mix( 0.34, 1.0, smoothstep( - 24.0, 9.0, at.y + 16.0 * to.z - 10.0 * to.y ) );
+  float tone = mix( 5.0, 2.1, smoothstep( 0.0, 3.8, at.z ) ) * mix( 0.5, 1.0, smoothstep( - 24.0, 9.0, at.y + 16.0 * to.z - 10.0 * to.y ) );
+  // The links' flanks: the same pale gray all round the band [R, the same view], each a little lighter at one end.
+  float link = smoothstep( 0.86, 0.96, abs( face.x ) ) * ( 1.0 - smoothstep( - 2.4, - 0.6, at.z ) );
+  v = mix( v, mix( 1.9, 4.2, w * w * ( 3.0 - 2.0 * w ) ), link );
   return mix( v, tone, flank );
 }`;
 export const SATIN = `${HELP}
