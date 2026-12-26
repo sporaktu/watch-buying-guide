@@ -52,6 +52,7 @@ function movement(built, list) {
   };
   const tick = (d, dt) => { try { built.tick(d, dt, camera); } catch { /* the stage would stop; what moved so far is known */ } };
   const t0 = moment().getTime();
+  for (const ms of [37, 113, 171, 290, 433, 719, 1387]) { tick(new Date(t0 + ms), 0.07); look(); }      // odd fractions of a second: a balance is back at its middle at every whole one
   for (const [h, dt] of [[0, 0.3], [2.313, 0.2], [5.71, 1], [9.4, 1], [14.27, 0.5], [31.6 * 24, 1], [100.13 * 24, 1]]) { tick(new Date(t0 + h * 3600e3), dt); look(); }
   for (const p of built.press || []) for (let turn = 0; turn < 2; turn++) {
     try { p.down(); } catch { continue; }
