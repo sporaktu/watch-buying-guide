@@ -7,13 +7,14 @@
 //   facet             cut faces too small for a true mirror: marker frames, the coronet, the 6 and the 9, hands' flat tops
 //   flutes            the fluted ring; needs the attribute `flute`, 1 on a face clockwise of its ridge and -1 on the other
 //   hand              hands and markers cut as a roof, ridge along their own Y (one face pale, one dark)
-//   lacquer, lume     the dial's gloss body (give it the painted canvas as map) and Chromalight
+//   lacquer, lume     the dial's gloss body (give it the painted canvas as map) and Chromalight, lit as the dial is (dial-light.js, which `lamp` belongs to)
 //   tint              the metal's own colour, for what is seen beside it
 // The AO ones carry grey vertex colours (attribute color); without them they draw black.
 //
-// All of it is the kit's metal with other settings: a room (rooms.js), a coarser lay of the kit's scratches, a shorter streak. The flute
-// stripes, the hands' two tones and the lume are the Datejust's (families/datejust/finish.js), which this watch shares with every fluted Rolex
-// here; so are calm(), golden() and keepLight(). No shader is written in this folder.
+// All of it is the kit's metal with other settings: a room (rooms.js), a lay of the kit's scratches of its own, a shorter streak. The flute
+// stripes, the hands' two tones and the lume's frost are the Datejust's (families/datejust/finish.js), which this watch shares with every fluted Rolex
+// here; so are calm(), golden() and keepLight().
+import { dialLit } from './dial-light.js';
 import { landDwellerFlutes } from './flutes.js';
 import * as THREE from '../../vendor/three.module.js';
 import { calm, golden, makeFinish as datejustFinish, twin } from '../datejust/finish.js';
@@ -34,22 +35,27 @@ const GOLD = {
 };
 const TINT = { steel: 0xdfe0e1, everose: 0xe8c4b2, platinum: 0xe2e2e1 };
 const GLARE = 0.7;                       // [R] the share of the stage's hard lamps taken off the wide flat faces
-const LINES = [0.6, 0.62], SCRATCHES = [0.6, 1.0];     // how often the kit's 9 mm tile of scratches repeats: fine enough to be satin, coarse enough to show as a grain with the whole watch in view
-const GRAIN = 2.5;                        // [R] the scratches' contrast against the kit's: on F the satin varies by some 15 levels of 255 where the kit's varied by 4
+// How often the kit's 9 mm tile of scratches repeats, along the grain and across it. [R] On F a line of the satin is one dot of the picture wide, 0.022 mm, and
+// its neighbour is another line: a row of scratches here is 0.011 mm. It had been 0.028, in lines that ran together to a tenth of a millimetre and read as streaks.
+const LINES = [1.5, 1.6], SCRATCHES = [1.5, 1.8];
+const GRAIN = 2.3, DEEPEST = 32;          // the scratches' contrast against the kit's, and how far below or above the middle grey (222 of 255) the strongest goes, not past 255: real brushing has no dark lines
 const STREAK = 0.34;                     // [E] how far the brushing draws a reflection out
 
 /** { F: the steel set, dress(material) -> the set for a version's metal, dispose() }: what assemble() asks for as `finish`. */
 export function makeFinish(M, renderer, size) {
   const rooms = makeRooms(renderer), djRooms = datejustRooms(renderer), DJ = datejustFinish(M, djRooms), own = [], sets = [];
   const laid = (map, [along, across]) => { if (!map) return map; const t = map.clone(); t.repeat.set(along, across); t.needsUpdate = true; own.push(t); return t; };
-  /** The kit's scratches in a copy with more contrast: Rolex's satin shows its grain with the whole watch in view, and the kit's was gone there. */
+  /** The kit's scratches in a copy with more contrast, dark and pale alike held back at DEEPEST. */
   const deeper = (map, by) => {
     const { data, width, height } = map.image; let sum = 0; for (let i = 0; i < data.length; i += 4) sum += data[i];
-    const mean = sum / (data.length / 4), out = new Uint8Array(data.length); for (let i = 0; i < data.length; i++) out[i] = i % 4 === 3 ? data[i] : Math.min(255, Math.max(0, mean + (data[i] - mean) * by));
+    const mean = sum / (data.length / 4), out = new Uint8Array(data.length); for (let i = 0; i < data.length; i++) out[i] = i % 4 === 3 ? data[i] : Math.min(255, Math.round(mean + DEEPEST * Math.tanh((data[i] - mean) * by / DEEPEST)));
     const t = new THREE.DataTexture(out, width, height, THREE.RGBAFormat); for (const k of ['wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps', 'colorSpace', 'anisotropy']) t[k] = map[k];
     t.repeat.set(...LINES); t.needsUpdate = true; own.push(t); return t;
   };
   const lines = deeper(M.satin.map, GRAIN), scratches = laid(M.satin.normalMap, SCRATCHES);
+  // The lume as it is seen by day, 246 beside cells of 248 [R]; its frosted grain takes a twentieth. lamp: see dial-light.js, dial.js keeps it.
+  const lamp = { value: new THREE.Color(1, 1, 1) }, lume = dialLit(twin(DJ.lume), lamp);
+  lume.color.set(0xfbfbfb); own.push(lume);
 
   const set = (id) => {
     const curve = GOLD[id], gold = (m, tone = curve, name = id) => (tone || name === 'white' ? golden(m, name, null, tone) : m);
@@ -63,9 +69,9 @@ export function makeFinish(M, renderer, size) {
       id, satin: satin(false), satinAO: satin(true), polish: polish(false), polishAO: polish(true), rowsAO: rows(), under: satin(false, 0.9), underAO: satin(true, 0.9),
       facet: id === 'everose' ? gold(facet) : facet,
       flutes: landDwellerFlutes(gold(twin(DJ.flutes), GOLD[ring], ring), size), hand: id === 'everose' ? gold(twin(DJ.hand)) : twin(DJ.hand),
-      lacquer: DJ.lacquer, lume: DJ.lume, lensRoom: DJ.lensRoom, bezelRoom: DJ.bezelRoom,
+      lacquer: DJ.lacquer, lume, lamp, lensRoom: DJ.lensRoom, bezelRoom: DJ.bezelRoom,
     };
-    F.made = Object.values(F).filter((m) => m && m.isMaterial && m !== DJ.lacquer && m !== DJ.lume);
+    F.made = Object.values(F).filter((m) => m && m.isMaterial && m !== DJ.lacquer && m !== lume);
     F.tint = new THREE.Color(TINT[id]);
     sets.push(F);
     return F;

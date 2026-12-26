@@ -13,7 +13,8 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, arc, insetPoly, lathe, merge, polyArea, roundPoly, xform } from '../../kit/geo.js';
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { relief } from '../../kit/gems.js';
-import { SENT, DAY, seenPlate, sent } from '../rolex-sunray.js';
+import { DAY, seenPlate, sent } from '../rolex-sunray.js';
+import { DIAL_LIGHT, dialLit } from './dial-light.js';
 import { coronet, drawCoronet } from '../datejust/coronet.js';
 import { sans, serif } from '../oyster-perpetual/print.js';
 import { fit, twin } from './finish.js';
@@ -344,10 +345,10 @@ export default (size) => {
     6: [0.92, S6], 7: [0.86, 'M0 1L1 1L1 .97C.72 .7 .45 .4 .32 0'], 9: [0.92, S6],
     8: [0.966, 'M.5 1C.78 1 .93 .9 .93 .77C.93 .63 .78 .53 .5 .53C.22 .53 .07 .63 .07 .77C.07 .9 .22 1 .5 1ZM.5 .53C.82 .53 1 .43 1 .265C1 .1 .82 0 .5 0C.18 0 0 .1 0 .265C0 .43 .18 .53 .5 .53Z'],
   };
-  const DISC = { w: 2 * WINDOW.open[0] + 0.5, h: 2 * WINDOW.open[1] + 0.5, ground: '#e6e7e9' };      // [R] F: 240 beside cells of 248
+  const DISC = { w: 2 * WINDOW.open[0] + 0.5, h: 2 * WINDOW.open[1] + 0.5, seen: '#f0f0f0' };      // [R] F: 240 beside cells of 248
   function paintDate(c, day) {
     const x = c.getContext('2d'), k = c.width / DISC.w, { h, wide, pv, ph, gap } = FIGURE;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = DISC.ground; x.fillRect(0, 0, c.width, c.height);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
     // what the upper and the left side of the window keep from the light [R, F]
     const shade = (x0, y0, x1, y1, a) => { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(48,46,44,${a})`); g.addColorStop(0.45, `rgba(48,46,44,${a * 0.55})`); g.addColorStop(1, 'rgba(48,46,44,0)'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); };
     const t = k * 0.25;
@@ -403,22 +404,12 @@ export default (size) => {
           outgoingLight *= clamp( dot( level, LUM ) / max( dot( own, LUM ), 1e-4 ), 0.5, 2.5 );
           if ( far > ${f(RING.inner)} ) outgoingLight = max( outgoingLight, 0.8 * level );
         }`;
-  // Near white the stage's tone curve squeezes a pattern, and where less light falls (the display case, a hand's shadow) it does not, so there the grooves
-  // stood out twice as strong as Rolex shows them, and the ice blue went gray beside its hands. So white is taken as it will be seen in this light, and every tone keeps its share of it.
+  // White as it will be seen in this light, and every tone its share of it (dial-light.js).
   const STEADY = `{
-          float day = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${DAY}, 1e-3 );
-          const vec3 white = vec3( 0.93 );
-          tone = shown( sent( shown( sent( white ) * day ) * tone / white ) / day );
+          float full = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${DAY}, day = max( raised( full, envMapIntensity ), 1e-3 );
+          outgoingLight *= day / max( full, 1e-3 );
+          tone = kept( tone, day );
         }`;
-  // three's Neutral tone curve, as the screen will show a light
-  const SHOWN = `vec3 shown( vec3 c ) {
-      float low = min( c.r, min( c.g, c.b ) );
-      c -= low < 0.08 ? low - 6.25 * low * low : 0.04;
-      float top = max( c.r, max( c.g, c.b ) );
-      if ( top < 0.76 ) return c;
-      float seen = 1.0 - 0.0576 / ( top - 0.52 );
-      return mix( vec3( seen ), c * seen / top, 1.0 / ( 0.15 * ( top - seen ) + 1.0 ) );
-    }`;
   // The bevels round the cells and inside the ring: pale toward the lamp, dark on the side away from it [R, F]. The four sides of the window's frame: the left one dark, the others pale [R, F and N].
   const SIDES = `{
           vec2 way = normalize( facing.xy + 1e-5 );
@@ -435,7 +426,7 @@ export default (size) => {
         }`;
   function groundOf(look, name, glsl) {
     const c = (hex) => ({ value: new THREE.Color(hex) });
-    return { name, glsl: `uniform vec3 uInk;\n${SENT}\n${SHOWN}\n${glsl}\n`, uniforms: { uInk: { value: sent(look.print) }, uDark: c(look.dark), uPale: c(look.pale), uCell: c(look.cell), uRing: c(look.ring), uShade: c(look.shade), uLight: c(look.light),
+    return { name, glsl: `uniform vec3 uInk;\n${DIAL_LIGHT}\n${glsl}\n`, uniforms: { uInk: { value: sent(look.print) }, uDark: c(look.dark), uPale: c(look.pale), uCell: c(look.cell), uRing: c(look.ring), uShade: c(look.shade), uLight: c(look.light),
       uFrame: { value: look.frame.map((h) => new THREE.Color(h)) }, uStep: { value: look.step.map((h) => new THREE.Color(h)) }, uShine: { value: new THREE.Vector2(...look.shine) }, uGrain: { value: look.grain } } };
   }
   // seenPlate()'s own shade of the bezel's edge: only the print takes it, the ground has RIMMED
@@ -471,15 +462,15 @@ export default (size) => {
 
     const page = document.createElement('canvas');
     page.width = 1024; page.height = Math.round(1024 * DISC.h / DISC.w);
-    const dates = texture(page, true), disc = add(new THREE.PlaneGeometry(DISC.w, DISC.h), new THREE.MeshStandardMaterial({ map: dates, roughness: 0.75, metalness: 0 }), 'date disc');
-    disc.position.set(WINDOW.x, 0, DISC_Z); disc.userData.plainBeside = DISC.ground;
+    const dates = texture(page, true), disc = add(new THREE.PlaneGeometry(DISC.w, DISC.h), dialLit(new THREE.MeshStandardMaterial({ map: dates, roughness: 0.75, metalness: 0 }), F.lamp, new THREE.Color(DISC.seen)), 'date disc');
+    disc.position.set(WINDOW.x, 0, DISC_Z); disc.userData.plainBeside = '#ffffff';
 
     const wall = toned(twin(M.rhodium), { room: WALL_ROOM, share: 0.85, name: 'wall', least: 0.72, gray: 0.85 });
     wall.roughness = 0.24;
     add(rehautGeometry(), wall, 'rehaut');
 
     let day = 0;
-    const tick = (date) => { if (date.getDate() === day) return; day = date.getDate(); paintDate(page, day); dates.needsUpdate = true; };
+    const tick = (date) => { F.lamp.value = disc.material.color; if (date.getDate() === day) return; day = date.getDate(); paintDate(page, day); dates.needsUpdate = true; };
     tick(new Date());
 
     let triangles = 0, high = -Infinity;
