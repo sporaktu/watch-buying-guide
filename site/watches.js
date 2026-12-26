@@ -41,6 +41,10 @@ window.WBMFamilies = [
     { watch: 'tudor-royal-36', name: '36 mm' },
     { watch: 'tudor-royal-30', name: '30 mm' },
   ] },
+  { id: 'rolex-land-dweller', name: 'Rolex Land-Dweller', sizes: [
+    { watch: 'land-dweller-40-127334', name: '40 mm' },
+    { watch: 'land-dweller-36-127234', name: '36 mm' },
+  ] },
   { id: 'oyster-perpetual', name: 'Rolex Oyster Perpetual', sizes: [
     { watch: 'oyster-perpetual-41-opus56', name: '41 mm' },
     { watch: 'oyster-perpetual-36', name: '36 mm' },
@@ -204,6 +208,8 @@ window.WBMWatches = [
   { face: 'Long silver rectangle, Roman numerals, small', id: 'cartier-tank-19-4', name: 'Cartier Tank 19.4 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Long silver rectangle, Roman numerals', id: 'cartier-tank-24-4', name: 'Cartier Tank 24.4 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Gold digital, cut corners', id: 'casio-abl-100', name: 'Casio Vintage ABL-100', builtBy: 'Claude Opus 5.6' },
+  { face: 'White honeycomb, open 6 and 9', id: 'land-dweller-40-127334', name: 'Rolex Land-Dweller 40', builtBy: 'Claude Opus 5.6' },
+  { face: 'White honeycomb, open 6 and 9, small', id: 'land-dweller-36-127234', name: 'Rolex Land-Dweller 36', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];

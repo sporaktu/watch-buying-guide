@@ -1,0 +1,71 @@
+// The Land-Dweller's metals, handed to every part as F, already in the version's metal. The names say what a face is, never its colour:
+//
+//   satin, satinAO    brushed metal: the top of the case, the outer links, the back. uv in mm / BRUSH_TILE with U along the grain, which runs from 12 to 6
+//   polish, polishAO  mirror metal: flanks, chamfers, the bezel's rim and inner cone, the crown
+//   rowsAO            the three polished rows of the band
+//   under, underAO    the brushed wrist side of links and blades
+//   facet             cut faces too small for a true mirror: marker frames, the coronet, the 6 and the 9, hands' flat tops
+//   flutes            the fluted ring; needs the attribute `flute`, 1 on a face clockwise of its ridge and -1 on the other
+//   hand              hands and markers cut as a roof, ridge along their own Y (one face pale, one dark)
+//   lacquer, lume     the dial's gloss body (give it the painted canvas as map) and Chromalight
+//   tint              the metal's own colour, for what is seen beside it
+// The AO ones carry grey vertex colours (attribute color); without them they draw black.
+//
+// All of it is the kit's metal with other settings: a room (rooms.js), a coarser lay of the kit's scratches, a shorter streak. The flute
+// stripes, the hands' two tones and the lume are the Datejust's (families/datejust/finish.js), which this watch shares with every fluted Rolex
+// here; so are calm(), golden() and keepLight(). No shader is written in this folder.
+import * as THREE from '../../vendor/three.module.js';
+import { calm, golden, makeFinish as datejustFinish, twin } from '../datejust/finish.js';
+import { keepLight } from '../datejust/caselight.js';
+import { makeRooms as datejustRooms } from '../datejust/rooms.js';
+import { POLISH_IN_CASE, ROWS_IN_CASE, SATIN, makeRooms } from './rooms.js';
+
+export { calm, golden, keepLight, twin };
+
+// The metal's colour for every brightness, as golden() takes it. white: the Datejust's white gold, read off Rolex's 126334. everose and platinum
+// are read off the fronts of 127335-0001 and 127336-0001 against 127334-0001, which are one render in three metals.
+const GOLD = {
+  everose: { dark: [1.12, 0.94, 0.88], low: [1.5, 0.95, 0.8], high: [1.05, 0.97, 0.93], from: [0.25, 0.25, 0.2] },
+  platinum: { dark: [1.0, 1.0, 1.0], low: [1.0, 1.0, 0.99], high: [1.0, 1.0, 0.995], from: [0.2, 0.2, 0.2] },
+};
+const TINT = { steel: 0xdfe0e1, everose: 0xe8c4b2, platinum: 0xe2e2e1 };
+const GLARE = 0.7;                       // [R] the share of the stage's hard lamps taken off the wide flat faces
+const LINES = [0.7, 0.38], SCRATCHES = [0.7, 0.75];     // how often the kit's 9 mm tile of scratches repeats: fine enough to be satin, coarse enough to show as a grain with the whole watch in view
+const STREAK = 0.34;                     // [E] how far the brushing draws a reflection out
+
+/** { F: the steel set, dress(material) -> the set for a version's metal, dispose() }: what assemble() asks for as `finish`. */
+export function makeFinish(M, renderer) {
+  const rooms = makeRooms(renderer), djRooms = datejustRooms(renderer), DJ = datejustFinish(M, djRooms), own = [], sets = [];
+  const laid = (map, [along, across]) => { if (!map) return map; const t = map.clone(); t.repeat.set(along, across); t.needsUpdate = true; own.push(t); return t; };
+  const lines = laid(M.satin.map, LINES), scratches = laid(M.satin.normalMap, SCRATCHES);
+
+  const set = (id) => {
+    const curve = GOLD[id], gold = (m, tone = curve, name = id) => (tone || name === 'white' ? golden(m, name, null, tone) : m);
+    const metal = (from, room, text, shaded, cut = GLARE) => { const m = from.clone(); m.envMap = rooms[room]; m.vertexColors = shaded; return keepLight(calm(m, cut), text, `land-dweller ${room}`); };
+    const polish = (shaded) => { const m = metal(M.polished, 'polish', POLISH_IN_CASE, shaded, 0.45); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return gold(m); };
+    const rows = () => { const m = metal(M.polished, 'rows', ROWS_IN_CASE, true, 0.6); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return gold(m); };
+    const satin = (shaded, dim = 1) => { const m = metal(M.satin, 'satin', SATIN, shaded); m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK; m.color.multiplyScalar(dim); return gold(m); };
+    const facet = M.polished.clone(); facet.color.set(0xf2f2f2); facet.roughness = 0.3; facet.emissive.set(0xffffff); facet.emissiveIntensity = 0.08;
+    // White Rolesor: the bezel is white gold, and so is everything raised on the dial, on steel and platinum alike.
+    const ring = id === 'steel' ? 'white' : id, F = {
+      id, satin: satin(false), satinAO: satin(true), polish: polish(false), polishAO: polish(true), rowsAO: rows(), under: satin(false, 0.9), underAO: satin(true, 0.9),
+      facet: id === 'everose' ? gold(facet) : facet,
+      flutes: gold(twin(DJ.flutes), GOLD[ring], ring), hand: id === 'everose' ? gold(twin(DJ.hand)) : twin(DJ.hand),
+      lacquer: DJ.lacquer, lume: DJ.lume, lensRoom: DJ.lensRoom, bezelRoom: DJ.bezelRoom,
+    };
+    F.made = Object.values(F).filter((m) => m && m.isMaterial && m !== DJ.lacquer && m !== DJ.lume);
+    F.tint = new THREE.Color(TINT[id]);
+    sets.push(F);
+    return F;
+  };
+  const steel = set('steel'), idOf = (material) => (material === 'rolesor' ? 'steel' : material);
+  steel.made = steel.made.slice();
+  const made = steel.made; steel.made = [];          // assemble() frees dressed sets' `made`; the steel set is also the plain F, and is freed here
+  return {
+    F: steel, dress: (material) => (idOf(material) === 'steel' ? steel : set(idOf(material))),
+    dispose() { for (const m of made) m.dispose(); for (const t of own) t.dispose(); rooms.dispose(); djRooms.dispose(); },
+  };
+}
+
+/** The side of a canvas on this device: n, or what the kit allows a phone (docs/watch3d-phones.md). */
+export const fit = (renderer, n) => (renderer ? Math.min(n, renderer.capabilities.maxTextureSize) : n);
