@@ -86,8 +86,10 @@ export function makeBaked() {
       for (const m of [].concat(o.material || [])) if (m.isMeshStandardMaterial && !(m.defines && 'BAKED_SHADE' in m.defines)) { m.defines = { ...m.defines, BAKED_SHADE: '' }; m.needsUpdate = true; }
       const mine = o.isMesh && left.get(o.name || ''); if (!mine || !mine.length) return;
       const g = o.geometry, sign = signOf(g.getAttribute('position'), g.index, o.isInstancedMesh ? o.count : 0), place = placeOf(at.multiplyMatrices(back, o.matrixWorld).elements);
-      const here = (p) => p.place === undefined || Math.abs(p.place - place) < 0.05; let k = mine.findIndex((p) => alike(p.sign, sign) && here(p)), whole = true;
-      if (k < 0) { k = mine.findIndex((p) => alikeUncut(p, sign) && here(p)); whole = false; } if (k < 0) return;
+      // The one baked in this very place first, then one that moves: a still part must not take the shade of its moving twin.
+      const find = (fits) => { const k = mine.findIndex((p) => p.place !== undefined && Math.abs(p.place - place) < 0.05 && fits(p)); return k < 0 ? mine.findIndex((p) => p.place === undefined && fits(p)) : k; };
+      let k = find((p) => alike(p.sign, sign)), whole = true;
+      if (k < 0) { k = find((p) => alikeUncut(p, sign)); whole = false; } if (k < 0) return;
       const [q] = mine.splice(k, 1), p = whole ? q : uncut(q), had = before.get(o);
       const d = had && had.plain === g && had.part === p ? had : { plain: g, part: p, ...shaded(g, p) }, { worn } = d; o.geometry = worn; dressed.set(o, d); report.parts++; report.added += worn.getAttribute('position').count - g.getAttribute('position').count;
     });

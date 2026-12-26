@@ -52,8 +52,7 @@ machine; `node tools/bake.mjs --check` does the same whenever you like.
   of the two counts, not both.
 - **A part that does not fit is left plain.** Parts are known by name, counts, sums over their corners and place, never by
   order. Browsers round differently, so now and then a part comes out joined another way. It is then shaded by its own
-  corners if it had few cuts, else shown without. `handle.baked` lists those in `without`.
-
+  corners if it had few cuts, else shown without. `handle.baked` lists those in `without`. Over all 442 shapes Chromium lost none of some 23,400 parts and Firefox 216.
 - **The files' format has a number** (`FORMAT` in `kit/baked-shape.js`). Raise it when the cutting or the file changes: the
   page then ignores older bakes, and the check asks for new ones.
 - **A part a watch redraws as it runs** (hands that light themselves, a display) is not cut, so that it goes on changing.
@@ -62,5 +61,5 @@ machine; `node tools/bake.mjs --check` does the same whenever you like.
 
 - Polished steel shows little of it: what one sees there is reflection, and only the reflection of the room is dimmed.
 - Not in the compare view or the cards on Picks.
-- It adds triangles, up to 140,000 corners a watch.
+- It adds triangles, up to 140,000 corners a watch: the GMT-Master II draws 1.27 million a frame with it and 0.74 without, counting its shadow. On the PC that is 0.1 ms; no real phone has been measured.
 - The least light that can be told apart is one step in 63; shade finer than about a quarter of a millimetre is not caught.
