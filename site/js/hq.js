@@ -249,7 +249,7 @@ export async function init(){
     ink.font = css.fontFamily;
   }
   const note = $('hqFail');
-  const notice = () => { note.hidden = ground !== 'failed' && ground !== 'slow'; note.textContent = note.hidden ? '' : coarse ? "The detailed map didn't load, so this is a plain outline with every pin." : "The map didn't load, so the pins stand alone."; };
+  const notice = () => { note.hidden = ground !== 'failed' && ground !== 'slow'; note.textContent = note.hidden ? '' : ground === 'slow' ? 'The detailed map is slow to load. Every pin is here meanwhile.' : coarse ? "The detailed map didn't load, so this is a plain outline with every pin." : "The map didn't load, so the pins stand alone."; };
   /** Fetches the detailed map and puts it under the pins. */
   async function lay(){
     if (real || !W) return;
@@ -605,7 +605,7 @@ export async function init(){
     paint();      // at once: a canvas that changes size is blank
   }
   colours(); new ResizeObserver(measure).observe(stage); measure();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colours(); if (real) real.colour(ink); redraw(); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colours(); if (real) { real.colour(ink); kept = ''; } redraw(); });      // new rules forget what the pins cover
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
   // For tools/hq-check.mjs: where a place is drawn, and the marks on the screen.
   stage.hq = {pins, cost, get view(){ return view; }, look, spot: p => spot(p), place, marks: () => drawn.map(o => ({x: o.x, y: o.y, r: o.r, lit: o.lit, hub: !!o.hub, leg: !!o.side, names: o.k.list.map(p => p.name)})), texts: () => texts(drawn).map(t => ({text: t.text, box: t.box, of: t.own ? 'pin' : 'place'})), get ground(){ return ground; }, get map(){ return real && real.map; }, get still(){ return !queued && !flying && !goal; }};

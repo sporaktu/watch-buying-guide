@@ -182,10 +182,14 @@ const PARTS = {
     ok('the world names its countries', await t.until(`${HQ}.map.queryRenderedFeatures({ layers: ['country'] }).length > 8`), await named(['country']));
     await t.ev(`(${HQ}.look({ ...${HQ}.pins.find(p => p.city === 'Geneva'), s: ${scaleAt(15.2)} }), true)`);
     ok('near by there are streets, with their names, and buildings', await t.until(`${HQ}.map.queryRenderedFeatures({ layers: ['street-name', 'road-name'] }).length > 5 && ${HQ}.map.queryRenderedFeatures({ layers: ['building'] }).length > 10`), await named(['street-name', 'road-name'])); await sleep(1500);
-    const crossed = await t.ev(`(() => { const h = ${HQ}, m = h.map, w = m.getCanvas().clientWidth, d = m.getCanvas().clientHeight, names = m.getStyle().layers.filter(l => l.type === 'symbol' && l.id !== 'taken').map(l => l.id), out = [];
+    const covered = () => t.ev(`(() => { const h = ${HQ}, m = h.map, w = m.getCanvas().clientWidth, d = m.getCanvas().clientHeight, names = m.getStyle().layers.filter(l => l.type === 'symbol' && l.id !== 'taken').map(l => l.id), out = [];
       for (const [q, what] of [...h.marks().map(k => [[k.x - k.r, k.y - k.r, k.x + k.r, k.y + k.r], k.names[0]]), ...h.texts().map(t => [t.box, t.text])]) if (q[0] > 0 && q[1] > 0 && q[2] < w && q[3] < d) for (const f of m.queryRenderedFeatures([[q[0] + 2, q[1] + 2], [q[2] - 2, q[3] - 2]], { layers: names })) out.push(f.properties.name + ' under ' + what);
       return out; })()`);
-    ok("no name of the map is under a pin or a brand's name", !crossed.length, crossed); await t.shot('geneva-streets');
+    let crossed = await covered(); ok("no name of the map is under a pin or a brand's name", !crossed.length, crossed); await t.shot('geneva-streets');
+    // A device that goes from light to dark while the page is open.
+    const land = () => t.ev(`${HQ}.map.getPaintProperty('land', 'background-color')`), light = await land();
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }); await sleep(2500); crossed = await covered();
+    ok('the map turns dark with the page, its names still clear of the pins', await land() !== light && !crossed.length, [light, await land(), crossed]); await page.send('Emulation.setEmulatedMedia', { features: [] });
     await t.open();
     const got = await t.ev(`${HQ}.pins.map(p => [p.name, p.lat, p.lon])`), want = pins.map((p) => [p.name, p.lat, p.lon]);
     ok('the credit is in sight, on one line, clear of the buttons, with its links', await t.ev(CREDIT));
@@ -345,7 +349,7 @@ const PARTS = {
     ]) await withPage({ width: 1440, height: 900 }, async (page) => {
       const t = await tools(page, o, 'without-'); if (script) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: script });
       set(); await t.open();
-      ok(`${what}: a plain line says so`, await t.until(`!document.getElementById('hqFail').hidden && /detailed map didn't load/.test(document.getElementById('hqFail').textContent)`, 15000), await t.ev(`${HQ}.ground`));
+      ok(`${what}: a plain line says so`, await t.until(`!document.getElementById('hqFail').hidden && /detailed map (didn't|is slow to) load/.test(document.getElementById('hqFail').textContent)`, 15000), await t.ev(`${HQ}.ground`));
       const m = await t.marks(); ok('and every pin is on the map', people(m.flatMap((k) => k.names.map((name) => ({ name })))) === people(pins), m.length);
       const tones = await t.ev(`(() => { const c = document.querySelector('.hq-pins'), g = c.getContext('2d'), k = c.width / c.clientWidth, at = (lon, lat) => { const [x, y] = ${HQ}.spot({ x: lon * Math.PI / 180, y: -Math.asinh(Math.tan(lat * Math.PI / 180)) }); return [...g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].join(); }; return [at(20, 5), at(-30, 30)]; })()`);
       ok('on an outline with land and sea, not on a blank', tones[0] !== tones[1] && tones.every((c) => c.endsWith(',255')), tones); await t.shot(what.replace(/[^a-z0-9]+/gi, '-'));

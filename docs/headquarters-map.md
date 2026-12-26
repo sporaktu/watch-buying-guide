@@ -19,7 +19,7 @@ The pins stay, on the outline, and one line says the detailed map didn't load. T
 - a browser without WebGL2, or a graphics card that drops the page
 - the library not loading
 - the tile server refusing, or a blocker stopping it, at the start or later
-- no answer for 9 seconds (if the map comes after all, it is shown)
+- no answer for 9 seconds: the line then says the map is slow to load, and goes when the map comes. A request that never ends isn't tried again until the page is reloaded
 
 It is tried again when the connection returns, and while the map is used, at most twice a minute. Past zoom 7.5 the outline is too coarse to be right, so there the pins stand on plain ground.
 
