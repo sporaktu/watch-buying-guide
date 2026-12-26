@@ -13,6 +13,8 @@
 //            Below 0 it is the room between the part and the skin under it where that is least; `clear` is more than 2 mm.
 //   gives    how far the skin has been pressed in to let the watch lie there. This one is the kit's own word for it.
 // It exits 1, and says why, when at either stop
+//   - a band (strap, bracelet, or sprung coil) lacks enough points across its width within 9 mm of the middle for the wrist view
+//     to measure its inside line (tools/watch3d-band.mjs), or the self-test does not notice a band hidden from that strip;
 //   - a part goes more than 0.29 mm through the skin (the limit on the wrist), or the skin gives more than 2 mm;
 //   - neither head nor band comes within 0.5 mm of the skin, or there is no band;
 //   - the head is nowhere within 1.5 mm of the skin beneath it (with the dial up a watch is carried by its first links, and the hand is hollow
@@ -33,8 +35,9 @@ import path from 'node:path';
 import { run, withPage, steadyShot, UsageError } from './watch3d-browser.mjs';
 import { seams } from './watch3d-seams.mjs';
 import { through } from './watch3d-through.mjs';
+import { bandSeen } from './watch3d-band.mjs';
 
-const LIMIT = 0.29, GIVES = 2, LIFT = 1.5, LIES = 0.5, HOLE = 0.25, USAGE = 'usage: node tools/held-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]';
+const LIMIT = 0.29, GIVES = 2, LIFT = 1.5, LIES = 0.5, HOLE = 0.25, BAND_ARC = 20, BAND_ERR = 0.8, COIL_RUN = 12, COIL_SUM = 20, USAGE = 'usage: node tools/held-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]';
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 /** The site's files on a free port, and an empty page at /blank. */
@@ -50,14 +53,14 @@ function serve(site) {
   });
 }
 
-/** Runs in the page. Gives window.HELD: open(watch, version), stop(name, arm, mm), measure(raise?), torn(pull?), holes(blind?). seams, through: watch3d-seams.mjs and watch3d-through.mjs. */
-async function inPage(seams, through) {
+/** Runs in the page. Gives window.HELD: open(watch, version), stop(name, arm, mm), measure(raise?), torn(pull?), holes(blind?), bandWidth(blind?). seams, through, bandSeen: watch3d-seams.mjs, watch3d-through.mjs and watch3d-band.mjs. */
+async function inPage(seams, through, bandSeen) {
   const THREE = await import('/watch3d/vendor/three.module.js'), { mount } = await import('/watch3d/kit/stage.js');
   // The stage hands out no scene. The one it draws is the one a lamp is put in; the watch is the group put in it.
   const add = THREE.Object3D.prototype.add; let scene = null;
   THREE.Object3D.prototype.add = function (...all) { if (this.isScene && all.some(o => o && o.isDirectionalLight)) scene = this; return add.apply(this, all); };
   const FAR = 2, MIDDLE = 14, STEP = 0.4, CELL = 0.5, HALF = 90, SIDE = 2 * HALF / CELL + 1, square = (x) => Math.round((x + HALF) / CELL);
-  let H = null, watch = null, s = 1; const links = seams(THREE), sight = through(THREE);
+  let H = null, watch = null, s = 1, width0 = null, widthBlind = null; const links = seams(THREE), sight = through(THREE), band = bandSeen(THREE);
 
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return [].concat(o.material).some(m => m && m.visible); };
   /** Head, band or clasp: by the names of the groups a mesh is in (site/watch3d/watches/<watch>/index.js). */
@@ -133,11 +136,13 @@ async function inPage(seams, through) {
       H = await mount(document.getElementById('s'), { watch: id, strap: version, model: version, time: '10:08:30', date: '2026-11-26', fullscreen: false });
       const groups = scene.children.filter(o => !o.isMesh && !o.isLight && o.children.length); if (groups.length !== 1) throw new Error(`${groups.length} groups in the scene where the watch alone was expected`);
       watch = groups[0]; links.mark(watch); sight.lugs(watch);      // as it was built: it is not worn yet
+      width0 = band.width(watch); widthBlind = band.width(watch, true);
       return { strap: H.strap, model: H.model };
     },
     async stop(name, arm, mm) { H.setWristLook({ arm }); await H.setWrist(mm, name, true); s = name === 'handback' ? -1 : 1; return { ...H.wrist }; },
     redraw: (name) => H.setView(name, true),
     measure, torn: (pull) => links.torn(pull), holes: (blind) => sight.look(watch, scene.children.find(o => o.name === 'wrist'), s < 0, blind),
+    bandWidth: (blind = false) => (blind ? widthBlind : width0),
   };
 }
 
@@ -154,14 +159,26 @@ await run(async () => {
   if (shots) mkdirSync(shots, { recursive: true });
   const { server, base } = await serve(path.join(root, 'site')), bad = [], n2 = (x) => (x < -9 ? 'clear' : x.toFixed(2));
 
+  const widthBad = (w) => (w.coil ? w.missedRunMm >= COIL_RUN || w.missedMm >= COIL_SUM : w.missedRunDeg >= BAND_ARC || w.maxErr > BAND_ERR);
+  const widthWhy = (w) => {
+    if (w.coil) return `band lacks points across its width for the wrist view (${w.missedRunMm} mm contiguous, ${w.missedMm} mm total): ${w.meshes.slice(0, 4).map(m => `${m.name} (${m.span} mm)`).join('; ')}`;
+    const bits = [];
+    if (w.missedRunDeg >= BAND_ARC) bits.push(`${w.missedRunDeg}° contiguous (${w.missedDeg}° total) unmeasured`);
+    if (w.maxErr > BAND_ERR) bits.push(`inside line off by ${w.maxErr} mm over ${w.errDeg}°`);
+    return `band lacks points within 9 mm of the middle for the wrist view (${bits.join(', ')}): ${w.meshes.slice(0, 4).map(m => `${m.name} (${m.maxErr ? `${m.maxErr} mm off` : `${m.deg}° missed`})`).join('; ')}`;
+  };
+
   await withPage({ width: 700, height: 700 }, async (page) => {
     await page.goto(`${base}/blank`);
-    await page.evaluate(`(${inPage})(${seams}, ${through})`);
+    await page.evaluate(`(${inPage})(${seams}, ${through}, ${bandSeen})`);
     const ask = (call) => page.evaluate(`Promise.resolve(HELD.${call}).then(r => JSON.stringify(r) || 'null')`).then(JSON.parse);
     console.log(`through the skin / the skin gives, in mm; below 0 it is clear of the skin; limits ${LIMIT} and ${GIVES}`);
     for (const [id, version] of watches) {
       const name = version ? `${id}=${version}` : id, open = await ask(`open(${JSON.stringify(id)}, ${JSON.stringify(version)})`);
       if (version && open.strap !== version && open.model !== version) throw new UsageError(`${id} has no strap or version "${version}" (it opens as ${open.strap || open.model || 'the only one'})`);
+      const w = await ask('bandWidth()'), wb = await ask('bandWidth(true)');
+      if (widthBad(w)) { const why = widthWhy(w); bad.push(`${name}: ${why}`); console.log(`    FAIL: ${why}`); }
+      if (!widthBad(wb) || (w.coil ? wb.missedRunMm < COIL_RUN : wb.missedRunDeg < BAND_ARC)) { const why = 'the self-test did not notice a band hidden from the measuring strip'; bad.push(`${name}: ${why}`); console.log(`    FAIL: ${why}`); }
       for (const { arm, mm } of hands) for (const stop of ['hand', 'handback']) {
         const where = `${name}, ${arm} ${mm}, ${stop}`, fail = (why) => { bad.push(`${where}: ${why}`); console.log(`    FAIL: ${why}`); };
         const now = await ask(`stop('${stop}', '${arm}', ${mm})`), parts = await ask('measure()'), gives = now.hand ? now.hand.dent : NaN, { head, band } = parts;
@@ -171,7 +188,7 @@ await run(async () => {
         for (const [k, e] of Object.entries(parts)) if (e.through > LIMIT) fail(`${k} is ${e.through.toFixed(3)} through the skin, at ${e.at.map(x => x.toFixed(1))} (${e.mesh})`);
         const torn = await ask('torn()');
         if (torn.torn) fail(`links have come open: ${torn.long} mm of edge, ${torn.open === 'gone' ? 'in places with one side gone' : `up to ${torn.open} mm apart`}; ${torn.worst.slice(0, 4).join('; ')}`);
-        if (torn.seams && (await ask('torn(1)')).torn <= torn.torn) fail('the self-test did not notice a link pulled 1 mm open');
+        if (torn.seams > torn.torn && (await ask('torn(1)')).torn <= torn.torn) fail('the self-test did not notice a link pulled 1 mm open');
         const holes = (await ask('holes()')).filter(h => h.mm2 > HOLE); if (holes.length) fail(`one sees the hand through the band: ${holes.slice(0, 4).map(h => `${h.mm2.toFixed(2)} mm² of ${h.mesh} at ${h.lug} o'clock, from ${h.up} degrees up and ${h.round} round`).join('; ')}`);
         if (!(await ask('holes(true)')).some(h => h.mm2 > 100)) fail('the self-test did not notice a hole made on purpose');
         if (!(gives <= GIVES)) fail(`the skin gives ${n2(gives)}`);

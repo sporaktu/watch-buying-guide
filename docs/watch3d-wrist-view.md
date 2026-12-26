@@ -443,6 +443,7 @@ of the above fits it, so it has a way of its own (`coil.js`; `wind()` and `sprun
 - Links closed all round, on the wrist side and at the lugs too: in the open hand they are seen from every side.
 - A clasp or buckle that is named so, by its group or its meshes: it is told by that name.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
+- Band points across the width, not only at the edges: the wrist and hand views measure the inside line from points within 9 mm of the watch's middle (`|x| <= 9` mm), so a wider strap or bracelet must carry points across that middle strip (for example at `-6`, `0` and `6` mm on both faces) along its whole length, and a sprung coil across its flat width. A strap with points only near its two outer edges goes unmeasured and sinks into the arm; `wrist-depth.mjs` and `held-depth.mjs` both check this.
 - Nothing that moves a bracelet's corners in `tick`.
 - A dial whose part, or the group it is in, has a name that begins with `dial`: every zoom goes to its middle.
 - A strap with soft pads or cushions under it: the attribute `give` on its shape, as `kit/oysterflex.js` makes it.

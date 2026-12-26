@@ -44,11 +44,22 @@ export function seams(THREE) {
       watch.updateMatrixWorld(true);
       const id = (k, a, b) => `${k}|${Math.min(a, b)}|${Math.max(a, b)}`, want = new Map(); for (const [e, f] of edges) { want.set(id(e.k, e.a, e.b), []); want.set(id(f.k, f.a, f.b), []); }
       const now = list.map((o, k) => { const P = corners(o), n = o.geometry.getAttribute('position').count, own = o.geometry.getAttribute('corner').array; sides(o, P, (a, b) => { const l = want.get(id(k, own[a % n], own[b % n])); if (l) l.push([a, b]); }); return P; });
-      if (pull && edges.length) { const [e] = edges[0], P = now[e.k], moved = new Set(); for (const [a, b] of want.get(id(e.k, e.a, e.b))) for (const i of [a, b]) if (!moved.has(i)) { moved.add(i); P[3 * i + 2] += pull; } }
-      const out = { seams: edges.length, torn: 0, long: 0, open: 0, worst: [] }, places = new Map();
-      for (const [e, f] of edges) {
+      const apart = (e, f) => {
         const E = want.get(id(e.k, e.a, e.b)), F = want.get(id(f.k, f.a, f.b)); let most = 0;
         for (const [one, P, two, Q] of [[E, now[e.k], F, now[f.k]], [F, now[f.k], E, now[e.k]]]) for (const [a, b] of one) { let least = Infinity; for (const [c, d] of two) least = Math.min(least, gap(P, a, b, Q, c, d)); most = Math.max(most, least); }
+        return most;
+      };
+      if (pull) {
+        // Pull one side of the first seam that still has both sides after links are taken out and is still whole.
+        const whole = edges.find(([e, f]) => want.get(id(e.k, e.a, e.b)).length && want.get(id(f.k, f.a, f.b)).length && apart(e, f) <= APART);
+        if (whole) { const [e] = whole, P = now[e.k], moved = new Set(); for (const [a, b] of want.get(id(e.k, e.a, e.b))) for (const i of [a, b]) if (!moved.has(i)) { moved.add(i); P[3 * i + 2] += pull; } }
+      }
+      const out = { seams: 0, torn: 0, long: 0, open: 0, worst: [] }, places = new Map();
+      for (const [e, f] of edges) {
+        const E = want.get(id(e.k, e.a, e.b)), F = want.get(id(f.k, f.a, f.b));
+        if (!E.length && !F.length) continue;      // whole link was taken out for a smaller wrist
+        out.seams++;
+        const most = apart(e, f);
         if (most <= APART) continue;
         out.torn++; out.long += e.long; out.open = Math.max(out.open, most);
         const at = `${list[e.k].name || '?'} from ${list[f.k].name || '?'} near y ${Math.round(e.at[1] / 5) * 5}, z ${Math.round(e.at[2] / 5) * 5}`, w = places.get(at) || [0, 0]; w[0] += e.long; w[1] = Math.max(w[1], most); places.set(at, w);
