@@ -34,6 +34,12 @@ if (check) { const bad = []; await checkBakes((m) => bad.push(m), ids.length ? i
 if (!ids.length) stop('Which watch? node tools/bake.mjs <watch id>, or --all.');
 
 const card = () => { try { const [name, free, used] = execFileSync('nvidia-smi', ['--query-gpu=name,memory.free,memory.used', '--format=csv,noheader,nounits'], { encoding: 'utf8' }).trim().split('\n')[0].split(', '); return { name, free: Number(free), used: Number(used) }; } catch { return null; } };
+/** Graphics memory held by the browser this run started, and by nothing else on the card. */
+const mine = () => {
+  const above = (pid) => { try { return Number(readFileSync(`/proc/${pid}/stat`, 'utf8').replace(/^.*\) \S+ /s, '').split(' ')[0]); } catch { return 0; } };
+  const ours = (pid) => { while (pid > 1) { if (pid === process.pid) return true; pid = above(pid); } return false; };
+  try { return execFileSync('nvidia-smi', ['--query-compute-apps=pid,used_memory', '--format=csv,noheader,nounits'], { encoding: 'utf8' }).trim().split('\n').map((l) => l.split(', ').map(Number)).filter(([pid, m]) => m && ours(pid)).reduce((s, [, m]) => s + m, 0); } catch { return 0; }
+};
 const before = cpu ? null : card();
 if (!cpu) {
   if (!before) stop('No NVIDIA card answers (nvidia-smi). Pass --cpu to do it in plain script, which is slow.');
@@ -50,8 +56,8 @@ const server = createServer(async (q, a) => {
   try { if (!from.startsWith(ROOT + path.sep)) throw new Error('outside'); const b = await readFile(from); a.writeHead(200, { 'content-type': TYPES[path.extname(from)] || 'application/octet-stream' }); a.end(b); } catch { a.writeHead(404); a.end(); }
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}`, began = performance.now(), failed = []; let peak = before ? before.used : 0, bytes = 0, sum = 0, cast = { rays: 0, ms: 0 };
-const watch = before && setInterval(() => { const c = card(); if (c) peak = Math.max(peak, c.used); }, 500);
+const url = `http://127.0.0.1:${server.address().port}`, began = performance.now(), failed = []; let peak = 0, bytes = 0, sum = 0, cast = { rays: 0, ms: 0 };
+const watch = before && setInterval(() => { peak = Math.max(peak, mine()); }, 500);
 
 function put(id, r) {
   const dir = path.join(OUT, id); let size = 0; const files = r.files.map((f) => { const raw = Buffer.from(f.bytes, 'base64'), z = gzipSync(raw, { level: 9 }); size += z.length; return { name: createHash('sha256').update(raw).digest('hex').slice(0, 12), of: f.of, z }; });
@@ -82,6 +88,6 @@ try {
   });
 } finally { if (watch) clearInterval(watch); server.close(); }
 const took = (performance.now() - began) / 1000;
-console.log(`${ids.length - failed.length} of ${ids.length} in ${took < 120 ? `${took.toFixed(0)} s` : `${(took / 60).toFixed(1)} min`}, ${(bytes / 1048576).toFixed(1)} MB${cpu ? '' : `, ${(sum / 1e9).toFixed(1)} G rays; graphics memory at most ${peak - before.used} MiB above what was in use before`}.${dry || only ? ' Nothing was written.' : ''}`);
+console.log(`${ids.length - failed.length} of ${ids.length} in ${took < 120 ? `${took.toFixed(0)} s` : `${(took / 60).toFixed(1)} min`}, ${(bytes / 1048576).toFixed(1)} MB${cpu ? '' : `, ${(sum / 1e9).toFixed(1)} G rays; at most ${peak} MiB of graphics memory`}.${dry || only ? ' Nothing was written.' : ''}`);
 if (failed.length) stop(`Failed: ${failed.join(', ')}`);
 process.exit(0);

@@ -1,5 +1,8 @@
 // A bounding-volume tree over triangles, for tools/bake/rays.js. Splits by the surface-area rule, in 16 bins.
 
+/** No branch is longer than this: the rays' own stack holds 40. */
+export const DEEPEST = 36;
+
 /** tris: Float32Array, 9 numbers each. Returns { nodes: Float32Array (8 each: low corner, first child or first triangle; high corner,
  *  how many triangles, 0 for a fork), order: Uint32Array }. The numbers of a node that are counts are written as whole numbers. */
 export function plant(tris) {
@@ -27,6 +30,12 @@ export function plant(tris) {
     const o = 8 * at; nodes[o] = x0; nodes[o + 1] = y0; nodes[o + 2] = z0; nodes[o + 4] = x1; nodes[o + 5] = y1; nodes[o + 6] = z1;
     const count = to - from, leaf = () => { whole[o + 3] = from; whole[o + 7] = count; };
     if (count <= 2) { leaf(); continue; }
+    // Long rows of like slivers split off a few at a time: once the levels left are only just enough, halve by place instead.
+    if (deep + Math.ceil(Math.log2(count)) >= DEEPEST) {
+      const wide = [0, 1, 2].map((a) => c1[a] - c0[a]), a = wide.indexOf(Math.max(...wide)), half = from + to >> 1;
+      order.subarray(from, to).sort((p, q) => mid[3 * p + a] - mid[3 * q + a] || p - q);
+      whole[o + 3] = used; whole[o + 7] = 0; stack.push([used + 1, half, to, deep + 1], [used, from, half, deep + 1]); used += 2; continue;
+    }
     let best = Infinity, axis = -1, where = 0;
     for (let a = 0; a < 3; a++) {
       const wide = c1[a] - c0[a]; if (!(wide > 0)) continue;
