@@ -15,7 +15,7 @@ import { readOptions } from './options.js';
 import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
 import { expect } from './kept.js';
-import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures, pickLook } from './quality.js';
+import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures, pickLook, pickBaked } from './quality.js';
 export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
 
 /** The parts of a watch that go round the wrist, among its group's children. */
@@ -509,6 +509,9 @@ export async function mount(container, options = {}) {
   // Before any shader is made: it adds to their text. If it cannot be had, the watch shows plain.
   const sharpKit = look ? await join('./sharp.js').catch((err) => { console.warn('watch3d: the sharper look could not be loaded; the watch is drawn plain.', err); return null; }) : null;
   if (!sharpKit) look = null;
+  // Shading worked out ahead of time (?baked=1, or options.baked): fetched only when it is asked for, and after the sharper look, whose text it reads.
+  const bakedKit = !options.embedded && pickBaked(options.baked) ? await join('./baked.js').catch((err) => { console.warn('watch3d: the baked shading could not be loaded; the watch is drawn plain.', err); return null; }) : null;
+  const baked = bakedKit ? bakedKit.makeBaked() : null;
   const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
 
   // The lettering is drawn on canvases in Jost, which the page's stylesheet declares.
@@ -1888,7 +1891,7 @@ export async function mount(container, options = {}) {
       if (held) { held = null; controls.enabled = true; }
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
-      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); if (sharp) sharp.bare(); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
+      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); if (sharp) sharp.bare(); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } if (baked) baked.drop(); freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
       views = worn ? wrist.views : VIEWS;
       keepOut.makeEmpty(); measured = false;
       restoreSettings();
@@ -1939,6 +1942,7 @@ export async function mount(container, options = {}) {
       expect(id);
       stop();
       unload();
+      if (baked) baked.begin(id);
       const [mod] = await Promise.all([bring(`../watches/${id}/index.js`, (n, of) => onStep('files', n, of)), ready && options.painted ? options.painted() : null]);
       if (disposed || ticket !== latest) return;
       if (!mod.about || mod.about.id !== id || typeof mod.build !== 'function') throw new Error(`watches/${id}/index.js does not export about and build`);
@@ -2003,7 +2007,10 @@ export async function mount(container, options = {}) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
+      const shades = baked && await baked.fetchFor(id, table && built.model, a.straps && built.strap);
+      if (disposed || ticket !== latest) { if (!disposed) discard(); return; }
       onStep('parts');
+      if (baked) baked.wear(built.group, shades);
       shrinkData(built.group, quality, shared, texturesOf);
       scene.add(built.group);
       if (worn) wrist.fit(built.group);
@@ -2088,13 +2095,16 @@ export async function mount(container, options = {}) {
       const mine = want({ id: was.about.id, strap: id }), wait = waitFor('strap');
       let done;
       try { await wait.begun; done = was === current && !disposed && await was.setStrap(id); } finally { wait.done(); if (wanted === mine) want(null); }
+      const shades = done && was === current && !disposed && baked ? await shadesOf(was) : null;
       if (!done || was !== current || disposed) return false;
-      refit(was);
+      refit(was, shades);
       return true;
     }
+    const shadesOf = (was) => baked.fetchFor(was.about.id, was.model && was.model(), was.strap && was.strap());
     /** The watch showing has new parts, of a strap or a model: draw a frame with them and bring the report up to date. */
-    function refit(was) {
+    function refit(was, shades) {
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
+      if (baked) { if (wrist) wrist.unfit(); baked.wear(was.group, shades); }      // onto the parts as they were built, not as the wrist bends them
       night.adopt(null); if (worn) wrist.fit(was.group);
       shrinkData(was.group, quality, shared, texturesOf);
       dress(was.group);   // the new strap's materials, by day, then shaded for the level
@@ -2123,8 +2133,9 @@ export async function mount(container, options = {}) {
         if (!late()) throw err;
         console.warn(`The 3D watch could not be made a ${ref}, which was no longer wanted.`, err);
       } finally { wait.done(); was.changing--; if (wanted === mine) want(null); }
+      const shades = done && !late() && baked ? await shadesOf(was) : null;
       if (!done || late()) return false;
-      refit(was);
+      refit(was, shades);
       return true;
     }
 
@@ -2251,6 +2262,7 @@ export async function mount(container, options = {}) {
       get glare() { return display.glareOn; },
       /** The parts of the sharper look that are drawn now; null when it was not asked for. */
       get look() { return sharp ? sharp.parts : null; },
+      get baked() { return baked ? baked.report : null; },
       quality: quality.id,
       get strap() { return current && current.strap ? current.strap() : null; },
       setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),

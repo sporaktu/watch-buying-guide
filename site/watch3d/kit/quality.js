@@ -53,9 +53,11 @@ function learned() {
 const asked = (k) => {
   try { return new URL((performance.getEntriesByType('navigation')[0] || location).name || location.href).searchParams.get(k); } catch (e) { return null; }
 };
-const opened = asked('quality'), sharp = asked('look') === 'sharp';
+const opened = asked('quality'), sharp = asked('look') === 'sharp', shade = asked('baked') === '1';
 /** What of the sharper look to draw at this level, or null for none of it. want: 'sharp', or 'plain' whatever the address says. */
 export const pickLook = (quality, want) => ((want ? want === 'sharp' : sharp) ? quality.look : null);
+/** Whether the watches wear the shading worked out ahead of time (kit/baked.js): ?baked=1, or what the page that mounts the viewer says. Any quality can. */
+export const pickBaked = (want) => (want === undefined ? shade : !!want);
 /** The level to build at now: one of QUALITY. */
 export function pickQuality() {
   if (opened && known(opened)) return QUALITY[opened];
