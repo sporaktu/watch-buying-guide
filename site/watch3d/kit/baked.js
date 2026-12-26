@@ -5,7 +5,7 @@
 // It dims what comes from all round, the room's light and its reflection, and never a lamp's light or its highlight. A corner without a
 // shade reads 0, which is none, so a part that has none can share its material with one that has.
 import * as THREE from '../vendor/three.module.js';
-import { cut, lengthen, signOf, placeOf, alike, read, shadeOf } from './baked-shape.js';
+import { cut, lengthen, signOf, placeOf, alike, alikeUncut, read, shadeOf } from './baked-shape.js';
 
 const chunk = THREE.ShaderChunk, HERE = new URL(import.meta.url), version = HERE.searchParams.get('v');
 chunk.color_pars_vertex += `
@@ -86,8 +86,9 @@ export function makeBaked() {
       for (const m of [].concat(o.material || [])) if (m.isMeshStandardMaterial && !(m.defines && 'BAKED_SHADE' in m.defines)) { m.defines = { ...m.defines, BAKED_SHADE: '' }; m.needsUpdate = true; }
       const mine = o.isMesh && left.get(o.name || ''); if (!mine || !mine.length) return;
       const g = o.geometry, sign = signOf(g.getAttribute('position'), g.index, o.isInstancedMesh ? o.count : 0), place = placeOf(at.multiplyMatrices(back, o.matrixWorld).elements);
-      const k = mine.findIndex((p) => alike(p.sign, sign) && (p.place === undefined || Math.abs(p.place - place) < 0.05)); if (k < 0) return;
-      const [p] = mine.splice(k, 1), had = before.get(o);
+      const here = (p) => p.place === undefined || Math.abs(p.place - place) < 0.05; let k = mine.findIndex((p) => alike(p.sign, sign) && here(p)), whole = true;
+      if (k < 0) { k = mine.findIndex((p) => alikeUncut(p, sign) && here(p)); whole = false; } if (k < 0) return;
+      const [q] = mine.splice(k, 1), p = whole ? q : uncut(q), had = before.get(o);
       const worn = had && had.plain === g && had.part === p ? had.worn : shaded(g, p); o.geometry = worn; dressed.set(o, { plain: g, worn, part: p }); report.parts++; report.added += worn.getAttribute('position').count - g.getAttribute('position').count;
     });
     for (const { worn } of before.values()) if (![...dressed.values()].some((d) => d.worn === worn)) worn.dispose();
@@ -95,6 +96,7 @@ export function makeBaked() {
     report.ms = Math.round(performance.now() - t0);
     if (report.without.length) console.info(`watch3d: ${report.without.length} parts are not as they were baked, and are drawn without: ${[...new Set(report.without)].join(', ')}`);
   }
+  const plain = new Map(), uncut = (p) => { if (!plain.has(p)) plain.set(p, { ...p, rounds: [] }); return plain.get(p); };
   // The shape with a shade at each corner: the same arrays, unless edges are cut.
   function shaded(g, p) {
     const to = new THREE.BufferGeometry(), froms = []; to.name = g.name; to.userData = g.userData; let index = g.index ? g.index.array : null, n = p.corners;

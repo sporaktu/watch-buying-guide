@@ -51,7 +51,10 @@ export function signOf(position, index, copies) {
 }
 /** A sum over where a part is put, for telling apart the same part in several places. m: the 16 numbers of its place in the watch. */
 export const placeOf = (m) => { let s = 0; for (let i = 0; i < 16; i++) s += (i + 1) * m[i]; return Math.round(s * 1000) / 1000; };
-export const alike = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[4] === b[4] && Math.abs(a[3] - b[3]) < 0.05;
+const near = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && Math.abs(a[3] - b[3]) < 0.05 + 1e-8 * Math.abs(b[3]);
+export const alike = (a, b) => near(a, b) && a[4] === b[4];
+/** The same corners in the same order, but joined into other triangles: another browser's flat faces. A part of the file that has few cuts can be worn without them, by its corners alone; one that has many cannot. */
+export const alikeUncut = (part, sign) => near(part.sign, sign) && part.rounds.reduce((s, r) => s + r.length, 0) < 0.3 * part.corners;
 
 // ---- The file: gzip over [length of the head, 4 bytes][head, JSON][the cuts][the shades].
 // head: [{ n: name, s: sign, p: place (none for a part that moves), c: [cuts in each round] }, ...], one for each part in it. A cut is written as the distance from the one before
