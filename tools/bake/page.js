@@ -306,5 +306,5 @@ export function pack(out) {
 const text = (b) => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); };
 export async function bakeAndPack(id, how) {
   const out = await bake(id, how), p = pack(out);
-  return { ...p, files: p.files.map((f) => ({ of: f.of, bytes: text(f.bytes) })), notes: out.full ? [...out.notes, `parts not cut as finely as they asked: ${[...out.full].join(', ')}`] : out.notes, times: out.times, corners: out.corners, triangles: out.triangles, added: out.added, stats: stats() };
+  return { ...p, files: p.files.map((f) => ({ of: f.of, bytes: text(f.bytes) })), notes: out.full ? [...out.notes, `parts not cut as finely as they asked: ${[...out.full].slice(0, 3).join(', ')}${out.full.size > 3 ? ` and ${out.full.size - 3} more` : ''}`] : out.notes, times: out.times, corners: out.corners, triangles: out.triangles, added: out.added, stats: stats() };
 }
