@@ -63,7 +63,7 @@ The seconds hand and the coronet do not glow.
 - Rolex's side view adds up to 10.04 mm; its heights are scaled to the published 9.7.
 - The flutes' tones, and the light the polished flanks and rows keep in the display case, are worked out by direction and by place on the watch. They are not reflections of that room.
 - Behind every joint of the three rows stands a dark bar, so that no light comes through from the wrist's side.
-- `pin0` is not on the case's flat end but 0.3 mm inside its round, where the first link turns.
+- The band's first pin stands inside the case, half a link up its slope from the place where case and first link meet: the case's end counts as half a link. Every link has the same outline; the kit's `FOLLOW` is not used.
 
 ## Light
 
@@ -81,5 +81,5 @@ The depth of the dial's cut (0.09), the height of the window's frame, the thickn
 - On the wrist, in warm light, the date disc and the lume go cream while the dial stays white.
 - In the display case the white dial's cells read 236 of 255 where Rolex's picture has 248. In the studio they match.
 - The pale fans in the ice-blue dial's grooves are weaker than Rolex's.
-- The etched coronet at 6 can hardly be seen, as on the real one.
+- The etched coronet at 6 can hardly be seen.
 - The small pin holes beside the clasp's coronet are not built.
