@@ -29,6 +29,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkBakes } from './bake/check.mjs';
 
 import { checkFrozen } from './benchmark.mjs';
 import { checkSuperlatives } from './superlatives-check.mjs';
@@ -453,6 +454,7 @@ export async function build({ check = false } = {}) {
   await checkFamilies(bad);
   await checkPicks3d(P.picks, bad);
   await checkMovements(D.movements, bad);
+  await checkBakes(bad);      // baked shading is of the shapes the watches have now (tools/bake/check.mjs)
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(PAGES, MOVED, bad);
