@@ -20,8 +20,8 @@ Sources, prices and measurements: `research/watch3d/land-dweller.md`.
 
 ## How it was built
 
-Dimensions, drape, light and every shared list by one lead; the parts by builders: bracelet and clasp, case with bezel, crystal, back and crown, dial and hands, movement. All of
-it was measured on Rolex's own pictures through their solved cameras.
+In one evening, about three hours: first the measurements, the drape and the light, then the parts, each beside Rolex's picture of it. Nearly all of it was measured on Rolex's own
+pictures through their solved cameras.
 
 ## What is modelled
 
@@ -32,7 +32,11 @@ it was measured on Rolex's own pictures through their solved cameras.
 - **Hands** (`hands.js`): the seconds hand is blue on the platinum watch.
 - **Bracelet** (`bracelet.js`): the Flat Jubilee as one chain of 23 outer links and the three polished rows between them, on one pin at every half link. Screws and plain pin ends sit where Rolex has them.
 - **Clasp** (`clasp.js`): the hidden Crownclasp: the coronet on its plate, hinge, two blades and the cover under the links.
-- **Back and movement** (`back.js`, `movement.js`): see the lines on the movement below.
+- **Back** (`back.js`): the satin shoulder, a ring of 144 cut teeth, the glass with its bevel on a gray seat.
+- **Movement** (`movement.js`, outlines in `movement-shapes.js`): calibre 7135 as separate parts at their own heights. Bridges and rim with straight Côtes de Genève (30.9 degrees, 2.48 mm a
+  stripe), the gold rotor with its three spokes and two windows on a ball bearing, the gold ratchet wheel, three steel wheels, the red reversing wheel, jewels in gold settings, the balance with its
+  bridge, the Syloxi hairspring, and the Dynapulse escapement: two silicon distribution wheels, the transmission wheel and the lever. The two silicon wheels sit mostly under a bridge on the real
+  watch too, so only a little of them shows.
 
 ## Wording on the watch
 
@@ -47,7 +51,8 @@ None. The bracelet is the only one Rolex sells on this watch.
 
 ## Behaviour
 
-The seconds hand takes ten steps a second (5 Hz), the date changes at midnight. Nothing can be pressed.
+The seconds hand takes ten steps a second (5 Hz), the date changes at midnight. The balance swings, the escapement steps with it, and the rotor hangs down and swings when the watch is turned.
+Nothing can be pressed.
 
 ## Lume
 
@@ -74,7 +79,7 @@ The wrist view finds the case's end by itself: the case runs down past 18 mm fro
 
 ## Estimates
 
-The depth of the dial's cut (0.09), the height of the window's frame, the thickness of the hands, the date figures other than 2 and 8, how wide the clasp's inner blade is, how far the coronet stands off its plate.
+The depth of the dial's cut (0.09), the height of the window's frame, the thickness of the hands, the date figures other than 2 and 8, how wide the clasp's inner blade is, how far the coronet stands off its plate, the depths below the movement's bridges, and how far the escapement's wheels turn at each beat.
 
 ## Known faults
 
@@ -83,3 +88,38 @@ The depth of the dial's cut (0.09), the height of the window's frame, the thickn
 - The pale fans in the ice-blue dial's grooves are weaker than Rolex's.
 - The etched coronet at 6 can hardly be seen.
 - The small pin holes beside the clasp's coronet are not built.
+- Seen straight from behind, the lamps of the display case turn the clasp's coronet a warm gold on the steel watch.
+- The case's lower end, seen from the side in the display case, is about a third darker than on Rolex's picture.
+- The balance bridge is pale, as in Rolex's still picture; in Rolex's film it is dark gray.
+
+## Not done
+
+The versions with diamonds, by the owner's rule. No engraving was made up where no picture shows one.
+
+## Measures
+
+| | 40 | 36 |
+|---|---|---|
+| Triangles, by version | 490,057 to 492,613 | 485,301 to 489,517 |
+| Draw calls | 129 | 130 |
+| Of these, the movement | 78,972 in 34 | 78,972 in 34 |
+| Bracelet and clasp | about 155,000 in 11 | about 155,000 in 11 |
+| Dial and hands, with the lens | about 36,000 in 30 | about 38,000 in 31 |
+
+Textures: 34. First showing with an empty shader cache: 4.8 s; 60 frames a second at 1440 x 900 x 2. The dial's canvas (4096) paints in 1.1 to 1.7 s.
+
+## Checks run on the finished watch
+
+All on the graphics card (ANGLE on an NVIDIA RTX 5090), in the display case unless said.
+
+- Six views of all six versions with the strict tool: no warnings, no message in the console, the whole watch in every picture.
+- Loop check: pass on both sizes. It was seen to fail with a wrong pitch.
+- Wrist depth, all six versions, 160, 193 and 215 mm on the masculine arm, 125 and 150 mm on the feminine: at most 0.25 mm (the limit is 0.29).
+- In the hand and case back views, all six versions: pass, the head at most 0.01 mm in, the band 0.05 mm; the skin gives 0.95 mm at most (the limit is 2).
+- Changing the metal twice round on both sizes: the same picture and the same counts as a fresh load.
+- Live for three seconds: balance, escapement, rotor and hands move as described.
+- Flat dial, menus at 29 window sizes, the random choice, the Picks card in 3D, the data and share-page checks: pass.
+
+## Not checked
+
+Safari and phones. A graphics card weaker than the one above.
