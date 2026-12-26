@@ -20,7 +20,8 @@
 //
 //   case.js      'case'      the one-piece case: satin top (topZ) with its break at breakY, chamfer (satinX to flankX, chamferDeep), polished flank
 //                            down to underZ, brushed underside, the round ends the links meet, the notch |x| < notchX at 12 and 6 with the fixed
-//                            pieces of the inner rows in it (band.js atFixed), and the hole openR. One of its meshes carries userData.caseEnd.
+//                            pieces of the inner rows in it (band.js atFixed), and the hole openR. No userData.caseEnd: the case itself
+//                            runs on past 18 mm (its end is at endY), so the wrist view finds where it ends by measuring.
 //   back.js      'back'      z <= 0 inside backR: the wall, the toothed ring, the ring round the glass, the glass (named 'crystal ...').
 //   bezel.js     'bezel'     bezelZ0 to bezelTop: rim, 60 (56) flutes on F.flutes, the cone inside them down to the crystal, the gasket line.
 //   crown.js     'crown'     tube, toothed crown, coronet over the marks on its end face. From crownX0 to crownX1.
