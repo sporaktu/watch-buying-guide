@@ -30,7 +30,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
 import { PAGES, MOVED } from '../site/js/pages.js';   // the site's own list
-import { flat, matrix, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
+import { flat, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
 import { LAB } from '../site/js/data/labs.js';
 import { SITE_URL, SITE_NAME } from '../site/js/site.js';   // the one setting for the site's address
 
@@ -469,7 +469,7 @@ function inputHashes(data) {
     benchmarks: sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, line: BENCH_LINE, watch: BENCH_WATCH })),
     pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, big: c.big, line: c.line,
       ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES },
-        hq: { pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
+        hq: { drawing: 2, pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
     watches: {},
     brands: {},
   };
@@ -688,8 +688,8 @@ function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
 // The Headquarters page's card: the world as the page draws it, from edge to edge under the words.
 function worldSvgMarkup(pins, W = CARD_W, H = 440) {
   const map = readMap(JSON.parse(readFileSync(path.join(SITE, 'world', 'world.json'), 'utf8')));
-  const s = 252, [x0, y0] = flat(16, 23), [a, b, d] = matrix(x0, y0, s);
-  const at = (x, y) => [(W / 2 + a * (x - x0) + b * (y - y0)).toFixed(1), (H / 2 + d * (y - y0)).toFixed(1)].join(' ');
+  const s = 191, [x0, y0] = flat(11, 17);
+  const at = (x, y) => [(W / 2 + s * (x - x0)).toFixed(1), (H / 2 + s * (y - y0)).toFixed(1)].join(' ');
   const line = (l) => { let t = ''; for (let i = 0; i < l.length; i += 2) t += (i ? 'L' : 'M') + at(l[i], l[i + 1]); return t; };
   const all = (list, end = '') => list.map((o) => o.rings.map((r) => line(r) + end).join('')).join('');
   const marks = clusterer(pins)(s);

@@ -7,7 +7,7 @@
 <meta name="description" content="A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="version" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <!-- og:start -->
 <link rel="canonical" href="https://grayswatchbox.com/headquarters/">
 <meta property="og:type" content="website">
@@ -64,9 +64,10 @@
     </div>
   </div>
   <div class="hq-map" id="hqMap" tabindex="0" role="group" aria-label="World map of head offices" aria-describedby="hqDesc">
-    <canvas aria-hidden="true"></canvas>
+    <div class="hq-ground" id="hqGround" aria-hidden="true" inert></div>
+    <canvas class="hq-pins" aria-hidden="true"></canvas>
     <p class="vh" id="hqDesc">The list of brands by country, after the map, holds everything on it. Arrow keys move the map, plus and minus zoom, 0 shows the whole world, and Escape closes what is open.</p>
-    <p class="hq-fail" id="hqFail" hidden>The outlines didn't load, so the pins stand alone. Reload the page when you're back online.</p>
+    <p class="hq-fail" id="hqFail" role="status" hidden></p>
     <div class="hq-tip" id="hqTip" aria-hidden="true" hidden></div>
     <div class="hq-zoom">
       <button type="button" id="hqIn" aria-label="Zoom in">+</button>
@@ -74,7 +75,7 @@
       <button type="button" id="hqWhole">Whole map</button>
     </div>
     <p class="hq-bar" id="hqBar" aria-hidden="true" hidden></p>
-    <p class="hq-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">GeoNames</a></p>
+    <p class="hq-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a><span class="hq-thanks"> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></span> · <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a></p>
   </div>
   <div class="hq-side"><div class="hq-list" id="hqList"></div></div>
   <section class="hq-card" id="hqCard" hidden></section>

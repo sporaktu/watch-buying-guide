@@ -163,7 +163,7 @@ async function main() {
   mkdirSync(path.join(outDir, 'assets'), { recursive: true });
 
   // 1. Copy static non-code assets verbatim (omitting markdown notes, source maps, and files we rebuild).
-  for (const dir of ['data', 'icons', 'img', 'og', 'world']) {
+  for (const dir of ['data', 'icons', 'img', 'maplibre', 'og', 'world']) {
     cpSync(path.join(SITE, dir), path.join(outDir, dir), { recursive: true });
   }
   mkdirSync(path.join(outDir, 'fonts'), { recursive: true });
@@ -353,9 +353,16 @@ async function main() {
     'kit/brush-maps': path.join(SITE, 'watch3d', 'kit', 'brush-maps.js'),
     'kit/kept-worker': path.join(SITE, 'watch3d', 'kit', 'kept-worker.js'),
     'kit/work-worker': path.join(SITE, 'watch3d', 'kit', 'work-worker.js'),
-    'watches/farer-resolute-iii/strap-paint': path.join(SITE, 'watch3d', 'watches', 'farer-resolute-iii', 'strap-paint.js'),
-    'watches/gmt-master-ii/bezel-paint': path.join(SITE, 'watch3d', 'watches', 'gmt-master-ii', 'bezel-paint.js'),
   };
+  // The modules that a watch's or a family's own files name for a worker: moduleAt('./x.js', import.meta.url).
+  const OWN_MODULE = /moduleAt\(\s*(['"])\.\/([^'"]+)\.js\1\s*,\s*import\.meta\.url\s*\)/g;
+  for (const top of ['watches', 'families']) for (const file of walkFiles(path.join(SITE, 'watch3d', top))) {
+    if (!file.endsWith('.js')) continue;
+    for (const [, , name] of readFileSync(file, 'utf8').matchAll(OWN_MODULE)) {
+      const own = path.join(path.dirname(file), `${name}.js`);
+      watch3dEntries[posix(path.relative(path.join(SITE, 'watch3d'), own)).slice(0, -3)] = own;
+    }
+  }
   // Discover every wrist-drape-*.js dynamically (loaded by template string in wrist-shirt.js).
   for (const file of readdirSync(path.join(SITE, 'watch3d', 'kit')).sort()) {
     if (/^wrist-drape-.+\.js$/.test(file)) {
@@ -399,12 +406,9 @@ async function main() {
         });
         // Watch parts that are dynamically imported get split into watch3d/kit/c-*.js; resolve their
         // sibling worker modules from watch3d/kit/ so moduleAt(..., import.meta.url) finds them.
-        build.onLoad({ filter: /[/\\]watch3d[/\\]watches[/\\][^/\\]+[/\\](?:bezel|strap)\.js$/ }, (args) => {
-          const id = path.basename(path.dirname(args.path));
-          const s = readFileSync(args.path, 'utf8').replace(
-            /moduleAt\(\s*(['"])\.\/([^'"]+\.js)\1\s*,\s*import\.meta\.url\s*\)/g,
-            (_, q, file) => `moduleAt(${q}../watches/${id}/${file}${q}, import.meta.url)`,
-          );
+        build.onLoad({ filter: /[/\\]watch3d[/\\](?:watches|families)[/\\].+\.js$/ }, (args) => {
+          const text = readFileSync(args.path, 'utf8'), at = posix(path.relative(path.join(SITE, 'watch3d'), path.dirname(args.path)));
+          const s = text.replace(OWN_MODULE, (_, q, name) => `moduleAt(${q}../${at}/${name}.js${q}, import.meta.url)`);
           return { contents: s, loader: 'js' };
         });
       },
@@ -549,7 +553,7 @@ async function main() {
     cssMap['hq.css'],
     cssMap['lab.css'],
     cssMap['benchmarks.css'],
-    'world/world.json', 'world/cities.json',
+    'world/world.json',
     'watch3d/flat.js',
     goHashed,
     watchesHashed,

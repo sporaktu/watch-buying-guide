@@ -1,0 +1,3 @@
+Six map tiles for tools/hq-check.mjs, so that the check asks nothing of the public tile server: the world at zooms 0 and 1, and
+the middle of Geneva at zoom 14. From OpenFreeMap (https://openfreemap.org), 20 Dec 2026.
+(c) OpenStreetMap contributors, Open Database License 1.0 (https://www.openstreetmap.org/copyright). (c) OpenMapTiles.

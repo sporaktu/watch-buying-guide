@@ -28,6 +28,7 @@
   "js/data/labs.js",
   "js/find.js",
   "js/hq-geo.js",
+  "js/hq-map.js",
   "js/hq.js",
   "js/lab.js",
   "js/lab/alarm.js",
@@ -49,6 +50,7 @@
   "js/lab/worldtime.js",
   "js/loading-dial.js",
   "js/main.js",
+  "js/map-source.js",
   "js/map.js",
   "js/nav.js",
   "js/news.js",
@@ -76,7 +78,6 @@
   "watch3d/stills/data.js",
   "watch3d/stills/still.js",
   "watches.js",
-  "world/cities.json",
   "world/world.json"
  ]
 }
