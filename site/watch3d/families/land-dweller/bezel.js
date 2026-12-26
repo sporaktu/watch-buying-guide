@@ -13,9 +13,11 @@ const TAU = 2 * Math.PI, DEG = Math.PI / 180;
 export default (size) => {
   const { D } = size, half = Math.PI / D.flutes, cos = Math.cos(half), sin = Math.sin(half);
 
-  // NOT IN DIMS (in words only): the ridges' inner ends, 0.33 outside the valleys' on both sizes [R] F.
-  const RIDGE_IN = [D.bezelTipR + 0.33, D.bezelTop], RIDGE_OUT = [D.bezelEdgeR, D.bezelEdgeZ];
-  const VALLEY_IN = [D.bezelTipR, D.bezelTop - 0.006];           // [R] S: seen from the side the zigzag's inner ends stand at one height
+  // NOT IN DIMS: the inner ends of valleys and ridges, [R] F at 12, 6 and 9 through its camera: 0.1 and 0.14 outside dims.js's 17.42 and 17.75. The
+  // ridges' end agrees with bezelCrestR, read on S.
+  const [VALLEY_R, RIDGE_R] = size.own('bezel', 'TIPS', [D.bezelTipR + 0.1, D.bezelTipR + 0.47]);
+  const RIDGE_IN = [RIDGE_R, D.bezelTop], RIDGE_OUT = [D.bezelEdgeR, D.bezelEdgeZ];
+  const VALLEY_IN = [VALLEY_R, D.bezelTop + 0.05];            // [R] S: as high as the ridges' ends within a pixel; so high, the valley's foot comes out where S has it
   const slopeR = (z) => D.bezelR - (D.bezelR - D.bezelEdgeR) * (z - D.bezelRimZ) / (D.bezelEdgeZ - D.bezelRimZ);      // the rim's slope
   const VALLEY_OUT = (() => {
     const a = [RIDGE_OUT[0] - RIDGE_IN[0], 0, RIDGE_OUT[1] - RIDGE_IN[1]], b = [VALLEY_IN[0] * cos - RIDGE_IN[0], VALLEY_IN[0] * sin, VALLEY_IN[1] - RIDGE_IN[1]];
@@ -23,12 +25,12 @@ export default (size) => {
     let lo = D.bezelRimZ, hi = D.bezelEdgeZ; const up = Math.sign(off(hi)); for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (Math.sign(off(m)) === up) hi = m; else lo = m; }
     return [slopeR(lo), lo];
   })();
-  // NOT IN DIMS: where the funnel ends, at the crystal's ground edge (crystal.js): 0.3 outside the crystal. [R] F: a dark band from the zigzag in to r 17.3.
-  const LIP = [D.glassR + 0.3, D.bezelTop - 0.1], WALL_R = Math.min(LIP[0], D.openR) - 0.06, FUNNEL = -34;      // [E] how far the funnel's mirror leans in, degrees
+  // NOT IN DIMS: where the funnel ends, at the foot of the crystal's ground edge (crystal.js), 0.42 outside the crystal on both sizes [R] F.
+  const LIP = [D.glassR + 0.42, D.bezelTop - 0.12], WALL_R = Math.min(LIP[0], D.openR) - 0.06, FUNNEL = -34;      // [E] how far the funnel's mirror leans in, degrees
   // [r, z, lean of the normal in degrees (0 up, 90 out, -90 in), grey] from the rim's slope down and round to its underside
   const RIM = [[D.bezelR - 0.02, D.bezelRimZ + 0.06, 71, 1], [D.bezelR, D.bezelRimZ - 0.05, 90, 0.9], [D.bezelR, D.bezelZ0 + 0.07, 90, 0.5], [D.bezelR - 0.07, D.bezelZ0, 150, 0.25], [D.bezelR - 0.3, D.bezelZ0, 180, 0.1], [WALL_R, D.bezelZ0, 180, 0.1]];
   // and from the funnel's foot down the inner wall, behind the crystal's edge, as far as below the case's top
-  const INNER = [[LIP[0], LIP[1], -80, 0.3], [LIP[0] - 0.02, LIP[1] - 0.25, -90, 0.12], [WALL_R, LIP[1] - 0.35, -90, 0.12], [WALL_R, D.caseTop - 0.35, -90, 0.12]];
+  const INNER = [[LIP[0], LIP[1], -80, 0.3], [LIP[0], LIP[1] - 0.28, -90, 0.12], [WALL_R, LIP[1] - 0.36, -90, 0.12], [WALL_R, D.caseTop - 0.35, -90, 0.12]];
 
   /** { flutes, rest }: the flat faces, marked with the side of the ridge they are on (1 clockwise of it, -1 the other), and everything else. */
   function geometry() {
