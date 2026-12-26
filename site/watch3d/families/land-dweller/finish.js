@@ -25,8 +25,11 @@ export { calm, golden, keepLight, twin };
 // The metal's colour for every brightness, as golden() takes it. white: the Datejust's white gold, read off Rolex's 126334. everose and platinum
 // are read off the fronts of 127335-0001 and 127336-0001 against 127334-0001, which are one render in three metals.
 const GOLD = {
-  everose: { dark: [1.12, 0.94, 0.88], low: [1.5, 0.95, 0.8], high: [1.05, 0.97, 0.93], from: [0.25, 0.25, 0.2] },
-  platinum: { dark: [1.0, 1.0, 1.0], low: [1.0, 1.0, 0.99], high: [1.0, 1.0, 0.995], from: [0.2, 0.2, 0.2] },
+  // [R] Rolex shows the same picture in all three metals, so the colour can be read off pixel by pixel for every brightness of the steel one: in linear light
+  // Everose is 2.5, 1.0 and 0.6 times steel where steel is dark, 1.64, 0.84 and 0.56 at a middle grey, 1.34, 0.93 and 0.73 in the light and nearly white at the top.
+  everose: { dark: [2.6, 1.0, 0.58], low: [1.65, 0.85, 0.57], high: [1.03, 0.97, 0.9], from: [0.1, 0.0, 0.1] },
+  // Platinum is steel within two levels of 255, a breath cooler.
+  platinum: { dark: [0.99, 1.01, 1.03], low: [0.985, 1.0, 1.015], high: [0.995, 1.0, 1.01], from: [0.2, 0.2, 0.2] },
 };
 const TINT = { steel: 0xdfe0e1, everose: 0xe8c4b2, platinum: 0xe2e2e1 };
 const GLARE = 0.7;                       // [R] the share of the stage's hard lamps taken off the wide flat faces

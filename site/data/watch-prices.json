@@ -1583,5 +1583,26 @@
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}, "used": {"state": "unread", "date": "2026-12-24", "note": "I could not open any listing."}}
   ]
+ },
+ "land-dweller-40-127334": {
+  "versions": {
+   "127334-0001": {"amount": 16450, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261024005231/https://www.rolex.com/en-us/watches/land-dweller/m127334-0001", "date": "2026-10-24"},
+   "127335-0001": {"amount": 51500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260213132155/https://www.rolex.com/en-us/watches/land-dweller/m127335-0001", "date": "2026-02-13"},
+   "127336-0001": {"amount": 68400, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261031154252/https://www.rolex.com/en-us/watches/land-dweller/m127336-0001", "date": "2026-10-31"}
+  },
+  "market": [
+   {"for": "steel and white gold", "match": {"material": ["rolesor"]}, "grey": {"state": "unread", "date": "2026-12-25", "note": "I could not open any listing."}, "used": {"low": 26215, "high": 26215, "basis": "asking", "count": 1, "source": "SwissWatchExpo", "url": "https://www.swisswatchexpo.com/watches/rolex-land-dweller-steel-white-gold-mens-watch-127334-box-card-84175et/", "date": "2026-12-25"}},
+   {"for": "Everose gold and platinum", "match": {"material": ["everose", "platinum"]}, "grey": {"state": "unread", "date": "2026-12-25", "note": "I could not open any listing."}, "used": {"state": "unread", "date": "2026-12-25", "note": "I could not open any listing."}}
+  ]
+ },
+ "land-dweller-36-127234": {
+  "versions": {
+   "127234-0001": {"amount": 15350, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260412120803/https://www.rolex.com/en-us/watches/land-dweller/m127234-0001", "date": "2026-04-12"},
+   "127235-0001": {"amount": 43300, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20250803155819/https://www.rolex.com/en-us/watches/land-dweller/m127235-0001", "date": "2025-08-03", "note": "This is the newest price of Rolex’s I could read. Rolex has raised its gold prices since then."},
+   "127236-0001": {"amount": 63600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260817074704/https://www.rolex.com/en-us/watches/land-dweller/m127236-0001", "date": "2026-08-17"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-25", "note": "I could not open any listing."}, "used": {"state": "unread", "date": "2026-12-25", "note": "I could not open any listing."}}
+  ]
  }
 }
