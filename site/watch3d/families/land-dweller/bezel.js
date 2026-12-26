@@ -27,11 +27,12 @@ export default (size) => {
     return [slopeR(lo), lo];
   })();
   // NOT IN DIMS: where the funnel ends, at the foot of the crystal's ground edge (crystal.js), 0.42 outside the crystal on both sizes [R] F.
-  const LIP = [D.glassR + 0.42, D.bezelTop - 0.12], WALL_R = Math.min(LIP[0], D.openR) - 0.06, FUNNEL = -34;      // [E] how far the funnel's mirror leans in, degrees
+  const LIP = [D.glassR + 0.42, D.bezelTop - 0.12], WALL_R = LIP[0] + 1, FUNNEL = -34;      // [E] how far the funnel's mirror leans in, degrees
   // [r, z, lean of the normal in degrees (0 up, 90 out, -90 in), grey] from the rim's slope down and round to its underside
   const RIM = [[D.bezelR - 0.02, D.bezelRimZ + 0.06, 71, 1], [D.bezelR, D.bezelRimZ - 0.05, 90, 0.9], [D.bezelR, D.bezelZ0 + 0.07, 90, 0.5], [D.bezelR - 0.07, D.bezelZ0, 150, 0.25], [D.bezelR - 0.3, D.bezelZ0, 180, 0.1], [WALL_R, D.bezelZ0, 180, 0.1]];
-  // and from the funnel's foot down the inner wall, behind the crystal's edge, as far as below the case's top
-  const INNER = [[LIP[0], LIP[1], -80, 0.3], [LIP[0], LIP[1] - 0.28, -90, 0.12], [WALL_R, LIP[1] - 0.36, -90, 0.12], [WALL_R, D.caseTop - 0.35, -90, 0.12]];
+  // and from the funnel's foot down the inner wall, a millimetre further out: the sapphire (lens.js) shifts the rehaut away from the eye when the watch is
+  // seen at a slant, and a wall close behind it came through as a black crescent
+  const INNER = [[LIP[0], LIP[1], -80, 0.3], [LIP[0], LIP[1] - 0.28, -90, 0.12], [WALL_R, LIP[1] - 0.9, -90, 0.12], [WALL_R, D.bezelZ0, -90, 0.12]];
 
   /** { flutes, rest }: the flat faces, marked with the side of the ridge they are on (1 clockwise of it, -1 the other), and everything else. */
   function geometry() {

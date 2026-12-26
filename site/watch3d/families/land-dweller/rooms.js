@@ -36,7 +36,13 @@ float room( vec3 d ) {
   float v = mix( 0.75, 6.4, smoothstep( 22.0, 42.0, side ) );
   v = mix( v, mix( 0.7, 4.8, w * w * ( 3.0 - 2.0 * w ) ), max( smoothstep( 72.0, 82.0, side ), smoothstep( 98.0, 112.0, low ) ) );   // a flank: light at one place, falling off to both ends
   v = mix( 0.62, v, smoothstep( 26.0, 44.0, low ) );
-  return v * ( 1.0 + 0.2 * n.y ) * ( 1.0 - 0.6 * smoothstep( 120.0, 160.0, low ) );
+  v *= ( 1.0 + 0.2 * n.y ) * ( 1.0 - 0.6 * smoothstep( 120.0, 160.0, low ) );
+  // The case's own flank. The face that mirrors d lies between d and the camera: one that stands upright is the flank, and not the chamfer above it.
+  // It falls from white at the back to gray under the chamfer [R, Rolex's side view], and from a light end to a dark one that change over as the watch turns.
+  vec3 to = normalize( cameraPosition - at ), face = normalize( d + to );
+  float flank = ( 1.0 - smoothstep( 0.3, 0.45, abs( face.z ) ) ) * smoothstep( - 2.4, - 0.6, at.z );
+  float tone = mix( 5.0, 1.5, smoothstep( 0.0, 3.8, at.z ) ) * mix( 0.34, 1.0, smoothstep( - 24.0, 9.0, at.y + 16.0 * to.z - 10.0 * to.y ) );
+  return mix( v, tone, flank );
 }`;
 export const SATIN = `${HELP}
 float room( vec3 d ) {

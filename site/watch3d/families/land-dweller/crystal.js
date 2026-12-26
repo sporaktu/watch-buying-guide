@@ -31,6 +31,9 @@ export default (size) => {
     const inside = [R - 0.01, SHOULDER + 0.01], floor = [R - 0.01, LIP[1] - 0.24];
     const ring = add(lathe([[[FOOT[0], LIP[1] - 0.24], FOOT], [FOOT, HEAD], [HEAD, inside]], { segs: 240 }), ground, 'gasket, the crystal\'s ground edge');
     add(lathe([[inside, floor], [floor, [FOOT[0], floor[1]]]], { segs: 240 }), within, 'gasket, the edge from within');
+    // A lining in the same pale gray before the bezel's hidden wall: seen across the watch through the date lens, that wall showed past the rehaut, black.
+    const back = [LIP[0] + 0.94, LIP[1] - 0.95];
+    add(lathe([[[FOOT[0], floor[1]], back], [back, [back[0], D.bezelZ0 + 0.03]]], { segs: 120 }), within, 'gasket, lining behind the rehaut');
     ring.receiveShadow = true;
     const face = M.crystal.clone(), edge = M.crystal.clone(), inner = M.crystalInner.clone();
     face.specularIntensity = 0.03; inner.specularIntensity = 0.006; edge.specularIntensity = 0.6;     // the rounded rim catches a lamp, the flat face hardly
