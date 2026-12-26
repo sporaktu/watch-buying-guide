@@ -44,7 +44,7 @@ const D = {
   lensWall: 0.3,        // [R] S: its upright side
   lensRise: 0.85,       // [R] S: its middle above the crystal
   glassIndex: 1.77,     // [E] sapphire
-  lensF: 5.9,           // [E] the dial builder sets it so that the date reads as large as on F
+  lensF: 6.4,           // [R] F: the window shows 1.58 times its size
   lensDeep: 0.35,       // [E] seen aslant, the image lies this share of its depth
   // --- dial (dial.js) and hands (hands.js): heights ---
   dialZ: 4.72,          // [R] F: the top of the honeycomb's cells; the tick ring round it lies a little higher
