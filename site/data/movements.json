@@ -11,6 +11,8 @@
 "hermes-h08": {"why": "Hermès’s H is cut all over the bridges and the rotor, in rows like brickwork"},
 "horage-supersede": {"why": "A gold micro-rotor set into the bridges, so the wheels and balance stay in view"},
 "jlc-master-control-chronograph-calendar": {"why": "Column-wheel chronograph with a calendar, under an open pink gold rotor"},
+"land-dweller-36-127234": {"why": "Two silicon wheels drive it at 5 Hz, under striped bridges and a cut-out gold rotor"},
+"land-dweller-40-127334": {"why": "Two silicon wheels drive it at 5 Hz, under striped bridges and a cut-out gold rotor"},
 "nomos-ludwig-38-enamel": {"why": "NOMOS’s own hand-wound movement, with striped bridges and a blue balance spring", "only": ["237"], "with": "the display back"},
 "octo-finissimo": {"why": "The movement is only 2.23 mm thick, with a platinum micro-rotor set into its bridges"},
 "oris-pointer-date-473": {"why": "Hand-wound, with a gauge on the back for its five days of power"},
