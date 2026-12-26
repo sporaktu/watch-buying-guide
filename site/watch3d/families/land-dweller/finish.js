@@ -14,6 +14,7 @@
 // All of it is the kit's metal with other settings: a room (rooms.js), a coarser lay of the kit's scratches, a shorter streak. The flute
 // stripes, the hands' two tones and the lume are the Datejust's (families/datejust/finish.js), which this watch shares with every fluted Rolex
 // here; so are calm(), golden() and keepLight(). No shader is written in this folder.
+import { landDwellerFlutes } from './flutes.js';
 import * as THREE from '../../vendor/three.module.js';
 import { calm, golden, makeFinish as datejustFinish, twin } from '../datejust/finish.js';
 import { keepLight } from '../datejust/caselight.js';
@@ -34,13 +35,21 @@ const GOLD = {
 const TINT = { steel: 0xdfe0e1, everose: 0xe8c4b2, platinum: 0xe2e2e1 };
 const GLARE = 0.7;                       // [R] the share of the stage's hard lamps taken off the wide flat faces
 const LINES = [0.6, 0.62], SCRATCHES = [0.6, 1.0];     // how often the kit's 9 mm tile of scratches repeats: fine enough to be satin, coarse enough to show as a grain with the whole watch in view
+const GRAIN = 2.5;                        // [R] the scratches' contrast against the kit's: on F the satin varies by some 15 levels of 255 where the kit's varied by 4
 const STREAK = 0.34;                     // [E] how far the brushing draws a reflection out
 
 /** { F: the steel set, dress(material) -> the set for a version's metal, dispose() }: what assemble() asks for as `finish`. */
 export function makeFinish(M, renderer) {
   const rooms = makeRooms(renderer), djRooms = datejustRooms(renderer), DJ = datejustFinish(M, djRooms), own = [], sets = [];
   const laid = (map, [along, across]) => { if (!map) return map; const t = map.clone(); t.repeat.set(along, across); t.needsUpdate = true; own.push(t); return t; };
-  const lines = laid(M.satin.map, LINES), scratches = laid(M.satin.normalMap, SCRATCHES);
+  /** The kit's scratches in a copy with more contrast: Rolex's satin shows its grain with the whole watch in view, and the kit's was gone there. */
+  const deeper = (map, by) => {
+    const { data, width, height } = map.image; let sum = 0; for (let i = 0; i < data.length; i += 4) sum += data[i];
+    const mean = sum / (data.length / 4), out = new Uint8Array(data.length); for (let i = 0; i < data.length; i++) out[i] = i % 4 === 3 ? data[i] : Math.min(255, Math.max(0, mean + (data[i] - mean) * by));
+    const t = new THREE.DataTexture(out, width, height, THREE.RGBAFormat); for (const k of ['wrapS', 'wrapT', 'minFilter', 'magFilter', 'generateMipmaps', 'colorSpace', 'anisotropy']) t[k] = map[k];
+    t.repeat.set(...LINES); t.needsUpdate = true; own.push(t); return t;
+  };
+  const lines = deeper(M.satin.map, GRAIN), scratches = laid(M.satin.normalMap, SCRATCHES);
 
   const set = (id) => {
     const curve = GOLD[id], gold = (m, tone = curve, name = id) => (tone || name === 'white' ? golden(m, name, null, tone) : m);
@@ -53,7 +62,7 @@ export function makeFinish(M, renderer) {
     const ring = id === 'steel' ? 'white' : id, F = {
       id, satin: satin(false), satinAO: satin(true), polish: polish(false), polishAO: polish(true), rowsAO: rows(), under: satin(false, 0.9), underAO: satin(true, 0.9),
       facet: id === 'everose' ? gold(facet) : facet,
-      flutes: gold(twin(DJ.flutes), GOLD[ring], ring), hand: id === 'everose' ? gold(twin(DJ.hand)) : twin(DJ.hand),
+      flutes: landDwellerFlutes(gold(twin(DJ.flutes), GOLD[ring], ring)), hand: id === 'everose' ? gold(twin(DJ.hand)) : twin(DJ.hand),
       lacquer: DJ.lacquer, lume: DJ.lume, lensRoom: DJ.lensRoom, bezelRoom: DJ.bezelRoom,
     };
     F.made = Object.values(F).filter((m) => m && m.isMaterial && m !== DJ.lacquer && m !== DJ.lume);

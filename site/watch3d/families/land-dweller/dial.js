@@ -164,7 +164,7 @@ export default (size) => {
   const BATON = size.own('dial', 'BATON', { r0: 9.865, r1: 13.945, half: 0.655, facet: 0.27, lume: 0.3 });
   // NOT IN DIMS: the 6, seen from its own middle; the 9 is the same turned half round [R, N, the mean of both]. Half width and half height over all; where its upper bar ends, that bar's lower
   // edge; the inside: left, right and foot; the inner bar: its end, foot and top; the metal's width; corners outside and inside. Then the middles of the 6 and the 9.
-  const OPEN = size.own('dial', 'OPEN', { w: 1.885, h: 1.6, end: 1.552, bar: 1.004, left: -1.0, right: 1.006, foot: -1.005, tongue: [-0.655, -0.28, 0.39], metal: 0.175, round: [0.52, 0.2], six: [0.04, -12.06], nine: [-11.8, 0] });
+  const OPEN = size.own('dial', 'OPEN', { w: 1.885, h: 1.6, end: 1.552, bar: 0.95, left: -1.0, right: 1.006, foot: -1.005, tongue: [-0.655, -0.28, 0.39], metal: 0.212, round: [0.52, 0.2], six: [0.04, -12.06], nine: [-11.8, 0] });
   // NOT IN DIMS: the coronet on the dial [R, N]: the middle of its height, its height, and how much wider it is than the Datejust's; and how far its foot stands out under it.
   const CREST = size.own('dial', 'CREST', { y: 11.79, h: 3.675, wide: 1.045, foot: 0.16 });
   // NOT IN DIMS: the date window [R, N]: its middle, the frame's half sides and those of the opening, and how far the upright sides bow out. The figures' height and stretch, pen across and level, gap [R, F through the lens].

@@ -124,7 +124,7 @@ export default (size) => {
     const at = (u, v, h) => [x(s0 + u) - sign * h, s0 + u, PIN.t + v], ring = (r, h, n1, grey, is) => is.map((i) => { const [u, v] = dir(i); return b.v(at(u * r, v * r, h), n1(u, v), grey); }), out = [sign, 0, 0], all = Array.from({ length: n }, (_, i) => i);
     b.sheet([ring(r0, 0, (u, v) => [0, -u, -v], 0.3, all), ring(r0, d, (u, v) => [0, -u, -v], 0.1, all)], { closed: true });
     b.sheet([ring(r0, d, () => out, 0.08, all), ring(r1, d, () => out, 0.08, all)], { closed: true });
-    const crown = (u, v) => [sign, 0.16 * u, 0.16 * v], fan = (id) => { for (let i = 1; i + 1 < id.length; i++) b.tri(id[0], id[i], id[i + 1]); };
+    const crown = (u, v) => [sign, 0.05 * u, 0.05 * v], fan = (id) => { for (let i = 1; i + 1 < id.length; i++) b.tri(id[0], id[i], id[i + 1]); };
     if (slot === null) {
       b.sheet([ring(r1, d, (u, v) => [0, u, v], 0.1, all), ring(r1, e, (u, v) => [0, u, v], 0.35, all)], { closed: true });
       b.sheet([ring(r1, e, (u, v) => [sign, u, v], 1, all), ring(r1 - e, 0, (u, v) => [sign, u, v], 1, all)], { closed: true });
@@ -137,7 +137,7 @@ export default (size) => {
         // the head's face: its two corners at the slot move in along the slot, so that the slot's wall is flat
         const A = dir(arc[0]), Z = dir(arc.at(-1)), l = Math.hypot(Z[0] - A[0], Z[1] - A[1]), q = [(Z[0] - A[0]) / l, (Z[1] - A[1]) / l], face = arc.map((i, j) => { const [u, v] = dir(i); return j === 0 ? [A[0] * r1 + e * q[0], A[1] * r1 + e * q[1]] : j === arc.length - 1 ? [Z[0] * r1 - e * q[0], Z[1] * r1 - e * q[1]] : [u * (r1 - e), v * (r1 - e)]; });
         b.sheet([ring(r1, e, (u, v) => [sign, u, v], 1, arc), face.map(([u, v]) => b.v(at(u, v, 0), [sign, u / r1, v / r1]))]);
-        fan(face.map(([u, v]) => b.v(at(u, v, 0), [sign, 0.16 * u / r1, 0.16 * v / r1])));
+        fan(face.map(([u, v]) => b.v(at(u, v, 0), [sign, 0.05 * u / r1, 0.05 * v / r1])));
         const mid = dir(slot + half + n / 4), wall = [0, -mid[0], -mid[1]];
         fan([[A[0] * r1, A[1] * r1, d], [Z[0] * r1, Z[1] * r1, d], [Z[0] * r1, Z[1] * r1, e], [...face.at(-1), 0], [...face[0], 0], [A[0] * r1, A[1] * r1, e]].map(([u, v, h]) => b.v(at(u, v, h), wall, 0.3 - 0.15 * h / d)));
       }

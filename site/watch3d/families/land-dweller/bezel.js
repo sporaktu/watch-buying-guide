@@ -5,7 +5,6 @@
 // The faces are truly flat, or their two tones would bend: the ridge's two ends and the valley's inner end give the plane, and the valley's outer
 // end is where that plane meets the rim's slope.
 import * as THREE from '../../vendor/three.module.js';
-import { twin } from './finish.js';
 
 const TAU = 2 * Math.PI, DEG = Math.PI / 180;
 
@@ -61,14 +60,10 @@ export default (size) => {
     return made;
   }
 
-  // The display case dims the drawn light of a metal to an eighth, and the bezel was gray on gray there. So the flutes take more of the case's light.
-  const IN_CASE = 3;          // by eye beside F: the light faces nearly white, the dark ones still dark
-  const inCase = (flutes) => { const m = twin(flutes); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: IN_CASE } }; return m; };
-
   async function buildBezel({ F, report }) {
     const group = new THREE.Group(), made = geometry(); group.name = 'bezel';
     let triangles = 0;
-    for (const [key, material, name] of [['flutes', inCase(F.flutes), 'bezel, flutes'], ['rest', F.polishAO, 'bezel, rim and funnel']]) {
+    for (const [key, material, name] of [['flutes', F.flutes, 'bezel, flutes'], ['rest', F.polishAO, 'bezel, rim and funnel']]) {
       const m = new THREE.Mesh(made[key], material); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); triangles += made[key].attributes.position.count / 3;
     }
     if (!(VALLEY_OUT[1] > D.bezelRimZ + 0.1)) (report.warnings ||= []).push(`bezel: the valleys end at z ${VALLEY_OUT[1].toFixed(2)}, on the rim`);

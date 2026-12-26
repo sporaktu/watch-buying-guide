@@ -49,7 +49,7 @@ float room( vec3 d ) {
 }`;
 /** The brushed tops as the display case keeps them: brighter, or the links that lean away from its lamps go a step darker than the case beside them. */
 export const SATIN_IN_CASE = `${SATIN.replace('float room(', 'float mirrored(')}
-float room( vec3 d ) { return 1.75 * mirrored( d ); }`;
+float room( vec3 d ) { return 2.6 * mirrored( d ); }`;
 export const ROWS = `${HELP}
 float room( vec3 d ) {
   float a = degrees( atan( d.y, d.z ) ), up = abs( a ), side = abs( degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) ) );
