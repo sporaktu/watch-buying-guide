@@ -16,7 +16,9 @@ export default (size) => {
   // ridges' end agrees with bezelCrestR, read on S.
   const [VALLEY_R, RIDGE_R] = size.own('bezel', 'TIPS', [D.bezelTipR + 0.1, D.bezelTipR + 0.47]);
   const RIDGE_IN = [RIDGE_R, D.bezelTop], RIDGE_OUT = [D.bezelEdgeR, D.bezelEdgeZ];
-  const VALLEY_IN = [VALLEY_R, D.bezelTop + 0.05];            // [R] S: as high as the ridges' ends within a pixel; so high, the valley's foot comes out where S has it
+  // NOT IN DIMS: how far the valleys' inner ends stand above the ridges'. It decides where the valleys' feet come out: 0.05 puts the 40's where S and F
+  // have them. The 36's bezel is narrower and as high, so steeper, and needs more: 0.22, by the outer zigzag at 6 and 9 on its own front picture.
+  const VALLEY_IN = [VALLEY_R, D.bezelTop + size.own('bezel', 'LIFT', 0.05)];
   const slopeR = (z) => D.bezelR - (D.bezelR - D.bezelEdgeR) * (z - D.bezelRimZ) / (D.bezelEdgeZ - D.bezelRimZ);      // the rim's slope
   const VALLEY_OUT = (() => {
     const a = [RIDGE_OUT[0] - RIDGE_IN[0], 0, RIDGE_OUT[1] - RIDGE_IN[1]], b = [VALLEY_IN[0] * cos - RIDGE_IN[0], VALLEY_IN[0] * sin, VALLEY_IN[1] - RIDGE_IN[1]];
