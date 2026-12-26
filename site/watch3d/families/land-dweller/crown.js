@@ -12,7 +12,8 @@ export default (size) => {
   const { D } = size, TAU = 2 * Math.PI, DEG = TAU / 360;
   // The outline is the 40's. The 36's crown is slimmer but no shorter [R] F of both: radii go by SLIM, places along the axis by the two ends in dims.js.
   const R0 = 3.0, SLIM = D.crownR / R0;
-  // NOT IN DIMS: 22 teeth, counted one by one on S; 22 again on the Everose 36. A crest stands 4 degrees off the dial's side, toward 12, on S and on both fronts.
+  // NOT IN DIMS: 22 teeth [R] S: 22 tips, all round, each within 1.2 degrees of an even step, with one 4 degrees off the dial's side toward 12. The 36's
+  // were not counted: [E] the same.
   const TEETH = size.own('crown', 'TEETH', 22), PHASE = 4 * DEG;
   const VALLEY = 2.67;            // NOT IN DIMS: the valleys [R] S: 0.89 of the crest's radius
   const LAND = 0.045;             // [E] the worn line along a crest
