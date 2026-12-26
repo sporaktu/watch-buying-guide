@@ -117,5 +117,5 @@ export const SIZES = {
   'yacht-master-37-268622': { diameter: 37, thickness: 10.8, lugToLug: 43.6 },   // M P P
   'yacht-master-42-226627': { diameter: 42, thickness: 11.6, lugToLug: 50.3 },   // M P P
   'land-dweller-40-127334': { diameter: 40, thickness: 9.7, lugToLug: 47.9 },   // M P R; the case's own ends, before the first link
-  'land-dweller-36-127234': { diameter: 36, thickness: 9.7, lugToLug: 43.4 },   // M P R
+  'land-dweller-36-127234': { diameter: 36, thickness: 9.7, lugToLug: 43.3 },   // M P R
 };
