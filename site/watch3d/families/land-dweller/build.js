@@ -34,6 +34,7 @@
 //   bracelet.js  'bracelet'  NOT async, loads in node with no M and no F, exports BRACELET, fills report.bracelet. All 23 links and the rows between.
 //   clasp.js     'clasp'     the coronet that opens it and the blades under the links.
 import { assemble } from '../assemble.js';
+import { colourless } from './dial-light.js';
 import { makeFinish } from './finish.js';
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
@@ -55,6 +56,8 @@ const lensOn = (size) => async (unit, { M, F, group }) => {
     const { buildLens } = size.part((await import('../datejust/lens.js')).default);
     unit.parts.lens = buildLens({ M, F, watch: group, see: [unit.parts.dial.group, unit.parts.hands.group] });
     unit.parts.lens.group.name = 'lens';
+    // the lens's two faces have materials of their own; its side is the crystal's and stays
+    unit.parts.lens.group.traverse((o) => { if (/, (top|ground edge)$/.test(o.name)) colourless(o.material); });
     unit.group.add(unit.parts.lens.group);
   } catch (err) { unit.own.warnings.push(`lens: left out (${err && err.message ? err.message : err})`); }
 };
