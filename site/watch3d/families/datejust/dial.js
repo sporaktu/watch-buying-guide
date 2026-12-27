@@ -10,6 +10,7 @@ import { mmCanvas, onCircle } from '../../kit/type.js';
 import { coronetSolid, drawCoronet } from './coronet.js';
 import { faceOf } from './faces.js';
 import { PRINT, WHITE } from './finish.js';
+import { ROOMS, facetMetal } from '../../kit/facet.js';
 import { relief } from '../../kit/gems.js';
 import { PEARL_SHINE, pearlTexture } from '../../kit/pearl.js';
 import { DAY, LAMP, SENT, sent, seenPlate, sunrayGround } from '../rolex-sunray.js';
@@ -402,11 +403,9 @@ export default (size) => {
   // ends with a hair bevel, a narrow flat top, and the lume a little below it.
   // NOT IN DIMS: the facet is 0.15 to 0.17 wide in plan on F; on picture e facet and wall show as 25 to 35, which gives its drop.
   const FACET = size.own('dial', 'FACET', 0.15), FACET_DROP = size.own('dial', 'FACET_DROP', 0.13);       // the flat top left between the facets must stay wider than the lume
+  const ROUND = 0.05;                      // [E] how far a facet's normal turns from its middle to its edge, of 1
   const NIP = 0.04, LUME_SUNK = size.own('dial', 'LUME_SUNK', 0.05), LUME_CORNER = size.own('dial', 'LUME_CORNER', 0.09);
-  // A size whose batons have the broad facet on all four sides, mitred at the corners: for each hour what its four facets show on Rolex's front, 0 to
-  // 255: the one toward the hour before, the one toward the next, the outer end, the inner end.
-  const FOUR = size.own('dial', 'FOUR_FACETS', null);
-  const seenLight = (v) => sent('#' + Math.round(v).toString(16).padStart(2, '0').repeat(3)).r;
+  const FOUR = size.own('dial', 'FOUR_FACETS', false);         // whether the batons have the broad facet on all four sides, mitred at the corners
   function batons(B) {
     const gold = mesher(), lume = mesher(), top = D.markerTop, z0 = D.dialZ - 0.04, W = B.w / 2, L = (B.r1 - B.r0) / 2, middle = (B.r0 + B.r1) / 2;
     const tilt = Math.atan2(FACET, FACET_DROP), side = (t) => [Math.cos(t), 0, Math.sin(t)], end = (t) => [0, Math.cos(t), Math.sin(t)];
@@ -424,9 +423,11 @@ export default (size) => {
         for (const e of [1, -1]) {
           const a = long ? [e * w(za), -e * l(za), za] : [e * w(za), e * l(za), za], b = long ? [e * w(za), e * l(za), za] : [-e * w(za), e * l(za), za];
           const d = long ? [e * w(zb), -e * l(zb), zb] : [e * w(zb), e * l(zb), zb], f = long ? [e * w(zb), e * l(zb), zb] : [-e * w(zb), e * l(zb), zb];
-          gold.tag(!facet ? 0 : FOUR ? 1 + seenLight(FOUR[h][long ? (e < 0 ? 0 : 1) : e > 0 ? 2 : 3]) : e);
-          const turn = (n) => dir([e * n[0], e * n[1], n[2]]);
-          gold.quad(at(a), at(b), at(f), at(d), turn(na), turn(na), turn(nb), turn(nb));
+          gold.tag(facet ? 1 : 0);
+          // a facet is a breath rounded, along and across, so that what it mirrors runs over it (kit/facet.js)
+          const k = facet ? ROUND : 0, turn = (n, end, out) => (long ? dir([e * (n[0] + k * out), e * n[1] + k * end, n[2]]) : dir([e * n[0] + k * end, e * (n[1] + k * out), n[2]]));
+          const [p, q] = long ? [-e, e] : [e, -e];
+          gold.quad(at(a), at(b), at(f), at(d), turn(na, p, 1), turn(na, q, 1), turn(nb, q, -1), turn(nb, p, -1));
         }
       };
       // each step ends at the same heights on the sides and the ends, so the corners meet
@@ -449,39 +450,9 @@ export default (size) => {
     return { gold: gold.geometry(), lume: lume.geometry() };
   }
 
-  // On F each baton has one long facet white and the other dark: the white one looks toward 11 o'clock, all round the dial [R]. In
-  // the studio both mirror the same grey for much of the day, and a white-gold frame is lost on a white dial. So the two are made
-  // to differ, as finish.js does for the hands, and change places with them when the watch is tipped far to 12 or to 6.
-  function twoFacets(gold) {
-    const m = gold.clone(), before = gold.onBeforeCompile, key = gold.customProgramCacheKey(), vary = 'varying float vFacet; varying vec2 vFacetOut;\n';
-    m.onBeforeCompile = (s, renderer) => {
-      s.vertexShader = `attribute float facet;\n${vary}${s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        vFacet = facet; vFacetOut = normalize( normal.xy + vec2( 1e-6 ) );`)}`;
-      // with four facets each has its own tone, 1 more than the light it sends; a dark one turns pale and a pale one dark as the watch is tipped
-      if (FOUR) s.fragmentShader = vary + s.fragmentShader.replace('#include <opaque_fragment>', `
-      #ifdef USE_ENVMAP
-        if ( vFacet > 0.5 ) {
-          vec3 eye = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
-          float tone = vFacet - 1.0, held = 0.5 + 0.5 * cos( 2.7 * dot( eye.xy, vec2( - 0.34, 0.94 ) ) );
-          outgoingLight = mix( outgoingLight, vec3( envMapIntensity * mix( clamp( 1.1 - tone, 0.05, 1.0 ), tone, held ) ), smoothstep( 0.1, 0.45, envMapIntensity ) );
-        }
-      #endif
-      #include <opaque_fragment>`);
-      else s.fragmentShader = vary + s.fragmentShader.replace('#include <opaque_fragment>', `
-      #ifdef USE_ENVMAP
-        if ( abs( vFacet ) > 0.5 ) {
-          vec3 eye = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
-          float lit = ( dot( vFacetOut, vec2( - 0.5, 0.866 ) ) + 0.16 * vFacet ) * cos( 2.7 * dot( eye.xy, vec2( - 0.34, 0.94 ) ) );
-          vec3 light = diffuseColor.rgb * envMapIntensity;
-          outgoingLight = mix( min( outgoingLight, 0.035 * light ), max( outgoingLight, 1.25 * light ), smoothstep( - 0.16, 0.16, lit ) );
-        }
-      #endif
-      #include <opaque_fragment>`);
-      before.call(m, s, renderer);          // a gold frame's colour goes over the two tones
-    };
-    m.customProgramCacheKey = () => `${key}|dj41 baton facets${FOUR ? ' four' : ''}`;
-    return m;
-  }
+  // On F each baton has one long facet white and the other dark: the white one looks toward 11 o'clock, all round the dial [R]. So that is where the light of
+  // the room they mirror stands.
+  const twoFacets = (gold) => facetMetal(gold, { light: ROOMS.marker(size.own('dial', 'MARKER_LIGHT', [-0.5, 0.866])), only: 'facet' });
 
   /** The coronet's room: its top is pale, its flanks bright toward 11 and black toward 5 [R]. */
   const CREST_ROOM = 'float side = dot( d.xy, vec2( - 0.34, 0.94 ) ); return mix( mix( 0.06, 1.25, smoothstep( - 0.45, 0.4, side ) ), 0.98 + 0.25 * side, smoothstep( 0.55, 0.85, d.z ) );';

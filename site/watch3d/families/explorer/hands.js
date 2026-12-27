@@ -5,11 +5,12 @@
 // - Shapes [R]: Rolex's fronts of 124270-0001 and 224270-0001 (45.7 px a mm), which show 10:10:31, each hand turned upright about its OWN
 //   pivot (what stands higher is shifted toward 12 in the picture) and the picture's 7 degree tilt taken out. Good to 0.02.
 //   The gold 124273-0001 has the steel one's hands. Heights and thickness are [E].
-// - STATED TRICK. The frames are flat plates, shaded as if they mirrored a white and a black half of a room, as on the fronts: white on
-//   the side toward 12, black on the other, with a fine bright line along the black side's edge. The change is not on the middle line
-//   there but about 0.1 to 0.3 to the black side of it, and about 0.14 wide. The hour and minute hubs are one piece with their hands and
-//   split as they are, as on the fronts, so only the cap is F.hub. See split().
+// - STATED TRICK. The frames are flat plates here, and mirror the room as if each were two facets that lean 13 degrees (kit/facet.js): on the
+//   fronts the side toward 12 is white and the other black, with a fine bright line along the black side's edge. The change is not on the
+//   middle line there but about 0.1 to 0.3 to the black side of it. The hour and minute hubs are one piece with their hands and
+//   split as they are, as on the fronts, so only the cap is F.hub.
 import * as THREE from '../../vendor/three.module.js';
+import { facetMetal } from '../../kit/facet.js';
 import { TAU, DEG, arc, roundPoly } from '../../kit/geo.js';
 
 const BEAT = 8;           // calibre 3230, 28,800 beats an hour: eight steps of the seconds hand a second
@@ -133,7 +134,7 @@ function leaves(r, y0, a, b, side = 1) {
 }
 
 // ------------------------------------------------------------------------------------------------------------ materials
-/** A material with F's own shader work kept (clone() drops it: the two tones, the gold), and more written into it. */
+/** A material with F's own shader work kept (clone() drops it: the gold), and more written into it. */
 function variant(from, key, more) {
   const m = from.clone(), before = from.onBeforeCompile, k = from.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); if (more) more(sh); };
@@ -141,28 +142,8 @@ function variant(from, key, more) {
   return m;
 }
 const swap = (text, from, to) => { if (!text.includes(from)) throw new Error(`the finish no longer has: ${from.slice(0, 50)}`); return text.replace(from, to); };
-/**
- * F.hand's two tones (datejust/finish.js), which it tells apart by how a roof leans, for a flat plate. `at`: how far the white runs over
- * the hand's middle line, mm. Which side is white goes by the hand's direction, as there. at null: one even tone all over (the seconds hand).
- * A chamfer of 45 degrees is always white; one of about 30 is black where it faces away from the light.
- */
-function split(F, at, white) {
-  return variant(F.hand, `${at} ${white}`, (sh) => {
-    sh.vertexShader = 'varying vec2 vHandAt;\nvarying vec2 vHandEdge;\n' + swap(sh.vertexShader, 'vHandSide = normal.z > 0.9 ? clamp( normal.x / 0.22, - 1.0, 1.0 ) : 0.0;', `vHandSide = normal.z > 0.2 ? 1.0 : 0.0;
-      vHandAt = position.xy;
-      vHandEdge = normal.z > 0.95 ? vec2( 0.0 ) : vec2( normal.z > 0.8 ? 2.0 : 1.0, dot( normalize( ( modelMatrix * vec4( normal.xy + vec2( 1e-6 ), 0.0, 0.0 ) ).xy ), vec2( - 0.34, 0.94 ) ) );`);
-    let f = swap(sh.fragmentShader, 'float handLit = vHandSide * ( dot( vHandAcross, handUp ) < 0.0 ? - 1.0 : 1.0 ) * cos( 2.7 * dot( handEye.xy, handUp ) );', `
-    float handTip = cos( 2.7 * dot( handEye.xy, handUp ) );
-    float handWay = ( dot( vHandAcross, handUp ) < 0.0 ? - 1.0 : 1.0 ) * ( handTip < 0.0 ? - 1.0 : 1.0 );
-    float handLit = ${at === null ? '1.0' : `0.7 * abs( handTip ) * ( vHandAt.x * handWay + ${at.toFixed(3)} )`};
-    if ( vHandEdge.x > 1.5 ) handLit = vHandEdge.y < - 0.25 ? - 1.0 : 1.0; else if ( vHandEdge.x > 0.5 ) handLit = 1.0;`);
-    // The display case turns a metal's room down to an eighth, and this drawn light with it: black hands on a black dial. So it is held
-    // a little over half there; at night, darker still, it goes out.
-    f = swap(f, 'vec3 handLight = diffuseColor.rgb * envMapIntensity;', 'vec3 handLight = diffuseColor.rgb * smoothstep( 0.05, 0.115, envMapIntensity ) * mix( 0.57, 1.0, min( envMapIntensity, 1.0 ) );');
-    f = swap(f, 'max( outgoingLight, handLight * 0.95 )', at === null ? `handLight * ${white.toFixed(3)}` : `max( outgoingLight, handLight * ${white.toFixed(3)} )`);
-    sh.fragmentShader = 'varying vec2 vHandAt;\nvarying vec2 vHandEdge;\n' + f;
-  });
-}
+/** F.hand for a flat plate. over: how far the pale facet runs over the hand's middle line, mm. Without it the plate is one face that leans to the light (the seconds hand). */
+const split = (F, over) => facetMetal(F.hand, { roof: over === undefined ? { lean: 11, hub: Infinity } : { lean: 13, over } });
 
 /** The angle of every hand at a local time, degrees clockwise from 12. */
 function angles(now) {
@@ -248,9 +229,9 @@ export default (size) => {
       mesh(g, pads.geometry(true), lume, `${name} lume`, false);
     };
     // Each pipe starts inside the hub below, so that no slit shows between them from the side.
-    hand('hour', hourShape(), D.hourZ, split(F, HOUR.split, 0.95), [HOUR.hub - 0.2, D.dialZ - 0.02]);
-    hand('minute', minuteShape(), D.minuteZ, split(F, MINUTE.split, 0.95), [MINUTE.hub - 0.06, D.hourZ - 0.02]);
-    hand('seconds', secondsShape(), D.secondsZ, split(F, null, 0.86), [SECONDS.boss - 0.05, D.minuteZ - 0.02], [[0.026, 45], [0.026, 60]]);
+    hand('hour', hourShape(), D.hourZ, split(F, HOUR.split), [HOUR.hub - 0.2, D.dialZ - 0.02]);
+    hand('minute', minuteShape(), D.minuteZ, split(F, MINUTE.split), [MINUTE.hub - 0.06, D.hourZ - 0.02]);
+    hand('seconds', secondsShape(), D.secondsZ, split(F), [SECONDS.boss - 0.05, D.minuteZ - 0.02], [[0.026, 45], [0.026, 60]]);
     {
       // the cap: a small turned button with a rounded edge, a groove, and the bright end of the pivot in it
       const m = mesher(), { r, pin } = CAP, z = D.capZ - 0.02, ring = edged(circle(r, 0, 48));

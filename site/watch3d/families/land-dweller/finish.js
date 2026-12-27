@@ -6,19 +6,20 @@
 //   under, underAO    the brushed wrist side of links and blades
 //   facet             cut faces too small for a true mirror: marker frames, the coronet, the 6 and the 9, hands' flat tops
 //   flutes            the fluted ring; needs the attribute `flute`, 1 on a face clockwise of its ridge and -1 on the other
-//   hand              hands and markers cut as a roof, ridge along their own Y (one face pale, one dark)
+//   hand              hands cut as a roof, ridge along their own Y; it mirrors a room of its own (kit/facet.js)
 //   lacquer, lume     the dial's gloss body (give it the painted canvas as map) and Chromalight, lit as the dial is (dial-light.js, which `lamp` belongs to)
 //   tint              the metal's own colour, for what is seen beside it
 // The AO ones carry grey vertex colours (attribute color); without them they draw black.
 //
 // All of it is the kit's metal with other settings: a room (rooms.js), a lay of the kit's scratches of its own, a shorter streak. The flute
-// stripes, the hands' two tones and the lume's frost are the Datejust's (families/datejust/finish.js), which this watch shares with every fluted Rolex
+// stripes, the hands' metal and the lume's frost are the Datejust's (families/datejust/finish.js), which this watch shares with every fluted Rolex
 // here; so are calm(), golden() and keepLight().
 import { dialLit } from './dial-light.js';
 import { landDwellerFlutes } from './flutes.js';
 import * as THREE from '../../vendor/three.module.js';
 import { calm, golden, makeFinish as datejustFinish, twin } from '../datejust/finish.js';
 import { keepLight } from '../datejust/caselight.js';
+import { ROOMS, TWELVE, facetMetal } from '../../kit/facet.js';
 import { makeRooms as datejustRooms } from '../datejust/rooms.js';
 import { POLISH_IN_CASE, ROWS_IN_CASE, SATIN_IN_CASE, makeRooms } from './rooms.js';
 
@@ -64,11 +65,12 @@ export function makeFinish(M, renderer, size) {
     const rows = () => { const m = metal(M.polished, 'rows', ROWS_IN_CASE, true, 0.6); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return gold(m); };
     const satin = (shaded, dim = 1) => { const m = metal(M.satin, 'satin', SATIN_IN_CASE, shaded); m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK; m.color.multiplyScalar(dim); return gold(m); };
     const facet = M.polished.clone(); facet.color.set(0xf2f2f2); facet.roughness = 0.3; facet.emissive.set(0xffffff); facet.emissiveIntensity = 0.08;
+    const hand = () => facetMetal(DJ.hand, { light: ROOMS.hand(TWELVE, 20) });        // its facets lean 20 degrees, hands.js
     // White Rolesor: the bezel is white gold, and so is everything raised on the dial, on steel and platinum alike.
     const ring = id === 'steel' ? 'white' : id, F = {
       id, satin: satin(false), satinAO: satin(true), polish: polish(false), polishAO: polish(true), rowsAO: rows(), under: satin(false, 0.9), underAO: satin(true, 0.9),
       facet: id === 'everose' ? gold(facet) : facet,
-      flutes: landDwellerFlutes(gold(twin(DJ.flutes), GOLD[ring], ring), size), hand: id === 'everose' ? gold(twin(DJ.hand)) : twin(DJ.hand),
+      flutes: landDwellerFlutes(gold(twin(DJ.flutes), GOLD[ring], ring), size), hand: id === 'everose' ? gold(hand()) : hand(),
       lacquer: DJ.lacquer, lume, lamp, lensRoom: DJ.lensRoom, bezelRoom: DJ.bezelRoom,
     };
     F.made = Object.values(F).filter((m) => m && m.isMaterial && m !== DJ.lacquer && m !== lume);
