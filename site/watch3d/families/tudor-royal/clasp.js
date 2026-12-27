@@ -111,7 +111,7 @@ export default (size) => {
     return g;
   }
 
-  async function buildClasp({ M, report, rooms, model, trim }) {
+  async function buildClasp({ M, report, rooms, model, trim, coat }) {
     const group = new THREE.Group();
     group.name = 'clasp';
     const metal = trim(model);
@@ -239,6 +239,8 @@ export default (size) => {
     }
 
     const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), sides: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: metal.satin, groove: metal.groove, dark: M.dark };
+    const plate = coat(model);
+    if (plate) for (const f of ['brushed', 'polished', 'sides', 'bright']) mats[f] = plate(mats[f]);
     const names = { brushed: 'satin steel', polished: 'polished steel', sides: 'polished sides', bright: 'safety catch', gold: 'shield', groove: 'engraved lines of the shield', dark: 'gaps' };
     const inner = new THREE.Group();
     let total = 0;

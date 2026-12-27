@@ -20,7 +20,7 @@ export { pickQuality, stepDown, goLightest };   // for the page, which decides w
 
 /** The parts of a watch that go round the wrist, among its group's children. */
 export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
-export { fullName, makePicker } from './picker.js';   // for the page, which has a picker and a caption of its own
+export { fullName, makePicker, refName } from './picker.js';   // for the page, which has a picker and a caption of its own
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
 // bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
@@ -1266,9 +1266,11 @@ export async function mount(container, options = {}) {
       undo.push(() => { bar.remove(); picker.el.remove(); container.classList.remove('w3-picking'); for (const p of ['--w3-top', '--w3-right']) container.style.removeProperty(p); });
       const fitBar = () => {
         const s = safeInsets(), side = sideLayout();
-        bar.hidden = !choosing; container.classList.toggle('w3-picking', choosing);
+        // A made-up version keeps its mark in sight with the picker closed too.
+        const m = current && current.model && ownFull() ? current.options.model(current.model()) : null, shown = choosing || !!(m && m.reimagined);
+        bar.hidden = !shown; container.classList.toggle('w3-picking', shown);
         bar.style.left = `${side ? side.frame.x : Math.max(12, s.left)}px`; bar.style.right = `${Math.max(12, s.right)}px`; bar.style.top = `${Math.max(12, s.top)}px`;
-        barFoot = choosing ? bar.offsetTop + bar.offsetHeight : 0;
+        barFoot = shown ? bar.offsetTop + bar.offsetHeight : 0;
         container.style.setProperty('--w3-top', `${barFoot + 8}px`);   // the wrist's own buttons stand under it (style.css),
         container.style.setProperty('--w3-right', `${beside ? side.panel + Math.max(12, s.right) + 8 : 8}px`);   // and beside the picker
       };

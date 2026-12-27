@@ -29,10 +29,14 @@ function phrase(axis, choice) {
 }
 
 /** The model in words, axis by axis: "white Rolesor, fluted bezel, Jubilee bracelet, mint green dial". without: an axis to
- *  leave out, for a sentence that has already said it (the watch's name says its size). */
+ *  leave out, for a sentence that has already said it (the watch's name says its size). A made-up version is told by its idea. */
 export function fullName(options, model, without) {
+  if (model.reimagined) return model.idea;
   return options.axes.filter((a) => a.id !== without).map((a) => phrase(a, choiceOf(a, model))).join(', ');
 }
+
+/** What a version goes by: "Reference 126334-0009", or, for one made up here, words that say the maker has none: never its own ref. */
+export const refName = (model) => (model.reimagined ? `Reimagined: not ${/^[AEIOU]/.test(model.brand) ? 'an' : 'a'} ${model.brand} reference` : `Reference ${model.ref}`);
 
 /** What else a choice moved, or '': "This also changed the metal: now white Rolesor." */
 export function movedWords(options, from, to, axis) {
@@ -53,8 +57,9 @@ function movedShort(options, from, to, axis) {
 
 /** What a screen reader is told once the watch wears the model: "Fluted bezel shown. This also ... Reference 126334-0009." */
 export function shownWords(options, from, to, axis) {
+  if (to.reimagined) return `${refName(to)}. ${to.idea} shown.`;
   const a = options.axes.find((x) => x.id === axis);
-  return [`${capital(phrase(a, choiceOf(a, to)))} shown.`, movedWords(options, from, to, axis), `Reference ${to.ref}.`].filter(Boolean).join(' ');
+  return [`${capital(phrase(a, choiceOf(a, to)))} shown.`, movedWords(options, from, to, axis), `${refName(to)}.`].filter(Boolean).join(' ');
 }
 
 let made = 0;   // for ids no other picker on the page has
@@ -87,7 +92,7 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
   el.setAttribute('aria-label', 'Configure the watch');
   el.hidden = true;
 
-  let options = null, rows = [];
+  let options = null, rows = [], ours = null;   // ours: the made-up versions, under a heading of their own; null for a watch that has none
   // The model last asked for, not the one worn: a second press before the first change is done builds on the first.
   let at = null, asks = 0;
 
@@ -99,6 +104,7 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
   /** The buttons of a row: only one is a tab stop, the chosen one unless the arrow keys have gone to another. */
   const stop = (row, on) => { for (const b of row.buttons) b.tabIndex = b === on ? 0 : -1; };
   const chosen = (row) => row.buttons.find((b) => b.getAttribute('aria-checked') === 'true');
+  const first = (row) => chosen(row) || open(row)[0];   // on a made-up version none of a row's choices is on
 
   function build() {
     rows = options.axes.map((axis, n) => {
@@ -135,28 +141,46 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
       set.addEventListener('pointerover', point);
       set.addEventListener('pointerleave', () => tell(row));
       set.addEventListener('focusin', (ev) => { stop(row, ev.target); point(ev); });
-      set.addEventListener('focusout', (ev) => { if (!set.contains(ev.relatedTarget)) { stop(row, chosen(row)); tell(row); } });
+      set.addEventListener('focusout', (ev) => { if (!set.contains(ev.relatedTarget)) { stop(row, first(row)); tell(row); } });
       set.addEventListener('keydown', (ev) => arrows(row, ev));
       return row;
     });
-    body.replaceChildren(...rows.map((r) => r.el));
+    ours = null;
+    if (options.reimagined.length) {
+      const title = make('p', 'wo-axis', 'Reimagined'), note = make('p', 'wo-note'), set = make('div', 'wo-set');
+      title.id = `${id}-ours`; note.id = `${id}-note`;
+      set.setAttribute('role', 'radiogroup'); set.setAttribute('aria-labelledby', title.id); set.setAttribute('aria-describedby', note.id);
+      ours = { axis: { name: 'Reimagined' }, el: make('div', 'wo-row wo-ours', make('div', 'wo-ours-head', title, note), set), models: options.reimagined, note };
+      ours.buttons = ours.models.map((m) => {
+        const b = button('', make('span', '', m.idea, make('small', 'wo-mark', 'Reimagined')));
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-label', `${m.idea}. ${refName(m)}`);
+        b.addEventListener('click', () => { if (m !== at) wear(m, '', shownWords(options, at, m)); });
+        return b;
+      });
+      set.append(...ours.buttons);
+      set.addEventListener('keydown', (ev) => arrows(ours, ev));
+      set.addEventListener('focusin', (ev) => stop(ours, ev.target));
+      set.addEventListener('focusout', (ev) => { if (!set.contains(ev.relatedTarget)) stop(ours, first(ours)); });
+    }
+    body.replaceChildren(...rows.map((r) => r.el), ...(ours ? [ours.el] : []));
     body.scrollTop = 0;
     below();
   }
 
   /** Above a grid of dots: the name of the one pointed at, or of the chosen one, and what else it would change. */
   function tell(row, b = chosen(row)) {
-    if (!row.named || !b) return;
-    const c = row.choices[row.buttons.indexOf(b)], more = also(c);
-    row.named.textContent = c.name;
+    if (!row.named) return;
+    const c = b && row.choices[row.buttons.indexOf(b)], more = c ? also(c) : '';   // none is chosen on a made-up version
+    row.named.textContent = c ? c.name : '';
     row.key.textContent = more ? `${capital(more)}.` : row.choices.some((x) => x.also.length) ? 'Small dots change other parts too.' : '';
   }
 
   /** Beside the title: how many versions there are, or, where the panel is too low for all the rows, which are further down. */
   function below() {
     if (!options) return;
-    const end = body.getBoundingClientRect().bottom - 30, out = body.clientHeight ? rows.filter((r) => r.el.getBoundingClientRect().top > end) : [];
-    count.textContent = out.length ? `Scroll for ${and(out.map((r) => r.axis.name.toLowerCase()))}` : `${options.models.length} versions`;
+    const end = body.getBoundingClientRect().bottom - 30, out = body.clientHeight ? [...rows, ...(ours && !ours.el.hidden ? [ours] : [])].filter((r) => r.el.getBoundingClientRect().top > end) : [];
+    count.textContent = out.length ? `Scroll for ${and(out.map((r) => r.axis.name.toLowerCase()))}` : `${options.models.length} versions${options.reimagined.length ? `, ${options.reimagined.length} reimagined` : ''}`;
   }
   body.addEventListener('scroll', below, { passive: true });
   new ResizeObserver(below).observe(body);
@@ -181,8 +205,17 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
         if (label && label.className === 'wo-group') label.hidden = set.hidden;
       }
       const here = open(row).find((b) => b === document.activeElement);
-      stop(row, here || chosen(row));
+      stop(row, here || first(row));
       tell(row, here);
+    }
+    if (ours) {   // those of the size showing
+      ours.models.forEach((m, n) => {
+        ours.buttons[n].hidden = !!m.watch && m.watch !== at.watch;
+        ours.buttons[n].setAttribute('aria-checked', m === at ? 'true' : 'false');
+      });
+      const shown = ours.models.find((m, n) => !ours.buttons[n].hidden);
+      ours.el.hidden = !shown;
+      if (shown) { ours.note.textContent = `Not made by ${shown.brand}. Our own take on this watch.`; stop(ours, open(ours).find((b) => b === document.activeElement) || first(ours)); }
     }
     priced();
     foot.title = name.textContent = capital(fullName(options, at));
@@ -192,7 +225,7 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
   function priced() {
     if (!at) return;
     const cost = priceOf ? priceOf(at.ref) : '';
-    ref.textContent = `Reference ${at.ref}`;
+    ref.textContent = refName(at);
     if (cost) ref.append(make('span', 'wo-price', cost));
   }
 
@@ -200,9 +233,13 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
 
   function press(axis, value) {
     const from = at, to = options.choose(from, axis, value);
-    if (to === from) return;
+    if (to !== from) wear(to, movedShort(options, from, to, axis), shownWords(options, from, to, axis));
+  }
+
+  /** Puts a version on the watch. note: what else it changed, for the panel; words: what a screen reader is told once it is on. */
+  function wear(to, note, words) {
     at = to;
-    moved.textContent = movedShort(options, from, to, axis);
+    moved.textContent = note;
     paint();
     const mine = ++asks, sold = options;
     busy(true);
@@ -211,7 +248,7 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
       busy(false);
       if (!done && sold === options) show(options, worn());
     };
-    onPick(to.ref, shownWords(options, from, to, axis)).then(settle, (err) => { settle(false); throw err; });
+    onPick(to.ref, words).then(settle, (err) => { settle(false); throw err; });
   }
 
   // The arrow keys go from choice to choice and Space or Enter picks one: picking on the way past, as radio buttons do in
@@ -240,5 +277,5 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
     paint();
   }
 
-  return { el, foot, show, priced, focus: () => { const b = rows.length && chosen(rows[0]); if (b) b.focus({ preventScroll: true }); } };
+  return { el, foot, show, priced, focus: () => { const b = rows.length && first(rows[0]); if (b) b.focus({ preventScroll: true }); } };
 }

@@ -301,7 +301,21 @@ async function watchList(prices, bad) {
   vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
   const from = (...p) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...p)).href);
   const sold = {};   // how many versions each watch's own file gives it
-  const { choicesOf } = await from('kit', 'options.js'), ids = w.window.WBMWatches.map((x) => x.id);
+  const { choicesOf, readOptions } = await from('kit', 'options.js'), ids = w.window.WBMWatches.map((x) => x.id);
+  // The versions we make up (docs/watch3d-reimagined.md): readOptions wants a name that is no maker's reference, the real version each is a
+  // take on, and the line that says what the idea is, and refuses one among the real versions, so a watch always opens on a real one. A
+  // price or a market figure for one is refused below, as for any key that is not a version sold.
+  const checkReimagined = (options, watch, bad) => {
+    if (!options) return;
+    const at = `watches/${watch.id}`;
+    let sold = null;
+    try { sold = readOptions(options); } catch (err) { bad(`${at}: ${err.message}`); return; }
+    for (const m of sold.reimagined) {
+      if (m.brand !== watch.brand) bad(`${at}: ${m.ref} says it is not made by "${m.brand}", and the watch's brand is "${watch.brand}"`);
+      if (m.idea.length > 80 || /[.!]$/.test(m.idea)) bad(`${at}: the idea of ${m.ref} should be one short line without a full stop, 80 letters at most`);
+      if (/\$|£|€|\b(?:ref|reference|buy|price)\b/i.test(m.idea) || sold.models.some((x) => m.idea.toUpperCase().includes(x.ref.toUpperCase()))) bad(`${at}: the idea of ${m.ref} has a price or a reference in it`);
+    }
+  };
   for (const id of Object.keys(prices)) if (!ids.includes(id)) bad(`watch-prices.json: "${id}" isn't a watch in site/watches.js`);
   const entry = (e, at) => {
     const FIELDS = ['state', 'amount', 'currency', 'by', 'source', 'url', 'date', 'year', 'note', 'every'];
@@ -347,6 +361,7 @@ async function watchList(prices, bad) {
   };
   for (const id of ids) {
     const { about } = await from('watches', id, 'index.js'), { keys, words } = choicesOf(about), at = `watch-prices.json: ${id}`;
+    checkReimagined(about.options, w.window.WBMWatches.find((x) => x.id === id), bad);
     sold[id] = keys.length;
     let p = prices[id];
     if (p && p.same) { if (!prices[p.same] || prices[p.same].same) bad(`${at} is the same as "${p.same}", which has no entry of its own`); p = prices[p.same]; }

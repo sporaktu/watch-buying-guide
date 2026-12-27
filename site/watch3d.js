@@ -110,8 +110,8 @@
     return a;
   };
   let wanted = null;   // { id, ref } or { id, strap }: the model or strap on its way to the watch, from the stage's onWant
-  /** What the watch showing wears, or is about to, as the prices name it; another watch, or a flat dial, is as it comes. */
-  const wornBy = id => (on && handle && !pending && handle.about && handle.about.id === id ? { ref: handle.options && handle.model, strap: handle.about.straps && handle.strap, ...(wanted && wanted.id === id ? wanted : null) } : {});
+  /** What the watch showing wears, or is about to, as the prices name it; another watch, or a flat dial, is as it comes, and a made-up version is that from the start, so that no price shows while it loads. */
+  const wornBy = id => (on && handle && !pending && handle.about && handle.about.id === id ? { ref: handle.options && handle.model, strap: handle.about.straps && handle.strap, ...(wanted && wanted.id === id ? wanted : null) } : refAsked && refAsked.id === id && madeUp(refAsked.ref) ? { ref: refAsked.ref } : {});
   // Called whenever the watch, its model or its strap changes, and when the prices arrive.
   function priced() {
     tellRoom();
@@ -142,7 +142,9 @@
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
   let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
   let refAsked = null;    // { id, ref }: the address's ?ref= on arrival, Back or Forward, and its watch, until that shows
-  const readRef = q => q && (q.get('ref') || q.get('model') || q.get('strap'));   // model: a second name for it, read but never written; strap: a version named by the strap it had before the watch had options
+  // A made-up version (kit/options.js, reimagined) has an address of its own, watch/<id>/<its ref>/, so that a link to it has a preview that says so.
+  const madeUp = ref => /^reimagined-/i.test(ref || '');
+  const readRef = q => q && (q.get('ref') || q.get('model') || q.get('strap') || pathRef());   // model: a second name for it, read but never written; strap: a version named by the strap it had before the watch had options
   // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
@@ -241,7 +243,7 @@
     if (!about) return;   // another size is being built: onModel follows
     const sold = handle.options, model = sold && sold.model(wornBy(about.id).ref || handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
-    const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model, 'size')}` : about.caption || base;
+    const named = model ? `${nameOf(about.id)}. ${kit.refName(model)}${model.reimagined ? '.' : ':'} ${kit.fullName(sold, model, 'size')}` : about.caption || base;
     cap.classList.toggle('model', !!model);   // room for three lines, whichever model it wears (style.css)
     cap.textContent = named.replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
     priced();
@@ -257,14 +259,15 @@
   const unturn = () => { turnedFrom = ''; blank.textContent = wristAsked ? 'On the wrist' : byHand; };
   const BASE = window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
   const relHere = () => location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : '';
-  const pathWatchId = () => { const m = /^watch\/([a-z0-9-]+)\/?$/.exec(relHere()); return m && faceOf(m[1]) ? m[1] : null; };
-  const watchUrl = (id, q) => BASE + 'watch/' + encodeURIComponent(id) + '/' + (q ? '?' + q : '');
+  const pathWatchId = () => { const m = /^watch\/([a-z0-9-]+)(?:\/reimagined-[a-z0-9-]+)?\/?$/.exec(relHere()); return m && faceOf(m[1]) ? m[1] : null; };
+  const pathRef = () => (/^watch\/[a-z0-9-]+\/(reimagined-[a-z0-9-]+)\/?$/.exec(relHere()) || [])[1] || null;
+  const watchUrl = (id, q, made) => BASE + 'watch/' + encodeURIComponent(id) + '/' + (made ? encodeURIComponent(made.toLowerCase()) + '/' : '') + (q ? '?' + q : '');
   const shareUrlOf = id => {
     const u = new URLSearchParams();
     const v = view.value || turnedFrom;
     if (v && v !== 'hero') u.set('view', v);
     const st = strapOf(); if (st) u.set('strap', st);
-    const rf = refOf(id); if (rf && rf !== st) u.set('ref', rf);
+    const rf = refOf(id); if (rf && rf !== st && !madeUp(rf)) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
     if (wristAsked) for (const k in wristLook) if (wristLook[k] !== 'usual' && k !== 'usual') u.set(k, wristLook[k]);
@@ -279,7 +282,7 @@
       const t = cur.get('time'), d = cur.get('date');
       if (t) { u.set('time', t); if (d) u.set('date', d); }
     } catch (e) {}
-    return watchUrl(id, u.toString());
+    return watchUrl(id, u.toString(), madeUp(rf) && rf);
   };
   let inPop = false;
   const mark = (push) => {
@@ -406,8 +409,9 @@
   };
   const shareDataOf = id => {
     const f = faceOf(id), w = f ? WATCHES[f] : null;
-    const title = w ? w.fullName : '3D watch';
-    const text = w
+    const rf = refOf(id), m = madeUp(rf) && handle && handle.options ? handle.options.model(rf) : null;
+    const title = w ? (madeUp(rf) ? 'Reimagined: ' : '') + w.fullName : '3D watch';
+    const text = m ? `${m.idea}. Not made by ${m.brand}.` : w
       ? (w.lowQuality
         ? 'The ' + w.name + ' in 3D. ' + w.note
         : 'The ' + w.name + ' in 3D. Turn it over, get close to the dial, case, crown, bezel and bracelet, or see the lume at night.')
@@ -962,10 +966,10 @@
     const face = dials.current(), id = idOf(face), up = on && handle && !pending && handle.about ? handle : null, about = up && up.about, P = prices();
     const w = id && (window.WBMWatches || []).find(x => x.id === id), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn, allOf(id)), m = d && P.market(id, worn);
     const model = up && up.options && up.options.model(worn.ref || up.model), made = model ? kit.fullName(up.options, model, 'size') : '', note = about && w && w.note ? ` ${w.note}` : '';
-    const text = (model ? `Reference ${model.ref}. ${made.charAt(0).toUpperCase() + made.slice(1)}` : about && about.caption || cap.textContent).replace(/[.\s]*$/, '');
+    const text = (model ? `${kit.refName(model)}. ${made.charAt(0).toUpperCase() + made.slice(1)}` : about && about.caption || cap.textContent).replace(/[.\s]*$/, '');
     return {
       handle: up, waiting: on && !up && failRow.hidden, flat: !on, worn: on && !!wristAsked, brand: w ? w.brand : '', name: w ? w.name : face,
-      cool: coolNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref: model ? `Reference ${model.ref}` : '', made,
+      cool: coolNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref: model ? kit.refName(model) : '', made,
       price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
       configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && / versions$/.test(rowOf(id).choices),
@@ -1042,8 +1046,8 @@
       else if (handle && !pending) {
         refAsked = null;
         if (handle.options) {
-          const to = (handle.options.model(readRef(qs)) || { ref: handle.first }).ref;
-          toModel(to, to === handle.model ? '' : 'Reference ' + to + ' shown.');
+          const m = handle.options.model(readRef(qs)) || handle.options.model(handle.first);
+          toModel(m.ref, m.ref === handle.model ? '' : kit.refName(m) + ' shown.');
         }
         if (handle.setView) handle.setView(targetView, true);
         if (strapAsked && handle.setStrap) handle.setStrap(strapAsked).then(() => { straps(); priced(); }, () => {});

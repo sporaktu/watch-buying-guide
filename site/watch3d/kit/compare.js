@@ -8,7 +8,7 @@
 import { loadingDial, painted } from '../../js/loading-dial.js';
 import { makeList } from '../../js/watch-list.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
-import { fullName, makePicker } from './picker.js';
+import { fullName, makePicker, refName } from './picker.js';
 import { SIZES } from '../sizes.js';
 import { pickQuality, stepDown } from './quality.js';
 
@@ -217,7 +217,7 @@ export async function openCompare(page) {
     const p = ui.get(seat), worn = { ref: seat.ref, strap: seat.strap, ...seat.want };
     const model = seat.sold && seat.sold.model(worn.ref), strap = seat.straps && seat.straps.find(s => s.id === worn.strap);
     for (const h of [p.t, p.r]) h.size.textContent = sizeWords(seat.id, model && model.ref);
-    for (const h of [p.t, p.r]) h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model, 'size')}` : strap ? strap.name : '';
+    for (const h of [p.t, p.r]) h.what.textContent = model ? `${refName(model)}${model.reimagined ? '.' : ':'} ${fullName(seat.sold, model, 'size')}` : strap ? strap.name : '';
     cost(seat);
   }
   /** Another model or strap for a watch: its label follows at once, before the new parts are built. */

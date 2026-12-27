@@ -89,6 +89,10 @@ To bake a new watch's soft shading (`?baked=1`, off by default), run `node tools
 
 A watch sold in many versions gives its choices in `about.options` (see the comment on `mount` in `site/watch3d/kit/stage.js`): the axes (metal, bezel, dial) and the models really sold, each with its reference. `site/watch3d/kit/options.js` says which model a choice leads to, the one that keeps most of the rest, and `site/watch3d/kit/picker.js` draws the panel behind the Configure button, on the page and in full screen. A choice may carry a colour for a dot (`swatch`), a label it shares with others like it (`group`: "Roman numerals") and its words for the caption (`phrase`); the comment at the top of the picker says how. A choice not sold with the rest is offered paler and says what else it changes. The caption then names the reference, and the address carries it (`?ref=126334-0009`, left out for the first model; a reference the watch hasn't got opens the first; `?model=` is read too). A version may also carry `was`, the id it had while the watch only had a list of straps: old addresses (`?strap=fabric`) and old comparisons then still open it.
 
+### To add a reimagined version
+
+A version the maker does not make goes in `about.options.reimagined`, a list beside `models`, with a `ref` that starts with `reimagined-`, the real version it is a take on (`of`), the `brand` and one line that says what the `idea` is. Configure shows it under its own heading, marked, with no reference and no price, and nothing that counts, prices or picks a watch meets it. Its share page and picture say Reimagined. The steps and the rules are in [docs/watch3d-reimagined.md](docs/watch3d-reimagined.md); the first are four gold plated versions of the Tudor Royal 40 mm.
+
 ### Families: one model in several sizes
 
 A model made in several sizes is one watch in the lists, with Size as the first choice in its Configure panel. Each size stays a watch of its own underneath, with its own folder, build, measurements, address (`/watch/datejust-36-126233/`), share page and prices. The family is declared once, in `window.WBMFamilies` in `site/watches.js`:

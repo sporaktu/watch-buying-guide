@@ -233,11 +233,11 @@ export default (size) => {
 
   async function buildCrystal({ M }) { return { group: crystal(M) }; }
 
-  async function buildBezel({ M, report, rooms, model, trim }) {
+  async function buildBezel({ M, report, rooms, model, trim, coat }) {
     const group = new THREE.Group();
     group.name = 'bezel';
-    const ring = bezelGeometry(), { polished: metal, flat, rib } = trim(model);
-    group.add(part(ring.cut, metal, 'bezel body', true), part(ring.flats, flat, 'bezel flats', true), part(ring.ribs, rib, 'bezel ribs', true), part(underside(), metal, 'bezel underside'), part(steelRing(), brightSteel(M.polishedAO, rooms), 'bezel steel ring'));
+    const ring = bezelGeometry(), { polished: metal, flat, rib } = trim(model), plate = coat(model), steel = brightSteel(M.polishedAO, rooms);
+    group.add(part(ring.cut, metal, 'bezel body', true), part(ring.flats, flat, 'bezel flats', true), part(ring.ribs, rib, 'bezel ribs', true), part(underside(), metal, 'bezel underside'), part(steelRing(), plate ? plate(steel) : steel, 'bezel steel ring'));
     if (report) {
       let triangles = 0, casters = 0;
       group.traverse((o) => {

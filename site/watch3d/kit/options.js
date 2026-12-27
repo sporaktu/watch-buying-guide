@@ -9,8 +9,13 @@
 //                      every version that is really sold, the default one first: a value for each axis, and its reference;
 //                      was: 'fabric', what addresses called it before the watch had options (the id of a strap), still found
 //                      gone: true on one the maker no longer sells, kept because the watch was built as it
+//     reimagined: [{ ref: 'reimagined-plated-18k', of: '126300-0005', brand: 'Rolex', idea: 'Steel Datejust, plated in gold', ... }, ...],
+//                      left out by nearly all: versions nobody makes, thought up here (docs/watch3d-reimagined.md). They are a list
+//                      of their own so that all that reads models (counts, prices, picks, the version a watch opens with) never
+//                      meets one. ref starts with reimagined- and is no maker's number; of is the real version it is a take on;
+//                      idea says in a line what it is; the rest is what build() needs, as in a model
 //   }
-// Only what is in models can be shown. A choice that is not sold with the rest moves to the sold version nearest to it.
+// Only what is in models can be chosen. A choice that is not sold with the rest moves to the sold version nearest to it.
 
 /**
  * What can be changed on a watch, read from its about: the one place that says which watches are customizable. keys has every
@@ -25,11 +30,15 @@ export function choicesOf(about) {
   return { keys: keys.length > 1 ? keys : [], words: [many(models, 'versions'), many(straps, 'straps')].filter(Boolean).join(', ') };
 }
 
+/** What the reference of a made-up version looks like: no maker's does. */
+export const MADE_UP = /^reimagined-[a-z0-9]+(?:-[a-z0-9]+)*$/i;
+
 /** Reads a watch's options once and answers the page's and the stage's questions about them. Throws on a table that is not sound. */
-export function readOptions({ axes, models }) {
+export function readOptions({ axes, models, reimagined = [] }) {
   if (!axes.length || !models.length) throw new Error('options need at least one axis and one model');
   const byRef = new Map(), seen = new Map(), plain = (ref) => String(ref).toUpperCase();     // an address may have it in small letters, as some makers do
   for (const m of models) {
+    if (m.reimagined || MADE_UP.test(m.ref)) throw new Error(`${m.ref} is made up: it belongs in options.reimagined, not among the models`);
     if (byRef.has(plain(m.ref))) throw new Error(`the reference ${m.ref} is listed twice`);
     byRef.set(plain(m.ref), m);
     for (const a of axes) if (!a.choices.some((c) => c.id === m[a.id])) throw new Error(`${m.ref}: "${m[a.id]}" is not a choice of ${a.id}`);
@@ -42,11 +51,23 @@ export function readOptions({ axes, models }) {
     if (byRef.has(plain(m.was))) throw new Error(`${m.ref}: "${m.was}" is another version's name already`);
     byRef.set(plain(m.was), m);
   }
+  const made = reimagined.map((m) => ({ ...m, reimagined: true }));
+  for (const m of made) {
+    if (!MADE_UP.test(m.ref) || m.ref !== m.ref.toLowerCase()) throw new Error(`the made-up version "${m.ref}" should be called reimagined-..., in small letters, digits and hyphens`);
+    if (byRef.has(plain(m.ref))) throw new Error(`the reference ${m.ref} is listed twice`);
+    if (!models.some((x) => x.ref === m.of)) throw new Error(`${m.ref}: of is "${m.of}", which is not one of the models`);
+    for (const k of ['idea', 'brand']) if (typeof m[k] !== 'string' || !m[k].trim()) throw new Error(`${m.ref} has no ${k}`);
+    byRef.set(plain(m.ref), m);
+  }
   for (const a of axes) for (const c of a.choices) if (!models.some((m) => m[a.id] === c.id)) throw new Error(`nothing is sold with ${a.id} "${c.id}"`);
+
+  /** The model itself, or the real one a made-up version is a take on: a choice made from there leads back to what is sold. */
+  const real = (m) => (m.reimagined ? byRef.get(plain(m.of)) : m);
 
   /** The model to show when `axis` is set to `value` on the model `from`: the one that keeps most of the rest, earlier axes first,
    *  and of those one still sold before one that is gone. */
   function choose(from, axis, value) {
+    from = real(from);
     let best = null, most = -1;
     for (const m of models) {
       if (m[axis] !== value) continue;
@@ -58,20 +79,22 @@ export function readOptions({ axes, models }) {
   }
 
   return {
-    axes, models,
+    axes, models, real,
+    /** The made-up versions, each marked reimagined: true. */
+    reimagined: made,
     first: models[0],
     /** The model the watch opens with; a family's table (kit/family.js) has one for each size. */
     firstOf: () => models[0],
-    /** The model with that reference, or with that older name (was), or null. */
+    /** The model with that reference, or with that older name (was), or the made-up version called that, or null. */
     model: (ref) => byRef.get(plain(ref)) || null,
     choose,
     /** The axes, other than the one just set, on which the two models differ. */
-    moved: (from, to, axis) => axes.filter((a) => a.id !== axis && from[a.id] !== to[a.id]),
-    /** What the picker shows for one axis: every choice, which one is on, and what else each would change. */
+    moved: (from, to, axis) => axes.filter((a) => a.id !== axis && real(from)[a.id] !== real(to)[a.id]),
+    /** What the picker shows for one axis: every choice, which one is on (none on a made-up version), and what else each would change. */
     row(from, axis) {
       return axes.find((a) => a.id === axis).choices.map((c) => {
         const to = choose(from, axis, c.id);
-        return { ...c, on: from[axis] === c.id, ref: to.ref, also: axes.filter((a) => a.id !== axis && from[a.id] !== to[a.id]).map((a) => a.id) };
+        return { ...c, on: !from.reimagined && from[axis] === c.id, ref: to.ref, also: axes.filter((a) => a.id !== axis && real(from)[a.id] !== to[a.id]).map((a) => a.id) };
       });
     },
   };

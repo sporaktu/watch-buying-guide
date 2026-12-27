@@ -30,6 +30,20 @@ where the maker's run from 208 to 237.
 
 On the wrist `tools/wrist-depth.mjs` passes at 160, 193 and 215 mm: nothing lies deeper than 0.25 mm in the skin (limit 0.29).
 
+## The four reimagined versions
+
+Not Tudor's (docs/watch3d-reimagined.md): the steel watch with the silver dial, M2840D1A0-0004, as it would look plated all over in 20 microns of
+yellow gold, `reimagined-plated-18k` and `reimagined-plated-24k`; and the steel and gold watch with the champagne dial, M2840D1A3-0002, plated
+the same way, `reimagined-plated-18k-champagne` and `reimagined-plated-24k-champagne`. No shape is new.
+
+- Gold: case, end facets, slots, bezel and the ring inside it, crown and its tube, every link, pins, clasp inside and out, case back and its engraving.
+  The ring inside the bezel is gilded because a plater takes the crystal and the movement out and dips the rest.
+- As on the watch it is a take on: dial, print, windows, discs, rehaut, crystal, lume, and the hands and markers, which on both references are yellow gold already [M].
+- `finish.js`: the bezel, crown, slim rows and shield wear the trim of the steel and gold watch (for 24 kt the same with its three golds moved); all other steel wears a
+  coat, its own material with a gold for each brightness, so the grain, the light room and the floors stay. The grain keeps 85% of its depth [E].
+- 18 kt is fitted to Tudor's picture, bezel against bezel; 24 kt is that times the measured difference between fine gold and 18 kt 3N. Both are explained at `COAT`.
+- `case.js` and `back.js` are built once for all versions: `wearer()` changes their metal.
+
 ## Which watch
 The 2026 Royal in its 40 mm size: steel case and five-row bracelet, solid yellow gold bezel, champagne sunray dial with
 applied gold sticks, day at 12, date at 3, calibre MT5633. Sources, figures and their marks are in

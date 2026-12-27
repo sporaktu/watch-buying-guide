@@ -60,7 +60,8 @@ export function joinSizes(family, optionsOf) {
     { id: SIZE, name: 'Size', choices: parts.map((p) => ({ id: p.watch, name: p.name, phrase: p.name })) },
     ...head.sold.axes.map((a, i) => ({ ...a, choices: merge(parts.map((p) => p.sold.axes[i].choices), `${family.id}: ${a.id}`) })),
   ];
-  const all = readOptions({ axes, models: parts.flatMap((p) => p.sold.models.map((m) => ({ ...m, [SIZE]: p.watch, watch: p.watch }))) });
+  const every = (list) => parts.flatMap((p) => p.sold[list].map((m) => ({ ...m, [SIZE]: p.watch, watch: p.watch })));
+  const all = readOptions({ axes, models: every('models'), reimagined: every('reimagined') });
   const own = axes.slice(1), part = new Map(parts.map((p) => [p.watch, p]));
   const swatch = (axis, id) => (axis.choices.find((c) => c.id === id) || {}).swatch;
 
@@ -81,7 +82,7 @@ export function joinSizes(family, optionsOf) {
   }
   /** As readOptions' choose; null for a choice the size of `from` is not sold with. */
   function choose(from, axis, value) {
-    if (axis === SIZE) return value === from.watch ? from : toSize(from, value);
+    if (axis === SIZE) return value === from.watch ? from : toSize(all.real(from), value);
     const to = part.get(from.watch).sold;
     if (!to.models.some((m) => m[axis] === value)) return null;
     return all.model(to.choose(from, axis, value).ref);
@@ -93,7 +94,7 @@ export function joinSizes(family, optionsOf) {
     firstOf: (watch) => (part.has(watch) ? all.model(part.get(watch).sold.first.ref) : null),
     row: (from, axis) => axes.find((a) => a.id === axis).choices.map((c) => {
       const to = choose(from, axis, c.id);
-      return to ? { ...c, on: from[axis] === c.id, ref: to.ref, also: all.moved(from, to, axis).map((a) => a.id) } : { ...c, on: false, ref: null, also: [], hidden: true };
+      return to ? { ...c, on: from[axis] === c.id && (axis === SIZE || !from.reimagined), ref: to.ref, also: all.moved(from, to, axis).map((a) => a.id) } : { ...c, on: false, ref: null, also: [], hidden: true };
     }),
   };
 }
