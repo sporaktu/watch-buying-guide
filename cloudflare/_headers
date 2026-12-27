@@ -77,6 +77,11 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# Exchange rates refreshed daily (tools/fetch-rates.mjs): always revalidate so visitors get the latest rates.
+/data/rates.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 # 3D content-hash table read by sw.js: always revalidate.
 /watch3d/files.json
   ! Cache-Control

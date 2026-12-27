@@ -18,6 +18,7 @@ import {
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
+import { fetchRates } from './fetch-rates.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let SITE = path.join(ROOT, 'site');
@@ -33,13 +34,16 @@ function parseArgs(argv) {
   let outDir = path.join(ROOT, 'dist');
   let siteDir = SITE;
   let version = null;
+  let refreshRates = !!(process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out') outDir = path.resolve(argv[++i] || '');
     else if (a === '--site') siteDir = path.resolve(argv[++i] || '');
     else if (a === '--version') version = argv[++i] || '';
+    else if (a === '--fetch-rates') refreshRates = true;
+    else if (a === '--no-fetch-rates') refreshRates = false;
     else if (a === '--help' || a === '-h') {
-      console.log('usage: node tools/build.mjs [--site site] [--out dist] [--version dev|auto|<id>]');
+      console.log('usage: node tools/build.mjs [--site site] [--out dist] [--version dev|auto|<id>] [--fetch-rates|--no-fetch-rates]');
       process.exit(0);
     } else {
       console.error(`unknown option: ${a}`);
@@ -56,7 +60,7 @@ function parseArgs(argv) {
     process.exit(2);
   }
   SITE = siteDir;
-  return { outDir, version };
+  return { outDir, version, refreshRates };
 }
 
 const sha = (buf, len = 8) => createHash('sha256').update(buf).digest('hex').slice(0, len);
@@ -154,7 +158,7 @@ function staticPreloads(metafile, outRelFromDist, baseDirFromDist) {
 }
 
 async function main() {
-  const { outDir, version } = parseArgs(process.argv.slice(2));
+  const { outDir, version, refreshRates } = parseArgs(process.argv.slice(2));
   const stamped = version !== 'dev';
   const t0 = performance.now();
 
@@ -165,6 +169,13 @@ async function main() {
   // 1. Copy static non-code assets verbatim (omitting markdown notes, source maps, and files we rebuild).
   for (const dir of ['data', 'icons', 'img', 'maplibre', 'og', 'world']) {
     cpSync(path.join(SITE, dir), path.join(outDir, dir), { recursive: true });
+  }
+  // On deploy builds (Cloudflare Workers Builds or --fetch-rates), refresh dist/data/rates.json from ECB fail-safe.
+  if (refreshRates) {
+    await fetchRates({
+      outPath: path.join(outDir, 'data', 'rates.json'),
+      fallbackPath: path.join(SITE, 'data', 'rates.json'),
+    });
   }
   mkdirSync(path.join(outDir, 'fonts'), { recursive: true });
   for (const f of readdirSync(path.join(SITE, 'fonts'))) {

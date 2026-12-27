@@ -8,8 +8,10 @@ import { SITE_BASE, still } from './util.js';
 import { data } from './data.js';
 import { keepOffline } from './offline.js';
 import { start } from './nav.js';
+import { startRates, usdNodes } from './usd.js';
 
 start();   // the floating bar, as on every page
+startRates();
 
 const make = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };
 // ?light=classic: the builds in the studio's light they were judged in, not the display case (as on the home page).
@@ -112,8 +114,8 @@ function card(run, scored, parts){
   btn.addEventListener('click', () => openLive(run, pic, btn, say));
   const view = make('a', '', 'Open the full viewer'); view.href = `${SITE_BASE}watch/${run.watch}/${CLASSIC ? '?light=classic' : ''}`;
   const star = w && w.featured ? make('span', 'b-star', 'In the main watch list') : null;
-  const faults = run.faults && run.faults.length ? make('details', '', make('summary', '', 'Known faults'), make('ul', '', ...run.faults.map(f => make('li', '', f)))) : null;
-  const notes = run.notes ? make('details', '', make('summary', '', 'Notes on this run'), make('p', '', run.notes)) : null;
+  const faults = run.faults && run.faults.length ? make('details', '', make('summary', '', 'Known faults'), make('ul', '', ...run.faults.map(f => make('li', '', ...usdNodes(f))))) : null;
+  const notes = run.notes ? make('details', '', make('summary', '', 'Notes on this run'), make('p', '', ...usdNodes(run.notes))) : null;
   const art = make('article', 'b-run', pic, say,
     make('div', 'b-name', make('h4', '', run.model), known(run.date) ? make('span', '', day(run.date)) : null, star,
       w && w.lowQuality ? make('span', '', 'Lower-quality render') : null),
@@ -131,7 +133,7 @@ function draw(B){
     const last = v => v === null || v === undefined ? Infinity : v;
     const rank = r => { const t = total((r.scores || {}).final, B.parts); return t === null ? -1 : t; };
     runs.sort((x, y) => rank(y) - rank(x) || (last(x.totalMinutes) === last(y.totalMinutes) ? 0 : last(x.totalMinutes) - last(y.totalMinutes)));
-    const sec = make('section', 'b-group', make('div', 'sec-head', make('h2', '', b.name), make('p', '', (b.ref ? `The ${b.ref}. ` : '') + b.intro)));
+    const sec = make('section', 'b-group', make('div', 'sec-head', make('h2', '', b.name), make('p', '', ...usdNodes((b.ref ? `The ${b.ref}. ` : '') + b.intro))));
     sec.id = b.id;
     const grid = list => make('div', 'b-runs', ...list.map(r => card(r, scored, B.parts)));
     if (scored) {

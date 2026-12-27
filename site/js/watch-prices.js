@@ -7,9 +7,9 @@
 // lists show plain names. When the words are ready they are in window.WBMPrices and the document gets a wbm-prices event,
 // for the scripts that are not modules (watch3d.js, dials.js) and the kit, which is handed them by the page.
 
+import { CURRENCIES, formatApprox, getRates, parseProsePrices, rateNoteShort, startRates } from './usd.js';
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const SIGN = { USD: '$', GBP: '£', EUR: '€', CHF: 'CHF ', AUD: 'A$', CAD: 'CA$' };
-const COIN = { GBP: 'pounds', EUR: 'euros', CHF: 'Swiss francs', AUD: 'Australian dollars', CAD: 'Canadian dollars' };
 // Where a price was read: [in the details, in a label, in a label with very little room].
 const BY = {
   maker: ['checked', 'list price', 'list'],
@@ -22,19 +22,26 @@ const BY = {
 const BASIS = { asking: 'asking', sold: 'sold for' };
 
 const month = (date) => `${MONTHS[+date.slice(5, 7) - 1]} ${date.slice(0, 4)}`;
-const coins = (n, currency) => (SIGN[currency || 'USD'] || `${currency} `) + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
-const money = (e) => coins(e.amount, e.currency);
+const signOf = (currency) => (CURRENCIES[currency || 'USD'] ? CURRENCIES[currency || 'USD'].sign : `${currency} `);
+const coinOf = (currency) => (currency && currency !== 'USD' ? (CURRENCIES[currency] ? CURRENCIES[currency].name : currency) : '');
+const coins = (n, currency) => signOf(currency) + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const moneyWith = (e, rates) => {
+  const base = coins(e.amount, e.currency);
+  const approx = formatApprox(e.amount, e.amount, e.currency, rates);
+  return approx ? `${base} (${approx})` : base;
+};
 
-/** An entry in as few words as say it: "$8,950", "Price on request", "Discontinued, was $6,450 (2025)". */
-export function shortWords(e) {
+/** An entry in as few words as say it: "$8,950", "€2,700 (≈ $2,890)", "Price on request", "Discontinued, was $6,450 (2025)". */
+export function shortWords(e, rates = null) {
   if (e.state === 'request') return 'Price on request';
-  if (e.state === 'discontinued') return e.amount ? `Discontinued, was ${money(e)} (${e.year})` : 'Discontinued';
+  if (e.state === 'discontinued') return e.amount ? `Discontinued, was ${moneyWith(e, rates)} (${e.year})` : 'Discontinued';
   if (e.state === 'unknown') return 'Price not known';
-  return money(e);
+  return moneyWith(e, rates);
 }
 
 /** The words for a list as tools/data.mjs writes it. Pure, so node can run it too. */
-export function makePrices(list) {
+export function makePrices(list, rates = null) {
+  const money = (e) => moneyWith(e, rates);
   /** The entry of what the watch wears: its reference where it has options, its strap where it has straps; the first without. */
   const entry = (id, worn = {}) => {
     const w = list[id];
@@ -65,7 +72,7 @@ export function makePrices(list) {
     const own = known(ids);
     if (!own.length) return '';
     const sold = own.flatMap(entries).filter((e) => !e.state);
-    if (!choices(ids) || !sold.length) return shortWords(entry(own[0]));
+    if (!choices(ids) || !sold.length) return shortWords(entry(own[0]), rates);
     return `from ${money(sold.reduce((a, b) => (b.amount < a.amount ? b : a)))}`;
   }
   /** The market figures for what it wears: { for, grey, used } of its group of versions, or null where none was looked up. */
@@ -73,17 +80,19 @@ export function makePrices(list) {
     const w = list[id], at = w && w.market && w.at ? w.at[[worn.ref, worn.strap].filter(Boolean).join('+') || Object.keys(w.at)[0]] : 0;
     return (w && w.market && w.market[at]) || null;
   }
-  /** One market line in words: { name, range, text, source, url, end }. range is the figures alone, '' where there are none. text stops where the source's name follows, end closes the sentence. */
+  /** One market line in words: { name, range, text, source, url, end, foreign }. range is the figures alone, '' where there are none. text stops where the source's name follows, end closes the sentence. */
   function marketLine(name, m, e) {
-    if (!m || m.state === 'unread') return { name, range: '', text: 'no figure found', source: '', url: '', end: '.' };
-    if (m.state === 'thin') return { name, range: '', text: 'not enough sales to say', source: '', url: '', end: '.' };
-    const range = m.low === m.high ? coins(m.low, m.currency) : `${coins(m.low, m.currency)} to ${coins(m.high, m.currency)}`;
+    if (!m || m.state === 'unread') return { name, range: '', text: 'no figure found', source: '', url: '', end: '.', foreign: false };
+    if (m.state === 'thin') return { name, range: '', text: 'not enough sales to say', source: '', url: '', end: '.', foreign: false };
+    const baseRange = m.low === m.high ? coins(m.low, m.currency) : `${coins(m.low, m.currency)} to ${coins(m.high, m.currency)}`;
+    const approx = formatApprox(m.low, m.high, m.currency, rates);
+    const range = approx ? `${baseRange} (${approx})` : baseRange;
     // Beside the list price of the version showing, where both are in one currency: all of the range over it, or all under it.
     const base = e && e.amount && (e.currency || 'USD') === (m.currency || 'USD') ? e.amount : 0, was = e && e.state === 'discontinued' ? 'its last list price' : 'list price';
     const side = !base ? '' : m.low > base ? `, over ${was}` : m.high < base ? `, under ${was}` : '';
     // Few listings are said to be few: a figure from one or two is a price asked, not yet a going rate.
     const few = m.count === 1 ? ' in one listing' : m.count > 1 ? ` in ${m.count} ${m.basis === 'sold' ? 'sales' : 'listings'}` : '';
-    return { name, range, text: `${BASIS[m.basis]} ${m.count === 1 ? '' : 'about '}${range}${few}`, source: m.source, url: m.url, end: `, ${month(m.date)}${side}.` };
+    return { name, range, text: `${BASIS[m.basis]} ${m.count === 1 ? '' : 'about '}${range}${few}`, source: m.source, url: m.url, end: `, ${month(m.date)}${side}.`, foreign: !!approx };
   }
   return {
     entry, choices, price, count,
@@ -93,22 +102,34 @@ export function makePrices(list) {
     label(id, worn, tight = false) {
       const e = entry(id, worn);
       if (!e) return '';
-      if (e.state) return tight && e.amount ? `Was ${money(e)} (${e.year})` : shortWords(e);
-      return `${shortWords(e)} ${BY[e.by][tight ? 2 : 1]}, ${month(e.date)}`;
+      if (e.state) return tight && e.amount ? `Was ${money(e)} (${e.year})` : shortWords(e, rates);
+      return `${shortWords(e, rates)} ${BY[e.by][tight ? 2 : 1]}, ${month(e.date)}`;
     },
     /** The price of what it wears by itself: "$8,950". */
-    short: (id, worn) => { const e = entry(id, worn); return e ? shortWords(e) : ''; },
-    /** The details: { price, kind, about, source, url, more }, or null. kind says in two or three words what price it is. about ends where the source's name follows. ids: a family's
+    short: (id, worn) => { const e = entry(id, worn); return e ? shortWords(e, rates) : ''; },
+    /** The details: { price, kind, about, source, url, more, rateNote }, or null. kind says in two or three words what price it is. about ends where the source's name follows. ids: a family's
      *  watches, as for price: what can be changed is then counted over all of them. */
     details(id, worn, ids = id) {
       const e = entry(id, worn);
       if (!e) return null;
+      const coin = coinOf(e.currency);
       const how = e.by && `${BY[e.by][0]} ${month(e.date)}`;
-      const about = !e.state ? `${COIN[e.currency] ? `List price in ${COIN[e.currency]}, no dollar price found,` : 'US list price,'} ${how}`
-        : e.state === 'unknown' ? `Last checked ${month(e.date)}` : e.state === 'request' ? `The maker shows no price, ${how}` : e.amount ? `Last US list price, ${how}` : `No longer made, ${how}`;
+      const about = !e.state ? `${coin ? `List price in ${coin}, no dollar price found,` : 'US list price,'} ${how}`
+        : e.state === 'unknown' ? `Last checked ${month(e.date)}` : e.state === 'request' ? `The maker shows no price, ${how}` : e.amount ? `${coin ? `Last list price in ${coin},` : 'Last US list price,'} ${how}` : `No longer made, ${how}`;
       const can = choices(ids), from = can && price(ids);
-      const kind = e.state ? 'List price' : e.by === 'dealer' ? 'Dealer’s price' : e.by === 'press' ? 'Press report' : COIN[e.currency] ? 'List price' : 'US list price';
-      return { price: shortWords(e), kind, about, source: e.source || '', url: e.url || '', note: e.note || '', more: can ? `Customizable: ${can}${/^from/.test(from) ? `, ${from}` : ''}.` : '' };
+      const kind = e.state ? 'List price' : e.by === 'dealer' ? 'Dealer’s price' : e.by === 'press' ? 'Press report' : coin ? 'List price' : 'US list price';
+      const m = group(id, worn);
+      const hasForeign = !!(
+        (e.amount && formatApprox(e.amount, e.amount, e.currency, rates))
+        || (from && from.includes('≈'))
+        || (e.note && rates && parseProsePrices(e.note).some((h) => formatApprox(h.low, h.high, h.currency, rates)))
+        || (m && [m.grey, m.used].some((x) => x && x.low && formatApprox(x.low, x.high, x.currency, rates)))
+      );
+      return {
+        price: shortWords(e, rates), kind, about, source: e.source || '', url: e.url || '', note: e.note || '',
+        more: can ? `Customizable: ${can}${/^from/.test(from) ? `, ${from}` : ''}.` : '',
+        rateNote: hasForeign ? rateNoteShort(rates) : '',
+      };
     },
     /** The market prices, for the details only: { for, lines }, or null for a watch with none in the data. for names the versions they cover. */
     market(id, worn) {
@@ -119,13 +140,19 @@ export function makePrices(list) {
   };
 }
 
-let asked = null;
+let asked = null, savedList = null;
+function publish() {
+  if (!savedList) return;
+  window.WBMPrices = makePrices(savedList, getRates());
+  document.dispatchEvent(new Event('wbm-prices'));
+}
 /** Fetches the list, once, and tells the page. A failure is forgotten, so the next call tries again. */
 export function start() {
-  // The cool movements (cool.js) come with them, so that a list or the page is laid out once. Without them there are no marks.
+  // The cool movements (cool.js) and exchange rates (usd.js) come with them, so that a list or the page is laid out once.
   const cool = (m) => Promise.all([import('./cool.js'), m.data('movements')]).then(([c, list]) => { window.WBMCool = c.makeCool(list); }, (e) => { console.warn('No marks for cool movements.', e); });
-  return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m)])).then(([list]) => {
-    window.WBMPrices = makePrices(list);
-    document.dispatchEvent(new Event('wbm-prices'));
+  return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m), startRates()])).then(([list]) => {
+    savedList = list;
+    publish();
+    document.addEventListener('wbm-rates', publish);
   }).catch(() => { asked = null; }));
 }

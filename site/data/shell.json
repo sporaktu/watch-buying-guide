@@ -63,6 +63,7 @@
   "js/sections.js",
   "js/site.js",
   "js/tags.js",
+  "js/usd.js",
   "js/util.js",
   "js/watch-list.js",
   "js/watch-prices.js",

@@ -210,7 +210,7 @@ export async function openCompare(page) {
   function cost(seat) {
     const p = ui.get(seat), P = page.prices(), worn = seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap, ...seat.want } : { ref: seat.asked, ...seat.want };
     const text = P ? P.label(soldBy(seat, worn.ref), worn, most < 3) : '';   // fewer words on a phone
-    for (const h of [p.t, p.r]) h.cost.textContent = text;
+    for (const h of [p.t, p.r]) { if (window.WBMUsd) window.WBMUsd.decorate(h.cost, text); else h.cost.textContent = text; }
   }
   /** Under the name: the reference or strap the watch wears, or is about to, and its price. */
   function told(seat) {

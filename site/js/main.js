@@ -9,8 +9,10 @@ import { $, PAGE, quietFocus, parseSharePath } from './util.js';
 import { ORDER, ensure, mod, setAddress, listPage } from './sections.js';
 import { start } from './nav.js';
 import { keepOffline } from './offline.js';
+import { startRates } from './usd.js';
 
 const bar = start();
+startRates();
 
 // watch3d.js has run by now and has said whether the 3D watch opens: the stage no longer keeps its room for it (style.css).
 if ($('dialStage')) $('dialStage').classList.remove('soon');

@@ -9,6 +9,7 @@ import { pager, readPage, pageText, clampPages } from './pager.js';
 import { setAddress, urlOf, listPage } from './sections.js';
 import { PAGES } from './pages.js';
 import { data } from './data.js';
+import { showRateNote, usdHtml } from './usd.js';
 
 // data/brands.json: the price tiers and their rows ([name, country, what it's known for, typical new price, standout
 // watch, note]), each brand's links and photo, its ratings, which brands are microbrands, why each is worth a look, and which
@@ -73,8 +74,8 @@ all.forEach(x => { x.models = MODELS[x.r[0]] || []; });
 function modelsHtml(x){
   if (!x.models.length) return '';
   const li = (m, i) => `<li${m.pic ? ' class="pic"' : ''}>${m.pic ? `<button type="button" class="zoom" data-mb="${esc(x.r[0])}" data-mi="${i}" aria-label="${esc(x.r[0] + ' ' + m.name)}: larger photo and details"><img ${photoAttrs(m.pic, 'model')} alt="${esc(x.r[0] + ' ' + m.name)}" loading="lazy" decoding="async" width="600" height="600"></button>` : ''}<span class="mn">${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name)}</span>`+
-    `<span class="mf">${[m.type && m.type[0].toUpperCase() + m.type.slice(1), m.sizes, m.movement, m.price].filter(Boolean).map(esc).join(' · ')}</span>`+
-    (m.desc ? `<span class="mdesc">${esc(m.desc)}</span>` : '') + `</li>`;
+    `<span class="mf">${[m.type && m.type[0].toUpperCase() + m.type.slice(1), m.sizes, m.movement, m.price].filter(Boolean).map(usdHtml).join(' · ')}</span>`+
+    (m.desc ? `<span class="mdesc">${usdHtml(m.desc)}</span>` : '') + `</li>`;
   return `<details class="models"><summary>Main models<span>${x.models.length}</span></summary><ul>${x.models.map(li).join('')}</ul></details>`;
 }
 const lo = x => x.rng ? x.rng[0] : Infinity;
@@ -159,6 +160,7 @@ export function controls(){
     saveTier(); changed();
   });
   render();
+  showRateNote(document.querySelector('#index .page-head'));
 }
 
 const METERS = [['known','Known'],['value','Value'],['cred','Cred'],['cool','Cool']];
@@ -181,7 +183,7 @@ function brandShareData(x){
 }
 function rowHtml(x){
   const r = x.r, sl = brandSlug(r[0]), sm = shareMeta(r[0]);
-  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}${x.gone?' gone':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.status?`<span class="tag gone">${esc(x.status.label)}</span>`:''}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.gone?'<small>when it was sold new</small>':x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.status&&x.status.note?`<span class="y"><b>${esc(x.status.label)}</b>${esc(x.status.note)}</span>`:''}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'My take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
+  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}${x.gone?' gone':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.status?`<span class="tag gone">${esc(x.status.label)}</span>`:''}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${usdHtml(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${usdHtml(r[3])}${x.gone?'<small>when it was sold new</small>':x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.status&&x.status.note?`<span class="y"><b>${esc(x.status.label)}</b>${usdHtml(x.status.note)}</span>`:''}${x.steel?`<span class="y stl"><b>Steel</b>${usdHtml(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'My take'}</b>${usdHtml(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
 }
 // The rows after the last page: what they depend on is as the last drawing left it.
 let tail = [0, ''];
@@ -329,13 +331,14 @@ export function init(){
     openShot(`<div class="shot-grid"><div class="photo"><img ${photoAttrs(m.pic, 'one')} alt="${esc(x.r[0] + ' ' + m.name)}" width="240" height="240"></div><div class="body">
       <p class="maker">${esc(x.r[0])}<span>${esc(x.r[1])}</span></p>
       <h3>${esc(m.name)}</h3>
-      ${m.price ? `<p class="price">${esc(m.price)}</p>` : ''}
-      ${rows.length ? `<dl class="specs">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-      ${m.desc ? `<p class="why">${esc(m.desc)}</p>` : ''}
+      ${m.price ? `<p class="price">${usdHtml(m.price)}</p>` : ''}
+      ${rows.length ? `<dl class="specs">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${usdHtml(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${m.desc ? `<p class="why">${usdHtml(m.desc)}</p>` : ''}
       ${m.url ? `<p class="shot-more"><a href="${esc(m.url)}" target="_blank" rel="noopener">More about this model</a></p>` : ''}
     </div></div>`, x.r[0] + ' ' + m.name, true);
   });
   render();
+  showRateNote(document.querySelector('#index .page-head'));
 }
 // Show what an address says (/brands/?show=all&sort=az&page=3). Anything it leaves out is as the page first opens, so a
 // link shows the same list to everyone who follows it.
