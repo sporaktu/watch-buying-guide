@@ -1,6 +1,7 @@
 // This watch's own finishes, made once by index.js and handed to every part as F. The rest of the steel is the kit's
 // (M.polished, M.brushed and their AO twins). Colours were judged against the maker's front picture; see the research file.
 import * as THREE from '../../vendor/three.module.js';
+import { facetMetal } from '../../kit/facet.js';
 import { golden, twin } from '../datejust/finish.js';
 
 /** The green lacquer, sampled on the maker's picture at 0,113,66 (upper half) and 0,93,52 (lower half): one even colour. */
@@ -200,6 +201,13 @@ export function makeFinish(M, renderer) {
   // The gold of the markers, the coronet and the hands, by metal: 'white' is F.gold itself. A part takes it as it took F.gold:
   // F.goldOf('yellow').clone(), then its own room and roughness.
   const goldOf = (metal) => (metal === 'white' ? gold : gild(gold, metal, 'applied'));
+  // The same for a hand in two facets, which mirrors the room `light` (kit/facet.js). The room goes on the steel first and the gold over it: the other way round
+  // the hand would bring along the least light of F.gold, as strong as whatever was drawn before it.
+  const facets = new Map();
+  const facetGold = (metal, light) => {
+    if (!facets.has(light)) facets.set(light, facetMetal(gold, { light }));
+    return metal === 'white' ? facets.get(light) : gild(facets.get(light), metal, 'applied');
+  };
   /** wear(model) for a part built once. meshes: [mesh, its name in WORN]. Steel gets back the very material it was built with. */
   const wearer = (meshes) => {
     const built = meshes.map(([mesh]) => mesh.material);
@@ -213,8 +221,9 @@ export function makeFinish(M, renderer) {
   const forget = (steel) => { for (const g of (golds.get(steel) || new Map()).values()) g.dispose(); golds.delete(steel); };
   const dispose = () => {
     for (const r of rooms.values()) r.dispose();
+    for (const m of facets.values()) m.dispose();
     // The stage frees what the meshes wear at the end, not the metal they have taken off.
     for (const [steel, made] of golds) for (const m of [steel, ...made.values()]) m.dispose();
   };
-  return { bezel, rehaut, gold, goldOf, wearer, steelOf, forget, lacquer, lume, side, sideAO, fluted, backFluted, claspEdge, claspBlade, coverEdge, coverInside, room, dispose };
+  return { bezel, rehaut, gold, goldOf, facetGold, wearer, steelOf, forget, lacquer, lume, side, sideAO, fluted, backFluted, claspEdge, claspBlade, coverEdge, coverInside, room, dispose };
 }
