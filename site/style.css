@@ -199,8 +199,16 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 .dial-price p+p{margin-top:3px}
 .dial-price b{font-size:19px;font-weight:500;color:var(--ink);margin-right:2px}
 .dial-price span{font-weight:500;color:var(--ink);margin-right:2px}
+.dial-price span.usd{font-weight:400;color:var(--muted);margin-right:0}
+.dial-price b .usd{font-size:15px}
 .dial-price small{font-size:14px}
 .dial-price a{color:inherit;text-underline-offset:3px}
+/* Live USD equivalents beside non-USD prices (js/usd.js). */
+.usd{font-weight:400;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.usd:empty{display:none}
+html.has-usd .usd-old{display:none}
+.rates-note{margin:10px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.rates-note[hidden]{display:none}
 .jump{display:flex;flex-wrap:wrap;background:var(--ink)}
 .jump a{color:var(--ground);text-decoration:none;padding:14px 22px;font-size:16px;font-weight:500}
 .jump a:first-child{padding-left:20px}
@@ -461,7 +469,8 @@ section{margin-top:88px}
 .maker{font-size:15px;font-weight:600}
 .maker span{font-weight:400;color:var(--muted);margin-left:10px}
 .card h3{font-size:25px;font-weight:400;line-height:1.14;letter-spacing:-.015em;margin-top:-10px}
-.price{font-size:30px;font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.price{font-size:30px;font-weight:300;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.price>.usd{font-size:.56em;letter-spacing:0}
 .price small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:6px}
 .price small:empty{display:none}
 
@@ -860,8 +869,9 @@ html:has(.wl.sheet){overflow:hidden}
 .wo-set .wo-mark{display:inline-block;margin:3px 0 1px;padding:0 5px;border:1px solid currentColor;font-size:12px;line-height:1.4}
 .wo-ours .wo-set button>span{display:flex;flex-direction:column;align-items:flex-start}
 .wo-foot{flex:none;padding:8px 12px 10px;border-top:1px solid var(--rule);line-height:1.35}
-.wo-ref{font-weight:500}
-.wo-price{float:right;margin-left:12px;font-variant-numeric:lining-nums tabular-nums}
+.wo-ref{font-weight:500;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.wo-price{margin-left:auto;font-variant-numeric:lining-nums tabular-nums}
+.wo-price .usd{font-size:.9em}
 .wo-name{clear:both}
 .wo-moved{color:var(--muted)}
 .wo-moved:empty{display:none}

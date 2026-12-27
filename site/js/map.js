@@ -3,6 +3,7 @@ import { BRAND_INDEX as IX } from './brands.js';
 import { PICKS } from './picks.js';
 import { PAGE, SITE_BASE, shareBase, SHARE_ICON, shareMeta, shareLink } from './util.js';
 import { pathOf } from './pages.js';
+import { usdNodes } from './usd.js';
 
 // Drawn on its own page, and over the list on a brand's page (sections.js).
 export function init() {
@@ -441,18 +442,18 @@ export function init() {
     H('p', 'md-from', main, r[1]); H('p', 'md-known', main, r[2]);
     box.insertAdjacentHTML('beforeend', IX.meters(x));            // the same four rating bars as the list
     const dl = H('dl', 'md-facts', box), fact = name => { const row = H('div', '', dl); H('dt', '', row, name); return H('dd', '', row); };
-    fact(x.gone ? 'Price when sold new' : 'Typical new').textContent = r[3] + (x.lines && !x.gone ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
+    fact(x.gone ? 'Price when sold new' : 'Typical new').append(...usdNodes(r[3] + (x.lines && !x.gone ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '')));
     a(fact('Standout watch'), r[7], r[4], true);
-    if (x.steel) fact('Steel').textContent = x.steel.line;
-    if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'My picks' : 'My pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, `${SITE_BASE}${pathOf('picks')}?pick=${encodeURIComponent(p.key)}`, p.model); H('span', '', li, ', ' + p.price); }); }
+    if (x.steel) fact('Steel').append(...usdNodes(x.steel.line));
+    if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'My picks' : 'My pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, `${SITE_BASE}${pathOf('picks')}?pick=${encodeURIComponent(p.key)}`, p.model); H('span', '', li).append(', ', ...usdNodes(p.price)); }); }
     const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), sm = shareMeta(r[0]), copyB = H('button', 'copy-link share-btn', acts, ''), clr = H('button', '', acts, 'Clear');
     go.type = copyB.type = clr.type = 'button';
     copyB.innerHTML = `${SHARE_ICON}<span class="share-lbl">${sm.label}</span>`;
     copyB.setAttribute('aria-label', sm.name);
     copyB.title = sm.name;
     box.insertAdjacentHTML('beforeend', IX.scores(x));            // the same three combined scores as the list
-    if (x.status && x.status.note) { const y = H('p', 'md-why', box); H('b', '', y, x.status.label); y.append(x.status.note); }
-    if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'My take'); y.append(x.why); }   // the same reason as on its row in the list
+    if (x.status && x.status.note) { const y = H('p', 'md-why', box); H('b', '', y, x.status.label); y.append(...usdNodes(x.status.note)); }
+    if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'My take'); y.append(...usdNodes(x.why)); }   // the same reason as on its row in the list
     if (IX.modelsHtml) box.insertAdjacentHTML('beforeend', IX.modelsHtml(x));   // the same main models as on its row
     go.addEventListener('click', () => IX.reveal(x));
     copyB.addEventListener('click', () => shareLink(copyB, { title: r[0], text: `${r[2]} (${[r[1], r[3], x.status && x.status.label].filter(Boolean).join(' · ')}).`, url: shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/' }));

@@ -22,7 +22,7 @@ const VERSION = 'dev';
 // When hosted on a shared origin (such as sporaktu.github.io), the guide shares the browser's store of caches with
 // other sites there: every name here starts with NS, and the worker only ever deletes names that do.
 const NS = 'wbm-', shellOf = v => NS + 'shell-' + v;
-const SHELL = shellOf(VERSION), PHOTOS = NS + 'photos', META = NS + 'meta', KEPT3D = NS + '3d';
+const SHELL = shellOf(VERSION), PHOTOS = NS + 'photos', META = NS + 'meta', KEPT3D = NS + '3d', RATES = NS + 'rates';
 const ROOT = new URL('./', self.location).href, PAGES = ROOT + 'sw-pages';
 const at = path => new URL(path, ROOT).href;
 const MAX_PHOTOS = 600;
@@ -84,6 +84,7 @@ self.addEventListener('fetch', e => {
     else if (isAppPage(path)) e.respondWith(page(e, path));
     return;
   }
+  if (path === 'data/rates.json') { e.respondWith(rates(e)); return; }
   e.respondWith(path.startsWith('img/') ? photo(e) : code(e));
 });
 
@@ -129,6 +130,16 @@ async function keepSeen(urls){
     if (typeof u !== 'string' || !u.startsWith(ROOT)) continue;
     const path = u.slice(ROOT.length).split(/[?#]/)[0];
     if (!path || path === 'index.html' || path === 'sw.js' || path.endsWith('/') || path.endsWith('/index.html')) continue;
+    if (path === 'data/rates.json') {
+      try {
+        const ratesCache = await caches.open(RATES), key = at('data/rates.json');
+        if (!await ratesCache.match(key)) {
+          const r = await fetch(u, {cache: 'force-cache'});
+          if (r.status === 200) await ratesCache.put(key, r);
+        }
+      } catch { /* gone offline */ }
+      continue;
+    }
     const c = path.startsWith('img/') ? photos : shell;
     try {
       if (await c.match(u, {ignoreVary: true}) || await kept3d(path, VERSION)) continue;
@@ -316,6 +327,26 @@ async function code(e){
     return r;
   } catch (err) {
     const hit = await caches.match(e.request, {cacheName: SHELL, ignoreVary: true, ignoreSearch: true}) || await kept3d(path, of || VERSION);
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+// ---- Exchange rates (data/rates.json): always asked from the server first so cached pages get today's rates;
+// the last good copy is kept only as an offline fallback (and js/usd.js still ignores it past its staleness limit).
+async function rates(e){
+  const key = at('data/rates.json');
+  try {
+    const r = await fetch(e.request, {cache: 'no-cache'});
+    if (r.status === 200) {
+      const copy = r.clone();
+      e.waitUntil(caches.open(RATES).then(c => c.put(key, copy)).catch(() => {}));
+    } else if (r.status === 404) {
+      e.waitUntil(caches.open(RATES).then(c => c.delete(key)).catch(() => {}));
+    }
+    return r;
+  } catch (err) {
+    const hit = await caches.match(key, {cacheName: RATES});
     if (hit) return hit;
     throw err;
   }

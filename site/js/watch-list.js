@@ -80,9 +80,11 @@ export function makeList(owner) {
         g.el.setAttribute('role', 'group'); g.el.setAttribute('aria-label', row.brand);
         groups.push(g);
       }
+      const priceSpan = (text) => { const s = make('span', 'wl-price'); if (window.WBMUsd) window.WBMUsd.decorate(s, text); else s.textContent = text; return s; };
       const words = make('span', 'wl-words', make('span', 'wl-name', row.name));
-      if (row.cool) words.append(make('span', 'wl-line', ...(row.price ? [make('span', 'wl-price', row.price)] : []), make('span', 'wl-cool', make('i', 'jewel'), row.cool.word)), ...(cools ? [make('span', 'wl-why', row.cool.why)] : []));
-      for (const [cls, text] of [['wl-price', row.cool ? '' : row.price], ['wl-more', row.more], ['wl-note', row.note]]) if (text) words.append(make('span', cls, text));
+      if (row.cool) words.append(make('span', 'wl-line', ...(row.price ? [priceSpan(row.price)] : []), make('span', 'wl-cool', make('i', 'jewel'), row.cool.word)), ...(cools ? [make('span', 'wl-why', row.cool.why)] : []));
+      if (!row.cool && row.price) words.append(priceSpan(row.price));
+      for (const [cls, text] of [['wl-more', row.more], ['wl-note', row.note]]) if (text) words.append(make('span', cls, text));
       const o = make('div', 'wl-row', words);
       if (row.choices) o.append(make('span', 'wl-choices', row.choices));
       o.id = `${id}-${items.length}`;
@@ -259,7 +261,8 @@ export function dressSelect(select, { row, name = 'Watch', title = 'Choose a wat
     if (select.selectedIndex < 0) return;
     order();
     const r = rowOf(select.value), more = [r.price, r.choices].filter(Boolean).join(' · ');
-    words.textContent = fullName(r); cost.textContent = more;
+    words.textContent = fullName(r);
+    if (window.WBMUsd) window.WBMUsd.decorate(cost, more); else cost.textContent = more;
     b.setAttribute('aria-label', [`${name}: ${fullName(r)}`, r.price, r.choices, r.note].filter(Boolean).join(', '));
     b.title = fullName(r);
     list.refresh();

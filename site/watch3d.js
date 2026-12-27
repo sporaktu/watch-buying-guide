@@ -118,12 +118,14 @@
     const id = idOf(dials.current()), P = prices(), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn, allOf(id));
     cost.hidden = !d;
     if (!d) return;
-    const main = bit('p', bit('b', d.price), ' ' + d.about, d.source && ', ', d.source && from(d.source, d.url), '.', d.note && ` ${d.note}`, d.more && ` ${d.more}`);
+    const U = window.WBMUsd;
+    const dec = (text) => (U ? U.decorateNodes(text) : [text]);
+    const main = bit('p', bit('b', ...dec(d.price)), ' ' + d.about, d.source && ', ', d.source && from(d.source, d.url), '.', ...(d.note ? [' ', ...(U ? U.nodes(d.note) : [d.note])] : []), ...(d.more ? [' ', ...dec(d.more)] : []));
     const m = P.market(id, worn);
     cost.replaceChildren(main, ...(m ? [
-      ...m.lines.map(l => bit('p', bit('span', l.name), ' ' + l.text, l.source && ', ', l.source && from(l.source, l.url), l.end)),
+      ...m.lines.map(l => bit('p', bit('span', l.name), ' ', ...dec(l.text), l.source && ', ', l.source && from(l.source, l.url), l.end)),
       bit('p', bit('small', m.lines.length ? `Market prices are ${m.for ? `for ${m.for}. They’re ` : ''}approximate, and they move.` : `Grey market and used: ${m.for}.`)),
-    ] : []));
+    ] : []), ...(d.rateNote ? [bit('p', bit('small', d.rateNote))] : []));
   }
   document.addEventListener('wbm-prices', () => {
     fillPicker(); priced(); tally.textContent = countWords();

@@ -38,6 +38,7 @@ html.comparing{overflow:hidden!important}
 .cmp-what,.cmp-size,.cmp-price{color:var(--soft);font-size:14px;line-height:1.3;font-variant-numeric:lining-nums tabular-nums}
 .cmp-what:empty,.cmp-size:empty,.cmp-price:empty{display:none}
 .cmp-size,.cmp-price{color:inherit}
+.cmp-price .usd{color:var(--soft);font-size:.92em}
 .cmp-tile button,.cmp-tile select{background:transparent;color:inherit;border-color:var(--line)}
 .cmp-tile select option{background:var(--paper);color:var(--ink)}
 .cmp-tile button:hover,.cmp-tile select:hover{background:transparent;border-color:currentColor}

@@ -14,6 +14,7 @@ import { $, still, brandSlug, quietFocus, SITE_BASE } from './util.js';
 import { pathOf } from './pages.js';
 import { setAddress } from './sections.js';
 import { data } from './data.js';
+import { usdNodes } from './usd.js';
 import { WORLD, TURN, NEAREST, scaleAt, metres, unflat, radius, frame, readMap, pinsOf, clusterer, fan } from './hq-geo.js';
 
 // How near the map goes for a town, for a country with one office, for an office whose street is known, and for one known by its town.
@@ -147,9 +148,9 @@ export async function init(){
     const link = (to, text) => { const a = el('a', '', text); a.href = SITE_BASE + to; links.append(a); };
     link(`brand/${brandSlug(p.row)}/`, 'Brand page'); if (p.rated) link(`${pathOf('map')}?brand=${brandSlug(p.row)}`, 'Brand map');
     card.replaceChildren(h, x, el('p', 'hq-where', p.region && p.city !== p.country && !p.region.startsWith(p.city) ? `${p.city}, ${p.region}, ${p.country}` : p.where));
-    if (p.note) card.append(el('p', 'hq-note', p.note));
-    if (p.status && p.status.note) card.append(el('p', 'hq-note', p.status.note));
-    if (p.price) card.append(el('p', 'hq-price', !p.price.startsWith('$') ? p.price : p.status && p.status.state !== 'closing' ? `Was typically ${p.price} new` : `Typically ${p.price} new`));
+    if (p.note) { const n = el('p', 'hq-note'); n.append(...usdNodes(p.note)); card.append(n); }
+    if (p.status && p.status.note) { const n = el('p', 'hq-note'); n.append(...usdNodes(p.status.note)); card.append(n); }
+    if (p.price) { const pr = el('p', 'hq-price'); pr.append(...usdNodes(!p.price.startsWith('$') ? p.price : p.status && p.status.state !== 'closing' ? `Was typically ${p.price} new` : `Typically ${p.price} new`)); card.append(pr); }
     card.append(links);
     if (p.status) { const m = el('p', 'hq-status'); m.append(el('span', 'tag gone', p.status.label)); h.after(m); }
     card.setAttribute('aria-label', p.name);

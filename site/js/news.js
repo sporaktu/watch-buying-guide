@@ -3,6 +3,7 @@
 // entry's id is needed for the dot, and data/index.json carries it; the notes themselves load the first time the link is
 // pressed, or as soon as the pointer or the keyboard reaches it.
 import { data, versions } from './data.js';
+import { usdNodes } from './usd.js';
 
 // Started by js/main.js once the page has loaded; returns a function that opens the notes.
 export function start(){
@@ -20,10 +21,11 @@ export function start(){
   };
   const day = d => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
   const entry = (parent, r) => {
-    parent.append(el('time', day(r.date), {datetime: r.date}), el('h3', r.title));
+    const h = el('h3'); h.append(...usdNodes(r.title));
+    parent.append(el('time', day(r.date), {datetime: r.date}), h);
     if (r.notes && r.notes.length) {
       const ul = el('ul');
-      for (const n of r.notes) ul.append(el('li', n));
+      for (const n of r.notes) { const li = el('li'); li.append(...usdNodes(n)); ul.append(li); }
       parent.append(ul);
     }
   };

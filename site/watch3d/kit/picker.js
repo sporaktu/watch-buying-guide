@@ -227,7 +227,11 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
     if (!at) return;
     const cost = priceOf ? priceOf(at.ref) : '';
     ref.textContent = refName(at);
-    if (cost) ref.append(make('span', 'wo-price', cost));
+    if (cost) {
+      const sp = make('span', 'wo-price');
+      if (window.WBMUsd) window.WBMUsd.decorate(sp, cost); else sp.textContent = cost;
+      ref.append(sp);
+    }
   }
 
   const busy = (on) => { for (const e of [el, foot]) if (on) e.setAttribute('aria-busy', 'true'); else e.removeAttribute('aria-busy'); };

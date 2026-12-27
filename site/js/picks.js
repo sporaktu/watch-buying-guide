@@ -8,6 +8,7 @@ import { pathOf } from './pages.js';
 import { data } from './data.js';
 import { tagPick } from './tags.js';
 import { makeCool } from './cool.js';
+import { parseProsePrices, showRateNote, usdHtml, usdPriceNoteHtml } from './usd.js';
 
 // data/picks.json: the picks, the note under the cards, the filter buttons over them ([id, label]) and the note each
 // filter shows, the brand-list row of a pick whose brand is named differently there, why each pick is there and how to
@@ -36,32 +37,33 @@ const coolMark = (p, name) => { const c = coolOf(p); return c ? `<button type="b
 // Everything a card says about a pick. The window a photo opens (below) shows the same thing beside a larger photo.
 export function cardBody(p){
   const pct = Math.min(100, (p.reserveH || 0) / 120 * 100), sp = p.specs || {};
+  const foreignPrice = parseProsePrices(p.price).length > 0;
   // The how-to text lives in reasons.js.
   const how = (PICK_HOW[p.key] || []).filter(([k]) => HOW[k]);
   return `<div class="body">
       <p class="maker">${esc(p.brand)}<span>${esc(p.origin)}</span></p>
       <h3>${esc(p.model)}</h3>
-      <p class="price">${esc(p.price)}<small>${esc((p.priceNote || '').trim())}</small></p>
+      <p class="price">${usdHtml(p.price)}<small>${usdPriceNoteHtml(p.priceNote, foreignPrice)}</small></p>
       <dl class="specs">
-        ${sp.movement ? `<div class="movement"><dt>Movement</dt><dd>${esc(sp.movement)}<small>${esc(sp.movementNote || '')}</small>${coolOf(p) ? `<small class="cool-why"><i class="jewel"></i>${esc(coolOf(p).why)}</small>` : ''}</dd></div>` : ''}
+        ${sp.movement ? `<div class="movement"><dt>Movement</dt><dd>${usdHtml(sp.movement)}<small>${usdHtml(sp.movementNote || '')}</small>${coolOf(p) ? `<small class="cool-why"><i class="jewel"></i>${esc(coolOf(p).why)}</small>` : ''}</dd></div>` : ''}
         ${p.reserveH ? `<div class="reserve"><dt>Power reserve</dt><dd>${p.reserveH} hours<span>${days(p.reserveH).toLowerCase()}</span>
           <div class="gauge" role="img" aria-label="${p.reserveH} of 120 hours. The red mark is three days."><i style="width:${pct}%"></i><b style="left:${72/120*100}%"></b></div></dd></div>` : ''}
-        ${SPEC.filter(([k]) => sp[k]).map(([k,l]) => `<div><dt>${l}</dt><dd>${esc(sp[k])}</dd></div>`).join('')}
+        ${SPEC.filter(([k]) => sp[k]).map(([k,l]) => `<div><dt>${l}</dt><dd>${usdHtml(sp[k])}</dd></div>`).join('')}
       </dl>
-      <p class="why">${esc(p.why)}</p>
-      ${PICK_WHY[p.key] ? `<p class="picked"><b>Why it’s here</b>${esc(PICK_WHY[p.key])}</p>` : ''}
+      <p class="why">${usdHtml(p.why)}</p>
+      ${PICK_WHY[p.key] ? `<p class="picked"><b>Why it’s here</b>${usdHtml(PICK_WHY[p.key])}</p>` : ''}
       <ul class="chips">${p.chips.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
       ${p.watch3d ? `<p class="page3d"><a href="${esc(page3d(p))}" aria-label="Open its 3D page: ${esc(p.brand + ' ' + p.model)}">Open its 3D page</a> for Configure, View on wrist and more.</p>` : ''}
       ${how.length ? `<details class="buy how">
         <summary>How to use it</summary>
-        <dl>${how.map(([k, note]) => `<div><dt>${esc(HOW[k].n)}</dt><dd><p>${esc(HOW[k].how)}</p><p><b>In real life</b>${esc(HOW[k].eg)}</p>${note ? `<p><b>On this watch</b>${esc(note)}</p>` : ''}${HOW[k].demo ? `<p class="try"><a href="${SITE_BASE}${pathOf('lab')}#lab-${esc(HOW[k].demo)}">Try it on a working model</a></p>` : ''}</dd></div>`).join('')}</dl>
+        <dl>${how.map(([k, note]) => `<div><dt>${esc(HOW[k].n)}</dt><dd><p>${esc(HOW[k].how)}</p><p><b>In real life</b>${esc(HOW[k].eg)}</p>${note ? `<p><b>On this watch</b>${usdHtml(note)}</p>` : ''}${HOW[k].demo ? `<p class="try"><a href="${SITE_BASE}${pathOf('lab')}#lab-${esc(HOW[k].demo)}">Try it on a working model</a></p>` : ''}</dd></div>`).join('')}</dl>
       </details>` : ''}
       <details class="buy">
         <summary>Where to buy</summary>
         <dl>
-          <div><dt>Buy new (safest)</dt><dd><ul>${p.buy.map(b=>`<li>${link(b)}${b.note?`, ${esc(b.note)}`:''}</li>`).join('')}</ul></dd></div>
-          <div><dt>Grey market</dt><dd><span class="flag ${p.greyOk?'ok':'no'}">${p.greyOk?"Maker's warranty":'Shop warranty only'}</span>${esc(p.grey)}</dd></div>
-          <div><dt>Used</dt><dd>${esc(p.used)}</dd></div>
+          <div><dt>Buy new (safest)</dt><dd><ul>${p.buy.map(b=>`<li>${link(b)}${b.note?`, ${usdHtml(b.note)}`:''}</li>`).join('')}</ul></dd></div>
+          <div><dt>Grey market</dt><dd><span class="flag ${p.greyOk?'ok':'no'}">${p.greyOk?"Maker's warranty":'Shop warranty only'}</span>${usdHtml(p.grey)}</dd></div>
+          <div><dt>Used</dt><dd>${usdHtml(p.used)}</dd></div>
           <div><dt>Brand's website</dt><dd>${link(p.site)}</dd></div>
         </dl>
       </details>
@@ -147,6 +149,7 @@ export function init(){
   });
   draw();
   $('foot').textContent = FOOT;
+  showRateNote(document.querySelector('#picks .key-fold'));
 }
 // Show what an address says (/picks/?f=chrono&page=1-2). It is done when every page the address names is there. A filter the buttons don't have is All.
 export function apply(q){

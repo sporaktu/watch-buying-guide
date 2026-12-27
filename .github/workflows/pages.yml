@@ -1,9 +1,12 @@
 name: Deploy to GitHub Pages
 
-# Pushes to main and manual runs only. Pull requests never deploy.
+# Pushes to main, daily exchange-rate refresh, and manual runs only. Pull requests never deploy.
 on:
   push:
     branches: [main]
+  schedule:
+    # Once a day after the ECB's ~16:00 CET update (fetches rates into the deploy without committing).
+    - cron: '30 16 * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -23,6 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Refuse third-party scripts, styles or images
+        if: github.event_name != 'schedule'
         run: |
           # Every page: the ones written by hand, 404.html, and one of each kind tools/embeds.mjs copies from them.
           for page in site/index.html site/404.html site/*/index.html site/watch/explorer/index.html site/brand/tudor/index.html; do
@@ -32,7 +36,12 @@ jobs:
             grep -q 'http-equiv="Content-Security-Policy"' "$page" || { echo "$page: CSP meta tag missing"; exit 1; }
           done
 
+      # Refresh daily ECB reference rates into this deploy (fail-safe: keeps the committed fallback if ECB is unreachable).
+      - name: Refresh exchange rates
+        run: node tools/fetch-rates.mjs
+
       - name: Check the data in site/data/
+        if: github.event_name != 'schedule'
         run: node tools/data.mjs --check
 
       # The service worker keeps each deploy's files apart by this version (site/sw.js).
