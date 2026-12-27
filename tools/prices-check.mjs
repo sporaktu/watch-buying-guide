@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CURRENCIES, parseDataPrice, parseProsePrices } from '../site/js/usd.js';
+import { CURRENCIES, formatApprox, parseDataPrice, parseProsePrices, usdHtml } from '../site/js/usd.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
@@ -25,7 +25,7 @@ const SUSPECT_MONEY = new RegExp([
   String.raw`\b(?:${ISO_ANY}|SFr\.?|Fr\.)\s+${D}`,
   String.raw`\b(?:${ISO_LOWER_SAFE})\s+${D}`,
   String.raw`\b${D}\s*(?:[£€¥￥₹₩₽₺₴₪฿₫₱₦]|(?:${ISO_ANY}|kr\.?|zł|Kč)\b)`,
-  String.raw`\b${D}\s+(?:[Ee]uros?|[Pp]ounds?|[Ff]rancs?|[Yy]en|[Kk]ronor|[Kk]roner|[Ww]on|[Yy]uan|[Rr]upees?|[Rr]inggit|[Bb]aht|[Dd]irhams?|[Pp]esos?|[Rr]eais|[Zz]loty|[Kk]oruna|[Ff]orints?|[Ss]hekels?|[Ll]ira|[Rr]and)\b`,
+  String.raw`\b${D}(?:\s*(?:million|billion|bn|m|k))?\s+(?:[Ee]uros?|[Pp]ounds?|[Ff]rancs?|[Yy]en|[Kk]ronor|[Kk]roner|[Ww]on|[Yy]uan|[Rr]upees?|[Rr]inggit|[Bb]aht|[Dd]irhams?|[Pp]esos?|[Rr]eais|[Zz]loty|[Kk]oruna|[Ff]orints?|[Ss]hekels?|[Ll]ira|[Rr]and)\b`,
 ].join('|'), 'g');
 
 // Exact non-price phrases that look like money to SUSPECT_MONEY but are NOT prices (slide-rule math tutorial
@@ -78,8 +78,37 @@ function walkJson(val, file, at, rateSet, bad, inventory) {
   }
 }
 
+function checkScaleWords(bad) {
+  const sample = { to: 'USD', date: '2026-12-24', rates: { EUR: 1.0688, GBP: 1.2782, CHF: 1.1566, JPY: 0.0061717 } };
+  const cases = [
+    ['€1.2 million', '€1.2 million', 1_200_000, 1_200_000, '≈\u00a0$1.28 million'],
+    ['£2 billion', '£2 billion', 2_000_000_000, 2_000_000_000, '≈\u00a0$2.56 billion'],
+    ['CHF 1.5m', 'CHF 1.5m', 1_500_000, 1_500_000, '≈\u00a0$1.73 million'],
+    ['€2.5bn', '€2.5bn', 2_500_000_000, 2_500_000_000, '≈\u00a0$2.67 billion'],
+    ['£50k', '£50k', 50_000, 50_000, '≈\u00a0$63,900'],
+    ['€500k', '€500k', 500_000, 500_000, '≈\u00a0$534,000'],
+    ['€1.2–1.5 million', '€1.2–1.5 million', 1_200_000, 1_500_000, '≈\u00a0$1.28–1.6 million'],
+    ['€500k–1.2m', '€500k–1.2m', 500_000, 1_200_000, '≈\u00a0$534,000–$1.28 million'],
+    ['CHF 2,300 more than the DecaFlux', 'CHF 2,300', 2_300, 2_300, '≈\u00a0$2,660'],
+  ];
+  for (const [text, raw, low, high, want] of cases) {
+    const hits = parseProsePrices(text);
+    if (hits.length !== 1 || hits[0].raw !== raw || hits[0].low !== low || hits[0].high !== high) {
+      bad(`usd.js scale-word self-test failed on ${JSON.stringify(text)}: got ${JSON.stringify(hits)}`);
+      continue;
+    }
+    const got = formatApprox(hits[0].low, hits[0].high, hits[0].currency, sample);
+    if (got !== want) bad(`usd.js scale-word format failed on ${JSON.stringify(text)}: expected ${JSON.stringify(want)}, got ${JSON.stringify(got)}`);
+    const html = usdHtml(text);
+    if (!html.includes(`${raw}<span class="usd"`)) {
+      bad(`usd.js usdHtml placed span in wrong position for ${JSON.stringify(text)}: ${html}`);
+    }
+  }
+}
+
 export function checkPrices(bad = (msg) => { throw new Error(msg); }) {
   const inventory = [];
+  checkScaleWords(bad);
 
   // 1. Validate site/data/rates.json
   const ratesPath = path.join(SITE, 'data', 'rates.json');

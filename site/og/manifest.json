@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "853f26346f94fca8",
-  "sha": "37b2c9f5c166d969"
+  "input": "7d54513ab7aab298",
+  "sha": "d5cf6c3588d369f0"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -615,8 +615,8 @@
    "sha": "713df07252245954"
   },
   "anoma": {
-   "input": "fd180a3ab16a3ea2",
-   "sha": "2af6eb20ba11c8af"
+   "input": "694bdd1c88ecd05c",
+   "sha": "d0741ee9f2b068e0"
   },
   "anonimo": {
    "input": "e7b4b824901ba43c",
@@ -1063,8 +1063,8 @@
    "sha": "19ef52c894135396"
   },
   "celadon": {
-   "input": "51ad8f54dbef0c6a",
-   "sha": "a05f42340d87907d"
+   "input": "74b3439ed225bab1",
+   "sha": "4c13f98e3e89c1be"
   },
   "celeste-watch-company": {
    "input": "60d50b3db143f8c8",
@@ -1455,8 +1455,8 @@
    "sha": "2131bdcda5bd7dc2"
   },
   "enchant": {
-   "input": "bb59309f76ea26cf",
-   "sha": "ed749e122d125e98"
+   "input": "d2e6a867abffa1bb",
+   "sha": "199718466d722db8"
   },
   "eone": {
    "input": "2f9dc2df2f88fee2",
@@ -2627,8 +2627,8 @@
    "sha": "b2b66102f0562e62"
   },
   "otsuka-lotec": {
-   "input": "4b611324ac124e31",
-   "sha": "982a32ec73eef3d7"
+   "input": "cc068c57f407f46e",
+   "sha": "be909e3f745d7226"
   },
   "out-of-order": {
    "input": "0e5cbcaa7ad641dd",

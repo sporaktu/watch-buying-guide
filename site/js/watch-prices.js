@@ -73,7 +73,15 @@ export function makePrices(list, rates = null) {
     if (!own.length) return '';
     const sold = own.flatMap(entries).filter((e) => !e.state);
     if (!choices(ids) || !sold.length) return shortWords(entry(own[0]), rates);
-    return `from ${money(sold.reduce((a, b) => (b.amount < a.amount ? b : a)))}`;
+    const inUsd = (e) => {
+      const cur = e.currency || 'USD';
+      if (cur === 'USD') return e.amount;
+      const rate = rates && rates.rates && rates.rates[cur];
+      return Number.isFinite(rate) && rate > 0 ? e.amount * rate : null;
+    };
+    const byUsd = sold.every((e) => inUsd(e) != null);
+    const key = byUsd ? inUsd : (e) => e.amount;
+    return `from ${money(sold.reduce((a, b) => (key(b) < key(a) ? b : a)))}`;
   }
   /** The market figures for what it wears: { for, grey, used } of its group of versions, or null where none was looked up. */
   function group(id, worn = {}) {

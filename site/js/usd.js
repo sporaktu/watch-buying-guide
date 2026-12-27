@@ -5,9 +5,11 @@
 // no DOM dependency so Node tools (tools/prices-check.mjs, tools/data.mjs) share the exact same parser and rules.
 //
 // Rounding rule:
-//   under $1,000       nearest $1
-//   $1,000 to $19,999  nearest $10
-//   $20,000 and up     nearest $100
+//   under $1,000         nearest $1
+//   $1,000 to $19,999    nearest $10
+//   $20,000 to $99,999   nearest $100
+//   $100,000 to $999,999 nearest $1,000
+//   $1,000,000 and up    3 significant digits, shown as "$X million" / "$X billion"
 //
 // Staleness rule:
 //   Rates older than MAX_AGE_DAYS (14 calendar days after the ECB rate date) are ignored so the page falls back
@@ -76,25 +78,43 @@ const PREFIX_TO_CODE = {
 
 const ISO_NON_USD = Object.keys(CURRENCIES).filter((c) => c !== 'USD');
 const NUM = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?`;
+const SCALE = String.raw`[Mm][Ii][Ll][Ll][Ii][Oo][Nn]|[Bb][Ii][Ll][Ll][Ii][Oo][Nn]|[Bb][Nn]|[MmKk]`;
 const SYM_PRE = String.raw`[€£¥￥₪₹₩₱฿]`;
 const DOL_PRE = String.raw`(?:AU|CA|HK|SG|NZ|MX|[ACSR])\$`;
 const ISO_PRE = `(?:${ISO_NON_USD.join('|')})`;
 
 // Strict prose money pattern: only unambiguous symbols, prefixed dollar signs (not US$), or explicit uppercase
-// ISO-4217 codes followed by whitespace and digits. Never matches model numbers (RM 035, SW210) or plain words.
+// ISO-4217 codes followed by whitespace and digits, with optional scale words (million, billion, bn, m, k).
+// Kept case-sensitive ('g') so ISO codes never match English words ("try 25"); scale words match case-insensitively.
 const PROSE_RE = new RegExp(
-  `(?:(?<![A-Za-z0-9])(${DOL_PRE})[ \\u00a0]?|(${SYM_PRE})[ \\u00a0]?|\\b(${ISO_PRE})[ \\u00a0]+)(${NUM})(?:([–-])(?:(${DOL_PRE}|${SYM_PRE})[ \\u00a0]?|(${ISO_PRE})[ \\u00a0]+)?(${NUM}))?(?![\\dA-Za-z])`,
+  `(?:(?<![A-Za-z0-9])(${DOL_PRE})[ \\u00a0]?|(${SYM_PRE})[ \\u00a0]?|\\b(${ISO_PRE})[ \\u00a0]+)(${NUM})(?:[ \\u00a0]?(${SCALE})(?![A-Za-z0-9]))?(?:([–-])(?:(${DOL_PRE}|${SYM_PRE})[ \\u00a0]?|(${ISO_PRE})[ \\u00a0]+)?(${NUM})(?:[ \\u00a0]?(${SCALE})(?![A-Za-z0-9]))?)?(?![\\dA-Za-z])`,
   'g',
 );
 
-// Immediately following static parenthetical USD estimate, e.g. " (about $1,300)" or " (roughly $1,750–2,100)".
+// Immediately following static parenthetical USD estimate, e.g. " (about $1,300)" or " (roughly $1.3 million)".
 // Only matches strict parenthetical conversions with no extra commentary so prices like "or about $13,290 at a US retailer" stay intact.
-const STATIC_USD_AFTER = /^[ \u00a0]*\((?:about|roughly|approx\.?)[ \u00a0]+\$[\d,]+(?:\.\d{1,2})?(?:[–-]\$?[\d,]+(?:\.\d{1,2})?)?\)/i;
-const LEADING_STATIC_USD = /^([ \u00a0]*\((?:about|roughly|approx\.?)[ \u00a0]+\$[\d,]+(?:\.\d{1,2})?(?:[–-]\$?[\d,]+(?:\.\d{1,2})?)?\)[ \u00a0]*)/i;
-const APPROX_SPLIT = /( \(≈[\s\u00a0]\$[\d,]+(?:–[\d,]+)?\))/g;
+const STATIC_SCALE = String.raw`(?:[ \u00a0]?(?:million|billion|bn|m|k)(?![A-Za-z0-9]))?`;
+const STATIC_USD_AFTER = new RegExp(
+  `^[ \\u00a0]*\\((?:about|roughly|approx\\.?)[ \\u00a0]+\\$[\\d,]+(?:\\.\\d{1,2})?${STATIC_SCALE}(?:[–-]\\$?[\\d,]+(?:\\.\\d{1,2})?${STATIC_SCALE})?\\)`,
+  'i',
+);
+const LEADING_STATIC_USD = new RegExp(
+  `^([ \\u00a0]*\\((?:about|roughly|approx\\.?)[ \\u00a0]+\\$[\\d,]+(?:\\.\\d{1,2})?${STATIC_SCALE}(?:[–-]\\$?[\\d,]+(?:\\.\\d{1,2})?${STATIC_SCALE})?\\)[ \\u00a0]*)`,
+  'i',
+);
+const APPROX_SPLIT = /( \(≈[\s\u00a0]\$[\d,.]+(?: (?:million|billion))?(?:–\$?[\d,.]+(?: (?:million|billion))?)?\))/g;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const parseNum = (s) => Number(String(s).replace(/,/g, ''));
+const scaleMult = (s) => {
+  if (!s) return 1;
+  const lc = s.toLowerCase();
+  if (lc === 'k') return 1e3;
+  if (lc === 'm' || lc === 'million') return 1e6;
+  if (lc === 'bn' || lc === 'billion') return 1e9;
+  return 1;
+};
+const cleanNum = (n) => Math.round(n * 100) / 100;
 
 function parseDateUtc(dateStr) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
@@ -114,12 +134,15 @@ export function isFreshRates(data, now = Date.now()) {
   return true;
 }
 
-/** Rounds a US dollar amount sensibly for display: $1 under $1,000; $10 up to $20,000; $100 above. */
+/** Rounds a US dollar amount sensibly for display: $1 under $1,000; $10 up to $20,000; $100 up to $100,000; $1,000 up to $1,000,000; 3 sig figs above. */
 export function roundUsd(n) {
   if (!Number.isFinite(n) || n <= 0) return null;
   if (n < 1000) return Math.max(1, Math.round(n));
   if (n < 20000) return Math.round(n / 10) * 10;
-  return Math.round(n / 100) * 100;
+  if (n < 100000) return Math.round(n / 100) * 100;
+  if (n < 1e6) return Math.round(n / 1000) * 1000;
+  const mag = 10 ** (Math.floor(Math.log10(n)) - 2);
+  return Math.round(n / mag) * mag;
 }
 
 /** Converts an amount in `currency` to a rounded USD integer, or null if USD, unknown, invalid, or stale. */
@@ -132,15 +155,23 @@ export function toUsd(amount, currency, ratesData = active) {
   return roundUsd(amount * rate);
 }
 
-/** Formats an approximate USD conversion ("≈ $8,090" or "≈ $2,450–6,720"), or '' if unavailable. */
+function scaledParts(usd) {
+  if (usd >= 1e9) return { num: (usd / 1e9).toLocaleString('en-US', { maximumFractionDigits: 2 }), unit: 'billion' };
+  if (usd >= 1e6) return { num: (usd / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 }), unit: 'million' };
+  return { num: usd.toLocaleString('en-US'), unit: '' };
+}
+
+/** Formats an approximate USD conversion ("≈ $8,090", "≈ $2,450–6,720", or "≈ $1.28 million"), or '' if unavailable. */
 export function formatApprox(low, high, currency, ratesData = active) {
   const a = toUsd(low, currency, ratesData);
   if (a == null) return '';
   const b = high != null && high !== low ? toUsd(high, currency, ratesData) : a;
   if (b == null) return '';
-  const fa = a.toLocaleString('en-US');
-  if (a === b) return `≈\u00a0$${fa}`;
-  return `≈\u00a0$${fa}–${b.toLocaleString('en-US')}`;
+  const pa = scaledParts(a);
+  if (a === b) return `≈\u00a0$${pa.num}${pa.unit ? ` ${pa.unit}` : ''}`;
+  const pb = scaledParts(b);
+  if (pa.unit === pb.unit) return `≈\u00a0$${pa.num}–${pb.num}${pa.unit ? ` ${pa.unit}` : ''}`;
+  return `≈\u00a0$${pa.num}${pa.unit ? ` ${pa.unit}` : ''}–$${pb.num}${pb.unit ? ` ${pb.unit}` : ''}`;
 }
 
 /** Formats "2026-12-24" as "Dec 24, 2026". */
@@ -168,26 +199,42 @@ export function rateNoteShort(ratesData = active) {
   return d ? `Dollar figures use the ECB rate from ${d}.` : '';
 }
 
-/** Finds every unambiguous non-USD money amount (or range) in plain text. */
+/** Finds every unambiguous non-USD money amount (or range, including million/billion/m/bn/k scales) in plain text. */
 export function parseProsePrices(text) {
   if (typeof text !== 'string' || !text) return [];
   const out = [];
   PROSE_RE.lastIndex = 0;
   let m;
   while ((m = PROSE_RE.exec(text)) !== null) {
-    const [, dolPre, symPre, isoPre, loStr, dash, hiPreSym, hiPreIso, hiStr] = m;
+    const [, dolPre, symPre, isoPre, loStr, loScale, dash, hiPreSym, hiPreIso, hiStr, hiScale] = m;
     const currency = isoPre || PREFIX_TO_CODE[dolPre || symPre];
     if (!currency || currency === 'USD') continue;
-    const low = parseNum(loStr);
-    if (!Number.isFinite(low) || low <= 0) continue;
+    const loBase = parseNum(loStr);
+    if (!Number.isFinite(loBase) || loBase <= 0) continue;
 
+    const loMult = scaleMult(loScale);
+    let low = cleanNum(loBase * loMult);
     let end = m.index + m[0].length;
     let high = low;
+
     if (dash && hiStr) {
       const hiCur = hiPreIso || (hiPreSym ? PREFIX_TO_CODE[hiPreSym] : currency);
-      const parsedHi = parseNum(hiStr);
-      if (hiCur === currency && Number.isFinite(parsedHi) && parsedHi >= low) {
-        high = parsedHi;
+      const hiBase = parseNum(hiStr);
+      const hiMult = scaleMult(hiScale);
+      let candLow = low;
+      let candHigh = NaN;
+      if (hiCur === currency && Number.isFinite(hiBase) && hiBase > 0) {
+        if (!loScale && hiScale) {
+          // Shared trailing scale word: "€1.2–1.5 million" or "£500–800k"; also handle "€800–1.2k".
+          candLow = loBase <= hiBase ? cleanNum(loBase * hiMult) : loBase;
+          candHigh = cleanNum(hiBase * hiMult);
+        } else {
+          candHigh = cleanNum(hiBase * hiMult);
+        }
+      }
+      if (Number.isFinite(candHigh) && candHigh >= candLow) {
+        low = candLow;
+        high = candHigh;
       } else {
         // Not a valid same-currency ascending range: keep only the first figure.
         end = m.index + m[0].indexOf(dash);
@@ -210,14 +257,25 @@ export function parseProsePrices(text) {
   return out;
 }
 
-/** Parses a static HTML data-price attribute such as "EUR 1200" or "JPY 396000-1089000". */
+/** Parses a static HTML data-price attribute such as "EUR 1200", "EUR 1.2 million", or "JPY 396000-1089000". */
 export function parseDataPrice(attr) {
-  const m = /^([A-Z]{3})\s+(\d+(?:\.\d{1,2})?)(?:[–-](\d+(?:\.\d{1,2})?))?$/.exec(String(attr || '').trim());
+  const m = new RegExp(
+    `^([A-Z]{3})\\s+(\\d+(?:\\.\\d{1,2})?)(?:\\s?(${SCALE}))?(?:[–-](\\d+(?:\\.\\d{1,2})?)(?:\\s?(${SCALE}))?)?$`,
+  ).exec(String(attr || '').trim());
   if (!m) return null;
   const currency = m[1];
   if (!CURRENCIES[currency] || currency === 'USD') return null;
-  const low = Number(m[2]), high = m[3] ? Number(m[3]) : low;
-  if (!(Number.isFinite(low) && low > 0 && Number.isFinite(high) && high >= low)) return null;
+  const loBase = Number(m[2]), loScale = m[3] || '';
+  if (!(Number.isFinite(loBase) && loBase > 0)) return null;
+  let low = cleanNum(loBase * scaleMult(loScale)), high = low;
+  if (m[4]) {
+    const hiBase = Number(m[4]), hiScale = m[5] || '';
+    if (!(Number.isFinite(hiBase) && hiBase > 0)) return null;
+    const hiMult = scaleMult(hiScale);
+    low = !loScale && hiScale && loBase <= hiBase ? cleanNum(loBase * hiMult) : low;
+    high = cleanNum(hiBase * hiMult);
+  }
+  if (!(Number.isFinite(high) && high >= low)) return null;
   return { currency, low, high };
 }
 
