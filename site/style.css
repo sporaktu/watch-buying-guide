@@ -852,6 +852,13 @@ html:has(.wl.sheet){overflow:hidden}
 .wo-dots button:hover .wo-dot{border-color:var(--ink)}
 .wo-dots .far .wo-dot{width:18px;height:18px;opacity:.55}
 .wo-dots [aria-checked="true"] .wo-dot{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+/* The versions made up here, under the real ones: a rule and a heading, and a boxed word on each, so that it is never colour alone. */
+.wo-ours{margin-top:14px;padding-top:4px;border-top:1px solid var(--ink)}
+.wo-ours .wo-axis{margin-bottom:0;color:var(--ink);font-weight:500}
+.wo-note{margin-bottom:6px;font-size:14px;color:var(--muted)}
+.wo-ours .wo-set button{width:100%;border-style:dashed}
+.wo-set .wo-mark{display:inline-block;margin:3px 0 1px;padding:0 5px;border:1px solid currentColor;font-size:12px;line-height:1.4}
+.wo-ours .wo-set button>span{display:flex;flex-direction:column;align-items:flex-start}
 .wo-foot{flex:none;padding:8px 12px 10px;border-top:1px solid var(--rule);line-height:1.35}
 .wo-ref{font-weight:500}
 .wo-price{float:right;margin-left:12px;font-variant-numeric:lining-nums tabular-nums}

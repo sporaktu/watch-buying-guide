@@ -185,7 +185,7 @@ try {
       }
 
       const readModel = () => page.evaluate(() => {
-        const urlRef = new URLSearchParams(location.search).get('ref') || '';
+        const urlRef = new URLSearchParams(location.search).get('ref') || (location.pathname.match(/reimagined-[a-z0-9-]+/) || [''])[0];
         const rep = JSON.parse(document.getElementById('dialStage')?.dataset.watch3dReport || '{}');
         const capRef = document.getElementById('dialName')?.textContent.match(/Reference\s+([^:\s]+)/)?.[1] || '';
         return { urlRef, label: urlRef || rep.model || capRef || 'default' };
@@ -213,11 +213,11 @@ try {
 
         if (!pick) continue;
         const t0 = Date.now();
-        // Wait for watch3d.js modelled() -> mark() to update ?ref= AFTER handle.setModel() resolves and renders a frame,
+        // Wait for watch3d.js modelled() -> mark() to update ?ref= (or the path, for a made-up version) AFTER handle.setModel() resolves and renders a frame,
         // then wait for two animation frames to verify WebKit's main thread and compositor are responsive.
         await withTimeout((async () => {
           await page.waitForFunction((prevUrlRef) => {
-            return (new URLSearchParams(location.search).get('ref') || '') !== prevUrlRef;
+            return (new URLSearchParams(location.search).get('ref') || (location.pathname.match(/reimagined-[a-z0-9-]+/) || [''])[0]) !== prevUrlRef;
           }, before.urlRef, { timeout, polling: 50 });
           await page.evaluate(() => new Promise((y) => requestAnimationFrame(() => requestAnimationFrame(() => y(true)))));
         })(), timeout, `${id} ${axis.name} -> ${pick.label}`);

@@ -65,10 +65,10 @@ const OWN = ['', 'how-to-buy/', 'picks/', 'common-complications/', 'brands/', 'm
 // Pages that have moved (MOVED in js/pages.js): the old address opens the new one, offline too. The browser keeps the part after the #.
 const MOVED = {'try-them-out/': 'common-complications/'};
 const folder = path => path.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
-const isAppPage = path => OWN.includes(folder(path)) || /^(?:watch|brand)\/[a-z0-9-]+\/$/.test(folder(path));
-// The same page two folders down, from the home page (no folder) or from one a folder down.
-const asWatch = html => html.replace(/data-root="[^"]*"/, 'data-root="../../"')
-  .replace(/(<(?:script|link|img|a)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, '$1../../$2"');
+const isAppPage = path => OWN.includes(folder(path)) || /^(?:(?:watch|brand)\/[a-z0-9-]+|watch\/[a-z0-9-]+\/reimagined-[a-z0-9-]+)\/$/.test(folder(path));
+// The same page two folders down, from the home page (no folder) or from one a folder down. A made-up version of a watch is three down (up).
+const asWatch = (html, up = '../../') => html.replace(/data-root="[^"]*"/, `data-root="${up}"`)
+  .replace(/(<(?:script|link|img|a)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, `$1${up}$2"`);
 const asBrand = html => html.replace(/data-root="[^"]*"/, 'data-root="../../"').replace('data-page="brands"', 'data-page="brand"')
   .replace(/(\b(?:src|href)=")\.\.\//g, '$1../../');
 
@@ -269,7 +269,7 @@ async function page(e, path = ''){
     if (!hit) throw err;
     e.waitUntil(remember(id, VERSION));
     if (!kind) return hit;
-    const html = (kind === 'brand' ? asBrand : asWatch)(await hit.text());
+    const text = await hit.text(), html = kind === 'brand' ? asBrand(text) : asWatch(text, '../'.repeat(to.split('/').length - 1));
     return new Response(html, {status: hit.status, statusText: hit.statusText, headers: hit.headers});
   }
 }

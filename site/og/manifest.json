@@ -455,6 +455,22 @@
   "land-dweller-36-127234": {
    "input": "2c536fb8a62b6369",
    "sha": "94f2cfb5619b5f83"
+  },
+  "tudor-royal-gold--reimagined-plated-18k": {
+   "input": "f54030fdd438b371",
+   "sha": "9d0283b858a00382"
+  },
+  "tudor-royal-gold--reimagined-plated-24k": {
+   "input": "48183369d2cc5203",
+   "sha": "b0a4499330bed5bc"
+  },
+  "tudor-royal-gold--reimagined-plated-18k-champagne": {
+   "input": "c1ea6e3c2fea06f6",
+   "sha": "7ce7913eea01b415"
+  },
+  "tudor-royal-gold--reimagined-plated-24k-champagne": {
+   "input": "57f22c4401c1559d",
+   "sha": "9451ed65bb341548"
   }
  },
  "brands": {

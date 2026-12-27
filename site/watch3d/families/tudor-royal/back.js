@@ -12,6 +12,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, TAU, DEG, BRUSH_TILE } from '../../kit/geo.js';
 import { drawShield } from './emblem.js';
+import { wearer } from './finish.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -217,7 +218,7 @@ export default (size) => {
     return g;
   }
 
-  async function buildBack({ M }) {
+  async function buildBack({ M, coat }) {
     const group = new THREE.Group();
     group.name = 'back';
     const own = [];
@@ -257,8 +258,9 @@ export default (size) => {
     add('back-engraving', textRing(TOP + 0.006), cutSteel);
 
     group.rotation.y = Math.PI;
-    const dispose = () => { own.forEach(g => g.dispose()); toothSteel.dispose(); cutSteel.dispose(); cut.map.dispose(); cut.normalMap.dispose(); };
-    return { group, dispose };
+    const metal = wearer(group.children, coat);
+    const dispose = () => { metal.dispose(); own.forEach(g => g.dispose()); toothSteel.dispose(); cutSteel.dispose(); cut.map.dispose(); cut.normalMap.dispose(); };
+    return { group, dispose, wear: metal.wear };
   }
 
   const backLayout = layout;   // for the node check

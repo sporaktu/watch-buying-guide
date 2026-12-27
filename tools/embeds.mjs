@@ -8,15 +8,18 @@
 //   site/404.html                  plain 404 page whose links use the base path from site/js/site.js
 //   site/map/index.html            the Brand map: brands/index.html with its own words, share tags and order (the map first)
 //   site/watch/<id>/index.html     a page for each 3D watch: a copy of site/index.html, which opens on that watch
+//   site/watch/<id>/<ref>/index.html   a page for each made-up version of one (docs/watch3d-reimagined.md), which says so
 //   site/brand/<slug>/index.html   a page for every brand: a copy of brands/index.html with the map over the list
 //   site/og/<page>.webp            1200x630 card for each page (map.webp is the Brand map itself, headquarters.webp the world map)
 //   site/og/watch/<id>.webp        1200x630 3D watch render at PREVIEW_CAM (from tools/watch3d-shots.sh)
+//   site/og/watch/<id>--<ref>.webp   the same of a made-up version, with a band over it that says it is not the maker's
 //   site/og/brand/<slug>.webp      1200x630 brand card (only for brands without a 3D watch; 3D-watch brands reuse watch image)
 //   site/og/manifest.json          input hashes and SHA-256 checksums so --check runs fast in CI without Chromium
 //
 // Usage:
 //   node tools/embeds.mjs                    regenerate HTML pages, map image, brand images, and manifest (keeps watch renders)
-//   node tools/embeds.mjs --watches [id...]  also re-bake 3D watch preview renders (all watches, or the named ids)
+//   node tools/embeds.mjs --watches [id...]  also re-bake 3D watch preview renders (all watches, or the named ids;
+//                                            a made-up version is named <id>--<ref>)
 //   node tools/embeds.mjs --pages            regenerate HTML pages and update index.html only (no Chromium)
 //   node tools/embeds.mjs --check            verify pages, images, and manifest against current data (CI; no Chromium)
 //
@@ -27,7 +30,7 @@ import { createHash } from 'node:crypto';
 import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
 import { PAGES, MOVED } from '../site/js/pages.js';   // the site's own list
 import { flat, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
@@ -164,6 +167,17 @@ function loadData() {
   }
   return { watches, brands, picks: picksData.picks, picksData, photosData, tierBands, pins: pinsOf(brandsData) };
 }
+
+/** The made-up versions (about.options.reimagined, site/watch3d/kit/options.js), each with its watch: { w, ref, idea, brand, key }. key names its picture. */
+async function madeUp(watches) {
+  const out = [];
+  for (const w of watches) {
+    const { about } = await import(pathToFileURL(path.join(SITE, 'watch3d', 'watches', w.id, 'index.js')).href);
+    for (const { ref, idea, brand } of (about.options && about.options.reimagined) || []) out.push({ w, ref, idea, brand, key: `${w.id}--${ref}` });
+  }
+  return out;
+}
+const notReal = (m) => `Reimagined: not ${/^[AEIOU]/.test(m.brand) ? 'an' : 'a'} ${m.brand} reference`;
 
 function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type = 'website' }) {
   const imageUrl = SITE_URL + imageRel;
@@ -416,6 +430,17 @@ function buildPages(data) {
     }));
   }
 
+  // The made-up versions: the watch's page again, one folder further down, which opens on that version and says what it is
+  for (const m of data.madeUp) files.set(`watch/${m.w.id}/${m.ref}/index.html`, sharePageHtml(indexNext, {
+    pageTitle: `Reimagined: ${m.w.pageName}`,
+    description: `${m.idea}. Not made by ${m.brand}. Our own take on this watch, in 3D.`,
+    url: `${SITE_URL}watch/${m.w.id}/${m.ref}/`,
+    imageRel: `og/watch/${m.key}.webp`,
+    imageAlt: `3D render of a made-up ${m.w.shareName}: ${m.idea}. ${notReal(m)}`,
+    themeColor: '#24408e',
+    backUp: '../../../',
+  }));
+
   // Brand pages (the map and the list, with the brand's share tags)
   for (const b of brands) {
     const ratingStr = b.rated ? `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5` : 'Not rated yet';
@@ -476,6 +501,7 @@ function inputHashes(data) {
   for (const w of watches) {
     out.watches[w.id] = sha(JSON.stringify({ v: CARD_VERSION, id: w.id, name: w.written, cam: PREVIEW_CAM }));
   }
+  for (const m of data.madeUp) out.watches[m.key] = sha(JSON.stringify({ v: CARD_VERSION, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea], cam: PREVIEW_CAM }));
   for (const b of brands) {
     if (b.previewKind === 'watch') continue; // reuses watch image
     const pickInfo = b.previewKind === 'pick'
@@ -896,6 +922,10 @@ run(async () => {
 
   const data = loadData();
   const { watches, brands } = data;
+  data.madeUp = await madeUp(watches);
+  // The pictures of watches: one of each, and one of each made-up version
+  const cards = [...watches.map((w) => ({ key: w.id, id: w.id })), ...data.madeUp.map((m) => ({ key: m.key, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea] }))];
+  const own = (id) => new Set(['index.html', ...data.madeUp.filter((m) => m.w.id === id).map((m) => m.ref)]);   // what a watch's folder holds
   const counts = {
     watches: watches.length,
     brands: brands.length,
@@ -924,6 +954,7 @@ run(async () => {
         for (const e of readdirSync(dir)) if (!expectedSet.has(e)) problems.push(`extra share dir: site/${sub}/${e}`);
       }
     }
+    for (const w of watches) if (existsSync(path.join(SITE, 'watch', w.id))) for (const e of readdirSync(path.join(SITE, 'watch', w.id))) if (!own(w.id).has(e)) problems.push(`extra share dir: site/watch/${w.id}/${e}`);
     // 2. share.js should no longer exist (share pages are full app shells)
     if (existsSync(path.join(SITE, 'share.js'))) problems.push('stale site/share.js should be removed');
     // 3. Manifest & images
@@ -941,7 +972,7 @@ run(async () => {
       checkImg('og/map.webp', wantInputs.map, manifest.map);
       checkImg('og/benchmarks.webp', wantInputs.benchmarks, manifest.benchmarks);
       for (const id of Object.keys(CARD_LINES)) checkImg(pageCard(id), wantInputs.pages[id], (manifest.pages || {})[id]);
-      for (const w of watches) checkImg(`og/watch/${w.id}.webp`, wantInputs.watches[w.id], manifest.watches && manifest.watches[w.id]);
+      for (const c of cards) checkImg(`og/watch/${c.key}.webp`, wantInputs.watches[c.key], manifest.watches && manifest.watches[c.key]);
       for (const b of brands) {
         if (b.previewKind === 'watch') continue;
         checkImg(`og/brand/${b.slug}.webp`, wantInputs.brands[b.slug], manifest.brands && manifest.brands[b.slug]);
@@ -952,7 +983,7 @@ run(async () => {
         if (!existsSync(dir)) return;
         for (const f of readdirSync(dir)) if (!expectedFiles.has(f)) problems.push(`extra image: site/og/${sub}/${f}`);
       };
-      checkExtras('watch', new Set(watches.map((w) => `${w.id}.webp`)));
+      checkExtras('watch', new Set(cards.map((c) => `${c.key}.webp`)));
       checkExtras('brand', new Set(brands.filter((b) => b.previewKind !== 'watch').map((b) => `${b.slug}.webp`)));
     }
     if (problems.length) {
@@ -990,8 +1021,9 @@ run(async () => {
     for (const f of readdirSync(dir)) if (!keepSet.has(f)) rmSync(path.join(dir, f), { recursive: true, force: true });
   };
   cleanDir(path.join(SITE, 'watch'), new Set(watches.map((w) => w.id)));
+  for (const w of watches) cleanDir(path.join(SITE, 'watch', w.id), own(w.id));
   cleanDir(path.join(SITE, 'brand'), brandDirs(brands));
-  cleanDir(path.join(OG_DIR, 'watch'), new Set(watches.map((w) => `${w.id}.webp`)));
+  cleanDir(path.join(OG_DIR, 'watch'), new Set(cards.map((c) => `${c.key}.webp`)));
   cleanDir(path.join(OG_DIR, 'brand'), new Set(brands.filter((b) => b.previewKind !== 'watch').map((b) => `${b.slug}.webp`)));
 
   const { srv, url: baseUrl } = await startStaticServer();
@@ -1000,10 +1032,10 @@ run(async () => {
     await withPage({ width: CARD_W, height: CARD_H, scale: 1 }, async (page) => {
       // 1. 3D watch renders (when --watches passed, or any watch missing/stale)
       const targetWatches = doWatches
-        ? (watchIdsFilter && watchIdsFilter.length ? watches.filter((w) => watchIdsFilter.includes(w.id)) : watches)
-        : watches.filter((w) => !existsSync(path.join(OG_DIR, 'watch', `${w.id}.webp`)));
+        ? (watchIdsFilter && watchIdsFilter.length ? cards.filter((c) => watchIdsFilter.includes(c.key)) : cards)
+        : cards.filter((c) => !existsSync(path.join(OG_DIR, 'watch', `${c.key}.webp`)));
       if (doWatches && watchIdsFilter && watchIdsFilter.length && targetWatches.length !== watchIdsFilter.length) {
-        const missing = watchIdsFilter.filter((id) => !watches.some((w) => w.id === id));
+        const missing = watchIdsFilter.filter((id) => !cards.some((c) => c.key === id));
         throw new UsageError(`unknown watch id(s): ${missing.join(', ')}`);
       }
       if (targetWatches.length) {
@@ -1015,15 +1047,17 @@ run(async () => {
           document.body.style.background = '#e7e7e2';
           document.body.style.overflow = 'hidden';
           const st = document.createElement('style');
-          st.textContent = '#renderStage button, #renderStage select, #renderStage > div { display: none !important; } #renderStage canvas { display: block !important; width: ${CARD_W}px !important; height: ${CARD_H}px !important; }';
+          st.textContent = '#renderStage button, #renderStage select, #renderStage > div { display: none !important; } #renderStage canvas { display: block !important; width: ${CARD_W}px !important; height: ${CARD_H}px !important; }'
+            + '#madeUp { position: fixed; left: 0; right: 0; bottom: 0; padding: 18px 40px 20px; background: #18181a; color: #fff; font: 400 26px/1.3 Jost, sans-serif; } #madeUp b { display: block; font-weight: 500; font-size: 38px; } #madeUp[hidden] { display: none; }';
           document.head.appendChild(st);
+          const band = document.createElement('div'); band.id = 'madeUp'; band.hidden = true; document.body.append(band);
         })()`);
         for (const w of targetWatches) {
           const gotId = await page.evaluate(`(async () => {
             if (!window.__stageHandle) {
               const { mount } = await import('/watch3d/kit/stage.js');
               window.__stageHandle = await mount(document.getElementById('renderStage'), {
-                watch: ${JSON.stringify(w.id)},
+                watch: ${JSON.stringify(w.id)}, model: ${JSON.stringify(w.ref || null)} || undefined,
                 light: 'classic',
                 time: '10:08:30',
                 date: '2026-11-26',
@@ -1031,17 +1065,20 @@ run(async () => {
                 shadowSize: 4096,
               });
             } else {
-              await window.__stageHandle.show(${JSON.stringify(w.id)});
+              await window.__stageHandle.show(${JSON.stringify(w.id)}, { model: ${JSON.stringify(w.ref || null)} || undefined });
             }
+            const words = ${JSON.stringify(w.words || null)}, band = document.getElementById('madeUp');
+            band.hidden = !words;
+            if (words) { const b = document.createElement('b'); b.textContent = words[0]; band.replaceChildren(b, words[1]); await Promise.all([document.fonts.load('500 38px Jost'), document.fonts.load('400 26px Jost')]); }
             window.__stageHandle.stop();
-            return window.__stageHandle.about.id;
+            return window.__stageHandle.about.id + (words ? '--' + window.__stageHandle.model : '');
           })()`);
-          if (gotId !== w.id) throw new Error(`Expected watch "${w.id}", stage rendered "${gotId}"`);
-          const shot = await wholePicture(page, w.id);
-          const outPath = path.join(OG_DIR, 'watch', `${w.id}.webp`);
+          if (gotId !== w.key) throw new Error(`Expected watch "${w.key}", stage rendered "${gotId}"`);
+          const shot = await wholePicture(page, w.key);
+          const outPath = path.join(OG_DIR, 'watch', `${w.key}.webp`);
           pngToWebp(shot, outPath, 88);
-          manifest.watches[w.id] = { input: wantInputs.watches[w.id], sha: sha(readFileSync(outPath)) };
-          console.log(`  watch/${w.id}.webp (${Math.round(readFileSync(outPath).length / 1024)} KB)`);
+          manifest.watches[w.key] = { input: wantInputs.watches[w.key], sha: sha(readFileSync(outPath)) };
+          console.log(`  watch/${w.key}.webp (${Math.round(readFileSync(outPath).length / 1024)} KB)`);
         }
       }
 

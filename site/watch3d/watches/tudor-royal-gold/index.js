@@ -3,7 +3,7 @@
 // (site/watch3d/families/tudor-royal/); its measurements are in dims.js.
 import { royal } from '../../families/tudor-royal/build.js';
 import { size } from './dims.js';
-import { axes, models } from './models.js';
+import { axes, models, reimagined } from './models.js';
 
 export const about = {
   id: 'tudor-royal-gold',
@@ -16,7 +16,7 @@ export const about = {
     side: { dir: [1, 0.06, 0.03], dist: 188, target: [0, -3, -19] },
     clasp: { dir: [0.12, -0.16, -1], dist: 172, target: [0, -5, -30] },
   },
-  options: { axes, models },
+  options: { axes, models, reimagined },
 };
 
-export const build = royal(size, models);
+export const build = royal(size, [...models, ...reimagined]);

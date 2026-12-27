@@ -38,7 +38,7 @@ export function makePrices(list) {
   /** The entry of what the watch wears: its reference where it has options, its strap where it has straps; the first without. */
   const entry = (id, worn = {}) => {
     const w = list[id];
-    if (!w) return null;
+    if (!w || /^reimagined-/i.test(worn.ref || '')) return null;   // a made-up version (kit/options.js) has no price
     if (w.price) return w.price;
     const key = [worn.ref, worn.strap].filter(Boolean).join('+');
     return w.prices[key] || Object.values(w.prices)[0];

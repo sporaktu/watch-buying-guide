@@ -11,7 +11,7 @@
 // Marks: [R] measured on a picture, [E] estimated.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
-import { LINK_FLOOR, brightSteel, litSteel } from './finish.js';
+import { LINK_FLOOR, brightSteel, litSteel, wearer } from './finish.js';
 import { shield, windows, DIAL_HALF } from './emblem.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
@@ -315,13 +315,13 @@ export default (size) => {
     const g = new THREE.Group();
     g.name = 'crown';
     g.add(part(teeth(), metal.polishedAO, 'crown teeth'), part(merge([body, dome()]), metal.polished, 'crown end'),
-      part(crownShield(), metal.polished, 'crown shield'), part(tube, M.polished, 'crown tube'));
+      part(crownShield(), metal.polished, 'crown shield'), part(tube, metal.tube || M.polished, 'crown tube'));
     g.rotation.y = Math.PI / 2;
     g.position.set(D.crownX0, 0, D.crownZ);
     return g;
   }
 
-  async function buildCase({ M, report, rooms }) {
+  async function buildCase({ M, report, rooms, coat }) {
     const warn = (text) => { if (report) (report.warnings ??= []).push(`case: ${text}`); };
     const group = new THREE.Group();
     group.name = 'case';
@@ -340,7 +340,7 @@ export default (size) => {
     if (box.min.z < D.noseZ - 1e-3) warn(`hangs to ${box.min.z.toFixed(3)}, below its nose at ${D.noseZ}`);
     if (!(NOSE_R > 0.6 && NOSE_R < 2)) warn(`the nose radius came out at ${NOSE_R.toFixed(2)}`);
     if (Math.abs(crossY(0) - D.facetY) > 0.01) warn('the facet does not meet the cone where it was measured');
-    return { group };
+    return { group, ...wearer(group.children, coat) };
   }
 
   async function buildCrown({ M, model, trim }) { return { group: crown(M, trim(model)) }; }

@@ -10,7 +10,7 @@ export const MOMENT = [2026, 10, 26, 10, 8, 30];      // the shots' own: 10:08:3
 export const moment = () => new Date(...MOMENT);
 
 export function versionsOf(about) {
-  const models = about.options ? about.options.models : [null], straps = about.straps ? about.straps.map((s) => s.id) : [''];
+  const models = about.options ? [...about.options.models, ...(about.options.reimagined || [])] : [null], straps = about.straps ? about.straps.map((s) => s.id) : [''];
   return models.flatMap((m) => straps.map((s) => ({ key: `${m ? m.ref : ''}|${s}`, model: m, strap: s })));
 }
 

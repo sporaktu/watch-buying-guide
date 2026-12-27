@@ -269,6 +269,10 @@ html[data-page="home"] .watch-opts .wo-body{padding:0 0 8px var(--r-m)}
 .watch-opts .wo-dots[hidden]{display:none}
 .watch-opts .wo-group{margin:0 -2px 0 6px}
 .watch-opts .wo-group:first-child{margin-left:0}
+.watch-opts .wo-ours{display:block;margin-top:6px}
+.watch-opts .wo-ours .wo-axis{padding:0}
+.watch-opts .wo-ours .wo-set{flex-direction:column;align-items:stretch;margin:0;padding:0 var(--r-m) 0 0;overflow:visible;-webkit-mask:none;mask:none}
+.watch-opts .wo-ours .wo-set button{width:auto;white-space:normal}
 /* What else a choice changed, in the head's place for how many there are: a line of its own would push the watch about. */
 html[data-page="home"] .dial-wrap>.watch-opts .wo-foot{position:absolute;top:0;left:0;right:52px;height:44px;padding:0 0 0 var(--r-m);border:0;background:var(--paper);line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Over it the name is one line, with the reference and the price under it. */

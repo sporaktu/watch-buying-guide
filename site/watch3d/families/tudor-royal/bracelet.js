@@ -172,7 +172,7 @@ export default (size) => {
     return out;
   }
 
-  function buildBracelet({ M, report, rooms, model, trim }) {
+  function buildBracelet({ M, report, rooms, model, trim, coat = () => null }) {
     const { L12, L6, failures, summary } = solveBand();
     if (report) {
       report.bracelet = summary;
@@ -182,6 +182,8 @@ export default (size) => {
     const group = new THREE.Group();
     group.name = 'bracelet';
     const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: M.polishedAO ? brightSteel(M.polishedAO, rooms, true) : null, gold: trim ? trim(model).polishedAO : null, dark: M.dark };   // the loop check runs without materials
+    const plate = coat(model);
+    if (plate) for (const f of ['brushed', 'polished']) mats[f] = plate(mats[f]);
     const rand = rng(284013), count = {}, bands = [];
     let clearance = Infinity;
 

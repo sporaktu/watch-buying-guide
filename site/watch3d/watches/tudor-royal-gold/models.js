@@ -26,3 +26,13 @@ export const models = [
   { ref: 'M2840D1A0-0003', metal: 'steel', bezel: 'notched', dial: 'green-roman' },
   { ref: 'M2840D1A0-0004', metal: 'steel', bezel: 'notched', dial: 'silver-sticks' },
 ];
+
+// Made up (docs/watch3d-reimagined.md): two of Tudor's as they would look after a plater had covered them in 20 microns of yellow gold, the steel
+// watch with the silver dial and the steel and gold one with the champagne dial (no steel one has it). The dial, the hands and the discs
+// stay as they are: a plater takes them out first.
+const plated = (of, start, karat, ref, metal) => ({ ...models.find((m) => m.ref === of), ref: `reimagined-${ref}`, of, brand: 'Tudor', metal, idea: `${start}, plated in 20 microns of ${karat} yellow gold` });
+const SILVER = ['M2840D1A0-0004', 'Steel Royal 40, silver dial'], CHAMPAGNE = ['M2840D1A3-0002', 'Royal 40, champagne dial'];
+export const reimagined = [
+  plated(...SILVER, '18 kt', 'plated-18k', 'plated-18k'), plated(...SILVER, '24 kt', 'plated-24k', 'plated-24k'),
+  plated(...CHAMPAGNE, '18 kt', 'plated-18k-champagne', 'plated-18k'), plated(...CHAMPAGNE, '24 kt', 'plated-24k-champagne', 'plated-24k'),
+];

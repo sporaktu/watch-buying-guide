@@ -21,8 +21,9 @@
   const came = { path: location.pathname, title: document.title }, site = (document.querySelector('meta[property="og:site_name"]') || {}).content || document.title;
   window.WBMTitle = () => {
     const at = location.pathname, rel = at.startsWith(BASE) ? at.slice(BASE.length) : '';
-    const w = (window.WBMWatches || []).find(w => rel.replace(/\/$/, '') === 'watch/' + w.id);
-    const name = w ? w.pageName : window.WBMTitleOf && window.WBMTitleOf(rel);
+    const [, id, made] = /^watch\/([a-z0-9-]+)(\/reimagined-[a-z0-9-]+)?\/?$/.exec(rel) || [];
+    const w = id && (window.WBMWatches || []).find(w => w.id === id);
+    const name = w ? (made ? 'Reimagined: ' : '') + w.pageName : window.WBMTitleOf && window.WBMTitleOf(rel);
     const title = at === came.path && !w ? came.title : name ? `${name} — ${site}` : site;
     if (document.title !== title) document.title = title;
   };
