@@ -3,6 +3,7 @@
 // pointing at 12 (+Y), its ridge at the height dims.js gives, and is turned about Z only. Shapes are read off the maker's
 // front picture (45.81 px a mm), scanned across each hand turned upright.
 import * as THREE from '../../vendor/three.module.js';
+import { crown } from '../../kit/facet.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { faceOf } from './faces.js';
 import { twin } from './finish.js';
@@ -41,7 +42,7 @@ export default (size) => {
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(P.filter((_, i) => i % 3 !== 2), 2));
     g.computeVertexNormals();              // no shared corners: every face stays flat and every crease sharp
-    return g;
+    return crown(g);                       // but for the breath of roundness that lets a reflection run over a facet
   }
   const tri = (P, a, b, c) => P.push(...a, ...b, ...c);
   const quad = (P, a, b, c, d) => { tri(P, a, b, c); tri(P, a, c, d); };

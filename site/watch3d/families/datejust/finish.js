@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { LIGHTS } from './rooms.js';
 import { keepLight } from './caselight.js';
+import { facetMetal } from '../../kit/facet.js';
 
 export const WHITE = '#f8f8f6';   // the lacquer: the maker's picture has it at 253, 253, 253 beside a page of 231, 231, 226
 export const PRINT = '#141414';   // the print
@@ -43,40 +44,11 @@ function grain(material, depth) {
   return material;
 }
 
-// A hand is a roof with two faces. On the maker's picture one is always white and the other black, the white one toward 12, and
-// that is what makes a white-gold hand readable on a white dial [R]. In the studio both faces mirror the same lamp for many hours
-// of the day and the hand is lost. So here the two are made to differ: which is pale goes by the hand's own direction, and they
-// change places when the watch is tipped some 35 degrees to 12 or to 6. A drawing aid, and not a thing in the room; night dims it.
-const TWO_TONE = `
-#ifdef USE_ENVMAP
-  {
-    vec2 handUp = vec2( - 0.34, 0.94 );
-    vec3 handEye = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
-    float handLit = vHandSide * ( dot( vHandAcross, handUp ) < 0.0 ? - 1.0 : 1.0 ) * cos( 2.7 * dot( handEye.xy, handUp ) );
-    vec3 handLight = diffuseColor.rgb * envMapIntensity;
-    vec3 handTone = mix( min( outgoingLight, 0.012 * handLight ), max( outgoingLight, handLight * 0.95 ), smoothstep( - 0.05, 0.05, handLit ) );
-    outgoingLight = mix( outgoingLight, handTone, smoothstep( 0.6, 0.9, abs( vHandSide ) ) );
-  }
-#endif
-#include <opaque_fragment>`;
-function twoTone(m) {
-  const vary = 'varying float vHandSide;\nvarying vec2 vHandAcross;\n';
-  m.onBeforeCompile = (s) => {
-    // A roof face leans 13 degrees to its side of the ridge, which runs along Y; flat tops (hubs) do not lean and keep the studio.
-    s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vHandSide = normal.z > 0.9 ? clamp( normal.x / 0.22, - 1.0, 1.0 ) : 0.0;
-      vHandAcross = ( modelMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xy;`);
-    s.fragmentShader = vary + s.fragmentShader.replace('#include <opaque_fragment>', TWO_TONE);
-  };
-  m.customProgramCacheKey = () => 'dj41 two tone';
-  return m;
-}
-
 // The fluted bezel: 148 flat faces, each one tone, white beside black nearly all the way round. A room baked into a map is too
 // soft for that, so the stripes are drawn here from the direction a face mirrors. Two tables, for the faces on either side of a
 // ridge: 144 tones each round the compass, 0 to z, read off Rolex's front picture of the 126334-0001 [R]. Seen from there (6.2 degrees
 // below square on) every face has the tone it has on the picture; as the watch turns the stripes run through the faces, as they do on the real one.
-// Like the two tones of the hands this is a drawing aid. It is as strong as the room: night dims it, the display case all but hides it.
+// This is a drawing aid. It is as strong as the room: night dims it, the display case all but hides it.
 const STRIPES = [
   'sttuuuu000077ggllzzzzzyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyyxxww000000zzzzzzzzzzxxwwvvqqqkkee000033777aaxxzzzzzzzzzzzssff7722000000kkkqqrs',
   'bbccbbaaffwuuxxyyzzzzzyyzzg0000iizvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvssmcc0000000sshh000000ccjjjoonnnnmmllkkkkkjj000000iiiiiii00llqqqqssuunnaa',
@@ -146,7 +118,8 @@ export function makeFinish(M, rooms) {
   // 18 ct white gold: the coronet and the marker frames.
   F.gold = tint(Object.assign(M.rhodium.clone(), { roughness: 0.06 }), 0xeceded);
   // The hands: roofs with the ridge along Y, each face leaning 13 degrees (normal.x = +-0.225), and the flat hubs and cap.
-  F.hand = twoTone(tint(Object.assign(M.polished.clone(), { roughness: 0.06 }), 0xf2f2f2));
+  // Of the two, the one toward 12 is the pale one on Rolex's picture [R]: that is where the light of their room stands (kit/facet.js).
+  F.hand = facetMetal(tint(Object.assign(M.polished.clone(), { roughness: 0.06 }), 0xf2f2f2));
   F.hub = tint(Object.assign(M.polished.clone(), { roughness: 0.12 }), 0xe8e8e8);
   // Gloss lacquer: a white body under a thin clear mirror. dial.js puts its painted canvas on it as the map.
   F.lacquer = calm(new THREE.MeshPhysicalMaterial({

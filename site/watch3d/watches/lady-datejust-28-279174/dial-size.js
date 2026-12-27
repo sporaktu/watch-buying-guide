@@ -51,7 +51,7 @@ export const dial = {
     EDGE: { r: 9.6, foot: 9.737, cap: 0.32, pv: 0.062, ph: 0.056, at: [-1.961, -1.743, -1.697, -1.346, -1.304, -1.240, -1.193, -0.969, -0.932, -0.713, 0.724, 1.025, 1.079, 1.358, 1.417, 1.674, 1.752, 1.975] },
     EDGE_CORONETS: { at: [-0.2561, 0.2568], r: 9.49, h: 0.5, wide: 1.15, bold: 0.02 },
     FACET: 0.15, FACET_DROP: 0.12, LUME_SUNK: 0.04, LUME_CORNER: 0.06,        // F and N: a facet on all four sides; [E] the depths
-    FOUR_FACETS: { 1: [250, 55, 100, 85], 2: [250, 70, 60, 120], 4: [65, 210, 140, 250], 5: [55, 208, 170, 250], 6: [5, 165, 45, 250], 7: [5, 250, 210, 200], 8: [48, 250, 230, 95], 9: [72, 250, 130, 78], 10: [75, 248, 200, 135], 11: [88, 250, 85, 50] },   // F, 279160-0002
+    FOUR_FACETS: true, MARKER_LIGHT: [-0.95, 0.3],                   // F, 279160-0002: the facets toward 9 are the pale ones, 210 to 250 of 255; those toward 3 and 6 are 5 to 100
     WINDOW: { bow: 0.06, bowIn: 0.02, inner: 0.05, soft: 0.3 },       // N: its upright sides bow outward
     RIM: { r: 12.32, high: 2.5, ink: 0.45 },                         // F: the bezel's shadow, a circle set 3.36 off the middle, fitted to 14 points of 279160-0015 within 0.06
     CREST_HOLE: [6.87, 0.41, 0.19],

@@ -8,6 +8,7 @@
 //   painted lighter: on the maker's picture the side of a hand that faces 12 is lighter than the other. The orange lacquer
 //   mirrors a window of its own, to the left of the watch, and only on its rounded edges: see lacquer().
 import * as THREE from '../../vendor/three.module.js';
+import { facetMetal } from '../../kit/facet.js';
 import { TAU, DEG, arc, roundPoly } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { grain } from './finish.js';
@@ -244,38 +245,13 @@ function blackPvd(F, roughness = F.pvd.roughness) {
 /**
  * White gold, for the black dial. On the maker's picture an hour or minute hand is split along its middle line: the side that faces
  * 12 is white and the other black, crisp, though the plate is all but flat; the hubs are pale, and the thin seconds hand is one even
- * grey (224 of 255). Two mirrors that near to flat would show one lamp for hours on end and the hand would be lost, so the split
- * is drawn here, a STATED TRICK, as on the Datejust (families/datejust/finish.js): which side is pale goes by the hand's own direction,
- * and the two change places when the watch is tipped some 35 degrees to 12 or to 6. It is as strong as the room: night dims it. In the
- * display case, whose room is given an eighth of the studio's strength (kit/display.js, GAIN), the lamps flash over it unhindered and
- * the drawn light is only a floor, so that the metal never goes black there.
- * hub: inside this radius the metal is pale all round; split false: pale all over. The rounded edges keep the studio's own mirror.
+ * grey (224 of 255). So the plates, flat here, mirror the room as if they were two facets, a STATED TRICK (kit/facet.js).
+ * hub: inside this radius the metal is one face that leans to the light; Infinity: all of it is.
  */
-function whiteGold(M, { hub = 0, split = true } = {}) {
+function whiteGold(M, hub) {
   const m = M.polished.clone();
   m.color.set(0xf2f2f2); m.roughness = 0.08;
-  m.onBeforeCompile = (sh) => {
-    const vary = 'varying vec2 vAt;\nvarying float vUp;\nvarying vec2 vAcross;\n';
-    sh.vertexShader = vary + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vAt = position.xy; vUp = normal.z; vAcross = (modelMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xy;`);
-    sh.fragmentShader = vary + sh.fragmentShader.replace('#include <opaque_fragment>', `
-#ifdef USE_ENVMAP
-      {
-        vec2 up12 = vec2(-0.34, 0.94);
-        vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix), light = diffuseColor.rgb * envMapIntensity;
-        float edge = max(fwidth(vAt.x), 0.012), side = smoothstep(-edge, edge, vAt.x) * 2.0 - 1.0;
-        float lit = side * (dot(vAcross, up12) < 0.0 ? -1.0 : 1.0) * cos(2.7 * dot(eye.xy, up12));
-        float pale = ${split ? `max(smoothstep(-0.05, 0.05, lit), 1.0 - smoothstep(${hub.toFixed(3)} - 0.02, ${hub.toFixed(3)}, length(vAt)))` : '1.0'};
-        float shop = 1.0 - smoothstep(0.2, 0.6, envMapIntensity);
-        vec3 dark = min(outgoingLight, light * mix(0.012, 8.0, shop)), lift = light * ${split ? '0.86' : '0.66'} * mix(1.0, 3.2, shop);
-        vec3 tone = mix(max(dark, light * 0.5 * shop), clamp(outgoingLight, lift, max(lift, light * mix(1.02, 8.0, shop))), pale);
-        outgoingLight = mix(outgoingLight, tone, smoothstep(0.9, 0.97, vUp));
-      }
-#endif
-      #include <opaque_fragment>`);
-  };
-  m.customProgramCacheKey = () => `explorer-ii-226570-hand-gold-${hub}-${split}`;
-  return m;
+  return facetMetal(m, { roof: { lean: hub === Infinity ? 11 : 13, hub } });
 }
 /** The orange lacquer. The stage's mirror washes it out to salmon, so that is held down; what makes it glossy is one long pale
  *  window to the left of the watch, mirrored where the edge has rolled about 6 to 17 degrees over. It follows the eye less than
@@ -321,7 +297,7 @@ function angles(now) {
 
 export async function buildHands({ M, F, report, model }) {
   const group = new THREE.Group(), hands = {}, gold = FACES[model.dial].metal === 'gold';
-  const metal = (hub, roughness) => (gold ? whiteGold(M, hub ? { hub } : { split: false }) : blackPvd(F, roughness));
+  const metal = (hub, roughness) => (gold ? whiteGold(M, hub || Infinity) : blackPvd(F, roughness));
   group.name = 'hands';
   /** One hand: its metal and its lume, each a mesh with a material of its own. */
   const hand = (name, body, material, lume) => {

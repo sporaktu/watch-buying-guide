@@ -5,9 +5,9 @@
 // Every hand is drawn pointing at 12 (+Y) and is only ever turned about Z. All shapes are read off F, the front pictures of the 127334, 127234 and
 // 127336 (45.81 px a mm), across each hand turned upright.
 import * as THREE from '../../vendor/three.module.js';
+import { crown } from '../../kit/facet.js';
 import { DEG, TAU, insetPoly, lathe } from '../../kit/geo.js';
 import { mesher, toned } from './dial.js';
-import { twin } from './finish.js';
 
 /** The part file for one size of the Land-Dweller (size.js). */
 export default (size) => {
@@ -22,7 +22,7 @@ export default (size) => {
   const SECONDS = size.own('hands', 'SECONDS', { tip: 14.65, half: [0.09, 0.135], hub: 0.8, bar: 0.125, out: [2.42, 2.75, 0.45, 4.62, 5.03], open: [2.6, 2.83, 0.26, 4.52, 4.8] });
   const PIN = 0.19;                        // [R, F] the pin in the middle, with a dark line round it and a small hollow in it
   const THICK = 0.18, THIN = 0.12, DROP = 0.1;     // [E] hour and minute hand, seconds hand, how far a facet falls
-  const LEAN = Math.sin(20 * DEG);         // the facets' normal, as finish.js tells the two sides of a hand apart: one pale, one dark
+  const LEAN = Math.sin(20 * DEG);         // the facets' normal; finish.js has the room they mirror drawn for it
 
   const ring = (r, n = 64) => Array.from({ length: n }, (_, i) => [r * Math.cos(TAU * i / n), r * Math.sin(TAU * i / n)]);
 
@@ -68,36 +68,15 @@ export default (size) => {
   // The flat tops: an even pale gray, a little paler toward 12, and all but black where a face stands steep [R, F: 214 on the bars, 234 on the needle].
   const TOPS = 'return mix( 0.07, 0.74 + 0.35 * d.y, smoothstep( 0.35, 0.9, d.z ) );', NEEDLE = 'return mix( mix( 0.1, 0.95, smoothstep( - 0.35, 0.35, d.y - 0.5 * d.x ) ), 1.02 + 0.3 * d.y, smoothstep( 0.55, 0.9, d.z ) );';
 
-  // The Datejust's two tones, held in the display case as well: there a pale side could mirror a dark corner of the room and turn gray, and a dark one went pure black.
-  // [R, F: 238 and 30 of 255 on steel and platinum, 252,242,235 and 78,46,31 on Everose]
-  function flanks(metal, everose) {
-    const m = twin(metal), key = metal.customProgramCacheKey(), [pale, dark] = everose ? ['0.93, 0.86, 0.79', '0.115, 0.066, 0.052'] : ['0.86, 0.86, 0.86', '0.056, 0.053, 0.05'];
-    m.onBeforeCompile = (s, renderer) => {
-      metal.onBeforeCompile.call(m, s, renderer);
-      s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
-      #if NUM_DIR_LIGHTS > 0
-      {
-        vec2 up = vec2( - 0.34, 0.94 );
-        vec3 eye = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
-        float lit = vHandSide * ( dot( vHandAcross, up ) < 0.0 ? - 1.0 : 1.0 ) * cos( 2.7 * dot( eye.xy, up ) );
-        outgoingLight = max( outgoingLight, mix( vec3( ${dark} ), vec3( ${pale} ), smoothstep( - 0.05, 0.05, lit ) ) * smoothstep( 0.6, 0.9, abs( vHandSide ) ) * min( directionalLights[ 0 ].color.g / 1.8, 1.0 ) );
-      }
-      #endif
-      #include <opaque_fragment>`);
-    };
-    m.customProgramCacheKey = () => `${key}|land-dweller flanks ${pale}`;
-    return m;
-  }
-
   async function buildHands({ F, report, model }) {
     const group = new THREE.Group(); group.name = 'hands';
     const child = (name) => { const g = new THREE.Group(); g.name = name; group.add(g); return g; };
     const hour = child('hour'), minute = child('minute'), seconds = child('seconds'), cap = child('cap');
     const mesh = (to, g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; to.add(o); };
-    const flats = toned(F.facet, { room: TOPS, share: 0.85, name: 'hand tops' }), sides = flanks(F.hand, model.material === 'everose');
+    const flats = toned(F.facet, { room: TOPS, share: 0.85, name: 'hand tops' }), sides = F.hand;
     for (const [g, s, z] of [[hour, HOUR, D.hourZ], [minute, MINUTE, D.minuteZ]]) {
       const { flat, facets, lume } = bar(s, z);
-      mesh(g, flat, flats, `${g.name} hand`); mesh(g, facets, sides, `${g.name} facets`); mesh(g, lume, F.lume, `${g.name} lume`);
+      mesh(g, flat, flats, `${g.name} hand`); mesh(g, crown(facets, { width: 1 }), sides, `${g.name} facets`); mesh(g, lume, F.lume, `${g.name} lume`);
     }
     const slim = toned(F.facet, { room: NEEDLE, share: 0.85, name: 'needle' });
     if (model.material === 'platinum') { slim.color.setRGB(0.0, 0.36, 0.56); slim.emissive.setRGB(0.0, 0.36, 0.56); }        // [R, F of the 127336: 0,171,207 on the tail, 0,122,162 on the hub]
