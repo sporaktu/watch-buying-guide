@@ -57,7 +57,8 @@ export class FacetMetal extends THREE.MeshPhysicalMaterial {
   copy(from) { super.copy(from); if (from.cut) this.cut = from.cut; return this; }
   onBeforeRender(renderer, scene) {
     const at = where(this, scene), [mine, theirs, dimmed] = PLACES[at];
-    own.value = mine * (at === 'case' ? this.envMapIntensity / CASE_DAY : this.envMapIntensity); place.value = theirs; through.value = dimmed;
+    const strength = this.envMap ? this.envMapIntensity : scene.environmentIntensity;       // as three.js has it; night dims the one or the other
+    own.value = mine * (at === 'case' ? strength / CASE_DAY : strength); place.value = theirs; through.value = dimmed;
   }
   onBeforeCompile(sh, renderer) {
     if (sh.uniforms.cutOwn) return;      // made from another such metal, whose shader work is called below: this one's facets count
