@@ -179,8 +179,9 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
   /** Beside the title: how many versions there are, or, where the panel is too low for all the rows, which are further down. */
   function below() {
     if (!options) return;
+    const made = ours && !ours.el.hidden ? open(ours).length : 0;   // those listed below: another size may have none
     const end = body.getBoundingClientRect().bottom - 30, out = body.clientHeight ? [...rows, ...(ours && !ours.el.hidden ? [ours] : [])].filter((r) => r.el.getBoundingClientRect().top > end) : [];
-    count.textContent = out.length ? `Scroll for ${and(out.map((r) => r.axis.name.toLowerCase()))}` : `${options.models.length} versions${options.reimagined.length ? `, ${options.reimagined.length} reimagined` : ''}`;
+    count.textContent = out.length ? `Scroll for ${and(out.map((r) => r.axis.name.toLowerCase()))}` : `${options.models.length} versions${made ? `, ${made} reimagined` : ''}`;
   }
   body.addEventListener('scroll', below, { passive: true });
   new ResizeObserver(below).observe(body);
