@@ -876,6 +876,12 @@ html:has(.wl.sheet){overflow:hidden}
 .wo-moved{color:var(--muted)}
 .wo-moved:empty{display:none}
 .watch-opts[aria-busy="true"] .wo-ref::after{content:" (changing\2026)";font-weight:400;color:var(--muted);opacity:0;animation:wo-late 0s .3s forwards}
+.watch-opts .wo-foot.wo-plain{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.watch-opts .wo-foot.wo-plain .wo-ref{display:contents}
+.watch-opts .wo-foot.wo-plain .wo-name{order:-1;font-weight:500}
+.watch-opts .wo-foot.wo-plain .wo-moved{flex:1 0 100%}
+.watch-opts[aria-busy="true"] .wo-foot.wo-plain .wo-name::after{content:" (changing\2026)";font-weight:400;color:var(--muted);opacity:0;animation:wo-late 0s .3s forwards}
+.watch-opts[aria-busy="true"] .wo-foot.wo-plain .wo-ref::after{content:none}
 @keyframes wo-late{to{opacity:1}}
 .dial-wrap>.watch-opts{position:absolute;z-index:30;top:0;right:calc(100% + 16px);width:340px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);scroll-margin:12px}
 @media (max-width:1199.98px){
@@ -964,6 +970,10 @@ html:has(.wl.sheet){overflow:hidden}
   .w3-ref .wo-moved{grid-column:3}
   .w3-ref .wo-price{grid-column:4}
 }
+.w3-ref.wo-plain{grid-template-columns:minmax(0,1fr) auto auto}
+.w3-ref.wo-plain .wo-name{grid-row:1;grid-column:1;font-weight:500}
+.w3-ref.wo-plain .wo-moved{grid-row:1;grid-column:2}
+.w3-ref.wo-plain .wo-price{grid-row:1;grid-column:3}
 .watch3d-zoom.choosing>:not(.watch-opts){display:none!important}
 .dial-ctl button[aria-expanded="true"]{background:var(--ink);color:var(--ground)}
 .md-acts button:hover{background:var(--ground)}

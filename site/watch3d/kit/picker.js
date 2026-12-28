@@ -35,8 +35,18 @@ export function fullName(options, model, without) {
   return options.axes.filter((a) => a.id !== without).map((a) => phrase(a, choiceOf(a, model))).join(', ');
 }
 
-/** What a version goes by: "Reference 126334-0009", or, for one made up here, words that say the maker has none: never its own ref. */
-export const refName = (model) => (model.reimagined ? `Reimagined: not ${/^[AEIOU]/.test(model.brand) ? 'an' : 'a'} ${model.brand} reference` : `Reference ${model.ref}`);
+/** What a version goes by: "Reference 126334-0009", words that say the maker has none for one made up here, or '' when
+ *  the watch declares no published references (options.refs: false) so its internal id is never printed as one. */
+export const refName = (model) => (model.reimagined
+  ? `Reimagined: not ${/^[AEIOU]/.test(model.brand) ? 'an' : 'a'} ${model.brand} reference`
+  : model.noRef ? '' : `Reference ${model.ref}`);
+
+/** A version in one line: "Reference 126334-0009: white Rolesor, ...", or only "Polished center links" when the watch
+ *  publishes no references (refName is ''). */
+export function modelLine(options, model, without) {
+  const ref = refName(model), desc = fullName(options, model, without);
+  return ref ? `${ref}${model.reimagined ? '.' : ':'} ${desc}` : capital(desc);
+}
 
 /** What else a choice moved, or '': "This also changed the metal: now white Rolesor." */
 export function movedWords(options, from, to, axis) {
@@ -57,9 +67,10 @@ function movedShort(options, from, to, axis) {
 
 /** What a screen reader is told once the watch wears the model: "Fluted bezel shown. This also ... Reference 126334-0009." */
 export function shownWords(options, from, to, axis) {
-  if (to.reimagined) return `${refName(to)}. ${to.idea} shown.`;
+  const r = refName(to);
+  if (to.reimagined) return `${r}. ${to.idea} shown.`;
   const a = options.axes.find((x) => x.id === axis);
-  return [`${capital(phrase(a, choiceOf(a, to)))} shown.`, movedWords(options, from, to, axis), `${refName(to)}.`].filter(Boolean).join(' ');
+  return [`${capital(phrase(a, choiceOf(a, to)))} shown.`, movedWords(options, from, to, axis), r && `${r}.`].filter(Boolean).join(' ');
 }
 
 let made = 0;   // for ids no other picker on the page has
@@ -225,8 +236,10 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
 
   function priced() {
     if (!at) return;
-    const cost = priceOf ? priceOf(at.ref) : '';
-    ref.textContent = refName(at);
+    const r = refName(at), cost = priceOf ? priceOf(at.ref) : '';
+    foot.classList.toggle('wo-plain', !r);
+    ref.hidden = !r && !cost;
+    ref.textContent = r;
     if (cost) {
       const sp = make('span', 'wo-price');
       if (window.WBMUsd) window.WBMUsd.decorate(sp, cost); else sp.textContent = cost;

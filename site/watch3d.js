@@ -332,7 +332,7 @@
     if (!about) return;   // another size is being built: onModel follows
     const sold = handle.options, model = sold && sold.model(wornBy(about.id).ref || handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
-    const named = model ? `${nameOf(about.id)}. ${kit.refName(model)}${model.reimagined ? '.' : ':'} ${kit.fullName(sold, model, 'size')}` : about.caption || base;
+    const named = model ? `${nameOf(about.id)}. ${kit.modelLine(sold, model, 'size')}` : about.caption || base;
     cap.classList.toggle('model', !!model);   // room for three lines, whichever model it wears (style.css)
     cap.textContent = named.replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
     priced();
@@ -1181,11 +1181,12 @@
   function roomInfo() {
     const face = dials.current(), id = idOf(face), up = on && handle && !pending && handle.about ? handle : null, about = up && up.about, P = prices();
     const w = id && (window.WBMWatches || []).find(x => x.id === id), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn, allOf(id)), m = d && P.market(id, worn);
-    const model = up && up.options && up.options.model(worn.ref || up.model), made = model ? kit.fullName(up.options, model, 'size') : '', note = about && w && w.note ? ` ${w.note}` : '';
-    const text = (model ? `${kit.refName(model)}. ${made.charAt(0).toUpperCase() + made.slice(1)}` : about && about.caption || cap.textContent).replace(/[.\s]*$/, '');
+    const model = up && up.options && up.options.model(worn.ref || up.model), made = model ? kit.fullName(up.options, model, 'size') : '', ref = model ? kit.refName(model) : '', note = about && w && w.note ? ` ${w.note}` : '';
+    const desc = made ? made.charAt(0).toUpperCase() + made.slice(1) : '';
+    const text = (model ? (ref ? `${ref}. ${desc}` : desc) : about && about.caption || cap.textContent).replace(/[.\s]*$/, '');
     return {
       handle: up, waiting: on && !up && failRow.hidden, flat: !on, worn: on && !!wristAsked, backCompare: !!(on && wristAsked && fromCmp), brand: w ? w.brand : '', name: w ? w.name : face,
-      cool: coolNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref: model ? kit.refName(model) : '', made,
+      cool: coolNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref, made,
       price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
       configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && / versions$/.test(rowOf(id).choices),

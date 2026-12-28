@@ -19,6 +19,7 @@ export const about = {
   caption: 'Horage Supersede Dual Time, in 3D',
   views: { back: { dir: [0.6, 0.1, -0.79], dist: 180, target: [-4, 0, -11] } },       // the stage's own stands so near that the bracelet's lower bend is cut off
   options: {
+    refs: false,
     axes: [{ id: 'links', name: 'Center links', choices: [{ id: 'polished', name: 'Polished', phrase: 'polished center links' }, { id: 'brushed', name: 'Brushed', phrase: 'brushed center links' }] }],
     models: [{ ref: 'polished-links', links: 'polished' }, { ref: 'brushed-links', links: 'brushed' }],
   },
