@@ -82,8 +82,8 @@ function outerBar(K, b, sx, w0, w1, pin, r) {
   K.poly('shadow', [[l, w], [-l, w], [-l, -w], [l, -w]].map(([i, j]) => [xp + sx * 0.02, pin[0] + u[0] * i - u[1] * j, pin[1] + u[1] * i + u[0] * j]), [sx, 0, 0]);
 }
 
-/** One centre bar: polished all round but for its underside. */
-function centreBar(K, b) {
+/** One centre bar: polished all round but for its underside. face: the name its top goes by. */
+function centreBar(K, b, face) {
   const { ring } = ringOf(b, 0.4), R = wrap(ring), W = BAND.centreHalf, flatX = W - EDGE, nx = 6;
   for (const [kind, i, j] of runs(ring)) {
     if (kind === 'foot') { K.strip('brushedAO', R.slice(i, j + 1).map(o => [-flatX, o.a, o.h, o.c]), R.slice(i, j + 1).map(o => [flatX, o.a, o.h, o.c]), (m, q) => [0, ...R[i + q].n]); continue; }
@@ -91,7 +91,7 @@ function centreBar(K, b) {
       const xs = [k, k + 1].map(v => -flatX + 2 * flatX * v / nx), A = R[q], B = R[q + 1];
       // an end face is flat; the top and its corners turn smoothly
       const e = kind === 'end' ? [-(B.h - A.h), B.a - A.a] : null, nor = (o, x) => { const v = e || o.n, s = kind === 'end' ? 0 : Math.sin(BOW) * x / flatX; return [s, v[0], v[1]]; };
-      K.face('polishedAO', [[xs[0], A.a, A.h, A.c], [xs[1], A.a, A.h, A.c], [xs[1], B.a, B.h, B.c], [xs[0], B.a, B.h, B.c]], [nor(A, xs[0]), nor(A, xs[1]), nor(B, xs[1]), nor(B, xs[0])]);
+      K.face(kind === 'top' ? face : 'polishedAO', [[xs[0], A.a, A.h, A.c], [xs[1], A.a, A.h, A.c], [xs[1], B.a, B.h, B.c], [xs[0], B.a, B.h, B.c]], [nor(A, xs[0]), nor(A, xs[1]), nor(B, xs[1]), nor(B, xs[0])]);
     }
   }
   const at = (o, f) => { const d = EDGE * (1 - Math.cos(f)); return [flatX + EDGE * Math.sin(f), o.a - o.n[0] * d, o.h - o.n[1] * d]; }, F = [0, 30, 60, 90].map(v => v * DEG);
@@ -124,12 +124,13 @@ function filler(K, x0, x1, stations, h0, h1) {
   for (const [i, s] of [[0, -1], [stations.length - 1, 1]]) { const a = stations[i][2]; K.poly('shadow', [[x0, ...lo[i]], [x1, ...lo[i]], [x1, ...hi[i]], [x0, ...hi[i]]], [0, s * Math.cos(a), s * Math.sin(a)]); }
 }
 
-export function buildBracelet({ M, F, report = {} }) {
+/** B: the band's figures (band.js); face: the name of the centre bars' tops, for a watch whose links come in two finishes. */
+export function buildBracelet({ M, F, report = {}, B = BAND, face = 'polishedAO' }) {
   const group = new THREE.Group(); group.name = 'bracelet';
   if (!F) F = M && M.polished ? makeFinish(M) : {};    // the loop check has no materials at all: the shapes are built all the same
   let L, P;
-  try { L = solveBand(); P = profiles(L); } catch (e) { report.bracelet = { failures: [e.message] }; (report.warnings = report.warnings || []).push(`bracelet: ${e.message}`); return { group }; }
-  const N = BAND.links, check = checkDrape(L, P), turns = L.turns.map(v => Math.abs(v) / DEG), a = BAND.seamO / p, g = BAND.gapO / p / 2;
+  try { L = solveBand(); P = profiles(L, B); } catch (e) { report.bracelet = { failures: [e.message] }; (report.warnings = report.warnings || []).push(`bracelet: ${e.message}`); return { group }; }
+  const N = BAND.links, check = checkDrape(L, P), turns = L.turns.map(v => Math.abs(v) / DEG), a = B.seamO / p, g = B.gapO / p / 2;
   // index.js has already put the drape's failures among the warnings; here they are only listed, for the loop check.
   report.bracelet = {
     ...check.summary, failures: check.failures, pin0: L.pins[0], seam: [2 * L.centreY, 0], pins: 2 * L.pins.length, maxTurnDeg: Math.max(...turns),
@@ -145,7 +146,7 @@ export function buildBracelet({ M, F, report = {} }) {
     });
     for (let k = 1; k <= N; k++) {
       const b = P.centre[k], j = P.line(k - 0.5 - a);
-      K.set(placer(b.mid, b.turn, half), jitter()); centreBar(K, b);
+      K.set(placer(b.mid, b.turn, half), jitter()); centreBar(K, b, face);
       K.set(placer(j.P, j.a, half)); jointBar(K);
     }
     // Dark inside the steel behind the hairlines: along both sides of the centre row, and across every joint of the outer rows.

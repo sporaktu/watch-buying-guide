@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { lathe, bevelPlate, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 
-const SLOPE = Math.tan(13 * Math.PI / 180);   // [E] fall of each facet from the ridge
+export const SLOPE = Math.tan(13 * Math.PI / 180);   // [E] fall of each facet from the ridge
 
 /** Flat faces: polygons of [x, y, z], convex, turned to look towards `out`. */
 function faces(list) {
@@ -22,7 +22,7 @@ function faces(list) {
 }
 
 /** One faceted hand lying from z0 up to its ridge at z0 + t. */
-function blade(h, z0, t) {
+export function blade(h, z0, t) {
   const top = z0 + t, w = (y) => (h.w0 + (h.w1 - h.w0) * y / h.shoulder) / 2, k = h.in / 2, list = [], z = (x) => top - SLOPE * Math.abs(x);
   const rows = [[0, h.slot[0], 0], [h.slot[0], h.slot[1], k], [h.slot[1], h.lume[0], 0], [h.lume[0], h.lume[1], k], [h.lume[1], h.shoulder, 0]];
   for (const s of [1, -1]) {
@@ -36,8 +36,8 @@ function blade(h, z0, t) {
   for (const [a, b] of [h.slot, h.lume]) for (const [y, o] of [[a, 1], [b, -1]]) for (const s of [1, -1]) list.push([[[0, y, z0], [s * k, y, z0], [s * k, y, z(k)], [0, y, top]], [0, o, 0]]);
   return faces(list);
 }
-const boss = (r, z0, z1, c = 0.09) => lathe([[[r, z0], [r, z1 - c]], [[r, z1 - c], [r - c, z1]], [[r - c, z1], [0, z1 + 0.004]]], { segs: 72 });
-const flatten = (g) => (g.index ? g.toNonIndexed() : g);
+export const boss = (r, z0, z1, c = 0.09) => lathe([[[r, z0], [r, z1 - c]], [[r, z1 - c], [r - c, z1]], [[r - c, z1], [0, z1 + 0.004]]], { segs: 72 });
+export const flatten = (g) => (g.index ? g.toNonIndexed() : g);
 
 export async function buildHands({ F, report }) {
   const group = new THREE.Group(), H = {};

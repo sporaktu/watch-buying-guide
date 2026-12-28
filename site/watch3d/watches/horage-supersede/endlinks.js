@@ -13,20 +13,21 @@ const FOOT = [[Y0, -1.05], [20.0, -1.38], [20.5, -1.58], [D.lugFootY, -1.66]], H
 const BAR_EDGE = 0.115, BAR_BOW = 2.5 * Math.PI / 180;               // [E] the centre bar's rounded long edges and the lean of its normals: bracelet.js's EDGE and BOW
 const te = (y) => topZ(y) - UNDER;
 
-export function endLinks(add) {
-  const bar = profiles(solveBand()).centre[0];
-  for (const sy of [1, -1]) { const m = mesher(); m.set(new THREE.Matrix4(), [0.31 * sy, 0.2]); link(m, sy, bar); for (const [k, g] of Object.entries(m.geometries())) add(k, g); }
+/** B, face: as in bracelet.js. */
+export function endLinks(add, { B = BAND, face = 'polishedAO' } = {}) {
+  const bar = profiles(solveBand(), B).centre[0];
+  for (const sy of [1, -1]) { const m = mesher(); m.set(new THREE.Matrix4(), [0.31 * sy, 0.2]); link(m, sy, bar, face); for (const [k, g] of Object.entries(m.geometries())) add(k, g); }
 }
 
-function link(m, sy, bar) {
+function link(m, sy, bar, face) {
   const at = (x, y, z, s = 1) => [x, sy * y, z, s], to = (x, y, z) => [x, sy * y, z], P = 'polishedAO';
   const a = D.creaseY - ROLL, b = D.creaseY + ROLL;
   // The outline seen from the front, anticlockwise, and the same drawn in by the break.
   const loop = [[-HALF, Y0], [HALF, Y0], [HALF, a], [HALF, b], [HALF, Y1], [CUT_X, Y1], [CUT_X, CUT_Y], [-CUT_X, CUT_Y], [-CUT_X, Y1], [-HALF, Y1], [-HALF, b], [-HALF, a]];
   const inn = insetPoly(loop, EDGE), hi = ([x, y]) => at(x, y, te(y)), lo = ([x, y]) => at(x, y, te(y) - EDGE);
-  m.poly(P, [0, 1, 2, 11].map(i => hi(inn[i])), [0, 0, 1]);
+  m.poly(face, [0, 1, 2, 11].map(i => hi(inn[i])), [0, 0, 1]);
   m.strip(P, [hi(inn[11]), hi(inn[2])], [hi(inn[10]), hi(inn[3])], to(0, 0.4, 1));
-  m.poly(P, [3, 4, 5, 6, 7, 8, 9, 10].map(i => hi(inn[i])), to(0, Math.sin(D.fall), Math.cos(D.fall)));
+  m.poly(face, [3, 4, 5, 6, 7, 8, 9, 10].map(i => hi(inn[i])), to(0, Math.sin(D.fall), Math.cos(D.fall)));
   loop.forEach((p, i) => {
     const j = (i + 1) % loop.length, q = loop[j], n = [q[1] - p[1], p[0] - q[0]], l = Math.hypot(...n);
     m.strip(P, [hi(inn[i]), hi(inn[j])], [lo(p), lo(q)], to(n[0] / l, n[1] / l, 1));
@@ -69,7 +70,7 @@ function link(m, sy, bar) {
     const nr = (k) => (!end && !foot && nor[k][0] * e[0] + nor[k][1] * e[1] > 0.86 ? nor[k] : e), a0 = nr(i), a1 = nr(j), bow = end || foot ? 0 : Math.sin(BAR_BOW);
     for (let k = 0; k < nx; k++) {
       const [x0, x1] = [k, k + 1].map(v => -flat + 2 * flat * v / nx);
-      m.face(foot ? 'brushedAO' : P, [at(x0, ...p, c), at(x1, ...p, c), at(x1, ...q, c), at(x0, ...q, c)], [to(bow * x0 / flat, ...a0), to(bow * x1 / flat, ...a0), to(bow * x1 / flat, ...a1), to(bow * x0 / flat, ...a1)]);
+      m.face(foot ? 'brushedAO' : !end && l > 0.3 ? face : P, [at(x0, ...p, c), at(x1, ...p, c), at(x1, ...q, c), at(x0, ...q, c)], [to(bow * x0 / flat, ...a0), to(bow * x1 / flat, ...a0), to(bow * x1 / flat, ...a1), to(bow * x0 / flat, ...a1)]);
     }
     const F = [0, 30, 60, 90].map(v => v * Math.PI / 180), pt = (o, v, f) => { const d = BAR_EDGE * (1 - Math.cos(f)); return [flat + BAR_EDGE * Math.sin(f), o[0] - v[0] * d, o[1] - v[1] * d]; };
     for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {

@@ -114,7 +114,7 @@ function screw(sx, sy, add) {
 }
 
 /** One set of attributes for all, so any two geometries merge. */
-function plain(g) {
+export function plain(g) {
   const o = g.index ? g.toNonIndexed() : g, n = o.attributes.position.count;
   if (!o.attributes.uv) o.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
   if (!o.attributes.color) o.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
@@ -129,13 +129,14 @@ function plain(g) {
   return o.toNonIndexed();
 }
 
-export async function buildCase({ F, report }) {
+/** ends: false leaves the end links out, for a watch that builds its own. */
+export async function buildCase({ F, report, ends = true }) {
   const lists = {}, add = (k, g) => (lists[k] || (lists[k] = [])).push(plain(g));
   for (const sx of [1, -1]) for (const sy of [1, -1]) quarter(sx, sy, add);
   // The bore's wall, seen from inside, and a dark neck in the hairline under the bezel.
   add('shadow', lathe([[[RO, D.caseZ1], [RO, -0.2]]], { segs: 80 }));
   add('shadow', lathe([[[18.5, D.caseZ1 - 0.05], [18.5, D.bezelZ0 + 0.2]]], { segs: 120 }));
-  guards(add); crown(add); endLinks(add);
+  guards(add); crown(add); if (ends) endLinks(add);
   const group = new THREE.Group();
   let triangles = 0;
   for (const [k, list] of Object.entries(lists)) {

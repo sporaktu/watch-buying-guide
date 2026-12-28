@@ -1,12 +1,13 @@
 // The domed sapphire over the dial and the brushed rehaut round it.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, DEG } from '../../kit/geo.js';
-import { D } from './dims.js';
+import { D as DATE } from './dims.js';
 
 const BLUE = [0.16, 0.34, 0.56];   // what the foot of the rehaut mirrors of the dial
 const dome = (r, zEdge, zTop, R) => { const s = (R * R + (zTop - zEdge) ** 2) / (2 * (zTop - zEdge)); return zTop - (s - Math.sqrt(s * s - r * r)); };
 
-export async function buildGlass({ M, F, report }) {
+/** D: the watch's sizes, tint(k, mark): the rehaut's colour from its top (0) to its foot (1), mark 1 beside an hour marker. The Date's own unless given. */
+export async function buildGlass({ M, F, report, D = DATE, tint: paint = (k, mark) => BLUE.map((v) => 1 + (v - 1) * (0.85 * k ** 0.7 * (1 - 0.6 * mark))) }) {
   const group = new THREE.Group();
   const add = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; if (order) m.renderOrder = order; group.add(m); return m; };
   const R = D.glassR, e = 0.32, segs = 200, inTop = D.glassUnderZ + 0.45;
@@ -16,8 +17,8 @@ export async function buildGlass({ M, F, report }) {
   const p = ring.attributes.position, tint = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const deg = Math.atan2(p.getX(i), p.getY(i)) / DEG, off = Math.abs(deg - 30 * Math.round(deg / 30)), k = 1 - Math.max(0, Math.min(1, (p.getZ(i) - D.dialZ) / (D.rehautZ1 - D.dialZ)));
-    const mark = Math.max(0, Math.min(1, 3.4 - off)), blue = 0.85 * k ** 0.7 * (1 - 0.6 * mark);
-    BLUE.forEach((v, j) => { tint[3 * i + j] = 1 + (v - 1) * blue; });
+    const mark = Math.max(0, Math.min(1, 3.4 - off));
+    paint(k, mark).forEach((v, j) => { tint[3 * i + j] = v; });
   }
   ring.setAttribute('color', new THREE.BufferAttribute(tint, 3));
   add(ring, F.rehaut, 'rehaut');

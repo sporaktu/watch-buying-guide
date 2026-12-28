@@ -210,6 +210,7 @@ window.WBMWatches = [
   { face: 'Gold digital, cut corners', id: 'casio-abl-100', name: 'Casio Vintage ABL-100', builtBy: 'Claude Opus 5.6' },
   { face: 'White honeycomb, open 6 and 9', id: 'land-dweller-40-127334', name: 'Rolex Land-Dweller 40', builtBy: 'Claude Opus 5.6' },
   { face: 'White honeycomb, open 6 and 9, small', id: 'land-dweller-36-127234', name: 'Rolex Land-Dweller 36', builtBy: 'Claude Opus 5.6' },
+  { face: 'Denim blue, second time zone disc at 9', id: 'horage-supersede-dual-time', name: 'Horage Supersede Dual Time', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];

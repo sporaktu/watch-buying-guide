@@ -75,24 +75,25 @@ export function rounded(pts, n = 8) {
  *   outer[k]   k = 0..N-1, the outer bars of link k
  *   centre[k]  k = 0..N, the centre bar set at (k - 1/2) pitches; centre[0] sits in the end link, centre[N] runs into the clasp
  * Each is { top, end1, foot, end0, poly, mid, turn }: top and foot are lists from the head end to the clasp end, poly the closed outline,
- * mid the middle of the bar and turn its heading. Tops follow one smooth line through the whole band, so the drape has no steps.
+ * mid the middle of the bar and turn its heading. B: the band's figures; another Supersede may have its own gaps, and its own rounding of
+ * the outer (topO) and the centre bars (topC), on the same line. Tops follow one smooth line through the whole band, so the drape has no steps.
  */
-export function profiles(L) {
+export function profiles(L, B = BAND) {
   const N = L.pins.length - 1, line = spine(L);
-  const bar = (u0, u1) => {
+  const bar = (u0, u1, topR = B.topR) => {
     const at = (u, h) => { const { P, a } = line(u); return [P[0] - h * Math.sin(a), P[1] + h * Math.cos(a)]; };
     // out of the wrist is to the left of travel (y falls, z falls): the normal (sin a, -cos a) turned to point away from the wrist's middle
     const side = (() => { const m = line((u0 + u1) / 2), q = [m.P[0] - Math.sin(m.a), m.P[1] + Math.cos(m.a)], c = [0, -20]; return Math.hypot(q[0] - c[0], q[1] - c[1]) > Math.hypot(m.P[0] - c[0], m.P[1] - c[1]) ? 1 : -1; })();
-    const n = 10, top = [], A = at(u0, side * -t / 2), B = at(u1, side * -t / 2);
+    const n = 10, top = [], A = at(u0, side * -t / 2), Q = at(u1, side * -t / 2);
     for (let i = 0; i <= n; i++) top.push(at(u0 + (u1 - u0) * i / n, side * t / 2));
     // the foot is straight, its corners very round; the top corners only just broken
-    const outline = rounded([...top.map((q, i) => (i === 0 || i === n ? [...q, BAND.topR] : q)), [...B, BAND.footR], [...A, BAND.footR]], 8);
+    const outline = rounded([...top.map((q, i) => (i === 0 || i === n ? [...q, topR] : q)), [...Q, B.footR], [...A, B.footR]], 8);
     const m = line((u0 + u1) / 2);
-    return { poly: outline, top, foot: [A, B], mid: m.P, turn: m.a, side, u0, u1 };
+    return { poly: outline, top, foot: [A, Q], mid: m.P, turn: m.a, side, u0, u1 };
   };
-  const a = BAND.seamO / p, g = BAND.gapO / p / 2, gc = BAND.gapC / p / 2;
-  const outer = Array.from({ length: N }, (_, k) => bar(k - a + g, k + 1 - a - g));
-  const centre = Array.from({ length: N + 1 }, (_, k) => bar(k - 0.5 - a + gc, k + 0.5 - a - gc));
+  const a = B.seamO / p, g = B.gapO / p / 2, gc = B.gapC / p / 2;
+  const outer = Array.from({ length: N }, (_, k) => bar(k - a + g, k + 1 - a - g, B.topO));
+  const centre = Array.from({ length: N + 1 }, (_, k) => bar(k - 0.5 - a + gc, k + 0.5 - a - gc, B.topC));
   return { outer, centre, line, at: (u, h) => { const { P, a: q } = line(u), s = outer[0].side; return [P[0] - s * h * Math.sin(q), P[1] + s * h * Math.cos(q)]; } };
 }
 

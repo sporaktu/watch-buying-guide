@@ -65,6 +65,7 @@ export const SIZES = {
   'hermes-h08': { diameter: 39, thickness: 10.6, lugToLug: 45.4 },   // P P R
   'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
+  'horage-supersede-dual-time': { diameter: 39.5, thickness: 9.85, lugToLug: 46.29 },   // M M M
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
   'jlc-master-control-chronograph-calendar': { diameter: 40, thickness: 12.05, lugToLug: 47 },   // M M P
   'jlc-master-control-chronometre-date': { diameter: 38, thickness: 8.4, lugToLug: 41.8 },   // M M R (press says about 45, over the first links)
