@@ -395,6 +395,14 @@ export async function makeBench(canvas, options) {
     const r = seat.rect, kx = w / size.w, ky = h / size.h, x = Math.round(r.x * kx), y = Math.round((size.h - r.y - r.h) * ky);
     return [x, y, Math.round((r.x + r.w) * kx) - x, Math.round((size.h - r.y) * ky) - y];
   }
+  const buf = new THREE.Vector2();
+  /** Sets the viewport (and scissor) in exact device pixels: three.js rounds in setViewport/setScissor but floors in
+   *  setRenderTarget(null) after a shadow pass, so fractional pixels would otherwise jump by 1 px on every shadow frame. */
+  function frameBox(x, y, w, h, clip) {
+    const k = size.ratio, a = (x + 0.25) / k, b = (y + 0.25) / k, c = (w + 0.25) / k, d = (h + 0.25) / k;
+    renderer.setViewport(a, b, c, d);
+    if (clip) renderer.setScissor(a, b, c, d);
+  }
   const lit = (seat) => seat.group && seat.rect && (mode === 'side' || (seat.shown && seat.opacity > 0));
   function draw() {
     const show = seats.filter(lit), when = clock();
@@ -407,20 +415,21 @@ export async function makeBench(canvas, options) {
       look(s, s.rect.w, s.rect.h, scaleOf(s));
       try { s.built.tick(new Date(when.getTime()), step.dt, camera); } catch (err) { show.splice(show.indexOf(s), 1); fail(s, err); }
     }
+    renderer.getDrawingBufferSize(buf);
     renderer.setRenderTarget(null);
     renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, size.w, size.h);
+    frameBox(0, 0, buf.x, buf.y);
     if (mode === 'side' || !show.length) {
       renderer.clear();
       renderer.setScissorTest(true);
       for (const s of show) {
-        const r = s.rect, y = size.h - r.y - r.h;
-        renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h);
-        look(s, r.w, r.h, scaleOf(s));
+        const [vx, vy, vw, vh] = part(s, buf.x, buf.y);
+        frameBox(vx, vy, vw, vh, true);
+        look(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio, scaleOf(s));
         paint(s);
       }
       renderer.setScissorTest(false);
-      renderer.setViewport(0, 0, size.w, size.h);
+      frameBox(0, 0, buf.x, buf.y);
     } else { size.scale = scaleOf(show[0]); overlay.draw(show, { size, look: (s) => look(s, s.rect.w, s.rect.h, scaleOf(s)), paint }); }
     // Not over the overlay: it takes a white dial's tint and the outlines for reflections, and blurs what is to be measured.
     if (display.on && mode === 'side') display.glare();
