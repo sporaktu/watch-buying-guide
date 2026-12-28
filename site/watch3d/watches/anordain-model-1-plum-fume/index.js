@@ -17,7 +17,7 @@ export const about = {
   label: '3D model of a polished steel watch with a translucent plum enamel dial that darkens toward the edge, gold numerals and straw-colored steel hands, on a black cordovan strap. The caption below names the movement. Drag to rotate.',
   hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the anOrdain Model 1 Plum Fum\u00e9, 41 mm.',
-  options: { axes, models },
+  options: { axes, models, refs: false },
 };
 
 const look = {

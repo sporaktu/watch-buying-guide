@@ -17,7 +17,7 @@ export const about = {
   label: '3D model of a polished steel watch with a glossy white porcelain dial, blue calligraphic numerals and blued steel hands, on a black leather strap. The caption below names the movement. Drag to rotate.',
   hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the anOrdain Model 1 Porcelain, 38 mm.',
-  options: { axes, models },
+  options: { axes, models, refs: false },
 };
 
 const look = {

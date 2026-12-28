@@ -311,7 +311,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     // Where the watch's own line is too long for one row, the price goes without its words, and then the name is cut short.
     // The mark of a cool movement goes before the name is cut (it is in More then); a reference with no room left beside it goes first.
     bar.dataset.tight = ''; bar.dataset.ref = '';
-    if (p.bar && now.cool) { const r = barRef.getBoundingClientRect(); if (r.width < 130 && (barRef.scrollWidth > barRef.clientWidth || barRef.scrollHeight > barRef.clientHeight)) bar.dataset.ref = 'no'; }
+    if (p.bar && now.cool) { const r = barRef.getBoundingClientRect(); if (r.width < 130 && (barRef.scrollWidth > barRef.clientWidth + 2 || barRef.scrollHeight > barRef.clientHeight + 2)) bar.dataset.ref = 'no'; }
     if (p.bar) for (const t of ['price', 'cool', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
     if (upright.matches) p.frame = above(p);
     barWhy.hidden = !(p.bar && now.cool && now.cool.seen);
@@ -340,7 +340,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   /** Docked, a choice's row runs sideways: what is chosen is brought into it when another watch or version is on. */
   let shownAs = '';
   function reveal() {
-    const p = panel(), key = root.dataset.dock && p ? `${now.name}|${now.ref}|${root.dataset.dock}|${innerWidth}` : '';
+    const p = panel(), key = root.dataset.dock && p ? `${now.name}|${now.ref}|${now.made}|${root.dataset.dock}|${innerWidth}` : '';
     if (key === shownAs) return;
     shownAs = key;
     if (key) for (const set of p.querySelectorAll('.wo-set')) {
@@ -383,11 +383,12 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     const own = now.name.startsWith(now.brand) ? now.name.slice(now.brand.length).trim() || now.name : now.name;
     put(brand, now.brand);
     if (model.textContent !== own) model.replaceChildren(...own.split(' ').flatMap((w, i) => [i ? ' ' : null, make('span', '', w)]).filter(Boolean));   // a word keeps its hyphen's two halves together
-    const brief = upright.matches && innerWidth < 600 && now.configure && now.ref;   // the choices right under it say the rest
+    const madeCap = now.made ? now.made.charAt(0).toUpperCase() + now.made.slice(1) : '';
+    const brief = upright.matches && innerWidth < 600 && now.configure && (now.ref || madeCap);   // the choices right under it say the rest
     put(said, brief || now.said); put(hint, now.hint);
     // The name is on this line already, so a caption gives only its reference and what follows; one with nothing but the name, nothing.
     const [, one, rest] = /\bref\. (.+?)(?=, | \(|\. |\.?$)(.*)$/.exec(now.said) || [];
-    barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), brief ? '' : ` ${now.made}`] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
+    barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), brief ? '' : ` ${now.made}`] : madeCap ? [make('b', '', madeCap)] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
     const dec = (tag, text) => { const e = make(tag); if (window.WBMUsd) window.WBMUsd.decorate(e, text); else e.textContent = text; return e; };
     barCost.replaceChildren(...(now.price ? [dec('b', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`)] : []));
     coolRow.hidden = barCool.b.hidden = !now.cool;

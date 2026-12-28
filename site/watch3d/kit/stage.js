@@ -20,7 +20,7 @@ export { pickQuality, stepDown, goLightest };   // for the page, which decides w
 
 /** The parts of a watch that go round the wrist, among its group's children. */
 export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
-export { fullName, makePicker, refName } from './picker.js';   // for the page, which has a picker and a caption of its own
+export { fullName, makePicker, modelLine, refName } from './picker.js';   // for the page, which has a picker and a caption of its own
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
 // bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
@@ -433,7 +433,7 @@ export function freeGroup(group, shared, own) {
  *   strap, the id to wear (one of the list; the first when none was asked for), and must return strap (the id it
  *   wears) and setStrap(id): Promise<boolean>, which builds the other strap and its clasp, puts them in place of the
  *   old ones (freeing those, but not M) and resolves true, or false when overtaken by a later call or by dispose().
- *   about.options, if given, is { axes, models }, for a watch sold in many versions (metal, bezel, bracelet, dial and so
+ *   about.options, if given, is { axes, models, refs?, reimagined? }, for a watch sold in many versions (metal, bezel, bracelet, dial and so
  *   on): kit/options.js says what is in them, kit/picker.js what a choice may carry for the picker and the caption
  *   (swatch, group, phrase). A watch gives options or straps, not both, and show() rejects a table that is not sound. Its build
  *   is then also given model, the one to wear: one of the models listed, the object itself, the first when none or an
