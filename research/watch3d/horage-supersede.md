@@ -85,6 +85,8 @@ Frame: +Z out of the dial, +Y 12, +X 3, z = 0 the underside of the mid-case. All
 - Outside width 22 at the lugs falling in a straight line to 16 over the first four and a bit links, then even. Centre links 10.3 wide throughout.
 - Outer links: brushed top, polished bevel 0.4 along the outside edge, brushed flank. Centre links polished, with a step and a bright bar
   in each joint (0.45 wide in all).
+  Read again on 27 December 2026 (Worn & Wound 7, A Blog to Watch 25): 0.85 to 0.95 dark between two centre bars and 0.3 to 0.4
+  between two outer ones, the bars' ends rounded about 0.3. That is what is built now.
 - End link: polished, x +-8.0, on the lug's own slope, cut out in the middle for the first centre link (|x| 5.3 from y 21.05).
 - Eight links a half, counted on Worn & Wound no. 18 (nine centre links from the case to the clasp, the first in the end link).
 - Clasp cover: 42 long on an arc of radius about 65, 18.8 wide, brushed top, polished edge, brushed sides, a pusher 8.2 long each side about
