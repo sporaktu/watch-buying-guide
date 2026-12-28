@@ -936,6 +936,12 @@
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey listing found or opened; Chrono24 and WatchCharts refused (403)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403); Horology by the Sea 429. Results mostly Supersede GMT (different model)."}}
   ]
  },
+ "horage-supersede-dual-time": {
+  "amount": 5990, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/supersede-dual-time", "date": "2026-12-27", "every": "polished and brushed center links cost the same", "note": "Horage had it at CHF 4,490 that day. Polished and brushed center links cost the same.",
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-27", "note": "The Watch Gallery's listing refused (403); no other new one found."}, "used": {"state": "unread", "date": "2026-12-27", "note": "No used listing of the Dual Time found or opened."}}
+  ]
+ },
  "hydroconquest-2026": {
   "amount": 2200, "by": "maker", "source": "Longines", "url": "https://www.longines.com/en-us/p/watch-hydroconquest-l3-788-4-96-6", "date": "2026-12-22",
   "market": [

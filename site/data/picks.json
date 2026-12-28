@@ -3520,6 +3520,46 @@
    "watch3d": "horage-supersede"
   },
   {
+   "key": "horage-supersede-dual-time",
+   "img": "horage-supersede-dual-time",
+   "brand": "Horage",
+   "brandKey": "Horage",
+   "origin": "Switzerland",
+   "model": "Supersede Dual Time, blue dial",
+   "price": "CHF 5,990",
+   "priceNote": " list price on steel bracelet; Horage showed CHF 4,490 on promotion on December 27, 2026",
+   "chips": ["Integrated bracelet","Caller GMT","39.5mm"],
+   "why": "A blue dial brushed to look like denim, with a red seconds hand and a big date. A curved window at 9 shows a second time zone on a 24-hour disc. It has the toothed bezel and gold micro-rotor movement of the Supersede Date, but here the bezel is fixed.",
+   "reserveH": 72,
+   "buy": [
+    {
+     "name": "Horage website",
+     "url": "https://www.shop.horage.com/product-page/supersede-dual-time",
+     "note": "CHF 4,490 under a promotion, down from CHF 5,990"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "horage.com",
+    "url": "https://www.horage.com/supersede-dual-time"
+   },
+   "tags": ["long","accurate","easy"],
+   "tier": "step-up",
+   "specs": {
+    "movement": "Horage K2",
+    "movementNote": "Automatic micro-rotor, COSC chronometer with silicon escapement, in-house",
+    "case": "39.5mm 904L steel, 9.85mm thick, 46.29mm lug-to-lug",
+    "water": "200m",
+    "crystal": "Domed sapphire, display back",
+    "band": "Integrated 904L steel, 22mm tapering to 16mm, with polished or brushed center links",
+    "adjust": "Yes: HMAC clasp, 10mm in 1mm steps, no tools",
+    "strap": "Rubber straps are sold as options in six colors"
+   },
+   "watch3d": "horage-supersede-dual-time"
+  },
+  {
    "key": "horage-decaflux-pr",
    "img": "horage-decaflux-pr",
    "brand": "Horage",
@@ -5468,6 +5508,7 @@
   "oris-propilot-x-kermit": "You get Oris's five-day Calibre 400 in titanium with a joke that only comes out once a month. It costs $1,200 more than the Aquis Calibre 400, which is the more sensible buy. The catch is the clasp, which can't be fine-tuned, so size it carefully.",
   "formex-aria-ardesia-grey": "This is Formex going upmarket, at about four times the price of the Essence. What you get is a very thin case, a tungsten micro-rotor and a silicon hairspring. You give up water resistance, and for now you may have to wait or find a dealer with a first-batch piece.",
   "horage-supersede-date": "It's the Horage to buy if you travel, because the hour hand jumps on its own while the minutes keep running. It lists at CHF 2,300 more than the DecaFlux, which has the longer reserve. Check the promotion before you decide, since I didn't see an end date.",
+  "horage-supersede-dual-time": "Buy it to keep an eye on home or the office. Only the disc jumps by the hour, so if you change time zones a lot, get the Supersede Date, whose hour hand does. This one lists at CHF 500 more. Check the promotion before you decide, since I didn't see an end date.",
   "horage-decaflux-pr": "For CHF 3,190 you get Horage's own long-running movement, a chronometer rating and a clasp you can adjust on the spot. It costs CHF 2,300 less than the Supersede's list price. You give up the date, the bezel and the 200m rating.",
   "damasko-dk36-2": "You buy a Damasko for the steel, hardened to 60 HRC so it shrugs off the scuffs that mark ordinary cases. On the hardened bracelet it costs a little less than a DK47, and you get a day and date too. If you order direct, be ready to wait.",
   "doxa-sub-300-aquamarine": "Spend the extra over the Sub 200 and you get the classic cushion shape, 300m, a chronometer rating and the no-decompression bezel. It's more than twice the price. The 38-hour reserve is short, so expect to reset it after a weekend off.",
@@ -5772,6 +5813,10 @@
    ["jumphour","Jump the hour hand to local time when you land. The minutes and seconds keep running."],
    ["timing","Turn the zero to the minute hand to time up to an hour."],
    ["date","The big date sits at 3 o'clock."]
+  ],
+  "horage-supersede-dual-time": [
+   ["gmtcaller","There's no fourth hand. The red triangle at 9 points to the hour on a 24-hour disc, where a dot stands for each odd hour. Pull the crown to its first notch and turn it, and the disc jumps forward an hour at a time."],
+   ["date","The big date sits at 3 o'clock. It follows the main hands, not the disc."]
   ],
   "horage-decaflux-pr": [
    ["reserve","The hand is on the back, so turn the watch over to see how much is left."]
