@@ -17,7 +17,7 @@ const at = (r, deg, z) => [r * Math.sin(deg * DEG), r * Math.cos(deg * DEG), z];
 const END = 95, startAt = (r) => 360 - (2.8 + 3.0 * (r - D.greyR0) / (D.greyR1 - D.greyR0));   // [R] the sunk ring's two ends, degrees
 
 /** Triangles with normals of their own: tri([p, n], ...) turned to look along the normals. */
-function soup() {
+export function soup() {
   const P = [], N = [], U = [];
   const tri = (...v) => {
     const [a, b, c] = v.map(q => q[0]), e = b.map((x, i) => x - a[i]), f = c.map((x, i) => x - a[i]), n = v[0][1];
@@ -31,7 +31,7 @@ function soup() {
 }
 
 /** One row of lands (into `steel`) and cuts (into `frost`), from its upper inner corner A to its lower outer corner E. */
-function row([rE, rC], [zE, zA], steel, frost) {
+export function row([rE, rC], [zE, zA], steel, frost) {
   const h = 0.28, w = 0.43, q = Math.SQRT1_2, A = [rC - 0.868, zA], B = [A[0] + (0.35 + h) * q, zA + (h - 0.35) * q], C = [rC, zA + (h - 0.95) * q], E = [rE, zE], n = D.teeth, step = 360 / n, M = 5;
   const slope = ([r0, z0], [r1, z1]) => { const l = Math.hypot(r1 - r0, z1 - z0); return [-(z1 - z0) / l, (r1 - r0) / l]; };   // outwards, up
   const deg = (r) => w / r / DEG, runs = [[A, B, 0, 1, slope(A, B)], [B, C, 1, 1, slope(B, C)], [C, E, 1, 0, slope(C, E)]];

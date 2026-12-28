@@ -136,7 +136,7 @@ function lacquer(base, U) {
 
 // ---------------------------------------------------------------------------------------------- date
 /** The disc as far as the window shows it, painted with the day. Numerals 1.75 tall with a 0.235 pen, wider than the bezel's. */
-function dateDisc(F, aniso) {
+export function dateDisc(F, aniso) {
   const w = D.dateOpenX1 - D.dateOpenX0 + 0.5, h = 2 * D.dateOpenY + 0.5, k = 180, c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
   const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;

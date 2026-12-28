@@ -25,7 +25,6 @@ import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { checkDrape } from './band.js';
 import { makeFinish } from './finish.js';
-import { makeRoom } from './room.js';
 import { bezelTurn } from './ring.js';
 
 export const about = {
@@ -68,12 +67,13 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const drape = checkDrape();
   const report = { warnings: [...checkDims().map(f => `dims: ${f}`), ...drape.failures.map(f => `bracelet: ${f}`)], bracelet: drape.summary };
-  const room = makeRoom(renderer), F = makeFinish(M, room);
+  const finish = makeFinish(M, renderer), F = finish.F;
+  const steel = { back: { ...F, brushed: F.ring }, movement: { ...F, polished: F.bridge } };      // the two parts whose steel goes by another name
   const built = {};
   for (const [name, load, fn] of PARTS) {
     if (only && !only.has(name)) continue;
     try {
-      const part = await (await load())[fn]({ M, F, renderer, frozen, report });
+      const part = await (await load())[fn]({ M, F: steel[name] || F, renderer, frozen, report });
       if (!part || !part.group) throw new Error('built nothing');
       part.group.name = GROUP_NAME[name] || name;
       group.add(part.group);
@@ -91,8 +91,7 @@ export async function build({ M, renderer, frozen = false }) {
   const dispose = () => {
     if (turn) turn.dispose();
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
-    for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
-    room.dispose();
+    finish.dispose();
   };
   // A press on the case back or the movement behind it gives the rotor a push, one way and then the other.
   const press = turn ? [turn.press] : [];

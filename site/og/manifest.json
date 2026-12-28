@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "7d54513ab7aab298",
-  "sha": "d5cf6c3588d369f0"
+  "sha": "9ba45f6bf6697289"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -146,7 +146,7 @@
   },
   "horage-supersede": {
    "input": "a7421d756272840c",
-   "sha": "ea5ae275b1a321e0"
+   "sha": "315614f7c5804389"
   },
   "hydroconquest-2026": {
    "input": "dfafca09e559975e",
@@ -471,6 +471,10 @@
   "tudor-royal-gold--reimagined-plated-24k-champagne": {
    "input": "57f22c4401c1559d",
    "sha": "9451ed65bb341548"
+  },
+  "horage-supersede-dual-time": {
+   "input": "daf90e7766ecff0c",
+   "sha": "2045d5e7f575e85c"
   }
  },
  "brands": {
