@@ -6,7 +6,9 @@
 const DEG = Math.PI / 180;
 export const BAND = {
   pitch: 5.95, thick: 3.0, links: 8,                     // [R]
-  seamO: 1.35, gapO: 0.12, gapC: 0.45,                   // [R] outer seam before the screw; gaps between tops
+  seamO: 1.35, gapO: 0.2, gapC: 0.62,                    // [R] outer seam before the screw; gaps between the flat tops, with the rounding below
+  topO: 0.17, topC: 0.3,                                 // [R] rounding of the outer and the centre bars' upper corners. Photographs of a real one (Worn & Wound 7, A Blog to
+                                                         // Watch 25) show 0.85 to 0.95 mm dark between two centre links and 0.3 to 0.4 between two outer ones
   heading0: -40 * DEG,                                   // [E] on the wrist; [R] 27 degrees hanging loose
   start: [23.35, 0.55],                                  // where the first outer bar's top begins, just past the lug tip
   widthLug: 22, widthClasp: 16, taperTo: 25.0,           // [M] widths; [R] straight taper over this length
