@@ -102,9 +102,9 @@ export async function build({ M, renderer, frozen = false, model }) {
   const dispose = () => { gone = true; ticket++; for (const p of all()) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } } worn.F.centre.dispose(); finish.dispose(); };
 
   const press = [];
-  if (built.dial) {        // the crown sets the second time: an unseen sleeve round it, so there is something to hit
+  if (built.dial) {        // the crown sets the second time: an unseen sleeve round it, so there is something to hit. No lower than the crown: the wrist view rests a watch on its lowest point, seen or not
     const zone = new THREE.Mesh(new THREE.CylinderGeometry(D.crownR + 0.5, D.crownR + 0.5, D.crownX1 - D.crownX0 + 0.9, 24), new THREE.MeshBasicMaterial({ visible: false }));
-    zone.name = 'crown, for a press'; zone.rotation.z = Math.PI / 2; zone.position.set((D.crownX0 + D.crownX1) / 2 + 0.25, 0, D.crownZ); group.add(zone);
+    zone.name = 'crown, for a press'; zone.rotation.z = Math.PI / 2; zone.position.set((D.crownX0 + D.crownX1) / 2 + 0.25, 0, D.crownZ + 0.5); group.add(zone);
     press.push({ object: zone, down: built.dial.jump });
   }
   let way = 1;

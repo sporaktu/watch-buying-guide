@@ -15,11 +15,11 @@ The Supersede Dual Time with the blue "Denim Blue" dial, polished center links f
 
 ## How it was built
 
-One lead, two research runs. The case, crown, clasp, markers, case back and movement are the Date's own part files. The Date's bracelet, end links, case and glass took settings whose defaults leave the Date as it was: 24 pictures before and after, none more than 1 level of 255 apart. The steel is shared: `site/watch3d/families/supersede/`.
+One lead, two research runs. The case, crown, clasp, markers, case back and movement are the Date's own part files. The Date's end links, case and glass took settings whose defaults leave the Date as it was: 24 pictures before and after, none more than 1 level of 255 apart. The steel is shared: `site/watch3d/families/supersede/`.
 
 ## What is modelled
 
-Its own: bezel ring, glass dome, dial, window and disc, hands, joints of the bracelet, all finishes. Two rows of 60 teeth; a dial brushed straight down with 240 seconds marks; the 24-hour disc in a window at 9; a big date; red needle seconds; eight links a half with screws; the HMAC clasp closed; the K2 with its micro-rotor, wheels, balance and silicon escapement.
+Its own: bezel ring, glass dome, dial, window and disc, seconds hand, finishes. The bracelet's joints and the light on the hands and the movement began here and are the Date's too now. Two rows of 60 teeth; a dial brushed straight down with 240 seconds marks; the 24-hour disc in a window at 9; a big date; red needle seconds; eight links a half with screws; the HMAC clasp closed; the K2 with its micro-rotor, wheels, balance and silicon escapement.
 
 ## Wording on the watch
 
@@ -49,7 +49,7 @@ Seconds hand, date and disc do not glow.
 - Polished edges average eight looks a dot, or their reflections draw as stitches.
 - The dial picks its blue by how squarely the threads lie to each lamp, so no angle washes it out.
 - The second zone's window has a painted shade under its edge.
-- The disc is set by a press on an unseen sleeve round the crown; the crown does not pull out.
+- The disc is set by a press on an unseen sleeve round the crown; the crown does not pull out. The sleeve reaches no lower than the crown, since the wrist view rests a watch on its lowest point, seen or not. Until 27 December 2026 it did, and held the watch 0.5 mm off the skin.
 
 ## Light
 
