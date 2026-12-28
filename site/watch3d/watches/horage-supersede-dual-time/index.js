@@ -16,6 +16,7 @@ export const about = {
   label: '3D model of a Horage Supersede Dual Time in steel on its integrated bracelet, with a blue dial brushed like denim, a red seconds hand, a large date at 3, a second time zone on a 24-hour disc in a window at 9, a fixed toothed bezel, and hands showing the current time',
   hint: 'Drag to rotate. The disc at 9 shows a second time zone, UTC to begin with: click the crown to move it on by one hour. Flip the watch over and click the caseback to spin the rotor.',
   caption: 'Horage Supersede Dual Time, in 3D',
+  views: { back: { dir: [0.6, 0.1, -0.79], dist: 180, target: [-4, 0, -11] } },       // the stage's own stands so near that the bracelet's lower bend is cut off
   options: {
     axes: [{ id: 'links', name: 'Center links', choices: [{ id: 'polished', name: 'Polished', phrase: 'polished center links' }, { id: 'brushed', name: 'Brushed', phrase: 'brushed center links' }] }],
     models: [{ ref: 'polished-links', links: 'polished' }, { ref: 'brushed-links', links: 'brushed' }],

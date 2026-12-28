@@ -54,7 +54,7 @@ page says nothing of the click, so one minute a click is [E].
 - Crystals are thin additive shells and reflect less than real glass would, so that the dial and movement stay visible.
 - The bezel's polished quarter is a shallow cone, which a plain room leaves one flat grey. Its reflection is hung with soft strips about 25 degrees
   apart (`BANDS`), so part of its arc is always light and part dark, as in the photographs, and the cut marks show dark on one and light on the other.
-- Broad polished faces keep a share of a pale room in the display-case light so they never go black (`finish.js`).
+- The steel mirrors the light rooms it shares with the Dual Time (`site/watch3d/families/supersede/`), so polished faces run from light to dark as the watch turns. Until 27 December 2026 it had a pale room of its own that kept them one even gray.
 - Shade in the joints of the bracelet and case is baked in vertex colours.
 
 ## Light
@@ -65,7 +65,8 @@ Depths in section (hands, markers, bezel cuts, dial layers), the crystal's dome 
 Bracelet's droop angle at the lugs (40 degrees on the wrist).
 
 ## Known faults
-- In the original studio light the brushed steel is paler than the GMT-Master II's. The two were not compared in the display-case light.
+- The brushed steel is a little darker than the GMT-Master II's in the display case.
+- The hands and the movement keep their own light, a shade darker than the Dual Time's.
 - The end link's fixed centre bar stands 0.28 mm under the slope of the lugs at y 21.2: the band leaves at 40 degrees, the lugs fall at 43.
 - The escape wheel looks dark blue and flat; the lever and the balance's shock spring are simple shapes.
 - The hub of the wheel beside the rotor goes nearly black at some angles in the display-case light.
