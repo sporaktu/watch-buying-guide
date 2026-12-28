@@ -15,7 +15,7 @@ import { D } from './dims.js';
 import { COL } from './finish.js';
 
 const HALF = 15.2, R = D.dialR, RAD = Math.PI / 180;
-const TONES = { deep: 0x012a58, mid: 0x07549f, high: 0x2e8bd8 };   // [R] the dark, middle and bright threads, between the maker's studio picture and its photographs
+const TONES = { deep: 0x001c40, mid: 0x043c7c, high: 0x1470bd };   // [R] the dark, middle and bright threads, between the maker's studio picture and its photographs
 const SHEEN = { floor: 0.26, wide: 0.5, thread: 0.42, room: 0.2, dusk: [0.3, 1.6] };   // floor: the blue with no lamp square to the threads; thread: how far they differ; dusk: the lamps' summed strength from no blue to all of it
 const DOWN = 0.72;          // [R] the blue's brightness at the edge, for 1 in the middle
 

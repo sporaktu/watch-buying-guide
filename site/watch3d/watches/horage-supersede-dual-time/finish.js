@@ -2,7 +2,7 @@
 // what is this watch's own: the blue, the red, the green lume.
 import * as THREE from '../../vendor/three.module.js';
 import { facetMetal, ROOMS, TWELVE } from '../../kit/facet.js';
-import { makeMetal, STEEL } from '../../families/supersede/metal.js';
+import { makeMetal, STEEL, TEETH } from '../../families/supersede/metal.js';
 
 // sRGB. Where each was sampled: research/watch3d/horage-supersede-dual-time.md.
 export const COL = {
@@ -15,11 +15,12 @@ export function makeFinish(M, renderer) {
   const S = makeMetal(M, renderer), F = {};
   F.polished = S.polish(); F.bright = S.polish(); F.polishedAO = S.polish(M.polished, { shaded: true });
   F.brushed = S.brushed('satin'); F.brushedAO = S.brushed('band', { shaded: true }); F.satin = S.brushed('band'); F.ring = S.brushed('ring');
-  F.spark = M.polished.clone(); F.spark.color.setHex(STEEL);       // small facets (bezel teeth, crown): the kit's darker studio, so they cut black and white
+  F.spark = S.polish(M.polished, { light: TEETH });                // small facets: the bezel's teeth, the crown
   F.frost = new THREE.MeshPhysicalMaterial({ color: STEEL, metalness: 1, roughness: 0.5 });      // the V cuts between the teeth, the crown's H
   F.rehaut = S.brushed('ring', { shaded: true });
   F.rhodium = facetMetal(M.rhodium, { light: ROOMS.marker(TWELVE) });   // the markers and the date's frame
   F.hands = facetMetal(M.rhodium, { light: ROOMS.hand(TWELVE, 13) });
+  F.rhodium.userData.sparkle = { room: 'sharp', strength: 1 };          // the frosted bevel round the date is a clone of it (markers.js), and must stay in this light
   F.dateDisc = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.1, roughness: 0.55 });
   F.red = new THREE.MeshPhysicalMaterial({ color: COL.red, metalness: 0, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25 });
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lumeDay, metalness: 0, roughness: 0.65 });

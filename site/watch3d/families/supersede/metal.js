@@ -9,12 +9,15 @@ import * as THREE from '../../vendor/three.module.js';
 import { facetMetal } from '../../kit/facet.js';
 import { calm } from '../datejust/finish.js';
 import { keepLight } from '../datejust/caselight.js';
-import { BAND, POLISH, RING, SATIN } from './rooms.js';
+import { BAND, POLISH, RING, SATIN, TEETH } from './rooms.js';
+
+export { TEETH };
 
 export const STEEL = 0xd0d1d3;           // 904L, a shade whiter than the kit's 316L (#c9cbce)
 const GLARE = 0.6;                       // [E] the share of the lamps' glare taken off the brushing: they laid one white sheet over a link
-const LINES = [0.7, 0.38], SCRATCHES = [0.7, 0.75];     // how often the kit's 9 mm tile repeats: its own rows melt into one tone at whole-watch size
+const LINES = [0.8, 0.55], SCRATCHES = [0.8, 0.85];     // how often the kit's 9 mm tile repeats: its own rows melt into one tone at whole-watch size
 const STREAK = 0.36;
+const PLACE = 0.4;                       // [E] how much of the display case itself the brushing mirrors: at the kit's 0.8 it laid one pale tone over the steel's own light and dark
 const ROOMS = { band: BAND, satin: SATIN, ring: RING };
 
 /** A room as an environment map, for the plain studio light. */
@@ -40,11 +43,13 @@ export function makeMetal(M, renderer) {
   return {
     polish(metal = M.polished, { shaded = false, color = STEEL, light = POLISH } = {}) {
       const m = facetMetal(metal, { light }); m.color.set(color); m.vertexColors = shaded;
+      m.userData.sparkle = { room: 'sharp', strength: 1 };       // the case's sharp lamps whatever the roughness: kit/facet.js takes the soft ones for the studio's
       return m;
     },
     brushed(room, { shaded = false, color = STEEL } = {}) {
       const m = M.satin.clone();
       m.color.set(color); m.vertexColors = shaded; m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK;
+      m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: PLACE } };
       if (maps[room]) m.envMap = maps[room].texture;
       return keepLight(calm(m, GLARE), ROOMS[room], `supersede ${room}`);
     },
