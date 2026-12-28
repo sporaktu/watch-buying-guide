@@ -9,9 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { facetMetal } from '../../kit/facet.js';
 import { calm } from '../datejust/finish.js';
 import { keepLight } from '../datejust/caselight.js';
-import { BAND, POLISH, RING, SATIN, TEETH } from './rooms.js';
-
-export { TEETH };
+import { BAND, POLISH, RING, SATIN } from './rooms.js';
 
 export const STEEL = 0xd0d1d3;           // 904L, a shade whiter than the kit's 316L (#c9cbce)
 const GLARE = 0.6;                       // [E] the share of the lamps' glare taken off the brushing: they laid one white sheet over a link

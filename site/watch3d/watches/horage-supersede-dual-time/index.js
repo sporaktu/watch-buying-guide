@@ -38,6 +38,9 @@ const LINKS = [['ends', () => import('./ends.js'), 'buildEnds'], ['bracelet', ()
 const GROUP_NAME = { movement: 'back movement', ends: 'case ends' };   // flat.js leaves out groups named back, bracelet, clasp
 const PUSH = 20;                                                       // rad/s given to the rotor by a press on the back
 const BACK_TURN = 209.6;                                               // [R] degrees: the engraved ring screws in, and on the maker's picture of this watch it stands this much further round than on the Date's
+// How much of the display case the movement's metals mirror. The kit gives a matt metal 0.56, and at that the ribbed bridge and its neighbours sank to one
+// dark brown behind the glass; photographs have the ribs run from dark to silver.
+const LIT = [[/ribs/, 1.2], [/grid|cock|well|steel/, 1.05], [/gold|gilt|print|balance/, 1.0], [/screw/, 0.8]];
 const BLUE = [0.2, 0.36, 0.62];                                        // what the foot of the rehaut mirrors of the dial
 
 export async function build({ M, renderer, frozen = false, model }) {
@@ -48,6 +51,7 @@ export async function build({ M, renderer, frozen = false, model }) {
   const given = {
     back: { F: { ...F, brushed: F.ring } },
     case: { ends: false },
+    movement: { F: { ...F, polished: F.bridge } },
     glass: { D, tint: (k, mark) => BLUE.map((v) => 1 + (v - 1) * 0.8 * k ** 0.7 * (1 - 0.6 * mark)) },
   };
   const make = async (list, own, steel) => {
@@ -71,6 +75,7 @@ export async function build({ M, renderer, frozen = false, model }) {
   const head = { warnings: [...checkDims().map((f) => `dims: ${f}`), ...drape.failures.map((f) => `bracelet: ${f}`)] };
   const built = await make(HEAD, head, F);
   for (const p of Object.values(built)) group.add(p.group);
+  if (built.movement) built.movement.group.traverse((o) => { const lit = o.isMesh && LIT.find(([name]) => name.test(o.name)); if (lit) o.material.userData.sparkle = { room: 'soft', strength: lit[1] }; });
   if (built.back) built.back.group.children[0].children.forEach((o) => { o.rotation.z += -BACK_TURN * Math.PI / 180; });
 
   let worn = null, ticket = 0, gone = false;

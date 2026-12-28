@@ -15,7 +15,7 @@ import { D } from './dims.js';
 import { COL } from './finish.js';
 
 const HALF = 15.2, R = D.dialR, RAD = Math.PI / 180;
-const TONES = { deep: 0x001c40, mid: 0x043c7c, high: 0x1470bd };   // [R] the dark, middle and bright threads, between the maker's studio picture and its photographs
+const TONES = { deep: 0x002450, mid: 0x04488c, high: 0x1c84d0 };   // [R] the dark, middle and bright threads, between the maker's studio picture and its photographs
 const SHEEN = { floor: 0.26, wide: 0.5, thread: 0.42, room: 0.2, dusk: [0.3, 1.6] };   // floor: the blue with no lamp square to the threads; thread: how far they differ; dusk: the lamps' summed strength from no blue to all of it
 const DOWN = 0.72;          // [R] the blue's brightness at the edge, for 1 in the middle
 
@@ -128,7 +128,6 @@ function denim(U) {
         float share = clamp( 0.78 * sheen + ${f3(SHEEN.thread)} * thread.r * ( 0.55 + 0.6 * sheen ), 0.0, 1.0 );
         vec3 blue = mix( mix( uDeep, uMid, smoothstep( 0.0, 0.52, share ) ), uHigh, smoothstep( 0.42, 1.15, share ) );
         blue *= smoothstep( ${f3(SHEEN.dusk[0])}, ${f3(SHEEN.dusk[1])}, power ) * plan.g;       // no light, no blue: the night view falls to black
-        blue += 0.5 * totalSpecular * ( 1.0 - inked ) * 0.12;
         vec3 outgoingLight = mix( blue, totalDiffuse + totalSpecular, inked );`);
   };
   m.customProgramCacheKey = () => 'horage denim dial';
