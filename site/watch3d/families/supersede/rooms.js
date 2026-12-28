@@ -9,7 +9,7 @@
 // The links of the draped band look one after another round a circle: seen from the front the bar in the end link from 86 to 88 degrees of a,
 // the next from 85 to 110, then 115 to 142 and 148 to 178, all the same towards 6 (tools: the ray sums in NOTES.md). So each bar
 // spans some 25 degrees, falls from light to grey away from the case as on the maker's front picture, and one turn of 10 degrees brings a dark
-// card over it or takes one away. The slant (0.5 of s) lays the edge of a card across a link at an angle, so it runs sideways too.
+// card over it or takes one away. The slant (1.05 of s) lays the edge of a card across a link at an angle, so it runs sideways too.
 const ANGLES = `float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) );`;
 
 /** A bar's rounded edge turns through half the room in three or four dots, and one look a dot would draw it as a row of stitches: where the room runs that
@@ -24,8 +24,9 @@ const averaged = (core) => `vec3 mid = d, dx = dFdx( d ), dy = dFdy( d ); float 
     }
     return all / float( looks );`;
 
+// `away`: straight down through the watch the two halves of the room meet, 12's and 6's. Rounded over 20 degrees, or a card bends there like a chevron.
 export const POLISH = averaged(`${ANGLES}
-      float u = abs( a ) + 1.05 * s * ( a < 0.0 ? - 1.0 : 1.0 ) + 5.0 * sin( radians( 2.3 * a + 40.0 ) );
+      float away = 180.0 - abs( a ), u = 180.0 - sqrt( away * away + 400.0 ) + 1.05 * s * sin( radians( a ) ) + 5.0 * sin( radians( 2.3 * a + 40.0 ) );
       float t = fract( ( u - 70.0 ) / 43.0 );
       // a soft box: from its brightest edge down to a grey, then the dark card, then the next box at once
       float v = mix( 1.95, 0.3, smoothstep( 0.08, 0.74, t ) );
