@@ -195,6 +195,12 @@ await lib.run(async () => {
           const mode = (w) => press(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => /${w}/i.test(b.textContent))`);
           await mode('overlay|over'); await look('compare overlay', s, ROOT, { panel: ROOT }); await mode('side');
         }
+        // View on wrist from Compare, and Back to comparison at every size (desktop, tablet, phone).
+        await press(`document.querySelector('.cmp-tile button.cmp-wrist')`);
+        await until(`${foot('Back to comparison')} && document.getElementById('dialStage').classList.contains('full') && !document.getElementById('dialStage').classList.contains('loading')`, 'the wrist from compare', 40000);
+        for (const s of sizes) { await resize(s); await put(); await look('compare wrist', s, 'document.body', { first: '.r-low button,.r-bar button' }); }
+        await press(foot('Back to comparison'));
+        await until(`document.querySelectorAll('.cmp-tile.up').length === 2`, 'back to compare', 40000);
       }
       // The Headquarters page: the world, a country's list, a brand's card and the search, each with nothing cut off or covered.
       if (part === 'hq') {

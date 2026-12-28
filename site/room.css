@@ -318,6 +318,7 @@ html[data-page="home"] .r-low .r-gap{margin-left:-20px}
 html[data-page="home"] .r-low[data-gaps="small"] .r-gap{margin-left:-14px}
 .r-t:is(.r-low>[aria-expanded="true"])::before{left:-9px}
 .r-main{padding:0 14px 0 10px}
+.r-main.r-back-cmp{gap:6px;padding:0 12px 0 8px;font-size:15px}
 .r-low [aria-haspopup]>:is(b,svg){display:none}
 .r-low .r-lbl{color:inherit}
 .r-head{padding-left:16px}

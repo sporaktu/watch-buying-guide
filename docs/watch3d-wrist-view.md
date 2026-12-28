@@ -30,8 +30,9 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&cuff=over`, `half`, `back` | How far a long sleeve's cuff is pulled: covering the watch, to the middle of its dial, or clear of it. Left out of an address that has a `&shirt=`, it is `back` |
 | `&hair=0` to `&hair=100` | The hair on the arm, none to heavy. 30 is as it always was, and goes unsaid. An address with a size and no `&hair=` has 30 |
 | `&shirt=tee`, `polo`, `oxford`, `&sleeve=short`, `long` | From before there were styles, and still read: the T-shirt, the green polo and the blue oxford are now colors of the short and the long sleeve (`WAS` in `wrist-look.js`), with the cuff pushed back |
+| `&back=compare=...` | The comparison this wrist view was opened from (its address query, with `&at=` for which watch's cell and optional `&pose=` for a custom angle or zoom). Shows the Back to comparison button, which returns to that comparison with any reference, size or strap change made on the wrist carried back to that cell; left out, the wrist view has no such button |
 
-The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
+The page writes these itself while the watch is worn, so a copied link opens the same way (including Back to comparison after a reload or in a new tab). The size is remembered in
 localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, so each arm keeps its own. The arm is remembered as
 `wbm-wrist-arm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
 `wbm-wrist-ring`, the scene as `wbm-wrist-scene`, the sleeve, its color, its cuff and the hair as `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair` (`wbm-wrist-sleeve`, from before, is read once and put away). The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's

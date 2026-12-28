@@ -21,16 +21,38 @@ const STEP = 1.35;
 /** The most watches at once: two on a screen the size of a phone. */
 export const mostWatches = () => (Math.min(innerWidth, innerHeight) <= 500 ? 2 : 4);
 
+/** Parses optional compact pose list (`up,az,el,zoom[,x,y,z];...`) for returning to a custom angle/zoom. */
+function parsePoses(raw, bands) {
+  if (!raw) return null;
+  const homeZ = bands ? -17 : 4, out = [];
+  for (const part of raw.split(';')) {
+    const f = part.split(','), up = f[0];
+    if (up !== 'y' && up !== 'z') return null;
+    const az = Number(f[1]), el = Number(f[2]), zoom = Number(f[3]);
+    if (![az, el, zoom].every(Number.isFinite)) return null;
+    let at = [0, 0, homeZ];
+    if (f.length >= 7) {
+      const a = [Number(f[4]), Number(f[5]), Number(f[6])];
+      if (!a.every(Number.isFinite)) return null;
+      at = a;
+    }
+    out.push({ up, az, el: Math.max(-89.5, Math.min(89.5, el)), zoom: Math.max(ZOOM.min, Math.min(ZOOM.max, zoom)), at });
+  }
+  return out.length ? out : null;
+}
+
 /** What an address asks for, or null when it names no watch of `ids`. */
 export function readCompare(search, ids) {
   const q = new URLSearchParams(search), asked = q.get('compare');
   if (asked === null) return null;
   const items = asked.split(',').map((t) => { const [id, choice] = t.trim().split('~'); return { id, choice: choice || null }; }).filter(x => ids.includes(x.id));
   if (!items.length) return null;
+  const bands = q.get('bracelets') !== 'off';
   return {
     items, mode: q.get('mode') === 'overlay' ? 'overlay' : 'side', linked: q.get('turn') !== 'free',
     view: Object.hasOwn(VIEWS, q.get('view') || '') ? q.get('view') : null,
-    align: q.get('align') === 'middle' ? 'middle' : 'back', bands: q.get('bracelets') !== 'off', night: q.get('night') === '1',
+    align: q.get('align') === 'middle' ? 'middle' : 'back', bands, night: q.get('night') === '1',
+    poses: parsePoses(q.get('pose'), bands),
   };
 }
 
@@ -173,11 +195,12 @@ export async function openCompare(page) {
   }
   function makeParts(seat) {
     const drop = () => removeWatch(seat), dropT = button('cmp-lb', 'Remove', drop, 'Remove'), dropR = button('cmp-lb', 'Remove', drop, 'Remove');
+    const onWrist = () => openWrist(seat), wristT = button('cmp-lb cmp-wrist', 'View on wrist', onWrist, 'View on wrist'), wristR = button('cmp-lb cmp-wrist', 'View on wrist', onWrist, 'View on wrist');
     const head = () => ({ title: el('b'), what: el('span', 'cmp-what'), cost: el('span', 'cmp-price'), size: el('span', 'cmp-size'), wear: el('span', 'cmp-wear') });
     const t = head(), r = head();
     const turnOne = button('cmp-lb', 'Turn slowly', () => { touch(seat); turn(!seat.turning); }, icon(PLAY, SOLID), 'Turn');
     const ring = el('div', 'cmp-ring'), bar = el('div', 'cmp-mm', el('span'));
-    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), t.wear, turnOne, dropT), ring, bar), dial = loadingDial(tile);
+    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), el('div', 'cmp-acts', wristT, t.wear, turnOne, dropT)), ring, bar), dial = loadingDial(tile);
     tile.tabIndex = 0; tile.setAttribute('role', 'group');
     const eye = button('cmp-eye', 'Show', () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
     const style = choice('How it’s drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
@@ -186,8 +209,8 @@ export async function openCompare(page) {
     range.addEventListener('input', () => { seat.opacity = range.value / 100; pct.textContent = `${range.value}%`; bench.poke(); });
     const dot = el('i', 'cmp-dot');
     const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.cost, r.size)),
-      el('div', 'cmp-ctl', eye, r.wear, dropR), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
-    return { tile, row, t, r, turnOne, drops: [dropT, dropR], ring, dial, bar, eye, style, range, pct, dot, picker: null };
+      el('div', 'cmp-ctl', eye, wristR, r.wear, dropR), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
+    return { tile, row, t, r, turnOne, wrists: [wristT, wristR], drops: [dropT, dropR], ring, dial, bar, eye, style, range, pct, dot, picker: null };
   }
   /** Names the seat's watch, also when it has become another size of its family. */
   function called(seat) {
@@ -196,6 +219,7 @@ export async function openCompare(page) {
     for (const h of [p.t, p.r]) { h.title.textContent = name; h.size.textContent = sizeWords(seat.id); }
     const label = (node, text) => { node.setAttribute('aria-label', text); if (node.title) node.title = text; };
     label(p.tile, `${name}. Drag or use the arrow keys to rotate it.`); label(p.turnOne, `Turn the ${name} slowly`);
+    for (const w of p.wrists) label(w, `View on wrist: ${name}`);
     for (const d of p.drops) label(d, `Remove the ${name}`);
     label(p.style.el, `How the ${name} is drawn`); label(p.range, `Opacity of the ${name}`);
   }
@@ -392,9 +416,8 @@ export async function openCompare(page) {
     const worn = s.sold ? (s.ref !== s.sold.firstOf(s.id).ref ? s.ref : null) : !s.group ? s.asked : s.straps && s.strap !== s.straps[0].id ? s.strap : null;
     return s.id + (worn ? `~${encodeURIComponent(worn)}` : '');
   }
-  function address() {
-    if (!bench.seats.length) { if (first) page.onAddress(first, ''); return; }
-    first = bench.seats[0].id;
+  function queryString() {
+    if (!bench.seats.length) return '';
     const over = bench.mode === 'overlay', q = [`compare=${bench.seats.map(itemOf).join(',')}`];
     if (over) q.push('mode=overlay');
     if (!bench.linked) q.push('turn=free');
@@ -403,7 +426,40 @@ export async function openCompare(page) {
     if (bench.align === 'middle') q.push('align=middle');
     if (!bench.bands) q.push('bracelets=off');
     if (bench.night) q.push('night=1');
-    page.onAddress(bench.seats[0].id, q.join('&'));
+    return q.join('&');
+  }
+  function address() {
+    if (!bench.seats.length) { if (first) page.onAddress(first, ''); return; }
+    first = bench.seats[0].id;
+    page.onAddress(bench.seats[0].id, queryString());
+  }
+  function snapshot() {
+    if (!bench || !bench.seats.length) return null;
+    return {
+      mode: bench.mode, linked: bench.linked, bands: bench.bands,
+      touched: Math.max(0, bench.seats.indexOf(bench.touched)),
+      seats: bench.seats.map((s) => ({
+        view: s.view,
+        pose: { up: s.pose.up, az: s.pose.az, el: s.pose.el, zoom: s.flight ? s.flight.zoom[1] : s.pose.zoom, at: [...(s.flight ? s.flight.at[1] : s.pose.at)] },
+        turning: !!s.turning, shown: !!s.shown, style: s.style, opacity: s.opacity, tint: s.tint,
+      })),
+    };
+  }
+  function openWrist(seat) {
+    if (closed || !page.onWrist) return;
+    const index = bench.seats.indexOf(seat);
+    if (index < 0) return;
+    const snap = snapshot(), query = queryString();
+    const cell = {
+      index, id: seat.id,
+      ref: seat.want?.ref ?? (seat.sold ? seat.ref : (!seat.group ? seat.asked : null)),
+      strap: seat.want?.strap ?? (seat.straps ? seat.strap : (!seat.group ? seat.asked : null)),
+      night: bench.night, bands: bench.bands,
+      full: document.fullscreenElement === root || document.fullscreenElement === document.documentElement,
+      query, snap,
+    };
+    close();
+    page.onWrist(cell);
   }
 
   // ---- The pointer and the keys --------------------------------------------------------------------------------------
@@ -510,7 +566,25 @@ export async function openCompare(page) {
   for (const x of ask.items.slice(0, most)) addWatch(x.id, x.choice);
   if (ask.items.length > most) note(`This screen fits ${most} watches, so you’re seeing the first ${most}.`);
   begun = true;
-  for (const x of bench.seats) bench.fly(x, x.view, true);   // each, as they may be free
+  const snap = page.snap, poses = ask.poses;
+  bench.seats.forEach((x, i) => {
+    const st = snap?.seats?.[i];
+    if (st) {
+      if (typeof st.view === 'string') x.view = st.view;
+      if (typeof st.shown === 'boolean') x.shown = st.shown;
+      if (st.style && STYLES.some(([k]) => k === st.style)) x.style = st.style;
+      if (typeof st.opacity === 'number' && Number.isFinite(st.opacity)) x.opacity = Math.max(0.05, Math.min(1, st.opacity));
+      if (st.pose) bench.fly(x, st.pose, true); else bench.fly(x, x.view || 'hero', true);
+      if (st.turning) bench.setTurning(x, true);
+    } else if (poses && (poses[i] || poses[0])) {
+      if (!ask.view) x.view = '';
+      bench.fly(x, poses[i] || poses[0], true);
+    } else {
+      bench.fly(x, x.view, true);   // each, as they may be free
+    }
+  });
+  if (snap && Number.isInteger(snap.touched) && bench.seats[snap.touched]) bench.touch(bench.seats[snap.touched]);
+  if (snap || poses) sync();
   if (page.adding) openList(true); else root.focus({ preventScroll: true });
-  return { close, report: () => bench.report(), say, el: root };
+  return { close, report: () => bench.report(), snapshot, say, el: root };
 }

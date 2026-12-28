@@ -33,7 +33,9 @@ html.comparing{overflow:hidden!important}
 .cmp-tile:focus-visible{outline-offset:-3px;outline-color:var(--on)}
 .cmp.free .cmp-tile.on{box-shadow:inset 0 0 0 1px var(--soft)}
 .cmp-label{display:flex;align-items:flex-start;gap:6px;padding:10px 8px 6px 14px;cursor:default}
-.cmp-words{flex:1;min-width:0;display:grid;gap:2px}
+.cmp-tile .cmp-label{flex-wrap:wrap;gap:0 14px}
+.cmp-words{flex:1 1 200px;min-width:0;display:grid;gap:2px}
+.cmp-acts{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;flex:0 1 auto;min-width:0}
 .cmp-words b{font-weight:500;font-size:17px;line-height:1.2}
 .cmp-what,.cmp-size,.cmp-price{color:var(--soft);font-size:14px;line-height:1.3;font-variant-numeric:lining-nums tabular-nums}
 .cmp-what:empty,.cmp-size:empty,.cmp-price:empty{display:none}
@@ -67,7 +69,7 @@ html.comparing{overflow:hidden!important}
 .cmp-row .cmp-what{color:var(--muted)}
 .cmp-row.off .cmp-words,.cmp-row.off .cmp-dot{opacity:.45}
 .cmp-dot{flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;border:1px solid var(--ink)}
-.cmp-ctl{display:flex;gap:8px}
+.cmp-ctl{display:flex;flex-wrap:wrap;gap:8px}
 .cmp .cmp-ctl>button,.cmp-ctl .cmp-wear{flex:1 1 auto;min-width:0}
 .cmp-ctl button,.cmp-ctl select{min-height:40px;font-size:14px}
 .cmp .cmp-ctl button{padding:0 6px}
@@ -163,7 +165,7 @@ html.comparing{overflow:hidden!important}
 /* Compare in the marks of the dark room (../room.css): the room's own colours, no frames round the controls, a short upright
    mark before what is chosen, and lines only between the watches. .lit is the studio light, where the page's own colours show. */
 .cmp{--paper:#0b0b0e;--ground:#1c1c20;--ink:#eeeee8;--muted:#a3a39c;--rule:#3b3b3a;--blue:#93a9ee;--red:#ff5b46;font-size:16px}
-.cmp.lit{--paper:#e7e7e2;--ground:#d9d9d3;--ink:#18181a;--muted:#5d5d59;--rule:#c6c6bf}
+.cmp.lit{--paper:#e7e7e2;--ground:#d9d9d3;--ink:#18181a;--muted:#5d5d59;--rule:#c6c6bf;--blue:#24408e}
 .cmp-bar,.cmp-foot{padding:4px 24px;gap:4px 24px}
 .cmp-bar{border-bottom:1px solid var(--rule)}
 .cmp-foot{border-top:1px solid var(--rule);justify-content:flex-start}
@@ -177,14 +179,16 @@ html.comparing{overflow:hidden!important}
 .cmp :is(.cmp-bar,.cmp-foot,.cmp-side,.cmp-tile) button:hover:not(:disabled){background:none;color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .cmp :is(.cmp-bar,.cmp-foot,.cmp-side,.cmp-tile) button:is([aria-pressed="true"],[aria-expanded="true"])::before{content:"";position:absolute;left:-9px;top:calc(50% - 8px);width:3px;height:16px;background:currentColor}
 .cmp .cmp-tile button{color:var(--on)}
+.cmp :is(.cmp-tile,.cmp-side) button.cmp-wrist,.cmp :is(.cmp-tile,.cmp-side) button.cmp-wrist:hover:not(:disabled){color:var(--blue)}
 .cmp-size{white-space:nowrap}
 .cmp-label{gap:16px;padding:12px 16px 6px 24px}
+.cmp-tile .cmp-label{gap:0 16px}
 .cmp-words b{font-size:18px}
 .cmp-what,.cmp-size,.cmp-price{font-size:15px;line-height:20px}
 .cmp-mm{left:24px}
 .cmp-side .cmp-seg button{flex:none;padding:0}
 .cmp-all,.cmp-row{padding-left:24px;padding-right:16px}
-.cmp-ctl{gap:20px}
+.cmp-ctl{gap:0 16px}
 .cmp .cmp-ctl>button,.cmp-ctl .cmp-wear{flex:none}
 .cmp .cmp-ctl button{padding:0}
 .cmp-band{min-width:112px;text-align:left}
@@ -199,6 +203,8 @@ html.comparing{overflow:hidden!important}
   .cmp-bar .cmp-seg,.cmp-bar .cmp-seg button,.cmp-add,.cmp-foot .cmp-seg:not(.cmp-views) button{flex:none}
   .cmp-x{margin-left:auto}
   .cmp-label{padding:8px 16px 4px;gap:14px}
+  .cmp-tile .cmp-label{padding:8px 16px 2px;gap:0 14px}
+  .cmp-tile .cmp-acts button{font-size:15px}
   .cmp-mm{left:16px}
   .cmp-foot .cmp-seg:not(.cmp-views){justify-content:space-between}
   .cmp-what,.cmp-size,.cmp-price{font-size:14px;line-height:18px}
@@ -206,6 +212,9 @@ html.comparing{overflow:hidden!important}
 @media (max-height:500px) and (orientation:landscape){
   .cmp-bar,.cmp-foot{padding:0 16px;gap:0 14px}
   .cmp-bar button,.cmp .cmp-bar .cmp-lb,.cmp-foot button{padding:0;font-size:15px}
-  .cmp-tile .cmp-label{padding:4px 10px 0 16px}
+  .cmp-tile .cmp-label{padding:4px 10px 0 16px;gap:0 12px}
+  .cmp-tile .cmp-words{flex-basis:170px}
+  .cmp-tile .cmp-acts{gap:0 12px}
+  .cmp-tile .cmp-acts button{font-size:14px}
   .cmp>.watch-opts{top:0;max-height:none;width:min(400px,54vw)}
 }

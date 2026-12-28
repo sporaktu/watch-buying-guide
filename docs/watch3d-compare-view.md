@@ -26,6 +26,11 @@ share page of its own. The page writes it while the view is open. `/?compare=...
 Keys: C or Esc leaves, O overlay, L linked or free, N night, F full screen, + and - zoom, 0 resets, space turns, the arrows
 turn. Drag turns, the wheel or two fingers zoom, and dragging with shift or the right button moves the watch across.
 
+Each watch's cell (and its row in the overlay panel) also has a **View on wrist** button beside Configure and Remove. It opens
+that watch, in the reference or strap the cell shows, in the wrist view with a **Back to comparison** button; both that button
+and the browser's Back return to the comparison as it was left (watches, order, mode, linked or free, view, alignment,
+bracelets, night, zoom and turn), with any reference, size or strap change made on the wrist carried back to that cell.
+
 Linked, everything done to one is done to all. Going from free to linked, the others go to the one last touched. In the
 overlay they are always linked.
 
@@ -82,7 +87,7 @@ is stopped, and on a phone let go.
 
 ## What it does not do
 
-- No wrist view in it.
+- No watches drawn on wrists side by side inside the comparison itself (each cell's **View on wrist** opens that watch in the wrist view instead).
 - Bezels, crowns and pushers cannot be worked: a press belongs to a tile, and a watch would take one meant for its neighbour.
 - No bracelets laid flat: no watch here is built with one that can be.
 - A watch's own changes to the light (`about.light`) are left out, so all are seen in the same light. No watch has any now.
