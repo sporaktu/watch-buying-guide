@@ -30,6 +30,7 @@
   const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
   const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
   const FACES = Object.keys(WATCHES);
+  const IDS = FACES.map(f => WATCHES[f].id);
   // The faces the watch lists have. The rest are builds kept for the Benchmarks page (watches.js): they open from their own
   // addresses, and a list has one only while it is the watch showing.
   const LISTED = FACES.some(f => WATCHES[f].listed) ? FACES.filter(f => WATCHES[f].listed) : FACES;
@@ -143,7 +144,93 @@
   let base = '';          // the dial's own caption, to put back
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
   let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
+  let strapFor = null;    // watch id that strapAsked (or default strap on popstate) applies to
   let refAsked = null;    // { id, ref }: the address's ?ref= on arrival, Back or Forward, and its watch, until that shows
+  // The comparison this wrist view was opened from, or null. Carries the return address (?back=), cell index, and snapshot.
+  let fromCmp = null;
+  const CMP_STORE = 'wbm-cmp-back';
+  const cmpStore = () => { try { return JSON.parse(sessionStorage.getItem(CMP_STORE) || '{}') || {}; } catch (e) { return {}; } };
+  function saveCmp(id, patch) {
+    if (!id) return;
+    try {
+      const all = cmpStore();
+      all[id] = { ...(all[id] || {}), ...patch, t: Date.now() };
+      const keys = Object.keys(all);
+      if (keys.length > 10) for (const k of keys.sort((a, b) => (all[a].t || 0) - (all[b].t || 0)).slice(0, keys.length - 10)) delete all[k];
+      sessionStorage.setItem(CMP_STORE, JSON.stringify(all));
+    } catch (e) {}
+  }
+  const loadCmp = id => (id ? cmpStore()[id] || null : null);
+  const CMP_VIEWS = { hero: { up: 'y', az: 24.6, el: 24.2 }, front: { up: 'y', az: 0, el: 0 }, side9: { up: 'z', az: -90, el: 0 }, side3: { up: 'z', az: 90, el: 0 }, from12: { up: 'z', az: 180, el: 0 }, from6: { up: 'z', az: 0, el: 0 }, back: { up: 'y', az: 180, el: 0 } };
+  const numStr = (n, d) => String(+Number(n).toFixed(d));
+  function encodePoses(snap, bands) {
+    if (!snap || !Array.isArray(snap.seats) || !snap.seats.length) return '';
+    const homeZ = bands === false ? 4 : -17;
+    const list = snap.linked || snap.mode === 'overlay' ? snap.seats.slice(0, 1) : snap.seats;
+    const isDefault = (st) => {
+      const p = st.pose, v = CMP_VIEWS[st.view || 'hero'];
+      if (!p || !v) return false;
+      const az = ((p.az - v.az + 540) % 360) - 180;
+      return p.up === v.up && Math.abs(az) < 0.2 && Math.abs(p.el - v.el) < 0.2 && Math.abs(p.zoom - 1) < 0.01
+        && Math.abs(p.at[0]) < 0.05 && Math.abs(p.at[1]) < 0.05 && Math.abs(p.at[2] - homeZ) < 0.05;
+    };
+    if (list.every(isDefault)) return '';
+    return list.map((st) => {
+      const p = st.pose, at = p.at || [0, 0, homeZ];
+      const panned = Math.abs(at[0]) >= 0.05 || Math.abs(at[1]) >= 0.05 || Math.abs(at[2] - homeZ) >= 0.05;
+      const parts = [p.up, numStr(p.az, 1), numStr(p.el, 1), numStr(p.zoom, 2)];
+      if (panned) parts.push(numStr(at[0], 1), numStr(at[1], 1), numStr(at[2], 1));
+      return parts.join(',');
+    }).join(';');
+  }
+  function buildBackQuery(query, index, snap, bands) {
+    const parts = [query];
+    if (index >= 0) parts.push(`at=${index}`);
+    const pose = encodePoses(snap, bands);
+    if (pose) parts.push(`pose=${pose}`);
+    return parts.join('&');
+  }
+  function patchCompareQuery(query, index, id, choice) {
+    if (!query || index < 0) return query;
+    const q = new URLSearchParams(query), raw = q.get('compare');
+    if (!raw) return query;
+    const items = raw.split(',').map(t => t.trim()).filter(Boolean);
+    if (index >= items.length) return query;
+    items[index] = id + (choice ? `~${encodeURIComponent(choice)}` : '');
+    const rest = [];
+    for (const [k, v] of q) if (k !== 'compare') rest.push(`${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+    return `compare=${items.join(',')}${rest.length ? '&' + rest.join('&') : ''}`;
+  }
+  function readFromCmp(q, state, watchId) {
+    if (!wristAsked) { fromCmp = null; return; }
+    const raw = q && q.get('back');
+    if (!raw) { fromCmp = null; return; }
+    const bq = new URLSearchParams(raw), cmp = bq.get('compare');
+    const kept = (cmp || '').split(',').map(t => t.trim()).filter(t => IDS.includes(t.split('~')[0]));
+    if (!kept.length) { fromCmp = null; return; }
+    const itemIds = kept.map(t => t.split('~')[0]);
+    const atRaw = bq.get('at');
+    const index = atRaw != null && /^\d+$/.test(atRaw) && +atRaw < itemIds.length ? +atRaw : itemIds.indexOf(watchId);
+    const cleanParts = [`compare=${kept.join(',')}`];
+    for (const [k, v] of bq) if (k !== 'compare' && k !== 'at') cleanParts.push(`${encodeURIComponent(k)}=${encodeURIComponent(v)}`);
+    const st = state && state.wbmFromCmp;
+    const id = st && st.id ? st.id : null;
+    const held = loadCmp(id);
+    fromCmp = {
+      id, index, pushed: !!(st && st.pushed), query: cleanParts.join('&'), back: raw,
+      snap: (st && st.snap) || (held && held.snap) || null,
+    };
+  }
+  /** Keeps the comparison cell in step when the reader changes reference, size or strap on the wrist. */
+  function syncFromCmpCell(id) {
+    if (!fromCmp || fromCmp.index < 0 || !id) return;
+    const choice = refOf(id) || strapOf() || null;
+    const nextQuery = patchCompareQuery(fromCmp.query, fromCmp.index, id, choice);
+    if (nextQuery === fromCmp.query) return;
+    fromCmp.query = nextQuery;
+    fromCmp.back = patchCompareQuery(fromCmp.back, fromCmp.index, id, choice);
+    if (fromCmp.id) saveCmp(fromCmp.id, { edit: { index: fromCmp.index, id, choice } });
+  }
   // A made-up version (kit/options.js, reimagined) has an address of its own, watch/<id>/<its ref>/, so that a link to it has a preview that says so.
   const madeUp = ref => /^reimagined-/i.test(ref || '');
   const readRef = q => q && (q.get('ref') || q.get('model') || q.get('strap') || pathRef());   // model: a second name for it, read but never written; strap: a version named by the strap it had before the watch had options
@@ -268,12 +355,13 @@
     const u = new URLSearchParams();
     const v = view.value || turnedFrom;
     if (v && v !== 'hero') u.set('view', v);
-    const st = strapOf(); if (st) u.set('strap', st);
+    const st = strapOf(id); if (st) u.set('strap', st);
     const rf = refOf(id); if (rf && rf !== st && !madeUp(rf)) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
     if (wristAsked) for (const k in wristLook) if (wristLook[k] !== 'usual' && k !== 'usual') u.set(k, wristLook[k]);
     const ng = nightOf(); if (ng) u.set('night', ng);
+    if (wristAsked && fromCmp) u.set('back', fromCmp.back);
     if (lightAsked.classic) u.set('light', 'classic');
     if (lightAsked.low) u.set('display', 'low');
     if (sharpAsked) u.set('look', 'sharp');
@@ -298,23 +386,31 @@
     const sameWatch = pathWatchId() === id;
     try {
       if (push && !sameWatch) history.pushState({ wbmWatch: id }, '', target);
-      else history.replaceState(history.state, '', target);
+      else {
+        const nextState = { ...(history.state || {}) };
+        if (fromCmp) nextState.wbmFromCmp = fromCmp; else delete nextState.wbmFromCmp;
+        history.replaceState(nextState, '', target);
+      }
     } catch (e) {}
     window.WBMTitle();
   };
-  function nightOf() { return (handle ? handle.night : nightAsked === true) ? '1' : null; }
+  function nightOf() { return nightAsked === true ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
-  function strapOf() {
-    if (!handle || pending || !handle.about) return strapAsked;
-    if (!handle.about.straps) return handle.options ? null : strapAsked;   // with options the strap is part of the reference
-    return handle.strap && handle.strap !== handle.about.straps[0].id ? handle.strap : null;
+  function strapOf(id) {
+    if (handle && !pending && handle.about && (!id || handle.about.id === id)) {
+      if (strapFor === handle.about.id) return strapAsked;
+      if (!handle.about.straps) return handle.options ? null : strapAsked;   // with options the strap is part of the reference
+      return handle.strap && handle.strap !== handle.about.straps[0].id ? handle.strap : null;
+    }
+    return !id || strapFor === id ? strapAsked : null;
   }
   // The address names a model only when it is not the watch's first. While the watch is not up yet, it is the one asked for.
   function refOf(id) {
+    if (refAsked && refAsked.id === id) return refAsked.ref;
     if (handle && !pending && handle.about && handle.about.id === id) {
       return handle.options && handle.model !== handle.first ? handle.model : null;
     }
-    return refAsked && refAsked.id === id ? refAsked.ref : null;
+    return null;
   }
   // The strap list follows the watch showing and the strap it wears.
   function straps() {
@@ -387,6 +483,7 @@
     if (!on || pending) return;   // the reader has left meanwhile, or gone to another watch: show() catches up
     act();
     sized(want);
+    syncFromCmpCell(want);
     opts(); writeReport(); describe(); mark(); run();
     if (words) say(`${words} ${sayPrice()}`.trim());
   }
@@ -559,6 +656,7 @@
   // A strap chosen here or in full screen's own list: the stage has put it on and drawn a frame.
   function strapped(id) {
     act();
+    syncFromCmpCell(want);
     straps(); writeReport(); priced(); mark();
     const t = handle && handle.about && handle.about.straps && handle.about.straps.find(x => x.id === id);
     if (t) say(`${t.name} strap shown. ${sayPrice()}`.trim());
@@ -567,7 +665,7 @@
   // byDial: the masthead has just changed to another dial, so its caption is already the new dial's.
   function leave(byDial) {
     const was = full(), asked = on;
-    on = false;
+    on = false; fromCmp = null;
     if (asked && !quiet) say('Flat watch face shown.');
     waiting('');
     stage.classList.remove('loading', 'full');
@@ -579,7 +677,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -717,7 +815,47 @@
   // Bring the stage to the watch the reader asked for: show it if it is built, or build it, or switch to it.
   function open() {
     if (!on) return;
-    if (handle && !pending && handle.about && handle.about.id === want) { show(); if (coolAsked) { const id = coolAsked; coolAsked = null; if (id === want) showCool(); } return; }
+    if (handle && !pending && handle.about && handle.about.id === want) {
+      const targetRef = refAsked && refAsked.id === want && handle.options ? (handle.options.model(refAsked.ref) || { ref: handle.first }).ref : null;
+      const needRef = !!(targetRef && targetRef !== handle.model);
+      const targetStrap = strapFor === want && handle.about.straps ? (handle.about.straps.some(t => t.id === strapAsked) ? strapAsked : handle.about.straps[0].id) : null;
+      const needStrap = !!(targetStrap && targetStrap !== handle.strap);
+      const needNight = !!nightAsked !== handle.night;
+      const needWrist = !!wristAsked !== !!handle.wrist || (!!wristAsked && ((wristStop || 'wearer') !== handle.wrist.stop || (typeof wristAsked === 'number' && handle.wrist.mm !== wristAsked)));
+      if (needRef || needStrap || needNight || needWrist) {
+        const mine = ++ticket;
+        refAsked = null; strapAsked = null; strapFor = null;
+        pending = want;
+        handle.stop(); if (!handle.fullscreen) handle.canvas.hidden = true;
+        stage.classList.add('loading'); waiting(wristAsked ? 'Putting it on the wrist' : 'Loading the watch');
+        (async () => {
+          if (needNight) handle.setNight(!!nightAsked, true);
+          if (targetRef && needRef) await handle.setModel(targetRef);
+          if (mine !== ticket) return;
+          if (targetStrap && needStrap) await handle.setStrap(targetStrap);
+          if (mine !== ticket) return;
+          if (wristAsked) {
+            if (Object.keys(wristLook).length) handle.setWristLook(wristLook);
+            if (needWrist) await handle.setWrist(wristAsked, wristStop || 'wearer', true);
+          } else if (handle.wrist) {
+            await handle.setWrist(false, undefined, true);
+          }
+          if (mine !== ticket) return;
+          pending = null;
+          sized(want);
+          if (handle.wrist) { unturn(); view.value = ''; }
+          if (handle.syncControls) handle.syncControls();
+          if (!comparing) open();
+        })().catch(err => { if (mine === ticket) fail(err); });
+        return;
+      }
+      if (wristAsked && Object.keys(wristLook).length) handle.setWristLook(wristLook);
+      if (handle.syncControls) handle.syncControls();
+      show();
+      if (wantFull || (document.fullscreenElement === document.documentElement && inRoom() && !handle.fullscreen)) { wantFull = false; handle.setFullscreen(true); }
+      if (coolAsked) { const id = coolAsked; coolAsked = null; if (id === want) showCool(); }
+      return;
+    }
     // In full screen the canvas stays (hiding it would leave full screen) with the last watch's picture under the label.
     if (handle) { handle.stop(); if (!handle.fullscreen) handle.canvas.hidden = true; }
     failRow.hidden = true; delete stage.dataset.watch3dFail;
@@ -728,19 +866,33 @@
     if (pending === want) return;
     // Another watch: the stage frees the one it holds and builds this one, which starts on the three-quarter view.
     const id = want, mine = ++ticket;
-    pending = id; strapAsked = null;   // another watch starts on its own strap
+    pending = id;
+    const strap = strapFor === id ? strapAsked : null;
+    strapAsked = null; strapFor = null;
     straps(); opts();
-    view.value = 'hero'; mark(true);
-    handle.show(id, { model: refOf(id) }).then(() => {
+    if (!wristAsked) view.value = 'hero';
+    mark(true);
+    handle.show(id, { model: refOf(id), strap }).then(async () => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
+      if (handle.night !== !!nightAsked) handle.setNight(!!nightAsked, true);
+      if (wristAsked) {
+        if (Object.keys(wristLook).length) handle.setWristLook(wristLook);
+        if (!handle.wrist || (wristStop || 'wearer') !== handle.wrist.stop || (typeof wristAsked === 'number' && handle.wrist.mm !== wristAsked)) {
+          await handle.setWrist(wristAsked, wristStop || 'wearer', true);
+        }
+      } else if (handle.wrist) {
+        await handle.setWrist(false, undefined, true);
+      }
+      if (mine !== ticket) return;
       pending = null;
       sized(id);
       // Switched in full screen: leaving it goes to this watch's three-quarter view (the stage's doing), so the list
       // and the address go there too, not back to the view the last watch had.
       if (wasListed) wasListed = { value: 'hero', turnedFrom: '', label: byHand };
-      if (view.value && view.value !== 'hero') handle.setView(view.value, true);   // a view chosen while it was building
+      if (!handle.wrist && view.value && view.value !== 'hero') handle.setView(view.value, true);   // a view chosen while it was building
       if (handle.wrist) { unturn(); view.value = ''; }
-      open();   // shows it, or switches again if the reader has asked for another since, or nothing if they left
+      if (handle.syncControls) handle.syncControls();
+      if (!comparing) open();   // shows it, or switches again if the reader has asked for another since, or nothing if they left
     }, err => { if (mine === ticket) fail(err); });
   }
 
@@ -788,6 +940,7 @@
         act(); if (on) mark();
       },
       configure: { open: optsOpen, told: open => { keepOpts(open); optsByHand = false; opts(); } },
+      backCompare: { shown: () => !!(on && wristAsked && fromCmp), act: backToCompare },
       onCompare: () => compare(),
       fullPage: () => (inRoom() ? document.documentElement : null),   // full screen is the room with the site's own line away
       frame: () => (room ? room.frame() : null),   // the part of the window the watch has, in the dark room
@@ -839,8 +992,9 @@
       if (h.wrist) { wristAsked = h.wrist.mm; wristLook = lookOfWrist(h.wrist); unturn(); view.value = ''; } else wristAsked = false;
       camAsked = null;
       sized(first);
+      if (h.syncControls) h.syncControls();
       if (on) mark();
-      open();   // otherwise the reader left while it was loading: keep it for the next press
+      if (!comparing) open();   // otherwise the reader left while it was loading: keep it for the next press
     }).catch(err => { building = null; camAsked = null; fail(err); });   // the address's cam= was for that first build only
   }
 
@@ -849,9 +1003,46 @@
   // The address is /watch/<the first watch>/?compare=..., so that a link to it has that watch's preview.
   let returning = false;  // left by its own button: the popstate to come only brings the single watch back
   let comparing = null;   // { close() } while it is open, and from the moment it is asked for
-  const IDS = FACES.map(f => WATCHES[f].id), comparePath = search => /[?&]compare=/.test(search);
+  const comparePath = search => /[?&]compare=/.test(search);
+  /** Returns from a wrist view opened out of a comparison back to that comparison. */
+  function backToCompare() {
+    if (!fromCmp || comparing) return;
+    const fc = fromCmp;
+    if (fc.pushed && history.length > 1) { history.back(); return; }
+    fromCmp = null;
+    compare('?' + fc.query, { push: true, fromPastedWrist: true, snap: fc.snap });
+  }
+  /** Opens a comparison cell's watch directly in the wrist view, pushing a history entry so Back returns to the comparison. */
+  let wantFull = false;
+  function openWristFromCompare(cell, cmpId, cmpPushed) {
+    try {
+      history.replaceState({ ...(history.state || {}), wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed, wbmCmpSnap: cell.snap }, '', location.pathname + location.search);
+    } catch (e) {}
+    saveCmp(cmpId, { snap: cell.snap, edit: null });
+    const backStr = buildBackQuery(cell.query, cell.index, cell.snap, cell.bands);
+    fromCmp = { id: cmpId, index: cell.index, pushed: true, query: cell.query, back: backStr, snap: cell.snap };
+    wantFull = !!cell.full;
+    if (wantFull && inRoom() && document.fullscreenElement !== document.documentElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    on = true; quiet = false; acted = true;
+    want = cell.id;
+    const face = faceOf(cell.id);
+    if (face) lastFace = face;
+    wristAsked = true; wristStop = null; wristLook = {};
+    refAsked = { id: cell.id, ref: cell.ref || null };
+    strapAsked = cell.strap || null; strapFor = cell.id;
+    nightAsked = !!cell.night;
+    view.value = ''; unturn();
+    const target = shareUrlOf(cell.id);
+    try { history.pushState({ wbmWatch: cell.id, wbmFromCmp: fromCmp }, '', target); } catch (e) {}
+    window.WBMTitle();
+    if (face) dials.choose(face);
+    controls(true);
+    open();
+  }
   // asked: what the address holds (Back, Forward or arrival); without it, the reader pressed Compare on the watch showing.
-  async function compare(asked) {
+  async function compare(asked, opts) {
     if (comparing) return;
     const mine = comparing = { close() { comparing = null; } };
     run(); waiting('Opening Compare');
@@ -861,7 +1052,19 @@
         if (!now) throw err;
         return l.fresh(['./compare.js'], now);
       });
-      const ask = asked ? kitOf.readCompare(asked, IDS) : { items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }], mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null };
+      const isPush = !!(opts && opts.push);
+      let entered = !!asked && !isPush, last = '';
+      const st = entered && history.state ? history.state : null;
+      const cmpId = (st && st.wbmCmpId) || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+      const cmpPushed = !asked ? true : isPush ? !opts.fromPastedWrist : !!(st && st.wbmCmpPushed);
+      const held = entered ? loadCmp(cmpId) : null;
+      let askedNow = asked;
+      if (askedNow && held && held.edit) {
+        askedNow = '?' + patchCompareQuery(askedNow.replace(/^\?/, ''), held.edit.index, held.edit.id, held.edit.choice);
+        saveCmp(cmpId, { edit: null });
+      }
+      const snap = (opts && opts.snap) || (held && held.snap) || (st && st.wbmCmpSnap) || null;
+      const ask = askedNow ? kitOf.readCompare(askedNow, IDS) : { items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }], mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null };
       if (comparing !== mine) return;
       if (!ask) { comparing = null; back(); return; }
       act();
@@ -869,15 +1072,14 @@
       const { time, date } = clockAsked(), wasFull = handle && handle.fullscreen;
       if (handle && (kitOf.mostWatches() < 4 || handle.quality !== 'full')) {   // no room for a second canvas
         if (handle.options) refAsked = { id: handle.about.id, ref: handle.model };
-        strapAsked = strapOf(); nightAsked = handle.night;
+        strapAsked = strapOf(); strapFor = handle.about ? handle.about.id : null; nightAsked = handle.night;
         if (wasFull) handle.setFullscreen(false);
         handle.dispose(); handle = null; delete stage.dataset.watch3dReport;
       }
       if (wasFull && handle && !document.fullscreenElement) handle.setFullscreen(false);   // only maximized: out of it first
-      let entered = !!asked, pushed = false, last = '';
       const view = await kitOf.openCompare({
         watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, sizes: sizesOf(f) })), families: FAMILIES, row: rowOf, count: countWords,
-        nameOf, prices, ask, adding: !asked || ask.items.length < 2,
+        nameOf, prices, ask, snap, adding: !askedNow || ask.items.length < 2,
         classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onAddress: (first, query) => {
           if (comparing !== mine) return;
@@ -885,19 +1087,31 @@
           const target = watchUrl(first, (query + keep).replace(/^&/, ''));
           if (target === last) return;
           last = target;
-          try { if (entered) history.replaceState(history.state, '', target); else { history.pushState({ wbmCompare: 1 }, '', target); pushed = true; } } catch (e) {}
+          try {
+            const nextState = { ...(history.state || {}), wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed };
+            if (entered) history.replaceState(nextState, '', target); else history.pushState({ wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed }, '', target);
+          } catch (e) {}
           window.WBMTitle();
           entered = true;
         },
+        onWrist: (cell) => {
+          comparing = null;
+          openWristFromCompare(cell, cmpId, cmpPushed);
+        },
         onLeave: (first) => {
           comparing = null;
-          if (pushed) { returning = true; history.back(); } else back(first);   // back over the entry it made: see popstate
+          if (cmpPushed) { returning = true; history.back(); } else back(first);   // back over the entry it made: see popstate
         },
         share: (targetBtn, host) => copyShare(targetBtn, location.href, host),
       });
       if (comparing !== mine) { view.close(); return; }
       waiting('');
-      mine.close = () => { comparing = null; view.close(); };
+      mine.close = () => {
+        const s = view.snapshot();
+        if (s) saveCmp(cmpId, { snap: s });
+        comparing = null;
+        view.close();
+      };
       view.el.report = view.report;   // for the tools: document.querySelector('.cmp').report()
       mine.say = view.say;
       if (wasFull && handle && document.fullscreenElement && document.fullscreenElement !== document.documentElement) view.el.requestFullscreen().catch(() => {}).then(() => { if (handle && handle.fullscreen) handle.setFullscreen(false); });
@@ -910,7 +1124,7 @@
   // Left the compare view: the single watch as it was, or, for a reader who came by a link, the first watch of the link.
   // first: { id, ref, strap } of that watch as it was worn.
   function back(first) {
-    if (!on && first) { refAsked = { id: first.id, ref: first.ref }; strapAsked = first.strap; }
+    if (!on && first) { refAsked = { id: first.id, ref: first.ref }; strapAsked = first.strap; strapFor = first.id; }
     if (on && want) { controls(true); mark(false); open(); if (handle) handle.canvas.focus({ preventScroll: true }); } else enter(faceOf(pathWatchId()) || undefined, false);
   }
 
@@ -942,7 +1156,7 @@
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(undefined, true); flat.focus(); } });
   // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit; address returns to home.
   flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); try { history.replaceState(history.state, '', BASE); } catch (e) {} window.WBMTitle(); btn.focus(); });
-  function pickFace(face) { act(); if (WATCHES[face] && dials.choose(face)) mark(false); }
+  function pickFace(face) { act(); if (WATCHES[face]) { fromCmp = null; if (handle && handle.syncControls) handle.syncControls(); if (dials.choose(face)) mark(false); } }
   picker.addEventListener('change', () => pickFace(picker.value));
   if (strapSel) {
     strapSel.addEventListener('change', () => {
@@ -970,7 +1184,7 @@
     const model = up && up.options && up.options.model(worn.ref || up.model), made = model ? kit.fullName(up.options, model, 'size') : '', note = about && w && w.note ? ` ${w.note}` : '';
     const text = (model ? `${kit.refName(model)}. ${made.charAt(0).toUpperCase() + made.slice(1)}` : about && about.caption || cap.textContent).replace(/[.\s]*$/, '');
     return {
-      handle: up, waiting: on && !up && failRow.hidden, flat: !on, worn: on && !!wristAsked, brand: w ? w.brand : '', name: w ? w.name : face,
+      handle: up, waiting: on && !up && failRow.hidden, flat: !on, worn: on && !!wristAsked, backCompare: !!(on && wristAsked && fromCmp), brand: w ? w.brand : '', name: w ? w.name : face,
       cool: coolNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref: model ? kit.refName(model) : '', made,
       price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
@@ -1005,7 +1219,7 @@
         pick: id => roomPick(faceOf(id)),
         step: by => { const all = [...picker.options].map(o => o.value), n = all.indexOf(lineOf(dials.current())); roomPick(all[(n + by + all.length) % all.length]); },
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
-        view: look, cool: showCool,
+        view: look, cool: showCool, backCompare: backToCompare,
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
         configure: wantOpts, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },
@@ -1030,32 +1244,31 @@
     if (comparing) comparing.close();
     if (comparePath(location.search)) { compare(location.search); return; }
     const pw = pathWatchId();
-    // Out of the compare view, to the entry it was opened from: the single watch as it was, and that entry's address as it is.
-    if (left && on && want && (!pw || pw === want)) { inPop = true; back(); inPop = false; return; }
+    // Out of the compare view, back to the bare home page (/) where a random watch was shown quietly.
+    if (left && on && want && !pw) {
+      fromCmp = null; wristAsked = false; wristStop = null; wristLook = {};
+      inPop = true; back(); inPop = false; return;
+    }
     const qs = new URLSearchParams(location.search);
     if (pw) {
       inPop = true; quiet = false;
       const v = qs.get('view');
       const targetView = v && [...view.options].some(o => o.value === v) ? v : 'hero';
       view.value = targetView; unturn();
-      strapAsked = qs.get('strap');
+      strapAsked = qs.get('strap'); strapFor = pw;
       refAsked = { id: pw, ref: readRef(qs) };
       const n = qs.get('night');
       nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
-      readWrist(qs); const worn = [wristAsked, wristStop || 'wearer', true];   // kept: choosing a view below takes it off the wrist
+      readWrist(qs);
+      readFromCmp(qs, history.state, pw);
       const f = faceOf(pw);
-      if (f && (!on || want !== pw)) enter(f, false);
+      if (f && (!on || want !== pw || (!handle && !building))) enter(f, false);
       else if (handle && !pending) {
-        refAsked = null;
-        if (handle.options) {
-          const m = handle.options.model(readRef(qs)) || handle.options.model(handle.first);
-          toModel(m.ref, m.ref === handle.model ? '' : kit.refName(m) + ' shown.');
-        }
-        if (handle.setView) handle.setView(targetView, true);
-        if (strapAsked && handle.setStrap) handle.setStrap(strapAsked).then(() => { straps(); priced(); }, () => {});
-        if (handle.setNight) handle.setNight(!!nightAsked, true);
+        controls(true);
+        dials.pause(true);
+        if (!wristAsked && handle.setView) handle.setView(targetView, true);
+        open();
       }
-      if (handle) { handle.setWristLook(wristLook); handle.setWrist(...worn); }
       inPop = false;
     }
   });
@@ -1070,10 +1283,13 @@
     if (v && [...view.options].some(o => o.value === v)) view.value = v;
     camAsked = asked && asked.get('cam');
     strapAsked = asked && asked.get('strap');
-    refAsked = { id: initialWatchId || idOf(dials.current()), ref: readRef(asked) };
+    const firstId = initialWatchId || idOf(dials.current());
+    strapFor = strapAsked ? firstId : null;
+    refAsked = { id: firstId, ref: readRef(asked) };
     const n = asked && asked.get('night');
     nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
     readWrist(asked);
+    readFromCmp(asked, history.state, firstId);
     enter(initialWatchId ? faceOf(initialWatchId) : undefined, false);
   } else if (!dials.asked() && !(asked && asked.get('gl') === '0')) {
     const pin = dials.pinned();

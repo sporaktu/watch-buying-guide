@@ -1,0 +1,497 @@
+#!/usr/bin/env node
+// Checks Compare -> View on wrist -> Back to comparison, browser Back/Forward, reload, new-tab share links,
+// Configure reference edits on the wrist, Overlay/Free/night/bracelets/zoom/turn restoration, full screen,
+// 390 px phone layout, keyboard and screen reader names, and direct wrist view (no Back to comparison button).
+//
+//   node tools/compare-wrist-check.mjs <site-url>
+//   SHOTS=/some/folder node tools/compare-wrist-check.mjs <site-url>    also saves desktop & 390 px proof screenshots
+
+import { spawn } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
+const TOOLS = path.dirname(fileURLToPath(import.meta.url)), SITE = path.join(TOOLS, '..', 'site');
+
+const FIRST = 'explorer';
+const MID = 'datejust-41-126300';
+const MID_REF = '126300-0002';      // blue dial, jubilee
+const MID_REF_2 = '126300-0008';    // slate dial, jubilee
+const THIRD = 'portugieser-chrono';
+const THIRD_STRAP = 'brown';
+const TIME = '10:10:36';            // crisp hands for screenshots
+
+const AUDIT = `(root) => {
+  const W = innerWidth, H = innerHeight, wrong = [], box = (e) => e.getBoundingClientRect(), n = Math.round;
+  const word = (e) => (e.getAttribute('aria-label') || e.textContent || e.id || e.className).trim().replace(/\\s+/g, ' ').slice(0, 48);
+  const at = (b) => n(b.left) + ',' + n(b.top) + ' to ' + n(b.right) + ',' + n(b.bottom);
+  const inside = (b, o) => b.left >= o.left - 1 && b.top >= o.top - 1 && b.right <= o.right + 1 && b.bottom <= o.bottom + 1;
+  const win = { left: 0, top: 0, right: W, bottom: H };
+  const shows = (e) => e.getClientRects().length && getComputedStyle(e).visibility === 'visible' && (!e.checkVisibility || e.checkVisibility()) && !e.closest('.vh');
+  const was = scrollY;
+  for (const e of [...root.querySelectorAll('button,a[href],select,input,[role="slider"]')].filter(shows)) {
+    if (e.closest('.wl-row')) continue;
+    const scroller = [...(function* () { for (let p = e.parentElement; p; p = p.parentElement) yield p; })()].some(p => /auto|scroll/.test(getComputedStyle(p).overflowY + getComputedStyle(p).overflowX) && p !== document.documentElement && p !== document.body);
+    if (!inside(box(e), win) || scroller) e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    const b = e.tagName === 'A' ? e.getClientRects()[0] : box(e);
+    if (b.width < 2 || b.height < 2) { wrong.push('no size: ' + word(e)); continue; }
+    if (!inside(b, win)) { wrong.push('outside the window: ' + word(e) + ' at ' + at(b)); continue; }
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const o = getComputedStyle(p); if (o.position === 'fixed' && o.overflow === 'visible') break;
+      if (/hidden|auto|scroll|clip/.test(o.overflowX + o.overflowY) && !inside(b, box(p))) { wrong.push('cut off by ' + (p.className || p.tagName) + ': ' + word(e) + ' at ' + at(b)); break; }
+    }
+    const dx = Math.min(4, b.width / 4), dy = Math.min(4, b.height / 4);
+    for (const [x, y] of [[(b.left + b.right) / 2, (b.top + b.bottom) / 2], [b.left + dx, b.top + dy], [b.right - dx, b.top + dy], [b.left + dx, b.bottom - dy], [b.right - dx, b.bottom - dy]]) {
+      const hit = document.elementFromPoint(x, y);
+      if (hit && (e.contains(hit) || (e.labels && [...e.labels].some(l => l.contains(hit))))) continue;
+      wrong.push('covered: ' + word(e) + ' at ' + n(x) + ',' + n(y) + ' by ' + (hit ? hit.tagName.toLowerCase() + '.' + (hit.className.baseVal ?? hit.className) : 'nothing')); break;
+    }
+    if (e.tagName === 'BUTTON' && !e.matches('.wl-btn,.dock-secs,.dock-find,.news-btn,.wl-rail *') && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)) {
+      wrong.push('words cut: ' + word(e) + ' ' + e.scrollWidth + 'x' + e.scrollHeight + ' in ' + e.clientWidth + 'x' + e.clientHeight);
+    }
+  }
+  if (scrollY !== was) scrollTo({ top: was, behavior: 'instant' });
+  if (document.documentElement.scrollWidth > W) wrong.push('horizontal scroll: ' + document.documentElement.scrollWidth);
+  return wrong;
+}`;
+
+await lib.run(async () => {
+  const [url] = process.argv.slice(2);
+  if (!url) throw new lib.UsageError('usage: node tools/compare-wrist-check.mjs <site-url>');
+  const base = url.replace(/\/?$/, '/');
+  const shotsDir = process.env.SHOTS || '';
+  if (shotsDir) mkdirSync(shotsDir, { recursive: true });
+
+  const reasons = [];
+  const check = (ok, msg) => {
+    if (ok) console.log(`ok   ${msg}`);
+    else { console.log(`FAIL ${msg}`); reasons.push(msg); }
+  };
+
+  await lib.withPage({ width: 1440, height: 900, scale: 1 }, async (page) => {
+    const ev = (x) => page.evaluate(x);
+    const until = async (expr, what, ms = 45000) => {
+      for (const t = Date.now(); Date.now() - t < ms;) {
+        try { if (await ev(`!!(${expr})`)) return true; } catch {}
+        await lib.sleep(100);
+      }
+      reasons.push(`timed out waiting for ${what}`);
+      console.log(`FAIL timed out waiting for ${what}`);
+      return false;
+    };
+    const settle = () => page.frames(4, 200);
+    const resize = async (w, h, touch = false) => {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: touch ? 2 : 1, mobile: touch });
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: touch, maxTouchPoints: touch ? 1 : 0 });
+      await settle();
+    };
+    const clickEl = async (expr) => {
+      const pt = await ev(`(() => { const e = ${expr}; if (!e) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? [b.x + b.width / 2, b.y + b.height / 2] : null; })()`);
+      if (!pt) throw new Error(`element not visible for click: ${expr}`);
+      for (const type of ['mousePressed', 'mouseReleased']) {
+        await page.send('Input.dispatchMouseEvent', { type, x: pt[0], y: pt[1], button: 'left', clickCount: 1 });
+      }
+      await settle();
+    };
+    const keyPress = async (k, code = k) => {
+      const VKS = { Enter: 13, Escape: 27, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+      const vk = VKS[k] || k.toUpperCase().charCodeAt(0);
+      const text = k === 'Enter' ? { text: '\r', unmodifiedText: '\r' } : k.length === 1 ? { text: k, unmodifiedText: k } : {};
+      await page.send('Input.dispatchKeyEvent', { type: text.text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, ...text });
+      await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, windowsVirtualKeyCode: vk });
+      await settle();
+    };
+    const shot = async (name) => {
+      if (!shotsDir) return;
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+      await page.frames(4, 250);
+      writeFileSync(`${shotsDir}/${name}.png`, await page.screenshot());
+      console.log(`shot ${shotsDir}/${name}.png`);
+    };
+    const backBtnExpr = `[...document.querySelectorAll('button')].find(b => b.offsetWidth > 0 && b.textContent.trim() === 'Back to comparison')`;
+    const cmpReady = (n) => `document.querySelectorAll('.cmp-tile.up').length === ${n} && document.querySelector('.cmp')?.report?.()?.seats?.filter(s => s.ready).length === ${n}`;
+    const wristReady = (id) => `(() => {
+      const s = document.getElementById('dialStage');
+      if (!s || !s.classList.contains('full') || s.classList.contains('loading')) return false;
+      if (document.documentElement.dataset.worn !== 'yes') return false;
+      const r = s.dataset.watch3dReport && JSON.parse(s.dataset.watch3dReport);
+      return r && r.watch === ${JSON.stringify(id)};
+    })()`;
+
+    // ---- 1. Start on a prior page (/watch/explorer/), then navigate to a 3-watch comparison ----
+    await page.goto(`${base}watch/${FIRST}/?time=${TIME}`);
+    await page.waitForWatch();
+    await settle();
+    const priorHref = await ev('location.pathname + location.search');
+
+    // Open Compare directly from the single watch via the Compare button, or navigate so history has [prior, compare].
+    // Navigating via location.assign gives a real prior entry before a direct compare link too.
+    const cmpUrl = `${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}&time=${TIME}`;
+    await page.goto(cmpUrl);
+    await until(cmpReady(3), 'three watches in Compare', 60000);
+    await settle();
+
+    // Check every cell has a "View on wrist" control with screen-reader name and clean layout
+    const cmpInfo = await ev(`(() => {
+      const tiles = [...document.querySelectorAll('.cmp-tile')];
+      return {
+        tiles: tiles.length,
+        buttons: tiles.map(t => {
+          const b = t.querySelector('button.cmp-wrist');
+          return b ? { text: b.textContent.trim(), aria: b.getAttribute('aria-label'), w: b.offsetWidth, h: b.offsetHeight } : null;
+        }),
+        audit: (${AUDIT})(document.querySelector('.cmp')),
+      };
+    })()`);
+    check(cmpInfo.tiles === 3 && cmpInfo.buttons.every(b => b && b.text === 'View on wrist' && /^View on wrist: /.test(b.aria) && b.w > 0), `3 compare cells each show "View on wrist" with accessible name (${JSON.stringify(cmpInfo.buttons.map(b => b?.aria))})`);
+    check(cmpInfo.audit.length === 0, `desktop compare layout audit clean (${cmpInfo.audit.join('; ') || 'ok'})`);
+
+    await shot('desktop-compare-three');
+
+    // Customize comparison state before opening wrist: switch to Free, Hide bracelets, focus middle tile, Zoom in, Turn via arrows
+    await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => b.textContent.trim() === 'Free')`);
+    await clickEl(`document.querySelector('.cmp-band')`);   // Hide bracelets
+    await ev(`document.querySelectorAll('.cmp-tile')[1].focus({ preventScroll: true })`);
+    await clickEl(`[...document.querySelectorAll('.cmp-foot button')].find(b => b.getAttribute('aria-label')?.startsWith('Zoom in'))`);
+    await ev(`document.querySelectorAll('.cmp-tile')[1].focus({ preventScroll: true })`);
+    await keyPress('ArrowRight', 'ArrowRight');
+    await keyPress('ArrowRight', 'ArrowRight');
+    await keyPress('ArrowUp', 'ArrowUp');
+    await settle();
+
+    const cmpBefore = await ev(`({
+      href: location.pathname + location.search,
+      histLen: history.length,
+      report: document.querySelector('.cmp').report(),
+    })`);
+    check(cmpBefore.report.seats[1].pose.zoom > 1.3 && cmpBefore.report.seats[1].pose.az !== cmpBefore.report.seats[0].pose.az, `middle cell independently zoomed (${cmpBefore.report.seats[1].pose.zoom.toFixed(2)}) and turned (${cmpBefore.report.seats[1].pose.az.toFixed(1)}°) in Free mode`);
+    check(cmpBefore.href.includes(`compare=${FIRST},${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}`) && cmpBefore.href.includes('turn=free') && cmpBefore.href.includes('bracelets=off'), `compare address records watches, refs, turn=free, bracelets=off: ${cmpBefore.href}`);
+
+    // ---- 2. Activate "View on wrist" in middle cell via keyboard (focus + Enter) ----
+    await ev(`document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-wrist').focus()`);
+    await keyPress('Enter', 'Enter');
+    await until(wristReady(MID), 'middle watch on wrist', 45000);
+    await settle();
+
+    const wrist1 = await ev(`(() => {
+      const b = ${backBtnExpr};
+      const r = JSON.parse(document.getElementById('dialStage').dataset.watch3dReport);
+      const q = new URLSearchParams(location.search);
+      return {
+        path: location.pathname,
+        search: location.search,
+        ref: q.get('ref'),
+        wrist: q.get('wrist'),
+        back: q.get('back'),
+        watch: r.watch,
+        refText: document.querySelector('.r-bar-ref')?.textContent?.trim() || '',
+        hasBackBtn: !!b,
+        backLabel: b?.getAttribute('aria-label') || '',
+        histLen: history.length,
+        audit: (${AUDIT})(document.body),
+      };
+    })()`);
+    check(wrist1.watch === MID && wrist1.ref === MID_REF && wrist1.refText.includes(MID_REF), `wrist view opened on middle watch ${MID} ref ${MID_REF} (got watch=${wrist1.watch}, ref=${wrist1.ref}, bar="${wrist1.refText}")`);
+    check(wrist1.hasBackBtn && wrist1.backLabel === 'Back to comparison', `wrist view shows "Back to comparison" button with accessible name`);
+    check(!!wrist1.back && wrist1.back.includes(`compare=${FIRST},${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}`), `wrist address carries shareable back= parameter`);
+    check(wrist1.histLen === cmpBefore.histLen + 1, `opening wrist from compare pushed exactly 1 history entry (${cmpBefore.histLen} -> ${wrist1.histLen})`);
+    check(wrist1.audit.length === 0, `desktop wrist view with Back to comparison passes layout audit (${wrist1.audit.join('; ') || 'ok'})`);
+
+    await shot('desktop-wrist-with-back');
+
+    // ---- 3. Change wrist settings (stop + Wrist settings) -> must NOT pile up history entries ----
+    const pickStop = async (stopId, stopLabel) => {
+      const inline = `[...document.querySelectorAll('.r-stops button')].find(b => b.offsetWidth > 0 && b.dataset.stop === '${stopId}')`;
+      if (await ev(`!!(${inline})`)) { await clickEl(inline); return; }
+      await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth > 0 && b.textContent.trim().startsWith('View '))`);
+      await clickEl(`[...document.querySelectorAll('.r-menu button')].find(b => b.textContent.trim() === '${stopLabel}')`);
+    };
+    await pickStop('side', 'Side');
+    await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth > 0 && b.textContent.trim() === 'Wrist settings')`);
+    await settle();
+    await clickEl(`[...document.querySelectorAll('.w3-wrist button')].find(b => b.getAttribute('aria-label') === 'Larger wrist')`);
+    await settle();
+    await keyPress('Escape', 'Escape');
+    await settle();
+    const afterWristChanges = await ev(`({ histLen: history.length, search: location.search, hasBackBtn: !!(${backBtnExpr}) })`);
+    check(afterWristChanges.histLen === wrist1.histLen, `changing stop and wrist size did NOT add history entries (still ${afterWristChanges.histLen})`);
+    check(afterWristChanges.search.includes('from=side') && afterWristChanges.search.includes('back=') && afterWristChanges.hasBackBtn, `wrist settings kept back= in URL and Back to comparison button`);
+    // Return to wearer stop for clean screenshots later
+    await pickStop('wearer', 'Wearer');
+
+    // ---- 4. history.back() returns to the exact comparison (watches, order, refs, mode, free, bracelets, zoom & turn) ----
+    await ev('history.back()');
+    await until(cmpReady(3), 'comparison after history.back()', 45000);
+    await settle();
+    const cmpAfterBack = await ev(`({
+      href: location.pathname + location.search,
+      report: document.querySelector('.cmp').report(),
+    })`);
+    const seatsSame = (a, b) => a.length === b.length && a.every((s, i) => s.id === b[i].id && s.ref === b[i].ref && s.strap === b[i].strap);
+    const poseClose = (a, b) => a.up === b.up && Math.abs(a.az - b.az) < 0.5 && Math.abs(a.el - b.el) < 0.5 && Math.abs(a.zoom - b.zoom) < 0.02;
+    check(cmpAfterBack.href === cmpBefore.href, `history.back() landed on exact compare URL (${cmpAfterBack.href})`);
+    check(seatsSame(cmpAfterBack.report.seats, cmpBefore.report.seats), `history.back() restored all 3 watches in order with exact refs/straps`);
+    check(cmpAfterBack.report.mode === cmpBefore.report.mode && cmpAfterBack.report.linked === cmpBefore.report.linked && cmpAfterBack.report.bands === cmpBefore.report.bands && cmpAfterBack.report.night === cmpBefore.report.night, `history.back() restored mode, linked/free, bracelets, night`);
+    check(poseClose(cmpAfterBack.report.seats[1].pose, cmpBefore.report.seats[1].pose) && poseClose(cmpAfterBack.report.seats[0].pose, cmpBefore.report.seats[0].pose), `history.back() restored zoom and turn (middle before=${JSON.stringify(cmpBefore.report.seats[1].pose)}, after=${JSON.stringify(cmpAfterBack.report.seats[1].pose)})`);
+
+    // ---- 5. history.forward() returns to the wrist view ----
+    await ev('history.forward()');
+    await until(wristReady(MID), 'wrist view after history.forward()', 45000);
+    await settle();
+    const afterFwd = await ev(`({ path: location.pathname, ref: new URLSearchParams(location.search).get('ref'), hasBackBtn: !!(${backBtnExpr}) })`);
+    check(afterFwd.path.includes(MID) && afterFwd.ref === MID_REF && afterFwd.hasBackBtn, `history.forward() returned to wrist view of ${MID} (${MID_REF}) with Back to comparison button`);
+
+    // ---- 6. Clicking "Back to comparison" button does the same as Back ----
+    await clickEl(backBtnExpr);
+    await until(cmpReady(3), 'comparison after clicking Back to comparison', 45000);
+    await settle();
+    const cmpAfterBtn = await ev(`({ href: location.pathname + location.search, report: document.querySelector('.cmp').report() })`);
+    check(cmpAfterBtn.href === cmpBefore.href && seatsSame(cmpAfterBtn.report.seats, cmpBefore.report.seats) && poseClose(cmpAfterBtn.report.seats[1].pose, cmpBefore.report.seats[1].pose), `"Back to comparison" button returned to exact comparison with zoom & turn`);
+
+    await shot('desktop-compare-returned');
+
+    // ---- 7. Back again from comparison goes to whatever came BEFORE the comparison (no loop!) ----
+    await ev('history.back()');
+    await until(`!document.querySelector('.cmp') && location.pathname.includes('${FIRST}') && !location.search.includes('compare=')`, 'prior page before comparison', 30000);
+    await settle();
+    const beforeCmpPage = await ev(`({ href: location.pathname + location.search, worn: document.documentElement.dataset.worn, hasBackBtn: !!(${backBtnExpr}) })`);
+    check(beforeCmpPage.href === priorHref && beforeCmpPage.worn === 'no' && !beforeCmpPage.hasBackBtn, `second history.back() went to prior page (${beforeCmpPage.href}), not a loop`);
+
+    // Forward -> Compare -> Forward -> Wrist
+    await ev('history.forward()');
+    await until(cmpReady(3), 'compare after forward from prior', 45000);
+    await ev('history.forward()');
+    await until(wristReady(MID), 'wrist after second forward', 45000);
+    await settle();
+
+    // ---- 8. Reload on the wrist address keeps the button and still returns to the comparison ----
+    const wristHrefBeforeReload = await ev('location.href');
+    await page.goto(wristHrefBeforeReload);
+    await until(wristReady(MID), 'wrist after reload', 45000);
+    await settle();
+    const afterReload = await ev(`({ hasBackBtn: !!(${backBtnExpr}), ref: new URLSearchParams(location.search).get('ref') })`);
+    check(afterReload.hasBackBtn && afterReload.ref === MID_REF, `reload on wrist address keeps watch/ref and "Back to comparison" button`);
+
+    // ---- 9. Switch reference under Configure on the wrist -> comparison cell follows! ----
+    const histBeforeCfg = await ev('history.length');
+    const cfgOpen = await ev(`!!document.querySelector('#dialOptsPanel:not([hidden])')`);
+    if (!cfgOpen) await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.textContent.trim() === 'Configure')`);
+    await until(`!!document.querySelector('#dialOptsPanel:not([hidden])')`, 'Configure panel open', 10000);
+    // Switch dial from Blue to Slate (126300-0002 -> 126300-0008)
+    await clickEl(`[...document.querySelectorAll('#dialOptsPanel button')].find(b => /slate/i.test(b.getAttribute('aria-label') || b.title || b.textContent))`);
+    await until(`new URLSearchParams(location.search).get('ref') === '${MID_REF_2}'`, 'reference switched to ' + MID_REF_2, 20000);
+    await settle();
+    const afterCfg = await ev(`({ histLen: history.length, ref: new URLSearchParams(location.search).get('ref'), back: new URLSearchParams(location.search).get('back') })`);
+    check(afterCfg.histLen === histBeforeCfg, `switching reference under Configure did NOT add a history entry (still ${afterCfg.histLen})`);
+    check(afterCfg.back && afterCfg.back.includes(`${MID}~${MID_REF_2}`), `wrist URL back= updated middle cell to ${MID_REF_2}`);
+
+    // Click "Back to comparison" after reload + Configure edit -> comparison middle cell shows NEW reference!
+    await clickEl(backBtnExpr);
+    await until(cmpReady(3), 'comparison after reload + Configure edit', 45000);
+    await settle();
+    const cmpAfterEdit = await ev(`({ href: location.pathname + location.search, seats: document.querySelector('.cmp').report().seats })`);
+    check(cmpAfterEdit.seats[1].id === MID && cmpAfterEdit.seats[1].ref === MID_REF_2 && cmpAfterEdit.href.includes(`${MID}~${MID_REF_2}`), `comparison middle cell followed Configure reference edit to ${MID_REF_2}`);
+
+    // ---- 10. Switch watch via Watch picker while on wrist -> pushes new entry, hides Back to comparison, Back restores it ----
+    await clickEl(`document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-wrist')`);
+    await until(wristReady(MID), 'wrist before watch picker switch', 45000);
+    await settle();
+    const histBeforePick = await ev('history.length');
+    await clickEl(`[...document.querySelectorAll('.r-bar .r-pick button')].find(b => b.getAttribute('aria-label') === 'Next watch')`);
+    await until(`(() => { const s = document.getElementById('dialStage'); const r = s?.dataset?.watch3dReport && JSON.parse(s.dataset.watch3dReport); return s?.classList.contains('full') && !s.classList.contains('loading') && r && r.watch !== '${MID}'; })()`, 'next watch from picker', 45000);
+    await settle();
+    const afterPick = await ev(`({ histLen: history.length, hasBackBtn: !!(${backBtnExpr}), search: location.search })`);
+    check(afterPick.histLen === histBeforePick + 1 && !afterPick.hasBackBtn && !afterPick.search.includes('back='), `switching watch via picker pushed new entry (${histBeforePick} -> ${afterPick.histLen}) and hid Back to comparison`);
+    await ev('history.back()');
+    await until(wristReady(MID), 'back to compare wrist watch after picker', 45000);
+    await settle();
+    check(await ev(`!!(${backBtnExpr})`), `history.back() from picked watch restored wrist watch with Back to comparison`);
+    await clickEl(backBtnExpr);
+    await until(cmpReady(3), 'comparison before overlay test', 45000);
+    await settle();
+
+    // ---- 11. Overlay mode + align=middle + night=1 round-trip ----
+    await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => b.textContent.trim() === 'Overlay')`);
+    await clickEl(`[...document.querySelectorAll('.cmp-side .cmp-seg button')].find(b => b.textContent.trim() === 'Case middles')`);
+    await clickEl(`[...document.querySelectorAll('.cmp-bar button')].find(b => b.textContent.trim() === 'Night')`);
+    await settle();
+    const ovAudit = await ev(`(${AUDIT})(document.querySelector('.cmp'))`);
+    check(ovAudit.length === 0, `overlay panel with View on wrist passes layout audit (${ovAudit.join('; ') || 'ok'})`);
+    await clickEl(`document.querySelectorAll('.cmp-row')[1].querySelector('button.cmp-wrist')`);
+    await until(wristReady(MID), 'wrist from overlay row', 45000);
+    await settle();
+    const ovWristUrl = await ev('location.href');
+    await ev('history.back()');
+    await until(cmpReady(3), 'overlay comparison after back', 45000);
+    await settle();
+    const ovBack = await ev(`document.querySelector('.cmp').report()`);
+    check(ovBack.mode === 'overlay' && ovBack.align === 'middle' && ovBack.night === true && ovBack.bands === false, `overlay mode, align=middle, night=1, bracelets=off all preserved on return`);
+
+    // ---- 11. Full screen in wrist view reached from comparison ----
+    await ev('history.forward()');
+    await until(wristReady(MID), 'wrist before full screen', 45000);
+    await settle();
+    await ev(`document.querySelector('canvas.watch3d').focus({ preventScroll: true })`);
+    await keyPress('f', 'KeyF');
+    await until(`document.documentElement.dataset.full === 'yes'`, 'full screen in wrist view', 6000);
+    await settle();
+    const fsCheck = await ev(`({ hasBackBtn: !!(${backBtnExpr}), audit: (${AUDIT})(document.body) })`);
+    check(fsCheck.hasBackBtn && fsCheck.audit.length === 0, `full screen wrist view keeps Back to comparison cleanly (${fsCheck.audit.join('; ') || 'ok'})`);
+    await keyPress('f', 'KeyF');
+    await until(`document.documentElement.dataset.full !== 'yes'`, 'exit full screen', 6000);
+
+    // ---- 12. Pasted share URL in a brand-new history context (no prior Compare entry) ----
+    await lib.withPage({ width: 1440, height: 900, scale: 1 }, async (tab2) => {
+      const ev2 = (x) => tab2.evaluate(x);
+      const until2 = async (expr, what, ms = 45000) => {
+        for (const t = Date.now(); Date.now() - t < ms;) {
+          try { if (await ev2(`!!(${expr})`)) return true; } catch {}
+          await lib.sleep(100);
+        }
+        reasons.push(`new tab timed out waiting for ${what}`);
+        return false;
+      };
+      await tab2.goto(ovWristUrl);
+      await until2(wristReady(MID), 'pasted wrist URL in new tab', 45000);
+      await tab2.frames(3, 150);
+      const newTabHasBtn = await ev2(`!!(${backBtnExpr})`);
+      check(newTabHasBtn, `pasted wrist URL in a new tab shows "Back to comparison" button`);
+      const pt = await ev2(`(() => { const b = ${backBtnExpr}.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+      for (const type of ['mousePressed', 'mouseReleased']) await tab2.send('Input.dispatchMouseEvent', { type, x: pt[0], y: pt[1], button: 'left', clickCount: 1 });
+      await until2(cmpReady(3), 'comparison from pasted wrist URL in new tab', 45000);
+      await tab2.frames(3, 150);
+      const newTabCmp = await ev2(`document.querySelector('.cmp').report()`);
+      check(newTabCmp.seats.length === 3 && newTabCmp.mode === 'overlay' && newTabCmp.align === 'middle' && newTabCmp.night === true && newTabCmp.bands === false && poseClose(newTabCmp.seats[1].pose, cmpBefore.report.seats[1].pose), `pasted wrist URL returns to exact comparison including overlay, align, night, bracelets & zoom/turn`);
+    });
+
+    // ---- 13. Direct wrist view (NOT from a comparison) has NO "Back to comparison" button ----
+    await page.goto(`${base}watch/${FIRST}/?wrist=1&time=${TIME}`);
+    await until(wristReady(FIRST), 'direct wrist URL', 45000);
+    await settle();
+    const directHasBtn = await ev(`!!(${backBtnExpr})`);
+    check(!directHasBtn, `direct wrist view (?wrist=1) has NO "Back to comparison" button`);
+
+    // Also entering wrist via the watch page's own "View on wrist" button has no Back to comparison button
+    await page.goto(`${base}watch/${FIRST}/?time=${TIME}`);
+    await page.waitForWatch();
+    await settle();
+    await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.textContent.trim() === 'View on wrist')`);
+    await until(wristReady(FIRST), 'wrist via watch page button', 45000);
+    await settle();
+    const fromWatchHasBtn = await ev(`!!(${backBtnExpr})`);
+    check(!fromWatchHasBtn, `wrist view opened from single watch page has NO "Back to comparison" button`);
+
+    // ---- 14. 390 px phone viewport (compare -> wrist -> Back to comparison) ----
+    await resize(390, 844, true);
+    await page.goto(`${base}watch/${MID}/?compare=${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}&time=${TIME}`);
+    await until(cmpReady(2), 'phone compare of 2', 60000);
+    await settle();
+    const phoneCmp = await ev(`({
+      audit: (${AUDIT})(document.querySelector('.cmp')),
+      tiles: [...document.querySelectorAll('.cmp-tile')].map(t => {
+        const w = t.querySelector('.cmp-words').getBoundingClientRect();
+        const b = t.querySelector('button.cmp-wrist').getBoundingClientRect();
+        const rm = [...t.querySelectorAll('button')].find(x => x.textContent.trim() === 'Remove').getBoundingClientRect();
+        return { wordsW: Math.round(w.width), wristH: Math.round(b.height), overlap: !(b.right <= rm.left + 1 || rm.right <= b.left + 1 || b.bottom <= rm.top + 1 || rm.bottom <= b.top + 1) };
+      }),
+    })`);
+    check(phoneCmp.audit.length === 0, `390 px phone compare passes layout audit (${phoneCmp.audit.join('; ') || 'ok'})`);
+    check(phoneCmp.tiles.every(t => t.wordsW >= 200 && t.wristH >= 44 && !t.overlap), `390 px phone cells leave name/price uncrowded and 44px touch target (${JSON.stringify(phoneCmp.tiles)})`);
+
+    await shot('phone-compare');
+
+    await clickEl(`document.querySelectorAll('.cmp-tile')[0].querySelector('button.cmp-wrist')`);
+    await until(wristReady(MID), 'phone wrist from compare', 45000);
+    await settle();
+    const phoneWrist = await ev(`(() => {
+      const b = ${backBtnExpr};
+      const br = b && b.getBoundingClientRect();
+      const stage = document.getElementById('dialStage').getBoundingClientRect();
+      return {
+        hasBackBtn: !!b,
+        btnRect: br && { left: Math.round(br.left), top: Math.round(br.top), right: Math.round(br.right), bottom: Math.round(br.bottom), h: Math.round(br.height) },
+        stageBottom: Math.round(stage.bottom),
+        thumbZone: !!br && br.top >= innerHeight - 90 && br.height >= 44,
+        clearsWatch: !!br && br.top >= stage.bottom - 1,
+        audit: (${AUDIT})(document.body),
+      };
+    })()`);
+    check(phoneWrist.hasBackBtn && phoneWrist.thumbZone && phoneWrist.clearsWatch, `390 px phone "Back to comparison" is thumb-reachable and clears watch stage (${JSON.stringify(phoneWrist.btnRect)}, stageBottom=${phoneWrist.stageBottom})`);
+    check(phoneWrist.audit.length === 0, `390 px phone wrist view passes layout audit (${phoneWrist.audit.join('; ') || 'ok'})`);
+
+    await shot('phone-wrist-with-back');
+
+    await clickEl(backBtnExpr);
+    await until(cmpReady(2), 'phone compare after Back to comparison', 60000);
+    await settle();
+    const phoneBackOk = await ev(`document.querySelector('.cmp').report().seats.map(s => s.id + '~' + (s.ref || s.strap || '')).join(',')`);
+    check(phoneBackOk === `${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}`, `390 px phone returned to exact comparison (${phoneBackOk})`);
+
+    await shot('phone-compare-returned');
+
+    // Check console errors across the whole run
+    const errs = page.messages.filter(m => m.kind === 'error' || m.kind === 'uncaught');
+    check(errs.length === 0, `no console or uncaught errors (${errs.map(e => e.text).join('; ') || 'ok'})`);
+  });
+
+  // ---- 15. Service worker offline check for cached compare & wrist-from-compare pages ----
+  const swTmp = mkdtempSync(path.join(os.tmpdir(), 'cmp-wrist-sw-'));
+  let swSrv = null;
+  try {
+    const swDir = path.join(swTmp, 'site');
+    cpSync(SITE, swDir, { recursive: true, filter: (p) => path.relative(SITE, p) !== 'img' });
+    symlinkSync(path.join(SITE, 'img'), path.join(swDir, 'img'));
+    await new Promise((resolve, reject) => spawn(process.execPath, [path.join(TOOLS, 'stamp.mjs'), 'cmp-sw-1', swDir], { stdio: 'ignore' })
+      .on('exit', (c) => (c ? reject(new Error('stamp.mjs failed')) : resolve())));
+    const swPort = 8939;
+    swSrv = spawn(process.execPath, [path.join(TOOLS, 'serve.mjs'), '--max-age', '600', swDir, String(swPort)], { stdio: ['ignore', 'pipe', 'inherit'] });
+    await new Promise((resolve, reject) => {
+      swSrv.stdout.on('data', (b) => { if (String(b).includes('serving')) resolve(); });
+      swSrv.on('exit', (c) => reject(new Error(`sw server exited (${c})`)));
+    });
+    const swBase = `http://127.0.0.1:${swPort}/`;
+    await lib.withPage({ width: 1280, height: 720, scale: 1 }, async (swPage) => {
+      const evs = (x) => swPage.evaluate(x);
+      const waitFor = async (expr, what, ms = 45000) => {
+        for (const t = Date.now(); Date.now() - t < ms;) {
+          try { if (await evs(`!!(${expr})`)) return true; } catch {}
+          await lib.sleep(150);
+        }
+        reasons.push(`sw offline timed out waiting for ${what}`);
+        return false;
+      };
+      const swBackBtn = `[...document.querySelectorAll('button')].find(b => b.offsetWidth > 0 && b.textContent.trim() === 'Back to comparison')`;
+      // Warm cache online: open compare of 2, wait for SW control + shell cache, open View on wrist so wrist files are cached
+      await swPage.goto(`${swBase}watch/${FIRST}/?compare=${FIRST},${THIRD}~${THIRD_STRAP}&time=${TIME}`);
+      await waitFor(`!!navigator.serviceWorker.controller && document.querySelectorAll('.cmp-tile.up').length === 2`, 'SW active and compare loaded', 60000);
+      await waitFor(`caches.has('wbm-shell-cmp-sw-1')`, 'SW shell cache', 20000);
+      const pt = await evs(`(() => { const b = document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-wrist').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+      for (const type of ['mousePressed', 'mouseReleased']) await swPage.send('Input.dispatchMouseEvent', { type, x: pt[0], y: pt[1], button: 'left', clickCount: 1 });
+      await waitFor(`document.getElementById('dialStage')?.classList.contains('full') && !document.getElementById('dialStage').classList.contains('loading') && document.documentElement.dataset.worn === 'yes'`, 'wrist online under SW', 60000);
+      const cachedWristUrl = await evs('location.href');
+      await lib.sleep(1000);   // let background SW cache writes settle
+
+      // Go offline!
+      const gone = new Promise((r) => swSrv.on('exit', r));
+      swSrv.kill(); swSrv = null; await gone;
+
+      // Navigate offline to the wrist-from-compare URL -> served by SW, shows Back to comparison
+      await swPage.goto(cachedWristUrl);
+      await waitFor(`document.getElementById('dialStage')?.classList.contains('full') && !document.getElementById('dialStage').classList.contains('loading') && document.documentElement.dataset.worn === 'yes' && !!(${swBackBtn})`, 'wrist-from-compare offline under SW', 60000);
+      check(true, `service worker serves wrist-from-compare URL offline with "Back to comparison" button`);
+
+      // Click Back to comparison offline -> returns to the 2-watch comparison from cache!
+      const bpt = await evs(`(() => { const b = (${swBackBtn}).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+      for (const type of ['mousePressed', 'mouseReleased']) await swPage.send('Input.dispatchMouseEvent', { type, x: bpt[0], y: bpt[1], button: 'left', clickCount: 1 });
+      await waitFor(`document.querySelectorAll('.cmp-tile.up').length === 2`, 'compare offline after Back to comparison', 60000);
+      const offlineSeats = await evs(`document.querySelector('.cmp').report().seats.map(s => s.id + (s.strap ? '~' + s.strap : '')).join(',')`);
+      check(offlineSeats === `${FIRST},${THIRD}~${THIRD_STRAP}`, `service worker returns offline to exact cached comparison (${offlineSeats})`);
+    });
+  } finally {
+    if (swSrv) swSrv.kill();
+    rmSync(swTmp, { recursive: true, force: true });
+  }
+
+  return lib.finish(reasons);
+});

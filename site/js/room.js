@@ -21,7 +21,7 @@ const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if 
 const button = (cls, ...kids) => { const b = make('button', cls, ...kids); b.type = 'button'; return b; };
 const put = (e, text) => { if (e.textContent !== text) e.textContent = text; };
 const svg = (d, size = 16) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="${d}"/></svg>`;
-const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOWN = 'M5 9l7 7 7-7';
+const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOWN = 'M5 9l7 7 7-7', BACK = 'M19 12H5M11 6l-6 6 6 6';
 const SHUFFLE = 'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3';
 
 /**
@@ -97,6 +97,10 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
 
   // ---- The line along the foot
   const parts = {}, line = (id, cls = 'r-t') => { const b = parts[id] = button(cls); low.append(b); return b; };
+  const backCmp = line('back-compare', 'r-main r-back-cmp'), backCmpIcon = make('span', 'r-main-i');
+  backCmpIcon.innerHTML = svg(BACK, 18); backCmp.append(backCmpIcon, make('span', '', 'Back to comparison'));
+  backCmp.title = 'Back to comparison'; backCmp.setAttribute('aria-label', 'Back to comparison'); backCmp.hidden = true;
+  backCmp.addEventListener('click', () => { shut(); if (act.backCompare) act.backCompare(); });
   const main = line('wrist', 'r-main'), mainIcon = make('span', 'r-main-i'), mainWord = make('span'); main.append(mainIcon, mainWord);
   main.addEventListener('click', () => (now.flat ? act.solid() : press('wrist')));
   const viewB = line('view'), viewNow = make('b'); viewB.append(make('span', 'r-lbl', 'View'), ' ', viewNow); viewB.insertAdjacentHTML('beforeend', svg(UP, 14));
@@ -111,7 +115,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   low.append(make('span', 'r-gap'));
   const QUIET = ['turn', 'night', 'compare', 'full'];
   // What gives way when the line is short, in this order: a control goes into More, the places to look from become a menu, the gaps close.
-  const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
+  const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'wrist', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
   for (const id of QUIET) line(id).addEventListener('click', () => press(id));
   const moreB = line('more'); moreB.append('More'); moreB.insertAdjacentHTML('beforeend', svg(UP, 14));
   const stopNow = () => (now.handle && now.handle.wrist ? now.handle.wrist.stop : '');
@@ -160,6 +164,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   moreB.addEventListener('click', () => open(moreB, 'More', () => {
     const all = [];
     if (now.cool && !cool.b.offsetWidth && !barCool.b.offsetWidth) all.push({ words: now.cool.word, on: now.cool.seen, act: () => act.cool() });
+    if (gone.has('wrist')) { const c = control('wrist'); if (c) all.push({ words: c.label, key: c.hint, act: () => press('wrist') }); }
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
     if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => act.configure(!now.configure) });
     if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
@@ -314,6 +319,8 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     gone.clear();
     const seen = () => {
       for (const id of QUIET) { const c = control(id); parts[id].hidden = !c || gone.has(id) || (id === 'turn' && now.worn) || (id === 'full' && filled); }
+      const w = control('wrist');
+      main.hidden = (!w && !now.flat) || (now.backCompare && gone.has('wrist'));
       strapB.hidden = !(!now.flat && now.controls.length) || now.straps.length < 2 || gone.has('strap');
       parts.configure.hidden = now.configure === null || gone.has('configure');
       parts['wrist-set'].hidden = !now.worn || !control('wrist-set') || gone.has('wrist-set');
@@ -322,7 +329,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       low.dataset.gaps = gone.has('gaps') ? 'small' : '';
     };
     seen();
-    for (const id of GO) { if (low.scrollWidth <= low.clientWidth) break; if (id === 'gaps' || id === 'stops' || !parts[id].hidden) { gone.add(id); seen(); } }
+    for (const id of GO) { if (low.scrollWidth <= low.clientWidth) break; if (id === 'wrist' && !now.backCompare) continue; if (id === 'gaps' || id === 'stops' || !parts[id].hidden) { gone.add(id); seen(); } }
     if (gone.delete('gaps')) { seen(); if (low.scrollWidth > low.clientWidth) { gone.add('gaps'); seen(); } }   // what went after them may have left room for them
     // The next watch may have its picker in the other place: the part that was pressed keeps the focus there.
     for (const [one, other] of [[pick, barPick], [barPick, pick]]) if (one.el.contains(held) && !held.offsetWidth && other.el.offsetWidth) other.el.children[[...one.el.children].indexOf(held)].focus({ preventScroll: true });
@@ -395,8 +402,11 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (told) sources.replaceChildren(...now.sources());
     put(more, told ? 'Just the prices' : short.matches || (now.configure && upright.matches && innerWidth < 600) ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
     // the foot
-    const w = c.wrist; main.hidden = !w && !now.flat;
-    if (w || now.flat) { const want = now.flat ? 'watch' : w.label; if (mainIcon.dataset.is !== want) { mainIcon.dataset.is = want; mainIcon.innerHTML = w && !now.flat ? w.icon : ''; mainIcon.hidden = !mainIcon.innerHTML; } put(mainWord, now.flat ? '3D watch' : w.label); main.title = w ? `${w.title} (${w.hint})` : 'Show a whole watch in 3D'; }
+    const w = c.wrist, backOn = !!now.backCompare;
+    backCmp.hidden = !backOn;
+    main.className = backOn ? 'r-t' : 'r-main';
+    main.hidden = !w && !now.flat;
+    if (w || now.flat) { const want = now.flat ? 'watch' : w.label; if (mainIcon.dataset.is !== want) { mainIcon.dataset.is = want; mainIcon.innerHTML = w && !now.flat ? w.icon : ''; } mainIcon.hidden = backOn || !mainIcon.innerHTML; put(mainWord, now.flat ? '3D watch' : w.label); main.title = w ? `${w.title} (${w.hint})` : 'Show a whole watch in 3D'; }
     const stop = stopNow(); put(viewNow, now.worn ? (STOPS.find((x) => x[0] === stop) || STOPS[0])[1] : view.selectedOptions[0] ? view.selectedOptions[0].textContent : '');
     for (const b of stops.children) b.setAttribute('aria-pressed', String(b.dataset.stop === stop));
     const arm = c['wrist-set']; if (arm) { put(parts['wrist-set'], arm.label); parts['wrist-set'].title = arm.title; parts['wrist-set'].setAttribute('aria-expanded', String(arm.open)); }

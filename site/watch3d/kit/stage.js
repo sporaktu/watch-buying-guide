@@ -1102,6 +1102,7 @@ export async function mount(container, options = {}) {
       sun: 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM12 1.500v2.500M12 20v2.500M1.500 12H4M20 12h2.500M4.600 4.600l1.700 1.700M17.700 17.700l1.700 1.700M4.600 19.400l1.700-1.700M17.700 6.300l1.700-1.700',
       full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', exit: 'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5',
       previous: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
+      back: 'M19 12H5M11 6l-6 6 6 6',
       options: 'M4 7h8M17 7h3M4 17h3M12 17h8M14.500 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5zM9.500 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5z',
       share: 'M12 3v12M7.500 7.500L12 3l4.500 4.500M5 13v7h14v-7',
       compare: 'M7 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM17 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM5 7.500V3.500h4v4M5 16.500v4h4v-4M15 7.500V3.500h4v4M15 16.500v4h4v-4',
@@ -1137,6 +1138,8 @@ export async function mount(container, options = {}) {
     // act(). With keys, those keys press it too while the watch or its buttons have the focus (hint names them in the
     // title); onWatch: only on the watch itself; inLists: also in a list, where a letter otherwise picks an entry.
     const CONTROLS = [
+      options.backCompare && typeof options.backCompare.act === 'function' && { id: 'back-compare', main: true, act: () => options.backCompare.act(),
+        icon: 'back', label: 'Back to comparison', title: 'Back to comparison' },
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to just the watch' } },
@@ -1160,15 +1163,24 @@ export async function mount(container, options = {}) {
     // Wrist settings: the button is there on the wrist, and opens the wrist's own rows (kit/wrist.js) under the controls. Closed
     // to begin with; left open or closed, it stays so for the visit. The button, Escape or a click elsewhere closes it, not a
     // drag, which turns the watch, nor the buttons for where to look from.
+    const backCmpBtn = CONTROLS.some((c) => c.id === 'back-compare') ? tiles[CONTROLS.findIndex((c) => c.id === 'back-compare')] : null;
+    const wristBtn = tiles[CONTROLS.findIndex((c) => c.id === 'wrist')];
     const armBtn = tiles[CONTROLS.findIndex((c) => c.id === 'wrist-set')], ARM = 'wbm-wrist-open';
     let armOpen = false, pressedAt = null;
     try { armOpen = sessionStorage.getItem(ARM) === '1'; } catch (e) { /* no storage */ }
+    const syncBackCmp = () => {
+      const fromCmp = !!(backCmpBtn && worn && options.backCompare && options.backCompare.shown());
+      if (backCmpBtn) backCmpBtn.hidden = !fromCmp;
+      if (wristBtn) wristBtn.classList.toggle('w3-main', !fromCmp);
+    };
     syncArm = () => {
+      syncBackCmp();
       armBtn.hidden = !worn;
       armBtn.setAttribute('aria-expanded', armOpen ? 'true' : 'false');
       if (wrist) wrist.choices.classList.toggle('w3-shut', !armOpen);
       syncFull();
     };
+    if (backCmpBtn) backCmpBtn.hidden = true;
     armBtn.hidden = true;
     const openArm = (open) => {
       armOpen = open;
@@ -1187,7 +1199,7 @@ export async function mount(container, options = {}) {
       if (wrist.choices.contains(document.activeElement)) armBtn.focus({ preventScroll: true });
       openArm(false);
     });
-    syncKeys = () => { for (const b of tiles) b.sync(); tellControls(); };
+    syncKeys = () => { syncBackCmp(); for (const b of tiles) b.sync(); tellControls(); };
     /** The controls as they stand now, for a page that draws a line of its own from them (options.onControls). */
     const controlsNow = () => CONTROLS.map((c, i) => {
       const on = !!(c.state && c.state()), f = c.state ? (on ? c.on : c.off) : c;
@@ -2258,6 +2270,7 @@ export async function mount(container, options = {}) {
       setFullscreen: setFull,
       /** The controls as they stand: { id, icon (SVG), label, name, title, hint, on, hidden, open, act() }. */
       get controls() { return controlsNow(); },
+      syncControls: () => { syncArm(); syncKeys(); },
       /** A key pressed elsewhere in the page, done as if the watch had the focus. */
       key: (ev) => onKey(ev, true),
       /** The page's frame (options.frame) has changed: the watch is framed in it anew. */
