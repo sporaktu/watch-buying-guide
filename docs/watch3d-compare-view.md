@@ -46,7 +46,7 @@ the first choice in Configure. The Configure panel of a watch in the comparison 
 | `site/js/watch-prices.js`, `site/data/watch-prices.json` | What each watch costs as it is worn, under its name, and in the list to add from the price and what can be changed (playbook, section 2.4) |
 | `site/watch3d.js` | `compare()` and `back()`: opening, leaving, Back and Forward |
 
-All of it is fetched when the view is first opened. `document.querySelector('.cmp').report()` gives what is drawn, for tools.
+All of it is fetched when the view is first opened. `document.querySelector('.cmp').report()` gives what is drawn, for tools. `node tools/compare-steady-check.mjs` checks that side-by-side tiles stand steady at fractional display scales (paused and turning, three and four watches).
 
 ## Scale
 
