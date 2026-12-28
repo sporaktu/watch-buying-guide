@@ -4,6 +4,7 @@
 // Each hand is built pointing at 12 in its own frame; tick() turns them. Clockwise is negative rotation about Z.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, bevelPlate, merge } from '../../kit/geo.js';
+import { crown } from '../../kit/facet.js';
 import { D } from './dims.js';
 
 export const SLOPE = Math.tan(13 * Math.PI / 180);   // [E] fall of each facet from the ridge
@@ -45,10 +46,10 @@ export async function buildHands({ F, report }) {
   for (const [name, h, z0] of [['hour', D.hour, D.hourZ], ['minute', D.minute, D.minuteZ]]) {
     const top = z0 + D.handT - SLOPE * h.in / 2 - 0.02, [a, b] = h.lume, k = h.in / 2 + 0.01;
     const lume = bevelPlate([[-k, a - 0.01], [k, a - 0.01], [k, b + 0.01], [-k, b + 0.01]], z0 + 0.04, top, 0.05, { drop: 0.025, under: true });
-    hand(name, [[merge([blade(h, z0, D.handT), flatten(boss(h.hub, z0, z0 + D.handT + 0.03))]), F.rhodium], [lume, F.lume]]);
+    hand(name, [[merge([crown(blade(h, z0, D.handT), { length: h.len, width: h.w1 / 2 }), flatten(boss(h.hub, z0, z0 + D.handT + 0.03))]), F.hands], [lume, F.lume]]);
   }
   // the posts, seen from the side between the hands
-  H.minute.add(new THREE.Mesh(lathe([[[0.75, D.dialZ - 0.2], [0.75, D.hourZ + 0.02]], [[0.5, D.hourZ], [0.5, D.minuteZ + 0.02]], [[0.28, D.minuteZ], [0.28, D.secondsZ + 0.02]]], { segs: 40 }), F.rhodium));
+  H.minute.add(new THREE.Mesh(lathe([[[0.75, D.dialZ - 0.2], [0.75, D.hourZ + 0.02]], [[0.5, D.hourZ], [0.5, D.minuteZ + 0.02]], [[0.28, D.minuteZ], [0.28, D.secondsZ + 0.02]]], { segs: 40 }), F.hands));
 
   const s = D.seconds, z = D.secondsZ, t = 0.16, n = s.w / 2, q = s.boxD / 2, l = s.lumeD / 2;
   const plate = (o, z1 = z + t, b = 0.03) => bevelPlate(o, z, z1, b);
@@ -61,7 +62,7 @@ export async function buildHands({ F, report }) {
     flatten(lathe([[[s.hub, z - 0.05], [s.hub, z + t + 0.06]], [[s.hub, z + t + 0.06], [s.hub - 0.1, z + t + 0.13]], [[s.hub - 0.1, z + t + 0.13], [0.2, z + t + 0.13]], [[0.2, z + t + 0.13], [0.17, z + t + 0.08]]], { segs: 64 })),
   ].map(flatten));
   const pad = bevelPlate([[0, s.box - l - 0.02], [l + 0.02, s.box], [0, s.box + l + 0.02], [-l - 0.02, s.box]], z + 0.02, z + t - 0.03, 0.05, { drop: 0.025, under: true });
-  hand('seconds', [[orange, F.orange], [pad, F.lume], [lathe([[[0.18, z + t + 0.02], [0.18, z + t + 0.08]], [[0.18, z + t + 0.08], [0, z + t + 0.09]]], { segs: 24 }), F.rhodium]]);
+  hand('seconds', [[orange, F.orange], [pad, F.lume], [lathe([[[0.18, z + t + 0.02], [0.18, z + t + 0.08]], [[0.18, z + t + 0.08], [0, z + t + 0.09]]], { segs: 24 }), F.hands]]);
 
   if (D.minuteZ + D.handT + 0.03 > z - 0.05) report.warnings.push('hands: the minute hand\'s boss touches the seconds hand');
   // 3.5 Hz: seven steps a second. The hour hand creeps as on any page of the site, so the time always reads true.

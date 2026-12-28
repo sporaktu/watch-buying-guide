@@ -32,18 +32,28 @@ function baked(renderer, room, size) {
   return target;
 }
 
+// How much of the display case the movement's metals mirror. The kit gives a matt metal 0.56, and at that the ribbed bridge and its neighbours sank to one
+// dark brown behind the glass; photographs have the ribs run from dark to silver.
+const LIT = [[/ribs/, 1.2], [/grid|cock|well|steel/, 1.05], [/gold|gilt|print|balance/, 1.0], [/screw/, 0.8]];
+/** The K2 behind its glass, once built. */
+export function lightMovement(group) {
+  group.traverse((o) => { const lit = o.isMesh && LIT.find(([name]) => name.test(o.name)); if (lit) o.material.userData.sparkle = { room: 'soft', strength: lit[1] }; });
+}
+
 /** renderer: none in a check that runs in node, which gets the plain settings. */
 export function makeMetal(M, renderer) {
   const maps = {}, own = [];
   if (renderer) for (const k of Object.keys(ROOMS)) maps[k] = baked(renderer, ROOMS[k], 256);
   const laid = (map, [along, across]) => { if (!map) return map; const t = map.clone(); t.repeat.set(along, across); t.needsUpdate = true; own.push(t); return t; };
   const lines = laid(M.satin.map, LINES), scratches = laid(M.satin.normalMap, SCRATCHES);
-  return {
+  const S = {
     polish(metal = M.polished, { shaded = false, color = STEEL, light = POLISH } = {}) {
       const m = facetMetal(metal, { light }); m.color.set(color); m.vertexColors = shaded;
       m.userData.sparkle = { room: 'sharp', strength: 1 };       // the case's sharp lamps whatever the roughness: kit/facet.js takes the soft ones for the studio's
       return m;
     },
+    /** The movement's bevels: the same polish, a step quieter behind the glass. */
+    bridge: () => S.polish(M.polished, { light: POLISH.replace('return all', 'return 0.6 * all') }),
     brushed(room, { shaded = false, color = STEEL } = {}) {
       const m = M.satin.clone();
       m.color.set(color); m.vertexColors = shaded; m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK;
@@ -53,4 +63,5 @@ export function makeMetal(M, renderer) {
     },
     dispose() { for (const t of own) t.dispose(); for (const t of Object.values(maps)) t.dispose(); },
   };
+  return S;
 }

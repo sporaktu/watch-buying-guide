@@ -3,7 +3,6 @@
 // The case, crown, markers, hour and minute hands and movement are the Supersede Date's own parts (../horage-supersede/dims.js): laid over each
 // other, the maker's two front pictures agree on all of them. What is this watch's own stands below.
 import { D as DATE, checkDims as checkCase } from '../horage-supersede/dims.js';
-import { BAND as DATE_BAND } from '../horage-supersede/band.js';
 
 export const D = {
   ...DATE,
@@ -22,13 +21,8 @@ export const D = {
   seconds: { len: 14.45, w0: 0.34, w1: 0.13, hub: 0.78, tail: 5.05, tailW: 0.68, tailW0: 0.5 },   // [R]
 };
 
-// The bracelet: the Date's line and links, with the joints as the photographs of a real one show them (Worn & Wound 7, A Blog to Watch 25):
-// 0.85 to 0.95 mm dark between two centre links, 0.3 to 0.4 between two outer ones, the ends of the bars well rounded.
-export const BAND = {
-  ...DATE_BAND,
-  gapO: 0.2, gapC: 0.62,                                      // [R] between the flat tops, with the rounding below
-  topO: 0.17, topC: 0.3,                                      // [R] rounding of the outer and the centre bars' upper corners
-};
+// The bracelet is the Date's, joints and all.
+export { BAND } from '../horage-supersede/band.js';
 
 /** Lines of text for anything that does not add up. */
 export function checkDims() {

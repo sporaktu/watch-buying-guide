@@ -2,6 +2,7 @@
 // material here and adds the map; it does not change the colour, metalness or roughness. If a finish reads wrong, say so. Two
 // exceptions: dial.js owns the dial's blue, movement.js the plating and gilding.
 import * as THREE from '../../vendor/three.module.js';
+import { facetMetal, ROOMS, TWELVE } from '../../kit/facet.js';
 import { makeMetal, STEEL } from '../../families/supersede/metal.js';
 import { TEETH } from '../../families/supersede/rooms.js';
 import { makeRoom } from './room.js';
@@ -35,8 +36,9 @@ export function makeFinish(M, renderer) {
   F.rehaut = S.brushed('ring', { shaded: true });          // glass.js colours it: the dial it mirrors
   F.frost = new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.5 });        // the teeth's end facets
   F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.grey, metalness: 1, roughness: 0.62 })); // the bezel's sunk grey ring
-  F.bridge = lit(M.polished.clone()); F.bridge.color.setHex(COL.steel);                                // the movement's bevels
-  F.rhodium = M.rhodium.clone();             // markers, hands, date frame
+  F.bridge = S.bridge();                     // the movement's bevels
+  F.rhodium = M.rhodium.clone();             // markers, date frame
+  F.hands = facetMetal(M.rhodium, { light: ROOMS.hand(TWELVE, 13) });      // the hour and minute hands, as on the Dual Time
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.75, roughness: 0.4, clearcoat: 0, envMapIntensity: 1 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.05, roughness: 0.55 });
   F.dateDisc = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.1, roughness: 0.55 });

@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { facetMetal, ROOMS, TWELVE } from '../../kit/facet.js';
 import { makeMetal, STEEL } from '../../families/supersede/metal.js';
-import { POLISH, TEETH } from '../../families/supersede/rooms.js';
+import { TEETH } from '../../families/supersede/rooms.js';
 
 // sRGB. Where each was sampled: research/watch3d/horage-supersede-dual-time.md.
 export const COL = {
@@ -15,7 +15,7 @@ export const COL = {
 export function makeFinish(M, renderer) {
   const S = makeMetal(M, renderer), F = {};
   F.polished = S.polish(); F.bright = S.polish(); F.polishedAO = S.polish(M.polished, { shaded: true });
-  F.bridge = S.polish(M.polished, { light: POLISH.replace('return all', 'return 0.6 * all') });      // the movement's bevels, a step quieter behind the glass
+  F.bridge = S.bridge();                                           // the movement's bevels
   F.brushed = S.brushed('satin'); F.brushedAO = S.brushed('band', { shaded: true }); F.satin = S.brushed('band'); F.ring = S.brushed('ring');
   F.spark = S.polish(M.polished, { light: TEETH });                // small facets: the bezel's teeth, the crown
   F.frost = new THREE.MeshPhysicalMaterial({ color: STEEL, metalness: 1, roughness: 0.5 });      // the V cuts between the teeth, the crown's H

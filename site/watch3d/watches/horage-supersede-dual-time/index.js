@@ -9,6 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BAND, checkDims, D } from './dims.js';
 import { checkDrape, profiles, solveBand } from '../horage-supersede/band.js';
 import { makeFinish } from './finish.js';
+import { lightMovement } from '../../families/supersede/metal.js';
 
 export const about = {
   id: 'horage-supersede-dual-time',
@@ -39,9 +40,6 @@ const LINKS = [['ends', () => import('./ends.js'), 'buildEnds'], ['bracelet', ()
 const GROUP_NAME = { movement: 'back movement', ends: 'case ends' };   // flat.js leaves out groups named back, bracelet, clasp
 const PUSH = 20;                                                       // rad/s given to the rotor by a press on the back
 const BACK_TURN = 209.6;                                               // [R] degrees: the engraved ring screws in, and on the maker's picture of this watch it stands this much further round than on the Date's
-// How much of the display case the movement's metals mirror. The kit gives a matt metal 0.56, and at that the ribbed bridge and its neighbours sank to one
-// dark brown behind the glass; photographs have the ribs run from dark to silver.
-const LIT = [[/ribs/, 1.2], [/grid|cock|well|steel/, 1.05], [/gold|gilt|print|balance/, 1.0], [/screw/, 0.8]];
 const BLUE = [0.2, 0.36, 0.62];                                        // what the foot of the rehaut mirrors of the dial
 
 export async function build({ M, renderer, frozen = false, model }) {
@@ -76,7 +74,7 @@ export async function build({ M, renderer, frozen = false, model }) {
   const head = { warnings: [...checkDims().map((f) => `dims: ${f}`), ...drape.failures.map((f) => `bracelet: ${f}`)] };
   const built = await make(HEAD, head, F);
   for (const p of Object.values(built)) group.add(p.group);
-  if (built.movement) built.movement.group.traverse((o) => { const lit = o.isMesh && LIT.find(([name]) => name.test(o.name)); if (lit) o.material.userData.sparkle = { room: 'soft', strength: lit[1] }; });
+  if (built.movement) lightMovement(built.movement.group);
   if (built.back) built.back.group.children[0].children.forEach((o) => { o.rotation.z += -BACK_TURN * Math.PI / 180; });
 
   let worn = null, ticket = 0, gone = false;
@@ -104,9 +102,9 @@ export async function build({ M, renderer, frozen = false, model }) {
   const dispose = () => { gone = true; ticket++; for (const p of all()) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } } worn.F.centre.dispose(); finish.dispose(); };
 
   const press = [];
-  if (built.dial) {        // the crown sets the second time: an unseen sleeve round it, so there is something to hit
+  if (built.dial) {        // the crown sets the second time: an unseen sleeve round it, so there is something to hit. No lower than the crown: the wrist view rests a watch on its lowest point, seen or not
     const zone = new THREE.Mesh(new THREE.CylinderGeometry(D.crownR + 0.5, D.crownR + 0.5, D.crownX1 - D.crownX0 + 0.9, 24), new THREE.MeshBasicMaterial({ visible: false }));
-    zone.name = 'crown, for a press'; zone.rotation.z = Math.PI / 2; zone.position.set((D.crownX0 + D.crownX1) / 2 + 0.25, 0, D.crownZ); group.add(zone);
+    zone.name = 'crown, for a press'; zone.rotation.z = Math.PI / 2; zone.position.set((D.crownX0 + D.crownX1) / 2 + 0.25, 0, D.crownZ + 0.5); group.add(zone);
     press.push({ object: zone, down: built.dial.jump });
   }
   let way = 1;

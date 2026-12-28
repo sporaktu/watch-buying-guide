@@ -25,6 +25,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { checkDrape } from './band.js';
 import { makeFinish } from './finish.js';
+import { lightMovement } from '../../families/supersede/metal.js';
 import { bezelTurn } from './ring.js';
 
 export const about = {
@@ -82,6 +83,7 @@ export async function build({ M, renderer, frozen = false }) {
       report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
     }
   }
+  if (built.movement) lightMovement(built.movement.group);
   report.parts = Object.keys(built);
 
   const tick = (date, dt, camera) => { for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera); if (turn) turn.tick(dt, camera); };
