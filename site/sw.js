@@ -44,8 +44,8 @@ async function precache(){
     await c.put(at('data/index.json'), index);
     // Mid-deploy the server can still have the last version's page; then this install fails and the next visit retries.
     // The page is asked for again once everything is in: still this version means nothing came from the next deploy.
-    const held = await Promise.all(OWN.map(async p => versionIn(await (await c.match(at(p + 'index.html'))).text())));
-    const wrong = [...held, versionIn(await (await get('index.html')).text())].find(v => v !== VERSION);
+    const held = await Promise.all(OWN.map(async p => versionIn(await (await c.match(at(p))).text())));
+    const wrong = [...held, versionIn(await (await get('')).text())].find(v => v !== VERSION);
     if (wrong !== undefined) throw new Error(`a page is version ${wrong}, not ${VERSION}`);
     if (VERSION !== 'dev') await tableOf(VERSION);   // so the 3D files kept from earlier deploys serve this one offline too; without it they wait
   } catch (err) {
@@ -243,7 +243,7 @@ async function sweep3d(versions){
 // drop this address's entries from wbm-* caches and unregister this worker so offline visits do not stay on a stale copy.
 async function retire(){
   try {
-    const probe = await fetch(at('index.html'), {method: 'HEAD', cache: 'no-cache', credentials: 'same-origin', redirect: 'manual'});
+    const probe = await fetch(at(''), {method: 'HEAD', cache: 'no-cache', credentials: 'same-origin', redirect: 'manual'});
     if (probe.type !== 'opaqueredirect') return;
     for (const n of await caches.keys()) {
       if (!n.startsWith(NS)) continue;
@@ -276,10 +276,10 @@ async function page(e, path = ''){
     return r;
   } catch (err) {
     const to = folder(path), kind = OWN.includes(to) ? '' : to.split('/')[0];
-    const hit = await caches.match(at((kind === 'brand' ? 'brands/' : kind ? '' : to) + 'index.html'), {cacheName: SHELL, ignoreVary: true});
+    const hit = await caches.match(at(kind === 'brand' ? 'brands/' : kind ? '' : to), {cacheName: SHELL, ignoreVary: true});
     if (!hit) throw err;
     e.waitUntil(remember(id, VERSION));
-    if (!kind) return hit;
+    if (!kind) return hit.redirected ? new Response(hit.body, {status: hit.status, statusText: hit.statusText, headers: hit.headers}) : hit;
     const text = await hit.text(), html = kind === 'brand' ? asBrand(text) : asWatch(text, '../'.repeat(to.split('/').length - 1));
     return new Response(html, {status: hit.status, statusText: hit.statusText, headers: hit.headers});
   }

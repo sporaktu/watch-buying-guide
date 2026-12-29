@@ -86,7 +86,8 @@ export async function checkBakes(bad, ids = null, { quick = true } = {}) {
     again.push([id, key]);
   }
   if (!again.length) return;
-  const some = Math.min(again.length, Math.max(1, Math.min(8, availableParallelism() - 1))); let next = 0;
+  const limit = Number(process.env.BAKE_WORKERS) || Math.min(8, availableParallelism() - 1);
+  const some = Math.min(again.length, Math.max(1, limit)); let next = 0;
   await Promise.all(Array.from({ length: some }, () => new Promise((done) => {
     const w = new Worker(new URL(import.meta.url), { workerData: { bakes: true }, resourceLimits: { maxOldGenerationSizeMb: 6144 } }); let mine = null;
     const more = () => { mine = again[next++]; if (mine) w.postMessage({ id: mine[0] }); else { w.terminate(); done(); } };

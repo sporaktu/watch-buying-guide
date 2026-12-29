@@ -34,7 +34,7 @@ function parseArgs(argv) {
   let outDir = path.join(ROOT, 'dist');
   let siteDir = SITE;
   let version = null;
-  let refreshRates = !!(process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA);
+  let refreshRates = !!(process.env.WORKERS_CI || process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--out') outDir = path.resolve(argv[++i] || '');
@@ -548,15 +548,17 @@ async function main() {
   }
 
   // 8. Regenerate dist/data/shell.json from the built files in dist/.
-  const ownPages = [
-    'index.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html',
-    'brands/index.html', 'map/index.html', 'headquarters/index.html', 'benchmarks/index.html',
+  // Use canonical directory URLs ('./', 'picks/', …) instead of '*/index.html' so Cloudflare Workers Static Assets
+  // (html_handling: auto-trailing-slash) serves every precached page 200 OK without 307 redirects.
+  const ownDirs = [
+    '', 'how-to-buy/', 'picks/', 'common-complications/',
+    'brands/', 'map/', 'headquarters/', 'benchmarks/',
   ];
   const underDist = (dir, test = () => true) => walkFiles(path.join(outDir, dir))
     .map((f) => posix(path.relative(outDir, f)))
     .filter(test);
   const shell = [
-    ...ownPages,
+    ...ownDirs.map((p) => p || './'),
     'manifest.webmanifest',
     'favicon.ico',
     'favicon.svg',
@@ -577,7 +579,8 @@ async function main() {
   ].sort();
 
   // Verify every script/link referenced by the 8 main pages is covered by shell.json (offline guarantee).
-  for (const page of ownPages) {
+  for (const dir of ownDirs) {
+    const page = `${dir}index.html`;
     const html = readFileSync(path.join(outDir, page), 'utf8');
     for (const [tag, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"[^>]*>/g)) {
       if (/^<link\b[^>]*\brel="canonical"/i.test(tag)) continue;
