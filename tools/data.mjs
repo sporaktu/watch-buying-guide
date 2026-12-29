@@ -30,6 +30,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkBakes } from './bake/check.mjs';
+import { checkTruck } from './bake/truck-check.mjs';
 
 import { checkFrozen } from './benchmark.mjs';
 import { checkSuperlatives } from './superlatives-check.mjs';
@@ -472,6 +473,7 @@ export async function build({ check = false } = {}) {
   await checkPicks3d(P.picks, bad);
   await checkMovements(D.movements, bad);
   await checkBakes(bad);      // baked shading is of the shapes the watches have now (tools/bake/check.mjs)
+  await checkTruck(bad);      // and the garage truck's light of the shapes it has (tools/bake/truck-check.mjs)
   checkPrices(bad);           // rates.json and every non-USD price in site data and HTML (tools/prices-check.mjs)
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 

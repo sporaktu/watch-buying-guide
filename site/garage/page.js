@@ -4,8 +4,8 @@ import { buildTruck } from './bronco-raptor/truck.js';
 import { COLOURS } from './bronco-raptor/colours.js';
 
 const $ = (id) => document.getElementById(id), box = $('stage'), q = new URLSearchParams(location.search);
-// the build gives the shade's file a name of its own (data-shade); else the page's version keeps an old copy from being used
-const own = document.documentElement.dataset.shade, shadeUrl = new URL(own || 'bronco-raptor/shade.bin?v=' + document.querySelector('meta[name=version]').content, document.baseURI).href;
+// the baked light, a file for each cut of the truck: the build gives them names of their own (data-light); else the page's version keeps an old copy from being used
+const own = JSON.parse(document.documentElement.dataset.light || 'null'), lightUrl = (cut) => new URL(own ? own[cut] : `bronco-raptor/light-${cut}.bin?v=` + document.querySelector('meta[name=version]').content, document.baseURI).href;
 const still = q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches, extras = { graphic: () => import('./bronco-raptor/graphic.js') };
 const H = window.__garage = { ready: false, errors: [] };
 
@@ -42,5 +42,5 @@ function pickers(h) {
   document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
 }
 box.addEventListener('garage-lost', () => { $('status').textContent = 'The graphics stopped. Reload the page to start again.'; $('status').hidden = false; });
-mount(box, { build: buildTruck, colours: COLOURS, shadeUrl, look: q.get('look') === 'dark' ? 'dark' : 'light', colour: q.get('colour'), wheels: q.get('wheels') || 'forged', still, extras }).then(async (h) => { if (q.get('graphic') === 'on') await h.setGraphic(true); window.__garage = h; $('status').hidden = true; document.body.classList.add('shown'); pickers(h); })
+mount(box, { build: buildTruck, colours: COLOURS, lightUrl, look: q.get('look') === 'dark' ? 'dark' : 'light', colour: q.get('colour'), wheels: q.get('wheels') || 'forged', still, extras }).then(async (h) => { if (q.get('graphic') === 'on') await h.setGraphic(true); window.__garage = h; $('status').hidden = true; document.body.classList.add('shown'); pickers(h); })
   .catch((e) => { H.errors.push(String(e.stack || e)); $('status').textContent = 'This truck needs 3D graphics, which this browser could not start.'; console.error(e); });

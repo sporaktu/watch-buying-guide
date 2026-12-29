@@ -91,18 +91,18 @@ function lugs(which) { const L = []; for (let k = 0; k < 6; k++) { if (which !==
 function indexed(g) { const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return g; }
 
 const circleOf = (r, n = 60) => Array.from({ length: n }, (_, i) => [r * Math.cos(i * 2 * Math.PI / n), r * Math.sin(i * 2 * Math.PI / n), 0]);
-export function buildWheels(M, { fine = 1, most = 8192, wheels = 'forged', note } = {}) {
+export function buildWheels(M, { fine = 1, most = 8192, wheels = 'forged', near: close = true, note } = {}) {
   const G = new THREE.Group(), T = D.TIRE, road = [], half = new THREE.Matrix4().makeRotationY(Math.PI), lean = (a) => new THREE.Matrix4().makeRotationZ(a); G.name = 'wheels';
   for (const [x, z, a] of [[0, T.front, 0.4], [D.WHEELBASE, T.rear, -0.9]]) { road.push(new THREE.Matrix4().makeTranslation(x, 0, z).multiply(lean(a))); road.push(new THREE.Matrix4().makeTranslation(x, 0, -z).multiply(half).multiply(lean(a * 1.7))); }
   const spare = new THREE.Matrix4().makeTranslation(D.SPARE.x, D.SPARE.y, D.SPARE.z).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)), still = [new THREE.Matrix4().makeTranslation(0, 0, T.front), null, new THREE.Matrix4().makeTranslation(D.WHEELBASE, 0, T.rear), null]; still[1] = new THREE.Matrix4().makeTranslation(0, 0, -T.front).multiply(half); still[3] = new THREE.Matrix4().makeTranslation(D.WHEELBASE, 0, -T.rear).multiply(half);
   const many = (to, name, g, m, at) => { const o = new THREE.InstancedMesh(g, m, at.length); at.forEach((a, i) => o.setMatrixAt(i, a)); o.name = name; o.frustumCulled = false; to.add(o); return o; };
   // tires: the four on the road stand still on their flat, so they are not turned; the spare is round
   const near = {}, t = buildTire(fine), set = (m, maps, k) => { Object.assign(m, maps); m.normalScale.set(k, k); m.needsUpdate = true; }; set(M.tread, treadMaps(Math.min(4096, most)), 1); set(M.sidewall, sideMaps(Math.min(8192, most)), 1);
-  for (const [n, g, m] of [['tread', t.tread, M.tread], ['side', t.side, M.sidewall]]) { const one = new THREE.Mesh(g.clone(), m); one.name = 'spare ' + n; one.applyMatrix4(spare); G.add(one); const o = many(G, 'tire ' + n, loaded(g), m, still); if (n === 'tread') { near.spare = one; near.road = o; } }
+  for (const [n, g, m] of [['tread', t.tread, M.tread], ['side', t.side, M.sidewall]]) { if (n === 'tread' && !close) continue; const one = new THREE.Mesh(g.clone(), m); one.name = 'spare ' + n; one.applyMatrix4(spare); G.add(one); const o = many(G, 'tire ' + n, loaded(g), m, still); if (n === 'tread') { near.spare = one; near.road = o; } }
   // a tire some way off gets the plain tread; which is which goes by the eye's distance, frame by frame
   { const g = farTread(), one = new THREE.Mesh(g.clone(), M.tread); one.name = 'spare tread far'; one.applyMatrix4(spare); one.visible = false; G.add(one); near.spareFar = one; near.far = many(G, 'tire tread far', loaded(g), M.tread, still); near.far.count = 0; }
   const at = still.map(m => new THREE.Vector3().setFromMatrixPosition(m)), mid = new THREE.Vector3().setFromMatrixPosition(spare); let was = '';
-  G.userData.eye = (p, reach = 3400) => {
+  if (!close) { near.far.count = 4; near.spareFar.visible = true; } else G.userData.eye = (p, reach = 3400) => {
     const k = [...at, mid].map(q => p.distanceTo(q) < reach), key = k.join(); if (key === was) return; was = key;
     let a = 0, b = 0; still.forEach((m, i) => { if (k[i]) near.road.setMatrixAt(a++, m); else near.far.setMatrixAt(b++, m); }); near.road.count = a; near.far.count = b; near.road.instanceMatrix.needsUpdate = near.far.instanceMatrix.needsUpdate = true; near.road.visible = a > 0; near.far.visible = b > 0; near.spare.visible = k[4]; near.spareFar.visible = !k[4];
   };

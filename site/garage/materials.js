@@ -1,13 +1,13 @@
 // What the truck is made of. The watch kit has no car paint, so it is built here: a metallic base with flakes in it, under a clear coat.
 // Every material also gets two things the kit has no need of: reflections placed in a room of real size, and shade worked out ahead
-// of time (shade.js), because a truck shades itself far more than a watch does: wheel arches, underside, the bed of the grille.
+// of time (baked.js), because a truck shades itself far more than a watch does: wheel arches, underside, the bed of the grille.
 import * as THREE from '../watch3d/vendor/three.module.js';
 import { ROOM } from './studio.js';
 import { GRAIN, pebbles, flakes } from './grain.js';
 
 const v3 = (a) => new THREE.Vector3(...a), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('three.js has changed: ' + a.slice(0, 60)); return s.replace(a, b); };
 const HEAD = `
-varying vec3 vPlace; varying vec3 vPlain;
+varying vec3 vPlace; varying vec3 vPlain; varying vec2 vLit;
 uniform vec3 roomA, roomB, roomFrom, roomMid, shadeA, shadeB; uniform mat3 roomTurn; uniform vec4 roomFill; uniform highp sampler3D shadeMap; uniform float shadeOn, shadeLeast;
 /** Where a reflection lands in the studio, which stands round the truck as the camera does (roomTurn). */
 vec3 inRoom(vec3 w) { vec3 r = roomTurn * w, p = roomTurn * (vPlace - roomMid), q = (mix(roomA, roomB, step(vec3(0.0), r)) - p) / (abs(r) + 1e-5) * sign(r + 1e-9); float d = min(min(abs(q.x), abs(q.y)), abs(q.z)); return normalize(p + r * d - roomFrom); }
@@ -19,7 +19,7 @@ export function settle(m, shared, extra = {}) {
   const key = 'garage' + (extra.key || '');
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { shadeLeast: { value: extra.least || 0 } }, shared, extra.uniforms || {});
-    s.vertexShader = 'varying vec3 vPlace; varying vec3 vPlain; varying vec3 vPlainN;\n' + swap(s.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvPlain = position; vPlainN = normal;\n#ifdef USE_INSTANCING\nvPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\nvPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
+    s.vertexShader = 'attribute vec2 lit; varying vec2 vLit; varying vec3 vPlace; varying vec3 vPlain; varying vec3 vPlainN;\n' + swap(s.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvPlain = position; vPlainN = normal; vLit = lit;\n#ifdef USE_INSTANCING\nvPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\nvPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
     let env = THREE.ShaderChunk.envmap_physical_pars_fragment;
     env = swap(env, 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );', 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix ); reflectVec = inRoom(reflectVec);');
     env = swap(swap(env, 'envMapRotation * reflectVec', 'reflectVec'), 'envMapRotation * worldNormal', 'roomTurn * worldNormal');
@@ -31,11 +31,13 @@ export function settle(m, shared, extra = {}) {
     if (extra.normal) f = swap(f, '#include <clearcoat_normal_fragment_begin>', extra.normal + '\n#include <clearcoat_normal_fragment_begin>');
     f = swap(f, '#include <aomap_fragment>', `
       { vec3 wn = transformNormalByInverseViewMatrix(normal, viewMatrix), wr = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, normal), viewMatrix); vec4 sh = shadeAt(wn);
-        float soft = clamp(sh.w + 0.667 * dot(sh.xyz, wn), 0.03, 1.0), sharp = clamp(sh.w + dot(sh.xyz, wr) * 1.1, 0.02, 1.0); soft += shadeLeast * (1.0 - soft) * (1.0 - soft); sharp += shadeLeast * 0.6 * (1.0 - sharp) * (1.0 - sharp); sharp = mix(sharp, soft, roughness * roughness);
+        float soft = clamp(sh.w + 0.667 * dot(sh.xyz, wn), 0.03, 1.0), sharp = clamp(sh.w + dot(sh.xyz, wr) * 1.1, 0.02, 1.0); float known = vLit.y * shadeOn, own = vLit.x * vLit.x;
+        // the corner's own light, worked out with what comes off the floor and the other parts; what is mirrored is dimmed by as much as the corner lies deeper than the air before it
+        sharp *= mix(1.0, clamp((own + 0.02) / (soft + 0.02), 0.0, 1.15), known); soft = mix(soft + shadeLeast * (1.0 - soft) * (1.0 - soft), own, known); sharp += (1.0 - known) * shadeLeast * 0.6 * (1.0 - sharp) * (1.0 - sharp); sharp = mix(sharp, soft, roughness * roughness);
         reflectedLight.indirectDiffuse *= soft; reflectedLight.indirectSpecular *= sharp; reflectedLight.directDiffuse *= soft; reflectedLight.directSpecular *= sharp;
         #ifdef USE_CLEARCOAT
           vec3 wc = transformNormalByInverseViewMatrix(geometryClearcoatNormal, viewMatrix), wq = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
-          clearcoatSpecularIndirect *= pow(clamp(sh.w + dot(sh.xyz, wq) * 1.1, 0.02, 1.0), 0.7) * (1.0 - 0.72 * smoothstep(0.5, 0.9, wc.y) * pow(1.0 - saturate(dot(geometryClearcoatNormal, geometryViewDir)), 3.0));
+          clearcoatSpecularIndirect *= pow(clamp(sh.w + dot(sh.xyz, wq) * 1.1, 0.02, 1.0) * mix(1.0, smoothstep(0.0, 0.22, own), known), 0.7) * (1.0 - 0.60 * smoothstep(0.5, 0.9, wc.y) * pow(1.0 - saturate(dot(geometryClearcoatNormal, geometryViewDir)), 3.0)) * mix(1.0, 0.5, smoothstep(0.40, 0.85, wq.y));
         #endif
       }`);
     if (extra.base) f = swap(f, '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + extra.base);
@@ -52,15 +54,17 @@ export function makeShared(shade) {
 /** Car paint. color: the base under the coat; metal 0..1: how much of it is flake; flake: how rough the grain; coat: tinted clear coat. */
 export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, size = 0.9, edge = null }) {
   const m = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.018, ior: 1.5, specularIntensity: metal > 0 ? 1 : 0 });      // a solid colour has no surface of its own under the coat
-  const u = { grainMap: tile('flake'), grainTile: { value: size * 66 }, grainTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 }, sideMap: { value: null }, sideOn: { value: 0 }, sideArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
+  const u = { grainMap: tile('flake'), grainTile: { value: size * 66 }, grainTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, overhead: { value: 1.2 }, baseTone: { value: new THREE.Color(color) }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 }, sideMap: { value: null }, sideOn: { value: 0 }, sideArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
   settle(m, shared, {
-    key: 'paint', uniforms: u, head: GRAIN + 'uniform float flakeOn; uniform vec3 edgeTone; uniform float edgeOn; uniform sampler2D sideMap; uniform float sideOn; uniform vec4 sideArea;\n',
+    key: 'paint', uniforms: u,
+    // flakes that lie at all angles throw the lamps overhead towards an eye that looks along the panel: a hood seen from ahead keeps its colour
+    end: '{ vec3 wn = transformNormalByInverseViewMatrix(coatPlain, viewMatrix); float low = pow(1.0 - saturate(dot(coatPlain, normalize(vViewPosition))), 2.5) * smoothstep(0.55, 0.95, wn.y); outgoingLight += mix(diffuseColor.rgb, baseTone, edgeOn * (1.0 - sideOn)) * low * overhead * mix(1.0, vLit.x * vLit.x, vLit.y); }', head: GRAIN + 'uniform float flakeOn; uniform float overhead; uniform vec3 baseTone; uniform vec3 edgeTone; uniform float edgeOn; uniform sampler2D sideMap; uniform float sideOn; uniform vec4 sideArea;\n',
     // light bends on its way into the coat, so the metal under it is never seen at a glancing angle and does not go white there
     base: 'material.specularF90 = 0.0;',
     // the coat keeps the smooth normal; only the metal under it sparkles, and it turns to its darker side tone at a glancing eye
     normal: 'vec3 coatPlain = normal; if (flakeOn > 0.5) { vec3 q = grainAt(vPlain, grainTile) + 0.6 * grainAt(vPlain + 31.0, grainTile * 2.7); normal = normalize(normal + grainTilt * 1.5 * (viewMatrix * vec4(q, 0.0)).xyz); float gone = smoothstep(0.004, 0.05, length(fwidth(vPlain)) / grainTile); roughnessFactor = min(1.0, roughnessFactor + 0.35 * grainTilt * gone); } { float face = saturate(dot(coatPlain, normalize(vViewPosition))); diffuseColor.rgb = mix(diffuseColor.rgb, edgeTone, edgeOn * pow(1.0 - face, 1.6)); } if (sideOn > 0.5) { vec2 q = (vPlain.xy - sideArea.xy) / sideArea.zw; vec4 t = texture2D(sideMap, vec2(q.x, (clamp(q.y, 0.002, 0.998) + (vPlain.z > 0.0 ? 0.0 : 1.0)) * 0.5)); float on = t.a * step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0) * step(600.0, abs(vPlain.z)); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), on); metalnessFactor *= 1.0 - on; roughnessFactor = mix(roughnessFactor, 0.45, on); }',
   });
-  m.userData.set = (c) => { m.color.set(c.color); m.metalness = c.metal; m.roughness = c.rough; m.specularIntensity = c.metal > 0 ? 1 : 0; u.grainTilt.value = c.flake; u.grainTile.value = (c.size || 0.9) * 66; u.flakeOn.value = c.flake > 0 ? 1 : 0; u.edgeTone.value.set(c.edge || c.color); u.edgeOn.value = c.edge ? 1 : 0; };
+  m.userData.set = (c) => { m.color.set(c.color); u.baseTone.value.set(c.color); m.metalness = c.metal; m.roughness = c.rough; m.specularIntensity = c.metal > 0 ? 1 : 0; u.grainTilt.value = c.flake; u.grainTile.value = (c.size || 0.9) * 66; u.flakeOn.value = c.flake > 0 ? 1 : 0; u.edgeTone.value.set(c.edge || c.color); u.edgeOn.value = c.edge ? 1 : 0; };
   /** A picture on the sides, under the coat: area is x, y, width, height in mm. */
   m.userData.side = (map, area) => { u.sideMap.value = map; u.sideOn.value = map ? 1 : 0; if (area) u.sideArea.value.set(...area); };
   return m;
@@ -80,7 +84,7 @@ export const onFlare = (c) => { if (!c.metal) return c; const k = (h) => '#' + n
 export function makeMaterials(shared, colour) {
   const M = {
     paint: paint(shared, colour), flare: paint(shared, onFlare(colour)),
-    roof: grained(shared, { color: '#4f5053', rough: 0.58, grain: 0.55, size: 1.5 }),
+    roof: grained(shared, { color: '#454546', rough: 0.58, grain: 0.55, size: 1.5 }),
     lowgloss: grained(shared, { color: '#0e0f11', rough: 0.30, grain: 0.1, size: 0.8, spec: 1, ior: 1.7 }),
     trim: grained(shared, { color: '#121315', rough: 0.35, grain: 0.34, size: 0.9, spec: 1, ior: 1.58 }),
     coarse: grained(shared, { color: '#1c1d1f', rough: 0.5, grain: 0.75, size: 1.5, spec: 1, ior: 1.6 }),
@@ -99,7 +103,7 @@ export function makeMaterials(shared, colour) {
     letter: plain(shared, { color: '#48484a', roughness: 0.62, specularIntensity: 0.5 }),
     satin: plain(shared, { color: '#0d0d0e', roughness: 0.36, metalness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.35 }),
     wheel: plain(shared, { color: '#101011', roughness: 0.2, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
-    silver: grained(shared, { color: '#b9babb', rough: 0.36, grain: 0.08, size: 0.5, metalness: 0.88 }),
+    silver: grained(shared, { color: '#a9aaab', rough: 0.30, grain: 0.07, size: 0.5, metalness: 0.8 }),
     alloy: grained(shared, { color: '#a9a8a4', rough: 0.46, grain: 0.14, size: 0.5, metalness: 0.8 }),
     cast: grained(shared, { color: '#c3c4c5', rough: 0.42, grain: 0.42, size: 1.5, metalness: 0.62 }),
     inner: plain(shared, { color: '#101113', roughness: 0.3, specularIntensity: 0.8 }),
@@ -134,8 +138,9 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
   };
   // a light pipe: a glassy rod, white and milky when it is off; when it is on, its light sits in the core and its rims stay clear
   { const lit = { value: 1 }, m = new THREE.MeshPhysicalMaterial({ color: '#c4c8cc', roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 });
-    M.pipe = settle(m, shared, { key: 'pipe', least: 0.3, uniforms: { pipeLit: lit }, head: 'uniform float pipeLit;\n', end: '{ float face = saturate(dot(normal, normalize(vViewPosition))), core = smoothstep(0.84, 0.995, face), body = smoothstep(0.35, 0.86, face); vec3 off = outgoingLight * mix(0.55, 1.0, body) + vec3(0.12) * core; vec3 on = mix(mix(vec3(0.20, 0.09, 0.03), vec3(1.05, 0.40, 0.05), body), vec3(1.70, 1.02, 0.42), core) + outgoingLight * mix(0.6, 0.12, body); outgoingLight = mix(off, on, pipeLit); }' });
-    M.pipe.userData.lit = (on) => { lit.value = on ? 1 : 0; M.glow.emissiveIntensity = on ? 0.95 : 0; M.glow.color.set(on ? '#ffd9a0' : '#d8dadd'); }; }
+    M.pipe = settle(m, shared, { key: 'pipe', least: 0.3, uniforms: { pipeLit: lit }, head: 'uniform float pipeLit;\n', end: '{ float face = saturate(dot(normal, normalize(vViewPosition))), core = smoothstep(0.84, 0.995, face), body = smoothstep(0.35, 0.86, face); vec3 off = outgoingLight * mix(0.55, 1.0, body) + vec3(0.12) * core; vec3 on = mix(mix(vec3(0.20, 0.09, 0.03), vec3(0.86, 0.24, 0.015), body), vec3(1.55, 0.74, 0.13), core) + outgoingLight * mix(0.6, 0.12, body); outgoingLight = mix(off, on, pipeLit); }' });
+    M.pipe.userData.lit = (on) => { lit.value = on ? 1 : 0; M.glow.emissiveIntensity = on ? 0.95 : 0; M.glow.color.set(on ? '#ffd9a0' : '#d8dadd'); M.marker.emissive.set('#ff6a00'); M.marker.emissiveIntensity = on ? 0.5 : 0.04; };
+    M.pipe.userData.lit(true); }
   // a lamp's mirror: it stands deep in its housing, so what it throws back is the outside only where it looks out of the window, and black walls elsewhere
   M.mirror = settle(new THREE.MeshPhysicalMaterial({ color: '#eef1f4', roughness: 0.05, metalness: 1 }), shared, { key: 'mirror', least: 0.4, end: '{ vec3 r = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition), normal), viewMatrix); float out1 = smoothstep(0.50, 0.93, -r.x); outgoingLight = outgoingLight * mix(0.05, 1.0, out1) + vec3(0.012, 0.013, 0.015); }' });
   const glass = (color, opacity) => settle(new THREE.MeshPhysicalMaterial({ color, roughness: 0.02, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, specularIntensity: 1, ior: 1.52, clearcoat: 0 }), shared, { key: 'glass', end: '{ float f = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b); vec3 spec = totalSpecular; float s = clamp(max(max(spec.r, spec.g), spec.b), 0.0, 1.0); diffuseColor.a = clamp(opacity + s * (1.0 - opacity), 0.0, 1.0); outgoingLight = (outgoingLight - spec) + spec / max(diffuseColor.a, 0.05); }' });

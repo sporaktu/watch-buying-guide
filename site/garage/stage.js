@@ -5,28 +5,28 @@ import * as THREE from '../watch3d/vendor/three.module.js';
 import { pickQuality, holdTo } from '../watch3d/kit/quality.js';
 import { ROOM, makeRoom, makeGround, lookOf, toneCurve } from './studio.js';
 import { makeShared, makeMaterials, onFlare } from './materials.js';
-import { loadShade } from './shade.js';
+import { loadShade, LEVELS } from './baked.js';
 
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
 
-/** What each level leaves out. The outlines, the paint and the light are the same at all four; `detail` is how finely rounded edges and curves
- *  are cut, `fine` the small bars deep in the tread, `reach` how near (mm) a tire has to be for its full tread. */
-const LEVEL = { full: { samples: 4, detail: 1, fine: 1, reach: 3400 }, tablet: { samples: 4, detail: 1, fine: 1, reach: 3000 }, light: { samples: 4, detail: 0.62, fine: 0, reach: 0 }, lightest: { samples: 0, detail: 0.4, fine: 0, reach: 0 } };
+/** The levels: which cut of the truck each shows (baked.js), and how its edges are smoothed. */
+const LEVEL = { full: { ...LEVELS.full, cut: 'full', samples: 4 }, tablet: { ...LEVELS.full, cut: 'full', samples: 4, reach: 3000 }, light: { ...LEVELS.light, cut: 'light', samples: 4 }, lightest: { ...LEVELS.lightest, cut: 'lightest', samples: 0 } };
 
-export async function mount(box, { build, colours, shadeUrl, look = 'light', colour, wheels = 'forged', still = false, extras = {}, onReady, onView } = {}) {
+export async function mount(box, { build, colours, lightUrl, look = 'light', colour, wheels = 'forged', still = false, extras = {}, onReady, onView } = {}) {
   const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now(); detail.k = level.detail;
   const canvas = document.createElement('canvas'); canvas.className = 'garage3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: level.samples > 0, alpha: true, powerPreference: 'default' });
   holdTo(renderer, quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace; toneCurve(renderer); renderer.toneMappingExposure = lookOf(look).exposure; renderer.setClearColor(0, 0);
   renderer.debug.onShaderError = (gl, program, vs, fs) => { H.errors.push('shader: ' + ((gl.getShaderInfoLog(fs) || '') + (gl.getShaderInfoLog(vs) || '')).trim().slice(0, 400)); };
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(HOME.fov, 1, 300, 60000), shade = await loadShade(shadeUrl);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(HOME.fov, 1, 300, 60000), shade = await loadShade(lightUrl(level.cut));
   if (shade.failed) H.notes.push('no shade: ' + shade.failed);
   const shared = makeShared(shade), pick = (id) => colours.find(c => c.id === id) || colours[0]; let now = pick(colour), M = makeMaterials(shared, now), truck, room = makeRoom(renderer, quality.room, look);
   scene.environment = room.texture; shared.roomFill.value.set(...lookOf(look).fill);
   let ground = makeGround(look, shade); scene.add(ground);
-  truck = build(M, { fine: level.fine, most: quality.texture, wheels, note: (s) => { H.notes.push(s); if (/failed/.test(s)) H.errors.push(s); } }); scene.add(truck);
+  truck = build(M, { fine: level.fine, near: level.reach > 0, most: quality.texture, wheels, note: (s) => { H.notes.push(s); if (/failed/.test(s)) H.errors.push(s); } }); scene.add(truck);
+  const lit = () => { const odd = shade.onto(truck); if (odd.length) H.notes.push(`no baked light for ${odd.length}: ${odd.slice(0, 4).join(', ')}`); }; lit();
   H.built = performance.now() - t0;
 
   // the view
@@ -81,7 +81,7 @@ export async function mount(box, { build, colours, shadeUrl, look = 'light', col
     /** The amber running lights: ring, bar and grille lamps. */
     setLamps(on) { M.pipe.userData.lit(on); H.lamps = on; dirty = true; },
     setPiece(name, on) { truck.traverse(o => { if (o.isGroup && (o.name === name || o.name === name + '-rear' && name === 'top')) o.visible = on; }); dirty = true; },
-    setWheels(kind) { truck.traverse(o => { if (o.userData.wheels) H.wheels = o.userData.wheels(kind); }); dirty = true; },
+    setWheels(kind) { truck.traverse(o => { if (o.userData.wheels) H.wheels = o.userData.wheels(kind); }); lit(); dirty = true; },
     async setGraphic(on) { if (on && !side) { const { graphic, AREA } = await extras.graphic(); side = [graphic(Math.min(2048, quality.texture)), AREA]; } M.paint.userData.side(on ? side[0] : null, on ? side[1] : null); H.graphic = on; dirty = true; },
     setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
     turn(on) { turning = on; dirty = true; }, draw,
