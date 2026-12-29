@@ -34,7 +34,7 @@ safety catch". The 1916 Company and Oracle of Time agree on the size and the col
   set aside. The older 41 mm blue, ref. 79540, has a three-row bracelet and no "Chronometer" line.
 - **The sibling [S]:** Black Bay 41 Monochrome, ref. 7941A1A0NU-0003, on the same style of five-row bracelet with the T-fit clasp. It has a
   turning dive bezel and a thicker case. It is used only for what no picture of the 79680 shows: the side outline of case and
-  lugs, a link from the side, the clasp, the glow.
+  lugs, the clasp, the glow. Not for the links: its are oval, the 79680's flat underneath.
 
 ## Figures
 
