@@ -505,7 +505,9 @@ async function main() {
     chunkNames: 'garage-[hash]',
   });
   const garageJs = posix(path.relative(outDir, path.resolve(SITE, Object.entries(garage.metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('garage/page.js'))[0])));
-  const garageLight = Object.fromEntries(['full', 'light', 'lightest'].map((cut) => { const b = readFileSync(path.join(SITE, 'garage', 'bronco-raptor', `light-${cut}.bin`)), rel = `assets/garage-${sha(b)}.bin`; writeFileSync(path.join(outDir, rel), b); return [cut, rel]; }));
+  const garageLight = {}, garageFolder = path.join(SITE, 'garage', 'bronco-raptor'), keepLight = (key, file) => { const b = readFileSync(file), rel = `assets/garage-${sha(b)}.bin`; writeFileSync(path.join(outDir, rel), b); garageLight[key] = rel; };
+  for (const cut of ['full', 'light', 'lightest']) keepLight(cut, path.join(garageFolder, `light-${cut}.bin`));
+  for (const f of readdirSync(path.join(garageFolder, 'parts')).filter((f) => f.endsWith('.bin')).sort()) keepLight(f.slice(0, -4), path.join(garageFolder, 'parts', f));   // the parts that can be put on: <part>-<cut>.bin
 
   // 7. Rewrite every HTML page (main pages, 404.html, moved pages, watch/*, brand/*) to point at built hashed assets.
   const mainPreloads = staticPreloads(jsResult.metafile, jsEntry['js/main.js'].outKey, distRelFromSite);

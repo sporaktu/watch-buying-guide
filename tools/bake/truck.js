@@ -9,7 +9,8 @@ import { plant } from './tree.js';
 import { openCard } from './rays.js';
 import { detail } from '/garage/detail.js';
 import { buildTruck } from '/garage/bronco-raptor/truck.js';
-import { meshesOf, printOf, LEVELS, FORMAT } from '/garage/baked.js';
+import { meshesOf, printOf, nameOf, readBake, LEVELS, FORMAT } from '/garage/baked.js';
+import { EXTRAS, makePart, isStock } from '/garage/bronco-raptor/parts.js';
 
 const FLOOR = -435, SPOT = 100, MOST = 32;                 // mm2 of a triangle to one spot, and the most spots in one
 const AIR = { n: [128, 50, 34], box: [-1000, FLOOR, 0, 4300, 1540, 1300] }, GROUND = { n: [512, 352], box: [-2700, -3000, 6000, 3000] };
@@ -31,7 +32,7 @@ struct Site { at: vec3f, seed: u32, up: vec3f, own: u32 }
 @group(0) @binding(3) var<storage, read> sites: array<Site>;
 @group(0) @binding(4) var<storage, read_write> told: array<vec4f>;
 @group(0) @binding(5) var<storage, read> ground: array<f32>;
-@group(0) @binding(6) var<uniform> run: array<vec4u, 2>;            // first site, how many, directions, 1: all round | floor's cells x, z
+@group(0) @binding(6) var<uniform> run: array<vec4u, 2>;            // first site, how many, directions, 1: all round | floor's cells x, z, how far it lies lower
 const G = vec4f(${GROUND.box.map(v => v.toFixed(1)).join(', ')});
 var<private> hitT: f32; var<private> hitI: u32; var<private> hitBack: bool;
 fn meet(o: vec3f, d: vec3f) {
@@ -69,7 +70,7 @@ fn floorAt(p: vec2f) -> f32 {
     let u = fract((f32(i) + 0.5) / f32(n) + r1); let phi = 6.283185307 * fract(f32(reverseBits(i)) * 2.3283064365386963e-10 + r2); var d: vec3f;
     if (all) { let y = 1.0 - 2.0 * u; let r = sqrt(max(0.0, 1.0 - y * y)); d = vec3f(r * cos(phi), y, r * sin(phi)); } else { let r = sqrt(u); d = r * cos(phi) * T + r * sin(phi) * B + sqrt(max(0.0, 1.0 - u)) * up; }
     hitT = 1e9; hitBack = false; meet(s.at, d); var L = 1.0;
-    if (hitT < 1e8) { L = glow[hitI]; if (hitBack) { back += 1.0; } } else if (d.y < -0.001) { let t = (${FLOOR.toFixed(1)} - s.at.y) / d.y; if (t > 0.0) { L = floorAt((s.at + d * t).xz); } }
+    if (hitT < 1e8) { L = glow[hitI]; if (hitBack) { back += 1.0; } } else if (d.y < -0.001) { let t = (${FLOOR.toFixed(1)} - f32(run[1].z) - s.at.y) / d.y; if (t > 0.0) { L = floorAt((s.at + d * t).xz); } }
     sum += L; way += L * d;
   }
   told[2u * k] = vec4f(way / f32(n), sum / f32(n)); told[2u * k + 1u] = vec4f(back / f32(n), 0.0, 0.0, 0.0);
@@ -90,24 +91,24 @@ async function follow(scene, sites, rays, all = false) {
   // the desktop is drawn by the same card: no piece of work may hold it for long
   const step = Math.max(64, Math.min(64 * 60000, Math.ceil(6e7 / rays / 64) * 64));
   for (let from = 0; from < n; from += step) {
-    const count = Math.min(step, n - from); device.queue.writeBuffer(run, 0, new Uint32Array([from, count, rays, all ? 1 : 0, ...GROUND.n, 0, 0])); const e = device.createCommandEncoder(), p = e.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0, group); p.dispatchWorkgroups(Math.ceil(count / 64)); p.end(); device.queue.submit([e.finish()]); await device.queue.onSubmittedWorkDone(); if (card.lost.why) throw new Error('the graphics card gave up: ' + card.lost.why);
+    const count = Math.min(step, n - from); device.queue.writeBuffer(run, 0, new Uint32Array([from, count, rays, all ? 1 : 0, ...GROUND.n, scene.drop, 0])); const e = device.createCommandEncoder(), p = e.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0, group); p.dispatchWorkgroups(Math.ceil(count / 64)); p.end(); device.queue.submit([e.finish()]); await device.queue.onSubmittedWorkDone(); if (card.lost.why) throw new Error('the graphics card gave up: ' + card.lost.why);
   }
   const e = device.createCommandEncoder(); e.copyBufferToBuffer(told, 0, back, 0, 32 * n); device.queue.submit([e.finish()]); await back.mapAsync(globalThis.GPUMapMode.READ); const out = new Float32Array(back.getMappedRange().slice(0)); for (const b of [S, glow, ground, run, told, back]) b.destroy();
   card.rays += rays * n; card.ms += performance.now() - t0; return out;
 }
 
 /** One state of the truck: which meshes stand there, and which of them are to be worked out. `parts` holds what is known of each mesh so far. */
-async function state(parts, stands, wanted, rays, bounces, ground) {
+async function state(parts, stands, wanted, rays, bounces, ground, { drop = 0, warm = false } = {}) {
   // the triangles that stand in the way, each with the mesh and corners it came from
   const occ = stands.filter(p => !SEEN_THROUGH.test(p.mat) && !FINE.test(p.key)); let n = 0; for (const p of occ) n += p.tri.length / 3 * p.at.length;
   const V = new Float32Array(9 * n), from = new Uint32Array(n), who = new Uint16Array(n); let t = 0;
   for (const p of occ) for (const E of p.at) for (let i = 0; i < p.tri.length; i += 3, t++) { from[t] = i; who[t] = occ.indexOf(p); for (let k = 0; k < 3; k++) { const v = 3 * p.tri[i + k], x = p.pos[v], y = p.pos[v + 1], z = p.pos[v + 2]; for (let a = 0; a < 3; a++) V[9 * t + 3 * k + a] = E[a] * x + E[4 + a] * y + E[8 + a] * z + E[12 + a]; } }
   const { nodes, order } = plant(V), T = new Float32Array(12 * n); for (let i = 0; i < n; i++) { const q = 9 * order[i]; for (let a = 0; a < 3; a++) { T[12 * i + a] = V[q + a]; T[12 * i + 4 + a] = V[q + 3 + a] - V[q + a]; T[12 * i + 8 + a] = V[q + 6 + a] - V[q + a]; } }
-  const scene = { nodesOn: make(nodes), trisOn: make(T), glow: new Float32Array(n), ground };
+  const scene = { nodesOn: make(nodes), trisOn: make(T), glow: new Float32Array(n), ground, drop };
   const shine = () => { for (let i = 0; i < n; i++) { const q = order[i], p = occ[who[q]], f = from[q]; scene.glow[i] = p.val ? (GIVES[p.mat] ?? 0.05) * (p.val[p.weld[p.tri[f]]] + p.val[p.weld[p.tri[f + 1]]] + p.val[p.weld[p.tri[f + 2]]]) / 3 : 0; } };
   // spots on what is to be worked out
-  const sets = wanted.map(p => spots(p)), all = sets.reduce((s, q) => s + q.n, 0), sites = new Float32Array(8 * all), W = new Uint32Array(sites.buffer); { let o = 0; for (const q of sets) { sites.set(q.sites, 8 * o); for (let i = 0; i < q.n; i++) W[8 * (o + i) + 3] = seedOf(o + i); o += q.n; } }
-  const G = new Float32Array(8 * GROUND.n[0] * GROUND.n[1]), GW = new Uint32Array(G.buffer), [gx, gz] = GROUND.n, B = GROUND.box; for (let j = 0; j < gz; j++) for (let i = 0; i < gx; i++) { const o = 8 * (j * gx + i); G[o] = B[0] + (i + 0.5) / gx * (B[2] - B[0]); G[o + 1] = FLOOR + 0.5; G[o + 2] = B[1] + (j + 0.5) / gz * (B[3] - B[1]); GW[o + 3] = seedOf(o); G[o + 5] = 1; }
+  const sets = wanted.map(p => spots(p)), all = sets.reduce((s, q) => s + q.n, 0), sites = new Float32Array(8 * all), W = new Uint32Array(sites.buffer); { let o = 0; for (const q of sets) { sites.set(q.sites, 8 * o); const p = wanted[sets.indexOf(q)]; for (let i = 0; i < q.n; i++) W[8 * (o + i) + 3] = seedOf(p.seed + i); o += q.n; } }     // by the mesh's own number, so that the same mesh gets the same rays whatever else stands there
+  const G = new Float32Array(8 * GROUND.n[0] * GROUND.n[1]), GW = new Uint32Array(G.buffer), [gx, gz] = GROUND.n, B = GROUND.box; for (let j = 0; j < gz; j++) for (let i = 0; i < gx; i++) { const o = 8 * (j * gx + i); G[o] = B[0] + (i + 0.5) / gx * (B[2] - B[0]); G[o + 1] = FLOOR - drop + 0.5; G[o + 2] = B[1] + (j + 0.5) / gz * (B[3] - B[1]); GW[o + 3] = seedOf(o); G[o + 5] = 1; }
   for (let b = 0; b <= bounces; b++) {
     shine(); { const r = await follow(scene, G, 2048); for (let i = 0; i < gx * gz; i++) scene.ground[i] = r[8 * i + 3]; }
     const r = await follow(scene, sites, b === bounces ? rays : rays >> 1); let o = 0; for (let i = 0; i < wanted.length; i++) { solve(wanted[i], sets[i], r, o); o += sets[i].n; }
@@ -140,22 +141,48 @@ function solve(p, q, r, o) {
 /** Corners at one place that look the same way count as one, so that no seam shows between two pieces of a part. */
 function weld(p) { const M = new Map(), n = p.pos.length / 3, w = new Uint32Array(n); let c = 0; for (let i = 0; i < n; i++) { const k = 3 * i, key = `${Math.round(p.pos[k] * 20)},${Math.round(p.pos[k + 1] * 20)},${Math.round(p.pos[k + 2] * 20)},${Math.round(p.nor[k] * 12)},${Math.round(p.nor[k + 1] * 12)},${Math.round(p.nor[k + 2] * 12)}`; let q = M.get(key); if (q === undefined) M.set(key, q = c++); w[i] = q; } p.weld = w; p.welds = c; }
 
-export async function bake(level, { rays = 1024 } = {}) {
-  const t0 = performance.now(), L = LEVELS[level], M = new Proxy({}, { get: (c, n) => (typeof n === 'string' ? c[n] ||= Object.assign(new THREE.MeshStandardMaterial(), { name: n }) : undefined) }), notes = []; detail.k = L.detail; card.rays = card.ms = 0;
-  const truck = buildTruck(M, { fine: L.fine, near: L.reach > 0, most: 256, note: (s) => notes.push(s) }); if (notes.some(s => /failed/.test(s))) throw new Error(notes.join(' | ')); const wheels = truck.children.find(g => g.name === 'wheels'); wheels.userData.wheels('standard'); wheels.userData.wheels('forged'); truck.updateMatrixWorld(true); const built = performance.now() - t0;
-  const parts = meshesOf(truck).map(({ key, o }) => { const g = o.geometry, x = g.index, pos = g.attributes.position.array, at = []; if (o.isInstancedMesh) { const m = new THREE.Matrix4(), n = o.instanceMatrix.count; for (let i = 0; i < n; i++) { o.getMatrixAt(i, m); at.push(m.premultiply(o.matrixWorld).toArray()); } } else at.push(o.matrixWorld.toArray()); const p = { key, print: printOf(g), mat: o.material.name, pos, nor: g.attributes.normal.array, tri: x ? x.array : Uint32Array.from({ length: pos.length / 3 }, (_, i) => i), at, val: null }; weld(p); return p; });
-  const second = (p) => /^wheels standard\//.test(p.key) || (L.reach > 0 && / far#/.test(p.key)), swapped = (p) => /^wheels forged\//.test(p.key) || (L.reach > 0 && /tread#/.test(p.key)), ground = new Float32Array(GROUND.n[0] * GROUND.n[1]).fill(1);
-  const one = await state(parts, parts.filter(p => !second(p)), parts.filter(p => !second(p)), rays, 3, ground);
-  // the air round the truck: how much light passes each place, and from which way, for what is mirrored
+/** The truck's meshes as the bake wants them; `val` is not known yet. */
+function partsOf(root) {
+  return meshesOf(root).map(({ key, o }) => { const g = o.geometry, x = g.index, pos = g.attributes.position.array, at = []; if (o.isInstancedMesh) { const m = new THREE.Matrix4(), n = o.instanceMatrix.count; for (let i = 0; i < n; i++) { o.getMatrixAt(i, m); at.push(m.premultiply(o.matrixWorld).toArray()); } } else at.push(o.matrixWorld.toArray()); let seed = 7; for (const c of key) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619) >>> 0; const p = { key, print: printOf(g), mat: o.material.name, pos, nor: g.attributes.normal.array, tri: x ? x.array : Uint32Array.from({ length: pos.length / 3 }, (_, i) => i), at, seed, val: null }; weld(p); return p; });
+}
+const stand = (L) => { const notes = [], M = new Proxy({}, { get: (c, n) => (typeof n === 'string' ? c[n] ||= Object.assign(new THREE.MeshStandardMaterial(), { name: n }) : undefined) }), how = { fine: L.fine, near: L.reach > 0, most: 256, note: (s) => notes.push(s) }; detail.k = L.detail; const truck = buildTruck(M, how), say = () => { if (notes.some(s => /failed/.test(s))) throw new Error(notes.join(' | ')); }; say(); truck.updateMatrixWorld(true); return { truck, M, how, say }; };
+/** A shape with a plain cut for tires some way off: the full cut stands first, the plain one is worked out after it, in its place. */
+const isFar = (p) => / far#/.test(p.key), hasFar = (all) => { const L = new Set(all.filter(isFar).map(p => p.key.replace(' far#', '#'))); return (p) => L.has(p.key); };
+/** The air round the truck: how much light passes each place, and from which way, for what is mirrored. */
+async function airOf(scene) {
   const [nx, ny, nz] = AIR.n, [x0, y0, z0, x1, y1, z1] = AIR.box, A = new Float32Array(8 * nx * ny * nz * 2), AW = new Uint32Array(A.buffer); { let o = 0; for (const s of [1, -1]) for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, o += 8) { A[o] = x0 + (i + 0.5) / nx * (x1 - x0); A[o + 1] = y0 + (j + 0.5) / ny * (y1 - y0); A[o + 2] = s * (z0 + (k + 0.5) / nz * (z1 - z0)); AW[o + 3] = seedOf(o); A[o + 5] = 1; } }
-  const air = await follow(one.scene, A, 2048, true), half = nx * ny * nz, vol = new Float32Array(4 * half), good = new Float32Array(half); one.done();
+  const air = await follow(scene, A, 2048, true), half = nx * ny * nz, vol = new Float32Array(4 * half), good = new Float32Array(half);
   for (let q = 0; q < half; q++) for (const [s, o] of [[1, 8 * q], [-1, 8 * (q + half)]]) { const w = air[o + 4] > 0.55 ? 0 : 1; good[q] += w; vol[4 * q] += w * air[o]; vol[4 * q + 1] += w * air[o + 1]; vol[4 * q + 2] += w * s * air[o + 2]; vol[4 * q + 3] += w * air[o + 3]; }
   for (let q = 0; q < half; q++) if (good[q]) for (let k = 0; k < 4; k++) vol[4 * q + k] /= good[q]; // a place inside a solid tells nothing: it takes after its neighbours
   for (let round = 0; round < 6; round++) { const g2 = good.slice(), v2 = vol.slice(); for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = (k * ny + j) * nx + i; if (good[q]) continue; let n = 0; const s = [0, 0, 0, 0]; for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const I = i + a, J = j + b, K = k + c; if (I < 0 || J < 0 || K < 0 || I >= nx || J >= ny || K >= nz) continue; const w = (K * ny + J) * nx + I; if (!good[w]) continue; n++; for (let e = 0; e < 4; e++) s[e] += vol[4 * w + e]; } if (n) { for (let e = 0; e < 4; e++) v2[4 * q + e] = s[e] / n; g2[q] = 1; } } good.set(g2); vol.set(v2); }
-  const two = parts.some(second) ? await state(parts, parts.filter(p => !swapped(p)), parts.filter(second), rays, 1, ground.slice()) : null; two?.done();
-  // written: a header, the air, the floor, then one number a corner, mesh after mesh
-  const byte = (v) => Math.max(0, Math.min(255, Math.round(255 * v))), air8 = new Uint8Array(4 * half), floor8 = new Uint8Array(ground.length); for (let q = 0; q < half; q++) { for (let k = 0; k < 3; k++) air8[4 * q + k] = byte((3 * vol[4 * q + k] + 2) / 4); air8[4 * q + 3] = byte(vol[4 * q + 3]); } for (let i = 0; i < ground.length; i++) floor8[i] = byte(ground[i]);
-  const values = parts.map(p => Uint8Array.from(p.weld, (w) => byte(Math.sqrt(p.val[w])))), head = new TextEncoder().encode(JSON.stringify({ format: FORMAT, level, air: AIR, ground: GROUND, floor: FLOOR, meshes: parts.map(p => [p.key, ...p.print]) })), size = 4 + head.length + air8.length + floor8.length + values.reduce((s, v) => s + v.length, 0), out = new Uint8Array(size); new DataView(out.buffer).setUint32(0, head.length, true); let o = 4; for (const b of [head, air8, floor8, ...values]) { out.set(b, o); o += b.length; }
-  let text = ''; for (let i = 0; i < out.length; i += 32768) text += String.fromCharCode(...out.subarray(i, i + 32768)); const mid = (name) => { const p = parts.find(q => q.key.startsWith(name)); return p ? +(p.val.reduce((s, v) => s + v, 0) / p.val.length).toFixed(3) : null; }, cell = (x, z) => ground[Math.floor((z - GROUND.box[1]) / (GROUND.box[3] - GROUND.box[1]) * GROUND.n[1]) * GROUND.n[0] + Math.floor((x - GROUND.box[0]) / (GROUND.box[2] - GROUND.box[0]) * GROUND.n[0])];
-  return { bytes: btoa(text), corners: values.reduce((s, v) => s + v.length, 0), meshes: parts.length, triangles: one.triangles, spots: one.spots + (two?.spots || 0), rays: card.rays, cardMs: Math.round(card.ms), builtMs: Math.round(built), allMs: Math.round(performance.now() - t0), floor: [cell(1500, 0), cell(0, 940), cell(1500, 1500)].map(v => +v.toFixed(3)), middle: { hood: mid('body/hood#'), liner: mid('under/under liner'), tread: mid('wheels/tire tread'), seat: mid('cabin/cabin seat') } };
+  const out = new Uint8Array(4 * half); for (let q = 0; q < half; q++) { for (let k = 0; k < 3; k++) out[4 * q + k] = byte((3 * vol[4 * q + k] + 2) / 4); out[4 * q + 3] = byte(vol[4 * q + 3]); } return out;
+}
+const byte = (v) => Math.max(0, Math.min(255, Math.round(255 * v))), told = (p) => Uint8Array.from(p.weld, (w) => byte(Math.sqrt(p.val[w])));
+/** Written: a header, the air, the floor, then one number a corner, mesh after mesh. */
+function written(head, chunks) {
+  const h = new TextEncoder().encode(JSON.stringify({ format: FORMAT, ...head, air: AIR, ground: GROUND, floor: FLOOR })), size = 4 + h.length + chunks.reduce((s, v) => s + v.length, 0), out = new Uint8Array(size); new DataView(out.buffer).setUint32(0, h.length, true); let o = 4; for (const b of [h, ...chunks]) { out.set(b, o); o += b.length; }
+  let text = ''; for (let i = 0; i < out.length; i += 32768) text += String.fromCharCode(...out.subarray(i, i + 32768)); return btoa(text);
+}
+const report = (one, two, t0, built) => ({ triangles: one.triangles, spots: one.spots + (two?.spots || 0), rays: card.rays, cardMs: Math.round(card.ms), builtMs: Math.round(built), allMs: Math.round(performance.now() - t0) });
+
+export async function bake(level, { rays = 1024 } = {}) {
+  const t0 = performance.now(); card.rays = card.ms = 0; const { truck } = stand(LEVELS[level]), built = performance.now() - t0, parts = partsOf(truck), swapped = hasFar(parts), first = (p) => !isFar(p) || !parts.some(swapped), ground = new Float32Array(GROUND.n[0] * GROUND.n[1]).fill(1);
+  const one = await state(parts, parts.filter(first), parts.filter(first), rays, 3, ground), air = await airOf(one.scene); one.done();
+  const later = parts.filter(p => !first(p)), two = later.length ? await state(parts, parts.filter(p => !swapped(p)), later, rays, 1, ground.slice()) : null; two?.done();
+  const values = parts.map(told), mid = (name) => { const p = parts.find(q => q.key.startsWith(name)); return p ? +(p.val.reduce((s, v) => s + v, 0) / p.val.length).toFixed(3) : null; }, cell = (x, z) => ground[Math.floor((z - GROUND.box[1]) / (GROUND.box[3] - GROUND.box[1]) * GROUND.n[1]) * GROUND.n[0] + Math.floor((x - GROUND.box[0]) / (GROUND.box[2] - GROUND.box[0]) * GROUND.n[0])];
+  return { bytes: written({ level, meshes: parts.map(p => [p.key, ...p.print]) }, [air, Uint8Array.from(ground, byte), ...values]), corners: values.reduce((s, v) => s + v.length, 0), meshes: parts.length, ...report(one, two, t0, built), told: { 'floor under the middle, at a tire, beside': [cell(1500, 0), cell(0, 940), cell(1500, 1500)].map(v => +v.toFixed(3)), hood: mid('body/hood#'), liner: mid('under/under liner'), tread: mid('tire ko2/tire tread'), seat: mid('cabin/cabin seat') } };
+}
+/** One part put on in place of the truck's own: its corners, and what it changes on everything else. `base` is the truck's own file, unpacked, in base 64. */
+export async function bakePart(level, name, base, { rays = 1024 } = {}) {
+  const t0 = performance.now(); card.rays = card.ms = 0; const B = readBake(Uint8Array.from(atob(base), c => c.charCodeAt(0))), L = LEVELS[level], extra = EXTRAS.find(e => e.name === name), { truck, M, how, say } = stand(L), group = await makePart(M, extra, how); say(); truck.add(group); truck.updateMatrixWorld(true); const built = performance.now() - t0;
+  const gone = new Set(), mine = new Set(); truck.traverse((o) => { if (isStock(extra.slot, o)) o.traverse(q => gone.add(q)); }); group.traverse(q => mine.add(q)); const list = meshesOf(truck), all = partsOf(truck); all.forEach((p, i) => { p.gone = gone.has(list[i].o); p.mine = mine.has(list[i].o); });
+  const parts = all.filter(p => !p.gone), swapped = hasFar(parts), some = parts.some(swapped), first = (p) => !isFar(p) || !some;
+  // what is known already is where the light starts from, so fewer bounces are needed to come to rest
+  for (const p of parts) { const v = B.lit.get(p.key); if (p.mine) { p.val = new Float64Array(p.welds).fill(0.4); continue; } if (!v || v.length !== p.weld.length) throw new Error(`the truck's light does not know ${p.key}: work that out first`); p.val = new Float64Array(p.welds); p.weld.forEach((w, i) => { p.val[w] = (v[i] / 255) ** 2; }); }
+  const ground = Float32Array.from(B.floor, v => v / 255), opt = { drop: extra.item.drop || 0 }, one = await state(parts, parts.filter(first), parts.filter(first), rays, 1, ground, opt), air = await airOf(one.scene); one.done();
+  const later = parts.filter(p => !first(p)), two = later.length ? await state(parts, parts.filter(p => !swapped(p)), later, rays, 1, ground.slice(), opt) : null; two?.done();
+  // the difference, one byte round 256; what is less than the grain of the rays is none
+  const less = (now, was, least = 3) => Uint8Array.from(now, (v, i) => { const d = v - was[i]; return Math.abs(d) < least ? 0 : (Math.max(-127, Math.min(127, d)) + 256) % 256; }), own = parts.filter(p => p.mine), moved = [], chunks = [];
+  for (const p of parts) if (!p.mine) { const d = less(told(p), B.lit.get(p.key)); let n = 0; for (const v of d) if (v) n++; if (n > d.length * 0.004) { moved.push([p.key, d.length]); chunks.push(d); } }
+  return { bytes: written({ level, part: name, base: nameOf(B.head.meshes), meshes: own.map(p => [p.key, ...p.print]), moved }, [less(air, B.air), less(Uint8Array.from(ground, byte), B.floor), ...own.map(told), ...chunks]), corners: own.reduce((s, p) => s + p.weld.length, 0), meshes: own.length, ...report(one, two, t0, built), told: { 'changed on the truck': moved.length } };
 }

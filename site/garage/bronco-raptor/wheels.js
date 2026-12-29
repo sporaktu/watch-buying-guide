@@ -6,7 +6,7 @@ import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
 import { panel, knots } from '../panel.js';
 import { facing, turnOver, dense } from '../bag.js';
 import { word } from '../letters.js';
-import { buildTire, loaded, treadMaps, sideMaps, farTread } from './tire.js';
+import { buildTire, loaded, treadMaps, sideMaps, farTread, farSide } from './tire.js';
 import * as D from './dims.js';
 import { fewer } from '../detail.js';
 
@@ -85,40 +85,54 @@ function lugs(which) { const L = []; for (let k = 0; k < 6; k++) { if (which !==
 function indexed(g) { const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return g; }
 
 const circleOf = (r, n = 60) => Array.from({ length: n }, (_, i) => [r * Math.cos(i * 2 * Math.PI / n), r * Math.sin(i * 2 * Math.PI / n), 0]);
-export function buildWheels(M, { fine = 1, most = 8192, wheels = 'forged', near: close = true, note } = {}) {
-  const G = new THREE.Group(), T = D.TIRE, road = [], half = new THREE.Matrix4().makeRotationY(Math.PI), lean = (a) => new THREE.Matrix4().makeRotationZ(a); G.name = 'wheels';
+/** One shape drawn at several places at once. */
+export const many = (to, name, g, m, at) => { const o = new THREE.InstancedMesh(g, m, at.length); at.forEach((a, i) => o.setMatrixAt(i, a)); o.name = name; o.frustumCulled = false; to.add(o); return o; };
+/** Where the wheels stand: on the road (turned a little, as they come to rest), the same unturned (for tires, which are flat below), and the spare. */
+export const PLACES = (() => {
+  const T = D.TIRE, road = [], half = new THREE.Matrix4().makeRotationY(Math.PI), lean = (a) => new THREE.Matrix4().makeRotationZ(a);
   for (const [x, z, a] of [[0, T.front, 0.4], [D.WHEELBASE, T.rear, -0.9]]) { road.push(new THREE.Matrix4().makeTranslation(x, 0, z).multiply(lean(a))); road.push(new THREE.Matrix4().makeTranslation(x, 0, -z).multiply(half).multiply(lean(a * 1.7))); }
   const spare = new THREE.Matrix4().makeTranslation(D.SPARE.x, D.SPARE.y, D.SPARE.z).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)), still = [new THREE.Matrix4().makeTranslation(0, 0, T.front), null, new THREE.Matrix4().makeTranslation(D.WHEELBASE, 0, T.rear), null]; still[1] = new THREE.Matrix4().makeTranslation(0, 0, -T.front).multiply(half); still[3] = new THREE.Matrix4().makeTranslation(D.WHEELBASE, 0, -T.rear).multiply(half);
-  const many = (to, name, g, m, at) => { const o = new THREE.InstancedMesh(g, m, at.length); at.forEach((a, i) => o.setMatrixAt(i, a)); o.name = name; o.frustumCulled = false; to.add(o); return o; };
+  return { road, still, spare, mid: [...still, spare].map(m => new THREE.Vector3().setFromMatrixPosition(m)) };
+})();
+/** Which of the five tires are near enough to the eye for their full tread: never more than the two nearest. */
+export const nearTires = (p, reach) => { const d = PLACES.mid.map(q => p.distanceTo(q)), line = [...d].sort((a, b) => a - b)[1]; return d.map(v => v < reach && v <= line); };
+/** The four tires on the road, each piece in a full and a plain cut; which is drawn goes by the eye's distance, frame by frame. */
+export function roadTires(G, pieces, close) {
+  const pairs = pieces.map(([n, near, far, m]) => [close && many(G, 'tire ' + n, near, m, PLACES.still), many(G, `tire ${n} far`, far, m, PLACES.still)]); if (!close) return; let was = '';
+  for (const [, f] of pairs) f.count = 0;
+  G.userData.eye = (p, reach = 3400) => {
+    const k = nearTires(p, reach).slice(0, 4), key = k.join(); if (key === was) return; was = key;
+    for (const [n, f] of pairs) { let a = 0, b = 0; PLACES.still.forEach((m, i) => { if (k[i]) n.setMatrixAt(a++, m); else f.setMatrixAt(b++, m); }); n.count = a; f.count = b; n.instanceMatrix.needsUpdate = f.instanceMatrix.needsUpdate = true; n.visible = a > 0; f.visible = b > 0; }
+  };
+  /** All of them in both cuts, as the light is worked out. */
+  G.userData.whole = () => { was = ''; for (const L of pairs) for (const o of L) { PLACES.still.forEach((m, i) => o.setMatrixAt(i, m)); o.count = 4; o.visible = true; } };
+}
+export function buildWheels(M, { fine = 1, most = 8192, near: close = true, note } = {}) {
+  const G = new THREE.Group(), { still, spare } = PLACES; G.name = 'wheels';
   // tires: the four on the road stand still on their flat, so they are not turned; the spare is round
-  const near = {}, t = buildTire(fine), set = (m, maps, k) => { Object.assign(m, maps); m.normalScale.set(k, k); m.needsUpdate = true; }; set(M.tread, treadMaps(Math.min(4096, most)), 1); set(M.sidewall, sideMaps(Math.min(8192, most)), 1);
-  for (const [n, g, m] of [['tread', t.tread, M.tread], ['side', t.side, M.sidewall]]) { if (n === 'tread' && !close) continue; const one = new THREE.Mesh(g.clone(), m); one.name = 'spare ' + n; one.applyMatrix4(spare); G.add(one); const o = many(G, 'tire ' + n, loaded(g), m, still); if (n === 'tread') { near.spare = one; near.road = o; } }
-  // a tire some way off gets the plain tread; which is which goes by the eye's distance, frame by frame
-  { const g = farTread(), one = new THREE.Mesh(g.clone(), M.tread); one.name = 'spare tread far'; one.applyMatrix4(spare); one.visible = false; G.add(one); near.spareFar = one; near.far = many(G, 'tire tread far', loaded(g), M.tread, still); near.far.count = 0; }
-  const at = still.map(m => new THREE.Vector3().setFromMatrixPosition(m)), mid = new THREE.Vector3().setFromMatrixPosition(spare); let was = '';
-  if (!close) { near.far.count = 4; near.spareFar.visible = true; } else G.userData.eye = (p, reach = 3400) => {
-    const k = [...at, mid].map(q => p.distanceTo(q) < reach), key = k.join(); if (key === was) return; was = key;
-    let a = 0, b = 0; still.forEach((m, i) => { if (k[i]) near.road.setMatrixAt(a++, m); else near.far.setMatrixAt(b++, m); }); near.road.count = a; near.far.count = b; near.road.instanceMatrix.needsUpdate = near.far.instanceMatrix.needsUpdate = true; near.road.visible = a > 0; near.far.visible = b > 0; near.spare.visible = k[4]; near.spareFar.visible = !k[4];
-  };
-  // the two kinds of wheel, each in a group of its own, made when first asked for
-  const kinds = {}, all = [...road, spare], make = {
-    forged(K) {
-      many(K, 'wheel', forged(note), M.spoke, all); many(K, 'ring', beadlock(), M.forged, all); many(K, 'ring-bolts', ringBolts(), M.ringbolt, all);
-      many(K, 'nuts', lugs(), M.chrome, road); many(K, 'nuts-spare', lugs(0), M.chrome, [spare]); many(K, 'washers', merge([1, 3, 5].map(k => { const [x, y] = polar(69.85, 60 * k); return facing(lathe([[[15, 78], [15, 84], [13, 86], [8, 86], [7, 80]]], { segs: fewer(20, 16) }), 78, 11).translate(x, y, 0); })), M.steel, [spare]);
-      const c = cap(); many(K, 'cap-dish', c.dish, M.spoke, road); many(K, 'cap-disc', c.disc, M.grey, road); many(K, 'cap-bar', c.bar, M.forged, road); many(K, 'cap-word', c.word, M.gloss, road);
-      // the spare carries the rear camera in place of the cap
-      many(K, 'camera', merge([facing(lathe([[[37, 76], [36, 90], [33, 95], [27, 97], [15, 98]], [[15, 98], [14, 96], [0, 96]]], { segs: fewer(40, 16) }), 60, 0), roundBox(34, 20, 8, 4, 2).translate(0, -4, 98)]), M.trim, [spare]); many(K, 'camera-eye', facing(lathe([[[7, 102], [6, 104], [0, 105.5]]], { segs: fewer(20, 16) }), 0, 0).translate(0, -4, 0), M.gloss, [spare]);
-    },
-    standard(K) {
-      many(K, 'wheel', wheel(), M.wheel, all); many(K, 'nuts', nuts(), M.chrome, all);
-      many(K, 'cap', plate([[-33, -11.5], [33, -11.5], [33, 11.5], [-33, 11.5]], 3, { e: 0.8, corner: 2 }).translate(0, 0, 93), M.steel, all); many(K, 'cap-word', cap().word.translate(0, 0, 11), M.gloss, all);
-    },
-  };
-  G.userData.wheels = (kind) => { if (!make[kind]) kind = 'forged'; if (!kinds[kind]) { const K = kinds[kind] = new THREE.Group(); K.name = 'wheels ' + kind; make[kind](K); G.add(K); } for (const k in kinds) kinds[k].visible = k === kind; return kind; };
-  G.userData.wheels(wheels);
+  const t = buildTire(fine), far = farTread(), plain = farSide(), set = (m, maps, k) => { Object.assign(m, maps); m.normalScale.set(k, k); m.needsUpdate = true; }; set(M.tread, treadMaps(Math.min(4096, most)), 1); set(M.sidewall, sideMaps(Math.min(8192, most)), 1);
+  const one = (name, g, m) => { const o = new THREE.Mesh(g.clone(), m); o.name = name; o.applyMatrix4(spare); G.add(o); return o; }, S = [[close && one('spare tread', t.tread, M.tread), one('spare tread far', far, M.tread)], [close && one('spare side', t.side, M.sidewall), one('spare side far', plain, M.sidewall)]];
+  if (close) { for (const [, f] of S) f.visible = false; G.userData.eye = (p, reach = 3400) => { const k = nearTires(p, reach)[4]; for (const [n, f] of S) { n.visible = k; f.visible = !k; } }; }
+  const R = new THREE.Group(); R.name = 'tire ko2'; roadTires(R, [['tread', loaded(t.tread), loaded(far), M.tread], ['side', loaded(t.side), loaded(plain), M.sidewall]], close); G.add(R);
+  G.add(wheelSet(M, 'forged', { note }));
   // brakes, seen between the spokes: a vented disc and its caliper
   const disc = facing(lathe([[[92, 30], [176, 30], [177, 28], [177, 19]], [[177, 11], [177, 2], [176, 0], [92, 0]], [[170, 19], [170, 11]], [[92, 30], [90, 46], [40, 48], [0, 48]]], { segs: fewer(72, 16) }), 15, 60); { const n = disc.attributes.normal; if (n.getZ(0) < 0) turnOver(disc); }
   many(G, 'disc', disc, M.rotor, still); many(G, 'shield', plate(circleOf(186), 3, { e: 1, corner: 0, n: 1, back: true }).translate(0, 0, -30), M.liner, still);
   const cal = plate([[-88, 108, 12], [88, 108, 12], [104, 178, 16], [60, 186, 20], [-60, 186, 20], [-104, 178, 16]], 62, { e: 6, corner: 10, back: true }).translate(0, 0, -12); many(G, 'caliper', cal, M.iron, still.map((m, i) => m.clone().multiply(new THREE.Matrix4().makeRotationZ((i % 2 ? 1 : -1) * (i < 2 ? -1.25 : 1.25)))));
   return G;
+}
+/** One of Ford's two kinds of wheel, on the road and on the back. */
+export function wheelSet(M, kind, { note } = {}) {
+  const K = new THREE.Group(), { road, spare } = PLACES, all = [...road, spare]; K.name = 'wheels ' + kind;
+  if (kind === 'forged') {
+    many(K, 'wheel', forged(note), M.spoke, all); many(K, 'ring', beadlock(), M.forged, all); many(K, 'ring-bolts', ringBolts(), M.ringbolt, all);
+    many(K, 'nuts', lugs(), M.chrome, road); many(K, 'nuts-spare', lugs(0), M.chrome, [spare]); many(K, 'washers', merge([1, 3, 5].map(k => { const [x, y] = polar(69.85, 60 * k); return facing(lathe([[[15, 78], [15, 84], [13, 86], [8, 86], [7, 80]]], { segs: fewer(20, 16) }), 78, 11).translate(x, y, 0); })), M.steel, [spare]);
+    const c = cap(); many(K, 'cap-dish', c.dish, M.spoke, road); many(K, 'cap-disc', c.disc, M.grey, road); many(K, 'cap-bar', c.bar, M.forged, road); many(K, 'cap-word', c.word, M.gloss, road);
+    // the spare carries the rear camera in place of the cap
+    many(K, 'camera', merge([facing(lathe([[[37, 76], [36, 90], [33, 95], [27, 97], [15, 98]], [[15, 98], [14, 96], [0, 96]]], { segs: fewer(40, 16) }), 60, 0), roundBox(34, 20, 8, 4, 2).translate(0, -4, 98)]), M.trim, [spare]); many(K, 'camera-eye', facing(lathe([[[7, 102], [6, 104], [0, 105.5]]], { segs: fewer(20, 16) }), 0, 0).translate(0, -4, 0), M.gloss, [spare]);
+  } else {
+    many(K, 'wheel', wheel(), M.wheel, all); many(K, 'nuts', nuts(), M.chrome, all);
+    many(K, 'cap', plate([[-33, -11.5], [33, -11.5], [33, 11.5], [-33, 11.5]], 3, { e: 0.8, corner: 2 }).translate(0, 0, 93), M.steel, all); many(K, 'cap-word', cap().word.translate(0, 0, 11), M.gloss, all);
+  }
+  return K;
 }

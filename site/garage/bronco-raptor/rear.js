@@ -4,7 +4,7 @@ import * as THREE from '../../watch3d/vendor/three.module.js';
 import { plate, sweep, tube, bolt, roundBox, geometry, merge } from '../shapes.js';
 import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
 import { panel, knots } from '../panel.js';
-import { Bag, drape, dense, box, circle, facing, stand, hatch, slab, turnOver } from '../bag.js';
+import { Bag, TAIL, drape, dense, box, circle, facing, stand, hatch, slab, turnOver } from '../bag.js';
 import { mark } from '../marks.js';
 import { word } from '../letters.js';
 import { pod } from './side.js';
@@ -27,26 +27,32 @@ function buildLamps(B, note) {
   const house = U([[834, 796, 14], [812, 813, 14], [690, 804, 6], [685, 468, 6], [816, 464, 18], [837, 486, 14]]);
   const up = U([[822, 768, 5], [742, 773, 6], [717, 748, 8], [717, 688, 6], [738, 672, 6], [786, 680, 10], [823, 712, 8]]), low = U([[823, 550, 6], [800, 574, 8], [728, 574, 6], [718, 558, 6], [719, 510, 6], [742, 482, 8], [808, 478, 8], [824, 491, 6]]), mid = U([[815, 649, 4], [718, 649, 4], [718, 602, 4], [815, 602, 4]]);
   const shrink = (P, k) => { const c = [0, 1].map(i => (Math.min(...P.map(p => p[i])) + Math.max(...P.map(p => p[i]))) / 2); return P.map(([x, y, r]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, r]); };
-  B.both(drape(plate(house, 62, { e: 6, corner: 4, n: 4, holes: [up, low, mid] }), face(-62)), 'trim');
-  B.both(drape(plate(dense(house, 40), 2, { e: 0.5, corner: 4, n: 1 }), face(-26)), 'dark');
+  // an open frame: the three lamps stand in it as boxes of their own [R]
+  const open = U([[823, 787, 12], [808, 802, 12], [698, 794, 8], [694, 477, 8], [812, 474, 14], [826, 490, 12]]);
+  B.both(drape(plate(house, 62, { e: 3, corner: 4, n: 3, holes: [open] }), face(-60)), 'trim');
+  B.both(drape(plate(dense(house, 40), 3, { e: 0.5, corner: 4, n: 1, holes: [shrink(up, 0.93), shrink(low, 0.93)] }), face(-17)), 'trim');
   for (const [P, c] of [[up, [768, 725]], [low, [768, 526]]]) {
     // a box of red plastic that stands out of the frame, its window set back, and three ribbed bars of light behind it [R]
     const win = shrink(P, 0.78);
-    B.both(drape(plate(P, 6, { e: 1.5, corner: 4, n: 1 }), face(-18)), 'inred');
+    B.both(drape(plate(P, 4, { e: 1.2, corner: 4, n: 1 }), face(-22)), 'field');
     B.both(drape(plate(shrink(P, 0.985), 42, { e: 1.4, corner: 4, n: 2, holes: [shrink(P, 0.87)] }), face(-20)), 'rim');
     // from the lip the plastic slopes down to the window, 26 mm deep: that is where the lamp gets its depth
     { const a = roundPoly(shrink(P, 0.875), 4, 4), b = roundPoly(shrink(P, 0.75), 4, 4), n = a.length, pos = [], idx = []; for (const [Q, z] of [[a, 20], [b, -6]]) for (const p of Q) pos.push(p[0], p[1], z); for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(i, n + j, j, i, n + i, n + j); } const g = geometry(pos, new Array(pos.length).fill(0), new Array(pos.length / 3 * 2).fill(0), idx); g.computeVertexNormals(); { const q = g.attributes.normal; let up = 0; for (let i = 0; i < q.count; i++) up += q.getZ(i); if (up < 0) turnOver(g); } B.both(drape(g, face(0)), 'rim'); }
-    // nine round optics in three rows, and two bright bars of small prisms between the rows [R]
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const u = -(c[0] + i * 21.5), v = c[1] + j * 21; B.both(drape(plate(circle(u, v, 8, fewer(24, 10)), 7, { e: 4.5, corner: 0, n: 4 }), face(-16)), 'ledoff'); B.both(drape(plate(circle(u, v, 3, fewer(14, 8)), 2, { e: 1.6, corner: 0, n: 2 }), face(-9.6)), 'prism'); }
-    studs(B, face(-12), -(c[0]), c[1] - 10.5, 66, 6.6); studs(B, face(-12), -(c[0]), c[1] + 10.5, 66, 6.6);
+    // nine round optics in three rows, seen as rings with fine upright lines, and before them two broad bars of small bright prisms; both
+    // stand towards the outside and leave a dark strip on the gate's side [R]
+    { const m = -(c[0] + 3), ring = plate(circle(0, 0, 8.4, fewer(28, 10)), 1.2, { e: 0.35, corner: 0, n: 1, holes: [circle(0, 0, 7.5, fewer(28, 10))] }), dome = plate(circle(0, 0, 7.4, fewer(24, 10)), 4, { e: 3.4, corner: 0, n: 3 });
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const u = m + i * 20.5, v = c[1] + j * 21.5; B.both(drape(dome.clone().translate(u, v, 0), face(-17)), 'inred'); B.both(drape(ring.clone().translate(u, v, 0), face(-13.6)), 'prism'); if (detail.k >= 1) for (const x of [-4.6, -2.3, 0, 2.3, 4.6]) { const h = Math.sqrt(7.2 ** 2 - x * x); B.both(drape(plate(box(u + x - 0.3, u + x + 0.3, v - h, v + h, 0), 0.8, { e: 0.25, corner: 0, n: 1 }), face(-13.4)), 'ledoff'); } }
+      for (const s of [-1, 1]) studs(B, face(-10.5), m, c[1] + s * 10.75, 62, 11, 2.9); }
     B.both(drape(plate(win, 2, { e: 0.8, corner: 4, n: 2 }), face(-4.5)), 'redlens');
     // the same plastic goes on round the corner, with a reflector in it
     B.both(roundBox(64, 74, 16, 5, 3).translate(3606, c[1] - 4, 829), 'rim');
     studs(B, (u, v, o) => { o[0] = u; o[1] = v; o[2] = 836.6; return o; }, 3600, c[1] - 4, 42, 48, 4.4);
+    if (detail.k >= 0.5) for (let i = -2; i <= 2; i++) B.both(roundBox(1.5, 13, 3, 0.6, 1).translate(3600 + i * 3.8, c[1] - 4, 839.6), 'inred');
   }
   // reversing lamp: a clear box with upright ribs
-  B.both(drape(plate(mid, 3, { e: 1, corner: 4 }), face(-6)), 'lamp'); studs(B, face(3), -766, 626, 94, 44, 4.7, 'clearprism');
-  B.both(drape(plate(mid, 22, { e: 4, corner: 4, n: 4 }), face(0)), 'lens');
+  B.both(drape(plate(shrink(mid, 1.03), 26, { e: 2, corner: 4, n: 2 }), face(-23)), 'lamp');
+  { const n = fewer(30, 14), w = 94 / n; for (let k = 0; k < n; k++) { const u = -813.5 + (k + 0.5) * w; B.both(drape(plate(box(u - w * 0.44, u + w * 0.44, 604, 647, 0), 6, { e: w * 0.4, corner: 0, n: 2 }), face(4)), 'clearprism'); } }
+  B.both(drape(plate(mid, 36, { e: 4, corner: 4, n: 4 }), face(-20)), 'lens');
   B.both(roundBox(40, 366, 168, 6, 1).translate(3556, 630, 737), 'dark'); 
   // the ribbed cover between them, wrapped round to the side
   const cover = U([[815, 556, 8], [822, 694, 14], [848, 721, 14], [872, 712, 14], [885, 692, 14], [886, 592, 14], [862, 560, 16]]), over = (d) => (u, v, o) => { const a = Math.abs(u); o[0] = 3683 + d - 0.0035 * Math.max(0, a - 826) ** 2; o[1] = v; o[2] = -u; return o; };
@@ -88,7 +94,7 @@ export function bands(rows, flip = false) {
     for (let i = 0; i < n - 1; i++) { const a = base + i * 2; if (flip) idx.push(a, a + 3, a + 2, a, a + 1, a + 3); else idx.push(a, a + 2, a + 3, a, a + 3, a + 1); } }
   return geometry(pos, nor, uv, idx);
 }
-function buildBumper(B, note) {
+function buildBumper(B, K, note) {
   // Seen from above it runs across the tail, round the corner and forward beside the flap. Stations [x, z] with the heights of its top, its crease and its foot there [R]
   const mid = D.spline([[-885, 153], [-747, 70], [-690, 65], [-636, 63], [-470, 60], [-320, 57], [-276, 59], [-213, 84], [-150, 86], [-66, 85], [90, 83], [205, 80], [262, 60], [300, 57], [420, 56], [560, 56], [680, 56], [740, 69], [885, 152]]);
   const E = [[3722, 0], [3721, 200], [3718, 400], [3713, 600], [3706, 740], [3692, 820], [3668, 876], [3630, 922], [3580, 952], [3520, 966], [3460, 970], [3424, 970]], S = [0]; for (let i = 1; i < E.length; i++) S.push(S[i - 1] + Math.hypot(E[i][0] - E[i - 1][0], E[i][1] - E[i - 1][1]));
@@ -117,24 +123,24 @@ function buildBumper(B, note) {
   // the step: ribs in rows over both ends, and a plain ribbed strip between [R]
   for (const s of [1, -1]) for (let i = 0; i < 26; i++) for (let k = 0; k < 4; k++) { const z = s * (470 + i * 15.5 + k * 3), x = X(z) - 76 - k * 26; if (Math.abs(z) < 880 && !(i === 12 || i === 13)) B.add(plate([[-10.5, -4], [10.5, -4], [10.5, 4], [-10.5, 4]], 4, { e: 1.4, corner: 0, n: 1 }).rotateX(-Math.PI / 2).translate(x, T(z) - 1.6, z), 'trim'); }
   void note;
-  // under it: tow loop, hitch, socket, exhaust tips
-  B.add(tube([[3560, 66, 504], [3640, 40, 504], [3700, -22, 512], [3706, -36, 557], [3700, -22, 603], [3640, 40, 611], [3560, 66, 611]].map(([x, y, z]) => [x, y, -z]), 10, { r: 34, n: 12 }), 'under');
-  { const sq = (a) => [[-a, -a], [a, -a], [a, a], [-a, a]], h = plate(sq(33).map(p => [...p, 6]), 150, { e: 2, corner: 6, holes: [sq(25).map(p => [...p, 3])] }).rotateY(Math.PI / 2).translate(3556, 38, 4); B.add(h, 'under'); B.add(plate(sq(27), 2, { corner: 0, n: 1 }).rotateY(Math.PI / 2).translate(3620, 38, 4), 'dark'); }
+  // under it, and there whatever bumper is on: tow loop, hitch, socket, exhaust tips
+  K.add(tube([[3560, 66, 504], [3640, 40, 504], [3700, -22, 512], [3706, -36, 557], [3700, -22, 603], [3640, 40, 611], [3560, 66, 611]].map(([x, y, z]) => [x, y, -z]), 10, { r: 34, n: 12 }), 'under');
+  { const sq = (a) => [[-a, -a], [a, -a], [a, a], [-a, a]], h = plate(sq(33).map(p => [...p, 6]), 150, { e: 2, corner: 6, holes: [sq(25).map(p => [...p, 3])] }).rotateY(Math.PI / 2).translate(3556, 38, 4); K.add(h, 'under'); K.add(plate(sq(27), 2, { corner: 0, n: 1 }).rotateY(Math.PI / 2).translate(3620, 38, 4), 'dark'); }
   // trailer plug with its lid and hinge ears, on the bracket that also holds the hitch [R]
-  B.add(roundBox(58, 54, 92, 9, 3).translate(3652, 40, 170), 'trim'); B.add(roundBox(10, 44, 42, 4, 2).translate(3683, 42, 192), 'grey'); B.add(roundBox(10, 44, 40, 4, 2).translate(3683, 42, 147), 'grey'); for (const z of [118, 222]) B.add(roundBox(26, 30, 16, 5, 2).translate(3664, 42, z), 'trim');
-  B.add(plate([[-118, -26, 12], [-70, -26, 12], [-52, -44, 10], [52, -44, 10], [70, -26, 12], [250, -26, 12], [250, 34, 8], [-118, 34, 8]], 7, { e: 1.5, corner: 6, holes: [circle(-88, 2, 11, 20), circle(88, 0, 12, 20)] }).rotateY(-Math.PI / 2).translate(3632, 22, 4), 'gloss'); B.add(bolt(11, 8, { sides: 6 }).rotateY(Math.PI / 2).translate(3634, 30, 244), 'satin'); B.add(roundBox(130, 40, 900, 8, 2).translate(3500, 92, 0), 'under');
+  K.add(roundBox(58, 54, 92, 9, 3).translate(3652, 40, 170), 'trim'); K.add(roundBox(10, 44, 42, 4, 2).translate(3683, 42, 192), 'grey'); K.add(roundBox(10, 44, 40, 4, 2).translate(3683, 42, 147), 'grey'); for (const z of [118, 222]) K.add(roundBox(26, 30, 16, 5, 2).translate(3664, 42, z), 'trim');
+  K.add(plate([[-118, -26, 12], [-70, -26, 12], [-52, -44, 10], [52, -44, 10], [70, -26, 12], [250, -26, 12], [250, 34, 8], [-118, 34, 8]], 7, { e: 1.5, corner: 6, back: true, holes: [circle(-88, 2, 11, 20), circle(88, 0, 12, 20)] }).rotateY(-Math.PI / 2).translate(3632, 22, 4), 'gloss'); K.add(bolt(11, 8, { sides: 6 }).rotateY(Math.PI / 2).translate(3634, 30, 244), 'satin'); K.add(roundBox(130, 40, 900, 8, 2).translate(3500, 92, 0), 'under');
   // two tips side by side: each widens from its pipe and is cut a little aslant, longer at the top [R]
   for (const z of [398, 318]) {
     const all = merge([facing(lathe([[[31, 0], [31, 60], [33, 78], [38, 110], [39.5, 150], [39.5, 186]]], { segs: fewer(40, 12) }), 100, 0), facing(lathe([[[36.5, 186], [36.5, 150], [35, 110], [29, 78], [28, 0]]], { segs: fewer(40, 12) }), 100, 90), facing(lathe([[[39.5, 186], [38, 188.5], [36.5, 186]]], { segs: fewer(40, 12) }), 100, 0), plate(circle(0, 0, 29, 32), 2, { e: 0.5, corner: 0, n: 1 }).translate(0, 0, 40)]);
     const p = all.attributes.position; for (let k = 0; k < p.count; k++) { const t = Math.max(0, p.getZ(k) - 78) / 110; p.setZ(k, p.getZ(k) + p.getY(k) * 0.42 * t); }
-    B.add(all.rotateY(Math.PI / 2).rotateZ(-0.05).translate(3405, 6, z), 'steel');
+    K.add(all.rotateY(Math.PI / 2).rotateZ(-0.05).translate(3405, 6, z), 'steel');
   }
 }
 function buildSpare(B) {
   const S = D.SPARE;
   B.add(plate(circle(0, 0, 212, 64), 4, { e: 1, corner: 0, n: 1 }).rotateY(Math.PI / 2).translate(3722, S.y, 0), 'dark');
   // the carrier behind the wheel, the hub cap in front, the high brake light on its bracket
-  B.add(plate([[-150, -120, 40], [150, -120, 40], [150, 120, 40], [-150, 120, 40]], 90, { e: 12, corner: 30 }).rotateY(Math.PI / 2).translate(3650, S.y, 0), 'trim'); B.add(facing(lathe([[[88, 0], [88, 150], [70, 170]]], { segs: fewer(40, 12) }), 80, 0).rotateY(Math.PI / 2).translate(3700, S.y, 0), 'trim');
+  B.add(plate([[-150, -120, 40], [150, -120, 40], [150, 120, 40], [-150, 120, 40]], 90, { e: 12, corner: 30 }).rotateY(Math.PI / 2).translate(3650, S.y, 0), 'trim'); B.add(facing(lathe([[[88, 0], [88, 150], [70, 170], [0, 170]]], { segs: fewer(40, 12) }), 80, 0).rotateY(Math.PI / 2).translate(3700, S.y, 0), 'trim');
   B.add(plate([[-110, 0, 10], [110, 0, 10], [80, 330, 10], [-80, 330, 10]], 16, { e: 4, corner: 8 }).rotateY(Math.PI / 2).translate(3668, 780, 0), 'trim');
   const lens = [[-178, 1112, 8], [172, 1112, 8], [184, 1160, 8], [-190, 1160, 8]].map(([z, y, r]) => [-z, y, r]), house = [[-150, 1086, 14], [150, 1086, 14], [202, 1112, 6], [206, 1158, 12], [190, 1169, 10], [-190, 1169, 10], [-206, 1158, 12], [-202, 1112, 6]].map(([u, y, r]) => [u - 6, y, r]);
   const f = (d) => (u, v, o) => { o[0] = 3762 + d - 0.00012 * u * u; o[1] = v; o[2] = -u; return o; };
@@ -144,4 +150,4 @@ function buildSpare(B) {
     for (const [u, w] of [[-139, 58], [-73, 58], [-6, 60], [61, 58], [127, 58]]) B.add(drape(plate(dense(box(u - w / 2, u + w / 2, 1119, 1154, 9), 20), 4, { e: 3.2, corner: 0, n: 3 }), f(2.6)), 'ledoff');
     B.add(drape(plate(dense(roundPoly(S(1.01, 1.04), 14, fewer(8, 3)).map(p => [...p, 0]), 24), 19, { e: 13, corner: 0, n: 8 }), f(0)), 'redglass'); }
 }
-export function buildRear(M, { note = () => {} } = {}) { const B = new Bag(M, 'rear'), C = new Bag(M, 'bumper-rear'), T = new Bag(M, 'top-rear'), say = (s) => note('rear: ' + s); buildLamps(B, say); buildGate(B, say, T); buildBumper(C, say); buildSpare(B); const G = B.done(); G.add(C.done(), T.done()); return G; }
+export function buildRear(M, { note = () => {} } = {}) { const B = new Bag(M, 'rear', TAIL('rear-middle')), C = new Bag(M, 'bumper-rear', TAIL('bumper-rear-middle')), T = new Bag(M, 'top-rear'), say = (s) => note('rear: ' + s); buildLamps(B, say); buildGate(B, say, T); buildBumper(C, B, say); buildSpare(B); const G = B.done(); G.add(C.done(), T.done()); return G; }

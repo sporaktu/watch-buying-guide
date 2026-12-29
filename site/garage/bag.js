@@ -6,12 +6,18 @@ import { mirrorZ, frame } from './panel.js';
 
 export const ready = (g) => { for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n); if (!g.index) { const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); } if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; };
 export class Bag {
-  constructor(M, name) { this.M = M; this.name = name; this.sets = new Map(); }
+  /** apart: { name, holds(box), seen(eye) }: what lies wholly where `holds` says goes into a group of its own, drawn only while the eye stands where it can be seen. */
+  constructor(M, name, apart = null) { this.M = M; this.name = name; this.sets = new Map(); this.apart = apart; this.inner = apart && new Bag(M, apart.name); }
   /** two: also on the other side of the truck. */
-  add(g, mat, two = false) { if (!this.M[mat]) throw new Error('no material ' + mat); if (!this.sets.has(mat)) this.sets.set(mat, []); const L = this.sets.get(mat); L.push(ready(g)); if (two) L.push(ready(mirrorZ(g))); return this; }
+  add(g, mat, two = false) { if (!this.M[mat]) throw new Error('no material ' + mat); if (this.inner) { g.computeBoundingBox(); if (this.apart.holds(g.boundingBox, Math.max(-g.boundingBox.min.z, g.boundingBox.max.z))) { this.inner.add(g, mat, two); return this; } } if (!this.sets.has(mat)) this.sets.set(mat, []); const L = this.sets.get(mat); L.push(ready(g)); if (two) L.push(ready(mirrorZ(g))); return this; }
+  /** Moves everything added so far. */
+  shift(x, y, z) { for (const L of this.sets.values()) for (const g of L) g.translate(x, y, z); this.inner?.shift(x, y, z); }
   both(g, mat) { return this.add(g, mat, true); }
-  done() { const G = new THREE.Group(); G.name = this.name; for (const [m, L] of this.sets) { const o = new THREE.Mesh(merge(L), this.M[m]); o.name = `${this.name} ${m}`; if (this.M[m].transparent) o.renderOrder = 2; G.add(o); } return G; }
+  done() { const G = new THREE.Group(); G.name = this.name; for (const [m, L] of this.sets) { const o = new THREE.Mesh(merge(L), this.M[m]); o.name = `${this.name} ${m}`; if (this.M[m].transparent) o.renderOrder = 2; G.add(o); }
+    if (this.inner) { const I = this.inner.done(), { seen } = this.apart; I.userData.eye = (p) => { const on = seen(p); for (const o of I.children) o.visible = on; }; G.add(I); } return G; }
 }
+/** The middle of the nose: out of sight once the eye is behind it. The backs of the tail lamps: out of sight from in front of them. */
+export const NOSE = (name) => ({ name, holds: (b, z) => b.max.x < -500 && z < 815, seen: (p) => p.x < 2900 }), TAIL = (name) => ({ name, holds: (b, z) => b.min.x > 3600 && z < 830, seen: (p) => p.x > 900 || p.y - 900 > 0.7 * (3640 - p.x) });
 /** Lays a part modelled flat (x, y, height z) on a surface: x and y are the surface's own directions u and v. */
 export function drape(g, surf, side = 1) {
   const p = g.attributes.position, n = g.attributes.normal, f = { p: [0, 0, 0], n: [0, 0, 0], du: [0, 0, 0], dv: [0, 0, 0] };

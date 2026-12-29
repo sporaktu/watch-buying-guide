@@ -6,6 +6,7 @@ import { pickQuality, holdTo } from '../watch3d/kit/quality.js';
 import { ROOM, makeRoom, makeGround, lookOf, toneCurve } from './studio.js';
 import { makeShared, makeMaterials, onFlare } from './materials.js';
 import { loadShade, LEVELS } from './baked.js';
+import { shapeOf, isStock } from './bronco-raptor/parts.js';
 
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
@@ -13,7 +14,7 @@ export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 
 /** The levels: which cut of the truck each shows (baked.js), and how its edges are smoothed. */
 const LEVEL = { full: { ...LEVELS.full, cut: 'full', samples: 4 }, tablet: { ...LEVELS.full, cut: 'full', samples: 4, reach: 3000 }, light: { ...LEVELS.light, cut: 'light', samples: 4 }, lightest: { ...LEVELS.lightest, cut: 'lightest', samples: 0 } };
 
-export async function mount(box, { build, colours, lightUrl, look = 'light', colour, wheels = 'forged', still = false, extras = {}, onReady, onView } = {}) {
+export async function mount(box, { build, colours, lightUrl, look = 'light', colour, slots = [], extrasOf = [], makePart, still = false, extras = {}, onReady, onView } = {}) {
   const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now(); detail.k = level.detail;
   const canvas = document.createElement('canvas'); canvas.className = 'garage3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: level.samples > 0, alpha: true, powerPreference: 'default' });
@@ -25,15 +26,22 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   const shared = makeShared(shade), pick = (id) => colours.find(c => c.id === id) || colours[0]; let now = pick(colour), M = makeMaterials(shared, now), truck, room = makeRoom(renderer, quality.room, look);
   scene.environment = room.texture; shared.roomFill.value.set(...lookOf(look).fill);
   let ground = makeGround(look, shade); scene.add(ground);
-  truck = build(M, { fine: level.fine, near: level.reach > 0, most: quality.texture, wheels, note: (s) => { H.notes.push(s); if (/failed/.test(s)) H.errors.push(s); } }); scene.add(truck);
+  const how = { fine: level.fine, near: level.reach > 0, most: quality.texture, note: (s) => { H.notes.push(s); if (/failed/.test(s)) H.errors.push(s); } }; truck = build(M, how); scene.add(truck);
   const lit = () => { const odd = shade.onto(truck); if (odd.length) H.notes.push(`no baked light for ${odd.length}: ${odd.slice(0, 4).join(', ')}`); }; lit();
   H.built = performance.now() - t0;
 
+  // the parts that can be swapped: made and lit when first asked for, then only shown or hidden
+  const worn = Object.fromEntries(slots.map(s => [s.id, s.items[0].id])), made = new Map(); let asked = 0;
+  const show = () => {
+    let drop = 0; const names = []; truck.traverse(o => { if (slots.some(s => isStock(s, o))) o.visible = !slots.some(s => isStock(s, o) && shapeOf(s.items.find(i => i.id === worn[s.id])) !== s.items[0].id); }); for (const s of slots) { const item = s.items.find(i => i.id === worn[s.id]), shape = shapeOf(item), kept = s.items[0].id === shape; for (const i of s.items) { const g = made.get(`${s.id}-${i.id}`); if (g) g.visible = i.id === shape; } if (!kept) { names.push(`${s.id}-${shape}`); made.get(`${s.id}-${shape}`)?.userData.finish?.(item.finish); } drop = Math.max(drop, item.drop || 0); }
+    shade.wear(names); lit(); ground.position.y = -drop; H.drop = drop; H.worn = { ...worn }; dirty = true;
+  };
+
   // the view
-  const view = { ...HOME }, goal = { ...HOME }; let side = null, turning = !still, touched = -1e9, last = 0, dirty = true, raf = 0, gone = false;
+  const view = { ...HOME }, goal = { ...HOME }; let side = null, turning = !still, touched = -1e9, last = 0, dirty = true, more = 0, raf = 0, gone = false;
   const wide = () => { const r = box.clientWidth / Math.max(1, box.clientHeight); return r < 1.55 ? clamp(1.55 / r, 1, 3.4) : 1; };     // a narrow box stands further off, so the whole truck is in it
   function aim() {
-    const a = view.az * DEG, e = view.el * DEG, d = view.dist * wide(), c = Math.cos(e), y = Math.max(-395, view.y + d * Math.sin(e));
+    const a = view.az * DEG, e = view.el * DEG, d = view.dist * wide(), c = Math.cos(e), y = Math.max(-395 - (H.drop || 0), view.y + d * Math.sin(e));
     camera.fov = view.fov; camera.position.set(view.x - Math.cos(a) * c * d, y, view.z + Math.sin(a) * c * d); camera.lookAt(view.x, view.y, view.z);
     camera.near = Math.max(60, d - 5200); camera.far = d + 9000; camera.updateProjectionMatrix();
   }
@@ -43,14 +51,15 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   }
   /** Turns the studio so that its dark side is behind the eye. */
   function light() { const x = camera.position.x - ROOM.mid[0], z = camera.position.z - ROOM.mid[1], l = Math.hypot(x, z) || 1, s = x / l, c = z / l; shared.roomTurn.value.set(c, 0, -s, 0, 1, 0, s, 0, c); }
-  const eye = () => truck.traverse(o => o.userData.eye?.(camera.position, level.reach));
+  const eye = () => H.cullOff || truck.traverseVisible(o => o.userData.eye?.(camera.position, level.reach));
   const draw = () => { aim(); light(); eye(); renderer.render(scene, camera); };
   function tick(t) {
     raf = requestAnimationFrame(tick); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
     if (document.hidden) return;
     if (turning && t - touched > REST_MS) { goal.az += dt * 360 / TURN_S; view.az += dt * 360 / TURN_S; dirty = true; }
     const k = 1 - Math.exp(-dt * 9); for (const n of ['az', 'el', 'dist', 'x', 'y', 'z', 'fov']) { const s = goal[n] - view[n]; if (Math.abs(s) > 1e-3 * (n === 'dist' ? 100 : 1)) { view[n] += s * k; dirty = true; } }
-    if (dirty) { dirty = false; draw(); H.frames = (H.frames || 0) + 1; onView && onView(view); }
+    // a frame can lose a part on some cards, so a few more are drawn once the truck stands still
+    if (dirty) more = 4; if (dirty || more-- > 0) { dirty = false; draw(); H.frames = (H.frames || 0) + 1; onView && onView(view); }
   }
   // hands
   const down = new Map(); let gap = 0;
@@ -77,18 +86,21 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
     setColour(id) { now = pick(id); M.paint.userData.set(now); M.flare.userData.set(onFlare(now)); M.sideview.userData.set(now); H.colour = now.id; canvas.setAttribute('aria-label', `Ford Bronco Raptor in ${now.name}, in 3D`); dirty = true; },
     /** Black flares are Ford's option 90C, the side graphic its option 50D. */
     setFlares(black) { truck.traverse(o => { if (o.isMesh && /^flare/.test(o.name)) o.material = black ? M.lowgloss : M.flare; }); H.flares = black; dirty = true; },
-    /** The pieces that can be taken off: top, bumper-front, bumper-rear, wheels. */
     /** The amber running lights: ring, bar and grille lamps. */
     setLamps(on) { M.pipe.userData.lit(on); H.lamps = on; dirty = true; },
-    setPiece(name, on) { truck.traverse(o => { if (o.isGroup && (o.name === name || o.name === name + '-rear' && name === 'top')) o.visible = on; }); dirty = true; },
-    setWheels(kind) { truck.traverse(o => { if (o.userData.wheels) H.wheels = o.userData.wheels(kind); }); lit(); dirty = true; },
+    /** Puts a part on: setPart('wheels', 'standard'). Asking again before the last one has come leaves the last one asked for. */
+    async setPart(slot, id) {
+      const s = slots.find(q => q.id === slot), item = s?.items.find(i => i.id === id); if (!item) return false; const name = `${slot}-${shapeOf(item)}`, extra = extrasOf.find(e => e.name === name), turn = ++asked; s.asked = turn;
+      if (extra && !made.has(name)) { const [g, sad] = await Promise.all([makePart(M, extra, how), shade.add(name, lightUrl(level.cut, name))]); if (sad) H.notes.push(sad); if (!made.has(name)) { made.set(name, g); g.visible = false; truck.add(g); } }
+      if (gone || s.asked !== turn) return false; worn[slot] = id; show(); draw(); return true;
+    },
     async setGraphic(on) { if (on && !side) { const { graphic, AREA } = await extras.graphic(); side = [graphic(Math.min(2048, quality.texture)), AREA]; } M.paint.userData.side(on ? side[0] : null, on ? side[1] : null); H.graphic = on; dirty = true; },
-    setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
+    setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); ground.position.y = -(H.drop || 0); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
     turn(on) { turning = on; dirty = true; }, draw,
     counts() { renderer.info.reset(); draw(); const i = renderer.info.render; return { triangles: i.triangles, calls: i.calls }; },
     unmount() { gone = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); canvas.remove(); },
   });
-  H.setColour(now.id); box.dataset.look = look;
+  H.setColour(now.id); box.dataset.look = look; if (slots.length) show();
   draw(); renderer.getContext().finish();
   if (!gone) raf = requestAnimationFrame((t) => { last = t; tick(t); });
   H.ready = !H.errors.length; H.shown = performance.now() - t0; onReady && onReady(H);

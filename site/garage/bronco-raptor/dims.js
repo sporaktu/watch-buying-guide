@@ -96,7 +96,7 @@ export function shell(u, y, o) {
   if (u <= c.x) { o[0] = u; o[1] = y; o[2] = sideZ(u, y); return o; }
   const Z = sideZ(c.x, y), X = REAR_X(y), t = (u - c.x) / c.len;
   if (t < 1) { const a = t * Math.PI / 2; o[0] = c.x + (X - c.x) * Math.sin(a) ** (2 / c.n) - recess(u, y); o[1] = y; o[2] = c.z + (Z - c.z) * Math.cos(a) ** (2 / c.n); return o; }
-  const z = c.z - (u - c.x - c.len); o[0] = X + 10 * (1 - (z / c.z) ** 2) - recess(u, y) - 15 * smooth(1, 0.5, Math.hypot((z - 515) / 62, (y - 634) / 62)); o[1] = y; o[2] = z; return o;
+  const z = c.z - (u - c.x - c.len); o[0] = X + 10 * (1 - (z / c.z) ** 2) - recess(u, y) - 15 * smooth(1.05, 0.42, Math.hypot((z - 515) / 62, (y - 634) / 62)); o[1] = y; o[2] = z; return o;
 }
 /** The tailgate's middle lies back from the band above it and the one below; the lamps stand in the same recess. */
 const recess = (u, y) => 16 * smooth(458, 494, y) * (1 - smooth(809, 818, y)) * smooth(CORNER.x + CORNER.len - 70, CORNER.x + CORNER.len, u);

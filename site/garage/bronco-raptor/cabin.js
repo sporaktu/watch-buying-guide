@@ -34,7 +34,7 @@ export function buildCabin(M) {
   pole([[1040, 1328, 640], [1800, 1376, 640], [2560, 1376, 632], [3330, 1356, 610]], 28); pole([[1750, 100, 740], [1768, 880, 742], [1800, 1376, 640]], 34); pole([[2540, 420, 740], [2590, 920, 735], [2590, 1372, 632]], 34); pole([[2590, 1370, 632], [2900, 1200, 690], [3420, 930, 706], [3440, 640, 706]], 26);
   for (const x of [1800, 2590]) B.add(tube([[x, 1376, -650], [x, 1376, 650]], 30, { n: 16 }), 'seat');
   B.both(roundBox(150, 14, 520, 7, 3).rotateZ(0.2).translate(1120, 1344, 330), 'seat'); B.add(roundBox(26, 62, 230, 14, 4).rotateZ(-0.1).translate(1052, 1262, 0), 'gloss'); B.add(roundBox(70, 90, 130, 20, 3).translate(1010, 1320, 0), 'seat');
-  B.add(plate([[-600, 0, 6], [600, 0, 6], [600, 6, 3], [-600, 6, 3]], 6, { corner: 2 }).rotateY(-Math.PI / 2).translate(3500, 930, 0), 'seat');
+  B.add(plate([[-600, 0, 2.6], [600, 0, 2.6], [600, 6, 2.6], [-600, 6, 2.6]], 6, { e: 1.2, corner: 2 }).rotateY(-Math.PI / 2).translate(3500, 930, 0), 'seat');
   // the trim round each opening on the inside, which is why the clear part of a window is smaller than its glass
   const trimmed = (o, h) => { const g = plate(o, 26, { e: 6, corner: 20, n: 2, holes: [h], back: true }), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + D.glassZ(p.getX(i), p.getY(i)) - 62); g.computeVertexNormals(); B.both(g, 'lined'); };
   trimmed([[770, 880], [1800, 880], [1800, 1350], [1080, 1350]], [[930, 892, 30], [1622, 892, 30], [1660, 1262, 40], [1190, 1262, 60]]);
