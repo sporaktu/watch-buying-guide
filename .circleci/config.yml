@@ -1,0 +1,171 @@
+# Budget: 30,000 credits/month shared across the `sporaktu` org (with `sporaktu/echo`).
+# A small Linux Docker container (1 vCPU, 2 GB RAM) burns 5 credits/min, billed per second.
+#   - PR `checks` job (~20-30 s warm, no npm ci): ~2 credits/run
+#   - `main` `deploy` job (~50-75 s): ~5 credits/run
+#   - Scheduled `refresh-rates` job (~45-60 s, weekdays): ~5 credits/run
+# Total at Dec 2026 pace (~1,387 PR checks + 246 deploys + 22 weekday rate refreshes):
+# ~3,200-4,850 credits/month (~11-16% of 30,000; ~2,000-3,200 with auto-cancel ON),
+# leaving ~25,000+ credits/month for `sporaktu/echo` macOS builds.
+#
+# Workflows:
+#   checks        : every non-`main` branch / PR push. Runs `data.mjs --check` and `embeds.mjs --check`
+#                   (zero npm deps, never deploys).
+#   deploy        : pushes to `main` only. Runs `npm ci`, data + embeds checks, `npm run build`
+#                   (stamping CIRCLE_SHA1 and refreshing ECB rates fail-safe into dist/data/rates.json),
+#                   and `npx wrangler deploy` when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set.
+#   refresh-rates : opt-in / scheduled pipeline on `main` (`refresh_rates: true`). Rebuilds with fresh
+#                   ECB rates and deploys without repeating the data check on an unchanged commit.
+#
+# Project settings that matter as much as this file (Project Settings > Advanced):
+#   - "Auto-cancel redundant workflows": ON
+#   - "Only build pull requests": ON (`main` and scheduled pipelines still build)
+#
+# Schedule Trigger (Project Settings > Triggers > Add Trigger > Schedule):
+#   - Branch: `main`
+#   - Schedule: `30 16 * * 1-5` (16:30 UTC Mon-Fri, after the ECB's ~16:00 CET weekday update)
+#   - Pipeline parameter: `refresh_rates` (boolean) = `true`
+#
+# Secrets (Project Settings > Environment Variables — scoped strictly to this project):
+#   - CLOUDFLARE_API_TOKEN  : custom token with Account: Workers Scripts (Edit), Account Settings (Read),
+#                             and User: User Details (Read) for User tokens (or Zone: Workers Routes Edit
+#                             if custom domains are ever moved into wrangler.jsonc).
+#   - CLOUDFLARE_ACCOUNT_ID : Cloudflare account ID.
+#   If either variable is unset, the deploy step exits 0 cleanly without deploying.
+
+version: 2.1
+
+parameters:
+  node:
+    type: string
+    default: "24.24"
+  refresh_rates:
+    type: boolean
+    default: false
+
+executors:
+  linux:
+    docker:
+      - image: cimg/node:<< pipeline.parameters.node >>
+    resource_class: small
+    environment:
+      # Cap bake-check workers to 1 on a 1 vCPU / 2 GB container so cold bake checks never OOM
+      # if os.availableParallelism() reports the host core count.
+      BAKE_WORKERS: "1"
+      WRANGLER_HIDE_BANNER: "true"
+
+commands:
+  npm-ci:
+    steps:
+      - restore_cache:
+          keys:
+            - npm-v1-{{ arch }}-{{ checksum "package-lock.json" }}
+            - npm-v1-{{ arch }}-
+      - run:
+          name: Install build and deploy dependencies
+          command: npm ci --cache ~/.npm --prefer-offline
+      - save_cache:
+          key: npm-v1-{{ arch }}-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+
+  run-checks:
+    steps:
+      - run:
+          name: Compute bake-check cache key
+          command: |
+            node --input-type=module -e '
+              import { createHash } from "node:crypto";
+              import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+              import path from "node:path";
+              const h = createHash("sha256");
+              for (const dir of ["site/watch3d", "tools/bake"]) {
+                const files = readdirSync(dir, { recursive: true, withFileTypes: true })
+                  .filter((e) => e.isFile() && /\.(?:js|json)$/.test(e.name))
+                  .map((e) => path.join(e.parentPath, e.name))
+                  .sort();
+                for (const f of files) h.update(f).update("\0").update(readFileSync(f)).update("\0");
+              }
+              writeFileSync("/tmp/bake-cache.key", h.digest("hex").slice(0, 20));
+            '
+      - restore_cache:
+          keys:
+            - bakes-v1-{{ checksum "/tmp/bake-cache.key" }}
+            - bakes-v1-
+      - run:
+          name: Check site/data/
+          no_output_timeout: 25m
+          environment:
+            TMPDIR: /tmp/watch3d-bakes
+          command: |
+            mkdir -p "$TMPDIR"
+            node tools/data.mjs --check
+      - save_cache:
+          key: bakes-v1-{{ checksum "/tmp/bake-cache.key" }}
+          paths:
+            - /tmp/watch3d-bakes
+      - run:
+          name: Check share pages and preview images
+          command: node tools/embeds.mjs --check
+
+  build-and-deploy:
+    steps:
+      - run:
+          name: Build dist/ and refresh exchange rates
+          command: npm run build -- --version "$CIRCLE_SHA1" --fetch-rates
+      - run:
+          name: Deploy dist/ to Cloudflare Workers Static Assets
+          command: |
+            if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+              echo "CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not set; skipping deploy."
+              exit 0
+            fi
+            npx wrangler deploy
+
+jobs:
+  checks:
+    executor: linux
+    steps:
+      - checkout
+      - run-checks
+
+  deploy:
+    executor: linux
+    steps:
+      - checkout
+      - npm-ci
+      - run-checks
+      - build-and-deploy
+
+  refresh-rates:
+    executor: linux
+    steps:
+      - checkout
+      - npm-ci
+      - build-and-deploy
+
+workflows:
+  checks:
+    when:
+      not: << pipeline.parameters.refresh_rates >>
+    jobs:
+      - checks:
+          filters:
+            branches:
+              ignore: main
+
+  deploy:
+    when:
+      not: << pipeline.parameters.refresh_rates >>
+    jobs:
+      - deploy:
+          filters:
+            branches:
+              only: main
+
+  refresh-rates:
+    when: << pipeline.parameters.refresh_rates >>
+    jobs:
+      - refresh-rates:
+          filters:
+            branches:
+              only: main
