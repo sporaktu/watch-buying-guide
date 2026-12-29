@@ -36,10 +36,10 @@ const clover = (q, r) => { const b = Math.acos(q / r) * 180 / Math.PI, n = fewer
 export function xl(name = '80', deep = 88) {
   const a = 56.2, L = { satinblack: [], bowl: [], bulb: [], lens: [], clearprism: [], ringbolt: [], print: [], gloss: [], inner: [] }, q = 21.6, r = 22.8;
   L.satinblack.push(plate(box(-a, a, -a, a, 36), 13, { e: 3, corner: 34, n: 3, steps: fewer(7, 3), back: true, holes: [clover(q, r)] }).translate(0, 0, -11));
-  L.satinblack.push(plate(box(-52, 52, -52, 52, 33), deep * 0.5, { e: 1.6, corner: 32, n: 2, steps: fewer(5, 2), back: true, holes: [circle(0, 0, 46.5, 28)] }).translate(0, 0, -deep * 0.5 - 10));
-  for (let k = 0; k < fewer(5, 3); k++) L.satinblack.push(roundBox(76, 3.4, deep * 0.42, 1, 1).translate(0, -34 + k * 68 / (fewer(5, 3) - 1), -deep * 0.76)); L.satinblack.push(roundBox(60, 74, deep * 0.3, 6, 2).translate(0, 0, -deep * 0.62));
+  L.satinblack.push(plate(box(-52, 52, -52, 52, 33), deep * 0.5, { e: 1.6, corner: 32, n: 2, steps: fewer(5, 2), back: true, holes: [clover(q, r + 0.7)] }).translate(0, 0, -deep * 0.5 - 10));
+  if (detail.k > 0.4) for (let k = 0; k < fewer(5, 3); k++) L.satinblack.push(roundBox(76, 3.4, deep * 0.42, 1, 1).translate(0, -34 + k * 68 / (fewer(5, 3) - 1), -deep * 0.76)); L.satinblack.push(roundBox(60, 74, deep * 0.3, 6, 2).translate(0, 0, -deep * 0.62));
   L.inner.push(plate(circle(0, 0, 49, 32), 1, { e: 0.3, corner: 0, n: 1 }).translate(0, 0, -25));
-  for (const x of [-q, q]) for (const y of [-q, q]) { L.bowl.push(cup(r - 1.2, y > 0 ? 22 : 14, 18).translate(x, y, -1)); L.bulb.push(plate(circle(0, 0, 4.6, 10), 1.4, { e: 0.4, corner: 0, n: 1 }).translate(x, y, y > 0 ? -21 : -13)); }
+  for (const x of [-q, q]) for (const y of [-q, q]) { L.bowl.push(cup(r - 1.2, y > 0 ? 22 : 14, 30).translate(x, y, -1)); L.bulb.push(plate(circle(0, 0, 4.6, fewer(10, 6)), 1.4, { e: 0.4, corner: 0, n: 1 }).translate(x, y, y > 0 ? -21 : -13)); }
   // the floodlight's ribs over the two lower bowls
   const ribs = fewer(7, 3); for (const x of [-q, q]) for (let k = 0; k < ribs; k++) { const d = (k - (ribs - 1) / 2) * 38 / ribs, h = Math.sqrt(Math.max(0, 20.5 ** 2 - d * d)); L.clearprism.push(plate(box(x + d - 13 / ribs, x + d + 13 / ribs, -q - h, -q + h, 0), 1.6, { e: 0.7, corner: 0, n: 1 }).translate(0, 0, -2.4)); }
   // the boss where the four bowls meet, with the maker's hexagon

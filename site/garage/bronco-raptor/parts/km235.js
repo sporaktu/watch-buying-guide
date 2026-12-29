@@ -18,7 +18,7 @@ const kmc = (h, t, e = 0.3, wide = 1.12) => K.map(L => plate(L.map(([x, y]) => [
 
 function face() {
   const holes = [circle(0, 0, 105, 96)], L = []; for (let k = 0; k < 8; k++) { holes.push(cut(turn(HOUSE, 45 * k))); holes.push(cut(turn(TENT, 45 * k + 22.5))); }
-  L.push(plate(circle(0, 0, 200, 144), 30, { e: 4.6, corner: 0, n: fewer(4, 1), holes, back: true }).translate(0, 0, FACE - 30));
+  L.push(plate(circle(0, 0, 200, 120), 30, { e: 4.6, corner: 0, n: fewer(3, 1), holes, back: true }).translate(0, 0, FACE - 30));
   // the bowl the cap sits in, and the long curve from the face up to the ring
   L.push(facing(lathe([[[109.6, FACE - 3], [108.8, FACE + 0.5], [106, FACE - 1], [97, FACE - 10], [86, FACE - 20], [78, FACE - 24], [44, FACE - 24]]], segs(96)), -200, 0));
   L.push(facing(lathe([[[188.4, FACE - 2], [189.4, FACE + 0.6], [191.6, FACE + 6], [193.4, FACE + 18], [194, FRONT - 14]]], segs(96)), 90, 400));
@@ -28,8 +28,8 @@ function face() {
   return merge(L);
 }
 function ring() {
-  const L = [], holes = [circle(0, 0, 192.6, 96)], pockets = []; for (let i = 0; i < 24; i++) { holes.push(circle(...polar(212, 7.5 + 15 * i), 12.4, fewer(24, 12))); if (i % 12) { const P = [[-9.6, 224, 4], [9.6, 224, 4], [7.8, 212, 0], [9.6, 199.6, 4], [-9.6, 199.6, 4], [-7.8, 212, 0]]; holes.push(cut(turn(P, 15 * i))); pockets.push(P.map(p => p) && turn(grow(P, 1.5), 15 * i)); } }
-  L.push(plate(circle(0, 0, 234, 144), 16, { e: 1.3, corner: 0, n: fewer(2, 1), holes }).translate(0, 0, FRONT - 16));
+  const L = [], holes = [circle(0, 0, 192.6, 96)], pockets = []; for (let i = 0; i < 24; i++) { holes.push(circle(...polar(212, 7.5 + 15 * i), 12.4, fewer(18, 12))); if (i % 12) { const P = [[-9.6, 224, 4], [9.6, 224, 4], [7.8, 212, 0], [9.6, 199.6, 4], [-9.6, 199.6, 4], [-7.8, 212, 0]]; holes.push(cut(turn(P, 15 * i))); pockets.push(P.map(p => p) && turn(grow(P, 1.5), 15 * i)); } }
+  L.push(plate(circle(0, 0, 234, 120), 16, { e: 1.3, corner: 0, n: 1, holes }).translate(0, 0, FRONT - 16));
   L.push(facing(lathe([[[233, FRONT - 0.2], [237.5, FRONT - 1.6], [240.5, FRONT - 5], [241, FRONT - 14], [238, FRONT - 20], [226, FRONT - 20]]], segs(144)), FRONT - 14, 220), facing(lathe([[[193, FRONT - 0.6], [192, FRONT - 3], [192, FRONT - 20]]], segs(96)), 90, 400));
   const floor = (P, z) => plate(cut(P), 2, { e: 0.6, corner: 0, n: 1 }).translate(0, 0, z);
   // the pockets are scooped: deepest at the inner side
@@ -37,7 +37,7 @@ function ring() {
   for (let i = 0; i < 24; i++) L.push(plate(circle(...polar(212, 7.5 + 15 * i), 14, 12), 1, { e: 0.3, corner: 0, n: 1 }).translate(0, 0, FRONT - 10));
   return merge(L);
 }
-const bolts = () => { const L = []; for (let i = 0; i < 24; i++) { const [x, y] = polar(212, 7.5 + 15 * i); L.push(plate(circle(0, 0, 12, 18), 1.6, { e: 0.5, corner: 0, n: 1 }).translate(x, y, FRONT - 9), plate(Array.from({ length: 6 }, (_, j) => [...polar(11, 60 * j + 11 * i), 1]), 7, { e: 1, corner: 0, n: 1, steps: 1 }).translate(x, y, FRONT - 7.6)); if (detail.k >= 1) for (let j = 0; j < 6; j++) L.push(plate(turn([[-0.5, 3.6, 0], [0.5, 3.6, 0], [0.5, 7.6, 0], [-0.5, 7.6, 0]], 60 * j + 11 * i + 30), 0.35, { e: 0.15, corner: 0, n: 1 }).translate(x, y, FRONT - 0.7)); } return merge(L); };
+const bolts = () => { const L = []; for (let i = 0; i < 24; i++) { const [x, y] = polar(212, 7.5 + 15 * i); L.push(plate(circle(0, 0, 12, 14), 1.6, { e: 0.5, corner: 0, n: 1 }).translate(x, y, FRONT - 9), plate(Array.from({ length: 6 }, (_, j) => [...polar(11, 60 * j + 11 * i), 1]), 7, { e: 1, corner: 0, n: 1, steps: 1 }).translate(x, y, FRONT - 7.6)); if (detail.k >= 1) for (let j = 0; j < 6; j++) L.push(plate(turn([[-0.5, 3.6, 0], [0.5, 3.6, 0], [0.5, 7.6, 0], [-0.5, 7.6, 0]], 60 * j + 11 * i + 30), 0.35, { e: 0.15, corner: 0, n: 1 }).translate(x, y, FRONT - 0.7)); } return merge(L); };
 function cap() {
   const holes = [circle(0, 0, 50, 64)], z = FACE - 22; for (let k = 0; k < 6; k++) holes.push(circle(...polar(67.5, 30 + 60 * k), 17.5, 32));
   // the plate is scalloped round the nuts: its outer edge runs between them

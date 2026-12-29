@@ -28,7 +28,7 @@ export function build(M) {
   for (const s of [1, -1]) {
     const y = at([0, MID + s * 184])[1], bolted = (x, yy, r, m = 'satin', d = 3678) => B.add(hex(r).rotateY(Math.PI / 2).translate(d, yy, -at([x, 0])[0]), m);
     put(box(at([963, 0])[0], at([1010, 0])[0], y - 17, y + 17, 17), 3677.4, 1.2, 'dark', { e: 0.4, corner: 0, n: 1 }); bolted(976, y, 8); put(circle(at([940, 0])[0], y, 4, 14), 3677.4, 0.9, 'dark', { e: 0.3, corner: 0, n: 1 }); bolted(844, y + s * 1, 8, 'satin', 3658);
-    B.add(roundBox(44, 56, 26, 8, 3).translate(3654, y, -652), 'hammer'); B.add(tube([[3668, y - 27, -646], [3668, y + 27, -646]], 12, { n: 16 }), 'hammer'); B.add(plate([[-62, -24, 4], [0, -27, 4], [0, 27, 4], [-62, 24, 6]], 13, { e: 3, corner: 5, n: 2 }).rotateY(Math.PI / 2).translate(3646, y, -716 - 0), 'hammer');
+    B.add(roundBox(44, 56, 26, 8, 3).translate(3654, y, -652), 'hammer'); B.add(tube([[3668, y - 27, -646], [3668, y + 27, -646]], 12, { n: 16 }), 'hammer'); B.add(plate([[-34, -31, 5], [0, -31, 5], [0, 31, 5], [-34, 31, 5]], 30, { e: 5, corner: 5, n: 3 }).rotateY(Math.PI / 2).translate(3640, y, -688), 'hammer');
   }
   // the carrier's two bolts through its inner end, where it can be seen beside the spare
   for (const s of [1, -1]) B.add(hex(9).rotateY(Math.PI / 2).translate(3659, at([0, MID + s * 110])[1], -at([640, 0])[0]), 'satin'); void detail;

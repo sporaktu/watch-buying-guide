@@ -29,7 +29,7 @@ export function build(M) {
     put(facing(lathe([[[36, 0], [71, 0], [73, 2], [73, 7], [71, 9], [36, 9]]], { segs: fewer(48, 14) }), 4.5, 50).rotateY(Math.PI / 2).translate(s * 122 - 4.5, 84, 0), 'satin');
   }
   // the rope lies in 24 turns on the drum; a tie bar runs above and below it
-  { const n = 24, w = 236 / n, run = []; for (let i = 0; i <= n * (fewer(4, 2)); i++) { const t = i / fewer(4, 2); run.push([57 + 4.6 * Math.abs(Math.sin(Math.PI * t)), -118 + t * w]); } put(facing(lathe([run.map(([r, z]) => [r, z])], { segs: fewer(48, 14) }), 0, 0).rotateY(Math.PI / 2).translate(0, 84, 0), 'rope'); }
+  { const n = 24, w = 236 / n, run = []; for (let i = 0; i <= n * (fewer(4, 2)); i++) { const t = i / fewer(4, 2); run.push([57 + 4.6 * Math.abs(Math.sin(Math.PI * t)), -118 + t * w]); } put(facing(lathe([run.map(([r, z]) => [r, z])], { segs: fewer(30, 14) }), 0, 0).rotateY(Math.PI / 2).translate(0, 84, 0), 'rope'); }
   put(roundBox(250, 14, 20, 5, 2).translate(0, 152, 40), 'satinblack'); put(roundBox(250, 12, 20, 5, 2).translate(0, 16, 40), 'satinblack');
   { const L = warn(52); for (const [m, G] of Object.entries(L)) for (const g of G) put(g.translate(0, 30, 74), m === 'red' ? 'badge' : m); put(plate(box(-34, 34, 12, 48, 6), 14, { e: 4, corner: 6, n: 2 }).translate(0, 0, 59.6), 'satinblack'); }
   // names on both ends

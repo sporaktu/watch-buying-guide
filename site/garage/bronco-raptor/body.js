@@ -154,7 +154,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     else { const u = S.uAt(2664); mk('flare-door', [[3, 2], [u, 2], [u, 110, 30], [3, 118]]); const T = S.uLip(538); mk(n, [[u + 1, 2], [S.len - 3, 2], [S.len - 3, S.wide, 30], [T, S.wide, 4], [T, 119], [u + 1, 113, 20]]);
       // the black step pad on the leg: a frame, and a field of fine ribs that is narrower at its top
       const pad = [[3, 120], [T - 1, 118], [T - 1, S.wide], [3, S.wide, 8]]; add('flare-step', panel({ surf: S.surf, outline: pad, ku, kv, gap: 1, roll: 3, flange: 20, back: true, side: -1, corner: 2, steps: 3, note: say('flare-step') }), M.trim);
-      const R = []; for (let a = 26; a < T - 24; a += 7.2) { const v0 = D.lerp(141, 178, D.smooth(T * 0.60, T * 0.72, a)); const V = (detail.k < 1 ? [0, 0.27, 0.47, 0.63, 1] : [0, 0.2, 0.36, 0.47, 0.58, 0.72, 1]).map(t => D.lerp(v0, 232, t)); R.push(drape(plate([...V.map(v => [a, v, 0]).reverse(), ...V.map(v => [a + 3.6, v, 0])], 2.6, { e: 1.1, corner: 0, n: 1 }), S.surf, -1)); } add('flare-ribs', merge(R), M.trim); }
+      const R = []; for (let a = 26, p = detail.k < 0.5 ? 12 : 7.2; a < T - 24; a += p) { const v0 = D.lerp(141, 178, D.smooth(T * 0.60, T * 0.72, a)); const V = (detail.k < 1 ? [0, 0.27, 0.47, 0.63, 1] : [0, 0.2, 0.36, 0.47, 0.58, 0.72, 1]).map(t => D.lerp(v0, 232, t)); R.push(drape(plate([...V.map(v => [a, v, 0]).reverse(), ...V.map(v => [a + p / 2, v, 0])], 2.6, { e: 1.1, corner: 0, n: 1 }), S.surf, -1)); } add('flare-ribs', merge(R), M.trim); }
   }
   // what stands behind the gaps
   {
