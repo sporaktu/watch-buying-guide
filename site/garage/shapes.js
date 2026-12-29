@@ -76,7 +76,8 @@ export const tube = (pts, radius, { r = 40, n = 14, up = [0, 1, 0], steps = 8, c
 
 /** A plate: an outline [[x, y, r?], ...] raised from z = 0 to `t`, its top edge rounded by `e`. Holes go right through. */
 export function plate(outline, t, { e = 1.5, corner = 3, holes = [], n = 3, steps = 5, back = false, note = null } = {}) {
-  const pos = [], nor = [], uv = [], idx = [], loops = [outline, ...holes].map((o, i) => { let p = roundPoly(o, corner, steps); if ((polyArea(p) > 0) !== (i === 0)) p.reverse(); return p.filter((a, k) => { const b = p[(k + 1) % p.length]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.02; }); });
+  const pos = [], nor = [], uv = [], idx = [], loops = [outline, ...holes].map((o, i) => { let p = roundPoly(i ? o : o.map(([x, y, r = corner]) => [x, y, r < e + 0.3 ? 0 : r]), corner, steps);      // an outer corner tighter than the rolled edge would fold over itself when the edge is set in, and the face then swallows its holes
+    if ((polyArea(p) > 0) !== (i === 0)) p.reverse(); return p.filter((a, k) => { const b = p[(k + 1) % p.length]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.02; }); });
   const norm = (p) => p.map((q, i) => { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length]; let ux = q[0] - a[0], uy = q[1] - a[1], vx = b[0] - q[0], vy = b[1] - q[1]; const lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1; ux /= lu; uy /= lu; vx /= lv; vy /= lv; const c = ux * vx + uy * vy; return { m: [(-uy - vy) / Math.max(0.5, 1 + c), (ux + vx) / Math.max(0.5, 1 + c)], n1: [uy, -ux], n2: [vy, -vx], hard: c < 0.75 }; });
   const tops = [];
   for (const p of loops) {

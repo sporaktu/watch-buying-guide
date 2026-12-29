@@ -43,13 +43,15 @@ const STATION = [
   [2660, spline([...LOW.map(([y, z]) => [y, z - 6]), [674, 896], [746, 886], [782, 877], [818, 864], [855, 846], [891, 825], [927, 803]])],
   [3330, spline([[60, 856], [250, 896], [430, 903], [600, 898], [700, 884], [760, 871], [856, 842], [900, 818], [927, 799]])],
 ];
+export const HANDLES = [1521, 2434];                                                                                     // the middle of each scoop [R]
 export const CREASE_Y = 257, GROOVE_Y = 783;
 export function sideZ(x, y) {
   const S = STATION; let z;
   if (x <= S[0][0]) z = S[0][1](y); else if (x >= S[4][0]) z = S[4][1](y);
   else { let i = 0; while (x > S[i + 1][0]) i++; const t = (x - S[i][0]) / (S[i + 1][0] - S[i][0]), w = t * t * t * (t * (6 * t - 15) + 10); z = lerp(S[i][1](y), S[i + 1][1](y), w); }
-  if (x > 640 && x < 2420) z -= 0.12 * hinge(CREASE_Y - y, 3);
-  const g = smooth(560, 600, x) * (1 - smooth(2690, 2730, x)); if (g > 0) z -= 3.2 * g * bump(y - GROOVE_Y, 6);      // the thin pressed line along the shoulder
+  if (x > 640 && x < 2420) z += (2.6 * bump(y - CREASE_Y, 7) - 0.27 * hinge(CREASE_Y - 4 - y, 4)) * smooth(690, 780, x) * (1 - smooth(2290, 2400, x));
+  const g = smooth(560, 660, x) * (1 - smooth(2630, 2760, x)); if (g > 0) z -= 3.2 * g * bump(y - GROOVE_Y, 6);      // the thin pressed line along the shoulder
+  for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1, 0.66, ((Math.abs(x - h) / 66) ** 3 + (Math.abs(y - 703) / 52) ** 3) ** (1 / 3));
   if (x < 300) z -= 72 * ((300 - x) / 860) ** 5;
   return z;
 }
@@ -93,22 +95,28 @@ export function shell(u, y, o) {
   const c = CORNER;
   if (u <= c.x) { o[0] = u; o[1] = y; o[2] = sideZ(u, y); return o; }
   const Z = sideZ(c.x, y), X = REAR_X(y), t = (u - c.x) / c.len;
-  if (t < 1) { const a = t * Math.PI / 2; o[0] = c.x + (X - c.x) * Math.sin(a) ** (2 / c.n); o[1] = y; o[2] = c.z + (Z - c.z) * Math.cos(a) ** (2 / c.n); return o; }
-  const z = c.z - (u - c.x - c.len); o[0] = X + 10 * (1 - (z / c.z) ** 2); o[1] = y; o[2] = z; return o;
+  if (t < 1) { const a = t * Math.PI / 2; o[0] = c.x + (X - c.x) * Math.sin(a) ** (2 / c.n) - recess(u, y); o[1] = y; o[2] = c.z + (Z - c.z) * Math.cos(a) ** (2 / c.n); return o; }
+  const z = c.z - (u - c.x - c.len); o[0] = X + 10 * (1 - (z / c.z) ** 2) - recess(u, y) - 15 * smooth(1, 0.5, Math.hypot((z - 515) / 62, (y - 634) / 62)); o[1] = y; o[2] = z; return o;
 }
+/** The tailgate's middle lies back from the band above it and the one below; the lamps stand in the same recess. */
+const recess = (u, y) => 16 * smooth(458, 494, y) * (1 - smooth(809, 818, y)) * smooth(CORNER.x + CORNER.len - 70, CORNER.x + CORNER.len, u);
 export const uOfZ = (z) => CORNER.x + CORNER.len + CORNER.z - z;      // on the tailgate
 
-// ---- the hood: flat at its edges, a raised middle that grows towards the windshield
-export const HOOD = { z: FENDER_IN, back: 585 };
-const lipX = (q) => -772 + 146 * q ** 2.3;                                                                                                          // [R]
-const RISE = spline([[0, 0], [26, 25], [61, 43], [120, 61], [252, 91], [392, 112], [572, 131], [772, 146], [1000, 156], [1360, 163]]);                    // [R] height over the lip (743), by the way back from it
-/** u is the way back from the front lip (0) to the cowl; v runs from the driver's edge (0) across to the other (2 * HOOD.z). */
+// ---- the hood: a wide raised middle, a valley about 100 mm inside each edge, and a curl up to the fender's ridge at the front corners
+export const HOOD = { z: FENDER_IN, len: 1357 };
+export const lipX = (q) => -772 + 146 * q ** 2.3;                                                                                                    // [R]
+export const hoodBack = (q) => 392 + 178 * smooth(0.36, 1.12, q);                                                                                     // [R] where it meets the cowl, off Ford's overhead picture
+const RISE = spline([[0, 0], [14, 17], [30, 29], [61, 43], [120, 61], [252, 91], [392, 112], [572, 131], [772, 146], [1000, 156], [1360, 163]]);         // [R] height over the lip (743), by the way back from it
+/** u is the way back from the front lip (0) to the cowl (HOOD.len); v runs from the driver's edge (0) across to the other (2 * HOOD.z). */
 export function hood(u, v, o) {
-  const z = HOOD.z - v, q = Math.abs(z) / HOOD.z, x = lipX(q) + u * (HOOD.back - lipX(q)) / (HOOD.back + 772);
-  const edge = fenderTop(lipX(1) + u * (HOOD.back - lipX(1)) / (HOOD.back + 772)), back = smooth(-420, 260, x), base = lerp(743 + RISE(u), edge, smooth(0.25, 1, q));
-  const dome = smooth(0.955, 0.70, q);
-  o[0] = x; o[1] = base + back * (30 * dome - 20 * smooth(0.62, 0, q)) - 4 * smooth(-500, -200, x) * bump(q - 0.93, 0.05); o[2] = z; return o;
+  const z = HOOD.z - v, q = Math.abs(z) / HOOD.z, x = lipX(q) + u * (hoodBack(q) - lipX(q)) / HOOD.len, w = u * 1164 / HOOD.len, b = smooth(150, 640, w);
+  const mid = 743 + RISE(w) + 9 * b, edge = fenderTop(lipX(1) + u * (hoodBack(1) - lipX(1)) / HOOD.len), low = lerp(743 + RISE(w), edge, 0.35 * b) - 21 * b;
+  o[0] = x; o[1] = low + (mid - low) * smooth(0.835, 0.665, q) + (edge - low) * smooth(0.835, 1.01, q); o[2] = z; return o;
 }
+/** The u of a place x on the hood at z. */
+export const uOfHood = (x, z) => { const q = Math.abs(z) / HOOD.z; return (x - lipX(q)) * HOOD.len / (hoodBack(q) - lipX(q)); };
+/** The black insert's edge, [x, z, corner radius], from the cowl round the front to the middle [R] off Ford's overhead picture. */
+export const INSERT = [[430, 538, 6], [352, 560, 30], [70, 540, 160], [-166, 372, 110]];
 
 // ---- the greenhouse: door glass and hardtop sides lean in
 export function glassZ(x, y) {
@@ -146,10 +154,12 @@ export function shield(u, v, o) {
 // ---- the roof: rails along both sides, a flatter middle, and a rounded shoulder down to the drip rail
 const SKY = spline([[1022, 1390], [1070, 1420], [1132, 1438], [1200, 1448], [1326, 1454.5], [1555, 1460], [1900, 1462], [2300, 1462], [2700, 1457], [3000, 1452], [3250, 1447], [3400, 1443.5], [3468, 1436], [3508, 1416], [3528, 1392]]);   // [R]
 export const ROOF = { z: 612, len: 190, seam1: 1826, seam2: 2566, eave: 1337, bow: 165 };
+/** Three raised bands run along the roof: |z| to 63, and 311 to 439 [R]. */
+const rib = (z) => (z < 190 ? 1 - smooth(60, 67, z) : smooth(308, 315, z) * (1 - smooth(436, 443, z)));
 export function roof(u, v, o) {              // v from 0 in the middle out to ROOF.z, then over the shoulder (len)
   const z = Math.abs(v), k = Math.sign(v) || 1, top = SKY(u), rear = smooth(2900, 3540, u);
   let y, w = z;
-  if (z <= ROOF.z) y = top - 14 * (1 - smooth(538, 566, z)) * smooth(1090, 1230, u) * (1 - smooth(3330, 3480, u)) + 17 * (1 - smooth(0, 560, z)) * smooth(1080, 1250, u);
+  if (z <= ROOF.z) y = top - 15 * (1 - smooth(543, 564, z)) * smooth(1090, 1230, u) * (1 - smooth(3400, 3490, u)) + 17 * (1 - smooth(0, 560, z)) * smooth(1080, 1250, u) + 8 * rib(z) * smooth(1180, 1300, u) * (1 - smooth(3400, 3487, u));
   else { const e = 1337, Z = glassZ(Math.min(u, 3420), e) + 6 - 26 * rear; round([ROOF.z, top], [1, 0], 27, [Z, e], unit(0.12, -1), 24, Math.min(1.1, (z - ROOF.z) / ROOF.len), _r); w = _r[0]; y = _r[1]; }
   o[0] = u; o[1] = y; o[2] = w * k; return o;
 }
