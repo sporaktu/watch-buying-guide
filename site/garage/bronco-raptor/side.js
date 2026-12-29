@@ -10,10 +10,12 @@ import { mark } from '../marks.js';
 import { vOfFender, fair, VENT } from './body.js';
 import { corner } from './front.js';
 import * as D from './dims.js';
+import { fewer } from '../detail.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), { smooth, lerp } = D;
 /** A moulded pod: one outline [x, y] carried from z0 to z1, rounded over at both ends, and shaped on the way by `at(t) -> [sx, sy, dx, dy]`. */
 export function pod(P, z0, z1, { r = 14, r0 = r, n = 5, mid = 6, corner = 12, at = () => [1, 1, 0, 0], steps = 5 } = {}) {
+  n = fewer(n, 2); mid = fewer(mid, 2); steps = fewer(steps, 2);
   const L = roundPoly(P, corner, steps), c = [0, 1].map(k => (Math.min(...L.map(p => p[k])) + Math.max(...L.map(p => p[k]))) / 2), h = [0, 1].map(k => (Math.max(...L.map(p => p[k])) - Math.min(...L.map(p => p[k]))) / 2), rows = [];
   for (let i = 0; i <= n; i++) { const a = Math.PI / 2 * i / n; rows.push([z0 + r0 * (1 - Math.sin(a)), r0 * (1 - Math.cos(a))]); } rows.reverse(); rows.reverse();
   const R = []; for (let i = 0; i <= n; i++) { const a = Math.PI / 2 * i / n; R.push([z0 + r0 * (1 - Math.cos(a)), r0 * (1 - Math.sin(a))]); } for (let i = 1; i < mid; i++) R.push([lerp(z0 + r0, z1 - r, i / mid), 0]); for (let i = n; i >= 0; i--) { const a = Math.PI / 2 * i / n; R.push([z1 - r * (1 - Math.cos(a)), r * (1 - Math.sin(a))]); }
@@ -106,7 +108,7 @@ function buildFender(B, note) {
     o[2] += h; return o;
   };
   void line; const lean = (a, v, o) => vent(a + shear(v), v, o), upright = (P) => P.map(([u, v, ...r]) => [u - shear(v), v, ...r]), at = [0, 1, 2, 3].map(k => 46 + 78.4 * k);
-  B.both(panel({ surf: lean, outline: upright(VENT.outline()), ku: knots(-130, 460, 14, at.map(a => [a + 2, 4, 6])), kv: knots(690, 852, 15), gap: 0.9, roll: 1.2, flange: 12, corner: 0, note }), 'paint');
+  B.both(panel({ surf: lean, outline: upright(dense(roundPoly(VENT.outline(), 0, 4).map(([x, y]) => [x, y, 0]), 7)), ku: knots(-130, 460, 14, at.map(a => [a + 2, 4, 6])), kv: knots(690, 852, 15), gap: 0.9, roll: 1.2, flange: 12, corner: 0, note }), 'paint');
   B.both(jamb({ surf: fender, line: [...VENT.edge, VENT.edge[0]].slice(0, -1), wide: 22, deep: 12, step: 30 }), 'dark');
   for (let k = 0; k < 4; k++) {
     const f = VENT.foot + 12, t = VENT.top - 10, m = (f + t) / 2, hole = [[at[k] + 1.1, f, 0], [at[k] + 5.4, f + 12, 0], [at[k] + 7.6, m, 0], [at[k] + 6.4, t - 14, 0], [at[k] + 1.9, t, 0], [at[k] + 1.1, t - 3, 0]];      // the slit in the step's own wall
@@ -127,7 +129,7 @@ function buildFender(B, note) {
 function buildDoors(B, note) {
   // cover between fender, hood and door, on which the mirror's arm stands
   const v = (x, y) => vOfFender(x, y), top = D.FENDER_END;
-  B.both(panel({ surf: D.fender, outline: [[486, top], [504, v(504, 897) , 6], [562, v(562, 892), 10], [604, v(604, 852), 10], [719, v(700, 853)], [719, top]], ku: knots(480, 724, 24), kv: knots(v(600, 850) - 4, top, 12), gap: 1.5, roll: 3, flange: 16, lift: 3, corner: 0, note }), 'trim');
+  B.both(panel({ surf: D.fender, outline: [[486, top], [504, v(504, 897) , 6], [562, v(562, 892), 10], [604, v(604, 852), 10], [719, v(700, 853)], [719, top]], ku: knots(480, 724, 12), kv: knots(v(600, 850) - 4, top, 12), gap: 1.5, roll: 2, flange: 16, lift: 3, corner: 0, note }), 'trim');
   // the arm: a deep moulding that sweeps back and out, with the joint where the head folds [R]
   B.both(sweep(roundPoly([[-25, -22, 7], [20, -22, 9], [25, 22, 12], [-19, 27, 12]], 6, 4), [V3(592, 890, 748), V3(618, 902, 800), V3(660, 918, 850), V3(720, 932, 884), V3(776, 940, 908)], { up: [0, 1, 0], smooth: true, scale: (t) => 1.2 - 0.12 * t }), 'trim');
   B.both(roundBox(130, 24, 92, 9, 3).translate(620, 893, 780), 'trim');

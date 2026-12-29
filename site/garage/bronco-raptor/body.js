@@ -95,7 +95,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     const fuel = [[3250, 758, 12], [3254, 858, 14], [3441, 857, 34], [3438, 741, 12]];
     const quarter = (holes) => panel({ surf: D.shell, outline: o, holes, ku: knots(2640, uG, 60, [[2716, 76, 9], [3625, 100, 14]]), kv: knots(300, 940, 48, [[880, 58, 5], [476, 20, 5], [814, 6, 4], [D.GROOVE_Y, 14, 9]]), corner: 0, note: say('quarter') });
     if (plain) add('quarter', quarter([]), M.paint); else { add('quarter', merge([quarter([lamp, fuel]), mirrorZ(quarter([lamp]))]), M.paint, false); add('fuel-door', panel({ surf: D.shell, outline: fuel, ku: knots(3246, 3446, 30), kv: knots(736, 864, 12, [[D.GROOVE_Y, 14, 9]]), gap: 1.6, roll: 2, flange: 10, lift: 0.6, corner: 0, note: say('fuel door') }), M.paint, false); }
-    add('gate', lined('gate', { surf: D.shell, outline: [[uG, 323, 6], [D.uOfZ(578), 297, 14], [D.uOfZ(-578), 297, 14], [D.uOfZ(-GATE), 323, 6], [D.uOfZ(-GATE), 930, 8], [uG, 930, 8]], ku: knots(uG, D.uOfZ(-GATE), 80, [[D.uOfZ(515), 66, 24]]), kv: knots(300, 940, 60, [[476, 20, 5], [814, 6, 4], [634, 66, 24]]), note: say('gate') }), M.paint, false);
+    add('gate', lined('gate', { surf: D.shell, outline: [[uG, 323, 6], [D.uOfZ(578), 297, 14], [D.uOfZ(-578), 297, 14], [D.uOfZ(-GATE), 323, 6], [D.uOfZ(-GATE), 930, 8], [uG, 930, 8]], ku: knots(uG, D.uOfZ(-GATE), 80, [[D.uOfZ(520), 104, 32]]), kv: knots(300, 940, 60, [[410, 44, 14], [476, 20, 5], [814, 6, 4], [634, 66, 24]]), note: say('gate') }), M.paint, false);
   }
   // windshield frame
   {
@@ -153,7 +153,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     else { const u = S.uAt(2664); mk('flare-door', [[3, 2], [u, 2], [u, 110, 30], [3, 118]]); const T = S.uLip(538); mk(n, [[u + 1, 2], [S.len - 3, 2], [S.len - 3, S.wide, 30], [T, S.wide, 4], [T, 119], [u + 1, 113, 20]]);
       // the black step pad on the leg: a frame, and a field of fine ribs that is narrower at its top
       const pad = [[3, 120], [T - 1, 118], [T - 1, S.wide], [3, S.wide, 8]]; add('flare-step', panel({ surf: S.surf, outline: pad, ku, kv, gap: 1, roll: 3, flange: 20, back: true, side: -1, corner: 2, steps: 3, note: say('flare-step') }), M.trim);
-      const R = []; for (let a = 26; a < T - 24; a += 7.2) { const v0 = D.lerp(141, 178, D.smooth(T * 0.60, T * 0.72, a)); R.push(drape(plate([[a, v0, 0], [a + 3.6, v0, 0], [a + 3.6, (v0 + 232) / 2, 0], [a + 3.6, 232, 0], [a, 232, 0], [a, (v0 + 232) / 2, 0]], 2.4, { e: 1.1, corner: 0, n: 1 }), S.surf, -1)); } add('flare-ribs', merge(R), M.trim); }
+      const R = []; for (let a = 26; a < T - 24; a += 7.2) { const v0 = D.lerp(141, 178, D.smooth(T * 0.60, T * 0.72, a)); const V = [0, 0.14, 0.27, 0.38, 0.47, 0.55, 0.63, 0.72, 0.85, 1].map(t => D.lerp(v0, 232, t)); R.push(drape(plate([...V.map(v => [a, v, 0]).reverse(), ...V.map(v => [a + 3.6, v, 0])], 2.6, { e: 1.1, corner: 0, n: 1 }), S.surf, -1)); } add('flare-ribs', merge(R), M.trim); }
   }
   // what stands behind the gaps
   {

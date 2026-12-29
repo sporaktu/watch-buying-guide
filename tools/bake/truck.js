@@ -15,6 +15,8 @@ const FLOOR = -435, SPOT = 100, MOST = 32;                 // mm2 of a triangle 
 const AIR = { n: [128, 50, 34], box: [-1000, FLOOR, 0, 4300, 1540, 1300] }, GROUND = { n: [512, 352], box: [-2700, -3000, 6000, 3000] };
 /** How much of the light that falls on it a part gives back. The paint's changes with its colour; this is the middle of the eight. */
 const GIVES = { paint: 0.30, flare: 0.28, silver: 0.50, alloy: 0.42, cast: 0.5, satin: 0.35, chrome: 0.6, mirror: 0.6, forged: 0.25, steel: 0.3, iron: 0.18, rotor: 0.35, letter: 0.7, roof: 0.07, grey: 0.12, seat: 0.05, fox: 0.2, clear: 0.3, frost: 0.4, lamp: 0.4, guide: 0.4, pipe: 0.5, red: 0.12, rim: 0.12 };
+/** Relief finer than the net of the part it lies on: its shade there would come out in blotches, so it keeps no light from others. */
+const FINE = /flare-ribs/;
 /** Lets light by: glass, and the panels' linings, which are drawn from the inside only and lie on a coarser net that here and there stands out of the panel. */
 const SEEN_THROUGH = /^(glass|tint|lens|redlens|glow|clear|lining)$/;
 
@@ -95,7 +97,7 @@ async function follow(scene, sites, rays, all = false) {
 /** One state of the truck: which meshes stand there, and which of them are to be worked out. `parts` holds what is known of each mesh so far. */
 async function state(parts, stands, wanted, rays, bounces, ground) {
   // the triangles that stand in the way, each with the mesh and corners it came from
-  const occ = stands.filter(p => !SEEN_THROUGH.test(p.mat)); let n = 0; for (const p of occ) n += p.tri.length / 3 * p.at.length;
+  const occ = stands.filter(p => !SEEN_THROUGH.test(p.mat) && !FINE.test(p.key)); let n = 0; for (const p of occ) n += p.tri.length / 3 * p.at.length;
   const V = new Float32Array(9 * n), from = new Uint32Array(n), who = new Uint16Array(n); let t = 0;
   for (const p of occ) for (const E of p.at) for (let i = 0; i < p.tri.length; i += 3, t++) { from[t] = i; who[t] = occ.indexOf(p); for (let k = 0; k < 3; k++) { const v = 3 * p.tri[i + k], x = p.pos[v], y = p.pos[v + 1], z = p.pos[v + 2]; for (let a = 0; a < 3; a++) V[9 * t + 3 * k + a] = E[a] * x + E[4 + a] * y + E[8 + a] * z + E[12 + a]; } }
   const { nodes, order } = plant(V), T = new Float32Array(12 * n); for (let i = 0; i < n; i++) { const q = 9 * order[i]; for (let a = 0; a < 3; a++) { T[12 * i + a] = V[q + a]; T[12 * i + 4 + a] = V[q + 3 + a] - V[q + a]; T[12 * i + 8 + a] = V[q + 6 + a] - V[q + a]; } }

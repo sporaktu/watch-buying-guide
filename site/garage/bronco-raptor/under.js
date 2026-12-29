@@ -66,10 +66,13 @@ export function buildUnder(M) {
   // the lower arm is a forging: two legs that meet at the ball joint, a raised rim round a sunk web, a boss where the shock stands
   {
     const fall = (z) => -60 - (z - 420) * 0.19, lay = (g) => { g.rotateX(-Math.PI / 2); const q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, q.getY(i) + fall(q.getZ(i))); g.computeVertexNormals(); return g; };
-    const O = [[-222, -418, 26], [-150, -418, 26], [-92, -560, 70], [40, -640, 60], [200, -540, 60], [252, -418, 26], [326, -418, 26], [250, -600, 90], [104, -770, 60], [46, -838, 34], [-46, -838, 34], [-104, -770, 60], [-176, -600, 90]];
-    B.both(lay(plate(dense(roundPoly(O, 20, 4).map(q => [...q, 0]), 40), 26, { e: 7, corner: 0, n: 3, back: true })), 'alloy');
-    const mid = (a, b, w0, w1) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), n = [-dy / l, dx / l]; return dense([[a[0] + n[0] * w0, a[1] + n[1] * w0, 8], [a[0] - n[0] * w0, a[1] - n[1] * w0, 8], [b[0] - n[0] * w1, b[1] - n[1] * w1, 8], [b[0] + n[0] * w1, b[1] + n[1] * w1, 8]], 40); };
-    for (const [a, b] of [[[-188, -440], [-128, -640]], [[-128, -640], [-10, -800]], [[290, -440], [200, -610]], [[200, -610], [10, -800]]]) B.both(lay(plate(mid(a, b, 9, 11), 48, { e: 6, corner: 6, n: 3, back: true }).translate(0, 0, -11)), 'alloy');
+    const S = roundPoly([[-23, -20, 9], [23, -20, 9], [25, 0, 12], [23, 21, 6], [15, 21, 4], [11, 11, 5], [-11, 11, 5], [-15, 21, 4], [-23, 21, 6], [-25, 0, 12]], 4, fewer(4, 2));
+    for (const [L, k] of [[[[-186, 424], [-178, 500], [-140, 610], [-78, 712], [0, 806]], 0.34], [[[290, 424], [272, 510], [212, 612], [118, 712], [0, 806]], 0.5]]) {
+      const X = D.spline(L.map(([x], i) => [i / 4, x])), Z = D.spline(L.map(([, z], i) => [i / 4, z])), n = fewer(22, 8);
+      B.both(sweep(S, Array.from({ length: n + 1 }, (_, i) => V3(X(i / n), fall(Z(i / n)) + 10, Z(i / n))), { up: [0, 1, 0], smooth: 0.2, scale: (t) => 1.02 + k * Math.sin(Math.PI * t) ** 2 }), 'alloy');
+    }
+    // the web between the legs, before the ball joint
+    B.both(lay(plate(dense(roundPoly([[-92, -690, 30], [40, -650, 40], [128, -690, 30], [30, -800, 20], [-20, -800, 20]], 20, fewer(5, 3)).map(q => [...q, 0]), 30), 22, { e: 5, corner: 0, n: 3, back: true })), 'alloy');
     for (const [x, y, r, h] of [[0, -806, 44, 58], [40, -690, 50, 46]]) B.both(lay(plate(circle(x, y, r, 36), h, { e: 7, corner: 0, n: 3, back: true }).translate(0, 0, -14)), 'alloy');
     for (const [x, y] of [[0, -806], [40, -690]]) B.both(bolt(17, 12, { sides: 6 }).rotateX(Math.PI / 2).translate(x, fall(-y) - 13, -y), 'satin');
     for (const x of [-186, 290]) B.both(bar([x - 46, fall(424) + 12, 424], [x + 46, fall(424) + 12, 424], 34, 28), 'rubber');

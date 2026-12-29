@@ -8,7 +8,7 @@ import * as THREE from '../watch3d/vendor/three.module.js';
 export const FORMAT = 1;
 /** What each quality level leaves out. The outlines, the paint and the light are the same at all four; `detail` is how finely rounded edges
  *  and curves are cut, `fine` the small bars deep in the tread, `reach` how near (mm) a tire has to be for its full tread (0: never). */
-export const LEVELS = { full: { detail: 1, fine: 1, reach: 3400 }, light: { detail: 0.62, fine: 0, reach: 0 }, lightest: { detail: 0.4, fine: 0, reach: 0 } };
+export const LEVELS = { full: { detail: 1, fine: 1, reach: 3400 }, light: { detail: 0.62, fine: 0, reach: 0 }, lightest: { detail: 0.33, fine: 0, reach: 0 } };
 
 /** Every mesh with a name of its own that stays the same from one visit to the next. */
 export function meshesOf(root) {

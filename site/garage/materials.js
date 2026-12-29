@@ -33,7 +33,7 @@ export function settle(m, shared, extra = {}) {
       { vec3 wn = transformNormalByInverseViewMatrix(normal, viewMatrix), wr = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, normal), viewMatrix); vec4 sh = shadeAt(wn);
         float soft = clamp(sh.w + 0.667 * dot(sh.xyz, wn), 0.03, 1.0), sharp = clamp(sh.w + dot(sh.xyz, wr) * 1.1, 0.02, 1.0); float known = vLit.y * shadeOn, own = vLit.x * vLit.x;
         // the corner's own light, worked out with what comes off the floor and the other parts; what is mirrored is dimmed by as much as the corner lies deeper than the air before it
-        sharp *= mix(1.0, clamp((own + 0.02) / (soft + 0.02), 0.0, 1.15), known); soft = mix(soft + shadeLeast * (1.0 - soft) * (1.0 - soft), own, known); sharp += (1.0 - known) * shadeLeast * 0.6 * (1.0 - sharp) * (1.0 - sharp); sharp = mix(sharp, soft, roughness * roughness);
+        sharp *= mix(1.0, clamp((own + 0.02) / (soft + 0.02), 0.0, 1.15), known); soft = mix(soft + shadeLeast * (1.0 - soft) * (1.0 - soft), own + 0.5 * shadeLeast * (1.0 - own) * (1.0 - own), known); sharp += (1.0 - known) * shadeLeast * 0.6 * (1.0 - sharp) * (1.0 - sharp); sharp = mix(sharp, soft, roughness * roughness);
         reflectedLight.indirectDiffuse *= soft; reflectedLight.indirectSpecular *= sharp; reflectedLight.directDiffuse *= soft; reflectedLight.directSpecular *= sharp;
         #ifdef USE_CLEARCOAT
           vec3 wc = transformNormalByInverseViewMatrix(geometryClearcoatNormal, viewMatrix), wq = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
@@ -104,7 +104,7 @@ export function makeMaterials(shared, colour) {
     satin: plain(shared, { color: '#0d0d0e', roughness: 0.36, metalness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.35 }),
     wheel: plain(shared, { color: '#101011', roughness: 0.2, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
     silver: grained(shared, { color: '#a9aaab', rough: 0.30, grain: 0.07, size: 0.5, metalness: 0.8 }),
-    alloy: grained(shared, { color: '#a9a8a4', rough: 0.46, grain: 0.14, size: 0.5, metalness: 0.8 }),
+    alloy: grained(shared, { least: 0.3, color: '#a9a8a4', rough: 0.46, grain: 0.14, size: 0.5, metalness: 0.8 }),
     cast: grained(shared, { color: '#c3c4c5', rough: 0.42, grain: 0.42, size: 1.5, metalness: 0.62 }),
     inner: plain(shared, { color: '#101113', roughness: 0.3, specularIntensity: 0.8 }),
     frost: plain(shared, { color: '#b9bdc2', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03 }),
@@ -113,7 +113,7 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
     glow: plain(shared, { color: '#ffd9a0', roughness: 0.4, emissive: '#ffb347', emissiveIntensity: 0.95 }),
     print: plain(shared, { color: '#8d8f92', roughness: 0.6 }),
     white: plain(shared, { color: '#d8dbdd', roughness: 0.6 }),
-    face: grained(shared, { color: '#303236', rough: 0.36, grain: 0.3, size: 0.8, spec: 1, ior: 1.8 }),
+    face: grained(shared, { color: '#25262a', rough: 0.36, grain: 0.3, size: 0.8, spec: 1, ior: 1.68 }),
     marker: plain(shared, { color: '#a9580a', roughness: 0.18, emissive: '#7a3600', emissiveIntensity: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 }),
     inred: plain(shared, { color: '#5c0808', roughness: 0.22, emissive: '#3a0202', emissiveIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
     steel: plain(shared, { least: 0.30, color: '#8b8d90', roughness: 0.38, metalness: 1 }),

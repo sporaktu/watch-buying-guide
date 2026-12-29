@@ -116,7 +116,7 @@ export function buildWheels(M, { fine = 1, most = 8192, wheels = 'forged', near:
       many(K, 'camera', merge([facing(lathe([[[37, 76], [36, 90], [33, 95], [27, 97], [15, 98]], [[15, 98], [14, 96], [0, 96]]], { segs: fewer(40, 16) }), 60, 0), roundBox(34, 20, 8, 4, 2).translate(0, -4, 98)]), M.trim, [spare]); many(K, 'camera-eye', facing(lathe([[[7, 102], [6, 104], [0, 105.5]]], { segs: fewer(20, 16) }), 0, 0).translate(0, -4, 0), M.gloss, [spare]);
     },
     standard(K) {
-      many(K, 'wheel', wheel(), M.wheel, all); many(K, 'nuts', nuts(), M.chrome, all);
+      many(K, 'wheel', wheel(), M.spoke, all); many(K, 'nuts', nuts(), M.chrome, all);
       many(K, 'cap', plate([[-33, -11.5], [33, -11.5], [33, 11.5], [-33, 11.5]], 3, { e: 0.8, corner: 2 }).translate(0, 0, 93), M.steel, all); many(K, 'cap-word', cap().word.translate(0, 0, 11), M.gloss, all);
     },
   };
