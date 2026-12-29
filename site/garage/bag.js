@@ -2,6 +2,7 @@
 import * as THREE from '../watch3d/vendor/three.module.js';
 import { merge, plate } from './shapes.js';
 import { fewer, wider } from './detail.js';
+import { from } from './cuts.js';
 import { mirrorZ, frame } from './panel.js';
 
 export const ready = (g) => { for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n); if (!g.index) { const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); } if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; };
@@ -14,7 +15,7 @@ export class Bag {
   shift(x, y, z) { for (const L of this.sets.values()) for (const g of L) g.translate(x, y, z); this.inner?.shift(x, y, z); }
   both(g, mat) { return this.add(g, mat, true); }
   done() { const G = new THREE.Group(); G.name = this.name; for (const [m, L] of this.sets) { const o = new THREE.Mesh(merge(L), this.M[m]); o.name = `${this.name} ${m}`; if (this.M[m].transparent) o.renderOrder = 2; G.add(o); }
-    if (this.inner) { const I = this.inner.done(), { seen } = this.apart; I.userData.eye = (p) => { const on = seen(p); for (const o of I.children) o.visible = on; }; G.add(I); } return G; }
+    if (this.inner) { const I = this.inner.done(), { seen } = this.apart; I.userData.eye = (p) => { const on = seen(from(I, p)); for (const o of I.children) o.visible = on; }; G.add(I); } return G; }
 }
 /** The middle of the nose: out of sight once the eye is behind it. The backs of the tail lamps: out of sight from in front of them. */
 export const NOSE = (name) => ({ name, holds: (b, z) => b.max.x < -500 && z < 815, seen: (p) => p.x < 2900 }), TAIL = (name) => ({ name, holds: (b, z) => b.min.x > 3600 && z < 830, seen: (p) => p.x > 900 || p.y - 900 > 0.7 * (3640 - p.x) });

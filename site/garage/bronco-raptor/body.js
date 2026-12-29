@@ -3,6 +3,7 @@ import * as THREE from '../../watch3d/vendor/three.module.js';
 import { panel, knots, mirrorZ, jamb } from '../panel.js';
 import * as D from './dims.js';
 import { detail, fewer } from '../detail.js';
+import { from } from '../cuts.js';
 import { merge, plate, geometry } from '../shapes.js';
 
 import { drape, dense, turnOver } from '../bag.js';
@@ -54,7 +55,7 @@ const RIM = 1337 + 86;      // where the hard top's sides end and its lid begins
 export function buildBody(M, { note = () => {}, plain = false } = {}) {
   const G = new THREE.Group(); G.name = 'body';
   // A pane is a part of its own on each side, and the far one is always drawn first: else it would lie over what the near one mirrors.
-  const pane = (name, g, far) => { const m = new THREE.Mesh(g, M.glass); m.name = name; m.userData.eye = (p) => { m.renderOrder = far(p) ? 1 : 4; }; G.add(m); return m; };
+  const pane = (name, g, far) => { const m = new THREE.Mesh(g, M.glass); m.name = name; m.userData.eye = (p) => { m.renderOrder = far(from(m, p)) ? 1 : 4; }; G.add(m); return m; };
   const add = (name, g, mat, two = true) => {
     if (!plain && /glass/.test(name)) { if (!two) return Object.assign(pane(name, g, (p) => name === 'shield-glass' ? p.x > 900 : p.x < 3580), { material: mat }); const a = pane(name, g, (p) => p.z < 730), b = pane(name + ' right', mirrorZ(g), (p) => p.z > -730); a.material = b.material = mat; return a; }
     const m = new THREE.Mesh(two ? merge([g, mirrorZ(g)]) : g, mat); m.name = name; G.add(m); return m; };

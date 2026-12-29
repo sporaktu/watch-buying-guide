@@ -8,6 +8,7 @@ import { makeShared, makeMaterials, onFlare } from './materials.js';
 import { loadShade, LEVELS } from './baked.js';
 import { shapeOf } from './bronco-raptor/parts.js';
 import { stanceOf } from './bronco-raptor/pose.js';
+import { boxed } from './cuts.js';
 
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
@@ -60,7 +61,7 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   /** Turns the studio so that its dark side is behind the eye. */
   function light() { const x = camera.position.x - ROOM.mid[0], z = camera.position.z - ROOM.mid[1], l = Math.hypot(x, z) || 1, s = x / l, c = z / l; shared.roomTurn.value.set(c, 0, -s, 0, 1, 0, s, 0, c); }
   const view3 = new THREE.Frustum(), both = new THREE.Matrix4(); view3.intersectsBall = view3.intersectsSphere;
-  const eye = () => { if (H.cullOff) return; camera.updateMatrixWorld(); view3.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const k = Math.tan(HOME.fov / 2 * DEG) / Math.tan(camera.fov / 2 * DEG); truck.traverseVisible(o => o.userData.eye?.(camera.position, level.reach * k, view3, (level.reach || 2400) * k)); };      // a wider view shows things smaller, so they turn plain sooner
+  const eye = () => { if (H.cullOff) return; camera.updateMatrixWorld(); view3.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const k = Math.tan(HOME.fov / 2 * DEG) / Math.tan(camera.fov / 2 * DEG); truck.traverseVisible(o => o.userData.eye?.(camera.position, level.reach * k, view3, (level.reach || 2400) * k)); boxed(scene, both); };      // a wider view shows things smaller, so they turn plain sooner
   const draw = () => { aim(); light(); eye(); renderer.render(scene, camera); };
   function tick(t) {
     raf = requestAnimationFrame(tick); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
@@ -115,7 +116,7 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
     },
     async setGraphic(on) { if (on && !side) { const { graphic, AREA } = await extras.graphic(); side = [graphic(Math.min(2048, quality.texture)), AREA]; } M.paint.userData.side(on ? side[0] : null, on ? side[1] : null); H.graphic = on; dirty = true; },
     setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); ground.position.y = -(H.drop || 0); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
-    turn(on) { turning = on; dirty = true; }, draw,
+    turn(on) { turning = on; dirty = true; }, draw, aim,
     counts() { renderer.info.reset(); draw(); const i = renderer.info.render; return { triangles: i.triangles, calls: i.calls }; },
     unmount() { gone = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); canvas.remove(); },
   });
