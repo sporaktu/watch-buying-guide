@@ -17,6 +17,7 @@ const IMPORTS = /\b(?:from|import)\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1/g;
 const LATER = /\bimport\(\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1\s*\)/g;   // a watch's own files; the kit's wait until they are wanted
 const known = new Map();   // address -> the addresses it imports, as a promise
 const pause = ms => new Promise(done => setTimeout(done, ms));
+let bust = false;          // retries ask past the browser's HTTP cache (which can hold a 404 after a 307 redirect back to the single-slash URL)
 
 /** The version the site has now, past every cache; '' when it does not say. */
 export async function served() {
@@ -36,7 +37,7 @@ async function read(url) {
   const fault = (why, more) => Object.assign(new Error(`${file}: ${why}`), { code3d: 'W5', detail3d: { file } }, more);
   for (let n = 0; ; n++) {
     let r, text;
-    try { r = await fetch(url); text = await r.text(); } catch (err) {   // the connection: the same address again
+    try { r = await fetch(url, bust ? { cache: 'reload' } : undefined); text = await r.text(); } catch (err) {   // the connection: the same address again
       const why = String(err && err.message || err);
       if (n === WAITS.length) throw fault(why);
       told(`${file}: ${why}`);
@@ -70,6 +71,8 @@ async function all(url, seen, arrived) {
 
 /** That bring() takes a function to count with: an older deploy's copy would take it for a path. */
 export const counts = true;
+/** Tells this retry's loader to fetch past the browser's HTTP cache (overwriting any cached 404). */
+export function reload() { bust = true; }
 /** The module at a path from kit/, like './stage.js', once it and the paths after it are all here. An error with stale: true
  *  is a bad answer, which only another spelling can mend: see fresh(). A function after the paths is called as each file arrives,
  *  with how many are here and how many are known of so far, which grows as they are read. */
@@ -102,6 +105,7 @@ export async function fresh(paths, version = mine, counted = null) {
   for (let n = version === mine ? 0 : 1; ; n++) {
     try {
       const kit = n ? await import(`${SITE}${'/'.repeat(n)}watch3d/kit/load.js${version ? `?v=${encodeURIComponent(version)}` : ''}`) : { bring, counts };
+      if (n && kit.reload) kit.reload();
       return await kit.bring(...paths, ...(counted && kit.counts ? [counted] : []));
     } catch (err) {
       if (n && !err.code3d && !(err instanceof SyntaxError)) err.stale = true;   // that spelling's load.js did not arrive

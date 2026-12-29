@@ -291,6 +291,20 @@ async function page(e, path = ''){
 // An address with ?v= is of one deploy, so what the browser holds for it needs no checking with the server: the 3D watch's
 // files are fetched and then imported (watch3d/kit/load.js), and both must get the same.
 const fresh = url => /[?&]v=/.test(url) ? 'default' : 'no-cache';
+// During a deploy rollout a freshly served page can ask for a hashed bundle or versioned 3D file before every edge serves
+// the new manifest; wait briefly and retry past the browser's HTTP cache (which can otherwise hold a 404 under max-age).
+const isBundle = path => /^(?:assets|js|watch3d)\/.+\.(?:js|css|bin)$/.test(path);
+async function fetchAsset(req, path){
+  let r = await fetch(req, {cache: fresh(req.url)});
+  if (r.status === 404 && VERSION !== 'dev' && isBundle(path)) {
+    for (const ms of [500, 1500]) {
+      await new Promise(done => setTimeout(done, ms));
+      try { r = await fetch(req, {cache: 'reload'}); } catch { break; }
+      if (r.status !== 404) break;
+    }
+  }
+  return r;
+}
 // The deploy ends the 3D watch's scripts with their version. One of another deploy (while a deploy lands the server can still
 // have the old file) is not kept: it would stay wrong until the next version.
 async function ours(r){
@@ -313,7 +327,7 @@ async function code(e){
     const hit = await c.match(e.request, {ignoreVary: true, ignoreSearch: true});
     if (hit) return hit;
     // Not part of the shell (the 3D watch's files, the stills): kept once used, for this version only.
-    const r = await fetch(e.request, {cache: fresh(e.request.url)});
+    const r = await fetchAsset(e.request, path);
     if (r.status === 200 && v === VERSION) { const copy = r.clone(); e.waitUntil(keep3d(path, of, copy).then(async done => !done && await ours(copy) && c.put(e.request, copy))); }
     else if (r.status === 200) { const copy = r.clone(); e.waitUntil(keep3d(path, of, copy)); }
     return r;
@@ -324,7 +338,7 @@ async function code(e){
     early.get(e.clientId).add(e.request.url);
   }
   try {
-    const r = await fetch(e.request, {cache: fresh(e.request.url)});
+    const r = await fetchAsset(e.request, path);
     if (r.status === 200 && is3d(path, of)) { const copy = r.clone(); e.waitUntil(keep3d(path, of, copy)); }
     if (r.status === 200 && VERSION === 'dev') e.waitUntil(caches.open(SHELL).then(c => c.put(e.request, r.clone())));
     return r;
