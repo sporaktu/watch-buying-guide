@@ -34,10 +34,10 @@ export function settle(m, shared, extra = {}) {
         float soft = clamp(sh.w + 0.667 * dot(sh.xyz, wn), 0.03, 1.0), sharp = clamp(sh.w + dot(sh.xyz, wr) * 1.1, 0.02, 1.0); float known = vLit.y * shadeOn, own = vLit.x * vLit.x;
         // the corner's own light, worked out with what comes off the floor and the other parts; what is mirrored is dimmed by as much as the corner lies deeper than the air before it
         sharp *= mix(1.0, clamp((own + 0.02) / (soft + 0.02), 0.0, 1.15), known); soft = mix(soft + shadeLeast * (1.0 - soft) * (1.0 - soft), own + 0.5 * shadeLeast * (1.0 - own) * (1.0 - own), known); sharp += (1.0 - known) * shadeLeast * 0.6 * (1.0 - sharp) * (1.0 - sharp); sharp = mix(sharp, soft, roughness * roughness);
-        reflectedLight.indirectDiffuse *= soft; reflectedLight.indirectSpecular *= sharp; reflectedLight.directDiffuse *= soft; reflectedLight.directSpecular *= sharp;
+        reflectedLight.indirectDiffuse *= soft; reflectedLight.indirectSpecular *= sharp${extra.sky ? ` * mix(1.0, ${extra.sky.toFixed(2)}, smoothstep(0.28, 0.64, wr.y))` : ''}; reflectedLight.directDiffuse *= soft; reflectedLight.directSpecular *= sharp;
         #ifdef USE_CLEARCOAT
           vec3 wc = transformNormalByInverseViewMatrix(geometryClearcoatNormal, viewMatrix), wq = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
-          clearcoatSpecularIndirect *= pow(clamp(sh.w + dot(sh.xyz, wq) * 1.1, 0.02, 1.0) * mix(1.0, smoothstep(0.0, 0.22, own), known), 0.7) * (1.0 - 0.60 * smoothstep(0.5, 0.9, wc.y) * pow(1.0 - saturate(dot(geometryClearcoatNormal, geometryViewDir)), 3.0)) * mix(1.0, 0.5, smoothstep(0.40, 0.85, wq.y));
+          clearcoatSpecularIndirect *= pow(clamp(sh.w + dot(sh.xyz, wq) * 1.1, 0.02, 1.0) * mix(1.0, smoothstep(0.0, 0.22, own), known), 0.7) * (1.0 - 0.35 * smoothstep(0.5, 0.9, wc.y) * pow(1.0 - saturate(dot(geometryClearcoatNormal, geometryViewDir)), 3.0)) * mix(1.0, 0.20, smoothstep(0.42, 0.68, wq.y));
         #endif
       }`);
     if (extra.base) f = swap(f, '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + extra.base);
@@ -56,7 +56,7 @@ export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, 
   const m = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.018, ior: 1.5, specularIntensity: metal > 0 ? 1 : 0 });      // a solid colour has no surface of its own under the coat
   const u = { grainMap: tile('flake'), grainTile: { value: size * 66 }, grainTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, overhead: { value: 1.2 }, baseTone: { value: new THREE.Color(color) }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 }, sideMap: { value: null }, sideOn: { value: 0 }, sideArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
   settle(m, shared, {
-    key: 'paint', uniforms: u,
+    key: 'paint', uniforms: u, sky: 0.50,      // Ford's lamps overhead hardly show in the metal under the coat
     // flakes that lie at all angles throw the lamps overhead towards an eye that looks along the panel: a hood seen from ahead keeps its colour
     end: '{ vec3 wn = transformNormalByInverseViewMatrix(coatPlain, viewMatrix); float low = pow(1.0 - saturate(dot(coatPlain, normalize(vViewPosition))), 2.5) * smoothstep(0.55, 0.95, wn.y); outgoingLight += mix(diffuseColor.rgb, baseTone, edgeOn * (1.0 - sideOn)) * low * overhead * mix(1.0, vLit.x * vLit.x, vLit.y); }', head: GRAIN + 'uniform float flakeOn; uniform float overhead; uniform vec3 baseTone; uniform vec3 edgeTone; uniform float edgeOn; uniform sampler2D sideMap; uniform float sideOn; uniform vec4 sideArea;\n',
     // light bends on its way into the coat, so the metal under it is never seen at a glancing angle and does not go white there
@@ -70,17 +70,20 @@ export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, 
   return m;
 }
 /** Moulded black plastic and rubber: a fine grain that fades before it can shimmer. */
-function grained(shared, { color, rough, grain = 0.2, size = 1.6, spec = 0.5, key = 'grain', least = 0, ...more }) {
+function grained(shared, { color, rough, grain = 0.2, size = 1.6, spec = 0.5, key = 'grain', least = 0, end = '', ...more }) {
   const m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0, specularIntensity: spec, ...more });
   // size is how far apart the pebbles stand; their shine fades into a rougher surface where they are too small to see
-  return settle(m, shared, { key, least, uniforms: { grainMap: tile('grain'), grainTile: { value: size * 24 }, grainTilt: { value: grain } }, head: GRAIN, normal: '{ normal = normalize(normal + grainTilt * (viewMatrix * vec4(grainAt(vPlain, grainTile), 0.0)).xyz); roughnessFactor = min(1.0, roughnessFactor + 0.18 * grainTilt * smoothstep(0.004, 0.06, length(fwidth(vPlain)) / grainTile)); }' });
+  return settle(m, shared, { key, least, end, uniforms: { grainMap: tile('grain'), grainTile: { value: size * 24 }, grainTilt: { value: grain } }, head: GRAIN, normal: '{ normal = normalize(normal + grainTilt * (viewMatrix * vec4(grainAt(vPlain, grainTile), 0.0)).xyz); roughnessFactor = min(1.0, roughnessFactor + 0.18 * grainTilt * smoothstep(0.004, 0.06, length(fwidth(vPlain)) / grainTile)); }' });
 }
+/** Bare metal shows its form by the lamps it catches: one high beside the camera, one off the floor. Both reach only what the light reaches. */
+const GLINT = `{ vec3 v = normalize(vViewPosition); float open = smoothstep(0.02, 0.42, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn)); vec3 a = normalize(vec3(0.42, 0.66, 0.48)), b = normalize(vec3(-0.30, -0.62, 0.62));
+  float hi = 0.34 * pow(saturate(dot(normal, normalize(a + v))), 16.0) + 0.03 * saturate(dot(normal, a)), lo = 0.34 * pow(saturate(dot(normal, normalize(b + v))), 10.0) + 0.12 * saturate(dot(normal, b)); outgoingLight += diffuse * (hi + lo) * mix(0.35, 1.0, smoothstep(0.03, 0.16, roomFill.y)) * mix(0.35, 1.0, open); }`;
 /** least: how much light still finds its way to a part that hangs in the truck's own shade, off the floor and the parts round it. */
 const plain = (shared, { least = 0, ...o }) => settle(new THREE.MeshPhysicalMaterial(o), shared, { least });
 
 /** Every material by name. Glass is drawn after the rest and lets the cabin show through. */
 /** The flares lie flat under the lamps and take more light than Ford's pictures show: a metallic is laid on a little darker there. */
-export const onFlare = (c) => { if (!c.metal) return c; const k = (h) => '#' + new THREE.Color(h).multiplyScalar(0.72).getHexString(); return { ...c, color: k(c.color), edge: k(c.edge) }; };
+export const onFlare = (c) => { if (!c.metal) return c; const k = (h) => '#' + new THREE.Color(h).multiplyScalar(0.92).getHexString(); return { ...c, color: k(c.color), edge: k(c.edge) }; };
 export function makeMaterials(shared, colour) {
   const M = {
     paint: paint(shared, colour), flare: paint(shared, onFlare(colour)),
@@ -98,15 +101,19 @@ export function makeMaterials(shared, colour) {
     tread: grained(shared, { color: '#1b1b1c', rough: 0.52, grain: 0.10, size: 0.8, spec: 0.9, vertexColors: true, key: 'tread' }),
     sidewall: plain(shared, { color: '#1a1a1b', roughness: 0.40, specularIntensity: 1, ior: 1.6, vertexColors: true }),
     forged: grained(shared, { color: '#8b8988', rough: 0.33, grain: 0.05, size: 0.5, metalness: 0.9 }),
-    spoke: plain(shared, { color: '#0c0c0e', roughness: 0.24, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    spoke: plain(shared, { color: '#17181a', roughness: 0.26, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
     ringbolt: plain(shared, { color: '#c3c4c6', roughness: 0.24, metalness: 1 }),
     letter: plain(shared, { color: '#48484a', roughness: 0.62, specularIntensity: 0.5 }),
     satin: plain(shared, { color: '#0d0d0e', roughness: 0.36, metalness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.35 }),
-    wheel: plain(shared, { color: '#101011', roughness: 0.2, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
-    silver: grained(shared, { color: '#a9aaab', rough: 0.30, grain: 0.07, size: 0.5, metalness: 0.8 }),
-    alloy: grained(shared, { least: 0.75, color: '#a9a8a4', rough: 0.46, grain: 0.14, size: 0.5, metalness: 0.8 }),
-    cast: grained(shared, { color: '#aeafb0', rough: 0.42, grain: 0.42, size: 1.5, metalness: 0.62 }),
+    // gloss black paint: its flat faces hold a soft grey sheen, as they do under any open sky
+    wheel: settle(new THREE.MeshPhysicalMaterial({ color: '#0b0c0d', roughness: 0.2, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), shared, { key: 'gloss-wheel', end: `{ vec3 v = normalize(vViewPosition), r = normalize(transformDirectionByInverseViewMatrix(reflect(-v, normal), viewMatrix)); float f = 0.05 + 0.95 * pow(1.0 - saturate(dot(normal, v)), 5.0), open = smoothstep(0.01, 0.30, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn));
+      // what stands round a wheel: pale floor up to a dark skirting, over it the wall, over that the lamps
+      float q = r.y + 0.10 * abs(r.x); float c = mix(1.5, 0.75, smoothstep(-0.7, -0.10, q)); c = mix(c, 0.10, smoothstep(-0.10, -0.05, q)); c = mix(c, 1.15, smoothstep(0.02, 0.10, q)); c = mix(c, 0.55, smoothstep(0.12, 0.42, q)); c = mix(c, 5.5, smoothstep(0.46, 0.60, q)); outgoingLight += vec3(0.93, 0.97, 1.0) * c * f * open * mix(0.3, 1.0, smoothstep(0.03, 0.16, roomFill.y)); }` }),
+    silver: grained(shared, { key: 'metal', end: GLINT, color: '#c3c5c8', rough: 0.29, grain: 0.17, size: 0.7, metalness: 0.93 }),
+    alloy: grained(shared, { key: 'metal', end: GLINT, least: 0.60, color: '#b9bbbd', rough: 0.38, grain: 0.22, size: 0.8, metalness: 0.86 }),
+    cast: grained(shared, { key: 'metal', end: GLINT, color: '#a6a8ab', rough: 0.36, grain: 0.46, size: 1.5, metalness: 0.85 }),
     inner: plain(shared, { color: '#101113', roughness: 0.3, specularIntensity: 0.8 }),
+    clearprism: plain(shared, { color: '#a3a6a8', roughness: 0.12, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 }),
     frost: plain(shared, { color: '#b9bdc2', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03 }),
 clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 }),
         guide: plain(shared, { color: '#ee7a1e', roughness: 0.3, emissive: '#ff5c04', emissiveIntensity: 0.60, clearcoat: 1, clearcoatRoughness: 0.05 }),
@@ -125,7 +132,9 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
     ring: plain(shared, { color: '#f0641c', roughness: 0.3, emissive: '#ff5a10', emissiveIntensity: 0.55, clearcoat: 1 }),
     red: plain(shared, { color: '#9d0a0a', roughness: 0.16, emissive: '#7a0303', emissiveIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 }),
     ledoff: plain(shared, { color: '#b5101a', roughness: 0.3, emissive: '#6e0308', emissiveIntensity: 0.55, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    rim: plain(shared, { color: '#7c0612', roughness: 0.06, emissive: '#5a020a', emissiveIntensity: 0.42, clearcoat: 1, clearcoatRoughness: 0.02 }),
+    // thick clear red plastic: deep where one looks into it, bright along its edges, where the light comes out again
+    rim: settle(new THREE.MeshPhysicalMaterial({ color: '#300107', roughness: 0.05, emissive: '#1c0003', emissiveIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 }), shared, { key: 'rim', end: '{ float f = 1.0 - saturate(dot(normal, normalize(vViewPosition))); outgoingLight += vec3(0.40, 0.008, 0.026) * (0.03 + 1.3 * pow(f, 3.2)) + vec3(0.10, 0.05, 0.055) * pow(f, 9.0); }' }),
+    prism: plain(shared, { color: '#d4121f', roughness: 0.12, emissive: '#a00614', emissiveIntensity: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 }),
     led: plain(shared, { color: '#ff3a2a', roughness: 0.3, emissive: '#ff1408', emissiveIntensity: 0.9 }),
     lamp: plain(shared, { color: '#f4f6f8', roughness: 0.08, metalness: 1, emissive: '#e8eef6', emissiveIntensity: 0.12 }),
     lensball: plain(shared, { color: '#59636c', roughness: 0.04, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1 }),
@@ -138,13 +147,24 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
   };
   // a light pipe: a glassy rod, white and milky when it is off; when it is on, its light sits in the core and its rims stay clear
   { const lit = { value: 1 }, m = new THREE.MeshPhysicalMaterial({ color: '#c4c8cc', roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 });
-    M.pipe = settle(m, shared, { key: 'pipe', least: 0.3, uniforms: { pipeLit: lit }, head: 'uniform float pipeLit;\n', end: '{ float face = saturate(dot(normal, normalize(vViewPosition))), core = smoothstep(0.84, 0.995, face), body = smoothstep(0.35, 0.86, face); vec3 off = outgoingLight * mix(0.55, 1.0, body) + vec3(0.12) * core; vec3 on = mix(mix(vec3(0.20, 0.09, 0.03), vec3(0.86, 0.24, 0.015), body), vec3(1.55, 0.74, 0.13), core) + outgoingLight * mix(0.6, 0.12, body); outgoingLight = mix(off, on, pipeLit); }' });
+    M.pipe = settle(m, shared, { key: 'pipe', least: 0.3, uniforms: { pipeLit: lit }, head: 'uniform float pipeLit;\n', end: '{ float face = saturate(dot(normal, normalize(vViewPosition))), core = smoothstep(0.84, 0.995, face), body = smoothstep(0.35, 0.86, face); vec3 off = outgoingLight * mix(0.55, 1.0, body) + vec3(0.12) * core; vec3 on = mix(outgoingLight * 0.8 + vec3(0.18, 0.06, 0.014), vec3(0.90, 0.23, 0.012), smoothstep(0.18, 0.45, face)); on = mix(on, vec3(1.25, 0.46, 0.05), smoothstep(0.55, 0.90, face)); on = mix(on, vec3(1.8, 1.02, 0.30), smoothstep(0.93, 0.998, face)); outgoingLight = mix(off, on, pipeLit); }' });
     M.pipe.userData.lit = (on) => { lit.value = on ? 1 : 0; M.glow.emissiveIntensity = on ? 0.95 : 0; M.glow.color.set(on ? '#ffd9a0' : '#d8dadd'); M.marker.emissive.set('#ff6a00'); M.marker.emissiveIntensity = on ? 0.5 : 0.04; };
     M.pipe.userData.lit(true); }
   // a lamp's mirror: it stands deep in its housing, so what it throws back is the outside only where it looks out of the window, and black walls elsewhere
   M.mirror = settle(new THREE.MeshPhysicalMaterial({ color: '#eef1f4', roughness: 0.05, metalness: 1 }), shared, { key: 'mirror', least: 0.4, end: '{ vec3 r = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition), normal), viewMatrix); float out1 = smoothstep(0.50, 0.93, -r.x); outgoingLight = outgoingLight * mix(0.05, 1.0, out1) + vec3(0.012, 0.013, 0.015); }' });
+  // a door mirror's glass: it stands so near the truck that the reflection map cannot show it what it sees, so the truck's own side, the floor and the wall behind are worked out here
+  { const tone = { value: new THREE.Color(colour.color) };
+    M.sideview = settle(new THREE.MeshPhysicalMaterial({ color: '#dfe5e8', roughness: 0.03, metalness: 1 }), shared, { key: 'sideview', uniforms: { bodyTone: tone }, head: 'uniform vec3 bodyTone; float band(float a, float b, float v, float w) { return smoothstep(a - w, a + w, v) * (1.0 - smoothstep(b - w, b + w, v)); }\n', end: `{
+      vec3 p = vPlace, eye = transformDirectionByInverseViewMatrix(-normalize(vViewPosition), viewMatrix), nn = transformNormalByInverseViewMatrix(normal, viewMatrix); float s = p.z < 0.0 ? -1.0 : 1.0; p.z *= s; eye.z *= s; nn.z *= s; nn = normalize(nn + vec3(0.10, 0.03 + 0.0004 * (p.y - 985.0), 0.24 + 0.0005 * (p.z - 985.0))); vec3 r = reflect(eye, nn); float day = mix(0.07, 1.0, smoothstep(0.03, 0.16, roomFill.y));
+      vec3 c = mix(vec3(0.62, 0.63, 0.65), vec3(0.34, 0.35, 0.37), smoothstep(0.02, 0.55, r.y)) * day;
+      if (r.y < 0.0) { vec3 g = p + r * ((-435.0 - p.y) / r.y); float under = smoothstep(1700.0, 860.0, abs(g.z)) * band(-700.0, 3900.0, g.x, 260.0); c = mix(vec3(0.60, 0.61, 0.63), vec3(0.50, 0.51, 0.53), smoothstep(0.0, -0.5, r.y)) * day * (1.0 - 0.72 * under); }
+      if (r.z < -0.002) { vec3 h = p + r * ((884.0 - p.z) / r.z); float w = max(3.0, 0.7 * length(fwidth(h.xy))), on = band(700.0, 3600.0, h.x, w) * band(110.0, 1412.0, h.y, w) * step(0.0, h.x - p.x + 400.0);
+        vec3 side = bodyTone * day * mix(0.16, 0.62, smoothstep(150.0, 860.0, h.y)); side *= 1.0 - 0.85 * (band(1779.0, 1787.0, h.x, w) + band(2664.0, 2672.0, h.x, w)); side = mix(side, vec3(0.02), band(665.0, 742.0, h.y, w) * (band(1388.0, 1660.0, h.x, w) + band(2300.0, 2572.0, h.x, w)));
+        vec3 top = vec3(0.045, 0.046, 0.048) * day; top = mix(top, mix(vec3(0.05, 0.055, 0.058), vec3(0.34, 0.36, 0.38), smoothstep(905.0, 1330.0, h.y)) * day, band(918.0, 1330.0, h.y, w) * (band(900.0, 1738.0, h.x, w) + band(1840.0, 2600.0, h.x, w) + band(2740.0, 3390.0, h.x, w)));
+        side = mix(side, top, smoothstep(884.0 - w, 884.0 + w, h.y)); c = mix(c, side, on); }
+      outgoingLight = c * vec3(0.90, 0.93, 0.95) + 0.10 * outgoingLight; }` }); M.sideview.userData.set = (c) => tone.value.set(c.color); }
   const glass = (color, opacity) => settle(new THREE.MeshPhysicalMaterial({ color, roughness: 0.02, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, specularIntensity: 1, ior: 1.52, clearcoat: 0 }), shared, { key: 'glass', end: '{ float f = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b); vec3 spec = totalSpecular; float s = clamp(max(max(spec.r, spec.g), spec.b), 0.0, 1.0); diffuseColor.a = clamp(opacity + s * (1.0 - opacity), 0.0, 1.0); outgoingLight = (outgoingLight - spec) + spec / max(diffuseColor.a, 0.05); }' });
-  M.glass = glass('#141d1a', 0.44); M.tint = glass('#17191a', 0.80); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#1c0202', 0.38);
+  M.glass = glass('#141d1a', 0.44); M.tint = glass('#17191a', 0.80); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#1c0202', 0.38); M.redglass = glass('#7c0410', 0.66);
   for (const [k, m] of Object.entries(M)) if (!m.name) m.name = k;
   // thin sheets that can be seen from behind are drawn from both sides; painted panels have linings of their own
   for (const k of ['dark', 'gloss', 'under', 'steel', 'silver', 'mesh', 'lined', 'seat', 'grey', 'trim', 'face', 'rotor', 'coarse', 'cast', 'alloy']) if (M[k]) M[k].side = THREE.DoubleSide;

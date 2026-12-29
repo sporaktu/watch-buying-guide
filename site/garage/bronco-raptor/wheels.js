@@ -2,9 +2,9 @@
 // Worked out with the axle along z, z pointing out of the truck.
 import * as THREE from '../../watch3d/vendor/three.module.js';
 import { geometry, plate, merge, bolt, tube, roundBox } from '../shapes.js';
-import { lathe } from '../../watch3d/kit/geo.js';
+import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
 import { panel, knots } from '../panel.js';
-import { facing, turnOver } from '../bag.js';
+import { facing, turnOver, dense } from '../bag.js';
 import { word } from '../letters.js';
 import { buildTire, loaded, treadMaps, sideMaps, farTread } from './tire.js';
 import * as D from './dims.js';
@@ -12,21 +12,15 @@ import { fewer } from '../detail.js';
 
 const polar = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)], turned = (P, a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return P.map(([x, y, r]) => [x * c - y * s, x * s + y * c, r]); };
 function wheel() {
-  // the star: a plate with six windows inside the pairs and six slots between them; its middle lies deeper than its rim
-  const out = [], holes = [];
-  for (let k = 0; k < 6; k++) {
-    const a = k * 60;
-    out.push(...turned([[206, -92], [213, -62, 4], [213, -58, 4], [199, -52, 4], [199, 52, 4], [213, 58, 4], [213, 62, 4], [206, 92]].map(([x, y, r]) => [x, y, r || 2]), a));
-    holes.push(turned([[141, -17, 6], [190, -36, 8], [190, 36, 8], [141, 17, 6]], a));
-    holes.push(turned([[92, -25, 5], [194, -25, 4], [194, 25, 4], [92, 25, 5]], a + 30));
-  }
-  const pts = out.map(p => { const r = Math.hypot(p[0], p[1]); const k = r > 219 ? 219 / r : 1, w = 1 + 0.055 * D.smooth(150, 212, r); return [p[0] * k * w, p[1] * k * w, p[2]]; });
-  const dish = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); p.setZ(i, p.getZ(i) + 78 - 34 * (1 - D.smooth(70, 212, r))); } return g; }, star = dish(plate(pts, 34, { e: 4, corner: 3, n: 3, steps: 3, holes }));
-  // on each pair a raised Y, a finger's breadth in from the star's own edge
-  const P = (u, d, m) => { const c = 0.8660254, q = 0.5; return [u * c + d * q, m * (u * q - d * c)]; }, Y = [];
-  for (let k = 0; k < 6; k++) Y.push(plate(turned([[...P(219, 29, -1), 3], [...P(219, 53, -1), 3], [138, -16, 5], [138, 16, 5], [...P(219, 53, 1), 3], [...P(219, 29, 1), 3], [...P(92, 29, 1), 8], [...P(92, 29, -1), 8]], k * 60), 11, { e: 3, corner: 3, n: 3, steps: 3 }).translate(0, 0, 33));
-  for (const g of Y) dish(g);
-  const rim = [facing(lathe([[[190, 60], [196, 74], [212, 80], [220, 90], [226, 102], [232, 110], [238, 111], [240, 108], [240, 102], [232, 96]]], { segs: fewer(96, 16) }), 90, 232), facing(lathe([[[232, -118], [212, -112], [196, -96], [190, -60], [190, 60]]], { segs: fewer(72, 16) }), 0, 400), facing(lathe([[[240, -112], [238, -118], [232, -118]]], { segs: fewer(72, 16) }), -100, 230)];
+  // [R] off a square photograph turned to a mm grid (tools/wheel-grid.py): a plate with six windows inside the pairs and six slots between them,
+  // on it each pair as a crisp raised fork 25 mm wide in the arm, its feet standing in a frame on the rim's broad slope
+  const holes = [], both = (P) => [...P.map(([x, y, r]) => [x, -y, r]), ...[...P].reverse()];
+  for (let k = 0; k < 6; k++) { holes.push(turned([[142, -19, 4], [187, -42, 5], [187, 42, 5], [142, 19, 4]], k * 60)); holes.push(turned([[92, -25, 5], [187, -25, 4], [187, 25, 4], [92, 25, 5]], k * 60 + 30)); }
+  const dish = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); p.setZ(i, p.getZ(i) + 78 - 34 * (1 - D.smooth(70, 212, r))); } return g; }, star = dish(plate(Array.from({ length: fewer(72, 36) }, (_, i, L) => [...polar(203, i * 360 / fewer(72, 36)), 0]), 34, { e: 2.5, corner: 0, n: 2, steps: 3, holes }));
+  const fork = both([[123, 38, 5], [206, 84, 5], [215, 52, 5], [199, 38, 5], [182, 42, 5], [141, 19, 5]]), frame = [[181, 80, 4], [207, 93, 6], [226, 55, 6], [210, 34, 6], [210, -34, 6], [226, -55, 6], [207, -93, 6], [181, -80, 4], [188, -44, 3], [188, 44, 3]].reverse(), Y = [];
+  const cut = (P) => dense(roundPoly(P, 4, fewer(4, 2)).map(p => [...p, 0]), 26);
+  for (let k = 0; k < 6; k++) { Y.push(dish(plate(cut(turned(fork, k * 60)), 13, { e: 2.6, corner: 0, n: 3 }).translate(0, 0, 32)), dish(plate(cut(turned(frame, k * 60)), 9, { e: 2.2, corner: 0, n: 2 }).translate(0, 0, 29.5))); }
+  const rim = [facing(lathe([[[189, 58], [191, 76], [196, 88], [203, 95], [214, 100], [226, 105], [232, 110], [238, 111], [240, 108], [240, 102], [232, 96]]], { segs: fewer(96, 16) }), 88, 226), facing(lathe([[[232, -118], [212, -112], [196, -96], [190, -60], [190, 60]]], { segs: fewer(72, 16) }), 0, 400), facing(lathe([[[240, -112], [238, -118], [232, -118]]], { segs: fewer(72, 16) }), -100, 230)];
   const hub = facing(lathe([[[104, 40], [104, 66], [101, 72], [96, 75], [56, 77]], [[52, 76], [51, 90], [49, 93.5], [45, 95], [0, 95]]], { segs: fewer(48, 16) }), 0, 0);
   const seat = []; for (let k = 0; k < 6; k++) { const g = lathe([[[25, 60], [25, 80], [23, 82], [19, 82], [17, 77]]], { segs: fewer(20, 16) }); facing(g, 80, 0); g.translate(...polar(69.85, 30 + 60 * k), 0); seat.push(g); }
   return merge([star, ...Y, ...rim, hub, ...seat]);
@@ -73,7 +67,7 @@ function beadlock() {
   }
   return merge(L);
 }
-const ringBolts = () => { const L = []; for (let i = 0; i < 24; i++) { const [x, y] = polar(211, 7.5 + 15 * i), d = (7.5 + 15 * i + 30) % 60 - 30, z = Math.abs(d) < 17 ? 117.8 : 120.6; L.push(plate(Array.from({ length: 12 }, (_, j) => polar(8.4, j * 30)), 1.4, { e: 0.8, corner: 0, n: 1 }).translate(x, y, z), bolt(6.6, 5.8, { sides: 14, socket: 3.1 }).translate(x, y, z)); } return merge(L); };
+const ringBolts = () => { const L = []; for (let i = 0; i < 24; i++) { const [x, y] = polar(211, 7.5 + 15 * i), d = (7.5 + 15 * i + 30) % 60 - 30, z = Math.abs(d) < 17 ? 117.8 : 120.6; L.push(plate(Array.from({ length: 12 }, (_, j) => polar(8.4, j * 30)), 1.4, { e: 0.8, corner: 0, n: 1 }).translate(x, y, z), bolt(6.6, 5.8, { sides: 10, socket: 3.1 }).translate(x, y, z)); } return merge(L); };
 /** The cap: a dark dish with a lighter disc in it and a bar across that bears the word. */
 function cap() {
   const out = {}; out.dish = merge([facing(lathe([[[37, 80], [36, 82.5], [33.5, 83], [32, 82]], [[32, 82], [30, 76], [24, 73]]], { segs: fewer(56, 16) }), 90, 60)]); { const n = out.dish.attributes.normal; if (n.getZ(n.count - 1) < 0) turnOver(out.dish); }
@@ -116,7 +110,7 @@ export function buildWheels(M, { fine = 1, most = 8192, wheels = 'forged', near:
       many(K, 'camera', merge([facing(lathe([[[37, 76], [36, 90], [33, 95], [27, 97], [15, 98]], [[15, 98], [14, 96], [0, 96]]], { segs: fewer(40, 16) }), 60, 0), roundBox(34, 20, 8, 4, 2).translate(0, -4, 98)]), M.trim, [spare]); many(K, 'camera-eye', facing(lathe([[[7, 102], [6, 104], [0, 105.5]]], { segs: fewer(20, 16) }), 0, 0).translate(0, -4, 0), M.gloss, [spare]);
     },
     standard(K) {
-      many(K, 'wheel', wheel(), M.spoke, all); many(K, 'nuts', nuts(), M.chrome, all);
+      many(K, 'wheel', wheel(), M.wheel, all); many(K, 'nuts', nuts(), M.chrome, all);
       many(K, 'cap', plate([[-33, -11.5], [33, -11.5], [33, 11.5], [-33, 11.5]], 3, { e: 0.8, corner: 2 }).translate(0, 0, 93), M.steel, all); many(K, 'cap-word', cap().word.translate(0, 0, 11), M.gloss, all);
     },
   };

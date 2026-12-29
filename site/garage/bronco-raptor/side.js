@@ -3,14 +3,14 @@
 import * as THREE from '../../watch3d/vendor/three.module.js';
 import { plate, sweep, tube, bolt, roundBox, geometry } from '../shapes.js';
 import { panel, knots, jamb, mirrorZ } from '../panel.js';
-import { roundPoly } from '../../watch3d/kit/geo.js';
+import { roundPoly, gridGeo } from '../../watch3d/kit/geo.js';
 import { Bag, drape, dense, box, circle, stand, ready } from '../bag.js';
 import { word } from '../letters.js';
 import { mark } from '../marks.js';
 import { vOfFender, fair, VENT } from './body.js';
 import { corner } from './front.js';
 import * as D from './dims.js';
-import { fewer } from '../detail.js';
+import { detail, fewer } from '../detail.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), { smooth, lerp } = D;
 /** A moulded pod: one outline [x, y] carried from z0 to z1, rounded over at both ends, and shaped on the way by `at(t) -> [sx, sy, dx, dy]`. */
@@ -139,14 +139,15 @@ function buildDoors(B, note) {
   const back = (t) => (t - 0.5) * 118, mir = pod(P, 878, 1090, { r: 17, r0: 24, corner: 12, n: 6, mid: 10, at: (t) => { const c = smooth(0.42, 0, t), d = smooth(0.8, 1, t); return [1 - 0.06 * c - 0.05 * d, 1 - 0.16 * c - 0.04 * d, back(t), -13 * c]; } }); B.both(mir, 'trim');
   const turn = Math.PI / 2 + Math.atan(118 / 212), oval = [[-93, -73, 24], [93, -73, 24], [93, 66, 26], [-52, 66, 44], [-93, 30, 34]], set = (g, x = 846) => g.rotateY(turn).translate(x, 984, 986);
   B.both(set(plate(oval.map(([x, y, r]) => [x * 1.07, y * 1.09, r + 6]), 9, { e: 4, corner: 10, n: 4, steps: 8, holes: [oval.map(([x, y, r]) => [x * 0.97, y * 0.965, r])] })), 'trim');
-  B.both(set(plate(oval, 3, { e: 1.2, corner: 10, n: 2, steps: 8 }), 847), 'chrome');
-  // turn lamp round the outer corner: clear lens, ribs and the amber behind [R]
-  { const bend = (u, v, o) => { const t = Math.min(1, Math.max(0, u / 26)), a = t * Math.PI / 2; o[0] = 806 + 59 * 0.83 + (u < 26 ? 24 * (1 - Math.cos(a)) - 24 : u - 26) * 1 + 12; o[1] = v; o[2] = 1058 + 26 * Math.sin(a) + 7; return o; }; void bend; }
-  B.both(plate([[806, 973, 5], [903, 972, 7], [903, 1004, 7], [806, 1006, 5]], 6, { e: 2.5, corner: 5, n: 3 }).translate(0, 0, 1084.5), 'gloss');
-  B.both(plate([[838, 980, 3], [899, 979, 5], [899, 999, 5], [838, 1001, 3]], 4, { e: 1, corner: 3, n: 1 }).translate(0, 0, 1087.5), 'inner');
-  B.both(plate([[848, 984, 2], [884, 984, 2], [884, 996, 2], [848, 996, 2]], 2, { e: 0.7, corner: 2, n: 1 }).translate(0, 0, 1091), 'amber');
-  for (let x = 841; x < 898; x += 3) B.both(plate([[x, 981, 0], [x + 2.2, 981, 0], [x + 2.2, 999, 0], [x, 999, 0]], 2.2, { e: 1, corner: 0, n: 2 }).translate(0, 0, 1092.4), 'lens');
-  B.both(plate([[836, 978.5, 4], [901, 977.5, 6], [901, 1000.5, 6], [836, 1002.5, 4]], 8, { e: 4, corner: 4, n: 4 }).translate(0, 0, 1088), 'lens');
+  B.both(set(plate(oval, 3, { e: 1.2, corner: 10, n: 2, steps: 8 }), 847), 'sideview');
+  // turn lamp: a wide clear lens across the front's outer half and round the corner, 102 by 28 mm [R]; ribs in it, and a small amber field behind them
+  { const L = roundPoly([[744, 977, 0], [811.5, 1091, 20], [862, 1091, 0]], 20, 8), run = [0]; for (let i = 1; i < L.length; i++) run.push(run[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+    const lamp = (u, v, o) => { let i = 1; while (i < L.length - 1 && run[i] < u) i++; const t = (u - run[i - 1]) / (run[i] - run[i - 1]); o[0] = lerp(L[i - 1][0], L[i][0], t); o[1] = v; o[2] = lerp(L[i - 1][1], L[i][1], t); return o; }, lay = (P, t, h, o, m) => B.both(drape(plate(dense(P, 6), t, o).translate(0, 0, h), lamp), m);
+    const field = (u0, u1, y0, y1, h, m) => { const n = fewer(18, 8), g = gridGeo(n + 1, 2, (i, j, o) => { lamp(lerp(u0, u1, i / n), j ? y1 : y0, o); const q = [0, 0, 0], r = [0, 0, 0], u = lerp(u0, u1, i / n); lamp(u - 1, y0, q); lamp(u + 1, y0, r); const l = Math.hypot(r[0] - q[0], r[2] - q[2]); o[0] -= (r[2] - q[2]) / l * h; o[2] += (r[0] - q[0]) / l * h; }, (i, j, o) => { o[0] = i; o[1] = j; }); B.both(g, m); };
+    lay([[8, 974, 6], [150, 972, 7], [150, 1003, 7], [8, 1005, 6]], 6, -4, { e: 2.4, corner: 0, n: 3 }, 'gloss'); field(9, 149, 974, 1003, 2.6, 'gloss'); field(12, 146, 977.5, 1000, 3.4, 'frost');
+    lay([[44, 984.5, 2], [92, 984, 2], [92, 994, 2], [44, 994.5, 2]], 1.2, 4.2, { e: 0.5, corner: 0, n: 1 }, 'marker');
+    for (let u = 14; u < 144; u += fewer(34) > 20 ? 3.6 : 9) lay([[u, 979.5, 0], [u + 2, 979.5, 0], [u + 2, 998.5, 0], [u, 998.5, 0]], 2, 5.4, { e: 0.9, corner: 0, n: 1 }, 'lens');
+    lay([[10, 976, 5], [148, 974, 6], [148, 1001, 6], [10, 1003, 5]], 8, 3.4, { e: 4, corner: 0, n: 4 }, 'lens'); }
   // handles: a wedge-ended bar bridging the scoop [R]
   const flat = (u, w, o) => { o[0] = u; o[1] = w; o[2] = lerp(D.sideZ(1250, w), D.sideZ(1950, w), Math.max(0, Math.min(1, (u - 1250) / 700))); return o; };
   D.HANDLES.forEach((h, i) => {
@@ -168,7 +169,7 @@ function buildLow(B, note) {
   const sunk = (x) => smooth(742, 790, x) * (1 - smooth(1036, 1072, x)) + smooth(1206, 1256, x) * (1 - smooth(2110, 2170, x));
   const board = (u, v, o) => { const t = v / 130, d = sunk(u) * smooth(8, 24, v) * (1 - smooth(88, 112, v)); o[0] = u; o[1] = lerp(-19, 17, t) - 6 * smooth(26, 0, v) - 13 * d; o[2] = zAt(u) + 38 - v; return o; };
   const ovals = []; for (const [a, b] of [[806, 1024], [1276, 2092]]) for (let j = 0; j < 3; j++) for (let x = a + (j & 1) * 19; x < b; x += 38) ovals.push([[x - 11, 27 + j * 21 - 6, 6], [x + 11, 27 + j * 21 - 6, 6], [x + 11, 27 + j * 21 + 6, 6], [x - 11, 27 + j * 21 + 6, 6]]);
-  B.both(panel({ surf: board, outline: [[704, 0, 34], [2446, 0, 70], [2446, 138, 6], [704, 138, 6]], holes: ovals, ku: knots(700, 2450, 60, [[766, 30, 6], [1054, 24, 5], [1231, 30, 6], [2140, 36, 6]]), kv: knots(-2, 140, 24, [[14, 14, 6], [100, 14, 6]]), gap: 0, roll: 2, rollSteps: 1, flange: 15, side: -1, back: true, corner: 0, steps: 3, note }), 'coarse');
+  B.both(panel({ surf: board, outline: [[704, 0, 34], [2446, 0, 70], [2446, 138, 6], [704, 138, 6]], holes: ovals, ku: knots(700, 2450, 60, [[766, 30, 6], [1054, 24, 5], [1231, 30, 6], [2140, 36, 6]]), kv: knots(-2, 140, 24, [[14, 14, 6], [100, 14, 6]]), gap: 0, roll: 2, rollSteps: 1, flange: 15, side: -1, back: detail.k > 0.5, corner: 0, steps: 3, note }), 'coarse');
   for (const s of [1, -1]) { const W = word('RAPTOR', { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], size: 13, rise: 1.2, sink: 0.4, mid: true, wide: 1.5, weight: 0.24, gap: 0.42 }); if (s < 0) { W.scale(-1, 1, 1); ready(W); const ix = W.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } } W.translate(1420, 100, 0); const g = drape(W, board, -1); B.add(s > 0 ? g : mirrorZ(g), 'coarse'); }
   // its clamps on the rail, two bolts in each
   for (const c of [1138, 2316]) { B.both(plate([[c - 78, 26, 8], [c + 78, 26, 8], [c + 58, 62, 16], [c - 58, 62, 16]], 5, { e: 2, corner: 8, n: 2 }).translate(0, 0, zAt(c) - 24), 'satin'); for (const x of [c - 44, c + 44]) { B.both(place2(plate(circle(0, 0, 11, 24), 2, { e: 0.8, corner: 0, n: 1 }), x, 44, zAt(c) - 19), 'gloss'); B.both(place2(bolt(7, 5, { sides: 6 }), x, 44, zAt(c) - 18), 'steel'); } }

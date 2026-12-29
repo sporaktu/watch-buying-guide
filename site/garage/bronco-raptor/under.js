@@ -1,7 +1,7 @@
 // What a low camera sees: frame, skid plates, arms, coil-over shocks, axles, shafts, tank, exhaust. Simple, but each in its own place. [R] and [E] off Ford's
 // chassis pictures.
 import * as THREE from '../../watch3d/vendor/three.module.js';
-import { plate, sweep, tube, bolt, roundBox, geometry, loft, twoFaced } from '../shapes.js';
+import { plate, sweep, tube, bolt, bend, roundBox, geometry, loft, twoFaced } from '../shapes.js';
 import { fair } from './body.js';
 import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
 import { Bag, facing, dense, circle } from '../bag.js';
@@ -27,7 +27,7 @@ function shock(B, a, b, { coilFrom = 0.42, res = [90, 40, 0] } = {}) {
   B.both(coil(P(coilFrom + 0.05), P(0.94), 57, 11, 5), 'gloss');
   // the label: a black band with a grey foot, FOX in orange on it, twice round
   { const q = new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), V3(...b).sub(V3(...a)).normalize()), o = P(0.2), h = L * 0.13; B.both(rod([[38.9, 0], [38.9, h * 0.24]], P(0.2), b), 'grey');
-    for (const other of [0, 1]) for (const turn of detail.k < 1 ? [0, 1] : [0, 2 / 3, 4 / 3]) for (const g0 of mark('FOX', { size: h * 0.30, t: 0.7, e: 0.2, n: 1 })) { const g = other ? mirrorZ(g0).rotateY(Math.PI) : g0, p = g.attributes.position, n = g.attributes.normal, v = V3(0, 0, 0); for (let i = 0; i < p.count; i++) { const w = turn * Math.PI + p.getX(i) / 39, r = 38.9 + p.getZ(i), y = p.getY(i) + h * 0.42; v.set(r * Math.cos(w), r * Math.sin(w), y).applyQuaternion(q); p.setXYZ(i, v.x + o[0], v.y + o[1], v.z + o[2]); v.set(n.getZ(i) * Math.cos(w) - n.getX(i) * Math.sin(w), n.getZ(i) * Math.sin(w) + n.getX(i) * Math.cos(w), n.getY(i)).applyQuaternion(q); n.setXYZ(i, v.x, v.y, v.z); } B.add(other ? mirrorZ(g) : g, 'fox'); } }
+    for (const other of [0, 1]) for (const turn of [0, 1]) for (const g0 of mark('FOX', { size: h * 0.30, t: 0.7, e: 0.2, n: 1 })) { const g = other ? mirrorZ(g0).rotateY(Math.PI) : g0, p = g.attributes.position, n = g.attributes.normal, v = V3(0, 0, 0); for (let i = 0; i < p.count; i++) { const w = turn * Math.PI + p.getX(i) / 39, r = 38.9 + p.getZ(i), y = p.getY(i) + h * 0.42; v.set(r * Math.cos(w), r * Math.sin(w), y).applyQuaternion(q); p.setXYZ(i, v.x + o[0], v.y + o[1], v.z + o[2]); v.set(n.getZ(i) * Math.cos(w) - n.getX(i) * Math.sin(w), n.getZ(i) * Math.sin(w) + n.getX(i) * Math.cos(w), n.getY(i)).applyQuaternion(q); n.setXYZ(i, v.x, v.y, v.z); } B.add(other ? mirrorZ(g) : g, 'fox'); } }
   const c = P(0.14).map((v, i) => v + res[i]), d = P(0.5).map((v, i) => v + res[i]); B.both(rod([[0, 0], [24, 1], [29, 8], [29, len(c, d) - 8], [24, len(c, d)], [0, len(c, d)]], c, d), 'gloss'); B.both(rod([[29, 0], [31, 1], [31, 13], [29, 14]], mix(c, d, 0.84), d), 'fox');
 }
 export function buildUnder(M) {
@@ -66,7 +66,7 @@ export function buildUnder(M) {
   // the lower arm is a forging: two legs that meet at the ball joint, a raised rim round a sunk web, a boss where the shock stands
   {
     const fall = (z) => -60 - (z - 420) * 0.19, lay = (g) => { g.rotateX(-Math.PI / 2); const q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, q.getY(i) + fall(q.getZ(i))); g.computeVertexNormals(); return g; };
-    const S = roundPoly([[-23, -20, 9], [23, -20, 9], [25, 0, 12], [23, 21, 6], [15, 21, 4], [11, 11, 5], [-11, 11, 5], [-15, 21, 4], [-23, 21, 6], [-25, 0, 12]], 4, fewer(4, 2));
+    const S = roundPoly([[-17, -31, 6], [17, -31, 6], [24, -22, 5], [20, -14, 5], [18, 0, 8], [20, 14, 5], [24, 24, 5], [17, 31, 6], [-17, 31, 6], [-24, 24, 5], [-20, 14, 5], [-18, 0, 8], [-20, -14, 5], [-24, -22, 5]], 4, fewer(3, 1));
     for (const [L, k] of [[[[-186, 424], [-178, 500], [-140, 610], [-78, 712], [0, 806]], 0.34], [[[290, 424], [272, 510], [212, 612], [118, 712], [0, 806]], 0.5]]) {
       const X = D.spline(L.map(([x], i) => [i / 4, x])), Z = D.spline(L.map(([, z], i) => [i / 4, z])), n = fewer(22, 8);
       B.both(sweep(S, Array.from({ length: n + 1 }, (_, i) => V3(X(i / n), fall(Z(i / n)) + 10, Z(i / n))), { up: [0, 1, 0], smooth: 0.2, scale: (t) => 1.02 + k * Math.sin(Math.PI * t) ** 2 }), 'alloy');
@@ -84,7 +84,7 @@ export function buildUnder(M) {
     for (const x of [-186, 290]) { const y = fall(424) + 12; for (const s of [-1, 1]) B.both(ear(x + s * 53 - 4.5, y, 424, 44, 150), 'gloss'); B.both(roundBox(124, 60, 190, 10, 3).translate(x, y + 126, 360), 'gloss'); B.both(rod([[0, 0], [14, 0], [14, 11], [0, 11]], [x + 58, y, 424], [x + 90, y, 424], 6), 'satin'); }
     for (const [x, s] of [[-120, -1], [170, 1]]) { B.both(rod([[0, 0], [27, 1], [30, 6], [30, 58], [27, 63], [0, 64]], [x - 32, 246, 436], [x + 60, 246, 436], 28), 'rubber'); for (const k of [-1, 1]) B.both(ear(x + k * 39 - 3.5, 246, 436, 34, -60, 0, 7).rotateX(0), 'gloss'); B.both(roundBox(100, 110, 60, 10, 3).translate(x, 236, 386), 'gloss'); B.both(rod([[0, 0], [12, 0], [12, 10], [0, 10]], [x + s * 43, 246, 436], [x + s * 80, 246, 436], 6), 'satin'); }
   }
-  void arm; B.both(tube([[-120, 246, 440], [-40, 262, 640], [0, 250, 760], [60, 262, 640], [170, 246, 440]], 21, { r: 60 }), 'alloy'); 
+  void arm; B.both(sweep(roundPoly([[-15, -24, 7], [15, -24, 7], [19, 0, 9], [15, 24, 7], [-15, 24, 7], [-19, 0, 9]], 5, fewer(3, 1)), bend([V3(-120, 246, 440), V3(-52, 262, 640), V3(0, 252, 770), V3(70, 262, 640), V3(170, 246, 440)], 60, fewer(10, 5)), { up: [0, 1, 0], smooth: 0.2 }), 'alloy'); 
   { const upright = [[-52, -92, 26], [44, -96, 26], [60, -50, 30], [92, -12, 30], [90, 40, 30], [52, 84, 40], [34, 150, 40], [30, 214, 20], [34, 256, 16], [-34, 256, 16], [-34, 214, 20], [-44, 150, 40], [-70, 84, 40], [-96, 36, 30], [-92, -20, 30], [-62, -52, 24]];
     B.both(plate(dense(roundPoly(upright, 20, 4).map(p => [...p, 0]), 40), 52, { e: 12, corner: 0, n: 4, back: true, holes: [Array.from({ length: 28 }, (_, i) => [46 * Math.cos(i / 28 * 2 * Math.PI), 46 * Math.sin(i / 28 * 2 * Math.PI), 0])] }).translate(0, 0, 742), 'alloy');
     B.both(plate([[-16, 96, 10], [16, 96, 10], [12, 226, 10], [-12, 226, 10]], 14, { e: 6, corner: 8, n: 3 }).translate(0, 0, 790), 'alloy'); B.both(rod([[62, 0], [66, 8], [66, 60], [58, 70], [30, 72]], [0, 0, 736], [0, 0, 900], 40), 'iron');
@@ -93,10 +93,12 @@ export function buildUnder(M) {
     B.both(tube([[-20, 330, 470], [-40, 310, 560], [-110, 250, 640], [-120, 180, 700], [-96, 120, 760]], 7, { r: 60, n: 10 }), 'rubber'); B.both(tube([[60, 340, 470], [90, 260, 590], [110, 150, 690], [70, 70, 760]], 4.5, { r: 60, n: 8 }), 'rubber');
     for (const [x, y, z] of [[-24, 326, 480], [-116, 222, 664]]) B.both(roundBox(26, 20, 26, 5, 2).translate(x, y, z), 'iron'); }
   for (let k = 0; k < 9; k++) B.both(rod([[34 - k * 1.8, 0], [40 - k * 2.1, 5], [40 - k * 2.1, 9], [32 - k * 1.8, 14]], [-190 + k * 0.7, 20 - k * 0.4, 300 + k * 14], [-170, 8, 720]), 'rubber'); B.both(rod([[17, 0], [17, 34]], [-182, 15, 470], [-170, 8, 720], 6), 'steel'); B.both(bar([0, 0, 330], [0, 0, 780], 24), 'under');
-  for (const [z, r] of [[350, 58], [372, 50], [394, 55], [416, 46], [438, 50], [640, 44], [662, 50], [684, 46], [706, 54]]) B.both(bar([0, 0, z], [0, 0, z + 16], r, 28), 'rubber');
-  B.both(bar([-190, 20, 300], [-170, 8, 712], 13), 'iron');
+  // the shaft's two boots: ribbed rubber cones held by bands
+  const boot = (z0, z1, r0, r1, n) => { const P = [[r0 - 6, 0], [r0, 1]], L = Math.abs(z1 - z0); for (let k = 0; k < n; k++) for (const [t, d] of [[0.12, 0], [0.38, 7], [0.62, 7], [0.9, 0]]) P.push([D.lerp(r0, r1, (k + t) / n) + d - 3, 3 + (L - 6) * (k + t) / n]); P.push([r1, L - 1], [r1 - 6, L]); B.both(rod(P, [0, 0, z0], [0, 0, z1], 26), 'rubber'); for (const [z, r] of [[z0, r0], [z1, r1]]) { const s = z === z0 ? Math.sign(z1 - z0) : -Math.sign(z1 - z0); B.both(rod([[r - 2, 0], [r + 1.5, 0.5], [r + 1.5, 8], [r - 2, 8.5]], [0, 0, z + s * 2], [0, 0, z + s * 20], 26), 'steel'); } };
+  boot(722, 610, 60, 30, 5); boot(346, 462, 60, 30, 5); B.both(rod([[0, 0], [58, 1], [62, 6], [62, 30], [56, 36]], [0, 0, 720], [0, 0, 760], 40), 'iron');
+  B.both(bar([-190, 20, 300], [-170, 8, 712], 13), 'alloy');
   // the steering rod's joint: a ball in a cup, its boot, and the knuckle's own arm that it holds
-  B.both(rod([[0, 0], [20, 1], [25, 6], [25, 26], [21, 31], [0, 32]], [-170, -8, 728], [-170, 24, 728], 28), 'iron'); B.both(rod([[23, 0], [22, 8], [15, 18], [13, 22]], [-170, 24, 728], [-170, 50, 728], 24), 'rubber'); B.both(sweep(roundPoly([[-17, -13, 6], [17, -13, 6], [17, 13, 6], [-17, 13, 6]], 6, 3), [V3(-196, 58, 728), V3(-160, 58, 730), V3(-116, 50, 738), V3(-70, 34, 752)], { up: [0, 1, 0], smooth: 0.2 }), 'alloy'); B.both(rod([[0, 0], [13, 0], [13, 13], [0, 13]], [-170, 71, 728], [-170, 90, 728], 6), 'satin'); B.add(tube([[-330, 150, -700], [-330, 60, -420], [-330, 60, 420], [-330, 150, 700]], 17, { r: 80 }), 'under');
+  B.both(rod([[0, 0], [20, 1], [25, 6], [25, 26], [21, 31], [0, 32]], [-170, -8, 728], [-170, 24, 728], 28), 'alloy'); B.both(rod([[23, 0], [22, 8], [15, 18], [13, 22]], [-170, 24, 728], [-170, 50, 728], 24), 'rubber'); B.both(sweep(roundPoly([[-17, -13, 6], [17, -13, 6], [17, 13, 6], [-17, 13, 6]], 6, 3), [V3(-196, 58, 728), V3(-160, 58, 730), V3(-116, 50, 738), V3(-70, 34, 752)], { up: [0, 1, 0], smooth: 0.2 }), 'alloy'); B.both(rod([[0, 0], [13, 0], [13, 13], [0, 13]], [-170, 71, 728], [-170, 90, 728], 6), 'satin'); B.add(tube([[-330, 150, -700], [-330, 60, -420], [-330, 60, 420], [-330, 150, 700]], 17, { r: 80 }), 'under');
   shock(B, [30, -78, 690], [70, 430, 520], { res: [130, 30, 30] });
   // rear: axle tube, its differential, trailing arms, track bar, stabilizer, shocks
   const X = D.WHEELBASE; B.add(bar([X, 0, -800], [X, 0, 800], 47, 36), 'under'); B.both(bar([X, 0, 690], [X, 0, 780], 84, 36), 'under');

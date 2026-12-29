@@ -20,7 +20,7 @@ const GIVES = { paint: 0.30, flare: 0.28, silver: 0.50, alloy: 0.42, cast: 0.5, 
 /** Relief finer than the net of the part it lies on: its shade there would come out in blotches, so it keeps no light from others. */
 const FINE = /flare-ribs/;
 /** Lets light by: glass, and the panels' linings, which are drawn from the inside only and lie on a coarser net that here and there stands out of the panel. */
-const SEEN_THROUGH = /^(glass|tint|lens|redlens|glow|clear|lining)$/;
+const SEEN_THROUGH = /^(glass|tint|lens|redlens|redglass|glow|clear|lining)$/;
 
 const CODE = `
 struct Node { lo: vec3f, first: u32, hi: vec3f, count: u32 }

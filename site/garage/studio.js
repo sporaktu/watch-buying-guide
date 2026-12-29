@@ -16,9 +16,9 @@ function wall(w, h, nu, nv, tone) {
 }
 const LOOKS = {
   // a white cove behind, as in Ford's own pictures
-  light: { back: 0.36, backTop: 0.30, near: 0.035, floor: [0.05, 0.50], ends: 0.10, ceiling: 0.10, fill: [2.8, 0.16, 2.6, 0.05], top: 0.78, line: 0.9, tube: 22, strip: 1.2, ground: [0.815, 0.823, 0.835], shade: 0.80, exposure: 1.0 },
+  light: { back: 1.6, backTop: 0.12, near: 0.035, floor: [0.05, 0.50], ends: 0.10, sides: 0.36, ceiling: 0.10, fill: [2.8, 0.16, 2.6, 0.05], top: 0.78, line: 0.9, tube: 22, strip: 1.2, ground: [0.815, 0.823, 0.835], shade: 0.80, exposure: 1.0 },
   // a black studio: the same lamps, nothing behind
-  dark: { back: 0.035, backTop: 0.01, near: 0.006, floor: [0.012, 0.03], ends: 0.012, ceiling: 0.012, fill: [2.8, 0.03, 2.6, 0.02], top: 1.2, line: 1.0, tube: 26, strip: 1.7, ground: [0.030, 0.032, 0.037], shade: 0.92, exposure: 1.0 },
+  dark: { back: 0.035, backTop: 0.01, near: 0.006, floor: [0.012, 0.03], ends: 0.012, sides: 0.035, ceiling: 0.012, fill: [2.8, 0.03, 2.6, 0.02], top: 1.2, line: 1.0, tube: 26, strip: 1.7, ground: [0.030, 0.032, 0.037], shade: 0.92, exposure: 1.0 },
 };
 /** The tone curve. The kit's own takes away the faint shine every dark surface has, which leaves tires and black plastic without form, and it
  *  holds a colour's hue however bright it gets. A camera does not: each colour fills up by itself, which is why a lit blue flank goes to cyan. */
@@ -35,9 +35,9 @@ function buildRoom(L) {
   const put = (m, x, y, z, rx = 0, ry = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, 0); S.add(m); };
   put(wall(W, D, 24, 40, (u, v) => mix(L.floor[0], L.floor[1], smooth(0.42, 0.95, v))), 0, y0, 0, -Math.PI / 2);                 // v runs from the camera to the back
   put(wall(W, D, 4, 30, (u, v) => mix(L.ceiling * 2.2, L.ceiling, smooth(0, 0.5, v))), 0, y1, 0, Math.PI / 2);
-  put(wall(W, H, 4, 40, (u, v) => mix(L.back, L.backTop, smooth(0.25, 1, v))), 0, cy, z0);
+  put(wall(W, H, 4, 40, (u, v) => mix(L.back, L.backTop, smooth(0.46, 0.80, v))), 0, cy, z0);
   put(wall(W, H, 4, 40, (u, v) => L.near * (0.6 + 0.8 * v)), 0, cy, z1, 0, Math.PI);
-  for (const s of [-1, 1]) put(wall(D, H, 40, 40, (u, v) => { const b = s > 0 ? u : 1 - u; return mix(L.near, L.ends + 0.55 * L.back * smooth(0.45, 1, b), smooth(0.2, 0.7, b)) * (0.6 + 0.4 * v); }), s * x1, cy, 0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+  for (const s of [-1, 1]) put(wall(D, H, 40, 40, (u, v) => { const b = s > 0 ? u : 1 - u; return mix(L.near, L.ends + 0.55 * L.sides * smooth(0.45, 1, b), smooth(0.2, 0.7, b)) * (0.6 + 0.4 * v); }), s * x1, cy, 0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2);
   // the lamps: edges fall off over a hand's breadth, so that a reflection's edge is clean and not a stair
   const soft = (e, f, g = f) => (u, v) => smooth(0, e, Math.min(u, 1 - u)) * smooth(0, f, v) * smooth(0, g, 1 - v);
   const lamp = (w, h, k, s) => { const m = wall(w, h, 80, 60, (u, v) => k * s(u, v)); m.material.transparent = true; m.material.blending = THREE.AdditiveBlending; m.material.depthWrite = false; return m; };
