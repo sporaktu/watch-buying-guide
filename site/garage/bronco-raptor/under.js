@@ -73,9 +73,12 @@ export function buildUnder(M) {
     }
     // the web between the legs, before the ball joint
     B.both(lay(plate(dense(roundPoly([[-92, -690, 30], [40, -650, 40], [128, -690, 30], [30, -800, 20], [-20, -800, 20]], 20, fewer(5, 3)).map(q => [...q, 0]), 30), 22, { e: 5, corner: 0, n: 3, back: true })), 'alloy');
-    for (const [x, y, r, h] of [[0, -806, 44, 58], [40, -690, 50, 46]]) B.both(lay(plate(circle(x, y, r, 36), h, { e: 7, corner: 0, n: 3, back: true }).translate(0, 0, -14)), 'alloy');
+    for (const [x, y, r, h] of [[0, -806, 46, 58], [40, -690, 50, 46]]) { const w = fall(-y) - 14; B.both(rod([[0, 0], [r - 8, 0], [r - 3, 2], [r, 7], [r, h - 7], [r - 3, h - 2], [r - 8, h], [0, h]], [x, w, -y], [x, w + h, -y], 44), 'alloy'); }
     for (const [x, y] of [[0, -806], [40, -690]]) B.both(bolt(17, 12, { sides: 6 }).rotateX(Math.PI / 2).translate(x, fall(-y) - 13, -y), 'satin');
     for (const x of [-186, 290]) B.both(bar([x - 46, fall(424) + 12, 424], [x + 46, fall(424) + 12, 424], 34, 28), 'rubber');
+    // the arm closes round its bushes in an eye
+    const eye = (x, y, z, r, w) => B.both(rod([[r * 0.72, 0], [r - 4, 0], [r - 1, 1.5], [r, 5], [r, w - 5], [r - 1, w - 1.5], [r - 4, w], [r * 0.72, w]], [x - w / 2, y, z], [x + w / 2, y, z], 36), 'alloy');
+    for (const x of [-186, 290]) eye(x, fall(424) + 12, 424, 47, 78); eye(-120, 246, 436, 39, 54); eye(170, 246, 436, 39, 54);
     // each leg's bush sits between two ears that come down from the frame, on a long bolt
     const ear = (x, y, z, r, up, zi, t = 9) => plate(dense(roundPoly([[-r, 0, 8], [-r * 0.7, -r * 0.8, r * 0.5], [r * 0.7, -r * 0.8, r * 0.5], [r, 0, 8], [r * 1.25, up, 6], [-r * 1.25, up, 6]], 8, fewer(4, 2)).map(q => [...q, 0]), 60), t, { e: 2, corner: 0, n: 2, back: true }).rotateY(Math.PI / 2).translate(x, y, z);
     for (const x of [-186, 290]) { const y = fall(424) + 12; for (const s of [-1, 1]) B.both(ear(x + s * 53 - 4.5, y, 424, 44, 150), 'gloss'); B.both(roundBox(124, 60, 190, 10, 3).translate(x, y + 126, 360), 'gloss'); B.both(rod([[0, 0], [14, 0], [14, 11], [0, 11]], [x + 58, y, 424], [x + 90, y, 424], 6), 'satin'); }
@@ -91,7 +94,9 @@ export function buildUnder(M) {
     for (const [x, y, z] of [[-24, 326, 480], [-116, 222, 664]]) B.both(roundBox(26, 20, 26, 5, 2).translate(x, y, z), 'iron'); }
   for (let k = 0; k < 9; k++) B.both(rod([[34 - k * 1.8, 0], [40 - k * 2.1, 5], [40 - k * 2.1, 9], [32 - k * 1.8, 14]], [-190 + k * 0.7, 20 - k * 0.4, 300 + k * 14], [-170, 8, 720]), 'rubber'); B.both(rod([[17, 0], [17, 34]], [-182, 15, 470], [-170, 8, 720], 6), 'steel'); B.both(bar([0, 0, 330], [0, 0, 780], 24), 'under');
   for (const [z, r] of [[350, 58], [372, 50], [394, 55], [416, 46], [438, 50], [640, 44], [662, 50], [684, 46], [706, 54]]) B.both(bar([0, 0, z], [0, 0, z + 16], r, 28), 'rubber');
-  B.both(bar([-190, 20, 300], [-170, 8, 720], 13), 'iron'); B.add(tube([[-330, 150, -700], [-330, 60, -420], [-330, 60, 420], [-330, 150, 700]], 17, { r: 80 }), 'under');
+  B.both(bar([-190, 20, 300], [-170, 8, 712], 13), 'iron');
+  // the steering rod's joint: a ball in a cup, its boot, and the knuckle's own arm that it holds
+  B.both(rod([[0, 0], [20, 1], [25, 6], [25, 26], [21, 31], [0, 32]], [-170, -8, 728], [-170, 24, 728], 28), 'iron'); B.both(rod([[23, 0], [22, 8], [15, 18], [13, 22]], [-170, 24, 728], [-170, 50, 728], 24), 'rubber'); B.both(sweep(roundPoly([[-17, -13, 6], [17, -13, 6], [17, 13, 6], [-17, 13, 6]], 6, 3), [V3(-196, 58, 728), V3(-160, 58, 730), V3(-116, 50, 738), V3(-70, 34, 752)], { up: [0, 1, 0], smooth: 0.2 }), 'alloy'); B.both(rod([[0, 0], [13, 0], [13, 13], [0, 13]], [-170, 71, 728], [-170, 90, 728], 6), 'satin'); B.add(tube([[-330, 150, -700], [-330, 60, -420], [-330, 60, 420], [-330, 150, 700]], 17, { r: 80 }), 'under');
   shock(B, [30, -78, 690], [70, 430, 520], { res: [130, 30, 30] });
   // rear: axle tube, its differential, trailing arms, track bar, stabilizer, shocks
   const X = D.WHEELBASE; B.add(bar([X, 0, -800], [X, 0, 800], 47, 36), 'under'); B.both(bar([X, 0, 690], [X, 0, 780], 84, 36), 'under');
