@@ -74,4 +74,100 @@
   const stage = document.getElementById('dialStage'), q = new URLSearchParams(location.search);
   const flat = q.get('full') !== '1' && !q.has('compare') && !location.pathname.startsWith(BASE + 'watch/') && (q.has('dial') || q.get('gl') === '0');
   if (stage && flat) stage.classList.remove('soon');
+
+  // If a hashed stylesheet or entry script failed to load (e.g. a brief 404 right after an update on a first visit with no
+  // service worker), fetch it once past the browser's HTTP cache (healing any cached 404) and load it; if that fails too,
+  // show one short line with a Reload button instead of leaving the page blank or stuck on "Loading".
+  const badSheet = (l) => {
+    if (l.disabled || !l.href || !l.href.startsWith(location.origin + '/')) return false;
+    const e = performance.getEntriesByName(l.href, 'resource').pop();
+    if (e && (e.responseStatus === 0 || e.responseStatus >= 400)) return true;
+    if (!l.sheet) return true;
+    try { return l.sheet.cssRules.length === 0; } catch { return true; }
+  };
+  const showReload = (target, text) => {
+    const el = target || document.querySelector('#groups .wait') || document.getElementById('dialWait') || (() => {
+      const p = document.createElement('p');
+      p.setAttribute('role', 'status');
+      p.style.cssText = 'margin:16px 0;padding:12px 14px;border:1px solid currentColor';
+      (document.querySelector('main') || document.body).prepend(p);
+      return p;
+    })();
+    el.style.pointerEvents = 'auto';
+    el.textContent = text + ' ';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Reload';
+    b.style.marginLeft = '8px';
+    b.addEventListener('click', () => location.reload());
+    el.append(b);
+  };
+  const fetchPastCache = async (url, kind) => {
+    const r = await fetch(url, { cache: 'reload' });
+    if (!r.ok || !kind.test(r.headers.get('content-type') || '')) throw new Error(String(r.status));
+  };
+  const loadClassic = async (src) => {
+    await fetchPastCache(src, /javascript/i);
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      const u = new URL(src, location.href);
+      u.searchParams.set('r', '1');
+      s.src = u.href;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.append(s);
+    });
+  };
+  const loadModule = async (src, loaded) => {
+    if (loaded()) return;
+    await fetchPastCache(src, /javascript/i);
+    if (loaded()) return;
+    const u = new URL(src, location.href);
+    u.searchParams.set('r', '1');
+    await import(u.href);
+    if (!loaded()) throw new Error('module did not run');
+  };
+  const recover = () => {
+    const scripts = [...document.querySelectorAll('script[src]')];
+    const find = (re, mod) => scripts.find(s => (mod ? s.type === 'module' : s.type !== 'module') && re.test(s.getAttribute('src') || ''));
+    const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].filter(badSheet);
+    const watchesTag = !window.WBMWatches && find(/(?:^|\/)watches(?:-[^/]+)?\.js(?:$|\?)/, false);
+    const viewerTag = stage && !window.WBMDials && find(/(?:^|\/)(?:viewer-[^/]+|watch3d)\.js(?:$|\?)/, false);
+    const mainTag = !window.__wbmMain && find(/(?:^|\/)main(?:-[^/]+)?\.js(?:$|\?)/, true);
+    const benchTag = !window.__wbmBench && find(/(?:^|\/)benchmarks(?:-[^/]+)?\.js(?:$|\?)/, true);
+    if (!sheets.length && !watchesTag && !viewerTag && !mainTag && !benchTag) return;
+    setTimeout(async () => {
+      for (const l of sheets) {
+        if (!badSheet(l)) continue;
+        try {
+          await fetchPastCache(l.href, /css/i);
+          const next = document.createElement('link');
+          next.rel = 'stylesheet';
+          const u = new URL(l.href, location.href);
+          u.searchParams.set('r', '1');
+          next.href = u.href;
+          next.onload = () => l.remove();
+          l.after(next);
+        } catch { /* keep going */ }
+      }
+      if (watchesTag && !window.WBMWatches) {
+        try { await loadClassic(watchesTag.src); } catch { showReload(document.getElementById('dialWait'), 'Could not load the watch.'); }
+        if (stage && window.WBMDials && !window.WBMWatchIds) { showReload(document.getElementById('dialWait'), 'Could not load the watch.'); return; }
+      }
+      if (viewerTag && !window.WBMDials) {
+        try { await loadClassic(viewerTag.src); if (!window.WBMDials) throw new Error('viewer did not run'); }
+        catch { showReload(document.getElementById('dialWait'), 'Could not load the watch.'); }
+      }
+      if (mainTag && !window.__wbmMain) {
+        try { await loadModule(mainTag.src, () => !!window.__wbmMain); }
+        catch { showReload(null, 'Could not load this page.'); }
+      }
+      if (benchTag && !window.__wbmBench) {
+        try { await loadModule(benchTag.src, () => !!window.__wbmBench); }
+        catch { showReload(document.querySelector('#groups .wait'), 'Could not load the builds.'); }
+      }
+    }, 800);
+  };
+  if (document.readyState === 'complete') recover();
+  else addEventListener('load', recover, { once: true });
 })();

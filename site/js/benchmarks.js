@@ -11,6 +11,7 @@ import { start } from './nav.js';
 import { startRates, usdNodes } from './usd.js';
 
 start();   // the floating bar, as on every page
+window.__wbmBench = 1;
 startRates();
 
 const make = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };

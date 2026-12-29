@@ -231,7 +231,7 @@ async function main() {
   }
 
   // 3. Minify, mangle and content-hash standalone classic scripts into dist/assets/.
-  async function buildClassic(rel, transformSrc = (s) => s) {
+  async function buildClassic(rel, transformSrc = (s) => s, outName = null) {
     const src = transformSrc(readFileSync(path.join(SITE, rel), 'utf8'));
     const res = await esbuild.transform(src, {
       loader: 'js',
@@ -243,12 +243,13 @@ async function main() {
     });
     const hash = sha(res.code);
     const parsed = path.posix.parse(rel);
-    const hashed = `assets/${parsed.name}-${hash}.js`;
+    const hashed = `assets/${outName || parsed.name}-${hash}.js`;
     writeFileSync(path.join(outDir, hashed), res.code);
     return hashed;
   }
   const goHashed = await buildClassic('go.js');
   const watchesHashed = await buildClassic('watches.js');
+  const garageBootHashed = await buildClassic('garage/boot.js', undefined, 'garage-boot');
 
   // 4. Bundle, split, minify, mangle and content-hash site/js/ ES modules into dist/js/ (all immutable).
   const jsOutDir = path.join(outDir, 'js');
@@ -561,8 +562,11 @@ async function main() {
     html = html.replace(/(<script\b[^>]*?\btype="module"[^>]*?\bsrc=")([^"]*?)js\/benchmarks\.js"/g, `$1${prefix}${benchmarksRel}"`);
 
     if (relPage === 'garage/index.html') {
-      html = html.replace('src="page.js"', `src="${prefix}${garageJs}"`).replace('<html lang="en">', `<html lang="en" data-light='${JSON.stringify(Object.fromEntries(Object.entries(garageLight).map(([cut, rel]) => [cut, prefix + rel])))}'>`);
-      if (!html.includes(garageJs) || !Object.values(garageLight).every((rel) => html.includes(rel))) throw new Error('garage/index.html: its script or baked light was not found');
+      html = html
+        .replace('src="page.js"', `src="${prefix}${garageJs}"`)
+        .replace('src="boot.js"', `src="${prefix}${garageBootHashed}"`)
+        .replace('<html lang="en">', `<html lang="en" data-light='${JSON.stringify(Object.fromEntries(Object.entries(garageLight).map(([cut, rel]) => [cut, prefix + rel])))}'>`);
+      if (!html.includes(garageJs) || !html.includes(garageBootHashed) || !Object.values(garageLight).every((rel) => html.includes(rel))) throw new Error('garage/index.html: its script or baked light was not found');
     }
 
     // Replace old unbundled modulepreload lists with the built entry + static chunk preloads.

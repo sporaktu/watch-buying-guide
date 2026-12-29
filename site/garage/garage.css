@@ -12,6 +12,7 @@ main:has(#stage[data-look=dark]){color:#eceef1;background:#0c0d10}
 .garage3d:active{cursor:grabbing}
 .garage3d:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 #status{position:absolute;inset:auto 0 50%;text-align:center}
+#status button{margin-left:8px}
 header{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));pointer-events:none}
 h1{font-size:22px;font-weight:500;line-height:1.2}
 h2{font-size:18px;font-weight:500}
