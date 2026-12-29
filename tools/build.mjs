@@ -197,7 +197,7 @@ async function main() {
 
   // 2. Minify and content-hash all CSS files into dist/assets/ so /assets/* is strictly immutable.
   const cssFiles = [
-    'fonts/fonts.css', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'watch3d/compare.css',
+    'fonts/fonts.css', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'watch3d/compare.css', 'garage/garage.css',
   ];
   const cssMap = {};
   for (const rel of cssFiles) {
@@ -476,6 +476,28 @@ async function main() {
     );
   }
 
+  // The garage page is on its own: its code is one bundle of its own under assets/, with its own copy of what it takes from watch3d/, so
+  // that no watch's file changes for it and neither shell.json nor watch3d/files.json, which every visitor's browser fetches, names it.
+  const garage = await esbuild.build({
+    absWorkingDir: SITE,
+    entryPoints: { garage: path.join(SITE, 'garage', 'page.js') },
+    outdir: path.join(outDir, 'assets'),
+    bundle: true,
+    splitting: true,
+    format: 'esm',
+    minify: true,
+    charset: 'utf8',
+    target: 'es2022',
+    sourcemap: false,
+    legalComments: 'none',
+    metafile: true,
+    entryNames: '[name]-[hash]',
+    chunkNames: 'garage-[hash]',
+  });
+  const garageJs = posix(path.relative(outDir, path.resolve(SITE, Object.entries(garage.metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('garage/page.js'))[0])));
+  const garageShade = readFileSync(path.join(SITE, 'garage', 'bronco-raptor', 'shade.bin')), garageShadeRel = `assets/garage-${sha(garageShade)}.bin`;
+  writeFileSync(path.join(outDir, garageShadeRel), garageShade);
+
   // 7. Rewrite every HTML page (main pages, 404.html, moved pages, watch/*, brand/*) to point at built hashed assets.
   const mainPreloads = staticPreloads(jsResult.metafile, jsEntry['js/main.js'].outKey, distRelFromSite);
   const homePreloads = [...new Set([
@@ -526,6 +548,11 @@ async function main() {
     // Rewrite module entry script tags.
     html = html.replace(/(<script\b[^>]*?\btype="module"[^>]*?\bsrc=")([^"]*?)js\/main\.js"/g, `$1${prefix}${mainRel}"`);
     html = html.replace(/(<script\b[^>]*?\btype="module"[^>]*?\bsrc=")([^"]*?)js\/benchmarks\.js"/g, `$1${prefix}${benchmarksRel}"`);
+
+    if (relPage === 'garage/index.html') {
+      html = html.replace('src="page.js"', `src="${prefix}${garageJs}"`).replace('<html lang="en">', `<html lang="en" data-shade="${prefix}${garageShadeRel}">`);
+      if (!html.includes(garageJs) || !html.includes(garageShadeRel)) throw new Error('garage/index.html: its script or shade was not found');
+    }
 
     // Replace old unbundled modulepreload lists with the built entry + static chunk preloads.
     const isHomeLike = relPage === 'index.html' || relPage.startsWith('watch/');
@@ -618,7 +645,7 @@ async function main() {
   if (maps.length) throw new Error(`unexpected source maps in dist/: ${maps.join(', ')}`);
   const md = allDist.filter((f) => f.endsWith('.md'));
   if (md.length) throw new Error(`unexpected markdown files in dist/: ${md.join(', ')}`);
-  for (const rel of ['index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html', 'brands/index.html', 'map/index.html', 'headquarters/index.html', 'benchmarks/index.html', 'watch/explorer/index.html', 'brand/tudor/index.html']) {
+  for (const rel of ['index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html', 'brands/index.html', 'map/index.html', 'headquarters/index.html', 'garage/index.html', 'benchmarks/index.html', 'watch/explorer/index.html', 'brand/tudor/index.html']) {
     const html = readFileSync(path.join(outDir, rel), 'utf8');
     for (const [tag] of html.matchAll(/<(?:script|link|img|iframe)[^>]+(?:src|href)="(?:https?:)?\/\/[^"]*"[^>]*>/gi)) {
       if (/^<link\b[^>]*\brel="canonical"/i.test(tag)) continue;

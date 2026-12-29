@@ -1,0 +1,88 @@
+// The garage's stage: the truck on a floor in a studio, turning slowly from the start. Drag to turn, wheel or two fingers to come nearer.
+// The studio goes with the eye: it is the truck that turns under the lamps, as on a turntable, and the light runs along its body as it does.
+import * as THREE from '../watch3d/vendor/three.module.js';
+import { pickQuality, holdTo } from '../watch3d/kit/quality.js';
+import { ROOM, makeRoom, makeGround, lookOf, toneCurve } from './studio.js';
+import { makeShared, makeMaterials } from './materials.js';
+import { loadShade } from './shade.js';
+
+const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
+export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
+
+/** What each level leaves out. The shapes and the paint are the same at all four. */
+const LEVEL = { full: { samples: 4, fine: 1 }, tablet: { samples: 4, fine: 1 }, light: { samples: 4, fine: 0 }, lightest: { samples: 0, fine: 0 } };
+
+export async function mount(box, { build, colours, shadeUrl, look = 'light', colour, still = false, extras = {}, onReady, onView } = {}) {
+  const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now();
+  const canvas = document.createElement('canvas'); canvas.className = 'garage3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: level.samples > 0, alpha: true, powerPreference: 'default' });
+  holdTo(renderer, quality);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; toneCurve(renderer); renderer.toneMappingExposure = lookOf(look).exposure; renderer.setClearColor(0, 0);
+  renderer.debug.onShaderError = (gl, program, vs, fs) => { H.errors.push('shader: ' + ((gl.getShaderInfoLog(fs) || '') + (gl.getShaderInfoLog(vs) || '')).trim().slice(0, 400)); };
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(HOME.fov, 1, 300, 60000), shade = await loadShade(shadeUrl);
+  if (shade.failed) H.notes.push('no shade: ' + shade.failed);
+  const shared = makeShared(shade), pick = (id) => colours.find(c => c.id === id) || colours[0]; let now = pick(colour), M = makeMaterials(shared, now), truck, room = makeRoom(renderer, quality.room, look);
+  scene.environment = room.texture; shared.roomFill.value.set(...lookOf(look).fill);
+  let ground = makeGround(look, shade); scene.add(ground);
+  truck = build(M, { fine: level.fine, note: (s) => { H.notes.push(s); if (/failed/.test(s)) H.errors.push(s); } }); scene.add(truck);
+  H.built = performance.now() - t0;
+
+  // the view
+  const view = { ...HOME }, goal = { ...HOME }; let side = null, turning = !still, touched = -1e9, last = 0, dirty = true, raf = 0, gone = false;
+  const wide = () => { const r = box.clientWidth / Math.max(1, box.clientHeight); return r < 1.55 ? clamp(1.55 / r, 1, 3.4) : 1; };     // a narrow box stands further off, so the whole truck is in it
+  function aim() {
+    const a = view.az * DEG, e = view.el * DEG, d = view.dist * wide(), c = Math.cos(e), y = Math.max(-395, view.y + d * Math.sin(e));
+    camera.fov = view.fov; camera.position.set(view.x - Math.cos(a) * c * d, y, view.z + Math.sin(a) * c * d); camera.lookAt(view.x, view.y, view.z);
+    camera.near = Math.max(60, d - 5200); camera.far = d + 9000; camera.updateProjectionMatrix();
+  }
+  function size() {
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio, Math.sqrt(quality.pixels / (w * h)))); renderer.setSize(w, h, false); camera.aspect = w / h; dirty = true;
+  }
+  /** Turns the studio so that its dark side is behind the eye. */
+  function light() { const x = camera.position.x - ROOM.mid[0], z = camera.position.z - ROOM.mid[1], l = Math.hypot(x, z) || 1, s = x / l, c = z / l; shared.roomTurn.value.set(c, 0, -s, 0, 1, 0, s, 0, c); }
+  const draw = () => { aim(); light(); renderer.render(scene, camera); };
+  function tick(t) {
+    raf = requestAnimationFrame(tick); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
+    if (document.hidden) return;
+    if (turning && t - touched > REST_MS) { goal.az += dt * 360 / TURN_S; view.az += dt * 360 / TURN_S; dirty = true; }
+    const k = 1 - Math.exp(-dt * 9); for (const n of ['az', 'el', 'dist', 'x', 'y', 'z', 'fov']) { const s = goal[n] - view[n]; if (Math.abs(s) > 1e-3 * (n === 'dist' ? 100 : 1)) { view[n] += s * k; dirty = true; } }
+    if (dirty) { dirty = false; draw(); H.frames = (H.frames || 0) + 1; onView && onView(view); }
+  }
+  // hands
+  const down = new Map(); let gap = 0;
+  const touch = () => { touched = performance.now(); };
+  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; touch(); });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = down.get(e.pointerId); if (!p) return; touch(); const dx = e.clientX - p[0], dy = e.clientY - p[1]; down.set(e.pointerId, [e.clientX, e.clientY]);
+    if (down.size === 1) { goal.az -= dx * 0.28; goal.el = clamp(goal.el + dy * 0.2, -3.2, 80); }
+    else if (down.size === 2) { const [a, b] = [...down.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; }
+  });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { down.delete(e.pointerId); gap = 0; touch(); });
+  const zoom = (k) => { goal.dist = clamp(goal.dist * k, 2600, 15000); touch(); };
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * 0.0011)); }, { passive: false });
+  canvas.addEventListener('keydown', (e) => { const s = { ArrowLeft: ['az', 6], ArrowRight: ['az', -6], ArrowUp: ['el', 4], ArrowDown: ['el', -4] }[e.key]; if (s) { goal[s[0]] += s[1]; goal.el = clamp(goal.el, -3.2, 80); touch(); e.preventDefault(); } else if (e.key === '+' || e.key === '=') zoom(0.9); else if (e.key === '-') zoom(1.1); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); H.errors.push('graphics lost'); box.dispatchEvent(new CustomEvent('garage-lost')); });
+  const ro = new ResizeObserver(size); ro.observe(box); size();
+
+  Object.assign(H, {
+    three: { renderer, scene, camera, THREE }, shared, materials: M, truck, canvas, view, goal,
+    /** Stands the eye somewhere at once: { az, el, dist, x, y, z, fov }. az 0 is the front, 90 the driver's side. */
+    setView(v) { Object.assign(goal, v); Object.assign(view, goal); dirty = true; draw(); },
+    /** A solved camera of a maker's picture: { eye, at, roll, f, h } with f in the picture's pixels and h its height; the picture's middle is the view's. */
+    setCamera(c) { camera.fov = 2 * Math.atan(c.h / 2 / c.f) / DEG; camera.position.set(...c.eye); camera.up.set(0, 1, 0); camera.lookAt(...c.at); camera.rotateZ(c.roll || 0); camera.near = 2000; camera.far = 40000; camera.updateProjectionMatrix(); light(); renderer.render(scene, camera); },
+    setColour(id) { now = pick(id); M.paint.userData.set(now); M.flare.userData.set(now); H.colour = now.id; canvas.setAttribute('aria-label', `Ford Bronco Raptor in ${now.name}, in 3D`); dirty = true; },
+    /** Black flares are Ford's option 90C, the side graphic its option 50D. */
+    setFlares(black) { truck.traverse(o => { if (o.isMesh && /^flare/.test(o.name)) o.material = black ? M.lowgloss : M.flare; }); H.flares = black; dirty = true; },
+    async setGraphic(on) { if (on && !side) { const { graphic, AREA } = await extras.graphic(); side = [graphic(Math.min(2048, quality.texture)), AREA]; } M.paint.userData.side(on ? side[0] : null, on ? side[1] : null); H.graphic = on; dirty = true; },
+    setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
+    turn(on) { turning = on; dirty = true; }, draw,
+    counts() { renderer.info.reset(); draw(); const i = renderer.info.render; return { triangles: i.triangles, calls: i.calls }; },
+    unmount() { gone = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); canvas.remove(); },
+  });
+  H.setColour(now.id); box.dataset.look = look;
+  draw(); renderer.getContext().finish();
+  if (!gone) raf = requestAnimationFrame((t) => { last = t; tick(t); });
+  H.ready = !H.errors.length; H.shown = performance.now() - t0; onReady && onReady(H);
+  return H;
+}
