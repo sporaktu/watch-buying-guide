@@ -16,7 +16,16 @@
 <p id="status" role="status">Loading</p>
 <header><h1>Ford Bronco Raptor</h1><p id="name"></p></header>
 <nav aria-label="Truck"><button type="button" id="configure" aria-expanded="false" aria-controls="panel">Configure</button><button type="button" id="full">Full screen</button></nav>
-<section id="panel" aria-label="Configure" hidden><div class="top"><h2>Color</h2><button type="button" id="close">Close</button></div><div id="colours" role="radiogroup" aria-label="Color"></div></section>
+<section id="panel" aria-label="Configure" hidden>
+<div class="top"><h2 id="h-colours">Color</h2><button type="button" id="close">Close</button></div>
+<div id="colours" role="radiogroup" aria-labelledby="h-colours"></div>
+<h2 id="h-flares">Fender flares</h2>
+<div class="pair" id="flares" role="radiogroup" aria-labelledby="h-flares"></div>
+<h2 id="h-graphic">Side graphic</h2>
+<div class="pair" id="graphic" role="radiogroup" aria-labelledby="h-graphic"></div>
+<h2 id="h-look">Studio</h2>
+<div class="pair" id="look" role="radiogroup" aria-labelledby="h-look"></div>
+</section>
 </main>
 </body>
 </html>

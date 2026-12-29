@@ -33,10 +33,10 @@ export function buildUnder(M) {
   B.add(roundBox(1060, 8, 1240, 3, 1).translate(140, 330, 0), 'dark'); B.add(roundBox(1840, 10, 1560, 3, 1).translate(1560, 98, 0), 'dark'); B.add(roundBox(1200, 10, 1240, 3, 1).translate(3010, 400, 0), 'dark');
   B.add(roundBox(10, 560, 1600, 3, 1).translate(640, 370, 0), 'dark'); B.add(roundBox(10, 320, 1600, 3, 1).translate(2430, 250, 0), 'dark'); B.add(roundBox(10, 300, 1360, 3, 1).translate(3590, 440, 0), 'dark');
   // the wells: a round roof over each wheel and a wall inside it
-  for (const [x, a0, a1, R, zin] of [[-10, 12, 172, 612, 500], [D.WHEELBASE - 8, 14, 176, 622, 500]]) {
+  for (const [x, a0, a1, R, zin] of [[-10, 12, 146, 612, 500], [D.WHEELBASE - 8, 14, 176, 622, 500]]) {
     const n = 40, pos = [], nor = [], idx = []; for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180, c = Math.cos(a), q = Math.sin(a), r = R + (q > 0.7 ? 0 : 20 * (0.7 - q)); for (const z of [zin, 985]) { pos.push(x + r * c, r * q, z); nor.push(-c, -q, 0); } }
     for (let i = 0; i < n; i++) { const k = i * 2; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); } B.both(geometry(pos, nor, new Array(pos.length / 3 * 2).fill(0), idx), 'dark');
-    const wall = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * (x < 1000 ? i / 24 * 0.86 : i / 24); return [x + (R + 30) * Math.cos(a), (R + 30) * Math.sin(a), 0]; }); B.both(plate([...wall, [x - R - 30, 60, 0], [x + R + 30, 60, 0]].slice(0, -2).concat([]), 4, { corner: 0, n: 1 }).translate(0, 0, zin - 4), 'dark');
+    const wall = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * (x < 1000 ? i / 24 * 0.80 : i / 24); return [x + (R + 30) * Math.cos(a), (R + 30) * Math.sin(a), 0]; }); B.both(plate([...wall, [x - R - 30, 60, 0], [x + R + 30, 60, 0]].slice(0, -2).concat([]), 4, { corner: 0, n: 1 }).translate(0, 0, zin - 4), 'dark');
   }
   // skid plates under the engine, gearbox and transfer case, tank
   const skid = (x0, x1, y0, y1, w) => { const g = plate([[x0, -w, 30], [x1, -w * 0.9, 30], [x1, w * 0.9, 30], [x0, w, 30]], 7, { e: 3, corner: 20 }).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getX(i) - x0) / (x1 - x0); p.setY(i, p.getY(i) - 7 + D.lerp(y0, y1, t)); } g.computeVertexNormals(); return g; };

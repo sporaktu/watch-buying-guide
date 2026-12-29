@@ -12,7 +12,7 @@ export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 
 /** What each level leaves out. The shapes and the paint are the same at all four. */
 const LEVEL = { full: { samples: 4, fine: 1 }, tablet: { samples: 4, fine: 1 }, light: { samples: 4, fine: 0 }, lightest: { samples: 0, fine: 0 } };
 
-export async function mount(box, { build, colours, shadeUrl, look = 'light', colour, still = false, onReady, onView } = {}) {
+export async function mount(box, { build, colours, shadeUrl, look = 'light', colour, still = false, extras = {}, onReady, onView } = {}) {
   const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now();
   const canvas = document.createElement('canvas'); canvas.className = 'garage3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: level.samples > 0, alpha: true, powerPreference: 'default' });
@@ -28,7 +28,7 @@ export async function mount(box, { build, colours, shadeUrl, look = 'light', col
   H.built = performance.now() - t0;
 
   // the view
-  const view = { ...HOME }, goal = { ...HOME }; let turning = !still, touched = -1e9, last = 0, dirty = true, raf = 0, gone = false;
+  const view = { ...HOME }, goal = { ...HOME }; let side = null, turning = !still, touched = -1e9, last = 0, dirty = true, raf = 0, gone = false;
   const wide = () => { const r = box.clientWidth / Math.max(1, box.clientHeight); return r < 1.55 ? clamp(1.55 / r, 1, 3.4) : 1; };     // a narrow box stands further off, so the whole truck is in it
   function aim() {
     const a = view.az * DEG, e = view.el * DEG, d = view.dist * wide(), c = Math.cos(e), y = Math.max(-395, view.y + d * Math.sin(e));
@@ -71,7 +71,10 @@ export async function mount(box, { build, colours, shadeUrl, look = 'light', col
     setView(v) { Object.assign(goal, v); Object.assign(view, goal); dirty = true; draw(); },
     /** A solved camera of a maker's picture: { eye, at, roll, f, h } with f in the picture's pixels and h its height; the picture's middle is the view's. */
     setCamera(c) { camera.fov = 2 * Math.atan(c.h / 2 / c.f) / DEG; camera.position.set(...c.eye); camera.up.set(0, 1, 0); camera.lookAt(...c.at); camera.rotateZ(c.roll || 0); camera.near = 2000; camera.far = 40000; camera.updateProjectionMatrix(); light(); renderer.render(scene, camera); },
-    setColour(id) { now = pick(id); M.paint.userData.set(now); H.colour = now.id; canvas.setAttribute('aria-label', `Ford Bronco Raptor in ${now.name}, in 3D`); dirty = true; },
+    setColour(id) { now = pick(id); M.paint.userData.set(now); M.flare.userData.set(now); H.colour = now.id; canvas.setAttribute('aria-label', `Ford Bronco Raptor in ${now.name}, in 3D`); dirty = true; },
+    /** Black flares are Ford's option 90C, the side graphic its option 50D. */
+    setFlares(black) { truck.traverse(o => { if (o.isMesh && /^flare/.test(o.name)) o.material = black ? M.lowgloss : M.flare; }); H.flares = black; dirty = true; },
+    async setGraphic(on) { if (on && !side) { const { graphic, AREA } = await extras.graphic(); side = [graphic(Math.min(2048, quality.texture)), AREA]; } M.paint.userData.side(on ? side[0] : null, on ? side[1] : null); H.graphic = on; dirty = true; },
     setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
     turn(on) { turning = on; dirty = true; }, draw,
     counts() { renderer.info.reset(); draw(); const i = renderer.info.render; return { triangles: i.triangles, calls: i.calls }; },

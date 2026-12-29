@@ -57,14 +57,16 @@ export function makeShared(shade) {
 }
 /** Car paint. color: the base under the coat; metal 0..1: how much of it is flake; flake: how rough the grain; coat: tinted clear coat. */
 export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, size = 0.9, edge = null }) {
-  const m = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.018, ior: 1.5 });
-  const u = { flakeSize: { value: size }, flakeTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 } };
+  const m = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.018, ior: 1.5, specularIntensity: metal > 0 ? 1 : 0 });      // a solid colour has no surface of its own under the coat
+  const u = { flakeSize: { value: size }, flakeTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 }, sideMap: { value: null }, sideOn: { value: 0 }, sideArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
   settle(m, shared, {
-    key: 'paint', uniforms: u, head: FLAKE + EVEN + 'uniform vec3 edgeTone; uniform float edgeOn;\n',
+    key: 'paint', uniforms: u, head: FLAKE + EVEN + 'uniform vec3 edgeTone; uniform float edgeOn; uniform sampler2D sideMap; uniform float sideOn; uniform vec4 sideArea;\n',
     // the coat keeps the smooth normal; only the metal under it sparkles, and it turns to its darker side tone at a glancing eye
-    normal: 'vec3 coatPlain = normal; if (flakeOn > 0.5) normal = normalize(normal + flakeTilt * flakeEven(vPlain) * (viewMatrix * vec4(flakeNormal(vPlain), 0.0)).xyz); { float face = saturate(dot(coatPlain, normalize(vViewPosition))); diffuseColor.rgb = mix(diffuseColor.rgb, edgeTone, edgeOn * pow(1.0 - face, 1.6)); }',
+    normal: 'vec3 coatPlain = normal; if (flakeOn > 0.5) normal = normalize(normal + flakeTilt * flakeEven(vPlain) * (viewMatrix * vec4(flakeNormal(vPlain), 0.0)).xyz); { float face = saturate(dot(coatPlain, normalize(vViewPosition))); diffuseColor.rgb = mix(diffuseColor.rgb, edgeTone, edgeOn * pow(1.0 - face, 1.6)); } if (sideOn > 0.5) { vec2 q = (vPlain.xy - sideArea.xy) / sideArea.zw; vec4 t = texture2D(sideMap, vec2(q.x, (clamp(q.y, 0.002, 0.998) + (vPlain.z > 0.0 ? 0.0 : 1.0)) * 0.5)); float on = t.a * step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0) * step(600.0, abs(vPlain.z)); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), on); metalnessFactor *= 1.0 - on; roughnessFactor = mix(roughnessFactor, 0.45, on); }',
   });
-  m.userData.set = (c) => { m.color.set(c.color); m.metalness = c.metal; m.roughness = c.rough; u.flakeTilt.value = c.flake; u.flakeSize.value = c.size || 0.9; u.flakeOn.value = c.flake > 0 ? 1 : 0; u.edgeTone.value.set(c.edge || c.color); u.edgeOn.value = c.edge ? 1 : 0; };
+  m.userData.set = (c) => { m.color.set(c.color); m.metalness = c.metal; m.roughness = c.rough; m.specularIntensity = c.metal > 0 ? 1 : 0; u.flakeTilt.value = c.flake; u.flakeSize.value = c.size || 0.9; u.flakeOn.value = c.flake > 0 ? 1 : 0; u.edgeTone.value.set(c.edge || c.color); u.edgeOn.value = c.edge ? 1 : 0; };
+  /** A picture on the sides, under the coat: area is x, y, width, height in mm. */
+  m.userData.side = (map, area) => { u.sideMap.value = map; u.sideOn.value = map ? 1 : 0; if (area) u.sideArea.value.set(...area); };
   return m;
 }
 /** Moulded black plastic and rubber: a fine grain that fades before it can shimmer. */
@@ -84,9 +86,10 @@ function cuts() {
 }
 /** Every material by name. Glass is drawn after the rest and lets the cabin show through. */
 export function makeMaterials(shared, colour) {
-  const body = paint(shared, colour), M = {
-    paint: body, flare: body,
+  const M = {
+    paint: paint(shared, colour), flare: paint(shared, colour),
     roof: grained(shared, { color: '#4f5053', rough: 0.58, grain: 0.34, size: 3.0 }),
+    lowgloss: grained(shared, { color: '#141517', rough: 0.36, grain: 0.02, size: 1.2 }),
     trim: grained(shared, { color: '#28292b', rough: 0.55, grain: 0.14, size: 1.4 }),
     grey: grained(shared, { color: '#5c5e61', rough: 0.45, grain: 0.10, size: 1.2 }),
     gloss: plain(shared, { color: '#060607', roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.03 }),
