@@ -38,6 +38,7 @@ A phone (a window whose shorter side is 500 pixels or less) is held to two watch
 
 A family (one model in several sizes, `WBMFamilies` in `site/watches.js`) is one line in the list to add from, which names its sizes and adds the first; the others are
 the first choice in Configure. The Configure panel of a watch in the comparison changes its size too: its tile then builds the other size.
+Opening Configure gives the panel room of its own rather than laying it over the watches: on wide screens it opens down the right and narrows the grid (and the overlay stage); on portrait tablets and phones it docks above the bottom bar and re-lays the watches in the space above it, with the configured cell marked.
 
 ## The files
 

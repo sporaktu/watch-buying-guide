@@ -290,6 +290,8 @@ export async function makeBench(canvas, options) {
     camera.quaternion.copy(seat.flight ? seat.flight.q : aim(p, turnQ));
     camera.position.set(p.at[0], p.at[1], p.at[2] + lift(seat)).addScaledVector(to.set(0, 0, 1).applyQuaternion(camera.quaternion), FAR);
     camera.fov = 2 * Math.atan(h / s / 2 / FAR) / D2R; camera.aspect = w / h;
+    if (mode === 'overlay' && size.w && size.h && (Math.abs(w - size.w) > 0.5 || Math.abs(h - size.h) > 0.5)) camera.setViewOffset(w, h, 0, 0, size.w, size.h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
   }
   const both = (seat) => (linked || mode === 'overlay' ? seats : [seat]);
@@ -524,6 +526,8 @@ export async function makeBench(canvas, options) {
     headScale,
     /** Something the picture hangs on was changed from outside. */
     poke() { dirty = true; },
+    /** Draws one frame now, in lock-step with a DOM layout change (such as sliding the Configure panel). */
+    drawNow() { if (!disposed) { draw(); if (dirty) { dirty = false; options.onFrame?.(); } } },
     /** What was drawn, for the tools and the tests. */
     report() {
       const t = [...times].sort((a, b) => a - b), mean = times.reduce((a, b) => a + b, 0) / (times.length || 1);
