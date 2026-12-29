@@ -1,6 +1,8 @@
 // What can be swapped on the truck: for each place the parts that fit there, with who makes them and what they cost (read on the makers' and
 // sellers' own pages on 2026-12-28). A part's shape comes from its own module, fetched when it is first asked for; `stock` names the groups of
 // the truck that make way for it.
+import { LIFTS } from './lifts.js';
+import { overhead } from '../cuts.js';
 const wheel = (kind) => (M, o) => import('./wheels.js').then(m => m.wheelSet(M, kind, o));
 export const SLOTS = [
   { id: 'wheels', name: 'Wheels', stock: ['wheels forged'], items: [
@@ -12,6 +14,12 @@ export const SLOTS = [
   { id: 'tire', name: 'Tires', stock: ['tire ko2', 'splash'], items: [
     { id: 'ko2', name: 'BFGoodrich, 37 in.', about: 'BFGoodrich All-Terrain T/A KO2, 37 x 12.5 in., as on Ford’s own trucks.' },
     { id: 'grappler', name: 'Nitto, 40 in.', about: 'Nitto Trail Grappler M/T, 40 x 13.5 in. $599 each.', note: 'Nitto does not say that it fits the Raptor. Owners report rubbing and trimming. The spare stays at 37 in., the most Ford’s carrier is rated for.', drop: 40, make: (M, o) => import('./parts/grappler.js').then(m => m.build(M, o)) },
+  ] },
+  { id: 'suspension', name: 'Suspension', stock: ['shocks-front', 'shocks-rear'], items: [
+    { id: 'standard', name: 'Ford FOX 3.1', about: 'Ford’s FOX 3.1 Live Valve coil-overs, 13 in. of travel in front, 14 in. behind.' },
+    { id: 'eibach', name: 'Eibach leveling springs', about: 'Eibach Pro-Lift-Kit E30-35-063-01-20, two front springs. Raises the front 1.1 in. $399.', note: 'Eibach lists the Bronco Raptor. Ford’s shocks stay.', lift: LIFTS.eibach, make: (M, o) => import('./parts/kits.js').then(m => m.eibach(M, o)) },
+    { id: 'rpg', name: 'RPG collars, 2 in.', about: 'RPG Offroad spring perch collars BRCA0041, front and rear. Raises the front 2 in. $558.', note: 'Made for the Raptor. RPG gives no figure for the rear; it is shown 0.9 in. higher, which levels the truck. Ford’s springs and shocks stay.', lift: LIFTS.rpg, make: (M, o) => import('./parts/kits.js').then(m => m.rpg(M, o)) },
+    { id: 'king', name: 'King 3.0 coil-overs', about: 'King 3.0 internal bypass coil-overs, 33700-122A in front and 33700-123A behind. $9,100 for all four.', note: 'Made for the Raptor. Their height is set by hand; they are shown 2 in. up in front and 0.9 in. behind. RPG, which sells them, says that an extra part is needed to keep Ford’s drive modes.', lift: LIFTS.king, make: (M, o) => import('./parts/kits.js').then(m => m.king(M, o)) },
   ] },
   { id: 'top', name: 'Top', stock: ['top', 'top-rear'], items: [
     { id: 'hard', name: 'Hard top', about: 'Ford’s molded hard top.' },
@@ -47,4 +55,4 @@ export const EXTRAS = [...SLOTS.flatMap(slot => slot.items.filter(i => i.make).m
 /** Whether a group of the truck stands there when `slot` has been given a part of its own. */
 export const isStock = (slot, o) => o.isGroup && slot.stock.includes(o.name);
 /** Builds a part. Its group is named for its place and itself, so that no two meshes of the truck go by one name. */
-export async function makePart(M, { name, item }, o) { const g = await item.make(M, o); g.name = 'part ' + name; return g; }
+export async function makePart(M, { name, item }, o) { const g = await item.make(M, o); g.name = 'part ' + name; return /^(top-|add-(roofbar|rack|lightbar|pillar))/.test(name) ? overhead(g) : g; }

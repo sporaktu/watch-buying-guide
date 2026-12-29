@@ -21,6 +21,8 @@ export function printOf(g) {
   const p = g.attributes.position.array, s = [0, 0, 0, 0]; for (let i = 0; i < p.length; i += 3) { s[0] += p[i]; s[1] += p[i + 1]; s[2] += p[i + 2]; s[3] += p[i] * p[i] + p[i + 1] * p[i + 1] + p[i + 2] * p[i + 2]; }
   return [p.length / 3, ...s.map(v => +v.toPrecision(8))];
 }
+/** How the truck stood when a light was worked out: each wheel's travel, the body's height and lean. */
+export const standing = ({ stance: s, body: b }) => [...s.travel, ...b.t, b.R[0][1], b.R[1][2], b.R[0][2]].map(v => +v.toFixed(4));
 /** A short name for the shapes a bake was made of, for telling whether a part's own file goes with the truck's. */
 export function nameOf(meshes) { let h = 2166136261; for (const c of JSON.stringify(meshes)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); }
 /** The truck's file, or a part's: that one holds what is different with the part on (one byte each, the difference round 256) and the part's own corners. */
@@ -48,7 +50,7 @@ export async function loadShade(url) {
     for (const { key, o } of meshesOf(root)) {
       const g = o.geometry; if (done.has(g)) continue; done.add(g); const D = P.map(p => p.moved.get(key)).filter(Boolean), by = on.filter((n, i) => P[i].moved.has(key)).join(); if (g.attributes.lit && g.userData.litBy === by) continue;
       const n = g.attributes.position.count, v = r?.lit.get(key) || [...parts.values()].map(p => p.lit.get(key)).find(Boolean), a = g.attributes.lit ? g.attributes.lit.array : new Uint8Array(2 * n); g.userData.litBy = by;
-      if (v && v.length === n) { let w = v; if (D.length) { w = new Uint8Array(n); sum(v, D.filter(d => d.length === n), w); } for (let i = 0; i < n; i++) { a[2 * i] = w[i]; a[2 * i + 1] = 255; } } else if (r) odd.push(key);
+      if (v && v.length === n) { let w = v; if (D.length) { w = new Uint8Array(n); sum(v, D.filter(d => d.length === n), w); } for (let i = 0; i < n; i++) { a[2 * i] = w[i]; a[2 * i + 1] = 255; } } else if (g.userData.like?.attributes.lit?.array.length === a.length) a.set(g.userData.like.attributes.lit.array); else if (r) odd.push(key);
       if (g.attributes.lit) g.attributes.lit.needsUpdate = true; else g.setAttribute('lit', new THREE.BufferAttribute(a, 2, true));
     }
     return odd;

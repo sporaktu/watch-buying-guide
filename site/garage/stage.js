@@ -7,9 +7,13 @@ import { ROOM, makeRoom, makeGround, lookOf, toneCurve } from './studio.js';
 import { makeShared, makeMaterials, onFlare } from './materials.js';
 import { loadShade, LEVELS } from './baked.js';
 import { shapeOf } from './bronco-raptor/parts.js';
+import { stanceOf } from './bronco-raptor/pose.js';
 
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
+
+/** Low places to look from, near the running gear. */
+export const STOPS = { front: { az: 6, el: -9, dist: 1500, x: 20, y: 60, z: 540, fov: 34 }, rear: { az: 175, el: -8, dist: 1900, x: 2860, y: 80, z: 440, fov: 34 } };
 
 /** The levels: which cut of the truck each shows (baked.js), and how its edges are smoothed. */
 const LEVEL = { full: { ...LEVELS.full, cut: 'full', samples: 4 }, tablet: { ...LEVELS.full, cut: 'full', samples: 4, reach: 3000 }, light: { ...LEVELS.light, cut: 'light', samples: 4 }, lightest: { ...LEVELS.lightest, cut: 'lightest', samples: 0 } };
@@ -26,8 +30,9 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   const shared = makeShared(shade), pick = (id) => colours.find(c => c.id === id) || colours[0]; let now = pick(colour), M = makeMaterials(shared, now), truck, room = makeRoom(renderer, quality.room, look);
   scene.environment = room.texture; shared.roomFill.value.set(...lookOf(look).fill);
   let ground = makeGround(look, shade); scene.add(ground);
-  const how = { fine: level.fine, near: level.reach > 0, most: quality.texture, note: (s) => { H.notes.push(s); if (/failed/.test(s)) H.errors.push(s); } }; truck = build(M, how); scene.add(truck);
-  const lit = () => { const odd = shade.onto(truck); if (odd.length) H.notes.push(`no baked light for ${odd.length}: ${odd.slice(0, 4).join(', ')}`); }; lit();
+  const how = { fine: level.fine, near: level.reach > 0, most: quality.texture, note: (s) => { H.notes.push(s); if (/failed/.test(s)) H.errors.push(s); } }; truck = build(M, how); scene.add(truck); how.gear = truck.userData.gear; how.shared = shared;
+  const lands = [];                              // the grounds that have been made: they stand in the room, not on the truck
+  const lit = () => { const odd = [truck, ...lands].flatMap(o => shade.onto(o)); if (odd.length) H.notes.push(`no baked light for ${odd.length}: ${odd.slice(0, 4).join(', ')}`); }; lit();
   H.built = performance.now() - t0;
 
   // the parts that can be swapped: made and lit when first asked for, then only shown or hidden
@@ -36,16 +41,17 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
     let drop = 0; const names = [], away = new Set(); for (const s of slots) { const item = s.items.find(i => i.id === worn[s.id]), shape = shapeOf(item), kept = s.items[0].id === shape; for (const i of s.items) { const g = made.get(`${s.id}-${i.id}`); if (g) g.visible = i.id === shape; } if (!kept) { for (const n of s.stock) away.add(n); names.push(`${s.id}-${shape}`); made.get(`${s.id}-${shape}`)?.userData.finish?.(item.finish); } drop = Math.max(drop, item.drop || 0); }
     for (const a of addons) { const on = bolted.has(a.id), g = made.get('add-' + a.id); if (g) g.visible = on; if (on) { names.push('add-' + a.id); for (const n of a.stock || []) away.add(n); } }
     truck.traverse(o => { if (o.isGroup && places.has(o.name)) o.visible = !away.has(o.name); });
-    shade.wear(names); lit(); ground.position.y = -drop; H.drop = drop; H.worn = { ...worn }; H.bolted = [...bolted]; dirty = true;
+    const land = made.get(`terrain-${worn.terrain}`)?.userData.scene || null, pose = stanceOf(worn, land); truck.userData.strike(pose, shared); H.pose = pose; H.land = land; H.rise = land ? pose.stance.y : 0; H.drop = land ? 0 : drop;
+    shade.wear(names); lit(); ground.position.y = -H.drop; H.worn = { ...worn }; H.bolted = [...bolted]; dirty = true;
   };
 
   // the view
   const view = { ...HOME }, goal = { ...HOME }; let side = null, turning = !still, touched = -1e9, last = 0, dirty = true, more = 0, raf = 0, gone = false;
-  const wide = () => { const r = box.clientWidth / Math.max(1, box.clientHeight); return r < 1.55 ? clamp(1.55 / r, 1, 3.4) : 1; };     // a narrow box stands further off, so the whole truck is in it
+  const wide = () => { const r = box.clientWidth / Math.max(1, box.clientHeight); return r < 1.55 ? clamp(1.55 / r, 1, goal.stop ? 1.7 : 3.4) : 1; };     // a narrow box stands further off, so the whole truck is in it
   function aim() {
-    const a = view.az * DEG, e = view.el * DEG, d = view.dist * wide(), c = Math.cos(e), y = Math.max(-395 - (H.drop || 0), view.y + d * Math.sin(e));
-    camera.fov = view.fov; camera.position.set(view.x - Math.cos(a) * c * d, y, view.z + Math.sin(a) * c * d); camera.lookAt(view.x, view.y, view.z);
-    camera.near = Math.max(60, d - 5200); camera.far = d + 9000; camera.updateProjectionMatrix();
+    const a = view.az * DEG, e = view.el * DEG, d = view.dist * wide(), c = Math.cos(e), mid = view.y + (H.rise || 0), x = view.x - Math.cos(a) * c * d, z = view.z + Math.sin(a) * c * d, y = Math.max(-395 - (H.drop || 0), (H.land ? H.land.high(x, z) : -1e4) + 90, mid + d * Math.sin(e));
+    camera.fov = view.fov; camera.position.set(x, y, z); camera.lookAt(view.x, mid, view.z);
+    camera.near = d < 2500 ? 60 : Math.max(60, d - 5200); camera.far = d + 9000; camera.updateProjectionMatrix();
   }
   function size() {
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
@@ -53,7 +59,8 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   }
   /** Turns the studio so that its dark side is behind the eye. */
   function light() { const x = camera.position.x - ROOM.mid[0], z = camera.position.z - ROOM.mid[1], l = Math.hypot(x, z) || 1, s = x / l, c = z / l; shared.roomTurn.value.set(c, 0, -s, 0, 1, 0, s, 0, c); }
-  const eye = () => H.cullOff || truck.traverseVisible(o => o.userData.eye?.(camera.position, level.reach));
+  const view3 = new THREE.Frustum(), both = new THREE.Matrix4(); view3.intersectsBall = view3.intersectsSphere;
+  const eye = () => { if (H.cullOff) return; camera.updateMatrixWorld(); view3.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const k = Math.tan(HOME.fov / 2 * DEG) / Math.tan(camera.fov / 2 * DEG); truck.traverseVisible(o => o.userData.eye?.(camera.position, level.reach * k, view3, (level.reach || 2400) * k)); };      // a wider view shows things smaller, so they turn plain sooner
   const draw = () => { aim(); light(); eye(); renderer.render(scene, camera); };
   function tick(t) {
     raf = requestAnimationFrame(tick); const dt = Math.min(0.1, (t - last) / 1000 || 0); last = t;
@@ -65,24 +72,26 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   }
   // hands
   const down = new Map(); let gap = 0;
-  const touch = () => { touched = performance.now(); };
+  const lowest = () => (goal.stop ? -16 : -3.2), touch = () => { touched = performance.now(); };
   canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); down.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; touch(); });
   canvas.addEventListener('pointermove', (e) => {
     const p = down.get(e.pointerId); if (!p) return; touch(); const dx = e.clientX - p[0], dy = e.clientY - p[1]; down.set(e.pointerId, [e.clientX, e.clientY]);
-    if (down.size === 1) { goal.az -= dx * 0.28; goal.el = clamp(goal.el + dy * 0.2, -3.2, 80); }
+    if (down.size === 1) { goal.az -= dx * 0.28; goal.el = clamp(goal.el + dy * 0.2, lowest(), 80); }
     else if (down.size === 2) { const [a, b] = [...down.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; }
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { down.delete(e.pointerId); gap = 0; touch(); });
-  const zoom = (k) => { goal.dist = clamp(goal.dist * k, 2600, 15000); touch(); };
+  const zoom = (k) => { goal.dist = clamp(goal.dist * k, goal.stop ? 1000 : 2600, 15000); touch(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * 0.0011)); }, { passive: false });
-  canvas.addEventListener('keydown', (e) => { const s = { ArrowLeft: ['az', 6], ArrowRight: ['az', -6], ArrowUp: ['el', 4], ArrowDown: ['el', -4] }[e.key]; if (s) { goal[s[0]] += s[1]; goal.el = clamp(goal.el, -3.2, 80); touch(); e.preventDefault(); } else if (e.key === '+' || e.key === '=') zoom(0.9); else if (e.key === '-') zoom(1.1); });
+  canvas.addEventListener('keydown', (e) => { const s = { ArrowLeft: ['az', 6], ArrowRight: ['az', -6], ArrowUp: ['el', 4], ArrowDown: ['el', -4] }[e.key]; if (s) { goal[s[0]] += s[1]; goal.el = clamp(goal.el, lowest(), 80); touch(); e.preventDefault(); } else if (e.key === '+' || e.key === '=') zoom(0.9); else if (e.key === '-') zoom(1.1); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); H.errors.push('graphics lost'); box.dispatchEvent(new CustomEvent('garage-lost')); });
   const ro = new ResizeObserver(size); ro.observe(box); size();
 
   Object.assign(H, {
     three: { renderer, scene, camera, THREE }, shared, materials: M, truck, canvas, view, goal,
     /** Stands the eye somewhere at once: { az, el, dist, x, y, z, fov }. az 0 is the front, 90 the driver's side. */
-    setView(v) { Object.assign(goal, v); Object.assign(view, goal); dirty = true; draw(); },
+    setView(v) { goal.stop = 0; Object.assign(goal, v); Object.assign(view, goal); dirty = true; draw(); },
+    /** Goes to one of the places to look from (STOPS), at its own pace. */
+    goTo(name) { const v = STOPS[name] || HOME; Object.assign(goal, HOME, v); goal.stop = v === HOME ? 0 : 1; view.az += 360 * Math.round((goal.az - view.az) / 360); touched = performance.now() + (goal.stop ? 1e9 : 0); H.stop = goal.stop ? name : ''; box.classList.toggle('near', !!goal.stop); dirty = true; },
     /** A solved camera of a maker's picture: { eye, at, roll, f, h } with f in the picture's pixels and h its height; the picture's middle is the view's. */
     setCamera(c) { camera.fov = 2 * Math.atan(c.h / 2 / c.f) / DEG; camera.position.set(...c.eye); camera.up.set(0, 1, 0); camera.lookAt(...c.at); camera.rotateZ(c.roll || 0); camera.near = 2000; camera.far = 40000; camera.updateProjectionMatrix(); light(); renderer.render(scene, camera); },
     setColour(id) { now = pick(id); M.paint.userData.set(now); M.flare.userData.set(onFlare(now)); M.sideview.userData.set(now); H.colour = now.id; canvas.setAttribute('aria-label', `Ford Bronco Raptor in ${now.name}, in 3D`); dirty = true; },
@@ -93,7 +102,7 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
     /** Puts a part on: setPart('wheels', 'standard'). Asking again before the last one has come leaves the last one asked for. */
     async setPart(slot, id) {
       const s = slots.find(q => q.id === slot), item = s?.items.find(i => i.id === id); if (!item) return null; const name = `${slot}-${shapeOf(item)}`, extra = extrasOf.find(e => e.name === name), turn = ++asked; s.asked = turn;
-      if (extra && !made.has(name)) { const [g, sad] = await Promise.all([makePart(M, extra, how), shade.add(name, lightUrl(level.cut, name))]); if (sad) H.notes.push(sad); if (!made.has(name)) { made.set(name, g); g.visible = false; truck.add(g); } }
+      if (extra && !made.has(name)) { const [g, sad] = await Promise.all([makePart(M, extra, how), shade.add(name, lightUrl(level.cut, name))]); if (sad) H.notes.push(sad); if (!made.has(name)) { made.set(name, g); g.visible = false; if (g.userData.scene) { lands.push(g); scene.add(g); } else truck.add(g); } }
       if (gone || s.asked !== turn) return null; worn[slot] = id; const changed = []; for (const a of addons) if (a.needs && slot in a.needs && a.needs[slot] !== id && bolted.delete(a.id)) changed.push(a.id); show(); draw(); return changed;
     },
     /** Bolts an add-on on or takes it off: setAddon('winch', true). What cannot be on with it comes off, or goes back to Ford's own; returns what else changed. */

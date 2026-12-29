@@ -9,7 +9,7 @@ export class Bag {
   /** apart: { name, holds(box), seen(eye) }: what lies wholly where `holds` says goes into a group of its own, drawn only while the eye stands where it can be seen. */
   constructor(M, name, apart = null) { this.M = M; this.name = name; this.sets = new Map(); this.apart = apart; this.inner = apart && new Bag(M, apart.name); }
   /** two: also on the other side of the truck. */
-  add(g, mat, two = false) { if (!this.M[mat]) throw new Error('no material ' + mat); if (this.inner) { g.computeBoundingBox(); if (this.apart.holds(g.boundingBox, Math.max(-g.boundingBox.min.z, g.boundingBox.max.z))) { this.inner.add(g, mat, two); return this; } } if (!this.sets.has(mat)) this.sets.set(mat, []); const L = this.sets.get(mat); L.push(ready(g)); if (two) L.push(ready(mirrorZ(g))); return this; }
+  add(g, mat, two = false) { if (!this.M[mat]) throw new Error('no material ' + mat); if (this.least) { g.computeBoundingSphere(); if (g.boundingSphere.radius < this.least) return this; } if (this.inner) { g.computeBoundingBox(); if (this.apart.holds(g.boundingBox, Math.max(-g.boundingBox.min.z, g.boundingBox.max.z))) { this.inner.add(g, mat, two); return this; } } if (!this.sets.has(mat)) this.sets.set(mat, []); const L = this.sets.get(mat); L.push(ready(g)); if (two) L.push(ready(mirrorZ(g))); return this; }
   /** Moves everything added so far. */
   shift(x, y, z) { for (const L of this.sets.values()) for (const g of L) g.translate(x, y, z); this.inner?.shift(x, y, z); }
   both(g, mat) { return this.add(g, mat, true); }

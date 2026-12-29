@@ -8,7 +8,8 @@ import { Bag, NOSE, drape, dense, flipX, box, circle, facing, turnOver, stand } 
 import { word } from '../letters.js';
 import { mark } from '../marks.js';
 import * as D from './dims.js';
-import { fewer } from '../detail.js';
+import { detail, fewer } from '../detail.js';
+import { only } from '../cuts.js';
 
 export const grille = (u, v, o) => { o[0] = D.grilleX(u); o[1] = v; o[2] = u; return o; };
 export const LAMP = { u: 697, v: 599, r: 116 };
@@ -116,20 +117,20 @@ function buildLamp(B) {
   // mirrors behind the windows: cushions, each at its own lean; the plate in front trims them
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
   const facet = (x0, x1, y0, y1, z0, lean, tip, bulge = 1.6, m = 'mirror') => {
-    const n = 5, pos = [], nor = [], uv = [], idx = [], ax = lean[0] + rnd() * tip, ay = lean[1] + rnd() * tip, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = (x1 - x0) / 2, h = (y1 - y0) / 2;
+    const n = detail.k < 0.4 ? 3 : 5, pos = [], nor = [], uv = [], idx = [], ax = lean[0] + rnd() * tip, ay = lean[1] + rnd() * tip, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = (x1 - x0) / 2, h = (y1 - y0) / 2;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = -1 + 2 * i / n, b = -1 + 2 * j / n, dx = ax - 2 * bulge * a * (1 - b * b) / w, dy = ay - 2 * bulge * b * (1 - a * a) / h, l = Math.hypot(dx, dy, 1); pos.push(cx + a * w, cy + b * h, z0 + ax * a * w + ay * b * h + bulge * (1 - a * a) * (1 - b * b)); nor.push(-dx / l, -dy / l, 1 / l); uv.push(0, 0); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); } put(geometry(pos, nor, uv, idx), m); };
   { const X = [-58, -46, -34, -22, -9, 3, 12, 21, 30, 39, 47, 55, 63, 73], Y = [36, 48, 59, 70, 82]; for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < 4; j++) { const c = (X[i] + X[i + 1]) / 2 - 8, q = (Y[j] + Y[j + 1]) / 2 - 34; facet(X[i], X[i + 1] - 0.5, Y[j] + (j && rnd() * 5), Y[j + 1] - 0.5, -66 + 0.0062 * (c * c + q * q), [0.0118 * c, 0.021 * q], X[i] > 2 ? 0.62 : 0.26, 0.5 + 1.8 * Math.abs(rnd())); } }
   { const X = [-58, -43, -29, -15, -1, 12, 24, 34, 43, 51, 59, 67, 77]; for (let i = 0; i < X.length - 1; i++) for (const [y0, y1] of [[-78, -52], [-51, -27]]) { const c = (X[i] + X[i + 1]) / 2; facet(X[i], X[i + 1] - 0.6, y0, y1, -62 + 0.0052 * c * c, [0.0098 * c, y0 < -60 ? -0.40 : -0.12], X[i] > 10 ? 0.6 : 0.22, 0.4 + 2.2 * Math.abs(rnd())); } }
   // the shelf in front of each mirror, with fine slanting lines, and the shade over the lamp's lower half
-  for (const [y0, y1, tilt, x0, x1] of [[22, 37, -0.7, -57, 73], [-29, -19, 0.7, -56, 76]]) { const s = plate(box(x0, x1, 0, y1 - y0), 2, { e: 0.4, corner: 0, n: 1 }).rotateX(tilt).translate(0, y0, tilt < 0 ? -40 : -50); put(s, 'steel'); for (let k = 0; k < 44; k++) { const x = x0 + 2 + k * (x1 - x0 - 6) / 44; put(plate([[x, 0.4], [x + 1.4, 0.4], [x + 5.4, y1 - y0 - 0.4], [x + 4, y1 - y0 - 0.4]], 2.8, { e: 0.5, corner: 0, n: 1 }).rotateX(tilt).translate(0, y0, tilt < 0 ? -40 : -50), 'steel'); } }
+  for (const [y0, y1, tilt, x0, x1] of [[22, 37, -0.7, -57, 73], [-29, -19, 0.7, -56, 76]]) { const s = plate(box(x0, x1, 0, y1 - y0), 2, { e: 0.4, corner: 0, n: 1 }).rotateX(tilt).translate(0, y0, tilt < 0 ? -40 : -50); put(s, 'steel'); for (let k = 0; k < 44; k += detail.k < 0.4 ? 2 : 1) { const x = x0 + 2 + k * (x1 - x0 - 6) / 44; put(plate([[x, 0.4], [x + 1.4, 0.4], [x + 5.4, y1 - y0 - 0.4], [x + 4, y1 - y0 - 0.4]], 2.8, { e: 0.5, corner: 0, n: 1 }).rotateX(tilt).translate(0, y0, tilt < 0 ? -40 : -50), 'steel'); } }
   put(plate([[20, -40, 5], [58, -40, 6], [62, -28, 6], [18, -28, 6]], 14, { e: 4, corner: 5, n: 3 }).translate(0, 0, -50), 'gloss');
   // a dark cup behind all of it, closed from both sides, so that no daylight shows past the bowls
   for (const inside of [0, 1]) { const cup = facing(round([[108, -20], [108, -78], [0, -80]], 40), -40, 0); put(inside ? turnOver(cup) : cup, 'dark'); }
   // clear dome over it
-  put(facing(round(Array.from({ length: 11 }, (_, i) => { const r = 107 * (1 - i / 10); return [r, -5 + 15 * (1 - (r / 107) ** 2)]; }), 80), -200, 0), 'lens');
+  const domed = fewer(11, 6); put(facing(round(Array.from({ length: domed }, (_, i) => { const r = 107 * (1 - i / (domed - 1)); return [r, -5 + 15 * (1 - (r / 107) ** 2)]; }), 80), -200, 0), 'lens');
   // the bar that runs from the lamp to the letters: a black trough, a clear rim, the light guide and its bright core
-  const at = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; }, strip = (u0, u1, y0, y1, t, e, r, d, m) => { const n = Math.ceil((u1 - u0) / 14 - 1e-6), P = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + (u1 - u0) * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }); B.both(sweep(roundPoly([[d - t, y0, e], [d - t, y1, e], [d, y1, 0], [d, y0, 0]], 0, 5), P, { up: [0, 1, 0], caps: true }), m); };
+  const at = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; }, strip = (u0, u1, y0, y1, t, e, r, d, m) => { const n = Math.ceil((u1 - u0) / (detail.k < 0.4 ? 40 : 14) - 1e-6), P = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + (u1 - u0) * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }); B.both(sweep(roundPoly([[d - t, y0, e], [d - t, y1, e], [d, y1, 0], [d, y0, 0]], 0, 5), P, { up: [0, 1, 0], caps: true }), m); };
   strip(434, 779, 579, 626, 34, 4, 6, 37, 'gloss'); for (const y of [579, 620.5]) strip(434, 779, y, y + 5.5, 30, 2, 3, 24, 'gloss'); strip(437, 790, 586.5, 618.5, 8, 4, 5, 9, 'gloss'); strip(439, 742, 588, 617, 8, 3.4, 5, 5.5, 'clear');
   { const n = 22, P = Array.from({ length: n + 1 }, (_, i) => { const u = 442.5 + 296 * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }), S = Array.from({ length: 19 }, (_, i) => { const a = (-90 + 10 * i) * A; return [-0.5 - 5 * Math.cos(a), 602.5 + 9 * Math.sin(a)]; }); B.both(sweep(S, P, { up: [0, 1, 0], caps: true }), 'pipe'); }
   for (const y of [589.6, 612.6]) strip(440, 742, y, y + 2.6, 5, 1.2, 1, 0.5, 'frost'); for (const [u0, u1] of [[438.5, 440.5], [742, 744.5]]) strip(u0, u1, 589.6, 615.2, 5, 0.8, 1, 0.5, 'frost');      // the clear case's own edges
@@ -197,4 +198,4 @@ function buildBumper(B, T, note) {
   for (const u of [294, 806]) { B.both(stand(plate(circle(0, 0, 12.4, 36), 2.2, { e: 1.2, corner: 0, n: 2 }), bar, u, 311), 'trim'); B.both(stand(plate(circle(0, 0, 7.4, 32), 1.2, { e: 0.6, corner: 0, n: 1, holes: [circle(0, 0, 5.6, 28)] }), bar, u, 311, 1, 1.8), 'grey'); B.both(stand(plate(circle(0, 0, 5.6, 28), 0.9, { e: 0.5, corner: 0, n: 1 }), bar, u, 311, 1, 1.8), 'trim'); }
   for (const u of [390, 512]) { B.both(stand(bolt(6.5, 5, { sides: 14, socket: 3 }), bar, u, 312), 'gloss'); B.both(bolt(6.5, 7, { sides: 14, socket: 3 }).rotateX(-Math.PI / 2).translate(noseX(u) + 34, 345, u), 'gloss'); }
 }
-export function buildFront(M, { note = () => {} } = {}) { const B = new Bag(M, 'front', NOSE('front-middle')), C = new Bag(M, 'bumper-front', NOSE('bumper-front-middle')), F = new Bag(M, 'grille', NOSE('grille-middle')); buildGrille(F, note); buildLamp(B); const T = new Bag(M, 'tow-hooks'); buildBumper(C, T, note); const G = B.done(), K = C.done(); K.add(T.done()); G.add(K, F.done()); return G; }     // bumper and grille are groups of their own, so that others can take their place
+export function buildFront(M, { note = () => {} } = {}) { const B = new Bag(M, 'front', NOSE('front-middle')), C = new Bag(M, 'bumper-front', NOSE('bumper-front-middle')), F = new Bag(M, 'grille', NOSE('grille-middle')); buildGrille(F, note); buildLamp(B); const T = new Bag(M, 'tow-hooks'); buildBumper(C, T, note); const G = B.done(), K = C.done(); K.add(T.done()); G.add(K, only(F.done(), (p) => !(p.x > 3700 && Math.abs(p.z) < 1400 && p.y < 3000))); return G; }     // bumper and grille are groups of their own, so that others can take their place
