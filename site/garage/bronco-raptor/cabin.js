@@ -11,11 +11,11 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 function seat(B, x, y, z, w, m = 'seat') {
   const put = (g, k = m) => B.add(g.translate(x, y, z), k), half = w / 2;
   const cushion = [[-270, 60, 40], [-280, 130, 50], [-60, 128, 60], [220, 92, 40], [240, 10, 30], [-240, 0, 40]].map(([a, b, r]) => [-a - 40, b, r]);
-  put(pod(cushion, -half, half, { r: 46, r0: 46, corner: 30, n: 5, mid: 4 }));
+  put(pod(cushion, -half, half, { r: 46, r0: 46, corner: 30, steps: 3, n: 3, mid: 3 }));
   const back = [[170, 80, 40], [250, 60, 40], [330, 360, 80], [372, 640, 60], [330, 680, 46], [286, 640, 50], [232, 330, 90]];
-  put(pod(back, -half * 0.92, half * 0.92, { r: 60, r0: 60, corner: 30, n: 6, mid: 6, at: (t) => { const q = Math.abs(t - 0.5) * 2; return [1, 1 - 0.05 * q ** 3, -16 * q * q, 0]; } }));
-  for (const s of [1, -1]) put(pod([[150, 130, 30], [240, 120, 30], [300, 380, 60], [320, 520, 30], [262, 520, 40], [196, 340, 60]], s > 0 ? half * 0.55 : -half * 0.98, s > 0 ? half * 0.98 : -half * 0.55, { r: 36, r0: 36, corner: 26, n: 4, mid: 3 }));
-  put(pod([[318, 706, 26], [300, 780, 34], [322, 862, 36], [380, 866, 34], [402, 800, 36], [392, 716, 26]], -128, 128, { r: 44, r0: 44, corner: 30, n: 6, mid: 5 }));
+  put(pod(back, -half * 0.92, half * 0.92, { r: 60, r0: 60, corner: 30, steps: 3, n: 4, mid: 5, at: (t) => { const q = Math.abs(t - 0.5) * 2; return [1, 1 - 0.05 * q ** 3, -16 * q * q, 0]; } }));
+  for (const s of [1, -1]) put(pod([[150, 130, 30], [240, 120, 30], [300, 380, 60], [320, 520, 30], [262, 520, 40], [196, 340, 60]], s > 0 ? half * 0.55 : -half * 0.98, s > 0 ? half * 0.98 : -half * 0.55, { r: 36, r0: 36, corner: 26, steps: 3, n: 3, mid: 2 }));
+  put(pod([[318, 706, 26], [300, 780, 34], [322, 862, 36], [380, 866, 34], [402, 800, 36], [392, 716, 26]], -128, 128, { r: 44, r0: 44, corner: 30, steps: 3, n: 4, mid: 3 }));
   for (const s of [1, -1]) put(tube([[352, 640, s * 58], [354, 720, s * 58]], 7, { n: 10 }), 'chrome');
 }
 export function buildCabin(M) {

@@ -16,7 +16,7 @@ function wall(w, h, nu, nv, tone) {
 }
 const LOOKS = {
   // a white cove behind, as in Ford's own pictures
-  light: { back: 0.36, backTop: 0.30, near: 0.035, floor: [0.05, 0.50], ends: 0.10, ceiling: 0.10, fill: [2.8, 0.16, 2.6, 0.05], top: 1.0, line: 0.9, tube: 22, strip: 1.2, ground: [0.815, 0.823, 0.835], shade: 0.80, exposure: 1.0 },
+  light: { back: 0.36, backTop: 0.30, near: 0.035, floor: [0.05, 0.50], ends: 0.10, ceiling: 0.10, fill: [2.8, 0.16, 2.6, 0.05], top: 0.78, line: 0.9, tube: 22, strip: 1.2, ground: [0.815, 0.823, 0.835], shade: 0.80, exposure: 1.0 },
   // a black studio: the same lamps, nothing behind
   dark: { back: 0.035, backTop: 0.01, near: 0.006, floor: [0.012, 0.03], ends: 0.012, ceiling: 0.012, fill: [2.8, 0.03, 2.6, 0.02], top: 1.2, line: 1.0, tube: 26, strip: 1.7, ground: [0.030, 0.032, 0.037], shade: 0.92, exposure: 1.0 },
 };
@@ -56,7 +56,7 @@ export function makeRoom(renderer, size, look) {
   renderer.toneMapping = was; P.dispose(); S.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
   return rt;
 }
-/** The floor: the page's own ground colour, darkened where the truck keeps the light off it. `shade` is the picture of that (shade.js). */
+/** The floor: the page's own ground colour, darkened where the truck keeps the light off it. `shade` is the picture of that (baked.js). */
 export function makeGround(look, shade) {
   const L = lookOf(look), m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, toneMapped: false,

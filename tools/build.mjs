@@ -505,8 +505,7 @@ async function main() {
     chunkNames: 'garage-[hash]',
   });
   const garageJs = posix(path.relative(outDir, path.resolve(SITE, Object.entries(garage.metafile.outputs).find(([, o]) => o.entryPoint?.endsWith('garage/page.js'))[0])));
-  const garageShade = readFileSync(path.join(SITE, 'garage', 'bronco-raptor', 'shade.bin')), garageShadeRel = `assets/garage-${sha(garageShade)}.bin`;
-  writeFileSync(path.join(outDir, garageShadeRel), garageShade);
+  const garageLight = Object.fromEntries(['full', 'light', 'lightest'].map((cut) => { const b = readFileSync(path.join(SITE, 'garage', 'bronco-raptor', `light-${cut}.bin`)), rel = `assets/garage-${sha(b)}.bin`; writeFileSync(path.join(outDir, rel), b); return [cut, rel]; }));
 
   // 7. Rewrite every HTML page (main pages, 404.html, moved pages, watch/*, brand/*) to point at built hashed assets.
   const mainPreloads = staticPreloads(jsResult.metafile, jsEntry['js/main.js'].outKey, distRelFromSite);
@@ -560,8 +559,8 @@ async function main() {
     html = html.replace(/(<script\b[^>]*?\btype="module"[^>]*?\bsrc=")([^"]*?)js\/benchmarks\.js"/g, `$1${prefix}${benchmarksRel}"`);
 
     if (relPage === 'garage/index.html') {
-      html = html.replace('src="page.js"', `src="${prefix}${garageJs}"`).replace('<html lang="en">', `<html lang="en" data-shade="${prefix}${garageShadeRel}">`);
-      if (!html.includes(garageJs) || !html.includes(garageShadeRel)) throw new Error('garage/index.html: its script or shade was not found');
+      html = html.replace('src="page.js"', `src="${prefix}${garageJs}"`).replace('<html lang="en">', `<html lang="en" data-light='${JSON.stringify(Object.fromEntries(Object.entries(garageLight).map(([cut, rel]) => [cut, prefix + rel])))}'>`);
+      if (!html.includes(garageJs) || !Object.values(garageLight).every((rel) => html.includes(rel))) throw new Error('garage/index.html: its script or baked light was not found');
     }
 
     // Replace old unbundled modulepreload lists with the built entry + static chunk preloads.

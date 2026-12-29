@@ -4,14 +4,15 @@
 // panel without a facet or a ripple however the mesh lies.
 import * as THREE from '../watch3d/vendor/three.module.js';
 import { roundPoly, polyArea, merge } from '../watch3d/kit/geo.js';
+import { fewer, wider } from './detail.js';
 
 /** Knot positions from a to b about `step` apart, with extra rows at features: [centre, half width, rows]. */
 export function knots(a, b, step, features = []) {
-  const set = [];
+  const set = []; step = wider(step);
   const n = Math.max(1, Math.round((b - a) / step));
   const busy = (x) => features.some(([c, w]) => x > c - w - step * 0.3 && x < c + w + step * 0.3);
   for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; if (i === 0 || i === n || !busy(x)) set.push(x); }
-  for (const [c, w, k = 4] of features) for (let i = 0; i <= k; i++) { const x = c - w + 2 * w * i / k; if (x > a && x < b) set.push(x); }
+  for (const [c, w, k0 = 4] of features) for (let i = 0, k = fewer(k0, 3); i <= k; i++) { const x = c - w + 2 * w * i / k; if (x > a && x < b) set.push(x); }
   set.sort((p, q) => p - q);
   const out = [set[0]];
   for (const x of set) if (x - out[out.length - 1] > 0.4) out.push(x);
@@ -41,7 +42,7 @@ function densify(poly, ku, kv, wu, wv) {
       if (hi - lo < 1e-6) continue;
       for (const x of k) if (x > lo && x < hi) cut.push((x - p[d]) / (q[d] - p[d]));
     }
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(len / 0.9);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(len / 0.9 - 1e-6);
     for (let j = 1; j < m; j++) cut.push(j / m);
     cut.sort((s, t) => s - t);
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]), gap = Math.min(0.25, 0.4 / Math.max(L, 1e-6) + 0.12 / Math.max(m, 1));
@@ -178,9 +179,11 @@ const newFrame = () => ({ p: [0, 0, 0], n: [0, 0, 0], du: [0, 0, 0], dv: [0, 0, 
  *   roll, flange      radius of the rolled edge; how deep the turned-in flange goes
  *   side              -1 to turn the surface over
  *   lift              moves the whole panel out along its normal
+ *   back              closes the panel behind, so that it is a solid of the flange's depth and not a sheet one can look through from the inside
  *   note              called with a line of text when something did not work
  */
-export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, flange = 14, side = 1, corner = 8, lift = 0, rollSteps = 4, steps = 6, mirror = false, note = null, keepLoops = null }) {
+export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, flange = 14, side = 1, corner = 8, lift = 0, rollSteps = 4, steps = 6, mirror = false, back = false, note = null, keepLoops = null }) {
+  rollSteps = fewer(rollSteps); steps = fewer(steps, 2);
   const wu = warp(ku), wv = warp(kv);
   const loops = [outline, ...holes].map((o, i) => {
     // a corner tighter than the metal taken off it would turn inside out, so it stays a plain mitre
@@ -196,6 +199,8 @@ export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, fl
   const add = (x, y, z, a, b, c, u, v) => { pos.push(x, y, z); nor.push(a, b, c); uv.push(u, v); return pos.length / 3 - 1; };
   for (const [u, v] of P) { frame(surf, u, v, side, f); add(f.p[0] + f.n[0] * lift, f.p[1] + f.n[1] * lift, f.p[2] + f.n[2] * lift, f.n[0], f.n[1], f.n[2], u, v); }
   for (const [a, b, c] of V) if (side > 0) idx.push(a, b, c); else idx.push(a, c, b);
+  const front = P.length, Q = back ? P.map(([u, v]) => { frame(surf, u, v, side, f); const d = lift - flange; return add(f.p[0] + f.n[0] * d, f.p[1] + f.n[1] * d, f.p[2] + f.n[2] * d, -f.n[0], -f.n[1], -f.n[2], u, v); }) : null; void front;
+  if (Q) for (const [a, b, c] of V) if (side > 0) idx.push(Q[a], Q[c], Q[b]); else idx.push(Q[a], Q[b], Q[c]);
   let base = 0;
   for (const loop of loops) {
     const n = loop.length, E = edgeNormals(loop), rings = [];
@@ -210,6 +215,7 @@ export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, fl
     const sew = (A, B) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (side > 0) idx.push(A[i], B[i], B[j], A[i], B[j], A[j]); else idx.push(A[i], B[j], B[i], A[i], A[j], B[j]); } };
     for (let k = 1; k <= rollSteps; k++) { const a = Math.PI / 2 * k / rollSteps, r = ring(roll * Math.sin(a), roll * (1 - Math.cos(a)), Math.cos(a), Math.sin(a)); sew(prev, r); prev = r; }
     if (flange > roll) sew(prev, ring(roll, flange, 0, 1));
+    if (Q) sew(ring(roll, flange, -1, 0), loop.map((_, i) => Q[base + i]));
     keepLoops?.push(F);
     base += n;
   }
@@ -257,7 +263,7 @@ export function curve(pts) {
 /** A dark strip behind a gap, following it along the skin `deep` below: what a door's seal and jamb are to the eye. `side` as for a panel. */
 export function jamb({ surf, line, wide = 34, deep = 20, side = 1, step = 40 }) {
   const P = [], o = [0, 0, 0], a = [0, 0, 0], b = [0, 0, 0], pos = [], nor = [], uv = [], idx = [];
-  for (let i = 0; i < line.length - 1; i++) { const n = Math.max(1, Math.ceil(Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) / step)); for (let k = 0; k < n; k++) P.push([0, 1].map(d => line[i][d] + (line[i + 1][d] - line[i][d]) * k / n)); }
+  for (let i = 0; i < line.length - 1; i++) { const n = Math.max(1, Math.ceil(Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) / step - 1e-6)); for (let k = 0; k < n; k++) P.push([0, 1].map(d => line[i][d] + (line[i + 1][d] - line[i][d]) * k / n)); }
   P.push(line[line.length - 1].slice(0, 2));
   P.forEach((p, i) => {
     const q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, n = [-(r[1] - q[1]) / l, (r[0] - q[0]) / l];
