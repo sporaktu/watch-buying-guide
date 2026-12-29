@@ -2,7 +2,7 @@
 // is flake; edge: the tone the paint turns to at a glancing eye, which is what makes a metallic look deep; chip: the button in the panel.
 export const COLOURS = [
   { id: 'velocity-blue', name: 'Velocity Blue Metallic', color: '#007de6', edge: '#0a66cc', metal: 0.90, rough: 0.22, flake: 0.036, size: 0.7, chip: '#0357a2' },
-  { id: 'avalanche-gray', name: 'Avalanche Gray', color: '#97999b', metal: 0, rough: 0.5, flake: 0, chip: '#9fa0a2' },
+  { id: 'avalanche-gray', name: 'Avalanche Gray', color: '#a2a4a6', metal: 0, rough: 0.5, flake: 0, chip: '#9fa0a2' },
   { id: 'desert-sand', name: 'Desert Sand', color: '#b2ac9c', metal: 0, rough: 0.5, flake: 0, chip: '#b3ad9f' },
   { id: 'marsh-gray', name: 'Marsh Gray', color: '#676359', metal: 0, rough: 0.5, flake: 0, chip: '#6b675c' },
   { id: 'oxford-white', name: 'Oxford White', color: '#d2d2d3', metal: 0, rough: 0.5, flake: 0, chip: '#f2f2f0' },

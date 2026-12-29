@@ -98,8 +98,9 @@ function buildLamp(B) {
   // the ring: a clear outer band and the light guide inside it. The bar breaks it on the side of the grille.
   const arc = (run, a0, a1, m, z0, r0) => put(facing(lathe([run], { segs: fewer(88, 12), phi0: a0, phiLen: a1 - a0 }), z0, r0), m), A = Math.PI / 180, from = -168 * A, to = 166 * A, bead = (r, z, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI; return [r + a * Math.cos(t), z + b * Math.sin(t)]; });
   arc([[107.5, -26], [107.2, -13], [106, -8.2], [103.8, -6.6], [101.9, -8], [101.4, -15]], from, to, 'clear', -10, 104);      // its clear skirt
-  arc(bead(95.2, -13, 6, 8.5, 18), from, to, 'pipe', -13, 95.2); arc(bead(88, -14, 1.3, 5), from, to, 'clear', -14, 88);
-  put(facing(round([[86.9, -14], [86.2, -18], [85.4, -36]]), -20, 200), 'inner');
+  // the pipe itself is 6 mm wide [R], with clear edges on both sides of it
+  arc(bead(98.2, -14, 2.7, 5, 6), from, to, 'clear', -14, 98.2); arc(bead(94.6, -14.5, 0.9, 4, 5), from, to, 'frost', -14.5, 94.4); arc(bead(90, -13, 3.5, 6.5, 12), from, to, 'pipe', -13, 90); arc(bead(85.6, -14, 1, 5, 5), from, to, 'clear', -14, 85.7);
+  put(facing(round([[84.6, -14], [84.2, -18], [83.4, -36]]), -20, 200), 'inner');
   // the plate inside the ring with its two windows, fine ribs beside them
   const upper = [[-56, 60, 8], [-39, 73, 10], [-18, 80, 16], [27, 80, 20], [52, 72, 16], [70, 54, 12], [72, 33, 8], [61, 25, 10], [-7, 23, 30], [-43, 24, 10], [-55, 35, 10]], lower = [[-55, -28, 6], [-50, -20, 4], [59, -20, 4], [75, -28, 8], [74, -47, 10], [52, -67, 12], [14, -76, 20], [-25, -75, 12], [-50, -54, 14]];
   const soft = (P, n = 3) => { let Q = P.map(p => [p[0], p[1]]); for (let i = 0; i < n; i++) Q = Q.flatMap((p, j) => { const q = Q[(j + 1) % Q.length], w = i ? 0.25 : 0.2; return [[p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w], [q[0] - (q[0] - p[0]) * w, q[1] - (q[1] - p[1]) * w]]; }); return Q.map(p => [...p, 0]); };
@@ -126,7 +127,8 @@ function buildLamp(B) {
   // the bar that runs from the lamp to the letters: a black trough, a clear rim, the light guide and its bright core
   const at = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; }, strip = (u0, u1, y0, y1, t, e, r, d, m) => { const n = Math.ceil((u1 - u0) / 14 - 1e-6), P = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + (u1 - u0) * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }); B.both(sweep(roundPoly([[d - t, y0, e], [d - t, y1, e], [d, y1, 0], [d, y0, 0]], 0, 5), P, { up: [0, 1, 0], caps: true }), m); };
   strip(434, 779, 579, 626, 34, 4, 6, 28, 'gloss'); strip(437, 790, 586.5, 618.5, 8, 4, 5, 9, 'gloss'); strip(439, 742, 588, 617, 8, 3.4, 5, 5.5, 'clear');
-  { const n = 22, P = Array.from({ length: n + 1 }, (_, i) => { const u = 442.5 + 296 * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }), S = Array.from({ length: 19 }, (_, i) => { const a = (-90 + 10 * i) * A; return [-0.5 - 7 * Math.cos(a), 602.5 + 11.2 * Math.sin(a)]; }); B.both(sweep(S, P, { up: [0, 1, 0], caps: true }), 'pipe'); }
+  { const n = 22, P = Array.from({ length: n + 1 }, (_, i) => { const u = 442.5 + 296 * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }), S = Array.from({ length: 19 }, (_, i) => { const a = (-90 + 10 * i) * A; return [-0.5 - 5 * Math.cos(a), 602.5 + 9 * Math.sin(a)]; }); B.both(sweep(S, P, { up: [0, 1, 0], caps: true }), 'pipe'); }
+  for (const y of [589.6, 612.6]) strip(440, 742, y, y + 2.6, 5, 1.2, 1, 0.5, 'frost'); for (const [u0, u1] of [[438.5, 440.5], [742, 744.5]]) strip(u0, u1, 589.6, 615.2, 5, 0.8, 1, 0.5, 'frost');      // the clear case's own edges
   strip(436, 788, 585, 620, 12, 4, 5, -1.5, 'lens');
   for (const s of [1, -1]) for (const g of mark('HORSE', { size: 19, t: 0.5, e: 0.15, n: 1 })) B.add(drape(g, (a, b, o) => at(-7.2)(s * 762 + a, 593 + b, o)), 'print');
 }
@@ -139,7 +141,7 @@ const silver = (u, v, o) => { const f = fold(u), below = D.hinge(f - v, 3), low 
 // the skid: s runs down and back from the plate's foot
 const CHIN = [[-724, 92], [-708, 62], [-696, 26], [-672, -8], [-622, -33], [-530, -53], [-400, -80], [-226, -118], [-120, -126]], RUN = [0]; for (let i = 1; i < CHIN.length; i++) RUN.push(RUN[i - 1] + Math.hypot(CHIN[i][0] - CHIN[i - 1][0], CHIN[i][1] - CHIN[i - 1][1]));
 const SK = D.spline(CHIN.map((p, i) => [RUN[i], p[0]])), SKY = D.spline(CHIN.map((p, i) => [RUN[i], p[1]])), FOOT = RUN[RUN.length - 1];
-const rib = (z, s) => { const a = Math.abs(z), q = a / 112, t = Math.abs(q - Math.round(q)) * 2, w = D.smooth(318, 262, a) * D.smooth(18, 150, s); return 12 * w * D.smooth(0.92, 0.22, t) - 15 * Math.exp(-(((a - 394) / 46) ** 2) - ((s - 128) / 40) ** 2); };
+const rib = (z, s) => { const a = Math.abs(z), q = a / 112, t = Math.abs(q - Math.round(q)) * 2, w = D.smooth(318, 262, a) * D.smooth(18, 150, s); return 15 * w * D.smooth(0.86, 0.30, t) - 15 * Math.exp(-(((a - 394) / 46) ** 2) - ((s - 128) / 40) ** 2); };
 const skid = (u, v, o) => { const s = -v, h = rib(u, s), x = SK(s), y = SKY(s), dx = SK(s + 1) - SK(s - 1), dy = SKY(s + 1) - SKY(s - 1), l = Math.hypot(dx, dy); o[0] = x + dy / l * h + (noseX(u) - noseX(0)) * D.lerp(1, 0, D.smooth(0, 220, s)) * 0.8; o[1] = y - dx / l * h; o[2] = u; return o; };
 
 function buildBumper(B, note) {

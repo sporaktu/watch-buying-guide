@@ -139,14 +139,14 @@ function buildDoors(B, note) {
   const back = (t) => (t - 0.5) * 118, mir = pod(P, 878, 1090, { r: 17, r0: 24, corner: 12, n: 6, mid: 10, at: (t) => { const c = smooth(0.42, 0, t), d = smooth(0.8, 1, t); return [1 - 0.06 * c - 0.05 * d, 1 - 0.16 * c - 0.04 * d, back(t), -13 * c]; } }); B.both(mir, 'trim');
   const turn = Math.PI / 2 + Math.atan(118 / 212), oval = [[-93, -73, 24], [93, -73, 24], [93, 66, 26], [-52, 66, 44], [-93, 30, 34]], set = (g, x = 846) => g.rotateY(turn).translate(x, 984, 986);
   B.both(set(plate(oval.map(([x, y, r]) => [x * 1.07, y * 1.09, r + 6]), 9, { e: 4, corner: 10, n: 4, steps: 8, holes: [oval.map(([x, y, r]) => [x * 0.97, y * 0.965, r])] })), 'trim');
-  B.both(set(plate(oval, 3, { e: 1.2, corner: 10, n: 2, steps: 8 }), 847), 'chrome');
-  // turn lamp round the outer corner: clear lens, ribs and the amber behind [R]
-  { const bend = (u, v, o) => { const t = Math.min(1, Math.max(0, u / 26)), a = t * Math.PI / 2; o[0] = 806 + 59 * 0.83 + (u < 26 ? 24 * (1 - Math.cos(a)) - 24 : u - 26) * 1 + 12; o[1] = v; o[2] = 1058 + 26 * Math.sin(a) + 7; return o; }; void bend; }
-  B.both(plate([[806, 973, 5], [903, 972, 7], [903, 1004, 7], [806, 1006, 5]], 6, { e: 2.5, corner: 5, n: 3 }).translate(0, 0, 1084.5), 'gloss');
-  B.both(plate([[838, 980, 3], [899, 979, 5], [899, 999, 5], [838, 1001, 3]], 4, { e: 1, corner: 3, n: 1 }).translate(0, 0, 1087.5), 'inner');
-  B.both(plate([[848, 984, 2], [884, 984, 2], [884, 996, 2], [848, 996, 2]], 2, { e: 0.7, corner: 2, n: 1 }).translate(0, 0, 1091), 'amber');
-  for (let x = 841; x < 898; x += 3) B.both(plate([[x, 981, 0], [x + 2.2, 981, 0], [x + 2.2, 999, 0], [x, 999, 0]], 2.2, { e: 1, corner: 0, n: 2 }).translate(0, 0, 1092.4), 'lens');
-  B.both(plate([[836, 978.5, 4], [901, 977.5, 6], [901, 1000.5, 6], [836, 1002.5, 4]], 8, { e: 4, corner: 4, n: 4 }).translate(0, 0, 1088), 'lens');
+  B.both(set(plate(oval, 3, { e: 1.2, corner: 10, n: 2, steps: 8 }), 847), 'sideview');
+  // turn lamp: a wide clear lens across the front's outer half and round the corner, 102 by 28 mm [R]; ribs in it, and a small amber field behind them
+  { const L = roundPoly([[744, 977, 0], [811.5, 1091, 20], [862, 1091, 0]], 20, 8), run = [0]; for (let i = 1; i < L.length; i++) run.push(run[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+    const lamp = (u, v, o) => { let i = 1; while (i < L.length - 1 && run[i] < u) i++; const t = (u - run[i - 1]) / (run[i] - run[i - 1]); o[0] = lerp(L[i - 1][0], L[i][0], t); o[1] = v; o[2] = lerp(L[i - 1][1], L[i][1], t); return o; }, lay = (P, t, h, o, m) => B.both(drape(plate(dense(P, 6), t, o).translate(0, 0, h), lamp), m);
+    lay([[8, 974, 6], [150, 972, 7], [150, 1003, 7], [8, 1005, 6]], 8, -4, { e: 2.4, corner: 0, n: 3 }, 'gloss'); lay([[12, 978, 4], [146, 976, 5], [146, 999, 5], [12, 1001, 4]], 1, 3.6, { e: 0.3, corner: 0, n: 1 }, 'frost');
+    lay([[44, 984.5, 2], [92, 984, 2], [92, 994, 2], [44, 994.5, 2]], 1.2, 4.2, { e: 0.5, corner: 0, n: 1 }, 'marker');
+    for (let u = 14; u < 144; u += fewer(34) > 20 ? 3.6 : 9) lay([[u, 979.5, 0], [u + 2, 979.5, 0], [u + 2, 998.5, 0], [u, 998.5, 0]], 2, 5.4, { e: 0.9, corner: 0, n: 1 }, 'lens');
+    lay([[10, 976, 5], [148, 974, 6], [148, 1001, 6], [10, 1003, 5]], 8, 3.4, { e: 4, corner: 0, n: 4 }, 'lens'); }
   // handles: a wedge-ended bar bridging the scoop [R]
   const flat = (u, w, o) => { o[0] = u; o[1] = w; o[2] = lerp(D.sideZ(1250, w), D.sideZ(1950, w), Math.max(0, Math.min(1, (u - 1250) / 700))); return o; };
   D.HANDLES.forEach((h, i) => {

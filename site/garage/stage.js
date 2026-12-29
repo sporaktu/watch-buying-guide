@@ -74,7 +74,7 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
     setView(v) { Object.assign(goal, v); Object.assign(view, goal); dirty = true; draw(); },
     /** A solved camera of a maker's picture: { eye, at, roll, f, h } with f in the picture's pixels and h its height; the picture's middle is the view's. */
     setCamera(c) { camera.fov = 2 * Math.atan(c.h / 2 / c.f) / DEG; camera.position.set(...c.eye); camera.up.set(0, 1, 0); camera.lookAt(...c.at); camera.rotateZ(c.roll || 0); camera.near = 2000; camera.far = 40000; camera.updateProjectionMatrix(); light(); renderer.render(scene, camera); },
-    setColour(id) { now = pick(id); M.paint.userData.set(now); M.flare.userData.set(onFlare(now)); H.colour = now.id; canvas.setAttribute('aria-label', `Ford Bronco Raptor in ${now.name}, in 3D`); dirty = true; },
+    setColour(id) { now = pick(id); M.paint.userData.set(now); M.flare.userData.set(onFlare(now)); M.sideview.userData.set(now); H.colour = now.id; canvas.setAttribute('aria-label', `Ford Bronco Raptor in ${now.name}, in 3D`); dirty = true; },
     /** Black flares are Ford's option 90C, the side graphic its option 50D. */
     setFlares(black) { truck.traverse(o => { if (o.isMesh && /^flare/.test(o.name)) o.material = black ? M.lowgloss : M.flare; }); H.flares = black; dirty = true; },
     /** The pieces that can be taken off: top, bumper-front, bumper-rear, wheels. */
