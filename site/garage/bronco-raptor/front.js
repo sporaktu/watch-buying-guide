@@ -123,7 +123,7 @@ function buildLamp(B) {
   // clear dome over it
   put(facing(round(Array.from({ length: 11 }, (_, i) => { const r = 107 * (1 - i / 10); return [r, -5 + 15 * (1 - (r / 107) ** 2)]; }), 80), -200, 0), 'lens');
   // the bar that runs from the lamp to the letters: a black trough, a clear rim, the light guide and its bright core
-  const at = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; }, strip = (u0, u1, y0, y1, t, e, r, d, m) => { const n = Math.ceil((u1 - u0) / 14), P = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + (u1 - u0) * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }); B.both(sweep(roundPoly([[d - t, y0, e], [d - t, y1, e], [d, y1, 0], [d, y0, 0]], 0, 5), P, { up: [0, 1, 0], caps: true }), m); };
+  const at = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; }, strip = (u0, u1, y0, y1, t, e, r, d, m) => { const n = Math.ceil((u1 - u0) / 14 - 1e-6), P = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + (u1 - u0) * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }); B.both(sweep(roundPoly([[d - t, y0, e], [d - t, y1, e], [d, y1, 0], [d, y0, 0]], 0, 5), P, { up: [0, 1, 0], caps: true }), m); };
   strip(434, 779, 579, 626, 34, 4, 6, 28, 'gloss'); strip(437, 790, 586.5, 618.5, 8, 4, 5, 9, 'gloss'); strip(439, 742, 588, 617, 8, 3.4, 5, 5.5, 'clear');
   { const n = 22, P = Array.from({ length: n + 1 }, (_, i) => { const u = 442.5 + 296 * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }), S = Array.from({ length: 19 }, (_, i) => { const a = (-90 + 10 * i) * A; return [-0.5 - 7 * Math.cos(a), 602.5 + 11.2 * Math.sin(a)]; }); B.both(sweep(S, P, { up: [0, 1, 0], caps: true }), 'pipe'); }
   strip(436, 788, 585, 620, 12, 4, 5, -1.5, 'lens');

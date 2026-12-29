@@ -42,7 +42,7 @@ function densify(poly, ku, kv, wu, wv) {
       if (hi - lo < 1e-6) continue;
       for (const x of k) if (x > lo && x < hi) cut.push((x - p[d]) / (q[d] - p[d]));
     }
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(len / 0.9);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(len / 0.9 - 1e-6);
     for (let j = 1; j < m; j++) cut.push(j / m);
     cut.sort((s, t) => s - t);
     const L = Math.hypot(q[0] - p[0], q[1] - p[1]), gap = Math.min(0.25, 0.4 / Math.max(L, 1e-6) + 0.12 / Math.max(m, 1));
@@ -263,7 +263,7 @@ export function curve(pts) {
 /** A dark strip behind a gap, following it along the skin `deep` below: what a door's seal and jamb are to the eye. `side` as for a panel. */
 export function jamb({ surf, line, wide = 34, deep = 20, side = 1, step = 40 }) {
   const P = [], o = [0, 0, 0], a = [0, 0, 0], b = [0, 0, 0], pos = [], nor = [], uv = [], idx = [];
-  for (let i = 0; i < line.length - 1; i++) { const n = Math.max(1, Math.ceil(Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) / step)); for (let k = 0; k < n; k++) P.push([0, 1].map(d => line[i][d] + (line[i + 1][d] - line[i][d]) * k / n)); }
+  for (let i = 0; i < line.length - 1; i++) { const n = Math.max(1, Math.ceil(Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) / step - 1e-6)); for (let k = 0; k < n; k++) P.push([0, 1].map(d => line[i][d] + (line[i + 1][d] - line[i][d]) * k / n)); }
   P.push(line[line.length - 1].slice(0, 2));
   P.forEach((p, i) => {
     const q = P[Math.max(0, i - 1)], r = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, n = [-(r[1] - q[1]) / l, (r[0] - q[0]) / l];

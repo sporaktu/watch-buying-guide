@@ -23,7 +23,7 @@ export function drape(g, surf, side = 1) {
   return g;
 }
 /** Points added along the sides of an outline, so that a long part can follow a curve. */
-export function dense(P, step = 40) { const out = []; step = wider(step); P.forEach((p, i) => { const q = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step); out.push(p); for (let k = 1; k < n; k++) out.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, 0]); }); return out; }
+export function dense(P, step = 40) { const out = []; step = wider(step); P.forEach((p, i) => { const q = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step - 1e-6); out.push(p); for (let k = 1; k < n; k++) out.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n, 0]); }); return out; }
 export const flipX = (P) => [...P].reverse().map(([x, y, ...r]) => [-x, y, ...r]);
 export const box = (x0, x1, y0, y1, r) => [[x0, y0, r], [x1, y0, r], [x1, y1, r], [x0, y1, r]];
 export const circle = (x, y, r, n0 = 40, a0 = 0, a1 = 360) => { const n = fewer(n0, 10), full = Math.abs(a1 - a0) >= 360, m = full ? n : n + 1; return Array.from({ length: m }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [x + r * Math.cos(a), y + r * Math.sin(a), 0]; }); };

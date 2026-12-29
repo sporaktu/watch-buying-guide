@@ -175,7 +175,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     wall(D.topShell, [[2722, 962], [3414, 960], [3384, 1344], [2702, 1347], [2722, 962]]); wall(D.topShell, [[D.uOfZ2(0), 938], [D.uOfZ2(650), 938], [D.uOfZ2(616), 1348], [D.uOfZ2(0), 1348]]);
     to = J; const S = [[-697, 948], [697, 948], [635, 1353], [-635, 1353], [-697, 948]]; one({ surf: D.shield, line: S, deep: 22, wide: 22 });
     // the header is three pieces: two thin joints at each side
-    const seams = []; for (const u of [484, 541]) for (const s of [1, -1]) seams.push(drape(plate([[s * u - 1.5, 1358, 0], [s * u + 1.5, 1358, 0], [s * u + 1.5, 1400, 0], [s * u + 1.5, 1452, 0], [s * u - 1.5, 1452, 0], [s * u - 1.5, 1400, 0]].flatMap((p, i, A) => { const q = A[(i + 1) % A.length], n = Math.max(1, Math.round(Math.abs(q[1] - p[1]) / 5)); return Array.from({ length: n }, (_, j) => [D.lerp(p[0], q[0], j / n), D.lerp(p[1], q[1], j / n), 0]); }), 1.5, { e: 0.4, corner: 0, n: 1 }), D.shield)); J.push(...seams);
+    const seams = []; for (const u of [484, 541]) for (const s of [1, -1]) seams.push(drape(plate([[s * u - 1.5, 1358, 0], [s * u + 1.5, 1358, 0], [s * u + 1.5, 1400, 0], [s * u + 1.5, 1452, 0], [s * u - 1.5, 1452, 0], [s * u - 1.5, 1400, 0]].flatMap((p, i, A) => { const q = A[(i + 1) % A.length], n = Math.max(1, Math.round(Math.abs(q[1] - p[1]) / 5 + 1e-6)); return Array.from({ length: n }, (_, j) => [D.lerp(p[0], q[0], j / n), D.lerp(p[1], q[1], j / n), 0]); }), 1.5, { e: 0.4, corner: 0, n: 1 }), D.shield)); J.push(...seams);
     add('jambs', merge(J), M.dark, false); add('roof-jambs', merge(K), M.dark, false);
   }
   // on the roof: the pockets in the side rails, where the lid is held [R]
