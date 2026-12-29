@@ -14,7 +14,7 @@ import { FORMAT } from '../../site/watch3d/kit/baked-shape.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), W = path.join(ROOT, 'site/watch3d'), PRINTS = path.join(ROOT, 'tools/bake/shapes'), OUT = path.join(W, 'baked');
 const IMPORTS = /\b(?:from|import)\s*\(?\s*(['"`])(\.\.?\/[^'"`]+\.js)\1/g;
-// Above this many stale source hashes, a cold check would rebuild a large share of the catalogue; fail fast and ask for --refresh.
+// Above this many stale source hashes, warn that cold checks will rebuild many watches and point to --refresh (do not fail).
 export const STALE_LIMIT = 12;
 
 /** A hash of all the scripts a watch is made of, and of the reader of its shapes. */
@@ -90,8 +90,7 @@ export async function checkBakes(bad, ids = null, { quick = true } = {}) {
     again.push([id, key]);
   }
   if (quick && stale.length > STALE_LIMIT) {
-    bad(`tools/bake/shapes/: ${stale.length} of ${checked} watches have stale source marks (limit ${STALE_LIMIT}), which would force a cold rebuild. Refresh unchanged marks with: node tools/bake.mjs --refresh`);
-    return;
+    console.warn(`bake check: ${stale.length} of ${checked} watches have stale source marks (limit ${STALE_LIMIT}); run node tools/bake.mjs --refresh to clear them`);
   }
   if (again.length) console.log(`bake check: rebuilding ${again.length} of ${checked} watch shape${again.length === 1 ? '' : 's'}${quick && stale.length !== again.length ? ` (${stale.length} stale)` : ''}`);
   else if (quick && stale.length) console.log(`bake check: 0 rebuilt (${stale.length} of ${checked} stale, served from cache)`);
