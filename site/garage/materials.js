@@ -91,18 +91,21 @@ export function makeMaterials(shared, colour) {
     liner: grained(shared, { least: 0.16, color: '#1a1b1c', rough: 0.9, grain: 0.5, size: 1.8, spec: 0.4 }),
     dark: plain(shared, { color: '#070708', roughness: 0.95, specularIntensity: 0.25 }),
     rubber: grained(shared, { color: '#232324', rough: 0.82, grain: 0.3, size: 0.8, spec: 0.35 }),
-    tread: grained(shared, { color: '#262627', rough: 0.6, grain: 0.10, size: 0.8, spec: 0.9, vertexColors: true, key: 'tread' }),
-    sidewall: plain(shared, { color: '#262627', roughness: 0.46, specularIntensity: 1, ior: 1.6, vertexColors: true }),
-    forged: grained(shared, { color: '#74767a', rough: 0.34, grain: 0.05, size: 0.5, metalness: 0.85 }),
+    tread: grained(shared, { color: '#1b1b1c', rough: 0.52, grain: 0.10, size: 0.8, spec: 0.9, vertexColors: true, key: 'tread' }),
+    sidewall: plain(shared, { color: '#1a1a1b', roughness: 0.40, specularIntensity: 1, ior: 1.6, vertexColors: true }),
+    forged: grained(shared, { color: '#8b8988', rough: 0.33, grain: 0.05, size: 0.5, metalness: 0.9 }),
+    spoke: plain(shared, { color: '#070708', roughness: 0.16, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    ringbolt: plain(shared, { color: '#c3c4c6', roughness: 0.24, metalness: 1 }),
     letter: plain(shared, { color: '#48484a', roughness: 0.62, specularIntensity: 0.5 }),
     satin: plain(shared, { color: '#0d0d0e', roughness: 0.36, metalness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.35 }),
     wheel: plain(shared, { color: '#101011', roughness: 0.2, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
     silver: grained(shared, { color: '#b9babb', rough: 0.36, grain: 0.08, size: 0.5, metalness: 0.88 }),
     alloy: grained(shared, { color: '#a9a8a4', rough: 0.46, grain: 0.14, size: 0.5, metalness: 0.8 }),
     cast: grained(shared, { color: '#c3c4c5', rough: 0.42, grain: 0.42, size: 1.5, metalness: 0.62 }),
-    inner: plain(shared, { color: '#2c2d2f', roughness: 0.42, specularIntensity: 0.6 }),
+    inner: plain(shared, { color: '#101113', roughness: 0.3, specularIntensity: 0.8 }),
     frost: plain(shared, { color: '#b9bdc2', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03 }),
-    guide: plain(shared, { color: '#ee7a1e', roughness: 0.3, emissive: '#ff5c04', emissiveIntensity: 0.60, clearcoat: 1, clearcoatRoughness: 0.05 }),
+clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 }),
+        guide: plain(shared, { color: '#ee7a1e', roughness: 0.3, emissive: '#ff5c04', emissiveIntensity: 0.60, clearcoat: 1, clearcoatRoughness: 0.05 }),
     glow: plain(shared, { color: '#ffd9a0', roughness: 0.4, emissive: '#ffb347', emissiveIntensity: 0.95 }),
     print: plain(shared, { color: '#8d8f92', roughness: 0.6 }),
     white: plain(shared, { color: '#d8dbdd', roughness: 0.6 }),
@@ -118,7 +121,7 @@ export function makeMaterials(shared, colour) {
     ring: plain(shared, { color: '#f0641c', roughness: 0.3, emissive: '#ff5a10', emissiveIntensity: 0.55, clearcoat: 1 }),
     red: plain(shared, { color: '#9d0a0a', roughness: 0.16, emissive: '#7a0303', emissiveIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 }),
     ledoff: plain(shared, { color: '#b5101a', roughness: 0.3, emissive: '#6e0308', emissiveIntensity: 0.55, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    rim: plain(shared, { color: '#5a040d', roughness: 0.08, emissive: '#3a0106', emissiveIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.02 }),
+    rim: plain(shared, { color: '#7c0612', roughness: 0.06, emissive: '#5a020a', emissiveIntensity: 0.42, clearcoat: 1, clearcoatRoughness: 0.02 }),
     led: plain(shared, { color: '#ff3a2a', roughness: 0.3, emissive: '#ff1408', emissiveIntensity: 0.9 }),
     lamp: plain(shared, { color: '#f4f6f8', roughness: 0.08, metalness: 1, emissive: '#e8eef6', emissiveIntensity: 0.12 }),
     lensball: plain(shared, { color: '#59636c', roughness: 0.04, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1 }),
@@ -129,6 +132,12 @@ export function makeMaterials(shared, colour) {
     lined: plain(shared, { color: '#2a2b2d', roughness: 0.95, specularIntensity: 0.25 }),
     seat: grained(shared, { color: '#17181a', rough: 0.7, grain: 0.45, size: 1.1 }),
   };
+  // a light pipe: a glassy rod, white and milky when it is off; when it is on, its light sits in the core and its rims stay clear
+  { const lit = { value: 1 }, m = new THREE.MeshPhysicalMaterial({ color: '#c4c8cc', roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 });
+    M.pipe = settle(m, shared, { key: 'pipe', least: 0.3, uniforms: { pipeLit: lit }, head: 'uniform float pipeLit;\n', end: '{ float face = saturate(dot(normal, normalize(vViewPosition))), core = smoothstep(0.84, 0.995, face), body = smoothstep(0.35, 0.86, face); vec3 off = outgoingLight * mix(0.55, 1.0, body) + vec3(0.12) * core; vec3 on = mix(mix(vec3(0.20, 0.09, 0.03), vec3(1.05, 0.40, 0.05), body), vec3(1.70, 1.02, 0.42), core) + outgoingLight * mix(0.6, 0.12, body); outgoingLight = mix(off, on, pipeLit); }' });
+    M.pipe.userData.lit = (on) => { lit.value = on ? 1 : 0; M.glow.emissiveIntensity = on ? 0.95 : 0; M.glow.color.set(on ? '#ffd9a0' : '#d8dadd'); }; }
+  // a lamp's mirror: it stands deep in its housing, so what it throws back is the outside only where it looks out of the window, and black walls elsewhere
+  M.mirror = settle(new THREE.MeshPhysicalMaterial({ color: '#eef1f4', roughness: 0.05, metalness: 1 }), shared, { key: 'mirror', least: 0.4, end: '{ vec3 r = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition), normal), viewMatrix); float out1 = smoothstep(0.50, 0.93, -r.x); outgoingLight = outgoingLight * mix(0.05, 1.0, out1) + vec3(0.012, 0.013, 0.015); }' });
   const glass = (color, opacity) => settle(new THREE.MeshPhysicalMaterial({ color, roughness: 0.02, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, specularIntensity: 1, ior: 1.52, clearcoat: 0 }), shared, { key: 'glass', end: '{ float f = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b); vec3 spec = totalSpecular; float s = clamp(max(max(spec.r, spec.g), spec.b), 0.0, 1.0); diffuseColor.a = clamp(opacity + s * (1.0 - opacity), 0.0, 1.0); outgoingLight = (outgoingLight - spec) + spec / max(diffuseColor.a, 0.05); }' });
   M.glass = glass('#141d1a', 0.44); M.tint = glass('#17191a', 0.80); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#1c0202', 0.38);
   for (const [k, m] of Object.entries(M)) if (!m.name) m.name = k;

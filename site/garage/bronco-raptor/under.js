@@ -5,23 +5,29 @@ import { plate, sweep, tube, bolt, roundBox, geometry, loft, twoFaced } from '..
 import { fair } from './body.js';
 import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
 import { Bag, facing, dense, circle } from '../bag.js';
+import { mirrorZ } from '../panel.js';
+import { mark } from '../marks.js';
 import * as D from './dims.js';
+import { detail, fewer } from '../detail.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /** A turned part [[r, h], ...] standing on a, pointing at b. */
-function rod(run, a, b, segs = 28) { const g = facing(lathe([run], { segs }), (run[0][1] + run[run.length - 1][1]) / 2, 0), d = V3(...b).sub(V3(...a)); return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), d.normalize())).translate(...a); }
+function rod(run, a, b, segs = 28) { const g = facing(lathe([run], { segs: fewer(segs, 8) }), (run[0][1] + run[run.length - 1][1]) / 2, 0), d = V3(...b).sub(V3(...a)); return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), d.normalize())).translate(...a); }
 const len = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 const bar = (a, b, r, segs = 20) => rod([[0, 0], [r, 0], [r, len(a, b)], [0, len(a, b)]].flatMap((p, i, L) => (i && i < 3 ? [p, p] : [p])), a, b, segs);
-function coil(a, b, r, wire, turns, n = 26) { const d = V3(...b).sub(V3(...a)), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), d.normalize()), P = []; for (let i = 0; i <= turns * n; i++) { const t = i / n * 2 * Math.PI; P.push(V3(r * Math.cos(t), r * Math.sin(t), L * i / (turns * n)).applyQuaternion(q).add(V3(...a))); } const ring = Array.from({ length: 9 }, (_, i) => [wire * Math.cos(i / 9 * 2 * Math.PI), wire * Math.sin(i / 9 * 2 * Math.PI)]); return sweep(ring, P, { up: d.toArray(), smooth: -1 }); }
+function coil(a, b, r, wire, turns, n0 = 26) { const n = fewer(n0, 12); const d = V3(...b).sub(V3(...a)), L = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), d.normalize()), P = []; for (let i = 0; i <= turns * n; i++) { const t = i / n * 2 * Math.PI; P.push(V3(r * Math.cos(t), r * Math.sin(t), L * i / (turns * n)).applyQuaternion(q).add(V3(...a))); } const ring = Array.from({ length: 7 }, (_, i) => [wire * Math.cos(i / 7 * 2 * Math.PI), wire * Math.sin(i / 7 * 2 * Math.PI)]); return sweep(ring, P, { up: d.toArray(), smooth: -1 }); }
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 /** A coil-over shock from its lower eye to its top mount: black tube, red body rings, coil round the upper part, reservoir beside it. */
 function shock(B, a, b, { coilFrom = 0.42, res = [90, 40, 0] } = {}) {
   const L = len(a, b), P = (t) => mix(a, b, t);
   B.both(rod([[0, 0], [16, 0], [22, 14], [36, 22], [38, 30]], a, b), 'under'); B.both(rod([[38, 0], [38, L * coilFrom - 24]], P(26 / L), b), 'gloss');
-  for (const t of [0.12, coilFrom - 0.05]) B.both(rod([[38, 0], [41, 1], [41, 15], [38, 16]], P(t), b), 'fox'); B.both(rod([[38.6, 0], [38.6, L * 0.13]], P(0.2), b), 'silver');
+  for (const t of [0.12, coilFrom - 0.05]) B.both(rod([[38, 0], [41, 1], [41, 15], [38, 16]], P(t), b), 'fox'); B.both(rod([[38.6, 0], [38.6, L * 0.13]], P(0.2), b), 'gloss');
   B.both(rod([[38, 0], [66, 3], [68, 12], [66, 22], [40, 26]], P(coilFrom), b), 'trim'); B.both(rod([[30, 0], [30, L * (0.93 - coilFrom)]], P(coilFrom), b), 'fox'); B.both(rod([[36, 0], [70, 2], [70, 16], [40, 26], [0, 26]], P(0.93), b), 'trim');
-  B.both(coil(P(coilFrom + 0.05), P(0.94), 58, 8.5, 6), 'gloss');
+  B.both(coil(P(coilFrom + 0.05), P(0.94), 57, 11, 5), 'gloss');
+  // the label: a black band with a grey foot, FOX in orange on it, twice round
+  { const q = new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), V3(...b).sub(V3(...a)).normalize()), o = P(0.2), h = L * 0.13; B.both(rod([[38.9, 0], [38.9, h * 0.24]], P(0.2), b), 'grey');
+    for (const other of [0, 1]) for (const turn of detail.k < 1 ? [0, 1] : [0, 2 / 3, 4 / 3]) for (const g0 of mark('FOX', { size: h * 0.30, t: 0.7, e: 0.2, n: 1 })) { const g = other ? mirrorZ(g0).rotateY(Math.PI) : g0, p = g.attributes.position, n = g.attributes.normal, v = V3(0, 0, 0); for (let i = 0; i < p.count; i++) { const w = turn * Math.PI + p.getX(i) / 39, r = 38.9 + p.getZ(i), y = p.getY(i) + h * 0.42; v.set(r * Math.cos(w), r * Math.sin(w), y).applyQuaternion(q); p.setXYZ(i, v.x + o[0], v.y + o[1], v.z + o[2]); v.set(n.getZ(i) * Math.cos(w) - n.getX(i) * Math.sin(w), n.getZ(i) * Math.sin(w) + n.getX(i) * Math.cos(w), n.getY(i)).applyQuaternion(q); n.setXYZ(i, v.x, v.y, v.z); } B.add(other ? mirrorZ(g) : g, 'fox'); } }
   const c = P(0.14).map((v, i) => v + res[i]), d = P(0.5).map((v, i) => v + res[i]); B.both(rod([[0, 0], [24, 1], [29, 8], [29, len(c, d) - 8], [24, len(c, d)], [0, len(c, d)]], c, d), 'gloss'); B.both(rod([[29, 0], [31, 1], [31, 13], [29, 14]], mix(c, d, 0.84), d), 'fox');
 }
 export function buildUnder(M) {
@@ -68,17 +74,29 @@ export function buildUnder(M) {
     for (const [x, y] of [[0, -806], [40, -690]]) B.both(bolt(17, 12, { sides: 6 }).rotateX(Math.PI / 2).translate(x, fall(-y) - 13, -y), 'satin');
     for (const x of [-186, 290]) B.both(bar([x - 46, fall(424) + 12, 424], [x + 46, fall(424) + 12, 424], 34, 28), 'rubber');
   }
-  void arm; B.both(tube([[-120, 246, 440], [-40, 262, 640], [0, 250, 760], [60, 262, 640], [170, 246, 440]], 21, { r: 60 }), 'alloy'); B.both(roundBox(120, 330, 70, 22, 3).translate(0, 60, 770), 'alloy'); B.both(bar([0, 0, 330], [0, 0, 780], 24), 'under');
+  void arm; B.both(tube([[-120, 246, 440], [-40, 262, 640], [0, 250, 760], [60, 262, 640], [170, 246, 440]], 21, { r: 60 }), 'alloy'); 
+  { const upright = [[-52, -92, 26], [44, -96, 26], [60, -50, 30], [92, -12, 30], [90, 40, 30], [52, 84, 40], [34, 150, 40], [30, 214, 20], [34, 256, 16], [-34, 256, 16], [-34, 214, 20], [-44, 150, 40], [-70, 84, 40], [-96, 36, 30], [-92, -20, 30], [-62, -52, 24]];
+    B.both(plate(dense(roundPoly(upright, 20, 4).map(p => [...p, 0]), 40), 52, { e: 12, corner: 0, n: 4, back: true, holes: [Array.from({ length: 28 }, (_, i) => [46 * Math.cos(i / 28 * 2 * Math.PI), 46 * Math.sin(i / 28 * 2 * Math.PI), 0])] }).translate(0, 0, 742), 'alloy');
+    B.both(plate([[-16, 96, 10], [16, 96, 10], [12, 226, 10], [-12, 226, 10]], 14, { e: 6, corner: 8, n: 3 }).translate(0, 0, 790), 'alloy'); B.both(rod([[62, 0], [66, 8], [66, 60], [58, 70], [30, 72]], [0, 0, 736], [0, 0, 900], 40), 'iron');
+    for (const [y, r] of [[262, 24], [-104, 30]]) { B.both(rod([[0, 0], [r, 2], [r + 4, 12], [r + 1, 26], [r - 8, 34], [r - 12, 44]], [0, y - 26, 762], [0, y + 60, 762]), 'rubber'); B.both(bolt(13, 12, { sides: 6 }).rotateX(-Math.PI / 2).translate(0, y + 20, 762), 'satin'); }
+    for (const [x, y] of [[-66, 22], [66, 22], [-30, -66], [30, -66]]) B.both(bolt(10, 8, { sides: 6 }).translate(x, y, 794), 'satin');
+    B.both(tube([[-20, 330, 470], [-40, 310, 560], [-110, 250, 640], [-120, 180, 700], [-96, 120, 760]], 7, { r: 60, n: 10 }), 'rubber'); B.both(tube([[60, 340, 470], [90, 260, 590], [110, 150, 690], [70, 70, 760]], 4.5, { r: 60, n: 8 }), 'rubber');
+    for (const [x, y, z] of [[-24, 326, 480], [-116, 222, 664]]) B.both(roundBox(26, 20, 26, 5, 2).translate(x, y, z), 'iron'); }
+  for (let k = 0; k < 9; k++) B.both(rod([[34 - k * 1.8, 0], [40 - k * 2.1, 5], [40 - k * 2.1, 9], [32 - k * 1.8, 14]], [-190 + k * 0.7, 20 - k * 0.4, 300 + k * 14], [-170, 8, 720]), 'rubber'); B.both(rod([[17, 0], [17, 34]], [-182, 15, 470], [-170, 8, 720], 6), 'steel'); B.both(bar([0, 0, 330], [0, 0, 780], 24), 'under');
   for (const [z, r] of [[350, 58], [372, 50], [394, 55], [416, 46], [438, 50], [640, 44], [662, 50], [684, 46], [706, 54]]) B.both(bar([0, 0, z], [0, 0, z + 16], r, 28), 'rubber');
   B.both(bar([-190, 20, 300], [-170, 8, 720], 13), 'iron'); B.add(tube([[-330, 150, -700], [-330, 60, -420], [-330, 60, 420], [-330, 150, 700]], 17, { r: 80 }), 'under');
   shock(B, [30, -78, 690], [70, 430, 520], { res: [130, 30, 30] });
   // rear: axle tube, its differential, trailing arms, track bar, stabilizer, shocks
   const X = D.WHEELBASE; B.add(bar([X, 0, -800], [X, 0, 800], 47, 36), 'under'); B.both(bar([X, 0, 690], [X, 0, 780], 84, 36), 'under');
   { const o = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 2 * Math.PI; return [138 * Math.cos(a), 152 * Math.sin(a), 24]; }); B.add(plate(o, 74, { e: 26, corner: 20, n: 5 }).rotateY(Math.PI / 2).translate(X + 46, 0, 20), 'silver'); B.add(plate(o.map(([x, y]) => [x * 1.12, y * 1.1, 24]), 18, { e: 4, corner: 20 }).rotateY(Math.PI / 2).translate(X + 36, 0, 20), 'silver'); for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * 2 * Math.PI; B.add(bolt(8, 6).rotateY(Math.PI / 2).translate(X + 53, 152 * Math.sin(a), 20 + 140 * Math.cos(a)), 'iron'); } for (const z of [-46, -23, 0, 23, 46]) B.add(roundBox(10, 190, 7, 3, 1).translate(X + 119, 0, 20 + z), 'silver'); B.add(roundBox(230, 230, 230, 70, 4).translate(X - 60, 0, 20), 'silver'); }
-  B.both(sweep(roundPoly([[-22, -34], [22, -34], [22, 34], [-22, 34]], 10, 3), [V3(2260, -40, 560), V3(2600, -66, 590), V3(X, -70, 610)], { up: [0, 1, 0] }), 'under'); B.both(facing(lathe([[[0, 34], [26, 34], [46, 30], [50, 20], [50, -20], [46, -30], [26, -34], [0, -34]]], { segs: 32 }), 0, 0).translate(2240, -52, 580), 'under'); B.both(facing(lathe([[[0, 37], [24, 37], [24, 34]]], { segs: 24 }), 20, 0).translate(2240, -52, 580), 'steel');
+  B.both(sweep(roundPoly([[-22, -34], [22, -34], [22, 34], [-22, 34]], 10, 3), [V3(2260, -40, 560), V3(2600, -66, 590), V3(X, -70, 610)], { up: [0, 1, 0] }), 'under'); B.both(facing(lathe([[[0, 34], [26, 34], [46, 30], [50, 20], [50, -20], [46, -30], [26, -34], [0, -34]]], { segs: fewer(32, 12) }), 0, 0).translate(2240, -52, 580), 'under'); B.both(facing(lathe([[[0, 37], [24, 37], [24, 34]]], { segs: fewer(24, 12) }), 20, 0).translate(2240, -52, 580), 'steel');
   B.add(bar([X + 130, 92, 470], [X + 130, 4, -610], 16), 'under'); B.add(tube([[2620, 60, -560], [3120, 40, -560], [3150, 40, -500], [3150, 40, 500], [3120, 40, 560], [2620, 60, 560]], 14, { r: 60 }), 'under');
   shock(B, [X + 40, -50, 640], [X - 40, 460, 560], { res: [-110, 60, -10] });
-  // shafts, exhaust with its muffler, brake lines left out
+  B.both(plate(dense(roundPoly([[X - 96, 40, 20], [X + 66, 66, 24], [X + 92, 10, 24], [X + 66, -112, 24], [X - 20, -128, 24], [X - 104, -84, 24]], 20, 4).map(p => [...p, 0]), 40), 12, { e: 4, corner: 0, n: 2, back: true }).translate(0, 0, 588), 'under'); B.both(plate(dense(roundPoly([[X - 96, 40, 20], [X + 66, 66, 24], [X + 92, 10, 24], [X + 66, -112, 24], [X - 20, -128, 24], [X - 104, -84, 24]], 20, 4).map(p => [...p, 0]), 40), 12, { e: 4, corner: 0, n: 2, back: true }).translate(0, 0, 672), 'under');
+  for (const [x, y] of [[X + 40, -50], [X, -96], [X + 60, 20]]) { B.both(rod([[0, 0], [15, 0], [15, 11], [0, 11]], [x, y, 684], [x, y, 800], 6), 'steel'); B.both(rod([[0, 0], [14, 0], [14, 12], [0, 12]], [x, y, 588], [x, y, 500], 6), 'steel'); }
+  B.both(tube([[X + 60, 190, 480], [X + 120, 170, 560], [X + 130, 90, 640], [X + 80, 60, 730]], 7, { r: 60, n: 10 }), 'rubber'); B.add(tube([[X + 70, 150, -40], [X + 130, 160, 60], [X + 110, 70, 240], [X + 20, 54, 420]], 5, { r: 50, n: 8 }), 'rubber'); B.add(tube([[X + 70, 150, 30], [X + 126, 150, -80], [X + 100, 66, -260], [X + 20, 54, -420]], 5, { r: 50, n: 8 }), 'rubber');
+  B.add(rod([[0, 0], [17, 0], [17, 9], [12, 12], [0, 12]], [X + 118, -40, -46], [X + 200, -40, -46], 24), 'iron');
+  // shafts, exhaust with its muffler
   B.add(bar([1500, 20, 40], [X - 170, 4, 20], 42, 28), 'under'); B.add(bar([200, -10, -150], [1200, 10, -180], 28), 'under');
   B.add(tube([[620, -10, 210], [1240, -16, 230], [1500, -20, 250]], 34, { r: 60 }), 'steel'); B.add(tube([[620, -10, -40], [1100, -16, 130], [1500, -20, 160]], 34, { r: 60 }), 'steel');
   B.add(roundBox(560, 150, 300, 60, 5).translate(1770, -4, 210), 'steel'); for (const [z, e] of [[300, 398], [200, 318]]) B.add(tube([[2040, 0, z], [2420, 40, z + 40], [2700, 215, 330 + (e - 318) * 0.8], [3180, 215, 300 + (e - 318)], [3440, 8, e]], 32, { r: 120, n: 16 }), 'steel');

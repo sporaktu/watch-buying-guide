@@ -8,6 +8,7 @@ import { Bag, drape, dense, flipX, box, circle, facing, turnOver, stand } from '
 import { word } from '../letters.js';
 import { mark } from '../marks.js';
 import * as D from './dims.js';
+import { fewer } from '../detail.js';
 
 const grille = (u, v, o) => { o[0] = D.grilleX(u); o[1] = v; o[2] = u; return o; };
 export const LAMP = { u: 697, v: 599, r: 116 };
@@ -83,7 +84,7 @@ function buildGrille(B, note) {
   // three marker lights in a housing under the frame's top edge: its face leans back between them
   { const bay = (u) => Math.max(...[-183, 0, 183].map(c => 1 - D.smooth(32, 58, Math.abs(u - c)))), top = 713, low = 684, surf = (u, v, o) => { grille(u, v, o); const q = bay(u), t = D.smooth(701, 709, v); o[0] += D.lerp(-9 + 16 * (1 - q) * (1 - t), -13, t) + 0.30 * Math.max(0, 692 - v) * q; return o; };
     B.add(panel({ surf, outline: mirrored([[0, low, 0], [232, low, 6], [278, 716, 3], [0, 717, 0]]), ku: knots(-282, 282, 14), kv: knots(680, 718, 5), gap: 0, roll: 2.4, flange: 50, back: true, corner: 0, note }), 'face');
-    for (const u of [-183, 0, 183]) { const m = (k, dy = 0) => [[u - 21 * k, 703 + dy, 3], [u - 19 * k, 697 - dy, 5], [u - 12 * k, 691 - dy, 5], [u + 12 * k, 691 - dy, 5], [u + 19 * k, 697 - dy, 5], [u + 21 * k, 703 + dy, 3]]; B.add(drape(plate(m(1.08, 1), 3, { e: 1, corner: 4, n: 2 }), back(-9)), 'gloss'); B.add(drape(plate(m(0.98), 5, { e: 2.4, corner: 4, n: 3 }), back(-10)), 'guide'); for (const d of [-9, -3, 3, 9]) B.add(drape(plate(circle(u + d, 698.5, 2, 10), 1, { e: 0.8, corner: 0, n: 2 }), back(-14.6)), 'glow'); } }
+    for (const u of [-183, 0, 183]) { const m = (k, dy = 0) => [[u - 21 * k, 703 + dy, 3], [u - 19 * k, 697 - dy, 5], [u - 12 * k, 691 - dy, 5], [u + 12 * k, 691 - dy, 5], [u + 19 * k, 697 - dy, 5], [u + 21 * k, 703 + dy, 3]]; B.add(drape(plate(m(1.08, 1), 3, { e: 1, corner: 4, n: 2 }), back(-9)), 'gloss'); B.add(drape(plate(m(0.98), 5, { e: 2.4, corner: 4, n: 3 }), back(-10)), 'pipe'); for (const d of [-9, -3, 3, 9]) B.add(drape(plate(circle(u + d, 698.5, 2, 10), 1, { e: 0.8, corner: 0, n: 2 }), back(-14.6)), 'glow'); } }
   // low in the opening: slats
   for (const v of [426, 436]) B.add(drape(plate(dense(box(-470, 470, v - 1.6, v + 1.6), 40), 16, { e: 0.8, corner: 0, n: 1 }), back(48)), 'trim');
 }
@@ -94,9 +95,10 @@ function buildLamp(B) {
   // the bezel: a dished ring of the frame's own plastic, then a black gap
   put(facing(round([[RING + 3, 4], [RING + 1, 6], [118.5, 4], [113, -10], [111, -26]]), 60, 0), 'face'); put(facing(round([[112, -20], [107, -21], [107, -34]]), 60, 0), 'gloss');
   // the ring: a clear outer band and the light guide inside it. The bar breaks it on the side of the grille.
-  const arc = (run, a0, a1, m, z0, r0) => put(facing(lathe([run], { segs: 88, phi0: a0, phiLen: a1 - a0 }), z0, r0), m), A = Math.PI / 180, from = -168 * A, to = 166 * A, bead = (r, z, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI; return [r + a * Math.cos(t), z + b * Math.sin(t)]; });
-  arc(bead(101.5, -13, 5.2, 7), from, to, 'frost', -13, 101.5); arc(bead(91.3, -12, 5.2, 8), from, to, 'guide', -12, 91.3); arc(bead(91.3, -5.6, 1.7, 2.2, 6), from, to, 'glow', -6, 91.3);
-  put(facing(round([[86.5, -10], [85.8, -12], [85.4, -30]]), -20, 200), 'inner');
+  const arc = (run, a0, a1, m, z0, r0) => put(facing(lathe([run], { segs: fewer(88, 12), phi0: a0, phiLen: a1 - a0 }), z0, r0), m), A = Math.PI / 180, from = -168 * A, to = 166 * A, bead = (r, z, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI; return [r + a * Math.cos(t), z + b * Math.sin(t)]; });
+  arc([[107.5, -26], [107.2, -13], [106, -8.2], [103.8, -6.6], [101.9, -8], [101.4, -15]], from, to, 'clear', -10, 104);      // its clear skirt
+  arc(bead(95.2, -13, 6, 8.5, 18), from, to, 'pipe', -13, 95.2); arc(bead(88, -14, 1.3, 5), from, to, 'clear', -14, 88);
+  put(facing(round([[86.9, -14], [86.2, -18], [85.4, -36]]), -20, 200), 'inner');
   // the plate inside the ring with its two windows, fine ribs beside them
   const upper = [[-56, 60, 8], [-39, 73, 10], [-18, 80, 16], [27, 80, 20], [52, 72, 16], [70, 54, 12], [72, 33, 8], [61, 25, 10], [-7, 23, 30], [-43, 24, 10], [-55, 35, 10]], lower = [[-55, -28, 6], [-50, -20, 4], [59, -20, 4], [75, -28, 8], [74, -47, 10], [52, -67, 12], [14, -76, 20], [-25, -75, 12], [-50, -54, 14]];
   const soft = (P, n = 3) => { let Q = P.map(p => [p[0], p[1]]); for (let i = 0; i < n; i++) Q = Q.flatMap((p, j) => { const q = Q[(j + 1) % Q.length], w = i ? 0.25 : 0.2; return [[p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w], [q[0] - (q[0] - p[0]) * w, q[1] - (q[1] - p[1]) * w]]; }); return Q.map(p => [...p, 0]); };
@@ -107,12 +109,12 @@ function buildLamp(B) {
   for (let k = -10; k <= 10; k++) { const y = k * 7.4, x1 = Math.sqrt(Math.max(0, 84.5 ** 2 - y * y)); if (Math.abs(y - 3) < 19) continue; for (const s of [-1, 1]) { const x0 = y > 0 ? (s < 0 ? 62 : 77) : (s < 0 ? 61 : 80); const e = y > 60 || y < -58 ? 48 + (Math.abs(y) - 58) * -1.2 : x0; if (x1 - e > 4) put(plate(s < 0 ? box(-x1, -e, y - 1.6, y + 1.6) : box(e, x1, y - 1.6, y + 1.6), 1.8, { e: 0.8, corner: 0, n: 2 }).translate(0, 0, -26.4), 'inner'); } }
   // mirrors behind the windows: cushions, each at its own lean; the plate in front trims them
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
-  const facet = (x0, x1, y0, y1, z0, lean, tip, bulge = 1.6, m = 'lamp') => {
+  const facet = (x0, x1, y0, y1, z0, lean, tip, bulge = 1.6, m = 'mirror') => {
     const n = 5, pos = [], nor = [], uv = [], idx = [], ax = lean[0] + rnd() * tip, ay = lean[1] + rnd() * tip, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w = (x1 - x0) / 2, h = (y1 - y0) / 2;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = -1 + 2 * i / n, b = -1 + 2 * j / n, dx = ax - 2 * bulge * a * (1 - b * b) / w, dy = ay - 2 * bulge * b * (1 - a * a) / h, l = Math.hypot(dx, dy, 1); pos.push(cx + a * w, cy + b * h, z0 + ax * a * w + ay * b * h + bulge * (1 - a * a) * (1 - b * b)); nor.push(-dx / l, -dy / l, 1 / l); uv.push(0, 0); }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); } put(geometry(pos, nor, uv, idx), m); };
-  { const X = [-58, -46, -34, -22, -9, 3, 12, 21, 30, 39, 47, 55, 63, 73], Y = [36, 48, 59, 70, 82]; for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < 4; j++) { const c = (X[i] + X[i + 1]) / 2 - 8, q = (Y[j] + Y[j + 1]) / 2 - 34; facet(X[i], X[i + 1] - 0.5, Y[j] + rnd() * 1.2, Y[j + 1] - 0.5, -62 + 0.0042 * (c * c + q * q), [0.0068 * c, 0.013 * q], X[i] > 2 ? 0.7 : 0.34); } }
-  { const X = [-58, -43, -29, -15, -1, 12, 24, 34, 43, 51, 59, 67, 77]; for (let i = 0; i < X.length - 1; i++) for (const [y0, y1] of [[-78, -52], [-51, -27]]) { const c = (X[i] + X[i + 1]) / 2; facet(X[i], X[i + 1] - 0.6, y0, y1, -60 + 0.0040 * c * c, [0.0060 * c, y0 < -60 ? -0.34 : -0.1], X[i] > 10 ? 0.7 : 0.26, 1.9); } }
+  { const X = [-58, -46, -34, -22, -9, 3, 12, 21, 30, 39, 47, 55, 63, 73], Y = [36, 48, 59, 70, 82]; for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < 4; j++) { const c = (X[i] + X[i + 1]) / 2 - 8, q = (Y[j] + Y[j + 1]) / 2 - 34; facet(X[i], X[i + 1] - 0.5, Y[j] + (j && rnd() * 5), Y[j + 1] - 0.5, -66 + 0.0062 * (c * c + q * q), [0.0118 * c, 0.021 * q], X[i] > 2 ? 0.62 : 0.26, 0.5 + 1.8 * Math.abs(rnd())); } }
+  { const X = [-58, -43, -29, -15, -1, 12, 24, 34, 43, 51, 59, 67, 77]; for (let i = 0; i < X.length - 1; i++) for (const [y0, y1] of [[-78, -52], [-51, -27]]) { const c = (X[i] + X[i + 1]) / 2; facet(X[i], X[i + 1] - 0.6, y0, y1, -62 + 0.0052 * c * c, [0.0098 * c, y0 < -60 ? -0.40 : -0.12], X[i] > 10 ? 0.6 : 0.22, 0.4 + 2.2 * Math.abs(rnd())); } }
   // the shelf in front of each mirror, with fine slanting lines, and the shade over the lamp's lower half
   for (const [y0, y1, tilt, x0, x1] of [[22, 37, -0.7, -57, 73], [-29, -19, 0.7, -56, 76]]) { const s = plate(box(x0, x1, 0, y1 - y0), 2, { e: 0.4, corner: 0, n: 1 }).rotateX(tilt).translate(0, y0, tilt < 0 ? -40 : -50); put(s, 'steel'); for (let k = 0; k < 44; k++) { const x = x0 + 2 + k * (x1 - x0 - 6) / 44; put(plate([[x, 0.4], [x + 1.4, 0.4], [x + 5.4, y1 - y0 - 0.4], [x + 4, y1 - y0 - 0.4]], 2.8, { e: 0.5, corner: 0, n: 1 }).rotateX(tilt).translate(0, y0, tilt < 0 ? -40 : -50), 'steel'); } }
   put(plate([[20, -40, 5], [58, -40, 6], [62, -28, 6], [18, -28, 6]], 14, { e: 4, corner: 5, n: 3 }).translate(0, 0, -50), 'gloss');
@@ -122,7 +124,9 @@ function buildLamp(B) {
   put(facing(round(Array.from({ length: 11 }, (_, i) => { const r = 107 * (1 - i / 10); return [r, -5 + 15 * (1 - (r / 107) ** 2)]; }), 80), -200, 0), 'lens');
   // the bar that runs from the lamp to the letters: a black trough, a clear rim, the light guide and its bright core
   const at = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; }, strip = (u0, u1, y0, y1, t, e, r, d, m) => { const n = Math.ceil((u1 - u0) / 14), P = Array.from({ length: n + 1 }, (_, i) => { const u = u0 + (u1 - u0) * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }); B.both(sweep(roundPoly([[d - t, y0, e], [d - t, y1, e], [d, y1, 0], [d, y0, 0]], 0, 5), P, { up: [0, 1, 0], caps: true }), m); };
-  strip(434, 779, 579, 626, 34, 4, 6, 28, 'gloss'); strip(437, 743, 588, 617, 8, 3.4, 5, -4, 'frost'); strip(441, 739, 592, 613, 8, 3.2, 3, -5.4, 'guide'); strip(446, 734, 599.6, 605.4, 8, 1.6, 1, -7.2, 'glow'); strip(437, 743, 588, 617, 12.5, 4, 5, -4, 'lens');
+  strip(434, 779, 579, 626, 34, 4, 6, 28, 'gloss'); strip(437, 790, 586.5, 618.5, 8, 4, 5, 9, 'gloss'); strip(439, 742, 588, 617, 8, 3.4, 5, 5.5, 'clear');
+  { const n = 22, P = Array.from({ length: n + 1 }, (_, i) => { const u = 442.5 + 296 * i / n; return new THREE.Vector3(D.grilleX(u), 0, u); }), S = Array.from({ length: 19 }, (_, i) => { const a = (-90 + 10 * i) * A; return [-0.5 - 7 * Math.cos(a), 602.5 + 11.2 * Math.sin(a)]; }); B.both(sweep(S, P, { up: [0, 1, 0], caps: true }), 'pipe'); }
+  strip(436, 788, 585, 620, 12, 4, 5, -1.5, 'lens');
   for (const s of [1, -1]) for (const g of mark('HORSE', { size: 19, t: 0.5, e: 0.15, n: 1 })) B.add(drape(g, (a, b, o) => at(-7.2)(s * 762 + a, 593 + b, o)), 'print');
 }
 

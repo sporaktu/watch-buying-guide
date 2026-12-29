@@ -98,8 +98,8 @@ function buildTop(B, note) {
 function buildFender(B, note) {
   // vent panel: four blades, each rising to the back and dropping off behind [R]
   const fender = D.fender, line = (k, v) => 46 + 78.4 * k + (v - 760) * -0.8 - 0.8 * (760 - VENT.foot) * 0;
-  const shear = (v) => 72 * (VENT.top - v) / (VENT.top - VENT.foot);                              // the blades lean: laid out upright, then slanted, so that each edge runs along the mesh
-  const slot = (k, v) => 46 + 78.4 * k + 72 * (VENT.top - v) / (VENT.top - VENT.foot);
+  const shear = (v) => { const t = (VENT.top - v) / (VENT.top - VENT.foot); return 78 * (t < 0 ? 0.12 * t : 0.12 * t + 0.88 * t * t) + 5 * Math.max(0, 1 - 4 * Math.max(0, t)) ** 2; };                              // the blades lean: laid out upright, then slanted, so that each edge runs along the mesh
+  const slot = (k, v) => 46 + 78.4 * k + shear(v);
   const vent = (u, v, o) => {
     fender(u, v, o); const s = (u - slot(0, v)) / 78.4, live = smooth(VENT.foot - 4, VENT.foot + 14, v) * (1 - smooth(VENT.top - 12, VENT.top + 6, v)); let h = 1.5;
     if (s < 0) h += 6 * live * Math.max(0, 1 + s / 0.94); else if (s < 3) { const f = s - Math.floor(s); h += live * (f < 0.05 ? lerp(6, -7, f / 0.05) : lerp(-7, 6, (f - 0.05) / 0.95)); } else h += live * (s < 3.05 ? lerp(6, -7, (s - 3) / 0.05) : -7 * (1 - smooth(3.05, 3.75, s)));
@@ -109,7 +109,7 @@ function buildFender(B, note) {
   B.both(panel({ surf: lean, outline: upright(VENT.outline()), ku: knots(-130, 460, 14, at.map(a => [a + 2, 4, 6])), kv: knots(690, 852, 15), gap: 0.9, roll: 1.2, flange: 12, corner: 0, note }), 'paint');
   B.both(jamb({ surf: fender, line: [...VENT.edge, VENT.edge[0]].slice(0, -1), wide: 22, deep: 12, step: 30 }), 'dark');
   for (let k = 0; k < 4; k++) {
-    const f = VENT.foot + 12, t = VENT.top - 10, hole = [[at[k] + 1.1, f, 0], [at[k] + 6.4, f + 7, 0], [at[k] + 6.4, t - 4, 0], [at[k] + 1.1, t, 0]];      // the slit in the step's own wall
+    const f = VENT.foot + 12, t = VENT.top - 10, m = (f + t) / 2, hole = [[at[k] + 1.1, f, 0], [at[k] + 5.4, f + 12, 0], [at[k] + 7.6, m, 0], [at[k] + 6.4, t - 14, 0], [at[k] + 1.9, t, 0], [at[k] + 1.1, t - 3, 0]];      // the slit in the step's own wall
     B.both(drape(plate(dense(hole, 12), 0.7, { e: 0.2, corner: 0, n: 1 }), lean), 'dark');
   }
   // trail sights: a bar with an eye that stands on the seam between fender and hood
@@ -140,7 +140,7 @@ function buildDoors(B, note) {
   B.both(set(plate(oval, 3, { e: 1.2, corner: 10, n: 2, steps: 8 }), 847), 'chrome');
   // turn lamp round the outer corner: clear lens, ribs and the amber behind [R]
   { const bend = (u, v, o) => { const t = Math.min(1, Math.max(0, u / 26)), a = t * Math.PI / 2; o[0] = 806 + 59 * 0.83 + (u < 26 ? 24 * (1 - Math.cos(a)) - 24 : u - 26) * 1 + 12; o[1] = v; o[2] = 1058 + 26 * Math.sin(a) + 7; return o; }; void bend; }
-  B.both(plate([[832, 976, 5], [903, 975, 7], [903, 1003, 7], [832, 1005, 5]], 6, { e: 2.5, corner: 5, n: 3 }).translate(0, 0, 1084.5), 'gloss');
+  B.both(plate([[806, 973, 5], [903, 972, 7], [903, 1004, 7], [806, 1006, 5]], 6, { e: 2.5, corner: 5, n: 3 }).translate(0, 0, 1084.5), 'gloss');
   B.both(plate([[838, 980, 3], [899, 979, 5], [899, 999, 5], [838, 1001, 3]], 4, { e: 1, corner: 3, n: 1 }).translate(0, 0, 1087.5), 'inner');
   B.both(plate([[848, 984, 2], [884, 984, 2], [884, 996, 2], [848, 996, 2]], 2, { e: 0.7, corner: 2, n: 1 }).translate(0, 0, 1091), 'amber');
   for (let x = 841; x < 898; x += 3) B.both(plate([[x, 981, 0], [x + 2.2, 981, 0], [x + 2.2, 999, 0], [x, 999, 0]], 2.2, { e: 1, corner: 0, n: 2 }).translate(0, 0, 1092.4), 'lens');

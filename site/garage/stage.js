@@ -1,5 +1,6 @@
 // The garage's stage: the truck on a floor in a studio, turning slowly from the start. Drag to turn, wheel or two fingers to come nearer.
 // The studio goes with the eye: it is the truck that turns under the lamps, as on a turntable, and the light runs along its body as it does.
+import { detail } from './detail.js';
 import * as THREE from '../watch3d/vendor/three.module.js';
 import { pickQuality, holdTo } from '../watch3d/kit/quality.js';
 import { ROOM, makeRoom, makeGround, lookOf, toneCurve } from './studio.js';
@@ -9,11 +10,12 @@ import { loadShade } from './shade.js';
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
 
-/** What each level leaves out. The shapes and the paint are the same at all four; reach: how near a tire has to be to get its fine tread, in mm. */
-const LEVEL = { full: { samples: 4, fine: 1, reach: 3400 }, tablet: { samples: 4, fine: 1, reach: 3000 }, light: { samples: 4, fine: 0, reach: 2000 }, lightest: { samples: 0, fine: 0, reach: 1500 } };
+/** What each level leaves out. The outlines, the paint and the light are the same at all four; `detail` is how finely rounded edges and curves
+ *  are cut, `fine` the small bars deep in the tread, `reach` how near (mm) a tire has to be for its full tread. */
+const LEVEL = { full: { samples: 4, detail: 1, fine: 1, reach: 3400 }, tablet: { samples: 4, detail: 1, fine: 1, reach: 3000 }, light: { samples: 4, detail: 0.62, fine: 0, reach: 0 }, lightest: { samples: 0, detail: 0.4, fine: 0, reach: 0 } };
 
 export async function mount(box, { build, colours, shadeUrl, look = 'light', colour, wheels = 'forged', still = false, extras = {}, onReady, onView } = {}) {
-  const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now();
+  const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now(); detail.k = level.detail;
   const canvas = document.createElement('canvas'); canvas.className = 'garage3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: level.samples > 0, alpha: true, powerPreference: 'default' });
   holdTo(renderer, quality);
@@ -76,6 +78,8 @@ export async function mount(box, { build, colours, shadeUrl, look = 'light', col
     /** Black flares are Ford's option 90C, the side graphic its option 50D. */
     setFlares(black) { truck.traverse(o => { if (o.isMesh && /^flare/.test(o.name)) o.material = black ? M.lowgloss : M.flare; }); H.flares = black; dirty = true; },
     /** The pieces that can be taken off: top, bumper-front, bumper-rear, wheels. */
+    /** The amber running lights: ring, bar and grille lamps. */
+    setLamps(on) { M.pipe.userData.lit(on); H.lamps = on; dirty = true; },
     setPiece(name, on) { truck.traverse(o => { if (o.isGroup && (o.name === name || o.name === name + '-rear' && name === 'top')) o.visible = on; }); dirty = true; },
     setWheels(kind) { truck.traverse(o => { if (o.userData.wheels) H.wheels = o.userData.wheels(kind); }); dirty = true; },
     async setGraphic(on) { if (on && !side) { const { graphic, AREA } = await extras.graphic(); side = [graphic(Math.min(2048, quality.texture)), AREA]; } M.paint.userData.side(on ? side[0] : null, on ? side[1] : null); H.graphic = on; dirty = true; },

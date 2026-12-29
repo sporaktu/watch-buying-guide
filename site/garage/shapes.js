@@ -2,6 +2,7 @@
 // Millimetres; normals are worked out, not averaged from the triangles.
 import * as THREE from '../watch3d/vendor/three.module.js';
 import { roundPoly, polyArea, merge } from '../watch3d/kit/geo.js';
+import { detail, fewer } from './detail.js';
 
 export function geometry(pos, nor, uv, idx) {
   const g = new THREE.BufferGeometry();
@@ -14,6 +15,7 @@ export function geometry(pos, nor, uv, idx) {
 
 /** A box w (x) by h (y) by d (z), centred, every edge rounded to r. `n` steps round each edge. */
 export function roundBox(w, h, d, r = 4, n = 3) {
+  n = fewer(n);
   r = Math.min(r, w / 2, h / 2, d / 2);
   const pos = [], nor = [], uv = [], idx = [], H = [w / 2 - r, h / 2 - r, d / 2 - r];
   const line = []; for (let i = 0; i <= n; i++) line.push([-1, -Math.tan(Math.PI / 4 * (1 - i / n))]); for (let i = 0; i <= n; i++) line.push([1, Math.tan(Math.PI / 4 * i / n)]);
@@ -31,6 +33,7 @@ export function roundBox(w, h, d, r = 4, n = 3) {
 
 /** Smooth path through 3D points: straight runs joined by arcs of radius r, as tube is bent. */
 export function bend(pts, r = 40, steps = 8) {
+  steps = fewer(steps, 3);
   const V = pts.map(p => new THREE.Vector3(...p)), out = [V[0].clone()];
   for (let i = 1; i < V.length - 1; i++) {
     const p = V[i], a = V[i - 1].clone().sub(p), b = V[i + 1].clone().sub(p), la = a.length(), lb = b.length(); a.normalize(); b.normalize();
@@ -72,10 +75,11 @@ export function sweep(section, path, { up = [0, 1, 0], caps = true, closed = fal
   return geometry(pos, nor, uv, idx);
 }
 const ring = (r, n) => Array.from({ length: n }, (_, i) => [r * Math.cos(i / n * 2 * Math.PI), r * Math.sin(i / n * 2 * Math.PI)]);
-export const tube = (pts, radius, { r = 40, n = 14, up = [0, 1, 0], steps = 8, caps = true } = {}) => sweep(ring(radius, n), bend(pts, r, steps), { up, caps, smooth: -1 });
+export const tube = (pts, radius, { r = 40, n = 14, up = [0, 1, 0], steps = 8, caps = true } = {}) => sweep(ring(radius, fewer(n, 6)), bend(pts, r, steps), { up, caps, smooth: -1 });
 
 /** A plate: an outline [[x, y, r?], ...] raised from z = 0 to `t`, its top edge rounded by `e`. Holes go right through. */
 export function plate(outline, t, { e = 1.5, corner = 3, holes = [], n = 3, steps = 5, back = false, note = null } = {}) {
+  n = fewer(n); steps = fewer(steps, 2);
   const pos = [], nor = [], uv = [], idx = [], loops = [outline, ...holes].map((o, i) => { let p = roundPoly(i ? o : o.map(([x, y, r = corner]) => [x, y, r < e + 0.3 ? 0 : r]), corner, steps);      // an outer corner tighter than the rolled edge would fold over itself when the edge is set in, and the face then swallows its holes
     if ((polyArea(p) > 0) !== (i === 0)) p.reverse(); return p.filter((a, k) => { const b = p[(k + 1) % p.length]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.02; }); });
   const norm = (p) => p.map((q, i) => { const a = p[(i + p.length - 1) % p.length], b = p[(i + 1) % p.length]; let ux = q[0] - a[0], uy = q[1] - a[1], vx = b[0] - q[0], vy = b[1] - q[1]; const lu = Math.hypot(ux, uy) || 1, lv = Math.hypot(vx, vy) || 1; ux /= lu; uy /= lu; vx /= lv; vy /= lv; const c = ux * vx + uy * vy; return { m: [(-uy - vy) / Math.max(0.5, 1 + c), (ux + vx) / Math.max(0.5, 1 + c)], n1: [uy, -ux], n2: [vy, -vx], hard: c < 0.75 }; });
@@ -103,6 +107,7 @@ export function plate(outline, t, { e = 1.5, corner = 3, holes = [], n = 3, step
 
 /** A hexagon bolt or a round one, standing on z = 0 towards +z. */
 export function bolt(r = 8, h = 6, { sides = 6, socket = 0 } = {}) {
+  if (detail.k < 1) { sides = Math.min(sides, detail.k < 0.5 ? 6 : 8); if (detail.k < 0.5) socket = 0; }
   const hex = Array.from({ length: sides }, (_, i) => [r * Math.cos((i + 0.5) / sides * 2 * Math.PI), r * Math.sin((i + 0.5) / sides * 2 * Math.PI)]);
   const holes = socket ? [Array.from({ length: 6 }, (_, i) => [socket * Math.cos(i / 3 * Math.PI), socket * Math.sin(i / 3 * Math.PI)])] : [];
   return plate(hex, h, { e: Math.min(1.2, h / 3), corner: sides > 8 ? 0 : r * 0.12, n: 2, steps: 1, holes });

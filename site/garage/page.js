@@ -30,6 +30,7 @@ function pickers(h) {
   group('wheels', [['forged', 'Beadlock-capable'], ['standard', 'Standard']], h.wheels || 'forged', (v) => h.setWheels(v));
   group('flares', [['body', 'Body color'], ['black', 'Black']], q.get('flares') === 'black' ? 'black' : 'body', (v) => h.setFlares(v === 'black')); if (q.get('flares') === 'black') h.setFlares(true);
   group('graphic', [['off', 'Off'], ['on', 'On']], q.get('graphic') === 'on' ? 'on' : 'off', (v) => h.setGraphic(v === 'on'));
+  group('lamps', [['on', 'On'], ['off', 'Off']], q.get('lamps') === 'off' ? 'off' : 'on', (v) => h.setLamps(v === 'on')); if (q.get('lamps') === 'off') h.setLamps(false);
   group('look', [['light', 'White'], ['dark', 'Dark']], h.look, (v) => h.setLook(v));
   const open = (on) => { $('panel').hidden = !on; $('configure').setAttribute('aria-expanded', String(on)); };
   $('configure').addEventListener('click', () => open($('panel').hidden));

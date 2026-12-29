@@ -9,6 +9,7 @@ import { strokes } from '../letters.js';
 import { facing } from '../bag.js';
 import { tilts } from '../grain.js';
 import * as D from './dims.js';
+import { fewer, wider } from '../detail.js';
 
 const R = D.TIRE.r, ROUNDS = 26, P = 112, ACROSS = 512, SX = 0.176, SY = P / 750, DEEP = 12;   // 15/32 in. of tread
 // the repeats are not all of one length, which is what keeps a real tire quiet
@@ -98,7 +99,7 @@ const RA = 236, RB = 372, HATCH = 0.06, sideV = (r) => HATCH + 0.01 + (r - RA) /
 function letters() {
   const rim = { p: [], n: [], u: [], i: [], c: [] }; let tone = 1; const put = (m, x, y, h, nx, ny, nz, u, v) => { const a = m.a - x / 315, r = LINE_R + y, c = Math.cos(a), s = Math.sin(a), dz = (sideZ(r + 1) - sideZ(r - 1)) / 2, k = 1 / Math.hypot(1, dz); rim.p.push((r - dz * k * h) * c, (r - dz * k * h) * s, sideZ(r) + h * k); const nr = ny * k - nz * dz * k; rim.n.push(nx * s + nr * c, -nx * c + nr * s, nz * k + ny * dz * k); rim.u.push(u, v); rim.c.push(tone, tone, tone); return rim.p.length / 3 - 1; };
   for (const [a0, wide, L] of WORDS) for (const [c, x0] of L) {
-    const m = { a: a0 * Math.PI / 180 }, loops = LETTER[c].map((q, i) => { const g = q.map(([x, y]) => [(x0 + x) * wide, y * TALL]).flatMap((p, k, A) => { const w = A[(k + 1) % A.length], n = Math.max(1, Math.ceil(Math.hypot(w[0] - p[0], w[1] - p[1]) / 6)); return Array.from({ length: n }, (_, j) => [p[0] + (w[0] - p[0]) * j / n, p[1] + (w[1] - p[1]) * j / n]); }); let s = 0; g.forEach((p, k) => { const w = g[(k + 1) % g.length]; s += p[0] * w[1] - w[0] * p[1]; }); return (s > 0) === (i === 0) ? g : g.reverse(); }), H = 1.5, F = 0.3, W = 2.1, inner = [];
+    const m = { a: a0 * Math.PI / 180 }, loops = LETTER[c].map((q, i) => { const g = q.map(([x, y]) => [(x0 + x) * wide, y * TALL]).flatMap((p, k, A) => { const w = A[(k + 1) % A.length], n = Math.max(1, Math.ceil(Math.hypot(w[0] - p[0], w[1] - p[1]) / wider(6))); return Array.from({ length: n }, (_, j) => [p[0] + (w[0] - p[0]) * j / n, p[1] + (w[1] - p[1]) * j / n]); }); let s = 0; g.forEach((p, k) => { const w = g[(k + 1) % g.length]; s += p[0] * w[1] - w[0] * p[1]; }); return (s > 0) === (i === 0) ? g : g.reverse(); }), H = 1.5, F = 0.3, W = 2.1, inner = [];
     for (const g of loops) {
       const n = g.length, E = g.map((p, k) => { const w = g[(k + 1) % n], l = Math.hypot(w[0] - p[0], w[1] - p[1]); return [-(w[1] - p[1]) / l, (w[0] - p[0]) / l]; });          // points into the letter's body
       const inset = (d) => g.map((p, k) => { const a = E[(k + n - 1) % n], b = E[k], q = 1 + a[0] * b[0] + a[1] * b[1], f = d / Math.max(q, 0.45); return [p[0] + (a[0] + b[0]) * f, p[1] + (a[1] + b[1]) * f]; });
@@ -108,7 +109,7 @@ function letters() {
     }
     tone = 0.62; const [out, ...holes] = inner, T = THREE.ShapeUtils.triangulateShape(out, holes), all = inner.flat(), at = (p) => put(m, p.x, p.y, F, 0, 0, 1, p.x / 1979, 0.004 + (p.y / 40) * (HATCH - 0.01));
     // the field follows the tire's bulge, so its triangles are kept small
-    const cut = (a, b, d) => { const E = [[a, b, d], [b, d, a], [d, a, b]].sort((x, y) => y[0].distanceTo(y[1]) - x[0].distanceTo(x[1]))[0]; if (E[0].distanceTo(E[1]) > 9) { const q = E[0].clone().lerp(E[1], 0.5); cut(E[0], q, E[2]); cut(q, E[1], E[2]); return; } const w = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x); if (w > 0) rim.i.push(at(a), at(b), at(d)); else rim.i.push(at(a), at(d), at(b)); };
+    const cut = (a, b, d) => { const E = [[a, b, d], [b, d, a], [d, a, b]].sort((x, y) => y[0].distanceTo(y[1]) - x[0].distanceTo(x[1]))[0]; if (E[0].distanceTo(E[1]) > wider(9)) { const q = E[0].clone().lerp(E[1], 0.5); cut(E[0], q, E[2]); cut(q, E[1], E[2]); return; } const w = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x); if (w > 0) rim.i.push(at(a), at(b), at(d)); else rim.i.push(at(a), at(d), at(b)); };
     for (const [a, b, d] of T) cut(all[a], all[b], all[d]);
   }
   const g = geometry(rim.p, rim.n, rim.u, rim.i); g.setAttribute('color', new THREE.Float32BufferAttribute(rim.c, 3)); return g;
@@ -116,7 +117,7 @@ function letters() {
 const plainColour = (g, k = 1) => { const n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(k), 3)); return g; };
 /** The tire's body between the blocks. */
 function bed() {
-  const ni = ROUNDS * 6, T = [0, 40, 80, 105, 118, 126, 136, 146, 158, 172, 186, 198, BED.end - 0.1], all = [...T.slice(1).reverse().map(t => -t), ...T], m = all.length, pos = [], nor = [], uv = [], col = [], idx = [];
+  const ni = ROUNDS * fewer(6, 3), T = [0, 40, 80, 105, 118, 126, 136, 146, 158, 172, 186, 198, BED.end - 0.1], all = [...T.slice(1).reverse().map(t => -t), ...T], m = all.length, pos = [], nor = [], uv = [], col = [], idx = [];
     for (let i = 0; i <= ni; i++) for (const t of all) { const q = BED.at(t), s = i / ni * ROUNDS * P, w = angle(s), k = 0.30 + 0.62 * D.smooth(150, 200, Math.abs(t)); pos.push(q.r * Math.cos(w), q.r * Math.sin(w), q.z); nor.push(q.nr * Math.cos(w), q.nr * Math.sin(w), q.nz); uv.push(s / P, 0.985); col.push(k, k, k); }
     for (let i = 0; i < ni; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; idx.push(a, a + m, a + m + 1, a, a + m + 1, a + 1); } const g = geometry(pos, nor, uv, idx); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
 }
@@ -131,7 +132,7 @@ export function buildTire(fine = 1) {
     if (turn === 0) L.push(lay(mid, TOP[0], s0)); else L.push(lay(mid, TOP[0], s0, turn));
   } }
   L.push(bed());
-  const skin = (flip) => { const n = 144, m = SIDE.length * 2 - 1, rs = [373, ...Array.from({ length: m - 1 }, (_, i) => 366 + (234 - 366) * i / (m - 2))], low = (r) => (r > 366 ? sideZ(366) - 3 : sideZ(r)), pos = [], nor = [], uv = [], idx = []; for (let i = 0; i <= n; i++) for (const r of rs) { const a = 2 * Math.PI * i / n, dz = (sideZ(r + 1) - sideZ(r - 1)) / 2, l = Math.hypot(1, dz); pos.push(r * Math.cos(a), r * Math.sin(a), low(r)); nor.push(-dz / l * Math.cos(a), -dz / l * Math.sin(a), 1 / l); uv.push(-i / n, sideV(Math.max(RA, r))); } for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; idx.push(a, a + 1, a + m + 1, a, a + m + 1, a + m); } const g = geometry(pos, nor, uv, idx), z = g.index.array; { const q = (k) => pos.slice(k * 3, k * 3 + 3), [a, b, c] = [q(z[0]), q(z[1]), q(z[2])], cz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (cz < 0) for (let i = 0; i < z.length; i += 3) { const t = z[i]; z[i] = z[i + 1]; z[i + 1] = t; } } return flip ? g.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI)) : g; };
+  const skin = (flip) => { const n = 24 * fewer(6, 3), m = fewer(SIDE.length * 2 - 1, 12), rs = [373, ...Array.from({ length: m - 1 }, (_, i) => 366 + (234 - 366) * i / (m - 2))], low = (r) => (r > 366 ? sideZ(366) - 3 : sideZ(r)), pos = [], nor = [], uv = [], idx = []; for (let i = 0; i <= n; i++) for (const r of rs) { const a = 2 * Math.PI * i / n, dz = (sideZ(r + 1) - sideZ(r - 1)) / 2, l = Math.hypot(1, dz); pos.push(r * Math.cos(a), r * Math.sin(a), low(r)); nor.push(-dz / l * Math.cos(a), -dz / l * Math.sin(a), 1 / l); uv.push(-i / n, sideV(Math.max(RA, r))); } for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; idx.push(a, a + 1, a + m + 1, a, a + m + 1, a + m); } const g = geometry(pos, nor, uv, idx), z = g.index.array; { const q = (k) => pos.slice(k * 3, k * 3 + 3), [a, b, c] = [q(z[0]), q(z[1]), q(z[2])], cz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (cz < 0) for (let i = 0; i < z.length; i += 3) { const t = z[i]; z[i] = z[i + 1]; z[i + 1] = t; } } return flip ? g.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI)) : g; };
   return { tread: merge(L), side: merge([plainColour(skin(false)), plainColour(skin(true)), letters()]) };
 }
 /** The same tread for a tire seen from some way off: every block in its place, without the rolled edges and the small bars between them. */
@@ -139,7 +140,7 @@ export function farTread() {
   const L = [], block = (o, t) => { const n = o.length, pos = [], nor = [], idx = [], P = o.map(p => new THREE.Vector2(p[0], p[1])), up = THREE.ShapeUtils.isClockWise(P) ? -1 : 1; for (const p of o) { pos.push(p[0], p[1], 0); nor.push(0, 0, 1); } for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(P, [])) idx.push(a, b, c);
     for (let i = 0; i < n; i++) { const p = o[i], q = o[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = (q[1] - p[1]) / l * up, y = -(q[0] - p[0]) / l * up, k = pos.length / 3; for (const [w, z] of [[p, 0], [q, 0], [q, -t], [p, -t]]) { pos.push(w[0], w[1], z); nor.push(x, y, 0); } if (up > 0) idx.push(k, k + 3, k + 2, k, k + 2, k + 1); else idx.push(k, k + 2, k + 3, k, k + 1, k + 2); }
     return geometry(pos, nor, new Array(pos.length / 3 * 2).fill(0), idx); };
-  const inner = [HOOK, LONG, MID].map(o => block(o, DEEP + 1)), lugs = LUGS.map(([k, o]) => { const T = TOP[k], K = T.knots.filter(v => v > 100).map(v => -v).reverse(), kv = [...K.filter((v, i) => i === 0 || v - K[i - 1] > 7), -60, 0]; return [T, panel({ surf: (u, v, q) => { q[0] = u; q[1] = v; q[2] = 0; return q; }, outline: o, ku: [Math.min(...o.map(p => p[0])) - 1, Math.max(...o.map(p => p[0])) + 1], kv, gap: 0, roll: 0, rollSteps: 0, flange: DEEP + 1, corner: 0, steps: 1 })]; });
+  const inner = [HOOK, LONG, MID].map(o => block(o, DEEP + 1)), lugs = LUGS.map(([k, o]) => { const T = TOP[k], K = T.knots.filter(v => v > 100).map(v => -v).reverse(), kv = [...K.filter((v, i) => i === 0 || v - K[i - 1] > wider(7)), -60, 0]; return [T, panel({ surf: (u, v, q) => { q[0] = u; q[1] = v; q[2] = 0; return q; }, outline: o, ku: [Math.min(...o.map(p => p[0])) - 1, Math.max(...o.map(p => p[0])) + 1], kv, gap: 0, roll: 0, rollSteps: 0, flange: DEEP + 1, corner: 0, steps: 1 })]; });
   for (let k = 0; k < ROUNDS; k++) for (const turn of [0, TURN]) { for (const g of inner) L.push(lay(g, TOP[0], k * P, turn)); for (const [T, g] of lugs) L.push(lay(g, T, k * P, turn)); }
   L.push(bed()); return merge(L);
 }

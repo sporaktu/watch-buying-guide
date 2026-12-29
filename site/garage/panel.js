@@ -4,14 +4,15 @@
 // panel without a facet or a ripple however the mesh lies.
 import * as THREE from '../watch3d/vendor/three.module.js';
 import { roundPoly, polyArea, merge } from '../watch3d/kit/geo.js';
+import { fewer, wider } from './detail.js';
 
 /** Knot positions from a to b about `step` apart, with extra rows at features: [centre, half width, rows]. */
 export function knots(a, b, step, features = []) {
-  const set = [];
+  const set = []; step = wider(step);
   const n = Math.max(1, Math.round((b - a) / step));
   const busy = (x) => features.some(([c, w]) => x > c - w - step * 0.3 && x < c + w + step * 0.3);
   for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; if (i === 0 || i === n || !busy(x)) set.push(x); }
-  for (const [c, w, k = 4] of features) for (let i = 0; i <= k; i++) { const x = c - w + 2 * w * i / k; if (x > a && x < b) set.push(x); }
+  for (const [c, w, k0 = 4] of features) for (let i = 0, k = fewer(k0, 3); i <= k; i++) { const x = c - w + 2 * w * i / k; if (x > a && x < b) set.push(x); }
   set.sort((p, q) => p - q);
   const out = [set[0]];
   for (const x of set) if (x - out[out.length - 1] > 0.4) out.push(x);
@@ -182,6 +183,7 @@ const newFrame = () => ({ p: [0, 0, 0], n: [0, 0, 0], du: [0, 0, 0], dv: [0, 0, 
  *   note              called with a line of text when something did not work
  */
 export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, flange = 14, side = 1, corner = 8, lift = 0, rollSteps = 4, steps = 6, mirror = false, back = false, note = null, keepLoops = null }) {
+  rollSteps = fewer(rollSteps); steps = fewer(steps, 2);
   const wu = warp(ku), wv = warp(kv);
   const loops = [outline, ...holes].map((o, i) => {
     // a corner tighter than the metal taken off it would turn inside out, so it stays a plain mitre
