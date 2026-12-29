@@ -9,7 +9,8 @@
 //
 // site/ is never modified. Locally (no CI commit SHA) --version defaults to 'dev', keeping sw.js VERSION = 'dev' and
 // unstamped 3D files. On Cloudflare Workers Builds (WORKERS_CI_COMMIT_SHA / CF_PAGES_COMMIT_SHA) or with any explicit
-// version id, sw.js, every page, watch3d/kit/kept.js PRINTS, watch3d/files.json, and all watch3d/ imports are stamped.
+// version id, sw.js, every page, watch3d/kit/kept.js PRINTS, watch3d/files.json, and all watch3d/ imports are stamped
+// with a 'b-' prefix (b-<id>) so bundled deploys never share caches or ?v= URLs with unbundled site/ deploys.
 
 import { createHash } from 'node:crypto';
 import {
@@ -54,6 +55,15 @@ function parseArgs(argv) {
   if (!/^[A-Za-z0-9._-]{1,64}$/.test(version)) {
     console.error(`invalid --version ${JSON.stringify(version)} (letters, digits, . _ -)`);
     process.exit(2);
+  }
+  // Distinguish bundled deploys from unbundled tools/stamp.mjs deploys of the same commit so the service worker,
+  // watch3d/files.json cache, and ?v= HTTP cache never mix hashed and unhashed builds across a host switch or rollback.
+  if (version !== 'dev' && !version.startsWith('b-')) {
+    version = `b-${version}`;
+    if (version.length > 64) {
+      console.error(`invalid --version ${JSON.stringify(version)} (exceeds 64 characters with b- prefix)`);
+      process.exit(2);
+    }
   }
   if (outDir === siteDir || outDir === ROOT) {
     console.error(`refusing to overwrite ${outDir}`);

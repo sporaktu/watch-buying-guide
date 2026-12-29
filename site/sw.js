@@ -156,6 +156,9 @@ async function versionOf(id){
 // Keeps this version's cache and those of the pages still open, drops the rest, and forgets closed pages.
 // current is a page being loaded, which isn't among the open pages yet.
 async function sweep(current){
+  // Never drop caches or open-page records while a newer worker is installing or waiting: its precache() opens a new
+  // wbm-shell-<next> cache that this older worker's keep-set may not know yet; the new worker sweeps on activate.
+  if (self.registration && (self.registration.installing || self.registration.waiting)) return;
   const open = new Set((await self.clients.matchAll({type: 'window', includeUncontrolled: true})).map(c => c.id));
   if (current) open.add(current);
   const p = await known();
