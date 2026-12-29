@@ -44,6 +44,8 @@ async function main() {
   let server = null;
   const bad = [];
   const probe3d = useBuild ? 'watch3d/kit/stage.js' : 'watch3d/kit/geo.js';
+  const stamped = (v) => (useBuild ? `b-${v}` : v);
+  const s1 = stamped('check-1'), s2 = stamped('check-2'), s3 = stamped('check-3');
   try {
     // ---- The three versions.
     const dirs = {};
@@ -128,11 +130,11 @@ async function main() {
       await serve('check-1');
       await page.goto(url);
       await until('!!navigator.serviceWorker.controller', 'the worker to take the page');
-      await until(`caches.has('wbm-shell-check-1')`, 'the check-1 cache');
+      await until(`caches.has('wbm-shell-${s1}')`, 'the check-1 cache');
       const cards = await show('picks/');
       const found = await search('seiko');
       const img = await page.evaluate(`(async () => { const i = document.querySelector('#picks .card img'); i.scrollIntoView(); for (let n = 0; n < 50 && !(i.complete && i.naturalWidth); n++) await new Promise(r => setTimeout(r, 100)); return i.currentSrc.split('/').pop(); })()`);
-      const file3d = (v) => page.evaluate(`fetch(new URL('${probe3d}?v=${v}', ${JSON.stringify(url)})).then((r) => r.text()).then((t) => t.trimEnd().split('\\n//v=').pop(), String)`);   // the version it ends with
+      const file3d = (v) => page.evaluate(`fetch(new URL('${probe3d}?v=${stamped(v)}', ${JSON.stringify(url)})).then((r) => r.text()).then((t) => t.trimEnd().split('\\n//v=').pop(), String)`);   // the version it ends with
       const kept1 = await file3d('check-1');
       await sleep(1000); // the photo and the 3D file reach the cache behind the page
       // A kept 3D file that is damaged: cut short, it is never used; wrong in another way, the next spelling load.js asks under gets the server's.
@@ -140,15 +142,15 @@ async function main() {
         const c = await caches.open('wbm-3d'), k = (await c.keys()).find((q) => q.url.includes(${JSON.stringify(probe3d)})), was = await c.match(k), headers = new Headers(was.headers);
         ${size ? "headers.set('x-size', '1');" : ''}
         await c.put(k, new Response(${size ? "'x'" : "''"}, { headers }));
-        const ask = async (slash) => (await (await fetch(new URL(slash + '${probe3d}?v=check-1', ${JSON.stringify(url)}))).text()).trimEnd().split('\\n//v=').pop();
+        const ask = async (slash) => (await (await fetch(new URL(slash + '${probe3d}?v=${s1}', ${JSON.stringify(url)}))).text()).trimEnd().split('\\n//v=').pop();
         const got = [await ask(''), await ask('.//')]; await new Promise((r) => setTimeout(r, 500));
         return [...got, await ask('')].join(' ');
       })()`);
       const short = await hurt(false), wrong = await hurt(true);
-      if (short !== 'check-1 check-1 check-1') bad.push(`1 a kept 3D file cut short: ${short}`);
-      if (wrong !== 'x check-1 check-1') bad.push(`1 a kept 3D file gone wrong: ${wrong}`);
+      if (short !== `${s1} ${s1} ${s1}`) bad.push(`1 a kept 3D file cut short: ${short}`);
+      if (wrong !== `x ${s1} ${s1}`) bad.push(`1 a kept 3D file gone wrong: ${wrong}`);
       const v1 = await versions();
-      expect('1 first visit', v1, { page: 'check-1', main: 'check-1', picks: 'check-1' });
+      expect('1 first visit', v1, { page: s1, main: 'check-1', picks: 'check-1' });
       const app = await page.evaluate(`(async () => {
         const at = document.querySelector('link[rel="manifest"]').href, m = await (await fetch(at)).json();   // the page is in a folder of its own
         const icons = [];
@@ -171,7 +173,7 @@ async function main() {
       for (const p of Object.keys(DRAWN)) {
         await show(p, `/${p} offline`);
         const v = await versions();
-        expect(`2 offline /${p}`, v, { page: 'check-1', ...(p === 'benchmarks/' ? {} : { main: 'check-1' }) });
+        expect(`2 offline /${p}`, v, { page: s1, ...(p === 'benchmarks/' ? {} : { main: 'check-1' }) });
         opened.push('/' + p);
       }
       const cards2 = await show('picks/', 'the picks offline');
@@ -179,7 +181,7 @@ async function main() {
       const found2 = await search('seiko');
       const img2 = await page.evaluate(`(async () => { const i = document.querySelector('#picks .card img'); i.scrollIntoView(); for (let n = 0; n < 50 && !(i.complete && i.naturalWidth); n++) await new Promise(r => setTimeout(r, 100)); return i.complete && i.naturalWidth > 0; })()`);
       Object.assign(v2, await versions());
-      expect('2 offline', v2, { page: 'check-1', main: 'check-1', picks: 'check-1' });
+      expect('2 offline', v2, { page: s1, main: 'check-1', picks: 'check-1' });
       if (!img2) bad.push('2 offline: the first pick\'s photo did not load from the cache');
       log('2 offline', `opened ${opened.join(' ')}`);
       log('  the picks', `${JSON.stringify(v2)}, ${cards2} cards, ${found2} result groups, photo ${img2 ? 'shown' : 'MISSING'}`);
@@ -192,11 +194,11 @@ async function main() {
       skip();
       await serve('check-2');
       await page.evaluate(`navigator.serviceWorker.getRegistration().then(r => r.update()).then(() => true)`);
-      await until(`caches.has('wbm-shell-check-2')`, 'the check-2 cache');
+      await until(`caches.has('wbm-shell-${s2}')`, 'the check-2 cache');
       await until(`navigator.serviceWorker.getRegistration().then(r => !!r.active && !r.installing && !r.waiting)`, 'the check-2 worker to take over');
       const found3 = await search('seiko');
       const v3 = await versions();
-      expect('3 deploy, old page', v3, { page: 'check-1', main: 'check-1', picks: 'check-1', brands: 'check-1', map: 'check-1' });
+      expect('3 deploy, old page', v3, { page: s1, main: 'check-1', picks: 'check-1', brands: 'check-1', map: 'check-1' });
       log('3 deploy, old page', `${JSON.stringify(v3)}, ${rows} rows, ${found3} result groups, caches ${JSON.stringify(await caches())}`);
       quiet('3 deploy, old page');
 
@@ -204,7 +206,7 @@ async function main() {
       await show('brand/tudor/', 'a brand after the deploy');
       await until(`document.documentElement.dataset.checkMap`, 'the map after the deploy');
       const v4 = await versions();
-      expect('4 reload', v4, { page: 'check-2', main: 'check-2', picks: 'check-2', brands: 'check-2', map: 'check-2' });
+      expect('4 reload', v4, { page: s2, main: 'check-2', picks: 'check-2', brands: 'check-2', map: 'check-2' });
       log('4 reload', JSON.stringify(v4));
       quiet('4 reload');
 
@@ -215,9 +217,9 @@ async function main() {
       await sleep(500);
       const keys5 = await caches();
       const kept5 = await file3d('check-2');
-      if (kept1 !== 'check-1' || kept5 !== 'check-2') bad.push(`5 offline: the 3D file was of version ${kept1} in step 1 and is ${kept5} now`);
-      expect('5 offline', v5, { page: 'check-2', main: 'check-2', picks: 'check-2' });
-      if (keys5.includes('wbm-shell-check-1') || !keys5.includes('wbm-shell-check-2') || !keys5.includes('shell-elsewhere')) bad.push(`5 offline: caches ${JSON.stringify(keys5)}`);
+      if (kept1 !== s1 || kept5 !== s2) bad.push(`5 offline: the 3D file was of version ${kept1} in step 1 and is ${kept5} now`);
+      expect('5 offline', v5, { page: s2, main: 'check-2', picks: 'check-2' });
+      if (keys5.includes(`wbm-shell-${s1}`) || !keys5.includes(`wbm-shell-${s2}`) || !keys5.includes('shell-elsewhere')) bad.push(`5 offline: caches ${JSON.stringify(keys5)}`);
       log('5 offline', `${JSON.stringify(v5)}, ${cards5} cards, a 3D file of check-1 now ${kept5}, caches ${JSON.stringify(keys5)}`);
       skip();
 
@@ -225,7 +227,7 @@ async function main() {
       await serve('check-3');
       await show('picks/', 'the picks after the second deploy');
       const v6 = await versions();
-      expect('6 deploy and reload', v6, { page: 'check-3', main: 'check-3', picks: 'check-3' });
+      expect('6 deploy and reload', v6, { page: s3, main: 'check-3', picks: 'check-3' });
       log('6 deploy and reload', JSON.stringify(v6));
       quiet('6 deploy and reload');
     });

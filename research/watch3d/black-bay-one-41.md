@@ -34,7 +34,7 @@ safety catch". The 1916 Company and Oracle of Time agree on the size and the col
   set aside. The older 41 mm blue, ref. 79540, has a three-row bracelet and no "Chronometer" line.
 - **The sibling [S]:** Black Bay 41 Monochrome, ref. 7941A1A0NU-0003, on the same style of five-row bracelet with the T-fit clasp. It has a
   turning dive bezel and a thicker case. It is used only for what no picture of the 79680 shows: the side outline of case and
-  lugs, a link from the side, the clasp, the glow.
+  lugs, the clasp, the glow. Not for the links: its are oval, the 79680's flat underneath.
 
 ## Figures
 
@@ -72,7 +72,7 @@ Oracle of Time's prose gives calibre T600 but its own table MT5601; the table ag
 - **Launch photograph 5** (blue dial lying down): satin half-round outer links, polished inner links with rounded edges.
 - **Crown close-up of the 79680** (The Calibrated Wrist): teeth with sharp tops; the flank is 0.91 of the crown's diameter high.
 - **Sibling's side picture** (Beans & Bezels, `5_24_31_PM`): 21.1 px a mm. Case back 23% of the total height; lug top high as far
-  as y 20, then steeply down to a point 1.5 below the case's underside; links lens-shaped, 6.9 long and 3.2 thick, points at mid-height,
+  as y 20, then steeply down to a point 1.5 below the case's underside; links lens-shaped, 6.9 long and 3.2 thick, points at mid-height (the sibling's only: the 79680's are flat underneath, see NOTES.md, "The links"),
   0.3 to 0.5 apart; crown 7.0.
 - **Blue** (launch photograph 7, sRGB profile): 37 43 77 in shade, 54 67 112 between, 92 118 169 in the bright wedge. The
   dealer's copy of the front picture reads teal (4 49 70): it carries no profile and its red is cut off at 0, so it was not used.
