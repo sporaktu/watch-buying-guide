@@ -6,14 +6,15 @@
 // all the way round, convex on the wrist side as well. Rows 1 and 5 are satin with the grain along the bracelet, their
 // outer faces and the edge round them polished; rows 2 to 4 are polished with rounded long edges, satin on the wrist side.
 //
-// What lies between two links of a row: the pins are buried in the links' ends, 1.8 from the valley, so what the photographs
-// show down there is the cross-piece of the segment in between: a short flat bar beside the next row, then a thinner rod
-// that stops short of the bracelet's edge. Under both runs a dark sheet, which also shuts the hairlines between the rows.
+// What lies between two links of a row: a slit, a third of a millimetre at its narrowest, where the links' points face one another at
+// mid-height. Behind it, on the outer side of the points, lies the cross-piece of the segment in between: a short flat bar beside the
+// next row. Past the bar the real slit is open [S, inside_links pictures; R, the 79680's bracelet close-up]; here a thin dark sheet through the
+// pins shuts it, with the hairlines between the rows. Nothing may lie in the valley on the wrist side: there one sees the links' own round backs.
 //
 // Units mm. A segment's own frame: +X across, +Y along the chain towards the clasp, +Z outward, pins at (0, 0) and (pitch, 0).
 // Runs in node with no materials: the loop check calls buildBracelet there.
 import * as THREE from '../../vendor/three.module.js';
-import { arc, extrude, merge, polyArea, roundPoly } from '../../kit/geo.js';
+import { BRUSH_TILE, extrude, merge, polyArea, roundPoly } from '../../kit/geo.js';
 import { reportLoop } from '../../kit/loop.js';
 import { bandLine } from '../../kit/knuckle.js';
 import { densify, insetPoly2, piece, placed, polyGap, sideBright, sideHair, smooth } from '../../kit/link.js';
@@ -34,9 +35,7 @@ const ELLIPSE = 0.33;
 const EDGE = 0.17, DOME = 0.03;      // [S] bright edge round the bracelet's polished side, 0.15 to 0.2; the side is all but flat
 const ROUND = 0.24, CROWN = 0.05;    // [R] long edges of the polished rows: their highlights end in a curve about this wide
 const CROWN_OUTER = 0.03;
-const BAR = { half: 0.28, top: -0.42, foot: -0.95, outer: 1.35, inner: 0.46 };   // [R] the flat bar: 1.35 long beside rows 1 and 5...
-const ROD = { r: 0.19, z: -0.52, reach: 2.8 };                                   // [R] ...and the rod, to 2.8 from the row beside it
-const DIP = -0.24;                   // the first valley's floor lies this much lower: at pin 0 the chain bends the other way
+const BAR = { half: 0.22, foot: 0.5, top: 0.75, outer: 1.35, inner: 0.46 };   // [R] the flat bar, 1.35 long beside rows 1 and 5; heights [E]
 const SHEET_IN = 0.3;                // the dark sheet stops this far inside the bracelet's edges
 const HOLES = [[0, 11, 'hole'], [0, 9, 'hole'], [1, 11, 'screw']];   // [S] [half, segment, kind]: seen on the crown side, at the pin away from the clasp
 // the end link
@@ -142,11 +141,10 @@ function warp(g, to) {
 // ---------------------------------------------------------------------------------------------------------------
 // A segment
 
-/** The dark sheet's line: through both pins, dipping under the valley midway, clear of the links on either side of it. */
+/** The dark sheet's line: through both pins, so that it crosses each slit where the slit is narrowest and shows no wider than that. */
 // It runs on 0.1 past them, the two ends at different heights: two sheets never share a corner, so each stays its own link's.
-const SAG = [[-0.1, 0.03], [1.0, -0.55], [1.32, -0.95], [P - 1.32, -0.95], [P - 1.0, -0.55], [P + 0.1, -0.03]];
-const barPoly = (dz = 0) => roundPoly([[P / 2 - BAR.half, BAR.foot + dz], [P / 2 + BAR.half, BAR.foot + dz], [P / 2 + BAR.half, BAR.top + dz], [P / 2 - BAR.half, BAR.top + dz]], 0.05, 2);
-const rodPoly = (dz = 0) => arc(P / 2, ROD.z + dz, ROD.r, 0, Math.PI * 2, 12, true);
+const SAG = [[-0.1, 0.03], [P / 2, 0], [P + 0.1, -0.03]];
+const BAR_POLY = roundPoly([[P / 2 - BAR.half, BAR.foot], [P / 2 + BAR.half, BAR.foot], [P / 2 + BAR.half, BAR.top], [P / 2 - BAR.half, BAR.top]], 0.05, 2);
 
 /** A pin hole or a slotted screw head, drawn on a side face: rings about (0, 0) in the plane x = 0, facing `side`. */
 function pinHead(kind, side) {
@@ -182,12 +180,21 @@ function pinHead(kind, side) {
   return g;
 }
 
+/** A side face in two, above and below the pins' line: [S, inside_links pictures] between the rows the wrist half is satin like the undersides. */
+function halves(g) {
+  const p = g.attributes.position, ix = g.index.array, up = [], low = [];
+  for (let i = 0; i < ix.length; i += 3) (p.getZ(ix[i]) + p.getZ(ix[i + 1]) + p.getZ(ix[i + 2]) < 0 ? low : up).push(ix[i], ix[i + 1], ix[i + 2]);
+  const [a, b] = [up, low].map((list) => { const q = g.clone(); q.setIndex(list); return q; });
+  for (let i = 0; i < p.count; i++) b.attributes.uv.setXY(i, p.getY(i) / BRUSH_TILE, p.getZ(i) / BRUSH_TILE);   // the grain runs along the bracelet
+  return [a, b];
+}
+
 // gold: rows 2 and 4 of a steel and gold bracelet, with what lies in their valleys; it stays empty on steel, where they are `polished`.
 const buckets = () => ({ satin: [], polished: [], gold: [], under: [], dark: [] });
 const isGold = (i) => i === 1 || i === 3;
 
 /** Geometry of segment k in its own frame. head: [local side, kind] of the pin shown on an outer link's side, or null. */
-function segment(k, s0, prof, shade, head, first, dz, gold) {
+function segment(k, s0, prof, shade, head, first, gold) {
   const at = (y) => rowsAt(bandWidth(s0 + y)), out = buckets();
   const bright = sideBright(EDGE, DOME, { n: 4, rings: 3 }), hair = sideHair(0.1), soft = { ...sideHair(ROUND), n: 4 };
   const uRef = [P / 2, UP, s0 + P / 2];
@@ -196,38 +203,39 @@ function segment(k, s0, prof, shade, head, first, dz, gold) {
     const g = piece(prof, shade, xa, xb, satin
       ? { a: i === 0 ? bright : hair, b: i === 4 ? bright : hair, crown: CROWN_OUTER, nTop: 4, uRef, hairGrey: 0.55 }
       : { a: soft, b: soft, crown: CROWN, nTop: 6, uRef, satinUnder: [0, -1], hairGrey: 0.6 });
-    if (satin) { out.satin.push(...g.skin); out.polished.push(...g.polished); }
-    else { out[gold && isGold(i) ? 'gold' : 'polished'].push(...g.skin, ...g.polished); out.under.push(...g.under); }
+    const top = out[gold && isGold(i) ? 'gold' : 'polished'];
+    if (satin) out.satin.push(...g.skin); else { top.push(...g.skin); out.under.push(...g.under); }
+    g.polished.forEach((side, j) => {
+      if (j === 0 ? i === 0 : i === 4) return top.push(side);   // the bracelet's own edge is polished all over
+      const [up, low] = halves(side);
+      top.push(up); out.under.push(low);
+    });
     if (head && (head[0] < 0 ? i === 0 : i === 4)) {
       const x = (head[0] < 0 ? xa(0) : xb(0)) + head[0] * g.faceAt(head[0], 0, 0);
       out.polished.push(pinHead(head[1], head[0]).translate(x, 0, 0));
     }
   }
-  // the cross-piece in the valleys of the other rows
-  const mid = at(P / 2), bar = barPoly(dz);
-  for (let i = k % 2 === 0 ? 0 : 1; i < 5; i += 2) {
-    const { x0, x1 } = mid[i], w = x1 - x0;
-    let b, r;   // the bar's and the rod's two ends
-    if (i === 0) { b = [x1 - BAR.outer, x1]; r = [x1 - Math.min(ROD.reach, w - 0.35), b[0]]; }
-    else if (i === 4) { b = [x0, x0 + BAR.outer]; r = [b[1], x0 + Math.min(ROD.reach, w - 0.35)]; }
-    else { b = [x0, x0 + BAR.inner * w]; r = [b[1], x1]; }
-    const capped = gold && isGold(i);
-    out[capped ? 'gold' : 'under'].push(...eased(bar, b[0], b[1], 0.95));
-    out[capped ? 'gold' : 'polished'].push(paint(new THREE.CylinderGeometry(ROD.r, ROD.r, r[1] - r[0] + 0.1, 12, 1).rotateZ(Math.PI / 2).translate((r[0] + r[1]) / 2, P / 2, ROD.z + dz), 0.9));
+  // the cross-piece in the valleys of the other rows; the sheet leaves its place free, so that it shows through the slit as the real one does
+  const mid = at(P / 2), bars = [];
+  if (!first) for (let i = k % 2 === 0 ? 0 : 1; i < 5; i += 2) {   // over the first the end link's nose lies close: no room, and nothing to see
+    const { x0, x1 } = mid[i], b = i === 0 ? [x1 - BAR.outer, x1] : i === 4 ? [x0, x0 + BAR.outer] : [x0, x0 + BAR.inner * (x1 - x0)];
+    out[gold && isGold(i) ? 'gold' : 'under'].push(...eased(BAR_POLY, b[0], b[1], 0.5));
+    bars.push(b);
   }
-  const line = SAG.map(([y, z]) => [y, z < -0.9 ? z + dz : z]);
+  const line = SAG.slice(), last = k === BAND.segments - 1;
   if (first) line.unshift([-2.15, 0.1]);     // in as far as the end link's core
-  if (k === BAND.segments - 1) line.push([P + 0.9, 0]);
-  out.dark.push(sheet(line, (y) => at(y)[0].x0 + SHEET_IN, (y) => at(y)[4].x1 - SHEET_IN, 0.05));
+  if (last) line.push([P + 0.9, 0]);
+  const from = (y) => at(y)[0].x0 + SHEET_IN, to = (y) => at(y)[4].x1 - SHEET_IN, ends = [from, ...bars.flatMap(([a, b]) => [() => a, () => b]), to];
+  for (let i = 0; i < ends.length; i += 2) out.dark.push(sheet(line, ends[i], ends[i + 1], 0.05));
   return out;
 }
 
 /** What throws segment k's shadow: plain solids a hair inside its links and round its sheet, about 60 triangles a link. */
-function casters(k, s0, slim, dz) {
-  const at = rowsAt(bandWidth(s0 + P / 2)), line = SAG.map(([y, z]) => [y, z < -0.9 ? z + dz : z]);
+function casters(k, s0, slim) {
+  const at = rowsAt(bandWidth(s0 + P / 2));
   return {
     links: rowsOf(k).map((i) => prism(slim, at[i].x0 + 0.08, at[i].x1 - 0.08)),
-    sheet: prism([...line.map(([y, z]) => [y, z - 0.03]), ...line.map(([y, z]) => [y, z + 0.03]).reverse()], at[0].x0 + SHEET_IN, at[4].x1 - SHEET_IN),
+    sheet: prism([...SAG.map(([y, z]) => [y, z - 0.03]), ...SAG.map(([y, z]) => [y, z + 0.03]).reverse()], at[0].x0 + SHEET_IN, at[4].x1 - SHEET_IN),
   };
 }
 
@@ -368,7 +376,7 @@ function endLink(ep, gold) {
 // ---------------------------------------------------------------------------------------------------------------
 // The checks: every figure is taken from the placed outlines the links are built from
 
-function checkLinks(L, prof, ep, dzOf) {
+function checkLinks(L, prof, ep) {
   const bad = [], N = BAND.segments, world = (k) => placed(prof, L.pins[k], L.heading[k]);
   const xy = (pts) => pts.map(([y, z]) => [y, z]);
   const links = Array.from({ length: N }, (_, k) => world(k)), long = xy(ep.longOf(wallY(0.9), E.rollCentre)), short = xy(ep.shortOf(wallY(3.35), E.rollCentre));
@@ -383,8 +391,8 @@ function checkLinks(L, prof, ep, dzOf) {
   need(across, 'two rows side by side');
   // the cross-pieces between the links either side of them
   let cross = Infinity;
-  for (let k = 0; k < N; k++) for (const poly of [barPoly(dzOf(k)), rodPoly(dzOf(k))]) {
-    const here = placed(poly, L.pins[k], L.heading[k]);
+  for (let k = 1; k < N; k++) {
+    const here = placed(BAR_POLY, L.pins[k], L.heading[k]);
     for (const q of [k ? links[k - 1] : long, k < N - 1 ? links[k + 1] : placed(prof, L.pins[N], L.headHeading)]) cross = Math.min(cross, need(polyGap(here, q), `the cross-piece of segment ${k}`));
   }
   // the crests: how high each stands over the smooth line through the pins
@@ -407,8 +415,7 @@ export function buildBracelet({ M, gold, report } = {}) {
   const prof = lensProfile(), shade = prof.map(([y]) => occl(Math.min(y + RHO, P + RHO - y)));
   if (polyArea(prof) < 0) throw new Error('the link profile runs the wrong way round');
   const ep = endProfiles(L.pins[0], placed(prof, L.pins[0], L.heading[0]), placed(prof, L.pins[1], L.heading[1]));
-  const dzOf = (k) => (k === 0 ? DIP : 0);
-  const { bad, sizes } = checkLinks(L, prof, ep, dzOf);
+  const { bad, sizes } = checkLinks(L, prof, ep);
   failures.push(...bad);
   summary.air = sizes;
   summary.endLinkReach = ep.reach.map((v) => +v.toFixed(2));
@@ -442,10 +449,10 @@ export function buildBracelet({ M, gold, report } = {}) {
     let before = null;
     for (let k = 0; k < N; k++) {
       const show = HOLES.find(([half, seg]) => half === h && seg === k);   // the 6 o'clock half is turned round, so its crown side is its own -X
-      const g = segment(k, L.s[k], prof, shade, show ? [h ? -1 : 1, show[2]] : null, k === 0, dzOf(k), gold);
+      const g = segment(k, L.s[k], prof, shade, show ? [h ? -1 : 1, show[2]] : null, k === 0, gold);
       const place = (q) => { q.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]); return h ? q.rotateZ(Math.PI) : q; };
       for (const key of Object.keys(all)) for (const q of g[key]) all[key].push(place(q));
-      const c = casters(k, L.s[k], slim, dzOf(k)), sheet = place(c.sheet);
+      const c = casters(k, L.s[k], slim), sheet = place(c.sheet);
       casts.push(...c.links.map(place), ...(k % 2 ? [] : [k ? paired(before, sheet) : sheet]));
       before = sheet;
     }
