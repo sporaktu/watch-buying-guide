@@ -70,7 +70,8 @@ function composeShader(n) {
     }`;
 }
 
-export function makeOverlay({ renderer, scene, camera }) {
+export function makeOverlay({ renderer, scene, camera, pixels = PIXELS, samples = 4, ss = 1 }) {
+  const msaa = Math.min(samples, renderer.capabilities.maxSamples || 4);
   const quadScene = new THREE.Scene(), quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
@@ -109,17 +110,17 @@ export function makeOverlay({ renderer, scene, camera }) {
   }
 
   const clear = new THREE.Color();
-  function draw(show, { size, look, paint }) {
-    const W = Math.round(size.w * size.ratio), H = Math.round(size.h * size.ratio), k = Math.min(1, Math.sqrt(PIXELS / (W * H)));
+  function draw(show, { size, look, paint, ss: liveSS = ss }) {
+    const W = Math.round(size.w * size.ratio * liveSS), H = Math.round(size.h * size.ratio * liveSS), k = Math.min(1, Math.sqrt(pixels / (W * H)));
     if (w !== Math.round(W * k) || h !== Math.round(H * k)) { rest(); w = Math.round(W * k); h = Math.round(H * k); }
-    scratch ||= picture(4);
+    scratch ||= picture(msaa);
     const alpha = renderer.getClearAlpha(); renderer.getClearColor(clear);
     const ground = [clear.clone().convertLinearToSRGB(), alpha];
     for (const seat of [...layers.keys()]) if (!show.includes(seat)) drop(seat);
     try {
       for (const seat of show) {
         let l = layers.get(seat);
-        if (!l) layers.set(seat, l = { picture: picture(0), glass: new THREE.WebGLRenderTarget(w, h, { samples: 4, format: THREE.RedFormat, depthBuffer: false, generateMipmaps: false }) });
+        if (!l) layers.set(seat, l = { picture: picture(0), glass: new THREE.WebGLRenderTarget(w, h, { samples: msaa, format: THREE.RedFormat, depthBuffer: false, generateMipmaps: false }) });
         look(seat);
         renderer.setClearColor(0x000000, 0);
         renderer.setRenderTarget(scratch);
