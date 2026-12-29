@@ -73,7 +73,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
   // hood, open at the back where the black insert sits
   {
     const Z = D.HOOD.z, w = 2 * Z, U = D.HOOD.len, at = ([x, z, r], k) => [D.uOfHood(x, z), Z - k * z, r], cut = plain ? [] : [[U - 1, Z - 536, 4], ...D.INSERT.map(p => at(p, 1)), ...[...D.INSERT].reverse().map(p => at(p, -1)), [U - 1, Z + 536, 4]];
-    const g = panel({ surf: D.hood, outline: [[2, 1, 6], [U - 3, 1, 20], ...cut, [U - 3, w - 1, 20], [2, w - 1, 6]], ku: knots(0, U, 50, [[34, 33, 8]]), kv: knots(0, w, 60, [[126, 124, 12], [250, 66, 7], [w - 126, 124, 12], [w - 250, 66, 7]]), gap: 1.6, roll: 4, flange: 22, side: 1, note: say('hood') });
+    const g = panel({ surf: D.hood, outline: [[2, 1, 6], [U - 3, 1, 20], ...cut, [U - 3, w - 1, 20], [2, w - 1, 6]], ku: knots(0, U, 50, [[34, 33, 8]]), kv: knots(0, w, 60, [[150, 148, 30], [w - 150, 148, 30]]), gap: 1.6, roll: 4, flange: 22, side: 1, note: say('hood') });
     add('hood', g, M.paint, false);
   }
   const kvSide = knots(100, 960, 48, [[D.CREASE_Y, 16, 7], [703, 64, 32], [D.GROOVE_Y + 9, 10, 5], [860, 50, 4]]), scoop = (x) => [x, 84, 40];

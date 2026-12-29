@@ -51,7 +51,7 @@ export function sideZ(x, y) {
   else { let i = 0; while (x > S[i + 1][0]) i++; const t = (x - S[i][0]) / (S[i + 1][0] - S[i][0]), w = t * t * t * (t * (6 * t - 15) + 10); z = lerp(S[i][1](y), S[i + 1][1](y), w); }
   if (x > 640 && x < 2420) z += (3.4 * bump(y - CREASE_Y, 6) - 0.10 * hinge(CREASE_Y - 4 - y, 4)) * smooth(690, 780, x) * (1 - smooth(2290, 2400, x));
   const g = smooth(560, 660, x) * (1 - smooth(2640, 2790, x)); if (g > 0) z -= 3.2 * g * bump(y - GROOVE_Y, 6);      // the thin pressed line along the shoulder
-  for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1.12, 0.42, ((Math.abs(x - h) / 66) ** 3 + (Math.abs(y - 703) / 52) ** 3) ** (1 / 3));
+  for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1.14, 0.36, ((Math.abs(x - h) / 66) ** 2.5 + (Math.abs(y - 703) / 52) ** 2.5) ** 0.4);
   if (x < 300) z -= 72 * ((300 - x) / 860) ** 5;
   return z;
 }

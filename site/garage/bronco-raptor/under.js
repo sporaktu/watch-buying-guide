@@ -76,6 +76,10 @@ export function buildUnder(M) {
     for (const [x, y, r, h] of [[0, -806, 44, 58], [40, -690, 50, 46]]) B.both(lay(plate(circle(x, y, r, 36), h, { e: 7, corner: 0, n: 3, back: true }).translate(0, 0, -14)), 'alloy');
     for (const [x, y] of [[0, -806], [40, -690]]) B.both(bolt(17, 12, { sides: 6 }).rotateX(Math.PI / 2).translate(x, fall(-y) - 13, -y), 'satin');
     for (const x of [-186, 290]) B.both(bar([x - 46, fall(424) + 12, 424], [x + 46, fall(424) + 12, 424], 34, 28), 'rubber');
+    // each leg's bush sits between two ears that come down from the frame, on a long bolt
+    const ear = (x, y, z, r, up, zi, t = 9) => plate(dense(roundPoly([[-r, 0, 8], [-r * 0.7, -r * 0.8, r * 0.5], [r * 0.7, -r * 0.8, r * 0.5], [r, 0, 8], [r * 1.25, up, 6], [-r * 1.25, up, 6]], 8, fewer(4, 2)).map(q => [...q, 0]), 60), t, { e: 2, corner: 0, n: 2, back: true }).rotateY(Math.PI / 2).translate(x, y, z);
+    for (const x of [-186, 290]) { const y = fall(424) + 12; for (const s of [-1, 1]) B.both(ear(x + s * 53 - 4.5, y, 424, 44, 150), 'gloss'); B.both(roundBox(124, 60, 190, 10, 3).translate(x, y + 126, 360), 'gloss'); B.both(rod([[0, 0], [14, 0], [14, 11], [0, 11]], [x + 58, y, 424], [x + 90, y, 424], 6), 'satin'); }
+    for (const [x, s] of [[-120, -1], [170, 1]]) { B.both(rod([[0, 0], [27, 1], [30, 6], [30, 58], [27, 63], [0, 64]], [x - 32, 246, 436], [x + 60, 246, 436], 28), 'rubber'); for (const k of [-1, 1]) B.both(ear(x + k * 39 - 3.5, 246, 436, 34, -60, 0, 7).rotateX(0), 'gloss'); B.both(roundBox(100, 110, 60, 10, 3).translate(x, 236, 386), 'gloss'); B.both(rod([[0, 0], [12, 0], [12, 10], [0, 10]], [x + s * 43, 246, 436], [x + s * 80, 246, 436], 6), 'satin'); }
   }
   void arm; B.both(tube([[-120, 246, 440], [-40, 262, 640], [0, 250, 760], [60, 262, 640], [170, 246, 440]], 21, { r: 60 }), 'alloy'); 
   { const upright = [[-52, -92, 26], [44, -96, 26], [60, -50, 30], [92, -12, 30], [90, 40, 30], [52, 84, 40], [34, 150, 40], [30, 214, 20], [34, 256, 16], [-34, 256, 16], [-34, 214, 20], [-44, 150, 40], [-70, 84, 40], [-96, 36, 30], [-92, -20, 30], [-62, -52, 24]];

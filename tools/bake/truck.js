@@ -13,6 +13,8 @@ import { meshesOf, printOf, LEVELS, FORMAT } from '/garage/baked.js';
 
 const FLOOR = -435, SPOT = 100, MOST = 32;                 // mm2 of a triangle to one spot, and the most spots in one
 const AIR = { n: [128, 50, 34], box: [-1000, FLOOR, 0, 4300, 1540, 1300] }, GROUND = { n: [512, 352], box: [-2700, -3000, 6000, 3000] };
+/** The large smooth skins, where a streak shows most. */
+const WIDE = /^(paint|flare|roof|lowgloss)$/;
 /** How much of the light that falls on it a part gives back. The paint's changes with its colour; this is the middle of the eight. */
 const GIVES = { paint: 0.30, flare: 0.28, silver: 0.50, alloy: 0.42, cast: 0.5, satin: 0.35, chrome: 0.6, mirror: 0.6, forged: 0.25, steel: 0.3, iron: 0.18, rotor: 0.35, letter: 0.7, roof: 0.07, grey: 0.12, seat: 0.05, fox: 0.2, clear: 0.3, frost: 0.4, lamp: 0.4, guide: 0.4, pipe: 0.5, red: 0.12, rim: 0.12 };
 /** Relief finer than the net of the part it lies on: its shade there would come out in blotches, so it keeps no light from others. */
@@ -116,7 +118,7 @@ async function state(parts, stands, wanted, rays, bounces, ground) {
 function spots(p) {
   const L = [], who = [], bary = [], w = [], m = p.tri.length / 3, inward = p.mat === 'lining' ? -1 : 1, lift = 0.6 * inward;
   for (let t = 0; t < m; t++) {
-    const [a, b, c] = [0, 1, 2].map(k => p.tri[3 * t + k]), P = (v, k) => p.pos[3 * v + k], N = (v, k) => p.nor[3 * v + k], e = [0, 1, 2].map(k => P(b, k) - P(a, k)), f = [0, 1, 2].map(k => P(c, k) - P(a, k)), x = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], A = Math.hypot(...x) / 2; if (!(A > 1e-6)) continue; const face = x.map(v => v / 2 / A), n = Math.max(1, Math.min(MOST, Math.ceil(A / SPOT)));
+    const [a, b, c] = [0, 1, 2].map(k => p.tri[3 * t + k]), P = (v, k) => p.pos[3 * v + k], N = (v, k) => p.nor[3 * v + k], e = [0, 1, 2].map(k => P(b, k) - P(a, k)), f = [0, 1, 2].map(k => P(c, k) - P(a, k)), x = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], A = Math.hypot(...x) / 2; if (!(A > 1e-6)) continue; const face = x.map(v => v / 2 / A), long = Math.max(Math.hypot(...e), Math.hypot(...f), Math.hypot(...e.map((v, k) => v - f[k]))), n = Math.max(long * long > 14 * A ? 8 : WIDE.test(p.mat) ? 3 : 1, Math.min(MOST, Math.ceil(A / SPOT)));       // a long thin triangle needs several, or it stands out as a streak
     for (const E of p.at) for (let i = 0; i < n; i++) {
       let u = (i + 0.5) / n, v = ((i * 0.6180339887498949) + 0.5 + t * 0.7548776662) % 1; u = Math.sqrt(u); const q = [1 - u, u * (1 - v), u * v], at = [0, 0, 0], up = [0, 0, 0];
       for (let k = 0; k < 3; k++) { at[k] = q[0] * P(a, k) + q[1] * P(b, k) + q[2] * P(c, k); up[k] = q[0] * N(a, k) + q[1] * N(b, k) + q[2] * N(c, k); } const s = Math.sign(up[0] * face[0] + up[1] * face[1] + up[2] * face[2]) || 1; for (let k = 0; k < 3; k++) at[k] += face[k] * s * lift;
@@ -129,7 +131,7 @@ function spots(p) {
 function solve(p, q, r, o) {
   const m = p.tri.length / 3, n = p.welds, A = new Float64Array(6 * m), R = new Float64Array(n), x = new Float64Array(n), D = new Float64Array(n); let sum = 0, all = 0;
   for (let i = 0; i < q.n; i++) { const buried = r[8 * (o + i) + 4], w = q.w[i] * (buried > 0.82 ? 0.02 : 1), t = q.who[i], [a, b, c] = [q.bary[3 * i], q.bary[3 * i + 1], q.bary[3 * i + 2]], e = Math.min(1, r[8 * (o + i) + 3]), k = 6 * t; A[k] += w * a * a; A[k + 1] += w * b * b; A[k + 2] += w * c * c; A[k + 3] += w * a * b; A[k + 4] += w * b * c; A[k + 5] += w * a * c; R[p.weld[p.tri[3 * t]]] += w * a * e; R[p.weld[p.tri[3 * t + 1]]] += w * b * e; R[p.weld[p.tri[3 * t + 2]]] += w * c * e; sum += w * e; all += w; }
-  const mean = all ? sum / all : 1; for (let t = 0; t < m; t++) { const k = 6 * t, g = 0.06 * (A[k] + A[k + 1] + A[k + 2]) + 1e-7; A[k] += g; A[k + 1] += g; A[k + 2] += g; A[k + 3] -= g / 2; A[k + 4] -= g / 2; A[k + 5] -= g / 2; for (let j = 0; j < 3; j++) D[p.weld[p.tri[3 * t + j]]] += A[k + j]; }
+  const mean = all ? sum / all : 1; for (let t = 0; t < m; t++) { const k = 6 * t, g = (WIDE.test(p.mat) ? 0.16 : 0.06) * (A[k] + A[k + 1] + A[k + 2]) + 1e-7; A[k] += g; A[k + 1] += g; A[k + 2] += g; A[k + 3] -= g / 2; A[k + 4] -= g / 2; A[k + 5] -= g / 2; for (let j = 0; j < 3; j++) D[p.weld[p.tri[3 * t + j]]] += A[k + j]; }
   const mul = (v, y) => { y.fill(0); for (let t = 0; t < m; t++) { const a = p.weld[p.tri[3 * t]], b = p.weld[p.tri[3 * t + 1]], c = p.weld[p.tri[3 * t + 2]], k = 6 * t, va = v[a], vb = v[b], vc = v[c]; y[a] += A[k] * va + A[k + 3] * vb + A[k + 5] * vc; y[b] += A[k + 3] * va + A[k + 1] * vb + A[k + 4] * vc; y[c] += A[k + 5] * va + A[k + 4] * vb + A[k + 2] * vc; } };
   x.set(p.val || new Float64Array(n).fill(mean)); const y = new Float64Array(n), d = new Float64Array(n), s = new Float64Array(n), z = new Float64Array(n); mul(x, y); let rz = 0; for (let i = 0; i < n; i++) { s[i] = R[i] - y[i]; z[i] = s[i] / (D[i] || 1); d[i] = z[i]; rz += s[i] * z[i]; } const stop = rz * 1e-9;
   for (let it = 0; it < 80 && rz > stop && rz > 0; it++) { mul(d, y); let dy = 0; for (let i = 0; i < n; i++) dy += d[i] * y[i]; if (!(dy > 0)) break; const a = rz / dy; let rz2 = 0; for (let i = 0; i < n; i++) { x[i] += a * d[i]; s[i] -= a * y[i]; z[i] = s[i] / (D[i] || 1); rz2 += s[i] * z[i]; } const b = rz2 / rz; rz = rz2; for (let i = 0; i < n; i++) d[i] = z[i] + b * d[i]; }
