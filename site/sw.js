@@ -289,15 +289,16 @@ async function page(e, path = ''){
 }
 
 // An address with ?v= is of one deploy, so what the browser holds for it needs no checking with the server: the 3D watch's
-// files are fetched and then imported (watch3d/kit/load.js), and both must get the same.
-const fresh = url => /[?&]v=/.test(url) ? 'default' : 'no-cache';
+// files are fetched and then imported (watch3d/kit/load.js), and both must get the same. Honor an explicit 'reload' from
+// page/loader recovery so retries always bypass the browser's HTTP cache.
+const fresh = req => req.cache === 'reload' ? 'reload' : /[?&]v=/.test(req.url) ? 'default' : 'no-cache';
 // During a deploy rollout a freshly served page can ask for a hashed bundle or versioned 3D file before every edge serves
-// the new manifest; wait briefly and retry past the browser's HTTP cache (which can otherwise hold a 404 under max-age).
+// the new manifest; wait and retry across the rollout window past the browser's HTTP cache (which can hold a 404 under max-age).
 const isBundle = path => /^(?:assets|js|watch3d)\/.+\.(?:js|css|bin)$/.test(path);
 async function fetchAsset(req, path){
-  let r = await fetch(req, {cache: fresh(req.url)});
+  let r = await fetch(req, {cache: fresh(req)});
   if (r.status === 404 && VERSION !== 'dev' && isBundle(path)) {
-    for (const ms of [500, 1500]) {
+    for (const ms of [1000, 3000, 8000]) {
       await new Promise(done => setTimeout(done, ms));
       try { r = await fetch(req, {cache: 'reload'}); } catch { break; }
       if (r.status !== 404) break;

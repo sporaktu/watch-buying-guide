@@ -32,9 +32,11 @@ const triedFiles = new Set();       // cards tried again after files failed
 
 /** kit/load.js, asked for again under another spelling of its address when it does not arrive (as in watch3d.js). */
 async function loader() {
+  const waits = [1000, 3000, 8000];
   for (let n = 0; ; n++) {
-    try { return await import(n ? `${location.origin}${SITE_BASE}${'/'.repeat(n)}watch3d/kit/load.js${V}` : `${SITE_BASE}watch3d/kit/load.js${V}`); }
-    catch (err) { if (n === 4) throw coded(err, 'W5'); await pause(500 * 2 ** n); }
+    const q = n ? (V ? `${V}&r=${n}` : `?r=${n}`) : V;
+    try { return await import(n ? `${location.origin}${SITE_BASE}${'/'.repeat(n)}watch3d/kit/load.js${q}` : `${SITE_BASE}watch3d/kit/load.js${V}`); }
+    catch (err) { if (n === waits.length) throw coded(err, 'W5'); await pause(waits[n]); }
   }
 }
 /** watches.js, for which watches are one model in several sizes: a version can be of another size than the watch named. */

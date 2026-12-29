@@ -75,9 +75,11 @@
   const flat = q.get('full') !== '1' && !q.has('compare') && !location.pathname.startsWith(BASE + 'watch/') && (q.has('dial') || q.get('gl') === '0');
   if (stage && flat) stage.classList.remove('soon');
 
-  // If a hashed stylesheet or entry script failed to load (e.g. a brief 404 right after an update on a first visit with no
-  // service worker), fetch it once past the browser's HTTP cache (healing any cached 404) and load it; if that fails too,
-  // show one short line with a Reload button instead of leaving the page blank or stuck on "Loading".
+  // If a hashed stylesheet or entry script failed to load (e.g. a 404 during a deploy rollout window on a first visit with no
+  // service worker), retry across the window past the browser's HTTP cache (healing any cached 404) and load it once; if that
+  // still fails, show one short line with a Reload button instead of leaving the page blank or stuck on "Loading".
+  const RETRY_MS = [1000, 3000, 8000];
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
   const badSheet = (l) => {
     if (l.disabled || !l.href || !l.href.startsWith(location.origin + '/')) return false;
     const e = performance.getEntriesByName(l.href, 'resource').pop();
@@ -105,68 +107,92 @@
   const fetchPastCache = async (url, kind) => {
     const r = await fetch(url, { cache: 'reload' });
     if (!r.ok || !kind.test(r.headers.get('content-type') || '')) throw new Error(String(r.status));
+    return r;
   };
-  const loadClassic = async (src) => {
+  const retrySheet = async (l, attempt) => {
+    try {
+      await fetchPastCache(l.href, /css/i);
+      return await new Promise((resolve) => {
+        const next = document.createElement('link');
+        next.rel = 'stylesheet';
+        const u = new URL(l.href, location.href);
+        u.searchParams.set('r', String(attempt));
+        next.href = u.href;
+        next.onload = () => { l.remove(); resolve(true); };
+        next.onerror = () => { next.remove(); resolve(false); };
+        l.after(next);
+      });
+    } catch { return false; }
+  };
+  const loadClassic = async (src, attempt) => {
     await fetchPastCache(src, /javascript/i);
     await new Promise((resolve, reject) => {
       const s = document.createElement('script');
       const u = new URL(src, location.href);
-      u.searchParams.set('r', '1');
+      u.searchParams.set('r', String(attempt));
       s.src = u.href;
       s.onload = resolve;
       s.onerror = reject;
       document.head.append(s);
     });
   };
-  const loadModule = async (src, loaded) => {
+  const loadModule = async (src, loaded, attempt) => {
     if (loaded()) return;
-    await fetchPastCache(src, /javascript/i);
+    const r = await fetchPastCache(src, /javascript/i);
+    const text = await r.text();
     if (loaded()) return;
     const u = new URL(src, location.href);
-    u.searchParams.set('r', '1');
-    await import(u.href);
+    u.searchParams.set('r', String(attempt));
+    try {
+      await import(u.href);
+    } catch (err) {
+      const deps = [...text.matchAll(/\b(?:from|import)\s*["'](\.\.?\/[^"']+\.js)["']/g)].map((m) => new URL(m[1], src).href);
+      if (deps.length) await Promise.allSettled([...new Set(deps)].map((d) => fetch(d, { cache: 'reload' })));
+      throw err;
+    }
     if (!loaded()) throw new Error('module did not run');
   };
   const recover = () => {
     const scripts = [...document.querySelectorAll('script[src]')];
     const find = (re, mod) => scripts.find(s => (mod ? s.type === 'module' : s.type !== 'module') && re.test(s.getAttribute('src') || ''));
-    const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].filter(badSheet);
+    let sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].filter(badSheet);
     const watchesTag = !window.WBMWatches && find(/(?:^|\/)watches(?:-[^/]+)?\.js(?:$|\?)/, false);
     const viewerTag = stage && !window.WBMDials && find(/(?:^|\/)(?:viewer-[^/]+|watch3d)\.js(?:$|\?)/, false);
     const mainTag = !window.__wbmMain && find(/(?:^|\/)main(?:-[^/]+)?\.js(?:$|\?)/, true);
     const benchTag = !window.__wbmBench && find(/(?:^|\/)benchmarks(?:-[^/]+)?\.js(?:$|\?)/, true);
     if (!sheets.length && !watchesTag && !viewerTag && !mainTag && !benchTag) return;
-    setTimeout(async () => {
-      for (const l of sheets) {
-        if (!badSheet(l)) continue;
-        try {
-          await fetchPastCache(l.href, /css/i);
-          const next = document.createElement('link');
-          next.rel = 'stylesheet';
-          const u = new URL(l.href, location.href);
-          u.searchParams.set('r', '1');
-          next.href = u.href;
-          next.onload = () => l.remove();
-          l.after(next);
-        } catch { /* keep going */ }
+    (async () => {
+      for (let i = 0; i < RETRY_MS.length; i++) {
+        sheets = sheets.filter((l) => l.isConnected && badSheet(l));
+        const needWatches = !!(watchesTag && !window.WBMWatches);
+        const needViewer = !!(viewerTag && !window.WBMDials);
+        const needMain = !!(mainTag && !window.__wbmMain);
+        const needBench = !!(benchTag && !window.__wbmBench);
+        if (!sheets.length && !needWatches && !needViewer && !needMain && !needBench) break;
+        await sleep(RETRY_MS[i]);
+        const attempt = i + 1;
+        for (const l of [...sheets]) {
+          if (l.isConnected && badSheet(l) && await retrySheet(l, attempt)) sheets = sheets.filter((x) => x !== l);
+        }
+        if (watchesTag && !window.WBMWatches) {
+          try { await loadClassic(watchesTag.src, attempt); } catch { /* retry next pass */ }
+        }
+        if (viewerTag && !window.WBMDials && (!watchesTag || window.WBMWatches)) {
+          try { await loadClassic(viewerTag.src, attempt); } catch { /* retry next pass */ }
+        }
+        if (mainTag && !window.__wbmMain) {
+          try { await loadModule(mainTag.src, () => !!window.__wbmMain, attempt); } catch { /* retry next pass */ }
+        }
+        if (benchTag && !window.__wbmBench) {
+          try { await loadModule(benchTag.src, () => !!window.__wbmBench, attempt); } catch { /* retry next pass */ }
+        }
       }
-      if (watchesTag && !window.WBMWatches) {
-        try { await loadClassic(watchesTag.src); } catch { showReload(document.getElementById('dialWait'), 'Could not load the watch.'); }
-        if (stage && window.WBMDials && !window.WBMWatchIds) { showReload(document.getElementById('dialWait'), 'Could not load the watch.'); return; }
+      if ((watchesTag && !window.WBMWatches) || (stage && watchesTag && window.WBMDials && !window.WBMWatchIds) || (viewerTag && !window.WBMDials)) {
+        showReload(document.getElementById('dialWait'), 'Could not load the watch.');
       }
-      if (viewerTag && !window.WBMDials) {
-        try { await loadClassic(viewerTag.src); if (!window.WBMDials) throw new Error('viewer did not run'); }
-        catch { showReload(document.getElementById('dialWait'), 'Could not load the watch.'); }
-      }
-      if (mainTag && !window.__wbmMain) {
-        try { await loadModule(mainTag.src, () => !!window.__wbmMain); }
-        catch { showReload(null, 'Could not load this page.'); }
-      }
-      if (benchTag && !window.__wbmBench) {
-        try { await loadModule(benchTag.src, () => !!window.__wbmBench); }
-        catch { showReload(document.querySelector('#groups .wait'), 'Could not load the builds.'); }
-      }
-    }, 800);
+      if (mainTag && !window.__wbmMain) showReload(null, 'Could not load this page.');
+      if (benchTag && !window.__wbmBench) showReload(document.querySelector('#groups .wait'), 'Could not load the builds.');
+    })();
   };
   if (document.readyState === 'complete') recover();
   else addEventListener('load', recover, { once: true });

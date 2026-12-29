@@ -7,17 +7,19 @@
 //   node tools/deploy-skew-check.mjs [--port N]   (default port 8935; uses N+1 and N+2 for backends)
 //
 // Cases:
-//   1. /garage/ with Build A's SW controlling: 1-shot 404 on new assets/garage-*.js -> SW retries -> truck draws.
+//   1. /garage/ with Build A's SW controlling: 3 consecutive 404s on new assets/garage-*.js -> SW retries across 1/3/8 s -> truck draws.
 //   2. /watch/explorer/ with Build A's SW controlling: 1-shot 404 on new assets/viewer-*.js -> SW retries -> watch draws.
 //   3. /watch/explorer/ without SW: 1-shot 404 on new watch3d/kit/c-*.js?v= -> load.js retries across 307 -> watch draws.
-//   4. /garage/ WITHOUT SW: 1-shot 404 (1-year immutable) on new assets/garage-*.js -> page fetches with cache: 'reload',
-//      loads module once (never twice), draws truck, and heals the browser HTTP cache for the next navigation.
+//   4. /garage/ WITHOUT SW: 3 consecutive 404s (1-year immutable) on new assets/garage-*.js -> multi-try
+//      cache: 'reload' (1/3/8 s) recovers once (never twice), draws truck, and heals browser HTTP cache for next nav.
 //   5. /garage/ WITHOUT SW: persistent 404 on assets/garage-*.js -> replaces "Loading" with a short line + Reload button.
 //   6. /garage/ WITHOUT SW: 1-shot 404 (1-year immutable) on new assets/garage-*.css -> retries past HTTP cache -> sheet loads.
-//   7. /watch/explorer/ WITHOUT SW: 1-shot 404 (1-year immutable) on new assets/viewer-*.js -> go.js recovers once -> watch draws;
+//   7. /watch/explorer/ WITHOUT SW: 2 consecutive 404s (1-year immutable) on new assets/viewer-*.js -> go.js recovers once -> watch draws;
 //      and persistent 404 -> #dialWait shows a short line + Reload button.
 //   8. /picks/ WITHOUT SW: 1-shot 404 (1-year immutable) on new js/main-*.js -> go.js recovers once -> cards draw, never twice.
 //   9. /benchmarks/ WITHOUT SW: 1-shot 404 on js/benchmarks-*.js -> recovers; persistent 404 -> replaces "Loading the builds…".
+//  10. /watch/explorer/ WITHOUT SW under 16 s 50/50 flip-flop rollout (alternating Build A/B on watch3d chunks + index.html):
+//      per-file retries keep the loading dial up and render the 3D watch without reloading or falling back to flat dial.
 
 import { execFileSync, spawn } from 'node:child_process';
 import {
@@ -248,25 +250,25 @@ async function main() {
     const base = `http://127.0.0.1:${port}`;
     const log = (step, text) => console.log(`${step.padEnd(32)} ${text}`);
 
-    // 1. /garage/ with Build A's SW controlling, 1-shot 404 on new assets/garage-*.js
+    // 1. /garage/ with Build A's SW controlling, 3 consecutive 404s on new assets/garage-*.js (1 s + 3 s + 8 s = 12 s)
     await withBrowser(async (page) => {
       route = () => portA;
       await page.goto(`${base}/`);
       await page.until(`caches.has('wbm-shell-b-skew-a')`, 15000);
       await sleep(500);
-      let hits = 1;
+      let hits = 3;
       route = (req) => (req.url.includes(garageJsB) && hits > 0 ? (hits--, portA) : portB);
       proxy.clear();
       await page.goto(`${base}/garage/`);
-      const ready = await page.until(`window.__garage?.ready === true`, 12000);
+      const ready = await page.until(`window.__garage?.ready === true`, 22000);
       const runs = await page.evaluate(`window.__skewGarageRuns || 0`);
       const page404s = await page.evaluate(`performance.getEntriesByType('resource').filter(r => r.responseStatus >= 400).length`);
       const seen404 = proxy.logs.filter((l) => l.url.includes(garageJsB) && l.status === 404).length;
       const seen200 = proxy.logs.filter((l) => l.url.includes(garageJsB) && l.status === 200).length;
-      if (!ready || runs !== 1 || page404s !== 0 || seen404 !== 1 || seen200 < 1) {
+      if (!ready || runs !== 1 || page404s !== 0 || seen404 !== 3 || seen200 < 1) {
         bad.push(`1 /garage/ with SW: ready=${!!ready}, runs=${runs}, page404s=${page404s}, 404s=${seen404}, 200s=${seen200}`);
       }
-      log('1 /garage/ (with SW)', `ready=${!!ready}, runs=${runs}, page404s=${page404s}, 404=${seen404} -> 200=${seen200}`);
+      log('1 /garage/ (with SW, 3x 404)', `ready=${!!ready}, runs=${runs}, page404s=${page404s}, 404=${seen404} -> 200=${seen200}`);
     });
 
     // 2. /watch/explorer/ with Build A's SW controlling, 1-shot 404 on new assets/viewer-*.js
@@ -313,15 +315,15 @@ async function main() {
       log('3 /watch/ watch3d (no SW)', `ok=${ok}, sw=${hasSW}, ${hitChunk} 404=${seen404} -> 200=${seen200}`);
     });
 
-    // 4. /garage/ WITHOUT SW, 1-shot 404 stamped with real 1-year immutable header -> recovers once AND heals HTTP cache
+    // 4. /garage/ WITHOUT SW, 3 consecutive 404s stamped with real 1-year immutable header -> 3 tries (1/3/8 s) recover & heal cache
     await withBrowser(async (page) => {
-      let hits = 1;
+      let hits = 3;
       route = (req) => (req.url.includes(garageJsB) && hits > 0 ? (hits--, portA) : portB);
       proxy.clear();
       await page.goto(`${base}/garage/`);
-      const ready1 = await page.until(`window.__garage?.ready === true`, 12000);
+      const ready1 = await page.until(`window.__garage?.ready === true`, 22000);
       const runs1 = await page.evaluate(`window.__skewGarageRuns || 0`);
-      const hit404 = proxy.logs.find((l) => l.url === `/${garageJsB}` && l.status === 404);
+      const hit404s = proxy.logs.filter((l) => l.url === `/${garageJsB}` && l.status === 404);
       const healedCanonical = proxy.logs.some((l) => l.url === `/${garageJsB}` && l.status === 200);
       // Navigate to /garage/ a second time (normal navigation, NO SW): canonical HTTP cache entry must be healed (0 404s, 0 retries)
       proxy.clear();
@@ -329,17 +331,17 @@ async function main() {
       const ready2 = await page.until(`window.__garage?.ready === true`, 12000);
       const runs2 = await page.evaluate(`window.__skewGarageRuns || 0`);
       const secondPage404s = await page.evaluate(`performance.getEntriesByType('resource').filter(r => r.responseStatus >= 400).length`);
-      if (!ready1 || runs1 !== 1 || !hit404?.cc.includes('31536000') || !healedCanonical || !ready2 || runs2 !== 1 || secondPage404s !== 0) {
-        bad.push(`4 /garage/ no-SW immutable 404: ready1=${!!ready1}, runs1=${runs1}, 404cc=${JSON.stringify(hit404?.cc)}, healed=${healedCanonical}, ready2=${!!ready2}, runs2=${runs2}, second404s=${secondPage404s}`);
+      if (!ready1 || runs1 !== 1 || hit404s.length !== 3 || !hit404s[0]?.cc.includes('31536000') || !healedCanonical || !ready2 || runs2 !== 1 || secondPage404s !== 0) {
+        bad.push(`4 /garage/ no-SW multi-404: ready1=${!!ready1}, runs1=${runs1}, 404s=${hit404s.length}, 404cc=${JSON.stringify(hit404s[0]?.cc)}, healed=${healedCanonical}, ready2=${!!ready2}, runs2=${runs2}, second404s=${secondPage404s}`);
       }
-      log('4 /garage/ (no SW, immutable)', `ready1=${!!ready1}, runs=${runs1}, healed=${healedCanonical}, nav2=${!!ready2}(runs=${runs2}, 404s=${secondPage404s})`);
+      log('4 /garage/ (no SW, 3x 404)', `ready1=${!!ready1}, runs=${runs1}, 404s=${hit404s.length}, healed=${healedCanonical}, nav2=${!!ready2}(runs=${runs2}, 404s=${secondPage404s})`);
     });
 
     // 5. /garage/ WITHOUT SW, persistent 404 on assets/garage-*.js -> replaces "Loading" with short line + Reload button
     await withBrowser(async (page) => {
       route = (req) => (req.url.includes(garageJsB) ? portA : portB);
       await page.goto(`${base}/garage/`);
-      const gotPrompt = await page.until(`(() => { const s = document.getElementById('status'); return !!(s && !s.hidden && s.querySelector('button') && /reload/i.test(s.textContent)); })()`, 6000);
+      const gotPrompt = await page.until(`(() => { const s = document.getElementById('status'); return !!(s && !s.hidden && s.querySelector('button') && /reload/i.test(s.textContent)); })()`, 22000);
       const statusText = await page.evaluate(`document.getElementById('status')?.textContent || ''`);
       if (!gotPrompt) bad.push(`5 /garage/ fallback prompt: status=${JSON.stringify(statusText)}`);
       log('5 /garage/ reload prompt', `ok=${!!gotPrompt}, status=${JSON.stringify(statusText)}`);
@@ -358,22 +360,23 @@ async function main() {
       log('6 /garage/ CSS (no SW)', `ok=${!!ok}, 404=${hit404} -> healed200=${healed}`);
     });
 
-    // 7. /watch/explorer/ WITHOUT SW: (a) 1-shot 404 on assets/viewer-*.js recovers once; (b) persistent 404 shows Reload
+    // 7. /watch/explorer/ WITHOUT SW: (a) 2 consecutive 404s on assets/viewer-*.js recover once; (b) persistent 404 shows Reload
     await withBrowser(async (page) => {
-      let hits = 1;
+      let hits = 2;
       route = (req) => (req.url.startsWith('/sw.js') ? -1 : req.url.includes(viewerJsB) && hits > 0 ? (hits--, portA) : portB);
       proxy.clear();
       await page.goto(`${base}/watch/explorer/`);
-      const showing = await page.until(`(() => { const s = document.getElementById('dialStage'); return !!(s && s.classList.contains('full') && !s.classList.contains('loading') && document.querySelector('canvas.watch3d')); })()`, 20000);
+      const showing = await page.until(`(() => { const s = document.getElementById('dialStage'); return !!(s && s.classList.contains('full') && !s.classList.contains('loading') && document.querySelector('canvas.watch3d')); })()`, 25000);
       const runs = await page.evaluate(`window.__skewViewerRuns || 0`);
+      const seen404 = proxy.logs.filter((l) => l.url === `/${viewerJsB}` && l.status === 404).length;
       const healed = proxy.logs.some((l) => l.url === `/${viewerJsB}` && l.status === 200);
-      if (!showing || runs !== 1 || !healed) bad.push(`7a /watch/ viewer retry (no SW): showing=${!!showing}, runs=${runs}, healed=${healed}`);
-      log('7a /watch/ viewer (no SW)', `showing=${!!showing}, runs=${runs}, healed=${healed}`);
+      if (!showing || runs !== 1 || seen404 !== 2 || !healed) bad.push(`7a /watch/ viewer retry (no SW): showing=${!!showing}, runs=${runs}, 404s=${seen404}, healed=${healed}`);
+      log('7a /watch/ viewer (no SW, 2x)', `showing=${!!showing}, runs=${runs}, 404s=${seen404}, healed=${healed}`);
     });
     await withBrowser(async (page) => {
       route = (req) => (req.url.startsWith('/sw.js') ? -1 : req.url.includes(viewerJsB) ? portA : portB);
       await page.goto(`${base}/watch/explorer/`);
-      const gotPrompt = await page.until(`(() => { const w = document.getElementById('dialWait'); return !!(w && w.querySelector('button') && /reload/i.test(w.textContent)); })()`, 6000);
+      const gotPrompt = await page.until(`(() => { const w = document.getElementById('dialWait'); return !!(w && w.querySelector('button') && /reload/i.test(w.textContent)); })()`, 22000);
       const text = await page.evaluate(`document.getElementById('dialWait')?.textContent || ''`);
       if (!gotPrompt) bad.push(`7b /watch/ reload prompt: dialWait=${JSON.stringify(text)}`);
       log('7b /watch/ reload prompt', `ok=${!!gotPrompt}, dialWait=${JSON.stringify(text)}`);
@@ -407,10 +410,36 @@ async function main() {
     await withBrowser(async (page) => {
       route = (req) => (req.url.startsWith('/sw.js') ? -1 : req.url.includes(benchJsB) ? portA : portB);
       await page.goto(`${base}/benchmarks/`);
-      const gotPrompt = await page.until(`(() => { const w = document.querySelector('#groups .wait'); return !!(w && w.querySelector('button') && /reload/i.test(w.textContent)); })()`, 6000);
+      const gotPrompt = await page.until(`(() => { const w = document.querySelector('#groups .wait'); return !!(w && w.querySelector('button') && /reload/i.test(w.textContent)); })()`, 20000);
       const text = await page.evaluate(`document.querySelector('#groups .wait')?.textContent || ''`);
       if (!gotPrompt) bad.push(`9b /benchmarks/ reload prompt: wait=${JSON.stringify(text)}`);
       log('9b /benchmarks/ reload prompt', `ok=${!!gotPrompt}, wait=${JSON.stringify(text)}`);
+    });
+
+    // 10. /watch/explorer/ WITHOUT SW under 16 s 50/50 flip-flop rollout (Build A/B alternating on watch3d chunks +
+    //     index.html): per-file retries keep the loading dial up and render 3D watch without reloading or falling back to flat dial.
+    await withBrowser(async (page) => {
+      let n = 0;
+      let start = 0;
+      route = (req) => {
+        if (req.url.startsWith('/sw.js')) return -1;
+        if (!start && req.url.includes('/watch3d/')) start = Date.now();
+        if (start && Date.now() - start < 16000) {
+          if (/^\/+(?:index\.html)?$/.test(req.url.split('?')[0])) return portA;
+          if (/\/watch3d\/(?:kit\/c-|watches\/)/.test(req.url)) return ++n % 2 ? portA : portB;
+        }
+        return portB;
+      };
+      proxy.clear();
+      await page.goto(`${base}/watch/explorer/?light=classic`);
+      const showing = await page.until(`(() => { const s = document.getElementById('dialStage'); return !!(s && (s.dataset.watch3dFail || (s.classList.contains('full') && !s.classList.contains('loading') && document.querySelector('canvas.watch3d')))); })()`, 45000);
+      const fail = await page.evaluate(`document.getElementById('dialStage')?.dataset.watch3dFail || null`);
+      const cls = await page.evaluate(`document.getElementById('dialStage')?.className || ''`);
+      const reloaded = await page.evaluate(`!!sessionStorage.getItem('wbm-3d-reload')`);
+      const ok = !!showing && !fail && !reloaded;
+      const chunk404s = proxy.logs.filter((l) => /\/watch3d\/kit\/c-/.test(l.url) && l.status === 404).length;
+      if (!ok || chunk404s < 2) bad.push(`10 /watch/ 16s flip-flop: ok=${ok}, reloaded=${reloaded}, class=${JSON.stringify(cls)}, chunk404s=${chunk404s}, fail=${fail}`);
+      log('10 /watch/ 16s flip-flop', `ok=${ok}, reloaded=${reloaded}, chunk404s=${chunk404s}, class=${JSON.stringify(cls)}`);
     });
   } finally {
     if (proxy) await proxy.stop();
