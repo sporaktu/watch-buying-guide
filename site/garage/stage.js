@@ -10,7 +10,7 @@ const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TUR
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
 
 /** What each level leaves out. The shapes and the paint are the same at all four; reach: how near a tire has to be to get its fine tread, in mm. */
-const LEVEL = { full: { samples: 4, fine: 1, reach: 4200 }, tablet: { samples: 4, fine: 1, reach: 3000 }, light: { samples: 4, fine: 0, reach: 2000 }, lightest: { samples: 0, fine: 0, reach: 1500 } };
+const LEVEL = { full: { samples: 4, fine: 1, reach: 3400 }, tablet: { samples: 4, fine: 1, reach: 3000 }, light: { samples: 4, fine: 0, reach: 2000 }, lightest: { samples: 0, fine: 0, reach: 1500 } };
 
 export async function mount(box, { build, colours, shadeUrl, look = 'light', colour, wheels = 'forged', still = false, extras = {}, onReady, onView } = {}) {
   const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now();
