@@ -81,7 +81,7 @@ Rebuilt on 28 December 2026 (branch `sporaktu/black-bay-one-41-bracelet`), after
   link of the sibling 7941, whose bracelet looks the same from above and is another one from the side.
 - **How sure:** straightened by the camera their dials give, the end faces read 1.5 to 1.8 long to 1 high. 1.8 is built, and it lies on the dealer's photograph from the same camera. The
   thickness could be off by 0.4 mm. No picture of the inside of a 79680's bracelet was found; the 79640's shows flat backs.
-- **Between the links** is a slit of 0.35. The cross-piece lies on its outer side. A thin dark sheet at the slit's narrowest line stands in for what one would see through it.
+- **Between the links** is a slit of 0.35 where the chain runs straight, 0.14 at its tightest joint (13 degrees), and still 0.1 at 18 degrees. The cross-piece lies on its outer side. A thin dark sheet at the slit's narrowest line stands in for what one would see through it.
 - **The hatching** was the cross-piece's foot and the old dark sheet's floor lying at the same height, 0.95 under the pins, so the graphics card drew now one and now the other.
 - **Side faces between the rows** are polished above the pins' line and satin below it, as on the sibling's inside pictures; polished all over they flashed white.
 
