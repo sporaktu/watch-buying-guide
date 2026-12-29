@@ -91,7 +91,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
   {
     const uG = D.uOfZ(GATE), lampIn = D.uOfZ(694);
     const o = [[2652, 930, 4], ...rev(SEAM.rear).slice(1), ...arcR.filter(p => p[0] > 2672 && p[1] > 360), [3603, 330, 10], [uG, 316, 6], [uG, 930, 6]];
-    const lamp = [[3650, 470, 12], [lampIn, 462, 16], [lampIn, 797, 16], [3626, 792, 12], [3622, 640, 40]];
+    const at = (z, y) => { const o = [0, 0, 0]; let a = 690, b = 900; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; D.shell(D.uOfZ(m), y, o); if (o[2] < z) a = m; else b = m; } return D.uOfZ(a); }, lamp = [[at(852, 471), 471, 20], [lampIn, 462, 16], [lampIn, 797, 16], [at(833, 790), 790, 16], [at(847, 725), 725, 40], [at(858, 630), 630, 60], [at(863, 512), 512, 30]];
     // the fuel door is on the driver's side only [R]
     const fuel = [[3250, 758, 12], [3254, 858, 14], [3441, 857, 34], [3438, 741, 12]];
     const quarter = (holes) => lined('quarter', { surf: D.shell, outline: o, holes, ku: knots(2640, uG, 60, [[2716, 76, 9], [3625, 100, 14]]), kv: knots(300, 940, 48, [[880, 58, 5], [476, 20, 5], [814, 6, 4], [D.GROOVE_Y, 14, 9]]), corner: 0, note: say('quarter') });
@@ -154,13 +154,14 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     else { const u = S.uAt(2664); mk('flare-door', [[3, 2], [u, 2], [u, 110, 30], [3, 118]]); const T = S.uLip(538); mk(n, [[u + 1, 2], [S.len - 3, 2], [S.len - 3, S.wide, 30], [T, S.wide, 4], [T, 119], [u + 1, 113, 20]]);
       // the black step pad on the leg: a frame, and a field of fine ribs that is narrower at its top
       const pad = [[3, 120], [T - 1, 118], [T - 1, S.wide], [3, S.wide, 8]]; add('flare-step', panel({ surf: S.surf, outline: pad, ku, kv, gap: 1, roll: 3, flange: 20, back: true, side: -1, corner: 2, steps: 3, note: say('flare-step') }), M.trim);
-      const R = []; for (let a = 26; a < T - 24; a += 7.2) { const v0 = D.lerp(141, 178, D.smooth(T * 0.60, T * 0.72, a)); const V = (detail.k < 1 ? [0, 0.27, 0.47, 0.63, 1] : [0, 0.2, 0.36, 0.47, 0.58, 0.72, 1]).map(t => D.lerp(v0, 232, t)); R.push(drape(plate([...V.map(v => [a, v, 0]).reverse(), ...V.map(v => [a + 3.6, v, 0])], 2.6, { e: 1.1, corner: 0, n: 1 }), S.surf, -1)); } add('flare-ribs', merge(R), M.trim); }
+      const R = []; for (let a = 26, p = detail.k < 0.5 ? 12 : 7.2; a < T - 24; a += p) { const v0 = D.lerp(141, 178, D.smooth(T * 0.60, T * 0.72, a)); const V = (detail.k < 1 ? [0, 0.27, 0.47, 0.63, 1] : [0, 0.2, 0.36, 0.47, 0.58, 0.72, 1]).map(t => D.lerp(v0, 232, t)); R.push(drape(plate([...V.map(v => [a, v, 0]).reverse(), ...V.map(v => [a + p / 2, v, 0])], 2.6, { e: 1.1, corner: 0, n: 1 }), S.surf, -1)); } add('flare-ribs', merge(R), M.trim); }
   }
   // what stands behind the gaps
   {
-    const J = [], K = []; let to = J; const both = (o) => { const g = jamb(o); to.push(g, mirrorZ(g)); }, one = (o) => to.push(jamb(o)), R = D.ROOF, W = R.z + R.len;
+    const J = [], K = [], N = []; let to = N; const both = (o) => { const g = jamb(o); to.push(g, mirrorZ(g)); }, one = (o) => to.push(jamb(o)), R = D.ROOF, W = R.z + R.len;
     both({ surf: D.shell, line: SEAM.front.filter(p => p[1] < 850), deep: 24 }); both({ surf: D.shell, line: SEAM.mid.filter(p => p[1] < 850), deep: 24 });
     both({ surf: D.shell, line: [...SEAM.rear.slice(0, -1), [2653, 905]], deep: 24 });
+    to = J;
     both({ surf: D.shell, line: [[D.uOfZ(GATE), 330], [D.uOfZ(GATE), 905]], deep: 24 });
     both({ surf: D.fender, line: [[-560, 905], [0, 915], [480, 915]], deep: 26, wide: 26 });
     for (const L of [arcF.slice(1, -1), arcR.slice(1, -1)]) both({ surf: D.shell, line: L.map(([x, y]) => [Math.min(3590, Math.max(-440, x)), y]), deep: 16, wide: 26, step: 60 });
@@ -172,12 +173,12 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     const wall = (surf, pts) => both({ surf, line: pts, deep: 22, wide: 30 });
     wall((u, v, o) => { o[0] = u; o[1] = v; o[2] = D.glassZ(Math.min(u, 3400), v); return o; }, [[1080, 1348], [2560, 1348]]);
     wall(D.topShell, [[2566, RIM], [D.uOfZ2(0), RIM]]); wall(D.topShell, [[3441, 945], [3414, 1344], [3412, RIM - 4]]); wall(D.topShell, [[2560, 930], [D.uOfZ2(0), 930]]);
-    to = J; wall((u, v, o) => { o[0] = u; o[1] = v; o[2] = D.glassZ(u, v) - 6; return o; }, [[760, 884], [2470, 884], [2560, 932]]); to = K;
+    to = N; wall((u, v, o) => { o[0] = u; o[1] = v; o[2] = D.glassZ(u, v) - 6; return o; }, [[760, 884], [2470, 884], [2560, 932]]); to = K;
     wall(D.topShell, [[2722, 962], [3414, 960], [3384, 1344], [2702, 1347], [2722, 962]]); wall(D.topShell, [[D.uOfZ2(0), 938], [D.uOfZ2(650), 938], [D.uOfZ2(616), 1348], [D.uOfZ2(0), 1348]]);
     to = J; const S = [[-697, 948], [697, 948], [635, 1353], [-635, 1353], [-697, 948]]; one({ surf: D.shield, line: S, deep: 22, wide: 22 });
     // the header is three pieces: two thin joints at each side
     const seams = []; for (const u of [484, 541]) for (const s of [1, -1]) seams.push(drape(plate([[s * u - 1.5, 1358, 0], [s * u + 1.5, 1358, 0], [s * u + 1.5, 1400, 0], [s * u + 1.5, 1452, 0], [s * u - 1.5, 1452, 0], [s * u - 1.5, 1400, 0]].flatMap((p, i, A) => { const q = A[(i + 1) % A.length], n = Math.max(1, Math.round(Math.abs(q[1] - p[1]) / 5 + 1e-6)); return Array.from({ length: n }, (_, j) => [D.lerp(p[0], q[0], j / n), D.lerp(p[1], q[1], j / n), 0]); }), 1.5, { e: 0.4, corner: 0, n: 1 }), D.shield)); J.push(...seams);
-    add('jambs', merge(J), M.dark, false); add('roof-jambs', merge(K), M.dark, false);
+    add('jambs', merge(J), M.dark, false); add('door-belt', merge(N), M.dark, false); add('roof-jambs', merge(K), M.dark, false);
   }
   // the ledge the top stands on, from the rear door round the corner to the gate: it closes what the top leaves open there
   if (!plain) {
@@ -194,6 +195,8 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
   // the panels' other side, seen through the glass: dark lining
   if (!plain) for (const m of [...G.children]) if (/^(roof|hardtop|shield-frame|door-frame|door-front|door-rear|quarter$|gate)/.test(m.name)) { const L = coarse[m.name], one = L && L.map(o => panel({ ...o, ku: wide(o.ku), kv: wide(o.kv), rollSteps: 1, note: null })), o = new THREE.Mesh(!L ? m.geometry : /^(door|hardtop$|roof-front)/.test(m.name) ? merge(one.flatMap(g => [g, mirrorZ(g)])) : m.name === 'quarter' ? merge([one[0], mirrorZ(one[1])]) : merge(one), M.lining); o.name = m.name + ' inside'; G.add(o); }
   // the hard top is a group of its own, so that it can come off or another can take its place
-  if (!plain) { const T = new THREE.Group(); T.name = 'top'; for (const m of [...G.children]) if (/^(roof|hardtop|quarter-glass|rear-glass|seal-top)/.test(m.name)) T.add(m); G.add(T); }
+  if (!plain) { const T = new THREE.Group(); T.name = 'top'; for (const m of [...G.children]) if (/^(roof|hardtop|quarter-glass|rear-glass|seal-top)/.test(m.name)) T.add(m); G.add(T);
+    // and so are the doors
+    const R = new THREE.Group(); R.name = 'doors'; for (const m of [...G.children]) if (/^(door|belt|seal-front|seal-rear)/.test(m.name)) R.add(m); G.add(R); }
   return G;
 }

@@ -18,6 +18,15 @@ export function roundBox(w, h, d, r = 4, n = 3) {
   n = fewer(n);
   r = Math.min(r, w / 2, h / 2, d / 2);
   const pos = [], nor = [], uv = [], idx = [], H = [w / 2 - r, h / 2 - r, d / 2 - r];
+  // at the lightest level a rounded edge is one strip that shades from one face over to the next: six faces, twelve strips, eight corners
+  if (n === 1 && detail.k < 0.5) {
+    const at = (c, f) => 3 * c + f, tri = (...t) => { const [p, q, o] = t.map(i => pos.slice(3 * i, 3 * i + 3)), a = q.map((x, k) => x - p[k]), b = o.map((x, k) => x - p[k]), out = p.map((x, k) => x + q[k] + o[k]); idx.push(...((a[1] * b[2] - a[2] * b[1]) * out[0] + (a[2] * b[0] - a[0] * b[2]) * out[1] + (a[0] * b[1] - a[1] * b[0]) * out[2] < 0 ? [t[0], t[2], t[1]] : t)); };
+    for (let c = 0; c < 8; c++) for (let f = 0; f < 3; f++) { const q = [0, 1, 2].map(k => (c >> k & 1 ? 1 : -1) * (H[k] + (k === f ? r : 0))); pos.push(...q); nor.push(...[0, 1, 2].map(k => (k === f ? (c >> k & 1 ? 1 : -1) : 0))); uv.push(q[(f + 1) % 3], q[(f + 2) % 3]); }
+    const quad = (a, b, c, e) => { tri(a, b, c); tri(a, c, e); };
+    for (let f = 0; f < 3; f++) { const g = (f + 1) % 3, h = (f + 2) % 3, G = 1 << g, K = 1 << h, F = 1 << f; for (const s of [0, F]) quad(at(s, f), at(s + G, f), at(s + G + K, f), at(s + K, f)); for (const u of [0, G]) for (const v of [0, K]) quad(at(u + v, g), at(u + v + F, g), at(u + v + F, h), at(u + v, h)); }
+    for (let c = 0; c < 8; c++) tri(at(c, 0), at(c, 1), at(c, 2));
+    return geometry(pos, nor, uv, idx);
+  }
   const line = []; for (let i = 0; i <= n; i++) line.push([-1, -Math.tan(Math.PI / 4 * (1 - i / n))]); for (let i = 0; i <= n; i++) line.push([1, Math.tan(Math.PI / 4 * i / n)]);
   for (let f = 0; f < 6; f++) {
     const a = f >> 1, b = (a + 1) % 3, c = (a + 2) % 3, s = f & 1 ? 1 : -1, base = pos.length / 3, m = line.length;

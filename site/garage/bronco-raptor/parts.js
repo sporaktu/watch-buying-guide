@@ -27,10 +27,23 @@ export const SLOTS = [
     { id: 'phantom', name: 'ADD Phantom', about: 'Addictive Desert Designs Phantom. $1,698.98 without the lights.', note: 'Made for the Raptor. Takes a spare of up to 37 in. on Ford’s carrier.', make: (M, o) => import('./parts/phantom-rear.js').then(m => m.build(M, o)) },
   ] },
 ];
+/** What bolts on and comes off again, each by itself. `stock` makes way for it; `off` names the add-ons that need the same place; `needs` says which part
+ *  has to be on the truck for it (slot: choice). */
+export const ADDONS = [
+  { id: 'lightbar', name: 'Rigid windshield light bar', price: '$895', about: 'Ford Performance by Rigid, M-15200K-BRL. $895.', note: 'Ford lists it as compatible with the Bronco Raptor.', off: ['roofbar', 'rack'], make: (M, o) => import('./parts/lightbar.js').then(m => m.build(M, o)) },
+  { id: 'roofbar', name: 'Baja Designs roof lights', price: '$2,141.95', about: 'Baja Designs XL Linkable roof kit, eight XL Sport lamps. From $2,141.95.', note: 'Baja Designs lists the Bronco Raptor.', off: ['lightbar', 'rack'], make: (M, o) => import('./parts/roofbar.js').then(m => m.build(M, o)) },
+  { id: 'pillar', name: 'Baja Designs pillar lights', price: '$951.95', about: 'Baja Designs XL80 A-pillar kit, two lamps. From $951.95.', note: 'Baja Designs lists the Bronco Raptor.', make: (M, o) => import('./parts/pillar.js').then(m => m.build(M, o)) },
+  { id: 'winch', name: 'Warn winch', price: '$1,079.98', about: 'Warn VR EVO 10-S, $729.99, on Turn Offroad’s winch plate, $349.99.', note: 'Turn Offroad lists the plate for the Raptor’s own bumper. Warn does not say that the winch fits the Raptor. Ford’s parking sensors have to move.', needs: { front: 'stock' }, stock: ['tow-hooks'], make: (M, o) => import('./parts/winch.js').then(m => m.build(M, o)) },
+  { id: 'rack', name: 'DV8 roof rack', price: '$999.99', about: 'DV8 Offroad roof rack, RRBR-02. $999.99.', note: 'DV8 shows it on a Raptor. It needs Ford’s hard top, and DV8 says that it does not fit a painted one.', needs: { top: 'hard' }, off: ['lightbar', 'roofbar'], make: (M, o) => import('./parts/rack.js').then(m => m.build(M, o)) },
+  { id: 'sliders', name: 'RTR rock sliders', price: '$999.99', about: 'RTR rock sliders for four doors. $999.99.', note: 'RTR lists the Bronco Raptor. They take the place of Ford’s steps.', stock: ['step'], make: (M, o) => import('./parts/sliders.js').then(m => m.build(M, o)) },
+  { id: 'grille', name: 'RTR grille', price: '$799.99', about: 'RTR grille with LED lights. $799.99, sold out when this was checked.', note: 'RTR shows it on a Raptor. Ford’s headlamps stay.', stock: ['grille'], make: (M, o) => import('./parts/rtr-grille.js').then(m => m.build(M, o)) },
+  { id: 'tubedoors', name: 'Rough Country tube doors', price: '$899.95', about: 'Rough Country tube doors, all four. $899.95.', note: 'Rough Country lists the Bronco Raptor but shows them only on a regular Bronco. For off-road use only.', stock: ['doors', 'door-handles', 'door-cards'], make: (M, o) => import('./parts/tubedoors.js').then(m => m.build(M, o)) },
+  { id: 'xbrace', name: 'IAG tailgate brace', price: '$699.99', about: 'IAG X-Brace for the spare’s carrier. $699.99.', note: 'Made for the Raptor. It takes the place of both of Ford’s tailgate hinges.', stock: ['gate-hinge'], make: (M, o) => import('./parts/xbrace.js').then(m => m.build(M, o)) },
+];
 /** The shape behind a choice: some choices are another finish of the same shape. */
 export const shapeOf = (item) => item.like || item.id;
 /** Every part that is not the truck's own, by the name its baked light goes by. */
-export const EXTRAS = SLOTS.flatMap(slot => slot.items.filter(i => i.make).map(item => ({ name: `${slot.id}-${item.id}`, slot, item })));
+export const EXTRAS = [...SLOTS.flatMap(slot => slot.items.filter(i => i.make).map(item => ({ name: `${slot.id}-${item.id}`, slot, item }))), ...ADDONS.map(item => ({ name: `add-${item.id}`, slot: { id: 'add', stock: item.stock || [] }, item }))];
 /** Whether a group of the truck stands there when `slot` has been given a part of its own. */
 export const isStock = (slot, o) => o.isGroup && slot.stock.includes(o.name);
 /** Builds a part. Its group is named for its place and itself, so that no two meshes of the truck go by one name. */

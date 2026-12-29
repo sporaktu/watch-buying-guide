@@ -6,7 +6,7 @@ import { pickQuality, holdTo } from '../watch3d/kit/quality.js';
 import { ROOM, makeRoom, makeGround, lookOf, toneCurve } from './studio.js';
 import { makeShared, makeMaterials, onFlare } from './materials.js';
 import { loadShade, LEVELS } from './baked.js';
-import { shapeOf, isStock } from './bronco-raptor/parts.js';
+import { shapeOf } from './bronco-raptor/parts.js';
 
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
@@ -14,7 +14,7 @@ export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 
 /** The levels: which cut of the truck each shows (baked.js), and how its edges are smoothed. */
 const LEVEL = { full: { ...LEVELS.full, cut: 'full', samples: 4 }, tablet: { ...LEVELS.full, cut: 'full', samples: 4, reach: 3000 }, light: { ...LEVELS.light, cut: 'light', samples: 4 }, lightest: { ...LEVELS.lightest, cut: 'lightest', samples: 0 } };
 
-export async function mount(box, { build, colours, lightUrl, look = 'light', colour, slots = [], extrasOf = [], makePart, still = false, extras = {}, onReady, onView } = {}) {
+export async function mount(box, { build, colours, lightUrl, look = 'light', colour, slots = [], addons = [], extrasOf = [], makePart, still = false, extras = {}, onReady, onView } = {}) {
   const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now(); detail.k = level.detail;
   const canvas = document.createElement('canvas'); canvas.className = 'garage3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: level.samples > 0, alpha: true, powerPreference: 'default' });
@@ -31,10 +31,12 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   H.built = performance.now() - t0;
 
   // the parts that can be swapped: made and lit when first asked for, then only shown or hidden
-  const worn = Object.fromEntries(slots.map(s => [s.id, s.items[0].id])), made = new Map(); let asked = 0;
+  const worn = Object.fromEntries(slots.map(s => [s.id, s.items[0].id])), bolted = new Set(), made = new Map(), places = new Set([...slots, ...addons].flatMap(s => s.stock || [])); let asked = 0;
   const show = () => {
-    let drop = 0; const names = []; truck.traverse(o => { if (slots.some(s => isStock(s, o))) o.visible = !slots.some(s => isStock(s, o) && shapeOf(s.items.find(i => i.id === worn[s.id])) !== s.items[0].id); }); for (const s of slots) { const item = s.items.find(i => i.id === worn[s.id]), shape = shapeOf(item), kept = s.items[0].id === shape; for (const i of s.items) { const g = made.get(`${s.id}-${i.id}`); if (g) g.visible = i.id === shape; } if (!kept) { names.push(`${s.id}-${shape}`); made.get(`${s.id}-${shape}`)?.userData.finish?.(item.finish); } drop = Math.max(drop, item.drop || 0); }
-    shade.wear(names); lit(); ground.position.y = -drop; H.drop = drop; H.worn = { ...worn }; dirty = true;
+    let drop = 0; const names = [], away = new Set(); for (const s of slots) { const item = s.items.find(i => i.id === worn[s.id]), shape = shapeOf(item), kept = s.items[0].id === shape; for (const i of s.items) { const g = made.get(`${s.id}-${i.id}`); if (g) g.visible = i.id === shape; } if (!kept) { for (const n of s.stock) away.add(n); names.push(`${s.id}-${shape}`); made.get(`${s.id}-${shape}`)?.userData.finish?.(item.finish); } drop = Math.max(drop, item.drop || 0); }
+    for (const a of addons) { const on = bolted.has(a.id), g = made.get('add-' + a.id); if (g) g.visible = on; if (on) { names.push('add-' + a.id); for (const n of a.stock || []) away.add(n); } }
+    truck.traverse(o => { if (o.isGroup && places.has(o.name)) o.visible = !away.has(o.name); });
+    shade.wear(names); lit(); ground.position.y = -drop; H.drop = drop; H.worn = { ...worn }; H.bolted = [...bolted]; dirty = true;
   };
 
   // the view
@@ -47,7 +49,7 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
   }
   function size() {
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio, Math.sqrt(quality.pixels / (w * h)))); renderer.setSize(w, h, false); camera.aspect = w / h; dirty = true;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio, Math.sqrt(quality.pixels / (w * h)))); renderer.setSize(w, h, false); camera.aspect = w / h; dirty = true; if (H.ready) draw();      // a canvas is empty once its size has changed: draw before it is shown
   }
   /** Turns the studio so that its dark side is behind the eye. */
   function light() { const x = camera.position.x - ROOM.mid[0], z = camera.position.z - ROOM.mid[1], l = Math.hypot(x, z) || 1, s = x / l, c = z / l; shared.roomTurn.value.set(c, 0, -s, 0, 1, 0, s, 0, c); }
@@ -90,9 +92,17 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
     setLamps(on) { M.pipe.userData.lit(on); H.lamps = on; dirty = true; },
     /** Puts a part on: setPart('wheels', 'standard'). Asking again before the last one has come leaves the last one asked for. */
     async setPart(slot, id) {
-      const s = slots.find(q => q.id === slot), item = s?.items.find(i => i.id === id); if (!item) return false; const name = `${slot}-${shapeOf(item)}`, extra = extrasOf.find(e => e.name === name), turn = ++asked; s.asked = turn;
+      const s = slots.find(q => q.id === slot), item = s?.items.find(i => i.id === id); if (!item) return null; const name = `${slot}-${shapeOf(item)}`, extra = extrasOf.find(e => e.name === name), turn = ++asked; s.asked = turn;
       if (extra && !made.has(name)) { const [g, sad] = await Promise.all([makePart(M, extra, how), shade.add(name, lightUrl(level.cut, name))]); if (sad) H.notes.push(sad); if (!made.has(name)) { made.set(name, g); g.visible = false; truck.add(g); } }
-      if (gone || s.asked !== turn) return false; worn[slot] = id; show(); draw(); return true;
+      if (gone || s.asked !== turn) return null; worn[slot] = id; const changed = []; for (const a of addons) if (a.needs && slot in a.needs && a.needs[slot] !== id && bolted.delete(a.id)) changed.push(a.id); show(); draw(); return changed;
+    },
+    /** Bolts an add-on on or takes it off: setAddon('winch', true). What cannot be on with it comes off, or goes back to Ford's own; returns what else changed. */
+    async setAddon(id, on) {
+      const a = addons.find(q => q.id === id), name = 'add-' + id; if (!a) return null; const turn = ++asked; a.asked = turn; const extra = extrasOf.find(e => e.name === name);
+      if (on && !made.has(name)) { const [g, sad] = await Promise.all([makePart(M, extra, how), shade.add(name, lightUrl(level.cut, name))]); if (sad) H.notes.push(sad); if (!made.has(name)) { made.set(name, g); g.visible = false; truck.add(g); } }
+      if (gone || a.asked !== turn) return null; const changed = [];
+      if (on) { for (const o of a.off || []) if (bolted.delete(o)) changed.push(o); for (const [slot, v] of Object.entries(a.needs || {})) if (worn[slot] !== v) { worn[slot] = v; changed.push(slot); } bolted.add(id); } else bolted.delete(id);
+      show(); draw(); return changed;
     },
     async setGraphic(on) { if (on && !side) { const { graphic, AREA } = await extras.graphic(); side = [graphic(Math.min(2048, quality.texture)), AREA]; } M.paint.userData.side(on ? side[0] : null, on ? side[1] : null); H.graphic = on; dirty = true; },
     setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); ground.position.y = -(H.drop || 0); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
