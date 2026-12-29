@@ -14,6 +14,8 @@ import { FORMAT } from '../../site/watch3d/kit/baked-shape.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), W = path.join(ROOT, 'site/watch3d'), PRINTS = path.join(ROOT, 'tools/bake/shapes'), OUT = path.join(W, 'baked');
 const IMPORTS = /\b(?:from|import)\s*\(?\s*(['"`])(\.\.?\/[^'"`]+\.js)\1/g;
+// Above this many stale source hashes, a cold check would rebuild a large share of the catalogue; fail fast and ask for --refresh.
+export const STALE_LIMIT = 12;
 
 /** A hash of all the scripts a watch is made of, and of the reader of its shapes. */
 export function graphOf(id) {
@@ -72,9 +74,10 @@ export async function checkBakes(bad, ids = null, { quick = true } = {}) {
   const have = existsSync(OUT) ? readdirSync(OUT).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
   // What was found good on this PC is remembered, so that a change of a color costs its watch's build once.
   const notes = path.join(tmpdir(), `watch3d-bakes-${process.getuid?.() ?? ''}.json`); let good = {}; try { good = JSON.parse(readFileSync(notes, 'utf8')); } catch { /* none yet */ }
-  const again = [], again2 = (id) => `Its baked shading is out of date: node tools/bake.mjs ${id}`;
+  const again = [], stale = [], again2 = (id) => `Its baked shading is out of date: node tools/bake.mjs ${id}`; let checked = 0;
   for (const id of have) {
     if (ids && !ids.includes(id)) continue;
+    checked++;
     if (!existsSync(path.join(W, 'watches', id, 'index.js'))) { bad(`site/watch3d/baked/${id}.json is of a watch that is gone: remove it, its folder and tools/bake/shapes/${id}.json`); continue; }
     const index = JSON.parse(readFileSync(path.join(OUT, `${id}.json`), 'utf8')), lost = [...new Set(index.shapes.flat())].filter((f) => !existsSync(path.join(OUT, id, `${f}.bin`)));
     if (lost.length || !existsSync(path.join(PRINTS, `${id}.json`))) { bad(`${id}: files of its baked shading are missing. ${again2(id)}`); continue; }
@@ -82,9 +85,16 @@ export async function checkBakes(bad, ids = null, { quick = true } = {}) {
     const torn = readdirSync(path.join(OUT, id)).find((f) => { try { return `${createHash('sha256').update(gunzipSync(readFileSync(path.join(OUT, id, f)))).digest('hex').slice(0, 12)}.bin` !== f; } catch { return true; } });
     if (torn) { bad(`${id}: ${torn} of its baked shading is damaged. ${again2(id)}`); continue; }
     const print = readFileSync(path.join(PRINTS, `${id}.json`), 'utf8'), source = /"source":"(\w+)"/.exec(print)[1], graph = graphOf(id), key = createHash('sha256').update(print + graph).digest('hex').slice(0, 20);
+    if (source !== graph) stale.push(id);
     if (quick && (source === graph || good[id] === key)) continue;
     again.push([id, key]);
   }
+  if (quick && stale.length > STALE_LIMIT) {
+    bad(`tools/bake/shapes/: ${stale.length} of ${checked} watches have stale source marks (limit ${STALE_LIMIT}), which would force a cold rebuild. Refresh unchanged marks with: node tools/bake.mjs --refresh`);
+    return;
+  }
+  if (again.length) console.log(`bake check: rebuilding ${again.length} of ${checked} watch shape${again.length === 1 ? '' : 's'}${quick && stale.length !== again.length ? ` (${stale.length} stale)` : ''}`);
+  else if (quick && stale.length) console.log(`bake check: 0 rebuilt (${stale.length} of ${checked} stale, served from cache)`);
   if (!again.length) return;
   const limit = Number(process.env.BAKE_WORKERS) || Math.min(8, availableParallelism() - 1);
   const some = Math.min(again.length, Math.max(1, limit)); let next = 0;
@@ -96,6 +106,42 @@ export async function checkBakes(bad, ids = null, { quick = true } = {}) {
     more();
   })));
   try { mkdirSync(path.dirname(notes), { recursive: true }); writeFileSync(notes, JSON.stringify(good)); } catch { /* it is only remembered */ }
+}
+
+/** Rebuilds each watch whose source mark is stale and refreshes its mark in tools/bake/shapes/ only when the rebuilt shape record matches byte for byte. */
+export async function refreshMarks(ids = null) {
+  const have = existsSync(OUT) ? readdirSync(OUT).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort() : [];
+  const todo = [], refreshed = [], differing = []; let fresh = 0;
+  for (const id of have) {
+    if (ids && !ids.includes(id)) continue;
+    const printPath = path.join(PRINTS, `${id}.json`);
+    if (!existsSync(path.join(W, 'watches', id, 'index.js')) || !existsSync(printPath)) continue;
+    const storedText = readFileSync(printPath, 'utf8'), source = /"source":"(\w+)"/.exec(storedText)?.[1], graph = graphOf(id);
+    if (source === graph) { fresh++; continue; }
+    todo.push({ id, printPath, storedText, graph });
+  }
+  if (!todo.length) return { fresh, stale: 0, refreshed, differing };
+  const limit = Number(process.env.BAKE_WORKERS) || Math.min(8, availableParallelism() - 1);
+  const some = Math.min(todo.length, Math.max(1, limit)); let next = 0;
+  await Promise.all(Array.from({ length: some }, () => new Promise((done) => {
+    const w = new Worker(new URL(import.meta.url), { workerData: { bakes: true }, resourceLimits: { maxOldGenerationSizeMb: 6144 } }); let mine = null;
+    const more = () => { mine = todo[next++]; if (mine) w.postMessage({ id: mine.id, parts: true }); else { w.terminate(); done(); } };
+    w.on('message', ({ parts, why }) => {
+      if (!parts) { differing.push({ id: mine.id, why: why || 'failed to rebuild' }); more(); return; }
+      const was = JSON.parse(mine.storedText), moving = [...new Set(was.parts.filter((p) => p.m === 1).map((p) => p.n))];
+      if (printFor(was.source, was.format, moving, parts) === mine.storedText) {
+        writeFileSync(mine.printPath, printFor(mine.graph, was.format, moving, parts));
+        refreshed.push(mine.id);
+      } else {
+        differing.push({ id: mine.id, why: 'rebuilt shape record is not byte-for-byte identical to stored file' });
+      }
+      more();
+    });
+    w.on('error', (e) => { differing.push({ id: mine.id, why: e.message }); done(); });
+    more();
+  })));
+  refreshed.sort(); differing.sort((a, b) => a.id.localeCompare(b.id));
+  return { fresh, stale: todo.length, refreshed, differing };
 }
 
 if (!isMainThread && workerData?.bakes) parentPort.on('message', async ({ id, parts }) => { let why; try { if (parts) { parentPort.postMessage({ parts: await partsOf(id) }); return; } why = await compare(id); } catch (e) { why = `could not be built to look at its shapes (${e.message})`; } parentPort.postMessage({ why }); });
