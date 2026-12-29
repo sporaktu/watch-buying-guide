@@ -56,14 +56,15 @@ function shellFiles(PAGES, MOVED, bad) {
     .filter((e) => e.isFile() && test(e.name))
     .map((e) => path.relative(site, path.join(e.parentPath, e.name)).split(path.sep).join('/'));
   const pages = PAGES.map((p) => p.path + 'index.html');
+  const pageUrls = PAGES.map((p) => p.path || './');
   const files = [
-    ...pages, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css',
+    ...pageUrls, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css',
     'world/world.json',   // the Headquarters page's outline of the world; its map library (site/maplibre/) is large and is kept once used
     'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
     ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
     ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),
   ].sort();
-  for (const f of files) if (!existsSync(path.join(site, f))) bad(`shell: ${f} is missing`);
+  for (const f of files) if (!existsSync(path.join(site, f.endsWith('/') ? f + 'index.html' : f))) bad(`shell: ${f} is missing`);
   for (const p of PAGES) {
     const title = (/<title>([^<]*)<\/title>/.exec(readFileSync(path.join(site, p.path, 'index.html'), 'utf8')) || [])[1] || '';
     if (p.title && !title.startsWith(p.title + ' — ')) bad(`${p.path}index.html: its title is "${title}", and js/pages.js says "${p.title}"`);

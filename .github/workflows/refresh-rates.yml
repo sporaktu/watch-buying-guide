@@ -1,0 +1,31 @@
+name: Refresh daily exchange rates
+
+# Triggers a Cloudflare Workers Static Assets rebuild on weekdays after the ECB's ~16:00 CET reference-rate update.
+# Cloudflare Workers Builds runs `npm run build` (tools/build.mjs), which fetches fresh ECB rates into dist/data/rates.json
+# without committing to git and falls back to the committed site/data/rates.json if ECB is unreachable.
+on:
+  schedule:
+    # Mon-Fri at 16:30 UTC (after 16:00 CET in winter and 16:00 CEST in summer).
+    - cron: '30 16 * * 1-5'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh-rates
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Workers deploy hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "CLOUDFLARE_DEPLOY_HOOK_URL secret is not set yet; skipping."
+            exit 0
+          fi
+          curl --fail-with-body -sS --max-time 30 -X POST "$DEPLOY_HOOK_URL"
+          echo ""
