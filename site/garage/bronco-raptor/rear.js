@@ -27,8 +27,10 @@ function buildLamps(B, note) {
   const house = U([[834, 796, 14], [812, 813, 14], [690, 804, 6], [685, 468, 6], [816, 464, 18], [837, 486, 14]]);
   const up = U([[822, 768, 5], [742, 773, 6], [717, 748, 8], [717, 688, 6], [738, 672, 6], [786, 680, 10], [823, 712, 8]]), low = U([[823, 550, 6], [800, 574, 8], [728, 574, 6], [718, 558, 6], [719, 510, 6], [742, 482, 8], [808, 478, 8], [824, 491, 6]]), mid = U([[815, 649, 4], [718, 649, 4], [718, 602, 4], [815, 602, 4]]);
   const shrink = (P, k) => { const c = [0, 1].map(i => (Math.min(...P.map(p => p[i])) + Math.max(...P.map(p => p[i]))) / 2); return P.map(([x, y, r]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, r]); };
-  B.both(drape(plate(house, 62, { e: 6, corner: 4, n: 4, holes: [up, low, mid] }), face(-62)), 'trim');
-  B.both(drape(plate(dense(house, 40), 2, { e: 0.5, corner: 4, n: 1 }), face(-26)), 'dark');
+  // an open frame: the three lamps stand in it as boxes of their own [R]
+  const open = U([[823, 787, 12], [808, 802, 12], [698, 794, 8], [694, 477, 8], [812, 474, 14], [826, 490, 12]]);
+  B.both(drape(plate(house, 62, { e: 3, corner: 4, n: 3, holes: [open] }), face(-60)), 'trim');
+  B.both(drape(plate(dense(house, 40), 3, { e: 0.5, corner: 4, n: 1, holes: [shrink(up, 0.93), shrink(low, 0.93)] }), face(-17)), 'trim');
   for (const [P, c] of [[up, [768, 725]], [low, [768, 526]]]) {
     // a box of red plastic that stands out of the frame, its window set back, and three ribbed bars of light behind it [R]
     const win = shrink(P, 0.78);
@@ -48,8 +50,9 @@ function buildLamps(B, note) {
     if (detail.k >= 0.5) for (let i = -2; i <= 2; i++) B.both(roundBox(1.5, 13, 3, 0.6, 1).translate(3600 + i * 3.8, c[1] - 4, 839.6), 'inred');
   }
   // reversing lamp: a clear box with upright ribs
-  B.both(drape(plate(mid, 3, { e: 1, corner: 4 }), face(-6)), 'lamp'); studs(B, face(3), -766, 626, 94, 44, 4.7, 'clearprism');
-  B.both(drape(plate(mid, 22, { e: 4, corner: 4, n: 4 }), face(0)), 'lens');
+  B.both(drape(plate(shrink(mid, 1.03), 26, { e: 2, corner: 4, n: 2 }), face(-23)), 'lamp');
+  { const n = fewer(30, 14), w = 94 / n; for (let k = 0; k < n; k++) { const u = -813.5 + (k + 0.5) * w; B.both(drape(plate(box(u - w * 0.44, u + w * 0.44, 604, 647, 0), 6, { e: w * 0.4, corner: 0, n: 2 }), face(4)), 'clearprism'); } }
+  B.both(drape(plate(mid, 36, { e: 4, corner: 4, n: 4 }), face(-20)), 'lens');
   B.both(roundBox(40, 366, 168, 6, 1).translate(3556, 630, 737), 'dark'); 
   // the ribbed cover between them, wrapped round to the side
   const cover = U([[815, 556, 8], [822, 694, 14], [848, 721, 14], [872, 712, 14], [885, 692, 14], [886, 592, 14], [862, 560, 16]]), over = (d) => (u, v, o) => { const a = Math.abs(u); o[0] = 3683 + d - 0.0035 * Math.max(0, a - 826) ** 2; o[1] = v; o[2] = -u; return o; };

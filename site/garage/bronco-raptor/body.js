@@ -2,10 +2,10 @@
 import * as THREE from '../../watch3d/vendor/three.module.js';
 import { panel, knots, mirrorZ, jamb } from '../panel.js';
 import * as D from './dims.js';
-import { detail } from '../detail.js';
-import { merge, plate } from '../shapes.js';
+import { detail, fewer } from '../detail.js';
+import { merge, plate, geometry } from '../shapes.js';
 
-import { drape, dense } from '../bag.js';
+import { drape, dense, turnOver } from '../bag.js';
 import { roundPoly, insetPoly } from '../../watch3d/kit/geo.js';
 
 const { SEAM, FLARE_F, FLARE_R } = D;
@@ -178,6 +178,13 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     // the header is three pieces: two thin joints at each side
     const seams = []; for (const u of [484, 541]) for (const s of [1, -1]) seams.push(drape(plate([[s * u - 1.5, 1358, 0], [s * u + 1.5, 1358, 0], [s * u + 1.5, 1400, 0], [s * u + 1.5, 1452, 0], [s * u - 1.5, 1452, 0], [s * u - 1.5, 1400, 0]].flatMap((p, i, A) => { const q = A[(i + 1) % A.length], n = Math.max(1, Math.round(Math.abs(q[1] - p[1]) / 5 + 1e-6)); return Array.from({ length: n }, (_, j) => [D.lerp(p[0], q[0], j / n), D.lerp(p[1], q[1], j / n), 0]); }), 1.5, { e: 0.4, corner: 0, n: 1 }), D.shield)); J.push(...seams);
     add('jambs', merge(J), M.dark, false); add('roof-jambs', merge(K), M.dark, false);
+  }
+  // the ledge the top stands on, from the rear door round the corner to the gate: it closes what the top leaves open there
+  if (!plain) {
+    const run = (surf, u1, y) => { const L = [], at = [], o = [0, 0, 0]; let l = 0; for (let i = 0; i <= 160; i++) { surf(D.lerp(2662, u1, i / 160), y, o); if (i) l += Math.hypot(o[0] - L[i - 1][0], o[2] - L[i - 1][2]); L.push([...o]); at.push(l); } return (t) => { const w = t * l; let i = 1; while (i < 160 && at[i] < w) i++; const k = (w - at[i - 1]) / (at[i] - at[i - 1] || 1); return L[i].map((v, q) => D.lerp(L[i - 1][q], v, k)); }; };
+    const out = run(D.shell, D.uOfZ(646), 916), inn = run(D.topShell, D.uOfZ2(646), 940), n = fewer(48, 20), P = [[], []]; for (let i = 0; i <= n; i++) { const a = out(i / n), b = inn(i / n), l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, k = 1 + 14 / l; P[0].push([a[0], 916, a[2]]); P[1].push([a[0] + (b[0] - a[0]) * k, 921, a[2] + (b[2] - a[2]) * k]); }
+    const pos = [], idx = []; for (let i = 0; i <= n; i++) pos.push(...P[0][i], ...P[1][i]); for (let i = 0; i < n; i++) { const q = 2 * i; idx.push(q, q + 2, q + 3, q, q + 3, q + 1); }
+    let g = geometry(pos, new Array(pos.length).fill(0), new Array(pos.length / 3 * 2).fill(0), idx); g.computeVertexNormals(); if (g.attributes.normal.getY(3) < 0) g = turnOver(g); add('ledge', merge([g, mirrorZ(g)]), M.trim, false);
   }
   // on the roof: the pockets in the side rails, where the lid is held [R]
   if (!plain) {
