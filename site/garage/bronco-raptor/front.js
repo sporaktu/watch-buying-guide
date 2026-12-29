@@ -4,7 +4,7 @@ import * as THREE from '../../watch3d/vendor/three.module.js';
 import { plate, sweep, bolt, roundBox, geometry } from '../shapes.js';
 import { panel, knots } from '../panel.js';
 import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
-import { Bag, drape, dense, flipX, box, circle, facing, stand } from '../bag.js';
+import { Bag, drape, dense, flipX, box, circle, facing, turnOver, stand } from '../bag.js';
 import { word } from '../letters.js';
 import * as D from './dims.js';
 
@@ -62,6 +62,8 @@ function buildLamp(B) {
     for (let j = 0; j < 3; j++) for (let i = -3; i <= 3; i++) { const x = i * 14.2, y = 31 + j * 14.5; if (Math.hypot(x, y) > 72) continue; const t = plate(box(-6.6, 6.6, -6.7, 6.7, 1.5), 7, { e: 5, corner: 1, n: 4 }); t.rotateX(-0.22 * s * (j - 0.4) + 0.12 * Math.sin(i * 5 + j * 3)).rotateY(0.16 * Math.sin(i * 7.3 + j * 2.1)); put(t.translate(x, s * y, -50 + 0.0042 * (x * x + y * y)), 'lamp'); }
     put(plate(box(-34, 34, s * 25 - 2.2, s * 25 + 2.2, 2), 12, { e: 1.5, corner: 2 }).translate(0, 0, -44), 'bulb'); put(plate(box(-66, 66, s * 18 - 3, s * 18 + 3, 2), 20, { e: 1.5, corner: 2 }).translate(0, 0, -44), 'gloss');
   }
+  // a dark cup behind all of it, closed from both sides, so that no daylight shows past the bowls
+  for (const inside of [0, 1]) { const cup = facing(round([[108, -10], [108, -78], [0, -80]], 40), -40, 0); put(inside ? turnOver(cup) : cup, 'dark'); }
   // clear dome over it
   put(facing(round(Array.from({ length: 9 }, (_, i) => { const r = 106 * (1 - i / 8); return [r, -6 + 14 * (1 - (r / 106) ** 2)]; }), 64), -200, 0), 'lens');
   // the amber bar that runs from the lamp into the letters

@@ -81,6 +81,11 @@ for (const e of readdirSync(path.join(SITE, 'watch3d'), { recursive: true, withF
   }
   writeFileSync(p, `${t}\n//v=${version}\n`);   // its last line says which deploy it is of, for kit/load.js to check
 }
+// The garage page's own modules, which share files with the watches: the same addresses, so that none is loaded twice.
+for (const e of existsSync(path.join(SITE, 'garage')) ? readdirSync(path.join(SITE, 'garage'), { recursive: true, withFileTypes: true }) : []) {
+  if (!e.isFile() || !e.name.endsWith('.js')) continue;
+  const p = path.join(e.parentPath, e.name); writeFileSync(p, inside(readFileSync(p, 'utf8')));
+}
 // Each watch's print, for the pictures kept between visits (watch3d/kit/kept.js): a hash of every file it is built from, taken from
 // `plain`, their text before this script touched it, so that it stays the same from deploy to deploy until one of them changes.
 const type = createHash('sha256');

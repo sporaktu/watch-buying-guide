@@ -4,7 +4,8 @@ import { buildTruck } from './bronco-raptor/truck.js';
 import { COLOURS } from './bronco-raptor/colours.js';
 
 const $ = (id) => document.getElementById(id), box = $('stage'), q = new URLSearchParams(location.search);
-const shadeUrl = new URL(document.documentElement.dataset.shade || 'bronco-raptor/shade.bin', document.baseURI).href;
+// the build gives the shade's file a name of its own (data-shade); else the page's version keeps an old copy from being used
+const own = document.documentElement.dataset.shade, shadeUrl = new URL(own || 'bronco-raptor/shade.bin?v=' + document.querySelector('meta[name=version]').content, document.baseURI).href;
 const still = q.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches, extras = { graphic: () => import('./bronco-raptor/graphic.js') };
 const H = window.__garage = { ready: false, errors: [] };
 
