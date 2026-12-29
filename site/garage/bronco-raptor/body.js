@@ -66,7 +66,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     const g = panel({ surf: D.hood, outline: [[2, 1, 6], [U - 3, 1, 20], ...cut, [U - 3, w - 1, 20], [2, w - 1, 6]], ku: knots(0, U, 50, [[34, 33, 8]]), kv: knots(0, w, 60, [[126, 124, 12], [250, 66, 7], [w - 126, 124, 12], [w - 250, 66, 7]]), gap: 1.6, roll: 4, flange: 22, side: 1, note: say('hood') });
     add('hood', g, M.paint, false);
   }
-  const kvSide = knots(100, 960, 48, [[D.CREASE_Y, 16, 7], [703, 62, 14], [D.GROOVE_Y + 9, 10, 5], [860, 50, 4]]), scoop = (x) => [x, 80, 14];
+  const kvSide = knots(100, 960, 48, [[D.CREASE_Y, 16, 7], [703, 62, 24], [D.GROOVE_Y + 9, 10, 5], [860, 50, 4]]), scoop = (x) => [x, 80, 30];
   // doors
   {
     const o = [...rev(SEAM.front).slice(1, -1), [724, D.SILL, 14], [1755, D.SILL, 14], ...SEAM.mid.slice(1, -1), [1770, D.BELT, 4], [711, D.BELT, 4]].map(p => [...p]);
@@ -81,7 +81,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     const uG = D.uOfZ(GATE), lampIn = D.uOfZ(694);
     const o = [[2652, 930, 4], ...rev(SEAM.rear).slice(1), ...arcR.filter(p => p[0] > 2672 && p[1] > 360), [3603, 330, 10], [uG, 316, 6], [uG, 930, 6]];
     const lamp = [[3650, 470, 12], [lampIn, 462, 16], [lampIn, 797, 16], [3626, 792, 12], [3622, 640, 40]];
-    add('quarter', panel({ surf: D.shell, outline: o, holes: plain ? [] : [lamp], ku: knots(2640, uG, 60, [[3625, 100, 14]]), kv: knots(300, 940, 48, [[850, 88, 7], [476, 20, 5], [814, 6, 4]]), corner: 0, note: say('quarter') }), M.paint);
+    add('quarter', panel({ surf: D.shell, outline: o, holes: plain ? [] : [lamp], ku: knots(2640, uG, 60, [[2716, 76, 9], [3625, 100, 14]]), kv: knots(300, 940, 48, [[880, 58, 5], [476, 20, 5], [814, 6, 4], [D.GROOVE_Y, 14, 9]]), corner: 0, note: say('quarter') }), M.paint);
     add('gate', panel({ surf: D.shell, outline: [[uG, 323, 6], [D.uOfZ(578), 297, 14], [D.uOfZ(-578), 297, 14], [D.uOfZ(-GATE), 323, 6], [D.uOfZ(-GATE), 930, 8], [uG, 930, 8]], ku: knots(uG, D.uOfZ(-GATE), 80, [[D.uOfZ(515), 62, 6]]), kv: knots(300, 940, 60, [[476, 20, 5], [814, 6, 4], [634, 60, 6]]), note: say('gate') }), M.paint, false);
   }
   // windshield frame
@@ -99,7 +99,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     const bow = (k) => [520, 480, 430, 380, 320, 250, 160, 60].map(z => [R.seam2 + R.bow * (1 - D.smooth(290, 565, z)), z]), edge = (e) => [[R.seam2, -e], [R.seam2, -548], ...bow().map(([x, z]) => [x, -z]), ...rev(bow()), [R.seam2, 548], [R.seam2, e]];
     mk('roof-middle', [[R.seam1, -W], ...edge(W), [R.seam1, W]], false);
     const L = R.z + 104;
-    mk('roof-lid', [[3425, -L], [3530, -560, 60], [3530, 560, 60], [3425, L], ...rev(edge(L))], false);
+    mk('roof-lid', [[3490, -L], [3531, -596, 14], [3531, 596, 14], [3490, L], ...rev(edge(L))], false);
   }
   // hardtop: sides round the corners, with the quarter windows and the frame of the rear glass
   {
@@ -148,6 +148,13 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     // the header is three pieces: two thin joints at each side
     const seams = []; for (const u of [484, 541]) for (const s of [1, -1]) seams.push(drape(plate([[s * u - 1.5, 1358, 0], [s * u + 1.5, 1358, 0], [s * u + 1.5, 1400, 0], [s * u + 1.5, 1452, 0], [s * u - 1.5, 1452, 0], [s * u - 1.5, 1400, 0]], 0.5, { e: 0.2, corner: 0, n: 1 }), D.shield)); J.push(...seams);
     add('jambs', merge(J), M.dark, false);
+  }
+  // on the roof: rubber plugs where the raised bands meet a joint, and notches in the side rails [R]
+  if (!plain) {
+    const N = [], R = D.ROOF, bowed = (z) => R.seam2 + R.bow * (1 - D.smooth(290, 565, Math.abs(z)));
+    for (const [z0, z1] of [[-63, 63], [311, 439], [-439, -311]]) for (const at of [() => R.seam1, bowed]) N.push(drape(plate([[at(z0) - 30, z0, 0], [at(z0) + 5, z0, 0], [at(z1) + 5, z1, 0], [at(z1) - 30, z1, 0]], 4, { e: 1.5, corner: 0, n: 2 }), D.roof, -1));
+    for (const [a, b] of [[2604, 2729], [3164, 3328]]) for (const s of [1, -1]) N.push(drape(plate([[a, s * 534, 0], [a + 40, s * 569, 0], [b, s * 569, 0], [b - 40, s * 534, 0]], 1.5, { e: 0.6, corner: 0, n: 1 }), D.roof, -1));
+    add('roof-plugs', merge(N), M.gloss, false);
   }
   // the panels' other side, seen through the glass: dark lining
   if (!plain) for (const m of [...G.children]) if (/^(roof|hardtop|shield-frame|door-frame|door-front|door-rear|quarter$|gate)/.test(m.name)) { const o = new THREE.Mesh(m.geometry, M.lining); o.name = m.name + ' inside'; G.add(o); }

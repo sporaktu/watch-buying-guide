@@ -16,9 +16,9 @@ function wall(w, h, nu, nv, tone) {
 }
 const LOOKS = {
   // a white cove behind, as in Ford's own pictures
-  light: { back: 0.62, backTop: 0.40, near: 0.035, floor: [0.05, 0.50], ends: 0.10, ceiling: 0.10, fill: [2.8, 0.16, 2.6, 0.05], top: 1.0, line: 0.9, tube: 7, strip: 1.2, ground: [0.815, 0.823, 0.835], shade: 0.80, exposure: 1.0 },
+  light: { back: 0.36, backTop: 0.30, near: 0.035, floor: [0.05, 0.50], ends: 0.10, ceiling: 0.10, fill: [2.8, 0.16, 2.6, 0.05], top: 1.0, line: 0.9, tube: 22, strip: 1.2, ground: [0.815, 0.823, 0.835], shade: 0.80, exposure: 1.0 },
   // a black studio: the same lamps, nothing behind
-  dark: { back: 0.035, backTop: 0.01, near: 0.006, floor: [0.012, 0.03], ends: 0.012, ceiling: 0.012, fill: [2.8, 0.03, 2.6, 0.02], top: 1.2, line: 1.0, tube: 9, strip: 1.7, ground: [0.030, 0.032, 0.037], shade: 0.92, exposure: 1.0 },
+  dark: { back: 0.035, backTop: 0.01, near: 0.006, floor: [0.012, 0.03], ends: 0.012, ceiling: 0.012, fill: [2.8, 0.03, 2.6, 0.02], top: 1.2, line: 1.0, tube: 26, strip: 1.7, ground: [0.030, 0.032, 0.037], shade: 0.92, exposure: 1.0 },
 };
 /** The tone curve. The kit's own takes away the faint shine every dark surface has, which leaves tires and black plastic without form, and it
  *  holds a colour's hue however bright it gets. A camera does not: each colour fills up by itself, which is why a lit blue flank goes to cyan. */
@@ -43,7 +43,7 @@ function buildRoom(L) {
   const lamp = (w, h, k, s) => { const m = wall(w, h, 80, 60, (u, v) => k * s(u, v)); m.material.transparent = true; m.material.blending = THREE.AdditiveBlending; m.material.depthWrite = false; return m; };
   put(lamp(9800, 5200, L.top, soft(0.10, 0.16)), 0, y1 - 30, -700, Math.PI / 2);                                                   // over the truck
   put(lamp(13600, 2100, L.line, soft(0.03, 0.022, 0.6)), 0, 3260, z1 - 40, 0, Math.PI);                                             // the long lamp on the camera's side: its lower edge is the line along the doors
-  put(lamp(12600, 120, L.tube, soft(0.04, 0.35)), 0, 2330, z1 - 60, 0, Math.PI);                                                     // a bright tube along that edge, and one over the back of the truck: the
+  put(lamp(12600, 170, L.tube, soft(0.04, 0.30)), 0, 2330, z1 - 60, 0, Math.PI);                                                     // a bright tube along that edge, and one over the back of the truck: the
   put(lamp(12600, 120, L.tube, soft(0.04, 0.35)), 0, y1 - 60, -3700, Math.PI / 2);                                                   // two thin lines that run down the flank and across the hood
   for (const s of [-1, 1]) put(lamp(1500, 3000, L.strip, soft(0.2, 0.12)), s * (x1 - 40), 2000, -1500, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2);   // a tall lamp at each end, a little behind
   return S;

@@ -38,7 +38,7 @@ export function settle(m, shared, extra = {}) {
     if (extra.normal) f = swap(f, '#include <clearcoat_normal_fragment_begin>', extra.normal + '\n#include <clearcoat_normal_fragment_begin>');
     f = swap(f, '#include <aomap_fragment>', `
       { vec3 wn = transformNormalByInverseViewMatrix(normal, viewMatrix), wr = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, normal), viewMatrix); vec4 sh = shadeAt(wn);
-        float soft = clamp(sh.w + 0.667 * dot(sh.xyz, wn), 0.03, 1.0), sharp = clamp(sh.w + dot(sh.xyz, wr) * 1.1, 0.02, 1.0); sharp = mix(sharp, soft, roughness * roughness);
+        float soft = clamp(sh.w + 0.667 * dot(sh.xyz, wn), 0.07, 1.0), sharp = clamp(sh.w + dot(sh.xyz, wr) * 1.1, 0.06, 1.0); sharp = mix(sharp, soft, roughness * roughness);
         reflectedLight.indirectDiffuse *= soft; reflectedLight.indirectSpecular *= sharp; reflectedLight.directDiffuse *= soft; reflectedLight.directSpecular *= sharp;
         #ifdef USE_CLEARCOAT
           vec3 wc = transformNormalByInverseViewMatrix(geometryClearcoatNormal, viewMatrix), wq = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
@@ -57,7 +57,7 @@ export function makeShared(shade) {
 }
 /** Car paint. color: the base under the coat; metal 0..1: how much of it is flake; flake: how rough the grain; coat: tinted clear coat. */
 export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, size = 0.9, edge = null }) {
-  const m = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: 0.85, clearcoatRoughness: 0.018, ior: 1.5 });
+  const m = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.018, ior: 1.5 });
   const u = { flakeSize: { value: size }, flakeTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 } };
   settle(m, shared, {
     key: 'paint', uniforms: u, head: FLAKE + EVEN + 'uniform vec3 edgeTone; uniform float edgeOn;\n',
@@ -97,19 +97,19 @@ export function makeMaterials(shared, colour) {
     tread: grained(shared, { color: '#48484a', rough: 0.86, grain: 0.11, size: 1.8, spec: 0.35, map: typeof document === 'undefined' ? null : cuts() }),
     letter: plain(shared, { color: '#48484a', roughness: 0.62, specularIntensity: 0.5 }),
     wheel: plain(shared, { color: '#0c0c0d', roughness: 0.26, metalness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.12 }),
-    silver: grained(shared, { color: '#b9bbbd', rough: 0.36, grain: 0.10, size: 1.5, metalness: 0.45 }),
+    silver: grained(shared, { color: '#b9bbbd', rough: 0.36, grain: 0.035, size: 0.7, metalness: 0.45 }),
     steel: plain(shared, { color: '#8b8d90', roughness: 0.38, metalness: 1 }),
     chrome: plain(shared, { color: '#e8eaec', roughness: 0.06, metalness: 1 }),
-    under: plain(shared, { color: '#111213', roughness: 0.6, specularIntensity: 0.5 }),
-    iron: plain(shared, { color: '#4b4a48', roughness: 0.62, metalness: 0.7 }),
+    under: plain(shared, { color: '#3b3c3f', roughness: 0.5, specularIntensity: 0.7 }),
+    iron: plain(shared, { color: '#76746f', roughness: 0.6, metalness: 0.4 }),
     amber: plain(shared, { color: '#ff8a0c', roughness: 0.25, emissive: '#ff7a00', emissiveIntensity: 0.4, clearcoat: 1, clearcoatRoughness: 0.05 }),
     ring: plain(shared, { color: '#d8541a', roughness: 0.3, emissive: '#c23a06', emissiveIntensity: 0.35, clearcoat: 1 }),
     red: plain(shared, { color: '#9d0a0a', roughness: 0.16, emissive: '#7a0303', emissiveIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 }),
     led: plain(shared, { color: '#ff3a2a', roughness: 0.3, emissive: '#ff1408', emissiveIntensity: 0.9 }),
-    lamp: plain(shared, { color: '#f4f6f8', roughness: 0.08, metalness: 1 }),
+    lamp: plain(shared, { color: '#f4f6f8', roughness: 0.08, metalness: 1, emissive: '#e8eef6', emissiveIntensity: 0.22 }),
     bulb: plain(shared, { color: '#ffffff', roughness: 0.2, emissive: '#dfe8ff', emissiveIntensity: 0.6 }),
     gold: plain(shared, { color: '#c8651e', roughness: 0.4, metalness: 0.6 }),
-    fox: plain(shared, { color: '#c9341a', roughness: 0.3, metalness: 0.65, clearcoat: 0.5 }),
+    fox: plain(shared, { color: '#e0401c', roughness: 0.34, metalness: 0.2, clearcoat: 0.6, emissive: '#5a1206', emissiveIntensity: 0.35 }),
     blue: plain(shared, { color: '#1c3f8e', roughness: 0.4 }),
     lined: plain(shared, { color: '#2a2b2d', roughness: 0.95, specularIntensity: 0.25 }),
     seat: grained(shared, { color: '#17181a', rough: 0.7, grain: 0.2, size: 2 }),

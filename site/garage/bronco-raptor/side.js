@@ -97,9 +97,9 @@ function buildFender(B, note) {
   }
   // trail sights: a bar with an eye that stands on the seam between fender and hood
   const T = (x) => D.fenderTop(x), under = [-318, -360, -420, -480, -530, -575, -615, -640].map(x => [x, T(x) - 5, 0]), over = [[-652, T(-650) + 2, 4], [-640, 754, 12], [-592, 803, 30], [-540, 855, 40], [-502, 887, 26], [-471, 894, 16], [-316, 900, 4], [-309, 878, 4]];
-  B.both(plate([...under, ...over].reverse(), 25, { e: 3.5, corner: 0, n: 3, holes: [[[-398, 880, 3], [-338, 883, 3], [-338, 893, 3], [-398, 892, 3]]] }).translate(0, 0, 733), 'trim');
+  B.both(plate([...under, ...over].reverse(), 25, { e: 3.5, corner: 0, n: 3, back: true, holes: [[[-398, 880, 3], [-338, 883, 3], [-338, 893, 3], [-398, 892, 3]]] }).translate(0, 0, 733), 'trim');
   // amber side marker on the corner, just behind the lamp frame
-  const p = [0, 0, 0], uOf = (x) => { let lo = D.NOSE.x - D.NOSE.len, hi = D.NOSE.x; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; D.fender(m, 610, p); if (p[0] < x) lo = m; else hi = m; } return lo; }, m0 = uOf(-601), m1 = uOf(-556);
+  const p = [0, 0, 0], uOf = (x) => { let lo = D.NOSE.x - D.NOSE.len, hi = D.NOSE.x; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; D.fender(m, 610, p); if (p[0] < x) lo = m; else hi = m; } return lo; }, m0 = uOf(-601), m1 = uOf(-566);
   B.both(drape(plate(dense([[m0 - 4, 528, 6], [m1, 534, 10], [m1 + 3, 600, 6], [m1, 682, 12], [m0 - 4, 688, 6]], 14), 4, { e: 2, corner: 0, n: 2 }), fender), 'gloss');
   B.both(drape(plate(dense([[m0, 540, 4], [m1 - 6, 545, 8], [m1 - 4, 600, 6], [m1 - 6, 672, 8], [m0, 676, 4]], 14), 8, { e: 3.5, corner: 0, n: 3 }), fender), 'amber');
 }
@@ -115,7 +115,7 @@ function buildDoors(B, note) {
   // housing: flat back with the glass in it, a round front, the top's inner corner cut away [R]
   const P = [[748, 914, 24], [748, 1008, 30], [764, 1048, 34], [794, 1070, 26], [838, 1074, 10], [844, 1010, 30], [842, 912, 12], [822, 899, 18], [772, 899, 24]];
   const mir = pod(P, 868, 1090, { r: 20, r0: 26, corner: 12, n: 6, mid: 8, at: (t) => { const c = smooth(0.32, 0, t); return [1 - 0.05 * c, 1 - 0.13 * c, (t - 0.5) * 118, -11 * c]; } }); B.both(mir, 'trim');
-  const glass = plate([[-96, -74, 22], [96, -74, 22], [96, 60, 24], [-60, 60, 40], [-96, 34, 30]].map(([x, y, r]) => [x, y, r]), 3, { e: 1.5, corner: 10 }); B.both(glass.rotateY(Math.PI / 2 - Math.atan(118 / 222)).translate(844, 986, 982), 'chrome');
+  const glass = plate([[-96, -74, 22], [96, -74, 22], [96, 60, 24], [-60, 60, 40], [-96, 34, 30]].map(([x, y, r]) => [x, y, r]), 3, { e: 1.5, corner: 10 }); B.both(glass.rotateY(Math.PI / 2 + Math.atan(118 / 222)).translate(844, 986, 982), 'chrome');
   B.both(plate([[826, 990, 4], [894, 988, 4], [894, 1008, 5], [826, 1012, 5]], 7, { e: 3, corner: 4, n: 3 }).translate(0, 0, 1086), 'gloss'); B.both(plate([[838, 993, 3], [892, 991, 3], [892, 1005, 4], [838, 1008, 4]], 9, { e: 4, corner: 3, n: 3 }).translate(0, 0, 1086), 'lamp');
   // handles: a bar bridging the scoop
   const flat = (u, w, o) => { o[0] = u; o[1] = w; o[2] = lerp(D.sideZ(1250, w), D.sideZ(1950, w), Math.max(0, Math.min(1, (u - 1250) / 700))); return o; };
@@ -149,7 +149,7 @@ function buildLow(B, note) {
   // black shroud from the cowl up to the glass
   B.add(panel({ surf: D.shield, outline: [[-708, 884, 0], [708, 884, 0], [700, 953, 26], [-700, 953, 26]], ku: knots(-710, 710, 60), kv: knots(880, 956, 24), gap: 0, roll: 2, flange: 8, lift: 3, corner: 0, note }), 'gloss');
   // antenna, on the passenger's side of the cowl
-  B.add(tube([[562, 895, -752], [570, 1000, -753], [584, 1672, -757]], 2.1, { r: 20, n: 7 }), 'gloss'); B.add(tube([[561, 885, -752], [564, 925, -752]], 8, { n: 14 }), 'trim');
+  B.add(tube([[562, 880, -674], [570, 1000, -676], [584, 1690, -680]], 2.1, { r: 20, n: 7 }), 'gloss'); B.add(tube([[561, 860, -674], [564, 925, -674]], 8, { n: 14 }), 'trim');
 }
 const place2 = (g, x, y, z) => g.translate(x, y, z);
 /** A solid between an inner and an outer z that both follow the truck's side, its outline given in x and y. */

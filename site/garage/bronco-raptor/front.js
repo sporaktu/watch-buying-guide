@@ -28,7 +28,7 @@ function buildGrille(B, note) {
   B.add(drape(plate(box(-31, 31, 424, 545), 30, { e: 3, corner: 3 }), (a, b, o) => { grille(a, b, o); o[0] += 42; return o; }), 'trim');
   // the bar with the letters
   const back = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; }, arm = [[448, 571, 4], [640, 571, 0], [640, 625, 0], [448, 625, 4]];
-  const rail = (y0, y1) => B.add(drape(plate(dense(box(-592, 592, y0, y1), 40), 40, { e: 2.5, corner: 1, n: 2 }), back(36)), 'grey');
+  const rail = (y0, y1) => B.add(drape(plate(dense(box(-592, 592, y0, y1), 40), 40, { e: 2.5, corner: 1, n: 2 }), back(36)), 'mesh');
   rail(624, 645); rail(546, 571);
   for (let k = 0; k < 4; k++) for (const y of [628.5 + k * 4, 550 + k * 4.8]) B.add(drape(plate(dense(box(436, 590, y - 1, y + 1), 40), 2.2, { e: 0.7, corner: 0, n: 1 }), back(-4)), 'grey', true);
   const flat = (o, h = []) => B.add(drape(plate(o, 20, { e: 2, corner: 1.2, n: 2, holes: h }), back(7)), 'grey');

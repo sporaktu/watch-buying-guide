@@ -50,8 +50,8 @@ export function sideZ(x, y) {
   if (x <= S[0][0]) z = S[0][1](y); else if (x >= S[4][0]) z = S[4][1](y);
   else { let i = 0; while (x > S[i + 1][0]) i++; const t = (x - S[i][0]) / (S[i + 1][0] - S[i][0]), w = t * t * t * (t * (6 * t - 15) + 10); z = lerp(S[i][1](y), S[i + 1][1](y), w); }
   if (x > 640 && x < 2420) z += (2.6 * bump(y - CREASE_Y, 7) - 0.27 * hinge(CREASE_Y - 4 - y, 4)) * smooth(690, 780, x) * (1 - smooth(2290, 2400, x));
-  const g = smooth(560, 660, x) * (1 - smooth(2630, 2760, x)); if (g > 0) z -= 3.2 * g * bump(y - GROOVE_Y, 6);      // the thin pressed line along the shoulder
-  for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1, 0.66, ((Math.abs(x - h) / 66) ** 3 + (Math.abs(y - 703) / 52) ** 3) ** (1 / 3));
+  const g = smooth(560, 660, x) * (1 - smooth(2640, 2790, x)); if (g > 0) z -= 3.2 * g * bump(y - GROOVE_Y, 6);      // the thin pressed line along the shoulder
+  for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1.04, 0.5, ((Math.abs(x - h) / 66) ** 3 + (Math.abs(y - 703) / 52) ** 3) ** (1 / 3));
   if (x < 300) z -= 72 * ((300 - x) / 860) ** 5;
   return z;
 }
@@ -159,7 +159,7 @@ const rib = (z) => (z < 190 ? 1 - smooth(60, 67, z) : smooth(308, 315, z) * (1 -
 export function roof(u, v, o) {              // v from 0 in the middle out to ROOF.z, then over the shoulder (len)
   const z = Math.abs(v), k = Math.sign(v) || 1, top = SKY(u), rear = smooth(2900, 3540, u);
   let y, w = z;
-  if (z <= ROOF.z) y = top - 15 * (1 - smooth(543, 564, z)) * smooth(1090, 1230, u) * (1 - smooth(3400, 3490, u)) + 17 * (1 - smooth(0, 560, z)) * smooth(1080, 1250, u) + 8 * rib(z) * smooth(1180, 1300, u) * (1 - smooth(3400, 3487, u));
+  if (z <= ROOF.z) y = top - 15 * (1 - smooth(543, 564, z)) * smooth(1090, 1230, u) * (1 - smooth(3400, 3490, u)) + 17 * (1 - smooth(0, 560, z)) * smooth(1080, 1250, u) * (1 - smooth(3330, 3500, u)) + 8 * rib(z) * smooth(1180, 1300, u) * (1 - smooth(3400, 3487, u));
   else { const e = 1337, Z = glassZ(Math.min(u, 3420), e) + 6 - 26 * rear; round([ROOF.z, top], [1, 0], 27, [Z, e], unit(0.12, -1), 24, Math.min(1.1, (z - ROOF.z) / ROOF.len), _r); w = _r[0]; y = _r[1]; }
   o[0] = u; o[1] = y; o[2] = w * k; return o;
 }

@@ -27,7 +27,7 @@ function buildLamps(B) {
   }
   B.both(drape(plate(mid, 3, { e: 1, corner: 4 }), face(-18)), 'lamp'); for (let k = -3; k <= 3; k++) B.both(drape(plate(box(-766 + k * 13 - 4, -766 + k * 13 + 4, 606, 645, 1), 6, { e: 3, corner: 1, n: 2 }), face(-16)), 'lamp');
   B.both(drape(plate(mid, 8, { e: 3, corner: 4, n: 3 }), face(6)), 'lens');
-  B.both(roundBox(40, 400, 200, 6, 1).translate(3560, 640, 745), 'dark'); B.both(roundBox(8, 420, 60, 3, 1).translate(3612, 640, 850), 'dark');
+  B.both(roundBox(40, 400, 200, 6, 1).translate(3560, 640, 745), 'dark'); B.both(roundBox(8, 310, 44, 3, 1).translate(3606, 636, 838), 'dark');
   // the black cover that wraps round to the side
   B.both(pod([[3586, 560, 16], [3586, 716, 16], [3610, 726, 14], [3664, 714, 16], [3680, 690, 14], [3678, 570, 14], [3636, 552, 14]], 806, 884, { r: 12, r0: 6, corner: 12, n: 4, mid: 5, at: (t) => [1 - 0.22 * t, 1 - 0.13 * t * t, -26 * t * t - 4 * t, 0] }), 'trim');
 }
@@ -39,7 +39,7 @@ function buildGate(B, note) {
   B.add(drape(plate(U([[538, 507, 7], [489, 507, 7], [489, 774, 7], [538, 774, 7]]), 44, { e: 9, corner: 7, n: 4 }), flat(2)), 'trim'); B.add(drape(plate(U([[546, 499, 9], [481, 499, 9], [481, 782, 9], [546, 782, 9]]), 5, { e: 2, corner: 8, n: 2 }), flat(-1)), 'dark');
   // badge: a plate shaped like a fish, with the truck's name
   const badge = U([[614, 429, 2], [614, 403, 2], [592, 397, 6], [560, 380, 14], [485, 380, 14], [448, 396, 8], [441, 418, 6], [478, 441, 14], [558, 441, 14], [588, 429, 8]]); B.add(drape(plate(badge, 6, { e: 2, corner: 4, n: 2, note }), (u, v, o) => { tail(u, v, o); return o; }), 'trim');
-  const W = word('RAPTOR', { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], size: 27, rise: 2, sink: 0.5, mid: true, wide: 1.12, weight: 0.22, gap: 0.36 }); { const p = W.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 80; p.setY(i, p.getY(i) + 6 * (p.getY(i) / 27 - 0.5) * (1 - x * x)); } } B.add(drape(W.translate(-524, 397, 6), tail), 'grey');
+  const W = word('RAPTOR', { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], size: 21, rise: 2, sink: 0.5, mid: true, wide: 1.1, weight: 0.22, gap: 0.34 }); { const p = W.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 80; p.setY(i, p.getY(i) + 6 * (p.getY(i) / 21 - 0.5) * (1 - x * x)); } } B.add(drape(W.translate(-524, 401, 6), tail), 'grey');
   // hinge plate on the passenger's side, its bolts, the painted hinges, and the horse
   const H = [[380, 864, 4], [562, 864, 16], [588, 842, 12], [588, 786, 14], [570, 764, 14], [511, 723, 30], [497, 681, 24], [498, 543, 24], [513, 513, 30], [579, 464, 14], [590, 449, 10], [590, 396, 14], [565, 381, 10], [380, 381, 4], [150, 470, 30], [150, 770, 30]];
   B.add(drape(plate(H, 26, { e: 7, corner: 6, n: 3, note }), flat(-2)), 'grey');
