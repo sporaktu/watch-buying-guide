@@ -1,7 +1,7 @@
 /* The compare view (watch3d/kit/compare.js), fetched when it is first opened. It fills the window over the page: a bar, the
    picture with the tiles' labels over it, the overlay's panel at the right (under the picture on an upright screen), and
    the views along the bottom. Colours and type are the page's (style.css). */
-.cmp{position:fixed;inset:0;z-index:2147483000;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto;background:var(--paper);color:var(--ink);font:400 15px/1.3 var(--font);height:100vh;height:100dvh;
+.cmp{position:fixed;inset:0;z-index:2147483000;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) auto auto;background:var(--paper);color:var(--ink);font:400 15px/1.3 var(--font);height:100vh;height:100dvh;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .cmp [hidden]{display:none!important}
 :where(.cmp) p,:where(.cmp) h2{margin:0}
@@ -25,13 +25,15 @@ html.comparing{overflow:hidden!important}
 .cmp .share-pop.in-stage,.cmp .watch3d-share-toast{bottom:auto;top:calc(100% + 8px)}
 .cmp-match{border-style:dashed!important}
 
-.cmp-stage{position:relative;overflow:hidden;min-width:0;min-height:0;--on:#ededE6;--soft:#a9a9a2;--line:#3a3a3e}
+.cmp-stage{grid-column:1;grid-row:2;position:relative;overflow:hidden;min-width:0;min-height:0;--on:#ededE6;--soft:#a9a9a2;--line:#3a3a3e}
 .cmp.lit .cmp-stage{background:var(--ground);--on:var(--ink);--soft:var(--muted);--line:var(--rule)}
-.cmp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cmp-canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .cmp-tile{position:absolute;overflow:hidden;touch-action:none;cursor:grab;color:var(--on);box-shadow:0 0 0 .5px var(--line);user-select:none;-webkit-user-select:none}
 .cmp-tile:active{cursor:grabbing}
 .cmp-tile:focus-visible{outline-offset:-3px;outline-color:var(--on)}
 .cmp.free .cmp-tile.on{box-shadow:inset 0 0 0 1px var(--soft)}
+.cmp-tile.configuring{box-shadow:inset 0 2px 0 var(--on),inset 0 0 0 1px var(--soft)}
+.cmp-tile.configuring .cmp-label{background:color-mix(in srgb,var(--on) 6%,transparent)}
 .cmp-label{display:flex;align-items:flex-start;gap:6px;padding:10px 8px 6px 14px;cursor:default}
 .cmp-tile .cmp-label{flex-wrap:wrap;gap:0 14px}
 .cmp-words{flex:1 1 200px;min-width:0;display:grid;gap:2px}
@@ -65,6 +67,7 @@ html.comparing{overflow:hidden!important}
 .cmp-all{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ink)}
 .cmp-h{font-size:14px;color:var(--muted)}
 .cmp-row{display:grid;gap:8px;padding:12px 14px 14px;border-bottom:1px solid var(--rule)}
+.cmp-row.configuring{box-shadow:inset 3px 0 0 var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .cmp-row .cmp-label{padding:0;gap:10px}
 .cmp-row .cmp-what{color:var(--muted)}
 .cmp-row.off .cmp-words,.cmp-row.off .cmp-dot{opacity:.45}
@@ -80,8 +83,15 @@ html.comparing{overflow:hidden!important}
 .cmp-range input{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--ink)}
 .cmp-range output{width:3.2em;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 
-.cmp>.watch-opts{position:absolute;z-index:4;top:69px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 146px);box-shadow:5px 5px 0 rgba(0,0,0,.35)}
-.cmp>.watch-opts{right:12px}
+.cmp>.watch-opts{position:relative;grid-column:3;grid-row:2;width:clamp(320px,30vw,432px);max-height:none;height:auto;min-height:0;border-width:0 0 0 1px;border-color:var(--rule);box-shadow:none}
+.cmp>.watch-opts .wo-body{flex:1 1 auto}
+.cmp>.watch-opts.cmp-opts-sliding{overflow:hidden}
+.cmp>.watch-opts.cmp-opts-sliding>:is(.wo-head,.wo-body,.wo-foot){min-width:var(--opts-inner,0px)}
+.cmp[data-mode="overlay"]>.watch-opts{width:clamp(320px,28vw,400px)}
+@media (max-width:1050px){
+  .cmp>.watch-opts{width:clamp(290px,36vw,380px)}
+  .cmp[data-mode="overlay"].configuring .cmp-side{display:none}
+}
 
 /* A window just too narrow for the bar in one line: less air in it. Narrower still, a second line, with the way out kept in the first. */
 @media (max-width:1180px){
@@ -107,6 +117,8 @@ html.comparing{overflow:hidden!important}
 @media (max-width:900px) and (orientation:portrait){
   .cmp{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}
   .cmp-side{grid-column:1;grid-row:3;width:auto;max-height:38vh;border-left:0;border-top:1px solid var(--ink)}
+  .cmp>.watch-opts{grid-column:1;grid-row:3;width:auto;height:min(420px,40dvh);border-width:1px 0 0}
+  .cmp[data-mode="overlay"].configuring .cmp-side{display:none}
 }
 @media (max-width:560px){
   .cmp-bar,.cmp-foot{gap:6px;padding:6px 8px}
@@ -123,14 +135,12 @@ html.comparing{overflow:hidden!important}
   .cmp-words b{font-size:15px}
   .cmp-what,.cmp-size,.cmp-price{font-size:12.5px}
   .cmp-what{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
-  .cmp>.watch-opts{top:112px;max-height:calc(100% - 124px)}
-  .cmp>.watch-opts{left:12px}
 }
 @media (max-height:500px){
   .cmp-bar,.cmp-foot{padding:4px 8px}
   :where(.cmp) button,:where(.cmp) select{min-height:38px}
   .cmp-side{width:290px}
-  .cmp>.watch-opts{top:4px;max-height:calc(100% - 8px)}
+  .cmp[data-mode="overlay"].configuring .cmp-side{display:none}
 }
 /* Fingers: 44 px, and 16 px in what is typed or chosen, or Safari zooms the page. */
 @media (pointer:coarse){
@@ -193,11 +203,9 @@ html.comparing{overflow:hidden!important}
 .cmp .cmp-ctl button{padding:0}
 .cmp-band{min-width:112px;text-align:left}
 .cmp-match{border-style:none!important}
-.cmp>.watch-opts{top:56px;right:0;bottom:0;width:min(432px,100%);max-height:none;height:auto;border-width:0 0 0 1px;box-shadow:none}
 .cmp>.wl{box-shadow:none}
 @media (max-width:1180px){.cmp-bar,.cmp-foot{gap:4px 18px}.cmp-seg{gap:14px}.cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0;font-size:15px}.cmp-bar h2{font-size:17px}}
 @media (max-width:900px){.cmp-views{padding-left:10px;margin-left:-10px}}
-@media (max-width:900px) and (orientation:portrait){.cmp>.watch-opts{top:auto;left:0;width:auto;max-height:60%;border-width:1px 0 0}}
 @media (max-width:560px){
   .cmp-bar,.cmp-foot{padding:4px 16px;gap:0 16px}
   .cmp-bar .cmp-seg,.cmp-bar .cmp-seg button,.cmp-add,.cmp-foot .cmp-seg:not(.cmp-views) button{flex:none}
@@ -208,6 +216,18 @@ html.comparing{overflow:hidden!important}
   .cmp-mm{left:16px}
   .cmp-foot .cmp-seg:not(.cmp-views){justify-content:space-between}
   .cmp-what,.cmp-size,.cmp-price{font-size:14px;line-height:18px}
+  .cmp.configuring .cmp-tile .cmp-label{padding:6px 10px 2px;gap:0 10px}
+  .cmp.configuring .cmp-words{flex:1 1 130px}
+  .cmp.configuring .cmp-words b{font-size:15px}
+  .cmp.configuring .cmp-what,.cmp.configuring .cmp-size,.cmp.configuring .cmp-price{font-size:13px;line-height:17px}
+  .cmp.configuring .cmp-size{white-space:normal}
+  .cmp.configuring .cmp-acts{gap:0 12px}
+  .cmp.configuring .cmp-tile .cmp-acts button{font-size:14px}
+  .cmp.configuring .cmp-tile .cmp-acts button[aria-expanded="true"]::before{left:-7px}
+  .cmp.configuring .cmp-mm{left:10px;bottom:6px}
+}
+@media (max-width:560px) and (orientation:portrait){
+  .cmp>.watch-opts{height:min(312px,38dvh)}
 }
 @media (max-height:500px) and (orientation:landscape){
   .cmp-bar,.cmp-foot{padding:0 16px;gap:0 14px}
@@ -216,5 +236,5 @@ html.comparing{overflow:hidden!important}
   .cmp-tile .cmp-words{flex-basis:170px}
   .cmp-tile .cmp-acts{gap:0 12px}
   .cmp-tile .cmp-acts button{font-size:14px}
-  .cmp>.watch-opts{top:0;max-height:none;width:min(400px,54vw)}
+  .cmp>.watch-opts{width:clamp(280px,38vw,360px)}
 }

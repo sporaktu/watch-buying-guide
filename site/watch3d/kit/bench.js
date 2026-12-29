@@ -34,6 +34,35 @@ const TURN_S = 40;                            // seconds for one turn of the slo
 const FLIGHT_S = 0.8;
 const D2R = Math.PI / 180;
 
+// Anti-aliasing per quality tier. Each watch in a side-by-side grid occupies far fewer pixels than in the single view,
+// so canvas 4x MSAA alone leaves steps on thin hands, bezel teeth and bright speculars (which MSAA shades only 1x/px).
+// On `full`, each tile draws into one shared supersampled MSAA target and resolves in linear light onto its tile box;
+// `pace()` steps supersampling down before touching glare or canvas scale. Lighter tiers avoid extra phone VRAM/cost.
+const AA = {
+  full:     { ss: 2,   samples: 8, maxTilePx: 3840 * 2160, overlayPixels: 3840 * 2160, overlaySamples: 8, overlaySS: 2 },
+  tablet:   { ss: 1.5, samples: 4, maxTilePx: 1.8e6,       overlayPixels: 2560 * 1440, overlaySamples: 4, overlaySS: 1, lowDprOnly: true },
+  light:    { ss: 1,   samples: 4, maxTilePx: 0,           overlayPixels: 2560 * 1440, overlaySamples: 4, overlaySS: 1 },
+  lightest: { ss: 1,   samples: 4, maxTilePx: 0,           overlayPixels: 2560 * 1440, overlaySamples: 4, overlaySS: 1 },
+};
+const BLIT_VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';
+const BLIT_FRAG = `
+  uniform sampler2D map;
+  uniform vec2 uvMax, off, clampMin, clampMax;
+  varying vec2 vUv;
+  vec3 toLin( vec3 c ) { return mix( c / 12.92, pow( ( c + 0.055 ) / 1.055, vec3( 2.4 ) ), step( vec3( 0.04045 ), c ) ); }
+  vec3 toSrgb( vec3 c ) { return mix( c * 12.92, 1.055 * pow( max( c, vec3( 0.0 ) ), vec3( 1.0 / 2.4 ) ) - 0.055, step( vec3( 0.0031308 ), c ) ); }
+  vec4 tap( vec2 o ) {
+    vec4 c = texture2D( map, clamp( vUv * uvMax + o, clampMin, clampMax ) );
+    vec3 lin = c.a > 0.001 ? toLin( min( c.rgb / c.a, 1.0 ) ) * c.a + toLin( max( c.rgb - c.a, 0.0 ) ) : toLin( c.rgb );
+    return vec4( lin, c.a );
+  }
+  void main() {
+    vec4 s = 0.25 * ( tap( vec2( -off.x, -off.y ) ) + tap( vec2( off.x, -off.y ) )
+                    + tap( vec2( -off.x,  off.y ) ) + tap( vec2( off.x,  off.y ) ) );
+    vec3 rgb = s.a > 0.001 ? toSrgb( min( s.rgb / s.a, 1.0 ) ) * s.a + toSrgb( max( s.rgb - s.a, 0.0 ) ) : toSrgb( s.rgb );
+    gl_FragColor = vec4( rgb, s.a );
+  }`;
+
 export { BAND };
 
 export const VIEWS = {
@@ -94,7 +123,31 @@ export async function makeBench(canvas, options) {
     if (v && v.isTexture) shared.add(v);
     if (v && v.isMaterial) { shared.add(v); for (const t of texturesOf(v)) shared.add(t); }
   }
-  const overlay = makeOverlay({ renderer, scene, camera });
+  const aaTier = AA[quality.id] || AA.light;
+  const maxSamples = Math.max(0, renderer.capabilities.maxSamples || 0);
+  const maxTex = Math.min(4096, renderer.capabilities.maxTextureSize || 4096);
+  const overlay = makeOverlay({ renderer, scene, camera, pixels: aaTier.overlayPixels, samples: aaTier.overlaySamples, ss: aaTier.overlaySS });
+
+  // One shared supersampled MSAA target reused across side-by-side tiles, plus its linear-light downsample quad.
+  let tileRT = null, tileRTW = 0, tileRTH = 0, aaCut = aaTier.ss, activeAA = { ss: 1, samples: 4 };
+  const blitScene = new THREE.Scene(), blitCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const blitGeo = new THREE.BufferGeometry();
+  blitGeo.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  blitGeo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  const blitMat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: null }, uvMax: { value: new THREE.Vector2(1, 1) }, off: { value: new THREE.Vector2() }, clampMin: { value: new THREE.Vector2() }, clampMax: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: BLIT_VERT, fragmentShader: BLIT_FRAG, depthTest: false, depthWrite: false, toneMapped: false, blending: THREE.NoBlending,
+  });
+  const blitQuad = new THREE.Mesh(blitGeo, blitMat); blitQuad.frustumCulled = false; blitScene.add(blitQuad);
+  function restTile() { if (tileRT) { tileRT.dispose(); tileRT = null; tileRTW = tileRTH = 0; } }
+  function ensureTileRT(w, h, samples) {
+    if (tileRT && tileRTW === w && tileRTH === h && tileRT.samples === samples) return tileRT;
+    restTile();
+    const t = new THREE.WebGLRenderTarget(w, h, { samples, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace; t.texture.internalFormat = 'RGBA8';
+    tileRT = t; tileRTW = w; tileRTH = h;
+    return t;
+  }
 
   const seats = [];
   let studio = 1, disposed = false, raf = 0, last = 0, frames = 0;
@@ -290,6 +343,8 @@ export async function makeBench(canvas, options) {
     camera.quaternion.copy(seat.flight ? seat.flight.q : aim(p, turnQ));
     camera.position.set(p.at[0], p.at[1], p.at[2] + lift(seat)).addScaledVector(to.set(0, 0, 1).applyQuaternion(camera.quaternion), FAR);
     camera.fov = 2 * Math.atan(h / s / 2 / FAR) / D2R; camera.aspect = w / h;
+    if (mode === 'overlay' && size.w && size.h && (Math.abs(w - size.w) > 0.5 || Math.abs(h - size.h) > 0.5)) camera.setViewOffset(w, h, 0, 0, size.w, size.h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
   }
   const both = (seat) => (linked || mode === 'overlay' ? seats : [seat]);
@@ -421,16 +476,64 @@ export async function makeBench(canvas, options) {
     frameBox(0, 0, buf.x, buf.y);
     if (mode === 'side' || !show.length) {
       renderer.clear();
-      renderer.setScissorTest(true);
-      for (const s of show) {
-        const [vx, vy, vw, vh] = part(s, buf.x, buf.y);
-        frameBox(vx, vy, vw, vh, true);
-        look(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio, scaleOf(s));
-        paint(s);
+      const boxes = show.map(s => part(s, buf.x, buf.y));
+      const maxVW = boxes.reduce((m, b) => Math.max(m, b[2]), 0), maxVH = boxes.reduce((m, b) => Math.max(m, b[3]), 0);
+      const allowSS = aaTier.ss > 1 && (!aaTier.lowDprOnly || size.ratio < 1.5);
+      let ss = allowSS ? aaCut : 1;
+      if (ss > 1 && maxVW > 0 && maxVH > 0) {
+        ss = Math.min(ss, Math.sqrt(aaTier.maxTilePx / (maxVW * maxVH)), maxTex / maxVW, maxTex / maxVH);
+        if (ss < 1.15) ss = 1;
       }
-      renderer.setScissorTest(false);
-      frameBox(0, 0, buf.x, buf.y);
-    } else { size.scale = scaleOf(show[0]); overlay.draw(show, { size, look: (s) => look(s, s.rect.w, s.rect.h, scaleOf(s)), paint }); }
+      const rtSamples = Math.min(aaTier.samples, maxSamples);
+      if (show.length && ss > 1) {
+        const rtW = Math.max(1, Math.round(maxVW * ss)), rtH = Math.max(1, Math.round(maxVH * ss));
+        const rt = ensureTileRT(rtW, rtH, rtSamples);
+        activeAA = { ss: +ss.toFixed(3), samples: rtSamples, tileRT: [rtW, rtH] };
+        const auto = renderer.autoClear;
+        for (let i = 0; i < show.length; i++) {
+          const s = show[i], [vx, vy, vw, vh] = boxes[i];
+          if (vw < 1 || vh < 1) continue;
+          const tw = Math.min(rtW, Math.max(1, Math.round(vw * ss))), th = Math.min(rtH, Math.max(1, Math.round(vh * ss)));
+          rt.viewport.set(0, 0, tw, th); rt.scissorTest = false;
+          renderer.setScissorTest(false);
+          renderer.setRenderTarget(rt);
+          look(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio, scaleOf(s));
+          paint(s);
+          // Resolve and downsample in linear light onto the tile's exact device-pixel viewport.
+          renderer.setRenderTarget(null);
+          renderer.setScissorTest(true);
+          frameBox(vx, vy, vw, vh, true);
+          blitMat.uniforms.map.value = rt.texture;
+          blitMat.uniforms.uvMax.value.set(tw / rtW, th / rtH);
+          blitMat.uniforms.off.value.set(0.25 * (tw / vw) / rtW, 0.25 * (th / vh) / rtH);
+          blitMat.uniforms.clampMin.value.set(0.5 / rtW, 0.5 / rtH);
+          blitMat.uniforms.clampMax.value.set((tw - 0.5) / rtW, (th - 0.5) / rtH);
+          renderer.autoClear = false;
+          renderer.render(blitScene, blitCamera);
+          renderer.autoClear = auto;
+        }
+        renderer.setScissorTest(false);
+        frameBox(0, 0, buf.x, buf.y);
+      } else {
+        if (tileRT) restTile();
+        activeAA = { ss: 1, samples: 4 };
+        renderer.setScissorTest(true);
+        for (let i = 0; i < show.length; i++) {
+          const s = show[i], [vx, vy, vw, vh] = boxes[i];
+          frameBox(vx, vy, vw, vh, true);
+          look(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio, scaleOf(s));
+          paint(s);
+        }
+        renderer.setScissorTest(false);
+        frameBox(0, 0, buf.x, buf.y);
+      }
+    } else {
+      if (tileRT) restTile();
+      const ovSS = aaTier.overlaySS > 1 ? Math.min(aaTier.overlaySS, aaCut) : 1;
+      activeAA = { ss: ovSS, samples: Math.min(aaTier.overlaySamples, maxSamples) };
+      size.scale = scaleOf(show[0]);
+      overlay.draw(show, { size, ss: ovSS, look: (s) => look(s, s.rect.w, s.rect.h, scaleOf(s)), paint });
+    }
     // Not over the overlay: it takes a white dial's tint and the outlines for reflections, and blurs what is to be measured.
     if (display.on && mode === 'side') display.glare();
     if (night.level > 0) night.halo(glow);
@@ -454,10 +557,17 @@ export async function makeBench(canvas, options) {
     target.viewport.set(0, 0, target.width, target.height); target.scissor.copy(target.viewport);
   }
 
-  // A device that cannot keep 30 frames a second is given a coarser picture, in steps, once the glare has gone (display.pace).
+  // A device that cannot keep 30 frames a second steps down supersampling first, then glare (display.pace), then canvas scale.
   const slow = { n: 0, t: 0 };
   function pace(dt) {
     if (seats.some(s => !s.group)) return;   // a watch is being built, which holds the page up: that says nothing of the device
+    if (aaCut > 1) {
+      slow.n++; slow.t += dt;
+      if (slow.t < 2) return;
+      if (slow.t / slow.n > 1 / 30) { aaCut = aaCut > 1.5 ? 1.5 : 1; if (aaCut === 1) restTile(); dirty = true; }
+      slow.n = slow.t = 0;
+      return;
+    }
     display.pace(dt);
     if (display.on && display.glareOn && options.glare !== false) return;
     slow.n++; slow.t += dt;
@@ -502,7 +612,7 @@ export async function makeBench(canvas, options) {
     seats, camera, renderer, addSeat, build, change, remove, turnBy, panBy, zoomBy, fly, setTurning, start, stop, resize, setNight,
     get night() { return night.on; },
     get mode() { return mode; },
-    set mode(m) { mode = m; if (m === 'overlay' && seats.length) copyPose(seats.includes(touched) ? touched : seats[0]); if (m !== 'overlay') overlay.rest(); dirty = true; },
+    set mode(m) { mode = m; if (m === 'overlay' && seats.length) copyPose(seats.includes(touched) ? touched : seats[0]); if (m !== 'overlay') overlay.rest(); else restTile(); dirty = true; },
     get linked() { return linked; },
     /** Linked again, the others go to the tile last touched. */
     link(on) { linked = on; if (on && seats.length) copyPose(seats.includes(touched) ? touched : seats[0]); dirty = true; },
@@ -524,11 +634,13 @@ export async function makeBench(canvas, options) {
     headScale,
     /** Something the picture hangs on was changed from outside. */
     poke() { dirty = true; },
+    /** Draws one frame now, in lock-step with a DOM layout change (such as sliding the Configure panel). */
+    drawNow() { if (!disposed) { draw(); if (dirty) { dirty = false; options.onFrame?.(); } } },
     /** What was drawn, for the tools and the tests. */
     report() {
       const t = [...times].sort((a, b) => a - b), mean = times.reduce((a, b) => a + b, 0) / (times.length || 1);
       return {
-        mode, linked, align, bands, night: night.on, light: options.classic ? 'classic' : 'case', glare: display.glareOn, ratio: size.ratio,
+        mode, linked, align, bands, night: night.on, light: options.classic ? 'classic' : 'case', glare: display.glareOn, ratio: size.ratio, aa: activeAA,
         canvas: [size.w, size.h], triangles: drawn.triangles, drawCalls: drawn.calls,
         geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
         fps: mean ? 1000 / mean : 0, slowest: t[Math.floor(t.length * 0.99)] || 0,
@@ -545,7 +657,7 @@ export async function makeBench(canvas, options) {
       stop();
       night.adopt(null); display.bare();
       for (const s of seats.splice(0)) { s.gone = true; if (s.free && s.group) s.free(); }
-      overlay.dispose(); night.dispose(); display.dispose();
+      overlay.dispose(); restTile(); blitGeo.dispose(); blitMat.dispose(); night.dispose(); display.dispose();
       for (const x of shared) x.dispose();
       M.brushN?.dispose(); M.brushC?.dispose();
       renderer.dispose();
