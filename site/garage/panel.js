@@ -178,9 +178,10 @@ const newFrame = () => ({ p: [0, 0, 0], n: [0, 0, 0], du: [0, 0, 0], dv: [0, 0, 
  *   roll, flange      radius of the rolled edge; how deep the turned-in flange goes
  *   side              -1 to turn the surface over
  *   lift              moves the whole panel out along its normal
+ *   back              closes the panel behind, so that it is a solid of the flange's depth and not a sheet one can look through from the inside
  *   note              called with a line of text when something did not work
  */
-export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, flange = 14, side = 1, corner = 8, lift = 0, rollSteps = 4, steps = 6, mirror = false, note = null, keepLoops = null }) {
+export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, flange = 14, side = 1, corner = 8, lift = 0, rollSteps = 4, steps = 6, mirror = false, back = false, note = null, keepLoops = null }) {
   const wu = warp(ku), wv = warp(kv);
   const loops = [outline, ...holes].map((o, i) => {
     // a corner tighter than the metal taken off it would turn inside out, so it stays a plain mitre
@@ -196,6 +197,8 @@ export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, fl
   const add = (x, y, z, a, b, c, u, v) => { pos.push(x, y, z); nor.push(a, b, c); uv.push(u, v); return pos.length / 3 - 1; };
   for (const [u, v] of P) { frame(surf, u, v, side, f); add(f.p[0] + f.n[0] * lift, f.p[1] + f.n[1] * lift, f.p[2] + f.n[2] * lift, f.n[0], f.n[1], f.n[2], u, v); }
   for (const [a, b, c] of V) if (side > 0) idx.push(a, b, c); else idx.push(a, c, b);
+  const front = P.length, Q = back ? P.map(([u, v]) => { frame(surf, u, v, side, f); const d = lift - flange; return add(f.p[0] + f.n[0] * d, f.p[1] + f.n[1] * d, f.p[2] + f.n[2] * d, -f.n[0], -f.n[1], -f.n[2], u, v); }) : null; void front;
+  if (Q) for (const [a, b, c] of V) if (side > 0) idx.push(Q[a], Q[c], Q[b]); else idx.push(Q[a], Q[b], Q[c]);
   let base = 0;
   for (const loop of loops) {
     const n = loop.length, E = edgeNormals(loop), rings = [];
@@ -210,6 +213,7 @@ export function panel({ surf, outline, ku, kv, holes = [], gap = 2, roll = 3, fl
     const sew = (A, B) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (side > 0) idx.push(A[i], B[i], B[j], A[i], B[j], A[j]); else idx.push(A[i], B[j], B[i], A[i], A[j], B[j]); } };
     for (let k = 1; k <= rollSteps; k++) { const a = Math.PI / 2 * k / rollSteps, r = ring(roll * Math.sin(a), roll * (1 - Math.cos(a)), Math.cos(a), Math.sin(a)); sew(prev, r); prev = r; }
     if (flange > roll) sew(prev, ring(roll, flange, 0, 1));
+    if (Q) sew(ring(roll, flange, -1, 0), loop.map((_, i) => Q[base + i]));
     keepLoops?.push(F);
     base += n;
   }

@@ -2,7 +2,7 @@
 // off a photograph taken square to the passenger's side; the colours are those of a second one. Painted under the clear coat (materials.js), so
 // it follows the panels and stops at their gaps.
 import * as THREE from '../../watch3d/vendor/three.module.js';
-import { strokes } from '../letters.js';
+import { MARKS } from '../marks.js';
 
 /** The piece of the truck's side the picture covers, in mm: x0, y0, width, height. The driver's side is its lower half, the passenger's the upper. */
 export const AREA = [1760, 96, 1900, 860];
@@ -28,8 +28,9 @@ export function graphic(px = 2048) {
     const at = ([p, q]) => [(X(p) - x0) * k, half * (side + 1) - (Y(q) - y0) * k];
     for (const [tone, P] of SHAPES) { g.fillStyle = tone; g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(p))); g.closePath(); g.fill(); }
     // the name, which reads from its own side: on the passenger's side forward is to the right, so the picture is drawn mirrored there
-    const { strokes: S, width } = strokes('RAPTOR', { wide: 1.35, gap: 0.42 }), size = 34, [mx, my] = at([582, 226]), s = side ? 1 : -1;
-    for (const [tone, wide] of [[LIGHT, 17], [BLACK, 9]]) { g.strokeStyle = tone; g.lineWidth = wide * k; for (const L of S) { g.beginPath(); L.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](mx + s * (a - width / 2 + b * 0.12) * size * 1.35 * k, my - b * size * k)); g.stroke(); } }
+    const W = MARKS.RAPTOR, size = 43, [mx, m0] = at([582, 226]), my = m0 - 13 * k, s = side ? 1 : -1;
+    const put = () => { g.beginPath(); for (const { o, h } of W.parts) for (const P of [o, ...h]) { P.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](mx + s * (a - W.w / 2) * size * k, my - (b - 0.5) * size * k)); g.closePath(); } };
+    for (const [tone, wide] of [[BLACK, 11], [LIGHT, 7.5]]) { g.strokeStyle = tone; g.lineWidth = wide * k; put(); g.stroke(); } g.fillStyle = BLACK; put(); g.fill('evenodd');
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }

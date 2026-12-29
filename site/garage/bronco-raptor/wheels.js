@@ -1,77 +1,13 @@
-// Wheels and tires: 37 x 12.50 R17 all-terrain tires with real tread blocks, on the six-pair spoked wheel of Ford's own pictures.
+// Wheels: the beadlock-capable forged wheel (option 64T) with its bolted ring, and Ford's standard wheel with six pairs of spokes. The tire is in tire.js.
 // Worked out with the axle along z, z pointing out of the truck.
 import * as THREE from '../../watch3d/vendor/three.module.js';
-import { geometry, plate, merge } from '../shapes.js';
-import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
-import { ringWord, word } from '../letters.js';
-import { PITCH, ACROSS } from '../materials.js';
+import { geometry, plate, merge, bolt, tube, roundBox } from '../shapes.js';
+import { lathe } from '../../watch3d/kit/geo.js';
+import { panel, knots } from '../panel.js';
+import { facing, turnOver } from '../bag.js';
+import { word } from '../letters.js';
+import { buildTire, loaded, treadMaps, sideMaps, farTread } from './tire.js';
 import * as D from './dims.js';
-
-const R = D.TIRE.r, ROUNDS = 26;            // the pattern comes 26 times round
-// the groove floor from the middle of the tread out and down the side: [z, r]
-const LINE = [[0, R - 19], [40, R - 19.3], [80, R - 20.4], [110, R - 22.5], [126, R - 25], [136, R - 30], [143, R - 39], [148, R - 51], [152.5, R - 65], [156, R - 82], [157, R - 98]];
-const LEN = [0]; for (let i = 1; i < LINE.length; i++) LEN.push(LEN[i - 1] + Math.hypot(LINE[i][0] - LINE[i - 1][0], LINE[i][1] - LINE[i - 1][1]));
-const sz = D.spline(LEN.map((l, i) => [l, LINE[i][0]])), sr = D.spline(LEN.map((l, i) => [l, LINE[i][1]])), END = LEN[LEN.length - 1];
-/** The place t across the tread (from the middle), and which way is up there. */
-function across(t) { const a = Math.min(END, Math.abs(t)), s = t < 0 ? -1 : 1, e = 0.5, dz = sz(Math.min(END, a + e)) - sz(Math.max(0, a - e)), dr = sr(Math.min(END, a + e)) - sr(Math.max(0, a - e)), l = Math.hypot(dz, dr); return { z: s * sz(a), r: sr(a), nz: -dr / l * s, nr: dz / l }; }
-
-/** A block drawn flat (x along the tire, y across it, z up), wrapped on. */
-function wrap(g, s0) {
-  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, k = 2 * Math.PI / (ROUNDS * PITCH);
-  for (let i = 0; i < p.count; i++) {
-    const s = p.getX(i) + s0, t = p.getY(i), h = p.getZ(i), a = across(t), w = s * k, c = Math.cos(w), q = Math.sin(w), r = a.r + a.nr * h, N = [n.getX(i), n.getY(i), n.getZ(i)];
-    p.setXYZ(i, r * c, r * q, a.z + a.nz * h);
-    const rr = -a.nz * N[1] + a.nr * N[2], zz = a.nr * N[1] + a.nz * N[2]; n.setXYZ(i, rr * c - N[0] * q, rr * q + N[0] * c, zz); if (h < 1) uv.setXY(i, 0.5, 0.94); else uv.setXY(i, s / PITCH, 0.5 + t / ACROSS);
-  }
-  return g;
-}
-/** A lug that runs over the shoulder: rows [t, s0, s1, height]. */
-function lug(rows, m = 1) {
-  const pos = [], nor = [], uv = [], idx = [], put = (s, t, h, n) => { pos.push(m * s, m * t, h); nor.push(m * n[0], m * n[1], n[2]); uv.push(0, 0); return pos.length / 3 - 1; }, quad = (a, b, c, d) => idx.push(a, b, c, a, c, d), n = rows.length, e = 1.6;
-  const strip = (L, f) => { const I = L.map(f); for (let i = 0; i < I.length - 1; i++) quad(I[i][0], I[i][1], I[i + 1][1], I[i + 1][0]); };
-  strip(rows, ([t, a, b, h]) => [put(a + e, t, h, [0, 0, 1]), put(b - e, t, h, [0, 0, 1])]);
-  for (const k of [0, 1]) { const s = k ? 1 : -1, o = (r) => r[1 + k], f = ([t, , , h], i) => { const x = o(rows[i]), u = [put(x - s * e, t, h, [s * 0.6, 0, 0.8]), put(x, t, h - e, [s * 0.9, 0, 0.4])]; return k ? u : u.reverse(); }, g = (r) => { const x = o(r), u = [put(x, r[0], r[3] - e, [s, 0, 0]), put(x + s * 1.2, r[0], -1, [s, 0, 0])]; return k ? u : u.reverse(); }; strip(rows, f); strip(rows, g); }
-  for (const i of [0, n - 1]) { const [t, a, b, h] = rows[i], s = i ? 1 : -1, y = t + s * (i ? 2.5 : 1), v = [put(a, t, h - (i ? 0 : e), [0, s, 0.3]), put(b, t, h - (i ? 0 : e), [0, s, 0.3]), put(b, y, -1, [0, s, 0]), put(a, y, -1, [0, s, 0])]; if (i) quad(v[0], v[1], v[2], v[3]); else quad(v[1], v[0], v[3], v[2]); }
-  return geometry(pos, nor, uv, idx);
-}
-// one repeat of the tread for t > 0; the other side is the same turned half round
-const LUGS = [
-  [[90, 14, 36, 19], [98, 5, 43, 19], [112, 3, 44, 19.2], [130, 3, 44, 19], [140, 3, 44, 17], [150, 4, 44, 14.5], [163, 6, 42, 11], [178, 9, 41, 8], [192, 11, 36, 6], [204, 17, 31, 4.6]],
-  [[96, 68, 93, 19], [105, 61, 99, 19], [118, 60, 100, 19.2], [130, 60, 100, 19], [140, 60, 100, 15], [150, 61, 100, 11.5], [163, 62, 98, 9], [178, 65, 97, 7], [189, 70, 92, 5]],
-];
-// interlocking blocks with broken edges, two rows on each side of the middle
-const BLOCKS = [
-  [[2, 53], [17, 44], [27, 52], [40, 45], [53, 57], [47, 67], [50, 77], [35, 80], [27, 72], [17, 84], [3, 80], [6, 68], [-5, 63]],
-  [[59, 48], [74, 40], [83, 49], [96, 43], [107, 55], [100, 66], [104, 76], [89, 84], [80, 74], [70, 83], [58, 78], [62, 66], [53, 58]],
-  [[6, 3], [21, 1], [26, 9], [41, 5], [49, 17], [41, 26], [45, 35], [30, 40], [23, 31], [10, 40], [-2, 33], [3, 22], [-6, 13]],
-  [[61, 4], [77, -1], [84, 7], [98, 4], [105, 16], [97, 25], [99, 33], [86, 36], [79, 28], [66, 37], [54, 31], [59, 20], [51, 13]],
-];
-const SIDE = [[157, 365], [158, 366.5], [158.6, 364], [158.4, 350], [156.5, 325], [152, 300], [145.5, 278], [137, 258], [131, 246], [126, 238], [118, 234]];      // the smooth side down to the rim: [z, r]
-const sideZ = D.spline([...SIDE].slice(2).reverse().map(([z, r]) => [r, z]));
-
-function tire(fine) {
-  const L = [], turn = (g) => g;
-  for (let k = 0; k < ROUNDS; k++) for (const m of [1, -1]) {
-    const s0 = k * PITCH + (m < 0 ? 40 : 0), c = [28, 80, 21, 78];
-    for (const l of LUGS) L.push(wrap(lug(l, m), s0));
-    BLOCKS.forEach((b, i) => L.push(wrap(plate((k & 1 ? b.map(([x, y]) => [2 * c[i] - x - 3, y]) : b).map(([x, y]) => [m * x, m * y]), 19, { e: 1.6, corner: 0, n: 1 }), s0)));      // every other round turned about, so that no row repeats at once
-  }
-  const body = lathe([[...SIDE].reverse().map(([z, r]) => [r, z]).concat([...LINE].reverse().map(([z, r]) => [r, z]).slice(1), LINE.slice(1).map(([z, r]) => [r, -z]), SIDE.slice(1).map(([z, r]) => [r, -z]))], { segs: 120 });
-  facing(body, [0, 0], 300);
-  const w = { gap: 0.46, wide: 1.12, weight: 0.27, space: 0.55, soft: 0.7 }, z = sideZ;
-  L.push(body, ringWord('BFGoodrich', { r: 303, mid: 133, size: 36, z, rise: 1.7, ...w }), ringWord('All-Terrain', { r: 303, mid: 2, size: 36, z, rise: 1.7, ...w }), ringWord('T/A', { r: 303, mid: -74, size: 36, z, rise: 1.7, ...w }), ringWord('KO2', { r: 305, mid: -98, size: 22, z, rise: 2, ...w }));
-  if (fine) {
-    L.push(ringWord('LOAD RANGE C  37X12.50R17LT  116 S', { r: 262, mid: 96, size: 9, z, rise: 0.8, weight: 0.17, gap: 0.42 }), ringWord('TUBELESS  RADIAL', { r: 262, mid: 200, size: 7, z, rise: 0.8, weight: 0.17, gap: 0.42 }), ringWord('Baja', { r: 324, mid: 71, size: 13, z, rise: 1, weight: 0.2, gap: 0.3 }), ringWord('Champion', { r: 303, mid: 70, size: 13, z, rise: 1, weight: 0.2, gap: 0.3 }));
-  }
-  for (const g of L) { if (g.attributes.uv && L.indexOf(g) < ROUNDS * 12) continue; const u = g.attributes.uv, P = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, 0.5, g !== body ? 0.055 : Math.hypot(P.getX(i), P.getY(i)) > R - 80 ? 0.94 : 0.055); }
-  return merge(L.map(g => (g.index ? g : indexed(g))));
-}
-function indexed(g) { const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return g; }
-export function turnOver(g) { const ix = g.index.array, n = g.attributes.normal.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } for (let i = 0; i < n.length; i++) n[i] = -n[i]; return g; }
-/** Turns a lathed skin so that it looks away from the ring (r, z) = `core`, or from the axis if no ring is given. */
-function facing(g, core = [0, 0], ring = 0) { const n = g.attributes.normal, p = g.attributes.position; let s = 0; for (let i = 0; i < n.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y) || 1, a = r - ring, b = p.getZ(i) - core[1]; s += (n.getX(i) * x + n.getY(i) * y) / r * a + n.getZ(i) * b; } return s < 0 ? turnOver(g) : g; }
-/** The weight on it: flat where it meets the ground, a little fuller just above. */
-function loaded(g) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -300) { const t = Math.min(1, (-300 - y) / 135); p.setZ(i, p.getZ(i) * (1 + 0.028 * Math.sin(Math.PI * t))); } if (y < D.GROUND) p.setY(i, D.GROUND); } return g; }
 
 const polar = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)], turned = (P, a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return P.map(([x, y, r]) => [x * c - y * s, x * s + y * c, r]); };
 function wheel() {
@@ -83,15 +19,15 @@ function wheel() {
     holes.push(turned([[141, -17, 6], [190, -36, 8], [190, 36, 8], [141, 17, 6]], a));
     holes.push(turned([[92, -25, 5], [194, -25, 4], [194, 25, 4], [92, 25, 5]], a + 30));
   }
-  const pts = out.map(p => { const r = Math.hypot(p[0], p[1]); return r > 219 ? [p[0] * 219 / r, p[1] * 219 / r, p[2]] : p; });
-  const dish = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); p.setZ(i, p.getZ(i) + 66 - 22 * (1 - D.smooth(70, 205, r))); } return g; }, star = dish(plate(pts, 34, { e: 4, corner: 3, n: 3, steps: 3, holes }));
+  const pts = out.map(p => { const r = Math.hypot(p[0], p[1]); const k = r > 219 ? 219 / r : 1, w = 1 + 0.055 * D.smooth(150, 212, r); return [p[0] * k * w, p[1] * k * w, p[2]]; });
+  const dish = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); p.setZ(i, p.getZ(i) + 78 - 34 * (1 - D.smooth(70, 212, r))); } return g; }, star = dish(plate(pts, 34, { e: 4, corner: 3, n: 3, steps: 3, holes }));
   // on each pair a raised Y, a finger's breadth in from the star's own edge
   const P = (u, d, m) => { const c = 0.8660254, q = 0.5; return [u * c + d * q, m * (u * q - d * c)]; }, Y = [];
-  for (let k = 0; k < 6; k++) Y.push(plate(turned([[...P(207, 29, -1), 3], [...P(207, 53, -1), 3], [138, -16, 5], [138, 16, 5], [...P(207, 53, 1), 3], [...P(207, 29, 1), 3], [...P(92, 29, 1), 8], [...P(92, 29, -1), 8]], k * 60), 11, { e: 3, corner: 3, n: 3, steps: 3 }).translate(0, 0, 33));
+  for (let k = 0; k < 6; k++) Y.push(plate(turned([[...P(219, 29, -1), 3], [...P(219, 53, -1), 3], [138, -16, 5], [138, 16, 5], [...P(219, 53, 1), 3], [...P(219, 29, 1), 3], [...P(92, 29, 1), 8], [...P(92, 29, -1), 8]], k * 60), 11, { e: 3, corner: 3, n: 3, steps: 3 }).translate(0, 0, 33));
   for (const g of Y) dish(g);
-  const rim = [facing(lathe([[[190, 60], [196, 74], [212, 84], [217, 100], [222, 111], [229, 117], [237, 117], [240, 112], [240, 104], [232, 98]]], { segs: 96 }), [0, 90], 232), facing(lathe([[[232, -118], [212, -112], [196, -96], [190, -60], [190, 60]]], { segs: 72 }), [0, 0], 400), facing(lathe([[[240, -112], [238, -118], [232, -118]]], { segs: 72 }), [0, -100], 230)];
-  const hub = facing(lathe([[[104, 40], [104, 66], [101, 72], [96, 75], [56, 77]], [[52, 76], [51, 90], [49, 93.5], [45, 95], [0, 95]]], { segs: 48 }), [0, 0], 0);
-  const seat = []; for (let k = 0; k < 6; k++) { const g = lathe([[[25, 60], [25, 80], [23, 82], [19, 82], [17, 77]]], { segs: 20 }); facing(g, [0, 80], 0); g.translate(...polar(69.85, 30 + 60 * k), 0); seat.push(g); }
+  const rim = [facing(lathe([[[190, 60], [196, 74], [212, 80], [220, 90], [226, 102], [232, 110], [238, 111], [240, 108], [240, 102], [232, 96]]], { segs: 96 }), 90, 232), facing(lathe([[[232, -118], [212, -112], [196, -96], [190, -60], [190, 60]]], { segs: 72 }), 0, 400), facing(lathe([[[240, -112], [238, -118], [232, -118]]], { segs: 72 }), -100, 230)];
+  const hub = facing(lathe([[[104, 40], [104, 66], [101, 72], [96, 75], [56, 77]], [[52, 76], [51, 90], [49, 93.5], [45, 95], [0, 95]]], { segs: 48 }), 0, 0);
+  const seat = []; for (let k = 0; k < 6; k++) { const g = lathe([[[25, 60], [25, 80], [23, 82], [19, 82], [17, 77]]], { segs: 20 }); facing(g, 80, 0); g.translate(...polar(69.85, 30 + 60 * k), 0); seat.push(g); }
   return merge([star, ...Y, ...rim, hub, ...seat]);
 }
 function nuts() {
@@ -99,20 +35,95 @@ function nuts() {
   return merge(L);
 }
 
-export function buildWheels(M, { fine = 1 } = {}) {
-  const G = new THREE.Group(), T = D.TIRE, face = new THREE.Matrix4(), road = [], half = new THREE.Matrix4().makeRotationY(Math.PI);
-  for (const [x, z] of [[0, T.front], [D.WHEELBASE, T.rear]]) { road.push(new THREE.Matrix4().makeTranslation(x, 0, z)); road.push(new THREE.Matrix4().makeTranslation(x, 0, -z).multiply(half)); }
-  const spare = face.clone().makeTranslation(D.SPARE.x, D.SPARE.y, D.SPARE.z).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)).multiply(new THREE.Matrix4().makeRotationZ(0.35));
-  const many = (name, g, m, at) => { const o = new THREE.InstancedMesh(g, m, at.length); at.forEach((a, i) => o.setMatrixAt(i, a)); o.name = name; o.frustumCulled = false; G.add(o); };
-  const t = tire(fine), one = new THREE.Mesh(t.clone(), M.tread); one.name = 'spare'; one.applyMatrix4(spare); G.add(one);
-  many('tire', loaded(t), M.tread, road);
-  const all = [...road, spare]; many('wheel', wheel(), M.wheel, all); many('nuts', nuts(), M.chrome, all);
-  const bar = merge([plate([[-33, -11.5], [33, -11.5], [33, 11.5], [-33, 11.5]], 3, { e: 0.8, corner: 2 }).translate(0, 0, 93)]);
-  many('cap', bar, M.steel, all);
-  many('cap-word', word('FORD', { o: [0, -5.5, 95.8], x: [1, 0, 0], y: [0, 1, 0], size: 11, rise: 0.7, sink: 0.3, mid: true, wide: 1.2, weight: 0.2 }), M.gloss, all);
-  // brakes, seen between the spokes
-  const disc = lathe([[[92, 30], [176, 30], [177, 28], [177, 2], [176, 0], [92, 0]], [[92, 30], [90, 46], [40, 48], [0, 48]]], { segs: 64 }); { const n = disc.attributes.normal; if (n.getZ(0) < 0) turnOver(disc); }
-  many('disc', disc, M.steel, road);
-  const cal = plate([[-88, 108, 12], [88, 108, 12], [104, 178, 16], [60, 200, 20], [-60, 200, 20], [-104, 178, 16]], 62, { e: 6, corner: 10 }).translate(0, 0, -12); many('caliper', cal, M.iron, road.map((m, i) => m.clone().multiply(new THREE.Matrix4().makeRotationZ((i % 2 ? 1 : -1) * (i < 2 ? -1.25 : 1.25)))));
+
+// ------------------------------------------------------------------------------- the forged wheel, 64T
+// read off Ford's close-up turned square on (tools/rectify.py) and a square-on photograph of a spare; one spoke looks up in these numbers
+const FACE = D.spline([[0, 76], [40, 76], [52, 77], [66, 80], [90, 88], [118, 99], [150, 107], [186, 111], [204, 111], [240, 108]]);          // how far out the spokes stand, by radius
+const up = (P, k) => turned(P.map(([x, y, r]) => [x, y, r]), k * 60);
+const at = (r, a) => [r * Math.sin(a * Math.PI / 180), r * Math.cos(a * Math.PI / 180)];
+function forged(note) {
+  const holes = [], ring = Array.from({ length: 72 }, (_, i) => polar(217, i * 5));
+  for (let k = 0; k < 6; k++) {
+    holes.push(up([[-28, 191, 5], [28, 191, 5], [32, 150, 7], [20, 133, 8], [-20, 133, 8], [-32, 150, 7]], k));                                   // the window in the fork
+    const L = [[at(191, 19), 6], [at(191, 41), 6], [at(150, 41.5), 12], [at(116, 40), 16], [at(92, 35), 12], [at(92, 25), 12], [at(116, 20), 16], [at(150, 18.5), 12]]; holes.push(up(L.map(([p, r]) => [...p, r]), k));      // the opening between two spokes
+  }
+  const face = (u, v, o) => { const r = Math.hypot(u, v); o[0] = u; o[1] = v; o[2] = FACE(r); return o; };
+  const star = panel({ surf: face, outline: ring, holes, ku: knots(-218, 218, 13), kv: knots(-218, 218, 13), gap: 0, roll: 8, flange: 36, back: true, corner: 0, rollSteps: 3, steps: 4, note });
+  // the raised edge that runs from the ring down each arm and round under the window, and the ridge down the spoke
+  const lay = (g, h = 0) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + FACE(Math.hypot(p.getX(i), p.getY(i))) + h); g.computeVertexNormals(); return g; }, L = [star];
+  const frame = [[-52, 181, 2], [-36, 181, 2], [-38, 148, 8], [-25, 127, 8], [25, 127, 8], [38, 148, 8], [36, 181, 2], [52, 181, 2], [51, 140, 10], [32, 112, 10], [-32, 112, 10], [-51, 140, 10]];
+  const split = (P) => P.flatMap((p, i) => { const q = P[(i + 1) % P.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 16); return Array.from({ length: n }, (_, j) => (j ? [p[0] + (q[0] - p[0]) * j / n, p[1] + (q[1] - p[1]) * j / n, 0] : p)); });
+  for (let k = 0; k < 6; k++) L.push(lay(plate(up(split(frame), k), 7, { e: 3, corner: 6, n: 3, steps: 4 }), -0.5), lay(plate(up(split([[-13, 114, 4], [13, 114, 4], [11, 86, 4], [15, 56, 6], [-15, 56, 6], [-11, 86, 4]]), k), 5, { e: 4, corner: 4, n: 3 }), -0.5));
+  // barrel, and the hub with six pockets for the nuts
+  L.push(facing(lathe([[[196, 108], [190, 96], [190, 60], [196, 40]]], { segs: 72 }), 80, 400), facing(lathe([[[196, 60], [204, 86], [214, 104], [238, 104]], [[238, 104], [241, 112], [244, 117], [247, 117], [249, 112], [248, 102]]], { segs: 96 }), 90, 236), facing(lathe([[[232, -118], [212, -112], [196, -96], [190, -60], [190, 60]]], { segs: 72 }), 0, 400), facing(lathe([[[246, -112], [240, -118], [232, -118]]], { segs: 72 }), -100, 234));
+  for (let k = 0; k < 6; k++) { const [x, y] = polar(69.85, 60 * k), w = lathe([[[23, 86], [21, 87], [19, 85], [18, 78], [0, 78]]], { segs: 24 }); L.push(facing(w, 0, 0).translate(x, y, 0)); }
+  L.push(facing(lathe([[[50, 74], [46, 80], [41, 82], [38, 81], [37, 78]]], { segs: 48 }), 70, 44));
+  L.push(tube([[...at(182, 30.5), 60], [...at(172, 30.5), 104]], 4.6, { n: 12 }), tube([[...at(173, 30.5), 100], [...at(170, 30.5), 112]], 6, { n: 12 }));
+  return merge(L);
+}
+/** The bolted ring: six raised segments that carry on the arms' edges, six plain ones between them. */
+function beadlock() {
+  const arc = (r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => [...at(r, a0 + (a1 - a0) * i / n), 0]), L = [];
+  L.push(plate(Array.from({ length: 144 }, (_, i) => polar(238, i * 2.5)), 14, { e: 3.5, corner: 0, n: 3, holes: [Array.from({ length: 72 }, (_, i) => polar(196, i * 5))] }).translate(0, 0, 104));
+  for (let k = 0; k < 6; k++) {
+    const c = 60 * k, half = [...arc(238.6, c - 17.6, c + 17.6, 14), [...at(228, c + 16.4), 2], [...at(204, c + 16.0), 2], [...at(182, c + 16.4), 2], [...at(182, c + 11.6), 2], [...at(200, c + 11.4), 4], ...arc(224, c + 11.6, c - 11.6, 10).map((p, i, A) => (i && i < A.length - 1 ? p : [p[0], p[1], 5])), [...at(200, c - 11.4), 4], [...at(182, c - 11.6), 2], [...at(182, c - 16.4), 2], [...at(204, c - 16.0), 2], [...at(228, c - 16.4), 2]];
+    L.push(plate(half, 11, { e: 3, corner: 0, n: 3, steps: 3 }).translate(0, 0, 112));
+    L.push(plate([...arc(238.2, c + 18.6, c + 41.4, 10), ...arc(195, c + 41.4, c + 18.6, 10)], 3.4, { e: 2, corner: 0, n: 2 }).translate(0, 0, 117.4));
+  }
+  return merge(L);
+}
+const ringBolts = () => { const L = []; for (let i = 0; i < 24; i++) { const [x, y] = polar(211, 7.5 + 15 * i), d = (7.5 + 15 * i + 30) % 60 - 30, z = Math.abs(d) < 17 ? 117.8 : 120.6; L.push(plate(Array.from({ length: 18 }, (_, j) => polar(8.4, j * 20)), 1.4, { e: 0.8, corner: 0, n: 1 }).translate(x, y, z), bolt(6.6, 5.8, { sides: 14, socket: 3.1 }).translate(x, y, z)); } return merge(L); };
+/** The cap: a dark dish with a lighter disc in it and a bar across that bears the word. */
+function cap() {
+  const out = {}; out.dish = merge([facing(lathe([[[37, 80], [36, 82.5], [33.5, 83], [32, 82]], [[32, 82], [30, 76], [24, 73]]], { segs: 56 }), 90, 60)]); { const n = out.dish.attributes.normal; if (n.getZ(n.count - 1) < 0) turnOver(out.dish); }
+  out.disc = plate(Array.from({ length: 48 }, (_, i) => polar(24, i * 7.5)), 1.2, { e: 0.5, corner: 0, n: 1 }).translate(0, 0, 72.6);
+  out.bar = plate([[-31.6, -9.6, 0], [31.6, -9.6, 0], [33.2, 0, 0], [31.6, 9.6, 0], [-31.6, 9.6, 0], [-33.2, 0, 0]], 12, { e: 1, corner: 0, n: 2 }).translate(0, 0, 73);
+  const T = 2.1, w = [], put = (P, x, h = []) => w.push(plate(P.map(([a, b, r = 0.4]) => [a + x, b, r]), 0.5, { e: 0.25, corner: 0.4, n: 1, holes: h.map(H => H.map(([a, b]) => [a + x, b, 0.3])) }).translate(0, 0, 84.9)), h = 4.1, W = 10.4;
+  put([[0, -h], [T + 0.3, -h], [T + 0.3, -1.3], [W - 0.6, -1.3], [W - 0.6, 0.7], [T + 0.3, 0.7], [T + 0.3, h - T], [W, h - T], [W, h], [1.8, h], [0, h - 1.8]], -23.6);
+  put([[1.6, -h], [W - 1.4, -h], [W + 0.2, -h + 1.6], [W + 0.2, h - 1.6], [W - 1.4, h], [1.6, h], [0, h - 1.6], [0, -h + 1.6]], -11.7, [[[T, -h + T], [W + 0.2 - T, -h + T], [W + 0.2 - T, h - T], [T, h - T]]]);
+  put([[0, -h], [T, -h], [T, -1.6], [6.0, -1.6], [8.2, -h], [W + 0.4, -h], [8.4, -1.3], [W, 0], [W, h - 1.6], [W - 1.6, h], [0, h]], 0.6, [[[T, 0.3], [W - T, 0.3], [W - T, h - T], [T, h - T]]]);
+  put([[0, -h], [W - 1.6, -h], [W, -h + 1.6], [W, h - 1.6], [W - 1.6, h], [0, h]], 12.9, [[[T, -h + T], [W - T, -h + T], [W - T, h - T], [T, h - T]]]);
+  out.word = merge(w); return out;
+}
+/** Six domed nuts, or (for a spare) three of them and three grey washers. */
+function lugs(which) { const L = []; for (let k = 0; k < 6; k++) { if (which !== undefined && (k & 1) !== which) continue; const [x, y] = polar(69.85, 60 * k), hex = plate(Array.from({ length: 6 }, (_, i) => polar(12.4, i * 60 + 12)), 20, { e: 1.6, corner: 1, n: 2, steps: 1 }), dome = facing(lathe([[[0, 28.5], [4, 27.6], [8, 24.6], [10.2, 20], [10.4, 17]]], { segs: 20 }), 0, 0), foot = facing(lathe([[[15, 0], [15, 3], [13, 5], [10, 5]]], { segs: 20 }), 0, 0); for (const g of [hex, dome, foot]) L.push(g.translate(x, y, 78)); } return merge(L.map(g => { if (!g.index) return indexed(g); return g; })); }
+function indexed(g) { const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return g; }
+
+const circleOf = (r, n = 60) => Array.from({ length: n }, (_, i) => [r * Math.cos(i * 2 * Math.PI / n), r * Math.sin(i * 2 * Math.PI / n), 0]);
+export function buildWheels(M, { fine = 1, most = 8192, wheels = 'forged', note } = {}) {
+  const G = new THREE.Group(), T = D.TIRE, road = [], half = new THREE.Matrix4().makeRotationY(Math.PI), lean = (a) => new THREE.Matrix4().makeRotationZ(a); G.name = 'wheels';
+  for (const [x, z, a] of [[0, T.front, 0.4], [D.WHEELBASE, T.rear, -0.9]]) { road.push(new THREE.Matrix4().makeTranslation(x, 0, z).multiply(lean(a))); road.push(new THREE.Matrix4().makeTranslation(x, 0, -z).multiply(half).multiply(lean(a * 1.7))); }
+  const spare = new THREE.Matrix4().makeTranslation(D.SPARE.x, D.SPARE.y, D.SPARE.z).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)), still = [new THREE.Matrix4().makeTranslation(0, 0, T.front), null, new THREE.Matrix4().makeTranslation(D.WHEELBASE, 0, T.rear), null]; still[1] = new THREE.Matrix4().makeTranslation(0, 0, -T.front).multiply(half); still[3] = new THREE.Matrix4().makeTranslation(D.WHEELBASE, 0, -T.rear).multiply(half);
+  const many = (to, name, g, m, at) => { const o = new THREE.InstancedMesh(g, m, at.length); at.forEach((a, i) => o.setMatrixAt(i, a)); o.name = name; o.frustumCulled = false; to.add(o); return o; };
+  // tires: the four on the road stand still on their flat, so they are not turned; the spare is round
+  const near = {}, t = buildTire(fine), set = (m, maps, k) => { Object.assign(m, maps); m.normalScale.set(k, k); m.needsUpdate = true; }; set(M.tread, treadMaps(Math.min(4096, most)), 1); set(M.sidewall, sideMaps(Math.min(8192, most)), 1);
+  for (const [n, g, m] of [['tread', t.tread, M.tread], ['side', t.side, M.sidewall]]) { const one = new THREE.Mesh(g.clone(), m); one.name = 'spare ' + n; one.applyMatrix4(spare); G.add(one); const o = many(G, 'tire ' + n, loaded(g), m, still); if (n === 'tread') { near.spare = one; near.road = o; } }
+  // a tire some way off gets the plain tread; which is which goes by the eye's distance, frame by frame
+  { const g = farTread(), one = new THREE.Mesh(g.clone(), M.tread); one.name = 'spare tread far'; one.applyMatrix4(spare); one.visible = false; G.add(one); near.spareFar = one; near.far = many(G, 'tire tread far', loaded(g), M.tread, still); near.far.count = 0; }
+  const at = still.map(m => new THREE.Vector3().setFromMatrixPosition(m)), mid = new THREE.Vector3().setFromMatrixPosition(spare); let was = '';
+  G.userData.eye = (p, reach = 4200) => {
+    const k = [...at, mid].map(q => p.distanceTo(q) < reach), key = k.join(); if (key === was) return; was = key;
+    let a = 0, b = 0; still.forEach((m, i) => { if (k[i]) near.road.setMatrixAt(a++, m); else near.far.setMatrixAt(b++, m); }); near.road.count = a; near.far.count = b; near.road.instanceMatrix.needsUpdate = near.far.instanceMatrix.needsUpdate = true; near.road.visible = a > 0; near.far.visible = b > 0; near.spare.visible = k[4]; near.spareFar.visible = !k[4];
+  };
+  // the two kinds of wheel, each in a group of its own, made when first asked for
+  const kinds = {}, all = [...road, spare], make = {
+    forged(K) {
+      many(K, 'wheel', forged(note), M.satin, all); many(K, 'ring', beadlock(), M.forged, all); many(K, 'ring-bolts', ringBolts(), M.bolt, all);
+      many(K, 'nuts', lugs(), M.chrome, road); many(K, 'nuts-spare', lugs(0), M.chrome, [spare]); many(K, 'washers', merge([1, 3, 5].map(k => { const [x, y] = polar(69.85, 60 * k); return facing(lathe([[[15, 78], [15, 84], [13, 86], [8, 86], [7, 80]]], { segs: 20 }), 78, 11).translate(x, y, 0); })), M.steel, [spare]);
+      const c = cap(); many(K, 'cap-dish', c.dish, M.satin, road); many(K, 'cap-disc', c.disc, M.grey, road); many(K, 'cap-bar', c.bar, M.forged, road); many(K, 'cap-word', c.word, M.gloss, road);
+      // the spare carries the rear camera in place of the cap
+      many(K, 'camera', merge([facing(lathe([[[37, 76], [36, 90], [33, 95], [27, 97], [15, 98]], [[15, 98], [14, 96], [0, 96]]], { segs: 40 }), 60, 0), roundBox(34, 20, 8, 4, 2).translate(0, -4, 98)]), M.trim, [spare]); many(K, 'camera-eye', facing(lathe([[[7, 102], [6, 104], [0, 105.5]]], { segs: 20 }), 0, 0).translate(0, -4, 0), M.gloss, [spare]);
+    },
+    standard(K) {
+      many(K, 'wheel', wheel(), M.wheel, all); many(K, 'nuts', nuts(), M.chrome, all);
+      many(K, 'cap', plate([[-33, -11.5], [33, -11.5], [33, 11.5], [-33, 11.5]], 3, { e: 0.8, corner: 2 }).translate(0, 0, 93), M.steel, all); many(K, 'cap-word', cap().word.translate(0, 0, 11), M.gloss, all);
+    },
+  };
+  G.userData.wheels = (kind) => { if (!make[kind]) kind = 'forged'; if (!kinds[kind]) { const K = kinds[kind] = new THREE.Group(); K.name = 'wheels ' + kind; make[kind](K); G.add(K); } for (const k in kinds) kinds[k].visible = k === kind; return kind; };
+  G.userData.wheels(wheels);
+  // brakes, seen between the spokes: a vented disc and its caliper
+  const disc = facing(lathe([[[92, 30], [176, 30], [177, 28], [177, 19]], [[177, 11], [177, 2], [176, 0], [92, 0]], [[170, 19], [170, 11]], [[92, 30], [90, 46], [40, 48], [0, 48]]], { segs: 72 }), 15, 60); { const n = disc.attributes.normal; if (n.getZ(0) < 0) turnOver(disc); }
+  many(G, 'disc', disc, M.rotor, still); many(G, 'shield', plate(circleOf(186), 3, { e: 1, corner: 0, n: 1, back: true }).translate(0, 0, -30), M.liner, still);
+  const cal = plate([[-88, 108, 12], [88, 108, 12], [104, 178, 16], [60, 186, 20], [-60, 186, 20], [-104, 178, 16]], 62, { e: 6, corner: 10, back: true }).translate(0, 0, -12); many(G, 'caliper', cal, M.iron, still.map((m, i) => m.clone().multiply(new THREE.Matrix4().makeRotationZ((i % 2 ? 1 : -1) * (i < 2 ? -1.25 : 1.25)))));
   return G;
 }

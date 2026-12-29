@@ -90,11 +90,12 @@ export function plate(outline, t, { e = 1.5, corner = 3, holes = [], n = 3, step
     }
   }
   const face = (L, z, s) => {
-    const V = L.map(l => l.map(p => new THREE.Vector2(p[0], p[1]))), base = pos.length / 3, P = L.flat();
-    const F = THREE.ShapeUtils.triangulateShape(V[0], V.slice(1)); let sum = 0;
+    // the ear cutter now and then loses its way among many holes; many of them in line trouble it most, so the outline is turned and each point nudged by a hair for the cutting
+    const base = pos.length / 3, P = L.flat(), want = L.reduce((q, l, i) => q + Math.abs(polyArea(l)) * (i ? -1 : 1), 0), size = ([a, b, c]) => (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]);
+    let F = null, off = Infinity; for (const turn of [0, 0.31, 0.83, 1.27, 1.9, 2.4, 2.9]) { const c = Math.cos(turn), q = Math.sin(turn), hair = turn ? 0.02 : 0, V = L.map(l => l.map((p, i) => new THREE.Vector2(p[0] * c - p[1] * q + hair * Math.sin(i * 7.1 + p[0]), p[0] * q + p[1] * c + hair * Math.sin(i * 3.7 + p[1])))), f = THREE.ShapeUtils.triangulateShape(V[0], V.slice(1)), d = Math.abs(f.reduce((m, t) => m + Math.abs(size(t)) / 2, 0) - want); if (d < off) { off = d; F = f; } if (off < want * 0.002 + 0.2) break; }
     for (const p of P) { pos.push(p[0], p[1], z); nor.push(0, 0, s); uv.push(p[0], p[1]); }
-    for (const [a, b, c] of F) { const w = (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]); sum += Math.abs(w) / 2; if ((w > 0) === (s > 0)) idx.push(base + a, base + b, base + c); else idx.push(base + a, base + c, base + b); }
-    const want = L.reduce((q, l, i) => q + Math.abs(polyArea(l)) * (i ? -1 : 1), 0); if (Math.abs(sum - want) > want * 0.01 + 1) note?.(`a plate did not fill: ${sum.toFixed(0)} of ${want.toFixed(0)} mm2`);
+    for (const [a, b, c] of F) if ((size([a, b, c]) > 0) === (s > 0)) idx.push(base + a, base + b, base + c); else idx.push(base + a, base + c, base + b);
+    if (off > want * 0.01 + 1) note?.(`a plate did not fill: ${off.toFixed(0)} off ${want.toFixed(0)} mm2`);
   };
   face(tops, t, 1); if (back) face(loops, 0, -1);
   return geometry(pos, nor, uv, idx);
@@ -112,4 +113,16 @@ export function place(g, p, n, up = [0, 1, 0]) {
   const z = new THREE.Vector3(...n).normalize(), x = new THREE.Vector3(...up).cross(z).normalize(), y = z.clone().cross(x);
   return g.applyMatrix4(new THREE.Matrix4().makeBasis(x, y, z).setPosition(...p));
 }
+/** A solid through a row of cross-sections, each a list of corner points [x, y, z] in the same order; r: how far each corner is rounded off. */
+export function loft(rings, { r = 6, steps = 3 } = {}) {
+  const R = rings.map(L => L.flatMap((c, i) => { const n = L.length, to = (q) => { const d = q.map((x, k) => x - c[k]), l = Math.hypot(...d) || 1, w = Math.min(r, l * 0.45); return c.map((x, k) => x + d[k] / l * w); }, a = to(L[(i + n - 1) % n]), b = to(L[(i + 1) % n]); return Array.from({ length: steps + 1 }, (_, j) => { const t = j / steps; return c.map((x, k) => (1 - t) * (1 - t) * a[k] + 2 * t * (1 - t) * x + t * t * b[k]); }); }));
+  const m = R[0].length, pos = [], idx = []; for (const L of R) for (const p of L) pos.push(...p);
+  for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; idx.push(a, b, b + m, a, b + m, a + m); }
+  for (const e of [0, R.length - 1]) { const c = pos.length / 3; pos.push(...[0, 1, 2].map(k => R[e].reduce((s, p) => s + p[k], 0) / m)); for (let j = 0; j < m; j++) { const a = e * m + j, b = e * m + (j + 1) % m; if (e) idx.push(c, a, b); else idx.push(c, b, a); } }
+  let v = 0; for (let i = 0; i < idx.length; i += 3) { const [a, b, c] = [idx[i], idx[i + 1], idx[i + 2]].map(k => pos.slice(k * 3, k * 3 + 3)); v += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }
+  if (v < 0) for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; }
+  const g = geometry(pos, new Array(pos.length).fill(0), new Array(pos.length / 3 * 2).fill(0), idx); g.computeVertexNormals(); return g;
+}
+/** A thin sheet seen from both sides. */
+export function twoFaced(g) { const h = g.clone(), n = h.attributes.normal.array, ix = h.index.array; for (let i = 0; i < n.length; i++) n[i] = -n[i]; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } return merge([g, h]); }
 export { merge };

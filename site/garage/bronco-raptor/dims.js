@@ -51,7 +51,7 @@ export function sideZ(x, y) {
   else { let i = 0; while (x > S[i + 1][0]) i++; const t = (x - S[i][0]) / (S[i + 1][0] - S[i][0]), w = t * t * t * (t * (6 * t - 15) + 10); z = lerp(S[i][1](y), S[i + 1][1](y), w); }
   if (x > 640 && x < 2420) z += (2.6 * bump(y - CREASE_Y, 7) - 0.27 * hinge(CREASE_Y - 4 - y, 4)) * smooth(690, 780, x) * (1 - smooth(2290, 2400, x));
   const g = smooth(560, 660, x) * (1 - smooth(2640, 2790, x)); if (g > 0) z -= 3.2 * g * bump(y - GROOVE_Y, 6);      // the thin pressed line along the shoulder
-  for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1.04, 0.5, ((Math.abs(x - h) / 66) ** 3 + (Math.abs(y - 703) / 52) ** 3) ** (1 / 3));
+  for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1.12, 0.42, ((Math.abs(x - h) / 66) ** 3 + (Math.abs(y - 703) / 52) ** 3) ** (1 / 3));
   if (x < 300) z -= 72 * ((300 - x) / 860) ** 5;
   return z;
 }
@@ -125,13 +125,17 @@ export function glassZ(x, y) {
   return a - b * (y - 900) + 9 * h * (1 - h) - 0.0035 * hinge(y - 1322, 8) ** 2 * w;
 }
 export const TOP_X = spline([[900, 3603], [940, 3599], [1020, 3589], [1130, 3574], [1268, 3555], [1337, 3545], [1400, 3532]]);
-const CORNER2 = { x: 3420, z: 610, len: 235, n: 2.5 };
+const CORNER2 = { x: 3420, z: 612, len: 235, n: 2.5 }, EAVE = 1337;
+/** The hard top's outer skin. y is a height up to the eave (1337); past it the skin turns in over the shoulder and y counts on, 190 to the flat of the roof. The lid lies on the very same shoulder. */
 export function topShell(u, y, o) {
-  const c = CORNER2;
-  if (u <= c.x) { o[0] = u; o[1] = y; o[2] = glassZ(u, y); return o; }
-  const Z = glassZ(c.x, y), X = TOP_X(y), t = (u - c.x) / c.len;
-  if (t < 1) { const a = t * Math.PI / 2; o[0] = c.x + (X - c.x) * Math.sin(a) ** (2 / c.n); o[1] = y; o[2] = c.z + (Z - c.z) * Math.cos(a) ** (2 / c.n); return o; }
-  const z = c.z - (u - c.x - c.len); o[0] = X + 8 * (1 - (z / c.z) ** 2); o[1] = y; o[2] = z; return o;
+  const c = CORNER2, mid = c.x + c.len + c.z; if (u > mid) { topShell(2 * mid - u, y, o); o[2] = -o[2]; return o; }
+  const h = Math.min(y, EAVE), off = 6 * smooth(1285, EAVE, h), Z = glassZ(Math.min(u, c.x), h) + off, X = TOP_X(h) + off, t = (u - c.x) / c.len;
+  if (u <= c.x) { o[0] = u; o[2] = Z; }
+  else if (t < 1) { const a = t * Math.PI / 2; o[0] = c.x + (X - c.x) * Math.sin(a) ** (2 / c.n); o[2] = c.z + (Z - c.z) * Math.cos(a) ** (2 / c.n); }
+  else { const z = c.z - (u - c.x - c.len); o[0] = X + 8 * (1 - (z / c.z) ** 2); o[2] = z; }
+  o[1] = y;
+  if (y > EAVE) { const q = shoulder(1 - Math.min(190, y - EAVE) / 190, SKY2(Math.min(o[0], 3420)), _q); o[1] = q[1]; if (o[0] > c.x) o[0] = c.x + (o[0] - c.x) * q[0]; if (o[2] > c.z) o[2] = c.z + (o[2] - c.z) * q[0]; }
+  return o;
 }
 export const uOfZ2 = (z) => CORNER2.x + CORNER2.len + CORNER2.z - z;
 
@@ -154,14 +158,30 @@ export function shield(u, v, o) {
 // ---- the roof: rails along both sides, a flatter middle, and a rounded shoulder down to the drip rail
 const SKY = spline([[1022, 1390], [1070, 1420], [1132, 1438], [1200, 1448], [1326, 1454.5], [1555, 1460], [1900, 1462], [2300, 1462], [2700, 1457], [3000, 1452], [3250, 1447], [3400, 1443.5], [3468, 1436], [3508, 1416], [3528, 1392]]);   // [R]
 export const ROOF = { z: 612, len: 190, seam1: 1826, seam2: 2566, eave: 1337, bow: 165 };
-/** Three raised bands run along the roof: |z| to 63, and 311 to 439 [R]. */
-const rib = (z) => (z < 190 ? 1 - smooth(60, 67, z) : smooth(308, 315, z) * (1 - smooth(436, 443, z)));
+const SKY2 = (x) => SKY(Math.min(x, 3250)) - 0.022 * Math.max(0, x - 3250), _q = [0, 0];
+/** The shoulder's section: t 0 on the flat, 1 at the eave; o = [how far out, 0 to 1; height]. */
+const shoulder = (t, top, o) => { round([0, top], [1, 0], 27, [120, EAVE], unit(0.12, -1), 24, t, o); o[0] /= 120; return o; };
+/** Where the lid's front seam runs at |z|. */
+export const seam2 = (z) => ROOF.seam2 + ROOF.bow * (1 - smooth(290, 565, Math.abs(z)));
+/** Three raised bands run along the roof: |z| to 63, and 311 to 439; each stops short of the seams [R]. */
+const rib = (z, u) => (z < 190 ? 1 - smooth(60, 67, z) : smooth(308, 315, z) * (1 - smooth(436, 443, z))) * smooth(38, 48, Math.abs(u - ROOF.seam1)) * smooth(44, 54, Math.abs(u - seam2(z)));
+/** The roof's flat: its crown, the rails beside it, the bands. */
+const deck = (u, z, top) => top - 15 * (1 - smooth(543, 564, z)) * smooth(1090, 1230, u) * (1 - smooth(3330, 3470, u)) + 17 * (1 - smooth(0, 560, z)) * smooth(1080, 1250, u) * (1 - smooth(3330, 3500, u)) + 8 * rib(z, u) * smooth(1180, 1300, u) * (1 - smooth(3380, 3440, u));
+/** Where the windshield's header ends, by the distance from the middle: how far back, and how high. The roof starts there, a joint's width behind. */
+export const LIP_X = spline([[0, 1026], [200, 1032], [400, 1049], [550, 1069], [620, 1088], [700, 1094]]), LIP_Y = spline([[0, 1430], [400, 1430], [550, 1428], [620, 1415], [660, 1408], [700, 1396]]);
 export function roof(u, v, o) {              // v from 0 in the middle out to ROOF.z, then over the shoulder (len)
-  const z = Math.abs(v), k = Math.sign(v) || 1, top = SKY(u), rear = smooth(2900, 3540, u);
-  let y, w = z;
-  if (z <= ROOF.z) y = top - 15 * (1 - smooth(543, 564, z)) * smooth(1090, 1230, u) * (1 - smooth(3400, 3490, u)) + 17 * (1 - smooth(0, 560, z)) * smooth(1080, 1250, u) * (1 - smooth(3330, 3500, u)) + 8 * rib(z) * smooth(1180, 1300, u) * (1 - smooth(3400, 3487, u));
-  else { const e = 1337, Z = glassZ(Math.min(u, 3420), e) + 6 - 26 * rear; round([ROOF.z, top], [1, 0], 27, [Z, e], unit(0.12, -1), 24, Math.min(1.1, (z - ROOF.z) / ROOF.len), _r); w = _r[0]; y = _r[1]; }
+  const z = Math.abs(v), k = Math.sign(v) || 1, top = SKY(u); let y, w = z;
+  if (z <= ROOF.z) y = deck(u, z, top);
+  else { const Z = glassZ(Math.min(u, 3420), EAVE) + 6, q = shoulder(Math.min(1.1, (z - ROOF.z) / ROOF.len), top, _q); w = ROOF.z + (Z - ROOF.z) * q[0]; y = q[1]; }
+  if (u < 1300 && w < 700) { const x = LIP_X(w), f = (1 - smooth(x, x + 190, u)) * (1 - smooth(640, 700, w)); y = lerp(y, LIP_Y(w) + 2 + (u - x) * 0.13, f); }
   o[0] = u; o[1] = y; o[2] = w * k; return o;
+}
+/** The hard top's lid, laid out as seen from above: x along, z across. */
+export function lid(x, zz, o) {
+  const c = CORNER2, z = Math.abs(zz), top = SKY2(Math.min(x, c.x)), B = glassZ(Math.min(x, c.x), EAVE) + 6 - c.z, A = TOP_X(EAVE) + 6 - c.x + 8 * Math.max(0, 1 - (z / c.z) ** 2);
+  const a = Math.max(0, (x - c.x) / A), b = Math.max(0, (z - c.z) / B), r = (a ** c.n + b ** c.n) ** (1 / c.n); let y = deck(x, z, top);
+  if (r > 0) { let t0 = 0, t1 = 1.1; for (let i = 0; i < 26; i++) { const t = (t0 + t1) / 2; if (shoulder(t, top, _q)[0] < r) t0 = t; else t1 = t; } y += _q[1] - top; }
+  o[0] = x; o[1] = y; o[2] = zz; return o;
 }
 
 // ---- outlines on the side, [x, y, corner radius?]
@@ -194,3 +214,6 @@ export function checkDims() {
   shield(0, 1098, o); near('windshield middle', o[0], 728, 14);
   return bad;
 }
+
+/** Where the lamp frame ends on the fender: s = how far round the nose's corner (u = NOSE.x - s), y. From below the lamp round behind it to the top [R]. */
+export const NOSE_EDGE = [[300, 437, 0], [222, 438, 50], [160, 452, 44], [150, 560, 0], [149, 660, 0], [152, 748, 34], [204, 750, 0]];

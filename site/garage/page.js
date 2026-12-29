@@ -27,6 +27,7 @@ function group(id, items, now, choose) {
 function pickers(h) {
   const named = (id) => { h.setColour(id); $('name').textContent = COLOURS.find(c => c.id === id).name; };
   group('colours', COLOURS.map(c => [c.id, c.name, c.chip]), h.colour, named); named(h.colour);
+  group('wheels', [['forged', 'Beadlock-capable'], ['standard', 'Standard']], h.wheels || 'forged', (v) => h.setWheels(v));
   group('flares', [['body', 'Body color'], ['black', 'Black']], q.get('flares') === 'black' ? 'black' : 'body', (v) => h.setFlares(v === 'black')); if (q.get('flares') === 'black') h.setFlares(true);
   group('graphic', [['off', 'Off'], ['on', 'On']], q.get('graphic') === 'on' ? 'on' : 'off', (v) => h.setGraphic(v === 'on'));
   group('look', [['light', 'White'], ['dark', 'Dark']], h.look, (v) => h.setLook(v));
@@ -40,5 +41,5 @@ function pickers(h) {
   document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
 }
 box.addEventListener('garage-lost', () => { $('status').textContent = 'The graphics stopped. Reload the page to start again.'; $('status').hidden = false; });
-mount(box, { build: buildTruck, colours: COLOURS, shadeUrl, look: q.get('look') === 'dark' ? 'dark' : 'light', colour: q.get('colour'), still, extras }).then(async (h) => { if (q.get('graphic') === 'on') await h.setGraphic(true); window.__garage = h; $('status').hidden = true; document.body.classList.add('shown'); pickers(h); })
+mount(box, { build: buildTruck, colours: COLOURS, shadeUrl, look: q.get('look') === 'dark' ? 'dark' : 'light', colour: q.get('colour'), wheels: q.get('wheels') || 'forged', still, extras }).then(async (h) => { if (q.get('graphic') === 'on') await h.setGraphic(true); window.__garage = h; $('status').hidden = true; document.body.classList.add('shown'); pickers(h); })
   .catch((e) => { H.errors.push(String(e.stack || e)); $('status').textContent = 'This truck needs 3D graphics, which this browser could not start.'; console.error(e); });
