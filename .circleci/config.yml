@@ -25,12 +25,13 @@
 #   - Schedule: `30 16 * * 1-5` (16:30 UTC Mon-Fri, after the ECB's ~16:00 CET weekday update)
 #   - Pipeline parameter: `refresh_rates` (boolean) = `true`
 #
-# Secrets (Project Settings > Environment Variables — scoped strictly to this project):
+# Secrets (Organization Settings > Contexts > `cloudflare`, attached only to `deploy` and `refresh-rates`):
 #   - CLOUDFLARE_API_TOKEN  : custom token with Account: Workers Scripts (Edit), Account Settings (Read),
 #                             and User: User Details (Read) for User tokens (or Zone: Workers Routes Edit
 #                             if custom domains are ever moved into wrangler.jsonc).
 #   - CLOUDFLARE_ACCOUNT_ID : Cloudflare account ID.
-#   If either variable is unset, the deploy step exits 0 cleanly without deploying.
+#   The `checks` workflow never attaches this context. If either variable is unset, the deploy step
+#   exits 0 cleanly without deploying.
 
 version: 2.1
 
@@ -158,6 +159,7 @@ workflows:
       not: << pipeline.parameters.refresh_rates >>
     jobs:
       - deploy:
+          context: cloudflare
           filters:
             branches:
               only: main
@@ -166,6 +168,7 @@ workflows:
     when: << pipeline.parameters.refresh_rates >>
     jobs:
       - refresh-rates:
+          context: cloudflare
           filters:
             branches:
               only: main
