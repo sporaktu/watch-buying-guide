@@ -28,7 +28,7 @@ export function buildCabin(M) {
   B.add(sweep(roundPoly([[-15, -15], [15, -15], [15, 15], [-15, 15]], 14, 4), P, { up: [1, 0, 0], closed: true }).applyMatrix4(W), 'seat'); B.add(roundBox(46, 120, 140, 22, 4).applyMatrix4(W), 'seat'); for (const a of [0, Math.PI, -Math.PI / 2]) B.add(roundBox(18, 34, 150, 8, 2).translate(0, 0, 110).rotateX(a).applyMatrix4(W), 'silver');
   B.add(tube([[1080, 866, 380], [900, 790, 380]], 38, { n: 18 }), 'seat');
   // console between the seats, door cards, floor behind
-  B.add(roundBox(900, 330, 240, 40, 3).translate(1340, 440, 0), 'seat'); C.both(pod([[690, 120, 20], [690, 868, 14], [2540, 868, 14], [2540, 400, 20], [2320, 120, 20]], 772, 808, { r: 14, r0: 14, corner: 12, n: 2, mid: 2 }), 'seat'); B.add(roundBox(700, 10, 1400, 4, 1).translate(3080, 560, 0), 'seat'); B.both(roundBox(1000, 520, 50, 20, 2).translate(3060, 690, 730), 'seat');
+  B.add(roundBox(900, 330, 240, 40, 3).translate(1340, 440, 0), 'seat'); C.both(pod([[690, 120, 20], [690, 868, 14], [2540, 868, 14], [2540, 400, 20], [2320, 120, 20]], 772, 808, { r: 14, r0: 14, corner: 12, n: 2, mid: 2 }), 'seat'); B.add(roundBox(700, 10, 1400, 4, 1).translate(3080, 560, 0), 'seat'); B.both(roundBox(1000, 326, 50, 20, 2).translate(3060, 787, 730), 'seat');
   // roll structure: hoops at the doors and the back, rails along the roof, a bar across behind the front seats
   const pole = (L, r = 30) => B.both(tube(L, r, { r: 90, n: 16 }), 'seat');
   pole([[1040, 1328, 640], [1800, 1376, 640], [2560, 1376, 632], [3330, 1356, 610]], 28); pole([[1750, 100, 740], [1768, 880, 742], [1800, 1376, 640]], 34); pole([[2540, 420, 740], [2590, 920, 735], [2590, 1372, 632]], 34); pole([[2590, 1370, 632], [2900, 1200, 690], [3420, 930, 706], [3440, 640, 706]], 26);

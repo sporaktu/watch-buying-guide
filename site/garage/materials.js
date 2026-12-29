@@ -7,11 +7,11 @@ import { GRAIN, pebbles, flakes } from './grain.js';
 
 const v3 = (a) => new THREE.Vector3(...a), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('three.js has changed: ' + a.slice(0, 60)); return s.replace(a, b); };
 const HEAD = `
-varying vec3 vPlace; varying vec3 vPlain; varying vec2 vLit;
-uniform vec3 roomA, roomB, roomFrom, roomMid, shadeA, shadeB; uniform mat3 roomTurn; uniform vec4 roomFill; uniform highp sampler3D shadeMap; uniform float shadeOn, shadeLeast;
+varying vec3 vPlace; varying vec3 vPlain; varying vec2 vLit; varying vec3 vRound;
+uniform vec3 roomA, roomB, roomFrom, roomMid, shadeA, shadeB; uniform mat3 roomTurn; uniform mat4 truckBack; uniform vec4 roomFill; uniform highp sampler3D shadeMap; uniform float shadeOn, shadeLeast;
 /** Where a reflection lands in the studio, which stands round the truck as the camera does (roomTurn). */
 vec3 inRoom(vec3 w) { vec3 r = roomTurn * w, p = roomTurn * (vPlace - roomMid), q = (mix(roomA, roomB, step(vec3(0.0), r)) - p) / (abs(r) + 1e-5) * sign(r + 1e-9); float d = min(min(abs(q.x), abs(q.y)), abs(q.z)); return normalize(p + r * d - roomFrom); }
-vec4 shadeAt(vec3 n) { vec3 p = vPlace + n * 62.0; float s = p.z < 0.0 ? -1.0 : 1.0; p.z = abs(p.z); vec4 t = texture(shadeMap, (p - shadeA) / (shadeB - shadeA)); t.xyz = t.xyz * 4.0 - 2.0; t.z *= s; return mix(vec4(0.0, 0.0, 0.0, 1.0), t, shadeOn); }
+vec4 shadeAt(vec3 n) { vec3 p = (truckBack * vec4(vPlace + n * 62.0, 1.0)).xyz; float s = p.z < 0.0 ? -1.0 : 1.0; p.z = abs(p.z); vec4 t = texture(shadeMap, (p - shadeA) / (shadeB - shadeA)); t.xyz = t.xyz * 4.0 - 2.0; t.z *= s; t.xyz = t.xyz * mat3(truckBack); return mix(vec4(0.0, 0.0, 0.0, 1.0), t, shadeOn); }
 `;
 let tiles = null; const tile = (k) => (tiles ||= { grain: { value: pebbles() }, flake: { value: flakes() } })[k];       // painted once for the whole page
 /** Gives a material its place in the room and its shade. `extra` may add to the shader. */
@@ -19,7 +19,7 @@ export function settle(m, shared, extra = {}) {
   const key = 'garage' + (extra.key || '');
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { shadeLeast: { value: extra.least || 0 } }, shared, extra.uniforms || {});
-    s.vertexShader = 'attribute vec2 lit; varying vec2 vLit; varying vec3 vPlace; varying vec3 vPlain; varying vec3 vPlainN;\n' + swap(s.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvPlain = position; vPlainN = normal; vLit = lit;\n#ifdef USE_INSTANCING\nvPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\nvPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
+    s.vertexShader = 'attribute vec2 lit; varying vec2 vLit; varying vec3 vPlace; varying vec3 vPlain; varying vec3 vPlainN; varying vec3 vRound;\n' + swap(s.vertexShader, '#include <project_vertex>', '#include <project_vertex>\nvPlain = position; vPlainN = normal; vLit = lit;\n#ifdef USE_INSTANCING\nvPlace = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vRound = (modelViewMatrix * instanceMatrix * vec4(-position.y, position.x, 0.0, 0.0)).xyz;\n#else\nvRound = (modelViewMatrix * vec4(-position.y, position.x, 0.0, 0.0)).xyz;\nvPlace = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
     let env = THREE.ShaderChunk.envmap_physical_pars_fragment;
     env = swap(env, 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );', 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix ); reflectVec = inRoom(reflectVec);');
     env = swap(swap(env, 'envMapRotation * reflectVec', 'reflectVec'), 'envMapRotation * worldNormal', 'roomTurn * worldNormal');
@@ -50,7 +50,7 @@ export function settle(m, shared, extra = {}) {
 }
 /** The uniforms every material shares. */
 export function makeShared(shade) {
-  return { roomA: { value: v3([ROOM.x[0], ROOM.y[0], ROOM.z[0]]) }, roomB: { value: v3([ROOM.x[1], ROOM.y[1], ROOM.z[1]]) }, roomFrom: { value: v3(ROOM.from) }, roomMid: { value: new THREE.Vector3(ROOM.mid[0], 0, ROOM.mid[1]) }, roomTurn: { value: new THREE.Matrix3() }, roomFill: { value: new THREE.Vector4(1.6, 0.10, 1.6, 0.10) }, shadeMap: { value: shade.volume }, shadeA: { value: v3(shade.box.slice(0, 3)) }, shadeB: { value: v3(shade.box.slice(3)) }, shadeOn: { value: shade.on } };
+  return { roomA: { value: v3([ROOM.x[0], ROOM.y[0], ROOM.z[0]]) }, roomB: { value: v3([ROOM.x[1], ROOM.y[1], ROOM.z[1]]) }, roomFrom: { value: v3(ROOM.from) }, roomMid: { value: new THREE.Vector3(ROOM.mid[0], 0, ROOM.mid[1]) }, roomTurn: { value: new THREE.Matrix3() }, truckBack: { value: new THREE.Matrix4() }, roomFill: { value: new THREE.Vector4(1.6, 0.10, 1.6, 0.10) }, shadeMap: { value: shade.volume }, shadeA: { value: v3(shade.box.slice(0, 3)) }, shadeB: { value: v3(shade.box.slice(3)) }, shadeOn: { value: shade.on } };
 }
 /** Car paint. color: the base under the coat; metal 0..1: how much of it is flake; flake: how rough the grain; coat: tinted clear coat. */
 export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, size = 0.9, edge = null }) {
@@ -71,7 +71,7 @@ export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, 
   return m;
 }
 /** Moulded black plastic and rubber: a fine grain that fades before it can shimmer. */
-function grained(shared, { color, rough, grain = 0.2, size = 1.6, spec = 0.5, key = 'grain', least = 0, end = '', ...more }) {
+export function grained(shared, { color, rough, grain = 0.2, size = 1.6, spec = 0.5, key = 'grain', least = 0, end = '', ...more }) {
   const m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0, specularIntensity: spec, ...more });
   // size is how far apart the pebbles stand; their shine fades into a rougher surface where they are too small to see
   return settle(m, shared, { key, least, end, uniforms: { grainMap: tile('grain'), grainTile: { value: size * 24 }, grainTilt: { value: grain } }, head: GRAIN, normal: '{ normal = normalize(normal + grainTilt * (viewMatrix * vec4(grainAt(vPlain, grainTile), 0.0)).xyz); roughnessFactor = min(1.0, roughnessFactor + 0.18 * grainTilt * smoothstep(0.004, 0.06, length(fwidth(vPlain)) / grainTile)); }' });
@@ -81,11 +81,14 @@ const GLINT = `{ vec3 v = normalize(vViewPosition); float open = smoothstep(0.02
   float hi = 0.34 * pow(saturate(dot(normal, normalize(a + v))), 16.0) + 0.03 * saturate(dot(normal, a)), lo = 0.34 * pow(saturate(dot(normal, normalize(b + v))), 10.0) + 0.12 * saturate(dot(normal, b)); outgoingLight += diffuse * (hi + lo) * mix(0.35, 1.0, smoothstep(0.03, 0.16, roomFill.y)) * mix(0.35, 1.0, open); }`;
 /** Metal turned on a lathe (a wheel's face): its fine grooves run round the axle, so each lamp shows as a fan of light from the middle out, with
  *  dark between. The axle: of a road wheel, or of the spare. */
-const TURNED = `{ vec3 v = normalize(vViewPosition), hub = vPlace.x > 3500.0 ? vec3(vPlace.x, 658.0, 0.0) : vec3(vPlace.x > 1500.0 ? 2949.0 : 0.0, 0.0, vPlace.z), arm = vPlace - hub, axle = vPlace.x > 3500.0 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0), t = normalize((viewMatrix * vec4(cross(axle, arm + 1e-4), 0.0)).xyz); float open = smoothstep(0.02, 0.42, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn)), fan = 0.0;
+const TURNED = `{ vec3 v = normalize(vViewPosition), t = normalize(vRound + 1e-5); float open = smoothstep(0.02, 0.42, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn)), fan = 0.0;
   vec3 A = normalize(normalize(vec3(0.55, 0.62, 0.50)) + v), B = normalize(normalize(vec3(-0.75, 0.30, 0.60)) + v), C = normalize(normalize(vec3(0.15, -0.80, 0.55)) + v); fan += exp(-pow(dot(A, t) / 0.075, 2.0)) * smoothstep(0.35, 0.95, dot(normal, A)) + 0.55 * exp(-pow(dot(B, t) / 0.055, 2.0)) * smoothstep(0.35, 0.95, dot(normal, B)) + 0.35 * exp(-pow(dot(C, t) / 0.09, 2.0)) * smoothstep(0.3, 0.9, dot(normal, C));
   outgoingLight = outgoingLight * (0.62 + 0.55 * fan) + diffuse * fan * 0.42 * mix(0.35, 1.0, smoothstep(0.03, 0.16, roomFill.y)) * mix(0.35, 1.0, open); }`;
+/** Black paint and black castings under the truck: what shows their form is the light off the floor and off the sky beside it, a broad pale sheen. */
+const SHEEN = `{ vec3 v = normalize(vViewPosition); float open = smoothstep(0.015, 0.30, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn)); vec3 a = normalize(vec3(0.50, 0.70, 0.40)), b = normalize(vec3(-0.35, -0.55, 0.60));
+  float hi = 0.085 * pow(saturate(dot(normal, normalize(a + v))), 22.0) + 0.012 * saturate(dot(normal, a)), lo = 0.055 * pow(saturate(dot(normal, normalize(b + v))), 9.0) + 0.009 * saturate(dot(normal, b)); outgoingLight += (hi + lo) * mix(0.30, 1.0, smoothstep(0.03, 0.16, roomFill.y)) * mix(0.28, 1.0, open); }`;
 /** least: how much light still finds its way to a part that hangs in the truck's own shade, off the floor and the parts round it. */
-const plain = (shared, { least = 0, ...o }) => settle(new THREE.MeshPhysicalMaterial(o), shared, { least });
+export const plain = (shared, { least = 0, end = '', key = '', ...o }) => settle(new THREE.MeshPhysicalMaterial(o), shared, { least, end, key });
 
 /** Every material by name. Glass is drawn after the rest and lets the cabin show through. */
 /** The flares lie flat under the lamps and take more light than Ford's pictures show: a metallic is laid on a little darker there. */
@@ -135,6 +138,13 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
     chrome: plain(shared, { color: '#e8eaec', roughness: 0.06, metalness: 1 }),
     under: plain(shared, { least: 0.30, color: '#3b3c3f', roughness: 0.5, specularIntensity: 0.7 }),
     iron: plain(shared, { least: 0.5, color: '#4b4a48', roughness: 0.62, metalness: 0.4 }), rotor: plain(shared, { least: 0.2, color: '#5b5c5f', roughness: 0.42, metalness: 1 }),
+    // the running gear: cast aluminium, black frame paint, black castings, zinc-plated bolts, orange anodized metal, skid plates, exhaust [R]
+    castalu: grained(shared, { key: 'metal', end: GLINT, least: 0.42, color: '#adafb1', rough: 0.50, grain: 0.55, size: 1.1, metalness: 0.62 }), chassis: plain(shared, { key: 'sheen', end: SHEEN, least: 0.28, color: '#111214', roughness: 0.34, specularIntensity: 1, clearcoat: 0.4, clearcoatRoughness: 0.28 }), gearblack: plain(shared, { key: 'sheen', end: SHEEN, least: 0.28, color: '#111213', roughness: 0.30, specularIntensity: 1, clearcoat: 0.5, clearcoatRoughness: 0.2 }), gearrubber: plain(shared, { key: 'sheen', end: SHEEN, least: 0.30, color: '#171718', roughness: 0.55, specularIntensity: 0.6 }), hatiron: plain(shared, { key: 'glint', end: GLINT, least: 0.5, color: '#8a8580', roughness: 0.48, metalness: 0.55 }), discface: plain(shared, { key: 'glint', end: GLINT, least: 0.44, color: '#8e8982', roughness: 0.34, metalness: 0.8 }), iron2: grained(shared, { key: 'ironsheen', end: SHEEN, least: 0.30, color: '#18191a', rough: 0.5, grain: 0.6, size: 1.4, spec: 0.9 }),
+    zincbolt: plain(shared, { least: 0.45, color: '#bdb7a4', roughness: 0.34, metalness: 0.88 }), foxmetal: plain(shared, { least: 0.45, color: '#dd3f18', roughness: 0.30, metalness: 0.55, clearcoat: 0.5, clearcoatRoughness: 0.2, emissive: '#4a1004', emissiveIntensity: 0.3 }), urethane: plain(shared, { least: 0.45, color: '#d8842a', roughness: 0.45 }),
+    skid: grained(shared, { key: 'metal', end: GLINT, least: 0.34, color: '#9fa1a3', rough: 0.46, grain: 0.22, size: 0.9, metalness: 0.6 }), bronze: plain(shared, { least: 0.34, color: '#a48d62', roughness: 0.42, metalness: 0.8 }), exhaust: plain(shared, { least: 0.34, color: '#a9a297', roughness: 0.30, metalness: 1 }), foil: grained(shared, { key: 'metal', end: GLINT, least: 0.4, color: '#c5c7c9', rough: 0.34, grain: 1, size: 2.4, metalness: 0.95 }),
+    // the kits: King's anodized blue, its springs, gold adjusters and red knobs; Eibach's silver springs; RPG's white and flag [R]
+    kingblue: plain(shared, { least: 0.45, color: '#1794cc', roughness: 0.26, metalness: 0.75, clearcoat: 0.4, clearcoatRoughness: 0.15 }), kingspring: plain(shared, { least: 0.45, color: '#0b2fd0', roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.06 }), kinggold: plain(shared, { least: 0.45, color: '#d9a01c', roughness: 0.26, metalness: 0.85 }), kingred: plain(shared, { least: 0.45, color: '#c4101c', roughness: 0.28, metalness: 0.6 }), kinglabel: plain(shared, { least: 0.45, color: '#0a3fd6', roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    chromed: plain(shared, { least: 0.45, color: '#d3d6d9', roughness: 0.16, metalness: 1 }), springsilver: plain(shared, { least: 0.45, color: '#c9ccce', roughness: 0.34, metalness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.25 }), white: plain(shared, { least: 0.45, color: '#eeeeec', roughness: 0.5 }), flagred: plain(shared, { least: 0.45, color: '#b5202e', roughness: 0.5 }), flagblue: plain(shared, { least: 0.45, color: '#20306a', roughness: 0.5 }),
     amber: plain(shared, { color: '#ff8a0c', roughness: 0.25, emissive: '#ff7a00', emissiveIntensity: 0.4, clearcoat: 1, clearcoatRoughness: 0.05 }),
     ring: plain(shared, { color: '#f0641c', roughness: 0.3, emissive: '#ff5a10', emissiveIntensity: 0.55, clearcoat: 1 }),
     red: plain(shared, { color: '#9d0a0a', roughness: 0.16, emissive: '#7a0303', emissiveIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 }),

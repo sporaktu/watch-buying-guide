@@ -16,6 +16,11 @@ header{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(20px,e
 h1{font-size:22px;font-weight:500;line-height:1.2}
 h2{font-size:18px;font-weight:500}
 nav{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:10px}
+#views{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));display:none;gap:10px}
+.shown #views{display:flex}
+#stage.near~header{display:none}
+#views button[aria-checked=true]{outline:2px solid currentColor;outline-offset:-2px}
+#views button:focus-visible{outline:2px solid #1163c4;outline-offset:2px}
 button{font:inherit;color:inherit;background:rgb(255 255 255/.72);border:1px solid rgb(0 0 0/.28);border-radius:3px;min-height:44px;padding:0 18px;cursor:pointer}
 button:hover{background:#fff}
 button:focus-visible{outline:2px solid #1163c4;outline-offset:2px}
@@ -26,6 +31,9 @@ main:has(#stage[data-look=dark]) button:hover,main:has(#stage[data-look=dark]) #
 #panel{--w:clamp(280px,30vw,360px);position:absolute;inset:0 0 0 auto;width:var(--w);overflow:auto;overscroll-behavior:contain;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 16px;background:#f6f7f8;border-left:1px solid rgb(0 0 0/.2)}
 .docked #stage{right:clamp(280px,30vw,360px)}
 .docked nav{right:calc(clamp(280px,30vw,360px) + 24px)}
+/* where both rows do not fit side by side, the places to look from stand above the buttons */
+@media (max-width:1240px){.docked #views{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 54px)}}
+@media (max-width:860px){#views{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 54px)}}
 main:has(#stage[data-look=dark]) #panel{background:#17181c;border-color:rgb(255 255 255/.2)}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 #panel h2:not(:first-child),.pair+h2,.about+h2,#colours+h2{margin:18px 0 8px}
@@ -51,6 +59,7 @@ main:has(#stage[data-look=dark]) button:focus-visible{outline-color:#8fc0ff}
 #colours i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(0 0 0/.25)}
 /* on a phone the truck moves up and the choices sit under it, so that a new color is seen as it is picked */
 @media (max-width:560px){nav{left:16px;right:16px}nav button{flex:1;padding:0 8px}header{left:16px}
+#views{left:16px;right:16px;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 54px);gap:8px}#views button{flex:1 1 auto;padding:4px 8px;font-size:15px;line-height:1.2}.docked #views{display:none}
 #panel{inset:auto 0 0;width:auto;height:46%;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-left:0;border-top:1px solid rgb(0 0 0/.2)}
 .docked #stage{right:0;bottom:calc(46% + 60px)}.docked nav{right:16px;bottom:calc(46% + 8px)}
 #colours{grid-template-columns:1fr 1fr}#colours button{padding:4px 8px;gap:8px;font-size:15px;line-height:1.2}

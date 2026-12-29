@@ -149,7 +149,7 @@ export function farTread() {
   L.push(bed()); return merge(L);
 }
 /** The weight on it: flat where it meets the ground, a little fuller just above. */
-export function loaded(g, ground = D.GROUND) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -300) { const t = Math.min(1, (-300 - y) / 135); p.setZ(i, p.getZ(i) * (1 + 0.028 * Math.sin(Math.PI * t))); } if (y < ground) p.setY(i, ground); } return g; }
+export function loaded(g, ground = D.GROUND) { const p = g.attributes.position; g.userData.round = Float32Array.from(p.array); for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -300) { const t = Math.min(1, (-300 - y) / 135); p.setZ(i, p.getZ(i) * (1 + 0.028 * Math.sin(Math.PI * t))); } if (y < ground) p.setY(i, ground); } return g; }
 
 // ---- the fine relief, painted: cuts in the tread; on the side the small lettering, the lines round it and the ribs of the letters
 const texture = (src, w, h, colour) => { const t = src instanceof Uint8Array ? new THREE.DataTexture(src, w, h, THREE.RGBAFormat) : new THREE.CanvasTexture(src); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (colour) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };

@@ -132,7 +132,7 @@ export function place(g, p, n, up = [0, 1, 0]) {
 }
 /** A solid through a row of cross-sections, each a list of corner points [x, y, z] in the same order; r: how far each corner is rounded off. */
 export function loft(rings, { r = 6, steps = 3 } = {}) {
-  const R = rings.map(L => L.flatMap((c, i) => { const n = L.length, to = (q) => { const d = q.map((x, k) => x - c[k]), l = Math.hypot(...d) || 1, w = Math.min(r, l * 0.45); return c.map((x, k) => x + d[k] / l * w); }, a = to(L[(i + n - 1) % n]), b = to(L[(i + 1) % n]); return Array.from({ length: steps + 1 }, (_, j) => { const t = j / steps; return c.map((x, k) => (1 - t) * (1 - t) * a[k] + 2 * t * (1 - t) * x + t * t * b[k]); }); }));
+  const R = !steps ? rings : rings.map(L => L.flatMap((c, i) => { const n = L.length, to = (q) => { const d = q.map((x, k) => x - c[k]), l = Math.hypot(...d) || 1, w = Math.min(r, l * 0.45); return c.map((x, k) => x + d[k] / l * w); }, a = to(L[(i + n - 1) % n]), b = to(L[(i + 1) % n]); return Array.from({ length: steps + 1 }, (_, j) => { const t = j / steps; return c.map((x, k) => (1 - t) * (1 - t) * a[k] + 2 * t * (1 - t) * x + t * t * b[k]); }); }));
   const m = R[0].length, pos = [], idx = []; for (const L of R) for (const p of L) pos.push(...p);
   for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; idx.push(a, b, b + m, a, b + m, a + m); }
   for (const e of [0, R.length - 1]) { const c = pos.length / 3; pos.push(...[0, 1, 2].map(k => R[e].reduce((s, p) => s + p[k], 0) / m)); for (let j = 0; j < m; j++) { const a = e * m + j, b = e * m + (j + 1) % m; if (e) idx.push(c, a, b); else idx.push(c, b, a); } }

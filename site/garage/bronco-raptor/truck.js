@@ -7,10 +7,12 @@ import { buildSide } from './side.js';
 import { buildRear } from './rear.js';
 import { buildUnder } from './under.js';
 import { buildCabin } from './cabin.js';
+import { buildGear } from './gear.js';
+import { strike, gearOf } from './pose.js';
 
 export function buildTruck(M, options = {}) {
   const G = new THREE.Group(); G.name = 'truck';
   const note = options.note || (() => {});
-  for (const [name, make] of [['body', buildBody], ['wheels', buildWheels], ['front', buildFront], ['side', buildSide], ['rear', buildRear], ['under', buildUnder], ['cabin', buildCabin]]) { try { G.add(make(M, options)); } catch (e) { note(`${name} failed: ${e.stack || e}`); } }
-  return G;
+  for (const [name, make] of [['body', buildBody], ['wheels', buildWheels], ['front', buildFront], ['side', buildSide], ['rear', buildRear], ['under', buildUnder], ['gear', buildGear], ['cabin', buildCabin]]) { try { G.add(make(M, options)); } catch (e) { note(`${name} failed: ${e.stack || e}`); } }
+  G.userData.strike = (pose, shared) => strike(G, pose, shared); G.userData.gear = gearOf(G); return G;
 }
