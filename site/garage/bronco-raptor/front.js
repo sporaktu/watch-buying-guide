@@ -10,27 +10,27 @@ import { mark } from '../marks.js';
 import * as D from './dims.js';
 import { fewer } from '../detail.js';
 
-const grille = (u, v, o) => { o[0] = D.grilleX(u); o[1] = v; o[2] = u; return o; };
+export const grille = (u, v, o) => { o[0] = D.grilleX(u); o[1] = v; o[2] = u; return o; };
 export const LAMP = { u: 697, v: 599, r: 116 };
-const mirrored = (half) => [...half, ...flipX(half).map(([x, y, r]) => [x, y, r])];         // a half outline from the middle's foot round to its top
+export const mirrored = (half) => [...half, ...flipX(half).map(([x, y, r]) => [x, y, r])];         // a half outline from the middle's foot round to its top
 
 /** The frame's face: a band along its outer edge stands proud, and the plane round the lamps lies deeper. */
-const FRAME = [[0, 445, 0], [452, 445, 14], [498, 422, 18], [560, 424, 0], [760, 440, 40], [812, 462, 46], [829, 520, 30], [830, 640, 60], [812, 726, 30], [780, 743, 20], [0, 745, 0]], EDGE = roundPoly(FRAME, 0, 8);
-const band = (u, v) => {
+export const FRAME = [[0, 445, 0], [452, 445, 14], [498, 422, 18], [560, 424, 0], [760, 440, 40], [812, 462, 46], [829, 520, 30], [830, 640, 60], [812, 726, 30], [780, 743, 20], [0, 745, 0]], EDGE = roundPoly(FRAME, 0, 8);
+export const band = (u, v) => {
   const a = Math.abs(u); let d = 1e9; for (let i = 0; i < EDGE.length - 1; i++) { const p = EDGE[i], q = EDGE[i + 1], ex = q[0] - p[0], ey = q[1] - p[1], t = Math.max(0, Math.min(1, ((a - p[0]) * ex + (v - p[1]) * ey) / (ex * ex + ey * ey || 1))), h = (a - p[0] - t * ex) ** 2 + (v - p[1] - t * ey) ** 2; if (h < d) d = h; }
   d = Math.sqrt(d); const w = D.lerp(D.lerp(19, 30, D.smooth(470, 580, v)), 19, D.smooth(640, 725, v)); return 9 * (1 - D.smooth(w - 3, w + 15, d));
 };
 /** The frame's side: it runs on round the truck's corner to where the fender begins. f: along the edge from below to the top, t: 0 at the face, 1 at the fender. */
 const along = (P) => { const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return (f) => { const s = Math.max(0, Math.min(1, f)) * L[L.length - 1]; let i = 1; while (i < P.length - 1 && L[i] < s) i++; const k = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); return [D.lerp(P[i - 1][0], P[i][0], k), D.lerp(P[i - 1][1], P[i][1], k)]; }; };
 const FACE_EDGE = along(EDGE.filter(([z]) => z > 700)), BODY_EDGE = along(roundPoly(D.NOSE_EDGE, 0, 8).filter(([s], i, L) => { void L; return s < 265 && i >= 0; }));
-const wrap = (f, t, o) => {
+export const wrap = (f, t, o) => {
   const [z, y] = FACE_EDGE(f), [s, v] = BODY_EDGE(f), a = [0, 0, 0], b = [0, 0, 0]; D.fender(D.NOSE.x - s - 2.5, v, a); D.fender(D.NOSE.x - s - 10, v, b);
   const x = D.grilleX(z) - 11, d = Math.hypot(a[0] - x, a[2] - z), l = Math.hypot(a[0] - b[0], a[2] - b[2]) || 1, t2 = t * t, t3 = t2 * t, h0 = 2 * t3 - 3 * t2 + 1, h1 = t3 - 2 * t2 + t, h2 = 3 * t2 - 2 * t3, h3 = t3 - t2, k = d * 0.95;
   o[0] = h0 * x + h1 * k + h2 * a[0] + h3 * k * (a[0] - b[0]) / l; o[1] = h0 * y + h2 * v; o[2] = h0 * z + h2 * a[2] + h3 * k * (a[2] - b[2]) / l; return o;
 };
 /** The same skin by height, and on over the fender: a = mm behind the frame's edge. */
 export const corner = (a, v, o) => { let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (BODY_EDGE(m)[1] < v) lo = m; else hi = m; } if (a <= 0) return wrap(lo, 1 + a / 78, o); D.fender(D.NOSE.x - BODY_EDGE(lo)[0] - 2.5 + a, v, o); return o; };
-const RING = LAMP.r + 5;
+export const RING = LAMP.r + 5;
 /** A cell of the honeycomb, cut off by the field it stands in and by the lamp's round. */
 function cell(cu, cv, h, v0, v1, w = 1.9) {
   const a = 39.5, b = h, k = w * 1.2, hex = [[cu - a - b + k * 1.3, cv], [cu - a + k * 0.3, cv - b + w], [cu + a - k * 0.3, cv - b + w], [cu + a + b - k * 1.3, cv], [cu + a - k * 0.3, cv + b - w], [cu - a + k * 0.3, cv + b - w]];
@@ -45,15 +45,19 @@ function cell(cu, cv, h, v0, v1, w = 1.9) {
   P = P.map(([x, y]) => [x, y, 0]); let A = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; }); if (A / 2 < 110) return null;
   return P.filter((p, i) => { const q = P[(i + 1) % P.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.9; });
 }
-function buildGrille(B, note) {
-  const back = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; };
-  // the frame: a stepped outline, one opening that runs into both lamp rounds
-  const out = mirrored(FRAME);
-  const hole = mirrored([[0, 466, 0], [446, 466, 14], [488, 452, 14], [600, 462, 20], ...circle(LAMP.u, LAMP.v, RING, 44, -118, 112), [610, 717, 8], [0, 717, 0]]);
+export const back = (d) => (a, b, o) => { grille(a, b, o); o[0] += d; return o; };
+/** The frame round the lamps and whatever stands between them, and its sides round the truck's corners. */
+export function shell(B, hole, note, mat = 'face', outline = FRAME) {
+  const out = mirrored(outline);
   { const g = panel({ surf: back(-4), outline: out, holes: [hole], ku: knots(-832, 832, 40, [[-660, 172, 42], [660, 172, 42]]), kv: knots(420, 746, 5), gap: 0, roll: 2.6, flange: 48, back: true, corner: 0, steps: 5, note }), p = g.attributes.position, q = g.attributes.uv;
     const n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const u = q.getX(i), v = q.getY(i), h = band(u, v), deep = p.getX(i) - D.grilleX(p.getZ(i)); if (deep > 4 && p.getY(i) > 730) p.setY(i, p.getY(i) - 8 * D.smooth(4, 14, deep));      // its top folds in under the hood's lip
-      p.setX(i, p.getX(i) - h); if (n.getX(i) < -0.8) { const a = (band(u + 1.5, v) - band(u - 1.5, v)) / 3, b = (band(u, v + 1.5) - band(u, v - 1.5)) / 3, x = n.getX(i), y = n.getY(i) + b, z = n.getZ(i) + a, l = Math.hypot(x, y, z); n.setXYZ(i, x / l, y / l, z / l); } } B.add(g, 'face'); }
-  { const n = 90, m = 12, g = gridGeo(n + 1, m + 2, (i, j, o) => { wrap(i / n, Math.min(1, j / m), o); if (j > m) { o[2] -= 14; o[0] -= 4; } }, (i, j, o) => { o[0] = i; o[1] = j; }), q = g.attributes.normal; let up = 0; for (let i = 0; i < q.count; i++) up += q.getZ(i); if (up < 0) turnOver(g); B.both(g, 'face'); }
+      p.setX(i, p.getX(i) - h); if (n.getX(i) < -0.8) { const a = (band(u + 1.5, v) - band(u - 1.5, v)) / 3, b = (band(u, v + 1.5) - band(u, v - 1.5)) / 3, x = n.getX(i), y = n.getY(i) + b, z = n.getZ(i) + a, l = Math.hypot(x, y, z); n.setXYZ(i, x / l, y / l, z / l); } } B.add(g, mat); }
+  { const n = 90, m = 12, g = gridGeo(n + 1, m + 2, (i, j, o) => { wrap(i / n, Math.min(1, j / m), o); if (j > m) { o[2] -= 14; o[0] -= 4; } }, (i, j, o) => { o[0] = i; o[1] = j; }), q = g.attributes.normal; let up = 0; for (let i = 0; i < q.count; i++) up += q.getZ(i); if (up < 0) turnOver(g); B.both(g, mat); }
+}
+function buildGrille(B, note) {
+  // the frame: a stepped outline, one opening that runs into both lamp rounds
+  const hole = mirrored([[0, 466, 0], [446, 466, 14], [488, 452, 14], [600, 462, 20], ...circle(LAMP.u, LAMP.v, RING, 44, -118, 112), [610, 717, 8], [0, 717, 0]]);
+  shell(B, hole, note);
   // behind it all: dark, and the plain plate behind the camera
   B.add(drape(plate(dense(box(-812, 812, 420, 740), 50), 4, { e: 1, corner: 0, n: 1 }), back(96)), 'dark');
   B.add(drape(plate(dense(box(-89, 79, 424, 712), 40), 10, { e: 2, corner: 3 }), back(74)), 'trim');
@@ -135,7 +139,7 @@ function buildLamp(B) {
 
 // ------------------------------------------------------------------------------------------------ bumper
 /** Where the bumper's front stands: x at a place across the truck. */
-const bx = D.spline([[0, -790], [250, -787], [420, -777], [577, -754], [690, -731], [806, -702], [862, -660], [902, -568], [932, -468]]), noseX = (z) => bx(Math.abs(z));
+export const bx = D.spline([[0, -790], [250, -787], [420, -777], [577, -754], [690, -731], [806, -702], [862, -660], [902, -568], [932, -468]]), noseX = (z) => bx(Math.abs(z));
 const fold = (z) => 113 + 52 * D.smooth(318, 236, Math.abs(z));                  // the silver plate's crease: low at the sides, high in the middle
 const silver = (u, v, o) => { const f = fold(u), below = D.hinge(f - v, 3), low = D.hinge(78 - v, 5); o[0] = noseX(u) + 16 + 0.36 * below + 0.5 * low + 0.55 * D.hinge(Math.abs(u) - 566, 3); o[1] = v; o[2] = u; return o; };
 // the skid: s runs down and back from the plate's foot
@@ -144,7 +148,7 @@ const SK = D.spline(CHIN.map((p, i) => [RUN[i], p[0]])), SKY = D.spline(CHIN.map
 const rib = (z, s) => { const a = Math.abs(z), q = a / 112, t = Math.abs(q - Math.round(q)) * 2, w = D.smooth(318, 262, a) * D.smooth(18, 150, s); return 15 * w * D.smooth(0.86, 0.30, t) - 15 * Math.exp(-(((a - 394) / 46) ** 2) - ((s - 128) / 40) ** 2); };
 const skid = (u, v, o) => { const s = -v, h = rib(u, s), x = SK(s), y = SKY(s), dx = SK(s + 1) - SK(s - 1), dy = SKY(s + 1) - SKY(s - 1), l = Math.hypot(dx, dy); o[0] = x + dy / l * h + (noseX(u) - noseX(0)) * D.lerp(1, 0, D.smooth(0, 220, s)) * 0.8; o[1] = y - dx / l * h; o[2] = u; return o; };
 
-function buildBumper(B, note) {
+function buildBumper(B, T, note) {
   const path = Array.from({ length: 65 }, (_, i) => { const z = -931 + 1862 * i / 64; return new THREE.Vector3(noseX(z), 0, z); });
   B.add(sweep(roundPoly([[-2, 281, 5], [-3, 330, 12], [8, 345, 9], [62, 347, 6], [66, 281, 4]], 6, 4), path, { up: [0, 1, 0] }), 'trim');
   // top deck behind the bar, and dark behind everything
@@ -180,8 +184,8 @@ function buildBumper(B, note) {
     B.add(drape(plate(pocket(s).map(([x, y]) => [x + Math.sign(x - s * 407) * 6, y, 0]), 3, { e: 1, corner: 0, n: 1 }), deep(54)), 'dark'); B.add(drape(plate(pocket(s).map(([x, y]) => [s * 407 + (x - s * 407) * 0.87, 206 + (y - 206) * 0.88, 5]), 12, { e: 4, corner: 5, n: 3 }), deep(50)), 'silver');
     // the hook: a cast finger that comes out, forward and down, with an eye at its root
     const H = [[-706, 272, 4], [-772, 272, 24], [-812, 252, 30], [-820, 212, 30], [-808, 164, 30], [-776, 142, 18], [-706, 146, 4]], eye = Array.from({ length: 28 }, (_, i) => { const t = i / 14 * Math.PI; return [-780 + 13 * Math.cos(t), 212 + 25 * Math.sin(t), 0]; });
-    B.add(plate(H, 34, { e: 9, corner: 6, n: 5, holes: [eye], back: true }).translate(0, 0, s * 398 - 17), 'cast'); { const g = mirrorZ(plate(H, 10, { e: 9, corner: 6, n: 5, holes: [eye] })); B.add(g.translate(0, 0, s * 398 - 17), 'cast'); }
-    B.add(roundBox(26, 122, 74, 11, 4).translate(-716, 206, s * 402), 'cast');
+    T.add(plate(H, 34, { e: 9, corner: 6, n: 5, holes: [eye], back: true }).translate(0, 0, s * 398 - 17), 'cast'); { const g = mirrorZ(plate(H, 10, { e: 9, corner: 6, n: 5, holes: [eye] })); T.add(g.translate(0, 0, s * 398 - 17), 'cast'); }
+    T.add(roundBox(26, 122, 74, 11, 4).translate(-716, 206, s * 402), 'cast');
   }
   for (const [u, v] of [[0, 142], [163, 142], [313, 134], [503, 134], [578, 146], [0, 92], [163, 92], [313, 90], [468, 90], [565, 98]]) for (const s of u ? [1, -1] : [1]) B.add(stand(bolt(8, 5, { sides: 14, socket: 3.6 }), silver, s * u, v), 'gloss');
   B.add(panel({ surf: skid, outline: [[-578, 0], [-592, -40, 20], [-586, -128, 50], [-520, -186, 40], [-430, -208, 40], [-384, -262, 40], [-374, -FOOT + 4, 10], [374, -FOOT + 4, 10], [384, -262, 40], [430, -208, 40], [520, -186, 40], [586, -128, 50], [592, -40, 20], [578, 0]], ku: knots(-594, 594, 17), kv: knots(-FOOT, 2, 40, [[-60, 30, 7], [-128, 40, 9]]), gap: 0, roll: 5, flange: 18, back: true, corner: 0, note }), 'silver');
@@ -193,4 +197,4 @@ function buildBumper(B, note) {
   for (const u of [294, 806]) { B.both(stand(plate(circle(0, 0, 12.4, 36), 2.2, { e: 1.2, corner: 0, n: 2 }), bar, u, 311), 'trim'); B.both(stand(plate(circle(0, 0, 7.4, 32), 1.2, { e: 0.6, corner: 0, n: 1, holes: [circle(0, 0, 5.6, 28)] }), bar, u, 311, 1, 1.8), 'grey'); B.both(stand(plate(circle(0, 0, 5.6, 28), 0.9, { e: 0.5, corner: 0, n: 1 }), bar, u, 311, 1, 1.8), 'trim'); }
   for (const u of [390, 512]) { B.both(stand(bolt(6.5, 5, { sides: 14, socket: 3 }), bar, u, 312), 'gloss'); B.both(bolt(6.5, 7, { sides: 14, socket: 3 }).rotateX(-Math.PI / 2).translate(noseX(u) + 34, 345, u), 'gloss'); }
 }
-export function buildFront(M, { note = () => {} } = {}) { const B = new Bag(M, 'front', NOSE('front-middle')), C = new Bag(M, 'bumper-front', NOSE('bumper-front-middle')); buildGrille(B, note); buildLamp(B); buildBumper(C, note); const G = B.done(); G.add(C.done()); return G; }     // the bumper is a group of its own, so that another can take its place
+export function buildFront(M, { note = () => {} } = {}) { const B = new Bag(M, 'front', NOSE('front-middle')), C = new Bag(M, 'bumper-front', NOSE('bumper-front-middle')), F = new Bag(M, 'grille', NOSE('grille-middle')); buildGrille(F, note); buildLamp(B); const T = new Bag(M, 'tow-hooks'); buildBumper(C, T, note); const G = B.done(), K = C.done(); K.add(T.done()); G.add(K, F.done()); return G; }     // bumper and grille are groups of their own, so that others can take their place

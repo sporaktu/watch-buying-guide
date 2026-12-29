@@ -19,7 +19,7 @@ function seat(B, x, y, z, w, m = 'seat') {
   for (const s of [1, -1]) put(tube([[352, 640, s * 58], [354, 720, s * 58]], 7, { n: 10 }), 'chrome');
 }
 export function buildCabin(M) {
-  const B = new Bag(M, 'cabin');
+  const B = new Bag(M, 'cabin'), C = new Bag(M, 'door-cards');
   for (const z of [375, -375]) seat(B, 1310, 250, z, 520); for (const z of [400, 0, -400]) seat(B, 2150, 270, z, z ? 430 : 330);
   // dash: a pad across, the cluster's hood, the screen, grab handle; steering wheel and its column
   const pad = pod([[640, 700, 40], [650, 900, 40], [760, 924, 50], [930, 918, 40], [968, 880, 30], [960, 760, 40], [900, 640, 40]], -700, 700, { r: 40, r0: 40, corner: 30, n: 4, mid: 14 }); B.add(pad, 'seat');
@@ -28,7 +28,7 @@ export function buildCabin(M) {
   B.add(sweep(roundPoly([[-15, -15], [15, -15], [15, 15], [-15, 15]], 14, 4), P, { up: [1, 0, 0], closed: true }).applyMatrix4(W), 'seat'); B.add(roundBox(46, 120, 140, 22, 4).applyMatrix4(W), 'seat'); for (const a of [0, Math.PI, -Math.PI / 2]) B.add(roundBox(18, 34, 150, 8, 2).translate(0, 0, 110).rotateX(a).applyMatrix4(W), 'silver');
   B.add(tube([[1080, 866, 380], [900, 790, 380]], 38, { n: 18 }), 'seat');
   // console between the seats, door cards, floor behind
-  B.add(roundBox(900, 330, 240, 40, 3).translate(1340, 440, 0), 'seat'); B.both(pod([[690, 120, 20], [690, 868, 14], [2540, 868, 14], [2540, 400, 20], [2320, 120, 20]], 772, 808, { r: 14, r0: 14, corner: 12, n: 2, mid: 2 }), 'seat'); B.add(roundBox(700, 10, 1400, 4, 1).translate(3080, 560, 0), 'seat'); B.both(roundBox(1000, 520, 50, 20, 2).translate(3060, 690, 730), 'seat');
+  B.add(roundBox(900, 330, 240, 40, 3).translate(1340, 440, 0), 'seat'); C.both(pod([[690, 120, 20], [690, 868, 14], [2540, 868, 14], [2540, 400, 20], [2320, 120, 20]], 772, 808, { r: 14, r0: 14, corner: 12, n: 2, mid: 2 }), 'seat'); B.add(roundBox(700, 10, 1400, 4, 1).translate(3080, 560, 0), 'seat'); B.both(roundBox(1000, 520, 50, 20, 2).translate(3060, 690, 730), 'seat');
   // roll structure: hoops at the doors and the back, rails along the roof, a bar across behind the front seats
   const pole = (L, r = 30) => B.both(tube(L, r, { r: 90, n: 16 }), 'seat');
   pole([[1040, 1328, 640], [1800, 1376, 640], [2560, 1376, 632], [3330, 1356, 610]], 28); pole([[1750, 100, 740], [1768, 880, 742], [1800, 1376, 640]], 34); pole([[2540, 420, 740], [2590, 920, 735], [2590, 1372, 632]], 34); pole([[2590, 1370, 632], [2900, 1200, 690], [3420, 930, 706], [3440, 640, 706]], 26);
@@ -36,9 +36,9 @@ export function buildCabin(M) {
   B.both(roundBox(150, 14, 520, 7, 3).rotateZ(0.2).translate(1120, 1344, 330), 'seat'); B.add(roundBox(26, 62, 230, 14, 4).rotateZ(-0.1).translate(1052, 1262, 0), 'gloss'); B.add(roundBox(70, 90, 130, 20, 3).translate(1010, 1320, 0), 'seat');
   B.add(plate([[-600, 0, 2.6], [600, 0, 2.6], [600, 6, 2.6], [-600, 6, 2.6]], 6, { e: 1.2, corner: 2 }).rotateY(-Math.PI / 2).translate(3500, 930, 0), 'seat');
   // the trim round each opening on the inside, which is why the clear part of a window is smaller than its glass
-  const trimmed = (o, h) => { const g = plate(o, 26, { e: 6, corner: 20, n: 2, holes: [h], back: true }), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + D.glassZ(p.getX(i), p.getY(i)) - 62); g.computeVertexNormals(); B.both(g, 'lined'); };
+  const trimmed = (o, h, K = C) => { const g = plate(o, 26, { e: 6, corner: 20, n: 2, holes: [h], back: true }), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + D.glassZ(p.getX(i), p.getY(i)) - 62); g.computeVertexNormals(); K.both(g, 'lined'); };
   trimmed([[770, 880], [1800, 880], [1800, 1350], [1080, 1350]], [[930, 892, 30], [1622, 892, 30], [1660, 1262, 40], [1190, 1262, 60]]);
   trimmed([[1720, 880], [2600, 880], [2600, 1350], [1720, 1350]], [[1870, 892, 30], [2330, 892, 40], [2440, 1000, 60], [2440, 1262, 40], [1880, 1262, 40]]);
-  trimmed([[2640, 930], [3460, 930], [3420, 1360], [2640, 1360]], [[2800, 1010, 40], [3340, 1010, 40], [3320, 1290, 40], [2790, 1290, 40]]);
-  return B.done();
+  trimmed([[2640, 930], [3460, 930], [3420, 1360], [2640, 1360]], [[2800, 1010, 40], [3340, 1010, 40], [3320, 1290, 40], [2790, 1290, 40]], B);
+  const G = B.done(); G.add(C.done()); return G;
 }

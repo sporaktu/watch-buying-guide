@@ -22,8 +22,11 @@ button:focus-visible{outline:2px solid #1163c4;outline-offset:2px}
 main:has(#stage[data-look=dark]) button{background:rgb(30 32 37/.7);border-color:rgb(255 255 255/.32)}
 main:has(#stage[data-look=dark]) #colours button{background:transparent;border-color:transparent}
 main:has(#stage[data-look=dark]) button:hover,main:has(#stage[data-look=dark]) #colours button:hover{background:#30333a}
-#panel{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px);width:min(320px,calc(100vw - 48px));max-height:calc(100% - 120px);overflow:auto;padding:16px;background:rgb(255 255 255/.9);border:1px solid rgb(0 0 0/.2);border-radius:4px}
-main:has(#stage[data-look=dark]) #panel{background:rgb(22 23 27/.94);border-color:rgb(255 255 255/.2)}
+/* the choices stand beside the truck, not on it: the stage gives them their room, and has it back when they close */
+#panel{--w:clamp(280px,30vw,360px);position:absolute;inset:0 0 0 auto;width:var(--w);overflow:auto;overscroll-behavior:contain;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 16px;background:#f6f7f8;border-left:1px solid rgb(0 0 0/.2)}
+.docked #stage{right:clamp(280px,30vw,360px)}
+.docked nav{right:calc(clamp(280px,30vw,360px) + 24px)}
+main:has(#stage[data-look=dark]) #panel{background:#17181c;border-color:rgb(255 255 255/.2)}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 #panel h2:not(:first-child),.pair+h2,.about+h2,#colours+h2{margin:18px 0 8px}
 #panel .top h2{margin:0}
@@ -36,11 +39,20 @@ main:has(#stage[data-look=dark]) #panel{background:rgb(22 23 27/.94);border-colo
 main #colours button[aria-checked=true]{outline:2px solid currentColor;outline-offset:-2px}
 main #colours button:focus-visible,.pair button:focus-visible{outline:2px solid #1163c4;outline-offset:2px}
 main:has(#stage[data-look=dark]) button:focus-visible{outline-color:#8fc0ff}
+#addons{display:grid;gap:4px}
+#addons button{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:10px;text-align:left;padding:6px 10px;line-height:1.2}
+#addons span{font-variant-numeric:tabular-nums;font-size:15px}
+#addons i{width:18px;height:18px;border:1.5px solid currentColor;border-radius:3px;display:grid;place-items:center}
+#addons [aria-checked=true]{outline:2px solid currentColor;outline-offset:-2px}
+#addons [aria-checked=true] i::after{content:'';width:9px;height:4px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+#addons .about{margin:2px 2px 8px}
+.about:empty{display:none}
+#addons button:focus-visible{outline:2px solid #1163c4;outline-offset:2px}
 #colours i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(0 0 0/.25)}
 /* on a phone the truck moves up and the choices sit under it, so that a new color is seen as it is picked */
 @media (max-width:560px){nav{left:16px;right:16px}nav button{flex:1;padding:0 8px}header{left:16px}
-#panel{left:16px;right:16px;width:auto;max-height:46%;padding:12px}
+#panel{inset:auto 0 0;width:auto;height:46%;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-left:0;border-top:1px solid rgb(0 0 0/.2)}
+.docked #stage{right:0;bottom:calc(46% + 60px)}.docked nav{right:16px;bottom:calc(46% + 8px)}
 #colours{grid-template-columns:1fr 1fr}#colours button{padding:4px 8px;gap:8px;font-size:15px;line-height:1.2}
-main:has(#panel:not([hidden])) #stage{bottom:calc(46% + 64px)}}
-@media (max-height:480px){#panel{max-height:calc(100% - 96px)}}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

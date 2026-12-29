@@ -14,6 +14,9 @@ import { detail, fewer } from '../detail.js';
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z), { smooth, lerp } = D;
 /** The lamps' flat face, d in front of it; it slants a little forward to the outside. */
 const face = (d) => (u, v, o) => { o[0] = 3663 + d - 0.2 * (Math.abs(u) - 717); o[1] = v; o[2] = -u; return o; };
+/** The lamp frame's surface: the lamps' flat face, and outside them it falls away with the body's corner, on which it lies. */
+const cornerX = (z, y) => { const o = [0, 0, 0]; let a = 690, b = 872; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; D.shell(D.uOfZ(m), y, o); if (o[2] < z) a = m; else b = m; } return o[0]; };
+const round = (d) => (u, v, o) => { const a = Math.abs(u); face(d)(u, v, o); if (a > 806) o[0] = lerp(o[0], cornerX(a, v) + 7 + d, smooth(806, 862, a)); return o; };
 const U = (P) => P.map(([z, y, r]) => [-z, y, r]);          // the lists give z first
 
 /** A field of small four-sided prisms on a backing, as in a reflector: middle, width and height in mm. */
@@ -24,12 +27,13 @@ function studs(B, surf, u0, v0, w, h, pitch = 3.3, mat = 'prism') {
 }
 
 function buildLamps(B, note) {
-  const house = U([[834, 796, 14], [812, 813, 14], [690, 804, 6], [685, 468, 6], [816, 464, 18], [837, 486, 14]]);
+  const house = U([[826, 790, 14], [690, 798, 6], [690, 474, 6], [826, 474, 14]]), wide = U([[842, 798, 24], [857, 725, 60], [868, 630, 90], [874, 508, 40], [862, 462, 30], [685, 468, 6], [690, 804, 6]]);
   const up = U([[822, 768, 5], [742, 773, 6], [717, 748, 8], [717, 688, 6], [738, 672, 6], [786, 680, 10], [823, 712, 8]]), low = U([[823, 550, 6], [800, 574, 8], [728, 574, 6], [718, 558, 6], [719, 510, 6], [742, 482, 8], [808, 478, 8], [824, 491, 6]]), mid = U([[815, 649, 4], [718, 649, 4], [718, 602, 4], [815, 602, 4]]);
   const shrink = (P, k) => { const c = [0, 1].map(i => (Math.min(...P.map(p => p[i])) + Math.max(...P.map(p => p[i]))) / 2); return P.map(([x, y, r]) => [c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, r]); };
   // an open frame: the three lamps stand in it as boxes of their own [R]
-  const open = U([[823, 787, 12], [808, 802, 12], [698, 794, 8], [694, 477, 8], [812, 474, 14], [826, 490, 12]]);
-  B.both(drape(plate(house, 62, { e: 3, corner: 4, n: 3, holes: [open] }), face(-60)), 'trim');
+  const open = U([[820, 785, 18], [833, 722, 60], [843, 630, 90], [847, 514, 34], [838, 478, 22], [694, 477, 8], [698, 794, 8]]);
+  B.both(drape(plate(dense(roundPoly(wide, 6, 5).map(p => [p[0], p[1], 0]), 24), 56, { e: 4.5, corner: 0, n: 4, holes: [dense(roundPoly(open, 6, 5).map(p => [p[0], p[1], 0]), 24)] }), round(-54)), 'trim');
+  B.both(drape(plate(dense(roundPoly(wide, 6, 3).map(p => [p[0] * 0.995, p[1], 0]), 30), 2, { e: 0.5, corner: 0, n: 1 }), round(-52)), 'dark');
   B.both(drape(plate(dense(house, 40), 3, { e: 0.5, corner: 4, n: 1, holes: [shrink(up, 0.93), shrink(low, 0.93)] }), face(-17)), 'trim');
   for (const [P, c] of [[up, [768, 725]], [low, [768, 526]]]) {
     // a box of red plastic that stands out of the frame, its window set back, and three ribbed bars of light behind it [R]
@@ -45,22 +49,21 @@ function buildLamps(B, note) {
       for (const s of [-1, 1]) studs(B, face(-10.5), m, c[1] + s * 10.75, 62, 11, 2.9); }
     B.both(drape(plate(win, 2, { e: 0.8, corner: 4, n: 2 }), face(-4.5)), 'redlens');
     // the same plastic goes on round the corner, with a reflector in it
-    B.both(roundBox(64, 74, 16, 5, 3).translate(3606, c[1] - 4, 829), 'rim');
-    studs(B, (u, v, o) => { o[0] = u; o[1] = v; o[2] = 836.6; return o; }, 3600, c[1] - 4, 42, 48, 4.4);
-    if (detail.k >= 0.5) for (let i = -2; i <= 2; i++) B.both(roundBox(1.5, 13, 3, 0.6, 1).translate(3600 + i * 3.8, c[1] - 4, 839.6), 'inred');
+    { const up = c[1] > 600, y0 = up ? 684 : 484, y1 = up ? 768 : 568, side = (d) => (u, v, o) => { o[0] = 3654 + 0.85 * u + 0.53 * d; o[1] = v; o[2] = 820 - 0.53 * u + 0.85 * d; return o; }, S = (k) => [[-62 + k, y0 + k, 8], [-k, y0 + k, 5], [-k, y1 - k, 5], [-62 + k, y1 - k, 14]];
+      B.both(drape(plate(S(0), 16, { e: 3.2, corner: 6, n: 4, holes: [S(8)] }), side(-10)), 'rim'); studs(B, side(-3), -31, (y0 + y1) / 2, 44, 62, 4.4); B.both(drape(plate(S(7), 2, { e: 0.8, corner: 5, n: 2 }), side(2.4)), 'redlens'); }
   }
   // reversing lamp: a clear box with upright ribs
   B.both(drape(plate(shrink(mid, 1.03), 26, { e: 2, corner: 4, n: 2 }), face(-23)), 'lamp');
   { const n = fewer(30, 14), w = 94 / n; for (let k = 0; k < n; k++) { const u = -813.5 + (k + 0.5) * w; B.both(drape(plate(box(u - w * 0.44, u + w * 0.44, 604, 647, 0), 6, { e: w * 0.4, corner: 0, n: 2 }), face(4)), 'clearprism'); } }
   B.both(drape(plate(mid, 36, { e: 4, corner: 4, n: 4 }), face(-20)), 'lens');
-  B.both(roundBox(40, 366, 168, 6, 1).translate(3556, 630, 737), 'dark'); 
+  B.both(roundBox(40, 366, 196, 6, 1).translate(3548, 630, 751), 'dark'); 
   // the ribbed cover between them, wrapped round to the side
   const cover = U([[815, 556, 8], [822, 694, 14], [848, 721, 14], [872, 712, 14], [885, 692, 14], [886, 592, 14], [862, 560, 16]]), over = (d) => (u, v, o) => { const a = Math.abs(u); o[0] = 3683 + d - 0.0035 * Math.max(0, a - 826) ** 2; o[1] = v; o[2] = -u; return o; };
   B.both(panel({ surf: over(0), outline: cover, ku: knots(-890, -810, 9), kv: knots(550, 730, 60), gap: 0, roll: 9, flange: 104, corner: 0, rollSteps: 5, note }), 'trim');
   for (const r of hatch(U([[822, 566], [828, 692], [848, 711], [868, 702], [876, 684], [877, 600], [856, 568]]), { pitch: 4.6, wide: 2.2, turn: -32 })) B.both(drape(plate(dense(r, 8), 1.5, { e: 0.8, corner: 0, n: 1 }), over(0)), 'trim');
 }
 
-function buildGate(B, note, T) {                        // T: what belongs to the hard top
+function buildGate(B, note, T, H2) {                    // T: what belongs to the hard top, H2: the gate's hinges
   const tail = (u, v, o) => D.shell(D.uOfZ(-u), v, o), flat = (d) => (u, v, o) => { o[0] = 3634 + d; o[1] = v; o[2] = -u; return o; };
   // pull handle: a grip between two feet [R]
   B.add(slab([[-6, 508, 4], [30, 508, 12], [47, 530, 14], [48, 752, 14], [31, 774, 12], [-6, 774, 4], [-6, 738, 4], [18, 728, 10], [23, 712, 10], [22, 566, 10], [16, 552, 10], [-6, 543, 4]], 44, { e: 8, corner: 6, n: 5 }).translate(3636, 0, 513), 'trim');
@@ -70,14 +73,14 @@ function buildGate(B, note, T) {                        // T: what belongs to th
     put('PLATE', { t: 4, e: 1.4, like: 'RAPTOR' }, 'trim'); put('PANEL', { t: 1.2, e: 0.4, z: 3.8, like: 'RAPTOR' }, 'grey'); put('CLAWS', { t: 0.7, e: 0.2, z: 4.8, n: 1, like: 'RAPTOR' }, 'trim'); put('BORDER', { t: 4, e: 0.9, z: 3.6, like: 'RAPTOR' }, 'trim'); put('RAPTOR', { t: 2, e: 0.7, z: 7 }, 'grey'); }
   // hinge plate on the passenger's side: a rolled border, slanting ribs, two bolts and a plug in each end [R]
   const H = [[380, 864, 4], [562, 864, 16], [588, 842, 12], [588, 786, 14], [570, 764, 14], [511, 723, 30], [497, 681, 24], [498, 543, 24], [513, 513, 30], [579, 464, 14], [590, 449, 10], [590, 396, 14], [565, 381, 10], [380, 381, 4], [150, 470, 30], [150, 770, 30]];
-  B.add(drape(plate(H, 26, { e: 10, corner: 6, n: 5, note }), flat(-2)), 'trim');
+  H2.add(drape(plate(H, 26, { e: 10, corner: 6, n: 5, note }), flat(-2)), 'trim');
   const ends = [[809, 1], [420, -1]], off = ends.flatMap(([y]) => [456, 474, 492, 510, 529].map(z => [z, y, 23]));
-  for (const r of hatch([[300, 836], [548, 836], [566, 824], [566, 796], [552, 782], [486, 734], [470, 690], [470, 636], [300, 636]], { pitch: 5.4, wide: 2.6, turn: -34, off })) B.add(drape(plate(r, 1.8, { e: 0.9, corner: 0, n: 1 }), flat(23.6)), 'trim');
-  for (const r of hatch([[300, 600], [470, 600], [470, 540], [486, 502], [556, 456], [568, 444], [568, 404], [552, 398], [300, 398]], { pitch: 5.4, wide: 2.6, turn: 34, off })) B.add(drape(plate(r, 1.8, { e: 0.9, corner: 0, n: 1 }), flat(23.6)), 'trim');
-  for (const [y] of ends) { B.add(drape(plate([[438, y - 19, 19], [547, y - 19, 19], [547, y + 19, 19], [438, y + 19, 19]], 1.6, { e: 0.7, corner: 0, n: 1, steps: 8, holes: [[[441, y - 16, 16], [544, y - 16, 16], [544, y + 16, 16], [441, y + 16, 16]]] }), flat(23.8)), 'trim'); for (const z of [458, 528]) B.add(stand(bolt(10, 5, { sides: 28, socket: 4.4 }), flat(24), z, y), 'gloss'); B.add(drape(plate(circle(493, y, 10.5, 24), 1.4, { e: 0.6, corner: 0, n: 2 }), flat(23.8)), 'satin'); }
+  for (const r of hatch([[300, 836], [548, 836], [566, 824], [566, 796], [552, 782], [486, 734], [470, 690], [470, 636], [300, 636]], { pitch: 5.4, wide: 2.6, turn: -34, off })) H2.add(drape(plate(r, 1.8, { e: 0.9, corner: 0, n: 1 }), flat(23.6)), 'trim');
+  for (const r of hatch([[300, 600], [470, 600], [470, 540], [486, 502], [556, 456], [568, 444], [568, 404], [552, 398], [300, 398]], { pitch: 5.4, wide: 2.6, turn: 34, off })) H2.add(drape(plate(r, 1.8, { e: 0.9, corner: 0, n: 1 }), flat(23.6)), 'trim');
+  for (const [y] of ends) { H2.add(drape(plate([[438, y - 19, 19], [547, y - 19, 19], [547, y + 19, 19], [438, y + 19, 19]], 1.6, { e: 0.7, corner: 0, n: 1, steps: 8, holes: [[[441, y - 16, 16], [544, y - 16, 16], [544, y + 16, 16], [441, y + 16, 16]]] }), flat(23.8)), 'trim'); for (const z of [458, 528]) H2.add(stand(bolt(10, 5, { sides: 28, socket: 4.4 }), flat(24), z, y), 'gloss'); H2.add(drape(plate(circle(493, y, 10.5, 24), 1.4, { e: 0.6, corner: 0, n: 2 }), flat(23.8)), 'satin'); }
   for (const [a, b] of [[779, 846], [389, 457]]) {
-    B.add(drape(plate([[592, a, 8], [640, a, 4], [640, b, 4], [592, b, 12]], 22, { e: 5, corner: 6, n: 3 }), flat(0)), 'paint'); B.add(drape(plate([[656, a, 4], [700, a, 6], [700, b, 6], [656, b, 4]], 20, { e: 5, corner: 5, n: 3 }), flat(-4)), 'paint');
-    B.add(tube([[3648, a - 3, -648], [3648, b + 3, -648]], 11, { n: 20, caps: true }), 'paint'); B.add(roundBox(4, b - a - 22, 20, 1.5, 2).translate(3657, (a + b) / 2, -620), 'dark');
+    H2.add(drape(plate([[592, a, 8], [640, a, 4], [640, b, 4], [592, b, 12]], 22, { e: 5, corner: 6, n: 3 }), flat(0)), 'paint'); H2.add(drape(plate([[656, a, 4], [700, a, 6], [700, b, 6], [656, b, 4]], 20, { e: 5, corner: 5, n: 3 }), flat(-4)), 'paint');
+    H2.add(tube([[3648, a - 3, -648], [3648, b + 3, -648]], 11, { n: 20, caps: true }), 'paint'); H2.add(roundBox(4, b - a - 22, 20, 1.5, 2).translate(3657, (a + b) / 2, -620), 'dark');
   }
   for (const g of mark('HORSE', { size: 119, t: 6, e: 2, n: 3, x: 565, y: 591 })) B.add(drape(g, tail), 'gloss');
   // strip under the glass, glass hinges, washer
@@ -150,4 +153,4 @@ function buildSpare(B) {
     for (const [u, w] of [[-139, 58], [-73, 58], [-6, 60], [61, 58], [127, 58]]) B.add(drape(plate(dense(box(u - w / 2, u + w / 2, 1119, 1154, 9), 20), 4, { e: 3.2, corner: 0, n: 3 }), f(2.6)), 'ledoff');
     B.add(drape(plate(dense(roundPoly(S(1.01, 1.04), 14, fewer(8, 3)).map(p => [...p, 0]), 24), 19, { e: 13, corner: 0, n: 8 }), f(0)), 'redglass'); }
 }
-export function buildRear(M, { note = () => {} } = {}) { const B = new Bag(M, 'rear', TAIL('rear-middle')), C = new Bag(M, 'bumper-rear', TAIL('bumper-rear-middle')), T = new Bag(M, 'top-rear'), say = (s) => note('rear: ' + s); buildLamps(B, say); buildGate(B, say, T); buildBumper(C, B, say); buildSpare(B); const G = B.done(); G.add(C.done(), T.done()); return G; }
+export function buildRear(M, { note = () => {} } = {}) { const B = new Bag(M, 'rear', TAIL('rear-middle')), C = new Bag(M, 'bumper-rear', TAIL('bumper-rear-middle')), T = new Bag(M, 'top-rear'), H = new Bag(M, 'gate-hinge'), say = (s) => note('rear: ' + s); buildLamps(B, say); buildGate(B, say, T, H); buildBumper(C, B, say); buildSpare(B); const G = B.done(); G.add(C.done(), T.done(), H.done()); return G; }
