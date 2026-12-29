@@ -80,10 +80,12 @@ higher. Lined up by the case backs, those feet hang below the other watches' bac
 
 ## Weight
 
-One canvas and one WebGL context, with a tile's part of it cut out for each watch. A watch is built after the one before it,
-behind a ring the size of its case. Each keeps its own shadow map, and one of them is drawn anew each frame. On a device that
-falls under 30 frames a second the glare goes first, then the picture gets coarser in steps. The single watch behind the view
-is stopped, and on a phone let go.
+One canvas and one WebGL context, with a tile's part of it cut out for each watch. On full quality, each tile is drawn
+supersampled with multisampling into one shared target and downsampled in linear light so thin hands, bezel teeth and case
+outlines stay smooth; lighter quality levels keep native canvas multisampling to spare memory and frame time. A watch is
+built after the one before it, behind a ring the size of its case. Each keeps its own shadow map, and one of them is drawn
+anew each frame. On a device that falls under 30 frames a second the supersampling steps down first, then the glare goes,
+then the picture gets coarser in steps. The single watch behind the view is stopped, and on a phone let go.
 
 ## What it does not do
 
