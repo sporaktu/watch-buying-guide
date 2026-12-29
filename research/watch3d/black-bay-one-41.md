@@ -72,7 +72,7 @@ Oracle of Time's prose gives calibre T600 but its own table MT5601; the table ag
 - **Launch photograph 5** (blue dial lying down): satin half-round outer links, polished inner links with rounded edges.
 - **Crown close-up of the 79680** (The Calibrated Wrist): teeth with sharp tops; the flank is 0.91 of the crown's diameter high.
 - **Sibling's side picture** (Beans & Bezels, `5_24_31_PM`): 21.1 px a mm. Case back 23% of the total height; lug top high as far
-  as y 20, then steeply down to a point 1.5 below the case's underside; links lens-shaped, 6.9 long and 3.2 thick, points at mid-height,
+  as y 20, then steeply down to a point 1.5 below the case's underside; links lens-shaped, 6.9 long and 3.2 thick, points at mid-height (the sibling's only: the 79680's are flat underneath, see NOTES.md, "The links"),
   0.3 to 0.5 apart; crown 7.0.
 - **Blue** (launch photograph 7, sRGB profile): 37 43 77 in shade, 54 67 112 between, 92 118 169 in the bright wedge. The
   dealer's copy of the front picture reads teal (4 49 70): it carries no profile and its red is cut off at 0, so it was not used.

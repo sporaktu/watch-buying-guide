@@ -2,14 +2,14 @@
 // pin 13 of one half to pin 13 of the other, is clasp.js's.
 //
 // A "segment" is the rigid body between two neighbouring pins: rows 2 and 4 on the even ones, rows 1, 3 and 5 on the odd,
-// so the rows are laid like bricks. Each visible link is one closed lens swept across its row (kit/link.js piece): one grid
-// all the way round, convex on the wrist side as well. Rows 1 and 5 are satin with the grain along the bracelet, their
+// so the rows are laid like bricks. Each visible link is one closed half-moon (band.js, LINK) swept across its row (kit/link.js piece):
+// one grid all the way round, flat on the wrist side. Rows 1 and 5 are satin with the grain along the bracelet, their
 // outer faces and the edge round them polished; rows 2 to 4 are polished with rounded long edges, satin on the wrist side.
 //
-// What lies between two links of a row: a slit, a third of a millimetre at its narrowest, where the links' points face one another at
-// mid-height. Behind it, on the outer side of the points, lies the cross-piece of the segment in between: a short flat bar beside the
+// What lies between two links of a row: a slit, a third of a millimetre at its narrowest, where the domes spring from the wrist faces'
+// corners. Behind it, on the outer side of that line, lies the cross-piece of the segment in between: a short flat bar beside the
 // next row. Past the bar the real slit is open [S, inside_links pictures; R, the 79680's bracelet close-up]; here a thin dark sheet through the
-// pins shuts it, with the hairlines between the rows. Nothing may lie in the valley on the wrist side: there one sees the links' own round backs.
+// pins shuts it, with the hairlines between the rows. Nothing may lie in the valley on the wrist side: there one sees the links' own flat backs.
 //
 // Units mm. A segment's own frame: +X across, +Y along the chain towards the clasp, +Z outward, pins at (0, 0) and (pitch, 0).
 // Runs in node with no materials: the loop check calls buildBracelet there.
@@ -18,20 +18,17 @@ import { BRUSH_TILE, extrude, merge, polyArea, roundPoly } from '../../kit/geo.j
 import { reportLoop } from '../../kit/loop.js';
 import { bandLine } from '../../kit/knuckle.js';
 import { densify, insetPoly2, piece, placed, polyGap, sideBright, sideHair, smooth } from '../../kit/link.js';
-import { BAND, LENS, ROW_FINISH, bandWidth, lens, rowsAt, rowsOf, solveBand } from './band.js';
+import { BAND, LINK, ROW_FINISH, bandWidth, linkOutline, linkUnder, rowsAt, rowsOf, solveBand } from './band.js';
 import { D, lugSlope, lugUnder, underLugTop } from './dims.js';
 
 export const BRACELET = BAND;
 
-const P = BAND.pitch, UP = BAND.thicknessUp, HALF = LENS.half, TIP = LENS.tip;
+const P = BAND.pitch, UP = BAND.thicknessUp, HALF = LINK.half;
 const RHO = HALF - P / 2;            // from a pin to the end of the link beyond it: 1.6
 const AIR = 0.05;                    // least room between two links of a row, between two rows, and round a cross-piece
 const WANDER = 0.05;                 // most the links' crests may leave a smooth line
 
 // --- figures of this file ---
-// NOT IN DIMS: the side outline measured on the sibling's side picture (crops/lens.png, two links) lies between lens(),
-// an ellipse, and two arcs that run into points of radius LENS.tip: this share of the ellipse. As drawn the point's radius is 0.54.
-const ELLIPSE = 0.33;
 const EDGE = 0.17, DOME = 0.03;      // [S] bright edge round the bracelet's polished side, 0.15 to 0.2; the side is all but flat
 const ROUND = 0.24, CROWN = 0.05;    // [R] long edges of the polished rows: their highlights end in a curve about this wide
 const CROWN_OUTER = 0.03;
@@ -55,24 +52,7 @@ const E = {
   tongue: [11.4, 17.2, 1.6, 2.6],    // y0, y1, z0, z1: a tongue inside the closed case. The wrist view takes for the head what reaches in to y 12
 };
 
-// ---------------------------------------------------------------------------------------------------------------
-// The lens
-
-const TIP_Y = HALF - TIP, ARC_R = (TIP_Y * TIP_Y + UP * UP - TIP * TIP) / (2 * (UP - TIP));
-/** Height of a link's face at a distance y from its middle. */
-function face(y) {
-  y = Math.min(HALF, Math.abs(y));
-  const meet = TIP_Y * ARC_R / (ARC_R - TIP);
-  const two = y < meet ? Math.sqrt(ARC_R * ARC_R - y * y) - (ARC_R - UP) : Math.sqrt(Math.max(0, TIP * TIP - (y - TIP_Y) ** 2));
-  return ELLIPSE * lens(y) + (1 - ELLIPSE) * two;
-}
-
-/** Side profile of a link, pins at (0, 0) and (P, 0): closed, anticlockwise, close-set round the points. */
-function lensProfile(n = 38) {
-  const pts = [];
-  for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const y = s * HALF * Math.cos(Math.PI * i / n); pts.push([P / 2 + y, s * face(y)]); }
-  return pts;
-}
+// The valleys
 
 /** Grey for a point of a valley `d` from the link's end: how much of the room it still sees. */
 const occl = (d) => 0.42 + 0.58 * smooth(d / 0.75);
@@ -143,7 +123,7 @@ function warp(g, to) {
 
 /** The dark sheet's line: through both pins, so that it crosses each slit where the slit is narrowest and shows no wider than that. */
 // It runs on 0.1 past them, the two ends at different heights: two sheets never share a corner, so each stays its own link's.
-const SAG = [[-0.1, 0.03], [P / 2, 0], [P + 0.1, -0.03]];
+const SPRING = LINK.corner - BAND.thicknessDown, SAG = [[-0.1, 0.03], [P / 2 - 0.5, SPRING], [P / 2 + 0.5, SPRING], [P + 0.1, -0.03]];
 const BAR_POLY = roundPoly([[P / 2 - BAR.half, BAR.foot], [P / 2 + BAR.half, BAR.foot], [P / 2 + BAR.half, BAR.top], [P / 2 - BAR.half, BAR.top]], 0.05, 2);
 
 /** A pin hole or a slotted screw head, drawn on a side face: rings about (0, 0) in the plane x = 0, facing `side`. */
@@ -318,7 +298,7 @@ function endProfiles(pin, link0, link1) {
   // under pin 0: the lower half of a link's end, laid along the lug's line at the pin and eased into the floor
   const th = Math.atan(lugSlope(BAND.pinBaseY)), c = Math.cos(th), sn = Math.sin(th), pt = (s, v) => [pin[0] + s * c - v * sn, pin[1] + s * sn + v * c];
   const low = [], nLow = 16, stop = -0.35, tip = 1.36;
-  for (let i = 0; i < nLow; i++) { const s = stop + (tip - stop) * Math.sin(Math.PI / 2 * i / (nLow - 1)); low.push(pt(s, -face(s - RHO + HALF))); }
+  for (let i = 0; i < nLow; i++) { const s = stop + (tip - stop) * Math.sin(Math.PI / 2 * i / (nLow - 1)); low.push(pt(s, linkUnder(s - RHO + HALF))); }
   const a = low[0], l = Math.hypot(low[1][0] - a[0], low[1][1] - a[1]), e = [E.holdY, floor(E.holdY)], h = 0.45 * Math.hypot(a[0] - e[0], a[1] - e[1]);
   const c1 = [e[0] + h, e[1]], c2 = [a[0] - (low[1][0] - a[0]) / l * h, a[1] - (low[1][1] - a[1]) / l * h], ease = [];
   for (let i = 0; i < 8; i++) { const t = i / 8, u = 1 - t; ease.push([0, 1].map((k) => u ** 3 * e[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t ** 3 * a[k])); }
@@ -412,7 +392,7 @@ function checkLinks(L, prof, ep) {
 /** gold: the gold metals of finish.js, for a steel and gold bracelet. */
 export function buildBracelet({ M, gold, report } = {}) {
   const { L, failures, summary } = solveBand(), N = BAND.segments;
-  const prof = lensProfile(), shade = prof.map(([y]) => occl(Math.min(y + RHO, P + RHO - y)));
+  const prof = linkOutline(38), shade = prof.map(([y], i) => occl(Math.min(y + RHO, P + RHO - y) * (i < 38 ? 2 : 1)));   // the wrist side is open to the light nearly to its corners
   if (polyArea(prof) < 0) throw new Error('the link profile runs the wrong way round');
   const ep = endProfiles(L.pins[0], placed(prof, L.pins[0], L.heading[0]), placed(prof, L.pins[1], L.heading[1]));
   const { bad, sizes } = checkLinks(L, prof, ep);

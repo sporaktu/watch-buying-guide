@@ -45,7 +45,7 @@ Read from Tudor's own pages (Internet Archive copies, January to September 2026)
 - **Tudor's own site refused every request (HTTP 403)**, so nothing here comes from the maker's page. The figures are from
   dealers and the press, and the proportions are measured on photographs.
 - **The sibling:** the Black Bay 41 Monochrome (7941A1A0) wears the same style of bracelet and clasp. It stands in only where
-  no picture of the 79680 was found: the side outline, a link from the side, the clasp, the glow.
+  no picture of the 79680 was found: the case's side outline, the clasp, the glow. Its links are NOT the 79680's: see "The links".
 
 ## What differs from the task
 
@@ -68,9 +68,22 @@ come through the queue; both that run and the one that must fail came back as th
 - **Bezel:** fixed, one polished slope, the wall under it, the seat of the crystal; a flat sapphire crystal in two shells.
 - **Dial:** the blue sunray, white print with a trace of relief, markers with polished surrounds, and the polished rehaut.
 - **Hands:** snowflake hour hand, pointed minute hand, seconds hand with its lume dot.
-- **Bracelet:** 26 rigid pieces round the wrist, laid like bricks in five rows: satin outer rows, polished inner rows, end links, and in
-  every valley the cross-piece and rod seen in the photographs.
+- **Bracelet:** 26 rigid pieces round the wrist, laid like bricks in five rows: satin outer rows, polished inner rows, end links, and behind
+  every slit the short cross-piece seen in the photographs.
 - **Back:** solid, straight-brushed, with the notched ring it is screwed in by.
+
+## The links
+
+Rebuilt on 28 December 2026 (branch `sporaktu/black-bay-one-41-bracelet`), after the owner saw white hatching between the links and said they are not the real watch's.
+
+- **The section is a half-moon:** flat on the wrist, domed on top, 6.75 long and 3.75 thick, the pins 0.3 of the height up (`LINK` in `band.js`, for links and clasp
+  alike). It is measured on Tudor's own picture of the 79680 and on a dealer's photographs of its 36 mm sister, the 79640. The first version had the oval
+  link of the sibling 7941, whose bracelet looks the same from above and is another one from the side.
+- **How sure:** straightened by the camera their dials give, the end faces read 1.5 to 1.8 long to 1 high. 1.8 is built, and it lies on the dealer's photograph from the same camera. The
+  thickness could be off by 0.4 mm. No picture of the inside of a 79680's bracelet was found; the 79640's shows flat backs.
+- **Between the links** is a slit of 0.35. The cross-piece lies on its outer side. A thin dark sheet at the slit's narrowest line stands in for what one would see through it.
+- **The hatching** was the cross-piece's foot and the old dark sheet's floor lying at the same height, 0.95 under the pins, so the graphics card drew now one and now the other.
+- **Side faces between the rows** are polished above the pins' line and satin below it, as on the sibling's inside pictures; polished all over they flashed white.
 
 ## Wording on the watch
 

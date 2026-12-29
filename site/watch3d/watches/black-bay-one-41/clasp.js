@@ -23,7 +23,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, arc, insetPoly, merge, polyArea, polyNormals, roundPoly } from '../../kit/geo.js';
 import { densify, normals2, placed, polyGap } from '../../kit/link.js';
-import { BAND, LENS, lens, rowsAt, solveBand } from './band.js';
+import { BAND, LINK, linkOutline, linkTop, linkUnder, rowsAt, solveBand } from './band.js';
 import { shield } from './emblem.js';
 
 export const CLASP = {
@@ -50,10 +50,7 @@ const SHIELD = { in: 0.05, high: 0.07, bevel: 0.05, fields: -0.02, sink: 0.05, c
 const C = CLASP, PIN = BAND.head, W = C.half, Q = Math.PI / 2;
 const bow = (y) => (y - C.bowY) ** 2 / (2 * C.bowR);
 
-// A link's outline, as bracelet.js draws it (its own file; the figures are explained there): for the fingers and for the check.
-const HALF = LENS.half, RHO = HALF - BAND.pitch / 2, UP = BAND.thicknessUp, TY = HALF - LENS.tip, AR = (TY * TY + UP * UP - LENS.tip ** 2) / (2 * (UP - LENS.tip));
-const face = (y) => { y = Math.min(HALF, Math.abs(y)); const m = TY * AR / (AR - LENS.tip); return 0.33 * lens(y) + 0.67 * (y < m ? Math.sqrt(AR * AR - y * y) - (AR - UP) : Math.sqrt(Math.max(0, LENS.tip ** 2 - (y - TY) ** 2))); };
-const lensPoly = (n = 30) => [-1, 1].flatMap((s) => Array.from({ length: n }, (_, i) => { const y = s * HALF * Math.cos(Math.PI * i / n); return [BAND.pitch / 2 + y, s * face(y)]; }));
+const HALF = LINK.half, RHO = HALF - BAND.pitch / 2;   // half a link, and what of it lies beyond its pin
 
 // ---------------------------------------------------------------------------------------------------------------
 // Small geometry. Everything ends up with position, normal, uv and a grey; uv are laid last, from where the point is.
@@ -414,8 +411,8 @@ export async function buildClasp({ M, gold, report } = {}) {
   add('polished', yoke.rim, { grey: 0.6 });
   const crest = PIN + RHO - HALF, finger = [];
   for (let i = 0; i <= 14; i++) { const y = 15.9 + (17.7 - 15.9) * i / 14; if (i % 3 === 0) finger.push([y, F + 0.08 - bow(y)]); }
-  for (let i = 0; i <= 12; i++) { const y = PIN + RHO - 1.75 * (1 - Math.sin(Q * i / 12)); finger.push([y, -face(y - crest)]); }
-  for (let i = 11; i >= 0; i--) { const y = PIN + RHO - 2.6 * (1 - Math.sin(Q * i / 12)); finger.push([y, face(y - crest)]); }
+  for (let i = 0; i <= 12; i++) { const y = PIN + RHO - 1.75 * (1 - Math.sin(Q * i / 12)); finger.push([y, linkUnder(y - crest)]); }
+  for (let i = 11; i >= 0; i--) { const y = PIN + RHO - 2.6 * (1 - Math.sin(Q * i / 12)); finger.push([y, linkTop(y - crest)]); }
   finger.push([15.9, 1.55]);
   for (const [x0, x1] of [[-7.8, rows[0].x1], [rows[2].x0, rows[2].x1], [rows[4].x0, 7.8]]) { swept(finger, x0, x1, { ra: 0.12, crown: 0.02 }); casts.push(prism(shy(finger), x0 + 0.1, x1 - 0.1)); }
   // the sliding block, with two slots in each side, each with its roller, and one round hole
@@ -474,7 +471,7 @@ export async function buildClasp({ M, gold, report } = {}) {
   add('polished', [-1, 1].map((s) => rod(-7.7, 7.7, s * PIN, 0, 0.42, 16)), flatly);
 
   // --- the checks, in the clasp's own frame: nothing of it may stand where the last links are ---
-  const link = lensPoly(), own = (k) => placed(link, L.pins[k], L.heading[k]).map(([y, z]) => [y, pin[1] - z]).reverse();
+  const link = linkOutline(30), own = (k) => placed(link, L.pins[k], L.heading[k]).map(([y, z]) => [y, pin[1] - z]).reverse();
   const N = BAND.segments, last = [[own(N - 1), [1, 3]], [own(N - 2), [0, 2, 4]]], air = [Infinity, Infinity];
   let oMin = Infinity, oMax = -Infinity, triangles = 0;
   for (const g of Object.values(made).flat()) {
