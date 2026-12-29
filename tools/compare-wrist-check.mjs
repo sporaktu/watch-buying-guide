@@ -149,6 +149,57 @@ await lib.run(async () => {
 
     await shot('desktop-compare-three');
 
+    // ---- 1b. Configure panel takes its own room at 1440 px (side-by-side and full screen) ----
+    const boxSnap = `(() => {
+      const box = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
+      const p = document.querySelector('.cmp > .watch-opts:not([hidden])');
+      const tiles = [...document.querySelectorAll('.cmp-tile')].map((t) => ({
+        ...box(t),
+        cfg: t.classList.contains('configuring'),
+        exp: t.querySelector('button.cmp-opt')?.getAttribute('aria-expanded') || null,
+      }));
+      return { stage: box(document.querySelector('.cmp-stage')), panel: p ? box(p) : null, tiles };
+    })()`;
+    const overlaps = (a, b) => !(a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1);
+    const sameBoxes = (a, b) => a.length === b.length && a.every((x, i) => ['l', 't', 'r', 'b'].every(k => Math.abs(x[k] - b[i][k]) <= 1));
+
+    const boxesBefore1440 = await ev(boxSnap);
+    await clickEl(`document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-opt')`);
+    await lib.sleep(360);
+    await settle();
+    const boxesOpen1440 = await ev(boxSnap);
+    const cfgAudit1440 = await ev(`(${AUDIT})(document.querySelector('.cmp'))`);
+    check(!!boxesOpen1440.panel && boxesOpen1440.panel.w >= 320 && boxesOpen1440.stage.w < boxesBefore1440.stage.w - 300, `1440 px Configure narrowed stage (${boxesBefore1440.stage.w} -> ${boxesOpen1440.stage.w}) for ${boxesOpen1440.panel?.w}px panel`);
+    check(!!boxesOpen1440.panel && boxesOpen1440.tiles.every(t => !overlaps(t, boxesOpen1440.panel)), `1440 px Configure does not overlap any cell box`);
+    check(boxesOpen1440.tiles[1].cfg && boxesOpen1440.tiles[1].exp === 'true' && !boxesOpen1440.tiles[0].cfg && !boxesOpen1440.tiles[2].cfg, `1440 px Configure marks only the configured cell`);
+    check(cfgAudit1440.length === 0, `1440 px compare with Configure open passes layout audit (${cfgAudit1440.join('; ') || 'ok'})`);
+    await keyPress('Escape', 'Escape');
+    await lib.sleep(360);
+    await settle();
+    const boxesClosed1440 = await ev(boxSnap);
+    check(!boxesClosed1440.panel && sameBoxes(boxesClosed1440.tiles, boxesBefore1440.tiles), `1440 px closing Configure restored all cell boxes`);
+
+    // Full screen in Compare: Configure also moves the grid over with no overlap
+    await clickEl(`document.querySelector('.cmp-bar button[aria-label^="Full"]')`);
+    await lib.sleep(250);
+    await settle();
+    const fsBefore = await ev(boxSnap);
+    await clickEl(`document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-opt')`);
+    await lib.sleep(360);
+    await settle();
+    const fsOpen = await ev(boxSnap);
+    check(!!fsOpen.panel && fsOpen.stage.w < fsBefore.stage.w - 300 && fsOpen.tiles.every(t => !overlaps(t, fsOpen.panel)), `1440 px full screen Configure narrowed stage (${fsBefore.stage.w} -> ${fsOpen.stage.w}) with no cell overlap`);
+    await clickEl(`document.querySelector('.cmp > .watch-opts:not([hidden]) .wo-x')`);
+    await lib.sleep(360);
+    await settle();
+    const fsClosed = await ev(boxSnap);
+    check(!fsClosed.panel && sameBoxes(fsClosed.tiles, fsBefore.tiles), `1440 px full screen closing Configure restored cell boxes`);
+    if (await ev(`!!document.fullscreenElement`)) {
+      await clickEl(`document.querySelector('.cmp-bar button[aria-label^="Full"]')`);
+      await lib.sleep(250);
+      await settle();
+    }
+
     // Customize comparison state before opening wrist: switch to Free, Hide bracelets, focus middle tile, Zoom in, Turn via arrows
     await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => b.textContent.trim() === 'Free')`);
     await clickEl(`document.querySelector('.cmp-band')`);   // Hide bracelets
@@ -318,6 +369,25 @@ await lib.run(async () => {
     await settle();
     const ovAudit = await ev(`(${AUDIT})(document.querySelector('.cmp'))`);
     check(ovAudit.length === 0, `overlay panel with View on wrist passes layout audit (${ovAudit.join('; ') || 'ok'})`);
+    // Configure in Overlay mode: stage narrows cleanly with no overlap against overlay side panel or Configure panel
+    const ovBefore = await ev(boxSnap);
+    await clickEl(`document.querySelectorAll('.cmp-row')[1].querySelector('button.cmp-opt')`);
+    await lib.sleep(360);
+    await settle();
+    const ovOpen = await ev(`(() => {
+      const box = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
+      const p = document.querySelector('.cmp > .watch-opts:not([hidden])');
+      const s = document.querySelector('.cmp-side');
+      const r1 = document.querySelectorAll('.cmp-row')[1];
+      return { stage: box(document.querySelector('.cmp-stage')), side: s ? box(s) : null, panel: p ? box(p) : null, rowCfg: r1?.classList.contains('configuring'), audit: (${AUDIT})(document.querySelector('.cmp')) };
+    })()`);
+    check(!!ovOpen.panel && ovOpen.stage.w < ovBefore.stage.w - 300 && !overlaps(ovOpen.stage, ovOpen.panel) && (!ovOpen.side || !overlaps(ovOpen.stage, ovOpen.side) && !overlaps(ovOpen.side, ovOpen.panel)), `1440 px Overlay Configure narrowed stage (${ovBefore.stage.w} -> ${ovOpen.stage.w}) with no overlap`);
+    check(!!ovOpen.rowCfg && ovOpen.audit.length === 0, `1440 px Overlay Configure marks active row and passes layout audit (${ovOpen.audit.join('; ') || 'ok'})`);
+    await clickEl(`document.querySelector('.cmp > .watch-opts:not([hidden]) .wo-x')`);
+    await lib.sleep(360);
+    await settle();
+    const ovRestored = await ev(boxSnap);
+    check(!ovRestored.panel && Math.abs(ovRestored.stage.w - ovBefore.stage.w) <= 1, `1440 px Overlay closing Configure restored stage width (${ovRestored.stage.w})`);
     await clickEl(`document.querySelectorAll('.cmp-row')[1].querySelector('button.cmp-wrist')`);
     await until(wristReady(MID), 'wrist from overlay row', 45000);
     await settle();
@@ -400,6 +470,23 @@ await lib.run(async () => {
     check(phoneCmp.tiles.every(t => t.wordsW >= 200 && t.wristH >= 44 && !t.overlap), `390 px phone cells leave name/price uncrowded and 44px touch target (${JSON.stringify(phoneCmp.tiles)})`);
 
     await shot('phone-compare');
+
+    // 390 px phone Configure: bottom sheet with both cells re-laid above it, zero overlap, closing restores stacked cells
+    const phoneBoxesBefore = await ev(boxSnap);
+    await clickEl(`document.querySelectorAll('.cmp-tile')[0].querySelector('button.cmp-opt')`);
+    await lib.sleep(360);
+    await settle();
+    const phoneBoxesOpen = await ev(boxSnap);
+    const phoneCfgAudit = await ev(`(${AUDIT})(document.querySelector('.cmp'))`);
+    check(!!phoneBoxesOpen.panel && phoneBoxesOpen.panel.h >= 240 && phoneBoxesOpen.stage.h < phoneBoxesBefore.stage.h - 200, `390 px phone Configure docked below stage (stage h ${phoneBoxesBefore.stage.h} -> ${phoneBoxesOpen.stage.h}, panel h ${phoneBoxesOpen.panel?.h})`);
+    check(!!phoneBoxesOpen.panel && phoneBoxesOpen.tiles.every(t => !overlaps(t, phoneBoxesOpen.panel)), `390 px phone Configure does not overlap any cell box`);
+    check(phoneBoxesOpen.tiles[0].cfg && phoneBoxesOpen.tiles[0].exp === 'true' && !phoneBoxesOpen.tiles[1].cfg, `390 px phone Configure marks only the configured cell`);
+    check(phoneCfgAudit.length === 0, `390 px phone compare with Configure open passes layout audit (${phoneCfgAudit.join('; ') || 'ok'})`);
+    await clickEl(`document.querySelector('.cmp > .watch-opts:not([hidden]) .wo-x')`);
+    await lib.sleep(360);
+    await settle();
+    const phoneBoxesClosed = await ev(boxSnap);
+    check(!phoneBoxesClosed.panel && sameBoxes(phoneBoxesClosed.tiles, phoneBoxesBefore.tiles), `390 px phone closing Configure restored all cell boxes`);
 
     await clickEl(`document.querySelectorAll('.cmp-tile')[0].querySelector('button.cmp-wrist')`);
     await until(wristReady(MID), 'phone wrist from compare', 45000);

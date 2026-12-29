@@ -113,6 +113,10 @@ export async function openCompare(page) {
   const live = el('p', 'cmp-live'); live.setAttribute('role', 'status');
   const say = (text) => { live.textContent = text; };
   let bench = null, closed = false, begun = false, openPicker = null, first = ask.items[0]?.id;
+  let panelAnim = null;   // smooth ease of the Configure panel: { raf, el, vertical, end() }
+  const portraitOpts = matchMedia('(max-width: 900px) and (orientation: portrait)');
+  const compactOverlay = matchMedia('(max-width: 1050px), (max-height: 500px)');
+  const PANEL_MS = 240;
   const ui = new Map();   // seat -> its tile, its row in the overlay's panel, and their parts
 
   // ---- The bars ------------------------------------------------------------------------------------------------------
@@ -166,8 +170,10 @@ export async function openCompare(page) {
   function close() {
     if (closed) return;
     closed = true;
+    stopPanelAnim();
     watcher.disconnect(); document.removeEventListener('keydown', onKey); document.removeEventListener('wbm-prices', onPrices);
     document.removeEventListener('visibilitychange', run); document.removeEventListener('fullscreenchange', syncFull);
+    window.removeEventListener('resize', onWinResize);
     if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
     bench?.dispose(); list.dispose();
     root.remove(); styles.remove();
@@ -181,7 +187,11 @@ export async function openCompare(page) {
   // ---- The watches ---------------------------------------------------------------------------------------------------
   /** Buttons for the choices a watch has: the picker for its options, or the list of its straps. */
   function wear(seat) {
-    if (seat.sold) return button('cmp-opt', 'Configure', () => openOptions(seat));
+    if (seat.sold) {
+      const b = button('cmp-opt', 'Configure', () => openOptions(seat));
+      b.setAttribute('aria-expanded', openPicker?.seat === seat ? 'true' : 'false');
+      return b;
+    }
     if (!seat.straps) return '';
     const s = el('select', 'cmp-opt'); s.setAttribute('aria-label', `Strap of the ${page.nameOf(seat.id)}`);
     for (const t of seat.straps) { const o = el('option', '', t.name); o.value = t.id; s.append(o); }
@@ -290,7 +300,7 @@ export async function openCompare(page) {
   function gone(seat) {
     const p = ui.get(seat);
     if (!p) return;
-    if (openPicker && openPicker.seat === seat) openOptions(null);
+    if (openPicker && openPicker.seat === seat) openOptions(null, true);
     if (held === seat) { held = null; down.clear(); }
     p.dial.stop(); p.tile.remove(); p.row.remove(); p.picker?.el.remove();
     ui.delete(seat);
@@ -308,25 +318,147 @@ export async function openCompare(page) {
     p.dial.start('Waiting', { still: true }); p.ring.hidden = false; p.tile.classList.remove('up');
     wears(seat, p); sync();
   }
-  function openOptions(seat) {
-    if (openPicker) { openPicker.p.picker.el.hidden = true; openPicker = null; }
+  function clearPanelStyle(panel) {
+    if (!panel) return;
+    panel.classList.remove('cmp-opts-sliding');
+    panel.style.width = panel.style.height = '';
+    panel.style.removeProperty('--opts-inner');
+    panel.inert = false;
+  }
+  function stopPanelAnim(finish) {
+    if (!panelAnim) return;
+    const a = panelAnim;
+    panelAnim = null;
+    cancelAnimationFrame(a.raf);
+    clearPanelStyle(a.el);
+    canvas.style.width = canvas.style.height = '';
+    if (finish && a.done) a.done();
+  }
+  const onWinResize = () => { if (panelAnim) stopPanelAnim(true); };
+  /** Slides the Configure panel open or closed in lock-step with the 3D tiles, keeping the canvas at its larger size
+   *  for the ease (no stretch, no WebGL buffer reallocation per frame) and resizing it once cleanly. */
+  function slidePanel(panel, opening, startPx = null) {
+    const vertical = portraitOpts.matches, dim = vertical ? 'height' : 'width';
+    const ease = (t) => 1 - (1 - t) ** 3;
+    let fromPx = 0, toPx = 0, fullW = 0, fullH = 0, innerW = 0;
+    if (opening) {
+      fullW = Math.floor(stage.clientWidth); fullH = Math.floor(stage.clientHeight);
+      root.classList.add('configuring');
+      panel.hidden = false;
+      clearPanelStyle(panel);
+      const r = panel.getBoundingClientRect();
+      toPx = Math.round(vertical ? r.height : r.width);
+      fromPx = startPx == null ? 0 : Math.min(toPx, Math.max(0, startPx));
+      innerW = Math.round(r.width);
+      if (!toPx || !fullW || !fullH || (bench.mode === 'overlay' && compactOverlay.matches)) {
+        layout(); sync(); return;
+      }
+      canvas.style.width = `${fullW}px`; canvas.style.height = `${fullH}px`;
+      panel.classList.add('cmp-opts-sliding');
+      if (!vertical) panel.style.setProperty('--opts-inner', `${innerW}px`);
+      panel.style[dim] = `${fromPx}px`;
+    } else {
+      const r = panel.getBoundingClientRect();
+      fromPx = startPx == null ? Math.round(vertical ? r.height : r.width) : Math.max(0, startPx);
+      innerW = Math.round(r.width);
+      const wasHidden = panel.hidden;
+      panel.hidden = true; root.classList.remove('configuring');
+      fullW = Math.floor(stage.clientWidth); fullH = Math.floor(stage.clientHeight);
+      panel.hidden = wasHidden; root.classList.add('configuring');
+      if (!fromPx || !fullW || !fullH || (bench.mode === 'overlay' && compactOverlay.matches)) {
+        panel.hidden = true; root.classList.remove('configuring'); clearPanelStyle(panel);
+        layout(); sync(); return;
+      }
+      bench.resize(fullW, fullH);
+      canvas.style.width = `${fullW}px`; canvas.style.height = `${fullH}px`;
+      panel.inert = true;
+      panel.classList.add('cmp-opts-sliding');
+      if (!vertical) panel.style.setProperty('--opts-inner', `${innerW}px`);
+      panel.style[dim] = `${fromPx}px`;
+    }
+    const done = () => {
+      if (!opening) { panel.hidden = true; root.classList.remove('configuring'); }
+      clearPanelStyle(panel);
+      canvas.style.width = canvas.style.height = '';
+      layout(); sync();
+    };
+    const t0 = performance.now();
+    const step = (now) => {
+      if (closed || !panelAnim) return;
+      const k = Math.min(1, Math.max(0, (now - t0) / PANEL_MS)), v = fromPx + (toPx - fromPx) * ease(k);
+      panel.style[dim] = `${Math.round(v)}px`;
+      const w = Math.floor(stage.clientWidth), h = Math.floor(stage.clientHeight);
+      layoutTiles(w, h);
+      bench.drawNow();
+      if (k < 1) panelAnim.raf = requestAnimationFrame(step);
+      else { panelAnim = null; done(); }
+    };
+    panelAnim = { raf: 0, el: panel, vertical, done };
+    // Position first frame immediately so there is no flash at full size before the first rAF paints.
+    layoutTiles(Math.floor(stage.clientWidth), Math.floor(stage.clientHeight));
+    bench.drawNow();
+    panelAnim.raf = requestAnimationFrame(step);
+  }
+  function openOptions(seat, immediate = false) {
+    if (seat && openPicker && openPicker.seat === seat) {
+      const p = openPicker.p;
+      openOptions(null, immediate);
+      refocus((bench.mode === 'side' ? p.t : p.r).wear.firstElementChild);
+      return;
+    }
+    const prev = openPicker;
     const p = seat && ui.get(seat);
-    if (!p) return;
+    const animate = !immediate && !page.reducedMotion && !document.hidden && !!bench && bench.seats.length > 0;
+    if (!p) {
+      if (!prev) { stopPanelAnim(true); return; }
+      openPicker = null;
+      sync();
+      const panel = prev.p.picker.el;
+      const midPx = panelAnim ? Math.round(portraitOpts.matches ? panel.getBoundingClientRect().height : panel.getBoundingClientRect().width) : null;
+      if (panelAnim) stopPanelAnim(false);
+      if (animate && !panel.hidden) { slidePanel(panel, false, midPx); return; }
+      panel.hidden = true; clearPanelStyle(panel); root.classList.remove('configuring');
+      layout(); sync();
+      return;
+    }
     openList(false);
     p.picker ||= makePicker({
       onPick: (ref, words) => change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
       priceOf: (ref) => (page.prices() ? page.prices().short(soldBy(seat, ref), { ref }) : ''),
-      worn: () => seat.ref, onClose: () => { openOptions(null); refocus((bench.mode === 'side' ? p.t : p.r).wear.firstElementChild); },
+      worn: () => seat.ref,
+      onClose: () => {
+        const from = openPicker?.seat, fp = from && ui.get(from);
+        openOptions(null);
+        if (fp) refocus((bench.mode === 'side' ? fp.t : fp.r).wear.firstElementChild);
+      },
     });
-    root.append(p.picker.el);
+    if (p.picker.el.parentElement !== root) foot.before(p.picker.el);
     p.picker.show(seat.sold, seat.ref);
-    p.picker.el.hidden = false;
     openPicker = { seat, p };
+    if (prev) {
+      // Switching directly from one watch's Configure to another: keep the panel's room steady.
+      if (panelAnim) stopPanelAnim(true);
+      prev.p.picker.el.hidden = true; clearPanelStyle(prev.p.picker.el);
+      p.picker.el.hidden = false; root.classList.add('configuring');
+      layout(); sync();
+      p.picker.focus();
+      return;
+    }
+    if (panelAnim) stopPanelAnim(true);
+    if (animate) {
+      slidePanel(p.picker.el, true);
+      sync();
+      p.picker.focus();
+      return;
+    }
+    root.classList.add('configuring');
+    p.picker.el.hidden = false;
+    layout(); sync();
     p.picker.focus();
   }
   function openList(open) {
     if (open && bench.seats.length >= most) return;
-    if (open) openOptions(null);
+    if (open) openOptions(null, true);
     if (open) list.open(); else list.close();
   }
   let noted = 0;
@@ -335,7 +467,7 @@ export async function openCompare(page) {
 
   // ---- Settings ------------------------------------------------------------------------------------------------------
   function touch(seat) { bench.touch(seat); if (!bench.linked) sync(); }
-  function setMode(m) { if (m === bench.mode) return; bench.mode = m; openOptions(null); layout(); sync(); if (!document.activeElement?.offsetWidth || document.activeElement === document.body) refocus(); say(m === 'overlay' ? 'Overlay' : 'Side by side'); }
+  function setMode(m) { if (m === bench.mode) return; bench.mode = m; openOptions(null, true); layout(); sync(); if (!document.activeElement?.offsetWidth || document.activeElement === document.body) refocus(); say(m === 'overlay' ? 'Overlay' : 'Side by side'); }
   const moving = () => (bench.linked || bench.mode === 'overlay' ? bench.seats : [bench.touched]).filter(Boolean);
   const viewed = (name) => { for (const s of moving()) s.view = name; };
   const viewNow = () => bench.touched?.view ?? 'hero';
@@ -351,12 +483,10 @@ export async function openCompare(page) {
   function syncFull() { press(fullBtn, !!document.fullscreenElement); }
 
   // ---- Where things go -----------------------------------------------------------------------------------------------
-  function layout() {
-    if (!bench || closed) return;
+  function layoutTiles(w, h) {
+    if (!bench || closed || !w || !h) return;
     root.dataset.mode = bench.mode;
-    const w = Math.floor(stage.clientWidth), h = Math.floor(stage.clientHeight), n = bench.seats.length;
-    if (!w || !h) return;
-    bench.resize(w, h);
+    const n = bench.seats.length;
     if (bench.mode === 'overlay') {
       tiles.style.height = `${h}px`;
       bench.seats.forEach((s, i) => { s.rect = { x: 0, y: 0, w, h }; Object.assign(ui.get(s).tile.style, { left: 0, top: 0, width: `${w}px`, height: `${h}px`, zIndex: i ? 0 : 1 }); });
@@ -374,6 +504,13 @@ export async function openCompare(page) {
       });
     }
     bench.poke();
+  }
+  function layout() {
+    if (!bench || closed || panelAnim) return;
+    const w = Math.floor(stage.clientWidth), h = Math.floor(stage.clientHeight);
+    if (!w || !h) return;
+    layoutTiles(w, h);
+    bench.resize(w, h);
   }
   /** The millimetre bars, and the ring where a watch is still to come: as wide as its case. */
   function measures() {
@@ -399,10 +536,18 @@ export async function openCompare(page) {
     add.disabled = n >= most; add.title = n >= most ? `This screen fits ${most} watches` : '';
     const going = !!bench.touched?.turning;
     turnFace(turnBtn, going);
+    const cfgSeat = openPicker ? openPicker.seat : null;
     for (const s of bench.seats) {
       const p = ui.get(s);
       if (!p) continue;
+      const cfg = s === cfgSeat;
       p.tile.classList.toggle('on', free && s === bench.touched);
+      p.tile.classList.toggle('configuring', cfg);
+      p.row.classList.toggle('configuring', cfg);
+      for (const h of [p.t, p.r]) {
+        const b = h.wear.querySelector('button.cmp-opt');
+        if (b) b.setAttribute('aria-expanded', cfg ? 'true' : 'false');
+      }
       p.turnOne.hidden = !free; turnFace(p.turnOne, !!s.turning);
       p.eye.textContent = s.shown ? 'Hide' : 'Show'; p.eye.setAttribute('aria-label', `${s.shown ? 'Hide' : 'Show'} the ${page.nameOf(s.id)}`); p.eye.title = ''; p.row.classList.toggle('off', !s.shown);
       p.style.set(s.style); p.range.value = Math.round(s.opacity * 100); p.pct.textContent = `${p.range.value}%`;
@@ -562,6 +707,7 @@ export async function openCompare(page) {
   bench.mode = ask.mode; bench.link(ask.linked); bench.align = ask.align; bench.bands = ask.bands;
   watcher.observe(stage);
   document.addEventListener('visibilitychange', run); document.addEventListener('fullscreenchange', syncFull);
+  window.addEventListener('resize', onWinResize);
   syncFull(); run();
   for (const x of ask.items.slice(0, most)) addWatch(x.id, x.choice);
   if (ask.items.length > most) note(`This screen fits ${most} watches, so you’re seeing the first ${most}.`);
