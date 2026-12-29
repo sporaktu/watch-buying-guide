@@ -113,6 +113,7 @@ export function makeMaterials(shared, colour) {
     alloy: grained(shared, { key: 'metal', end: GLINT, least: 0.60, color: '#b9bbbd', rough: 0.38, grain: 0.22, size: 0.8, metalness: 0.86 }),
     cast: grained(shared, { key: 'metal', end: GLINT, color: '#a6a8ab', rough: 0.36, grain: 0.46, size: 1.5, metalness: 0.85 }),
     inner: plain(shared, { color: '#101113', roughness: 0.3, specularIntensity: 0.8 }),
+    clearprism: plain(shared, { color: '#a3a6a8', roughness: 0.12, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 }),
     frost: plain(shared, { color: '#b9bdc2', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.03 }),
 clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 }),
         guide: plain(shared, { color: '#ee7a1e', roughness: 0.3, emissive: '#ff5c04', emissiveIntensity: 0.60, clearcoat: 1, clearcoatRoughness: 0.05 }),
@@ -163,7 +164,7 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
         side = mix(side, top, smoothstep(884.0 - w, 884.0 + w, h.y)); c = mix(c, side, on); }
       outgoingLight = c * vec3(0.90, 0.93, 0.95) + 0.10 * outgoingLight; }` }); M.sideview.userData.set = (c) => tone.value.set(c.color); }
   const glass = (color, opacity) => settle(new THREE.MeshPhysicalMaterial({ color, roughness: 0.02, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, specularIntensity: 1, ior: 1.52, clearcoat: 0 }), shared, { key: 'glass', end: '{ float f = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b); vec3 spec = totalSpecular; float s = clamp(max(max(spec.r, spec.g), spec.b), 0.0, 1.0); diffuseColor.a = clamp(opacity + s * (1.0 - opacity), 0.0, 1.0); outgoingLight = (outgoingLight - spec) + spec / max(diffuseColor.a, 0.05); }' });
-  M.glass = glass('#141d1a', 0.44); M.tint = glass('#17191a', 0.80); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#1c0202', 0.38); M.redglass = glass('#8a0612', 0.84);
+  M.glass = glass('#141d1a', 0.44); M.tint = glass('#17191a', 0.80); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#1c0202', 0.38); M.redglass = glass('#7c0410', 0.66);
   for (const [k, m] of Object.entries(M)) if (!m.name) m.name = k;
   // thin sheets that can be seen from behind are drawn from both sides; painted panels have linings of their own
   for (const k of ['dark', 'gloss', 'under', 'steel', 'silver', 'mesh', 'lined', 'seat', 'grey', 'trim', 'face', 'rotor', 'coarse', 'cast', 'alloy']) if (M[k]) M[k].side = THREE.DoubleSide;

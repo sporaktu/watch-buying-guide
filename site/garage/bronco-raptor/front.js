@@ -174,7 +174,7 @@ function buildBumper(B, note) {
   // the silver plate with the hook pockets
   const pocket = (s) => { const P = [[346, 268, 4], [346, 150, 6], [407, 134, 6], [468, 150, 6], [468, 268, 4]]; return s > 0 ? P : flipX(P); };
   const half = [[0, 77, 0], [540, 77, 10], [592, 96, 12], [600, 130, 4], [600, 279, 6], [238, 279, 4], [238, 172, 12], [0, 172, 0]];
-  B.add(panel({ surf: silver, outline: mirrored(half), holes: [pocket(1), pocket(-1)], ku: knots(-602, 602, 26, [[-277, 42, 8], [277, 42, 8]]), kv: knots(75, 281, 26, [[113, 10, 4], [165, 10, 4]]), gap: 0, roll: 5, flange: 40, back: true, corner: 0, note }), 'silver');
+  B.add(panel({ surf: silver, outline: mirrored(half), holes: [pocket(1), pocket(-1)], ku: knots(-602, 602, 26, [[-277, 42, 8], [277, 42, 8]]), kv: knots(75, 281, 26, [[113, 10, 4], [139, 18, 6], [165, 10, 4]]), gap: 0, roll: 5, flange: 40, back: true, corner: 0, note }), 'silver');
   const deep = (d) => (u, v, o) => { silver(u, v, o); o[0] = noseX(407) + d; return o; };
   for (const s of [1, -1]) {
     B.add(drape(plate(pocket(s).map(([x, y]) => [x + Math.sign(x - s * 407) * 6, y, 0]), 3, { e: 1, corner: 0, n: 1 }), deep(54)), 'dark'); B.add(drape(plate(pocket(s).map(([x, y]) => [s * 407 + (x - s * 407) * 0.87, 206 + (y - 206) * 0.88, 5]), 12, { e: 4, corner: 5, n: 3 }), deep(50)), 'silver');

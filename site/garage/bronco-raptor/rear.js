@@ -45,7 +45,7 @@ function buildLamps(B, note) {
     studs(B, (u, v, o) => { o[0] = u; o[1] = v; o[2] = 836.6; return o; }, 3600, c[1] - 4, 42, 48, 4.4);
   }
   // reversing lamp: a clear box with upright ribs
-  B.both(drape(plate(mid, 3, { e: 1, corner: 4 }), face(-14)), 'lamp'); studs(B, face(-8), -764, 626, 92, 40, 4.2, 'frost');
+  B.both(drape(plate(mid, 3, { e: 1, corner: 4 }), face(-6)), 'lamp'); studs(B, face(3), -766, 626, 94, 44, 4.7, 'clearprism');
   B.both(drape(plate(mid, 22, { e: 4, corner: 4, n: 4 }), face(0)), 'lens');
   B.both(roundBox(40, 366, 168, 6, 1).translate(3556, 630, 737), 'dark'); 
   // the ribbed cover between them, wrapped round to the side
