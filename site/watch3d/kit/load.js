@@ -9,8 +9,9 @@
 //   asked for again under another spelling, for all the files together: at two addresses three.js would be loaded twice.
 // - The deploy ends every script with its version (tools/stamp.mjs), so a file of another deploy is known. When the site has
 //   moved on, the page has to be loaded again: the error's code is W8, and detail3d.now is the version the site has.
-const WAITS = [500, 1000, 2000, 4000, 6000];   // ms before each new try; GitHub Pages takes about 12 s over a deploy
-const TRIES = 6;   // spellings: this one, then with one more slash each time. Not %77atch3d: some browsers write that out again
+const FILE_WAITS = [1000, 2000, 4000, 8000];   // per-file retries (15 s, 5 tries) so one bad file does not discard the rest
+const WAITS = [2000, 4000, 8000, 8000];        // ms before each new spelling (15 + 22 = 37 s total, spanning the ~35 s rollout)
+const TRIES = WAITS.length + 1;                // spellings: this one, then with one more slash each time. Not %77atch3d: some browsers write that out again
 const here = new URL(import.meta.url), SITE = new URL('../../', here).href.replace(/\/+$/, '/');
 const mine = here.searchParams.get('v');   // none in a local preview
 const IMPORTS = /\b(?:from|import)\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1/g;
@@ -35,19 +36,36 @@ function told(why) {
 async function read(url) {
   const file = new URL(url).pathname.split('/').slice(-2).join('/');
   const fault = (why, more) => Object.assign(new Error(`${file}: ${why}`), { code3d: 'W5', detail3d: { file } }, more);
+  const bad = (r, text) => {
+    if (!r.ok) return fault(`answered ${r.status}`, { stale: true });
+    const of = mine ? (/\n\/\/v=(\S+)\s*$/.exec(text.slice(-100)) || [])[1] || 'unknown' : null;
+    return of !== mine ? fault(`of version ${of}, not ${mine}`, { stale: true, other: true }) : null;
+  };
+  if (bust) {
+    // On outer retries (fresh() n >= 1), accept an already-cached good copy from an earlier try so a file that
+    // already succeeded never regresses to 404 during a flip-flop rollout; only bypass cache on a bad answer.
+    let r, text, err;
+    try { r = await fetch(url); text = await r.text(); err = bad(r, text); } catch (e) { err = fault(String(e && e.message || e), { stale: true }); }
+    if (!err) return text;
+    try { r = await fetch(url, { cache: 'reload' }); text = await r.text(); } catch (e) { throw fault(String(e && e.message || e), { stale: true }); }
+    err = bad(r, text);
+    if (err) throw err;
+    return text;
+  }
   for (let n = 0; ; n++) {
-    let r, text;
-    try { r = await fetch(url, bust ? { cache: 'reload' } : undefined); text = await r.text(); } catch (err) {   // the connection: the same address again
-      const why = String(err && err.message || err);
-      if (n === WAITS.length) throw fault(why);
+    let r, text, err;
+    try { r = await fetch(url, n ? { cache: 'reload' } : undefined); text = await r.text(); } catch (e) {
+      const why = String(e && e.message || e);
+      if (n === FILE_WAITS.length) throw fault(why);
       told(`${file}: ${why}`);
-      await pause(WAITS[n]);
+      await pause(FILE_WAITS[n]);
       continue;
     }
-    if (!r.ok) throw fault(`answered ${r.status}`, { stale: true });
-    const of = mine ? (/\n\/\/v=(\S+)\s*$/.exec(text.slice(-100)) || [])[1] || 'unknown' : null;
-    if (of !== mine) throw fault(`of version ${of}, not ${mine}`, { stale: true, other: true });
-    return text;
+    err = bad(r, text);
+    if (!err) return text;
+    if (n === FILE_WAITS.length) throw err;
+    told(err.message);
+    await pause(FILE_WAITS[n]);
   }
 }
 
@@ -111,8 +129,12 @@ export async function fresh(paths, version = mine, counted = null) {
     } catch (err) {
       if (n && !err.code3d && !(err instanceof SyntaxError)) err.stale = true;   // that spelling's load.js did not arrive
       if (!err.stale) throw err;
-      const now = version ? await served() : '';
-      if (now && now !== version) throw Object.assign(err, { code3d: 'W8', detail3d: { ...err.detail3d, now } });
+      // During a rollout, index.html can flip-flop back to the prior version for ~35 s; only treat a differing
+      // served() version as W8 once retries are done or on an older tab open across a deploy.
+      if (n === TRIES - 1 || (typeof performance !== 'undefined' && performance.now() > 60000)) {
+        const now = version ? await served() : '';
+        if (now && now !== version) throw Object.assign(err, { code3d: 'W8', detail3d: { ...err.detail3d, now } });
+      }
       if (n === TRIES - 1) throw Object.assign(err, { code3d: 'W5', detail3d: { ...err.detail3d, tries: n + 1 } });
       told(err.message);
       await pause(WAITS[n]);

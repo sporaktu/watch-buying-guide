@@ -712,10 +712,11 @@
   async function loader() {
     const v = MINE && MINE !== 'dev' ? `?v=${encodeURIComponent(MINE)}` : '';
     try { return await import(BASE + 'watch3d/kit/load.js'); } catch (err) { console.warn('kit/load.js did not arrive. Asking for it again.', err); }
-    for (let n = 0; ; n++) {
-      await new Promise(done => setTimeout(done, 500 * 2 ** n));
+    const waits = [1000, 3000, 8000];
+    for (let n = 0; n < waits.length; n++) {
+      await new Promise(done => setTimeout(done, waits[n]));
       const q = v ? `${v}&r=${n + 1}` : `?r=${n + 1}`;
-      try { return await import(`${location.origin}${BASE}${'/'.repeat(n + 1)}watch3d/kit/load.js${q}`); } catch (err) { if (n === 3) throw err; }
+      try { return await import(`${location.origin}${BASE}${'/'.repeat(n + 1)}watch3d/kit/load.js${q}`); } catch (err) { if (n === waits.length - 1) throw err; }
     }
   }
   document.addEventListener('wbm-3d-again', () => { if (stage.classList.contains('loading')) waiting('Still downloading the watch'); });
