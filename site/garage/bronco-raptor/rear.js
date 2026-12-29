@@ -17,10 +17,10 @@ const face = (d) => (u, v, o) => { o[0] = 3663 + d - 0.2 * (Math.abs(u) - 717); 
 const U = (P) => P.map(([z, y, r]) => [-z, y, r]);          // the lists give z first
 
 /** A field of small four-sided prisms on a backing, as in a reflector: middle, width and height in mm. */
-function studs(B, surf, u0, v0, w, h, pitch = 3.3) {
-  const p = Math.max(pitch, pitch / Math.min(1, detail.k * 1.6)), nx = Math.max(1, Math.floor(w / p + 1e-6)), ny = Math.max(1, Math.floor(h / p + 1e-6)), pos = [], idx = []; B.both(drape(plate(dense(box(u0 - w / 2, u0 + w / 2, v0 - h / 2, v0 + h / 2, 0), 20), 1.6, { e: 0.4, corner: 0, n: 1 }), surf), 'prism');
+function studs(B, surf, u0, v0, w, h, pitch = 3.3, mat = 'prism') {
+  const p = Math.max(pitch, pitch / Math.min(1, detail.k * 1.6)), nx = Math.max(1, Math.floor(w / p + 1e-6)), ny = Math.max(1, Math.floor(h / p + 1e-6)), pos = [], idx = []; B.both(drape(plate(dense(box(u0 - w / 2, u0 + w / 2, v0 - h / 2, v0 + h / 2, 0), 20), 1.6, { e: 0.4, corner: 0, n: 1 }), surf), mat);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const u = u0 + (i - (nx - 1) / 2) * p, v = v0 + (j - (ny - 1) / 2) * p, r = p * 0.48, T = [u, v, 1.6 + p * 0.42], C = [[u - r, v - r, 1.5], [u + r, v - r, 1.5], [u + r, v + r, 1.5], [u - r, v + r, 1.5]]; for (let k = 0; k < 4; k++) { const b = pos.length / 3; pos.push(...C[k], ...C[(k + 1) % 4], ...T); idx.push(b, b + 1, b + 2); } }
-  const g = geometry(pos, new Array(pos.length).fill(0), new Array(pos.length / 3 * 2).fill(0), idx); g.computeVertexNormals(); B.both(drape(g, surf), 'prism');
+  const g = geometry(pos, new Array(pos.length).fill(0), new Array(pos.length / 3 * 2).fill(0), idx); g.computeVertexNormals(); B.both(drape(g, surf), mat);
 }
 
 function buildLamps(B, note) {
@@ -45,7 +45,7 @@ function buildLamps(B, note) {
     studs(B, (u, v, o) => { o[0] = u; o[1] = v; o[2] = 836.6; return o; }, 3600, c[1] - 4, 42, 48, 4.4);
   }
   // reversing lamp: a clear box with upright ribs
-  B.both(drape(plate(mid, 3, { e: 1, corner: 4 }), face(-12)), 'inner'); for (let u = -811; u < -721; u += 3.2) B.both(drape(plate(box(u, u + 2.4, 605, 646, 0), 3, { e: 1.2, corner: 0, n: 2 }), face(6)), 'frost');
+  B.both(drape(plate(mid, 3, { e: 1, corner: 4 }), face(-14)), 'lamp'); studs(B, face(-8), -764, 626, 92, 40, 4.2, 'frost');
   B.both(drape(plate(mid, 22, { e: 4, corner: 4, n: 4 }), face(0)), 'lens');
   B.both(roundBox(40, 366, 168, 6, 1).translate(3556, 630, 737), 'dark'); 
   // the ribbed cover between them, wrapped round to the side

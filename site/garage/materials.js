@@ -77,7 +77,7 @@ function grained(shared, { color, rough, grain = 0.2, size = 1.6, spec = 0.5, ke
 }
 /** Bare metal shows its form by the lamps it catches: one high beside the camera, one off the floor. Both reach only what the light reaches. */
 const GLINT = `{ vec3 v = normalize(vViewPosition); float open = smoothstep(0.02, 0.42, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn)); vec3 a = normalize(vec3(0.42, 0.66, 0.48)), b = normalize(vec3(-0.30, -0.62, 0.62));
-  float hi = 0.34 * pow(saturate(dot(normal, normalize(a + v))), 16.0) + 0.03 * saturate(dot(normal, a)), lo = 0.13 * pow(saturate(dot(normal, normalize(b + v))), 7.0) + 0.06 * saturate(dot(normal, b)); outgoingLight += diffuse * (hi + lo) * mix(0.35, 1.0, smoothstep(0.03, 0.16, roomFill.y)) * mix(0.35, 1.0, open); }`;
+  float hi = 0.34 * pow(saturate(dot(normal, normalize(a + v))), 16.0) + 0.03 * saturate(dot(normal, a)), lo = 0.34 * pow(saturate(dot(normal, normalize(b + v))), 10.0) + 0.12 * saturate(dot(normal, b)); outgoingLight += diffuse * (hi + lo) * mix(0.35, 1.0, smoothstep(0.03, 0.16, roomFill.y)) * mix(0.35, 1.0, open); }`;
 /** least: how much light still finds its way to a part that hangs in the truck's own shade, off the floor and the parts round it. */
 const plain = (shared, { least = 0, ...o }) => settle(new THREE.MeshPhysicalMaterial(o), shared, { least });
 
@@ -106,8 +106,10 @@ export function makeMaterials(shared, colour) {
     letter: plain(shared, { color: '#48484a', roughness: 0.62, specularIntensity: 0.5 }),
     satin: plain(shared, { color: '#0d0d0e', roughness: 0.36, metalness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.35 }),
     // gloss black paint: its flat faces hold a soft grey sheen, as they do under any open sky
-    wheel: settle(new THREE.MeshPhysicalMaterial({ color: '#121315', roughness: 0.22, metalness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 }), shared, { key: 'gloss-wheel', end: '{ vec3 a = normalize(vec3(0.20, 0.55, 0.80)); float h = saturate(dot(normal, normalize(a + normalize(vViewPosition)))); outgoingLight += vec3(0.92, 0.97, 1.0) * (0.045 * pow(h, 7.0) + 0.10 * pow(h, 60.0)) * mix(0.4, 1.0, smoothstep(0.03, 0.16, roomFill.y)) * smoothstep(0.02, 0.5, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn)); }' }),
-    silver: grained(shared, { key: 'metal', end: GLINT, color: '#a9abae', rough: 0.27, grain: 0.17, size: 0.7, metalness: 0.93 }),
+    wheel: settle(new THREE.MeshPhysicalMaterial({ color: '#0b0c0d', roughness: 0.2, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), shared, { key: 'gloss-wheel', end: `{ vec3 v = normalize(vViewPosition), r = normalize(transformDirectionByInverseViewMatrix(reflect(-v, normal), viewMatrix)); float f = 0.05 + 0.95 * pow(1.0 - saturate(dot(normal, v)), 5.0), open = smoothstep(0.01, 0.30, mix(0.6, vLit.x * vLit.x, vLit.y * shadeOn));
+      // what stands round a wheel: pale floor up to a dark skirting, over it the wall, over that the lamps
+      float q = r.y + 0.10 * abs(r.x); float c = mix(1.5, 0.75, smoothstep(-0.7, -0.10, q)); c = mix(c, 0.10, smoothstep(-0.10, -0.05, q)); c = mix(c, 1.15, smoothstep(0.02, 0.10, q)); c = mix(c, 0.55, smoothstep(0.12, 0.42, q)); c = mix(c, 5.5, smoothstep(0.46, 0.60, q)); outgoingLight += vec3(0.93, 0.97, 1.0) * c * f * open * mix(0.3, 1.0, smoothstep(0.03, 0.16, roomFill.y)); }` }),
+    silver: grained(shared, { key: 'metal', end: GLINT, color: '#c3c5c8', rough: 0.29, grain: 0.17, size: 0.7, metalness: 0.93 }),
     alloy: grained(shared, { key: 'metal', end: GLINT, least: 0.60, color: '#b9bbbd', rough: 0.38, grain: 0.22, size: 0.8, metalness: 0.86 }),
     cast: grained(shared, { key: 'metal', end: GLINT, color: '#a6a8ab', rough: 0.36, grain: 0.46, size: 1.5, metalness: 0.85 }),
     inner: plain(shared, { color: '#101113', roughness: 0.3, specularIntensity: 0.8 }),
