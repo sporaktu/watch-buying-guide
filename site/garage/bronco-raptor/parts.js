@@ -2,7 +2,8 @@
 // sellers' own pages on 2026-12-28). A part's shape comes from its own module, fetched when it is first asked for; `stock` names the groups of
 // the truck that make way for it.
 import { LIFTS } from './lifts.js';
-import { overhead } from '../cuts.js';
+import { overhead, only } from '../cuts.js';
+const ground = (id) => (M, o) => import('./parts/terrain.js').then(m => m[id](M, o));
 const wheel = (kind) => (M, o) => import('./wheels.js').then(m => m.wheelSet(M, kind, o));
 export const SLOTS = [
   { id: 'wheels', name: 'Wheels', stock: ['wheels forged'], items: [
@@ -34,6 +35,14 @@ export const SLOTS = [
     { id: 'stock', name: 'Ford', about: 'Ford’s steel bumper.' },
     { id: 'phantom', name: 'ADD Phantom', about: 'Addictive Desert Designs Phantom. $1,698.98 without the lights.', note: 'Made for the Raptor. Takes a spare of up to 37 in. on Ford’s carrier.', make: (M, o) => import('./parts/phantom-rear.js').then(m => m.build(M, o)) },
   ] },
+  { id: 'terrain', name: 'Terrain', stock: [], items: [
+    { id: 'flat', name: 'Flat floor', about: 'The studio floor.' },
+    { id: 'boulder', name: 'Boulder', about: 'The driver’s front wheel stands on a boulder. Stabilizer bar disconnected.', make: ground('boulder') },
+    { id: 'ditch', name: 'Cross-axle ditch', about: 'One front wheel and the opposite rear wheel stand on the banks of a washout, and the other rear wheel hangs in the air. Stabilizer bar disconnected.', make: ground('ditch') },
+    { id: 'ledge', name: 'Rock ledge', about: 'Both front wheels have climbed a sandstone ledge. Stabilizer bar disconnected.', make: ground('ledge') },
+    { id: 'slope', name: 'Side slope', about: 'Along a 20° hillside. Stabilizer bar connected, as on the road.', make: ground('slope') },
+    { id: 'ramp', name: 'Flex ramp', about: 'One front wheel up a 20° ramp, as far as the 723 points reported for this truck. The opposite rear wheel hangs just clear of the floor. Stabilizer bar disconnected.', make: ground('ramp') },
+  ] },
 ];
 /** What bolts on and comes off again, each by itself. `stock` makes way for it; `off` names the add-ons that need the same place; `needs` says which part
  *  has to be on the truck for it (slot: choice). */
@@ -55,4 +64,4 @@ export const EXTRAS = [...SLOTS.flatMap(slot => slot.items.filter(i => i.make).m
 /** Whether a group of the truck stands there when `slot` has been given a part of its own. */
 export const isStock = (slot, o) => o.isGroup && slot.stock.includes(o.name);
 /** Builds a part. Its group is named for its place and itself, so that no two meshes of the truck go by one name. */
-export async function makePart(M, { name, item }, o) { const g = await item.make(M, o); g.name = 'part ' + name; return /^(top-|add-(roofbar|rack|lightbar|pillar))/.test(name) ? overhead(g) : g; }
+export async function makePart(M, { name, item }, o) { const g = await item.make(M, o); g.name = 'part ' + name; return /^(top-|add-(roofbar|rack|lightbar|pillar))/.test(name) ? overhead(g, !name.startsWith('top-')) : name === 'add-winch' ? only(g, (p) => !(p.x > 3700 && Math.abs(p.z) < 0.5 * (p.x + 900))) : name === 'add-xbrace' ? only(g, (p) => p.x > 3400) : g; }      // the winch: never seen from behind the truck, tried from 2,900 places; the brace: the body hides it

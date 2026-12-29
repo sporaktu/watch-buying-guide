@@ -11,7 +11,7 @@ import { buildTire, loaded, treadMaps, sideMaps, farTread, farSide } from './tir
 import * as D from './dims.js';
 import { matrix } from '../rigid.js';
 import { fewer, detail } from '../detail.js';
-import { met, coarser } from '../cuts.js';
+import { met, coarser, from } from '../cuts.js';
 
 const polar = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)], turned = (P, a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return P.map(([x, y, r]) => [x * c - y * s, x * s + y * c, r]); };
 function wheel() {
@@ -106,8 +106,8 @@ export function inCuts(G, make) {
   const take = (tail) => { n = 0; make((name, g, m, at) => { const o = many(G, name + tail, g, m, at); (pairs[n++] ||= { at: at.map(a => a.clone()), who: at.map(a => a.wheel ?? 4), rest: at, cut: [] }).cut.push(o); return o; }); };
   take(''); coarser(0.4, () => take(' far'));
   const lay = (s) => { for (const { at, who, cut } of pairs) cut.forEach((o, plain) => { let c = 0; at.forEach((m, i) => { if (s.on[who[i]] && s.near[who[i]] === !plain) o.setMatrixAt(c++, m); }); o.count = c; o.visible = c > 0; o.instanceMatrix.needsUpdate = true; }); };
-  G.userData.stand = (by) => { was = ''; hubs.forEach((m, i) => m.multiplyMatrices(by[i], PLACES.still[i])); for (const { at, who, rest } of pairs) at.forEach((m, i) => { if (who[i] < 4) m.multiplyMatrices(by[who[i]], rest[i]); }); };
-  G.userData.eye = (p, reach = 3400, view = null, own = reach) => { const s = sight(G, all, p, own, view); s.near = s.near.map((n, i) => n && faces(G, all[i], p)); const key = s.on.join() + s.near.join(); if (key !== was) { was = key; lay(s); } };
+  G.userData.stand = (by) => { was = ''; hubs.forEach((m, i) => m.multiplyMatrices(by[i], PLACES.still[i])); for (const { at, who, rest } of pairs) at.forEach((m, i) => { if (who[i] < 4) m.multiplyMatrices(by[who[i]], rest[i]); }); G.userData.whole(); };       // laid at once: the bake looks through no eye
+  G.userData.eye = (p, reach = 3400, view = null, own = reach) => { const s = sight(G, all, p, own, view); s.on[4] &&= from(G, p).x > 3700; s.near = s.near.map((n, i) => n && faces(G, all[i], p)); const key = s.on.join() + s.near.join(); if (key !== was) { was = key; lay(s); } };
   G.userData.whole = () => { was = ''; for (const { at, cut } of pairs) for (const o of cut) { at.forEach((m, i) => o.setMatrixAt(i, m)); o.count = at.length; o.visible = true; o.instanceMatrix.needsUpdate = true; } }; G.userData.whole(); return pairs;
 }
 /** Where the wheels stand: on the road (turned a little, as they come to rest), the same unturned (for tires, which are flat below), and the spare. */
@@ -143,7 +143,7 @@ export function buildWheels(M, { fine = 1, most = 8192, near: close = true, note
   // tires: the four on the road stand still on their flat, so they are not turned; the spare is round
   const t = buildTire(fine), far = farTread(), plain = farSide(), set = (m, maps, k) => { Object.assign(m, maps); m.normalScale.set(k, k); m.needsUpdate = true; }; set(M.tread, treadMaps(Math.min(4096, most)), 1); set(M.sidewall, sideMaps(Math.min(8192, most)), 1);
   const one = (name, g, m) => { const o = new THREE.Mesh(g.clone(), m); o.name = name; o.applyMatrix4(spare); G.add(o); return o; }, S = [[close && one('spare tread', t.tread, M.tread), one('spare tread far', far, M.tread)], [close && one('spare side', t.side, M.sidewall), one('spare side far', plain, M.sidewall)]];
-  if (close) { const all = [...still, spare]; G.userData.eye = (p, reach = 3400, view = null) => { const s = sight(G, all, p, reach, view); s.on[4] &&= !(p.x < 900 && p.y < 800 && Math.abs(p.z) - 900 < 1.2 * (3640 - p.x)); for (const [n, f] of S) {      // from before the truck its body hides the spare
+  if (close) { const all = [...still, spare]; G.userData.eye = (p, reach = 3400, view = null) => { const s = sight(G, all, p, reach, view); const e = from(G, p); s.on[4] &&= !(e.x < 900 && e.y < 800 && Math.abs(e.z) - 900 < 1.2 * (3640 - e.x)); for (const [n, f] of S) {      // from before the truck its body hides the spare
       n.visible = s.on[4] && s.near[4]; f.visible = s.on[4] && !s.near[4]; } }; G.userData.whole = () => { for (const L of S) for (const o of L) o.visible = true; }; }
   const R = new THREE.Group(); R.name = 'tire ko2'; roadTires(R, [['tread', loaded(t.tread), loaded(far), M.tread], ['side', loaded(t.side), loaded(plain), M.sidewall]], close); G.add(R);
   G.add(wheelSet(M, 'forged', { note }));
