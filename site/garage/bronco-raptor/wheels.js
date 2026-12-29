@@ -67,7 +67,7 @@ function beadlock() {
   }
   return merge(L);
 }
-const ringBolts = () => { const L = []; for (let i = 0; i < 24; i++) { const [x, y] = polar(211, 7.5 + 15 * i), d = (7.5 + 15 * i + 30) % 60 - 30, z = Math.abs(d) < 17 ? 117.8 : 120.6; L.push(plate(Array.from({ length: 12 }, (_, j) => polar(8.4, j * 30)), 1.4, { e: 0.8, corner: 0, n: 1 }).translate(x, y, z), bolt(6.6, 5.8, { sides: 14, socket: 3.1 }).translate(x, y, z)); } return merge(L); };
+const ringBolts = () => { const L = []; for (let i = 0; i < 24; i++) { const [x, y] = polar(211, 7.5 + 15 * i), d = (7.5 + 15 * i + 30) % 60 - 30, z = Math.abs(d) < 17 ? 117.8 : 120.6; L.push(plate(Array.from({ length: 12 }, (_, j) => polar(8.4, j * 30)), 1.4, { e: 0.8, corner: 0, n: 1 }).translate(x, y, z), bolt(6.6, 5.8, { sides: 10, socket: 3.1 }).translate(x, y, z)); } return merge(L); };
 /** The cap: a dark dish with a lighter disc in it and a bar across that bears the word. */
 function cap() {
   const out = {}; out.dish = merge([facing(lathe([[[37, 80], [36, 82.5], [33.5, 83], [32, 82]], [[32, 82], [30, 76], [24, 73]]], { segs: fewer(56, 16) }), 90, 60)]); { const n = out.dish.attributes.normal; if (n.getZ(n.count - 1) < 0) turnOver(out.dish); }
