@@ -105,9 +105,9 @@ function letters() {
       const inset = (d) => g.map((p, k) => { const a = E[(k + n - 1) % n], b = E[k], q = 1 + a[0] * b[0] + a[1] * b[1], f = d / Math.max(q, 0.45); return [p[0] + (a[0] + b[0]) * f, p[1] + (a[1] + b[1]) * f]; });
       const A = g, B = inset(0.6), C = inset(W), U = 0.5, V = 0.5; inner.push(C.map(p => new THREE.Vector2(...p)));
       const strip = (P, h0, Q, h1, nf) => { for (let k = 0; k < n; k++) { const j = (k + 1) % n, e = E[k], N = nf(e), v = [put(m, ...P[k], h0, ...N, U, V), put(m, ...P[j], h0, ...N, U, V), put(m, ...Q[j], h1, ...N, U, V), put(m, ...Q[k], h1, ...N, U, V)]; rim.i.push(v[0], v[1], v[2], v[0], v[2], v[3]); } };
-      tone = 0.8; strip(A, -0.4, B, H, (e) => [-e[0] * 0.92, -e[1] * 0.92, 0.4]); tone = 1.28; strip(B, H, C, H, () => [0, 0, 1]); tone = 0.45; strip(C, H, C, F, (e) => [e[0], e[1], 0]);
+      tone = 1.1; strip(A, -0.4, B, H, (e) => [-e[0] * 0.92, -e[1] * 0.92, 0.4]); tone = 2.3; strip(B, H, C, H, () => [0, 0, 1]); tone = 0.45; strip(C, H, C, F, (e) => [e[0], e[1], 0]);
     }
-    tone = 0.62; const [out, ...holes] = inner, T = THREE.ShapeUtils.triangulateShape(out, holes), all = inner.flat(), at = (p) => put(m, p.x, p.y, F, 0, 0, 1, p.x / 1979, 0.004 + (p.y / 40) * (HATCH - 0.01));
+    tone = 0.8; const [out, ...holes] = inner, T = THREE.ShapeUtils.triangulateShape(out, holes), all = inner.flat(), at = (p) => put(m, p.x, p.y, F, 0, 0, 1, p.x / 1979, 0.004 + (p.y / 40) * (HATCH - 0.01));
     // the field follows the tire's bulge, so its triangles are kept small
     const cut = (a, b, d) => { const E = [[a, b, d], [b, d, a], [d, a, b]].sort((x, y) => y[0].distanceTo(y[1]) - x[0].distanceTo(x[1]))[0]; if (E[0].distanceTo(E[1]) > wider(9)) { const q = E[0].clone().lerp(E[1], 0.5); cut(E[0], q, E[2]); cut(q, E[1], E[2]); return; } const w = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x); if (w > 0) rim.i.push(at(a), at(b), at(d)); else rim.i.push(at(a), at(d), at(b)); };
     for (const [a, b, d] of T) cut(all[a], all[b], all[d]);

@@ -49,7 +49,7 @@ export function sideZ(x, y) {
   const S = STATION; let z;
   if (x <= S[0][0]) z = S[0][1](y); else if (x >= S[4][0]) z = S[4][1](y);
   else { let i = 0; while (x > S[i + 1][0]) i++; const t = (x - S[i][0]) / (S[i + 1][0] - S[i][0]), w = t * t * t * (t * (6 * t - 15) + 10); z = lerp(S[i][1](y), S[i + 1][1](y), w); }
-  if (x > 640 && x < 2420) z += (2.6 * bump(y - CREASE_Y, 7) - 0.27 * hinge(CREASE_Y - 4 - y, 4)) * smooth(690, 780, x) * (1 - smooth(2290, 2400, x));
+  if (x > 640 && x < 2420) z += (3.4 * bump(y - CREASE_Y, 6) - 0.10 * hinge(CREASE_Y - 4 - y, 4)) * smooth(690, 780, x) * (1 - smooth(2290, 2400, x));
   const g = smooth(560, 660, x) * (1 - smooth(2640, 2790, x)); if (g > 0) z -= 3.2 * g * bump(y - GROOVE_Y, 6);      // the thin pressed line along the shoulder
   for (const h of HANDLES) if (Math.abs(x - h) < 90 && Math.abs(y - 703) < 70) z -= 16 * smooth(1.12, 0.42, ((Math.abs(x - h) / 66) ** 3 + (Math.abs(y - 703) / 52) ** 3) ** (1 / 3));
   if (x < 300) z -= 72 * ((300 - x) / 860) ** 5;
@@ -110,8 +110,8 @@ const RISE = spline([[0, 0], [14, 17], [30, 29], [61, 43], [120, 61], [252, 91],
 /** u is the way back from the front lip (0) to the cowl (HOOD.len); v runs from the driver's edge (0) across to the other (2 * HOOD.z). */
 export function hood(u, v, o) {
   const z = HOOD.z - v, q = Math.abs(z) / HOOD.z, x = lipX(q) + u * (hoodBack(q) - lipX(q)) / HOOD.len, w = u * 1164 / HOOD.len, b = smooth(150, 640, w);
-  const mid = 743 + RISE(w) + 9 * b, edge = fenderTop(lipX(1) + u * (hoodBack(1) - lipX(1)) / HOOD.len), low = lerp(743 + RISE(w), edge, 0.35 * b) - 21 * b;
-  o[0] = x; o[1] = low + (mid - low) * smooth(0.835, 0.665, q) + (edge - low) * smooth(0.835, 1.01, q); o[2] = z; return o;
+  const mid = 743 + RISE(w) + 9 * b, edge = fenderTop(lipX(1) + u * (hoodBack(1) - lipX(1)) / HOOD.len), low = lerp(743 + RISE(w), edge, 0.35 * b) - 13 * b, soft = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * k * (k * (6 * k - 15) + 10); };      // no jump in curvature, or the lamps' lines kink there
+  o[0] = x; o[1] = low + (mid - low) * (1 - soft(0.56, 0.85, q)) + (edge - low) * soft(0.79, 1.03, q); o[2] = z; return o;
 }
 /** The u of a place x on the hood at z. */
 export const uOfHood = (x, z) => { const q = Math.abs(z) / HOOD.z; return (x - lipX(q)) * HOOD.len / (hoodBack(q) - lipX(q)); };
