@@ -100,8 +100,8 @@ function buildFender(B, note) {
   B.both(plate([...under, ...over].reverse(), 25, { e: 3.5, corner: 0, n: 3, back: true, holes: [[[-398, 880, 3], [-338, 883, 3], [-338, 893, 3], [-398, 892, 3]]] }).translate(0, 0, 733), 'trim');
   // amber side marker on the corner, just behind the lamp frame
   const p = [0, 0, 0], uOf = (x) => { let lo = D.NOSE.x - D.NOSE.len, hi = D.NOSE.x; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; D.fender(m, 610, p); if (p[0] < x) lo = m; else hi = m; } return lo; }, m0 = uOf(-601), m1 = uOf(-566);
-  B.both(drape(plate(dense([[m0 - 4, 528, 6], [m1, 534, 10], [m1 + 3, 600, 6], [m1, 682, 12], [m0 - 4, 688, 6]], 14), 4, { e: 2, corner: 0, n: 2 }), fender), 'gloss');
-  B.both(drape(plate(dense([[m0, 540, 4], [m1 - 6, 545, 8], [m1 - 4, 600, 6], [m1 - 6, 672, 8], [m0, 676, 4]], 14), 8, { e: 3.5, corner: 0, n: 3 }), fender), 'amber');
+  B.both(drape(plate(dense([[m0 - 4, 528, 6], [m1, 534, 10], [m1 + 3, 600, 6], [m1, 682, 12], [m0 - 4, 688, 6]], 14), 5, { e: 2, corner: 0, n: 2 }), fender), 'gloss');
+  B.both(drape(plate(dense([[m0 + 3, 546, 4], [m1 - 11, 550, 6], [m1 - 9, 600, 6], [m1 - 11, 666, 6], [m0 + 3, 670, 4]], 14), 8, { e: 3, corner: 0, n: 3 }), fender), 'marker'); B.both(drape(plate(dense([[m0 + 6, 601, 2], [m1 - 13, 601, 2], [m1 - 13, 611, 2], [m0 + 6, 611, 2]], 14), 10, { e: 2, corner: 0, n: 2 }), fender), 'amber');
 }
 
 // ------------------------------------------------------------------------------------------------ mirrors, handles, fuel door

@@ -20,8 +20,8 @@ function buildLamps(B) {
   B.both(drape(plate(dense(house, 30), 40, { e: 5, corner: 4, n: 3, holes: [up, low, mid] }), face(-28)), 'gloss');
   B.both(drape(plate(dense(house, 40), 2, { e: 0.5, corner: 4, n: 1 }), face(-26)), 'dark');
   for (const [P, c] of [[up, [768, 725]], [low, [768, 526]]]) {
-    B.both(drape(plate(P, 4, { e: 1.5, corner: 4, n: 1 }), face(-22)), 'red');
-    B.both(drape(plate(shrink(P, 1), 13, { e: 3, corner: 4, n: 2, holes: [shrink(P, 0.86)] }), face(-20)), 'red');
+    B.both(drape(plate(P, 4, { e: 1.5, corner: 4, n: 1 }), face(-22)), 'inred');
+    B.both(drape(plate(shrink(P, 1), 13, { e: 3, corner: 4, n: 2, holes: [shrink(P, 0.84)] }), face(-20)), 'red');
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const u = -(c[0] + i * 21), v = c[1] + j * 21; B.both(drape(plate(box(u - 7, u + 7, v - 7, v + 7, 3), 5, { e: 2, corner: 3, n: 2 }), face(-18)), 'led'); }
     B.both(drape(plate(P, 8, { e: 5, corner: 4, n: 4 }), face(6)), 'redlens');
   }

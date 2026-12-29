@@ -86,27 +86,31 @@ function cuts() {
 export function makeMaterials(shared, colour) {
   const body = paint(shared, colour), M = {
     paint: body, flare: body,
-    roof: grained(shared, { color: '#4a4b4d', rough: 0.62, grain: 0.22, size: 2.2 }),
-    trim: grained(shared, { color: '#303133', rough: 0.55, grain: 0.14, size: 1.4 }),
+    roof: grained(shared, { color: '#4f5053', rough: 0.58, grain: 0.34, size: 3.0 }),
+    trim: grained(shared, { color: '#28292b', rough: 0.55, grain: 0.14, size: 1.4 }),
     grey: grained(shared, { color: '#5c5e61', rough: 0.45, grain: 0.10, size: 1.2 }),
     gloss: plain(shared, { color: '#060607', roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.03 }),
-    mesh: grained(shared, { color: '#1b1c1d', rough: 0.5, grain: 0.10, size: 1.2 }),
+    mesh: grained(shared, { color: '#101011', rough: 0.5, grain: 0.10, size: 1.2 }),
     lining: plain(shared, { color: '#121314', roughness: 0.95, specularIntensity: 0.2, side: THREE.BackSide }),
     dark: plain(shared, { color: '#070708', roughness: 0.95, specularIntensity: 0.25 }),
-    rubber: grained(shared, { color: '#373738', rough: 0.82, grain: 0.18, size: 1.8, spec: 0.35 }),
-    tread: grained(shared, { color: '#48484a', rough: 0.86, grain: 0.11, size: 1.8, spec: 0.35, map: typeof document === 'undefined' ? null : cuts() }),
+    rubber: grained(shared, { color: '#232324', rough: 0.82, grain: 0.18, size: 1.8, spec: 0.35 }),
+    tread: grained(shared, { color: '#262627', rough: 0.66, grain: 0.05, size: 1.4, spec: 0.42, map: typeof document === 'undefined' ? null : cuts() }),
     letter: plain(shared, { color: '#48484a', roughness: 0.62, specularIntensity: 0.5 }),
     wheel: plain(shared, { color: '#0c0c0d', roughness: 0.26, metalness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.12 }),
-    silver: grained(shared, { color: '#b9bbbd', rough: 0.36, grain: 0.035, size: 0.7, metalness: 0.45 }),
+    silver: grained(shared, { color: '#a2a4a7', rough: 0.34, grain: 0.03, size: 0.7, metalness: 0.88 }),
+    cast: plain(shared, { color: '#dcdee0', roughness: 0.24, metalness: 0.9 }),
+    face: grained(shared, { color: '#37383a', rough: 0.42, grain: 0.09, size: 1.2 }),
+    marker: plain(shared, { color: '#a9580a', roughness: 0.18, emissive: '#7a3600', emissiveIntensity: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    inred: plain(shared, { color: '#5c0808', roughness: 0.22, emissive: '#3a0202', emissiveIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
     steel: plain(shared, { color: '#8b8d90', roughness: 0.38, metalness: 1 }),
     chrome: plain(shared, { color: '#e8eaec', roughness: 0.06, metalness: 1 }),
     under: plain(shared, { color: '#3b3c3f', roughness: 0.5, specularIntensity: 0.7 }),
     iron: plain(shared, { color: '#76746f', roughness: 0.6, metalness: 0.4 }),
     amber: plain(shared, { color: '#ff8a0c', roughness: 0.25, emissive: '#ff7a00', emissiveIntensity: 0.4, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    ring: plain(shared, { color: '#d8541a', roughness: 0.3, emissive: '#c23a06', emissiveIntensity: 0.35, clearcoat: 1 }),
+    ring: plain(shared, { color: '#f0641c', roughness: 0.3, emissive: '#ff5a10', emissiveIntensity: 0.55, clearcoat: 1 }),
     red: plain(shared, { color: '#9d0a0a', roughness: 0.16, emissive: '#7a0303', emissiveIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 }),
     led: plain(shared, { color: '#ff3a2a', roughness: 0.3, emissive: '#ff1408', emissiveIntensity: 0.9 }),
-    lamp: plain(shared, { color: '#f4f6f8', roughness: 0.08, metalness: 1, emissive: '#e8eef6', emissiveIntensity: 0.22 }),
+    lamp: plain(shared, { color: '#f4f6f8', roughness: 0.08, metalness: 1, emissive: '#e8eef6', emissiveIntensity: 0.12 }),
     bulb: plain(shared, { color: '#ffffff', roughness: 0.2, emissive: '#dfe8ff', emissiveIntensity: 0.6 }),
     gold: plain(shared, { color: '#c8651e', roughness: 0.4, metalness: 0.6 }),
     fox: plain(shared, { color: '#e0401c', roughness: 0.34, metalness: 0.2, clearcoat: 0.6, emissive: '#5a1206', emissiveIntensity: 0.35 }),
@@ -115,7 +119,7 @@ export function makeMaterials(shared, colour) {
     seat: grained(shared, { color: '#17181a', rough: 0.7, grain: 0.2, size: 2 }),
   };
   const glass = (color, opacity) => settle(new THREE.MeshPhysicalMaterial({ color, roughness: 0.02, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, specularIntensity: 1, ior: 1.52, clearcoat: 0 }), shared, { key: 'glass', end: '{ float f = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b); vec3 spec = totalSpecular; float s = clamp(max(max(spec.r, spec.g), spec.b), 0.0, 1.0); diffuseColor.a = clamp(opacity + s * (1.0 - opacity), 0.0, 1.0); outgoingLight = (outgoingLight - spec) + spec / max(diffuseColor.a, 0.05); }' });
-  M.glass = glass('#141d1a', 0.44); M.tint = glass('#060808', 0.72); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#8d0505', 0.55);
+  M.glass = glass('#141d1a', 0.44); M.tint = glass('#2a2c2c', 0.66); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#1c0202', 0.38);
   for (const [k, m] of Object.entries(M)) if (!m.name) m.name = k;
   return M;
 }

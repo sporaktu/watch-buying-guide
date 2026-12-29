@@ -9,7 +9,7 @@ import * as D from './dims.js';
 
 const R = D.TIRE.r, ROUNDS = 26;            // the pattern comes 26 times round
 // the groove floor from the middle of the tread out and down the side: [z, r]
-const LINE = [[0, R - 13], [40, R - 13.3], [80, R - 14.4], [112, R - 16.5], [128, R - 19], [138, R - 24], [145, R - 33], [150, R - 47], [153.5, R - 63], [156, R - 82], [157, R - 98]];
+const LINE = [[0, R - 19], [40, R - 19.3], [80, R - 20.4], [110, R - 22.5], [126, R - 25], [136, R - 30], [143, R - 39], [148, R - 51], [152.5, R - 65], [156, R - 82], [157, R - 98]];
 const LEN = [0]; for (let i = 1; i < LINE.length; i++) LEN.push(LEN[i - 1] + Math.hypot(LINE[i][0] - LINE[i - 1][0], LINE[i][1] - LINE[i - 1][1]));
 const sz = D.spline(LEN.map((l, i) => [l, LINE[i][0]])), sr = D.spline(LEN.map((l, i) => [l, LINE[i][1]])), END = LEN[LEN.length - 1];
 /** The place t across the tread (from the middle), and which way is up there. */
@@ -36,34 +36,34 @@ function lug(rows, m = 1) {
 }
 // one repeat of the tread for t > 0; the other side is the same turned half round
 const LUGS = [
-  [[89, 14, 40, 13], [97, 4, 47, 13], [112, 1, 50, 13.2], [130, 1, 50, 13], [140, 1, 50, 11.5], [150, 2, 50, 9.6], [163, 4, 48, 7.6], [178, 7, 47, 6], [192, 9, 40, 5.2], [204, 16, 33, 4.6]],
-  [[95, 66, 96, 13], [104, 60, 104, 13], [118, 58, 106, 13.2], [130, 58, 106, 13], [140, 58, 106, 9.6], [150, 59, 106, 7.0], [163, 60, 104, 6.4], [178, 63, 103, 5.6], [189, 68, 98, 4.8]],
+  [[90, 14, 36, 19], [98, 5, 43, 19], [112, 3, 44, 19.2], [130, 3, 44, 19], [140, 3, 44, 17], [150, 4, 44, 14.5], [163, 6, 42, 11], [178, 9, 41, 8], [192, 11, 36, 6], [204, 17, 31, 4.6]],
+  [[96, 68, 93, 19], [105, 61, 99, 19], [118, 60, 100, 19.2], [130, 60, 100, 19], [140, 60, 100, 15], [150, 61, 100, 11.5], [163, 62, 98, 9], [178, 65, 97, 7], [189, 70, 92, 5]],
 ];
+// interlocking blocks with broken edges, two rows on each side of the middle
 const BLOCKS = [
-  [[4, 52], [21, 45], [41, 49], [52, 60], [47, 72], [33, 69], [27, 81], [9, 82], [-3, 70]],
-  [[60, 51], [77, 43], [97, 50], [107, 62], [101, 76], [85, 73], [77, 84], [61, 80], [56, 66]],
-  [[8, 3], [29, 5], [46, 14], [43, 29], [28, 36], [16, 29], [2, 34], [-7, 22], [-3, 9]],
-  [[62, 5], [80, 1], [98, 9], [101, 25], [88, 34], [73, 30], [63, 39], [50, 30], [52, 14]],
+  [[2, 53], [17, 44], [27, 52], [40, 45], [53, 57], [47, 67], [50, 77], [35, 80], [27, 72], [17, 84], [3, 80], [6, 68], [-5, 63]],
+  [[59, 48], [74, 40], [83, 49], [96, 43], [107, 55], [100, 66], [104, 76], [89, 84], [80, 74], [70, 83], [58, 78], [62, 66], [53, 58]],
+  [[6, 3], [21, 1], [26, 9], [41, 5], [49, 17], [41, 26], [45, 35], [30, 40], [23, 31], [10, 40], [-2, 33], [3, 22], [-6, 13]],
+  [[61, 4], [77, -1], [84, 7], [98, 4], [105, 16], [97, 25], [99, 33], [86, 36], [79, 28], [66, 37], [54, 31], [59, 20], [51, 13]],
 ];
-for (const b of BLOCKS) { const c = [0, 1].map(k => b.reduce((q, p) => q + p[k], 0) / b.length); for (const p of b) { p[0] = c[0] + (p[0] - c[0]) * 1.13; p[1] = c[1] + (p[1] - c[1]) * 1.13; } }
 const SIDE = [[157, 365], [158, 366.5], [158.6, 364], [158.4, 350], [156.5, 325], [152, 300], [145.5, 278], [137, 258], [131, 246], [126, 238], [118, 234]];      // the smooth side down to the rim: [z, r]
 const sideZ = D.spline([...SIDE].slice(2).reverse().map(([z, r]) => [r, z]));
 
 function tire(fine) {
   const L = [], turn = (g) => g;
   for (let k = 0; k < ROUNDS; k++) for (const m of [1, -1]) {
-    const s0 = k * PITCH + (m < 0 ? 56 : 0);
+    const s0 = k * PITCH + (m < 0 ? 40 : 0), c = [28, 80, 21, 78];
     for (const l of LUGS) L.push(wrap(lug(l, m), s0));
-    for (const b of BLOCKS) L.push(wrap(plate(b.map(([x, y]) => [m * x, m * y]), 13, { e: 1.4, corner: fine ? 1.5 : 0, n: 1, steps: 1 }), s0));
+    BLOCKS.forEach((b, i) => L.push(wrap(plate((k & 1 ? b.map(([x, y]) => [2 * c[i] - x - 3, y]) : b).map(([x, y]) => [m * x, m * y]), 19, { e: 1.6, corner: 0, n: 1 }), s0)));      // every other round turned about, so that no row repeats at once
   }
   const body = lathe([[...SIDE].reverse().map(([z, r]) => [r, z]).concat([...LINE].reverse().map(([z, r]) => [r, z]).slice(1), LINE.slice(1).map(([z, r]) => [r, -z]), SIDE.slice(1).map(([z, r]) => [r, -z]))], { segs: 120 });
   facing(body, [0, 0], 300);
   const w = { gap: 0.46, wide: 1.12, weight: 0.27, space: 0.55, soft: 0.7 }, z = sideZ;
-  L.push(body, ringWord('BFGoodrich', { r: 303, mid: 133, size: 36, z, rise: 2.4, ...w }), ringWord('All-Terrain', { r: 303, mid: 2, size: 36, z, rise: 2.4, ...w }), ringWord('T/A', { r: 303, mid: -74, size: 36, z, rise: 2.4, ...w }), ringWord('KO2', { r: 305, mid: -98, size: 22, z, rise: 2, ...w }));
+  L.push(body, ringWord('BFGoodrich', { r: 303, mid: 133, size: 36, z, rise: 1.7, ...w }), ringWord('All-Terrain', { r: 303, mid: 2, size: 36, z, rise: 1.7, ...w }), ringWord('T/A', { r: 303, mid: -74, size: 36, z, rise: 1.7, ...w }), ringWord('KO2', { r: 305, mid: -98, size: 22, z, rise: 2, ...w }));
   if (fine) {
     L.push(ringWord('LOAD RANGE C  37X12.50R17LT  116 S', { r: 262, mid: 96, size: 9, z, rise: 0.8, weight: 0.17, gap: 0.42 }), ringWord('TUBELESS  RADIAL', { r: 262, mid: 200, size: 7, z, rise: 0.8, weight: 0.17, gap: 0.42 }), ringWord('Baja', { r: 324, mid: 71, size: 13, z, rise: 1, weight: 0.2, gap: 0.3 }), ringWord('Champion', { r: 303, mid: 70, size: 13, z, rise: 1, weight: 0.2, gap: 0.3 }));
   }
-  for (const g of L) { if (g.attributes.uv && L.indexOf(g) < ROUNDS * 12) continue; const u = g.attributes.uv, P = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, 0.5, g !== body ? 0.02 : Math.hypot(P.getX(i), P.getY(i)) > R - 80 ? 0.94 : 0.055); }
+  for (const g of L) { if (g.attributes.uv && L.indexOf(g) < ROUNDS * 12) continue; const u = g.attributes.uv, P = g.attributes.position; for (let i = 0; i < u.count; i++) u.setXY(i, 0.5, g !== body ? 0.055 : Math.hypot(P.getX(i), P.getY(i)) > R - 80 ? 0.94 : 0.055); }
   return merge(L.map(g => (g.index ? g : indexed(g))));
 }
 function indexed(g) { const n = g.attributes.position.count; g.setIndex(Array.from({ length: n }, (_, i) => i)); return g; }
