@@ -127,7 +127,7 @@ const skin = (flip) => { const n = 24 * fewer(6, 3), m = fewer(SIDE.length * 2 -
 /** The tire in two parts: the tread down to the fine line on the side, and the smooth sides with the lettering. */
 export function buildTire(fine = 1) {
   const L = [], flat = (o, t, opt = {}) => plate(o, t, { e: 0.9, corner: 0, n: 1, ...opt }).translate(0, 0, -t);
-  const inner = [HOOK, LONG].map(o => flat(o, DEEP + 1)), mid = flat(MID, DEEP + 1), tri = plate(TRI, 5, { e: 0.8, corner: 0, n: 1, holes: [TRI_IN] }), bars = BARS.map(o => plate(o, 4.5, { e: 0.8, corner: 0, n: 1 })), sign = plate(SIGN, 5, { e: 0.6, corner: 0, n: 1 });
+  const inner = [HOOK, LONG].map(o => flat(o, DEEP + 1)), mid = flat(MID, DEEP + 1), tri = plate(TRI, 5, { e: 0.25, corner: 0, n: 1, holes: [TRI_IN] }), bars = BARS.map(o => plate(o, 4.5, { e: 0.8, corner: 0, n: 1 })), sign = plate(SIGN, 5, { e: 0.6, corner: 0, n: 1 });
   const lugs = LUGS.map(([k, o]) => { const T = TOP[k], K = T.knots.filter((v, i, A) => v > 100 && (i === 0 || v - A[i - 1] > 0.05)).map(v => -v).reverse(), kv = [...K.filter((v, i) => i === 0 || v - K[i - 1] > 0.6), -100, -60, 0], ku = knots(Math.min(...o.map(p => p[0])) - 1, Math.max(...o.map(p => p[0])) + 1, 16); return [T, panel({ surf: (u, v, q) => { q[0] = u; q[1] = v; q[2] = 0; return q; }, outline: o, ku, kv, gap: 0, roll: 0.9, rollSteps: 1, flange: DEEP + 1, corner: 0, steps: 1 })]; });
   for (let k = 0; k < ROUNDS; k++) { const s0 = k * P; for (const turn of [0, TURN]) {
     for (const g of inner) L.push(lay(g, TOP[0], s0, turn)); for (const [T, g] of lugs) L.push(lay(g, T, s0, turn));

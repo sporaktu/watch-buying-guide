@@ -77,6 +77,8 @@ export function sweep(section, path, { up = [0, 1, 0], caps = true, closed = fal
 const ring = (r, n) => Array.from({ length: n }, (_, i) => [r * Math.cos(i / n * 2 * Math.PI), r * Math.sin(i / n * 2 * Math.PI)]);
 export const tube = (pts, radius, { r = 40, n = 14, up = [0, 1, 0], steps = 8, caps = true } = {}) => sweep(ring(radius, fewer(n, 6)), bend(pts, r, steps), { up, caps, smooth: -1 });
 
+/** Plates whose face came out with a hole too few or too many: [mm2 off, mm2 wanted]; the checks read it. */
+export const UNFILLED = [];
 /** A plate: an outline [[x, y, r?], ...] raised from z = 0 to `t`, its top edge rounded by `e`. Holes go right through. */
 export function plate(outline, t, { e = 1.5, corner = 3, holes = [], n = 3, steps = 5, back = false, note = null } = {}) {
   n = fewer(n); steps = fewer(steps, 2);
@@ -96,9 +98,10 @@ export function plate(outline, t, { e = 1.5, corner = 3, holes = [], n = 3, step
   const face = (L, z, s) => {
     // the ear cutter now and then loses its way among many holes; many of them in line trouble it most, so the outline is turned and each point nudged by a hair for the cutting
     const base = pos.length / 3, P = L.flat(), want = L.reduce((q, l, i) => q + Math.abs(polyArea(l)) * (i ? -1 : 1), 0), size = ([a, b, c]) => (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]);
-    let F = null, off = Infinity; for (const turn of [0, 0.31, 0.83, 1.27, 1.9, 2.4, 2.9]) { const c = Math.cos(turn), q = Math.sin(turn), hair = turn ? 0.02 : 0, V = L.map(l => l.map((p, i) => new THREE.Vector2(p[0] * c - p[1] * q + hair * Math.sin(i * 7.1 + p[0]), p[0] * q + p[1] * c + hair * Math.sin(i * 3.7 + p[1])))), f = THREE.ShapeUtils.triangulateShape(V[0], V.slice(1)), d = Math.abs(f.reduce((m, t) => m + Math.abs(size(t)) / 2, 0) - want); if (d < off) { off = d; F = f; } if (off < want * 0.002 + 0.2) break; }
+    let F = null, off = Infinity; for (const turn of [0, 0.31, 0.83, 1.27, 1.9, 2.4, 2.9, 0.17, 0.55, 1.05, 1.61, 2.13, 2.67, 3.02]) { const c = Math.cos(turn), q = Math.sin(turn), hair = turn ? 0.02 : 0, V = L.map(l => l.map((p, i) => new THREE.Vector2(p[0] * c - p[1] * q + hair * Math.sin(i * 7.1 + p[0]), p[0] * q + p[1] * c + hair * Math.sin(i * 3.7 + p[1])))), f = THREE.ShapeUtils.triangulateShape(V[0], V.slice(1)), d = Math.abs(f.reduce((m, t) => m + Math.abs(size(t)) / 2, 0) - want); if (d < off) { off = d; F = f; } if (off < want * 0.002 + 0.2) break; }
     for (const p of P) { pos.push(p[0], p[1], z); nor.push(0, 0, s); uv.push(p[0], p[1]); }
     for (const [a, b, c] of F) if ((size([a, b, c]) > 0) === (s > 0)) idx.push(base + a, base + b, base + c); else idx.push(base + a, base + c, base + b);
+    if (off > want * 0.01 + 1) UNFILLED.push([off, want]);
     if (off > want * 0.01 + 1) note?.(`a plate did not fill: ${off.toFixed(0)} off ${want.toFixed(0)} mm2`);
   };
   face(tops, t, 1); if (back) face(loops, 0, -1);

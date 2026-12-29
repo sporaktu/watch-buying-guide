@@ -81,7 +81,7 @@ function buildGrille(B, note) {
   for (const v of [592, 604]) B.add(drape(plate(dense(box(-430, 430, v - 1.6, v + 1.6), 40), 20, { e: 0.8, corner: 0, n: 1 }), back(60)), 'trim');
   // the camera between O and R: a hooded housing with a small lens
   B.add(drape(plate([[-24, 572, 7], [22, 572, 7], [23, 621, 9], [-25, 621, 9]], 26, { e: 5, corner: 7, n: 4 }), back(16)), 'trim'); B.add(drape(plate([[-19, 605, 4], [17, 605, 4], [18, 618, 6], [-20, 618, 6]], 9, { e: 4, corner: 4, n: 3 }), back(-8)), 'trim');
-  { const c = [-1, 588]; B.add(drape(plate(circle(...c, 10.5, 28), 5, { e: 1.5, corner: 0, n: 2, holes: [circle(...c, 7.6, 28)] }), back(-9)), 'gloss'); B.add(drape(plate(circle(...c, 7.6, 24), 2, { e: 1.2, corner: 0, n: 2 }), back(-9)), 'satin'); B.add(drape(plate(circle(...c, 4.4, 20), 3.4, { e: 3, corner: 0, n: 4 }), back(-10)), 'lensball'); B.add(drape(plate(box(c[0] - 4, c[0] + 4, 574, 578, 1), 4, { e: 0.8, corner: 1 }), back(-9)), 'gloss'); }
+  { const c = [-1, 588]; B.add(drape(plate(circle(...c, 10.8, 28), 5, { e: 1.1, corner: 0, n: 2, holes: [circle(...c, 7.6, 28)] }), back(-9)), 'gloss'); B.add(drape(plate(circle(...c, 7.6, 24), 2, { e: 1.2, corner: 0, n: 2 }), back(-9)), 'satin'); B.add(drape(plate(circle(...c, 4.4, 20), 3.4, { e: 3, corner: 0, n: 4 }), back(-10)), 'lensball'); B.add(drape(plate(box(c[0] - 4, c[0] + 4, 574, 578, 1), 4, { e: 0.8, corner: 1 }), back(-9)), 'gloss'); }
   // three marker lights in a housing under the frame's top edge: its face leans back between them
   { const bay = (u) => Math.max(...[-183, 0, 183].map(c => 1 - D.smooth(32, 58, Math.abs(u - c)))), top = 713, low = 684, surf = (u, v, o) => { grille(u, v, o); const q = bay(u), t = D.smooth(701, 709, v); o[0] += D.lerp(-9 + 16 * (1 - q) * (1 - t), -13, t) + 0.30 * Math.max(0, 692 - v) * q; return o; };
     { const g = panel({ surf, outline: mirrored([[0, low, 0], [232, low, 6], [278, 716, 3], [0, 717, 0]]), ku: knots(-282, 282, 14), kv: knots(680, 718, 5), gap: 0, roll: 2.4, flange: 50, back: true, corner: 0, note }), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 724) p.setY(i, 724); B.add(g, 'face'); }      // its fold stays under the frame, or it comes out through the hood's lip
@@ -94,7 +94,7 @@ function buildGrille(B, note) {
 function buildLamp(B) {
   const put = (g, m) => B.add(stand(g, grille, LAMP.u, LAMP.v, 1, 0), m, true), round = (run, segs = 96) => lathe([run], { segs });
   // the bezel: a dished ring of the frame's own plastic, then a black gap
-  put(facing(round([[RING + 3, 4], [RING + 1, 6], [118.5, 4], [113, -10], [111, -26]]), 60, 0), 'face'); put(facing(round([[112, -20], [107, -21], [107, -34]]), 60, 0), 'gloss');
+  put(facing(round([[RING + 3, 4], [RING + 1, 6], [118.5, 4], [113, -10], [111, -26]]), -40, 150), 'face'); put(facing(round([[112, -20], [107, -21], [107, -34]]), -40, 150), 'gloss');
   // the ring: a clear outer band and the light guide inside it. The bar breaks it on the side of the grille.
   const arc = (run, a0, a1, m, z0, r0) => put(facing(lathe([run], { segs: fewer(88, 12), phi0: a0, phiLen: a1 - a0 }), z0, r0), m), A = Math.PI / 180, from = -168 * A, to = 166 * A, bead = (r, z, a, b, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI; return [r + a * Math.cos(t), z + b * Math.sin(t)]; });
   arc([[107.5, -26], [107.2, -13], [106, -8.2], [103.8, -6.6], [101.9, -8], [101.4, -15]], from, to, 'clear', -10, 104);      // its clear skirt
@@ -157,7 +157,7 @@ function buildBumper(B, note) {
   // two pods each side: a RAPTOR cover inside, a RIGID lamp outside [R] off a square close-up, 5.2 px to a mm
   for (const [u, lit] of [[667, 0], [775, 1]]) {
     const q = (w, h, r, bow = 0) => dense([[u - w, 248 - h, r], [u, 248 - h - bow, 60], [u + w, 248 - h, r], [u + w, 248 + h, r], [u, 248 + h + bow, 60], [u - w, 248 + h, r]].map(([x, y, k]) => [x, y + (x - u) * 0.04, k]), 24), lay = (g, d, m) => B.both(drape(g, back(d)), m);
-    lay(plate(q(47, 29, 13, 3), 40, { e: 4, corner: 10, n: 3, holes: [q(38, 22, 11, 3)] }), 34, 'trim'); lay(plate(q(40, 24, 10, 3), 3, { e: 1, corner: 8, n: 1 }), 44, 'dark');
+    lay(plate(q(47, 29, 13, 3), 40, { e: 2.6, corner: 10, n: 3, holes: [q(39, 22, 11, 3)] }), 34, 'trim'); lay(plate(q(40, 24, 10, 3), 3, { e: 1, corner: 8, n: 1 }), 44, 'dark');
     if (lit) {
       lay(plate(q(34, 19.5, 9, 2), 26, { e: 2.6, corner: 8, n: 4, holes: [q(26.5, 13, 5, 1)] }), 22, 'trim'); lay(plate(q(28, 14, 5, 1), 3, { e: 1, corner: 4, n: 1 }), 12, 'lamp');
       for (let k = -12; k <= 12; k++) lay(plate(box(u + k * 2.1 - 0.95, u + k * 2.1 + 0.95, 235.5 + k * 0.08, 260.5 + k * 0.08), 3, { e: 0.9, corner: 0, n: 2 }), 10, k % 3 ? 'frost' : 'lamp'); lay(plate(q(27, 13.5, 5, 1), 2, { e: 1, corner: 4, n: 2 }), 4, 'lens');
