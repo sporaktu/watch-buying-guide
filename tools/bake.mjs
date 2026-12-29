@@ -5,6 +5,7 @@
 //   node tools/bake.mjs <watch id> [more ids]     bakes them          node tools/bake.mjs --all     every watch
 //   --cpu       in plain script, without the graphics card (slow)      --rays 4096    rays a corner sends (2048)
 //   --dry       works it out and writes nothing                        --check        only: are the bakes in the repo of today's shapes?
+//   --refresh   rebuilds stale shapes in node and updates their source marks when byte-for-byte identical (no GPU, never touches site/watch3d/)
 //   --loud      says what it is at
 //   --only KEY  one version, `<reference>|<strap>`; writes nothing
 //
@@ -17,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { graphOf, checkBakes, partsAside, printFor } from './bake/check.mjs';
+import { graphOf, checkBakes, refreshMarks, partsAside, printFor } from './bake/check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE = path.join(ROOT, 'site'), OUT = path.join(SITE, 'watch3d/baked'), PRINTS = path.join(ROOT, 'tools/bake/shapes');
 const FREE = 4096;      // MiB of graphics memory that must be free: the desktop, and at times a language model, use the same card
@@ -25,12 +26,18 @@ const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.css': '
 const stop = (why) => { console.error(why); process.exit(1); };
 
 const args = process.argv.slice(2), flag = (n) => { const i = args.indexOf(n); if (i < 0) return false; args.splice(i, 1); return true; }, value = (n) => { const i = args.indexOf(n); return i < 0 ? null : args.splice(i, 2)[1]; };
-const cpu = flag('--cpu'), all = flag('--all'), dry = flag('--dry'), loud = flag('--loud'), check = flag('--check'), rays = Number(value('--rays') || 2048), only = value('--only');
+const cpu = flag('--cpu'), all = flag('--all'), dry = flag('--dry'), loud = flag('--loud'), check = flag('--check'), refresh = flag('--refresh'), rays = Number(value('--rays') || 2048), only = value('--only');
 const every = readdirSync(path.join(SITE, 'watch3d/watches')).filter((id) => existsSync(path.join(SITE, 'watch3d/watches', id, 'index.js'))).sort();
 const ids = all ? every : args; const odd = ids.find((id) => !every.includes(id));
 if (odd) stop(`There is no watch "${odd}" in site/watch3d/watches.`);
 if (!(rays >= 64 && rays <= 65536)) stop('--rays takes a number from 64 to 65536.');
 if (check) { const bad = []; await checkBakes((m) => bad.push(m), ids.length ? ids : null, { quick: false }); if (bad.length) stop(bad.join('\n')); console.log('The bakes are of today\'s shapes.'); process.exit(0); }
+if (refresh) {
+  const r = await refreshMarks(ids.length ? ids : null);
+  console.log(`Refreshed ${r.refreshed.length} of ${r.stale} stale shape mark${r.stale === 1 ? '' : 's'} (${r.fresh} already current${r.differing.length ? `, ${r.differing.length} differing and left untouched` : ''}).`);
+  if (r.differing.length) stop(`Shapes differ (re-bake instead of refreshing):\n${r.differing.map((d) => `  ${d.id}: ${d.why}`).join('\n')}`);
+  process.exit(0);
+}
 if (!ids.length) stop('Which watch? node tools/bake.mjs <watch id>, or --all.');
 
 const card = () => { try { const [name, free, used] = execFileSync('nvidia-smi', ['--query-gpu=name,memory.free,memory.used', '--format=csv,noheader,nounits'], { encoding: 'utf8' }).trim().split('\n')[0].split(', '); return { name, free: Number(free), used: Number(used) }; } catch { return null; } };
