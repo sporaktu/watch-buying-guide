@@ -4,7 +4,8 @@
 import { SITE_BASE } from './util.js';
 
 export function keepOffline(){
-  if ('serviceWorker' in navigator) addEventListener('load', () => {
+  if (!('serviceWorker' in navigator)) return;
+  const start = () => {
     const version = (document.querySelector('meta[name="version"]') || {}).content || '';
     navigator.serviceWorker.register(SITE_BASE + 'sw.js', {scope: SITE_BASE, updateViaCache: 'none'}).catch(() => {});
     // With what the page loaded without the worker (on the first visit it wasn't there yet), so the worker can keep it for
@@ -24,5 +25,7 @@ export function keepOffline(){
         }, 1000);
       }).observe({type: 'resource'});
     }).catch(() => {});
-  });
+  };
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, {once: true});
 }

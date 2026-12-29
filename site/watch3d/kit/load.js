@@ -104,7 +104,8 @@ export const join = (...paths) => bring(...paths).catch(err => {
 export async function fresh(paths, version = mine, counted = null) {
   for (let n = version === mine ? 0 : 1; ; n++) {
     try {
-      const kit = n ? await import(`${SITE}${'/'.repeat(n)}watch3d/kit/load.js${version ? `?v=${encodeURIComponent(version)}` : ''}`) : { bring, counts };
+      const q = version ? `?v=${encodeURIComponent(version)}${n ? `&r=${n}` : ''}` : (n ? `?r=${n}` : '');
+      const kit = n ? await import(`${SITE}${'/'.repeat(n)}watch3d/kit/load.js${q}`) : { bring, counts };
       if (n && kit.reload) kit.reload();
       return await kit.bring(...paths, ...(counted && kit.counts ? [counted] : []));
     } catch (err) {

@@ -12,6 +12,7 @@ import { keepOffline } from './offline.js';
 import { startRates } from './usd.js';
 
 const bar = start();
+window.__wbmMain = 1;
 startRates();
 
 // watch3d.js has run by now and has said whether the 3D watch opens: the stage no longer keeps its room for it (style.css).
