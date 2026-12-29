@@ -34,10 +34,11 @@ export function settle(m, shared, extra = {}) {
         float soft = clamp(sh.w + 0.667 * dot(sh.xyz, wn), 0.03, 1.0), sharp = clamp(sh.w + dot(sh.xyz, wr) * 1.1, 0.02, 1.0); float known = vLit.y * shadeOn, own = vLit.x * vLit.x;
         // the corner's own light, worked out with what comes off the floor and the other parts; what is mirrored is dimmed by as much as the corner lies deeper than the air before it
         sharp *= mix(1.0, clamp((own + 0.02) / (soft + 0.02), 0.0, 1.15), known); soft = mix(soft + shadeLeast * (1.0 - soft) * (1.0 - soft), own + 0.5 * shadeLeast * (1.0 - own) * (1.0 - own), known); sharp += (1.0 - known) * shadeLeast * 0.6 * (1.0 - sharp) * (1.0 - sharp); sharp = mix(sharp, soft, roughness * roughness);
-        reflectedLight.indirectDiffuse *= soft; reflectedLight.indirectSpecular *= sharp${extra.sky ? ` * mix(1.0, ${extra.sky.toFixed(2)}, smoothstep(0.28, 0.64, wr.y))` : ''}; reflectedLight.directDiffuse *= soft; reflectedLight.directSpecular *= sharp;
+        vec3 rd = roomTurn * wr; reflectedLight.indirectDiffuse *= soft; reflectedLight.indirectSpecular *= sharp${extra.sky ? ` * mix(1.0, mix(${extra.sky.toFixed(2)}, 1.05, smoothstep(0.20, 0.50, rd.z)), smoothstep(0.28, 0.64, wr.y))` : ''}; reflectedLight.directDiffuse *= soft; reflectedLight.directSpecular *= sharp;
         #ifdef USE_CLEARCOAT
           vec3 wc = transformNormalByInverseViewMatrix(geometryClearcoatNormal, viewMatrix), wq = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
-          clearcoatSpecularIndirect *= pow(clamp(sh.w + dot(sh.xyz, wq) * 1.1, 0.02, 1.0) * mix(1.0, smoothstep(0.0, 0.22, own), known), 0.7) * (1.0 - 0.35 * smoothstep(0.5, 0.9, wc.y) * pow(1.0 - saturate(dot(geometryClearcoatNormal, geometryViewDir)), 3.0)) * mix(1.0, 0.20, smoothstep(0.42, 0.68, wq.y));
+          vec3 rq = roomTurn * wq;                       // the lamp overhead shows in the coat where it is mirrored towards the camera or to the sides: pillars and header [Ford's pictures]
+          clearcoatSpecularIndirect *= pow(clamp(sh.w + dot(sh.xyz, wq) * 1.1, 0.02, 1.0) * mix(1.0, smoothstep(0.0, 0.22, own), known), 0.7) * (1.0 - 0.35 * smoothstep(0.5, 0.9, wc.y) * pow(1.0 - saturate(dot(geometryClearcoatNormal, geometryViewDir)), 3.0)) * mix(1.0, mix(0.14, 1.0, max(3.2 * smoothstep(0.20, 0.50, rq.z), 1.35 * smoothstep(0.36, 0.60, abs(rq.x)))), smoothstep(0.42, 0.68, wq.y));
         #endif
       }`);
     if (extra.base) f = swap(f, '#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + extra.base);
@@ -54,7 +55,7 @@ export function makeShared(shade) {
 /** Car paint. color: the base under the coat; metal 0..1: how much of it is flake; flake: how rough the grain; coat: tinted clear coat. */
 export function paint(shared, { color, metal = 0.8, rough = 0.42, flake = 0.16, size = 0.9, edge = null }) {
   const m = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.018, ior: 1.5, specularIntensity: metal > 0 ? 1 : 0 });      // a solid colour has no surface of its own under the coat
-  const u = { grainMap: tile('flake'), grainTile: { value: size * 66 }, grainTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, overhead: { value: 1.2 }, baseTone: { value: new THREE.Color(color) }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 }, sideMap: { value: null }, sideOn: { value: 0 }, sideArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
+  const u = { grainMap: tile('flake'), grainTile: { value: size * 66 }, grainTilt: { value: flake }, flakeOn: { value: flake > 0 ? 1 : 0 }, overhead: { value: 1.65 }, baseTone: { value: new THREE.Color(color) }, edgeTone: { value: new THREE.Color(edge || color) }, edgeOn: { value: edge ? 1 : 0 }, sideMap: { value: null }, sideOn: { value: 0 }, sideArea: { value: new THREE.Vector4(0, 0, 1, 1) } };
   settle(m, shared, {
     key: 'paint', uniforms: u, sky: 0.50,      // Ford's lamps overhead hardly show in the metal under the coat
     // flakes that lie at all angles throw the lamps overhead towards an eye that looks along the panel: a hood seen from ahead keeps its colour
@@ -122,6 +123,7 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
     white: plain(shared, { color: '#d8dbdd', roughness: 0.6 }),
     face: grained(shared, { color: '#25262a', rough: 0.36, grain: 0.3, size: 0.8, spec: 1, ior: 1.68 }),
     marker: plain(shared, { color: '#a9580a', roughness: 0.18, emissive: '#7a3600', emissiveIntensity: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    field: plain(shared, { color: '#6d1418', roughness: 0.34, emissive: '#3c0507', emissiveIntensity: 0.55 }),
     inred: plain(shared, { color: '#5c0808', roughness: 0.22, emissive: '#3a0202', emissiveIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.04 }),
     steel: plain(shared, { least: 0.30, color: '#8b8d90', roughness: 0.38, metalness: 1 }),
     bolt: plain(shared, { color: '#55575a', roughness: 0.3, metalness: 0.9 }),
@@ -133,9 +135,11 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
     red: plain(shared, { color: '#9d0a0a', roughness: 0.16, emissive: '#7a0303', emissiveIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.03 }),
     ledoff: plain(shared, { color: '#b5101a', roughness: 0.3, emissive: '#6e0308', emissiveIntensity: 0.55, clearcoat: 1, clearcoatRoughness: 0.05 }),
     // thick clear red plastic: deep where one looks into it, bright along its edges, where the light comes out again
-    rim: settle(new THREE.MeshPhysicalMaterial({ color: '#300107', roughness: 0.05, emissive: '#1c0003', emissiveIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 }), shared, { key: 'rim', end: '{ float f = 1.0 - saturate(dot(normal, normalize(vViewPosition))); outgoingLight += vec3(0.40, 0.008, 0.026) * (0.03 + 1.3 * pow(f, 3.2)) + vec3(0.10, 0.05, 0.055) * pow(f, 9.0); }' }),
+    rim: settle(new THREE.MeshPhysicalMaterial({ color: '#300107', roughness: 0.05, emissive: '#1c0003', emissiveIntensity: 0.3, clearcoat: 1, clearcoatRoughness: 0.02 }), shared, { key: 'rim', end: '{ float f = 1.0 - saturate(dot(normal, normalize(vViewPosition))); outgoingLight += vec3(0.30, 0.005, 0.022) * (0.02 + 0.8 * pow(f, 3.2)) + vec3(0.16, 0.09, 0.10) * pow(f, 9.0); }' }),
     prism: plain(shared, { color: '#d4121f', roughness: 0.12, emissive: '#a00614', emissiveIntensity: 0.55, clearcoat: 1, clearcoatRoughness: 0.03 }),
     led: plain(shared, { color: '#ff3a2a', roughness: 0.3, emissive: '#ff1408', emissiveIntensity: 0.9 }),
+    optic: grained(shared, { key: 'metal', end: GLINT, color: '#eef1f3', rough: 0.10, grain: 0, size: 1, metalness: 1, emissive: '#8d9398', emissiveIntensity: 0.16 }), hammer: grained(shared, { color: '#1d1f21', rough: 0.40, grain: 0.42, size: 1.0, spec: 1, ior: 1.62 }), canvas: grained(shared, { color: '#1b1b1d', rough: 0.9, grain: 0.42, size: 0.55, spec: 0.6 }), weld: plain(shared, { color: '#2c2e31', roughness: 0.42, specularIntensity: 0.8 }), thread: plain(shared, { color: '#26272a', roughness: 0.8 }), satinblack: grained(shared, { color: '#131415', rough: 0.40, grain: 0.10, size: 0.7, spec: 1, ior: 1.6 }), machined: grained(shared, { key: 'metal', end: GLINT, color: '#d3d5d7', rough: 0.24, grain: 0.05, size: 0.6, metalness: 0.95 }), zinc: plain(shared, { color: '#cbb06a', roughness: 0.30, metalness: 1 }),
+    tread2: grained(shared, { color: '#1b1b1c', rough: 0.52, grain: 0.10, size: 0.8, spec: 0.9, vertexColors: true, key: 'tread' }), sidewall2: plain(shared, { color: '#1a1a1b', roughness: 0.40, specularIntensity: 1, ior: 1.6, vertexColors: true }),
     lamp: plain(shared, { color: '#f4f6f8', roughness: 0.08, metalness: 1, emissive: '#e8eef6', emissiveIntensity: 0.12 }),
     lensball: plain(shared, { color: '#59636c', roughness: 0.04, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1 }),
     bulb: plain(shared, { color: '#ffffff', roughness: 0.2, emissive: '#dfe8ff', emissiveIntensity: 0.6 }),
@@ -164,7 +168,7 @@ clear: plain(shared, { color: '#7f858a', roughness: 0.08, metalness: 0.3, clearc
         side = mix(side, top, smoothstep(884.0 - w, 884.0 + w, h.y)); c = mix(c, side, on); }
       outgoingLight = c * vec3(0.90, 0.93, 0.95) + 0.10 * outgoingLight; }` }); M.sideview.userData.set = (c) => tone.value.set(c.color); }
   const glass = (color, opacity) => settle(new THREE.MeshPhysicalMaterial({ color, roughness: 0.02, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, specularIntensity: 1, ior: 1.52, clearcoat: 0 }), shared, { key: 'glass', end: '{ float f = max(max(outgoingLight.r, outgoingLight.g), outgoingLight.b); vec3 spec = totalSpecular; float s = clamp(max(max(spec.r, spec.g), spec.b), 0.0, 1.0); diffuseColor.a = clamp(opacity + s * (1.0 - opacity), 0.0, 1.0); outgoingLight = (outgoingLight - spec) + spec / max(diffuseColor.a, 0.05); }' });
-  M.glass = glass('#141d1a', 0.44); M.tint = glass('#17191a', 0.80); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#1c0202', 0.38); M.redglass = glass('#7c0410', 0.66);
+  M.glass = glass('#141d1a', 0.44); M.tint = glass('#17191a', 0.80); M.lens = glass('#dfe6ea', 0.10); M.redlens = glass('#2a0405', 0.22); M.orangelens = glass('#ff5a00', 0.55); M.amberlens = glass('#ffa000', 0.62); M.redglass = glass('#7c0410', 0.66);
   for (const [k, m] of Object.entries(M)) if (!m.name) m.name = k;
   // thin sheets that can be seen from behind are drawn from both sides; painted panels have linings of their own
   for (const k of ['dark', 'gloss', 'under', 'steel', 'silver', 'mesh', 'lined', 'seat', 'grey', 'trim', 'face', 'rotor', 'coarse', 'cast', 'alloy']) if (M[k]) M[k].side = THREE.DoubleSide;

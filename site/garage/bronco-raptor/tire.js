@@ -122,6 +122,8 @@ function bed() {
     for (let i = 0; i <= ni; i++) for (const t of all) { const q = BED.at(t), s = i / ni * ROUNDS * P, w = angle(s), k = 0.30 + 0.62 * D.smooth(150, 200, Math.abs(t)); pos.push(q.r * Math.cos(w), q.r * Math.sin(w), q.z); nor.push(q.nr * Math.cos(w), q.nr * Math.sin(w), q.nz); uv.push(s / P, 0.985); col.push(k, k, k); }
     for (let i = 0; i < ni; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; idx.push(a, a + m, a + m + 1, a, a + m + 1, a + 1); } const g = geometry(pos, nor, uv, idx); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
 }
+/** The smooth side, without its lettering. */
+const skin = (flip) => { const n = 24 * fewer(6, 3), m = fewer(SIDE.length * 2 - 1, 12), rs = [373, ...Array.from({ length: m - 1 }, (_, i) => 366 + (234 - 366) * i / (m - 2))], low = (r) => (r > 366 ? sideZ(366) - 3 : sideZ(r)), pos = [], nor = [], uv = [], idx = []; for (let i = 0; i <= n; i++) for (const r of rs) { const a = 2 * Math.PI * i / n, dz = (sideZ(r + 1) - sideZ(r - 1)) / 2, l = Math.hypot(1, dz); pos.push(r * Math.cos(a), r * Math.sin(a), low(r)); nor.push(-dz / l * Math.cos(a), -dz / l * Math.sin(a), 1 / l); uv.push(-i / n, sideV(Math.max(RA, r))); } for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; idx.push(a, a + 1, a + m + 1, a, a + m + 1, a + m); } const g = geometry(pos, nor, uv, idx), z = g.index.array; { const q = (k) => pos.slice(k * 3, k * 3 + 3), [a, b, c] = [q(z[0]), q(z[1]), q(z[2])], cz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (cz < 0) for (let i = 0; i < z.length; i += 3) { const t = z[i]; z[i] = z[i + 1]; z[i + 1] = t; } } return flip ? g.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI)) : g; };
 /** The tire in two parts: the tread down to the fine line on the side, and the smooth sides with the lettering. */
 export function buildTire(fine = 1) {
   const L = [], flat = (o, t, opt = {}) => plate(o, t, { e: 0.9, corner: 0, n: 1, ...opt }).translate(0, 0, -t);
@@ -133,9 +135,10 @@ export function buildTire(fine = 1) {
     if (turn === 0) L.push(lay(mid, TOP[0], s0)); else L.push(lay(mid, TOP[0], s0, turn));
   } }
   L.push(bed());
-  const skin = (flip) => { const n = 24 * fewer(6, 3), m = fewer(SIDE.length * 2 - 1, 12), rs = [373, ...Array.from({ length: m - 1 }, (_, i) => 366 + (234 - 366) * i / (m - 2))], low = (r) => (r > 366 ? sideZ(366) - 3 : sideZ(r)), pos = [], nor = [], uv = [], idx = []; for (let i = 0; i <= n; i++) for (const r of rs) { const a = 2 * Math.PI * i / n, dz = (sideZ(r + 1) - sideZ(r - 1)) / 2, l = Math.hypot(1, dz); pos.push(r * Math.cos(a), r * Math.sin(a), low(r)); nor.push(-dz / l * Math.cos(a), -dz / l * Math.sin(a), 1 / l); uv.push(-i / n, sideV(Math.max(RA, r))); } for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; idx.push(a, a + 1, a + m + 1, a, a + m + 1, a + m); } const g = geometry(pos, nor, uv, idx), z = g.index.array; { const q = (k) => pos.slice(k * 3, k * 3 + 3), [a, b, c] = [q(z[0]), q(z[1]), q(z[2])], cz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (cz < 0) for (let i = 0; i < z.length; i += 3) { const t = z[i]; z[i] = z[i + 1]; z[i + 1] = t; } } return flip ? g.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI)) : g; };
   return { tread: merge(L), side: merge([plainColour(skin(false)), plainColour(skin(true)), letters()]) };
 }
+/** The side for a tire seen from some way off. */
+export function farSide() { const k = detail.k; detail.k = Math.min(k, 0.5); try { return merge([plainColour(skin(false)), plainColour(skin(true)), letters()]); } finally { detail.k = k; } }
 /** The same tread for a tire seen from some way off: every block in its place, without the rolled edges and the small bars between them. */
 export function farTread() {
   const L = [], block = (o, t) => { const n = o.length, pos = [], nor = [], idx = [], P = o.map(p => new THREE.Vector2(p[0], p[1])), up = THREE.ShapeUtils.isClockWise(P) ? -1 : 1; for (const p of o) { pos.push(p[0], p[1], 0); nor.push(0, 0, 1); } for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(P, [])) idx.push(a, b, c);
@@ -146,7 +149,7 @@ export function farTread() {
   L.push(bed()); return merge(L);
 }
 /** The weight on it: flat where it meets the ground, a little fuller just above. */
-export function loaded(g) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -300) { const t = Math.min(1, (-300 - y) / 135); p.setZ(i, p.getZ(i) * (1 + 0.028 * Math.sin(Math.PI * t))); } if (y < D.GROUND) p.setY(i, D.GROUND); } return g; }
+export function loaded(g, ground = D.GROUND) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < -300) { const t = Math.min(1, (-300 - y) / 135); p.setZ(i, p.getZ(i) * (1 + 0.028 * Math.sin(Math.PI * t))); } if (y < ground) p.setY(i, ground); } return g; }
 
 // ---- the fine relief, painted: cuts in the tread; on the side the small lettering, the lines round it and the ribs of the letters
 const texture = (src, w, h, colour) => { const t = src instanceof Uint8Array ? new THREE.DataTexture(src, w, h, THREE.RGBAFormat) : new THREE.CanvasTexture(src); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (colour) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };

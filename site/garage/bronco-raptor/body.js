@@ -96,7 +96,7 @@ export function buildBody(M, { note = () => {}, plain = false } = {}) {
     const fuel = [[3250, 758, 12], [3254, 858, 14], [3441, 857, 34], [3438, 741, 12]];
     const quarter = (holes) => lined('quarter', { surf: D.shell, outline: o, holes, ku: knots(2640, uG, 60, [[2716, 76, 9], [3625, 100, 14]]), kv: knots(300, 940, 48, [[880, 58, 5], [476, 20, 5], [814, 6, 4], [D.GROOVE_Y, 14, 9]]), corner: 0, note: say('quarter') });
     if (plain) add('quarter', quarter([]), M.paint); else { add('quarter', merge([quarter([lamp, fuel]), mirrorZ(quarter([lamp]))]), M.paint, false); add('fuel-door', panel({ surf: D.shell, outline: fuel, ku: knots(3246, 3446, 30), kv: knots(736, 864, 12, [[D.GROOVE_Y, 14, 9]]), gap: 1.6, roll: 2, flange: 10, lift: 0.6, corner: 0, note: say('fuel door') }), M.paint, false); }
-    add('gate', lined('gate', { surf: D.shell, outline: [[uG, 323, 6], [D.uOfZ(578), 297, 14], [D.uOfZ(-578), 297, 14], [D.uOfZ(-GATE), 323, 6], [D.uOfZ(-GATE), 930, 8], [uG, 930, 8]], ku: knots(uG, D.uOfZ(-GATE), 80, [[D.uOfZ(520), 104, 32]]), kv: knots(300, 940, 60, [[410, 44, 14], [476, 20, 5], [814, 6, 4], [634, 66, 24]]), note: say('gate') }), M.paint, false);
+    add('gate', lined('gate', { surf: D.shell, outline: [[uG, 323, 6], [D.uOfZ(578), 297, 14], [D.uOfZ(-578), 297, 14], [D.uOfZ(-GATE), 323, 6], [D.uOfZ(-GATE), 930, 8], [uG, 930, 8]], ku: knots(uG, D.uOfZ(-GATE), 80, [[D.uOfZ(515), 68, 38]]), kv: knots(300, 940, 60, [[410, 44, 14], [476, 20, 5], [814, 6, 4], [634, 68, 38]]), note: say('gate') }), M.paint, false);
   }
   // windshield frame
   {

@@ -31,7 +31,8 @@ function shock(B, a, b, { coilFrom = 0.42, res = [90, 40, 0] } = {}) {
   const c = P(0.14).map((v, i) => v + res[i]), d = P(0.5).map((v, i) => v + res[i]); B.both(rod([[0, 0], [24, 1], [29, 8], [29, len(c, d) - 8], [24, len(c, d)], [0, len(c, d)]], c, d), 'gloss'); B.both(rod([[29, 0], [31, 1], [31, 13], [29, 14]], mix(c, d, 0.84), d), 'fox');
 }
 export function buildUnder(M) {
-  const B = new Bag(M, 'under');
+  // what hangs between the frame rails, below the floor: from above nobody sees it
+  const B = new Bag(M, 'under', { name: 'under-middle', holds: (b, z) => z < 480 && b.max.y < (b.min.x > 2450 || b.max.x < 620 ? 325 : 92), seen: (p) => p.y - 300 < 0.30 * Math.hypot(p.x - 1500, p.z) }), W = new Bag(M, 'splash');      // W: the wall before each front tire, which goes with Ford's own bumper
   // frame: two rails that rise over the axles, and what ties them
   const rail = roundPoly([[-32, -58], [32, -58], [32, 58], [-32, 58]], 8, 2), path = [[-560, 150, 430], [-330, 130, 430], [-120, 118, 440], [420, 60, 470], [620, 30, 490], [2150, 30, 500], [2420, 110, 500], [2680, 208, 480], [3180, 208, 480], [3400, 120, 480], [3560, 110, 480]].map(p => V3(...p));
   B.both(sweep(rail, path, { up: [0, 1, 0] }), 'under');
@@ -45,11 +46,12 @@ export function buildUnder(M) {
     const near = (x) => F === D.FLARE_R ? 0.35 + 0.65 * D.smooth(2420, 2620, x) : 1, S = [[-9, -5], [-12, 14], [-58, 27], [-130, 40], [-250, 46], [-470, 46], [-560, 30], [-575, -40]], m = S.length;       // [in from the lip, away from the wheel]
     for (let i = 0; i <= n; i++) { const p = P[i], q = P[Math.max(0, i - 1)], r = P[Math.min(n, i + 1)], dx = r[0] - q[0], dy = r[1] - q[1], l = Math.hypot(dx, dy) || 1, N = [-dy / l, dx / l], end = D.smooth(0, 60, Math.min(p[1] - 60, 200)); for (const [w, h] of S) { const k = w < -200 ? 1 : 0.35 + 0.65 * end; pos.push(p[0] + N[0] * h * k * near(p[0]), p[1] + N[1] * h * k * near(p[0]), Math.max(490, (F === D.FLARE_F && p[0] < -380 ? D.lerp(872, out(p[0]), D.smooth(405, 452, p[1])) : out(p[0])) + w - (1 - end) * 60 - (F === D.FLARE_F ? 0.0034 * Math.max(0, 105 - Math.hypot(p[0] - F.lip[0][0], p[1] - F.lip[0][1])) ** 2 + 20 * D.smooth(190, 120, Math.hypot(p[0] - F.lip[0][0], p[1] - F.lip[0][1])) : 0))); nor.push(0, 0, 0); } }
     for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j; idx.push(a, a + 1, a + m + 1, a, a + m + 1, a + m); }
-    const g = geometry(pos, nor, new Array(pos.length / 3 * 2).fill(0), idx); g.computeVertexNormals(); B.both(twoFaced(g), 'liner');
+    const g = geometry(pos, nor, new Array(pos.length / 3 * 2).fill(0), idx); g.computeVertexNormals(); const low = (i) => F === D.FLARE_F && pos[3 * i] < -380 && P[Math.floor(i / m)][1] < 372, some = (is) => { const h = g.clone(), L = []; for (let i = 0; i < idx.length; i += 3) if (is === [0, 1, 2].every(k => low(idx[i + k]))) L.push(idx[i], idx[i + 1], idx[i + 2]); h.setIndex(L); return h; };
+    B.both(twoFaced(some(false)), 'liner'); if (F === D.FLARE_F) W.both(twoFaced(some(true)), 'liner');
     // the wall inside it, low enough to close the arch and high enough to leave the arms and shafts their way
     const wall = P.filter(p => p[1] > 150).map(p => { const d = Math.hypot(p[0] - mid, p[1]) || 1; return [p[0] + (p[0] - mid) / d * 40, p[1] + p[1] / d * 40, 0]; }); B.both(plate(wall, 6, { e: 0.5, corner: 0, n: 1, back: true }).translate(0, 0, 486), 'liner');
     // push pins that hold it
-    for (let i = 14; i < n - 8; i += 11) { const p = P[i], q = P[i - 1], r = P[i + 1], l = Math.hypot(r[0] - q[0], r[1] - q[1]), N = new THREE.Vector3((r[1] - q[1]) / l, -(r[0] - q[0]) / l, 0); for (const w of [-96, -330]) { const h = w < -200 ? 45 : 34, g = bolt(10, 3, { sides: 16, socket: 3 }).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), N)); B.both(g.translate(p[0] - N.x * h, p[1] - N.y * h, out(p[0]) + w), 'under'); } }
+    for (let i = 14; i < n - 8; i += 11) { const p = P[i], q = P[i - 1], r = P[i + 1], l = Math.hypot(r[0] - q[0], r[1] - q[1]), N = new THREE.Vector3((r[1] - q[1]) / l, -(r[0] - q[0]) / l, 0); for (const w of [-96, -330]) { const h = w < -200 ? 45 : 34, g = bolt(10, 3, { sides: 16, socket: 3 }).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), N)); (F === D.FLARE_F && p[0] < -380 && p[1] < 372 ? W : B).both(g.translate(p[0] - N.x * h, p[1] - N.y * h, out(p[0]) + w), 'under'); } }
   }
   // the flaps: mouldings that grow out of the flare's inner edge and hang behind the tire
   const flap = (L) => B.both(loft(L.map(([y, xf, xb, zi, zo, dy = 0]) => [[xf, y, zi], [xf, y + dy, zo], [xb, y + dy, zo], [xb, y, zi]]), { r: 9 }), 'trim');
@@ -114,5 +116,5 @@ export function buildUnder(M) {
   B.add(bar([1500, 20, 40], [X - 170, 4, 20], 42, 28), 'under'); B.add(bar([200, -10, -150], [1200, 10, -180], 28), 'under');
   B.add(tube([[620, -10, 210], [1240, -16, 230], [1500, -20, 250]], 34, { r: 60 }), 'steel'); B.add(tube([[620, -10, -40], [1100, -16, 130], [1500, -20, 160]], 34, { r: 60 }), 'steel');
   B.add(roundBox(560, 150, 300, 60, 5).translate(1770, -4, 210), 'steel'); for (const [z, e] of [[300, 398], [200, 318]]) B.add(tube([[2040, 0, z], [2420, 40, z + 40], [2700, 215, 330 + (e - 318) * 0.8], [3180, 215, 300 + (e - 318)], [3440, 8, e]], 32, { r: 120, n: 16 }), 'steel');
-  return B.done();
+  const G = B.done(); G.add(W.done()); return G;
 }
