@@ -17,6 +17,7 @@ import { ARMS, TONES, BANDS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf } fro
 import { makeBulk } from './wrist-over.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
 import * as KYOTO from './wrist-kyoto.js';
+import * as STUDIO from './wrist-studio.js';
 import { open as opened, palmMap, PALM } from './wrist-open.js';
 import { layIn, LIES, SHEET } from './wrist-palm.js';
 import { openAhead, PALM_SEED } from './wrist-ahead.js';
@@ -62,6 +63,8 @@ const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [
 const SCENES = {
   kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING },
   beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING },
+  studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), light: STUDIO.LIGHT, evening: STUDIO.EVENING },
+  stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING },
 };
 const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
@@ -904,7 +907,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
 
   // ---- The room behind ---------------------------------------------------------------------------------------------------
   const eye = new THREE.PerspectiveCamera(), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadScene = new THREE.Scene(), size = new THREE.Vector2();
-  let sharp = null, blurred = null, quad = null, behind = null, soften = null;
+  let sharp = null, blurred = null, quad = null, behind = null, soften = null, far_ = null;      // far_: the room out of focus, as behind draws it
   function makeBackdrop() {
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
     sharp = new THREE.WebGLRenderTarget(1, 1, o); blurred = new THREE.WebGLRenderTarget(1, 1, { ...o, depthBuffer: false });
@@ -932,21 +935,19 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` }));
-    behind.frustumCulled = false; behind.renderOrder = -1000; behind.raycast = () => {}; behind.name = 'wrist room';
+    far_ = behind.material; behind.material = room.plain || far_; behind.frustumCulled = false; behind.renderOrder = -1000; behind.raycast = () => {}; behind.name = 'wrist room';
     quad = new THREE.Mesh(g, soften); quad.frustumCulled = false; quadScene.add(quad);
   }
   /** Draws the room as the camera sees it now, ready for the frame. */
   function backdrop() {
     if (moved) lamps();
-    renderer.getDrawingBufferSize(size);
+    renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
     if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
     eye.position.copy(camera.position).multiplyScalar(0.001); eye.quaternion.copy(camera.quaternion); eye.updateMatrixWorld(true);
     eye.fov = camera.fov; eye.zoom = camera.zoom; eye.aspect = camera.aspect; eye.view = camera.view; eye.near = 0.05; eye.far = 30; eye.updateProjectionMatrix();
     const was = { target: renderer.getRenderTarget(), clear: renderer.autoClear, shadows: renderer.shadowMap.autoUpdate };
     room.state.gain.value = 1; room.state.dusk.value = level;
-    const h_ = hair.material.uniforms; h_.pixel.value = 2 * Math.tan(camera.fov * D / 2) / camera.zoom / size.y; h_.day.value = DUSK ** level;
-    h_.sun.value.set(...SCENES[look.scene].light.key.dir).applyQuaternion(pose); h_.sky.value.set(...SCENES[look.scene].light.rim.dir).normalize().applyQuaternion(pose);
     renderer.shadowMap.autoUpdate = false; renderer.autoClear = true;
     renderer.setRenderTarget(sharp); renderer.render(room.scene, eye);
     drawn.calls = renderer.info.render.calls; drawn.triangles = renderer.info.render.triangles;
@@ -954,6 +955,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     soften.uniforms.focus.value = camera.position.length() * 0.001;
     renderer.setRenderTarget(blurred); renderer.render(quadScene, flat);
     renderer.setRenderTarget(was.target); renderer.autoClear = was.clear; renderer.shadowMap.autoUpdate = was.shadows;
+  }
+  /** The hairs are lit by the room's two main lamps. */
+  function hairLight() {
+    const h_ = hair.material.uniforms; h_.pixel.value = 2 * Math.tan(camera.fov * D / 2) / camera.zoom / size.y; h_.day.value = DUSK ** level;
+    h_.sun.value.set(...SCENES[look.scene].light.key.dir).applyQuaternion(pose); h_.sky.value.set(...SCENES[look.scene].light.rim.dir).normalize().applyQuaternion(pose);
   }
   const drawn = { calls: 0, triangles: 0 }, rooms = {};      // rooms: those made so far
   function enterRoom() { room = rooms[look.scene] || (rooms[look.scene] = SCENES[look.scene].make()); room.pose(pose); room.state.own.value = is === 'f' ? mm / GIRTH : 1; }
@@ -1069,7 +1075,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     };
     const press = makePress;
     const [scenes, sceneNow] = group('Scene', Object.values(SCENES).map((s) => s.said)); chosen.scene = sceneNow; scenes.parentElement.classList.add('w3-size');
-    for (const [id, s] of Object.entries(SCENES)) (swatches.scene[id] = press(scenes, `Scene: ${s.name}`, s.name, () => ask.look({ scene: id }))).textContent = s.name.split(' ')[0];
+    for (const [id, s] of Object.entries(SCENES)) (swatches.scene[id] = press(scenes, `Scene: ${s.name}`, s.name, () => ask.look({ scene: id }))).textContent = s.word || s.name.split(' ')[0];
     const [arms, armNow] = group('Arm', Object.values(ARMS).map((a) => a.name)); chosen.arm = armNow; arms.parentElement.classList.add('w3-size');
     for (const [id, a] of Object.entries(ARMS)) (swatches.arm[id] = press(arms, `Arm: ${a.name}`, `${a.name} arm`, () => ask.look({ arm: id }))).textContent = a.name;
     const [size, said] = group('Wrist size', []); said.append(note); note.setAttribute('role', 'status'); size.parentElement.classList.add('w3-size');
@@ -1396,7 +1402,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     },
     dispose() {
       this.close(); panel.remove(); choices.remove(); dark.dispose(); drop(true);
-      if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); behind.material.dispose(); soften.dispose(); }
+      if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); far_.dispose(); soften.dispose(); }
     },
   };
 }
