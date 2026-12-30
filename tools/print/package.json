@@ -1,0 +1,9 @@
+{
+  "name": "bronco-raptor-print-export",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "manifold-3d": "^4.0.0"
+  }
+}

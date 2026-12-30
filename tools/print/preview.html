@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bronco Raptor 3D Print Preview (Port 8939)</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #eef1f5; font-family: system-ui, -apple-system, sans-serif; }
+  #canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #title {
+    position: absolute; top: 14px; left: 16px; padding: 8px 14px;
+    background: rgba(18, 22, 28, 0.86); color: #f6f8fa; border-radius: 8px;
+    font-size: 16px; font-weight: 600; letter-spacing: 0.01em;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  #subtitle { font-size: 12px; font-weight: 400; color: #b9c4d0; margin-top: 2px; }
+  #legend {
+    position: absolute; bottom: 14px; left: 16px; display: flex; flex-wrap: wrap; gap: 6px;
+    max-width: 92%;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+    background: rgba(255, 255, 255, 0.92); color: #1b222c; border-radius: 6px;
+    font-size: 11px; font-weight: 600; border: 1px solid rgba(0,0,0,0.12);
+  }
+  .dot { width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.25); flex: none; }
+  #svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="hud">
+  <div id="title" style="display:none"><div id="titleMain"></div><div id="subtitle"></div></div>
+  <div id="legend"></div>
+  <svg id="svg"></svg>
+</div>
+<script type="module">
+import * as THREE from '/site/watch3d/vendor/three.module.js';
+
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#eef1f5');
+
+// Z-up world (matching CAD / 3D print plates!)
+const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.5, 5000);
+camera.up.set(0, 0, 1);
+
+// Studio 3-point lighting
+const hemi = new THREE.HemisphereLight('#ffffff', '#8c96a4', 0.95);
+hemi.position.set(0, 0, 400);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight('#fffdf8', 1.85);
+keyLight.position.set(-280, -340, 420);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 20;
+keyLight.shadow.camera.far = 1600;
+const d = 320;
+keyLight.shadow.camera.left = -d; keyLight.shadow.camera.right = d;
+keyLight.shadow.camera.top = d; keyLight.shadow.camera.bottom = -d;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight('#dbe9ff', 0.85);
+fillLight.position.set(320, 260, 220);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight('#ffffff', 0.55);
+rimLight.position.set(200, -300, 180);
+scene.add(rimLight);
+
+const rootGroup = new THREE.Group();
+scene.add(rootGroup);
+const bedGroup = new THREE.Group();
+scene.add(bedGroup);
+
+const geoCache = new Map();
+
+/** Parse binary STL ArrayBuffer into Three.js BufferGeometry. */
+function parseBinarySTL(buf) {
+  const dv = new DataView(buf);
+  const nTri = dv.getUint32(80, true);
+  const pos = new Float32Array(nTri * 9);
+  const nor = new Float32Array(nTri * 9);
+  let off = 84;
+  for (let i = 0; i < nTri; i++) {
+    const nx = dv.getFloat32(off, true); off += 4;
+    const ny = dv.getFloat32(off, true); off += 4;
+    const nz = dv.getFloat32(off, true); off += 4;
+    for (let k = 0; k < 3; k++) {
+      const idx = i * 9 + k * 3;
+      pos[idx] = dv.getFloat32(off, true); off += 4;
+      pos[idx + 1] = dv.getFloat32(off, true); off += 4;
+      pos[idx + 2] = dv.getFloat32(off, true); off += 4;
+      nor[idx] = nx; nor[idx + 1] = ny; nor[idx + 2] = nz;
+    }
+    off += 2;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.computeBoundingBox();
+  return g;
+}
+
+async function fetchSTL(url) {
+  if (geoCache.has(url)) return geoCache.get(url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  const buf = await res.arrayBuffer();
+  const g = parseBinarySTL(buf);
+  geoCache.set(url, g);
+  return g;
+}
+
+function clearGroup(g) {
+  while (g.children.length) {
+    const c = g.children[0];
+    g.remove(c);
+    if (c.material && !c.userData.sharedMat) {
+      if (Array.isArray(c.material)) c.material.forEach((m) => m.dispose());
+      else c.material.dispose();
+    }
+  }
+}
+
+function drawBedPlate({ bedX = 330, bedY = 320, showPrimeTower = true } = {}) {
+  clearGroup(bedGroup);
+  // Textured PEI warm-slate build plate (high contrast for both Charcoal Black and bright parts!)
+  const plate = new THREE.Mesh(
+    new THREE.BoxGeometry(bedX, bedY, 2),
+    new THREE.MeshStandardMaterial({ color: '#525864', roughness: 0.78, metalness: 0.08 }),
+  );
+  plate.position.set(bedX / 2, bedY / 2, -1.02);
+  plate.receiveShadow = true;
+  bedGroup.add(plate);
+
+  // Subtle 20 mm grid lines
+  const lines = [];
+  for (let x = 0; x <= bedX; x += 20) lines.push(x, 0, 0.05, x, bedY, 0.05);
+  for (let y = 0; y <= bedY; y += 20) lines.push(0, y, 0.05, bedX, y, 0.05);
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+  bedGroup.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: '#6b7280' })));
+
+  // Usable 10 mm margin border
+  const m = 10;
+  const border = [
+    m, m, 0.12, bedX - m, m, 0.12,
+    bedX - m, m, 0.12, bedX - m, bedY - m, 0.12,
+    bedX - m, bedY - m, 0.12, m, bedY - m, 0.12,
+    m, bedY - m, 0.12, m, m, 0.12,
+  ];
+  const bg = new THREE.BufferGeometry();
+  bg.setAttribute('position', new THREE.Float32BufferAttribute(border, 3));
+  bedGroup.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: '#00a86b' })));
+
+  if (showPrimeTower) {
+    const pt = new THREE.Mesh(
+      new THREE.PlaneGeometry(50, 45),
+      new THREE.MeshBasicMaterial({ color: '#f59e0b', transparent: true, opacity: 0.25, side: THREE.DoubleSide }),
+    );
+    pt.position.set(295, 287.5, 0.14);
+    bedGroup.add(pt);
+  }
+}
+
+function drawStudioFloor(zFloor = 0) {
+  clearGroup(bedGroup);
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(2400, 2400),
+    new THREE.ShadowMaterial({ opacity: 0.16 }),
+  );
+  floor.position.set(0, 0, zFloor - 0.1);
+  floor.receiveShadow = true;
+  bedGroup.add(floor);
+}
+
+function renderCallouts(callouts = []) {
+  const svg = document.getElementById('svg');
+  svg.innerHTML = '';
+  if (!callouts.length) return;
+  const W = window.innerWidth, H = window.innerHeight;
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  for (const c of callouts) {
+    const p = new THREE.Vector3(...c.pos).project(camera);
+    const sx = (p.x * 0.5 + 0.5) * W;
+    const sy = (-p.y * 0.5 + 0.5) * H;
+    const tx = sx + (c.dx ?? 60);
+    const ty = sy + (c.dy ?? -40);
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', sx); line.setAttribute('y1', sy);
+    line.setAttribute('x2', tx); line.setAttribute('y2', ty);
+    line.setAttribute('stroke', '#111827'); line.setAttribute('stroke-width', '1.8');
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', sx); dot.setAttribute('cy', sy); dot.setAttribute('r', '4');
+    dot.setAttribute('fill', '#e0401c'); dot.setAttribute('stroke', '#fff'); dot.setAttribute('stroke-width', '1.5');
+    const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    txt.setAttribute('x', tx + (tx >= sx ? 6 : -6));
+    txt.setAttribute('y', ty + 4);
+    txt.setAttribute('text-anchor', tx >= sx ? 'start' : 'end');
+    txt.setAttribute('font-size', '12'); txt.setAttribute('font-weight', '600');
+    txt.setAttribute('fill', '#111827');
+    txt.textContent = c.text;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    g.append(line, dot, rect, txt);
+    svg.append(g);
+    const bb = txt.getBBox();
+    rect.setAttribute('x', bb.x - 5); rect.setAttribute('y', bb.y - 3);
+    rect.setAttribute('width', bb.width + 10); rect.setAttribute('height', bb.height + 6);
+    rect.setAttribute('rx', '4'); rect.setAttribute('fill', 'rgba(255,255,255,0.92)');
+    rect.setAttribute('stroke', 'rgba(17,24,39,0.25)');
+  }
+}
+
+const matCache = new Map();
+function getSharedMat(it) {
+  const key = `${it.color || '#cccccc'}|${it.roughness ?? 0.42}|${it.metalness ?? 0.1}|${!!it.translucent}|${it.opacity ?? 1.0}`;
+  if (matCache.has(key)) return matCache.get(key);
+  const mat = it.translucent
+    ? new THREE.MeshPhysicalMaterial({
+        color: it.color || '#cccccc',
+        roughness: it.roughness ?? 0.12,
+        metalness: it.metalness ?? 0.05,
+        transparent: true,
+        opacity: it.opacity ?? 0.48,
+        clearcoat: 0.85,
+        depthWrite: false,
+      })
+    : new THREE.MeshStandardMaterial({
+        color: it.color || '#cccccc',
+        roughness: it.roughness ?? 0.42,
+        metalness: it.metalness ?? 0.1,
+      });
+  matCache.set(key, mat);
+  return mat;
+}
+
+window.__printPreview = {
+  ready: true,
+  async setScene({ items = [], bed = null, floorZ = null, background = '#eef1f5', title = '', subtitle = '', legend = [] }) {
+    scene.background = new THREE.Color(background);
+    clearGroup(rootGroup);
+    if (bed) drawBedPlate(bed);
+    else if (floorZ !== null) drawStudioFloor(floorZ);
+    else clearGroup(bedGroup);
+
+    for (const it of items) {
+      const g = await fetchSTL(it.url);
+      const mat = getSharedMat(it);
+      const mesh = new THREE.Mesh(g, mat);
+      mesh.userData.sharedMat = true;
+      mesh.frustumCulled = false;
+      mesh.castShadow = !it.translucent;
+      mesh.receiveShadow = true;
+      if (it.matrix) {
+        mesh.applyMatrix4(new THREE.Matrix4().fromArray(it.matrix));
+      }
+      if (it.rotZ) mesh.rotation.z += (it.rotZ * Math.PI) / 180;
+      if (it.pos) mesh.position.add(new THREE.Vector3(...it.pos));
+      if (it.explode) mesh.position.add(new THREE.Vector3(...it.explode));
+      rootGroup.add(mesh);
+    }
+
+    const tBox = document.getElementById('title');
+    if (title) {
+      tBox.style.display = 'block';
+      document.getElementById('titleMain').textContent = title;
+      document.getElementById('subtitle').textContent = subtitle || '';
+    } else {
+      tBox.style.display = 'none';
+    }
+    const leg = document.getElementById('legend');
+    leg.innerHTML = '';
+    for (const l of legend) {
+      const el = document.createElement('div');
+      el.className = 'chip';
+      el.innerHTML = `<span class="dot" style="background:${l.color}"></span><span>${l.label}</span>`;
+      leg.append(el);
+    }
+    renderer.compile(scene, camera);
+    renderer.render(scene, camera);
+    renderer.getContext().finish();
+  },
+  async setCamera({ eye, target, fov = 28, callouts = [] }) {
+    camera.fov = fov;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.position.set(...eye);
+    camera.lookAt(...target);
+    camera.updateProjectionMatrix();
+    renderer.compile(scene, camera);
+    for (let i = 0; i < 3; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      renderer.render(scene, camera);
+      renderer.getContext().finish();
+    }
+    await new Promise((r) => setTimeout(r, 40));
+    renderCallouts(callouts);
+  },
+  async autoFrame({ azDeg = 35, elDeg = 18, pad = 1.35, fov = 28, targetOffset = [0, 0, 0], callouts = [] } = {}) {
+    const bb = new THREE.Box3().setFromObject(bedGroup.children.length && bedGroup.children[0].geometry.type === 'BoxGeometry' ? bedGroup : rootGroup);
+    if (bb.isEmpty()) return;
+    const center = bb.getCenter(new THREE.Vector3()).add(new THREE.Vector3(...targetOffset));
+    const size = bb.getSize(new THREE.Vector3());
+    const radius = Math.max(10, size.length() * 0.5);
+    camera.fov = fov;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    const dist = (radius * pad) / Math.sin(((fov / 2) * Math.PI) / 180);
+    const az = (azDeg * Math.PI) / 180;
+    const el = (elDeg * Math.PI) / 180;
+    const eye = [
+      center.x - Math.cos(az) * Math.cos(el) * dist,
+      center.y - Math.sin(az) * Math.cos(el) * dist,
+      center.z + Math.sin(el) * dist,
+    ];
+    await this.setCamera({ eye, target: [center.x, center.y, center.z], fov, callouts });
+  },
+  resize(w, h) {
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+  },
+};
+</script>
+</body>
+</html>
