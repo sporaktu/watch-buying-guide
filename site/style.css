@@ -819,6 +819,19 @@ html:has(.wl.sheet){overflow:hidden}
 .w3-styles .w3-swatches{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .w3-styles .w3-swatches::-webkit-scrollbar{display:none}
 .w3-now .w3-not{visibility:hidden}
+/* The light (watch3d/kit/light-panel.js): as many names to a line as fit, and a line for each thing about it that can be moved. */
+.w3-lights{flex:0 0 100%;box-sizing:border-box;padding:8px 16px;color:var(--ink);font:500 14px/1.2 var(--font)}
+.w3-lights-name{display:flex;gap:8px;align-items:baseline}
+.w3-lights-name b{font-weight:500;color:var(--muted)}
+.w3-lights-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));margin:4px -4px 6px -8px}
+.w3-lights-keys button{position:relative;height:34px;padding:0 4px 0 8px;border:0;border-radius:0;background:none;color:var(--muted);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
+.w3-lights-keys button:hover{color:var(--ink)}
+.w3-lights-keys button[aria-pressed="true"]{color:var(--ink)}
+.w3-lights-keys button[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:16px;margin-top:-8px;background:currentColor}
+.w3-lights-row{display:flex;align-items:center;height:40px}
+.w3-lights-row .w3-lights-name{flex:0 0 132px;flex-direction:column;gap:1px}
+.w3-lights-row .w3-slide{margin:0;height:40px}
+@media (pointer:coarse){.w3-lights-keys button{height:44px}.w3-lights-row,.w3-lights-row .w3-slide{height:44px}}
 .w3-slide{flex:1 1 0;min-width:0;height:44px;margin:0 14px 0 8px;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}
 .w3-slide::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--at,30%),var(--muted) var(--at,30%))}
 .w3-slide::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--at,30%),var(--muted) var(--at,30%))}

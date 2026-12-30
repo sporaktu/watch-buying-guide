@@ -24,36 +24,37 @@ const D = Math.PI / 180;
  *    room     for a room with a day and a dusk: how much of each, by colour, and of the sun's patches on its floor
  *    open     for a room under this very light: the sky overhead and at the horizon, what the ground sends back, the glow round
  *             the sun [colour, how tight], and which lamps are lit (`src`: 1 ceiling panels, 2 a window, 3 a lamp, 4 a flame, 5 street lamps)
+ *    hot      how bright the sun or the moon itself is in what the steel mirrors
  *    dark     how far the eye is into the night, 0 to 1: what lights itself goes down by it; lume: how strong lume looks then
  *    rods     how much the eye sees with its rods; hair: how lit the hairs of the arm are; grey: what steel made neutral takes on
  *    lens     whether the light is small and hard enough for a domed crystal to show what it does to it */
 export const LIGHTS = {
   day: { said: 'By day', word: 'Day' }, dusk: { said: 'Evening, lamps lit', word: 'Evening' },
-  desk: { said: 'Desk lamp', word: 'Desk lamp', sun: [52, 24], key: [1.0, 0xffe2bd, 2.6, 0.95], moves: 'lamp', lens: true,
-    room: { day: [0.018, 0.02, 0.026], dusk: [2.7, 2.6, 2.5], sun: 0 }, open: { zen: [0.24, 0.205, 0.165], hor: [0.17, 0.145, 0.115], ground: [0.17, 0.145, 0.115], src: 3, lamp: [15, 12, 8.6] },
-    hair: 0.5, grey: [1.1, 1.0, 0.86] },
-  office: { said: 'Office panels', word: 'Office', sun: [78, 160], key: [0.34, 0xf2f7ff, 6, 0.45],
-    open: { zen: [0.46, 0.475, 0.48], hor: [0.40, 0.41, 0.41], ground: [0.27, 0.27, 0.265], src: 1, lamp: [2.9, 3.05, 3.05] }, hair: 0.8 },
-  window: { said: 'Window light', word: 'Window', sun: [30, -68], key: [0.78, 0xeaf1ff, 6, 0.8], moves: 'way',
-    room: { day: [0.66, 0.70, 0.76], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.20, 0.205, 0.21], hor: [0.17, 0.175, 0.18], ground: [0.16, 0.16, 0.16], src: 2, lamp: [2.5, 2.8, 3.2] }, hair: 0.75 },
-  sun: { said: 'Midday sun', word: 'Sun', sun: [52, -48], key: [1.75, 0xfff3df, 0.8, 1], moves: 'sun', lens: true,
-    room: { day: [0.56, 0.60, 0.65], dusk: [0, 0, 0], sun: 1.7 }, open: { zen: [0.11, 0.23, 0.50], hor: [0.60, 0.72, 0.84], ground: [0.46, 0.45, 0.42], glow: [1.3, 1.15, 0.95, 60] }, hair: 1.25 },
-  overcast: { said: 'Overcast', word: 'Overcast', sun: [80, -90], key: [0.24, 0xf3f7ff, 6, 0.25],
-    room: { day: [0.60, 0.635, 0.68], dusk: [0, 0, 0], sun: 0 }, open: { zen: [1.02, 1.06, 1.12], hor: [0.50, 0.53, 0.57], ground: [0.27, 0.28, 0.28] }, hair: 0.85 },
-  shade: { said: 'Open shade', word: 'Shade', sun: [70, -20], key: [0.26, 0xdfeaff, 6, 0.4],
-    open: { zen: [0.30, 0.45, 0.78], hor: [0.52, 0.63, 0.80], ground: [0.27, 0.30, 0.34] }, hair: 0.7 },
-  golden: { said: 'Golden hour', word: 'Golden', sun: [13, -30], key: [1.5, 0xffa862, 1.1, 1], moves: 'sun', lens: true,
-    room: { day: [0.70, 0.43, 0.22], dusk: [0.9, 0.8, 0.8], sun: 0 }, open: { zen: [0.20, 0.23, 0.36], hor: [0.78, 0.50, 0.28], ground: [0.27, 0.19, 0.115], glow: [3.0, 1.55, 0.55, 9] }, hair: 1, grey: [1.14, 0.98, 0.78] },
-  blue: { said: 'Blue hour', word: 'Blue hour', sun: [24, -20], key: [0.09, 0x9fb8ff, 6, 0.4],
-    room: { day: [0.055, 0.082, 0.155], dusk: [0.25, 0.25, 0.3], sun: 0 }, open: { zen: [0.050, 0.085, 0.215], hor: [0.15, 0.17, 0.27], ground: [0.030, 0.038, 0.062], glow: [0.20, 0.10, 0.055, 4] }, dark: 0.45, lume: 0.3, rods: 0.3, hair: 0.14 },
-  moon: { said: 'Full moon', word: 'Full moon', sun: [44, -46], key: [0.17, 0xc8d8ff, 0.9, 1], moves: 'moon', lens: true,
-    room: { day: [0.0085, 0.0105, 0.0145], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.0065, 0.0095, 0.0165], hor: [0.011, 0.014, 0.021], ground: [0.0065, 0.0075, 0.0095], glow: [0.05, 0.058, 0.075, 90] }, dark: 0.9, lume: 0.8, rods: 1, hair: 0.05 },
-  dark: { said: 'New moon', word: 'New moon', sun: [60, -40], key: [0.004, 0x9fb4e0, 6, 0], moves: 'since',
+  desk: { said: 'Desk lamp', word: 'Lamp', sun: [50, 22], key: [1.5, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: true,
+    room: { day: [0.02, 0.022, 0.028], dusk: [2.7, 2.75, 2.85], sun: 0 }, open: { zen: [0.20, 0.182, 0.158], hor: [0.25, 0.225, 0.192], ground: [0.22, 0.197, 0.168], src: 3, lamp: [17, 14.2, 10.8] },
+    hair: 0.6, grey: [1.06, 1.0, 0.92] },
+  office: { said: 'Office panels', word: 'Office', sun: [78, 160], key: [0.34, 0xf0f6ff, 6, 0.45],
+    open: { zen: [0.42, 0.44, 0.455], hor: [0.36, 0.375, 0.385], ground: [0.25, 0.255, 0.255], src: 1, lamp: [2.6, 2.8, 2.9] }, hair: 0.8 },
+  window: { said: 'Window light', word: 'Window', sun: [34, -72], key: [1.15, 0xf0f4ff, 6, 0.8], moves: 'way',
+    room: { day: [0.74, 0.77, 0.82], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.25, 0.255, 0.265], hor: [0.21, 0.215, 0.225], ground: [0.18, 0.18, 0.18], src: 2, lamp: [3.3, 3.5, 3.8] }, hair: 0.75 },
+  sun: { said: 'Sunny day', word: 'Sunny', sun: [42, -18], key: [2.4, 0xfff4e2, 0.8, 1], moves: 'sun', lens: true, hot: 110,
+    room: { day: [0.44, 0.465, 0.50], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.145, 0.182, 0.232], hor: [0.47, 0.52, 0.565], ground: [0.36, 0.345, 0.31], glow: [2.2, 2.1, 1.95, 26] }, hair: 1.25 },
+  overcast: { said: 'Overcast', word: 'Overcast', sun: [80, -90], key: [0.22, 0xf5f8ff, 6, 0.25],
+    room: { day: [0.55, 0.575, 0.605], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.90, 0.93, 0.97], hor: [0.45, 0.47, 0.495], ground: [0.24, 0.245, 0.245] }, hair: 0.85 },
+  shade: { said: 'Open shade', word: 'Shade', sun: [70, -20], key: [0.24, 0xe8f3ff, 6, 0.4],
+    open: { zen: [0.36, 0.45, 0.55], hor: [0.55, 0.61, 0.66], ground: [0.26, 0.28, 0.29] }, hair: 0.7 },
+  golden: { said: 'Golden hour', word: 'Golden', sun: [15, -112], key: [2.2, 0xffc08a, 1.1, 1], moves: 'sun', lens: true, hot: 80,
+    room: { day: [0.60, 0.46, 0.29], dusk: [0.9, 0.8, 0.7], sun: 0 }, open: { zen: [0.23, 0.245, 0.285], hor: [0.62, 0.50, 0.36], ground: [0.25, 0.205, 0.155], glow: [2.8, 1.75, 0.85, 12] }, hair: 1, grey: [1.06, 0.99, 0.90] },
+  blue: { said: 'Blue hour', word: 'Blue hour', sun: [24, -20], key: [0.12, 0xb4c6ff, 6, 0.4],
+    room: { day: [0.076, 0.108, 0.155], dusk: [0.4, 0.38, 0.38], sun: 0 }, open: { zen: [0.062, 0.098, 0.165], hor: [0.145, 0.172, 0.22], ground: [0.038, 0.044, 0.060], glow: [0.20, 0.115, 0.075, 4] }, dark: 0.4, lume: 0.22, rods: 0.35, hair: 0.16 },
+  moon: { said: 'Full moon', word: 'Full moon', sun: [44, -46], key: [0.34, 0xdde4f4, 0.9, 1], moves: 'moon', lens: true, hot: 9,
+    room: { day: [0.017, 0.0195, 0.0245], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.014, 0.0175, 0.0250], hor: [0.025, 0.0285, 0.0375], ground: [0.0140, 0.0150, 0.0172], glow: [0.09, 0.10, 0.118, 60] }, dark: 0.9, lume: 0.75, rods: 1, hair: 0.05 },
+  dark: { said: 'New moon', word: 'New moon', sun: [60, -40], key: [0.004, 0xb4c4e8, 6, 0], moves: 'since',
     room: { day: [0.0011, 0.0013, 0.0018], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.0010, 0.0013, 0.0019], hor: [0.0014, 0.0017, 0.0023], ground: [0.0006, 0.0007, 0.0009] }, dark: 1, lume: 0.92, rods: 1, hair: 0.004 },
-  street: { said: 'Street lamps', word: 'Street', sun: [58, 40], key: [0.42, 0xffb871, 1.4, 1], moves: 'lamp', lens: true,
-    open: { zen: [0.009, 0.010, 0.018], hor: [0.040, 0.030, 0.026], ground: [0.042, 0.029, 0.017], src: 5, lamp: [9, 5.6, 2.6] }, dark: 0.55, lume: 0.35, rods: 0.35, hair: 0.2, grey: [1.17, 0.98, 0.74] },
-  candle: { said: 'Candlelight', word: 'Candle', sun: [20, 32], key: [0.42, 0xff9640, 3, 1], moves: 'lamp', lens: true,
-    room: { day: [0.0015, 0.0018, 0.0025], dusk: [0.52, 0.42, 0.30], sun: 0 }, open: { zen: [0.026, 0.015, 0.0065], hor: [0.040, 0.023, 0.010], ground: [0.050, 0.028, 0.012], src: 4, lamp: [15, 8, 2.7] }, dark: 0.5, lume: 0.3, rods: 0.12, hair: 0.2, grey: [1.17, 0.98, 0.74] },
+  street: { said: 'Street lamps', word: 'Street', sun: [58, 40], key: [0.62, 0xffbe7c, 1.4, 1], moves: 'lamp', lens: true,
+    open: { zen: [0.016, 0.0155, 0.018], hor: [0.064, 0.050, 0.041], ground: [0.058, 0.042, 0.027], src: 5, lamp: [9, 5.8, 3.0] }, dark: 0.5, lume: 0.16, rods: 0.3, hair: 0.2, grey: [1.12, 0.98, 0.80] },
+  candle: { said: 'Candlelight', word: 'Candle', sun: [24, 40], key: [1.5, 0xffb06c, 3, 1], moves: 'lamp', lens: true,
+    room: { day: [0.0015, 0.0018, 0.0025], dusk: [0.62, 0.50, 0.38], sun: 0 }, open: { zen: [0.036, 0.024, 0.0135], hor: [0.075, 0.050, 0.028], ground: [0.090, 0.060, 0.033], src: 4, lamp: [15, 8.6, 3.4] }, dark: 0.4, lume: 0.12, rods: 0.12, hair: 0.2, grey: [1.14, 0.98, 0.78] },
 };
 export const FIRST = { lit: '', sun: null, bright: 0, warm: 0 };
 const has = (list, k) => Object.prototype.hasOwnProperty.call(list, k), hold = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -100,51 +101,68 @@ export function resolve(look, scene, name = look.lit) {
     dark: c.dark || 0, lume: c.lume || 0, rods: c.rods || 0, hair: c.hair ?? 1, grey: c.grey || [1, 1, 1], lens: !!c.lens };
 }
 
+/** The sun or the moon itself in what the steel mirrors, as wide as the eye sees it: with the glare round it, some 2 degrees and not half a one. */
+const BLAZE = 'uniform vec3 hot; vec3 blaze( vec3 d ) { float k = max( dot( d, sunWay ), 0.0 ); return hot * ( pow( k, 2600.0 ) + 0.05 * pow( k, 220.0 ) + 0.006 * pow( k, 30.0 ) ); }';
 /** The sky and the lamps of a light as a shader reads them, for a room that stands under them (`open`): openAt(d) is what comes from the
  *  way d, in the room's axes; openOn(n) what falls on a matt face that looks along n, beside a white one in the day. */
 export const OPEN = `
-  uniform vec3 zen, hor, ground, sunAt, lamp; uniform vec4 glow; uniform float src;
+  uniform vec3 zen, hor, ground, sunWay, lamp; uniform vec4 glow; uniform float src;
+  ${BLAZE}
   vec3 openAt( vec3 d ) {
     float up = max( d.z, 0.0 ); vec3 c = mix( mix( hor, zen, pow( up, 0.55 ) ), ground, smoothstep( 0.02, -0.10, d.z ) );
-    c += glow.rgb * pow( max( dot( d, sunAt ), 0.0 ), glow.w ) * smoothstep( -0.12, 0.05, d.z );
+    float near = max( dot( d, sunWay ), 0.0 ); c += glow.rgb * ( pow( near, glow.w ) + 0.30 * pow( near, max( glow.w * 0.12, 1.5 ) ) ) * smoothstep( -0.12, 0.05, d.z );
+    if ( src == 0.0 ) {      // what stands on the horizon out of doors, low and dark: it is what draws a line in polished steel
+      float a = atan( d.x, d.y ), rise = 0.075 + 0.030 * sin( a * 3.0 + 0.7 ) + 0.022 * sin( a * 7.0 + 2.0 ) + 0.012 * sin( a * 17.0 );
+      c = mix( c, ground * vec3( 0.46, 0.50, 0.47 ), smoothstep( rise + 0.010, rise - 0.010, d.z ) * smoothstep( -0.05, -0.02, d.z ) );
+    }
+    if ( src > 1.5 && src < 4.5 && d.z > -0.05 ) {      // a room's walls: doors, shelves and what stands before them, some pale and some dark
+      float a = atan( d.x, d.y ) * 1.9, b = smoothstep( -0.12, 0.12, sin( a * 1.7 + 0.6 ) + 0.6 * sin( a * 3.1 + 2.0 ) ); c *= mix( mix( 0.50, 1.55, b ), 1.0, smoothstep( 0.46, 0.52, d.z ) );
+    }
+    {
+      // and who wears the watch: shoulders and a head, between it and the sky behind
+      float b = atan( d.x, - d.y ), h = asin( clamp( d.z, -1.0, 1.0 ) ), them = min( max( abs( b ) - 0.62, h - 0.62 + 0.25 * b * b ), length( vec2( b, ( h - 0.80 ) * 0.8 ) ) - 0.24 );
+      c = mix( c, ground * vec3( 0.32, 0.34, 0.38 ), smoothstep( 0.05, -0.05, them ) * step( 0.0, - d.y ) * ( src == 1.0 ? 0.6 : 1.0 ) );
+    }
+    c += blaze( d );
     if ( src == 1.0 && d.z > 0.2 ) {      // panels let into a ceiling
       vec2 q = d.xy / d.z * 1.55 + vec2( 0.55, 0.35 ), p = abs( fract( q / vec2( 1.8, 2.4 ) + 0.5 ) - 0.5 ) * vec2( 1.8, 2.4 ); float s = 0.012 + 0.01 * length( q );
       c = mix( c, lamp, smoothstep( 0.30 + s, 0.30 - s, p.x ) * smoothstep( 0.60 + s, 0.60 - s, p.y ) * smoothstep( 6.5, 4.5, length( q ) ) );
     } else if ( src == 2.0 ) {      // a window with two panes, brighter towards the sky
-      vec3 a = normalize( vec3( sunAt.xy, 0.34 * length( sunAt.xy ) ) ), r = normalize( vec3( a.y, - a.x, 0.0 ) ), u = cross( r, a ); float k = dot( d, a );
+      vec3 a = normalize( vec3( sunWay.xy, 0.34 * length( sunWay.xy ) ) ), r = normalize( vec3( a.y, - a.x, 0.0 ) ), u = cross( r, a ); float k = dot( d, a );
       if ( k > 0.05 ) { vec2 q = vec2( dot( d, r ), dot( d, u ) ) / k, e = abs( q ) - vec2( 0.62, 0.52 );
         c = mix( c, lamp * mix( 0.62, 1.12, smoothstep( -0.5, 0.5, q.y ) ), smoothstep( 0.015, -0.015, max( e.x, e.y ) ) * smoothstep( 0.022, 0.034, abs( q.x ) ) ); }
     } else if ( src > 2.5 ) {      // a lamp, a flame, a row of street lamps: what of it is wide enough to be seen in the steel, and the air round it
-      float k = dot( d, sunAt ), wide = src == 3.0 ? 0.985 : src == 4.0 ? 0.9985 : 0.9975;
-      c += lamp * ( smoothstep( wide, mix( wide, 1.0, 0.35 ), k ) + ( src == 4.0 ? 0.030 : src == 3.0 ? 0.022 : 0.004 ) * pow( max( k, 0.0 ), 5.0 ) );
-      if ( src == 5.0 ) for ( int i = 0; i < 3; i ++ ) { float t = float( i ), s = i == 1 ? -1.0 : 1.0; vec3 a = normalize( vec3( sunAt.x * s - sunAt.y * 0.5 * s, sunAt.y * s + sunAt.x * 0.5, sunAt.z * ( 0.42 - 0.12 * t ) ) ); c += lamp * ( 0.8 - 0.2 * t ) * smoothstep( 0.9985, 0.9994, dot( d, a ) ); }
+      float k = dot( d, sunWay ), wide = src == 3.0 ? 0.978 : src == 4.0 ? 0.9985 : 0.9975;
+      c += lamp * ( smoothstep( wide, mix( wide, 1.0, 0.35 ), k ) + ( src == 4.0 ? 0.030 : src == 3.0 ? 0.034 : 0.004 ) * pow( max( k, 0.0 ), 5.0 ) );
+      if ( src == 5.0 ) for ( int i = 0; i < 3; i ++ ) { float t = float( i ), s = i == 1 ? -1.0 : 1.0; vec3 a = normalize( vec3( sunWay.x * s - sunWay.y * 0.5 * s, sunWay.y * s + sunWay.x * 0.5, sunWay.z * ( 0.42 - 0.12 * t ) ) ); c += lamp * ( 0.8 - 0.2 * t ) * smoothstep( 0.9985, 0.9994, dot( d, a ) ); }
     }
     return c;
   }
   vec3 openOn( vec3 n ) {
-    vec3 e = mix( ground, 0.55 * hor + 0.45 * zen, 0.5 + 0.5 * n.z ) + glow.rgb * 3.0 / ( glow.w + 3.0 ) * max( dot( n, sunAt ), 0.0 );
-    if ( src == 1.0 ) e += lamp * 0.13 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunAt ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunAt ), 0.0 );
+    vec3 e = mix( ground, 0.55 * hor + 0.45 * zen, 0.5 + 0.5 * n.z ) + glow.rgb * ( 3.0 / ( glow.w + 3.0 ) + 0.30 * 3.0 / ( max( glow.w * 0.12, 1.5 ) + 3.0 ) ) * max( dot( n, sunWay ), 0.0 );
+    if ( src == 1.0 ) e += lamp * 0.13 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunWay ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunWay ), 0.0 );
     return e;
   }`;
 /** The uniforms of both kinds of room, and how a resolved light fills them. */
-export const makeShine = () => ({ byDay: { value: new THREE.Vector3() }, byDusk: { value: new THREE.Vector3() }, bySun: { value: 1 }, zen: { value: new THREE.Vector3() }, hor: { value: new THREE.Vector3() }, ground: { value: new THREE.Vector3() }, sunAt: { value: new THREE.Vector3(0, 0, 1) },
+export const makeShine = () => ({ byDay: { value: new THREE.Vector3() }, byDusk: { value: new THREE.Vector3() }, bySun: { value: 1 }, zen: { value: new THREE.Vector3() }, hor: { value: new THREE.Vector3() }, ground: { value: new THREE.Vector3() }, sunWay: { value: new THREE.Vector3(0, 0, 1) }, hot: { value: new THREE.Vector3() },
   lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, sunOn: { value: new THREE.Vector3() } });
 export function shine(u, l) {
   if (l.room) { u.byDay.value.set(...l.room.day); u.byDusk.value.set(...l.room.dusk); u.bySun.value = l.room.sun; }
   for (const k of ['zen', 'hor', 'ground', 'lamp']) u[k].value.set(...l.open[k]);
-  u.glow.value.set(...l.open.glow); u.src.value = l.open.src; u.sunAt.value.set(...l.dir); u.sunOn.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.key.share * 2.3 / Math.PI);
+  u.glow.value.set(...l.open.glow); u.src.value = l.open.src; u.sunWay.value.set(...l.dir); u.hot.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.hot || 0); u.sunOn.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.key.share * 2.3 / Math.PI);
 }
 
 /** What a room's shader needs to be drawn in any light: its own text, twice. By day (dusk 0) it is what comes in at the windows, at
  *  dusk (1) what the lamps give; each is weighed (byDay, byDusk) and they are summed, as light is. The text itself is not changed for the
  *  two looks it has of its own: this is another program, made when it is first wanted. */
 export function lightly(fragment) {
-  return fragment.replace(/uniform float dusk;/, 'float dusk; uniform vec3 byDay, byDusk; uniform float bySun; vec4 drawn_;')
+  return fragment.replace(/uniform float dusk;/, `float dusk; uniform vec3 byDay, byDusk, sunWay; uniform float bySun; vec4 drawn_; ${BLAZE}`)
     .replace(/void main\(\)\s*\{/, 'void one_() {').replaceAll('gl_FragColor', 'drawn_')
     .replace(/(float s = )(\( 1\.0 - dusk \) \* \( 1\.0 - dusk \) \* sunAt)/, '$1bySun * $2') + `
     void main() {
       dusk = 0.0; one_(); vec4 a = drawn_;
       dusk = 1.0; one_(); gl_FragColor = vec4( a.rgb * byDay + drawn_.rgb * byDusk, a.a );
+      if ( glare > 1.0 ) gl_FragColor.rgb += blaze( normalize( vP - vec3( 0.0, 0.0, 0.02 ) ) );      // the watch is in the sun, so it sees it
     }`;
 }
 

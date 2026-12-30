@@ -119,7 +119,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   const QUIET = ['turn', 'night', 'compare', 'full'];
   // What gives way when the line is short, in this order: a control goes into More, the places to look from become a menu, the gaps close.
   const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'wrist', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
-  for (const id of QUIET) line(id).addEventListener('click', (ev) => { if (id === 'night' && now.worn) ev.stopPropagation(); press(id); });      // on the wrist it opens the light, as Wrist settings
+  for (const id of QUIET) line(id).addEventListener('click', () => press(id));
   const moreB = line('more'); moreB.append('More'); moreB.insertAdjacentHTML('beforeend', svg(UP, 14));
   const stopNow = () => (now.handle && now.handle.wrist ? now.handle.wrist.stop : '');
   const control = (id) => (now.controls || []).find((c) => c.id === id);
@@ -171,7 +171,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
     if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => act.configure(!now.configure) });
     if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
-    for (const id of ['zoom-in', 'zoom-out', 'reset', ...QUIET.filter((q) => gone.has(q))]) { const c = control(id); if (c && !(c.id === 'turn' && now.worn)) all.push({ words: c.label, key: c.hint, stay: /^zoom/.test(id), act: () => id === 'night' && now.worn ? setTimeout(() => press(id)) : press(id) }); }
+    for (const id of ['zoom-in', 'zoom-out', 'reset', ...QUIET.filter((q) => gone.has(q))]) { const c = control(id); if (c && !(c.id === 'turn' && now.worn)) all.push({ words: c.label, key: c.hint, stay: /^zoom/.test(id), act: () => press(id) }); }
     all.push({ words: now.share, stay: true, mark: 'share-lbl', act: (b) => act.share(b) });
     if (!now.flat) all.push({ words: 'Flat dials', act: () => act.flat() });
     return all;

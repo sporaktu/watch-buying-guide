@@ -1115,17 +1115,16 @@ export async function mount(container, options = {}) {
     // A control is one entry like those in CONTROLS below. Each gives, for how it stands now, { icon, label, title } and,
     // where the label alone is too short for a screen reader, name (which must hold the label's words). One with two
     // states gives off and on, and state(), which says which; the button keeps the width of the longer label.
-    const facesOf = (c) => (c.state ? [c.off, c.on, ...(c.worn ? [c.worn] : [])] : [c]), faceOf = (c) => (c.worn && worn ? 2 : c.state && c.state() ? 1 : 0);      // worn: what it is on the wrist
     /** The button of a control, put in `row`. Its sync() writes the words, the picture and the title for the state now. */
     function tile(row, c) {
       const b = make('button', `w3-tile${c.main ? ' w3-main' : ''}`), picture = make('span', 'w3-icon'), words = make('span', 'w3-words');
-      const faces = facesOf(c);
+      const faces = c.state ? [c.off, c.on] : [c];
       b.type = 'button';
       words.append(...faces.map((f) => { const w = make('span'); w.textContent = f.label; return w; }));
       b.append(picture, words);
       let drawn = null;
       b.sync = () => {
-        const n = faceOf(c), f = faces[n], hint = f.hint || c.hint;
+        const n = c.state && c.state() ? 1 : 0, f = faces[n], hint = f.hint || c.hint;
         if (drawn !== f.icon) { drawn = f.icon; picture.innerHTML = drawing(f.icon); }
         faces.forEach((_, i) => { words.children[i].classList.toggle('w3-not', i !== n); });
         b.title = hint ? `${f.title} (${hint})` : f.title;
@@ -1147,15 +1146,14 @@ export async function mount(container, options = {}) {
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to just the watch' } },
-      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, sleeve, cuff, skin tone, hair and wedding band', name: 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', act: () => openArm(!armOpen || armLit) },
+      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, sleeve, cuff, skin tone, hair and wedding band', name: 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', act: () => openArm(!armOpen) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
       { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view' },
       turn.able && { id: 'turn', keys: [' '], hint: 'Space', onWatch: true, act: () => setTurn(!turn.on), state: () => turn.on,   // on a button, space presses it
         off: { icon: 'turn', label: 'Turn', title: 'Turn the watch slowly', name: 'Turn the watch slowly' },
         on: { icon: 'stop', label: 'Stop turning', title: 'Stop turning' } },
-      { id: 'night', keys: ['n'], hint: 'N', act: () => (worn ? openArm(!armOpen || !armLit, true) : turnNight()), key: () => turnNight(), state: () => night.on,
-        worn: { icon: 'sun', label: 'Light', title: 'Sun, shade, lamps or moon, and how it falls', name: 'Light: sun, shade, lamps or moon', hint: '' },
+      { id: 'night', keys: ['n'], hint: 'N', act: () => turnNight(), state: () => night.on,
         off: { icon: 'moon', label: 'Night', title: 'See the lume in the dark', name: 'Night view' },
         on: { icon: 'sun', label: 'Day', title: 'Back to the light', name: 'Day view' } },
       typeof options.onCompare === 'function' && { id: 'compare', keys: ['c'], hint: 'C', act: () => options.onCompare(),
@@ -1173,7 +1171,7 @@ export async function mount(container, options = {}) {
     const backCmpBtn = CONTROLS.some((c) => c.id === 'back-compare') ? tiles[CONTROLS.findIndex((c) => c.id === 'back-compare')] : null;
     const wristBtn = tiles[CONTROLS.findIndex((c) => c.id === 'wrist')];
     const armBtn = tiles[CONTROLS.findIndex((c) => c.id === 'wrist-set')], ARM = 'wbm-wrist-open';
-    let armOpen = false, armLit = false, pressedAt = null;      // armLit: only the light of the settings is shown
+    let armOpen = false, pressedAt = null;
     try { armOpen = sessionStorage.getItem(ARM) === '1'; } catch (e) { /* no storage */ }
     const syncBackCmp = () => {
       const fromCmp = !!(backCmpBtn && worn && options.backCompare && options.backCompare.shown());
@@ -1184,13 +1182,13 @@ export async function mount(container, options = {}) {
       syncBackCmp();
       armBtn.hidden = !worn;
       armBtn.setAttribute('aria-expanded', armOpen ? 'true' : 'false');
-      if (wrist) { wrist.choices.classList.toggle('w3-shut', !armOpen); wrist.choices.classList.toggle('w3-lit', armLit); }
+      if (wrist) wrist.choices.classList.toggle('w3-shut', !armOpen);
       syncFull();
     };
     if (backCmpBtn) backCmpBtn.hidden = true;
     armBtn.hidden = true;
-    const openArm = (open, light = false) => {
-      armOpen = open; armLit = open && light;
+    const openArm = (open) => {
+      armOpen = open;
       try { sessionStorage.setItem(ARM, open ? '1' : '0'); } catch (e) { /* no storage */ }
       syncArm();
     };
@@ -1209,7 +1207,7 @@ export async function mount(container, options = {}) {
     syncKeys = () => { syncBackCmp(); for (const b of tiles) b.sync(); tellControls(); };
     /** The controls as they stand now, for a page that draws a line of its own from them (options.onControls). */
     const controlsNow = () => CONTROLS.map((c, i) => {
-      const on = !!(c.state && c.state()), f = facesOf(c)[faceOf(c)];
+      const on = !!(c.state && c.state()), f = c.state ? (on ? c.on : c.off) : c;
       return { id: c.id, icon: drawing(f.icon), label: f.label, name: f.name || f.label, title: f.title, hint: f.hint || c.hint || '', on, hidden: tiles[i].hidden, open: tiles[i].getAttribute('aria-expanded') === 'true', act: c.act };
     });
     function tellControls() { if (typeof options.onControls === 'function') options.onControls(); }
@@ -1459,7 +1457,7 @@ export async function mount(container, options = {}) {
       const c = KEYED.find((x) => x.keys && x.keys.includes(ev.key.toLowerCase()));
       if (!c || (c.onWatch && ev.target !== canvas && asWatch !== true) || (!c.inLists && ev.target.tagName === 'SELECT')) return;
       if (!current && !(c.always && c.always())) return;
-      (c.key || c.act)();
+      c.act();
       ev.preventDefault();
     };
     listen(canvas, 'keydown', onKey);

@@ -84,7 +84,7 @@ const paper = (state, { pool, edge, shade }) => new THREE.ShaderMaterial({
       vec2 q = ( at - vec2( -0.12, 0.30 ) ) * vec2( 1.0, 0.92 );
       vec3 c = mix( ${v3(edge)}, ${v3(pool)}, exp( - dot( q, q ) / 0.23 ) ) * open;
       #ifdef LIT
-        c *= ( openOn( vec3( 0.0, 0.0, 1.0 ) ) + sunOn * max( sunAt.z, 0.12 ) ) * 1.15;
+        c *= ( openOn( vec3( 0.0, 0.0, 1.0 ) ) + sunOn * max( sunWay.z, 0.12 ) ) * 1.15;
       #else
         c *= mix( vec3( 1.0 ), vec3( 0.30, 0.215, 0.14 ), dusk );
       #endif
