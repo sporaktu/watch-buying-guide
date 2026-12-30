@@ -20,11 +20,11 @@ const AIR = { n: [128, 50, 34], box: [-1000, FLOOR, 0, 4300, 1540, 1300] }, GROU
 /** The large smooth skins, where a streak shows most. */
 const WIDE = /^(paint|flare|roof|lowgloss)$/;
 /** How much of the light that falls on it a part gives back. The paint's changes with its colour; this is the middle of the eight. */
-const GIVES = { granite: 0.32, sandstone: 0.36, dirt: 0.24, sand: 0.28, castalu: 0.42, skid: 0.4, bronze: 0.3, exhaust: 0.35, foil: 0.5, chassis: 0.05, foxmetal: 0.2, kingblue: 0.25, kingspring: 0.12, springsilver: 0.5, chromed: 0.5, paint: 0.30, flare: 0.28, silver: 0.50, alloy: 0.42, cast: 0.5, satin: 0.35, chrome: 0.6, mirror: 0.6, forged: 0.25, steel: 0.3, iron: 0.18, rotor: 0.35, letter: 0.7, roof: 0.07, grey: 0.12, seat: 0.05, fox: 0.2, clear: 0.3, frost: 0.4, lamp: 0.4, guide: 0.4, pipe: 0.5, red: 0.12, rim: 0.12 };
+const GIVES = { fascia: 0.34, graphite: 0.18, bright: 0.4, accent: 0.3, seatcloth: 0.08, headliner: 0.03, carpet: 0.03, floor: 0.04, chromed: 0.5, screen: 0.1, granite: 0.32, sandstone: 0.36, dirt: 0.24, sand: 0.28, castalu: 0.42, skid: 0.4, bronze: 0.3, exhaust: 0.35, foil: 0.5, chassis: 0.05, foxmetal: 0.2, kingblue: 0.25, kingspring: 0.12, springsilver: 0.5, chromed: 0.5, paint: 0.30, flare: 0.28, silver: 0.50, alloy: 0.42, cast: 0.5, satin: 0.35, chrome: 0.6, mirror: 0.6, forged: 0.25, steel: 0.3, iron: 0.18, rotor: 0.35, letter: 0.7, roof: 0.07, grey: 0.12, seat: 0.05, fox: 0.2, clear: 0.3, frost: 0.4, lamp: 0.4, guide: 0.4, pipe: 0.5, red: 0.12, rim: 0.12 };
 /** Relief finer than the net of the part it lies on: its shade there would come out in blotches, so it keeps no light from others. */
 const FINE = /flare-ribs/;
 /** Lets light by: glass, and the panels' linings, which are drawn from the inside only and lie on a coarser net that here and there stands out of the panel. */
-const SEEN_THROUGH = /^(glass|tint|lens|redlens|redglass|glow|clear|lining|sheet)$/;
+const SEEN_THROUGH = /^(signs|glasspane|net|weave|glass|tint|lens|redlens|redglass|glow|clear|lining|sheet)$/;
 
 const CODE = `
 struct Node { lo: vec3f, first: u32, hi: vec3f, count: u32 }
@@ -153,7 +153,7 @@ function partsOf(root) {
 }
 const stand = (L) => { const notes = [], M = new Proxy({}, { get: (c, n) => (typeof n === 'string' ? c[n] ||= Object.assign(new THREE.MeshStandardMaterial(), { name: n }) : undefined) }), how = { fine: L.fine, near: L.reach > 0, most: 256, note: (s) => notes.push(s) }; detail.k = L.detail; const truck = buildTruck(M, how), say = () => { if (notes.some(s => /failed/.test(s))) throw new Error(notes.join(' | ')); }; say(); truck.updateMatrixWorld(true); return { truck, M, how, say }; };
 /** A shape with a plain cut for tires some way off: the full cut stands first, the plain one is worked out after it, in its place. */
-const isFar = (p) => / far#/.test(p.key), hasFar = (all) => { const L = new Set(all.filter(isFar).map(p => p.key.replace(' far#', '#'))); return (p) => L.has(p.key); };
+const ROOM = /^(cabin|door-cards|top-lining)(-low)?$/, isFar = (p) => / far#/.test(p.key), hasFar = (all) => { const L = new Set(all.filter(isFar).map(p => p.key.replace(' far#', '#'))); const rooms = new Set(all.filter(isFar).map(p => p.key.split('/')[0]).filter(n => ROOM.test(n))); return (p) => L.has(p.key) || (!isFar(p) && rooms.has(p.key.split('/')[0])); };      // the cabin's plain cut lies other materials together, so all of the full one makes way for it
 /** The air round the truck: how much light passes each place, and from which way, for what is mirrored. */
 async function airOf(scene, body = null) {
   // the air is known in the truck's own frame, which leans and rises with it
@@ -202,8 +202,8 @@ export async function bakePart(level, name, base, { rays = 1024 } = {}) {
     if (has && rest.length) { const b = await state(P2, P2.filter(p => !far(p)), rest, rays, 1, ground.slice(), opt); b.done(); } own.push(...fresh);
   }
   // the difference, one byte round 256; what is less than the grain of the rays is none. A ground's light changes nearly every corner: it is kept in steps
-  // of a few parts in 255, which the eye does not tell and which halve the file
-  const less = (now, was, least = 3, step = 1) => Uint8Array.from(now, (v, i) => { const d = Math.round((v - was[i]) / step) * step; return Math.abs(v - was[i]) < least ? 0 : (Math.max(-127, Math.min(127, d)) + 256) % 256; }), even = (v) => (land ? v.map(q => Math.min(255, Math.round(q / 3) * 3)) : v), coarse = land ? 4 : 1, moved = [], chunks = [];
+  // of a few parts in 255, which the eye does not tell and which halve the file. Where the sky comes in the light grows by more than a byte holds: steps of two
+  const wide = /^(doors|top)-/.test(name) ? 2 : 1, less = (now, was, least = 3, step = 1) => Uint8Array.from(now, (v, i) => { const d = Math.round((v - was[i]) / wide / step) * step; return Math.abs(v - was[i]) < least ? 0 : (Math.max(-127, Math.min(127, d)) + 256) % 256; }), even = (v) => (land ? v.map(q => Math.min(255, Math.round(q / 3) * 3)) : v), coarse = land ? 4 : 1, moved = [], chunks = [];
   for (const p of parts) if (!p.mine) { const d = less(told(p), B.lit.get(p.key), 3, coarse); let n = 0; for (const v of d) if (v) n++; if (n > d.length * 0.004) { moved.push([p.key, d.length]); chunks.push(d); } }
-  return { bytes: written({ level, part: name, base: nameOf(B.head.meshes), stance: standing(pose), meshes: own.map(p => [p.key, ...p.print]), moved }, [less(air, B.air, 3, coarse), less(Uint8Array.from(ground, byte), B.floor), ...own.map(p => even(told(p))), ...chunks]), corners: own.reduce((s, p) => s + p.weld.length, 0), meshes: own.length, ...report(one, two, t0, built), told: { 'changed on the truck': moved.length, travel: pose.stance.travel.map(Math.round).join(' ') } };
+  return { bytes: written({ level, part: name, base: nameOf(B.head.meshes), ...(wide > 1 ? { step: wide } : {}), stance: standing(pose), meshes: own.map(p => [p.key, ...p.print]), moved }, [less(air, B.air, 3, coarse), less(Uint8Array.from(ground, byte), B.floor), ...own.map(p => even(told(p))), ...chunks]), corners: own.reduce((s, p) => s + p.weld.length, 0), meshes: own.length, ...report(one, two, t0, built), told: { 'changed on the truck': moved.length, travel: pose.stance.travel.map(Math.round).join(' ') } };
 }

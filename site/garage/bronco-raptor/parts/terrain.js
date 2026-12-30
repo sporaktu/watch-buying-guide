@@ -25,10 +25,12 @@ function rock({ at, half, seed = 1, cuts = 16, crisp = 12, rough = 0.05, turn = 
   P.forEach(([x, y, z], i) => { let q = 0; for (const f of F) { const d = (x * f[0] + y * f[1] + z * f[2]) / f[3]; if (d > 0) q += d ** crisp; } const k = q ** (-1 / crisp); let a = x * k * half[0], b = y * k * half[1], e = z * k * half[2]; const o = seed * 5.3, w = 1 + rough * (fbm(a / big * 2.2 + o, b / big * 2.2, e / big * 2.2, 5) * 1.6 + 0.35 * fbm(a / 46 + o, b / 46, e / 46, 3) * Math.min(1, 120 / big)); a *= w; b *= w; e *= w; pos[3 * i] = at[0] + a * c + e * s; pos[3 * i + 1] = at[1] + b; pos[3 * i + 2] = at[2] - a * s + e * c; if (floor !== null) pos[3 * i + 1] = Math.max(floor, pos[3 * i + 1]); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(I); g.computeVertexNormals(); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(2 * P.length).fill(1), 2)); return g;
 }
-/** Earth: high(x, z) over the floor on a net of squares; rim(x, z) from 0 at its ragged border to 1 inside, which the shader thins out into grit. */
+/** How the ground comes down at its border, as a piece cut out and rounded off: e from rim(), h its height there. */
+const lip = (e, h) => { const t = clamp(e * 420 / (110 + 0.55 * Math.abs(h))); return Math.sqrt(1 - (1 - t) ** 2); };
+/** Earth: high(x, z) over the floor on a net of squares, cut off where rim(x, z) comes down to 0; the net's outer corners are drawn in to that line, so the border runs smooth. */
 function field([x0, z0, x1, z1], high, rim, cell) {
   const nx = Math.round((x1 - x0) / cell), nz = Math.round((z1 - z0) / cell), id = new Int32Array((nx + 1) * (nz + 1)).fill(-1), pos = [], uv = [], idx = [], E = (i, j) => rim(x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz);
-  const corner = (i, j) => { const o = j * (nx + 1) + i; if (id[o] < 0) { id[o] = pos.length / 3; const x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, e = E(i, j); pos.push(x, FLOOR + 1.5 + high(x, z) * ease(0.26, 1.55, e), z); uv.push(clamp(e), 0); } return id[o]; };
+  const corner = (i, j) => { const o = j * (nx + 1) + i; if (id[o] < 0) { id[o] = pos.length / 3; let x = x0 + (x1 - x0) * i / nx, z = z0 + (z1 - z0) * j / nz, e = E(i, j); for (let k = 0; k < 6 && e < 0; k++) { const a = (rim(x + 4, z) - rim(x - 4, z)) / 8, b = (rim(x, z + 4) - rim(x, z - 4)) / 8, q = Math.min(60, -e / Math.hypot(a, b)) / Math.hypot(a, b); x += a * q; z += b * q; e = rim(x, z); } e = Math.max(0, e); pos.push(x, FLOOR + 1.5 + high(x, z) * lip(e, high(x, z)), z); uv.push(clamp(e), 0); } return id[o]; };
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { if (Math.max(E(i, j), E(i + 1, j), E(i, j + 1), E(i + 1, j + 1)) <= 0) continue; const a = corner(i, j), b = corner(i + 1, j), c = corner(i + 1, j + 1), d = corner(i, j + 1); if ((i + j) & 1) idx.push(a, d, b, b, d, c); else idx.push(a, d, c, a, c, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
@@ -40,12 +42,12 @@ function heights(shapes, [x0, z0, x1, z1], cell = 10) {
   return { top, high: (x, z) => { const u = (x - x0) / cell, v = (z - z0) / cell; if (u < 0 || v < 0 || u >= nx - 1 || v >= nz - 1) return FLOOR; const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, o = j * nx + i; return (H[o] * (1 - a) + H[o + 1] * a) * (1 - b) + (H[o + nx] * (1 - a) + H[o + nx + 1] * a) * b; } };
 }
 /** Where the ground's surface lies: what field() draws. */
-const surface = (high, rim) => (x, z) => FLOOR + 1.5 + high(x, z) * ease(0.26, 1.55, rim(x, z));
+const surface = (high, rim) => (x, z) => FLOOR + 1.5 + high(x, z) * lip(rim(x, z), high(x, z));
 const HUBS = [[0, TIRE.front], [0, -TIRE.front], [X, TIRE.rear], [X, -TIRE.rear]], clear = (x, z, more = 0) => HUBS.every(([a, b]) => Math.abs(x - a) > 330 + more || Math.abs(z - b) > 240 + more);
 /** Loose stones on a ground, none of them where a wheel stands. */
-function stones(seed, n, [x0, z0, x1, z1], high, rim, { least = 14, most = 70, near = () => 1 } = {}) { const r = rng(seed), L = []; for (let i = 0, all = 0; i < fewer(n, Math.ceil(n / 3)) && all < n * 6; all++) { const x = mix(x0, x1, r()), z = mix(z0, z1, r()), s = least + (most - least) * r() ** 3.2; if (rim(x, z) < 0.05 || !clear(x, z, s) || r() > near(x, z)) { r(); continue; } i++; L.push(rock({ at: [x, FLOOR + 1.5 + high(x, z) * ease(0.26, 1.55, rim(x, z)) + s * 0.18, z], half: [s * (0.8 + 0.5 * r()), s * (0.45 + 0.35 * r()), s * (0.7 + 0.5 * r())], seed: 100 + Math.floor(r() * 9999), cuts: 9, crisp: 16, rough: 0.05, turn: r() * 6.28, n: detail.k < 0.5 || s < 50 ? 2 : 3 })); } return merge(L); }
+function stones(seed, n, [x0, z0, x1, z1], high, rim, { least = 14, most = 70, near = () => 1 } = {}) { const r = rng(seed), L = []; for (let i = 0, all = 0; i < fewer(n, Math.ceil(n / 3)) && all < n * 6; all++) { const x = mix(x0, x1, r()), z = mix(z0, z1, r()), s = least + (most - least) * r() ** 3.2; if (rim(x, z) < 0.3 || !clear(x, z, s) || r() > near(x, z)) { r(); continue; } i++; L.push(rock({ at: [x, FLOOR + 1.5 + high(x, z) * lip(rim(x, z), high(x, z)) + s * 0.18, z], half: [s * (0.8 + 0.5 * r()), s * (0.45 + 0.35 * r()), s * (0.7 + 0.5 * r())], seed: 100 + Math.floor(r() * 9999), cuts: 9, crisp: 16, rough: 0.05, turn: r() * 6.28, n: detail.k < 0.5 || s < 50 ? 2 : 3 })); } return merge(L); }
 
-const oval = (cx, cz, a, b, seed) => (x, z) => { const u = (x - cx) / a, v = (z - cz) / b, d = (Math.abs(u) ** 2.6 + Math.abs(v) ** 2.6) ** (1 / 2.6); return (1 - d) * Math.min(a, b) / 420 + 0.55 * fbm(x / 520 + seed, z / 520, seed, 4); };
+const oval = (cx, cz, a, b, seed) => (x, z) => { const u = (x - cx) / a, v = (z - cz) / b, d = (Math.abs(u) ** 2.6 + Math.abs(v) ** 2.6) ** (1 / 2.6); return (1 - d) * Math.min(a, b) / 420 + 0.10 * fbm(x / 520 + seed, z / 520, seed, 4); };
 const rough = (seed, a = 16) => (x, z) => a * (1 + fbm(x / 640 + seed, z / 640, 1.7, 3)) + 5 * fbm(x / 95 + seed, z / 95, 4.2, 3);
 const cell = () => (detail.k >= 0.9 ? 60 : detail.k > 0.5 ? 70 : 104), many = (n) => Math.max(6, Math.round(n * Math.min(1, 0.25 + 0.75 * detail.k)));
 
@@ -60,13 +62,13 @@ const looks = (M, o) => earth(M, o?.shared);
 export function boulder(M, o) {
   const E = looks(M, o), box = [-1750, -2250, 4750, 2500], rim = oval(1440, 110, 3080, 2230, 3.1), r = rough(2.2), high = (x, z) => 26 + r(x, z) + 60 * Math.exp(-(((x + 40) / 820) ** 2) - (((z - 1000) / 700) ** 2));
   const rocks = [rock({ at: [-60, FLOOR + 215, 985], half: [690, 385, 560], seed: 11, cuts: 15, crisp: 13, rough: 0.075, turn: 0.4, n: many(40) }), rock({ at: [560, FLOOR + 60, 1330], half: [240, 150, 190], seed: 5, cuts: 13, crisp: 12, rough: 0.06, turn: 1.2, n: many(18) }), rock({ at: [-820, FLOOR + 40, 420], half: [260, 130, 210], seed: 8, cuts: 13, crisp: 12, rough: 0.06, turn: 2.0, n: many(18) })];
-  return scene(M, o, 'boulder', box, [[field(box, high, rim, cell()), E.dirt], [merge(rocks), E.granite]], [[stones(21, 150, box, high, rim, { near: (x, z) => 0.25 + Math.exp(-((x / 1200) ** 2) - (((z - 900) / 900) ** 2)) }), E.granite]], { bar: false });
+  return scene(M, o, 'boulder', box, [[field(box, high, rim, cell()), E.dirt], [merge(rocks), E.granite]], [[stones(21, 150, box, high, rim, { near: (x, z) => 0.25 + Math.exp(-((x / 1200) ** 2) - (((z - 900) / 900) ** 2)) }), E.granite]], { bar: false, air: 0.55 });
 }
 /** A washout that the truck crosses at a slant: two wheels down in it, the other two up on its banks. */
 export function ditch(M, o) {
   const E = looks(M, o), box = [-1850, -2400, 4800, 2400], rim = oval(1475, 0, 3180, 2260, 7.7), r = rough(5.5), nx = -1882 / 3498, nz = 2949 / 3498, across = (x, z) => x * nx + (z + 939) * nz, high = (x, z) => { const d = Math.abs(across(x, z)) + 110 * fbm(x / 520, z / 520, 6.1, 3), bank = ease(420, 1080, d) * (1 - 0.35 * ease(1500, 2300, d)); return 30 + r(x, z) + 455 * bank + 26 * ease(380, 640, d) * fbm(x / 130, z / 130, 2.5, 3); };
   const L = []; { const q = rng(77); for (let i = 0; i < 9; i++) { const t = 0.12 + 0.76 * q(), side = q() < 0.5 ? 1 : -1, d = side * (560 + 260 * q()), x = 2949 * t + nx * d, z = -939 + 1882 * t + nz * d, s = 70 + 80 * q(); if (clear(x, z, s)) L.push(rock({ at: [x, surface(high, rim)(x, z) - s * 0.1, z], half: [s, s * 0.7, s * 0.85], seed: 40 + i, cuts: 12, crisp: 14, rough: 0.06, turn: q() * 6, n: many(8) })); } }
-  return scene(M, o, 'ditch', box, [[field(box, high, rim, cell()), E.dirt]], [[merge(L), E.granite], [stones(33, 170, box, high, rim, { near: (x, z) => (Math.abs(across(x, z)) < 520 ? 1 : 0.25) }), E.granite]], { bar: false });
+  return scene(M, o, 'ditch', box, [[field(box, high, rim, cell()), E.dirt]], [[merge(L), E.granite], [stones(33, 170, box, high, rim, { near: (x, z) => (Math.abs(across(x, z)) < 520 ? 1 : 0.25) }), E.granite]], { bar: false, air: 0.55 });
 }
 /** A ledge of layered sandstone that both front wheels have climbed. */
 export function ledge(M, o) {
@@ -74,7 +76,7 @@ export function ledge(M, o) {
   // two courses of slabs, the upper set back; the gaps between them run at a slant
   for (const [y, tall, from, x1, x0] of [[95, 118, 0, 640, -1000], [292, 108, 1, 520, -880]]) { let z = -1560 + 60 * from; while (z < 1500) { const w = 430 + 380 * q(), e = 40 * (q() - 0.5), front = x1 + 70 * (q() - 0.5), rear = x0 + 160 * (q() - 0.5); for (const [a, b] of (q() < 0.55 ? [[front, rear]] : [[front, front - 620 - 160 * q()], [front - 700 - 60 * q(), rear]])) if (a - b > 150) L.push(rock({ at: [(a + b) / 2, FLOOR + y + 5 * (q() - 0.5), z + w / 2 + e * 0.2], half: [(a - b) / 2 * 1.10, tall * 1.06, w / 2 * 1.13], seed: 60 + L.length, crisp: 22, rough: 0.024, box: true, turn: 0.05 * (q() - 0.5), n: many(12) })); z += w; } }
   const blocks = []; for (let i = 0; i < 8; i++) { const x = 760 + 420 * q(), z = -1300 + 2600 * q(), s = 60 + 90 * q(); if (clear(x, z, s)) blocks.push(rock({ at: [x, FLOOR + 40, z], half: [s, s * 0.5, s * 0.8], seed: 90 + i, box: true, crisp: 20, rough: 0.03, turn: q() * 6, n: many(9) })); }
-  return scene(M, o, 'ledge', box, [[field(box, high, rim, cell()), E.sand], [merge(L), E.sandstone]], [[merge(blocks), E.sandstone], [stones(45, 150, box, high, rim, { near: (x) => (x > 600 && x < 1500 ? 1 : 0.2) }), E.sandstone]], { bar: false });
+  return scene(M, o, 'ledge', box, [[field(box, high, rim, cell()), E.sand], [merge(L), E.sandstone]], [[merge(blocks), E.sandstone], [stones(45, 150, box, high, rim, { near: (x) => (x > 600 && x < 1500 ? 1 : 0.2) }), E.sandstone]], { bar: false, air: 0.55 });
 }
 export const SLOPE = 20;
 /** Along a hillside: the whole truck leans, the stabilizer bar joined as it is on the road. */

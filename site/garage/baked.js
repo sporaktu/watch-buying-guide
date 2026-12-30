@@ -39,18 +39,19 @@ export async function loadShade(url) {
   const volume = new THREE.Data3DTexture(r ? r.air.slice() : new Uint8Array([128, 128, 128, 255]), nx, ny, nz); volume.format = THREE.RGBAFormat; volume.type = THREE.UnsignedByteType; volume.minFilter = volume.magFilter = THREE.LinearFilter; volume.needsUpdate = true;
   const floor = new THREE.DataTexture(r ? r.floor.slice() : new Uint8Array([255]), fx, fz, THREE.RedFormat); floor.minFilter = floor.magFilter = THREE.LinearFilter; floor.unpackAlignment = 1; floor.needsUpdate = true;
   const parts = new Map(); let on = [], lastAir = '';
-  const sum = (base, L, to) => { to.set(base); for (const d of L) for (let i = 0; i < to.length; i++) { const v = d[i]; if (v) to[i] = Math.max(0, Math.min(255, to[i] + (v > 127 ? v - 256 : v))); } };
+  // [differences, how many parts in 255 one of their steps is]
+  const sum = (base, L, to) => { if (L.length < 2) to.set(base); const all = L.length > 1 ? Float32Array.from(base) : to; for (const [d, k] of L) for (let i = 0; i < to.length; i++) { const v = d[i]; if (v) { const w = all[i] + (v > 127 ? v - 256 : v) * k; all[i] = L.length > 1 ? w : Math.max(0, Math.min(255, w)); } } if (all !== to) for (let i = 0; i < to.length; i++) to[i] = Math.max(0, Math.min(255, all[i])); }, step = (p) => p.head.step || 1;
   /** Fetches the light of a part: what it changes on the truck, and its own. */
   const add = async (name, address) => { if (!r || parts.has(name)) return ''; try { const p = await unpack(address); if (p.head.base !== nameOf(r.head.meshes)) throw new Error('it goes with another truck'); parts.set(name, p); return ''; } catch (e) { return `no light for ${name}: ${e.message || e}`; } };
   /** Says which parts are on. */
-  const wear = (names) => { on = names.filter(n => parts.has(n)); const key = on.join(); if (!r || key === lastAir) return; lastAir = key; sum(r.air, on.map(n => parts.get(n).air), volume.image.data); volume.needsUpdate = true; sum(r.floor, on.map(n => parts.get(n).floor), floor.image.data); floor.needsUpdate = true; };
+  const wear = (names) => { on = names.filter(n => parts.has(n)); const key = on.join(); if (!r || key === lastAir) return; lastAir = key; sum(r.air, on.map(n => [parts.get(n).air, step(parts.get(n))]), volume.image.data); volume.needsUpdate = true; sum(r.floor, on.map(n => [parts.get(n).floor, step(parts.get(n))]), floor.image.data); floor.needsUpdate = true; };
   /** Gives every mesh its corners' light. A mesh the bake does not know (another browser may cut a corner more or less) keeps to the air's. */
   const onto = (root) => {
     const odd = [], done = new Set(), P = on.map(n => parts.get(n));
     for (const { key, o } of meshesOf(root)) {
-      const g = o.geometry; if (done.has(g)) continue; done.add(g); const D = P.map(p => p.moved.get(key)).filter(Boolean), by = on.filter((n, i) => P[i].moved.has(key)).join(); if (g.attributes.lit && g.userData.litBy === by) continue;
+      const g = o.geometry; if (done.has(g)) continue; done.add(g); const D = P.map(p => [p.moved.get(key), step(p)]).filter(d => d[0]), by = on.filter((n, i) => P[i].moved.has(key)).join(); if (g.attributes.lit && g.userData.litBy === by) continue;
       const n = g.attributes.position.count, v = r?.lit.get(key) || [...parts.values()].map(p => p.lit.get(key)).find(Boolean), a = g.attributes.lit ? g.attributes.lit.array : new Uint8Array(2 * n); g.userData.litBy = by;
-      if (v && v.length === n) { let w = v; if (D.length) { w = new Uint8Array(n); sum(v, D.filter(d => d.length === n), w); } for (let i = 0; i < n; i++) { a[2 * i] = w[i]; a[2 * i + 1] = 255; } } else if (g.userData.like?.attributes.lit?.array.length === a.length) a.set(g.userData.like.attributes.lit.array); else if (r) odd.push(key);
+      if (v && v.length === n) { let w = v; if (D.length) { w = new Uint8Array(n); sum(v, D.filter(d => d[0].length === n), w); } for (let i = 0; i < n; i++) { a[2 * i] = w[i]; a[2 * i + 1] = 255; } } else if (g.userData.like?.attributes.lit?.array.length === a.length) a.set(g.userData.like.attributes.lit.array); else if (r) odd.push(key);
       if (g.attributes.lit) g.attributes.lit.needsUpdate = true; else g.setAttribute('lit', new THREE.BufferAttribute(a, 2, true));
     }
     return odd;

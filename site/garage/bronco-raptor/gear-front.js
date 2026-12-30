@@ -1,38 +1,15 @@
 // The front suspension of the driver's side, drawn at ride height and tied to the links of rig.js; Links.both() puts its mirror image on the
 // other side. [R] read off photographs of a Raptor with its wheels off, of the loose arms and knuckle, and of Ford's display chassis.
-import { plate, tube, merge } from '../shapes.js';
+import { plate, tube, merge, roundBox } from '../shapes.js';
 import { lathe, roundPoly } from '../../watch3d/kit/geo.js';
 import { facing, dense } from '../bag.js';
 import { fewer } from '../detail.js';
 import { V3, len, along, rod, crisp, bar, boss, ringOf, hex, eye, bellows, spring, limb, smoothed, plain, flatMark, flatWord, flatBand, decals } from '../turned.js';
 import { FRONT as F } from './rig.js';
 import { TIRE } from './dims.js';
+import { brake } from './brakes.js';
 
 const ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-export const polar = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
-const arc = (r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => [...polar(r, a0 + (a1 - a0) * i / n), 0]);
-
-/** Disc, its shield and its caliper on one hub, about the hub's middle (x, 0) with z0 the wheel's middle plane. All stay inside the 17 in. wheel's
- *  barrel (radius 190). big: the front's two-piston caliper; else the rear's, with the parking brake's motor. */
-export function brake(L, link, x, z0, R, thick, big) {
-  const at = (g) => g.translate(x, 0, z0), put = (g, m) => L.both(at(g), m, link), S = fewer(72, 24), out = -10, inn = out - thick;
-  // friction rings, their vented edge and the hat between them and the wheel [M] 350 x 34 and 336 x 20
-  put(facing(lathe([[[96, out], [R - 1.5, out], [R, out - 1.5]], [[R, out - 1.5], [R, out - 0.28 * thick]], [[R, inn + 0.28 * thick], [R, inn + 1.5], [R - 1.5, inn], [96, inn]]], { segs: S }), (out + inn) / 2, R * 0.7), 'discface');
-  put(facing(lathe([[[R - 9, out - 0.28 * thick], [R - 9, inn + 0.28 * thick]], [[R, out - 0.28 * thick], [R - 9, out - 0.28 * thick]], [[R - 9, inn + 0.28 * thick], [R, inn + 0.28 * thick]]], { segs: S }), 0, 0), 'liner');
-  { const n = fewer(48, 20), V = []; for (let i = 0; i < n; i++) V.push(plain(plate([[R - 10, -3.2, 0], [R - 0.8, -3.2, 0], [R - 0.8, 3.2, 0], [R - 10, 3.2, 0]], 0.44 * thick, { e: 0.1, corner: 0, n: 1 })).translate(0, 0, inn + 0.28 * thick).rotateZ(i / n * 2 * Math.PI)); put(merge(V), 'discface'); }
-  put(facing(lathe([[[96, inn], [96, out - 2], [99, out], [103, out + 0.6]], [[92, out], [91, 38], [88, 44], [84, 46]], [[84, 46], [44, 46]]], { segs: S }), 0, 0), 'hatiron'); put(crisp([[0, 46], [46, 46], [46, 60], [42, 63], [0, 63]], [0, 0, 0], [0, 0, 1], 40), 'hatiron');
-  // the shield: a pressed black sheet with a turned rim, open where the caliper stands
-  { const c = 47, P = [...arc(R + 8, c, 360 - c, fewer(56, 24)), ...arc(88, 360 - c, c, fewer(36, 16))]; put(plate(P, 2.2, { e: 0.6, corner: 0, n: 1, back: true }).translate(0, 0, inn - 9), 'gearblack'); put(tube(arc(R + 8, c, 360 - c, fewer(56, 24)).map(([a, b]) => [a, b, inn - 7]), 2.6, { n: 6, r: 0 }), 'gearblack'); for (const a of [90, 180, 270]) put(plate(arc(150, a - 17, a + 17, 8).concat(arc(118, a + 17, a - 17, 8)), 4, { e: 1.8, corner: 0, n: 2 }).translate(0, 0, inn - 7), 'gearblack'); }
-  // the caliper stands behind the hub (+x): bracket, sliding body, two windows with the pads' backs in them
-  const w = big ? 40 : 31, ro = 186.5, f = big ? [[-w, 128], [-w + 11, 128], [-w + 15, 168], [-7, 168], [-4, 134], [4, 134], [7, 168], [w - 15, 168], [w - 11, 128], [w, 128]] : [[-w, 126], [-w + 12, 126], [-w + 17, 160], [w - 17, 160], [w - 12, 126], [w, 126]];
-  put(plate(roundPoly([...arc(ro, w + 2, -w - 2, 14).reverse(), ...f.reverse().map(([a, r]) => [...polar(r, a), 5])], 4, fewer(3, 1)).map(p => [...p, 0]), 17, { e: 4, corner: 0, n: 3, back: true }).translate(0, 0, out + 4), 'castalu');
-  for (const s of [1, -1]) put(plate([...arc(ro - 1, s * (w - 1), s * (w - 12), 4), ...arc(176.5, s * (w - 12), s * (w - 1), 4)].slice(0, 10), thick + 30, { e: 2, corner: 0, n: 1, back: true }).translate(0, 0, inn - 16), 'castalu'); put(plate([...arc(ro - 1, -9, 9, 5), ...arc(176.5, 9, -9, 5)], thick + 30, { e: 2, corner: 0, n: 1, back: true }).translate(0, 0, inn - 16), 'castalu');
-  put(plate(dense(roundPoly([...arc(ro - 2, -w + 3, w - 3, 12), ...arc(112, w - 8, -w + 8, 8)], 10, fewer(3, 1)).map(p => [...p, 0]), 40), 20, { e: 5, corner: 0, n: 3, back: true }).translate(0, 0, inn - 26), 'castalu');
-  for (const a of big ? [-19, 19] : [0]) { const [px, py] = polar(148, a); put(rod([[33, 0], [33, 34], [30, 40], [24, 42], [0, 42]], [px, py, inn - 24], [px, py, inn - 25], 28), 'castalu'); put(rod([[12, 42], [11, 45], [0, 45]], [px, py, inn - 24], [px, py, inn - 25], 16), 'steel'); }
-  for (const z of [out + 1.5, inn - 7]) put(plate([...arc(174, -w + 4, w - 4, 10), ...arc(122, w - 4, -w + 4, 10)], 5.5, { e: 0.8, corner: 0, n: 1, back: true }).translate(0, 0, z), 'dark');
-  for (const s of [1, -1]) { put(plate([...arc(182, s * (w + 1), s * (w + 11), 4), ...arc(132, s * (w + 9), s * (w + 1), 4)].slice(0, 10), thick + 44, { e: 4, corner: 0, n: 2, back: true }).translate(0, 0, inn - 24), 'castalu'); const [px, py] = polar(166, s * (w + 5)); put(rod([[9, 0], [12, 4], [12, 24], [8, 30]], [px, py, inn - 24], [px, py, inn - 25], 16), 'gearrubber'); put(hex([px, py, inn - 52], [px, py, inn - 53], 8, 8), 'zincbolt'); }
-  if (!big) { const [px, py] = polar(148, 0); put(rod([[27, 0], [27, 56], [23, 62], [0, 62]], [px, py + 6, inn - 62], [px, py + 6, inn - 63], 26), 'gearblack'); put(rod([[16, 0], [16, 60], [0, 64]], [px - 16, py - 38, inn - 40], [px - 16, py - 38, inn - 41], 20), 'gearblack'); }
-}
 const py = (z) => -92 - (z - 340) * 0.117;            // the plane the lower arm lies in
 export function frontArms(L) {
   const two = (g, m, l, s) => L.both(g, m, l, s);
@@ -45,6 +22,10 @@ export function frontArms(L) {
   for (const [x, z, y] of [[-215, 338, F.lower[0][1]], [165, 342, F.lower[1][1]]]) { const e = eye([x - 31, y, z], [x + 31, y, z], 37); two(e.ring, 'castalu', 'f-lower'); two(e.rubber, 'gearrubber', 'f-lower'); two(e.sleeve, 'zincbolt', 'f-lower'); }
   { const [x, y, z] = F.lowerBall; two(boss([x, y - 24, z], [x, y + 27, z], 43, 7, 40), 'castalu', 'f-lower'); two(rod([[30, 0], [29, 3], [24, 5], [0, 6]], [x, y + 26, z], [x, y + 60, z], 32), 'castalu', 'f-lower'); two(rod([[34, 0], [36, 6], [33, 14], [24, 20], [17, 23]], [x, y - 22, z], [x, y - 60, z], 28), 'gearrubber', ['f-lower', 'f-knuckle'], (a, b) => (y - 22 - b) / 23); }
   { const [x, y, z] = F.shockFoot, pad = 47; two(plate(dense(roundPoly([[-pad, -30, 12], [pad, -30, 12], [pad, 30, 12], [-pad, 30, 12]], 12, fewer(4, 2)).map(p => [...p, 0]), 60), 14, { e: 3, corner: 0, n: 2 }).rotateY(-Math.PI / 2).translate(x - 74, y + 2, z), 'castalu', 'f-lower'); two(ringOf([x - 88, y, z], [x - 90.5, y, z], 16, 30, 32), 'steel', 'f-lower'); two(hex([x - 90, y, z], [x - 91, y, z], 15, 13, { washer: 1.6 }), 'zincbolt', 'f-lower'); two(hex([x + 54, y, z], [x + 55, y, z], 14, 14, { stud: 14 }), 'zincbolt', 'f-lower'); two(bar([x - 60, y, z], [x + 54, y, z], 11, 14), 'zincbolt', 'f-lower'); }
+  // what stiffens it: a rib along each edge of the front leg's face, a square boss inboard of the shock's bolt, two slanted webs between the legs [R]
+  { const F1 = [[-206, 410, 26, 32], [-190, 470, 26, 36, -2], [-156, 560, 23, 40, -3]], F2 = [[-122, 690, 20, 37], [-90, 740, 23, 30], [-50, 786, 26, 25]], rib = (S, k) => two(limb(S.map(([x, z, w, h, dy = 0]) => [[x - w - 0.5, py(z) + dy + k * (h - 6), z], 4.5, 5.5]), { r: 3 }), 'castalu', 'f-lower'); for (const k of [1, -1]) { rib(F1, k); rib(F2, k); }
+    two(roundBox(14, 44, 58, 5, 2).rotateY(0.36).translate(-172 - 20, py(520) - 1, 520), 'castalu', 'f-lower');
+    for (const [p, q] of [[[-164, 540], [134, 452]], [[-6, 498], [100, 566]]]) two(limb([[[p[0], py(p[1]) - 6, p[1]], 7, 17], [[q[0], py(q[1]) - 6, q[1]], 7, 16]], { r: 4 }), 'castalu', 'f-lower'); }
   // the bump stop in its cup, and the stabilizer's drop link: a ball at each end
   { const [x, z] = [141, 442], y = py(z) + 22; two(boss([x, y - 12, z], [x, y + 10, z], 47, 4, 36), 'castalu', 'f-lower'); two(crisp([[0, 0], [44, 0], [45, 30], [47, 34], [44, 36], [40, 36]], [x, y + 10, z], [x, y + 20, z], 36), 'gearblack', 'f-lower'); two(rod([[41, 34], [41, 42], [38, 47], [30, 49], [12, 47], [0, 49]], [x, y + 10, z], [x, y + 20, z], 36), 'urethane', 'f-lower'); }
   { const a = F.linkFoot, b = F.barEnd; two(rod([[23, -6], [23, 4], [19, 12], [10, 22], [7, 26]], a, b, 24), 'gearrubber', 'f-link'); two(boss([a[0], a[1] - 22, a[2]], [a[0], a[1] - 4, a[2]], 21, 3, 22), 'gearblack', 'f-lower'); two(bar(along(a, b, 10), along(b, a, 8), 6.5, 12), 'gearblack', 'f-link'); two(rod([[0, 0], [14, 1], [18, 8], [18, 22], [14, 28], [0, 29]], [b[0] - 14, b[1], b[2] + 9], [b[0] - 14, b[1], b[2] + 40], 22), 'gearblack', 'f-link'); two(rod([[13, 0], [14, 8], [9, 14]], [b[0] - 14, b[1], b[2] + 8], [b[0] - 14, b[1], b[2] - 20], 18), 'gearrubber', ['f-link', 'f-bar'], (x, y, z) => (b[2] + 8 - z) / 14); }

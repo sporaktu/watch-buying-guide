@@ -6,7 +6,8 @@ import { dense, circle } from '../bag.js';
 import { fewer } from '../detail.js';
 import { V3, len, along, rod, crisp, bar, boss, ringOf, hex, eye, bellows, spring, limb, smoothed, plain, flatMark, flatWord, flatBand, decals } from '../turned.js';
 import { REAR as R } from './rig.js';
-import { brake, liveValve } from './gear-front.js';
+import { liveValve } from './gear-front.js';
+import { brake } from './brakes.js';
 import * as D from './dims.js';
 
 const X = D.WHEELBASE, ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };

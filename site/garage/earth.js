@@ -22,22 +22,21 @@ function tile(kind, n = 512) {
   const t = new THREE.DataTexture(o, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 }
 const HEAD = `
-varying vec3 vPlainN; varying vec2 vRim; uniform sampler2D stoneMap; uniform vec3 toneA, toneB, toneC; uniform vec2 stoneTile; uniform float stoneTilt; vec3 stoneBend; vec4 stoneSum;
+varying vec3 vPlainN; uniform sampler2D stoneMap; uniform vec3 toneA, toneB, toneC; uniform vec2 stoneTile; uniform float stoneTilt; vec3 stoneBend; vec4 stoneSum;
 vec4 stoneOn(vec3 p, vec3 w, out vec3 bend) { vec4 a = texture2D(stoneMap, p.zy), b = texture2D(stoneMap, p.xz), c = texture2D(stoneMap, p.xy); vec2 A = a.xy * 2.0 - 1.0, B = b.xy * 2.0 - 1.0, C = c.xy * 2.0 - 1.0; bend = vec3(0.0, A.y, A.x) * w.x + vec3(B.x, 0.0, B.y) * w.y + vec3(C.x, C.y, 0.0) * w.z; return a * w.x + b * w.y + c * w.z; }
 `;
-function stone(shared, kind, { a, b, c, size, rough = 0.88, tilt = 1, ragged = false }) {
+function stone(shared, kind, { a, b, c, size, rough = 0.88, tilt = 1 }) {
   const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: rough, metalness: 0, specularIntensity: 0.5 }); m.name = kind;
-  settle(m, shared, { key: 'stone' + (ragged ? 'r' : ''), least: 0.1, uniforms: { stoneMap: { value: tile(kind) }, toneA: { value: new THREE.Color(a) }, toneB: { value: new THREE.Color(b) }, toneC: { value: new THREE.Color(c) }, stoneTile: { value: new THREE.Vector2(...size) }, stoneTilt: { value: tilt } }, head: HEAD,
+  settle(m, shared, { key: 'stone', least: 0.1, uniforms: { stoneMap: { value: tile(kind) }, toneA: { value: new THREE.Color(a) }, toneB: { value: new THREE.Color(b) }, toneC: { value: new THREE.Color(c) }, stoneTile: { value: new THREE.Vector2(...size) }, stoneTilt: { value: tilt } }, head: HEAD,
     // the tone goes in before light falls on it, the relief with the other normals
     normal: `{ vec3 w = pow(abs(normalize(vPlainN)), vec3(5.0)); w /= w.x + w.y + w.z; vec3 far, near; vec4 F = stoneOn(vPlain / stoneTile.x, w, far), N = stoneOn(vPlain / stoneTile.y + 0.37, w, near); float dim = length(vViewPosition), close = 1.0 - smoothstep(3500.0, 9000.0, dim);
-      ${ragged ? 'if (vRim.x * 3.4 - 0.06 < 0.92 * (0.5 * N.z + 0.5 * F.z)) discard;' : ''}
       vec3 tone = mix(toneA, toneB, smoothstep(0.25, 0.75, F.z)); tone = mix(tone, toneC, 0.55 * smoothstep(0.45, 0.95, N.z)); tone *= mix(0.38, 1.0, min(mix(1.0, F.w, 0.7), mix(1.0, N.w, close))); diffuseColor.rgb = tone * mix(0.74, 1.2, N.z);
       vec3 q = (far * 1.05 + near * 1.0 * mix(0.4, 1.0, close)) * stoneTilt; normal = normalize(normal - (viewMatrix * vec4(q - vPlainN * dot(q, vPlainN), 0.0)).xyz); }` });
-  const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was(s, r); s.vertexShader = 'varying vec2 vRim;\n' + s.vertexShader.replace('vPlain = position;', 'vPlain = position; vRim = uv;'); if (!/attribute vec2 uv;/.test(s.vertexShader)) s.vertexShader = s.vertexShader; }; return m;
+  return m;
 }
 /** The four grounds, kept with the truck's other materials. */
 export function earth(M, shared) {
-  if (shared && !M.granite) { M.granite = stone(shared, 'granite', { a: '#57534e', b: '#8f897f', c: '#b5aea1', size: [1100, 300], tilt: 1.0 }); M.sandstone = stone(shared, 'sandstone', { a: '#7d4e3b', b: '#a97357', c: '#c79a7c', size: [900, 240], tilt: 0.9 }); M.dirt = stone(shared, 'dirt', { a: '#4c3b2b', b: '#7a6147', c: '#a08a6c', size: [1150, 330], rough: 0.95, ragged: true }); M.sand = stone(shared, 'sand', { a: '#6f3f2c', b: '#965f45', c: '#b58163', size: [1150, 330], rough: 0.95, ragged: true }); }
+  if (shared && !M.granite) { M.granite = stone(shared, 'granite', { a: '#57534e', b: '#8f897f', c: '#b5aea1', size: [1100, 300], tilt: 1.0 }); M.sandstone = stone(shared, 'sandstone', { a: '#7d4e3b', b: '#a97357', c: '#c79a7c', size: [900, 240], tilt: 0.9 }); M.dirt = stone(shared, 'dirt', { a: '#4c3b2b', b: '#7a6147', c: '#a08a6c', size: [1150, 330], rough: 0.95 }); M.sand = stone(shared, 'sand', { a: '#6f3f2c', b: '#965f45', c: '#b58163', size: [1150, 330], rough: 0.95 }); }
   return M;
 }
 /** Expanded metal: diamond holes cut in a sheet, and the frame it lies on. */

@@ -3,7 +3,8 @@
 //
 // Known: curb weight 5,814 lb, wheel travel 13 and 14 in. [Ford]. Worked out from photographs: how the travel divides into bump and droop (rig.js).
 // Taken as likely, as nobody gives them: 53 % of the weight in front, 80 kg that moves with each front wheel and 206 kg with the rear axle, springs that
-// still hold 15 % of their load with the wheel hanging, tires at street pressure.
+// still hold 15 % of their load with the wheel hanging, tires at street pressure, or let down for the trail where a ground says so (`air`, the share of their stiffness that is left; at half the pressure
+// some 0.55 [E]).
 import * as K from '../rigid.js';
 import { frontCorner, rearAxle, movesOf, TRAVEL, REAR } from './rig.js';
 import { GROUND, WHEELBASE as X, TIRE } from './dims.js';
@@ -41,7 +42,7 @@ function onFloor(T, lift) { const [a, b] = lift, pitch = Math.atan2(b - a, X), y
  *  Lets the truck down onto it and follows it until it rests. */
 export function settle({ scene = null, tire = 'ko2', lift = NO_LIFT, seconds = 9 } = {}) {
   const T = TIRES[tire] || TIRES.ko2; if (!scene) return onFloor(T, lift);
-  const rack = scene.rack || 0, k = stiff(T), dt = 0.004, S = { y: 0, roll: 0, pitch: 0 }, V = { y: 0, roll: 0, pitch: 0 }, t = lift.flatMap(v => [-v, -v]), v = [0, 0, 0, 0], load = [0, 0, 0, 0];
+  const rack = scene.rack || 0, k = stiff(T).map(v => v * (scene.air ?? 1)), dt = 0.004, S = { y: 0, roll: 0, pitch: 0 }, V = { y: 0, roll: 0, pitch: 0 }, t = lift.flatMap(v => [-v, -v]), v = [0, 0, 0, 0], load = [0, 0, 0, 0];
   // the hub's place and turn at each travel, once for all
   const step = 5, n0 = Math.ceil((DROOP[0] + 20) / step), tab = [rack, -rack].map(q => Array.from({ length: n0 + Math.ceil((BUMP[0] + 20) / step) + 1 }, (_, i) => { const c = frontCorner((i - n0) * step, q); return { hub: c.hub, R: c.knuckle.R }; }));
   const front = (side, q) => { const L = tab[side], x = Math.max(0, Math.min(L.length - 1.001, q / step + n0)), i = Math.floor(x), f = x - i, a = L[i], b = L[i + 1], hub = K.mix(a.hub, b.hub, f), R = a.R.map((r, y) => r.map((w, z) => w + (b.R[y][z] - w) * f)); return side ? { hub: K.flip(hub), R: K.flipped({ R, t: [0, 0, 0] }).R } : { hub, R }; };

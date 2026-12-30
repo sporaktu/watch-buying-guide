@@ -15,7 +15,7 @@ export function pressTire(g, w, pose) {
   const give = (a, z) => { const x = ((a / (2 * Math.PI)) % 1 + 1) % 1 * N, y = Math.max(0, Math.min(M - 1.001, (z / half + 1) / 2 * (M - 1))), i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, f = (q, r) => U[(q % N) * M + r]; return (f(i, j) * (1 - v) + f(i, j + 1) * v) * (1 - u) + (f(i + 1, j) * (1 - v) + f(i + 1, j + 1) * v) * u; }, BEAD = 246;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, y); if (r <= BEAD) continue; const a = Math.atan2(y, x), u = give(a, z); if (u < 0.01) continue;
-    const t = (r - BEAD) / (T.r - 24 - BEAD), c = x / r, s = y / r, k = ease(t), low = Math.max(u * k, r > BEAD + 40 ? giveOf(high, at, R, c, s, z, r) : 0), q = r - low, out = Math.abs(z) > half * 0.8 ? Math.sign(z) * Math.min(30, 0.42 * u) * Math.sin(Math.PI * Math.min(1, t)) : 0;
+    const t = (r - BEAD) / (T.r - 24 - BEAD), c = x / r, s = y / r, k = ease(t), low = Math.max(u * k, r > BEAD + 40 ? giveOf(high, at, R, c, s, z, r) : 0), q = r - low, out = Math.abs(z) > half * 0.8 ? Math.sign(z) * Math.min(38, 0.55 * u) * Math.sin(Math.PI * Math.min(1, t)) : 0;
     p.setXYZ(i, c * q, s * q, z + out);
   }
   p.needsUpdate = true; g.computeBoundingSphere(); return deep;
