@@ -1,0 +1,23 @@
+/* The Side projects page (side-projects/index.html), on top of style.css. A project is a plate like a pick's, two to a row. An odd
+   one out is never left beside a gap: with an odd number the first is as wide as the page, its words beside its picture, so a
+   single project fills the page's width too. */
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:1px}
+.project{position:relative}
+.project .photo{aspect-ratio:8/5;background:#e9ebed}
+.project .photo img{object-fit:cover}
+.project .body{gap:10px}
+.project h2{font-size:clamp(28px,2.6vw,36px);font-weight:300;line-height:1.08;letter-spacing:-.02em}
+.project h2 a{color:inherit;text-decoration:none}
+.project h2 a::after{content:"";position:absolute;inset:0;z-index:1}   /* the whole plate is the link */
+.project h2 a:focus-visible{outline:0}
+.project:has(a:focus-visible){outline:3px solid var(--red);outline-offset:2px;z-index:1}
+.project .body p{max-width:52ch;text-wrap:pretty}
+.project-open{align-self:flex-start;display:flex;align-items:center;min-height:44px;margin-top:auto;padding:0 16px;background:var(--ink);color:var(--ground);font-size:15px;font-weight:500}
+.project:hover .project-open{background:var(--red);color:#fff}
+@media (min-width:821px){
+  .project:first-child:nth-last-child(odd){grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr)}
+  .project:first-child:nth-last-child(odd) .photo{border-bottom:0;border-right:1px solid var(--ink)}
+  .project:first-child:nth-last-child(odd) .body{padding:28px 28px 30px}
+  .project:first-child:nth-last-child(odd) h2{font-size:clamp(34px,3.4vw,52px)}
+}
+@media (max-width:820px){.projects{grid-template-columns:minmax(0,1fr)}.project .body{padding:18px 18px 20px}}

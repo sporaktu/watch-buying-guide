@@ -66,3 +66,9 @@ main:has(#stage[data-look=dark]) button:focus-visible{outline-color:#8fc0ff}
 #colours{grid-template-columns:1fr 1fr}#colours button{padding:4px 8px;gap:8px;font-size:15px;line-height:1.2}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* the way back to the rest of the site: over the truck's name, and gone in full screen */
+.back{display:flex;align-items:center;width:max-content;min-height:44px;margin:-14px 0 -8px;color:inherit;font-size:15px;text-decoration-thickness:1px;text-underline-offset:4px;opacity:.72;pointer-events:auto}
+.back:hover{opacity:1}
+.back:focus-visible{opacity:1;outline:2px solid #1163c4;outline-offset:2px}
+main:has(#stage[data-look=dark]) .back:focus-visible{outline-color:#8fc0ff}
+:root:fullscreen .back{display:none}

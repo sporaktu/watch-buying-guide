@@ -207,7 +207,7 @@ async function main() {
 
   // 2. Minify and content-hash all CSS files into dist/assets/ so /assets/* is strictly immutable.
   const cssFiles = [
-    'fonts/fonts.css', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'watch3d/compare.css', 'garage/garage.css',
+    'fonts/fonts.css', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'side-projects.css', 'watch3d/compare.css', 'garage/garage.css',
   ];
   const cssMap = {};
   for (const rel of cssFiles) {
@@ -594,7 +594,7 @@ async function main() {
   // (html_handling: auto-trailing-slash) serves every precached page 200 OK without 307 redirects.
   const ownDirs = [
     '', 'how-to-buy/', 'picks/', 'common-complications/',
-    'brands/', 'map/', 'headquarters/', 'benchmarks/',
+    'brands/', 'map/', 'headquarters/', 'benchmarks/', 'side-projects/',
   ];
   const underDist = (dir, test = () => true) => walkFiles(path.join(outDir, dir))
     .map((f) => posix(path.relative(outDir, f)))
@@ -610,6 +610,7 @@ async function main() {
     cssMap['hq.css'],
     cssMap['lab.css'],
     cssMap['benchmarks.css'],
+    cssMap['side-projects.css'],
     'world/world.json',
     'watch3d/flat.js',
     goHashed,
@@ -620,7 +621,7 @@ async function main() {
     ...underDist('js', (f) => f.endsWith('.js')),
   ].sort();
 
-  // Verify every script/link referenced by the 8 main pages is covered by shell.json (offline guarantee).
+  // Verify every script/link referenced by the site's own pages is covered by shell.json (offline guarantee).
   for (const dir of ownDirs) {
     const page = `${dir}index.html`;
     const html = readFileSync(path.join(outDir, page), 'utf8');
@@ -660,7 +661,7 @@ async function main() {
   if (maps.length) throw new Error(`unexpected source maps in dist/: ${maps.join(', ')}`);
   const md = allDist.filter((f) => f.endsWith('.md'));
   if (md.length) throw new Error(`unexpected markdown files in dist/: ${md.join(', ')}`);
-  for (const rel of ['index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html', 'brands/index.html', 'map/index.html', 'headquarters/index.html', 'garage/index.html', 'benchmarks/index.html', 'watch/explorer/index.html', 'brand/tudor/index.html']) {
+  for (const rel of ['index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html', 'brands/index.html', 'map/index.html', 'headquarters/index.html', 'garage/index.html', 'benchmarks/index.html', 'side-projects/index.html', 'watch/explorer/index.html', 'brand/tudor/index.html']) {
     const html = readFileSync(path.join(outDir, rel), 'utf8');
     for (const [tag] of html.matchAll(/<(?:script|link|img|iframe)[^>]+(?:src|href)="(?:https?:)?\/\/[^"]*"[^>]*>/gi)) {
       if (/^<link\b[^>]*\brel="canonical"/i.test(tag)) continue;

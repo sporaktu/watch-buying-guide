@@ -165,7 +165,7 @@ function loadData() {
       }
     }
   }
-  return { watches, brands, picks: picksData.picks, picksData, photosData, tierBands, pins: pinsOf(brandsData) };
+  return { watches, brands, picks: picksData.picks, picksData, photosData, tierBands, pins: pinsOf(brandsData), projects: JSON.parse(readFileSync(path.join(SITE, 'data', 'projects.json'), 'utf8')).projects };
 }
 
 /** The made-up versions (about.options.reimagined, site/watch3d/kit/options.js), each with its watch: { w, ref, idea, brand, key }. key names its picture. */
@@ -248,6 +248,8 @@ const CARD_LINES = {
     line: 'More than 750 watch brands, with ratings for fame, value, credibility and character on the ones I know.' },
   hq: { title: 'Brand headquarters on a world map', big: 'headquarters', alt: 'A world map with a pin on each watch brand\'s head office',
     line: "A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name." },
+  side: { title: 'Side projects', big: 'side projects', alt: 'A 3D model of a blue Ford Bronco Raptor',
+    line: "Other things I've built alongside the watches, each on a page of its own." },
 };
 const pageCard = (id) => `og/${(PAGES.find((p) => p.id === id).path || 'home/').slice(0, -1)}.webp`;
 const HOME_WATCH = 'black-bay-chrono', PICK_PHOTOS = ['formex', 'farer', 'tissot', 'stowa'];
@@ -356,6 +358,17 @@ function labLinks(html, { watches, picksData }, file) {
   return between(html, 'models', `<!-- models:start --><nav class="lab-jump" aria-label="Choose a complication"><ol>${LAB.map(([id, name]) => `<li><a href="#lab-${id}">${esc(name)}</a></li>`).join('')}</ol></nav><!-- models:end -->`, file);
 }
 
+// The Side projects page's cards, one for each entry of site/data/projects.json (docs/side-projects.md).
+function projectCards(html, projects, file) {
+  const card = (p, i) => {
+    // side-projects.css: with an odd number the first is as wide as the page, and beside its words
+    const wide = !i && projects.length % 2, sizes = wide ? '(max-width:820px) 100vw, 800px' : '(max-width:820px) 100vw, 50vw', src = `../img/${p.picture}`;
+    return `<article class="card project"><div class="photo"><img src="${esc(src)}.webp" srcset="${esc(src)}-800w.webp 800w, ${esc(src)}.webp 1600w" sizes="${sizes}" width="1600" height="1000" alt="${esc(p.alt)}"${i > 1 ? ' loading="lazy"' : ''} decoding="async"></div>`
+      + `<div class="body"><h2><a href="../${esc(p.address)}">${esc(p.title)}</a></h2><p>${esc(p.line)}</p><span class="project-open" aria-hidden="true">Take a look</span></div></article>`;
+  };
+  return between(html, 'projects', `<!-- projects:start -->\n  <div class="projects">\n${projects.map(card).join('\n')}\n  </div>\n  <!-- projects:end -->`, file);
+}
+
 function buildPages(data) {
   const { watches, brands } = data;
   const files = new Map(); // relative to SITE -> html string
@@ -373,11 +386,12 @@ function buildPages(data) {
     html = between(html, 'og', `<!-- og:start -->\n${ogTags({ ...tags, url: SITE_URL + rel, imageRel: `og/${rel ? rel.slice(0, -1) : 'home'}.webp`, themeColor: '#24408e' })}\n<!-- og:end -->`, file);
     html = between(html, 'nav', navBlock(id, up), file);
     if (id === 'lab') html = labLinks(html, data, file);
+    if (id === 'side') html = projectCards(html, data.projects, file);
     files.set(file, html);
     return html;
   };
   const indexNext = own('home'), brandsPage = own('brands');
-  for (const id of ['guide', 'picks', 'lab', 'hq', 'benchmarks']) own(id);
+  for (const id of ['guide', 'picks', 'lab', 'hq', 'benchmarks', 'side']) own(id);
   files.set('404.html', notFoundPageHtml());
   for (const [from, id] of Object.entries(MOVED)) files.set(from + 'index.html', movedPageHtml(id));
 
@@ -494,6 +508,7 @@ function inputHashes(data) {
     benchmarks: sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, line: BENCH_LINE, watch: BENCH_WATCH })),
     pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, big: c.big, line: c.line,
       ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES },
+        side: { picture: sha(readFileSync(path.join(SITE, 'img', `${data.projects[0].picture}.webp`))) },
         hq: { drawing: 2, pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
     watches: {},
     brands: {},
@@ -1126,6 +1141,7 @@ run(async () => {
         picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS)}</section>`,
         brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
         hq: () => worldSvgMarkup(data.pins),
+        side: () => `<section><img src="${baseUrl}img/${data.projects[0].picture}.webp"></section>`,
         // The working model as its page draws it
         lab: async () => {
           await page.goto(`${baseUrl}common-complications/#lab-moon`);
@@ -1152,6 +1168,7 @@ run(async () => {
           div b{font-weight:500;font-size:26px;color:#24408e} h1{font-weight:300;font-size:100px;line-height:.9;letter-spacing:-.045em;margin:auto 0 24px -5px}
           p{font-size:29px;line-height:1.3;margin:0}
           .long h1{font-size:78px}
+          .side section{width:640px;overflow:hidden;background:#dfe2e5} .side section img{width:760px;height:475px;right:-60px;top:78px;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 95%,transparent)}
           .hq svg{position:absolute;left:0;bottom:0;border-top:2px solid #18181a} .hq div{top:0;right:64px;bottom:auto;width:auto;height:188px;display:grid;grid-template-columns:auto 1fr;gap:0 48px;align-items:end;border:0;padding:0 0 22px}
           .hq div b{grid-column:1/-1;align-self:center} .hq h1{margin:0 0 0 -5px;font-size:92px} .hq p{font-size:24px;padding-bottom:2px}
         </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
