@@ -128,7 +128,8 @@ await lib.run(async () => {
       await only(MENUS, 'configure', 'on the wrist, with Wrist settings left open');
       await pairs(MENUS, Object.keys(MENUS), 'on the wrist');
       check(await ev(`!document.querySelector('.w3-wrist [data-scene]')`), 'Wrist settings has no room in it');
-      await key('s'); await presses('#roomScene', '[data-scene]', 'on the wrist, Scene'); await presses('#roomScene', '[data-section="light"] .sm-tile', 'on the wrist, Light');
+      await key('s'); await settle(1000); const plain = await ev(`[...document.querySelectorAll('#roomScene [data-scene]')].filter((b) => !b.querySelector('img')?.naturalWidth).map((b) => b.dataset.scene)`); check(!plain.length, `every room has its picture (site/watch3d/scenes/)${plain.length ? `, but not ${plain.join(', ')}` : ''}`);
+      await presses('#roomScene', '[data-scene]', 'on the wrist, Scene'); await presses('#roomScene', '[data-section="light"] .sm-tile', 'on the wrist, Light');
       await key('v'); await presses('#roomCamera', '[data-section="where"] .sm-tile', 'on the wrist, Camera'); await presses('#roomCamera', '[data-section="move"] .sm-tile', 'on the wrist, Zoom', false);
       await key('s');
       for (const id of await ev(`[...document.querySelectorAll('#roomScene [data-scene]')].map((b) => b.dataset.scene)`)) { await click(`#roomScene [data-scene="${id}"]`); await settle(1500); for (const dark of [false, true]) { await night(dark); await contrast(`${id}, ${dark ? 'night' : 'day'}`); } }
