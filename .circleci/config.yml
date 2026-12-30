@@ -8,8 +8,8 @@
 # leaving ~25,000+ credits/month for `sporaktu/echo` macOS builds.
 #
 # Workflows:
-#   checks        : every non-`main` branch / PR push. Runs `data.mjs --check` and `embeds.mjs --check`
-#                   (zero npm deps, never deploys).
+#   checks        : every non-`main` branch / PR push. Runs the third-party/CSP page check, `data.mjs --check`,
+#                   and `embeds.mjs --check` (zero npm deps, never deploys).
 #   deploy        : pushes to `main` only. Runs `npm ci`, data + embeds checks, `npm run build`
 #                   (stamping CIRCLE_SHA1 and refreshing ECB rates fail-safe into dist/data/rates.json),
 #                   and `npx wrangler deploy` when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set.
@@ -71,6 +71,16 @@ commands:
 
   run-checks:
     steps:
+      - run:
+          name: Refuse third-party scripts, styles or images
+          command: |
+            # Every page: the ones written by hand, 404.html, and one of each kind tools/embeds.mjs copies from them.
+            for page in site/index.html site/404.html site/*/index.html site/watch/explorer/index.html site/brand/tudor/index.html; do
+              if grep -InE '<(script|link|img|iframe)[^>]+(src|href)="(https?:)?//' "$page" | grep -vE '^[0-9]+:<link rel="canonical" href="https://[^"]+">$'; then
+                echo "$page loads something from another host; vendor it first"; exit 1
+              fi
+              grep -q 'http-equiv="Content-Security-Policy"' "$page" || { echo "$page: CSP meta tag missing"; exit 1; }
+            done
       - run:
           name: Compute bake-check cache key
           command: |

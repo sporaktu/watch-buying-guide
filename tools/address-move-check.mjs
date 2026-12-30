@@ -2,7 +2,7 @@
 // Proves the custom-domain address move locally without touching GitHub:
 //   1. Stages a copy of the repo switched via the ONE-LINE SITE_URL change in site/js/site.js to a root custom domain
 //      (https://grayswatchbox.com/) — and also checks a subpath base (https://sporaktu.github.io/watch-buying-guide/) —
-//      verifying embeds.mjs --pages, data.mjs --check, embeds.mjs --check, pages.yml CSP/3rd-party rules, stamp.mjs,
+//      verifying embeds.mjs --pages, data.mjs --check, embeds.mjs --check, CSP/3rd-party page rules (as in .circleci/config.yml and tools/build.mjs), stamp.mjs,
 //      canonical/og/twitter tags on all 522 pages, site/404.html, and repository links on benchmarks.
 //   2. Serves the root custom-domain build at / (port 8984) and the subpath build at /watch-buying-guide/ (port 8985),
 //      verifying every one of the 522 pages + 489 og/*.webp + 404.html at BOTH bases.
@@ -184,7 +184,7 @@ function runNodeStream(script, args, cwd = REPO) {
 
 function stageRepoCopy(dst, newSiteUrl) {
   mkdirSync(dst, { recursive: true });
-  for (const name of ['tools', 'benchmarks', '.github']) {
+  for (const name of ['tools', 'benchmarks', 'cloudflare']) {
     cpSync(path.join(REPO, name), path.join(dst, name), { recursive: true });
   }
   symlinkSync(path.join(REPO, 'docs'), path.join(dst, 'docs'));
@@ -208,7 +208,7 @@ function stageRepoCopy(dst, newSiteUrl) {
   return dst;
 }
 
-function checkPagesYmlRules(repoDir) {
+function checkSitePolicyRules(repoDir) {
   const siteDir = path.join(repoDir, 'site');
   const targets = [
     path.join(siteDir, 'index.html'),
@@ -273,7 +273,7 @@ async function main() {
     runNode(path.join(rootRepo, 'tools', 'embeds.mjs'), ['--pages'], rootRepo);
     const rootDataCheck = runNode(path.join(rootRepo, 'tools', 'data.mjs'), ['--check'], rootRepo).trim();
     const rootEmbedsCheck = runNode(path.join(rootRepo, 'tools', 'embeds.mjs'), ['--check'], rootRepo).trim();
-    const rootPagesYml = checkPagesYmlRules(rootRepo);
+    const rootPolicyChecks = checkSitePolicyRules(rootRepo);
 
     // Check benchmarks/index.html has no public GitHub repo links and 404.html uses root "/":
     const rootBenchHtml = readFileSync(path.join(rootRepo, 'site', 'benchmarks', 'index.html'), 'utf8');
@@ -317,20 +317,20 @@ async function main() {
     // Also verify current subpath build (https://sporaktu.github.io/watch-buying-guide/):
     const subDataCheck = runNode(path.join(REPO, 'tools', 'data.mjs'), ['--check'], REPO).trim();
     const subEmbedsCheck = runNode(path.join(REPO, 'tools', 'embeds.mjs'), ['--check'], REPO).trim();
-    const subPagesYml = checkPagesYmlRules(REPO);
+    const subPolicyChecks = checkSitePolicyRules(REPO);
 
     summary.steps.oneLineCutover = {
       domain: opts.domain,
       customPagesVerified: `${customMetaOk}/${pageFiles.length}`,
       rootDataCheck,
       rootEmbedsCheck,
-      rootPagesYml,
+      rootPolicyChecks,
       stampSummary: stampOut.split('\n').slice(-1)[0],
       subDataCheck,
       subEmbedsCheck,
-      subPagesYml,
+      subPolicyChecks,
     };
-    record('1-one-line', `SITE_URL=${opts.domain}: ${customMetaOk}/${pageFiles.length} pages canonical+og+twitter ok, 404 rooted at /, repo link kept on watch-buying-guide, pages.yml (${rootPagesYml}) ok, stamp.mjs ok; current /watch-buying-guide/ checks ok`);
+    record('1-one-line', `SITE_URL=${opts.domain}: ${customMetaOk}/${pageFiles.length} pages canonical+og+twitter ok, 404 rooted at /, repo link kept on watch-buying-guide, CSP/3rd-party rules (${rootPolicyChecks}) ok, stamp.mjs ok; current /watch-buying-guide/ checks ok`);
 
     // =========================================================================
     // 2. Serve root custom-domain build at / (8984) and subpath build at /watch-buying-guide/ (8985)
