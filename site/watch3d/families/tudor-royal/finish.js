@@ -1,74 +1,99 @@
-// The Royal's own materials. A trim is what the bezel, the crown, the hands, the markers, the two slim bracelet rows and the shield
-// on the clasp are made of: yellow gold, steel, or the blue of the pale blue dials' hands and markers. Also the steel of the rest,
-// and the cream lume; the dials' colours are in faces.js. The rest of the steel stays the kit's. Colours read off the maker's own
-// picture (research file): the gold's lit faces run from (255,240,194) through (220,185,116) to (185,152,85), a light
-// yellow whose blue is well under its green: not orange, not brass.
-import { golden, twin } from '../datejust/finish.js';
+// The Royal's own metals, one set for every size and version of it. Two kinds, that must never read alike:
+//
+//   polish(room)   a true mirror in the Royal's own rooms (rooms.js), through kit/facet.js: the same in the studio and in the display case, where the case's
+//                  sharp lamps pass over it; on the wrist mixed with the wrist's room; it goes dark with the night. No light of its own is added to it: a grey
+//                  floor under a mirror fills its blacks, and without them polished steel looks painted
+//   brushed(room)  the kit's satin in a soft room of its own, with less glare from the stage's lamps
+//
+// Gold is that same steel with a gold for each brightness laid over it (golden(), GOLDS), so its polish is as deep: where steel mirrors black, gold is a dark
+// amber. A trim is what the bezel, the crown, the hands, the markers, the two slim bracelet rows and the shield on the clasp are made of: yellow gold,
+// steel, or the blue of the pale blue dials' hands and markers. Also the lume; the dials' colours are in faces.js.
+import * as THREE from '../../vendor/three.module.js';
+import { ROOMS, TWELVE, facetMetal } from '../../kit/facet.js';
+import { calm, golden, twin } from '../datejust/finish.js';
+import { keepLight } from '../datejust/caselight.js';
+import { BAND, FACE, FLANK, LANDS, LINKS, SATIN, worn } from './rooms.js';
 
-export const GOLD = 0xe2c376;      // [R] yellow gold. Two degrees yellower than the maker's middle tone, because the page's tone curve pulls bright gold towards orange
-export const GOLD_PALE = 0xf3dc9c;  // [R] the lit cut faces: hands, sticks and bezel flats stand out paler than the dial
-export const GOLD_FLOOR = 0x4a3108; // [R] a little under the maker's darkest gold
 export const LUME_NIGHT = '#9dff5a'; // [E] Grade A Swiss Super-LumiNova [M]; no picture of it glowing was found, green assumed
 export const LUME_STRENGTH = 0.8;  // [E] as the kit's other Super-LumiNova watches
-const GROOVE = 0.42;               // [E] groove: the engraved lines of the shield on the clasp, this much of the metal's own tone
+const STEEL = 0xd3d4d5;            // [E] a shade whiter than the kit's: a mirror is judged by its brightest places too
+const GROOVE = 0.42;               // [E] the engraved lines of the shield on the clasp, this much of the metal's own tone
+const GLARE = 0.6;                 // [E] the share of the lamps' glare taken off the brushing, or they lay one white sheet over a link
+const LINES = [0.8, 0.65], SCRATCHES = [0.8, 0.85];     // [E] how often the kit's 9 mm tile of brushing repeats: at its own rate the rows melt into one grey at whole-watch size
+const STREAK = 0.4;                // [E] how far a reflection runs across the grain
+const PLACE = 0.5;                 // [E] how much of the display case itself the brushing mirrors
+const AMBER = [0.05, 0.026, 0.006];   // [R] what gold keeps in its blacks: the maker's darkest gold is a deep warm (96,67,7), press photographs run darker
+const HAND = worn(ROOMS.hand(TWELVE, 10)), STICK = worn(ROOMS.hand(TWELVE, 26.5));     // how far the facets lean: hands.js (drop over half the width), dial.js (stick())
+const SOFT = { band: BAND, satin: SATIN };
 
-/** Yellow gold. Two things keep it yellow in the kit's mostly dark studio: it
- *  returns more of the light than plain metal would, and it has a faint warm floor, because a facet that mirrors the
- *  black room turned olive where the maker's darkest gold is a deep warm (96,67,7). facet: cut faces with a softer sheen,
- *  for parts so small that a true mirror shows either a lamp or the dark. (The stage puts the floor out at night.)
- *  The gain is on the colour: three.js ignores a material's envMapIntensity while the light comes from the scene. */
-function makeGold(M, { gold = GOLD, pale = GOLD_PALE, dark = GOLD_FLOOR } = {}) {
-  const tint = (m, k, floor) => {
-    const c = m.clone();
-    c.color.set(gold).multiplyScalar(k);
-    c.emissive.set(dark); c.emissiveIntensity = floor;
-    return c;
-  };
-  const facet = tint(M.polished, 1, 1.7);
-  facet.color.set(pale); facet.roughness = 0.36;
-  // The bezel's cut faces: a true mirror at 29 degrees sees the studio's dark room in two flats out of three.
-  const flat = facet.clone(), rib = facet.clone();
-  flat.roughness = 0.40; flat.color.multiplyScalar(1.5); flat.emissiveIntensity = 4.8;   // [E] tuned to the front picture: flats (255,220,149) to (255,240,194) [R]
-  rib.roughness = 0.27; rib.color.set(gold).multiplyScalar(1.6); rib.emissiveIntensity = 0.8; rib.vertexColors = true;   // [E] so too: ribs (180,154,98) on average, dark lines (96,67,7) [R]
-  const polished = tint(M.polished, 1.2, 1), groove = polished.clone();
-  groove.color.multiplyScalar(GROOVE);
-  return { polished, groove, satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.55, 1.9), facet, flat, rib, numeral: facet };
+/** A room as an environment map, for the plain studio light. */
+function baked(renderer, room) {
+  const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, toneMapped: false, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir; ${room}\nvoid main() { gl_FragColor = vec4( vec3( room( normalize( vDir ) ) ), 1.0 ); }`,
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+  const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 256 });
+  geo.dispose(); mat.dispose(); pmrem.dispose();
+  return target;
 }
 
-/** The same places in steel: the polish mirrors this watch's own light room, the cut faces keep the kit's lamps and a grey floor.
- *  numeral: the applied numerals' flat faces, greyer than the hands [R]; bright: the same on the ivory dial, where they are nearly white [R]. */
-function makeSteel(M, rooms) {
-  const cut = (hex, rough, floor) => {
-    const c = M.polished.clone();
-    c.color.set(hex); c.roughness = rough;
-    c.emissive.set(0xffffff); c.emissiveIntensity = floor;
-    return c;
+const recipe = new WeakMap();      // how each of these steels was made: a copy alone would lose what keepLight() hangs on it
+
+/** The steel of one watch. Every part takes it from here; a part that wants another shade asks for one, it never changes these. */
+export function makeSteel(M, renderer) {
+  const maps = {}, made = [];
+  const laid = (map, [along, across]) => { const t = map.clone(); t.repeat.set(along, across); t.needsUpdate = true; made.push(t); return t; };
+  // copies that no part wears: one taken from a steel on the watch would bring the display case's room and strength along
+  const mirror = M.polished.clone(), satin = M.satin.clone();
+  const lines = laid(M.satin.map, LINES), scratches = laid(M.satin.normalMap, SCRATCHES);
+  for (const k of Object.keys(SOFT)) maps[k] = baked(renderer, SOFT[k]);
+  const note = (make) => { const m = make(); recipe.set(m, make); return m; }, own = (m) => { made.push(m); return m; };
+  const polish = (light, { shaded = false, tone = 1 } = {}) => note(() => {
+    const m = facetMetal(mirror, { light });
+    m.color.set(STEEL).multiplyScalar(tone); m.vertexColors = shaded; m.roughness = 0.04;
+    m.userData.sparkle = { room: 'sharp', strength: 1 };
+    return m;
+  });
+  const brushed = (room, { shaded = false } = {}) => note(() => {
+    const m = satin.clone();
+    m.color.set(STEEL); m.vertexColors = shaded; m.envMap = maps[room].texture;
+    m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK;
+    m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: PLACE } };
+    return keepLight(calm(m, GLARE), SOFT[room], `royal ${room}`);
+  });
+  return {
+    polish, brushed,
+    links: own(polish(LINKS, { shaded: true })), round: own(polish(LINKS)), flank: own(polish(FLANK)), sides: own(polish(FLANK, { shaded: true })), ring: own(polish(LANDS, { shaded: true })),
+    band: own(brushed('band', { shaded: true })), top: own(brushed('satin')),
+    lines, scratches,
+    dispose() { for (const m of made) m.dispose(); for (const t of Object.values(maps)) t.dispose(); },
   };
-  const flat = cut(0xe4e2de, 0.40, 0.36);     // [R] the bezel's flats, neutral grey from 208 to 237 all round, never burnt out
-  const rib = cut(0xe4e6e8, 0.27, 0.03);
-  rib.vertexColors = true;
-  const polished = brightSteel(M.polished, rooms), groove = polished.clone();
-  groove.color.multiplyScalar(GROOVE); groove.emissiveIntensity = 0;     // clone() leaves out what holds the floor back by day
-  return { polished, groove, satin: litSteel(M.satin, LINK_FLOOR), polishedAO: brightSteel(M.polishedAO, rooms), facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08), bright: cut(0xdcdcdc, 0.36, 0.26) };
+}
+
+/** One set of each trim, shared by the parts: a part that wants another shade clones first. gild: what turns a steel into the trim's metal. */
+function trimOf(S, M, gild) {
+  const p = (light, more) => gild(S.polish(light, more));
+  const set = M.polished.clone(); set.color.set(STEEL); set.roughness = 0.1;       // the claws of set stones have a light of their own (kit/gems.js), over a plain polish
+  return {
+    polished: p(LINKS), polishedAO: p(LINKS, { shaded: true }), groove: p(LINKS, { tone: GROOVE }), satin: gild(S.brushed('band')),
+    body: p(LANDS), flat: p(LANDS), rib: p(LANDS, { shaded: true }),
+    facet: p(HAND, { tone: 1.35 }), stick: p(STICK, { tone: 1.35 }), hub: p(FACE), numeral: p(FACE), bright: p(FACE, { tone: 1.15 }), set: gild(set),
+  };
 }
 
 /** The blue of the light blue dials' markers and hands: polished metal under a deep blue coat. Only a face wears it. */
-function makeBlue(M) {
-  const coat = (hex, rough, floor) => {
-    const c = M.polished.clone();
-    c.color.set(hex); c.roughness = rough;
-    c.emissive.set(0x0b3f70); c.emissiveIntensity = floor;
-    return c;
-  };
-  const facet = coat(0x2a6288, 0.36, 0.16);      // [R] the bars run from (0,52,98) on the dark side to (67,149,204) on the lit one
-  return { polished: coat(0x2a6288, 0.2, 0.16), satin: facet, polishedAO: facet, facet, flat: facet, rib: facet, numeral: coat(0x3d6f9c, 0.36, 0.16) };
+function blued(m) {
+  m.color.set(0x2f6f9b);            // [R] the bars run from (0,52,98) on the dark side to (67,149,204) on the lit one
+  m.emissive.set(0x0b3f70); m.emissiveIntensity = 0.12;
+  return m;
 }
 
-/** One set of each metal, shared by the parts: a part that wants another shade clones first. */
-export function makeTrims(M, rooms) {
-  const gold = makeGold(M), fine = makeGold(M, FINE), steel = makeSteel(M, rooms);
-  const plated = (metal, set) => ({ ...set, tube: coatOf({ metal })(M.polished) });     // tube: the crown's, steel on every watch Tudor sells
-  return { gold, steel, blue: makeBlue(M), 'plated-18k': plated('plated-18k', gold), 'plated-24k': plated('plated-24k', fine) };
+export function makeTrims(M, S) {
+  const plated = (metal) => ({ ...trimOf(S, M, (m) => gilt(m, metal)), tube: gilt(S.polish(LINKS), metal) });     // tube: the crown's, steel on every watch Tudor sells
+  return { gold: trimOf(S, M, (m) => gilt(m, 'plated-18k')), steel: trimOf(S, M, (m) => m), blue: trimOf(S, M, blued), 'plated-18k': plated('plated-18k'), 'plated-24k': plated('plated-24k') };
 }
 
 // A steel watch plated all over (watches/tudor-royal-gold/models.js, reimagined). Its bezel, crown, slim rows and shield wear a gold trim like the
@@ -81,20 +106,25 @@ export function makeTrims(M, rooms) {
 //   24 kt  [R] the 18 kt with each light multiplied by (1.117, 0.972, 0.711): the difference between fine gold and 18 kt 3N measured on one
 //          instrument (du Toit 1997, fig. 2: a* 6.3 b* 38.1 against a* 3.1 b* 24.9), at one lightness [E]. Photographs of plated watches and
 //          bars could not settle it: photographers differ among themselves by more than the two golds do.
-const COAT = {
+const GOLDS = {
   'plated-18k': { dark: [1.0, 0.72, 0.34], low: [1.392, 0.82, 0.291], high: [1.257, 1.2, 0.855], from: [0.6, 0.02, 0.319] },
   'plated-24k': { dark: [1.117, 0.7, 0.242], low: [1.555, 0.797, 0.207], high: [1.404, 1.167, 0.608], from: [0.6, 0.02, 0.319] },
 };
-const FINE = { gold: 0xedc165, pale: 0xffd986, dark: 0x4e3006 };      // the trim's three golds, taken to 24 kt the same way
 const SMOOTH = 0.85;             // [E] 20 microns do not fill the brushing, they round it a little: this much of the grain's depth is left
 
-/** What turns a steel material into the plated one, for a version plated all over; null for every other. It makes a copy. */
+/** Lays a gold over a steel, in place. */
+function gilt(m, metal) {
+  if (!m.anisotropy) { m.emissive.setRGB(...AMBER); m.emissiveIntensity = 1; }
+  return golden(m, metal, null, GOLDS[metal]);
+}
+
+/** What turns a steel material into the plated one, for a version plated all over; null for every other. It makes a new one. */
 export function coatOf(model) {
-  const curve = model && COAT[model.metal];
-  return curve ? (steel) => {
-    const m = twin(steel);
+  return model && GOLDS[model.metal] ? (steel) => {
+    const m = recipe.has(steel) ? recipe.get(steel)() : Object.assign(twin(steel), { envMap: null, envMapIntensity: 1 });     // the back's: they have no room of their own, only the place's
+    m.envMapRotation.set(0, 0, 0);
     if (m.normalMap) m.normalScale.multiplyScalar(SMOOTH);
-    return golden(m, model.metal, null, curve);
+    return gilt(m, model.metal);
   } : null;
 }
 
@@ -119,56 +149,5 @@ export function makeLume(M, day) {
   const m = M.lume.clone();
   m.color.set(day);
   m.userData.lume = { color: LUME_NIGHT, strength: LUME_STRENGTH };
-  return m;
-}
-
-/**
- * Polished steel in this watch's own light room (rooms.js). A flat mirror magnifies its picture so far that a straight
- * edge shows as a row of steps; a touch more roughness reads a softer copy of it.
- *
- * The display case is dark between its lamps, and a flat mirror that meets no lamp drew black: the case's sides, the clasp's cover,
- * the slim rows. There polished steel keeps a grey floor, CASE_FLOOR. The case turns every reflection down to an eighth (its lamps
- * are drawn eight times brighter), so the shader knows it by that and adds nothing by day. At night the stage puts the floor out.
- */
-const CASE_FLOOR = 0.09;         // [E] at 0.05 the sides still read black, at 0.14 no longer polished
-const EVEN = 0.45;               // [E] how much of the display case's soft lamps the flat polished sides return: at 1 they look white, at 0.3 dull
-export function brightSteel(from, rooms, even = false) {   // M.polished, or M.polishedAO for a part that carries grey vertex colours (without them it draws black)
-  const m = from.clone();
-  m.roughness = 0.1;
-  if (rooms) m.envMap = rooms.steel;
-  if (even) { m.userData = { ...m.userData, sparkle: { room: 'soft', strength: EVEN } }; return m; }
-  m.emissive.set(0xffffff); m.emissiveIntensity = CASE_FLOOR;
-  m.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-#ifdef USE_ENVMAP
-  totalEmissiveRadiance *= 1.0 - smoothstep( 0.3, 0.7, envMapIntensity );
-#else
-  totalEmissiveRadiance *= 0.0;
-#endif
-#if defined( USE_COLOR )
-  totalEmissiveRadiance *= vColor.rgb;     // the painted shade in the joints stays
-#endif`);
-  };
-  return m;
-}
-
-export const STEEL_FLOOR = 0.085; // [R] light the satin steel keeps on its unlit side, tuned to the maker's front picture...
-export const LINK_FLOOR = 0.14;   // [R] ...and more on the links, clasp and end facets, which slope further from the lamps
-
-/**
- * The kit's satin steel with a floor under its dark side. The studio is dark below, so everything that slopes towards 6
- * came out at half the brightness of the same metal at 12; in the maker's picture both ends are the same light grey. The
- * floor is a faint even light of its own (put out at night by the stage), so the grain and the highlights stay the kit's.
- */
-export function litSteel(from, floor = STEEL_FLOOR) {
-  if (!from) return from;                // tools/watch3d-loopcheck.mjs builds the bracelet without materials
-  const m = from.clone();
-  m.emissive.set(0xffffff); m.emissiveIntensity = floor; m.emissiveMap = m.map;   // the floor carries the grain...
-  m.onBeforeCompile = (shader) => {      // ...and the painted shade in the joints, or they would fill with grey
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-#if defined( USE_COLOR )
-  totalEmissiveRadiance *= vColor.rgb;
-#endif`);
-  };
   return m;
 }

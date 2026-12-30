@@ -20,7 +20,6 @@ import { BRUSH_TILE, bevelPlate, gridGeo, insetPoly, lathe, merge, roundPoly } f
 import { piece, sideBright, sideHair, smooth } from '../../kit/link.js';
 import band from './band.js';
 import { CLASP_HALF, shield, windows } from './emblem.js';
-import { LINK_FLOOR, brightSteel, litSteel } from './finish.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -111,7 +110,7 @@ export default (size) => {
     return g;
   }
 
-  async function buildClasp({ M, report, rooms, model, trim, coat }) {
+  async function buildClasp({ M, report, steel, model, trim, coat }) {
     const group = new THREE.Group();
     group.name = 'clasp';
     const metal = trim(model);
@@ -238,7 +237,7 @@ export default (size) => {
       parts.dark.push(turn(lathe([[[0.45, 0.012], [0.35, 0.012]]], { segs: 24 }).toNonIndexed()));
     }
 
-    const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), sides: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: metal.satin, groove: metal.groove, dark: M.dark };
+    const mats = { brushed: steel.band, polished: steel.links, sides: steel.sides, bright: steel.round, gold: metal.satin, groove: metal.groove, dark: M.dark };
     const plate = coat(model);
     if (plate) for (const f of ['brushed', 'polished', 'sides', 'bright']) mats[f] = plate(mats[f]);
     const names = { brushed: 'satin steel', polished: 'polished steel', sides: 'polished sides', bright: 'safety catch', gold: 'shield', groove: 'engraved lines of the shield', dark: 'gaps' };

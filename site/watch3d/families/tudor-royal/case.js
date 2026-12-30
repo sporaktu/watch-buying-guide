@@ -11,7 +11,7 @@
 // Marks: [R] measured on a picture, [E] estimated.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
-import { LINK_FLOOR, brightSteel, litSteel, wearer } from './finish.js';
+import { wearer } from './finish.js';
 import { shield, windows, DIAL_HALF } from './emblem.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
@@ -321,16 +321,15 @@ export default (size) => {
     return g;
   }
 
-  async function buildCase({ M, report, rooms, coat }) {
+  async function buildCase({ M, report, steel, coat }) {
     const warn = (text) => { if (report) (report.warnings ??= []).push(`case: ${text}`); };
     const group = new THREE.Group();
     group.name = 'case';
-    const satin = litSteel(M.satin);
     group.add(
-      part(flanks(), brightSteel(M.polished, rooms), 'case flanks', true),
-      part(coneTop(), satin, 'case top', true),
-      part(ends(), litSteel(M.satin, LINK_FLOOR), 'case ends', true),
-      part(underside(), satin, 'case underside'),
+      part(flanks(), steel.flank, 'case flanks', true),
+      part(coneTop(), steel.top, 'case top', true),
+      part(ends(), steel.top, 'case ends', true),
+      part(underside(), steel.top, 'case underside'),
       part(slots(), M.brushedAO, 'case slots'),
     );
     // Own checks: nothing past the end or below the nose, where the bracelet's first steel link starts.

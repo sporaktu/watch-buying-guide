@@ -24,7 +24,7 @@ export default (size) => {
     const stone = () => smallBrilliant({ ...STONE, radius: SET.stone, z: D.dialZ });
     const each = (make) => merge(HOURS.map((hour) => xform(make(), { rz: -hour * 30 * DEG, t: [SET.r * Math.sin(hour * 30 * DEG), SET.r * Math.cos(hour * 30 * DEG), 0] })));
     return [
-      [each(seat), relief(metal.facet, { room: SETTING_ROOM, share: 0.9, name: 'setting' }), 'marker settings'],
+      [each(seat), relief(metal.set, { room: SETTING_ROOM, share: 0.9, name: 'setting' }), 'marker settings'],
       [each(stone), gemMaterial(M, { room: SMALL_STONE_ROOM, share: 0.75, name: 'stone', strength: 4 }), 'marker stones'],
     ];
   }
