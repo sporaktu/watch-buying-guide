@@ -10,6 +10,7 @@ import { mark } from '../marks.js';
 import * as D from './dims.js';
 import { detail, fewer } from '../detail.js';
 import { only } from '../cuts.js';
+import { nose } from './room.js';
 
 export const grille = (u, v, o) => { o[0] = D.grilleX(u); o[1] = v; o[2] = u; return o; };
 export const LAMP = { u: 697, v: 599, r: 116 };
@@ -198,4 +199,4 @@ function buildBumper(B, T, note) {
   for (const u of [294, 806]) { B.both(stand(plate(circle(0, 0, 12.4, 36), 2.2, { e: 1.2, corner: 0, n: 2 }), bar, u, 311), 'trim'); B.both(stand(plate(circle(0, 0, 7.4, 32), 1.2, { e: 0.6, corner: 0, n: 1, holes: [circle(0, 0, 5.6, 28)] }), bar, u, 311, 1, 1.8), 'grey'); B.both(stand(plate(circle(0, 0, 5.6, 28), 0.9, { e: 0.5, corner: 0, n: 1 }), bar, u, 311, 1, 1.8), 'trim'); }
   for (const u of [390, 512]) { B.both(stand(bolt(6.5, 5, { sides: 14, socket: 3 }), bar, u, 312), 'gloss'); B.both(bolt(6.5, 7, { sides: 14, socket: 3 }).rotateX(-Math.PI / 2).translate(noseX(u) + 34, 345, u), 'gloss'); }
 }
-export function buildFront(M, { note = () => {} } = {}) { const B = new Bag(M, 'front', NOSE('front-middle')), C = new Bag(M, 'bumper-front', NOSE('bumper-front-middle')), F = new Bag(M, 'grille', NOSE('grille-middle')); buildGrille(F, note); buildLamp(B); const T = new Bag(M, 'tow-hooks'); buildBumper(C, T, note); const G = B.done(), K = C.done(); K.add(T.done()); G.add(K, only(F.done(), (p) => !(p.x > 3700 && Math.abs(p.z) < 1400 && p.y < 3000))); return G; }     // bumper and grille are groups of their own, so that others can take their place
+export function buildFront(M, { note = () => {} } = {}) { const B = new Bag(M, 'front', { ...NOSE('front-middle'), seen: (p) => p.x < 700 }), C = new Bag(M, 'bumper-front', NOSE('bumper-front-middle')), F = new Bag(M, 'grille', NOSE('grille-middle')); buildGrille(F, note); buildLamp(B); const T = new Bag(M, 'tow-hooks'); buildBumper(C, T, note); const G = B.done(), K = C.done(); K.add(T.done()); G.add(K, only(F.done(), nose)); return G; }     // bumper and grille are groups of their own, so that others can take their place

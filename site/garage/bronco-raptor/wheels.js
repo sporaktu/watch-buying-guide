@@ -10,6 +10,7 @@ import { pressTire } from './tread-press.js';
 import { buildTire, loaded, treadMaps, sideMaps, farTread, farSide } from './tire.js';
 import * as D from './dims.js';
 import { matrix } from '../rigid.js';
+import { within, sky, opened } from './room.js';
 import { fewer, detail } from '../detail.js';
 import { met, coarser, from } from '../cuts.js';
 
@@ -96,7 +97,7 @@ export const many = (to, name, g, m, at) => { const o = new THREE.InstancedMesh(
 export function standWheels(root, moves) { const by = moves.map(q => new THREE.Matrix4().fromArray(matrix(q))); root.traverse((o) => { o.userData.stand?.(by); }); }
 const SIZE = 545, axis = new THREE.Vector3(), way = new THREE.Vector3();
 /** Which of the five wheels show in the picture, and which of those are near: at most the two nearest, the second only if it is about as near as the first. at: their places in G's frame. */
-function sight(G, at, p, reach, view) { const L = at.map(m => met(G, new THREE.Vector3().setFromMatrixPosition(m), SIZE, p, view)), line = L.map(s => s.far).sort((a, b) => a - b)[1]; return { on: L.map(s => s.on), near: L.map((s, i, A) => s.far < reach && s.far <= line && s.far < 1.65 * Math.min(...A.map(q => q.far))) }; }
+function sight(G, at, p, reach, view) { const e = from(G, p), inside = within(e); if (opened(e)) reach = Math.min(reach, 1400); const L = at.map(m => met(G, new THREE.Vector3().setFromMatrixPosition(m), SIZE, p, view)), line = L.map(s => s.far).sort((a, b) => a - b)[1]; return { on: L.map((s, i) => s.on && (i === 4 || !inside)), near: L.map((s, i, A) => { const first = Math.min(...A.map(q => q.far)); return s.far < reach && (s.far === first || (!sky.doors && !sky.top && s.far <= line && s.far < 2600 && s.far < 1.65 * first)); }) }; }      // an open truck shows its cabin too: that needs the room
 /** Whether the eye is on the outer side of a wheel, where its face shows. */
 const faces = (G, m, p) => { way.setFromMatrixPosition(m).applyMatrix4(G.matrixWorld).sub(p).negate(); return axis.setFromMatrixColumn(m, 2).transformDirection(G.matrixWorld).dot(way) > 0.12 * way.length(); };
 /** Wheels and what turns with them: put(name, shape, material, places) in make() names each piece once; places are PLACES.road, with or without the spare. Drawn in full near

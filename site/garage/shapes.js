@@ -119,6 +119,7 @@ export function plate(outline, t, { e = 1.5, corner = 3, holes = [], n = 3, step
 
 /** A hexagon bolt or a round one, standing on z = 0 towards +z. */
 export function bolt(r = 8, h = 6, { sides = 6, socket = 0 } = {}) {
+  if (socket === true) socket = r * 0.46;
   if (detail.k < 1) { sides = Math.min(sides, detail.k < 0.5 ? 6 : 8); if (detail.k < 0.5) socket = 0; }
   const hex = Array.from({ length: sides }, (_, i) => [r * Math.cos((i + 0.5) / sides * 2 * Math.PI), r * Math.sin((i + 0.5) / sides * 2 * Math.PI)]);
   const holes = socket ? [Array.from({ length: 6 }, (_, i) => [socket * Math.cos(i / 3 * Math.PI), socket * Math.sin(i / 3 * Math.PI)])] : [];

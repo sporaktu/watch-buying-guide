@@ -2,7 +2,9 @@
 // sellers' own pages on 2026-12-28). A part's shape comes from its own module, fetched when it is first asked for; `stock` names the groups of
 // the truck that make way for it.
 import { LIFTS } from './lifts.js';
+import { TRIMS } from './trims.js';
 import { overhead, only } from '../cuts.js';
+import { nose } from './room.js';
 const ground = (id) => (M, o) => import('./parts/terrain.js').then(m => m[id](M, o));
 const wheel = (kind) => (M, o) => import('./wheels.js').then(m => m.wheelSet(M, kind, o));
 export const SLOTS = [
@@ -22,8 +24,16 @@ export const SLOTS = [
     { id: 'rpg', name: 'RPG collars, 2 in.', about: 'RPG Offroad spring perch collars BRCA0041, front and rear. Raises the front 2 in. $558.', note: 'Made for the Raptor. RPG gives no figure for the rear; it is shown 0.9 in. higher, which levels the truck. Ford’s springs and shocks stay.', lift: LIFTS.rpg, make: (M, o) => import('./parts/kits.js').then(m => m.rpg(M, o)) },
     { id: 'king', name: 'King 3.0 coil-overs', about: 'King 3.0 internal bypass coil-overs, 33700-122A in front and 33700-123A behind. $9,100 for all four.', note: 'Made for the Raptor. Their height is set by hand; they are shown 2 in. up in front and 0.9 in. behind. RPG, which sells them, says that an extra part is needed to keep Ford’s drive modes.', lift: LIFTS.king, make: (M, o) => import('./parts/kits.js').then(m => m.king(M, o)) },
   ] },
-  { id: 'top', name: 'Top', stock: ['top', 'top-rear'], items: [
+  { id: 'interior', name: 'Interior', stock: [], trims: true, items: TRIMS.map(({ id, name, about }) => ({ id, name, about })) },
+  { id: 'doors', name: 'Doors', stock: ['doors', 'door-handles', 'door-cards'], items: [
+    { id: 'ford', name: 'Ford’s doors', about: 'Ford’s own four doors, with frameless glass.' },
+    { id: 'off', name: 'Doors off', about: 'All four doors lifted off. The mirrors stay: they stand on the body.', make: (M, o) => import('./openings.js').then(m => m.off(M, o)) },
+    { id: 'tube', name: 'Rough Country tube doors', about: 'Rough Country tube doors, all four. $899.95.', note: 'Rough Country lists the Bronco Raptor but shows them only on a regular Bronco. For off-road use only.', make: (M, o) => Promise.all([import('./openings.js'), import('./parts/tubedoors.js')]).then(([m, t]) => { const g = m.off(M, { ...o, name: 'openings-tube' }); g.add(t.build(M, o)); return g; }) },
+  ] },
+  { id: 'top', name: 'Top', stock: ['top', 'top-front', 'top-rear', 'top-lining', 'top-lining-front'], items: [
     { id: 'hard', name: 'Hard top', about: 'Ford’s molded hard top.' },
+    { id: 'front', name: 'Front panels off', about: 'The two roof panels over the front seats lifted out.', stock: ['top-front', 'top-lining-front'], make: (M, o) => import('./opentop.js').then(m => m.front(M, o)) },
+    { id: 'off', name: 'Top off', about: 'The whole hard top lifted off. The roll structure stays.', make: (M, o) => import('./opentop.js').then(m => m.off(M, o)) },
     { id: 'supertop', name: 'Bestop soft top', about: 'Bestop Supertop, black diamond. $1,599.99.', note: 'Bestop lists the Bronco Raptor.', make: (M, o) => import('./parts/supertop.js').then(m => m.build(M, o)) },
   ] },
   { id: 'front', name: 'Front bumper', stock: ['bumper-front', 'splash'], items: [
@@ -37,9 +47,9 @@ export const SLOTS = [
   ] },
   { id: 'terrain', name: 'Terrain', stock: [], items: [
     { id: 'flat', name: 'Flat floor', about: 'The studio floor.' },
-    { id: 'boulder', name: 'Boulder', about: 'The driver’s front wheel stands on a boulder. Stabilizer bar disconnected.', make: ground('boulder') },
-    { id: 'ditch', name: 'Cross-axle ditch', about: 'One front wheel and the opposite rear wheel stand on the banks of a washout, and the other rear wheel hangs in the air. Stabilizer bar disconnected.', make: ground('ditch') },
-    { id: 'ledge', name: 'Rock ledge', about: 'Both front wheels have climbed a sandstone ledge. Stabilizer bar disconnected.', make: ground('ledge') },
+    { id: 'boulder', name: 'Boulder', about: 'The driver’s front wheel stands on a boulder. Stabilizer bar disconnected, tires let down.', make: ground('boulder') },
+    { id: 'ditch', name: 'Cross-axle ditch', about: 'One front wheel and the opposite rear wheel stand on the banks of a washout, and the other rear wheel hangs in the air. Stabilizer bar disconnected, tires let down.', make: ground('ditch') },
+    { id: 'ledge', name: 'Rock ledge', about: 'Both front wheels have climbed a sandstone ledge. Stabilizer bar disconnected, tires let down.', make: ground('ledge') },
     { id: 'slope', name: 'Side slope', about: 'Along a 20° hillside. Stabilizer bar connected, as on the road.', make: ground('slope') },
     { id: 'ramp', name: 'Flex ramp', about: 'One front wheel up a 20° ramp, as far as the 723 points reported for this truck. The opposite rear wheel hangs just clear of the floor. Stabilizer bar disconnected.', make: ground('ramp') },
   ] },
@@ -54,14 +64,15 @@ export const ADDONS = [
   { id: 'rack', name: 'DV8 roof rack', price: '$999.99', about: 'DV8 Offroad roof rack, RRBR-02. $999.99.', note: 'DV8 shows it on a Raptor. It needs Ford’s hard top, and DV8 says that it does not fit a painted one.', needs: { top: 'hard' }, off: ['lightbar', 'roofbar'], make: (M, o) => import('./parts/rack.js').then(m => m.build(M, o)) },
   { id: 'sliders', name: 'RTR rock sliders', price: '$999.99', about: 'RTR rock sliders for four doors. $999.99.', note: 'RTR lists the Bronco Raptor. They take the place of Ford’s steps.', stock: ['step'], make: (M, o) => import('./parts/sliders.js').then(m => m.build(M, o)) },
   { id: 'grille', name: 'RTR grille', price: '$799.99', about: 'RTR grille with LED lights. $799.99, sold out when this was checked.', note: 'RTR shows it on a Raptor. Ford’s headlamps stay.', stock: ['grille'], make: (M, o) => import('./parts/rtr-grille.js').then(m => m.build(M, o)) },
-  { id: 'tubedoors', name: 'Rough Country tube doors', price: '$899.95', about: 'Rough Country tube doors, all four. $899.95.', note: 'Rough Country lists the Bronco Raptor but shows them only on a regular Bronco. For off-road use only.', stock: ['doors', 'door-handles', 'door-cards'], make: (M, o) => import('./parts/tubedoors.js').then(m => m.build(M, o)) },
   { id: 'xbrace', name: 'IAG tailgate brace', price: '$699.99', about: 'IAG X-Brace for the spare’s carrier. $699.99.', note: 'Made for the Raptor. It takes the place of both of Ford’s tailgate hinges.', stock: ['gate-hinge'], make: (M, o) => import('./parts/xbrace.js').then(m => m.build(M, o)) },
 ];
+/** The groups of the truck that make way for a choice. */
+export const stockOf = (slot, item) => item.stock || slot.stock;
 /** The shape behind a choice: some choices are another finish of the same shape. */
 export const shapeOf = (item) => item.like || item.id;
 /** Every part that is not the truck's own, by the name its baked light goes by. */
-export const EXTRAS = [...SLOTS.flatMap(slot => slot.items.filter(i => i.make).map(item => ({ name: `${slot.id}-${item.id}`, slot, item }))), ...ADDONS.map(item => ({ name: `add-${item.id}`, slot: { id: 'add', stock: item.stock || [] }, item }))];
+export const EXTRAS = [...SLOTS.flatMap(slot => slot.items.filter(i => i.make).map(item => ({ name: `${slot.id}-${item.id}`, slot: { ...slot, stock: stockOf(slot, item) }, item }))), ...ADDONS.map(item => ({ name: `add-${item.id}`, slot: { id: 'add', stock: item.stock || [] }, item }))];
 /** Whether a group of the truck stands there when `slot` has been given a part of its own. */
 export const isStock = (slot, o) => o.isGroup && slot.stock.includes(o.name);
 /** Builds a part. Its group is named for its place and itself, so that no two meshes of the truck go by one name. */
-export async function makePart(M, { name, item }, o) { const g = await item.make(M, o); g.name = 'part ' + name; return /^(top-|add-(roofbar|rack|lightbar|pillar))/.test(name) ? overhead(g, !name.startsWith('top-')) : name === 'add-winch' ? only(g, (p) => !(p.x > 3700 && Math.abs(p.z) < 0.5 * (p.x + 900))) : name === 'add-xbrace' ? only(g, (p) => p.x > 3400) : g; }      // the winch: never seen from behind the truck, tried from 2,900 places; the brace: the body hides it
+export async function makePart(M, { name, item }, o) { const g = await item.make(M, o); g.name = 'part ' + name; return /^(top-|add-(roofbar|rack|lightbar|pillar))/.test(name) ? overhead(g, !name.startsWith('top-')) : name === 'add-winch' ? only(g, (p) => !(p.x > 3700 && Math.abs(p.z) < 0.5 * (p.x + 900))) : name === 'add-grille' ? only(g, nose) : name === 'add-xbrace' ? only(g, (p) => p.x > 3400) : g; }      // the winch: never seen from behind the truck, tried from 2,900 places; the grille: not from low behind; the brace: the body hides it

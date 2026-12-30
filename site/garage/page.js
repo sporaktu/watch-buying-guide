@@ -51,7 +51,7 @@ function pickers(h) {
   const named = (id) => { h.setColour(id); $('name').textContent = COLOURS.find(c => c.id === id).name; };
   group('colours', COLOURS.map(c => [c.id, c.name, c.chip]), h.colour, named); named(h.colour);
   partRows(h);
-  group('views', [['truck', 'Truck'], ['front', 'Front suspension'], ['rear', 'Rear suspension']], ['front', 'rear'].includes(q.get('view')) ? q.get('view') : 'truck', (v) => h.goTo(v)); if (q.has('view')) h.goTo(q.get('view'));
+  group('views', [['truck', 'Truck'], ['front', 'Front suspension'], ['rear', 'Rear suspension'], ['driver', 'Driver’s seat'], ['back', 'Rear seat']], ['front', 'rear', 'driver', 'back'].includes(q.get('view')) ? q.get('view') : 'truck', (v) => h.goTo(v)); if (q.has('view')) h.goTo(q.get('view'));
   group('flares', [['body', 'Body color'], ['black', 'Black']], q.get('flares') === 'black' ? 'black' : 'body', (v) => h.setFlares(v === 'black')); if (q.get('flares') === 'black') h.setFlares(true);
   group('graphic', [['off', 'Off'], ['on', 'On']], q.get('graphic') === 'on' ? 'on' : 'off', (v) => h.setGraphic(v === 'on'));
   group('lamps', [['on', 'On'], ['off', 'Off']], q.get('lamps') === 'off' ? 'off' : 'on', (v) => h.setLamps(v === 'on')); if (q.get('lamps') === 'off') h.setLamps(false);
