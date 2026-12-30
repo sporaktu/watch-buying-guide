@@ -69,7 +69,7 @@ export function pager(box, {above, size, noun, href, run, more, focus}){
       while (run().b < b && left() > 0) {
         await new Promise(r => setTimeout(r));
         if (filling !== mine) return;       // the list was drawn afresh meanwhile
-        more();
+        more(true);
       }
       filling = 0; look();
     },

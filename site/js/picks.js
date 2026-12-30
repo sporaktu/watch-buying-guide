@@ -133,7 +133,7 @@ export function init(){
     draw(); setAddress('picks', params());
   });
   end = pager($('pickPager'), {above: $('pickGrid'), size: SIZE, noun: 'picks', href, run: () => pages,
-    more(){ pages = {a: pages.a, b: pages.b + 1}; draw(true); setAddress('picks', params()); },
+    more(filling){ pages = {a: pages.a, b: pages.b + 1}; draw(true); if (!filling) setAddress('picks', params()); },
     focus(){ const p = list()[(pages.b - 1) * SIZE], c = p && card$(p.key); if (c) quietFocus(c); }});
   // If card3d.js does not arrive, the watch's own page opens in its place.
   document.addEventListener('click', e => {
