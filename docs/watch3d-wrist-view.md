@@ -38,10 +38,10 @@ localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, 
 `wbm-wrist-ring`, the scene as `wbm-wrist-scene`, the sleeve, its color, its cuff and the hair as `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair` (`wbm-wrist-sleeve`, from before, is read once and put away). The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
-The seven stops are at the top right of the picture. The scene, the arm, the size (in inches and centimetres), the sleeve, its color, its cuff, the skin tone,
+The seven stops are in the Camera menu, and the scene with day and night in the Scene menu (below). The arm, the size (in inches and centimetres), the sleeve, its color, its cuff, the skin tone,
 the arm hair and the wedding band are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
-closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
+closed they stay so for the visit (`wbm-wrist-open` in sessionStorage), but they come back open only where no other menu is. The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
 dragging, zoom, night, full screen, another strap and another watch all work. Zoom out stops at 52 cm, as it does off the wrist.
 The turn has one limit, towards the fingertips' end: see The end of the arm. Choosing one of the watch's own views takes it
 off.
@@ -117,6 +117,21 @@ quicker the page waits for it without standing still. After that, laying a watch
 
 **What is still weaker than a photograph**: the skin is smoother than a real palm, the web beside
 the thumb is a little shallow and has a low ridge in it, and the hold is one hold: every watch is laid the same way, with the same tilt of the band.
+
+## The Scene menu
+
+Scene, on the line along the foot (or S), has all there is of the room and the light: the rooms, on the wrist only, and Day or
+Night. Night on the wrist is dusk in the room; it is one state with the N key. Wrist settings has only what is about the person.
+The menu is `sides.scene` in `site/js/room.js`. What it holds besides day and night comes from the stage:
+
+    addSceneSection({ id, name, el, shown })      // in kit/stage.js, given to makeWrist(), and on the handle mount() returns
+
+`el` is moved into the menu under the heading `name`, and keeps its own listeners and state. `shown()` says whether it is there
+now, and may be left out. Call it once for each section, and `tellControls()` when `shown()` would answer differently. The row of
+rooms is the section `room`. A section with the id `light` takes the place of the menu's own Day and Night; any other is added below.
+The menu is 360 px wide on a desktop, about 320 of them inside, and as wide as the window on an upright phone.
+
+A room's picture is `site/watch3d/scenes/<id>.webp`, 320 x 200, cut from the Room stop. A room without one shows its name alone.
 
 ## The files
 

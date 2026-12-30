@@ -377,6 +377,8 @@ export function freeGroup(group, shared, own) {
  *   setWrist(on: boolean | number, stop?: string, instant?: boolean): Promise<boolean>
  *                                      on the wrist (a number is its size in mm), or off it
  *   setWristLook(look: { skin?: number, ring?: string }): void     the arm's skin tone, its wedding band
+ *   addSceneSection({ id, name, el, shown? }): void    a section of the page's Scene menu (see sceneParts, below)
+ *   sceneSections: { id, name, el, shown: boolean }[]   those there are
  *   light: string                      'case', or 'classic' when it was asked for: the light by day
  *                                      (see options.light and Display case, above)
  *   quality: string                    the level it is drawn at: full, tablet, light or lightest (kit/quality.js)
@@ -912,6 +914,11 @@ export async function mount(container, options = {}) {
       rootOverflow: null,
     };
     const ownFull = () => full.on && !full.page;   // the stage fills the screen by itself, with its own controls
+    // What else the page's Scene menu holds (docs/watch3d-wrist-view.md, "The Scene menu"). Any part of the kit adds a section once:
+    //   addSceneSection({ id, name, el, shown })   el: its element, moved into the menu as it is; name: the heading over it;
+    //   shown(): whether it is there now (always, without it). 'light' takes the place of the menu's own day and night.
+    const sceneParts = new Map();
+    const addSceneSection = (part) => { sceneParts.set(part.id, part); tellControls(); };
     let syncFull = () => {};
     let barFoot = 0;      // the lower edge of full screen's reference bar along the top; 0 while it is not there
     let beside = false;   // full screen's picker is down the right side
@@ -2191,7 +2198,7 @@ export async function mount(container, options = {}) {
         const kit = await join('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, ask: {
+          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, addSceneSection, ask: {
             stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook,
@@ -2271,6 +2278,8 @@ export async function mount(container, options = {}) {
       /** The controls as they stand: { id, icon (SVG), label, name, title, hint, on, hidden, open, act() }. */
       get controls() { return controlsNow(); },
       syncControls: () => { syncArm(); syncKeys(); },
+      addSceneSection,
+      get sceneSections() { return [...sceneParts.values()].map(({ id, name, el, shown }) => ({ id, name, el, shown: !shown || !!shown() })); },
       /** A key pressed elsewhere in the page, done as if the watch had the focus. */
       key: (ev) => onKey(ev, true),
       /** The page's frame (options.frame) has changed: the watch is framed in it anew. */
