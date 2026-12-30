@@ -22,27 +22,13 @@ Every non-USD price shown anywhere on the site (3D watch list prices, Configure,
 6. **Service worker and caching (`site/sw.js`, `cloudflare/_headers`)**: `data/rates.json` is excluded from `site/data/index.json` and `wbm-shell-*`. The service worker handles `data/rates.json` **network-first** (`{ cache: 'no-cache' }`), keeping the last 200 response in `wbm-rates` only as an offline fallback (and clearing it on 404). `cloudflare/_headers` sets `Cache-Control: public, max-age=0, must-revalidate` on `/data/rates.json`.
 7. **Automated guard (`tools/prices-check.mjs`)**: Wired into `node tools/data.mjs --check` (and therefore every pull request). It validates `site/data/rates.json`, checks every structured currency in `watch-prices.json`, and scans all JSON data files, static HTML pages, and `site/js/lab/*.js` with a broader money pattern so any newly added non-USD price that `site/js/usd.js` would miss fails the check.
 
-## Daily refresh (GitHub Pages now, Cloudflare after the move)
+## Daily refresh
 
 `site/data/rates.json` stays committed as a working fallback for local previews, checks, and fail-safe deploys. Live deploys never commit back to `main`.
 
-- **Today (GitHub Pages, public repo)**: `.github/workflows/pages.yml` runs on every push to `main` and once a day on a schedule (`30 16 * * *`, after the ECB's ~16:00 CET update). The build job runs `node tools/fetch-rates.mjs` fail-safe (if the ECB feed fails or times out, it warns and keeps the committed fallback without failing the deploy). Scheduled runs skip `node tools/data.mjs --check` so unchanged commits do not repeat heavy 3D bake verification.
-- **After moving to Cloudflare Workers Static Assets (private repo)**:
-  1. Disable or remove `.github/workflows/pages.yml` once GitHub Pages is retired (saving all private-repo GitHub Actions minutes).
-  2. `tools/build.mjs` (invoked by Cloudflare Workers Builds via `npm run build`) already detects `WORKERS_CI_COMMIT_SHA` / `CF_PAGES_COMMIT_SHA` and automatically runs `fetchRates()` into `dist/data/rates.json` fail-safe without touching `site/`. Local `node tools/build.mjs` skips network fetches unless `--fetch-rates` is passed.
-  3. To refresh rates daily without spending GitHub Actions minutes, create a **Deploy Hook** in the Cloudflare Workers Builds dashboard for `grayswatchbox`, and call it once a day (`30 16 * * *`) from a minimal Cloudflare Cron Trigger Worker (free tier: 100,000 requests/day; 1 cron run/day; Cloudflare Workers Builds includes 3,000 free build minutes/month and `npm run build` takes seconds; `grayswatchbox` itself stays pure static assets with zero Worker invocations per visitor):
-
-     ```js
-     // Separate tiny Cron Trigger Worker (wrangler.jsonc: triggers.crons = ["30 16 * * *"])
-     export default {
-       async scheduled(_event, env) {
-         const res = await fetch(env.DEPLOY_HOOK, { method: 'POST' });
-         if (!res.ok) throw new Error(`Deploy hook failed: ${res.status}`);
-       },
-     };
-     ```
-
-     *(Alternative if you prefer keeping the schedule in GitHub Actions: a single-step workflow with no checkout and no Node that runs `curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK }}"` on `30 16 * * 1-5` costs ~22 billed Actions minutes per month.)*
+- **Deploy on push to `main`**: `.circleci/config.yml` (`deploy`) runs `npm run build -- --version "$CIRCLE_SHA1" --fetch-rates`, which runs `fetchRates()` fail-safe into `dist/data/rates.json` without touching `site/` (if the ECB feed fails or times out, it warns and keeps the committed fallback), then deploys `dist/` to Cloudflare.
+- **Weekday schedule**: `.circleci/config.yml` (`refresh-rates`, triggered at `30 16 * * 1-5`, after the ECB's ~16:00 CET weekday update, with `refresh_rates: true`) runs the same build and deploy without repeating the data and embed checks on an unchanged commit.
+- **Local builds**: `npm run build` skips network fetches unless `--fetch-rates` is passed.
 
 ## How to add a currency
 
