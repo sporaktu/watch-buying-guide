@@ -5402,6 +5402,7 @@
   ["light","Light dial"],
   ["budget","Under $1,500"],
   ["bronze","Bronze case"],
+  ["904l","904L steel"],
   ["nolimit","Money no object"]
  ],
  "notes": {
@@ -5411,6 +5412,7 @@
   "easy": "<b>Micro-adjust clasp</b> means the clasp itself lengthens or shortens in small steps with no tools, the way Tudor's T-fit does. You can let it out when your wrist swells and tighten it again later. Each card's Micro-adjust line gives the travel and the number of steps where the maker states them. Some don't move far (the Omega gets 2.3mm), and on a few the adjusting clasp only comes with the bracelet option or with one strap, which the line says. A bracelet that unclips without tools doesn't count, and neither does a diver's extension that folds out in one big step.",
   "fold": "<b>Deployant strap</b> means the maker sells this watch on a strap with a folding clasp, like a bracelet's, in place of a pin buckle, or lists one for this model as an extra. You set the length once, and the strap no longer gets bent sharply through a buckle every day, so it lasts longer. The watch also can't slip off your hand while you fasten it. Each card's Strap and clasp line says whether the clasp is included or costs extra. Other cards mention a folding clasp the maker sells separately for its straps in general.",
   "tough": "<b>Hardened case</b> means the maker hardens the case and says by how much. Hardness is measured on the Vickers scale (HV), and ordinary watch steel is about 200 HV, soft enough for a door frame, a zipper or a desk edge to mark it. These cases run from about 700 to 1,200 HV, so they still look new after years of daily knocks. Each card's Hardening line says what's hardened and how. They aren't unbreakable, though. A hard enough blow can still dent a case or crack a crystal.",
+  "904l": "<b>904L steel</b> is a high-alloy stainless steel that resists corrosion better than standard 316L and takes a bright polish. Only picks whose 3D watch has a maker-confirmed 904L steel case or steel parts are shown here; two-tone and gold-bezel models use 904L for their steel parts only. (The Rolex Land-Dweller 40 is under Money no object.)",
   "nolimit": "<b>Money no object</b> means a list price of $15,000 or more. I keep these apart so All and the other filters stay closer to real budgets."
  },
  "rows": {"NOMOS":"Nomos","Grand Seiko":"Grand Seiko mechanical","Casio":"Casio and G-Shock"},

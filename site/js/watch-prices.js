@@ -156,9 +156,10 @@ function publish() {
 }
 /** Fetches the list, once, and tells the page. A failure is forgotten, so the next call tries again. */
 export function start() {
-  // The cool movements (cool.js) and exchange rates (usd.js) come with them, so that a list or the page is laid out once.
+  // The cool movements (cool.js), 904L steel list (steel.js) and exchange rates (usd.js) come with them, so that a list or the page is laid out once.
   const cool = (m) => Promise.all([import('./cool.js'), m.data('movements')]).then(([c, list]) => { window.WBMCool = c.makeCool(list); }, (e) => { console.warn('No marks for cool movements.', e); });
-  return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m), startRates()])).then(([list]) => {
+  const steel = (m) => Promise.all([import('./steel.js'), m.data('steel')]).then(([s, list]) => { window.WBMSteel = s.makeSteel(list); }, (e) => { console.warn('No marks for 904L steel.', e); });
+  return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m), steel(m), startRates()])).then(([list]) => {
     savedList = list;
     publish();
     document.addEventListener('wbm-rates', publish);

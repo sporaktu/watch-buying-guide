@@ -25,14 +25,14 @@ const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOW
 const SHUFFLE = 'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3';
 
 /**
- * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, act: object }} o
+ * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, filters?: object, act: object }} o
  *        info(): { handle (null while a watch is being built, and then waiting is true), waiting, flat, worn, brand, name, said, hint, ref, made, price: { kind, price } | null,
  *                market: [{ name, range }], sources(): Node[], fail: { words, buttons: [{ label, act }] } | null, configure: true, false or null (none), soon (Configure will be open once the watch is built),
- *                straps: [{ id, name }], strap, pinned, share, cool: { word, why, seen } | null (js/cool.js; seen: the watch is turned to its movement) }
+ *                straps: [{ id, name }], strap, pinned, share, cool: { word, why, seen } | null (js/cool.js; seen: the watch is turned to its movement), steel: { word, detail } | null (js/steel.js) }
  *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), configure(open), pin(), random(), cool() }
- * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void }}
+ * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void, refreshList(): void }}
  */
-export function makeRoom({ stage, view, info, rows, current, count, act }) {
+export function makeRoom({ stage, view, info, rows, current, count, filters, act }) {
   const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), short = matchMedia('(max-width:599.98px) and (min-height:440.02px) and (max-height:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const title = document.getElementById('roomTitle'), low = document.getElementById('roomLow'), bar = document.getElementById('roomBar');
   let filled = false;   // the page fills the screen: the site's own line, the sections and the count are away
@@ -64,16 +64,19 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   // comes only once it is pressed, over the watch.
   const coolMark = () => { const word = make('span'), b = button('r-t r-cool', make('i', 'jewel'), word); b.setAttribute('aria-describedby', 'roomWhy'); b.addEventListener('click', () => act.cool()); return { b, word }; };
   const cool = coolMark(), barCool = coolMark(), why = make('p', 'r-why'), coolRow = make('div', 'r-cools', cool.b, why), barWhy = make('p', 'r-bar-why');
+  const steelTag = make('span', 'tag st'), steelWords = make('span', 'r-steel-w'), steelRow = make('p', 'r-steel', steelTag, ' ', steelWords);
+  steelRow.hidden = true;
   why.id = 'roomWhy'; barWhy.setAttribute('aria-hidden', 'true'); document.body.append(barWhy);
-  title.append(stepper, name, coolRow, made, trouble, figures, sources, more);
+  title.append(stepper, name, coolRow, made, steelRow, trouble, figures, sources, more);
   more.addEventListener('click', () => { told = !told; sync(); });
 
   // ---- The watch's own line along the top, while it is worn
-  const barRef = make('p', 'r-bar-ref'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
+  const barRef = make('p', 'r-bar-ref'), barSteel = make('span', 'tag st r-bar-steel'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
+  barSteel.hidden = true;
   pages.dataset.nav = 'secs'; pages.setAttribute('aria-haspopup', 'dialog');
   const exit = button('r-t r-exit'), exitIcon = make('span'), exitWord = make('span', 'r-exit-w', 'Exit full screen');   // in full screen, at the line's right end
   exit.append(exitIcon, exitWord); exit.addEventListener('click', () => press('full'));
-  bar.append(pages, barPick.el, barRef, barCool.b, barCost, exit);
+  bar.append(pages, barPick.el, barRef, barSteel, barCool.b, barCost, exit);
 
   // ---- The list of watches, at the left edge from line to line
   const list = makeList({
@@ -82,7 +85,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       contains: (n) => pick.b.contains(n) || barPick.b.contains(n), setAttribute: (k, v) => { pick.b.setAttribute(k, v); barPick.b.setAttribute(k, v); },
       focus: (o) => { settle(); (barPick.b.offsetWidth ? barPick : pick).b.focus(o); },
     },
-    host: () => document.body, title: 'Choose a watch', rows, current, count, find: true,
+    host: () => document.body, title: 'Choose a watch', rows, current, count, find: true, filters,
     fixed: () => (upright.matches ? 'left:0;right:0;top:auto;bottom:0;width:auto;height:max(60%,400px)' : lying.matches ? 'left:0;top:0;bottom:0;width:var(--r-side);height:auto' : 'left:0;top:var(--r-top);bottom:var(--r-low);width:var(--r-side);height:auto'),
     onPick: (id) => { settle(); act.pick(id); }, random: { mark: svg(SHUFFLE, 18), act: () => { settle(); act.random(); } }, onClose: () => settle(),
   });
@@ -311,8 +314,8 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     // Where the watch's own line is too long for one row, the price goes without its words, and then the name is cut short.
     // The mark of a cool movement goes before the name is cut (it is in More then); a reference with no room left beside it goes first.
     bar.dataset.tight = ''; bar.dataset.ref = '';
-    if (p.bar && now.cool) { const r = barRef.getBoundingClientRect(); if (r.width < 130 && (barRef.scrollWidth > barRef.clientWidth + 2 || barRef.scrollHeight > barRef.clientHeight + 2)) bar.dataset.ref = 'no'; }
-    if (p.bar) for (const t of ['price', 'cool', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
+    if (p.bar && (now.cool || now.steel)) { const r = barRef.getBoundingClientRect(); if (r.width < 130 && (barRef.scrollWidth > barRef.clientWidth + 2 || barRef.scrollHeight > barRef.clientHeight + 2)) bar.dataset.ref = 'no'; }
+    if (p.bar) for (const t of ['price', 'steel', 'cool', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
     if (upright.matches) p.frame = above(p);
     barWhy.hidden = !(p.bar && now.cool && now.cool.seen);
     if (!barWhy.hidden) { const b = bar.parentElement.getBoundingClientRect().bottom; Object.assign(barWhy.style, { left: `${p.frame.x}px`, width: `${p.frame.w}px`, top: `${Math.round(b)}px` }); const h = Math.max(0, Math.ceil(b + barWhy.offsetHeight - p.frame.y)); p.frame = { ...p.frame, y: p.frame.y + h, h: p.frame.h - h }; }
@@ -396,6 +399,11 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       put(why, now.cool.why); put(barWhy, now.cool.why);
       for (const m of [cool, barCool]) { put(m.word, now.cool.word); m.b.setAttribute('aria-pressed', String(now.cool.seen)); m.b.title = now.cool.seen ? 'Turn the watch back' : 'Turn the watch to its movement'; }
     }
+    steelRow.hidden = barSteel.hidden = !now.steel || !!now.fail;
+    if (now.steel) {
+      put(steelTag, now.steel.word); put(steelWords, now.steel.detail);
+      put(barSteel, now.steel.word); barSteel.title = now.steel.detail;
+    }
     trouble.hidden = !now.fail; made.hidden = !!now.fail;
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;
@@ -442,5 +450,6 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     near(yes) { close = yes; sync(); },
     /** The focus to Configure's button, once its panel has closed. */
     home() { parts.configure.focus({ preventScroll: true }); },
+    refreshList() { list.refresh(); },
   };
 }
