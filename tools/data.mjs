@@ -13,7 +13,7 @@
 //                          the pages, their styles, fonts and icons, and every script they start with or load.
 //                          Made from what is in site/, so a new script is listed without anyone having to remember it.
 //
-// The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json, movements.json and watch-prices.json;
+// The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json, movements.json, projects.json and watch-prices.json;
 // photos.json is made by tools/photos.mjs.
 // Run this after changing any of them:
 //
@@ -59,7 +59,7 @@ function shellFiles(PAGES, MOVED, bad) {
   const pages = PAGES.map((p) => p.path + 'index.html');
   const pageUrls = PAGES.map((p) => p.path || './');
   const files = [
-    ...pageUrls, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css',
+    ...pageUrls, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'side-projects.css',
     'world/world.json',   // the Headquarters page's outline of the world; its map library (site/maplibre/) is large and is kept once used
     'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
     ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
@@ -398,6 +398,21 @@ async function watchList(prices, bad) {
   return out;
 }
 
+// ---- The side projects (docs/side-projects.md): what tools/embeds.mjs makes the Side projects page's cards from.
+function checkProjects(bad) {
+  const { projects } = JSON.parse(read('projects')), KEYS = ['title', 'line', 'picture', 'alt', 'address'], seen = new Set();
+  if (!Array.isArray(projects) || !projects.length) return bad('projects.json: projects should list at least one project');
+  projects.forEach((p, i) => {
+    const at = `projects.json: ${p.title ? `"${p.title}"` : `entry ${i}`}`;
+    for (const k of KEYS) if (typeof p[k] !== 'string' || !p[k].trim()) bad(`${at} has no ${k}`);
+    for (const k of Object.keys(p)) if (!KEYS.includes(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+    for (const f of [`${p.picture}.webp`, `${p.picture}-800w.webp`]) if (!existsSync(path.join(repo, 'site', 'img', f))) bad(`${at}: site/img/${f} is missing (tools/project-picture.mjs makes it)`);
+    if (!/^(?:[a-z0-9-]+\/)+$/.test(p.address) || !existsSync(path.join(repo, 'site', p.address, 'index.html'))) bad(`${at}: address is a page's folder under site/, such as "garage/", not "${p.address}"`);
+    if (seen.has(p.address)) bad(`${at}: another project has the address ${p.address}`);
+    seen.add(p.address);
+  });
+}
+
 export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
   const D = Object.fromEntries(SOURCES.map((n) => [n, JSON.parse(text[n])]));
@@ -469,6 +484,7 @@ export async function build({ check = false } = {}) {
   });
 
   checkBenchmarks(D.benchmarks, bad);
+  checkProjects(bad);
   await checkFamilies(bad);
   await checkPicks3d(P.picks, bad);
   await checkMovements(D.movements, bad);

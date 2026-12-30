@@ -169,7 +169,7 @@ export function checkPrices(bad = (msg) => { throw new Error(msg); }) {
   }
 
   // 3. Prose across all other hand-edited JSON data files
-  for (const file of ['brands.json', 'picks.json', 'models.json', 'releases.json', 'benchmarks.json', 'movements.json']) {
+  for (const file of ['brands.json', 'picks.json', 'models.json', 'releases.json', 'benchmarks.json', 'movements.json', 'projects.json']) {
     const obj = JSON.parse(readFileSync(path.join(SITE, 'data', file), 'utf8'));
     walkJson(obj, file, '', rateSet, bad, inventory);
   }
@@ -178,7 +178,7 @@ export function checkPrices(bad = (msg) => { throw new Error(msg); }) {
   const htmlPages = [
     'index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html',
     'common-complications/index.html', 'brands/index.html', 'map/index.html',
-    'headquarters/index.html', 'benchmarks/index.html',
+    'headquarters/index.html', 'benchmarks/index.html', 'side-projects/index.html',
   ];
   for (const rel of htmlPages) {
     const full = path.join(SITE, rel);

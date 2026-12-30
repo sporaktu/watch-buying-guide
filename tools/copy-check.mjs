@@ -17,8 +17,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(import.meta.dirname, '..');
-const JSON_FILES = ['picks', 'brands', 'models', 'releases', 'watch-prices', 'benchmarks'].map(n => `site/data/${n}.json`);
-const HTML_FILES = ['', 'brands/', 'how-to-buy/', 'picks/', 'common-complications/', 'benchmarks/'].map(d => `site/${d}index.html`);
+const JSON_FILES = ['picks', 'brands', 'models', 'releases', 'watch-prices', 'benchmarks', 'projects'].map(n => `site/data/${n}.json`);
+const HTML_FILES = ['', 'brands/', 'how-to-buy/', 'picks/', 'common-complications/', 'benchmarks/', 'side-projects/'].map(d => `site/${d}index.html`);
 const isJs = (f) => /^site\/(js\/.*|watch3d\/(kit|watches|families)\/.*|watch3d|watches)\.js$/.test(f) || f === 'tools/embeds.mjs';
 
 /* ---------- Reading ---------- */
@@ -114,6 +114,7 @@ export function recordOf(file, at, data) {
   if (f === 'brands') return at[0] === 'tiers' ? (at[2] === 'rows' ? data.tiers[at[1]].rows[at[3]][0] : 'tiers') : String(at[1]);
   if (f === 'models') return `${at[0]}: ${data[at[0]][at[1]].name}`;
   if (f === 'releases') return `release ${data[at[0]].id}`;
+  if (f === 'projects') return data.projects[at[1]].title;
   if (f === 'benchmarks') return at[0] === 'runs' ? data.runs[at[1]].id : at.slice(0, 2).join('.');
   return String(at[0]);
 }
@@ -125,6 +126,7 @@ const PROSE_JSON = {   // the fields that hold wording; any other string must st
   releases: /^\d+\/(title|notes\/\d+)$/,
   'watch-prices': /(^|\/)(note|for)$/,
   benchmarks: /^(runs\/\d+\/(notes|faults\/\d+)|benchmarks\/.*(intro|name)|versions\/.*|parts\/\d+\/name)$/,
+  projects: /^projects\/\d+\/(title|line|alt)$/,
 };
 export const isProse = (file, at) => PROSE_JSON[path.basename(file, '.json')].test(at.join('/'));
 
@@ -148,7 +150,7 @@ function main() {
   let count = 0;
 
   for (const f of JSON_FILES) {
-    const a = old(f), b = now(f); if (a === b) continue; count++;
+    const a = old(f), b = now(f); if (a === b) continue; if (a === null || b === null) { say(f, 'file added or removed'); continue; } count++;
     const A = jsonStrings(a), B = jsonStrings(b), da = JSON.parse(a), db = JSON.parse(b);
     const key = (x) => (x.key ? 'key ' : '') + x.path.join('/') + (x.key ? '/' + x.text : '');
     let ka = new Map(A.map(x => [key(x), x])); const kb = new Map(B.map(x => [key(x), x]));
@@ -169,7 +171,7 @@ function main() {
   }
 
   for (const f of HTML_FILES) {
-    const a = old(f), b = now(f); if (a === b) continue; count++;
+    const a = old(f), b = now(f); if (a === b) continue; if (a === null || b === null) { say(f, 'file added or removed'); continue; } count++;
     const x = frame(a), y = frame(b), cut = x.filter(t => !y.includes(t)), more = y.filter(t => !x.includes(t));
     for (const t of cut) say(f, `tag gone: <${t}>`); for (const t of more) say(f, `tag new: <${t}>`);
     facts(f, 'page', a.replace(/<!--[\s\S]*?-->/g, ' '), b.replace(/<!--[\s\S]*?-->/g, ' '));

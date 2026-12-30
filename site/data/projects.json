@@ -1,0 +1,11 @@
+{
+  "projects": [
+    {
+      "title": "Ford Bronco Raptor",
+      "line": "Configure a Bronco Raptor in 3D: paint, wheels, tires, top, bumpers, suspension and shop parts. Put it on a boulder or a flex ramp to see the suspension work.",
+      "picture": "project-bronco-raptor",
+      "alt": "A blue Ford Bronco Raptor in a white studio, seen from the front corner",
+      "address": "garage/"
+    }
+  ]
+}

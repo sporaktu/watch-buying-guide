@@ -3639,6 +3639,10 @@
   "picks": {
    "input": "e9a25f7bd5d5347d",
    "sha": "c3e0f340d3c735a7"
+  },
+  "side": {
+   "input": "75a198cbdc9d05a8",
+   "sha": "50fe047a30e55e68"
   }
  }
 }

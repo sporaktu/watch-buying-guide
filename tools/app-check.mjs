@@ -91,7 +91,7 @@ async function main() {
     // Each page, and what is on it once it has drawn.
     const DRAWN = {
       '?dial=1&gl=0': '#dial canvas', 'how-to-buy/': '#guide h3', 'picks/': '#picks .card', 'common-complications/': '#lab-date svg.lab-dial', 'brands/': '#rows .row[data-b]', 'map/': '#mapPlot svg', 'headquarters/': '#hqList h2',
-      'benchmarks/': 'main h2', 'watch/explorer/?dial=1&gl=0': '#dial canvas', 'brand/tudor/': '#rows .row[data-b]',
+      'benchmarks/': 'main h2', 'side-projects/': '.project h2 a', 'watch/explorer/?dial=1&gl=0': '#dial canvas', 'brand/tudor/': '#rows .row[data-b]',
     };
     await withPage({ width: 1440, height: 900, scale: 1 }, async (page) => {
       const until = async (expr, what, ms = 20000) => {

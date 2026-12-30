@@ -4,7 +4,7 @@
 //   node tools/guide-check.mjs [--profile desktop|phone] [--only PART,PART] [--table FILE] <url>     e.g. http://127.0.0.1:8780/
 //
 //   pages    every page opens with its own title, one main heading, its place marked in the navigation, nothing wider than the
-//            window; and the links between the pages work, from a watch's and a brand's page too
+//            window; and the links between the pages work, from a watch's and a brand's page too, and to a side project and back
 //   old      every kind of link from when the guide was one page opens the page and the state it named (--table writes them
 //            as a Markdown table)
 //   search   how many results of each kind a few searches give, and going from a result to its pick, brand or model line
@@ -163,6 +163,10 @@ const PARTS = {
     for (const p of [...PAGES.slice(1), PAGES[0]]) {
       await t.expect(`the bar's ${p.label}`, `[...document.querySelectorAll('.rail .rs-h')].find(a => a.textContent === ${J(p.label)}).click()`, p.id === 'home' ? /^(?:watch\/[\w-]+\/)?(?:\?.*)?$/ : p.path, `document.documentElement.dataset.page === ${J(p.id)} && document.querySelector('.rail .rs-h')`);
     }
+    // A side project opens from its card, and its page has the way back.
+    await t.open('side-projects/', `document.querySelector('.project h2 a')`);
+    await t.expect('a side project', `document.querySelector('.project h2 a').click()`, 'garage/', `document.querySelector('header .back')`);
+    await t.expect('the way back from it', `document.querySelector('header .back').click()`, 'side-projects/', `document.querySelector('.rail .rs-h')`);
   },
 
   async old(t) {
