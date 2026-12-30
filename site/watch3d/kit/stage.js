@@ -930,10 +930,11 @@ export async function mount(container, options = {}) {
     }
     // The reader changed it (their button or key): the page is told, so its address can follow.
     function told() {
-      if (typeof options.onNight === 'function') { try { options.onNight(isNight()); } catch (err) { console.error(err); } }
+      tellNight();
     }
     /** Night as the page's address has it: another light on the wrist is in the address by its own name. */
     const isNight = () => night.on && !(worn && wrist.look.lit);
+    const tellNight = () => { if (typeof options.onNight === 'function') { try { options.onNight(isNight()); } catch (err) { console.error(err); } } };
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
     let syncPrice = () => {};  // the price over that list follows the watch showing and what it wears
@@ -2252,7 +2253,7 @@ export async function mount(container, options = {}) {
         if (disposed) return;
         wrist.fetched();
         const light_ = wrist.turned();
-        if (worn && light_ === 'anew') { night.set(wrist.hour === null ? (night.on ? 1 : 0) : wrist.hour, true); relight(true); } else if (worn && light_) relit();
+        if (worn && light_ === 'anew') { night.set(wrist.hour === null ? (night.on ? 1 : 0) : wrist.hour, true); relight(true); tellNight(); } else if (worn && light_) relit();
         if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
         if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();

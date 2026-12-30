@@ -64,7 +64,7 @@ const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [
 /** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. lights: which of wrist-light.js there are in it, besides its own
  *  day and evening; lit: what is different about one of them here, such as which way the sun comes in. */
 const ALL = ['desk', 'office', 'window', 'sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street', 'candle'];
-const SCENES = {
+export const SCENES = {
   kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING,
     lights: ['window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
   beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING,
@@ -72,7 +72,7 @@ const SCENES = {
   studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, lights: ALL },
   stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, lights: ALL },
 };
-const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
+export const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
 // A window is a wide lamp: what the watch shades, on skin and on cloth, has an edge some millimetres soft.
 const SHADOW = `#include <shadowmap_pars_fragment>

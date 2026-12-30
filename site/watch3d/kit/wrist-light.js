@@ -37,7 +37,7 @@ export const LIGHTS = {
     open: { zen: [0.42, 0.44, 0.455], hor: [0.36, 0.375, 0.385], ground: [0.25, 0.255, 0.255], src: 1, lamp: [2.6, 2.8, 2.9] }, hair: 0.8 },
   window: { said: 'Window light', word: 'Window', sun: [34, -72], key: [1.15, 0xf0f4ff, 6, 0.8], moves: 'way',
     room: { day: [0.74, 0.77, 0.82], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.25, 0.255, 0.265], hor: [0.21, 0.215, 0.225], ground: [0.18, 0.18, 0.18], src: 2, lamp: [3.3, 3.5, 3.8] }, hair: 0.75 },
-  sun: { said: 'Sunny day', word: 'Sunny', sun: [42, -18], key: [2.4, 0xfff4e2, 0.8, 1], moves: 'sun', lens: true, hot: 110,
+  sun: { said: 'Sunny day', word: 'Sunny', sun: [42, -18], key: [2.7, 0xfff4e2, 0.8, 1], moves: 'sun', lens: true, hot: 110,
     room: { day: [0.44, 0.465, 0.50], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.145, 0.182, 0.232], hor: [0.47, 0.52, 0.565], ground: [0.36, 0.345, 0.31], glow: [2.2, 2.1, 1.95, 26] }, hair: 1.25 },
   overcast: { said: 'Overcast', word: 'Overcast', sun: [80, -90], key: [0.22, 0xf5f8ff, 6, 0.25],
     room: { day: [0.55, 0.575, 0.605], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.90, 0.93, 0.97], hor: [0.45, 0.47, 0.495], ground: [0.24, 0.245, 0.245] }, hair: 0.85 },

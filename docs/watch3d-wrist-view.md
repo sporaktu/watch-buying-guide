@@ -23,6 +23,9 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
 | `&scene=kyoto`, `&scene=beach`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, or a photographer's plain backdrop in charcoal or in stone |
+| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
+| `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
+| `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
 | `&shirt=short`, `long`, `dress`, `rolled`, `blouse`, `suit`, `fleece`, `none` | The sleeve. With a size and no `&shirt=` it is the short one in gray, the T-shirt, whatever this browser remembers |
@@ -134,6 +137,8 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
 | `wrist-ahead.js` | Works the open hand's skin out in a worker while the watch is still on the wrist |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist-light.js` | Every light the wrist can be seen in, as numbers, and what they do to a room's shader and to the finished picture. See The light |
+| `light-panel.js` | The Light control |
 | `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
@@ -452,6 +457,8 @@ of the above fits it, so it has a way of its own (`coil.js`; `wind()` and `sprun
 
 ## Light, day and dusk
 
+This is each scene's own day and evening, which every other light starts from. What the reader can change is under The light, below.
+
 On the wrist neither the display case nor the classic studio is used: the room is the light. It is drawn once into a map,
 with a plain arm in it, and the steel, the crystal and the skin are lit by that; the arm in the map is what gives polished
 steel its warm underside. The map is made again when the size of the wrist or the height of the watch on it changes (`mapped`), so
@@ -464,7 +471,41 @@ night, because the watch is small in the picture and a wide one would lay a blue
 Matt paint takes more of the room's light here than polished parts do (`PAINT` in `wrist.js`), or cream and beige dials come out
 tan. At dusk every paint also takes the lamp's colour (`LAMPLIT`), or a white dial looks lit from within.
 
-### The two scenes
+### The light
+
+The owner's words: "I also want adjustable lighting. indoor lighting, outdoor sunny day, golden hour, full moon, new moon, and anything
+else to really show off in the real world."
+
+`LIGHTS` in `wrist-light.js` lists the conditions, as numbers. A light is no room and builds nothing: the watch, the arm and the room stay as they are, and
+the lamps, the room's shader and one map are given other figures. `day` and `dusk` are in the list without figures: they are drawn
+by the same programs as before there was a choice, and look the same to the pixel. Each scene says in `SCENES` which lights make sense in it (`lights`), and
+may put its own figures over a light's (`lit`), for a window that faces another way. The studio offers all of them.
+
+**Light adds up.** A room is written with a day and a dusk. For another light its shader is used twice (`lightly`): what comes in at the
+windows, what its own lamps give, and the sun's patches on the floor, each weighed and coloured (`room: { day, dusk, sun }`) and added.
+So a new scene gets every light from the two it is written with, as long as its shader has the line that weighs the sun's patches. A room without
+windows (the studio) is lit by the light itself (`open`): the sky overhead and at the horizon, the ground, the glow round the sun, and the lamps.
+
+**What steel needs.** Beside photographs taken in each kind of light, polished steel is white next to black. A map that is equally bright all round
+makes it grey plastic. So every map has something dark in it: the skyline, doors and shelves in a room, and the wearer's own head
+and shoulders. The sun itself is in the map (`hot`), small and very bright, for the sharp glint on polish and the long streak on brushed steel.
+
+**The eye gets used to it.** Real light spans a million to one, from 0.001 lux without a moon to 100,000 in the sun. The figures are what is left after the
+eye has adapted: a white dial comes to about 0.9 in the sun and 0.09 by the full moon. By moonlight the eye sees with its rods, which know no
+colour. A grey lamp would still leave a red dial red, so that is done to the finished picture (`makeEye`, with `rods`), and only in the lights that have it, or when Warmth is
+moved. Lume keeps its colour there. Its strength is `lume`; after a new moon has been chosen it fades as real lume does (`lumeAfter`), and In the dark for
+sets how long ago that was.
+
+**Shadows.** The key lamp stands where the sun does, so the hands' shadow on the dial and the watch's on the skin move with it. `key` says how soft the edge is and how
+dark the shadow: almost none under cloud, sharp in the sun. A low sun loses strength and turns warmer as it goes down.
+
+**The control** is `makeLightPanel` in `light-panel.js`: one block that takes the state it shows and a way to ask for another, and stands in any panel.
+While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. N goes between
+the scene's own day and evening, out of any light.
+
+`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing.
+
+### The scenes
 
 `SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps and its evening. A third is one more file
 with those four things and one more line there; the panel, the address and the memory follow. `DUSK` must be the same for all,
