@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "7d54513ab7aab298",
-  "sha": "9ba45f6bf6697289"
+  "input": "6c03c385ff625d3b",
+  "sha": "b2e50495310241c1"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -527,8 +527,8 @@
    "sha": "fe069e4e169a5861"
   },
   "aera": {
-   "input": "be8e9e6a4e290887",
-   "sha": "c0ea6ab24d837fb3"
+   "input": "8a9f4ca25c6046c9",
+   "sha": "88252433a3ad43fa"
   },
   "aerowatch": {
    "input": "c44776ce72752022",
