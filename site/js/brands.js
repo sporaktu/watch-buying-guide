@@ -187,11 +187,12 @@ function rowHtml(x){
 }
 // The rows after the last page: what they depend on is as the last drawing left it.
 let tail = [0, ''];
-function grow(){
+function grow(filling){
   pages = {a: pages.a, b: pages.b + 1};
   rows(BRAND_INDEX.order, ...tail, true);
   // A brand's own page keeps its address until the reader changes a filter; main.js keeps the run with the step instead.
-  if (parseSharePath().kind !== 'brand') write();
+  // While fill() is rebuilding a saved run on reload/back, keep the target address intact until follow() finishes.
+  if (!filling && parseSharePath().kind !== 'brand') write();
   document.dispatchEvent(new Event('wbm-grown'));
 }
 function render(){

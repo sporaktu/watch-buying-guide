@@ -13,7 +13,9 @@ import { startRates } from './usd.js';
 
 const bar = start();
 window.__wbmMain = 1;
-startRates();
+// Live exchange rates start in parallel with the page's data; follow() waits for them before scrolling so .rates-note
+// and .usd spans never appear after scrollTo() and push the reader's place down.
+const ratesReady = Promise.race([startRates(), new Promise(r => setTimeout(r, 1500))]);
 
 // watch3d.js has run by now and has said whether the 3D watch opens: the stage no longer keeps its room for it (style.css).
 if ($('dialStage')) $('dialStage').classList.remove('soon');
@@ -38,61 +40,104 @@ const PART = ORDER[0];
 let step = 0;
 async function follow({y = null, back = y != null, paged} = {}){
   const mine = ++step;
-  if (PART) await ensure(PART);
-  window.WBMTitle();   // Back and Forward change the path too
-  const q = new URLSearchParams(location.search), at = parseSharePath(), part = location.hash.slice(1);
-  // On a step taken before, the address is the whole of what the list showed (left out means as the page opens). On a new
-  // one, a bare address keeps the filter the reader last used, and the address is made to say it.
-  const said = [...q.keys()].some(k => !['pick', 'model'].includes(k));
-  let to = null;
-  if (PART === 'picks' && mod.picks) {
-    if (said || back) { await mod.picks.apply(q); if (mine !== step) return; }
-    const key = q.get('pick');
-    setAddress('picks', mod.picks.params());
-    if (key && !back) return bar.toPick(key);
-    to = said ? $('pfilter') : null;
-  }
-  if (PART === 'index' && mod.brands) {
-    if (said || back) { await mod.brands.apply(q); if (mine !== step) return; }
-    if (at.kind === 'brand') {
-      const model = q.get('model');
-      if (model != null) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
-      mod.brands.BRAND_INDEX.revealBySlug(at.slug, {url: false, quiet: back, now: true});
-      const kept = back && history.state && history.state.run;
-      if (kept) { await mod.brands.run(kept); if (mine !== step) return; }
-      if (y != null) scrollTo(0, y); else if (!back && model != null) bar.toModel(at.slug, +model);
-      return;
+  try {
+    await (PART ? Promise.all([ensure(PART), ratesReady]) : ratesReady);
+    if (mine !== step) return;
+    window.WBMTitle();   // Back and Forward change the path too
+    const q = new URLSearchParams(location.search), at = parseSharePath(), part = location.hash.slice(1);
+    // On a step taken before, the address is the whole of what the list showed (left out means as the page opens). On a new
+    // one, a bare address keeps the filter the reader last used, and the address is made to say it.
+    const said = [...q.keys()].some(k => !['pick', 'model'].includes(k));
+    let to = null;
+    if (PART === 'picks' && mod.picks) {
+      if (said || back) { await mod.picks.apply(q); if (mine !== step) return; }
+      const key = q.get('pick');
+      setAddress('picks', mod.picks.params());
+      if (key && !back) return bar.toPick(key);
+      to = said ? $('pfilter') : null;
     }
-    setAddress(listPage(), mod.brands.params());
-    if (at.kind === 'map') {
-      document.dispatchEvent(new Event('wbm-map-open'));
-      // map/?brand=tudor, as the Headquarters page links to it, opens the map with that brand's dot chosen.
-      const one = q.get('brand') && mod.brands.BRAND_INDEX.bySlug(q.get('brand'));
-      document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: one || null}));
-      if (one && !back) { $('mapPlot').scrollIntoView({block: 'center'}); return; }
-      to = PAGE === 'map' ? null : $('map');
-    } else to = said ? $('rows') : null;
+    if (PART === 'index' && mod.brands) {
+      if (said || back) { await mod.brands.apply(q); if (mine !== step) return; }
+      if (at.kind === 'brand') {
+        const model = q.get('model');
+        if (model != null) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
+        mod.brands.BRAND_INDEX.revealBySlug(at.slug, {url: false, quiet: back, now: true});
+        const kept = back && history.state && history.state.run;
+        if (kept) { await mod.brands.run(kept); if (mine !== step) return; }
+        if (y != null) scrollTo(0, y); else if (!back && model != null) bar.toModel(at.slug, +model);
+        return;
+      }
+      setAddress(listPage(), mod.brands.params());
+      if (at.kind === 'map') {
+        document.dispatchEvent(new Event('wbm-map-open'));
+        // map/?brand=tudor, as the Headquarters page links to it, opens the map with that brand's dot chosen.
+        const one = q.get('brand') && mod.brands.BRAND_INDEX.bySlug(q.get('brand'));
+        document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: one || null}));
+        if (one && !back) { $('mapPlot').scrollIntoView({block: 'center'}); return; }
+        to = PAGE === 'map' ? null : $('map');
+      } else to = said ? $('rows') : null;
+    }
+    if (PART === 'lab' && back && mod.lab) await mod.lab.all();   // every model drawn, so the page is as long as it was
+    if (back) { if (y != null) scrollTo(0, y); return; }
+    if (part && PART !== 'lab') to = document.getElementById(part) || to;   // lab.js follows #lab-<model>
+    if (to) to.scrollIntoView({block: 'start'});
+    // After a page link the keyboard moves to the first card or row of the page, as after "Load more".
+    if (paged) { const f = document.querySelector(PART === 'picks' ? '#picks .card' : '#rows .row:not(.head)'); if (f) quietFocus(f); }
+  } finally {
+    if (mine === step) restoring = null;
   }
-  if (PART === 'lab' && back && mod.lab) await mod.lab.all();   // every model drawn, so the page is as long as it was
-  if (back) { if (y != null) scrollTo(0, y); return; }
-  if (part && PART !== 'lab') to = document.getElementById(part) || to;   // lab.js follows #lab-<model>
-  if (to) to.scrollIntoView({block: 'start'});
-  // After a page link the keyboard moves to the first card or row of the page, as after "Load more".
-  if (paged) { const f = document.querySelector(PART === 'picks' ? '#picks .card' : '#rows .row:not(.head)'); if (f) quietFocus(f); }
 }
 
 try { history.scrollRestoration = 'manual'; } catch (e) {}
+// In Chromium, history.replaceState() inside pagehide is discarded by a reload (the reload commits the prior
+// NavigationEntry state before pagehide fires). Pass the latest place across a reload via per-tab sessionStorage,
+// keeping pagehide BFCache-safe, and clear it immediately so it never applies to another navigation.
+const PLACE_KEY = 'wbm-place';
+const here = () => location.pathname + location.search + location.hash;
+let reloadPlace = null;
+try {
+  const raw = sessionStorage.getItem(PLACE_KEY);
+  if (raw) {
+    sessionStorage.removeItem(PLACE_KEY);
+    const p = JSON.parse(raw);
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type === 'reload' && p && p.at === here() && typeof p.y === 'number') {
+      reloadPlace = p;
+      history.replaceState({...(history.state || {}), y: p.y, run: p.run || ''}, '');
+    }
+  }
+} catch (e) {}
+
+const initialY = reloadPlace ? reloadPlace.y : (history.state ? history.state.y : null);
+let restoring = initialY != null ? {y: initialY, run: reloadPlace ? (reloadPlace.run || '') : ((history.state && history.state.run) || '')} : null;
+
 let saveT = 0;
-const save = () => { clearTimeout(saveT); try { history.replaceState({...(history.state || {}), y: Math.round(scrollY), run: mod.brands ? mod.brands.params().page : ''}, ''); } catch (e) {} };
+const snapshot = () => {
+  const y = Math.round(scrollY);
+  if (restoring && y === 0) return restoring;
+  return {y, run: mod.brands ? mod.brands.params().page : ''};
+};
+const save = (forUnload) => {
+  clearTimeout(saveT);
+  const s = snapshot();
+  try { history.replaceState({...(history.state || {}), y: s.y, run: s.run}, ''); } catch (e) {}
+  if (forUnload === true) {
+    try { sessionStorage.setItem(PLACE_KEY, JSON.stringify({at: here(), y: s.y, run: s.run})); } catch (e) {}
+  }
+};
 addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(save, 250); }, {passive: true});
-addEventListener('pagehide', save);
+addEventListener('pagehide', () => save(true));
+addEventListener('pageshow', () => { try { sessionStorage.removeItem(PLACE_KEY); } catch (e) {} });
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[href]');
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   // Before a link to somewhere on the page makes a new step, the step being left keeps where the reader was.
   if (a.getAttribute('href').startsWith('#')) { save(); return; }
   // A page link is an ordinary link to the list's address, followed here without loading the page again.
-  if (!a.closest('.pager')) return;
+  if (!a.closest('.pager')) {
+    if (!a.target || a.target === '_self') save();
+    return;
+  }
   e.preventDefault(); save();
   try { history.pushState({}, '', a.href); } catch (err) { location.href = a.href; return; }
   follow({paged: true});
@@ -106,7 +151,7 @@ addEventListener('popstate', e => {
 });
 
 // Opening the page: a reload, or coming back to it, goes back to where the reader was.
-follow({y: history.state ? history.state.y : null});
+follow({y: initialY});
 
 // ---- The service worker, for reading the guide offline.
 keepOffline();
