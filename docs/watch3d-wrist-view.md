@@ -22,7 +22,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
-| `&scene=kyoto`, `&scene=beach` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), or the beach home |
+| `&scene=kyoto`, `&scene=beach`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, or a photographer's plain backdrop in charcoal or in stone |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
 | `&shirt=short`, `long`, `dress`, `rolled`, `blouse`, `suit`, `fleece`, `none` | The sleeve. With a size and no `&shirt=` it is the short one in gray, the T-shirt, whatever this browser remembers |
@@ -134,6 +134,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
 | `wrist-ahead.js` | Works the open hand's skin out in a worker while the watch is still on the wrist |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
 | `wrist-look.js` | The arms, the skin tones, the wedding bands, the sleeves with their colors, the cuff's places and the hair: one table each |
@@ -481,6 +482,15 @@ wall gilds a steel bezel. The picture of the room is not touched by it. A new sc
 face in it against the same face in the beach home.
 
 The pale table's near edge is where Above shows it.
+
+**The studio** is the owner's: "we can have a simple curved gradient background for the compare room. make it like the photography
+backdrops with the curve at the floor to eliminate weird shadows and lighting. keep it very low on resource usage." Floor runs into
+wall through one curve, so there is no corner and no horizon from any stop. It comes in two tones, `studio` (charcoal) and `stone`, one line
+each in `TONES`. The room gives `plain`, a material for the one triangle behind the arm, and `backdrop()` then draws no room and no
+blur: each pixel works out where its line of sight meets the paper. It needs nothing but the camera it is drawn with, so several
+cells of a comparison can share it. It costs 0.015 ms at 1440 by 900 and 0.075 ms at 3840 by 2160 on the PC this was built on, for the whole
+canvas, however many cells that is cut into. The only shade is a wide soft one under the arm. The steel does not mirror the paper but a ring of
+soft boxes round a pale wall that darkens to the floor's edge (`BOXES`), with the same `LEAST` as the coffee shop.
 
 A scene chosen while the watch is worn changes the stage's lamps too. The stage only sets those for a new pose or watch, so until it
 does, `lamps()` in `wrist.js` sets them for the new room before each frame.
