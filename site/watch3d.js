@@ -262,12 +262,13 @@
   // its cuff is pulled (kit/wrist-look.js); the stage says what they came to. Older addresses have a garment in ?shirt= and ?sleeve=.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   let wristAsked = false, wristStop = null, wristLook = {};
-  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, scene: w.scene, shirt: w.shirt, ...(w.shirt === 'none' ? {} : { cloth: w.cloth }), ...(w.cuffed ? { cuff: w.cuff } : {}), ...(w.plainHair ? {} : { hair: w.hair }) });   // the first arm goes unsaid, and hair as it was before there was a choice
+  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, scene: w.scene, shirt: w.shirt, ...(w.shirt === 'none' ? {} : { cloth: w.cloth }), ...(w.cuffed ? { cuff: w.cuff } : {}), ...w.words, ...(w.plainHair ? {} : { hair: w.hair }) });   // the first arm goes unsaid, and hair as it was before there was a choice
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
     wristStop = wristAsked && ['far', 'above', 'side', 'cuff', 'hand', 'handback'].includes(from) ? from : null;
-    wristLook = {}; if (wristAsked) for (const k of ['scene', 'arm', 'skin', 'hair', 'ring', 'shirt', 'sleeve', 'cloth', 'cuff']) if (q.get(k)) wristLook[k] = q.get(k);
+    wristLook = {}; if (wristAsked) for (const k of ['scene', 'lit', 'sun', 'bright', 'warm', 'arm', 'skin', 'hair', 'ring', 'shirt', 'sleeve', 'cloth', 'cuff']) if (q.get(k)) wristLook[k] = q.get(k);
+    if (wristAsked) for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';   // an address that says nothing of the light means the room's own
     if (wristAsked > 1 && !wristLook.arm) wristLook.arm = 'm';   // an address with a size and no arm was copied from the first one,
     if (wristAsked > 1 && !wristLook.shirt) wristLook.shirt = 'tee';   // and one with no shirt before there were any
     if (wristLook.shirt) { wristLook.usual = 'usual'; if (!wristLook.cuff) wristLook.cuff = 'back'; }   // a cuff was always pushed back before it could be moved
@@ -698,7 +699,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null, steel: null, cool: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null, steel: null, cool: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -1159,7 +1160,7 @@
     if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
     freed = null;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
     controls(true);
     mark(false);
     open();

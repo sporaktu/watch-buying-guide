@@ -920,6 +920,7 @@ export async function mount(container, options = {}) {
     // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
     // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
     function setNight(on, instant) {
+      if (worn && wrist.look.lit) { wrist.setLook({ lit: '' }); wrist.turned(); night.set(0, true); relight(true); toldWrist(); }      // the room's own day or evening again, out of another light
       const to = typeof on === 'number' ? Math.max(0, Math.min(1, on)) : (on ? 1 : 0);
       const now = !!instant || reducedMotion || frozen || !raf;
       night.set(to, now);
@@ -929,8 +930,10 @@ export async function mount(container, options = {}) {
     }
     // The reader changed it (their button or key): the page is told, so its address can follow.
     function told() {
-      if (typeof options.onNight === 'function') { try { options.onNight(night.on); } catch (err) { console.error(err); } }
+      if (typeof options.onNight === 'function') { try { options.onNight(isNight()); } catch (err) { console.error(err); } }
     }
+    /** Night as the page's address has it: another light on the wrist is in the address by its own name. */
+    const isNight = () => night.on && !(worn && wrist.look.lit);
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
     let syncPrice = () => {};  // the price over that list follows the watch showing and what it wears
@@ -1112,16 +1115,17 @@ export async function mount(container, options = {}) {
     // A control is one entry like those in CONTROLS below. Each gives, for how it stands now, { icon, label, title } and,
     // where the label alone is too short for a screen reader, name (which must hold the label's words). One with two
     // states gives off and on, and state(), which says which; the button keeps the width of the longer label.
+    const facesOf = (c) => (c.state ? [c.off, c.on, ...(c.worn ? [c.worn] : [])] : [c]), faceOf = (c) => (c.worn && worn ? 2 : c.state && c.state() ? 1 : 0);      // worn: what it is on the wrist
     /** The button of a control, put in `row`. Its sync() writes the words, the picture and the title for the state now. */
     function tile(row, c) {
       const b = make('button', `w3-tile${c.main ? ' w3-main' : ''}`), picture = make('span', 'w3-icon'), words = make('span', 'w3-words');
-      const faces = c.state ? [c.off, c.on] : [c];
+      const faces = facesOf(c);
       b.type = 'button';
       words.append(...faces.map((f) => { const w = make('span'); w.textContent = f.label; return w; }));
       b.append(picture, words);
       let drawn = null;
       b.sync = () => {
-        const n = c.state && c.state() ? 1 : 0, f = faces[n], hint = f.hint || c.hint;
+        const n = faceOf(c), f = faces[n], hint = f.hint || c.hint;
         if (drawn !== f.icon) { drawn = f.icon; picture.innerHTML = drawing(f.icon); }
         faces.forEach((_, i) => { words.children[i].classList.toggle('w3-not', i !== n); });
         b.title = hint ? `${f.title} (${hint})` : f.title;
@@ -1143,14 +1147,15 @@ export async function mount(container, options = {}) {
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to just the watch' } },
-      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, sleeve, cuff, skin tone, hair and wedding band', name: 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', act: () => openArm(!armOpen) },
+      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Arm, wrist size, sleeve, cuff, skin tone, hair and wedding band', name: 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', act: () => openArm(!armOpen || armLit) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
       { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view' },
       turn.able && { id: 'turn', keys: [' '], hint: 'Space', onWatch: true, act: () => setTurn(!turn.on), state: () => turn.on,   // on a button, space presses it
         off: { icon: 'turn', label: 'Turn', title: 'Turn the watch slowly', name: 'Turn the watch slowly' },
         on: { icon: 'stop', label: 'Stop turning', title: 'Stop turning' } },
-      { id: 'night', keys: ['n'], hint: 'N', act: () => { setNight(!night.on); told(); }, state: () => night.on,
+      { id: 'night', keys: ['n'], hint: 'N', act: () => (worn ? openArm(!armOpen || !armLit, true) : turnNight()), key: () => turnNight(), state: () => night.on,
+        worn: { icon: 'sun', label: 'Light', title: 'Sun, shade, lamps or moon, and how it falls', name: 'Light: sun, shade, lamps or moon', hint: '' },
         off: { icon: 'moon', label: 'Night', title: 'See the lume in the dark', name: 'Night view' },
         on: { icon: 'sun', label: 'Day', title: 'Back to the light', name: 'Day view' } },
       typeof options.onCompare === 'function' && { id: 'compare', keys: ['c'], hint: 'C', act: () => options.onCompare(),
@@ -1159,6 +1164,8 @@ export async function mount(container, options = {}) {
         off: { icon: 'full', label: 'Full screen', title: 'Full screen' },
         on: { icon: 'exit', label: 'Exit full screen', title: 'Exit full screen', hint: 'F or Esc' } },
     ].filter(Boolean);
+    /** Day and night by turns, on the wrist the room's own day and evening. */
+    function turnNight() { setNight(!(worn && wrist.look.lit ? wrist.hour > 0.3 : night.on)); told(); }
     const tiles = CONTROLS.map((c) => tile(keyRow, c));
     // Wrist settings: the button is there on the wrist, and opens the wrist's own rows (kit/wrist.js) under the controls. Closed
     // to begin with; left open or closed, it stays so for the visit. The button, Escape or a click elsewhere closes it, not a
@@ -1166,7 +1173,7 @@ export async function mount(container, options = {}) {
     const backCmpBtn = CONTROLS.some((c) => c.id === 'back-compare') ? tiles[CONTROLS.findIndex((c) => c.id === 'back-compare')] : null;
     const wristBtn = tiles[CONTROLS.findIndex((c) => c.id === 'wrist')];
     const armBtn = tiles[CONTROLS.findIndex((c) => c.id === 'wrist-set')], ARM = 'wbm-wrist-open';
-    let armOpen = false, pressedAt = null;
+    let armOpen = false, armLit = false, pressedAt = null;      // armLit: only the light of the settings is shown
     try { armOpen = sessionStorage.getItem(ARM) === '1'; } catch (e) { /* no storage */ }
     const syncBackCmp = () => {
       const fromCmp = !!(backCmpBtn && worn && options.backCompare && options.backCompare.shown());
@@ -1177,13 +1184,13 @@ export async function mount(container, options = {}) {
       syncBackCmp();
       armBtn.hidden = !worn;
       armBtn.setAttribute('aria-expanded', armOpen ? 'true' : 'false');
-      if (wrist) wrist.choices.classList.toggle('w3-shut', !armOpen);
+      if (wrist) { wrist.choices.classList.toggle('w3-shut', !armOpen); wrist.choices.classList.toggle('w3-lit', armLit); }
       syncFull();
     };
     if (backCmpBtn) backCmpBtn.hidden = true;
     armBtn.hidden = true;
-    const openArm = (open) => {
-      armOpen = open;
+    const openArm = (open, light = false) => {
+      armOpen = open; armLit = open && light;
       try { sessionStorage.setItem(ARM, open ? '1' : '0'); } catch (e) { /* no storage */ }
       syncArm();
     };
@@ -1202,7 +1209,7 @@ export async function mount(container, options = {}) {
     syncKeys = () => { syncBackCmp(); for (const b of tiles) b.sync(); tellControls(); };
     /** The controls as they stand now, for a page that draws a line of its own from them (options.onControls). */
     const controlsNow = () => CONTROLS.map((c, i) => {
-      const on = !!(c.state && c.state()), f = c.state ? (on ? c.on : c.off) : c;
+      const on = !!(c.state && c.state()), f = facesOf(c)[faceOf(c)];
       return { id: c.id, icon: drawing(f.icon), label: f.label, name: f.name || f.label, title: f.title, hint: f.hint || c.hint || '', on, hidden: tiles[i].hidden, open: tiles[i].getAttribute('aria-expanded') === 'true', act: c.act };
     });
     function tellControls() { if (typeof options.onControls === 'function') options.onControls(); }
@@ -1452,7 +1459,7 @@ export async function mount(container, options = {}) {
       const c = KEYED.find((x) => x.keys && x.keys.includes(ev.key.toLowerCase()));
       if (!c || (c.onWatch && ev.target !== canvas && asWatch !== true) || (!c.inLists && ev.target.tagName === 'SELECT')) return;
       if (!current && !(c.always && c.always())) return;
-      c.act();
+      (c.key || c.act)();
       ev.preventDefault();
     };
     listen(canvas, 'keydown', onKey);
@@ -1525,12 +1532,13 @@ export async function mount(container, options = {}) {
     const drawn = { triangles: 0, calls: 0 };
     let stepped = 0;   // seconds since the frame before
     function draw() {
-      if (worn) { wrist.evening(night.level); wrist.backdrop(); }
+      if (worn) { if (wrist.evening(night.level)) night.set(night.level, true); wrist.backdrop(); }
       if (sharp && sharp.before(night.level, !raf)) { renderer.render(scene, camera); sharp.again(); }
       renderer.render(scene, camera);
       drawn.triangles = renderer.info.render.triangles; drawn.calls = renderer.info.render.calls;
       if (sharp) sharp.after(controls.target, stepped, !raf, worn);
       if (display.on) display.glare();   // also while it fades to night: what is no longer hot has none
+      if (worn) wrist.see();
       if (night.level > 0) { if (worn) wrist.mute(true); night.halo(); if (worn) wrist.mute(false); }
     }
     function renderOnce() {
@@ -2191,7 +2199,7 @@ export async function mount(container, options = {}) {
         const kit = await join('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, ask: {
+          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, frozen, ask: {
             stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook,
@@ -2209,6 +2217,7 @@ export async function mount(container, options = {}) {
         flight = null; night.adopt(null); if (sharp) sharp.bare(); display.bare();
         worn = on;
         if (on) wrist.open(current && current.group, stop || 'wearer'); else wrist.close();
+        if (wrist.look.lit) { night.set(on ? wrist.hour : 0, true); wrist.turned(); }
         controls.maxDistance = on ? wrist.far : FARTHEST; controls.minDistance = NEAREST;   // guard() sets the wrist's own
         views = on ? wrist.views : current ? viewsOf(current.about) : VIEWS;
         keepOut.makeEmpty(); measured = false;
@@ -2228,6 +2237,10 @@ export async function mount(container, options = {}) {
     function onceMore() { twice.forEach(clearTimeout); twice = []; if (wrist.look.shirt === 'none' || wrist.look.shirt === 'short' && wrist.look.cloth === 'gray') return; twice = [120, 600].map((ms) => setTimeout(() => { if (!disposed && worn && ready && !raf) redraw(); }, ms)); }
     /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, hair, ring, shirt, cloth, cuff }, any of them. Kept until the wrist is asked for. */
     function setWristLook(look, passing = false) {
+      if (look.lit === 'day' || look.lit === 'dusk') {      // the room's own two are the stage's day and night
+        const { lit, ...rest } = look; if (!wrist || !worn) { if (wrist) { wrist.setLook({ ...rest, lit: '' }); wrist.turned(); } else lookAsked = { ...lookAsked, ...rest, lit: '' }; night.set(lit === 'dusk' ? 1 : 0, true); relight(); return; }
+        setNight(lit === 'dusk'); told(); if (Object.keys(rest).length) setWristLook(rest, passing); return;
+      }
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
       const wait = worn && !passing ? waitFor('look') : null;   // a slider on its way waits for nothing
       if (wait && wait.begun) wait.begun.then(() => { if (!disposed) putLook(look, passing, wait); }); else putLook(look, passing, wait);
@@ -2235,11 +2248,13 @@ export async function mount(container, options = {}) {
     function putLook(look, passing, wait) {
       const was = wrist.look.arm, aim = wrist.views.far.target, end = () => { if (wait) wait.done(); };
       let changed = false;
-      try { changed = wrist.setLook(look); } finally { if (!changed) end(); }
+      try { changed = wrist.setLook(look, passing); } finally { if (!changed) end(); }
       if (!changed) return;
       const coming = wrist.ready(), put = () => {
         if (disposed) return;
         wrist.fetched();
+        const light_ = wrist.turned();
+        if (worn && light_ === 'anew') { night.set(wrist.hour === null ? (night.on ? 1 : 0) : wrist.hour, true); relight(true); } else if (worn && light_) relit();
         if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
         if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();
@@ -2275,7 +2290,7 @@ export async function mount(container, options = {}) {
       key: (ev) => onKey(ev, true),
       /** The page's frame (options.frame) has changed: the watch is framed in it anew. */
       reframe: () => { if (!disposed && (resize() || reframe()) && ready && !raf) redraw(); },   // the size first: the page may hear of a new window before the stage does
-      get night() { return night.on; },
+      get night() { return isNight(); },
       setNight,
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
       setWrist,

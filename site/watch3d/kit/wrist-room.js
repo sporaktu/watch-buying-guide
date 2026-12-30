@@ -4,6 +4,7 @@
 // blurred, behind the watch, and once all round into the map that the steel and the skin are lit by.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
+import { lightly, makeShine, shine } from './wrist-light.js';
 
 const FLOOR = -1.12, CEILING = 1.5, AHEAD = 3.6, LEFT = -3, RIGHT = 3.1, BEHIND = -2.4;
 const DOOR = [-2.45, 0.15, 1.02];                 // the sliding door in the wall ahead: from, to, its top (it starts at the floor)
@@ -269,28 +270,35 @@ function plainArm(state, LIT) {
   });
 }
 
-/** A room made of one shape and one shader: { scene, group, state, triangles, bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
- *  the arm is held); state holds the shader's dusk (0 day to 1) and gain, and the skin's colour as the steel mirrors it. */
-export function roomOf(geometry, material, LIT, GLARE) {
+/** A room made of one shape and one shader: { scene, group, state, triangles, light(l), bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
+ *  the arm is held); state holds the shader's dusk (0 day to 1) and gain, and the skin's colour as the steel mirrors it. light(l) puts it in one of
+ *  the lights of wrist-light.js (null: its own day and dusk). open: { material, LIT }, for a room that has another shader for those. */
+export function roomOf(geometry, material, LIT, GLARE, open = null) {
   const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, own: { value: 1 }, toRoom: { value: new THREE.Matrix3() }, turned: { value: new THREE.Matrix3() }, skin: { value: new THREE.Vector3() } };
-  const mesh = new THREE.Mesh(geometry, material(state)), scene = new THREE.Scene(), armSkin = plainArm(state, LIT);
+  const mesh = new THREE.Mesh(geometry, material(state)), scene = new THREE.Scene(), armSkin = plainArm(state, LIT), own = mesh.material, sky = makeShine(); let other = null, otherArm = null;
+  const lit = (make) => { const m = make({ ...state, ...sky }); if (!open) m.fragmentShader = lightly(m.fragmentShader); return m; }, isLit = () => mesh.material !== own;
   mesh.frustumCulled = false; scene.add(mesh);
   const turn = new THREE.Matrix4();
   return {
-    scene, state, triangles: geometry.index.count / 3,
+    scene, state, sky, triangles: geometry.index.count / 3,
+    light(l) {
+      if (!l) { mesh.material = own; return; }
+      if (!other) { other = lit(open ? open.material : material); otherArm = lit((s) => plainArm(s, open ? open.LIT : LIT)); }
+      mesh.material = other; shine(sky, l);
+    },
     pose(q) { mesh.quaternion.copy(q); mesh.updateMatrixWorld(true); state.toRoom.value.setFromMatrix4(turn.makeRotationFromQuaternion(q).transpose()); },
     /** The room all round the watch, the arm in it, as a map to light things by. */
     bake(renderer, arm, at, over = null) {      // over: a sleeve, { mesh, plain: its colour }
-      const stand = new THREE.Mesh(arm.geometry, armSkin), pmrem = new THREE.PMREMGenerator(renderer);
+      const stand = new THREE.Mesh(arm.geometry, isLit() ? otherArm : armSkin), pmrem = new THREE.PMREMGenerator(renderer);
       stand.position.copy(arm.position).multiplyScalar(0.001); stand.scale.copy(arm.scale).multiplyScalar(0.001); stand.quaternion.copy(arm.quaternion); state.turned.value.setFromMatrix4(turn.makeRotationFromQuaternion(arm.quaternion)); stand.frustumCulled = false; scene.add(stand);
-      const sleeve = over && new THREE.Mesh(over.mesh.geometry, plainArm({ ...state, skin: { value: over.plain } }, LIT));
+      const cloth = (s) => plainArm({ ...s, skin: { value: over.plain } }, isLit() && open ? open.LIT : LIT), sleeve = over && new THREE.Mesh(over.mesh.geometry, isLit() ? lit(cloth) : cloth(state));
       if (sleeve) { sleeve.position.copy(stand.position); sleeve.quaternion.copy(stand.quaternion); sleeve.scale.setScalar(0.001); sleeve.frustumCulled = false; scene.add(sleeve); }
       state.glare.value = GLARE;
       const map = pmrem.fromScene(scene, 0, 0.002, 40, { size: 512, position: new THREE.Vector3(0, 0, at / 1000) });
       state.glare.value = 1; stand.removeFromParent(); pmrem.dispose(); if (sleeve) { sleeve.removeFromParent(); sleeve.material.dispose(); }
       return map;
     },
-    dispose() { geometry.dispose(); mesh.material.dispose(); armSkin.dispose(); },
+    dispose() { geometry.dispose(); own.dispose(); armSkin.dispose(); if (other) { other.dispose(); otherArm.dispose(); } },
   };
 }
 
