@@ -8,12 +8,17 @@ import { pathOf } from './pages.js';
 import { data } from './data.js';
 import { tagPick } from './tags.js';
 import { makeCool } from './cool.js';
+import { makeSteel } from './steel.js';
 import { parseProsePrices, showRateNote, usdHtml, usdPriceNoteHtml } from './usd.js';
 
 // data/picks.json: the picks, the note under the cards, the filter buttons over them ([id, label]) and the note each
 // filter shows, the brand-list row of a pick whose brand is named differently there, why each pick is there and how to
 // use it, and what each function those how-tos name does.
-const [D, COOL] = await Promise.all([data('picks'), data('movements').then(makeCool, e => { console.warn('No marks for cool movements.', e); return makeCool({}); })]);
+const [D, COOL, STEEL] = await Promise.all([
+  data('picks'),
+  data('movements').then(makeCool, e => { console.warn('No marks for cool movements.', e); return makeCool({}); }),
+  data('steel').then(makeSteel, e => { console.warn('No marks for 904L steel.', e); return makeSteel({}); }),
+]);
 export const PICKS = D.picks, HOW = D.functions, PF = D.filters;
 const FOOT = D.foot, PF_NOTE = D.notes, PICK_ROW = D.rows, PICK_WHY = D.why, PICK_HOW = D.how;
 
@@ -33,6 +38,7 @@ const MARKS = mark('to-photo', 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.500 8.500h
 const view3d = (p, name) => p.watch3d ? `<button type="button" class="btn3d" data-watch3d="${esc(p.watch3d)}"${p.watch3dRef ? ` data-ref="${esc(p.watch3dRef)}"` : ''} data-page="${esc(page3d(p))}" data-name="${name}" aria-label="View in 3D: ${name}">${MARKS}<span>View in 3D</span></button><p class="vh" role="status"></p>` : '';
 // The mark of a cool movement (cool.js), on a pick whose own version has one: a button that opens the 3D watch turned to it (card3d.js).
 const coolOf = p => { const c = p.watch3d && COOL.of(p.watch3d, p.watch3dRef); return c && c.here ? c : null; };
+const steelOf = p => p.watch3d ? STEEL.of(p.watch3d, p.watch3dRef) : null;
 const coolMark = (p, name) => { const c = coolOf(p); return c ? `<button type="button" class="cool3d" aria-pressed="false" data-view="${c.view}" data-why="${esc(c.why)}" data-page="${esc(page3d(p) + (p.watch3dRef ? '&' : '?') + 'view=' + c.view)}" aria-label="${c.word}: ${name}. See it in 3D"><i class="jewel"></i>${c.word}</button>` : ''; };
 // Everything a card says about a pick. The window a photo opens (below) shows the same thing beside a larger photo.
 export function cardBody(p){
@@ -48,7 +54,7 @@ export function cardBody(p){
         ${sp.movement ? `<div class="movement"><dt>Movement</dt><dd>${usdHtml(sp.movement)}<small>${usdHtml(sp.movementNote || '')}</small>${coolOf(p) ? `<small class="cool-why"><i class="jewel"></i>${esc(coolOf(p).why)}</small>` : ''}</dd></div>` : ''}
         ${p.reserveH ? `<div class="reserve"><dt>Power reserve</dt><dd>${p.reserveH} hours<span>${days(p.reserveH).toLowerCase()}</span>
           <div class="gauge" role="img" aria-label="${p.reserveH} of 120 hours. The red mark is three days."><i style="width:${pct}%"></i><b style="left:${72/120*100}%"></b></div></dd></div>` : ''}
-        ${SPEC.filter(([k]) => sp[k]).map(([k,l]) => `<div><dt>${l}</dt><dd>${usdHtml(sp[k])}</dd></div>`).join('')}
+        ${SPEC.filter(([k]) => sp[k]).map(([k,l]) => `<div><dt>${l}</dt><dd>${usdHtml(sp[k])}${k === 'case' && steelOf(p) ? `<small class="steel-why"><span class="tag st">${esc(steelOf(p).word)}</span> ${esc(steelOf(p).detail)}</small>` : ''}</dd></div>`).join('')}
       </dl>
       <p class="why">${usdHtml(p.why)}</p>
       ${PICK_WHY[p.key] ? `<p class="picked"><b>Why it’s here</b>${usdHtml(PICK_WHY[p.key])}</p>` : ''}
@@ -76,7 +82,7 @@ function card(p){
     ${cardBody(p)}
   </article>`;
 }
-PICKS.forEach(tagPick);
+PICKS.forEach(p => tagPick(p, STEEL));
 
 // A pick's brandKey is the name of its row in the index. Two brands are spelled differently in the picks, so they are matched here.
 PICKS.forEach(p => { p.row = PICK_ROW[p.brandKey] || p.brandKey; });

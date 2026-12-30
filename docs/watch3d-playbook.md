@@ -205,14 +205,24 @@ the reader first sees is a still picture baked from your 3D dial.
    `"view": "front"` (or `hero`, `side`) where that is where it shows; left out, it is the case back. Where only some
    versions have it, `"only": ["<reference>"]` and `"with": "the display back"`, what those versions have, in words: the
    button then puts that version on first. Name each entry and its reason in your report: the owner has the last word.
-8. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
+8. **904L steel, if confirmed on the maker's own page**: an entry under your id in `site/data/steel.json` (alphabetical),
+   then `node tools/data.mjs`. It puts the watch under the "904L steel" filter in Choose a watch and on Picks, and shows a
+   small tag with the maker's words under the reference details. Tag a watch only when the maker's own page states 904L
+   steel (or Oystersteel); a retailer or magazine is not enough by itself, and a maker's own non-904L alloy (such as
+   Ever-Brilliant Steel or Lucent Steel) stays out.
+   - Whole watch: `"<id>": {"words": "904L stainless steel", "url": "https://...", "date": "2026-12-30"}`.
+   - Two-tone or precious-metal bezel: add `"parts": "steel parts only (...)"` and `"tag": "904L steel and gold"` (or
+     `"904L steel and white gold"`, `"904L steel and platinum"`).
+   - Mixed materials across `options.models`: use `"versions": [{"refs": [...], "default": true, "words": "...", "url": "https://...", "date": "..."}]`,
+     with `"some": true` when not every version uses 904L.
+9. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
    (designs, and "one of the eight") if you added a face.
 
 ### 2.5 Files a watch's pull request may touch
 
 `site/watch3d/watches/<id>/**`, `research/watch3d/<id>.md`, `site/watches.js` (one row), `site/dials.js` (one entry,
 only if needed), `site/watch3d/stills/<id>.webp`, `site/watch3d/stills/data.js` (your entry only),
-`site/data/releases.json`, `site/data/watch-prices.json` and `site/data/movements.json` (your entry only) and the four files `node tools/data.mjs`
+`site/data/releases.json`, `site/data/watch-prices.json`, `site/data/movements.json` and `site/data/steel.json` (your entry only) and the four files `node tools/data.mjs`
 rewrites, `README.md` (counts), and what
 `node tools/embeds.mjs --watches <id>` writes for your watch: `site/watch/<id>/`, `site/og/watch/<id>.webp`,
 `site/og/manifest.json`, the home page's share tags and your brand's own page and card. Nothing else.
@@ -694,6 +704,7 @@ Works:
 - [ ] Flat dial: the still shows this watch's dial and hands; `?dial=<slug>` and `&gl=0` load with a clean console.
 - [ ] `node tools/data.mjs --check` exits 0.
 - [ ] A movement worth turning the watch over for has its entry in `site/data/movements.json`, and any other has none.
+- [ ] A watch confirmed as 904L steel on the maker's own page has its entry in `site/data/steel.json`, and any other has none.
 - [ ] Share pages and preview images current: run `node tools/embeds.mjs --watches <id>` and `node tools/embeds.mjs --check` exits 0.
 
 Looks:

@@ -451,6 +451,8 @@ section{margin-top:88px}
 @media (pointer:coarse){.cool3d{min-height:44px;padding:0 15px 0 13px;font-size:15.5px}}
 .specs .movement dd small.cool-why{position:relative;margin-top:6px;padding-left:20px;color:var(--ink)}
 .cool-why .jewel{position:absolute;left:0;top:3px}
+.specs dd small.steel-why{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px;color:var(--muted)}
+.specs dd small.steel-why .tag.st{flex:none;vertical-align:0}
 .live3d,.live3d-stage{position:absolute;inset:0}
 .live3d-stage{visibility:hidden}
 .is-3d .live3d-stage{visibility:visible}
@@ -752,15 +754,23 @@ html:has(.wl.sheet){overflow:hidden}
 .wl-choices{flex:none;padding:3px 7px;border:1px solid var(--rule);font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 /* The mark of a cool movement (js/cool.js), always with its words: a ruby in its gold setting, as the pivots of a movement run in. */
 .jewel{display:inline-block;flex:none;box-sizing:border-box;width:13px;height:13px;border:2px solid #b8892f;border-radius:50%;background:#b3123f;box-shadow:inset 0 0 0 1px var(--jewel-gap,var(--paper))}
+/* 904L steel (js/steel.js): brushed-steel swatch beside the words, matching .tag.st. */
+.steel-pip{display:inline-block;flex:none;box-sizing:border-box;width:12px;height:12px;border:1px solid rgba(24,24,26,.45);background:linear-gradient(135deg,#f4f4f0,#b0b0aa 55%,#e4e4de)}
 .wl-line{display:flex;flex-wrap:wrap;align-items:center;gap:1px 12px}
-.wl-cool{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
-.wl-why{font-size:14px;line-height:1.3;padding-bottom:3px;text-wrap:pretty}
-.wl .wl-cools{flex:none;display:flex;align-items:center;gap:8px;height:44px;min-height:0;margin:0 14px 10px;padding:0 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 15px/1 var(--font);text-align:left;cursor:pointer}
-.wl .wl-find+.wl-cools{margin-top:0}
-.wl .wl-head+.wl-cools{margin-top:10px}
-.wl .wl-cools:hover{background:var(--ground)}
-.wl .wl-cools[aria-pressed="true"]{--jewel-gap:var(--ink);background:var(--ink);color:var(--paper)}
+.wl-cool,.wl-steel{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.wl-why,.wl-steel-why{font-size:14px;line-height:1.3;padding-bottom:3px;text-wrap:pretty}
+.wl-steel-why{color:var(--muted)}
+.wl-filters{flex:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 14px 10px}
+.wl-filters[hidden]{display:none!important}
+.wl .wl-find+.wl-filters{margin-top:0}
+.wl .wl-head+.wl-filters{margin-top:10px}
+.wl .wl-cools,.wl .wl-steel-f{flex:1 1 auto;display:flex;align-items:center;gap:7px;height:44px;min-height:0;margin:0;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 14.5px/1 var(--font);white-space:nowrap;text-align:left;cursor:pointer}
+.wl .wl-cools:hover,.wl .wl-steel-f:hover{background:var(--ground)}
+.wl .wl-cools[aria-pressed="true"],.wl .wl-steel-f[aria-pressed="true"]{--jewel-gap:var(--ink);background:var(--ink);color:var(--paper)}
+.wl .wl-steel-f[aria-pressed="true"] .steel-pip{border-color:rgba(244,244,240,.65)}
 .wl-cools-n{margin-left:auto;font-weight:400;font-variant-numeric:lining-nums tabular-nums}
+.dial-steel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 0;font-size:14px;color:var(--muted)}
+.dial-steel[hidden]{display:none}
 .wl-none{position:absolute;left:14px;right:48px;top:12px;margin:0;color:var(--muted)}
 .wl-rail{flex:none;width:34px;display:flex;flex-direction:column;padding:4px 0;border-left:1px solid var(--rule);touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
 .wl .wl-rail button{flex:1 1 0;width:100%;height:auto;min-height:0;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:500 12px/1 var(--font);cursor:pointer}
