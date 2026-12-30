@@ -68,8 +68,7 @@ The 3D watches are the home page, and each part of the guide is a page of its ow
 | `site/img/` | The photos as served, made from `photos/` by `node tools/photos.mjs` (it needs libvips's `vips` command): WebP copies named `<photo>-<width>w.webp`, a brand's at 300 pixels and its own width, a model line's at 400 and its own, a pick's at 480 and its own, never enlarged; and `full/<photo>.webp` at the original's size. `style.css` sets how large the brand and model photos show at each screen width through `--ph` and `--mph`: big enough to see the watch without opening it on a phone, and at least three inches on a 27 inch 4K monitor; `PHOTO_SIZES` in `js/photo.js` tells the browser the same widths. `data/photos.json`, made by `tools/photos.mjs` and not edited by hand, lists every photo by name with the widths of its copies (`photos`), and `full` the photos with a larger copy in `full/`; `photoAttrs()` in `js/photo.js` turns a photo's name into an `<img>` with a `srcset` and `sizes`, so a phone fetches a small copy and a wide screen a large one. The inspector (click a photo in a photo window, or a brand's photo) opens the largest copy, then swaps in the one in `full/` so it can be enlarged and dragged about. |
 | `site/fonts/` | Jost, served from this repo. |
 | `research/dial-finishes/` | The research behind the dial finishes: one `design-NN.json` per dial, numbered in the order the first thirty-one were made (the menu now lists newest first, and the twelve newer dials have no research file yet). Each names the real watch or clock it follows and lists every surface seen from the front with its material, its finish, the direction of any brushing, a confidence level and a source. It also notes how the piece catches light and which mistakes to avoid. It is not part of the published site. `site/dials.js` holds the finishes actually used, in each design's `fin` field. |
-| `.github/workflows/pages.yml` | Deploys `site/` to GitHub Pages on every push to `main`, after `node tools/data.mjs --check`, stamping the commit into the copy it uploads (`node tools/stamp.mjs "$GITHUB_SHA"`) so the service worker keeps each deploy apart. |
-| `.github/workflows/check.yml` | Runs `node tools/data.mjs --check` and `node tools/embeds.mjs --check` on every pull request. |
+| `.circleci/config.yml` | Runs the third-party/CSP page check, `node tools/data.mjs --check` and `node tools/embeds.mjs --check` on every pull request (`checks`); on pushes to `main` (`deploy`) runs those checks, builds and stamps `dist/` with fresh exchange rates (`npm run build -- --version "$CIRCLE_SHA1" --fetch-rates`), and deploys to Cloudflare; on a weekday schedule (`refresh-rates`) rebuilds with fresh rates and deploys. |
 
 ## The 3D watch
 
@@ -179,7 +178,7 @@ Preview locally with `python3 -m http.server -d site 8000`, or `node tools/serve
 ## Security
 
 - Content-Security-Policy is set in a `<meta>` tag (GitHub Pages can't send custom headers): scripts, styles, images and fonts only from this site, no forms, data fetched only from this site (`connect-src 'self'`; the Headquarters page may also ask the map's tile server, and `tools/data.mjs` fails when its policy and `site/js/map-source.js` disagree), and the web manifest and service worker only from this site (`manifest-src 'self'; worker-src 'self'`).
-- The workflow runs only on pushes to `main`, uses minimal token permissions per job, and pins every action to a commit SHA.
+- Deploys run only from `main` in `.circleci/config.yml`; Cloudflare credentials are attached only to `deploy` and `refresh-rates`, never to pull-request `checks`.
 
 ## Credits
 

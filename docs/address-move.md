@@ -1,5 +1,7 @@
 # Moving the site to a custom domain (runbook)
 
+> Historical record: the site has since moved to Cloudflare hosting (built and deployed by `.circleci/config.yml`), so the GitHub Pages and GitHub Actions workflow steps below no longer apply.
+
 This runbook covers moving **Gray's watch box** from `https://sporaktu.github.io/watch-buying-guide/` to a custom domain registered at Cloudflare (for example `https://grayswatchbox.com/` — replace `grayswatchbox.com` below with the confirmed domain if different) while keeping the repository named `sporaktu/watch-buying-guide` so GitHub Pages forwards every old link automatically.
 
 Steps marked **[Owner only]** require the Cloudflare dashboard or the owner's GitHub personal account settings. Steps marked **[Devy]** can be run from the repository checkout with repo push/admin access.

@@ -120,6 +120,8 @@ async function main() {
       },
       // Open an address as if it were pasted into a new tab.
       async open(rel, ready = 'true') { await page.goto('about:blank'); await page.goto(base + rel); return t.until(`document.readyState === 'complete' && !!(${ready})`); },
+      // Reload the current page and wait for the new document to finish loading so later checks never match the pre-reload page.
+      async reload() { await page.evaluate('(window.__beforeReload = 1, true)'); await page.send('Page.reload', {}); return t.until(`!window.__beforeReload && document.readyState === 'complete'`); },
       where: async () => { const h = await page.evaluate('location.href'); return h.startsWith(base) ? h.slice(base.length) : h; },
       // Do something that ends at another address, and wait for that.
       async expect(name, js, rel, cond = 'true', ms) {
@@ -238,9 +240,11 @@ const PARTS = {
     if (!calm.up) t.fail('brands: the end of the list is still on the screen');
     // Read on, a screen at a time, then reload: the same rows and the same place.
     for (let i = 0; i < 12; i++) { await t.page.evaluate(`(scrollBy({ top: innerHeight * .9, behavior: 'instant' }), true)`); await sleep(60); }
+    // Let any in-flight auto-load triggered by those scrolls finish before snapshotting, so the pager is outside its 100% look-ahead zone.
+    await t.until(`document.getElementById('rowPager').getBoundingClientRect().top > innerHeight * 2`);
     await t.still(); await sleep(400);
     const was = await t.page.evaluate(`({ y: Math.round(scrollY), n: document.querySelectorAll('${ROWS}').length, at: location.search })`);
-    await t.page.send('Page.reload', {});
+    await t.reload();
     const same = await t.until(`document.querySelectorAll('${ROWS}').length === ${was.n} && Math.abs(scrollY - ${was.y}) <= 4 && location.search === ${J(was.at)}`);
     console.log(`  reload part-way down ${was.at}: ${was.n} rows at ${was.y}, then ${await count(ROWS)} at ${await t.page.evaluate('Math.round(scrollY)')}`);
     if (!same) t.fail(`brands: reload did not go back to ${J(was)}`);
@@ -250,7 +254,12 @@ const PARTS = {
     await t.open('brands/', rows('1–24'));
     const whole = Number(((await t.page.evaluate(at('#rowPager'))).match(/of (\d+)/) || [])[1]);      // how many the page says are recommended: it grows with the picks
     if (!(whole >= 108)) t.fail(`brands: the list says it has ${whole} recommended`);
-    for (let i = 0; i < 12 && await count(ROWS) < whole; i++) { await t.page.evaluate(`(${end}, true)`); await sleep(150); }
+    for (let i = 0; i < 12; i++) {
+      const n = await count(ROWS);
+      if (n >= whole) break;
+      await t.page.evaluate(`(${end}, true)`);
+      await t.until(`document.querySelectorAll('${ROWS}').length > ${n}`, 2000);
+    }
     if (!await t.until(`document.querySelectorAll('${ROWS}').length === ${whole} && document.querySelector('${R} [data-more]').hidden`)) t.fail(`brands: ${await count(ROWS)} rows at the end of the ${whole} recommended`);
     // The whole list from an address, built a page at a time.
     await t.open(`brands/?show=all&page=1-${Math.ceil(BRANDS / 24)}`, `document.querySelectorAll('${ROWS}').length === ${BRANDS}`);
@@ -281,7 +290,7 @@ const PARTS = {
     await t.expect('forward', 'history.forward()', 'picks/?page=4', first('37–48'));
     await t.still();
     const y0 = await t.page.evaluate(`(scrollBy(0, 300), Math.round(scrollY))`); await t.still();
-    await t.page.send('Page.reload', {});
+    await t.reload();
     const y1 = await t.until(`${first('37–48')} && Math.abs(scrollY - ${y0}) <= 4 && scrollY`);
     console.log(`  reload: ${y0} -> ${y1}`);
     if (!y1) t.fail(`reload: from ${y0} to ${await t.page.evaluate('scrollY')}`);

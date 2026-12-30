@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // Writes a version into the site, for the service worker: node tools/stamp.mjs <version> [site folder]
 //
-// The deploy runs it with the commit it is deploying (see .github/workflows/pages.yml), on the copy it uploads; the
-// repository keeps 'dev' in both places. It sets `const VERSION` in sw.js, which names the worker's cache and makes
+// Stamps an unbundled copy of site/ with a deploy version (production deploys bundle and stamp dist/ via tools/build.mjs,
+// run from .circleci/config.yml; local checks such as tools/app-check.mjs still stamp copies of site/ with this script).
+// The repository keeps 'dev' in both places. It sets `const VERSION` in sw.js, which names the worker's cache and makes
 // the browser install the new worker, and <meta name="version"> in every page, which tells the worker which version a
 // page is. Each must be there exactly once.
 //
 // It also adds ?v=<version> to the address of every script and style sheet a page loads, and to every import in
 // js/ and of the 3D watches (watch3d/, all of it: a file asked for at two addresses would be loaded twice), so each deploy's files have addresses of their own. Without that, a browser can pair a new index.html with an
 // old script it still holds (Chrome reuses one it fetched for the page before without asking the worker or the
-// server). Pages ignores the ?v=.
+// server). Static hosts ignore the ?v=.
 import { readFileSync, writeFileSync, readdirSync, lstatSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
