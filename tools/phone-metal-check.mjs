@@ -80,7 +80,7 @@ await lib.run(async () => {
   // The light changed to the real room by its button, and then another watch. Each is held against itself opened in that light.
   const press = (page, menu) => page.evaluate(`[...document.querySelectorAll('${menu} .sm-tile')].find((b) => b.textContent.trim() === 'Real room').click()`), all = [...ids, PLAIN];
   const alone = `[(() => { const b = document.querySelector('.dial-stage canvas:not([hidden]), canvas.w3-canvas')?.getBoundingClientRect() || { left: 0, top: 0, right: innerWidth, bottom: innerHeight }; return [Math.max(0, b.left), Math.max(0, b.top), Math.min(innerWidth, b.right), Math.min(innerHeight, b.bottom)]; })()]`;
-  const address = (id, light) => `${base}watch/${short(id)}/?${id.includes('~') ? `ref=${id.split('~')[1]}&` : ''}${light ? 'light=real&' : ''}${TIME}`;
+  const address = (id, light) => `${base}watch/${short(id)}/?${id.includes('~') ? `ref=${id.split('~')[1]}&` : ''}${light ? 'light=real&' : ''}${TIME}&wrist=0`;
   const step = (a, b) => phone(390, 844, async (page) => {      // no a: b as it opens
     await page.goto(address(a || b, !a)); await page.waitForWatch();
     if (a) { await press(page, '#roomScene'); await lib.sleep(600); await page.evaluate(`history.pushState({}, '', ${JSON.stringify(address(b, true))}); dispatchEvent(new PopStateEvent('popstate'))`); await lib.sleep(300); await page.waitForWatch(); }

@@ -8,7 +8,7 @@
 #          crown=80,5,60,20,0,6 clasp-under=0,-60,120,0,-30,-20
 #
 # Writes hero.png front.png side.png back.png clasp.png bracelet.png preview.png into <out-dir>: the watch alone, a square
-# from the middle of its canvas in the shooting layout (?full=1&shot=1) of a window 1440 by 900 (735 pixels a side at
+# from the middle of its canvas in the shooting layout (?full=1&shot=1&wrist=0) of a window 1440 by 900 (735 pixels a side at
 # scale 1, 1470 at --scale 2; the shot tool measures the canvas, so it follows the page), its hands at 10:08:30, without
 # the page's menus, name, picker or Configure panel. Sets shot before 22 December 2026 are the whole window instead.
 # tools/watch3d-sheet.py lays pictures out in a sheet. Each shot gets a fresh profile, so nothing a visit stores changes
@@ -84,6 +84,7 @@ done
 [ $# -ge 3 ] || usage
 case "$query" in *"&light="*|*"&display="*) ;; *) query="$query&light=classic" ;; esac   # see "lit by the studio" above
 case "$query" in *"&shot="*) ;; *) query="$query&shot=1" ;; esac   # watch alone, centred, without the page's menus
+case "$query" in *"&wrist="*) ;; *) query="$query&wrist=0" ;; esac   # by itself, not on the wrist
 base=$1 slug=$2 out=$3
 shift 3
 extra=("$@")

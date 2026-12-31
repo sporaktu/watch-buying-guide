@@ -121,7 +121,7 @@ async function common(name, browser, options) {
   // The viewer: first load, then every way to another watch.
   const { page, context } = await fresh();
   const all = /\/watch3d\/watches\//;
-  let d = await place(page, 'first load', all, () => page.goto(`${BASE}watch/${FIRST}/`), () => up(page));
+  let d = await place(page, 'first load', all, () => page.goto(`${BASE}watch/${FIRST}/?wrist=0`), () => up(page));
   if (d) say(d.at < 60 && d.at >= 0, 'first load: the track is not full while files are missing', d.at);
   say(await page.evaluate(() => [...document.querySelectorAll('canvas.watch3d,#dial')].every((e) => getComputedStyle(e).opacity === '1')), 'first load: the watch is at its full strength after it');
   const click = (sel) => () => page.evaluate((s) => document.querySelector(s).click(), sel);
@@ -138,12 +138,12 @@ async function common(name, browser, options) {
   await worked(page, 'Back', () => page.evaluate(() => history.back()), async () => { await pause(300); await up(page); }, /^Loading the watch$/);
 
   // Configure and the wrist.
-  await page.goto(`${BASE}watch/${FIRST}/?seed=usual`); await up(page); await pause(300);
+  await page.goto(`${BASE}watch/${FIRST}/?seed=usual&wrist=0`); await up(page); await pause(300);
   const choose = (re) => () => page.evaluate((s) => { const b = [...document.querySelectorAll('.watch-opts button')].find((e) => new RegExp(s).test(e.getAttribute('aria-label') || e.textContent) && ![e.getAttribute('aria-pressed'), e.getAttribute('aria-checked')].includes('true')); b.click(); }, re);
   const calm = () => page.waitForFunction(() => !document.querySelector('.watch-opts[aria-busy]') && !document.getElementById('dialStage').dataset.ld, null, { timeout: 60000 });
   await worked(page, 'Configure, another size', choose('^36 mm'), calm, /^Loading the watch$/);
   await worked(page, 'Configure, another bracelet', choose('^(Oyster|Jubilee)$'), calm, /^Changing the watch$/);
-  const worn = (q) => () => page.waitForFunction(([k, v]) => { const u = new URLSearchParams(location.search); return u.get('wrist') && (!k || u.get(k) === v) && !document.getElementById('dialStage').dataset.ld; }, q || ['', ''], { timeout: 90000 });
+  const worn = (q) => () => page.waitForFunction(([k, v]) => { const u = new URLSearchParams(location.search); return +u.get('wrist') && (!k || u.get(k) === v) && !document.getElementById('dialStage').dataset.ld; }, q || ['', ''], { timeout: 90000 });
   await place(page, 'View on wrist', /\/kit\/wrist\.js/, click('.r-main:not(.r-back-cmp)'), worn());
   say(await said(page) === '3D watch shown on the wrist.', 'View on wrist: a screen reader is told', await said(page));
   // The stops are the tiles in Camera and the rooms are in Scene. Where the line is short, both are under More.
@@ -229,7 +229,7 @@ async function common(name, browser, options) {
       : /\/watch3d\/(watches\/explorer\/(?!index\.js)|families\/)/;
     const at = (p) => p.evaluate(() => Math.max(-1, ...[...document.querySelectorAll('.ld:not(.ld-still)')].map((e) => +getComputedStyle(e).getPropertyValue('--ld-at'))));
     const { page: next, context: c } = await fresh();
-    await next.goto(`${BASE}watch/${FIRST}/`); await up(next);
+    await next.goto(`${BASE}watch/${FIRST}/?wrist=0`); await up(next);
     const go = await hold(next, later); await next.evaluate(() => document.querySelector('.r-pick [aria-label^="Next"]').click()); await pause(1200);
     const a = await at(next); say(a > 0 && a < 45, 'Next: the track shows the files that have come', a); await go(); await up(next); await c.close();
     const { page: cmp, context: c2 } = await fresh(), go2 = await hold(cmp, later);
@@ -241,7 +241,7 @@ async function common(name, browser, options) {
   // A bad answer that another spelling of the address mends: the page says it is still downloading, and the watch comes.
   {
     const plain = (u) => /^\/watch3d\/watches\/.*index\.js/.test(u.pathname), no = (r) => r.fulfill({ status: 404, contentType: 'text/html', body: 'no' });
-    for (const [what, url, done] of [['the viewer', `watch/${FIRST}/`, up], ['a Picks card', 'picks/', (p) => p.waitForSelector('.photo.is-3d', { timeout: 90000 })]]) {
+    for (const [what, url, done] of [['the viewer', `watch/${FIRST}/?wrist=0`, up], ['a Picks card', 'picks/', (p) => p.waitForSelector('.photo.is-3d', { timeout: 90000 })]]) {
       const { page: p, context: c } = await fresh();
       await p.addInitScript(() => { window.__said = []; document.addEventListener('wbm-3d-again', () => setTimeout(() => window.__said.push(...[...document.querySelectorAll('.ld p')].map((e) => e.textContent)), 0)); });
       await p.route(plain, no); await p.goto(BASE + url);
@@ -273,7 +273,7 @@ async function common(name, browser, options) {
   {
     const { page: bad, context: c } = await fresh();
     await bad.route(all, (r) => r.fulfill({ status: 404, body: 'no' }));
-    await bad.goto(`${BASE}watch/${FIRST}/`); await bad.waitForSelector('.ld', { state: 'attached' });
+    await bad.goto(`${BASE}watch/${FIRST}/?wrist=0`); await bad.waitForSelector('.ld', { state: 'attached' });
     await bad.waitForFunction(() => document.getElementById('dialStage').dataset.watch3dFail, null, { timeout: 60000 }); await pause(300);
     const words = await bad.locator('.r-trouble').innerText();
     say(await clear(bad) && /\(W5\)/.test(words) && /Try again/.test(words), 'the viewer: gives way to the failure line', words.replace(/\s+/g, ' '));
@@ -287,7 +287,7 @@ async function common(name, browser, options) {
   // Reduced motion, a short wait, and shooting mode.
   {
     const { page: still, context: c } = await fresh({ reducedMotion: 'reduce' }), go = await hold(still, all);
-    await still.goto(`${BASE}watch/${FIRST}/`); await still.waitForSelector('.ld', { state: 'attached' }); await pause(900);
+    await still.goto(`${BASE}watch/${FIRST}/?wrist=0`); await still.waitForSelector('.ld', { state: 'attached' }); await pause(900);
     d = await dialNow(still);
     say(d && d.calm && d.moving === 0 && d.opacity === 1, 'reduced motion: the dial shows and nothing in it moves', d && `${d.moving} moving`);
     await go(); await up(still); await pause(300);
@@ -302,7 +302,7 @@ async function common(name, browser, options) {
     await c.close();
     const { page: shot, context: c2 } = await fresh(), asked = [], go2 = await hold(shot, all);
     shot.on('request', (r) => asked.push(r.url()));
-    await shot.goto(`${BASE}watch/${FIRST}/?full=1&shot=1`); await pause(1200); await go2(); await up(shot);
+    await shot.goto(`${BASE}watch/${FIRST}/?full=1&shot=1&wrist=0`); await pause(1200); await go2(); await up(shot);
     say((await shot.evaluate(() => window.__dials.length)) === 0 && !asked.some((u) => /loading-dial/.test(u)), 'shooting mode never has it');
     await shot.goto(`${BASE}watch/${FIRST}/?compare=${FIRST},explorer&shot=1`);
     await shot.waitForFunction(() => document.querySelectorAll('.cmp-tile.up').length === 2, null, { timeout: 90000 });
