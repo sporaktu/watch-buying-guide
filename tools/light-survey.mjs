@@ -68,7 +68,7 @@ const LIGHTS = `(() => { const l = []; S.traverse((o) => { if (o.isLight) l.push
  *  With place, it paints instead where on the watch the dot is, half a millimetre a step, so a spot on the metal can be followed as the watch turns. */
 const mask = (place) => `(() => { window.WAS = new Map(); const inv = WATCH.matrixWorld.clone().invert(); S.traverse((x) => { if (!x.isMesh && !x.isPoints && !x.isLine && !x.isSprite) return; const m = [].concat(x.material)[0]; WAS.set(x, [x.material, x.visible]);
   const arm = onArm(x);
-  if (!x.isMesh || /wrist (hair|room)/.test(x.name) || (!arm && (m.transparent || m.transmission > 0 || /crystal(?! seat)|glint/.test(pathOf(x))))) { x.visible = false; return; }
+  if (!x.isMesh || /wrist (hair|room)/.test(x.name) || (!arm && (m.transparent || m.transmission > 0 || /crystal(?! seat)|glint/.test(pathOf(x).replace(/dial: [^/]*/, 'dial'))))) { x.visible = false; return; }
   const id = arm ? 0 : IDS.get(x) || 0;
   x.material = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { inv: { value: inv } }, vertexShader: 'uniform mat4 inv; varying vec3 at; void main(){ vec4 q=vec4(position,1.0);\\n#ifdef USE_INSTANCING\\n q=instanceMatrix*q;\\n#endif\\n at=(inv*modelMatrix*q).xyz; gl_Position=projectionMatrix*modelViewMatrix*q; }',
     fragmentShader: ${place} ? 'varying vec3 at; void main(){ gl_FragColor=vec4(floor(clamp(at*2.0+128.0,0.0,255.0))/255.0,1.0); }' : 'varying vec3 at; void main(){ gl_FragColor=vec4(' + ((id & 255) / 255).toFixed(6) + ',' + ((id >> 8) * 16 / 255).toFixed(6) + ',' + (id ? '1.0' : '0.0') + ',1.0); }' }); }); })()`;
