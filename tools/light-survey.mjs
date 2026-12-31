@@ -7,7 +7,7 @@
 //   node tools/light-survey.mjs <site-url> <out-dir> <watch>[@<reference>] [...more] [--views case,wrist] [--trial file.js] [--list]
 //   python3 tools/light-survey.py <out-dir>                      writes <out-dir>/survey.json and survey.csv
 //
-// Views: case (the display case, what visitors see), classic (the studio), night (the case with the light turned down), and the wrist by day in each of its
+// Views: case (the jewel box, what visitors see), real (the real room), classic (the studio), night (the case with the light turned down), and the wrist by day in each of its
 // rooms: wrist (the one it opens in), wrist-beach, wrist-studio, wrist-stone. --list saves only the parts and the choices each watch is sold with.
 // --trial runs a file in the page once the watch is up, with T (three.js), S (the scene) and H (the stage's handle), and VIEW before each view's pictures:
 // it is for trying a change of light without changing the site; if it sets window.TRIAL, that is called before every frame is drawn.
@@ -18,7 +18,7 @@ import path from 'node:path';
 import { withPage, run, UsageError } from './watch3d-browser.mjs';
 
 const ANGLES = [-45, -32, -19, -6, 6, 19, 32, 45], ELEVATION = 12, DISTANCE = 130, SIZE = 1000, FOV = 26;
-const VIEWS = { case: {}, classic: { light: 'classic' }, night: { night: 1 }, wrist: { wrist: {} }, 'wrist-beach': { wrist: { scene: 'beach' } }, 'wrist-studio': { wrist: { scene: 'studio' } }, 'wrist-stone': { wrist: { scene: 'stone' } } };
+const VIEWS = { case: {}, real: { light: 'real' }, classic: { light: 'classic' }, night: { night: 1 }, wrist: { wrist: {} }, 'wrist-beach': { wrist: { scene: 'beach' } }, 'wrist-studio': { wrist: { scene: 'studio' } }, 'wrist-stone': { wrist: { scene: 'stone' } } };
 
 const args = process.argv.slice(2), take = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
 const flag = (name) => { const i = args.indexOf(name); if (i >= 0) args.splice(i, 1); return i >= 0; };
@@ -88,7 +88,7 @@ run(async () => {
       await withPage({ width: SIZE, height: SIZE, scale: 1 }, async (page) => {
         const said = { watch, ref: ref || null, views: {} };
         let light;
-        for (const view of listing ? ['case'] : [...views].sort((a, b) => (a === 'classic') - (b === 'classic'))) {   // the studio needs the watch opened anew, so it comes last
+        for (const view of listing ? ['case'] : [...views].sort((a, b) => !!VIEWS[a].light - !!VIEWS[b].light)) {   // another light has the watch opened anew, so these come last
           const v = VIEWS[view];
           if (light === undefined || (v.light || null) !== light) {
             light = v.light || null;

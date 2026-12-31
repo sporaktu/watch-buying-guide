@@ -284,12 +284,13 @@
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
   // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three
-  // numbers from the same parameter, for the flat dial's lamp.) ?display=low leaves out the case's glare, for a weak
+  // numbers from the same parameter, for the flat dial's lamp.) ?light=real is the real room, the Scene menu's other light. ?display=low leaves out the case's glare, for a weak
   // machine; any other ?display=, from links made while the case was a choice, does nothing.
   const lightAsked = (() => { try {
     const q = new URLSearchParams(location.search);
-    return { classic: q.get('light') === 'classic', low: q.get('display') === 'low' };
-  } catch (e) { return { classic: false, low: false }; } })();
+    return { classic: q.get('light') === 'classic', real: q.get('light') === 'real', low: q.get('display') === 'low' };
+  } catch (e) { return { classic: false, real: false, low: false }; } })();
+  const lightWord = () => lightAsked.classic ? 'classic' : lightAsked.real ? 'real' : null;   // what the address says of it: nothing for the jewel box
   const sharpAsked = (() => { try { return new URLSearchParams(location.search).get('look') === 'sharp'; } catch (e) { return false; } })();   // the sharper look (watch3d/kit/sharp.js)
   if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
   // Shooting mode (?shot=1, for tools/watch3d-shots.sh and tools/watch3d-closeup.mjs): keeps the pre-room layout
@@ -404,7 +405,7 @@
     }
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (wristAsked && fromCmp) u.set('back', fromCmp.back);
-    if (lightAsked.classic) u.set('light', 'classic');
+    if (lightWord()) u.set('light', lightWord());
     if (lightAsked.low) u.set('display', 'low');
     if (sharpAsked) u.set('look', 'sharp');
     if (shotAsked) u.set('shot', '1');
@@ -440,6 +441,8 @@
     } catch (e) {}
     window.WBMTitle();
   };
+  /** The jewel box or the real room: kept for every watch of the visit, and in the address. */
+  function setLight(to) { lightAsked.real = to === 'real'; if (handle) handle.setLight(to); act(); mark(); }
   function nightOf() { return nightAsked === true ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
   function strapOf(id) {
@@ -724,7 +727,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, seed: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null, steel: null, cool: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, light: null, display: null, wrist: null, from: null, seed: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null, steel: null, cool: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -864,6 +867,7 @@
   // Bring the stage to the watch the reader asked for: show it if it is built, or build it, or switch to it.
   function open() {
     if (!on) return;
+    if (handle) handle.setLight(lightAsked.real ? 'real' : 'case');      // chosen in the comparison, or by Back and Forward
     if (handle && !pending && handle.about && handle.about.id === want) {
       const targetRef = refAsked && refAsked.id === want && handle.options ? (handle.options.model(refAsked.ref) || { ref: handle.first }).ref : null;
       const needRef = !!(targetRef && targetRef !== handle.model);
@@ -974,7 +978,7 @@
       model: refOf(want),
       onModel: modelled,   // chosen in full screen's picker
       night: nightAsked,
-      light: lightAsked.classic ? 'classic' : null,
+      light: lightWord(),
       glare: !lightAsked.low,
       look: sharpAsked ? 'sharp' : null,
       onLook: () => { if (handle) writeReport(); },   // it comes in after the watch has shown, and the report names its parts
@@ -1137,10 +1141,10 @@
       const view = await kitOf.openCompare({
         watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, sizes: sizesOf(f) })), families: FAMILIES, row: rowOf, count: countWords,
         nameOf, prices, ask, snap, adding: !askedNow || ask.items.length < 2,
-        classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        classic: lightAsked.classic, real: lightAsked.real, onLight: (to) => { lightAsked.real = to === 'real'; }, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onAddress: (first, query) => {
           if (comparing !== mine) return;
-          const keep = ['light', 'display', 'look', 'time', 'date', 'seed'].map(k => { const v = new URLSearchParams(location.search).get(k); return v && (k !== 'light' || v === 'classic') ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
+          const keep = ['light', 'display', 'look', 'time', 'date', 'seed'].map(k => { const v = k === 'light' ? lightWord() : new URLSearchParams(location.search).get(k); return v ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
           const target = watchUrl(first, (query + keep).replace(/^&/, ''));
           if (target === last) return;
           last = target;
@@ -1193,7 +1197,7 @@
     if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
     freed = null;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, seed: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, light: null, display: null, wrist: null, from: null, seed: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
     controls(true);
     mark(false);
     open();
@@ -1283,7 +1287,7 @@
         pick: id => roomPick(faceOf(id)),
         step: by => { const all = [...picker.options].map(o => o.value), n = all.indexOf(lineOf(dials.current())); roomPick(all[(n + by + all.length) % all.length]); },
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
-        view: look, cool: showCool, backCompare: backToCompare,
+        view: look, light: setLight, cool: showCool, backCompare: backToCompare,
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
         configure: wantOpts, aside: yes => { if (optsAside !== yes) { optsAside = yes; opts(); } }, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },
@@ -1309,6 +1313,7 @@
     if (comparePath(location.search)) { compare(location.search); return; }
     const pw = pathWatchId();
     // Out of the compare view, back to the bare home page (/) where a random watch was shown quietly.
+    if (!left && !lightAsked.classic) lightAsked.real = new URLSearchParams(location.search).get('light') === 'real';      // out of a comparison its light stays
     if (left && on && want && !pw) {
       fromCmp = null; wristAsked = false; wristStop = null; wristPinned = false; wristPinnedArm = {}; wristLook = wristSeed ? { seed: wristSeed } : {};
       inPop = true; back(); inPop = false; return;

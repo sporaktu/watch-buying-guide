@@ -162,7 +162,7 @@ export function golden(m, metal, bright, own) {
     }
     #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => (own ? `${k}|gold ${[dark, low, high, from].join(' ')}` : `${k}|dj41 ${metal}${bright || ''}`);
+  m.customProgramCacheKey = () => `${k}|gold ${[dark, low, high, from].join(' ')}`;      // kit/real-room.js reads the gold from it
   return m;
 }
 // The solid gold watches, and the gold each is made of. Everything on them is gold, down to the links and the blades of the clasp.
