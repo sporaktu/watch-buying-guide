@@ -222,7 +222,7 @@ export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
   const topAt = (x, y) => c.top(X(x, y), Y(x, y)), lowAt = (x, y) => c.low(X(x, y), Y(x, y)), flat = (1 - thrown(Lz, 1 / c.n)) ** 2;
   /** Follows the light that meets the glass at a spot of its outside. way: 0 lost, else by which faces it went; from: the spot of the dial it would reach with no glass; u, v: the one it reaches. */
   const ray = (px, py, pz, wall) => {
-    const e = { way: 0, x: px - Lx * (pz - c.dial) / Lz, y: py, u: 0, v: 0, power: 0, soft: 0 }; if (pz < c.bezel || pz < -100) return e;
+    const e = { way: 0, x: px - Lx * (pz - c.dial) / Lz, y: py, u: 0, v: 0, power: 0, soft: 0, px, off: pz < -100 }; if (pz < c.bezel || pz < -100) return e;
     d.set(-Lx, 0, -Lz); if (wall) N.set(px / c.R, py / c.R, 0); else back(c.topN(X(px, py), Y(px, py), N));
     let ci = -d.dot(N), side = false, power = 1; if (ci <= 1e-4) return e; e.soft = rounded(N);
     if (upright(N)) { side = true; power *= EDGE; } power *= 1 - thrown(ci, 1 / c.n); if (!bend(d, N, 1 / c.n)) return e;
@@ -252,7 +252,7 @@ export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
     if (!a.way && !b.way && !e.way && !f.way) return;
     const came = Math.abs((f.x - a.x) * (e.y - b.y) - (e.x - b.x) * (f.y - a.y)) / 2;
     if (a.way !== b.way || a.way !== e.way || a.way !== f.way) {
-      const im = (i0 + i1) / 2, km = (k0 + k1) / 2, m = at(im, km); if (!deep) { if (m.way) { const rough = m.way > 2 || m.soft > 0; drop(rough ? loose : out, rough ? COARSE : n, m.u, m.v, came * m.power * (m.way > 2 ? 1 : 1 - (1 - EDGE) * m.soft)); } return; }
+      const im = (i0 + i1) / 2, km = (k0 + k1) / 2, m = at(im, km); if (!deep) { if (m.way) { const by = m.px - m.x, [ax, bx, ex, fx] = [a, b, e, f].map((q) => (q.off ? q.px - by : q.x)), came = Math.abs((fx - ax) * (e.y - b.y) - (ex - bx) * (f.y - a.y)) / 2; /* a corner beside the glass has no height of its own */ const rough = m.way > 2 || m.soft > 0; drop(rough ? loose : out, rough ? COARSE : n, m.u, m.v, came * m.power * (m.way > 2 ? 1 : 1 - (1 - EDGE) * m.soft)); } return; }
       const ab = at(i0, km), ef = at(i1, km), ae = at(im, k0), bf = at(im, k1);
       patch(at, i0, k0, im, km, a, ab, ae, m, deep - 1); patch(at, i0, km, im, k1, ab, b, m, bf, deep - 1); patch(at, im, k0, i1, km, ae, m, e, ef, deep - 1); patch(at, im, km, i1, k1, m, bf, ef, f, deep - 1); return;
     }

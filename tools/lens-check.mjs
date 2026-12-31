@@ -11,7 +11,7 @@
 //   7. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
 //
 //   node tools/lens-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every watch in the sun
-// With watch ids (or all of them) only those are opened in the sun, and each is listed with what its crystal does.
+// With watch ids (or all of them) only those are opened in the sun, each is listed with what its crystal does, and none may let out more light than it takes in.
 
 import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
@@ -71,6 +71,12 @@ await lib.run(async () => {
     })()`);
     const round = (id, all, drop) => { if (all && all.rim) { console.log(`${id}: its dome falls ${all.rim} in 1 at the rim, too steep for a circle`); return []; } const seen = (all || []).filter((e) => !e.none), R = seen.map((e) => e.R); holds(`${id}: the lit disc's edge is a circle, of nearly one size at every height`, seen.every((e) => e.off < 0.1) && (!R.length || Math.max(...R) - Math.min(...R) < 0.5 + 0.35 * drop), all); return seen; };
     const picture = async (name) => { const shot = await page.screenshot(); if (SHOTS && name) writeFileSync(`${SHOTS}/${name}.png`, shot); return lib.readPng(shot); };
+    /** How much light the crystal leaves on the dial for what falls on it, with the light at some heights: 1 is all of it, and it can never be more. */
+    const given = () => ev(`(async () => {
+      const K = await import('/watch3d/kit/dome.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
+      const c = g && K.read(g); if (!c) return null; let area = 0; const s = 0.1; for (let x = -c.R; x < c.R; x += s) for (let y = -c.R; y < c.R; y += s) if (c.top(x, y) > -100) area += s * s;
+      return [20, 30, 45, 65].map((high) => { const { n, data } = K.trace(c, high, 0.5), w = 2 * K.WIDE * c.R / n, wall = c.round ? 2 * c.R * Math.max(0, c.edge - c.bezel) / Math.tan(high * Math.PI / 180) : 0; let sum = 0; for (const v of data) sum += v; if (c.lens) return null; return +(sum * w * w / (area + wall)).toFixed(3); }).filter((v) => v !== null);
+    })()`);
     const apart = (a, b) => { let any = 0, darker = 0, most = 0; const { px: p, channels: c } = a, q = b.px; for (let i = 0; i < p.length; i += c) { const d = p[i] + p[i + 1] + p[i + 2] - q[i] - q[i + 1] - q[i + 2]; if (d) any++; most = Math.max(most, Math.abs(d)); if (d < -60) darker++; } return { any, most, darker }; };
     /** The same picture with the lens taken out of the shaders. */
     const without = async () => { await ev(`(() => { for (const m of long()) { m.defines = { ...m.defines }; delete m.defines.DOME_LENS; m.needsUpdate = true; } })()`); await look({ bright: 5 }); await look({ bright: 'usual' }); return picture(); };      // the stage draws again only when something moved
@@ -80,6 +86,7 @@ await lib.run(async () => {
         const before = faults().length; await open(id); const { dome, long } = await look({ lit: 'sun', sun: null }); if (SHOTS) await picture(id);
         holds(`${id}: no error`, faults().length === before, faults().slice(before)); holds(`${id}: the shaders have it only under a dome or a magnifier`, (long > 0) === !!dome, { long, dome });
         const named = await ev(`(() => { let any = false; SCENE.traverse((o) => { if (o.isMesh && /cyclops|lens/i.test(o.name) && !/shade|magnified/i.test(o.name)) any = true; }); return any; })()`); holds(`${id}: its magnifier is known`, named === !!(dome && dome.magnifier), { named, dome });
+        const share = dome ? await given() : null; if (share) holds(`${id}: no more light comes out of the crystal than goes in`, share.every((v) => v < 1.04), share);
         const edge = dome && dome.round && !dome.flat ? round(id, await circles(), dome.drop) : [];
         console.log(`${id}: ${dome && dome.flat ? `flat, with a magnifier${dome.lamps[0] ? `, which leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : ''}` : dome ? `falls ${dome.drop.toFixed(2)} mm${dome.round ? '' : ', not round'}, sun ${dome.lamps[0] ? `${dome.lamps[0].high} degrees over the dial, leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : 'too low for the dial'}` : 'flat'}${edge.length ? `; its edge a circle of ${edge.map((e) => `${e.R} (off ${e.off}) at ${e.high}`).join(', ')} degrees` : ''}`);
       }
