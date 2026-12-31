@@ -8,7 +8,6 @@
 // All of it is real geometry; every flank is its own strip, so valleys and crests keep hard edges.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, arc, merge } from '../../kit/geo.js';
-import { brightSteel } from './finish.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -233,11 +232,11 @@ export default (size) => {
 
   async function buildCrystal({ M }) { return { group: crystal(M) }; }
 
-  async function buildBezel({ M, report, rooms, model, trim, coat }) {
+  async function buildBezel({ report, steel, model, trim, coat }) {
     const group = new THREE.Group();
     group.name = 'bezel';
-    const ring = bezelGeometry(), { polished: metal, flat, rib } = trim(model), plate = coat(model), steel = brightSteel(M.polishedAO, rooms);
-    group.add(part(ring.cut, metal, 'bezel body', true), part(ring.flats, flat, 'bezel flats', true), part(ring.ribs, rib, 'bezel ribs', true), part(underside(), metal, 'bezel underside'), part(steelRing(), plate ? plate(steel) : steel, 'bezel steel ring'));
+    const ring = bezelGeometry(), { body: metal, flat, rib } = trim(model), plate = coat(model);
+    group.add(part(ring.cut, metal, 'bezel body', true), part(ring.flats, flat, 'bezel flats', true), part(ring.ribs, rib, 'bezel ribs', true), part(underside(), metal, 'bezel underside'), part(steelRing(), plate ? plate(steel.ring) : steel.ring, 'bezel steel ring'));
     if (report) {
       let triangles = 0, casters = 0;
       group.traverse((o) => {

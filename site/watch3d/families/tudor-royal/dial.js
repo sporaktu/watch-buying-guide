@@ -487,10 +487,10 @@ export default (size) => {
     }
     else {
       const z0 = D.dialZ - 0.05, wall = D.dialZ + STICK_WALL;
-      // cut facets in the soft-sheened metal: a true mirror this small shows only a lamp or the black room
+      // two facets each, in the room the kit draws for such: one side light while the other is dark
       const sticks = STICK_HOURS.map(h => xform(stick(D.markerR0, D.markerR1, D.markerW, z0, wall, D.markerTop, true), { rz: -h * 30 * DEG }));
       if (D.marker3R0 !== undefined) sticks.push(xform(stick(D.marker3R0, D.markerR1, D.markerW, z0, wall, D.markerTop, false), { rz: -90 * DEG }));
-      add('sticks', merge(sticks), metal.facet, true);
+      add('sticks', merge(sticks), metal.stick, true);
       const R = D.lumeDotD / 2, top = D.dialZ + 0.07;
       const dot = () => lathe([[[R, z0], [R, top - 0.035]], [[R, top - 0.035], [R - 0.03, top - 0.01], [R - 0.09, top - 0.002], [0, top]]], { segs: 28 });
       add('lume dots', merge(Array.from({ length: 12 }, (_, h) => { const p = polar(D.lumeDotR, h * 30); return xform(dot(), { t: [p[0], p[1], 0] }); })), keep(makeLume(M, face.lume)));
