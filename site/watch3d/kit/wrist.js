@@ -15,7 +15,7 @@ import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, 
 import { MAP, MAN, makeArm } from './wrist-arm.js';
 import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf, SCENE_KEEP, clampMm, armEqual, randomArm, saveArm, forgetArm, rerollVisitArm, keepVisitArm, handSetHair, switchedHair, initialArm } from './wrist-look.js';
 import { makeBulk } from './wrist-over.js';
-import { makeRoom, DUSK, SUN } from './wrist-room.js';
+import { makeRoom } from './wrist-room.js';
 import { ringMetal } from './wrist-ring.js';
 import * as KYOTO from './wrist-kyoto.js';
 import * as STUDIO from './wrist-studio.js';
@@ -55,32 +55,21 @@ export const NAMES = Object.keys(STOPS);
 // Zoomed in all the way the dial's middle is the frame's, seen through this lens, and the dial fills FILLS of the frame's shorter side.
 const CLOSE = { tall: 0.208, wide: 0.269 }, FILLS = 0.92;
 
-// The sun through the roof, the sky in the door ahead, and what the floor sends back, in the room's axes; and how strong
-// beside the stage's own three lamps.
-const LIGHT = {
-  key: { dir: SUN.toArray(), share: 0.92, color: 0xfff0dc },
-  rim: { dir: [-0.42, 0.86, 0.3], share: 0.7, color: 0xdce9ff },
-  back: { dir: [0.6, 0.1, -0.3], share: 0.2, color: 0xffe6c8 },
-};
-/** What night keeps here: a room at dusk with a lamp on, not the dark (kit/night.js). */
-// The lume's glow is small: it lights itself and a hair's breadth round it, not the steel and the dial.
-const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.24, 0.035, 0, 0] };
-/** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. lights: which of wrist-light.js there are in it, besides its own
- *  day and evening; lit: what is different about one of them here, such as which way the sun comes in. */
+/** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. lights: which of wrist-light.js there are in it;
+ *  own: the two of them that are its day and its evening, the first the one it opens in; lit: what is different about one of them here, such as which way the sun comes in. */
 const ALL = ['day', 'dusk', 'desk', 'office', 'window', 'sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street', 'candle'];
 export const SCENES = {
-  kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING,
+  kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto,
     own: ['day', 'dusk'],
     lights: ['day', 'dusk', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [1.75, 0xfff7ea, 3.5, 1], rim: { at: [40, 120], share: 0.14, color: 0xffd9ae, wide: 30 }, back: { at: [-9, 82], share: 0.10, color: 0xffcf96, wide: 30 }, mirror: 1.4, room: { day: [0.60, 0.59, 0.575], dusk: [0, 0, 0], sun: 1.4 } }, dusk: { sun: [48, -50], mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.36, 1.28], sun: 0 } }, window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
-  beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING,
+  beach: { name: 'Beach home', said: 'Beach home', make: makeRoom,
     own: ['day', 'dusk'],
     lights: ['day', 'dusk', 'sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [2.0, 0xfffaf2, 3, 1], rim: { at: [-20, 150], share: 0.20, color: 0xffe9cf, wide: 40 }, back: { at: [40, 100], share: 0.10, color: 0xffffff, wide: 30 }, mirror: 1.35, room: { day: [0.56, 0.56, 0.555], dusk: [0, 0, 0], sun: 1.5 } }, dusk: { sun: [48, -48], mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.40, 1.31], sun: 0 } }, sun: { sun: [37, -141] }, window: { sun: [24, -26] }, golden: { sun: [12, -17] }, moon: { sun: [37, -141] } } },
-  studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['day', 'dusk'], lights: ALL },
-  stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['day', 'dusk'], lights: ALL },
-  // These two have no day and evening of their own: `own` says which of the lights stand for them.
-  garden: { name: 'Garden path', said: 'Garden', make: makeGarden, light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['sun', 'blue'],
+  studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), own: ['day', 'dusk'], lights: ALL },
+  stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), own: ['day', 'dusk'], lights: ALL },
+  garden: { name: 'Garden path', said: 'Garden', make: makeGarden, own: ['sun', 'blue'],
     lights: ['sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street'], lit: { shade: { beyond: [2.1, 2.0, 1.75] }, blue: { lamps: 0.55, open: { zen: [0.050, 0.092, 0.185], hor: [0.125, 0.172, 0.262], ground: [0.036, 0.043, 0.060], glow: [0.10, 0.062, 0.046, 10] } }, street: { lamps: 1 } } },
-  office: { name: 'Office', said: 'Office', make: makeOffice, light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['office', 'desk'],
+  office: { name: 'Office', said: 'Office', make: makeOffice, own: ['office', 'desk'],
     lights: ['office', 'window', 'desk', 'blue', 'dark'], lit: { office: { beyond: [1.75, 1.95, 2.15], lamps: 0.75 }, window: { beyond: [2.9, 3.1, 3.3], lamps: 0.55 }, desk: { beyond: [0.020, 0.026, 0.044], lamps: 0.42 }, blue: { beyond: [0.20, 0.27, 0.42], lamps: 0.16 }, dark: { beyond: [0.0016, 0.0019, 0.0027] } } },
 };
 export const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
@@ -112,7 +101,6 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // The Room stop with a short sleeve looks further up the arm and wider, or the sleeve would be out of the picture.
   const framed = (n) => (n === 'far' && STYLES[look.shirt].short ? { ...STOPS.far, ...STOPS.far.short } : STOPS[n]);
   let tall = STOPS.wearer.tall, wide = STOPS.wearer.wide, lens0 = [tall, wide];   // the lens now, and what it was when the last move began
-  let level = 0;                           // of the evening, 0 to 1
   // The zoom (see zoomed()): how far out it is, 1 at the stop's own distance to 0 at the closest; the camera's distance when last seen,
   // or 0; the frame's width for its height; the dial's middle and half its width.
   let out = 1, stood = 0, shape = 1;
@@ -976,14 +964,14 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function backdrop() {
     for (const m of mirrors) m.envMapIntensity = scene.environmentIntensity;      // a map of its own is not dimmed with the room, so a ring would glow in the evening
     if (moved) lamps(); domed();
-    renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = shone() ? Number(shone().name === 'dusk') : level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
+    renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = Number(shone().name === 'dusk'); drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
     if (sharp.samples !== (room.fine || 0)) { sharp.dispose(); sharp.samples = room.fine || 0; }      // things close behind the watch are hardly blurred, and their edges would show steps
     if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
     eye.position.copy(camera.position).multiplyScalar(0.001); eye.quaternion.copy(camera.quaternion); eye.updateMatrixWorld(true);
     eye.fov = camera.fov; eye.zoom = camera.zoom; eye.aspect = camera.aspect; eye.view = camera.view; eye.near = 0.05; eye.far = 30; eye.updateProjectionMatrix();
     const was = { target: renderer.getRenderTarget(), clear: renderer.autoClear, shadows: renderer.shadowMap.autoUpdate };
-    room.state.gain.value = 1; room.state.dusk.value = level;
+    room.state.dusk.value = 0;
     renderer.shadowMap.autoUpdate = false; renderer.autoClear = true;
     renderer.setRenderTarget(sharp); renderer.render(room.scene, eye);
     drawn.calls = renderer.info.render.calls; drawn.triangles = renderer.info.render.triangles;
@@ -994,18 +982,16 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** The hairs are lit by the room's two main lamps. */
   function hairLight() {
-    const h_ = hair.material.uniforms; h_.pixel.value = 2 * Math.tan(camera.fov * D / 2) / camera.zoom / size.y; h_.day.value = DUSK ** level; const l = shone();
-    if (l) { h_.day.value = l.hair * brighter(0); h_.sun.value.set(...l.dir).applyQuaternion(pose); h_.sky.value.set(0, 0.3, 0.95).applyQuaternion(pose); return; }
-    h_.sun.value.set(...SCENES[look.scene].light.key.dir).applyQuaternion(pose); h_.sky.value.set(...SCENES[look.scene].light.rim.dir).normalize().applyQuaternion(pose);
+    const h_ = hair.material.uniforms; h_.pixel.value = 2 * Math.tan(camera.fov * D / 2) / camera.zoom / size.y; const l = shone();
+    h_.day.value = l.hair * brighter(0); h_.sun.value.set(...l.dir).applyQuaternion(pose); h_.sky.value.set(0, 0.3, 0.95).applyQuaternion(pose);
   }
   const drawn = { calls: 0, triangles: 0 }, rooms = {};      // rooms: those made so far
   function enterRoom() { room = rooms[look.scene] || (rooms[look.scene] = SCENES[look.scene].make()); room.light(shone()); room.pose(pose); room.state.own.value = is === 'f' ? mm / GIRTH : 1; }
 
   // ---- Light -----------------------------------------------------------------------------------------------------------
-  // The condition chosen (wrist-light.js), worked out for the scene and for where the reader has put the sun, or null: the room's own day and evening.
+  // The light chosen (wrist-light.js), worked out for the scene and for where the reader has put the sun.
   let shines = null, shinesFor = '', quick = false, since = 0, faded = 1;      // quick: a slider is on its way, and the map can wait; since: when the lights went out
   const shone = () => {
-    if (!look.lit) return null;
     const k = `${look.scene}|${look.lit}|${look.sun || ''}`; if (k !== shinesFor) { shines = resolve(look, SCENES[look.scene]); shinesFor = k; } return shines;
   };
   let heldAs = 'wearer';                   // the stop whose pose the map now worn was made for
@@ -1013,26 +999,25 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function freeMaps() { for (const k in maps) { maps[k].dispose(); delete maps[k]; } }
   /** How high over the watch's middle the room is taken in from: over the glass, and over the cloth where a cuff lies on it. */
   const eyeOver = () => Math.max(held.top + 14, under && sleeve ? sleeve.cut.wrap(Math.min(0, sleeve.cut.from) - 2, 0) + arm.position.z + 4 : -Infinity);
-  function mapOf(name, dusk, steel = false) {      // steel: the one for metal, where the room has one
-    const l = shone(), key = (STOPS[name].lies ? name : STOPS[name].tip ? 'held' : 'level') + (steel ? '|steel' : '') + (l ? `|lit ${shinesFor}` : dusk ? '|dusk' : '|day'), now = `${mm}|${held.top}|${holds}|${sleeve ? sleeve.as : ''}`;
+  function mapOf(name, steel = false) {      // steel: the one for metal, where the room has one
+    shone(); const key = (STOPS[name].lies ? name : STOPS[name].tip ? 'held' : 'level') + (steel ? '|steel' : '') + `|lit ${shinesFor}`, now = `${mm}|${held.top}|${holds}|${sleeve ? sleeve.as : ''}`;
     if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
-      if (l) for (const k in maps) if (k.includes('|lit ') && !k.endsWith(shinesFor)) { maps[k].dispose(); delete maps[k]; }      // one light's at a time
-      room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk && !l ? 1 / DUSK : 1;
+      for (const k in maps) if (!k.endsWith(shinesFor)) { maps[k].dispose(); delete maps[k]; }      // one light's at a time
+      room.pose(poseOf(name));
       maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, steel);
-      room.state.gain.value = 1; room.pose(pose);
+      room.pose(pose);
     }
     return maps[key].texture;
   }
   // Some steel here has the tint taken out of what it mirrors (its shader weighs the colours, 0.7152 for green), to look a
   // neutral grey under the studio's lamps. In a room lit by one warm lamp a neutral grey looks blue, so it warms with the rest.
-  const v3_ = new THREE.Color(), WARM = new THREE.Color(1.17, 0.98, 0.74), white = new THREE.Color(1, 1, 1);
+  const v3_ = new THREE.Color();
   const greyed = (m) => m.metalness > 0.5 && String(m.onBeforeCompile).includes('0.7152') && Math.max(m.color.r, m.color.g, m.color.b) - Math.min(m.color.r, m.color.g, m.color.b) < 0.12;
-  // Matt paint gives back what light falls on it, and this room's maps give it less of that than the studio does: a cream dial
-  // went tan. And at dusk paint made to look white by daylight must take the lamp's colour, or it seems lit from within.
-  const PAINT = 1.35, LAMPLIT = new THREE.Color(0.62, 0.5, 0.38), CLOTHLIT = new THREE.Color(1.5, 1.12, 0.68);   // CLOTHLIT: cloth is matt and nearer the lamp; white must stay lighter than the skin
+  // Matt paint gives back what light falls on it, and this room's maps give it less of that than the studio does: a cream dial went tan.
+  const PAINT = 1.35;
   const painted = (m) => m.metalness < 0.5 && !m.transparent && !(m.userData && m.userData.lume);
-  const warm = () => { const l = shone(); if (l) { if (dressed) for (const [m, was] of dressed) if (was.color) { m.color.copy(was.color); if (!was.paint) m.color.multiply(v3_.setRGB(...l.grey)); } if (sleeve) sleeve.tint.copy(white); return; } if (dressed) for (const [m, was] of dressed) if (was.color) m.color.copy(white).lerp(was.paint ? LAMPLIT : WARM, level).multiply(was.color); if (sleeve) sleeve.tint.copy(white).lerp(CLOTHLIT, level); };
+  const warm = () => { if (dressed) for (const [m, was] of dressed) if (was.color) { m.color.copy(was.color); if (!was.paint) m.color.multiply(v3_.setRGB(...shone().grey)); } };
   const spin = new THREE.Euler();
   let dressed = null;                      // Map(material -> what it had)
   /** Puts the room on the watch's materials that carry a room of their own, and turns down what a bright one would wash out. */
@@ -1061,7 +1046,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   /** The map for the pose and hour now, turned by what the arm has moved since the pose it was made for. */
   function hang() {
     if (quick && scene.environment) return;
-    const map = mapOf(heldAs, level > 0.75), forMetal = room.steel && dressed ? mapOf(heldAs, level > 0.75, true) : map;
+    const map = mapOf(heldAs), forMetal = room.steel && dressed ? mapOf(heldAs, true) : map;
     spin.setFromQuaternion(q.copy(poseOf(heldAs)).invert().premultiply(pose));
     scene.environment = map; scene.environmentRotation.copy(spin);
     if (dressed) for (const m of dressed.keys()) { m.envMap = m.metalness >= 0.5 ? forMetal : map; m.envMapRotation.copy(spin); }
@@ -1072,34 +1057,26 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     lit = Object.entries(lamps_).map(([k, l]) => ({ k, l, full: l.intensity, far: l.position.distanceTo(l.target.position) })); moved = false;
     for (const one of lit) place(one);
     if (look.bright) renderer.toneMappingExposure *= brighter(look.bright);      // the stage has just set it
-    if (look.lit) dusken();
+    dusken();
   }
   function place({ k, l, full, far }) {
-    const c = shone(), w = c ? (k === 'key' ? { dir: c.dir, share: c.key.share, color: c.key.color } : c[k]) : SCENES[look.scene].light[k];
-    if (l.shadow && k === 'key') { l.shadow.radius = c ? c.key.soft : 2.2; l.shadow.intensity = c ? c.key.shade : 1; }
+    const c = shone(), w = k === 'key' ? { dir: c.dir, share: c.key.share, color: c.key.color } : c[k];
+    if (l.shadow && k === 'key') { l.shadow.radius = c.key.soft; l.shadow.intensity = c.key.shade; }
     l.intensity = full * w.share; l.color.set(w.color);
     l.position.copy(l.target.position).addScaledVector(v.set(...w.dir).normalize().applyQuaternion(pose), far);
   }
   /** What a domed crystal does to the lamps (kit/dome.js), in a light that is hard enough for it. */
   function domed() {
-    const c = shone(); dome.before(c && lit && c.lens ? lit.map(({ k, l }) => ({ dir: v3_two.subVectors(l.position, l.target.position).toArray(), share: c[k].share, wide: c[k].wide })) : null, quick || stirring);
+    const c = shone(); dome.before(lit && c.lens ? lit.map(({ k, l }) => ({ dir: v3_two.subVectors(l.position, l.target.position).toArray(), share: c[k].share, wide: c[k].wide })) : null, quick || stirring);
   }
-  /** The lamps for a room chosen while the watch is worn, at the hour it is. The stage sets them for a new pose or watch, and
-   *  night.js dims what it was given then; until it is given new ones, this does to the new room's lamps what it would. */
-  function lamps() {
-    for (const one of lit || []) {
-      const { l, k, far } = one; place(one); if (look.lit) continue;
-      if (k !== 'rim') l.intensity *= mood.lamp ** level;
-      else if (level) { l.intensity += (mood.strength - l.intensity) * level; l.color.lerp(mood.color, level); l.position.lerp(v.copy(l.target.position).addScaledVector(mood.dir, far), level); }
-    }
-  }
+  /** The lamps for a room or a light chosen while the watch is worn. The stage sets them for a new pose or watch. */
+  function lamps() { for (const one of lit || []) place(one); }
   let retina = null, stirring = false; const v3_two = new THREE.Vector3(), dome = makeDome({ renderer, scene, camera, frozen, ready: ask.drawn, ...(fine < 0.8 && { size: 512 }) });      // stirring: the arm is on its way to another pose
   const mood = { color: new THREE.Color(), dir: new THREE.Vector3() };       // the stage and night.js hold this one
   function dusken() {
-    const c = shone(), rim = c && (lit || []).find((o) => o.k === 'rim');
+    const c = shone(), rim = (lit || []).find((o) => o.k === 'rim');
     // The lamps are as the condition has them, and night.js is only to light the lume and put out what else lights itself.
-    if (c) { Object.assign(mood, { env: 1, lamp: 1, core: glows(c), halo: [0.30, 0.055, 0.012, 0].map((x) => x * Math.min(1, c.lume / 0.6) ** 1.5), strength: rim ? rim.l.intensity : 0 }); mood.color.set(c.rim.color); mood.dir.set(...c.rim.dir).normalize().applyQuaternion(pose); return; }
-    const { color, dir, ...rest } = SCENES[look.scene].evening; Object.assign(mood, rest); mood.color.set(color); mood.dir.set(...dir).normalize().applyQuaternion(pose);
+    Object.assign(mood, { env: 1, lamp: 1, core: glows(c), halo: [0.30, 0.055, 0.012, 0].map((x) => x * Math.min(1, c.lume / 0.6) ** 1.5), strength: rim ? rim.l.intensity : 0 }); mood.color.set(c.rim.color); mood.dir.set(...c.rim.dir).normalize().applyQuaternion(pose);
   }
   /** How strong the lume looks: in the new moon it fades from the moment the lights go out, a minute for every second, or as long as the reader has set. */
   function glows(c) {
@@ -1131,7 +1108,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const saveUi = {};
   // Its light: a block of its own, which stands wherever it is put.
   const lights = makeLightPanel({ name: addSceneSection ? '' : 'Light', ask: (l, passing) => ask.look(l, passing), read() {
-    const c = shone(); return { lit: look.lit || (level > 0.5 ? 'dusk' : 'day'), lights: SCENES[look.scene].lights, stands: c ? c.stands : [0, 0], moves: c ? c.moves : '', since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
+    const c = shone(); return { lit: look.lit, lights: SCENES[look.scene].lights, stands: c.stands, moves: c.moves, since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
   } });
   const makePress = (to, label, title, act) => { const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', label); b.addEventListener('click', act); to.append(b); return b; };
   {
@@ -1284,7 +1261,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (l && l.seed) armSource = 'link';
     if (skin || other_ || dress || bristle || sized_ || look.ring !== was.ring || look.wear !== was.wear) { saveErr = false; if (armSource === 'random') keepVisitArm(currentArm()); }
     if (scene_) try { localStorage.setItem(SCENE_KEEP, look.scene); } catch (e) { /* no storage */ }
-    if (scene_) { dusken(); moved = true; if (look.lit) turned = 'anew'; if (room) enterRoom(); } else if (shine_ && room) { room.light(shone()); if (dressed) hang(); }
+    if (scene_) { dusken(); moved = true; turned = 'anew'; if (room) enterRoom(); } else if (shine_ && room) { room.light(shone()); if (dressed) hang(); }
     if (other_) fetched();
     else if (arm && is === look.arm) {
       if (sized_) { girth(); if (on && worn) settle(worn); }
@@ -1480,9 +1457,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     /** What of the light has changed since this was last asked: 'anew' (the stage's lamps, the watch's dressing, the night), 'lamps' or ''. */
     turned() { const t = turned; turned = ''; return t; },
     /** How far into the night the light chosen is, 0 to 1, or null where the room has its own day and evening. */
-    get hour() { const c = shone(); return c ? c.dark : null; },
+    get hour() { return shone().dark; },
     /** The eye over the finished picture (wrist-light.js); box: the part of it that is this watch's. */
-    see(box) { const c = shone(), rods = c ? c.rods : 0; if (rods || look.warm) (retina ||= makeEye(renderer)).look({ rods, tint: look.warm ? warmth(look.warm) : null }, box); },
+    see(box) { const { rods } = shone(); if (rods || look.warm) (retina ||= makeEye(renderer)).look({ rods, tint: look.warm ? warmth(look.warm) : null }, box); },
     wants: (at) => !!STOPS[at] && lacks(at), views, mood, panel, choices, sections, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group, at) {
@@ -1517,16 +1494,16 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const s = framed(name), full = { tall: CLOSE.tall + (s.tall - CLOSE.tall) * out, wide: CLOSE.wide + (s.wide - CLOSE.wide) * out };
       tall = lens0[0] + (full.tall - lens0[0]) * k; wide = lens0[1] + (full.wide - lens0[1]) * k;
       if (k >= 0.5) heldAs = name;
-      room.pose(pose); mood.dir.set(...(shone() ? shone().rim : SCENES[look.scene].evening).dir).normalize().applyQuaternion(pose);
+      room.pose(pose); mood.dir.set(...shone().rim.dir).normalize().applyQuaternion(pose);
       if (dressed) hang();
     },
     /** The hour: 0 day to 1 dusk. */
     evening(n) {
       if (look.lit === 'dark' && !look.sun && !frozen) { const was = faded; if (Math.abs(glows(shone()) - mood.core) > 0.004) { mood.core = faded; return true; } faded = was; }
-      if (n === level) return false; const swap = (n > 0.75) !== (level > 0.75); level = n; if (swap && dressed) hang(); warm(); lights.tell(); return false;
+      return false;
     },
     /** The room for the scene's own light, before the watch's materials are dressed. */
-    enter() { scene.environment = mapOf(heldAs, level > 0.75); scene.environmentRotation.set(0, 0, 0); },
+    enter() { scene.environment = mapOf(heldAs); scene.environmentRotation.set(0, 0, 0); },
     /** While the lume's halo is drawn the arm only hides what is behind it, and the room is not there. */
     mute(yes) { behind.visible = hair.visible = !yes; ring.visible = !yes && look.ring !== 'none'; if (yes) { arm.userData.skin = arm.material; arm.material = dark; } else arm.material = arm.userData.skin; if (sleeve) { if (yes) { sleeve.skin = sleeve.mesh.material; sleeve.mesh.material = dark; } else sleeve.mesh.material = sleeve.skin; sleeve.veil.visible = !yes && !!sleeve.cut.mouth; } },
     /** Keeps the camera out of the arm, and from turning so far to the fingertips' end that the end of the arm would be

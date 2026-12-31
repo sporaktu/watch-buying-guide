@@ -3,7 +3,7 @@
 // (`plain`, one triangle over the picture, no blur and no pass of its own), and what the steel mirrors is a ring of soft boxes round the
 // watch, drawn into the map as the other rooms are (wrist-room.js). In metres, with the watch at the origin: x to the wearer's right, y ahead, z up.
 import * as THREE from '../vendor/three.module.js';
-import { roomOf, v3, DUSK } from './wrist-room.js';
+import { roomOf, v3 } from './wrist-room.js';
 import { OPEN, METAL } from './wrist-light.js';
 
 const FLOOR = -0.30;                              // the paper under the arm
@@ -18,14 +18,6 @@ const BOXES = [
 const LEAST = [0.46, 0.36];
 /** The paper: where the light pools on it, and out at the edges. */
 const TONES = { charcoal: { pool: [0.072, 0.073, 0.078], edge: [0.0105, 0.0107, 0.0118], shade: 0.42 }, stone: { pool: [0.46, 0.435, 0.40], edge: [0.115, 0.108, 0.098], shade: 0.34 } };
-
-/** The stage's three lamps here, and the evening, as the other rooms have them. */
-export const LIGHT = {
-  key: { dir: BOXES[0].at, share: 0.78, color: 0xfffaf2 },
-  rim: { dir: BOXES[1].at, share: 0.55, color: 0xeef3ff },
-  back: { dir: BOXES[3].at, share: 0.2, color: 0xfff4e6 },
-};
-export const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.2, dir: BOXES[0].at, core: 0.8, halo: [0.24, 0.035, 0, 0] };
 
 const f = (x) => x.toFixed(4);
 const LIT = `

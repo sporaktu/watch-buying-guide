@@ -214,7 +214,7 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
   const veil = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x0a0807, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); veil.geometry.setAttribute('position', new THREE.Float32BufferAttribute([], 3)); veil.name = 'wrist cuff dark'; veil.renderOrder = 4; veil.raycast = () => {}; veil.visible = false; mesh.add(veil);
   let was = {}; const G4 = (t, v) => t.value.set(...(v || [0, 0, 0, 0]));
   return {
-    mesh, veil, as: '', cut: null, tint: m.color,                    // tint: the lamp's colour at dusk
+    mesh, veil, as: '', cut: null,
     plain: new THREE.Vector3(),      // cut: what the tailor said of it; plain: its colour as steel mirrors it
     /** Whether its cuff goes to `to` over a watch: wrist-cloth.js, goes(). */
     goes: (style, cloth, k, bulk, to) => tailor.goes({ which: CLOTHS[style][cloth].as, k, bulk, to }),
