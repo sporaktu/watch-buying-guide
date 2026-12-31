@@ -11,8 +11,10 @@
  *  crystal's own axis, turned to that lamp and only as sharp as the lamp is small. */
 import * as THREE from '../vendor/three.module.js';
 
-const D = Math.PI / 180, STEP = 0.1, FINE = 0.05, GRID = 0.07, MANY = 3;
-export const SIZE = 320, WIDE = 1.3;                    // the table: cells a side, and how far it reaches, in radii of the crystal. Coarser than this (192) loses the bright line along the lit disc's edge
+const D = Math.PI / 180, STEP = 0.1, FINE = 0.05;
+/** Over how many mm the polish of a crystal eases from its dome into its shoulder: what gathers the bright line along the lit disc's edge. */
+const EASE = 0.25;
+export const SIZE = 768, WIDE = 1.3;                    // the table: the most cells a side, and how far it reaches, in radii of the crystal
 /** How much sapphire bends light, and acrylic, which is what a crystal is whose material says so (`ior`). */
 const SAPPHIRE = 1.77, ACRYLIC = 1.49;
 /** A crystal that falls less than this from its middle to 0.85 of its radius is flat, and has no table. In mm. */
@@ -99,8 +101,12 @@ export function round({ top, low, bezel, dial, n = SAPPHIRE }) {
     }
     return own;
   };
-  const R = out * FINE, W = wall * FINE, topS = slope(top, out), lowS = slope(low, wall), at = (f, r, end) => { const x = Math.min(r / FINE, end - 1e-3), j = x | 0; return f[j] + (f[Math.min(j + 1, end)] - f[j]) * (x - j); };
-  return { round: true, R, W, n, bezel, dial, high: top[0], edge: top[out], drop: top[0] - at(top, 0.85 * R, out),
+  const eased = (s, end) => s.map((_, j) => { let sum = 0, all = 0; const g = EASE / FINE; for (let k = -Math.ceil(3 * g); k <= 3 * g; k++) { const i = j + k, w = Math.exp(-k * k / (2 * g * g)); sum += (i < 0 ? -s[-i] : s[Math.min(i, end)]) * w; all += w; } return sum / all; });
+  const R = out * FINE, W = wall * FINE, topS = eased(slope(top, out), out), lowS = slope(low, wall), at = (f, r, end) => { const x = Math.min(r / FINE, end - 1e-3), j = x | 0; return f[j] + (f[Math.min(j + 1, end)] - f[j]) * (x - j); };
+  // where the underside leaves the dome's own curve to round down into its wall: at the latest CORNER before that wall
+  let corner = Math.floor((W - CORNER) / FINE), k = Math.round(0.8 * wall); const own = Math.abs(lowS[k]) / k;
+  for (let j = wall - 1; j > k && Math.abs(lowS[j]) > own * j + 0.08; j--) if (Math.abs(lowS[j]) > Math.abs(topS[Math.min(j, out)]) + 0.08) corner = Math.min(corner, j);
+  return { round: true, R, W, n, corner: corner * FINE, bezel, dial, high: top[0], edge: top[out], drop: top[0] - at(top, 0.85 * R, out),
     top: (x, y) => { const r = Math.hypot(x, y); return r > R ? -1e3 : at(top, r, out); }, low: (x, y) => { const r = Math.hypot(x, y); return r > W ? -1e3 : at(low, r, wall); },
     topN: (x, y, v) => { const r = Math.hypot(x, y) || 1, s = at(topS, Math.min(r, R), out) / r; return v.set(-s * x, -s * y, 1).normalize(); },
     lowN: (x, y, v) => { const r = Math.hypot(x, y) || 1, s = at(lowS, Math.min(r, W), wall) / r; return v.set(-s * x, -s * y, 1).normalize(); } };
@@ -168,79 +174,100 @@ function thrown(ci, k) { const s2 = k * k * (1 - ci * ci); if (s2 >= 1) return 1
 /** Bends d where it meets a face whose normal n looks back at it. False where all of it is thrown back. */
 function bend(d, n, k) { const c = -d.dot(n), q = 1 - k * k * (1 - c * c); if (q < 0) return false; const s = k * c - Math.sqrt(q); d.set(k * d.x + s * n.x, k * d.y + s * n.y, k * d.z + s * n.z); return true; }
 
-const su = new Float32Array(4), sv = new Float32Array(4), spread = (f, w) => { const g = 1 - f; w[0] = g * g * g / 6; w[1] = (3 * f * f * f - 6 * f * f + 4) / 6; w[2] = (3 * g * g * g - 6 * g * g + 4) / 6; w[3] = f * f * f / 6; };
 /** What an upright side passes on: it is ground, not polished like the faces, so it scatters most of what meets it and spreads the rest (SPREAD, in mm on the dial).
- *  The faint second arc outside the shade is what gets through. */
-const EDGE = 0.4, SPREAD = 0.7, upright = (n) => Math.abs(n.z) < 0.3;
-/** How bright the dial is under a light that stands `high` degrees over it and is `wide` degrees across: SIZE × SIZE cells about the
- *  crystal's axis with the light along +x, 1 where a flat pane would leave it as it is. turn: where the light stands, for a crystal that is not round. */
-export function trace(c, high, wide, turn = 0, grid = GRID) {
-  const h = Math.max(high, 2) * D, Lx = Math.cos(h), Lz = Math.sin(h), W = WIDE * c.R, cell = 2 * W / SIZE, out = new Float32Array(SIZE * SIZE), loose = new Float32Array(SIZE * SIZE), d = new THREE.Vector3(), n = new THREE.Vector3();
-  const ct = Math.cos(turn), st = Math.sin(turn), whole = !c.round, X = (x, y) => (whole ? x * ct - y * st : x), Y = (x, y) => (whole ? x * st + y * ct : y), back = (v) => (whole ? v.set(v.x * ct + v.y * st, -v.x * st + v.y * ct, v.z) : v);
-  const topAt = (x, y) => c.top(X(x, y), Y(x, y)), lowAt = (x, y) => c.low(X(x, y), Y(x, y)), glassy = (x, y) => (whole ? topAt(x, y) > -100 : Math.hypot(x, y) < c.R);
-  // Each ray is named by the spot of the dial it would reach if there were no glass, so that without any every cell gets the same.
-  // Each row begins a little further on than the one before, or the rays' rows and the table's make a pattern of their own.
-  // The shoulder of a round crystal fans its light out, so the rays stand close there (grid) and, where the dome is calm, only one in MANY each way.
-  const many = whole ? 1 : grid > 0.12 ? 1 : MANY, step = whole ? grid * 1.4 : grid, even = 0.6 * step * many;      // even, in mm: smoothed by less than this, the rays show one by one
-  for (let y = whole ? -W + step / 2 : step / 2, row = 0; y < W; y += step, row++) for (let col = 0, x = -W - 3 + step * many * ((Math.floor(row / many) * 0.618034) % 1); x < W + 3; x += step, col++) {
-    let share = 1;
-    if (many > 1) {
-      const r = Math.hypot(x + Lx * (c.high - c.dial) / Lz, y) / c.R, k = Math.min(1, Math.max(0, (r - 0.72) / 0.12)), mid = 1 - k * k * (3 - 2 * k);
-      share = 1 - mid; if (row % many === 1 && col % many === 1) share += mid * many * many; if (share <= 0) continue;
-    }
-    let s = (c.high + 0.01 - c.dial) / Lz, px = x + Lx * s, py = y, pz = c.high + 0.01, power = share;
-    if (!whole) {
-      if (Math.abs(y) >= c.R) continue;
-      const side = Math.sqrt(c.R * c.R - y * y); if (px > side) { s = (side - x) / Lx; px = side - 1e-4; pz = c.dial + Lz * s; }
-      if (px < -side || pz < c.bezel) continue;
-    }
-    let wall = !whole && pz < c.edge;
-    if (!wall) {
-      let t = 0; for (; t < 60; t += STEP) { const z = pz - Lz * STEP, u = px - Lx * STEP; if (glassy(u, py) && z <= topAt(u, py)) { if (whole && !glassy(px, py) && pz - topAt(u, py) < -STEP) t = 99; break; } px = u; pz = z; if (z < c.bezel && !glassy(u, py)) { t = 99; break; } }
-      if (t >= 60) continue;      // past it, or stopped by what holds it
-      let a = 0, b = STEP; for (let i = 0; i < 7; i++) { const k = (a + b) / 2; if (pz - Lz * k <= topAt(px - Lx * k, py)) b = k; else a = k; }
-      px -= Lx * b; pz -= Lz * b;
-    }
-    d.set(-Lx, 0, -Lz); let side = false;
-    if (wall) n.set(px / c.R, py / c.R, 0); else back(c.topN(X(px, py), Y(px, py), n));
-    let ci = -d.dot(n); if (ci <= 0.001) continue;
-    if (upright(n)) { side = true; power *= EDGE; } power *= 1 - thrown(ci, 1 / c.n); if (!bend(d, n, 1 / c.n)) continue;
+ *  So does the underside where it rounds down into its wall, the last CORNER mm at least, which is ground with it. */
+const EDGE = 0.4, SPREAD = 0.7, COARSE = 192, LONG = 24, LOOSE = 256, CORNER = 0.5, upright = (n) => Math.abs(n.z) < 0.3;
+/** How much of what meets the shoulder at this slope goes the same way as at an upright side: a real shoulder is rounded and polished by hand, and what it throws on the dial is a soft light, without the fine lines a perfect one would draw. */
+const rounded = (n) => { const t = Math.max(0, Math.min(1, (n.z - 0.9) / 0.08)); return 1 - t * t * (3 - 2 * t); };
+/** How bright the dial is under a light that stands `high` degrees over it and is `wide` degrees across: { n, data }, n × n cells about the
+ *  crystal's axis, the light coming from +x; 1 is what a flat pane lets through. turn: which way the light stands, for a crystal that is not round. size: the most cells
+ *  a side; loosely: with fewer beams, while the light is on its way.
+ *
+ *  The edge of the lit disc is a tenth of a millimetre wide, with a bright line along it, and single rays cannot draw that. So the light goes in beams: the glass is
+ *  divided into small patches, the corners of each are followed to the dial, and what came in through the patch lies evenly on the area between them. */
+export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
+  const h = Math.max(high, 2) * D, Lx = Math.cos(h), Lz = Math.sin(h), W = WIDE * c.R, whole = !c.round, ct = Math.cos(turn), st = Math.sin(turn);
+  // the light's own width, as far off as the glass is: it widens every edge, more so along the light when that is low. In mm; the cells are no finer than that needs
+  const over = Math.max(0.3, c.low(0, 0) - c.dial), soft = wide * D * 0.29 * over, own = whole ? 0.35 : 0, along = Math.min(6, Math.hypot(own, soft / (Lz * Lz))), across = Math.min(6, Math.hypot(own, soft / Lz));      // one that is not round is known only on a grid of quarter millimetres, and its edges no better than that
+  const n = Math.max(96, Math.min(size, Math.ceil(2 * W / (across / 2.5) / 32) * 32)), cell = 2 * W / n, out = new Float32Array(n * n), loose = new Float32Array(COARSE * COARSE), d = new THREE.Vector3(), N = new THREE.Vector3();
+  const X = (x, y) => (whole ? x * ct - y * st : x), Y = (x, y) => (whole ? x * st + y * ct : y), back = (v) => (whole ? v.set(v.x * ct + v.y * st, -v.x * st + v.y * ct, v.z) : v);
+  const topAt = (x, y) => c.top(X(x, y), Y(x, y)), lowAt = (x, y) => c.low(X(x, y), Y(x, y)), flat = (1 - thrown(Lz, 1 / c.n)) ** 2;
+  /** Follows the light that meets the glass at a spot of its outside. way: 0 lost, else by which faces it went; from: the spot of the dial it would reach with no glass; u, v: the one it reaches. */
+  const ray = (px, py, pz, wall) => {
+    const e = { way: 0, x: px - Lx * (pz - c.dial) / Lz, y: py, u: 0, v: 0, power: 0, soft: 0 }; if (pz < c.bezel || pz < -100) return e;
+    d.set(-Lx, 0, -Lz); if (wall) N.set(px / c.R, py / c.R, 0); else back(c.topN(X(px, py), Y(px, py), N));
+    let ci = -d.dot(N), side = false, power = 1; if (ci <= 1e-4) return e; e.soft = rounded(N);
+    if (upright(N)) { side = true; power *= EDGE; } power *= 1 - thrown(ci, 1 / c.n); if (!bend(d, N, 1 / c.n)) return e;
     // through the glass to its underside or its inner wall
     let done = false, inner = false;
     for (let t = 0; t < 40; t += STEP) {
       const u = px + d.x * STEP, v = py + d.y * STEP, z = pz + d.z * STEP, low = lowAt(u, v);
-      if (low > -100 && z <= low) { inner = !whole && Math.hypot(px, py) > c.W; let a = 0, b = STEP; for (let i = 0; i < 7; i++) { const k = (a + b) / 2, l = lowAt(px + d.x * k, py + d.y * k); if (l > -100 && pz + d.z * k <= l) b = k; else a = k; } px += d.x * b; py += d.y * b; pz += d.z * b; done = true; break; }
-      if (!glassy(u, v) || (t > STEP && z > topAt(u, v) + 0.02) || (z < c.bezel && low < -100)) break;
+      if (low > -100 && z <= low) { inner = !whole && Math.hypot(px, py) > c.W; let a = 0, b = STEP; for (let i = 0; i < 12; i++) { const k = (a + b) / 2, l = lowAt(px + d.x * k, py + d.y * k); if (l > -100 && pz + d.z * k <= l) b = k; else a = k; } px += d.x * b; py += d.y * b; pz += d.z * b; done = true; break; }
+      const up = topAt(u, v); if (up < -100 || (t > STEP && z > up + 0.02) || (z < c.bezel && low < -100)) break;
       px = u; py = v; pz = z;
     }
-    if (!done) continue;
-    if (inner) { const r = Math.hypot(px, py); n.set(px / r, py / r, 0); } else back(c.lowN(X(px, py), Y(px, py), n));
-    ci = -d.dot(n); if (ci <= 0.001) continue;
-    if (upright(n)) { side = true; power *= EDGE; } power *= 1 - thrown(ci, c.n); if (!bend(d, n, c.n) || d.z > -0.02) continue;
-    const t = (pz - c.dial) / -d.z, u = (px + d.x * t + W) / cell - 0.5, v0 = (py + d.y * t + W) / cell - 0.5;
-    for (const v of whole ? [v0] : [v0, SIZE - 1 - v0]) {
-      const a = Math.floor(u), b = Math.floor(v), to = side ? loose : out; if (!(a > 0 && b > 0 && a < SIZE - 2 && b < SIZE - 2)) continue;
-      spread(u - a, su); spread(v - b, sv);      // over four cells a side: over two, the rays' own rows show
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) to[(b + j - 1) * SIZE + a + i - 1] += power * su[i] * sv[j];
+    if (!done) return e;
+    if (inner) { const r = Math.hypot(px, py); N.set(px / r, py / r, 0); } else if (!whole) { const t = Math.min(1, Math.max(0, (Math.hypot(px, py) - c.corner) / 0.15)); e.soft = Math.max(e.soft, t); }
+    if (!inner) back(c.lowN(X(px, py), Y(px, py), N));
+    ci = -d.dot(N); if (ci <= 1e-4) return e;
+    if (upright(N)) { side = true; power *= EDGE; } power *= 1 - thrown(ci, c.n); if (!bend(d, N, c.n) || d.z > -0.02) return e;
+    const t = (pz - c.dial) / -d.z; e.u = px + d.x * t; e.v = py + d.y * t; e.power = power / flat; e.way = 1 + (inner ? 1 : 0) + (side ? 2 : 0); return e;
+  };
+  /** Puts `sum` (light, in square mm of an even beam) down at one spot, over the four cells about it. */
+  const drop = (to, m, u, v, sum) => {
+    const k = m / (2 * W), x = (u + W) * k - 0.5, y = (v + W) * k - 0.5, a = Math.floor(x), b = Math.floor(y), s = x - a, t = y - b; if (!(a >= 0 && b >= 0 && a < m - 1 && b < m - 1)) return;
+    const q = b * m + a, w = sum * k * k; to[q] += w * (1 - s) * (1 - t); to[q + 1] += w * s * (1 - t); to[q + m] += w * (1 - s) * t; to[q + m + 1] += w * s * t;
+  };
+  const long = (a, b) => Math.hypot(a.u - b.u, a.v - b.v) / cell;
+  /** One patch of the glass by its corners a b / c d, at(i, k) for more of it inside. Where they go different ways it is divided further. */
+  const patch = (at, i0, k0, i1, k1, a, b, e, f, deep) => {
+    if (!a.way && !b.way && !e.way && !f.way) return;
+    const came = Math.abs((f.x - a.x) * (e.y - b.y) - (e.x - b.x) * (f.y - a.y)) / 2;
+    if (a.way !== b.way || a.way !== e.way || a.way !== f.way) {
+      const im = (i0 + i1) / 2, km = (k0 + k1) / 2, m = at(im, km); if (!deep) { if (m.way) { const rough = m.way > 2 || m.soft > 0; drop(rough ? loose : out, rough ? COARSE : n, m.u, m.v, came * m.power * (m.way > 2 ? 1 : 1 - (1 - EDGE) * m.soft)); } return; }
+      const ab = at(i0, km), ef = at(i1, km), ae = at(im, k0), bf = at(im, k1);
+      patch(at, i0, k0, im, km, a, ab, ae, m, deep - 1); patch(at, i0, km, im, k1, ab, b, m, bf, deep - 1); patch(at, im, k0, i1, km, ae, m, e, ef, deep - 1); patch(at, im, km, i1, k1, m, bf, ef, f, deep - 1); return;
     }
+    const power = (a.power + b.power + e.power + f.power) / 4 * came; if (!(power > 0)) return;
+    if (a.way > 2) { drop(loose, COARSE, (a.u + b.u + e.u + f.u) / 4, (a.v + b.v + e.v + f.v) / 4, power); return; }
+    if (Math.min(a.u, b.u, e.u, f.u) > W || Math.max(a.u, b.u, e.u, f.u) < -W || Math.min(a.v, b.v, e.v, f.v) > W || Math.max(a.v, b.v, e.v, f.v) < -W) return;
+    const soft = (a.soft + b.soft + e.soft + f.soft) / 4;
+    const wide1 = long(a, b), wide2 = long(e, f), deep1 = long(a, e), deep2 = long(b, f), wide = Math.max(wide1, wide2), far = Math.max(deep1, deep2), thin = power < 0.08 * wide * far * cell * cell, gap = thin ? 0.7 * n / COARSE : 0.7, kk = Math.max(1, Math.ceil(wide / gap)), ii = Math.max(1, Math.ceil(far / gap));      // what is spread too thin to have an edge anyone could see goes down softly
+    if (deep && (kk > LONG || ii > LONG)) {      // drawn out over the dial: follow it more closely
+      const im = ii > LONG ? (i0 + i1) / 2 : i1, km = kk > LONG ? (k0 + k1) / 2 : k1, ef = km < k1 ? at(i1, km) : f, bf = im < i1 ? at(im, k1) : f, ab = km < k1 ? at(i0, km) : b, ae = im < i1 ? at(im, k0) : e, m = km < k1 && im < i1 ? at(im, km) : km < k1 ? ef : bf;
+      patch(at, i0, k0, im, km, a, ab, ae, m, deep - 1); if (km < k1) patch(at, i0, km, im, k1, ab, b, m, bf, deep - 1); if (im < i1) patch(at, im, k0, i1, km, ae, m, e, ef, deep - 1); if (km < k1 && im < i1) patch(at, im, km, i1, k1, m, bf, ef, f, deep - 1); return;
+    }
+    if (soft > 0) { for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) { const s = i / 2, t = k / 2, w = [(1 - s) * (1 - t), (1 - s) * t, s * (1 - t), s * t]; drop(loose, COARSE, a.u * w[0] + b.u * w[1] + e.u * w[2] + f.u * w[3], a.v * w[0] + b.v * w[1] + e.v * w[2] + f.v * w[3], power * soft * EDGE / 9); } if (soft >= 1) return; }
+    // evenly over what it came through, which is wider at one end than at the other
+    const w1 = Math.hypot(a.x - b.x, a.y - b.y), w2 = Math.hypot(e.x - f.x, e.y - f.y), all = (w1 + w2) / 2 * ii * kk / (1 - soft);
+    for (let i = 0; i < ii; i++) {
+      const s = (i + 0.5) / ii, one = power * (w1 + (w2 - w1) * s) / all, u0 = a.u + (e.u - a.u) * s, v0 = a.v + (e.v - a.v) * s, u1 = b.u + (f.u - b.u) * s, v1 = b.v + (f.v - b.v) * s;
+      for (let k = 0; k < kk; k++) { const t = (k + 0.5) / kk; drop(thin ? loose : out, thin ? COARSE : n, u0 + (u1 - u0) * t, v0 + (v1 - v0) * t, one); }
+    }
+  };
+  /** All patches between the lines `is` and `ks`. */
+  const sweep = (at, is, ks, deep) => {
+    let was = ks.map((k) => at(is[0], k));
+    for (let i = 1; i < is.length; i++) { const now = ks.map((k) => at(is[i], k)); for (let k = 1; k < ks.length; k++) patch(at, is[i - 1], ks[k - 1], is[i], ks[k], was[k - 1], was[k], now[k - 1], now[k], deep); was = now; }
+  };
+  const steps = (a, b, by) => { const m = Math.max(1, Math.ceil((b - a) / by - 1e-6)); return Array.from({ length: m + 1 }, (_, i) => a + (b - a) * i / m); }, few = loosely ? 2 : 1;
+  if (whole) { const g = steps(-c.R - 0.3, c.R + 0.3, 0.25 * few); sweep((y, x) => ray(x, y, topAt(x, y), false), g, g, 3); }
+  else {      // half of it, and the other half is the same: rings that stand close on the shoulder, which fans its light out, and the wall
+    const round = steps(0, Math.PI, 1.5 * D * few), rim = c.R - 1e-4, calm = 0.88 * c.R;
+    sweep((r, a) => ray(r * Math.cos(a), r * Math.sin(a), topAt(r * Math.cos(a), r * Math.sin(a)), false), [...steps(1e-3, calm, 0.5 * few), ...steps(calm, rim, 0.025 * few).slice(1)], round, 4);
+    if (c.edge > c.bezel + 0.02) sweep((z, a) => ray(rim * Math.cos(a), rim * Math.sin(a), z, true), steps(c.bezel + 1e-3, c.edge - 1e-3, 0.1 * few), round.filter((a) => a < Math.PI / 2 + 0.03), 3);
+    for (const [f, m] of [[out, n], [loose, COARSE]]) for (let y = 0; y < m >> 1; y++) for (let x = 0; x < m; x++) { const p = y * m + x, q = (m - 1 - y) * m + x; f[p] = f[q] = f[p] + f[q]; }
   }
-  // the light's own width, as far off as the glass is: it widens every edge, more so along the light when that is low
-  const over = Math.max(0.3, c.low(0, 0) - c.dial), soft = wide * D * 0.29 * over;
-  // A ray that the glass's shoulder has sent off alone lands as a speck, where in truth its light is spread thin: no cell is brighter than the brightest of those half a millimetre off.
-  const calm = out.slice(); for (let y = 4; y < SIZE - 4; y++) for (let x = 4; x < SIZE - 4; x++) {
-    const i = y * SIZE + x, a = Math.max(out[i - 4], out[i + 4], out[i - 4 * SIZE], out[i + 4 * SIZE], out[i - 3 - 3 * SIZE], out[i + 3 - 3 * SIZE], out[i - 3 + 3 * SIZE], out[i + 3 + 3 * SIZE]); if (out[i] > a) calm[i] = a;
-  }
-  const along = Math.min(6, soft / (Lz * Lz)), across = Math.min(6, soft / Lz), wider = smear(smear(loose, 1, Math.hypot(along, SPREAD) / cell), SIZE, Math.hypot(across, SPREAD) / cell);
-  const seen = smear(smear(calm, 1, Math.max(along, even) / cell), SIZE, Math.max(across, even) / cell);
-  // 1 is what a flat pane of the same glass would let through: the lamps are set by eye for a watch whose glass takes nothing.
-  const flat = (1 - thrown(Lz, 1 / c.n)) ** 2 * (cell / step) ** 2;
-  for (let i = 0; i < seen.length; i++) seen[i] = Math.min(3, (seen[i] + wider[i]) / flat);
-  return seen;
+  const seen = smear(smear(out, n, 1, Math.max(along / cell, 0.6)), n, n, Math.max(across / cell, 0.6)), rough = 2 * W / COARSE, wider = smear(smear(loose, COARSE, 1, Math.hypot(along, SPREAD) / rough), COARSE, COARSE, Math.hypot(across, SPREAD) / rough);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; seen[i] = Math.min(3, seen[i] + between(wider, COARSE, (x + 0.5) / n, (y + 0.5) / n)); }
+  return { n, data: seen };
 }
-/** `f` smoothed along its rows (step 1) or its columns (step SIZE), sigma in cells; never less than one cell. */
-function smear(f, step, sigma) {
-  const s = Math.max(sigma, 1), r = Math.ceil(s * 2.6), w = Array.from({ length: r + 1 }, (_, i) => Math.exp(-i * i / (2 * s * s))), all = w.reduce((a, b, i) => a + (i ? 2 * b : b), 0), out = new Float32Array(f.length), other = step === 1 ? SIZE : 1;
-  for (let row = 0; row < SIZE; row++) for (let i = 0; i < SIZE; i++) { let sum = 0; for (let k = -r; k <= r; k++) { const j = Math.max(0, Math.min(SIZE - 1, i + k)); sum += f[row * other + j * step] * w[Math.abs(k)]; } out[row * other + i * step] = sum / all; }
+/** The table f, m × m, at a place in it from 0 to 1 each way. */
+function between(f, m, x, y) { const u = Math.max(0, Math.min(m - 1.001, x * m - 0.5)), v = Math.max(0, Math.min(m - 1.001, y * m - 0.5)), a = u | 0, b = v | 0, s = u - a, t = v - b, i = b * m + a; return (f[i] * (1 - s) + f[i + 1] * s) * (1 - t) + (f[i + m] * (1 - s) + f[i + m + 1] * s) * t; }
+/** f, m × m, smoothed along its rows (step 1) or its columns (step m), sigma in cells. */
+function smear(f, m, step, sigma) {
+  const r = Math.ceil(sigma * 2.6), w = Array.from({ length: r + 1 }, (_, i) => Math.exp(-i * i / (2 * sigma * sigma))), all = w.reduce((a, b, i) => a + (i ? 2 * b : b), 0), out = new Float32Array(f.length), other = step === 1 ? m : 1;
+  for (let row = 0; row < m; row++) for (let i = 0; i < m; i++) { let sum = 0; for (let k = -r; k <= r; k++) sum += f[row * other + Math.max(0, Math.min(m - 1, i + k)) * step] * w[Math.abs(k)]; out[row * other + i * step] = sum / all; }
   return out;
 }
 
@@ -271,10 +298,10 @@ const blank = () => ({ domeMap: { value: null }, domeFrom: { value: new THREE.Ma
 Object.assign(THREE.ShaderLib.physical.uniforms, blank());
 
 /** The lens of the watch that is worn. frozen: the clock is held, for pictures: nothing is left for later.
- *  ready: told when its shaders have been built, as a frame must then be drawn. fine: how far apart the rays are, in mm. */
-export function makeDome({ renderer, scene, camera, frozen, ready, fine = GRID }) {
-  const given = blank(), { domeMap, domeFrom, domeSize, domeLamp } = given, half = new Uint16Array(SIZE * SIZE * 4), inv = new THREE.Matrix4(), v = new THREE.Vector3();
-  let group = null, glass, under = null, ties = new Map(), on = false, building = null, cost = 0, last = 0, has = ['', '', ''], tables = [null, null, null];
+ *  ready: told when its shaders have been built, as a frame must then be drawn. size: the most cells a side of its table. */
+export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE }) {
+  const given = blank(), { domeMap, domeFrom, domeSize, domeLamp } = given, inv = new THREE.Matrix4(), v = new THREE.Vector3();
+  let half = null, across = 0, group = null, glass, under = null, ties = new Map(), on = false, building = null, cost = 0, last = 0, has = ['', '', ''], tables = [null, null, null];
   const long = (m) => !!m.defines && 'DOME_LENS' in m.defines;
   const compile = (o, i, m) => {      // m on that part alone, in the light of the whole scene
     const was = o.material; o.material = Array.isArray(was) ? was.map((x, k) => (k === i ? m : x)) : m;
@@ -320,18 +347,21 @@ export function makeDome({ renderer, scene, camera, frozen, ready, fine = GRID }
     lamps.forEach(({ dir, share, wide }, k) => {
       const w = domeLamp.value[k]; v.set(...dir).transformDirection(inv); const high = Math.asin(v.z) / D;
       if (!(share > 0) || !wide || high < 2) { w.set(0, 0, 1, 0); return; }
-      const turn = glass.round ? 0 : Math.atan2(v.y, v.x), key = `${high.toFixed(passing ? 0 : 1)}|${wide}|${(turn / D).toFixed(0)}|${passing && has[k] ? 0.14 : fine}`;
+      const turn = glass.round ? 0 : Math.atan2(v.y, v.x), key = `${high.toFixed(passing ? 0 : 1)}|${wide}|${(turn / D).toFixed(0)}|${passing && has[k] ? 'loosely' : ''}`;
       w.set(v.x, v.y, v.z, 1);
       if (key === has[k] || (wait && has[k])) return;
-      const t0 = performance.now(); tables[k] = trace(glass, high, wide, turn, Number(key.split('|')[3])); has[k] = key; fresh = true; last = performance.now(); cost = last - t0;
-      for (let i = 0, t = tables[k]; i < t.length; i++) half[i * 4 + k] = THREE.DataUtils.toHalfFloat(t[i]);
+      const t0 = performance.now(); tables[k] = trace(glass, high, wide, turn, key.endsWith('loosely') ? LOOSE : size, key.endsWith('loosely')); has[k] = key; fresh = true; last = performance.now(); cost = last - t0;
     });
-    if (!domeMap.value) { domeMap.value = new THREE.DataTexture(half, SIZE, SIZE, THREE.RGBAFormat, THREE.HalfFloatType); domeMap.value.minFilter = domeMap.value.magFilter = THREE.LinearFilter; }
-    if (fresh) domeMap.value.needsUpdate = true;
+    if (!fresh && domeMap.value) return;
+    // all of them in one picture, as large as the finest of them
+    const n = Math.max(96, ...tables.map((t, k) => (t && domeLamp.value[k].w ? t.n : 0)));
+    if (n !== across) { across = n; half = new Uint16Array(n * n * 4); if (domeMap.value) domeMap.value.dispose(); domeMap.value = new THREE.DataTexture(half, n, n, THREE.RGBAFormat, THREE.HalfFloatType); domeMap.value.minFilter = domeMap.value.magFilter = THREE.LinearFilter; }
+    tables.forEach((t, k) => { if (t) for (let y = 0, i = k; y < n; y++) for (let x = 0; x < n; x++, i += 4) half[i] = THREE.DataUtils.toHalfFloat(t.n === n ? t.data[y * n + x] : between(t.data, t.n, (x + 0.5) / n, (y + 0.5) / n)); });
+    domeMap.value.needsUpdate = true;
   }
   return {
     wear(g) { this.bare(); group = g; glass = undefined; },
-    bare() { shorten(); for (const [m, u] of ties) if (u) Object.assign(u, blank()); ties = new Map(); under = null; group = null; has = ['', '', '']; },
+    bare() { shorten(); for (const [m, u] of ties) if (u) Object.assign(u, blank()); ties = new Map(); under = null; group = null; has = ['', '', '']; tables.fill(null); },
     /** Before every frame. lamps: the stage's three in their order, each { dir, share, wide }: the way to it in the scene, how strong it
      *  is, and how many degrees across; or null in a light that is too soft or too even for any of this. */
     before(lamps, passing) {
@@ -347,7 +377,7 @@ export function makeDome({ renderer, scene, camera, frozen, ready, fine = GRID }
     /** For the checks: null where the crystal is flat; else how much it falls, and for each lamp the darkest and the brightest it leaves on the dial within 0.9 of the glass. */
     get now() {
       if (!group || !glass) return null;
-      return { drop: glass.drop, round: glass.round, on: on && !building, lamps: domeLamp.value.map((w, k) => { if (!w.w || !tables[k]) return null; let a = 9, b = 0; const c = WIDE * glass.R / SIZE * 2; for (let i = 0; i < SIZE * SIZE; i++) { const r = Math.hypot((i % SIZE + 0.5) * c - WIDE * glass.R, (Math.floor(i / SIZE) + 0.5) * c - WIDE * glass.R); if (r < 0.9 * glass.W) { a = Math.min(a, tables[k][i]); b = Math.max(b, tables[k][i]); } } return { high: +(Math.asin(w.z) / D).toFixed(1), way: +(Math.atan2(w.x, w.y) / D).toFixed(1), least: +a.toFixed(3), most: +b.toFixed(3) }; }) };
+      return { drop: glass.drop, round: glass.round, on: on && !building, lamps: domeLamp.value.map((w, k) => { if (!w.w || !tables[k]) return null; let a = 9, b = 0; const { n, data } = tables[k], c = WIDE * glass.R / n * 2; for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n + 0.5) * c - WIDE * glass.R, (Math.floor(i / n) + 0.5) * c - WIDE * glass.R); if (r < 0.9 * glass.W) { a = Math.min(a, data[i]); b = Math.max(b, data[i]); } } return { high: +(Math.asin(w.z) / D).toFixed(1), way: +(Math.atan2(w.x, w.y) / D).toFixed(1), least: +a.toFixed(3), most: +b.toFixed(3) }; }) };
     },
     dispose() { this.bare(); if (domeMap.value) domeMap.value.dispose(); domeMap.value = null; },
   };

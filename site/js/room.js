@@ -8,7 +8,7 @@
 // It holds nothing itself: watch3d.js says how things stand (info()), is told what the reader pressed, and calls sync() when
 // anything has changed. The stage's buttons are drawn from its own table of controls (handle.controls).
 import { makeList } from './watch-list.js';
-import { makeSideMenu, viewTiles, hourTiles, mark, tile } from './side-menu.js';
+import { makeSideMenu, viewTiles, hourTiles, lightTiles, mark, tile } from './side-menu.js';
 
 export const ROOM = '(scripting:enabled)';   // a browser too old to know the last part (Safari before 17) keeps the page of style.css, in both files
 const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side', 'lift'], ['cuff', 'Cuff'], ['hand', 'In hand'], ['handback', 'Case back']];
@@ -159,9 +159,11 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   function openSide(id) { const s = sides[id]; if (s.shown) { s.close(true); return; } only(s); s.open(); }
 
   // Scene
+  // Either light is a light by day, so choosing one at night brings the day back.
+  const lights = lightTiles((to) => { if (!now.handle) return; const c = control('night'); act.light(to); if (c && c.on) c.act(); });
   const hours = hourTiles((night) => { const c = control('night'); if (c && now.handle && c.on !== night) c.act(); });
   const dark = make('p', 'sm-note'), noRoom = make('p', 'sm-note', 'Put the watch on the wrist to choose a room.');
-  const ownLight = sides.scene.section('light', 'Light', hours.el, dark, noRoom);
+  const ownLight = sides.scene.section('light', 'Light', lights.el, hours.el, dark, noRoom);
   let given = [];   // the sections the stage has (addSceneSection in watch3d/kit/stage.js), as they stand in the menu: { id, el, sec }
   function drawScene() {
     if (now.handle) {
@@ -176,6 +178,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
       });
     }
     ownLight.hidden = given.some((g) => g.id === 'light' && !g.sec.hidden);
+    lights.set(now.worn ? '' : now.handle ? now.handle.light : 'case');
     const night = control('night'); hours.set(!!night && night.on);
     put(dark, now.worn ? 'At night the room is at dusk, and the lume shows.' : 'At night the lights go out, and the lume shows.'); noRoom.hidden = !!now.worn;
   }
