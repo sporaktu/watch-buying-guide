@@ -453,7 +453,7 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE }
     /** For the checks: null where the crystal is flat; else how much it falls, and for each lamp the darkest and the brightest it leaves on the dial within 0.9 of the glass. */
     get now() {
       if (!group || !glass) return null;
-      return { drop: glass.drop, round: glass.round, on: on && !building, lamps: domeLamp.value.map((w, k) => { if (!w.w || !tables[k]) return null; let a = 9, b = 0; const { n, data } = tables[k], c = WIDE * glass.R / n * 2; for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n + 0.5) * c - WIDE * glass.R, (Math.floor(i / n) + 0.5) * c - WIDE * glass.R); if (r < 0.9 * glass.W) { a = Math.min(a, data[i]); b = Math.max(b, data[i]); } } return { high: +(Math.asin(w.z) / D).toFixed(1), way: +(Math.atan2(w.x, w.y) / D).toFixed(1), least: +a.toFixed(3), most: +b.toFixed(3) }; }) };
+      return { drop: glass.drop, round: glass.round, flat: !!glass.flat, magnifier: glass.lens ? [glass.lens.x, glass.lens.y] : null, on: on && !building, lamps: domeLamp.value.map((w, k) => { if (!w.w || !tables[k]) return null; let a = 9, b = 0; const { n, data } = tables[k], c = WIDE * glass.R / n * 2; for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n + 0.5) * c - WIDE * glass.R, (Math.floor(i / n) + 0.5) * c - WIDE * glass.R); if (r < 0.9 * glass.W) { a = Math.min(a, data[i]); b = Math.max(b, data[i]); } } return { high: +(Math.asin(w.z) / D).toFixed(1), way: +(Math.atan2(w.x, w.y) / D).toFixed(1), least: +a.toFixed(3), most: +b.toFixed(3) }; }) };
     },
     dispose() { this.bare(); if (domeMap.value) domeMap.value.dispose(); domeMap.value = null; },
   };

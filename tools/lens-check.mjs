@@ -6,14 +6,16 @@
 //      light comes from the whole sky or from under the dial, and never a trace of it under a flat crystal,
 //   4. going to a light without it and back leaves no trace: the same picture as before,
 //   5. the edge of the lit disc is a circle at every height of the light, as the rim that throws it is round and level: only its place on the dial changes,
-//   6. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
+//   6. a date magnifier on a flat glass throws light of its own: a bright patch and a dark edge near where the light comes down through it, the rest of the dial as it is under plain
+//      glass, and never more light than fell on the lens,
+//   7. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
 //
 //   node tools/lens-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every watch in the sun
 // With watch ids (or all of them) only those are opened in the sun, and each is listed with what its crystal does.
 
 import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
-const FLAT = 'explorer', DOMED = 'farer-resolute-iii', OTHERS = ['horage-supersede-dual-time', 'horage-supersede', 'jlc-reverso-small', 'patek-6119', 'timex-marlin', 'cartier-tank-16-5', 'cartier-tank-24-4', 'serpenti-tubogas'];
+const FLAT = 'explorer', DOMED = 'farer-resolute-iii', MAGNIFIED = 'datejust-41-126300', OTHERS = ['horage-supersede-dual-time', 'horage-supersede', 'jlc-reverso-small', 'patek-6119', 'timex-marlin', 'cartier-tank-16-5', 'cartier-tank-24-4', 'serpenti-tubogas'];
 
 await lib.run(async () => {
   const [url, ...asked] = process.argv.slice(2); if (!url) throw new lib.UsageError('usage: node tools/lens-check.mjs <site-url> [watch ids… | all]');
@@ -32,16 +34,16 @@ await lib.run(async () => {
         T.Object3D.prototype.add = function (...all) { if (this.isScene && all.some((o) => o && o.isDirectionalLight)) window.SCENE = this; return add.apply(this, all); };
         const { mount } = await import('/watch3d/kit/stage.js');
         window.long = () => { const all = new Set(); SCENE.traverse((o) => [].concat(o.material || []).forEach((m) => { if (m.defines && 'DOME_LENS' in m.defines) all.add(m); })); return all; };
-        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, time: '10:08:30', date: '2026-12-30' }); await H.setWrist(true); await H.setWristLook({ scene: 'studio' }); return ''; } catch (e) { return String(e && e.stack || e); }
+        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, time: '10:08:30', date: '2026-12-30', wristLook: { seed: 'usual' } }); await H.setWrist(true); await H.setWristLook({ scene: 'studio' }); return ''; } catch (e) { return String(e && e.stack || e); }
       })()`);
       if (said) throw new Error(`${watch} did not open: ${said}`);
       await page.frames(4, 60);
     };
-    const look = async (l) => { await ev(`H.setWristLook(${JSON.stringify(l)})`); await page.frames(4, 60); await lib.sleep(250); return ev(`({ dome: H.wrist.dome, long: long().size })`); };
+    const look = async (l) => { await ev(`H.setWristLook(${JSON.stringify(l)})`); await page.frames(4, 60); await lib.sleep(250); for (const t = Date.now(); Date.now() - t < 15000 && await ev(`!!(H.wrist.dome && H.wrist.dome.lamps.some(Boolean) && !H.wrist.dome.on)`); await lib.sleep(60)); /* its shaders are made in the background */ await page.frames(3, 60); return ev(`({ dome: H.wrist.dome, long: long().size })`); };
     /** The lit disc's edge under this watch's own crystal, with the light at some heights: the circle nearest to it, and how far off that it runs. In mm; null for a crystal that is not round. */
     const circles = () => ev(`(async () => {
       const K = await import('/watch3d/kit/dome.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
-      const c = g && K.read(g); if (!c || !c.round) return null; const all = [];
+      const c = g && K.read(g); if (!c || !c.round || c.flat) return null; const all = [];
       const rim = (c.low(c.corner - 0.3, 0) - c.low(c.corner - 0.1, 0)) / 0.2; if (rim > 0.42) return { rim: +rim.toFixed(2) };      // a dome that is this steep right up to its rim bends the edge itself: no circle, and rightly so
       for (const high of [20, 30, 45, 65]) {
         const { n, data } = K.trace(c, high, 0.5), W = K.WIDE * c.R, at = (x, y) => { const u = Math.max(0, Math.min(n - 2, (x + W) / 2 / W * n - 0.5)), v = Math.max(0, Math.min(n - 2, (y + W) / 2 / W * n - 0.5)), i = u | 0, j = v | 0, s = u - i, t = v - j; return (data[j * n + i] * (1 - s) + data[j * n + i + 1] * s) * (1 - t) + (data[(j + 1) * n + i] * (1 - s) + data[(j + 1) * n + i + 1] * s) * t; };
@@ -55,6 +57,18 @@ await lib.run(async () => {
       }
       return all;
     })()`);
+    /** What the magnifier does at some heights of the light: how bright and how dark it gets near where the light comes down through it, how much of the dial elsewhere is not even, and all light on the dial against what plain glass lets through. */
+    const patches = () => ev(`(async () => {
+      const K = await import('/watch3d/kit/dome.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
+      const c = g && K.read(g); if (!c || !c.lens) return null; const all = [];
+      for (const high of [25, 40, 60]) for (const turn of [0, 2]) {
+        const { n, data } = K.trace(c, high, 0.5, turn), W = K.WIDE * c.R, cell = 2 * W / n, deep = c.top(0, 0) - c.dial, way = deep * Math.tan((90 - high) * Math.PI / 180);
+        const lx = c.lens.x * Math.cos(turn) + c.lens.y * Math.sin(turn), ly = -c.lens.x * Math.sin(turn) + c.lens.y * Math.cos(turn); let near = [9, 0], far = 0, plain = 0, sum = 0, even = 0;
+        for (let i = 0; i < n * n; i++) { const x = (i % n + 0.5) * cell - W, y = (Math.floor(i / n) + 0.5) * cell - W, r = Math.hypot(x, y); if (r > 0.85 * c.W) continue; const v = data[i], d = Math.hypot(x - lx + Math.min(way, 6), y - ly); sum += v; even++; if (d < c.lens.reach + 1.5) { near[0] = Math.min(near[0], v); near[1] = Math.max(near[1], v); } else if (d > c.lens.reach + 6 && x < 0.3 * c.W) { plain++; if (Math.abs(v - 1) > 0.06) far++; } }
+        all.push({ high, turn, dark: +near[0].toFixed(2), bright: +near[1].toFixed(2), elsewhere: +(far / plain).toFixed(4), light: +(sum / even).toFixed(3) });
+      }
+      return all;
+    })()`);
     const round = (id, all, drop) => { if (all && all.rim) { console.log(`${id}: its dome falls ${all.rim} in 1 at the rim, too steep for a circle`); return []; } const seen = (all || []).filter((e) => !e.none), R = seen.map((e) => e.R); holds(`${id}: the lit disc's edge is a circle, of nearly one size at every height`, seen.every((e) => e.off < 0.1) && (!R.length || Math.max(...R) - Math.min(...R) < 0.5 + 0.35 * drop), all); return seen; };
     const picture = async (name) => { const shot = await page.screenshot(); if (SHOTS && name) writeFileSync(`${SHOTS}/${name}.png`, shot); return lib.readPng(shot); };
     const apart = (a, b) => { let any = 0, darker = 0, most = 0; const { px: p, channels: c } = a, q = b.px; for (let i = 0; i < p.length; i += c) { const d = p[i] + p[i + 1] + p[i + 2] - q[i] - q[i + 1] - q[i + 2]; if (d) any++; most = Math.max(most, Math.abs(d)); if (d < -60) darker++; } return { any, most, darker }; };
@@ -64,9 +78,10 @@ await lib.run(async () => {
     if (ids.length) {
       for (const id of ids) {
         const before = faults().length; await open(id); const { dome, long } = await look({ lit: 'sun', sun: null }); if (SHOTS) await picture(id);
-        holds(`${id}: no error`, faults().length === before, faults().slice(before)); holds(`${id}: the shaders have it only under a dome`, (long > 0) === !!dome, { long, dome });
-        const edge = dome && dome.round ? round(id, await circles(), dome.drop) : [];
-        console.log(`${id}: ${dome ? `falls ${dome.drop.toFixed(2)} mm${dome.round ? '' : ', not round'}, sun ${dome.lamps[0] ? `${dome.lamps[0].high} degrees over the dial, leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : 'too low for the dial'}` : 'flat'}${edge.length ? `; its edge a circle of ${edge.map((e) => `${e.R} (off ${e.off}) at ${e.high}`).join(', ')} degrees` : ''}`);
+        holds(`${id}: no error`, faults().length === before, faults().slice(before)); holds(`${id}: the shaders have it only under a dome or a magnifier`, (long > 0) === !!dome, { long, dome });
+        const named = await ev(`(() => { let any = false; SCENE.traverse((o) => { if (o.isMesh && /cyclops|lens/i.test(o.name) && !/shade|magnified/i.test(o.name)) any = true; }); return any; })()`); holds(`${id}: its magnifier is known`, named === !!(dome && dome.magnifier), { named, dome });
+        const edge = dome && dome.round && !dome.flat ? round(id, await circles(), dome.drop) : [];
+        console.log(`${id}: ${dome && dome.flat ? `flat, with a magnifier${dome.lamps[0] ? `, which leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : ''}` : dome ? `falls ${dome.drop.toFixed(2)} mm${dome.round ? '' : ', not round'}, sun ${dome.lamps[0] ? `${dome.lamps[0].high} degrees over the dial, leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : 'too low for the dial'}` : 'flat'}${edge.length ? `; its edge a circle of ${edge.map((e) => `${e.R} (off ${e.off}) at ${e.high}`).join(', ')} degrees` : ''}`);
       }
     } else {
       const { SCENES } = await import(new URL('../site/watch3d/kit/wrist.js', import.meta.url).href), { resolve } = await import(new URL('../site/watch3d/kit/wrist-light.js', import.meta.url).href), places = Object.entries(SCENES).flatMap(([scene, { lights }]) => lights.map((lit) => [scene, lit]));
@@ -90,6 +105,10 @@ await lib.run(async () => {
       await look({ scene: 'studio', lit: 'overcast' });
       const back = await look({ lit: 'day' }), again = apart(await picture(), day); holds(`${DOMED}, day again: the picture as before`, again.any <= 40 && again.most <= 4, { long: back.long, ...again });      // this watch's own noise: up to 14 points by 3 levels with no lens in between
 
+      await open(MAGNIFIED); const lens = await look({ scene: 'studio', lit: 'desk', sun: null }), thrown = await patches();
+      holds(`${MAGNIFIED}, desk lamp: a pattern for each of its two lamps, though the glass is flat`, !!lens.dome && lens.dome.flat && !!lens.dome.magnifier && lens.long > 0 && lens.dome.lamps.filter(Boolean).length === 2, lens);
+      holds(`${MAGNIFIED}: a bright patch in a dark edge near the lens, the dial elsewhere as under plain glass, no light out of nothing`, !!thrown && thrown.every((t) => t.dark < 0.5 && t.bright > 1.15 && t.elsewhere < 0.01 && t.light < 1.005 && t.light > 0.9), thrown); console.log(`${MAGNIFIED}: ${(thrown || []).map((t) => `${t.high}°/${t.turn} ${t.dark} to ${t.bright}, elsewhere ${(100 * t.elsewhere).toFixed(1)} % touched, all light ${t.light}`).join('; ')}`);
+      const soft = await look({ lit: 'overcast' }); holds(`${MAGNIFIED}, overcast: nothing`, soft.long === 0 || !soft.dome || soft.dome.lamps.every((x) => !x), soft);
       for (const id of OTHERS) { await open(id); const s = await look({ lit: 'sun', sun: null }); await picture(`${id}-sun`); holds(`${id}, sun: has it`, !!s.dome && s.long > 0, s); }
       holds('no error in all of it', faults().length === 0, faults());
     }
