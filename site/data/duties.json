@@ -12,26 +12,25 @@
   "carrierMin": 17.5
  },
  "sellers": {
-  "anordain": { "name": "anOrdain", "duty": "added", "origin": "CH", "url": "https://anordain.com/pages/faqs" },
-  "archimede": { "name": "Archimede", "duty": "added", "origin": "CH", "url": "https://www.archimede-watches.com/Service-Information/Shipping-cost/" },
-  "baltic": { "name": "Baltic", "duty": "added", "origin": "JP", "feesMay": "Baltic says its checkout collects import duty and customs fees", "url": "https://baltic-watches.com/en/support" },
-  "brew": { "name": "Brew", "duty": "unknown", "url": "https://www.brew-watches.com/pages/faq" },
-  "christopher-ward": { "name": "Christopher Ward", "duty": "included", "url": "https://www.christopherward.com/int/us-tariffs.html" },
-  "circula": { "name": "Circula", "duty": "flat", "flat": 99, "url": "https://circulawatches.com/us/information/payment-shipping/" },
-  "farer": { "name": "Farer", "duty": "added", "origin": "CH", "fees": "included", "url": "https://farer.com/pages/shipping" },
-  "formex": { "name": "Formex", "duty": "included", "url": "https://formexwatch.com/terms-of-service" },
-  "halios": { "name": "Halios", "duty": "unknown" },
+  "anordain": { "name": "anOrdain", "duty": "added", "origin": "CH", "url": "https://anordain.com/pages/faqs", "taxSays": "For purchases made outside of the UK, local VAT charges and import duty fees may still apply. (Nothing about collecting US sales tax.)", "taxUrl": "https://anordain.com/pages/faqs" },
+  "archimede": { "name": "Archimede", "duty": "added", "origin": "CH", "url": "https://www.archimede-watches.com/Service-Information/Shipping-cost/", "taxSays": "Tax and duties are not included.", "taxUrl": "https://www.archimede-watches.com/Service-Information/Shipping-cost/" },
+  "baltic": { "name": "Baltic", "duty": "added", "origin": "JP", "feesMay": "Baltic says its checkout collects import duty and customs fees", "url": "https://baltic-watches.com/en/support", "tax": "checkout", "taxSays": "Applicable import duties, customs fees and sales tax are calculated and collected at checkout on the Website.", "taxUrl": "https://baltic-watches.com/en/terms" },
+  "christopher-ward": { "name": "Christopher Ward", "duty": "included", "url": "https://www.christopherward.com/int/us-tariffs.html", "tax": "checkout", "taxSays": "We are required to collect sales taxes across multiple US states and we do so at checkout based on the delivery address.", "taxUrl": "https://www.christopherward.com/int/duties-and-taxes.html" },
+  "circula": { "name": "Circula", "duty": "flat", "flat": 99, "url": "https://circulawatches.com/us/information/payment-shipping/", "taxSays": "Says $99 covers customs duties and charges. Nothing found about US sales tax.", "taxUrl": "https://circulawatches.com/us/information/payment-shipping/" },
+  "farer": { "name": "Farer", "duty": "added", "origin": "CH", "fees": "included", "url": "https://farer.com/pages/shipping", "taxSays": "Other charges may apply depending on your state’s laws, to be paid by the customer. Nothing about collecting US sales tax.", "taxUrl": "https://farer.com/pages/shipping" },
+  "formex": { "name": "Formex", "duty": "included", "url": "https://formexwatch.com/terms-of-service", "tax": "checkout", "taxSays": "For the United States, duties and tariffs are included, while local sales tax is calculated at checkout.", "taxUrl": "https://formexwatch.com/terms-of-service" },
+  "halios": { "name": "Halios", "duty": "unknown", "taxSays": "Nothing found about US sales tax." },
   "horage": {
    "name": "Horage",
    "duty": "included",
-   "say": "Horage’s own pages disagree on whether state tax is covered, so ask before buying.",
    "vat": "Swiss VAT is in this price; Horage does not say it comes off for a US order.",
-   "url": "https://www.horage.com/horage-sa-terms"
+   "url": "https://www.horage.com/horage-sa-terms",
+   "taxSays": "Personal tax libilities are not covered by Horage, including, but not limited to, personally levied taxes such as USE Tax, Out-of-State taxes, and Luxury Goods Taxes.",
+   "taxUrl": "https://www.horage.com/horage-sa-terms"
   },
-  "junghans": { "name": "Junghans", "duty": "unknown" },
-  "serica": { "name": "Serica", "duty": "added", "origin": "CH", "feesMay": "Serica ships duty paid and takes duty at its checkout", "url": "https://serica-watches.com/en/policies/terms-of-sale" },
-  "stowa": { "name": "Stowa", "duty": "added", "origin": "CH", "url": "https://www.stowa.de/shipment" },
-  "studio-underd0g": { "name": "Studio Underd0g", "duty": "unknown", "url": "https://underd0g.com/pages/faqs" }
+  "serica": { "name": "Serica", "duty": "added", "origin": "CH", "feesMay": "Serica ships duty paid and takes duty at its checkout", "url": "https://serica-watches.com/en/policies/terms-of-sale", "taxSays": "Applicable customs duties and import taxes are calculated and collected directly at checkout on our website. (Nothing about US sales tax.)", "taxUrl": "https://serica-watches.com/en/policies/terms-of-sale" },
+  "stowa": { "name": "Stowa", "duty": "added", "origin": "CH", "url": "https://www.stowa.de/shipment", "taxSays": "If you live outside the European Community, no VAT will be charged. Tax and customs duties will be paid on the day of delivery by the recipient.", "taxUrl": "https://www.stowa.de/faq" },
+  "studio-underd0g": { "name": "Studio Underd0g", "duty": "unknown", "url": "https://underd0g.com/pages/faqs", "tax": "may", "taxSays": "Sales tax may be applied at checkout for certain states where legally required.", "taxUrl": "https://underd0g.com/pages/faqs" }
  },
  "sources": [
   { "for": "Switzerland 12.5%, Japan 12.5%, EU 10% (US tariff schedule, chapter 99, headings 9903.05.74, .49 and .39)", "url": "https://hts.usitc.gov/reststop/file?release=currentRelease&filename=Chapter%2099" },

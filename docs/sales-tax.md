@@ -1,7 +1,9 @@
-# What a watch costs: price plus sales tax
+# What a watch costs
 
-Wherever a watch's price is shown, the site adds the visitor's sales tax and shows an estimated total, read out in whole
-dollars ($6,602). The cents are in "How it adds up" and in the lines of a picks card.
+Wherever a watch's price is shown, the site shows an estimated total of what the buyer is charged, read out in whole
+dollars ($6,348): the price, the visitor's sales tax where the seller collects it, and import duty and fees on a watch bought
+from abroad. A picks card's lines are whole dollars too, rounded so that they add up to its total. The cents are in
+"How it adds up".
 
 A watch no longer sold new (`"state": "discontinued"`, in either price file) gets no total anywhere: its last list price is
 shown and marked as such, with the grey-market figure where there is one.
@@ -47,6 +49,22 @@ A seller's `duty` is one of:
 - `flat`: one charge of the seller's (`flat`, in dollars) for shipping and duty.
 - `unknown`: no statement found. No duty line, and the page says the duty is not known.
 
+## Whose sales tax is in the total
+
+A US price always has it. For a seller in `duties.json` it depends on the seller's own words about its checkout, recorded as
+`taxSays`, with `taxUrl` where they were read:
+
+- `"tax": "checkout"`: it says it collects sales tax at checkout. The tax is a line of the sum, as on a US price
+  (Baltic, Christopher Ward, Formex).
+- `"tax": "may"`: it says it may add it in some states. Left out of the total, and the line under it says so (Studio Underd0g).
+- no `tax`: nothing found saying it collects it. Left out of the total.
+
+Where the tax is left out, the card says "no sales tax added", and "How it adds up" (and a picks card) ends with one line that
+is not added: "Not added: Georgia use tax of about $254 (4%). Where the seller collects no sales tax, the state asks buyers to
+report it themselves." The amount is at the visitor's rate, on the same base as sales tax. Georgia's words are on its use tax
+return, [form ST-3 USE](https://dor.georgia.gov/document/form/st-3-use-consumers-use-tax-return/download): use tax is due
+where Georgia sales tax was not collected, and the buyer files it.
+
 How the estimate is worked:
 
 - Dollars are the amount at the rate in `site/data/rates.json`, to the cent, and the rate's date is shown. Rates older than
@@ -58,8 +76,8 @@ How the estimate is worked:
 - A seller that ships duty paid and says no other import charge follows has `"fees": "included"`: no fee line up to $2,500,
   and the page says so. One that takes duty at its own checkout without saying what it charges in fees has `"feesMay"`, the
   reason: the fee line stays and is marked "may not apply".
-- Sales or use tax is on what the seller charges for the watch (and its flat charge). Duty and fees billed on their own are
-  left out of it; Georgia's own words on this were not found.
+- Sales tax, and the use tax named under a total, are on what the seller charges for the watch (and its flat charge). Duty
+  and fees billed on their own are left out of it; Georgia's own words on this were not found.
 - Shipping and the card's exchange fee are not counted.
 
 Sorting, filters, price groups, share pictures, link previews and anything stored stay on the list price.

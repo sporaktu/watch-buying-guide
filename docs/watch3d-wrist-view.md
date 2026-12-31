@@ -97,9 +97,12 @@ cradled in the palm. The two stops are In hand (`hand`) and Case back (`handback
 `WOMAN`. Photographs of watches held in a palm agree on it: fingers nearly straight and only a little closed, the thumb up beside
 the watch, the band across the roots of the fingers and not along them. The palm has a relief of its own (`palmAt`: the ball of
 the thumb, the heel, the pads under the fingers, the hollow between), its folds as geometry (`FOLDS`) and its fine lines and
-colour as a map (`palmMap`). All of it is scaled by the arm's `palm.size`. Bent more than this (36 and 50 degrees at the forefinger's joints,
+colour as a map (`palmMap`). Its lines are furrows, seen by their colour more than by their depth: a real one is a soft darker line without a bright bank, because skin lets light
+through. This arm is turned palm up in the scene, so the relief in its shader has to turn with it (`normalMatrix`); tilted by the camera alone, the lines along the hand were lit as ridges. All of it is scaled by the arm's `palm.size`. Bent more than this (36 and 50 degrees at the forefinger's joints,
 for 26 and 35), the fingers looked too short from the holder's eyes. Tone 1 has a palm colour of its own, paler and pinker than the back of the hand. A cuff stops where the hand bends, so the wrist is bare.
 The two arms of the other four stops are untouched: `armMesh()` and `skinMaps()` give the same numbers as before.
+The palm's finest lines (`palmMap`) lie in faint sets side by side and are colour alone: bolder or astray they look like hairs. Where a finger grows out of the open hand two skins cross;
+within 2.5 mm of a finger the palm's takes on the way the finger's faces (`ROOT` in `wrist-arm.js`), or the crossing shows as a jagged step in tone.
 
 **The band is laid across the hand in its two halves**, and hangs over both edges. A closed loop was not used: it stands up under
 the head by 4 cm or more, so the head would balance on it far above the palm, and no photograph shows that. The halves part at
