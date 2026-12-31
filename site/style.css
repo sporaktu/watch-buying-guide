@@ -1201,8 +1201,7 @@ html[data-shot="yes"]:not(:has(#dialStage.classic)) body{background:#0b0b0e}
 .pay-fine{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
 .pay-total{display:block;font-size:14px;font-weight:400;color:var(--muted)}
 .dial-price .pay-total b,.pay-total b{font-size:24px;font-weight:600;color:var(--ink);margin-right:4px}
-.pay-edit{font:inherit;font-weight:400;border:0;border-radius:0;background:transparent;padding:0;margin:0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;position:relative}
-.pay-edit::after{content:"";position:absolute;inset:-12px -8px}   /* a finger's target without taller lines */
+.pay-edit{font:inherit;font-weight:400;border:0;border-radius:0;background:transparent;padding:0;margin:0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;position:relative;padding:12px 5px;margin:-12px -5px}   /* a finger's target without taller lines */
 .pay-note{font-size:14px;color:var(--muted)}
 .pay-dlg{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px 18px 16px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 15px/1.4 var(--font);text-align:left}
 .pay-dlg::backdrop{background:rgba(0,0,0,.55)}
