@@ -210,6 +210,7 @@ export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = f
         m.envMap = sharp ? rooms.sharp : rooms.soft;
         m.envMapIntensity = own * (Number.isFinite(tag.strength) ? tag.strength : !sharp ? CALM : m.metalness < 0.5 && !m.transparent ? GLOSS : m.transparent && m.metalness < 0.5 ? GLASS : 1);
         if (plain && plain.metals.has(m)) { m.envMap = rooms.sharp; m.envMapIntensity = strength * strengthOf(m); }
+        else if (plain && m.metalness >= 0.5) m.envMapIntensity = Math.min(m.envMapIntensity, strength);      // no metal gives back more light than reaches it
         m.envMapRotation.copy(turn);
       }
     });
