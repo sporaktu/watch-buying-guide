@@ -544,7 +544,7 @@ subtle from another light hitting it at another angle but all converge at the sa
    less than 0.12 mm by 0.85 of its radius (`FLAT`) is flat and gets nothing: no table, no shader. One of another outline (Tank, Reverso, Serpenti)
    is read as a grid of heights.
 2. **Trace** (`trace`): a beam of parallel rays from the light's direction, bent at each face, weakened by what the faces throw back, and lost where all of it is
-   thrown back inside. What reaches the dial is added up in a table of 192 by 192, where 1 is what a flat pane lets through, and then blurred by
+   thrown back inside. What reaches the dial is added up in a table of 320 by 320, where 1 is what a flat pane lets through, and then blurred by
    the light's own width in the sky. For a round crystal only the light's height matters, so turning it costs nothing.
 3. **Draw**: three.js multiplies each lamp's light by its table at the place where the ray through that point meets the dial. The text is in the shader chunks behind
    `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. Day, Evening and every other view keep the programs they had.

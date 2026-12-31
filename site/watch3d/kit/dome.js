@@ -12,7 +12,7 @@
 import * as THREE from '../vendor/three.module.js';
 
 const D = Math.PI / 180, STEP = 0.1, FINE = 0.05, GRID = 0.07, MANY = 3;
-export const SIZE = 192, WIDE = 1.3;                    // the table: cells a side, and how far it reaches, in radii of the crystal
+export const SIZE = 320, WIDE = 1.3;                    // the table: cells a side, and how far it reaches, in radii of the crystal. Coarser than this (192) loses the bright line along the lit disc's edge
 /** How much sapphire bends light, and acrylic, which is what a crystal is whose material says so (`ior`). */
 const SAPPHIRE = 1.77, ACRYLIC = 1.49;
 /** A crystal that falls less than this from its middle to 0.85 of its radius is flat, and has no table. In mm. */
@@ -181,7 +181,7 @@ export function trace(c, high, wide, turn = 0, grid = GRID) {
   // Each ray is named by the spot of the dial it would reach if there were no glass, so that without any every cell gets the same.
   // Each row begins a little further on than the one before, or the rays' rows and the table's make a pattern of their own.
   // The shoulder of a round crystal fans its light out, so the rays stand close there (grid) and, where the dome is calm, only one in MANY each way.
-  const many = whole ? 1 : MANY, step = whole ? grid * 1.4 : grid;
+  const many = whole ? 1 : grid > 0.12 ? 1 : MANY, step = whole ? grid * 1.4 : grid, even = 0.6 * step * many;      // even, in mm: smoothed by less than this, the rays show one by one
   for (let y = whole ? -W + step / 2 : step / 2, row = 0; y < W; y += step, row++) for (let col = 0, x = -W - 3 + step * many * ((Math.floor(row / many) * 0.618034) % 1); x < W + 3; x += step, col++) {
     let share = 1;
     if (many > 1) {
@@ -226,12 +226,12 @@ export function trace(c, high, wide, turn = 0, grid = GRID) {
   }
   // the light's own width, as far off as the glass is: it widens every edge, more so along the light when that is low
   const over = Math.max(0.3, c.low(0, 0) - c.dial), soft = wide * D * 0.29 * over;
-  // A ray that the glass's shoulder has sent off alone lands as a speck, where in truth its light is spread thin: no cell is brighter than the brightest of those a millimetre off.
+  // A ray that the glass's shoulder has sent off alone lands as a speck, where in truth its light is spread thin: no cell is brighter than the brightest of those half a millimetre off.
   const calm = out.slice(); for (let y = 4; y < SIZE - 4; y++) for (let x = 4; x < SIZE - 4; x++) {
     const i = y * SIZE + x, a = Math.max(out[i - 4], out[i + 4], out[i - 4 * SIZE], out[i + 4 * SIZE], out[i - 3 - 3 * SIZE], out[i + 3 - 3 * SIZE], out[i - 3 + 3 * SIZE], out[i + 3 + 3 * SIZE]); if (out[i] > a) calm[i] = a;
   }
   const along = Math.min(6, soft / (Lz * Lz)), across = Math.min(6, soft / Lz), wider = smear(smear(loose, 1, Math.hypot(along, SPREAD) / cell), SIZE, Math.hypot(across, SPREAD) / cell);
-  const seen = smear(smear(calm, 1, along / cell), SIZE, across / cell);
+  const seen = smear(smear(calm, 1, Math.max(along, even) / cell), SIZE, Math.max(across, even) / cell);
   // 1 is what a flat pane of the same glass would let through: the lamps are set by eye for a watch whose glass takes nothing.
   const flat = (1 - thrown(Lz, 1 / c.n)) ** 2 * (cell / step) ** 2;
   for (let i = 0; i < seen.length; i++) seen[i] = Math.min(3, (seen[i] + wider[i]) / flat);
