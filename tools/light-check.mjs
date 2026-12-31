@@ -4,7 +4,8 @@
 //   2. an address opens the light it names, with where it stands, how bright and how warm, and the page writes the same address again,
 //   3. day and evening are what they were: no word for the one, ?night=1 for the other, and the N key goes between them out of any light,
 //   4. a new moon is darker than a full one, and that darker than day; words that mean nothing are passed over,
-//   5. a light a scene has not got gives way to the room's own.
+//   5. a light a scene has not got gives way to the room's own,
+//   6. the wrist is the same after a look at the watch in the open hand, which has a ring of its own.
 //
 //   node tools/light-check.mjs http://127.0.0.1:8000/      SHOTS=/some/folder: a picture of every light in every scene
 
@@ -63,6 +64,8 @@ await lib.run(async () => {
     await open('&scene=studio&lit=wrong&sun=wrong&bright=wrong&warm=wrong'); same('words that mean nothing', [...await said('lit', 'sun', 'bright', 'warm'), (await now()).on], [null, null, null, null, LIGHTS.day.said]);
     const [other, lacks] = Object.entries(scenes).map(([s, l]) => [s, scenes.studio.find((x) => !l.includes(x))]).find(([, x]) => x) || [];
     if (other) { await open(`&scene=${other}&lit=${lacks}`); same(`${lacks} in ${other}`, [...await said('lit'), (await now()).on], [null, LIGHTS.day.said]); }
+    await open('&scene=studio&ring=gold'); const stop = async (id) => { await ev(`[...document.querySelectorAll('#roomCamera .sm-tile')].find((b) => b.textContent.trim() === ${JSON.stringify(id)}).click()`); await lib.sleep(2500); await page.frames(4, 60); };
+    await stop('In hand'); await stop('Wearer'); const once = await picture('ring-1'); await open('&scene=studio&ring=gold'); await stop('Wearer'); same('the wrist after the open hand is as it was', differs(once, await picture('ring-2')) < 60, true);
     same('no error in all of it', faults(), []);
     console.log(reasons.length ? `${reasons.length} of ${checked} failed` : `all ${checked} hold`); return reasons.length ? 1 : 0;
   });
