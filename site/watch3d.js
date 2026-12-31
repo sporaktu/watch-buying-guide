@@ -141,8 +141,8 @@
     const U = window.WBMUsd;
     const dec = (text) => (U ? U.decorateNodes(text) : [text]);
     const main = bit('p', bit('b', ...dec(d.price)), ' ' + d.about, d.source && ', ', d.source && from(d.source, d.url), '.', ...(d.note ? [' ', ...(U ? U.nodes(d.note) : [d.note])] : []), ...(d.more ? [' ', ...dec(d.more)] : []));
-    const m = P.market(id, worn);
-    cost.replaceChildren(main, ...(m ? [
+    const m = P.market(id, worn), sum = window.WBMPay && window.WBMPay.payNode(d.entry);
+    cost.replaceChildren(main, ...(sum ? [sum] : []), ...(m ? [
       ...m.lines.map(l => bit('p', bit('span', l.name), ' ', ...dec(l.text), l.source && ', ', l.source && from(l.source, l.url), l.end)),
       bit('p', bit('small', m.lines.length ? `Market prices are ${m.for ? `for ${m.for}. They’re ` : ''}approximate, and they move.` : `Grey market and used: ${m.for}.`)),
     ] : []), ...(d.rateNote ? [bit('p', bit('small', d.rateNote))] : []));
@@ -486,7 +486,7 @@
         onClose: () => { wantOpts(false); if (inRoom()) room.home(); else optBtn.focus({ preventScroll: true }); },
         priceOf: ref => {   // of the size the reference is one of
           const m = handle && handle.options && handle.options.model(ref);
-          return m && prices() ? prices().short(m.watch || idOf(dials.current()), { ref }) : '';
+          return m && prices() ? [prices().short(m.watch || idOf(dials.current()), { ref }), prices().total(m.watch || idOf(dials.current()), { ref })].filter(Boolean).join(' · ') : '';
         },
       });
       optPicker.el.id = 'dialOptsPanel';
@@ -546,7 +546,7 @@
     if (quiet) dials.arrive(lastFace); else dials.choose(lastFace);
   }
   /** The price of what the watch showing wears, as a sentence for a screen reader, or ''. */
-  const sayPrice = () => { const id = handle && handle.about && handle.about.id, w = id && prices() ? prices().label(id, wornBy(id)) : ''; return w && w + '.'; };
+  const sayPrice = () => { const id = handle && handle.about && handle.about.id, w = id && prices() ? [prices().label(id, wornBy(id)), prices().total(id, wornBy(id))].filter(Boolean).join(', ') : ''; return w && w + '.'; };
   // The controls under the stage: the watch list, the view list and Flat dials in the mode; the flat faces' list, Pin,
   // Randomize and 3D watch out of it.
   const canShareData = data => {
@@ -1023,7 +1023,7 @@
       // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
       watchList: {
         items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, also: sizesOf(f).map(s => s.watch) })), onPick: id => pickFace(faceOf(id)),
-        words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
+        words: listNameOf, label: (id, worn) => (prices() ? [prices().label(id, worn, true), prices().total(id, worn)].filter(Boolean).join(' · ') : ''),
         dress: (select, o) => listKit.then(m => m.dressSelect(select, { row: rowOf, count: countWords, filters: listFilters, ...o })),
       },
       priceOf: (id, worn) => (prices() ? prices().short(id, worn) : ''),
@@ -1248,7 +1248,7 @@
     return {
       handle: up, waiting: on && !up && failRow.hidden, flat: !on, worn: on && !!wristAsked, backCompare: !!(on && wristAsked && fromCmp), brand: w ? w.brand : '', name: w ? w.name : face,
       cool: coolNow(), steel: steelNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref, made,
-      price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
+      price: d ? { kind: d.kind, price: d.price, pay: d.entry } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
       configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && !optsAside && / versions$/.test(rowOf(id).choices),
       straps: up && about.straps || [], strap: up && up.strap, pinned: dials.pinned() === face, share: copyBtn && copyBtn.dataset.label || 'Copy link',

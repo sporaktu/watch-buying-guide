@@ -55,7 +55,8 @@ export function makeList(owner) {
   const filters = make('div', 'wl-filters', coolB, steelB);
   coolB.addEventListener('click', () => { cools = !cools; writeFilters(); build(); list.scrollTop = 0; });
   steelB.addEventListener('click', () => { steels = !steels; writeFilters(); build(); list.scrollTop = 0; });
-  const el = make('div', 'wl', make('div', 'wl-head', make('p', '', owner.title), count, close), ...(any ? [make('div', 'wl-top', ...(find ? [find] : []), any)] : find ? [find] : []), filters, make('div', 'wl-body', list, none, rail, bubble));
+  const paying = make('div', 'wl-pay');
+  const el = make('div', 'wl', make('div', 'wl-head', make('p', '', owner.title), count, close), paying, ...(any ? [make('div', 'wl-top', ...(find ? [find] : []), any)] : find ? [find] : []), filters, make('div', 'wl-body', list, none, rail, bubble));
   el.hidden = true;
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', owner.title);
   list.id = id; list.tabIndex = 0;
@@ -71,6 +72,8 @@ export function makeList(owner) {
   function build() {
     readFilters();
     const at = owner.current ? owner.current() : '', was = active && active.row.value;
+    const note = window.WBMPay && window.WBMPay.taxNote();
+    paying.replaceChildren(...(note ? [note] : []));
     items = []; groups = [];
     const rows = owner.rows(), markedCool = rows.filter((r) => r.cool), markedSteel = rows.filter((r) => r.steel);
     coolB.hidden = !markedCool.length || markedCool.length === rows.length; cools = cools && !coolB.hidden;
@@ -95,7 +98,11 @@ export function makeList(owner) {
         g.el.setAttribute('role', 'group'); g.el.setAttribute('aria-label', row.brand);
         groups.push(g);
       }
-      const priceSpan = (text) => { const s = make('span', 'wl-price'); if (window.WBMUsd) window.WBMUsd.decorate(s, text); else s.textContent = text; return s; };
+      const priceSpan = (text) => {
+        const s = make('span', 'wl-price'); if (window.WBMUsd) window.WBMUsd.decorate(s, text); else s.textContent = text;
+        if (row.total) s.append(' · ', make('b', 'wl-total', row.total));
+        return s;
+      };
       const words = make('span', 'wl-words', make('span', 'wl-name', row.name));
       if (row.cool || row.steel) {
         const line = [];
@@ -113,7 +120,7 @@ export function makeList(owner) {
       if (row.choices) o.append(make('span', 'wl-choices', row.choices));
       o.id = `${id}-${items.length}`;
       o.setAttribute('role', 'option'); o.setAttribute('aria-selected', String(row.value === at));
-      o.setAttribute('aria-label', [fullName(row), row.price, row.choices, row.cool && (cools ? `${row.cool.word}: ${row.cool.why}` : row.cool.word), row.steel && (steels ? `${row.steel.word}: ${row.steel.why}` : row.steel.word), row.more, row.note].filter(Boolean).join(', '));
+      o.setAttribute('aria-label', [fullName(row), row.price, row.total, row.choices, row.cool && (cools ? `${row.cool.word}: ${row.cool.why}` : row.cool.word), row.steel && (steels ? `${row.steel.word}: ${row.steel.why}` : row.steel.word), row.more, row.note].filter(Boolean).join(', '));
       const item = { row, el: o, text: plain(`${fullName(row)} ${row.more || ''} ${row.note || ''} ${row.cool ? row.cool.word : ''} ${row.steel ? `${row.steel.word} ${row.steel.why}` : ''}`), short: plain(row.name) };
       items.push(item); g.items.push(item); g.el.append(o);
     }

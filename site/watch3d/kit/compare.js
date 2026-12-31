@@ -258,8 +258,11 @@ export async function openCompare(page) {
   /** What the watch costs as it is worn, under its name. Before it is built, as it was asked for. */
   function cost(seat) {
     const p = ui.get(seat), P = page.prices(), worn = seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap, ...seat.want } : { ref: seat.asked, ...seat.want };
-    const text = P ? P.label(soldBy(seat, worn.ref), worn, most < 3) : '';   // fewer words on a phone
-    for (const h of [p.t, p.r]) { if (window.WBMUsd) window.WBMUsd.decorate(h.cost, text); else h.cost.textContent = text; }
+    const id = soldBy(seat, worn.ref), text = P ? [P.label(id, worn, most < 3), P.total(id, worn)].filter(Boolean).join(' · ') : '';   // fewer words on a phone
+    for (const h of [p.t, p.r]) {
+      if (window.WBMUsd) window.WBMUsd.decorate(h.cost, text); else h.cost.textContent = text;
+      if (P && window.WBMPay && P.total(id, worn)) h.cost.append(' ', window.WBMPay.taxButton('Change'));
+    }
   }
   /** Under the name: the reference or strap the watch wears, or is about to, and its price. */
   function told(seat) {
@@ -439,7 +442,7 @@ export async function openCompare(page) {
     openList(false); closeSides();
     p.picker ||= makePicker({
       onPick: (ref, words) => change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
-      priceOf: (ref) => (page.prices() ? page.prices().short(soldBy(seat, ref), { ref }) : ''),
+      priceOf: (ref) => (page.prices() ? [page.prices().short(soldBy(seat, ref), { ref }), page.prices().total(soldBy(seat, ref), { ref })].filter(Boolean).join(' · ') : ''),
       worn: () => seat.ref,
       onClose: () => {
         const from = openPicker?.seat, fp = from && ui.get(from);

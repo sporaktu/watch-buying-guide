@@ -750,6 +750,9 @@ html:has(.wl.sheet){overflow:hidden}
 .wl-words{flex:1;min-width:0;display:grid;gap:1px}
 .wl-name{font-weight:500;line-height:1.25}
 .wl-price,.wl-more,.wl-note{font-size:13px;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.wl-total{font-weight:600;color:var(--ink)}
+.wl-pay:empty{display:none}
+.wl-pay .pay-note{margin:0;padding:6px 12px;border-bottom:1px solid var(--rule);font-size:12.5px}
 .wl-note{color:var(--ink)}
 .wl-choices{flex:none;padding:3px 7px;border:1px solid var(--rule);font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 /* The mark of a cool movement (js/cool.js), always with its words: a ruby in its gold setting, as the pivots of a movement run in. */
@@ -1192,3 +1195,21 @@ html:has(.wl.sheet){overflow:hidden}
 html[data-shot="yes"] :is(.r-title,.r-low,.r-bar,.r-find,.r-pages){display:none!important}
 html[data-shot="yes"] :is(.mast>div:first-child,.dial-ctl,.dial-name,.dial-price,.dial-fail,.news-row,.dial-wrap>.watch-opts,.jump,.dock,.rail,.rail-shade,body>.wl,#dialStage>:not(canvas.watch3d)){visibility:hidden!important;pointer-events:none!important}
 html[data-shot="yes"]:not(:has(#dialStage.classic)) body{background:#0b0b0e}
+
+/* What a watch costs with tax (js/pay-view.js): the price as it was, what is added, then the total, larger. */
+.pay-block{display:flex;flex-direction:column;gap:1px;margin:8px 0 2px;letter-spacing:0;line-height:1.35}
+.pay-fine{display:block;font-size:13.5px;font-weight:400;color:var(--muted)}
+.pay-total{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.dial-price .pay-total b,.pay-total b{font-size:24px;font-weight:600;color:var(--ink);margin-right:4px}
+.pay-edit{font:inherit;font-weight:400;border:0;border-radius:0;background:transparent;padding:0;margin:0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;position:relative}
+.pay-edit::after{content:"";position:absolute;inset:-12px -8px}   /* a finger's target without taller lines */
+.pay-note{font-size:14px;color:var(--muted)}
+.pay-dlg{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px 18px 16px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 15px/1.4 var(--font);text-align:left}
+.pay-dlg::backdrop{background:rgba(0,0,0,.55)}
+.pay-dlg h2{margin:0 0 10px;font-size:19px;font-weight:500}
+.pay-dlg label{display:block;margin:0 0 10px;font-size:14px;color:var(--muted)}
+.pay-dlg input{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:3px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:400 17px/1 var(--font)}
+.pay-dlg p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.pay-acts{display:flex;flex-wrap:wrap;gap:8px}
+.pay-acts button{min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 15px/1 var(--font);cursor:pointer}
+.pay-acts button.pay-save{background:var(--ink);color:var(--ground)}

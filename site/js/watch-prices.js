@@ -7,6 +7,7 @@
 // lists show plain names. When the words are ready they are in window.WBMPrices and the document gets a wbm-prices event,
 // for the scripts that are not modules (watch3d.js, dials.js) and the kit, which is handed them by the page.
 
+import { OFF, money as dollars, openWords, payFor, totalWords } from './pay.js';
 import { CURRENCIES, formatApprox, getRates, parseProsePrices, rateNoteShort, startRates } from './usd.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -67,12 +68,12 @@ export function makePrices(list, rates = null) {
     const lines = watches.filter((w) => w.listed), own = known(watches.filter((w) => lines.some((l) => l.id === (w.line || w.id))).map((w) => w.id));
     return own.length ? `${lines.length} watches · ${own.reduce((n, id) => n + (list[id].versions || 1), 0)} versions` : '';
   }
-  /** The price in a list: "from $8,950" for a watch with choices (its cheapest version), else its own. */
-  function price(ids) {
+  /** The entry a list shows the price of, and whether it says "from": the cheapest version of a watch with choices. */
+  function listed(ids) {
     const own = known(ids);
-    if (!own.length) return '';
+    if (!own.length) return null;
     const sold = own.flatMap(entries).filter((e) => !e.state);
-    if (!choices(ids) || !sold.length) return shortWords(entry(own[0]), rates);
+    if (!choices(ids) || !sold.length) return { e: entry(own[0]), from: false };
     const inUsd = (e) => {
       const cur = e.currency || 'USD';
       if (cur === 'USD') return e.amount;
@@ -81,7 +82,18 @@ export function makePrices(list, rates = null) {
     };
     const byUsd = sold.every((e) => inUsd(e) != null);
     const key = byUsd ? inUsd : (e) => e.amount;
-    return `from ${money(sold.reduce((a, b) => (key(b) < key(a) ? b : a)))}`;
+    return { e: sold.reduce((a, b) => (key(b) < key(a) ? b : a)), from: true };
+  }
+  /** The price in a list: "from $8,950" for a watch with choices (its cheapest version), else its own. */
+  function price(ids) {
+    const at = listed(ids);
+    if (!at) return '';
+    return at.from ? `from ${money(at.e)}` : shortWords(at.e, rates);
+  }
+  /** What that comes to, to stand after it: "$9,308 with tax" (js/pay.js; the list says whose tax). '' where no total is shown. */
+  function priceTotal(ids) {
+    const at = !OFF && listed(ids), sum = at && payFor(at.e);
+    return !sum ? '' : sum.total == null ? openWords(sum) : `${dollars(sum.total)} with tax`;
   }
   /** The market figures for what it wears: { for, grey, used } of its group of versions, or null where none was looked up. */
   function group(id, worn = {}) {
@@ -103,7 +115,9 @@ export function makePrices(list, rates = null) {
     return { name, range, text: `${BASIS[m.basis]} ${m.count === 1 ? '' : 'about '}${range}${few}`, source: m.source, url: m.url, end: `, ${month(m.date)}${side}.`, foreign: !!approx };
   }
   return {
-    entry, choices, price, count,
+    entry, choices, price, priceTotal, count,
+    /** What the price of what it wears comes to, in a few words, to stand after it; '' where no total is shown. */
+    total: (id, worn) => (OFF ? '' : totalWords(entry(id, worn))),
     /** A watch's entry in a native list, where only text fits: "Rolex Datejust 41 · from $8,950 · 114 versions". */
     listName: (ids, name) => [name, price(ids), choices(ids)].filter(Boolean).join(' · '),
     /** The price of what it wears, with whose price it is and when: "$8,950 list price, Dec 2026"; tight, "$8,950 list, Dec 2026". */
@@ -134,7 +148,7 @@ export function makePrices(list, rates = null) {
         || (m && [m.grey, m.used].some((x) => x && x.low && formatApprox(x.low, x.high, x.currency, rates)))
       );
       return {
-        price: shortWords(e, rates), kind, about, source: e.source || '', url: e.url || '', note: e.note || '',
+        entry: e, price: shortWords(e, rates), kind, about, source: e.source || '', url: e.url || '', note: e.note || '',
         more: can ? `Customizable: ${can}${/^from/.test(from) ? `, ${from}` : ''}.` : '',
         rateNote: hasForeign ? rateNoteShort(rates) : '',
       };
@@ -159,9 +173,12 @@ export function start() {
   // The cool movements (cool.js), 904L steel list (steel.js) and exchange rates (usd.js) come with them, so that a list or the page is laid out once.
   const cool = (m) => Promise.all([import('./cool.js'), m.data('movements')]).then(([c, list]) => { window.WBMCool = c.makeCool(list); }, (e) => { console.warn('No marks for cool movements.', e); });
   const steel = (m) => Promise.all([import('./steel.js'), m.data('steel')]).then(([s, list]) => { window.WBMSteel = s.makeSteel(list); }, (e) => { console.warn('No marks for 904L steel.', e); });
-  return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m), steel(m), startRates()])).then(([list]) => {
+  // The totals are drawn by pay-view.js, for this file's own scripts and for those that are not modules (window.WBMPay).
+  const pay = () => import('./pay-view.js').then((p) => { window.WBMPay = p; }, (e) => { console.warn('No totals with tax.', e); });
+  return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m), steel(m), startRates(), pay()])).then(([list]) => {
     savedList = list;
     publish();
     document.addEventListener('wbm-rates', publish);
+    document.addEventListener('wbm-tax', publish);
   }).catch(() => { asked = null; }));
 }

@@ -43,6 +43,7 @@ html.comparing{overflow:hidden!important}
 .cmp-what:empty,.cmp-size:empty,.cmp-price:empty{display:none}
 .cmp-size,.cmp-price{color:inherit}
 .cmp-price .usd{color:var(--soft);font-size:.92em}
+.cmp .cmp-price .pay-edit{display:inline;min-height:0;min-width:0;border:0;padding:0;margin:0 0 0 4px;background:transparent;color:var(--soft);font:inherit;text-decoration:underline;text-underline-offset:3px}
 .cmp-tile button,.cmp-tile select{background:transparent;color:inherit;border-color:var(--line)}
 .cmp-tile select option{background:var(--paper);color:var(--ink)}
 .cmp-tile button:hover,.cmp-tile select:hover{background:transparent;border-color:currentColor}
