@@ -17,7 +17,7 @@ const VERTEX = 'varying vec3 vDir; void main() { vDir = position; gl_Position = 
 // The watch's axes: +Z the viewer, +Y the ceiling; metres from the watch. 1 is a white wall in daylight.
 const FRAGMENT = `varying vec3 vDir;
   const vec3 DAY = vec3( 0.96, 1.0, 1.05 ), LAMP = vec3( 1.08, 0.98, 0.84 );
-  const float WALL = 0.42, CEILING = 0.18, PANEL = 3.0, SUN = 0.6, TABLE = 1.1;
+  const float WALL = 0.42, CEILING = 0.18, PANEL = 2.2, SUN = 0.6, TABLE = 1.1;
   float box( vec2 p, vec2 a, vec2 b ) { vec2 s = smoothstep( a - 0.015, a + 0.015, p ) * ( 1.0 - smoothstep( b - 0.015, b + 0.015, p ) ); return s.x * s.y; }
   // a tall window of n panes, with dark bars between them and one across
   float panes( vec2 p, vec2 a, vec2 b, float n ) {
@@ -29,8 +29,9 @@ const FRAGMENT = `varying vec3 vDir;
     float k = min( t.x, min( t.y, t.z ) ); vec3 p = d * k;
     if ( k == t.y ) {
       if ( d.y > 0.0 ) {      // the ceiling: rows of light panels across it, so that a curved link or bezel shows bands
-        float row = fract( ( p.z + 3.0 ) / 0.78 );
-        c = vec3( CEILING ) + LAMP * PANEL * smoothstep( 0.06, 0.085, row ) * smoothstep( 0.48, 0.455, row ) * ( box( p.xz, vec2( - 1.55, - 2.8 ), vec2( - 0.5, 2.8 ) ) + box( p.xz, vec2( 0.4, - 2.8 ), vec2( 1.45, 2.8 ) ) );
+        // the middle row stands three quarters of a step off, so a link seen from the front has a light in it too
+        float mid = box( p.xz, vec2( - 0.45, - 2.8 ), vec2( 0.45, 2.8 ) ), row = fract( ( p.z + 3.0 ) / 1.3 + 0.75 * mid );
+        c = vec3( CEILING ) + LAMP * PANEL * smoothstep( 0.06, 0.085, row ) * smoothstep( 0.48, 0.455, row ) * ( box( p.xz, vec2( - 1.6, - 2.8 ), vec2( - 0.62, 2.8 ) ) + mid + box( p.xz, vec2( 0.62, - 2.8 ), vec2( 1.6, 2.8 ) ) );
       } else c = vec3( 0.10, 0.09, 0.08 ) + DAY * 1.2 * smoothstep( 1.0, 2.6, p.z ) * smoothstep( - 2.1, - 1.9, p.x ) * smoothstep( - 0.5, - 0.7, p.x );      // the floor, with daylight from the glazed door
     } else {
       c = vec3( WALL ) * mix( 0.45, 1.15, smoothstep( - 1.2, 0.8, p.y ) );
@@ -49,7 +50,7 @@ const FRAGMENT = `varying vec3 vDir;
     }
     if ( d.y < 0.0 ) {      // a pale table top before the viewer, 45 cm under the watch, with a dark book on it
       float h = 0.45 / - d.y; vec2 q = d.xz * h;
-      if ( h < k ) { float on = box( q, vec2( - 1.25, 0.28 ), vec2( 0.45, 1.3 ) ); c = mix( mix( c, DAY * TABLE, on ), vec3( 0.02 ), on * box( q, vec2( - 0.2, 0.42 ), vec2( - 0.02, 0.7 ) ) ); }
+      if ( h < k ) { float on = box( q, vec2( - 1.25, 0.28 ), vec2( 1.25, 1.3 ) ); c = mix( mix( c, DAY * TABLE * mix( 1.0, 0.45, smoothstep( 0.35, 0.55, q.x ) ), on ), vec3( 0.09 ), on * box( q, vec2( - 0.2, 0.42 ), vec2( - 0.02, 0.7 ) ) ); }
     }
     gl_FragColor = vec4( c * GAIN, 1.0 );
   }`;
@@ -90,6 +91,14 @@ function gild(m, gold) {
   m.customProgramCacheKey = () => `real room gold ${gold.join(' ')}`;
 }
 
+/** Fine grooves (userData.grooves, 0 to 1): a flank mirrors the flank across from it as much as the room, which evens out its light. */
+function groove(m, share) {
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+    radiance = mix( radiance, getIBLRadiance( geometryViewDir, geometryNormal, 1.0 ), ${f(share)} );`); };
+  m.customProgramCacheKey = () => `${key} grooves ${share}`;
+}
+
 /** What metal `m` is without light of its own: how it is made, or null when it has none and stays as it is. */
 function kindOf(m) {
   const key = String(m.customProgramCacheKey()), gold = goldOf(key), c = m.color, hooked = m.onBeforeCompile !== HOOK;
@@ -121,7 +130,8 @@ function plain(m) {
   if (kind.own && kind.grained) { n.roughness = BRUSHED; n.anisotropy = STREAK; }
   if (kind.titanium) { n.roughness = TITANIUM.roughness; n.anisotropy = TITANIUM.streak; } else if (kind.grained) n.anisotropy = Math.min(n.anisotropy, STREAK);
   if (kind.gold) gild(n, kind.gold);
-  const made = `${m.version} ${kind.key}`; if (n.madeOf !== made) { n.madeOf = made; n.needsUpdate = true; }
+  if (m.userData.grooves) groove(n, m.userData.grooves);
+  const made = `${m.version} ${kind.key} ${m.userData.grooves || 0}`; if (n.madeOf !== made) { n.madeOf = made; n.needsUpdate = true; }
   return n;
 }
 /** The watch's own material of one put on here, or undefined. */
