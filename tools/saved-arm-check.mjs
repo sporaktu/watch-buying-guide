@@ -11,7 +11,10 @@
 //   8. blocked storage does not throw, still gives a random arm, and Save says it could not save;
 //   9. old stored keys (including wbm-wrist-sleeve / polo and wbm-wrist-mm-f alone) are carried over as saved;
 //  10. light=real in the address survives Save, Save changes, New random, Forget, unpinning a link, Copy link and Back to watch;
-//  11. Wrist settings fits cleanly at desktop (1440x900) and phone (390x844, 360x640) in every state (<= 457 px on phones).
+//  11. Wrist settings fits cleanly at desktop (1440x900) and phone (390x844, 360x640) in every state (<= 457 px on phones);
+//  12. 500 seeded draws of each arm, and 500 of either, stay inside ARM_RANGES (wrist-look.js), weighted to the middle;
+//  13. a hand-set value outside those limits still applies, from the controls or an address, and saves;
+//  14. a random arm switched to the other one brings its drawn hair inside that arm's limits, but not hair set by hand.
 //
 //   node tools/saved-arm-check.mjs http://127.0.0.1:8951/
 
@@ -284,6 +287,74 @@ await lib.run(async () => {
     await until(`!document.getElementById('roomScene').hidden`, 'Scene menu open');
     const realMarked = await ev(`[...document.querySelectorAll('#roomScene [aria-pressed="true"]')].some(b => /Real room/i.test(b.textContent))`);
     check(realMarked, 'watch-only Scene > Light still marks Real room after returning from wrist');
+
+    // 12. The limits of the draw. In the page, so that it is the site's own module
+    await open(WATCH, 'wrist=1&seed=usual');
+    const limits = await ev(`(async () => {
+      const L = await import('${base}watch3d/kit/wrist-look.js'), out = { bad: [], arms: {} };
+      for (const want of ['m', 'f', null]) for (let i = 1; i <= 500; i++) {
+        const a = L.randomArm('check-' + i, want ? { arm: want } : undefined), R = L.ARM_RANGES[a.arm], within = (v, [lo, hi]) => v >= lo && v <= hi;
+        if ((want && a.arm !== want) || !within(a.mm, R.mm) || !(within(a.hair, R.hair) || (R.bare && a.hair === 0)) || !R.shirts.includes(a.shirt) || !R.rings.some(([r]) => r === a.ring)) out.bad.push([want, i, a.arm, a.mm, a.hair, a.shirt, a.ring]);
+        if (want) (out.arms[want] ||= []).push([a.mm, a.hair]);
+      }
+      for (const k of ['m', 'f']) {
+        const R = L.ARM_RANGES[k], A = L.ARMS[k], mms = out.arms[k].map((x) => x[0]), third = (R.mm[1] - R.mm[0]) / 3;
+        out.arms[k] = { inSliders: R.mm[0] >= A.least && R.mm[1] <= A.most && R.hair[0] >= 0 && R.hair[1] <= 100, mm: [Math.min(...mms), Math.max(...mms)], hair: Math.max(...out.arms[k].map((x) => x[1])), table: R,
+          middle: mms.filter((v) => v >= R.mm[0] + third && v <= R.mm[1] - third).length / mms.length, said: L.hairSaid(R.hair[1]) };
+      }
+      out.usualHair = L.HAIR;
+      return out;
+    })()`);
+    check(limits.bad.length === 0, '1500 seeded draws stay inside the table', JSON.stringify(limits.bad.slice(0, 5)));
+    for (const k of ['m', 'f']) {
+      const a = limits.arms[k];
+      check(a.inSliders, `${k}: the table lies within what the controls offer`, JSON.stringify(a.table));
+      check(a.middle > 0.45, `${k}: wrist sizes are weighted to the middle third`, String(a.middle));
+      check(a.mm[0] <= a.table.mm[0] + 2 && a.mm[1] >= a.table.mm[1] - 2, `${k}: draws reach both ends of the wrist range`, JSON.stringify(a.mm));
+    }
+    check(limits.arms.f.hair < limits.usualHair && ['Very light', 'Light'].includes(limits.arms.f.said), 'the feminine draw never has more than light hair, under the usual amount', JSON.stringify(limits.arms.f));
+
+    // 13. Hand-set values outside the draw's limits
+    const setHair = async (n) => { await ev(`(() => { const s = document.querySelector('.w3-wrist input[type=range]'); s.value = '${n}'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await page.frames(3, 60); };
+    await clearStorage();
+    await open(WATCH, 'wrist=200&arm=f&hair=90');
+    await openSettings();
+    const far = await readArm();
+    same('an address outside the limits applies as written', [far.arm, far.size, far.hair], ['Feminine', '7.9 in · 20.0 cm', 90]);
+    await pressBtn('Save this arm');
+    await open(WATCH, 'wrist=1');
+    await openSettings();
+    const kept = await readArm();
+    same('and saves as written', [kept.stateNow, kept.arm, kept.size, kept.hair], ['Your saved arm', 'Feminine', '7.9 in · 20.0 cm', 90]);
+    await clearStorage();
+    await open(WATCH, 'wrist=1');
+    await openSettings();
+    await pressBtn('Arm: Feminine');
+    await setHair(90);
+    await pressBtn('Arm: Masculine');
+    await pressBtn('Arm: Feminine');
+    same('hair set by hand goes with the visitor to the other arm', (await readArm()).hair, 90);
+    await pressBtn('Save this arm');
+    await open(WATCH, 'wrist=1');
+    await openSettings();
+    same('hair set by hand outside the limits saves', [(await readArm()).arm, (await readArm()).hair], ['Feminine', 90]);
+
+    // 14. Switching a random arm
+    await clearStorage();
+    let hairy = null;
+    for (let i = 0; i < 20 && !hairy; i++) {
+      await open(WATCH, 'wrist=1');
+      await openSettings();
+      const a = await readArm();
+      if (a.arm === 'Masculine' && a.hair > limits.arms.f.table.hair[1]) hairy = a;
+    }
+    check(!!hairy, 'drew a masculine arm with more hair than the feminine limit');
+    if (hairy) {
+      await pressBtn('Arm: Feminine');
+      same('switched to the feminine arm, the drawn hair comes down to its limit', (await readArm()).hair, limits.arms.f.table.hair[1]);
+      await pressBtn('Arm: Masculine');
+      same('and back again, it is as drawn', (await readArm()).hair, hairy.hair);
+    }
 
     // 9. Phone layout audit across all states (390x844 and 360x640)
     await clearStorage();
