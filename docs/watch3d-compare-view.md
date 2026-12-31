@@ -57,6 +57,7 @@ Opening Configure gives the panel room of its own rather than laying it over the
 | `site/watch3d.js` | `compare()` and `back()`: opening, leaving, Back and Forward |
 
 All of it is fetched when the view is first opened. `document.querySelector('.cmp').report()` gives what is drawn, for tools. `node tools/compare-steady-check.mjs` checks that side-by-side tiles stand steady at fractional display scales (paused and turning, three and four watches).
+`node tools/phone-metal-check.mjs <site-url>` compares watches at phone and tablet size in every order and fails when one loses its metal beside another.
 
 ## Scale
 
