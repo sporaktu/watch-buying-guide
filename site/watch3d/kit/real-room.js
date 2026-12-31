@@ -107,7 +107,9 @@ function kindOf(m) {
   const glows = Math.max(m.emissive.r, m.emissive.g, m.emissive.b) * m.emissiveIntensity > 0.001;
   const steel = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 0.05 && Math.abs(c.g - STEEL.g) < NEAR;
   const grained = !!(m.defines && 'BRUSHED_ROOM' in m.defines) || m.anisotropy > 0.1;
-  const pale = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 0.05 && c.g > STEEL.g && !m.userData.alloy && !(m.map && !grained);      // steel made paler to suit a light of its own; userData.alloy names a metal that is paler than steel
+  // Steel made paler to suit a light of its own. Not: a metal paler than steel (userData.alloy names it), ceramic (less than all metal), or
+  // white with its colour in a picture or in the corners.
+  const pale = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 0.05 && c.g > STEEL.g && c.g < 0.98 && m.metalness > 0.9 && !m.userData.alloy && !(m.map && !grained);
   const kept = hooked && !own;      // its shader does something else than light: a shape, a pattern
   return own || glows || steel || pale || grained || gold ? { key, gold, own, kept, steel, pale, grained, titanium: grained && !gold && m.roughness > 0.4 && c.g < 0.36, polished: !grained && m.roughness < 0.2 } : null;
 }
