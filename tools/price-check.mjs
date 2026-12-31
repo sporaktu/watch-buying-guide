@@ -8,7 +8,8 @@
 //   4. 0% works;
 //   5. a price bought from abroad shows its duty, fees and tax, with the date the rates were read; Horage's shows the offer;
 //   6. the list of watches and the picks come in the same order with totals on and off (?tax=off);
-//   7. totals are read out in whole dollars, with cents only in "How it adds up", and a watch no longer sold new has none.
+//   7. totals and a picks card's lines are in whole dollars that add up, with cents only in "How it adds up", and a watch
+//      no longer sold new has no total.
 //
 //   node tools/price-check.mjs [site-url]        without an address only the sums      (settings: tools/watch3d-browser.mjs)
 //
@@ -16,7 +17,7 @@
 // the site at site-url serves, so the check passes against a deploy, whose exchange rates are refreshed daily.
 
 import { readFileSync } from 'node:fs';
-import { payFor, cleanTax, priceFromWords, DEFAULT_TAX, money, whole, totalWords, dayWords } from '../site/js/pay.js';
+import { payFor, cleanTax, priceFromWords, DEFAULT_TAX, money, whole, totalWords, dayWords, wholeLines } from '../site/js/pay.js';
 import { isFreshRates } from '../site/js/usd.js';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
@@ -70,6 +71,20 @@ await lib.run(async () => {
   check(gone.state === 'discontinued' && gone.amount > 0 && sum(gone, 4) === null && totalWords(gone) === '', 'a watch no longer sold new has no total on its last list price');
   check(whole(6602.24) === '$6,602' && whole(4798.35) === '$4,798' && whole(2128.5) === '$2,129', 'a total is read out in whole dollars');
   const paid = sum({ amount: 1245, direct: 'farer' }, 4);
+  const card = (s) => { const w = wholeLines(s); return [w.base, ...w.lines.map((l) => l.amount)].join(' '); };
+  check(card(sum({ amount: 1980 }, 7.5)) === '1980 149' && card(paid) === '1245 155 50', `a card's lines add up in whole dollars: $1,980 + $149 = $2,129, and Farer's $1,245 + $155 + $50 = $1,450 (${card(paid)})`);
+  const picks = JSON.parse(readFileSync(new URL('../site/data/picks.json', import.meta.url), 'utf8')).picks;
+  const off = [], counted = [];
+  for (const p of picks) for (const rate of [0, 4, 7.5, 8.9]) {
+    const price = priceFromWords(p.price), s = price && sum({ ...price, state: p.state, direct: p.direct, offer: p.offer }, rate);
+    if (!s || s.total == null) continue;
+    for (const one of [s, s.offer].filter(Boolean)) {
+      const w = wholeLines(one), parts = [w.base, ...w.lines.map((l) => l.amount)], exact = [one.base, ...one.lines.map((l) => l.amount)];
+      counted.push(p.model);
+      if (parts.reduce((a, b) => a + b, 0) !== Math.round(one.total + 1e-6) || parts.some((n, i) => !Number.isInteger(n) || Math.abs(n - exact[i]) >= 1)) off.push(`${p.model} at ${rate}%`);
+    }
+  }
+  check(counted.length > 100 && !off.length, `every pick's lines add up to its total (${counted.length} sums; ${off.slice(0, 3).join(', ') || 'none off'})`);
   same(paid, 1245, 'duty 155.63, tax 49.8', 1450.43, 'Farer, duty paid with no other import charge');
   check(paid.notes.includes('Customs fees included, says Farer.'), 'and says Farer says so');
   check(sum({ amount: 2600, direct: 'farer' }, 4).lines.some((l) => l.id === 'fees'), 'over $2,500, where Farer says more may follow, the fee line is back');
@@ -165,6 +180,8 @@ await lib.run(async () => {
     const picks = await ev(`JSON.stringify([...document.querySelectorAll('.card')].map((e) => e.textContent.replace(/\\s+/g, ' ')))`).then(JSON.parse);
     const formex = picks.find((t) => t.includes('Essence 39') && t.includes('$1,980'));
     check(!!formex && formex.includes('$2,129') && !formex.includes('$2,129.') && formex.includes('Fulton County'), 'a picks card has the total with the kept rate');
+    const centsLines = await ev(text('.card .pay-block'));
+    check(centsLines.includes('estimated total') && !cents.test(centsLines), `no picks card has a line in cents (${(centsLines.match(cents) || [''])[0]})`);
     const farer = picks.find((t) => t.includes('Resolute III'));   // Farer adds duty at its checkout
     const farerTotal = comes({ amount: 1245, direct: 'farer' }, 7.5), percent = theirDuties.rates[theirDuties.sellers.farer.origin];
     check(!!farer && [farerTotal, `import duty, estimate at ${percent}%`, read, 'Customs fees included, says Farer.'].every((w) => farer.includes(w)), 'a pick with duty on top has the duty, its date and a total');

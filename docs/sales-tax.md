@@ -1,7 +1,8 @@
 # What a watch costs: price plus sales tax
 
 Wherever a watch's price is shown, the site adds the visitor's sales tax and shows an estimated total, read out in whole
-dollars ($6,602). The cents are in "How it adds up" and in the lines of a picks card.
+dollars ($6,602). A picks card's lines are whole dollars too, rounded so that they add up to its total. The cents are in
+"How it adds up".
 
 A watch no longer sold new (`"state": "discontinued"`, in either price file) gets no total anywhere: its last list price is
 shown and marked as such, with the grey-market figure where there is one.
