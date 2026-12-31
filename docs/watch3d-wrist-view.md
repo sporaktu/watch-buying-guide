@@ -562,7 +562,9 @@ the fall behind it is as sharp as the lamp is small. A coarser table or single r
 **Always a circle.** The owner again: "on the real watch its always circles because the light hits the edge of the round crystal at different angles". The edge is
 the image of a round, level rim in parallel light, so it must be a circle of one size at every height, and only its place may change. On the Resolute it is: 16.4 to 16.6 mm
 in radius from 15 degrees to 75, pushed 6 mm off the middle at 20 degrees and under 1 mm at 65, and off a true circle by some 0.04 mm on average.
-Anything else in that place (hooks, kinks, dotted lines, a second arc from one lamp) is a fault of the tracing, not of the crystal.
+Hooks, kinks or dotted lines in that place are a fault of the tracing, not of the crystal. Two things are not: an underside that rounds down over a millimetre or more
+(the Patek 5172G) draws a second, fainter circle close beside the first, and a dome that is still steep at its very rim (the Baltic with the blue and gilt dial, 0.44 in 1)
+bends the edge itself, so that in low light it is egg-shaped. A very deep dome (the Timex Marlin) draws its circle in by half a millimetre as the light rises.
 
 **Where they meet.** The lit disc is the image of the crystal's rim moved along the light. Every light's crescent lies between that image and the rim itself, so its two
 horns end on the rim, at right angles to that light. All lights share the one rim and turn about its middle, so two lamps that stand in nearly the same
@@ -578,12 +580,12 @@ needs bright things to mirror, so `mirror` says how many times brighter its own 
 **Undersides.** Many watches were built with a flat or guessed underside, since nobody sees it. Traced as it stands, that is a burning glass with a hot
 spot in the middle of the dial. So an underside is taken to fall at least 0.94 as far as its dome. A crystal is sapphire (bends light by 1.77) unless its material has
 `ior: 1.49`, which is acrylic. The upright side of a sapphire is ground, not polished, so what goes through it is dimmed and spread (`EDGE`, `SPREAD`), and so is what meets the steep end of the shoulder and the last half millimetre of the underside (`CORNER`). These figures and `EASE` are set
-beside photographs, and are the same for every watch.
+beside photographs, and are the same for every watch. A crystal that is not round is known only on a grid of a quarter of a millimetre, so what it draws is blurred by a third of one.
 
 Left out: the magnifier over a date, and the coloured flash of the coating against reflections.
 
 `tools/lens-check.mjs` checks that a flat crystal has none, that the Resolute has it in the sun and that it turns with the light, and that
-the lit disc's edge is a circle of one size at four heights of the light; with `all` it opens every watch and does the same there.
+the lit disc's edge is a circle of nearly one size at four heights of the light; with `all` it opens every watch and does the same there.
 
 ### The scenes
 
