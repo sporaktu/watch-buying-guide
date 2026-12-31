@@ -76,7 +76,7 @@ const under = {
     fragmentShader: `varying vec3 vP; uniform float gain; ${OPEN} void main() {
       vec3 c = openAt( normalize( vP ) );
       #ifdef STEEL      // light and dark pulled apart for metal, as in the other rooms (forSteel in wrist-room.js), round what the sky and the ground come to; most of the sky's blue goes, or gold turns olive
-        float l = max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = dot( 0.42 * hor + 0.30 * zen + 0.12 * ground, vec3( 0.2126, 0.7152, 0.0722 ) );
+        float l = max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = SEEN * dot( 0.42 * hor + 0.30 * zen + 0.12 * ground, vec3( 0.2126, 0.7152, 0.0722 ) );
         c = mix( c, vec3( l ), mix( 0.2, 0.75, smoothstep( 0.0, 0.25, ( c.b - c.r ) / l ) ) ) * clamp( pow( l / middle, ${f(APART_OPEN - 1)} ), 0.18, 1.7 );
       #endif
       gl_FragColor = vec4( c * gain, 6.0 );
