@@ -729,7 +729,7 @@
    "brandKey": "Baltic",
    "origin": "France",
    "model": "Aquascaphe Bronze, gradient brown dial",
-   "price": "$790",
+   "price": "€645",
    "direct": "baltic",
    "priceNote": " on rubber strap",
    "chips": ["Bronze diver","39mm","Under $800"],
@@ -740,7 +740,7 @@
     {
      "name": "Baltic website",
      "url": "https://baltic-watches.com/en/products/aquascaphe-bronze-brown",
-     "note": "price not shown to US visitors; delivery mid-December"
+     "note": "€645 on rubber, delivery in 3 to 5 days"
     },
     {
      "name": "Time+Tide shop",
