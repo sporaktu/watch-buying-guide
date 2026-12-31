@@ -26,13 +26,15 @@ const AMBER = [0.05, 0.026, 0.006];   // [R] what gold keeps in its blacks: the 
 const HAND = worn(ROOMS.hand(TWELVE, 10)), STICK = worn(ROOMS.hand(TWELVE, 26.5));     // how far the facets lean: hands.js (drop over half the width), dial.js (stick())
 const SOFT = { band: BAND, satin: SATIN };
 
+const PLAIN = 0.52;                // [E] the brushing's rooms are drawn for the display case, which shows 0.3 of them (caselight.js); the plain studio light shows this much
+
 /** A room as an environment map, for the plain studio light. */
 function baked(renderer, room) {
   const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, toneMapped: false, depthWrite: false,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `varying vec3 vDir; ${room}\nvoid main() { gl_FragColor = vec4( vec3( room( normalize( vDir ) ) ), 1.0 ); }`,
+    fragmentShader: `varying vec3 vDir; ${room}\nvoid main() { gl_FragColor = vec4( vec3( ${PLAIN.toFixed(2)} * room( normalize( vDir ) ) ), 1.0 ); }`,
   });
   scene.add(new THREE.Mesh(geo, mat));
   const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 256 });

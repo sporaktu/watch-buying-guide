@@ -6,7 +6,7 @@
 //   LINKS  what bends along the band or round the crown: the slim rows, the clasp's cover, the crown
 //   FLANK  the upright walls: the case's flanks, the sides of the bracelet and of the clasp
 //   LANDS  what lies round the dial: the bezel's flats and ribs, its bevels, the ring inside it
-//   FACE   small flat tops: applied numerals, the hands' hubs. The hands and sticks take the kit's own room for them (kit/facet.js)
+//   FACE   small flat tops: applied numerals, the hands' hubs. White from straight ahead and from the opening view, or steel numerals are lost on a dark dial. The hands and sticks take the kit's own room for them (kit/facet.js)
 //   BAND, SATIN   the brushed links, and the brushed case: broad and soft, a step under the polish, so that the two never read alike
 const ANGLES = 'float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) );';
 
@@ -54,7 +54,7 @@ export const LANDS = averaged(`float turn = atan( d.x, d.y );
       v = mix( v, 0.62, smoothstep( 0.955, 0.985, d.z ) );`);
 
 export const FACE = worn(`float up = dot( d.xy, vec2( - 0.34, 0.94 ) ), over = dot( d.xy, vec2( 0.94, 0.34 ) );
-    return mix( 0.07, 1.25, smoothstep( - 0.3, 0.14, up + 0.35 * over ) ) * mix( 1.0, 0.62, smoothstep( 0.25, 0.7, up ) );`);
+    return mix( 0.07, 1.25, smoothstep( - 0.66, - 0.26, up + 0.35 * over ) ) * mix( 1.0, 0.62, smoothstep( 0.25, 0.7, up ) );`);
 
 /** As whole functions, for the map in the studio light and for keepLight() (families/datejust/caselight.js) in the display case. */
 const whole = (body) => `\nfloat room( vec3 d ) { ${ANGLES} ${body} }`;
