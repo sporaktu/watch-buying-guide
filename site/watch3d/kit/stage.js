@@ -933,7 +933,7 @@ export async function mount(container, options = {}) {
     // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
     // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
     function setNight(on, instant) {
-      const two = worn && wrist.own(); if (two) { setWristLook({ lit: two[on > 0.5 || on === true ? 1 : 0] }); return; }      // a scene whose day and night are two of its lights
+      const two = worn && wrist.own(); if (two) { setWristLook({ lit: two[on > 0.5 || on === true ? 1 : 0] }); tellNight(); return; }      // a scene whose day and night are two of its lights; the page is told so even when that light is on already, or it goes on asking
       if (worn && wrist.look.lit) { wrist.setLook({ lit: '' }); wrist.turned(); night.set(0, true); relight(true); toldWrist(); }      // the room's own day or evening again, out of another light
       const to = typeof on === 'number' ? Math.max(0, Math.min(1, on)) : (on ? 1 : 0);
       const now = !!instant || reducedMotion || frozen || !raf;
