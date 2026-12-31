@@ -8,12 +8,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const eur = JSON.parse(readFileSync(path.join(repo, 'site/data/rates.json'), 'utf8')).rates.EUR;
 
 function usdOf(p) {
   let m = (p.price || '').match(/\$([\d,]+)/);
   if (m) return Number(m[1].replace(/,/g, ''));
   m = (p.priceNote || '').match(/about\s*\$([\d,]+)/i);
-  return m ? Number(m[1].replace(/,/g, '')) : null;
+  if (m) return Number(m[1].replace(/,/g, ''));
+  m = (p.price || '').match(/€([\d,]+)/);
+  return m ? Math.round(Number(m[1].replace(/,/g, '')) * eur) : null;
 }
 
 function thickOf(p) {

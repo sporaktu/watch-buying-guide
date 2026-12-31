@@ -18,9 +18,10 @@ const THUMB = { line: [[31, -21, -7], [60, -60.5, -14], [82, -83.5, -20.5], [102
 const PADS = [[-0.6, 4], [-0.28, 5], [-0.08, 8], [0.12, 10.2], [0.4, 10.6], [0.6, 11.3], [0.82, 10.6], [1, 8.8], [1.2, 9.7], [1.46, 10.4], [1.78, 9.4], [2, 7.9], [2.2, 8.9], [2.5, 9.6], [2.8, 8.9], [3, 7.8]];
 
 /** The three folds of a palm, thumb's side first: where each runs, how deep it is. They part the ball of the thumb from the hollow, the
- *  hollow from the pads, and the pads from the middle of the palm. */
+ *  hollow from the pads, and the pads from the middle of the palm. The third figure is how deep it is modelled, where that is less: the ball of
+ *  the thumb rolls straight down to its line, and a trough there would leave a lit strip between its shaded side and the line. */
 export const FOLDS = [
-  [1.5, [[98, -37], [94, -24], [84, -11], [70, -3], [54, 0], [39, -2]]],
+  [1.5, [[98, -37], [94, -24], [84, -11], [70, -3], [54, 0], [39, -2]], 0.5],
   [1.0, [[97, -35], [94, -19], [87, -2], [77, 13], [67, 27]]],
   [1.2, [[119, -15], [111, -3], [103, 12], [98, 26], [96, 41]]],
 ];
@@ -29,7 +30,7 @@ export function through(points, n = 12) {
   const out = []; for (let i = 0; i < points.length - 1; i++) { const a = points[max(0, i - 1)], b = points[i], c = points[i + 1], d = points[min(points.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const u = k / n; out.push(b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u))); } }
   out.push(points[points.length - 1]); return out;
 }
-const LINES = FOLDS.map(([deep, points]) => [deep, through(points)]);
+const LINES = FOLDS.map(([deep, points, cut = deep]) => [cut, through(points)]);
 
 /** The palm's height towards whoever looks into it, over the middle of the hand, at x and y. */
 function palmAt(x, y) {
@@ -130,17 +131,23 @@ export function palmMap(rand) {
   const line = (points, v, r, sway, blood) => {
     const l = through(points, 24), bow = wander(5), side = wander(2.2), deep = wander(6); let along = 0;
     for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], d = hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / (r * 0.5)), t = i / l.length, end = ease(0, 0.14, t) * (1 - ease(0.7, 1, t)), nx = -(b[1] - a[1]) / (d || 1), ny = (b[0] - a[0]) / (d || 1);
-      for (let k = 0; k < n; k++) { const f = k / n, s = along + d * f, o = sway * (bow(s) + 0.4 * side(s)), x = a[0] + (b[0] - a[0]) * f + nx * o, y = a[1] + (b[1] - a[1]) * f + ny * o, w = end * (0.75 + 0.7 * deep(s)); dab(high, x, y, r, -v * w * 0.36); dab(red, x, y, r * 1.5, blood * w * 0.17); }
+      for (let k = 0; k < n; k++) { const f = k / n, s = along + d * f, o = sway * (bow(s) + 0.4 * side(s)), x = a[0] + (b[0] - a[0]) * f + nx * o, y = a[1] + (b[1] - a[1]) * f + ny * o, w = end * (0.75 + 0.7 * deep(s)); dab(high, x, y, r, -v * w * 0.36); dab(red, x, y, r * 1.15, blood * w * 0.22); }
       along += d; }
   };
-  for (const [deep, points] of FOLDS) { line(points, 0.4 * deep, 0.42, 0.7, 0.85); line(points.map(([x, y], i) => [x + 1.1 + 0.6 * (i % 2), y + 0.9]), 0.12, 0.24, 1.2, 0.3); }
-  for (const [v, r, points] of BENDS) line(points, v, r, 0.5, 1.5 * v);
-  for (const [v, points] of FINE) line(points, 0.11 * v, 0.28, 2.2, 0.34 * v);
+  for (const [deep, points] of FOLDS) { line(points, 0, 1.25, 0.3, 0.26 * deep);      // the floor of a fold lies in shade: without it a pale strip runs beside the line
+    line(points, 0.4 * deep, 0.42, 0.45, 0.56); }
+  for (const [v, r, points] of BENDS) line(points, v, r, 0.5, r > 1 ? v : min(0.55, 3 * v));      // seen by their colour more than by their depth
+  for (const [v, points] of FINE) line(points, 0.11 * v, 0.28, 2.2, 0.6 * v);
   // fine short lines all over, most of them across the hand
-  for (let i = 0; i < 150; i++) { const x = 34 + rand() * 90, y = -58 + rand() * 98, a = (y < -18 ? 0.9 : 1.5) + (rand() + rand() - 1) * 1.1, l = 3 + rand() * 7; line([[x, y], [x + Math.cos(a) * l / 2 + rand() - 0.5, y + Math.sin(a) * l / 2 + rand() - 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], 0.016 + 0.018 * rand(), 0.22, 0.6, 0.05 + 0.06 * rand()); }
+  for (let i = 0; i < 150; i++) { const x = 34 + rand() * 90, y = -58 + rand() * 98, a = (y < -18 ? 0.9 : 1.5) + (rand() + rand() - 1) * 1.1, l = 3 + rand() * 7; line([[x, y], [x + Math.cos(a) * l / 2 + rand() - 0.5, y + Math.sin(a) * l / 2 + rand() - 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], 0.016 + 0.018 * rand(), 0.22, 0.6, 0.07 + 0.09 * rand()); }
   // the heel, the ball of the thumb and the pads are red, the hollow is pale and a little yellow; blotches over all of it
   for (const [x, y, r, v] of [[52, 30, 13, 0.34], [70, 34, 12, 0.3], [88, 36, 10, 0.24], [54, -40, 17, 0.17], [70, -46, 15, 0.17], [112, -18, 7, 0.26], [116, 3, 7, 0.26], [110, 23, 7, 0.28], [104, 36, 7, 0.26], [110, -34, 8, 0.18], [82, -2, 15, -0.2], [66, -4, 11, -0.12]]) dab(pink, x, y, r, v);
   for (let i = 0; i < 420; i++) dab(pink, PALM.x0 + rand() * PALM.size, PALM.y0 + rand() * PALM.size, 1.6 + rand() * rand() * 7, (rand() - 0.5) * 0.26);
+  // Finer ones still, in sets that run side by side, most of them on the ball of the thumb. Straight, faint, and colour alone: bolder or astray they look like hairs, and in relief like scratches
+  for (let i = 0; i < 64; i++) {
+    const ball = i % 3 > 0, x = ball ? 34 + rand() * 52 : 40 + rand() * 76, y = ball ? -58 + rand() * 46 : -8 + rand() * 46, a = (ball ? (i % 2 ? 0.62 : 1.25) : 1.5) + (rand() - 0.5) * 0.3, gap = 0.9 + 0.7 * rand();
+    for (let k = 0; k < 6; k++) { const l = 5 + 8 * rand(), o = (k - 2.5) * gap + 0.4 * rand(), u = x - Math.sin(a) * o + 2 * rand(), v = y + Math.cos(a) * o, b = a + (rand() - 0.5) * 0.12; line([[u, v], [u + Math.cos(a) * l / 2, v + Math.sin(a) * l / 2], [u + Math.cos(b) * l, v + Math.sin(b) * l]], 0, 0.17, 0.15, 0.05 + 0.07 * rand()); }
+  }
   const data = new Uint8Array(4 * N * N), byte = (v) => max(0, min(255, Math.round(v * 255))), at = (x, y) => high[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = 4 * (j * N + i), edge = min(i, j, N - 1 - i, N - 1 - j) < 2 ? 0 : 1; data[o] = byte(0.50196 + edge * (at(i + 1, j) - at(i - 1, j)) / (2 * mm) / 2); data[o + 1] = byte(0.50196 + edge * (at(i, j + 1) - at(i, j - 1)) / (2 * mm) / 2); data[o + 2] = byte(0.35 + edge * pink[j * N + i] * 0.5); data[o + 3] = byte(edge * min(1, red[j * N + i])); }
   return { data, w: N, h: N };

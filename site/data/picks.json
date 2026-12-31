@@ -531,8 +531,7 @@
    "origin": "Germany",
    "model": "Max Bill Automatic, silver",
    "price": "$1,670",
-   "direct": "junghans",
-   "priceNote": "",
+   "priceNote": " at US dealers",
    "chips": ["Dress watch","38mm","Design classic"],
    "why": "A 1960s design icon that's thin, simple and elegant. It looks as right with a T-shirt as it does with a suit.",
    "reserveH": 38,
@@ -730,7 +729,7 @@
    "brandKey": "Baltic",
    "origin": "France",
    "model": "Aquascaphe Bronze, gradient brown dial",
-   "price": "$790",
+   "price": "€645",
    "direct": "baltic",
    "priceNote": " on rubber strap",
    "chips": ["Bronze diver","39mm","Under $800"],
@@ -741,7 +740,7 @@
     {
      "name": "Baltic website",
      "url": "https://baltic-watches.com/en/products/aquascaphe-bronze-brown",
-     "note": "price not shown to US visitors; delivery mid-December"
+     "note": "€645 on rubber, delivery in 3 to 5 days"
     },
     {
      "name": "Time+Tide shop",
@@ -4433,7 +4432,6 @@
    "origin": "USA",
    "model": "Metric Retro Dial chronograph, black (METRIC-BLK)",
    "price": "$475",
-   "direct": "brew",
    "priceNote": " on steel bracelet",
    "chips": ["Chronograph","36mm","Meca-quartz"],
    "why": "A teal ring with a yellow stretch marks how long an espresso shot takes, which tells you where Brew's head is at. The steel cushion case is compact and chunky in a good way, with a proper 1970s shape.",

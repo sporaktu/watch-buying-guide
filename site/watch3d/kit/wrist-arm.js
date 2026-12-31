@@ -70,6 +70,7 @@ export const MAN = {
 };
 
 export const MAP = { w: 1536, h: 1024, x0: -300, x1: 170, slope: 0.5 };
+const ROOT = 2.5;      // mm: how near a finger the palm of the open hand turns with it
 
 // ---- Any arm
 
@@ -267,7 +268,7 @@ export function makeArm(form) {
         if (here) index.push(a, b, c, a, c, d); else index.push(a, c, b, a, d, c);
       }
     }
-    const E = 0.3, nor = new Array(pos.length), fin = new Array(pos.length / 3 * 4).fill(0), sunk = new Uint8Array(pos.length / 3), face = (x, y, z) => [skinAt(x + E, y, z) - skinAt(x - E, y, z), skinAt(x, y + E, z) - skinAt(x, y - E, z), skinAt(x, y, z + E) - skinAt(x, y, z - E)];
+    const E = 0.3, close = [], nor = new Array(pos.length), fin = new Array(pos.length / 3 * 4).fill(0), sunk = new Uint8Array(pos.length / 3), face = (x, y, z) => [skinAt(x + E, y, z) - skinAt(x - E, y, z), skinAt(x, y + E, z) - skinAt(x, y - E, z), skinAt(x, y, z + E) - skinAt(x, y, z - E)];
     for (let i = 0; i < pos.length; i += 3) {
       let [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], g, l;
       for (let pass = 0; ; pass++) {
@@ -276,7 +277,7 @@ export function makeArm(form) {
         const d = clamp(skinAt(x, y, z) / max(0.5, l / (2 * E)), -cell, cell); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
       }
       pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; for (let j = 0; j < 3; j++) nor[i + j] = g[j];
-      if (x > 40) for (const f of digits) if (f.near(x, y, z) < -tuck[0]) { sunk[i / 3] = 1; break; }
+      if (x > 40) { let d = 99; for (const f of digits) if ((d = min(d, f.near(x, y, z))) < -tuck[0]) { sunk[i / 3] = 1; break; } if (other && d < ROOT) close.push([i / 3, d]); }
     }
     // what lies inside a finger's root is never seen
     const to = { pos, nor, fin, index: [] };
@@ -286,6 +287,11 @@ export function makeArm(form) {
     const ranges = digits.map((f) => { const a = pos.length / 3; if (f.band !== null) banded[0] = a; sweep(f, skinAt, to); if (f.band !== null) banded[1] = pos.length / 3; return [a, pos.length / 3]; });
     const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -tuck[1] ? 1 : 0; }
     const roots = to.index.splice(from); for (let i = 0; i < roots.length; i += 3) { const [a, b, c] = [roots[i], roots[i + 1], roots[i + 2]]; if (!(under[a - own] && under[b - own] && under[c - own])) to.index.push(a, b, c); }
+    // Finger and palm are two skins that cross at the root. The palm's takes on the way the finger's faces there, or their crossing shows as a jagged step in tone.
+    const seam = []; if (close.length) for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); if (abs(skinAt(pos[j], pos[j + 1], pos[j + 2])) < ROOT) seam.push(j); }
+    const lean = close.map(([i, d]) => { let sum = 0; const g = [0, 0, 0], w = 1 - ease(0, ROOT, d); for (const j of seam) { const q = (pos[3 * i] - pos[j]) ** 2 + (pos[3 * i + 1] - pos[j + 1]) ** 2 + (pos[3 * i + 2] - pos[j + 2]) ** 2; if (q < 25) { const u = exp(-q / 2.5); sum += u; for (let h = 0; h < 3; h++) g[h] += u * nor[j + h]; } }
+      if (sum < 1e-3) return null; const to_ = g.map((v, h) => nor[3 * i + h] * (1 - w) + v / sum * w), l = hypot(...to_); return l > 0.3 ? to_.map((v) => v / l) : null; });
+    close.forEach(([i], k_) => { if (lean[k_]) for (let h = 0; h < 3; h++) nor[3 * i + h] = lean[k_][h]; });
     const n = pos.length / 3, position = new Float32Array(pos), normal = new Float32Array(nor), open = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const [x, y, z] = [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], [gx, gy, gz] = [nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]];
