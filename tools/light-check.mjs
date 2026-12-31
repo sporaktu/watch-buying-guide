@@ -53,8 +53,9 @@ await lib.run(async () => {
       console.log(`${scene}: ${list.length} lights, how light the picture is: ${list.map((s) => `${nameOf[s]} ${mean[nameOf[s]].toFixed(0)}`).join(', ')}`);
     }
 
+    const offers = new Set(Object.values(scenes).flatMap((x) => x.lights));      // a light no scene offers has no words in the address
     for (const [id, l] of Object.entries(LIGHTS)) {
-      if (!l.key) continue; const asked = { lit: id, ...(l.moves === 'since' ? { sun: '90' } : l.moves ? { sun: '33,-50' } : {}), bright: '-20', warm: '35' }, words = Object.entries(asked).map(([k, v]) => `&${k}=${v}`).join('');
+      if (!l.key || !offers.has(id)) continue; const asked = { lit: id, ...(l.moves === 'since' ? { sun: '90' } : l.moves ? { sun: '33,-50' } : {}), bright: '-20', warm: '35' }, words = Object.entries(asked).map(([k, v]) => `&${k}=${v}`).join('');
       await open(`&scene=studio${words}`); same(`${words}: written again`, await said('lit', 'sun', 'bright', 'warm'), [id, asked.sun || null, '-20', '35']);
       const rows = Object.fromEntries((await now()).rows.map(([n, v]) => [n.replace(/^(Sun|Moon|Lamp|Window)/, 'It'), v]));
       same(`${words}: on the sliders`, rows, { ...(l.moves === 'since' ? { 'In the dark for': 90 } : l.moves === 'way' ? { 'It, which way': -50 } : l.moves ? { 'It, how high': 33, 'It, which way': -50 } : {}), Brightness: -20, Warmth: 35 });
