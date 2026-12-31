@@ -11,22 +11,22 @@ const clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = cl
 const along = (rows, x) => { let i = 0; while (i < rows.length - 2 && x < rows[i + 1][0]) i++; const [a, u] = rows[i], [b, v] = rows[i + 1]; return u + (v - u) * ease(0, 1, (x - a) / (b - a)); };
 
 // Patterns. from: where the sleeve ends towards the hand (for a cuffed one, where it is sewn to the cuff). girth: how far round the
-// cloth is at each x. more: how much longer the sleeve is than the way it has to go, which it must lose in folds. cuff: how far
+// cloth is at each x. smooth: how well it keeps from creasing between the elbow and the cuff. more: how much longer the sleeve is than the way it has to go, which it must lose in folds. cuff: how far
 // round the band is that gathers it, and how high that stands. stiff: how it resists
 // bending (0 to 1), tube: how it keeps its roundness, weight: against its stiffness. over: how far round the
 // shirt's cuff is that a jacket lies on. gathers: how many small ones there are round the cuff, in place of two pleats at the slit.
 export const PATTERNS = {
-  shirt: { from: -88, girth: [[-88, 262], [-190, 338], [-300, 374], [-450, 412], [-600, 440], [-820, 465]], more: 44, cuff: 236, stiff: 0.3, tube: 0.05, weight: 0.7, seed: 3 },
-  dress: { from: -88, girth: [[-88, 252], [-190, 330], [-300, 366], [-450, 402], [-600, 430], [-820, 455]], more: 32, cuff: 230, stiff: 0.24, tube: 0.05, weight: 0.6, seed: 11 },
-  jacket: { from: -40, girth: [[-40, 268], [-190, 352], [-300, 396], [-450, 436], [-600, 466], [-820, 495]], more: 24, cuff: 0, stiff: 0.6, tube: 0.7, weight: 0.32, seed: 5, over: 236 },
-  knit: { from: -82, girth: [[-82, 238], [-190, 324], [-300, 358], [-450, 394], [-600, 420], [-820, 445]], more: 40, cuff: 207, stiff: 0.2, tube: 0.03, weight: 0.8, seed: 7 },
+  shirt: { from: -88, girth: [[-88, 270], [-190, 330], [-240, 350], [-300, 354], [-450, 402], [-600, 412], [-820, 430]], more: 10, cuff: 236, stiff: 0.3, tube: 0.05, weight: 0.7, smooth: 0.5, seed: 3 },
+  dress: { from: -88, girth: [[-88, 264], [-190, 324], [-240, 342], [-300, 344], [-450, 394], [-600, 402], [-820, 420]], more: 8, cuff: 230, stiff: 0.24, tube: 0.05, weight: 0.6, smooth: 0.5, seed: 11 },
+  jacket: { from: -40, girth: [[-40, 262], [-120, 296], [-190, 338], [-300, 366], [-450, 412], [-600, 428], [-820, 450]], more: 6, cuff: 0, stiff: 0.6, tube: 0.7, weight: 0.32, smooth: 0.6, seed: 5, over: 236 },
+  knit: { from: -82, girth: [[-82, 230], [-190, 318], [-240, 336], [-300, 336], [-450, 388], [-600, 384], [-820, 400]], more: 8, cuff: 207, stiff: 0.2, tube: 0.03, weight: 0.8, smooth: 0.5, seed: 7 },
   // turned up on the forearm: gathered to the roll, which sits where the arm is still slim
-  rolled: { from: -166, girth: [[-166, 352], [-240, 384], [-300, 402], [-450, 428], [-600, 450], [-820, 475]], more: 36, cuff: 322, stiff: 0.26, tube: 0.05, weight: 0.7, seed: 13 },
+  rolled: { from: -166, girth: [[-166, 318], [-240, 350], [-300, 356], [-450, 404], [-600, 416], [-820, 436]], more: 10, cuff: 310, stiff: 0.26, tube: 0.05, weight: 0.7, smooth: 0.5, seed: 13 },
   // a blouse's: wide all the way down, thin and limp, gathered into a narrow cuff that it falls over
-  blouse: { from: -62, girth: [[-62, 326], [-120, 362], [-190, 378], [-300, 390], [-450, 412], [-600, 435], [-820, 470]], more: 42, cuff: 226, stiff: 0.09, tube: 0.0, weight: 0.8, seed: 17, gathers: 26 },
+  blouse: { from: -62, girth: [[-62, 292], [-120, 318], [-190, 346], [-300, 362], [-450, 404], [-600, 418], [-820, 440]], more: 8, cuff: 226, stiff: 0.09, tube: 0.0, weight: 0.8, smooth: 0, seed: 17, gathers: 26 },
   // thick and springy: few folds, all of them round
-  fleece: { from: -38, girth: [[-38, 240], [-90, 292], [-190, 358], [-300, 402], [-450, 444], [-600, 478], [-820, 508]], more: 34, cuff: 218, stiff: 0.62, tube: 0.6, weight: 0.3, seed: 23 },
-  short: { from: -385, girth: [[-385, 376], [-480, 406], [-600, 440], [-820, 480]], more: 22, cuff: 0, stiff: 0.28, tube: 0.12, weight: 0.7, seed: 9 },
+  fleece: { from: -38, girth: [[-38, 226], [-90, 250], [-190, 334], [-300, 360], [-450, 410], [-600, 424], [-820, 446]], more: 8, cuff: 218, stiff: 0.62, tube: 0.6, weight: 0.3, smooth: 0.4, seed: 23 },
+  short: { from: -385, girth: [[-385, 368], [-480, 394], [-600, 404], [-820, 430]], more: 8, cuff: 0, stiff: 0.28, tube: 0.12, weight: 0.7, smooth: 0.4, seed: 9 },
 };
 const TOP = -800, UP = [0, 0.3, 0.954];       // where the net is held, and what is up: between the way the arm is held at the four stops
 
@@ -54,7 +54,7 @@ export function drape(name, { quick = false } = {}) {
   for (let i = 0; i < NR; i++) wide[i] = along(P.girth, P.from - (P.from - TOP) * i / (NR - 1)) / NC;
   // Where the band holds the first row: resting on the back of the wrist, open below. Two pleats lie where the sleeve is slit, on the
   // little finger's side, so more of the cloth's columns come together there.
-  const angle = (j) => { const t = j / NC * 360; let s = t; if (P.cuff && !P.gathers) for (const [c, w] of [[128, 9], [152, 9]]) s -= w * (ease(c - 9, c + 9, t) - t / 360); return s * D; };
+  const angle = (j) => { const t = j / NC * 360; let s = t; if (P.cuff && !P.gathers) for (const [c, w] of [[122, 14], [156, 14]]) s -= w * (ease(c - 9, c + 9, t) - t / 360); return s * D; };
   const ring = (() => {      // radius of the band at an angle: the skin's, eased, and what is over hung below
     const x = P.from; if (!P.cuff) return null; let lo = 0, hi = 40;
     const r = (t, s) => skinAt(x, sin(t), cos(t)) + 1.2 + s * (0.5 - 0.5 * cos(t - up)); const round = (s) => { let L = 0, o = null; for (let i = 0; i <= 180; i++) { const t = i * 2 * D, k = r(t, s), c = [k * sin(t), k * cos(t)]; if (o) L += hypot(c[0] - o[0], c[1] - o[1]); o = c; } return L; };
@@ -85,6 +85,9 @@ export function drape(name, { quick = false } = {}) {
     p[3 * o] += du * s; p[3 * o + 1] += du * c * H[1] + dm * H[2]; p[3 * o + 2] += du * c * H[2] - dm * H[1];
     if (rub) for (let k = 0; k < 3; k++) q[3 * o + k] += (p[3 * o + k] - q[3 * o + k]) * 0.6;
   };
+  // Where cloth creases on an arm that is a little bent: in the crook of the elbow, and a little just behind the cuff. Between them a fitted
+  // sleeve runs smooth, so there its threads bear up against being pushed together over some 30 mm and hand the slack on to the elbow.
+  const creased = (x) => max(ease(-205, -240, x) * ease(-375, -330, x), 0.75 * ease(P.from - 46, P.from - 20, x)), firm = Float64Array.from({ length: NR }, (_, i) => { const x = P.from + P.more - dl * i; return P.smooth * (1 - creased(x)); }), far_ = Math.round(26 / dl), mid = Math.round(13 / dl);
   const diag = (i) => hypot(dl, (wide[i] + wide[min(NR - 1, i + 1)]) / 2);
   for (let s = 0; s < S; s++) {
     const k = s / (S * 0.6); E = elbow(ease(0, 1, k)); const back = push * (1 - ease(0.1, 1, k)), damp = s < S * 0.75 ? 0.985 : 0.95;
@@ -98,6 +101,7 @@ export function drape(name, { quick = false } = {}) {
         if (i + 1 < NR) { pull(o, o + NC, dl, 1); const w = diag(i); pull(o, e + NC, w, 0.12); pull(e, o + NC, w, 0.12); }
         pull(o, r + (j + 2) % NC, 2 * wide[i], P.stiff, true); if (i + 2 < NR) pull(o, o + 2 * NC, 2 * dl, P.stiff, true);
         pull(o, r + (j + 4) % NC, 4 * wide[i], P.stiff * 0.35, true); if (!(it & 3)) pull(o, r + (j + NC / 6) % NC, NC / 6 * wide[i] * 0.94, P.tube, true); if (i + 4 < NR) pull(o, o + 4 * NC, 4 * dl, P.stiff * 0.35, true);
+        if (firm[i]) { if (i + mid < NR) pull(o, o + mid * NC, mid * dl, firm[i], true); if (i + far_ < NR) pull(o, o + far_ * NC, far_ * dl, firm[i], true); }
       } }
       for (let o = 0; o < n; o++) if (free[o]) touch(o, it === IT - 1);
     }
@@ -117,6 +121,8 @@ export function drape(name, { quick = false } = {}) {
   for (let i = 0; i < GX; i++) for (let j = 0; j < GA; j++) { const x = sx(XOF(i / (GX - 1))), t = j / GA * 2 * PI, o = i * GA + j; if (out[o] < 0) { holes++; high[o] = NaN; } else high[o] = max(1.3, out[o] - bare(x, sin(t), cos(t))); }
   for (let pass = 0; pass < 40 && high.some(Number.isNaN); pass++) { const was = high.slice(); for (let i = 0; i < GX; i++) for (let j = 0; j < GA; j++) if (Number.isNaN(was[i * GA + j])) { let s = 0, c = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + a; if (ii < 0 || ii >= GX) continue; const v = was[ii * GA + (j + b + GA) % GA]; if (!Number.isNaN(v)) { s += v; c++; } } if (c) high[i * GA + j] = s / c; } }
   for (let pass = 0; pass < 9; pass++) { const was = high.slice(), f = [0.25, 0.5, 0.25]; for (let i = 0; i < GX; i++) for (let j = 0; j < GA; j++) { let s = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) s += f[a + 1] * f[b + 1] * was[clamp(i + a, 0, GX - 1) * GA + (j + b + GA) % GA]; const low = clamp((9 - was[i * GA + j]) / 7, 0, 1); high[i * GA + j] = s * (pass ? low : 1) + was[i * GA + j] * (pass ? 1 - low : 0); } }   // where it lies on the skin the edge of the place shows
+  // What is left between them of the net's own small waves is evened out along the arm, which leaves the pleats that run along it.
+  for (let pass = 0; pass < 24; pass++) { const was = high.slice(); for (let i = 1; i < GX - 1; i++) { const w = 0.5 * (1 - 0.75 * creased(sx(XOF(i / (GX - 1))))); for (let j = 0; j < GA; j++) { const o = i * GA + j; high[o] = max(1.3, was[o] * (1 - w) + w * 0.5 * (was[o - GA] + was[o + GA])); } } }
   let tight = 0; for (let i = 0; i + 1 < NR; i++) for (let j = 0; j < NC; j++) { const o = i * NC + j; tight = max(tight, hypot(p[3 * o] - p[3 * (o + NC)], p[3 * o + 1] - p[3 * (o + NC) + 1], p[3 * o + 2] - p[3 * (o + NC) + 2]) / dl); }
   return { name, from: X1, to: X0, rows: GX, cols: GA, high, holes, tight, nodes: n };
 }
