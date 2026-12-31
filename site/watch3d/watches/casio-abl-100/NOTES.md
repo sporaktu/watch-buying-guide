@@ -54,7 +54,7 @@ None. All six versions wear the same bracelet, in gold, steel or black.
 - `clasp.js`: cover with raised CASIO, hinge, base, slider with STAINLESS STEEL and CHINA pressed in.
 - `back.js`, `back-letters.js`: the steel back, four screws, the engraving. The back is closed: no movement.
 - `rooms.js`, `finish.js`: the metals. They are the kit's `M.polished` and `M.satin` with settings, a light room of their own, and the Datejusts' helpers
-  `calm`, `golden` and `keepLight`. No private shader.
+  `calm` and `golden`. No private shader.
 
 ## Wording on the watch
 

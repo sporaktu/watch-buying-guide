@@ -4,11 +4,10 @@
 //   polish(metal)          a mirror in this steel's own light room (rooms.js, POLISH), through kit/facet.js: in the studio, in the display case
 //                          with the case's lamps over it, on the wrist mixed with the wrist's own room; it goes dark with the night
 //   brushed(room, shaded)  the kit's satin with a coarser lay of its own scratches, a room of its own (BAND, SATIN, RING) and less glare from
-//                          the stage's hard lamps. keepLight() (families/datejust) keeps a dim copy of that room in the display case
+//                          the stage's hard lamps. In the display case it mirrors the case alone
 import * as THREE from '../../vendor/three.module.js';
 import { facetMetal } from '../../kit/facet.js';
 import { calm } from '../datejust/finish.js';
-import { keepLight } from '../datejust/caselight.js';
 import { BAND, POLISH, RING, SATIN } from './rooms.js';
 
 export const STEEL = 0xd0d1d3;           // 904L, a shade whiter than the kit's 316L (#c9cbce)
@@ -59,7 +58,7 @@ export function makeMetal(M, renderer) {
       m.color.set(color); m.vertexColors = shaded; m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK;
       m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: PLACE } };
       if (maps[room]) m.envMap = maps[room].texture;
-      return keepLight(calm(m, GLARE), ROOMS[room], `supersede ${room}`);
+      return calm(m, GLARE);
     },
     dispose() { for (const t of own) t.dispose(); for (const t of Object.values(maps)) t.dispose(); },
   };

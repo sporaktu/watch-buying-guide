@@ -12,11 +12,11 @@
 //
 // They are the kit's polished and satin steel with other settings: a room, a coarser lay of the kit's own scratches, a shorter streak. What the
 // kit has no setting for comes from the helpers the GMT-Master II and the Datejust use as well (families/datejust): calm() for the lamps' glare,
-// golden() for gold, keepLight() for the display case. Nothing is written into a shader here, so what the kit learns reaches this watch too.
+// golden() for gold, keepLight() for the polish in the display case. Nothing is written into a shader here, so what the kit learns reaches this watch too.
 import * as THREE from '../../vendor/three.module.js';
 import { calm, golden, twin } from '../datejust/finish.js';
 import { keepLight } from '../datejust/caselight.js';
-import { BAND, POLISH_IN_CASE, SATIN, makeRooms } from './rooms.js';
+import { POLISH_IN_CASE, makeRooms } from './rooms.js';
 
 export { twin };
 
@@ -43,20 +43,21 @@ export function makeFinish(M, renderer) {
     const m = from.clone();
     if (rooms) m.envMap = rooms[room];
     m.vertexColors = shaded;
-    keepLight(calm(m, GLARE), text, `constellation ${room}`);
+    calm(m, GLARE);
+    if (text) keepLight(m, text, `constellation ${room}`);
     if (id === 'white') { m.color.set(WHITE[0]); m.userData.alloy = 'white gold'; }
     return gold ? golden(m, id, null, gold) : m;
   };
   const set = (id) => {
     const gold = GOLD[id];
     const polished = (shaded) => { const m = metal(M.polished, 'polish', POLISH_IN_CASE, id, gold, shaded); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return m; };
-    const brushed = (room, text, shaded) => { const m = metal(M.satin, room, text, id, gold, shaded); m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK; return m; };
+    const brushed = (room, shaded) => { const m = metal(M.satin, room, null, id, gold, shaded); m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK; return m; };
     const facet = M.polished.clone();
-    facet.color.set(id === 'white' ? WHITE[1] : 0xf2f2f2); facet.roughness = 0.3; facet.emissive.set(0xffffff); facet.emissiveIntensity = 0.08;
+    facet.color.set(id === 'white' ? WHITE[1] : 0xf2f2f2); facet.roughness = 0.3;
     return {
       polished: polished(false), polishedAO: polished(true),
-      satin: brushed('satin', SATIN, false), satinAO: brushed('satin', SATIN, true),
-      band: brushed('band', BAND, false), bandAO: brushed('band', BAND, true),
+      satin: brushed('satin', false), satinAO: brushed('satin', true),
+      band: brushed('band', false), bandAO: brushed('band', true),
       facet: gold ? golden(facet, id, null, gold) : facet,
       tint: gold ? new THREE.Color(TINT[id]) : M.polished.color,
     };

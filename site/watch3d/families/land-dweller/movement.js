@@ -11,7 +11,7 @@ import { DEG, TAU, lathe, merge } from '../../kit/geo.js';
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { beat, centred, domed, hairspring, jewel, makeFinishes, plate, ringPts, rotorSwing, screw, wheel } from '../../kit/finishes.js';
 import { drawCoronet } from '../datejust/coronet.js';
-import { fit, golden, keepLight } from './finish.js';
+import { FULL, fit, golden, keepLight } from './finish.js';
 import * as S from './movement-shapes.js';
 
 // Heights: tops, in this file's frame. [R] where movement-shapes.js says so, else [E].
@@ -47,7 +47,7 @@ export default (size) => {
     const K = makeFinishes(M), P = ([x, y]) => [x, -y], warn = (text) => (report ? (report.warnings ||= []) : []).push(`movement: ${text}`);
 
     // ----------------------------------------------------------------------------------------------- metals
-    const lit = (m, room, name, strength = 0.8) => { m.userData.sparkle = { ...(m.roughness < 0.2 ? { room: 'sharp' } : {}), strength }; return keepLight(m, room, `7135 ${name}`); };
+    const lit = (m, room, name, strength = 0.8) => { m.userData.sparkle = { ...(m.roughness < 0.2 ? { room: 'sharp' } : {}), strength }; return keepLight(m, room, `7135 ${name}`, FULL); };
     const gold = (m) => golden(m, '7135', null, YELLOW), metal = (color, roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more });
     const mats = {
       stripe: lit(K.stripes({ width: S.STRIPES.width, angle: -S.STRIPES.deg * DEG, centre: P(S.STRIPES.on), dish: 0.13, color: 0xd6d8dc, roughness: 0.34, anisotropy: 0.5, tone: 0.1, relief: 0.018 }), SATIN, 'satin', 0.8),
@@ -169,7 +169,7 @@ export default (size) => {
     mesh(lathe([[[0.2, -2.25], [0.2, -1.2], [0.14, -1.15], [0.14, -0.5], [0, -0.45]]], { segs: 24 }), mats.white, 'balance staff', balance);
     mesh(join(solid(S.round(O, 0.52, 40), -2.02, -1.9), 'the roller'), mats.gloss, 'balance roller', balance);
 
-    const spring = hairspring({ r0: 0.4, r1: 2.24, turns: 10, width: 0.055, height: 0.11, z: SPRING - 0.11, color: 0x5c5e66 }); keep(spring.material); golden(keepLight(spring.material, SATIN, '7135 satin'), '7135', null, BLUE);
+    const spring = hairspring({ r0: 0.4, r1: 2.24, turns: 10, width: 0.055, height: 0.11, z: SPRING - 0.11, color: 0x5c5e66 }); keep(spring.material); golden(keepLight(spring.material, SATIN, '7135 satin', FULL), '7135', null, BLUE);
     spring.position.set(S.BALANCE[0], -S.BALANCE[1], 0); spring.rotation.z = 157 * DEG; cal.add(spring);
     const held = turning(S.BALANCE, 'hairspring end'); mesh(join(solid(S.SHIELD, SPRING - 0.12, SPRING, { bevel: 0.025 }), 'the spring\'s end'), mats.silicon, 'hairspring plate', held);
     const wheels = S.IMPULSE.map((c, i) => {

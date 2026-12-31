@@ -18,12 +18,12 @@ import { dialLit } from './dial-light.js';
 import { landDwellerFlutes } from './flutes.js';
 import * as THREE from '../../vendor/three.module.js';
 import { calm, golden, makeFinish as datejustFinish, twin } from '../datejust/finish.js';
-import { keepLight } from '../datejust/caselight.js';
+import { FULL, keepLight } from '../datejust/caselight.js';
 import { ROOMS, TWELVE, facetMetal } from '../../kit/facet.js';
 import { makeRooms as datejustRooms } from '../datejust/rooms.js';
-import { POLISH_IN_CASE, ROWS_IN_CASE, SATIN_IN_CASE, makeRooms } from './rooms.js';
+import { POLISH_IN_CASE, ROWS_IN_CASE, makeRooms } from './rooms.js';
 
-export { calm, golden, keepLight, twin };
+export { FULL, calm, golden, keepLight, twin };
 
 // The metal's colour for every brightness, as golden() takes it. white: the Datejust's white gold, read off Rolex's 126334. everose and platinum
 // are read off the fronts of 127335-0001 and 127336-0001 against 127334-0001, which are one render in three metals.
@@ -60,11 +60,11 @@ export function makeFinish(M, renderer, size) {
 
   const set = (id) => {
     const curve = GOLD[id], gold = (m, tone = curve, name = id) => (tone || name === 'white' ? golden(m, name, null, tone) : m);
-    const metal = (from, room, text, shaded, cut = GLARE) => { const m = from.clone(); m.envMap = rooms[room]; m.vertexColors = shaded; return keepLight(calm(m, cut), text, `land-dweller ${room}`); };
+    const metal = (from, room, text, shaded, cut = GLARE) => { const m = from.clone(); m.envMap = rooms[room]; m.vertexColors = shaded; calm(m, cut); return text ? keepLight(m, text, `land-dweller ${room}`) : m; };
     const polish = (shaded) => { const m = metal(M.polished, 'polish', POLISH_IN_CASE, shaded, 0.45); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return gold(m); };
     const rows = () => { const m = metal(M.polished, 'rows', ROWS_IN_CASE, true, 0.6); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.6 } }; return gold(m); };
-    const satin = (shaded, dim = 1) => { const m = metal(M.satin, 'satin', SATIN_IN_CASE, shaded); m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK; m.color.multiplyScalar(dim); return gold(m); };
-    const facet = M.polished.clone(); facet.color.set(0xf2f2f2); facet.roughness = 0.3; facet.emissive.set(0xffffff); facet.emissiveIntensity = 0.08;
+    const satin = (shaded, dim = 1) => { const m = metal(M.satin, 'satin', null, shaded); m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK; m.color.multiplyScalar(dim); return gold(m); };
+    const facet = M.polished.clone(); facet.color.set(0xf2f2f2); facet.roughness = 0.3;
     const hand = () => facetMetal(DJ.hand, { light: ROOMS.hand(TWELVE, 20) });        // its facets lean 20 degrees, hands.js
     // White Rolesor: the bezel is white gold, and so is everything raised on the dial, on steel and platinum alike.
     const ring = id === 'steel' ? 'white' : id, F = {

@@ -56,9 +56,6 @@ const LIFT = {
 export const lifted = (room, kind) => `${room.replace('float room(', 'float plain(').replace('0.92 * bar(', '0.5 * bar(')}
 float lift( float v ) { ${LIFT[kind]} }
 float room( vec3 d ) { return lift( plain( d ) ); }`;
-/** The room as the display case keeps a dim copy of it (families/datejust/caselight.js): k as bright, never under `least`. */
-export const inCase = (room, k, least) => `${room.replace('float room(', 'float mirrored(')}
-float room( vec3 d ) { return ${k.toFixed(2)} * max( ${least.toFixed(2)}, mirrored( d ) ); }`;
 
 function baked(renderer, room, size) {
   const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
