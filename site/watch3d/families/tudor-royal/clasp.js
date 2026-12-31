@@ -237,7 +237,7 @@ export default (size) => {
       parts.dark.push(turn(lathe([[[0.45, 0.012], [0.35, 0.012]]], { segs: 24 }).toNonIndexed()));
     }
 
-    const mats = { brushed: steel.band, polished: steel.links, sides: steel.sides, bright: steel.round, gold: metal.satin, groove: metal.groove, dark: M.dark };
+    const mats = { brushed: steel.band, polished: steel.cover, sides: steel.sides, bright: steel.round, gold: metal.satin, groove: metal.groove, dark: M.dark };
     const plate = coat(model);
     if (plate) for (const f of ['brushed', 'polished', 'sides', 'bright']) mats[f] = plate(mats[f]);
     const names = { brushed: 'satin steel', polished: 'polished steel', sides: 'polished sides', bright: 'safety catch', gold: 'shield', groove: 'engraved lines of the shield', dark: 'gaps' };

@@ -21,7 +21,7 @@ export default (size) => {
   // NOT IN DIMS: the date window, its figures too, sits a little above the 3 o'clock line: its frame runs y -1.17 to 1.35 [R]
   const DATE_Y = own('DATE_Y', 0.09);
   // NOT IN DIMS: the day's baseline; D.dayTextR (12.3) leaves the letters low in the opening, they run r 12.37 to 13.57 [R]
-  const DAY_BASE = 12.37;
+  const DAY_BASE = 12.33;
   const DAY = { cap: 1.2, stroke: 0.175, max: 20.7 };              // [R]; the longest names are condensed to +-max degrees
   const DATE = own('DATE', { cap: 1.46, w: 0.83, gap: 0.15, stroke: 0.195 });     // [R] a figure's height and width, the gap, the stroke
   const STROKE_W = own('STROKE_W', 0.25);                                            // [R] the minute strokes
@@ -39,7 +39,7 @@ export default (size) => {
   // the dial's own colour, which keeps the dark quarters alive, and the lacquer's ior adds a sheen that pales the lit
   // fans; on the champagne that sheen is tinted towards green, because the page's tone curve pulls bright gold towards orange.
   // How metallic, how rough and what sheen is each dial's own (faces.js, sun).
-  const SUNRAY = { anisotropy: 0.92, rays: 36000, lean: [[40, 4], [120, 2], [1440, 1.3]], turn: 102 };
+  const SUNRAY = { anisotropy: 0.92, rays: 36000, lean: [[22, 4], [90, 0.8], [1440, 1.5]], turn: 102 };
 
   // ------------------------------------------------------------------------------------------------ lettering
   // Tudor's sans is a wide grotesque, not the site's Jost, so the letters are drawn here as strokes. Each is given in a
@@ -116,7 +116,7 @@ export default (size) => {
   // [R] how heavy the print is: S and T are TUDOR's serifs and stems, for a letter 1 tall; k thins its other strokes, and the sans with
   // them; heavy is what the shield's bars gain. Tudor prints the dark dials finer: the same letters in the same boxes, about two thirds
   // of the stroke.
-  const WEIGHT = { black: { S: 0.21, T: 0.305, k: 1, heavy: 0.03 }, pale: { S: 0.15, T: 0.225, k: 0.68, heavy: 0 } };
+  const WEIGHT = { black: { S: 0.18, T: 0.27, k: 0.8, heavy: 0 }, pale: { S: 0.15, T: 0.225, k: 0.68, heavy: 0 } };
   // TUDOR: outlines 1 tall, slab serifs, after the picture. Each is stretched to its own measured box.
   const box = (x, x0, y0, x1, y1) => { x.beginPath(); x.rect(x0, y0, x1 - x0, y1 - y0); x.fill(); };
   function bracket(x, cx, cy, sx, sy, r = 0.06) {

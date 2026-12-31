@@ -104,11 +104,16 @@ export function resolve(look, scene, name = look.lit) {
 
 /** The sun or the moon itself in what the steel mirrors, as wide as the eye sees it: with the glare round it, some 2 degrees and not half a one. */
 const BLAZE = 'uniform vec3 hot; vec3 blaze( vec3 d ) { float k = max( dot( d, sunWay ), 0.0 ); return hot * ( pow( k, 2600.0 ) + 0.05 * pow( k, 220.0 ) + 0.006 * pow( k, 30.0 ) ); }';
+/** Who wears the watch, as it sees them: how much of the way d is their shoulders and head. */
+export const WEARER = `float wearer( vec3 d ) {
+    float b = atan( d.x, - d.y ), h = asin( clamp( d.z, -1.0, 1.0 ) ), them = min( max( abs( b ) - 0.62, h - 0.62 + 0.25 * b * b ), length( vec2( b, ( h - 0.80 ) * 0.8 ) ) - 0.24 );
+    return smoothstep( 0.05, -0.05, them ) * step( 0.0, - d.y );
+  }`;
 /** The sky and the lamps of a light as a shader reads them, for a room that stands under them (`open`): openAt(d) is what comes from the
  *  way d, in the room's axes; openOn(n) what falls on a matt face that looks along n, beside a white one in the day. */
 export const OPEN = `
   uniform vec3 zen, hor, ground, sunWay, lamp; uniform vec4 glow; uniform float src;
-  ${BLAZE}
+  ${BLAZE} ${WEARER}
   vec3 openAt( vec3 d ) {
     float up = max( d.z, 0.0 ); vec3 c = mix( mix( hor, zen, pow( up, 0.55 ) ), ground, smoothstep( 0.02, -0.10, d.z ) );
     float near = max( dot( d, sunWay ), 0.0 ); c += glow.rgb * ( pow( near, glow.w ) + 0.30 * pow( near, max( glow.w * 0.12, 1.5 ) ) ) * smoothstep( -0.12, 0.05, d.z );
@@ -120,9 +125,8 @@ export const OPEN = `
       float a = atan( d.x, d.y ) * 1.9, b = smoothstep( -0.12, 0.12, sin( a * 1.7 + 0.6 ) + 0.6 * sin( a * 3.1 + 2.0 ) ); c *= mix( mix( 0.50, 1.55, b ), 1.0, smoothstep( 0.46, 0.52, d.z ) );
     }
     {
-      // and who wears the watch: shoulders and a head, between it and the sky behind
-      float b = atan( d.x, - d.y ), h = asin( clamp( d.z, -1.0, 1.0 ) ), them = min( max( abs( b ) - 0.62, h - 0.62 + 0.25 * b * b ), length( vec2( b, ( h - 0.80 ) * 0.8 ) ) - 0.24 );
-      c = mix( c, ground * vec3( 0.32, 0.34, 0.38 ), smoothstep( 0.05, -0.05, them ) * step( 0.0, - d.y ) * ( src == 1.0 ? 0.6 : 1.0 ) );
+      // and who wears the watch, between it and the sky behind
+      c = mix( c, ground * vec3( 0.32, 0.34, 0.38 ), wearer( d ) * ( src == 1.0 ? 0.6 : 1.0 ) );
     }
     c += blaze( d );
     if ( src == 1.0 && d.z > 0.2 ) {      // panels let into a ceiling
