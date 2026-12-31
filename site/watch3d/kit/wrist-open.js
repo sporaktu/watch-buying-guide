@@ -18,9 +18,10 @@ const THUMB = { line: [[31, -21, -7], [60, -60.5, -14], [82, -83.5, -20.5], [102
 const PADS = [[-0.6, 4], [-0.28, 5], [-0.08, 8], [0.12, 10.2], [0.4, 10.6], [0.6, 11.3], [0.82, 10.6], [1, 8.8], [1.2, 9.7], [1.46, 10.4], [1.78, 9.4], [2, 7.9], [2.2, 8.9], [2.5, 9.6], [2.8, 8.9], [3, 7.8]];
 
 /** The three folds of a palm, thumb's side first: where each runs, how deep it is. They part the ball of the thumb from the hollow, the
- *  hollow from the pads, and the pads from the middle of the palm. */
+ *  hollow from the pads, and the pads from the middle of the palm. The third figure is how deep it is modelled, where that is less: the ball of
+ *  the thumb rolls straight down to its line, and a trough there would leave a lit strip between its shaded side and the line. */
 export const FOLDS = [
-  [1.5, [[98, -37], [94, -24], [84, -11], [70, -3], [54, 0], [39, -2]]],
+  [1.5, [[98, -37], [94, -24], [84, -11], [70, -3], [54, 0], [39, -2]], 0.5],
   [1.0, [[97, -35], [94, -19], [87, -2], [77, 13], [67, 27]]],
   [1.2, [[119, -15], [111, -3], [103, 12], [98, 26], [96, 41]]],
 ];
@@ -29,7 +30,7 @@ export function through(points, n = 12) {
   const out = []; for (let i = 0; i < points.length - 1; i++) { const a = points[max(0, i - 1)], b = points[i], c = points[i + 1], d = points[min(points.length - 1, i + 2)]; for (let k = 0; k < n; k++) { const u = k / n; out.push(b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u))); } }
   out.push(points[points.length - 1]); return out;
 }
-const LINES = FOLDS.map(([deep, points]) => [deep, through(points)]);
+const LINES = FOLDS.map(([deep, points, cut = deep]) => [cut, through(points)]);
 
 /** The palm's height towards whoever looks into it, over the middle of the hand, at x and y. */
 function palmAt(x, y) {
@@ -134,7 +135,7 @@ export function palmMap(rand) {
       along += d; }
   };
   for (const [deep, points] of FOLDS) { line(points, 0, 1.25, 0.3, 0.3 * deep);      // the floor of a fold lies in shade: without it a pale strip runs beside the line
-    line(points, 0.4 * deep, 0.42, 0.45, 0.7); line(points.map(([x, y], i) => [x + 1.1 + 0.6 * (i % 2), y + 0.9]), 0.12, 0.24, 1.2, 0.3); }
+    line(points, 0.4 * deep, 0.42, 0.45, 0.7); }
   for (const [v, r, points] of BENDS) line(points, v, r, 0.5, r > 1 ? v : min(0.55, 3 * v));      // seen by their colour more than by their depth
   for (const [v, points] of FINE) line(points, 0.11 * v, 0.28, 2.2, 0.6 * v);
   // fine short lines all over, most of them across the hand
