@@ -933,6 +933,7 @@ export async function mount(container, options = {}) {
     // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
     // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
     function setNight(on, instant) {
+      const two = worn && wrist.own(); if (two) { setWristLook({ lit: two[on > 0.5 || on === true ? 1 : 0] }); tellNight(); return; }      // a scene whose day and night are two of its lights; the page is told so even when that light is on already, or it goes on asking
       if (worn && wrist.look.lit) { wrist.setLook({ lit: '' }); wrist.turned(); night.set(0, true); relight(true); toldWrist(); }      // the room's own day or evening again, out of another light
       const to = typeof on === 'number' ? Math.max(0, Math.min(1, on)) : (on ? 1 : 0);
       const now = !!instant || reducedMotion || frozen || !raf;
@@ -1182,7 +1183,7 @@ export async function mount(container, options = {}) {
         on: { icon: 'exit', label: 'Exit full screen', title: 'Exit full screen', hint: 'F or Esc' } },
     ].filter(Boolean);
     /** Day and night by turns, on the wrist the room's own day and evening. */
-    function turnNight() { setNight(!(worn && wrist.look.lit ? wrist.hour > 0.3 : night.on)); told(); }
+    function turnNight() { setNight(!(worn && wrist.look.lit ? wrist.hour > 0.3 || (wrist.own() || [])[1] === wrist.look.lit : night.on)); told(); }
     const tiles = CONTROLS.map((c) => tile(keyRow, c));
     // Wrist settings: the button is there on the wrist, and opens the wrist's own rows (kit/wrist.js) under the controls. Closed
     // to begin with; left open or closed, it stays so for the visit. The button, Escape or a click elsewhere closes it, not a
@@ -2241,6 +2242,7 @@ export async function mount(container, options = {}) {
         if (full.saved) full.saved.watch = null;   // leaving full screen then has no camera to go back to
         flight = null; night.adopt(null); if (sharp) sharp.bare(); display.bare();
         worn = on;
+        const two = wrist.own(); if (on && two && night.on && wrist.look.lit === two[0]) wrist.setLook({ lit: two[1] });      // night goes with the watch
         if (on) wrist.open(current && current.group, stop || 'wearer'); else wrist.close();
         if (wrist.look.lit) { night.set(on ? wrist.hour : 0, true); wrist.turned(); }
         controls.maxDistance = on ? wrist.far : FARTHEST; controls.minDistance = NEAREST;   // guard() sets the wrist's own
@@ -2267,6 +2269,7 @@ export async function mount(container, options = {}) {
         setNight(lit === 'dusk'); told(); if (Object.keys(rest).length) setWristLook(rest, passing); return;
       }
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
+      if (look.scene && !look.lit && worn && wrist.own(look.scene) && isNight()) look = { ...look, lit: wrist.own(look.scene)[1] };
       const wait = worn && !passing ? waitFor('look') : null;   // a slider on its way waits for nothing
       if (wait && wait.begun) wait.begun.then(() => { if (!disposed) putLook(look, passing, wait); }); else putLook(look, passing, wait);
     }
