@@ -26,6 +26,7 @@ import { solveStrap } from './band.js';
 
 export const about = {
   id: 'timex-marlin',
+  crystal: 'acrylic',
   label: '3D model of a small polished steel watch with a high domed crystal, a silver sunray dial, tall black 1960s numerals at the even hours with black batons between them, and thin black hands, on a glossy black strap with a small-scale lizard pattern. Drag to rotate.',
   hint: 'Drag to rotate. Scroll or pinch to zoom in.',
   caption: 'After the Timex Marlin 1965 Reissue Hand-Wound, ref. TW2R47900.',

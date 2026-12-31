@@ -232,6 +232,7 @@ export async function makeBench(canvas, options) {
           ...(own ? { model: own.model(seat.ref) || own.first } : {}) });
         if (!built || !built.group || typeof built.tick !== 'function') throw new Error(`watches/${seat.id}/index.js: build() must return a group and a tick function`);
       } catch (err) { drop(); throw err; }
+      built.group.userData.crystal = mod.about.crystal;
       seat.free = () => {
         if (seat.shadow) { seat.shadow.depthTexture?.dispose(); seat.shadow.dispose(); seat.shadow = null; }
         freeGroup(built.group, shared, typeof built.dispose === 'function' ? () => built.dispose() : null);

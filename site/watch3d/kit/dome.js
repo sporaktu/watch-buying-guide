@@ -16,7 +16,8 @@ const D = Math.PI / 180, STEP = 0.1, FINE = 0.05;
 const EASE = 0.25;
 export const SIZE = 768, WIDE = 1.3;                    // the table: the most cells a side, and how far it reaches, in radii of the crystal
 /** How much sapphire bends light, and acrylic, which is what a crystal is whose material says so (`ior`). */
-const SAPPHIRE = 1.77, ACRYLIC = 1.49;
+/** How much each kind of crystal bends light. A watch says which it has in about.crystal; without a word it is sapphire. */
+export const GLASS = { sapphire: 1.77, mineral: 1.52, acrylic: 1.49 };
 /** A crystal that falls less than this from its middle to 0.85 of its radius is flat, and has no table. In mm. */
 export const FLAT = 0.12;
 /** From so many degrees across a light draws no edge finer than a third of the beams can: a window, a photographer's box. */
@@ -81,7 +82,7 @@ function curve(f, to) {
 }
 /** A round crystal from its section: how high its outside and its underside are at every distance from the axis.
  *  bezel: how high what holds it stands; dial: the dial's height. */
-export function round({ top, low, bezel, dial, n = SAPPHIRE }) {
+export function round({ top, low, bezel, dial, n = GLASS.sapphire }) {
   let out = top.length - 1; while (out > 0 && top[out] < -100) out--;
   let inn = out; while (inn > 0 && top[inn] - low[inn] < 0.25) inn--;
   const first = top.findIndex((z) => z > -100); for (let j = 0; j < first; j++) { top[j] = top[first]; low[j] = low[first]; }      // a lathe may leave its very middle out
@@ -165,7 +166,9 @@ export function read(group, any = false) {
   const z = heights(corners(rest.filter((o) => { box.setFromObject(o).applyMatrix4(toWatch); return box.max.z > 1 && box.min.x < reach && box.max.x > -reach && box.min.y < reach && box.max.y > -reach; }), toWatch), [...within, ...past]), middle = (l) => { const k = l.filter((v) => v !== null).sort((x, y) => x - y); return k.length ? k[k.length >> 1] : null; };
   const dial = middle(z.slice(0, within.length)), bezel = middle(z.slice(within.length));
   if (dial === null) return null;
-  const given = { bezel: bezel === null ? all.min.z : bezel, dial, n: glass.some((o) => matOf(o).ior === ACRYLIC) ? ACRYLIC : SAPPHIRE }, isRound = Math.max(...ends) - R < 0.35;
+  const given = { bezel: bezel === null ? all.min.z : bezel, dial, n: GLASS[group.userData.crystal] || GLASS.sapphire };
+  // round: as far to its edge every way, and as high (a round one can still be bent from 12 to 6 only, with its case)
+  const isRound = Math.max(...ends) - R < 0.35 && [0.45, 0.7, 0.88].every((k) => { const h = cuts.map(({ top }) => top[Math.round(k * R / FINE)]); return Math.max(...h) - Math.min(...h) < 0.05; });
   const made = isRound ? round({ ...cuts[0], ...given }) : shaped(clear, { reach, ...given });
   return any || (made.drop >= FLAT && made.high > dial + 0.5) ? made : null;
 }
@@ -178,7 +181,7 @@ function bend(d, n, k) { const c = -d.dot(n), q = 1 - k * k * (1 - c * c); if (q
 
 /** What an upright side passes on: it is ground, not polished like the faces, so it scatters most of what meets it and spreads the rest (SPREAD, in mm on the dial).
  *  So does the underside where it rounds down into its wall, the last CORNER mm at least, which is ground with it. */
-const EDGE = 0.4, SPREAD = 0.7, COARSE = 192, LONG = 24, LOOSE = 256, CORNER = 0.5, upright = (n) => Math.abs(n.z) < 0.3;
+const EDGE = 0.4, SPREAD = 0.7, COARSE = 192, LONG = 24, LOOSE = 256, CORNER = 0.5, THIN = [0.1, 0.5], upright = (n) => Math.abs(n.z) < 0.3;
 /** How much of what meets the shoulder at this slope goes the same way as at an upright side: a real shoulder is rounded and polished by hand, and what it throws on the dial is a soft light, without the fine lines a perfect one would draw. */
 const rounded = (n) => { const t = Math.max(0, Math.min(1, (n.z - 0.9) / 0.08)); return 1 - t * t * (3 - 2 * t); };
 /** How bright the dial is under a light that stands `high` degrees over it and is `wide` degrees across: { n, data }, n × n cells about the
@@ -230,11 +233,18 @@ export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
       const ab = at(i0, km), ef = at(i1, km), ae = at(im, k0), bf = at(im, k1);
       patch(at, i0, k0, im, km, a, ab, ae, m, deep - 1); patch(at, i0, km, im, k1, ab, b, m, bf, deep - 1); patch(at, im, k0, i1, km, ae, m, e, ef, deep - 1); patch(at, im, km, i1, k1, m, bf, ef, f, deep - 1); return;
     }
+    // across the line where the polish ends a patch would be half of each
+    const down = Math.max(Math.abs(a.soft - e.soft), Math.abs(b.soft - f.soft)), over = Math.max(Math.abs(a.soft - b.soft), Math.abs(e.soft - f.soft));
+    if (deep && Math.max(down, over) > 0.34) {
+      if (down >= over) { const im = (i0 + i1) / 2, ae = at(im, k0), bf = at(im, k1); patch(at, i0, k0, im, k1, a, b, ae, bf, deep - 1); patch(at, im, k0, i1, k1, ae, bf, e, f, deep - 1); }
+      else { const km = (k0 + k1) / 2, ab = at(i0, km), ef = at(i1, km); patch(at, i0, k0, i1, km, a, ab, e, ef, deep - 1); patch(at, i0, km, i1, k1, ab, b, ef, f, deep - 1); }
+      return;
+    }
     const power = (a.power + b.power + e.power + f.power) / 4 * came; if (!(power > 0)) return;
     if (a.way > 2) { drop(loose, COARSE, (a.u + b.u + e.u + f.u) / 4, (a.v + b.v + e.v + f.v) / 4, power); return; }
     if (Math.min(a.u, b.u, e.u, f.u) > W || Math.max(a.u, b.u, e.u, f.u) < -W || Math.min(a.v, b.v, e.v, f.v) > W || Math.max(a.v, b.v, e.v, f.v) < -W) return;
     const soft = (a.soft + b.soft + e.soft + f.soft) / 4;
-    const wide1 = long(a, b), wide2 = long(e, f), deep1 = long(a, e), deep2 = long(b, f), wide = Math.max(wide1, wide2), far = Math.max(deep1, deep2), thin = power < 0.08 * wide * far * cell * cell, gap = thin ? 0.7 * n / COARSE : 0.7, kk = Math.max(1, Math.ceil(wide / gap)), ii = Math.max(1, Math.ceil(far / gap));      // what is spread too thin to have an edge anyone could see goes down softly
+    const wide1 = long(a, b), wide2 = long(e, f), deep1 = long(a, e), deep2 = long(b, f), wide = Math.max(wide1, wide2), far = Math.max(deep1, deep2), bright = power / Math.max(1e-9, (wide1 + wide2) * (deep1 + deep2) / 4 * cell * cell), t0 = Math.max(0, Math.min(1, (bright - THIN[0]) / (THIN[1] - THIN[0]))), clear = t0 * t0 * (3 - 2 * t0), gap = clear > 0 ? 0.7 : 0.7 * n / COARSE, kk = Math.max(1, Math.ceil(wide / gap)), ii = Math.max(1, Math.ceil(far / gap));      // the thinner it is spread the more softly it goes down: an edge in it nobody could see
     if (deep && (kk > LONG || ii > LONG)) {      // drawn out over the dial: follow it more closely
       const im = ii > LONG ? (i0 + i1) / 2 : i1, km = kk > LONG ? (k0 + k1) / 2 : k1, ef = km < k1 ? at(i1, km) : f, bf = im < i1 ? at(im, k1) : f, ab = km < k1 ? at(i0, km) : b, ae = im < i1 ? at(im, k0) : e, m = km < k1 && im < i1 ? at(im, km) : km < k1 ? ef : bf;
       patch(at, i0, k0, im, km, a, ab, ae, m, deep - 1); if (km < k1) patch(at, i0, km, im, k1, ab, b, m, bf, deep - 1); if (im < i1) patch(at, im, k0, i1, km, ae, m, e, ef, deep - 1); if (km < k1 && im < i1) patch(at, im, km, i1, k1, m, bf, ef, f, deep - 1); return;
@@ -244,7 +254,7 @@ export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
     const w1 = Math.hypot(a.x - b.x, a.y - b.y), w2 = Math.hypot(e.x - f.x, e.y - f.y), all = (w1 + w2) / 2 * ii * kk / (1 - soft);
     for (let i = 0; i < ii; i++) {
       const s = (i + 0.5) / ii, one = power * (w1 + (w2 - w1) * s) / all, u0 = a.u + (e.u - a.u) * s, v0 = a.v + (e.v - a.v) * s, u1 = b.u + (f.u - b.u) * s, v1 = b.v + (f.v - b.v) * s;
-      for (let k = 0; k < kk; k++) { const t = (k + 0.5) / kk; drop(thin ? loose : out, thin ? COARSE : n, u0 + (u1 - u0) * t, v0 + (v1 - v0) * t, one); }
+      for (let k = 0; k < kk; k++) { const t = (k + 0.5) / kk; const u = u0 + (u1 - u0) * t, v = v0 + (v1 - v0) * t; if (clear > 0) drop(out, n, u, v, one * clear); if (clear < 1) drop(loose, COARSE, u, v, one * (1 - clear)); }
     }
   };
   /** All patches between the lines `is` and `ks`. */
