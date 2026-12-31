@@ -371,6 +371,7 @@ async function main() {
     'kit/sharp': path.join(SITE, 'watch3d', 'kit', 'sharp.js'),
     'kit/baked': path.join(SITE, 'watch3d', 'kit', 'baked.js'),
     'kit/wrist': path.join(SITE, 'watch3d', 'kit', 'wrist.js'),
+    'kit/wrist-compare': path.join(SITE, 'watch3d', 'kit', 'wrist-compare.js'),
     'kit/wrist-shirt': path.join(SITE, 'watch3d', 'kit', 'wrist-shirt.js'),
     'kit/wrist-woman': path.join(SITE, 'watch3d', 'kit', 'wrist-woman.js'),
     'kit/wrist-ahead': path.join(SITE, 'watch3d', 'kit', 'wrist-ahead.js'),

@@ -22,8 +22,8 @@ import { layIn, LIES, SHEET } from './wrist-palm.js';
 import { openAhead, PALM_SEED } from './wrist-ahead.js';
 import { coilsOf, freePath, relay, wornPath } from './coil.js';
 
-const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', shirt: 'wbm-wrist-shirt', cloth: 'wbm-wrist-cloth', cuff: 'wbm-wrist-cuff', hair: 'wbm-wrist-hair', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
-const FAR = 520;                                 // how far off the camera may go
+export const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', shirt: 'wbm-wrist-shirt', cloth: 'wbm-wrist-cloth', cuff: 'wbm-wrist-cuff', hair: 'wbm-wrist-hair', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
+export const FAR = 520;                                 // how far off the camera may go
 
 // How the arm is held at each stop: tipped towards the wearer, slanting away from him, and the hand a little higher than
 // the elbow. dir is the way to the camera and target what it looks at, in the watch's axes; up is what is up in the picture
@@ -32,7 +32,7 @@ const FAR = 520;                                 // how far off the camera may g
 // The wearer's stop is a photograph its owner took of his own wrist: the eye 34 cm off, 13 degrees round to 6 o'clock and
 // 11 to the elbow (worked out from the marks on the dial), with the watch a fifth of the picture's width.
 const HELD = { tip: 32, slant: 19.3, lift: -2 }, EYE = [-0.27, -0.248, 0.93], FLAT = { tip: 0, slant: 0, lift: 0 };
-const STOPS = {
+export const STOPS = {
   wearer: { ...HELD, name: 'Wearer', dir: EYE, dist: 338, target: [25, 9, 8.5], tall: 0.208, wide: 0.269 },
   far: { ...HELD, name: 'Room', dir: [-0.36, -0.42, 0.833], dist: 510, target: [-125, 58, 0], tall: 0.43, wide: 0.54, short: { target: [-168, 66, 0], tall: 0.47, wide: 0.59 } },
   above: { ...FLAT, name: 'Above', dir: [0, 0, 1], up: [0, 1, 0], dist: 320, target: [0, 0, 0], tall: 0.364, wide: 0.313 },
@@ -46,7 +46,7 @@ const STOPS = {
 };
 export const NAMES = Object.keys(STOPS);
 // Zoomed in all the way the dial's middle is the frame's, seen through this lens, and the dial fills FILLS of the frame's shorter side.
-const CLOSE = { tall: 0.208, wide: 0.269 }, FILLS = 0.92;
+export const CLOSE = { tall: 0.208, wide: 0.269 }, FILLS = 0.92;
 
 // The sun through the roof, the sky in the door ahead, and what the floor sends back, in the room's axes; and how strong
 // beside the stage's own three lamps.
@@ -59,11 +59,11 @@ const LIGHT = {
 // The lume's glow is small: it lights itself and a hair's breadth round it, not the steel and the dial.
 const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.24, 0.035, 0, 0] };
 /** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. */
-const SCENES = {
+export const SCENES = {
   kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING },
   beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING },
 };
-const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
+export const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
 // A window is a wide lamp: what the watch shades, on skin and on cloth, has an edge some millimetres soft.
 const SHADOW = `#include <shadowmap_pars_fragment>
@@ -79,7 +79,7 @@ const SHADOW = `#include <shadowmap_pars_fragment>
           #endif`;
 
 /** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js). */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, fine = 1, shell = null }) {
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, fine = 1, shell = null, roomSize = 512, compare = false }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -963,13 +963,13 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   let mapped = '';                         // the wrist and the height of the watch over it that the maps were made for
   function freeMaps() { for (const k in maps) { maps[k].dispose(); delete maps[k]; } }
   /** How high over the watch's middle the room is taken in from: over the glass, and over the cloth where a cuff lies on it. */
-  const eyeOver = () => Math.max(held.top + 14, under && sleeve ? sleeve.cut.wrap(Math.min(0, sleeve.cut.from) - 2, 0) + arm.position.z + 4 : -Infinity);
+  const eyeOver = () => Math.max((held ? held.top : -2.5) + 14, under && sleeve && sleeve.cut ? sleeve.cut.wrap(Math.min(0, sleeve.cut.from) - 2, 0) + arm.position.z + 4 : -Infinity);
   function mapOf(name, dusk) {
-    const key = (STOPS[name].lies ? name : STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day'), now = `${mm}|${held.top}|${holds}|${sleeve ? sleeve.as : ''}`;
+    const key = (STOPS[name].lies ? name : STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day'), now = `${mm}|${held ? held.top : -2.5}|${holds}|${sleeve ? sleeve.as : ''}`;
     if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk ? 1 / DUSK : 1;
-      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve);
+      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, roomSize);
       room.state.gain.value = 1; room.pose(pose);
     }
     return maps[key].texture;
@@ -1053,7 +1053,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     keys.cuff = key(at, 'Cuff', 'From the hand, to look in under a cuff', () => ask.stop('cuff'));
     keys.hand = key(at, 'In hand', 'Lying in your hand, dial up', () => ask.stop('hand'));
     keys.handback = key(at, 'Case back', 'Lying in your hand, turned over to show the back', () => ask.stop('handback'));
-    container.append(panel);
+    if (!compare && container) container.append(panel);
   }
   // The wrist itself: which arm, its size, its skin and the ring, each with its name and what is chosen now in words. In the stage's
   // row of controls, not over the picture.
@@ -1209,7 +1209,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (all && other) { swap(); drop(); swap(); }
     if (!arm) return;
     const u = arm.material.userData, lent = other && other.arm.material.userData.under === u.under; arm.removeFromParent();      // the two share the maps of the skin
-    for (const t of [...(lent ? [] : [u.under, u.tone, u.grain]), u.press, u.lines]) if (t && t.value) t.value.dispose();
+    for (const t of [...(lent ? [] : [u.under, u.tone, u.grain]), ...(compare ? [] : [u.press]), u.lines]) if (t && t.value) t.value.dispose();
     for (const o of [arm, hair]) { o.geometry.dispose(); o.material.dispose(); }
     ring.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     freeMaps();      // the steel mirrors the arm
@@ -1276,6 +1276,185 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     turn(hi);
   }
   const inSight = () => { camera.updateMatrixWorld(); return sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(stump); };
+  // Multi-watch helpers for compare-on-wrist (kit/wrist-compare.js): share one arm, one room and one sleeve shader across up to four cells.
+  const multi = compare ? (() => {
+    const depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, side: THREE.FrontSide });
+    const depthMatDouble = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: true, side: THREE.DoubleSide });
+    const dummyGeo = new THREE.BufferGeometry(), dummyVeil = new THREE.BufferGeometry();
+    dummyVeil.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+    let savedSkin = null, savedSleeve = null, savedRingVis = true, savedHairVis = true, savedBehindVis = true, savedVeilVis = false;
+    return {
+      get arm() { return arm; },
+      get hair() { return hair; },
+      get ring() { return ring; },
+      get behind() { return behind; },
+      get sleeve() { return sleeve; },
+      get room() { return room; },
+      get made() { return made; },
+      get is() { return is; },
+      get pose() { return pose; },
+      get level() { return level; },
+      framed,
+      setHeld(h) { held = h; },
+      syncMaps(refTop) {
+        held = { top: refTop, section: sectionOf(mm) };
+        hang();
+      },
+      freeMaps,
+      lamps,
+      setArmPose(mid, pressTex) {
+        if (!arm) return;
+        arm.scale.setScalar(mm / GIRTH);
+        arm.position.set(0, 0, mid);
+        arm.updateMatrixWorld(true);
+        if (arm.material.userData.press) arm.material.userData.press.value = pressTex || null;
+        follow();
+      },
+      fitSeat(group) {
+        fitted = []; worn = null; press = null; shaded = null;
+        fit(group, false, false);
+        let watchFrom_ = Infinity;
+        group.traverse((o) => { if (shown(o)) corners(o, (x) => { if (x < watchFrom_) watchFrom_ = x; }); });
+        if (watchFrom_ === Infinity) watchFrom_ = -21;
+        const rec = {
+          fitted, held: { ...held }, mid: arm.position.z, top: held.top, section: held.section,
+          press, pressData: press ? press.image.data : null,
+          dial: { at: dial.at.clone(), r: dial.r }, watchFrom: watchFrom_,
+        };
+        fitted = []; worn = null; press = null; shaded = null;
+        arm.material.userData.press.value = null;
+        return rec;
+      },
+      unfitSeat(rec, group) {
+        if (!rec) return;
+        for (const { o, was, matrices, count, tint } of rec.fitted || []) {
+          let p = o; while (p && p !== group) p = p.parent;
+          if (matrices) { o.instanceMatrix = matrices; o.count = count; o.instanceColor = tint; o.boundingSphere = null; o.boundingBox = null; matrices.needsUpdate = true; continue; }
+          o.geometry.dispose(); o.geometry = was;
+          if (!p) was.dispose();
+        }
+        if (rec.press) {
+          if (arm && arm.material.userData.press.value === rec.press) arm.material.userData.press.value = null;
+          rec.press.dispose();
+        }
+      },
+      canClothe() {
+        const { shirt, cloth } = look;
+        return !!(arm && is === look.arm && shirt !== 'none' && wardrobe && wardrobe.here(shirt, cloth));
+      },
+      detachSleeve() {
+        if (!sleeve) return;
+        sleeve.mesh.geometry = dummyGeo.clone();
+        sleeve.veil.geometry = dummyVeil.clone();
+      },
+      clearSleeve() {
+        if (sleeve) {
+          sleeve.mesh.geometry = dummyGeo.clone();
+          sleeve.veil.geometry = dummyVeil.clone();
+          sleeve.dispose(); sleeve = null;
+        }
+        if (arm) for (const o of [arm, hair]) if (o && 'SLEEVED' in (o.material.defines ||= {})) { delete o.material.defines.SLEEVED; o.material.needsUpdate = true; }
+      },
+      cutSleeveFor(group, z0, seatWatchFrom) {
+        const { shirt, cloth, cuff } = look;
+        if (!(arm && is === look.arm && shirt !== 'none' && wardrobe && wardrobe.here(shirt, cloth))) return null;
+        if (sleeve && sleeve.of !== is) { this.clearSleeve(); }
+        if (!sleeve) sleeve = wardrobe.makeSleeve(made, { fine, shadow: SHADOW });
+        sleeve.mesh.geometry = dummyGeo.clone();
+        sleeve.veil.geometry = dummyVeil.clone();
+        let edge = Math.max(-60, Math.min(-15, seatWatchFrom ?? -21)) - GAP;
+        let over = null, go = null;
+        if (STYLES[shirt].cuffed && cuff !== 'back' && group) {
+          const prevWorn = worn, prevFelt = felt, prevArmZ = arm.position.z;
+          worn = group; felt = null; arm.position.z = z0; arm.updateMatrixWorld(true);
+          const bulk = feel();
+          worn = prevWorn; felt = prevFelt; arm.position.z = prevArmZ; arm.updateMatrixWorld(true);
+          go = sleeve.goes(shirt, cloth, mm / GIRTH, bulk, cuff === 'half' ? 0 : bulk.to + 6);
+          if (go.edge > edge + GAP) { edge = go.edge; over = bulk; }
+        }
+        sleeve.wear(shirt, cloth, mm / GIRTH, edge, over);
+        sleeve.as = `${is} ${shirt} ${cloth} ${cuff}`;
+        sleeve.of = is;
+        warm();
+        return {
+          geo: sleeve.mesh.geometry, veilGeo: sleeve.veil.geometry,
+          cut: sleeve.cut, under: go,
+          hemAt: [...sleeve.cut.hem.at], hemWay: [...sleeve.cut.hem.way],
+          hasMouth: !!sleeve.cut.mouth,
+          as: sleeve.as,
+        };
+      },
+      bindSleeve(cutRec, muted = false) {
+        if (!arm) return;
+        if (cutRec && sleeve) {
+          sleeve.mesh.geometry = cutRec.geo;
+          sleeve.veil.geometry = cutRec.veilGeo;
+          sleeve.veil.visible = !muted && cutRec.hasMouth;
+          sleeve.cut = cutRec.cut;
+          if (sleeve.mesh.parent !== scene) scene.add(sleeve.mesh);
+          sleeve.mesh.visible = true;
+          follow();
+          if (arm.material.userData.hemAt) {
+            arm.material.userData.hemAt.value.set(...cutRec.hemAt);
+            arm.material.userData.hemWay.value.set(...cutRec.hemWay);
+          }
+          if (!muted) for (const o of [arm, hair]) if (o && !('SLEEVED' in (o.material.defines ||= {}))) { o.material.defines.SLEEVED = ''; o.material.needsUpdate = true; }
+        } else {
+          if (sleeve) sleeve.mesh.visible = false;
+          if (!muted) for (const o of [arm, hair]) if (o && 'SLEEVED' in (o.material.defines ||= {})) { delete o.material.defines.SLEEVED; o.material.needsUpdate = true; }
+        }
+      },
+      setHairStop(minWatchFrom) {
+        if (!hair) return;
+        watchFrom = minWatchFrom;
+        const prevWorn = worn; worn = {}; grow(); worn = prevWorn;
+      },
+      setCuffStatus(stops) {
+        under = stops ? { stops: true } : null;
+        tell();
+      },
+      backdropFor(cam, vw, vh, capH = 600, skipRender = false) {
+        if (moved) lamps();
+        const h_ = hair.material.uniforms;
+        h_.pixel.value = 2 * Math.tan(cam.fov * D / 2) / cam.zoom / Math.max(1, vh);
+        h_.day.value = DUSK ** level;
+        h_.sun.value.set(...SCENES[look.scene].light.key.dir).applyQuaternion(pose);
+        h_.sky.value.set(...SCENES[look.scene].light.rim.dir).normalize().applyQuaternion(pose);
+        if (skipRender) return;
+        const h = Math.max(1, Math.min(capH, Math.round(vh / 2))), w = Math.max(1, Math.round(h * vw / Math.max(1, vh)));
+        if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
+        eye.position.copy(cam.position).multiplyScalar(0.001); eye.quaternion.copy(cam.quaternion); eye.updateMatrixWorld(true);
+        eye.fov = cam.fov; eye.zoom = cam.zoom; eye.aspect = vw / Math.max(1, vh); eye.clearViewOffset(); eye.near = 0.05; eye.far = 30; eye.updateProjectionMatrix();
+        const was = { target: renderer.getRenderTarget(), clear: renderer.autoClear, shadows: renderer.shadowMap.autoUpdate, scissor: renderer.getScissorTest() };
+        room.state.gain.value = 1; room.state.dusk.value = level;
+        renderer.setScissorTest(false);
+        renderer.shadowMap.autoUpdate = false; renderer.autoClear = true;
+        renderer.setRenderTarget(sharp); renderer.render(room.scene, eye);
+        drawn.calls = renderer.info.render.calls; drawn.triangles = renderer.info.render.triangles;
+        soften.uniforms.map.value = sharp.texture; soften.uniforms.aspect.value = behind.material.uniforms.aspect.value = w / h;
+        soften.uniforms.focus.value = cam.position.length() * 0.001;
+        renderer.setRenderTarget(blurred); renderer.render(quadScene, flat);
+        renderer.setRenderTarget(was.target); renderer.autoClear = was.clear; renderer.shadowMap.autoUpdate = was.shadows; renderer.setScissorTest(was.scissor);
+      },
+      depthOnly(yes) {
+        if (!arm) return;
+        if (yes) {
+          savedSkin = arm.material; arm.material = depthMat;
+          savedBehindVis = behind.visible; behind.visible = false;
+          savedHairVis = hair.visible; hair.visible = false;
+          savedRingVis = ring.visible; ring.visible = false;
+          if (sleeve) { savedSleeve = sleeve.mesh.material; sleeve.mesh.material = depthMatDouble; savedVeilVis = sleeve.veil.visible; sleeve.veil.visible = false; }
+        } else {
+          if (savedSkin) { arm.material = savedSkin; savedSkin = null; }
+          behind.visible = savedBehindVis;
+          hair.visible = savedHairVis;
+          ring.visible = savedRingVis;
+          if (sleeve && savedSleeve) { sleeve.mesh.material = savedSleeve; savedSleeve = null; sleeve.veil.visible = savedVeilVis; }
+        }
+      },
+      disposeExtra() { dummyGeo.dispose(); dummyVeil.dispose(); depthMat.dispose(); depthMatDouble.dispose(); },
+    };
+  })() : null;
   return {
     kit: { corners, faces, taken },
     far: FAR,
@@ -1326,7 +1505,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       build(); wearLook();
       on = true; scene.add(arm, behind); panel.style.display = choices.style.display = 'flex';
       this.pose(stop, 1); if (group) settle(group);
-      girth(); clothe(); soon();
+      girth(); clothe(); if (!compare) soon();
     },
     /** Down again. What was made is kept for the next time; dispose() frees it. */
     close() { if (!on) return; on = false; measured = shaded = null; clearTimeout(later); bare(); this.unfit(); arm.removeFromParent(); if (sleeve) sleeve.mesh.removeFromParent(); behind.removeFromParent(); panel.style.display = choices.style.display = 'none'; },
@@ -1396,7 +1575,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     },
     dispose() {
       this.close(); panel.remove(); choices.remove(); dark.dispose(); drop(true);
+      if (compare) multi.disposeExtra();
       if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); behind.material.dispose(); soften.dispose(); }
     },
+    ...(compare ? { multi } : {}),
   };
 }

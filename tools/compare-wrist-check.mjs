@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Checks Compare -> View on wrist -> Back to comparison, browser Back/Forward, reload, new-tab share links,
-// Configure reference edits on the wrist, Overlay/Free/night/bracelets/zoom/turn restoration, full screen,
+// Checks Compare -> View on wrist -> Back to comparison, Compare-on-wrist (Watch only <-> On wrist switch without
+// reloading watches, address round-trip, Back/Forward, per-cell Configure, shared Wrist settings, Overlay Layers/Wipe/Flip,
+// single wrist -> Compare keeping wrist settings, View on wrist -> Back returning to on-wrist mode), browser Back/Forward,
+// reload, new-tab share links, Configure edits, Overlay/Free/night/bracelets/zoom/turn restoration, full screen,
 // 390 px phone layout, keyboard and screen reader names, and direct wrist view (no Back to comparison button).
 //
 //   node tools/compare-wrist-check.mjs <site-url>
@@ -83,11 +85,11 @@ await lib.run(async () => {
     const settle = () => page.frames(4, 200);
     const resize = async (w, h, touch = false) => {
       await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: touch ? 2 : 1, mobile: touch });
-      await page.send('Emulation.setTouchEmulationEnabled', { enabled: touch, maxTouchPoints: touch ? 1 : 0 });
+      await page.send('Emulation.setTouchEmulationEnabled', touch ? { enabled: true, maxTouchPoints: 1 } : { enabled: false });
       await settle();
     };
     const clickEl = async (expr) => {
-      const pt = await ev(`(() => { const e = ${expr}; if (!e) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? [b.x + b.width / 2, b.y + b.height / 2] : null; })()`);
+      const pt = await ev(`(() => { const e = ${expr}; if (!e) return null; e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); const b = e.getBoundingClientRect(); return b.width && b.height ? [b.x + b.width / 2, b.y + b.height / 2] : null; })()`);
       if (!pt) throw new Error(`element not visible for click: ${expr}`);
       for (const type of ['mousePressed', 'mouseReleased']) {
         await page.send('Input.dispatchMouseEvent', { type, x: pt[0], y: pt[1], button: 'left', clickCount: 1 });
@@ -516,6 +518,200 @@ await lib.run(async () => {
     check(phoneBackOk === `${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}`, `390 px phone returned to exact comparison (${phoneBackOk})`);
 
     await shot('phone-compare-returned');
+
+    // ---- 14b. Compare on wrist: switch in both directions (no watch reload), Back/Forward, Configure, shared Wrist settings,
+    //           Overlay (Layers / Wipe / Flip), address round-trip, single wrist -> Compare, View on wrist -> Back, 390 px phone ----
+    await resize(1440, 900, false);
+    await ev(`try { localStorage.clear(); } catch {}`);
+    const cmpOnWristReady = (n) => `(() => {
+      const c = document.querySelector('.cmp'), r = c?.report?.();
+      return !!c?.classList.contains('on-wrist') && !!r?.wrist && r.seats.length === ${n} && r.seats.every(s => s.ready && s.wrist);
+    })()`;
+    await page.goto(`${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}&time=${TIME}`);
+    await until(cmpReady(3), 'watch-only compare before wrist switch', 60000);
+    await settle();
+    const watchOnlyTiles = await ev(`(() => {
+      const ts = [...document.querySelectorAll('.cmp-tile')];
+      ts.forEach((t, i) => t.dataset.keepCheck = 'tile-' + i);
+      return {
+        href: location.pathname + location.search,
+        histLen: history.length,
+        seats: document.querySelector('.cmp').report().seats.map(s => s.id + '~' + (s.ref || s.strap || '')),
+      };
+    })()`);
+
+    // Switch Watch only -> On wrist (must keep existing tiles & watches without rebuilding)
+    await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-worn button')].find(b => b.textContent.trim() === 'On wrist')`);
+    await until(cmpOnWristReady(3), 'compare switched to On wrist', 60000);
+    await settle();
+    const switchedOn = await ev(`(() => {
+      const r = document.querySelector('.cmp').report();
+      const ts = [...document.querySelectorAll('.cmp-tile')];
+      const scales = r.seats.map(s => s.pxPerMm);
+      return {
+        keptDom: ts.every((t, i) => t.dataset.keepCheck === 'tile-' + i),
+        href: location.pathname + location.search,
+        histLen: history.length,
+        seats: r.seats.map(s => s.id + '~' + (s.ref || s.strap || '')),
+        wrist: r.wrist,
+        scaleSpread: Math.max(...scales) - Math.min(...scales),
+        mm: r.wristState?.mm,
+        audit: (${AUDIT})(document.querySelector('.cmp')),
+      };
+    })()`);
+    check(switchedOn.keptDom && switchedOn.wrist && switchedOn.seats.join(',') === watchOnlyTiles.seats.join(','), `Watch only -> On wrist kept same watches, order, refs/straps and DOM tiles without reload`);
+    check(switchedOn.href.includes('wrist=193') && switchedOn.mm === 193 && switchedOn.scaleSpread < 0.01, `On wrist defaults to 193 mm and identical px/mm across cells (spread=${switchedOn.scaleSpread.toFixed(4)})`);
+    check(switchedOn.histLen === watchOnlyTiles.histLen + 1, `Watch only -> On wrist pushed a history entry (${watchOnlyTiles.histLen} -> ${switchedOn.histLen})`);
+    check(switchedOn.audit.length === 0, `1440 px Compare on wrist layout audit clean (${switchedOn.audit.join('; ') || 'ok'})`);
+
+    // Back -> Watch only in place (no reload), Forward -> On wrist in place (no reload)
+    await ev('history.back()');
+    await until(`!document.querySelector('.cmp')?.report?.()?.wrist && document.querySelectorAll('.cmp-tile.up').length === 3`, 'back to watch-only in place', 30000);
+    await settle();
+    const backWatchOnly = await ev(`({ keptDom: [...document.querySelectorAll('.cmp-tile')].every((t, i) => t.dataset.keepCheck === 'tile-' + i), wrist: document.querySelector('.cmp').report().wrist, search: location.search })`);
+    check(backWatchOnly.keptDom && !backWatchOnly.wrist && !backWatchOnly.search.includes('wrist='), `Back stepped to Watch only in place without reloading watches`);
+    await ev('history.forward()');
+    await until(cmpOnWristReady(3), 'forward to on-wrist in place', 30000);
+    await settle();
+    const fwdOnWrist = await ev(`({ keptDom: [...document.querySelectorAll('.cmp-tile')].every((t, i) => t.dataset.keepCheck === 'tile-' + i), wrist: document.querySelector('.cmp').report().wrist, search: location.search })`);
+    check(fwdOnWrist.keptDom && fwdOnWrist.wrist && fwdOnWrist.search.includes('wrist='), `Forward stepped back to On wrist in place without reloading watches`);
+
+    // Configure in cell 1 changes ONLY cell 1 on the wrist (ref 126300-0002 -> 126300-0008), leaving cells 0 and 2 untouched
+    await clickEl(`document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-opt')`);
+    await lib.sleep(320);
+    await settle();
+    await clickEl(`[...document.querySelectorAll('.cmp > .watch-opts:not([hidden]) button')].find(b => /slate/i.test(b.getAttribute('aria-label') || b.title || b.textContent))`);
+    await until(`document.querySelector('.cmp')?.report?.()?.seats?.[1]?.ref === '${MID_REF_2}'`, 'cell 1 ref updated on wrist', 25000);
+    await settle();
+    const afterCellCfg = await ev(`document.querySelector('.cmp').report().seats.map(s => s.id + '~' + (s.ref || s.strap || ''))`);
+    check(afterCellCfg[0] === `${FIRST}~124270-0001` && afterCellCfg[1] === `${MID}~${MID_REF_2}` && afterCellCfg[2] === `${THIRD}~${THIRD_STRAP}`, `Configure in cell 1 changed only cell 1 on wrist (${afterCellCfg.join(', ')})`);
+
+    // Shared Wrist settings panel: opening closes Configure; changes (scene, arm, wrist size, sleeve) apply to ALL cells
+    await clickEl(`document.querySelector('button.cmp-wrist-set')`);
+    await settle();
+    const wristMenuCheck = await ev(`({
+      cfgHidden: !document.querySelector('.cmp > .watch-opts:not([hidden])'),
+      menuOpen: !!document.querySelector('.cmp > .cmp-wrist-opts:not([hidden])'),
+      audit: (${AUDIT})(document.querySelector('.cmp')),
+    })`);
+    check(wristMenuCheck.cfgHidden && wristMenuCheck.menuOpen && wristMenuCheck.audit.length === 0, `Wrist settings panel replaced Configure cleanly and passes audit (${wristMenuCheck.audit.join('; ') || 'ok'})`);
+    await clickEl(`[...document.querySelectorAll('.cmp-wrist-opts button')].find(b => b.textContent.trim() === 'Beach')`);
+    await clickEl(`[...document.querySelectorAll('.cmp-wrist-opts button')].find(b => b.textContent.trim() === 'Smaller')`);
+    await settle();
+    const afterSharedWrist = await ev(`({
+      r: document.querySelector('.cmp').report(),
+      search: location.search,
+    })`);
+    check(afterSharedWrist.r.wristState?.scene === 'beach' && afterSharedWrist.r.wristState?.mm === 190 && afterSharedWrist.search.includes('scene=beach') && afterSharedWrist.search.includes('wrist=190'), `shared Wrist settings updated scene=beach and wrist=190 across all cells (${afterSharedWrist.search})`);
+    await clickEl(`document.querySelector('.cmp > .cmp-wrist-opts:not([hidden]) .wo-x')`);
+    await settle();
+
+    // Overlay on wrist: Layers (One band / All bands), Wipe, Flip (button + X key + outlines toggle)
+    await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-modes button')].find(b => b.textContent.trim() === 'Overlay')`);
+    await settle();
+    const ovLayers = await ev(`({ r: document.querySelector('.cmp').report(), audit: (${AUDIT})(document.querySelector('.cmp')) })`);
+    check(ovLayers.r.mode === 'overlay' && ovLayers.r.wrist && ovLayers.r.wristState?.how === 'layers' && ovLayers.r.wristState?.wristBands === 'one' && ovLayers.audit.length === 0, `wrist Overlay opens in Layers (One band) and passes audit (${ovLayers.audit.join('; ') || 'ok'})`);
+    await clickEl(`[...document.querySelectorAll('.cmp-all-wrist button')].find(b => b.textContent.trim() === 'All bands')`);
+    await settle();
+    check(await ev(`document.querySelector('.cmp').report().wristState?.wristBands === 'all' && location.search.includes('bands=all')`), `wrist Overlay Layers toggles to All bands`);
+    await clickEl(`[...document.querySelectorAll('.cmp-all-wrist button')].find(b => b.textContent.trim() === 'Wipe')`);
+    await settle();
+    const ovWipe = await ev(`({
+      r: document.querySelector('.cmp').report(),
+      handleVis: !document.querySelector('.cmp-wipe')?.hidden,
+      search: location.search,
+      audit: (${AUDIT})(document.querySelector('.cmp')),
+    })`);
+    check(ovWipe.r.wristState?.how === 'wipe' && ovWipe.handleVis && ovWipe.search.includes('how=wipe') && ovWipe.audit.length === 0, `wrist Overlay Wipe shows split curtain and passes audit (${ovWipe.audit.join('; ') || 'ok'})`);
+    await clickEl(`[...document.querySelectorAll('.cmp-all-wrist button')].find(b => b.textContent.trim() === 'Flip')`);
+    await settle();
+    const flip0 = await ev(`document.querySelector('.cmp').report().wristState?.flipIndex`);
+    await clickEl(`document.querySelector('button.cmp-flip-btn')`);
+    const flip1 = await ev(`document.querySelector('.cmp').report().wristState?.flipIndex`);
+    await keyPress('x', 'KeyX');
+    const flip2 = await ev(`document.querySelector('.cmp').report().wristState?.flipIndex`);
+    await clickEl(`document.querySelector('.cmp-flip-row .cmp-wov-toggle')`);
+    const flipOutOff = await ev(`({ outlines: document.querySelector('.cmp').report().wristState?.outlines, search: location.search })`);
+    check(flip0 === 0 && flip1 === 1 && flip2 === 2 && !flipOutOff.outlines && flipOutOff.search.includes('outlines=0'), `wrist Overlay Flip advances via button & X key (${flip0}->${flip1}->${flip2}) and toggles outlines`);
+
+    // Address round-trip: reload the on-wrist overlay URL and verify full restoration
+    const wristCmpUrl = await ev('location.href');
+    await page.goto(wristCmpUrl);
+    await until(cmpOnWristReady(3), 'reloaded on-wrist overlay URL', 60000);
+    await settle();
+    const reloadedWristCmp = await ev(`document.querySelector('.cmp').report()`);
+    check(reloadedWristCmp.wrist && reloadedWristCmp.mode === 'overlay' && reloadedWristCmp.wristState?.how === 'flip' && reloadedWristCmp.wristState?.scene === 'beach' && reloadedWristCmp.wristState?.mm === 190 && reloadedWristCmp.wristState?.outlines === false, `reloading on-wrist comparison URL restored scene, size, overlay mode, Flip and outlines`);
+
+    // View on wrist from an On-wrist comparison -> keeps wrist settings -> Back to comparison returns to On-wrist Overlay!
+    await clickEl(`document.querySelectorAll('.cmp-row')[1].querySelector('button.cmp-wrist')`);
+    await until(wristReady(MID), 'single wrist from on-wrist compare', 45000);
+    await settle();
+    const singleFromOnWrist = await ev(`({
+      search: location.search,
+      hasBack: !!(${backBtnExpr}),
+      q: Object.fromEntries(new URLSearchParams(location.search)),
+    })`);
+    check(singleFromOnWrist.hasBack && singleFromOnWrist.q.scene === 'beach' && singleFromOnWrist.q.wrist === '190', `View on wrist from on-wrist cell preserved scene=beach and wrist=190 (${singleFromOnWrist.search})`);
+    await clickEl(backBtnExpr);
+    await until(cmpOnWristReady(3), 'back to on-wrist overlay comparison', 60000);
+    await settle();
+    const returnedOnWrist = await ev(`document.querySelector('.cmp').report()`);
+    check(returnedOnWrist.wrist && returnedOnWrist.mode === 'overlay' && returnedOnWrist.wristState?.how === 'flip' && returnedOnWrist.wristState?.scene === 'beach', `Back to comparison returned to On-wrist Overlay (Flip, Beach)`);
+
+    // Single wrist view -> Compare button opens Comparison ON THE WRIST with that watch first, Add list open, keeping wrist settings
+    await page.goto(`${base}watch/${FIRST}/?wrist=175&arm=f&scene=beach&from=side&time=${TIME}`);
+    await until(wristReady(FIRST), 'direct single wrist before Compare', 45000);
+    await settle();
+    await keyPress('c', 'KeyC');
+    await until(cmpOnWristReady(1), 'Compare opened on wrist from single wrist view', 60000);
+    await settle();
+    const fromSingleWrist = await ev(`({
+      r: document.querySelector('.cmp').report(),
+      listOpen: !!document.querySelector('.cmp > .wl:not([hidden])'),
+      search: location.search,
+    })`);
+    check(fromSingleWrist.r.wrist && fromSingleWrist.r.seats[0].id === FIRST && fromSingleWrist.listOpen && fromSingleWrist.r.wristState?.mm === 175 && fromSingleWrist.r.wristState?.arm === 'f' && fromSingleWrist.r.wristState?.scene === 'beach' && fromSingleWrist.r.wristState?.stop === 'side', `Compare from single wrist view opened on wrist with ${FIRST} first, Add list open, keeping arm=f, 175 mm, beach, side`);
+
+    // Switch On wrist -> Watch only button works cleanly too
+    await keyPress('Escape', 'Escape');
+    await settle();
+    await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-worn button')].find(b => b.textContent.trim() === 'Watch only')`);
+    await until(`!document.querySelector('.cmp')?.report?.()?.wrist`, 'switched back to Watch only', 30000);
+    await settle();
+    check(await ev(`!document.querySelector('.cmp').report().wrist && !location.search.includes('wrist=')`), `On wrist -> Watch only switched cleanly`);
+
+    // 390 px phone on-wrist: Grid, Wrist settings, Configure (ranks above Wrist settings & immediately visible), no overlap
+    await resize(390, 844, true);
+    await page.goto(`${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF}&wrist=193&scene=kyoto&time=${TIME}`);
+    await until(cmpOnWristReady(2), '390 px phone compare on wrist', 60000);
+    await settle();
+    const p390 = await ev(`({
+      barH: Math.round(document.querySelector('.cmp-bar').getBoundingClientRect().height),
+      cfgBtnsVisible: [...document.querySelectorAll('.cmp-tile button.cmp-opt')].every(b => b.offsetWidth > 0 && b.offsetHeight >= 44),
+      audit: (${AUDIT})(document.querySelector('.cmp')),
+    })`);
+    check(p390.barH <= 105 && p390.cfgBtnsVisible && p390.audit.length === 0, `390 px phone on-wrist grid bar fits on 2 rows (${p390.barH}px), Configure visible in cells, audit clean (${p390.audit.join('; ') || 'ok'})`);
+    await clickEl(`document.querySelector('button.cmp-wrist-set')`);
+    await settle();
+    const p390WristMenu = await ev(`(() => {
+      const box = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; };
+      const p = document.querySelector('.cmp > .cmp-wrist-opts:not([hidden])');
+      const tiles = [...document.querySelectorAll('.cmp-tile')].map(box);
+      return { panel: p ? box(p) : null, tiles, cfgBtns: [...document.querySelectorAll('.cmp-tile button.cmp-opt')].every(b => b.offsetWidth > 0), audit: (${AUDIT})(document.querySelector('.cmp')) };
+    })()`);
+    check(!!p390WristMenu.panel && p390WristMenu.tiles.every(t => !overlaps(t, p390WristMenu.panel)) && p390WristMenu.cfgBtns && p390WristMenu.audit.length === 0, `390 px phone Wrist settings docks below watches without overlap, Configure remains visible, audit clean (${p390WristMenu.audit.join('; ') || 'ok'})`);
+    // Clicking Configure while Wrist settings is open closes Wrist settings and opens Configure cleanly (Configure ranks above Wrist settings)
+    await clickEl(`document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-opt')`);
+    await lib.sleep(320);
+    await settle();
+    const p390CfgOver = await ev(`(() => {
+      const box = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom) }; };
+      const p = document.querySelector('.cmp > .watch-opts:not([hidden])');
+      const wm = document.querySelector('.cmp > .cmp-wrist-opts:not([hidden])');
+      const tiles = [...document.querySelectorAll('.cmp-tile')].map(box);
+      return { panel: p ? box(p) : null, wristMenuClosed: !wm, tiles, audit: (${AUDIT})(document.querySelector('.cmp')) };
+    })()`);
+    check(!!p390CfgOver.panel && p390CfgOver.wristMenuClosed && p390CfgOver.tiles.every(t => !overlaps(t, p390CfgOver.panel)) && p390CfgOver.audit.length === 0, `390 px phone Configure supersedes Wrist settings with zero overlap and passes audit (${p390CfgOver.audit.join('; ') || 'ok'})`);
 
     // Check console errors across the whole run
     const errs = page.messages.filter(m => m.kind === 'error' || m.kind === 'uncaught');

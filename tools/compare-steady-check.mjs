@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Checks that the compare view's tiles stand steady on a fractional display scale (where tile edges land on half
-// device pixels, as on a 125% or 150% desktop screen):
+// device pixels, as on a 125% or 150% desktop screen), in both watch-only and on-wrist modes:
 //   - paused (frozen clock): no tile's picture shifts between frames (including across shadow-map update frames),
 //     each tile keeps a single WebGL viewport, and the pixel difference stays near zero;
 //   - turning (linked): every tile's outline stays on its smooth quadratic path without frame-to-frame jitter,
 //     and linked tiles share the same azimuth on every frame;
-//   - four watches (2x2 grid, paused): vertical tile edges stay steady across all four shadow-map frames.
+//   - four watches (2x2 grid, paused): vertical tile edges stay steady across all four shadow-map frames;
+//   - on wrist (2x2 grid, paused and turning): switching to On wrist keeps every tile steady at the same fractional scale.
 //
 //   node tools/compare-steady-check.mjs [site-url]
 //
@@ -320,6 +321,40 @@ await lib.run(async () => {
       } else {
         const paused4 = await page.evaluate(`window.__measureSteady(18, 12)`);
         checkPaused('4 watches paused', paused4);
+
+        // 4. On wrist (2x2 grid, paused and turning at the same fractional scale)
+        await page.evaluate(`[...document.querySelectorAll('.cmp-bar .cmp-worn button')].find(b => b.textContent.trim() === 'On wrist')?.click()`);
+        const wristWait = async () => {
+          const limit = lib.envNumber('TIMEOUT', 60) * 1000, t0 = Date.now();
+          while (Date.now() - t0 < limit) {
+            const ok = await page.evaluate(`(() => {
+              const c = document.querySelector('.cmp'), r = c && c.report && c.report();
+              return !!(r && r.wrist && r.seats.length === 4 && r.seats.every(s => s.ready && s.wrist));
+            })()`);
+            if (ok) return true;
+            await lib.sleep(200);
+          }
+          return false;
+        };
+        if (!await wristWait()) {
+          reasons.push('compare view did not finish switching 4 watches to On wrist');
+        } else {
+          const wristPaused4 = await page.evaluate(`window.__measureSteady(18, 12)`);
+          checkPaused('4 watches on wrist paused', wristPaused4);
+
+          await page.evaluate(`document.querySelector('.cmp-foot button[aria-label*="Turn"]').click()`);
+          const wristTurn4 = await page.evaluate(`window.__measureSteady(12, 12)`);
+          console.log(`4 watches on wrist turning (${wristTurn4.count} frames, linked azSpread=${wristTurn4.azSpread.toFixed(6)} deg):`);
+          if (wristTurn4.azSpread > 1e-6) reasons.push(`4 watches on wrist turning: linked tiles disagreed in azimuth by ${wristTurn4.azSpread} deg`);
+          for (const t of wristTurn4.tiles) {
+            const bad = [];
+            if (t.vps.length !== 1) bad.push(`viewport changed between frames (${t.vps.join(' vs ')})`);
+            if (t.maxShift > TURNING_STRAY_MAX) bad.push(`stray ${t.maxShift.toFixed(4)} px > ${TURNING_STRAY_MAX}`);
+            console.log(`  ${bad.length ? 'FAIL' : 'ok  '} tile ${t.idx} (${t.id}): maxStray=${t.maxShift.toFixed(4)} px, vps=[${t.vps.join(' | ')}]`);
+            for (const b of bad) reasons.push(`4 watches on wrist turning tile ${t.idx} (${t.id}): ${b}`);
+          }
+          await page.evaluate(`document.querySelector('.cmp-foot button[aria-label*="Turn"]').click()`);
+        }
       }
 
       return lib.finish(reasons);

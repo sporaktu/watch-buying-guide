@@ -83,28 +83,67 @@ html.comparing{overflow:hidden!important}
 .cmp-range input{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--ink)}
 .cmp-range output{width:3.2em;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 
-.cmp>.watch-opts{position:relative;grid-column:3;grid-row:2;width:clamp(320px,30vw,432px);max-height:none;height:auto;min-height:0;border-width:0 0 0 1px;border-color:var(--rule);box-shadow:none}
-.cmp>.watch-opts .wo-body{flex:1 1 auto}
+.cmp>.watch-opts,.cmp>.cmp-wrist-opts{position:relative;grid-column:3;grid-row:2;width:clamp(320px,30vw,432px);max-height:none;height:auto;min-height:0;border-width:0 0 0 1px;border-color:var(--rule);box-shadow:none}
+.cmp>.cmp-wrist-opts{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-style:solid;font:400 15px/1.3 var(--font)}
+.cmp>.watch-opts .wo-body,.cmp>.cmp-wrist-opts .wo-body{flex:1 1 auto}
+.cmp>.cmp-wrist-opts .wo-body{padding:4px 0 12px}
+.cmp>.cmp-wrist-opts .w3-wrist{display:flex;flex-wrap:wrap;width:100%}
+.cmp>.cmp-wrist-opts .w3-choice{flex:0 0 100%;flex-wrap:nowrap;height:46px;margin:0;border:0;background:transparent;color:var(--ink)}
+.cmp>.cmp-wrist-opts .w3-name{flex:0 0 120px;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;height:auto;padding:0 6px 0 16px}
+.cmp>.cmp-wrist-opts .w3-name b{color:var(--muted)}
+.cmp>.cmp-wrist-opts .w3-swatches{flex:1 1 0;height:44px;border:0}
+.cmp>.cmp-wrist-opts .w3-swatches button{flex:1 1 0;min-width:0;max-width:64px;min-height:40px;padding:0;border:0;background:transparent;color:var(--ink);font:500 14px/1 var(--font)}
+.cmp>.cmp-wrist-opts .w3-swatches button:hover:not(:disabled){background:var(--ground)}
+.cmp>.cmp-wrist-opts .w3-swatches button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink);background:transparent;color:var(--ink)}
+.cmp>.cmp-wrist-opts .w3-size .w3-swatches button{max-width:none;border:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.cmp>.cmp-wrist-opts .w3-size .w3-swatches button[aria-pressed]{position:relative;padding-left:12px;background:none;color:var(--muted);text-decoration:none;outline-offset:-2px;box-shadow:none}
+.cmp>.cmp-wrist-opts .w3-size .w3-swatches button[aria-pressed="true"]{color:var(--ink)}
+.cmp>.cmp-wrist-opts .w3-size .w3-swatches button[aria-pressed="true"]::before{content:"";position:absolute;left:2px;top:50%;width:3px;height:16px;margin-top:-8px;background:currentColor}
+.cmp>.cmp-wrist-opts .w3-styles{height:80px}
+.cmp>.cmp-wrist-opts .w3-styles .w3-swatches{height:auto;flex-wrap:wrap;overflow:visible}
+.cmp>.cmp-wrist-opts .w3-styles .w3-swatches button{flex:0 0 25%;height:40px;justify-content:flex-start}
+.cmp>.cmp-wrist-opts .w3-tone{border-color:rgba(255,255,255,.28)}
+.cmp>.cmp-wrist-opts .w3-band{box-shadow:0 0 0 1px rgba(255,255,255,.28),inset 0 0 0 1px rgba(0,0,0,.35)}
+.cmp.lit>.cmp-wrist-opts .w3-tone{border-color:rgba(0,0,0,.35)}
+.cmp.lit>.cmp-wrist-opts .w3-band{box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.35)}
 .cmp>.watch-opts.cmp-opts-sliding{overflow:hidden}
 .cmp>.watch-opts.cmp-opts-sliding>:is(.wo-head,.wo-body,.wo-foot){min-width:var(--opts-inner,0px)}
-.cmp[data-mode="overlay"]>.watch-opts{width:clamp(320px,28vw,400px)}
+.cmp[data-mode="overlay"]>.watch-opts,.cmp[data-mode="overlay"]>.cmp-wrist-opts{width:clamp(320px,28vw,400px)}
 @media (max-width:1050px){
-  .cmp>.watch-opts{width:clamp(290px,36vw,380px)}
-  .cmp[data-mode="overlay"].configuring .cmp-side{display:none}
+  .cmp>.watch-opts,.cmp>.cmp-wrist-opts{width:clamp(290px,36vw,380px)}
+  .cmp[data-mode="overlay"]:is(.configuring,.wrist-configuring) .cmp-side{display:none}
 }
 
+/* On-wrist compare: crisp header bar over bright rooms, readable scale bar, wrist overlay panel and wipe handle. */
+.cmp.on-wrist .cmp-tile .cmp-label{box-sizing:border-box;min-height:var(--top,0px);align-content:flex-start;background:var(--paper);border-bottom:1px solid var(--rule)}
+.cmp.on-wrist .cmp-tile.configuring .cmp-label{background:color-mix(in srgb,var(--on) 8%,var(--paper))}
+.cmp.on-wrist .cmp-mm{color:#f4f4ee;border-color:rgba(244,244,238,.88);filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+.cmp.on-wrist .cmp-mm span{padding:1px 6px;background:rgba(11,11,14,.62);border-radius:2px}
+.cmp-all-watch,.cmp-all-wrist,.cmp-wov-sub{display:grid;gap:8px}
+.cmp-flip-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.cmp .cmp-side .cmp-flip-btn{padding:0 12px;min-height:36px;border:1px solid var(--ink);background:var(--ground);color:var(--ink);font-weight:500}
+.cmp .cmp-side .cmp-flip-btn:hover:not(:disabled){background:var(--ink);color:var(--paper);text-decoration:none}
+.cmp .cmp-side .cmp-wov-toggle{justify-self:start;text-align:left;padding:0;min-height:36px;color:var(--muted)}
+.cmp .cmp-side .cmp-wov-toggle[aria-pressed="true"]{color:var(--ink)}
+.cmp-wipe{position:absolute;top:0;bottom:0;z-index:2;width:44px;transform:translateX(-50%);cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.cmp-wipe-line{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+.cmp-wipe-grip{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(11,11,14,.84);color:#f4f4ee;border:1.5px solid rgba(255,255,255,.9);font-size:11px;letter-spacing:1px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.cmp-wipe-tag{position:absolute;top:14px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;padding:3px 9px;background:rgba(11,11,14,.78);color:#f4f4ee;border:1px solid var(--rule);border-left-width:3px;font-size:13px;line-height:1.25;white-space:nowrap;pointer-events:none}
+.cmp-wipe-l{right:calc(50% + 10px)}
+.cmp-wipe-r{left:calc(50% + 10px)}
+
 /* A window just too narrow for the bar in one line: less air in it. Narrower still, a second line, with the way out kept in the first. */
-@media (max-width:1180px){
+@media (max-width:1280px){
   .cmp-bar{gap:6px}
   .cmp-bar h2{font-size:21px;margin-right:2px}
   .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0 8px;font-size:14px;white-space:nowrap}
   .cmp-band{min-width:112px}
 }
-@media (max-width:1010px){
+@media (max-width:1120px){
   .cmp-bar{flex-wrap:wrap}
   .cmp-bar .cmp-gap{flex:0 0 100%;order:2;height:0;margin-top:-6px}
   .cmp-x{order:1;margin-left:auto}
-  .cmp-add,.cmp-band,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-share{order:3}
+  .cmp-add,.cmp-band,.cmp-wrist-set,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-share{order:3}
 }
 
 /* An upright screen: the panel goes under the picture, and the views in a line that scrolls. */
@@ -117,8 +156,8 @@ html.comparing{overflow:hidden!important}
 @media (max-width:900px) and (orientation:portrait){
   .cmp{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}
   .cmp-side{grid-column:1;grid-row:3;width:auto;max-height:38vh;border-left:0;border-top:1px solid var(--ink)}
-  .cmp>.watch-opts{grid-column:1;grid-row:3;width:auto;height:min(420px,40dvh);border-width:1px 0 0}
-  .cmp[data-mode="overlay"].configuring .cmp-side{display:none}
+  .cmp>.watch-opts,.cmp>.cmp-wrist-opts{grid-column:1;grid-row:3;width:auto;height:min(420px,40dvh);border-width:1px 0 0}
+  .cmp[data-mode="overlay"]:is(.configuring,.wrist-configuring) .cmp-side{display:none}
 }
 @media (max-width:560px){
   .cmp-bar,.cmp-foot{gap:6px;padding:6px 8px}
@@ -140,7 +179,7 @@ html.comparing{overflow:hidden!important}
   .cmp-bar,.cmp-foot{padding:4px 8px}
   :where(.cmp) button,:where(.cmp) select{min-height:38px}
   .cmp-side{width:290px}
-  .cmp[data-mode="overlay"].configuring .cmp-side{display:none}
+  .cmp[data-mode="overlay"]:is(.configuring,.wrist-configuring) .cmp-side{display:none}
 }
 /* Fingers: 44 px, and 16 px in what is typed or chosen, or Safari zooms the page. */
 @media (pointer:coarse){
@@ -156,7 +195,7 @@ html.comparing{overflow:hidden!important}
   .cmp-bar,.cmp-foot{flex-wrap:nowrap;gap:6px;padding:3px 8px}
   .cmp-bar h2,.cmp-bar .cmp-lb svg,.cmp-tile .cmp-what{display:none!important}
   .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0 7px;font-size:14px;white-space:nowrap}
-  .cmp-bar .cmp-gap,.cmp-bar .cmp-x,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-bar>:is(.cmp-add,.cmp-band,.cmp-share){order:0}
+  .cmp-bar .cmp-gap,.cmp-bar .cmp-x,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-bar>:is(.cmp-add,.cmp-band,.cmp-wrist-set,.cmp-share){order:0}
   .cmp-bar .cmp-gap{flex:1 1 0;margin:0}
   .cmp-bar .cmp-seg button{min-width:44px}
   .cmp-bar .cmp-band{min-width:108px}
@@ -204,30 +243,42 @@ html.comparing{overflow:hidden!important}
 .cmp-band{min-width:112px;text-align:left}
 .cmp-match{border-style:none!important}
 .cmp>.wl{box-shadow:none}
-@media (max-width:1180px){.cmp-bar,.cmp-foot{gap:4px 18px}.cmp-seg{gap:14px}.cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0;font-size:15px}.cmp-bar h2{font-size:17px}}
+@media (max-width:1280px){.cmp-bar,.cmp-foot{gap:4px 16px}.cmp-seg{gap:12px}.cmp-bar .cmp-seg+.cmp-seg{margin-left:4px}.cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0;font-size:15px}.cmp-bar h2{font-size:17px}}
 @media (max-width:900px){.cmp-views{padding-left:10px;margin-left:-10px}}
 @media (max-width:560px){
-  .cmp-bar,.cmp-foot{padding:4px 16px;gap:0 16px}
+  .cmp-bar,.cmp-foot{padding:4px 10px;gap:0 10px}
+  .cmp-bar .cmp-seg{gap:10px}
+  .cmp-bar .cmp-seg+.cmp-seg{margin-left:4px}
+  .cmp .cmp-bar button,.cmp .cmp-bar .cmp-lb{font-size:13px}
+  .cmp .cmp-bar button:is([aria-pressed="true"],[aria-expanded="true"])::before{left:-6px;width:2.5px}
+  .cmp-bar .cmp-link{order:3}
   .cmp-bar .cmp-seg,.cmp-bar .cmp-seg button,.cmp-add,.cmp-foot .cmp-seg:not(.cmp-views) button{flex:none}
   .cmp-x{margin-left:auto}
+  .cmp-band{min-width:0}
   .cmp-label{padding:8px 16px 4px;gap:14px}
   .cmp-tile .cmp-label{padding:8px 16px 2px;gap:0 14px}
   .cmp-tile .cmp-acts button{font-size:15px}
   .cmp-mm{left:16px}
   .cmp-foot .cmp-seg:not(.cmp-views){justify-content:space-between}
   .cmp-what,.cmp-size,.cmp-price{font-size:14px;line-height:18px}
-  .cmp.configuring .cmp-tile .cmp-label{padding:6px 10px 2px;gap:0 10px}
-  .cmp.configuring .cmp-words{flex:1 1 130px}
-  .cmp.configuring .cmp-words b{font-size:15px}
-  .cmp.configuring .cmp-what,.cmp.configuring .cmp-size,.cmp.configuring .cmp-price{font-size:13px;line-height:17px}
-  .cmp.configuring .cmp-size{white-space:normal}
-  .cmp.configuring .cmp-acts{gap:0 12px}
-  .cmp.configuring .cmp-tile .cmp-acts button{font-size:14px}
-  .cmp.configuring .cmp-tile .cmp-acts button[aria-expanded="true"]::before{left:-7px}
-  .cmp.configuring .cmp-mm{left:10px;bottom:6px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-tile .cmp-label{padding:6px 10px 2px;gap:0 10px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-words{flex:1 1 130px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-words b{font-size:15px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-what,.cmp:is(.configuring,.wrist-configuring) .cmp-size,.cmp:is(.configuring,.wrist-configuring) .cmp-price{font-size:13px;line-height:17px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-size{white-space:normal}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-acts{gap:0 12px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-tile .cmp-acts button{font-size:14px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-tile .cmp-acts button[aria-expanded="true"]::before{left:-7px}
+  .cmp:is(.configuring,.wrist-configuring) .cmp-mm{left:10px;bottom:6px}
+  .cmp>.cmp-wrist-opts .w3-name{flex-basis:114px;padding-left:14px}
+  .cmp>.cmp-wrist-opts .w3-size .w3-name{flex-basis:132px}
+  .cmp>.cmp-wrist-opts .w3-choice,.cmp>.cmp-wrist-opts .w3-styles{height:44px}
+  .cmp>.cmp-wrist-opts .w3-styles .w3-swatches{height:44px;flex-wrap:nowrap;overflow-x:auto}
+  .cmp>.cmp-wrist-opts .w3-styles .w3-swatches button{flex:0 0 auto;height:44px;padding-right:12px}
+  .cmp-wipe-tag{max-width:34vw;font-size:12px;padding:2px 6px}
 }
 @media (max-width:560px) and (orientation:portrait){
-  .cmp>.watch-opts{height:min(312px,38dvh)}
+  .cmp>.watch-opts,.cmp>.cmp-wrist-opts{height:min(312px,38dvh)}
 }
 @media (max-height:500px) and (orientation:landscape){
   .cmp-bar,.cmp-foot{padding:0 16px;gap:0 14px}
@@ -236,5 +287,5 @@ html.comparing{overflow:hidden!important}
   .cmp-tile .cmp-words{flex-basis:170px}
   .cmp-tile .cmp-acts{gap:0 12px}
   .cmp-tile .cmp-acts button{font-size:14px}
-  .cmp>.watch-opts{width:clamp(280px,38vw,360px)}
+  .cmp>.watch-opts,.cmp>.cmp-wrist-opts{width:clamp(280px,38vw,360px)}
 }
