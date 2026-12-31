@@ -437,7 +437,7 @@ html[data-dock="name"] .r-figures .r-pay dd::after{content:" " attr(data-with);f
 /* A short window (a low laptop one, or a phone lying down): the total takes the shape of any other figure and is named
    with its rate, so the card grows no taller. */
 .r-figures .r-pay-short{display:none}
-.r-figures .pay-edit{padding:10px 5px 4px;margin:-10px -5px -4px}   /* clear of the line about where prices come from, under it */
+.r-figures .pay-edit{padding:10px 2px 4px;margin:-10px -2px -4px}   /* clear of the line about where prices come from, under it, and of the button beside it */
 @media (max-width:599.98px) and (min-height:440.02px){.r-figures .r-pay dd.r-pay-how{margin-bottom:6px}}
 @media (max-height:560px) and (scripting:enabled){html[data-page="home"] .r-figures :is(.r-pay-long,.r-pay-says){display:none}
 html[data-page="home"] .r-figures .r-pay-short{display:inline}
