@@ -27,15 +27,15 @@ const averaged = (core) => worn(`vec3 mid = d, dx = dFdx( d ), dy = dFdy( d ); f
     }
     return all / float( looks );`);
 
-// One slim piece's top turns through some 30 degrees of this room and its round ends through the rest, so with 38 degrees from box to box each shows a white
+// One slim piece's top turns through some 30 degrees of this room and its round ends through the rest, so with 50 degrees from box to box each shows a white
 // stretch, a black one and the edge between. The slant lays that edge across the piece. `away`: the halves of 12 and 6 join smoothly behind the watch.
 export const LINKS = averaged(`${ANGLES}
       float away = 180.0 - abs( a ), u = 180.0 - sqrt( away * away + 400.0 ) + 0.9 * s * sin( radians( a ) ) + 4.0 * sin( radians( 2.7 * a + 70.0 ) );
-      float t = fract( ( u - 58.0 ) / 38.0 );
-      float v = mix( 1.9, 0.5, smoothstep( 0.06, 0.56, t ) );
-      v = mix( v, 0.028, smoothstep( 0.46, 0.66, t ) );
-      v = mix( v, 1.9, smoothstep( 0.9, 0.985, t ) );
-      float wall = mix( 0.03, 1.5, smoothstep( - 0.12, 0.12, sin( 6.2 * d.y + 5.3 * d.z + 1.1 * sign( d.x ) + 0.4 ) ) );
+      float t = fract( ( u - 58.0 ) / 50.0 );
+      float v = mix( 1.7, 0.45, smoothstep( 0.04, 0.6, t ) );
+      v = mix( v, 0.045, smoothstep( 0.5, 0.74, t ) );
+      v = mix( v, 1.7, smoothstep( 0.86, 0.99, t ) );
+      float wall = mix( 0.12, 1.1, smoothstep( - 0.5, 0.5, sin( 6.2 * d.y + 5.3 * d.z + 1.1 * sign( d.x ) + 0.4 ) ) );
       v = mix( v, wall, smoothstep( 0.72, 0.84, abs( d.x ) ) );
       v = mix( v, 0.62, smoothstep( 0.965, 0.99, d.z ) );`);
 
@@ -50,7 +50,7 @@ export const FLANK = averaged(`
 // The sides of the links stand upright one behind the other: dark on photographs, but each shades softly from its one end to the other [R].
 export const SIDES = averaged(`
       float t = 0.5 + 0.5 * sin( 5.0 * d.y + 4.0 * d.z - 0.35 );
-      float v = mix( 0.08, 0.75, t * t * ( 3.0 - 2.0 * t ) );`);
+      float v = mix( 0.2, 0.85, t * t * ( 3.0 - 2.0 * t ) );`);
 
 // The flats look out in a ring, one every 15 degrees, and follow each other round it: long swells from white to black and back, three of them, each over some
 // four flats, so that every flat carries a part of the way and the ring stays one piece [R]. The dark side of a swell is steeper than the light one. d.z slants them, so a tilt moves them too.
