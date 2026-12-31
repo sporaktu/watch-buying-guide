@@ -2267,8 +2267,11 @@ export async function mount(container, options = {}) {
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
       if (look.scene && !look.lit && worn && wrist.own(look.scene) && isNight()) look = { ...look, lit: wrist.own(look.scene)[1] };
       const wait = worn && !passing ? waitFor('look') : null;   // a slider on its way waits for nothing
-      if (wait && wait.begun) wait.begun.then(() => { if (!disposed) putLook(look, passing, wait); }); else putLook(look, passing, wait);
+      const mine = look.scene ? ++sceneAsked : sceneAsked, first = worn && !passing ? wrist.before(look) : null;      // a hand that holds something is fetched first, and the scene there stays until it is here
+      const begun = first ? Promise.all([first, wait && wait.begun]) : wait && wait.begun, go = () => { if (!disposed) putLook(mine === sceneAsked || !look.scene ? look : { ...look, scene: undefined }, passing, wait); };
+      if (begun) begun.then(go); else go();
     }
+    let sceneAsked = 0;
     function putLook(look, passing, wait, unpin = false) {
       const was = wrist.look.arm, wasMm = wrist.mm, aim = wrist.views.far.target, end = () => { if (wait) wait.done(); };
       let changed = false;
@@ -2280,7 +2283,8 @@ export async function mount(container, options = {}) {
         const light_ = wrist.turned();
         if (worn && light_ === 'anew') { night.set(wrist.hour === null ? (night.on ? 1 : 0) : wrist.hour, true); relight(true); tellNight(); } else if (worn && light_) relit();
         if (wrist.look.arm !== was || wrist.mm !== wasMm) { keepOut.makeEmpty(); measured = false; }
-        if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
+        if (wrist.restaged() && worn) { keepOut.makeEmpty(); measured = false; place(home.name, true); again(); }      // another way of holding the arm: a cut, not a flight
+        else if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();
         if (!passing) { toldWrist(unpin); onceMore(); }      // passing: a slider on its way
       };
