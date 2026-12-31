@@ -4,6 +4,7 @@
 // watch, drawn into the map as the other rooms are (wrist-room.js). In metres, with the watch at the origin: x to the wearer's right, y ahead, z up.
 import * as THREE from '../vendor/three.module.js';
 import { roomOf, v3, DUSK } from './wrist-room.js';
+import { OPEN } from './wrist-light.js';
 
 const FLOOR = -0.30;                              // the paper under the arm
 /** The soft boxes: where each hangs, how wide and how tall it is (as tangents), and how bright by day and at dusk. The first is the key lamp. */
@@ -52,12 +53,25 @@ const material = (state) => new THREE.ShaderMaterial({
     }`,
 });
 
+/** Under any other light (wrist-light.js) the boxes are put away: the steel mirrors that sky or those lamps over the same paper, and the paper takes their light. */
+const under = {
+  LIT: `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }`,
+  material: (state) => new THREE.ShaderMaterial({
+    uniforms: state, side: THREE.BackSide, toneMapped: false,
+    vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vP; uniform float gain; ${OPEN} void main() { gl_FragColor = vec4( openAt( normalize( vP ) ) * gain, 6.0 ); }`,
+  }),
+};
+
 /** What the camera sees behind the arm: the paper where this pixel's line of sight meets it. How far out that is runs from 0 under the watch
  *  to 1 at the horizon and on up the wall without a break, which is the curve; the light lies on it as one pool. */
 const paper = (state, { pool, edge, shade }) => new THREE.ShaderMaterial({
   uniforms: state, depthTest: false, depthWrite: false,
   vertexShader: `varying vec3 vWay; void main() { vec4 p = inverse( projectionMatrix ) * vec4( position.xy, 1.0, 1.0 ); vWay = transpose( mat3( viewMatrix ) ) * ( p.xyz / p.w ); gl_Position = vec4( position.xy, 1.0, 1.0 ); }`,
   fragmentShader: `varying vec3 vWay; uniform mat3 toRoom; uniform float dusk;
+    #ifdef LIT
+      ${OPEN} uniform vec3 sunOn;
+    #endif
     void main() {
       vec3 d = normalize( toRoom * vWay ), o = toRoom * cameraPosition * 0.001; float open = 1.0;
       vec2 at = normalize( d.xy + 1e-5 ) * ( 1.0 + 0.8 * max( d.z, 0.0 ) );
@@ -68,7 +82,12 @@ const paper = (state, { pool, edge, shade }) => new THREE.ShaderMaterial({
         open -= ${f(shade)} * exp( - b * b / 0.011 ) * smoothstep( 0.30, 0.05, a );
       }
       vec2 q = ( at - vec2( -0.12, 0.30 ) ) * vec2( 1.0, 0.92 );
-      vec3 c = mix( ${v3(edge)}, ${v3(pool)}, exp( - dot( q, q ) / 0.23 ) ) * open * mix( vec3( 1.0 ), vec3( 0.30, 0.215, 0.14 ), dusk );
+      vec3 c = mix( ${v3(edge)}, ${v3(pool)}, exp( - dot( q, q ) / 0.23 ) ) * open;
+      #ifdef LIT
+        c *= ( openOn( vec3( 0.0, 0.0, 1.0 ) ) + sunOn * max( sunWay.z, 0.12 ) ) * 1.15;
+      #else
+        c *= mix( vec3( 1.0 ), vec3( 0.30, 0.215, 0.14 ), dusk );
+      #endif
       gl_FragColor = vec4( c, 1.0 );
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -78,6 +97,8 @@ const paper = (state, { pool, edge, shade }) => new THREE.ShaderMaterial({
 
 /** The studio in one of its tones, as makeRoom() of wrist-room.js gives the beach home; plain: what to draw behind the arm in place of a room out of focus. */
 export function makeStudio(tone = 'charcoal') {
-  const room = roomOf(new THREE.BoxGeometry(12, 12, 12), material, LIT, 1), plain = paper(room.state, TONES[tone]), { dispose } = room;
-  return Object.assign(room, { plain, dispose() { dispose.call(room); plain.dispose(); } });
+  const room = roomOf(new THREE.BoxGeometry(12, 12, 12), material, LIT, 1, under), own = paper(room.state, TONES[tone]), { dispose, light } = room; let other = null;
+  return Object.assign(room, { plain: own,
+    light(l) { light.call(room, l); if (l && !other) { other = paper({ ...room.state, ...room.sky }, TONES[tone]); other.defines = { LIT: '' }; } room.plain = l ? other : own; },
+    dispose() { dispose.call(room); own.dispose(); if (other) other.dispose(); } });
 }
