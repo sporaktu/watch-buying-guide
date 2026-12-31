@@ -8,12 +8,16 @@
 //   4. 0% works;
 //   5. a price bought from abroad shows its duty, fees and tax, with the date the rates were read; Horage's shows the offer;
 //   6. the list of watches and the picks come in the same order with totals on and off (?tax=off);
-//   7. totals are read out in whole dollars, with cents only in "How it adds up", and a watch no longer sold new has none.
+//   7. totals and a picks card's lines are in whole dollars that add up, with cents only in "How it adds up", and a watch
+//      no longer sold new has no total.
 //
 //   node tools/price-check.mjs [site-url]        without an address only the sums      (settings: tools/watch3d-browser.mjs)
+//
+// The sums read the checkout's data/ files, with exchange rates fixed here. What the pages show is compared with the files
+// the site at site-url serves, so the check passes against a deploy, whose exchange rates are refreshed daily.
 
 import { readFileSync } from 'node:fs';
-import { payFor, cleanTax, priceFromWords, DEFAULT_TAX, money, whole, totalWords } from '../site/js/pay.js';
+import { payFor, cleanTax, priceFromWords, DEFAULT_TAX, money, whole, totalWords, dayWords, wholeLines } from '../site/js/pay.js';
 import { isFreshRates } from '../site/js/usd.js';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
@@ -23,13 +27,12 @@ await lib.run(async () => {
   if (more.length) throw new lib.UsageError('usage: node tools/price-check.mjs [site-url]');
   const reasons = [];
   const check = (ok, words) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${words}`); if (!ok) reasons.push(words); };
-  const data = JSON.parse(readFileSync(new URL('../site/data/watch-prices.json', import.meta.url), 'utf8'));
+  let data = JSON.parse(readFileSync(new URL('../site/data/watch-prices.json', import.meta.url), 'utf8'));
   const priceOf = (id, ref) => (ref ? data[id].versions[ref] : data[id]);
 
   // ---- The sums, to the cent. Written out here, not worked by pay.js, so that a slip in it shows.
   check(DEFAULT_TAX.rate === 4 && DEFAULT_TAX.name === 'Georgia', 'the default is Georgia’s state rate, 4%');
   const duties = JSON.parse(readFileSync(new URL('../site/data/duties.json', import.meta.url), 'utf8'));
-  const live = JSON.parse(readFileSync(new URL('../site/data/rates.json', import.meta.url), 'utf8'));
   // Fixed exchange rates, so that the sums below don't move with the day's.
   const book = { duties, rates: { date: '2026-12-24', to: 'USD', rates: { CHF: 1.156341, EUR: 1.0695, GBP: 1.277503 } } };
   const sum = (p, rate, b = book) => payFor(p, { rate, name: 'Test' }, b);
@@ -68,6 +71,20 @@ await lib.run(async () => {
   check(gone.state === 'discontinued' && gone.amount > 0 && sum(gone, 4) === null && totalWords(gone) === '', 'a watch no longer sold new has no total on its last list price');
   check(whole(6602.24) === '$6,602' && whole(4798.35) === '$4,798' && whole(2128.5) === '$2,129', 'a total is read out in whole dollars');
   const paid = sum({ amount: 1245, direct: 'farer' }, 4);
+  const card = (s) => { const w = wholeLines(s); return [w.base, ...w.lines.map((l) => l.amount)].join(' '); };
+  check(card(sum({ amount: 1980 }, 7.5)) === '1980 149' && card(paid) === '1245 155 50', `a card's lines add up in whole dollars: $1,980 + $149 = $2,129, and Farer's $1,245 + $155 + $50 = $1,450 (${card(paid)})`);
+  const picks = JSON.parse(readFileSync(new URL('../site/data/picks.json', import.meta.url), 'utf8')).picks;
+  const off = [], counted = [];
+  for (const p of picks) for (const rate of [0, 4, 7.5, 8.9]) {
+    const price = priceFromWords(p.price), s = price && sum({ ...price, state: p.state, direct: p.direct, offer: p.offer }, rate);
+    if (!s || s.total == null) continue;
+    for (const one of [s, s.offer].filter(Boolean)) {
+      const w = wholeLines(one), parts = [w.base, ...w.lines.map((l) => l.amount)], exact = [one.base, ...one.lines.map((l) => l.amount)];
+      counted.push(p.model);
+      if (parts.reduce((a, b) => a + b, 0) !== Math.round(one.total + 1e-6) || parts.some((n, i) => !Number.isInteger(n) || Math.abs(n - exact[i]) >= 1)) off.push(`${p.model} at ${rate}%`);
+    }
+  }
+  check(counted.length > 100 && !off.length, `every pick's lines add up to its total (${counted.length} sums; ${off.slice(0, 3).join(', ') || 'none off'})`);
   same(paid, 1245, 'duty 155.63, tax 49.8', 1450.43, 'Farer, duty paid with no other import charge');
   check(paid.notes.includes('Customs fees included, says Farer.'), 'and says Farer says so');
   check(sum({ amount: 2600, direct: 'farer' }, 4).lines.some((l) => l.id === 'fees'), 'over $2,500, where Farer says more may follow, the fee line is back');
@@ -77,8 +94,22 @@ await lib.run(async () => {
   if (!url) return lib.finish(reasons);
 
   const base = url.replace(/\/?$/, '/'), watch = 'watch/tudor-royal-gold/?seed=usual';
-  // What a page reads today: the rates on file. Older than two weeks and a price from abroad shows no total.
-  const today = { duties, rates: isFreshRates(live) ? live : null };
+  // What a page reads today: the files the site serves. Rates older than two weeks and a price from abroad shows no total.
+  const served = async (name) => {
+    const r = await fetch(`${base}data/${name}.json`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`${r.status}`);
+    return r.json();
+  };
+  let theirs;
+  try { theirs = await Promise.all(['watch-prices', 'duties', 'rates'].map(served)); } catch (e) {
+    check(false, `${base} serves data/watch-prices.json, duties.json and rates.json (${e.message})`);
+    return lib.finish(reasons);
+  }
+  const [, theirDuties, theirRates] = theirs;
+  data = theirs[0];
+  const today = { duties: theirDuties, rates: isFreshRates(theirRates) ? theirRates : null };
+  const read = `read ${dayWords(theirDuties.asOf)}`;
+  console.log(`     ${base}: exchange rates of ${theirRates.date}${today.rates ? '' : ' (stale)'}, duties ${read}`);
   const comes = (p, rate) => { const s = payFor(p, { rate, name: 'Test' }, today); return s.total == null ? 'no total' : whole(s.total); };
   const exact = (p, rate) => money(payFor(p, { rate, name: 'Test' }, today).total);   // as “How it adds up” has it
   const cents = /\$[\d,]+\.\d\d/;   // no total outside “How it adds up” has any
@@ -149,8 +180,11 @@ await lib.run(async () => {
     const picks = await ev(`JSON.stringify([...document.querySelectorAll('.card')].map((e) => e.textContent.replace(/\\s+/g, ' ')))`).then(JSON.parse);
     const formex = picks.find((t) => t.includes('Essence 39') && t.includes('$1,980'));
     check(!!formex && formex.includes('$2,129') && !formex.includes('$2,129.') && formex.includes('Fulton County'), 'a picks card has the total with the kept rate');
+    const centsLines = await ev(text('.card .pay-block'));
+    check(centsLines.includes('estimated total') && !cents.test(centsLines), `no picks card has a line in cents (${(centsLines.match(cents) || [''])[0]})`);
     const farer = picks.find((t) => t.includes('Resolute III'));   // Farer adds duty at its checkout
-    check(!!farer && ['$1,494', 'import duty, estimate at 12.5%', 'read 31 December 2026', 'Customs fees included, says Farer.'].every((w) => farer.includes(w)), 'a pick with duty on top has the duty, its date and a total');
+    const farerTotal = comes({ amount: 1245, direct: 'farer' }, 7.5), percent = theirDuties.rates[theirDuties.sellers.farer.origin];
+    check(!!farer && [farerTotal, `import duty, estimate at ${percent}%`, read, 'Customs fees included, says Farer.'].every((w) => farer.includes(w)), 'a pick with duty on top has the duty, its date and a total');
     const names = `[...document.querySelectorAll('.card h3, .card h2')].map((e) => e.textContent).join('|')`, order = await ev(names);
     await open('picks/?seed=usual&tax=off');
     await until(`document.querySelector('.card')`);
@@ -173,7 +207,7 @@ await lib.run(async () => {
       await until(`document.querySelector('.pay-sheet[open]')`, 5000);
       const lines = await ev(text('.pay-sheet[open] .pay-block > *'));
       if (!price.currency && price.direct) check(lines.includes(`${money(price.amount)}, `), `${id}: it starts from the seller’s price`);
-      check(lines.includes(exact(price, 4)) && (!price.currency || lines.includes('European Central Bank')) && (id.startsWith('horage') ? lines.includes('ask before buying') : lines.includes('read 31 December 2026')), `${id}: How it adds up has the lines (${lines.slice(0, 220)})`);
+      check(lines.includes(exact(price, 4)) && (!price.currency || lines.includes('European Central Bank')) && (id.startsWith('horage') ? lines.includes('ask before buying') : lines.includes(read)), `${id}: How it adds up has the lines (${lines.slice(0, 220)})`);
     }
     // No longer sold new: the old list price and the used market, and no total anywhere.
     await open('picks/?seed=usual');

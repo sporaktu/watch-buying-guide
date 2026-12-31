@@ -3,7 +3,7 @@
 // changes. Importing this file is enough to make that happen.
 
 import { data } from './data.js';
-import { MAX_RATE, OFF, STATE_TAX, cleanTax, coins, dayWords, getTax, money, openWords, payFor, setBooks, setTax, sumWords, whole, withTax } from './pay.js';
+import { MAX_RATE, OFF, STATE_TAX, cleanTax, coins, dayWords, getTax, money, openWords, payFor, setBooks, setTax, sumWords, whole, wholeLines, withTax } from './pay.js';
 import { startRates } from './usd.js';
 
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k != null && k !== '')); return e; };
@@ -40,19 +40,19 @@ export function paint(el) {
   if (el.hidden) return el.replaceChildren();
   const open = sum.total == null;
   el.classList.toggle('pay-open', open);
-  // Cents only in "How it adds up" (data-exact): every other total is read out in whole dollars.
+  // Cents only in "How it adds up" (data-exact): every other total, and a card's lines, are in whole dollars.
   const head = el.dataset.exact ? money : whole;
   if (as === 'row') return el.replaceChildren(sumWords(sum, tax));
   if (as === 'line') {
     return el.replaceChildren(...(open ? [openWords(sum)] : [make('b', '', whole(sum.total)), ` ${sumWords(sum, tax).replace(`${whole(sum.total)} `, '')} `, taxButton('Change')]));
   }
   if (open) return el.replaceChildren(make('span', 'pay-fine', sum.why === 'norate' ? 'No total: there is no exchange rate fresh enough to work one out.' : 'No total: this price is not what a buyer in the US pays.'));
-  const f = sum.from;
+  const f = sum.from, shown = el.dataset.exact ? sum : wholeLines(sum);
   return el.replaceChildren(
     // The sum starts from the price: converted, or, in "How it adds up", a seller's dollar price (a card has it above).
-    ...(f ? [make('span', 'pay-fine', `${coins(f.amount, f.currency)} is ${money(sum.base)} at the European Central Bank’s rate of ${dayWords(f.date)}`)]
+    ...(f ? [make('span', 'pay-fine', `${coins(f.amount, f.currency)} is ${money(shown.base)} at the European Central Bank’s rate of ${dayWords(f.date)}`)]
       : el.dataset.exact && sum.seller ? [make('span', 'pay-fine', `${money(sum.base)}, ${sum.seller.name}’s price`)] : []),
-    ...sum.lines.map((l) => make('span', 'pay-fine', `${signed(l.amount)} ${l.label}`, l.id === 'tax' ? ' ' : null, l.id === 'tax' ? taxButton('Change') : null)),
+    ...shown.lines.map((l) => make('span', 'pay-fine', `${signed(l.amount)} ${l.label}`, l.id === 'tax' ? ' ' : null, l.id === 'tax' ? taxButton('Change') : null)),
     make('span', 'pay-total', make('b', '', head(sum.total)), ' estimated total'),
     ...(sum.offer ? [make('span', 'pay-offer', make('b', '', head(sum.offer.total)), ` ${sum.offer.words}`)] : []),
     make('span', 'pay-fine', sum.notes.join(' ')),

@@ -59,6 +59,17 @@ export const dayWords = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateStri
 export const money = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 /** A total as it is read out: whole dollars, "$6,602". The cents are in "How it adds up". */
 export const whole = (n) => money(Math.round(n + 1e-6));
+/**
+ * A sum's price and lines in whole dollars, for a card, adding up to the total as it is read out. Each is rounded down, then
+ * the dollars still missing go to those with the most cents, so none is a dollar or more from its own figure.
+ */
+export function wholeLines(sum) {
+  const cents = [sum.base, ...sum.lines.map((l) => l.amount)].map((n) => Math.round(n * 100));
+  const dollars = cents.map((c) => Math.floor(c / 100));
+  const short = Math.round(sum.total + 1e-6) - dollars.reduce((a, b) => a + b, 0);
+  cents.map((c, i) => [c - dollars[i] * 100, i]).sort((a, b) => b[0] - a[0]).slice(0, short).forEach(([, i]) => dollars[i]++);
+  return { base: dollars[0], lines: sum.lines.map((l, i) => ({ ...l, amount: dollars[i + 1] })) };
+}
 /** A price as its maker writes it: "CHF 5,490", "€665". */
 export const coins = (amount, currency = 'USD') => `${{ USD: '$', CHF: 'CHF ', EUR: '€', GBP: '£' }[currency] || `${currency} `}${amount.toLocaleString('en-US', { minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 /** "Georgia sales tax, 4%", "Sales tax, 7.5%" for a rate with no name. */
