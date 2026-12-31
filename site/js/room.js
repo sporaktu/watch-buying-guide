@@ -548,9 +548,8 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
       const few = due.bar === 'with tax' ? `With ${due.rate}% tax` : due.bar.charAt(0).toUpperCase() + due.bar.slice(1);
       total.dataset.with = due.bar === 'with tax' ? `with ${due.rate}% tax` : due.bar;
       return make('div', 'r-pay', make('dt', '', make('span', 'r-pay-long', 'Total, estimated'), make('span', 'r-pay-short', few)), total,
-        make('dd', 'r-pay-how', make('span', 'r-pay-says', due.added), ' ', pays.taxButton('Change'), ...(due.sum ? [' ', pays.sumButton(now.price.pay)] : [])),
-        ...(due.offer ? [make('dd', 'r-pay-how r-pay-offer', due.offer)] : []),
-        ...(due.say ? [make('dd', 'r-pay-how r-pay-note', due.say)] : []));
+        make('dd', 'r-pay-how', make('span', 'r-pay-says', due.added), ...(due.change ? [' ', pays.taxButton('Change')] : []), ...(due.sum ? [' ', pays.sumButton(now.price.pay)] : [])),
+        ...(due.offer ? [make('dd', 'r-pay-how r-pay-offer', due.offer)] : []));
     };
     figures.replaceChildren(...(now.price ? [figure([now.price.kind, now.price.price]), ...(due ? [dueRow()] : []), ...now.market.filter((m) => m.range).map((m) => figure([`${m.name}, about`, m.range]))] : []));
     if (told) sources.replaceChildren(...now.sources());

@@ -3,7 +3,7 @@
 // changes. Importing this file is enough to make that happen.
 
 import { data } from './data.js';
-import { MAX_RATE, OFF, STATE_TAX, cleanTax, coins, dayWords, getTax, money, openWords, payFor, setBooks, setTax, sumWords, whole, wholeLines, withTax } from './pay.js';
+import { MAX_RATE, OFF, STATE_TAX, cleanTax, coins, dayWords, getTax, money, openWords, payFor, setBooks, setTax, sumWords, useWords, whole, wholeLines, withTax } from './pay.js';
 import { startRates } from './usd.js';
 
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k != null && k !== '')); return e; };
@@ -44,7 +44,7 @@ export function paint(el) {
   const head = el.dataset.exact ? money : whole;
   if (as === 'row') return el.replaceChildren(sumWords(sum, tax));
   if (as === 'line') {
-    return el.replaceChildren(...(open ? [openWords(sum)] : [make('b', '', whole(sum.total)), ` ${sumWords(sum, tax).replace(`${whole(sum.total)} `, '')} `, taxButton('Change')]));
+    return el.replaceChildren(...(open ? [openWords(sum)] : [make('b', '', whole(sum.total)), ` ${sumWords(sum, tax).replace(`${whole(sum.total)} `, '')} `, sum.use ? null : taxButton('Change')].filter(Boolean)));
   }
   if (open) return el.replaceChildren(make('span', 'pay-fine', sum.why === 'norate' ? 'No total: there is no exchange rate fresh enough to work one out.' : 'No total: this price is not what a buyer in the US pays.'));
   const f = sum.from, shown = el.dataset.exact ? sum : wholeLines(sum);
@@ -56,6 +56,8 @@ export function paint(el) {
     make('span', 'pay-total', make('b', '', head(sum.total)), ' estimated total'),
     ...(sum.offer ? [make('span', 'pay-offer', make('b', '', head(sum.offer.total)), ` ${sum.offer.words}`)] : []),
     make('span', 'pay-fine', sum.notes.join(' ')),
+    // Last, under everything that is added: the tax nobody takes at the till.
+    ...(sum.use ? [make('span', 'pay-fine pay-use', useWords(sum, tax), ' ', taxButton('Change'))] : []),
   );
 }
 
@@ -69,21 +71,24 @@ export function payNode(price, as = 'block') {
   return el;
 }
 
-/** For the dark room, which lays its own figures out: { total: '$3,822' | '', added, rate, bar, offer, sum }, or null where
- *  there is nothing to say. added says what is in the total, or why there is none; sum that there are lines to show. */
+/** For the dark room, which lays its own figures out: { total: '$3,822' | '', added, rate, bar, offer, sum, change }, or null
+ *  where there is nothing to say. added says what is in the total, or why there is none; sum that there are lines to show;
+ *  change that the rate is in the total, so the way to change it stands beside it. */
 export function payParts(price) {
   const sum = !OFF && payFor(price);
   if (!sum || sum.why === 'loading') return null;
   if (sum.total == null) return { total: '', added: openWords(sum) };
-  const tax = getTax(), t = sum.lines[sum.lines.length - 1], whose = tax.name && tax.rate ? `${tax.name} ` : '', s = sum.seller;
-  const plain = `+${whole(t.amount)} ${whose}tax, ${tax.rate}%`;
-  const added = sum.estimate ? `incl. duty estimate${sum.lines.some((l) => l.id === 'fees') ? ', fees' : ''} and ${whose}tax, ${tax.rate}%`
-    : s && s.duty === 'included' ? `duty included, says ${s.name}; ${plain}` : s && s.duty === 'unknown' ? `${plain}; duty not known` : plain;
+  const tax = getTax(), whose = tax.name && tax.rate ? `${tax.name} ` : '', s = sum.seller, unknown = !!s && s.duty === 'unknown';
+  const t = sum.lines.find((l) => l.id === 'tax'), fees = sum.lines.some((l) => l.id === 'fees');
+  const duty = !s || s.duty === 'home' ? '' : sum.estimate ? `incl. duty estimate${fees ? ' and fees' : ''}; `
+    : s.duty === 'included' ? `duty included, says ${s.name}; ` : '';
+  const said = sum.use ? `no sales tax added${unknown ? '; duty not known' : ''}`
+    : s ? `${tax.rate}% ${whose}sales tax collected at checkout${s.duty === 'included' ? '' : `, says ${s.name}`}${unknown ? '; duty not known' : ''}`
+      : `+${whole(t.amount)} ${whose}tax, ${tax.rate}%`;
   return {
-    total: whole(sum.total), rate: tax.rate, added, sum: !!s,
-    bar: sum.estimate ? 'est. with duty' : s && s.duty === 'unknown' ? 'with tax, duty not known' : 'with tax',
+    total: whole(sum.total), rate: tax.rate, added: duty + said, sum: !!s, change: !sum.use,
+    bar: sum.estimate ? 'est. with duty' : unknown ? `${sum.use ? 'before' : 'with'} tax, duty not known` : sum.use ? 'duty included' : 'with tax',
     offer: sum.offer ? `or ${whole(sum.offer.total)} ${sum.offer.words}` : '',
-    say: (s && s.say) || '',   // what to know before buying from this seller
   };
 }
 
@@ -97,7 +102,7 @@ export function taxNote() {
 }
 function paintNote(el) {
   const tax = getTax();
-  el.replaceChildren(`Totals are estimates with ${tax.name ? `${tax.name} ` : ''}sales tax at ${tax.rate}%. `, taxButton('Change'));
+  el.replaceChildren(`Totals are estimates, with ${tax.name ? `${tax.name} ` : ''}sales tax at ${tax.rate}% where the seller collects it. `, taxButton('Change'));
 }
 
 export function repaint(root = document) {
