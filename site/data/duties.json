@@ -14,11 +14,11 @@
  "sellers": {
   "anordain": { "name": "anOrdain", "duty": "added", "origin": "CH", "url": "https://anordain.com/pages/faqs" },
   "archimede": { "name": "Archimede", "duty": "added", "origin": "CH", "url": "https://www.archimede-watches.com/Service-Information/Shipping-cost/" },
-  "baltic": { "name": "Baltic", "duty": "added", "origin": "JP", "url": "https://baltic-watches.com/en/support" },
+  "baltic": { "name": "Baltic", "duty": "added", "origin": "JP", "feesMay": "Baltic says its checkout collects import duty and customs fees", "url": "https://baltic-watches.com/en/support" },
   "brew": { "name": "Brew", "duty": "unknown", "url": "https://www.brew-watches.com/pages/faq" },
   "christopher-ward": { "name": "Christopher Ward", "duty": "included", "url": "https://www.christopherward.com/int/us-tariffs.html" },
   "circula": { "name": "Circula", "duty": "flat", "flat": 99, "url": "https://circulawatches.com/us/information/payment-shipping/" },
-  "farer": { "name": "Farer", "duty": "added", "origin": "CH", "url": "https://farer.com/pages/shipping" },
+  "farer": { "name": "Farer", "duty": "added", "origin": "CH", "fees": "included", "url": "https://farer.com/pages/shipping" },
   "formex": { "name": "Formex", "duty": "included", "url": "https://formexwatch.com/terms-of-service" },
   "halios": { "name": "Halios", "duty": "unknown" },
   "horage": {
@@ -29,7 +29,7 @@
    "url": "https://www.horage.com/horage-sa-terms"
   },
   "junghans": { "name": "Junghans", "duty": "unknown" },
-  "serica": { "name": "Serica", "duty": "added", "origin": "CH", "url": "https://serica-watches.com/en/policies/terms-of-sale" },
+  "serica": { "name": "Serica", "duty": "added", "origin": "CH", "feesMay": "Serica ships duty paid and takes duty at its checkout", "url": "https://serica-watches.com/en/policies/terms-of-sale" },
   "stowa": { "name": "Stowa", "duty": "added", "origin": "CH", "url": "https://www.stowa.de/shipment" },
   "studio-underd0g": { "name": "Studio Underd0g", "duty": "unknown", "url": "https://underd0g.com/pages/faqs" }
  },

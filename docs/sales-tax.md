@@ -1,6 +1,10 @@
 # What a watch costs: price plus sales tax
 
-Wherever a watch's price is shown, the site adds the visitor's sales tax and shows an estimated total.
+Wherever a watch's price is shown, the site adds the visitor's sales tax and shows an estimated total, read out in whole
+dollars ($6,602). The cents are in "How it adds up" and in the lines of a picks card.
+
+A watch no longer sold new (`"state": "discontinued"`, in either price file) gets no total anywhere: its last list price is
+shown and marked as such, with the grey-market figure where there is one.
 
 ## The parts
 
@@ -50,7 +54,10 @@ How the estimate is worked:
 - Duty is a percentage of the price paid without VAT and shipping. 12.5% for Swiss and Japanese watches and 10% for EU ones
   is what the whole watch pays; the tariff's own rates by parts are lower than that (tariff schedule, chapters 91 and 99).
 - Fees: up to $2,500 a courier's $1.38, above it the merchandise processing fee (0.3464%, at least $34.58, at most $670.86);
-  plus the carrier's 2.5% of duty and fees, at least $17.50. A seller that ships duty paid may charge no such fee.
+  plus the carrier's 2.5% of duty and fees, at least $17.50.
+- A seller that ships duty paid and says no other import charge follows has `"fees": "included"`: no fee line up to $2,500,
+  and the page says so. One that takes duty at its own checkout without saying what it charges in fees has `"feesMay"`, the
+  reason: the fee line stays and is marked "may not apply".
 - Sales or use tax is on what the seller charges for the watch (and its flat charge). Duty and fees billed on their own are
   left out of it; Georgia's own words on this were not found.
 - Shipping and the card's exchange fee are not counted.

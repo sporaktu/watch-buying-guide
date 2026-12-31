@@ -553,6 +553,7 @@ export async function build({ check = false } = {}) {
   const tagged = P.picks.map((p) => { const q = structuredClone(p); tagPick(q, steel); return q; });
   for (const p of P.picks) {
     if (keys.has(p.key)) bad(`picks.json: the key "${p.key}" is used twice`);
+    if (p.state !== undefined && p.state !== 'discontinued') bad(`picks.json: ${p.key}: state is "discontinued" (no total on an old list price), or left out`);
     keys.add(p.key);
     photo(p.img, `picks.json: ${p.key}`);
     const row = P.rows[p.brandKey] || p.brandKey;
