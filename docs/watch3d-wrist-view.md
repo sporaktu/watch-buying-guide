@@ -28,6 +28,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
+| `&wear=worn` | The band after years on the hand. A new one goes unsaid, and an address with a `&ring=` and no `&wear=` has a new one |
 | `&shirt=short`, `long`, `dress`, `rolled`, `blouse`, `suit`, `fleece`, `none` | The sleeve. With a size and no `&shirt=` it is the short one in gray, the T-shirt, whatever this browser remembers |
 | `&cloth=gray`, `navy`, `bengal`, `glen` and so on | The sleeve's color or pattern: the words are the keys of `cloths` in `STYLES`. Left out, or a word that style has not got, it is the style's first |
 | `&cuff=over`, `half`, `back` | How far a long sleeve's cuff is pulled: covering the watch, to the middle of its dial, or clear of it. Left out of an address that has a `&shirt=`, it is `back` |
@@ -38,7 +39,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 The page writes these itself while the watch is worn, so a copied link opens the same way (including Back to comparison after a reload or in a new tab). The size is remembered in
 localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, so each arm keeps its own. The arm is remembered as
 `wbm-wrist-arm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`, the scene as `wbm-wrist-scene`, the sleeve, its color, its cuff and the hair as `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair` (`wbm-wrist-sleeve`, from before, is read once and put away). The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
+`wbm-wrist-ring`, whether the band is new or worn as `wbm-wrist-wear`, the scene as `wbm-wrist-scene`, the sleeve, its color, its cuff and the hair as `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair` (`wbm-wrist-sleeve`, from before, is read once and put away). The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
 The seven stops are in the Camera menu, and the scene with day and night in the Scene menu (below). The arm, the size (in inches and centimetres), the sleeve, its color, its cuff, the skin tone,
@@ -558,8 +559,11 @@ horns end on the rim, at right angles to that light. All lights share the one ri
 direction at different heights have their arcs run together at the same two places.
 
 **More than one light.** Up to three lamps have a table each, in the three channels of one texture, so more of them cost no more passes. `lens` in
-`LIGHTS` is how many degrees wide the light is: the sun 0.53, a desk lamp 5. `rim` and `back` give a light its second and third lamp,
+`LIGHTS` is how many degrees wide the light is: the sun 0.53, a desk lamp 1.5. `rim` and `back` give a light its second and third lamp,
 with a direction, a strength and a width of their own. A lamp less than 2 degrees over the dial has no table.
+Only a lamp's own light goes through the crystal, never what the room's map gives. So a light whose lamp does nearly all the lighting (the desk lamp) must
+have little of itself in the map paint is lit by (`ONCE` in `wrist-light.js`, and low `room` and `open` figures), or the shade fills up again. Metal still
+needs bright things to mirror, so `mirror` says how many times brighter its own map is.
 
 **Undersides.** Many watches were built with a flat or guessed underside, since nobody sees it. Traced as it stands, that is a burning glass with a hot
 spot in the middle of the dial. So an underside is taken to fall at least 0.94 as far as its dome. A crystal is sapphire (bends light by 1.77) unless its material has
@@ -613,6 +617,10 @@ near black. Two maps are made on the way to the wrist instead of one, about a fi
 
 **The rings** mirror the hand more than the room, and the map, taken at the watch, knows no hand. So the finger a ring sits on and the two beside it
 are worked out in the ring's own shader (`wrist-ring.js`), in the light that falls on them.
+
+**New or worn.** A worn band is the same ring with a few years on it, drawn in the same shader: fine hairlines running every way, a few longer scratches, a
+softer shine and edges rubbed brighter. The row "Band wear" in Wrist settings chooses it, for either arm; the diamonds keep their shine. With no band the row is there but
+cannot be pressed.
 
 The pale table's near edge is where Above shows it.
 

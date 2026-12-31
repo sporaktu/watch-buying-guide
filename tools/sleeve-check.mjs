@@ -63,6 +63,12 @@ await lib.run(async () => {
     await ev(`document.querySelector('.w3-wrist input[type=range]').focus()`);
     const steps = []; await key('Home', 36); steps.push([(await now()).words, await ev(said('hair'))]); for (let i = 0; i < 11; i++) await key('ArrowRight', 39); steps.push([(await now()).words, await ev(said('hair'))]); await key('End', 35); steps.push([(await now()).words, await ev(said('hair'))]);
     same('the hair slider by the keys', steps, [['None', '0'], ['Medium', '55'], ['Heavy', '100']]);
+    const band = `(() => { const on = (g) => { const b = document.querySelector('.w3-wrist [aria-label="' + g + '"] [aria-pressed="true"]'); return b ? b.getAttribute('aria-label') : ''; }; return [on('Wedding band'), on('Band wear')]; })()`, worn = button('Wedding band: Worn');
+    await press(button('Wedding band: Rose gold')); same('a band is new until asked', [...await ev(band), await ev(said('wear'))], ['Wedding band: Rose gold', 'Wedding band: New', null]);
+    await press(worn); same('a worn band', [...await ev(band), await ev(said('wear'))], ['Wedding band: Rose gold', 'Wedding band: Worn', 'worn']);
+    await press(button('Wedding band: None')); same('no band, no wear', await ev(`${worn}.disabled`), true); await press(button('Wedding band: Rose gold'));
+    await open(THIN, 'wrist=1&ring=gold&wear=worn', false); same('a link to a worn band', await ev(band), ['Wedding band: Yellow gold', 'Wedding band: Worn']);
+    await open(THIN, 'wrist=1&ring=gold', false); same('a link with a band and no word of its wear', await ev(band), ['Wedding band: Yellow gold', 'Wedding band: New']);
     await open(THIN, 'wrist=1', false); same('another visit', await now(), { sleeve: 'Suit jacket', color: 'Gray glen check', cuff: 'Covering the watch', hair: 100, words: 'Heavy' });
     await open(THIN, 'wrist=1&hair=wrong&shirt=wrong&cloth=wrong&cuff=wrong'); same('words that mean nothing', [(await now()).sleeve, (await now()).hair], ['Short sleeve', 30]);
 

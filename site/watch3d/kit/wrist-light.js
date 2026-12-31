@@ -27,11 +27,12 @@ const D = Math.PI / 180;
  *    hot      how bright the sun or the moon itself is in what the steel mirrors
  *    dark     how far the eye is into the night, 0 to 1: what lights itself goes down by it; lume: how strong lume looks then
  *    rods     how much the eye sees with its rods; hair: how lit the hairs of the arm are; grey: what steel made neutral takes on
+ *    mirror   how many times brighter metal sees what is round it than paint is lit by it, for a light whose own lamp does nearly all the lighting (1)
  *    lens     how many degrees across the light is, where it is small enough for a domed crystal to show what it does to it (kit/dome.js) */
 export const LIGHTS = {
   day: { said: 'By day', word: 'Day' }, dusk: { said: 'Evening, lamps lit', word: 'Evening' },
-  desk: { said: 'Desk lamp', word: 'Lamp', sun: [42, 36], key: [1.5, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: 5, rim: { at: [44, -66], share: 0.75, color: 0xffdcb4, wide: 5 },
-    room: { day: [0.02, 0.022, 0.028], dusk: [2.7, 2.75, 2.85], sun: 0 }, open: { zen: [0.20, 0.182, 0.158], hor: [0.25, 0.225, 0.192], ground: [0.22, 0.197, 0.168], src: 3, lamp: [17, 14.2, 10.8] },
+  desk: { said: 'Desk lamp', word: 'Lamp', sun: [51, -12], key: [2.2, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: 1.5, mirror: 3.4, rim: { at: [32, 73], share: 1.8, color: 0xffdcb4, wide: 1.5 },
+    room: { day: [0.02, 0.022, 0.028], dusk: [0.8, 0.82, 0.85], sun: 0 }, open: { zen: [0.044, 0.040, 0.035], hor: [0.055, 0.050, 0.042], ground: [0.048, 0.043, 0.037], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
   office: { said: 'Office panels', word: 'Office', sun: [78, 160], key: [0.34, 0xf0f6ff, 6, 0.45], lens: 17, rim: { at: [50, -48], share: 0.42, color: 0xf0f6ff, wide: 12 }, back: { at: [48, 44], share: 0.26, color: 0xf0f6ff, wide: 12 },
     open: { zen: [0.32, 0.335, 0.345], hor: [0.30, 0.312, 0.32], ground: [0.19, 0.194, 0.194], src: 1, lamp: [7.4, 7.9, 8.2] }, hair: 0.8 },
@@ -114,24 +115,31 @@ export const WEARER = `float wearer( vec3 d ) {
 /** The sky and the lamps of a light as a shader reads them, for a room that stands under them (`open`): openAt(d) is what comes from the
  *  way d, in the room's axes; openOn(n) what falls on a matt face that looks along n, beside a white one in the day. */
 export const OPEN = `
-  uniform vec3 zen, hor, ground, sunWay, lamp; uniform vec4 glow; uniform float src;
+  uniform vec3 zen, hor, ground, sunWay, lamp; uniform vec4 glow; uniform float src, mirror;
+  #ifdef STEEL
+    #define SEEN mirror
+    #define ONCE 1.0
+  #else      // paint has a desk lamp's light already, from the lamp that casts the shadows, and under a domed crystal it must come through the glass (dome.js): not a second time from here
+    #define SEEN 1.0
+    #define ONCE ( src == 3.0 ? 0.12 : 1.0 )
+  #endif
   ${BLAZE} ${WEARER}
   vec3 skyAt( vec3 d ) {
-    float up = max( d.z, 0.0 ); vec3 c = mix( mix( hor, zen, pow( up, 0.55 ) ), ground, smoothstep( 0.02, -0.10, d.z ) );
+    float up = max( d.z, 0.0 ); vec3 c = mix( mix( hor, zen, pow( up, 0.55 ) ), ground, smoothstep( 0.02, -0.10, d.z ) ) * SEEN;
     float near = max( dot( d, sunWay ), 0.0 ); return c + glow.rgb * ( pow( near, glow.w ) + 0.30 * pow( near, max( glow.w * 0.12, 1.5 ) ) ) * smoothstep( -0.12, 0.05, d.z );
   }
   vec3 openAt( vec3 d ) {
     vec3 c = skyAt( d );
     if ( src == 0.0 ) {      // what stands on the horizon out of doors, low and dark: it is what draws a line in polished steel
       float a = atan( d.x, d.y ), rise = 0.075 + 0.030 * sin( a * 3.0 + 0.7 ) + 0.022 * sin( a * 7.0 + 2.0 ) + 0.012 * sin( a * 17.0 );
-      c = mix( c, ground * vec3( 0.46, 0.50, 0.47 ), smoothstep( rise + 0.010, rise - 0.010, d.z ) * smoothstep( -0.05, -0.02, d.z ) );
+      c = mix( c, SEEN * ground * vec3( 0.46, 0.50, 0.47 ), smoothstep( rise + 0.010, rise - 0.010, d.z ) * smoothstep( -0.05, -0.02, d.z ) );
     }
     if ( src > 0.5 && src < 4.5 && d.z > -0.05 ) {      // a room's walls: doors, shelves and what stands before them, some pale and some dark
       float a = atan( d.x, d.y ) * 1.9, b = smoothstep( -0.12, 0.12, sin( a * 1.7 + 0.6 ) + 0.6 * sin( a * 3.1 + 2.0 ) ); c *= mix( mix( 0.50, 1.55, b ), 1.0, smoothstep( 0.46, 0.52, d.z ) );
     }
     {
       // and who wears the watch, between it and the sky behind
-      c = mix( c, ground * vec3( 0.32, 0.34, 0.38 ), wearer( d ) * ( src == 1.0 ? 0.6 : 1.0 ) );
+      c = mix( c, SEEN * ground * vec3( 0.32, 0.34, 0.38 ), wearer( d ) * ( src == 1.0 ? 0.6 : 1.0 ) );
     }
     c += blaze( d );
     if ( src == 1.0 && d.z > 0.2 ) {      // panels let into a ceiling
@@ -148,13 +156,13 @@ export const OPEN = `
       vec2 b = abs( vec2( abs( a + 0.35 ) - 1.25, h - 0.62 ) ) - vec2( 0.11, 0.42 ); c = mix( c, 0.17 * lamp, smoothstep( 0.03, -0.03, max( b.x, b.y ) ) );
     } else if ( src > 2.5 ) {      // a lamp, a flame, a row of street lamps: what of it is wide enough to be seen in the steel, and the air round it
       float k = dot( d, sunWay ), wide = src == 3.0 ? 0.978 : src == 4.0 ? 0.9985 : 0.9975;
-      c += lamp * ( smoothstep( wide, mix( wide, 1.0, 0.35 ), k ) + ( src == 4.0 ? 0.030 : src == 3.0 ? 0.034 : 0.004 ) * pow( max( k, 0.0 ), 5.0 ) );
+      c += ONCE * lamp * ( smoothstep( wide, mix( wide, 1.0, 0.35 ), k ) + ( src == 4.0 ? 0.030 : src == 3.0 ? 0.034 : 0.004 ) * pow( max( k, 0.0 ), 5.0 ) );
       if ( src == 5.0 ) for ( int i = 0; i < 3; i ++ ) { float t = float( i ), s = i == 1 ? -1.0 : 1.0; vec3 a = normalize( vec3( sunWay.x * s - sunWay.y * 0.5 * s, sunWay.y * s + sunWay.x * 0.5, sunWay.z * ( 0.42 - 0.12 * t ) ) ); c += lamp * ( 0.8 - 0.2 * t ) * smoothstep( 0.9985, 0.9994, dot( d, a ) ); }
     }
     return c;
   }
   vec3 openOn( vec3 n ) {
-    vec3 e = mix( ground, 0.55 * hor + 0.45 * zen, 0.5 + 0.5 * n.z ) + glow.rgb * ( 3.0 / ( glow.w + 3.0 ) + 0.30 * 3.0 / ( max( glow.w * 0.12, 1.5 ) + 3.0 ) ) * max( dot( n, sunWay ), 0.0 );
+    vec3 e = SEEN * mix( ground, 0.55 * hor + 0.45 * zen, 0.5 + 0.5 * n.z ) + glow.rgb * ( 3.0 / ( glow.w + 3.0 ) + 0.30 * 3.0 / ( max( glow.w * 0.12, 1.5 ) + 3.0 ) ) * max( dot( n, sunWay ), 0.0 );
     if ( src == 6.0 ) e += lamp * 0.044 * ( 0.5 + 0.5 * n.z ); else if ( src == 1.0 ) e += lamp * 0.062 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunWay ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunWay ), 0.0 );
     return e;
   }`;
@@ -162,7 +170,7 @@ export const OPEN = `
  *  the sky's blue goes, or gold turns olive. */
 export const METAL = `
   vec3 metal( vec3 c ) {
-    float l = max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = dot( 0.42 * hor + 0.30 * zen + 0.12 * ground, vec3( 0.2126, 0.7152, 0.0722 ) );
+    float l = max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = SEEN * dot( 0.42 * hor + 0.30 * zen + 0.12 * ground, vec3( 0.2126, 0.7152, 0.0722 ) );
     return mix( c, vec3( l ), mix( 0.2, 0.75, smoothstep( 0.0, 0.25, ( c.b - c.r ) / l ) ) ) * clamp( pow( l / middle, 0.8 ), 0.18, 1.7 );
   }`;
 /** For a place made for these lights (wrist-garden.js, wrist-office.js), after OPEN. sunOn: the light with a shadow, on a white face square to it. beyond: what is
@@ -181,11 +189,11 @@ export const PLACE = `
   }`;
 /** The uniforms of both kinds of room, and how a resolved light fills them. */
 export const makeShine = () => ({ byDay: { value: new THREE.Vector3() }, byDusk: { value: new THREE.Vector3() }, bySun: { value: 1 }, zen: { value: new THREE.Vector3() }, hor: { value: new THREE.Vector3() }, ground: { value: new THREE.Vector3() }, sunWay: { value: new THREE.Vector3(0, 0, 1) }, hot: { value: new THREE.Vector3() },
-  lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, sunOn: { value: new THREE.Vector3() }, beyond: { value: new THREE.Vector3() }, lamps: { value: 0 }, spread: { value: 0 } });
+  lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, mirror: { value: 1 }, sunOn: { value: new THREE.Vector3() }, beyond: { value: new THREE.Vector3() }, lamps: { value: 0 }, spread: { value: 0 } });
 export function shine(u, l) {
   if (l.room) { u.byDay.value.set(...l.room.day); u.byDusk.value.set(...l.room.dusk); u.bySun.value = l.room.sun; }
   for (const k of ['zen', 'hor', 'ground', 'lamp']) u[k].value.set(...l.open[k]);
-  u.glow.value.set(...l.open.glow); u.src.value = l.open.src; u.sunWay.value.set(...l.dir); u.hot.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.hot || 0); u.sunOn.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.key.share * 2.3 / Math.PI);
+  u.glow.value.set(...l.open.glow); u.src.value = l.open.src; u.mirror.value = l.mirror || 1; u.sunWay.value.set(...l.dir); u.hot.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.hot || 0); u.sunOn.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.key.share * 2.3 / Math.PI);
   u.beyond.value.set(...(l.beyond || l.open.hor)); u.lamps.value = l.lamps || 0; u.spread.value = Math.tan((l.key.wide || 40) * D / 2);
 }
 
@@ -193,12 +201,15 @@ export function shine(u, l) {
  *  dusk (1) what the lamps give; each is weighed (byDay, byDusk) and they are summed, as light is. The text itself is not changed for the
  *  two looks it has of its own: this is another program, made when it is first wanted. */
 export function lightly(fragment) {
-  return fragment.replace(/uniform float dusk;/, `float dusk; uniform vec3 byDay, byDusk, sunWay; uniform float bySun; vec4 drawn_; ${BLAZE}`)
+  return fragment.replace(/uniform float dusk;/, `float dusk; uniform vec3 byDay, byDusk, sunWay; uniform float bySun, mirror; vec4 drawn_; ${BLAZE}`)
     .replace(/void main\(\)\s*\{/, 'void one_() {').replaceAll('gl_FragColor', 'drawn_')
     .replace(/(float s = )(\( 1\.0 - dusk \) \* \( 1\.0 - dusk \) \* sunAt)/, '$1bySun * $2') + `
     void main() {
       dusk = 0.0; one_(); vec4 a = drawn_;
       dusk = 1.0; one_(); gl_FragColor = vec4( a.rgb * byDay + drawn_.rgb * byDusk, a.a );
+      #ifdef STEEL
+        gl_FragColor.rgb *= mirror;
+      #endif
       if ( glare > 1.0 ) gl_FragColor.rgb += blaze( normalize( vP - vec3( 0.0, 0.0, 0.02 ) ) );      // the watch is in the sun, so it sees it
     }`;
 }
