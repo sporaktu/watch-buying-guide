@@ -7,6 +7,7 @@
 //   &mode=overlay  &turn=free  &view=<name>  &align=middle  &bracelets=off  &night=1
 import { loadingDial, painted } from '../../js/loading-dial.js';
 import { makeList } from '../../js/watch-list.js';
+import { makeSideMenu, viewTiles, hourTiles, mark } from '../../js/side-menu.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { makePicker, modelLine } from './picker.js';
 import { SIZES } from '../sizes.js';
@@ -85,7 +86,6 @@ const icon = (d, more = '') => {
   return s.firstChild;
 };
 const PLAY = 'M3 1l8 5-8 5z', PAUSE = 'M2 1h3v10H2zM7 1h3v10H7z', SOLID = 'fill="currentColor" stroke="none" style="fill:currentColor;stroke:none"';
-const MOON = 'M7.6 1.1A5 5 0 1 0 10.9 8.4A4.1 4.1 0 0 1 7.6 1.1z';
 
 /** A watch's sizes in words, or '' when they are not known. ref: the version it wears, for a watch whose references differ in size. */
 function sizeWords(id, ref) {
@@ -125,19 +125,34 @@ export async function openCompare(page) {
   link.el.title = 'Linked moves them all together. Free moves each one on its own (L)';
   const add = button('cmp-add', 'Add a watch', () => openList(!list.shown));
   const bandBtn = button('cmp-band', 'Hide bracelets', () => { bench.bands = !bench.bands; sync(); });
-  const nightBtn = button('cmp-lb', 'Night view (N)', () => setNight(!bench.night), icon(MOON, SOLID), 'Night');
   const fullBtn = button('cmp-lb', 'Full screen (F)', toggleFull, icon('M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8'), 'Full screen');
   fullBtn.hidden = !document.fullscreenEnabled;
   const shareBox = el('span', 'cmp-share'), shareBtn = button('share-btn', 'Copy link to this comparison', () => page.share(shareBtn, shareBox), el('span', 'share-lbl', 'Copy link'));
   shareBox.append(shareBtn);
   const leaveBtn = button('cmp-lb cmp-x', 'Close the comparison (C or Esc)', leave, '×', 'Close');
-  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), modes.el, link.el, bandBtn, add, el('span', 'cmp-gap'), nightBtn, fullBtn, shareBox, leaveBtn);
+  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), modes.el, link.el, bandBtn, add, el('span', 'cmp-gap'), fullBtn, shareBox, leaveBtn);
 
-  const views = choice('View', Object.entries(VIEW_NAMES), (n) => setView(n)); views.el.classList.add('cmp-views');
+  const views = viewTiles(Object.entries(VIEW_NAMES), (n) => setView(n));
   const turnBtn = button('cmp-lb', 'Turn slowly (space)', () => turn(!bench.touched?.turning), icon(PLAY, SOLID), 'Turn');
   const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', () => setView(viewNow() || 'hero'), '↺', 'Reset'), turnBtn);
   const match = button('cmp-match', 'Match the zoom', matchZoom);
-  const foot = el('div', 'cmp-foot', views.el, zoomers, match);
+  const foot = el('div', 'cmp-foot', match);
+
+  // Scene and Camera, as in the single view (js/side-menu.js), at the left edge or over the foot of an upright screen. One menu
+  // is open at a time: they, Configure and the list each close the others.
+  const sideMenu = (id, title, key, hint) => {
+    const b = button('cmp-side-b', title, () => openSide(m)); b.insertAdjacentHTML('afterbegin', mark(id)); b.title = `${hint} (${key})`; b.setAttribute('aria-keyshortcuts', key);
+    const m = makeSideMenu({ id: `cmp${title}`, title, button: () => b, told: () => { b.setAttribute('aria-expanded', String(m.shown)); root.classList.toggle('sided', sideMenus.some((x) => x.shown)); layout(); } });
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', m.el.id); m.key = key.toLowerCase(); m.b = b; return m;
+  };
+  const sideMenus = [sideMenu('scene', 'Scene', 'S', 'The light'), sideMenu('camera', 'Camera', 'V', 'Where you look from')], [sceneMenu, cameraMenu] = sideMenus;
+  const hours = hourTiles((night) => setNight(night));
+  sceneMenu.section('light', 'Light', hours.el, el('p', 'sm-note', 'At night the lights go out, and the lume shows.'));
+  zoomers.className = 'sm-grid sm-moves'; for (const b of zoomers.children) b.className = 'sm-tile';
+  cameraMenu.section('where', 'Angle', views.el); cameraMenu.section('move', 'Zoom and turn', zoomers);
+  foot.prepend(el('div', 'btn-set', ...sideMenus.map((m) => m.b)));
+  const closeSides = (but) => { for (const m of sideMenus) if (m !== but) m.close(); };
+  function openSide(m) { if (m.shown) { m.close(true); return; } openOptions(null, true); openList(false); closeSides(m); m.open(); }
 
   // The overlay's panel: what holds for all, then a row for each watch.
   const aligns = choice('Line the watches up by', [['back', 'Case backs'], ['middle', 'Case middles']], (a) => { bench.align = a; sync(); });
@@ -155,7 +170,7 @@ export async function openCompare(page) {
   const onPrices = () => { list.refresh(); for (const s of ui.keys()) { cost(s); ui.get(s).picker?.priced(); } layout(); };
   document.addEventListener('wbm-prices', onPrices);
 
-  const root = el('div', 'cmp', bar, stage, side, foot, live);
+  const root = el('div', 'cmp', bar, stage, side, sceneMenu.el, cameraMenu.el, foot, live);
   root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Compare watches');
   // Over the whole page, which is out of reach meanwhile.
   const behind = [...document.body.children].filter(e => !e.inert);
@@ -421,7 +436,7 @@ export async function openCompare(page) {
       layout(); sync();
       return;
     }
-    openList(false);
+    openList(false); closeSides();
     p.picker ||= makePicker({
       onPick: (ref, words) => change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
       priceOf: (ref) => (page.prices() ? page.prices().short(soldBy(seat, ref), { ref }) : ''),
@@ -458,7 +473,7 @@ export async function openCompare(page) {
   }
   function openList(open) {
     if (open && bench.seats.length >= most) return;
-    if (open) openOptions(null, true);
+    if (open) { openOptions(null, true); closeSides(); }
     if (open) list.open(); else list.close();
   }
   let noted = 0;
@@ -532,7 +547,7 @@ export async function openCompare(page) {
     root.classList.toggle('free', free); root.classList.toggle('lit', page.classic && !bench.night);
     side.hidden = !over; link.el.hidden = over; link.set(bench.linked ? 'on' : 'off');
     bandBtn.textContent = bench.bands ? 'Hide bracelets' : 'Show bracelets';
-    press(nightBtn, bench.night);
+    hours.set(bench.night);
     add.disabled = n >= most; add.title = n >= most ? `This screen fits ${most} watches` : '';
     const going = !!bench.touched?.turning;
     turnFace(turnBtn, going);
@@ -668,9 +683,11 @@ export async function openCompare(page) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'Escape') {
       if (ev.defaultPrevented) return;
-      if (list.shown && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else leave();
+      if (list.shown && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else if (sideMenus.some((m) => m.shown)) sideMenus.find((m) => m.shown).close(true); else leave();
       ev.preventDefault(); return;
     }
+    const asked = sideMenus.find((m) => m.key === ev.key.toLowerCase());
+    if (asked && !ev.target.closest('input,select')) { if (!ev.repeat) openSide(asked); ev.preventDefault(); return; }
     if (ev.target.closest('input,select,.watch-opts,.share-pop')) return;
     const s = bench.touched, k = ev.key.toLowerCase(), onTile = !ev.target.closest('button');
     const arrow = { arrowleft: [-10, 0], arrowright: [10, 0], arrowup: [0, 10], arrowdown: [0, -10] }[k];

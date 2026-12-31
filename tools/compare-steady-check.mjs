@@ -294,7 +294,7 @@ await lib.run(async () => {
       checkPaused('3 watches paused', paused3);
 
       // 2. Turning (linked), 3 watches
-      await page.evaluate(`document.querySelector('.cmp-foot button[aria-label*="Turn"]').click()`);
+      await page.evaluate(`document.querySelector('#cmpCamera button[aria-label*="Turn"]').click()`);
       const turning3 = await page.evaluate(`window.__measureSteady(12, 12)`);
       console.log(`3 watches turning (${turning3.count} frames, linked azSpread=${turning3.azSpread.toFixed(6)} deg):`);
       if (turning3.azSpread > 1e-6) reasons.push(`3 watches turning: linked tiles disagreed in azimuth by ${turning3.azSpread} deg`);
@@ -305,7 +305,7 @@ await lib.run(async () => {
         console.log(`  ${bad.length ? 'FAIL' : 'ok  '} tile ${t.idx} (${t.id}): maxStray=${t.maxShift.toFixed(4)} px, vps=[${t.vps.join(' | ')}]`);
         for (const b of bad) reasons.push(`3 watches turning tile ${t.idx} (${t.id}): ${b}`);
       }
-      await page.evaluate(`document.querySelector('.cmp-foot button[aria-label*="Turn"]').click()`);
+      await page.evaluate(`document.querySelector('#cmpCamera button[aria-label*="Turn"]').click()`);
 
       // 3. Paused, 4 watches (2x2 grid — catches vertical viewport jumps too)
       await page.evaluate(`document.querySelector('.cmp-add').click()`);
