@@ -23,7 +23,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
-| `&scene=kyoto`, `&scene=beach`, `&scene=garden`, `&scene=office`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, a garden path, an office desk, or a photographer's plain backdrop in charcoal or in stone |
+| `&scene=kyoto`, `&scene=latte`, `&scene=beach`, `&scene=garden`, `&scene=office`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the same with a cup of latte in the hand that wears the watch, the beach home, a garden path, an office desk, or a photographer's plain backdrop in charcoal or in stone |
 | `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
 | `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
 | `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
@@ -205,6 +205,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `light-panel.js` | The Light control |
 | `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
+| `wrist-latte.js` | The hand round a cup of latte, for both arms, the cup, the latte's surface, and the camera's stops while it is held. See The scenes |
 | `wrist-garden.js`, `wrist-office.js` | The garden path and the office desk: the shapes and the one shader of each |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
 | `wrist-look.js` | The arms, the skin tones, the wedding bands, the sleeves with their colors, the cuff's places and the hair: one table each |
@@ -671,6 +672,18 @@ old noble house with an enclosed courtyard filled with plants". The photograph i
 repository, and no part of it should ever be. The wearer sits at a pale table, with the raised step, the glass doors and the
 garden ahead (y), the ochre earthen wall on the right, and paper screens and a skylight behind, which no stop shows. Those two are
 there for the steel, and so are the ceiling's boards of aged cedar between the dark joists.
+
+**Latte in hand** is the owner's: "add a hand holding a latte as a scene". It is the coffee shop with a small table under the hand (`makeTable`), and the hand
+that wears the watch holds the cup by its ear: thumb on top, forefinger through it, middle finger under it, the other two curled below, as in photographs
+of people holding a wide cup. The cup is in focus, so it is no part of the room but a mesh on the arm (`wrist-latte.js`), and the steel mirrors it.
+- The thumb has to be up for that grip and the latte has to lie level, so all the worn stops share one way of holding the arm (`HOLD`): rolled 50 degrees and
+  turned so that the light from the doors falls on the dial. `stops` in `SCENES` has the camera's places for it. In hand and Case back keep their own open hand, and the
+  cup stands on its saucer then (`taken`).
+- The fingers' bends and the cup's ear were found together, for each arm, by a search for the grip that touches without going in. `grip()` gives the arm other
+  fingers; the arm under the watch is the same to the last figure, so the watch need not be fitted again. `node tools/grip-check.mjs` measures all of it.
+- The hand and the cup are worked out by the worker (`gripAhead`), once the scene is asked for: about a second. Until then the old scene stays, and then
+  the picture cuts. The arm it replaces is kept (`kept`), so going back and forth is quick.
+- Hand and cup darken each other where they are close, and the table has a soft shade under both; no shadow map reaches that far.
 
 **The garden path and the office** came later than the lights, so each has one shader and not two. Their day and evening (`own`) are two of the other lights: sunny
 day and blue hour in the garden, ceiling panels and the desk lamp in the office. Their shaders share `PLACE` (what the arm keeps from the light, `held`) and

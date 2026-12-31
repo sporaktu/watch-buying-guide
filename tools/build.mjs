@@ -362,7 +362,7 @@ async function main() {
   // Entry points whose paths are constructed dynamically at runtime (template strings, Worker URLs, load.js retries)
   // keep their paths; shared kit/three/family modules are deduplicated into hashed chunks in watch3d/kit/c-<hash>.js.
   // Keeping chunks in watch3d/kit/ preserves relative import.meta.url lookups (./kept-worker.js, ./work-worker.js,
-  // ./brush-maps.js, ./wrist-ahead.js, ./wrist-woman.js, ../../assets/compare-<hash>.css).
+  // ./brush-maps.js, ./wrist-ahead.js, ./wrist-latte.js, ./wrist-woman.js, ../../assets/compare-<hash>.css).
   const watchIds = readdirSync(path.join(SITE, 'watch3d', 'watches')).sort();
   const watch3dEntries = {
     'flat': path.join(SITE, 'watch3d', 'flat.js'),
@@ -374,6 +374,7 @@ async function main() {
     'kit/wrist': path.join(SITE, 'watch3d', 'kit', 'wrist.js'),
     'kit/wrist-shirt': path.join(SITE, 'watch3d', 'kit', 'wrist-shirt.js'),
     'kit/wrist-woman': path.join(SITE, 'watch3d', 'kit', 'wrist-woman.js'),
+    'kit/wrist-latte': path.join(SITE, 'watch3d', 'kit', 'wrist-latte.js'),
     'kit/wrist-ahead': path.join(SITE, 'watch3d', 'kit', 'wrist-ahead.js'),
     'kit/brush-maps': path.join(SITE, 'watch3d', 'kit', 'brush-maps.js'),
     'kit/kept-worker': path.join(SITE, 'watch3d', 'kit', 'kept-worker.js'),
