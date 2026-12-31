@@ -946,6 +946,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** Draws the room as the camera sees it now, ready for the frame. */
   function backdrop() {
+    for (const m of mirrors) m.envMapIntensity = scene.environmentIntensity;      // a map of its own is not dimmed with the room, so a ring would glow in the evening
     if (moved) lamps();
     renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
