@@ -16,17 +16,17 @@ const along = (rows, x) => { let i = 0; while (i < rows.length - 2 && x < rows[i
 // bending (0 to 1), tube: how it keeps its roundness, weight: against its stiffness. over: how far round the
 // shirt's cuff is that a jacket lies on. gathers: how many small ones there are round the cuff, in place of two pleats at the slit.
 export const PATTERNS = {
-  shirt: { from: -88, girth: [[-88, 262], [-190, 338], [-300, 374], [-450, 412], [-600, 440], [-820, 465]], more: 44, cuff: 236, stiff: 0.3, tube: 0.05, weight: 0.7, seed: 3 },
-  dress: { from: -88, girth: [[-88, 252], [-190, 330], [-300, 366], [-450, 402], [-600, 430], [-820, 455]], more: 32, cuff: 230, stiff: 0.24, tube: 0.05, weight: 0.6, seed: 11 },
-  jacket: { from: -40, girth: [[-40, 268], [-190, 352], [-300, 396], [-450, 436], [-600, 466], [-820, 495]], more: 24, cuff: 0, stiff: 0.6, tube: 0.7, weight: 0.32, seed: 5, over: 236 },
-  knit: { from: -82, girth: [[-82, 238], [-190, 324], [-300, 358], [-450, 394], [-600, 420], [-820, 445]], more: 40, cuff: 207, stiff: 0.2, tube: 0.03, weight: 0.8, seed: 7 },
+  shirt: { from: -88, girth: [[-88, 250], [-190, 328], [-240, 350], [-300, 354], [-450, 402], [-600, 412], [-820, 430]], more: 10, cuff: 236, stiff: 0.3, tube: 0.05, weight: 0.7, seed: 3 },
+  dress: { from: -88, girth: [[-88, 244], [-190, 322], [-240, 342], [-300, 344], [-450, 394], [-600, 402], [-820, 420]], more: 8, cuff: 230, stiff: 0.24, tube: 0.05, weight: 0.6, seed: 11 },
+  jacket: { from: -40, girth: [[-40, 262], [-120, 296], [-190, 338], [-300, 366], [-450, 412], [-600, 428], [-820, 450]], more: 6, cuff: 0, stiff: 0.6, tube: 0.7, weight: 0.32, seed: 5, over: 236 },
+  knit: { from: -82, girth: [[-82, 230], [-190, 318], [-240, 336], [-300, 336], [-450, 388], [-600, 384], [-820, 400]], more: 8, cuff: 207, stiff: 0.2, tube: 0.03, weight: 0.8, seed: 7 },
   // turned up on the forearm: gathered to the roll, which sits where the arm is still slim
-  rolled: { from: -166, girth: [[-166, 352], [-240, 384], [-300, 402], [-450, 428], [-600, 450], [-820, 475]], more: 36, cuff: 322, stiff: 0.26, tube: 0.05, weight: 0.7, seed: 13 },
+  rolled: { from: -166, girth: [[-166, 318], [-240, 350], [-300, 356], [-450, 404], [-600, 416], [-820, 436]], more: 10, cuff: 310, stiff: 0.26, tube: 0.05, weight: 0.7, seed: 13 },
   // a blouse's: wide all the way down, thin and limp, gathered into a narrow cuff that it falls over
-  blouse: { from: -62, girth: [[-62, 326], [-120, 362], [-190, 378], [-300, 390], [-450, 412], [-600, 435], [-820, 470]], more: 42, cuff: 226, stiff: 0.09, tube: 0.0, weight: 0.8, seed: 17, gathers: 26 },
+  blouse: { from: -62, girth: [[-62, 292], [-120, 318], [-190, 346], [-300, 362], [-450, 404], [-600, 418], [-820, 440]], more: 16, cuff: 226, stiff: 0.09, tube: 0.0, weight: 0.8, seed: 17, gathers: 26 },
   // thick and springy: few folds, all of them round
-  fleece: { from: -38, girth: [[-38, 240], [-90, 292], [-190, 358], [-300, 402], [-450, 444], [-600, 478], [-820, 508]], more: 34, cuff: 218, stiff: 0.62, tube: 0.6, weight: 0.3, seed: 23 },
-  short: { from: -385, girth: [[-385, 376], [-480, 406], [-600, 440], [-820, 480]], more: 22, cuff: 0, stiff: 0.28, tube: 0.12, weight: 0.7, seed: 9 },
+  fleece: { from: -38, girth: [[-38, 226], [-90, 250], [-190, 334], [-300, 360], [-450, 410], [-600, 424], [-820, 446]], more: 8, cuff: 218, stiff: 0.62, tube: 0.6, weight: 0.3, seed: 23 },
+  short: { from: -385, girth: [[-385, 368], [-480, 394], [-600, 404], [-820, 430]], more: 8, cuff: 0, stiff: 0.28, tube: 0.12, weight: 0.7, seed: 9 },
 };
 const TOP = -800, UP = [0, 0.3, 0.954];       // where the net is held, and what is up: between the way the arm is held at the four stops
 
