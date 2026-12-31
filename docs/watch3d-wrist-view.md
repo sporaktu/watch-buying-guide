@@ -565,6 +565,12 @@ colour. A grey lamp would still leave a red dial red, so that is done to the fin
 moved. Lume keeps its colour there. Its strength is `lume`; after a new moon has been chosen it fades as real lume does (`lumeAfter`), and In the dark for
 sets how long ago that was.
 
+**Nothing but lume shines without light.** Some gold, polished steel, dials and rehauts carry a small room of their own that gives them their look by
+day. Its strength is the scene's (`envMapIntensity`), so that has to go down with the light: `resolve` works out `env`, how bright a dark place is
+beside a room by day (`amid`), the map is drawn that much brighter (`gain`) and hung with that strength. What mirrors only the room looks the
+same either way. `night.js` takes everything else that is not lume down by the same figure (`follows`). A watch whose shader works light out for itself must
+do the same: multiply by the strength, not by a sign that it is night.
+
 **Shadows.** The key lamp stands where the sun does, so the hands' shadow on the dial and the watch's on the skin move with it. `key` says how soft the edge is and how
 dark the shadow: almost none under cloud, sharp in the sun. A low sun loses strength and turns warmer as it goes down.
 
@@ -573,7 +579,9 @@ menu's Light section (`addSceneSection`, id `light`); on a page without that men
 While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. N goes between
 the scene's own day and evening, out of any light.
 
-`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing.
+`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing. It also stands
+a white and a polished ball beside seven watches that bring light of their own (`tools/watch-glow.mjs`) and fails when a part is over three times as bright as both in the
+dark. For another watch: `node tools/light-check.mjs <site-url> <watch id>`.
 
 ### The crystal as a lens
 
