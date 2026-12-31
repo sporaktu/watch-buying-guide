@@ -48,7 +48,7 @@ export function cardBody(p){
   const foreignPrice = parseProsePrices(p.price).length > 0;
   // The how-to text lives in reasons.js.
   const how = (PICK_HOW[p.key] || []).filter(([k]) => HOW[k]);
-  const price = priceFromWords(p.price), sum = price && payNode({ ...price, duty: p.duty });
+  const price = priceFromWords(p.price), sum = price && payNode({ ...price, direct: p.direct, offer: p.offer });
   return `<div class="body">
       <p class="maker">${esc(p.brand)}<span>${esc(p.origin)}</span></p>
       <h3>${esc(p.model)}</h3>

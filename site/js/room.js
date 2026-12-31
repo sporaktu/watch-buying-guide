@@ -492,7 +492,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const dec = (tag, text) => { const e = make(tag); if (window.WBMUsd) window.WBMUsd.decorate(e, text); else e.textContent = text; return e; };
     // What it comes to with tax (js/pay-view.js): beside the list price in the bar, and a figure of its own in the card.
     const pays = now.price && window.WBMPay, due = pays ? pays.payParts(now.price.pay) : null;
-    barCost.replaceChildren(...(now.price ? [dec('b', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`), ...(due && due.total ? [make('span', 'r-bar-pay', make('b', '', due.total), make('span', 'r-bar-pay-k', ' with tax'))] : [])] : []));
+    barCost.replaceChildren(...(now.price ? [dec('b', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`), ...(due && due.total ? [make('span', 'r-bar-pay', make('b', '', due.total), make('span', 'r-bar-pay-k', ` ${due.bar}`))] : [])] : []));
     coolRow.hidden = barCool.b.hidden = !now.cool;
     if (now.cool) {
       put(why, now.cool.why); put(barWhy, now.cool.why);
@@ -510,7 +510,8 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const dueRow = () => {
       if (!due.total) return make('div', 'r-pay r-pay-open', make('dt', '', due.added));
       const total = make('dd', '', due.total); total.dataset.with = `with ${due.rate}% tax`;
-      return make('div', 'r-pay', make('dt', '', 'Total, estimated'), total, make('dd', 'r-pay-how', due.added, ' ', pays.taxButton('Change')));
+      return make('div', 'r-pay', make('dt', '', 'Total, estimated'), total, make('dd', 'r-pay-how', due.added, ' ', pays.taxButton('Change'),
+        ...(due.sum ? [' ', pays.sumButton(now.price.pay)] : [])), ...(due.offer ? [make('dd', 'r-pay-how r-pay-offer', due.offer)] : []));
     };
     figures.replaceChildren(...(now.price ? [figure([now.price.kind, now.price.price]), ...(due ? [dueRow()] : []), ...now.market.filter((m) => m.range).map((m) => figure([`${m.name}, about`, m.range]))] : []));
     if (told) sources.replaceChildren(...now.sources());

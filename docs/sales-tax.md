@@ -19,14 +19,42 @@ Counties and cities add to it; the chart gives each combined rate. To change the
 
 ## Which prices get a total
 
-A price in `site/data/watch-prices.json` or `site/data/picks.json` may carry `duty`:
+A price in `site/data/watch-prices.json` or `site/data/picks.json` may carry:
 
-- `"duty": "extra"`: the maker or shop adds US import duty on top (at checkout, or on arrival). No total is given.
-- `"duty": "paid"`: the maker says US import duty is in the price, though the price is in another currency.
-- left out, price in dollars: a US price: no import duty to add. Total = price + sales tax.
-- left out, price in another currency: the maker's price abroad. No total is given.
+- `"direct"`: the seller abroad it is bought from, a name in `site/data/duties.json`.
+- `"offer"`: a lower amount, in the same currency, that the maker showed and may end. Its total is given beside the other.
+- `"vat"`: a percentage inside the amount that a US order doesn't pay. It comes off first.
 
-No duty rate is worked out on the site yet. Shipping is not counted. A total is rounded to the cent, on the sales tax line.
+Without `direct`, a dollar price is a US price (no import duty to add; total = price + sales tax) and a price in another
+currency is not what a US buyer pays, so it gets no total. Brand price ranges and prices inside running text get none.
+
+## Bought from abroad
+
+`site/data/duties.json` is the one place to update when a rate or a seller's terms change. Set `asOf` to the day the rates
+were read: the page shows that date beside every duty figure. Its `sources` and each seller's `url` say where to read them.
+Then run `node tools/data.mjs` and `node tools/price-check.mjs`, whose expected sums change with the rates.
+
+A seller's `duty` is one of:
+
+- `included`: the maker says US duty is in the price. No duty line.
+- `added`: charged at its checkout or on arrival. An estimated duty line at `rates[origin]`, then customs and carrier fees.
+  Origin is where the movement is from (CBP ruling HQ H306338); none is confirmed by the maker to that standard, so the page
+  says "origin not confirmed".
+- `flat`: one charge of the seller's (`flat`, in dollars) for shipping and duty.
+- `unknown`: no statement found. No duty line, and the page says the duty is not known.
+
+How the estimate is worked:
+
+- Dollars are the amount at the rate in `site/data/rates.json`, to the cent, and the rate's date is shown. Rates older than
+  14 days give no total.
+- Duty is a percentage of the price paid without VAT and shipping. 12.5% for Swiss and Japanese watches and 10% for EU ones
+  is what the whole watch pays; the tariff's own rates by parts are lower than that (tariff schedule, chapters 91 and 99).
+- Fees: up to $2,500 a courier's $1.38, above it the merchandise processing fee (0.3464%, at least $34.58, at most $670.86);
+  plus the carrier's 2.5% of duty and fees, at least $17.50. A seller that ships duty paid may charge no such fee.
+- Sales or use tax is on what the seller charges for the watch (and its flat charge). Duty and fees billed on their own are
+  left out of it; Georgia's own words on this were not found.
+- Shipping and the card's exchange fee are not counted.
+
 Sorting, filters, price groups, share pictures, link previews and anything stored stay on the list price.
 
 ## Steady pictures
