@@ -558,8 +558,11 @@ horns end on the rim, at right angles to that light. All lights share the one ri
 direction at different heights have their arcs run together at the same two places.
 
 **More than one light.** Up to three lamps have a table each, in the three channels of one texture, so more of them cost no more passes. `lens` in
-`LIGHTS` is how many degrees wide the light is: the sun 0.53, a desk lamp 5. `rim` and `back` give a light its second and third lamp,
+`LIGHTS` is how many degrees wide the light is: the sun 0.53, a desk lamp 1.5. `rim` and `back` give a light its second and third lamp,
 with a direction, a strength and a width of their own. A lamp less than 2 degrees over the dial has no table.
+Only a lamp's own light goes through the crystal, never what the room's map gives. So a light whose lamp does nearly all the lighting (the desk lamp) must
+have little of itself in the map paint is lit by (`ONCE` in `wrist-light.js`, and low `room` and `open` figures), or the shade fills up again. Metal still
+needs bright things to mirror, so `mirror` says how many times brighter its own map is.
 
 **Undersides.** Many watches were built with a flat or guessed underside, since nobody sees it. Traced as it stands, that is a burning glass with a hot
 spot in the middle of the dial. So an underside is taken to fall at least 0.94 as far as its dome. A crystal is sapphire (bends light by 1.77) unless its material has
