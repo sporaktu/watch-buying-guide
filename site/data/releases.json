@@ -9,6 +9,23 @@
   ]
  },
  {
+  "id": 335,
+  "date": "2026-12-31",
+  "title": "No white bar on the Tank's dial",
+  "notes": [
+   "In the sun, and in other light from one side, the dial of a Tank and of other watches whose crystal is not round showed a white bar or a row of beads along one edge. It is gone, and the soft shade that belongs there stays."
+  ]
+ },
+ {
+  "id": 328,
+  "date": "2026-12-31",
+  "title": "Prices with your sales tax",
+  "notes": [
+   "Each US price now shows an estimated total with sales tax: beside the watch, in the list of watches, in Picks and in the comparison. It starts at Georgia's state rate, 4%.",
+   "Press Change to set your own rate, such as your county's. It is kept in your browser. Where import duty still has to be added, no total is given yet."
+  ]
+ },
+ {
   "id": 331,
   "date": "2026-12-31",
   "title": "The real room: one steel for every watch",

@@ -524,7 +524,9 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const [, one, rest] = /\bref\. (.+?)(?=, | \(|\. |\.?$)(.*)$/.exec(now.said) || [];
     barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), brief ? '' : ` ${now.made}`] : madeCap ? [make('b', '', madeCap)] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
     const dec = (tag, text) => { const e = make(tag); if (window.WBMUsd) window.WBMUsd.decorate(e, text); else e.textContent = text; return e; };
-    barCost.replaceChildren(...(now.price ? [dec('b', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`)] : []));
+    // What it comes to with tax (js/pay-view.js): beside the list price in the bar, and a figure of its own in the card.
+    const pays = now.price && window.WBMPay, due = pays ? pays.payParts(now.price.pay) : null;
+    barCost.replaceChildren(...(now.price ? [dec('b', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`), ...(due && due.total ? [make('span', 'r-bar-pay', make('b', '', due.total), make('span', 'r-bar-pay-k', ' with tax'))] : [])] : []));
     coolRow.hidden = barCool.b.hidden = !now.cool;
     if (now.cool) {
       put(why, now.cool.why); put(barWhy, now.cool.why);
@@ -538,7 +540,15 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     trouble.hidden = !now.fail; made.hidden = !!now.fail;
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;
-    figures.replaceChildren(...(now.price ? [[now.price.kind, now.price.price], ...now.market.filter((m) => m.range).map((m) => [`${m.name}, about`, m.range])] : []).map(([a, b]) => make('div', '', make('dt', '', a), dec('dd', b))));
+    const figure = ([a, b]) => make('div', '', make('dt', '', a), dec('dd', b));
+    const dueRow = () => {
+      if (!due.total) return make('div', 'r-pay r-pay-open', make('dt', '', due.added));
+      const total = make('dd', '', due.total); total.dataset.with = `with ${due.rate}% tax`;
+      // A short window shows the shorter words and leaves the sum added out (room.css).
+      return make('div', 'r-pay', make('dt', '', make('span', 'r-pay-long', 'Total, estimated'), make('span', 'r-pay-short', `With ${due.rate}% tax`)), total,
+        make('dd', 'r-pay-how', make('span', 'r-pay-says', due.added), ' ', pays.taxButton('Change')));
+    };
+    figures.replaceChildren(...(now.price ? [figure([now.price.kind, now.price.price]), ...(due ? [dueRow()] : []), ...now.market.filter((m) => m.range).map((m) => figure([`${m.name}, about`, m.range]))] : []));
     if (told) sources.replaceChildren(...now.sources());
     put(more, told ? 'Just the prices' : short.matches || (now.configure && upright.matches && innerWidth < 600) ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));
     // the foot
