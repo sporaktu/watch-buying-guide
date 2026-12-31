@@ -8,6 +8,8 @@
 // direct names a seller abroad in data/duties.json, whose own pages say what a US buyer pays on top. Without it a US dollar
 // price is a US price with no import duty to add, and a price in another currency is not what a US buyer pays: no total.
 // offer is a lower amount the maker showed that may end; vat a percentage inside the amount that a US order doesn't pay.
+// Sales tax is in a total only where it is charged at the till: on a US price, and from a seller whose own pages say it
+// collects it (tax: 'checkout'). For any other seller the total has none, and `use` says what the buyer would report.
 // The duty rates, the fees and the exchange rates are "the books": setBooks() hands them in (pay-view.js fetches them).
 //
 // ?tax=off in the address draws no totals at all, so that pictures of the pages stay as they were (docs/sales-tax.md).
@@ -59,6 +61,17 @@ export const dayWords = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateStri
 export const money = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 /** A total as it is read out: whole dollars, "$6,602". The cents are in "How it adds up". */
 export const whole = (n) => money(Math.round(n + 1e-6));
+/**
+ * A sum's price and lines in whole dollars, for a card, adding up to the total as it is read out. Each is rounded down, then
+ * the dollars still missing go to those with the most cents, so none is a dollar or more from its own figure.
+ */
+export function wholeLines(sum) {
+  const cents = [sum.base, ...sum.lines.map((l) => l.amount)].map((n) => Math.round(n * 100));
+  const dollars = cents.map((c) => Math.floor(c / 100));
+  const short = Math.round(sum.total + 1e-6) - dollars.reduce((a, b) => a + b, 0);
+  cents.map((c, i) => [c - dollars[i] * 100, i]).sort((a, b) => b[0] - a[0]).slice(0, short).forEach(([, i]) => dollars[i]++);
+  return { base: dollars[0], lines: sum.lines.map((l, i) => ({ ...l, amount: dollars[i + 1] })) };
+}
 /** A price as its maker writes it: "CHF 5,490", "€665". */
 export const coins = (amount, currency = 'USD') => `${{ USD: '$', CHF: 'CHF ', EUR: '€', GBP: '£' }[currency] || `${currency} `}${amount.toLocaleString('en-US', { minimumFractionDigits: amount % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 /** "Georgia sales tax, 4%", "Sales tax, 7.5%" for a rate with no name. */
@@ -72,7 +85,8 @@ const round = (cents) => Math.round(cents + 1e-6);   // the one rounding rule: e
  * The line items for one price, or null where there is nothing to pay it on: no price, none shown by the maker, or a watch
  * no longer sold new, whose last list price is not what anyone pays now.
  * In US dollars: { base, lines: [{ id: 'vat' | 'duty' | 'fees' | 'charge' | 'tax', label, amount }], total, from, notes,
- * estimate, seller, offer }, where base and the lines add up to total; or { total: null, why: 'abroad' | 'norate' | 'loading' }.
+ * estimate, seller, use, offer }, where base and the lines add up to total; or { total: null, why: 'abroad' | 'norate' | 'loading' }.
+ * use is null where the tax is in the total, else { amount, may }: the use tax left out of it; may, that the seller may add it.
  */
 export function payFor(price, tax = getTax(), book = books) {
   if (!price || !(price.amount > 0) || ['unknown', 'request', 'discontinued'].includes(price.state)) return null;
@@ -115,11 +129,10 @@ export function payFor(price, tax = getTax(), book = books) {
     }
   }
   // Georgia taxes what the seller charges; duty and fees billed on their own are left out of it (docs/sales-tax.md).
-  const added = round((goods + charge) * tax.rate / 100);
-  add('tax', taxWords(tax, seller ? 'sales or use tax' : 'sales tax'), added);
+  const added = round((goods + charge) * tax.rate / 100), taxed = !seller || seller.tax === 'checkout';
+  if (taxed) add('tax', taxWords(tax), added);
   const estimate = lines.some((l) => l.id === 'duty' || l.id === 'fees' || l.id === 'charge');
   if (seller) {
-    if (seller.say) notes.push(seller.say);
     if (seller.vat && currency !== 'USD') notes.push(seller.vat);
     notes.push('Shipping the seller may charge and your card’s exchange fee are not counted.');
   }
@@ -128,16 +141,28 @@ export function payFor(price, tax = getTax(), book = books) {
     base: base / 100, lines, total: (base + lines.reduce((n, l) => n + round(l.amount * 100), 0)) / 100, notes, estimate,
     from: currency === 'USD' ? null : { amount: price.amount, currency, rate, date: book.rates.date },
     seller: seller || null,
+    use: taxed ? null : { amount: added / 100, may: seller.tax === 'may' },
     offer: offer && { ...offer, words: `on ${seller ? `${seller.name}’s` : 'the'} offer of ${coins(price.offer, currency)}, which may end` },
   };
 }
 
 /** The few words for a price with no total. */
 export const openWords = (sum) => ({ abroad: 'no US total: not a US buyer’s price', norate: 'no total: no fresh exchange rate' }[sum.why] || '');
+/** The line under a total the tax is not in: what the state would ask of the buyer. '' where the tax is in the total. */
+export function useWords(sum, tax = getTax()) {
+  if (!sum.use) return '';
+  if (!tax.rate) return 'Not added: use tax (your rate is 0%).';
+  const who = sum.use.may ? `${sum.seller.name} may add sales tax at checkout; if not,` : 'Where the seller collects no sales tax,';
+  return `Not added: ${tax.name ? `${tax.name} ` : ''}use tax of about ${whole(sum.use.amount)} (${tax.rate}%). ${who} the state asks buyers to report it themselves.`;
+}
 /** A total in a few words: "$3,822 with 4% Georgia tax", "$4,476.32 with duty and tax, estimate". */
 export function sumWords(sum, tax = getTax(), short = false) {
   if (sum.total == null) return openWords(sum);
-  const after = sum.estimate ? 'with duty and tax, estimate' : sum.seller && sum.seller.duty === 'unknown' ? `${short ? 'with tax' : withTax(tax)}, duty not known` : short ? 'with tax' : withTax(tax);
+  const unknown = sum.seller && sum.seller.duty === 'unknown';
+  const after = sum.use
+    ? sum.estimate ? short ? 'with duty, no tax' : 'with duty, estimate, no sales tax added'
+      : unknown ? 'before tax, duty not known' : short ? 'no tax added' : 'duty included, no sales tax added'
+    : sum.estimate ? 'with duty and tax, estimate' : `${short ? 'with tax' : withTax(tax)}${unknown ? ', duty not known' : ''}`;
   return `${whole(sum.total)} ${after}`;
 }
 /** A price's total in a few words, for a list or a label, or ''. offer adds what the maker's offer would come to. */
