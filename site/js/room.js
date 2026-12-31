@@ -305,7 +305,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     try {
       tour ||= (await import('./tour.js')).makeTour({
         button: (id) => (id === 'list' ? barPick.el : parts[id]), more: moreB, open: covered,
-        arm: () => { const said = stage.querySelector('.w3-save .w3-now'), is = said ? said.textContent : ''; return is === 'Random arm' ? 'random' : is === 'Not saved' ? 'link' : 'saved'; },
+        arm: () => { const said = stage.querySelector('.w3-save .w3-now'), is = said ? said.textContent : ''; return is === 'Random arm' ? 'random' : is === 'Your saved arm' || is === 'Unsaved' ? 'saved' : ''; },
       });
       if (!covered()) tour.start();
     } catch (err) { console.warn('The tour could not be shown.', err); }

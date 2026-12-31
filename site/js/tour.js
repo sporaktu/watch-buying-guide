@@ -7,7 +7,7 @@ const KEY = 'wbm-tour-seen', REACH = 16;   // REACH: px between a button and the
 const keepSeen = () => { try { localStorage.setItem(KEY, '1'); } catch { /* it shows again on the next visit */ } };
 
 const CSS = `
-.tour{position:fixed;z-index:4;left:0;top:0;box-sizing:border-box;margin:0;width:min(352px,100vw - 32px);padding:14px 16px 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:400 16px/22px var(--font)}
+.tour{position:fixed;z-index:4;left:0;top:0;box-sizing:border-box;margin:0;padding:14px 16px 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:400 16px/22px var(--font)}
 .tour:focus{outline:none}
 .tour[hidden],.tour-ring[hidden],.tour-hand[hidden],.tour button[hidden]{display:none}
 .tour h2{margin:0 0 4px;font:500 18px/24px var(--font);letter-spacing:0;text-transform:none}
@@ -29,10 +29,16 @@ const CSS = `
 html:has(#dialStage.classic) .tour-ring{border-color:var(--ink)}
 html:has(#dialStage.classic) .tour-hand{background:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.tour,.tour-ring,.tour-hand{animation:tour-in .2s ease-out}@keyframes tour-in{from{opacity:0}}}
-/* With the width for it the card is low and wide, its buttons beside the words, so that it stays clear of the dial on a low window. */
-@media (min-width:700px){.tour{display:flex;align-items:center;gap:20px;width:560px;padding:10px 16px 12px}.tour>div:first-child{flex:1;min-width:0}.tour h2{margin:0}.tour .tour-last{margin:0}.tour-foot{flex:none;margin:0 -4px 0 0}.tour-at{margin-right:8px}}
-@media (max-height:440px),(max-width:359.98px){.tour{padding:8px 14px;font-size:15px;line-height:19px}.tour h2{margin:0;font-size:17px;line-height:22px}.tour-foot{margin-top:2px}.tour .tour-last{margin-top:2px}}
-@media (max-height:440px) and (min-width:700px){.tour-foot,.tour .tour-last{margin-top:0}}`;
+/* Over a wide picture the card is low, its buttons beside the words, so that it stays clear of the dial on a low window. */
+.tour.wide{display:flex;align-items:center;gap:20px;padding:10px 16px 12px}
+.tour.wide[hidden]{display:none}
+.tour.wide>div:first-child{flex:1;min-width:0}
+.tour.wide :is(h2,.tour-last){margin:0}
+.tour.wide .tour-foot{flex:none;margin:0 -4px 0 0}
+.tour.wide .tour-at{margin-right:8px}
+@media (max-height:440px),(max-width:359.98px){.tour,.tour.wide{padding:8px 14px;font-size:15px;line-height:19px}.tour h2{margin:0;font-size:17px;line-height:22px}.tour-foot{margin-top:2px}.tour .tour-last{margin-top:2px}}
+/* On a phone the first card lies over the row of the reference and the price: the row goes while it does, so that none of it shows round the card. */
+@media (max-width:599.98px) and (min-height:440.02px){html:has(.tour[data-step="list"]:not([hidden])) .r-bar :is(.r-bar-ref,.r-bar-cost){visibility:hidden}}`;
 
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 
@@ -41,7 +47,7 @@ const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if 
  *        button: the picker ('list'), or a button of the foot line by its id ('configure', 'wrist-set', 'scene'), in sight or not
  *        more: More's button, which has whatever the foot line had no room for
  *        open: what is open over the wrist, by the same ids, or '' when nothing hides the tour's buttons
- *        arm: 'random', 'saved' or 'link', as the row This arm has it
+ *        arm: 'random' or 'saved', as the row This arm has it, or '' for one out of an address
  * @returns {{ start(): void, sync(): void, shown: boolean }}
  */
 export function makeTour({ button, more, open, arm }) {
@@ -51,7 +57,7 @@ export function makeTour({ button, more, open, arm }) {
   const named = (id, whole) => (inSight(id) ? button(id).innerText.replace(/\s+/g, ' ').trim() : `${whole}, under More,`);
   const STEPS = [
     { id: 'list', title: 'Change the watch', says: () => `Step with the arrows, open the list, or let Random choose.${inSight('configure') ? ' Configure has this watch in its other versions.' : ''}`, also: 'configure' },
-    { id: 'wrist-set', title: 'Change the arm', says: () => `Open ${named('wrist-set', 'Wrist settings')} for the size, skin, sleeve and wedding band. ${{ random: 'This arm is random: press Save this arm and it comes back every visit.', saved: 'Your saved arm comes back every visit.', link: 'Press Save this arm and it comes back every visit.' }[arm()]}` },
+    { id: 'wrist-set', title: 'Change the arm', says: () => { const is = arm(); return `${is === 'random' ? 'This arm is random. ' : ''}Open ${named('wrist-set', 'Wrist settings')} for the size, skin, sleeve and wedding band${is === 'saved' ? '. Your saved arm comes back every visit.' : ', then press Save this arm and yours comes back every visit.'}`; } },
     { id: 'scene', title: 'Change the room', says: () => `Open ${named('scene', 'Scene')} for another room, or to go from day to evening.`, last: () => `Drag to look around the watch, ${matchMedia('(pointer:coarse)').matches ? 'pinch' : 'scroll'} to zoom.` },
   ];
   const title = make('h2'), says = make('p'), last = make('p', 'tour-last'), at = make('div', 'tour-at', ...STEPS.map(() => make('i')));
@@ -65,7 +71,7 @@ export function makeTour({ button, more, open, arm }) {
 
   function go(to) {
     n = to; went = false;
-    const s = STEPS[n];
+    const s = STEPS[n]; el.dataset.step = s.id;
     title.replaceChildren(s.title, make('span', 'vh', `, step ${n + 1} of ${STEPS.length}`)); says.textContent = s.says();
     last.textContent = s.last ? s.last() : ''; last.hidden = !s.last;
     [...at.children].forEach((i, k) => i.classList.toggle('on', k === n));
@@ -75,13 +81,15 @@ export function makeTour({ button, more, open, arm }) {
     place();
   }
   function show(yes) { for (const e of [el, hand, ...rings]) e.hidden = !yes; }
-  /** Beside the step's button: under it when it is on the top line, over it when it is on the foot line. On a phone it stands close
-   *  under the top line's first row, so that it hides the row of the reference whole. */
+  /** Beside the step's button: under it when it is on the top line, over it when it is on the foot line. It keeps to the picture's
+   *  width, which is the foot line's, so that it never lies over an open Configure at the right. In the little that leaves on a
+   *  phone lying down, it stands narrow at the right of the watch. */
   function place() {
-    const s = STEPS[n], W = innerWidth, main = inSight(s.id) ? button(s.id) : more, marks = [main, s.also && inSight(s.also) ? button(s.also) : null];
+    const s = STEPS[n], line = more.closest('.r-low').getBoundingClientRect(), W = line.right, main = inSight(s.id) ? button(s.id) : more, marks = [main, s.also && inSight(s.also) ? button(s.also) : null];
     marks.forEach((b, i) => { rings[i].hidden = !b; if (b) { const r = b.getBoundingClientRect(); Object.assign(rings[i].style, { left: `${r.left - 3}px`, top: `${r.top - 3}px`, width: `${r.width + 6}px`, height: `${r.height + 6}px` }); } });
+    const wide = W >= 640, slim = !wide && innerHeight <= 440; el.classList.toggle('wide', wide); el.style.width = `${Math.min(wide ? 580 : slim ? 264 : 480, W - 32)}px`;
     const r = main.getBoundingClientRect(), under = r.top < innerHeight / 2, w = el.offsetWidth, h = el.offsetHeight;
-    const x = Math.max(16, Math.min(W - w - 16, r.left - 3)), y = Math.round(under ? r.bottom + (W < 600 ? 8 : REACH) : r.top - REACH - h);
+    const x = Math.max(16, slim ? W - w - 16 : Math.min(W - w - 16, r.left - 3)), y = Math.round(under ? r.bottom + (innerWidth < 600 ? 8 : REACH) : r.top - REACH - h);
     Object.assign(el.style, { left: `${Math.round(x)}px`, top: `${y}px` });
     const mid = Math.round(Math.max(x + 16, Math.min(x + w - 16, r.left + Math.min(r.width / 2, 80)))), a = under ? r.bottom + 3 : y + h, b = under ? y : r.top - 3;
     Object.assign(hand.style, { left: `${mid - 1}px`, top: `${a}px`, height: `${Math.max(0, b - a)}px` });

@@ -2,8 +2,8 @@
 // Checks the short tour a visitor gets the first time a watch is on the wrist (site/js/tour.js, started by site/js/room.js). In
 // headless Chromium, as a new visitor, with real mouse and key events, it fails unless
 //   1. nothing shows without a wrist; on the wrist the tour comes once the watch is drawn, opens no menu, and takes the focus;
-//   2. at five window sizes each step points at a button that is in sight, covers neither it nor its own ring, lies whole in
-//      the window, and has buttons of 44 px or more;
+//   2. at five window sizes each step points at a button that is in sight, covers neither it nor an open Configure at the side, lies
+//      whole in the window, and has buttons of 44 px or more;
 //   3. Skip, Done and Escape each mark it seen: the next visit has no tour and doesn't fetch its file;
 //   4. the arrow keys go through the steps and leave the watch as it is; what a step says is announced;
 //   5. a step's own menu puts the tour aside, and closing it brings the next step; full screen puts it aside too;
@@ -87,10 +87,10 @@ await lib.run(async () => {
           const box = (e) => e.getBoundingClientRect(), apart = (a, b) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom, el = document.querySelector('.tour'), c = box(el);
           const rings = [...document.querySelectorAll('.tour-ring:not([hidden])')].map(box), at = rings.map((r) => { const b = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.r-pick, .r-low button'); return b ? b.dataset.id || 'picker' : ''; });
           const open = ['#roomScene', '#roomCamera', '.w3-wrist', '.wl', '.r-menu'].filter((q) => [...document.querySelectorAll(q)].some((e) => e.offsetWidth));
-          return { at, open, clear: rings.every((r) => apart(r, c)), whole: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, wide: el.scrollWidth <= el.clientWidth, small: [...el.querySelectorAll('button')].filter((b) => b.offsetWidth && (b.offsetWidth < 44 || b.offsetHeight < 44)).length, says: el.querySelector('p').textContent };
+          return { at, open, clear: rings.every((r) => apart(r, c)), side: (() => { const p = document.querySelector('.watch-opts'); if (!p || !p.offsetWidth) return true; const b = box(p); return b.width > innerWidth * 0.8 || apart(b, c); })(), row: innerWidth >= 600 || innerHeight < 441 || [...document.querySelectorAll('.r-bar-ref, .r-bar-cost')].every((e) => getComputedStyle(e).visibility === 'hidden' || apart(box(e), c)), whole: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, wide: el.scrollWidth <= el.clientWidth, small: [...el.querySelectorAll('button')].filter((b) => b.offsetWidth && (b.offsetWidth < 44 || b.offsetHeight < 44)).length, says: el.querySelector('p').textContent };
         })()`);
         const want = [['picker'], ['wrist-set', 'more'], ['scene', 'more']][n - 1], ok = want.includes(s.at[0]) && s.at.every(Boolean) && (s.at[0] !== 'more' || /under More/.test(s.says));
-        check(ok && s.clear && s.whole && s.wide && !s.small && !s.open.length, `${w} by ${h}, step ${n}: points at ${s.at.join(' and ') || 'nothing'}, clear of it, whole, and nothing is open`, JSON.stringify(s));
+        check(ok && s.clear && s.side && s.row && s.whole && s.wide && !s.small && !s.open.length, `${w} by ${h}, step ${n}: points at ${s.at.join(' and ') || 'nothing'}, clear of it and of Configure, whole, and nothing is open`, JSON.stringify(s));
         if (n < 3) await t.press(NEXT);
       }
       await t.press(NEXT); check(!await ev(`!!document.querySelector('.tour, .tour-ring, .tour-hand')`) && await t.seen() !== null, `${w} by ${h}: Done ends it and marks it seen`);
