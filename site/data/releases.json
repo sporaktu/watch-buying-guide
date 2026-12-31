@@ -1,5 +1,14 @@
 [
  {
+  "id": 320,
+  "date": "2026-12-30",
+  "title": "A random arm on each visit until you save yours",
+  "notes": [
+   "Putting a watch on the wrist now opens on a different, believable arm on each visit (keeping the same arm as you step between watches), until you save one you like.",
+   "Wrist settings has a new row at the top showing whether you are looking at a random arm or your saved arm, with Save this arm, Forget saved arm and New random. Changes made after saving stay for the visit until you press Save changes, and links you copy or share carry the arm on screen."
+  ]
+ },
+ {
   "id": 319,
   "date": "2026-12-30",
   "title": "A second light for the watch by itself",
