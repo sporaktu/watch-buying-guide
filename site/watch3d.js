@@ -466,13 +466,14 @@
       view.closest('.dial-ctl').after(optPicker.el);
     }
     optPicker.show(sold, handle.model);
-    openOpts(!shotAsked && (optsByHand || (optsOpen() && (beside.matches || inRoom()))));
+    openOpts(!shotAsked && !optsAside && (optsByHand || (optsOpen() && (beside.matches || inRoom()))));
   }
   // Configure is open to begin with where it stands beside the watch (style.css), under the lists; where it would push the watch
   // or itself off the first screen, only once its button is pressed. The dark room (js/room.js) has a place for it at every size.
   // Closed, it stays closed for the visit.
   const SHUT = 'wbm-configure-closed', beside = matchMedia('(min-width:860px) and (min-height:440.02px)');
   let optsByHand = false, optsShut = false;
+  let optsAside = false;   // another menu of the dark room has taken its turn: closed, but not by the reader, so nothing is kept of it
   try { optsShut = sessionStorage.getItem(SHUT) === '1'; } catch (e) { /* no storage */ }
   const optsOpen = () => !optsShut;
   function keepOpts(open) {
@@ -481,7 +482,7 @@
   }
   /** The reader opens or closes it. */
   function wantOpts(open) {
-    keepOpts(open); optsByHand = open; openOpts(open);
+    keepOpts(open); optsByHand = open; optsAside = false; openOpts(open);
     if (!open) return;
     optPicker.focus();
     optPicker.el.scrollIntoView({ block: 'nearest' });
@@ -1212,7 +1213,7 @@
       cool: coolNow(), steel: steelNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref, made,
       price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
-      configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && / versions$/.test(rowOf(id).choices),
+      configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && !optsAside && / versions$/.test(rowOf(id).choices),
       straps: up && about.straps || [], strap: up && up.strap, pinned: dials.pinned() === face, share: copyBtn && copyBtn.dataset.label || 'Copy link',
     };
   }
@@ -1251,7 +1252,7 @@
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
         view: look, cool: showCool, backCompare: backToCompare,
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
-        configure: wantOpts, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
+        configure: wantOpts, aside: yes => { if (optsAside !== yes) { optsAside = yes; opts(); } }, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },
     });
     opts();   // on a phone, open to begin with now that it has a place

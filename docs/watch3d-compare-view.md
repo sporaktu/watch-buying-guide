@@ -23,13 +23,17 @@ share page of its own. The page writes it while the view is open. `/?compare=...
 | `bracelets=off`, `night=1` | Heads only; the night light |
 | `light=classic`, `display=low`, `time=`, `date=` | As for the single watch |
 
-Keys: C or Esc leaves, O overlay, L linked or free, N night, F full screen, + and - zoom, 0 resets, space turns, the arrows
+Keys: C or Esc leaves (Esc first closes an open menu), S the Scene menu, V the Camera menu, O overlay, L linked or free, N night, F full screen, + and - zoom, 0 resets, space turns, the arrows
 turn. Drag turns, the wheel or two fingers zoom, and dragging with shift or the right button moves the watch across.
 
 Each watch's cell (and its row in the overlay panel) also has a **View on wrist** button beside Configure and Remove. It opens
 that watch, in the reference or strap the cell shows, in the wrist view with a **Back to comparison** button; both that button
 and the browser's Back return to the comparison as it was left (watches, order, mode, linked or free, view, alignment,
 bracelets, night, zoom and turn), with any reference, size or strap change made on the wrist carried back to that cell.
+
+Scene and Camera, on the line along the foot, open at the left and take their width from the watches, as Configure does at the
+right; on an upright screen they stand above the foot line. Scene has day and night, Camera the seven views, the zoom, Reset and
+Turn. One of the three is open at a time. `site/js/side-menu.js` makes the two, as on the single view.
 
 Linked, everything done to one is done to all. Going from free to linked, the others go to the one last touched. In the
 overlay they are always linked.
