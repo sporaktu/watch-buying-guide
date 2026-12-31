@@ -90,7 +90,9 @@ export default (size) => {
     );
     // [R] the pin: a low ring in the hands' metal, hollowed, with the steel end of the arbor in it
     const top = z + 0.02 + 0.3 * (D.capZ - z), ring = lathe([[[PIN, z], [PIN, top - 0.03]], [[PIN, top - 0.03], [PIN - 0.03, top]], [[PIN - 0.03, top], [PIN * 0.72, top]], [[PIN * 0.72, top], [PIN * 0.42, z + 0.03]]], { segs: 48 });
-    group.add(hour, minute, seconds, mesh(ring, metal.hub, 'centre pin: ring', false), mesh(disc(PIN * 0.44, z, z + 0.05, 0.02, 32), M.polished, 'centre pin', false));
+    const pin = new THREE.Group(); pin.name = 'centre pin';
+    pin.add(mesh(ring, metal.hub, 'centre pin: ring', false), mesh(disc(PIN * 0.44, z, z + 0.05, 0.02, 32), M.polished, 'centre pin: arbor', false));
+    group.add(hour, minute, seconds, pin);
     if (report) {
       let n = 0;
       group.traverse(o => { if (o.isMesh) n += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
