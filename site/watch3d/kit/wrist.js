@@ -71,10 +71,10 @@ const ALL = ['day', 'dusk', 'desk', 'office', 'window', 'sun', 'overcast', 'shad
 export const SCENES = {
   kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING,
     own: ['day', 'dusk'],
-    lights: ['day', 'dusk', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [1.75, 0xfff7ea, 3.5, 1], rim: { at: [40, 120], share: 0.14, color: 0xffd9ae, wide: 30 }, back: { at: [-9, 82], share: 0.10, color: 0xffcf96, wide: 30 }, mirror: 1.4, room: { day: [0.60, 0.59, 0.575], dusk: [0, 0, 0], sun: 1.4 } }, dusk: { sun: [48, -50], mirror: 1.5, room: { day: [0, 0, 0], dusk: [1.10, 1.12, 1.16], sun: 0 } }, window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
+    lights: ['day', 'dusk', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [1.75, 0xfff7ea, 3.5, 1], rim: { at: [40, 120], share: 0.14, color: 0xffd9ae, wide: 30 }, back: { at: [-9, 82], share: 0.10, color: 0xffcf96, wide: 30 }, mirror: 1.4, room: { day: [0.60, 0.59, 0.575], dusk: [0, 0, 0], sun: 1.4 } }, dusk: { sun: [48, -50], mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.36, 1.28], sun: 0 } }, window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
   beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING,
     own: ['day', 'dusk'],
-    lights: ['day', 'dusk', 'sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [2.0, 0xfffaf2, 3, 1], rim: { at: [-20, 150], share: 0.20, color: 0xffe9cf, wide: 40 }, back: { at: [40, 100], share: 0.10, color: 0xffffff, wide: 30 }, mirror: 1.35, room: { day: [0.56, 0.56, 0.555], dusk: [0, 0, 0], sun: 1.5 } }, dusk: { sun: [48, -48], mirror: 1.5, room: { day: [0, 0, 0], dusk: [1.10, 1.15, 1.19], sun: 0 } }, sun: { sun: [37, -141] }, window: { sun: [24, -26] }, golden: { sun: [12, -17] }, moon: { sun: [37, -141] } } },
+    lights: ['day', 'dusk', 'sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [2.0, 0xfffaf2, 3, 1], rim: { at: [-20, 150], share: 0.20, color: 0xffe9cf, wide: 40 }, back: { at: [40, 100], share: 0.10, color: 0xffffff, wide: 30 }, mirror: 1.35, room: { day: [0.56, 0.56, 0.555], dusk: [0, 0, 0], sun: 1.5 } }, dusk: { sun: [48, -48], mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.40, 1.31], sun: 0 } }, sun: { sun: [37, -141] }, window: { sun: [24, -26] }, golden: { sun: [12, -17] }, moon: { sun: [37, -141] } } },
   studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['day', 'dusk'], lights: ALL },
   stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['day', 'dusk'], lights: ALL },
   // These two have no day and evening of their own: `own` says which of the lights stand for them.
@@ -799,7 +799,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
-          slope += 0.3 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
+          slope += mix( 0.3, 0.62, smoothstep( 0.035, 0.12, px ) ) * ( /* from further off the picture evens the grain out: kept, or the skin looks airbrushed */ side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
           #ifdef PALM
             slope += vec3( crease.rg - 0.50196, 0.0 ) * 2.0;
           #endif

@@ -32,8 +32,8 @@ const D = Math.PI / 180;
 export const LIGHTS = {
   day: { said: 'By day', word: 'Day', sun: [40, -56], key: [1.75, 0xfffbf5, 4, 1], rim: { at: [21, 109], share: 0.22, color: 0xeef3ff, wide: 20 }, back: { at: [14, -145], share: 0.10, color: 0xfff4e6, wide: 30 }, mirror: 1.3,
     room: { day: [0.63, 0.63, 0.63], dusk: [0, 0, 0], sun: 1 } },
-  dusk: { said: 'Evening, lamps lit', word: 'Evening', sun: [48, -52], key: [1.35, 0xffe0be, 3.5, 1], lens: 12, rim: { at: [21, 109], share: 0.10, color: 0xffd9b0, wide: 20 }, mirror: 1.6,
-    room: { day: [0, 0, 0], dusk: [1.15, 1.20, 1.26], sun: 0 }, dark: 0.4, lume: 0.05, rods: 0.03, hair: 0.45, grey: [1.03, 0.99, 0.93] },
+  dusk: { said: 'Evening, lamps lit', word: 'Evening', sun: [48, -52], key: [1.55, 0xffe7b9, 3.5, 1], lens: 12, rim: { at: [21, 109], share: 0.10, color: 0xffd9b0, wide: 20 }, mirror: 1.9,
+    room: { day: [0, 0, 0], dusk: [1.30, 1.44, 1.38], sun: 0 }, dark: 0.4, lume: 0.02, rods: 0.03, hair: 0.45, grey: [1.03, 0.99, 0.93] },
   desk: { said: 'Desk lamp', word: 'Lamp', sun: [53, -12], key: [1.75, 0xffead0, 4, 0.95], moves: 'lamp', lens: 1, mirror: 3.4, rim: { at: [32, 73], share: 2, color: 0xffe2c2, wide: 0.4 },
     room: { day: [0.02, 0.022, 0.028], dusk: [0.92, 0.94, 0.98], sun: 0 }, open: { zen: [0.044, 0.040, 0.035], hor: [0.055, 0.050, 0.042], ground: [0.048, 0.043, 0.037], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
