@@ -73,9 +73,9 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   more.addEventListener('click', () => { told = !told; sync(); });
 
   // ---- The watch's own line along the top, while it is worn
-  const barRef = make('p', 'r-bar-ref'), barSteel = make('span', 'tag st r-bar-steel'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
+  const barRef = make('p', 'r-bar-ref'), barSteel = make('span', 'tag st r-bar-steel'), barCost = make('p', 'r-bar-cost'), pages = button('r-t r-burger');
   barSteel.hidden = true;
-  pages.dataset.nav = 'secs'; pages.setAttribute('aria-haspopup', 'dialog');
+  pages.innerHTML = mark('menu', 24); pages.title = 'Menu'; pages.setAttribute('aria-label', 'Menu'); pages.dataset.nav = 'secs'; pages.setAttribute('aria-haspopup', 'dialog');
   const exit = button('r-t r-exit'), exitIcon = make('span'), exitWord = make('span', 'r-exit-w', 'Exit full screen');   // in full screen, at the line's right end
   exit.append(exitIcon, exitWord); exit.addEventListener('click', () => press('full'));
   bar.append(pages, barPick.el, barRef, barSteel, barCool.b, barCost, exit);
@@ -115,11 +115,12 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   const main = parts.wrist = button('r-main'), mainIcon = make('span', 'r-main-i'), mainWord = make('span'); main.append(mainIcon, mainWord); low.append(main);
   main.addEventListener('click', () => (now.flat ? act.solid() : press('wrist')));
   const menus = box();
-  line('configure', menus, 'Configure', mark('configure')).addEventListener('click', () => openConfigure(!configured()));
+  line('configure', menus, 'Configure| watch', mark('configure')).addEventListener('click', () => openConfigure(!configured()));
   for (const [id, words, key] of [['scene', 'Scene', 'S'], ['camera', 'Camera', 'V']]) {
     const b = line(id, menus, words, mark(id)); b.setAttribute('aria-keyshortcuts', key);
     b.addEventListener('click', () => openSide(id));
   }
+  parts.configure.title = 'Configure the watch: size, metal, dial and band';
   parts.scene.title = 'Scene: the room and the light (S)'; parts.camera.title = 'Camera: where you look from (V)';
   // The stage closes Wrist settings at a click outside them: these are not outside.
   line('wrist-set', menus, 'Wrist| settings').addEventListener('click', (ev) => { ev.stopPropagation(); const arm = control('wrist-set'); if (arm && !arm.open) only('arm'); press('wrist-set'); });
@@ -127,9 +128,9 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   line('pin', menus, 'Pin').addEventListener('click', () => act.pin());
   low.append(make('span', 'r-gap'));
   const QUIET = ['compare', 'full'], quiet = box();
-  // What gives way when the line is short, in this order: these two lose their words, the gaps close, every
+  // What gives way when the line is short, in this order: the gaps close, these two lose their words, every
   // word goes under its mark (as it always is on an upright phone), a control goes into More.
-  const GO = ['words', 'gaps', 'stack', 'compare', 'full', 'wrist', 'strap', 'wrist-set', 'camera', 'scene', 'configure'];   // Configure is the last to go
+  const GO = ['gaps', 'words', 'stack', 'compare', 'full', 'wrist', 'strap', 'wrist-set', 'camera', 'scene', 'configure'];   // Configure watch is the last to go
   for (const id of QUIET) line(id, quiet, id).addEventListener('click', () => press(id));
   const moreB = line('more', quiet, 'More', mark('more'));
   const stopNow = () => (now.handle && now.handle.wrist ? now.handle.wrist.stop : '');
@@ -251,7 +252,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     if (now.cool && !cool.b.offsetWidth && !barCool.b.offsetWidth) all.push({ words: now.cool.word, on: now.cool.seen, act: () => act.cool() });
     if (gone.has('wrist')) { const c = control('wrist'); if (c) all.push({ words: c.label, key: c.hint, act: () => press('wrist') }); }
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
-    if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => openConfigure(!now.configure) });
+    if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure watch' : 'Configure watch', act: () => openConfigure(!now.configure) });
     for (const id of ['scene', 'camera']) if (gone.has(id)) all.push({ words: sides[id].title, key: id === 'scene' ? 'S' : 'V', act: () => openSide(id) });
     if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => parts['wrist-set'].click()) });   // after this click has passed the stage
     for (const id of QUIET.filter((q) => gone.has(q))) { const c = control(id); if (c) all.push({ words: c.label, key: c.hint, act: () => press(id) }); }

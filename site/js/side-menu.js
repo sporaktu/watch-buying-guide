@@ -7,7 +7,8 @@ const drawing = (inside, size, box) => `<svg viewBox="0 0 ${box} ${box}" width="
 
 /** The marks of the foot line's own buttons, in a 24 by 24 box as the stage's are (kit/stage.js, ICONS). */
 const MARKS = {
-  configure: 'M4 7h8M17 7h3M4 17h3M12 17h8M14.500 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5zM9.500 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5z',
+  configure: 'M5 7.700V2.500h6v5.200M5 16.300v5.200h6v-5.200M8 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM16.500 8h6M16.500 16h6M20.500 5.700v4.600M18.300 13.700v4.600',   // a watch, and two sliders beside it
+  menu: 'M4 6h16M4 12h16M4 18h16',
   scene: 'M12 2v5M4.500 15a7.500 7.500 0 0 1 15 0zM9.800 18.200a2.300 2.300 0 0 0 4.400 0',   // a lamp over a table
   camera: 'M3 7.500h4.500l1.700-2.700h5.600l1.700 2.700H21v11.500H3zM12 9.700a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7z',
   strap: 'M9 2.500h6V9H9zM9 15h6v6.500H9zM8 9h8v6H8z',
