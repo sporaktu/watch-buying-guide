@@ -186,7 +186,7 @@ await lib.run(async () => {
     check((await ev(text('.wl-row .wl-name'))) === on, 'the list of watches is in the same order with and without totals');
 
     await open('watch/tudor-royal-gold/?seed=usual&compare=tudor-royal-gold,horage-supersede');
-    await until(`(${text('.cmp-price')}).includes('tax')`);
+    await until(`(${text('.cmp-price')}).includes('${today.rates ? 'no sales tax added' : 'tax'}')`);   // the Horage’s total comes with the rates
     let p = await ev(text('.cmp-price'));
     check(p.includes(total(7.5)) && p.includes('Fulton County') && !cents.test(p), `the comparison has ${total(7.5)} with the kept rate, no cents (${p.slice(0, 160)})`);
     const franc = priceOf('horage-supersede');
@@ -202,7 +202,8 @@ await lib.run(async () => {
 
     await ev(kept(7.5, 'Fulton County'));
     await open('picks/?seed=usual');
-    await until(`document.querySelector('.card .pay-total')`);
+    // A US price has its total at once; a seller abroad's card stays hidden until the duty and exchange rates are in.
+    await until(`document.querySelector('.card .pay-total') && !document.querySelector('.card [data-pay][hidden]')`);
     const picks = await ev(`JSON.stringify([...document.querySelectorAll('.card')].map((e) => e.textContent.replace(/\\s+/g, ' ')))`).then(JSON.parse);
     const formex = picks.find((t) => t.includes('Essence 39') && t.includes('$1,980'));
     check(!!formex && formex.includes('$2,129') && !formex.includes('$2,129.') && formex.includes('Fulton County'), 'a picks card has the total with the kept rate');
