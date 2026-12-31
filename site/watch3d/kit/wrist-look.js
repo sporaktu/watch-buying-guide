@@ -87,17 +87,19 @@ export const SCENE_KEEP = 'wbm-wrist-scene';
 export const LEGACY_SLEEVE_KEEP = 'wbm-wrist-sleeve';
 export const ARM_KEYS = Object.keys(ARM_KEEPS);
 
-/** Believable ranges for a random arm (docs/watch3d-wrist-view.md): every value lies within what the controls offer. */
+/** The limits of a random arm, and only of that: the controls, a saved arm and an address may go as far as ARMS and the sliders allow.
+ *  mm: wrist, millimetres round [smallest, largest, step]; the whole arm is scaled by it, so its build goes with it. hair: on the slider's
+ *  0 to 100 [least, most, step]. bare: the share of arms with no hair at all. */
 export const ARM_RANGES = {
   m: {
-    mm: [160, 205, 5],
-    hair: [0, 75, 5],
+    mm: [162, 191, 1],
+    hair: [10, 55, 5], bare: 0,
     shirts: ['none', 'short', 'long', 'dress', 'rolled', 'suit', 'fleece'],
     rings: [['none', 40], ['gold', 20], ['white', 20], ['rose', 10], ['black', 10]],
   },
   f: {
-    mm: [135, 175, 5],
-    hair: [0, 25, 5],
+    mm: [142, 168, 1],
+    hair: [5, 15, 5], bare: 0.45,
     shirts: ['none', 'short', 'long', 'dress', 'rolled', 'blouse', 'suit', 'fleece'],
     rings: [['none', 40], ['gold', 24], ['white', 22], ['rose', 14]],
   },
@@ -156,10 +158,10 @@ export function randomArm(seed, opts) {
   const weighted = (pairs) => { let r = next() * pairs.reduce((s, [, w]) => s + w, 0); for (const [v, w] of pairs) { r -= w; if (r <= 0) return v; } return pairs[pairs.length - 1][0]; };
   const tri = (lo, hi, step) => lo + Math.round(((next() + next()) / 2) * ((hi - lo) / step)) * step;
   const draw = () => {
-    const arm = own(ARMS, o.arm) ? o.arm : (next() < 0.5 ? 'm' : 'f'), R = ARM_RANGES[arm];
+    const roll = next(), arm = own(ARMS, o.arm) ? o.arm : (roll < 0.5 ? 'm' : 'f'), R = ARM_RANGES[arm];      // rolled even when the arm is named, so a seed keeps its other choices
     const mm = tri(...R.mm);
     const skin = 1 + Math.floor(next() * TONES.length);
-    const hair = arm === 'f' ? (next() < 0.45 ? 0 : tri(5, R.hair[1], R.hair[2])) : tri(...R.hair);
+    const hair = R.bare && next() < R.bare ? 0 : tri(...R.hair);
     const shirt = pick(R.shirts);
     const cloths = Object.keys(STYLES[shirt].cloths), cloth = cloths.length ? pick(cloths) : 'gray';
     const cuff = STYLES[shirt].cuffed ? (next() < 0.7 ? 'back' : 'half') : 'back';
@@ -224,15 +226,23 @@ export function forgetArm() {
 }
 
 // One random arm per page load, held in memory so stepping across watches keeps it while reloading draws anew.
-let visited = null;
+let visited = null, drawnHair = null;      // drawnHair: the hair this visit's arm was drawn with, until the visitor sets their own
+const keep = (arm) => { drawnHair = arm.hair; return (visited = arm); };
 export function visitArm(opts) {
   if (opts && own(ARMS, opts.arm)) {
-    if (!visited) visited = randomArm(null, opts);
+    if (!visited) keep(randomArm(null, opts));
     return visited.arm === opts.arm ? visited : randomArm(null, opts);
   }
-  return visited ||= randomArm();
+  return visited || keep(randomArm());
 }
-export function rerollVisitArm(avoid) { return visited = randomArm(null, { avoid: avoid || visited }); }
+export function rerollVisitArm(avoid) { return keep(randomArm(null, { avoid: avoid || visited })); }
+export function handSetHair() { drawnHair = null; }
+/** The drawn hair as a random arm switched to `arm` should have it: within that arm's limits. Null once the visitor has set their own. */
+export function switchedHair(arm) {
+  if (drawnHair === null) return null;
+  const R = ARM_RANGES[arm];
+  return Math.max(R.bare ? 0 : R.hair[0], Math.min(R.hair[1], drawnHair));
+}
 export function keepVisitArm(config) { visited = { ...lookOf(config), mm: clampMm(config.arm, config.mm) }; }
 
 /** Whether `asked` names any arm setting or seed. */
@@ -248,7 +258,7 @@ export function initialArm(asked, mmAsked) {
   const a = asked || {}, saved = loadSavedArm();
   const hasMm = typeof mmAsked === 'number' && mmAsked > 1;
   if (a.seed) {
-    const base = randomArm(a.seed, a.seed === 'usual' && own(ARMS, a.arm) ? { arm: a.arm } : undefined);
+    const base = randomArm(a.seed, own(ARMS, a.arm) ? { arm: a.arm } : undefined);
     const look = lookOf(a, base);
     const mm = hasMm ? clampMm(look.arm, mmAsked) : (look.arm === base.arm ? base.mm : ARMS[look.arm].home);
     return { look, mm, saved, source: 'link' };
