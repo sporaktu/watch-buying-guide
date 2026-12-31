@@ -164,11 +164,15 @@ const FRESH = `(() => {
   return String(names ? gl.getParameter(names.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
 })()`;
 
+/** Marks the first-visit tour seen, before a page's own scripts run. A tool with a browser of its own gives this to it, or has tour=0 in its addresses. */
+export const TOUR_SEEN = `try { localStorage.setItem('wbm-tour-seen', '1'); } catch { /* blocked: such a page needs tour=0 */ }`;
+
 /**
  * Starts the browser, opens one page of the given size and hands it to `body`. The browser is closed and its
- * profile removed whatever happens. Returns what `body` returns.
+ * profile removed whatever happens. Returns what `body` returns. Every page is told that the wrist view's first-visit tour
+ * (site/js/tour.js) was seen, so that no check or picture meets it; `tour: true` leaves it as a new visitor has it.
  */
-export async function withPage({ width = 1400, height = 900, scale = 1 }, body) {
+export async function withPage({ width = 1400, height = 900, scale = 1, tour = false }, body) {
   const render = renderMode();
   const profile = mkdtempSync(path.join(os.tmpdir(), 'watch3d-check-'));
   // Chromium puts a socket in its temporary folder and stops with "Socket path too long" when that folder's path is
@@ -231,6 +235,7 @@ export async function withPage({ width = 1400, height = 900, scale = 1 }, body) 
 
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
     for (const domain of ['Runtime', 'Log', 'Page', 'Network']) await call(`${domain}.enable`, {});
+    if (!tour) await call('Page.addScriptToEvaluateOnNewDocument', { source: TOUR_SEEN });
 
     const evaluate = async (expression) => {
       const r = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });

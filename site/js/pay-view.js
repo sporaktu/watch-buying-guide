@@ -79,6 +79,7 @@ export function payParts(price) {
     total: money(sum.total), rate: tax.rate, added, sum: !!s,
     bar: sum.estimate ? 'est. with duty' : s && s.duty === 'unknown' ? 'with tax, duty not known' : 'with tax',
     offer: sum.offer ? `or ${money(sum.offer.total)} ${sum.offer.words}` : '',
+    say: (s && s.say) || '',   // what to know before buying from this seller
   };
 }
 
