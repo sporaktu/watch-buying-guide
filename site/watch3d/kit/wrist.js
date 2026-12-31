@@ -16,6 +16,7 @@ import { MAP, MAN, makeArm } from './wrist-arm.js';
 import { ARMS, TONES, BANDS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf } from './wrist-look.js';
 import { makeBulk } from './wrist-over.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
+import { ringMetal } from './wrist-ring.js';
 import * as KYOTO from './wrist-kyoto.js';
 import * as STUDIO from './wrist-studio.js';
 import { makeLightPanel } from './light-panel.js';
@@ -894,21 +895,20 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       plain.on = bare;
     }
   }
-  let ring = null;
+  let ring = null, mirrors = [];           // the ring, and what of it mirrors the room: its metal and its stones
   /** The ring where its finger is now: the open hand's fingers close as far as the watch lets them. */
   function seat({ at, way, up }) {
     ring.position.set(...at);
-    if (is === 'f') { const y = new THREE.Vector3(...way), z = new THREE.Vector3(...up).addScaledVector(y, -y.dot(v.set(...up))).normalize(); ring.quaternion.setFromRotationMatrix(M.makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); }
-    else ring.quaternion.setFromUnitVectors(Y, v.set(...way));
-    const u = arm.material.userData; u.ringAt.value.set(...at); u.ringWay.value.set(...way);
+    const y = new THREE.Vector3(...way), z = new THREE.Vector3(...up).addScaledVector(y, -y.dot(v.set(...up))).normalize(); ring.quaternion.setFromRotationMatrix(M.makeBasis(new THREE.Vector3().crossVectors(y, z), y, z));
+    const u = arm.material.userData; if (u.ringAt) u.ringAt.value.set(...at); if (u.ringWay) u.ringWay.value.set(...way);
   }
   function makeRing() {
-    if (is === 'f') { ring = woman.makeRings(made.RING); arm.add(ring); return; }
+    if (is === 'f') { ring = woman.makeRings(made.RING, (own) => ringMetal(room.state.skin, own)); ring.metal.onBeforeRender = ring.metal.material.userData.place; arm.add(ring); mirrors = ring.children.map((o) => o.material); return; }
     const at = [], n = 14, RING = made.RING, r = RING.r - 0.2;
     at.push([r, -2.4]); for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * Math.PI; at.push([r + 0.75 + 0.75 * Math.cos(a) ** 0.7, 2.4 * Math.sin(a)]); } at.push([r, 2.4]);
     const g = new THREE.LatheGeometry(at.map(([x, y]) => new THREE.Vector2(x, y)), 96);
-    ring = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ metalness: 1 }));
-    ring.position.set(...RING.at); ring.quaternion.setFromUnitVectors(Y, v.set(...RING.way)); ring.receiveShadow = true; ring.raycast = () => {}; ring.name = 'wrist ring'; arm.add(ring);
+    ring = new THREE.Mesh(g, ringMetal(room.state.skin, RING.r)); ring.onBeforeRender = ring.material.userData.place; mirrors = [ring.material];
+    arm.add(ring); seat(RING); ring.receiveShadow = true; ring.raycast = () => {}; ring.name = 'wrist ring';
   }
 
   // ---- The room behind ---------------------------------------------------------------------------------------------------
@@ -946,6 +946,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** Draws the room as the camera sees it now, ready for the frame. */
   function backdrop() {
+    for (const m of mirrors) m.envMapIntensity = scene.environmentIntensity;      // a map of its own is not dimmed with the room, so a ring would glow in the evening
     if (moved) lamps();
     renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
@@ -983,13 +984,13 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function freeMaps() { for (const k in maps) { maps[k].dispose(); delete maps[k]; } }
   /** How high over the watch's middle the room is taken in from: over the glass, and over the cloth where a cuff lies on it. */
   const eyeOver = () => Math.max(held.top + 14, under && sleeve ? sleeve.cut.wrap(Math.min(0, sleeve.cut.from) - 2, 0) + arm.position.z + 4 : -Infinity);
-  function mapOf(name, dusk) {
-    const l = shone(), key = (STOPS[name].lies ? name : STOPS[name].tip ? 'held' : 'level') + (l ? `|lit ${shinesFor}` : dusk ? '|dusk' : '|day'), now = `${mm}|${held.top}|${holds}|${sleeve ? sleeve.as : ''}`;
+  function mapOf(name, dusk, steel = false) {      // steel: the one for metal, where the room has one
+    const l = shone(), key = (STOPS[name].lies ? name : STOPS[name].tip ? 'held' : 'level') + (steel ? '|steel' : '') + (l ? `|lit ${shinesFor}` : dusk ? '|dusk' : '|day'), now = `${mm}|${held.top}|${holds}|${sleeve ? sleeve.as : ''}`;
     if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
       if (l) for (const k in maps) if (k.includes('|lit ') && !k.endsWith(shinesFor)) { maps[k].dispose(); delete maps[k]; }      // one light's at a time
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk && !l ? 1 / DUSK : 1;
-      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve);
+      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, steel);
       room.state.gain.value = 1; room.pose(pose);
     }
     return maps[key].texture;
@@ -1014,7 +1015,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         if (!m.isMeshStandardMaterial || dressed.has(m)) continue;
         dressed.set(m, { envMap: m.envMap, intensity: m.envMapIntensity, rotation: m.envMapRotation.clone(), color: greyed(m) || painted(m) ? m.color.clone() : null, paint: painted(m) });
         const clear = m.transparent && m.metalness < 0.5;
-        m.envMapIntensity = strength * (clear ? 0.5 : m.metalness < 0.5 ? (m.roughness >= 0.45 ? PAINT : 0.95) : m.defines && 'BRUSHED_ROOM' in m.defines ? 1.35 : 1);   // brushed steel gathers light from all round, the picture's bright window too
+        m.envMapIntensity = strength * (clear ? 0.5 : m.metalness < 0.5 ? (m.roughness >= 0.45 ? PAINT : 0.95) : m.defines && 'BRUSHED_ROOM' in m.defines && !room.steel ? 1.35 : 1);   // where the metal has no map of its own, brushed steel would sit back
       }
     });
     hang(); warm();
@@ -1031,10 +1032,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   /** The map for the pose and hour now, turned by what the arm has moved since the pose it was made for. */
   function hang() {
     if (quick && scene.environment) return;
-    const map = mapOf(heldAs, level > 0.75);
+    const map = mapOf(heldAs, level > 0.75), forMetal = room.steel && dressed ? mapOf(heldAs, level > 0.75, true) : map;
     spin.setFromQuaternion(q.copy(poseOf(heldAs)).invert().premultiply(pose));
     scene.environment = map; scene.environmentRotation.copy(spin);
-    if (dressed) for (const m of dressed.keys()) { m.envMap = map; m.envMapRotation.copy(spin); }
+    if (dressed) for (const m of dressed.keys()) { m.envMap = m.metalness >= 0.5 ? forMetal : map; m.envMapRotation.copy(spin); }
+    for (const m of mirrors) { m.envMap = room.steel ? forMetal : null; m.envMapRotation.copy(spin); }
   }
   let lit = null, moved = false;           // the stage's lamps as it last set them; whether the room has changed since
   function light(lamps_) {
@@ -1277,12 +1279,12 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     ring.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     freeMaps();      // the steel mirrors the arm
     if (sleeve) { sleeve.dispose(); sleeve = null; }
-    arm = hair = ring = plain = press = mesh = lain = null; is = '';
+    arm = hair = ring = plain = press = mesh = lain = null; mirrors = []; is = '';
   }
   /** The other of the two arms takes this one's place. */
   function swap() {
-    const now = { arm, made, is, hair, ring, plain, banded, press, mesh, lain }; if (arm) arm.removeFromParent();
-    ({ arm, made, is, hair, ring, plain, banded, press, mesh, lain } = other || { arm: null, made: null, is: '', hair: null, ring: null, plain: null, banded: null, press: null, mesh: null, lain: null });
+    const now = { arm, made, is, hair, ring, mirrors, plain, banded, press, mesh, lain }; if (arm) arm.removeFromParent();
+    ({ arm, made, is, hair, ring, mirrors, plain, banded, press, mesh, lain } = other || { arm: null, made: null, is: '', hair: null, ring: null, mirrors: [], plain: null, banded: null, press: null, mesh: null, lain: null });
     other = now.arm ? now : null; holds = !holds;
   }
   /** Lays the watch as the stop asks: round the wrist or in the hand. */
