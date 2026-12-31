@@ -107,12 +107,14 @@ function kindOf(m) {
   const glows = Math.max(m.emissive.r, m.emissive.g, m.emissive.b) * m.emissiveIntensity > 0.001;
   const steel = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 0.05 && Math.abs(c.g - STEEL.g) < NEAR;
   const grained = !!(m.defines && 'BRUSHED_ROOM' in m.defines) || m.anisotropy > 0.1;
+  const pale = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 0.05 && c.g > STEEL.g && !m.userData.alloy && !(m.map && !grained);      // steel made paler to suit a light of its own; userData.alloy names a metal that is paler than steel
   const kept = hooked && !own;      // its shader does something else than light: a shape, a pattern
-  return own || glows || steel || grained || gold ? { key, gold, own, kept, steel, grained, titanium: grained && !gold && m.roughness > 0.4 && c.g < 0.36, polished: !grained && m.roughness < 0.2 } : null;
+  return own || glows || steel || pale || grained || gold ? { key, gold, own, kept, steel, pale, grained, titanium: grained && !gold && m.roughness > 0.4 && c.g < 0.36, polished: !grained && m.roughness < 0.2 } : null;
 }
-const copies = new WeakMap(), originals = new WeakMap();      // a watch's metal -> its plain copy, kept for as long as the metal is, and back
+const bodies = new WeakMap(), hands = new WeakMap(), originals = new WeakMap();      // a watch's metal -> its plain copy, kept for as long as the metal is, and back
 /** The metal in the kit's finish of its class, with no light of its own. Set anew each time it is put on: the watch may have changed its own since. */
-function plain(m) {
+function plain(m, body) {
+  const copies = body ? bodies : hands;
   if (!isMetal(m) || shines(m) || originals.has(m)) return m;
   const kind = kindOf(m); if (!kind) return m;
   const Kind = kind.grained ? BrushedMaterial : THREE.MeshPhysicalMaterial; let n = copies.get(m);
@@ -125,7 +127,7 @@ function plain(m) {
   delete n.onBeforeCompile; delete n.customProgramCacheKey;
   if (kind.kept) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; Object.assign(n.defines, m.defines); }
   n.emissive.setScalar(0);
-  if (kind.steel || kind.gold) n.color.copy(STEEL);
+  if (kind.steel || kind.gold || body && kind.pale) n.color.copy(STEEL);
   if (kind.own && kind.polished) n.roughness = POLISHED;
   if (kind.own && kind.grained) { n.roughness = BRUSHED; n.anisotropy = STREAK; }
   if (kind.titanium) { n.roughness = TITANIUM.roughness; n.anisotropy = TITANIUM.streak; } else if (kind.grained) n.anisotropy = Math.min(n.anisotropy, STREAK);
@@ -138,8 +140,11 @@ function plain(m) {
 export const originalOf = (m) => originals.get(m);
 
 // The parts the rule reaches, by the names in their path: the case and the bracelet, the hands and what is applied to the dial.
+// A part inside the watch is left alone, unless its material says userData.steel.
 const BAND = /bracelet|band|clasp|buckle|strap|link|lug ?bar|spring/i, STONE = /^(stones?|diamonds?|gems?|cabochon)$/i;
 const INSIDE = /dial(?!.*(hand|marker|index|indice|numeral|applied))|date|movement|rotor|lume|rehaut|inner wall|flange|calib|balance|wheel|bridge|screw|jewel|disc|moon|counter|pointer|letter|crown cap/i;
+
+const HANDS = /hand|marker|index|indice|numeral|applied/i;      // rhodium is paler than steel, so these keep their tone
 
 /** Puts the plain metals on a watch's parts, or on several watches'. Returns { metals: Set of the materials that take the room as metal, off() }. */
 export function putOn(group) {
@@ -148,8 +153,8 @@ export function putOn(group) {
   group.traverse((o) => {
     if (!o.isMesh || !o.material) return;
     const name = path(o), band = BAND.test(name);
-    if (STONE.test(o.name) && !/bracelet|band/.test(o.name) || !band && INSIDE.test(name)) return;
-    const was = o.material, now = Array.isArray(was) ? was.map(plain) : plain(was);
+    if (STONE.test(o.name) && !/bracelet|band/.test(o.name) || !band && INSIDE.test(name) && !(o.material.userData && o.material.userData.steel)) return;
+    const was = o.material, body = !HANDS.test(name), now = Array.isArray(was) ? was.map((m) => plain(m, body)) : plain(was, body);
     if (Array.isArray(was) ? now.some((m, i) => m !== was[i]) : now !== was) { o.material = now; undo.push(() => { if (o.material === now) o.material = was; }); }
     for (const m of [].concat(now)) if (isMetal(m)) metals.add(m);
   });
