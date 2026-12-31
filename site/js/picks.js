@@ -62,7 +62,7 @@ export function cardBody(p){
       <p class="why">${usdHtml(p.why)}</p>
       ${PICK_WHY[p.key] ? `<p class="picked"><b>Why it’s here</b>${usdHtml(PICK_WHY[p.key])}</p>` : ''}
       <ul class="chips">${p.chips.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
-      ${p.watch3d ? `<p class="page3d"><a href="${esc(page3d(p))}" aria-label="Open its 3D page: ${esc(p.brand + ' ' + p.model)}">Open its 3D page</a> for Configure, View on wrist and more.</p>` : ''}
+      ${p.watch3d ? `<p class="page3d"><a href="${esc(page3d(p))}" aria-label="Open its 3D page: ${esc(p.brand + ' ' + p.model)}">Open its 3D page</a> for Configure watch, View on wrist and more.</p>` : ''}
       ${how.length ? `<details class="buy how">
         <summary>How to use it</summary>
         <dl>${how.map(([k, note]) => `<div><dt>${esc(HOW[k].n)}</dt><dd><p>${esc(HOW[k].how)}</p><p><b>In real life</b>${esc(HOW[k].eg)}</p>${note ? `<p><b>On this watch</b>${usdHtml(note)}</p>` : ''}${HOW[k].demo ? `<p class="try"><a href="${SITE_BASE}${pathOf('lab')}#lab-${esc(HOW[k].demo)}">Try it on a working model</a></p>` : ''}</dd></div>`).join('')}</dl>
