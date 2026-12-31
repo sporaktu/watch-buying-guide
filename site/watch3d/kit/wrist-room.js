@@ -310,16 +310,17 @@ export function roomOf(geometry, material, LIT, GLARE, open = null, real = false
     pose(q) { mesh.quaternion.copy(q); mesh.updateMatrixWorld(true); state.toRoom.value.setFromMatrix4(turn.makeRotationFromQuaternion(q).transpose()); },
     get steel() { return true; },      // metal has a map of its own
     /** The room all round the watch, the arm in it, as a map to light things by. */
-    bake(renderer, arm, at, over = null, steel = false) {      // over: a sleeve, { mesh, plain: its colour }; steel: the map for metal
+    bake(renderer, arm, at, over = null, steel = false, held = null) {      // over: a sleeve, { mesh, plain: its colour }; steel: the map for metal; held: what the hand holds, the same, in the arm's own millimetres
       const stand = new THREE.Mesh(arm.geometry, isLit() ? otherArm : armSkin), pmrem = new THREE.PMREMGenerator(renderer);
       stand.position.copy(arm.position).multiplyScalar(0.001); stand.scale.copy(arm.scale).multiplyScalar(0.001); stand.quaternion.copy(arm.quaternion); state.turned.value.setFromMatrix4(turn.makeRotationFromQuaternion(arm.quaternion)); stand.frustumCulled = false; scene.add(stand);
-      const cloth = (s) => plainArm({ ...s, skin: { value: over.plain } }, isLit() && open ? open.LIT : LIT), sleeve = over && new THREE.Mesh(over.mesh.geometry, isLit() ? lit(cloth) : cloth(state));
+      const plain = (what) => { const cloth = (s) => plainArm({ ...s, skin: { value: what.plain } }, isLit() && open ? open.LIT : LIT); return new THREE.Mesh(what.mesh.geometry, isLit() ? lit(cloth) : cloth(state)); }, sleeve = over && plain(over), thing = held && plain(held);
+      if (thing) { thing.position.copy(stand.position); thing.quaternion.copy(stand.quaternion); thing.scale.copy(stand.scale); thing.frustumCulled = false; scene.add(thing); }
       if (sleeve) { sleeve.position.copy(stand.position); sleeve.quaternion.copy(stand.quaternion); sleeve.scale.setScalar(0.001); sleeve.frustumCulled = false; scene.add(sleeve); }
-      const wore = new Map(); if (steel) for (const o of [mesh, stand, sleeve]) if (o) { wore.set(o, o.material); o.material = steely(o.material); }
+      const wore = new Map(); if (steel) for (const o of [mesh, stand, sleeve, thing]) if (o) { wore.set(o, o.material); o.material = steely(o.material); }
       state.glare.value = GLARE;
       const map = pmrem.fromScene(scene, 0, 0.002, 40, { size: 512, position: new THREE.Vector3(0, 0, at / 1000) });
       state.glare.value = 1; for (const [o, m] of wore) o.material = m;
-      stand.removeFromParent(); pmrem.dispose(); if (sleeve) { sleeve.removeFromParent(); const c = steels.get(sleeve.material); if (c) { c.dispose(); steels.delete(sleeve.material); } sleeve.material.dispose(); }
+      stand.removeFromParent(); pmrem.dispose(); for (const o of [sleeve, thing]) if (o) { o.removeFromParent(); const c = steels.get(o.material); if (c) { c.dispose(); steels.delete(o.material); } o.material.dispose(); }
       return map;
     },
     dispose() { for (const c of steels.values()) c.dispose(); geometry.dispose(); own.dispose(); armSkin.dispose(); if (other) { other.dispose(); otherArm.dispose(); } },
