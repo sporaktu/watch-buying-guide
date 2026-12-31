@@ -23,7 +23,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
 | `&scene=kyoto`, `&scene=beach`, `&scene=garden`, `&scene=office`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, a garden path, an office desk, or a photographer's plain backdrop in charcoal or in stone |
-| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle`, `jewel` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
+| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
 | `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
 | `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
@@ -597,8 +597,8 @@ felt mat, a keyboard, a mouse, a notebook, a mug and a turned screen with lines 
 in the ceiling. No maker's name is on anything. Both draw their edges with four samples for a dot (`fine`), because white keys and slats against the dark have
 steps that the blur does not hide.
 
-**The jewel box** (`jewel`, the last in the studio's list) is not a light from outside but a jeweller's: rows of small lamps all round and two soft boxes. Every polished edge has a row of
-points in it. It is there for the shine, and only the two studios have it.
+**The jewel box** (`jewel` in `LIGHTS`: rows of small lamps all round and two soft boxes) is built but in no scene's list: that light belongs to the
+watch by itself, and the arm stands in rooms. A scene that names it in `lights` has it.
 
 **What metal mirrors.** The owner, of the brushed Pembroke: it "doesn't show up as much on the arm", and "it looks better on the watch only view".
 Metal has nothing of its own to show: it is as good as the room is uneven. The first rooms were a near black ceiling, which turned the
