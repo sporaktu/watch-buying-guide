@@ -417,7 +417,7 @@ export function keepRooms(list, also) {
       [steel.envMap, steel.envMapIntensity] = was;
     }
     const w = list[0][0].material;
-    also(!!w.envMap, Math.min(1, w.envMap ? w.envMapIntensity / SHOWCASE : scene.environmentIntensity), scene.children.some(o => o.name === 'wrist'));
+    const wrist = scene.children.some(o => o.name === 'wrist'); also(!!w.envMap, Math.min(1, w.envMap ? w.envMapIntensity / (wrist ? 1 : SHOWCASE) : scene.environmentIntensity), wrist);
   };
   return o;
 }

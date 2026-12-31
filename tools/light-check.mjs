@@ -6,16 +6,21 @@
 //   4. a new moon is darker than a full one, and that darker than day; words that mean nothing are passed over,
 //   5. a light a scene has not got gives way to the room's own,
 //   6. a scene that is always under one of its lights opens in the first, goes to its evening with N, and passes over one it has not got,
-//   7. the wrist is the same after a look at the watch in the open hand, which has a ring of its own.
+//   7. the wrist is the same after a look at the watch in the open hand, which has a ring of its own,
+//   8. nothing but lume shines without light: under every dark light, and in the night view off the wrist, no part of a watch is far brighter than a white and a
+//      polished ball beside it (watch-glow.mjs), on watches whose metal, dial or rehaut brings a small room of its own.
 //
-//   node tools/light-check.mjs http://127.0.0.1:8000/      SHOTS=/some/folder: a picture of every light in every scene
+//   node tools/light-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every light in every scene
+// With watch ids (or all of them) only the eighth is checked, on those.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { glowing } from './watch-glow.mjs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
+const OWN_ROOM = ['tudor-royal-gold', 'patek-6119', 'ug-polerouter', 'tissot-prx-40-quartz', 'land-dweller-40-127334', 'citizen-tsuyosa', 'timex-marlin'];
 const WATCH = 'explorer', AT = '&time=10:08:30&date=2026-12-30';
 
 await lib.run(async () => {
-  const [url] = process.argv.slice(2); if (!url) throw new lib.UsageError('usage: node tools/light-check.mjs <site-url>');
+  const [url, ...asked] = process.argv.slice(2); if (!url) throw new lib.UsageError('usage: node tools/light-check.mjs <site-url> [watch ids… | all]');
   const base = url.replace(/\/?$/, '/'), { SHOTS } = process.env; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   return lib.withPage({ width: 1000, height: 800 }, async (page) => {
     const reasons = [], ev = (x) => page.evaluate(x); let checked = 0;
@@ -37,8 +42,15 @@ await lib.run(async () => {
     const picture = async (name) => { const shot = await page.screenshot(); if (SHOTS) writeFileSync(`${SHOTS}/${name}.png`, shot); const { px: data, width, height, channels } = lib.readPng(shot); let sum = 0, n = 0; for (let y = 60; y < height - 80; y += 3) for (let x = 0; x < width; x += 3) { const i = (y * width + x) * channels; sum += data[i] + data[i + 1] + data[i + 2]; n += 3; } return { data, channels, mean: sum / n }; };
     const differs = (a, b) => { let n = 0; for (let i = 0; i < a.data.length; i += a.channels) if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 12) n++; return n; };
 
+    const dark = async (watches, LIGHTS) => {
+      const lights = [...Object.keys(LIGHTS).filter((id) => LIGHTS[id].dark), 'night']; checked += watches.length * lights.length;
+      for (const w of watches) { const found = await glowing(page, base, w, lights); for (const l of lights) { const some = found.filter((f) => f[0] === l).sort((a, b) => b[2] - a[2]); if (some.length) { reasons.push(`${w}, ${l}: ${some.length} parts glow, ${some[0][1]} ${some[0][2]} times as bright as the brighter ball`); console.log('FAIL', reasons.at(-1)); } } if (!found.length) console.log(`${w}: nothing but its lume shines in the dark`); }
+    };
+    const done = () => { same('no error in all of it', faults(), []); console.log(reasons.length ? `${reasons.length} of ${checked} failed` : `all ${checked} hold`); return reasons.length ? 1 : 0; };
+
     await page.goto(base);
     const { LIGHTS } = await import(new URL('../site/watch3d/kit/wrist-light.js', import.meta.url).href), nameOf = Object.fromEntries(Object.entries(LIGHTS).map(([id, l]) => [l.said, id]));
+    if (asked.length) { await dark(asked[0] === 'all' ? readdirSync(new URL('../site/watch3d/watches/', import.meta.url), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : asked, LIGHTS); return done(); }
     const scenes = await (async () => { await open(''); return ev(`import(${JSON.stringify(`${base}watch3d/kit/wrist.js`)}).then((m) => Object.fromEntries(Object.entries(m.SCENES).map(([id, s]) => [id, { lights: s.lights, own: s.own || null }])))`); })();
     for (const [scene, { lights, own }] of Object.entries(scenes)) {      // own: the two of its lights that stand for day and evening, in a scene that is always under one of them
       await open(`&scene=${scene}`); const list = await offered(); same(`${scene}: the lights offered`, list.map((s) => nameOf[s]).sort(), [...(own ? [] : ['day', 'dusk']), ...lights].sort());
@@ -74,7 +86,6 @@ await lib.run(async () => {
     }
     await open('&scene=studio&ring=gold'); const stop = async (id) => { await ev(`[...document.querySelectorAll('#roomCamera .sm-tile')].find((b) => b.textContent.trim() === ${JSON.stringify(id)}).click()`); await lib.sleep(2500); await page.frames(4, 60); };
     await stop('In hand'); await stop('Wearer'); const once = await picture('ring-1'); await open('&scene=studio&ring=gold'); await stop('Wearer'); same('the wrist after the open hand is as it was', differs(once, await picture('ring-2')) < 60, true);
-    same('no error in all of it', faults(), []);
-    console.log(reasons.length ? `${reasons.length} of ${checked} failed` : `all ${checked} hold`); return reasons.length ? 1 : 0;
+    await dark(OWN_ROOM, LIGHTS); return done();
   });
 });

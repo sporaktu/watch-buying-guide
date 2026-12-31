@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { shade } from './finish.js';
+import { lightLeft, shade } from './finish.js';
 import { DIAL_WIDE, PRX, WORDMARK, YEAR, arcLines } from './letters.js';
 import { MODELS } from './models.js';
 
@@ -342,7 +342,7 @@ export function steel(source, key, glsl, over = {}) {
   const m = source.clone(), shop = { value: 0 };
   Object.assign(m, over);
   const home = m.envMap;
-  m.onBeforeRender = (r, scene) => { const s = scene.environmentIntensity; shop.value = m.envMap !== home && m.envMap === scene.environment && m.envMapIntensity > 1.05 * s ? Math.min(1, 8 * s) : 0; };
+  m.onBeforeRender = (r, scene) => { const s = scene.environmentIntensity; shop.value = m.envMap !== home && m.envMap === scene.environment && m.envMapIntensity > 1.05 * s ? lightLeft(scene) : 0; };
   m.onBeforeCompile = (sh, r) => { source.onBeforeCompile(sh, r); sh.uniforms.shop = shop; };
   m.customProgramCacheKey = () => source.customProgramCacheKey();
   return shade(m, key, glsl);

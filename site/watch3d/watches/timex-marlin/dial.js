@@ -46,7 +46,7 @@ const screen = ([r, g, b]) => new THREE.Color().setRGB(r / 255, g / 255, b / 255
 
 const HEAD = (D) => `
 varying vec3 vAt; varying vec3 vAcross; varying vec3 vUp; varying vec3 vMiddle;
-uniform vec3 uShade, uBright, uHot, uRim, uInk; uniform sampler2D uPrint;
+uniform vec3 uShade, uBright, uHot, uRim, uInk; uniform sampler2D uPrint; uniform float uDeep;
 const vec3 LIGHT = vec3( 0.2126, 0.7152, 0.0722 );
 // the light that must leave a surface for the screen to show the colour c: the page's Neutral tone curve turned back (good below its shoulder)
 vec3 sent( vec3 c ) { float low = min( c.r, min( c.g, c.b ) ); return c + ( low < 0.04 ? sqrt( max( low, 0.0 ) / 6.25 ) - low : 0.04 ); }
@@ -128,7 +128,8 @@ const BODY = (D) => `{
     warm = smoothstep( 0.05, 0.1, envMapIntensity );         // at night the whole dial is dark, not in a warm shadow
   #endif
   float lit = min( dot( outgoingLight, LIGHT ) / day, 1.03 );
-  outgoingLight = sent( min( tone * pow( vec3( max( lit, 1e-4 ) ), mix( vec3( 1.0 ), vec3( 0.7, 1.1, 1.75 ), warm ) ), vec3( 0.755 ) ) );
+  outgoingLight = min( tone * pow( vec3( max( lit, 1e-4 ) ), mix( vec3( 1.0 ), vec3( 0.7, 1.1, 1.75 ), warm ) ), vec3( 0.755 ) );
+  outgoingLight = mix( sent( outgoingLight ), outgoingLight, uDeep );      // the page darkens deep shade once more, and in the dark this dial must not escape it
 }
 #include <opaque_fragment>`;
 
@@ -147,7 +148,9 @@ function plateMaterial(D, F, print) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, metalness: 0, specularIntensity: 0 });
   m.userData.sparkle = { room: 'soft', strength: 1 };       // the display case gives matt parts half its room; the dial takes all of it
   const tones = Object.fromEntries(Object.entries({ uShade: SHADE, uBright: BRIGHT, uHot: HOT, uRim: RIM }).map(([k, v]) => [k, { value: screen(v) }]));
-  return hook(m, 'plate', { uniforms: { ...tones, uInk: { value: new THREE.Color(F.COL.ink) }, uPrint: { value: print } }, vertex: PLACE(D), head: HEAD(D), swaps: [
+  const deep = { value: 0 };       // 1 on the wrist where there is hardly any light at all, such as under a new moon
+  m.onBeforeRender = (_, scene) => { const by = m.envMap ? m.envMapIntensity : scene.environmentIntensity; deep.value = scene.children.some((o) => o.name === 'wrist') ? 1 - THREE.MathUtils.smoothstep(by, 0.003, 0.06) : 0; };
+  return hook(m, 'plate', { uniforms: { ...tones, uDeep: deep, uInk: { value: new THREE.Color(F.COL.ink) }, uPrint: { value: print } }, vertex: PLACE(D), head: HEAD(D), swaps: [
     ['#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( cross( vAcross, vUp ) );'],        // the roll is not a shadow: the light is taken as on the flat
     ['#include <opaque_fragment>', BODY(D)]] });
 }

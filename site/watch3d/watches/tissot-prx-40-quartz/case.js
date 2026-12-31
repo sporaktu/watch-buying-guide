@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, insetPoly, lathe, merge, rng, roundPoly } from '../../kit/geo.js';
 import { D, SLOPE, caseEdgeX, caseTopAt } from './dims.js';
-import { shade as inShader } from './finish.js';
+import { lightLeft, shade as inShader } from './finish.js';
 
 const T = BRUSH_TILE, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t, clamp = (v) => Math.min(1, Math.max(0, v));
 const soft = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -194,7 +194,7 @@ function crown(out) {
 
 // --- the steels of the head ------------------------------------------------------------------------------------------------------
 /** How strong the stage's room is now, 1 by day in either light and less at night, for light that is drawn and not mirrored. */
-const daylight = (m, scene, home = null) => Math.min(1, (m.envMap && m.envMap !== home ? 8 : 1) * scene.environmentIntensity);
+const daylight = (m, scene, home = null) => lightLeft(scene, m.envMap && m.envMap !== home ? 8 : 1);
 /**
  * The brushed steel of the case and the back: the kit's, with its own scratches at the scale the bracelet has them, so a lug and its end link
  * are cut from one bar; only paler, never darker than `least` and never blank white. A STATED TRICK: the kit's room is dark round its sides, and the
