@@ -89,6 +89,5 @@ export const size = sizeOf({
       bar: [2.32, 5.19], plate: [5.7, 9.62], block: [4.18, 9.88], lip: [9.65, 11.87], cover: 9.98, shieldMid: 8.84, shieldH: 4.6,
     },
   },
-  back: { UNREAD: [] },   // CALIBRE stands in the picture of this back
   dial, roman, hands,
 });

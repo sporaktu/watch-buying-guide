@@ -36,8 +36,8 @@ const D = {
   crownTeeth: 22,       // [R] pointed-end flutes: 0.86 mm from valley to valley in the front picture, and a side picture unrolled
   // --- case back (back.js): everything below z = 0 inside backR ---
   backR: 17.4,          // [R] foot of the back, where it meets the flat underside
-  backCoinR: 14.0,      // [R] outer edge of the ring of pointed teeth (the 36 mm back unrolled, then scaled)
-  backCoinR0: 13.3,     // [R] its inner edge
+  backCoinR: 15.5,      // [R] outer edge of the ring of pointed teeth: two photographs of a 40's back, straightened by its foot
+  backCoinR0: 14.75,    // [R] its inner edge
   backTextR: 11.65,     // [R] middle of the engraved ring
   backZ: -2.8,          // [E] its flat centre, the lowest point
   // --- bezel, inner steel ring, crystal (bezel.js): everything above the case top ---
@@ -86,4 +86,6 @@ const D = {
   secondsLen: 14.0, secondsTail: 3.15, secondsW: 0.28, // [R]
 };
 
-export const size = sizeOf({ D, over: { across: 40, thick: 11.4, lugToLug: 47, band: 23.8 } });
+export const size = sizeOf({ D, over: { across: 40, thick: 11.4, lugToLug: 47, band: 23.8 },
+  // [R] the same photographs; the heights from how far each ring is shifted by the camera's tilt. 143 and 144 teeth were counted
+  back: { K: 1, FLAT_R: 12.78, FOOT_H: 1.0, PEAK_H: 1.5, VALLEY_H: 2.1, TEETH: 144 } });

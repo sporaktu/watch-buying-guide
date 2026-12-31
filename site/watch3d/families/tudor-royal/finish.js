@@ -25,7 +25,9 @@ const STREAK = 0.4;                // [E] how far a reflection runs across the g
 const PLACE = 0.5;                 // [E] how much of the display case itself the brushing mirrors
 const AMBER = [0.024, 0.011, 0.002];  // [R] what gold keeps in its blacks: the darkest twentieth of it is (50,31,15) on photographs of the steel and gold watch
 const LAMPS = 0.35;                // [E] the share of the display case's lamps on a broad or upright face, where each would stand as a disc
-const HAND = worn(ROOMS.hand(TWELVE, 10)), STICK = worn(ROOMS.hand(TWELVE, 26.5));     // how far the facets lean: hands.js (drop over half the width), dial.js (stick())
+// Their dark side is a third as bright as their light one on the maker's fronts, not black [R]: the kit's dark table and ceiling are lifted.
+const lit = (room) => worn(room.replace('mix( 0.05, 0.6,', 'mix( 0.17, 0.6,').replace('1.0 - 0.9 *', '1.0 - 0.68 *'));
+const HAND = lit(ROOMS.hand(TWELVE, 10)), STICK = lit(ROOMS.hand(TWELVE, 26.5));     // how far the facets lean: hands.js (drop over half the width), dial.js (stick())
 const SOFT = { band: BAND, satin: SATIN };
 
 const PLAIN = 0.52;                // [E] the brushing's rooms are drawn for the display case, which shows 0.3 of them (caselight.js); the plain studio light shows this much
@@ -82,7 +84,7 @@ function trimOf(S, M, gild) {
   const p = (light, more) => gild(S.polish(light, more));
   const set = M.polished.clone(); set.color.set(STEEL); set.roughness = 0.1;       // the claws of set stones have a light of their own (kit/gems.js), over a plain polish
   return {
-    polished: p(LINKS), polishedAO: p(LINKS, { shaded: true }), groove: p(LINKS, { tone: GROOVE }), satin: gild(S.brushed('band')),
+    polished: p(LINKS), polishedAO: p(LINKS, { shaded: true }), groove: p(LINKS, { tone: GROOVE }), end: p(FLANK, { lamps: LAMPS }), crest: p(SIDES, { lamps: LAMPS }), satin: gild(S.brushed('band')),
     body: p(LANDS), flat: p(LANDS, { lamps: LAMPS }), rib: p(RIBS, { shaded: true, lamps: LAMPS }),
     facet: p(HAND, { tone: 1.35 }), stick: p(STICK, { tone: 1.35 }), hub: p(FACE), numeral: p(FACE), bright: p(FACE, { tone: 1.15 }), set: gild(set),
   };

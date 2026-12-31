@@ -35,21 +35,21 @@ const COLOURS = {
   },
   silver: {
     print: '#141414', ink: 'black',
-    ground: '#d2d1cf', light: '#ffffff', dark: '#8d8d8d', sun: PALE_SUN,      // [R] (182,182,182) to (243,243,243)
+    ground: '#d6d7d9', light: '#ffffff', dark: '#8b8d90', sun: { ...PALE_SUN, sheen: [0.98, 1, 1.04] },      // [R] (182,182,182) to (243,243,243)
     edge: ['60,60,60', '50,50,50'], mirror: { tone: '#3b3b3b', veil: 0.84 }, frames: '#cfcfce',
   },
   blue: {
-    print: '#ece9e4', ink: 'pale',
+    print: '#dedcd8', ink: 'pale',
     ground: '#21415b', light: '#6d9bc4', dark: '#031a30', sun: SUN,      // [R] (4,45,76) to (52,86,120)
     edge: ['0,16,34', '0,12,28'], mirror: { tone: '#26282b', veil: 0.84 }, frames: '#1f486f',
   },
   'deep-blue': {      // [R] the blue of the 36 and 30 mm is printed darker than the 40's: (0,20,42) to (32,68,102)
-    print: '#ece9e4', ink: 'pale',
+    print: '#dedcd8', ink: 'pale',
     ground: '#142f47', light: '#56809f', dark: '#021322', sun: SUN,
     edge: ['0,12,28', '0,10,22'], mirror: { tone: '#24262a', veil: 0.84 }, frames: '#153852',
   },
   green: {
-    print: '#ece9e4', ink: 'pale',
+    print: '#dedcd8', ink: 'pale',
     ground: '#232f03', light: '#8aa24f', dark: '#0a1000', sun: SUN,      // [R] (22,26,0) to (72,88,34)
     edge: ['10,14,0', '8,10,0'], mirror: { tone: '#282923', veil: 0.84 }, frames: '#33450f',
   },
@@ -79,7 +79,7 @@ const COLOURS = {
     edge: ['60,50,36', '52,42,30'], mirror: { tone: '#3a3630', veil: 0.84 }, frames: '#d0beaa',
   },
   burgundy: {
-    print: '#ece9e4', ink: 'pale',
+    print: '#dedcd8', ink: 'pale',
     ground: '#7a0c10', light: '#d2565a', dark: '#2a0002', sun: SUN,      // [R] (90,0,0) to (160,42,46)
     edge: ['30,0,2', '24,0,2'], mirror: { tone: '#2c2424', veil: 0.84 }, frames: '#6b0c10',
   },

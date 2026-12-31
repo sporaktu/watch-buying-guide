@@ -73,11 +73,14 @@ crystal, and the dial. Cheaper helpers (Haiku) did the picture searches.
 - **Bezel:** 24 polished flats on the hours and half hours, 24 ribbed sections between them, a polished steel ring inside.
 - **Dial:** sunray plate, black print, eleven two-facet sticks, twelve lume dots, 46 minute strokes, two sunk windows with
   their discs, and a rehaut that mirrors the minute strokes and SWISS MADE.
-- **Bracelet:** 8 steel links on the 12 o'clock half and 6 on the 6 o'clock half, two slim gold rows half a link out of
+- **Bracelet:** 8 steel links on the 12 o'clock half and 6 on the 6 o'clock half, as on Tudor's picture of the open watch: a bracelet sized to
+  a wrist. As sold it has 11 and 8, ten of them removable (four dealers' photographs), two slim gold rows half a link out of
   step, dark gaps with their pins, a taper from 23.7 to 15.9 mm.
 - **Clasp:** closed, off centre and level under the wrist: end piece, polished flip-up bar, catch plate with the gold
   shield, long cover, two blades and their hinge. The adjusting links have slotted screws on one side and pin ends on the other.
-- **Back:** closed steel, brushed, with 132 pointed teeth and an engraved ring.
+- **Back:** closed steel, brushed: a raised middle with the engraved ring, a cone falling from it to 144 pointed teeth, a flat band outside
+  them, and the reference stamped in the case beside it. Measured on two photographs of a 40's back. The hollows at each end where the bracelet
+  hooks on to its spring bars are not made.
 
 ## Wording on the watch
 - Dial: Tudor shield / TUDOR / GENEVE; CHRONOMETER / OFFICIALLY CERTIFIED; SWISS and MADE either side of the dot at 6.
