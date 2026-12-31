@@ -30,12 +30,13 @@ const D = Math.PI / 180;
  *    mirror   how many times brighter metal sees what is round it than paint is lit by it, for a light whose own lamp does nearly all the lighting (1)
  *    lens     how many degrees across what the light comes from is, a lamp, a window or the sun: what a domed crystal makes of it (kit/dome.js). None: it comes from
  *             the whole sky, or from nowhere in particular. `rim` and `back` have it as `wide`, and none where they stand for what a room sends back
+ *    hung     in a room with windows of its own, how many metres off the lamp hangs that lights the watch: it lights that room too
  *    pane     in a room with windows of its own, what metal sees where the light comes from: [degrees wide, degrees tall or 0 for a round lamp, how bright] */
 export const LIGHTS = {
   day: { said: 'By day', word: 'Day', sun: [52, -50], key: [1.40, 0xfffbf5, 4, 1], lens: 36, rim: { at: [21, 109], share: 0.22, color: 0xeef3ff, wide: 20 }, back: { at: [14, -145], share: 0.10, color: 0xfff4e6, wide: 30 }, mirror: 1.3,
     room: { day: [0.63, 0.63, 0.63], dusk: [0, 0, 0], sun: 1 } },
-  dusk: { said: 'Evening, lamps lit', word: 'Evening', sun: [52, -50], key: [1.45, 0xffe7b9, 3.5, 1], lens: 36, rim: { at: [21, 109], share: 0.10, color: 0xffd9b0, wide: 20 }, mirror: 1.9,
-    room: { day: [0, 0, 0], dusk: [1.30, 1.44, 1.38], sun: 0 }, dark: 0.4, lume: 0.02, rods: 0.03, hair: 0.45, grey: [1.03, 0.99, 0.93] },
+  dusk: { said: 'Evening, lamps lit', word: 'Evening', sun: [52, -50], key: [1.30, 0xffebc6, 3.5, 1], lens: 36, rim: { at: [21, 109], share: 0.10, color: 0xffd9b0, wide: 20 }, mirror: 1.9,
+    room: { day: [0, 0, 0], dusk: [1.12, 1.30, 1.50], sun: 0 }, dark: 0.4, lume: 0.02, rods: 0.03, hair: 0.45, grey: [1.03, 0.99, 0.93] },
   desk: { said: 'Desk lamp', word: 'Lamp', sun: [53, -12], key: [1.75, 0xffead0, 4, 0.95], moves: 'lamp', lens: 1, mirror: 3.4, rim: { at: [32, 73], share: 2, color: 0xffe2c2, wide: 0.4 },
     room: { day: [0.02, 0.022, 0.028], dusk: [0.92, 0.94, 0.98], sun: 0 }, open: { zen: [0.044, 0.040, 0.035], hor: [0.055, 0.050, 0.042], ground: [0.048, 0.043, 0.037], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
@@ -188,11 +189,9 @@ export const METAL = `
     float l = max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = SEEN * dot( 0.42 * hor + 0.30 * zen + 0.12 * ground, vec3( 0.2126, 0.7152, 0.0722 ) );
     return mix( c, vec3( l ), mix( 0.2, 0.75, smoothstep( 0.0, 0.25, ( c.b - c.r ) / l ) ) ) * clamp( pow( l / middle, 0.8 ), 0.18, 1.7 );
   }`;
-/** For a place made for these lights (wrist-garden.js, wrist-office.js), after OPEN. sunOn: the light with a shadow, on a white face square to it. beyond: what is
- *  past the place, the sun on far trees or what a window shows. lamps: how much of its own lamps and screens is on. spread: how fast a shadow's edge softens
- *  with the distance. held(p): how much of that light gets past the arm to p, as wrist-room.js draws the arm's shadow. */
-export const PLACE = `
-  uniform vec3 sunOn, beyond; uniform float lamps, spread, own; uniform mat3 toRoom;
+/** How much of the light with a shadow gets past the arm to p. */
+const HELD = `
+  uniform vec3 sunOn; uniform float spread, own; uniform mat3 toRoom;
   float limb_( vec3 A, vec3 B, float ra, float rb, float m, float rc ) {
     float far = max( dot( 0.5 * ( A + B ), sunWay ), 0.0 ), s = 0.004 + spread * far; if ( dot( B, sunWay ) < 0.0 && dot( A, sunWay ) < 0.0 ) return 1.0;
     A -= dot( A, sunWay ) * sunWay; B -= dot( B, sunWay ) * sunWay; vec3 w = B - A; float u = clamp( - dot( A, w ) / max( dot( w, w ), 1e-5 ), 0.0, 1.0 ), r = u < m ? mix( ra, rb, u / m ) : rc;
@@ -202,15 +201,29 @@ export const PLACE = `
     vec3 E = toRoom * own * vec3( -0.285, -0.001, -0.041 ) - p;
     return min( limb_( E, toRoom * own * vec3( 0.15, -0.005, -0.012 ) - p, 0.047 * own, 0.031 * own, 0.633, 0.042 * own ), limb_( E, toRoom * own * vec3( -0.76, -0.181, 0.059 ) - p, 0.047 * own, 0.06 * own, 1.0, 0.06 * own ) );
   }`;
+/** In a room with windows of its own: the lamp that lights the watch hangs in that room, `hung` metres off, so it lights the table and the walls too, less the
+ *  further they are. Only in what the camera sees: the map the watch is lit by is measured with that lamp apart. */
+const HUNG = `
+  uniform vec4 hung;
+  vec3 overhead( vec3 p, vec3 n ) {
+    vec3 l = sunWay * hung.w - p; float d2 = dot( l, l );
+    return hung.rgb * hung.w * hung.w / max( d2, 0.16 ) * max( dot( n, l * inversesqrt( max( d2, 1e-4 ) ) ), 0.0 ) * held( p );
+  }`;
+/** For a place made for these lights (wrist-garden.js, wrist-office.js), after OPEN. sunOn: the light with a shadow, on a white face square to it. beyond: what is
+ *  past the place, the sun on far trees or what a window shows. lamps: how much of its own lamps and screens is on. spread: how fast a shadow's edge softens
+ *  with the distance. held(p): how much of that light gets past the arm to p, as wrist-room.js draws the arm's shadow. */
+export const PLACE = `
+  uniform vec3 beyond; uniform float lamps; ${HELD}`;
 /** The uniforms of both kinds of room, and how a resolved light fills them. */
 export const makeShine = () => ({ byDay: { value: new THREE.Vector3() }, byDusk: { value: new THREE.Vector3() }, bySun: { value: 1 }, zen: { value: new THREE.Vector3() }, hor: { value: new THREE.Vector3() }, ground: { value: new THREE.Vector3() }, sunWay: { value: new THREE.Vector3(0, 0, 1) }, hot: { value: new THREE.Vector3() },
-  lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, mirror: { value: 1 }, second: { value: new THREE.Vector4() }, pane: { value: new THREE.Vector3() }, lampLit: { value: new THREE.Vector3() }, sunOn: { value: new THREE.Vector3() }, beyond: { value: new THREE.Vector3() }, lamps: { value: 0 }, spread: { value: 0 } });
+  lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, mirror: { value: 1 }, second: { value: new THREE.Vector4() }, pane: { value: new THREE.Vector3() }, lampLit: { value: new THREE.Vector3() }, hung: { value: new THREE.Vector4() }, sunOn: { value: new THREE.Vector3() }, beyond: { value: new THREE.Vector3() }, lamps: { value: 0 }, spread: { value: 0 } });
 export function shine(u, l) {
   if (l.room) { u.byDay.value.set(...l.room.day); u.byDusk.value.set(...l.room.dusk); u.bySun.value = l.room.sun; }
   for (const k of ['zen', 'hor', 'ground', 'lamp']) u[k].value.set(...(l.open[k] || [0, 0, 0]));
   u.glow.value.set(...l.open.glow); u.src.value = l.open.src; u.mirror.value = l.mirror || 1; u.sunWay.value.set(...l.dir); u.hot.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.hot || 0); u.sunOn.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.key.share * 2.3 / Math.PI);
   u.second.value.set(...l.rim.dir, l.rim.wide ? Math.min(1, l.rim.share) : 0); const [across, tall, bright] = l.pane || [0, 0, 0]; u.pane.value.set(Math.tan(across * D / 2), Math.tan(tall * D / 2), bright);
   { const { r, g, b } = l.key.color, most = Math.max(r, g, b, 1e-4); u.lampLit.value.set(r / most, g / most, b / most); }
+  { const on = l.hung ? u.sunOn.value : null; u.hung.value.set(...['x', 'y', 'z'].map((k) => (on ? on[k] / Math.max(u.byDusk.value[k], 1e-3) : 0)), l.hung || 0); }
   u.beyond.value.set(...(l.beyond || l.open.hor || [0, 0, 0])); u.lamps.value = l.lamps || 0; u.spread.value = Math.tan((l.key.wide || 40) * D / 2);
 }
 
@@ -218,7 +231,8 @@ export function shine(u, l) {
  *  dusk (1) what the lamps give; each is weighed (byDay, byDusk) and they are summed, as light is. The text itself is not changed for the
  *  two looks it has of its own: this is another program, made when it is first wanted. */
 export function lightly(fragment) {
-  return fragment.replace(/uniform float dusk;/, `float dusk; uniform vec3 byDay, byDusk, sunWay; uniform float bySun, mirror; uniform vec3 pane; vec4 drawn_; ${BLAZE} ${PANE}`)
+  return fragment.replace(/uniform (float own|mat3 toRoom);/g, '').replace(/uniform float dusk;/, `float dusk; uniform vec3 byDay, byDusk, sunWay; uniform float bySun, mirror; uniform vec3 pane; vec4 drawn_; ${BLAZE} ${PANE} ${HELD} ${HUNG}`)
+    .replace('return e;', 'return hung.w > 0.0 && dusk > 0.5 && glare <= 1.0 ? e + overhead( p, n ) : e;')
     .replace(/void main\(\)\s*\{/, 'void one_() {').replaceAll('gl_FragColor', 'drawn_')
     .replace(/(float s = )(\( 1\.0 - dusk \) \* \( 1\.0 - dusk \) \* sunAt)/, '$1bySun * $2') + `
     void main() {

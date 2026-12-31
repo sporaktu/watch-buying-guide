@@ -101,7 +101,7 @@ const paper = (state, { pool, edge, shade }) => new THREE.ShaderMaterial({
       #ifdef LIT
         c *= ( openOn( vec3( 0.0, 0.0, 1.0 ) ) + sunOn * max( sunWay.z, 0.12 ) ) * 1.15;
       #else
-        c *= mix( vec3( 1.0 ), vec3( 0.30, 0.215, 0.14 ), dusk );
+        c *= mix( vec3( 1.0 ), vec3( 0.64, 0.53, 0.36 ), dusk );      // as much less, and as much warmer, as the arm in front of it
       #endif
       gl_FragColor = vec4( c, 1.0 );
       #include <tonemapping_fragment>
