@@ -435,8 +435,10 @@ html[data-page="home"] .r-figures .r-pay dd.r-pay-how{order:3;flex:0 0 100%}}
 @media (scripting:enabled){html[data-dock="name"] .r-figures .r-pay dd.r-pay-how{display:none}
 html[data-dock="name"] .r-figures .r-pay dd::after{content:" " attr(data-with);font-size:13px;font-weight:400;color:var(--r-muted)}}
 /* A short wide window: what is added goes beside the total, and the figures after it are smaller, so the card stays under the masthead. */
-@media (min-width:860px) and (min-height:440.02px) and (max-height:560px) and (scripting:enabled){html[data-page="home"]:not([data-dock="name"]) .r-figures{gap:6px 24px}
+@media (min-width:860px) and (min-height:440.02px) and (max-height:560px) and (scripting:enabled){html[data-page="home"]:not([data-dock="name"]) .r-figures{gap:6px 24px;margin-top:10px}
 html[data-page="home"]:not([data-dock="name"]) .r-figures div.r-pay:not(.r-pay-open){display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px}
 html[data-page="home"]:not([data-dock="name"]) .r-figures .r-pay dt{grid-column:1/-1}
-html[data-page="home"]:not([data-dock="name"]) .r-figures .r-pay dd.r-pay-how{max-width:200px;line-height:16px}
+html[data-page="home"]:not([data-dock="name"]) .r-figures .r-pay dd.r-pay-how{max-width:240px;line-height:16px}
+html[data-page="home"]:not([data-dock="name"]) .r-figures .r-pay dd.r-pay-offer{grid-column:1/-1;max-width:none}
+html[data-page="home"]:not([data-dock="name"]) .r-figures:has([data-pay-sum]) div:first-child{display:flex;flex-basis:100%;align-items:baseline;gap:10px}
 html[data-page="home"]:not([data-dock="name"]) .r-figures div.r-pay~div dd{font-size:18px;line-height:24px}}

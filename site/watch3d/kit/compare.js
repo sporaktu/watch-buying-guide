@@ -258,7 +258,7 @@ export async function openCompare(page) {
   /** What the watch costs as it is worn, under its name. Before it is built, as it was asked for. */
   function cost(seat) {
     const p = ui.get(seat), P = page.prices(), worn = seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap, ...seat.want } : { ref: seat.asked, ...seat.want };
-    const id = soldBy(seat, worn.ref), text = P ? [P.label(id, worn, most < 3), P.total(id, worn, true)].filter(Boolean).join(' · ') : '';   // fewer words on a phone
+    const id = soldBy(seat, worn.ref), text = P ? [P.label(id, worn, most < 3), P.total(id, worn, most < 3 ? 'short' : true)].filter(Boolean).join(' · ') : '';   // fewer words on a phone
     for (const h of [p.t, p.r]) {
       if (window.WBMUsd) window.WBMUsd.decorate(h.cost, text); else h.cost.textContent = text;
       if (P && window.WBMPay && P.total(id, worn)) {

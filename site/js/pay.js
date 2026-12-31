@@ -136,7 +136,7 @@ export function sumWords(sum, tax = getTax(), short = false) {
 export function totalWords(price, tax = getTax(), offer = false) {
   const sum = payFor(price, tax);
   if (!sum) return '';
-  return [sumWords(sum, tax), offer && sum.offer ? `or ${money(sum.offer.total)} ${sum.offer.words}` : ''].filter(Boolean).join(', ');
+  return [sumWords(sum, tax), offer && sum.offer ? `or ${money(sum.offer.total)} ${offer === 'short' ? 'on offer, may end' : sum.offer.words}` : ''].filter(Boolean).join(', ');
 }
 
 /** A price written out in words, as the picks have it: "$1,980", "CHF 5,490", "about $1,700". null where there is no figure. */

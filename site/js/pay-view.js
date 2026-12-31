@@ -139,7 +139,7 @@ export function openTax() {
 let sheet = null;
 export function openSum(price) {
   if (!sheet) {
-    const shut = make('button', '', 'Close'); shut.type = 'button';
+    const shut = make('button', '', 'Close'); shut.type = 'button'; shut.autofocus = true;
     const body = make('div'), el = make('dialog', 'pay-dlg pay-sheet', make('h2', '', 'How it adds up'), body, make('div', 'pay-acts', shut));
     el.setAttribute('aria-label', 'How it adds up');
     shut.addEventListener('click', () => el.close());
