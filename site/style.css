@@ -753,6 +753,8 @@ html:has(.wl.sheet){overflow:hidden}
 .wl-total{font-weight:600;color:var(--ink)}
 .wl-pay:empty{display:none}
 .wl-pay .pay-note{margin:0;padding:6px 12px;border-bottom:1px solid var(--rule);font-size:12.5px}
+.wl-pay .pay-edit{padding:4px 5px;margin:-4px -5px}   /* the list's Close button is just above */
+@media (max-height:640px){.wl .wl-pay:not(:empty)~.wl-body .wl-rail button:disabled{display:none}}   /* the note takes a line from the letters */
 .wl-note{color:var(--ink)}
 .wl-choices{flex:none;padding:3px 7px;border:1px solid var(--rule);font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 /* The mark of a cool movement (js/cool.js), always with its words: a ruby in its gold setting, as the pivots of a movement run in. */
