@@ -526,7 +526,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const dec = (tag, text) => { const e = make(tag); if (window.WBMUsd) window.WBMUsd.decorate(e, text); else e.textContent = text; return e; };
     // What it comes to with tax (js/pay-view.js): beside the list price in the bar, and a figure of its own in the card.
     const pays = now.price && window.WBMPay, due = pays ? pays.payParts(now.price.pay) : null;
-    barCost.replaceChildren(...(now.price ? [dec('b', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`), ...(due && due.total ? [make('span', 'r-bar-pay', make('b', '', due.total), make('span', 'r-bar-pay-k', ' with tax'))] : [])] : []));
+    barCost.replaceChildren(...(now.price ? [dec('b', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`), ...(due && due.total ? [make('span', 'r-bar-pay', make('b', '', due.total), make('span', 'r-bar-pay-k', ` ${due.bar}`))] : [])] : []));
     coolRow.hidden = barCool.b.hidden = !now.cool;
     if (now.cool) {
       put(why, now.cool.why); put(barWhy, now.cool.why);
@@ -543,10 +543,14 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const figure = ([a, b]) => make('div', '', make('dt', '', a), dec('dd', b));
     const dueRow = () => {
       if (!due.total) return make('div', 'r-pay r-pay-open', make('dt', '', due.added));
-      const total = make('dd', '', due.total); total.dataset.with = `with ${due.rate}% tax`;
+      const total = make('dd', '', due.total);
       // A short window shows the shorter words and leaves the sum added out (room.css).
-      return make('div', 'r-pay', make('dt', '', make('span', 'r-pay-long', 'Total, estimated'), make('span', 'r-pay-short', `With ${due.rate}% tax`)), total,
-        make('dd', 'r-pay-how', make('span', 'r-pay-says', due.added), ' ', pays.taxButton('Change')));
+      const few = due.bar === 'with tax' ? `With ${due.rate}% tax` : due.bar.charAt(0).toUpperCase() + due.bar.slice(1);
+      total.dataset.with = due.bar === 'with tax' ? `with ${due.rate}% tax` : due.bar;
+      return make('div', 'r-pay', make('dt', '', make('span', 'r-pay-long', 'Total, estimated'), make('span', 'r-pay-short', few)), total,
+        make('dd', 'r-pay-how', make('span', 'r-pay-says', due.added), ' ', pays.taxButton('Change'), ...(due.sum ? [' ', pays.sumButton(now.price.pay)] : [])),
+        ...(due.offer ? [make('dd', 'r-pay-how r-pay-offer', due.offer)] : []),
+        ...(due.say ? [make('dd', 'r-pay-how r-pay-note', due.say)] : []));
     };
     figures.replaceChildren(...(now.price ? [figure([now.price.kind, now.price.price]), ...(due ? [dueRow()] : []), ...now.market.filter((m) => m.range).map((m) => figure([`${m.name}, about`, m.range]))] : []));
     if (told) sources.replaceChildren(...now.sources());
