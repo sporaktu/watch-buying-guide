@@ -99,7 +99,7 @@ await lib.run(async () => {
       await ev(`document.getElementById('blank').remove()`); least.sort((a, b) => a[0] - b[0]);
       check(least[0][0] >= 4.5, `${where}: the least contrast in the bar is ${least[0][0].toFixed(1)} to 1 (${least[0][1]}), of ${least.length} buttons`);
     };
-    const night = async (yes) => { if (await ev(`document.querySelector('#roomScene [aria-pressed="true"]:not([data-scene])')?.textContent.trim().startsWith('Night')`) !== yes) { await key('n'); await settle(1500); } };
+    const night = async (yes) => { if (await ev(`document.querySelector('#roomScene [data-hour] [aria-pressed="true"], #roomScene [data-section="stage-light"] [aria-pressed="true"]')?.textContent.trim().startsWith('Night')`) !== yes) { await key('n'); await settle(1500); } };
 
     if (does('desktop')) {
       await load(`watch/${WATCH}/?${TIME}`); const own = ['configure', 'scene', 'camera', 'list'];
@@ -112,7 +112,7 @@ await lib.run(async () => {
       }
       await load(`watch/${WATCH}/?${TIME}`); await only(MENUS, 'configure', 'after a reload');
       await key('s'); await key('ArrowRight'); await until(`!location.pathname.includes('${WATCH}')`, 'the next watch'); await page.waitForWatch(); await settle(1500); await only(MENUS, 'scene', 'the next watch, with Scene open');
-      await load(`watch/${WATCH}/?${TIME}`); await key('s'); await presses('#roomScene', '.sm-tile', 'watch only, Scene');
+      await load(`watch/${WATCH}/?${TIME}`); await key('s'); await presses('#roomScene', '[data-light] .sm-tile', 'watch only, the two lights'); await presses('#roomScene', '[data-hour] .sm-tile', 'watch only, Scene');
       await key('v'); await presses('#roomCamera', '[data-section="where"] .sm-tile', 'watch only, Camera'); await presses('#roomCamera', '[data-section="move"] .sm-tile', 'watch only, Zoom', false);
       await load(`watch/${WATCH}/`); await key('v');
       // The case's lights glide over the metal while the watch stands still: 1 to 2% of the picture changes much, and 7 to 10% when it turns.
@@ -140,7 +140,7 @@ await lib.run(async () => {
       await size(1440, 900); await page.goto(`${base}watch/${WATCH}/?compare=${WATCH},${OTHER}&${TIME}`);
       await until(`document.querySelectorAll('.cmp-tile.up').length === 2 && document.querySelector('.cmp').report().seats.every((s) => s.ready)`, 'the comparison'); await settle(1500);
       await contrast('the comparison', '.cmp-foot'); await pairs(CMP, Object.keys(CMP), 'the comparison');
-      await key('s'); await presses('#cmpScene', '.sm-tile', 'the comparison, Scene'); await key('v'); await presses('#cmpCamera', '[data-section="where"] .sm-tile', 'the comparison, Camera');
+      await key('s'); await presses('#cmpScene', '[data-light] .sm-tile', 'the comparison, the two lights'); await presses('#cmpScene', '[data-hour] .sm-tile', 'the comparison, Scene'); await key('v'); await presses('#cmpCamera', '[data-section="where"] .sm-tile', 'the comparison, Camera');
       await key('Escape'); await only(CMP, '', 'the comparison, and Escape'); check(await ev(`!!document.querySelector('.cmp')`), 'Escape shut the menu and not the comparison');
     }
     if (does('phone')) {

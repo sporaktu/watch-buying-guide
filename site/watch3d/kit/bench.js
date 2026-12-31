@@ -87,7 +87,7 @@ function aim(p, q) {
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ classic?: boolean, glare?: boolean, night?: boolean, time?: string, date?: string, reducedMotion?: boolean,
+ * @param {{ classic?: boolean, real?: boolean, glare?: boolean, night?: boolean, time?: string, date?: string, reducedMotion?: boolean,
  *           families?: object[], onSizing(seat): void, onBuild?(seat): Promise | void, onStep?(seat, step, done?, of?): void, onError(seat, err): void, onLost(): void, onFrame?(): void }} options
  *        onBuild: a seat's turn to be built has come; what it returns is waited for. onStep: how far it has got, as the stage's
  *        families: as the stage's; onSizing: another size is being built in the seat, whose id and ref are already the new ones
@@ -150,7 +150,7 @@ export async function makeBench(canvas, options) {
   }
 
   const seats = [];
-  let studio = 1, disposed = false, raf = 0, last = 0, frames = 0;
+  let realRoom = !!options.real, studio = 1, disposed = false, raf = 0, last = 0, frames = 0;
   let mode = 'side', bands = true, align = 'back', linked = true, dirty = true;
   let touched = null;   // the seat last turned or zoomed by hand: the others go to it when they are linked
   const size = { w: 0, h: 0, ratio: 1, cut: 1 };
@@ -160,7 +160,7 @@ export async function makeBench(canvas, options) {
     const on = !options.classic && !(night.on && night.level === 1);
     if (on === display.on && !anew) return;
     night.adopt(null);
-    display.set(on);
+    display.set(on, realRoom);
     scene.environment = on ? display.room : dayRoom;
     if (!on) scene.environmentRotation.set(0, 0, 0);
     renderer.setClearColor(on ? GROUND : 0x000000, on ? 1 : 0);
@@ -181,6 +181,7 @@ export async function makeBench(canvas, options) {
     root.traverse((o) => {
       for (const m of [].concat(o.material || [])) {
         m.clone = function () {
+          const own = display.original(this); if (own) return own.clone();
           const copy = Object.getPrototypeOf(this).clone.call(this);
           night.strip(copy, this); display.strip(copy, this);
           return copy;
@@ -603,13 +604,16 @@ export async function makeBench(canvas, options) {
     relight();
     dirty = true;
   }
+  /** The jewel box or the real room, for every watch at once. */
+  function setLight(to) { const yes = to === 'real'; if (options.classic || yes === realRoom) return; realRoom = yes; relight(true); dirty = true; }
   canvas.addEventListener('webglcontextlost', () => { stop(); if (!disposed) options.onLost(); });
 
   relight(true);
   if (options.night) setNight(true, true);
 
   return {
-    seats, camera, renderer, addSeat, build, change, remove, turnBy, panBy, zoomBy, fly, setTurning, start, stop, resize, setNight,
+    seats, camera, renderer, addSeat, build, change, remove, turnBy, panBy, zoomBy, fly, setTurning, start, stop, resize, setNight, setLight,
+    get light() { return options.classic ? 'classic' : realRoom ? 'real' : 'case'; },
     get night() { return night.on; },
     get mode() { return mode; },
     set mode(m) { mode = m; if (m === 'overlay' && seats.length) copyPose(seats.includes(touched) ? touched : seats[0]); if (m !== 'overlay') overlay.rest(); else restTile(); dirty = true; },
@@ -640,7 +644,7 @@ export async function makeBench(canvas, options) {
     report() {
       const t = [...times].sort((a, b) => a - b), mean = times.reduce((a, b) => a + b, 0) / (times.length || 1);
       return {
-        mode, linked, align, bands, night: night.on, light: options.classic ? 'classic' : 'case', glare: display.glareOn, ratio: size.ratio, aa: activeAA,
+        mode, linked, align, bands, night: night.on, light: options.classic ? 'classic' : realRoom ? 'real' : 'case', glare: display.glareOn, ratio: size.ratio, aa: activeAA,
         canvas: [size.w, size.h], triangles: drawn.triangles, drawCalls: drawn.calls,
         geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
         fps: mean ? 1000 / mean : 0, slowest: t[Math.floor(t.length * 0.99)] || 0,

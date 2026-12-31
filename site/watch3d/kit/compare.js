@@ -7,7 +7,7 @@
 //   &mode=overlay  &turn=free  &view=<name>  &align=middle  &bracelets=off  &night=1
 import { loadingDial, painted } from '../../js/loading-dial.js';
 import { makeList } from '../../js/watch-list.js';
-import { makeSideMenu, viewTiles, hourTiles, mark } from '../../js/side-menu.js';
+import { makeSideMenu, viewTiles, hourTiles, lightTiles, mark } from '../../js/side-menu.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { makePicker, modelLine } from './picker.js';
 import { SIZES } from '../sizes.js';
@@ -146,8 +146,8 @@ export async function openCompare(page) {
     b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', m.el.id); m.key = key.toLowerCase(); m.b = b; return m;
   };
   const sideMenus = [sideMenu('scene', 'Scene', 'S', 'The light'), sideMenu('camera', 'Camera', 'V', 'Where you look from')], [sceneMenu, cameraMenu] = sideMenus;
-  const hours = hourTiles((night) => setNight(night));
-  sceneMenu.section('light', 'Light', hours.el, el('p', 'sm-note', 'At night the lights go out, and the lume shows.'));
+  const lights = lightTiles((to) => setLight(to)), hours = hourTiles((night) => setNight(night));
+  sceneMenu.section('light', 'Light', lights.el, hours.el, el('p', 'sm-note', 'At night the lights go out, and the lume shows.'));
   zoomers.className = 'sm-grid sm-moves'; for (const b of zoomers.children) b.className = 'sm-tile';
   cameraMenu.section('where', 'Angle', views.el); cameraMenu.section('move', 'Zoom and turn', zoomers);
   foot.prepend(el('div', 'btn-set', ...sideMenus.map((m) => m.b)));
@@ -488,6 +488,7 @@ export async function openCompare(page) {
   const viewNow = () => bench.touched?.view ?? 'hero';
   function setLinked(on) { const v = viewNow(); bench.link(on); if (on) viewed(v); sync(); say(on ? 'Linked. They turn together.' : 'Free. Each turns on its own.'); }
   function setNight(on) { bench.setNight(on); sync(); }
+  function setLight(to) { bench.setLight(to); page.onLight?.(to); if (bench.night) bench.setNight(false); sync(); }      // either is a light by day
   function setView(name) { const s = bench.touched; if (s) { viewed(name); bench.setTurning(s, false); bench.fly(s, name); } sync(); }
   function turn(on) { if (bench.touched) bench.setTurning(bench.touched, on); if (on) viewed(''); sync(); }
   function zoom(f, seat = bench.touched, x, y) { if (seat) bench.zoomBy(seat, f, x, y); }
@@ -547,7 +548,7 @@ export async function openCompare(page) {
     root.classList.toggle('free', free); root.classList.toggle('lit', page.classic && !bench.night);
     side.hidden = !over; link.el.hidden = over; link.set(bench.linked ? 'on' : 'off');
     bandBtn.textContent = bench.bands ? 'Hide bracelets' : 'Show bracelets';
-    hours.set(bench.night);
+    lights.set(bench.light); hours.set(bench.night);
     add.disabled = n >= most; add.title = n >= most ? `This screen fits ${most} watches` : '';
     const going = !!bench.touched?.turning;
     turnFace(turnBtn, going);
@@ -711,7 +712,7 @@ export async function openCompare(page) {
   const watcher = new ResizeObserver(() => layout());
   try {
     bench = await makeBench(canvas, {
-      classic: page.classic, glare: page.glare, night: ask.night, time: page.time, date: page.date, reducedMotion: page.reducedMotion,
+      classic: page.classic, real: page.real, glare: page.glare, night: ask.night, time: page.time, date: page.date, reducedMotion: page.reducedMotion,
       families: page.families, onSizing: sizing,
       onBuild: (seat) => { const p = ui.get(seat); if (p) p.dial.start('Loading the watch', { small: bench.mode === 'overlay' && bench.seats.some((x) => x.group) }); return painted(); },   // small over the watches already there
       onStep: (seat, ...step) => { const p = ui.get(seat); if (p) p.dial.at(...step); },
