@@ -26,10 +26,10 @@ const LIT = `
     return mix( vec3( 0.80, 0.79, 0.78 ) * ( 0.72 + 0.28 * n.z ) + vec3( 0.55, 0.54, 0.52 ) * max( dot( n, ${v3(new THREE.Vector3(...BOXES[0].at).normalize().toArray())} ), 0.0 ),
       vec3( 0.066, 0.049, 0.033 ) * ( 0.8 + 0.2 * n.z ) + vec3( 0.10, 0.071, 0.043 ) * max( dot( n, ${v3(new THREE.Vector3(...BOXES[0].at).normalize().toArray())} ), 0.0 ), dusk );
   }`;
-const box = ({ at, wide, tall, day, dusk }) => {
+const box = ({ at, wide, tall, day, dusk }, i) => {
   const c = new THREE.Vector3(...at).normalize(), r = new THREE.Vector3(c.y, -c.x, 0).normalize(), u = new THREE.Vector3().crossVectors(r, c), V = (a) => v3(a.toArray());
   return `{ float k = dot( d, ${V(c)} ); if ( k > 0.05 ) { vec2 q = abs( vec2( dot( d, ${V(r)} ), dot( d, ${V(u)} ) ) / k ) - vec2( ${f(wide)}, ${f(tall)} );
-            float in_ = smoothstep( 0.012, -0.012, max( q.x, q.y ) ); c = mix( c, mix( ${v3(day)}, ${v3(dusk)}, dusk ) * BOX * ( 1.0 - 0.22 * length( max( q + vec2( ${f(wide)}, ${f(tall)} ), 0.0 ) / vec2( ${f(wide)}, ${f(tall)} ) ) ), in_ ); } }`;
+            float in_ = smoothstep( 0.012, -0.012, max( q.x, q.y ) ); c = mix( c, mix( ${v3(day)}, CALM( ${v3(dusk)} ), dusk ) * BOX${i ? '' : ' * KEYED'} * ( 1.0 - 0.22 * length( max( q + vec2( ${f(wide)}, ${f(tall)} ), 0.0 ) / vec2( ${f(wide)}, ${f(tall)} ) ) ), in_ ); } }`;
 };
 /** How much brighter than a wall the boxes are for metal, and how dark the set is round them: a photographer's boxes stand in a dark room.
  *  What lights the skin and the dial (the plain map) stays calm. */
@@ -41,8 +41,12 @@ const material = (state) => new THREE.ShaderMaterial({
   fragmentShader: `varying vec3 vP; uniform float dusk; uniform float gain, glare;
     #ifdef STEEL
     #define BOX ${f(BRIGHT)}
+    #define KEYED 1.0
+    #define CALM( c ) mix( c, vec3( 1.35 * dot( c, vec3( 0.33 ) ) ), 0.5 )      // an eye used to lamplight sees steel as steel, not as brass
     #else
+    #define CALM( c ) c
     #define BOX 1.0
+    #define KEYED 0.3      // paint has the large one's light from the lamp that casts the shadows
     #endif
     void main() {
       vec3 d = normalize( vP ), c = vec3( mix( 0.53, 0.46, smoothstep( 0.30, 0.75, d.z ) ) - 0.10 * d.x );
@@ -52,7 +56,7 @@ const material = (state) => new THREE.ShaderMaterial({
       #else
       c = max( c, vec3( mix( ${f(LEAST[1])}, ${f(LEAST[0])}, smoothstep( -0.2, 0.1, d.z ) ) ) );
       #endif
-      c = mix( c, c * vec3( 0.112, 0.080, 0.052 ), dusk );
+      c = mix( c, c * CALM( vec3( 0.112, 0.080, 0.052 ) ), dusk );
       ${BOXES.map(box).join('\n')}
       gl_FragColor = vec4( c * gain, 6.0 );
     }`,

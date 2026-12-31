@@ -19,6 +19,8 @@ export const SIZE = 768, WIDE = 1.3;                    // the table: the most c
 const SAPPHIRE = 1.77, ACRYLIC = 1.49;
 /** A crystal that falls less than this from its middle to 0.85 of its radius is flat, and has no table. In mm. */
 export const FLAT = 0.12;
+/** From so many degrees across a light draws no edge finer than a third of the beams can: a window, a photographer's box. */
+const BROAD = 10;
 
 // ---- The crystal ---------------------------------------------------------------------------------------------------
 const pathOf = (o, top) => { const p = []; for (; o && o !== top; o = o.parent) if (o.name) p.unshift(o.name); return p.join('/'); };
@@ -250,7 +252,7 @@ export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
     let was = ks.map((k) => at(is[0], k));
     for (let i = 1; i < is.length; i++) { const now = ks.map((k) => at(is[i], k)); for (let k = 1; k < ks.length; k++) patch(at, is[i - 1], ks[k - 1], is[i], ks[k], was[k - 1], was[k], now[k - 1], now[k], deep); was = now; }
   };
-  const steps = (a, b, by) => { const m = Math.max(1, Math.ceil((b - a) / by - 1e-6)); return Array.from({ length: m + 1 }, (_, i) => a + (b - a) * i / m); }, few = loosely ? 2 : 1;
+  const steps = (a, b, by) => { const m = Math.max(1, Math.ceil((b - a) / by - 1e-6)); return Array.from({ length: m + 1 }, (_, i) => a + (b - a) * i / m); }, few = wide >= BROAD ? (whole ? 2 : 3) : loosely ? 2 : 1;
   if (whole) { const g = steps(-c.R - 0.3, c.R + 0.3, 0.25 * few); sweep((y, x) => ray(x, y, topAt(x, y), false), g, g, 3); }
   else {      // half of it, and the other half is the same: rings that stand close on the shoulder, which fans its light out, and the wall
     const round = steps(0, Math.PI, 1.5 * D * few), rim = c.R - 1e-4, calm = 0.88 * c.R;
@@ -371,7 +373,12 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE }
       inv.copy(group.matrixWorld).invert(); camera.updateMatrixWorld(); domeFrom.value.multiplyMatrices(inv, camera.matrixWorld);
       domeSize.value.set(glass.W + 0.4, glass.low(0, 0), glass.dial, WIDE * glass.R);
       work(lamps, passing);
-      if (!on) { on = true; if (frozen) for (const [m, at] of under) lengthen(m, at); else build(); }
+      if (!on) {
+        on = true;
+        // what has never been drawn takes the longer shader as its first, and the view opens with the one set
+        for (const m of under.keys()) if (!long(m) && !renderer.properties.get(m).currentProgram) { m.defines = { ...m.defines, DOME_LENS: '' }; m.needsUpdate = true; }
+        if (frozen) for (const [m, at] of under) lengthen(m, at); else if ([...under.keys()].some((m) => !long(m))) build();
+      }
       for (const [m, had] of ties) { const u = renderer.properties.get(m).uniforms; if (u && u !== had) { Object.assign(u, given); ties.set(m, u); } }
     },
     /** For the checks: null where the crystal is flat; else how much it falls, and for each lamp the darkest and the brightest it leaves on the dial within 0.9 of the glass. */

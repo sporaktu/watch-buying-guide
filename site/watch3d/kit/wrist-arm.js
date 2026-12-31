@@ -330,7 +330,7 @@ export function makeArm(form) {
   /** The maps, as bytes for textures.
    *  under: MAP.w by MAP.h, RGBA: how strongly a vein shows; how pink the skin is; the slope of the skin along x and round it
    *  tone:  half that size, RGBA: freckles; how pale and yellow (over tendon and bone); blotches; unused
-   *  grain: 512 square, repeats every 14 mm: RG its slope, B how deep in a skin line or pore, A mottling */
+   *  grain: 512 square, repeats every 9.5 mm: RG its slope, B how deep in a skin line or pore, A mottling */
   function skinMaps(rand) {
     const { w, h, x0, x1 } = MAP, mmx = (x1 - x0) / w, mmy = 2 * PI * 28 / h, sheet = () => new Float32Array(w * h), vein = sheet(), high = sheet(), pink = sheet(), pale = sheet(), spot = sheet();
     const dab = (map, x, deg, r, v, add, ry_ = r) => {

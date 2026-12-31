@@ -61,10 +61,10 @@ const ALL = ['day', 'dusk', 'desk', 'office', 'window', 'sun', 'overcast', 'shad
 export const SCENES = {
   kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto,
     own: ['day', 'dusk'],
-    lights: ['day', 'dusk', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [1.75, 0xfff7ea, 3.5, 1], rim: { at: [40, 120], share: 0.14, color: 0xffd9ae, wide: 30 }, back: { at: [-9, 82], share: 0.10, color: 0xffcf96, wide: 30 }, mirror: 1.4, room: { day: [0.60, 0.59, 0.575], dusk: [0, 0, 0], sun: 1.4 } }, dusk: { sun: [48, -50], mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.36, 1.28], sun: 0 } }, window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
+    lights: ['day', 'dusk', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [48, -62], key: [1.45, 0xfff7ea, 3.5, 1], lens: 22, pane: [25, 19, 6], rim: { at: [40, 120], share: 0.14, color: 0xffd9ae }, back: { at: [-9, 82], share: 0.10, color: 0xffcf96 }, mirror: 1.4, room: { day: [0.50, 0.49, 0.48], dusk: [0, 0, 0], sun: 1.4 } }, dusk: { sun: [48, -50], key: [1.55, 0xffe7b9, 3.5, 1], lens: 12, pane: [12, 0, 8], rim: { at: [21, 109], share: 0.10, color: 0xffd9b0 }, mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.36, 1.28], sun: 0 } }, window: { pane: [50, 42, 3] }, overcast: { sun: [48, -62], key: [0.34, 0xf3f7ff, 6, 0.5], lens: 22, pane: [25, 19, 3.5] }, golden: { room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, blue: { sun: [48, -62], lens: 22, pane: [25, 19, 0.6] }, moon: { sun: [50, -60] }, dark: { sun: [48, -62] }, desk: { pane: [8, 0, 12] }, candle: { pane: [3, 0, 14] } } },
   beach: { name: 'Beach home', said: 'Beach home', make: makeRoom,
     own: ['day', 'dusk'],
-    lights: ['day', 'dusk', 'sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [2.0, 0xfffaf2, 3, 1], rim: { at: [-20, 150], share: 0.20, color: 0xffe9cf, wide: 40 }, back: { at: [40, 100], share: 0.10, color: 0xffffff, wide: 30 }, mirror: 1.35, room: { day: [0.56, 0.56, 0.555], dusk: [0, 0, 0], sun: 1.5 } }, dusk: { sun: [48, -48], mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.40, 1.31], sun: 0 } }, sun: { sun: [37, -141] }, window: { sun: [24, -26] }, golden: { sun: [12, -17] }, moon: { sun: [37, -141] } } },
+    lights: ['day', 'dusk', 'sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [48, -62], key: [1.65, 0xfffaf2, 3, 1], lens: 22, pane: [25, 19, 7], rim: { at: [-20, 150], share: 0.20, color: 0xffe9cf }, back: { at: [40, 100], share: 0.10, color: 0xffffff }, mirror: 1.35, room: { day: [0.54, 0.54, 0.535], dusk: [0, 0, 0], sun: 1.5 } }, dusk: { sun: [48, -48], key: [1.55, 0xffe7b9, 3.5, 1], lens: 12, pane: [12, 0, 8], rim: { at: [21, 109], share: 0.10, color: 0xffd9b0 }, mirror: 1.8, room: { day: [0, 0, 0], dusk: [1.25, 1.40, 1.31], sun: 0 } }, sun: { sun: [37, -141] }, window: { pane: [50, 42, 3] }, overcast: { sun: [48, -62], key: [0.34, 0xf3f7ff, 6, 0.5], lens: 22, pane: [25, 19, 3.5] }, blue: { sun: [48, -62], lens: 22, pane: [25, 19, 0.6] }, moon: { sun: [37, -141] }, dark: { sun: [48, -62] }, desk: { pane: [8, 0, 12] }, candle: { pane: [3, 0, 14] } } },
   studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), own: ['day', 'dusk'], lights: ALL },
   stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), own: ['day', 'dusk'], lights: ALL },
   garden: { name: 'Garden path', said: 'Garden', make: makeGarden, own: ['sun', 'blue'],
@@ -725,7 +725,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           float up_ = smoothstep( -70.0, -150.0, vArm.x );
           if ( up_ > 0.0 ) { deep.g = mix( deep.g, 0.35 + 0.16 * ( cloud( vArm / 24.0 ) - 0.5 ), up_ ); hue.b = mix( hue.b, 0.5 + 0.7 * ( 0.45 * cloud( vArm / 13.0 ) + 0.35 * cloud( vArm / 6.4 + 9.0 ) + 0.2 * cloud( vArm / 3.1 + 5.0 ) - 0.5 ), up_ ); }
           vec3 side = pow( abs( normalize( vOut ) ), vec3( 4.0 ) ); side /= side.x + side.y + side.z;
-          vec4 gx = texture2D( grain, vArm.yz / 14.0 ), gy = texture2D( grain, vArm.xz / 14.0 ), gz = texture2D( grain, vArm.xy / 14.0 ), fine = gx * side.x + gy * side.y + gz * side.z;
+          vec4 gx = texture2D( grain, vArm.yz / 9.5 ), gy = texture2D( grain, vArm.xz / 9.5 ), gz = texture2D( grain, vArm.xy / 9.5 ), fine = gx * side.x + gy * side.y + gz * side.z;
           vec4 broad = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 73.0 );
           shut = 0.0; if ( abs( vArm.x ) * girth < ${(SPAN / 2).toFixed(1)} ) shut = texture2D( press, vec2( vArm.x * girth / ${SPAN.toFixed(1)} + 0.5, lay ) ).r;
           #ifdef PALM
@@ -787,7 +787,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
-          slope += mix( 0.3, 0.62, smoothstep( 0.035, 0.12, px ) ) * ( /* from further off the picture evens the grain out: kept, or the skin looks airbrushed */ side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
+          slope += mix( 0.22, 0.62, smoothstep( 0.035, 0.12, px ) ) * ( /* from further off the picture evens the grain out: kept, or the skin looks airbrushed */ side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
           #ifdef PALM
             slope += vec3( crease.rg - 0.50196, 0.0 ) * 2.0;
           #endif
