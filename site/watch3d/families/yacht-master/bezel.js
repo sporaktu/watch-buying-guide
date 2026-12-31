@@ -114,7 +114,7 @@ export default (size) => {
       return { polished: F.bezel.polished, polishedAO: F.bezel.polishedAO, scale, blasted: ground, room };
     }
     const polished = M.polished.clone();
-    polished.color.set(PLATINUM);
+    polished.color.set(PLATINUM); polished.userData.alloy = 'platinum';
     const polishedAO = polished.clone();
     polishedAO.vertexColors = true;
     const blasted = new THREE.MeshPhysicalMaterial({ color: BLASTED, metalness: 1, roughness: BLAST_ROUGH, ...grain });

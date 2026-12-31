@@ -137,7 +137,7 @@ export function makeFinishes(M, renderer = null, line = 'must') {
   const dark = mat(new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside
   const sets = {};
   for (const [name, c] of Object.entries(METALS)) {
-    const gold = HUES[name] ? name : null, inRoom = (m, room) => { if (rooms) m.envMap = rooms[room]; m.userData = { ...m.userData, gold }; return m; };
+    const gold = HUES[name] ? name : null, inRoom = (m, room) => { if (rooms) m.envMap = rooms[room]; m.userData = { ...m.userData, gold, ...(name === 'platinum' && { alloy: name }) }; return m; };
     const metal = (roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color: c.base, metalness: 1, roughness, ...more });
     const tint = (m, room, k) => { const t = m.clone(); t.onBeforeCompile = m.onBeforeCompile; t.customProgramCacheKey = m.customProgramCacheKey; t.color.set(c.base); return mat(deepened(inRoom(t, room), { map: lines, k }, gold)); };   // the kit's brushed steel in this metal's colour
     sets[name] = {

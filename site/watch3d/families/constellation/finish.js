@@ -45,7 +45,7 @@ export function makeFinish(M, renderer) {
     m.vertexColors = shaded;
     calm(m, GLARE);
     if (text) keepLight(m, text, `constellation ${room}`);
-    if (id === 'white') m.color.set(WHITE[0]);
+    if (id === 'white') { m.color.set(WHITE[0]); m.userData.alloy = 'white gold'; }
     return gold ? golden(m, id, null, gold) : m;
   };
   const set = (id) => {
