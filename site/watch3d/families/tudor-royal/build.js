@@ -20,11 +20,10 @@
 //   clasp.js     the closed folding clasp between the last pins: end piece, catch, cover, shield, blades, hinges.
 //   finish.js    the metals. trim(metal) is what the bezel, the crown, the slim rows and the clasp's shield are made of: 'gold',
 //                'steel', or the gold of a plated watch, whose other steel wears a coat of it; a face's markers and hands have their own, gold, steel or blue (faces.js).
-//   rooms.js     the light room the polished steel mirrors.
+//   rooms.js     what the steel mirrors: a room for each kind of face.
 import { inVersions } from '../../kit/versions.js';
-import { coatOf, makeTrims } from './finish.js';
+import { coatOf, makeSteel, makeTrims } from './finish.js';
 import { faceOf } from './faces.js';
-import { makeRooms } from './rooms.js';
 
 const FIXED = [
   ['case', () => import('./case.js'), 'buildCase'],
@@ -46,12 +45,12 @@ const UNITS = {
 export const royal = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,
   dress({ M, renderer }) {
-    const rooms = makeRooms(renderer), trims = makeTrims(M, rooms);
+    const steel = makeSteel(M, renderer), trims = makeTrims(M, steel);
     // coat(model): what the steel of the case, the back and the band wears, for a watch plated all over (finish.js); null on every one Tudor sells.
     // trim(model): the metal of the version's bezel, crown, slim rows and shield; face(model): its dial, and trims of its markers and hands
     return {
-      rooms, coat: coatOf, trim: (m) => trims[m.metal], face: (m) => { const f = faceOf(m.dial); return { ...f, metals: trims[f.metal] }; },
-      keep: [rooms, ...Object.values(trims)], dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); rooms.dispose(); },
+      steel, coat: coatOf, trim: (m) => trims[m.metal], face: (m) => { const f = faceOf(m.dial); return { ...f, metals: trims[f.metal] }; },
+      keep: [steel, ...Object.values(trims)], dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); steel.dispose(); },
     };
   },
 });

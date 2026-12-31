@@ -1,48 +1,70 @@
-// What this watch's polished steel mirrors. The kit's studio is a dark room with a few lamps, and a long flat mirror (the
-// case's flanks, the clasp's middle, the ring inside the bezel) shows one patch of it at a time: mostly the dark. In the
-// maker's and the press pictures the same faces are light, with one soft dark reflection across them [R]. So the polished
-// steel gets a light room of its own, written as a brightness for every direction d in the watch's axes (+Z out of the
-// dial, +Y to 12, +X to 3). The room stands still while the camera goes round, so its dark bands slide over the metal.
-// Gold and satin steel keep the kit's studio. Night dims this room with everything else.
-import * as THREE from '../../vendor/three.module.js';
+// What the steel of a Royal mirrors. A polished face reads as a mirror because it shows light and dark side by side with a hard edge between them: on
+// photographs one flat of the bezel is white and the next one black, the clasp is half white and half black, and a long black band runs down the
+// flank [R]. So each kind of face has a room of its own here, a brightness for every direction d in the watch's axes (+Z out of the dial, +Y to 12,
+// +X to 3), drawn as white soft boxes between black cards. The rooms stand still while the camera goes round, so the edges run over the metal as it turns.
+//
+//   LINKS  what bends along the band or round the crown: the slim rows, the clasp's cover, the crown
+//   FLANK  the upright walls: the case's flanks, the sides of the bracelet and of the clasp
+//   LANDS  what lies round the dial: the bezel's flats and ribs, its bevels, the ring inside it
+//   FACE   small flat tops: applied numerals, the hands' hubs. White from straight ahead and from the opening view, or steel numerals are lost on a dark dial. The hands and sticks take the kit's own room for them (kit/facet.js)
+//   BAND, SATIN   the brushed links, and the brushed case: broad and soft, a step under the polish, so that the two never read alike
+const ANGLES = 'float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) );';
 
-const STEEL = `
-float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
-vec3 room( vec3 d ) {
-  float side = smoothstep( 0.3, 0.55, abs( d.x ) ) * ( 1.0 - smoothstep( 0.1, 0.4, d.z ) ), up = d.y + 0.35 * d.z;
-  // over the dial and under the clasp: light, lighter towards 12, so that no face is one even tone
-  float v = mix( 0.62 + 0.35 * smoothstep( 0.1, 0.5, d.z ), 1.25, smoothstep( - 0.75, 0.8, up ) );
-  // straight out of the dial it is a little greyer, for the ring inside the bezel [R]
-  v *= mix( 1.0, 0.8, smoothstep( 0.9, 0.995, d.z ) );
-  // the clasp: its plate darkens where it bends up to the links at its long end [R]
-  v = mix( v, 0.12, ( 1.0 - side ) * bar( d.y, 0.4, 0.62, 0.05 ) * smoothstep( 0.2, 0.5, - d.z ) );
-  // the side walls, for the flanks: white towards 12, one soft dark reflection from the crown on, light again towards 6 [R]
-  float wall = 0.5 + 1.05 * smoothstep( 0.0, 0.8, up );
-  wall = mix( wall, 0.24, bar( up, - 0.6, - 0.32, 0.12 ) );
-  wall += 0.75 * ( 1.0 - smoothstep( - 0.85, - 0.6, up ) );
-  // two grey lines that cross them as the watch turns
-  wall = mix( wall, 0.4, 0.8 * bar( d.z + 0.2 * d.y, - 0.72, - 0.58, 0.07 ) );
-  wall = mix( wall, 0.3, 0.8 * bar( up, 0.86, 0.95, 0.05 ) );
-  // and slow waves, so that a flat flank is never one even grey
-  wall *= 1.0 + 0.3 * sin( 17.0 * up + 6.0 * d.z );
-  v = mix( v, wall, side );
-  // two lamps for crisp lights on the round edges
-  v += 2.6 * bar( d.x, - 0.7, - 0.42, 0.03 ) * bar( d.y, 0.3, 0.66, 0.03 ) * step( 0.0, d.z );
-  v += 2.2 * bar( d.x, 0.2, 0.5, 0.03 ) * bar( d.y, 0.62, 0.85, 0.03 ) * step( d.z, 0.0 );
-  return v * vec3( 1.0, 0.992, 0.98 );
-}`;
+/** On the wrist kit/facet.js shows less than half of a metal's own room, over a place that is dimmer than the display case: there the lights are this much stronger. */
+const WORN = 1.7;                  // [E] beside the Datejust and the Supersede on the same wrist
+export const worn = (room) => room.replace(/return ([^;]+);\s*$/, (_, sum) => `return ( ${sum} ) * mix( 1.0, ${WORN.toFixed(2)}, cutThrough );`);
 
-/** The room as an environment map: { steel, dispose() }. The watch frees it: the stage does not own it. */
-export function makeRooms(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene();
-  const geo = new THREE.SphereGeometry(50, 48, 32);
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, toneMapped: false, depthWrite: false,
-    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `varying vec3 vDir; ${STEEL}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
-  });
-  scene.add(new THREE.Mesh(geo, mat));
-  const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
-  geo.dispose(); mat.dispose(); pmrem.dispose();
-  return { steel: target.texture, dispose() { target.dispose(); } };
-}
+/** Where a small face turns through much of the room in three or four dots, one look a dot would draw a row of stitches: eight looks are averaged there. */
+const averaged = (core) => worn(`vec3 mid = d, dx = dFdx( d ), dy = dFdy( d ); float all = 0.0;
+    int looks = max( dot( dx, dx ), dot( dy, dy ) ) > 0.0004 ? 8 : 1;
+    for ( int i = 0; i < looks; i ++ ) {
+      float k = float( i ), p = looks == 1 ? 0.0 : ( k + 0.5 ) / 8.0 - 0.5, q = looks == 1 ? 0.0 : fract( ( k + 0.5 ) * 0.375 + 0.0625 ) - 0.5;
+      d = normalize( mid + dx * p + dy * q );
+      ${core}
+      all += v;
+    }
+    return all / float( looks );`);
+
+// One slim piece's top turns through some 30 degrees of this room and its round ends through the rest, so with 38 degrees from box to box each shows a white
+// stretch, a black one and the edge between. The slant lays that edge across the piece. `away`: the halves of 12 and 6 join smoothly behind the watch.
+export const LINKS = averaged(`${ANGLES}
+      float away = 180.0 - abs( a ), u = 180.0 - sqrt( away * away + 400.0 ) + 0.9 * s * sin( radians( a ) ) + 4.0 * sin( radians( 2.7 * a + 70.0 ) );
+      float t = fract( ( u - 58.0 ) / 38.0 );
+      float v = mix( 1.9, 0.5, smoothstep( 0.06, 0.56, t ) );
+      v = mix( v, 0.028, smoothstep( 0.55, 0.58, t ) );
+      v += 0.5 * exp( - pow( ( t - 0.79 ) / 0.014, 2.0 ) );
+      v = mix( v, 1.9, smoothstep( 0.955, 0.985, t ) );
+      float wall = mix( 0.03, 1.5, smoothstep( - 0.12, 0.12, sin( 6.2 * d.y + 5.3 * d.z + 1.1 * sign( d.x ) + 0.4 ) ) );
+      v = mix( v, wall, smoothstep( 0.72, 0.84, abs( d.x ) ) );
+      v = mix( v, 0.62, smoothstep( 0.965, 0.99, d.z ) );`);
+
+// A flank is bowed by a few degrees from its top edge to its foot, so an edge that follows the height runs along it, and the slope of d.y takes it slowly
+// from one side to the other, as on the press picture of the crown side [R].
+export const FLANK = averaged(`
+      float t = fract( ( d.z + 0.42 * d.y + 0.05 * sin( 4.0 * d.y + 1.0 ) ) / 0.6 + 0.12 );
+      float v = mix( 1.7, 0.75, smoothstep( 0.04, 0.5, t ) );
+      v = mix( v, 0.03 + 0.09 * smoothstep( 0.62, 0.95, t ), smoothstep( 0.5, 0.52, t ) );
+      v = mix( v, 1.7, smoothstep( 0.975, 0.995, t ) );`);
+
+// The flats look out in a ring, one every 15 degrees: uprights of uneven width round the watch, so that some neighbours are white, some black, and an edge
+// crosses one here and there. d.z slants them, so a tilt moves them too.
+export const LANDS = averaged(`float turn = atan( d.x, d.y );
+      float w = sin( 3.0 * turn + 1.0 + 2.4 * d.z ) + 0.85 * sin( 5.0 * turn - 0.7 - 3.2 * d.z ) + 0.3 * dot( d.xy, vec2( - 0.34, 0.94 ) ) + 0.22;
+      float v = mix( 0.03 + 0.09 * smoothstep( 0.5, 1.7, - w ), mix( 0.8, 1.75, smoothstep( 0.0, 1.2, w ) ), smoothstep( - 0.06, 0.06, w ) );
+      v = mix( v, 0.62, smoothstep( 0.955, 0.985, d.z ) );`);
+
+export const FACE = worn(`float up = dot( d.xy, vec2( - 0.34, 0.94 ) ), over = dot( d.xy, vec2( 0.94, 0.34 ) );
+    return mix( 0.07, 1.25, smoothstep( - 0.66, - 0.26, up + 0.35 * over ) ) * mix( 1.0, 0.62, smoothstep( 0.25, 0.7, up ) );`);
+
+/** As whole functions, for the map in the studio light and for keepLight() (families/datejust/caselight.js) in the display case. */
+const whole = (body) => `\nfloat room( vec3 d ) { ${ANGLES} ${body} }`;
+export const BAND = whole(`
+    float up = abs( a ), t = fract( ( up - 48.0 + 0.2 * s ) / 46.0 );
+    float v = mix( mix( 2.9, 0.8, smoothstep( 0.0, 0.8, t ) ), 2.9, smoothstep( 0.84, 1.0, t ) );
+    v *= mix( 1.0, 0.8, smoothstep( 100.0, 150.0, up ) );
+    return v * mix( 1.0, 0.7 + 0.4 * sin( 6.0 * d.y + 4.0 * d.z ), smoothstep( 0.7, 0.95, abs( d.x ) ) );`);
+export const SATIN = whole(`
+    float turn = atan( d.x, d.y ), low = length( d.xy );
+    float fan = 0.5 + 0.5 * sin( 2.0 * turn + 2.3 + 1.5 * d.z );
+    float v = mix( 1.9, mix( 0.8, 3.3, fan * fan * ( 3.0 - 2.0 * fan ) ), smoothstep( 0.1, 0.6, low ) ) * ( 1.0 + 0.14 * low * sin( 5.0 * turn + 3.0 * d.z ) );
+    return v * mix( 1.0, 0.8, smoothstep( 0.1, 0.8, - d.z ) );`);
