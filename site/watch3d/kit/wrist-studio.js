@@ -66,13 +66,21 @@ const material = (state) => new THREE.ShaderMaterial({
     }`,
 });
 
+const APART_OPEN = 1.8;
 /** Under any other light (wrist-light.js) the boxes are put away: the steel mirrors that sky or those lamps over the same paper, and the paper takes their light. */
 const under = {
   LIT: `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }`,
   material: (state) => new THREE.ShaderMaterial({
     uniforms: state, side: THREE.BackSide, toneMapped: false,
     vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `varying vec3 vP; uniform float gain; ${OPEN} void main() { gl_FragColor = vec4( openAt( normalize( vP ) ) * gain, 6.0 ); }`,
+    fragmentShader: `varying vec3 vP; uniform float gain; ${OPEN} void main() {
+      vec3 c = openAt( normalize( vP ) );
+      #ifdef STEEL      // light and dark pulled apart for metal, as in the other rooms (forSteel in wrist-room.js), round what the sky and the ground come to
+        float l = max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = dot( 0.42 * hor + 0.30 * zen + 0.12 * ground, vec3( 0.2126, 0.7152, 0.0722 ) );
+        c = mix( c, vec3( l ), 0.2 ) * clamp( pow( l / middle, ${f(APART_OPEN - 1)} ), 0.18, 1.7 );
+      #endif
+      gl_FragColor = vec4( c * gain, 6.0 );
+    }`,
   }),
 };
 

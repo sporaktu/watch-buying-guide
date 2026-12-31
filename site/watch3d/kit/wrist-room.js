@@ -298,7 +298,7 @@ export function roomOf(geometry, material, LIT, GLARE, open = null, real = false
   mesh.frustumCulled = false; scene.add(mesh);
   const steels = new Map();
   /** The same material as metal is to mirror it. */
-  const steely = (m) => { if (!steels.has(m)) { const c = m.clone(), was = m.userData.plain || m.fragmentShader, text = real ? was : forSteel(was, ...apart); c.uniforms = m.uniforms; c.fragmentShader = m.userData.plain ? lightly(text) : text; c.defines = { ...m.defines, STEEL: '' }; steels.set(m, c); } return steels.get(m); };
+  const steely = (m) => { if (!steels.has(m)) { const c = m.clone(), was = m.userData.plain || m.fragmentShader, text = real || (open && isLit()) ? was : forSteel(was, ...apart); c.uniforms = m.uniforms; c.fragmentShader = m.userData.plain ? lightly(text) : text; c.defines = { ...m.defines, STEEL: '' }; steels.set(m, c); } return steels.get(m); };
   const turn = new THREE.Matrix4();
   return {
     scene, state, sky, triangles: geometry.index.count / 3,
@@ -308,7 +308,7 @@ export function roomOf(geometry, material, LIT, GLARE, open = null, real = false
       mesh.material = other; shine(sky, l);
     },
     pose(q) { mesh.quaternion.copy(q); mesh.updateMatrixWorld(true); state.toRoom.value.setFromMatrix4(turn.makeRotationFromQuaternion(q).transpose()); },
-    get steel() { return !(open && isLit()); },      // whether metal is given a map of its own: the open sky of wrist-light.js is as bright as it is
+    get steel() { return true; },      // metal has a map of its own
     /** The room all round the watch, the arm in it, as a map to light things by. */
     bake(renderer, arm, at, over = null, steel = false) {      // over: a sleeve, { mesh, plain: its colour }; steel: the map for metal
       const stand = new THREE.Mesh(arm.geometry, isLit() ? otherArm : armSkin), pmrem = new THREE.PMREMGenerator(renderer);
