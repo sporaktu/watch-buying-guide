@@ -16,12 +16,29 @@
 //  13. a hand-set value outside those limits still applies, from the controls or an address, and saves;
 //  14. a random arm switched to the other one brings its drawn hair inside that arm's limits, but not hair set by hand.
 //
-//   node tools/saved-arm-check.mjs http://127.0.0.1:8951/
+//   node tools/saved-arm-check.mjs http://127.0.0.1:8951/     or the published site, https://grayswatchbox.com/
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 const WATCH = 'nomos-ludwig-38-enamel', OTHER = 'explorer', TIME = 'time=10:08:30&date=2026-12-30', MOST = 457;
 const ARM_URL_KEYS = ['arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff'];
 const ARM_STORAGE_KEYS = ['wbm-wrist-arm', 'wbm-wrist-mm', 'wbm-wrist-mm-f', 'wbm-wrist-skin', 'wbm-wrist-ring', 'wbm-wrist-wear', 'wbm-wrist-shirt', 'wbm-wrist-sleeve', 'wbm-wrist-cloth', 'wbm-wrist-cuff', 'wbm-wrist-hair'];
+
+/** 500 seeded draws of each arm and of either, from the module L (wrist-look.js). Also sent to the page as text, so it uses nothing outside itself. */
+function drawLimits(L) {
+  const out = { bad: [], arms: {} };
+  for (const want of ['m', 'f', null]) for (let i = 1; i <= 500; i++) {
+    const a = L.randomArm('check-' + i, want ? { arm: want } : undefined), R = L.ARM_RANGES[a.arm], within = (v, [lo, hi]) => v >= lo && v <= hi;
+    if ((want && a.arm !== want) || !within(a.mm, R.mm) || !(within(a.hair, R.hair) || (R.bare && a.hair === 0)) || !R.shirts.includes(a.shirt) || !R.rings.some(([r]) => r === a.ring)) out.bad.push([want, i, a.arm, a.mm, a.hair, a.shirt, a.ring]);
+    if (want) (out.arms[want] ||= []).push([a.mm, a.hair]);
+  }
+  for (const k of ['m', 'f']) {
+    const R = L.ARM_RANGES[k], A = L.ARMS[k], mms = out.arms[k].map((x) => x[0]), third = (R.mm[1] - R.mm[0]) / 3;
+    out.arms[k] = { inSliders: R.mm[0] >= A.least && R.mm[1] <= A.most && R.hair[0] >= 0 && R.hair[1] <= 100, mm: [Math.min(...mms), Math.max(...mms)], hair: Math.max(...out.arms[k].map((x) => x[1])), table: R,
+      middle: mms.filter((v) => v >= R.mm[0] + third && v <= R.mm[1] - third).length / mms.length, said: L.hairSaid(R.hair[1]) };
+  }
+  out.usualHair = L.HAIR;
+  return out;
+}
 
 await lib.run(async () => {
   const [url] = process.argv.slice(2);
@@ -288,23 +305,16 @@ await lib.run(async () => {
     const realMarked = await ev(`[...document.querySelectorAll('#roomScene [aria-pressed="true"]')].some(b => /Real room/i.test(b.textContent))`);
     check(realMarked, 'watch-only Scene > Light still marks Real room after returning from wrist');
 
-    // 12. The limits of the draw. In the page, so that it is the site's own module
-    await open(WATCH, 'wrist=1&seed=usual');
-    const limits = await ev(`(async () => {
-      const L = await import('${base}watch3d/kit/wrist-look.js'), out = { bad: [], arms: {} };
-      for (const want of ['m', 'f', null]) for (let i = 1; i <= 500; i++) {
-        const a = L.randomArm('check-' + i, want ? { arm: want } : undefined), R = L.ARM_RANGES[a.arm], within = (v, [lo, hi]) => v >= lo && v <= hi;
-        if ((want && a.arm !== want) || !within(a.mm, R.mm) || !(within(a.hair, R.hair) || (R.bare && a.hair === 0)) || !R.shirts.includes(a.shirt) || !R.rings.some(([r]) => r === a.ring)) out.bad.push([want, i, a.arm, a.mm, a.hair, a.shirt, a.ring]);
-        if (want) (out.arms[want] ||= []).push([a.mm, a.hair]);
-      }
-      for (const k of ['m', 'f']) {
-        const R = L.ARM_RANGES[k], A = L.ARMS[k], mms = out.arms[k].map((x) => x[0]), third = (R.mm[1] - R.mm[0]) / 3;
-        out.arms[k] = { inSliders: R.mm[0] >= A.least && R.mm[1] <= A.most && R.hair[0] >= 0 && R.hair[1] <= 100, mm: [Math.min(...mms), Math.max(...mms)], hair: Math.max(...out.arms[k].map((x) => x[1])), table: R,
-          middle: mms.filter((v) => v >= R.mm[0] + third && v <= R.mm[1] - third).length / mms.length, said: L.hairSaid(R.hair[1]) };
-      }
-      out.usualHair = L.HAIR;
-      return out;
-    })()`);
+    // 12. The limits of the draw. In the page, so that it is the site's own module; the published site is bundled and has
+    // no such file, and there the repository's copy is asked here instead.
+    let limits;
+    if ((await fetch(`${base}watch3d/kit/wrist-look.js`)).ok) {
+      await open(WATCH, 'wrist=1&seed=usual');
+      limits = await ev(`(async () => (${drawLimits})(await import('${base}watch3d/kit/wrist-look.js')))()`);
+    } else {
+      console.log("note: the site serves no wrist-look.js, so the draws are checked on the repository's copy");
+      limits = drawLimits(await import(new URL('../site/watch3d/kit/wrist-look.js', import.meta.url).href));
+    }
     check(limits.bad.length === 0, '1500 seeded draws stay inside the table', JSON.stringify(limits.bad.slice(0, 5)));
     for (const k of ['m', 'f']) {
       const a = limits.arms[k];
