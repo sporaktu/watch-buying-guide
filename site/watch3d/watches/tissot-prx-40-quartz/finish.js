@@ -3,6 +3,10 @@
 // has the patches. A part that needs a map of its own clones the material and adds the map; it does not retune the finish.
 import * as THREE from '../../vendor/three.module.js';
 
+/** How strong the light is now for what is drawn and not mirrored: 1 by day, less at night. by: 8 for a part the display case has dressed (its day is an eighth).
+ *  On the wrist it goes out with the light: under a new moon nothing is left. */
+export const lightLeft = (scene, by = 8) => { const s = scene.environmentIntensity; return Math.min(1, by * s) * (scene.children.some((o) => o.name === 'wrist') ? Math.min(1, s / 0.085) : 1); };
+
 export const PRINT = '#eef0f1';                              // the dial's white print
 // The hour markers and the hour and minute hands. Tissot says Super-LumiNova and gives no grade; the colour is read off a night
 // photograph of a dark-dialled sister watch (Beans & Bezels), so it is inferred for this one. The seconds hand has none.
@@ -59,7 +63,7 @@ function lit(material, key, least) {
   const home = material.envMap, shop = { value: 0 };
   material.onBeforeRender = (r, scene) => {
     const s = scene.environmentIntensity, m = material;
-    shop.value = m.envMap && m.envMap !== home && m.envMap === scene.environment && m.envMapIntensity > 1.05 * s ? Math.min(1, 8 * s) : 0;
+    shop.value = m.envMap && m.envMap !== home && m.envMap === scene.environment && m.envMapIntensity > 1.05 * s ? lightLeft(scene) : 0;
   };
   return shade(material, `lit-${key}`, `if (shop > 0.0) {
     vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);

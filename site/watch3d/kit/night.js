@@ -34,7 +34,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
   let t = 0;              // linear progress 0..1 behind `level` (level = smooth(t))
   let base = null;        // the lamps, studio and clear colour as the stage last set them (day)
   let watch = null;       // { materials: Map(material -> day state), meshes: [[mesh, glowMaterial(s)]] }
-  let mood = null;        // another evening than this dark one (the wrist view's): { env, lamp, strength, color, dir, core, halo }
+  let mood = null;        // another evening than this dark one (the wrist view's): { env, lamp, strength, color, dir, core, halo, follows }
   let glow = null;        // the halo's targets and materials, made on the first night frame
 
   // Each is taken just after the stage sets it by day (light() for the lamps and studio, restoreSettings() for the clear
@@ -138,8 +138,11 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     if (n === 0) renderer.setClearColor(base.clear, base.clearAlpha);
     else renderer.setClearColor(tmp.copy(base.clear).lerp(NIGHT_SKY, n), base.clearAlpha + (1 - base.clearAlpha) * n);
     if (!watch) return;
+    // follows: in a light of the wrist view all that is not lume goes down as far as the room does, and the lume mirrors no more of that room than its neighbours.
+    const left = mood && mood.follows ? dim(mood.env, n) : null;
     for (const [m, s] of watch.materials) {
       if (n === 0) { dayOf(m, s); continue; }
+      if (left !== null && s.envMap !== null) m.envMapIntensity = s.envMap * left;
       if (s.lume) {
         m.emissive.copy(s.emissive).lerp(s.lume.color, n);
         m.emissiveIntensity = s.emissiveIntensity * (1 - n) + (mood ? mood.core : GLOW_CORE) * s.lume.strength * n;
@@ -147,9 +150,9 @@ export function makeNight({ renderer, scene, camera, lamps }) {
       }
       if (s.envMap !== null) m.envMapIntensity = s.envMap * dim(mood ? mood.env : ENV_FLOOR, n);
       // Anything else that lights itself goes dark with the room.
-      if (s.emissive) m.emissiveIntensity = s.emissiveIntensity * (1 - n);
-      if (s.color) m.color.copy(s.color).multiplyScalar(1 - 0.92 * n);
-      if (s.uniforms) for (const [k, c] of s.uniforms) m.uniforms[k].value.copy(c).multiplyScalar(1 - (mood && s.stone ? 0.65 : 0.9) * n);   // a stone multiplies two of them, and keeps the light of a lamp-lit room
+      if (s.emissive) m.emissiveIntensity = s.emissiveIntensity * Math.min(1 - n, left ?? 1);
+      if (s.color) m.color.copy(s.color).multiplyScalar(left ?? 1 - 0.92 * n);
+      if (s.uniforms) for (const [k, c] of s.uniforms) m.uniforms[k].value.copy(c).multiplyScalar(left !== null ? (s.stone ? Math.sqrt(left) : left) : 1 - (mood && s.stone ? 0.65 : 0.9) * n);   // a stone multiplies two of them, and keeps the light of a lamp-lit room
     }
     for (const [m, g] of lumeGlow) {
       const s = watch.materials.get(m);

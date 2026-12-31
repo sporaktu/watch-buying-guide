@@ -98,6 +98,17 @@ function through(h, at) {
  *  eye, getting used to the dark over half an hour, makes up for a part of that. */
 export const lumeAfter = (min) => (1 / (1 + min / 6) ** 0.85) ** 0.42;
 
+/** How bright a dark place is beside a room by day, 0 to 1: the sky, the horizon and the ground as metal sees them, or what the lamps give a room that has no sky here, and
+ *  what the lamps add. The room's map is made as bright as by day and its strength is this (mapOf and dusken in wrist.js), so what mirrors the room looks the same either
+ *  way, and what a watch brings of its own, the room some gold and steel carries with it, goes down with the light. With the strength left at 1 it shone in the dark. */
+/** What a lamp-lit room comes to beside the same room by day (the rooms' shaders). */
+export const DUSK = 0.085;
+const lum = (v) => 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+const amid = (c) => {
+  const round = c.open ? 0.42 * lum(c.open.hor) + 0.30 * lum(c.open.zen) + 0.12 * lum(c.open.ground) : (lum(c.room.day) + DUSK * lum(c.room.dusk)) * (c.mirror || 1);
+  return Math.min(1, (round + 0.05 * (c.key[0] + (c.rim ? c.rim.share : 0))) / 0.55);
+};
+
 const other = (l, dir) => (l ? { ...l, dir: wayTo(l.at) } : { dir, share: 0, color: 0xffffff });
 /** A light as it is now in a scene: a condition with the reader's own changes and the scene's own numbers over it, all of it figures. */
 export function resolve(look, scene, name = look.lit) {
@@ -108,17 +119,17 @@ export function resolve(look, scene, name = look.lit) {
   return { name, ...c, dir: wayTo(sun), stands: sun, key: { share: c.key[0], color, soft: c.key[2], shade: c.key[3], wide: c.lens || 0 },
     rim: other(c.rim, [-0.5, 0.6, 0.6]), back: other(c.back, [0.6, -0.2, -0.3]),
     room: c.room ? { ...c.room, day: tinted(c.room.day, 0.6) } : null, open: { zen: tinted(o.zen, 0.5), hor: tinted(o.hor, 0.7), ground: tinted(o.ground, 0.8), glow: tinted(o.glow, 1) || [0, 0, 0, 1], src: o.src || 0, lamp: o.lamp || [0, 0, 0] },
-    dark: c.dark || 0, lume: c.lume || 0, rods: c.rods || 0, hair: c.hair ?? 1, grey: c.grey || [1, 1, 1], lens: !!c.lens };
+    dark: c.dark || 0, env: c.dark ? amid(c) : 1, lume: c.lume || 0, rods: c.rods || 0, hair: c.hair ?? 1, grey: c.grey || [1, 1, 1], lens: !!c.lens };
 }
 
 /** The sun or the moon itself in what the steel mirrors, as wide as the eye sees it: with the glare round it, some 2 degrees and not half a one. */
 const BLAZE = 'uniform vec3 hot; vec3 blaze( vec3 d ) { float k = max( dot( d, sunWay ), 0.0 ); return hot * ( pow( k, 2600.0 ) + 0.05 * pow( k, 220.0 ) + 0.006 * pow( k, 30.0 ) ); }';
 /** What stands where a room's light comes from, as metal sees it: a window with one bar, or a round lamp. Paint has its light from the lamp that casts the shadows. */
-const PANE = `uniform vec3 lampLit; vec3 paneAt( vec3 d, vec3 c ) {
+const PANE = `uniform vec3 lampLit; vec3 paneAt( vec3 d, vec3 c, float gain ) {
     float k = dot( d, sunWay ); if ( k < 0.1 ) return c;
     vec3 r = normalize( vec3( sunWay.y, - sunWay.x, 0.0 ) ), u = cross( r, sunWay ); vec2 q = vec2( dot( d, r ), dot( d, u ) ) / k, e = abs( q ) - pane.xy;
     float a = pane.y > 0.0 ? smoothstep( 0.012, -0.012, max( e.x, e.y ) ) * smoothstep( 0.008, 0.018, abs( q.x ) ) : smoothstep( pane.x, pane.x * 0.8, length( q ) );
-    return mix( c, vec3( pane.z ) * mix( vec3( 1.0 ), lampLit, 0.6 ) * ( pane.y > 0.0 ? 1.0 + 0.2 * q.y / pane.y : 1.0 ), a );
+    return mix( c, gain * vec3( pane.z ) * mix( vec3( 1.0 ), lampLit, 0.6 ) * ( pane.y > 0.0 ? 1.0 + 0.2 * q.y / pane.y : 1.0 ), a );
   }`;
 /** Who wears the watch, as it sees them: how much of the way d is their shoulders and head. */
 export const WEARER = `float wearer( vec3 d ) {
@@ -240,9 +251,9 @@ export function lightly(fragment) {
       dusk = 1.0; one_(); gl_FragColor = vec4( a.rgb * byDay + drawn_.rgb * byDusk, a.a );
       #ifdef STEEL
         gl_FragColor.rgb *= mirror;
-        if ( glare > 1.0 && pane.z > 0.0 ) gl_FragColor.rgb = paneAt( normalize( vP - vec3( 0.0, 0.0, 0.02 ) ), gl_FragColor.rgb );
+        if ( glare > 1.0 && pane.z > 0.0 ) gl_FragColor.rgb = paneAt( normalize( vP - vec3( 0.0, 0.0, 0.02 ) ), gl_FragColor.rgb, gain );
       #endif
-      if ( glare > 1.0 ) gl_FragColor.rgb += blaze( normalize( vP - vec3( 0.0, 0.0, 0.02 ) ) );      // the watch is in the sun, so it sees it
+      if ( glare > 1.0 ) gl_FragColor.rgb += gain * blaze( normalize( vP - vec3( 0.0, 0.0, 0.02 ) ) );      // the watch is in the sun, so it sees it
     }`;
 }
 
