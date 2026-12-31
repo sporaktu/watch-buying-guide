@@ -8,7 +8,9 @@
 //   5. the edge of the lit disc is a circle at every height of the light, as the rim that throws it is round and level: only its place on the dial changes,
 //   6. a date magnifier on a flat glass throws light of its own: a bright patch and a dark edge near where the light comes down through it, the rest of the dial as it is under plain
 //      glass, and never more light than fell on the lens,
-//   7. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
+//   7. the watches that write shader text of their own, and those whose crystal is not round, take it without an error,
+//   8. in the watch-only view the stage's own lamp has it under a dome, in the jewel box and in the real room, and nowhere else: not under a flat glass, with or without a magnifier,
+//      not in the classic light and not at night.
 //
 //   node tools/lens-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every watch in the sun
 // With watch ids (or all of them) only those are opened in the sun, each is listed with what its crystal does, and none may let out more light than it takes in.
@@ -25,7 +27,7 @@ await lib.run(async () => {
     const reasons = [], ev = (x) => page.evaluate(x); let checked = 0;
     const holds = (what, ok, saw = '') => { checked++; if (!ok) { reasons.push(what); console.log('FAIL', what, saw === '' ? '' : JSON.stringify(saw)); } };
     const faults = () => page.messages.filter((m) => /error|exception/i.test(m.kind) || /shader|WebGL.*(INVALID|error)|not valid/i.test(m.text)).filter((m) => !/favicon|GPU stall/.test(m.text)).map((m) => m.text.slice(0, 300));
-    const open = async (watch) => {
+    const open = async (watch, light = '') => {
       await page.goto(`${base}watch3d/kit/wrist-light.js`);      // an address with nothing of its own on it
       const said = await ev(`(async () => {
         for (const k of Object.keys(localStorage)) localStorage.removeItem(k);
@@ -34,7 +36,7 @@ await lib.run(async () => {
         T.Object3D.prototype.add = function (...all) { if (this.isScene && all.some((o) => o && o.isDirectionalLight)) window.SCENE = this; return add.apply(this, all); };
         const { mount } = await import('/watch3d/kit/stage.js');
         window.long = () => { const all = new Set(); SCENE.traverse((o) => [].concat(o.material || []).forEach((m) => { if (m.defines && 'DOME_LENS' in m.defines) all.add(m); })); return all; };
-        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, time: '10:08:30', date: '2026-12-30', wristLook: { seed: 'usual' } }); await H.setWrist(true); await H.setWristLook({ scene: 'studio' }); return ''; } catch (e) { return String(e && e.stack || e); }
+        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, time: '10:08:30', date: '2026-12-30', wristLook: { seed: 'usual' }${light && `, light: '${light}'`} }); ${light ? '' : `await H.setWrist(true); await H.setWristLook({ scene: 'studio' });`} return ''; } catch (e) { return String(e && e.stack || e); }
       })()`);
       if (said) throw new Error(`${watch} did not open: ${said}`);
       await page.frames(4, 60);
@@ -117,6 +119,11 @@ await lib.run(async () => {
       holds(`${MAGNIFIED}: a bright patch in a dark edge near the lens, the dial elsewhere as under plain glass, no light out of nothing`, !!thrown && thrown.every((t) => t.dark < 0.5 && t.bright > 1.15 && t.elsewhere < 0.01 && t.light < 1.005 && t.light > 0.9), thrown); console.log(`${MAGNIFIED}: ${(thrown || []).map((t) => `${t.high}°/${t.turn} ${t.dark} to ${t.bright}, elsewhere ${(100 * t.elsewhere).toFixed(1)} % touched, all light ${t.light}`).join('; ')}`);
       const soft = await look({ lit: 'overcast' }); holds(`${MAGNIFIED}, overcast: nothing`, soft.long === 0 || !soft.dome || soft.dome.lamps.every((x) => !x), soft);
       for (const id of OTHERS) { await open(id); const s = await look({ lit: 'sun', sun: null }); await picture(`${id}-sun`); holds(`${id}, sun: has it`, !!s.dome && s.long > 0, s); }
+      for (const id of [DOMED, FLAT, MAGNIFIED]) {
+        const seen = {}, count = async (name) => { await page.frames(4, 60); await lib.sleep(1500); await page.frames(2, 60); seen[name] = await ev('long().size'); };
+        await open(id, 'classic'); await count('classic'); await open(id, 'case'); await count('case'); await ev(`H.setLight('real')`); await count('real'); await ev(`H.setNight(true, true)`); await count('night'); await ev(`H.setNight(false, true)`); await count('again');
+        holds(`${id}, watch only: ${id === DOMED ? 'in the jewel box and the real room, not in the classic light or at night' : 'none of it'}`, id === DOMED ? seen.case > 0 && seen.real === seen.case && seen.again === seen.case && !seen.classic && !seen.night : Object.values(seen).every((n) => n === 0), seen); console.log(`${id}, watch only: parts that have it: ${JSON.stringify(seen)}`);
+      }
       holds('no error in all of it', faults().length === 0, faults());
     }
     console.log(reasons.length ? `${reasons.length} of ${checked} failed` : `all ${checked} hold`); return reasons.length ? 1 : 0;
