@@ -7,8 +7,8 @@
  },
  "brew-metric": {
   "versions": {
-   "METRIC-BLK": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-retro-black", "date": "2026-12-22"},
-   "METRIC-SS": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-silver", "date": "2026-12-22"}
+   "METRIC-BLK": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-retro-black", "date": "2026-12-22", "direct": "brew"},
+   "METRIC-SS": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-silver", "date": "2026-12-22", "direct": "brew"}
   },
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}}
@@ -112,8 +112,8 @@
  },
  "anordain-model-1-plum-fume": {
   "versions": {
-   "SW210": {"amount": 2995, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261207181228/https://anordain.com/products/model-1-plum-fume", "date": "2026-12-07", "note": "Before tax."},
-   "A1": {"amount": 3645, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261207181228/https://anordain.com/products/model-1-plum-fume", "date": "2026-12-07", "note": "Before tax."}
+   "SW210": {"amount": 2995, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261207181228/https://anordain.com/products/model-1-plum-fume", "date": "2026-12-07", "direct": "anordain", "note": "Before tax."},
+   "A1": {"amount": 3645, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261207181228/https://anordain.com/products/model-1-plum-fume", "date": "2026-12-07", "direct": "anordain", "note": "Before tax."}
   },
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403). Search summaries show several asks around 4,100-5,400; none opened. Bezel showed 0 listings."}}
@@ -121,8 +121,8 @@
  },
  "anordain-model-1-porcelain": {
   "versions": {
-   "G101": {"amount": 2200, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261116090943/https://anordain.com/products/model-1-porcelain", "date": "2026-11-16", "note": "Before tax."},
-   "A1": {"amount": 2520, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261116090943/https://anordain.com/products/model-1-porcelain", "date": "2026-11-16", "note": "Before tax."}
+   "G101": {"amount": 2200, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261116090943/https://anordain.com/products/model-1-porcelain", "date": "2026-11-16", "direct": "anordain", "note": "Before tax."},
+   "A1": {"amount": 2520, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261116090943/https://anordain.com/products/model-1-porcelain", "date": "2026-11-16", "direct": "anordain", "note": "Before tax."}
   },
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
@@ -135,7 +135,7 @@
   ]
  },
  "baltic-aquascaphe-blue-gilt": {
-  "amount": 665, "currency": "EUR", "by": "maker", "source": "Baltic", "url": "https://baltic-watches.com/en/products/aquascaphe-classic-blue-gilt", "date": "2026-12-22",
+  "amount": 665, "currency": "EUR", "by": "maker", "source": "Baltic", "url": "https://baltic-watches.com/en/products/aquascaphe-classic-blue-gilt", "date": "2026-12-22", "direct": "baltic",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
@@ -809,8 +809,8 @@
  },
  "farer-pembroke-iii": {
   "versions": {
-   "sailcloth": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "duty": "extra", "duty": "extra", "note": "Comes with the sailcloth strap and a second strap of your choice."},
-   "tan": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "duty": "extra", "duty": "extra", "note": "Comes with the sailcloth strap and a second strap of your choice."}
+   "sailcloth": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "direct": "farer", "note": "Comes with the sailcloth strap and a second strap of your choice."},
+   "tan": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "direct": "farer", "note": "Comes with the sailcloth strap and a second strap of your choice."}
   },
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
@@ -818,23 +818,23 @@
  },
  "farer-resolute-iii": {
   "versions": {
-   "petrol": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "note": "Marked sold out on that page."},
-   "black": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "note": "Marked sold out on that page."},
-   "grey": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "note": "Marked sold out on that page."},
-   "suede": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "note": "Marked sold out on that page."}
+   "petrol": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "direct": "farer", "note": "Marked sold out on that page."},
+   "black": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "direct": "farer", "note": "Marked sold out on that page."},
+   "grey": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "direct": "farer", "note": "Marked sold out on that page."},
+   "suede": {"amount": 1220, "by": "archive", "source": "Farer", "url": "https://web.archive.org/web/20261025123209/https://usd.farer.com/collections/all-watches", "date": "2026-10-25", "direct": "farer", "note": "Marked sold out on that page."}
   },
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "Only lead was an eBay Canada search page (CAD); eBay, Chrono24, WatchPatrol refused (403)."}}
   ]
  },
  "formex-aria": {
-  "amount": 7900, "by": "maker", "source": "Formex", "url": "https://formexwatch.com/watches/aria-manufacture-chronometer-ardesia-grey/", "date": "2026-12-22", "note": "The first 100 were sold out that day.",
+  "amount": 7900, "by": "maker", "source": "Formex", "url": "https://formexwatch.com/watches/aria-manufacture-chronometer-ardesia-grey/", "date": "2026-12-22", "direct": "formex", "note": "The first 100 were sold out that day.",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "formex-essence-39-white": {
-  "amount": 1980, "by": "maker", "source": "Formex", "url": "https://formexwatch.com/watches/essence-39-automatic-cosc-alpine-white/", "date": "2026-12-22", "note": "On pre-order that day.",
+  "amount": 1980, "by": "maker", "source": "Formex", "url": "https://formexwatch.com/watches/essence-39-automatic-cosc-alpine-white/", "date": "2026-12-22", "direct": "formex", "note": "On pre-order that day.",
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey listing found or opened; Chrono24 and WatchCharts refused (403)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403). Search summaries show some white Essence 39 asks, generation and ref unconfirmed, none opened."}}
   ]
@@ -925,19 +925,19 @@
   ]
  },
  "horage-decaflux": {
-  "amount": 3190, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/decaflux-pr", "date": "2026-12-22", "duty": "paid", "note": "Made to order. Horage says the price includes US tax, duty and shipping.",
+  "amount": 3190, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/decaflux-pr", "date": "2026-12-22", "direct": "horage", "note": "Made to order. Horage says the price includes US tax, duty and shipping.",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "horage-supersede": {
-  "amount": 5490, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.horage.com/supersede-date", "date": "2026-12-22", "duty": "paid", "note": "Horage had it at CHF 3,990 that day.",
+  "amount": 5490, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.horage.com/supersede-date", "date": "2026-12-22", "direct": "horage", "offer": 3990, "note": "Horage had it at CHF 3,990 that day.",
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey listing found or opened; Chrono24 and WatchCharts refused (403)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403); Horology by the Sea 429. Results mostly Supersede GMT (different model)."}}
   ]
  },
  "horage-supersede-dual-time": {
-  "amount": 5990, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/supersede-dual-time", "date": "2026-12-27", "duty": "paid", "every": "polished and brushed center links cost the same", "note": "Horage had it at CHF 4,490 that day. Polished and brushed center links cost the same.",
+  "amount": 5990, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/supersede-dual-time", "date": "2026-12-27", "direct": "horage", "offer": 4490, "every": "polished and brushed center links cost the same", "note": "Horage had it at CHF 4,490 that day. Polished and brushed center links cost the same.",
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-27", "note": "The Watch Gallery's listing refused (403); no other new one found."}, "used": {"state": "unread", "date": "2026-12-27", "note": "No used listing of the Dual Time found or opened."}}
   ]
@@ -1192,13 +1192,13 @@
   }
  },
  "serica-6190-commando": {
-  "amount": 1290, "duty": "extra", "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
+  "amount": 1290, "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11", "direct": "serica",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "serica-8315": {
-  "amount": 2450, "duty": "extra", "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
+  "amount": 2450, "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11", "direct": "serica",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403); watchuseek bot paywall; the WatchCrunch listing returned 404. Search summaries suggest a used market exists."}}
   ]
@@ -1262,8 +1262,8 @@
  },
  "stowa-marine-41": {
   "versions": {
-   "mesh": {"amount": 1990, "currency": "EUR", "by": "maker", "source": "Stowa", "url": "https://www.stowa.de/marine-original-arabic-white-milanaise-metal-strap-n", "date": "2026-12-22", "note": "Includes 19% German tax, which orders from outside the EU don’t pay."},
-   "leather": {"amount": 1890, "currency": "EUR", "by": "maker", "source": "Stowa", "url": "https://www.stowa.de/marine-original-arabic-white-leather-strap-black-hand-stitched", "date": "2026-12-22", "note": "Includes 19% German tax, which orders from outside the EU don’t pay."}
+   "mesh": {"amount": 1990, "currency": "EUR", "by": "maker", "source": "Stowa", "url": "https://www.stowa.de/marine-original-arabic-white-milanaise-metal-strap-n", "date": "2026-12-22", "direct": "stowa", "vat": 19, "note": "Includes 19% German tax, which orders from outside the EU don’t pay."},
+   "leather": {"amount": 1890, "currency": "EUR", "by": "maker", "source": "Stowa", "url": "https://www.stowa.de/marine-original-arabic-white-leather-strap-black-hand-stitched", "date": "2026-12-22", "direct": "stowa", "vat": 19, "note": "Includes 19% German tax, which orders from outside the EU don’t pay."}
   },
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
@@ -1273,7 +1273,7 @@
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No listing could be read with a price and stock: Jomashop's page is out of stock and shows no price; Rubicon's shows $330 but no stock. Ashford and WatchNation refused (429)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "WatchCharts, eBay and Chrono24 refused (403). Bob's Watches lists none."}}
   ]},
  "studio-underd0g-watermel0n": {
-  "amount": 850, "by": "maker", "source": "Studio Underd0g", "url": "https://underd0g.com/products/01wmb", "duty": "extra", "date": "2026-12-22"
+  "amount": 850, "by": "maker", "source": "Studio Underd0g", "url": "https://underd0g.com/products/01wmb", "date": "2026-12-22", "direct": "studio-underd0g"
  },
  "timex-q-marbella-blue": {
   "amount": 219, "by": "maker", "source": "Timex", "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400", "date": "2026-12-22"
