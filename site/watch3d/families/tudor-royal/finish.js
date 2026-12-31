@@ -12,18 +12,22 @@ import * as THREE from '../../vendor/three.module.js';
 import { ROOMS, TWELVE, facetMetal } from '../../kit/facet.js';
 import { calm, golden, twin } from '../datejust/finish.js';
 import { keepLight } from '../datejust/caselight.js';
-import { BAND, FACE, FLANK, LANDS, LINKS, SATIN, worn } from './rooms.js';
+import { BAND, FACE, FLANK, LANDS, LINKS, RIBS, SATIN, SIDES, lessCase, worn } from './rooms.js';
 
 export const LUME_NIGHT = '#9dff5a'; // [E] Grade A Swiss Super-LumiNova [M]; no picture of it glowing was found, green assumed
 export const LUME_STRENGTH = 0.8;  // [E] as the kit's other Super-LumiNova watches
 const STEEL = 0xd3d4d5;            // [E] a shade whiter than the kit's: a mirror is judged by its brightest places too
 const GROOVE = 0.42;               // [E] the engraved lines of the shield on the clasp, this much of the metal's own tone
 const GLARE = 0.6;                 // [E] the share of the lamps' glare taken off the brushing, or they lay one white sheet over a link
-const LINES = [0.8, 0.65], SCRATCHES = [0.8, 0.85];     // [E] how often the kit's 9 mm tile of brushing repeats: at its own rate the rows melt into one grey at whole-watch size
+const LINES = [1.1, 1.5], SCRATCHES = [1.1, 1.6];       // [R] how often the kit's 9 mm tile of brushing repeats, along the grain and across it: the lines of a real one are finer than the tile's
+const GRAIN = 0.55;                // [R] and shallower: this much of their depth
 const STREAK = 0.4;                // [E] how far a reflection runs across the grain
 const PLACE = 0.5;                 // [E] how much of the display case itself the brushing mirrors
-const AMBER = [0.05, 0.026, 0.006];   // [R] what gold keeps in its blacks: the maker's darkest gold is a deep warm (96,67,7), press photographs run darker
-const HAND = worn(ROOMS.hand(TWELVE, 10)), STICK = worn(ROOMS.hand(TWELVE, 26.5));     // how far the facets lean: hands.js (drop over half the width), dial.js (stick())
+const AMBER = [0.024, 0.011, 0.002];  // [R] what gold keeps in its blacks: the darkest twentieth of it is (50,31,15) on photographs of the steel and gold watch
+const LAMPS = 0.35;                // [E] the share of the display case's lamps on a broad or upright face, where each would stand as a disc
+// Their dark side is a third as bright as their light one on the maker's fronts, not black [R]: the kit's dark table and ceiling are lifted.
+const lit = (room) => worn(room.replace('mix( 0.05, 0.6,', 'mix( 0.17, 0.6,').replace('1.0 - 0.9 *', '1.0 - 0.68 *'));
+const HAND = lit(ROOMS.hand(TWELVE, 10)), STICK = lit(ROOMS.hand(TWELVE, 26.5));     // how far the facets lean: hands.js (drop over half the width), dial.js (stick())
 const SOFT = { band: BAND, satin: SATIN };
 
 const PLAIN = 0.52;                // [E] the brushing's rooms are drawn for the display case, which shows 0.3 of them (caselight.js); the plain studio light shows this much
@@ -53,22 +57,22 @@ export function makeSteel(M, renderer) {
   const lines = laid(M.satin.map, LINES), scratches = laid(M.satin.normalMap, SCRATCHES);
   for (const k of Object.keys(SOFT)) maps[k] = baked(renderer, SOFT[k]);
   const note = (make) => { const m = make(); recipe.set(m, make); return m; }, own = (m) => { made.push(m); return m; };
-  const polish = (light, { shaded = false, tone = 1 } = {}) => note(() => {
-    const m = facetMetal(mirror, { light });
+  const polish = (light, { shaded = false, tone = 1, lamps = 1 } = {}) => note(() => {
+    const m = facetMetal(mirror, { light: lamps < 1 ? lessCase(light, lamps) : light });
     m.color.set(STEEL).multiplyScalar(tone); m.vertexColors = shaded; m.roughness = 0.04;
-    m.userData.sparkle = { room: 'sharp', strength: 1 };
+    m.userData.sparkle = { room: 'sharp', strength: lamps };
     return m;
   });
   const brushed = (room, { shaded = false } = {}) => note(() => {
     const m = satin.clone();
     m.color.set(STEEL); m.vertexColors = shaded; m.envMap = maps[room].texture;
-    m.map = lines; m.normalMap = scratches; m.anisotropy = STREAK;
+    m.map = lines; m.normalMap = scratches; m.normalScale.multiplyScalar(GRAIN); m.anisotropy = STREAK;
     m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: PLACE } };
     return keepLight(calm(m, GLARE), SOFT[room], `royal ${room}`);
   });
   return {
     polish, brushed,
-    links: own(polish(LINKS, { shaded: true })), round: own(polish(LINKS)), flank: own(polish(FLANK)), sides: own(polish(FLANK, { shaded: true })), ring: own(polish(LANDS, { shaded: true })),
+    links: own(polish(LINKS, { shaded: true })), round: own(polish(LINKS)), flank: own(polish(FLANK, { lamps: LAMPS })), sides: own(polish(SIDES, { shaded: true, lamps: LAMPS })), cover: own(polish(LINKS, { shaded: true, lamps: LAMPS })), ring: own(polish(LANDS, { shaded: true })),
     band: own(brushed('band', { shaded: true })), top: own(brushed('satin')),
     lines, scratches,
     dispose() { for (const m of made) m.dispose(); for (const t of Object.values(maps)) t.dispose(); },
@@ -80,8 +84,8 @@ function trimOf(S, M, gild) {
   const p = (light, more) => gild(S.polish(light, more));
   const set = M.polished.clone(); set.color.set(STEEL); set.roughness = 0.1;       // the claws of set stones have a light of their own (kit/gems.js), over a plain polish
   return {
-    polished: p(LINKS), polishedAO: p(LINKS, { shaded: true }), groove: p(LINKS, { tone: GROOVE }), satin: gild(S.brushed('band')),
-    body: p(LANDS), flat: p(LANDS), rib: p(LANDS, { shaded: true }),
+    polished: p(LINKS), polishedAO: p(LINKS, { shaded: true }), groove: p(LINKS, { tone: GROOVE }), end: p(FLANK, { lamps: LAMPS }), crest: p(SIDES, { lamps: LAMPS }), satin: gild(S.brushed('band')),
+    body: p(LANDS), flat: p(LANDS, { lamps: LAMPS }), rib: p(RIBS, { shaded: true, lamps: LAMPS }),
     facet: p(HAND, { tone: 1.35 }), stick: p(STICK, { tone: 1.35 }), hub: p(FACE), numeral: p(FACE), bright: p(FACE, { tone: 1.15 }), set: gild(set),
   };
 }

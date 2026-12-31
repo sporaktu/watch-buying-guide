@@ -314,8 +314,8 @@ export default (size) => {
     const tube = lathe([[[TUBE_R, -0.9], [TUBE_R, 0.05]]], { segs: 64 });
     const g = new THREE.Group();
     g.name = 'crown';
-    g.add(part(teeth(), metal.polishedAO, 'crown teeth'), part(merge([body, dome()]), metal.polished, 'crown end'),
-      part(crownShield(), metal.polished, 'crown shield'), part(tube, metal.tube || M.polished, 'crown tube'));
+    g.add(part(teeth(), metal.polishedAO, 'crown teeth'), part(merge([body, dome()]), metal.end, 'crown end'),
+      part(crownShield(), metal.crest, 'crown shield'), part(tube, metal.tube || M.polished, 'crown tube'));
     g.rotation.y = Math.PI / 2;
     g.position.set(D.crownX0, 0, D.crownZ);
     return g;
