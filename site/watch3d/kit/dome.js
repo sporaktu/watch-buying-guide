@@ -370,21 +370,29 @@ else console.warn('watch3d: this three.js words its lamps in another way; a dome
 const blank = () => ({ domeMap: { value: null }, domeFrom: { value: new THREE.Matrix4() }, domeSize: { value: new THREE.Vector4() }, domeLamp: { value: [0, 1, 2].map(() => new THREE.Vector4()) } });
 Object.assign(THREE.ShaderLib.physical.uniforms, blank());
 
+/** When the page has a moment free. */
+export const soon = (f) => { if (typeof requestIdleCallback === 'function') requestIdleCallback(f, { timeout: 500 }); else setTimeout(f, 60); };
+const FADE = 500;      // it comes in over half a second where it was not there before
+/** Runs a generator in slices of 5 ms, each in a free moment, and hands on what it made; nothing when it is no longer wanted. */
+const sliced = (run, wanted, done) => soon(function slice() {
+  if (!wanted()) { done(null); return; }
+  for (const until = performance.now() + 5; performance.now() < until;) { const { done: made, value } = run.next(); if (made) { done(value); return; } }
+  soon(slice);
+});
+
 /** The lens of the watch that is worn. frozen: the clock is held, for pictures: nothing is left for later.
  *  ready: told when its shaders have been built, as a frame must then be drawn. size: the most cells a side of its table. */
 /** What the stage's key lamp does under a domed crystal in the watch-only view (kit/stage.js) and in the comparison (kit/bench.js): about as soft as
  *  the shadows it throws. The room's many small lamps and its windows add nothing: from all sides at once, what one takes from a place another gives back. */
 export const keyOnly = (key, since = 0) => [{ dir: key.position.clone().sub(key.target.position).toArray(), share: 1, wide: 4, much: Math.min(1, Math.max(0.01, (performance.now() - since) / FADE)) }, NONE, NONE];
-const NONE = { dir: [0, 0, 1], share: 0, wide: 0 }, FADE = 500;      // since: when it was ready, for it comes in over half a second
+const NONE = { dir: [0, 0, 1], share: 0, wide: 0 };
 export const CASE = 384;      // cells a side for that lamp: it never moves against the watch, so its table is made once
 
-/** When the page has a moment free. */
-export const soon = (f) => { if (typeof requestIdleCallback === 'function') requestIdleCallback(f, { timeout: 500 }); else setTimeout(f, 60); };
-
-/** domes: only what a domed crystal does, and nothing for a magnifier on a flat one. */
-export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, domes = false }) {
+/** gently: a lamp's first table under a glass is made in slices of a few milliseconds, and what it does then comes in slowly: the view that opens is not held for it.
+ *  domes: only what a domed crystal does, and nothing for a magnifier on a flat one. */
+export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, gently = false, domes = false }) {
   const given = blank(), { domeMap, domeFrom, domeSize, domeLamp } = given, inv = new THREE.Matrix4(), v = new THREE.Vector3();
-  let half = null, across = 0, group = null, glass, under = null, ties = new Map(), on = false, building = null, cost = 0, last = 0, has = ['', '', ''], tables = [null, null, null];
+  let half = null, across = 0, group = null, glass, under = null, ties = new Map(), on = false, building = null, cost = 0, last = 0, has = ['', '', ''], tables = [null, null, null], coming = ['', '', ''], born = [0, 0, 0], come = false, rising = 0;
   const long = (m) => !!m.defines && 'DOME_LENS' in m.defines;
   const compile = (o, i, m) => {      // m on that part alone, in the light of the whole scene
     const was = o.material; o.material = Array.isArray(was) ? was.map((x, k) => (k === i ? m : x)) : m;
@@ -403,6 +411,8 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
     });
     return found;
   }
+  /** Reads the crystal and finds what lies under it. */
+  function study() { if (!group || glass !== undefined) return; glass = read(group); if (domes && glass && glass.flat) glass = null; if (glass) { under = find(); ties = new Map([...under.keys()].map((m) => [m, null])); } }
   const lengthen = (m, [o, i]) => { if (long(m)) return; m.defines = { ...m.defines, DOME_LENS: '' }; m.needsUpdate = true; compile(o, i, m); };
   /** The longer shaders, each built on a stand-in for its material while the picture goes on (as in kit/sharp.js). */
   function build() {
@@ -424,17 +434,25 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
   }
   function cancel() { if (!building) return; const { twins, timer } = building; building = null; clearTimeout(timer); for (const [, t] of twins) t.dispose(); }
   function shorten() { cancel(); if (under) for (const m of under.keys()) if (long(m)) { m.defines = { ...m.defines }; delete m.defines.DOME_LENS; m.needsUpdate = true; } on = false; }
+  /** One lamp's table in free moments. It is dropped when another is asked for meanwhile, or the watch is taken off. */
+  function slowly(k, key, how) {
+    if (coming[k] === key) return; coming[k] = key;
+    sliced(traced(...how), () => coming[k] === key, (made) => { if (!made) return; tables[k] = made; has[k] = key; coming[k] = ''; born[k] = performance.now(); come = true; ready(); });
+  }
   /** What each lamp's light does under this glass, as far as it is not known yet. passing: the lamps are on their way, and it may be a little behind. */
   function work(lamps, passing) {
-    let fresh = false; const now = performance.now(), wait = passing && now - last < cost * 8;
+    let fresh = come, young = false; come = false; const now = performance.now(), wait = passing && now - last < cost * 8;
     lamps.forEach(({ dir, share, wide, much = 1 }, k) => {
       const w = domeLamp.value[k]; v.set(...dir).transformDirection(inv); const high = Math.asin(v.z) / D;
       if (!(share > 0) || !wide || high < 2) { w.set(0, 0, 1, 0); return; }
       const turn = glass.round && !glass.lens ? 0 : Math.atan2(v.y, v.x), key = `${high.toFixed(passing ? 0 : 1)}|${wide}|${(turn / D).toFixed(0)}|${passing && has[k] ? 'loosely' : ''}`;
-      w.set(v.x, v.y, v.z, much);
+      const rise = born[k] ? Math.min(1, Math.max(0.01, (now - born[k]) / FADE)) : 1; w.set(v.x, v.y, v.z, much * rise); young ||= rise < 1;
+      if (gently && !frozen && !has[k]) { w.w = 0; slowly(k, key, [glass, high, wide, turn, size, false]); return; }
+      coming[k] = '';
       if (key === has[k] || (wait && has[k])) return;
       const t0 = performance.now(); tables[k] = trace(glass, high, wide, turn, key.endsWith('loosely') ? LOOSE : size, key.endsWith('loosely')); has[k] = key; fresh = true; last = performance.now(); cost = last - t0;
     });
+    if (young && !rising) rising = setTimeout(() => { rising = 0; ready(); }, 16);      // the picture goes on until it is all there, on a watch that stands still too
     if (!fresh && domeMap.value) return;
     // all of them in one picture, as large as the finest of them
     const n = Math.max(96, ...tables.map((t, k) => (t && domeLamp.value[k].w ? t.n : 0)));
@@ -443,31 +461,26 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
     domeMap.value.needsUpdate = true;
   }
   return {
-    wear(g) { this.bare(); group = g; glass = undefined; },
-    bare() { shorten(); for (const [m, u] of ties) if (u) Object.assign(u, blank()); ties = new Map(); under = null; group = null; has = ['', '', '']; tables.fill(null); },
-    /** Reads the crystal and finds what lies under it, if that is not done: before() does it too, but this can be had in a free moment of its own. */
-    study() {
-      if (!group || glass !== undefined) return; glass = read(group); if (domes && glass && glass.flat) glass = null;
-      if (glass) { under = find(); ties = new Map([...under.keys()].map((m) => [m, null])); }
-    },
-    /** One lamp's table in slices of a few milliseconds, each in a free moment: before() then finds it made. done: when it is, or when there is nothing to make. */
+    wear(g) { this.bare(); group = g; glass = undefined; if (gently) study(); },
+    bare() { shorten(); for (const [m, u] of ties) if (u) Object.assign(u, blank()); ties = new Map(); under = null; group = null; has = ['', '', '']; tables.fill(null); coming = ['', '', '']; born = [0, 0, 0]; clearTimeout(rising); rising = 0; },
+    /** Reads the crystal, finds what lies under it and makes one lamp's table, all in free moments: before() then finds it made. done: when it is, or when there is
+     *  nothing to make, or the watch was taken off meanwhile. */
     prepare([lamp], done) {
-      const mine = group, D3 = new THREE.Vector3(); let run = null, key = '';
-      const slice = () => {
-        if (group !== mine || !mine || (run && glass === undefined)) { done(); return; }      // taken off meanwhile, or in another light: before() makes it when it is asked for
-        if (glass === undefined) { this.study(); soon(slice); return; }
-        if (!glass) { done(); return; }
-        if (!run) { inv.copy(group.matrixWorld).invert(); D3.set(...lamp.dir).transformDirection(inv); const high = Math.asin(D3.z) / D, turn = glass.round && !glass.lens ? 0 : Math.atan2(D3.y, D3.x); key = `${high.toFixed(1)}|${lamp.wide}|${(turn / D).toFixed(0)}|`; run = traced(glass, high, lamp.wide, turn, size, false); }
-        for (const until = performance.now() + 5; performance.now() < until;) { const { done: made, value } = run.next(); if (made) { tables[0] = value; has[0] = key; done(); return; } }
-        soon(slice);
-      };
-      soon(slice);
+      const mine = group, same = () => !!mine && group === mine;
+      soon(() => {
+        if (same()) study(); if (!same() || !glass) { done(); return; }
+        soon(() => {
+          if (!same() || !glass) { done(); return; }
+          inv.copy(group.matrixWorld).invert(); const way = new THREE.Vector3(...lamp.dir).transformDirection(inv), high = Math.asin(way.z) / D, turn = glass.round && !glass.lens ? 0 : Math.atan2(way.y, way.x);
+          sliced(traced(glass, high, lamp.wide, turn, size, false), () => same() && glass, (made) => { if (made) { tables[0] = made; has[0] = `${high.toFixed(1)}|${lamp.wide}|${(turn / D).toFixed(0)}|`; } done(); });
+        });
+      });
     },
     /** Before every frame. lamps: the stage's three in their order, each { dir, share, wide }: the way to it in the scene, how strong it
      *  is, and how many degrees across; or null in a light that is too soft or too even for any of this. */
     before(lamps, passing) {
       if (!lamps || !group) { if (on) shorten(); return; }
-      this.study(); if (!glass) return;
+      study(); if (!glass) return;
       inv.copy(group.matrixWorld).invert(); camera.updateMatrixWorld(); domeFrom.value.multiplyMatrices(inv, camera.matrixWorld);
       domeSize.value.set(glass.W + 0.4, glass.low(0, 0), glass.dial, WIDE * glass.R);
       work(lamps, passing);
@@ -482,7 +495,7 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
     /** For the checks: null where the crystal is flat; else how much it falls, and for each lamp the darkest and the brightest it leaves on the dial within 0.9 of the glass. */
     get now() {
       if (!group || !glass) return null;
-      return { drop: glass.drop, round: glass.round, flat: !!glass.flat, magnifier: glass.lens ? [glass.lens.x, glass.lens.y] : null, on: on && !building, lamps: domeLamp.value.map((w, k) => { if (!w.w || !tables[k]) return null; let a = 9, b = 0; const { n, data } = tables[k], c = WIDE * glass.R / n * 2; for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n + 0.5) * c - WIDE * glass.R, (Math.floor(i / n) + 0.5) * c - WIDE * glass.R); if (r < 0.9 * glass.W) { a = Math.min(a, data[i]); b = Math.max(b, data[i]); } } return { high: +(Math.asin(w.z) / D).toFixed(1), way: +(Math.atan2(w.x, w.y) / D).toFixed(1), least: +a.toFixed(3), most: +b.toFixed(3) }; }) };
+      return { drop: glass.drop, round: glass.round, flat: !!glass.flat, magnifier: glass.lens ? [glass.lens.x, glass.lens.y] : null, on: on && !building && !coming.some(Boolean), lamps: domeLamp.value.map((w, k) => { if (!w.w || !tables[k]) return null; let a = 9, b = 0; const { n, data } = tables[k], c = WIDE * glass.R / n * 2; for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n + 0.5) * c - WIDE * glass.R, (Math.floor(i / n) + 0.5) * c - WIDE * glass.R); if (r < 0.9 * glass.W) { a = Math.min(a, data[i]); b = Math.max(b, data[i]); } } return { high: +(Math.asin(w.z) / D).toFixed(1), way: +(Math.atan2(w.x, w.y) / D).toFixed(1), least: +a.toFixed(3), most: +b.toFixed(3) }; }) };
     },
     dispose() { this.bare(); if (domeMap.value) domeMap.value.dispose(); domeMap.value = null; },
   };
