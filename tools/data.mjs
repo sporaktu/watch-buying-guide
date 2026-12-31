@@ -38,7 +38,7 @@ import { checkPrices } from './prices-check.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(repo, 'site', 'data');
-const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases', 'benchmarks', 'movements', 'steel'];
+const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases', 'benchmarks', 'movements', 'steel', 'duties'];
 const SEP = ' · ';
 
 const read = (name) => readFileSync(path.join(dir, name + '.json'), 'utf8');
@@ -386,6 +386,7 @@ async function checkSteel(rawText, S, bad) {
 // of every watch in site/watches.js has an entry, even if it says that no price was found.
 const STATES = ['request', 'discontinued', 'unknown'], READ = ['maker', 'archive', 'dealer', 'press'];
 async function watchList(prices, bad) {
+  const { sellers } = JSON.parse(read('duties'));
   const w = { window: {} }, out = {};
   vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
   const from = (...p) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...p)).href);
@@ -407,10 +408,12 @@ async function watchList(prices, bad) {
   };
   for (const id of Object.keys(prices)) if (!ids.includes(id)) bad(`watch-prices.json: "${id}" isn't a watch in site/watches.js`);
   const entry = (e, at) => {
-    const FIELDS = ['state', 'amount', 'currency', 'by', 'source', 'url', 'date', 'year', 'note', 'every', 'duty'];
+    const FIELDS = ['state', 'amount', 'currency', 'by', 'source', 'url', 'date', 'year', 'note', 'every', 'direct', 'offer', 'vat'];
     for (const k of Object.keys(e)) if (!FIELDS.includes(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
-    // duty: what the price says of import duty, where its currency alone would mislead (js/pay.js, docs/sales-tax.md).
-    if (e.duty !== undefined && !['paid', 'extra'].includes(e.duty)) bad(`${at}: duty is "paid" (the maker says US tax and duty are in this price) or "extra" (a US dollar price with duty on top)`);
+    // What a total is worked from (js/pay.js, docs/sales-tax.md).
+    if (e.direct !== undefined && !sellers[e.direct]) bad(`${at}: direct names a seller in data/duties.json`);
+    if (e.offer !== undefined && !(e.offer > 0 && e.offer < e.amount)) bad(`${at}: offer is a lower amount in the same currency`);
+    if (e.vat !== undefined && !(e.vat > 0 && e.vat < 30)) bad(`${at}: vat is the percentage in the amount that a US order doesn't pay`);
     if (e.state !== undefined && !STATES.includes(e.state)) bad(`${at}: state is ${STATES.join(', ')}, or left out for a watch with a price`);
     if (!/^\d{4}-(0[1-9]|1[0-2])-\d\d$/.test(e.date || '')) bad(`${at}: date is the day it was checked, like 2026-12-22`);
     if (e.amount !== undefined ? !(typeof e.amount === 'number' && e.amount > 0) : !e.state) bad(`${at}: amount should be the price as a number`);
@@ -550,6 +553,7 @@ export async function build({ check = false } = {}) {
   const tagged = P.picks.map((p) => { const q = structuredClone(p); tagPick(q, steel); return q; });
   for (const p of P.picks) {
     if (keys.has(p.key)) bad(`picks.json: the key "${p.key}" is used twice`);
+    if (p.state !== undefined && p.state !== 'discontinued') bad(`picks.json: ${p.key}: state is "discontinued" (no total on an old list price), or left out`);
     keys.add(p.key);
     photo(p.img, `picks.json: ${p.key}`);
     const row = P.rows[p.brandKey] || p.brandKey;

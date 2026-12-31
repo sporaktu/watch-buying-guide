@@ -7,7 +7,7 @@
 // lists show plain names. When the words are ready they are in window.WBMPrices and the document gets a wbm-prices event,
 // for the scripts that are not modules (watch3d.js, dials.js) and the kit, which is handed them by the page.
 
-import { OFF, money as dollars, openWords, payFor, totalWords } from './pay.js';
+import { OFF, payFor, sumWords, totalWords } from './pay.js';
 import { CURRENCIES, formatApprox, getRates, parseProsePrices, rateNoteShort, startRates } from './usd.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -93,7 +93,7 @@ export function makePrices(list, rates = null) {
   /** What that comes to, to stand after it: "$9,308 with tax" (js/pay.js; the list says whose tax). '' where no total is shown. */
   function priceTotal(ids) {
     const at = !OFF && listed(ids), sum = at && payFor(at.e);
-    return !sum ? '' : sum.total == null ? openWords(sum) : `${dollars(sum.total)} with tax`;
+    return sum ? sumWords(sum, undefined, true) : '';
   }
   /** The market figures for what it wears: { for, grey, used } of its group of versions, or null where none was looked up. */
   function group(id, worn = {}) {
@@ -117,7 +117,7 @@ export function makePrices(list, rates = null) {
   return {
     entry, choices, price, priceTotal, count,
     /** What the price of what it wears comes to, in a few words, to stand after it; '' where no total is shown. */
-    total: (id, worn) => (OFF ? '' : totalWords(entry(id, worn))),
+    total: (id, worn, offer) => (OFF ? '' : totalWords(entry(id, worn), undefined, offer)),
     /** A watch's entry in a native list, where only text fits: "Rolex Datejust 41 · from $8,950 · 114 versions". */
     listName: (ids, name) => [name, price(ids), choices(ids)].filter(Boolean).join(' · '),
     /** The price of what it wears, with whose price it is and when: "$8,950 list price, Dec 2026"; tight, "$8,950 list, Dec 2026". */
@@ -174,7 +174,7 @@ export function start() {
   const cool = (m) => Promise.all([import('./cool.js'), m.data('movements')]).then(([c, list]) => { window.WBMCool = c.makeCool(list); }, (e) => { console.warn('No marks for cool movements.', e); });
   const steel = (m) => Promise.all([import('./steel.js'), m.data('steel')]).then(([s, list]) => { window.WBMSteel = s.makeSteel(list); }, (e) => { console.warn('No marks for 904L steel.', e); });
   // The totals are drawn by pay-view.js, for this file's own scripts and for those that are not modules (window.WBMPay).
-  const pay = () => import('./pay-view.js').then((p) => { window.WBMPay = p; }, (e) => { console.warn('No totals with tax.', e); });
+  const pay = () => import('./pay-view.js').then((p) => { window.WBMPay = p; return p.ready; }, (e) => { console.warn('No totals with tax.', e); });
   return asked || (asked = import('./data.js').then((m) => Promise.all([m.data('watch-list'), cool(m), steel(m), startRates(), pay()])).then(([list]) => {
     savedList = list;
     publish();

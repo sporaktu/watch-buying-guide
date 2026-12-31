@@ -1,17 +1,20 @@
 #!/usr/bin/env node
-// Checks the totals with sales tax (site/js/pay.js and pay-view.js, docs/sales-tax.md), first the sums in node, then in
+// Checks the totals: sales tax, and import duty and fees on a watch bought from abroad (site/js/pay.js and pay-view.js,
+// data/duties.json, docs/sales-tax.md), first the sums in node, then in
 // headless Chromium on a served copy of the site:
 //   1. a browser with nothing kept gets Georgia's state rate, and a US price gets one tax line and no duty line;
 //   2. a changed rate survives a reload and is in the card, the bar, the list of watches, the comparison and a picks card;
 //   3. with storage blocked nothing throws and a changed rate lasts for the visit;
 //   4. 0% works;
-//   5. a price with duty still to be added has no total;
-//   6. the list of watches and the picks come in the same order with totals on and off (?tax=off).
+//   5. a price bought from abroad shows its duty, fees and tax, with the date the rates were read; Horage's shows the offer;
+//   6. the list of watches and the picks come in the same order with totals on and off (?tax=off);
+//   7. totals are read out in whole dollars, with cents only in "How it adds up", and a watch no longer sold new has none.
 //
 //   node tools/price-check.mjs [site-url]        without an address only the sums      (settings: tools/watch3d-browser.mjs)
 
 import { readFileSync } from 'node:fs';
-import { payFor, cleanTax, priceFromWords, DEFAULT_TAX, money } from '../site/js/pay.js';
+import { payFor, cleanTax, priceFromWords, DEFAULT_TAX, money, whole, totalWords } from '../site/js/pay.js';
+import { isFreshRates } from '../site/js/usd.js';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 
@@ -25,26 +28,60 @@ await lib.run(async () => {
 
   // ---- The sums, to the cent. Written out here, not worked by pay.js, so that a slip in it shows.
   check(DEFAULT_TAX.rate === 4 && DEFAULT_TAX.name === 'Georgia', 'the default is Georgia’s state rate, 4%');
-  const sum = (p, rate) => payFor(p, { rate, name: 'Test' });
-  const same = (s, base, tax, total, what) => check(!!s && s.base === base && s.lines.length === 1 && s.lines[0].id === 'tax' && s.lines[0].amount === tax && s.total === total,
-    `${what}: ${money(base)} + ${money(tax)} = ${money(total)}${s && s.total != null ? '' : ' (no total)'}`);
+  const duties = JSON.parse(readFileSync(new URL('../site/data/duties.json', import.meta.url), 'utf8'));
+  const live = JSON.parse(readFileSync(new URL('../site/data/rates.json', import.meta.url), 'utf8'));
+  // Fixed exchange rates, so that the sums below don't move with the day's.
+  const book = { duties, rates: { date: '2026-12-24', to: 'USD', rates: { CHF: 1.156341, EUR: 1.0695, GBP: 1.277503 } } };
+  const sum = (p, rate, b = book) => payFor(p, { rate, name: 'Test' }, b);
+  // The lines as "id amount", in order, and the total: base and lines add up to it, to the cent.
+  const same = (s, base, lines, total, what) => {
+    const got = s && s.total != null ? [s.base, s.lines.map((l) => `${l.id} ${l.amount}`).join(', '), s.total] : null;
+    const adds = !!got && Math.round(s.base * 100) + s.lines.reduce((n, l) => n + Math.round(l.amount * 100), 0) === Math.round(s.total * 100);
+    check(adds && JSON.stringify(got) === JSON.stringify([base, lines, total]), `${what}: ${money(base)}, ${lines} = ${money(total)}${adds ? '' : ` (got ${JSON.stringify(got)})`}`);
+  };
+  const first = (id) => (data[id].versions ? Object.values(data[id].versions)[0] : data[id]);
   const royal = priceOf('tudor-royal-gold', 'M2840D1A0-0001');
-  same(sum(royal, 4), 3675, 147, 3822, 'Tudor Royal 40 at 4%');
-  same(sum(royal, 8.9), 3675, 327.08, 4002.08, 'Tudor Royal 40 at 8.9% (half a cent goes up)');
-  same(sum(royal, 0), 3675, 0, 3675, 'Tudor Royal 40 at 0%');
-  same(sum({ amount: 1980 }, 7.5), 1980, 148.5, 2128.5, 'a $1,980 price at 7.5%');
-  for (const id of ['horage-supersede', 'horage-decaflux', 'horage-supersede-dual-time']) {
-    const s = sum(priceOf(id), 4);
-    check(!!s && s.total === null && s.why === 'paid', `${id}: the maker says duty is included, and no total is made from a franc price yet`);
-  }
-  check(sum(priceOf('anordain-model-1-porcelain', Object.keys(data['anordain-model-1-porcelain'].versions)[0]), 4).total === null, 'a price in pounds gets no total');
-  check(sum({ amount: 1290, duty: 'extra' }, 4).total === null, 'a dollar price with duty on top gets no total');
+  same(sum(royal, 4), 3675, 'tax 147', 3822, 'Tudor Royal 40 at 4%');
+  same(sum(royal, 8.9), 3675, 'tax 327.08', 4002.08, 'Tudor Royal 40 at 8.9% (half a cent goes up)');
+  same(sum(royal, 0), 3675, 'tax 0', 3675, 'Tudor Royal 40 at 0%');
+  same(sum({ amount: 1980 }, 7.5), 1980, 'tax 148.5', 2128.5, 'a $1,980 price at 7.5%');
+  check(!sum(royal, 4).estimate && sum(royal, 4).notes.join(' ') === 'US price. No import duty to add.', 'a US price has no duty line');
+  const horage = sum(priceOf('horage-supersede'), 4);
+  same(horage, 6348.31, 'tax 253.93', 6602.24, 'Horage Supersede Date, CHF 5,490 list, duty included');
+  same(horage.offer, 4613.8, 'tax 184.55', 4798.35, 'its offer, CHF 3,990');
+  check(horage.notes.join(' ').includes('Duty included, says Horage.') && horage.notes.join(' ').includes('ask before buying'), 'and says that Horage’s pages disagree');
+  same(sum(priceOf('horage-supersede-dual-time'), 4), 6926.48, 'tax 277.06', 7203.54, 'Horage Supersede Dual Time');
+  same(sum(priceOf('horage-decaflux'), 4), 3688.73, 'tax 147.55', 3836.28, 'Horage DecaFlux');
+  same(sum(first('anordain-model-1-porcelain'), 4), 2810.51, 'duty 351.31, fees 52.08, tax 112.42', 3326.32, 'anOrdain Model 1 porcelain, £2,200');
+  same(sum(first('anordain-model-1-plum-fume'), 4), 3826.12, 'duty 478.27, fees 52.08, tax 153.04', 4509.51, 'anOrdain Model 1 plum fumé, £2,995');
+  same(sum(first('baltic-aquascaphe-blue-gilt'), 4), 711.22, 'duty 88.9, fees 18.88, tax 28.45', 847.45, 'Baltic Aquascaphe, €665');
+  same(sum(first('stowa-marine-41'), 4), 2128.31, 'vat -339.81, duty 223.56, fees 18.88, tax 71.54', 2102.48, 'Stowa Marine, €1,990 with German VAT');
+  same(sum({ amount: 1290, direct: 'circula' }, 4), 1290, 'charge 99, tax 55.56', 1444.56, 'Circula, with its flat $99');
+  same(sum({ amount: 1980, direct: 'formex' }, 4), 1980, 'tax 79.2', 2059.2, 'Formex, duty included');
+  const brew = sum(first('brew-metric'), 4);
+  same(brew, 475, 'tax 19', 494, 'Brew');
+  check(brew.notes.includes('Duty not known.'), 'and says duty is not known');
+  check(sum({ amount: 4000, currency: 'AUD' }, 4).total === null && sum({ amount: 4000, currency: 'EUR', by: 'dealer', direct: 'stowa' }, 4).total === null, 'a price in a third country, or a dealer’s abroad, gets no total');
+  check(sum(priceOf('horage-supersede'), 4, { duties, rates: null }).why === 'norate', 'with no fresh exchange rate a franc price gets no total');
   check(sum({ state: 'unknown' }, 4) === null && sum(null, 4) === null, 'no price, no total');
+  const gone = priceOf('gmt-master-ii', '126710BLRO-0001');
+  check(gone.state === 'discontinued' && gone.amount > 0 && sum(gone, 4) === null && totalWords(gone) === '', 'a watch no longer sold new has no total on its last list price');
+  check(whole(6602.24) === '$6,602' && whole(4798.35) === '$4,798' && whole(2128.5) === '$2,129', 'a total is read out in whole dollars');
+  const paid = sum({ amount: 1245, direct: 'farer' }, 4);
+  same(paid, 1245, 'duty 155.63, tax 49.8', 1450.43, 'Farer, duty paid with no other import charge');
+  check(paid.notes.includes('Customs fees included, says Farer.'), 'and says Farer says so');
+  check(sum({ amount: 2600, direct: 'farer' }, 4).lines.some((l) => l.id === 'fees'), 'over $2,500, where Farer says more may follow, the fee line is back');
+  for (const id of ['baltic', 'serica']) check(sum({ amount: 1000, direct: id }, 4).lines.some((l) => l.id === 'fees' && l.label.includes('may not apply')), `${id}: the fee line stays, marked “may not apply”`);
   check(cleanTax({ rate: 0 }) !== null && cleanTax({ rate: -1 }) === null && cleanTax({ rate: 26 }) === null && cleanTax({ rate: '4' }) === null, 'a kept rate is a number from 0 to 25');
   check(priceFromWords('CHF 5,490').currency === 'CHF' && priceFromWords('about $1,700').about === true && priceFromWords('No US list price') === null, 'prices written in words are read');
   if (!url) return lib.finish(reasons);
 
   const base = url.replace(/\/?$/, '/'), watch = 'watch/tudor-royal-gold/?seed=usual';
+  // What a page reads today: the rates on file. Older than two weeks and a price from abroad shows no total.
+  const today = { duties, rates: isFreshRates(live) ? live : null };
+  const comes = (p, rate) => { const s = payFor(p, { rate, name: 'Test' }, today); return s.total == null ? 'no total' : whole(s.total); };
+  const exact = (p, rate) => money(payFor(p, { rate, name: 'Test' }, today).total);   // as “How it adds up” has it
+  const cents = /\$[\d,]+\.\d\d/;   // no total outside “How it adds up” has any
   const kept = (rate, name) => `localStorage.setItem('wbm-tax', ${JSON.stringify(JSON.stringify({ rate, name }))})`;
   const text = (sel) => `[...document.querySelectorAll(${JSON.stringify(sel)})].map((e) => e.textContent).join(' | ').replace(/\\s+/g, ' ')`;
 
@@ -56,7 +93,7 @@ await lib.run(async () => {
       if (path.startsWith('watch/')) await until(`document.querySelector('.r-figures .r-pay dd') && window.WBMPrices`);
     };
     const card = () => ev(text('.r-figures')), bar = () => ev(text('.r-bar-cost'));
-    const total = (rate) => money(Math.round(6325 * 100 + 6325 * rate) / 100);   // $6,325, the Royal the page opens in (M2840D1A3, steel and gold)
+    const total = (rate) => whole(Math.round(6325 * 100 + 6325 * rate) / 100);   // $6,325, the Royal the page opens in (M2840D1A3, steel and gold)
     const list = async () => {
       await ev(`(document.querySelector('.r-pick-b') || document.querySelector('.wl-btn')).click()`);
       await until(`document.querySelector('.wl-total')`, 10000);
@@ -77,12 +114,15 @@ await lib.run(async () => {
       rate.value = '7.5'; name.value = 'Fulton County'; d.querySelector('form').requestSubmit(); })()`);
     await until(`(${text('.r-figures')}).includes('7.5%')`, 5000);
     check((await card()).includes(total(7.5)) && (await bar()).includes(total(7.5)), `the change shows at once: ${total(7.5)}`);
+    check(!cents.test(await card()) && !cents.test(await bar()), 'and neither the card nor the bar has cents');
     await open(watch);
     c = await card();
     check(c.includes(total(7.5)) && c.includes('Fulton County tax, 7.5%'), 'the rate and its name survive a reload');
     let l = await list();
     check(l.note.includes('Fulton County') && l.note.includes('7.5%'), `the list of watches names the rate (${l.note})`);
-    check(l.rows.includes('with tax') && l.rows.includes('plus import duty and tax'), 'the list has totals, and none where duty is still to be added');
+    check(l.rows.includes('with tax') && l.rows.includes('with duty and tax, estimate') && l.rows.includes('no US total'), 'the list has totals, estimates with duty, and none for a price not for a US buyer');
+    const totals = await ev(text('.wl-row .wl-total'));   // a list price may have its own cents ($79.95); a total has none
+    check(totals.includes('with tax') && !cents.test(totals), 'nor has a total in the list');
     const on = l.order;
     await open(watch + '&tax=off');
     await until(`document.querySelector('.r-figures dd')`);
@@ -94,7 +134,9 @@ await lib.run(async () => {
     await open('watch/tudor-royal-gold/?seed=usual&compare=tudor-royal-gold,horage-supersede');
     await until(`(${text('.cmp-price')}).includes('tax')`);
     let p = await ev(text('.cmp-price'));
-    check(p.includes(total(7.5)) && p.includes('Fulton County'), `the comparison has ${total(7.5)} with the kept rate (${p.slice(0, 160)})`);
+    check(p.includes(total(7.5)) && p.includes('Fulton County') && !cents.test(p), `the comparison has ${total(7.5)} with the kept rate, no cents (${p.slice(0, 160)})`);
+    const franc = priceOf('horage-supersede');
+    check(p.includes(comes(franc, 7.5)) && (!today.rates || p.includes(comes({ ...franc, amount: franc.offer }, 7.5))), `and the Horage’s ${comes(franc, 7.5)}, with its offer`);
     await ev(kept(0, 'None'));
     await ev(`window.dispatchEvent(new StorageEvent('storage', { key: 'wbm-tax' }))`);
     await until(`(${text('.cmp-price')}).includes('0%')`, 5000);
@@ -106,13 +148,48 @@ await lib.run(async () => {
     await until(`document.querySelector('.card .pay-total')`);
     const picks = await ev(`JSON.stringify([...document.querySelectorAll('.card')].map((e) => e.textContent.replace(/\\s+/g, ' ')))`).then(JSON.parse);
     const formex = picks.find((t) => t.includes('Essence 39') && t.includes('$1,980'));
-    check(!!formex && formex.includes('$2,128.50') && formex.includes('Fulton County'), 'a picks card has the total with the kept rate');
+    check(!!formex && formex.includes('$2,129') && !formex.includes('$2,129.') && formex.includes('Fulton County'), 'a picks card has the total with the kept rate');
     const farer = picks.find((t) => t.includes('Resolute III'));   // Farer adds duty at its checkout
-    check(!!farer && farer.includes('No total yet. Import duty comes on top') && !farer.includes('estimated total'), 'a pick with duty on top has no total');
+    check(!!farer && ['$1,494', 'import duty, estimate at 12.5%', 'read 31 December 2026', 'Customs fees included, says Farer.'].every((w) => farer.includes(w)), 'a pick with duty on top has the duty, its date and a total');
     const names = `[...document.querySelectorAll('.card h3, .card h2')].map((e) => e.textContent).join('|')`, order = await ev(names);
     await open('picks/?seed=usual&tax=off');
     await until(`document.querySelector('.card')`);
     check((await ev(names)) === order && !(await ev(`document.querySelector('.pay-total')`)), 'the picks are the same, in the same order, without totals');
+    await open('picks/?seed=usual&page=1-20');   // every page: the discontinued picks are far down
+    await until(`/126710BLRO/.test(document.body.textContent) && /before the 134300/.test(document.body.textContent)`);   // built a page at a time
+    const all = await ev(`JSON.stringify([...document.querySelectorAll('.card')].map((e) => e.textContent.replace(/\\s+/g, ' ')))`).then(JSON.parse);
+    const gone2 = all.filter((t) => t.includes('126710BLRO') || (t.includes('Oyster Perpetual 41') && t.includes('before the 134300')));
+    check(gone2.length === 2 && gone2.every((t) => t.includes('last list price') && !t.includes('estimated total')), `picks no longer sold new have their old list price and no total (${gone2.length} of 2 found in ${all.length})`);
+    // Bought from abroad: the card says what is in the total, and the lines are one press away.
+    await ev('localStorage.clear()');
+    for (const [id, words] of [['horage-supersede', ['duty included, says Horage', 'offer of CHF 3,990, which may end']], ['anordain-model-1-porcelain', ['incl. duty estimate, fees and Georgia tax, 4%']], ['farer-resolute-iii', ['incl. duty estimate and Georgia tax, 4%']]]) {
+      await open(`watch/${id}/?seed=usual`);
+      const price = first(id);
+      c = await card();
+      if (!today.rates) { check(c.includes('no fresh exchange rate'), `${id}: stale rates, no total`); continue; }
+      check(!/\$[\d,]+\.\d\d/.test(c), `${id}: no cents in the card`);
+      check(c.includes(comes(price, 4)) && words.every((w) => c.includes(w)), `${id}: the card has ${comes(price, 4)} (${c.slice(0, 200)})`);
+      await ev(`document.querySelector('.r-figures [data-pay-sum]').click()`);
+      await until(`document.querySelector('.pay-sheet[open]')`, 5000);
+      const lines = await ev(text('.pay-sheet[open] .pay-block > *'));
+      if (!price.currency && price.direct) check(lines.includes(`${money(price.amount)}, `), `${id}: it starts from the seller’s price`);
+      check(lines.includes(exact(price, 4)) && (!price.currency || lines.includes('European Central Bank')) && (id.startsWith('horage') ? lines.includes('ask before buying') : lines.includes('read 31 December 2026')), `${id}: How it adds up has the lines (${lines.slice(0, 220)})`);
+    }
+    // No longer sold new: the old list price and the used market, and no total anywhere.
+    await open('picks/?seed=usual');
+    await ev(`localStorage.clear()`);
+    await page.goto(base + 'watch/gmt-master-ii/?seed=usual');
+    await until(`(${text('.r-figures')}).includes('Discontinued')`);
+    c = await card();
+    check(c.includes('Discontinued, was $') && !c.includes('Total') && !(await bar()).includes('with tax'), `discontinued: the card and the bar have no total (${c.slice(0, 160)})`);
+    const gl = await list();
+    // No row of today's list is of a watch with no version on sale, so the function the list asks is asked for one.
+    const gone = await ev(`JSON.stringify([WBMPrices.price(['oyster-perpetual-124300']), WBMPrices.priceTotal(['oyster-perpetual-124300']), WBMPrices.total('oyster-perpetual-124300')])`).then(JSON.parse);
+    check(gl.rows.includes('with tax') && gone[0].startsWith('Discontinued, was $') && gone[1] === '' && gone[2] === '', `discontinued: the list has the old price and no total for one (${JSON.stringify(gone)})`);
+    await page.goto(base + 'watch/tudor-royal-gold/?seed=usual&compare=gmt-master-ii,tudor-royal-gold');
+    await until(`(${text('.cmp-price')}).includes('with tax')`);
+    const sides = await ev(`JSON.stringify([...document.querySelectorAll('.cmp-price')].map((e) => e.textContent))`).then(JSON.parse);
+    check(/Discontinued|Was \$/.test(sides[0]) && !sides[0].includes('tax'), `discontinued: nor has the comparison (${sides[0]})`);
     check(!page.messages.some((m) => m.kind === 'exception' || m.kind === 'error'), `no errors on the way (${JSON.stringify(page.messages.filter((m) => m.kind === 'exception' || m.kind === 'error').slice(0, 3))})`);
   });
 
@@ -124,7 +201,7 @@ await lib.run(async () => {
     check(await until(`document.querySelector('.r-figures .r-pay dd')`), 'storage blocked: the total is there');
     await page.evaluate(`window.WBMPay.openTax(); (() => { const d = document.querySelector('.pay-dlg'); d.querySelector('input[type=number]').value = '6'; d.querySelector('form').requestSubmit(); })()`);
     await until(`document.querySelector('.r-figures').textContent.includes('6%')`);
-    check((await page.evaluate(text('.r-figures'))).includes('$6,704.50'), 'storage blocked: a changed rate lasts for the visit');
+    check((await page.evaluate(text('.r-figures'))).includes('$6,705'), 'storage blocked: a changed rate lasts for the visit');
     const threw = page.messages.filter((m) => m.kind === 'exception');
     check(!threw.length, `storage blocked: nothing throws (${JSON.stringify(threw.slice(0, 3))})`);
   });
