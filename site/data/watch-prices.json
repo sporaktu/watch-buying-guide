@@ -809,8 +809,8 @@
  },
  "farer-pembroke-iii": {
   "versions": {
-   "sailcloth": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "note": "Comes with the sailcloth strap and a second strap of your choice."},
-   "tan": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "note": "Comes with the sailcloth strap and a second strap of your choice."}
+   "sailcloth": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "duty": "extra", "duty": "extra", "note": "Comes with the sailcloth strap and a second strap of your choice."},
+   "tan": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "duty": "extra", "duty": "extra", "note": "Comes with the sailcloth strap and a second strap of your choice."}
   },
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
@@ -925,19 +925,19 @@
   ]
  },
  "horage-decaflux": {
-  "amount": 3190, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/decaflux-pr", "date": "2026-12-22", "note": "Made to order. Horage says the price includes US tax, duty and shipping.",
+  "amount": 3190, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/decaflux-pr", "date": "2026-12-22", "duty": "paid", "note": "Made to order. Horage says the price includes US tax, duty and shipping.",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "horage-supersede": {
-  "amount": 5490, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.horage.com/supersede-date", "date": "2026-12-22", "note": "Horage had it at CHF 3,990 that day.",
+  "amount": 5490, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.horage.com/supersede-date", "date": "2026-12-22", "duty": "paid", "note": "Horage had it at CHF 3,990 that day.",
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey listing found or opened; Chrono24 and WatchCharts refused (403)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403); Horology by the Sea 429. Results mostly Supersede GMT (different model)."}}
   ]
  },
  "horage-supersede-dual-time": {
-  "amount": 5990, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/supersede-dual-time", "date": "2026-12-27", "every": "polished and brushed center links cost the same", "note": "Horage had it at CHF 4,490 that day. Polished and brushed center links cost the same.",
+  "amount": 5990, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.shop.horage.com/product-page/supersede-dual-time", "date": "2026-12-27", "duty": "paid", "every": "polished and brushed center links cost the same", "note": "Horage had it at CHF 4,490 that day. Polished and brushed center links cost the same.",
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-27", "note": "The Watch Gallery's listing refused (403); no other new one found."}, "used": {"state": "unread", "date": "2026-12-27", "note": "No used listing of the Dual Time found or opened."}}
   ]
@@ -1192,13 +1192,13 @@
   }
  },
  "serica-6190-commando": {
-  "amount": 1290, "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
+  "amount": 1290, "duty": "extra", "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "serica-8315": {
-  "amount": 2450, "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
+  "amount": 2450, "duty": "extra", "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403); watchuseek bot paywall; the WatchCrunch listing returned 404. Search summaries suggest a used market exists."}}
   ]
@@ -1273,7 +1273,7 @@
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No listing could be read with a price and stock: Jomashop's page is out of stock and shows no price; Rubicon's shows $330 but no stock. Ashford and WatchNation refused (429)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "WatchCharts, eBay and Chrono24 refused (403). Bob's Watches lists none."}}
   ]},
  "studio-underd0g-watermel0n": {
-  "amount": 850, "by": "maker", "source": "Studio Underd0g", "url": "https://underd0g.com/products/01wmb", "date": "2026-12-22"
+  "amount": 850, "by": "maker", "source": "Studio Underd0g", "url": "https://underd0g.com/products/01wmb", "duty": "extra", "date": "2026-12-22"
  },
  "timex-q-marbella-blue": {
   "amount": 219, "by": "maker", "source": "Timex", "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400", "date": "2026-12-22"

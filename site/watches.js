@@ -248,6 +248,6 @@ window.WBMRow = id => {
   const [, name, note] = /^(.*?)(?: \(([^()]*(?:build|render)[^()]*)\))?$/.exec(w.listName);
   return {
     brand: w.brand, name: name.startsWith(w.brand + ' ') ? name.slice(w.brand.length + 1) : name,
-    note: note ? note.charAt(0).toUpperCase() + note.slice(1) : '', price: P ? P.price(ids) : '', choices: P ? P.choices(ids) : '', cool: C ? C.row(ids) : null, steel: S ? S.row(ids) : null,
+    note: note ? note.charAt(0).toUpperCase() + note.slice(1) : '', price: P ? P.price(ids) : '', total: P && P.priceTotal ? P.priceTotal(ids) : '', choices: P ? P.choices(ids) : '', cool: C ? C.row(ids) : null, steel: S ? S.row(ids) : null,
   };
 };
