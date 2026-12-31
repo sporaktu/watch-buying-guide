@@ -54,7 +54,7 @@ Once the custom domain is turned on, GitHub Pages serves only HTTP `301` redirec
 
 ### Stored settings (`localStorage` and `IndexedDB`)
 
-- **Stored settings will NOT carry over to the custom domain.** Browsers isolate `localStorage` (`wbm-tier`, `wbm-pf`, `wbm-map`, `wbm-news`, `wbm-dial-pin`, `wbm-dial-seen`, `wbm-wrist-*`, `wbm-3d-quality`, `wbm-3d-room`), `sessionStorage`, `IndexedDB` (`watch3d-pictures`), and `CacheStorage` strictly by origin (`https://sporaktu.github.io` vs `https://<domain>`).
+- **Stored settings will NOT carry over to the custom domain.** Browsers isolate `localStorage` (`wbm-tier`, `wbm-pf`, `wbm-map`, `wbm-news`, `wbm-dial-pin`, `wbm-dial-seen`, `wbm-tour-seen`, `wbm-wrist-*`, `wbm-3d-quality`, `wbm-3d-room`), `sessionStorage`, `IndexedDB` (`watch3d-pictures`), and `CacheStorage` strictly by origin (`https://sporaktu.github.io` vs `https://<domain>`).
 - **Can anything cheap move them?** No, not cleanly. Once GitHub Pages returns HTTP `301` for `sporaktu.github.io/watch-buying-guide/`, no JavaScript ever executes on the old origin again to read `localStorage` and pass it across origins. Building a temporary cross-origin migration page or URL-token handoff before the switch would delay cutover, leak preferences into URLs/history, still miss anyone who arrives after the 301 switch, and cannot cheaply transfer `IndexedDB` textures. Because every stored item is lightweight convenience state or an automatically regenerated cache/GPU probe, a clean slate on the new domain is the right tradeoff.
 
 ---

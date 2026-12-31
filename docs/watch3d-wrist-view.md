@@ -23,7 +23,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
-| `&scene=kyoto`, `&scene=beach`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, or a photographer's plain backdrop in charcoal or in stone |
+| `&scene=kyoto`, `&scene=beach`, `&scene=garden`, `&scene=office`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, a garden path, an office desk, or a photographer's plain backdrop in charcoal or in stone |
 | `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
 | `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
 | `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
@@ -36,6 +36,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&hair=0` to `&hair=100` | The hair on the arm, none to heavy. 30 is as it always was, and goes unsaid. An address with a size and no `&hair=` has 30 |
 | `&shirt=tee`, `polo`, `oxford`, `&sleeve=short`, `long` | From before there were styles, and still read: the T-shirt, the green polo and the blue oxford are now colors of the short and the long sleeve (`WAS` in `wrist-look.js`), with the cuff pushed back |
 | `&back=compare=...` | The comparison this wrist view was opened from (its address query, with `&at=` for which watch's cell and optional `&pose=` for a custom angle or zoom). Shows the Back to comparison button, which returns to that comparison with any reference, size or strap change made on the wrist carried back to that cell; left out, the wrist view has no such button |
+| `&tour=0` | No tour for a first visit. For checks and pictures, and for a page shown inside another. It stays in the page's own address and is left out of a link that is copied. See The tour |
 
 ### Random arm and saving
 
@@ -163,6 +164,23 @@ things when `now()` or `shown()` changes.
 
 A room's picture is `site/watch3d/scenes/<id>.webp`, 320 x 200, cut from the Room stop. A room without one shows its name alone.
 
+## The tour
+
+The first time a visitor has a watch on the wrist, three short cards show how to change the watch, the arm and the room. `site/js/tour.js` is the tour with its own styles, and is fetched only when it is going to show. `site/js/room.js` says when: once the watch has drawn and nothing is open.
+
+| Step | Points at | Says |
+|---|---|---|
+| Change the watch | the picker along the top, and Configure when it is in sight | the arrows, the list, Random, and this watch's versions |
+| Change the arm | Wrist settings | size, skin, sleeve and band; with a random arm, that Save this arm keeps it |
+| Change the room | Scene | the room, and day or evening; then how to look around and zoom |
+
+- It opens no menu and dims nothing. The page works as ever under it. A menu or full screen puts it aside, and closing the step's own menu brings the next step. Opening Scene at the last step ends it.
+- A button with no room on the line is in More, so the step points at More and says so.
+- Skip, Done and Escape mark it seen: `wbm-tour-seen` in the browser's storage, which is never sent anywhere. Where storage is blocked it comes once in each page load.
+- Show the tour, in More, brings it back.
+- None in a comparison, on a wrist opened out of one, on a Picks card, in full screen, or with `shot=1`.
+- `tools/watch3d-browser.mjs` marks it seen for every tool that uses it. A tool with a browser of its own does the same, or has `&tour=0` in its addresses. `tools/tour-check.mjs` is the check.
+
 ## The files
 
 All in `site/watch3d/kit/`. The stage fetches them when the view is first asked for, so a page that never uses it pays only
@@ -184,6 +202,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `light-panel.js` | The Light control |
 | `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
+| `wrist-garden.js`, `wrist-office.js` | The garden path and the office desk: the shapes and the one shader of each |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
 | `wrist-look.js` | The arms, the skin tones, the wedding bands, the sleeves with their colors, the cuff's places and the hair: one table each |
 | `wrist-shirt.js` | The sleeve's mesh and its cloth: colours, weave, printed and woven figures, stitches. Fetched only when something is worn |
@@ -607,8 +626,8 @@ the lit disc's edge is a circle of nearly one size at four heights of the light;
 
 ### The scenes
 
-`SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps and its evening. A third is one more file
-with those four things and one more line there; the panel, the address and the memory follow. `DUSK` must be the same for all,
+`SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps, its evening and its lights. A new one is one more file
+with those things, one more line there and a picture for the menu; the panel, the address and the memory follow. `DUSK` must be the same for all,
 because `night.js` has read it by the time a scene is changed.
 
 **The Kyoto coffee shop** is the owner's: "Let's make the scene background based on this amazing Kyoto coffee shop that's in an
@@ -616,6 +635,21 @@ old noble house with an enclosed courtyard filled with plants". The photograph i
 repository, and no part of it should ever be. The wearer sits at a pale table, with the raised step, the glass doors and the
 garden ahead (y), the ochre earthen wall on the right, and paper screens and a skylight behind, which no stop shows. Those two are
 there for the steel, and so are the ceiling's boards of aged cedar between the dark joists.
+
+**The garden path and the office** came later than the lights and have no day and evening apart from them: they are always under one of the lights, so
+each has one shader and not two. `own` names the two that stand for day and evening, for N, for `&night=1` and for a link that says nothing: sunny
+day and blue hour in the garden, ceiling panels and the desk lamp in the office. Their shaders share `PLACE` (what the arm keeps from the light, `held`) and
+`METAL` with each other and with the studio. `lit` gives a light what it needs in that place: `beyond`, how bright it is past the arm (a sunlit lawn seen from
+the shade, the street behind the blinds), and `lamps`, the scene's own (the low lamps along the path, the screen on the desk).
+
+The garden is gravel between two mown lawns, a clipped hedge with flowers under it, a bench, trees at the edge and a wood far off, all under open sky, so
+that sun, cloud, shade, evening and moon all reach the steel. In the sun the trees throw a broken shade on the grass. The office is a birch desk with a
+felt mat, a keyboard, a mouse, a notebook, a mug and a turned screen with lines of nothing on it, windows with blinds on the left and ahead, and panels
+in the ceiling. No maker's name is on anything. Both draw their edges with four samples for a dot (`fine`), because white keys and slats against the dark have
+steps that the blur does not hide.
+
+**The jewel box** (`jewel` in `LIGHTS`: rows of small lamps all round and two soft boxes) is built but in no scene's list: that light belongs to the
+watch by itself, and the arm stands in rooms. A scene that names it in `lights` has it.
 
 **What metal mirrors.** The owner, of the brushed Pembroke: it "doesn't show up as much on the arm", and "it looks better on the watch only view".
 Metal has nothing of its own to show: it is as good as the room is uneven. The first rooms were a near black ceiling, which turned the
