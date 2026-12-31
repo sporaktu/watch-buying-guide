@@ -2201,7 +2201,7 @@ export async function mount(container, options = {}) {
           wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, frozen, ask: {
             stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
-            look: setWristLook,
+            look: setWristLook, drawn: () => { if (!raf) redraw(); },
           } });
           keyRow.after(wrist.choices);
           undo.push(() => { worn = false; night.adopt(null); wrist.dispose(); });

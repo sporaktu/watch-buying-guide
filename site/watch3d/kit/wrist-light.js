@@ -20,40 +20,40 @@ const D = Math.PI / 180;
  *    sun      where the light stands: [how high, which way], in degrees; which way: 0 straight ahead of the wearer, 90 to the right,
  *             180 behind. moves: what of it the reader can move ('sun', 'moon', 'lamp', 'way': only which way), or nothing
  *    key      the light that casts a shadow: [share of the stage's own key lamp, colour, how soft its shadow's edge is, how dark the shadow]
- *    rim, back   the stage's other two, as they are for the scenes: { dir, share, color }, dir in the room's axes
+ *    rim, back   a second and a third lamp, fainter and without a shadow of their own: { at: [how high, which way], share, color, wide }, wide as `lens` is for the first
  *    room     for a room with a day and a dusk: how much of each, by colour, and of the sun's patches on its floor
  *    open     for a room under this very light: the sky overhead and at the horizon, what the ground sends back, the glow round
  *             the sun [colour, how tight], and which lamps are lit (`src`: 1 ceiling panels, 2 a window, 3 a lamp, 4 a flame, 5 street lamps)
  *    hot      how bright the sun or the moon itself is in what the steel mirrors
  *    dark     how far the eye is into the night, 0 to 1: what lights itself goes down by it; lume: how strong lume looks then
  *    rods     how much the eye sees with its rods; hair: how lit the hairs of the arm are; grey: what steel made neutral takes on
- *    lens     whether the light is small and hard enough for a domed crystal to show what it does to it */
+ *    lens     how many degrees across the light is, where it is small enough for a domed crystal to show what it does to it (kit/dome.js) */
 export const LIGHTS = {
   day: { said: 'By day', word: 'Day' }, dusk: { said: 'Evening, lamps lit', word: 'Evening' },
-  desk: { said: 'Desk lamp', word: 'Lamp', sun: [50, 22], key: [1.5, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: true,
+  desk: { said: 'Desk lamp', word: 'Lamp', sun: [42, 36], key: [1.5, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: 5, rim: { at: [44, -66], share: 0.75, color: 0xffdcb4, wide: 5 },
     room: { day: [0.02, 0.022, 0.028], dusk: [2.7, 2.75, 2.85], sun: 0 }, open: { zen: [0.20, 0.182, 0.158], hor: [0.25, 0.225, 0.192], ground: [0.22, 0.197, 0.168], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
-  office: { said: 'Office panels', word: 'Office', sun: [78, 160], key: [0.34, 0xf0f6ff, 6, 0.45],
+  office: { said: 'Office panels', word: 'Office', sun: [78, 160], key: [0.34, 0xf0f6ff, 6, 0.45], lens: 17, rim: { at: [50, -48], share: 0.42, color: 0xf0f6ff, wide: 12 }, back: { at: [48, 44], share: 0.26, color: 0xf0f6ff, wide: 12 },
     open: { zen: [0.42, 0.44, 0.455], hor: [0.36, 0.375, 0.385], ground: [0.25, 0.255, 0.255], src: 1, lamp: [2.6, 2.8, 2.9] }, hair: 0.8 },
-  window: { said: 'Window light', word: 'Window', sun: [34, -72], key: [1.15, 0xf0f4ff, 6, 0.8], moves: 'way',
+  window: { said: 'Window light', word: 'Window', sun: [34, -72], key: [1.15, 0xf0f4ff, 6, 0.8], moves: 'way', lens: 44,
     room: { day: [0.74, 0.77, 0.82], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.25, 0.255, 0.265], hor: [0.21, 0.215, 0.225], ground: [0.18, 0.18, 0.18], src: 2, lamp: [3.3, 3.5, 3.8] }, hair: 0.75 },
-  sun: { said: 'Sunny day', word: 'Sunny', sun: [42, -18], key: [2.7, 0xfff4e2, 0.8, 1], moves: 'sun', lens: true, hot: 110,
+  sun: { said: 'Sunny day', word: 'Sunny', sun: [46, -45], key: [2.7, 0xfff4e2, 1.3, 1], moves: 'sun', lens: 0.53, hot: 110,
     room: { day: [0.44, 0.465, 0.50], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.145, 0.182, 0.232], hor: [0.47, 0.52, 0.565], ground: [0.36, 0.345, 0.31], glow: [2.2, 2.1, 1.95, 26] }, hair: 1.25 },
   overcast: { said: 'Overcast', word: 'Overcast', sun: [80, -90], key: [0.22, 0xf5f8ff, 6, 0.25],
     room: { day: [0.55, 0.575, 0.605], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.90, 0.93, 0.97], hor: [0.45, 0.47, 0.495], ground: [0.24, 0.245, 0.245] }, hair: 0.85 },
   shade: { said: 'Open shade', word: 'Shade', sun: [70, -20], key: [0.24, 0xe8f3ff, 6, 0.4],
     open: { zen: [0.36, 0.45, 0.55], hor: [0.55, 0.61, 0.66], ground: [0.26, 0.28, 0.29] }, hair: 0.7 },
-  golden: { said: 'Golden hour', word: 'Golden', sun: [15, -112], key: [2.2, 0xffc08a, 1.1, 1], moves: 'sun', lens: true, hot: 80,
+  golden: { said: 'Golden hour', word: 'Golden', sun: [15, -112], key: [2.2, 0xffc08a, 1.1, 1], moves: 'sun', lens: 0.53, hot: 80,
     room: { day: [0.60, 0.46, 0.29], dusk: [0.9, 0.8, 0.7], sun: 0 }, open: { zen: [0.23, 0.245, 0.285], hor: [0.62, 0.50, 0.36], ground: [0.25, 0.205, 0.155], glow: [2.8, 1.75, 0.85, 12] }, hair: 1, grey: [1.06, 0.99, 0.90] },
   blue: { said: 'Blue hour', word: 'Blue hour', sun: [24, -20], key: [0.12, 0xb4c6ff, 6, 0.4],
     room: { day: [0.076, 0.108, 0.155], dusk: [0.4, 0.38, 0.38], sun: 0 }, open: { zen: [0.062, 0.098, 0.165], hor: [0.145, 0.172, 0.22], ground: [0.038, 0.044, 0.060], glow: [0.20, 0.115, 0.075, 4] }, dark: 0.4, lume: 0.22, rods: 0.35, hair: 0.16 },
-  moon: { said: 'Full moon', word: 'Full moon', sun: [44, -46], key: [0.34, 0xdde4f4, 0.9, 1], moves: 'moon', lens: true, hot: 9,
+  moon: { said: 'Full moon', word: 'Full moon', sun: [44, -46], key: [0.34, 0xdde4f4, 0.9, 1], moves: 'moon', lens: 0.53, hot: 9,
     room: { day: [0.017, 0.0195, 0.0245], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.014, 0.0175, 0.0250], hor: [0.025, 0.0285, 0.0375], ground: [0.0140, 0.0150, 0.0172], glow: [0.09, 0.10, 0.118, 60] }, dark: 0.9, lume: 0.75, rods: 1, hair: 0.05 },
   dark: { said: 'New moon', word: 'New moon', sun: [60, -40], key: [0.004, 0xb4c4e8, 6, 0], moves: 'since',
     room: { day: [0.0011, 0.0013, 0.0018], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.0010, 0.0013, 0.0019], hor: [0.0014, 0.0017, 0.0023], ground: [0.0006, 0.0007, 0.0009] }, dark: 1, lume: 0.92, rods: 1, hair: 0.004 },
-  street: { said: 'Street lamps', word: 'Street', sun: [58, 40], key: [0.62, 0xffbe7c, 1.4, 1], moves: 'lamp', lens: true,
+  street: { said: 'Street lamps', word: 'Street', sun: [58, 40], key: [0.62, 0xffbe7c, 1.4, 1], moves: 'lamp', lens: 3, rim: { at: [44, -60], share: 0.4, color: 0xffbe7c, wide: 2 },
     open: { zen: [0.016, 0.0155, 0.018], hor: [0.064, 0.050, 0.041], ground: [0.058, 0.042, 0.027], src: 5, lamp: [9, 5.8, 3.0] }, dark: 0.5, lume: 0.16, rods: 0.3, hair: 0.2, grey: [1.12, 0.98, 0.80] },
-  candle: { said: 'Candlelight', word: 'Candle', sun: [24, 40], key: [1.5, 0xffb06c, 3, 1], moves: 'lamp', lens: true,
+  candle: { said: 'Candlelight', word: 'Candle', sun: [24, 40], key: [1.5, 0xffb06c, 3, 1], moves: 'lamp', lens: 3, rim: { at: [42, -58], share: 0.7, color: 0xffb06c, wide: 3 },
     room: { day: [0.0015, 0.0018, 0.0025], dusk: [0.62, 0.50, 0.38], sun: 0 }, open: { zen: [0.036, 0.024, 0.0135], hor: [0.075, 0.050, 0.028], ground: [0.090, 0.060, 0.033], src: 4, lamp: [15, 8.6, 3.4] }, dark: 0.4, lume: 0.12, rods: 0.12, hair: 0.2, grey: [1.14, 0.98, 0.78] },
 };
 export const FIRST = { lit: '', sun: null, bright: 0, warm: 0 };
@@ -89,14 +89,15 @@ function through(h, at) {
  *  eye, getting used to the dark over half an hour, makes up for a part of that. */
 export const lumeAfter = (min) => (1 / (1 + min / 6) ** 0.85) ** 0.42;
 
+const other = (l, dir) => (l ? { ...l, dir: wayTo(l.at) } : { dir, share: 0, color: 0xffffff });
 /** A light as it is now in a scene: a condition with the reader's own changes and the scene's own numbers over it, all of it figures. */
 export function resolve(look, scene, name = look.lit) {
   const c = { ...LIGHTS[name], ...((scene.lit || {})[name] || {}) }, at = c.moves === 'since' ? null : look.sun, sun = at ? (c.moves === 'way' ? [c.sun[0], at[1]] : at) : c.sun;
   const air = c.moves === 'sun' ? through(sun[0], c.sun[0]) : [1, 1, 1], color = new THREE.Color(c.key[1]); color.setRGB(color.r * air[0], color.g * air[1], color.b * air[2]);
   // a low sun reddens what is near it and dims the sky
   const o = c.open || {}, tinted = (v, k) => v && [0, 1, 2].map((i) => v[i] * ((1 - k) + k * air[i])).concat(v.slice(3));
-  return { name, ...c, dir: wayTo(sun), stands: sun, key: { share: c.key[0], color, soft: c.key[2], shade: c.key[3] },
-    rim: c.rim || { dir: [-0.5, 0.6, 0.6], share: 0, color: 0xffffff }, back: c.back || { dir: [0.6, -0.2, -0.3], share: 0, color: 0xffffff },
+  return { name, ...c, dir: wayTo(sun), stands: sun, key: { share: c.key[0], color, soft: c.key[2], shade: c.key[3], wide: c.lens || 0 },
+    rim: other(c.rim, [-0.5, 0.6, 0.6]), back: other(c.back, [0.6, -0.2, -0.3]),
     room: c.room ? { ...c.room, day: tinted(c.room.day, 0.6) } : null, open: { zen: tinted(o.zen, 0.5), hor: tinted(o.hor, 0.7), ground: tinted(o.ground, 0.8), glow: tinted(o.glow, 1) || [0, 0, 0, 1], src: o.src || 0, lamp: o.lamp || [0, 0, 0] },
     dark: c.dark || 0, lume: c.lume || 0, rods: c.rods || 0, hair: c.hair ?? 1, grey: c.grey || [1, 1, 1], lens: !!c.lens };
 }

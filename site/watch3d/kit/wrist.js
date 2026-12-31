@@ -19,6 +19,7 @@ import { makeRoom, DUSK, SUN } from './wrist-room.js';
 import * as KYOTO from './wrist-kyoto.js';
 import * as STUDIO from './wrist-studio.js';
 import { makeLightPanel } from './light-panel.js';
+import { makeDome } from './dome.js';
 import { LIGHTS, FIRST as PLAIN, lightOf, inWords, resolve, warmth, brighter, lumeAfter, makeEye } from './wrist-light.js';
 import { open as opened, palmMap, PALM } from './wrist-open.js';
 import { layIn, LIES, SHEET } from './wrist-palm.js';
@@ -946,7 +947,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** Draws the room as the camera sees it now, ready for the frame. */
   function backdrop() {
-    if (moved) lamps();
+    if (moved) lamps(); domed();
     renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
     if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
@@ -1017,7 +1018,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         m.envMapIntensity = strength * (clear ? 0.5 : m.metalness < 0.5 ? (m.roughness >= 0.45 ? PAINT : 0.95) : m.defines && 'BRUSHED_ROOM' in m.defines ? 1.35 : 1);   // brushed steel gathers light from all round, the picture's bright window too
       }
     });
-    hang(); warm();
+    hang(); warm(); dome.wear(group);
   }
   /** Takes the room off `copy`, a copy made of the material `m` while m wore it. */
   function strip(copy, m) {
@@ -1026,7 +1027,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   function bare() {
     if (dressed) for (const m of dressed.keys()) strip(m, m);
-    dressed = null;
+    dressed = null; dome.bare();
   }
   /** The map for the pose and hour now, turned by what the arm has moved since the pose it was made for. */
   function hang() {
@@ -1049,6 +1050,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     l.intensity = full * w.share; l.color.set(w.color);
     l.position.copy(l.target.position).addScaledVector(v.set(...w.dir).normalize().applyQuaternion(pose), far);
   }
+  /** What a domed crystal does to the lamps (kit/dome.js), in a light that is hard enough for it. */
+  function domed() {
+    const c = shone(); dome.before(c && lit && c.lens ? lit.map(({ k, l }) => ({ dir: v3_two.subVectors(l.position, l.target.position).toArray(), share: c[k].share, wide: c[k].wide })) : null, quick || stirring);
+  }
   /** The lamps for a room chosen while the watch is worn, at the hour it is. The stage sets them for a new pose or watch, and
    *  night.js dims what it was given then; until it is given new ones, this does to the new room's lamps what it would. */
   function lamps() {
@@ -1058,7 +1063,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       else if (level) { l.intensity += (mood.strength - l.intensity) * level; l.color.lerp(mood.color, level); l.position.lerp(v.copy(l.target.position).addScaledVector(mood.dir, far), level); }
     }
   }
-  let retina = null;
+  let retina = null, stirring = false; const v3_two = new THREE.Vector3(), dome = makeDome({ renderer, scene, camera, frozen, ready: ask.drawn, ...(fine < 0.8 && { fine: 0.1 }) });      // stirring: the arm is on its way to another pose
   const mood = { color: new THREE.Color(), dir: new THREE.Vector3() };       // the stage and night.js hold this one
   function dusken() {
     const c = shone(), rim = c && (lit || []).find((o) => o.k === 'rim');
@@ -1399,7 +1404,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         const anew = this.cuts(name); from.copy(pose); lens0 = [tall, wide]; stop = name; tell();
         if (anew && on) { heldAs = name; const g = worn; change(); if (g) settle(g, true); clothe(); }
       }
-      to.copy(poseOf(name)); pose.slerpQuaternions(from, to, k); if (k >= 1) from.copy(pose);
+      to.copy(poseOf(name)); pose.slerpQuaternions(from, to, k); stirring = k < 1; if (k >= 1) from.copy(pose);
       const s = framed(name), full = { tall: CLOSE.tall + (s.tall - CLOSE.tall) * out, wide: CLOSE.wide + (s.wide - CLOSE.wide) * out };
       tall = lens0[0] + (full.tall - lens0[0]) * k; wide = lens0[1] + (full.wide - lens0[1]) * k;
       if (k >= 0.5) heldAs = name;
@@ -1446,11 +1451,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (C) { clear(); camera.lookAt(target); for (let i = 0; i < 40 && p.distanceTo(target) > 90 && inSight(); i++) { p.sub(target).multiplyScalar(0.95).add(target); clear(); camera.lookAt(target); } }
     },
     get report() {
-      return { mm, ...look, ...(held && held.hand ? { hand: held.hand } : {}), top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
+      return { dome: dome.now, mm, ...look, ...(held && held.hand ? { hand: held.hand } : {}), top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
         triangles: room && arm ? (arm.geometry.index.count + hair.geometry.index.count) / 3 + trisOf(ring) + (sleeve ? trisOf(sleeve.mesh) : 0) + room.triangles + 2 : 0, passes: drawn.calls + (is === 'f' ? 6 : 5) + (sleeve ? 1 : 0), cuffAt: sleeve && +sleeve.cut.from.toFixed(1), eye: held && !holds && arm ? +eyeOver().toFixed(1) : null, under: under && { stops: under.stops, girth: +under.girth.toFixed(1), cuff: +under.cuff.toFixed(1) } };
     },
     dispose() {
-      this.close(); panel.remove(); choices.remove(); dark.dispose(); drop(true);
+      this.close(); dome.dispose(); panel.remove(); choices.remove(); dark.dispose(); drop(true);
       if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); far_.dispose(); soften.dispose(); if (retina) retina.dispose(); }
     },
   };
