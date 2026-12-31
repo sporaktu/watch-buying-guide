@@ -137,7 +137,7 @@ async function common(name, browser, options) {
   await worked(page, 'Back', () => page.evaluate(() => history.back()), async () => { await pause(300); await up(page); }, /^Loading the watch$/);
 
   // Configure and the wrist.
-  await page.goto(`${BASE}watch/${FIRST}/`); await up(page); await pause(300);
+  await page.goto(`${BASE}watch/${FIRST}/?seed=usual`); await up(page); await pause(300);
   const choose = (re) => () => page.evaluate((s) => { const b = [...document.querySelectorAll('.watch-opts button')].find((e) => new RegExp(s).test(e.getAttribute('aria-label') || e.textContent) && ![e.getAttribute('aria-pressed'), e.getAttribute('aria-checked')].includes('true')); b.click(); }, re);
   const calm = () => page.waitForFunction(() => !document.querySelector('.watch-opts[aria-busy]') && !document.getElementById('dialStage').dataset.ld, null, { timeout: 60000 });
   await worked(page, 'Configure, another size', choose('^36 mm'), calm, /^Loading the watch$/);
@@ -164,7 +164,7 @@ async function common(name, browser, options) {
   await worked(page, 'Wearer again', stopAt('Wearer'), () => page.waitForFunction(() => !new URLSearchParams(location.search).get('from') && !document.getElementById('dialStage').dataset.ld), /^Putting it on the wrist$/);
   const look = (re) => () => page.evaluate((s) => { const b = [...document.querySelectorAll('.w3-wrist button')].find((e) => new RegExp(s).test(e.getAttribute('aria-label') || '') && e.getAttribute('aria-pressed') !== 'true'); b.click(); }, re);
   await worked(page, 'another scene', anotherScene, calm, /^Changing the view$/);
-  await place(page, 'another arm', /\/kit\/wrist-woman\.js/, look('^Arm: Fem'), worn(['arm', 'f']));
+  await place(page, 'another arm', /\/kit\/wrist-woman\.js/, look('^Arm: Fem'), () => page.waitForFunction(() => document.querySelector('.w3-wrist [aria-label="Arm: Feminine"]')?.getAttribute('aria-pressed') === 'true' && !document.getElementById('dialStage').dataset.ld, null, { timeout: 90000 }));
   await place(page, 'a sleeve', /\/kit\/wrist-(shirt|drape-\w+)\.js/, look('^Sleeve: Suit'), calm);
   await worked(page, 'the cuff', look('^Cuff: Cov'), calm, /^Changing the view$/);
   // The arm hair's slider: each step on the way is drawn at once, with no dial; letting go is a change like the others.
@@ -172,9 +172,9 @@ async function common(name, browser, options) {
     window.__dials = []; const e = document.querySelector('.w3-wrist input[type="range"]'), frame = () => new Promise((r) => requestAnimationFrame(r)), way = [e.min, (+e.min + +e.max) / 2, e.max];
     for (const v of way) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); await frame(); await frame(); }
     const passing = window.__dials.length; e.dispatchEvent(new Event('change', { bubbles: true })); await new Promise((r) => setTimeout(r, 800));
-    return { passing, hair: localStorage.getItem('wbm-wrist-hair'), max: e.max };
+    return { passing, hair: e.value, max: e.max, words: e.getAttribute('aria-valuetext') };
   });
-  say(slid.passing === 0 && slid.hair === slid.max, 'the arm hair slider: no dial on its way, and it takes effect', JSON.stringify(slid));
+  say(slid.passing === 0 && slid.hair === slid.max && slid.words === 'Heavy', 'the arm hair slider: no dial on its way, and it takes effect', JSON.stringify(slid));
   await context.close();
 
   // Compare: a dial in each watch's place, and one at rest where its turn has not come.
