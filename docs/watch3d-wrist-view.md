@@ -601,6 +601,9 @@ subtle from another light hitting it at another angle but all converge at the sa
 3. **Draw**: three.js multiplies each lamp's light by its table at the place where the ray through that point meets the dial. The text is in the shader chunks behind
    `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. A wide light is followed with a third of the beams, since its width smooths the rest away, and
    what a watch opens with is one set of shaders, not two.
+4. **Come in** (`gently`): the crystal is read while the view is still being built. The first table is made in slices of 5 thousandths of a second in free moments
+   after the first picture, and what it does then comes in over half a second. A phone is not held for it: made in one go it held a slowed one for half a second. With the
+   time pinned, as for pictures and checks, it is there at once. A light chosen later gets its table in one go.
 
 **In every light, as much as it would.** Each light says how many degrees across its source is (`lens`, and `wide` for the second and third lamp), measured from the
 watch: half a degree for the sun and the moon, 1 to 3 for a lamp, 22 for a window in the coffee shop, 36 for the studio's large soft box, 44 for a window close by. So the sun draws a sharp circle, a
