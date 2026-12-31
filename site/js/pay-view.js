@@ -49,7 +49,9 @@ export function paint(el) {
   if (open) return el.replaceChildren(make('span', 'pay-fine', sum.why === 'norate' ? 'No total: there is no exchange rate fresh enough to work one out.' : 'No total: this price is not what a buyer in the US pays.'));
   const f = sum.from;
   return el.replaceChildren(
-    ...(f ? [make('span', 'pay-fine', `${coins(f.amount, f.currency)} is ${money(sum.base)} at the European Central Bank’s rate of ${dayWords(f.date)}`)] : []),
+    // The sum starts from the price: converted, or, in "How it adds up", a seller's dollar price (a card has it above).
+    ...(f ? [make('span', 'pay-fine', `${coins(f.amount, f.currency)} is ${money(sum.base)} at the European Central Bank’s rate of ${dayWords(f.date)}`)]
+      : el.dataset.exact && sum.seller ? [make('span', 'pay-fine', `${money(sum.base)}, ${sum.seller.name}’s price`)] : []),
     ...sum.lines.map((l) => make('span', 'pay-fine', `${signed(l.amount)} ${l.label}`, l.id === 'tax' ? ' ' : null, l.id === 'tax' ? taxButton('Change') : null)),
     make('span', 'pay-total', make('b', '', head(sum.total)), ' estimated total'),
     ...(sum.offer ? [make('span', 'pay-offer', make('b', '', head(sum.offer.total)), ` ${sum.offer.words}`)] : []),

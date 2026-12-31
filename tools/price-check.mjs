@@ -162,7 +162,7 @@ await lib.run(async () => {
     check(gone2.length === 2 && gone2.every((t) => t.includes('last list price') && !t.includes('estimated total')), `picks no longer sold new have their old list price and no total (${gone2.length} of 2 found in ${all.length})`);
     // Bought from abroad: the card says what is in the total, and the lines are one press away.
     await ev('localStorage.clear()');
-    for (const [id, words] of [['horage-supersede', ['duty included, says Horage', 'offer of CHF 3,990, which may end']], ['anordain-model-1-porcelain', ['incl. duty estimate, fees and Georgia tax, 4%']]]) {
+    for (const [id, words] of [['horage-supersede', ['duty included, says Horage', 'offer of CHF 3,990, which may end']], ['anordain-model-1-porcelain', ['incl. duty estimate, fees and Georgia tax, 4%']], ['farer-resolute-iii', ['incl. duty estimate and Georgia tax, 4%']]]) {
       await open(`watch/${id}/?seed=usual`);
       const price = first(id);
       c = await card();
@@ -172,7 +172,8 @@ await lib.run(async () => {
       await ev(`document.querySelector('.r-figures [data-pay-sum]').click()`);
       await until(`document.querySelector('.pay-sheet[open]')`, 5000);
       const lines = await ev(text('.pay-sheet[open] .pay-block > *'));
-      check(lines.includes(exact(price, 4)) && lines.includes('European Central Bank') && (id.startsWith('horage') ? lines.includes('ask before buying') : lines.includes('read 31 December 2026')), `${id}: How it adds up has the lines (${lines.slice(0, 220)})`);
+      if (!price.currency && price.direct) check(lines.includes(`${money(price.amount)}, `), `${id}: it starts from the seller’s price`);
+      check(lines.includes(exact(price, 4)) && (!price.currency || lines.includes('European Central Bank')) && (id.startsWith('horage') ? lines.includes('ask before buying') : lines.includes('read 31 December 2026')), `${id}: How it adds up has the lines (${lines.slice(0, 220)})`);
     }
     // No longer sold new: the old list price and the used market, and no total anywhere.
     await open('picks/?seed=usual');
