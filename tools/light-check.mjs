@@ -5,7 +5,8 @@
 //   3. day and evening are what they were: no word for the one, ?night=1 for the other, and the N key goes between them out of any light,
 //   4. a new moon is darker than a full one, and that darker than day; words that mean nothing are passed over,
 //   5. a light a scene has not got gives way to the room's own,
-//   6. the wrist is the same after a look at the watch in the open hand, which has a ring of its own.
+//   6. a scene that is always under one of its lights opens in the first, goes to its evening with N, and passes over one it has not got,
+//   7. the wrist is the same after a look at the watch in the open hand, which has a ring of its own.
 //
 //   node tools/light-check.mjs http://127.0.0.1:8000/      SHOTS=/some/folder: a picture of every light in every scene
 
@@ -38,9 +39,9 @@ await lib.run(async () => {
 
     await page.goto(base);
     const { LIGHTS } = await import(new URL('../site/watch3d/kit/wrist-light.js', import.meta.url).href), nameOf = Object.fromEntries(Object.entries(LIGHTS).map(([id, l]) => [l.said, id]));
-    const scenes = await (async () => { await open(''); return ev(`import(${JSON.stringify(`${base}watch3d/kit/wrist.js`)}).then((m) => Object.fromEntries(Object.entries(m.SCENES).map(([id, s]) => [id, s.lights])))`); })();
-    for (const [scene, lights] of Object.entries(scenes)) {
-      await open(`&scene=${scene}`); const list = await offered(); same(`${scene}: the lights offered`, list.map((s) => nameOf[s]).sort(), ['day', 'dusk', ...lights].sort());
+    const scenes = await (async () => { await open(''); return ev(`import(${JSON.stringify(`${base}watch3d/kit/wrist.js`)}).then((m) => Object.fromEntries(Object.entries(m.SCENES).map(([id, s]) => [id, { lights: s.lights, own: s.own || null }])))`); })();
+    for (const [scene, { lights, own }] of Object.entries(scenes)) {      // own: the two of its lights that stand for day and evening, in a scene that is always under one of them
+      await open(`&scene=${scene}`); const list = await offered(); same(`${scene}: the lights offered`, list.map((s) => nameOf[s]).sort(), [...(own ? [] : ['day', 'dusk']), ...lights].sort());
       const seen = [], mean = {};
       for (const title of list) {
         const id = nameOf[title]; await press(title);
@@ -48,7 +49,7 @@ await lib.run(async () => {
         const p = await picture(`${scene}-${id}`); mean[id] = p.mean; for (const o of seen) same(`${scene}: ${title} is not ${o.title}`, differs(p, o.p) > 2000, true); seen.push({ title, p });
         same(`${scene}, ${title}: no error`, faults(), []);
       }
-      same(`${scene}: new moon, full moon, day, from dark to light`, [mean.dark < mean.moon, mean.moon < mean.day], [true, true]);
+      same(`${scene}: new moon, full moon or blue hour, day, from dark to light`, [mean.dark < (mean.moon ?? mean.blue), (mean.moon ?? mean.blue) < mean[own ? own[0] : 'day']], [true, true]);
       console.log(`${scene}: ${list.length} lights, how light the picture is: ${list.map((s) => `${nameOf[s]} ${mean[nameOf[s]].toFixed(0)}`).join(', ')}`);
     }
 
@@ -62,8 +63,14 @@ await lib.run(async () => {
     await open('&scene=beach&night=1'); same('?night=1: evening', [...await said('lit', 'night'), (await now()).on], [null, '1', LIGHTS.dusk.said]);
     await open('&scene=studio&lit=sun'); await key('n', 78); same('N out of the sun: evening', await said('lit', 'night'), [null, '1']); await key('n', 78); same('N again: day', await said('lit', 'night'), [null, null]);
     await open('&scene=studio&lit=wrong&sun=wrong&bright=wrong&warm=wrong'); same('words that mean nothing', [...await said('lit', 'sun', 'bright', 'warm'), (await now()).on], [null, null, null, null, LIGHTS.day.said]);
-    const [other, lacks] = Object.entries(scenes).map(([s, l]) => [s, scenes.studio.find((x) => !l.includes(x))]).find(([, x]) => x) || [];
+    const [other, lacks] = Object.entries(scenes).filter(([, s]) => !s.own).map(([s, { lights: l }]) => [s, scenes.studio.lights.find((x) => !l.includes(x))]).find(([, x]) => x) || [];
     if (other) { await open(`&scene=${other}&lit=${lacks}`); same(`${lacks} in ${other}`, [...await said('lit'), (await now()).on], [null, LIGHTS.day.said]); }
+    for (const [scene, { own, lights }] of Object.entries(scenes)) {      // a scene with a day and an evening of its own
+      if (!own) continue; const [day, night] = own.map((id) => LIGHTS[id].said), on = async () => (await now()).on;
+      await open(`&scene=${scene}`); same(`${scene}, nothing said`, await on(), day); await key('n', 78); same(`${scene}, N`, await on(), night); await key('n', 78); same(`${scene}, N again`, await on(), day);
+      await open(`&scene=${scene}&night=1`); same(`${scene}, ?night=1`, await on(), night);
+      const no = scenes.studio.lights.find((x) => !lights.includes(x)); if (no) { await open(`&scene=${scene}&lit=${no}`); same(`${no} in ${scene}`, await on(), day); }
+    }
     await open('&scene=studio&ring=gold'); const stop = async (id) => { await ev(`[...document.querySelectorAll('#roomCamera .sm-tile')].find((b) => b.textContent.trim() === ${JSON.stringify(id)}).click()`); await lib.sleep(2500); await page.frames(4, 60); };
     await stop('In hand'); await stop('Wearer'); const once = await picture('ring-1'); await open('&scene=studio&ring=gold'); await stop('Wearer'); same('the wrist after the open hand is as it was', differs(once, await picture('ring-2')) < 60, true);
     same('no error in all of it', faults(), []);

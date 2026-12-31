@@ -67,7 +67,7 @@ const LIGHT = {
 const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.24, 0.035, 0, 0] };
 /** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. lights: which of wrist-light.js there are in it, besides its own
  *  day and evening; lit: what is different about one of them here, such as which way the sun comes in. */
-const ALL = ['desk', 'office', 'window', 'sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street', 'candle'];
+const ALL = ['desk', 'office', 'window', 'sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street', 'candle', 'jewel'];
 export const SCENES = {
   kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING,
     lights: ['window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
@@ -77,7 +77,7 @@ export const SCENES = {
   stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, lights: ALL },
   // These two have no day and evening of their own: `own` says which of the lights stand for them.
   garden: { name: 'Garden path', said: 'Garden', make: makeGarden, light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['sun', 'blue'],
-    lights: ['sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street'], lit: { shade: { beyond: [2.1, 2.0, 1.75] }, blue: { lamps: 0.55 }, street: { lamps: 1 } } },
+    lights: ['sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street'], lit: { shade: { beyond: [2.1, 2.0, 1.75] }, blue: { lamps: 0.55, open: { zen: [0.050, 0.092, 0.185], hor: [0.125, 0.172, 0.262], ground: [0.036, 0.043, 0.060], glow: [0.10, 0.062, 0.046, 10] } }, street: { lamps: 1 } } },
   office: { name: 'Office', said: 'Office', make: makeOffice, light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['office', 'desk'],
     lights: ['office', 'window', 'desk', 'blue', 'dark'], lit: { office: { beyond: [1.75, 1.95, 2.15], lamps: 0.75 }, window: { beyond: [2.9, 3.1, 3.3], lamps: 0.55 }, desk: { beyond: [0.020, 0.026, 0.044], lamps: 0.42 }, blue: { beyond: [0.20, 0.27, 0.42], lamps: 0.16 }, dark: { beyond: [0.0016, 0.0019, 0.0027] } } },
 };
@@ -958,6 +958,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (moved) lamps(); domed();
     renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
+    if (sharp.samples !== (room.fine || 0)) { sharp.dispose(); sharp.samples = room.fine || 0; }      // things close behind the watch are hardly blurred, and their edges would show steps
     if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
     eye.position.copy(camera.position).multiplyScalar(0.001); eye.quaternion.copy(camera.quaternion); eye.updateMatrixWorld(true);
     eye.fov = camera.fov; eye.zoom = camera.zoom; eye.aspect = camera.aspect; eye.view = camera.view; eye.near = 0.05; eye.far = 30; eye.updateProjectionMatrix();

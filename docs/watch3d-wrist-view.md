@@ -22,8 +22,8 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
-| `&scene=kyoto`, `&scene=beach`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, or a photographer's plain backdrop in charcoal or in stone |
-| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
+| `&scene=kyoto`, `&scene=beach`, `&scene=garden`, `&scene=office`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, a garden path, an office desk, or a photographer's plain backdrop in charcoal or in stone |
+| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle`, `jewel` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
 | `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
 | `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
@@ -165,6 +165,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `light-panel.js` | The Light control |
 | `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
+| `wrist-garden.js`, `wrist-office.js` | The garden path and the office desk: the shapes and the one shader of each |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
 | `wrist-look.js` | The arms, the skin tones, the wedding bands, the sleeves with their colors, the cuff's places and the hair: one table each |
 | `wrist-shirt.js` | The sleeve's mesh and its cloth: colours, weave, printed and woven figures, stitches. Fetched only when something is worn |
@@ -570,8 +571,8 @@ Left out: the magnifier over a date, and the coloured flash of the coating again
 
 ### The scenes
 
-`SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps and its evening. A third is one more file
-with those four things and one more line there; the panel, the address and the memory follow. `DUSK` must be the same for all,
+`SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps, its evening and its lights. A new one is one more file
+with those things, one more line there and a picture for the menu; the panel, the address and the memory follow. `DUSK` must be the same for all,
 because `night.js` has read it by the time a scene is changed.
 
 **The Kyoto coffee shop** is the owner's: "Let's make the scene background based on this amazing Kyoto coffee shop that's in an
@@ -579,6 +580,21 @@ old noble house with an enclosed courtyard filled with plants". The photograph i
 repository, and no part of it should ever be. The wearer sits at a pale table, with the raised step, the glass doors and the
 garden ahead (y), the ochre earthen wall on the right, and paper screens and a skylight behind, which no stop shows. Those two are
 there for the steel, and so are the ceiling's boards of aged cedar between the dark joists.
+
+**The garden path and the office** came later than the lights and have no day and evening apart from them: they are always under one of the lights, so
+each has one shader and not two. `own` names the two that stand for day and evening, for N, for `&night=1` and for a link that says nothing: sunny
+day and blue hour in the garden, ceiling panels and the desk lamp in the office. Their shaders share `PLACE` (what the arm keeps from the light, `held`) and
+`METAL` with each other and with the studio. `lit` gives a light what it needs in that place: `beyond`, how bright it is past the arm (a sunlit lawn seen from
+the shade, the street behind the blinds), and `lamps`, the scene's own (the low lamps along the path, the screen on the desk).
+
+The garden is gravel between two mown lawns, a clipped hedge with flowers under it, a bench, trees at the edge and a wood far off, all under open sky, so
+that sun, cloud, shade, evening and moon all reach the steel. In the sun the trees throw a broken shade on the grass. The office is a birch desk with a
+felt mat, a keyboard, a mouse, a notebook, a mug and a turned screen with lines of nothing on it, windows with blinds on the left and ahead, and panels
+in the ceiling. No maker's name is on anything. Both draw their edges with four samples for a dot (`fine`), because white keys and slats against the dark have
+steps that the blur does not hide.
+
+**The jewel box** (`jewel`, the last in the studio's list) is not a light from outside but a jeweller's: rows of small lamps all round and two soft boxes. Every polished edge has a row of
+points in it. It is there for the shine, and only the two studios have it.
 
 **What metal mirrors.** The owner, of the brushed Pembroke: it "doesn't show up as much on the arm", and "it looks better on the watch only view".
 Metal has nothing of its own to show: it is as good as the room is uneven. The first rooms were a near black ceiling, which turned the

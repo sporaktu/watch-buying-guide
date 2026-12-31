@@ -23,7 +23,7 @@ const D = Math.PI / 180;
  *    rim, back   a second and a third lamp, fainter and without a shadow of their own: { at: [how high, which way], share, color, wide }, wide as `lens` is for the first
  *    room     for a room with a day and a dusk: how much of each, by colour, and of the sun's patches on its floor
  *    open     for a room under this very light: the sky overhead and at the horizon, what the ground sends back, the glow round
- *             the sun [colour, how tight], and which lamps are lit (`src`: 1 ceiling panels, 2 a window, 3 a lamp, 4 a flame, 5 street lamps)
+ *             the sun [colour, how tight], and which lamps are lit (`src`: 1 ceiling panels, 2 a window, 3 a lamp, 4 a flame, 5 street lamps, 6 a photographer's set of many small lamps)
  *    hot      how bright the sun or the moon itself is in what the steel mirrors
  *    dark     how far the eye is into the night, 0 to 1: what lights itself goes down by it; lume: how strong lume looks then
  *    rods     how much the eye sees with its rods; hair: how lit the hairs of the arm are; grey: what steel made neutral takes on
@@ -55,6 +55,8 @@ export const LIGHTS = {
     open: { zen: [0.016, 0.0155, 0.018], hor: [0.064, 0.050, 0.041], ground: [0.058, 0.042, 0.027], src: 5, lamp: [9, 5.8, 3.0] }, dark: 0.5, lume: 0.02, rods: 0.3, hair: 0.2, grey: [1.12, 0.98, 0.80] },
   candle: { said: 'Candlelight', word: 'Candle', sun: [24, 40], key: [1.5, 0xffb06c, 3, 1], moves: 'lamp', lens: 3, rim: { at: [42, -58], share: 0.7, color: 0xffb06c, wide: 3 },
     room: { day: [0.0015, 0.0018, 0.0025], dusk: [0.62, 0.50, 0.38], sun: 0 }, open: { zen: [0.036, 0.024, 0.0135], hor: [0.075, 0.050, 0.028], ground: [0.090, 0.060, 0.033], src: 4, lamp: [15, 8.6, 3.4] }, dark: 0.4, lume: 0.015, rods: 0.12, hair: 0.2, grey: [1.14, 0.98, 0.78] },
+  jewel: { said: 'Jeweller\u2019s lamps', word: 'Jewel box', sun: [56, -28], key: [1.15, 0xfffaf0, 1.1, 0.9], moves: 'lamp', lens: 2,
+    open: { zen: [0.13, 0.133, 0.138], hor: [0.10, 0.102, 0.106], ground: [0.15, 0.15, 0.15], src: 6, lamp: [15, 14.8, 14.3] }, hair: 0.9 },
 };
 export const FIRST = { lit: '', sun: null, bright: 0, warm: 0 };
 const has = (list, k) => Object.prototype.hasOwnProperty.call(list, k), hold = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -139,6 +141,11 @@ export const OPEN = `
       vec3 a = normalize( vec3( sunWay.xy, 0.34 * length( sunWay.xy ) ) ), r = normalize( vec3( a.y, - a.x, 0.0 ) ), u = cross( r, a ); float k = dot( d, a );
       if ( k > 0.05 ) { vec2 q = vec2( dot( d, r ), dot( d, u ) ) / k, e = abs( q ) - vec2( 0.62, 0.52 );
         c = mix( c, lamp * mix( 0.62, 1.12, smoothstep( -0.5, 0.5, q.y ) ), smoothstep( 0.015, -0.015, max( e.x, e.y ) ) * smoothstep( 0.022, 0.034, abs( q.x ) ) ); }
+    } else if ( src == 6.0 ) {      // rows of small lamps all round and over the watch, and two tall soft boxes
+      float h = asin( clamp( d.z, -1.0, 1.0 ) ), row = floor( h / 0.26 ), a = atan( d.x, d.y ), n = max( floor( 6.2832 * cos( ( row + 0.5 ) * 0.26 ) / 0.30 ), 1.0 ), q = a / 6.2832 * n + 0.5 * mod( row, 2.0 );
+      vec2 p = vec2( ( fract( q ) - 0.5 ) * 6.2832 / n * cos( h ), ( fract( h / 0.26 ) - 0.5 ) * 0.26 );
+      if ( h > 0.10 ) c += lamp * smoothstep( 0.040, 0.030, length( p ) ) * ( 1.0 - 0.9 * wearer( d ) );
+      vec2 b = abs( vec2( abs( a + 0.35 ) - 1.25, h - 0.62 ) ) - vec2( 0.11, 0.42 ); c = mix( c, 0.17 * lamp, smoothstep( 0.03, -0.03, max( b.x, b.y ) ) );
     } else if ( src > 2.5 ) {      // a lamp, a flame, a row of street lamps: what of it is wide enough to be seen in the steel, and the air round it
       float k = dot( d, sunWay ), wide = src == 3.0 ? 0.978 : src == 4.0 ? 0.9985 : 0.9975;
       c += lamp * ( smoothstep( wide, mix( wide, 1.0, 0.35 ), k ) + ( src == 4.0 ? 0.030 : src == 3.0 ? 0.034 : 0.004 ) * pow( max( k, 0.0 ), 5.0 ) );
@@ -148,7 +155,7 @@ export const OPEN = `
   }
   vec3 openOn( vec3 n ) {
     vec3 e = mix( ground, 0.55 * hor + 0.45 * zen, 0.5 + 0.5 * n.z ) + glow.rgb * ( 3.0 / ( glow.w + 3.0 ) + 0.30 * 3.0 / ( max( glow.w * 0.12, 1.5 ) + 3.0 ) ) * max( dot( n, sunWay ), 0.0 );
-    if ( src == 1.0 ) e += lamp * 0.062 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunWay ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunWay ), 0.0 );
+    if ( src == 6.0 ) e += lamp * 0.044 * ( 0.5 + 0.5 * n.z ); else if ( src == 1.0 ) e += lamp * 0.062 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunWay ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunWay ), 0.0 );
     return e;
   }`;
 /** After OPEN too. metal(c): light and dark pulled apart for metal, as in the other rooms (forSteel in wrist-room.js), round what the sky and the ground come to; most of

@@ -16,7 +16,7 @@ const KIND = { wall: 1, floor: 2, desk: 3, plain: 4, key: 5, screen: 6, window: 
 
 function buildMesh() {
   const { add, quad, box, soft, turned, done } = builder(), rand = rng(9), F = FLOOR, T = TOP;
-  const WALL = [0.70, 0.695, 0.675], ALU = [0.50, 0.505, 0.51], INK = [0.030, 0.031, 0.034];
+  const WALL = [0.86, 0.855, 0.83], ALU = [0.50, 0.505, 0.51], INK = [0.030, 0.031, 0.034];
   const across = (x0, x1, z0, z1, y, n, colour, kind) => quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [0, n, 0], colour, kind), along = (y0, y1, z0, z1, x, n, colour, kind) => quad([x, y0, z0], [x, y1, z0], [x, y1, z1], [x, y0, z1], [n, 0, 0], colour, kind);
   // ---- The room
   quad([LEFT, BEHIND, F], [RIGHT, BEHIND, F], [RIGHT, AHEAD, F], [LEFT, AHEAD, F], [0, 0, 1], [0.135, 0.145, 0.160], KIND.floor); quad([LEFT, BEHIND, CEILING], [RIGHT, BEHIND, CEILING], [RIGHT, AHEAD, CEILING], [LEFT, AHEAD, CEILING], [0, 0, -1], [0.8, 0.8, 0.79], KIND.ceiling);
@@ -78,8 +78,10 @@ const material = (state) => new THREE.ShaderMaterial({
           float roof = -0.4 + 1.4 * hash( b + 3.0 ); vec2 cell = floor( q * vec2( 5.0, 7.0 ) );
           vec3 out_ = beyond * mix( vec3( 0.42, 0.40, 0.385 ) * ( 0.75 + 0.5 * hash( b ) ), vec3( 1.0 ), smoothstep( roof - 0.05, roof + 0.05, q.y ) );
           if ( q.y < roof ) out_ += step( 0.74, hash( cell + 7.0 ) ) * vec3( 0.60, 0.42, 0.20 ) * smoothstep( 0.6, 0.1, dot( beyond, vec3( 0.333 ) ) ) * step( 0.002, beyond.g );      // and at night some of their windows
-          float s = fract( v.y / 0.062 ), px = fwidth( v.y ) / 0.062, slat = smoothstep( 0.56 - px, 0.56 + px, s ) * smoothstep( 1.0, 1.0 - px, s );
-          o = mix( out_, vec3( 0.66, 0.655, 0.64 ) * ( openOn( n ) + 0.42 * beyond ), slat );
+          float drop = side ? ( v.x > 1.9 ? 0.16 : 0.34 ) : 0.40, s = fract( ( v.y - drop ) / 0.098 ), px = min( fwidth( v.y ) / 0.098, 0.4 );      // each blind hangs its own way down, on a rail
+          float slat = smoothstep( 0.40 - px, 0.40 + px, s ) * smoothstep( 1.0, 1.0 - px, s ), here = smoothstep( drop - 0.004, drop + 0.004, v.y ), rail = smoothstep( 0.022, 0.018, abs( v.y - drop ) );
+          vec3 pale = vec3( 0.70, 0.695, 0.68 ) * ( openOn( n ) + 0.20 * beyond * ( 0.6 + 0.8 * s ) );
+          o = mix( out_, pale, max( slat * here, rail ) );
         } else if ( ${is(KIND.screen)} ) {      // a page of writing in a pale window, a darker column beside it
           vec2 v = vec2( ( vP.x - ${f(SCREEN.at[0])} ) * ${f(Math.cos(turn))} + ( vP.y - ${f(SCREEN.at[1])} ) * ${f(Math.sin(turn))}, vP.z - ${f(SCREEN.low)} ) / vec2( ${f(SCREEN.half)}, ${f(SCREEN.high - SCREEN.low)} );
           float line = floor( v.y * 26.0 ), text = step( 0.30, fract( v.y * 26.0 ) ) * step( v.x, -0.30 + 0.95 * hash( vec2( line, 5.0 ) ) ) * step( -0.42, v.x ) * step( 0.12, hash( vec2( line, 1.0 ) ) ) * step( v.y, 0.86 );
@@ -91,7 +93,7 @@ const material = (state) => new THREE.ShaderMaterial({
           if ( ${is(KIND.desk)} ) { c *= 0.84 + 0.30 * noise( vec2( vP.x * 5.0, vP.y * 80.0 ) ) * noise( vec2( vP.x * 2.0, vP.y * 24.0 ) ) + 0.06 * noise( vP.xy * 3.0 ); }
           else if ( ${is(KIND.mat)} ) c *= 0.80 + 0.40 * noise( vP.xy * 190.0 );
           else if ( ${is(KIND.floor)} ) c *= ( 0.80 + 0.40 * noise( vP.xy * 70.0 ) ) * mix( 0.93, 1.07, step( 0.5, fract( ( floor( vP.x / 0.5 ) + floor( vP.y / 0.5 ) ) * 0.5 ) ) );      // carpet, in squares
-          else if ( ${is(KIND.paper)} ) c = mix( c, vec3( 0.16, 0.18, 0.26 ), step( 0.72, fract( vP.y * 95.0 ) ) * step( vP.x, -0.60 + 0.08 * hash( vec2( floor( vP.y * 95.0 ), 2.0 ) ) ) * step( 0.27, vP.y ) );
+          else if ( ${is(KIND.paper)} ) c = mix( c, vec3( 0.40, 0.41, 0.46 ), smoothstep( 0.55, 0.65, fract( vP.y * 52.0 ) ) * smoothstep( 1.0, 0.9, fract( vP.y * 52.0 ) ) * step( - 0.675, vP.x ) * step( vP.x, -0.575 + 0.035 * hash( vec2( floor( vP.y * 52.0 ), 2.0 ) ) ) * step( 0.29, vP.y ) * step( vP.y, 0.44 ) );
           else if ( ${is(KIND.leaf)} ) ao = 0.85;
           if ( vP.y < 0.80 && vP.z < ${f(TOP + 0.004)} && n.z > 0.5 && vP.z > ${f(TOP - 0.01)} ) {      // soft shade round what lies on the desk
             ao *= under( off( vP.xy, vec4( -0.197, 0.247, 0.123, 0.265 ) ), 0.018 ) * under( length( vP.xy - vec2( -0.33, 0.56 ) ) - 0.036, 0.05 ) * under( off( vP.xy, vec4( -0.70, -0.51, 0.20, 0.47 ) ), 0.02 ) * under( length( vP.xy - vec2( -0.80, 0.62 ) ) - 0.05, 0.08 ) * under( length( ( vP.xy - vec2( 0.345, 0.185 ) ) * vec2( 1.6, 1.0 ) ) - 0.05, 0.02 );
@@ -102,7 +104,8 @@ const material = (state) => new THREE.ShaderMaterial({
           float a = held( vP + n * 0.002 );
           if ( src > 2.5 ) { vec3 q = 0.72 * sunWay - vP; float d2 = dot( q, q ); a *= 0.52 / ( 0.05 + d2 ) * smoothstep( -0.05, 0.25, 0.75 * sunWay.z - vP.z ); }      // a lamp on the desk: its light falls off
           else if ( src == 2.0 ) a *= mix( 1.0, 0.35, smoothstep( -0.6, 1.8, vP.x ) );      // and a window's, less fast
-          vec3 l = openOn( n ) * ao * mix( 1.0, src > 2.5 ? 0.35 : 0.8, smoothstep( 0.9, 2.6, vP.y ) ) + sunOn * max( dot( n, sunWay ), 0.0 ) * a;
+          vec3 l = openOn( n ) * ao * mix( 1.0, src > 2.5 ? 0.35 : src == 1.0 ? 1.12 : 0.85, smoothstep( 0.9, 2.6, vP.y ) ) + sunOn * max( dot( n, sunWay ), 0.0 ) * a;
+          if ( src == 2.0 ) l += lamp * 0.07 * smoothstep( 0.4, 2.2, vP.y ) * ao;      // a white room gives a window's light back from every wall
           { vec3 w = ${v3([SCREEN.at[0], SCREEN.at[1] - 0.02, (SCREEN.low + SCREEN.high) / 2])} - vP; float d2 = dot( w, w ) + 0.03; w *= inversesqrt( d2 ); l += lamps * ao * vec3( 0.052, 0.056, 0.064 ) * max( dot( n, w ), 0.0 ) * max( w.y, 0.0 ) / d2; }      // the screen's own light on the desk
           o = c * l;
           float to = pow( 1.0 - max( dot( n, e ), 0.0 ), 5.0 );      // a little of the room in the lacquer, the keys and the metal
@@ -120,4 +123,4 @@ const material = (state) => new THREE.ShaderMaterial({
 });
 
 /** The office, as makeRoom() of wrist-room.js gives the beach home. It is always under one of the lights, so it has one shader. */
-export const makeOffice = () => roomOf(buildMesh(), material, `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }`, 2, { material, LIT: `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }` }, true);
+export const makeOffice = () => Object.assign(roomOf(buildMesh(), material, `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }`, 2, { material, LIT: `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }` }, true), { fine: 4 });

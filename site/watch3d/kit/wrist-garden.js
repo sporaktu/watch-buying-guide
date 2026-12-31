@@ -133,4 +133,4 @@ const material = (state) => new THREE.ShaderMaterial({
 });
 
 /** The garden, as makeRoom() of wrist-room.js gives the beach home. It is always under one of the lights, so it has one shader. */
-export const makeGarden = () => roomOf(buildMesh(), material, `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }`, 2, { material, LIT: `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }` }, true);
+export const makeGarden = () => Object.assign(roomOf(buildMesh(), material, `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }`, 2, { material, LIT: `uniform float gain; ${OPEN} vec3 lit( vec3 p, vec3 n ) { return openOn( n ); }` }, true), { fine: 4 });
