@@ -713,7 +713,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         #endif
         float nail; float shut; vec3 fold;
         #ifdef PALM
-          uniform sampler2D lines; uniform vec3 ringAt, ringWay; varying vec3 vLay; vec4 crease; float inside;   // the open hand: its palm's own lines, and how much of the palm's side a place is on
+          uniform mat3 normalMatrix; uniform sampler2D lines; uniform vec3 ringAt, ringWay; varying vec3 vLay; vec4 crease; float inside;   // the open hand: its palm's own lines, and how much of the palm's side a place is on
           // a line across the inside of a finger, where it bends: as folds() gives it
           vec3 rule( float q, float y, float n ) { float p = q + 0.32 * sin( y * 0.55 + n ) + 0.12 * sin( y * 1.9 + 2.0 * n ), h = - 1.3 * exp( - p * p / 0.32 - y * y / 70.0 ), s = - h * p / 0.16; return vec3( h, s, s * ( 0.176 * cos( y * 0.55 + n ) + 0.228 * cos( y * 1.9 + 2.0 * n ) ) ); }
         #endif
@@ -746,7 +746,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           vec2 run = fwidth( vFinger.xy ); float px = length( fwidth( vViewPosition ) ), whole = 1.0 - smoothstep( 1.5, 2.2, max( run.x, run.y ) / px ); top_ *= whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
           fold = 0.45 * ( folds( at1, vFinger.y, 1.0 ) + 0.8 * folds( at2, vFinger.y, 3.0 ) ) * top_;
           #ifdef PALM
-            fold += ( rule( at1 + 1.6, vFinger.y, 1.0 ) + 0.7 * rule( at1 - 1.5, vFinger.y, 1.4 ) + 0.6 * rule( at2 + 0.3, vFinger.y, 2.0 ) ) * smoothstep( 1.0, -3.0, vFinger.z ) * digit * whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
+            fold += ( rule( at1 + 1.6, vFinger.y, 1.0 ) + 0.7 * rule( at1 - 1.5, vFinger.y, 1.4 ) + 0.6 * rule( at2 + 0.3, vFinger.y, 2.0 ) ) * vec3( 1.0, 0.35, 0.35 ) * smoothstep( 1.0, -3.0, vFinger.z ) * digit * whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
           #endif
           float fleck = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 41.0 ).b * hand;      // the blood under it lies in a faint net
           float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 1.1 + 0.09 * ( fleck - 0.3 ) + digit * ( 0.30 * exp( - at1 * at1 / 60.0 ) + 0.2 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.10 );
@@ -773,7 +773,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           pale *= mix( vec3( 1.0 ), vec3( 0.80, 0.82, 0.87 ), deep.r * 0.8 );                                   // a vein: a faint cool shadow
           pale *= mix( vec3( 1.0 ), vec3( 0.62, 0.45, 0.36 ), hue.r );                                          // freckles
           #ifdef PALM
-            pale *= mix( vec3( 1.0 ), vec3( 0.86, 0.66, 0.62 ), crease.a );      // blood shows in a palm's lines
+            pale *= mix( vec3( 1.0 ), vec3( 0.74, 0.63, 0.60 ), crease.a );      // blood shows in a palm's lines, and less light comes out of them
           #endif
           pale *= 1.0 - vec3( 0.04, 0.06, 0.06 ) * fine.b; pale *= 1.0 - 0.018 * fleck; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
           vec2 nq = vec2( vFinger.x - 113.6, vFinger.y ); float rim_ = pow( pow( abs( nq.x / 6.6 ), 3.0 ) + pow( abs( nq.y / 5.6 ), 3.0 ), 1.0 / 3.0 );
@@ -792,12 +792,22 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
-          slope += 0.3 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
           #ifdef PALM
-            slope += vec3( crease.rg - 0.50196, 0.0 ) * 2.0;
+            float net = mix( 0.3, 0.12, max( inside, 0.6 * smoothstep( 0.15, - 0.35, o.z ) ) );      // a palm has no net of lozenges
+          #else
+            const float net = 0.3;
+          #endif
+          slope += net * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
+          #ifdef PALM
+            slope *= 1.0 - 0.6 * smoothstep( 0.15, - 0.35, o.z );      // the lines inside the wrist, and the palm's: shallow. Skin lets light through, so a furrow is a darker line and has no bright bank
+            slope += vec3( crease.rg - 0.50196, 0.0 ) * 0.4;
           #endif
           slope *= 0.75 * ( 1.0 - nail ); slope -= o * dot( o, slope );
+          #ifdef PALM
+            normal = normalize( normal - normalMatrix * slope / length( normalMatrix[ 0 ] ) );      // this arm is turned palm up, and its skin's relief with it: by the camera alone every furrow would be lit as a ridge
+          #else
           normal = normalize( normal - ( viewMatrix * vec4( slope, 0.0 ) ).xyz );
+          #endif
           // the folds on the fingers, from how their height changes across the picture
           vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ), rx = cross( dy, normal ), ry = cross( normal, dx ); float det = dot( dx, rx ), h = 0.07 * nail; vec2 lean = 0.16 * fold.yz;
           vec3 grad = sign( det ) * ( ( dFdx( h ) + dot( lean, dFdx( vFinger.xy ) ) ) * rx + ( dFdy( h ) + dot( lean, dFdy( vFinger.xy ) ) ) * ry ); if ( digit > 0.02 ) normal = normalize( abs( det ) * normal + grad );

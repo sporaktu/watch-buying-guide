@@ -130,14 +130,15 @@ export function palmMap(rand) {
   const line = (points, v, r, sway, blood) => {
     const l = through(points, 24), bow = wander(5), side = wander(2.2), deep = wander(6); let along = 0;
     for (let i = 1; i < l.length; i++) { const [a, b] = [l[i - 1], l[i]], d = hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / (r * 0.5)), t = i / l.length, end = ease(0, 0.14, t) * (1 - ease(0.7, 1, t)), nx = -(b[1] - a[1]) / (d || 1), ny = (b[0] - a[0]) / (d || 1);
-      for (let k = 0; k < n; k++) { const f = k / n, s = along + d * f, o = sway * (bow(s) + 0.4 * side(s)), x = a[0] + (b[0] - a[0]) * f + nx * o, y = a[1] + (b[1] - a[1]) * f + ny * o, w = end * (0.75 + 0.7 * deep(s)); dab(high, x, y, r, -v * w * 0.36); dab(red, x, y, r * 1.5, blood * w * 0.17); }
+      for (let k = 0; k < n; k++) { const f = k / n, s = along + d * f, o = sway * (bow(s) + 0.4 * side(s)), x = a[0] + (b[0] - a[0]) * f + nx * o, y = a[1] + (b[1] - a[1]) * f + ny * o, w = end * (0.75 + 0.7 * deep(s)); dab(high, x, y, r, -v * w * 0.36); dab(red, x, y, r * 1.15, blood * w * 0.22); }
       along += d; }
   };
-  for (const [deep, points] of FOLDS) { line(points, 0.4 * deep, 0.42, 0.7, 0.85); line(points.map(([x, y], i) => [x + 1.1 + 0.6 * (i % 2), y + 0.9]), 0.12, 0.24, 1.2, 0.3); }
-  for (const [v, r, points] of BENDS) line(points, v, r, 0.5, 1.5 * v);
-  for (const [v, points] of FINE) line(points, 0.11 * v, 0.28, 2.2, 0.34 * v);
+  for (const [deep, points] of FOLDS) { line(points, 0, 1.25, 0.3, 0.3 * deep);      // the floor of a fold lies in shade: without it a pale strip runs beside the line
+    line(points, 0.4 * deep, 0.42, 0.45, 0.7); line(points.map(([x, y], i) => [x + 1.1 + 0.6 * (i % 2), y + 0.9]), 0.12, 0.24, 1.2, 0.3); }
+  for (const [v, r, points] of BENDS) line(points, v, r, 0.5, r > 1 ? v : min(0.55, 3 * v));      // seen by their colour more than by their depth
+  for (const [v, points] of FINE) line(points, 0.11 * v, 0.28, 2.2, 0.6 * v);
   // fine short lines all over, most of them across the hand
-  for (let i = 0; i < 150; i++) { const x = 34 + rand() * 90, y = -58 + rand() * 98, a = (y < -18 ? 0.9 : 1.5) + (rand() + rand() - 1) * 1.1, l = 3 + rand() * 7; line([[x, y], [x + Math.cos(a) * l / 2 + rand() - 0.5, y + Math.sin(a) * l / 2 + rand() - 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], 0.016 + 0.018 * rand(), 0.22, 0.6, 0.05 + 0.06 * rand()); }
+  for (let i = 0; i < 150; i++) { const x = 34 + rand() * 90, y = -58 + rand() * 98, a = (y < -18 ? 0.9 : 1.5) + (rand() + rand() - 1) * 1.1, l = 3 + rand() * 7; line([[x, y], [x + Math.cos(a) * l / 2 + rand() - 0.5, y + Math.sin(a) * l / 2 + rand() - 0.5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], 0.016 + 0.018 * rand(), 0.22, 0.6, 0.07 + 0.09 * rand()); }
   // the heel, the ball of the thumb and the pads are red, the hollow is pale and a little yellow; blotches over all of it
   for (const [x, y, r, v] of [[52, 30, 13, 0.34], [70, 34, 12, 0.3], [88, 36, 10, 0.24], [54, -40, 17, 0.17], [70, -46, 15, 0.17], [112, -18, 7, 0.26], [116, 3, 7, 0.26], [110, 23, 7, 0.28], [104, 36, 7, 0.26], [110, -34, 8, 0.18], [82, -2, 15, -0.2], [66, -4, 11, -0.12]]) dab(pink, x, y, r, v);
   for (let i = 0; i < 420; i++) dab(pink, PALM.x0 + rand() * PALM.size, PALM.y0 + rand() * PALM.size, 1.6 + rand() * rand() * 7, (rand() - 0.5) * 0.26);
