@@ -1,7 +1,7 @@
 // The floating bar, the same on every page: a search box over the whole guide, the list of the site's pages (pages.js) with
 // the places inside the one being read, and on the brand pages the list's filters. All of it stays on screen. On a wide
-// window it is a rail down the left edge, as tall as the window. On a narrow one it is a bar along the bottom with a Pages
-// button and a search field: search opens the rail as a full-screen sheet, and Pages opens it as a sheet that slides up from
+// window it is a rail down the left edge, as tall as the window. On a narrow one it is a bar along the bottom with a menu
+// button and a search field: search opens the rail as a full-screen sheet, and the menu button opens it as a sheet that slides up from
 // the bottom.
 // Its lists come from the page's data (picks.js, brands.js, data/labs.js), not from what is drawn, so they hold every pick
 // and brand while the lists show a page at a time. The search has a file of its own, so it finds everything from any page:
@@ -402,7 +402,9 @@ export function start(){
 
   // ---- The bottom bar and the two sheets, for narrow windows.
   const dockSecs = el('button', 'dock-secs'); dockSecs.type = 'button'; dockSecs.setAttribute('aria-controls', 'rail'); dockSecs.setAttribute('aria-haspopup', 'dialog');
-  const dockName = el('b', '', 'Pages'); dockSecs.append(el('span', '', 'Pages'), dockName);
+  const dockName = el('b', '', 'Pages'), bars = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), lines = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  bars.setAttribute('viewBox', '0 0 24 24'); bars.setAttribute('aria-hidden', 'true'); lines.setAttribute('d', 'M4 6h16M4 12h16M4 18h16'); bars.append(lines);
+  dockSecs.title = 'Menu'; dockSecs.append(bars, el('span', 'vh', 'Menu: '), dockName);   // the menu, and beside it where the reader is
   const dockFind = el('button', 'dock-find'); dockFind.type = 'button'; dockFind.setAttribute('aria-controls', 'rail'); dockFind.setAttribute('aria-haspopup', 'dialog'); dockFind.setAttribute('aria-label', 'Search the guide');
   const dockField = el('span', 'dock-field'), dockQ = el('span', 'dock-q', 'Search the guide');
   const glass = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); glass.setAttribute('viewBox', '0 0 20 20'); glass.setAttribute('aria-hidden', 'true');
