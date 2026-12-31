@@ -112,7 +112,6 @@ export function payFor(price, tax = getTax(), book = books) {
   if (!seller) notes.push('US price. No import duty to add.');
   else if (seller.duty === 'included') notes.push(`Duty included, says ${seller.name}.`);
   else if (seller.duty === 'unknown') notes.push('Duty not known.');
-  else if (seller.duty === 'home') notes.push(`${seller.name} sells from the US. No import duty to add.`);
   else if (seller.duty === 'flat') {
     charge = seller.flat * 100;
     add('charge', `${seller.name}’s charge for shipping and import duty (${read})`, charge);

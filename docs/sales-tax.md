@@ -31,8 +31,6 @@ A price in `site/data/watch-prices.json` or `site/data/picks.json` may carry:
 - `"offer"`: a lower amount, in the same currency, that the maker showed and may end. Its total is given beside the other.
 - `"vat"`: a percentage inside the amount that a US order doesn't pay. It comes off first.
 
-A seller reached this way may sell from the US after all (Brew): its `duty` is `home`.
-
 Without `direct`, a dollar price is a US price (no import duty to add; total = price + sales tax) and a price in another
 currency is not what a US buyer pays, so it gets no total. Brand price ranges and prices inside running text get none.
 
@@ -50,7 +48,6 @@ A seller's `duty` is one of:
   says "origin not confirmed".
 - `flat`: one charge of the seller's (`flat`, in dollars) for shipping and duty.
 - `unknown`: no statement found. No duty line, and the page says the duty is not known.
-- `home`: the seller sells from the US. No duty line, and the page says so.
 
 ## Whose sales tax is in the total
 
@@ -58,7 +55,7 @@ A US price always has it. For a seller in `duties.json` it depends on the seller
 `taxSays`, with `taxUrl` where they were read:
 
 - `"tax": "checkout"`: it says it collects sales tax at checkout. The tax is a line of the sum, as on a US price
-  (Baltic, Brew, Christopher Ward, Formex).
+  (Baltic, Christopher Ward, Formex).
 - `"tax": "may"`: it says it may add it in some states. Left out of the total, and the line under it says so (Studio Underd0g).
 - no `tax`: nothing found saying it collects it. Left out of the total.
 

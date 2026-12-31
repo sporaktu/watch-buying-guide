@@ -68,13 +68,13 @@ await lib.run(async () => {
   same(sum({ amount: 1980, direct: 'formex' }, 4), 1980, 'tax 79.2', 2059.2, 'Formex, duty included, sales tax at its checkout');
   same(sum({ amount: 1620, direct: 'christopher-ward' }, 4), 1620, 'tax 64.8', 1684.8, 'Christopher Ward, the same');
   const brew = sum(first('brew-metric'), 4);
-  same(brew, 475, 'tax 19', 494, 'Brew');
-  check(brew.notes.includes('Brew sells from the US. No import duty to add.') && !brew.use, 'and says Brew sells from the US');
+  same(brew, 475, 'tax 19', 494, 'Brew, a US shop’s own price');
+  check(brew.notes.includes('US price. No import duty to add.') && !brew.use, 'and says it is a US price');
   const under = sum({ amount: 850, direct: 'studio-underd0g' }, 4);
   same(under, 850, '', 850, 'Studio Underd0g, duty not known');
   left(under, 34, 'the seller may add it', true);
   const collects = Object.keys(duties.sellers).filter((id) => duties.sellers[id].tax === 'checkout').sort().join(' ');
-  check(collects === 'baltic brew christopher-ward formex', `sales tax is in the total for the sellers that say they collect it (${collects})`);
+  check(collects === 'baltic christopher-ward formex', `sales tax is in the total for the sellers that say they collect it (${collects})`);
   check(Object.values(duties.sellers).every((s) => s.taxSays && [undefined, 'checkout', 'may'].includes(s.tax) && (!s.tax || s.taxUrl)), 'and each seller’s words on it are recorded, with where they were read');
   const abroad = ['horage-supersede', 'anordain-model-1-porcelain', 'stowa-marine-41', 'farer-resolute-iii', 'studio-underd0g-watermel0n'];
   check(abroad.every((id) => { const p = data[id].versions ? Object.values(data[id].versions)[0] : data[id], a = sum(p, 4), b = sum(p, 7.5); return a.total === b.total && b.use.amount > a.use.amount && a.total < b.total + a.use.amount; }), 'from such a seller elsewhere the total is the same at 4% and at 7.5%');
@@ -186,7 +186,7 @@ await lib.run(async () => {
     check((await ev(text('.wl-row .wl-name'))) === on, 'the list of watches is in the same order with and without totals');
 
     await open('watch/tudor-royal-gold/?seed=usual&compare=tudor-royal-gold,horage-supersede');
-    await until(`(${text('.cmp-price')}).includes('tax')`);
+    await until(`(${text('.cmp-price')}).includes('${today.rates ? 'no sales tax added' : 'tax'}')`);   // the Horage’s total comes with the rates
     let p = await ev(text('.cmp-price'));
     check(p.includes(total(7.5)) && p.includes('Fulton County') && !cents.test(p), `the comparison has ${total(7.5)} with the kept rate, no cents (${p.slice(0, 160)})`);
     const franc = priceOf('horage-supersede');
@@ -202,7 +202,8 @@ await lib.run(async () => {
 
     await ev(kept(7.5, 'Fulton County'));
     await open('picks/?seed=usual');
-    await until(`document.querySelector('.card .pay-total')`);
+    // A US price has its total at once; a seller abroad's card stays hidden until the duty and exchange rates are in.
+    await until(`document.querySelector('.card .pay-total') && !document.querySelector('.card [data-pay][hidden]')`);
     const picks = await ev(`JSON.stringify([...document.querySelectorAll('.card')].map((e) => e.textContent.replace(/\\s+/g, ' ')))`).then(JSON.parse);
     const formex = picks.find((t) => t.includes('Essence 39') && t.includes('$1,980'));
     check(!!formex && formex.includes('$2,129') && !formex.includes('$2,129.') && formex.includes('Fulton County'), 'a picks card has the total with the kept rate');
