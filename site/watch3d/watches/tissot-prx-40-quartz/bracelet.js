@@ -15,7 +15,7 @@ import { reportLoop } from '../../kit/loop.js';
 import { BAND, bandWidth, solveBand } from './band.js';
 import { satinSteel } from './case.js';
 import { D, SLOPE, caseEdgeX, caseTopAt } from './dims.js';
-import { shade } from './finish.js';
+import { lightLeft, shade } from './finish.js';
 
 export const BRACELET = BAND;
 
@@ -181,7 +181,7 @@ function paleSteel(F, renderer) {
   const room = pmrem.fromScene(scene, 0, 0.1, 50, { size: 128 }), steel = F.mirrorAO.clone(), shop = { value: 0 };
   pmrem.dispose(); ball.dispose(); paint.dispose();
   steel.envMap = room.texture;
-  steel.onBeforeRender = (r, sc) => { const s = sc.environmentIntensity; shop.value = steel.envMap !== room.texture && steel.envMap === sc.environment && steel.envMapIntensity > 1.05 * s ? Math.min(1, 8 * s) : 0; };
+  steel.onBeforeRender = (r, sc) => { const s = sc.environmentIntensity; shop.value = steel.envMap !== room.texture && steel.envMap === sc.environment && steel.envMapIntensity > 1.05 * s ? lightLeft(sc) : 0; };
   shade(steel, 'strip', `if (shop > 0.0) {
     float least = shop * ${LEAST.toFixed(2)} * vColor.g, seen = max(dot(outgoingLight, vec3(0.3, 0.6, 0.1)), 1e-4);
     outgoingLight += vec3(0.99, 1.0, 1.01) * (pow(pow(seen, 3.0) + pow(least, 3.0), 1.0 / 3.0) - seen);

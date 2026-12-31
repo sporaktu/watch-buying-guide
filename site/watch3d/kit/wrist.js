@@ -1021,7 +1021,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (now !== mapped) { freeMaps(); mapped = now; }      // another size of wrist, or a watch that sits higher
     if (!maps[key]) {
       if (l) for (const k in maps) if (k.includes('|lit ') && !k.endsWith(shinesFor)) { maps[k].dispose(); delete maps[k]; }      // one light's at a time
-      room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk && !l ? 1 / DUSK : 1;
+      room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = l ? 1 / l.env : dusk ? 1 / DUSK : 1;
       if (room.taken) room.taken(grips);
       maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, steel, cup && { mesh: cup, plain: CLAY });
       room.state.gain.value = 1; room.pose(pose);
@@ -1102,8 +1102,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function dusken() {
     const c = shone(), rim = c && (lit || []).find((o) => o.k === 'rim');
     // The lamps are as the condition has them, and night.js is only to light the lume and put out what else lights itself.
-    if (c) { Object.assign(mood, { env: 1, lamp: 1, core: glows(c), halo: [0.30, 0.055, 0.012, 0].map((x) => x * Math.min(1, c.lume / 0.6) ** 1.5), strength: rim ? rim.l.intensity : 0 }); mood.color.set(c.rim.color); mood.dir.set(...c.rim.dir).normalize().applyQuaternion(pose); return; }
-    const { color, dir, ...rest } = SCENES[look.scene].evening; Object.assign(mood, rest); mood.color.set(color); mood.dir.set(...dir).normalize().applyQuaternion(pose);
+    if (c) { Object.assign(mood, { follows: true, env: c.dark ? c.env ** (1 / c.dark) : 1, lamp: 1, core: glows(c), halo: [0.30, 0.055, 0.012, 0].map((x) => x * Math.min(1, c.lume / 0.6) ** 1.5), strength: rim ? rim.l.intensity : 0 }); mood.color.set(c.rim.color); mood.dir.set(...c.rim.dir).normalize().applyQuaternion(pose); return; }
+    const { color, dir, ...rest } = SCENES[look.scene].evening; Object.assign(mood, { follows: false }, rest); mood.color.set(color); mood.dir.set(...dir).normalize().applyQuaternion(pose);
   }
   /** How strong the lume looks: in the new moon it fades from the moment the lights go out, a minute for every second, or as long as the reader has set. */
   function glows(c) {
