@@ -1,5 +1,13 @@
 [
  {
+  "id": 334,
+  "date": "2026-12-31",
+  "title": "The crystal's shade in the watch-only view",
+  "notes": [
+   "A watch with a domed crystal now shows a soft grey crescent along one edge of its dial in the watch-only view too, where the dome bends the lamp's light away. Watches with a flat crystal look as they did."
+  ]
+ },
+ {
   "id": 333,
   "date": "2026-12-31",
   "title": "Crystals like the real ones",
