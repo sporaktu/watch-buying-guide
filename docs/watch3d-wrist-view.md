@@ -45,14 +45,15 @@ At the top of Wrist settings, a row shows whether the visitor is looking at a **
 
 When saved, the arm is kept in localStorage under `wbm-wrist-arm`, `wbm-wrist-mm` (or `wbm-wrist-mm-f` for the feminine arm), `wbm-wrist-skin`, `wbm-wrist-ring`, `wbm-wrist-wear`, `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair`. The scene is remembered separately under `wbm-wrist-scene` and is never randomised or cleared by Forget. Any browser that already held those arm keys from before saving existed (including the older `wbm-wrist-sleeve`) has them carried over as its saved arm. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's strap, which is gone; it is ignored.
 
-Every random arm is drawn within believable ranges (`ARM_RANGES` in `wrist-look.js`), all strictly inside what the controls allow. Scene, light, camera stop and pose are never randomised.
+Every random arm is drawn within believable ranges (`ARM_RANGES` in `wrist-look.js`), all inside what the controls allow. The limits hold the draw only: the sliders and choices go their full way, and a saved arm or an address is taken as it is. A random arm switched to the other one brings its drawn hair inside that arm's limits; hair set by hand stays. Scene, light, camera stop and pose are never randomised.
 
 | Setting | Masculine arm | Feminine arm |
 |---|---|---|
 | Arm | 50% | 50% |
-| Wrist size | 160 to 205 mm in 5 mm steps, weighted towards the middle | 135 to 175 mm in 5 mm steps, weighted towards the middle |
+| Wrist size (the slider: 130 to 230, and 125 to 200) | 162 to 191 mm, weighted towards the middle | 142 to 168 mm, weighted towards the middle |
+| Build | Follows the wrist size: the whole arm is scaled by it | The same |
 | Skin tone | 1 to 6, equal chance | 1 to 6, equal chance |
-| Arm hair | 0 to 75 in steps of 5, weighted towards 25–45 | 0 (45%), or 5 to 25 in steps of 5 |
+| Arm hair (the slider: 0 to 100) | 10 to 55 in steps of 5, weighted towards the middle | 0 (45%), or 5 to 15 in steps of 5 |
 | Sleeve | Bare arm, short, long, dress shirt, rolled up, suit jacket or fleece (never blouse) | Any of the eight styles (including blouse) |
 | Color / pattern | Any cloth offered by the chosen sleeve | Any cloth offered by the chosen sleeve |
 | Cuff (when cuffed) | Pushed back (70%) or half over (30%); never covering the watch | Pushed back (70%) or half over (30%); never covering the watch |
