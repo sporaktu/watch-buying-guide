@@ -38,7 +38,8 @@ await lib.run(async () => {
       if (said) throw new Error(`${watch} did not open: ${said}`);
       await page.frames(4, 60);
     };
-    const look = async (l) => { await ev(`H.setWristLook(${JSON.stringify(l)})`); await page.frames(4, 60); await lib.sleep(250); return ev(`({ dome: H.wrist.dome, long: long().size })`); };
+    const look = async (l) => { await ev(`H.setWristLook(${JSON.stringify(l)})`); for (const t = Date.now(); l.scene && Date.now() - t < 20000 && await ev(`H.wrist.scene !== ${JSON.stringify(l.scene)}`); await lib.sleep(60)) ;      // a scene with something in the hand comes when that has come
+      await page.frames(4, 60); await lib.sleep(250); return ev(`({ dome: H.wrist.dome, long: long().size })`); };
     /** The lit disc's edge under this watch's own crystal, with the light at some heights: the circle nearest to it, and how far off that it runs. In mm; null for a crystal that is not round. */
     const circles = () => ev(`(async () => {
       const K = await import('/watch3d/kit/dome.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
