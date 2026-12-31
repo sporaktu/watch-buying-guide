@@ -98,7 +98,7 @@ run(async () => {
             if (code) await page.evaluate(`(async () => { ${code}\n })()`);
           }
           await page.evaluate('window.LENS = 0; window.FROM = null');
-          await page.evaluate(`(async () => { window.VIEW = ${JSON.stringify(view)}; await H.setNight(${v.night || 0}, true); ${v.wrist ? `if (H.setWristLook) await H.setWristLook(${JSON.stringify({ scene: 'kyoto', ...v.wrist })}); await H.setWrist(true, 'wearer', true);` : 'if (H.wrist && H.wrist.on) await H.setWrist(false, null, true);'} H.stop(); })()`);
+          await page.evaluate(`(async () => { window.VIEW = ${JSON.stringify(view)}; await H.setNight(${v.night || 0}, true); ${v.wrist ? `if (H.setWristLook) await H.setWristLook(${JSON.stringify({ scene: 'kyoto', seed: 'usual', ...v.wrist })}); await H.setWrist(true, 'wearer', true);` : 'if (H.wrist && H.wrist.on) await H.setWrist(false, null, true);'} H.stop(); })()`);
           await page.frames(3, 400);
           for (const c of ['0,0,160,0,0,0', '40,20,170,0,0,-10', '0,30,150,0,0,0']) { await page.evaluate(`H.setCamera('${c}', true)`); await page.frames(2, 120); }   // the first frames can lose a part
           await page.evaluate(`window.LENS = ${FOV}`);

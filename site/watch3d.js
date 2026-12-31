@@ -261,13 +261,20 @@
   // ?arm=, ?skin=, ?hair=, ?ring=, ?wear= (worn), ?shirt=, ?cloth= and ?cuff= are which arm, its skin tone and hair, wedding band, sleeve, its cloth and how far
   // its cuff is pulled (kit/wrist-look.js); the stage says what they came to. Older addresses have a garment in ?shirt= and ?sleeve=.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
-  let wristAsked = false, wristStop = null, wristLook = {};
+  const ARM_URL_KEYS = ['arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff'];
+  let wristAsked = false, wristStop = null, wristLook = {}, wristSeed = null, wristPinned = false, wristPinnedArm = {};
+  const nonArmLook = w => ({ scene: w.scene, ...w.words });
   const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, ...(w.wear === 'worn' ? { wear: w.wear } : {}), scene: w.scene, shirt: w.shirt, ...(w.shirt === 'none' ? {} : { cloth: w.cloth }), ...(w.cuffed ? { cuff: w.cuff } : {}), ...w.words, ...(w.plainHair ? {} : { hair: w.hair }) });   // the first arm goes unsaid, and hair as it was before there was a choice
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
     wristStop = wristAsked && ['far', 'above', 'side', 'cuff', 'hand', 'handback'].includes(from) ? from : null;
-    wristLook = {}; if (wristAsked) for (const k of ['scene', 'lit', 'sun', 'bright', 'warm', 'arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff']) if (q.get(k)) wristLook[k] = q.get(k);
+    wristSeed = q && q.get('seed') ? q.get('seed') : null;
+    wristLook = {}; wristPinnedArm = {};
+    if (wristAsked) for (const k of ['scene', 'lit', 'sun', 'bright', 'warm', ...ARM_URL_KEYS]) if (q.get(k)) wristLook[k] = q.get(k);
+    if (wristSeed) wristLook.seed = wristSeed;
+    if (wristAsked) for (const k of ARM_URL_KEYS) if (q.get(k)) wristPinnedArm[k] = q.get(k);
+    wristPinned = !!(wristAsked && (wristAsked > 1 || wristSeed || Object.keys(wristPinnedArm).length));
     if (wristAsked) for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';   // an address that says nothing of the light means the room's own
     if (wristAsked && wristLook.ring) wristLook.wear ||= 'new';   // and a band with no word of its wear is a new one
     if (wristAsked > 1 && !wristLook.arm) wristLook.arm = 'm';   // an address with a size and no arm was copied from the first one,
@@ -372,15 +379,29 @@
   const pathWatchId = () => { const m = /^watch\/([a-z0-9-]+)(?:\/reimagined-[a-z0-9-]+)?\/?$/.exec(relHere()); return m && faceOf(m[1]) ? m[1] : null; };
   const pathRef = () => (/^watch\/[a-z0-9-]+\/(reimagined-[a-z0-9-]+)\/?$/.exec(relHere()) || [])[1] || null;
   const watchUrl = (id, q, made) => BASE + 'watch/' + encodeURIComponent(id) + '/' + (made ? encodeURIComponent(made.toLowerCase()) + '/' : '') + (q ? '?' + q : '');
-  const shareUrlOf = id => {
+  const urlOf = (id, fullArm) => {
     const u = new URLSearchParams();
     const v = view.value || turnedFrom;
     if (v && v !== 'hero') u.set('view', v);
     const st = strapOf(id); if (st) u.set('strap', st);
     const rf = refOf(id); if (rf && rf !== st && !madeUp(rf)) u.set('ref', rf);
-    if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
-    if (wristAsked && wristStop) u.set('from', wristStop);
-    if (wristAsked) for (const k in wristLook) if (wristLook[k] !== 'usual' && k !== 'usual') u.set(k, wristLook[k]);
+    if (wristAsked) {
+      const live = fullArm && handle && handle.wrist;
+      if (live) {
+        u.set('wrist', live.mm);
+        if (live.stop && live.stop !== 'wearer') u.set('from', live.stop);
+        const all = lookOfWrist(live);
+        for (const k in all) if (all[k] !== undefined && all[k] !== null && all[k] !== 'usual' && k !== 'usual') u.set(k, all[k]);
+      } else {
+        u.set('wrist', wristPinned && typeof wristAsked === 'number' && wristAsked > 1 ? wristAsked : 1);
+        if (wristStop) u.set('from', wristStop);
+        if (wristPinned && wristSeed) u.set('seed', wristSeed);
+        if (wristPinned) for (const k in wristPinnedArm) u.set(k, wristPinnedArm[k]);
+        for (const k in wristLook) if (wristLook[k] !== undefined && wristLook[k] !== null && wristLook[k] !== 'usual' && k !== 'usual' && k !== 'seed') u.set(k, wristLook[k]);
+      }
+    } else if (!fullArm && wristSeed) {
+      u.set('seed', wristSeed);
+    }
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (wristAsked && fromCmp) u.set('back', fromCmp.back);
     if (lightAsked.classic) u.set('light', 'classic');
@@ -397,13 +418,15 @@
     } catch (e) {}
     return watchUrl(id, u.toString(), madeUp(rf) && rf);
   };
+  const addressUrlOf = id => urlOf(id, false);
+  const shareUrlOf = id => urlOf(id, true);
   let inPop = false;
   const mark = (push) => {
     tellRoom();
     if (quiet || inPop || comparing) return;
     const id = idOf(dials.current()) || want;
     if (!id) return;
-    const target = shareUrlOf(id);
+    const target = addressUrlOf(id);
     const curPath = location.pathname + location.search;
     if (target === curPath) return;
     const sameWatch = pathWatchId() === id;
@@ -701,7 +724,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null, steel: null, cool: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, seed: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null, steel: null, cool: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -960,7 +983,15 @@
       wristLook,
       onWrist: w => {
         const was = !!wristAsked;
-        wristAsked = w.on && w.mm; wristStop = w.on && w.stop !== 'wearer' ? w.stop : null; wristLook = lookOfWrist(w);
+        if (w.unpin) { wristPinned = false; wristPinnedArm = {}; wristSeed = null; }
+        if (!w.on) {
+          wristAsked = false; wristStop = null; wristPinned = false; wristPinnedArm = {}; wristLook = wristSeed ? { seed: wristSeed } : {};
+        } else {
+          if (!wristPinned && wristSeed) wristPinned = true;
+          wristAsked = wristPinned && typeof wristAsked === 'number' && wristAsked > 1 ? wristAsked : true;
+          wristStop = w.stop !== 'wearer' ? w.stop : null;
+          wristLook = nonArmLook(w);
+        }
         if (w.on !== was) { wasListed = null; unturn(); if (w.on) view.value = ''; else if (!view.value) view.value = 'hero'; }
         if (inPop) return;
         act(); if (on) mark();
@@ -1015,7 +1046,7 @@
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
       // A camera from the address, if it is well formed, takes the place of the view; the list then reads Custom angle.
       if (camAsked && h.setCamera(camAsked, true)) view.value = ''; else if (!h.wrist) h.setView(view.value, true);
-      if (h.wrist) { wristAsked = h.wrist.mm; wristLook = lookOfWrist(h.wrist); unturn(); view.value = ''; } else wristAsked = false;
+      if (h.wrist) { if (!wristPinned) wristAsked = true; wristLook = nonArmLook(h.wrist); unturn(); view.value = ''; } else wristAsked = false;
       camAsked = null;
       sized(first);
       if (h.syncControls) h.syncControls();
@@ -1055,12 +1086,12 @@
     want = cell.id;
     const face = faceOf(cell.id);
     if (face) lastFace = face;
-    wristAsked = true; wristStop = null; wristLook = {};
+    wristAsked = true; wristStop = null; wristPinned = !!wristSeed; wristPinnedArm = {}; wristLook = wristSeed ? { seed: wristSeed } : {};
     refAsked = { id: cell.id, ref: cell.ref || null };
     strapAsked = cell.strap || null; strapFor = cell.id;
     nightAsked = !!cell.night;
     view.value = ''; unturn();
-    const target = shareUrlOf(cell.id);
+    const target = addressUrlOf(cell.id);
     try { history.pushState({ wbmWatch: cell.id, wbmFromCmp: fromCmp }, '', target); } catch (e) {}
     window.WBMTitle();
     if (face) dials.choose(face);
@@ -1109,7 +1140,7 @@
         classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onAddress: (first, query) => {
           if (comparing !== mine) return;
-          const keep = ['light', 'display', 'look', 'time', 'date'].map(k => { const v = new URLSearchParams(location.search).get(k); return v && (k !== 'light' || v === 'classic') ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
+          const keep = ['light', 'display', 'look', 'time', 'date', 'seed'].map(k => { const v = new URLSearchParams(location.search).get(k); return v && (k !== 'light' || v === 'classic') ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
           const target = watchUrl(first, (query + keep).replace(/^&/, ''));
           if (target === last) return;
           last = target;
@@ -1162,7 +1193,7 @@
     if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
     freed = null;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, seed: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
     controls(true);
     mark(false);
     open();
@@ -1279,7 +1310,7 @@
     const pw = pathWatchId();
     // Out of the compare view, back to the bare home page (/) where a random watch was shown quietly.
     if (left && on && want && !pw) {
-      fromCmp = null; wristAsked = false; wristStop = null; wristLook = {};
+      fromCmp = null; wristAsked = false; wristStop = null; wristPinned = false; wristPinnedArm = {}; wristLook = wristSeed ? { seed: wristSeed } : {};
       inPop = true; back(); inPop = false; return;
     }
     const qs = new URLSearchParams(location.search);
@@ -1313,6 +1344,8 @@
   // Bare home page (/) opens a random watch quietly without changing the address bar.
   let asked = null; try { asked = new URLSearchParams(location.search); } catch (e) {}
   readListFilters(asked);
+  wristSeed = asked && asked.get('seed') ? asked.get('seed') : null;
+  if (wristSeed) wristLook = { seed: wristSeed };
   const initialWatchId = pathWatchId();
   if (comparePath(location.search)) compare(location.search);
   else if (initialWatchId || (asked && asked.get('full') === '1')) {

@@ -125,7 +125,7 @@ await lib.run(async () => {
     }
     if (does('rooms')) {
       const worn = `[...document.querySelectorAll('.r-low [data-id="wrist-set"]')].some((b) => b.offsetWidth)`;
-      await load(`watch/${WATCH}/?${TIME}`); await ev(`sessionStorage.setItem('wbm-wrist-open', '1')`); await key('w'); await until(worn, 'the wrist'); await settle(2500);
+      await load(`watch/${WATCH}/?${TIME}&seed=usual`); await ev(`sessionStorage.setItem('wbm-wrist-open', '1')`); await key('w'); await until(worn, 'the wrist'); await settle(2500);
       await only(MENUS, 'configure', 'on the wrist, with Wrist settings left open');
       await pairs(MENUS, Object.keys(MENUS), 'on the wrist');
       check(await ev(`!document.querySelector('.w3-wrist [data-scene]')`), 'Wrist settings has no room in it');
@@ -156,7 +156,7 @@ await lib.run(async () => {
         }
         else { await click('.r-low [data-id="scene"]'); await only(MENUS, 'scene', where); await key('v'); await settle(); const s = await seen(MENUS); check(s.sees === 'camera', `${where}: Camera by its key, and nothing else (${s.sees})`); }
       }
-      await size(390, 844, true); await load(`watch/${WATCH}/?${TIME}`); await key('w'); await until(`document.querySelector('.r-low [data-id="wrist-set"]').offsetWidth`, 'the wrist'); await settle(2500);
+      await size(390, 844, true); await load(`watch/${WATCH}/?${TIME}&seed=usual`); await key('w'); await until(`document.querySelector('.r-low [data-id="wrist-set"]').offsetWidth`, 'the wrist'); await settle(2500);
       await only(MENUS, 'configure', 'on the wrist on a phone'); await pairs(MENUS, ['configure', 'scene', 'camera', 'arm'], 'on the wrist on a phone');
     }
     for (const m of page.messages) check(false, `the page said: ${m.kind} ${m.text.slice(0, 300)}`);

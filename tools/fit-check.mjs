@@ -101,7 +101,7 @@ await lib.run(async () => {
     }
     const PICK = `document.querySelector('#dialWatch + .wl-btn')`, LIST = `document.querySelector('.wl')`;
     const open = async (id) => {
-      await page.goto(`${base}watch/${id}/`); const s = await page.waitForWatch();
+      await page.goto(`${base}watch/${id}/?seed=usual`); const s = await page.waitForWatch();
       if (!s.ready) throw new Error(`${id} did not show: ${s.why}`);
       await until(`window.WBMPrices && ${PICK}`, 'the watch list'); await settle();
     };
