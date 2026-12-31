@@ -1065,7 +1065,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       else if (level) { l.intensity += (mood.strength - l.intensity) * level; l.color.lerp(mood.color, level); l.position.lerp(v.copy(l.target.position).addScaledVector(mood.dir, far), level); }
     }
   }
-  let retina = null, stirring = false; const v3_two = new THREE.Vector3(), dome = makeDome({ renderer, scene, camera, frozen, ready: ask.drawn, ...(fine < 0.8 && { fine: 0.1 }) });      // stirring: the arm is on its way to another pose
+  let retina = null, stirring = false; const v3_two = new THREE.Vector3(), dome = makeDome({ renderer, scene, camera, frozen, ready: ask.drawn, ...(fine < 0.8 && { size: 512 }) });      // stirring: the arm is on its way to another pose
   const mood = { color: new THREE.Color(), dir: new THREE.Vector3() };       // the stage and night.js hold this one
   function dusken() {
     const c = shone(), rim = c && (lit || []).find((o) => o.k === 'rim');

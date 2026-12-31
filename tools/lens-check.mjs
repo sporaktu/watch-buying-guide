@@ -4,7 +4,8 @@
 //   2. the Farer Resolute III has it in the sun: part of the dial in shade and the rest at full light, moving as the sun moves,
 //   3. one pattern for each lamp that is hard enough: one in the sun, two under the desk lamp, three in the office; none under cloud,
 //   4. going back to day leaves no trace: the same picture to the pixel as before,
-//   5. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
+//   5. the edge of the lit disc is a circle at every height of the light, as the rim that throws it is round and level: only its place on the dial changes,
+//   6. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
 //
 //   node tools/lens-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every watch in the sun
 // With watch ids (or all of them) only those are opened in the sun, and each is listed with what its crystal does.
@@ -36,6 +37,24 @@ await lib.run(async () => {
       await page.frames(4, 60);
     };
     const look = async (l) => { await ev(`H.setWristLook(${JSON.stringify(l)})`); await page.frames(4, 60); await lib.sleep(250); return ev(`({ dome: H.wrist.dome, long: long().size })`); };
+    /** The lit disc's edge under this watch's own crystal, with the light at some heights: the circle nearest to it, and how far off that it runs. In mm; null for a crystal that is not round. */
+    const circles = () => ev(`(async () => {
+      const K = await import('/watch3d/kit/dome.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
+      const c = g && K.read(g); if (!c || !c.round) return null; const all = [];
+      const rim = (c.low(c.corner - 0.3, 0) - c.low(c.corner - 0.1, 0)) / 0.2; if (rim > 0.42) return { rim: +rim.toFixed(2) };      // a dome that is this steep right up to its rim bends the edge itself: no circle, and rightly so
+      for (const high of [20, 30, 45, 65]) {
+        const { n, data } = K.trace(c, high, 0.5), W = K.WIDE * c.R, at = (x, y) => { const u = Math.max(0, Math.min(n - 2, (x + W) / 2 / W * n - 0.5)), v = Math.max(0, Math.min(n - 2, (y + W) / 2 / W * n - 0.5)), i = u | 0, j = v | 0, s = u - i, t = v - j; return (data[j * n + i] * (1 - s) + data[j * n + i + 1] * s) * (1 - t) + (data[(j + 1) * n + i] * (1 - s) + data[(j + 1) * n + i + 1] * s) * t; };
+        let mid = 0, R = 0, spots = [], best = [0, 0]; for (let x = c.R * 0.3; x < c.W; x += 0.02) { const f = at(x - 0.12, 0) - at(x + 0.12, 0); if (f > best[0]) best = [f, x]; } R = c.W - 0.4; mid = best[1] - R;
+        for (let turn = 0; turn < 6; turn++) {
+          spots = []; for (let a = -80; a <= 80; a += 2) { const C = Math.cos(a * Math.PI / 180), S = Math.sin(a * Math.PI / 180); let b = [0, 0]; for (let r = R - 1; r < R + 1; r += 0.02) { const f = at(mid + (r - 0.12) * C, (r - 0.12) * S) - at(mid + (r + 0.12) * C, (r + 0.12) * S); if (f > b[0]) b = [f, r]; } const x = mid + b[1] * C, y = b[1] * S; if (b[0] > 0.3 && Math.hypot(x, y) < c.W - 0.1) spots.push([x, y]); }
+          if (spots.length < 12) break; const all = spots.length; if (turn > 2) { const near = spots.filter(([x, y]) => Math.abs(Math.hypot(x - mid, y) - R) < 0.25); if (near.length >= 0.8 * all) spots = near; }      // where a second arc runs close by, a few spots are that one's
+          let sx = 0, sxx = 0, sz = 0, sxz = 0; for (const [x, y] of spots) { const z = x * x + y * y; sx += x; sxx += x * x; sz += z; sxz += x * z; } const m = spots.length, b = (m * sxz - sx * sz) / (m * sxx - sx * sx); mid = b / 2; R = Math.sqrt((sz - b * sx) / m + mid * mid);
+        }
+        all.push(spots.length < 12 ? { high, none: true } : { high, R: +R.toFixed(2), pushed: +(-mid).toFixed(2), off: +(spots.reduce((s, [x, y]) => s + Math.abs(Math.hypot(x - mid, y) - R), 0) / spots.length).toFixed(3) });
+      }
+      return all;
+    })()`);
+    const round = (id, all, drop) => { if (all && all.rim) { console.log(`${id}: its dome falls ${all.rim} in 1 at the rim, too steep for a circle`); return []; } const seen = (all || []).filter((e) => !e.none), R = seen.map((e) => e.R); holds(`${id}: the lit disc's edge is a circle, of nearly one size at every height`, seen.every((e) => e.off < 0.1) && (!R.length || Math.max(...R) - Math.min(...R) < 0.5 + 0.35 * drop), all); return seen; };
     const picture = async (name) => { const shot = await page.screenshot(); if (SHOTS && name) writeFileSync(`${SHOTS}/${name}.png`, shot); return lib.readPng(shot); };
     const apart = (a, b) => { let any = 0, darker = 0, most = 0; const { px: p, channels: c } = a, q = b.px; for (let i = 0; i < p.length; i += c) { const d = p[i] + p[i + 1] + p[i + 2] - q[i] - q[i + 1] - q[i + 2]; if (d) any++; most = Math.max(most, Math.abs(d)); if (d < -60) darker++; } return { any, most, darker }; };
     /** The same picture with the lens taken out of the shaders. */
@@ -45,14 +64,16 @@ await lib.run(async () => {
       for (const id of ids) {
         const before = faults().length; await open(id); const { dome, long } = await look({ lit: 'sun', sun: null }); if (SHOTS) await picture(id);
         holds(`${id}: no error`, faults().length === before, faults().slice(before)); holds(`${id}: the shaders have it only under a dome`, (long > 0) === !!dome, { long, dome });
-        console.log(`${id}: ${dome ? `falls ${dome.drop.toFixed(2)} mm${dome.round ? '' : ', not round'}, sun ${dome.lamps[0] ? `${dome.lamps[0].high} degrees over the dial, leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : 'too low for the dial'}` : 'flat'}`);
+        const edge = dome && dome.round ? round(id, await circles(), dome.drop) : [];
+        console.log(`${id}: ${dome ? `falls ${dome.drop.toFixed(2)} mm${dome.round ? '' : ', not round'}, sun ${dome.lamps[0] ? `${dome.lamps[0].high} degrees over the dial, leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : 'too low for the dial'}` : 'flat'}${edge.length ? `; its edge a circle of ${edge.map((e) => `${e.R} (off ${e.off}) at ${e.high}`).join(', ')} degrees` : ''}`);
       }
     } else {
       await open(FLAT); for (const lit of ['sun', 'desk', 'golden']) { const s = await look({ lit, sun: null }); holds(`${FLAT}, ${lit}: none of it`, s.dome === null && s.long === 0, s); }
 
       await open(DOMED); const day = await picture(), s0 = await ev('long().size'); holds(`${DOMED}, day: none of it`, s0 === 0, s0);
       const sun = await look({ lit: 'sun', sun: null }), [a, ...rest] = sun.dome ? sun.dome.lamps : [];
-      holds(`${DOMED}, sun: one pattern, part shade and part full light`, !!a && rest.every((x) => !x) && a.least < 0.35 && a.most > 0.9 && a.most < 1.8 && sun.long > 3, sun);
+      holds(`${DOMED}, sun: one pattern, part shade and part full light`, !!a && rest.every((x) => !x) && a.least < 0.35 && a.most > 0.9 && a.most < 3 && sun.long > 3, sun);
+      const edge = round(DOMED, await circles(), sun.dome ? sun.dome.drop : 0); holds(`${DOMED}: that circle is seen from a low sun to a high one, and slides back as it rises`, edge.length === 4 && edge.every((e, i) => !i || e.pushed < edge[i - 1].pushed), edge); console.log(`${DOMED}: ${edge.map((e) => `at ${e.high} degrees a circle of ${e.R} mm, pushed ${e.pushed}, off by ${e.off}`).join('; ')}`);
       const lit = await picture(`${DOMED}-sun`), bare = await without(), d = apart(lit, bare); holds(`${DOMED}, sun: seen in the picture as shade on the dial`, d.darker > 3000, d);
       await look({ lit: 'overcast' }); const turned = await look({ lit: 'sun', sun: '52,20' }), b = turned.dome && turned.dome.lamps[0];
       holds(`${DOMED}: turns and rises with the sun`, !!a && !!b && Math.abs(a.way - b.way) > 25 && b.high > a.high + 5 && b.least > a.least, { a, b });

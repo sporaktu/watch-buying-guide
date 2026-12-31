@@ -544,8 +544,10 @@ subtle from another light hitting it at another angle but all converge at the sa
    less than 0.12 mm by 0.85 of its radius (`FLAT`) is flat and gets nothing: no table, no shader. One of another outline (Tank, Reverso, Serpenti)
    is read as a grid of heights.
 2. **Trace** (`trace`): a beam of parallel rays from the light's direction, bent at each face, weakened by what the faces throw back, and lost where all of it is
-   thrown back inside. What reaches the dial is added up in a table of 320 by 320, where 1 is what a flat pane lets through, and then blurred by
-   the light's own width in the sky. For a round crystal only the light's height matters, so turning it costs nothing.
+   thrown back inside. The beam is followed in small patches, not single rays: only a patch's corners are traced, and its light is laid evenly over the
+   dial between where they land. What reaches the dial is added up in a table of at most 768 by 768 (512 on the lighter display levels), where 1 is what
+   a flat pane lets through, and then blurred by the light's own width in the sky. For a round crystal only the light's height matters, so turning it
+   costs nothing. One table takes about a tenth of a second.
 3. **Draw**: three.js multiplies each lamp's light by its table at the place where the ray through that point meets the dial. The text is in the shader chunks behind
    `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. Day, Evening and every other view keep the programs they had.
 
@@ -553,12 +555,21 @@ subtle from another light hitting it at another angle but all converge at the sa
 side or the shoulder of a box crystal is mostly thrown back inside, so a dark crescent lies some way in from the rim on the light's side, and the lit disc looks pushed away
 from the light. A little gets through both upright faces and makes the fainter, lighter band outside the crescent. The lower the light, the wider the crescent.
 
+**The edge.** The owner, of the first version: "the shadow line is sharper than what your renders are showing", and "the edge is actually a shadow then bright line then
+hard shadow all in a couple tenths of a millimeter". The bright line is light gathered where the dome's polish eases into the shoulder (`EASE`, in mm), and
+the fall behind it is as sharp as the lamp is small. A coarser table or single rays lose the line first.
+
+**Always a circle.** The owner again: "on the real watch its always circles because the light hits the edge of the round crystal at different angles". The edge is
+the image of a round, level rim in parallel light, so it must be a circle of one size at every height, and only its place may change. On the Resolute it is: 16.4 to 16.6 mm
+in radius from 15 degrees to 75, pushed 6 mm off the middle at 20 degrees and under 1 mm at 65, and off a true circle by some 0.04 mm on average.
+Anything else in that place (hooks, kinks, dotted lines, a second arc from one lamp) is a fault of the tracing, not of the crystal.
+
 **Where they meet.** The lit disc is the image of the crystal's rim moved along the light. Every light's crescent lies between that image and the rim itself, so its two
 horns end on the rim, at right angles to that light. All lights share the one rim and turn about its middle, so two lamps that stand in nearly the same
 direction at different heights have their arcs run together at the same two places.
 
 **More than one light.** Up to three lamps have a table each, in the three channels of one texture, so more of them cost no more passes. `lens` in
-`LIGHTS` is how many degrees wide the light is: the sun 0.53, a desk lamp 1.5. `rim` and `back` give a light its second and third lamp,
+`LIGHTS` is how many degrees wide the light is: the sun 0.53, a desk lamp 1. `rim` and `back` give a light its second and third lamp,
 with a direction, a strength and a width of their own. A lamp less than 2 degrees over the dial has no table.
 Only a lamp's own light goes through the crystal, never what the room's map gives. So a light whose lamp does nearly all the lighting (the desk lamp) must
 have little of itself in the map paint is lit by (`ONCE` in `wrist-light.js`, and low `room` and `open` figures), or the shade fills up again. Metal still
@@ -566,11 +577,13 @@ needs bright things to mirror, so `mirror` says how many times brighter its own 
 
 **Undersides.** Many watches were built with a flat or guessed underside, since nobody sees it. Traced as it stands, that is a burning glass with a hot
 spot in the middle of the dial. So an underside is taken to fall at least 0.94 as far as its dome. A crystal is sapphire (bends light by 1.77) unless its material has
-`ior: 1.49`, which is acrylic. The upright side of a sapphire is ground, not polished, so what goes through it is dimmed and spread (`EDGE`, `SPREAD`): these two are set by eye, beside photographs.
+`ior: 1.49`, which is acrylic. The upright side of a sapphire is ground, not polished, so what goes through it is dimmed and spread (`EDGE`, `SPREAD`), and so is what meets the steep end of the shoulder and the last half millimetre of the underside (`CORNER`). These figures and `EASE` are set
+beside photographs, and are the same for every watch.
 
 Left out: the magnifier over a date, and the coloured flash of the coating against reflections.
 
-`tools/lens-check.mjs` checks that a flat crystal has none, that the Resolute has it in the sun and that it turns with the light, and with `all` opens every watch.
+`tools/lens-check.mjs` checks that a flat crystal has none, that the Resolute has it in the sun and that it turns with the light, and that
+the lit disc's edge is a circle of one size at four heights of the light; with `all` it opens every watch and does the same there.
 
 ### The scenes
 
