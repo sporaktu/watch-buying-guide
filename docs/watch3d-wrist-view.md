@@ -127,9 +127,17 @@ The menu is `sides.scene` in `site/js/room.js`. What it holds besides day and ni
     addSceneSection({ id, name, el, shown })      // in kit/stage.js, given to makeWrist(), and on the handle mount() returns
 
 `el` is moved into the menu under the heading `name`, and keeps its own listeners and state. `shown()` says whether it is there
-now, and may be left out. Call it once for each section, and `tellControls()` when `shown()` would answer differently. The row of
+now, and may be left out. Call it once for each section, and again with the same things when `shown()` would answer differently: it is then only read anew. The row of
 rooms is the section `room`. A section with the id `light` takes the place of the menu's own Day and Night; any other is added below.
 The menu is 360 px wide on a desktop, about 320 of them inside, and as wide as the window on an upright phone.
+
+Wrist settings takes a row the same way, for what is about the person:
+
+    addWristSection({ id, name, el, shown, now })  // the same places; now(): the words under the name for what is chosen, or leave it out
+
+The row comes after the wedding band. For the look of the rows above it, let `el` be a `div` with the class `w3-swatches` and in it
+buttons with `aria-pressed`, one word each. It may be called before the wrist is there. Call it again with the same
+things when `now()` or `shown()` changes.
 
 A room's picture is `site/watch3d/scenes/<id>.webp`, 320 x 200, cut from the Room stop. A room without one shows its name alone.
 

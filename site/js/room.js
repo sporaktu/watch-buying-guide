@@ -198,7 +198,8 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   function drawCamera() {
     const angle = angleNow(), worn = !!now.worn;
     angles.el.hidden = worn; stops.el.hidden = !worn; angles.set(angle); stops.set(stopNow());
-    where.name(worn ? 'Where you look from' : 'Angle'); where.now(worn || angle ? '' : 'Custom angle'); move.name(worn ? 'Zoom' : 'Zoom and turn');
+    where.name(worn ? 'Where you look from' : 'Angle'); where.now(worn || angle ? '' : 'Custom angle'); move.name(worn || !control('turn') ? 'Zoom' : 'Zoom and turn');   // no turn at a time the address froze
+   
     for (const [id, b] of Object.entries(moves)) {
       const c = control(id); b.hidden = !c || (id === 'turn' && worn); if (!c) continue;
       const words = id === 'turn' && c.on ? 'Stop' : c.label;
@@ -520,8 +521,8 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     parts.configure.setAttribute('aria-expanded', String(configured()));
     parts.pin.hidden = !now.flat; parts.pin.say(now.pinned ? 'Pinned' : 'Pin'); parts.pin.setAttribute('aria-pressed', String(!!now.pinned));
     const rows = stage.querySelector('.w3-wrist');
-    if (rows && !rows.querySelector('.r-head')) {   // as a sheet, Wrist settings has a name and a cross of its own
-      const x = button('r-x', '\u00d7'); x.setAttribute('aria-label', 'Close'); x.addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
+    if (rows && !rows.querySelector('.r-head')) {   // Wrist settings has a name and a cross, as the others have
+      const x = button('r-x', '\u00d7'); x.setAttribute('aria-label', 'Close Wrist settings'); x.addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
       rows.prepend(make('div', 'r-head', make('b', '', 'Wrist settings'), x));
     }
     for (const id of QUIET) if (c[id]) { parts[id].say(c[id].label); if (!parts[id].querySelector('svg')) parts[id].insertAdjacentHTML('afterbegin', c[id].icon); parts[id].title = c[id].hint ? `${c[id].title} (${c[id].hint})` : c[id].title; parts[id].setAttribute('aria-label', c[id].name); }

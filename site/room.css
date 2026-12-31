@@ -49,7 +49,11 @@ html[data-page="home"] .jump a[aria-current]::before,.r-t[aria-pressed="true"]::
 #dialStage>.watch3d-zoom:not(.full){position:absolute;inset:auto 0 var(--r-low) auto;width:360px;z-index:3}
 /* Scene and Camera, at the left over the same line. */
 .side-menu:is(#roomScene,#roomCamera){position:fixed;z-index:3;left:0;bottom:var(--r-low);width:var(--r-pane);max-height:calc(100dvh - var(--r-top) - var(--r-low));border-left:0}
-#dialStage>.watch3d-zoom:not(.full)>.w3-wrist{box-sizing:border-box;max-height:calc(100dvh - var(--r-top) - var(--r-low));overflow-y:auto;padding:8px 0;border:1px solid var(--ink);background:var(--paper)}   /* on a low window it scrolls */
+#dialStage>.watch3d-zoom:not(.full)>.w3-wrist{box-sizing:border-box;max-height:calc(100dvh - var(--r-top) - var(--r-low));overflow-y:auto;padding:0 0 8px;border:1px solid var(--ink);background:var(--paper)}   /* on a low window it scrolls, under its name and cross */
+.w3-wrist>.r-head{position:sticky;top:0;z-index:3;box-sizing:border-box;flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:4px;padding:0 4px 0 16px;border-bottom:1px solid var(--rule);background:var(--paper);color:var(--ink);font-size:16px}
+.w3-wrist>.r-head b{font-weight:500}
+.w3-wrist .r-x{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:inherit;font:400 24px/1 var(--font);cursor:pointer}
+.w3-wrist .r-x:hover{background:var(--ground)}
 /* One line a choice at every width: its name and what is chosen, then the choices. A further choice is a further line. */
 #dialStage>.watch3d-zoom:not(.full) .w3-choice{flex:0 0 100%;flex-wrap:nowrap;height:46px;margin:0;border:0}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex:0 0 128px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;height:auto;padding-left:16px}
@@ -298,7 +302,7 @@ html[data-page="home"] body>.wl{border-width:1px 0 0;padding-bottom:var(--r-b)}
 
 #dialStage>.watch3d-zoom:not(.full){position:fixed;inset:auto 0 var(--r-low);width:auto}
 #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:0 0 8px;border-width:1px 0;max-height:min(56dvh,430px)}
-#dialStage>.watch3d-zoom:not(.full) .r-head{flex:0 0 100%;margin-bottom:4px}
+#dialStage>.watch3d-zoom:not(.full) .r-head{padding-left:24px}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:152px;padding-left:24px}
 }
 /* A small tablet has the width for both: the name at the left, Configure beside it. On the wrist and in full screen it runs across. */
@@ -362,7 +366,7 @@ html[data-dock="name"] .r-sources{grid-row:5;grid-column:1/-1;margin:4px 0 8px}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:114px;padding-left:16px}
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-name{flex-basis:140px}
 #dialStage>.watch3d-zoom:not(.full) .w3-choice,#dialStage>.watch3d-zoom:not(.full) .w3-styles{height:44px}
-#dialStage>.watch3d-zoom:not(.full) .r-head{margin-bottom:0}
+#dialStage>.watch3d-zoom:not(.full) .r-head{margin-bottom:0;padding-left:16px}
 #dialStage>.watch3d-zoom:not(.full) .w3-styles .w3-swatches{height:44px;flex-wrap:nowrap;overflow-x:auto}
 #dialStage>.watch3d-zoom:not(.full) .w3-styles .w3-swatches button{flex:0 0 auto;height:44px;padding-right:12px}
 /* The watch's own line on two rows, never three: the name, cut short if it must be, then the reference and the price. */

@@ -82,7 +82,7 @@ const SHADOW = `#include <shadowmap_pars_fragment>
           #endif`;
 
 /** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js). */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, fine = 1, shell = null, addSceneSection = null }) {
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, fine = 1, shell = null, addSceneSection = null, addWristSection = null }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -1100,6 +1100,22 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     TONES.forEach((t, i) => { const b = swatches.skin[i + 1] = press(skins, `Skin tone: ${t.name}`, t.name, () => ask.look({ skin: i + 1 })), dot = el('i', 'w3-tone'); dot.style.background = t.swatch; b.append(dot); });
     for (const [id, t] of Object.entries(BANDS)) { const b = swatches.ring[id] = press(rings, `Wedding band: ${t.name}`, t.name, () => ask.look({ ring: id })), dot = el('i', t.swatch ? 'w3-band' : 'w3-band w3-none'); if (t.swatch) dot.style.borderColor = t.swatch; b.append(dot); }
   }
+  const given = new Map();
+  /** The rows other parts of the kit gave to these settings (addWristSection in stage.js), after its own: { id, name, el, shown, now }. */
+  function sections(parts) {
+    for (const p of parts) {
+      let r = given.get(p.id);
+      if (!r || r.el !== p.el) {
+        if (r) r.row.remove();
+        const row = document.createElement('div'), head = document.createElement('span'), name = document.createElement('b'), now = document.createElement('span');
+        row.className = 'w3-choice w3-size'; row.dataset.section = p.id; row.setAttribute('role', 'group'); row.setAttribute('aria-label', p.name);
+        head.className = 'w3-name'; name.textContent = p.name; now.className = 'w3-now'; head.append(name, now); row.append(head, p.el); choices.append(row);
+        given.set(p.id, r = { el: p.el, row, now });
+      }
+      const words = p.now ? p.now() : ''; if (r.now.textContent !== words) r.now.textContent = words;
+      r.row.style.display = !p.shown || p.shown() ? '' : 'none';
+    }
+  }
   /** The next size up or down: every 5 mm, and the wrist this arm was made for, so that one can always be come back to. */
   function step(by) {
     const GIRTH = ARMS[look.arm].home;
@@ -1325,7 +1341,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     get dial() { return aimed(); },
     /** After the camera has been kept out of the arm and the watch: that was no zoom. */
     stands(target) { stood = camera.position.distanceTo(target); sat.copy(camera.position); got.copy(sat).sub(target).normalize(); },
-    get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, wants: (at) => !!STOPS[at] && lacks(at), views, mood, panel, choices, poseOf,
+    get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, wants: (at) => !!STOPS[at] && lacks(at), views, mood, panel, choices, sections, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group, at) {
       if (at && STOPS[at]) stop = at;

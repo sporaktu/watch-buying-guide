@@ -130,6 +130,16 @@ await lib.run(async () => {
       return b.height > 0 && b.height <= 80 && x.width > 0 && x.right <= innerWidth && !seen('.r-count,.news-btn,.jump a,.mast h1,.r-find,.r-pages,.r-bar [data-nav],.wl-count'); })()`);
     const put = () => ev(`document.activeElement && document.activeElement.blur()`);
 
+    /** Scene and Camera: each opens its own menu at the left, which is in the window whole with everything in it, and Escape shuts it (and leaves full screen on). */
+    const sideMenus = async (n, s, full) => {
+      for (const m of ['Scene', 'Camera']) {
+        const SIDE = `document.querySelector('#room${m}:not([hidden])')`;
+        await roomPress(m); await look(`${n} ${m} menu`, s, SIDE, { panel: SIDE }); await key('Escape');
+        await should(`${s[0]}x${s[1]} ${n}: Escape closes the ${m} menu`, `!${SIDE}`);
+        if (full) await should(`${s[0]}x${s[1]} ${n}: Escape closes the ${m} menu and leaves full screen on`, `document.documentElement.dataset.full === 'yes'`);
+      }
+    };
+
     for (const part of parts) {
       if (!['cool', 'steel', 'compare', 'menu', 'lab', 'hq'].includes(part)) {
         const full = part.startsWith('full'), sold = part === 'page' || part === 'full', IS = `document.documentElement.dataset.full === 'yes'`;
@@ -144,14 +154,17 @@ await lib.run(async () => {
           await should(`${s[0]}x${s[1]} ${n}: Configure is ${sold ? '' : 'not '}open to begin with`, `!!${PANELP} === ${sold}`);
           if (full) await line(n, s);
           await look(n, s, AREA, { first: '.r-low button,.r-bar button,.wrap button:not(.wo-body *),.wrap a[href],.r-title button' });
-          for (const m of ['View', 'Strap', 'More']) {
-            const b = m === 'View' ? foot('View').replace("startsWith('View')", "startsWith('View ') && !b.matches('.r-main')") : foot(m);
+          for (const m of ['Strap', 'More']) {
+            const b = foot(m);
             if (!await ev(`!!(${b})`)) continue;
             await press(b); await look(`${n} ${m} menu`, s, MENU, { panel: MENU }); await key('Escape');
             if (full) await should(`${s[0]}x${s[1]} ${n}: Escape closes the ${m} menu and leaves full screen on`, IS);
           }
+          await sideMenus(n, s, full);
+          if (sold) await configure(true);   // Scene and Camera close it on a window that is not upright
           await canvas(); await key('w'); await until(foot('Back to watch'), 'the wrist'); await ev('scrollTo({ top: 0, behavior: "instant" })'); await settle();
           await look(`${n} on the wrist`, s, AREA, { first });
+          await sideMenus(`${n} on the wrist`, s, full);
           if (await arm(true)) await look(`${n} wrist settings`, s, AREA); await arm(false);
           await canvas(); await key('w');
           if (!sold) continue;
@@ -208,6 +221,11 @@ await lib.run(async () => {
           await press(`document.querySelector('.cmp-add')`); await look('compare add a watch', s, LIST, { panel: LIST }); await key('Escape');
           await press(`document.querySelector('.cmp-tile button.cmp-opt')`); await look('compare configure', s, `document.querySelector('.cmp>.watch-opts:not([hidden])')`, { panel: `document.querySelector('.cmp>.watch-opts:not([hidden])')` });
           await press(`document.querySelector('.cmp>.watch-opts:not([hidden]) .wo-x')`);
+          for (const m of ['Scene', 'Camera']) {
+            const SIDE = `document.querySelector('#cmp${m}:not([hidden])')`;
+            await press(`document.querySelector('.cmp-foot .cmp-side-b[aria-controls="cmp${m}"]')`); await look(`compare ${m} menu`, s, SIDE, { panel: SIDE }); await key('Escape');
+            await should(`${s[0]}x${s[1]} compare: Escape closes the ${m} menu`, `!${SIDE}`);
+          }
           const mode = (w) => press(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => /${w}/i.test(b.textContent))`);
           await mode('overlay|over'); await look('compare overlay', s, ROOT, { panel: ROOT }); await mode('side');
         }
