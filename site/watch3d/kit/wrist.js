@@ -13,7 +13,7 @@ import { rng } from './geo.js';
 import { join } from './load.js';
 import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
-import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf, SCENE_KEEP, clampMm, armEqual, randomArm, saveArm, forgetArm, rerollVisitArm, keepVisitArm, initialArm } from './wrist-look.js';
+import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf, SCENE_KEEP, clampMm, armEqual, randomArm, saveArm, forgetArm, rerollVisitArm, keepVisitArm, handSetHair, switchedHair, initialArm } from './wrist-look.js';
 import { makeBulk } from './wrist-over.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
 import { ringMetal } from './wrist-ring.js';
@@ -1243,8 +1243,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   /** Another scene, arm, tone or band (only the scene is remembered automatically; the arm stays for this visit until saved). Returns whether anything changed. An arm that is not
    *  here yet is put on by fetched(), once ready() has it. */
   function setLook(l, passing = false) {
-    const was = look, base = l && l.seed ? randomArm(l.seed, l.seed === 'usual' && l.arm && ARMS[l.arm] ? { arm: l.arm } : undefined) : was;
-    const scene__ = sceneOf(l, was.scene); look = { ...lookOf(l, base), scene: scene__, ...lightOf(l, was, SCENES[scene__]) }; look.words = inWords(look);
+    const was = look, base = l && l.seed ? randomArm(l.seed, l.arm && ARMS[l.arm] ? { arm: l.arm } : undefined) : was;
+    const scene__ = sceneOf(l, was.scene); look = { ...lookOf(l, base), scene: scene__, ...lightOf(l, was, SCENES[scene__]) };
+    if (l && l.hair !== undefined && l.arm === undefined) handSetHair();      // the slider; a whole new arm names both
+    else if (l && !l.seed && l.hair === undefined && look.arm !== was.arm && armSource === 'random') { const h = switchedHair(look.arm); if (h !== null) { look.hair = h; look.plainHair = h === HAIR; } }
+    look.words = inWords(look);
     const shine_ = look.lit !== was.lit || String(look.sun) !== String(was.sun) || quick, tuned = shine_ || look.bright !== was.bright || look.warm !== was.warm; quick = passing;
     if (look.lit !== was.lit) since = performance.now();
     if (tuned) turned = look.lit !== was.lit || look.scene !== was.scene ? 'anew' : turned || 'lamps'; const skin = look.skin !== was.skin, other_ = look.arm !== was.arm, scene_ = look.scene !== was.scene;
