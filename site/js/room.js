@@ -257,6 +257,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     for (const id of QUIET.filter((q) => gone.has(q))) { const c = control(id); if (c) all.push({ words: c.label, key: c.hint, act: () => press(id) }); }
     all.push({ words: now.share, stay: true, mark: 'share-lbl', act: (b) => act.share(b) });
     if (!now.flat) all.push({ words: 'Flat dials', act: () => act.flat() });
+    if (now.worn && now.handle && !now.backCompare && !filled) all.push({ words: 'Show the tour', act: () => showTour() });
     return all;
   }));
   document.addEventListener('click', (ev) => { if (list.shown && ev.target.closest && ev.target.closest('[data-nav]')) { list.close(); settle(); } }, true);   // the search or the pages open in its place
@@ -289,6 +290,38 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     if (sideways && !ev.shiftKey && !ev.repeat) { ev.preventDefault(); act.step(ev.key === 'ArrowLeft' ? -1 : 1); return; }
     if (now.handle && !(ev.key === ' ' && t.closest('button,a'))) now.handle.key(ev);
   });
+
+  // ---- The tour of the wrist view (js/tour.js): by itself the first time a visitor has a watch on the wrist, and from More. Never with
+  // tour=0 in the address, nor on a wrist opened out of a comparison. This only decides when; the file is fetched as it is about to show.
+  let tour = null, toured = new URLSearchParams(location.search).get('tour') === '0' || seenTour(), tourWait = 0;
+  function seenTour() { try { return localStorage.getItem('wbm-tour-seen') !== null; } catch { return false; } }   // as in js/tour.js
+  /** What is open over the wrist, by its button's id, or '' while the tour's buttons are there to be pointed at. */
+  function covered() {
+    const arm = control('wrist-set'), s = left();
+    return !now.worn || now.flat || filled || document.querySelector('.cmp') ? 'away' : menu ? 'menu' : list.shown ? 'list' : s ? Object.keys(sides).find((id) => sides[id] === s) : arm && arm.open && !arm.hidden ? 'wrist-set' : '';
+  }
+  async function showTour() {
+    toured = true;
+    try {
+      tour ||= (await import('./tour.js')).makeTour({
+        button: (id) => (id === 'list' ? barPick.el : parts[id]), more: moreB, open: covered,
+        arm: () => { const said = stage.querySelector('.w3-save .w3-now'), is = said ? said.textContent : ''; return is === 'Random arm' ? 'random' : is === 'Not saved' ? 'link' : 'saved'; },
+      });
+      if (!covered()) tour.start();
+    } catch (err) { console.warn('The tour could not be shown.', err); }
+  }
+  /** Waits until the watch has been still on the wrist, with nothing open over it, for about a second. */
+  function awaitTour() {
+    if (toured || tourWait || !now.worn) return;
+    let calm_ = 0;
+    tourWait = setInterval(() => {
+      const ready = now.handle && now.handle.wrist && !now.backCompare && !document.hidden && stage.classList.contains('full') && !stage.classList.contains('loading') && !stage.dataset.ld && !covered();
+      calm_ = ready ? calm_ + 1 : 0;
+      if (calm_ < 4 && now.worn && !toured) return;
+      clearInterval(tourWait); tourWait = 0;
+      if (calm_ >= 4 && !toured) showTour();
+    }, 250);
+  }
 
   // ---- Where the watch stands. All in CSS pixels of the window, which the stage fills.
   // The distances room.css sets, some with the phone's own edges in them: read off an unseen box that has them as its sides.
@@ -436,6 +469,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     if ((held === cool.b || held === barCool.b) && !held.offsetWidth) [cool.b, barCool.b].find((b) => b.offsetWidth)?.focus({ preventScroll: true });
     reveal();
     goTo(p.frame);
+    if (tour) tour.sync(); else awaitTour();
   }
   /** Docked, a choice's row runs sideways: what is chosen is brought into it when another watch or version is on. */
   let shownAs = '';

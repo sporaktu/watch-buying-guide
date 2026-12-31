@@ -36,6 +36,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&hair=0` to `&hair=100` | The hair on the arm, none to heavy. 30 is as it always was, and goes unsaid. An address with a size and no `&hair=` has 30 |
 | `&shirt=tee`, `polo`, `oxford`, `&sleeve=short`, `long` | From before there were styles, and still read: the T-shirt, the green polo and the blue oxford are now colors of the short and the long sleeve (`WAS` in `wrist-look.js`), with the cuff pushed back |
 | `&back=compare=...` | The comparison this wrist view was opened from (its address query, with `&at=` for which watch's cell and optional `&pose=` for a custom angle or zoom). Shows the Back to comparison button, which returns to that comparison with any reference, size or strap change made on the wrist carried back to that cell; left out, the wrist view has no such button |
+| `&tour=0` | No tour for a first visit. For checks and pictures, and for a page shown inside another. It stays in the page's own address and is left out of a link that is copied. See The tour |
 
 ### Random arm and saving
 
@@ -161,6 +162,23 @@ buttons with `aria-pressed`, one word each. It may be called before the wrist is
 things when `now()` or `shown()` changes.
 
 A room's picture is `site/watch3d/scenes/<id>.webp`, 320 x 200, cut from the Room stop. A room without one shows its name alone.
+
+## The tour
+
+The first time a visitor has a watch on the wrist, three short cards show how to change the watch, the arm and the room. `site/js/tour.js` is the tour with its own styles, and is fetched only when it is going to show. `site/js/room.js` says when: once the watch has drawn and nothing is open.
+
+| Step | Points at | Says |
+|---|---|---|
+| Change the watch | the picker along the top, and Configure when it is in sight | the arrows, the list, Random, and this watch's versions |
+| Change the arm | Wrist settings | size, skin, sleeve and band; with a random arm, that Save this arm keeps it |
+| Change the room | Scene | the room, and day or evening; then how to look around and zoom |
+
+- It opens no menu and dims nothing. The page works as ever under it. A menu or full screen puts it aside, and closing the step's own menu brings the next step. Opening Scene at the last step ends it.
+- A button with no room on the line is in More, so the step points at More and says so.
+- Skip, Done and Escape mark it seen: `wbm-tour-seen` in the browser's storage, which is never sent anywhere. Where storage is blocked it comes once in each page load.
+- Show the tour, in More, brings it back.
+- None in a comparison, on a wrist opened out of one, on a Picks card, in full screen, or with `shot=1`.
+- `tools/watch3d-browser.mjs` marks it seen for every tool that uses it. A tool with a browser of its own does the same, or has `&tour=0` in its addresses. `tools/tour-check.mjs` is the check.
 
 ## The files
 

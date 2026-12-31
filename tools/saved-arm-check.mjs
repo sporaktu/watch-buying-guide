@@ -295,7 +295,7 @@ await lib.run(async () => {
       })();`,
     });
     const ev = (x) => page.evaluate(x);
-    await page.goto(`${base}watch/${WATCH}/?wrist=1&${TIME}`);
+    await page.goto(`${base}watch/${WATCH}/?wrist=1&tour=0&${TIME}`);   // the tour's seen mark can't be kept either
     const s = await page.waitForWatch();
     check(s.ready, 'blocked storage: watch on wrist still loads cleanly', s.why || '');
     for (const t = Date.now(); Date.now() - t < 30000; await lib.sleep(60)) if (await ev(`!!document.querySelector('.w3-wrist .w3-save')`)) break;
