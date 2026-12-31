@@ -404,7 +404,7 @@ async function main() {
     const pw = loadPlaywright();
     const redirectSamples = [
       { name: 'home', from: '?dial=1&gl=0', wantNav: `${rootBaseUrl}?dial=1&gl=0`, wantSettled: `${rootBaseUrl}?dial=slide-rule-chronograph&gl=0`, kind: 'home' },
-      { name: 'watch-ref-hash', from: 'watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#from-discord', wantNav: `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#from-discord`, wantSettledPrefix: `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`, kind: 'datejust' },
+      { name: 'watch-ref-hash', from: 'watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0&wrist=0#from-discord', wantNav: `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0&wrist=0#from-discord`, wantSettledPrefix: `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`, kind: 'datejust' },
       { name: 'watch-wrist', from: 'watch/explorer/?wrist=175&from=above&arm=f&skin=3&gl=0', wantNav: `${rootBaseUrl}watch/explorer/?wrist=175&from=above&arm=f&skin=3&gl=0`, wantSettledPrefix: `${rootBaseUrl}watch/explorer/?wrist=175&from=above&arm=f&skin=3`, kind: 'explorer' },
       { name: 'watch-compare', from: 'watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay&gl=0', wantNav: `${rootBaseUrl}watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay&gl=0`, wantSettledPrefix: `${rootBaseUrl}watch/datejust-41-126300/?compare=datejust-41-126300,explorer&mode=overlay`, kind: 'datejust' },
       { name: 'brand-tudor', from: 'brand/tudor/?show=all', wantNav: `${rootBaseUrl}brand/tudor/?show=all`, wantSettled: `${rootBaseUrl}brand/tudor/?show=all`, kind: 'brand-tudor' },
@@ -521,17 +521,17 @@ async function main() {
 
         // Step 3: Verify offline works BEFORE custom-domain switch:
         await subSrv.close();
-        await pageSw.goto(`${subBaseUrl}watch/explorer/?dial=1&gl=0`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        await pageSw.goto(`${subBaseUrl}watch/explorer/?dial=1&gl=0&wrist=0`, { waitUntil: 'domcontentloaded', timeout: 20000 });
         await pageSw.waitForFunction(() => /Explorer/.test(document.title), null, { timeout: 15000 });
 
         // Step 4: Turn on GitHub-style custom-domain 301 on old server (and destination has NO ACAO header!):
         subSrv.cfg.redirectTo = rootBaseUrl;
         await subSrv.listen(opts.subPort);
 
-        const wantDeepNav = `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#after-301`;
+        const wantDeepNav = `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0&wrist=0#after-301`;
         const navSw = [];
         pageSw.on('framenavigated', (f) => { if (f === pageSw.mainFrame()) navSw.push(f.url()); });
-        await pageSw.goto(`${subBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0#after-301`, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        await pageSw.goto(`${subBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee&gl=0&wrist=0#after-301`, { waitUntil: 'domcontentloaded', timeout: 20000 });
         await pageSw.waitForFunction(
           (prefix) => location.href.startsWith(prefix) && /Datejust/.test(document.title),
           `${rootBaseUrl}watch/datejust-41-126300/?ref=126334-blue-jubilee`,
