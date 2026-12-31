@@ -4,7 +4,7 @@
 // blurred, behind the watch, and once all round into the map that the steel and the skin are lit by.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
-import { lightly, makeShine, shine } from './wrist-light.js';
+import { lightly, makeShine, shine, WEARER } from './wrist-light.js';
 
 const FLOOR = -1.12, CEILING = 1.5, AHEAD = 3.6, LEFT = -3, RIGHT = 3.1, BEHIND = -2.4;
 const DOOR = [-2.45, 0.15, 1.02];                 // the sliding door in the wall ahead: from, to, its top (it starts at the floor)
@@ -259,6 +259,24 @@ function roomMaterial(state) {
   });
 }
 
+// A room here is painted to be looked at, and a picture squeezes light together: a door that is thirty times as bright as the wall beside
+// it is drawn three or four times as bright. Steel that mirrors the picture has no bright side and no dark one, and brushed steel, which
+// averages a wide streak of it, comes out one even grey. Nor is there anything small and bright low down, on the arm's side, where the
+// flanks of a case look: a real table has a glass, a spoon, a patch of light on it (GLINTS: towards, how wide and tall, how bright). So for metal the brightness is pulled apart again round a middle one (MIDDLE stays as it is).
+const APART = 1.5, MIDDLE = 0.65, MOST = 24, CALM = 0.35;      // CALM: how much of its colour goes; a case that stands among skin and wood went beige all over
+const GLINTS = [[[0.62, -0.42, -0.36], [0.24, 0.045], 9], [[-0.70, -0.30, -0.30], [0.20, 0.035], 8], [[-0.35, 0.70, -0.42], [0.22, 0.04], 7], [[0.50, 0.62, -0.30], [0.16, 0.03], 7]];
+/** A room's shader text for the map that metal mirrors. */
+const forSteel = (fragment, apart, middle_) => fragment.replace(/void main\(\)\s*\{/, 'vec4 seen_; void seen() {').replaceAll('gl_FragColor', 'seen_') + `
+    ${WEARER}
+    void main() {
+      seen(); float l = max( dot( seen_.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = ${f(middle_)} * gain * mix( 1.0, ${f(DUSK)}, dusk );
+      vec3 c = mix( seen_.rgb, vec3( l ), ${f(CALM)} ) * min( pow( l / middle, ${f(apart - 1)} ), ${f(MOST)} * middle / l ), d = normalize( vP - vec3( 0.0, 0.0, 0.02 ) ); float g = 0.0;
+      c = mix( c, vec3( 0.055, 0.056, 0.060 ) * middle, 0.92 * wearer( d ) * smoothstep( -0.12, -0.02, d.z ) );
+      ${GLINTS.map(([to, [wide, tall], much]) => { const c = new THREE.Vector3(...to).normalize(), r = new THREE.Vector3(c.y, -c.x, 0).normalize(), u = new THREE.Vector3().crossVectors(r, c);
+        return `if ( dot( d, ${v3(c.toArray())} ) > 0.0 ) g += ${f(much)} * smoothstep( 1.5, 0.3, length( vec2( dot( d, ${v3(r.toArray())} ) / ${f(wide)}, dot( d, ${v3(u.toArray())} ) / ${f(tall)} ) ) );`; }).join(' ')}
+      gl_FragColor = vec4( c + g * middle * vec3( 1.0, 0.96, 0.90 ), seen_.a );
+    }`;
+
 /** The arm as the steel mirrors it: plain skin under the room's light, darker where the watch covers it. Its geometry is
  *  the arm's own, in millimetres and in the watch's axes. */
 function plainArm(state, LIT) {
@@ -272,12 +290,15 @@ function plainArm(state, LIT) {
 
 /** A room made of one shape and one shader: { scene, group, state, triangles, light(l), bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
  *  the arm is held); state holds the shader's dusk (0 day to 1) and gain, and the skin's colour as the steel mirrors it. light(l) puts it in one of
- *  the lights of wrist-light.js (null: its own day and dusk). open: { material, LIT }, for a room that has another shader for those. */
-export function roomOf(geometry, material, LIT, GLARE, open = null) {
+ *  the lights of wrist-light.js (null: its own day and dusk). open: { material, LIT }, for a room that has another shader for those; real: its shader sees to the metal itself (STEEL); apart: how far its brightness is pulled apart for metal, and round what. */
+export function roomOf(geometry, material, LIT, GLARE, open = null, real = false, apart = [APART, MIDDLE]) {
   const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, own: { value: 1 }, toRoom: { value: new THREE.Matrix3() }, turned: { value: new THREE.Matrix3() }, skin: { value: new THREE.Vector3() } };
   const mesh = new THREE.Mesh(geometry, material(state)), scene = new THREE.Scene(), armSkin = plainArm(state, LIT), own = mesh.material, sky = makeShine(); let other = null, otherArm = null;
-  const lit = (make) => { const m = make({ ...state, ...sky }); if (!open) m.fragmentShader = lightly(m.fragmentShader); return m; }, isLit = () => mesh.material !== own;
+  const lit = (make) => { const m = make({ ...state, ...sky }); if (!open) { m.userData.plain = m.fragmentShader; m.fragmentShader = lightly(m.fragmentShader); } return m; }, isLit = () => mesh.material !== own;
   mesh.frustumCulled = false; scene.add(mesh);
+  const steels = new Map();
+  /** The same material as metal is to mirror it. */
+  const steely = (m) => { if (!steels.has(m)) { const c = m.clone(), was = m.userData.plain || m.fragmentShader, text = real ? was : forSteel(was, ...apart); c.uniforms = m.uniforms; c.fragmentShader = m.userData.plain ? lightly(text) : text; c.defines = { ...m.defines, STEEL: '' }; steels.set(m, c); } return steels.get(m); };
   const turn = new THREE.Matrix4();
   return {
     scene, state, sky, triangles: geometry.index.count / 3,
@@ -287,20 +308,23 @@ export function roomOf(geometry, material, LIT, GLARE, open = null) {
       mesh.material = other; shine(sky, l);
     },
     pose(q) { mesh.quaternion.copy(q); mesh.updateMatrixWorld(true); state.toRoom.value.setFromMatrix4(turn.makeRotationFromQuaternion(q).transpose()); },
+    get steel() { return !(open && isLit()); },      // whether metal is given a map of its own: the open sky of wrist-light.js is as bright as it is
     /** The room all round the watch, the arm in it, as a map to light things by. */
-    bake(renderer, arm, at, over = null) {      // over: a sleeve, { mesh, plain: its colour }
+    bake(renderer, arm, at, over = null, steel = false) {      // over: a sleeve, { mesh, plain: its colour }; steel: the map for metal
       const stand = new THREE.Mesh(arm.geometry, isLit() ? otherArm : armSkin), pmrem = new THREE.PMREMGenerator(renderer);
       stand.position.copy(arm.position).multiplyScalar(0.001); stand.scale.copy(arm.scale).multiplyScalar(0.001); stand.quaternion.copy(arm.quaternion); state.turned.value.setFromMatrix4(turn.makeRotationFromQuaternion(arm.quaternion)); stand.frustumCulled = false; scene.add(stand);
       const cloth = (s) => plainArm({ ...s, skin: { value: over.plain } }, isLit() && open ? open.LIT : LIT), sleeve = over && new THREE.Mesh(over.mesh.geometry, isLit() ? lit(cloth) : cloth(state));
       if (sleeve) { sleeve.position.copy(stand.position); sleeve.quaternion.copy(stand.quaternion); sleeve.scale.setScalar(0.001); sleeve.frustumCulled = false; scene.add(sleeve); }
+      const wore = new Map(); if (steel) for (const o of [mesh, stand, sleeve]) if (o) { wore.set(o, o.material); o.material = steely(o.material); }
       state.glare.value = GLARE;
       const map = pmrem.fromScene(scene, 0, 0.002, 40, { size: 512, position: new THREE.Vector3(0, 0, at / 1000) });
-      state.glare.value = 1; stand.removeFromParent(); pmrem.dispose(); if (sleeve) { sleeve.removeFromParent(); sleeve.material.dispose(); }
+      state.glare.value = 1; for (const [o, m] of wore) o.material = m;
+      stand.removeFromParent(); pmrem.dispose(); if (sleeve) { sleeve.removeFromParent(); const c = steels.get(sleeve.material); if (c) { c.dispose(); steels.delete(sleeve.material); } sleeve.material.dispose(); }
       return map;
     },
-    dispose() { geometry.dispose(); own.dispose(); armSkin.dispose(); if (other) { other.dispose(); otherArm.dispose(); } },
+    dispose() { for (const c of steels.values()) c.dispose(); geometry.dispose(); own.dispose(); armSkin.dispose(); if (other) { other.dispose(); otherArm.dispose(); } },
   };
 }
 
-/** The beach home. */
-export const makeRoom = () => roomOf(buildMesh(), roomMaterial, LIT, GLARE);
+/** The beach home. Its white walls and its ceiling are nearly of one brightness, so they are pulled apart further. */
+export const makeRoom = () => roomOf(buildMesh(), roomMaterial, LIT, GLARE, null, false, [2.1, 0.62]);

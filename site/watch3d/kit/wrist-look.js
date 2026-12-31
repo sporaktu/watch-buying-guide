@@ -28,10 +28,10 @@ export const TONES = [
 
 /** The wedding bands, by the word the address has for each. swatch: null is no band. */
 export const BANDS = {
-  gold: { name: 'Yellow gold', swatch: '#e3b04b', color: 0xf8cf8a, roughness: 0.14 },
-  white: { name: 'White gold', swatch: '#c9cbcd', color: 0xe3e2de, roughness: 0.14 },
-  rose: { name: 'Rose gold', swatch: '#d99a80', color: 0xf0b49a, roughness: 0.14 },
-  black: { name: 'Black', swatch: '#26272a', color: 0x3b3b3f, roughness: 0.2 },
+  gold: { name: 'Yellow gold', swatch: '#e3b04b', color: 0xfac97c, roughness: 0.05 },
+  white: { name: 'White gold', swatch: '#c9cbcd', color: 0xe3e2de, roughness: 0.05 },
+  rose: { name: 'Rose gold', swatch: '#d99a80', color: 0xf0b49a, roughness: 0.05 },
+  black: { name: 'Black', swatch: '#26272a', color: 0x3b3b3f, roughness: 0.12 },
   none: { name: 'None', swatch: null },
 };
 // Small drawings of cloth for the swatches: a ground, and what is on it.

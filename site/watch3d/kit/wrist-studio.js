@@ -37,17 +37,30 @@ const LIT = `
 const box = ({ at, wide, tall, day, dusk }) => {
   const c = new THREE.Vector3(...at).normalize(), r = new THREE.Vector3(c.y, -c.x, 0).normalize(), u = new THREE.Vector3().crossVectors(r, c), V = (a) => v3(a.toArray());
   return `{ float k = dot( d, ${V(c)} ); if ( k > 0.05 ) { vec2 q = abs( vec2( dot( d, ${V(r)} ), dot( d, ${V(u)} ) ) / k ) - vec2( ${f(wide)}, ${f(tall)} );
-            float in_ = smoothstep( 0.012, -0.012, max( q.x, q.y ) ); c = mix( c, mix( ${v3(day)}, ${v3(dusk)}, dusk ) * ( 1.0 - 0.22 * length( max( q + vec2( ${f(wide)}, ${f(tall)} ), 0.0 ) / vec2( ${f(wide)}, ${f(tall)} ) ) ), in_ ); } }`;
+            float in_ = smoothstep( 0.012, -0.012, max( q.x, q.y ) ); c = mix( c, mix( ${v3(day)}, ${v3(dusk)}, dusk ) * BOX * ( 1.0 - 0.22 * length( max( q + vec2( ${f(wide)}, ${f(tall)} ), 0.0 ) / vec2( ${f(wide)}, ${f(tall)} ) ) ), in_ ); } }`;
 };
+/** How much brighter than a wall the boxes are for metal, and how dark the set is round them: a photographer's boxes stand in a dark room.
+ *  What lights the skin and the dial (the plain map) stays calm. */
+const BRIGHT = 3.6, DIM = 0.46;
 /** What the steel mirrors, all round: a pale wall, brighter on the left, that darkens to the floor's edge, and the boxes. */
 const material = (state) => new THREE.ShaderMaterial({
   uniforms: state, side: THREE.BackSide, toneMapped: false,
   vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
   fragmentShader: `varying vec3 vP; uniform float dusk, gain, glare;
+    #ifdef STEEL
+    #define BOX ${f(BRIGHT)}
+    #else
+    #define BOX 1.0
+    #endif
     void main() {
       vec3 d = normalize( vP ), c = vec3( mix( 0.53, 0.46, smoothstep( 0.30, 0.75, d.z ) ) - 0.10 * d.x );
       c = mix( c, vec3( ${f(LEAST[1])} ), smoothstep( 0.02, -0.34, d.z ) ); c = mix( c, vec3( 0.42, 0.415, 0.41 ), smoothstep( -0.55, -0.95, d.z ) );
-      c = max( c, vec3( mix( ${f(LEAST[1])}, ${f(LEAST[0])}, smoothstep( -0.2, 0.1, d.z ) ) ) ); c = mix( c, c * vec3( 0.112, 0.080, 0.052 ), dusk );
+      #ifdef STEEL
+        c *= ${f(DIM)} * mix( 1.0, 0.45, smoothstep( -0.1, 0.8, d.x ) );      // and one side of it darker
+      #else
+      c = max( c, vec3( mix( ${f(LEAST[1])}, ${f(LEAST[0])}, smoothstep( -0.2, 0.1, d.z ) ) ) );
+      #endif
+      c = mix( c, c * vec3( 0.112, 0.080, 0.052 ), dusk );
       ${BOXES.map(box).join('\n')}
       gl_FragColor = vec4( c * gain, 6.0 );
     }`,
@@ -97,7 +110,7 @@ const paper = (state, { pool, edge, shade }) => new THREE.ShaderMaterial({
 
 /** The studio in one of its tones, as makeRoom() of wrist-room.js gives the beach home; plain: what to draw behind the arm in place of a room out of focus. */
 export function makeStudio(tone = 'charcoal') {
-  const room = roomOf(new THREE.BoxGeometry(12, 12, 12), material, LIT, 1, under), own = paper(room.state, TONES[tone]), { dispose, light } = room; let other = null;
+  const room = roomOf(new THREE.BoxGeometry(12, 12, 12), material, LIT, 1, under, true), own = paper(room.state, TONES[tone]), { dispose, light } = room; let other = null;
   return Object.assign(room, { plain: own,
     light(l) { light.call(room, l); if (l && !other) { other = paper({ ...room.state, ...room.sky }, TONES[tone]); other.defines = { LIT: '' }; } room.plain = l ? other : own; },
     dispose() { dispose.call(room); own.dispose(); if (other) other.dispose(); } });
