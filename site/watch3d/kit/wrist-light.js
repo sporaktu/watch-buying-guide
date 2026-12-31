@@ -31,7 +31,7 @@ const D = Math.PI / 180;
  *    lens     how many degrees across the light is, where it is small enough for a domed crystal to show what it does to it (kit/dome.js) */
 export const LIGHTS = {
   day: { said: 'By day', word: 'Day' }, dusk: { said: 'Evening, lamps lit', word: 'Evening' },
-  desk: { said: 'Desk lamp', word: 'Lamp', sun: [51, -12], key: [2.2, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: 1.5, mirror: 3.4, rim: { at: [32, 73], share: 1.8, color: 0xffdcb4, wide: 1.5 },
+  desk: { said: 'Desk lamp', word: 'Lamp', sun: [51, -12], key: [2.15, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: 1.5, mirror: 3.4, rim: { at: [32, 73], share: 2.2, color: 0xffdcb4, wide: 1.5 },
     room: { day: [0.02, 0.022, 0.028], dusk: [0.8, 0.82, 0.85], sun: 0 }, open: { zen: [0.044, 0.040, 0.035], hor: [0.055, 0.050, 0.042], ground: [0.048, 0.043, 0.037], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
   office: { said: 'Office panels', word: 'Office', sun: [78, 160], key: [0.34, 0xf0f6ff, 6, 0.45], lens: 17, rim: { at: [50, -48], share: 0.42, color: 0xf0f6ff, wide: 12 }, back: { at: [48, 44], share: 0.26, color: 0xf0f6ff, wide: 12 },
