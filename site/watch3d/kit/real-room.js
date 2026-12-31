@@ -128,6 +128,8 @@ function plain(m, body) {
   if (m.defines && 'BAKED_SHADE' in m.defines) n.defines.BAKED_SHADE = '';      // the shade between the parts (kit/baked.js) is no light of its own
   delete n.onBeforeCompile; delete n.customProgramCacheKey;
   if (kind.kept) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = m.customProgramCacheKey; Object.assign(n.defines, m.defines); }
+  const finish = m.userData.finish;      // a pattern of scratches (kit/finishes.js) is a shape: it stays, and the room is read along it
+  if (kind.own && finish && finish.hook) { n.onBeforeCompile = finish.hook; n.customProgramCacheKey = () => finish.key; Object.assign(n.defines, m.defines, { BRUSHED_ROOM: '' }); }
   n.emissive.setScalar(0);
   if (kind.steel || kind.gold || body && kind.pale) n.color.copy(STEEL);
   if (kind.own && kind.polished) n.roughness = POLISHED;
