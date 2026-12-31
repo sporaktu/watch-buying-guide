@@ -77,7 +77,7 @@ export default (size) => {
       const hand = new THREE.Group(), b = baton(spec, z);
       hand.name = name;
       hand.add(mesh(b.geo, metal.facet, `${name}: metal`), mesh(b.lume, lume, `${name}: lume`, false),
-        mesh(disc(spec.hub, hubFrom, z + 0.02), metal.polished, `${name}: hub`));
+        mesh(disc(spec.hub, hubFrom, z + 0.02), metal.hub, `${name}: hub`));
       return hand;
     };
     const hour = lumed('hour hand', { ...HOUR, w: D.hourW, tail: D.hourTail, len: D.hourLen }, D.hourZ, D.hourZ - HOUR.thick);
@@ -86,7 +86,7 @@ export default (size) => {
     seconds.name = 'seconds hand';
     seconds.add(
       mesh(bevelPlate([[-half, -D.secondsTail], [half, -D.secondsTail], [half, D.secondsLen], [-half, D.secondsLen]], z - SECONDS.thick, z, 0.03, { under: true }), metal.facet, 'seconds hand: metal'),
-      mesh(disc(SECONDS.hub, D.minuteZ + 0.05, z + 0.02), metal.polished, 'seconds hand: hub'),
+      mesh(disc(SECONDS.hub, D.minuteZ + 0.05, z + 0.02), metal.hub, 'seconds hand: hub'),
     );
     const pin = mesh(disc(PIN, z, D.capZ, 0.06, 32), M.polished, 'centre pin', false);
     group.add(hour, minute, seconds, pin);

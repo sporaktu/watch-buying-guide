@@ -18,7 +18,6 @@ import { DEG, lathe, merge, rng, roundPoly } from '../../kit/geo.js';
 import { occl, smooth, densify, polyGap, piece, domeAt, sideHair, sideBright } from '../../kit/link.js';
 import { checkBand, placeLink } from '../../kit/knuckle.js';
 import band from './band.js';
-import { LINK_FLOOR, brightSteel, litSteel } from './finish.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -70,6 +69,20 @@ export default (size) => {
   }
 
   /**
+   * The light on a piece's top follows its bow evenly from one end to the other. Its corners lie on a few straight runs, and with their own normals a mirror
+   * draws the edge of a reflection as a row of steps. No corner moves. The second: the numbers profile() was given.
+   */
+  function evenBow(g, { y0, y1, rt, a, b }) {
+    const p = g.attributes.position, n = g.attributes.normal, L = y1 - y0 - 2 * rt, A = Math.tan(a), C = Math.tan(b);
+    for (let i = 0; i < n.count; i++) {
+      const t = (p.getY(i) - y0 - rt) / L, x = n.getX(i);
+      if (n.getZ(i) < 0.7 || t < 0 || t > 1) continue;
+      const slope = A * (3 * t * t - 4 * t + 1) - C * (3 * t * t - 2 * t), k = Math.sqrt(1 - x * x) / Math.hypot(1, slope);
+      n.setXYZ(i, x, -slope * k, k);
+    }
+  }
+
+  /**
    * The first gold piece in the same frame: it runs up its slot as one long piece, its top just under the end facet of the
    * case and its end against the slot's inner wall [R], and turns the first joint like the others.
    */
@@ -94,11 +107,12 @@ export default (size) => {
     return Array.from({ length: N }, (_, k) => {
       // from this piece to its neighbour of the same metal the chain turns twice: half of that is this piece's share
       const a = FOLLOW * (turn(k) + turn(k - 1)) / 2, b = FOLLOW * (turn(k + 1) + turn(k + 2)) / 2;
-      if (metalOf(k) === 'steel') return profile({ y0: -B.steelOver - R, y1: P + B.steelOver + R, up: R, down: R, rt: R, ru: R, a, b });
+      const made = (q) => Object.assign(profile(q), { bow: q });
+      if (metalOf(k) === 'steel') return made({ y0: -B.steelOver - R, y1: P + B.steelOver + R, up: R, down: R, rt: R, ru: R, a, b });
       // the last gold piece of the 6 o'clock half ends inside the clasp's end piece, just short of its polished bar
       const y1 = P + (k === N - 1 && N === B.segments6 ? 0.5 : B.goldOver);
       if (k === 0) return slotProfile(L, b);
-      return profile({ y0: -B.goldOver, y1, up: B.goldUp, down: B.goldDown, rt: GOLD_END, ru: GOLD_HEEL, a, b, nArc: 6 });
+      return made({ y0: -B.goldOver, y1, up: B.goldUp, down: B.goldDown, rt: GOLD_END, ru: GOLD_HEEL, a, b, nArc: 6 });
     });
   }
 
@@ -140,6 +154,7 @@ export default (size) => {
       const g = piece(prof, shade, (y) => at(y)[i].x0, (y) => at(y)[i].x1, {
         a: i === 0 ? SIDE_BRIGHT : SIDE_HAIR, b: i === 4 ? SIDE_BRIGHT : SIDE_HAIR, crown: 0.015, nTop: 2, uRef,
       });
+      g.skin.forEach((one) => evenBow(one, prof.bow));
       // only the bracelet's own two sides are polished; a wall in the hairline between two rows stays dull, or it mirrors a lamp
       out.brushed.push(...g.skin);
       g.polished.forEach((face, end) => {
@@ -167,12 +182,13 @@ export default (size) => {
     const rows = rowsAt(B.widthClasp);
     for (const i of [1, 3]) {
       const g = piece(prof, shade, () => rows[i].x0, () => rows[i].x1, { a: SIDE_GOLD, b: SIDE_GOLD, crown: 0.07, nTop: 4, satinUnder: [0, -1] });
+      if (prof.bow) for (const one of [...g.skin, ...g.polished]) evenBow(one, prof.bow);
       out.gold.push(...g.skin, ...g.polished); out.brushed.push(...g.under);
     }
     return out;
   }
 
-  function buildBracelet({ M, report, rooms, model, trim, coat = () => null }) {
+  function buildBracelet({ M, report, steel: metals, model, trim, coat = () => null }) {
     const { L12, L6, failures, summary } = solveBand();
     if (report) {
       report.bracelet = summary;
@@ -181,7 +197,7 @@ export default (size) => {
     const fail = (text) => { failures.push(text); };   // summary.failures is this list: the loop check in node reads it
     const group = new THREE.Group();
     group.name = 'bracelet';
-    const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: M.polishedAO ? brightSteel(M.polishedAO, rooms, true) : null, gold: trim ? trim(model).polishedAO : null, dark: M.dark };   // the loop check runs without materials
+    const mats = { brushed: metals ? metals.band : null, polished: metals ? metals.sides : null, gold: trim ? trim(model).polishedAO : null, dark: M.dark };   // the loop check runs without materials
     const plate = coat(model);
     if (plate) for (const f of ['brushed', 'polished']) mats[f] = plate(mats[f]);
     const rand = rng(284013), count = {}, bands = [];

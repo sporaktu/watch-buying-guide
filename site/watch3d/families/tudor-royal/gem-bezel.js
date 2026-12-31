@@ -9,7 +9,6 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, bevelPlate } from '../../kit/geo.js';
 import { STONE_ROOM, channel, gemMaterial, relief, stoneRow, turned } from '../../kit/gems.js';
 import bezelOf from './bezel.js';
-import { brightSteel } from './finish.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -50,8 +49,8 @@ export default (size) => {
     ];
   }
 
-  async function buildGemBezel({ M, report, rooms, model, trim }) {
-    const group = new THREE.Group(), { polished, polishedAO } = trim(model);
+  async function buildGemBezel({ M, report, steel, model, trim }) {
+    const group = new THREE.Group(), { body: polished, rib: polishedAO, set } = trim(model);
     group.name = 'bezel';
     const row = stoneRow({ ...SET, girdle: faceZ(SET.r) - 0.06, lean: LEAN, pairs: [[CLAWS.out, CLAWS.wide, CLAWS.long], [CLAWS.in, CLAWS.wide * 0.85, CLAWS.long * 0.7]], bead: CLAWS.high, shape: wedge });
     let triangles = 0, casters = 0, widest = 0, top = -Infinity;
@@ -64,12 +63,12 @@ export default (size) => {
       add(turned(rows, SET.stones * 8), polishedAO, ['bezel outer rim', 'bezel channel', 'bezel inner rim'][i], true);
       for (const [r, z] of rows) { widest = Math.max(widest, r); top = Math.max(top, z); }
     }
-    const claw = relief(polished, { room: CLAW_ROOM, share: 0.92, name: 'claw' });
+    const claw = relief(set, { room: CLAW_ROOM, share: 0.92, name: 'claw' });
     claw.roughness = 0.24;                                    // each is a pixel or two wide in most views: a sharp mirror would only flicker
     add(row.beads, claw, 'bezel claws', true);
     add(row.stones, gemMaterial(M, { room: STONE_ROOM, share: 0.85, name: 'bezel stone', strength: 2.6 }), 'bezel stones', true);
     add(underside(), polished, 'bezel underside');
-    add(steelRing(), brightSteel(M.polishedAO, rooms), 'bezel steel ring');
+    add(steelRing(), steel.ring, 'bezel steel ring');
     if (report) {
       report.bezel = { stones: SET.stones, triangles, casters, widest: +widest.toFixed(3), top: +top.toFixed(3) };
       if (triangles > 75000) report.warnings.push(`bezel: ${triangles} triangles, over 75000`);
