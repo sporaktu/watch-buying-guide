@@ -6,6 +6,8 @@
 #   black, white   the share of dots under 45 and over 200, per cent
 #   steps, width   sharp changes from under 60 to over 180 inside a part, for each 1,000 dots, and their middle width in dots
 #   range          the middle, over the eight angles, of bright less dark in one picture: how much light and shade the metal has at once
+#   band           for brushed parts: how often, per cent of its dots over all angles, a part has light and shade of 60 or more at once, as a lamp's soft
+#                  band beside the darker steel gives. Real satin steel has it at most angles; under 40 it reads matt
 #   grain          how much neighbouring dots differ, per cent of their brightness (a dot is 0.06 mm)
 #   swing          the middle spot's change of brightness as the watch turns through the 90 degrees: near 0, the light sits still like paint
 #   mean, tint     the middle brightness, and red less blue
@@ -47,13 +49,13 @@ def steps(y, k):
 
 
 class Sum:
-    def __init__(self): self.v, self.w, self.g, self.r, self.t, self.per, self.at = [], [], [], [], [], [], []
+    def __init__(self): self.v, self.w, self.g, self.r, self.t, self.per, self.at, self.n = [], [], [], [], [], [], [], []
 
     def add(self, rgb, y, k, solid, fine, mean, place, i):
         n = int(k.sum())
         if n < 150: self.per.append(None); return
         v = y[k]; self.v.append(v); self.w += steps(y, k); self.t.append((rgb[..., 0] - rgb[..., 2])[k])
-        a, b = np.percentile(v, [5, 95]); self.r.append(b - a); self.per.append([round(float(a)), round(float(np.median(v))), round(float(b)), round(100 * float((v < 45).mean()))])
+        a, b = np.percentile(v, [5, 95]); self.r.append(b - a); self.n.append(n); self.per.append([round(float(a)), round(float(np.median(v))), round(float(b)), round(100 * float((v < 45).mean()))])
         s = k & solid
         if s.sum() > 80: self.g.append(np.sqrt(np.maximum(fine[s], 0)).mean() / max(20, mean[s].mean()))
         p = place[k] // 3; self.at.append((p[:, 0].astype(np.int64) << 16 | p[:, 1].astype(np.int64) << 8 | p[:, 2], v, np.full(n, i)))
@@ -68,7 +70,7 @@ class Sum:
         if len(m) > 5:
             d = np.nanmax(m, 1) - np.nanmin(m, 1); o = np.argsort(d); swing = r(d[o][np.searchsorted(np.cumsum(weight[o]), weight.sum() / 2)])
         return dict(dots=len(v), dark=r(np.percentile(v, 5)), mean=r(np.median(v)), bright=r(np.percentile(v, 95)), black=r(100 * (v < 45).mean(), 1), white=r(100 * (v > 200).mean(), 1), burnt=r(100 * (v > 248).mean(), 1),
-                    range=r(np.median(self.r)), grain=r(100 * np.median(self.g), 1) if self.g else None, swing=swing, steps=r(1000 * len(self.w) / len(v), 1), width=r(np.median(self.w)) if self.w else None, tint=r(np.median(np.concatenate(self.t))), angles=self.per)
+                    range=r(np.median(self.r)), band=r(100 * sum(n for n, d in zip(self.n, self.r) if d >= 60) / sum(self.n)), grain=r(100 * np.median(self.g), 1) if self.g else None, swing=swing, steps=r(1000 * len(self.w) / len(v), 1), width=r(np.median(self.w)) if self.w else None, tint=r(np.median(np.concatenate(self.t))), angles=self.per)
 
 
 def watch(d):
@@ -90,6 +92,10 @@ def watch(d):
                     a = e & (ids == n); now[k] = a | now.get(k, False); P.setdefault(int(n), Sum()).add(rgb, y, a, solid, fine, mean, place, i)
             for k, a in now.items(): K.setdefault(k, Sum()).add(rgb, y, a, solid, fine, mean, place, i)
         out[view] = dict(kinds={k: s for k, s in ((k, s.out()) for k, s in sorted(K.items())) if s}, parts=[dict(name=parts[n]['name'], kind=kinds[n], **s) for n, s in ((n, s.out()) for n, s in P.items()) if s])
+    for x in out.values():
+        for k, s in x['kinds'].items():
+            q = [p for p in x['parts'] if p['kind'] == k]
+            if q: s['band'] = round(sum(p['band'] * p['dots'] for p in q) / sum(p['dots'] for p in q))
     (d / 'sums.json').write_text(json.dumps(out)); return d.name, out
 
 
@@ -99,7 +105,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(4) as pool: list(pool.map(watch, new))
     for d in todo: full[d.name] = json.loads((d / 'sums.json').read_text())
     if not only: (root / 'survey.json').write_text(json.dumps(full))
-    F = 'dark mean bright black white burnt range grain swing steps width tint dots'.split()
+    F = 'dark mean bright black white burnt range band grain swing steps width tint dots'.split()
     rows = [[w, v, k] + [s.get(f) for f in F] for w, x in full.items() for v, y in x.items() for k, s in y['kinds'].items()]
     if not only:
         with open(root / 'survey.csv', 'w', newline='') as f: csv.writer(f).writerows([['watch', 'view', 'metal'] + F] + rows)
