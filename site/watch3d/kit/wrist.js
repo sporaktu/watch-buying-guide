@@ -81,7 +81,7 @@ const SHADOW = `#include <shadowmap_pars_fragment>
             float held_ = 1.0, tight = 1.0;      // how much of the first lamp's light arrives, for what comes after three's own sums; how much of its width the edge has here
             float wideShadow( sampler2DShadow map, vec2 size, float strength, float bias, float radius, vec4 at ) {
               at.xyz /= at.w; at.z += bias; if ( at.z > 1.0 || at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0 ) return 1.0;
-              float s = 0.0, phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2, wide = radius * 0.0045 * tight;
+              float s = 0.0, phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2, wide = radius * mix( 0.0028, 0.0045, smoothstep( 2.0, 3.0, radius ) ) * tight;      // a hard lamp's edge on skin and cloth stays sharp: the 2 it has is what the low sun needs on the dial, where a finer edge shows the map's steps
               for ( int i = 0; i < 18; i ++ ) s += texture( map, vec3( at.xy + vogelDiskSample( i, 18, phi ) * wide, at.z ) );
               vec2 end_ = smoothstep( 0.5, 0.42, abs( at.xy - 0.5 ) ); return held_ = mix( 1.0, s / 18.0, strength * end_.x * end_.y );
             }
