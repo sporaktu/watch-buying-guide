@@ -294,6 +294,7 @@ export function finishMaterial(kind, {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\nreflectedLight.directSpecular *= ${glare.toFixed(3)};`);
   };
   m.customProgramCacheKey = () => `finish-${kind}-${ownCentre ? 1 : 0}-${tint ? 1 : 0}-${glare.toFixed(3)}`;
+  Object.assign(m.userData.finish, { hook: m.onBeforeCompile, key: m.customProgramCacheKey() });      // the pattern alone, for the real room (kit/real-room.js)
   return m;
 }
 

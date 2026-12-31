@@ -69,7 +69,8 @@ export const widest = (renderer) => Math.min(4096, renderer?.capabilities?.maxTe
 export function makeFinish(M, model) {
   const L = LOOKS[model.metal], F = { L, metal: model.metal }, own = [];
   const mat = (name, m) => { F[name] = m; own.push(m); return m; };
-  const metal = (color, roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...more });
+  const alloy = model.metal === 'white' ? { alloy: 'white gold' } : {};
+  const metal = (color, roughness, more = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, userData: { ...alloy }, ...more });
   // --- case, lugs, bezel, crown, back ring, buckle: all of it polished gold
   mat('gold', lifted(metal(L.gold, 0.06)));
   mat('goldAO', metal(L.gold, 0.06, { vertexColors: true })); lifted(F.goldAO);      // darkened by vertex colours in its corners

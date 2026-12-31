@@ -88,7 +88,7 @@ export default (size) => {
     const group = new THREE.Group(), room = F.room('rehaut', steelLight, 192, 128);
     const add = (g, mat, name) => { const o = new THREE.Mesh(g, mat); o.name = name; o.receiveShadow = true; group.add(o); };
     const steel = F.rehaut.clone(), bright = F.rehaut.clone();
-    for (const m of [steel, bright]) { m.color.set(0xf2f2f1); m.envMap = room.texture; }
+    for (const m of [steel, bright]) { m.color.set(0xf2f2f1); m.envMap = room.texture; m.userData = { ...m.userData, steel: true }; }      // steel: plain steel in the real room (kit/real-room.js)
     steel.envMapIntensity = 1.52; bright.envMapIntensity = 3.3; steel.roughness = 0.26;
     // the stage's lamps are warm, and a point of light on a cut letter sparkles: these two take their light from the room alone
     for (const m of [steel, bright]) m.onBeforeCompile = (sh) => {
