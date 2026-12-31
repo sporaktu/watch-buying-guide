@@ -134,8 +134,8 @@ export function palmMap(rand) {
       for (let k = 0; k < n; k++) { const f = k / n, s = along + d * f, o = sway * (bow(s) + 0.4 * side(s)), x = a[0] + (b[0] - a[0]) * f + nx * o, y = a[1] + (b[1] - a[1]) * f + ny * o, w = end * (0.75 + 0.7 * deep(s)); dab(high, x, y, r, -v * w * 0.36); dab(red, x, y, r * 1.15, blood * w * 0.22); }
       along += d; }
   };
-  for (const [deep, points] of FOLDS) { line(points, 0, 1.25, 0.3, 0.3 * deep);      // the floor of a fold lies in shade: without it a pale strip runs beside the line
-    line(points, 0.4 * deep, 0.42, 0.45, 0.7); }
+  for (const [deep, points] of FOLDS) { line(points, 0, 1.25, 0.3, 0.26 * deep);      // the floor of a fold lies in shade: without it a pale strip runs beside the line
+    line(points, 0.4 * deep, 0.42, 0.45, 0.56); }
   for (const [v, r, points] of BENDS) line(points, v, r, 0.5, r > 1 ? v : min(0.55, 3 * v));      // seen by their colour more than by their depth
   for (const [v, points] of FINE) line(points, 0.11 * v, 0.28, 2.2, 0.6 * v);
   // fine short lines all over, most of them across the hand
