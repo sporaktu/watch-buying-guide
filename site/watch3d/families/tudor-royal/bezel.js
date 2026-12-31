@@ -16,6 +16,7 @@ export default (size) => {
   const STEP = 360 / D.bezelFlats;  // one flat and one notch, degrees
   // NOT IN DIMS: the notch, degrees either side of its middle and depths square to the sloping face, mm
   const FLAT_HALF = own('bezel', 'FLAT_HALF', 3.15);     // [R] the level part of a flat; its broken edge and the first flank take the rest
+  const ROLL = 5;             // [E] degrees a flat's polish rolls over from the crystal's side to the outer edge
   const EDGE = 0.2;           // [E] width of the broken edge of a flat, degrees
   const EDGE_DROP = 0.045;    // [E] how far that edge falls (less at the outer end)
   // Each depth is [at the inner end, at the outer end] of the sloping face. Outer: the outline of the far side of the bezel
@@ -157,11 +158,14 @@ export default (size) => {
         o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = faceZ(r) - dropAt(h, r);
       }, (i, j, o) => { o[0] = i / (NI - 1); o[1] = j / n; });
       if (isFlat(h0, h1)) {
-        // A flat is polished nearly plane: its normals fan out by half of what a cone's would, so it flashes as one tile.
+        // A flat is polished nearly plane: its normals fan out by half of what a cone's would, and roll by ROLL from its inner end to its outer one, so it
+        // flashes as one tile with one soft sweep across it.
         const N = g.attributes.normal;
         for (let q = 0; q < N.count; q++) {
           const a = -0.5 * (a0 + (a1 - a0) * (q % (n + 1)) / n) * DEG, x = N.getX(q), y = N.getY(q);
-          N.setXYZ(q, x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), N.getZ(q));
+          const m = (k * STEP + (a0 + a1) / 2) * DEG, b = (Math.floor(q / (n + 1)) / (NI - 1) - 0.5) * ROLL * DEG;
+          const v = [x * Math.cos(a) - y * Math.sin(a) + b * Math.cos(m), x * Math.sin(a) + y * Math.cos(a) + b * Math.sin(m), N.getZ(q)], l = Math.hypot(...v);
+          N.setXYZ(q, v[0] / l, v[1] / l, v[2] / l);
         }
       }
       if (!isFlat(h0, h1)) {
