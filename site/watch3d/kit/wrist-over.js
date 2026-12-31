@@ -68,14 +68,20 @@ export function reach({ bulk, skin, most, to }) {
 export function lay({ x0, x1, under, round, falls, hang, gap = 0.5 }) {
   const n = ceil((x1 - x0) / ROW) + 1, step = (x1 - x0) / (n - 1), body = [], low = [];
   for (let i = 0; i < n; i++) { const r = new Float64Array(NA); for (let j = 0; j < NA; j++) r[j] = under(x0 + i * step, j / NA * 2 * PI) + gap; body.push(taut(r).line); }
-  // beside what holds it up it comes down in a curve and then a slope
-  const down = (d) => (d < 9 ? falls * d * d / 18 : falls * (d - 4.5));
+  // beside what holds it up it comes down in a curve and then a slope: a knit at once, stiff cloth in a wide one, or low light would draw the watch on it as a disc
+  const bend = min(28, 9 / falls), down = (d) => (d < bend ? falls * d * d / (2 * bend) : falls * (d - bend / 2));
   for (let i = 0; i < n; i++) { const r = new Float64Array(NA); for (let q = 0; q < n; q++) { const d = down(abs(i - q) * step); if (d > 30) continue; for (let j = 0; j < NA; j++) r[j] = max(r[j], body[q][j] - d); } low.push(taut(r).line); }
   const soft = (rows) => {
     const w = [0.06, 0.24, 0.4, 0.24, 0.06], a = rows.map((r) => { const o = new Float64Array(NA); for (let j = 0; j < NA; j++) for (let q = -2; q <= 2; q++) o[j] += w[q + 2] * r[(j + q + NA) % NA]; return o; });
     return a.map((_, i) => { const o = new Float64Array(NA); for (let q = -2; q <= 2; q++) { const r = a[clamp(i + q, 0, n - 1)]; for (let j = 0; j < NA; j++) o[j] += w[q + 2] * r[j]; } return o; });
   };
-  let cloth = low; for (let pass = 0; pass < 3; pass++) { cloth = soft(cloth); const short = soft(cloth.map((r, i) => r.map((v, j) => max(0, body[i][j] - v)))); cloth = cloth.map((r, i) => r.map((v, j) => max(v + 1.4 * short[i][j], body[i][j]))); }
+  let cloth = low;
+  if (falls < 0.5) {
+    // Stiff cloth takes no edge from what is under it: rounded off well, then raised, just as smoothly, by as much as it would sink into that.
+    const m = Math.round(2.2 / falls), R = ceil(1.5 * m ** 0.5), often = (rows) => { let a = rows; for (let q = 0; q < m; q++) a = soft(a); return a; }; cloth = often(cloth);
+    const sunk = cloth.map((r, i) => r.map((v, j) => max(0, body[i][j] - v))), along = sunk.map((_, i) => { const o = new Float64Array(NA); for (let q = max(0, i - R); q <= min(n - 1, i + R); q++) for (let j = 0; j < NA; j++) o[j] = max(o[j], sunk[q][j]); return o; });
+    const lift = often(along.map((r) => r.map((_, j) => { let v = 0; for (let q = -R; q <= R; q++) v = max(v, r[(j + q + NA) % NA]); return v; }))); cloth = cloth.map((r, i) => r.map((v, j) => max(v + lift[i][j], body[i][j])));
+  } else for (let pass = 0; pass < 3; pass++) { cloth = soft(cloth); const short = soft(cloth.map((r, i) => r.map((v, j) => max(0, body[i][j] - v)))); cloth = cloth.map((r, i) => r.map((v, j) => max(v + 1.4 * short[i][j], body[i][j]))); }
   const tight = cloth, over = cloth.map((r) => {
     if (!round || roundOf(r) >= round) return 0; let a = 0, b = 60;
     for (let q = 0; q < 20; q++) { const m = (a + b) / 2; if (roundOf(r.map((v, j) => v + m * (0.5 - 0.5 * cos(j / NA * 2 * PI - hang)))) < round) a = m; else b = m; } return a;

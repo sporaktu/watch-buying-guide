@@ -46,7 +46,7 @@ const BRIGHT = 3.6, DIM = 0.46;
 const material = (state) => new THREE.ShaderMaterial({
   uniforms: state, side: THREE.BackSide, toneMapped: false,
   vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-  fragmentShader: `varying vec3 vP; uniform float dusk, gain, glare;
+  fragmentShader: `varying vec3 vP; uniform float dusk; uniform float gain, glare;
     #ifdef STEEL
     #define BOX ${f(BRIGHT)}
     #else
@@ -118,6 +118,6 @@ const paper = (state, { pool, edge, shade }) => new THREE.ShaderMaterial({
 export function makeStudio(tone = 'charcoal') {
   const room = roomOf(new THREE.BoxGeometry(12, 12, 12), material, LIT, 1, under, true), own = paper(room.state, TONES[tone]), { dispose, light } = room; let other = null;
   return Object.assign(room, { plain: own,
-    light(l) { light.call(room, l); if (l && !other) { other = paper({ ...room.state, ...room.sky }, TONES[tone]); other.defines = { LIT: '' }; } room.plain = l ? other : own; },
+    light(l) { light.call(room, l); const sky = l && l.open.zen; if (sky && !other) { other = paper({ ...room.state, ...room.sky }, TONES[tone]); other.defines = { LIT: '' }; } room.plain = sky ? other : own; },
     dispose() { dispose.call(room); own.dispose(); if (other) other.dispose(); } });
 }

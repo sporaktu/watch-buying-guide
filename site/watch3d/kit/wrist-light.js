@@ -30,7 +30,10 @@ const D = Math.PI / 180;
  *    mirror   how many times brighter metal sees what is round it than paint is lit by it, for a light whose own lamp does nearly all the lighting (1)
  *    lens     how many degrees across the light is, where it is small enough for a domed crystal to show what it does to it (kit/dome.js) */
 export const LIGHTS = {
-  day: { said: 'By day', word: 'Day' }, dusk: { said: 'Evening, lamps lit', word: 'Evening' },
+  day: { said: 'By day', word: 'Day', sun: [40, -56], key: [1.75, 0xfffbf5, 4, 1], rim: { at: [21, 109], share: 0.22, color: 0xeef3ff, wide: 20 }, back: { at: [14, -145], share: 0.10, color: 0xfff4e6, wide: 30 }, mirror: 1.3,
+    room: { day: [0.63, 0.63, 0.63], dusk: [0, 0, 0], sun: 1 } },
+  dusk: { said: 'Evening, lamps lit', word: 'Evening', sun: [48, -52], key: [1.35, 0xffe0be, 3.5, 1], lens: 12, rim: { at: [21, 109], share: 0.10, color: 0xffd9b0, wide: 20 }, mirror: 1.6,
+    room: { day: [0, 0, 0], dusk: [1.15, 1.20, 1.26], sun: 0 }, dark: 0.4, lume: 0.05, rods: 0.03, hair: 0.45, grey: [1.03, 0.99, 0.93] },
   desk: { said: 'Desk lamp', word: 'Lamp', sun: [53, -12], key: [1.75, 0xffead0, 4, 0.95], moves: 'lamp', lens: 1, mirror: 3.4, rim: { at: [32, 73], share: 2, color: 0xffe2c2, wide: 0.4 },
     room: { day: [0.02, 0.022, 0.028], dusk: [0.92, 0.94, 0.98], sun: 0 }, open: { zen: [0.044, 0.040, 0.035], hor: [0.055, 0.050, 0.042], ground: [0.048, 0.043, 0.037], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
@@ -79,7 +82,7 @@ export function lightOf(asked, now, scene) {
   return { lit, sun, bright: number(a.bright, RANGE.bright, usual.bright), warm: number(a.warm, RANGE.warm, usual.warm) };
 }
 /** The same as the address has it: only what is not usual. */
-export const inWords = (l) => ({ ...(l.lit ? { lit: l.lit } : {}), ...(l.sun ? { sun: LIGHTS[l.lit].moves === 'since' ? String(l.sun[0]) : l.sun.join(',') } : {}), ...(l.bright ? { bright: String(l.bright) } : {}), ...(l.warm ? { warm: String(l.warm) } : {}) });
+export const inWords = (l) => ({ ...(l.lit && l.lit !== 'day' && l.lit !== 'dusk' ? { lit: l.lit } : {}), ...(l.sun ? { sun: LIGHTS[l.lit].moves === 'since' ? String(l.sun[0]) : l.sun.join(',') } : {}), ...(l.bright ? { bright: String(l.bright) } : {}), ...(l.warm ? { warm: String(l.warm) } : {}) });
 
 /** The way to a light that stands h degrees high and w degrees round, in the room's axes (x right, y ahead, z up). */
 export const wayTo = ([h, w]) => [Math.sin(w * D) * Math.cos(h * D), Math.cos(w * D) * Math.cos(h * D), Math.sin(h * D)];
@@ -192,9 +195,9 @@ export const makeShine = () => ({ byDay: { value: new THREE.Vector3() }, byDusk:
   lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, mirror: { value: 1 }, sunOn: { value: new THREE.Vector3() }, beyond: { value: new THREE.Vector3() }, lamps: { value: 0 }, spread: { value: 0 } });
 export function shine(u, l) {
   if (l.room) { u.byDay.value.set(...l.room.day); u.byDusk.value.set(...l.room.dusk); u.bySun.value = l.room.sun; }
-  for (const k of ['zen', 'hor', 'ground', 'lamp']) u[k].value.set(...l.open[k]);
+  for (const k of ['zen', 'hor', 'ground', 'lamp']) u[k].value.set(...(l.open[k] || [0, 0, 0]));
   u.glow.value.set(...l.open.glow); u.src.value = l.open.src; u.mirror.value = l.mirror || 1; u.sunWay.value.set(...l.dir); u.hot.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.hot || 0); u.sunOn.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.key.share * 2.3 / Math.PI);
-  u.beyond.value.set(...(l.beyond || l.open.hor)); u.lamps.value = l.lamps || 0; u.spread.value = Math.tan((l.key.wide || 40) * D / 2);
+  u.beyond.value.set(...(l.beyond || l.open.hor || [0, 0, 0])); u.lamps.value = l.lamps || 0; u.spread.value = Math.tan((l.key.wide || 40) * D / 2);
 }
 
 /** What a room's shader needs to be drawn in any light: its own text, twice. By day (dusk 0) it is what comes in at the windows, at

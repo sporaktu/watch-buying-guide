@@ -952,7 +952,7 @@ export async function mount(container, options = {}) {
       tellNight();
     }
     /** Night as the page's address has it: another light on the wrist is in the address by its own name. */
-    const isNight = () => night.on && !(worn && wrist.look.lit);
+    const isNight = () => (worn && wrist.look.lit ? wrist.look.lit === 'dusk' : night.on);
     const tellNight = () => { if (typeof options.onNight === 'function') { try { options.onNight(isNight()); } catch (err) { console.error(err); } } };
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
@@ -2236,7 +2236,7 @@ export async function mount(container, options = {}) {
         worn = on;
         const two = wrist.own(); if (on && two && night.on && wrist.look.lit === two[0]) wrist.setLook({ lit: two[1] });      // night goes with the watch
         if (on) wrist.open(current && current.group, stop || 'wearer'); else wrist.close();
-        if (wrist.look.lit) { night.set(on ? wrist.hour : 0, true); wrist.turned(); }
+        if (wrist.look.lit) { night.set(on ? wrist.hour : wrist.look.lit === 'dusk' ? 1 : 0, true); wrist.turned(); }
         controls.maxDistance = on ? wrist.far : FARTHEST; controls.minDistance = NEAREST;   // guard() sets the wrist's own
         views = on ? wrist.views : current ? viewsOf(current.about) : VIEWS;
         keepOut.makeEmpty(); measured = false;
@@ -2256,10 +2256,6 @@ export async function mount(container, options = {}) {
     function onceMore() { twice.forEach(clearTimeout); twice = []; if (wrist.look.shirt === 'none' || wrist.look.shirt === 'short' && wrist.look.cloth === 'gray') return; twice = [120, 600].map((ms) => setTimeout(() => { if (!disposed && worn && ready && !raf) redraw(); }, ms)); }
     /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, hair, ring, shirt, cloth, cuff }, any of them. Kept until the wrist is asked for. */
     function setWristLook(look, passing = false) {
-      if (look.lit === 'day' || look.lit === 'dusk') {      // the room's own two are the stage's day and night
-        const { lit, ...rest } = look; if (!wrist || !worn) { if (wrist) { wrist.setLook({ ...rest, lit: '' }); wrist.turned(); } else lookAsked = { ...lookAsked, ...rest, lit: '' }; night.set(lit === 'dusk' ? 1 : 0, true); relight(); return; }
-        setNight(lit === 'dusk'); told(); if (Object.keys(rest).length) setWristLook(rest, passing); return;
-      }
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
       if (look.scene && !look.lit && worn && wrist.own(look.scene) && isNight()) look = { ...look, lit: wrist.own(look.scene)[1] };
       const wait = worn && !passing ? waitFor('look') : null;   // a slider on its way waits for nothing

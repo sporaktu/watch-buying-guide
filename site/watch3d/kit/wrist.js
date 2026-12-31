@@ -67,14 +67,16 @@ const LIGHT = {
 const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.24, 0.035, 0, 0] };
 /** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. lights: which of wrist-light.js there are in it, besides its own
  *  day and evening; lit: what is different about one of them here, such as which way the sun comes in. */
-const ALL = ['desk', 'office', 'window', 'sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street', 'candle'];
+const ALL = ['day', 'dusk', 'desk', 'office', 'window', 'sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street', 'candle'];
 export const SCENES = {
   kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING,
-    lights: ['window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
+    own: ['day', 'dusk'],
+    lights: ['day', 'dusk', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [1.75, 0xfff7ea, 3.5, 1], rim: { at: [40, 120], share: 0.14, color: 0xffd9ae, wide: 30 }, back: { at: [-9, 82], share: 0.10, color: 0xffcf96, wide: 30 }, mirror: 1.4, room: { day: [0.60, 0.59, 0.575], dusk: [0, 0, 0], sun: 1.4 } }, dusk: { sun: [48, -50], mirror: 1.5, room: { day: [0, 0, 0], dusk: [1.10, 1.12, 1.16], sun: 0 } }, window: { sun: [30, -30] }, overcast: { sun: [46, -29], key: [0.34, 0xf3f7ff, 6, 0.5] }, golden: { sun: [15, -22], room: { day: [0.60, 0.51, 0.385], dusk: [0.7, 0.66, 0.62], sun: 0 } }, moon: { sun: [50, -28] } } },
   beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING,
-    lights: ['sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { sun: { sun: [37, -141] }, window: { sun: [24, -26] }, golden: { sun: [12, -17] }, moon: { sun: [37, -141] } } },
-  studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, lights: ALL },
-  stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, lights: ALL },
+    own: ['day', 'dusk'],
+    lights: ['day', 'dusk', 'sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { day: { sun: [34, -62], key: [2.0, 0xfffaf2, 3, 1], rim: { at: [-20, 150], share: 0.20, color: 0xffe9cf, wide: 40 }, back: { at: [40, 100], share: 0.10, color: 0xffffff, wide: 30 }, mirror: 1.35, room: { day: [0.56, 0.56, 0.555], dusk: [0, 0, 0], sun: 1.5 } }, dusk: { sun: [48, -48], mirror: 1.5, room: { day: [0, 0, 0], dusk: [1.10, 1.15, 1.19], sun: 0 } }, sun: { sun: [37, -141] }, window: { sun: [24, -26] }, golden: { sun: [12, -17] }, moon: { sun: [37, -141] } } },
+  studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['day', 'dusk'], lights: ALL },
+  stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['day', 'dusk'], lights: ALL },
   // These two have no day and evening of their own: `own` says which of the lights stand for them.
   garden: { name: 'Garden path', said: 'Garden', make: makeGarden, light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['sun', 'blue'],
     lights: ['sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street'], lit: { shade: { beyond: [2.1, 2.0, 1.75] }, blue: { lamps: 0.55, open: { zen: [0.050, 0.092, 0.185], hor: [0.125, 0.172, 0.262], ground: [0.036, 0.043, 0.060], glow: [0.10, 0.062, 0.046, 10] } }, street: { lamps: 1 } } },
@@ -87,13 +89,15 @@ export const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasO
 const SHADOW = `#include <shadowmap_pars_fragment>
           #if defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF )
             // a window is a wide lamp: the watch's shadow on the skin has an edge some millimetres soft
+            float held_ = 1.0, tight = 1.0;      // how much of the first lamp's light arrives, for what comes after three's own sums; how much of its width the edge has here
             float wideShadow( sampler2DShadow map, vec2 size, float strength, float bias, float radius, vec4 at ) {
               at.xyz /= at.w; at.z += bias; if ( at.z > 1.0 || at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0 ) return 1.0;
-              float s = 0.0, phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2, wide = radius == 2.2 ? 0.034 : radius * 0.0045;      // 2.2: the stage's own; a light of wrist-light.js says how soft it is
+              float s = 0.0, phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2, wide = radius * 0.0045 * tight;
               for ( int i = 0; i < 18; i ++ ) s += texture( map, vec3( at.xy + vogelDiskSample( i, 18, phi ) * wide, at.z ) );
-              return mix( 1.0, s / 18.0, strength );
+              vec2 end_ = smoothstep( 0.5, 0.42, abs( at.xy - 0.5 ) ); return held_ = mix( 1.0, s / 18.0, strength * end_.x * end_.y );
             }
             #define getShadow wideShadow
+            #define HELD
           #endif`;
 
 /** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js). */
@@ -736,6 +740,9 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
             crease = mix( vec4( 0.50196, 0.50196, 0.35, 0.0 ), texture2D( lines, ( vec2( 24.0 + ( vArm.x - 24.0 ) / ${made.size[0].toFixed(3)}, vArm.y / ${made.size[1].toFixed(3)} ) - vec2( ${PALM.x0.toFixed(1)}, ${PALM.y0.toFixed(1)} ) ) / ${PALM.size.toFixed(1)} ), max( inside, smoothstep( 0.15, -0.35, normalize( vOut ).z ) * smoothstep( 4.0, 11.0, vArm.x ) ) * hand );
             shut = texture2D( press, vLay.xy / ${SHEET.wide.toFixed(1)} + 0.5 ).r * smoothstep( -0.1, 0.35, - normalize( vOut ).z ); deep.r *= 1.0 - inside; hue.g *= 1.0 - inside; hue.r *= 1.0 - inside;
           #endif
+          #ifdef HELD
+            tight = mix( 1.0, 0.3, smoothstep( 0.1, 0.8, shut ) );      // close to the watch its shadow has a sharper edge than further off
+          #endif
           float at1 = vFinger.x - 40.0, at2 = vFinger.x - 80.0, top_ = smoothstep( 0.0, 4.0, vFinger.z ) * digit;
           // not where a triangle spans two joints and the count runs from one to the next, nor where the folds are finer than the picture
           vec2 run = fwidth( vFinger.xy ); float px = length( fwidth( vViewPosition ) ), whole = 1.0 - smoothstep( 1.5, 2.2, max( run.x, run.y ) / px ); top_ *= whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
@@ -810,11 +817,19 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
             #ifdef SLEEVED
               { float d = dot( vArm - hemAt, hemWay ) * girth; open *= 1.0 - vec3( 0.62, 0.74, 0.78 ) * exp( - max( d, 0.0 ) / 5.5 ); }
             #endif
-            #if NUM_DIR_LIGHTS > 0
-              vec3 lamp = directionalLights[ 0 ].direction; float nl = dot( geometryNormal, lamp ), w = saturate( ( nl + 0.42 ) / 1.42 );
-              reflectedLight.directDiffuse += material.diffuseColor * RECIPROCAL_PI * directionalLights[ 0 ].color * vec3( 0.62, 0.2, 0.12 ) * max( w * w - max( nl, 0.0 ), 0.0 ) * 1.6;
-            #endif
             float edge = pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 );
+            #if NUM_DIR_LIGHTS > 0
+              vec3 lamp = directionalLights[ 0 ].direction, sent = RECIPROCAL_PI * directionalLights[ 0 ].color; float nl = dot( geometryNormal, lamp ), w = saturate( ( nl + 0.42 ) / 1.42 );
+              float held = 1.0;
+              #ifdef HELD
+                held = held_; vec3 bleed = pow( vec3( held ), vec3( 0.62, 1.0, 1.15 ) ) - held; reflectedLight.directDiffuse += material.diffuseColor * sent * max( nl, 0.0 ) * bleed;      // the edge of a shadow is red for the same reason
+              #endif
+              reflectedLight.directDiffuse += material.diffuseColor * sent * vec3( 0.52, 0.22, 0.15 ) * max( w * w - max( nl, 0.0 ), 0.0 ) * mix( 0.25, 1.0, held );
+              // thin edges with a strong light behind them let some through, and it comes out red: fingers, and the web of the thumb
+              float thin = pow( saturate( - dot( geometryViewDir, lamp ) * 0.6 + 0.4 ), 2.0 ) * edge * ( 0.35 + 0.65 * digit ); reflectedLight.directDiffuse += sent * vec3( 0.85, 0.22, 0.09 ) * thin * 0.9;
+              // the down again, and the skin's own oil: a broad pale sheen where the light comes in low
+              float graze = pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 2.0 ) * saturate( nl + 0.15 ) * ( 1.2 - saturate( nl ) ); reflectedLight.directSpecular += sent * held * graze * vec3( 0.34, 0.31, 0.29 );
+            #endif
             // down on the skin, too fine to see, catches light that grazes it: a soft sheen, not a gloss
             #if NUM_DIR_LIGHTS > 1
               reflectedLight.directSpecular += edge * 0.05 * directionalLights[ 1 ].color * saturate( dot( geometryNormal, directionalLights[ 1 ].direction ) + 0.35 );
@@ -956,7 +971,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   function backdrop() {
     for (const m of mirrors) m.envMapIntensity = scene.environmentIntensity;      // a map of its own is not dimmed with the room, so a ring would glow in the evening
     if (moved) lamps(); domed();
-    renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
+    renderer.getDrawingBufferSize(size); behind.material = room.plain || far_; hairLight(); if (room.plain) { room.state.dusk.value = shone() ? Number(shone().name === 'dusk') : level; drawn.calls = drawn.triangles = 1; return; }      // a plain backdrop is one triangle of the picture itself
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
     if (sharp.samples !== (room.fine || 0)) { sharp.dispose(); sharp.samples = room.fine || 0; }      // things close behind the watch are hardly blurred, and their edges would show steps
     if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
@@ -1110,7 +1125,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {}, wear: {}, shirt: {}, cuff: {} }, chosen = {}, cloths = { of: '', keys: null, now: null, all: {} }; let hairs = null, styles_ = null;
   // Its light: a block of its own, which stands wherever it is put.
   const lights = makeLightPanel({ name: addSceneSection ? '' : 'Light', ask: (l, passing) => ask.look(l, passing), read() {
-    const c = shone(); return { lit: look.lit || (level > 0.5 ? 'dusk' : 'day'), lights: [...(SCENES[look.scene].own ? [] : ['day', 'dusk']), ...SCENES[look.scene].lights], stands: c ? c.stands : [0, 0], moves: c ? c.moves : '', since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
+    const c = shone(); return { lit: look.lit || (level > 0.5 ? 'dusk' : 'day'), lights: SCENES[look.scene].lights, stands: c ? c.stands : [0, 0], moves: c ? c.moves : '', since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
   } });
   const makePress = (to, label, title, act) => { const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', label); b.addEventListener('click', act); to.append(b); return b; };
   {
@@ -1239,7 +1254,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const m = got && got.mesh || made.armMesh(), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setAttribute('finger', new THREE.BufferAttribute(m.finger, 4)); g.setAttribute('open', new THREE.BufferAttribute(m.open, 1)); g.setIndex(new THREE.BufferAttribute(m.index, 1));
     if (holds) mesh = { ...m, position: m.position.slice(), normal: m.normal.slice(), finger: m.finger.slice() };
-    arm = new THREE.Mesh(g, skin(got && got.palm)); arm.receiveShadow = true; arm.name = 'wrist'; banded = m.banded; makeHair(); makeRing();
+    arm = new THREE.Mesh(g, skin(got && got.palm)); arm.receiveShadow = arm.castShadow = true; arm.name = 'wrist'; banded = m.banded; makeHair(); makeRing();
     wearLook();
   }
   // ---- The sleeve -------------------------------------------------------------------------------------------------------
