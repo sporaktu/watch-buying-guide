@@ -22,7 +22,10 @@ const LEAST = [0.46, 0.36];
 
 const KIND = { timber: 1, floor: 2, step: 3, plaster: 4, table: 5, plain: 6, paper: 7, sky: 8, roof: 9, glow: 10, glass: 11, leaf: 12, ground: 13, stone: 14, tiles: 15, drink: 16, cedar: 17 };
 
-function buildMesh() {
+/** The table the cup was taken from (wrist-latte.js): x from, to, y from, to, its top; and where its saucer stands on it. */
+const NEAR = [-0.17, 0.80, -0.36, 0.40], NEAR_TOP = -0.30, SAUCER = [0.215, 0.085];
+const CUP = [[0.0235, 0], [0.0265, 0.004], [0.037, 0.016], [0.044, 0.030], [0.0482, 0.045], [0.0500, 0.058], [0.0472, 0.058], [0.0462, 0.053]];      // half its width, how high
+function buildMesh(near = false) {      // near: the table under the hand too, and last of all, so that it can be left out, the cup on its saucer
   const { add, quad, box, soft, turned, done } = builder(), rand = rng(31), F = FLOOR, S = STEP[1];
   const DARK = [0.058, 0.030, 0.019], BROWN = [0.074, 0.034, 0.019], EARTH = [0.66, 0.445, 0.20], BUFF = [0.62, 0.575, 0.50], CREAM = [0.50, 0.47, 0.385];
   // a round bar through some points
@@ -82,6 +85,12 @@ function buildMesh() {
   };
   drink(-0.5, 0.95, 0.72, [0.52, 0.012, 0.026], [0.72, 0.13, 0.14], 0.045); drink(-0.68, 1.22, 0.66, [0.88, 0.66, 0.42], [0.86, 0.70, 0.46], -0.04);
 
+  if (near) {
+    const [n0, n1, m0, m1] = NEAR, Z = NEAR_TOP, [sx, sy] = SAUCER, CLAY = [0.80, 0.785, 0.75];
+    box(n0, n1, m0, m1, Z - 0.03, Z, [0.50, 0.325, 0.18], KIND.table); for (const x of [n0 + 0.05, n1 - 0.1]) for (const y of [m0 + 0.05, m1 - 0.1]) box(x, x + 0.05, y, y + 0.05, F, Z - 0.03, [0.22, 0.13, 0.068], KIND.table);
+    turned(sx, sy, [[0.041, Z], [0.043, Z + 0.004], [0.074, Z + 0.016], [0.0755, Z + 0.018], [0.0735, Z + 0.0185], [0.043, Z + 0.0075], [0.029, Z + 0.007], [0.027, Z + 0.0055], [0, Z + 0.0055]], CLAY, KIND.plain, 56);
+    const spoon = (t) => [sx + 0.052 - 0.015 * t, sy - 0.05 + 0.118 * t, Z + 0.0185 + 0.006 * Math.sin(t * 3)]; tube(Array.from({ length: 9 }, (_, i) => spoon(i / 8)), [0.0022, 0.0034], [0.62, 0.61, 0.59], KIND.plain, 8); soft([sx + 0.0535, sy - 0.063, Z + 0.0175], [0.0105, 0.016, 0.0035], [0.62, 0.61, 0.59], KIND.plain, 1);
+  }
   // ---- Armchairs: a rail bent round the back on turned spindles, a shaped top to it, a dark seat
   for (const [cx, cy, face] of CHAIRS) {
     const ca = Math.cos(face), sa = Math.sin(face), at = (f, s, z) => [cx + f * ca - s * sa, cy + f * sa + s * ca, F + z];   // f: forward, s: to its left
@@ -176,7 +185,12 @@ function buildMesh() {
   tree([[-3.0, 3.9, G], [-2.95, 3.9, 0], [-2.8, 3.8, 0.6]], 0.036, [[-2.9, 3.7, 0.5, 0.55, 200], [-2.5, 3.6, 0.76, 0.52, 200]], 0.13, DEEP);
   for (const [x, y, z, d] of [[-0.86, 4.1, -0.28, 4.2], [-0.62, 4.05, -0.52, 5.2], [-0.95, 4.0, -0.62, 3.8], [-0.78, 3.95, -0.8, 4.7], [-0.3, 4.3, 0.12, 5.0], [0.86, 4.0, -0.78, 4.4], [1.12, 3.85, -0.62, 4.9], [0.98, 3.7, -0.95, 4.0], [1.3, 3.75, -0.86, 5.0]]) palm(x, y, z, d, 0.2, FRESH);
   tube([[-0.82, 4.15, G], [-0.8, 4.1, -0.55], [-0.84, 4.1, -0.27]], 0.011, BARK, KIND.timber, 5); tube([[1.05, 3.85, G], [1.1, 3.85, -0.62]], 0.012, BARK, KIND.timber, 5);
-  return done();
+  if (!near) return done();
+  const bare = done().index.count, [cx, cy] = SAUCER, Z = NEAR_TOP + 0.0055, CLAY = [0.80, 0.785, 0.75];
+  turned(cx, cy, CUP.map(([r, h]) => [r, Z + h]), CLAY, KIND.plain, 56); const art = (r, x, y, h, colour) => turned(cx + x, cy + y, [[r, Z + h], [0, Z + h]], colour, KIND.plain, 32);
+  art(0.046, 0, 0, 0.0530, [0.44, 0.27, 0.12]); art(0.037, 0, 0, 0.0531, [0.55, 0.38, 0.20]); for (const [r, x, y] of [[0.0125, -0.0085, 0.010], [0.0125, 0.0085, 0.010], [0.0125, 0, 0], [0.0075, 0, -0.012]]) art(r, x, y, 0.0532, [0.80, 0.775, 0.69]);
+  tube(Array.from({ length: 13 }, (_, i) => { const a = 0.9 + (2 * Math.PI - 1.8) * i / 12; return [cx + (-0.0605 + 0.017 * Math.cos(a)) * 0.8, cy + (-0.0605 + 0.017 * Math.cos(a)) * 0.6, Z + 0.034 + 0.019 * Math.sin(a)]; }), 0.0046, CLAY, KIND.plain, 10);
+  const all = done(); all.userData.bare = bare; return all;
 }
 
 const f = (x) => x.toFixed(4), is = (k) => `k == ${k.toFixed(1)}`, sum = (list, word) => list.map(word).join('\n');
@@ -206,7 +220,8 @@ const LIT = `
     return e;
   }`;
 
-const material = (state) => new THREE.ShaderMaterial({
+// near: with the table under the hand, which keeps some of the window's light from it: the arm as a bar from the elbow to the cup, and the cup
+const surface = (near) => (state) => new THREE.ShaderMaterial({
   uniforms: state, side: THREE.DoubleSide, toneMapped: false, vertexShader: VERTEX,
   fragmentShader: `varying vec3 vP, vN, vC, vEye; varying float vK; ${LIT}
       ${NOISE}
@@ -260,7 +275,12 @@ const material = (state) => new THREE.ShaderMaterial({
           } else if ( ${is(KIND.step)} ) ao = under( length( vP.xy - vec2( ${f(STOVE[0])}, ${f(STOVE[1])} ) ) - 0.17, 0.12 );
           ao *= 0.7 + 0.3 * smoothstep( 0.0, 0.35, min( ${f(RIGHT)} - vP.x + step( 0.5, abs( n.x ) ), min( ${f(CEILING)} - vP.z + step( 0.5, abs( n.z ) ), vP.z - ${f(FLOOR)} + step( 0.5, abs( n.z ) ) ) ) );
         }
-        vec3 o = c * ( outside ? yard( vP, n ) : lit( vP, n ) * ao );
+${near ? `        if ( vP.z > ${f(NEAR_TOP - 0.001)} && vP.z < ${f(NEAR_TOP + 0.022)} && n.z > 0.2 && ! outside ) {
+          vec2 q = vP.xy - vec2( 0.085, -0.115 ), a = vec2( -0.52, -0.23 ), b = vec2( ${SAUCER.map((v) => f(v * 0.9)).join(', ')} ); float t = clamp( dot( q - a, b - a ) / dot( b - a, b - a ), 0.0, 1.0 );
+          ao *= 1.0 - 0.42 * smoothstep( 0.15, 0.0, length( q - mix( a, b, t ) ) ) - 0.20 * smoothstep( 0.13, 0.02, length( q - b ) );
+          if ( ${is(KIND.table)} ) ao *= 1.0 - 0.6 * smoothstep( 0.022, 0.0, length( vP.xy - vec2( ${SAUCER.map(f).join(', ')} ) ) - 0.062 );      // and the saucer on it
+        }
+` : ''}        vec3 o = c * ( outside ? yard( vP, n ) : lit( vP, n ) * ao );
         if ( ${is(KIND.leaf)} ) { vec3 s = yard( vP, vec3( 0.0, 0.0, 1.0 ) ); o = c * ( 0.75 * yard( vP, n ) + s * vec3( 0.42, 0.52, 0.36 ) * smoothstep( ${f(GROUND - 0.2)}, 0.2, vP.z ) ); }
         // what old polished boards throw back: the doors, drawn long, and the lamps as streaks
         if ( shine > 0.0 && ! outside ) {
@@ -284,4 +304,6 @@ const material = (state) => new THREE.ShaderMaterial({
 });
 
 /** The coffee shop, as makeRoom() of wrist-room.js gives the beach home. */
-export const makeKyoto = () => roomOf(buildMesh(), material, LIT, GLARE);
+export const makeKyoto = () => roomOf(buildMesh(), surface(false), LIT, GLARE);
+/** The same with a small table under the hand, and on it the saucer of the cup it holds. taken(yes): whether the cup is in the hand, or stands there. */
+export const makeTable = () => { const g = buildMesh(true), room = roomOf(g, surface(true), LIT, GLARE); room.taken = (yes) => g.setDrawRange(0, yes ? g.userData.bare : Infinity); return room; };
