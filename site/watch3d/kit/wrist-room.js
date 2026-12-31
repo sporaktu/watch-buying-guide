@@ -4,7 +4,7 @@
 // blurred, behind the watch, and once all round into the map that the steel and the skin are lit by.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
-import { lightly, makeShine, shine, WEARER } from './wrist-light.js';
+import { DUSK, lightly, makeShine, shine, WEARER } from './wrist-light.js';
 
 const FLOOR = -1.12, CEILING = 1.5, AHEAD = 3.6, LEFT = -3, RIGHT = 3.1, BEHIND = -2.4;
 const DOOR = [-2.45, 0.15, 1.02];                 // the sliding door in the wall ahead: from, to, its top (it starts at the floor)
@@ -16,8 +16,6 @@ export const SUN = new THREE.Vector3(-0.5, -0.62, 0.6).normalize();
 const ROOF = [-2.55, -0.45, -1.95, -0.5];         // the roof windows: x from, to, y from, to; a beam between them
 /** The sea's edge, as the slope down to it: a little under true level, so that the wearer, looking down, has sky in view. */
 const HORIZON = -0.1;
-/** What the room keeps of its light at dusk. The dusk map is baked this much brighter, so the swap does not show. */
-export const DUSK = 0.085;
 /** How much brighter the door and the sun are in what the steel mirrors: a picture cannot show how bright a window is. */
 const GLARE = 2.4;
 

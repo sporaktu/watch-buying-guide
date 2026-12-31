@@ -423,10 +423,12 @@ export default (size) => ({
 
     let tick;
     if (d) {
-      const date = disc(d, look, aniso), m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: date.map, roughness: 1, metalness: 0 }), g = new THREE.PlaneGeometry(date.W, date.H); g.translate(d.x, d.y, top - d.disc); own.push(date.map);
-      add('date disc', g, hook(m, 'date', { uniforms: {}, head: '', swaps: [['#include <opaque_fragment>', `{
+      const date = disc(d, look, aniso), m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: date.map, roughness: 1, metalness: 0 }), g = new THREE.PlaneGeometry(date.W, date.H), deep = { value: 0 }; g.translate(d.x, d.y, top - d.disc); own.push(date.map);
+      m.onBeforeRender = (_, scene) => { deep.value = scene.children.some((o) => o.name === 'wrist') ? 1 - THREE.MathUtils.smoothstep(m.envMap ? m.envMapIntensity : scene.environmentIntensity, 0.003, 0.06) : 0; };      // 1 where there is hardly any light at all, such as under a new moon
+      add('date disc', g, hook(m, 'date', { uniforms: { uDeep: deep }, head: 'uniform float uDeep;', swaps: [['#include <opaque_fragment>', `{
   float day = ${f(DAY)};
-  outgoingLight = sent( diffuseColor.rgb * min( dot( totalDiffuse, LIGHT ) / max( dot( diffuseColor.rgb, LIGHT ), 1e-3 ) / day, 1.03 ) );
+  outgoingLight = diffuseColor.rgb * min( dot( totalDiffuse, LIGHT ) / max( dot( diffuseColor.rgb, LIGHT ), 1e-3 ) / day, 1.03 );
+  outgoingLight = mix( sent( outgoingLight ), outgoingLight, uDeep );      // the page darkens deep shade once more, and in the dark the date must not escape it
 }
 #include <opaque_fragment>`]] }));
       let day = 0; tick = (now) => { const n = now.getDate(); if (n !== day) { day = n; date.show(n); if (report) report.date = n; } }; tick(new Date());

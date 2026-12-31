@@ -417,7 +417,8 @@ export function keepRooms(list, also) {
       [steel.envMap, steel.envMapIntensity] = was;
     }
     const w = list[0][0].material;
-    also(!!w.envMap, Math.min(1, w.envMap ? w.envMapIntensity / SHOWCASE : scene.environmentIntensity), scene.children.some(o => o.name === 'wrist'));
+    const wrist = scene.children.some(o => o.name === 'wrist'), by = w.envMap ? w.envMapIntensity : scene.environmentIntensity;
+    also(!!w.envMap, Math.min(1, w.envMap ? by / SHOWCASE : by) * (wrist ? Math.min(1, by / 0.085) : 1), wrist);      // on the wrist it goes out with the light: under a new moon nothing is left
   };
   return o;
 }
