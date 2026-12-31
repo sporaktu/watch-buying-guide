@@ -532,7 +532,8 @@ night, because the watch is small in the picture and a wide one would lay a blue
 **The light the view opens in.** The owner's words: "I want the most realistic view possible for the main room light when it first opens." So Day is daylight that comes in from
 one side, low enough to give the arm a bright side and a shadow side and to lay the watch's shadow on the skin, and Evening is a lamp on that side with a dimmer room round it. Both were
 set beside photographs of wrists in window light and at a desk: the shadow side of skin has a quarter to a third of the light on the bright side, and is redder. A light that
-comes from everywhere alike makes the watch look pasted on.
+comes from everywhere alike makes the watch look pasted on. In the evening the arm and the room have to agree: a bright arm before a dark room looks like a photograph taken with a
+flash. So the lamp that lights the watch hangs in the room (`hung`, in metres off) and lights the table, the floor and the walls behind it too, less the further off they are.
 
 Matt paint takes more of the room's light here than polished parts do (`PAINT` in `wrist.js`), or cream and beige dials come out
 tan. `grey` in a light takes a little of the lamp's colour out of paint, as the eye does.
@@ -558,6 +559,11 @@ windows (the studio) is lit by the light itself (`open`): the sky overhead and a
 **What steel needs.** Beside photographs taken in each kind of light, polished steel is white next to black. A map that is equally bright all round
 makes it grey plastic. So every map has something dark in it: the skyline, doors and shelves in a room, and the wearer's own head
 and shoulders. The sun itself is in the map (`hot`), small and very bright, for the sharp glint on polish and the long streak on brushed steel.
+
+**Where the light comes from.** A light in a room with windows of its own stands where something in that room could send it. The dial faces the wearer, so a
+window behind the wearer's shoulder or a lamp over the table reaches it, and a door straight ahead lies under the dial's plane and does not. Metal has to see that
+window or lamp as well as be lit by it, and `pane` says how large and how bright it looks from the watch: metal alone sees it, since paint has the lamp's light already and would be lit twice. In
+the open and in the studio the sky, the panels or the soft boxes are in the map as it is.
 
 **The eye gets used to it.** Real light spans a million to one, from 0.001 lux without a moon to 100,000 in the sun. The figures are what is left after the
 eye has adapted: a white dial comes to about 0.9 in the sun and 0.09 by the full moon. By moonlight the eye sees with its rods, which know no
@@ -593,7 +599,13 @@ subtle from another light hitting it at another angle but all converge at the sa
    a flat pane lets through, and then blurred by the light's own width in the sky. For a round crystal only the light's height matters, so turning it
    costs nothing. One table takes about a tenth of a second.
 3. **Draw**: three.js multiplies each lamp's light by its table at the place where the ray through that point meets the dial. The text is in the shader chunks behind
-   `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. Day has none, and so the view opens without waiting for a table.
+   `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. A wide light is followed with a third of the beams, since its width smooths the rest away, and
+   what a watch opens with is one set of shaders, not two.
+
+**In every light, as much as it would.** Each light says how many degrees across its source is (`lens`, and `wide` for the second and third lamp), measured from the
+watch: half a degree for the sun and the moon, 1 to 3 for a lamp, 22 for a window in the coffee shop, 36 for the studio's large soft box, 44 for a window close by. So the sun draws a sharp circle, a
+window by day a faint, broad crescent, and light from high over the dial, such as ceiling panels, little but a shade in the last millimetres before the rim. Cloud, open shade, the blue hour out of doors
+and a night without a moon come from the whole sky at once, and the crystal does nothing visible with them: they have no `lens`.
 
 **What is seen.** The dome itself hardly gathers light: 3 to 6 per cent. The picture comes from the edge. Light that comes in through the upright
 side or the shoulder of a box crystal is mostly thrown back inside, so a dark crescent lies some way in from the rim on the light's side, and the lit disc looks pushed away
@@ -628,7 +640,7 @@ beside photographs, and are the same for every watch. A crystal that is not roun
 
 Left out: the magnifier over a date, and the coloured flash of the coating against reflections.
 
-`tools/lens-check.mjs` checks that a flat crystal has none, that the Resolute has it in the sun and that it turns with the light, and that
+`tools/lens-check.mjs` checks that a flat crystal has none in any light of any scene, that the Resolute has one pattern there for each source with a width and none from the whole sky, that it turns with the light, and that
 the lit disc's edge is a circle of nearly one size at four heights of the light; with `all` it opens every watch and does the same there.
 
 ### The scenes
@@ -649,8 +661,8 @@ the shade, the street behind the blinds), and `lamps`, the scene's own (the low 
 
 The garden is gravel between two mown lawns, a clipped hedge with flowers under it, a bench, trees at the edge and a wood far off, all under open sky, so
 that sun, cloud, shade, evening and moon all reach the steel. In the sun the trees throw a broken shade on the grass. The office is a birch desk with a
-felt mat, a keyboard, a mouse, a notebook, a mug and a turned screen with lines of nothing on it, windows with blinds on the left and ahead, and panels
-in the ceiling. No maker's name is on anything. Both draw their edges with four samples for a dot (`fine`), because white keys and slats against the dark have
+felt mat, a keyboard, a mouse, a notebook, a glazed mug and a turned screen with a page of nothing on it, a low oak cabinet with books and two prints along the far wall, windows
+with blinds on the left and ahead, and panels in the ceiling. What hangs over the desk is seen in its glazed things and, drawn out, in its wood. No maker's name is on anything. Both draw their edges with four samples for a dot (`fine`), because white keys and slats against the dark have
 steps that the blur does not hide.
 
 **The jewel box** (`jewel` in `LIGHTS`: rows of small lamps all round and two soft boxes) is built but in no scene's list: that light belongs to the

@@ -14,8 +14,8 @@ import * as THREE from '../vendor/three.module.js';
 
 const D = Math.PI / 180;
 
-/** The conditions, by the word the address has for each (?lit=). `day` and `dusk` are the two every room has of its own, and draws as it
- *  always did (wrist.js, night.js): they have no figures here, and the address goes on saying ?night=1 for the second.
+/** The conditions, by the word the address has for each (?lit=). `day` and `dusk` are the two a room opens in and goes
+ *  between with N, and most rooms have figures of their own for them (`lit` in wrist.js). The address says neither by name: nothing for the first, ?night=1 for the second.
  *    said     its name in a few words; word: on its button
  *    sun      where the light stands: [how high, which way], in degrees; which way: 0 straight ahead of the wearer, 90 to the right,
  *             180 behind. moves: what of it the reader can move ('sun', 'moon', 'lamp', 'way': only which way), or nothing
