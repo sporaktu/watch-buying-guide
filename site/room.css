@@ -454,6 +454,3 @@ html[data-page="home"]:not([data-dock="name"]) .r-figures>div.r-pay>dd:not(.r-pa
 html[data-page="home"] .r-figures .r-pay dt{font-weight:400;color:var(--r-muted)}
 html[data-page="home"] .r-figures dd:not(.r-pay-how){line-height:21px}}
 /* A seller's caution has its place where the card has the height for it; elsewhere it is under How it adds up. */
-@media (scripting:enabled){html[data-page="home"] .r-figures .r-pay dd.r-pay-note{order:5;flex:0 0 100%;max-width:340px}
-html[data-dock="name"] .r-figures .r-pay dd.r-pay-note{display:none}}
-@media (max-height:760px) and (scripting:enabled){html[data-page="home"] .r-figures .r-pay dd.r-pay-note{display:none}}
