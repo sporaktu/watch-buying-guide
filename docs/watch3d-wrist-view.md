@@ -131,7 +131,7 @@ The menu is `sides.scene` in `site/js/room.js`. What it holds besides day and ni
 
 `el` is moved into the menu under the heading `name`, and keeps its own listeners and state. `shown()` says whether it is there
 now, and may be left out. Call it once for each section, and again with the same things when `shown()` would answer differently: it is then only read anew. The row of
-rooms is the section `room`. A section with the id `light` takes the place of the menu's own Day and Night; any other is added below.
+rooms is the section `room`. A section with the id `light` takes the place of the menu's own Day and Night (the wrist's Light control does, below); any other is added below.
 The menu is 360 px wide on a desktop, about 320 of them inside, and as wide as the window on an upright phone.
 
 Wrist settings takes a row the same way, for what is about the person:
@@ -522,7 +522,8 @@ sets how long ago that was.
 **Shadows.** The key lamp stands where the sun does, so the hands' shadow on the dial and the watch's on the skin move with it. `key` says how soft the edge is and how
 dark the shadow: almost none under cloud, sharp in the sun. A low sun loses strength and turns warmer as it goes down.
 
-**The control** is `makeLightPanel` in `light-panel.js`: one block that takes the state it shows and a way to ask for another, and stands in any panel.
+**The control** is `makeLightPanel` in `light-panel.js`: one block that takes the state it shows and a way to ask for another. On the wrist it is the Scene
+menu's Light section (`addSceneSection`, id `light`); on a page without that menu it stands at the end of Wrist settings.
 While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. N goes between
 the scene's own day and evening, out of any light.
 
