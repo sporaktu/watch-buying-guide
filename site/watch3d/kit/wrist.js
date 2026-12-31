@@ -13,7 +13,7 @@ import { rng } from './geo.js';
 import { join } from './load.js';
 import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
-import { ARMS, TONES, BANDS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf } from './wrist-look.js';
+import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf } from './wrist-look.js';
 import { makeBulk } from './wrist-over.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
 import { ringMetal } from './wrist-ring.js';
@@ -1093,7 +1093,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   // The wrist itself: which arm, its size, its skin and the ring, each with its name and what is chosen now in words. In the stage's
   // row of controls, not over the picture.
-  const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {}, shirt: {}, cuff: {} }, chosen = {}, cloths = { of: '', keys: null, now: null, all: {} }; let hairs = null, styles_ = null;
+  const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {}, wear: {}, shirt: {}, cuff: {} }, chosen = {}, cloths = { of: '', keys: null, now: null, all: {} }; let hairs = null, styles_ = null;
   // Its light: a block of its own, which stands wherever it is put.
   const lights = makeLightPanel({ name: addSceneSection ? '' : 'Light', ask: (l, passing) => ask.look(l, passing), read() {
     const c = shone(); return { lit: look.lit || (level > 0.5 ? 'dusk' : 'day'), lights: ['day', 'dusk', ...SCENES[look.scene].lights], stands: c ? c.stands : [0, 0], moves: c ? c.moves : '', since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
@@ -1134,6 +1134,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     chosen.skin = skinNow; chosen.ring = ringNow;
     TONES.forEach((t, i) => { const b = swatches.skin[i + 1] = press(skins, `Skin tone: ${t.name}`, t.name, () => ask.look({ skin: i + 1 })), dot = el('i', 'w3-tone'); dot.style.background = t.swatch; b.append(dot); });
     for (const [id, t] of Object.entries(BANDS)) { const b = swatches.ring[id] = press(rings, `Wedding band: ${t.name}`, t.name, () => ask.look({ ring: id })), dot = el('i', t.swatch ? 'w3-band' : 'w3-band w3-none'); if (t.swatch) dot.style.borderColor = t.swatch; b.append(dot); }
+    const [wears, wearNow] = group('Band wear', Object.values(WEARS).map((w) => w.name)); chosen.wear = wearNow; wears.parentElement.classList.add('w3-size');
+    for (const [id, w] of Object.entries(WEARS)) (swatches.wear[id] = press(wears, `Wedding band: ${w.name}`, w.said, () => ask.look({ wear: id }))).textContent = w.name;
   }
   const given = new Map();
   /** The rows other parts of the kit gave to these settings (addWristSection in stage.js), after its own: { id, name, el, shown, now }. */
@@ -1178,6 +1180,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (const k in swatches) Object.entries(swatches[k]).forEach(([id, b], i) => { const here = id === String(look[k]); b.setAttribute('aria-pressed', here ? 'true' : 'false'); chosen[k].children[i].classList.toggle('w3-not', !here); });
     const cuffNow = !style.cuffed ? 4 : under && under.stops && look.cuff !== 'back' ? 3 : Object.keys(CUFFS).indexOf(look.cuff);
     [...chosen.cuff.children].forEach((w, i) => w.classList.toggle('w3-not', i !== cuffNow)); for (const b of Object.values(swatches.cuff)) b.disabled = !style.cuffed;
+    for (const b of Object.values(swatches.wear)) b.disabled = look.ring === 'none';
   }
   /** Another scene, arm, tone or band, remembered on this device as the size is. Returns whether anything changed. An arm that is not
    *  here yet is put on by fetched(), once ready() has it. */

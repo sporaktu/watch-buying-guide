@@ -35,7 +35,7 @@ export const BANDS = {
   none: { name: 'None', swatch: null },
 };
 /** A band as it left the shop, or after years on the hand (wrist-ring.js). */
-export const WEARS = { new: { name: 'New' }, worn: { name: 'Worn' } };
+export const WEARS = { new: { name: 'New', said: 'As it left the shop' }, worn: { name: 'Worn', said: 'After years on the hand' } };
 // Small drawings of cloth for the swatches: a ground, and what is on it.
 const upright = (ground, line, every, wide) => `repeating-linear-gradient(90deg,${line} 0 ${wide}px,${ground} ${wide}px ${every}px)`, level = (ground, line, every, wide) => `repeating-linear-gradient(0deg,${line} 0 ${wide}px,${ground} ${wide}px ${every}px)`;
 const lines = (line, every, wide, from = 0) => [90, 0].map((way) => `repeating-linear-gradient(${way}deg,transparent 0 ${from}px,${line} ${from}px ${from + wide}px,transparent ${from + wide}px ${every}px)`).join();      // both ways, over a ground
