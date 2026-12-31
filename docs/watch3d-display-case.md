@@ -85,6 +85,8 @@ nothing else. So a watch's own light on its case, bracelet, hands and markers co
 - Steel within a hair of the kit's takes the kit's colour. Polished metal takes the kit's roughness. Brushed metal takes the kit's brushed
   steel with a narrower streak (0.4), so a lamp shows as a band across the grain.
 - Kept: a colour that is painted by a shader (gold by its curve, blued hands), cut stones, lume, printing, dials and crystals.
+- Fine ribs or grooves, where one flank mirrors the next, can say so with `userData.grooves` (0 to 1): that share of the room is evened out.
+  The Tudor Royal's bezel ribs have 0.5, the only exception so far.
 
 A new watch needs nothing for it, if its metals are the kit's. Gold made with `golden()` is found by the numbers in its shader key. To
 see it, open the watch with `?light=real` beside its photographs; to measure it, `node tools/light-survey.mjs <site-url> <out> <watch>
