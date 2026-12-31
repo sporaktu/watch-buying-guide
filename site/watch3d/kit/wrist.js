@@ -26,7 +26,7 @@ import { layIn, LIES, SHEET } from './wrist-palm.js';
 import { openAhead, PALM_SEED } from './wrist-ahead.js';
 import { coilsOf, freePath, relay, wornPath } from './coil.js';
 
-const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', shirt: 'wbm-wrist-shirt', cloth: 'wbm-wrist-cloth', cuff: 'wbm-wrist-cuff', hair: 'wbm-wrist-hair', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
+const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', wear: 'wbm-wrist-wear', shirt: 'wbm-wrist-shirt', cloth: 'wbm-wrist-cloth', cuff: 'wbm-wrist-cuff', hair: 'wbm-wrist-hair', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
 const FAR = 520;                                 // how far off the camera may go
 
 // How the arm is held at each stop: tipped towards the wearer, slanting away from him, and the hand a little higher than
@@ -886,7 +886,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     h.strand.value.set(...(t.hair || [0.30, 0.165, 0.09])); h.gleam.value = t.base ? t.gleam : 1;
     if (t.base) room.state.skin.value.set(t.base[0] * 0.87, t.base[1] * 1.02, t.base[2] * 1.14); else room.state.skin.value.set(0.80, 0.62, 0.53);
     for (const [d, yes] of [['TONED', !!t.base], ['BARE', bare]]) if (yes !== (d in m.defines)) { if (yes) m.defines[d] = ''; else delete m.defines[d]; m.needsUpdate = true; }
-    ring.visible = !bare; if (!bare) { const m_ = (ring.metal || ring).material; m_.color.set(b.color); m_.roughness = b.roughness; }
+    ring.visible = !bare; if (!bare) { const m_ = (ring.metal || ring).material; m_.color.set(b.color); m_.roughness = b.roughness + (look.wear === 'worn' ? 0.09 : 0); m_.userData.wear(look.wear === 'worn'); }
     if (holds) { if (lain && bare !== lain.bare && on && worn) settle(worn); if (lain) lain.bare = bare; return; }
     if (bare !== (plain !== null && plain.on)) {
       const g = arm.geometry.attributes, names = ['position', 'normal', 'finger', 'open'];
@@ -1169,7 +1169,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (look.lit !== was.lit) since = performance.now();
     if (tuned) turned = look.lit !== was.lit || look.scene !== was.scene ? 'anew' : turned || 'lamps'; const skin = look.skin !== was.skin, other_ = look.arm !== was.arm, scene_ = look.scene !== was.scene;
     const dress = look.shirt !== was.shirt || look.cloth !== was.cloth || look.cuff !== was.cuff, bristle = look.hair !== was.hair;
-    if (!skin && !other_ && !scene_ && !dress && !bristle && !tuned && look.ring === was.ring) return false;
+    if (!skin && !other_ && !scene_ && !dress && !bristle && !tuned && look.ring === was.ring && look.wear === was.wear) return false;
     frame();
     if (other_) mm = sizeOf(look.arm);
     for (const k in KEEPS) try { localStorage.setItem(KEEPS[k], String(look[k])); } catch (e) { /* no storage */ }
