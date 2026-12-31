@@ -256,18 +256,20 @@
   // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
-  // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
+  // On the wrist (the stage's wrist view): ?wrist=0 is the watch by itself, ?wrist=1 opens it worn, and a number of millimetres also sets the size of the
   // wrist (130 to 230); ?from=far, above, side, cuff, hand or handback is the camera stop. Kept in the address while the watch is worn.
   // ?arm=, ?skin=, ?hair=, ?ring=, ?wear= (worn), ?shirt=, ?cloth= and ?cuff= are which arm, its skin tone and hair, wedding band, sleeve, its cloth and how far
   // its cuff is pulled (kit/wrist-look.js); the stage says what they came to. Older addresses have a garment in ?shirt= and ?sleeve=.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   const ARM_URL_KEYS = ['arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff'];
   let wristAsked = false, wristStop = null, wristLook = {}, wristSeed = null, wristPinned = false, wristPinnedArm = {};
+  let aloneSaid = false;   // the address said ?wrist=0, and goes on saying so
   const nonArmLook = w => ({ scene: w.scene, ...w.words });
   const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, ...(w.wear === 'worn' ? { wear: w.wear } : {}), scene: w.scene, shirt: w.shirt, ...(w.shirt === 'none' ? {} : { cloth: w.cloth }), ...(w.cuffed ? { cuff: w.cuff } : {}), ...w.words, ...(w.plainHair ? {} : { hair: w.hair }) });   // the first arm goes unsaid, and hair as it was before there was a choice
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
+    aloneSaid = !!q && q.get('wrist') === '0';
     wristStop = wristAsked && ['far', 'above', 'side', 'cuff', 'hand', 'handback'].includes(from) ? from : null;
     wristSeed = q && q.get('seed') ? q.get('seed') : null;
     wristLook = {}; wristPinnedArm = {};
@@ -400,8 +402,9 @@
         if (wristPinned) for (const k in wristPinnedArm) u.set(k, wristPinnedArm[k]);
         for (const k in wristLook) if (wristLook[k] !== undefined && wristLook[k] !== null && wristLook[k] !== 'usual' && k !== 'usual' && k !== 'seed') u.set(k, wristLook[k]);
       }
-    } else if (!fullArm && wristSeed) {
-      u.set('seed', wristSeed);
+    } else {
+      if (fullArm || aloneSaid) u.set('wrist', 0);   // a copied link says which view it is of, whichever opens by itself
+      if (!fullArm && wristSeed) u.set('seed', wristSeed);
     }
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (wristAsked && fromCmp) u.set('back', fromCmp.back);
@@ -1368,6 +1371,7 @@
     readFromCmp(asked, history.state, firstId);
     enter(initialWatchId ? faceOf(initialWatchId) : undefined, false);
   } else if (!dials.asked() && !(asked && asked.get('gl') === '0')) {
+    readWrist(asked);
     const pin = dials.pinned();
     if (pin !== null && !WATCHES[pin]) { /* a pinned face with no watch stays */ }
     else {

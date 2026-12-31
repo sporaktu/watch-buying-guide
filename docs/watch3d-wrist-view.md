@@ -16,6 +16,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 
 | In the address | What it does |
 |---|---|
+| `?wrist=0` | The watch by itself, the 360° view, whichever view opens when an address says nothing. A link copied from that view has it, and an address that came with it keeps it. The home page reads it too, and `?wrist=1` |
 | `?wrist=1` | Opens on the wrist, with the visitor's saved arm if one is kept in this browser, or a believable random arm drawn once for this visit |
 | `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230, or 125 to 200 on the feminine arm. With no `&arm=` it is the masculine arm, whatever this browser remembers |
 | `&arm=f` | The feminine arm. Left out, it is the masculine one when a size or `&seed=usual` is given, or the saved or random arm otherwise |
@@ -37,6 +38,8 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&shirt=tee`, `polo`, `oxford`, `&sleeve=short`, `long` | From before there were styles, and still read: the T-shirt, the green polo and the blue oxford are now colors of the short and the long sleeve (`WAS` in `wrist-look.js`), with the cuff pushed back |
 | `&back=compare=...` | The comparison this wrist view was opened from (its address query, with `&at=` for which watch's cell and optional `&pose=` for a custom angle or zoom). Shows the Back to comparison button, which returns to that comparison with any reference, size or strap change made on the wrist carried back to that cell; left out, the wrist view has no such button |
 | `&tour=0` | No tour for a first visit. For checks and pictures, and for a page shown inside another. It stays in the page's own address and is left out of a link that is copied. See The tour |
+
+**An address that names no view** opens the watch by itself today. The wrist is to become the view that opens first, and from then on such an address, an old link or a typed one, opens on the wrist, unless it holds something only the watch by itself has: `view=`, `cam=`, `light=`, `display=` or `shot=1`. Those go on opening the watch by itself. `ref=`, `strap=`, `night=` and `seed=` belong to both views and do not decide. So a tool, a check or a link that needs one view says which, with `wrist=0` or `wrist=1`; `tools/view-address-check.mjs` checks what each address opens.
 
 ### Random arm and saving
 

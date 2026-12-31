@@ -253,7 +253,7 @@ async function main() {
     // 1. /garage/ with Build A's SW controlling, 3 consecutive 404s on new assets/garage-*.js (1 s + 3 s + 8 s = 12 s)
     await withBrowser(async (page) => {
       route = () => portA;
-      await page.goto(`${base}/`);
+      await page.goto(`${base}/?wrist=0`);
       await page.until(`caches.has('wbm-shell-b-skew-a')`, 15000);
       await sleep(500);
       let hits = 3;
@@ -274,13 +274,13 @@ async function main() {
     // 2. /watch/explorer/ with Build A's SW controlling, 1-shot 404 on new assets/viewer-*.js
     await withBrowser(async (page) => {
       route = () => portA;
-      await page.goto(`${base}/`);
+      await page.goto(`${base}/?wrist=0`);
       await page.until(`caches.has('wbm-shell-b-skew-a')`, 15000);
       await sleep(500);
       let hits = 1;
       route = (req) => (req.url.includes(viewerJsB) && hits > 0 ? (hits--, portA) : portB);
       proxy.clear();
-      await page.goto(`${base}/watch/explorer/`);
+      await page.goto(`${base}/watch/explorer/?wrist=0`);
       const showing = await page.until(`(() => { const s = document.getElementById('dialStage'); return !!(s && s.classList.contains('full') && !s.classList.contains('loading') && document.querySelector('canvas.watch3d')); })()`, 20000);
       const runs = await page.evaluate(`window.__skewViewerRuns || 0`);
       const page404s = await page.evaluate(`performance.getEntriesByType('resource').filter(r => r.responseStatus >= 400).length`);
@@ -302,7 +302,7 @@ async function main() {
         return portB;
       };
       proxy.clear();
-      await page.goto(`${base}/watch/explorer/`);
+      await page.goto(`${base}/watch/explorer/?wrist=0`);
       const showing = await page.until(`(() => { const s = document.getElementById('dialStage'); return !!(s && (s.dataset.watch3dFail || (s.classList.contains('full') && !s.classList.contains('loading') && document.querySelector('canvas.watch3d')))); })()`, 25000);
       const fail = await page.evaluate(`document.getElementById('dialStage')?.dataset.watch3dFail || null`);
       const hasSW = await page.evaluate(`!!navigator.serviceWorker?.controller`);
@@ -365,7 +365,7 @@ async function main() {
       let hits = 2;
       route = (req) => (req.url.startsWith('/sw.js') ? -1 : req.url.includes(viewerJsB) && hits > 0 ? (hits--, portA) : portB);
       proxy.clear();
-      await page.goto(`${base}/watch/explorer/`);
+      await page.goto(`${base}/watch/explorer/?wrist=0`);
       const showing = await page.until(`(() => { const s = document.getElementById('dialStage'); return !!(s && s.classList.contains('full') && !s.classList.contains('loading') && document.querySelector('canvas.watch3d')); })()`, 25000);
       const runs = await page.evaluate(`window.__skewViewerRuns || 0`);
       const seen404 = proxy.logs.filter((l) => l.url === `/${viewerJsB}` && l.status === 404).length;
@@ -375,7 +375,7 @@ async function main() {
     });
     await withBrowser(async (page) => {
       route = (req) => (req.url.startsWith('/sw.js') ? -1 : req.url.includes(viewerJsB) ? portA : portB);
-      await page.goto(`${base}/watch/explorer/`);
+      await page.goto(`${base}/watch/explorer/?wrist=0`);
       const gotPrompt = await page.until(`(() => { const w = document.getElementById('dialWait'); return !!(w && w.querySelector('button') && /reload/i.test(w.textContent)); })()`, 22000);
       const text = await page.evaluate(`document.getElementById('dialWait')?.textContent || ''`);
       if (!gotPrompt) bad.push(`7b /watch/ reload prompt: dialWait=${JSON.stringify(text)}`);
@@ -431,7 +431,7 @@ async function main() {
         return portB;
       };
       proxy.clear();
-      await page.goto(`${base}/watch/explorer/?light=classic`);
+      await page.goto(`${base}/watch/explorer/?light=classic&wrist=0`);
       const showing = await page.until(`(() => { const s = document.getElementById('dialStage'); return !!(s && (s.dataset.watch3dFail || (s.classList.contains('full') && !s.classList.contains('loading') && document.querySelector('canvas.watch3d')))); })()`, 45000);
       const fail = await page.evaluate(`document.getElementById('dialStage')?.dataset.watch3dFail || null`);
       const cls = await page.evaluate(`document.getElementById('dialStage')?.className || ''`);

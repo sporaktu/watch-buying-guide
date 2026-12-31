@@ -118,7 +118,7 @@ await lib.run(async () => {
       return out;
     })()`);
 
-    await page.goto(base);
+    await page.goto(base + '?wrist=0');
     await clearStorage();
 
     // 1. No storage -> random arm, different across loads, not in address, not in storage, same across watches in one load

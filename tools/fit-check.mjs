@@ -101,7 +101,7 @@ await lib.run(async () => {
     }
     const PICK = `document.querySelector('#dialWatch + .wl-btn')`, LIST = `document.querySelector('.wl')`;
     const open = async (id) => {
-      await page.goto(`${base}watch/${id}/?seed=usual`); const s = await page.waitForWatch();
+      await page.goto(`${base}watch/${id}/?seed=usual&wrist=0`); const s = await page.waitForWatch();
       if (!s.ready) throw new Error(`${id} did not show: ${s.why}`);
       await until(`window.WBMPrices && ${PICK}`, 'the watch list'); await settle();
     };
@@ -258,7 +258,7 @@ await lib.run(async () => {
         for (const s of sizes) { await resize(s); await look('common complications', s, `document.getElementById('lab')`); }
       }
       if (part === 'menu') for (const [n, path] of [['menu', ''], ['menu brands', 'brands/']]) {
-        await page.goto(base + path); await until(`document.querySelector('.rail .rs-h')`, 'the menu'); await lib.sleep(600);
+        await page.goto(base + (path || '?wrist=0')); await until(`document.querySelector('.rail .rs-h')`, 'the menu'); await lib.sleep(600);
         for (const s of sizes) {
           await resize(s); const dark = !path, wide = !dark && s[0] >= 1200, RAIL = `document.querySelector('.rail')`;
           if (!wide) { await press(dark ? `[...document.querySelectorAll('.r-pages,.r-find')].find(b => b.offsetWidth)` : `document.querySelector('.dock-secs')`); await lib.sleep(300); }
