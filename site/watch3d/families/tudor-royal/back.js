@@ -20,12 +20,14 @@ export default (size) => {
 
   const TOP = -D.backZ;             // height of the flat centre, the lowest point of the watch
   // One design in all sizes: radii and lettering are given for the 40 and go with the ring of teeth, heights with the depth of the back.
-  const K = D.backCoinR / 14, V = TOP / 2.8;
+  // The 40's teeth stand further out than the lettering calls for, so its dims.js gives K, and the measures below, itself.
+  const K = own('back', 'K', D.backCoinR / 14), V = TOP / 2.8;
   const BAND_R = 15.0 * K, BAND_H = 1.65 * V;   // [R] inner edge of the brushed band; [E] its height
-  const FOOT_H = 1.95 * V;              // [E] where the cone meets the teeth
+  const FLAT_R = own('back', 'FLAT_R', D.backCoinR0);      // edge of the raised middle with the lettering. Inside the teeth: a cone falls from it to them
+  const FOOT_H = own('back', 'FOOT_H', 1.95 * V);              // [E] where the cone meets the teeth
   const TEETH = own('back', 'TEETH', 132);                // [R] counted over 91 degrees in view: 128 to 136
   const VALLEY_R = D.backCoinR0 + 0.12 * K;
-  const PEAK_H = 2.42 * V, VALLEY_H = TOP - 0.05;   // [E] each tooth's end slopes in from its point to the flat centre
+  const PEAK_H = own('back', 'PEAK_H', 2.42 * V), VALLEY_H = own('back', 'VALLEY_H', TOP - 0.05);   // [E] each tooth's end slopes in from its point to the flat centre
   const GRAIN = 19 * DEG;           // [R] the straight grain, anticlockwise from 3 o'clock
 
   // ---- lettering: an engraver's roman, wide, with slab serifs. Box 1 high, w wide, +Y up.
@@ -93,8 +95,8 @@ export default (size) => {
   const CAP = 1.03 * K;                 // [R] letter height
   const SHIELD_H = 1.44 * K;            // [R]
   const HALF_LEN = Math.PI * D.backTextR;
-  const R0 = 10.3 * K, R1 = D.backCoinR0;
-  const CIRCLES = [10.5 * K, 13.08 * K];    // [R] the two fine circles
+  const R0 = 10.3 * K, R1 = FLAT_R;
+  const CIRCLES = [10.5 * K, 13.08 * K].filter((r) => r < R1);    // [R] the two fine circles; on the 40 the edge of the middle is the outer one
   const FIRST = 264;                // [R] degrees clockwise from 12, seen from behind, to the centre of the first shield
   const PHRASES = ['TUDOR GENEVE', 'CALIBRE MANUFACTURE'];
   const UNREAD = own('back', 'UNREAD', []);   // spaced but not engraved: a word no photograph of the size confirms
@@ -268,11 +270,18 @@ export default (size) => {
 
     // Runs go from the outside in, so they face out of the back.
     const run = (...p) => p;
+    const low = FOOT_H < BAND_H;      // the 40's band rises straight to the teeth, the others' to an edge and up a cone
     add('back-band', merge([
       lathe([run([D.backR, -0.02], [D.backR - 0.03, 0.08])], { segs: 384 }),
-      lathe([run([D.backR - 0.03, 0.08], [16.2 * K, 0.89 * V], [BAND_R + 0.05, BAND_H - 0.03])], { segs: 384 }),
-      lathe([run([BAND_R + 0.05, BAND_H - 0.03], [BAND_R - 0.05, BAND_H + 0.03])], { segs: 384 }),
-      lathe([run([BAND_R - 0.05, BAND_H + 0.03], [D.backCoinR - 0.1, FOOT_H + 0.03], [VALLEY_R - 0.02, FOOT_H + 0.03])], { segs: 384 }),
+      ...(low ? [
+        lathe([run([D.backR - 0.03, 0.08], [D.backCoinR + 0.12, FOOT_H - 0.04])], { segs: 384 }),
+        lathe([run([D.backCoinR + 0.12, FOOT_H - 0.04], [D.backCoinR + 0.03, FOOT_H + 0.02], [VALLEY_R - 0.02, FOOT_H + 0.02])], { segs: 384 }),
+        lathe([run([VALLEY_R + 0.02, VALLEY_H - 0.01], [FLAT_R + 0.13, TOP - 0.06])], { segs: 384 }),
+      ] : [
+        lathe([run([D.backR - 0.03, 0.08], [16.2 * K, 0.89 * V], [BAND_R + 0.05, BAND_H - 0.03])], { segs: 384 }),
+        lathe([run([BAND_R + 0.05, BAND_H - 0.03], [BAND_R - 0.05, BAND_H + 0.03])], { segs: 384 }),
+        lathe([run([BAND_R - 0.05, BAND_H + 0.03], [D.backCoinR - 0.1, FOOT_H + 0.03], [VALLEY_R - 0.02, FOOT_H + 0.03])], { segs: 384 }),
+      ]),
     ]), M.brushed, true);
 
     const toothSteel = M.polishedAO.clone();
