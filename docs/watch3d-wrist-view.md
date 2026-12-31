@@ -362,6 +362,11 @@ stretch, pulled down, sliding on the skin; the jacket on the shirt) and writes h
 `node tools/drape.mjs shirt dress jacket knit short rolled blouse fleece --out site/watch3d/kit`. `wrist-cloth.js` lays that over the arm being worn, at the wrist's own size, and adds what is sewn: cuffs with
 a thickness and an inside, hems, buttons. Cuff height, buttons, stitches and weave are true millimetres at every wrist size.
 
+The patterns follow photographs of each garment worn: a sleeve is a tenth to a seventh wider than the arm it is on, tapers straight into its cuff and
+has no pouch behind it. What slack there is shows as one soft fold in the crook of the elbow (`creased`, `smooth`: between the elbow and the cuff the threads bear up
+against being pushed together, or the net would lie in a row of even little waves); a shirt has its two pleats at the slit and the blouse its gathers. The
+small creases the shader draws are long and run along the sleeve.
+
 `wrist-shirt.js` draws the cloth: one mesh, one draw call. The weave, the stitches and the buttons are worked out in the shader from
 where on the cloth a point is, so nothing is stretched, and fade to their own average (`MEAN`) where they are finer than the picture.
 Each cloth takes light in its own way (`nap`): poplin is flat and bright, and its folds stay near white; wool drinks light and shows its nap only where light grazes it, so navy is never

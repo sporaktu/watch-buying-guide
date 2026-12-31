@@ -137,10 +137,10 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
           float sewn_ = max( 1.0 - smoothstep( 0.22, 0.4, abs( x.x ) ), 1.0 - smoothstep( 0.22, 0.4, abs( x.y ) ) ) * ( 1.0 - smoothstep( 1.2, 1.6, length( h ) ) );
           diffuseColor.rgb = d * ( 0.93 + 0.14 * mist( at * vec2( 0.5, 1.6 ) + 7.0 ) ); diffuseColor.rgb = mix( diffuseColor.rgb, d * 0.12, 1.0 - smoothstep( 0.32, 0.48, hole ) ); diffuseColor.rgb = mix( diffuseColor.rgb, one * 0.9, sewn_ ); sheen = 0.0;
         } else {
-          float seen = 1.0 - smoothstep( 0.22, 0.5, px / w.y ), e = 0.07 * w.y; vec2 mean = MEAN[ int( w.x + 0.5 ) ], t = mean;
+          float seen = 1.0 - smoothstep( 0.15, 0.34, px / w.y ), e = 0.07 * w.y; vec2 mean = MEAN[ int( w.x + 0.5 ) ], t = mean;
           if ( ribbed ) {
             float r = at.y / 2.1, far = 1.0 - smoothstep( 0.2, 0.5, px / 2.1 ); bump = 0.0; rise.y = - 0.62 * sin( 6.2832 * r ) * far; shade *= 1.0 - 0.32 * far * ( 0.5 - 0.5 * cos( 6.2832 * r ) );
-            t = mix( MEAN[ 0 ], thread( at, vec4( 0.0, 0.7, w.zw ) ), 1.0 - smoothstep( 0.22, 0.5, px / 0.7 ) );
+            t = mix( MEAN[ 0 ], thread( at, vec4( 0.0, 0.7, w.zw ) ), 1.0 - smoothstep( 0.15, 0.34, px / 0.7 ) );
           } else if ( seen > 0.0 ) {
             t = thread( at, w ); vec2 tx = thread( at + vec2( e, 0.0 ), w ), ty = thread( at + vec2( 0.0, e ), w );
             rise = vec2( tx.x - t.x, ty.x - t.x ) / e * w.z * seen; rise = clamp( rise, -1.2, 1.2 ); t = mix( mean, t, seen );
@@ -177,7 +177,8 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
           #endif
           diffuseColor.rgb *= mix( 1.0, jacket ? 0.7 : more.x, sew * close_ * 0.55 ); shade *= 1.0 - 0.12 * sew * close_;
           // creases too small for the mesh: where it is worn it is never pressed quite flat
-          float s1 = mist( at / vec2( 19.0, 26.0 ) + 3.0 ) + 0.5 * mist( at / vec2( 7.0, 12.0 ) + 11.0 ); bump = 0.42 * pull + ( ribbed ? 0.25 : jacket ? 0.55 : vPart > 0.5 ? 0.35 : 1.0 ) * more.y * s1;
+          // (long and soft, and more along the sleeve than round it, since it is pulled that way)
+          float s1 = mist( vec2( at.x + 0.5 * at.y, at.y - 0.3 * at.x ) / vec2( 52.0, 19.0 ) + 3.0 ) + 0.4 * mist( vec2( at.x - 0.4 * at.y, at.y + 0.2 * at.x ) / vec2( 27.0, 12.0 ) + 11.0 ); bump = 0.42 * pull + ( ribbed ? 0.25 : jacket ? 0.55 : vPart > 0.5 ? 0.35 : 1.0 ) * more.y * s1;
         }
         diffuseColor.rgb *= diffuse; shade = clamp( shade, 0.0, 1.05 );`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = button ? 0.32 : roughness;')
