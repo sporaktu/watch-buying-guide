@@ -28,12 +28,14 @@ export const TONES = [
 
 /** The wedding bands, by the word the address has for each. swatch: null is no band. */
 export const BANDS = {
-  gold: { name: 'Yellow gold', swatch: '#e3b04b', color: 0xf8cf8a, roughness: 0.14 },
-  white: { name: 'White gold', swatch: '#c9cbcd', color: 0xe3e2de, roughness: 0.14 },
-  rose: { name: 'Rose gold', swatch: '#d99a80', color: 0xf0b49a, roughness: 0.14 },
-  black: { name: 'Black', swatch: '#26272a', color: 0x3b3b3f, roughness: 0.2 },
+  gold: { name: 'Yellow gold', swatch: '#e3b04b', color: 0xfac97c, roughness: 0.05 },
+  white: { name: 'White gold', swatch: '#c9cbcd', color: 0xe3e2de, roughness: 0.05 },
+  rose: { name: 'Rose gold', swatch: '#d99a80', color: 0xf0b49a, roughness: 0.05 },
+  black: { name: 'Black', swatch: '#26272a', color: 0x3b3b3f, roughness: 0.12 },
   none: { name: 'None', swatch: null },
 };
+/** A band as it left the shop, or after years on the hand (wrist-ring.js). */
+export const WEARS = { new: { name: 'New', said: 'As it left the shop' }, worn: { name: 'Worn', said: 'After years on the hand' } };
 // Small drawings of cloth for the swatches: a ground, and what is on it.
 const upright = (ground, line, every, wide) => `repeating-linear-gradient(90deg,${line} 0 ${wide}px,${ground} ${wide}px ${every}px)`, level = (ground, line, every, wide) => `repeating-linear-gradient(0deg,${line} 0 ${wide}px,${ground} ${wide}px ${every}px)`;
 const lines = (line, every, wide, from = 0) => [90, 0].map((way) => `repeating-linear-gradient(${way}deg,transparent 0 ${from}px,${line} ${from}px ${from + wide}px,transparent ${from + wide}px ${every}px)`).join();      // both ways, over a ground
@@ -77,7 +79,7 @@ export const HAIR = 30;
 export const hairOf = (n) => (n <= HAIR ? { many: n / HAIR, long: 0.6 + 0.4 * n / HAIR, wide: 1 } : { many: 15 ** (((n - HAIR) / (100 - HAIR)) ** 0.75), long: 1 + 1.15 * (n - HAIR) / (100 - HAIR), wide: 1 + 1.7 * (n - HAIR) / (100 - HAIR) });
 export const hairSaid = (n) => (n < 1 ? 'None' : n < 20 ? 'Very light' : n < 45 ? 'Light' : n < 65 ? 'Medium' : n < 85 ? 'Thick' : 'Heavy');
 
-export const FIRST = { arm: 'm', skin: 1, ring: 'gold', shirt: 'short', cloth: 'gray', cuff: 'half', cuffed: false, hair: HAIR, plainHair: true };
+export const FIRST = { arm: 'm', skin: 1, ring: 'gold', wear: 'new', shirt: 'short', cloth: 'gray', cuff: 'half', cuffed: false, hair: HAIR, plainHair: true };
 
 /** The choices in `asked`, or `now`'s where it has none that is offered. A tone goes by its place in the list, from 1. */
 export function lookOf(asked, now = FIRST) {
@@ -87,5 +89,5 @@ export function lookOf(asked, now = FIRST) {
   const h = a.hair === null || a.hair === undefined || a.hair === '' ? NaN : Number(a.hair);
   // was, or a sleeve: words from before a cuff could be moved, when every one was pushed back
   const hair = h >= 0 && h <= 100 ? Math.round(h) : a.hair === 'usual' ? HAIR : now.hair;
-  return { shirt, cloth, cuff: has(CUFFS, a.cuff) ? a.cuff : was || a.sleeve ? 'back' : now.cuff, cuffed: !!STYLES[shirt].cuffed, hair, plainHair: hair === HAIR, arm: has(ARMS, a.arm) ? a.arm : now.arm, skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: has(BANDS, a.ring) ? a.ring : now.ring };
+  return { shirt, cloth, cuff: has(CUFFS, a.cuff) ? a.cuff : was || a.sleeve ? 'back' : now.cuff, cuffed: !!STYLES[shirt].cuffed, hair, plainHair: hair === HAIR, arm: has(ARMS, a.arm) ? a.arm : now.arm, skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: has(BANDS, a.ring) ? a.ring : now.ring, wear: has(WEARS, a.wear) ? a.wear : now.wear };
 }

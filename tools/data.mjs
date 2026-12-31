@@ -13,7 +13,7 @@
 //                          the pages, their styles, fonts and icons, and every script they start with or load.
 //                          Made from what is in site/, so a new script is listed without anyone having to remember it.
 //
-// The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json, movements.json, projects.json and watch-prices.json;
+// The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json, movements.json, steel.json, projects.json and watch-prices.json;
 // photos.json is made by tools/photos.mjs.
 // Run this after changing any of them:
 //
@@ -38,7 +38,7 @@ import { checkPrices } from './prices-check.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(repo, 'site', 'data');
-const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases', 'benchmarks', 'movements'];
+const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases', 'benchmarks', 'movements', 'steel'];
 const SEP = ' · ';
 
 const read = (name) => readFileSync(path.join(dir, name + '.json'), 'utf8');
@@ -296,6 +296,92 @@ async function checkMovements(M, bad) {
   }
 }
 
+// ---- 904L steel (site/data/steel.json; site/js/steel.js; docs/watch3d-playbook.md, section 2.4): per watch id (and per version
+// group where a watch comes in several materials), words (the maker's own words), url (https address of the maker's page),
+// date (YYYY-MM-DD), and for two-tone or precious-metal-bezel models parts (steel parts only) and tag (e.g. "904L steel and gold").
+const STEEL_FLAT_KEYS = new Set(['words', 'url', 'date', 'parts', 'tag']);
+const STEEL_VER_KEYS = new Set(['versions', 'some']);
+const STEEL_GROUP_KEYS = new Set(['refs', 'default', 'words', 'url', 'date', 'parts', 'tag']);
+/** Top-level object keys directly from JSON text, so a duplicate watch id cannot hide behind JSON.parse. */
+function topLevelKeys(raw) {
+  const keys = [];
+  let depth = 0, inStr = false, esc = false, buf = '', expectKey = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (inStr) {
+      if (esc) { buf += c; esc = false; }
+      else if (c === '\\') { buf += c; esc = true; }
+      else if (c === '"') { inStr = false; if (expectKey) { keys.push(JSON.parse(`"${buf}"`)); expectKey = false; } }
+      else buf += c;
+      continue;
+    }
+    if (c === '"') { inStr = true; buf = ''; expectKey = depth === 1 && expectKey; continue; }
+    if (c === '{' || c === '[') { depth++; if (depth === 1 && c === '{') expectKey = true; }
+    else if (c === '}' || c === ']') { depth--; expectKey = false; }
+    else if (c === ',' && depth === 1) expectKey = true;
+    else if (c === ':' && depth === 1) expectKey = false;
+  }
+  return keys;
+}
+function validDate(s) {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])-(\d\d)$/.exec(s || '');
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
+async function checkSteel(rawText, S, bad) {
+  const w = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const ids = new Set(w.window.WBMWatches.map((x) => x.id));
+  const seenIds = new Set();
+  for (const k of topLevelKeys(rawText)) {
+    if (seenIds.has(k)) bad(`steel.json: "${k}" is tagged twice`);
+    seenIds.add(k);
+  }
+  const order = Object.keys(S);
+  if (order.join() !== [...order].sort().join()) bad('steel.json: keep the ids in alphabetical order');
+  const checkClaim = (g, at) => {
+    if (typeof g.words !== 'string' || !g.words.trim()) bad(`${at}: words should be the maker's own words for the steel`);
+    if (typeof g.url !== 'string' || !/^https:\/\/\S+$/.test(g.url)) bad(`${at}: url should be an https address`);
+    if (!validDate(g.date)) bad(`${at}: date is the day it was read, as 2026-12-30`);
+    if (g.parts !== undefined && (typeof g.parts !== 'string' || !g.parts.trim())) bad(`${at}: parts is a short line naming the steel parts, or left out`);
+    if (g.tag !== undefined && (typeof g.tag !== 'string' || !/^904L steel\b/.test(g.tag))) bad(`${at}: tag should start with "904L steel" (e.g. "904L steel and gold")`);
+    if (g.tag !== undefined && !g.parts) bad(`${at}: tag is for partial 904L watches and goes with parts`);
+  };
+  for (const [id, e] of Object.entries(S)) {
+    const at = `steel.json: ${id}`;
+    if (!ids.has(id)) { bad(`${at} isn't a watch in site/watches.js`); continue; }
+    if (!e || typeof e !== 'object' || Array.isArray(e)) { bad(`${at} should be an object`); continue; }
+    if (e.versions === undefined) {
+      for (const k of Object.keys(e)) if (!STEEL_FLAT_KEYS.has(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+      checkClaim(e, at);
+      continue;
+    }
+    for (const k of Object.keys(e)) if (!STEEL_VER_KEYS.has(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+    if (!Array.isArray(e.versions) || !e.versions.length) { bad(`${at}: versions should be a non-empty list`); continue; }
+    const { about } = await import(pathToFileURL(path.join(repo, 'site', 'watch3d', 'watches', id, 'index.js')).href);
+    const refs = about.options ? about.options.models.map((x) => x.ref) : [];
+    const seenRefs = new Set();
+    e.versions.forEach((g, i) => {
+      const gat = `${at}, version group ${i + 1}`;
+      if (!g || typeof g !== 'object' || Array.isArray(g)) { bad(`${gat} should be an object`); return; }
+      for (const k of Object.keys(g)) if (!STEEL_GROUP_KEYS.has(k)) bad(`${gat} has "${k}", which isn't a field (a typo?)`);
+      checkClaim(g, gat);
+      if (!Array.isArray(g.refs) || !g.refs.length) { bad(`${gat}: refs should be a non-empty list of references`); return; }
+      for (const r of g.refs) {
+        if (!refs.includes(r)) bad(`${gat}: "${r}" isn't one of ${id}'s versions${refs.length ? ` (${refs.slice(0, 6).join(', ')})` : ': it has none'}`);
+        if (seenRefs.has(r)) bad(`${gat}: reference "${r}" is tagged twice`);
+        seenRefs.add(r);
+      }
+      const isFirst = refs.length > 0 && g.refs.includes(refs[0]);
+      if (Boolean(g.default) !== isFirst) bad(`${gat}: default should be ${isFirst ? 'true (contains the default reference ' + refs[0] + ')' : 'left out'}`);
+    });
+    const isSome = seenRefs.size < refs.length;
+    if (Boolean(e.some) !== isSome) bad(`${at}: some should be ${isSome ? 'true (not every version is 904L)' : 'left out (every version is covered)'}`);
+    if (e.versions.length === 1 && !isSome) bad(`${at}: a single version group covering every version should use the flat form`);
+  }
+}
+
 // ---- The 3D watches' prices (site/data/watch-prices.json; docs/watch3d-playbook.md, section 2.4, has the form). Every version
 // of every watch in site/watches.js has an entry, even if it says that no price was found.
 const STATES = ['request', 'discontinued', 'unknown'], READ = ['maker', 'archive', 'dealer', 'press'];
@@ -417,7 +503,7 @@ export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
   const D = Object.fromEntries(SOURCES.map((n) => [n, JSON.parse(text[n])]));
   const mod = (f) => import(pathToFileURL(path.join(repo, 'site', 'js', ...f.split('/'))).href);
-  const [{ LAB }, { tagPick }, { PAGES, MOVED, pathOf }, { SITE_URL, SITE_NAME }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js'), mod('site.js')]);
+  const [{ LAB }, { tagPick }, { makeSteel }, { PAGES, MOVED, pathOf }, { SITE_URL, SITE_NAME }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('steel.js'), mod('pages.js'), mod('site.js')]);
   const problems = [];
   const bad = (msg) => problems.push(msg);
 
@@ -457,15 +543,19 @@ export async function build({ check = false } = {}) {
   // ---- The picks
   const P = D.picks, keys = new Set(), tags = new Map(P.filters);
   for (const p of P.picks) if (!['core', 'step-up', 'nolimit'].includes(p.tier)) bad(`picks.json: ${p.key || p.img} has the tier "${p.tier}"; use core, step-up or nolimit`);
-  // The tags the page adds from what a pick says (tags.js), so the search finds a pick by every filter it is under.
-  const tagged = P.picks.map((p) => { const q = structuredClone(p); tagPick(q); return q; });
+  // The tags the page adds from what a pick says (tags.js) and from data/steel.json, so the search finds a pick by every filter it is under.
+  const steel = makeSteel(D.steel);
+  const tagged = P.picks.map((p) => { const q = structuredClone(p); tagPick(q, steel); return q; });
   for (const p of P.picks) {
     if (keys.has(p.key)) bad(`picks.json: the key "${p.key}" is used twice`);
     keys.add(p.key);
     photo(p.img, `picks.json: ${p.key}`);
     const row = P.rows[p.brandKey] || p.brandKey;
     if (!names.has(row)) bad(`picks.json: ${p.key} belongs to the brand "${row}", which isn't in brands.json (rows maps a pick's brandKey to its row)`);
-    for (const t of p.tags || []) if (!tags.has(t)) bad(`picks.json: ${p.key} has the tag "${t}", which no filter has`);
+    for (const t of p.tags || []) {
+      if (!tags.has(t)) bad(`picks.json: ${p.key} has the tag "${t}", which no filter has`);
+      if (t === '904l') bad(`picks.json: ${p.key} should not set "904l" by hand; it comes from site/data/steel.json`);
+    }
     if (p.reserveH !== undefined && !(typeof p.reserveH === 'number' && p.reserveH > 0)) bad(`picks.json: ${p.key}: reserveH is the power reserve in hours, or left out for a quartz watch`);
     if (!p.reserveH && (p.tags || []).includes('long')) bad(`picks.json: ${p.key} has the tag "long" and no reserveH`);
     for (const [h] of P.how[p.key] || []) if (!P.functions[h]) bad(`picks.json: how.${p.key} names "${h}", which functions doesn't describe`);
@@ -488,6 +578,7 @@ export async function build({ check = false } = {}) {
   await checkFamilies(bad);
   await checkPicks3d(P.picks, bad);
   await checkMovements(D.movements, bad);
+  await checkSteel(text.steel, D.steel, bad);
   await checkBakes(bad);      // baked shading is of the shapes the watches have now (tools/bake/check.mjs)
   await checkTruck(bad);      // and the garage truck's light of the shapes it has (tools/bake/truck-check.mjs)
   checkPrices(bad);           // rates.json and every non-USD price in site data and HTML (tools/prices-check.mjs)

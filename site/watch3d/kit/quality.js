@@ -121,9 +121,10 @@ export function shrinkData(group, quality, shared, texturesOf) {
 }
 
 /** Lets go of the pictures a watch's textures were painted from, once they are on the graphics card. A watch that paints one
- *  again later (a date, a display) holds its canvas itself, and it is then found here as before; the others are collected. */
+ *  again later (a date, a display) holds its canvas itself, and it is then found here as before; the others are collected.
+ *  A watch's own copy of a kit texture (its brushing at another scale) shares the kit's picture, which the next watch still needs. */
 export function forgetPictures(renderer, group, shared, texturesOf, stays = null) {
-  const bySource = new Map(), kept = new Set();
+  const bySource = new Map(), kept = new Set([...shared].filter((x) => x.isTexture).map((t) => t.source));
   const each = (root, todo) => root.traverse((o) => { for (const m of [].concat(o.material || [])) for (const t of texturesOf(m)) todo(t); });
   // stays: the parts that may be put on again, whose pictures are kept.
   if (stays) for (const child of group.children) if (stays.test(child.name)) each(child, (t) => kept.add(t.source));

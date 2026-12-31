@@ -6,7 +6,7 @@
 // else lies over it, when its words do not fit it, or when a panel is larger than the window. A control in something that
 // scrolls is scrolled to first. On a window at least 1000 x 500 the 3D watch's own buttons must be in sight before any scrolling.
 //
-//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps cool compare menu lab hq (all, if none is named)
+//   node tools/fit-check.mjs http://127.0.0.1:8000/ [part ...]     parts: page straps full fullstraps cool steel compare menu lab hq (all, if none is named)
 //   SIZES=1280x720,1097x617 node tools/fit-check.mjs <site-url> full           only these sizes
 //   SHARE=1/3 node tools/fit-check.mjs <site-url> page                          the first of three shares of the sizes
 //   SHOTS=/some/folder node tools/fit-check.mjs <site-url>                      a picture of each part at each size, too
@@ -14,12 +14,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 
-const PARTS = ['page', 'straps', 'full', 'fullstraps', 'cool', 'compare', 'menu', 'lab', 'hq'];
+const PARTS = ['page', 'straps', 'full', 'fullstraps', 'cool', 'steel', 'compare', 'menu', 'lab', 'hq'];
 const SCREENS = [[1536, 864], [1280, 720], [1097, 617], [1366, 768], [1600, 900], [1280, 800], [1024, 768]], ZOOMS = [1, 1.1, 1.25];
 const BARS = [[1536, 756], [1280, 630], [1097, 540]];   // the first three with the browser's tabs and address over the page
 const OTHERS = [[1920, 1080], [1440, 900], [820, 1180, true], [390, 844, true], [844, 390, true]];   // true: a touch screen
 const OPTIONS = 'datejust-41-126300', STRAPS = 'portugieser-chrono';
 const COOL = ['patek-5172g', 'jlc-master-control-chronograph-calendar', 'nomos-ludwig-38-enamel'];   // with a cool movement: a watch with versions, the longest name, one where only another version has it
+const STEEL = ['gmt-master-ii', 'horage-supersede'];   // 904L steel: mixed materials (steel/two-tone/gold) and full 904L with cool movement
 
 /** In the page: what is wrong with the controls in `root`, as a list of lines. first: the ones to be in sight unscrolled. */
 const AUDIT = `(root, first) => {
@@ -129,8 +130,18 @@ await lib.run(async () => {
       return b.height > 0 && b.height <= 80 && x.width > 0 && x.right <= innerWidth && !seen('.r-count,.news-btn,.jump a,.mast h1,.r-find,.r-pages,.r-bar [data-nav],.wl-count'); })()`);
     const put = () => ev(`document.activeElement && document.activeElement.blur()`);
 
+    /** Scene and Camera: each opens its own menu at the left, which is in the window whole with everything in it, and Escape shuts it (and leaves full screen on). */
+    const sideMenus = async (n, s, full) => {
+      for (const m of ['Scene', 'Camera']) {
+        const SIDE = `document.querySelector('#room${m}:not([hidden])')`;
+        await roomPress(m); await look(`${n} ${m} menu`, s, SIDE, { panel: SIDE }); await key('Escape');
+        await should(`${s[0]}x${s[1]} ${n}: Escape closes the ${m} menu`, `!${SIDE}`);
+        if (full) await should(`${s[0]}x${s[1]} ${n}: Escape closes the ${m} menu and leaves full screen on`, `document.documentElement.dataset.full === 'yes'`);
+      }
+    };
+
     for (const part of parts) {
-      if (!['cool', 'compare', 'menu', 'lab', 'hq'].includes(part)) {
+      if (!['cool', 'steel', 'compare', 'menu', 'lab', 'hq'].includes(part)) {
         const full = part.startsWith('full'), sold = part === 'page' || part === 'full', IS = `document.documentElement.dataset.full === 'yes'`;
         const n = { page: 'page', straps: 'straps', full: 'full', fullstraps: 'full straps' }[part], AREA = 'document.body', first = '.r-low button,.r-bar button';
         await open(sold ? OPTIONS : STRAPS);
@@ -143,14 +154,17 @@ await lib.run(async () => {
           await should(`${s[0]}x${s[1]} ${n}: Configure is ${sold ? '' : 'not '}open to begin with`, `!!${PANELP} === ${sold}`);
           if (full) await line(n, s);
           await look(n, s, AREA, { first: '.r-low button,.r-bar button,.wrap button:not(.wo-body *),.wrap a[href],.r-title button' });
-          for (const m of ['View', 'Strap', 'More']) {
-            const b = m === 'View' ? foot('View').replace("startsWith('View')", "startsWith('View ') && !b.matches('.r-main')") : foot(m);
+          for (const m of ['Strap', 'More']) {
+            const b = foot(m);
             if (!await ev(`!!(${b})`)) continue;
             await press(b); await look(`${n} ${m} menu`, s, MENU, { panel: MENU }); await key('Escape');
             if (full) await should(`${s[0]}x${s[1]} ${n}: Escape closes the ${m} menu and leaves full screen on`, IS);
           }
+          await sideMenus(n, s, full);
+          if (sold) await configure(true);   // Scene and Camera close it on a window that is not upright
           await canvas(); await key('w'); await until(foot('Back to watch'), 'the wrist'); await ev('scrollTo({ top: 0, behavior: "instant" })'); await settle();
           await look(`${n} on the wrist`, s, AREA, { first });
+          await sideMenus(`${n} on the wrist`, s, full);
           if (await arm(true)) await look(`${n} wrist settings`, s, AREA); await arm(false);
           await canvas(); await key('w');
           if (!sold) continue;
@@ -182,6 +196,21 @@ await lib.run(async () => {
           await press(FILTER); await key('Escape');
         }
       }
+      // 904L steel (site/js/steel.js): tag on details, filter button beside Cool movements, both working together, kept in address.
+      if (part === 'steel') for (const id of STEEL) {
+        const SFILTER = `document.querySelector('.wl:not([hidden]) .wl-steel-f')`, CFILTER = `document.querySelector('.wl:not([hidden]) .wl-cools')`, n = `steel ${id.split('-')[0]}`;
+        await open(id); const opts = await ev(`!!${PANELP}`);
+        for (const s of sizes) {
+          if (opts) await fresh();
+          await resize(s); await put();
+          await look(n, s, 'document.body', { first: '.r-low button,.r-bar button,.r-title button' });
+          await press(ROOMLIST); await press(SFILTER); await look(`${n} only`, s, LIST, { panel: LIST });
+          await should(`${s[0]}x${s[1]} ${n}: address has steel=904l and every row has 904L steel`, `(() => { const r = [...document.querySelectorAll('.wl:not([hidden]) .wl-row')].filter(e => e.offsetWidth); return /[?&]steel=904l(?:&|$)/.test(location.search) && r.length >= 5 && r.every(e => e.querySelector('.wl-steel') && e.querySelector('.wl-steel-why')); })()`);
+          await press(CFILTER); await look(`${n} and cool`, s, LIST, { panel: LIST });
+          await should(`${s[0]}x${s[1]} ${n}: combined with Cool movements`, `(() => { const r = [...document.querySelectorAll('.wl:not([hidden]) .wl-row')].filter(e => e.offsetWidth); return /[?&]steel=904l/.test(location.search) && /[?&]cool=1/.test(location.search) && r.length >= 2 && r.every(e => e.querySelector('.wl-steel') && e.querySelector('.wl-cool')); })()`);
+          await press(CFILTER); await press(SFILTER); await key('Escape');
+        }
+      }
       if (part === 'compare') {
         const ROOT = `document.querySelector('.cmp')`;
         await resize([1280, 720]);   // how many watches Compare holds is settled as it opens: two on a phone, the last size of the part before
@@ -192,6 +221,11 @@ await lib.run(async () => {
           await press(`document.querySelector('.cmp-add')`); await look('compare add a watch', s, LIST, { panel: LIST }); await key('Escape');
           await press(`document.querySelector('.cmp-tile button.cmp-opt')`); await look('compare configure', s, `document.querySelector('.cmp>.watch-opts:not([hidden])')`, { panel: `document.querySelector('.cmp>.watch-opts:not([hidden])')` });
           await press(`document.querySelector('.cmp>.watch-opts:not([hidden]) .wo-x')`);
+          for (const m of ['Scene', 'Camera']) {
+            const SIDE = `document.querySelector('#cmp${m}:not([hidden])')`;
+            await press(`document.querySelector('.cmp-foot .cmp-side-b[aria-controls="cmp${m}"]')`); await look(`compare ${m} menu`, s, SIDE, { panel: SIDE }); await key('Escape');
+            await should(`${s[0]}x${s[1]} compare: Escape closes the ${m} menu`, `!${SIDE}`);
+          }
           const mode = (w) => press(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => /${w}/i.test(b.textContent))`);
           await mode('overlay|over'); await look('compare overlay', s, ROOT, { panel: ROOT }); await mode('side');
         }

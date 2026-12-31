@@ -8,9 +8,10 @@
 // It holds nothing itself: watch3d.js says how things stand (info()), is told what the reader pressed, and calls sync() when
 // anything has changed. The stage's buttons are drawn from its own table of controls (handle.controls).
 import { makeList } from './watch-list.js';
+import { makeSideMenu, viewTiles, hourTiles, mark, tile } from './side-menu.js';
 
 export const ROOM = '(scripting:enabled)';   // a browser too old to know the last part (Safari before 17) keeps the page of style.css, in both files
-const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side'], ['cuff', 'Cuff'], ['hand', 'In hand'], ['handback', 'Case back']];
+const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side', 'lift'], ['cuff', 'Cuff'], ['hand', 'In hand'], ['handback', 'Case back']];
 // The room's three shapes, as in room.css. wide: what opens stands at the edges. low, a phone lying down: the same, smaller.
 // upright, a phone or a small tablet: the watch over its name, Configure in the page between the name and the foot line (the
 // dock), and what else opens is a sheet from the lower edge.
@@ -25,15 +26,16 @@ const LEFT = 'M15 5l-7 7 7 7', RIGHT = 'M9 5l7 7-7 7', UP = 'M5 15l7-7 7 7', DOW
 const SHUFFLE = 'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3';
 
 /**
- * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, act: object }} o
+ * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, filters?: object, act: object }} o
  *        info(): { handle (null while a watch is being built, and then waiting is true), waiting, flat, worn, brand, name, said, hint, ref, made, price: { kind, price } | null,
  *                market: [{ name, range }], sources(): Node[], fail: { words, buttons: [{ label, act }] } | null, configure: true, false or null (none), soon (Configure will be open once the watch is built),
- *                straps: [{ id, name }], strap, pinned, share, cool: { word, why, seen } | null (js/cool.js; seen: the watch is turned to its movement) }
- *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), configure(open), pin(), random(), cool() }
- * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void }}
+ *                straps: [{ id, name }], strap, pinned, share, cool: { word, why, seen } | null (js/cool.js; seen: the watch is turned to its movement), steel: { word, detail } | null (js/steel.js) }
+ *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), configure(open), aside(yes), pin(), random(), cool() }
+ *             aside: Configure gives way to another menu, or may be open again; unlike configure(false), nothing is kept of it
+ * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void, refreshList(): void }}
  */
-export function makeRoom({ stage, view, info, rows, current, count, act }) {
-  const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), short = matchMedia('(max-width:599.98px) and (min-height:440.02px) and (max-height:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+export function makeRoom({ stage, view, info, rows, current, count, filters, act }) {
+  const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), squat = matchMedia('(max-height:739.98px)'), short = matchMedia('(max-width:599.98px) and (min-height:440.02px) and (max-height:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const title = document.getElementById('roomTitle'), low = document.getElementById('roomLow'), bar = document.getElementById('roomBar');
   let filled = false;   // the page fills the screen: the site's own line, the sections and the count are away
   let now = {}, close = false, told = false;   // told: the prices' sources are open
@@ -64,16 +66,19 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   // comes only once it is pressed, over the watch.
   const coolMark = () => { const word = make('span'), b = button('r-t r-cool', make('i', 'jewel'), word); b.setAttribute('aria-describedby', 'roomWhy'); b.addEventListener('click', () => act.cool()); return { b, word }; };
   const cool = coolMark(), barCool = coolMark(), why = make('p', 'r-why'), coolRow = make('div', 'r-cools', cool.b, why), barWhy = make('p', 'r-bar-why');
+  const steelTag = make('span', 'tag st'), steelWords = make('span', 'r-steel-w'), steelRow = make('p', 'r-steel', steelTag, ' ', steelWords);
+  steelRow.hidden = true;
   why.id = 'roomWhy'; barWhy.setAttribute('aria-hidden', 'true'); document.body.append(barWhy);
-  title.append(stepper, name, coolRow, made, trouble, figures, sources, more);
+  title.append(stepper, name, coolRow, made, steelRow, trouble, figures, sources, more);
   more.addEventListener('click', () => { told = !told; sync(); });
 
   // ---- The watch's own line along the top, while it is worn
-  const barRef = make('p', 'r-bar-ref'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
+  const barRef = make('p', 'r-bar-ref'), barSteel = make('span', 'tag st r-bar-steel'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
+  barSteel.hidden = true;
   pages.dataset.nav = 'secs'; pages.setAttribute('aria-haspopup', 'dialog');
   const exit = button('r-t r-exit'), exitIcon = make('span'), exitWord = make('span', 'r-exit-w', 'Exit full screen');   // in full screen, at the line's right end
   exit.append(exitIcon, exitWord); exit.addEventListener('click', () => press('full'));
-  bar.append(pages, barPick.el, barRef, barCool.b, barCost, exit);
+  bar.append(pages, barPick.el, barRef, barSteel, barCool.b, barCost, exit);
 
   // ---- The list of watches, at the left edge from line to line
   const list = makeList({
@@ -82,48 +87,127 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       contains: (n) => pick.b.contains(n) || barPick.b.contains(n), setAttribute: (k, v) => { pick.b.setAttribute(k, v); barPick.b.setAttribute(k, v); },
       focus: (o) => { settle(); (barPick.b.offsetWidth ? barPick : pick).b.focus(o); },
     },
-    host: () => document.body, title: 'Choose a watch', rows, current, count, find: true,
+    host: () => document.body, title: 'Choose a watch', rows, current, count, find: true, filters,
     fixed: () => (upright.matches ? 'left:0;right:0;top:auto;bottom:0;width:auto;height:max(60%,400px)' : lying.matches ? 'left:0;top:0;bottom:0;width:var(--r-side);height:auto' : 'left:0;top:var(--r-top);bottom:var(--r-low);width:var(--r-side);height:auto'),
-    onPick: (id) => { settle(); act.pick(id); }, random: { mark: svg(SHUFFLE, 18), act: () => { settle(); act.random(); } }, onClose: () => settle(),
+    onPick: (id) => { settle(); restore(); act.pick(id); }, random: { mark: svg(SHUFFLE, 18), act: () => { settle(); restore(); act.random(); } }, onClose: () => settle(),
   });
-  const settle = () => layout();
+  const settle = () => { layout(); sync(); };
   function openList() {
     if (list.shown) { list.close(); settle(); return; }
-    shut();
-    if (upright.matches) { const arm = control('wrist-set'); if (arm && arm.open) arm.act(); }   // one sheet at a time
+    const lent = took || (!!now.configure && !upright.matches);
+    only(list); took = lent;
     list.open(); settle();
   }
   model.addEventListener('click', openList);
 
-  // ---- The line along the foot
-  const parts = {}, line = (id, cls = 'r-t') => { const b = parts[id] = button(cls); low.append(b); return b; };
-  const backCmp = line('back-compare', 'r-main r-back-cmp'), backCmpIcon = make('span', 'r-main-i');
+  // ---- The line along the foot: View on wrist, then the menus in one box, and at the right what is no menu in another
+  const parts = {}, box = () => { const b = make('div', 'btn-set'); low.append(b); return b; };
+  /** One of its buttons: a mark and a word. say() changes the word; what is after a bar in it is left out on a phone's narrow line. */
+  const line = (id, to, words, picture) => {
+    const b = parts[id] = button('r-t'), word = make('span', 'r-w'); b.dataset.id = id; b.innerHTML = picture || ''; b.append(word); to.append(b);
+    b.say = (text) => { if (b.said === text) return; b.said = text; const [one, two] = text.split('|'); word.replaceChildren(one, ...(two ? [make('span', 'r-w2', two)] : [])); };
+    b.say(words); return b;
+  };
+  const backCmp = parts['back-compare'] = button('r-main r-back-cmp'), backCmpIcon = make('span', 'r-main-i'); low.append(backCmp);
   backCmpIcon.innerHTML = svg(BACK, 18); backCmp.append(backCmpIcon, make('span', '', 'Back to comparison'));
   backCmp.title = 'Back to comparison'; backCmp.setAttribute('aria-label', 'Back to comparison'); backCmp.hidden = true;
   backCmp.addEventListener('click', () => { shut(); if (act.backCompare) act.backCompare(); });
-  const main = line('wrist', 'r-main'), mainIcon = make('span', 'r-main-i'), mainWord = make('span'); main.append(mainIcon, mainWord);
+  const main = parts.wrist = button('r-main'), mainIcon = make('span', 'r-main-i'), mainWord = make('span'); main.append(mainIcon, mainWord); low.append(main);
   main.addEventListener('click', () => (now.flat ? act.solid() : press('wrist')));
-  const viewB = line('view'), viewNow = make('b'); viewB.append(make('span', 'r-lbl', 'View'), ' ', viewNow); viewB.insertAdjacentHTML('beforeend', svg(UP, 14));
-  const stops = make('div', 'r-stops'); stops.setAttribute('role', 'group'); stops.setAttribute('aria-label', 'Where you look from'); low.append(stops);
-  for (const [id, words] of STOPS) { const b = button('r-t', words); b.dataset.stop = id; b.addEventListener('click', (ev) => { ev.stopPropagation(); stopAt(id); }); stops.append(b); }
-  line('configure').addEventListener('click', () => { shut(); act.configure(!now.configure); });
+  const menus = box();
+  line('configure', menus, 'Configure', mark('configure')).addEventListener('click', () => openConfigure(!configured()));
+  for (const [id, words, key] of [['scene', 'Scene', 'S'], ['camera', 'Camera', 'V']]) {
+    const b = line(id, menus, words, mark(id)); b.setAttribute('aria-keyshortcuts', key);
+    b.addEventListener('click', () => openSide(id));
+  }
+  parts.scene.title = 'Scene: the room and the light (S)'; parts.camera.title = 'Camera: where you look from (V)';
   // The stage closes Wrist settings at a click outside them: these are not outside.
-  line('wrist-set').addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
-  const strapB = line('strap'); strapB.append('Strap'); strapB.insertAdjacentHTML('beforeend', svg(UP, 14));
-  line('pin').addEventListener('click', () => act.pin());
-  parts.configure.textContent = 'Configure';
+  line('wrist-set', menus, 'Wrist| settings').addEventListener('click', (ev) => { ev.stopPropagation(); const arm = control('wrist-set'); if (arm && !arm.open) only('arm'); press('wrist-set'); });
+  const strapB = line('strap', menus, 'Strap', mark('strap'));
+  line('pin', menus, 'Pin').addEventListener('click', () => act.pin());
   low.append(make('span', 'r-gap'));
-  const QUIET = ['turn', 'night', 'compare', 'full'];
-  // What gives way when the line is short, in this order: a control goes into More, the places to look from become a menu, the gaps close.
-  const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'wrist', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
-  for (const id of QUIET) line(id).addEventListener('click', () => press(id));
-  const moreB = line('more'); moreB.append('More'); moreB.insertAdjacentHTML('beforeend', svg(UP, 14));
+  const QUIET = ['compare', 'full'], quiet = box();
+  // What gives way when the line is short, in this order: these two lose their words, the gaps close, every
+  // word goes under its mark (as it always is on an upright phone), a control goes into More.
+  const GO = ['words', 'gaps', 'stack', 'compare', 'full', 'wrist', 'strap', 'wrist-set', 'camera', 'scene', 'configure'];   // Configure is the last to go
+  for (const id of QUIET) line(id, quiet, id).addEventListener('click', () => press(id));
+  const moreB = line('more', quiet, 'More', mark('more'));
   const stopNow = () => (now.handle && now.handle.wrist ? now.handle.wrist.stop : '');
   const control = (id) => (now.controls || []).find((c) => c.id === id);
   const stopAt = (id) => now.handle && now.handle.setWrist(true, id);
-  const press = (id) => { const c = control(id); if (id !== 'zoom-in' && id !== 'zoom-out') shut(); if (c && now.handle) c.act(); };
+  const press = (id) => { const c = control(id); shut(); if (c && now.handle) c.act(); };
 
-  // ---- The menus over it
+  // ---- The menus at the left edge, where the list opens too: Scene, which has the room and the light, and Camera, which has where
+  // you look from. One menu is open at a time (only()), whichever it is.
+  let took = false;   // the list is, or was, open in Configure's place: choosing a watch in it gives Configure back
+  const seat = (id) => (parts[id].offsetWidth ? parts[id] : moreB);
+  const sides = Object.fromEntries([['scene', 'Scene'], ['camera', 'Camera']].map(([id, title]) => [id, makeSideMenu({ id: `room${title}`, title, button: () => seat(id), told: () => sync() })]));
+  for (const id in sides) { low.after(sides[id].el); parts[id].setAttribute('aria-controls', sides[id].el.id); }
+  const left = () => Object.values(sides).find((s) => s.shown) || null;
+  const configured = () => !!now.configure && !(upright.matches && sheet());   // on an upright window a sheet lies over it
+  /** Closes every menu but `keep`: a side menu, the list, 'arm' (Wrist settings), 'configure', or 'menu' (one over the foot line). */
+  function only(keep) {
+    if (keep !== 'menu') shut();
+    if (keep !== list && list.shown) { list.close(); settle(); }
+    for (const s of Object.values(sides)) if (s !== keep) s.close();
+    const arm = control('wrist-set');
+    if (keep !== 'arm' && now.worn && now.handle && arm && arm.open && !arm.hidden) arm.act();
+    if (keep !== 'configure' && keep !== 'menu') { took = false; if (!upright.matches) act.aside(true); }   // upright it stays where it is, under the sheet
+  }
+  const restore = () => { if (took) act.aside(false); took = false; };
+  function openConfigure(yes) { if (yes) only('configure'); if (yes !== !!now.configure) act.configure(yes); else sync(); }
+  function openSide(id) { const s = sides[id]; if (s.shown) { s.close(true); return; } only(s); s.open(); }
+
+  // Scene
+  const hours = hourTiles((night) => { const c = control('night'); if (c && now.handle && c.on !== night) c.act(); });
+  const dark = make('p', 'sm-note'), noRoom = make('p', 'sm-note', 'Put the watch on the wrist to choose a room.');
+  const ownLight = sides.scene.section('light', 'Light', hours.el, dark, noRoom);
+  let given = [];   // the sections the stage has (addSceneSection in watch3d/kit/stage.js), as they stand in the menu: { id, el, sec }
+  function drawScene() {
+    if (now.handle) {
+      const next = now.handle.sceneSections || [];
+      for (const g of given) if (!next.some((n) => n.el === g.el)) g.sec.el.remove();
+      given = next.map((n) => {
+        const had = given.find((g) => g.el === n.el); if (had) { had.sec.hidden = !n.shown; return had; }
+        if (n.id === 'room') rooms(n.el);
+        const sec = sides.scene.section(`stage-${n.id}`, n.name, n.el); sec.hidden = !n.shown;
+        if (n.id === 'room') ownLight.el.before(sec.el); else if (n.id === 'light') ownLight.el.after(sec.el);
+        return { id: n.id, el: n.el, sec };
+      });
+    }
+    ownLight.hidden = given.some((g) => g.id === 'light' && !g.sec.hidden);
+    const night = control('night'); hours.set(!!night && night.on);
+    put(dark, now.worn ? 'At night the room is at dusk, and the lume shows.' : 'At night the lights go out, and the lume shows.'); noRoom.hidden = !!now.worn;
+  }
+  /** The row of rooms from the wrist (watch3d/kit/wrist.js), as pictures with their whole names. A room with no picture has its name alone. */
+  function rooms(row) {
+    row.classList.add('sm-rooms');
+    for (const b of row.querySelectorAll('[data-scene]')) {
+      const i = new Image(144, 90); i.alt = ''; i.loading = 'lazy'; i.onerror = () => i.remove(); i.src = `${window.WBM_BASE || document.documentElement.dataset.root || './'}watch3d/scenes/${b.dataset.scene}.webp`;
+      b.replaceChildren(i, make('span', '', b.title));
+    }
+  }
+
+  // Camera
+  const angles = viewTiles([...view.options].filter((x) => x.value).map((x) => [x.value, x.textContent]), (id) => act.view(id)), stops = viewTiles(STOPS, (id) => stopAt(id));
+  const where = sides.camera.section('where', 'Angle', angles.el, stops.el), moves = {}, movers = make('div', 'sm-grid sm-moves');
+  for (const id of ['zoom-in', 'zoom-out', 'reset', 'turn']) { moves[id] = tile('', '', () => { const c = control(id); if (c && now.handle) c.act(); }); movers.append(moves[id]); }
+  const move = sides.camera.section('move', 'Zoom', movers);
+  /** The view the watch is in, or set out from when it began to turn by itself: the view list's empty line then has that one's name. */
+  const angleNow = () => { const at = view.selectedOptions[0]; return view.value || ([...view.options].find((x) => x.value && at && x.textContent === at.textContent) || { value: '' }).value; };
+  function drawCamera() {
+    const angle = angleNow(), worn = !!now.worn;
+    angles.el.hidden = worn; stops.el.hidden = !worn; angles.set(angle); stops.set(stopNow());
+    where.name(worn ? 'Where you look from' : 'Angle'); where.now(worn || angle ? '' : 'Custom angle'); move.name(worn || !control('turn') ? 'Zoom' : 'Zoom and turn');   // no turn at a time the address froze
+   
+    for (const [id, b] of Object.entries(moves)) {
+      const c = control(id); b.hidden = !c || (id === 'turn' && worn); if (!c) continue;
+      const words = id === 'turn' && c.on ? 'Stop' : c.label;
+      if (b.said !== words) { b.said = words; b.innerHTML = c.icon; b.append(make('span', '', words), make('kbd', '', c.hint === '-' ? '\u2212' : c.hint)); b.title = `${c.title} (${c.hint})`; b.setAttribute('aria-label', c.name); }
+    }
+  }
+
+  // ---- The menus over the foot line: Strap and More
   const gone = new Set();   // what the line had no room for
   let menu = null;   // { el, by } while one is open
   function shut(back) {
@@ -135,7 +219,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   }
   function open(by, label, entries) {
     if (menu && menu.by === by) { shut(true); return; }
-    shut(); if (list.shown) { list.close(); settle(); }
+    only('menu'); shut();
     const x = button('r-x', '\u00d7'); x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => shut(true));
     const el = make('div', 'r-menu', make('div', 'r-head', make('b', '', label), x)); el.setAttribute('role', 'group'); el.setAttribute('aria-label', label);
     for (const { words, on, key, act: go, stay, mark } of entries()) {
@@ -156,9 +240,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); shut(true); }   // only the menu, not full screen with it
     });
   }
-  for (const b of [viewB, strapB, moreB]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); }
-  viewB.addEventListener('click', () => open(viewB, now.worn ? 'Where you look from' : 'View of the watch', () => (now.worn ? STOPS.map(([id, words]) => ({ words, on: id === stopNow(), act: () => stopAt(id) }))
-    : [...view.options].filter((x) => x.value).map((x) => ({ words: x.textContent, on: x.value === view.value, act: () => act.view(x.value) })))));
+  for (const b of [strapB, moreB]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); }
   const straps = () => open(strapB, 'Strap of the watch', () => now.straps.map((s) => ({ words: s.name, on: s.id === now.strap, act: () => act.strap(s.id) })));
   strapB.addEventListener('click', straps);
   moreB.addEventListener('click', () => open(moreB, 'More', () => {
@@ -166,9 +248,10 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (now.cool && !cool.b.offsetWidth && !barCool.b.offsetWidth) all.push({ words: now.cool.word, on: now.cool.seen, act: () => act.cool() });
     if (gone.has('wrist')) { const c = control('wrist'); if (c) all.push({ words: c.label, key: c.hint, act: () => press('wrist') }); }
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
-    if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => act.configure(!now.configure) });
-    if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
-    for (const id of ['zoom-in', 'zoom-out', 'reset', ...QUIET.filter((q) => gone.has(q))]) { const c = control(id); if (c && !(c.id === 'turn' && now.worn)) all.push({ words: c.label, key: c.hint, stay: /^zoom/.test(id), act: () => press(id) }); }
+    if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => openConfigure(!now.configure) });
+    for (const id of ['scene', 'camera']) if (gone.has(id)) all.push({ words: sides[id].title, key: id === 'scene' ? 'S' : 'V', act: () => openSide(id) });
+    if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => parts['wrist-set'].click()) });   // after this click has passed the stage
+    for (const id of QUIET.filter((q) => gone.has(q))) { const c = control(id); if (c) all.push({ words: c.label, key: c.hint, act: () => press(id) }); }
     all.push({ words: now.share, stay: true, mark: 'share-lbl', act: (b) => act.share(b) });
     if (!now.flat) all.push({ words: 'Flat dials', act: () => act.flat() });
     return all;
@@ -176,14 +259,28 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   document.addEventListener('click', (ev) => { if (list.shown && ev.target.closest && ev.target.closest('[data-nav]')) { list.close(); settle(); } }, true);   // the search or the pages open in its place
   document.addEventListener('pointerdown', (ev) => { if (menu && !menu.el.contains(ev.target) && !menu.by.contains(ev.target)) shut(); }, true);
 
+  // Escape closes the menu at the left wherever the focus is, and only that: in full screen the stage would leave it for the same key.
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || menu || !left() || document.querySelector('dialog[open],.cmp,.rail.open')) return;
+    ev.preventDefault(); ev.stopPropagation(); left().close(true);
+  }, true);
+
   // ---- Keys: the watch's own, wherever on this page the focus is, as nothing else here takes letters
   document.addEventListener('keydown', (ev) => {
     if (!wide.matches || ev.defaultPrevented || document.querySelector('dialog[open],.cmp,.rail.open')) return;
     if (filled && ev.key === 'Escape' && !menu) return;   // the browser's, or the stage's: it leaves full screen
-    if (ev.key === 'Escape') { const arm = control('wrist-set'); if (menu) { ev.preventDefault(); shut(true); } else if (now.worn && arm && arm.open && !stage.contains(ev.target)) { ev.preventDefault(); arm.act(); } return; }
+    if (ev.key === 'Escape') {
+      const arm = control('wrist-set');
+      if (menu) { ev.preventDefault(); shut(true); } else if (now.worn && arm && arm.open && !arm.hidden && !stage.contains(ev.target)) { ev.preventDefault(); arm.act(); }
+      else if (now.configure && !upright.matches && !ev.target.closest('.wl')) { ev.preventDefault(); act.configure(false); parts.configure.focus({ preventScroll: true }); }
+      return;
+    }
     if (ev.key === '/' && list.shown && !ev.target.closest('.wl')) list.close();
     const t = ev.target, sideways = ev.key === 'ArrowLeft' || ev.key === 'ArrowRight';
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || t.closest('input,textarea,select,.wl,.watch-opts,.r-menu')) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || t.closest('input,textarea,select,.wl,.r-menu')) return;
+    const at = { s: 'scene', v: 'camera' }[ev.key.toLowerCase()];
+    if (at) { if (!ev.repeat && !now.flat && now.handle) { ev.preventDefault(); openSide(at); } return; }
+    if (t.closest('.watch-opts')) return;
     if (ev.key.toLowerCase() === 'r') { if (!ev.repeat) { ev.preventDefault(); act.random(); } return; }   // on the watch too, which has no such key of its own
     if (stage.contains(t) && !(filled && sideways)) return;
     if (sideways && !ev.shiftKey && !ev.repeat) { ev.preventDefault(); act.step(ev.key === 'ArrowLeft' ? -1 : 1); return; }
@@ -209,12 +306,12 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       const s = sheet(), d = !s && (now.configure || (now.waiting && now.soon)), name = !s && !now.worn && !filled;
       return { bar: !name, name, sheet: s, dock: !!d, column: (d && name && W >= 600 ? Math.round(W * 0.46) : W) - 2 * m };
     }
-    const h = H - top - foot, right = now.configure && !(list.shown && W < 1240) ? W - side : W;
-    if (now.worn) {   // on a low window Wrist settings has a side of its own, as it would lie over the watch
-      const arm = control('wrist-set'), left = list.shown ? side : 0, end = lying.matches && right === W && arm && arm.open ? W - side : right;
-      return { bar: true, frame: { x: left, y: top, w: end - left, h } };
+    const h = H - top - foot, right = now.configure ? W - side : W, menu_ = left(), from = list.shown ? side : menu_ ? menu_.el.offsetWidth : 0;
+    if (now.worn) {   // Wrist settings has a side of its own, as it would lie over the watch
+      const arm = control('wrist-set'), rows = arm && arm.open && !arm.hidden && stage.querySelector('.w3-wrist'), end = right === W && rows ? W - rows.offsetWidth : right;
+      return { bar: true, frame: { x: from, y: top, w: end - from, h } };
     }
-    if (list.shown) return { bar: filled, name: false, frame: hung({ x: side + GAP, y: top, w: right - side - 2 * GAP, h }) };
+    if (from) return { bar: filled || !!menu_, name: false, frame: hung({ x: from + GAP, y: top, w: right - from - 2 * GAP, h }) };
     if (filled) return { bar: true, frame: hung({ x: GAP, y: top, w: right - 2 * GAP, h }) };
     if (right === W && W < H) return { bar: false, name: true, over: true, frame: { x: 0, y: top, w: W, h }, column: W - 2 * m };   // a tall window: the watch over its name
     if (right === W) return { bar: false, name: true, frame: hung({ x: Math.round(W * 0.45), y: top, w: W - Math.round(W * 0.45), h }), column: Math.round(W * 0.47) - m };
@@ -225,7 +322,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   /** The sheet that is open on an upright window, or null. */
   function sheet() {
     const arm = control('wrist-set');
-    return menu ? menu.el : list.shown ? list.el : now.worn && arm && arm.open ? stage.querySelector('.w3-wrist') : null;
+    return menu ? menu.el : list.shown ? list.el : left() ? left().el : now.worn && arm && arm.open ? stage.querySelector('.w3-wrist') : null;
   }
   const panel = () => document.getElementById('dialOptsPanel');
   /** On an upright window the picture is only as high as the watch's own part, so a phone draws no more than it did: from the top
@@ -295,7 +392,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     const held = document.activeElement;
     let p = plan();
     title.hidden = !p.name;
-    root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = p.sheet ? 'yes' : 'no'; root.dataset.dock = !p.dock ? '' : p.name ? 'name' : 'line';   // before anything is measured
+    root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = !p.sheet ? 'no' : (left() || (now.worn && !squat.matches)) && !menu && !list.shown ? 'side' : 'yes'; root.dataset.dock = !p.dock ? '' : p.name ? 'name' : 'line';   // before anything is measured
     if (p.dock) {   // while a watch is being built its panel is away, and its place stays
       const el = panel(); docked = (el && el.offsetHeight) || docked;
       root.style.setProperty('--r-dock', `${docked}px`);
@@ -311,25 +408,25 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     // Where the watch's own line is too long for one row, the price goes without its words, and then the name is cut short.
     // The mark of a cool movement goes before the name is cut (it is in More then); a reference with no room left beside it goes first.
     bar.dataset.tight = ''; bar.dataset.ref = '';
-    if (p.bar && now.cool) { const r = barRef.getBoundingClientRect(); if (r.width < 130 && (barRef.scrollWidth > barRef.clientWidth + 2 || barRef.scrollHeight > barRef.clientHeight + 2)) bar.dataset.ref = 'no'; }
-    if (p.bar) for (const t of ['price', 'cool', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
+    if (p.bar && (now.cool || now.steel)) { const r = barRef.getBoundingClientRect(); if (r.width < 130 && (barRef.scrollWidth > barRef.clientWidth + 2 || barRef.scrollHeight > barRef.clientHeight + 2)) bar.dataset.ref = 'no'; }
+    if (p.bar) for (const t of ['price', 'steel', 'cool', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
     if (upright.matches) p.frame = above(p);
     barWhy.hidden = !(p.bar && now.cool && now.cool.seen);
     if (!barWhy.hidden) { const b = bar.parentElement.getBoundingClientRect().bottom; Object.assign(barWhy.style, { left: `${p.frame.x}px`, width: `${p.frame.w}px`, top: `${Math.round(b)}px` }); const h = Math.max(0, Math.ceil(b + barWhy.offsetHeight - p.frame.y)); p.frame = { ...p.frame, y: p.frame.y + h, h: p.frame.h - h }; }
     gone.clear();
     const seen = () => {
-      for (const id of QUIET) { const c = control(id); parts[id].hidden = !c || gone.has(id) || (id === 'turn' && now.worn) || (id === 'full' && filled); }
+      for (const id of QUIET) parts[id].hidden = !control(id) || gone.has(id) || (id === 'full' && filled);
       const w = control('wrist');
       main.hidden = (!w && !now.flat) || (now.backCompare && gone.has('wrist'));
       strapB.hidden = !(!now.flat && now.controls.length) || now.straps.length < 2 || gone.has('strap');
       parts.configure.hidden = now.configure === null || gone.has('configure');
       parts['wrist-set'].hidden = !now.worn || !control('wrist-set') || gone.has('wrist-set');
-      const up = !now.flat && now.controls.length > 0;
-      stops.hidden = !up || !now.worn || gone.has('stops'); viewB.hidden = !up || (now.worn && !gone.has('stops'));
-      low.dataset.gaps = gone.has('gaps') ? 'small' : '';
+      for (const id of ['scene', 'camera']) parts[id].hidden = now.flat || !now.controls.length || gone.has(id);
+      menus.hidden = [...menus.children].every((x) => x.hidden);
+      low.dataset.gaps = gone.has('gaps') ? 'small' : ''; low.dataset.words = gone.has('words') ? 'few' : ''; low.dataset.stack = gone.has('stack') ? 'yes' : '';
     };
     seen();
-    for (const id of GO) { if (low.scrollWidth <= low.clientWidth) break; if (id === 'wrist' && !now.backCompare) continue; if (id === 'gaps' || id === 'stops' || !parts[id].hidden) { gone.add(id); seen(); } }
+    for (const id of GO) { if (low.scrollWidth <= low.clientWidth) break; if (id === 'wrist' && !now.backCompare) continue; if (id === 'gaps' || id === 'words' || id === 'stack' || !parts[id].hidden) { gone.add(id); seen(); } }
     if (gone.delete('gaps')) { seen(); if (low.scrollWidth > low.clientWidth) { gone.add('gaps'); seen(); } }   // what went after them may have left room for them
     // The next watch may have its picker in the other place: the part that was pressed keeps the focus there.
     for (const [one, other] of [[pick, barPick], [barPick, pick]]) if (one.el.contains(held) && !held.offsetWidth && other.el.offsetWidth) other.el.children[[...one.el.children].indexOf(held)].focus({ preventScroll: true });
@@ -374,7 +471,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     else now.controls = now.handle ? now.handle.controls : [];
     // The browser's own bars take the room's colour on a phone. The pages' tags keep theirs: link cards in chats are tinted by it.
     const tint = getComputedStyle(root).getPropertyValue('--r-bg').trim(); if (hue && tint && !tint.startsWith('var')) hue.content = tint;
-    const { handle } = now, up = !now.flat && now.controls.length > 0, c = Object.fromEntries(now.controls.map((x) => [x.id, x]));
+    const { handle } = now, c = Object.fromEntries(now.controls.map((x) => [x.id, x]));
     if (handle || !now.waiting) filled = !!handle && handle.fullscreen;   // between two watches it stays as it was
     root.dataset.full = filled ? 'yes' : 'no';
     if (filled && c.full && !exitIcon.firstChild) exitIcon.innerHTML = c.full.icon;
@@ -396,6 +493,11 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       put(why, now.cool.why); put(barWhy, now.cool.why);
       for (const m of [cool, barCool]) { put(m.word, now.cool.word); m.b.setAttribute('aria-pressed', String(now.cool.seen)); m.b.title = now.cool.seen ? 'Turn the watch back' : 'Turn the watch to its movement'; }
     }
+    steelRow.hidden = barSteel.hidden = !now.steel || !!now.fail;
+    if (now.steel) {
+      put(steelTag, now.steel.word); put(steelWords, now.steel.detail);
+      put(barSteel, now.steel.word); barSteel.title = now.steel.detail;
+    }
     trouble.hidden = !now.fail; made.hidden = !!now.fail;
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;
@@ -408,30 +510,32 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     main.className = backOn ? 'r-t' : 'r-main';
     main.hidden = !w && !now.flat;
     if (w || now.flat) { const want = now.flat ? 'watch' : w.label; if (mainIcon.dataset.is !== want) { mainIcon.dataset.is = want; mainIcon.innerHTML = w && !now.flat ? w.icon : ''; } mainIcon.hidden = backOn || !mainIcon.innerHTML; put(mainWord, now.flat ? '3D watch' : w.label); main.title = w ? `${w.title} (${w.hint})` : 'Show a whole watch in 3D'; }
-    const stop = stopNow(); put(viewNow, now.worn ? (STOPS.find((x) => x[0] === stop) || STOPS[0])[1] : view.selectedOptions[0] ? view.selectedOptions[0].textContent : '');
-    for (const b of stops.children) b.setAttribute('aria-pressed', String(b.dataset.stop === stop));
-    const arm = c['wrist-set']; if (arm) { put(parts['wrist-set'], arm.label); parts['wrist-set'].title = arm.title; parts['wrist-set'].setAttribute('aria-expanded', String(arm.open)); }
-    parts.configure.setAttribute('aria-expanded', String(!!now.configure));
-    parts.pin.hidden = !now.flat; put(parts.pin, now.pinned ? 'Pinned' : 'Pin'); parts.pin.setAttribute('aria-pressed', String(!!now.pinned));
-    const rows = stage.querySelector('.w3-wrist'), tall = arm && arm.open && !arm.hidden && rows ? rows.offsetHeight : 0;   // Wrist settings, under Configure when both are open
-    // On a window too low for both, Wrist settings takes the edge alone, and Configure is back when it closes.
-    const over = tall > 0 && innerHeight - px('--r-top') - tall < 280;
-    root.dataset.arm = over ? 'alone' : ''; root.style.setProperty('--r-arm', `${over ? 0 : tall}px`);
-    if (rows && !rows.querySelector('.r-head')) {   // as a sheet, Wrist settings has a name and a cross of its own
-      const x = button('r-x', '\u00d7'); x.setAttribute('aria-label', 'Close'); x.addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
+    const arm = c['wrist-set'], armB = parts['wrist-set'];
+    if (arm) { if (!armB.querySelector('svg')) armB.insertAdjacentHTML('afterbegin', arm.icon); armB.title = arm.title; armB.setAttribute('aria-expanded', String(arm.open)); }
+    if (now.flat) { for (const s of Object.values(sides)) s.close(); act.aside(false); }
+    // Wrist settings, left open, comes back with the wrist by itself: whatever is open then goes before it.
+    else if (now.worn && now.handle && arm && arm.open && !arm.hidden && (left() || list.shown || (now.configure && (!upright.matches || !armed)))) arm.act();
+    armed = !!(arm && !arm.hidden && now.handle);
+    drawScene(); drawCamera();
+    for (const id in sides) parts[id].setAttribute('aria-expanded', String(sides[id].shown));
+    parts.configure.setAttribute('aria-expanded', String(configured()));
+    parts.pin.hidden = !now.flat; parts.pin.say(now.pinned ? 'Pinned' : 'Pin'); parts.pin.setAttribute('aria-pressed', String(!!now.pinned));
+    const rows = stage.querySelector('.w3-wrist');
+    if (rows && !rows.querySelector('.r-head')) {   // Wrist settings has a name and a cross, as the others have
+      const x = button('r-x', '\u00d7'); x.setAttribute('aria-label', 'Close Wrist settings'); x.addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
       rows.prepend(make('div', 'r-head', make('b', '', 'Wrist settings'), x));
     }
-    for (const id of QUIET) if (c[id]) { put(parts[id], c[id].label); parts[id].title = c[id].hint ? `${c[id].title} (${c[id].hint})` : c[id].title; parts[id].setAttribute('aria-label', c[id].name); }
+    for (const id of QUIET) if (c[id]) { parts[id].say(c[id].label); if (!parts[id].querySelector('svg')) parts[id].insertAdjacentHTML('afterbegin', c[id].icon); parts[id].title = c[id].hint ? `${c[id].title} (${c[id].hint})` : c[id].title; parts[id].setAttribute('aria-label', c[id].name); }
     layout();
     if (now.handle && now.handle !== before.handle) now.handle.reframe();   // a new stage: the frame may have moved while it was being made
   }
-  let due = false, resizing = false;
+  let due = false, resizing = false, armed = false;   // armed: Wrist settings' button was there at the last look
   /** Draws it anew, once for all that changed in this turn. */
   function sync() { if (due) return; due = true; queueMicrotask(() => { due = false; if (wide.matches) draw(); }); }
   addEventListener('resize', () => { if (!wide.matches) { shut(); return; } shut(); resizing = true; draw(); resizing = false; });
   wide.addEventListener('change', () => { list.close(); shut(); at = goal = null; if (wide.matches) draw(); else if (now.handle) now.handle.reframe(); });
   short.addEventListener('change', () => draw());   // it shows the list price alone (room.css), and the rest under All prices
-  for (const m of [upright, lying]) m.addEventListener('change', () => { list.close(); shut(); at = goal = null; fitted = ''; stage.style.removeProperty('--band'); if (wide.matches) draw(); });
+  for (const m of [upright, lying]) m.addEventListener('change', () => { list.close(); shut(); for (const s of Object.values(sides)) s.close(); act.aside(false); at = goal = null; fitted = ''; stage.style.removeProperty('--band'); if (wide.matches) draw(); });
   document.fonts.ready.then(sync);
   document.addEventListener('wbm-prices', () => list.refresh());
   sync();
@@ -442,5 +546,6 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     near(yes) { close = yes; sync(); },
     /** The focus to Configure's button, once its panel has closed. */
     home() { parts.configure.focus({ preventScroll: true }); },
+    refreshList() { list.refresh(); },
   };
 }

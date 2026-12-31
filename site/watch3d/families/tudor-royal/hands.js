@@ -1,4 +1,4 @@
-// Three hands, in the metal of the dial's markers, on stacked round hubs with a small steel pin in the middle. Hour and minute are straight
+// Three hands, in the metal of the dial's markers, on stacked round hubs with a small pin in the middle, a ring with a steel dot in it. Hour and minute are straight
 // batons with a ridge down the middle, so one half is light while the other is dark, a square tail, a rounded tip, and
 // a rectangular slot filled with cream lume; the seconds hand is a plain narrow bar with no lume.
 // Every hand is drawn pointing at 12 (+Y) and turned about Z; heights and lengths come from dims.js.
@@ -26,7 +26,7 @@ export default (size) => {
   }
 
   /** A flat disc with a small chamfer round its top edge. */
-  const disc = (r, z0, z1, c = 0.05, segs = 72) => lathe([
+  const disc = (r, z0, z1, c = 0.025, segs = 72) => lathe([
     [[r, z0], [r, z1 - c]], [[r, z1 - c], [r - c, z1]], [[r - c, z1], [0, z1]],
   ], { segs });
 
@@ -77,7 +77,7 @@ export default (size) => {
       const hand = new THREE.Group(), b = baton(spec, z);
       hand.name = name;
       hand.add(mesh(b.geo, metal.facet, `${name}: metal`), mesh(b.lume, lume, `${name}: lume`, false),
-        mesh(disc(spec.hub, hubFrom, z + 0.02), metal.polished, `${name}: hub`));
+        mesh(disc(spec.hub, hubFrom, z + 0.02), metal.hub, `${name}: hub`));
       return hand;
     };
     const hour = lumed('hour hand', { ...HOUR, w: D.hourW, tail: D.hourTail, len: D.hourLen }, D.hourZ, D.hourZ - HOUR.thick);
@@ -86,9 +86,12 @@ export default (size) => {
     seconds.name = 'seconds hand';
     seconds.add(
       mesh(bevelPlate([[-half, -D.secondsTail], [half, -D.secondsTail], [half, D.secondsLen], [-half, D.secondsLen]], z - SECONDS.thick, z, 0.03, { under: true }), metal.facet, 'seconds hand: metal'),
-      mesh(disc(SECONDS.hub, D.minuteZ + 0.05, z + 0.02), metal.polished, 'seconds hand: hub'),
+      mesh(disc(SECONDS.hub, D.minuteZ + 0.05, z + 0.02), metal.hub, 'seconds hand: hub'),
     );
-    const pin = mesh(disc(PIN, z, D.capZ, 0.06, 32), M.polished, 'centre pin', false);
+    // [R] the pin: a low ring in the hands' metal, hollowed, with the steel end of the arbor in it
+    const top = z + 0.02 + 0.3 * (D.capZ - z), ring = lathe([[[PIN, z], [PIN, top - 0.03]], [[PIN, top - 0.03], [PIN - 0.03, top]], [[PIN - 0.03, top], [PIN * 0.72, top]], [[PIN * 0.72, top], [PIN * 0.42, z + 0.03]]], { segs: 48 });
+    const pin = new THREE.Group(); pin.name = 'centre pin';
+    pin.add(mesh(ring, metal.hub, 'centre pin: ring', false), mesh(disc(PIN * 0.44, z, z + 0.05, 0.02, 32), M.polished, 'centre pin: arbor', false));
     group.add(hour, minute, seconds, pin);
     if (report) {
       let n = 0;

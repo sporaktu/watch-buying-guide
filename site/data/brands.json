@@ -958,7 +958,7 @@
    "img": "b-montblanc"
   },
   "Bell & Ross": {"site":"https://bellross.com/en","model_url":"https://bellross.com/en-hk/pages/br-03-collection","img":"b-bell-ross"},
-  "Ball": {"site":"https://www.ballwatch.com/","model_url":"https://ballwatch.com/global/1/collections/detail/2303.html","img":"b-ball"},
+  "Ball": {"site":"https://www.ballwatch.com/","model_url":"https://www.ballwatch.com/en/ball-watches/EIII/NM9026C-S5CJ?model=NM9026C-S5CJ-BK","img":"b-ball"},
   "Fortis": {"site":"https://www.fortis-swiss.com/","model_url":"https://www.fortis-swiss.com/products/marinemaster-m-40","img":"b-fortis"},
   "Formex": {"site":"https://formexwatch.com/","model_url":"https://formexwatch.com/collections/essence-thirtynine/","img":"b-formex"},
   "Bremont": {"site":"https://www.bremont.com/en-us","model_url":"https://us.bremont.com/collections/supermarine-300m","img":"b-bremont"},
@@ -2951,15 +2951,18 @@
  "steel": {
   "Rolex": ["904L", "Oystersteel, Rolex's own 904L, in every steel model"],
   "Horage": ["904L", "904L case and bracelet on the Supersede"],
-  "Ball": ["904L", "904L in select models only, such as the Roadmaster Icebreaker and Engineer III Ohio"],
-  "Bremont": ["904L", "904L in select models: the Supermarine 500m and 300M GMT, and the Altitude 39 Date and Chronograph GMT"],
+  "Ball": ["904L", "904L stainless steel in select models only, such as the Engineer III Ohio, Engineer III Pioneer and Roadmaster Perseverer"],
+  "Bremont": ["904L", "904L in select models: the Supermarine 500M and 300M GMT, Altitude 39 Date and Chronograph GMT, Terra Nova, and Supernova 41mm Chronograph"],
   "Atelier Wen": ["904L", "904L case and bracelet on the Perception"],
-  "Girard-Perregaux": ["904L", "904L in select models: the steel Laureato Chronograph"],
+  "Girard-Perregaux": ["904L", "904L in select models: the steel Laureato Chronograph 42 mm"],
   "Milus": ["904L", "904L case on the Snow Star"],
   "Naoya Hida": ["904L", "904L cases, machined and then polished, on its steel NH Type watches"],
-  "Grand Seiko mechanical": ["own", "Ever-Brilliant Steel, Seiko's own corrosion-resistant alloy, in select models such as the SLGH013"],
-  "Chopard": ["own", "Lucent Steel A223, Chopard's own harder alloy, in the steel Alpine Eagle"],
-  "Czapek": ["own", "XO Steel, Czapek's own steel, on the steel Quai des Bergues"]
+  "Aera": ["904L", "904L stainless steel cases across its tool watches: P-1 Pilot, D-1 Diver, C-1 Chrono and M-1 Field"],
+  "Grand Seiko mechanical": ["own", "Ever-Brilliant Steel, Seiko's own corrosion-resistant alloy, in select models such as the SLGH013 and the steel White Birch models (SLGB009, SLGH031, SLGH033)"],
+  "Chopard": ["own", "Lucent Steel A223, Chopard's own harder alloy, in the steel Alpine Eagle and Happy Sport"],
+  "Czapek": ["own", "XO Steel, Czapek's own steel, on the steel Quai des Bergues"],
+  "Damasko": ["own", "Ice-hardened, nickel-free patented martensitic stainless steel on most models (such as the DK36/2 and DK47), and austenitic submarine steel on its DS and divers' lines (such as the DS30 and DSub50)"],
+  "Sinn": ["own", "High-strength, seawater-resistant German Submarine Steel on its U-series diving watches (such as the U1, U2, U50 and UX)"]
  },
  "status": {
   "Dodane": {"state": "closed", "label": "Closed 2023", "source": "https://www.europastar.com/the-watch-files/watchmaking-in-france/1004114307-dodane-the-end-of-an-era.html", "checked": "2026-12-24"},

@@ -62,7 +62,7 @@ export async function buildHands({ F, report }) {
     flatten(lathe([[[s.hub, z - 0.05], [s.hub, z + t + 0.06]], [[s.hub, z + t + 0.06], [s.hub - 0.1, z + t + 0.13]], [[s.hub - 0.1, z + t + 0.13], [0.2, z + t + 0.13]], [[0.2, z + t + 0.13], [0.17, z + t + 0.08]]], { segs: 64 })),
   ].map(flatten));
   const pad = bevelPlate([[0, s.box - l - 0.02], [l + 0.02, s.box], [0, s.box + l + 0.02], [-l - 0.02, s.box]], z + 0.02, z + t - 0.03, 0.05, { drop: 0.025, under: true });
-  hand('seconds', [[orange, F.orange], [pad, F.lume], [lathe([[[0.18, z + t + 0.02], [0.18, z + t + 0.08]], [[0.18, z + t + 0.08], [0, z + t + 0.09]]], { segs: 24 }), F.hands]]);
+  hand('seconds', [[orange, F.orange], [pad, F.lume], [lathe([[[0.1, z + t + 0.02], [0.1, z + t + 0.05]], [[0.1, z + t + 0.05], [0, z + t + 0.06]]], { segs: 24 }), F.hands]]);
 
   if (D.minuteZ + D.handT + 0.03 > z - 0.05) report.warnings.push('hands: the minute hand\'s boss touches the seconds hand');
   // 3.5 Hz: seven steps a second. The hour hand creeps as on any page of the site, so the time always reads true.

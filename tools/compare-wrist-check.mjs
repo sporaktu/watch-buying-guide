@@ -129,6 +129,24 @@ await lib.run(async () => {
 
     // Open Compare directly from the single watch via the Compare button, or navigate so history has [prior, compare].
     // Navigating via location.assign gives a real prior entry before a direct compare link too.
+    /** Opens Scene or Camera, in the comparison (id cmp...) or on one watch (id room...), and shuts it with its cross. */
+    const openSide = async (id) => {
+      const button = id.startsWith('cmp') ? `.cmp-foot .cmp-side-b[aria-controls="${id}"]` : `.r-low button[data-id="${id.slice(4).toLowerCase()}"]`;
+      await clickEl(`document.querySelector('${button}')`);
+      await until(`!!document.querySelector('#${id}:not([hidden])')`, `the ${id} menu`, 5000);
+    };
+    const closeSide = (id) => clickEl(`document.querySelector('#${id} .sm-x')`);
+    /** The comparison laid out with each of its two menus open. */
+    const auditMenus = async (where) => {
+      for (const id of ['cmpScene', 'cmpCamera']) {
+        await openSide(id);
+        await lib.sleep(360); await settle();
+        const audit = await ev(`(${AUDIT})(document.querySelector('.cmp'))`);
+        check(audit.length === 0, `${where} with the ${id.slice(3)} menu open passes layout audit (${audit.join('; ') || 'ok'})`);
+        await closeSide(id);
+        await lib.sleep(360); await settle();
+      }
+    };
     const cmpUrl = `${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}&time=${TIME}`;
     await page.goto(cmpUrl);
     await until(cmpReady(3), 'three watches in Compare', 60000);
@@ -148,6 +166,8 @@ await lib.run(async () => {
     })()`);
     check(cmpInfo.tiles === 3 && cmpInfo.buttons.every(b => b && b.text === 'View on wrist' && /^View on wrist: /.test(b.aria) && b.w > 0), `3 compare cells each show "View on wrist" with accessible name (${JSON.stringify(cmpInfo.buttons.map(b => b?.aria))})`);
     check(cmpInfo.audit.length === 0, `desktop compare layout audit clean (${cmpInfo.audit.join('; ') || 'ok'})`);
+
+    await auditMenus('desktop compare');
 
     await shot('desktop-compare-three');
 
@@ -206,7 +226,11 @@ await lib.run(async () => {
     await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => b.textContent.trim() === 'Free')`);
     await clickEl(`document.querySelector('.cmp-band')`);   // Hide bracelets
     await ev(`document.querySelectorAll('.cmp-tile')[1].focus({ preventScroll: true })`);
-    await clickEl(`[...document.querySelectorAll('.cmp-foot button')].find(b => b.getAttribute('aria-label')?.startsWith('Zoom in'))`);
+    await openSide('cmpCamera');
+    await clickEl(`[...document.querySelectorAll('#cmpCamera button')].find(b => b.getAttribute('aria-label')?.startsWith('Zoom in'))`);
+    await closeSide('cmpCamera');
+    await lib.sleep(360);
+    await settle();
     await ev(`document.querySelectorAll('.cmp-tile')[1].focus({ preventScroll: true })`);
     await keyPress('ArrowRight', 'ArrowRight');
     await keyPress('ArrowRight', 'ArrowRight');
@@ -254,13 +278,17 @@ await lib.run(async () => {
     await shot('desktop-wrist-with-back');
 
     // ---- 3. Change wrist settings (stop + Wrist settings) -> must NOT pile up history entries ----
-    const pickStop = async (stopId, stopLabel) => {
-      const inline = `[...document.querySelectorAll('.r-stops button')].find(b => b.offsetWidth > 0 && b.dataset.stop === '${stopId}')`;
-      if (await ev(`!!(${inline})`)) { await clickEl(inline); return; }
-      await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth > 0 && b.textContent.trim().startsWith('View '))`);
-      await clickEl(`[...document.querySelectorAll('.r-menu button')].find(b => b.textContent.trim() === '${stopLabel}')`);
+    const pickStop = async (stopLabel) => {
+      // The stops are the tiles in Camera. Where the line is short, Camera is under More.
+      if (await ev(`!!document.querySelector('.r-low button[data-id="camera"]')?.offsetWidth`)) await openSide('roomCamera');
+      else {
+        await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth > 0 && b.dataset.id === 'more')`);
+        await clickEl(`[...document.querySelectorAll('.r-menu button')].find(b => b.textContent.trim().startsWith('Camera'))`);
+      }
+      await clickEl(`[...document.querySelectorAll('#roomCamera .sm-grid:not([hidden]) > .sm-tile')].find(b => b.textContent.trim() === '${stopLabel}')`);
+      await closeSide('roomCamera');
     };
-    await pickStop('side', 'Side');
+    await pickStop('Side');
     await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth > 0 && b.textContent.trim() === 'Wrist settings')`);
     await settle();
     await clickEl(`[...document.querySelectorAll('.w3-wrist button')].find(b => b.getAttribute('aria-label') === 'Larger wrist')`);
@@ -271,7 +299,7 @@ await lib.run(async () => {
     check(afterWristChanges.histLen === wrist1.histLen, `changing stop and wrist size did NOT add history entries (still ${afterWristChanges.histLen})`);
     check(afterWristChanges.search.includes('from=side') && afterWristChanges.search.includes('back=') && afterWristChanges.hasBackBtn, `wrist settings kept back= in URL and Back to comparison button`);
     // Return to wearer stop for clean screenshots later
-    await pickStop('wearer', 'Wearer');
+    await pickStop('Wearer');
 
     // ---- 4. history.back() returns to the exact comparison (watches, order, refs, mode, free, bracelets, zoom & turn) ----
     await ev('history.back()');
@@ -367,7 +395,10 @@ await lib.run(async () => {
     // ---- 11. Overlay mode + align=middle + night=1 round-trip ----
     await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-seg button')].find(b => b.textContent.trim() === 'Overlay')`);
     await clickEl(`[...document.querySelectorAll('.cmp-side .cmp-seg button')].find(b => b.textContent.trim() === 'Case middles')`);
-    await clickEl(`[...document.querySelectorAll('.cmp-bar button')].find(b => b.textContent.trim() === 'Night')`);
+    await openSide('cmpScene');
+    await clickEl(`document.querySelector('#cmpScene button[aria-keyshortcuts="N"]')`);
+    await closeSide('cmpScene');
+    await lib.sleep(360);
     await settle();
     const ovAudit = await ev(`(${AUDIT})(document.querySelector('.cmp'))`);
     check(ovAudit.length === 0, `overlay panel with View on wrist passes layout audit (${ovAudit.join('; ') || 'ok'})`);
@@ -471,6 +502,8 @@ await lib.run(async () => {
     check(phoneCmp.audit.length === 0, `390 px phone compare passes layout audit (${phoneCmp.audit.join('; ') || 'ok'})`);
     check(phoneCmp.tiles.every(t => t.wordsW >= 200 && t.wristH >= 44 && !t.overlap), `390 px phone cells leave name/price uncrowded and 44px touch target (${JSON.stringify(phoneCmp.tiles)})`);
 
+    await auditMenus('390 px phone compare');
+
     await shot('phone-compare');
 
     // 390 px phone Configure: bottom sheet with both cells re-laid above it, zero overlap, closing restores stacked cells
@@ -560,7 +593,8 @@ await lib.run(async () => {
       };
     })()`);
     check(switchedOn.keptDom && switchedOn.wrist && switchedOn.seats.join(',') === watchOnlyTiles.seats.join(','), `Watch only -> On wrist kept same watches, order, refs/straps and DOM tiles without reload`);
-    check(switchedOn.href.includes('wrist=193') && switchedOn.mm === 193 && switchedOn.scaleSpread < 0.01, `On wrist defaults to 193 mm and identical px/mm across cells (spread=${switchedOn.scaleSpread.toFixed(4)})`);
+    const defScene = await ev(`document.querySelector('.cmp').report().wristState?.scene`);
+    check(defScene === 'studio' && switchedOn.href.includes('wrist=193') && switchedOn.href.includes('scene=studio') && switchedOn.mm === 193 && switchedOn.scaleSpread < 0.01, `On wrist defaults to studio scene, 193 mm and identical px/mm across cells (scene=${defScene}, spread=${switchedOn.scaleSpread.toFixed(4)})`);
     check(switchedOn.histLen === watchOnlyTiles.histLen + 1, `Watch only -> On wrist pushed a history entry (${watchOnlyTiles.histLen} -> ${switchedOn.histLen})`);
     check(switchedOn.audit.length === 0, `1440 px Compare on wrist layout audit clean (${switchedOn.audit.join('; ') || 'ok'})`);
 
@@ -586,64 +620,69 @@ await lib.run(async () => {
     const afterCellCfg = await ev(`document.querySelector('.cmp').report().seats.map(s => s.id + '~' + (s.ref || s.strap || ''))`);
     check(afterCellCfg[0] === `${FIRST}~124270-0001` && afterCellCfg[1] === `${MID}~${MID_REF_2}` && afterCellCfg[2] === `${THIRD}~${THIRD_STRAP}`, `Configure in cell 1 changed only cell 1 on wrist (${afterCellCfg.join(', ')})`);
 
-    // Shared Wrist settings panel: opening closes Configure; changes (scene, arm, wrist size, sleeve) apply to ALL cells
+    // Scene menu on wrist: Room thumbnails + Light panel (closes Configure; changes apply to all cells)
+    await openSide('cmpScene');
+    await lib.sleep(240);
+    await settle();
+    const sceneMenuOnWrist = await ev(`({
+      cfgHidden: !document.querySelector('.cmp > .watch-opts:not([hidden])'),
+      rooms: [...document.querySelectorAll('#cmpScene [data-scene]')].map(b => b.dataset.scene),
+      hasImgs: [...document.querySelectorAll('#cmpScene [data-scene] img')].every(i => i.complete && i.naturalWidth > 0),
+      hasLightPanel: !!document.querySelector('#cmpScene .w3-lights'),
+      audit: (${AUDIT})(document.querySelector('.cmp')),
+    })`);
+    check(sceneMenuOnWrist.cfgHidden && sceneMenuOnWrist.rooms.includes('studio') && sceneMenuOnWrist.rooms.includes('beach') && sceneMenuOnWrist.hasImgs && sceneMenuOnWrist.hasLightPanel && sceneMenuOnWrist.audit.length === 0, `Scene menu on wrist shows room pictures & Light panel, closed Configure, passes audit (${sceneMenuOnWrist.audit.join('; ') || 'ok'})`);
+    await clickEl(`document.querySelector('#cmpScene [data-scene="beach"]')`);
+    await clickEl(`[...document.querySelectorAll('#cmpScene .w3-lights-keys button')].find(b => b.title === 'Golden hour')`);
+    await settle();
+    const afterSceneLight = await ev(`({ r: document.querySelector('.cmp').report(), search: location.search })`);
+    check(afterSceneLight.r.wristState?.scene === 'beach' && afterSceneLight.r.wristState?.lit === 'golden' && afterSceneLight.search.includes('scene=beach') && afterSceneLight.search.includes('lit=golden'), `Scene menu updated scene=beach and lit=golden across all cells (${afterSceneLight.search})`);
+
+    // Camera menu on wrist: replaces Scene, shows 5 wrist stops
+    await openSide('cmpCamera');
+    await lib.sleep(240);
+    await settle();
+    const camMenuOnWrist = await ev(`({
+      sceneClosed: !!document.querySelector('#cmpScene')?.hidden,
+      stops: [...document.querySelectorAll('#cmpCamera [data-section="where"] .sm-grid:not([hidden]) .sm-tile')].map(b => b.textContent.trim()),
+      audit: (${AUDIT})(document.querySelector('.cmp')),
+    })`);
+    check(camMenuOnWrist.sceneClosed && camMenuOnWrist.stops.length === 5 && camMenuOnWrist.stops.includes('Wearer') && camMenuOnWrist.stops.includes('Cuff') && camMenuOnWrist.audit.length === 0, `Camera menu on wrist shows 5 wrist stops and passes audit (${camMenuOnWrist.stops.join(', ')})`);
+    await clickEl(`[...document.querySelectorAll('#cmpCamera [data-section="where"] .sm-grid:not([hidden]) .sm-tile')].find(b => b.textContent.trim() === 'Side')`);
+    await settle();
+    check(await ev(`document.querySelector('.cmp').report().wristState?.stop === 'side' && location.search.includes('from=side')`), `Camera menu switched wrist stop to Side across all cells`);
+
+    // Shared Wrist settings panel: opening closes Camera; has no Room/Light inside; changes (size, band wear) apply to ALL cells
     await clickEl(`document.querySelector('button.cmp-wrist-set')`);
     await settle();
     const wristMenuCheck = await ev(`({
-      cfgHidden: !document.querySelector('.cmp > .watch-opts:not([hidden])'),
+      camHidden: !!document.querySelector('#cmpCamera')?.hidden,
       menuOpen: !!document.querySelector('.cmp > .cmp-wrist-opts:not([hidden])'),
+      noRoomInside: !document.querySelector('.cmp-wrist-opts [data-scene]'),
       audit: (${AUDIT})(document.querySelector('.cmp')),
     })`);
-    check(wristMenuCheck.cfgHidden && wristMenuCheck.menuOpen && wristMenuCheck.audit.length === 0, `Wrist settings panel replaced Configure cleanly and passes audit (${wristMenuCheck.audit.join('; ') || 'ok'})`);
-    await clickEl(`[...document.querySelectorAll('.cmp-wrist-opts button')].find(b => b.textContent.trim() === 'Beach')`);
+    check(wristMenuCheck.camHidden && wristMenuCheck.menuOpen && wristMenuCheck.noRoomInside && wristMenuCheck.audit.length === 0, `Wrist settings panel replaced Camera cleanly without duplicating rooms and passes audit (${wristMenuCheck.audit.join('; ') || 'ok'})`);
     await clickEl(`[...document.querySelectorAll('.cmp-wrist-opts button')].find(b => b.textContent.trim() === 'Smaller')`);
+    await clickEl(`[...document.querySelectorAll('.cmp-wrist-opts button')].find(b => b.getAttribute('aria-label') === 'Wedding band: Worn')`);
     await settle();
     const afterSharedWrist = await ev(`({
       r: document.querySelector('.cmp').report(),
       search: location.search,
     })`);
-    check(afterSharedWrist.r.wristState?.scene === 'beach' && afterSharedWrist.r.wristState?.mm === 190 && afterSharedWrist.search.includes('scene=beach') && afterSharedWrist.search.includes('wrist=190'), `shared Wrist settings updated scene=beach and wrist=190 across all cells (${afterSharedWrist.search})`);
+    check(afterSharedWrist.r.wristState?.mm === 190 && afterSharedWrist.r.wristState?.wear === 'worn' && afterSharedWrist.search.includes('wrist=190') && afterSharedWrist.search.includes('wear=worn'), `shared Wrist settings updated wrist=190 and wear=worn across all cells (${afterSharedWrist.search})`);
     await clickEl(`document.querySelector('.cmp > .cmp-wrist-opts:not([hidden]) .wo-x')`);
     await settle();
 
-    // Overlay on wrist: Layers (One band / All bands), Wipe, Flip (button + X key + outlines toggle)
-    await clickEl(`[...document.querySelectorAll('.cmp-bar .cmp-modes button')].find(b => b.textContent.trim() === 'Overlay')`);
-    await settle();
-    const ovLayers = await ev(`({ r: document.querySelector('.cmp').report(), audit: (${AUDIT})(document.querySelector('.cmp')) })`);
-    check(ovLayers.r.mode === 'overlay' && ovLayers.r.wrist && ovLayers.r.wristState?.how === 'layers' && ovLayers.r.wristState?.wristBands === 'one' && ovLayers.audit.length === 0, `wrist Overlay opens in Layers (One band) and passes audit (${ovLayers.audit.join('; ') || 'ok'})`);
-    await clickEl(`[...document.querySelectorAll('.cmp-all-wrist button')].find(b => b.textContent.trim() === 'All bands')`);
-    await settle();
-    check(await ev(`document.querySelector('.cmp').report().wristState?.wristBands === 'all' && location.search.includes('bands=all')`), `wrist Overlay Layers toggles to All bands`);
-    await clickEl(`[...document.querySelectorAll('.cmp-all-wrist button')].find(b => b.textContent.trim() === 'Wipe')`);
-    await settle();
-    const ovWipe = await ev(`({
-      r: document.querySelector('.cmp').report(),
-      handleVis: !document.querySelector('.cmp-wipe')?.hidden,
-      search: location.search,
-      audit: (${AUDIT})(document.querySelector('.cmp')),
-    })`);
-    check(ovWipe.r.wristState?.how === 'wipe' && ovWipe.handleVis && ovWipe.search.includes('how=wipe') && ovWipe.audit.length === 0, `wrist Overlay Wipe shows split curtain and passes audit (${ovWipe.audit.join('; ') || 'ok'})`);
-    await clickEl(`[...document.querySelectorAll('.cmp-all-wrist button')].find(b => b.textContent.trim() === 'Flip')`);
-    await settle();
-    const flip0 = await ev(`document.querySelector('.cmp').report().wristState?.flipIndex`);
-    await clickEl(`document.querySelector('button.cmp-flip-btn')`);
-    const flip1 = await ev(`document.querySelector('.cmp').report().wristState?.flipIndex`);
-    await keyPress('x', 'KeyX');
-    const flip2 = await ev(`document.querySelector('.cmp').report().wristState?.flipIndex`);
-    await clickEl(`document.querySelector('.cmp-flip-row .cmp-wov-toggle')`);
-    const flipOutOff = await ev(`({ outlines: document.querySelector('.cmp').report().wristState?.outlines, search: location.search })`);
-    check(flip0 === 0 && flip1 === 1 && flip2 === 2 && !flipOutOff.outlines && flipOutOff.search.includes('outlines=0'), `wrist Overlay Flip advances via button & X key (${flip0}->${flip1}->${flip2}) and toggles outlines`);
-
-    // Address round-trip: reload the on-wrist overlay URL and verify full restoration
+    // Address round-trip: reload the on-wrist URL and verify full restoration
     const wristCmpUrl = await ev('location.href');
     await page.goto(wristCmpUrl);
-    await until(cmpOnWristReady(3), 'reloaded on-wrist overlay URL', 60000);
+    await until(cmpOnWristReady(3), 'reloaded on-wrist URL', 60000);
     await settle();
     const reloadedWristCmp = await ev(`document.querySelector('.cmp').report()`);
-    check(reloadedWristCmp.wrist && reloadedWristCmp.mode === 'overlay' && reloadedWristCmp.wristState?.how === 'flip' && reloadedWristCmp.wristState?.scene === 'beach' && reloadedWristCmp.wristState?.mm === 190 && reloadedWristCmp.wristState?.outlines === false, `reloading on-wrist comparison URL restored scene, size, overlay mode, Flip and outlines`);
+    check(reloadedWristCmp.wrist && reloadedWristCmp.wristState?.scene === 'beach' && reloadedWristCmp.wristState?.lit === 'golden' && reloadedWristCmp.wristState?.stop === 'side' && reloadedWristCmp.wristState?.mm === 190 && reloadedWristCmp.wristState?.wear === 'worn', `reloading on-wrist comparison URL restored scene, light, stop, size and band wear`);
 
-    // View on wrist from an On-wrist comparison -> keeps wrist settings -> Back to comparison returns to On-wrist Overlay!
-    await clickEl(`document.querySelectorAll('.cmp-row')[1].querySelector('button.cmp-wrist')`);
+    // View on wrist from an On-wrist comparison -> keeps wrist settings -> Back to comparison returns to On-wrist!
+    await clickEl(`document.querySelectorAll('.cmp-tile')[1].querySelector('button.cmp-wrist')`);
     await until(wristReady(MID), 'single wrist from on-wrist compare', 45000);
     await settle();
     const singleFromOnWrist = await ev(`({
@@ -651,15 +690,15 @@ await lib.run(async () => {
       hasBack: !!(${backBtnExpr}),
       q: Object.fromEntries(new URLSearchParams(location.search)),
     })`);
-    check(singleFromOnWrist.hasBack && singleFromOnWrist.q.scene === 'beach' && singleFromOnWrist.q.wrist === '190', `View on wrist from on-wrist cell preserved scene=beach and wrist=190 (${singleFromOnWrist.search})`);
+    check(singleFromOnWrist.hasBack && singleFromOnWrist.q.scene === 'beach' && singleFromOnWrist.q.lit === 'golden' && singleFromOnWrist.q.wrist === '190' && singleFromOnWrist.q.wear === 'worn', `View on wrist from on-wrist cell preserved scene=beach, lit=golden, wear=worn, wrist=190 (${singleFromOnWrist.search})`);
     await clickEl(backBtnExpr);
-    await until(cmpOnWristReady(3), 'back to on-wrist overlay comparison', 60000);
+    await until(cmpOnWristReady(3), 'back to on-wrist comparison', 60000);
     await settle();
     const returnedOnWrist = await ev(`document.querySelector('.cmp').report()`);
-    check(returnedOnWrist.wrist && returnedOnWrist.mode === 'overlay' && returnedOnWrist.wristState?.how === 'flip' && returnedOnWrist.wristState?.scene === 'beach', `Back to comparison returned to On-wrist Overlay (Flip, Beach)`);
+    check(returnedOnWrist.wrist && returnedOnWrist.mode === 'side' && returnedOnWrist.wristState?.scene === 'beach' && returnedOnWrist.wristState?.lit === 'golden' && returnedOnWrist.wristState?.wear === 'worn', `Back to comparison returned to On-wrist grid (Beach, Golden hour, Worn band)`);
 
     // Single wrist view -> Compare button opens Comparison ON THE WRIST with that watch first, Add list open, keeping wrist settings
-    await page.goto(`${base}watch/${FIRST}/?wrist=175&arm=f&scene=beach&from=side&time=${TIME}`);
+    await page.goto(`${base}watch/${FIRST}/?wrist=175&arm=f&scene=beach&from=side&wear=worn&lit=golden&time=${TIME}`);
     await until(wristReady(FIRST), 'direct single wrist before Compare', 45000);
     await settle();
     await keyPress('c', 'KeyC');
@@ -670,7 +709,7 @@ await lib.run(async () => {
       listOpen: !!document.querySelector('.cmp > .wl:not([hidden])'),
       search: location.search,
     })`);
-    check(fromSingleWrist.r.wrist && fromSingleWrist.r.seats[0].id === FIRST && fromSingleWrist.listOpen && fromSingleWrist.r.wristState?.mm === 175 && fromSingleWrist.r.wristState?.arm === 'f' && fromSingleWrist.r.wristState?.scene === 'beach' && fromSingleWrist.r.wristState?.stop === 'side', `Compare from single wrist view opened on wrist with ${FIRST} first, Add list open, keeping arm=f, 175 mm, beach, side`);
+    check(fromSingleWrist.r.wrist && fromSingleWrist.r.seats[0].id === FIRST && fromSingleWrist.listOpen && fromSingleWrist.r.wristState?.mm === 175 && fromSingleWrist.r.wristState?.arm === 'f' && fromSingleWrist.r.wristState?.scene === 'beach' && fromSingleWrist.r.wristState?.stop === 'side' && fromSingleWrist.r.wristState?.wear === 'worn' && fromSingleWrist.r.wristState?.lit === 'golden', `Compare from single wrist view opened on wrist with ${FIRST} first, Add list open, keeping arm=f, 175 mm, beach, side, worn, golden`);
 
     // Switch On wrist -> Watch only button works cleanly too
     await keyPress('Escape', 'Escape');
@@ -680,17 +719,18 @@ await lib.run(async () => {
     await settle();
     check(await ev(`!document.querySelector('.cmp').report().wrist && !location.search.includes('wrist=')`), `On wrist -> Watch only switched cleanly`);
 
-    // 390 px phone on-wrist: Grid, Wrist settings, Configure (ranks above Wrist settings & immediately visible), no overlap
+    // 390 px phone on-wrist: Grid on Studio backdrop, Scene/Camera/Wrist settings, Configure (ranks above Wrist settings & immediately visible), no overlap
     await resize(390, 844, true);
-    await page.goto(`${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF}&wrist=193&scene=kyoto&time=${TIME}`);
+    await page.goto(`${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF}&wrist=193&time=${TIME}`);
     await until(cmpOnWristReady(2), '390 px phone compare on wrist', 60000);
     await settle();
     const p390 = await ev(`({
       barH: Math.round(document.querySelector('.cmp-bar').getBoundingClientRect().height),
+      scene: document.querySelector('.cmp').report().wristState?.scene,
       cfgBtnsVisible: [...document.querySelectorAll('.cmp-tile button.cmp-opt')].every(b => b.offsetWidth > 0 && b.offsetHeight >= 44),
       audit: (${AUDIT})(document.querySelector('.cmp')),
     })`);
-    check(p390.barH <= 105 && p390.cfgBtnsVisible && p390.audit.length === 0, `390 px phone on-wrist grid bar fits on 2 rows (${p390.barH}px), Configure visible in cells, audit clean (${p390.audit.join('; ') || 'ok'})`);
+    check(p390.scene === 'studio' && p390.barH <= 105 && p390.cfgBtnsVisible && p390.audit.length === 0, `390 px phone on-wrist grid defaults to studio, bar fits on 2 rows (${p390.barH}px), Configure visible in cells, audit clean (${p390.audit.join('; ') || 'ok'})`);
     await clickEl(`document.querySelector('button.cmp-wrist-set')`);
     await settle();
     const p390WristMenu = await ev(`(() => {

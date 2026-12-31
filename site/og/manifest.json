@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "7d54513ab7aab298",
-  "sha": "9ba45f6bf6697289"
+  "input": "6c03c385ff625d3b",
+  "sha": "b2e50495310241c1"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -146,7 +146,7 @@
   },
   "horage-supersede": {
    "input": "a7421d756272840c",
-   "sha": "c395ee3654846984"
+   "sha": "e5aca4dd219c220e"
   },
   "hydroconquest-2026": {
    "input": "dfafca09e559975e",
@@ -322,15 +322,15 @@
   },
   "tudor-royal-30": {
    "input": "c284f113a84ac464",
-   "sha": "3d9fffacebf12cc8"
+   "sha": "777826e2c557ddde"
   },
   "tudor-royal-36": {
    "input": "fca6ea216713be8f",
-   "sha": "ce53738492ac10b2"
+   "sha": "b6929bd3d2b77784"
   },
   "tudor-royal-gold": {
    "input": "03e46aa5aceb5599",
-   "sha": "f2269bf2c5cd1435"
+   "sha": "8e8a3800c12ddd88"
   },
   "ug-polerouter": {
    "input": "8f43ddd650da193d",
@@ -458,23 +458,23 @@
   },
   "tudor-royal-gold--reimagined-plated-18k": {
    "input": "f54030fdd438b371",
-   "sha": "9d0283b858a00382"
+   "sha": "d612f70c6fafe076"
   },
   "tudor-royal-gold--reimagined-plated-24k": {
    "input": "48183369d2cc5203",
-   "sha": "b0a4499330bed5bc"
+   "sha": "1b83047fe7040b19"
   },
   "tudor-royal-gold--reimagined-plated-18k-champagne": {
    "input": "c1ea6e3c2fea06f6",
-   "sha": "7ce7913eea01b415"
+   "sha": "f9f23ba6bab6c03d"
   },
   "tudor-royal-gold--reimagined-plated-24k-champagne": {
    "input": "57f22c4401c1559d",
-   "sha": "9451ed65bb341548"
+   "sha": "6da1b2d3b6ace2ad"
   },
   "horage-supersede-dual-time": {
    "input": "daf90e7766ecff0c",
-   "sha": "2045d5e7f575e85c"
+   "sha": "94d83631170a3a17"
   }
  },
  "brands": {
@@ -527,8 +527,8 @@
    "sha": "fe069e4e169a5861"
   },
   "aera": {
-   "input": "be8e9e6a4e290887",
-   "sha": "c0ea6ab24d837fb3"
+   "input": "8a9f4ca25c6046c9",
+   "sha": "88252433a3ad43fa"
   },
   "aerowatch": {
    "input": "c44776ce72752022",

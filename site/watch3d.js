@@ -86,8 +86,22 @@
   named('Watch', picker).append(tally);
   // The list proper (js/watch-list.js), which stands in for the menu once it has loaded, here and in full screen.
   let listFace = { sync() {}, close() {} };
+  let coolFilterAsked = false, steelFilterAsked = false;
+  const readListFilters = q => {
+    coolFilterAsked = !!(q && q.get('cool') === '1');
+    steelFilterAsked = !!(q && q.get('steel') === '904l');
+  };
+  const listFilters = {
+    get: () => ({ cool: coolFilterAsked, steel: steelFilterAsked }),
+    set: ({ cool, steel }) => {
+      coolFilterAsked = !!cool; steelFilterAsked = !!steel;
+      act();
+      if (on) mark(false);
+      else dials.address({ cool: coolFilterAsked ? '1' : null, steel: steelFilterAsked ? '904l' : null });
+    },
+  };
   const listKit = import('./js/watch-list.js'), rowOf = id => window.WBMRow(id);
-  listKit.then(m => { listFace = m.dressSelect(picker, { row: f => rowOf(WATCHES[f].id), count: countWords, beside: () => stage }); })
+  listKit.then(m => { listFace = m.dressSelect(picker, { row: f => rowOf(WATCHES[f].id), count: countWords, beside: () => stage, filters: listFilters }); })
     .catch(err => console.warn('The watch list stays a plain menu.', err));
   // On a wide window the page is one dark room (js/room.js, room.css), which draws the name, the prices and the controls from what
   // is known here. Made at the end of this file; null until its file is here, and off on a smaller window.
@@ -103,7 +117,9 @@
   // the page, like the Configure button. Links are to where each figure was read.
   const cost = document.createElement('div');
   cost.id = 'dialPrice'; cost.className = 'dial-price'; cost.hidden = true;
-  cap.after(cost);
+  const steelLine = document.createElement('p');
+  steelLine.id = 'dialSteel'; steelLine.className = 'dial-steel'; steelLine.hidden = true;
+  cap.after(steelLine, cost);
   const bit = (tag, ...kids) => { const e = document.createElement(tag); e.append(...kids.filter(Boolean)); return e; };
   const from = (source, url) => {
     if (!url) return source;
@@ -117,6 +133,9 @@
   function priced() {
     tellRoom();
     const id = idOf(dials.current()), P = prices(), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn, allOf(id));
+    const st = steelNow();
+    steelLine.hidden = !st;
+    if (st) steelLine.replaceChildren(bit('span', st.word), ' ', st.detail), steelLine.firstChild.className = 'tag st';
     cost.hidden = !d;
     if (!d) return;
     const U = window.WBMUsd;
@@ -239,16 +258,18 @@
   let nightAsked = false;
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
   // wrist (130 to 230); ?from=far, above, side, cuff, hand or handback is the camera stop. Kept in the address while the watch is worn.
-  // ?arm=, ?skin=, ?hair=, ?ring=, ?shirt=, ?cloth= and ?cuff= are which arm, its skin tone and hair, wedding band, sleeve, its cloth and how far
+  // ?arm=, ?skin=, ?hair=, ?ring=, ?wear= (worn), ?shirt=, ?cloth= and ?cuff= are which arm, its skin tone and hair, wedding band, sleeve, its cloth and how far
   // its cuff is pulled (kit/wrist-look.js); the stage says what they came to. Older addresses have a garment in ?shirt= and ?sleeve=.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   let wristAsked = false, wristStop = null, wristLook = {};
-  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, scene: w.scene, shirt: w.shirt, ...(w.shirt === 'none' ? {} : { cloth: w.cloth }), ...(w.cuffed ? { cuff: w.cuff } : {}), ...(w.plainHair ? {} : { hair: w.hair }) });   // the first arm goes unsaid, and hair as it was before there was a choice
+  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, ...(w.wear === 'worn' ? { wear: w.wear } : {}), scene: w.scene, shirt: w.shirt, ...(w.shirt === 'none' ? {} : { cloth: w.cloth }), ...(w.cuffed ? { cuff: w.cuff } : {}), ...w.words, ...(w.plainHair ? {} : { hair: w.hair }) });   // the first arm goes unsaid, and hair as it was before there was a choice
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
     wristStop = wristAsked && ['far', 'above', 'side', 'cuff', 'hand', 'handback'].includes(from) ? from : null;
-    wristLook = {}; if (wristAsked) for (const k of ['scene', 'arm', 'skin', 'hair', 'ring', 'shirt', 'sleeve', 'cloth', 'cuff']) if (q.get(k)) wristLook[k] = q.get(k);
+    wristLook = {}; if (wristAsked) for (const k of ['scene', 'lit', 'sun', 'bright', 'warm', 'arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff']) if (q.get(k)) wristLook[k] = q.get(k);
+    if (wristAsked) for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';   // an address that says nothing of the light means the room's own
+    if (wristAsked && wristLook.ring) wristLook.wear ||= 'new';   // and a band with no word of its wear is a new one
     if (wristAsked > 1 && !wristLook.arm) wristLook.arm = 'm';   // an address with a size and no arm was copied from the first one,
     if (wristAsked > 1 && !wristLook.shirt) wristLook.shirt = 'tee';   // and one with no shirt before there were any
     if (wristLook.shirt) { wristLook.usual = 'usual'; if (!wristLook.cuff) wristLook.cuff = 'back'; }   // a cuff was always pushed back before it could be moved
@@ -366,6 +387,8 @@
     if (lightAsked.low) u.set('display', 'low');
     if (sharpAsked) u.set('look', 'sharp');
     if (shotAsked) u.set('shot', '1');
+    if (steelFilterAsked) u.set('steel', '904l');
+    if (coolFilterAsked) u.set('cool', '1');
     // Preserve frozen screenshot clock params when present.
     try {
       const cur = new URLSearchParams(location.search);
@@ -445,13 +468,14 @@
       view.closest('.dial-ctl').after(optPicker.el);
     }
     optPicker.show(sold, handle.model);
-    openOpts(!shotAsked && (optsByHand || (optsOpen() && (beside.matches || inRoom()))));
+    openOpts(!shotAsked && !optsAside && (optsByHand || (optsOpen() && (beside.matches || inRoom()))));
   }
   // Configure is open to begin with where it stands beside the watch (style.css), under the lists; where it would push the watch
   // or itself off the first screen, only once its button is pressed. The dark room (js/room.js) has a place for it at every size.
   // Closed, it stays closed for the visit.
   const SHUT = 'wbm-configure-closed', beside = matchMedia('(min-width:860px) and (min-height:440.02px)');
   let optsByHand = false, optsShut = false;
+  let optsAside = false;   // another menu of the dark room has taken its turn: closed, but not by the reader, so nothing is kept of it
   try { optsShut = sessionStorage.getItem(SHUT) === '1'; } catch (e) { /* no storage */ }
   const optsOpen = () => !optsShut;
   function keepOpts(open) {
@@ -460,7 +484,7 @@
   }
   /** The reader opens or closes it. */
   function wantOpts(open) {
-    keepOpts(open); optsByHand = open; openOpts(open);
+    keepOpts(open); optsByHand = open; optsAside = false; openOpts(open);
     if (!open) return;
     optPicker.focus();
     optPicker.el.scrollIntoView({ block: 'nearest' });
@@ -677,7 +701,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null, back: null, steel: null, cool: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -965,7 +989,7 @@
       watchList: {
         items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, also: sizesOf(f).map(s => s.watch) })), onPick: id => pickFace(faceOf(id)),
         words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
-        dress: (select, o) => listKit.then(m => m.dressSelect(select, { row: rowOf, count: countWords, ...o })),
+        dress: (select, o) => listKit.then(m => m.dressSelect(select, { row: rowOf, count: countWords, filters: listFilters, ...o })),
       },
       priceOf: (id, worn) => (prices() ? prices().short(id, worn) : ''),
       // Full screen has its own Share / Copy link button on the watch row.
@@ -1035,6 +1059,8 @@
       wristAsked = cell.wrist.mm || true;
       wristStop = cell.wrist.stop && cell.wrist.stop !== 'wearer' ? cell.wrist.stop : null;
       wristLook = lookOfWrist(cell.wrist);
+      for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';
+      if (wristLook.ring) wristLook.wear ||= 'new';
     } else {
       wristAsked = true; wristStop = null; wristLook = {};
     }
@@ -1087,7 +1113,6 @@
       const ask = askedNow ? kitOf.readCompare(askedNow, IDS) : {
         items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }],
         mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null,
-        overlayHow: 'layers', wipeAt: 0.5, wristBands: 'one', wristOutlines: true,
         ...wristNow,
       };
       if (comparing !== mine) return;
@@ -1175,7 +1200,7 @@
     if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
     freed = null;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, lit: null, sun: null, bright: null, warm: null, arm: null, skin: null, ring: null, wear: null, shirt: null, sleeve: null, cloth: null, cuff: null, hair: null }); return; }
     controls(true);
     mark(false);
     open();
@@ -1225,10 +1250,10 @@
     const text = (model ? (ref ? `${ref}. ${desc}` : desc) : about && about.caption || cap.textContent).replace(/[.\s]*$/, '');
     return {
       handle: up, waiting: on && !up && failRow.hidden, flat: !on, worn: on && !!wristAsked, backCompare: !!(on && wristAsked && fromCmp), brand: w ? w.brand : '', name: w ? w.name : face,
-      cool: coolNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref, made,
+      cool: coolNow(), steel: steelNow(), said: text ? text + '.' + note : '', hint: about ? about.hint : '', ref, made,
       price: d ? { kind: d.kind, price: d.price } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
-      configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && / versions$/.test(rowOf(id).choices),
+      configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && !optsAside && / versions$/.test(rowOf(id).choices),
       straps: up && about.straps || [], strap: up && up.strap, pinned: dials.pinned() === face, share: copyBtn && copyBtn.dataset.label || 'Copy link',
     };
   }
@@ -1237,6 +1262,12 @@
     const id = on && idOf(dials.current()), C = window.WBMCool, up = handle && !pending && handle.about && handle.about.id === id;
     const c = C && id ? C.of(id, up ? handle.options && (wornBy(id).ref || handle.model) : refOf(id)) : null;
     return c && { ...c, id, seen: c.here && !wristAsked && (view.value || turnedFrom) === c.view };
+  }
+  // 904L steel (js/steel.js): follows the watch and version showing under Configure.
+  function steelNow() {
+    const id = on && idOf(dials.current()), S = window.WBMSteel, up = handle && !pending && handle.about && handle.about.id === id;
+    const ref = up ? (handle.options ? (wornBy(id).ref || handle.model) : null) : refOf(id);
+    return S && id ? S.of(id, ref) : null;
   }
   const look = name => { view.value = name; view.dispatchEvent(new Event('change', { bubbles: true })); };
   let coolAsked = null;   // the watch whose button was pressed while it was loading, and has to change its version first: open() does it then
@@ -1253,7 +1284,7 @@
   const roomPick = face => { if (on) pickFace(face); else { act(); dials.choose(face); } };
   if (!shotAsked) import('./js/room.js').then(m => {
     room = m.makeRoom({
-      stage, view, info: roomInfo, count: countWords, current: () => idOf(lineOf(dials.current())) || '',
+      stage, view, info: roomInfo, count: countWords, current: () => idOf(lineOf(dials.current())) || '', filters: listFilters,
       rows: () => [...picker.options].map(o => ({ ...rowOf(idOf(o.value)), value: idOf(o.value) })),
       act: {
         pick: id => roomPick(faceOf(id)),
@@ -1261,7 +1292,7 @@
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
         view: look, cool: showCool, backCompare: backToCompare,
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
-        configure: wantOpts, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
+        configure: wantOpts, aside: yes => { if (optsAside !== yes) { optsAside = yes; opts(); } }, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },
     });
     opts();   // on a phone, open to begin with now that it has a place
@@ -1291,6 +1322,9 @@
       inPop = true; back(); inPop = false; return;
     }
     const qs = new URLSearchParams(location.search);
+    readListFilters(qs);
+    if (room) room.refreshList();
+    listFace.sync();
     if (pw) {
       inPop = true; quiet = false;
       const v = qs.get('view');
@@ -1317,6 +1351,7 @@
   // Legacy ?full=1&dial=<slug> opens that watch and upgrades the address bar to /watch/<id>/.
   // Bare home page (/) opens a random watch quietly without changing the address bar.
   let asked = null; try { asked = new URLSearchParams(location.search); } catch (e) {}
+  readListFilters(asked);
   const initialWatchId = pathWatchId();
   if (comparePath(location.search)) compare(location.search);
   else if (initialWatchId || (asked && asked.get('full') === '1')) {

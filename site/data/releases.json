@@ -1,12 +1,100 @@
 [
  {
-  "id": 307,
+  "id": 319,
   "date": "2026-12-30",
   "title": "Compare watches on the wrist",
   "notes": [
    "The compare view now has an On wrist switch beside Watch only (or press W), and opening Compare from the wrist view starts on the wrist with your wrist settings kept.",
-   "Compare up to four watches side by side on the same arm at the same scale, or overlay them on skin with layers, a draggable split wipe, or a quick flip (X key).",
-   "Wrist size, arm, sleeve, cuff, skin tone, hair and scene are shared across every watch in the comparison, while Configure still changes one watch at a time."
+   "Compare up to four watches side by side on the same arm at the same scale on the plain studio backdrop, with Scene, Light, Camera and Wrist settings shared across every cell while Configure still changes one watch at a time."
+  ]
+ },
+ {
+  "id": 318,
+  "date": "2026-12-30",
+  "title": "A wedding band that has been worn",
+  "notes": [
+   "Wrist settings has a new row, Band wear. New is the polished band as before; Worn has the fine scratches and the softer shine that years on a finger give it."
+  ]
+ },
+ {
+  "id": 316,
+  "date": "2026-12-30",
+  "title": "Steel looks like steel on the wrist",
+  "notes": [
+   "On the wrist, steel used to go flat and a little beige. Now brushed steel shows its grain with a bright and a dark side, and polished steel and gold have real highlights next to real blacks, in every room.",
+   "The rings got the same treatment: a polished band is a mirror now, and shows the fingers around it."
+  ]
+ },
+ {
+  "id": 314,
+  "date": "2026-12-30",
+  "title": "A closer Horage Supersede Date",
+  "notes": [
+   "I checked the Supersede Date part by part against photographs. The ring round the dial is now polished and mirrors the dial, the crown has the right teeth and a sharper H, and it glows turquoise at night.",
+   "The Dual Time gets the same crown."
+  ]
+ },
+ {
+  "id": 315,
+  "date": "2026-12-30",
+  "title": "Steel stays steel on phones",
+  "notes": [
+   "On a phone or tablet, a watch shown after the Horage Supersede Date could turn black. That is fixed."
+  ]
+ },
+ {
+  "id": 313,
+  "date": "2026-12-30",
+  "title": "Choose the light on the wrist",
+  "notes": [
+   "On the wrist, Scene now has the light too: a sunny day, window light, overcast, golden hour, blue hour, full moon, new moon, a desk lamp, candlelight and more. The studio has all of them.",
+   "You can move the sun, the moon or the lamp and watch the shadows go round, and make it brighter, darker, warmer or cooler. The link you share keeps it.",
+   "By a new moon you see only the lume, and it slowly fades the way real lume does."
+  ]
+ },
+ {
+  "id": 312,
+  "date": "2026-12-30",
+  "title": "A closer Tudor Royal",
+  "notes": [
+   "I went over the Royal 40 part by part beside Tudor's pictures and photographs of the real watch. Its case back now has the right shape and all of its engraving, and the hands, dial colors and printing are closer to the real thing.",
+   "The 36 and 30 mm get the same dials, hands and crown."
+  ]
+ },
+ {
+  "id": 307,
+  "date": "2026-12-30",
+  "title": "Scene and Camera menus",
+  "notes": [
+   "The 3D view has two new menus on the left. Scene has the room and the light, and Camera has every angle, the zoom and the turn.",
+   "Only one menu opens at a time now, and the watch moves over so nothing covers it on a computer.",
+   "The buttons along the bottom are easier to see, and each has a mark beside its word."
+   ]
+  },
+  {
+  "id": 308,
+  "date": "2026-12-30",
+  "title": "The Tudor Royal gets its mirror polish",
+  "notes": [
+   "The Royal's polished steel looked flat and a little fuzzy. Now the bezel, the sides of the case, the slim links and the clasp show crisp black and white reflections that sweep across as you turn it, like the Datejust and the Supersede Date.",
+   "It's the whole line: 40, 36 and 30 mm, steel, steel and gold, and the gold-plated versions I made up."
+  ]
+ },
+ {
+  "id": 305,
+  "date": "2026-12-30",
+  "title": "A plain studio in the wrist view",
+  "notes": [
+   "Wrist settings has two more scenes: a photographer's backdrop in charcoal or in stone, with nothing behind the watch to distract you."
+  ]
+ },
+ {
+  "id": 304,
+  "date": "2026-12-30",
+  "title": "Filter by 904L steel",
+  "notes": [
+   "Choose a watch and Picks now have a 904L steel filter for the watches whose makers confirm 904L steel, and it works alongside Cool movements.",
+   "Each watch's page shows a small 904L steel tag with the maker's own words for the alloy, following the version you pick under Configure and marking two-tone models as steel parts only."
   ]
  },
  {

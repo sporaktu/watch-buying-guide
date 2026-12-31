@@ -206,7 +206,9 @@ const LIT = `
     e += mix( vec3( 3.1, 3.4, 3.5 ), vec3( 0.07, 0.09, 0.17 ), dusk ) * max( dot( n, w ), 0.0 ) * max( w.z, 0.0 ) / d2 * ${f((ROOF[1] - ROOF[0]) * (ROOF[3] - ROOF[2]) / Math.PI)};
     e += mix( vec3( 0.24, 0.205, 0.155 ), vec3( 0.058, 0.044, 0.031 ), dusk ) * ( 1.0 - 0.25 * n.z );
     e += max( - n.z, 0.0 ) * mix( vec3( 0.95, 0.90, 0.80 ), vec3( 0.045, 0.034, 0.022 ), dusk );      // off the table and the boards, up to the ceiling
+    #ifndef STEEL
     if ( glare > 1.0 ) e += mix( 0.2, 0.01, dusk );      // and for the arm in what the steel mirrors (LEAST)
+    #endif
     vec3 l; float lamp = mix( 0.36, 0.46, dusk );
     ${sum(LAMPS, (p) => `l = ${v3(p)} - p; d2 = dot( l, l ) + 0.03; e += lamp * vec3( 1.0, 0.71, 0.45 ) * ( 0.3 + 0.7 * max( dot( n, l * inversesqrt( d2 ) ), 0.0 ) ) / d2;`)}
     l = ${v3([STOVE[0], STOVE[1] - 0.3, STEP[1] + 0.34])} - p; d2 = dot( l, l ) + 0.12; e += vec3( 0.105, 0.042, 0.010 ) * ( 0.25 + 0.75 * max( dot( n, l * inversesqrt( d2 ) ), 0.0 ) ) / d2;
@@ -282,7 +284,9 @@ const material = (state) => new THREE.ShaderMaterial({
         o += extra;
         if ( glare > 1.0 ) {      // for the steel: calmer in colour, and never black
           float l = dot( o, vec3( 0.2126, 0.7152, 0.0722 ) ); o = mix( o, vec3( l ), mix( 0.45, 0.6, dusk ) );
+          #ifndef STEEL
           o += max( mix( ${f(LEAST[1])}, ${f(LEAST[0])}, smoothstep( -0.6, 0.1, vP.z ) ) * mix( 1.0, 0.05, dusk ) - l, 0.0 ) * vec3( 1.0, 0.985, 0.95 );
+          #endif
         }
         gl_FragColor = vec4( o * gain, far );
       }`,

@@ -155,7 +155,8 @@ export async function makeBench(canvas, options) {
   let touched = null;   // the seat last turned or zoomed by hand: the others go to it when they are linked
   const size = { w: 0, h: 0, ratio: 1, cut: 1 };
   let wristOn = false, wristCmp = null, wristKit = null, wristStop = 'wearer', wristTicket = 0;
-  let overlayHow = 'layers', wipeAt = 0.5, wipePair = [0, 1], flipIndex = 0, wristOutlines = true, wristBands = 'one';
+  const sceneParts = new Map();
+  const addSceneSection = (part) => { sceneParts.set(part.id, part); options.onSceneSections?.(); };
 
   // ---- Light: the stage's, without a watch's own changes to it (about.light), so all are compared in the same light ----
   function relight(anew) {
@@ -170,6 +171,7 @@ export async function makeBench(canvas, options) {
     display.set(on);
     scene.environment = on ? display.room : dayRoom;
     if (!on) scene.environmentRotation.set(0, 0, 0);
+    renderer.toneMappingExposure = 1.0;
     renderer.setClearColor(on ? GROUND : 0x000000, on ? 1 : 0);
     night.clearSet();
     for (const [k, l] of Object.entries(lamps)) {
@@ -198,13 +200,24 @@ export async function makeBench(canvas, options) {
     dirty = true;
   }
 
-  /** Restores the kit's base day lamps before wrist.light(lamps) applies the wrist room's lighting. */
+  /** Restores the kit's base day lamps and exposure before wrist.light(lamps) applies the wrist room's lighting. */
   function resetKitLamps() {
     for (const [k, l] of Object.entries(lamps)) {
       l.color.copy(kitLight[k].color); l.position.copy(kitLight[k].position);
       l.intensity = kitLight[k].strength;
     }
     scene.environmentIntensity = 1;
+    renderer.toneMappingExposure = 1.0;
+  }
+  /** Applies the wrist's active light & lamps cleanly to the scene and night rig. */
+  function relitWrist(redress = true) {
+    resetKitLamps();
+    wristCmp.light(lamps);
+    night.mood = wristCmp.mood;
+    night.lampsSet();
+    if (redress) dress();
+    wristCmp.evening(night.level);
+    dirty = true;
   }
   /** Switches between watch-only and on-wrist in place without reloading any watches. */
   async function setWrist(on, opts = {}) {
@@ -213,11 +226,16 @@ export async function makeBench(canvas, options) {
       if (!wristOn) return true;
       wristOn = false;
       night.adopt(null);
-      if (wristCmp) wristCmp.close(seats);
+      if (wristCmp) {
+        if (wristCmp.look.lit) { night.set(0, true); wristCmp.turned(); }
+        wristCmp.close(seats);
+      }
       night.mood = null;
+      renderer.toneMappingExposure = 1.0;
       overlay.rest();
       camera.near = FAR - DEPTH; camera.far = FAR + DEPTH; camera.up.set(0, 1, 0);
       relight(true);
+      options.onSceneSections?.();
       dirty = true;
       return true;
     }
@@ -225,14 +243,14 @@ export async function makeBench(canvas, options) {
     if (disposed || mine !== wristTicket) return false;
     if (!wristCmp) {
       wristCmp = wristKit.makeWristCompare({
-        renderer, scene, camera, lamps, quality, askedLook: opts.look,
+        renderer, scene, camera, lamps, quality, askedLook: opts.look, frozen, addSceneSection,
         onSettingsChange: (what) => options.onWristSetting?.(what),
       });
     }
     const stop = opts.stop && wristKit.WRIST_STOPS[opts.stop] ? opts.stop : wristStop;
     if (wristOn) {
       let changed = false;
-      if (opts.look && Object.keys(opts.look).length) changed = await wristCmp.applyLook(opts.look, seats, root) || changed;
+      if (opts.look && Object.keys(opts.look).length) changed = await setWristLook(opts.look, false) || changed;
       if (disposed || mine !== wristTicket) return false;
       if (typeof opts.mm === 'number' && opts.mm > 1) changed = wristCmp.applySize(opts.mm, seats, root) || changed;
       if (opts.stop && wristKit.WRIST_STOPS[opts.stop] && opts.stop !== wristStop) {
@@ -241,7 +259,7 @@ export async function makeBench(canvas, options) {
         if (!opts.keepPoses) for (const s of seats) s.wristPose = wristKit.wristPoseOf(wristStop);
         changed = true;
       }
-      if (changed) { dress(); dirty = true; }
+      if (changed) { relitWrist(true); }
       return true;
     }
     night.adopt(null);
@@ -255,40 +273,52 @@ export async function makeBench(canvas, options) {
       for (const s of seats) s.wristPose = wristKit.wristPoseOf(wristStop);
     }
     overlay.rest();
+    if (wristCmp.look.lit) { night.set(wristCmp.hour, true); wristCmp.turned(); }
     night.mood = wristCmp.mood;
     renderer.setClearColor(0x000000, 1);
     night.clearSet();
     night.lampsSet();
     dress();
     wristCmp.evening(night.level);
+    options.onSceneSections?.();
     slow.n = slow.t = 0;
     dirty = true;
     return true;
   }
   async function setWristLook(patch, passing = false) {
     if (!wristCmp) return false;
-    if (wristOn) resetKitLamps();
-    const ok = await wristCmp.applyLook(patch, seats, root, passing);
-    if (wristOn && !disposed) {
-      if (ok) {
-        resetKitLamps();
-        wristCmp.lamps();
-        night.mood = wristCmp.mood;
-        night.lampsSet();
-        dress();
-        wristCmp.evening(night.level);
-        dirty = true;
+    if (patch.lit === 'day' || patch.lit === 'dusk') {
+      const { lit, ...rest } = patch;
+      if (wristOn) {
+        setNight(lit === 'dusk');
+        if (Object.keys(rest).length) await setWristLook(rest, passing);
       } else {
-        wristCmp.lamps();
-        night.lampsSet();
+        await wristCmp.applyLook({ ...rest, lit: '' }, seats, root, passing);
+        wristCmp.turned();
+        night.set(lit === 'dusk' ? 1 : 0, true);
+        relight();
       }
+      return true;
     }
-    return ok;
+    const ok = await wristCmp.applyLook(patch, seats, root, passing);
+    if (!ok || !wristOn || disposed) return ok;
+    const light_ = wristCmp.turned();
+    if (light_ === 'anew') {
+      night.set(wristCmp.hour === null ? (night.on ? 1 : 0) : wristCmp.hour, true);
+      wristCmp.syncMaps();
+      relitWrist(true);
+    } else if (light_) {
+      if (!passing) wristCmp.syncMaps();
+      relitWrist(!passing);
+    } else {
+      relitWrist(true);
+    }
+    return true;
   }
   function setWristSize(mm) {
     if (!wristCmp) return false;
     const ok = wristCmp.applySize(mm, seats, root);
-    if (ok && wristOn && !disposed) { dress(); wristCmp.evening(night.level); dirty = true; }
+    if (ok && wristOn && !disposed) { relitWrist(true); }
     return ok;
   }
   function setWristStop(stop) {
@@ -641,9 +671,9 @@ export async function makeBench(canvas, options) {
   const lit = (seat) => seat.group && seat.rect && (mode === 'side' || (seat.shown && seat.opacity > 0));
   const setBands = (seat, vis) => { if (seat.group) for (const c of seat.group.children) if (BAND.test(c.name)) c.visible = vis; };
   function drawWristFrame(when) {
-    const show = seats.filter(s => s.group && s.rect && (mode === 'side' || overlayHow !== 'layers' || (s.shown && s.opacity > 0)));
+    const show = seats.filter(s => s.group && s.rect);
     drawn.triangles = drawn.calls = 0;
-    wristCmp.evening(night.level);
+    if (wristCmp.evening(night.level)) night.set(night.level, true);
     if (show.length) show[frames++ % show.length].due = true;
     if (!raf) for (const s of show) s.due = true;
     for (const s of [...show]) {
@@ -654,116 +684,70 @@ export async function makeBench(canvas, options) {
     renderer.setRenderTarget(null);
     renderer.setScissorTest(false);
     frameBox(0, 0, buf.x, buf.y);
+    renderer.clear();
 
-    if (mode === 'side' || !show.length) {
-      renderer.clear();
-      for (const s of show) setBands(s, true);   // on the wrist in a grid every watch wears its band
-      const boxes = show.map(s => part(s, buf.x, buf.y));
-      const maxVW = boxes.reduce((m, b) => Math.max(m, b[2]), 0), maxVH = boxes.reduce((m, b) => Math.max(m, b[3]), 0);
-      const allowSS = aaTier.ss > 1 && (!aaTier.lowDprOnly || size.ratio < 1.5);
-      let ss = allowSS ? aaCut : 1;
-      const capPx = aaTier.maxWristTilePx || aaTier.maxTilePx;
-      if (ss > 1 && maxVW > 0 && maxVH > 0) {
-        ss = Math.min(ss, Math.sqrt(capPx / (maxVW * maxVH)), maxTex / maxVW, maxTex / maxVH);
-        if (ss < 1.15) ss = 1;
-      }
-      const rtSamples = Math.min(aaTier.samples, maxSamples);
-      const freeCapH = !linked && show.length > 2 ? 360 : undefined;
-      if (show.length && ss > 1) {
-        const rtW = Math.max(1, Math.round(maxVW * ss)), rtH = Math.max(1, Math.round(maxVH * ss));
-        const rt = ensureTileRT(rtW, rtH, rtSamples);
-        activeAA = { ss: +ss.toFixed(3), samples: rtSamples, tileRT: [rtW, rtH] };
-        const auto = renderer.autoClear;
-        let linkedDone = false;
-        for (let i = 0; i < show.length; i++) {
-          const s = show[i], [vx, vy, vw, vh] = boxes[i];
-          if (vw < 1 || vh < 1) continue;
-          const tw = Math.min(rtW, Math.max(1, Math.round(vw * ss))), th = Math.min(rtH, Math.max(1, Math.round(vh * ss)));
-          const camInfo = wristCmp.lookSeat(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio);
-          if (!linked || !linkedDone) { wristCmp.prepareBackdrop(camInfo, tw, th, { shared: true, ...(freeCapH ? { capH: freeCapH } : {}) }); linkedDone = true; }
-          wristCmp.prepareSeat(s);
-          rt.viewport.set(0, 0, tw, th); rt.scissorTest = false;
-          renderer.setScissorTest(false);
-          renderer.setRenderTarget(rt);
-          paint(s);
-          renderer.setRenderTarget(null);
-          renderer.setScissorTest(true);
-          frameBox(vx, vy, vw, vh, true);
-          blitMat.uniforms.map.value = rt.texture;
-          blitMat.uniforms.uvMax.value.set(tw / rtW, th / rtH);
-          blitMat.uniforms.off.value.set(0.25 * (tw / vw) / rtW, 0.25 * (th / vh) / rtH);
-          blitMat.uniforms.clampMin.value.set(0.5 / rtW, 0.5 / rtH);
-          blitMat.uniforms.clampMax.value.set((tw - 0.5) / rtW, (th - 0.5) / rtH);
-          renderer.autoClear = false;
-          renderer.render(blitScene, blitCamera);
-          renderer.autoClear = auto;
-        }
+    for (const s of show) setBands(s, true);   // on the wrist in a grid every watch wears its band
+    const boxes = show.map(s => part(s, buf.x, buf.y));
+    const maxVW = boxes.reduce((m, b) => Math.max(m, b[2]), 0), maxVH = boxes.reduce((m, b) => Math.max(m, b[3]), 0);
+    const allowSS = aaTier.ss > 1 && (!aaTier.lowDprOnly || size.ratio < 1.5);
+    let ss = allowSS ? aaCut : 1;
+    const capPx = aaTier.maxWristTilePx || aaTier.maxTilePx;
+    if (ss > 1 && maxVW > 0 && maxVH > 0) {
+      ss = Math.min(ss, Math.sqrt(capPx / (maxVW * maxVH)), maxTex / maxVW, maxTex / maxVH);
+      if (ss < 1.15) ss = 1;
+    }
+    const rtSamples = Math.min(aaTier.samples, maxSamples);
+    const freeCapH = !linked && show.length > 2 ? 360 : undefined;
+    if (show.length && ss > 1) {
+      const rtW = Math.max(1, Math.round(maxVW * ss)), rtH = Math.max(1, Math.round(maxVH * ss));
+      const rt = ensureTileRT(rtW, rtH, rtSamples);
+      activeAA = { ss: +ss.toFixed(3), samples: rtSamples, tileRT: [rtW, rtH] };
+      const auto = renderer.autoClear;
+      let linkedDone = false;
+      for (let i = 0; i < show.length; i++) {
+        const s = show[i], [vx, vy, vw, vh] = boxes[i];
+        if (vw < 1 || vh < 1) continue;
+        const tw = Math.min(rtW, Math.max(1, Math.round(vw * ss))), th = Math.min(rtH, Math.max(1, Math.round(vh * ss)));
+        const camInfo = wristCmp.lookSeat(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio);
+        if (!linked || !linkedDone || wristCmp.plain) { wristCmp.prepareBackdrop(camInfo, tw, th, { shared: true, ...(freeCapH ? { capH: freeCapH } : {}) }); linkedDone = true; }
+        wristCmp.prepareSeat(s);
+        rt.viewport.set(0, 0, tw, th); rt.scissorTest = false;
         renderer.setScissorTest(false);
-        frameBox(0, 0, buf.x, buf.y);
-      } else {
-        if (tileRT) restTile();
-        activeAA = { ss: 1, samples: 4 };
-        let linkedDone = false;
-        for (let i = 0; i < show.length; i++) {
-          const s = show[i], [vx, vy, vw, vh] = boxes[i];
-          if (vw < 1 || vh < 1) continue;
-          const camInfo = wristCmp.lookSeat(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio);
-          if (!linked || !linkedDone) { wristCmp.prepareBackdrop(camInfo, vw, vh, { shared: true, ...(freeCapH ? { capH: freeCapH } : {}) }); linkedDone = true; }
-          wristCmp.prepareSeat(s);
-          renderer.setRenderTarget(null);
-          renderer.setScissorTest(true);
-          frameBox(vx, vy, vw, vh, true);
-          paint(s);
-        }
-        renderer.setScissorTest(false);
-        frameBox(0, 0, buf.x, buf.y);
+        renderer.setRenderTarget(rt);
+        paint(s);
+        renderer.setRenderTarget(null);
+        renderer.setScissorTest(true);
+        frameBox(vx, vy, vw, vh, true);
+        blitMat.uniforms.map.value = rt.texture;
+        blitMat.uniforms.uvMax.value.set(tw / rtW, th / rtH);
+        blitMat.uniforms.off.value.set(0.25 * (tw / vw) / rtW, 0.25 * (th / vh) / rtH);
+        blitMat.uniforms.clampMin.value.set(0.5 / rtW, 0.5 / rtH);
+        blitMat.uniforms.clampMax.value.set((tw - 0.5) / rtW, (th - 0.5) / rtH);
+        renderer.autoClear = false;
+        renderer.render(blitScene, blitCamera);
+        renderer.autoClear = auto;
+        wristCmp.see({ x: vx, y: vy, w: vw, h: vh });
       }
+      renderer.setScissorTest(false);
+      frameBox(0, 0, buf.x, buf.y);
     } else {
       if (tileRT) restTile();
-      const ovSS = aaTier.overlaySS > 1 ? Math.min(aaTier.overlaySS, aaCut) : 1;
-      activeAA = { ss: ovSS, samples: Math.min(aaTier.overlaySamples, maxSamples) };
-      size.scale = headScale(show[0]);
-      const primary = overlayHow === 'layers' ? (show.find(s => s.style === 'solid') || show[0]) : show[Math.min(flipIndex, show.length - 1)];
-      const r0 = show[0].rect;
-      const bw = Math.max(1, Math.round(r0.w * size.ratio * ovSS)), bh = Math.max(1, Math.round(r0.h * size.ratio * ovSS));
-      overlay.drawWrist(show, {
-        size, how: overlayHow, split: wipeAt, pair: wipePair, flipIndex, outlines: wristOutlines, ss: ovSS,
-        lookBase: () => {
-          const camInfo = wristCmp.lookSeat(show[0], r0.w, r0.h, { noShift: true });
-          wristCmp.prepareBackdrop(camInfo, bw, bh, { shared: true });
-        },
-        lookSeat: (s) => { wristCmp.lookSeat(s, r0.w, r0.h); },
-        paintBase: () => {
-          for (const s of seats) if (s.group) s.group.visible = false;
-          wristCmp.prepareOverlayBase(show, primary);
-          const hadSh = renderer.shadowMap.enabled;
-          lamps.key.shadow.map = primary.shadow;
-          renderer.shadowMap.enabled = !!primary.shadow;
-          renderer.shadowMap.needsUpdate = false;
-          renderer.render(scene, camera);
-          renderer.shadowMap.enabled = hadSh;
-          drawn.triangles += renderer.info.render.triangles; drawn.calls += renderer.info.render.calls;
-        },
-        depthArm: (s, on) => {
-          for (const o of seats) if (o.group) o.group.visible = false;
-          wristCmp.prepareOverlayDepth(s, primary, on);
-        },
-        paintWatch: (s) => {
-          // In Layers: default 'one' keeps only the primary watch's band so bands don't tangle while the wrist always wears one.
-          // In Flip/Wipe outline capture: heads only so silhouettes around the active watch stay clean.
-          setBands(s, overlayHow === 'layers' && (wristBands === 'all' || s === primary));
-          wristCmp.setArmVisible(false);
-          paint(s);
-          wristCmp.setArmVisible(true);
-        },
-        paintFullSeat: (s) => {
-          setBands(s, true);
-          const camInfo = wristCmp.lookSeat(s, r0.w, r0.h);
-          wristCmp.prepareBackdrop(camInfo, bw, bh, { shared: true });
-          wristCmp.prepareSeat(s);
-          paint(s);
-        },
-      });
+      activeAA = { ss: 1, samples: 4 };
+      let linkedDone = false;
+      for (let i = 0; i < show.length; i++) {
+        const s = show[i], [vx, vy, vw, vh] = boxes[i];
+        if (vw < 1 || vh < 1) continue;
+        const camInfo = wristCmp.lookSeat(s, Math.max(1, vw) / size.ratio, Math.max(1, vh) / size.ratio);
+        if (!linked || !linkedDone || wristCmp.plain) { wristCmp.prepareBackdrop(camInfo, vw, vh, { shared: true, ...(freeCapH ? { capH: freeCapH } : {}) }); linkedDone = true; }
+        wristCmp.prepareSeat(s);
+        renderer.setRenderTarget(null);
+        renderer.setScissorTest(true);
+        frameBox(vx, vy, vw, vh, true);
+        paint(s);
+        wristCmp.see({ x: vx, y: vy, w: vw, h: vh });
+      }
+      renderer.setScissorTest(false);
+      frameBox(0, 0, buf.x, buf.y);
     }
     if (night.level > 0) {
       wristCmp.mute(true);
@@ -858,32 +842,19 @@ export async function makeBench(canvas, options) {
   function glow(target) {
     const all = mode === 'overlay';
     if (wristOn && wristCmp) {
-      const ready = seats.filter(s => s.group && s.rect);
-      let show = ready;
-      if (all) {
-        if (overlayHow === 'flip') show = ready.length ? [ready[Math.min(flipIndex, ready.length - 1)]] : [];
-        else if (overlayHow === 'wipe' && ready.length >= 2) show = [ready[Math.min(wipePair[0] || 0, ready.length - 1)], ready[Math.min(wipePair[1] ?? 1, ready.length - 1)]];
-        else show = ready.filter(s => s.shown && s.opacity > 0 && s.style !== 'outline');
-      }
+      const show = seats.filter(s => s.group && s.rect);
       renderer.clear();
       renderer.autoClear = false;
       target.scissorTest = true;
-      show.forEach((s, idx) => {
+      for (const s of show) {
         const r = part(s, target.width, target.height);
-        if (all && overlayHow === 'wipe' && show.length === 2) {
-          const sx = Math.round(r[0] + r[2] * wipeAt);
-          if (idx === 0) target.scissor.set(r[0], r[1], Math.max(0, sx - r[0]), r[3]);
-          else target.scissor.set(sx, r[1], Math.max(0, r[0] + r[2] - sx), r[3]);
-          target.viewport.set(...r);
-        } else {
-          target.viewport.set(...r); target.scissor.set(...r);
-        }
+        target.viewport.set(...r); target.scissor.set(...r);
         renderer.setRenderTarget(target);
         for (const o of seats) if (o.group) o.group.visible = o === s;
         wristCmp.lookSeat(s, s.rect.w, s.rect.h, { muted: true });
         wristCmp.prepareSeat(s, { showBackdrop: false, showArm: true, muted: true });
         renderer.render(scene, camera);
-      });
+      }
       target.scissorTest = false;
       target.viewport.set(0, 0, target.width, target.height); target.scissor.copy(target.viewport);
       return;
@@ -946,35 +917,35 @@ export async function makeBench(canvas, options) {
     if (raf) draw();   // resizing clears the canvas
   }
   function setNight(on, now) {
+    if (wristOn && wristCmp && wristCmp.look.lit) {
+      wristCmp.clearLit();
+      night.set(0, true);
+      wristCmp.syncMaps();
+      relitWrist(true);
+    }
     night.set(on ? 1 : 0, now || reduced || frozen || !raf);
     relight();
     dirty = true;
   }
+  /** Day and night by turns; on the wrist returns to the room's own day or evening out of any light. */
+  function turnNight() {
+    setNight(!(wristOn && wristCmp && wristCmp.look.lit ? wristCmp.hour > 0.3 : night.on));
+  }
+  const isNight = () => night.on && !(wristOn && wristCmp && wristCmp.look.lit);
   canvas.addEventListener('webglcontextlost', () => { stop(); if (!disposed) options.onLost(); });
 
   relight(true);
   if (options.night) setNight(true, true);
 
   return {
-    seats, camera, renderer, addSeat, build, change, remove, turnBy, panBy, zoomBy, fly, setTurning, start, stop, resize, setNight,
+    seats, camera, renderer, addSeat, build, change, remove, turnBy, panBy, zoomBy, fly, setTurning, start, stop, resize, setNight, turnNight,
     setWrist, setWristLook, setWristSize, setWristStop,
     get wrist() { return wristOn; },
     get wristState() { return wristCmp ? wristCmp.report() : null; },
     get wristChoices() { return wristCmp ? wristCmp.choices : null; },
     get wristStop() { return wristStop; },
-    get overlayHow() { return overlayHow; },
-    set overlayHow(h) { if (['layers', 'wipe', 'flip'].includes(h)) { overlayHow = h; dirty = true; } },
-    get wipeAt() { return wipeAt; },
-    set wipeAt(v) { wipeAt = Math.max(0.05, Math.min(0.95, Number(v) || 0.5)); dirty = true; },
-    get wipePair() { return wipePair; },
-    set wipePair(p) { if (Array.isArray(p) && p.length === 2) { wipePair = [p[0], p[1]]; dirty = true; } },
-    get flipIndex() { return flipIndex; },
-    set flipIndex(i) { flipIndex = Math.max(0, Number(i) || 0); dirty = true; },
-    get wristOutlines() { return wristOutlines; },
-    set wristOutlines(on) { wristOutlines = !!on; dirty = true; },
-    get wristBands() { return wristBands; },
-    set wristBands(v) { wristBands = v === 'all' ? 'all' : 'one'; dirty = true; },
-    get night() { return night.on; },
+    get sceneSections() { return [...sceneParts.values()].map(({ id, name, el, shown }) => ({ id, name, el, shown: !shown || !!shown() })); },
+    get night() { return isNight(); },
     get mode() { return mode; },
     set mode(m) { mode = m; if (m === 'overlay' && seats.length) copyPose(seats.includes(touched) ? touched : seats[0]); if (m !== 'overlay') overlay.rest(); else restTile(); dirty = true; },
     get linked() { return linked; },
@@ -996,7 +967,6 @@ export async function makeBench(canvas, options) {
     get align() { return align; },
     set align(a) { align = a; dirty = true; },
     headScale,
-    dialScreenX() { return wristOn && wristCmp ? wristCmp.dialScreenX(touched || seats[0]) : 0.5; },
     /** Something the picture hangs on was changed from outside. */
     poke() { dirty = true; },
     /** Draws one frame now, in lock-step with a DOM layout change (such as sliding the Configure panel). */
@@ -1005,8 +975,8 @@ export async function makeBench(canvas, options) {
     report() {
       const t = [...times].sort((a, b) => a - b), mean = times.reduce((a, b) => a + b, 0) / (times.length || 1);
       return {
-        mode, wrist: wristOn, ...(wristOn && wristCmp ? { wristState: { ...wristCmp.report(), how: overlayHow, wipeAt, wipePair: [...wipePair], flipIndex, outlines: wristOutlines, wristBands } } : {}),
-        linked, align, bands, night: night.on, light: options.classic ? 'classic' : 'case', glare: display.glareOn, ratio: size.ratio, aa: activeAA,
+        mode, wrist: wristOn, ...(wristOn && wristCmp ? { wristState: wristCmp.report() } : {}),
+        linked, align, bands, night: isNight(), light: options.classic ? 'classic' : 'case', glare: display.glareOn, ratio: size.ratio, aa: activeAA,
         canvas: [size.w, size.h], triangles: drawn.triangles, drawCalls: drawn.calls,
         geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
         fps: mean ? 1000 / mean : 0, slowest: t[Math.floor(t.length * 0.99)] || 0,

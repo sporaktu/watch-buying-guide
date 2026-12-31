@@ -451,6 +451,8 @@ section{margin-top:88px}
 @media (pointer:coarse){.cool3d{min-height:44px;padding:0 15px 0 13px;font-size:15.5px}}
 .specs .movement dd small.cool-why{position:relative;margin-top:6px;padding-left:20px;color:var(--ink)}
 .cool-why .jewel{position:absolute;left:0;top:3px}
+.specs dd small.steel-why{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px;color:var(--muted)}
+.specs dd small.steel-why .tag.st{flex:none;vertical-align:0}
 .live3d,.live3d-stage{position:absolute;inset:0}
 .live3d-stage{visibility:hidden}
 .is-3d .live3d-stage{visibility:visible}
@@ -752,15 +754,23 @@ html:has(.wl.sheet){overflow:hidden}
 .wl-choices{flex:none;padding:3px 7px;border:1px solid var(--rule);font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 /* The mark of a cool movement (js/cool.js), always with its words: a ruby in its gold setting, as the pivots of a movement run in. */
 .jewel{display:inline-block;flex:none;box-sizing:border-box;width:13px;height:13px;border:2px solid #b8892f;border-radius:50%;background:#b3123f;box-shadow:inset 0 0 0 1px var(--jewel-gap,var(--paper))}
+/* 904L steel (js/steel.js): brushed-steel swatch beside the words, matching .tag.st. */
+.steel-pip{display:inline-block;flex:none;box-sizing:border-box;width:12px;height:12px;border:1px solid rgba(24,24,26,.45);background:linear-gradient(135deg,#f4f4f0,#b0b0aa 55%,#e4e4de)}
 .wl-line{display:flex;flex-wrap:wrap;align-items:center;gap:1px 12px}
-.wl-cool{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
-.wl-why{font-size:14px;line-height:1.3;padding-bottom:3px;text-wrap:pretty}
-.wl .wl-cools{flex:none;display:flex;align-items:center;gap:8px;height:44px;min-height:0;margin:0 14px 10px;padding:0 12px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 15px/1 var(--font);text-align:left;cursor:pointer}
-.wl .wl-find+.wl-cools{margin-top:0}
-.wl .wl-head+.wl-cools{margin-top:10px}
-.wl .wl-cools:hover{background:var(--ground)}
-.wl .wl-cools[aria-pressed="true"]{--jewel-gap:var(--ink);background:var(--ink);color:var(--paper)}
+.wl-cool,.wl-steel{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.wl-why,.wl-steel-why{font-size:14px;line-height:1.3;padding-bottom:3px;text-wrap:pretty}
+.wl-steel-why{color:var(--muted)}
+.wl-filters{flex:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 14px 10px}
+.wl-filters[hidden]{display:none!important}
+.wl .wl-find+.wl-filters{margin-top:0}
+.wl .wl-head+.wl-filters{margin-top:10px}
+.wl .wl-cools,.wl .wl-steel-f{flex:1 1 auto;display:flex;align-items:center;gap:7px;height:44px;min-height:0;margin:0;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 14.5px/1 var(--font);white-space:nowrap;text-align:left;cursor:pointer}
+.wl .wl-cools:hover,.wl .wl-steel-f:hover{background:var(--ground)}
+.wl .wl-cools[aria-pressed="true"],.wl .wl-steel-f[aria-pressed="true"]{--jewel-gap:var(--ink);background:var(--ink);color:var(--paper)}
+.wl .wl-steel-f[aria-pressed="true"] .steel-pip{border-color:rgba(244,244,240,.65)}
 .wl-cools-n{margin-left:auto;font-weight:400;font-variant-numeric:lining-nums tabular-nums}
+.dial-steel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:6px 0 0;font-size:14px;color:var(--muted)}
+.dial-steel[hidden]{display:none}
 .wl-none{position:absolute;left:14px;right:48px;top:12px;margin:0;color:var(--muted)}
 .wl-rail{flex:none;width:34px;display:flex;flex-direction:column;padding:4px 0;border-left:1px solid var(--rule);touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
 .wl .wl-rail button{flex:1 1 0;width:100%;height:auto;min-height:0;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:500 12px/1 var(--font);cursor:pointer}
@@ -809,6 +819,19 @@ html:has(.wl.sheet){overflow:hidden}
 .w3-styles .w3-swatches{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .w3-styles .w3-swatches::-webkit-scrollbar{display:none}
 .w3-now .w3-not{visibility:hidden}
+/* The light (watch3d/kit/light-panel.js): as many names to a line as fit, and a line for each thing about it that can be moved. */
+.w3-lights{flex:0 0 100%;box-sizing:border-box;padding:8px 16px;color:var(--ink);font:500 14px/1.2 var(--font)}
+.w3-lights-name{display:flex;gap:8px;align-items:baseline}
+.w3-lights-name b{font-weight:500;color:var(--muted)}
+.w3-lights-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));margin:4px -4px 6px -8px}
+.w3-lights-keys button{position:relative;height:34px;padding:0 4px 0 8px;border:0;border-radius:0;background:none;color:var(--muted);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
+.w3-lights-keys button:hover{color:var(--ink)}
+.w3-lights-keys button[aria-pressed="true"]{color:var(--ink)}
+.w3-lights-keys button[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:16px;margin-top:-8px;background:currentColor}
+.w3-lights-row{display:flex;align-items:center;height:40px}
+.w3-lights-row .w3-lights-name{flex:0 0 132px;flex-direction:column;gap:1px}
+.w3-lights-row .w3-slide{margin:0;height:40px}
+@media (pointer:coarse){.w3-lights-keys button{height:44px}.w3-lights-row,.w3-lights-row .w3-slide{height:44px}}
 .w3-slide{flex:1 1 0;min-width:0;height:44px;margin:0 14px 0 8px;padding:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:pan-y}
 .w3-slide::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--at,30%),var(--muted) var(--at,30%))}
 .w3-slide::-moz-range-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--at,30%),var(--muted) var(--at,30%))}
@@ -828,6 +851,58 @@ html:has(.wl.sheet){overflow:hidden}
 /* The picker for a watch's options (watch3d/kit/picker.js): metal, bezel, dial and so on, a row each, and the reference.
    The page opens it beside the watch, level with its top, so both are in sight; with one column it opens under the
    controls and scrolls inside itself. In full screen it is among the stage's own controls (kit/stage.js, fitPicker). */
+/* The 3D view's Scene and Camera menus (js/side-menu.js): a name and a cross, then sections of tiles, each a drawing over its name. What is
+   chosen is filled, as in Configure. Where a menu stands is with the page it is on (room.css, watch3d/compare.css). */
+.side-menu{--sm-under:var(--paper);box-sizing:border-box;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--ink);font:400 15px/1.3 var(--font)}
+.side-menu [hidden],.side-menu[hidden]{display:none!important}
+.sm-head{flex:none;display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 4px 0 20px;border-bottom:1px solid var(--rule);font-size:16px}
+.sm-head b,.sm-h b{font-weight:500}
+.side-menu .sm-x{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:inherit;font:400 24px/1 var(--font);cursor:pointer}
+.side-menu .sm-x:hover{background:var(--ground)}
+.sm-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.sm-h{display:flex;justify-content:space-between;margin:0 0 8px;font-size:15px;line-height:20px}
+.sm-h span{color:var(--muted)}
+.sm-note{margin:8px 0 0;font-size:14px;line-height:19px;color:var(--muted)}
+.sm-grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:6px}
+.side-menu .sm-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:76px;margin:0;padding:6px 2px;border:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--ink);font:500 14px/18px var(--font);text-align:center;cursor:pointer}
+.side-menu .sm-tile:hover{border-color:var(--ink);background:var(--paper)}
+.side-menu .sm-tile[aria-pressed="true"]{--sm-under:var(--ink);border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.sm-tile svg{flex:none;display:block}
+.side-menu :is(.sm-wide,.sm-moves) .sm-tile{flex-direction:row;justify-content:flex-start;gap:9px;min-height:46px;padding:0 12px}
+.sm-moves .sm-tile:last-child:nth-child(odd),.sm-moves .sm-tile:nth-child(3):has(+[hidden]){grid-column:1/-1}
+.sm-tile kbd{margin-left:auto;font:400 14px/1 var(--font);color:var(--muted)}
+.sm-tile[aria-pressed="true"] kbd{color:inherit}
+.side-menu button:focus-visible{outline:2px solid var(--red);outline-offset:2px;z-index:1}
+/* The rooms: the wrist's own row of them (watch3d/kit/wrist.js), as pictures. */
+.side-menu .sm-rooms{display:block;height:auto;margin:0;border:0;background:none}
+.sm-rooms>.w3-name{display:none}
+.side-menu .sm-rooms>.w3-swatches{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;height:auto;border:0;overflow:visible}
+.side-menu .sm-rooms button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;max-width:none;min-height:44px;height:auto;margin:0;padding:0;border:1px solid var(--rule);border-radius:0;box-shadow:none;background:var(--paper);color:var(--ink);font:500 14px/18px var(--font);text-align:left;cursor:pointer}
+.side-menu .sm-rooms button:hover{border-color:var(--ink)}
+.side-menu .sm-rooms button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.sm-rooms img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.sm-rooms button span{margin:auto 0;padding:7px 9px}
+@media (hover:none){.sm-tile kbd{display:none}}
+/* The light (watch3d/kit/light-panel.js): its choices as the tiles are, without a drawing. */
+.side-menu .w3-lights{padding:0;font-size:15px}
+.side-menu .w3-lights-keys{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 8px}
+.side-menu .w3-lights-keys button{height:auto;min-height:44px;padding:4px 6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font-size:14px;line-height:18px;text-align:center;white-space:normal}
+.side-menu .w3-lights-keys button:hover{border-color:var(--ink)}
+.side-menu .w3-lights-keys button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.side-menu .w3-lights-keys button[aria-pressed="true"]::before{display:none}
+
+/* A box of buttons, as the watch picker's: one frame, lines between them, a mark before each word, and the one whose menu is open filled. */
+.btn-set{display:flex;flex:none;height:48px;border:1px solid var(--r-muted);background:var(--r-bg);color:var(--r-ink)}
+.btn-set>button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;height:100%;min-height:0;margin:0;padding:0 16px 0 14px;border:0;border-radius:0;background:none;color:inherit;font:500 16px/24px var(--font);white-space:nowrap;cursor:pointer}
+.btn-set>[hidden],.btn-set[hidden]{display:none!important}
+.btn-set>button:not([hidden])~button{border-left:1px solid var(--r-rule)}
+.btn-set>button:hover{color:inherit;text-decoration:none}
+@media (hover:hover){.btn-set>button:not([aria-expanded="true"],[aria-pressed="true"]):hover{background:color-mix(in srgb,var(--r-ink) 14%,transparent)}}
+.btn-set>button:is([aria-expanded="true"],[aria-pressed="true"]){background:var(--r-ink);color:var(--r-bg)}
+.btn-set>button::before{display:none}
+.btn-set svg{flex:none;display:block}
+.btn-set>button:focus-visible{z-index:1;outline:2px solid var(--r-blue);outline-offset:2px}
+
 .watch-opts{display:flex;flex-direction:column;min-width:0;background:var(--paper);color:var(--ink);border:1px solid var(--ink);font:400 15px/1.3 var(--font)}
 .wo-head{flex:none;display:flex;align-items:center;padding-left:12px;border-bottom:1px solid var(--rule)}
 .wo-head p{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

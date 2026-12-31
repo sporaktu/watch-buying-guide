@@ -22,9 +22,13 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
-| `&scene=kyoto`, `&scene=beach` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), or the beach home |
+| `&scene=kyoto`, `&scene=beach`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the beach home, or a photographer's plain backdrop in charcoal or in stone |
+| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
+| `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
+| `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
+| `&wear=worn` | The band after years on the hand. A new one goes unsaid, and an address with a `&ring=` and no `&wear=` has a new one |
 | `&shirt=short`, `long`, `dress`, `rolled`, `blouse`, `suit`, `fleece`, `none` | The sleeve. With a size and no `&shirt=` it is the short one in gray, the T-shirt, whatever this browser remembers |
 | `&cloth=gray`, `navy`, `bengal`, `glen` and so on | The sleeve's color or pattern: the words are the keys of `cloths` in `STYLES`. Left out, or a word that style has not got, it is the style's first |
 | `&cuff=over`, `half`, `back` | How far a long sleeve's cuff is pulled: covering the watch, to the middle of its dial, or clear of it. Left out of an address that has a `&shirt=`, it is `back` |
@@ -35,13 +39,13 @@ looks like its broken and the fingers are one stuck together mass", which is why
 The page writes these itself while the watch is worn, so a copied link opens the same way (including Back to comparison after a reload or in a new tab). The size is remembered in
 localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, so each arm keeps its own. The arm is remembered as
 `wbm-wrist-arm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`, the scene as `wbm-wrist-scene`, the sleeve, its color, its cuff and the hair as `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair` (`wbm-wrist-sleeve`, from before, is read once and put away). The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
+`wbm-wrist-ring`, whether the band is new or worn as `wbm-wrist-wear`, the scene as `wbm-wrist-scene`, the sleeve, its color, its cuff and the hair as `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair` (`wbm-wrist-sleeve`, from before, is read once and put away). The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
-The seven stops are at the top right of the picture. The scene, the arm, the size (in inches and centimetres), the sleeve, its color, its cuff, the skin tone,
+The seven stops are in the Camera menu, and the scene with day and night in the Scene menu (below). The arm, the size (in inches and centimetres), the sleeve, its color, its cuff, the skin tone,
 the arm hair and the wedding band are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
-closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). Pressing **Compare** (or the C key) while on the wrist
+closed they stay so for the visit (`wbm-wrist-open` in sessionStorage), but they come back open only where no other menu is. Pressing **Compare** (or the C key) while on the wrist
 opens the compare view directly on the wrist with this watch first, the watch list open to add more, and the current wrist
 settings kept (if the watch was at In hand or Case back, the comparison starts at Wearer). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
 dragging, zoom, night, full screen, another strap and another watch all work. Zoom out stops at 52 cm, as it does off the wrist.
@@ -120,6 +124,29 @@ quicker the page waits for it without standing still. After that, laying a watch
 **What is still weaker than a photograph**: the skin is smoother than a real palm, the web beside
 the thumb is a little shallow and has a low ridge in it, and the hold is one hold: every watch is laid the same way, with the same tilt of the band.
 
+## The Scene menu
+
+Scene, on the line along the foot (or S), has all there is of the room and the light: the rooms, on the wrist only, and Day or
+Night. Night on the wrist is dusk in the room; it is one state with the N key. Wrist settings has only what is about the person.
+The menu is `sides.scene` in `site/js/room.js`. What it holds besides day and night comes from the stage:
+
+    addSceneSection({ id, name, el, shown })      // in kit/stage.js, given to makeWrist(), and on the handle mount() returns
+
+`el` is moved into the menu under the heading `name`, and keeps its own listeners and state. `shown()` says whether it is there
+now, and may be left out. Call it once for each section, and again with the same things when `shown()` would answer differently: it is then only read anew. The row of
+rooms is the section `room`. A section with the id `light` takes the place of the menu's own Day and Night (the wrist's Light control does, below); any other is added below.
+The menu is 360 px wide on a desktop, about 320 of them inside, and as wide as the window on an upright phone.
+
+Wrist settings takes a row the same way, for what is about the person:
+
+    addWristSection({ id, name, el, shown, now })  // the same places; now(): the words under the name for what is chosen, or leave it out
+
+The row comes after the wedding band. For the look of the rows above it, let `el` be a `div` with the class `w3-swatches` and in it
+buttons with `aria-pressed`, one word each. It may be called before the wrist is there. Call it again with the same
+things when `now()` or `shown()` changes.
+
+A room's picture is `site/watch3d/scenes/<id>.webp`, 320 x 200, cut from the Room stop. A room without one shows its name alone.
+
 ## The files
 
 All in `site/watch3d/kit/`. The stage fetches them when the view is first asked for, so a page that never uses it pays only
@@ -136,6 +163,9 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
 | `wrist-ahead.js` | Works the open hand's skin out in a worker while the watch is still on the wrist |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist-light.js` | Every light the wrist can be seen in, as numbers, and what they do to a room's shader and to the finished picture. See The light |
+| `light-panel.js` | The Light control |
+| `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
 | `wrist-compare.js` | Shares one arm, room, reflection map and sleeve shader across up to four watches in the on-wrist compare view (`docs/watch3d-compare-view.md`) |
@@ -454,6 +484,8 @@ of the above fits it, so it has a way of its own (`coil.js`; `wind()` and `sprun
 
 ## Light, day and dusk
 
+This is each scene's own day and evening, which every other light starts from. What the reader can change is under The light, below.
+
 On the wrist neither the display case nor the classic studio is used: the room is the light. It is drawn once into a map,
 with a plain arm in it, and the steel, the crystal and the skin are lit by that; the arm in the map is what gives polished
 steel its warm underside. The map is made again when the size of the wrist or the height of the watch on it changes (`mapped`), so
@@ -466,7 +498,42 @@ night, because the watch is small in the picture and a wide one would lay a blue
 Matt paint takes more of the room's light here than polished parts do (`PAINT` in `wrist.js`), or cream and beige dials come out
 tan. At dusk every paint also takes the lamp's colour (`LAMPLIT`), or a white dial looks lit from within.
 
-### The two scenes
+### The light
+
+The owner's words: "I also want adjustable lighting. indoor lighting, outdoor sunny day, golden hour, full moon, new moon, and anything
+else to really show off in the real world."
+
+`LIGHTS` in `wrist-light.js` lists the conditions, as numbers. A light is no room and builds nothing: the watch, the arm and the room stay as they are, and
+the lamps, the room's shader and one map are given other figures. `day` and `dusk` are in the list without figures: they are drawn
+by the same programs as before there was a choice, and look the same to the pixel. Each scene says in `SCENES` which lights make sense in it (`lights`), and
+may put its own figures over a light's (`lit`), for a window that faces another way. The studio offers all of them.
+
+**Light adds up.** A room is written with a day and a dusk. For another light its shader is used twice (`lightly`): what comes in at the
+windows, what its own lamps give, and the sun's patches on the floor, each weighed and coloured (`room: { day, dusk, sun }`) and added.
+So a new scene gets every light from the two it is written with, as long as its shader has the line that weighs the sun's patches. A room without
+windows (the studio) is lit by the light itself (`open`): the sky overhead and at the horizon, the ground, the glow round the sun, and the lamps.
+
+**What steel needs.** Beside photographs taken in each kind of light, polished steel is white next to black. A map that is equally bright all round
+makes it grey plastic. So every map has something dark in it: the skyline, doors and shelves in a room, and the wearer's own head
+and shoulders. The sun itself is in the map (`hot`), small and very bright, for the sharp glint on polish and the long streak on brushed steel.
+
+**The eye gets used to it.** Real light spans a million to one, from 0.001 lux without a moon to 100,000 in the sun. The figures are what is left after the
+eye has adapted: a white dial comes to about 0.9 in the sun and 0.09 by the full moon. By moonlight the eye sees with its rods, which know no
+colour. A grey lamp would still leave a red dial red, so that is done to the finished picture (`makeEye`, with `rods`), and only in the lights that have it, or when Warmth is
+moved. Lume keeps its colour there. Its strength is `lume`; after a new moon has been chosen it fades as real lume does (`lumeAfter`), and In the dark for
+sets how long ago that was.
+
+**Shadows.** The key lamp stands where the sun does, so the hands' shadow on the dial and the watch's on the skin move with it. `key` says how soft the edge is and how
+dark the shadow: almost none under cloud, sharp in the sun. A low sun loses strength and turns warmer as it goes down.
+
+**The control** is `makeLightPanel` in `light-panel.js`: one block that takes the state it shows and a way to ask for another. On the wrist it is the Scene
+menu's Light section (`addSceneSection`, id `light`); on a page without that menu it stands at the end of Wrist settings.
+While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. N goes between
+the scene's own day and evening, out of any light.
+
+`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing.
+
+### The scenes
 
 `SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps and its evening. A third is one more file
 with those four things and one more line there; the panel, the address and the memory follow. `DUSK` must be the same for all,
@@ -478,12 +545,39 @@ repository, and no part of it should ever be. The wearer sits at a pale table, w
 garden ahead (y), the ochre earthen wall on the right, and paper screens and a skylight behind, which no stop shows. Those two are
 there for the steel, and so are the ceiling's boards of aged cedar between the dark joists.
 
-**Dark rooms and steel.** The first ceiling was nearly black, as such ceilings are, and it turned the sides of every polished bezel
-black. So in the map the steel mirrors, and only there, nothing is darker than `LEAST`, and colours are calmer, or the ochre
-wall gilds a steel bezel. The picture of the room is not touched by it. A new scene should be checked the same way: every polished
-face in it against the same face in the beach home.
+**What metal mirrors.** The owner, of the brushed Pembroke: it "doesn't show up as much on the arm", and "it looks better on the watch only view".
+Metal has nothing of its own to show: it is as good as the room is uneven. The first rooms were a near black ceiling, which turned the
+sides of every polished bezel black, and then a floor under the darkness (`LEAST`) and a turn-up of brushed steel, which made both kinds grey.
+So metal has a map of its own now (`forSteel` in `wrist-room.js`; the ring's metal and stones too), and skin, cloth, dials and the picture
+of the room keep the one they had. In the metal's map
+- light and dark are pulled apart round a middle, so that what is a little brighter in the room is much brighter in the steel;
+- most of the room's colour is taken out, or the ochre wall gilds a steel case;
+- four small, very bright strips stand low at the sides (`GLINTS`): brushed steel spreads each into the streak that tells its grain, and polish
+  shows it as a sharp line;
+- the wearer is in it, dark: head and shoulders (`WEARER`), which is most of what a watch on a wrist has over it.
+
+A new scene is checked with a mirror ball in the watch's place and with a brushed and a polished watch in it, beside the same watches in the
+display case and beside photographs of steel on a wrist: brushed faces must still have a dark and a light side, and polish must have near white next to
+near black. Two maps are made on the way to the wrist instead of one, about a fifth of a second in all.
+
+**The rings** mirror the hand more than the room, and the map, taken at the watch, knows no hand. So the finger a ring sits on and the two beside it
+are worked out in the ring's own shader (`wrist-ring.js`), in the light that falls on them.
+
+**New or worn.** A worn band is the same ring with a few years on it, drawn in the same shader: fine hairlines running every way, a few longer scratches, a
+softer shine and edges rubbed brighter. The row "Band wear" in Wrist settings chooses it, for either arm; the diamonds keep their shine. With no band the row is there but
+cannot be pressed.
 
 The pale table's near edge is where Above shows it.
+
+**The studio** is the owner's: "we can have a simple curved gradient background for the compare room. make it like the photography
+backdrops with the curve at the floor to eliminate weird shadows and lighting. keep it very low on resource usage." Floor runs into
+wall through one curve, so there is no corner and no horizon from any stop. It comes in two tones, `studio` (charcoal) and `stone`, one line
+each in `TONES`. The room gives `plain`, a material for the one triangle behind the arm, and `backdrop()` then draws no room and no
+blur: each pixel works out where its line of sight meets the paper. It needs nothing but the camera it is drawn with, so several
+cells of a comparison can share it. It costs 0.015 ms at 1440 by 900 and 0.075 ms at 3840 by 2160 on the PC this was built on, for the whole
+canvas, however many cells that is cut into. The only shade is a wide soft one under the arm. The steel does not mirror the paper but a ring of
+soft boxes round a pale wall that darkens to the floor's edge (`BOXES`); the metal's own map has them brighter and the rest darker. Under any other
+light the sky and the lamps of that light take the place of the boxes, and are pulled apart for metal the same way (`APART_OPEN`).
 
 A scene chosen while the watch is worn changes the stage's lamps too. The stage only sets those for a new pose or watch, so until it
 does, `lamps()` in `wrist.js` sets them for the new room before each frame.

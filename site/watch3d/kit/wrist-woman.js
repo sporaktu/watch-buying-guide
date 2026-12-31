@@ -133,7 +133,7 @@ function gem(planes) {
 
 /** The two rings, for the finger wrist-hand.js describes: a group with metal (the mesh of all that is metal), and head(f), which draws the
  *  solitaire f times as large: a stone stays one carat on any hand, while the bands go with the finger. */
-export function makeRings({ at, way, up, r, half }) {
+export function makeRings({ at, way, up, r, half }, metalOf) {
   const k = K, inner = r / k - 0.15, P = [], N = [], I = [];
   // axes: y along the finger to its tip, z out of its back
   const wed = -half / k + WED / 2, eng = half / k - ENG / 2, spin = (a, y, h) => [h * Math.sin(a), y, h * Math.cos(a)];
@@ -196,7 +196,7 @@ export function makeRings({ at, way, up, r, half }) {
   set([...faces, ...under], [0, eng, sits], R, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.1)));
 
   const group = new THREE.Group(), build = (list, material) => { const g = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(list)) g.setAttribute(n, new THREE.Float32BufferAttribute(a, n === 'seat' ? 4 : 3)); const m = new THREE.Mesh(g, material); m.scale.setScalar(k); m.receiveShadow = true; m.raycast = () => {}; group.add(m); return m; };
-  const metal = build({ position: P, normal: N }, new THREE.MeshStandardMaterial({ metalness: 1 })), stones = build(V, gem(planes)); metal.geometry.setIndex(I);
+  const metal = build({ position: P, normal: N }, metalOf(inner)), stones = build(V, gem(planes)); metal.geometry.setIndex(I);
   const Yy = new THREE.Vector3(...way), Zz = new THREE.Vector3(...up), Xx = new THREE.Vector3().crossVectors(Yy, Zz);
   group.position.set(...at); group.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xx, Yy, Zz));
   metal.name = 'wrist ring'; stones.name = 'wrist stones'; group.name = 'wrist rings';

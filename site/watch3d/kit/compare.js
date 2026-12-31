@@ -7,6 +7,7 @@
 //   &mode=overlay  &turn=free  &view=<name>  &align=middle  &bracelets=off  &night=1
 import { loadingDial, painted } from '../../js/loading-dial.js';
 import { makeList } from '../../js/watch-list.js';
+import { makeSideMenu, viewTiles, hourTiles, mark } from '../../js/side-menu.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { makePicker, modelLine } from './picker.js';
 import { SIZES } from '../sizes.js';
@@ -15,10 +16,11 @@ import { pickQuality, stepDown } from './quality.js';
 const TINTS = ['#ffa62b', '#4fb4ff', '#43dd8f', '#ee7fd0'];
 const TINT_NAMES = ['orange', 'blue', 'green', 'pink'];
 const VIEW_NAMES = { hero: 'Three-quarter', front: 'Front', side9: 'Side, from 9', side3: 'Side, from 3', from12: 'From 12', from6: 'From 6', back: 'Back' };
-const WRIST_VIEW_NAMES = { wearer: 'Wearer', far: 'Room', above: 'Above', side: 'Side', cuff: 'Cuff' };
+const WRIST_STOP_LIST = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side', 'lift'], ['cuff', 'Cuff']];
+const WRIST_STOP_IDS = WRIST_STOP_LIST.map(([id]) => id);
+const WRIST_LOOK_KEYS = ['scene', 'lit', 'sun', 'bright', 'warm', 'arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff'];
+const HAND_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M8 22v-3.500L3.500 13.500a1.500 1.500 0 0 1 2.300-1.900L8 13.500V5a1.300 1.300 0 0 1 2.600 0v5.500V3.300a1.300 1.300 0 0 1 2.600 0v7.200V4.300a1.300 1.300 0 0 1 2.600 0v6.700V7a1.300 1.300 0 0 1 2.600 0v9l-1.900 3v3"/></svg>';
 const STYLES = [['solid', 'Solid'], ['clear', 'See-through'], ['outline', 'Outline']];
-const WRIST_OVERLAY_HOW = [['layers', 'Layers'], ['wipe', 'Wipe'], ['flip', 'Flip']];
-const WRIST_BAND_MODES = [['one', 'One band'], ['all', 'All bands']];
 const STEP = 1.35;
 
 /** The most watches at once: two on a screen the size of a phone. */
@@ -51,27 +53,26 @@ export function readCompare(search, ids) {
   const items = asked.split(',').map((t) => { const [id, choice] = t.trim().split('~'); return { id, choice: choice || null }; }).filter(x => ids.includes(x.id));
   if (!items.length) return null;
   const bands = q.get('bracelets') !== 'off';
-  const wristRaw = Number(q.get('wrist')), wrist = wristRaw === 1 ? true : wristRaw > 1 ? wristRaw : false;
-  const from = q.get('from'), wristStop = wrist && Object.hasOwn(WRIST_VIEW_NAMES, from || '') ? from : 'wearer';
+  const wn = Number(q.get('wrist'));
+  const wrist = wn === 1 ? true : wn > 1 ? wn : false;
+  const wfrom = q.get('from');
+  const wristStop = wrist && WRIST_STOP_IDS.includes(wfrom) ? wfrom : 'wearer';
   const wristLook = {};
   if (wrist) {
-    for (const k of ['scene', 'arm', 'skin', 'hair', 'ring', 'shirt', 'sleeve', 'cloth', 'cuff']) if (q.get(k)) wristLook[k] = q.get(k);
+    for (const k of WRIST_LOOK_KEYS) if (q.get(k)) wristLook[k] = q.get(k);
+    for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';
+    if (wristLook.ring) wristLook.wear ||= 'new';
     if (wrist > 1 && !wristLook.arm) wristLook.arm = 'm';
     if (wrist > 1 && !wristLook.shirt) wristLook.shirt = 'tee';
     if (wristLook.shirt) { wristLook.usual = 'usual'; if (!wristLook.cuff) wristLook.cuff = 'back'; }
     if (wrist > 1 && !wristLook.hair) wristLook.hair = 'usual';
   }
-  const howRaw = q.get('how'), overlayHow = ['layers', 'wipe', 'flip'].includes(howRaw) ? howRaw : 'layers';
-  const splitRaw = Number(q.get('split')), wipeCustom = q.has('split') && Number.isFinite(splitRaw) && splitRaw >= 5 && splitRaw <= 95;
-  const wipeAt = wipeCustom ? splitRaw / 100 : 0.5;
-  const wristBands = q.get('bands') === 'all' ? 'all' : 'one';
-  const wristOutlines = q.get('outlines') === '0' ? false : true;
   return {
-    items, mode: q.get('mode') === 'overlay' ? 'overlay' : 'side', linked: q.get('turn') !== 'free',
+    items, mode: !wrist && q.get('mode') === 'overlay' ? 'overlay' : 'side', linked: q.get('turn') !== 'free',
     view: Object.hasOwn(VIEWS, q.get('view') || '') ? q.get('view') : null,
     align: q.get('align') === 'middle' ? 'middle' : 'back', bands, night: q.get('night') === '1',
     poses: parsePoses(q.get('pose'), bands),
-    wrist, wristStop, wristLook, overlayHow, wipeAt, wipeCustom, wristBands, wristOutlines,
+    wrist, wristStop, wristLook,
   };
 }
 
@@ -104,7 +105,6 @@ const icon = (d, more = '') => {
   return s.firstChild;
 };
 const PLAY = 'M3 1l8 5-8 5z', PAUSE = 'M2 1h3v10H2zM7 1h3v10H7z', SOLID = 'fill="currentColor" stroke="none" style="fill:currentColor;stroke:none"';
-const MOON = 'M7.6 1.1A5 5 0 1 0 10.9 8.4A4.1 4.1 0 0 1 7.6 1.1z';
 
 /** A watch's sizes in words, or '' when they are not known. ref: the version it wears, for a watch whose references differ in size. */
 function sizeWords(id, ref) {
@@ -131,17 +131,16 @@ export async function openCompare(page) {
   const canvas = el('canvas', 'cmp-canvas'), tiles = el('div', 'cmp-tiles'), stage = el('div', 'cmp-stage', canvas, tiles);
   const live = el('p', 'cmp-live'); live.setAttribute('role', 'status');
   const say = (text) => { live.textContent = text; };
-  let bench = null, closed = false, begun = false, openPicker = null, wristMenuOpen = false, wristPanel = null, wristReady = false, suppressAddress = false, wipeCustom = !!ask.wipeCustom, first = ask.items[0]?.id;
-  let panelAnim = null;   // smooth ease of the Configure / Wrist settings panel: { raf, el, vertical, end() }
+  let bench = null, closed = false, begun = false, openPicker = null, first = ask.items[0]?.id;
+  let panelAnim = null;   // smooth ease of the Configure panel: { raf, el, vertical, end() }
   const portraitOpts = matchMedia('(max-width: 900px) and (orientation: portrait)');
   const compactOverlay = matchMedia('(max-width: 1050px), (max-height: 500px)');
   const PANEL_MS = 240;
   const ui = new Map();   // seat -> its tile, its row in the overlay's panel, and their parts
 
   // ---- The bars ------------------------------------------------------------------------------------------------------
-  const wornSeg = choice('Watch only or on wrist', [['watch', 'Watch only'], ['wrist', 'On wrist']], (v) => toggleWrist(v === 'wrist', { push: true }));
-  wornSeg.el.classList.add('cmp-worn');
-  wornSeg.el.title = 'Compare the watches by themselves, or worn on the same wrist (W)';
+  const worn = choice('Watch only or on the wrist', [['watch', 'Watch only'], ['wrist', 'On wrist']], (v) => setWrist(v === 'wrist', { push: true }));
+  worn.el.classList.add('cmp-worn'); worn.el.title = 'Watch only or worn on the same wrist (W)';
   const modes = choice('How the watches are shown', [['side', 'Side by side'], ['overlay', 'Overlay']], setMode);
   modes.el.classList.add('cmp-modes');
   const link = choice('How they turn', [['on', 'Linked'], ['off', 'Free']], (l) => setLinked(l === 'on'));
@@ -149,79 +148,95 @@ export async function openCompare(page) {
   link.el.title = 'Linked moves them all together. Free moves each one on its own (L)';
   const add = button('cmp-add', 'Add a watch', () => openList(!list.shown));
   const bandBtn = button('cmp-band', 'Hide bracelets', () => { bench.bands = !bench.bands; sync(); });
-  const wristSetBtn = button('cmp-wrist-set', 'Wrist settings', () => openWristSettings(!wristMenuOpen));
-  wristSetBtn.title = 'Arm, wrist size, sleeve, cuff, skin tone, hair and wedding band';
-  wristSetBtn.setAttribute('aria-expanded', 'false');
-  wristSetBtn.hidden = true;
-  const nightBtn = button('cmp-lb', 'Night view (N)', () => setNight(!bench.night), icon(MOON, SOLID), 'Night');
   const fullBtn = button('cmp-lb', 'Full screen (F)', toggleFull, icon('M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8'), 'Full screen');
   fullBtn.hidden = !document.fullscreenEnabled;
   const shareBox = el('span', 'cmp-share'), shareBtn = button('share-btn', 'Copy link to this comparison', () => page.share(shareBtn, shareBox), el('span', 'share-lbl', 'Copy link'));
   shareBox.append(shareBtn);
   const leaveBtn = button('cmp-lb cmp-x', 'Close the comparison (C or Esc)', leave, '×', 'Close');
-  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), wornSeg.el, modes.el, link.el, bandBtn, wristSetBtn, add, el('span', 'cmp-gap'), nightBtn, fullBtn, shareBox, leaveBtn);
+  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), worn.el, modes.el, link.el, bandBtn, add, el('span', 'cmp-gap'), fullBtn, shareBox, leaveBtn);
 
-  const views = choice('View', Object.entries(VIEW_NAMES), (n) => setView(n)); views.el.classList.add('cmp-views');
-  const wristViews = choice('Where you look from', Object.entries(WRIST_VIEW_NAMES), (n) => setWristStop(n)); wristViews.el.classList.add('cmp-views'); wristViews.el.hidden = true;
+  const views = viewTiles(Object.entries(VIEW_NAMES), (n) => setView(n));
+  const wristViews = viewTiles(WRIST_STOP_LIST, (n) => setWristStop(n));
+  wristViews.el.hidden = true;
   const turnBtn = button('cmp-lb', 'Turn slowly (space)', () => turn(!bench.touched?.turning), icon(PLAY, SOLID), 'Turn');
-  const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', () => resetView(), '↺', 'Reset'), turnBtn);
+  const resetView = () => { if (bench.wrist) setWristStop(bench.touched?.wristPose?.stop || bench.wristStop); else setView(viewNow() || 'hero'); };
+  const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', resetView, '↺', 'Reset'), turnBtn);
   const match = button('cmp-match', 'Match the zoom', matchZoom);
-  const foot = el('div', 'cmp-foot', views.el, wristViews.el, zoomers, match);
+  const foot = el('div', 'cmp-foot', match);
+
+  // Scene and Camera, as in the single view (js/side-menu.js), at the left edge or over the foot of an upright screen. One menu
+  // is open at a time: they, Wrist settings, Configure and the list each close the others.
+  const sideMenu = (id, title, key, hint) => {
+    const b = button('cmp-side-b', title, () => openSide(m)); b.insertAdjacentHTML('afterbegin', mark(id)); b.title = `${hint} (${key})`; b.setAttribute('aria-keyshortcuts', key);
+    const m = makeSideMenu({ id: `cmp${title}`, title, button: () => b, told: () => { b.setAttribute('aria-expanded', String(m.shown)); root.classList.toggle('sided', sideMenus.some((x) => x.shown)); layout(); } });
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', m.el.id); m.key = key.toLowerCase(); m.b = b; return m;
+  };
+  const sideMenus = [sideMenu('scene', 'Scene', 'S', 'The light'), sideMenu('camera', 'Camera', 'V', 'Where you look from')], [sceneMenu, cameraMenu] = sideMenus;
+  const hours = hourTiles((night) => setNight(night));
+  const ownLight = sceneMenu.section('light', 'Light', hours.el, el('p', 'sm-note', 'At night the lights go out, and the lume shows.'));
+  let givenScene = [];
+  function dressRooms(row) {
+    if (row.classList.contains('sm-rooms')) return;
+    row.classList.add('sm-rooms');
+    const base = window.WBM_BASE || document.documentElement.dataset.root || './';
+    for (const b of row.querySelectorAll('[data-scene]')) {
+      const i = new Image(144, 90); i.alt = ''; i.loading = 'lazy'; i.onerror = () => i.remove();
+      i.src = `${base}watch3d/scenes/${b.dataset.scene}.webp`;
+      b.replaceChildren(i, el('span', '', b.title));
+    }
+  }
+  function drawScene() {
+    if (!bench) return;
+    const next = bench.sceneSections || [];
+    for (const g of givenScene) if (!next.some((n) => n.el === g.el)) g.sec.el.remove();
+    givenScene = next.map((n) => {
+      const had = givenScene.find((g) => g.el === n.el);
+      if (had) { had.sec.hidden = !n.shown; return had; }
+      if (n.id === 'room') dressRooms(n.el);
+      const sec = sceneMenu.section(`stage-${n.id}`, n.name, n.el);
+      sec.hidden = !n.shown;
+      if (n.id === 'room') ownLight.el.before(sec.el);
+      else if (n.id === 'light') ownLight.el.after(sec.el);
+      return { id: n.id, el: n.el, sec };
+    });
+    ownLight.hidden = givenScene.some((g) => g.id === 'light' && !g.sec.hidden);
+    sceneMenu.b.title = bench.wrist ? 'Scene: the room and the light (S)' : 'The light (S)';
+  }
+  zoomers.className = 'sm-grid sm-moves'; for (const b of zoomers.children) b.className = 'sm-tile';
+  const camWhere = cameraMenu.section('where', 'Angle', views.el, wristViews.el);
+  cameraMenu.section('move', 'Zoom and turn', zoomers);
+
+  // Wrist settings: docked in the Configure slot (right side on desktop, bottom dock on portrait phone), mutually exclusive with Scene, Camera and Configure.
+  let wristOptsOpen = false;
+  const wristSetBtn = button('cmp-side-b cmp-wrist-set', 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', () => openWristOpts(!wristOptsOpen), el('span', 'cmp-ws-w', 'Wrist', el('span', 'cmp-ws-w2', ' settings')));
+  wristSetBtn.insertAdjacentHTML('afterbegin', HAND_ICON);
+  wristSetBtn.setAttribute('aria-expanded', 'false'); wristSetBtn.setAttribute('aria-controls', 'cmpWristOpts'); wristSetBtn.hidden = true;
+  const wristOptsClose = button('wo-x', 'Close Wrist settings', () => { openWristOpts(false); refocus(wristSetBtn); }, '×');
+  const wristOptsBody = el('div', 'wo-body');
+  const wristOpts = el('div', 'cmp-wrist-opts', el('div', 'wo-head', el('b', '', 'Wrist settings'), wristOptsClose), wristOptsBody);
+  wristOpts.id = 'cmpWristOpts'; wristOpts.hidden = true; wristOpts.setAttribute('role', 'group'); wristOpts.setAttribute('aria-label', 'Wrist settings');
+
+  foot.prepend(el('div', 'btn-set', ...sideMenus.map((m) => m.b), wristSetBtn));
+  const closeSides = (but) => { for (const m of sideMenus) if (m !== but) m.close(); };
+  function openSide(m) { if (m.shown) { m.close(true); return; } openOptions(null, true); openWristOpts(false); openList(false); closeSides(m); m.open(); }
+  function openWristOpts(open) {
+    if (!bench || !bench.wrist) open = false;
+    if (open) { openOptions(null, true); openList(false); closeSides(); }
+    if (open && bench.wristChoices && bench.wristChoices.parentElement !== wristOptsBody) {
+      bench.wristChoices.style.display = 'flex';
+      wristOptsBody.replaceChildren(bench.wristChoices);
+    }
+    wristOptsOpen = !!open;
+    wristOpts.hidden = !wristOptsOpen;
+    root.classList.toggle('wrist-configuring', wristOptsOpen);
+    wristSetBtn.setAttribute('aria-expanded', wristOptsOpen ? 'true' : 'false');
+    layout();
+    if (wristOptsOpen) wristOptsClose.focus({ preventScroll: true });
+  }
 
   // The overlay's panel: what holds for all, then a row for each watch.
   const aligns = choice('Line the watches up by', [['back', 'Case backs'], ['middle', 'Case middles']], (a) => { bench.align = a; sync(); });
-  const alignBox = el('div', 'cmp-all-watch', el('p', 'cmp-h', 'Line them up by'), aligns.el);
-  const howSeg = choice('How to tell overlaid watches apart', WRIST_OVERLAY_HOW, (h) => setOverlayHow(h));
-  const wristBandSeg = choice('Bands on the wrist', WRIST_BAND_MODES, (b) => { bench.wristBands = b; sync(); });
-  const wristBandRow = el('div', 'cmp-wov-sub', el('p', 'cmp-h', 'Bracelets & straps'), wristBandSeg.el);
-  const wipeRange = el('input'); wipeRange.type = 'range'; wipeRange.min = 5; wipeRange.max = 95; wipeRange.value = 50; wipeRange.setAttribute('aria-label', 'Split position');
-  const wipePct = el('output', '', '50%');
-  wipeRange.addEventListener('input', () => { wipeCustom = true; bench.wipeAt = wipeRange.value / 100; syncWipeUI(); bench.poke(); address(); });
-  const wipeOutBtn = button('cmp-wov-toggle', 'Show outlines', () => { bench.wristOutlines = !bench.wristOutlines; sync(); });
-  const wipeRow = el('div', 'cmp-wov-sub', el('label', 'cmp-range', 'Split', wipeRange, wipePct), wipeOutBtn);
-  const flipBtn = button('cmp-flip-btn', 'Flip to next watch (X)', () => flipNext(), 'Flip watch (X)');
-  const flipOutBtn = button('cmp-wov-toggle', 'Show other outlines', () => { bench.wristOutlines = !bench.wristOutlines; sync(); });
-  const flipRow = el('div', 'cmp-wov-sub cmp-flip-row', flipBtn, flipOutBtn);
-  const wristOvBox = el('div', 'cmp-all-wrist', el('p', 'cmp-h', 'Compare on skin by'), howSeg.el, wristBandRow, wipeRow, flipRow);
-  wristOvBox.hidden = true;
-  const legend = el('div', 'cmp-legend'), side = el('div', 'cmp-side', el('div', 'cmp-all', alignBox, wristOvBox), legend);
-
-  // On-canvas draggable split curtain for Wrist Overlay Wipe mode.
-  const wipeLeftLbl = el('span', 'cmp-wipe-tag cmp-wipe-l'), wipeRightLbl = el('span', 'cmp-wipe-tag cmp-wipe-r');
-  const wipeGrip = el('div', 'cmp-wipe-grip', '◀ ▶');
-  const wipeHandle = el('div', 'cmp-wipe', el('div', 'cmp-wipe-line'), wipeGrip, wipeLeftLbl, wipeRightLbl);
-  wipeHandle.hidden = true;
-  stage.append(wipeHandle);
-  let wipeDrag = null;
-  wipeHandle.addEventListener('pointerdown', (ev) => {
-    ev.stopPropagation(); ev.preventDefault();
-    wipeDrag = ev.pointerId;
-    try { wipeHandle.setPointerCapture(ev.pointerId); } catch {}
-    moveWipe(ev.clientX);
-  });
-  wipeHandle.addEventListener('pointermove', (ev) => { if (wipeDrag === ev.pointerId) moveWipe(ev.clientX); });
-  const endWipe = (ev) => { if (wipeDrag === ev.pointerId) { wipeDrag = null; address(); } };
-  wipeHandle.addEventListener('pointerup', endWipe);
-  wipeHandle.addEventListener('pointercancel', endWipe);
-  function moveWipe(clientX) {
-    const r = stage.getBoundingClientRect();
-    if (!r.width) return;
-    wipeCustom = true;
-    bench.wipeAt = Math.max(0.05, Math.min(0.95, (clientX - r.left) / r.width));
-    syncWipeUI(); bench.poke();
-  }
-  function syncWipeUI() {
-    if (!bench) return;
-    const on = bench.wrist && bench.mode === 'overlay' && bench.overlayHow === 'wipe' && bench.seats.length >= 2;
-    wipeHandle.hidden = !on;
-    const pct = Math.round(bench.wipeAt * 100);
-    wipeRange.value = pct; wipePct.textContent = `${pct}%`;
-    if (!on) return;
-    wipeHandle.style.left = `${(bench.wipeAt * 100).toFixed(2)}%`;
-    const p = bench.wipePair, sA = bench.seats[Math.min(p[0], bench.seats.length - 1)], sB = bench.seats[Math.min(p[1], bench.seats.length - 1)];
-    if (sA) { wipeLeftLbl.textContent = page.nameOf(sA.id); wipeLeftLbl.style.borderColor = sA.tint; }
-    if (sB) { wipeRightLbl.textContent = page.nameOf(sB.id); wipeRightLbl.style.borderColor = sB.tint; }
-  }
+  const legend = el('div', 'cmp-legend'), side = el('div', 'cmp-side', el('div', 'cmp-all', el('p', 'cmp-h', 'Line them up by'), aligns.el), legend);
 
   // The list to add from: the page's own (js/watch-list.js), with a field to search in and each watch's size. A family is one
   // entry, which adds its first size; the others are the first choice in Configure.
@@ -235,7 +250,7 @@ export async function openCompare(page) {
   const onPrices = () => { list.refresh(); for (const s of ui.keys()) { cost(s); ui.get(s).picker?.priced(); } layout(); };
   document.addEventListener('wbm-prices', onPrices);
 
-  const root = el('div', 'cmp', bar, stage, side, foot, live);
+  const root = el('div', 'cmp', bar, stage, side, wristOpts, sceneMenu.el, cameraMenu.el, foot, live);
   root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Compare watches');
   // Over the whole page, which is out of reach meanwhile.
   const behind = [...document.body.children].filter(e => !e.inert);
@@ -293,18 +308,14 @@ export async function openCompare(page) {
     const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), el('div', 'cmp-acts', wristT, t.wear, turnOne, dropT)), ring, bar), dial = loadingDial(tile);
     tile.tabIndex = 0; tile.setAttribute('role', 'group');
     const eye = button('cmp-eye', 'Show', () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
-    const flipShow = button('cmp-flip-pick', 'Show on wrist', () => { const i = bench.seats.indexOf(seat); if (i >= 0) { bench.flipIndex = i; bench.poke(); sync(); } }, 'Show');
-    const wipeL = button('cmp-wipe-side', 'Put on left of split', () => { const i = bench.seats.indexOf(seat); if (i >= 0) { const r = bench.wipePair[1] === i ? bench.wipePair[0] : bench.wipePair[1]; bench.wipePair = [i, r]; bench.poke(); sync(); } }, 'Left');
-    const wipeR = button('cmp-wipe-side', 'Put on right of split', () => { const i = bench.seats.indexOf(seat); if (i >= 0) { const l = bench.wipePair[0] === i ? bench.wipePair[1] : bench.wipePair[0]; bench.wipePair = [l, i]; bench.poke(); sync(); } }, 'Right');
     const style = choice('How it’s drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
     const range = el('input'); range.type = 'range'; range.min = 5; range.max = 100;
     const pct = el('output');
     range.addEventListener('input', () => { seat.opacity = range.value / 100; pct.textContent = `${range.value}%`; bench.poke(); });
-    const rangeRow = el('label', 'cmp-range', 'Opacity', range, pct);
     const dot = el('i', 'cmp-dot');
     const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.cost, r.size)),
-      el('div', 'cmp-ctl', eye, flipShow, wipeL, wipeR, wristR, r.wear, dropR), style.el, rangeRow);
-    return { tile, row, t, r, turnOne, wrists: [wristT, wristR], drops: [dropT, dropR], ring, dial, bar, eye, flipShow, wipeL, wipeR, style, range, rangeRow, pct, dot, picker: null };
+      el('div', 'cmp-ctl', eye, wristR, r.wear, dropR), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
+    return { tile, row, t, r, turnOne, wrists: [wristT, wristR], drops: [dropT, dropR], ring, dial, bar, eye, style, range, pct, dot, picker: null };
   }
   /** Names the seat's watch, also when it has become another size of its family. */
   function called(seat) {
@@ -483,32 +494,6 @@ export async function openCompare(page) {
     bench.drawNow();
     panelAnim.raf = requestAnimationFrame(step);
   }
-  function openWristSettings(open, immediate = false) {
-    if (!bench || !bench.wrist) open = false;
-    if (open === wristMenuOpen) return;
-    if (open) {
-      openList(false);
-      openOptions(null, true);
-      if (!wristPanel && bench.wristChoices) {
-        const closeX = button('wo-x', 'Close Wrist settings', () => { openWristSettings(false); refocus(wristSetBtn); }, '×');
-        const body = el('div', 'wo-body', bench.wristChoices);
-        wristPanel = el('div', 'cmp-wrist-opts', el('div', 'wo-head', el('p', '', 'Wrist settings'), closeX), body);
-        wristPanel.hidden = true;
-        foot.before(wristPanel);
-      }
-      if (!wristPanel) return;
-      wristMenuOpen = true;
-      root.classList.add('wrist-configuring');
-      wristPanel.hidden = false;
-      layout(); sync();
-      wristPanel.querySelector('button')?.focus({ preventScroll: true });
-      return;
-    }
-    wristMenuOpen = false;
-    root.classList.remove('wrist-configuring');
-    if (wristPanel) wristPanel.hidden = true;
-    layout(); sync();
-  }
   function openOptions(seat, immediate = false) {
     if (seat && openPicker && openPicker.seat === seat) {
       const p = openPicker.p;
@@ -531,8 +516,7 @@ export async function openCompare(page) {
       layout(); sync();
       return;
     }
-    openList(false);
-    openWristSettings(false, true);
+    openList(false); openWristOpts(false); closeSides();
     p.picker ||= makePicker({
       onPick: (ref, words) => change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
       priceOf: (ref) => (page.prices() ? page.prices().short(soldBy(seat, ref), { ref }) : ''),
@@ -569,7 +553,7 @@ export async function openCompare(page) {
   }
   function openList(open) {
     if (open && bench.seats.length >= most) return;
-    if (open) { openOptions(null, true); openWristSettings(false, true); }
+    if (open) { openOptions(null, true); openWristOpts(false); closeSides(); }
     if (open) list.open(); else list.close();
   }
   let noted = 0;
@@ -578,67 +562,48 @@ export async function openCompare(page) {
 
   // ---- Settings ------------------------------------------------------------------------------------------------------
   function touch(seat) { bench.touch(seat); if (!bench.linked) sync(); }
-  function promoteWristOverlayDefaults() {
-    // On skin, having the first watch Solid (natural colour) and the rest See-through reads far better than all washes.
-    if (bench.seats.length >= 2 && bench.seats.every(s => s.style === 'clear' && Math.abs(s.opacity - 0.5) < 0.01)) {
-      bench.seats[0].style = 'solid'; bench.seats[0].opacity = 1;
-    }
-  }
-  async function toggleWrist(on, { push = false, stop, mm, look, keepPoses = false } = {}) {
+  async function setWrist(on, opts = {}) {
     if (!bench || closed) return;
-    if (on === bench.wrist && !stop && !mm && !look) return;
-    if (!on) openWristSettings(false, true);
-    if (on && !wristReady) {
-      wornSeg.set('wrist');
-      say('Putting the watches on the wrist');
-      await painted();
-    }
-    const ok = await bench.setWrist(on, { stop, mm, look, keepPoses });
+    const same = !!on === bench.wrist;
+    if (same && !opts.force) return;
+    if (on && bench.mode === 'overlay') bench.mode = 'side';
+    if (!on) openWristOpts(false);
+    const ok = await bench.setWrist(on, opts);
     if (!ok || closed) return;
-    if (on) {
-      wristReady = true;
-      if (bench.mode === 'overlay') promoteWristOverlayDefaults();
-    }
+    drawScene();
     layout();
-    sync({ push });
-    say(on ? 'On wrist' : 'Watch only');
+    sync({ push: !!opts.push, skipAddress: !!opts.skipAddress });
+    if (!opts.silent) say(on ? 'On the wrist' : 'Watch only');
+  }
+  function setWristStop(stop) {
+    if (!bench || !bench.wrist) return;
+    bench.setWristStop(stop);
+    sync();
   }
   function setMode(m) {
     if (m === bench.mode) return;
-    bench.mode = m;
-    if (m === 'overlay' && bench.wrist) promoteWristOverlayDefaults();
-    openOptions(null, true); openWristSettings(false, true);
-    layout(); sync();
+    if (m === 'overlay' && bench.wrist) {
+      openWristOpts(false);
+      bench.setWrist(false).then((ok) => {
+        if (!ok || closed) return;
+        bench.mode = 'overlay';
+        drawScene(); openOptions(null, true); layout(); sync({ push: true });
+        say('Watch only, overlay');
+      });
+      return;
+    }
+    bench.mode = m; openOptions(null, true); layout(); sync();
     if (!document.activeElement?.offsetWidth || document.activeElement === document.body) refocus();
     say(m === 'overlay' ? 'Overlay' : 'Side by side');
-  }
-  function setOverlayHow(h) {
-    if (h === bench.overlayHow) return;
-    bench.overlayHow = h;
-    if (h === 'layers') promoteWristOverlayDefaults();
-    if (h === 'wipe' && !wipeCustom) bench.wipeAt = bench.dialScreenX();
-    bench.poke(); sync();
-    say(h === 'wipe' ? 'Wipe split' : h === 'flip' ? 'Quick flip' : 'Layers');
-  }
-  function flipNext() {
-    if (!bench.wrist || !bench.seats.length) return;
-    if (bench.mode !== 'overlay') { setMode('overlay'); }
-    if (bench.overlayHow !== 'flip') { bench.overlayHow = 'flip'; bench.flipIndex = 0; }
-    bench.flipIndex = (bench.flipIndex + 1) % bench.seats.length;
-    bench.poke(); sync();
-    const s = bench.seats[bench.flipIndex];
-    if (s) say(`Showing ${page.nameOf(s.id)}`);
   }
   const moving = () => (bench.linked || bench.mode === 'overlay' ? bench.seats : [bench.touched]).filter(Boolean);
   const viewed = (name) => { for (const s of moving()) s.view = name; };
   const viewNow = () => bench.touched?.view ?? 'hero';
-  const wristStopNow = () => bench.touched?.wristPose?.stop || bench.wristStop || 'wearer';
-  function setLinked(on) { const v = viewNow(); bench.link(on); if (on && !bench.wrist) viewed(v); sync(); say(on ? 'Linked. They turn together.' : 'Free. Each turns on its own.'); }
+  function setLinked(on) { const v = viewNow(); bench.link(on); if (on) viewed(v); sync(); say(on ? 'Linked. They turn together.' : 'Free. Each turns on its own.'); }
   function setNight(on) { bench.setNight(on); sync(); }
+  function turnNight() { bench.turnNight(); sync(); }
   function setView(name) { const s = bench.touched; if (s) { viewed(name); bench.setTurning(s, false); bench.fly(s, name); } sync(); }
-  function setWristStop(name) { const s = bench.touched; if (s) { bench.setTurning(s, false); bench.fly(s, name); } if (bench.overlayHow === 'wipe' && !wipeCustom) bench.wipeAt = bench.dialScreenX(); sync(); }
-  function resetView() { if (bench.wrist) setWristStop(wristStopNow()); else setView(viewNow() || 'hero'); }
-  function turn(on) { if (bench.touched) bench.setTurning(bench.touched, on); if (on && !bench.wrist) viewed(''); sync(); }
+  function turn(on) { if (bench.touched) bench.setTurning(bench.touched, on); if (on) viewed(''); sync(); }
   function zoom(f, seat = bench.touched, x, y) { if (seat) bench.zoomBy(seat, f, x, y); }
   function matchZoom() {
     if (bench.wrist) { const z = bench.touched.wristPose.zoom; for (const s of bench.seats) s.wristPose.zoom = z; }
@@ -662,11 +627,7 @@ export async function openCompare(page) {
       const upright = h > w, cols = n < 2 ? 1 : n === 2 ? (upright ? 1 : 2) : n === 3 ? (upright ? 1 : 3) : 2, down = Math.ceil(n / cols);
       const tw = Math.floor(w / cols), th = Math.floor(h / down);
       // every label has the room of the tallest one, or the watches would be drawn at two scales
-      for (const s of bench.seats) {
-        const t = ui.get(s).tile;
-        t.style.removeProperty('--top');
-        Object.assign(t.style, { width: `${tw}px`, height: `${th}px`, zIndex: '' });
-      }
+      for (const s of bench.seats) Object.assign(ui.get(s).tile.style, { width: `${tw}px`, height: `${th}px`, zIndex: '' });
       const top = Math.ceil(Math.max(0, ...bench.seats.map(s => ui.get(s).tile.firstChild.offsetHeight)));
       bench.seats.forEach((s, i) => {
         const x = (i % cols) * tw, y = Math.floor(i / cols) * th;
@@ -694,45 +655,34 @@ export async function openCompare(page) {
       if (!p.ring.hidden) p.tile.style.setProperty('--ring', `${(SIZES[s.id]?.diameter || 40) * k}px`);
       if (!p.ring.hidden) p.ring.style.width = p.ring.style.height = `${(SIZES[s.id]?.diameter || 40) * k}px`;
     }
-    const zooms = bench.seats.map(s => (bench.wrist ? s.wristPose.zoom : s.pose.zoom)), apart = zooms.length > 1 && Math.max(...zooms) / Math.min(...zooms) > 1.005;
+    const zooms = bench.seats.map(s => (bench.wrist ? s.wristPose?.zoom : s.pose.zoom) || 1), apart = zooms.length > 1 && Math.max(...zooms) / Math.min(...zooms) > 1.005;
     match.hidden = !(apart && bench.mode === 'side');
   }
   function sync(opts = {}) {
     if (closed) return;
-    const w = bench.wrist, m = bench.mode, over = m === 'overlay', free = !over && !bench.linked, n = bench.seats.length;
-    const wHow = bench.overlayHow;
-    wornSeg.set(w ? 'wrist' : 'watch');
-    modes.set(m); aligns.set(bench.align); views.set(viewNow()); wristViews.set(wristStopNow());
-    root.classList.toggle('free', free);
-    root.classList.toggle('lit', !w && page.classic && !bench.night);
-    root.classList.toggle('on-wrist', w);
+    const onWrist = bench.wrist, m = bench.mode, over = m === 'overlay', free = !over && !bench.linked, n = bench.seats.length;
+    worn.set(onWrist ? 'wrist' : 'watch');
+    modes.set(m); aligns.set(bench.align);
+    views.el.hidden = onWrist; wristViews.el.hidden = !onWrist;
+    camWhere.name(onWrist ? 'Where you look from' : 'Angle');
+    views.set(onWrist ? '' : viewNow());
+    wristViews.set(onWrist ? (bench.touched?.wristPose?.stop || bench.wristStop) : '');
+    root.classList.toggle('on-wrist', onWrist);
+    root.classList.toggle('free', free); root.classList.toggle('lit', !onWrist && page.classic && !bench.night);
     side.hidden = !over; link.el.hidden = over; link.set(bench.linked ? 'on' : 'off');
-    bandBtn.hidden = w;
+    bandBtn.hidden = onWrist;
     bandBtn.textContent = bench.bands ? 'Hide bracelets' : 'Show bracelets';
-    wristSetBtn.hidden = !w;
-    wristSetBtn.setAttribute('aria-expanded', wristMenuOpen ? 'true' : 'false');
-    views.el.hidden = w; wristViews.el.hidden = !w;
-    alignBox.hidden = w; wristOvBox.hidden = !w;
-    howSeg.set(wHow);
-    wristBandSeg.set(bench.wristBands);
-    wristBandRow.hidden = wHow !== 'layers';
-    wipeRow.hidden = wHow !== 'wipe';
-    flipRow.hidden = wHow !== 'flip';
-    wipeOutBtn.textContent = bench.wristOutlines ? 'Hide outlines' : 'Show outlines';
-    press(wipeOutBtn, bench.wristOutlines);
-    flipOutBtn.textContent = bench.wristOutlines ? 'Hide outlines' : 'Show outlines';
-    press(flipOutBtn, bench.wristOutlines);
-    flipBtn.disabled = n < 2;
-    press(nightBtn, bench.night);
+    wristSetBtn.hidden = !onWrist;
+    if (!onWrist && wristOptsOpen) openWristOpts(false);
+    drawScene();
+    hours.set(bench.night);
     add.disabled = n >= most; add.title = n >= most ? `This screen fits ${most} watches` : '';
     const going = !!bench.touched?.turning;
     turnFace(turnBtn, going);
     const cfgSeat = openPicker ? openPicker.seat : null;
-    if (bench.flipIndex >= n && n > 0) bench.flipIndex = 0;
-    if (n >= 2 && (bench.wipePair[0] >= n || bench.wipePair[1] >= n || bench.wipePair[0] === bench.wipePair[1])) bench.wipePair = [0, 1];
-    bench.seats.forEach((s, idx) => {
+    for (const s of bench.seats) {
       const p = ui.get(s);
-      if (!p) return;
+      if (!p) continue;
       const cfg = s === cfgSeat;
       p.tile.classList.toggle('on', free && s === bench.touched);
       p.tile.classList.toggle('configuring', cfg);
@@ -742,25 +692,11 @@ export async function openCompare(page) {
         if (b) b.setAttribute('aria-expanded', cfg ? 'true' : 'false');
       }
       p.turnOne.hidden = !free; turnFace(p.turnOne, !!s.turning);
-      const showLayerCtl = !w || wHow === 'layers';
-      p.eye.hidden = !showLayerCtl;
-      p.style.el.hidden = !showLayerCtl;
-      p.rangeRow.hidden = !showLayerCtl;
-      p.flipShow.hidden = !(w && wHow === 'flip');
-      const isFlip = w && wHow === 'flip' && idx === bench.flipIndex;
-      p.flipShow.textContent = isFlip ? 'Showing' : 'Show';
-      press(p.flipShow, isFlip);
-      const showWipePick = w && wHow === 'wipe' && n > 2;
-      p.wipeL.hidden = p.wipeR.hidden = !showWipePick;
-      press(p.wipeL, bench.wipePair[0] === idx);
-      press(p.wipeR, bench.wipePair[1] === idx);
-      p.eye.textContent = s.shown ? 'Hide' : 'Show'; p.eye.setAttribute('aria-label', `${s.shown ? 'Hide' : 'Show'} the ${page.nameOf(s.id)}`); p.eye.title = '';
-      p.row.classList.toggle('off', showLayerCtl ? !s.shown : (w && wHow === 'flip' && !isFlip));
+      p.eye.textContent = s.shown ? 'Hide' : 'Show'; p.eye.setAttribute('aria-label', `${s.shown ? 'Hide' : 'Show'} the ${page.nameOf(s.id)}`); p.eye.title = ''; p.row.classList.toggle('off', !s.shown);
       p.style.set(s.style); p.range.value = Math.round(s.opacity * 100); p.pct.textContent = `${p.range.value}%`;
-    });
-    syncWipeUI();
+    }
     layoutSoon();
-    if (!suppressAddress) address(opts);
+    if (!opts.skipAddress) address(opts);
   }
   let soon = 0;
   const layoutSoon = () => { cancelAnimationFrame(soon); soon = requestAnimationFrame(layout); };   // a label may have grown
@@ -772,24 +708,23 @@ export async function openCompare(page) {
     if (!bench.seats.length) return '';
     const over = bench.mode === 'overlay', q = [`compare=${bench.seats.map(itemOf).join(',')}`];
     if (bench.wrist) {
-      const ws = bench.wristState;
-      q.push(`wrist=${ws ? ws.mm : 1}`);
-      if (ws) {
-        if (ws.stop && ws.stop !== 'wearer') q.push(`from=${ws.stop}`);
-        if (ws.arm && ws.arm !== 'm') q.push(`arm=${ws.arm}`);
-        q.push(`skin=${ws.skin}`, `ring=${ws.ring}`, `scene=${ws.scene}`, `shirt=${ws.shirt}`);
-        if (ws.shirt !== 'none') q.push(`cloth=${ws.cloth}`);
-        if (ws.cuffed) q.push(`cuff=${ws.cuff}`);
-        if (!ws.plainHair) q.push(`hair=${ws.hair}`);
+      const w = bench.wristState;
+      q.push(`wrist=${w ? w.mm : 193}`);
+      if (w) {
+        if (w.stop && w.stop !== 'wearer') q.push(`from=${w.stop}`);
+        if (w.arm && w.arm !== 'm') q.push(`arm=${w.arm}`);
+        if (w.scene) q.push(`scene=${w.scene}`);
+        if (w.skin) q.push(`skin=${w.skin}`);
+        if (w.ring) q.push(`ring=${w.ring}`);
+        if (w.wear === 'worn') q.push('wear=worn');
+        if (w.shirt) q.push(`shirt=${w.shirt}`);
+        if (w.shirt && w.shirt !== 'none' && w.cloth) q.push(`cloth=${w.cloth}`);
+        if (w.cuffed && w.cuff) q.push(`cuff=${w.cuff}`);
+        if (!w.plainHair && typeof w.hair === 'number') q.push(`hair=${w.hair}`);
+        if (w.words) for (const [k, v] of Object.entries(w.words)) q.push(`${k}=${encodeURIComponent(v)}`);
       }
     }
     if (over) q.push('mode=overlay');
-    if (bench.wrist && over) {
-      if (bench.overlayHow !== 'layers') q.push(`how=${bench.overlayHow}`);
-      if (bench.overlayHow === 'wipe' && wipeCustom) q.push(`split=${Math.round(bench.wipeAt * 100)}`);
-      if (bench.overlayHow === 'layers' && bench.wristBands === 'all') q.push('bands=all');
-      if (bench.overlayHow !== 'layers' && !bench.wristOutlines) q.push('outlines=0');
-    }
     if (!bench.linked) q.push('turn=free');
     if (!bench.wrist) {
       const v = viewNow();
@@ -801,16 +736,15 @@ export async function openCompare(page) {
     return q.join('&');
   }
   function address(opts) {
-    if (!bench.seats.length) { if (first) page.onAddress(first, '', opts); return; }
+    if (!bench.seats.length) { if (first) page.onAddress(first, ''); return; }
     first = bench.seats[0].id;
     page.onAddress(bench.seats[0].id, queryString(), opts);
   }
   function snapshot() {
     if (!bench || !bench.seats.length) return null;
     return {
-      mode: bench.mode, wrist: bench.wrist, wristState: bench.wrist ? bench.wristState : null,
-      overlayHow: bench.overlayHow, wipeAt: bench.wipeAt, wipePair: [...bench.wipePair], flipIndex: bench.flipIndex,
-      wristOutlines: bench.wristOutlines, wristBands: bench.wristBands,
+      mode: bench.mode, wrist: bench.wrist, wristStop: bench.wristStop,
+      wristState: bench.wrist ? bench.wristState : null,
       linked: bench.linked, bands: bench.bands,
       touched: Math.max(0, bench.seats.indexOf(bench.touched)),
       seats: bench.seats.map((s) => ({
@@ -820,6 +754,32 @@ export async function openCompare(page) {
         turning: !!s.turning, shown: !!s.shown, style: s.style, opacity: s.opacity, tint: s.tint,
       })),
     };
+  }
+  /** Applies an address change in place (Back/Forward across Watch only <-> On wrist or mode switches) without reloading watches. */
+  function apply(search) {
+    if (closed || !bench || !page.ids) return false;
+    const next = readCompare(search, page.ids);
+    if (!next || next.items.length !== bench.seats.length) return false;
+    const sameWatches = next.items.every((x, i) => {
+      const s = bench.seats[i];
+      if (!s || s.id !== x.id) return false;
+      const curChoice = s.sold ? (s.ref !== s.sold.firstOf(s.id).ref ? s.ref : null) : !s.group ? s.asked : s.straps && s.strap !== s.straps[0].id ? s.strap : null;
+      return (curChoice || null) === (x.choice || null);
+    });
+    if (!sameWatches) return false;
+    bench.mode = next.mode;
+    bench.link(next.linked);
+    bench.align = next.align;
+    bench.bands = next.bands;
+    if (bench.night !== next.night) bench.setNight(next.night, true);
+    if (next.wrist !== bench.wrist) {
+      setWrist(!!next.wrist, { mm: next.wrist, stop: next.wristStop, look: next.wristLook, skipAddress: true, silent: true });
+    } else if (next.wrist) {
+      bench.setWrist(true, { mm: next.wrist, stop: next.wristStop, look: next.wristLook, keepPoses: true }).then(() => { if (!closed) { drawScene(); sync({ skipAddress: true }); } });
+    } else {
+      sync({ skipAddress: true });
+    }
+    return true;
   }
   function openWrist(seat) {
     if (closed || !page.onWrist) return;
@@ -900,25 +860,20 @@ export async function openCompare(page) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'Escape') {
       if (ev.defaultPrevented) return;
-      if (list.shown && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else if (wristMenuOpen) { openWristSettings(false); refocus(wristSetBtn); } else leave();
+      if (list.shown && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else if (wristOptsOpen) { openWristOpts(false); refocus(wristSetBtn); } else if (sideMenus.some((m) => m.shown)) sideMenus.find((m) => m.shown).close(true); else leave();
       ev.preventDefault(); return;
     }
+    const asked = sideMenus.find((m) => m.key === ev.key.toLowerCase());
+    if (asked && !ev.target.closest('input,select')) { if (!ev.repeat) openSide(asked); ev.preventDefault(); return; }
     if (ev.target.closest('input,select,.watch-opts,.cmp-wrist-opts,.share-pop')) return;
     const s = bench.touched, k = ev.key.toLowerCase(), onTile = !ev.target.closest('button');
     const arrow = { arrowleft: [-10, 0], arrowright: [10, 0], arrowup: [0, 10], arrowdown: [0, -10] }[k];
     if (k === 'c') leave();
-    else if (k === 'w') toggleWrist(!bench.wrist, { push: true });
-    else if (k === 'n') setNight(!bench.night);
+    else if (k === 'w') setWrist(!bench.wrist, { push: true });
+    else if (k === 'n') turnNight();
     else if (k === 'f' && !fullBtn.hidden) toggleFull();
     else if (k === 'o') setMode(bench.mode === 'side' ? 'overlay' : 'side');
     else if (k === 'l' && bench.mode === 'side') setLinked(!bench.linked);
-    else if (k === 'x' && bench.wrist && bench.seats.length >= 2) flipNext();
-    else if (bench.wrist && bench.mode === 'overlay' && /^[1-4]$/.test(k) && +k <= bench.seats.length) {
-      const idx = +k - 1;
-      if (bench.overlayHow === 'flip') { bench.flipIndex = idx; bench.poke(); sync(); say(`Showing ${page.nameOf(bench.seats[idx].id)}`); }
-      else if (bench.overlayHow === 'wipe') { const l = bench.wipePair[0] === idx ? bench.wipePair[1] : bench.wipePair[0]; bench.wipePair = [l, idx]; bench.poke(); sync(); }
-      else { bench.seats.forEach((o, j) => { o.style = j === idx ? 'solid' : 'clear'; o.opacity = j === idx ? 1 : 0.5; }); bench.poke(); sync(); }
-    }
     else if (k === '+' || k === '=') zoom(STEP);
     else if (k === '-' || k === '_') zoom(1 / STEP);
     else if (k === '0') resetView();
@@ -941,38 +896,28 @@ export async function openCompare(page) {
       onError: (seat, err) => { console.error('A watch stopped: its code threw.', err); gone(seat); note(`The ${page.nameOf(seat.id)} stopped.`); },
       onLost: () => { stepDown(pickQuality().id); note('The device shut down the 3D graphics, most likely because it ran out of memory (W4). Close the comparison and open it again.'); },
       onFrame: measures,
+      onSceneSections: () => { if (!closed) drawScene(); },
       onWristSetting: (what) => {
         if (!bench || closed) return;
-        if (what.type === 'size') { if (bench.setWristSize(what.mm)) sync(); }
-        else if (what.type === 'stop') { setWristStop(what.stop); }
-        else if (what.type === 'look') {
-          bench.setWristLook(what.look, what.passing).then((ok) => { if (ok && !closed && !what.passing) sync(); });
-        }
+        if (what.type === 'stop') setWristStop(what.stop);
+        else if (what.type === 'size') { bench.setWristSize(what.mm); sync(); }
+        else if (what.type === 'look') bench.setWristLook(what.look, what.passing).then(() => { if (!closed) { drawScene(); sync({ skipAddress: !!what.passing }); } });
       },
     });
   } catch (err) { close(); throw err; }
   if (closed) { bench.dispose(); return { close, report: () => null }; }
   bench.mode = ask.mode; bench.link(ask.linked); bench.align = ask.align; bench.bands = ask.bands;
-  bench.overlayHow = ask.overlayHow || 'layers';
-  bench.wipeAt = ask.wipeAt ?? 0.5;
-  bench.wristBands = ask.wristBands || 'one';
-  bench.wristOutlines = ask.wristOutlines !== false;
   watcher.observe(stage);
   document.addEventListener('visibilitychange', run); document.addEventListener('fullscreenchange', syncFull);
   window.addEventListener('resize', onWinResize);
   syncFull(); run();
-  if (ask.wrist) suppressAddress = true;
   for (const x of ask.items.slice(0, most)) addWatch(x.id, x.choice);
   if (ask.items.length > most) note(`This screen fits ${most} watches, so you’re seeing the first ${most}.`);
   begun = true;
   const snap = page.snap, poses = ask.poses;
-  if (snap && snap.wrist) {
-    if (snap.overlayHow) bench.overlayHow = snap.overlayHow;
-    if (typeof snap.wipeAt === 'number') bench.wipeAt = snap.wipeAt;
-    if (Array.isArray(snap.wipePair)) bench.wipePair = snap.wipePair;
-    if (Number.isInteger(snap.flipIndex)) bench.flipIndex = snap.flipIndex;
-    if (typeof snap.wristOutlines === 'boolean') bench.wristOutlines = snap.wristOutlines;
-    if (snap.wristBands) bench.wristBands = snap.wristBands;
+  if (ask.wrist) {
+    await bench.setWrist(true, { mm: ask.wrist, stop: ask.wristStop, look: ask.wristLook });
+    if (closed) return { close, report: () => null };
   }
   bench.seats.forEach((x, i) => {
     const st = snap?.seats?.[i];
@@ -981,58 +926,19 @@ export async function openCompare(page) {
       if (typeof st.shown === 'boolean') x.shown = st.shown;
       if (st.style && STYLES.some(([k]) => k === st.style)) x.style = st.style;
       if (typeof st.opacity === 'number' && Number.isFinite(st.opacity)) x.opacity = Math.max(0.05, Math.min(1, st.opacity));
-      if (st.wristPose) x.wristPose = { ...st.wristPose, at: [...(st.wristPose.at || [0, 0, 0])] };
-      if (st.pose) bench.fly(x, st.pose, true); else bench.fly(x, x.view || 'hero', true);
+      if (st.wristPose && bench.wrist) bench.fly(x, st.wristPose, true);
+      else if (st.pose) bench.fly(x, st.pose, true);
+      else bench.fly(x, x.view || 'hero', true);
       if (st.turning) bench.setTurning(x, true);
-    } else if (poses && (poses[i] || poses[0])) {
+    } else if (!bench.wrist && poses && (poses[i] || poses[0])) {
       if (!ask.view) x.view = '';
       bench.fly(x, poses[i] || poses[0], true);
-    } else {
+    } else if (!bench.wrist) {
       bench.fly(x, x.view, true);   // each, as they may be free
     }
   });
   if (snap && Number.isInteger(snap.touched) && bench.seats[snap.touched]) bench.touch(bench.seats[snap.touched]);
-  if (ask.wrist) {
-    suppressAddress = true;
-    await toggleWrist(true, { mm: typeof ask.wrist === 'number' ? ask.wrist : undefined, stop: ask.wristStop, look: ask.wristLook, keepPoses: !!(snap && snap.wrist) });
-    if (bench.mode === 'overlay' && bench.overlayHow === 'wipe' && !wipeCustom) bench.wipeAt = bench.dialScreenX();
-    suppressAddress = false;
-    sync();
-  } else if (snap || poses) sync();
+  if (snap || poses || ask.wrist) sync();
   if (page.adding) openList(true); else root.focus({ preventScroll: true });
-
-  /** Updates the open comparison in-place on Back/Forward when the watches match (no watch reloads). */
-  function apply(search) {
-    if (closed || !bench) return false;
-    const next = readCompare(search, page.ids || page.watches.map(w => w.id));
-    if (!next) return false;
-    const list = next.items.slice(0, most);
-    if (list.length !== bench.seats.length) return false;
-    for (let i = 0; i < list.length; i++) {
-      const s = bench.seats[i], curChoice = s.sold ? (s.ref !== s.sold.firstOf(s.id).ref ? s.ref : null) : !s.group ? s.asked : s.straps && s.strap !== s.straps[0].id ? s.strap : null;
-      if (s.id !== list[i].id || (curChoice || null) !== (list[i].choice || null)) return false;
-    }
-    suppressAddress = true;
-    bench.mode = next.mode;
-    bench.link(next.linked);
-    bench.align = next.align;
-    bench.bands = next.bands;
-    bench.setNight(next.night, true);
-    bench.overlayHow = next.overlayHow;
-    bench.wipeAt = next.wipeAt;
-    bench.wristBands = next.wristBands;
-    bench.wristOutlines = next.wristOutlines;
-    const finish = () => {
-      if (closed) return;
-      if (!next.wrist && next.view) for (const s of bench.seats) { s.view = next.view; bench.fly(s, next.view, true); }
-      layout(); sync();
-      suppressAddress = false;
-    };
-    if (!!next.wrist !== bench.wrist || next.wrist) {
-      toggleWrist(!!next.wrist, { mm: typeof next.wrist === 'number' ? next.wrist : undefined, stop: next.wristStop, look: next.wristLook }).then(finish);
-    } else finish();
-    return true;
-  }
-
   return { close, apply, report: () => bench.report(), snapshot, say, el: root };
 }

@@ -196,6 +196,7 @@ async function main() {
     if (f.endsWith('.webp')) cpSync(path.join(SITE, 'watch3d', 'stills', f), path.join(outDir, 'watch3d', 'stills', f));
   }
   cpSync(path.join(SITE, 'watch3d', 'baked'), path.join(outDir, 'watch3d', 'baked'), { recursive: true });
+  cpSync(path.join(SITE, 'watch3d', 'scenes'), path.join(outDir, 'watch3d', 'scenes'), { recursive: true });   // the rooms' pictures in the Scene menu (js/room.js)
   mkdirSync(path.join(outDir, 'watch3d', 'vendor'), { recursive: true });
   cpSync(
     path.join(SITE, 'watch3d', 'vendor', 'LICENSE-three.txt'),
