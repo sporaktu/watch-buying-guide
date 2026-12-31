@@ -283,7 +283,7 @@ export function freeGroup(group, shared, own) {
  *        look: 'sharp' or 'plain', whatever the address says (kit/sharp.js). onLook: called with nothing once the sharper look is
  *                in, a few seconds after the watch on a first visit; `look` and `report.look` on the handle then name its parts.
  *        onNear: called with true when the reader has come closer than the view they chose by a fifth, and with false when back
- *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
+ *        light: 'classic' for the studio's broad soft light, 'real' for the real room (kit/real-room.js; setLight changes it); anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
  *        embedded: true for a watch in a page's own picture frame (the cards on Picks): the light is the display case's but
  *                the page's ground shows round the watch, the row of controls is unseen and only its keys to zoom, reset and
@@ -380,7 +380,8 @@ export function freeGroup(group, shared, own) {
  *   addSceneSection({ id, name, el, shown? }): void    a section of the page's Scene menu (see sceneParts, below)
  *   addWristSection({ id, name, el, shown?, now? }): void    a row of Wrist settings, at its end
  *   sceneSections: { id, name, el, shown: boolean }[]   those there are
- *   light: string                      'case', or 'classic' when it was asked for: the light by day
+ *   light: string                      'case', 'real', or 'classic' when it was asked for: the light by day
+ *   setLight(light: 'case' | 'real'): void      the jewel box or the real room; nothing where the light is the classic one
  *                                      (see options.light and Display case, above)
  *   quality: string                    the level it is drawn at: full, tablet, light or lightest (kit/quality.js)
  *   glare: boolean                     false once the glare was left out (glare: false, or a slow device)
@@ -604,7 +605,7 @@ export async function mount(container, options = {}) {
     undo.push(() => night.dispose());
     // The display case (kit/display.js): small hard lamps in a dark room, so facets flash. It is the light by day, unless
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
-    const classic = options.light === 'classic';
+    const classic = options.light === 'classic'; let realRoom = options.light === 'real';
     const room = look ? Math.max(look.room, roomFor(renderer, quality)) : roomFor(renderer, quality);
     const display = makeDisplay({ renderer, scene, room, graded: !!look });
     const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key, ready: () => { if (!raf && ready) redraw(); if (ready && typeof options.onLook === 'function') options.onLook(); } }) : null;
@@ -619,7 +620,7 @@ export async function mount(container, options = {}) {
       return dayMap;
     }
     function light(a) {
-      const shop = display.on ? LIGHT : null;
+      const shop = display.on ? LIGHT : null; if (shop && display.real) a = null;      // the real room is the same for every watch
       for (const [k, l] of Object.entries(lamps)) {
         const mine = (a && a[k]) || {};
         l.color.copy(kitLight[k].color);   // night tints one
@@ -714,7 +715,7 @@ export async function mount(container, options = {}) {
       if (sharp) sharp.bare();
       if (wrist) wrist.bare();
       night.mood = worn ? wrist.mood : null;
-      display.set(on);
+      display.set(on, realRoom);
       if (on) showcase();
       else {
         if (!worn) scene.environment = dayRoom();
@@ -738,6 +739,7 @@ export async function mount(container, options = {}) {
       group.traverse((o) => {
         for (const m of [].concat(o.material || [])) {
           m.clone = function () {
+            const own = display.original(this); if (own) return own.clone();
             const copy = Object.getPrototypeOf(this).clone.call(this);
             night.strip(copy, this); if (wrist) wrist.strip(copy, this); display.strip(copy, this);
             return copy;
@@ -938,6 +940,11 @@ export async function mount(container, options = {}) {
       relight();
       syncKeys();
       if (now && ready && current && !disposed) redraw();
+    }
+    function setLight(to) {
+      const yes = to === 'real'; if (classic || yes === realRoom || disposed) return;
+      realRoom = yes; if (display.on) relight(true);      // at night and on the wrist it waits for the day
+      if (ready && current && !disposed) redraw();
     }
     // The reader changed it (their button or key): the page is told, so its address can follow.
     function told() {
@@ -2303,11 +2310,11 @@ export async function mount(container, options = {}) {
       /** The page's frame (options.frame) has changed: the watch is framed in it anew. */
       reframe: () => { if (!disposed && (resize() || reframe()) && ready && !raf) redraw(); },   // the size first: the page may hear of a new window before the stage does
       get night() { return isNight(); },
-      setNight,
+      setNight, setLight,
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
       setWrist,
       setWristLook,
-      get light() { return classic ? 'classic' : 'case'; },
+      get light() { return classic ? 'classic' : realRoom ? 'real' : 'case'; },
       get glare() { return display.glareOn; },
       /** The parts of the sharper look that are drawn now; null when it was not asked for. */
       get look() { return sharp ? sharp.parts : null; },

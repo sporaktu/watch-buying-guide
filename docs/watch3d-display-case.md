@@ -1,7 +1,10 @@
-# The display-case light, for watch builders
+# The two lights of the watch-only view, for watch builders
+
+The Scene menu has two lights by day: **Jewel box**, which opens first and is the display case described here, and **Real room**
+(`?light=real`), described at the end.
 
 The light every 3D watch is shown in, on every page, without doing anything: many small, very bright lamps in a dark
-room, so polished facets flash as the watch turns. There is no control for it. The studio's broad light that came before
+room, so polished facets flash as the watch turns. The studio's broad light that came before
 is reached only by address, with `?light=classic`. The code is `site/watch3d/kit/display.js`; why it is built as it is,
 with the measurements, is in `docs/watch3d-lessons.md`, section 4.
 
@@ -44,12 +47,13 @@ None has been changed.
 
 | In the address | What it does |
 |---|---|
-| nothing | The display case |
+| nothing | The display case, called Jewel box in the Scene menu |
+| `?light=real` | The real room, for every watch of the visit and for all the watches of a comparison. The page writes it when the reader chooses it |
 | `?light=classic` | The studio's light, for as long as that page is open. The addresses the page writes, and its Copy link button, keep it when the watch, view, strap or night changes. The Benchmarks page takes it too |
 | `?display=1` | Nothing. It asked for the case while the case was a choice, and old links have it |
 | `?display=low` | The case without its glare, for a weak machine. The page also drops the glare by itself when most frames take longer than 28 ms |
 
-A page that mounts the stage itself passes `light: 'classic'` to `mount()`.
+A page that mounts the stage itself passes `light: 'classic'` or `light: 'real'` to `mount()`, and changes between the case and the real room with `handle.setLight('case' | 'real')`.
 
 ## Night
 
@@ -70,3 +74,18 @@ ones can be compared with them, these ask for it themselves:
 
 The first three leave an address alone that names a light: `light=case` shoots what readers see. The flat dial and its
 stills (`tools/flat-stills.mjs`) have a copy of the studio of their own, in `site/watch3d/flat.js`, and never had the case.
+
+## The real room
+
+One room for every watch: 4.4 by 6 by 2.4 m, with windows on two sides, a glazed door, rows of ceiling panels, a table, dark doors and a
+floor. It is drawn in `site/watch3d/kit/real-room.js`. It is there for comparing: two watches in it differ by shape and finish, and by
+nothing else. So a watch's own light on its case, bracelet, hands and markers comes off while it is in use, by one rule (`plain()`):
+
+- Light written into a metal's shader, glow, floors, a room of its own, `about.light` and the strength in `userData.sparkle` are left out.
+- Steel within a hair of the kit's takes the kit's colour. Polished metal takes the kit's roughness. Brushed metal takes the kit's brushed
+  steel with a narrower streak (0.4), so a lamp shows as a band across the grain.
+- Kept: a colour that is painted by a shader (gold by its curve, blued hands), cut stones, lume, printing, dials and crystals.
+
+A new watch needs nothing for it, if its metals are the kit's. Gold made with `golden()` is found by the numbers in its shader key. To
+see it, open the watch with `?light=real` beside its photographs; to measure it, `node tools/light-survey.mjs <site-url> <out> <watch>
+--views case,real`. On the wrist and at night neither light is used.

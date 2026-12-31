@@ -13,6 +13,8 @@ const MARKS = {
   strap: 'M9 2.500h6V9H9zM9 15h6v6.500H9zM8 9h8v6H8z',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
   sun: 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM12 1.500v2.500M12 20v2.500M1.500 12H4M20 12h2.500M4.600 4.600l1.700 1.700M17.700 17.700l1.700 1.700M4.600 19.400l1.700-1.700M17.700 6.300l1.700-1.700',
+  gem: 'M7 4h10l4 5.500L12 21 3 9.500zM3 9.500h18M8.500 9.500L12 21l3.500-11.500L12 4z',
+  window: 'M5 3h14v18H5zM12 3v18M5 11h14',
   moon: 'M14.500 3A9.500 9.500 0 1 0 21 16.500A8.200 8.200 0 0 1 14.500 3z',
 };
 export const mark = (name, size = 20) => drawing(`<path d="${MARKS[name]}"${name === 'more' ? ' stroke-width="3" stroke-linecap="round"' : name === 'moon' ? ' fill="currentColor"' : ''}/>`, size, 24);
@@ -56,11 +58,19 @@ export function viewTiles(list, act) {
   el.style.setProperty('--cols', list.length > 6 ? 4 : 3); el.append(...all.map(([, b]) => b));
   return { el, set(now) { for (const [id, b] of all) b.setAttribute('aria-pressed', String(id === now)); } };
 }
+/** The two lights by day. act('case') for the jewel box, act('real') for the real room. set(light) marks it, or hides both for any other light. */
+export function lightTiles(act) {
+  const box = tile(mark('gem', 22), 'Jewel box', () => act('case')), room = tile(mark('window', 22), 'Real room', () => act('real')), el = make('div', 'sm-grid sm-wide', box, room);
+  box.title = 'Many small bright lamps in the dark'; room.title = 'Windows and lamps, as at home';
+  el.dataset.light = '';
+  return { el, set(light) { el.hidden = light !== 'case' && light !== 'real'; box.setAttribute('aria-pressed', String(light === 'case')); room.setAttribute('aria-pressed', String(light === 'real')); } };
+}
 /** Day and night. act(true) for night. set(true) marks it. */
 export function hourTiles(act) {
   const day = tile(mark('sun', 22), 'Day', () => act(false)), night = tile(mark('moon', 22), 'Night', () => act(true));
   night.append(make('kbd', '', 'N')); night.title = 'Night (N)'; night.setAttribute('aria-keyshortcuts', 'N');
-  return { el: make('div', 'sm-grid sm-wide', day, night), set(on) { day.setAttribute('aria-pressed', String(!on)); night.setAttribute('aria-pressed', String(on)); } };
+  const el = make('div', 'sm-grid sm-wide', day, night); el.dataset.hour = '';
+  return { el, set(on) { day.setAttribute('aria-pressed', String(!on)); night.setAttribute('aria-pressed', String(on)); } };
 }
 
 /**
