@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { coronet } from '../datejust/coronet.js';
 import bezel from './bezel.js';
-import { keepLight } from './finish.js';
+import { FULL, keepLight } from './finish.js';
 
 /** The part file for one size of the Land-Dweller (size.js). */
 export default (size) => {
@@ -27,7 +27,7 @@ export default (size) => {
     let triangles = 0;
     const add = (geo, material, name, order = 0) => { const m = new THREE.Mesh(geo, material); m.name = name; m.renderOrder = order; group.add(m); triangles += (geo.index ? geo.index.count : geo.attributes.position.count) / 3; return m; };
     // Closed all round, for it is seen through the glass from inside too: the band outside, the turn at its head, its inner face, and a floor over the rehaut's edge.
-    const ground = keepLight(tinted(M.gasket, GROUND, F.satin.envMap), GROUND_ROOM, 'land-dweller ground edge'), within = keepLight(tinted(M.gasket, WITHIN, F.satin.envMap), WITHIN_ROOM, 'land-dweller edge within');
+    const ground = keepLight(tinted(M.gasket, GROUND, F.satin.envMap), GROUND_ROOM, 'land-dweller ground edge', FULL), within = keepLight(tinted(M.gasket, WITHIN, F.satin.envMap), WITHIN_ROOM, 'land-dweller edge within', FULL);
     const inside = [R - 0.01, SHOULDER + 0.01], floor = [R - 0.01, LIP[1] - 0.24];
     const ring = add(lathe([[[FOOT[0], LIP[1] - 0.24], FOOT], [FOOT, HEAD], [HEAD, inside]], { segs: 240 }), ground, 'gasket, the crystal\'s ground edge');
     add(lathe([[inside, floor], [floor, [FOOT[0], floor[1]]]], { segs: 240 }), within, 'gasket, the edge from within');

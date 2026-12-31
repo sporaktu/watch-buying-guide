@@ -46,6 +46,10 @@ function brushMaps(prebuilt) {
   return maps;
 }
 
+/** How far a reflection runs across the grain of brushed steel. Wider (it was 0.56), and light and dark across a link melt into one gray:
+ *  a macro picture of a brushed case flank has them 140 of 255 apart. */
+export const STREAK = 0.4;
+
 export function makeMaterials(renderer, prebuilt = null) {
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const { normal: brushN, color: brushC } = brushMaps(prebuilt);
@@ -58,7 +62,7 @@ export function makeMaterials(renderer, prebuilt = null) {
   // Grain runs along U; the highlight is stretched across it, hence the quarter-turn.
   M.brushed = new BrushedMaterial({
     color: COLORS.steel, metalness: 1, roughness: 0.24,
-    anisotropy: 0.56, anisotropyRotation: Math.PI / 2,
+    anisotropy: STREAK, anisotropyRotation: Math.PI / 2,
     map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.28, 0.28),
     userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });
@@ -69,7 +73,7 @@ export function makeMaterials(renderer, prebuilt = null) {
   // Finer satin for the clasp blades and small hardware.
   M.satin = new BrushedMaterial({
     color: COLORS.steel, metalness: 1, roughness: 0.2,
-    anisotropy: 0.48, anisotropyRotation: Math.PI / 2,
+    anisotropy: STREAK, anisotropyRotation: Math.PI / 2,
     map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.2, 0.2),
     userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });

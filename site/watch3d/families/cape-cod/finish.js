@@ -8,11 +8,11 @@
 //   dark      gaps and floors nobody lights
 import { makeTitanium } from '../../kit/materials.js';
 
-const CASE_FLOOR = 0.13;    // [E] as the kit's other all-polished watches: at 0.05 the sides read black in the display case
+const CASE_FLOOR = 0.03;    // [E] just enough that a side which meets no lamp keeps its edge against the dark page; more laid gray over every dark
 
 /** Polished steel in the watch's own room. The display case is dark between its lamps, and a flat mirror that meets none drew black:
- *  there it keeps a grey floor. The case turns every reflection down to an eighth, so the shader knows it by that and adds nothing by day. */
-export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = {}) {
+ *  there it keeps a faint floor. The case turns every reflection down to an eighth, so the shader knows it by that and adds nothing by day. */
+export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR, crease = 0.022 / floor } = {}) {
   const m = from.clone();
   m.roughness = rough;
   if (rooms) m.envMap = rooms.steel;
@@ -36,10 +36,10 @@ export function brightSteel(from, rooms, { rough = 0.07, floor = CASE_FLOOR } = 
 #if defined( USE_COLOR )
   totalEmissiveRadiance *= vColor.rgb;     // the painted shade in the creases stays
   // and what the steel beside it throws in: Hermès's side pictures read 45 of 255 in the gap under the rail, never black [R]
-  totalEmissiveRadiance += 0.17 * stray * ( 1.0 - vColor.r );
+  totalEmissiveRadiance += ${crease.toFixed(3)} * stray * ( 1.0 - vColor.r );
 #endif`);
   };
-  m.customProgramCacheKey = () => 'cape-cod-steel-5';
+  m.customProgramCacheKey = () => `cape-cod-steel-6 ${crease.toFixed(3)}`;
   return m;
 }
 

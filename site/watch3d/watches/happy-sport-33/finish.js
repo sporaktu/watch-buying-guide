@@ -4,7 +4,7 @@
 //
 //   F.steel, F.rose, F.yellow     a metal each: { polished, dome, link, polishedAO, satin, hand, groove, floor }. Steel is the kit's M.polished and
 //       M.satin with settings: a room of this watch's (room.js), a color. What the kit has no setting for comes from the Datejust's shared helpers,
-//       calm() for the lamps and keepLight() for the display case. Gold, and metal that stands over the dial, carry this file's own light()
+//       calm() for the lamps. Gold, and metal that stands over the dial, carry this file's own light()
 //       polished    case, bezel, crown, links, clasp, buckle; polishedAO the same with vertex colours for shade in corners
 //       dome        the bezel: polished, in a room of its own, black from 2 to 5 and 7 to 10 o'clock (room.js)
 //       link        the bracelet's links: polished, in a room that gives each one a run from gray to white and a dark line
@@ -20,8 +20,7 @@
 //       numerals, the track and the rays of the guilloche, as in the maker's pictures. dial.js gives the picture of itself: F.dialSeen
 import * as THREE from '../../vendor/three.module.js';
 import { calm } from '../../families/datejust/finish.js';
-import { keepLight } from '../../families/datejust/caselight.js';
-import { ROOM, roomOf } from './room.js';
+import { ROOM } from './room.js';
 import { D } from './dims.js';
 
 // sRGB. Steel: Chopard's Lucent Steel, a little whiter than the kit's. Golds: the ratio of the three channels, in linear light, over the
@@ -32,7 +31,6 @@ export const COL = { steel: 0xd3d4d5, rose: 0xecc9a9, yellow: 0xedd089, engrave:
 // them, never less than LEAST; the lamps flash far over that. On the wrist the room is real light all round, and the fill is off.
 const FILL = 0.7, LEAST = 0.13, CASE_DAY = 1 / 8;       // CASE_DAY: the strength kit/display.js gives a polished metal by day
 const GLARE = 0.5;              // the share of the studio's hard lamps taken off steel: they lay on the links as white sheets
-const IN_CASE = [1.6, 1.5, 1.8];    // the display case keeps a dim copy of each room under its lamps (caselight.js): how much brighter than the Datejust's
 const worn = (scene) => scene.children.some((o) => o.name === 'wrist');
 
 export function makeFinish(M, room, domeRoom = room, linkRoom = room) {
@@ -88,7 +86,7 @@ export function makeFinish(M, room, domeRoom = room, linkRoom = room) {
   /** The kit's steel in one of this watch's rooms. */
   function kitLight(m, { whose = 0, glare = GLARE } = {}) {
     m.envMap = rooms[whose].texture; m.envMapIntensity = 1; m.color.setHex(COL.steel);
-    keepLight(calm(m, glare), roomOf(whose, IN_CASE[whose]), `happy sport room ${whose}`);
+    calm(m, glare);
     m.userData.lit = { kit: true, whose, glare, gold: false };
     return m;
   }

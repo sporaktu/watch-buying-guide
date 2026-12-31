@@ -7,7 +7,7 @@
 // its widest, on the edge. One wall of each V takes the light and the other loses it.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, lathe, merge } from '../../kit/geo.js';
-import { keepLight } from './finish.js';
+import { FULL, keepLight } from './finish.js';
 
 /** The part file for one size of the Land-Dweller (size.js). */
 export default (size) => {
@@ -93,7 +93,7 @@ export default (size) => {
     // Behind the glass: a gray seat under its edge [R] P, a dark wall up round the movement, and a floor that shuts what is left between movement and wall.
     const top = D.moveZ1 + 0.1, seat = D.backGlassIn + 0.02;
     add(lathe([[[CLEAR_R, top], [CLEAR_R, seat]], [[D.moveR - 0.6, top], [CLEAR_R, top]]], { segs: 144 }), M.dark, 'case back, dark wall round the movement');
-    const seatMetal = M.gasket.clone(); seatMetal.color.set(0x8a888a); seatMetal.roughness = 0.6; seatMetal.envMap = F.satin.envMap; keepLight(seatMetal, SEAT_ROOM, 'land-dweller back seat');
+    const seatMetal = M.gasket.clone(); seatMetal.color.set(0x8a888a); seatMetal.roughness = 0.6; seatMetal.envMap = F.satin.envMap; keepLight(seatMetal, SEAT_ROOM, 'land-dweller back seat', FULL);
     add(lathe([[[CLEAR_R, seat], [CLEAR_R + 0.06, seat - 0.05], [GLASS_R + 0.05, seat]]], { segs: 192 }), seatMetal, 'case back, gasket under the glass');
     // The glass: two shells that only add light, wound to face out and in, and its bevel, which is the part of it one sees.
     const face = M.crystal.clone(), inner = M.crystalInner.clone(), rim = M.crystal.clone(); face.specularIntensity = 0.03; inner.specularIntensity = 0.006; rim.specularIntensity = 0.7;

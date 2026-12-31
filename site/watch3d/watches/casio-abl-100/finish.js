@@ -11,12 +11,11 @@
 //   gold, chrome, gunmetal: the resin case's three. gold, steel, black: the bracelet's. The slider of the clasp is steel on the gold watch.
 //
 // They are the kit's own M.polished and M.satin with settings: a light room (rooms.js), a color, a roughness, a coarser lay of the kit's own scratches. What the kit has no
-// setting for comes from the helpers the Datejusts use: calm() for the lamps' glare, golden() for gold, keepLight() for the display case.
+// setting for comes from the helpers the Datejusts use: calm() for the lamps' glare, golden() for gold.
 // The case is plastic with a metal skin, so its polish is softer than the kit's steel mirror: roughness 0.12 for 0.055.
 import * as THREE from '../../vendor/three.module.js';
 import { calm, golden, twin } from '../../families/datejust/finish.js';
-import { keepLight } from '../../families/datejust/caselight.js';
-import { BAND, CASE, HAIR, inCase, lifted, makeRooms } from './rooms.js';
+import { BAND, CASE, HAIR, lifted, makeRooms } from './rooms.js';
 
 export { twin };
 
@@ -25,7 +24,6 @@ const GOLD = { dark: [1.83, 0.80, 0.14], low: [1.56, 0.90, 0.31], high: [1.30, 0
 const COLOR = { gold: 0xc9cbce, chrome: 0xd2d5d8, steel: 0xc6c8ca, gunmetal: 0x909098, black: 0x55565c };   // [R] the last two against Jebsen's picture; gold is steel under its curve
 const SOFT = 0.12;                                       // [E] the plated resin's polish
 const GLARE = { polished: 0.55, hair: 0.75, band: 0.7 };   // [E] the share of the stage's hard lamps taken off, which lay as a white sheet over flat faces
-const KEEP = { polished: [2.9, 0.2], hair: [2.4, 0.3], band: [2.8, 0.4] };   // [E] the rooms' dim copies in the display case: how bright, and never under
 const LINES = { hair: [[0.5, 0.42], [0.5, 0.8]], band: [[0.6, 0.5], [0.6, 0.8]] };   // [E] how often the kit's 9 mm tile of scratches repeats, along and across
 
 // Sampled on Casio's pictures unless it says otherwise.
@@ -63,7 +61,7 @@ export function makeFinish(M, renderer) {
       if (map) m.envMap = map;
       m.color.set(COLOR[id]).multiplyScalar(dull);
       Object.assign(m, set);
-      keepLight(calm(m, GLARE[kind]), inCase(room, ...KEEP[kind]), `abl-100 ${kind} ${isGold}`);
+      calm(m, GLARE[kind]);
       return isGold ? golden(m, 'abl-100', null, GOLD) : m;
     };
     const mirror = (vertexColors, roughness = SOFT) => { const m = dress(M.polished, 'polished', CASE, { roughness, vertexColors }); m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.5 } }; return m; };

@@ -79,7 +79,7 @@ export default (size) => {
       mesh(g, flat, flats, `${g.name} hand`); mesh(g, crown(facets, { width: 1 }), sides, `${g.name} facets`); mesh(g, lume, F.lume, `${g.name} lume`);
     }
     const slim = toned(F.facet, { room: NEEDLE, share: 0.85, name: 'needle' });
-    if (model.material === 'platinum') { slim.color.setRGB(0.0, 0.36, 0.56); slim.emissive.setRGB(0.0, 0.36, 0.56); }        // [R, F of the 127336: 0,171,207 on the tail, 0,122,162 on the hub]
+    if (model.material === 'platinum') { slim.color.setRGB(0.0, 0.36, 0.56); slim.emissive.setRGB(0.0, 0.36, 0.56); slim.emissiveIntensity = 0.08; }        // [R, F of the 127336: 0,171,207 on the tail, 0,122,162 on the hub]
     mesh(seconds, needle(SECONDS, D.secondsZ), slim, 'seconds hand');
 
     const z = D.secondsZ + 0.02, high = z + 0.05;

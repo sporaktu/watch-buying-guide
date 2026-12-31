@@ -68,7 +68,7 @@ export const RIBS = LANDS.replace('all += v;', 'all += mix( 0.34, v, 0.5 );');
 export const FACE = worn(`float up = dot( d.xy, vec2( - 0.34, 0.94 ) ), over = dot( d.xy, vec2( 0.94, 0.34 ) );
     return mix( 0.07, 1.25, smoothstep( - 0.66, - 0.26, up + 0.35 * over ) ) * mix( 1.0, 0.62, smoothstep( 0.25, 0.7, up ) );`);
 
-/** As whole functions, for the map in the studio light and for keepLight() (families/datejust/caselight.js) in the display case. */
+/** As whole functions, for the map in the studio light. */
 const whole = (body) => `\nfloat room( vec3 d ) { ${ANGLES} ${body} }`;
 export const BAND = whole(`
     float up = abs( a ), t = fract( ( up - 48.0 + 0.2 * s ) / 46.0 );

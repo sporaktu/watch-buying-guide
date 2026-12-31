@@ -11,7 +11,6 @@
 import * as THREE from '../../vendor/three.module.js';
 import { ROOMS, TWELVE, facetMetal } from '../../kit/facet.js';
 import { calm, golden, twin } from '../datejust/finish.js';
-import { keepLight } from '../datejust/caselight.js';
 import { BAND, FACE, FLANK, LANDS, LINKS, RIBS, SATIN, SIDES, lessCase, worn } from './rooms.js';
 
 export const LUME_NIGHT = '#9dff5a'; // [E] Grade A Swiss Super-LumiNova [M]; no picture of it glowing was found, green assumed
@@ -47,7 +46,7 @@ function baked(renderer, room) {
   return target;
 }
 
-const recipe = new WeakMap();      // how each of these steels was made: a copy alone would lose what keepLight() hangs on it
+const recipe = new WeakMap();      // how each of these steels was made: a copy alone would lose what calm() hangs on it
 
 /** The steel of one watch. Every part takes it from here; a part that wants another shade asks for one, it never changes these. */
 export function makeSteel(M, renderer) {
@@ -69,7 +68,7 @@ export function makeSteel(M, renderer) {
     m.color.set(STEEL); m.vertexColors = shaded; m.envMap = maps[room].texture;
     m.map = lines; m.normalMap = scratches; m.normalScale.multiplyScalar(GRAIN); m.anisotropy = STREAK;
     m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: PLACE } };
-    return keepLight(calm(m, GLARE), SOFT[room], `royal ${room}`);
+    return calm(m, GLARE);
   });
   return {
     polish, brushed,

@@ -53,8 +53,6 @@ Nothing else glows: not the squares on the ring, the print or the seconds hand's
 | `bracelet.js`, `clasp.js` | links, centre pieces, quick-release bars; end pieces, cover, buttons, blades |
 
 ## Tricks, stated
-- **The brushed gold has a faint even light of its own** (`litGold` in `finish.js`). The kit's studio is dark below, so the links
-  towards 6 came out at half the brightness of those at 12, where Timex's picture has both alike. It is put out at night.
 - **The polished gold and steel mirror a light room of their own** (`rooms.js`), light gold with three soft darker bands. In the
   kit's studio small flat mirrors showed mostly black. The bands stand at 2, 6 and 10 o'clock, so that the crown's end, which
   looks straight out to 3, stays light.

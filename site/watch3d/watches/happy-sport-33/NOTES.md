@@ -91,7 +91,7 @@ None. Nothing on the watch glows, so the night view shows only its outline.
 - **The metal's light.** The steel is the kit's own polished and satin steel. Its settings are a color a touch whiter and one of three rooms drawn
   for this watch (`room.js`) to mirror: one for the case and its flat faces, one for the bezel, black from 2 to 5 and from 7 to 10 o'clock, and one for the
   links, in which each link runs from gray to white and ends in a dark line. Two shared helpers do the rest (`families/datejust/`): `calm()` takes half
-  of the studio's hard lamps off, and `keepLight()` leaves a dim copy of the room under the lamps in the display case, so no broad face goes black there.
+  of the studio's hard lamps off. In the display case it mirrors the case alone: its faces are round, so each meets a lamp somewhere and goes dark beside it.
   Gold, the hands and the numerals, and polished metal that stands over the dial have a shader of this watch's own (`light()` in `finish.js`, `dial-light.js`),
   because the kit has no metal that mirrors a dial. On the wrist all of it mirrors the wrist's own room and nothing else.
 - **The steel hands and numerals** have a slanting edge 0.05 mm wide that is drawn dark, darkest towards 6. On a silver dial that line is what sets them
