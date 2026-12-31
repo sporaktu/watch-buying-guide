@@ -5,8 +5,8 @@ Real watches in 3D, to turn over and look at closely, and a plain-English watch 
 The 3D watches are the home page, and each part of the guide is a page of its own: How to buy (`/how-to-buy/`), Picks (`/picks/`), Common complications (`/common-complications/`), Brands (`/brands/`), Brand map (`/map/`), Headquarters (`/headquarters/`), Benchmarks (`/benchmarks/`) and Side projects (`/side-projects/`). Every watch and every brand has its own address too (`/watch/<id>/`, `/brand/<slug>/`). They are static pages with no build step on the server, no tracking and no third-party requests. After one visit it works offline, and it can be installed as an app from the browser's menu (`site/sw.js`, `site/manifest.webmanifest`). Fonts and photos are served from this repo. Outbound links to brand and shop sites are plain links. This is a non-commercial tribute site: it sells nothing and is not affiliated with any of the brands shown, and the 3D watches carry each real watch's own branding for that reason (`docs/watch3d-playbook.md`, section 1, rule 11).
 
 <p>
-<img src="docs/screenshots/3d-page-desktop.webp" height="400" alt="The home page on a computer: the Rolex Datejust 41 in 3D on a near-black ground, its name and prices at the left, Configure at the right edge and one line of controls along the foot">
-<img src="docs/screenshots/3d-page-phone.webp" height="400" alt="The same page on a phone: the watch above its name and prices, the choices of Configure under them, and View on wrist, View, Configure and More along the foot">
+<img src="docs/screenshots/3d-page-desktop.webp" height="400" alt="The home page on a computer: the Rolex Datejust 41 in 3D on a near-black ground, its name and prices at the left, the Configure watch panel at the right edge and one line of controls along the foot">
+<img src="docs/screenshots/3d-page-phone.webp" height="400" alt="The same page on a phone: the menu button at the top left, the watch above its name and prices, the choices of Configure watch under them, and View on wrist, Configure watch, Scene, Camera and More along the foot">
 </p>
 
 ## Layout
