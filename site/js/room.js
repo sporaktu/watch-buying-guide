@@ -510,7 +510,9 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const dueRow = () => {
       if (!due.total) return make('div', 'r-pay r-pay-open', make('dt', '', due.added));
       const total = make('dd', '', due.total); total.dataset.with = `with ${due.rate}% tax`;
-      return make('div', 'r-pay', make('dt', '', 'Total, estimated'), total, make('dd', 'r-pay-how', due.added, ' ', pays.taxButton('Change')));
+      // A short window shows the shorter words and leaves the sum added out (room.css).
+      return make('div', 'r-pay', make('dt', '', make('span', 'r-pay-long', 'Total, estimated'), make('span', 'r-pay-short', `With ${due.rate}% tax`)), total,
+        make('dd', 'r-pay-how', make('span', 'r-pay-says', due.added), ' ', pays.taxButton('Change')));
     };
     figures.replaceChildren(...(now.price ? [figure([now.price.kind, now.price.price]), ...(due ? [dueRow()] : []), ...now.market.filter((m) => m.range).map((m) => figure([`${m.name}, about`, m.range]))] : []));
     if (told) sources.replaceChildren(...now.sources());

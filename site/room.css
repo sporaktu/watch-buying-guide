@@ -139,7 +139,7 @@ html[data-near="yes"] .r-title{opacity:0;visibility:hidden}
 .r-figures .r-pay dd{font-size:28px;line-height:34px;font-weight:600}
 .r-figures .r-pay dd.r-pay-how{font-size:13px;line-height:20px;font-weight:400;color:var(--r-muted);white-space:normal}
 .r-figures .r-pay-open dt{width:auto;font-size:13px;font-weight:400;color:var(--r-muted)}
-.r-figures .pay-edit{color:var(--r-blue);margin-left:-1px}
+.r-figures .pay-edit{color:var(--r-blue)}
 .r-bar-pay{margin-left:10px}
 .r-bar-pay b{font-weight:600}
 .r-sources{max-width:35em;max-height:38vh;margin-top:24px;overflow-y:auto;font-size:15px;line-height:22px;color:var(--r-muted)}
@@ -434,9 +434,20 @@ html[data-page="home"] .r-figures .r-pay dd.r-pay-how{order:3;flex:0 0 100%}}
 /* Beside an open Configure the figure stands without its words, so the total says what it is. */
 @media (scripting:enabled){html[data-dock="name"] .r-figures .r-pay dd.r-pay-how{display:none}
 html[data-dock="name"] .r-figures .r-pay dd::after{content:" " attr(data-with);font-size:13px;font-weight:400;color:var(--r-muted)}}
-/* A short wide window: what is added goes beside the total, and the figures after it are smaller, so the card stays under the masthead. */
-@media (min-width:860px) and (min-height:440.02px) and (max-height:560px) and (scripting:enabled){html[data-page="home"]:not([data-dock="name"]) .r-figures{gap:6px 24px}
-html[data-page="home"]:not([data-dock="name"]) .r-figures div.r-pay:not(.r-pay-open){display:grid;grid-template-columns:auto auto;align-items:center;column-gap:10px}
-html[data-page="home"]:not([data-dock="name"]) .r-figures .r-pay dt{grid-column:1/-1}
-html[data-page="home"]:not([data-dock="name"]) .r-figures .r-pay dd.r-pay-how{max-width:200px;line-height:16px}
-html[data-page="home"]:not([data-dock="name"]) .r-figures div.r-pay~div dd{font-size:18px;line-height:24px}}
+/* A short window (a low laptop one, or a phone lying down): the total takes the shape of any other figure and is named
+   with its rate, so the card grows no taller. */
+.r-figures .r-pay-short{display:none}
+.r-figures .pay-edit{padding:10px 5px 4px;margin:-10px -5px -4px}   /* clear of the line about where prices come from, under it */
+@media (max-width:599.98px) and (min-height:440.02px){.r-figures .r-pay dd.r-pay-how{margin-bottom:6px}}
+@media (max-height:560px) and (scripting:enabled){html[data-page="home"] .r-figures :is(.r-pay-long,.r-pay-says){display:none}
+html[data-page="home"] .r-figures .r-pay-short{display:inline}
+html[data-page="home"] .r-figures div.r-pay:not(.r-pay-open){flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px}
+html[data-page="home"] .r-figures .r-pay dd.r-pay-how{order:3}}
+@media (min-width:860px) and (min-height:440.02px) and (max-height:560px) and (scripting:enabled){html[data-page="home"]:not([data-dock="name"]) .r-figures{gap:2px 24px;margin-top:10px}
+html[data-page="home"]:not([data-dock="name"]) .r-figures>div{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+html[data-page="home"]:not([data-dock="name"]) .r-figures>div>dt{font-size:14px}
+html[data-page="home"]:not([data-dock="name"]) .r-figures>div>dd:not(.r-pay-how){font-size:19px;line-height:25px}
+html[data-page="home"]:not([data-dock="name"]) .r-figures>div.r-pay>dd:not(.r-pay-how){font-size:22px}}
+@media (max-height:440.01px) and (scripting:enabled){html[data-page="home"] .r-figures{gap:0 12px;margin-top:4px;min-height:0}
+html[data-page="home"] .r-figures .r-pay dt{font-weight:400;color:var(--r-muted)}
+html[data-page="home"] .r-figures dd:not(.r-pay-how){line-height:21px}}
