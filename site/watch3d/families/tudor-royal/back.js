@@ -4,8 +4,8 @@
 //
 // Radii: read off fratello_caseback_01.jpg (a 36 mm steel Royal), unrolled and scaled to the 40. The whole ring is read off a
 // second picture, teddy_Tudor_Royal_36mm_TT_M2836C1A3_0002_6.jpg: shield, TUDOR GENEVE, shield, CALIBRE MANUFACTURE, twice
-// round. No picture shows the back of a 40, where the clasp hid the word CALIBRE in the one first read: there its place is
-// kept and left plain (UNREAD).
+// round. A dealer's picture of a 40 (M2840D1A0-0004, taken with the band unhooked) reads the same. Beside the ring, on the case itself, stands the
+// reference without its M and its last four: 2840D1A0 there, 2836C1A3 on the picture of the 36.
 //
 // Built facing +Z in a group turned half a turn about the 12-6 line, so here +X is on the right as you look at the back
 // with 12 up, and a height h is -z on the watch.
@@ -97,7 +97,7 @@ export default (size) => {
   const CIRCLES = [10.5 * K, 13.08 * K];    // [R] the two fine circles
   const FIRST = 264;                // [R] degrees clockwise from 12, seen from behind, to the centre of the first shield
   const PHRASES = ['TUDOR GENEVE', 'CALIBRE MANUFACTURE'];
-  const UNREAD = own('back', 'UNREAD', ['CALIBRE']);   // spaced but not engraved: a word no photograph of the size confirms
+  const UNREAD = own('back', 'UNREAD', []);   // spaced but not engraved: a word no photograph of the size confirms
   const WORD = 0.55 * K, BESIDE = 0.49 * K; // [R] mm: word space, and shield edge to letter
 
   /** Letter centres in mm along the half ring, with one letter space chosen so that the half closes. */
@@ -193,6 +193,43 @@ export default (size) => {
     return g;
   }
 
+  // ---- the reference, cut in the case's flat underside: round-ended strokes in a box 0.62 wide and 1 high, +Y up
+  const DIGIT = {
+    0: [[[0, 0.3], [0, 0.7], [0.31, 1], [0.62, 0.7], [0.62, 0.3], [0.31, 0], [0, 0.3]]], 1: [[[0.1, 0.78], [0.34, 1], [0.34, 0]]],
+    2: [[[0, 0.72], [0.31, 1], [0.62, 0.72], [0, 0], [0.62, 0]]], 3: [[[0, 0.84], [0.31, 1], [0.6, 0.76], [0.28, 0.54], [0.62, 0.27], [0.31, 0], [0, 0.16]]],
+    4: [[[0.46, 0], [0.46, 1], [0, 0.3], [0.64, 0.3]]], 6: [[[0.54, 0.95], [0.08, 0.5], [0, 0.28], [0.31, 0], [0.62, 0.28], [0.31, 0.56], [0.04, 0.36]]],
+    8: [[[0.31, 0.54], [0.05, 0.77], [0.31, 1], [0.57, 0.77], [0.31, 0.54], [0, 0.27], [0.31, 0], [0.62, 0.27], [0.31, 0.54]]],
+    A: [[[0, 0], [0.31, 1], [0.62, 0]], [[0.12, 0.32], [0.5, 0.32]]], C: [[[0.62, 0.82], [0.33, 1], [0, 0.7], [0, 0.3], [0.33, 0], [0.62, 0.18]]],
+    D: [[[0, 0], [0, 1], [0.3, 1], [0.62, 0.7], [0.62, 0.3], [0.3, 0], [0, 0]]], S: [[[0.6, 0.84], [0.31, 1], [0.03, 0.76], [0.6, 0.27], [0.31, 0], [0, 0.16]]],
+  };
+  const STAMP = { r: 18.8, cap: 0.95, pitch: 0.89, at: 39, line: 0.19 };     // [R] for the 40, mm: the picture's ring set to backR; at: degrees clockwise from 12, seen from behind
+  /** A strip of the underside with the reference in it, following the back's edge, and its picture. */
+  function stamp(code, aniso) {
+    const k = D.backR / 17.4, r = STAMP.r * k, H = 1.4 * STAMP.cap * k, L = (code.length + 0.4) * STAMP.pitch * k, px = 110 / k;
+    const c = document.createElement('canvas'); c.width = Math.round(L * px); c.height = Math.round(H * px);
+    const x = c.getContext('2d'), s = STAMP.cap * k;
+    x.setTransform(px, 0, 0, -px, 0, H * px); x.lineCap = x.lineJoin = 'round';
+    for (const [colour, wide, shift] of [['rgba(255,255,255,0.55)', 1.5, -0.03], ['rgba(38,38,40,0.9)', 1, 0]]) {       // the cut, dark, with a lit lip under it
+      x.strokeStyle = colour; x.lineWidth = STAMP.line * k * wide;
+      [...code].forEach((ch, i) => { for (const line of DIGIT[ch] || []) {
+        const at = ([a, b]) => [((i + 0.7) * STAMP.pitch - 0.31 * STAMP.cap + a * STAMP.cap) * k, (H - s) / 2 + b * s + shift * k];
+        x.beginPath(); x.moveTo(...at(line[0]));
+        for (let q = 1; q < line.length - 1; q++) { const p = at(line[q]), n = at(line[q + 1]), soft = '03689CS2'.includes(ch) && !(ch === '2' && q > 2); if (soft) x.quadraticCurveTo(...p, (p[0] + n[0]) / 2, (p[1] + n[1]) / 2); else x.lineTo(...p); }
+        x.lineTo(...at(line[line.length - 1])); x.stroke();
+      } });
+    }
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
+    const n = 16, P = [], N = [], U = [], idx = [];
+    for (let j = 0; j <= n; j++) {
+      const a = (90 - STAMP.at) * DEG + L / r * (0.5 - j / n);
+      for (const [q, v] of [[r - H / 2, 0], [r + H / 2, 1]]) { P.push(q * Math.cos(a), q * Math.sin(a), 0.006); N.push(0, 0, 1); U.push(j / n, v); }
+      if (j < n) { const q = j * 2; idx.push(q, q + 2, q + 3, q, q + 3, q + 1); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(idx);
+    return { g, map };
+  }
+
   /** The teeth: two flat sides and a sloping end each, darker down in the valleys. */
   function teeth() {
     const P = [], N = [], U = [], C = [], pitch = TAU / TEETH;
@@ -258,9 +295,20 @@ export default (size) => {
     add('back-engraving', textRing(TOP + 0.006), cutSteel);
 
     group.rotation.y = Math.PI;
-    const metal = wearer(group.children, coat);
-    const dispose = () => { metal.dispose(); own.forEach(g => g.dispose()); toothSteel.dispose(); cutSteel.dispose(); cut.map.dispose(); cut.normalMap.dispose(); };
-    return { group, dispose, wear: metal.wear };
+    const metal = wearer([...group.children], coat), stamps = new Map();
+    /** The version's own reference beside the back; a made-up one keeps that of the watch it is made from. */
+    const wear = (model) => {
+      metal.wear(model);
+      const code = (model.of || model.ref).slice(1, 9);
+      if (!stamps.has(code)) {
+        const { g, map } = stamp(code, M.maxAniso);
+        const ink = new THREE.MeshPhysicalMaterial({ map, metalness: 0.4, roughness: 0.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+        const m = add('back-reference', g, ink); stamps.set(code, m);
+      }
+      for (const [c, m] of stamps) m.visible = c === code;
+    };
+    const dispose = () => { metal.dispose(); own.forEach(g => g.dispose()); toothSteel.dispose(); cutSteel.dispose(); cut.map.dispose(); cut.normalMap.dispose(); for (const m of stamps.values()) { m.material.map.dispose(); m.material.dispose(); } };
+    return { group, dispose, wear };
   }
 
   const backLayout = layout;   // for the node check
