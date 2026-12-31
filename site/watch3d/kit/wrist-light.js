@@ -46,15 +46,15 @@ export const LIGHTS = {
   golden: { said: 'Golden hour', word: 'Golden', sun: [15, -112], key: [2.2, 0xffc08a, 1.1, 1], moves: 'sun', lens: true, hot: 80,
     room: { day: [0.60, 0.46, 0.29], dusk: [0.9, 0.8, 0.7], sun: 0 }, open: { zen: [0.23, 0.245, 0.285], hor: [0.62, 0.50, 0.36], ground: [0.25, 0.205, 0.155], glow: [2.8, 1.75, 0.85, 12] }, hair: 1, grey: [1.06, 0.99, 0.90] },
   blue: { said: 'Blue hour', word: 'Blue hour', sun: [24, -20], key: [0.12, 0xb4c6ff, 6, 0.4],
-    room: { day: [0.076, 0.108, 0.155], dusk: [0.4, 0.38, 0.38], sun: 0 }, open: { zen: [0.062, 0.098, 0.165], hor: [0.145, 0.172, 0.22], ground: [0.038, 0.044, 0.060], glow: [0.20, 0.115, 0.075, 4] }, dark: 0.4, lume: 0.22, rods: 0.35, hair: 0.16 },
+    room: { day: [0.076, 0.108, 0.155], dusk: [0.4, 0.38, 0.38], sun: 0 }, open: { zen: [0.062, 0.098, 0.165], hor: [0.145, 0.172, 0.22], ground: [0.038, 0.044, 0.060], glow: [0.20, 0.115, 0.075, 4] }, dark: 0.4, lume: 0.05, rods: 0.35, hair: 0.16 },
   moon: { said: 'Full moon', word: 'Full moon', sun: [44, -46], key: [0.34, 0xdde4f4, 0.9, 1], moves: 'moon', lens: true, hot: 9,
     room: { day: [0.017, 0.0195, 0.0245], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.014, 0.0175, 0.0250], hor: [0.025, 0.0285, 0.0375], ground: [0.0140, 0.0150, 0.0172], glow: [0.09, 0.10, 0.118, 60] }, dark: 0.9, lume: 0.75, rods: 1, hair: 0.05 },
   dark: { said: 'New moon', word: 'New moon', sun: [60, -40], key: [0.004, 0xb4c4e8, 6, 0], moves: 'since',
     room: { day: [0.0011, 0.0013, 0.0018], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.0010, 0.0013, 0.0019], hor: [0.0014, 0.0017, 0.0023], ground: [0.0006, 0.0007, 0.0009] }, dark: 1, lume: 0.92, rods: 1, hair: 0.004 },
   street: { said: 'Street lamps', word: 'Street', sun: [58, 40], key: [0.62, 0xffbe7c, 1.4, 1], moves: 'lamp', lens: true,
-    open: { zen: [0.016, 0.0155, 0.018], hor: [0.064, 0.050, 0.041], ground: [0.058, 0.042, 0.027], src: 5, lamp: [9, 5.8, 3.0] }, dark: 0.5, lume: 0.16, rods: 0.3, hair: 0.2, grey: [1.12, 0.98, 0.80] },
+    open: { zen: [0.016, 0.0155, 0.018], hor: [0.064, 0.050, 0.041], ground: [0.058, 0.042, 0.027], src: 5, lamp: [9, 5.8, 3.0] }, dark: 0.5, lume: 0.02, rods: 0.3, hair: 0.2, grey: [1.12, 0.98, 0.80] },
   candle: { said: 'Candlelight', word: 'Candle', sun: [24, 40], key: [1.5, 0xffb06c, 3, 1], moves: 'lamp', lens: true,
-    room: { day: [0.0015, 0.0018, 0.0025], dusk: [0.62, 0.50, 0.38], sun: 0 }, open: { zen: [0.036, 0.024, 0.0135], hor: [0.075, 0.050, 0.028], ground: [0.090, 0.060, 0.033], src: 4, lamp: [15, 8.6, 3.4] }, dark: 0.4, lume: 0.12, rods: 0.12, hair: 0.2, grey: [1.14, 0.98, 0.78] },
+    room: { day: [0.0015, 0.0018, 0.0025], dusk: [0.62, 0.50, 0.38], sun: 0 }, open: { zen: [0.036, 0.024, 0.0135], hor: [0.075, 0.050, 0.028], ground: [0.090, 0.060, 0.033], src: 4, lamp: [15, 8.6, 3.4] }, dark: 0.4, lume: 0.015, rods: 0.12, hair: 0.2, grey: [1.14, 0.98, 0.78] },
 };
 export const FIRST = { lit: '', sun: null, bright: 0, warm: 0 };
 const has = (list, k) => Object.prototype.hasOwnProperty.call(list, k), hold = (n, a, b) => Math.max(a, Math.min(b, n));

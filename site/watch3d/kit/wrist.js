@@ -1278,12 +1278,12 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     ring.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     freeMaps();      // the steel mirrors the arm
     if (sleeve) { sleeve.dispose(); sleeve = null; }
-    arm = hair = ring = plain = press = mesh = lain = null; is = '';
+    arm = hair = ring = plain = press = mesh = lain = null; mirrors = []; is = '';
   }
   /** The other of the two arms takes this one's place. */
   function swap() {
-    const now = { arm, made, is, hair, ring, plain, banded, press, mesh, lain }; if (arm) arm.removeFromParent();
-    ({ arm, made, is, hair, ring, plain, banded, press, mesh, lain } = other || { arm: null, made: null, is: '', hair: null, ring: null, plain: null, banded: null, press: null, mesh: null, lain: null });
+    const now = { arm, made, is, hair, ring, mirrors, plain, banded, press, mesh, lain }; if (arm) arm.removeFromParent();
+    ({ arm, made, is, hair, ring, mirrors, plain, banded, press, mesh, lain } = other || { arm: null, made: null, is: '', hair: null, ring: null, mirrors: [], plain: null, banded: null, press: null, mesh: null, lain: null });
     other = now.arm ? now : null; holds = !holds;
   }
   /** Lays the watch as the stop asks: round the wrist or in the hand. */
