@@ -80,7 +80,7 @@ export function payParts(price) {
   if (sum.total == null) return { total: '', added: openWords(sum) };
   const tax = getTax(), whose = tax.name && tax.rate ? `${tax.name} ` : '', s = sum.seller, unknown = !!s && s.duty === 'unknown';
   const t = sum.lines.find((l) => l.id === 'tax'), fees = sum.lines.some((l) => l.id === 'fees');
-  const duty = !s || s.duty === 'home' ? '' : sum.estimate ? `incl. duty estimate${fees ? ' and fees' : ''}; `
+  const duty = !s ? '' : sum.estimate ? `incl. duty estimate${fees ? ' and fees' : ''}; `
     : s.duty === 'included' ? `duty included, says ${s.name}; ` : '';
   const said = sum.use ? `no sales tax added${unknown ? '; duty not known' : ''}`
     : s ? `${tax.rate}% ${whose}sales tax collected at checkout${s.duty === 'included' ? '' : `, says ${s.name}`}${unknown ? '; duty not known' : ''}`
