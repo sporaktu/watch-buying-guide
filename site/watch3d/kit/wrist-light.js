@@ -30,14 +30,14 @@ const D = Math.PI / 180;
  *    lens     whether the light is small and hard enough for a domed crystal to show what it does to it */
 export const LIGHTS = {
   day: { said: 'By day', word: 'Day' }, dusk: { said: 'Evening, lamps lit', word: 'Evening' },
-  desk: { said: 'Desk lamp', word: 'Lamp', sun: [50, 22], key: [1.5, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: true,
+  desk: { said: 'Desk lamp', word: 'Lamp', sun: [42, 36], key: [1.5, 0xffe6c6, 2.4, 0.95], moves: 'lamp', lens: true,
     room: { day: [0.02, 0.022, 0.028], dusk: [2.7, 2.75, 2.85], sun: 0 }, open: { zen: [0.20, 0.182, 0.158], hor: [0.25, 0.225, 0.192], ground: [0.22, 0.197, 0.168], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
   office: { said: 'Office panels', word: 'Office', sun: [78, 160], key: [0.34, 0xf0f6ff, 6, 0.45],
-    open: { zen: [0.42, 0.44, 0.455], hor: [0.36, 0.375, 0.385], ground: [0.25, 0.255, 0.255], src: 1, lamp: [2.6, 2.8, 2.9] }, hair: 0.8 },
+    open: { zen: [0.32, 0.335, 0.345], hor: [0.30, 0.312, 0.32], ground: [0.19, 0.194, 0.194], src: 1, lamp: [7.4, 7.9, 8.2] }, hair: 0.8 },
   window: { said: 'Window light', word: 'Window', sun: [34, -72], key: [1.15, 0xf0f4ff, 6, 0.8], moves: 'way',
     room: { day: [0.74, 0.77, 0.82], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.25, 0.255, 0.265], hor: [0.21, 0.215, 0.225], ground: [0.18, 0.18, 0.18], src: 2, lamp: [3.3, 3.5, 3.8] }, hair: 0.75 },
-  sun: { said: 'Sunny day', word: 'Sunny', sun: [42, -18], key: [2.7, 0xfff4e2, 0.8, 1], moves: 'sun', lens: true, hot: 110,
+  sun: { said: 'Sunny day', word: 'Sunny', sun: [46, -45], key: [2.7, 0xfff4e2, 1.3, 1], moves: 'sun', lens: true, hot: 110,
     room: { day: [0.44, 0.465, 0.50], dusk: [0, 0, 0], sun: 2.2 }, open: { zen: [0.145, 0.182, 0.232], hor: [0.47, 0.52, 0.565], ground: [0.36, 0.345, 0.31], glow: [2.2, 2.1, 1.95, 26] }, hair: 1.25 },
   overcast: { said: 'Overcast', word: 'Overcast', sun: [80, -90], key: [0.22, 0xf5f8ff, 6, 0.25],
     room: { day: [0.55, 0.575, 0.605], dusk: [0, 0, 0], sun: 0 }, open: { zen: [0.90, 0.93, 0.97], hor: [0.45, 0.47, 0.495], ground: [0.24, 0.245, 0.245] }, hair: 0.85 },
@@ -115,7 +115,7 @@ export const OPEN = `
       float a = atan( d.x, d.y ), rise = 0.075 + 0.030 * sin( a * 3.0 + 0.7 ) + 0.022 * sin( a * 7.0 + 2.0 ) + 0.012 * sin( a * 17.0 );
       c = mix( c, ground * vec3( 0.46, 0.50, 0.47 ), smoothstep( rise + 0.010, rise - 0.010, d.z ) * smoothstep( -0.05, -0.02, d.z ) );
     }
-    if ( src > 1.5 && src < 4.5 && d.z > -0.05 ) {      // a room's walls: doors, shelves and what stands before them, some pale and some dark
+    if ( src > 0.5 && src < 4.5 && d.z > -0.05 ) {      // a room's walls: doors, shelves and what stands before them, some pale and some dark
       float a = atan( d.x, d.y ) * 1.9, b = smoothstep( -0.12, 0.12, sin( a * 1.7 + 0.6 ) + 0.6 * sin( a * 3.1 + 2.0 ) ); c *= mix( mix( 0.50, 1.55, b ), 1.0, smoothstep( 0.46, 0.52, d.z ) );
     }
     {
@@ -140,7 +140,7 @@ export const OPEN = `
   }
   vec3 openOn( vec3 n ) {
     vec3 e = mix( ground, 0.55 * hor + 0.45 * zen, 0.5 + 0.5 * n.z ) + glow.rgb * ( 3.0 / ( glow.w + 3.0 ) + 0.30 * 3.0 / ( max( glow.w * 0.12, 1.5 ) + 3.0 ) ) * max( dot( n, sunWay ), 0.0 );
-    if ( src == 1.0 ) e += lamp * 0.13 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunWay ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunWay ), 0.0 );
+    if ( src == 1.0 ) e += lamp * 0.062 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunWay ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunWay ), 0.0 );
     return e;
   }`;
 /** The uniforms of both kinds of room, and how a resolved light fills them. */
