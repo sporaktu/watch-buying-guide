@@ -1214,3 +1214,7 @@ html[data-shot="yes"]:not(:has(#dialStage.classic)) body{background:#0b0b0e}
 .pay-acts{display:flex;flex-wrap:wrap;gap:8px}
 .pay-acts button{min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 15px/1 var(--font);cursor:pointer}
 .pay-acts button.pay-save{background:var(--ink);color:var(--ground)}
+.pay-offer{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.pay-offer b{font-size:17px;font-weight:600;color:var(--ink);margin-right:4px}
+.pay-sheet{width:min(440px,calc(100vw - 32px))}
+.pay-sheet .pay-block{margin:0 0 14px}

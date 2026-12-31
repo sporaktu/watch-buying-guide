@@ -1,0 +1,44 @@
+{
+ "asOf": "2026-12-31",
+ "about": "US import duty and fees on one wristwatch bought by a private buyer from abroad (docs/sales-tax.md). Percentages are of the price paid for the watch, without shipping or VAT.",
+ "rates": { "CH": 12.5, "JP": 12.5, "EU": 10 },
+ "fees": {
+  "formalOver": 2500,
+  "courier": 1.38,
+  "mpfPercent": 0.3464,
+  "mpfMin": 34.58,
+  "mpfMax": 670.86,
+  "carrierPercent": 2.5,
+  "carrierMin": 17.5
+ },
+ "sellers": {
+  "anordain": { "name": "anOrdain", "duty": "added", "origin": "CH", "url": "https://anordain.com/pages/faqs" },
+  "archimede": { "name": "Archimede", "duty": "added", "origin": "CH", "url": "https://www.archimede-watches.com/Service-Information/Shipping-cost/" },
+  "baltic": { "name": "Baltic", "duty": "added", "origin": "JP", "feesMay": "Baltic says its checkout collects import duty and customs fees", "url": "https://baltic-watches.com/en/support" },
+  "brew": { "name": "Brew", "duty": "unknown", "url": "https://www.brew-watches.com/pages/faq" },
+  "christopher-ward": { "name": "Christopher Ward", "duty": "included", "url": "https://www.christopherward.com/int/us-tariffs.html" },
+  "circula": { "name": "Circula", "duty": "flat", "flat": 99, "url": "https://circulawatches.com/us/information/payment-shipping/" },
+  "farer": { "name": "Farer", "duty": "added", "origin": "CH", "fees": "included", "url": "https://farer.com/pages/shipping" },
+  "formex": { "name": "Formex", "duty": "included", "url": "https://formexwatch.com/terms-of-service" },
+  "halios": { "name": "Halios", "duty": "unknown" },
+  "horage": {
+   "name": "Horage",
+   "duty": "included",
+   "say": "Horage’s own pages disagree on whether state tax is covered, so ask before buying.",
+   "vat": "Swiss VAT is in this price; Horage does not say it comes off for a US order.",
+   "url": "https://www.horage.com/horage-sa-terms"
+  },
+  "junghans": { "name": "Junghans", "duty": "unknown" },
+  "serica": { "name": "Serica", "duty": "added", "origin": "CH", "feesMay": "Serica ships duty paid and takes duty at its checkout", "url": "https://serica-watches.com/en/policies/terms-of-sale" },
+  "stowa": { "name": "Stowa", "duty": "added", "origin": "CH", "url": "https://www.stowa.de/shipment" },
+  "studio-underd0g": { "name": "Studio Underd0g", "duty": "unknown", "url": "https://underd0g.com/pages/faqs" }
+ },
+ "sources": [
+  { "for": "Switzerland 12.5%, Japan 12.5%, EU 10% (US tariff schedule, chapter 99, headings 9903.05.74, .49 and .39)", "url": "https://hts.usitc.gov/reststop/file?release=currentRelease&filename=Chapter%2099" },
+  { "for": "no low-value exemption", "url": "https://www.ecfr.gov/current/title-19/section-10.151" },
+  { "for": "duty is on the price paid, without shipping", "url": "https://www.ecfr.gov/current/title-19/section-152.102" },
+  { "for": "merchandise processing fee, fiscal year 2027", "url": "https://www.federalregister.gov/documents/2026/07/31/2026-15530/customs-user-fees-to-be-adjusted-for-inflation-in-fiscal-year-2027" },
+  { "for": "carrier's fee (DHL service guide, 22 October 2026)", "url": "https://www.dhl.com/content/dam/dhl/local/us/dhl-express/documents/pdf/Dhl_express_service_and_rate_guide_us_en_10_22_2026_accessible.pdf" },
+  { "for": "Georgia use tax on a direct import", "url": "https://dor.georgia.gov/document/form/st-3-use-consumers-use-tax-return/download" }
+ ]
+}

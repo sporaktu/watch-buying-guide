@@ -2,14 +2,19 @@
 // keeps its price in its own data attributes, so every one on the page, copies included, is drawn again the moment the rate
 // changes. Importing this file is enough to make that happen.
 
-import { MAX_RATE, OFF, STATE_TAX, cleanTax, getTax, money, openWords, payFor, setTax, withTax } from './pay.js';
+import { data } from './data.js';
+import { MAX_RATE, OFF, STATE_TAX, cleanTax, coins, dayWords, getTax, money, openWords, payFor, setBooks, setTax, sumWords, whole, withTax } from './pay.js';
+import { startRates } from './usd.js';
 
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k != null && k !== '')); return e; };
-const FIELDS = ['amount', 'currency', 'state', 'by', 'duty', 'about'];
-const priceIn = (el) => {
-  const d = el.dataset;
-  return { amount: Number(d.amount), currency: d.currency, state: d.state, by: d.by, duty: d.duty, about: d.about === 'true' };
-};
+const FIELDS = ['amount', 'currency', 'state', 'by', 'about', 'direct', 'offer', 'vat'];
+const NUMBERS = ['amount', 'offer', 'vat'];
+const priceIn = (el) => Object.fromEntries(FIELDS.filter((k) => el.dataset[k]).map((k) => [k, NUMBERS.includes(k) ? Number(el.dataset[k]) : k === 'about' ? el.dataset[k] === 'true' : el.dataset[k]]));
+const keep = (el, price) => { for (const k of FIELDS) if (price[k]) el.dataset[k] = String(price[k]); };
+
+// The duty rates and the exchange rates, which only a price bought from abroad needs. Without them such a price says nothing.
+export const ready = typeof document === 'undefined' || OFF ? Promise.resolve()
+  : Promise.all([data('duties'), startRates()]).then(([duties, rates]) => setBooks({ duties, rates }), (e) => { console.warn('No duty rates.', e); });
 
 /** The button that opens the sales tax window. */
 export function taxButton(words = 'Change tax') {
@@ -18,25 +23,38 @@ export function taxButton(words = 'Change tax') {
   return b;
 }
 
+/** The button that shows a total's lines. */
+export function sumButton(price, words = 'How it adds up') {
+  const b = make('button', 'pay-edit', words);
+  b.type = 'button'; b.dataset.paySum = '';
+  keep(b, price);
+  return b;
+}
+
+const signed = (n) => `${n < 0 ? '−' : '+'} ${money(Math.abs(n))}`;
+
 /** Draws the element again from its price and the rate in use. */
 export function paint(el) {
   const sum = payFor(priceIn(el)), as = el.dataset.pay, tax = getTax();
-  el.hidden = !sum;
-  if (!sum) return el.replaceChildren();
-  const abroad = sum.total == null;
-  el.classList.toggle('pay-open', abroad);
-  const why = !abroad ? '' : sum.why === 'paid' ? 'The maker says import duty is in this price. Its pages disagree on sales tax, so there is no total yet.'
-    : sum.why === 'duty' ? 'No total yet. Import duty comes on top of this price, as does sales tax.'
-    : `No total yet. This is the maker’s price in ${sum.currency}: import duty and sales tax come on top.`;
-  if (as === 'row') return el.replaceChildren(abroad ? openWords(sum) : `${money(sum.total)} ${withTax(tax)}`);
+  el.hidden = !sum || sum.why === 'loading';
+  if (el.hidden) return el.replaceChildren();
+  const open = sum.total == null;
+  el.classList.toggle('pay-open', open);
+  // Cents only in "How it adds up" (data-exact): every other total is read out in whole dollars.
+  const head = el.dataset.exact ? money : whole;
+  if (as === 'row') return el.replaceChildren(sumWords(sum, tax));
   if (as === 'line') {
-    return el.replaceChildren(...(abroad ? [openWords(sum)] : [make('b', '', money(sum.total)), ` ${withTax(tax)} `, taxButton('Change')]));
+    return el.replaceChildren(...(open ? [openWords(sum)] : [make('b', '', whole(sum.total)), ` ${sumWords(sum, tax).replace(`${whole(sum.total)} `, '')} `, taxButton('Change')]));
   }
-  if (abroad) return el.replaceChildren(make('span', 'pay-fine', why));
-  const [t] = sum.lines;
+  if (open) return el.replaceChildren(make('span', 'pay-fine', sum.why === 'norate' ? 'No total: there is no exchange rate fresh enough to work one out.' : 'No total: this price is not what a buyer in the US pays.'));
+  const f = sum.from;
   return el.replaceChildren(
-    make('span', 'pay-fine', `+ ${money(t.amount)} ${t.label} `, taxButton('Change')),
-    make('span', 'pay-total', make('b', '', money(sum.total)), ' estimated total'),
+    // The sum starts from the price: converted, or, in "How it adds up", a seller's dollar price (a card has it above).
+    ...(f ? [make('span', 'pay-fine', `${coins(f.amount, f.currency)} is ${money(sum.base)} at the European Central Bank’s rate of ${dayWords(f.date)}`)]
+      : el.dataset.exact && sum.seller ? [make('span', 'pay-fine', `${money(sum.base)}, ${sum.seller.name}’s price`)] : []),
+    ...sum.lines.map((l) => make('span', 'pay-fine', `${signed(l.amount)} ${l.label}`, l.id === 'tax' ? ' ' : null, l.id === 'tax' ? taxButton('Change') : null)),
+    make('span', 'pay-total', make('b', '', head(sum.total)), ' estimated total'),
+    ...(sum.offer ? [make('span', 'pay-offer', make('b', '', head(sum.offer.total)), ` ${sum.offer.words}`)] : []),
     make('span', 'pay-fine', sum.notes.join(' ')),
   );
 }
@@ -46,19 +64,27 @@ export function payNode(price, as = 'block') {
   if (OFF || !payFor(price)) return null;
   const el = make(as === 'block' ? 'div' : 'span', `pay pay-${as}`);
   el.dataset.pay = as;
-  for (const k of FIELDS) if (price[k]) el.dataset[k] = String(price[k]);
+  keep(el, price);
   paint(el);
   return el;
 }
 
-/** For the dark room, which lays its own figures out: { total: '$3,822' | '', added: '+$147 Georgia tax, 4%' | what is
- *  still to be added }, or null where there is nothing to say. */
+/** For the dark room, which lays its own figures out: { total: '$3,822' | '', added, rate, bar, offer, sum }, or null where
+ *  there is nothing to say. added says what is in the total, or why there is none; sum that there are lines to show. */
 export function payParts(price) {
   const sum = !OFF && payFor(price);
-  if (!sum) return null;
+  if (!sum || sum.why === 'loading') return null;
   if (sum.total == null) return { total: '', added: openWords(sum) };
-  const tax = getTax();
-  return { total: money(sum.total), rate: tax.rate, added: `+${money(sum.lines[0].amount)} ${tax.name && tax.rate ? `${tax.name} ` : ''}tax, ${tax.rate}%` };
+  const tax = getTax(), t = sum.lines[sum.lines.length - 1], whose = tax.name && tax.rate ? `${tax.name} ` : '', s = sum.seller;
+  const plain = `+${whole(t.amount)} ${whose}tax, ${tax.rate}%`;
+  const added = sum.estimate ? `incl. duty estimate${sum.lines.some((l) => l.id === 'fees') ? ', fees' : ''} and ${whose}tax, ${tax.rate}%`
+    : s && s.duty === 'included' ? `duty included, says ${s.name}; ${plain}` : s && s.duty === 'unknown' ? `${plain}; duty not known` : plain;
+  return {
+    total: whole(sum.total), rate: tax.rate, added, sum: !!s,
+    bar: sum.estimate ? 'est. with duty' : s && s.duty === 'unknown' ? 'with tax, duty not known' : 'with tax',
+    offer: sum.offer ? `or ${whole(sum.offer.total)} ${sum.offer.words}` : '',
+    say: (s && s.say) || '',   // what to know before buying from this seller
+  };
 }
 
 /** The note a list of totals carries: whose tax they include, and the way to change it. */
@@ -115,13 +141,31 @@ export function openTax() {
   if (!box.el.open) box.el.showModal();
 }
 
+let sheet = null;
+export function openSum(price) {
+  if (!sheet) {
+    const shut = make('button', '', 'Close'); shut.type = 'button'; shut.autofocus = true;
+    const body = make('div'), el = make('dialog', 'pay-dlg pay-sheet', make('h2', '', 'How it adds up'), body, make('div', 'pay-acts', shut));
+    el.setAttribute('aria-label', 'How it adds up');
+    shut.addEventListener('click', () => el.close());
+    for (const type of ['keydown', 'keyup', 'pointerdown', 'wheel']) el.addEventListener(type, (e) => e.stopPropagation());
+    el.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === el) el.close(); });
+    sheet = { el, body };
+  }
+  (document.fullscreenElement || document.body).append(sheet.el);
+  const lines = payNode(price);
+  if (lines) { lines.dataset.exact = '1'; paint(lines); }
+  sheet.body.replaceChildren(...[lines].filter(Boolean));
+  if (!sheet.el.open) sheet.el.showModal();
+}
+
 if (!OFF) {
   // On the way down, so that a list or a panel that keeps its presses to itself still lets this one through.
   addEventListener('click', (e) => {
-    const b = e.target && e.target.closest && e.target.closest('[data-tax-edit]');
+    const b = e.target && e.target.closest && e.target.closest('[data-tax-edit], [data-pay-sum]');
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    openTax();
+    if (b.dataset.paySum === undefined) openTax(); else openSum(priceIn(b));
   }, true);
   document.addEventListener('wbm-tax', () => repaint());
 }
