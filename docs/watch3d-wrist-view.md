@@ -138,6 +138,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-ahead.js` | Works the open hand's skin out in a worker while the watch is still on the wrist |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist-light.js` | Every light the wrist can be seen in, as numbers, and what they do to a room's shader and to the finished picture. See The light |
+| `dome.js` | What a domed crystal does to the light that falls through it: the crystal read from the built watch, the rays, and the shader. See The crystal as a lens |
 | `light-panel.js` | The Light control |
 | `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
@@ -504,6 +505,44 @@ While a slider moves, the lamps, the shadows and the room follow at once, and th
 the scene's own day and evening, out of any light.
 
 `tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing.
+
+### The crystal as a lens
+
+The owner's words: "my farer resolute in real life really demonstrates how a domed crystal has an amazing lense effect with bright
+sunlight lighting up a smaller circular portion of the dial and a shadow around it", and later: "there is a second lense effect that is even more
+subtle from another light hitting it at another angle but all converge at the same point".
+
+`dome.js` works that out from each watch's own crystal; no spot is painted. It has three steps.
+
+1. **Read** (`read`): once for a watch, from the meshes as built. The clear parts over the dial are cut by a plane; that gives the height of the outside and of
+   the underside at every distance from the middle. The dial's height and the bezel's are measured under and beside it. A crystal whose top falls
+   less than 0.12 mm by 0.85 of its radius (`FLAT`) is flat and gets nothing: no table, no shader. One of another outline (Tank, Reverso, Serpenti)
+   is read as a grid of heights.
+2. **Trace** (`trace`): a beam of parallel rays from the light's direction, bent at each face, weakened by what the faces throw back, and lost where all of it is
+   thrown back inside. What reaches the dial is added up in a table of 192 by 192, where 1 is what a flat pane lets through, and then blurred by
+   the light's own width in the sky. For a round crystal only the light's height matters, so turning it costs nothing.
+3. **Draw**: three.js multiplies each lamp's light by its table at the place where the ray through that point meets the dial. The text is in the shader chunks behind
+   `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. Day, Evening and every other view keep the programs they had.
+
+**What is seen.** The dome itself hardly gathers light: 3 to 6 per cent. The picture comes from the edge. Light that comes in through the upright
+side or the shoulder of a box crystal is mostly thrown back inside, so a dark crescent lies some way in from the rim on the light's side, and the lit disc looks pushed away
+from the light. A little gets through both upright faces and makes the fainter, lighter band outside the crescent. The lower the light, the wider the crescent.
+
+**Where they meet.** The lit disc is the image of the crystal's rim moved along the light. Every light's crescent lies between that image and the rim itself, so its two
+horns end on the rim, at right angles to that light. All lights share the one rim and turn about its middle, so two lamps that stand in nearly the same
+direction at different heights have their arcs run together at the same two places.
+
+**More than one light.** Up to three lamps have a table each, in the three channels of one texture, so more of them cost no more passes. `lens` in
+`LIGHTS` is how many degrees wide the light is: the sun 0.53, a desk lamp 5. `rim` and `back` give a light its second and third lamp,
+with a direction, a strength and a width of their own. A lamp less than 2 degrees over the dial has no table.
+
+**Undersides.** Many watches were built with a flat or guessed underside, since nobody sees it. Traced as it stands, that is a burning glass with a hot
+spot in the middle of the dial. So an underside is taken to fall at least 0.94 as far as its dome. A crystal is sapphire (bends light by 1.77) unless its material has
+`ior: 1.49`, which is acrylic. The upright side of a sapphire is ground, not polished, so what goes through it is dimmed and spread (`EDGE`, `SPREAD`): these two are set by eye, beside photographs.
+
+Left out: the magnifier over a date, and the coloured flash of the coating against reflections.
+
+`tools/lens-check.mjs` checks that a flat crystal has none, that the Resolute has it in the sun and that it turns with the light, and with `all` opens every watch.
 
 ### The scenes
 
