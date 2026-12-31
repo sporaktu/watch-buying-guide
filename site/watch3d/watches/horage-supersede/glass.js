@@ -12,7 +12,7 @@ const dome = (r, zEdge, zTop, R) => { const s = (R * R + (zTop - zEdge) ** 2) / 
  */
 const LEAN = 0.4;
 function mirrored(D) {
-  const W = 4096, H = 96, c = document.createElement('canvas'), x = c.getContext('2d'), tall = D.rehautZ1 - D.dialZ, up = (r) => (D.rehautR0 - r) / LEAN;
+  const W = 2048, H = 96, c = document.createElement('canvas'), x = c.getContext('2d'), tall = D.rehautZ1 - D.dialZ, up = (r) => (D.rehautR0 - r) / LEAN;
   c.width = W; c.height = H;
   const place = (deg, r1, r0, half, colour) => { const a = Math.max(0, up(r1)), b = Math.min(tall, up(r0)), w = half / D.trackR1 / Math.PI / 2 * W; for (const s of [0, W]) { x.fillStyle = colour; x.fillRect(deg / 360 * W - w + s, H * (1 - b / tall), 2 * w, H * (b - a) / tall); } };
   const g = x.createLinearGradient(0, H, 0, 0); g.addColorStop(0, '#0a213b'); g.addColorStop(0.25, '#173b63'); g.addColorStop(1, '#204a77'); x.fillStyle = g; x.fillRect(0, 0, W, H);
