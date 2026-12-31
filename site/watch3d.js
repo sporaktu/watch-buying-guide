@@ -416,6 +416,7 @@
       const cur = new URLSearchParams(location.search);
       const t = cur.get('time'), d = cur.get('date');
       if (t) { u.set('time', t); if (d) u.set('date', d); }
+      if (!fullArm && cur.get('tour') === '0') u.set('tour', '0');   // no first-visit tour (js/tour.js), on a reload too; never in a link that is shared
     } catch (e) {}
     return watchUrl(id, u.toString(), madeUp(rf) && rf);
   };

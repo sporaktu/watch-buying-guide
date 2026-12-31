@@ -69,6 +69,7 @@ async function common(name, browser, options) {
   const fresh = async (more = {}) => {
     const context = await browser.newContext({ ...options, serviceWorkers: 'block', ...more }), page = await context.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript(`try { localStorage.setItem('wbm-tour-seen', '1'); } catch {}`);   // no first-visit tour (js/tour.js)
     await page.addInitScript(WATCHER);
     return { context, page };
   };
