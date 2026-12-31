@@ -591,8 +591,8 @@ subtle from another light hitting it at another angle but all converge at the sa
 
 1. **Read** (`read`): once for a watch, from the meshes as built. The clear parts over the dial are cut by a plane; that gives the height of the outside and of
    the underside at every distance from the middle. The dial's height and the bezel's are measured under and beside it. A crystal whose top falls
-   less than 0.12 mm by 0.85 of its radius (`FLAT`) is flat and gets nothing: no table, no shader. One of another outline (Tank, Reverso, Serpenti)
-   is read as a grid of heights.
+   less than 0.12 mm by 0.85 of its radius (`FLAT`) is flat and gets nothing, unless a date magnifier stands on it: no table, no shader. One of another outline (Tank, Reverso, Serpenti),
+   or bent only from 12 to 6 (Santos, Cape Cod), is read as a grid of heights. A bent pane whose two faces run side by side leaves the light as it was and only shades the edge.
 2. **Trace** (`trace`): a beam of parallel rays from the light's direction, bent at each face, weakened by what the faces throw back, and lost where all of it is
    thrown back inside. The beam is followed in small patches, not single rays: only a patch's corners are traced, and its light is laid evenly over the
    dial between where they land. What reaches the dial is added up in a table of at most 768 by 768 (512 on the lighter display levels), where 1 is what
@@ -634,14 +634,26 @@ have little of itself in the map paint is lit by (`ONCE` in `wrist-light.js`, an
 needs bright things to mirror, so `mirror` says how many times brighter its own map is.
 
 **Undersides.** Many watches were built with a flat or guessed underside, since nobody sees it. Traced as it stands, that is a burning glass with a hot
-spot in the middle of the dial. So an underside is taken to fall at least 0.94 as far as its dome. A crystal is sapphire (bends light by 1.77) unless its material has
-`ior: 1.49`, which is acrylic. The upright side of a sapphire is ground, not polished, so what goes through it is dimmed and spread (`EDGE`, `SPREAD`), and so is what meets the steep end of the shoulder and the last half millimetre of the underside (`CORNER`). These figures and `EASE` are set
+spot in the middle of the dial. So an underside is taken to fall at least 0.94 as far as its dome. What a crystal is made of stands
+in the watch's `about.crystal`: `mineral` (hardened glass too, bends light by 1.52) or `acrylic` (resin too, 1.49); where nothing is said it is sapphire (1.77). The upright side of a sapphire is ground, not polished, so what goes through it is dimmed and spread (`EDGE`, `SPREAD`), and so is what meets the steep end of the shoulder and the last half millimetre of the underside (`CORNER`). These figures and `EASE` are set
 beside photographs, and are the same for every watch. A crystal that is not round is known only on a grid of a quarter of a millimetre, so what it draws is blurred by a third of one.
 
-Left out: the magnifier over a date, and the coloured flash of the coating against reflections.
+**The magnifier over a date.** It is a lens of its own on a glass that is mostly flat, so the thirteen watches that have one get a table too. Its outline and its cap are read
+from its meshes (`magnifier`), and `magnified` follows the light it catches in thin beams: that light is taken away from where the plain glass would put it and laid where
+the lens sends it. On the dial that is a dark patch of the lens's own shape, pushed away from the light by about half its width when the sun stands 30 degrees over the dial, with a bright
+wedge in it that points away from the light. It costs 25 to 65 thousandths of a second for each lamp when the light changes, and nothing for a frame.
+
+**No light out of nothing.** What a crystal lets out can never be more than what falls on it. The lens check adds up both for every watch at four heights of the light. A bright bar along a straight
+edge, or a row of beads, is a fault of the tracing.
+
+**Flat or domed.** The shapes are set after the makers' own level side views where there is one. A curved bezel can hide a low dome, and a review's word is not enough: two of them called crystals flat that
+stand half a millimetre proud in the maker's picture. The Tudor Royals are flat, the Octo Finissimo has a low dome, and the H08 a dome over a rounded shoulder.
+
+Left out: the coloured flash of the coating against reflections. It would take a coat on every crystal's own material and another shader for each, and shows only as a tint in the reflection of a lamp.
 
 `tools/lens-check.mjs` checks that a flat crystal has none in any light of any scene, that the Resolute has one pattern there for each source with a width and none from the whole sky, that it turns with the light, and that
 the lit disc's edge is a circle of nearly one size at four heights of the light; with `all` it opens every watch and does the same there.
+It also checks that no crystal lets out more light than falls on it, and that a date magnifier on a flat crystal throws a bright patch with a dark edge and leaves the rest of the dial alone.
 
 ### The scenes
 
