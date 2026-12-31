@@ -9,7 +9,7 @@
 //   LANDS  what lies round the dial: the bezel's flats and ribs, its bevels, the ring inside it
 //   RIBS   the same with half the contrast, for the notches between the flats
 //   FACE   small flat tops: applied numerals, the hands' hubs. White from straight ahead and from the opening view, or steel numerals are lost on a dark dial. The hands and sticks take the kit's own room for them (kit/facet.js)
-//   BAND, SATIN   the brushed links, and the brushed case: broad and soft, a step under the polish, so that the two never read alike
+//   BAND, SATIN   the brushed links, and the brushed case: near lamps, softer than the polish's boxes, so that the two never read alike
 const ANGLES = 'float a = degrees( atan( d.y, d.z ) ), s = degrees( asin( clamp( d.x, - 1.0, 1.0 ) ) );';
 
 /** On the wrist kit/facet.js shows less than half of a metal's own room, over a place that is dimmer than the display case: there the lights are this much stronger. */
@@ -68,15 +68,11 @@ export const RIBS = LANDS.replace('all += v;', 'all += mix( 0.34, v, 0.5 );');
 export const FACE = worn(`float up = dot( d.xy, vec2( - 0.34, 0.94 ) ), over = dot( d.xy, vec2( 0.94, 0.34 ) );
     return mix( 0.07, 1.25, smoothstep( - 0.66, - 0.26, up + 0.35 * over ) ) * mix( 1.0, 0.62, smoothstep( 0.25, 0.7, up ) );`);
 
-/** As whole functions, for the map in the studio light and for keepLight() (families/datejust/caselight.js) in the display case. */
+/** As whole functions, for satin() (finish.js). */
 const whole = (body) => `\nfloat room( vec3 d ) { ${ANGLES} ${body} }`;
-export const BAND = whole(`
-    float up = abs( a ), t = fract( ( up - 48.0 + 0.2 * s ) / 46.0 );
-    float v = mix( mix( 2.9, 0.8, smoothstep( 0.0, 0.8, t ) ), 2.9, smoothstep( 0.84, 1.0, t ) );
-    v *= mix( 1.0, 0.8, smoothstep( 100.0, 150.0, up ) );
-    return v * mix( 1.0, 0.7 + 0.4 * sin( 6.0 * d.y + 4.0 * d.z ), smoothstep( 0.7, 0.95, abs( d.x ) ) );`);
-export const SATIN = whole(`
-    float turn = atan( d.x, d.y ), low = length( d.xy );
-    float fan = 0.5 + 0.5 * sin( 2.0 * turn + 2.3 + 1.5 * d.z );
-    float v = mix( 1.9, mix( 0.8, 3.3, fan * fan * ( 3.0 - 2.0 * fan ) ), smoothstep( 0.1, 0.6, low ) ) * ( 1.0 + 0.14 * low * sin( 5.0 * turn + 3.0 * d.z ) );
-    return v * mix( 1.0, 0.8, smoothstep( 0.1, 0.8, - d.z ) );`);
+// Lamps in a row from 12 over the dial to 6, soft at their edges and dark between them; slanted, so the bands travel when the watch is turned sideways.
+const lamps = (every, start, slant, dark, bright) => whole(`
+    float t = 0.5 + 0.5 * cos( radians( ( a - ${start.toFixed(1)} + ${slant.toFixed(2)} * s ) * ${(360 / every).toFixed(1)} ) );
+    return mix( ${dark.toFixed(2)}, ${bright.toFixed(2)}, t * t * ( 3.0 - 2.0 * t ) );`);
+export const BAND = lamps(45, 14, 0.5, 0.32, 3.7);
+export const SATIN = lamps(60, 40, 0.6, 0.35, 3.1);

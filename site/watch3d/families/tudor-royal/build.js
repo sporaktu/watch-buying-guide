@@ -44,8 +44,8 @@ const UNITS = {
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
 export const royal = (size, models) => inVersions({
   size, models, fixed: FIXED, units: UNITS,
-  dress({ M, renderer }) {
-    const steel = makeSteel(M, renderer), trims = makeTrims(M, steel);
+  dress({ M }) {
+    const steel = makeSteel(M), trims = makeTrims(M, steel);
     // coat(model): what the steel of the case, the back and the band wears, for a watch plated all over (finish.js); null on every one Tudor sells.
     // trim(model): the metal of the version's bezel, crown, slim rows and shield; face(model): its dial, and trims of its markers and hands
     return {
