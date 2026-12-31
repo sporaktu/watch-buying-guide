@@ -24,7 +24,7 @@ await lib.run(async () => {
     const said = async (...keys) => ev(`(() => { const q = new URLSearchParams(location.search); return ${JSON.stringify(keys)}.map((k) => q.get(k)); })()`);
     const open = async (words) => {
       await ev(`(() => { try { for (const k of Object.keys(localStorage)) if (k.startsWith('wbm-wrist')) localStorage.removeItem(k); } catch (e) {} })()`);
-      await page.goto(`${base}watch/${WATCH}/?wrist=193${words}${AT}`); const s = await page.waitForWatch(); if (!s.ready) throw new Error(`${WATCH} did not show: ${s.why}`);
+      await page.goto(`${base}watch/${WATCH}/?wrist=193&seed=usual${words}${AT}`); const s = await page.waitForWatch(); if (!s.ready) throw new Error(`${WATCH} did not show: ${s.why}`);
       for (const t = Date.now(); Date.now() - t < 30000; await lib.sleep(60)) if (await ev(`!!document.querySelector('.w3-lights-keys button[aria-pressed="true"]')`)) break;
       await page.frames(3, 60);
     };

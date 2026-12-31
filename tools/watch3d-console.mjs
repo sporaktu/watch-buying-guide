@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Console capture: loads a watch page in headless Chromium and prints the WebGL renderer in use, whether the context
+// Console capture: loads a watch page, or a comparison (?compare=...), in headless Chromium and prints the WebGL renderer in use, whether the context
 // was lost, and every console error and warning, uncaught error and failed request. Exits 0 only when the watch
 // showed and nothing was reported; run it before judging any picture.
 //

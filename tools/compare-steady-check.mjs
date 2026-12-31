@@ -9,7 +9,8 @@
 //
 //   node tools/compare-steady-check.mjs [site-url]
 //
-// Serves site/ on a free local port when no site-url is given. Uses tools/watch3d-browser.mjs (respects
+// About 20 seconds. Serves site/ on a free local port when no site-url is given; the published site works too.
+// Uses tools/watch3d-browser.mjs (respects
 // WATCH3D_RENDERER, CHROME, W, H, SCALE).
 
 import { createServer } from 'node:http';
@@ -78,7 +79,7 @@ const HOOK = `(() => {
   };
   let rgba = null;
   window.requestAnimationFrame = function(cb) {
-    const isBench = typeof cb === 'function' && cb.name === 'frame' && cb.toString().includes('display.drift');
+    const isBench = typeof cb === 'function' && /\\.drift\\(/.test(cb.toString());
     return origRAF(function(ts) {
       if (st.armed && isBench) st.vps = [];
       const res = cb(ts);
@@ -172,7 +173,8 @@ const HOOK = `(() => {
     return u.map((a, i) => y[i] - (c0 + c1 * a + c2 * a * a));
   }
 
-  window.__measureSteady = (warmup, need) => new Promise((resolve) => {
+  window.__measureSteady = (warmup, need) => new Promise((resolve, reject) => {
+    setTimeout(() => reject(new Error('no frame of the comparison was caught in 60 seconds: ' + st.samples.length + ' of ' + need)), 60000);
     st.samples = []; st.warmup = warmup; st.need = need; st.armed = true;
     st.done = () => {
       const S = st.samples, f0 = S[0], rep0 = f0.report, seats = rep0.seats;

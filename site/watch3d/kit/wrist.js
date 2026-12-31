@@ -13,7 +13,7 @@ import { rng } from './geo.js';
 import { join } from './load.js';
 import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
-import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf } from './wrist-look.js';
+import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf, SCENE_KEEP, clampMm, armEqual, randomArm, saveArm, forgetArm, rerollVisitArm, keepVisitArm, initialArm } from './wrist-look.js';
 import { makeBulk } from './wrist-over.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
 import { ringMetal } from './wrist-ring.js';
@@ -29,7 +29,7 @@ import { layIn, LIES, SHEET } from './wrist-palm.js';
 import { openAhead, PALM_SEED } from './wrist-ahead.js';
 import { coilsOf, freePath, relay, wornPath } from './coil.js';
 
-const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', wear: 'wbm-wrist-wear', shirt: 'wbm-wrist-shirt', cloth: 'wbm-wrist-cloth', cuff: 'wbm-wrist-cuff', hair: 'wbm-wrist-hair', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
+const D = Math.PI / 180;
 const FAR = 520;                                 // how far off the camera may go
 
 // How the arm is held at each stop: tipped towards the wearer, slanting away from him, and the hand a little higher than
@@ -96,8 +96,8 @@ const SHADOW = `#include <shadowmap_pars_fragment>
             #define getShadow wideShadow
           #endif`;
 
-/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js). */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false }) {
+/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any. */
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -119,10 +119,15 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const sat = new THREE.Vector3(); let zooming = false;   // where it was before this step, and whether the step is a zoom
   let hair = null, grown = null, watchFrom = -21;      // grown: of this arm, the hairs worked out so far, and what they were made for; watchFrom: where the watch worn begins, from the elbow's side, mm
   let felt = null, under = null;                       // felt: the watch worn as a cuff feels it; under: what became of the cuff that was to go over it
-  let look = { ...lookOf(null), scene: sceneOf(), ...PLAIN }; try { const kept = Object.fromEntries(Object.entries(KEEPS).map(([k, at]) => [k, localStorage.getItem(at)])); kept.sleeve = localStorage.getItem('wbm-wrist-sleeve'); if (kept.shirt && !kept.cuff) kept.cuff = 'back';      /* from before there were cloths */ look = { ...lookOf(kept), scene: sceneOf(kept), ...PLAIN }; } catch (e) { /* no storage */ }
-  /** The size of wrist an arm has: the one last used, or its own. */
-  const sizeOf = (id) => { const a = ARMS[id]; try { const kept = Number(localStorage.getItem(a.kept)); if (kept >= a.least && kept <= a.most) return kept; } catch (e) { /* no storage */ } return a.home; };
-  let mm = sizeOf(look.arm);
+  const init = initialArm(asked, mmAsked);
+  let saved = init.saved, armSource = init.source, saveErr = false;
+  let keptScene = 'kyoto'; try { keptScene = sceneOf({ scene: localStorage.getItem(SCENE_KEEP) }); } catch (e) { /* no storage */ }
+  const startScene = sceneOf(asked, keptScene);
+  let look = { ...init.look, scene: startScene, ...lightOf(asked, PLAIN, SCENES[startScene]) };
+  look.words = inWords(look);
+  const visitMm = { m: ARMS.m.home, f: ARMS.f.home }; visitMm[look.arm] = init.mm;
+  let mm = init.mm;
+  const currentArm = () => ({ ...look, mm });
 
   const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), v = new THREE.Vector3(), q = new THREE.Quaternion();
   const OVER = new THREE.Quaternion(0, 1, 0, 0), poseOf = (s) => { const p = heldOut(s); return STOPS[s].over ? p.premultiply(OVER) : p; };
@@ -1108,6 +1113,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // The wrist itself: which arm, its size, its skin and the ring, each with its name and what is chosen now in words. In the stage's
   // row of controls, not over the picture.
   const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {}, wear: {}, shirt: {}, cuff: {} }, chosen = {}, cloths = { of: '', keys: null, now: null, all: {} }; let hairs = null, styles_ = null;
+  const saveUi = {};
   // Its light: a block of its own, which stands wherever it is put.
   const lights = makeLightPanel({ name: addSceneSection ? '' : 'Light', ask: (l, passing) => ask.look(l, passing), read() {
     const c = shone(); return { lit: look.lit || (level > 0.5 ? 'dusk' : 'day'), lights: [...(SCENES[look.scene].own ? [] : ['day', 'dusk']), ...SCENES[look.scene].lights], stands: c ? c.stands : [0, 0], moves: c ? c.moves : '', since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
@@ -1122,6 +1128,27 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(keys_); choices.append(g); return [keys_, now];
     };
     const press = makePress;
+    {
+      const row = el('div', 'w3-choice w3-save'), top = el('b', ''), stateNow = el('span', 'w3-now'), name = el('span', 'w3-name', top, stateNow), btns = el('div', 'w3-save-btns');
+      row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Saved arm'); stateNow.setAttribute('role', 'status');
+      btns.addEventListener('click', (ev) => ev.stopPropagation());   // swapping buttons inside tell() detaches ev.target before document's outside-click listener sees it
+      const saveB = press(btns, 'Save this arm', 'Save this arm for future visits', () => {
+        if (saveArm(currentArm())) { saved = currentArm(); armSource = 'saved'; saveErr = false; keepVisitArm(saved); tell(); if (ask.arm) ask.arm('save'); }
+        else { saveErr = true; tell(); }
+      });
+      saveB.className = 'w3-save-main';
+      const forgetB = press(btns, 'Forget saved arm', 'Return to a random arm each visit', () => {
+        forgetArm(); saved = null; armSource = 'random'; saveErr = false; keepVisitArm(currentArm()); tell(); if (ask.arm) ask.arm('forget');
+      });
+      forgetB.className = 'w3-save-sub';
+      const randB = press(btns, 'New random arm', 'Draw another random arm now', () => {
+        const next = rerollVisitArm(currentArm()); armSource = 'random'; saveErr = false;
+        if (ask.arm) ask.arm('random', next); else ask.look(next);
+      });
+      randB.className = 'w3-save-sub w3-save-rand'; randB.textContent = 'New random';
+      row.append(name, btns); choices.append(row);
+      Object.assign(saveUi, { top, now: stateNow, btns, save: saveB, forget: forgetB, rand: randB, shown: '' });
+    }
     const [scenes, sceneNow] = group('Scene', Object.values(SCENES).map((s) => s.said)); chosen.scene = sceneNow; scenes.parentElement.classList.add('w3-size');
     for (const [id, s] of Object.entries(SCENES)) (swatches.scene[id] = press(scenes, `Scene: ${s.name}`, s.name, () => ask.look({ scene: id }))).textContent = s.word || s.name.split(' ')[0];
     for (const [id, b] of Object.entries(swatches.scene)) b.dataset.scene = id;
@@ -1144,11 +1171,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       let due = 0; s.addEventListener('input', () => { if (!due) due = requestAnimationFrame(() => { due = 0; ask.look({ hair: Number(s.value) }, true); }); }); s.addEventListener('change', () => { cancelAnimationFrame(due); due = 0; ask.look({ hair: Number(s.value) }, false); });
       row.append(s);
     }
-    const [rings, ringNow] = group('Wedding band', Object.values(BANDS).map((b) => b.name));
+    const [rings, ringNow] = group('Wedding band', Object.values(BANDS).map((b) => b.name)); rings.parentElement.classList.add('w3-ring');
     chosen.skin = skinNow; chosen.ring = ringNow;
     TONES.forEach((t, i) => { const b = swatches.skin[i + 1] = press(skins, `Skin tone: ${t.name}`, t.name, () => ask.look({ skin: i + 1 })), dot = el('i', 'w3-tone'); dot.style.background = t.swatch; b.append(dot); });
     for (const [id, t] of Object.entries(BANDS)) { const b = swatches.ring[id] = press(rings, `Wedding band: ${t.name}`, t.name, () => ask.look({ ring: id })), dot = el('i', t.swatch ? 'w3-band' : 'w3-band w3-none'); if (t.swatch) dot.style.borderColor = t.swatch; b.append(dot); }
-    const [wears, wearNow] = group('Band wear', Object.values(WEARS).map((w) => w.name)); chosen.wear = wearNow; wears.parentElement.classList.add('w3-size');
+    const [wears, wearNow] = group('Band wear', Object.values(WEARS).map((w) => w.name)); chosen.wear = wearNow; wears.parentElement.classList.add('w3-size', 'w3-wear');
     for (const [id, w] of Object.entries(WEARS)) (swatches.wear[id] = press(wears, `Wedding band: ${w.name}`, w.said, () => ask.look({ wear: id }))).textContent = w.name;
   }
   const given = new Map();
@@ -1195,26 +1222,57 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const cuffNow = !style.cuffed ? 4 : under && under.stops && look.cuff !== 'back' ? 3 : Object.keys(CUFFS).indexOf(look.cuff);
     [...chosen.cuff.children].forEach((w, i) => w.classList.toggle('w3-not', i !== cuffNow)); for (const b of Object.values(swatches.cuff)) b.disabled = !style.cuffed;
     for (const b of Object.values(swatches.wear)) b.disabled = look.ring === 'none';
+    const matchesSaved = !!(saved && armEqual(currentArm(), saved)), edited = !!(saved && !matchesSaved);
+    let showBtns;
+    if (saveErr) {
+      saveUi.top.textContent = armSource === 'link' ? 'From link' : saved ? 'Saved arm' : 'Random arm';
+      saveUi.now.textContent = 'Could not save';
+      saveUi.save.textContent = 'Could not save'; saveUi.save.setAttribute('aria-label', 'Could not save: browser storage is blocked');
+      saveUi.forget.textContent = 'Forget';
+      showBtns = saved ? [saveUi.save, saveUi.forget, saveUi.rand] : [saveUi.save, saveUi.rand];
+    } else if (matchesSaved) {
+      saveUi.top.textContent = 'This arm'; saveUi.now.textContent = 'Your saved arm';
+      saveUi.forget.textContent = 'Forget saved arm';
+      showBtns = [saveUi.forget, saveUi.rand];
+    } else if (edited) {
+      saveUi.top.textContent = armSource === 'link' ? 'From link' : 'Saved arm'; saveUi.now.textContent = armSource === 'link' ? 'Not saved' : 'Unsaved';
+      saveUi.save.textContent = armSource === 'link' ? 'Save this arm' : 'Save changes';
+      saveUi.save.setAttribute('aria-label', armSource === 'link' ? 'Save this arm' : 'Save changes to your arm');
+      saveUi.forget.textContent = 'Forget';
+      showBtns = [saveUi.save, saveUi.forget, saveUi.rand];
+    } else {
+      saveUi.top.textContent = armSource === 'link' ? 'From link' : 'This arm'; saveUi.now.textContent = armSource === 'link' ? 'Not saved' : 'Random arm';
+      saveUi.save.textContent = 'Save this arm'; saveUi.save.setAttribute('aria-label', 'Save this arm');
+      showBtns = [saveUi.save, saveUi.rand];
+    }
+    const keyBtns = showBtns.map((b) => b.className).join('|');
+    if (saveUi.shown !== keyBtns) { saveUi.shown = keyBtns; saveUi.btns.replaceChildren(...showBtns); }
   }
-  /** Another scene, arm, tone or band, remembered on this device as the size is. Returns whether anything changed. An arm that is not
+  /** Another scene, arm, tone or band (only the scene is remembered automatically; the arm stays for this visit until saved). Returns whether anything changed. An arm that is not
    *  here yet is put on by fetched(), once ready() has it. */
   function setLook(l, passing = false) {
-    const was = look, scene__ = sceneOf(l, was.scene); look = { ...lookOf(l, was), scene: scene__, ...lightOf(l, was, SCENES[scene__]) }; look.words = inWords(look);
+    const was = look, base = l && l.seed ? randomArm(l.seed, l.seed === 'usual' && l.arm && ARMS[l.arm] ? { arm: l.arm } : undefined) : was;
+    const scene__ = sceneOf(l, was.scene); look = { ...lookOf(l, base), scene: scene__, ...lightOf(l, was, SCENES[scene__]) }; look.words = inWords(look);
     const shine_ = look.lit !== was.lit || String(look.sun) !== String(was.sun) || quick, tuned = shine_ || look.bright !== was.bright || look.warm !== was.warm; quick = passing;
     if (look.lit !== was.lit) since = performance.now();
     if (tuned) turned = look.lit !== was.lit || look.scene !== was.scene ? 'anew' : turned || 'lamps'; const skin = look.skin !== was.skin, other_ = look.arm !== was.arm, scene_ = look.scene !== was.scene;
     const dress = look.shirt !== was.shirt || look.cloth !== was.cloth || look.cuff !== was.cuff, bristle = look.hair !== was.hair;
-    if (!skin && !other_ && !scene_ && !dress && !bristle && !tuned && look.ring === was.ring && look.wear === was.wear) return false;
+    const wantMm = l && typeof l.mm === 'number' ? clampMm(look.arm, l.mm) : l && l.seed ? (look.arm === base.arm ? base.mm : ARMS[look.arm].home) : null;
+    const sized_ = !other_ && wantMm !== null && wantMm !== mm;
+    if (!skin && !other_ && !scene_ && !dress && !bristle && !tuned && !sized_ && look.ring === was.ring && look.wear === was.wear) return false;
     frame();
-    if (other_) mm = sizeOf(look.arm);
-    for (const k in KEEPS) try { localStorage.setItem(KEEPS[k], String(look[k])); } catch (e) { /* no storage */ }
-    try { localStorage.removeItem('wbm-wrist-sleeve'); } catch (e) { /* no storage */ }
+    if (other_) { mm = wantMm !== null ? wantMm : visitMm[look.arm]; visitMm[look.arm] = mm; }
+    else if (sized_) { mm = wantMm; visitMm[look.arm] = mm; }
+    if (l && l.seed) armSource = 'link';
+    if (skin || other_ || dress || bristle || sized_ || look.ring !== was.ring || look.wear !== was.wear) { saveErr = false; if (armSource === 'random') keepVisitArm(currentArm()); }
+    if (scene_) try { localStorage.setItem(SCENE_KEEP, look.scene); } catch (e) { /* no storage */ }
     if (scene_) { dusken(); moved = true; if (look.lit) turned = 'anew'; if (room) enterRoom(); } else if (shine_ && room) { room.light(shone()); if (dressed) hang(); }
     if (other_) fetched();
     else if (arm && is === look.arm) {
-      wearLook(); if (bristle) grow();
-      if (dress && on) clothe();
-      if (skin || scene_ || dress) { freeMaps(); if (on) hang(); }   // the steel mirrors the arm
+      if (sized_) { girth(); if (on && worn) settle(worn); }
+      wearLook(); if (bristle || sized_) grow();
+      if ((dress || sized_) && on) clothe();
+      if (skin || scene_ || dress || sized_) { freeMaps(); if (on) hang(); }   // the steel mirrors the arm
     }
     tell(); return true;
   }
@@ -1229,7 +1287,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     clothe();
     hang();
   }
-  setLook(asked); tell();
+  tell();
   /** The arm that is chosen, if it is not there yet: one is ever there, the other is freed. */
   function build() {
     const id = ARMS[look.arm].file && !woman ? 'm' : look.arm; if (arm && is === id) return;      // its file may still be on the way: then the first one
@@ -1427,7 +1485,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     resize(to_) {
       const a = ARMS[look.arm], n = Math.round(Math.max(a.least, Math.min(a.most, Number(to_) || a.home)));
       if (n === mm) return false;
-      mm = n; try { localStorage.setItem(a.kept, String(mm)); } catch (e) { /* no storage */ }
+      mm = n; visitMm[look.arm] = mm; saveErr = false; if (armSource === 'random') keepVisitArm(currentArm());
       if (arm && is === look.arm) { girth(); if (on && worn) settle(worn); if (on) clothe(); if (dressed) hang(); }
       tell(); return true;
     },

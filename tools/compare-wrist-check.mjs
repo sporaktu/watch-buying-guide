@@ -145,7 +145,7 @@ await lib.run(async () => {
         await lib.sleep(360); await settle();
       }
     };
-    const cmpUrl = `${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}&time=${TIME}`;
+    const cmpUrl = `${base}watch/${FIRST}/?compare=${FIRST},${MID}~${MID_REF},${THIRD}~${THIRD_STRAP}&time=${TIME}&seed=usual`;
     await page.goto(cmpUrl);
     await until(cmpReady(3), 'three watches in Compare', 60000);
     await settle();
@@ -467,7 +467,7 @@ await lib.run(async () => {
     });
 
     // ---- 13. Direct wrist view (NOT from a comparison) has NO "Back to comparison" button ----
-    await page.goto(`${base}watch/${FIRST}/?wrist=1&time=${TIME}`);
+    await page.goto(`${base}watch/${FIRST}/?wrist=1&seed=usual&time=${TIME}`);
     await until(wristReady(FIRST), 'direct wrist URL', 45000);
     await settle();
     const directHasBtn = await ev(`!!(${backBtnExpr})`);

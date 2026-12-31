@@ -17,6 +17,7 @@ import { BAND, FACE, FLANK, LANDS, LINKS, RIBS, SATIN, SIDES, lessCase, worn } f
 export const LUME_NIGHT = '#9dff5a'; // [E] Grade A Swiss Super-LumiNova [M]; no picture of it glowing was found, green assumed
 export const LUME_STRENGTH = 0.8;  // [E] as the kit's other Super-LumiNova watches
 const STEEL = 0xd3d4d5;            // [E] a shade whiter than the kit's: a mirror is judged by its brightest places too
+const GROOVES = 0.5;                     // [E] for the real room (kit/real-room.js): how much a rib's flank mirrors the next one. Photographs have a quiet grey comb
 const GROOVE = 0.42;               // [E] the engraved lines of the shield on the clasp, this much of the metal's own tone
 const GLARE = 0.6;                 // [E] the share of the lamps' glare taken off the brushing, or they lay one white sheet over a link
 const LINES = [1.1, 1.5], SCRATCHES = [1.1, 1.6];       // [R] how often the kit's 9 mm tile of brushing repeats, along the grain and across it: the lines of a real one are finer than the tile's
@@ -83,9 +84,10 @@ export function makeSteel(M, renderer) {
 function trimOf(S, M, gild) {
   const p = (light, more) => gild(S.polish(light, more));
   const set = M.polished.clone(); set.color.set(STEEL); set.roughness = 0.1;       // the claws of set stones have a light of their own (kit/gems.js), over a plain polish
+  const rib = p(RIBS, { shaded: true, lamps: LAMPS }); rib.userData.grooves = GROOVES;
   return {
     polished: p(LINKS), polishedAO: p(LINKS, { shaded: true }), groove: p(LINKS, { tone: GROOVE }), end: p(FLANK, { lamps: LAMPS }), crest: p(SIDES, { lamps: LAMPS }), satin: gild(S.brushed('band')),
-    body: p(LANDS), flat: p(LANDS, { lamps: LAMPS }), rib: p(RIBS, { shaded: true, lamps: LAMPS }),
+    body: p(LANDS), flat: p(LANDS, { lamps: LAMPS }), rib,
     facet: p(HAND, { tone: 1.35 }), stick: p(STICK, { tone: 1.35 }), hub: p(FACE), numeral: p(FACE), bright: p(FACE, { tone: 1.15 }), set: gild(set),
   };
 }

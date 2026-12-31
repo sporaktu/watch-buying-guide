@@ -124,6 +124,8 @@ const READY = `(() => {
     const errors = (h.errors || []).map(String);
     return { how: 'handle', ready: !!h.ready && !errors.length, gaveUp: errors.length > 0, why: errors.length ? 'the page reported: ' + errors.join('; ') : 'window.${HANDLE}.ready is not true yet' };
   }
+  const cmp = document.querySelector('.cmp'), seats = cmp && cmp.report && cmp.report().seats;
+  if (seats) { const left = seats.filter((s) => !s.ready).length; return { how: 'comparison', ready: seats.length > 0 && !left, why: left ? left + ' of ' + seats.length + ' watches in the comparison are not ready' : seats.length ? '' : 'the comparison is empty' }; }
   const stage = document.getElementById('dialStage');
   if (!stage) return { how: 'none', ready: false, why: 'the page has neither window.${HANDLE} nor #dialStage' };
   const canvas = document.querySelector('canvas.watch3d');
@@ -142,7 +144,7 @@ const INFO = `(() => {
   const h = window[${JSON.stringify(HANDLE)}];
   const three = h && h.three;
   // Never the "largest canvas": asking a canvas that has no context yet would make one, and report on the wrong thing.
-  const canvas = (three && three.renderer && three.renderer.domElement) || document.querySelector('canvas.watch3d')
+  const canvas = (three && three.renderer && three.renderer.domElement) || document.querySelector('.cmp canvas.cmp-canvas') || document.querySelector('canvas.watch3d')
     || (h ? document.querySelector('canvas') : null);
   if (!canvas) return { renderer: 'no 3D watch canvas in the page', lost: null, env: null, canvas: null };
   const gl = (three && three.renderer && three.renderer.getContext()) || canvas.getContext('webgl2') || canvas.getContext('webgl');
@@ -326,7 +328,7 @@ export async function verdict(page, state) {
     // The watch can stop showing after it first showed (a lost context makes the site page fall back to the flat dial).
     const now = await page.showing().catch(() => ({ ready: false, why: 'the page no longer answers' }));
     console.log(`renderer in use:    ${info.renderer}`);
-    console.log(`watch showing:      yes, by the ${state.how === 'handle' ? `page's handle window.${HANDLE}` : 'stage test (no handle on this page)'}, after ${(state.waited / 1000).toFixed(1)} s${now.ready ? '' : '; BUT NOT ANY MORE'}`);
+    console.log(`watch showing:      yes, by the ${state.how === 'handle' ? `page's handle window.${HANDLE}` : state.how === 'comparison' ? 'comparison, every watch in it' : 'stage test (no handle on this page)'}, after ${(state.waited / 1000).toFixed(1)} s${now.ready ? '' : '; BUT NOT ANY MORE'}`);
     if (!now.ready) reasons.push(`the watch showed and then stopped showing: ${now.why}`);
     if (info.lost) reasons.push('the WebGL context is lost');
     if (info.env === false) reasons.push('the scene has no environment to reflect, so steel will be near black');
