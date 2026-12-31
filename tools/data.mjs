@@ -407,8 +407,10 @@ async function watchList(prices, bad) {
   };
   for (const id of Object.keys(prices)) if (!ids.includes(id)) bad(`watch-prices.json: "${id}" isn't a watch in site/watches.js`);
   const entry = (e, at) => {
-    const FIELDS = ['state', 'amount', 'currency', 'by', 'source', 'url', 'date', 'year', 'note', 'every'];
+    const FIELDS = ['state', 'amount', 'currency', 'by', 'source', 'url', 'date', 'year', 'note', 'every', 'duty'];
     for (const k of Object.keys(e)) if (!FIELDS.includes(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+    // duty: what the price says of import duty, where its currency alone would mislead (js/pay.js, docs/sales-tax.md).
+    if (e.duty !== undefined && !['paid', 'extra'].includes(e.duty)) bad(`${at}: duty is "paid" (the maker says US tax and duty are in this price) or "extra" (a US dollar price with duty on top)`);
     if (e.state !== undefined && !STATES.includes(e.state)) bad(`${at}: state is ${STATES.join(', ')}, or left out for a watch with a price`);
     if (!/^\d{4}-(0[1-9]|1[0-2])-\d\d$/.test(e.date || '')) bad(`${at}: date is the day it was checked, like 2026-12-22`);
     if (e.amount !== undefined ? !(typeof e.amount === 'number' && e.amount > 0) : !e.state) bad(`${at}: amount should be the price as a number`);

@@ -57,6 +57,8 @@
   "js/offline.js",
   "js/pager.js",
   "js/pages.js",
+  "js/pay-view.js",
+  "js/pay.js",
   "js/photo.js",
   "js/picks.js",
   "js/room.js",

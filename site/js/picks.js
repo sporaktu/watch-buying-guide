@@ -10,6 +10,8 @@ import { tagPick } from './tags.js';
 import { makeCool } from './cool.js';
 import { makeSteel } from './steel.js';
 import { parseProsePrices, showRateNote, usdHtml, usdPriceNoteHtml } from './usd.js';
+import { priceFromWords } from './pay.js';
+import { payNode } from './pay-view.js';
 
 // data/picks.json: the picks, the note under the cards, the filter buttons over them ([id, label]) and the note each
 // filter shows, the brand-list row of a pick whose brand is named differently there, why each pick is there and how to
@@ -46,10 +48,11 @@ export function cardBody(p){
   const foreignPrice = parseProsePrices(p.price).length > 0;
   // The how-to text lives in reasons.js.
   const how = (PICK_HOW[p.key] || []).filter(([k]) => HOW[k]);
+  const price = priceFromWords(p.price), sum = price && payNode({ ...price, duty: p.duty });
   return `<div class="body">
       <p class="maker">${esc(p.brand)}<span>${esc(p.origin)}</span></p>
       <h3>${esc(p.model)}</h3>
-      <p class="price">${usdHtml(p.price)}<small>${usdPriceNoteHtml(p.priceNote, foreignPrice)}</small></p>
+      <p class="price">${usdHtml(p.price)}<small>${usdPriceNoteHtml(p.priceNote, foreignPrice)}</small></p>${sum ? sum.outerHTML : ''}
       <dl class="specs">
         ${sp.movement ? `<div class="movement"><dt>Movement</dt><dd>${usdHtml(sp.movement)}<small>${usdHtml(sp.movementNote || '')}</small>${coolOf(p) ? `<small class="cool-why"><i class="jewel"></i>${esc(coolOf(p).why)}</small>` : ''}</dd></div>` : ''}
         ${p.reserveH ? `<div class="reserve"><dt>Power reserve</dt><dd>${p.reserveH} hours<span>${days(p.reserveH).toLowerCase()}</span>
