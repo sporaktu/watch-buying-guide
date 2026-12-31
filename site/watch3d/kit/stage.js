@@ -2217,10 +2217,18 @@ export async function mount(container, options = {}) {
         const kit = await join('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, frozen, addSceneSection, addWristSection, ask: {
+          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, mm: typeof to === 'number' ? to : null, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, frozen, addSceneSection, addWristSection, ask: {
             stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook, drawn: () => { if (!raf) redraw(); },
+            arm: (action, next) => {
+              if (action === 'random' && next) {
+                const wait = worn ? waitFor('look') : null;
+                if (wait && wait.begun) wait.begun.then(() => { if (!disposed) putLook(next, false, wait, true); }); else putLook(next, false, wait, true);
+                return;
+              }
+              toldWrist(true);
+            },
           } });
           keyRow.after(wrist.choices); wrist.sections(wristParts.values());
           undo.push(() => { worn = false; night.adopt(null); wrist.dispose(); });
@@ -2261,24 +2269,24 @@ export async function mount(container, options = {}) {
       const wait = worn && !passing ? waitFor('look') : null;   // a slider on its way waits for nothing
       if (wait && wait.begun) wait.begun.then(() => { if (!disposed) putLook(look, passing, wait); }); else putLook(look, passing, wait);
     }
-    function putLook(look, passing, wait) {
-      const was = wrist.look.arm, aim = wrist.views.far.target, end = () => { if (wait) wait.done(); };
+    function putLook(look, passing, wait, unpin = false) {
+      const was = wrist.look.arm, wasMm = wrist.mm, aim = wrist.views.far.target, end = () => { if (wait) wait.done(); };
       let changed = false;
       try { changed = wrist.setLook(look, passing); } finally { if (!changed) end(); }
-      if (!changed) return;
+      if (!changed) { if (unpin) toldWrist(true); return; }
       const coming = wrist.ready(), put = () => {
         if (disposed) return;
         wrist.fetched();
         const light_ = wrist.turned();
         if (worn && light_ === 'anew') { night.set(wrist.hour === null ? (night.on ? 1 : 0) : wrist.hour, true); relight(true); tellNight(); } else if (worn && light_) relit();
-        if (wrist.look.arm !== was) { keepOut.makeEmpty(); measured = false; }
+        if (wrist.look.arm !== was || wrist.mm !== wasMm) { keepOut.makeEmpty(); measured = false; }
         if (worn && home.name === 'far' && wrist.views.far.target !== aim) place('far');   // a short sleeve is looked at from further round
         if (worn && ready && !raf) redraw();
-        if (!passing) { toldWrist(); onceMore(); }      // passing: a slider on its way
+        if (!passing) { toldWrist(unpin); onceMore(); }      // passing: a slider on its way
       };
       if (coming) coming.then(put).finally(end); else try { put(); } finally { end(); }
     }
-    function toldWrist() { if (typeof options.onWrist === 'function') options.onWrist({ on: worn, mm: wrist ? wrist.mm : 0, stop: worn ? home.name : '', ...(wrist && wrist.look) }); }
+    function toldWrist(unpin = false) { if (typeof options.onWrist === 'function') options.onWrist({ on: worn, mm: wrist ? wrist.mm : 0, stop: worn ? home.name : '', ...(wrist && wrist.look), ...(unpin ? { unpin: true } : {}) }); }
 
     await show(options.watch, { strap: options.strap, model: options.model });
     if (!current) throw new Error('The watch was not shown');

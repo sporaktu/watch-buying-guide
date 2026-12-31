@@ -81,13 +81,197 @@ export const hairSaid = (n) => (n < 1 ? 'None' : n < 20 ? 'Very light' : n < 45 
 
 export const FIRST = { arm: 'm', skin: 1, ring: 'gold', wear: 'new', shirt: 'short', cloth: 'gray', cuff: 'half', cuffed: false, hair: HAIR, plainHair: true };
 
+/** Where each arm choice is saved in browser storage, when the visitor asks to save it. Scene is kept on its own. */
+export const ARM_KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', wear: 'wbm-wrist-wear', shirt: 'wbm-wrist-shirt', cloth: 'wbm-wrist-cloth', cuff: 'wbm-wrist-cuff', hair: 'wbm-wrist-hair' };
+export const SCENE_KEEP = 'wbm-wrist-scene';
+export const LEGACY_SLEEVE_KEEP = 'wbm-wrist-sleeve';
+export const ARM_KEYS = Object.keys(ARM_KEEPS);
+
+/** The limits of a random arm, and only of that: the controls, a saved arm and an address may go as far as ARMS and the sliders allow.
+ *  mm: wrist, millimetres round [smallest, largest, step]; the whole arm is scaled by it, so its build goes with it. hair: on the slider's
+ *  0 to 100 [least, most, step]. bare: the share of arms with no hair at all. */
+export const ARM_RANGES = {
+  m: {
+    mm: [162, 191, 1],
+    hair: [10, 55, 5], bare: 0,
+    shirts: ['none', 'short', 'long', 'dress', 'rolled', 'suit', 'fleece'],
+    rings: [['none', 40], ['gold', 20], ['white', 20], ['rose', 10], ['black', 10]],
+  },
+  f: {
+    mm: [142, 168, 1],
+    hair: [5, 15, 5], bare: 0.45,
+    shirts: ['none', 'short', 'long', 'dress', 'rolled', 'blouse', 'suit', 'fleece'],
+    rings: [['none', 40], ['gold', 24], ['white', 22], ['rose', 14]],
+  },
+};
+
+const own = (list, k) => Object.prototype.hasOwnProperty.call(list, k);
+
 /** The choices in `asked`, or `now`'s where it has none that is offered. A tone goes by its place in the list, from 1. */
 export function lookOf(asked, now = FIRST) {
-  const a = asked || {}, n = Number(a.skin), has = (list, k) => Object.prototype.hasOwnProperty.call(list, k), old = has(WAS, a.shirt) ? WAS[a.shirt] : null, was = old && (old[a.sleeve] || old[old.first]);
-  const shirt = was ? was[0] : has(STYLES, a.shirt) ? a.shirt : now.shirt, C = STYLES[shirt].cloths;
-  const cloth = has(C, a.cloth) ? a.cloth : was ? was[1] : !a.usual && has(C, now.cloth) ? now.cloth : Object.keys(C)[0] || now.cloth;      // another style comes in the same cloth where it is made in it. usual: an address, which has only its own words
+  const a = asked || {}, n = Number(a.skin), old = own(WAS, a.shirt) ? WAS[a.shirt] : null, was = old && (old[a.sleeve] || old[old.first]);
+  const shirt = was ? was[0] : own(STYLES, a.shirt) ? a.shirt : now.shirt, C = STYLES[shirt].cloths;
+  const cloth = own(C, a.cloth) ? a.cloth : was ? was[1] : !a.usual && own(C, now.cloth) ? now.cloth : Object.keys(C)[0] || now.cloth;      // another style comes in the same cloth where it is made in it. usual: an address, which has only its own words
   const h = a.hair === null || a.hair === undefined || a.hair === '' ? NaN : Number(a.hair);
   // was, or a sleeve: words from before a cuff could be moved, when every one was pushed back
   const hair = h >= 0 && h <= 100 ? Math.round(h) : a.hair === 'usual' ? HAIR : now.hair;
-  return { shirt, cloth, cuff: has(CUFFS, a.cuff) ? a.cuff : was || a.sleeve ? 'back' : now.cuff, cuffed: !!STYLES[shirt].cuffed, hair, plainHair: hair === HAIR, arm: has(ARMS, a.arm) ? a.arm : now.arm, skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: has(BANDS, a.ring) ? a.ring : now.ring, wear: has(WEARS, a.wear) ? a.wear : now.wear };
+  return { shirt, cloth, cuff: own(CUFFS, a.cuff) ? a.cuff : was || a.sleeve ? 'back' : now.cuff, cuffed: !!STYLES[shirt].cuffed, hair, plainHair: hair === HAIR, arm: own(ARMS, a.arm) ? a.arm : now.arm, skin: Number.isInteger(n) && n >= 1 && n <= TONES.length ? n : now.skin, ring: own(BANDS, a.ring) ? a.ring : now.ring, wear: own(WEARS, a.wear) ? a.wear : now.wear };
+}
+
+/** Clamps a wrist size in mm to what `arm` allows, or returns its own home size. */
+export function clampMm(arm, to) {
+  const a = ARMS[arm] || ARMS.m, n = Number(to);
+  return Number.isFinite(n) && n > 0 ? Math.round(Math.max(a.least, Math.min(a.most, n))) : a.home;
+}
+
+/** Whether two arm configurations look the same (ignoring cloth when bare, cuff when uncuffed, wear without a ring). */
+export function armEqual(a, b) {
+  if (!a || !b) return false;
+  if (a.arm !== b.arm || a.mm !== b.mm || a.skin !== b.skin || a.hair !== b.hair || a.shirt !== b.shirt || a.ring !== b.ring) return false;
+  if (a.shirt !== 'none' && a.cloth !== b.cloth) return false;
+  if (STYLES[a.shirt].cuffed && a.cuff !== b.cuff) return false;
+  if (a.ring !== 'none' && a.wear !== b.wear) return false;
+  return true;
+}
+
+/** Deterministic PRNG (FNV-1a + mulberry32) for a seed, or cryptographic / Math.random when unseeded. */
+function makeRand(seed) {
+  if (seed !== undefined && seed !== null && seed !== '') {
+    let h = 2166136261;
+    for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    let s = h >>> 0;
+    return () => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const buf = typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function' ? new Uint32Array(1) : null;
+  return () => (buf ? (crypto.getRandomValues(buf), buf[0] / 4294967296) : Math.random());
+}
+
+/** Draws a believable arm. seed === 'usual' gives the fixed default arm; any other seed is deterministic; omitted is fresh each call. */
+export function randomArm(seed, opts) {
+  const o = opts || {};
+  if (seed === 'usual') {
+    const arm = own(ARMS, o.arm) ? o.arm : 'm';
+    return { ...FIRST, arm, mm: ARMS[arm].home };
+  }
+  const next = makeRand(seed);
+  const pick = (list) => list[Math.floor(next() * list.length)];
+  const weighted = (pairs) => { let r = next() * pairs.reduce((s, [, w]) => s + w, 0); for (const [v, w] of pairs) { r -= w; if (r <= 0) return v; } return pairs[pairs.length - 1][0]; };
+  const tri = (lo, hi, step) => lo + Math.round(((next() + next()) / 2) * ((hi - lo) / step)) * step;
+  const draw = () => {
+    const roll = next(), arm = own(ARMS, o.arm) ? o.arm : (roll < 0.5 ? 'm' : 'f'), R = ARM_RANGES[arm];      // rolled even when the arm is named, so a seed keeps its other choices
+    const mm = tri(...R.mm);
+    const skin = 1 + Math.floor(next() * TONES.length);
+    const hair = R.bare && next() < R.bare ? 0 : tri(...R.hair);
+    const shirt = pick(R.shirts);
+    const cloths = Object.keys(STYLES[shirt].cloths), cloth = cloths.length ? pick(cloths) : 'gray';
+    const cuff = STYLES[shirt].cuffed ? (next() < 0.7 ? 'back' : 'half') : 'back';
+    const ring = weighted(R.rings);
+    const wear = ring === 'none' ? 'new' : (next() < 0.5 ? 'new' : 'worn');
+    return { ...lookOf({ arm, skin, hair, shirt, cloth, cuff, ring, wear }), mm };
+  };
+  let got = draw();
+  if (o.avoid && (seed === undefined || seed === null || seed === '')) {
+    for (let i = 0; i < 6 && got.arm === o.avoid.arm && got.skin === o.avoid.skin && got.shirt === o.avoid.shirt && got.cloth === o.avoid.cloth; i++) got = draw();
+  }
+  return got;
+}
+
+/** Reads the visitor's saved arm from browser storage, carrying over any keys kept from before Save existed. Returns null if none or blocked. */
+export function loadSavedArm() {
+  try {
+    const kept = {};
+    for (const [k, at] of Object.entries(ARM_KEEPS)) kept[k] = localStorage.getItem(at);
+    kept.sleeve = localStorage.getItem(LEGACY_SLEEVE_KEEP);
+    const rawM = localStorage.getItem(ARMS.m.kept), rawF = localStorage.getItem(ARMS.f.kept);
+    const nM = rawM !== null && rawM !== '' ? Number(rawM) : NaN, nF = rawF !== null && rawF !== '' ? Number(rawF) : NaN;
+    const okM = nM >= ARMS.m.least && nM <= ARMS.m.most, okF = nF >= ARMS.f.least && nF <= ARMS.f.most;
+    const h = kept.hair !== null && kept.hair !== '' ? Number(kept.hair) : NaN, sk = Number(kept.skin);
+    const any = own(ARMS, kept.arm) || okM || okF
+      || (Number.isInteger(sk) && sk >= 1 && sk <= TONES.length)
+      || own(BANDS, kept.ring) || own(WEARS, kept.wear)
+      || own(STYLES, kept.shirt) || own(WAS, kept.shirt)
+      || kept.sleeve === 'short' || kept.sleeve === 'long'
+      || (typeof kept.cloth === 'string' && kept.cloth.length > 0)
+      || own(CUFFS, kept.cuff)
+      || (h >= 0 && h <= 100);
+    if (!any) return null;
+    if (!own(ARMS, kept.arm) && okF && !okM) kept.arm = 'f';
+    if (kept.shirt && !kept.cuff) kept.cuff = 'back';   // from before there were cloths
+    const look = lookOf(kept);
+    const mm = look.arm === 'f' ? (okF ? Math.round(nF) : ARMS.f.home) : (okM ? Math.round(nM) : ARMS.m.home);
+    return { ...look, mm };
+  } catch (e) { return null; }
+}
+
+/** Saves `config` as the visitor's arm in browser storage. Returns false if storage is blocked. */
+export function saveArm(config) {
+  const look = lookOf(config), mm = clampMm(look.arm, config && config.mm), other = look.arm === 'f' ? 'm' : 'f';
+  try {
+    for (const [k, at] of Object.entries(ARM_KEEPS)) localStorage.setItem(at, String(look[k]));
+    localStorage.setItem(ARMS[look.arm].kept, String(mm));
+    localStorage.removeItem(ARMS[other].kept);
+    localStorage.removeItem(LEGACY_SLEEVE_KEEP);
+    return true;
+  } catch (e) { return false; }
+}
+
+/** Forgets the visitor's saved arm (leaves the remembered scene alone). Returns false if storage is blocked. */
+export function forgetArm() {
+  try {
+    for (const at of Object.values(ARM_KEEPS)) localStorage.removeItem(at);
+    for (const a of Object.values(ARMS)) localStorage.removeItem(a.kept);
+    localStorage.removeItem(LEGACY_SLEEVE_KEEP);
+    return true;
+  } catch (e) { return false; }
+}
+
+// One random arm per page load, held in memory so stepping across watches keeps it while reloading draws anew.
+let visited = null, drawnHair = null;      // drawnHair: the hair this visit's arm was drawn with, until the visitor sets their own
+const keep = (arm) => { drawnHair = arm.hair; return (visited = arm); };
+export function visitArm(opts) {
+  if (opts && own(ARMS, opts.arm)) {
+    if (!visited) keep(randomArm(null, opts));
+    return visited.arm === opts.arm ? visited : randomArm(null, opts);
+  }
+  return visited || keep(randomArm());
+}
+export function rerollVisitArm(avoid) { return keep(randomArm(null, { avoid: avoid || visited })); }
+export function handSetHair() { drawnHair = null; }
+/** The drawn hair as a random arm switched to `arm` should have it: within that arm's limits. Null once the visitor has set their own. */
+export function switchedHair(arm) {
+  if (drawnHair === null) return null;
+  const R = ARM_RANGES[arm];
+  return Math.max(R.bare ? 0 : R.hair[0], Math.min(R.hair[1], drawnHair));
+}
+export function keepVisitArm(config) { visited = { ...lookOf(config), mm: clampMm(config.arm, config.mm) }; }
+
+/** Whether `asked` names any arm setting or seed. */
+export function hasArmParams(asked) {
+  if (!asked) return false;
+  if (asked.seed) return true;
+  for (const k of [...ARM_KEYS, 'sleeve']) if (asked[k] !== undefined && asked[k] !== null && asked[k] !== '') return true;
+  return false;
+}
+
+/** Resolves the opening arm for a wrist view: address wins (never saved), else the saved arm, else this visit's random arm. */
+export function initialArm(asked, mmAsked) {
+  const a = asked || {}, saved = loadSavedArm();
+  const hasMm = typeof mmAsked === 'number' && mmAsked > 1;
+  if (a.seed) {
+    const base = randomArm(a.seed, own(ARMS, a.arm) ? { arm: a.arm } : undefined);
+    const look = lookOf(a, base);
+    const mm = hasMm ? clampMm(look.arm, mmAsked) : (look.arm === base.arm ? base.mm : ARMS[look.arm].home);
+    return { look, mm, saved, source: 'link' };
+  }
+  if (hasMm) {
+    const arm = own(ARMS, a.arm) ? a.arm : 'm', base = { ...FIRST, arm, mm: ARMS[arm].home }, look = lookOf(a, base);
+    return { look, mm: clampMm(look.arm, mmAsked), saved, source: 'link' };
+  }
+  if (hasArmParams(a)) {
+    const base = saved || visitArm(own(ARMS, a.arm) ? { arm: a.arm } : undefined), look = lookOf(a, base);
+    return { look, mm: look.arm === base.arm ? base.mm : ARMS[look.arm].home, saved, source: 'link' };
+  }
+  if (saved) return { look: lookOf(saved), mm: saved.mm, saved, source: 'saved' };
+  const rand = visitArm();
+  return { look: lookOf(rand), mm: rand.mm, saved: null, source: 'random' };
 }

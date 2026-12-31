@@ -16,9 +16,10 @@ looks like its broken and the fingers are one stuck together mass", which is why
 
 | In the address | What it does |
 |---|---|
-| `?wrist=1` | Opens on the wrist, at the size last used in this browser, or the arm's own: 193 mm, 150 for the feminine one |
+| `?wrist=1` | Opens on the wrist, with the visitor's saved arm if one is kept in this browser, or a believable random arm drawn once for this visit |
 | `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230, or 125 to 200 on the feminine arm. With no `&arm=` it is the masculine arm, whatever this browser remembers |
-| `&arm=f` | The feminine arm. Left out, it is the masculine one, or the one last used in this browser |
+| `&arm=f` | The feminine arm. Left out, it is the masculine one when a size or `&seed=usual` is given, or the saved or random arm otherwise |
+| `&seed=usual`, `&seed=<word>` | Steady arms for checks and pictures: `usual` opens the classic arm (193 mm masculine, or 150 mm feminine with `&arm=f`, skin 1, new gold band, gray short sleeve, hair 30); any other word draws the same random arm every time from that seed. Never saved |
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
@@ -36,11 +37,28 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&shirt=tee`, `polo`, `oxford`, `&sleeve=short`, `long` | From before there were styles, and still read: the T-shirt, the green polo and the blue oxford are now colors of the short and the long sleeve (`WAS` in `wrist-look.js`), with the cuff pushed back |
 | `&back=compare=...` | The comparison this wrist view was opened from (its address query, with `&at=` for which watch's cell and optional `&pose=` for a custom angle or zoom). Shows the Back to comparison button, which returns to that comparison with any reference, size or strap change made on the wrist carried back to that cell; left out, the wrist view has no such button |
 
-The page writes these itself while the watch is worn, so a copied link opens the same way (including Back to comparison after a reload or in a new tab). The size is remembered in
-localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, so each arm keeps its own. The arm is remembered as
-`wbm-wrist-arm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`, whether the band is new or worn as `wbm-wrist-wear`, the scene as `wbm-wrist-scene`, the sleeve, its color, its cuff and the hair as `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair` (`wbm-wrist-sleeve`, from before, is read once and put away). The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
-strap, which is gone; it is ignored.
+### Random arm and saving
+
+Until a visitor saves an arm, each page load draws a fresh random arm (`randomArm` in `wrist-look.js`) and keeps it for the whole visit across watches, without writing it into the address bar or browser storage (so reloading draws another). Copy link and Share always write the full arm currently on screen into the shared link, and an address that names arm settings always wins without saving over the visitor's browser storage.
+
+At the top of Wrist settings, a row shows whether the visitor is looking at a **Random arm**, **Your saved arm**, **Unsaved** changes, or an arm **From link**, with **Save this arm** (or **Save changes**), **Forget saved arm**, and a small **New random** button. Changes made after saving apply for the visit only until **Save changes** is pressed. **Forget saved arm** clears the saved arm keys (leaving the remembered scene alone) and returns to a random arm on future visits. If browser storage is blocked, the page keeps working with a random arm and the Save button says **Could not save**.
+
+When saved, the arm is kept in localStorage under `wbm-wrist-arm`, `wbm-wrist-mm` (or `wbm-wrist-mm-f` for the feminine arm), `wbm-wrist-skin`, `wbm-wrist-ring`, `wbm-wrist-wear`, `wbm-wrist-shirt`, `wbm-wrist-cloth`, `wbm-wrist-cuff` and `wbm-wrist-hair`. The scene is remembered separately under `wbm-wrist-scene` and is never randomised or cleared by Forget. Any browser that already held those arm keys from before saving existed (including the older `wbm-wrist-sleeve`) has them carried over as its saved arm. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's strap, which is gone; it is ignored.
+
+Every random arm is drawn within believable ranges (`ARM_RANGES` in `wrist-look.js`), all inside what the controls allow. The limits hold the draw only: the sliders and choices go their full way, and a saved arm or an address is taken as it is. A random arm switched to the other one brings its drawn hair inside that arm's limits; hair set by hand stays. Scene, light, camera stop and pose are never randomised.
+
+| Setting | Masculine arm | Feminine arm |
+|---|---|---|
+| Arm | 50% | 50% |
+| Wrist size (the slider: 130 to 230, and 125 to 200) | 162 to 191 mm, weighted towards the middle | 142 to 168 mm, weighted towards the middle |
+| Build | Follows the wrist size: the whole arm is scaled by it | The same |
+| Skin tone | 1 to 6, equal chance | 1 to 6, equal chance |
+| Arm hair (the slider: 0 to 100) | 10 to 55 in steps of 5, weighted towards the middle | 0 (45%), or 5 to 15 in steps of 5 |
+| Sleeve | Bare arm, short, long, dress shirt, rolled up, suit jacket or fleece (never blouse) | Any of the eight styles (including blouse) |
+| Color / pattern | Any cloth offered by the chosen sleeve | Any cloth offered by the chosen sleeve |
+| Cuff (when cuffed) | Pushed back (70%) or half over (30%); never covering the watch | Pushed back (70%) or half over (30%); never covering the watch |
+| Wedding band | None (40%), yellow gold (20%), white gold (20%), rose gold (10%), black (10%) | None (40%), yellow gold (24%), white gold (22%), rose gold (14%) |
+| Band wear (with band) | New (50%) or worn (50%) | New (50%) or worn (50%) |
 
 The seven stops are in the Camera menu, and the scene with day and night in the Scene menu (below). The arm, the size (in inches and centimetres), the sleeve, its color, its cuff, the skin tone,
 the arm hair and the wedding band are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only

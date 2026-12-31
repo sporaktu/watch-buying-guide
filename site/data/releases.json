@@ -1,11 +1,38 @@
 [
  {
+  "id": 324,
+  "date": "2026-12-31",
+  "title": "A garden and an office",
+  "notes": [
+   "Two more places to see a watch on your wrist: a garden path under open sky, and a desk in an office. In Wrist settings, choose them under Scene.",
+   "Each has the light that belongs there. The garden goes from hard sun to golden hour, a full moon and a night with no moon at all; the office has its ceiling panels, a window with blinds, a desk lamp and the blue hour outside."
+  ]
+ },
+ {
   "id": 317,
   "date": "2026-12-30",
   "title": "A domed crystal bends the light",
   "notes": [
    "My Farer Resolute has a tall domed crystal, and in the sun it does something lovely: a bright circle on the dial with a soft shadow beside it, and both slide as the wrist turns. Now the watches here do it too, on the wrist in any light with a sun, a moon or a lamp.",
    "It follows from the shape of each crystal, so 52 of the 114 watches show it and the flat ones do not. Two lamps make two shadows that meet at the crystal's edge."
+  ]
+ },
+ {
+  "id": 322,
+  "date": "2026-12-30",
+  "title": "A random arm on each visit until you save yours",
+  "notes": [
+   "Putting a watch on the wrist now opens on a different, believable arm on each visit (keeping the same arm as you step between watches), until you save one you like.",
+   "Wrist settings has a new row at the top showing whether you are looking at a random arm or your saved arm, with Save this arm, Forget saved arm and New random. Changes made after saving stay for the visit until you press Save changes, and links you copy or share carry the arm on screen."
+  ]
+ },
+ {
+  "id": 320,
+  "date": "2026-12-30",
+  "title": "Better reflections in the real room",
+  "notes": [
+   "In the real room, polished links now catch the ceiling lights when you look at a watch from the front, and wide links show one broad light instead of a row of stripes.",
+   "Gold hands and numerals stay gold at more angles, the ribs on a Tudor Royal's bezel are calmer, and the numbers on the Horage Supersede's bezel are easier to read. The jewel box is unchanged."
   ]
  },
  {
