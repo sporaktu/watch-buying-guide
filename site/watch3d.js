@@ -71,7 +71,7 @@
   // The Configure button, for a watch sold in many versions (its about.options), and the picker it opens beside the watch
   // (watch3d/kit/picker.js; under the watch on a phone). Made here, not in the page, as only such a watch needs them.
   const optBtn = document.createElement('button');
-  optBtn.type = 'button'; optBtn.id = 'dialOpts'; optBtn.textContent = 'Configure'; optBtn.hidden = true;
+  optBtn.type = 'button'; optBtn.id = 'dialOpts'; optBtn.textContent = 'Configure watch'; optBtn.hidden = true;
   optBtn.setAttribute('aria-expanded', 'false');
   // Each list of the 3D watch has its name over the value it shows (.w3-field in style.css, which hides it with its list).
   const named = (name, list) => {

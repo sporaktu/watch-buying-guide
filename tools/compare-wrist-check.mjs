@@ -355,7 +355,7 @@ await lib.run(async () => {
     // ---- 9. Switch reference under Configure on the wrist -> comparison cell follows! ----
     const histBeforeCfg = await ev('history.length');
     const cfgOpen = await ev(`!!document.querySelector('#dialOptsPanel:not([hidden])')`);
-    if (!cfgOpen) await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.textContent.trim() === 'Configure')`);
+    if (!cfgOpen) await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.textContent.trim().startsWith('Configure'))`);
     await until(`!!document.querySelector('#dialOptsPanel:not([hidden])')`, 'Configure panel open', 10000);
     // Switch dial from Blue to Slate (126300-0002 -> 126300-0008)
     await clickEl(`[...document.querySelectorAll('#dialOptsPanel button')].find(b => /slate/i.test(b.getAttribute('aria-label') || b.title || b.textContent))`);

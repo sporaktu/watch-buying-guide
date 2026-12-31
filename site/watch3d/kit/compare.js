@@ -162,7 +162,7 @@ export async function openCompare(page) {
   // entry, which adds its first size; the others are the first choice in Configure.
   const list = makeList({
     anchor: add, host: () => root, title: 'Add a watch', find: true, count: page.count,
-    rows: () => page.watches.map((w) => ({ ...page.row(w.id), value: w.id, more: w.sizes && w.sizes.length > 1 ? `${w.sizes.map((s) => s.name).join(' or ')}, in Configure` : sizeWords(w.id) })),
+    rows: () => page.watches.map((w) => ({ ...page.row(w.id), value: w.id, more: w.sizes && w.sizes.length > 1 ? `${w.sizes.map((s) => s.name).join(' or ')}, in Configure watch` : sizeWords(w.id) })),
     onPick: (id) => addWatch(id),
     hold: () => !bench.seats.length,   // with nothing to compare yet there is nothing else to do
     onClose: (why) => { if (why === 'escape' && !bench.seats.length) leave(); },

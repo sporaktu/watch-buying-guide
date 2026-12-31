@@ -8,6 +8,14 @@
   ]
  },
  {
+  "id": 342,
+  "date": "2026-12-31",
+  "title": "Plainer buttons",
+  "notes": [
+   "Configure is now called Configure watch, with a small watch in its mark, and the list of pages is behind a menu button with three lines, at the left."
+  ]
+ },
+ {
   "id": 341,
   "date": "2026-12-31",
   "title": "A latte in hand",
