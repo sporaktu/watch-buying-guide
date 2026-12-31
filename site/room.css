@@ -301,7 +301,12 @@ html[data-page="home"] body>.wl{border-width:1px 0 0;padding-bottom:var(--r-b)}
 @media (max-height:760px){body>.wl .wl-rail{padding:0}body>.wl .wl-rail button{font-size:9.5px}}
 
 #dialStage>.watch3d-zoom:not(.full){position:fixed;inset:auto 0 var(--r-low);width:auto}
-#dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:0 0 8px;border-width:1px 0;max-height:min(56dvh,430px)}
+#dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:0 0 8px;border-width:1px 0;max-height:calc(100dvh - var(--r-top) - var(--r-low) - 120px)}
+/* On a short phone they lie over the line along the foot, so that every row is in sight and the watch keeps its room. */
+@media (max-height:739.98px){
+#dialStage>.watch3d-zoom:not(.full){bottom:0}
+#dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding-bottom:calc(8px + var(--r-b));max-height:calc(100dvh - var(--r-top) - 90px)}
+}
 #dialStage>.watch3d-zoom:not(.full) .r-head{padding-left:24px}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:152px;padding-left:24px}
 }

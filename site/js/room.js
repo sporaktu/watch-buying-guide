@@ -35,7 +35,7 @@ const SHUFFLE = 'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 
  * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void, refreshList(): void }}
  */
 export function makeRoom({ stage, view, info, rows, current, count, filters, act }) {
-  const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), short = matchMedia('(max-width:599.98px) and (min-height:440.02px) and (max-height:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const root = document.documentElement, wide = matchMedia(ROOM), upright = matchMedia(UPRIGHT), lying = matchMedia(LOW), squat = matchMedia('(max-height:739.98px)'), short = matchMedia('(max-width:599.98px) and (min-height:440.02px) and (max-height:760px)'), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const title = document.getElementById('roomTitle'), low = document.getElementById('roomLow'), bar = document.getElementById('roomBar');
   let filled = false;   // the page fills the screen: the site's own line, the sections and the count are away
   let now = {}, close = false, told = false;   // told: the prices' sources are open
@@ -392,7 +392,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const held = document.activeElement;
     let p = plan();
     title.hidden = !p.name;
-    root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = !p.sheet ? 'no' : (left() || now.worn) && !menu && !list.shown ? 'side' : 'yes'; root.dataset.dock = !p.dock ? '' : p.name ? 'name' : 'line';   // before anything is measured
+    root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = !p.sheet ? 'no' : (left() || (now.worn && !squat.matches)) && !menu && !list.shown ? 'side' : 'yes'; root.dataset.dock = !p.dock ? '' : p.name ? 'name' : 'line';   // before anything is measured
     if (p.dock) {   // while a watch is being built its panel is away, and its place stays
       const el = panel(); docked = (el && el.offsetHeight) || docked;
       root.style.setProperty('--r-dock', `${docked}px`);
