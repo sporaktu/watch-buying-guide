@@ -115,7 +115,8 @@ await lib.run(async () => {
       await load(`watch/${WATCH}/?${TIME}`); await key('s'); await presses('#roomScene', '.sm-tile', 'watch only, Scene');
       await key('v'); await presses('#roomCamera', '[data-section="where"] .sm-tile', 'watch only, Camera'); await presses('#roomCamera', '[data-section="move"] .sm-tile', 'watch only, Zoom', false);
       await load(`watch/${WATCH}/`); await key('v');
-      const turning = async () => { const a = await picture(); await lib.sleep(1200); return lib.diffStats(a, await picture()).over8 > 0.2; }, turn = '#roomCamera .sm-moves .sm-tile:last-child', says = () => ev(`document.querySelector('${turn}').textContent.includes('Stop')`);
+      // The case's lights glide over the metal while the watch stands still: 1 to 2% of the picture changes much, and 7 to 10% when it turns.
+      const turning = async () => { const a = await picture(); await lib.sleep(1200); return lib.diffStats(a, await picture()).over24 > 4; }, turn = '#roomCamera .sm-moves .sm-tile:last-child', says = () => ev(`document.querySelector('${turn}').textContent.includes('Stop')`);
       for (let i = 0; i < 2; i++) { const was = await says(); await click(turn); await settle(1200); const now = await says(), moves = await turning(); check(now === !was && moves === now, `Turn ${was ? 'stops' : 'starts'} the watch (it ${moves ? 'turns' : 'stands still'}, and the button says ${now ? 'Stop' : 'Turn'})`); }
       await load(`watch/${WATCH}/?light=classic&${TIME}`); await contrast('the pale light of light=classic'); await click('.r-low [data-id="camera"]'); await contrast('the same with Camera open');
       await load(`watch/${WATCH}/?${TIME}`); await click('.r-low [data-id="full"]'); await until(`!document.querySelector('.r-low [data-id="full"]').offsetWidth`, 'full screen');
