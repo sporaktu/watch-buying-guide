@@ -81,6 +81,7 @@ await lib.run(async () => {
   const today = { duties, rates: isFreshRates(live) ? live : null };
   const comes = (p, rate) => { const s = payFor(p, { rate, name: 'Test' }, today); return s.total == null ? 'no total' : whole(s.total); };
   const exact = (p, rate) => money(payFor(p, { rate, name: 'Test' }, today).total);   // as “How it adds up” has it
+  const cents = /\$[\d,]+\.\d\d/;   // no total outside “How it adds up” has any
   const kept = (rate, name) => `localStorage.setItem('wbm-tax', ${JSON.stringify(JSON.stringify({ rate, name }))})`;
   const text = (sel) => `[...document.querySelectorAll(${JSON.stringify(sel)})].map((e) => e.textContent).join(' | ').replace(/\\s+/g, ' ')`;
 
@@ -113,12 +114,15 @@ await lib.run(async () => {
       rate.value = '7.5'; name.value = 'Fulton County'; d.querySelector('form').requestSubmit(); })()`);
     await until(`(${text('.r-figures')}).includes('7.5%')`, 5000);
     check((await card()).includes(total(7.5)) && (await bar()).includes(total(7.5)), `the change shows at once: ${total(7.5)}`);
+    check(!cents.test(await card()) && !cents.test(await bar()), 'and neither the card nor the bar has cents');
     await open(watch);
     c = await card();
     check(c.includes(total(7.5)) && c.includes('Fulton County tax, 7.5%'), 'the rate and its name survive a reload');
     let l = await list();
     check(l.note.includes('Fulton County') && l.note.includes('7.5%'), `the list of watches names the rate (${l.note})`);
     check(l.rows.includes('with tax') && l.rows.includes('with duty and tax, estimate') && l.rows.includes('no US total'), 'the list has totals, estimates with duty, and none for a price not for a US buyer');
+    const totals = await ev(text('.wl-row .wl-total'));   // a list price may have its own cents ($79.95); a total has none
+    check(totals.includes('with tax') && !cents.test(totals), 'nor has a total in the list');
     const on = l.order;
     await open(watch + '&tax=off');
     await until(`document.querySelector('.r-figures dd')`);
@@ -130,7 +134,7 @@ await lib.run(async () => {
     await open('watch/tudor-royal-gold/?seed=usual&compare=tudor-royal-gold,horage-supersede');
     await until(`(${text('.cmp-price')}).includes('tax')`);
     let p = await ev(text('.cmp-price'));
-    check(p.includes(total(7.5)) && p.includes('Fulton County'), `the comparison has ${total(7.5)} with the kept rate (${p.slice(0, 160)})`);
+    check(p.includes(total(7.5)) && p.includes('Fulton County') && !cents.test(p), `the comparison has ${total(7.5)} with the kept rate, no cents (${p.slice(0, 160)})`);
     const franc = priceOf('horage-supersede');
     check(p.includes(comes(franc, 7.5)) && (!today.rates || p.includes(comes({ ...franc, amount: franc.offer }, 7.5))), `and the Horage’s ${comes(franc, 7.5)}, with its offer`);
     await ev(kept(0, 'None'));
@@ -178,8 +182,9 @@ await lib.run(async () => {
     c = await card();
     check(c.includes('Discontinued, was $') && !c.includes('Total') && !(await bar()).includes('with tax'), `discontinued: the card and the bar have no total (${c.slice(0, 160)})`);
     const gl = await list();
-    const gone = await ev(`JSON.stringify([...document.querySelectorAll('.wl-row .wl-price')].map((e) => e.textContent).filter((t) => /Discontinued|^Was /.test(t)))`).then(JSON.parse);
-    check(gl.rows.includes('with tax') && gone.every((t) => !t.includes('with tax')), `discontinued: no row of the list that says so has a total (${gone.length} rows say so)`);
+    // No row of today's list is of a watch with no version on sale, so the function the list asks is asked for one.
+    const gone = await ev(`JSON.stringify([WBMPrices.price(['oyster-perpetual-124300']), WBMPrices.priceTotal(['oyster-perpetual-124300']), WBMPrices.total('oyster-perpetual-124300')])`).then(JSON.parse);
+    check(gl.rows.includes('with tax') && gone[0].startsWith('Discontinued, was $') && gone[1] === '' && gone[2] === '', `discontinued: the list has the old price and no total for one (${JSON.stringify(gone)})`);
     await page.goto(base + 'watch/tudor-royal-gold/?seed=usual&compare=gmt-master-ii,tudor-royal-gold');
     await until(`(${text('.cmp-price')}).includes('with tax')`);
     const sides = await ev(`JSON.stringify([...document.querySelectorAll('.cmp-price')].map((e) => e.textContent))`).then(JSON.parse);
