@@ -79,7 +79,7 @@ const OLD = [
   ['?dial=black-bay-chrono&gl=0', '', `/Black Bay/.test(${el('#dialName')}.textContent)`, { home: true }],
   ['?dial=explorer&view=back&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
   ['?dial=explorer&full=1&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
-  ['watch/explorer/?gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
+  ['watch/explorer/?gl=0&wrist=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
   ['map/', 'map/', `!!${el('#mapPlot svg')}`],
   ['brand/tudor/', 'brand/tudor/', `${seen(row('Tudor'))} && !!${el('#mapPlot svg')}`],
   ['benchmarks/', 'benchmarks/', seen(el('h1'))],
@@ -145,7 +145,7 @@ async function main() {
 const PARTS = {
   async pages(t) {
     const titles = new Set();
-    const rel = [...PAGES.map((p) => [p.path + (p.id === 'home' ? FLAT : ''), p.label]), ['watch/explorer/?gl=0', '3D watches'], ['brand/tudor/', 'Brands']];
+    const rel = [...PAGES.map((p) => [p.path + (p.id === 'home' ? FLAT : ''), p.label]), ['watch/explorer/?gl=0&wrist=0', '3D watches'], ['brand/tudor/', 'Brands']];
     for (const [path, label] of rel) {
       const ok = await t.open(path, `document.querySelectorAll('#railNav .rs-h, .rail .rs-h').length === ${PAGES.length}`);
       const got = JSON.parse(await t.page.evaluate(`JSON.stringify({ title: document.title, h1: document.querySelectorAll('h1').length, on: [...document.querySelectorAll('.rail .rs-h[aria-current]')].map(a => a.textContent).join(), row: ((document.querySelector('.jump [aria-current]') || {}).textContent) || '', wide: document.documentElement.scrollWidth - innerWidth, links: [...document.querySelectorAll('.jump a')].map(a => a.href), rail: [...document.querySelectorAll('.rail .rs-h')].map(a => a.href) })`));

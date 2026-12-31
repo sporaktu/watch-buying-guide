@@ -120,7 +120,7 @@ await lib.run(async () => {
     })()`;
 
     // ---- 1. Start on a prior page (/watch/explorer/), then navigate to a 3-watch comparison ----
-    await page.goto(`${base}watch/${FIRST}/?time=${TIME}`);
+    await page.goto(`${base}watch/${FIRST}/?time=${TIME}&wrist=0`);
     await page.waitForWatch();
     await settle();
     const priorHref = await ev('location.pathname + location.search');
@@ -474,7 +474,7 @@ await lib.run(async () => {
     check(!directHasBtn, `direct wrist view (?wrist=1) has NO "Back to comparison" button`);
 
     // Also entering wrist via the watch page's own "View on wrist" button has no Back to comparison button
-    await page.goto(`${base}watch/${FIRST}/?time=${TIME}`);
+    await page.goto(`${base}watch/${FIRST}/?time=${TIME}&wrist=0`);
     await page.waitForWatch();
     await settle();
     await clickEl(`[...document.querySelectorAll('.r-low button')].find(b => b.textContent.trim() === 'View on wrist')`);
