@@ -15,7 +15,6 @@ const D = Math.PI / 180, STEP = 0.1, FINE = 0.05;
 /** Over how many mm the polish of a crystal eases from its dome into its shoulder: what gathers the bright line along the lit disc's edge. */
 const EASE = 0.25;
 export const SIZE = 768, WIDE = 1.3;                    // the table: the most cells a side, and how far it reaches, in radii of the crystal
-/** How much sapphire bends light, and acrylic, which is what a crystal is whose material says so (`ior`). */
 /** How much each kind of crystal bends light. A watch says which it has in about.crystal; without a word it is sapphire. */
 export const GLASS = { sapphire: 1.77, mineral: 1.52, acrylic: 1.49 };
 /** A crystal that falls less than this from its middle to 0.85 of its radius is flat, and has no table. In mm. */
@@ -150,6 +149,28 @@ function shaped(solid, { reach, bezel, dial, n }) {
   });
   return { round: false, R, W: R, n, bezel, dial, high, edge: high, drop, top: (x, y) => smooth(top, x, y), low: (x, y) => smooth(low, x, y), topN, lowN };
 }
+/** The lens over the date, from its own meshes: { x, y, base, top, k, edge, inside, z, N }, or null. It stands on the glass at `base`, `edge` is how far
+ *  its outline lies from its middle at each of 180 angles, and its top is a cap, highest in the middle, that falls by k times the square of the way out. */
+function magnifier(group, toWatch, base) {
+  const parts = []; group.traverse((o) => {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; for (let p = o; p && p !== group; p = p.parent) if (!p.visible) return;
+    if (/cyclops|lens/i.test(o.name) && !/veil|shade|line|magnified/i.test(o.name) && matOf(o) && matOf(o).transparent) parts.push(o);
+  });
+  if (!parts.length) return null;
+  const at = [], m = new THREE.Matrix4(), v = new THREE.Vector3();
+  for (const o of parts) { const p = o.geometry.attributes.position; m.multiplyMatrices(toWatch, o.matrixWorld); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); if (v.z > base - 0.1) at.push([v.x, v.y, v.z]); } }
+  if (at.length < 30) return null;
+  const xs = at.map((p) => p[0]), ys = at.map((p) => p[1]), least = (l) => l.reduce((a, b) => Math.min(a, b)), most = (l) => l.reduce((a, b) => Math.max(a, b)), x = (least(xs) + most(xs)) / 2, y = (least(ys) + most(ys)) / 2, high = most(at.map((p) => p[2]));
+  // its outline from above is bowed outwards everywhere: the string round all its corners
+  const dots = at.map(([a, b]) => [a - x, b - y]).sort((p, q) => p[0] - q[0] || p[1] - q[1]), turns = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = (l) => { const h = []; for (const p of l) { while (h.length > 1 && turns(h[h.length - 2], h[h.length - 1], p) <= 1e-7) h.pop(); h.push(p); } h.pop(); return h; };
+  const string = [...half(dots), ...half(dots.reverse())], edge = new Float32Array(361), most_ = most(string.map((p) => Math.hypot(...p)));
+  for (let i = 0; i <= 360; i++) { const c = Math.cos(i * D), q = Math.sin(i * D); for (let k = 0; k < string.length; k++) { const a = string[k], b = string[(k + 1) % string.length], da = a[1] * c - a[0] * q, db = b[1] * c - b[0] * q; if (da > 0 || db <= 0) continue; const t = da / (da - db); edge[i] = (a[0] + (b[0] - a[0]) * t) * c + (a[1] + (b[1] - a[1]) * t) * q; } }
+  const reach = (a) => { const t = (a / D + 360) % 360, i = t | 0, f = t - i; return edge[i] * (1 - f) + edge[i + 1] * f; };
+  // the cap through the corners of its top: the highest at each distance, within what its rounded or bevelled edge leaves
+  let a0 = 0, a1 = 0, a2 = 0, b0 = 0, b1 = 0; for (const [px, py, pz] of at) { const q = (px - x) ** 2 + (py - y) ** 2, r = Math.sqrt(q); if (r > 0.86 * reach(Math.atan2(py - y, px - x)) || pz < base + 0.35 * (high - base)) continue; a0++; a1 += q; a2 += q * q; b0 += pz; b1 += q * pz; }
+  const k = -(a0 * b1 - a1 * b0) / (a0 * a2 - a1 * a1), top = (b0 + k * a1) / a0; if (!(k > 0) || !(top > base)) return null;
+  return { x, y, base, top, k, reach: most_, inside: (u, w) => { const p = u - x, q = w - y; return Math.hypot(p, q) < reach(Math.atan2(q, p)); }, z: (u, w) => top - k * ((u - x) ** 2 + (w - y) ** 2), N: (u, w, n) => n.set(2 * k * (u - x), 2 * k * (w - y), 1).normalize() };
+}
 /** The crystal of a watch, or null where it has none that can be read or it is flat. */
 export function read(group, any = false) {
   group.updateMatrixWorld(true);
@@ -170,7 +191,8 @@ export function read(group, any = false) {
   // round: as far to its edge every way, and as high (a round one can still be bent from 12 to 6 only, with its case)
   const isRound = Math.max(...ends) - R < 0.35 && [0.45, 0.7, 0.88].every((k) => { const h = cuts.map(({ top }) => top[Math.round(k * R / FINE)]); return Math.max(...h) - Math.min(...h) < 0.05; });
   const made = isRound ? round({ ...cuts[0], ...given }) : shaped(clear, { reach, ...given });
-  return any || (made.drop >= FLAT && made.high > dial + 0.5) ? made : null;
+  made.lens = magnifier(group, toWatch, made.top(0, 0)); made.flat = !(made.drop >= FLAT && made.high > dial + 0.5);
+  return any || made.lens || !made.flat ? made : null;
 }
 
 // ---- The light through it ------------------------------------------------------------------------------------------
@@ -191,6 +213,7 @@ const rounded = (n) => { const t = Math.max(0, Math.min(1, (n.z - 0.9) / 0.08));
  *  The edge of the lit disc is a tenth of a millimetre wide, with a bright line along it, and single rays cannot draw that. So the light goes in beams: the glass is
  *  divided into small patches, the corners of each are followed to the dial, and what came in through the patch lies evenly on the area between them. */
 export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
+  if (c.lens) return magnified(c, high, wide, turn, size, loosely);
   const h = Math.max(high, 2) * D, Lx = Math.cos(h), Lz = Math.sin(h), W = WIDE * c.R, whole = !c.round, ct = Math.cos(turn), st = Math.sin(turn);
   // the light's own width, as far off as the glass is: it widens every edge, more so along the light when that is low. In mm; the cells are no finer than that needs
   const over = Math.max(0.3, c.low(0, 0) - c.dial), soft = wide * D * 0.29 * over, own = whole ? 0.35 : 0, along = Math.min(6, Math.hypot(own, soft / (Lz * Lz))), across = Math.min(6, Math.hypot(own, soft / Lz));      // one that is not round is known only on a grid of quarter millimetres, and its edges no better than that
@@ -273,6 +296,42 @@ export function trace(c, high, wide, turn = 0, size = SIZE, loosely = false) {
   const seen = smear(smear(out, n, 1, Math.max(along / cell, 0.6)), n, n, Math.max(across / cell, 0.6)), rough = 2 * W / COARSE, wider = smear(smear(loose, COARSE, 1, Math.hypot(along, SPREAD) / rough), COARSE, COARSE, Math.hypot(across, SPREAD) / rough);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; seen[i] = Math.min(3, seen[i] + between(wider, COARSE, (x + 0.5) / n, (y + 0.5) / n)); }
   return { n, data: seen };
+}
+/** The same where a lens stands over the date: what the glass by itself gives, less the light the lens catches, and that light where the lens sends it: drawn
+ *  together under its middle, which leaves a dark edge round a brighter patch, both pushed away from the light. */
+function magnified(c, high, wide, turn, size, loosely) {
+  const h = Math.max(high, 2) * D, Lx = Math.cos(h), Lz = Math.sin(h), ct = Math.cos(turn), st = Math.sin(turn), g = c.lens, X = (x, y) => x * ct - y * st, Y = (x, y) => x * st + y * ct, W = WIDE * c.R;
+  const plain = c.flat ? null : trace({ ...c, lens: null }, high, wide, turn, size, loosely), soft = wide * D * 0.29 * Math.max(0.3, c.low(g.x, g.y) - c.dial), along = Math.min(6, Math.max(0.05, soft / (Lz * Lz))), across = Math.min(6, Math.max(0.05, soft / Lz));
+  const n = plain ? plain.n : Math.max(96, Math.min(size, Math.ceil(2 * W / (across / 2.5) / 32) * 32)), cell = 2 * W / n, more = new Float32Array(n * n), d = new THREE.Vector3(), N = new THREE.Vector3(), base = g.base, under = c.low(g.x, g.y), flat = (1 - thrown(Lz, 1 / c.n)) ** 2;
+  const gx = g.x * ct + g.y * st, gy = -g.x * st + g.y * ct, inside = (x, y) => g.inside(X(x, y), Y(x, y)), z = (x, y) => g.z(X(x, y), Y(x, y));
+  const drop = (u, v, sum) => { const x = (u + W) / cell - 0.5, y = (v + W) / cell - 0.5, a = Math.floor(x), b = Math.floor(y), s = x - a, t = y - b; if (!(a >= 0 && b >= 0 && a < n - 1 && b < n - 1)) return; const q = b * n + a, w = sum / (cell * cell); more[q] += w * (1 - s) * (1 - t); more[q + 1] += w * s * (1 - t); more[q + n] += w * (1 - s) * t; more[q + n + 1] += w * s * t; };
+  // the light in thin beams side by side: s and y are where one would reach the glass's top if nothing stood on it
+  const tall = (g.top - base) * Lx / Lz, by = Math.max(0.07, Math.min(0.2, across / 1.6)) * (loosely ? 2 : 1), one = by * by, bent = Lx / c.n, slant = bent / Math.sqrt(1 - bent * bent), past = slant * (base - under) + (under - c.dial) * Lx / Lz;
+  const rows = Math.ceil((2 * g.reach + 2 * by) / by), cols = Math.ceil((2 * g.reach + tall + 2 * by) / by), lands = new Float32Array((cols + 1) * 3), before = new Float32Array((cols + 1) * 3), steps = Math.ceil(tall / 0.12) + 1, rise = g.top - base;
+  const caught = (x, y, up) => inside(x + up * Lx / Lz, y) && base + up <= z(x + up * Lx / Lz, y);
+  for (let r = 0; r <= rows; r++) {
+    const y = gy - g.reach - by + r * by; before.set(lands); lands.fill(0);
+    for (let i = 0; i <= cols; i++) {
+      const x = gx - g.reach - tall - by + i * by; let up = -1;
+      for (let k = steps; k >= 0; k--) if (caught(x, y, rise * k / steps)) { up = rise * k / steps; if (k < steps) { let a = up, b = rise * (k + 1) / steps; for (let q = 0; q < 10; q++) { const m = (a + b) / 2; if (caught(x, y, m)) a = m; else b = m; } up = a; } break; }
+      if (up < 0) continue;
+      if (x * x + y * y < c.R * c.R) for (let k = 0; k < 4; k++) drop(x - past + (k & 1 ? by : -by) / 4, y + (k & 2 ? by : -by) / 4, -one / 4);
+      // through its top (its upright side is ground, and scatters what meets it), down through the glass under it and out
+      let px = x + up * Lx / Lz, py = y; const pz = base + up; if (pz < z(px, py) - 0.02) continue;
+      g.N(X(px, py), Y(px, py), N); N.set(N.x * ct + N.y * st, -N.x * st + N.y * ct, N.z); d.set(-Lx, 0, -Lz); const ci = -d.dot(N); if (ci <= 1e-3) continue; let power = 1 - thrown(ci, 1 / c.n); if (!bend(d, N, 1 / c.n)) continue;
+      const a = (pz - base) / -d.z; if (!inside(px + d.x * a, py + d.y * a)) continue;      // out through its side
+      const b = (pz - under) / -d.z; px += d.x * b; py += d.y * b; if (px * px + py * py > c.W * c.W) continue; N.set(0, 0, 1); power *= 1 - thrown(-d.dot(N), c.n); if (!bend(d, N, c.n) || d.z > -0.02) continue;
+      const e = (under - c.dial) / -d.z; lands[i * 3] = px + d.x * e; lands[i * 3 + 1] = py + d.y * e; lands[i * 3 + 2] = one * power / flat;
+    }
+    if (r) for (let i = 1; i <= cols; i++) {      // what came in between four of them lies evenly between where the four land
+      const q = [[before, i * 3 - 3], [before, i * 3], [lands, i * 3 - 3], [lands, i * 3]].map(([f, k]) => [f[k], f[k + 1], f[k + 2]]), [a, b, e, f] = q, sum = (a[2] + b[2] + e[2] + f[2]) / 4; if (!(sum > 0)) continue;
+      if (q.some((p) => !p[2])) { for (const p of q) if (p[2]) drop(p[0], p[1], p[2] / 4); continue; }
+      const wide_ = Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(e[0] - f[0], e[1] - f[1])) / cell, deep = Math.max(Math.hypot(a[0] - e[0], a[1] - e[1]), Math.hypot(b[0] - f[0], b[1] - f[1])) / cell, kk = Math.min(40, Math.max(2, Math.ceil(wide_ / 0.7))), ii = Math.min(40, Math.max(2, Math.ceil(deep / 0.7)));
+      for (let m = 0; m < ii; m++) for (let k = 0; k < kk; k++) { const v = (m + 0.5) / ii, u = (k + 0.5) / kk; drop((a[0] * (1 - u) + b[0] * u) * (1 - v) + (e[0] * (1 - u) + f[0] * u) * v, (a[1] * (1 - u) + b[1] * u) * (1 - v) + (e[1] * (1 - u) + f[1] * u) * v, sum / (ii * kk)); }
+    }
+  }
+  const data = smear(smear(more, n, 1, Math.max(along, by * 0.6) / cell), n, n, Math.max(across, by * 0.6) / cell); for (let i = 0; i < n * n; i++) data[i] = Math.max(0, Math.min(3, data[i] + (plain ? plain.data[i] : 1)));
+  return { n, data };
 }
 /** The table f, m × m, at a place in it from 0 to 1 each way. */
 function between(f, m, x, y) { const u = Math.max(0, Math.min(m - 1.001, x * m - 0.5)), v = Math.max(0, Math.min(m - 1.001, y * m - 0.5)), a = u | 0, b = v | 0, s = u - a, t = v - b, i = b * m + a; return (f[i] * (1 - s) + f[i + 1] * s) * (1 - t) + (f[i + m] * (1 - s) + f[i + m + 1] * s) * t; }
@@ -359,7 +418,7 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE }
     lamps.forEach(({ dir, share, wide }, k) => {
       const w = domeLamp.value[k]; v.set(...dir).transformDirection(inv); const high = Math.asin(v.z) / D;
       if (!(share > 0) || !wide || high < 2) { w.set(0, 0, 1, 0); return; }
-      const turn = glass.round ? 0 : Math.atan2(v.y, v.x), key = `${high.toFixed(passing ? 0 : 1)}|${wide}|${(turn / D).toFixed(0)}|${passing && has[k] ? 'loosely' : ''}`;
+      const turn = glass.round && !glass.lens ? 0 : Math.atan2(v.y, v.x), key = `${high.toFixed(passing ? 0 : 1)}|${wide}|${(turn / D).toFixed(0)}|${passing && has[k] ? 'loosely' : ''}`;
       w.set(v.x, v.y, v.z, 1);
       if (key === has[k] || (wait && has[k])) return;
       const t0 = performance.now(); tables[k] = trace(glass, high, wide, turn, key.endsWith('loosely') ? LOOSE : size, key.endsWith('loosely')); has[k] = key; fresh = true; last = performance.now(); cost = last - t0;
