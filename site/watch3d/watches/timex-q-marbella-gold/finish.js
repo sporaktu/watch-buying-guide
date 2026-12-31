@@ -39,9 +39,10 @@ export function makeGold(M, rooms) {
 export const GRAIN_DEPTH = 0.45;      // [R] Timex's brushing is coarser than the kit's steel (0.28)
 export const GRAIN_TONE = 1.9;         // [R] and its light and dark streaks are stronger
 export const EDGE_WHITE = 0.2;       // [R] how white brushed gold goes at a grazing angle (1: a bare metal)
+export const SHADE = [1.15, 0.98, 0.94];   // [R] its colour in the shade, over GOLD: in Timex's three photographs red over green goes from 1.15 in the pale places to 1.35 and 1.5 in the dark ones
 
 /**
- * Satin gold: Timex's coarser brushing on the kit's brushed metal. It has no light of its own, so its dark side goes dark.
+ * Satin gold: Timex's coarser brushing on the kit's brushed metal. It has no light of its own: its dark side goes dark, and bronze (SHADE).
  */
 export function litGold(from) {
   if (!from) return from;            // tools/watch3d-loopcheck.mjs builds the bracelet without materials
@@ -57,6 +58,9 @@ diffuseColor.rgb = bare * pow( max( diffuseColor.rgb / max( bare, vec3( 1e-3 ) )
     // Seen at a low angle every metal turns to a white mirror. Timex's side picture keeps its gold there, so most of that goes.
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 material.specularF90 = ${EDGE_WHITE.toFixed(2)};`);
+    // Bronze in the shade, not olive.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+gl_FragColor.rgb *= mix( vec3( ${SHADE.map((v) => v.toFixed(2)).join(', ')} ), vec3( 1.0 ), smoothstep( 0.02, 0.24, dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ) );`);
   };
   return m;
 }
