@@ -263,7 +263,8 @@ export async function openCompare(page) {
       if (window.WBMUsd) window.WBMUsd.decorate(h.cost, text); else h.cost.textContent = text;
       if (P && window.WBMPay && P.total(id, worn)) {
         const e = P.entry(id, worn);
-        h.cost.append(' ', window.WBMPay.taxButton('Change'), ...(e && e.direct ? [' ', window.WBMPay.sumButton(e)] : []));
+        const due = e && window.WBMPay.payParts(e);   // no Change beside a total the rate is not in
+        h.cost.append(...(due && due.change === false ? [] : [' ', window.WBMPay.taxButton('Change')]), ...(e && e.direct ? [' ', window.WBMPay.sumButton(e)] : []));
       }
     }
   }
