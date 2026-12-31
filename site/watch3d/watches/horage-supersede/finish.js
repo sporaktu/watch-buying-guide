@@ -14,7 +14,7 @@ export const COL = {
   dialMakerLight: 0x0189c9, dialMakerDark: 0x06182c,                     // and in the maker's studio picture
   print: 0xeef1f4,
   lumeDay: 0xdfe8e4,                     // white with a breath of green
-  lumeNight: '#5aa9ff', pipNight: '#6dff8e',                             // blue on dial and hands, green on the bezel's pip [M]
+  lumeNight: '#35d5ee', pipNight: '#6dff8e',                             // [M] says blue; turquoise on three pictures of it glowing [R]. The bezel's pip is green [M]
   orange: 0xf0641e, dateDisc: 0xe4e6e8, dateInk: 0x15181c,
   grey: 0xb2b4b6,                        // the bezel's blasted ring
   jewel: 0x8d2f78,
@@ -34,6 +34,7 @@ export function makeFinish(M, renderer) {
   F.spark = S.polish(M.polished, { light: TEETH });        // small facets: the bezel's teeth, the crown
   F.brushed = S.brushed('satin'); F.brushedAO = S.brushed('band', { shaded: true }); F.satin = S.brushed('band'); F.ring = S.brushed('ring');
   F.rehaut = S.brushed('ring', { shaded: true });          // glass.js colours it: the dial it mirrors
+  F.mirror = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.35, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.1 });   // the polished rehaut; glass.js paints what it shows
   F.frost = new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.5 });        // the teeth's end facets
   F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.grey, metalness: 1, roughness: 0.62 })); // the bezel's sunk grey ring
   F.bridge = S.bridge();                     // the movement's bevels
@@ -42,11 +43,11 @@ export function makeFinish(M, renderer) {
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.75, roughness: 0.4, clearcoat: 0, envMapIntensity: 1 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.05, roughness: 0.55 });
   F.dateDisc = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.1, roughness: 0.55 });
-  F.orange = new THREE.MeshPhysicalMaterial({ color: 0xe04a0a, metalness: 0, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
+  F.orange = new THREE.MeshPhysicalMaterial({ color: 0xe25708, metalness: 0, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lumeDay, metalness: 0, roughness: 0.65 });
   F.lume.userData.lume = { color: COL.lumeNight, strength: 1 };
   F.pip = F.lume.clone(); F.pip.userData.lume = { color: COL.pipNight, strength: 0.9 };
   F.engrave = new THREE.MeshStandardMaterial({ color: 0x55575a, metalness: 0.5, roughness: 0.7 });       // floor of a cut letter
   F.shadow = new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.7 });        // joints, screw slots
-  return { F, dispose() { for (const m of Object.values(F)) m.dispose(); S.dispose(); if (room) room.dispose(); } };
+  return { F, dispose() { if (F.mirror.map) F.mirror.map.dispose(); for (const m of Object.values(F)) m.dispose(); S.dispose(); if (room) room.dispose(); } };
 }
