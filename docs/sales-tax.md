@@ -23,7 +23,7 @@ A price in `site/data/watch-prices.json` or `site/data/picks.json` may carry `du
 
 - `"duty": "extra"`: the maker or shop adds US import duty on top (at checkout, or on arrival). No total is given.
 - `"duty": "paid"`: the maker says US import duty is in the price, though the price is in another currency.
-- left out, price in dollars: a US price, so import duty is already in it. Total = price + sales tax.
+- left out, price in dollars: a US price: no import duty to add. Total = price + sales tax.
 - left out, price in another currency: the maker's price abroad. No total is given.
 
 No duty rate is worked out on the site yet. Shipping is not counted. A total is rounded to the cent, on the sales tax line.

@@ -507,7 +507,11 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
     figures.hidden = told || !now.price; sources.hidden = !told || !now.price; more.hidden = !now.price;
     const figure = ([a, b]) => make('div', '', make('dt', '', a), dec('dd', b));
-    const dueRow = () => make('div', `r-pay${due.total ? '' : ' r-pay-open'}`, make('dt', '', ...(due.total ? [make('b', '', 'Total, estimated')] : []), make('span', '', due.added, ' ', pays.taxButton('Change'))), ...(due.total ? [make('dd', '', due.total)] : []));
+    const dueRow = () => {
+      if (!due.total) return make('div', 'r-pay r-pay-open', make('dt', '', due.added));
+      const total = make('dd', '', due.total); total.dataset.with = `with ${due.rate}% tax`;
+      return make('div', 'r-pay', make('dt', '', 'Total, estimated'), total, make('dd', 'r-pay-how', due.added, ' ', pays.taxButton('Change')));
+    };
     figures.replaceChildren(...(now.price ? [figure([now.price.kind, now.price.price]), ...(due ? [dueRow()] : []), ...now.market.filter((m) => m.range).map((m) => figure([`${m.name}, about`, m.range]))] : []));
     if (told) sources.replaceChildren(...now.sources());
     put(more, told ? 'Just the prices' : short.matches || (now.configure && upright.matches && innerWidth < 600) ? 'All prices' : 'Where these prices come from'); more.setAttribute('aria-expanded', String(told));

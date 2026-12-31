@@ -2,7 +2,7 @@
 // keeps its price in its own data attributes, so every one on the page, copies included, is drawn again the moment the rate
 // changes. Importing this file is enough to make that happen.
 
-import { DEFAULT_TAX, MAX_RATE, OFF, cleanTax, getTax, money, openWords, payFor, setTax, withTax } from './pay.js';
+import { MAX_RATE, OFF, STATE_TAX, cleanTax, getTax, money, openWords, payFor, setTax, withTax } from './pay.js';
 
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k != null && k !== '')); return e; };
 const FIELDS = ['amount', 'currency', 'state', 'by', 'duty', 'about'];
@@ -58,7 +58,7 @@ export function payParts(price) {
   if (!sum) return null;
   if (sum.total == null) return { total: '', added: openWords(sum) };
   const tax = getTax();
-  return { total: money(sum.total), added: `+${money(sum.lines[0].amount)} ${tax.name && tax.rate ? `${tax.name} ` : ''}tax, ${tax.rate}%` };
+  return { total: money(sum.total), rate: tax.rate, added: `+${money(sum.lines[0].amount)} ${tax.name && tax.rate ? `${tax.name} ` : ''}tax, ${tax.rate}%` };
 }
 
 /** The note a list of totals carries: whose tax they include, and the way to change it. */
@@ -83,19 +83,19 @@ export function repaint(root = document) {
 let box = null;
 function makeBox() {
   const rate = make('input'); Object.assign(rate, { type: 'number', min: '0', max: String(MAX_RATE), step: '0.001', inputMode: 'decimal', required: true, name: 'rate' });
-  const name = make('input'); Object.assign(name, { type: 'text', maxLength: 32, name: 'name', autocomplete: 'off', placeholder: 'For example, Fulton County' });
+  const name = make('input'); Object.assign(name, { type: 'text', maxLength: 32, name: 'name', autocomplete: 'off', placeholder: 'Your county, for example' });
   const button = (cls, words, type = 'button') => { const b = make('button', cls, words); b.type = type; return b; };
-  const usual = button('', `${DEFAULT_TAX.name} ${DEFAULT_TAX.rate}%`), none = button('', 'No tax'), shut = button('', 'Close'), save = button('pay-save', 'Save', 'submit');
+  const usual = button('', `${STATE_TAX.name} state only, ${STATE_TAX.rate}%`), none = button('', 'No tax'), shut = button('', 'Close'), save = button('pay-save', 'Save', 'submit');
   const form = make('form', '',
     make('h2', '', 'Your sales tax'),
-    make('label', '', 'Rate, percent', rate),
+    make('label', '', 'Your county’s rate, percent', rate),
     make('label', '', 'Name (optional)', name),
     make('p', '', 'Kept in this browser only.'),
     make('div', 'pay-acts', save, usual, none, shut));
   const el = make('dialog', 'pay-dlg', form);
   el.setAttribute('aria-label', 'Your sales tax');
   const fill = (t) => { rate.value = String(t.rate); name.value = t.name; };
-  usual.addEventListener('click', () => { setTax(DEFAULT_TAX); el.close(); });
+  usual.addEventListener('click', () => { setTax(STATE_TAX); el.close(); });
   none.addEventListener('click', () => { setTax({ rate: 0, name: '' }); el.close(); });
   shut.addEventListener('click', () => el.close());
   form.addEventListener('submit', (e) => {

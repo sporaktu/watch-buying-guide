@@ -5,13 +5,14 @@
 // blocked it lasts for the visit. It opens at Georgia's state rate.
 //
 // A price here is { amount, currency?, state?, by?, duty?, about? }, as data/watch-prices.json holds one. A US dollar price is
-// a US price, so import duty is already in it, unless it says duty: 'extra'. A price in another currency is the maker's price
+// a US price with no import duty to add, unless it says duty: 'extra'. A price in another currency is the maker's price
 // abroad: import duty comes on top, and until that is worked out here no total is given for one.
 //
 // ?tax=off in the address draws no totals at all, so that pictures of the pages stay as they were (docs/sales-tax.md).
 
 export const TAX_KEY = 'wbm-tax';
-export const DEFAULT_TAX = Object.freeze({ rate: 4, name: 'Georgia' });
+export const STATE_TAX = Object.freeze({ rate: 4, name: 'Georgia' });
+export const DEFAULT_TAX = STATE_TAX;   // what a visitor starts with: change this line for a county's combined rate
 export const MAX_RATE = 25;
 // Read from the address the page came by: the 3D view rewrites the address it shows and drops words it doesn't know.
 const came = () => (typeof performance !== 'undefined' && performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).name || (typeof location !== 'undefined' ? location.href : '');
@@ -74,7 +75,7 @@ export function payFor(price, tax = getTax()) {
   else if (price.by === 'dealer') notes.push('On the dealer’s price.');
   else if (price.by === 'press') notes.push('On a price from a press report.');
   if (price.about) notes.push('The price is approximate.');
-  notes.push('Import duty is already in the US price.');
+  notes.push('US price. No import duty to add.');
   return { base: base / 100, lines: [{ id: 'tax', label: taxWords(tax), amount: added / 100 }], total: (base + added) / 100, notes };
 }
 
