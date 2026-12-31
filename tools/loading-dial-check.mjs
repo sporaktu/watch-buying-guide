@@ -143,19 +143,27 @@ async function common(name, browser, options) {
   await worked(page, 'Configure, another size', choose('^36 mm'), calm, /^Loading the watch$/);
   await worked(page, 'Configure, another bracelet', choose('^(Oyster|Jubilee)$'), calm, /^Changing the watch$/);
   const worn = (q) => () => page.waitForFunction(([k, v]) => { const u = new URLSearchParams(location.search); return u.get('wrist') && (!k || u.get(k) === v) && !document.getElementById('dialStage').dataset.ld; }, q || ['', ''], { timeout: 90000 });
-  await place(page, 'View on wrist', /\/kit\/wrist\.js/, click('.r-main'), worn());
+  await place(page, 'View on wrist', /\/kit\/wrist\.js/, click('.r-main:not(.r-back-cmp)'), worn());
   say(await said(page) === '3D watch shown on the wrist.', 'View on wrist: a screen reader is told', await said(page));
-  const stopAt = (words) => () => page.evaluate((w) => {
-    const b = [...document.querySelectorAll('.r-stops .r-t')].find((x) => x.offsetWidth && x.textContent.includes(w));
-    if (b) { b.click(); return; }
-    [...document.querySelectorAll('.r-low button')].find((x) => /View/.test(x.textContent) && x.getAttribute('aria-haspopup')).click();
-    return new Promise((done) => setTimeout(done, 100)).then(() => [...document.querySelectorAll('.r-opt')].find((x) => x.textContent.includes(w)).click());
-  }, words);
+  // The stops are the tiles in Camera and the rooms are in Scene. Where the line is short, both are under More.
+  const inMenu = async (menu, pick, arg) => {
+    const button = page.locator(`.r-low button[data-id="${menu.toLowerCase()}"]`);
+    if (await button.isVisible()) await button.click();
+    else {
+      await page.locator('.r-low button[data-id="more"]').click();
+      await page.locator('.r-menu button', { hasText: new RegExp(`^${menu}`) }).click();
+    }
+    await page.locator(`#room${menu}`).waitFor({ state: 'visible' });
+    await page.evaluate(pick, arg);
+    await page.locator(`#room${menu} .sm-x`).click();
+  };
+  const stopAt = (words) => () => inMenu('Camera', (w) => [...document.querySelectorAll('#roomCamera .sm-grid:not([hidden]) > .sm-tile')].find((x) => x.textContent.trim() === w).click(), words);
+  const anotherScene = () => inMenu('Scene', () => document.querySelector('#roomScene .sm-rooms button[data-scene]:not([aria-pressed="true"])').click());
   await worked(page, 'In hand', stopAt('In hand'), worn(['from', 'hand']), /^Putting it in the hand$/);
   await worked(page, 'Case back', stopAt('Case back'), worn(['from', 'handback']), /^Putting it in the hand$/);
   await worked(page, 'Wearer again', stopAt('Wearer'), () => page.waitForFunction(() => !new URLSearchParams(location.search).get('from') && !document.getElementById('dialStage').dataset.ld), /^Putting it on the wrist$/);
   const look = (re) => () => page.evaluate((s) => { const b = [...document.querySelectorAll('.w3-wrist button')].find((e) => new RegExp(s).test(e.getAttribute('aria-label') || '') && e.getAttribute('aria-pressed') !== 'true'); b.click(); }, re);
-  await worked(page, 'another scene', look('^Scene'), calm, /^Changing the view$/);
+  await worked(page, 'another scene', anotherScene, calm, /^Changing the view$/);
   await place(page, 'another arm', /\/kit\/wrist-woman\.js/, look('^Arm: Fem'), worn(['arm', 'f']));
   await place(page, 'a sleeve', /\/kit\/wrist-(shirt|drape-\w+)\.js/, look('^Sleeve: Suit'), calm);
   await worked(page, 'the cuff', look('^Cuff: Cov'), calm, /^Changing the view$/);

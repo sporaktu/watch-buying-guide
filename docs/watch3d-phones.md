@@ -21,7 +21,10 @@ A phone lying down, up to 440 px high, has the desktop's room, smaller, with Con
   its mark). Over the large name it says "Choose a watch", with how
   many there are beside it, or in it where there is no room beside. With Configure in the page on an upright phone, on a phone lying
   down or in another window too low for the large name, and in the watch's own line along the top, the name itself stands in the box, a long one on two smaller lines, the longest on three.
-- Configure comes before Wrist settings along the foot. Where one of them has to go into More, it is Wrist settings.
+- Along the foot, Configure comes first, then Scene, Camera and Wrist settings, each word under its mark. Where the line is too short,
+  they go into More from the last to the first, so Configure is the last to go.
+- Scene, Camera and Wrist settings lie over Configure and leave the foot line in sight, so one press goes from one to the next, or
+  back to Configure. The watch list covers the line and has a close button.
 - Upright, the 3D canvas is as wide as the window and only as high as the watch's own part; the rest of the room is one flat
   colour. With the canvas as large as the window, a phone would draw 40 MB of it in place of 24. Measured on 22 December 2026
   with the GMT-Master II in the iPhone profile: 21 MB of canvas with the watch by itself (24 before the room), 33 MB on the wrist (24).
