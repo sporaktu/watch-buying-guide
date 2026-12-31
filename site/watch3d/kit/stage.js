@@ -1125,7 +1125,7 @@ export async function mount(container, options = {}) {
       full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', exit: 'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5',
       previous: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
       back: 'M19 12H5M11 6l-6 6 6 6',
-      options: 'M4 7h8M17 7h3M4 17h3M12 17h8M14.500 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5zM9.500 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5z',
+      options: 'M5 7.700V2.500h6v5.200M5 16.300v5.200h6v-5.200M8 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM16.500 8h6M16.500 16h6M20.500 5.700v4.600M18.300 13.700v4.600',
       share: 'M12 3v12M7.500 7.500L12 3l4.500 4.500M5 13v7h14v-7',
       compare: 'M7 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM17 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM5 7.500V3.500h4v4M5 16.500v4h4v-4M15 7.500V3.500h4v4M15 16.500v4h4v-4',
     };
@@ -1291,7 +1291,7 @@ export async function mount(container, options = {}) {
           return m && typeof options.priceOf === 'function' ? options.priceOf(m.watch || current.about.id, { ref }) : '';
         },
       });
-      const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Configure', title: 'Configure the watch', name: 'Configure the watch' });
+      const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Configure watch', title: 'Configure the watch: size, metal, dial and band', name: 'Configure the watch' });
       pickBtn.setAttribute('aria-expanded', 'false');
       ui.append(picker.el, more);
       // The reference, its price and description: a thin bar along the top while the picker is open, which leaves the picker's

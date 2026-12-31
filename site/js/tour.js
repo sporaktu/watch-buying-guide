@@ -56,7 +56,7 @@ export function makeTour({ button, more, open, arm }) {
   /** A button's name as the page shows it now, or where to find it when it is in More. */
   const named = (id, whole) => (inSight(id) ? button(id).innerText.replace(/\s+/g, ' ').trim() : `${whole}, under More,`);
   const STEPS = [
-    { id: 'list', title: 'Change the watch', says: () => `Step with the arrows, open the list, or let Random choose.${inSight('configure') ? ' Configure has this watch in its other versions.' : ''}`, also: 'configure' },
+    { id: 'list', title: 'Change the watch', says: () => `Step with the arrows, open the list, or let Random choose.${inSight('configure') ? ' Configure watch has its other versions.' : ''}`, also: 'configure' },
     { id: 'wrist-set', title: 'Change the arm', says: () => { const is = arm(); return `${is === 'random' ? 'This arm is random. ' : ''}Open ${named('wrist-set', 'Wrist settings')} for the size, skin, sleeve and wedding band${is === 'saved' ? '. Your saved arm comes back every visit.' : ', then press Save this arm and yours comes back every visit.'}`; } },
     { id: 'scene', title: 'Change the room', says: () => `Open ${named('scene', 'Scene')} for another place, or to go from day to evening.`, last: () => `Drag to look around the watch, ${matchMedia('(pointer:coarse)').matches ? 'pinch' : 'scroll'} to zoom.` },
   ];
