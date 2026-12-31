@@ -10,12 +10,15 @@
 //   - glare: the few hottest pixels of the finished picture get a small star and a soft glow, as they do in the eye;
 //   - gems: a cut stone gets the lamps' glints and colours drawn over it (see gemGlints);
 //   - a dark ground behind the watch.
+// This is the jewel box, the light of every watch by day. The Scene menu has another, the real room (?light=real, kit/real-room.js):
+// the same machinery with that room to mirror, no drift, and the metals without light of their own.
 // The stage owns one of these. It is the light of every watch by day; the page's ?light=classic asks for the studio
 // instead, and night is the studio's too. Nothing here is made, drawn or changed until it is first turned on, and turning
 // it off puts back every setting it took.
 
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
+import { buildRealRoom, putOn, strengthOf, originalOf } from './real-room.js';
 
 const ROOM = 512;                 // the size of the studio's map, unless the stage gives another: at the same size no shader has to be built again
 const SPREAD = 0.16;              // radians the lamps are spread by in the map for brushed and matt parts
@@ -123,8 +126,8 @@ function buildRoom(graded) {
   return scene;
 }
 
-function makeRooms(renderer, size, graded) {
-  const pmrem = new THREE.PMREMGenerator(renderer), scene = buildRoom(graded);
+function makeRooms(renderer, size, graded, real) {
+  const pmrem = new THREE.PMREMGenerator(renderer), scene = real ? buildRealRoom(GAIN) : buildRoom(graded);
   const sharp = pmrem.fromScene(scene, 0, 0.1, 200, { size });
   const soft = pmrem.fromScene(scene, SPREAD, 0.1, 200, { size });
   pmrem.dispose();
@@ -180,7 +183,8 @@ function isGem(o) {
 }
 
 export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = false }) {
-  let on = false, rooms = null, glow = null, glints = null;
+  let on = false, real = false, rooms = null, glow = null, glints = null;
+  let plain = null;                // in the real room: the metals put on the watch, and how they come off
   let stones = [];                 // the glints laid over the watch's gems
   let glareOn = true;              // false once it has proved too much for the device (see pace)
   let slow = 0, seen = 0, since = 0;   // of the frames now being judged: the slow ones, all of them, their seconds
@@ -192,6 +196,7 @@ export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = f
   function wear(group, strength) {
     bare();
     if (!on || !group) return;
+    if (real) plain = putOn(group);
     worn = new Map();
     const gems = [];
     group.traverse((o) => {
@@ -204,6 +209,7 @@ export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = f
         const sharp = tag.room ? tag.room === 'sharp' : m.roughness < ROUGH;
         m.envMap = sharp ? rooms.sharp : rooms.soft;
         m.envMapIntensity = own * (Number.isFinite(tag.strength) ? tag.strength : !sharp ? CALM : m.metalness < 0.5 && !m.transparent ? GLOSS : m.transparent && m.metalness < 0.5 ? GLASS : 1);
+        if (plain && plain.metals.has(m)) { m.envMap = rooms.sharp; m.envMapIntensity = strength * strengthOf(m); }
         m.envMapRotation.copy(turn);
       }
     });
@@ -223,6 +229,7 @@ export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = f
   function bare() {
     if (worn) for (const m of worn.keys()) strip(m, m);
     worn = null;
+    if (plain) { plain.off(); plain = null; }
     for (const s of stones) s.removeFromParent();
     stones = [];
   }
@@ -310,9 +317,22 @@ export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = f
 
   return {
     get on() { return on; },
+    /** Whether the light is the real room and not the jewel box. */
+    get real() { return real; },
     get room() { return rooms.sharp; },
     get gain() { return GAIN; },
-    set(to) { on = !!to; if (on && !rooms) rooms = makeRooms(renderer, roomSize, graded); if (!on) bare(); },
+    /** On or off, and which of the two lights. Only the one in use keeps its maps. */
+    set(to, realRoom = real) {
+      on = !!to;
+      if (!on || realRoom !== real) bare();
+      if (realRoom !== real) {
+        real = realRoom; if (rooms) rooms.dispose(); rooms = null;
+        turn.set(0, 0, 0); aim(); scene.environmentRotation.copy(turn);
+      }
+      if (on && !rooms) { rooms = makeRooms(renderer, roomSize, graded, real); if (glints) glints.uniforms.room.value = rooms.sharp; }
+    },
+    /** The watch's own material, of one the real room has put in its place; else undefined. */
+    original: originalOf,
     get glareOn() { return glareOn; },
     /** false: without the glare, for a weak graphics card. */
     allowGlare(yes) { glareOn = !!yes; },
@@ -326,7 +346,7 @@ export function makeDisplay({ renderer, scene, room: roomSize = ROOM, graded = f
     },
     wear, bare, strip, glare,
     drift(dt) {
-      if (!on || !worn) return;
+      if (!on || !worn || real) return;      // a room does not move
       around = (around + dt * 2 * Math.PI / DRIFT_S) % (2 * Math.PI);
       turn.set(DRIFT * Math.sin(around), DRIFT * (Math.cos(around) - 1), 0);
       aim();
