@@ -10,7 +10,8 @@
 //   7. an address with arm settings wins without overwriting the saved arm; &seed=usual and &seed=<n> stay steady;
 //   8. blocked storage does not throw, still gives a random arm, and Save says it could not save;
 //   9. old stored keys (including wbm-wrist-sleeve / polo and wbm-wrist-mm-f alone) are carried over as saved;
-//  10. Wrist settings fits cleanly at desktop (1440x900) and phone (390x844, 360x640) in every state (<= 457 px on phones).
+//  10. light=real in the address survives Save, Save changes, New random, Forget, unpinning a link, Copy link and Back to watch;
+//  11. Wrist settings fits cleanly at desktop (1440x900) and phone (390x844, 360x640) in every state (<= 457 px on phones).
 //
 //   node tools/saved-arm-check.mjs http://127.0.0.1:8951/
 
@@ -86,7 +87,8 @@ await lib.run(async () => {
       let got = '';
       const orig = navigator.clipboard && navigator.clipboard.writeText;
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { got = t; return Promise.resolve(); } } });
-      document.getElementById('dialCopy').click();
+      const b = document.getElementById('dialCopy'), stop = (e) => e.stopPropagation();
+      b.addEventListener('click', stop); b.click(); b.removeEventListener('click', stop);
       if (orig) Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: orig } });
       return got;
     })()`);
@@ -251,6 +253,37 @@ await lib.run(async () => {
     await openSettings();
     const legacy2 = await readArm();
     same('legacy wbm-wrist-mm-f alone carried over as saved feminine arm', [legacy2.stateNow, legacy2.arm, legacy2.size], ['Your saved arm', 'Feminine', '5.7 in · 14.5 cm']);
+
+    // 8b. light=real in the address survives Save, Save changes, New random, Forget, unpinning a link, Copy link and Back to watch
+    await clearStorage();
+    const urlLight = () => ev(`new URLSearchParams(location.search).get('light')`);
+    await open(WATCH, 'wrist=1&light=real');
+    await openSettings();
+    same('light=real survives opening wrist view', await urlLight(), 'real');
+    same('light=real is carried into Copy link', new URL(await copyLink()).searchParams.get('light'), 'real');
+    await pressBtn('Save this arm');
+    same('light=real survives Save this arm', await urlLight(), 'real');
+    const diffTone = await ev(`document.querySelector('.w3-wrist [aria-label="Skin tone"] button[aria-pressed="false"]').getAttribute('aria-label')`);
+    await pressBtn(diffTone);
+    await pressBtn('Save changes to your arm');
+    same('light=real survives Save changes', await urlLight(), 'real');
+    await pressBtn('New random arm');
+    same('light=real survives New random arm', await urlLight(), 'real');
+    await pressBtn('Forget saved arm');
+    same('light=real survives Forget saved arm', await urlLight(), 'real');
+    await open(WATCH, 'wrist=180&skin=2&light=real');
+    await openSettings();
+    await pressBtn('New random arm');
+    same('light=real survives unpinning a linked arm via New random', [await urlLight(), await urlArmParams()], ['real', { wrist: '1' }]);
+    // Leave wrist view -> watch-only keeps light=real and marks Real room in Scene > Light
+    await ev(`[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth && b.textContent.trim().startsWith('Back to watch')).click()`);
+    await until(`document.documentElement.dataset.worn === 'no'`, 'back to watch-only');
+    await page.frames(3, 60);
+    same('light=real survives Back to watch', await urlLight(), 'real');
+    await ev(`document.querySelector('.r-low [data-id="scene"]').click()`);
+    await until(`!document.getElementById('roomScene').hidden`, 'Scene menu open');
+    const realMarked = await ev(`[...document.querySelectorAll('#roomScene [aria-pressed="true"]')].some(b => /Real room/i.test(b.textContent))`);
+    check(realMarked, 'watch-only Scene > Light still marks Real room after returning from wrist');
 
     // 9. Phone layout audit across all states (390x844 and 360x640)
     await clearStorage();
