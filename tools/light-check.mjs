@@ -39,13 +39,14 @@ await lib.run(async () => {
 
     await page.goto(base);
     const { LIGHTS } = await import(new URL('../site/watch3d/kit/wrist-light.js', import.meta.url).href), nameOf = Object.fromEntries(Object.entries(LIGHTS).map(([id, l]) => [l.said, id]));
+    const named = (id) => (id === 'day' || id === 'dusk' ? null : id);      // those two are in the address as nothing and as night=1
     const scenes = await (async () => { await open(''); return ev(`import(${JSON.stringify(`${base}watch3d/kit/wrist.js`)}).then((m) => Object.fromEntries(Object.entries(m.SCENES).map(([id, s]) => [id, { lights: s.lights, own: s.own || null }])))`); })();
     for (const [scene, { lights, own }] of Object.entries(scenes)) {      // own: the two of its lights that stand for day and evening, in a scene that is always under one of them
       await open(`&scene=${scene}`); const list = await offered(); same(`${scene}: the lights offered`, list.map((s) => nameOf[s]).sort(), [...(own ? [] : ['day', 'dusk']), ...lights].sort());
       const seen = [], mean = {};
       for (const title of list) {
         const id = nameOf[title]; await press(title);
-        same(`${scene}, ${title}: the address and the control`, [...await said('lit', 'night'), (await now()).on], [LIGHTS[id].key ? id : null, id === 'dusk' ? '1' : null, title]);
+        same(`${scene}, ${title}: the address and the control`, [...await said('lit', 'night'), (await now()).on], [named(id), id === 'dusk' ? '1' : null, title]);
         const p = await picture(`${scene}-${id}`); mean[id] = p.mean; for (const o of seen) same(`${scene}: ${title} is not ${o.title}`, differs(p, o.p) > 2000, true); seen.push({ title, p });
         same(`${scene}, ${title}: no error`, faults(), []);
       }
@@ -56,7 +57,7 @@ await lib.run(async () => {
     const offers = new Set(Object.values(scenes).flatMap((x) => x.lights));      // a light no scene offers has no words in the address
     for (const [id, l] of Object.entries(LIGHTS)) {
       if (!l.key || !offers.has(id)) continue; const asked = { lit: id, ...(l.moves === 'since' ? { sun: '90' } : l.moves ? { sun: '33,-50' } : {}), bright: '-20', warm: '35' }, words = Object.entries(asked).map(([k, v]) => `&${k}=${v}`).join('');
-      await open(`&scene=studio${words}`); same(`${words}: written again`, await said('lit', 'sun', 'bright', 'warm'), [id, asked.sun || null, '-20', '35']);
+      await open(`&scene=studio${words}`); same(`${words}: written again`, await said('lit', 'sun', 'bright', 'warm'), [named(id), asked.sun || null, '-20', '35']);
       const rows = Object.fromEntries((await now()).rows.map(([n, v]) => [n.replace(/^(Sun|Moon|Lamp|Window)/, 'It'), v]));
       same(`${words}: on the sliders`, rows, { ...(l.moves === 'since' ? { 'In the dark for': 90 } : l.moves === 'way' ? { 'It, which way': -50 } : l.moves ? { 'It, how high': 33, 'It, which way': -50 } : {}), Brightness: -20, Warmth: 35 });
     }
