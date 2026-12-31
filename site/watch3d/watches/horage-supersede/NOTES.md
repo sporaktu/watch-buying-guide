@@ -10,7 +10,8 @@ the Dual Time; brushed centre links and rubber straps are options of this same w
 
 ## What differs from the task
 - 39.5 mm is right. There is no reference number to give.
-- Thickness: 10.28 mm, from the Date page's own sentence and three press outlets. The same page's specification list says 9.85 mm.
+- Thickness: 10.28 mm, from the Date page's own sentence and the press. The same page's specification list said 10.28 up to its copy of August 2024 and
+  9.85 from that of March 2025. No page says what either measures.
 - The spec list and the manual say the bezel turns one way, the page's story says both ways. Built as one way: it turns
   anticlockwise on the page and never back.
 
@@ -19,9 +20,9 @@ Lead: Claude Opus 5.6, extra-high effort (research reading, dims, band, logo, ro
 Builders: three on Opus 5.6 (case with crown and end links; movement; bracelet and clasp). Runners on Haiku: maker's pages, press, baseline shots.
 
 ## What is modelled
-Mid-case with slanted brushed tops, a polished chamfer from nothing to 1.1 mm along each lug, lug screws, crown guards, screw-down crown with 16 teeth
-and the raised H; bezel with two rows of 60 polished lands parted by frosted cuts, polished quarter with cut marks, sunk frosted ring with raised
-bars, 30 and 45, lume pip; domed sapphire, brushed rehaut; sunray dial, applied markers, date frame and disc; three hands; the K2 movement in parts
+Mid-case with slanted brushed tops, a polished chamfer from nothing to 1.1 mm along each lug, lug screws, crown guards, screw-down crown with 16 teeth, flat-topped with sloping sides,
+and the raised H of twelve separate blocks; bezel with two rows of 60 polished lands parted by frosted cuts, polished quarter with cut marks, sunk frosted ring with raised
+bars, 30 and 45, lume pip; domed sapphire; a polished rehaut that shows the dial's blue, minute strokes and markers, painted on it; sunray dial, applied markers, date frame and disc; three hands; the K2 movement in parts
 behind sapphire; engraved case-back ring; bracelet of eight links a half with fixed centre bar in the end link; HMAC clasp with cover, pushers,
 adjusting slide and two blades.
 
@@ -43,7 +44,7 @@ page says nothing of the click, so one minute a click is [E].
 ## Lume
 | part | material | colour | source |
 |---|---|---|---|
-| markers, hands, seconds square | F.lume | blue | [M] |
+| markers, hands, seconds square | F.lume | turquoise | [R] three pictures of it glowing; the maker says blue |
 | bezel pip | F.pip | green | [M] |
 
 ## Tricks, stated

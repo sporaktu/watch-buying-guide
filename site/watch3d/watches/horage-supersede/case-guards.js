@@ -56,9 +56,11 @@ export function guards(add) { guard(1, add); guard(-1, add); }
 const TOOTH0 = 19.85, TOOTH1 = 21.95;             // [R] the teeth (crops/f3.png)
 const FLOOR = 2.7, END = 0.12;                    // [R] between the teeth (crops/crown1.png, 0.86 of the radius); [E] the bevel on their ends
 const CONE = [[2.62, 21.97], [2.13, 22.54]];      // [R] 0.86 and 0.69 of the radius
-const DISC = 2.07, DISC_X = 22.36, H_TALL = 2.6;  // [R], depth [E]; the H [R]
-// Half a tooth, [across, radius]: flat, small bevel, side, floor.
-const HALF = [[0.25, D.crownR], [0.3, D.crownR - 0.06], [0.36, FLOOR]];
+const DISC = 2.07, DISC_X = 22.36, H_TALL = 2.7;  // [R], depth [E]; the H [R]
+// Half a tooth, [across, radius]: a narrow flat, a small bevel, and a side that slopes to a thin valley. [R] A Blog to Watch 13, unrolled: 16 teeth,
+// the flat two fifths of the pitch and the valley a tenth.
+const HALF = [[0.22, D.crownR], [0.26, D.crownR - 0.04], [0.46, FLOOR]];
+const BLOCK = 0.78;                               // [R] the H's blocks stand apart: each this share of its place
 
 export function crown(add) {
   // Built about +Z with +Y up, then turned: +Z to +X (out of the case), +Y to +Z (towards the dial), so the H stands with the dial up.
@@ -83,5 +85,8 @@ export function crown(add) {
   put('polished', lathe([[[2.35, 18.2], [2.35, TOOTH0 + 0.05]]], { segs: 72 }));             // the tube
   const disc = lathe([[[DISC + 0.01, DISC_X], [1, DISC_X], [0, DISC_X]]], { segs: 72 });
   put('spark', disc);   // a dark mirror or bright by angle, as the photos show it; the H is satin, so it stays bright
-  for (const o of emblem(H_TALL)) put('frost', bevelPlate(o, DISC_X - 0.02, D.crownX1, 0.05));
+  for (const o of emblem(H_TALL)) {
+    const [cx, cy] = [0, 1].map((k) => (Math.min(...o.map((q) => q[k])) + Math.max(...o.map((q) => q[k]))) / 2);
+    put('frost', bevelPlate(o.map(([x, y]) => [cx + (x - cx) * BLOCK, cy + (y - cy) * BLOCK]), DISC_X - 0.02, D.crownX1, 0.08));
+  }
 }
