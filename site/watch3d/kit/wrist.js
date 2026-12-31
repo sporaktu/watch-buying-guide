@@ -19,6 +19,8 @@ import { makeRoom, DUSK, SUN } from './wrist-room.js';
 import { ringMetal } from './wrist-ring.js';
 import * as KYOTO from './wrist-kyoto.js';
 import * as STUDIO from './wrist-studio.js';
+import { makeGarden } from './wrist-garden.js';
+import { makeOffice } from './wrist-office.js';
 import { makeLightPanel } from './light-panel.js';
 import { makeDome } from './dome.js';
 import { LIGHTS, FIRST as PLAIN, lightOf, inWords, resolve, warmth, brighter, lumeAfter, makeEye } from './wrist-light.js';
@@ -73,6 +75,11 @@ export const SCENES = {
     lights: ['sun', 'window', 'overcast', 'golden', 'blue', 'moon', 'dark', 'desk', 'candle'], lit: { sun: { sun: [37, -141] }, window: { sun: [24, -26] }, golden: { sun: [12, -17] }, moon: { sun: [37, -141] } } },
   studio: { name: 'Studio, charcoal', said: 'Studio', word: 'Studio', make: () => STUDIO.makeStudio('charcoal'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, lights: ALL },
   stone: { name: 'Studio, stone', said: 'Pale studio', word: 'Stone', make: () => STUDIO.makeStudio('stone'), light: STUDIO.LIGHT, evening: STUDIO.EVENING, lights: ALL },
+  // These two have no day and evening of their own: `own` says which of the lights stand for them.
+  garden: { name: 'Garden path', said: 'Garden', make: makeGarden, light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['sun', 'blue'],
+    lights: ['sun', 'overcast', 'shade', 'golden', 'blue', 'moon', 'dark', 'street'], lit: { shade: { beyond: [2.1, 2.0, 1.75] }, blue: { lamps: 0.55 }, street: { lamps: 1 } } },
+  office: { name: 'Office', said: 'Office', make: makeOffice, light: STUDIO.LIGHT, evening: STUDIO.EVENING, own: ['office', 'desk'],
+    lights: ['office', 'window', 'desk', 'blue', 'dark'], lit: { office: { beyond: [1.75, 1.95, 2.15], lamps: 0.75 }, window: { beyond: [2.9, 3.1, 3.3], lamps: 0.55 }, desk: { beyond: [0.020, 0.026, 0.044], lamps: 0.42 }, blue: { beyond: [0.20, 0.27, 0.42], lamps: 0.16 }, dark: { beyond: [0.0016, 0.0019, 0.0027] } } },
 };
 export const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
@@ -1101,7 +1108,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {}, shirt: {}, cuff: {} }, chosen = {}, cloths = { of: '', keys: null, now: null, all: {} }; let hairs = null, styles_ = null;
   // Its light: a block of its own, which stands wherever it is put.
   const lights = makeLightPanel({ name: addSceneSection ? '' : 'Light', ask: (l, passing) => ask.look(l, passing), read() {
-    const c = shone(); return { lit: look.lit || (level > 0.5 ? 'dusk' : 'day'), lights: ['day', 'dusk', ...SCENES[look.scene].lights], stands: c ? c.stands : [0, 0], moves: c ? c.moves : '', since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
+    const c = shone(); return { lit: look.lit || (level > 0.5 ? 'dusk' : 'day'), lights: [...(SCENES[look.scene].own ? [] : ['day', 'dusk']), ...SCENES[look.scene].lights], stands: c ? c.stands : [0, 0], moves: c ? c.moves : '', since: look.sun ? look.sun[0] : 0, bright: look.bright, warm: look.warm };
   } });
   const makePress = (to, label, title, act) => { const b = document.createElement('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', label); b.addEventListener('click', act); to.append(b); return b; };
   {
@@ -1387,6 +1394,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     /** After the camera has been kept out of the arm and the watch: that was no zoom. */
     stands(target) { stood = camera.position.distanceTo(target); sat.copy(camera.position); got.copy(sat).sub(target).normalize(); },
     get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched,
+    /** The two lights that are day and night in a scene that has none of its own, or null. */
+    own(name = look.scene) { return (SCENES[name] || {}).own || null; },
     /** What of the light has changed since this was last asked: 'anew' (the stage's lamps, the watch's dressing, the night), 'lamps' or ''. */
     turned() { const t = turned; turned = ''; return t; },
     /** How far into the night the light chosen is, 0 to 1, or null where the room has its own day and evening. */

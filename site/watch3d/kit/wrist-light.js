@@ -64,7 +64,7 @@ export const RANGE = { high: [3, 86], way: [-180, 180], bright: [-100, 100], war
 /** The light in `asked` (?lit=, ?sun=, ?bright=, ?warm=), or `now`'s where it asks for none that is offered in the scene. lit '': the room's own day or evening. */
 export function lightOf(asked, now, scene) {
   const a = asked || {}, offered = (k) => has(LIGHTS, k) && !!LIGHTS[k].key && scene.lights.includes(k), said = a.lit !== null && a.lit !== undefined;
-  const lit = said ? (offered(a.lit) ? a.lit : '') : offered(now.lit) ? now.lit : '', same = lit === now.lit;
+  const lit = (said ? offered(a.lit) && a.lit : offered(now.lit) && now.lit) || (scene.own ? scene.own[0] : ''), same = lit === now.lit;
   const number = (v, r, was) => { if (v === 'usual') return 0; const n = v === null || v === undefined || v === '' ? NaN : Number(v); return Number.isFinite(n) ? Math.round(hold(n, ...r)) : was; };
   let sun = same && a.sun === undefined ? now.sun : null;
   if (lit && (typeof a.sun === 'string' || Array.isArray(a.sun))) {
@@ -114,9 +114,12 @@ export const WEARER = `float wearer( vec3 d ) {
 export const OPEN = `
   uniform vec3 zen, hor, ground, sunWay, lamp; uniform vec4 glow; uniform float src;
   ${BLAZE} ${WEARER}
-  vec3 openAt( vec3 d ) {
+  vec3 skyAt( vec3 d ) {
     float up = max( d.z, 0.0 ); vec3 c = mix( mix( hor, zen, pow( up, 0.55 ) ), ground, smoothstep( 0.02, -0.10, d.z ) );
-    float near = max( dot( d, sunWay ), 0.0 ); c += glow.rgb * ( pow( near, glow.w ) + 0.30 * pow( near, max( glow.w * 0.12, 1.5 ) ) ) * smoothstep( -0.12, 0.05, d.z );
+    float near = max( dot( d, sunWay ), 0.0 ); return c + glow.rgb * ( pow( near, glow.w ) + 0.30 * pow( near, max( glow.w * 0.12, 1.5 ) ) ) * smoothstep( -0.12, 0.05, d.z );
+  }
+  vec3 openAt( vec3 d ) {
+    vec3 c = skyAt( d );
     if ( src == 0.0 ) {      // what stands on the horizon out of doors, low and dark: it is what draws a line in polished steel
       float a = atan( d.x, d.y ), rise = 0.075 + 0.030 * sin( a * 3.0 + 0.7 ) + 0.022 * sin( a * 7.0 + 2.0 ) + 0.012 * sin( a * 17.0 );
       c = mix( c, ground * vec3( 0.46, 0.50, 0.47 ), smoothstep( rise + 0.010, rise - 0.010, d.z ) * smoothstep( -0.05, -0.02, d.z ) );
@@ -148,13 +151,35 @@ export const OPEN = `
     if ( src == 1.0 ) e += lamp * 0.062 * max( 0.35 + 0.65 * n.z, 0.0 ); else if ( src == 2.0 ) e += lamp * 0.22 * max( dot( n, sunWay ), 0.0 ); else if ( src > 2.5 ) e += lamp * ( src == 3.0 ? 0.022 : 0.012 ) * max( dot( n, sunWay ), 0.0 );
     return e;
   }`;
+/** After OPEN too. metal(c): light and dark pulled apart for metal, as in the other rooms (forSteel in wrist-room.js), round what the sky and the ground come to; most of
+ *  the sky's blue goes, or gold turns olive. */
+export const METAL = `
+  vec3 metal( vec3 c ) {
+    float l = max( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), middle = dot( 0.42 * hor + 0.30 * zen + 0.12 * ground, vec3( 0.2126, 0.7152, 0.0722 ) );
+    return mix( c, vec3( l ), mix( 0.2, 0.75, smoothstep( 0.0, 0.25, ( c.b - c.r ) / l ) ) ) * clamp( pow( l / middle, 0.8 ), 0.18, 1.7 );
+  }`;
+/** For a place made for these lights (wrist-garden.js, wrist-office.js), after OPEN. sunOn: the light with a shadow, on a white face square to it. beyond: what is
+ *  past the place, the sun on far trees or what a window shows. lamps: how much of its own lamps and screens is on. spread: how fast a shadow's edge softens
+ *  with the distance. held(p): how much of that light gets past the arm to p, as wrist-room.js draws the arm's shadow. */
+export const PLACE = `
+  uniform vec3 sunOn, beyond; uniform float lamps, spread, own; uniform mat3 toRoom;
+  float limb_( vec3 A, vec3 B, float ra, float rb, float m, float rc ) {
+    float far = max( dot( 0.5 * ( A + B ), sunWay ), 0.0 ), s = 0.004 + spread * far; if ( dot( B, sunWay ) < 0.0 && dot( A, sunWay ) < 0.0 ) return 1.0;
+    A -= dot( A, sunWay ) * sunWay; B -= dot( B, sunWay ) * sunWay; vec3 w = B - A; float u = clamp( - dot( A, w ) / max( dot( w, w ), 1e-5 ), 0.0, 1.0 ), r = u < m ? mix( ra, rb, u / m ) : rc;
+    return mix( 1.0 - min( 1.0, r / s * 1.2 ), 1.0, smoothstep( r - s, r + s, length( A + u * w ) ) );
+  }
+  float held( vec3 p ) {
+    vec3 E = toRoom * own * vec3( -0.285, -0.001, -0.041 ) - p;
+    return min( limb_( E, toRoom * own * vec3( 0.15, -0.005, -0.012 ) - p, 0.047 * own, 0.031 * own, 0.633, 0.042 * own ), limb_( E, toRoom * own * vec3( -0.76, -0.181, 0.059 ) - p, 0.047 * own, 0.06 * own, 1.0, 0.06 * own ) );
+  }`;
 /** The uniforms of both kinds of room, and how a resolved light fills them. */
 export const makeShine = () => ({ byDay: { value: new THREE.Vector3() }, byDusk: { value: new THREE.Vector3() }, bySun: { value: 1 }, zen: { value: new THREE.Vector3() }, hor: { value: new THREE.Vector3() }, ground: { value: new THREE.Vector3() }, sunWay: { value: new THREE.Vector3(0, 0, 1) }, hot: { value: new THREE.Vector3() },
-  lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, sunOn: { value: new THREE.Vector3() } });
+  lamp: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector4(0, 0, 0, 1) }, src: { value: 0 }, sunOn: { value: new THREE.Vector3() }, beyond: { value: new THREE.Vector3() }, lamps: { value: 0 }, spread: { value: 0 } });
 export function shine(u, l) {
   if (l.room) { u.byDay.value.set(...l.room.day); u.byDusk.value.set(...l.room.dusk); u.bySun.value = l.room.sun; }
   for (const k of ['zen', 'hor', 'ground', 'lamp']) u[k].value.set(...l.open[k]);
   u.glow.value.set(...l.open.glow); u.src.value = l.open.src; u.sunWay.value.set(...l.dir); u.hot.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.hot || 0); u.sunOn.value.set(l.key.color.r, l.key.color.g, l.key.color.b).multiplyScalar(l.key.share * 2.3 / Math.PI);
+  u.beyond.value.set(...(l.beyond || l.open.hor)); u.lamps.value = l.lamps || 0; u.spread.value = Math.tan((l.key.wide || 40) * D / 2);
 }
 
 /** What a room's shader needs to be drawn in any light: its own text, twice. By day (dusk 0) it is what comes in at the windows, at
