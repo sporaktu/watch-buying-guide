@@ -46,11 +46,11 @@ function slab(K, outline, t0, t1, e, at, [edge, f0, f1], holes = []) {
   for (const [t, s, f] of [[t0, -1, f0], [t1, 1, f1]]) if (f) K.poly(f, inset(ccw(outline), e).map(q => at(...q, t)), dir(0, 0, s), 1, holes.map(h => inset(ccw(h), -e).map(q => at(...q, t))));
 }
 /** Sunk blocks in a face at h looking towards s (+1 out, -1 in): their dark walls and grey grained floors. */
-function sunk(K, blocks, h, s, deep) {
+function sunk(K, blocks, h, s, deep, floor = 'brushedAO') {
   for (const b of blocks) {
     const c = wrap(ccw(b)), low = h - s * deep;
     K.strip('brushedAO', c.map(([x, a]) => [x, a, h, 0.35]), c.map(([x, a]) => [x, a, low, 0.12]), (m, i) => [-(c[i + 1][1] - c[i][1]), c[i + 1][0] - c[i][0], 0]);
-    K.poly('brushedAO', b.map(([x, a]) => [x, a, low, 0.7]), [0, 0, s], 1);
+    K.poly(floor, b.map(([x, a]) => [x, a, low, 0.7]), [0, 0, s], 1);
   }
 }
 /** A round pin across the band. */
@@ -97,7 +97,7 @@ export function buildClasp({ M, F, report = {} }) {
     return b.map(q => [c[0] + (q[0] - c[0]) * EMB.block, c[1] + (q[1] - c[1]) * EMB.block + EMB.at]);
   });
   K.poly('brushedAO', rim.map(q => [...q, TOP]), [0, 0, 1], 1, H.map(b => b.map(q => [...q, TOP])));
-  sunk(K, H, TOP, 1, EMB.deep);
+  sunk(K, H, TOP, 1, EMB.deep, 'frost');      // [R] matt, so it reads paler than the brushing on most photographs
   const o = wrap(plan), side = (z) => (m, i) => { const l = Math.hypot(o[i + 1][0] - o[i][0], o[i + 1][1] - o[i][1]) || 1; return [(o[i + 1][1] - o[i][1]) / l, -(o[i + 1][0] - o[i][0]) / l, z]; };
   const lip = o.map(q => [...q, TOP - depth(q)]);
   K.strip('bright', wrap(rim).map(q => [...q, TOP]), lip, side(1));

@@ -82,6 +82,9 @@ commands:
               grep -q 'http-equiv="Content-Security-Policy"' "$page" || { echo "$page: CSP meta tag missing"; exit 1; }
             done
       - run:
+          name: Check that phones keep the kit's own pictures
+          command: node tools/phone-metal-check.mjs --quick
+      - run:
           name: Compute bake-check cache key
           command: |
             node --input-type=module -e '
