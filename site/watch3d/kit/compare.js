@@ -16,6 +16,10 @@ import { pickQuality, stepDown } from './quality.js';
 const TINTS = ['#ffa62b', '#4fb4ff', '#43dd8f', '#ee7fd0'];
 const TINT_NAMES = ['orange', 'blue', 'green', 'pink'];
 const VIEW_NAMES = { hero: 'Three-quarter', front: 'Front', side9: 'Side, from 9', side3: 'Side, from 3', from12: 'From 12', from6: 'From 6', back: 'Back' };
+const WRIST_STOP_LIST = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side', 'lift'], ['cuff', 'Cuff']];
+const WRIST_STOP_IDS = WRIST_STOP_LIST.map(([id]) => id);
+const WRIST_LOOK_KEYS = ['scene', 'lit', 'sun', 'bright', 'warm', 'arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff'];
+const HAND_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M8 22v-3.500L3.500 13.500a1.500 1.500 0 0 1 2.300-1.900L8 13.500V5a1.300 1.300 0 0 1 2.600 0v5.500V3.300a1.300 1.300 0 0 1 2.600 0v7.200V4.300a1.300 1.300 0 0 1 2.600 0v6.700V7a1.300 1.300 0 0 1 2.600 0v9l-1.900 3v3"/></svg>';
 const STYLES = [['solid', 'Solid'], ['clear', 'See-through'], ['outline', 'Outline']];
 const STEP = 1.35;
 
@@ -49,11 +53,26 @@ export function readCompare(search, ids) {
   const items = asked.split(',').map((t) => { const [id, choice] = t.trim().split('~'); return { id, choice: choice || null }; }).filter(x => ids.includes(x.id));
   if (!items.length) return null;
   const bands = q.get('bracelets') !== 'off';
+  const wn = Number(q.get('wrist'));
+  const wrist = wn === 1 ? true : wn > 1 ? wn : false;
+  const wfrom = q.get('from');
+  const wristStop = wrist && WRIST_STOP_IDS.includes(wfrom) ? wfrom : 'wearer';
+  const wristLook = {};
+  if (wrist) {
+    for (const k of WRIST_LOOK_KEYS) if (q.get(k)) wristLook[k] = q.get(k);
+    for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';
+    if (wristLook.ring) wristLook.wear ||= 'new';
+    if (wrist > 1 && !wristLook.arm) wristLook.arm = 'm';
+    if (wrist > 1 && !wristLook.shirt) wristLook.shirt = 'tee';
+    if (wristLook.shirt) { wristLook.usual = 'usual'; if (!wristLook.cuff) wristLook.cuff = 'back'; }
+    if (wrist > 1 && !wristLook.hair) wristLook.hair = 'usual';
+  }
   return {
-    items, mode: q.get('mode') === 'overlay' ? 'overlay' : 'side', linked: q.get('turn') !== 'free',
+    items, mode: !wrist && q.get('mode') === 'overlay' ? 'overlay' : 'side', linked: q.get('turn') !== 'free',
     view: Object.hasOwn(VIEWS, q.get('view') || '') ? q.get('view') : null,
     align: q.get('align') === 'middle' ? 'middle' : 'back', bands, night: q.get('night') === '1',
     poses: parsePoses(q.get('pose'), bands),
+    wrist, wristStop, wristLook,
   };
 }
 
@@ -120,8 +139,12 @@ export async function openCompare(page) {
   const ui = new Map();   // seat -> its tile, its row in the overlay's panel, and their parts
 
   // ---- The bars ------------------------------------------------------------------------------------------------------
+  const worn = choice('Watch only or on the wrist', [['watch', 'Watch only'], ['wrist', 'On wrist']], (v) => setWrist(v === 'wrist', { push: true }));
+  worn.el.classList.add('cmp-worn'); worn.el.title = 'Watch only or worn on the same wrist (W)';
   const modes = choice('How the watches are shown', [['side', 'Side by side'], ['overlay', 'Overlay']], setMode);
+  modes.el.classList.add('cmp-modes');
   const link = choice('How they turn', [['on', 'Linked'], ['off', 'Free']], (l) => setLinked(l === 'on'));
+  link.el.classList.add('cmp-link');
   link.el.title = 'Linked moves them all together. Free moves each one on its own (L)';
   const add = button('cmp-add', 'Add a watch', () => openList(!list.shown));
   const bandBtn = button('cmp-band', 'Hide bracelets', () => { bench.bands = !bench.bands; sync(); });
@@ -130,16 +153,19 @@ export async function openCompare(page) {
   const shareBox = el('span', 'cmp-share'), shareBtn = button('share-btn', 'Copy link to this comparison', () => page.share(shareBtn, shareBox), el('span', 'share-lbl', 'Copy link'));
   shareBox.append(shareBtn);
   const leaveBtn = button('cmp-lb cmp-x', 'Close the comparison (C or Esc)', leave, '×', 'Close');
-  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), modes.el, link.el, bandBtn, add, el('span', 'cmp-gap'), fullBtn, shareBox, leaveBtn);
+  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), worn.el, modes.el, link.el, bandBtn, add, el('span', 'cmp-gap'), fullBtn, shareBox, leaveBtn);
 
   const views = viewTiles(Object.entries(VIEW_NAMES), (n) => setView(n));
+  const wristViews = viewTiles(WRIST_STOP_LIST, (n) => setWristStop(n));
+  wristViews.el.hidden = true;
   const turnBtn = button('cmp-lb', 'Turn slowly (space)', () => turn(!bench.touched?.turning), icon(PLAY, SOLID), 'Turn');
-  const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', () => setView(viewNow() || 'hero'), '↺', 'Reset'), turnBtn);
+  const resetView = () => { if (bench.wrist) setWristStop(bench.touched?.wristPose?.stop || bench.wristStop); else setView(viewNow() || 'hero'); };
+  const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', resetView, '↺', 'Reset'), turnBtn);
   const match = button('cmp-match', 'Match the zoom', matchZoom);
   const foot = el('div', 'cmp-foot', match);
 
   // Scene and Camera, as in the single view (js/side-menu.js), at the left edge or over the foot of an upright screen. One menu
-  // is open at a time: they, Configure and the list each close the others.
+  // is open at a time: they, Wrist settings, Configure and the list each close the others.
   const sideMenu = (id, title, key, hint) => {
     const b = button('cmp-side-b', title, () => openSide(m)); b.insertAdjacentHTML('afterbegin', mark(id)); b.title = `${hint} (${key})`; b.setAttribute('aria-keyshortcuts', key);
     const m = makeSideMenu({ id: `cmp${title}`, title, button: () => b, told: () => { b.setAttribute('aria-expanded', String(m.shown)); root.classList.toggle('sided', sideMenus.some((x) => x.shown)); layout(); } });
@@ -147,12 +173,66 @@ export async function openCompare(page) {
   };
   const sideMenus = [sideMenu('scene', 'Scene', 'S', 'The light'), sideMenu('camera', 'Camera', 'V', 'Where you look from')], [sceneMenu, cameraMenu] = sideMenus;
   const lights = lightTiles((to) => setLight(to)), hours = hourTiles((night) => setNight(night));
-  sceneMenu.section('light', 'Light', lights.el, hours.el, el('p', 'sm-note', 'At night the lights go out, and the lume shows.'));
+  const ownLight = sceneMenu.section('light', 'Light', lights.el, hours.el, el('p', 'sm-note', 'At night the lights go out, and the lume shows.'));
+  let givenScene = [];
+  function dressRooms(row) {
+    if (row.classList.contains('sm-rooms')) return;
+    row.classList.add('sm-rooms');
+    const base = window.WBM_BASE || document.documentElement.dataset.root || './';
+    for (const b of row.querySelectorAll('[data-scene]')) {
+      const i = new Image(144, 90); i.alt = ''; i.loading = 'lazy'; i.onerror = () => i.remove();
+      i.src = `${base}watch3d/scenes/${b.dataset.scene}.webp`;
+      b.replaceChildren(i, el('span', '', b.title));
+    }
+  }
+  function drawScene() {
+    if (!bench) return;
+    const next = bench.sceneSections || [];
+    for (const g of givenScene) if (!next.some((n) => n.el === g.el)) g.sec.el.remove();
+    givenScene = next.map((n) => {
+      const had = givenScene.find((g) => g.el === n.el);
+      if (had) { had.sec.hidden = !n.shown; return had; }
+      if (n.id === 'room') dressRooms(n.el);
+      const sec = sceneMenu.section(`stage-${n.id}`, n.name, n.el);
+      sec.hidden = !n.shown;
+      if (n.id === 'room') ownLight.el.before(sec.el);
+      else if (n.id === 'light') ownLight.el.after(sec.el);
+      return { id: n.id, el: n.el, sec };
+    });
+    ownLight.hidden = givenScene.some((g) => g.id === 'light' && !g.sec.hidden);
+    sceneMenu.b.title = bench.wrist ? 'Scene: the room and the light (S)' : 'The light (S)';
+  }
   zoomers.className = 'sm-grid sm-moves'; for (const b of zoomers.children) b.className = 'sm-tile';
-  cameraMenu.section('where', 'Angle', views.el); cameraMenu.section('move', 'Zoom and turn', zoomers);
-  foot.prepend(el('div', 'btn-set', ...sideMenus.map((m) => m.b)));
+  const camWhere = cameraMenu.section('where', 'Angle', views.el, wristViews.el);
+  cameraMenu.section('move', 'Zoom and turn', zoomers);
+
+  // Wrist settings: docked in the Configure slot (right side on desktop, bottom dock on portrait phone), mutually exclusive with Scene, Camera and Configure.
+  let wristOptsOpen = false;
+  const wristSetBtn = button('cmp-side-b cmp-wrist-set', 'Wrist settings: arm, size, sleeve, cuff, skin tone, hair and wedding band', () => openWristOpts(!wristOptsOpen), el('span', 'cmp-ws-w', 'Wrist', el('span', 'cmp-ws-w2', ' settings')));
+  wristSetBtn.insertAdjacentHTML('afterbegin', HAND_ICON);
+  wristSetBtn.setAttribute('aria-expanded', 'false'); wristSetBtn.setAttribute('aria-controls', 'cmpWristOpts'); wristSetBtn.hidden = true;
+  const wristOptsClose = button('wo-x', 'Close Wrist settings', () => { openWristOpts(false); refocus(wristSetBtn); }, '×');
+  const wristOptsBody = el('div', 'wo-body');
+  const wristOpts = el('div', 'cmp-wrist-opts', el('div', 'wo-head', el('b', '', 'Wrist settings'), wristOptsClose), wristOptsBody);
+  wristOpts.id = 'cmpWristOpts'; wristOpts.hidden = true; wristOpts.setAttribute('role', 'group'); wristOpts.setAttribute('aria-label', 'Wrist settings');
+
+  foot.prepend(el('div', 'btn-set', ...sideMenus.map((m) => m.b), wristSetBtn));
   const closeSides = (but) => { for (const m of sideMenus) if (m !== but) m.close(); };
-  function openSide(m) { if (m.shown) { m.close(true); return; } openOptions(null, true); openList(false); closeSides(m); m.open(); }
+  function openSide(m) { if (m.shown) { m.close(true); return; } openOptions(null, true); openWristOpts(false); openList(false); closeSides(m); m.open(); }
+  function openWristOpts(open) {
+    if (!bench || !bench.wrist) open = false;
+    if (open) { openOptions(null, true); openList(false); closeSides(); }
+    if (open && bench.wristChoices && bench.wristChoices.parentElement !== wristOptsBody) {
+      bench.wristChoices.style.display = 'flex';
+      wristOptsBody.replaceChildren(bench.wristChoices);
+    }
+    wristOptsOpen = !!open;
+    wristOpts.hidden = !wristOptsOpen;
+    root.classList.toggle('wrist-configuring', wristOptsOpen);
+    wristSetBtn.setAttribute('aria-expanded', wristOptsOpen ? 'true' : 'false');
+    layout();
+    if (wristOptsOpen) wristOptsClose.focus({ preventScroll: true });
+  }
 
   // The overlay's panel: what holds for all, then a row for each watch.
   const aligns = choice('Line the watches up by', [['back', 'Case backs'], ['middle', 'Case middles']], (a) => { bench.align = a; sync(); });
@@ -170,7 +250,7 @@ export async function openCompare(page) {
   const onPrices = () => { list.refresh(); for (const s of ui.keys()) { cost(s); ui.get(s).picker?.priced(); } layout(); };
   document.addEventListener('wbm-prices', onPrices);
 
-  const root = el('div', 'cmp', bar, stage, side, sceneMenu.el, cameraMenu.el, foot, live);
+  const root = el('div', 'cmp', bar, stage, side, wristOpts, sceneMenu.el, cameraMenu.el, foot, live);
   root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Compare watches');
   // Over the whole page, which is out of reach meanwhile.
   const behind = [...document.body.children].filter(e => !e.inert);
@@ -436,7 +516,7 @@ export async function openCompare(page) {
       layout(); sync();
       return;
     }
-    openList(false); closeSides();
+    openList(false); openWristOpts(false); closeSides();
     p.picker ||= makePicker({
       onPick: (ref, words) => change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
       priceOf: (ref) => (page.prices() ? page.prices().short(soldBy(seat, ref), { ref }) : ''),
@@ -473,7 +553,7 @@ export async function openCompare(page) {
   }
   function openList(open) {
     if (open && bench.seats.length >= most) return;
-    if (open) { openOptions(null, true); closeSides(); }
+    if (open) { openOptions(null, true); openWristOpts(false); closeSides(); }
     if (open) list.open(); else list.close();
   }
   let noted = 0;
@@ -482,18 +562,56 @@ export async function openCompare(page) {
 
   // ---- Settings ------------------------------------------------------------------------------------------------------
   function touch(seat) { bench.touch(seat); if (!bench.linked) sync(); }
-  function setMode(m) { if (m === bench.mode) return; bench.mode = m; openOptions(null, true); layout(); sync(); if (!document.activeElement?.offsetWidth || document.activeElement === document.body) refocus(); say(m === 'overlay' ? 'Overlay' : 'Side by side'); }
+  async function setWrist(on, opts = {}) {
+    if (!bench || closed) return;
+    const same = !!on === bench.wrist;
+    if (same && !opts.force) return;
+    if (on && bench.mode === 'overlay') bench.mode = 'side';
+    if (!on) openWristOpts(false);
+    const ok = await bench.setWrist(on, opts);
+    if (!ok || closed) return;
+    drawScene();
+    layout();
+    sync({ push: !!opts.push, skipAddress: !!opts.skipAddress });
+    if (!opts.silent) say(on ? 'On the wrist' : 'Watch only');
+  }
+  function setWristStop(stop) {
+    if (!bench || !bench.wrist) return;
+    bench.setWristStop(stop);
+    sync();
+  }
+  function setMode(m) {
+    if (m === bench.mode) return;
+    if (m === 'overlay' && bench.wrist) {
+      openWristOpts(false);
+      bench.setWrist(false).then((ok) => {
+        if (!ok || closed) return;
+        bench.mode = 'overlay';
+        drawScene(); openOptions(null, true); layout(); sync({ push: true });
+        say('Watch only, overlay');
+      });
+      return;
+    }
+    bench.mode = m; openOptions(null, true); layout(); sync();
+    if (!document.activeElement?.offsetWidth || document.activeElement === document.body) refocus();
+    say(m === 'overlay' ? 'Overlay' : 'Side by side');
+  }
   const moving = () => (bench.linked || bench.mode === 'overlay' ? bench.seats : [bench.touched]).filter(Boolean);
   const viewed = (name) => { for (const s of moving()) s.view = name; };
   const viewNow = () => bench.touched?.view ?? 'hero';
   function setLinked(on) { const v = viewNow(); bench.link(on); if (on) viewed(v); sync(); say(on ? 'Linked. They turn together.' : 'Free. Each turns on its own.'); }
   function setNight(on) { bench.setNight(on); sync(); }
+  function turnNight() { bench.turnNight(); sync(); }
   function setLight(to) { bench.setLight(to); page.onLight?.(to); if (bench.night) bench.setNight(false); sync(); }      // either is a light by day
   function setView(name) { const s = bench.touched; if (s) { viewed(name); bench.setTurning(s, false); bench.fly(s, name); } sync(); }
   function turn(on) { if (bench.touched) bench.setTurning(bench.touched, on); if (on) viewed(''); sync(); }
   function zoom(f, seat = bench.touched, x, y) { if (seat) bench.zoomBy(seat, f, x, y); }
-  function matchZoom() { const z = bench.touched.pose.zoom; for (const s of bench.seats) s.pose.zoom = z; bench.poke(); sync(); }
-  function byHand() { if (viewNow()) { viewed(''); sync(); } }
+  function matchZoom() {
+    if (bench.wrist) { const z = bench.touched.wristPose.zoom; for (const s of bench.seats) s.wristPose.zoom = z; }
+    else { const z = bench.touched.pose.zoom; for (const s of bench.seats) s.pose.zoom = z; }
+    bench.poke(); sync();
+  }
+  function byHand() { if (!bench.wrist && viewNow()) { viewed(''); sync(); } }
   // The page may have been in full screen already, with this over it.
   function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(() => {}); }
   function syncFull() { press(fullBtn, !!document.fullscreenElement); }
@@ -538,17 +656,27 @@ export async function openCompare(page) {
       if (!p.ring.hidden) p.tile.style.setProperty('--ring', `${(SIZES[s.id]?.diameter || 40) * k}px`);
       if (!p.ring.hidden) p.ring.style.width = p.ring.style.height = `${(SIZES[s.id]?.diameter || 40) * k}px`;
     }
-    const zooms = bench.seats.map(s => s.pose.zoom), apart = Math.max(...zooms) / Math.min(...zooms) > 1.005;
+    const zooms = bench.seats.map(s => (bench.wrist ? s.wristPose?.zoom : s.pose.zoom) || 1), apart = zooms.length > 1 && Math.max(...zooms) / Math.min(...zooms) > 1.005;
     match.hidden = !(apart && bench.mode === 'side');
   }
-  function sync() {
+  function sync(opts = {}) {
     if (closed) return;
-    const m = bench.mode, over = m === 'overlay', free = !over && !bench.linked, n = bench.seats.length;
-    modes.set(m); aligns.set(bench.align); views.set(viewNow());
-    root.classList.toggle('free', free); root.classList.toggle('lit', page.classic && !bench.night);
+    const onWrist = bench.wrist, m = bench.mode, over = m === 'overlay', free = !over && !bench.linked, n = bench.seats.length;
+    worn.set(onWrist ? 'wrist' : 'watch');
+    modes.set(m); aligns.set(bench.align);
+    views.el.hidden = onWrist; wristViews.el.hidden = !onWrist;
+    camWhere.name(onWrist ? 'Where you look from' : 'Angle');
+    views.set(onWrist ? '' : viewNow());
+    wristViews.set(onWrist ? (bench.touched?.wristPose?.stop || bench.wristStop) : '');
+    root.classList.toggle('on-wrist', onWrist);
+    root.classList.toggle('free', free); root.classList.toggle('lit', !onWrist && page.classic && !bench.night);
     side.hidden = !over; link.el.hidden = over; link.set(bench.linked ? 'on' : 'off');
+    bandBtn.hidden = onWrist;
     bandBtn.textContent = bench.bands ? 'Hide bracelets' : 'Show bracelets';
-    lights.set(bench.light); hours.set(bench.night);
+    wristSetBtn.hidden = !onWrist;
+    if (!onWrist && wristOptsOpen) openWristOpts(false);
+    drawScene();
+    lights.set(onWrist ? '' : bench.light); hours.set(bench.night);
     add.disabled = n >= most; add.title = n >= most ? `This screen fits ${most} watches` : '';
     const going = !!bench.touched?.turning;
     turnFace(turnBtn, going);
@@ -569,7 +697,7 @@ export async function openCompare(page) {
       p.style.set(s.style); p.range.value = Math.round(s.opacity * 100); p.pct.textContent = `${p.range.value}%`;
     }
     layoutSoon();
-    address();
+    if (!opts.skipAddress) address(opts);
   }
   let soon = 0;
   const layoutSoon = () => { cancelAnimationFrame(soon); soon = requestAnimationFrame(layout); };   // a label may have grown
@@ -580,31 +708,79 @@ export async function openCompare(page) {
   function queryString() {
     if (!bench.seats.length) return '';
     const over = bench.mode === 'overlay', q = [`compare=${bench.seats.map(itemOf).join(',')}`];
+    if (bench.wrist) {
+      const w = bench.wristState;
+      q.push(`wrist=${w ? w.mm : 193}`);
+      if (w) {
+        if (w.stop && w.stop !== 'wearer') q.push(`from=${w.stop}`);
+        if (w.arm && w.arm !== 'm') q.push(`arm=${w.arm}`);
+        if (w.scene) q.push(`scene=${w.scene}`);
+        if (w.skin) q.push(`skin=${w.skin}`);
+        if (w.ring) q.push(`ring=${w.ring}`);
+        if (w.wear === 'worn') q.push('wear=worn');
+        if (w.shirt) q.push(`shirt=${w.shirt}`);
+        if (w.shirt && w.shirt !== 'none' && w.cloth) q.push(`cloth=${w.cloth}`);
+        if (w.cuffed && w.cuff) q.push(`cuff=${w.cuff}`);
+        if (!w.plainHair && typeof w.hair === 'number') q.push(`hair=${w.hair}`);
+        if (w.words) for (const [k, v] of Object.entries(w.words)) q.push(`${k}=${encodeURIComponent(v)}`);
+      }
+    }
     if (over) q.push('mode=overlay');
     if (!bench.linked) q.push('turn=free');
-    const v = viewNow();
-    if (v && v !== 'hero' && bench.seats.every(s => s.view === v)) q.push(`view=${v}`);
-    if (bench.align === 'middle') q.push('align=middle');
-    if (!bench.bands) q.push('bracelets=off');
+    if (!bench.wrist) {
+      const v = viewNow();
+      if (v && v !== 'hero' && bench.seats.every(s => s.view === v)) q.push(`view=${v}`);
+      if (bench.align === 'middle') q.push('align=middle');
+      if (!bench.bands) q.push('bracelets=off');
+    }
     if (bench.night) q.push('night=1');
     return q.join('&');
   }
-  function address() {
+  function address(opts) {
     if (!bench.seats.length) { if (first) page.onAddress(first, ''); return; }
     first = bench.seats[0].id;
-    page.onAddress(bench.seats[0].id, queryString());
+    page.onAddress(bench.seats[0].id, queryString(), opts);
   }
   function snapshot() {
     if (!bench || !bench.seats.length) return null;
     return {
-      mode: bench.mode, linked: bench.linked, bands: bench.bands,
+      mode: bench.mode, wrist: bench.wrist, wristStop: bench.wristStop,
+      wristState: bench.wrist ? bench.wristState : null,
+      linked: bench.linked, bands: bench.bands,
       touched: Math.max(0, bench.seats.indexOf(bench.touched)),
       seats: bench.seats.map((s) => ({
         view: s.view,
         pose: { up: s.pose.up, az: s.pose.az, el: s.pose.el, zoom: s.flight ? s.flight.zoom[1] : s.pose.zoom, at: [...(s.flight ? s.flight.at[1] : s.pose.at)] },
+        wristPose: s.wristPose ? { ...s.wristPose, at: [...s.wristPose.at] } : null,
         turning: !!s.turning, shown: !!s.shown, style: s.style, opacity: s.opacity, tint: s.tint,
       })),
     };
+  }
+  /** Applies an address change in place (Back/Forward across Watch only <-> On wrist or mode switches) without reloading watches. */
+  function apply(search) {
+    if (closed || !bench || !page.ids) return false;
+    const next = readCompare(search, page.ids);
+    if (!next || next.items.length !== bench.seats.length) return false;
+    const sameWatches = next.items.every((x, i) => {
+      const s = bench.seats[i];
+      if (!s || s.id !== x.id) return false;
+      const curChoice = s.sold ? (s.ref !== s.sold.firstOf(s.id).ref ? s.ref : null) : !s.group ? s.asked : s.straps && s.strap !== s.straps[0].id ? s.strap : null;
+      return (curChoice || null) === (x.choice || null);
+    });
+    if (!sameWatches) return false;
+    bench.mode = next.mode;
+    bench.link(next.linked);
+    bench.align = next.align;
+    bench.bands = next.bands;
+    if (bench.night !== next.night) bench.setNight(next.night, true);
+    if (next.wrist !== bench.wrist) {
+      setWrist(!!next.wrist, { mm: next.wrist, stop: next.wristStop, look: next.wristLook, skipAddress: true, silent: true });
+    } else if (next.wrist) {
+      bench.setWrist(true, { mm: next.wrist, stop: next.wristStop, look: next.wristLook, keepPoses: true }).then(() => { if (!closed) { drawScene(); sync({ skipAddress: true }); } });
+    } else {
+      sync({ skipAddress: true });
+    }
+    return true;
   }
   function openWrist(seat) {
     if (closed || !page.onWrist) return;
@@ -616,6 +792,7 @@ export async function openCompare(page) {
       ref: seat.want?.ref ?? (seat.sold ? seat.ref : (!seat.group ? seat.asked : null)),
       strap: seat.want?.strap ?? (seat.straps ? seat.strap : (!seat.group ? seat.asked : null)),
       night: bench.night, bands: bench.bands,
+      wrist: bench.wrist ? bench.wristState : null,
       full: document.fullscreenElement === root || document.fullscreenElement === document.documentElement,
       query, snap,
     };
@@ -677,29 +854,30 @@ export async function openCompare(page) {
     if (bench.touched !== seat) touch(seat);
     zoom(Math.exp(-Math.max(-0.7, Math.min(0.7, dy * rate))), seat, ev.clientX - r.x, ev.clientY - r.y);
   }, { passive: false });
-  tiles.addEventListener('dblclick', (ev) => { if (!ev.target.closest('button,select')) { touch(seatOf(ev.target)); setView('hero'); } });
+  tiles.addEventListener('dblclick', (ev) => { if (!ev.target.closest('button,select')) { touch(seatOf(ev.target)); resetView(); } });
   tiles.addEventListener('focusin', (ev) => { const s = seatOf(ev.target); if (s && s !== bench.touched) touch(s); });
 
   const onKey = (ev) => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'Escape') {
       if (ev.defaultPrevented) return;
-      if (list.shown && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else if (sideMenus.some((m) => m.shown)) sideMenus.find((m) => m.shown).close(true); else leave();
+      if (list.shown && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else if (wristOptsOpen) { openWristOpts(false); refocus(wristSetBtn); } else if (sideMenus.some((m) => m.shown)) sideMenus.find((m) => m.shown).close(true); else leave();
       ev.preventDefault(); return;
     }
     const asked = sideMenus.find((m) => m.key === ev.key.toLowerCase());
     if (asked && !ev.target.closest('input,select')) { if (!ev.repeat) openSide(asked); ev.preventDefault(); return; }
-    if (ev.target.closest('input,select,.watch-opts,.share-pop')) return;
+    if (ev.target.closest('input,select,.watch-opts,.cmp-wrist-opts,.share-pop')) return;
     const s = bench.touched, k = ev.key.toLowerCase(), onTile = !ev.target.closest('button');
     const arrow = { arrowleft: [-10, 0], arrowright: [10, 0], arrowup: [0, 10], arrowdown: [0, -10] }[k];
     if (k === 'c') leave();
-    else if (k === 'n') setNight(!bench.night);
+    else if (k === 'w') setWrist(!bench.wrist, { push: true });
+    else if (k === 'n') turnNight();
     else if (k === 'f' && !fullBtn.hidden) toggleFull();
     else if (k === 'o') setMode(bench.mode === 'side' ? 'overlay' : 'side');
     else if (k === 'l' && bench.mode === 'side') setLinked(!bench.linked);
     else if (k === '+' || k === '=') zoom(STEP);
     else if (k === '-' || k === '_') zoom(1 / STEP);
-    else if (k === '0') setView(viewNow() || 'hero');
+    else if (k === '0') resetView();
     else if (k === ' ' && onTile) turn(!s?.turning);
     else if (arrow && onTile && s) { bench.turnBy(s, ...arrow); byHand(); }
     else return;
@@ -719,6 +897,13 @@ export async function openCompare(page) {
       onError: (seat, err) => { console.error('A watch stopped: its code threw.', err); gone(seat); note(`The ${page.nameOf(seat.id)} stopped.`); },
       onLost: () => { stepDown(pickQuality().id); note('The device shut down the 3D graphics, most likely because it ran out of memory (W4). Close the comparison and open it again.'); },
       onFrame: measures,
+      onSceneSections: () => { if (!closed) drawScene(); },
+      onWristSetting: (what) => {
+        if (!bench || closed) return;
+        if (what.type === 'stop') setWristStop(what.stop);
+        else if (what.type === 'size') { bench.setWristSize(what.mm); sync(); }
+        else if (what.type === 'look') bench.setWristLook(what.look, what.passing).then(() => { if (!closed) { drawScene(); sync({ skipAddress: !!what.passing }); } });
+      },
     });
   } catch (err) { close(); throw err; }
   if (closed) { bench.dispose(); return { close, report: () => null }; }
@@ -731,6 +916,10 @@ export async function openCompare(page) {
   if (ask.items.length > most) note(`This screen fits ${most} watches, so you’re seeing the first ${most}.`);
   begun = true;
   const snap = page.snap, poses = ask.poses;
+  if (ask.wrist) {
+    await bench.setWrist(true, { mm: ask.wrist, stop: ask.wristStop, look: ask.wristLook });
+    if (closed) return { close, report: () => null };
+  }
   bench.seats.forEach((x, i) => {
     const st = snap?.seats?.[i];
     if (st) {
@@ -738,17 +927,19 @@ export async function openCompare(page) {
       if (typeof st.shown === 'boolean') x.shown = st.shown;
       if (st.style && STYLES.some(([k]) => k === st.style)) x.style = st.style;
       if (typeof st.opacity === 'number' && Number.isFinite(st.opacity)) x.opacity = Math.max(0.05, Math.min(1, st.opacity));
-      if (st.pose) bench.fly(x, st.pose, true); else bench.fly(x, x.view || 'hero', true);
+      if (st.wristPose && bench.wrist) bench.fly(x, st.wristPose, true);
+      else if (st.pose) bench.fly(x, st.pose, true);
+      else bench.fly(x, x.view || 'hero', true);
       if (st.turning) bench.setTurning(x, true);
-    } else if (poses && (poses[i] || poses[0])) {
+    } else if (!bench.wrist && poses && (poses[i] || poses[0])) {
       if (!ask.view) x.view = '';
       bench.fly(x, poses[i] || poses[0], true);
-    } else {
+    } else if (!bench.wrist) {
       bench.fly(x, x.view, true);   // each, as they may be free
     }
   });
   if (snap && Number.isInteger(snap.touched) && bench.seats[snap.touched]) bench.touch(bench.seats[snap.touched]);
-  if (snap || poses) sync();
+  if (snap || poses || ask.wrist) sync();
   if (page.adding) openList(true); else root.focus({ preventScroll: true });
-  return { close, report: () => bench.report(), snapshot, say, el: root };
+  return { close, apply, report: () => bench.report(), snapshot, say, el: root };
 }

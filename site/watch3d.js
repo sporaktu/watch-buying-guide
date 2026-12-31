@@ -1044,9 +1044,9 @@
   }
   /** Opens a comparison cell's watch directly in the wrist view, pushing a history entry so Back returns to the comparison. */
   let wantFull = false;
-  function openWristFromCompare(cell, cmpId, cmpPushed) {
+  function openWristFromCompare(cell, cmpId, cmpPushed, cmpStep = 0) {
     try {
-      history.replaceState({ ...(history.state || {}), wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed, wbmCmpSnap: cell.snap }, '', location.pathname + location.search);
+      history.replaceState({ ...(history.state || {}), wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed, wbmCmpStep: cmpStep, wbmCmpSnap: cell.snap }, '', location.pathname + location.search);
     } catch (e) {}
     saveCmp(cmpId, { snap: cell.snap, edit: null });
     const backStr = buildBackQuery(cell.query, cell.index, cell.snap, cell.bands);
@@ -1059,7 +1059,15 @@
     want = cell.id;
     const face = faceOf(cell.id);
     if (face) lastFace = face;
-    wristAsked = true; wristStop = null; wristLook = {};
+    if (cell.wrist) {
+      wristAsked = cell.wrist.mm || true;
+      wristStop = cell.wrist.stop && cell.wrist.stop !== 'wearer' ? cell.wrist.stop : null;
+      wristLook = lookOfWrist(cell.wrist);
+      for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';
+      if (wristLook.ring) wristLook.wear ||= 'new';
+    } else {
+      wristAsked = true; wristStop = null; wristLook = {};
+    }
     refAsked = { id: cell.id, ref: cell.ref || null };
     strapAsked = cell.strap || null; strapFor = cell.id;
     nightAsked = !!cell.night;
@@ -1071,6 +1079,7 @@
     controls(true);
     open();
   }
+  const WRIST_CMP_STOPS = ['wearer', 'far', 'above', 'side', 'cuff'];
   // asked: what the address holds (Back, Forward or arrival); without it, the reader pressed Compare on the watch showing.
   async function compare(asked, opts) {
     if (comparing) return;
@@ -1087,6 +1096,7 @@
       const st = entered && history.state ? history.state : null;
       const cmpId = (st && st.wbmCmpId) || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
       const cmpPushed = !asked ? true : isPush ? !opts.fromPastedWrist : !!(st && st.wbmCmpPushed);
+      let cmpStep = entered && Number.isInteger(st && st.wbmCmpStep) ? st.wbmCmpStep : (cmpPushed ? 1 : 0);
       const held = entered ? loadCmp(cmpId) : null;
       let askedNow = asked;
       if (askedNow && held && held.edit) {
@@ -1094,7 +1104,21 @@
         saveCmp(cmpId, { edit: null });
       }
       const snap = (opts && opts.snap) || (held && held.snap) || (st && st.wbmCmpSnap) || null;
-      const ask = askedNow ? kitOf.readCompare(askedNow, IDS) : { items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }], mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null };
+      const wristNow = !askedNow && wristAsked ? (() => {
+        const w = handle && handle.wrist;
+        const mm = (w && w.mm) || (typeof wristAsked === 'number' ? wristAsked : true);
+        const rawStop = (w && w.stop) || wristStop || 'wearer';
+        return {
+          wrist: mm,
+          wristStop: WRIST_CMP_STOPS.includes(rawStop) ? rawStop : 'wearer',
+          wristLook: w ? lookOfWrist(w) : { ...wristLook },
+        };
+      })() : { wrist: false, wristStop: 'wearer', wristLook: {} };
+      const ask = askedNow ? kitOf.readCompare(askedNow, IDS) : {
+        items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }],
+        mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null,
+        ...wristNow,
+      };
       if (comparing !== mine) return;
       if (!ask) { comparing = null; back(); return; }
       act();
@@ -1108,29 +1132,35 @@
       }
       if (wasFull && handle && !document.fullscreenElement) handle.setFullscreen(false);   // only maximized: out of it first
       const view = await kitOf.openCompare({
-        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, sizes: sizesOf(f) })), families: FAMILIES, row: rowOf, count: countWords,
+        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, sizes: sizesOf(f) })), ids: IDS, families: FAMILIES, row: rowOf, count: countWords,
         nameOf, prices, ask, snap, adding: !askedNow || ask.items.length < 2,
         classic: lightAsked.classic, real: lightAsked.real, onLight: (to) => { lightAsked.real = to === 'real'; }, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-        onAddress: (first, query) => {
+        onAddress: (first, query, addrOpts) => {
           if (comparing !== mine) return;
           const keep = ['light', 'display', 'look', 'time', 'date'].map(k => { const v = k === 'light' ? lightWord() : new URLSearchParams(location.search).get(k); return v ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
           const target = watchUrl(first, (query + keep).replace(/^&/, ''));
           if (target === last) return;
           last = target;
+          const push = !entered || !!(addrOpts && addrOpts.push);
           try {
-            const nextState = { ...(history.state || {}), wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed };
-            if (entered) history.replaceState(nextState, '', target); else history.pushState({ wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed }, '', target);
+            if (push) {
+              if (entered) cmpStep++;
+              history.pushState({ wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed, wbmCmpStep: cmpStep }, '', target);
+            } else {
+              const nextState = { ...(history.state || {}), wbmCompare: 1, wbmCmpId: cmpId, wbmCmpPushed: cmpPushed, wbmCmpStep: cmpStep };
+              history.replaceState(nextState, '', target);
+            }
           } catch (e) {}
           window.WBMTitle();
           entered = true;
         },
         onWrist: (cell) => {
           comparing = null;
-          openWristFromCompare(cell, cmpId, cmpPushed);
+          openWristFromCompare(cell, cmpId, cmpPushed, cmpStep);
         },
         onLeave: (first) => {
           comparing = null;
-          if (cmpPushed) { returning = true; history.back(); } else back(first);   // back over the entry it made: see popstate
+          if (cmpPushed) { returning = true; history.go(-Math.max(1, cmpStep)); } else back(first);   // back over the entries it made: see popstate
         },
         share: (targetBtn, host) => copyShare(targetBtn, location.href, host),
       });
@@ -1141,6 +1171,14 @@
         if (s) saveCmp(cmpId, { snap: s });
         comparing = null;
         view.close();
+      };
+      mine.apply = (search, state) => {
+        const applied = view.apply(search);
+        if (applied) {
+          last = location.pathname + location.search;
+          if (Number.isInteger(state && state.wbmCmpStep)) cmpStep = state.wbmCmpStep;
+        }
+        return applied;
       };
       view.el.report = view.report;   // for the tools: document.querySelector('.cmp').report()
       mine.say = view.say;
@@ -1278,6 +1316,7 @@
     const left = !!comparing || returning;
     returning = false;
     window.WBMTitle();
+    if (comparing && comparePath(location.search) && comparing.apply && comparing.apply(location.search, history.state)) return;
     if (comparing) comparing.close();
     if (comparePath(location.search)) { compare(location.search); return; }
     const pw = pathWatchId();

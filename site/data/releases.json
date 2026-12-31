@@ -1,5 +1,14 @@
 [
  {
+  "id": 320,
+  "date": "2026-12-30",
+  "title": "Compare watches on the wrist",
+  "notes": [
+   "The compare view now has an On wrist switch beside Watch only (or press W), and opening Compare from the wrist view starts on the wrist with your wrist settings kept.",
+   "Compare up to four watches side by side on the same arm at the same scale on the plain studio backdrop, with Scene, Light, Camera and Wrist settings shared across every cell while Configure still changes one watch at a time."
+  ]
+ },
+ {
   "id": 319,
   "date": "2026-12-30",
   "title": "A second light for the watch by itself",

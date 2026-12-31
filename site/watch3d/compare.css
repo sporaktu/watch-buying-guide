@@ -100,7 +100,7 @@ html.comparing{overflow:hidden!important}
   .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0 8px;font-size:14px;white-space:nowrap}
   .cmp-band{min-width:112px}
 }
-@media (max-width:1010px){
+@media (max-width:1080px){
   .cmp-bar{flex-wrap:wrap}
   .cmp-bar .cmp-gap{flex:0 0 100%;order:2;height:0;margin-top:-6px}
   .cmp-x{order:1;margin-left:auto}
@@ -199,30 +199,40 @@ html.comparing{overflow:hidden!important}
 .cmp>.wl{box-shadow:none}
 @media (max-width:1180px){.cmp-bar,.cmp-foot{gap:4px 18px}.cmp-seg{gap:14px}.cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0;font-size:15px}.cmp-bar h2{font-size:17px}}
 @media (max-width:560px){
-  .cmp-bar,.cmp-foot{padding:4px 16px;gap:0 16px}
+  .cmp-bar,.cmp-foot{padding:4px 12px;gap:0 14px}
+  .cmp-bar .cmp-seg{gap:13px}
+  .cmp-bar .cmp-seg+.cmp-seg{margin-left:0}
+  .cmp-bar .cmp-link{order:3}
+  .cmp .cmp-bar button,.cmp .cmp-bar .cmp-lb{font-size:14px}
+  .cmp .cmp-bar button:is([aria-pressed="true"],[aria-expanded="true"])::before{left:-7px;width:2px}
   .cmp-bar .cmp-seg,.cmp-bar .cmp-seg button,.cmp-add{flex:none}
+  .cmp-band{min-width:0}
   .cmp-x{margin-left:auto}
   .cmp-label{padding:8px 16px 4px;gap:14px}
   .cmp-tile .cmp-label{padding:8px 16px 2px;gap:0 14px}
   .cmp-tile .cmp-acts button{font-size:15px}
   .cmp-mm{left:16px}
   .cmp-what,.cmp-size,.cmp-price{font-size:14px;line-height:18px}
-  .cmp.configuring .cmp-tile .cmp-label{padding:6px 10px 2px;gap:0 10px}
-  .cmp.configuring .cmp-words{flex:1 1 130px}
-  .cmp.configuring .cmp-words b{font-size:15px}
-  .cmp.configuring .cmp-what,.cmp.configuring .cmp-size,.cmp.configuring .cmp-price{font-size:13px;line-height:17px}
-  .cmp.configuring .cmp-size{white-space:normal}
-  .cmp.configuring .cmp-acts{gap:0 12px}
-  .cmp.configuring .cmp-tile .cmp-acts button{font-size:14px}
-  .cmp.configuring .cmp-tile .cmp-acts button[aria-expanded="true"]::before{left:-7px}
-  .cmp.configuring .cmp-mm{left:10px;bottom:6px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-tile .cmp-label{padding:6px 10px 2px;gap:0 10px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-words{flex:1 1 130px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-words b{font-size:15px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-what,.cmp:is(.configuring,.sided,.wrist-configuring) .cmp-size,.cmp:is(.configuring,.sided,.wrist-configuring) .cmp-price{font-size:13px;line-height:17px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-size{white-space:normal}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-acts{gap:0 12px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-tile .cmp-acts button{font-size:14px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-tile .cmp-acts button[aria-expanded="true"]::before{left:-7px}
+  .cmp:is(.configuring,.sided,.wrist-configuring) .cmp-mm{left:10px;bottom:6px}
 }
 @media (max-width:560px) and (orientation:portrait){
   .cmp>.watch-opts{height:min(312px,38dvh)}
+  .cmp>.side-menu{max-height:min(360px,43dvh)}
 }
 @media (max-height:500px) and (orientation:landscape){
-  .cmp-bar,.cmp-foot{padding:0 16px;gap:0 14px}
-  .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0;font-size:15px}
+  .cmp-bar,.cmp-foot{padding:0 16px;gap:0 12px}
+  .cmp-bar .cmp-seg{gap:10px}
+  .cmp-bar .cmp-seg+.cmp-seg{margin-left:0}
+  .cmp-bar .cmp-band{min-width:0}
+  .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0;font-size:14px}
   .cmp-tile .cmp-label{padding:4px 10px 0 16px;gap:0 12px}
   .cmp-tile .cmp-words{flex-basis:170px}
   .cmp-tile .cmp-acts{gap:0 12px}
@@ -248,4 +258,44 @@ html.comparing{overflow:hidden!important}
   .cmp.sided .cmp-stage{margin-left:min(330px,46vw)}
   .cmp-foot{padding-top:3px;padding-bottom:3px}
   .cmp-foot .btn-set,.cmp .cmp-match{height:44px}
+}
+
+/* On the wrist inside Compare: opaque tile header strip so cell names line up evenly over any room backdrop, readable
+   scale bar pill, and the docked Wrist settings panel in the Configure slot (never covering a watch being compared). */
+.cmp.on-wrist .cmp-tile .cmp-label{background:var(--paper);border-bottom:1px solid var(--rule);min-height:var(--top,0px);box-sizing:border-box}
+.cmp.on-wrist .cmp-tile.configuring .cmp-label{background:color-mix(in srgb,var(--on) 6%,var(--paper))}
+.cmp.on-wrist .cmp-mm{color:var(--on);border-color:color-mix(in srgb,var(--on) 75%,transparent)}
+.cmp.on-wrist .cmp-mm span{background:rgba(11,11,14,.62);padding:1px 5px;border-radius:1px}
+.cmp>.cmp-wrist-opts{position:relative;grid-column:3;grid-row:2;width:clamp(320px,30vw,432px);display:flex;flex-direction:column;min-height:0;background:var(--paper);color:var(--ink);border-left:1px solid var(--rule);z-index:2}
+.cmp>.cmp-wrist-opts .wo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--rule);flex:none}
+.cmp>.cmp-wrist-opts .wo-head b{font:500 16px/1.2 var(--font)}
+.cmp>.cmp-wrist-opts .wo-x{width:44px;height:44px;min-height:0;padding:0;border:0;background:none;color:var(--ink);font:400 24px/1 var(--font);cursor:pointer}
+.cmp>.cmp-wrist-opts .wo-x:hover{background:var(--ground)}
+.cmp>.cmp-wrist-opts .wo-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 12px 16px}
+.cmp-wrist-opts .w3-wrist{display:flex!important;flex-direction:column;gap:8px;flex-wrap:nowrap}
+.cmp-wrist-opts .w3-choice{flex:0 0 auto;flex-direction:column;height:auto;margin:0;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.cmp-wrist-opts .w3-name{flex-direction:row;align-items:baseline;justify-content:space-between;padding:8px 10px 4px;min-width:0}
+.cmp-wrist-opts .w3-name b{font-size:13px;color:var(--muted)}
+.cmp-wrist-opts .w3-now{font-size:14px;text-align:right}
+.cmp-wrist-opts .w3-swatches{flex:none;flex-wrap:wrap;border-top:1px solid var(--rule)}
+.cmp-wrist-opts .w3-styles .w3-swatches{flex-wrap:wrap;overflow:visible}
+.cmp-wrist-opts .w3-swatches button{flex:1 1 54px;min-height:40px;padding:4px 8px;border:0;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:transparent;color:var(--ink);font:500 13.5px/1.15 var(--font)}
+.cmp-wrist-opts .w3-size .w3-swatches button{flex-basis:auto;min-width:0;padding:4px 10px;border-left:0}
+.cmp-wrist-opts .w3-swatches button:hover:not(:disabled){background:var(--ground)}
+.cmp-wrist-opts .w3-swatches button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:none}
+.cmp-wrist-opts .w3-swatches button[aria-pressed="true"] .w3-tone,.cmp-wrist-opts .w3-swatches button[aria-pressed="true"] .w3-band{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
+.cmp-wrist-opts .w3-slide{margin:6px 12px}
+@media (pointer:coarse){.cmp-wrist-opts .w3-swatches button{min-height:44px}}
+@media (max-width:1050px){.cmp>.cmp-wrist-opts{width:clamp(290px,36vw,380px)}}
+@media (max-width:900px) and (orientation:portrait){
+  .cmp>.cmp-wrist-opts{grid-column:1;grid-row:3;width:auto;height:min(420px,42dvh);border-left:0;border-top:1px solid var(--rule)}
+}
+@media (max-width:560px) and (orientation:portrait){
+  .cmp>.cmp-wrist-opts{height:min(330px,40dvh)}
+}
+@media (max-width:380px){
+  .cmp-ws-w2{display:none}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .cmp>.cmp-wrist-opts{width:clamp(280px,38vw,360px)}
 }

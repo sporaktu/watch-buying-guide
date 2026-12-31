@@ -45,7 +45,9 @@ strap, which is gone; it is ignored.
 The seven stops are in the Camera menu, and the scene with day and night in the Scene menu (below). The arm, the size (in inches and centimetres), the sleeve, its color, its cuff, the skin tone,
 the arm hair and the wedding band are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
-closed they stay so for the visit (`wbm-wrist-open` in sessionStorage), but they come back open only where no other menu is. The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
+closed they stay so for the visit (`wbm-wrist-open` in sessionStorage), but they come back open only where no other menu is. Pressing **Compare** (or the C key) while on the wrist
+opens the compare view directly on the wrist with this watch first, the watch list open to add more, and the current wrist
+settings kept (if the watch was at In hand or Case back, the comparison starts at Wearer). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
 dragging, zoom, night, full screen, another strap and another watch all work. Zoom out stops at 52 cm, as it does off the wrist.
 The turn has one limit, towards the fingertips' end: see The end of the arm. Choosing one of the watch's own views takes it
 off.
@@ -166,6 +168,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-studio.js` | The plain studio: the paper behind the arm, and the soft boxes the steel mirrors |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
+| `wrist-compare.js` | Shares one arm, room, reflection map and sleeve shader across up to four watches in the on-wrist compare view (`docs/watch3d-compare-view.md`) |
 | `wrist-look.js` | The arms, the skin tones, the wedding bands, the sleeves with their colors, the cuff's places and the hair: one table each |
 | `wrist-shirt.js` | The sleeve's mesh and its cloth: colours, weave, printed and woven figures, stitches. Fetched only when something is worn |
 | `wrist-cloth.js` | Cuts a garment over an arm: sleeve, cuff, hem, buttons. Numbers only |
