@@ -4,7 +4,7 @@
 // the watch at the origin: x to the wearer's right, y ahead, z up.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
-import { builder, roomOf, v3, VERTEX, NOISE, DUSK } from './wrist-room.js';
+import { builder, roomOf, v3, VERTEX, NOISE } from './wrist-room.js';
 
 const FLOOR = -1.2, CEILING = 1.4, AHEAD = 2.7, LEFT = -3, RIGHT = 1.38, BEHIND = -2.3;
 const STEP = [1.96, FLOOR + 0.22];                // the raised step under the doors: where it starts, its top
@@ -19,15 +19,6 @@ const GLARE = 1.8;
 /** And the least light anything gives there, above the watch and below it. Old timber is nearly black, and polished steel
  *  that mirrored it as it is would have black sides, which no eye used to a dim room sees. The picture of the room is not touched. */
 const LEAST = [0.46, 0.36];
-
-/** The stage's three lamps in this room (wrist.js): the day from the garden, the lamps' warmth from over the shoulder, and
- *  what the earthen wall throws back. And the evening, which keeps DUSK of the light as the beach home's does. */
-export const LIGHT = {
-  key: { dir: [-0.34, 0.6, 0.72], share: 0.56, color: 0xf2f6f0 },
-  rim: { dir: [0.3, -0.42, 0.72], share: 0.5, color: 0xffe4c8 },
-  back: { dir: [0.75, 0.1, -0.12], share: 0.3, color: 0xffcf96 },
-};
-export const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.2, dir: [-0.36, 0.76, 0.5], core: 0.8, halo: [0.24, 0.035, 0, 0] };
 
 const KIND = { timber: 1, floor: 2, step: 3, plaster: 4, table: 5, plain: 6, paper: 7, sky: 8, roof: 9, glow: 10, glass: 11, leaf: 12, ground: 13, stone: 14, tiles: 15, drink: 16, cedar: 17 };
 

@@ -7,6 +7,7 @@
 // mirrors the camera and is the dark triangle under every point. V-shaped grooves part the points; a groove begins a little way up the outer
 // face, which leaves a strip of that face unbroken along the foot: the fine line between the rows.
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 import { lathe, merge, TAU } from '../../kit/geo.js';
 import { roomy, glow, KEEP } from './case.js';
 
@@ -62,7 +63,7 @@ function facets(m, own) {
   const px = new Uint8Array(72 * 4); SEEN.forEach((row, j) => { for (let i = 0; i < 72; i++) px[j * 72 + i] = parseInt(row.slice(2 * i, 2 * i + 2), 16); });
   const t = new THREE.DataTexture(px, 72, 4, THREE.RedFormat); t.wrapS = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; own.push(t);
   m.onBeforeCompile = (s) => {
-    s.uniforms.uSeen = { value: t };
+    s.uniforms.uSeen = { value: t }; fade(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 glow; varying vec2 vGlow, vPlace; varying vec3 vAxX, vAxY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow; vPlace = position.xy; vAxX = normalMatrix * vec3( 1.0, 0.0, 0.0 ); vAxY = normalMatrix * vec3( 0.0, 1.0, 0.0 );');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -76,8 +77,8 @@ function facets(m, own) {
         float share = row == 1.0 ? mix( seen( vPlace, 1.0 ), seen( way, 0.0 ), smoothstep( 0.2, 0.6, off ) ) : mix( 0.1, seen( way, row ), smoothstep( 0.1, 0.4, off ) );
         share *= 1.0 + 0.2 * smoothstep( 0.5, 1.3, share );      // the brightest faces came out a tenth under the picture's
         float light = max( dot( outgoingLight, eye ), 1e-5 ), mine = max( dot( diffuseColor.rgb, eye ), 1e-4 );
-        float lit = smoothstep( 0.05, 0.1, envMapIntensity ), room = step( 0.6, envMapIntensity );
-        float bright = mine * max( share, ${DARKEST} ) * vGlow.y + 0.05 * max( min( light, mine ) - 0.3 * mine, 0.0 ), box = pow( pow( light, 4.0 ) + pow( mine * 0.5 * max( share, 0.16 ), 4.0 ), 0.25 );
+        float lit = smoothstep( 0.05, 0.1, envMapIntensity ), room = step( 0.6, envMapIntensity / left );
+        float bright = mine * left * max( share, ${DARKEST} ) * vGlow.y + 0.05 * max( min( light, mine ) - 0.3 * mine, 0.0 ), box = pow( pow( light, 4.0 ) + pow( mine * left * 0.5 * max( share, 0.16 ), 4.0 ), 0.25 );
         float up = mix( box, bright, room ), over = up / mine;
         vec3 tone = pow( diffuseColor.rgb, vec3( 1.0 + 0.85 * clamp( 1.0 - over, 0.0, 1.0 ) - 0.45 * clamp( over - 0.75, 0.0, 1.0 ) ) );
         vec3 drawn = tone / max( dot( tone, eye ), 1e-4 ) * up;
@@ -88,8 +89,8 @@ function facets(m, own) {
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => '6119 hobnails';
-  return m;
+  m.customProgramCacheKey = () => '6119 hobnails 2';
+  return fading(m);
 }
 
 /**
@@ -110,17 +111,17 @@ function painted(m, metal, own) {
   }
   const t = new THREE.DataTexture(px, N, 1, THREE.RGBAFormat, THREE.FloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; own.push(t);
   m.onBeforeCompile = (s) => {
-    s.uniforms.uWall = { value: t };
+    s.uniforms.uWall = { value: t }; fade(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFrom;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFrom = length( position.xy );');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFrom; uniform sampler2D uWall;').replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { vec3 wall = texture2D( uWall, vec2( ( vFrom - ${R0.toFixed(2)} ) / ${(R1 - R0).toFixed(2)}, 0.5 ) ).rgb;
-        outgoingLight = mix( outgoingLight, wall * mix( 0.5, 1.0, step( 0.6, envMapIntensity ) ) + 0.04 * min( outgoingLight, vec3( 1.0 ) ), smoothstep( 0.05, 0.1, envMapIntensity ) ); }
+        outgoingLight = mix( outgoingLight, wall * left * mix( 0.5, 1.0, step( 0.6, envMapIntensity / left ) ) + 0.04 * min( outgoingLight, vec3( 1.0 ) ), smoothstep( 0.05, 0.1, envMapIntensity ) ); }
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => '6119 wall';
-  return m;
+  m.customProgramCacheKey = () => '6119 wall 2';
+  return fading(m);
 }
 
 /** A face of the glass that mirrors with strength k, and less the flatter you look at it: a real one would turn white there and hide the dial. */

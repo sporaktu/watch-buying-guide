@@ -19,7 +19,7 @@ const plain = (kind, hex, second = 0.82, more) => ({ ...kind, color: lin(hex), s
 // 8 pinstripe, 9 glen check; then how far apart it repeats and how wide its lines are (or how large a dot is), mm; and its two colours.
 const on = (kind, figure, every, wide, one, two = one) => ({ ...kind, figure: [figure, every, wide, 0], one: lin(one), two: lin(two) });
 const WOOLLEN = { weave: 4, pitch: 0.8, deep: 0.1, fuzz: 1.1, stitch: 0.7, button: [0.030, 0.022, 0.018] }, wool = (hex, second, button, more) => ({ ...WHITE, wool: { ...WOOLLEN, color: lin(hex), second: lin(hex, second), ...(button ? { button } : {}), ...more } });
-const NAVY = { ...WHITE, wool: { ...WOOLLEN, color: [0.0250, 0.0295, 0.0430], second: [0.0125, 0.0155, 0.0250] } };
+const NAVY = { ...WHITE, wool: { ...WOOLLEN, color: [0.0290, 0.0350, 0.0530], second: [0.0160, 0.0200, 0.0330] } };
 const TATTERSALL = on(plain(POPLIN, 0xefe8d4, 0.97), 3, 9, 0.8, 0x33603f, 0x98352f), SNOW = plain(JERSEY, 0xe9e9e6, 0.86, { stitch: 0.93 });
 const all = (as, list) => Object.fromEntries(Object.entries(list).map(([k, c]) => [k, { as, ...c }]));
 export const CLOTHS = {
@@ -45,7 +45,7 @@ export const here = (style, cloth) => need(style, cloth).every((n) => tables[n])
 export function makeSleeve(arm, { fine = 1, shadow }) {
   const tailor = makeTailor(arm), V = () => ({ value: new THREE.Vector3() }), N = () => ({ value: 0 });
   const u = { ink: V(), second: V(), dots: V(), weave: { value: new THREE.Vector4() }, more: { value: new THREE.Vector4() }, inkOver: V(), secondOver: V(), dotsOver: V(), weaveOver: { value: new THREE.Vector4() }, sewn: { value: new THREE.Vector4() }, ribs: N(), figure: { value: new THREE.Vector4() }, one_: V(), two_: V(), figureOver: { value: new THREE.Vector4() }, oneOver: V(), twoOver: V() };
-  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, specularIntensity: 0.35, side: THREE.DoubleSide });
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, specularIntensity: 0.35, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
   m.customProgramCacheKey = () => 'wrist sleeve';
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -192,7 +192,14 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
           // cloth lets some light through and scatters it: the edge of the light is soft, and loose fibres catch what grazes them
           float edge = pow( 1.0 - saturate( abs( dot( geometryNormal, geometryViewDir ) ) ), 2.5 );
           #if NUM_DIR_LIGHTS > 0
-            float nl = dot( geometryNormal, directionalLights[ 0 ].direction ), soft = saturate( ( nl + 0.3 ) / 1.3 ); reflectedLight.directDiffuse += material.diffuseColor * RECIPROCAL_PI * directionalLights[ 0 ].color * max( soft * soft - max( nl, 0.0 ), 0.0 ) * ( button ? 0.0 : 0.8 );
+            float nl = dot( geometryNormal, directionalLights[ 0 ].direction ), soft = saturate( ( nl + 0.3 ) / 1.3 ), held = 1.0; vec3 sent = RECIPROCAL_PI * directionalLights[ 0 ].color;
+            #ifdef HELD
+              held = held_;
+            #endif
+            reflectedLight.directDiffuse += material.diffuseColor * sent * max( soft * soft - max( nl, 0.0 ), 0.0 ) * ( button ? 0.0 : 0.8 ) * mix( 0.3, 1.0, held );
+            // the loose fibre on it, lit from the side: much on wool and fleece, next to none on poplin. It is of the cloth's own colour, but paler
+            float nap = pow( 1.0 - saturate( abs( dot( geometryNormal, geometryViewDir ) ) ), 2.0 ) * saturate( nl + 0.3 ); reflectedLight.directDiffuse += sent * held * nap * sheen * ( 1.1 * material.diffuseColor + 0.010 );
+            reflectedLight.indirectDiffuse += irradiance * RECIPROCAL_PI * sheen * ( 0.25 * material.diffuseColor + 0.006 );      // and from all round: what keeps dark wool from going black in its folds
           #endif
           // what is turned from the window gets less of the room's light than its map says: folds would hardly show
           #if NUM_DIR_LIGHTS > 0
@@ -202,13 +209,13 @@ export function makeSleeve(arm, { fine = 1, shadow }) {
           reflectedLight.indirectDiffuse *= lit_ * ( 1.0 + sheen * edge ); reflectedLight.directDiffuse *= mix( 1.0, lit_, 0.7 ) * ( 1.0 + 0.5 * sheen * edge ); reflectedLight.indirectSpecular *= lit_ * ( button ? 1.0 : 0.6 ); reflectedLight.directSpecular *= lit_;
         }`);
   };
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m); mesh.name = 'wrist sleeve'; mesh.receiveShadow = true; mesh.raycast = () => {};
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m); mesh.name = 'wrist sleeve'; mesh.receiveShadow = mesh.castShadow = true; mesh.raycast = () => {};
   const put = (t, C) => { t.value.set(...C); };
   // Inside a cuff that lies over a watch it is dark: thin veils stand across it, one behind another, so that whatever is further in is darker.
   const veil = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x0a0807, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); veil.geometry.setAttribute('position', new THREE.Float32BufferAttribute([], 3)); veil.name = 'wrist cuff dark'; veil.renderOrder = 4; veil.raycast = () => {}; veil.visible = false; mesh.add(veil);
   let was = {}; const G4 = (t, v) => t.value.set(...(v || [0, 0, 0, 0]));
   return {
-    mesh, veil, as: '', cut: null, tint: m.color,                    // tint: the lamp's colour at dusk
+    mesh, veil, as: '', cut: null,
     plain: new THREE.Vector3(),      // cut: what the tailor said of it; plain: its colour as steel mirrors it
     /** Whether its cuff goes to `to` over a watch: wrist-cloth.js, goes(). */
     goes: (style, cloth, k, bulk, to) => tailor.goes({ which: CLOTHS[style][cloth].as, k, bulk, to }),
