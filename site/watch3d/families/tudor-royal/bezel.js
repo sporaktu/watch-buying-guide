@@ -209,13 +209,11 @@ export default (size) => {
 
   function crystal(M) {
     const R = D.glassR, b = GLASS_BEVEL, top = D.glassTop, rb = R - b;
-    const sag = top - D.glassEdgeZ, S = (rb * rb + sag * sag) / (2 * sag);
-    const dome = [];
-    for (let i = 0; i <= 10; i++) { const r = rb * (1 - i / 10); dome.push([r, top - S + Math.sqrt(S * S - r * r)]); }
+    const flat = [[rb, top], [rb * 0.6, top], [0, top]];
     const shell = lathe([
       [[R, D.glassUnder], [R, D.glassEdgeZ - b]],
       [[R, D.glassEdgeZ - b], [rb, D.glassEdgeZ]],
-      dome,
+      flat,
     ], { segs: 180 });
     const under = lathe([[[0, D.glassUnder], [6, D.glassUnder], [0.725 * R, D.glassUnder], [R - 0.05, D.glassUnder]]], { segs: 120 });
     M.crystal.specularIntensity = GLASS_REFLECT;

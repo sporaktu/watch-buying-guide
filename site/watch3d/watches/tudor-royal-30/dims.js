@@ -38,7 +38,7 @@ const D = {
   backCoinR: 10.5,      // [E]
   backCoinR0: 9.98,     // [E]
   backTextR: 8.74,      // [E]
-  backZ: -2.14,         // [E]
+  backZ: -2.44,         // [E]
   // --- bezel, inner steel ring, crystal (bezel.js) ---
   bezelZ0: 4.08,        // [E]
   bezelR: 15.0,         // [M]
@@ -52,7 +52,7 @@ const D = {
   bezelRibs: 5,         // [R] counted
   bezelRibPitch: 1.5,   // [R] degrees, as on the 40
   glassR: 12.69,        // [R]
-  glassTop: 6.56,       // [E] 8.7 above the back
+  glassTop: 6.26,       // [E] flat, as on the 40; 8.7 above the back
   glassEdgeZ: 6.26,     // [E]
   glassUnder: 5.61,     // [E]
   ringR1: 12.64,        // [R]

@@ -428,7 +428,7 @@ export function freeGroup(group, shared, own) {
  *   dispose(): void                    stop, free GL resources, remove the canvas and every listener
  *
  * A watch module (watches/<id>/index.js) exports
- *   about: { id, label, hint, caption?, views?, light?, straps?, options? }
+ *   about: { id, label, hint, crystal?, caption?, views?, light?, straps?, options? }
  *                                                  label is the canvas's aria-label while the watch shows (it is
  *                                                  '3D watch' while none does); label and hint must be strings, and
  *                                                  caption one if given, or show() rejects before building. views
@@ -438,6 +438,7 @@ export function freeGroup(group, shared, own) {
  *                                                  not all zero (any length); dist the distance in mm, 30 to 520;
  *                                                  target the point looked at, [x, y, z] in mm. One of the six that is
  *                                                  not of that form makes show() reject before building
+ *   about.crystal: what the crystal is made of, 'sapphire' (when it says nothing), 'mineral' or 'acrylic': how much it bends light (kit/dome.js)
  *   about.light, if given, adjusts the kit's light for this watch only. Every field is optional:
  *     { key?: { strength?, dir? }, rim?: { strength?, dir? }, back?: { strength?, dir? }, exposure?, environment? }
  *   strength, exposure and environment multiply the kit's own value (a number from 0 to 4; 1 leaves it as it is): the
@@ -2128,7 +2129,7 @@ export async function mount(container, options = {}) {
         throw err;
       }
       const { sold, fault: apart } = await all;
-      const group = built && built.group && built.group.isObject3D ? built.group : null;
+      const group = built && built.group && built.group.isObject3D ? built.group : null; if (group) group.userData.crystal = a.crystal;      // for kit/dome.js
       const own = built && typeof built.dispose === 'function' ? () => built.dispose() : null;
       // Frees what the build made when it is not to be shown: its group, its own dispose(), the material copies.
       const discard = () => {
