@@ -30,7 +30,7 @@ const NOTCHES = 6;
 // NOT IN DIMS: one slot: its width, where its inner end stands, and its depth below the face.
 const NOTCH_W = 2.1, NOTCH_R0 = 15.75, NOTCH_DEPTH = 0.5;
 // The lettering, in mm and clock degrees in the engraving's own upright frame, read word by word off Farer's straight view.
-const TEXT_R = 13.45, TEXT_CAP = 0.97, TEXT_LINE = 0.2;
+const TEXT_R = 13.45, TEXT_CAP = 0.97, TEXT_LINE = 0.175;
 const WORDS = [['FD3.1-042', 223.1, 257.1], ['BRITISH', 264.2, 288.3], ['DESIGN', 291.4, 314.7], ['SWISS', 321.4, 341.2], ['MADE', 344.1, 362.5], ['SAPPHIRE', 366.4, 397.6], ['GLASS', 40.3, 60.8], ['316L', 68.5, 81.9], ['ST/STL', 84.8, 107.2], ['15ATM', 111.7, 132.1]];
 const DOTS = [261.1, 317.8, 64.4, 109.4], DOT_R = 0.28;
 const MOTTO_R = 8.9, MOTTO_CAP = 0.95, MOTTO = [['ON', -64.9, -50.4], ['LAND', -43.3, -13.2], ['AND', -6.4, 16.8], ['WATER', 23.8, 63.9]];
@@ -88,7 +88,7 @@ const WAVES = [
   [0.0267, [[-0.644, -0.791], [-0.278, -0.774], [0.0, -0.718], [0.3, -0.778], [0.667, -0.769]]],
 ];
 const RIM = 0.967;       // the mountain and the sea end here, a narrow brushed rim inside the circle
-const CIRCLE = 0.036;     // the circle's width
+const CIRCLE = 0.033;     // the circle's width
 
 const HALF = D.backR + 0.2;      // the canvases reach this far, mm
 const WALL = 2.6;                // how steep the cuts' walls look; they are in the height map, a tenth of a millimetre wide as on Farer's view. Not a depth: this three.js reads heights by the pixel
@@ -138,7 +138,7 @@ function paintCuts(x) {
   // the code is cut after the rest, by another tool: two thin lines for each stroke and a shallow floor between them
   x.save(); x.globalCompositeOperation = 'destination-out'; x.strokeStyle = 'rgba(0,0,0,0.6)'; { const [t, a, b] = WORDS[0], rad = Math.PI / 180, in_ = (TEXT_LINE - 0.09) / 2 / TEXT_R / rad; word(x, t, TEXT_R, a + in_, b - in_, TEXT_CAP - 0.11, 0.09, TEXT_CAP); } x.restore();
   for (const a of DOTS) { const t = a * Math.PI / 180; x.beginPath(); x.arc(TEXT_R * Math.sin(t), TEXT_R * Math.cos(t), DOT_R, 0, TAU); x.fill(); }
-  for (const [t, a, b] of MOTTO) least = Math.min(least, word(x, t, MOTTO_R, a, b, MOTTO_CAP, 0.205));
+  for (const [t, a, b] of MOTTO) least = Math.min(least, word(x, t, MOTTO_R, a, b, MOTTO_CAP, 0.185));
   x.lineWidth = CIRCLE * RM; x.beginPath(); x.arc(0, 0, RM, 0, TAU); x.stroke();
   // the ground of the mountain and the sea
   const R0 = RIM * RM, a0 = Math.atan2(RIDGE[0][1], RIDGE[0][0]), a1 = Math.atan2(RIDGE.at(-1)[1], RIDGE.at(-1)[0]);
@@ -173,11 +173,8 @@ function engraving(aniso) {
   const size = 4096, half = 2048, cuts = mmCanvas(size), rough = mmCanvas(size), low = mmCanvas(half), colour = mmCanvas(half), rand = rng(7);
   space = paintCuts(cuts.x);
   const flat = (x, style) => { x.fillStyle = style; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF); }, raw = (x, draw) => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); draw(); x.restore(); };
-  /** A canvas of the cuts' shape filled by draw(x), n wide; with the slots' floors too if asked. */
-  const inCuts = (n, slots, draw) => {
-    const l = mmCanvas(n); raw(l.x, () => l.x.drawImage(cuts.c, 0, 0, n, n)); if (slots) { l.x.fillStyle = '#fff'; paintSlots(l.x); }
-    l.x.globalCompositeOperation = 'source-atop'; draw(l.x); return l.c;
-  };
+  /** A canvas of the cuts' shape filled by draw(x). */
+  const inCuts = (draw) => { const l = mmCanvas(half); raw(l.x, () => l.x.drawImage(cuts.c, 0, 0, half, half)); l.x.globalCompositeOperation = 'source-atop'; draw(l.x); return l.c; };
   // the brushing, in short fine circles over everything that stands at the face's height
   flat(rough.x, 'rgb(0,90,0)'); flat(colour.x, '#c9cacd'); flat(low.x, 'rgb(250,0,0)');
   for (let i = 0; i < 12000; i++) {
@@ -186,12 +183,15 @@ function engraving(aniso) {
   }
   // what is frosted: a matt grain, lighter than the brushed steel
   const grain = (x, base, tones, step, n) => { flat(x, base); for (let i = 0; i < n; i++) { const r = (RM + 0.3) * Math.sqrt(rand()), a = TAU * rand(); x.fillStyle = tones[i % tones.length]; x.fillRect(r * Math.cos(a), r * Math.sin(a), step, step); } };
-  const matt = inCuts(size, true, (x) => grain(x, 'rgb(0,244,0)', ['rgb(0,255,0)', 'rgb(0,226,0)'], 0.03, 60000)), pale = inCuts(half, true, (x) => grain(x, '#f1f1f2', ['#f6f6f7', '#e9e9ea'], 0.04, 24000));
-  raw(rough.x, () => rough.x.drawImage(matt, 0, 0)); raw(colour.x, () => colour.x.drawImage(pale, 0, 0));
-  // the heights, with a soft edge that makes the cuts' walls; the slots' depth is in the shapes
-  const deep = inCuts(half, false, (x) => grain(x, 'rgb(20,0,0)', ['rgb(44,0,0)', 'rgb(4,0,0)'], 0.05, 40000));
+  const deep = inCuts((x) => grain(x, 'rgb(20,0,0)', ['rgb(44,0,0)', 'rgb(4,0,0)'], 0.05, 40000));
+  cuts.x.fillStyle = '#fff'; paintSlots(cuts.x);           // the slots' floors are frosted too, but their depth is in the shapes
+  const pale = inCuts((x) => grain(x, '#f1f1f2', ['#f6f6f7', '#e9e9ea'], 0.04, 24000));
+  cuts.x.globalCompositeOperation = 'source-atop'; grain(cuts.x, 'rgb(0,244,0)', ['rgb(0,255,0)', 'rgb(0,226,0)'], 0.03, 60000);
+  raw(rough.x, () => rough.x.drawImage(cuts.c, 0, 0)); raw(colour.x, () => colour.x.drawImage(pale, 0, 0));
+  // the heights, with a soft edge that makes the cuts' walls
   raw(low.x, () => { low.x.filter = 'blur(1.8px)'; low.x.drawImage(deep, 0, 0); low.x.filter = 'none'; });
   raw(rough.x, () => { rough.x.globalCompositeOperation = 'lighter'; rough.x.drawImage(low.c, 0, 0, size, size); });
+  for (const c of [cuts.c, low.c, deep, pale]) c.width = c.height = 0;      // a phone has little room for canvases: these give theirs back at once
   return { map: texture(colour.c, true, aniso), data: texture(rough.c, false, aniso) };
 }
 
@@ -264,8 +264,8 @@ export async function buildBack({ M, F, renderer, frozen, report }) {
     map: cut.map, bumpMap: cut.data, bumpScale: WALL, roughnessMap: cut.data, vertexColors: true,
   });
   group.add(part(f.geo, steel, 'back face'));
-  const rings = [0.002, 2.5, 5, 7.5, RM - 0.06, RM + 0.07], spokes = 96, q = [0, 0, 0];    // its edge runs on a hair under the face, so that no crack shows
-  const polar = (i, j, out) => { const a = TAU * j / spokes; out[0] = rings[i] * Math.cos(a); out[1] = rings[i] * Math.sin(a); out[2] = i === 5 ? H - 0.004 : H; };
+  const rings = [0.002, RM - 0.06, RM + 0.07], spokes = 96, q = [0, 0, 0];    // its edge runs on a hair under the face, so that no crack shows
+  const polar = (i, j, out) => { const a = TAU * j / spokes; out[0] = rings[i] * Math.cos(a); out[1] = rings[i] * Math.sin(a); out[2] = i === 2 ? H - 0.004 : H; };
   const middle = gridGeo(rings.length, spokes, polar, (i, j, out) => { polar(i, j % spokes, q); out[0] = 0.5 + q[0] / (2 * HALF); out[1] = 0.5 + q[1] / (2 * HALF); }, { closedJ: true, color: (i, j, out) => { out[0] = out[1] = out[2] = 1; } });
   group.add(part(outward(middle), steel, 'back picture'));
 

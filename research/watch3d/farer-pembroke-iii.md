@@ -153,8 +153,9 @@ level with the back. The crown's axis is 40 to 45% of the mid-case's height up f
 read off an oblique picture; Farer's straight view shows six). Round the ring, read on that view (`FIELD-back.png`, found
 2026-12-31): `FD3.1-042 • BRITISH DESIGN • SWISS MADE  SAPPHIRE GLASS • 316L ST/STL • 15ATM`. A reviewer's own photograph of
 the Midnight (Fratello) reads `FD3.3-042`. Nothing is filled with colour: the cuts are bare frosted steel, and the picture is
-solid mountain and sea with the shaded faces, FARER and some thirteen wave lines standing in them. The plate is about 19.2 mm
-in radius on the same view. No owner's photograph of a steel Series III back was found. As first read, in the middle, a frosted disc a little under 0.6 of the back's width inside a fine line: `ON LAND AND
+solid mountain and sea with the shaded faces, FARER and some thirteen wave lines standing in them. The plate's edge
+is 1.86 to 1.91 times the circle's radius on three pictures (Farer's straight and slanted views, Fratello's Midnight), so about
+19.3 mm with the circle at 10.27. No owner's photograph of a steel Series III back was found. As first read, in the middle, a frosted disc a little under 0.6 of the back's width inside a fine line: `ON LAND AND
 WATER` in an arc at the top, a snow-capped mountain ridge, `FARER` in spaced capitals across its foot, and six or
 seven wave lines stacked below, longer towards the bottom.
 

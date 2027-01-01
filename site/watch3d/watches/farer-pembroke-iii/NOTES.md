@@ -164,7 +164,7 @@ Tags in `finish.js`; the site's night view reads them.
   pebble is very faint. The **tan leather's** grain is more regular than hide.
 - **The emblem** under the 12 triangle is subtler than on the render. `150m 492ft` is soft in the Front view at
   twice the page's size (it is 0.4 mm tall) and sharp in any close-up.
-- **Case back:** the plate is too small. On Farer's straight view it is about 19.2 mm in radius and nearly fills the case; ours is
+- **Case back:** the plate is too small. On three pictures it is about 19.3 mm in radius and nearly fills the case; ours is
   17.6, and the slots begin at 15.75 where the picture has 17.0.
 - **Crown letter:** the model's "A" stands with 12 o'clock up. Press pictures show it with its apex toward the dial
   on a screwed-down crown, which is only where that crown happened to stop.
