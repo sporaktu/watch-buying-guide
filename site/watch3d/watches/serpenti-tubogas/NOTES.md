@@ -36,7 +36,8 @@ and crown; the diamond bezel; and the automatic's back, movement and crown. Runn
 - **Crown** (`crown.js`): a cup with four split prongs that hold a cabochon; the automatic's (`crown-auto.js`) is fluted.
 - **Dial** (`dial.js`, `dial-print.js`): 120 rays, applied XII, VI and ten batons, the name on a raised bar. **Hands** (`hands.js`).
 - **Back** (`back.js`): a plate with a raised rim, three screws, and the neck's piece with two more. The automatic's (`back-auto.js`) bulges and has a
-  round window over the calibre BVS 100 (`movement.js`, `movement-parts.js`, `movement-print.js`).
+  round window (`window.js`) over the calibre BVS 100 (`movement.js`, `movement-parts.js`, `movement-print.js`), which stands in a room bored into
+  the body behind it.
 - **Bracelet** (`bracelet.js`, `band.js`): two strips wound side by side round a flattened tube, as on the real one, so each moves on two ribs
   a lap and every rib slants. 90 ribs on the single, 154 on the double, a steel or gold ring behind the neck and a rounded end.
 
@@ -92,9 +93,39 @@ None. No picture shows any, so in the night view nothing on the watch glows, the
 ## Estimates
 
 The thickness (the maker gives none; 13.4 mm over the crystal is read off its side picture), heights inside the head, the slope of the rays, the
-heights of markers, name bar and hands, the automatic's balance (no picture shows it) and the depth of its movement (built 1.2 mm deep behind the window), depth and height of the stones and their setting, and everything of the movement that the rotor covers.
+heights of markers, name bar and hands, depth and height of the stones and their setting, and what is marked [E] among the movement's heights below.
+
+## The movement's heights
+
+Rebuilt 2027-01-01 at their real depth; before, the whole calibre was a relief 1.2 mm deep. In mm over the bridge's top, positive toward the glass. [R]:
+three pictures (a magazine's with the rotor off, another's nearly square, and the maker's macro), their cameras solved together from about 100 readings
+of screws, pins and stones; good to about 0.15. The unit is the model's, as the watch's own picture gives it: 1.07 to 1.09 of the movement's true mm,
+so the published 3.9 mm is 4.17 here.
+
+| Part | Height | |
+|---|---|---|
+| Rotor's hub with its three screws | 1.28 | [R] |
+| Rotor's face; its plate's thickness; its rim's | 1.08; 0.48; 1.49 | [E] level with the hub's disc within 0.2; [R] 0.47; [R] 1.42 |
+| Bearing's boss; the round recess it stands in | 0.05; -0.30 | [R] |
+| Gold winding wheel: middle; teeth | 0.03; -0.50 | [R] |
+| Steel winding wheel | -0.50 | [R] its screw -0.39 |
+| Big gold wheel; its pocket | -0.05; -0.35 | [R] its screw 0.0; [E] |
+| Balance's bridge; its two studs | -0.05; -0.42 | [R]; [R] -0.41 and -0.64 |
+| Balance's stone; its rim | -0.74; -1.50 | [R] -0.8; [R] -1.5 to -1.7, good to 0.3 |
+| Barrel; centre wheel | -0.90; -1.02 | [R] -0.7 to -0.9; [E] |
+| Feet and screws round the edge | -1.30 | [R] |
+| Floor under the balance | -2.20 | [R] |
+| Plate's far side | -2.62 | [E] -2.8 from the published height |
+
+The rotor is wider than the window: its rim runs on behind the lip, to 9.95. `tools/movement-depth.mjs --check` compares the built shapes with these. The
+shade under the rotor and in the pockets is `site/watch3d/kit/movement-shade.js`, and it follows the rotor round.
+
+**With the rotor off** its bearing goes too: three screws hold both, and the magazine's picture shows the boss with its three threaded holes round a red
+stone. The half under the rotor is drawn from that picture: the balance with its bridge, the big gold wheel, BVS 100 and the feet round the edge.
 
 ## Known faults
+
+- The movement's train shows only where a hole in the bridge lets it be seen; what lies under the bridge is not built.
 
 - The stones nearest 12 are a little darker than on the maker's picture, and the beads rounder and tidier.
 - The automatic's case is the quartz one's. The maker's is about 1 mm deeper at the side, with a round pocket behind the crown.
@@ -110,11 +141,11 @@ The longer bracelet (145 mm), which the maker sells under the same number or a s
 
 ## Measures
 
-- 2,067 lines: 1,894 in 20 files here, 173 in the kit's `coil.js` and `through.js`.
+- 2,276 lines: 2,103 in 21 files here, 173 in the kit's `coil.js` and `through.js`.
 - On the page, by version: 101817 255,452 triangles in 35 draw calls; a diamond double 390,084 in 36; the automatic double 103905, the heaviest,
-  440,207 in 71. Four or five textures by day.
+  475,339 in 91 (440,207 in 71 before its movement had its real depth). Four or five textures by day.
 - Of these the coil has 109,768 (single) or 180,480 (double), the case 36,556, the diamond bezel 86,800 or 88,172 (automatic), the crown 28,800, the
-  back 27,500, the automatic's movement 39,829.
+  back 27,500, the automatic's movement 66,265.
 - On screen after 1.6 s in Chromium and 1.1 s in WebKit; another version within 1.3 s.
 
 ## Checks run on the finished watch

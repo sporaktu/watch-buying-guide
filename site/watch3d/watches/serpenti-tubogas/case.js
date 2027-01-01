@@ -2,6 +2,7 @@
 // neck the bracelet starts from. One skin, lofted from the 12 end to the neck, its corners eased so that reflections run on without a crease.
 // Its lines come from dims.js, smoothed here once more: a mirror shows a jump in curvature that a measurement does not.
 import * as THREE from '../../vendor/three.module.js';
+import { bored } from './window.js';
 import { D, dropAt, halfWidth, shareOf, bodyHalf, footZ, underZ } from './dims.js';
 import { BANDS, RIB } from './band.js';
 
@@ -136,7 +137,7 @@ function buildCase(ctx) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-  const body = new THREE.Mesh(g, metal); body.name = 'case body'; group.add(body);
+  const body = new THREE.Mesh(ctx.model?.auto ? bored(g) : g, metal); body.name = 'case body'; group.add(body);
   return { group };
 }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

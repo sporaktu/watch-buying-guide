@@ -93,6 +93,34 @@
         "works.p90": [3.98, 0.2, "M"],
         "works.deepest": [4.9, 0.4, "E"]
       }
+    },
+    "serpenti-tubogas@103903": {
+      "calibre": "Bulgari BVS 100",
+      "sources": "Three pictures, their cameras solved together from the movement's screws, pins and stones (about 100 readings; levels good to about 0.15, the balance to 0.3): a magazine's with the rotor off, another's nearly square, and the maker's macro; in the model's mm, 1.07 to 1.09 of the movement's own, as the watch's picture has it; how far all of it lies under the glass is an estimate",
+      "passes": [2.6, 9.8],
+      "figures": {
+        "rotor.radius": [9.95, 0.08, "M"],
+        "rotor.plate": [0.47, 0.05, "M"],
+        "rotor.rim": [1.42, 0.1, "M"],
+        "rotor.face": [0.82, 0.1, "E"],
+        "works.p10": [1.03, 0.15, "E"],
+        "works.p90": [3.62, 0.2, "M"],
+        "works.deepest": [4.27, 0.3, "M"]
+      }
+    },
+    "serpenti-tubogas@103905": {
+      "calibre": "Bulgari BVS 100",
+      "sources": "Three pictures, their cameras solved together from the movement's screws, pins and stones (about 100 readings; levels good to about 0.15, the balance to 0.3): a magazine's with the rotor off, another's nearly square, and the maker's macro; in the model's mm, 1.07 to 1.09 of the movement's own, as the watch's picture has it; how far all of it lies under the glass is an estimate",
+      "passes": [2.6, 9.8],
+      "figures": {
+        "rotor.radius": [9.95, 0.08, "M"],
+        "rotor.plate": [0.47, 0.05, "M"],
+        "rotor.rim": [1.42, 0.1, "M"],
+        "rotor.face": [0.82, 0.1, "E"],
+        "works.p10": [1.03, 0.15, "E"],
+        "works.p90": [3.62, 0.2, "M"],
+        "works.deepest": [4.27, 0.3, "M"]
+      }
     }
   }
 }
