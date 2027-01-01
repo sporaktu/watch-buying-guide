@@ -81,7 +81,7 @@ await lib.run(async () => {
     if (again.length) reasons.push(`the random choice gave the watch already showing (${again[0].join(' -> ')})`);
     // The button itself, in the 3D page. The face and the address change at once; the watch is built after.
     const pressed = [];
-    await page.goto(url);
+    await page.goto(url + (url.includes('?') ? '&' : '?') + 'wrist=0');
     const B = `[...document.querySelectorAll('.r-any')].find(b => b.offsetWidth)`;
     for (let i = 0; i < 100 && !(await page.evaluate(`!!document.querySelector('#dialStage.full') && !!${B}`)); i++) await lib.sleep(200);
     if (!(await page.evaluate(`!!${B}`))) reasons.push('the page shows no Random button');

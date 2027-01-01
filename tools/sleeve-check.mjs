@@ -45,7 +45,7 @@ await lib.run(async () => {
     const shot = async (name) => { if (SHOTS) { await lib.sleep(800); writeFileSync(`${SHOTS}/${name}.png`, await page.screenshot()); } };
     const settings = async () => { if (await ev(`!!document.querySelector('.w3-wrist .w3-styles')?.offsetWidth`)) return; const foot = (w) => `[...document.querySelectorAll('.r-low button, .r-menu button')].find(b => b.offsetWidth && b.textContent.trim().startsWith('${w}'))`; if (!await ev(`!!(${foot('Wrist settings')})`)) await press(foot('More')); await press(foot('Wrist settings')); await until(`document.querySelector('.w3-wrist .w3-styles')?.offsetWidth`, 'Wrist settings open'); };
 
-    await page.goto(base);
+    await page.goto(base + '?wrist=0');
     for (const arm of ['m', 'f']) { await open(THIN, `wrist=1&seed=usual&arm=${arm}`); same(`nothing said, ${arm}`, await now(), { sleeve: 'Short sleeve', color: 'Heather gray', cuff: 'No cuff', hair: 30, words: 'Light' }); same(`nothing said, ${arm}: hair goes unsaid`, await ev(said('hair')), null); }
 
     await open(THIN, 'wrist=1&seed=usual'); await settings();
