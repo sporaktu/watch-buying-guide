@@ -1,6 +1,6 @@
 // The Light control: which light the wrist is seen in, where it stands, how bright and how warm (docs/watch3d-wrist-view.md, "The light").
 // One block that knows nothing of the panel round it: put `el` where it is wanted, and call `tell` when what it shows has changed.
-import { LIGHTS, RANGE } from './wrist-light.js';
+import { LIGHTS, NIGHT, RANGE } from './wrist-light.js';
 
 const WAYS = ['Ahead', 'Ahead, right', 'Right', 'Behind, right', 'Behind', 'Behind, left', 'Left', 'Ahead, left'], WHAT = { sun: 'Sun', moon: 'Moon', lamp: 'Lamp', way: 'Window' };
 const wayOf = (w) => WAYS[Math.round(((w % 360) + 360) % 360 / 45) % 8], hours = (m) => (m < 1 ? 'Just now' : m < 60 ? `${m} min` : `${+(m / 60).toFixed(1)} h`);
@@ -18,6 +18,7 @@ export function makeLightPanel({ read, ask, name = 'Light' }) {
   el.append(make('div', 'w3-lights-name', ...(name ? [make('b', '', name)] : []), now), keys);
   for (const [id, l] of Object.entries(LIGHTS)) {
     const b = buttons[id] = make('button', '', l.word); b.type = 'button'; b.title = l.said; b.setAttribute('aria-label', `Light: ${l.said}`);
+    if (id === NIGHT) { b.title = `${l.said} (N)`; b.setAttribute('aria-keyshortcuts', 'N'); b.append(make('kbd', '', 'N')); }
     b.addEventListener('click', () => ask({ lit: id }, false)); keys.append(b);
   }
   const slide = (id, [min, max], step, put) => {

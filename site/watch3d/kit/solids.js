@@ -1,11 +1,11 @@
-// Shapes from a list of parts (calibres/g101.js): every part a few closed solids, written as outlines and heights instead of triangles.
+// Shapes from a list of parts (calibres/): every part a few closed solids, written as outlines and heights instead of triangles.
 //
 // What a part's `is` holds, lengths in whole thousandths of a millimetre, turns in thousandths of a degree:
 //   { k: 'solid', m, b, z, r, w, f }   flat bodies. z: the heights at which anything changes. r: outlines, [x, y, then steps dx, dy, ...], the metal on
 //        their left seen from above. w: walls, four numbers each: from height i, to height j, outline, bevels (1 and 4: all or half of b at the top,
 //        2 and 8: at the bottom). f: faces, [height i, 1 up or -1 down, [outline, holes...]]. An outline's number ~n is outline n walked the other way.
-//   { k: 'gear', m, n, t, a, c, z, h }  n teeth, t: one tooth as [r, thousandths of the pitch, ...], a: its turn, c: its middle, z: [from, to], h: holes
-//   { k: 'lathe', m, c, p }             turned about its middle c: the section as [r, z, ...], anticlockwise
+//   { k: 'gear', m, n, t, a, c, z, h }  n teeth, t: one tooth as [r, thousandths of the pitch, ...], a: its turn, c: its middle, z: [from, to], h: holes, f: 1 when its teeth have a finish of their own ('main teeth')
+//   { k: 'lathe', m, c, p, a? }         turned about its middle c: the section as [r, z, ...], anticlockwise. a: [from, to], when it is only a part of a turn (a rotor's rim)
 //   { k: 'saw', m, n, r, z, d, a, e }   a ring with n slanting teeth of depth d on its lower or upper (e) end
 //   { k: 'spring', m, w, z, p }         a strip w wide on edge along the line p
 // m is the slot for its material. What comes back is sorted by it and by the way a surface faces: 'main top', 'main under', 'main edge', 'ruby top'...,
@@ -80,14 +80,14 @@ const MAKE = {
     const R = [], [cx, cy] = s.c.map((v) => v / 1000), a0 = s.a / 1000 / 360 * TAU;
     for (let i = 0; i < s.n; i++) for (let k = 0; k < s.t.length; k += 2) { const a = a0 + TAU * (i + s.t[k + 1] / 1000 - 0.5) / s.n, r = s.t[k] / 1000; R.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
     const rings = [R, ...s.h.map((h) => ringOf(h))], [z0, z1] = s.z.map((v) => v / 1000);
-    for (const r of rings) band(to('edge'), along(r), r, z0, r, z1, 0);
+    for (const r of rings) band(to(s.f && r === R ? 'teeth' : 'edge'), along(r), r, z0, r, z1, 0);
     return Math.abs(face(to('top'), rings, z1, 1)) + Math.abs(face(to('under'), rings, z0, -1));
   },
   lathe(s, to) {
     const p = [], [cx, cy] = s.c.map((v) => v / 1000); for (let i = 0; i < s.p.length; i += 2) p.push([s.p[i] / 1000, s.p[i + 1] / 1000]);
     const n = p.length, most = Math.max(...p.map((q) => q[0])), D = along(p);
-    const segs = Math.min(128, Math.max(12, 4 * Math.ceil(TAU / (2 * Math.acos(Math.max(0, 1 - SAG / most))) / 4)));
-    const C = [], S = []; for (let j = 0; j <= segs; j++) { const a = TAU * (j % segs) / segs; C.push(Math.cos(a)); S.push(Math.sin(a)); }
+    const [a0, a1] = s.a ? s.a.map((v) => v / 360000 * TAU) : [0, TAU], full = Math.min(128, Math.max(12, 4 * Math.ceil(TAU / (2 * Math.acos(Math.max(0, 1 - SAG / most))) / 4))), segs = s.a ? Math.ceil(full * (a1 - a0) / TAU) : full;
+    const C = [], S = []; for (let j = 0; j <= segs; j++) { const a = s.a ? a0 + (a1 - a0) * j / segs : TAU * (j % segs) / segs; C.push(Math.cos(a)); S.push(Math.sin(a)); }
     const on = (k) => p[(k + n) % n][0] < 1e-6;
     const lean = (k, e) => {      // the normal in the section at corner k, for the edge e that ends or starts there
       const d = D[e], o = D[e === k ? (k + n - 1) % n : k]; if (on(k) || d[0] * o[0] + d[1] * o[1] < CREASE) return [d[1], -d[0]];
@@ -101,6 +101,10 @@ const MAKE = {
         if (was) { if (!on(i)) bag.I.push(was[0], now[0], now[1]); if (!on(j)) bag.I.push(was[0], now[1], was[1]); }
         was = now;
       }
+    }
+    if (s.a) for (const [k, way] of [[0, 1], [segs, -1]]) {      // its two ends
+      const bag = to('edge'), at = p.map(([r, z]) => bag.v(cx + r * C[k], cy + r * S[k], z, way * S[k], -way * C[k], 0));
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(p.map(([r, z]) => new THREE.Vector2(r, z)), [])) bag.I.push(at[a], ...(way > 0 ? [at[b], at[c]] : [at[c], at[b]]));
     }
     return 0;
   },

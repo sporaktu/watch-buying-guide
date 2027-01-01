@@ -8,6 +8,7 @@
 // tile its fine wrinkles. The first scales beside the lugs lie where the maker's front and back strap pictures show them (31.1 px a mm at
 // the lugs; from behind 46.7): the two pictures agree on both creases of the 6 o'clock half. The rest are drawn by lot.
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 import { TAU, DEG, gridGeo, merge, rng } from '../../kit/geo.js';
 import { kept } from '../../kit/kept.js';
 import { smooth } from './band.js';
@@ -317,7 +318,7 @@ export async function buildStrap({ M, F, S, renderer, report }) {
   const skin = (name, m, uniforms, body, { studio, box }) => {
     m.userData.sparkle = undefined;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, uniforms);
+      Object.assign(s.uniforms, uniforms); fade(s);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 uv1; varying vec2 vFine, vBig;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFine = uv; vBig = uv1;');
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>\nvarying vec2 vFine, vBig; ${Object.keys(uniforms).map((k) => `uniform ${uniforms[k].value.isTexture ? 'sampler2D' : 'vec3'} ${k};`).join(' ')}`)
@@ -329,8 +330,8 @@ export async function buildStrap({ M, F, S, renderer, report }) {
             along *= turn; across *= turn; normal = normalize( normal + normalize( along + 1e-9 ) * press.x + normalize( across + 1e-9 ) * press.y ); }`)
         .replace('#include <opaque_fragment>', `outgoingLight *= mix( 1.0, keep, 0.8 );\n${scattered('keep', studio, box)}`);
     };
-    m.customProgramCacheKey = () => `6119 ${name}`;
-    own.push(m); return m;
+    m.customProgramCacheKey = () => `6119 ${name} 2`;
+    own.push(fading(m)); return m;
   };
   const gloss = black ? { color: F.L.leather, roughness: 0.42, specularIntensity: 0.9, clearcoat: 0.85, clearcoatRoughness: 0.14 } : { color: F.L.leather, roughness: 0.42, specularIntensity: 0.9, clearcoat: 0.85, clearcoatRoughness: 0.14 };
   const hide = skin('alligator', new THREE.MeshPhysicalMaterial({ metalness: 0, ...gloss }), { uTile: { value: tile }, uPlan: { value: plan }, uCrease: { value: crease }, uWarm: { value: warm } }, `
@@ -338,7 +339,7 @@ export async function buildStrap({ M, F, S, renderer, report }) {
     press = ( fine.rg - 0.5 ) * 2.0 + ( big.gb - 0.498 ) * 2.55; keep = big.r;
     float dye = fine.a - 0.5; diffuseColor.rgb = mix( diffuseColor.rgb, uWarm, clamp( 0.24 + 0.6 * dye, 0.0, 1.0 ) );
     diffuseColor.rgb = mix( diffuseColor.rgb, uCrease, big.a ) * big.r; rough = 0.25 * big.a + 0.3 * ( 1.0 - big.r );`, { studio: 0.2, box: 0.26 });
-  const inRoom = (name, m, studio, box) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `6119 ${name}`; own.push(m); return m; };
+  const inRoom = (name, m, studio, box) => { m.onBeforeCompile = (p) => { fade(p); p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `6119 ${name} 2`; own.push(fading(m)); return m; };
   const lined = skin('calf', new THREE.MeshPhysicalMaterial({ color: F.L.lining, metalness: 0, roughness: 0.66, specularIntensity: 0.5 }), { uTile: { value: calf }, uStamp: { value: stamp } }, `
     vec4 fine = texture2D( uTile, vFine ), mark = texture2D( uStamp, vBig ); vec2 in01 = step( vec2( 0.0 ), vBig ) * step( vBig, vec2( 1.0 ) ); float on = in01.x * in01.y;
     press = ( fine.rg - 0.5 ) * 2.0 + vec2( mark.g - 0.5, 0.5 - mark.r ) * 2.0 * on;
