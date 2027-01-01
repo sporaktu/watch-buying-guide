@@ -135,6 +135,20 @@
         "works.p90": [3.15, 0.2, "M"],
         "works.deepest": [3.59, 0.3, "E"]
       }
+    },
+    "octo-finissimo": {
+      "calibre": "Bulgari BVL 138",
+      "sources": "Five slanted photographs of real watches (Fratello, Monochrome, aBlogtoWatch), their cameras solved from the screws and stones of the maker's straight back picture, for the levels (good to about 0.15, the recess's floor to 0.2); the rotor's underside and how far all of it lies under the glass are estimates inside the maker's 2.23 mm",
+      "passes": [3.2, 6.4],
+      "figures": {
+        "rotor.radius": [6.42, 0.06, "M"],
+        "rotor.plate": [1.02, 0.1, "E"],
+        "rotor.rim": [1.0, 0.1, "E"],
+        "rotor.face": [0.87, 0.1, "M"],
+        "works.p10": [0.79, 0.1, "E"],
+        "works.p90": [2.49, 0.2, "M"],
+        "works.deepest": [2.71, 0.2, "E"]
+      }
     }
   }
 }

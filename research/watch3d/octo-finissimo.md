@@ -61,6 +61,13 @@ Pictures are in /home/gray/Pictures/watch3d/bulgari-octo-finissimo/ref/ (not in 
   lugs, 20.5 from the seventh link on. Press photographs of full-size bracelets show about thirteen links a half.
 - Colours: `COL` in `finish.js`, each marked.
 
+## The movement's levels
+
+Read on slanted photographs of the back, in a camera solved from the plan of the maker's straight picture: Fratello,
+https://www.fratellowatches.com/what-makes-the-bvlgari-octo-finissimo-in-steel-so-great/, Monochrome and aBlogtoWatch (addresses above). Results,
+with what is measured and what is an estimate, are in the watch's NOTES.md under "The movement's heights". No picture shows the rotor's underside or the
+calibre without its rotor; no dimensioned drawing is public. The calibre is 2.23 mm high and 36.6 mm across [P].
+
 ## Wording
 
 | Where | Words | Seen on |
