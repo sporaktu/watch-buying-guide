@@ -102,7 +102,7 @@ export function buildClasp({ M, F, frozen }) {
     ...[-1, 1].map(s => along(solid(side, 0.95, { edge: 0.1, center: s * (W - 0.6) }))),
     along(solid(roundPoly([[-6.7, -4.3], [-1.9, -4.3], [-1.9, -4.95], [-6.7, -4.95]], 0.2, 3), 2 * W - 0.6, { edge: 0.05 })),
     ...pins,
-  ]), F.ti, 'clasp base');
+  ]), F.ti, 'clasp base').userData.inside = [-6.5, -4.3, -2.1].map(y => [0, y, -4.95]);      // the middle of that floor, which has corners at its edges only. The wrist view lays the band by it
   // the black inside of the cover, seen past the push-pieces and through the slot: plain black, as rubber seen edge-on would mirror a lamp
   const hole = new THREE.MeshBasicMaterial({ color: 0x040404 });
   add(held([solid([[-5.4, 1.2], [-0.35, 1.2], [-0.35, -0.42], [-5.4, -0.42]], 2 * C.armIn + 1.9, { edge: 0.05 }),
