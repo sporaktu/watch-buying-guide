@@ -208,7 +208,7 @@ async function main() {
 
   // 2. Minify and content-hash all CSS files into dist/assets/ so /assets/* is strictly immutable.
   const cssFiles = [
-    'fonts/fonts.css', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'side-projects.css', 'watch3d/compare.css', 'garage/garage.css',
+    'fonts/fonts.css', 'style.css', 'room.css', 'hq.css', 'lab.css', 'benchmarks.css', 'side-projects.css', 'watch3d/compare.css', 'watch3d/apart.css', 'garage/garage.css',
   ];
   const cssMap = {};
   for (const rel of cssFiles) {
@@ -400,7 +400,7 @@ async function main() {
   }
 
   const prints = stamped ? computePrints() : {};
-  const compareCssRel = cssMap['watch3d/compare.css'];
+  const compareCssRel = cssMap['watch3d/compare.css'], apartCssRel = cssMap['watch3d/apart.css'];
   const watch3dOutDir = path.join(outDir, 'watch3d');
 
   await esbuild.build({
@@ -428,6 +428,10 @@ async function main() {
         });
         build.onLoad({ filter: /[/\\]watch3d[/\\]kit[/\\]compare\.js$/ }, (args) => {
           const s = readFileSync(args.path, 'utf8').replace("'../compare.css'", `'../../${compareCssRel}'`);
+          return { contents: s, loader: 'js' };
+        });
+        build.onLoad({ filter: /[/\\]watch3d[/\\]kit[/\\]apart-page\.js$/ }, (args) => {
+          const s = readFileSync(args.path, 'utf8').replace("'../apart.css'", `'../../${apartCssRel}'`);
           return { contents: s, loader: 'js' };
         });
         // Watch parts that are dynamically imported get split into watch3d/kit/c-*.js; resolve their

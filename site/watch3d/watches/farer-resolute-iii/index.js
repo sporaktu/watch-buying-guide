@@ -141,12 +141,26 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   group.add(worn.group);
   account(worn);
   let asked = 0, disposed = false;
+  // The watch taken apart (apart.js, kit/apart.js), made when it is first asked for. While its parts are shown the watch itself is not.
+  let parts = null, making = null;
+  const whole = () => [...Object.values(built), worn].map(p => p.group);
+  const apart = {
+    /** The parts, laid in the watch's group but not shown yet. pause(): awaited as they are made. */
+    make: (pause) => (making ||= import('./apart.js').then(mod => mod.makeParts({ built, worn, M, watch: group, frozen, pause })).then((p) => {
+      if (disposed) { p.dispose(); return null; }
+      parts = p; parts.root.visible = false; group.add(parts.root); return parts;
+    }).catch((err) => { making = null; throw err; })),
+    show(on) { for (const g of whole()) g.visible = !on; if (parts) parts.root.visible = on; },
+    /** Put away: another strap is put on, and its parts are others. */
+    drop() { apart.show(false); if (parts) parts.dispose(); parts = making = null; },
+  };
   const setStrap = async (id) => {
     if (!known(id)) return false;
     const ticket = ++asked;
     if (worn.id === id) return true;
     const next = await wear(id);
     if (ticket !== asked || disposed) { release(next); return false; }
+    if (making) { await making.catch(() => null); apart.drop(); }
     release(worn);
     worn = next;
     group.add(worn.group);
@@ -156,16 +170,18 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
 
   const tick = (date, dt, camera) => {
     for (const part of [...Object.values(built), ...Object.values(worn.parts)]) if (part.tick) part.tick(date, dt, camera);
+    if (parts) parts.tick(date, dt, camera);
   };
 
   // The stage frees the group, the strap worn included; a strap still being built is freed when it is ready. A part
   // that keeps anything on the graphics card outside its group frees it in its own dispose().
   const dispose = () => {
     disposed = true; asked++;
+    if (parts) parts.dispose();
     for (const part of [...Object.values(built), ...Object.values(worn.parts)]) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
   };
   return {
-    group, tick, report, dispose, setStrap,
+    group, tick, report, dispose, setStrap, apart,
     get strap() { return worn.id; },
   };
 }

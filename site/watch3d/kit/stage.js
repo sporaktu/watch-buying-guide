@@ -26,7 +26,7 @@ export { fullName, makePicker, modelLine, refName } from './picker.js';   // for
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
 // bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
-const NEAREST = 30, FARTHEST = 520;
+const NEAREST = 30, FARTHEST = 520, REACH = 16;
 
 // The drawing buffer: at most 2 device pixels a CSS pixel, and at most about a 4K screen's worth of pixels in all, so
 // a large high-density screen in full screen does not swamp the graphics card. The masthead's stage (400 px square)
@@ -36,6 +36,9 @@ export function pixelRatioFor(w, h, quality = QUALITY.full) {
   const dpr = Math.min(window.devicePixelRatio || 1, quality.ratio);
   return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(quality.pixels / (w * h))) : dpr;
 }
+
+// The ways of showing a watch taken apart (setParts).
+const WAYS = ['exploded', 'movement', 'table'];
 
 // Named views: camera direction from the target, distance, and where to look.
 const VIEWS = {
@@ -770,6 +773,8 @@ export async function mount(container, options = {}) {
     relight();   // the first light, before there is a watch to put in it
     if (!display.on) scene.environment = dayRoom();
     let views = VIEWS;
+    // The watch taken apart (kit/apart-page.js), while its parts are shown in its place: null otherwise. It frames its own views.
+    let taken = null, partsAsked = 0;
 
     let flight = null;
     // Views are composed for a wide window; a narrow one stands further back by this factor: max(1, NARROW / aspect) of
@@ -793,7 +798,7 @@ export async function mount(container, options = {}) {
       const pos = target.clone().addScaledVector(dir, v.dist * fit);
       home.name = name || (worn ? wrist.stop : 'hero');
       const u = v.up ? new THREE.Vector3(...v.up) : worn ? camera.up.clone() : new THREE.Vector3(0, 1, 0);
-      home.target.copy(target); home.dist = v.dist * fit;
+      home.target.copy(target); home.dist = v.dist * fit; if (taken) taken.placed(home.name);
       syncList('');   // a cam; place() names the view when it is one
       zoomLeft = 0; if (worn) wrist.rest(home);
       if (instant) settle(); else hold();   // instant: the page placing it (on load, from the address); else the reader
@@ -878,7 +883,7 @@ export async function mount(container, options = {}) {
       };
     }
     function turnStep(dt) {
-      if (worn || !turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
+      if (worn || (taken && taken.still) || !turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
       if (performance.now() - turn.quietFrom < turn.wait) return;
       const off = turnOff.copy(camera.position).sub(controls.target);
       const len = off.length();
@@ -1005,9 +1010,9 @@ export async function mount(container, options = {}) {
 
     // Zoom. On the wrist all of it goes to the middle of the dial (see guard). Off it the wheel zooms towards the pointer, the
     // buttons and keys towards the middle, and a two-finger pinch (the controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
-    // than REACH mm from the view's own point; zooming out brings it back there by the view's own distance. However
+    // than `reach` mm from the view's own point; zooming out brings it back there by the view's own distance. However
     // the reader then turns the watch, guard() keeps the camera out of the watch.
-    const REACH = 16;
+    let reach = REACH;
     let zoomLeft = 0, zoomX = null, zoomY = null;   // zoom still to come (a log of the factor), smoothed over frames
     let zoomedAt = -Infinity;                        // when the last zoom came, so a run of them reports one interaction
     const ndcZ = new THREE.Vector3();
@@ -1028,8 +1033,8 @@ export async function mount(container, options = {}) {
         camera.position.addScaledVector(ray, d - d2);
         controls.target.copy(camera.position).addScaledVector(fwd, d2);
         const away = controls.target.clone().sub(home.target);
-        if (away.length() > REACH) {
-          controls.target.copy(home.target).addScaledVector(away.setLength(1), REACH);
+        if (away.length() > reach) {
+          controls.target.copy(home.target).addScaledVector(away.setLength(1), reach);
           camera.position.copy(controls.target).addScaledVector(fwd, -d2);
         }
       } else {
@@ -1103,7 +1108,7 @@ export async function mount(container, options = {}) {
         if (!current || camera.position.distanceTo(controls.target) > 120) return;
         measured = true;
         keepOut.makeEmpty();
-        measure(current.group);
+        if (taken) keepOut.copy(taken.box()).expandByScalar(CLEAR); else measure(current.group);
       }
       if (keepOut.isEmpty() || !keepOut.containsPoint(camera.position)) return;
       outward.origin.copy(camera.position);
@@ -1636,6 +1641,7 @@ export async function mount(container, options = {}) {
       if (display.on) display.glare();   // also while it fades to night: what is no longer hot has none
       if (worn) wrist.see();
       if (night.level > 0) { if (worn) wrist.mute(true); night.halo(); if (worn) wrist.mute(false); }
+      if (taken) taken.drawn();
       if (later.fresh() && current) whole();
     }
     /** The movement has come (kit/later.js): the report counts it from now on, and what it was painted from is let go. */
@@ -1662,7 +1668,7 @@ export async function mount(container, options = {}) {
       controls.update();
       guard();
       if (current) current.tick(clock(), 0, camera);
-      if (later.waiting && behind()) later.finish();
+      if (later.waiting && !later.extra && behind()) later.finish();
       draw();
     }
     /** Has the shaders of all that shows compiled, side by side and with the page free, before the first frame needs them. Drawn
@@ -1791,7 +1797,7 @@ export async function mount(container, options = {}) {
       }
       // On the wrist the lens does it. Never past FARTHEST: the controls would hold the camera there, and stepping back in from it
       // would then end too close.
-      const next = worn ? 1 : Math.max(LEAST, Math.min(NARROW / camera.aspect, home.dist ? FARTHEST * fit / home.dist : Infinity));
+      const next = worn ? 1 : Math.max(LEAST, Math.min(NARROW / camera.aspect, home.dist ? controls.maxDistance * fit / home.dist : Infinity));
       if (next === fit) return !was.equals(camera.projectionMatrix);
       camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
       if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);
@@ -1987,6 +1993,7 @@ export async function mount(container, options = {}) {
       }
       zoomStep(dt);
       turnStep(dt);
+      if (taken) taken.step(dt);
       controls.update();
       guard();
       const close = !flight && camera.position.distanceTo(controls.target) < home.dist * 0.8;
@@ -1994,7 +2001,7 @@ export async function mount(container, options = {}) {
       if (current) current.tick(clock(), dt, camera);
       if (night.step(dt)) relight();   // out of the case once it is dark
       stepped = dt;
-      if (later.waiting) { if (behind()) later.stop(); else if (ready) later.work(); if (later.stops()) return; }
+      if (later.waiting) { if (behind() && !later.extra) later.stop(); else if (ready) later.work(); if (later.stops()) return; }
       else if (!frozen) { if (!sharp || !sharp.pace(took)) display.pace(dt); if (!reducedMotion) display.drift(dt); }
       draw();
     }
@@ -2031,7 +2038,7 @@ export async function mount(container, options = {}) {
       for (const m of made || []) { try { m.dispose(); } catch (e) { /* freed already */ } }
     }
     function unload() {
-      later.drop(); lookIn = 0;
+      together(); later.drop(); lookIn = 0;
       if (held) { held = null; controls.enabled = true; controls.enableRotate = true; }
       rotor = null;
       canvas.style.cursor = 'grab';
@@ -2167,7 +2174,7 @@ export async function mount(container, options = {}) {
         press, idle: built.idle, dispose: own, report: null,
         copies: copies.made, given: built.report,
         straps: a.straps || null, strap: a.straps ? () => built.strap : null, setStrap: a.straps ? id => built.setStrap(id) : null,
-        options: sold, model: sold ? () => built.model : null, setModel: sold ? m => built.setModel(m) : null, changing: 0,
+        options: sold, model: sold ? () => built.model : null, setModel: sold ? m => built.setModel(m) : null, changing: 0, apart: built.apart || null,
       };
       releaseWatch = own;
       // A watch's views replace the kit's by name. Only the kit's six names are taken: the page offers only those.
@@ -2240,10 +2247,12 @@ export async function mount(container, options = {}) {
       if (was.strap() === id) { syncStraps(); return true; }
       const mine = want({ id: was.about.id, strap: id }), wait = waitFor('strap');
       let done;
+      const way = taken && taken.way; together();      // its parts are others with another strap
       let shades = null;
       try { await wait.begun; if (baked) shades = await shadesOf(was, { strap: id }); done = was === current && !disposed && await was.setStrap(id); } finally { wait.done(); if (wanted === mine) want(null); }
       if (!done || was !== current || disposed) return false;
       refit(was, shades);
+      if (way) setParts(way, true).catch(err => console.error('The watch could not be taken apart.', err));
       return true;
     }
     // The baked shades of the watch as it is, or as it will be with a strap or a model that is on its way: they are fetched before its parts change.
@@ -2312,6 +2321,46 @@ export async function mount(container, options = {}) {
       return all;
     }
 
+    // The watch taken apart: 'exploded', 'movement' or 'table' (kit/apart.js), or null for the watch itself. Only a watch that comes with its
+    // parts (`apart`) has these, and only by itself, not on the wrist. They are made when first asked for, in slices, and drawn as the
+    // movement behind a glass back is (kit/later.js), so the watch stands there until they can take its place. Resolves true once it is so.
+    async function setParts(way, instant = false) {
+      const was = current, mine = ++partsAsked, late = () => mine !== partsAsked || was !== current || disposed;
+      if (way !== null && !WAYS.includes(way)) return false;
+      if (!was || !was.apart || (taken ? taken.way : null) === way) return !!was && !way;
+      if (!way) { together(); fitRotor(true); tellControls(); place('hero', instant); if (ready && !raf) redraw(); return true; }
+      if (worn) await setWrist(false, null, true);
+      if (late()) return false;
+      if (!taken) {
+        const kit = await join('./apart-page.js'); if (late()) return false;
+        let from = performance.now();
+        const parts = await was.apart.make(async () => { if (raf && performance.now() - from > 6) { await new Promise(done => setTimeout(done)); from = performance.now(); } });
+        if (late() || !parts) return false;
+        if (later.waiting) { if (raf) await later.ready; else later.finish(); if (late()) return false; }      // the watch's own movement first
+        const page = await kit.openParts({ parts, container, canvas, camera, controls, home, key, scene, VIEWS, frame: () => framed() || { x: 0, y: 0, w: width, h: height }, fit: () => fit, place: placeAt,
+          clock, upright, stop: () => { flight = null; zoomLeft = 0; }, moved: () => { keepOut.makeEmpty(); measured = false; }, held: () => !!held || turn.dragging, hold, standing: () => !raf, redraw: () => { if (ready && !raf) redraw(); } });
+        if (late()) { page.dispose(); return false; }
+        shrinkData(parts.root, quality, shared, texturesOf); dress(was.group);
+        const swap = () => { was.apart.show(true); taken = page; reach = page.reach; controls.maxDistance = page.farthest; flight = null; zoomLeft = 0; keepOut.makeEmpty(); measured = false; };
+        parts.root.visible = true;
+        const shown = later.bring(parts.root, swap); if (!raf) { later.finish(); later.fresh(); }
+        if (raf && !(await shown)) { page.dispose(); return false; }
+        if (late()) { together(); return false; }
+      }
+      views = taken.views; taken.set(way, instant || reducedMotion || frozen || !raf);
+      reach = taken.reach; controls.maxDistance = taken.farthest; keepOut.makeEmpty(); measured = false;
+      fitRotor(true); tellControls(); syncList('hero');
+      if (ready && !raf) redraw();
+      was.report = account(was.given, was.about.id);
+      return true;
+    }
+    /** The watch itself again, at once. */
+    function together() {
+      if (!taken) return;
+      const was = taken; taken = null; was.dispose(); if (current && current.apart) current.apart.show(false);
+      reach = REACH; controls.maxDistance = FARTHEST; views = current ? viewsOf(current.about) : VIEWS; keepOut.makeEmpty(); measured = false; flight = null;
+    }
+
     // On the wrist (kit/wrist.js), or off it again. to: true, false, or the wrist's size in mm. Resolves true once it is so.
     // silent: another view is about to be put, so no camera of its own.
     async function setWrist(to, stop, instant, silent) {
@@ -2347,6 +2396,7 @@ export async function mount(container, options = {}) {
       if (typeof to === 'number') wrist.resize(to);
       const on = to !== false, was = worn;
       if (on !== was) {
+        if (on) { partsAsked++; together(); fitRotor(true); }
         if (full.saved) full.saved.watch = null;   // leaving full screen then has no camera to go back to
         flight = null; night.adopt(null); if (sharp) sharp.bare(); display.bare();
         worn = on;
@@ -2409,6 +2459,7 @@ export async function mount(container, options = {}) {
     if (options.wrist) await setWrist(options.wrist, options.wristStop, true).catch(err => console.error('The wrist view could not be opened.', err));
     ready = true;
     follow();
+    if (options.parts && !worn) setParts(options.parts).catch(err => console.error('The watch could not be taken apart.', err));
 
     return {
       canvas,
@@ -2440,6 +2491,10 @@ export async function mount(container, options = {}) {
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
       setWrist,
       setWristLook,
+      /** The watch taken apart (setParts): { way, amount (how far, 0 to 1), named }, or null while it is whole. */
+      get parts() { return taken ? taken.report : null; },
+      setParts,
+      takeApart: (amount, instant) => { if (taken) taken.take(amount, instant); },
       /** The movement behind a glass back, which is drawn a moment after the first picture (kit/later.js). whole: it is in the watch. ready: a promise,
        *  kept with true once it has been drawn (false: that watch went first); it comes while the loop runs. hurry(ms): gives it that much of each
        *  frame from now on, for a motion of the watch that hides its coming, and returns ready. now(): all of it at once, with a picture.
