@@ -180,6 +180,7 @@ async function madeUp(watches) {
   }
   return out;
 }
+const SKIP_WORDS = 'Low marks from me';   // what the map (js/map.js) and a brand's picture say of a brand with low ratings
 const notReal = (m) => `Reimagined: not ${/^[AEIOU]/.test(m.brand) ? 'an' : 'a'} ${m.brand} reference`;
 
 function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type = 'website' }) {
@@ -542,7 +543,7 @@ function inputHashes(data) {
     out.brands[b.slug] = sha(JSON.stringify({
       v: CARD_VERSION, site: SITE_NAME, ...(b.open ? { label: 'from' } : {}), kind: b.previewKind, name: b.name, country: b.country, knownFor: b.knownFor,
       priceText: b.priceText, known: b.known, value: b.value, cred: b.cred, cool: b.cool,
-      des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip,
+      des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip && SKIP_WORDS,
       unusual: b.unusual, micro: b.micro, steel: b.steel ? b.steel.level : '', pickCount: b.picks.length,
       standout: b.standout, pickInfo, ...(b.status ? { status: b.status.label } : {}),
     }));
@@ -776,7 +777,7 @@ function tagsHtml(b) {
   if (b.unusual) tags.push('<span class="tag u">Unusual</span>');
   if (b.micro) tags.push('<span class="tag">Microbrand</span>');
   if (b.steel) tags.push(`<span class="tag st">${b.steel.level === 'own' ? 'High-grade steel' : '904L steel'}</span>`);
-  if (b.skip) tags.push('<span class="tag sk">Mostly sells a logo</span>');
+  if (b.skip) tags.push(`<span class="tag sk">${SKIP_WORDS}</span>`);
   return tags.join('');
 }
 

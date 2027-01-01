@@ -269,7 +269,7 @@ export function init() {
     if (high) H('span', '', ramp, high);
     const item = (d, cls, label) => { const s = H('span', 'item', legend); sample(s, d, cls); H('span', '', s, label); };
     item({ pick: true }, k + 4, 'makes one of the ' + PICKS.length + ' picks');
-    item({ skip: true }, 'skip', 'mostly sells a logo');
+    item({ skip: true }, 'skip', 'low marks from me');
     item({ open: true }, k + 4, 'starting price, no top');
     if (view === 'vd') item({ kc: 0 }, 'k0', 'no list price');
     item({ steel: '904L' }, k + 4, '904L steel cases');
@@ -365,7 +365,7 @@ export function init() {
   const sentence = d => {
     const x = d.x, p = !x.rng ? 'No list price, ' + x.r[3].toLowerCase() : 'Typical price ' + (d.open ? 'from ' + money(x.rng[0]) + ' with no top' : money(x.rng[0]) + ' to ' + money(x.rng[1]));
     return `${d.name}, ${x.r[1]}. ${p}. Value ${d.val} of 5, desirability ${d.des} of 10.` +
-      (x.status ? ' ' + x.status.label + '.' : '') + (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (x.steel ? ' Steel: ' + x.steel.line + '.' : '') + (d.skip ? ' Mostly sells a logo.' : '');
+      (x.status ? ' ' + x.status.label + '.' : '') + (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (x.steel ? ' Steel: ' + x.steel.line + '.' : '') + (d.skip ? ' Low marks from me.' : '');
   };
   function tags(parent, d) {
     if (d.x.status) H('span', 'tag gone', parent, d.x.status.label);
@@ -396,7 +396,7 @@ export function init() {
     row(d.x.r[3], d.x.rng ? 'typical new' : '', view === 'vd' ? 'k' + d.kc : '');
     row(d.val + ' of 5', 'value', view === 'cd' ? 'v' + d.val : '');
     row(d.des + ' of 10', 'desirability', view === 'cv' ? 's' + d.kd : '');
-    const t = H('span', 'tt', tip); tags(t, d); if (d.skip) H('span', '', t, 'Mostly sells a logo');
+    const t = H('span', 'tt', tip); tags(t, d); if (d.skip) H('span', '', t, 'Low marks from me');
     if (!t.firstChild) t.remove();
     if (d.steel) H('span', 'ts', tip, d.x.steel.line);   // which steel, on which models
     if (d === sel) H('span', 'tm', tip, 'Chosen. Details are under the map.');   // the panel may be a screen below
