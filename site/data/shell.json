@@ -60,6 +60,7 @@
   "js/pages.js",
   "js/pay-view.js",
   "js/pay.js",
+  "js/photo-credits.js",
   "js/photo.js",
   "js/picks.js",
   "js/room.js",
