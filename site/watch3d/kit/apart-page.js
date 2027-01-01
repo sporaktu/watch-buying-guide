@@ -55,7 +55,9 @@ export async function openParts(S) {
     return { ...v, target: t.toArray() };
   }
   // The slider's strip at the foot of the frame, in px and as a part of its height. On a phone held upright with the browser's own bars showing, the frame is some 250 px high: a lower strip there.
-  const barFoot = () => (page.way === 'exploded' || page.way === 'table' ? (S.frame().h < 320 ? 46 : 60) : 0), lowest = () => Math.min(0.4, barFoot() / Math.max(1, S.frame().h));
+  // The line at the picture's foot (kit/mark.js) may stand in the frame: the strip is then lifted until Names clears it.
+  let lift = 0; const low = (f) => f.h < 320; function lifted(f) { const line = container.querySelector(':scope > .w3-unofficial'), b = line && line.getClientRects().length ? line.getBoundingClientRect().top - container.getBoundingClientRect().top : Infinity; lift = Math.max(0, Math.ceil(f.y + f.h - b - (low(f) ? 2 : 8))); ui.style.setProperty('--lift', `${lift}px`); }
+  const barFoot = () => (page.way === 'exploded' || page.way === 'table' ? (low(S.frame()) ? 46 : 60) + lift : 0), lowest = () => Math.min(0.4, barFoot() / Math.max(1, S.frame().h));
   /** The shape of what is over the strip, for which the table is laid. */
   const shape = () => camera.aspect / (1 - lowest());
   const ofMovement = (it) => !!it.item.calibre || it.item.along === 'stem', mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
@@ -129,8 +131,10 @@ export async function openParts(S) {
   /** On which side of a part the camera stands: above 0 before its face, below behind it. Only parts with a name of their own for the back are asked. */
   const face = V(0, 0, 0), to = V(0, 0, 0), seen = (item) => { const { node } = parts.pieces.find((it) => it.item === item); face.set(0, 0, 1).applyQuaternion(node.quaternion); parts.boxOf(parts.pieces.find((it) => it.item === item)).getCenter(to); return face.dot(p.copy(camera.position).sub(to)); };
   const numberOf = (item) => (item.word ? '' : item.n || ''), named = (item) => (item.behind && seen(item) < 0 ? item.behind : item.name), full = (item) => (numberOf(item) ? `${item.n} ${item.name}` : Cap(named(item)));
-  for (const item of parts.items) { const e = el('span'); names.append(e); tags.set(item, { e, long: 0, short: 0, was: '' }); }
-  function measureNames() { const font = getComputedStyle(names); pen.font = `${font.fontWeight} ${LETTER}px ${font.fontFamily}`; for (const [item, t] of tags) { t.long = pen.measureText(full(item)).width; t.short = pen.measureText(numberOf(item) || Cap(item.name)).width; } }
+  /** The part's own number without the calibre's before it (3235-570: 570), for a place too narrow for both. */
+  const tailOf = (item) => numberOf(item).replace(/^\d{4}-/, '');
+  for (const item of parts.items) { const e = el('span'); names.append(e); tags.set(item, { e, long: 0, short: 0, tail: 0, was: '' }); }
+  function measureNames() { const font = getComputedStyle(names); pen.font = `${font.fontWeight} ${LETTER}px ${font.fontFamily}`; for (const [item, t] of tags) { t.long = pen.measureText(full(item)).width; t.short = pen.measureText(numberOf(item) || Cap(item.name)).width; t.tail = pen.measureText(tailOf(item)).width; } }
   /** Where a point of the parts is in the frame, in px. */
   const onPage = (v) => { p.copy(v).applyMatrix4(root.matrixWorld).project(camera); return [(p.x + 1) / 2 * canvas.clientWidth - frame.x, (1 - p.y) / 2 * canvas.clientHeight - frame.y, p.z]; };
   const say = (t, x, y, text) => { const at = text ? `translate(${Math.round(x)}px,${Math.round(y)}px)` : ''; if (t.was === at + text) return; t.was = at + text; t.e.hidden = !text; if (text) { t.e.textContent = text; t.e.style.transform = `${at} translate(-50%,-50%)`; } };
@@ -141,8 +145,8 @@ export async function openParts(S) {
     if (page.way === 'table') {
       for (const [item, t] of tags) {
         if (!item.note) { say(t, 0, 0, ''); continue; }
-        const [x, y] = onPage(item.note), [x1] = onPage(V(item.note.x + item.room / 2, item.note.y, item.note.z)), [x0] = onPage(V(item.note.x - item.room / 2, item.note.y, item.note.z)), room = x1 - x0, word = t.long + PAD < room ? full(item) : t.short < room + 4 ? numberOf(item) || Cap(item.name) : '';
-        say(t, x, y, word && free(x, y, (word === full(item) ? t.long : t.short) + PAD, LETTER + 1) ? word : '');
+        const [x, y] = onPage(item.note), [x1] = onPage(V(item.note.x + item.room / 2, item.note.y, item.note.z)), [x0] = onPage(V(item.note.x - item.room / 2, item.note.y, item.note.z)), room = x1 - x0, [word, wide] = t.long + PAD < room ? [full(item), t.long] : t.short < room + 4 ? [numberOf(item) || Cap(item.name), t.short] : t.tail && t.tail < room + 4 ? [tailOf(item), t.tail] : ['', 0];
+        say(t, x, y, word && free(x, y, wide + PAD, LETTER + 1) ? word : '');
       }
       return;
     }
@@ -205,7 +209,7 @@ export async function openParts(S) {
     /** Another way of showing them. */
     set(way, instant) {
       const first = page.way === null; page.way = way; page.still = way !== 'movement'; page.farthest = 520; pinned = over = null; tell(null); run = 0;
-      frame = S.frame(); if (way === 'table') parts.lay(shape());
+      frame = S.frame(); lifted(frame); if (way === 'table') parts.lay(shape());
       table.visible = way === 'table';
       const r = way === 'table' ? Math.max(...Object.values(state.sized.all).map(Math.abs)) + 12 : 75, near = way === 'table' ? 5 : 20, far = way === 'table' ? 420 : 320; Object.assign(lamp, way === 'table' ? { left: -r, right: r, top: r, bottom: -r, near, far } : lampWas); lamp.updateProjectionMatrix();
       const flat = way === 'table'; controls.enablePan = flat; controls.screenSpacePanning = true; controls.minAzimuthAngle = flat ? -1.3 : -Infinity; controls.maxAzimuthAngle = flat ? 1.3 : Infinity;
@@ -235,7 +239,7 @@ export async function openParts(S) {
     },
     drawn() {
       const edge = page.way === 'exploded' ? ease(clamp(parts.steps(state.amount)[1] * 3)) : 0;
-      const f = S.frame(); if (!frame || f.x !== frame.x || f.y !== frame.y || f.w !== frame.w || f.h !== frame.h || !ui.style.width) Object.assign(ui.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` }), ui.classList.toggle('low', f.h < 320);
+      const f = S.frame(); if (!frame || f.x !== frame.x || f.y !== frame.y || f.w !== frame.w || f.h !== frame.h || !ui.style.width) Object.assign(ui.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` }), ui.classList.toggle('low', low(f)), lifted(f);
       const other = frame && Math.abs(f.w / f.h - frame.w / frame.h) > 0.02; frame = f; if (other && page.way) page.sized();
       fade(edge); write();
     },
