@@ -38,7 +38,7 @@ let made = 0;   // for ids no other list on the page has
  *        random: { mark, act } for a button beside it that opens any watch; mark: its picture, as SVG
  *        find: with a field to search in; hold: true keeps it open when the reader presses elsewhere
  *        onClose: it was closed without a choice; why is 'escape', 'button' or 'away'
- * @returns {{ el: HTMLElement, open(): void, close(): void, refresh(): void, readonly shown: boolean, dispose(): void }}
+ * @returns {{ el: HTMLElement, open(): void, close(): void, refresh(): void, readonly shown: boolean, readonly typing: boolean, dispose(): void }}
  */
 export function makeList(owner) {
   const { anchor } = owner, id = `watch-list-${++made}`;
@@ -238,7 +238,7 @@ export function makeList(owner) {
   }
   // With a phone's keyboard up for the search field, the panel fills what is left above it; with little left it takes the
   // window's whole width too, and the entries stand in columns (.wl.kb in style.css). What was scrolled to comes back.
-  let held = null;
+  let held = null, downAt = -1e9;
   function place() {
     const room = find && keyboard(), up = !!room && (!!held || document.activeElement === find), low = up && room.height < 400;
     if (up && !held) held = { top: list.scrollTop, text: find.value };
@@ -246,10 +246,10 @@ export function makeList(owner) {
     el.classList.toggle('kb', up); el.classList.toggle('kb-low', low);
     if (up) {
       Object.assign(el.style, { top: `${room.top}px`, bottom: 'auto', height: `${room.height}px` });
-      if (low) Object.assign(el.style, { left: '0', right: '0', width: 'auto' });
+      if (low || innerWidth < 600) Object.assign(el.style, { left: '0', right: '0', width: 'auto' });
     } else if (held) {
       if (find.value === held.text) list.scrollTop = held.top;
-      held = null;
+      held = null; downAt = performance.now();
     }
   }
   let unwatch = null;
@@ -284,6 +284,8 @@ export function makeList(owner) {
     el, open, close: () => shut(false),
     refresh() { if (!el.hidden) build(); },
     get shown() { return !el.hidden; },
+    // The keyboard is up for the search, or has only just gone: a change of the window's shape is its doing.
+    get typing() { return !!held || performance.now() - downAt < 1000; },
     dispose() { shut(false); },
   };
 }

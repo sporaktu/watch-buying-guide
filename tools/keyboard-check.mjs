@@ -26,16 +26,17 @@ const DEVICES = {
 };
 
 const WATCH = 'watch/datejust-41-126300/?time=10:09:36&date=2026-12-30';
-const ready = (sel) => `!!document.querySelector(${JSON.stringify(sel)})`;
 // A list that opens by itself (the comparison's, with one watch in it) must not be pressed shut.
-const click = (sel) => `(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(e.getAttribute('aria-expanded')!=='true') e.click()})()`;
+const shown = (sel) => `[...document.querySelectorAll(${JSON.stringify(sel)})].find(e=>e.offsetWidth||e.offsetHeight)`;   // full screen has buttons of its own
+const click = (sel) => `(()=>{const e=${shown(sel)}||document.querySelector(${JSON.stringify(sel)}); if(e.getAttribute('aria-expanded')!=='true') e.click()})()`;
 const ROWS = '.wl .wl-row:not([hidden])';
 const HITS = '.kb-hits a, #rows .row:not(.head)';
 // open: the clicks that bring the box up; box: the box; results: what typing finds (none: a field with nothing to list);
-// with: one more thing that has to stay in sight;
+// with: one more thing that has to stay in sight; first: a press that waits for the page to be ready;
 // hold: what must come back as it was.
 const BOXES = {
   'choose a watch': { url: WATCH, open: ['.r-pick-b'], box: '.wl .wl-find', text: 's', results: ROWS, hold: '.wl' },
+  'choose a watch in full screen': { url: WATCH, first: { when: '#dialStage.full:not(.loading)', press: '.r-t[data-id="full"]' }, open: ['html[data-full="yes"] .r-pick-b'], box: '.wl .wl-find', text: 's', results: ROWS, hold: '.wl' },
   'compare: add a watch': { url: `${WATCH}&compare=datejust-41-126300`, open: ['.cmp-add'], box: '.cmp .wl-find', text: 's', results: ROWS, hold: '.wl' },
   'sales tax: rate': { url: WATCH, open: ['.r-pick-b', '.wl [data-tax-edit]'], box: '.pay-dlg input[name=rate]', text: '7', hold: '.pay-dlg' },
   'sales tax: name': { url: WATCH, open: ['.r-pick-b', '.wl [data-tax-edit]'], box: '.pay-dlg input[name=name]', text: 'Fulton', hold: '.pay-dlg' },
@@ -82,8 +83,13 @@ await lib.run(async () => {
         try {
           await size(d.h);
           await page.goto(base + c.url);
+          // A button that may have gone into More: pressed where it is.
+          if (c.first) {
+            if (!(await until(`!!document.querySelector(${JSON.stringify(c.first.when)})`))) throw new Error(`no ${c.first.when}`);
+            await settle(900); await ev(click(c.first.press));
+          }
           for (const sel of c.open || []) {
-            if (!(await until(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});return !!e&&!!(e.offsetWidth||e.offsetHeight)})()`))) throw new Error(`no ${sel} to press`);
+            if (!(await until(`!!${shown(sel)}`))) throw new Error(`no ${sel} to press`);
             await settle(250); await ev(click(sel));
           }
           if (!(await until(`(()=>{const e=document.querySelector(${q});return !!e&&e.offsetWidth>0&&!e.disabled})()`))) throw new Error('no such box');
