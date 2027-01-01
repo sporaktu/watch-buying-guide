@@ -125,8 +125,11 @@ await lib.run(async () => {
       window.H = await (await import('${new URL(base).pathname}watch3d/kit/stage.js')).mount(document.getElementById('s'), { watch: '${WATCH}', fullscreen: false, time: '10:09:36', date: '2026-12-30' }); })()`);
     const CAMS = { front: '0,0,120,0,0,0', side: '90,0,120,0,0,0', above: '25,12,150,0,0,0' }, from = async (as) => { const out = {}; for (const k in CAMS) { await ev(`window.H.setCamera('${CAMS[k]}', true)`); await settle(900); out[k] = await picture(`one-camera-${as}-${k}`); } return out; };
     await from('first'); const whole = await from('whole'); await ev(`(async () => { await window.H.setParts('exploded', true); window.H.takeApart(0, true); })()`); const joined = await from('together'); await ev('window.H.takeApart(0.05, true)'); const ajar = await from('ajar');
+    // and whole again it is as it was, its crystal's shade on the dial with it, even if the light was changed while it lay apart
+    await ev(`(async () => { await window.H.setLight('real'); await window.H.setLight('case'); await window.H.setParts(null); })()`); const again = await from('again');
     for (const k in CAMS) { const d = much(whole[k], joined[k]), e = much(whole[k], ajar[k]), most = k === 'above' ? 1 : 0.05; check(d < most && e > most * 2, `put together it is the watch, from the ${k} (${d.toFixed(3)}% differs; ${e.toFixed(1)}% when a twentieth apart)`); }
 
+    for (const k in CAMS) { const d = much(whole[k], again[k]); check(d < 0.05, `whole again after the parts, it is as it was, from the ${k} (${d.toFixed(3)}% differs)`); }
     }
 
     // 8: the button, pressed where it is seen with the mouse or a finger
