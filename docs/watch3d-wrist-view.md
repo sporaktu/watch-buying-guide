@@ -147,6 +147,11 @@ there and the hand has come, in turns of about 5 ms after a frame is drawn. The 
 `atOnce()` to the end. For each turn the meshes get back the shapes they were built with, and the worn ones again after it, so nothing
 of this is seen. Asked for sooner, the rest is done at once. A new size, strap, arm or ring begins it again. `handle.wrist.ahead` says
 how far it is: `begun`, `laying`, `done`.
+On a phone-sized page slowed four times the picture stood still for 1.9 to 2.6 s after the tap and now does for about 0.2 s; the hand is ready 7 to 8 s
+after the first picture (about 5 s at full speed), which comes no later than before. Tapped half-way, the stop is shorter by what was done. In about half
+of all visits one frame of about 0.1 s falls while the hand is made ready: the browser finishing the hand's shaders, which no call of the page moves or splits
+(asking late, asking early, `gl.flush()` and starting sooner were tried). In the other visits that tenth falls on the tap. `hand`, the dial up, is not laid ahead, but
+gains from the hand's being there: 1.4 s where it was 2.4.
 `again()` in `stage.js` draws the picture once more when the skin's program is ready: a single frame drawn before that had no ring.
 
 **What is still weaker than a photograph**: the skin is smoother than a real palm, the web beside
