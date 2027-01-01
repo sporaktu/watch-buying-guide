@@ -3,6 +3,7 @@
 // 57 planes, as the wrist view's rings do, but out into a plain painted room instead of the stage's, whose dark ground would turn small stones grey.
 import * as THREE from '../../vendor/three.module.js';
 import { rng } from '../../kit/geo.js';
+import { lights, withLight } from './finish.js';
 
 // The cut, for a girdle of radius 1: table 57 %, crown 34.5 degrees, pavilion 40.75, lower halves 77 %. [E] the usual proportions
 const TAU = Math.PI * 2, RAD = Math.PI / 180, TABLE = 0.57, STAR = 0.78, LOW = 0.23, CROWN = Math.tan(34.5 * RAD), DEPTH = Math.tan(40.75 * RAD), RIM = 0.02;
@@ -64,7 +65,7 @@ return v + 3.0 * smoothstep( 0.86, 0.97, sin( 9.0 * w.x + 1.7 ) * sin( 8.0 * w.y
 export function stoneMaterial(metal, { box = 0.5, strength = 0.8 } = {}) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0 });
   m.userData.sparkle = { gem: true, strength };
-  m.customProgramCacheKey = () => `tubogas stone ${box}`;
+  m.customProgramCacheKey = () => `tubogas stone 3 ${box}`;
   m.onBeforeCompile = (s) => {
     s.uniforms.facets = { value: planes.map((p) => new THREE.Vector4(...p)) }; s.uniforms.seatTone = { value: metal };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 place, facet; attribute vec4 seat; varying vec3 vPlace, vFacet, vFar; varying mat3 vSeat;')
@@ -97,11 +98,11 @@ export function stoneMaterial(metal, { box = 0.5, strength = 0.8 } = {}) {
           }
           d = reflect( d, f );
         }
-        // by day the room is all there; in the display case and on the wrist dimmer, under the lamps; at night gone
-        outgoingLight = min( sum, vec3( 6.0 ) ) * mix( ${box.toFixed(3)} * smoothstep( 0.02, 0.1, envMapIntensity ), 1.0, smoothstep( 0.45, 0.7, envMapIntensity ) );
+        // by day the room is all there; in the display case dimmer, under the lamps; at night gone; on the wrist it goes down with the light (finish.js)
+        outgoingLight = min( sum, vec3( 6.0 ) ) * ( dayLeft < 1.0 ? dayLeft : mix( ${box.toFixed(3)} * smoothstep( 0.02, 0.1, envMapIntensity ), 1.0, smoothstep( 0.45, 0.7, envMapIntensity ) ) );
       }
       #endif
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>`); withLight(s);
   };
-  return m;
+  return lights(m);
 }
