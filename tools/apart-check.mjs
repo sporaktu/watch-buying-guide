@@ -28,6 +28,14 @@ const LISTS = {
     without: { 22.4: 'date', 22.5: 'date', 22.6: '24 hour hand', 22.7: '24 hour hand', 22.8: 'date', 22.9: 'date', 23: 'date' },
     // parts that press on one another or are in mesh, and may overlap by as much, mm
     touch: { '3.1+3.2': 0.1, '3.2+4': 0.1, '3.1+11': 0.1, '16.1+16.2': 0.1 },
+    weight: '25-2.1', bearing: ['25-2.2', '26'],      // what turns over the movement, and what comes off with it
+  },
+  'farer-pembroke-iii': {
+    calibre: 'sw221',
+    lines: [['1', 1], ['1-1', 1], ['1-2', 2], ['2', 1], ['3', 1], ['4', 1], ['5', 1], ['6', 1], ['7', 1], ['8', 1], ['9', 1], ['10', 1], ['11', 1], ['12', 1], ['13', 1], ['14', 1], ['15', 1], ['16', 1], ['17', 1], ['18', 1], ['19', 1], ['20', 1],
+      ['21', 1], ['22', 1], ['23', 1], ['24-1', 1], ['24-2', 1], ['24-3', 1], ['24-4', 1], ['24-5', 1], ['24-6', 1], ['25', 1], ['26', 1], ['27', 1], ['28', 1], ['29', 1], ['30', 1], ['31-1', 1], ['31-2', 1], ['32', 1], ['33', 1], ['34', 1],
+      ['35', 1], ['36', 1], ['37', 1], ['38', 1], ['39', 1], ['40', 1], ['41', 1], ['42', 1], ['43', 1], ['44', 1], ['45', 1], ['46', 1], ['47', 1], ['100', 2], ['101', 7], ['102', 1], ['103', 1], ['104', 1], ['105', 2], ['106', 1], ['107', 1]],
+    without: {}, touch: { '3+4': 0.1, '2+4': 0.1, '2+3': 0.1 }, weight: '31-1', bearing: ['31-2', '106'],
   },
 };
 
@@ -102,7 +110,7 @@ for (const [id, L] of Object.entries(LISTS)) {
   }
   // ---- 4. to 6. the watch taken apart
   const mod = await import(path.join(W, 'watches', id, 'index.js')), built = await S.buildAt(mod, S.versionsOf(mod.about)[0], { makeMaterials, renderer: makeRenderer(), camera: new T.PerspectiveCamera(), frozen: true });
-  for (const w of built.report.warnings || []) if (!/^dial: the print/.test(w)) bad(`${id}: ${w}`);      // node's canvases draw nothing, so the print cannot be read back
+  for (const w of built.report.warnings || []) if (!/^dial: the (print|date scale)/.test(w)) bad(`${id}: ${w}`);      // node's canvases draw nothing, so the print cannot be read back
   const api = await built.apart.make((p) => import(path.join(W, 'kit', p)), async () => {}), camera = new T.PerspectiveCamera(); camera.position.set(0, 0, 150); built.apart.show(true);
   for (const i of api.items) if (!i.name) bad(`${id}: a part has no name`);
   if (new Set(api.items.map((i) => i.n || i.name)).size !== api.items.length) bad(`${id}: two parts have the same number or name`);
@@ -127,8 +135,8 @@ for (const [id, L] of Object.entries(LISTS)) {
   }
   // the weight, turned all the way round: the lowest it comes at each distance from the middle, over the highest of what is under it there
   pose('movement'); const low = new Float32Array(260).fill(Infinity), high = new Float32Array(260).fill(-Infinity), v = V(); let least = Infinity, where = 0;
-  for (const i of ofCalibre) if (!['25-2.2', '26'].includes(i.n)) for (const p of i.pieces) {
-    const turns = i.n === '25-2.1', put = (g, m) => { const P = g.getAttribute('position'), I = g.index, n = I ? I.count : P.count, q = [V(), V(), V()]; for (let k = 0; k < n; k += 3) { for (let c = 0; c < 3; c++) q[c].fromBufferAttribute(P, I ? I.getX(k + c) : k + c).applyMatrix4(m);
+  for (const i of ofCalibre) if (!L.bearing.includes(i.n)) for (const p of i.pieces) {
+    const turns = i.n === L.weight, put = (g, m) => { const P = g.getAttribute('position'), I = g.index, n = I ? I.count : P.count, q = [V(), V(), V()]; for (let k = 0; k < n; k += 3) { for (let c = 0; c < 3; c++) q[c].fromBufferAttribute(P, I ? I.getX(k + c) : k + c).applyMatrix4(m);
       for (let a = 0; a <= 6; a++) for (let b = 0; a + b <= 6; b++) { v.copy(q[0]).multiplyScalar(1 - (a + b) / 6).addScaledVector(q[1], a / 6).addScaledVector(q[2], b / 6); const r = Math.min(259, Math.floor(Math.hypot(v.x, v.y) * 20)), h = -v.z; if (turns) low[r] = Math.min(low[r], h); else high[r] = Math.max(high[r], h); } } };
     if (p.object) { p.object.updateWorldMatrix(true, true); p.object.traverse((o) => { if (o.isMesh) put(o.geometry, o.matrixWorld); }); } else for (const [g] of p.solids) put(g, p.at);
   }

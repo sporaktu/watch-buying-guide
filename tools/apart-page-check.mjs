@@ -15,16 +15,17 @@
 //      watch is whole, and when the parts do not arrive the page says so;
 //   9. nothing is reported as an error.
 //
-//   node tools/apart-page-check.mjs http://127.0.0.1:8000/ [<dir for pictures>] [button]      (button: 8 alone; settings: see tools/watch3d-browser.mjs)
+//   node tools/apart-page-check.mjs http://127.0.0.1:8000/ [<dir for pictures>] [watch=<id>] [button]      (watch: the Resolute III unless said; button: 8 alone; settings: see tools/watch3d-browser.mjs)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
-const WATCH = 'farer-resolute-iii', PLAIN = 'datejust-41-126300', TIME = 'time=10:09:36&date=2026-12-30';
+const CALIBRES = { 'farer-resolute-iii': 'g101', 'farer-pembroke-iii': 'sw221' }, PLAIN = 'datejust-41-126300', TIME = 'time=10:09:36&date=2026-12-30';
 
 await lib.run(async () => {
-  const words = process.argv.slice(2), just = words.at(-1) === 'button' && !!words.pop(), [url, dir, ...more] = words;
-  if (!url || more.length) throw new lib.UsageError('usage: node tools/apart-page-check.mjs <site-url> [<dir for pictures>] [button]');
+  const words = process.argv.slice(2), just = words.at(-1) === 'button' && !!words.pop(), WATCH = (words.find((w) => w.startsWith('watch=')) || 'watch=farer-resolute-iii').slice(6), [url, dir, ...more] = words.filter((w) => !w.startsWith('watch='));
+  if (!CALIBRES[WATCH]) throw new lib.UsageError(`watch= must be one of ${Object.keys(CALIBRES).join(', ')}`);
+  if (!url || more.length) throw new lib.UsageError('usage: node tools/apart-page-check.mjs <site-url> [<dir for pictures>] [watch=<id>] [button]');
   const base = url.replace(/\/?$/, '/'), reasons = []; if (dir) mkdirSync(dir, { recursive: true });
   const check = (ok, words, why = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${words}${ok || !why ? '' : ` (${why})`}`); if (!ok) reasons.push(words); return ok; };
 
@@ -38,7 +39,7 @@ await lib.run(async () => {
       await page.frames(3, 60); const png = await page.screenshot(); await ev(`document.getElementById('bare').remove()`); if (dir && name) writeFileSync(path.join(dir, `${name}.png`), png); return lib.readPng(png);
     };
     const much = (a, b) => lib.diffStats(a, b).over8;
-    const way = () => ev(`document.querySelector('.apart')?.dataset.way || null`), fetched = () => ev(`performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(apart|solids|g101)[^/]*$/.test(n)).map((n) => n.split('/').pop()).join(' ')`);
+    const way = () => ev(`document.querySelector('.apart')?.dataset.way || null`), fetched = () => ev(`performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(apart|solids|${CALIBRES[WATCH]})[^/]*$/.test(n)).map((n) => n.split('/').pop()).join(' ')`);
     const slide = (v) => ev(`(() => { const s = document.querySelector('.apart-slide'); s.value = ${v * 1000}; s.dispatchEvent(new Event('input', { bubbles: true })); })()`), amount = () => ev(`document.querySelector('.apart-slide').value / 1000`);
     const mouse = (type, x, y, o = {}) => page.send('Input.dispatchMouseEvent', { type, x, y, button: 'none', ...o });
     const press = async (x, y) => { await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 }); await settle(200); };
@@ -90,9 +91,14 @@ await lib.run(async () => {
     // two fingers on the table: each on a part, parting by half and turning by 25 degrees; a tap where each ends names the part it began on
     await open(`wrist=0&parts=table&${TIME}`); await until(`document.querySelector('.apart')?.dataset.way === 'table'`); await settle(1200); {
       const touch = (type, pts) => page.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id: id + 1 })) }), tap = async (x, y) => { await touch('touchStart', [[x, y]]); await touch('touchEnd', []); await page.frames(3, 80); return card(); };
-      const [X, Y, W, H] = await stage(), found = []; for (let j = 4; j < 14; j++) for (let i = 2; i < 9; i++) { const x = X + W * i / 10, y = Y + H * j / 20, c = await tap(x, y); if (/part \d/.test(c) && !found.some((f) => f[2] === c)) found.push([x, y, c]); }
-      const pairs = found.flatMap((a, i) => found.slice(i + 1).map((b) => [a, b, Math.hypot(a[0] - b[0], a[1] - b[1])])).filter(([, , d]) => d > 50 && d < 130).sort((a, b) => Math.hypot(a[0][0] + a[1][0] - 2 * (X + W / 2), a[0][1] + a[1][1] - 2 * (Y + H * 0.42)) - Math.hypot(b[0][0] + b[1][0] - 2 * (X + W / 2), b[0][1] + b[1][1] - 2 * (Y + H * 0.42))), [a, b] = pairs[0] || [];
-      if (check(!!a, `on a phone the table has parts under two fingers (${found.length} found)`)) {
+      const [X, Y, W, H] = await stage(), found = [], firm = new Map(); for (let j = 4; j < 14; j++) for (let i = 2; i < 9; i++) { const x = X + W * i / 10, y = Y + H * j / 20, c = await tap(x, y); if (/part \d/.test(c)) found.push([x, y, c]); }
+      // each to the middle of its part, across and then down: the search meets the small ones near an edge
+      for (const f of found) for (const k of [0, 1, 0]) { const end = async (s) => { let n = 0; while (n < 30 && await tap(f[0] + (k ? 0 : s * (n + 3)), f[1] + (k ? s * (n + 3) : 0)) === f[2]) n += 3; return n; }; f[k] += (await end(1) - await end(-1)) / 2; }
+      const pairs = found.flatMap((a, i) => found.slice(i + 1).filter((b) => b[2] !== a[2]).map((b) => [a, b, Math.hypot(a[0] - b[0], a[1] - b[1])])).filter(([, , d]) => d > 50 && d < 130).sort((a, b) => Math.hypot(a[0][0] + a[1][0] - 2 * (X + W / 2), a[0][1] + a[1][1] - 2 * (Y + H * 0.42)) - Math.hypot(b[0][0] + b[1][0] - 2 * (X + W / 2), b[0][1] + b[1][1] - 2 * (Y + H * 0.42)));
+      // a pixel from a part's edge is no hold: both must be the same part 3 px to every side
+      const held = async (f) => { if (!firm.has(f)) { let ok = true; for (const [u, v] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (ok) ok = await tap(f[0] + u, f[1] + v) === f[2] || await tap(f[0] + u, f[1] + v) === f[2]; firm.set(f, ok); } return firm.get(f); };
+      let a, b; for (const p of pairs) if (await held(p[0]) && await held(p[1])) { [a, b] = p; break; }
+      if (check(!!a, `on a phone the table has parts under two fingers (${new Set(found.map((f) => f[2])).size} found)`)) {
         const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, at = ([x, y], k) => { const s = 1 + 0.5 * k, r = 25 * Math.PI / 180 * k, u = x - mx, v = y - my; return [mx + s * (u * Math.cos(r) - v * Math.sin(r)) + 14 * k, my + s * (u * Math.sin(r) + v * Math.cos(r)) + 8 * k]; };
         await touch('touchStart', [a]); await touch('touchStart', [a, b]); for (let i = 1; i <= 24; i++) { await touch('touchMove', [at(a, i / 24), at(b, i / 24)]); await lib.sleep(16); } await touch('touchEnd', []); await settle(900); await shot('phone-table-turned');
         const got = [await tap(...at(a, 1)), await tap(...at(b, 1))]; check(got[0] === a[2] && got[1] === b[2], `two fingers part and turn the table and keep hold of ${a[2]} and ${b[2]}`, got.join(' and '));
@@ -160,14 +166,14 @@ await lib.run(async () => {
 
       // another watch is whole; one without parts has no button, in the line or under More
       await open(`wrist=0&${TIME}`); await choose('movement'); await mouse('mouseMoved', 5, 300); await ev(`document.activeElement.blur()`); await page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ArrowRight', windowsVirtualKeyCode: 39 }); await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', windowsVirtualKeyCode: 39 });
-      check(await until(`!location.pathname.includes('${WATCH}')`, 30000), 'the arrow goes to the next watch'); await page.waitForWatch(); await settle(900); check(await way() === null && await said() === null && !await seat(LINE), 'which is whole, and has no Take apart', await ev('location.href'));
+      check(await until(`!location.pathname.includes('${WATCH}')`, 30000), 'the arrow goes to the next watch'); await page.waitForWatch(); await settle(900); { const has = Object.keys(CALIBRES).some((w) => w !== WATCH) && await ev(`${JSON.stringify(Object.keys(CALIBRES))}.some((w) => location.pathname.includes(w))`); check(await way() === null && await said() === null && !!await seat(LINE) === has, `which is whole, and has ${has ? 'its own' : 'no'} Take apart`, await ev('location.href')); }
       for (const [name, w, h, touch] of [['desktop', 1440, 900, false], ['phone', 390, 844, true]]) {
         await size(w, h, touch); await page.goto(`${base}watch/${PLAIN}/?wrist=0&${TIME}`); await page.waitForWatch(); await settle(1200); const none = !await ev(`[...document.querySelectorAll('button')].some((b) => b.dataset.id === 'apart' && b.offsetWidth)`);
         await hit(`(b) => b.dataset.id === 'more'`); const o = await offers(); check(none && o && !/apart/i.test(o), `a watch without parts has no Take apart on a ${name}`, o); await shot(`button-none-${name}`);
       }
 
       // the parts do not arrive
-      await size(1440, 900, false); await open(`wrist=0&${TIME}`); await page.send('Network.enable'); await page.send('Network.setBlockedURLs', { urls: ['*/apart-page.js*', '*/g101.js*'] }); const heard = page.messages.length;
+      await size(1440, 900, false); await open(`wrist=0&${TIME}`); await page.send('Network.enable'); await page.send('Network.setBlockedURLs', { urls: ['*/apart-page.js*', `*/${CALIBRES[WATCH]}.js*`] }); const heard = page.messages.length;
       await hit(LINE); await hit(words('Exploded')); check(await until(`[...document.querySelectorAll('#dialStage .dial-wait')].some((e) => /did not load/.test(e.textContent))`, 40000) && await said() === null && await way() === null, 'when the parts do not arrive the page says so, and the watch stays', await ev('location.search')); await settle(300); await shot('button-failed');
       await page.send('Network.setBlockedURLs', { urls: [] }); page.messages.splice(heard);
     }
