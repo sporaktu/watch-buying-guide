@@ -17,7 +17,7 @@
 // With watch ids (or all of them) only those are opened in the sun, each is listed with what its crystal does, and none may let out more light than it takes in.
 
 import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
-const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
+const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href), { standIn } = await import(new URL('watch3d-built.mjs', import.meta.url).href);
 const FLAT = 'explorer', DOMED = 'farer-resolute-iii', MAGNIFIED = 'datejust-41-126300', OTHERS = ['horage-supersede-dual-time', 'horage-supersede', 'jlc-reverso-small', 'patek-6119', 'timex-marlin', 'cartier-tank-16-5', 'cartier-tank-24-4', 'serpenti-tubogas'];
 
 await lib.run(async () => {
@@ -25,11 +25,11 @@ await lib.run(async () => {
   const base = url.replace(/\/?$/, '/'), { SHOTS } = process.env; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const ids = asked[0] === 'all' ? readdirSync(new URL('../site/watch3d/watches/', import.meta.url), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : asked;
   return lib.withPage({ width: 900, height: 700 }, async (page) => {
-    const reasons = [], ev = (x) => page.evaluate(x); let checked = 0;
+    const reasons = [], ev = (x) => page.evaluate(x); let checked = 0; await standIn(page, base);
     const holds = (what, ok, saw = '') => { checked++; if (!ok) { reasons.push(what); console.log('FAIL', what, saw === '' ? '' : JSON.stringify(saw)); } };
     const faults = () => page.messages.filter((m) => /error|exception/i.test(m.kind) || /shader|WebGL.*(INVALID|error)|not valid/i.test(m.text)).filter((m) => !/favicon|GPU stall/.test(m.text)).map((m) => m.text.slice(0, 300));
     const open = async (watch, { light = '', running = false } = {}) => {
-      await page.goto(`${base}watch3d/kit/wrist-light.js`);      // an address with nothing of its own on it
+      await page.goto(`${base}blank`);
       const said = await ev(`(async () => {
         for (const k of Object.keys(localStorage)) localStorage.removeItem(k);
         document.head.innerHTML = '<style>html,body{margin:0;height:100%;background:#e9e6e0;overflow:hidden}#s{position:fixed;inset:0}#s canvas{width:100%!important;height:100%!important;display:block}#s>:not(canvas){display:none!important}</style>'; document.body.innerHTML = '<div id="s"></div>';
