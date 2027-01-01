@@ -73,7 +73,7 @@ export function buildMovement({ M, tooth, frozen }) {
     return m;
   };
   const steel = (color, roughness) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness });
-  const purple = K.ruby.clone(); purple.color.set(0x560c3a); purple.emissive.set(0x3c062a); purple.emissiveIntensity = 0.3;   // these stones are purple, not red
+  const purple = K.ruby.clone(); purple.color.set(0x86186a); purple.emissive.set(0x4a0a3e); purple.emissiveIntensity = 0.35;   // these stones are purple, not red
   // The movement's grays are neutral to cool and lighter than the titanium round them (three photographs: Monochrome 01 and 07, A Blog to Watch 13); the
   // display case's lamps are warm, so the colours here lean the other way.
   const mats = {
@@ -84,10 +84,10 @@ export function buildMovement({ M, tooth, frozen }) {
     gold: K.gold, ruby: purple, cap: K.grain({ color: 0xc2c5cc, roughness: 0.36, centre: AT.balance, glare }),
   };
   const spare = {
-    gilt: K.grain({ color: 0xcfae6e, roughness: 0.32, ownCentre: true, glare: 0.3 }), black: K.grain({ color: 0x4c4d50, roughness: 0.3, ownCentre: true, glare }), toothed: K.grain({ color: 0xa3a7b0, roughness: 0.42, ownCentre: true, glare }),
+    gilt: K.grain({ color: 0xe0c488, roughness: 0.32, ownCentre: true, glare: 0.3 }), black: K.grain({ color: 0x4c4d50, roughness: 0.3, ownCentre: true, glare }), toothed: K.grain({ color: 0xa3a7b0, roughness: 0.42, ownCentre: true, glare }),
     silicon: new THREE.MeshPhysicalMaterial({ color: 0x2f6f96, metalness: 0.75, roughness: 0.16, iridescence: 0.45, iridescenceIOR: 1.8, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 260 }),
     balance: K.brushed({ color: 0x7c7e84, angle: 0.4, roughness: 0.34, glare: 0.3 }),
-    tungsten: K.brushed({ color: 0xcdd0d8, angle: up, roughness: 0.5, fine: 0.045, tone: 0.2, glare }), tungstenField: grained(0xbcc0c9, 0.55, 0.32), tungstenWall: K.brushed({ color: 0xa9acb4, angle: 0, roughness: 0.36, fine: 0.045, tone: 0.16, glare: 0.2 }),
+    tungsten: K.brushed({ color: 0xeceff5, angle: up, roughness: 0.5, fine: 0.045, tone: 0.2, glare }), tungstenField: grained(0xe2e5ec, 0.55, 0.32), tungstenWall: K.brushed({ color: 0xa9acb4, angle: 0, roughness: 0.36, fine: 0.045, tone: 0.16, glare: 0.2 }),
   };
   for (const m of [mats.top, mats.field, mats.floor, mats.satin, mats.cap, spare.tungsten, spare.tungstenField, spare.tungstenWall, spare.balance, spare.toothed]) calm(m);
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
@@ -176,20 +176,22 @@ export function buildMovement({ M, tooth, frozen }) {
   const STUD_ANGLE = Math.atan2(S.STUD_HOLES[0][1] - AT.balance[1], S.STUD_HOLES[0][0] - AT.balance[0]);
   spring.position.set(...AT.balance, 0); spring.rotation.z = STUD_ANGLE; group.add(spring);
 
-  // the automatic's wheels in their recess
-const reverser = turning(AT.rotor, 'reversing wheel');
+  // the automatic's wheels in their recess: 67 teeth and 41, counted on Monochrome's slanted photograph; a tooth of the one stands in a gap of the other
+  const MESH = Math.atan2(AT.winder[1] - AT.rotor[1], AT.winder[0] - AT.rotor[0]), TEETH_DRIVE = 67, TEETH_WINDER = 41;
+  const reverser = turning(AT.rotor, 'reversing wheel');
   {
     // a flat satin disc; the rotor is held on it by its two screws, whose threaded holes are all that stays when the rotor is taken off
     const top = Z.drive[1], bored = [], rims = [], on = (g, mat, name) => add(g, mat, name, reverser).geometry.rotateZ(S.ROTOR_REST * DEG);
     for (const p of S.ROTOR_SCREWS) { bored.push(disc(0.34, top + 0.006, p, 28)); rims.push(...both(plate(ring(0.44, p, 28), { holes: [ring(0.34, p, 28)], z0: top - 0.02, z1: top + 0.014, bevel: 0.01 }))); }
-    on(centred(join(both(wheel({ r: R.reverser, teeth: 76, depth: 0.24, spokes: 0, z0: Z.drive[0], z1: top, bevel: 0.03 }))), [0, 0]), spare.toothed, 'reversing wheel');
+    on(centred(join(both(wheel({ r: R.reverser, teeth: TEETH_DRIVE, depth: 0.25, phase: MESH - S.ROTOR_REST * DEG, spokes: 0, z0: Z.drive[0], z1: top, bevel: 0.03 }))), [0, 0]), spare.toothed, 'reversing wheel');
     on(join(bored), K.shadow, 'threaded holes'); on(join(rims), M.polished, 'threaded holes, rims');
   }
-  const winder = turner(AT.winder, 'winding wheel', spare.gilt, { r: 2.1, teeth: 44, depth: 0.24, spokes: 0, z0: Z.winder[0], z1: Z.winder[1], bevel: 0.03 });
+  const winder = turner(AT.winder, 'winding wheel', spare.gilt, { r: R.winder, teeth: TEETH_WINDER, depth: 0.25, phase: MESH + Math.PI * (1 + 1 / TEETH_WINDER), spokes: 0, z0: Z.winder[0], z1: Z.winder[1], bevel: 0.03 });
   {
     const w = Z.winder[1], d = Z.drive[1], on = (at, r, hole, z0, z) => both(plate(ring(r, at, 56), { holes: hole ? [ring(hole, at, 48)] : [], z0: z0 - 0.05, z1: z, bevel: 0.04 }));
-    still.shadow.push(disc(1.45, w + 0.015, AT.winder, 56)); still.polished.push(...on(AT.winder, 1.5, 1.37, w, w + 0.1), ...on(AT.winder, 1.08, 0.96, w, w + 0.12));
-    still.gold.push(...on(AT.winder, 0.76, 0.52, w, w + 0.15)); fix(AT.winder, 0.49, w - 0.05, w + 0.14, 8);
+    // flat steel in the middle of the gilt wheel, level with it, parted by a thin groove with two bridges; a gilt ring, and the screw in it
+    still.satin.push(...on(AT.winder, 1.53, 0.75, w, w + 0.03)); still.gold.push(...on(AT.winder, 0.74, 0.44, w, w + 0.06)); fix(AT.winder, 0.43, w - 0.05, w + 0.05, 128);
+    for (const [a, b] of [[84, 278], [290, 431]]) still.shadow.push(flat(ccw([...arcPts(1.22, a, b, AT.winder), ...arcPts(1.13, b, a, AT.winder)]), w + 0.036));
     // the rotor's bearing, which stands still in the notch of the rotor: a collar, an open clip round it (its gap at 97 degrees) and one big slotted screw, whose
     // face lies at -0.75 by the camera of Monochrome's slanted photograph
     const c = AT.rotor, clip = ccw([...arcPts(1.56, 106, 448, c), ...arcPts(1.34, 448, 106, c)]);
@@ -232,7 +234,7 @@ const reverser = turning(AT.rotor, 'reversing wheel');
   for (const o of solid) o.material = shade.on(o.material, { as: o.name === 'rotor wall' ? 'side' : '' });
 
   // ---- the motion: the escapement keeps the clock's time, the rotor hangs toward whatever is down on the screen
-  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 34, drag: 1.4, rotor, clear: 88 }), AMPLITUDE = 2.4;
+  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 34, drag: 1.4, rotor, clear: 88, bare: [] }), AMPLITUDE = 2.4;
   rotor.rotation.z = rest;
   const tick = (date, dt, camera, parent) => {
     const b = beat(date, 3.5), s = date.getTime() / 1000, turn = (b.beats % (TEETH * 2)) - 1 + b.step;
@@ -242,7 +244,7 @@ const reverser = turning(AT.rotor, 'reversing wheel');
     fourth.rotation.z = -23 * DEG + TAU * (s % 60) / 60; third.rotation.z = -TAU * (s % 450) / 450; centre.rotation.z = 39 * DEG + TAU * (s % 3600) / 3600;
     barrel.rotation.z = -TAU * (s % 21600) / 21600;
     const a = hang.step(dt, camera, parent, frozen), d = a - rest;
-    rotor.rotation.z = a; shade.update(); reverser.rotation.z = d; winder.rotation.z = -d * 76 / 44;
+    rotor.rotation.z = a; shade.update(); reverser.rotation.z = d; winder.rotation.z = -d * TEETH_DRIVE / TEETH_WINDER;
   };
   const dispose = () => {
     shade.dispose();

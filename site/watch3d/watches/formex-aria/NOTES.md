@@ -101,8 +101,8 @@ By day the lume is burnt orange. The logo, the print, the small seconds and its 
 - **Heights inside the glass:** the dial's face (2.5), the depth of its folds (0.12), the markers' and hands' heights and the
   slopes of their side facets. No picture shows them.
 - **The blades' wrist side** and how the arms fold together under them.
-- **The depth of every layer of the movement,** ranked by how far parts shift between two pictures taken from different sides.
-  Positions and outlines were traced. The tooth counts, the pallet bridge and whatever the bridges hide are also estimates.
+- **The movement's hidden levels:** marked [E] in the table below. Positions and outlines were traced. The tooth counts of the
+  train, the pallet bridge and whatever the bridges hide are also estimates.
 
 ## Known faults
 
@@ -110,6 +110,36 @@ By day the lume is burnt orange. The logo, the print, the small seconds and its 
 - The movement's screw heads are slightly domed where the real ones are flat; flat ones mirrored the dark side of the page's
   room and went black.
 - The rubies are one even purple, without the dark depth of real stones.
+
+## The movement's heights
+
+Rebuilt 2026-12-31 at their real depth. In mm toward the glass, with the bridges' tops at 0.72. [R]: measured on Monochrome's
+slanted photograph of a real watch (`press-monochrome-01`), its camera solved from sixteen jewels and screws whose places are
+on the plan (1.6 pixels at 32 to the millimetre), good to about 0.15. [K]: as in the Horage K2, which this calibre is built on
+and whose own picture was measured the same way (`../horage-supersede/NOTES.md`).
+
+| Part | Height | |
+|---|---|---|
+| Rotor's face; foot of its weight | 0.74; -1.24 | [R] the face 0.65 to 0.8; [K] 2.0 deep at the rim |
+| Rotor's plate, over the toothed wheel | 0.74 to -0.86 | [E] |
+| Big screw of the bearing, face | -0.75 | [R] |
+| Toothed wheel under the rotor, top | -1.08 | [R] -1.1 to -1.2 |
+| Winding wheel, sunk in the floor | -1.46 | [R] -1.57 |
+| Floor of the rotor's well | -1.50 | [R] -1.5 to -1.8 |
+| Centre wheel; fourth wheel | 0.28; 0.30 | [R] 0.1 to 0.35; 0.2 to 0.35 |
+| Balance's rim | 0.04 | [R] 0.04 to 0.3 |
+| Barrel, third wheel, escape wheel | -0.18, -0.24, -0.86 | [K], [E] |
+| Main plate | -1.90 | [E] |
+
+The same photograph gives the toothed wheel 67 teeth and the winding wheel 41, and shows what is in the bearing: one big
+slotted screw in a collar, with an open clip round it. `tools/movement-depth.mjs --check` compares the built shapes with these.
+The shade under the rotor, in the well and along the bridges' walls is `site/watch3d/kit/movement-shade.js`, and it follows the
+rotor round.
+
+**With the rotor off** its toothed wheel stays, with the two threaded holes the rotor's screws go into, the bearing's screw
+and the well's whole floor. No picture of an FX01 without its rotor was found, so the floor's hidden half is plain [E].
+
+The metals were matched to three photographs: the plates are a neutral to cool grey, the rotor is a third brighter.
 
 - In the page's original light the polished bevel of the case's notch at 6 can turn a flat grey from the front: it is a mirror
   that then shows the page's plain background. In the display-case light it reads as polished metal.
@@ -146,7 +176,7 @@ the viewer sooner, so it looks narrower; along the band itself the links' widths
 
 ## Measures
 
-18 JavaScript files, 2,222 lines. The page counts 742,883 triangles, 127 draw calls, 89 geometries and 20 textures (13 in the
+18 JavaScript files, 2,222 lines. The page counts 744,443 triangles and 126 draw calls since the movement has its real depth; before it 742,883 triangles, 127 draw calls, 89 geometries and 20 textures (13 in the
 original light, 22 by night). The watch shows 2.8 seconds after the page opens.
 
 | Part | Triangles |
