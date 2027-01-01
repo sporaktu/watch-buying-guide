@@ -128,7 +128,7 @@ export async function openParts(S) {
   const pen = document.createElement('canvas').getContext('2d'), tags = new Map(), p = V(0, 0, 0);
   /** On which side of a part the camera stands: above 0 before its face, below behind it. Only parts with a name of their own for the back are asked. */
   const face = V(0, 0, 0), to = V(0, 0, 0), seen = (item) => { const { node } = parts.pieces.find((it) => it.item === item); face.set(0, 0, 1).applyQuaternion(node.quaternion); parts.boxOf(parts.pieces.find((it) => it.item === item)).getCenter(to); return face.dot(p.copy(camera.position).sub(to)); };
-  const numberOf = (item) => item.n || '', named = (item) => (item.behind && seen(item) < 0 ? item.behind : item.name), full = (item) => (item.n ? `${item.n} ${item.name}` : Cap(named(item)));
+  const numberOf = (item) => (item.word ? '' : item.n || ''), named = (item) => (item.behind && seen(item) < 0 ? item.behind : item.name), full = (item) => (numberOf(item) ? `${item.n} ${item.name}` : Cap(named(item)));
   for (const item of parts.items) { const e = el('span'); names.append(e); tags.set(item, { e, long: 0, short: 0, was: '' }); }
   function measureNames() { const font = getComputedStyle(names); pen.font = `${font.fontWeight} ${LETTER}px ${font.fontFamily}`; for (const [item, t] of tags) { t.long = pen.measureText(full(item)).width; t.short = pen.measureText(numberOf(item) || Cap(item.name)).width; } }
   /** Where a point of the parts is in the frame, in px. */
@@ -161,7 +161,7 @@ export async function openParts(S) {
     if (!parts.mark(it)) return;
     if (!it) { card.hidden = true; return; }
     const { item } = it, n = item.pieces.length;
-    cardName.textContent = Cap(named(item)); cardNote.textContent = [item.n ? `${parts.maker} part ${item.n}` : '', n > 1 ? `${n} of them` : ''].filter(Boolean).join(', '); cardSure.textContent = item.sure || ''; card.hidden = false;
+    cardName.textContent = Cap(named(item)); cardNote.textContent = [numberOf(item) ? `${parts.maker} part ${item.n}` : '', n > 1 ? `${n} of them` : ''].filter(Boolean).join(', '); cardSure.textContent = item.sure || ''; card.hidden = false;
   }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   /** The part under a place on the picture, or null. */

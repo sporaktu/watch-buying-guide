@@ -20,7 +20,7 @@ const FRONT = { dial: 4.5, 'hour hand': 7.5, 'minute hand': 10.2, 'seconds hand'
 const BACK = { 'case back gasket': 5, 'case back': 9 };
 const STEM = 18.5, TUBE = 21, CROWN = 27;
 const OUT = 16.5, ON = 62, AIR = 2.4;              // mm: how far to the side the bracelet goes, how much farther while the movement comes apart, and between its links
-const DIAL = { hole: 1.0, thick: 0.4 }, IN = { bore: 15.2, step: 1.5, thread: 15.5, wall: 14.9 };      // mm, radii: the insides of case and back
+const DIAL = { hole: 1.0, thick: 0.4 }, IN = { bore: 15.55, step: 1.5, thread: 15.6, wall: 14.9 };      // mm, radii: the insides of case and back
 
 const INSIDE = 'Shape from photographs, inside estimated', SURE = { dial: 'Shape from photographs, back estimated', case: INSIDE, bezel: INSIDE, 'case back': INSIDE, 'crystal gasket': 'Shape estimated', 'case back gasket': 'Shape estimated', 'spring bar': 'Shape estimated' };
 
@@ -57,7 +57,7 @@ export async function makeParts({ size, built, worn, model, M, F, watch, stand, 
   await pause();
 
   // ---- the dial and the hands
-  const face = bare(dial.group, (o) => ofCase.test(o.name) || o.name === 'date disc'), { plate, window } = dial.apart(DIAL.hole), R = 15.1, low = D.dialZ - DIAL.thick, brass = makeFinishes(M).brushed({ color: 0xb49a66, roughness: 0.44, fine: 0.02, relief: 0.025, tone: 0.05 }); brass.name = 'bare brass';
+  const face = bare(dial.group, (o) => ofCase.test(o.name) || o.name === 'date disc'), { plate, window, writeDate, ground } = dial.apart(DIAL.hole), R = 15.1, low = D.dialZ - DIAL.thick, brass = makeFinishes(M).brushed({ color: 0xb49a66, roughness: 0.44, fine: 0.02, relief: 0.025, tone: 0.05 }); brass.name = 'bare brass';
   face.traverse((o) => { if (o.name === 'dial plate') o.geometry = plate; });
   const shape = new THREE.Shape(); shape.absarc(0, 0, R, 0, 2 * Math.PI, false); for (const l of [window, Array.from({ length: 48 }, (_, i) => [DIAL.hole * Math.cos(i * Math.PI / 24), DIAL.hole * Math.sin(i * Math.PI / 24)])]) shape.holes.push(new THREE.Path(l.map(([x, y]) => new THREE.Vector2(x, y))));
   const under = new THREE.ShapeGeometry(shape, 120); { const I = under.index.array; for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; under.getAttribute('normal').array.fill(0); for (let i = 2; i < under.getAttribute('normal').array.length; i += 3) under.getAttribute('normal').array[i] = -1; under.translate(0, 0, low); }
@@ -88,21 +88,24 @@ export async function makeParts({ size, built, worn, model, M, F, watch, stand, 
   const ends = [], fixed = [], loose = [], five = links.length > 20; let low6 = 0; const sideSteel = F.linkSide;
   for (const [h, list] of halves.entries()) {
     const s = h ? -1 : 1, chain = list.filter((l) => l.k >= 0).sort((a, b) => a.k - b.k), p0 = placeOf(chain[0].at), pitch = placeOf(chain[1].at).distanceTo(p0), on = V(0, s * ON, 0);
+    const made = new Map(); let long = 0;            // how long a link is along the bracelet, its joints with it: the links are hung clear of one another
+    for (const l of list) { const all = solids(l.shapes, sideSteel); made.set(l, all); if (l.k >= 0) { const b = new THREE.Box3(); for (const [g] of all) { g.computeBoundingBox(); b.union(g.boundingBox); } long = Math.max(long, b.max.y - b.min.y); } }
+    const step = Math.max(pitch + AIR, long + 0.6);
     for (const l of list) {
-      const piece = { at: l.at, solids: solids(l.shapes, sideSteel), k: l.k };
+      const piece = { at: l.at, solids: made.get(l), k: l.k };
       if (l.k < 0) { piece.away = { p: V(0, s * 11, 0), q: new THREE.Quaternion().setFromRotationMatrix(l.at), on }; ends.push(piece); continue; }
-      const z = p0.z - l.k * (pitch + (five && l.k % 2 ? 0 : 0) + AIR); piece.away = { p: V(0, p0.y + s * OUT, z), q: down(h), on };
-      (five ? (l.k % 2 ? fixed : loose) : l.loose ? loose : fixed).push(piece); if (h) low6 = Math.min(low6, z - pitch);
+      const z = p0.z - l.k * step; piece.away = { p: V(0, p0.y + s * OUT, z), q: down(h), on };
+      (five ? (l.k % 2 ? fixed : loose) : l.loose ? loose : fixed).push(piece); if (h) low6 = Math.min(low6, z - long);
     }
     await pause();
   }
   const [A, B] = five ? ['outer links', 'centre links'] : ['bracelet link', 'bracelet link, removable'];
   add('end link', 'strap', 'still', 0, ends); add(A, 'strap', 'still', 0, fixed); add(B, 'strap', 'still', 0, loose);
   const { at: setAt, shapes } = clasp.apart(), y6 = placeOf(halves[1].find((l) => l.k === 0).at).y - OUT; let z = low6 - 6;
-  for (const [name, key, out] of [['clasp cover', 'cover', -8], ['clasp blade', 'outer blade', 0], ['clasp blade, inner', 'inner blade', 7], ['Easylink', 'Easylink', 13]]) {
+  for (const [name, key, out] of [['clasp cover', 'cover', -8], ['clasp blade', 'outer blade', 0], ['clasp blade, inner', 'inner blade', 7], ['Easylink', 'Easylink', 15.5]]) {
     const mine = shapes.filter(([g]) => g.userData.piece === key); if (!mine.length) continue;
     const made = solids(mine, sideSteel), box = new THREE.Box3(); for (const [g] of made) { g.computeBoundingBox(); box.union(g.boundingBox); }
-    add(name, 'strap', 'still', 0, [{ at: setAt, solids: made, away: { p: V(0, y6 + out, z + box.min.y - (key === 'Easylink' ? 0 : 0)), q: down(1), on: V(0, -ON, 0) } }]);
+    add(name, 'strap', 'still', 0, [{ at: setAt, solids: made, away: { p: V(0, y6 + out, z + box.min.y), q: down(1), on: V(0, -ON, 0) } }]);
     await pause();
   }
   for (const [g] of shapes) if (!g.userData.piece) g.dispose();
@@ -114,6 +117,13 @@ export async function makeParts({ size, built, worn, model, M, F, watch, stand, 
   // ---- the movement
   const spring = hairspring({ turns: 1, segs: 4 }), coil = spring.material; coil.name = 'hairspring'; spring.geometry.dispose();
   const look = LOOK.make({ M, metal, coil }), SEAT = D.crownZ + LOOK.stem, frame = new THREE.Matrix4().makeRotationX(Math.PI).setPosition(0, 0, SEAT);      // the calibre's own measures into the watch's
+  // the date ring as it is printed: all 31, today's in the window. Its faces carry their places in mm, seen from the back
+  const printed = (() => {
+    const c = document.createElement('canvas'), N = Math.min(1536, 192 * (M.maxAniso || 8)), W = 24; c.width = c.height = N; const x = c.getContext('2d'), today = new Date().getDate(); x.fillStyle = ground; x.fillRect(0, 0, N, N);
+    for (let i = 0; i < 31; i++) { x.setTransform(N / W, 0, 0, N / W, N / 2, N / 2); x.rotate(-LOOK.dateTurn - i * 2 * Math.PI / 31); x.translate(D.dateX, 0); x.scale(1, -1); writeDate(x, (today - 1 + i) % 31 + 1); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = M.maxAniso || 8; t.repeat.set(1 / W, -1 / W); t.offset.set(0.5, 0.5); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.6, metalness: 0, name: 'printed date ring' });
+  })(), dress = (p, slot, way) => (p.n === LOOK.dateRing && slot === 'main' && way === 'under' ? printed : look.dress(p, slot, way));
   const { weight: WEIGHT, bearing: BEARING, rest: REST, reach: r } = LOOK.rotor, turning = new THREE.Group(), weight = group(turning); turning.name = 'rotor weight'; turning.rotation.z = REST;
   for (const [key, g] of Object.entries(solidsOf(PARTS.find((p) => p.n === WEIGHT)).shapes)) turning.add(mesh(g, look.weight(...key.split(' ')), `oscillating weight, ${key.split(' ')[1]}`));
   const wide = boxOf(turning), flat = {}, standing = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), X);
@@ -122,7 +132,7 @@ export async function makeParts({ size, built, worn, model, M, F, watch, stand, 
     else if (/screw/.test(p.name)) { const s = p.is.find((i) => i.k === 'solid'), l = p.is.filter((i) => i.k === 'lathe').flatMap((i) => i.p.filter((_, k) => k % 2)); flat[p.n] = { over: Math.max(...(s ? s.z : [0])) >= Math.max(0, ...l) - 1 }; }      // on their heads, as a watchmaker stands them
     else if (p.side === 1) flat[p.n] = { over: true };         // the dial's side up
   }
-  const calibre = await itemsOf(PARTS, { frame, dress: look.dress, own: { [WEIGHT]: { object: weight, own: new THREE.Box3(V(-r, -r, wide.min.z), V(r, r, wide.max.z)), ownFlat: wide } }, flat, pause });
+  const calibre = await itemsOf(PARTS, { frame, dress, own: { [WEIGHT]: { object: weight, own: new THREE.Box3(V(-r, -r, wide.min.z), V(r, r, wide.max.z)), ownFlat: wide } }, flat, pause });
   for (const i of calibre) { const s = LOOK.stemParts[i.n]; if (s) { i.far = s === true ? STEM : s; i.late = s !== true; } }
   items.push(...calibre); surely(items, SURE);
   const rig = await movementRig({ watch, calibre, frame, seat: SEAT, number: WEIGHT, bearing: BEARING, weight, turning, rest: REST, pause, ...LOOK.rig });

@@ -47,7 +47,7 @@ export async function itemsOf(parts, { frame, dress, own = {}, flat = {}, pause 
       const [hi, lo, z] = m, [a, b] = splitAt(g, z); if (a) solids.push([a, hi]); if (b) solids.push([b, lo]);
     }
     out.push({
-      n: p.n, name: p.name, kit: p.kit, far: p.far / 1000, along: p.side > 1 ? 'stem' : p.side > 0 ? 'front' : p.side < 0 ? 'back' : 'still', step: p.step, calibre: true, lost: made.lost, sure: sureOf(p),
+      n: p.n, word: !!p.word, name: p.name, kit: p.kit, far: p.far / 1000, along: p.side > 1 ? 'stem' : p.side > 0 ? 'front' : p.side < 0 ? 'back' : 'still', step: p.step, calibre: true, lost: made.lost, sure: sureOf(p),
       pieces: p.at.map((at) => ({ at: new THREE.Matrix4().multiplyMatrices(frame, placeOf(at, p.axis)), ...(mine || { solids }) })), flat: flat[p.n] || {},
     });
     if (pause) await pause();
