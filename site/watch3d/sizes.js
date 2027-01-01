@@ -66,6 +66,8 @@ export const SIZES = {
   'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
   'horage-supersede-dual-time': { diameter: 39.5, thickness: 9.85, lugToLug: 46.29 },   // M M M
+  'hamilton-cushion-34': { diameter: 34, thickness: 8.1, lugToLug: 38 },   // M M M
+  'hamilton-cushion-30': { diameter: 30, thickness: 8.1, lugToLug: 34 },   // M M M
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
   'jlc-master-control-chronograph-calendar': { diameter: 40, thickness: 12.05, lugToLug: 47 },   // M M P
   'jlc-master-control-chronometre-date': { diameter: 38, thickness: 8.4, lugToLug: 41.8 },   // M M R (press says about 45, over the first links)

@@ -92,6 +92,10 @@ window.WBMFamilies = [
     { watch: 'cartier-tank-19-4', name: '19.4 mm' },
     { watch: 'cartier-tank-24-4', name: '24.4 mm' },
   ] },
+  { id: 'hamilton-cushion', name: 'Hamilton American Classic Cushion', sizes: [
+    { watch: 'hamilton-cushion-34', name: '34 mm' },
+    { watch: 'hamilton-cushion-30', name: '30 mm' },
+  ] },
 ];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
@@ -211,6 +215,8 @@ window.WBMWatches = [
   { face: 'White honeycomb, open 6 and 9', id: 'land-dweller-40-127334', name: 'Rolex Land-Dweller 40', builtBy: 'Claude Opus 5.6' },
   { face: 'White honeycomb, open 6 and 9, small', id: 'land-dweller-36-127234', name: 'Rolex Land-Dweller 36', builtBy: 'Claude Opus 5.6' },
   { face: 'Denim blue, second time zone disc at 9', id: 'horage-supersede-dual-time', name: 'Horage Supersede Dual Time', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver cushion dial, outlined numerals', id: 'hamilton-cushion-34', name: 'Hamilton American Classic Cushion 34 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Beige cushion dial, green numerals', id: 'hamilton-cushion-30', name: 'Hamilton American Classic Cushion 30 mm', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
