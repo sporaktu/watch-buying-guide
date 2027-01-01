@@ -56,9 +56,7 @@ export async function openParts(S) {
     return { ...v, target: t.toArray() };
   }
   // The slider's strip at the foot of the frame, in px and as a part of its height. On a phone held upright with the browser's own bars showing, the frame is some 250 px high: a lower strip there.
-  // The line at the picture's foot (kit/mark.js) may stand in the frame: the strip is then lifted until Names clears it.
-  let lift = 0; const low = (f) => f.h < 320; function lifted(f) { const line = container.querySelector(':scope > .w3-unofficial'), b = line && line.getClientRects().length ? line.getBoundingClientRect().top - container.getBoundingClientRect().top : Infinity; lift = Math.max(0, Math.ceil(f.y + f.h - b - (low(f) ? 2 : 8))); ui.style.setProperty('--lift', `${lift}px`); }
-  const barFoot = () => (page.way === 'exploded' || page.way === 'table' ? (low(S.frame()) ? 46 : 60) + lift : 0), lowest = () => Math.min(0.4, barFoot() / Math.max(1, S.frame().h));
+  const barFoot = () => (page.way === 'exploded' || page.way === 'table' ? (S.frame().h < 320 ? 46 : 60) : 0), lowest = () => Math.min(0.4, barFoot() / Math.max(1, S.frame().h));
   /** The shape of what is over the strip, for which the table is laid. */
   const shape = () => camera.aspect / (1 - lowest());
   const ofMovement = (it) => !!it.item.calibre || it.item.along === 'stem', mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
@@ -211,7 +209,7 @@ export async function openParts(S) {
     /** Another way of showing them. */
     set(way, instant) {
       const first = page.way === null; page.way = way; page.still = way !== 'movement'; page.farthest = 520; pinned = over = null; tell(null); run = 0;
-      frame = S.frame(); lifted(frame); if (way === 'table') parts.lay(shape());
+      frame = S.frame(); if (way === 'table') parts.lay(shape());
       table.visible = way === 'table';
       const r = way === 'table' ? Math.max(...Object.values(state.sized.all).map(Math.abs)) + 12 : 75, near = way === 'table' ? 5 : 20, far = way === 'table' ? 420 : 320; Object.assign(lamp, way === 'table' ? { left: -r, right: r, top: r, bottom: -r, near, far } : lampWas); lamp.updateProjectionMatrix();
       const flat = way === 'table'; controls.enablePan = flat; controls.screenSpacePanning = true; controls.minAzimuthAngle = flat ? -1.3 : -Infinity; controls.maxAzimuthAngle = flat ? 1.3 : Infinity;
@@ -241,7 +239,7 @@ export async function openParts(S) {
     },
     drawn() {
       const edge = page.way === 'exploded' ? ease(clamp(parts.steps(state.amount)[1] * 3)) : 0;
-      const f = S.frame(); if (!frame || f.x !== frame.x || f.y !== frame.y || f.w !== frame.w || f.h !== frame.h || !ui.style.width) Object.assign(ui.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` }), ui.classList.toggle('low', low(f)), lifted(f);
+      const f = S.frame(); if (!frame || f.x !== frame.x || f.y !== frame.y || f.w !== frame.w || f.h !== frame.h || !ui.style.width) Object.assign(ui.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` }), ui.classList.toggle('low', f.h < 320);
       const other = frame && Math.abs(f.w / f.h - frame.w / frame.h) > 0.02; frame = f; if (other && page.way) page.sized();
       fade(edge); write();
     },

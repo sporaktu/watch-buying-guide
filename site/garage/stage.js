@@ -11,7 +11,6 @@ import { stanceOf } from './bronco-raptor/pose.js';
 import { boxed, from } from './cuts.js';
 import { within, OUTSIDE, sky } from './bronco-raptor/room.js';
 import { cabinLook } from './bronco-raptor/cabin-look.js';
-import { unofficialLine } from '../watch3d/kit/mark.js';
 
 const DEG = Math.PI / 180, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), TURN_S = 70, REST_MS = 2600;
 export const HOME = { az: 38, el: 7, dist: 8300, x: 1560, y: 440, z: 0, fov: 24 };
@@ -25,7 +24,6 @@ const LEVEL = { full: { ...LEVELS.full, cut: 'full', samples: 4 }, tablet: { ...
 export async function mount(box, { build, colours, lightUrl, look = 'light', colour, slots = [], addons = [], extrasOf = [], makePart, still = false, extras = {}, onReady, onView } = {}) {
   const quality = pickQuality(), level = LEVEL[quality.id], H = { ready: false, errors: [], notes: [], quality: quality.id, look }, t0 = performance.now(); detail.k = level.detail;
   const canvas = document.createElement('canvas'); canvas.className = 'garage3d'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas);
-  const line = unofficialLine(); line.shown(true); box.append(line.el);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: level.samples > 0, alpha: true, powerPreference: 'default' });
   holdTo(renderer, quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace; toneCurve(renderer); renderer.toneMappingExposure = lookOf(look).exposure; renderer.setClearColor(0, 0);
@@ -134,7 +132,7 @@ export async function mount(box, { build, colours, lightUrl, look = 'light', col
     setLook(name) { const r = makeRoom(renderer, quality.room, name); scene.environment = r.texture; shared.roomFill.value.set(...lookOf(name).fill); room.dispose(); room = r; scene.remove(ground); ground.geometry.dispose(); ground.material.dispose(); ground = makeGround(name, shade); ground.position.y = -(H.drop || 0); scene.add(ground); renderer.toneMappingExposure = lookOf(name).exposure; H.look = name; box.dataset.look = name; dirty = true; },
     turn(on) { turning = on; dirty = true; }, draw, aim,
     counts() { renderer.info.reset(); draw(); const i = renderer.info.render; return { triangles: i.triangles, calls: i.calls }; },
-    unmount() { gone = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); canvas.remove(); line.el.remove(); },
+    unmount() { gone = true; cancelAnimationFrame(raf); ro.disconnect(); renderer.dispose(); canvas.remove(); },
   });
   H.setColour(now.id); box.dataset.look = look; if (slots.length) show();
   draw(); renderer.getContext().finish();

@@ -21,7 +21,6 @@ import path from 'node:path';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 // how many px are free between the words of Names, with their underline, and the line of words at the picture's foot (kit/mark.js); null where there is none
-const FOOT = `(() => { const a = document.querySelector('.apart-all'), l = [...document.querySelectorAll('.w3-unofficial')].find((e) => e.getClientRects().length); if (!a || !l) return null; const r = a.getBoundingClientRect(); return Math.round(l.getBoundingClientRect().top - (r.top + r.height / 2 + 14)); })()`;
 const CALIBRES = { 'farer-resolute-iii': 'g101', 'farer-pembroke-iii': 'sw221', 'datejust-41-126300': '3235' }, PLAIN = 'datejust-36-126233', TIME = 'time=10:09:36&date=2026-12-30';
 
 await lib.run(async () => {
@@ -70,7 +69,7 @@ await lib.run(async () => {
 
     // 4
     await open(`wrist=0&parts=table&${TIME}`); check(await until(`document.querySelector('.apart')?.dataset.way === 'table'`), 'parts=table shows them on the table'); await settle(1200); { const a = await picture('table'); await ev(`document.querySelector('.apart-all').click()`); await settle(500); const n = await written(); check(n > (WATCH === 'datejust-41-126300' ? 24 : 50), `its parts have their names (${n})`, `${n}`);      // most parts of the 3235 have no number, only a name, which fits beside a small one from nearer by
-      { const r = await ev(FOOT); check(!r || r >= 1, `Names clears the line at the foot (by ${r} px)`, `${r}`); } await shot('table-names');
+      await shot('table-names');
       { const p = await findPart(); if (check(!!p, 'on the table a part under the mouse says its name')) { for (let k = 0; k < 3; k++) await mouse('mouseWheel', p[0], p[1], { deltaX: 0, deltaY: -120 }); await settle(1200); await mouse('mouseMoved', p[0] + 1, p[1]); await settle(200); const c = await card(); check(c === p[2], `the wheel goes nearer to what is under it (${p[2]})`, c); } }
       const [X, Y, W, H] = await stage(); for (let k = 0; k < 5; k++) await mouse('mouseWheel', X + W / 2, Y + H / 2, { deltaX: 0, deltaY: -300 }); await settle(1500); const b = await picture(); await drag(X + W / 2, Y + H / 2, 160, 60); const c = await picture('table-near'); check(much(a, b) > 3 && much(b, c) > 3, 'the wheel goes nearer and a drag slides it', `${much(a, b).toFixed(1)}%, ${much(b, c).toFixed(1)}%`); }
 
@@ -114,7 +113,7 @@ await lib.run(async () => {
       await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true }); await open(`wrist=0&parts=${as}&${TIME}`); await until(`document.querySelector('.apart[data-way]')`); if (as === 'exploded') await slide(1); await settle(1000); await shot(`phone-${w}x${h}-${as}`);
       const b = await ev(`(() => { const f = document.querySelector('.apart').getBoundingClientRect(), r = document.querySelector('.apart-bar').getBoundingClientRect(); return [f.x, r.y, f.width, f.bottom - r.y, f.height]; })()`), m = await picture(), at = (x, y, k) => m.px[(Math.round(y * 2) * m.width + Math.round(x * 2)) * m.channels + k]; let edges = 0;
       for (let y = b[1] + 1; y < b[1] + b[3] - 1; y++) for (let x = b[0] + 1; x < b[0] + b[2] - 3; x++) if ([0, 1, 2].some((k) => Math.abs(at(x, y, k) - at(x + 2, y, k)) > 12)) edges++;
-      { const r = await ev(FOOT); check(r === null || r >= 1, `${w} by ${h}, ${as}: Names clears the line at the foot (by ${r} px)`, `${r}`); } check(edges === 0, `${w} by ${h}, ${as}: no part under the slider and Names (the frame is ${Math.round(b[4])} px high)`, `${edges} places`);
+      check(edges === 0, `${w} by ${h}, ${as}: no part under the slider and Names (the frame is ${Math.round(b[4])} px high)`, `${edges} places`);
     }
 
     // 7: what the stage says of it, which pages and tools count by
