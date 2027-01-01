@@ -32,7 +32,7 @@ export const about = {
   id: 'horage-supersede',
   name: 'Horage Supersede Date',
   label: '3D model of a Horage Supersede Date in steel on its integrated bracelet, with a sunray blue dial, an orange seconds hand, a large date at 3, a rotating bezel with two rows of polished teeth, and hands showing the current time',
-  hint: 'Drag to rotate. Click the bezel\'s teeth to turn it one minute. Flip the watch over and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Click the bezel\'s teeth to turn it one minute. Flip the watch over and drag the rotor to turn it.',
   caption: 'Horage Supersede Date, in 3D',
 };
 
@@ -50,7 +50,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement' };   // flat.js leaves out groups named back, bracelet, clasp
-const PUSH = 20;   // rad/s given to the rotor by a press on the back
 
 const only = (() => {
   try {
@@ -95,11 +94,6 @@ export async function build({ M, renderer, frozen = false }) {
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
     finish.dispose();
   };
-  // A press on the case back or the movement behind it gives the rotor a push, one way and then the other.
   const press = turn ? [turn.press] : [];
-  let way = 1;
-  if (built.movement && built.movement.spin) {
-    for (const name of ['back', 'movement']) if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
-  }
   return { group, tick, press, report, dispose };
 }

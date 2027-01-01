@@ -35,7 +35,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'aqua-terra-41',
   label: '3D model of a steel watch with a horizontally lined silver dial, blackened markers and hands, an orange seconds hand and a steel bracelet. Drag to rotate.',
-  hint: 'Drag to rotate. Click the rotor on the back to spin it.',
+  hint: 'Drag to rotate. Drag the rotor on the back to turn it.',
   caption: 'After the Omega Seamaster Aqua Terra 150M, ref. 220.10.41.21.02.005.',
   // 14 degrees round and 11 up: the kit's own angle looks through the loop at the wrist side of the closed clasp
   views: { hero: { dir: [0.2375, 0.1908, 0.9525], dist: 172, target: [0, 0, -9] } },
@@ -53,7 +53,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement' };   // so the flat still, which leaves out the back, leaves it out too
-const PUSH = 20;   // radians a second a press gives the rotor
 
 /** ?only=case-dial in the address builds only those parts (for working on one); anything else builds them all. */
 function wanted() {
@@ -62,30 +61,6 @@ function wanted() {
   const only = /[?&]only=([a-z-]+)/.exec(opened);
   const names = only ? only[1].split('-').filter(n => PARTS.some(p => p[0] === n)) : [];
   return names.length ? PARTS.filter(p => names.includes(p[0])) : PARTS;
-}
-
-/**
- * What a press on the back lands on: the back's glass, met from outside with nothing in front of it. The stage looks for a
- * press among the pressable parts alone, so with the whole movement in that list a drag begun on the dial went through the
- * dial, pushed the rotor and did not turn the watch. This draws nothing.
- */
-function backGlass(covers) {
-  const glass = new THREE.Object3D(), inv = new THREE.Matrix4(), local = new THREE.Ray(), at = new THREE.Vector3();
-  glass.name = 'back glass, for a press';
-  glass.raycast = (caster, hits) => {
-    local.copy(caster.ray).applyMatrix4(inv.copy(glass.matrixWorld).invert());
-    const t = (D.backGlassZ - local.origin.z) / local.direction.z;
-    if (!(local.direction.z > 0) || !(t > 0)) return;            // from the front, or edge on
-    local.at(t, at);
-    if (Math.hypot(at.x, at.y) > D.backGlassR) return;
-    let top = glass;
-    while (top.parent) top = top.parent;
-    if (top.children.some(o => o.name === 'wrist')) return;      // worn, the back lies on the arm
-    const point = at.applyMatrix4(glass.matrixWorld).clone(), distance = point.distanceTo(caster.ray.origin);
-    if (caster.intersectObjects(covers, true).some(h => h.distance < distance)) return;   // the bracelet or the clasp is in the way
-    hits.push({ distance, point, object: glass });
-  };
-  return glass;
 }
 
 /** frozen: the time is pinned for a screenshot; nothing may then move by dt. */
@@ -110,17 +85,9 @@ export async function build({ M, renderer, frozen = false }) {
     }
   }
 
-  let way = 1;
-  const push = () => { if (!frozen && built.movement?.spin) { built.movement.spin(PUSH * way); way = -way; } };
-  const press = [];
-  if (built.movement) {
-    const glass = backGlass(['bracelet', 'clasp'].filter(n => built[n]).map(n => built[n].group));
-    group.add(glass); press.push({ object: glass, down: push });
-  }
-
   const tick = (date, dt, camera) => { for (const p of Object.values(built)) if (p.tick) p.tick(date, frozen ? 0 : dt, camera); };
   // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
   const dispose = () => { for (const p of Object.values(built)) if (p.dispose) p.dispose(); F.dispose(); };
   report.parts = Object.keys(built);
-  return { group, tick, press, dispose, report };
+  return { group, tick, dispose, report };
 }
