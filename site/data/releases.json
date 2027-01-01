@@ -8,6 +8,14 @@
   ]
  },
  {
+  "id": 382,
+  "date": "2027-01-01",
+  "title": "Cleaner pictures",
+  "notes": [
+   "The 3D pictures and their link previews no longer have a line of text on them. The Legal page says first that every 3D model here is an unofficial rendering made for this site."
+  ]
+ },
+ {
   "id": 334,
   "date": "2027-01-01",
   "title": "The crystal's shade in the watch-only view",
@@ -41,14 +49,6 @@
   ]
  },
  {
-  "id": 380,
-  "date": "2027-01-01",
-  "title": "Unofficial, said where you look",
-  "notes": [
-   "Every 3D view of a real watch or truck now says \"Unofficial. Not affiliated with any brand shown\" at the foot of the picture, and so do their link previews."
-  ]
- },
- {
   "id": 372,
   "date": "2027-01-01",
   "title": "New in 3D: the Hamilton American Classic Cushion",
@@ -56,14 +56,6 @@
    "The first Hamilton here in 3D is the cushion-shaped one, hand-wound and 8.1mm thin. It opens on the 34mm with the silver dial, whose bezel and sides are engraved and filled with black.",
    "Under Configure you can pick the 30mm too, and every dial Hamilton sells: black, beige, or white with Roman numerals. The gold-colored ones are steel with a yellow PVD coating.",
    "Turn it over to see the movement through the glass. There is no rotor in the way, because you wind it by the crown."
-  ]
- },
- {
-  "id": 377,
-  "date": "2027-01-01",
-  "title": "The made-up Royals say what they are",
-  "notes": [
-   "The four reimagined gold Tudor Royals now say \"Not a Tudor product\" over the picture itself: alone, on the wrist, in a comparison, in full screen and on their link previews."
   ]
  },
  {
