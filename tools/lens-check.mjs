@@ -16,7 +16,7 @@
 
 import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href), { standIn } = await import(new URL('watch3d-built.mjs', import.meta.url).href);
-const FLAT = 'explorer', DOMED = 'farer-resolute-iii', MAGNIFIED = 'datejust-41-126300', OTHERS = ['horage-supersede-dual-time', 'horage-supersede', 'jlc-reverso-small', 'patek-6119', 'timex-marlin', 'cartier-tank-16-5', 'cartier-tank-24-4', 'serpenti-tubogas'];
+const FLAT = 'explorer', DOMED = 'farer-resolute-iii', MAGNIFIED = 'datejust-41-126300', OTHERS = ['horage-supersede-dual-time', 'horage-supersede', 'jlc-reverso-small', 'patek-6119', 'timex-marlin', 'cartier-tank-16-5', 'cartier-tank-24-4', 'serpenti-tubogas', 'hamilton-cushion-34', 'hamilton-cushion-30'];
 
 await lib.run(async () => {
   const [url, ...asked] = process.argv.slice(2); if (!url) throw new lib.UsageError('usage: node tools/lens-check.mjs <site-url> [watch ids… | all]');

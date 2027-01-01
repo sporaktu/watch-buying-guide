@@ -78,6 +78,26 @@
    "SLGH029": {"amount": 11400, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/slgh029g", "date": "2026-12-24"}
   }
  },
+ "hamilton-cushion-30": {
+  "versions": {
+   "H36109720": {"amount": 995, "by": "maker", "source": "Hamilton", "url": "https://www.hamiltonwatch.com/en-us/h36109720-american-classic-cushion-small-second-mechanical.html", "date": "2027-01-01"},
+   "H36109710": {"amount": 995, "by": "maker", "source": "Hamilton", "url": "https://www.hamiltonwatch.com/en-us/h36109710-american-classic-cushion-small-second-mechanical.html", "date": "2027-01-01"},
+   "H36119520": {"amount": 1095, "by": "maker", "source": "Hamilton", "url": "https://www.hamiltonwatch.com/en-us/h36119520-american-classic-cushion-small-second-mechanical.html", "date": "2027-01-01"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2027-01-01", "note": "Chrono24 and eBay refused (403); the US dealers read had new ones at list price."}, "used": {"state": "unread", "date": "2027-01-01", "note": "Chrono24 and eBay refused (403); no used listing could be opened."}}
+  ]
+ },
+ "hamilton-cushion-34": {
+  "versions": {
+   "H36149710": {"amount": 995, "by": "maker", "source": "Hamilton", "url": "https://www.hamiltonwatch.com/en-us/h36149710-american-classic-cushion-small-second-mechanical.html", "date": "2027-01-01", "note": "Hamilton’s page said available soon that day."},
+   "H36129730": {"amount": 995, "by": "maker", "source": "Hamilton", "url": "https://www.hamiltonwatch.com/en-us/h36129730-american-classic-cushion-small-second-mechanical.html", "date": "2027-01-01"},
+   "H36139520": {"amount": 1095, "by": "maker", "source": "Hamilton", "url": "https://www.hamiltonwatch.com/en-us/h36139520-american-classic-cushion-small-second-mechanical.html", "date": "2027-01-01", "note": "Hamilton’s page said available soon that day."}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2027-01-01", "note": "Chrono24 and eBay refused (403); the US dealers read had new ones at list price."}, "used": {"state": "unread", "date": "2027-01-01", "note": "Chrono24 and eBay refused (403); no used listing could be opened."}}
+  ]
+ },
  "hermes-h08": {
   "versions": {
    "W049427WW00": {"amount": 8150, "by": "maker", "source": "Hermès", "url": "https://www.hermes.com/us/en/category/watches/men/?facet_line=herm_s_h08", "date": "2026-12-24"},
