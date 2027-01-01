@@ -26,7 +26,7 @@ const renderer = new Proxy({ capabilities: { maxTextureSize: 2048, getMaxAnisotr
 const KEYS = new Set([...readFileSync(new URL(S + 'kit/materials.js'), 'utf8').matchAll(/\bM\.(\w+)|^\s+(\w+):/gm)].map(m => m[1] || m[2]).filter(Boolean));
 for (const k of ['brushN', 'brushC']) KEYS.add(k);
 globalThis.fetch = async (u) => ({ ok: true, status: 200, text: async () => readFileSync(new URL(String(u).split('?')[0]), 'utf8') });
-function pictured(k) { const m = new THREE.MeshPhysicalMaterial({ name: String(k) }); m.image = { data: new Uint8ClampedArray(4 * 64 * 64), width: 64, height: 64 }; return m; }
+function pictured(k) { const m = new THREE.MeshPhysicalMaterial({ name: String(k) }); m.image = { data: new Uint8ClampedArray(4 * 64 * 64), width: 64, height: 64 }; for (const k of ['map', 'normalMap', 'roughnessMap']) m[k] = new THREE.DataTexture(new Uint8Array(16), 2, 2); return m; }
 async function build(name) {
   const [watch, version] = name.split('='), M = new Proxy(Object.fromEntries([...KEYS].map(k => [k, pictured(k)])), { get: (t, k) => typeof k === 'symbol' ? undefined : (t[k] ??= pictured(k)) });
   const mod = await import(`${S}watches/${watch}/index.js`), straps = (mod.about.straps || []).map(s => s.id), strap = straps.includes(version) ? version : straps[0];

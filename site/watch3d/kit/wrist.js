@@ -504,6 +504,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (did.how === 'strap' && !strap) return fit(group, true, same);
     // Nothing goes deeper into the skin than it gives.
     const lie = (y, z) => { const r = Math.hypot(y, z - mid), need = radiusOf(section, y, z - mid) - 0.25; return r < need ? need / (r || 1) : 1; };
+    const beside = parts.some(p => p.o.userData.straight) ? lifted(parts, W, section, mid) : null;
     // Links drawn from one shape are turned and set down whole. One that would lie deeper is lifted out whole, and with it all else
     // that is drawn at its place along the bracelet, so that a row keeps together.
     const links = [];
@@ -546,6 +547,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           for (let j = 0; j < 7; j++) { const t = j ? (lo + hi) / 2 : 1, cy = y + (fy - y) * t, cz = z + (fz - z) * t; if (Math.hypot(cy, cz - mid) >= radiusOf(section, cy, cz - mid) - 0.1) { lo = t; if (!j) break; } else hi = t; }
           y += (fy - y) * lo; z += (fz - z) * lo;
         }
+        if (beside && k >= 0 && o.userData.straight) { const m = beside(v.x, y, z); y *= m; z = mid + (z - mid) * m; }
         const l = k < 0 ? 1 : lie(y, z);
         same[i] = k < 0 || (!gives && !by && a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
         xyz[3 * i] = v.x; xyz[3 * i + 1] = y * l; xyz[3 * i + 2] = (z - mid) * l;
@@ -609,6 +611,30 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     held = { top, section, back, lug, short: W.needs - did.loose - W.has, how: did.how, links: did.links, pitch: did.pitch, drawn: did.drawn, loose: did.loose, slid: did.slid || 0 };
     if (same && press && shaded && shaded.press === press && shaded.group === group && shaded.mm === mm) return;      // back from the hand: it is still there
     shade(meshes, section, mid); shaded = { group, mm, press };
+  }
+  /** A strap that goes round twice (wrist-twice.js) lies in two turns beside each other, and the line the band is fitted by is that of what
+   *  lies under the watch's middle. Where the other turn was made lower than that line it would come down into the arm, and its leather be
+   *  pressed flat to keep out. This says how far to lift it there, all its thickness alike: (x, y, z) => a factor from the middle line. */
+  function lifted(parts, W, section, mid) {
+    const X = 4, TURN = Math.PI / 60, NX = 40, NT = 120, deep = new Float32Array(NX * NT), v = new THREE.Vector3();
+    const cell = (x, y, z) => [x / X + NX / 2, (Math.atan2(y, z - mid) / TURN + NT) % NT];
+    for (const part of parts) {
+      if (!part.o.userData.straight) continue;
+      const { now, from, off } = relaid(part.o.geometry, part), p = now.getAttribute('position');
+      for (let i = 0; i < p.count; i++) {
+        const k = part.of[from[i]]; if (k < 0) continue;
+        v.fromBufferAttribute(p, i).applyMatrix4(part.o.matrixWorld);
+        const [y, z] = W.carry(v.y, v.z, off[i], part.us[from[i]], part.pieces[k].tip), [a, b] = cell(v.x, y, z), i0 = Math.min(NX - 1, Math.max(0, Math.round(a))) * NT + Math.round(b) % NT;
+        deep[i0] = Math.max(deep[i0], radiusOf(section, y, z - mid) - 0.2 - Math.hypot(y, z - mid));
+      }
+    }
+    // the deepest near by, then evened out, so that the strap rises and comes down again gently
+    const near = (src, n, fn) => src.map((_, i) => { const a = Math.floor(i / NT), b = i % NT, all = []; for (let d = -n; d <= n; d++) for (let e = -1; e <= 1; e++) if (a + e >= 0 && a + e < NX) all.push(src[(a + e) * NT + (b + d + NT) % NT]); return fn(all); });
+    const most = near(deep, 3, (l) => Math.max(...l)), even = near(most, 3, (l) => l.reduce((s, q) => s + q, 0) / l.length);
+    return (x, y, z) => {
+      const [a, b] = cell(x, y, z), i = Math.min(NX - 2, Math.max(0, Math.floor(a))), j = Math.floor(b), f = Math.min(1, Math.max(0, a - i)), g = b - j, at = (m, n) => even[m * NT + n % NT];
+      return 1 + ((at(i, j) * (1 - g) + at(i, j + 1) * g) * (1 - f) + (at(i + 1, j) * (1 - g) + at(i + 1, j + 1) * g) * f) / (Math.hypot(y, z - mid) || 1);
+    };
   }
   /** A watch on a sprung coil (coil.js), as taken() gives any other: a coil has no links to add, no clasp and no two halves, so nothing of it is a part to move. */
   function sprung(group) {
