@@ -1,5 +1,13 @@
 [
  {
+  "id": 381,
+  "date": "2027-01-01",
+  "title": "Photo credits",
+  "notes": [
+   "Photos now say who they're credited to, such as \"Photo: Tudor\", with a link where there is one, and the Legal page lists the names. Share pictures that show a photo say it too."
+  ]
+ },
+ {
   "id": 379,
   "date": "2027-01-01",
   "title": "Credit where it's owed",

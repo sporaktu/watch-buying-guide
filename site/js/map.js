@@ -436,7 +436,7 @@ export function init() {
     if (!sel) { H('p', 'md-hint', detail, absent ? `I haven't rated ${absent} yet, so it has no dot.` : 'Click a dot to see the brand here, or move to it with the arrow keys and press Enter.'); return; }
     const x = sel.x, r = x.r, box = H('div', 'md', detail), t = H('span', 't', box);
     const a = (parent, href, str, out) => { if (!href) return H('span', '', parent, str); const e = H('a', '', parent, str); e.href = href; if (out) { e.target = '_blank'; e.rel = 'noopener'; } return e; };
-    if (r[8]) t.insertAdjacentHTML('beforeend', `<img ${IX.photoAttrs(r[8], 'spot')} alt="" decoding="async" width="176" height="176">`);
+    if (r[8]) t.insertAdjacentHTML('beforeend', `<img ${IX.photoAttrs(r[8], 'spot')} alt="" decoding="async" width="176" height="176">${IX.creditHtml(r[8], r[0], r[6])}`);
     const main = H('div', 'md-main', box), h = H('h3', '', main);
     a(h, r[6], r[0], true); tags(h, sel);
     H('p', 'md-from', main, r[1]); H('p', 'md-known', main, r[2]);

@@ -651,8 +651,8 @@
    "sha": "da9e76ec8edac10d"
   },
   "archimede": {
-   "input": "1f11d7e46eb75207",
-   "sha": "60ec4e745e962534"
+   "input": "a32c8a500a3d0246",
+   "sha": "6c67923e6260c9f8"
   },
   "aristo": {
    "input": "b61fd89ec7087f30",
@@ -807,8 +807,8 @@
    "sha": "1be2d9e0ab500229"
   },
   "baume-and-mercier": {
-   "input": "5a54a0675adcb6de",
-   "sha": "7b17e193ff1ce332"
+   "input": "666097c72d6afb25",
+   "sha": "a221e615aab72fff"
   },
   "bausele": {
    "input": "5c9d3a02bbd245af",
@@ -1087,8 +1087,8 @@
    "sha": "a40826d150ac0b4c"
   },
   "certina": {
-   "input": "2051475959cbb74f",
-   "sha": "3e971323014970b4"
+   "input": "7e6ea8767e32834d",
+   "sha": "03b768242fe53f69"
   },
   "chanel": {
    "input": "52b2fc2190f62283",
@@ -1127,8 +1127,8 @@
    "sha": "f57472f02a7be8c5"
   },
   "christopher-ward": {
-   "input": "085d93e8b6e7b42b",
-   "sha": "be86df6a0adf131c"
+   "input": "07ffe2c30257422d",
+   "sha": "de740a1049480915"
   },
   "chronofixe": {
    "input": "bb484967be77c435",
@@ -1151,8 +1151,8 @@
    "sha": "a4fe0a77d61fd9ef"
   },
   "circula": {
-   "input": "d2152b8126531bb3",
-   "sha": "4f32d7a859b97fee"
+   "input": "7a3dca0443b4113a",
+   "sha": "7fdd8a723fe517ea"
   },
   "citizen": {
    "input": "f9374d2b8801dca2",
@@ -1555,8 +1555,8 @@
    "sha": "555c540a0e8e7501"
   },
   "fortis": {
-   "input": "bc9503aa579210eb",
-   "sha": "006e55d40958d998"
+   "input": "da8485051eb4d701",
+   "sha": "f45bcbae36e2a242"
   },
   "fossil": {
    "input": "40da6d9f3bf30b36",
@@ -1775,8 +1775,8 @@
    "sha": "e8e72730aad3cbe8"
   },
   "halios": {
-   "input": "2d67b42392ea9171",
-   "sha": "256a5d9504be7fa5"
+   "input": "92434c48a3359c1f",
+   "sha": "58692f4497d62a86"
   },
   "hamilton": {
    "input": "e062a161627765bb",
@@ -1791,8 +1791,8 @@
    "sha": "dc566973e0506587"
   },
   "hanhart": {
-   "input": "44ce1763a23641aa",
-   "sha": "546c3e8e92ee126d"
+   "input": "89ba5a9070bdea2e",
+   "sha": "0c9187f221d9303d"
   },
   "harry-winston": {
    "input": "f526fb312bdc4efb",
@@ -1955,8 +1955,8 @@
    "sha": "23aa183e9fc1a645"
   },
   "jack-mason": {
-   "input": "93d6eef873e8d9f5",
-   "sha": "c4af9366530fd155"
+   "input": "f76ee681b10c8b90",
+   "sha": "53f815cfa06c7649"
   },
   "jacob-and-co": {
    "input": "cd8dd2b6a760d7c9",
@@ -1995,8 +1995,8 @@
    "sha": "0795bed77011088c"
   },
   "junghans": {
-   "input": "fe3ba046673b0137",
-   "sha": "70f1ea31d59402b2"
+   "input": "c5e9d7221ad188da",
+   "sha": "4524e334658f89fb"
   },
   "junkers": {
    "input": "775a209ee802e1ad",
@@ -2075,8 +2075,8 @@
    "sha": "4436b698c1adfd6c"
   },
   "laco": {
-   "input": "ae35431a23427b7e",
-   "sha": "9be574eb8487f150"
+   "input": "f633089238e835d3",
+   "sha": "2237e0733e02863f"
   },
   "lacoste": {
    "input": "f2c53cbb3f46b6c7",
@@ -2367,8 +2367,8 @@
    "sha": "a2a286eed01e44c4"
   },
   "mido": {
-   "input": "1801d6fdea378860",
-   "sha": "860a1deff81e6469"
+   "input": "40f5bab82bc0ea66",
+   "sha": "77b70d992ded1c84"
   },
   "millechron": {
    "input": "14d4cf8a5b035f39",
@@ -2995,8 +2995,8 @@
    "sha": "adf46a9a4fe41b53"
   },
   "seagull": {
-   "input": "2d14a2495b06703a",
-   "sha": "1ffaeead340fb737"
+   "input": "dadea629c5d2d57d",
+   "sha": "d3a14072ccdab63e"
   },
   "second-hour": {
    "input": "9fce31312b05b39d",
@@ -3011,8 +3011,8 @@
    "sha": "0e0151e98e726fd1"
   },
   "seiko-prospex-and-presage": {
-   "input": "86d8c4cb3035726d",
-   "sha": "8ca9fcd5f4dc30d4"
+   "input": "ab933f41b36d3ed7",
+   "sha": "f75cdceac877d0ce"
   },
   "sekonda": {
    "input": "0da1411cd47129bf",
@@ -3307,16 +3307,16 @@
    "sha": "5200fa1618abbf90"
   },
   "trafford": {
-   "input": "53bb8365a749ca22",
-   "sha": "9bc420070e3dd738"
+   "input": "3cd38ed6a7846aad",
+   "sha": "392cf42d1ca9ab2f"
   },
   "traser": {
    "input": "db664fcaa68380fa",
    "sha": "3f53c796f5f2ccbb"
   },
   "traska": {
-   "input": "e66a1164ddec1700",
-   "sha": "4b2e59d77902a360"
+   "input": "227f6ba0a69f2c8e",
+   "sha": "1958a7a7c85f4969"
   },
   "treiber": {
    "input": "b681d7ae357d997b",
@@ -3363,8 +3363,8 @@
    "sha": "7c9ce29b28e8cb7c"
   },
   "tutima": {
-   "input": "4b8218ca7420f7ad",
-   "sha": "b6c72ddc07fd2617"
+   "input": "7687a0d318420c01",
+   "sha": "aa9fc5fe87cfb984"
   },
   "tw-steel": {
    "input": "2f09dc7503b511df",
@@ -3645,8 +3645,8 @@
    "sha": "fe07688c55b2b359"
   },
   "picks": {
-   "input": "e9a25f7bd5d5347d",
-   "sha": "c3e0f340d3c735a7"
+   "input": "38ce3f67fb1b6f29",
+   "sha": "17dc2e25e93353dc"
   },
   "side": {
    "input": "2ebb75a5daf98378",

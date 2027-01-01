@@ -3,7 +3,7 @@
 // the filters without the list, drawn by controls().
 import { PICKS } from './picks.js';
 import { $, esc, still, brandSlug, shareBase, SHARE_ICON, shareMeta, shareLink, quietFocus, parseSharePath, SITE_BASE } from './util.js';
-import { photoAttrs } from './photo.js';
+import { photoAttrs, creditHtml } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
 import { setAddress, urlOf, listPage } from './sections.js';
@@ -73,7 +73,7 @@ const steelTag = x => x.steel ? `<span class="tag st${x.steel.level === 'own' ? 
 all.forEach(x => { x.models = MODELS[x.r[0]] || []; });
 function modelsHtml(x){
   if (!x.models.length) return '';
-  const li = (m, i) => `<li${m.pic ? ' class="pic"' : ''}>${m.pic ? `<button type="button" class="zoom" data-mb="${esc(x.r[0])}" data-mi="${i}" aria-label="${esc(x.r[0] + ' ' + m.name)}: larger photo and details"><img ${photoAttrs(m.pic, 'model')} alt="${esc(x.r[0] + ' ' + m.name)}" loading="lazy" decoding="async" width="600" height="600"></button>` : ''}<span class="mn">${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name)}</span>`+
+  const li = (m, i) => `<li${m.pic ? ' class="pic"' : ''}>${m.pic ? `<button type="button" class="zoom" data-mb="${esc(x.r[0])}" data-mi="${i}" aria-label="${esc(x.r[0] + ' ' + m.name)}: larger photo and details"><img ${photoAttrs(m.pic, 'model')} alt="${esc(x.r[0] + ' ' + m.name)}" loading="lazy" decoding="async" width="600" height="600"></button>${creditHtml(m.pic, x.r[0], x.r[6])}` : ''}<span class="mn">${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name)}</span>`+
     `<span class="mf">${[m.type && m.type[0].toUpperCase() + m.type.slice(1), m.sizes, m.movement, m.price].filter(Boolean).map(usdHtml).join(' · ')}</span>`+
     (m.desc ? `<span class="mdesc">${usdHtml(m.desc)}</span>` : '') + `</li>`;
   return `<details class="models"><summary>Main models<span>${x.models.length}</span></summary><ul>${x.models.map(li).join('')}</ul></details>`;
@@ -183,7 +183,7 @@ function brandShareData(x){
 }
 function rowHtml(x){
   const r = x.r, sl = brandSlug(r[0]), sm = shareMeta(r[0]);
-  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}${x.gone?' gone':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.status?`<span class="tag gone">${esc(x.status.label)}</span>`:''}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${usdHtml(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${usdHtml(r[3])}${x.gone?'<small>when it was sold new</small>':x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.status&&x.status.note?`<span class="y"><b>${esc(x.status.label)}</b>${usdHtml(x.status.note)}</span>`:''}${x.steel?`<span class="y stl"><b>Steel</b>${usdHtml(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'My take'}</b>${usdHtml(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
+  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}${x.gone?' gone':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">${creditHtml(r[8], r[0], r[6])}`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.status?`<span class="tag gone">${esc(x.status.label)}</span>`:''}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${usdHtml(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${usdHtml(r[3])}${x.gone?'<small>when it was sold new</small>':x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.status&&x.status.note?`<span class="y"><b>${esc(x.status.label)}</b>${usdHtml(x.status.note)}</span>`:''}${x.steel?`<span class="y stl"><b>Steel</b>${usdHtml(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'My take'}</b>${usdHtml(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
 }
 // The rows after the last page: what they depend on is as the last drawing left it.
 let tail = [0, ''];
@@ -261,6 +261,7 @@ export const BRAND_INDEX = {
   modelsHtml,        // a brand's main model lines, as the list draws them
   steelTag: STEEL_TAG, // the tag's words for each level of case steel
   photoAttrs,        // a photo's <img> attributes: its WebP copies and the size it is shown at
+  creditHtml,        // who a photo is by, as it is said under it
   slugOf: brandSlug,
   // An address made with a brand's old name still finds it.
   bySlug(sl){ return all.find(x => brandSlug(x.r[0]) === sl) || all.find(x => x.was && brandSlug(x.was) === sl) || null; },
@@ -329,7 +330,7 @@ export function init(){
     const z = e.target.closest('.zoom[data-mb]'); if (!z) return;
     const x = all.find(q => q.r[0] === z.dataset.mb), m = x && x.models[+z.dataset.mi]; if (!m) return;
     const rows = [['Type', m.type && m.type[0].toUpperCase() + m.type.slice(1)], ['Sizes', m.sizes], ['Movement', m.movement]].filter(([, v]) => v);
-    openShot(`<div class="shot-grid"><div class="photo"><img ${photoAttrs(m.pic, 'one')} alt="${esc(x.r[0] + ' ' + m.name)}" width="240" height="240"></div><div class="body">
+    openShot(`<div class="shot-grid"><div class="photo"><img ${photoAttrs(m.pic, 'one')} alt="${esc(x.r[0] + ' ' + m.name)}" width="240" height="240">${creditHtml(m.pic, x.r[0], x.r[6])}</div><div class="body">
       <p class="maker">${esc(x.r[0])}<span>${esc(x.r[1])}</span></p>
       <h3>${esc(m.name)}</h3>
       ${m.price ? `<p class="price">${usdHtml(m.price)}</p>` : ''}
