@@ -116,7 +116,7 @@ await lib.run(async () => {
   check(priceFromWords('CHF 5,490').currency === 'CHF' && priceFromWords('about $1,700').about === true && priceFromWords('No US list price') === null, 'prices written in words are read');
   if (!url) return lib.finish(reasons);
 
-  const base = url.replace(/\/?$/, '/'), watch = 'watch/tudor-royal-gold/?seed=usual';
+  const base = url.replace(/\/?$/, '/'), watch = 'watch/tudor-royal-gold/?seed=usual&wrist=0';
   // What a page reads today: the files the site serves. Rates older than two weeks and a price from abroad shows no total.
   const served = async (name) => {
     const r = await fetch(`${base}data/${name}.json`, { cache: 'no-store' });
@@ -225,7 +225,7 @@ await lib.run(async () => {
     await ev('localStorage.clear()');
     // One watch of each case: not added (with duty included, or estimated), collected at checkout, and “may be applied”.
     for (const [id, words] of [['horage-supersede', ['duty included, says Horage; no sales tax added', 'offer of CHF 3,990, which may end']], ['anordain-model-1-porcelain', ['incl. duty estimate and fees; no sales tax added']], ['farer-resolute-iii', ['incl. duty estimate; no sales tax added']], ['baltic-aquascaphe-blue-gilt', ['incl. duty estimate and fees; 4% Georgia sales tax collected at checkout, says Baltic']], ['studio-underd0g-watermel0n', ['no sales tax added; duty not known']]]) {
-      await open(`watch/${id}/?seed=usual`);
+      await open(`watch/${id}/?seed=usual&wrist=0`);
       const price = first(id);
       c = await card();
       if (!today.rates) { check(c.includes('no fresh exchange rate'), `${id}: stale rates, no total`); continue; }
@@ -244,7 +244,7 @@ await lib.run(async () => {
     // No longer sold new: the old list price and the used market, and no total anywhere.
     await open('picks/?seed=usual');
     await ev(`localStorage.clear()`);
-    await page.goto(base + 'watch/gmt-master-ii/?seed=usual');
+    await page.goto(base + 'watch/gmt-master-ii/?seed=usual&wrist=0');
     await until(`(${text('.r-figures')}).includes('Discontinued')`);
     c = await card();
     check(c.includes('Discontinued, was $') && !c.includes('Total') && !(await bar()).includes('with tax'), `discontinued: the card and the bar have no total (${c.slice(0, 160)})`);
@@ -262,7 +262,7 @@ await lib.run(async () => {
   // ---- Storage blocked: every read and write throws, as in a browser that refuses it.
   await lib.withPage({ width: 1440, height: 900 }, async (page) => {
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const f of ['getItem', 'setItem', 'removeItem']) Storage.prototype[f] = () => { throw new DOMException('blocked', 'SecurityError'); };` });
-    await page.goto(base + 'watch/tudor-royal-gold/?seed=usual');
+    await page.goto(base + 'watch/tudor-royal-gold/?seed=usual&wrist=0');
     const until = async (x) => { for (const t = Date.now(); Date.now() - t < 60000;) { try { if (await page.evaluate(`!!(${x})`)) return true; } catch { /* loading */ } await lib.sleep(150); } return false; };
     check(await until(`document.querySelector('.r-figures .r-pay dd')`), 'storage blocked: the total is there');
     await page.evaluate(`window.WBMPay.openTax(); (() => { const d = document.querySelector('.pay-dlg'); d.querySelector('input[type=number]').value = '6'; d.querySelector('form').requestSubmit(); })()`);

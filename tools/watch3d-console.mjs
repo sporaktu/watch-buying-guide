@@ -4,7 +4,7 @@
 // showed and nothing was reported; run it before judging any picture.
 //
 //   node tools/watch3d-console.mjs <page-url> [seconds-to-listen]
-//   WATCH3D_RENDERER=software node tools/watch3d-console.mjs 'http://127.0.0.1:8000/site/?dial=<slug>&full=1&time=10:08:30'
+//   WATCH3D_RENDERER=software node tools/watch3d-console.mjs 'http://127.0.0.1:8000/site/?dial=<slug>&full=1&time=10:08:30&wrist=0'
 //
 // The watch is lit by the studio (light=classic is added to the address), so load times compare with earlier ones, unless
 // the address has a light= or display= of its own: light=case is the display case, which readers see.

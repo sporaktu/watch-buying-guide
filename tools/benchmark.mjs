@@ -104,7 +104,7 @@ async function shots(name, url, id, folder, refFolder) {
   const m = await lib.withPage({ width: 1200, height: 900 }, async (page) => {
     // As a reader opens it, for the load time and the counts of the opening view; but in the studio's light (classic), here
     // and below, which every run was judged in, not the display case.
-    await page.goto(`${base}?dial=${id}&full=1&light=classic&time=10:08:30&date=2026-11-26`);
+    await page.goto(`${base}?dial=${id}&full=1&light=classic&time=10:08:30&date=2026-11-26&wrist=0`);
     const state = await page.waitForWatch();
     if (!state.ready) throw new Error(`the watch never showed: ${state.why}`);
     const opened = JSON.parse(await page.evaluate(`document.querySelector('[data-watch3d-report]').dataset.watch3dReport`));

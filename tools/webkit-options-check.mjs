@@ -160,7 +160,7 @@ try {
 
     try {
       const tLoad = Date.now();
-      await withTimeout(page.goto(`${base}watch/${id}/`, { waitUntil: 'domcontentloaded', timeout: 30000 }), 30000, 'goto');
+      await withTimeout(page.goto(`${base}watch/${id}/?wrist=0`, { waitUntil: 'domcontentloaded', timeout: 30000 }), 30000, 'goto');
       await withTimeout(page.waitForFunction(() => {
         const s = document.getElementById('dialStage');
         return !!(s && s.classList.contains('full') && s.dataset.watch3dReport);

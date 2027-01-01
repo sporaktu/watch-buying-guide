@@ -7,7 +7,8 @@ The Fable 5.2 build of this watch, on branch `sporaktu/farer-fable`, cut from `e
 ## The watch
 
 - Farer's Resolute III: the white-dial ("White Out") member of its 39 mm Three Hand Series III, launched October
-  2025 and still the current generation. Farer gives it no reference number; the case back is engraved F3HD4-101.
+  2025 and still the current generation. Farer gives it no reference number; the case back is
+  engraved F3HD2- and the watch's own number (see the case back below).
 - **White is its only dial**, so that is the dial built. The one variant, the 25-piece Subway Edition with a mosaic
   dial, is not built. The Alert (red), Venture (blue), Aurora (copper) and Cross II (teal) share the case but are
   other watches.
@@ -52,13 +53,16 @@ The Fable 5.2 build of this watch, on branch `sporaktu/farer-fable`, cut from `e
   angle. Each numeral's outline and place are traced from Farer's front picture.
 - **Hands:** gloss black pencil hands with bevelled edges and a pale lume strip; a burnt-orange seconds needle with
   a round hub and Farer's A in black at its tip.
-- **Case back:** the polished plate with its bevel and shallow cone, four ears under the lug roots with four slotted
-  screws, the engraving "F3HD4-101 • BRITISH DESIGN X SWISS MADE • SAPPHIRE GLASS • 316L ST/STL • 10ATM" read from
-  the photograph of the white watch, and a sapphire window.
-- **Movement (La Joux-Perret G101):** striped bridges, a frosted rim with steel screws, the gold balance with its
-  spring, ruby and regulator, the winding wheel, the barrel and train under the rotor, and Farer's rotor: a half
-  disc, radially brushed, with seven frosted patches and the copper print "FARER" and "24 TWENTY-FOUR JEWELS SWISS
-  MADE".
+- **Case back:** the polished plate, one low dome from its bevel to the window, four ears under the lug roots with four slotted
+  screws, the engraving "F3HD2-101 • BRITISH DESIGN X SWISS MADE • SAPPHIRE GLASS • 316L ST/STL • 10ATM" (the code's 2 is the
+  Resolute's, from owners' photographs; 101 is the stand-in number of Farer's own pictures, since the real one is each watch's own), and a sapphire window a millimetre thick in a polished steel wall that runs
+  down to the movement.
+- **Movement (La Joux-Perret G101):** at its real depth, 2.9 mm from the rotor's face to the floor of the balance's
+  well. Farer's rotor with the section of the maker's drawing: a plate of 0.48 mm, a hub of 0.58 and a rim 1.58 deep
+  that hangs down round the bridges; radially brushed, with seven frosted patches and the copper print "FARER" and
+  "24 TWENTY-FOUR JEWELS SWISS MADE", on a ball bearing with three slotted screws. Under it the striped bridges with
+  bevelled edges, the winding wheel sunk in its opening, the barrel and train at their own levels, the gold balance
+  with its spring, ruby and regulator in a well, and a frosted ring with steel screws lying in bays.
 - **Strap:** two pieces on quick-release spring bars, 20 mm at the lugs and 18 at the buckle; real stitches in
   pressed grooves with a pair of cross stitches at each lug end; seven real holes; a sewn and a sliding keeper; a
   tan lining blind-stamped FARER UNIVERSAL and LEATHER; draped in a closed loop round a wrist. Granolo is a painted
@@ -87,11 +91,34 @@ for all four.
 
 Farer photographs the back with 6 o'clock at the top (the crown is on the right in its back pictures and the text
 is not mirrored). The model is true to the watch, not to the picture: seen in the stage's back view, 12 o'clock up,
-the engraving and the movement are turned half a turn from Farer's picture, F3HD4-101 at lower left and the balance
+the engraving and the movement are turned half a turn from Farer's picture, the code at lower left and the balance
 in the lower half. With the watch held that way the rotor's heavy half falls over the balance and uncovers the half
-of the movement Farer's picture hides. That half is built from The Naked Watchmaker's pictures of the G100, the
-G101's sister, with its rotor off; its positions are good to about half a millimetre and its screws are plain
-steel as Farer's are, not blued as the G100's.
+of the movement Farer's picture hides. That half's jewels, gilt wheels, bushes and studs are measured on an owner's photograph of a Series III back with the
+rotor hanging the other way, laid on Farer's straight picture by five points known on both (good to about 0.1 mm);
+the barrel, the rim and what that photograph hides are from The Naked Watchmaker's pictures of the G100, the G101's
+sister, with its rotor off (good to about half a millimetre). Its screws are plain steel as Farer's are.
+
+The finishes follow owners' photographs, not Farer's evenly lit picture: Geneva stripes as hollow bands running from
+light to dark, one pale frosted metal for ring and plate, a dull disc in the bearing, a rotor rim of the same brushed
+metal as its plate, and a winding wheel of 44 teeth (counted on two pictures) with the dark between them.
+
+## The movement's heights
+
+In mm toward the dial from the rotor's face, which lies 1.44 under the outer face of the back's glass. S: from a drawing
+or document of La Joux-Perret's; M: measured on a picture; E: estimate, by eye on Farer's slanted picture of the back.
+
+| Part | Height | Ground |
+| --- | --- | --- |
+| The movement, rotor to dial seat | 4.45 | S, the G100's published height |
+| Rotor: radius, plate, hub, rim | 12.7; 0.48; 0.58; 1.58 | S, the drawing of the G100's oscillating mass (Farer's rotor has its outline) |
+| Air between the glass and the rotor | 0.44 | S asks for 0.40 at least; M, from the slanted picture with its camera solved, given a glass 1.0 thick |
+| Bridges | 0.64 | E, bounded by the plate above them |
+| Barrel's lid | 2.05 | E |
+| Frosted ring, its screws' heads | 1.70, 1.95 | E, bounded by the rotor's rim, which passes over them |
+| Main plate, balance's rim | 1.98, 1.80 | E |
+| Floor of the balance's well | 2.95 | E |
+
+`node tools/movement-depth.mjs --check farer-resolute-iii` measures the built shapes against these.
 
 ## Lume
 
@@ -114,6 +141,10 @@ good and the strength is an estimate.
   gloss, so the ink is a little less glossy than the lacquer.
 - **Engraving:** colour and depth maps on the plate's own height field; no cut geometry.
 - **Movement:** finishes are the kit's per-pixel ones (`kit/finishes.js`); the rotor's print is on its colour map.
+- **Shade in the movement:** the stage's shadow lamp stands before the dial, so nothing behind the watch gets a shadow
+  from it. `kit/movement-shade.js` makes a map of the parts' own heights once, and the materials dim their light by it:
+  the wells and the edges of the bridges, and the rotor's shadow, which turns with the rotor and is softer and further
+  off the deeper it falls. No draw calls and no lamp are added.
 - **Leather:** one painted height field per strap gives colour, relief and shadow; the stitches are real tubes.
 - **Lug outline:** a smooth curve fitted to the measured points, within 0.07 mm of them.
 
@@ -130,8 +161,9 @@ Farer states 39, 45, 43 (bar to bar), 20 and the thickness. Everything else is m
 - The flank's bulge, the lug's fall and the height of its tip.
 - The crown: 6 mm across and 3.4 long, from the front picture.
 - The dial's and hands' heights, the numerals' 0.45 mm, the thickness of the hands.
-- The back's cone and bevel, the depth of its window.
-- The movement's heights, and every position in the half the rotor hides in Farer's picture.
+- The back's dome and bevel. The window's glass is taken as 1.0 mm thick.
+- The movement's heights below the rotor (table under "The movement's heights"), and in the half the rotor hides in Farer's picture
+  the barrel, the rim and what lies under the rotor's hub.
 - The strap: thickness (3.6 at the bars, 3.3, 2.3 at the tip), lengths (66 and 115), the holes' pitch, the keepers,
   the tip's shape, the size of the stamps.
 - The buckle's profile seen from the side (the arms rise about 19° and the far bar falls 17°): the least certain
@@ -159,11 +191,11 @@ are in the research file.
 - **Hands:** the hub's hole is matt black; the picture's is a dark red-brown pin end. At the frozen 10:08:30 the
   seconds hand's A lies over the 6.
 - **Back:** the page font is narrower than Farer's, so the engraving is tracked wider to fill the same arcs;
-  "316L ST/STL" is faint in the small back view; the dark ring between movement and window is about 0.4 mm, thinner
-  in the photograph.
-- **Movement:** the half under the rotor is built from the G100, not from a picture of Farer's G101, and is good to
-  about half a millimetre. The G100's oblong slot is left out (Farer's picture shows unbroken plate there), and so
-  is the small maker's mark by the balance.
+  "316L ST/STL" is faint in the small back view.
+- **Movement:** in the half under the rotor the barrel and the rim are built from the G100 and are good to about
+  half a millimetre. The Geneva stripes' coarse scratches are finer and calmer than on the real bridges. The G100's oblong slot is left out (Farer's picture shows unbroken plate there). The MJP
+  mark beside the balance is there; a second small mark on the balance's other side cannot be read in any picture found
+  and is left out.
 - **Buckle:** its side profile is the least certain figure. The far bar's inner wall clips near white seen from the
   pivot side, the A reads dark straight on from below, and the tang arches about 0.5 mm above the crest.
 - **Granolo:** in shade it is 10 to 20% lighter than Farer's picture; lit and mid tones hold within 10%. The cells
