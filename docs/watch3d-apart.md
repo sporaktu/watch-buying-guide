@@ -11,9 +11,9 @@ With `wrist=0`, and only then:
 
 | | |
 |---|---|
-| `parts=exploded` | The whole watch drawn off along its own axis, the winding stem sideways. It comes apart by itself on opening; the slider takes it together and apart again |
+| `parts=exploded` | The whole watch drawn off along its own axis, the winding stem sideways. It comes apart by itself on opening; the slider takes it together and apart again. Two steps: first the watch round its whole movement, then the movement, with the camera closing in on it |
 | `parts=movement` | The movement out of its case, both sides. The rotor can be dragged, put out of the way or taken off, as on the watch ([watch3d-rotor.md](watch3d-rotor.md)) |
-| `parts=table` | Every part lying on a table, sorted by the kits the maker sells them in. A drag slides the table, the wheel or two fingers zoom, the right button turns it |
+| `parts=table` | Every part lying on a table, sorted by the kits the maker sells them in. The movement's fill the view; the watch's own lie beside them, a slide away. A drag slides the table, the wheel goes nearer to what is under it, the right button turns it, and two fingers hold it like a sheet of paper |
 
 For example `/watch/farer-resolute-iii/?wrist=0&parts=exploded`. A watch that cannot be taken apart opens as always. View on wrist puts the watch together first, and the
 address loses the word.
@@ -39,11 +39,15 @@ The movement seen through the glass back stays the watch's own, `movement.js`. T
 range, with its finishing; the parts need every side and every hidden face, at ten times the corners. They are brought with the same loader as the movement
 ([watch3d-loading.md](watch3d-loading.md)).
 
+In one line the movement's parts are six times as long as they are wide, which leaves each of them small. `fold` in `kit/apart.js` puts them in one, two or three lines side
+by side, whichever lets the camera closest in a frame of that shape. On a phone that is three. How far each part goes along its line is `far` in the calibre's file.
+
 ## What is an estimate
 
 The maker's drawings give outlines, places and teeth, and most sections. They do not give the depth of every recess, nor the height of each wheel. What only photographs show (the shock setting, the bearing's balls) is placed from them, and its depth is an estimate. Those are marked
 `estimate` in the calibre's file. The insides of the case, the two gaskets, the shanks of the case back's screws and the thickness of the glass are estimates too, and
-are listed in the watch's `apart.js`.
+are listed in the watch's `apart.js`. So is the bare brass of the dial's back: no photograph of the back of a Farer dial was found, and it follows other makers' painted dials.
+Its hole and its two feet are from the calibre's casing sheet.
 
 ## Checks
 

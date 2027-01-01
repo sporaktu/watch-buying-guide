@@ -4,10 +4,10 @@
 // The watch's parts are the meshes the watch is shown with, given the insides nobody sees while it is together. Those insides, the two gaskets, the
 // shanks of the four screws and the thickness of the glass are estimates (`estimate` below); all else is as the watch's own files have it.
 import * as THREE from '../../vendor/three.module.js';
-import { lathe } from '../../kit/geo.js';
+import { lathe, flatRing, planarUV, merge } from '../../kit/geo.js';
 import { makeFinishes, hairspring, rotorSwing, beat } from '../../kit/finishes.js';
 import { movementShade } from '../../kit/movement-shade.js';
-import { itemsOf, makeApart, keep, batched } from '../../kit/apart.js';
+import { itemsOf, makeApart, keep, batched, stepsOf } from '../../kit/apart.js';
 import { PARTS } from '../../calibres/g101.js';
 import { D } from './dims.js';
 import { STRAP, solveStrap } from './band.js';
@@ -15,12 +15,13 @@ import { STRAP, solveStrap } from './band.js';
 const SEAT = D.movementH - 0.04;         // the dial's seat of the calibre in the watch: z = SEAT - its own height
 const V = (x, y, z) => new THREE.Vector3(x, y, z), X = V(1, 0, 0), none = new THREE.Quaternion();
 const REST = Math.PI;                                          // the rotor hangs toward 6 o'clock
-const OUT = 16.5;                                              // mm: how far to the side the strap goes
+const OUT = 16.5, ON = 62;                                     // mm: how far to the side the strap goes, and how much farther while the movement comes apart
 
-/** Where each goes when all is apart, mm: what is before the dial, in order, and what is behind the movement. Each has air to its neighbours (tools/apart-check.mjs). */
-const FRONT = { dial: 44.5, 'hour hand': 48.5, 'minute hand': 51.5, 'seconds hand': 54.5, case: 69, 'crystal gasket': 74, crystal: 77.5 };
-const BACK = { 'case back gasket': 113.5, 'case back': 117.5, 'case back glass': 122, 'case back screw': 126 };
+/** Where each goes while the movement is still whole, mm: what is before it, in order, and what is behind it. Each has air to its neighbours (tools/apart-check.mjs). */
+const FRONT = { dial: 4, 'hour hand': 8, 'minute hand': 11, 'seconds hand': 14, case: 28.5, 'crystal gasket': 33.5, crystal: 37 };
+const BACK = { 'case back gasket': 6, 'case back': 10, 'case back glass': 14.5, 'case back screw': 18.5 };
 const STEM = 18.5, CROWN = 25;
+const DIAL = { hole: 1.015, foot: 0.375, long: 1.9, at: [11.6, 3.78] };      // mm, radii: from the calibre's casing sheet
 
 export const estimate = ['rotor weight, its underside', 'dial', 'crystal gasket', 'case back gasket', 'case back screw', 'case back glass', 'case'];
 
@@ -108,8 +109,16 @@ export async function makeParts({ built, worn, M, watch, frozen, pause = async (
 
   // ---- the dial and the hands
   const dial = copyOf(built.dial.group, watch); if (built.numerals) dial.add(copyOf(built.numerals.group, watch));
-  dial.traverse((o) => { if (o.name === 'dial underside') o.material = new THREE.MeshPhysicalMaterial({ color: 0xa39a86, metalness: 1, roughness: 0.46, name: 'back of the dial' }); });      // bare metal: the watch has it dark
-  add('dial', 'dial', 'front', FRONT.dial, [{ at: at(), object: dial }]);
+  // Its back is dark in the watch, where nobody sees it. Here it is bare brass, as most painted dials have it (an estimate: no picture of the back of a Farer dial was found)
+  const F = makeFinishes(M), brass = F.brushed({ color: 0xb49a66, roughness: 0.44, fine: 0.02, relief: 0.025, tone: 0.05 }); brass.name = 'back of the dial';
+  // the hole in its middle and its two feet, as the calibre's casing sheet has them: 2.03 and 0.75 across, the feet 1.9 long, at 11.6, 3.78 and opposite
+  dial.traverse((o) => {
+    if (o.name === 'dial face') o.geometry = planarUV(flatRing(DIAL.hole, D.dialR, 0, { segs: 240 }), D.dialR + 0.15);
+    if (o.name !== 'dial underside') return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const z0 = g.boundingBox.min.z, z1 = g.boundingBox.max.z;
+    const foot = (s) => { const f = lathe([[[DIAL.foot, z0], [DIAL.foot, z0 - DIAL.long + 0.08], [DIAL.foot - 0.08, z0 - DIAL.long], [0, z0 - DIAL.long]].reverse()], { segs: 20 }); f.translate(s * DIAL.at[0], s * DIAL.at[1], 0); return f; };
+    o.material = brass; o.geometry = merge([lathe([[[D.dialR, z0], [D.dialR, z1]]], { segs: 240 }), lathe([[[DIAL.hole, z1], [DIAL.hole, z0]]], { segs: 48 }), flatRing(DIAL.hole, D.dialR, z0, { segs: 240, down: true }), foot(1), foot(-1)]);
+  });
+  add('dial', 'dial', 'front', FRONT.dial, [{ at: at(), object: dial }], {}, { behind: 'back of the dial' });
   for (const hand of built.hands.group.children) {
     const o = new THREE.Group(); for (const m of hand.children) { const c = like(m); c.position.copy(m.position); c.quaternion.copy(m.quaternion); c.scale.copy(m.scale); o.add(c); }
     hand.updateMatrix(); add(hand.name, 'dial', 'front', FRONT[hand.name], [{ at: hand.matrix.clone(), object: o, live: hand }], { turn: hand.name === 'seconds hand' ? 180 : 0 });
@@ -164,24 +173,24 @@ export async function makeParts({ built, worn, M, watch, frozen, pause = async (
   const laid = (side) => new THREE.Quaternion().setFromAxisAngle(X, side * Math.PI / 2);   // outside up, and up and down the table
   for (const [piece, side, name] of [['long', -1, 'strap, long piece'], ['short', 1, 'strap, short piece']]) {
     if (!bent[piece].length) continue;
-    add(name, 'strap', 'still', 0, [{ at: at(), object: byPiece[piece], own: boxOf(byPiece[piece]), ownFlat: flatBox[piece], away: { p: V(0, side * OUT, 0), q: none.clone() }, bend: (k) => { for (const o of bent[piece]) o.morphTargetInfluences[0] = k; } }], { q: laid(side) });
+    add(name, 'strap', 'still', 0, [{ at: at(), object: byPiece[piece], own: boxOf(byPiece[piece]), ownFlat: flatBox[piece], away: { p: V(0, side * OUT, 0), q: none.clone(), on: V(0, side * ON, 0) }, bend: (k) => { for (const o of bent[piece]) o.morphTargetInfluences[0] = k; } }], { q: laid(side) });
   }
   // the buckle's parts go on down from the short piece's end, each clear of the one above it
   let down = flatBox.short.isEmpty() ? D.barZ - STRAP.lenShort : flatBox.short.min.z;
   const buckle = worn.parts.buckle ? worn.parts.buckle.group : null, off = (o, u, name) => {
     const s = T.stiff(u), b = boxOf(o).applyMatrix4(new THREE.Matrix4().compose(s.p, s.q, V(1, 1, 1))), z = down - 3 - b.max.z; down -= 3 + b.max.z - b.min.z;
-    add(name, 'strap', 'still', 0, [{ at: at(), object: o, away: { p: s.p.clone().add(V(0, OUT, z)), q: s.q } }], { q: laid(1).multiply(s.q) });
+    add(name, 'strap', 'still', 0, [{ at: at(), object: o, away: { p: s.p.clone().add(V(0, OUT, z)), q: s.q, on: V(0, ON, 0) } }], { q: laid(1).multiply(s.q) });
   };
   if (byPiece.loose.children.length) off(byPiece.loose, T.S.keepers[1].u, 'strap loop');
   if (buckle) for (const [name, of] of [['buckle bar', /bar$/], ['buckle tongue', /tang$/], ['buckle', /frame$|logo$/]]) off(copyOf(buckle, watch, (o) => !of.test(o.name)), T.S.buckle.uP, name);
-  const bars = ['bar12', 'bar6'].filter((k) => byPiece[k].children.length).map((k) => { const side = k === 'bar12' ? 1 : -1; return { at: at(), object: byPiece[k], away: { p: V(0, side * 7, 0), q: none.clone() } }; });
+  const bars = ['bar12', 'bar6'].filter((k) => byPiece[k].children.length).map((k) => { const side = k === 'bar12' ? 1 : -1; return { at: at(), object: byPiece[k], away: { p: V(0, side * 7, 0), q: none.clone(), on: V(0, side * ON, 0) } }; });
   if (bars.length) add('spring bar', 'strap', 'still', 0, bars);
 
   // ---- the movement
   const mv = built.movement, m = mv.mats, spring = hairspring({ turns: 1, segs: 4 }), coil = spring.material; coil.name = 'hairspring'; spring.geometry.dispose();
   const plain = (color, roughness, name) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, name });
   const side = plain(0xb9babd, 0.27, 'edges'), black = new THREE.MeshPhysicalMaterial({ color: 0x303135, metalness: 0.8, roughness: 0.46, name: 'black plate' }), cut = plain(0x77797d, 0.34, 'cut edges of the black plate');
-  const F = makeFinishes(M), drum = F.grain({ color: 0x74767a, roughness: 0.36 }), dark = plain(0x5d5f64, 0.24, 'dark steel'); drum.name = 'barrel';
+  const drum = F.grain({ color: 0x74767a, roughness: 0.36 }), dark = plain(0x5d5f64, 0.24, 'dark steel'); drum.name = 'barrel';
   const faces = {      // each part's face and its edge, from photographs of the G100 taken apart; no more than one of each finish, so that few pictures are drawn
     1: [m.frostPlate, side], 5: [[m.stripes, m.frostRing, 1.45], side], 19.1: [[m.stripes, m.frostRing, 1.5], side], 6.4: [m.frostFloor, side], 6.6: [m.frostFloor, side], 14.1: [m.frostRing, side], 21.1: [m.frostRing, side],
     24.1: [black, cut], 27.1: [m.frostRing, side], 27.2: [m.grainy, side], 13: [drum, side], 12: [m.gilt, m.gold], 7.3: [m.wheel, side], 22.1: [m.wheel, side], 7.4: [m.gold, m.gold],
@@ -264,7 +273,7 @@ export async function makeParts({ built, worn, M, watch, frozen, pause = async (
     behind.update(); before.update();
     const z = camera ? V(0, 0, 0).copy(camera.position).applyMatrix4(new THREE.Matrix4().copy(stand.matrixWorld).invert()).normalize().z : 1, from = sides[z > 0 ? 1 : 0];
     for (const k of Object.keys(now)) if (from[k]) { const v = from[k].value; if (v && v.isMatrix4) now[k].value = v; else now[k].value = v; }
-    now.uPartsShade.value = state.way === 'table' ? 0 : state.way === 'exploded' ? Math.max(0, 1 - state.amount / 0.14) : Math.min(1, Math.max(0, (Math.abs(z) - 0.02) / 0.14));
+    now.uPartsShade.value = state.way === 'table' ? 0 : state.way === 'exploded' ? Math.max(0, 1 - stepsOf(state.amount)[1] / 0.12) : Math.min(1, Math.max(0, (Math.abs(z) - 0.02) / 0.14));
   };
   const api = makeApart({ items, kits: kits.map((k) => k.filter((n) => there.has(n))).filter((k) => k.length), name: 'parts', tick });
   const bearing = ['25-2.2', '26'].map((n) => ({ set visible(on) { for (const p of api.pieces) if (p.item === find(n)) p.off = !on; } }));
