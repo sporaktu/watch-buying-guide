@@ -11,7 +11,7 @@
 // Before anything is written the whole change is tried on a throwaway copy (in TMPDIR), which is also where the printed
 // changes to generated files come from.
 //
-// A watch that other things lean on is refused, with the reasons and the lines to change by hand (see refusals below).
+// A watch that other things lean on, or that the guide's own sentences name, is refused with the reasons and what to change by hand.
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, rmSync, mkdirSync, mkdtempSync, copyFileSync, realpathSync, constants } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
@@ -120,7 +120,13 @@ function siteData() {
     const starts = (b) => (w.name.toLowerCase() + ' ').startsWith(b.toLowerCase() + ' ');
     return byLength.find(starts) || picks.rows[Object.keys(picks.rows).find(starts)];
   };
-  return { watches: win.WBMWatches, families: win.WBMFamilies, featured: win.WBMFeatured, brands, brandsData, picks, brandOf };
+  // The name without its brand, as the guide's own sentences have it ("the Resolute III").
+  const shortOf = (w) => {
+    const row = brandOf(w), spelt = [row, ...Object.keys(picks.rows).filter((k) => picks.rows[k] === row)];
+    const pre = spelt.find((b) => b && w.name.toLowerCase().startsWith(b.toLowerCase() + ' '));
+    return pre ? w.name.slice(pre.length + 1) : w.name;
+  };
+  return { watches: win.WBMWatches, families: win.WBMFamilies, featured: win.WBMFeatured, brands, brandsData, picks, brandOf, shortOf };
 }
 
 // ---- Which module loads which ----
@@ -230,18 +236,44 @@ function takeWatch(id) {
   const manifest = JSON.parse(read('site/og/manifest.json'));
   for (const key of Object.keys(manifest.watches)) if (key === id || key.startsWith(id + '--')) cutJson('site/og/manifest.json', 'watches', key);
 
+  // Names: the full one anywhere; without the brand, in the brand's own entries, and in the release notes when it is two words or more.
+  const full = naming(w.name, others.map((o) => o.name)), short = naming(d.shortOf(w), others.map((o) => d.shortOf(o)));
+  const inNotes = (s) => full(s) || (d.shortOf(w).includes(' ') && short(s));
+
   // The release notes that name it: the line goes, and an entry with nothing else in it goes whole.
   if (others.some((o) => o.name === w.name)) plan.notes.push(`Another watch is also called "${w.name}", so the release notes are left as they are: read the lines listed at the end.`);
   else {
-    const says = naming(w.name, others.map((o) => o.name));
     const releases = json('site/data/releases.json');
     for (let i = releases.length - 1; i >= 0; i--) {
-      const r = releases[i], hit = (r.notes || []).map(says);
-      if (says(r.title) || (hit.length && hit.every(Boolean))) cutJson('site/data/releases.json', i);
+      const r = releases[i], hit = (r.notes || []).map(inNotes);
+      if (inNotes(r.title) || (hit.length && hit.every(Boolean))) cutJson('site/data/releases.json', i);
       else for (let j = hit.length - 1; j >= 0; j--) if (hit[j]) cutJson('site/data/releases.json', i, 'notes', j);
     }
   }
-  return { patterns: [...photoPatterns, new RegExp(`(?<![\\w-])${escapeRe(id)}(?![\\w-])`), ...(others.some((o) => o.face === w.face) ? [] : [new RegExp(`['"]${escapeRe(w.face)}['"]`)])], says: naming(w.name, others.map((o) => o.name)) };
+
+  // Sentences of the guide that name it are for a person to word again, so the watch is refused until they are.
+  const named = sentences(d, brand, full, short);
+  if (named.length) plan.refusals.push(`the guide still names it. Reword these, commit, and run this again:\n${named.join('\n')}`);
+  return { patterns: [...photoPatterns, new RegExp(`(?<![\\w-])${escapeRe(id)}(?![\\w-])`), ...(others.some((o) => o.face === w.face) ? [] : [new RegExp(`['"]${escapeRe(w.face)}['"]`)])], says: full };
+}
+
+/** The lines of picks.json and brands.json, as they will be, that name the watch: fully anywhere, or without its brand in that brand's entries. */
+function sentences(d, brand, full, short) {
+  const strings = (v) => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+  const picks = json('site/data/picks.json'), brands = json('site/data/brands.json');
+  const own = picks.picks.filter((p) => (picks.rows[p.brandKey] || p.brandKey) === brand);
+  const ours = {
+    'site/data/picks.json': strings([own, own.map((p) => [picks.why[p.key], picks.how[p.key]])]),
+    'site/data/brands.json': strings([brands.why[brand], (brands.steel || {})[brand], brands.tiers.flatMap((t) => t.rows).find((r) => r[0] === brand)]),
+  };
+  return Object.entries(ours).flatMap(([rel, mine]) => {
+    const text = read(rel);
+    const hits = [...new Set([...mine.filter(short), ...strings(JSON.parse(text)).filter(full)])];
+    return hits.map((s) => {
+      const i = text.indexOf(JSON.stringify(s));
+      return `      ${rel}:${i < 0 ? '?' : text.slice(0, i).split('\n').length}  ${s.slice(0, 150)}`;
+    });
+  });
 }
 
 /** Whether a sentence names `name` itself, and not only a longer name that holds it ("Rolex Explorer II"). */

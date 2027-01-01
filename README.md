@@ -201,7 +201,7 @@ node tools/takedown.mjs --brand-photos <brand>           # every photo of one br
 node tools/takedown.mjs --photo site/img/<name>.webp     # one photo
 ```
 
-Add `--dry-run` to see every file and line that would change and change nothing. Without it the command makes the change, regenerates the data files, pages and share pictures (it needs Chromium and Pillow), and runs the data and share checks. It does not commit. Some watches are refused before anything is written (another watch imports its code, it is on a share picture or a benchmark's only or featured build, or it is its brand's only watch); the message says why and lists the files to change by hand.
+Add `--dry-run` to see every file and line that would change and change nothing. Without it the command makes the change, regenerates the data files, pages and share pictures (it needs Chromium and Pillow), and runs the data and share checks. It does not commit. Some watches are refused before anything is written (another watch imports its code; it is on a share picture, is a benchmark's featured or only build or lends its price to another watch; it is its brand's only watch; or the guide's own sentences in `picks.json` or `brands.json` still name it). The message says why and what to do by hand. For the last kind, reword the lines it prints, commit, and run it again.
 
 Afterwards: read the lines it lists as still naming the thing, look at the share pictures it names, correct the counts of watches and dial designs under Layout after `--watch`, then push, open the pull request and merge when CI passes. The site changes when `main` deploys.
 
