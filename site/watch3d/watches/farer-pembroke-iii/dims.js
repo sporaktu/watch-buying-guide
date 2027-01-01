@@ -108,7 +108,7 @@ export const D = {
   backR: 17.6,          // [E]
   backZ: -1.2,          // its lowest point: 11.7 below glassTop [M]; it stands 0.5 to 1 proud on the press pictures
   backNotches: 6,       // [R] tool slots milled in its sloped rim, 60 degrees apart on both pictures of the back
-  backDiscR: 10.2,      // [E] the frosted centre disc with the mountain, about 0.58 of the back's width
+  backDiscR: 10.27,     // [R] the sunk circle round the mountain and the sea, scaled by the 20 mm between the lugs (good to 0.2)
 };
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
