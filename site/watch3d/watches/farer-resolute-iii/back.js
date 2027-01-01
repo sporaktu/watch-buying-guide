@@ -1,5 +1,5 @@
 // Farer Resolute III: the case back. A polished steel plate with four small ears reaching under the lug roots to four
-// slotted screws, the engraving round its shallow cone, and the sapphire window with the wall and ledge behind it
+// slotted screws, the engraving round its shallow dome, and the sapphire window with the wall and ledge behind it
 // (movement.js owns everything inside D.movementR).
 //
 // The back is built facing +Z, as if it were a dial, inside a group turned half a turn about Y: the engraving is then
@@ -38,14 +38,19 @@ const BORE_DEPTH = 0.34;   // estimate
 // the one right of 12 as you look at the back.
 const SLOTS = [93, 32, 53, 122];
 
-const H_FLAT = -D.backZ;     // the flat ring, the lowest face of the watch
+const H_FLAT = -D.backZ;     // the top of the dome, beside the window: the lowest face of the watch
 const H_RIM = -D.backRimZ;   // the plate's margin and the ears
 const EDGE_W = 0.22, EDGE_DROP = 0.2;   // the rounded edge of the plate (the picture's double line: about 0.15 to 0.2)
-const CONE_R1 = PLATE_R - 0.35;         // the cone's outer end; outside it the margin is flat
-const CHAMFER_R = D.backGlassR + 0.5;   // the bright chamfer at the window, measured 13.0 to 13.5
+// The plate is one polished curve from the window's edge out to its own, as Farer's straight picture shows: there the
+// brightness changes steadily all the way out (no flat ring, no crease), and by about twice as much at the edge as at
+// the window. So it leans already where it leaves the window, and nearly twice as much at the edge. (A straight cone
+// between two flats, as this was, draws every reflection out into spokes, and polished steel then looks brushed.)
+const DOME_IN = 0.15, DOME_OUT = 2 * (H_FLAT - H_RIM) / (PLATE_R - D.backGlassR - 0.5) - DOME_IN;   // its slope at each end
+const CHAMFER_R = D.backGlassR + 0.5;   // the bright chamfer at the window, measured 13.0 to 13.5; the dome begins here
 const CHAMFER_DROP = 0.16;              // estimate: it ends 0.04 below the glass's face
 const GLASS_H = H_FLAT - 0.12;
-const LEDGE_H = -D.movementZ - 0.04;    // just deeper than the bridges' face
+const LEDGE_H = -D.ringZ - 0.06;        // just deeper than the frosted ring at the movement's edge
+const WALL_R = D.movementR + 0.1;       // the steel wall between the glass and the movement (estimate: the rotor's edge passes close to it)
 const LEDGE_IN = D.movementR - 0.3;
 const OVERLAP = 0.25;                   // the plate's edge wall runs this far up into the mid-case
 
@@ -57,9 +62,11 @@ const INK_ROUGH = 165, INK_METAL = 90;   // of 255: the letters' frosted floor (
 const INK_GREY = '#8f9196';                // and its colour: a light grey, darker than a bright reflection, paler than a dark one
 const TEXT_WEIGHT = 400;
 // [wording, first and last edge of its ink in degrees clockwise from the PICTURE's top]. The picture is the blue
-// watch, whose code reads F3HD0-101; this watch's is F3HD4-101 (the press picture of the white watch).
+// watch. The code is F3HD, the model's number and the watch's own number: owners' Resolutes read F3HD2-, their Ventures F3HD9-, their Alerts
+// F3HD10-. Farer's own pictures use one stand-in back for every model (F3HD0-101, F3HD4-101), so 2 is from the owners' watches and 101, the
+// number of no one's watch, from Farer's pictures: the two together are on no photograph.
 const PHRASES = [
-  ['F3HD4-101', 55.0, 83.9],
+  ['F3HD2-101', 55.0, 83.9],
   ['BRITISH DESIGN X SWISS MADE', 94.2, 180.7],
   ['SAPPHIRE GLASS', 189.5, 235.7],
   ['316L ST/STL', 246.1, 277.8],
@@ -97,12 +104,14 @@ function sdGrad(x, y, out) {
   return out;
 }
 
-/** The face's section through the centre: window chamfer, flat ring, cone, flat margin, with soft turns. */
-function prof(r) {
+/** The face's section through the centre: window chamfer, then the dome out to the plate's edge, with a soft turn between. */
+function crown(r) {
   const chamfer = H_FLAT - (CHAMFER_DROP / (CHAMFER_R - D.backGlassR)) * (CHAMFER_R - r);
-  const cone = H_RIM + ((H_FLAT - H_RIM) / (CONE_R1 - D.backFlatR)) * (CONE_R1 - r);
-  return smax(smin(smin(chamfer, H_FLAT, 0.05), cone, 0.16), H_RIM, 0.12);
+  const t = r - CHAMFER_R, dome = H_FLAT - DOME_IN * t - (DOME_OUT - DOME_IN) * t * t / (2 * (PLATE_R - CHAMFER_R));
+  return smin(chamfer, dome, 0.05);
 }
+const CREST = H_FLAT - crown(CHAMFER_R + 0.05);   // what the soft turn takes off the top, 0.011, given back: the watch rests on that ring
+const prof = (r) => smax(crown(r) + CREST, H_RIM, 0.03);
 const BORE_CH = 0.07, BORE_CH_DROP = 0.05;   // the broken edge of each counterbore
 
 const _g = [0, 0];
@@ -232,8 +241,7 @@ const R_CUT = PLATE_R - 1.15;   // inside this the face is one plain ring; outsi
 const RS = [1.15, 0.9, 0.65, 0.5, 0.4, 0.3, 0.22, 0.16, 0.11, 0.07, 0.04, 0.015, 0].map(d => PLATE_R - d);
 function ringRows() {
   const g = D.backGlassR, rows = [g, g + 0.12, g + 0.25, g + 0.38, CHAMFER_R - 0.05, CHAMFER_R, CHAMFER_R + 0.05, CHAMFER_R + 0.15];
-  for (let r = D.backFlatR - 0.6; r < D.backFlatR + 0.75; r += 0.15) rows.push(r);
-  for (let r = D.backFlatR + 1.0; r < R_CUT - 0.2; r += 0.4) rows.push(r);
+  for (let r = CHAMFER_R + 0.35; r < R_CUT - 0.2; r += 0.25) rows.push(r);
   rows.push(R_CUT);
   return rows;
 }
@@ -340,6 +348,7 @@ function engraving(M) {
   data.anisotropy = colour.anisotropy = M.maxAniso || 8;
   const steel = M.polished.clone();
   steel.name = 'back plate steel';
+  steel.userData = { ...steel.userData, sparkle: { room: 'sharp', strength: 1 } };    // its polish is in a map: the display case, which goes by the roughness figure, took it for a matt part and gave it the blurred room, in which it looked brushed
   steel.map = colour;
   steel.roughnessMap = data; steel.roughness = M.polished.roughness / (field / 255);
   steel.metalnessMap = data;
@@ -380,15 +389,25 @@ export async function buildBack({ M, report }) {
   glass.position.z = GLASS_H;
   glass.renderOrder = 20;
   group.add(glass);
-  group.add(mesh(band(D.backGlassR, H_FLAT - CHAMFER_DROP, D.backGlassR, LEDGE_H, 180, [-1, 0]), M.dark, 'back window wall'));
+  // The wall is the back's own steel, turned: past the glass's edge, a narrow seat the glass rests on, and down to the movement.
+  const seat = GLASS_H - D.backGlassThick, turnedSteel = new THREE.MeshPhysicalMaterial({ color: 0xa4a6aa, metalness: 1, roughness: 0.34 });
+  turnedSteel.name = 'back window wall';
+  const wall = mesh(join([
+    band(D.backGlassR, H_FLAT - CHAMFER_DROP, D.backGlassR, seat, 180, [-1, 0]),
+    band(D.backGlassR, seat, WALL_R + 0.03, seat, 180, [0, 1]),
+    band(WALL_R + 0.03, seat, WALL_R, seat - 0.03, 180, [-Math.SQRT1_2, Math.SQRT1_2]),
+    band(WALL_R, seat - 0.03, WALL_R, LEDGE_H, 180, [-1, 0]),
+  ]), turnedSteel, 'back window wall');
+  group.add(wall);
   group.add(mesh(band(D.backGlassR + 0.2, LEDGE_H, LEDGE_IN, LEDGE_H, 180, [0, 1]), M.dark, 'back window ledge'));
 
   // ---- checks
   const warn = line => report.warnings.push(line);
   if (!(PLATE_R < D.caseFootR)) warn('back: the plate is wider than the foot of the case flank');
-  if (!(-D.rotorZ <= GLASS_H - D.backGlassThick - 0.2)) warn('back: the rotor is under 0.2 mm from the glass');
-  if (!(LEDGE_IN <= D.movementR - 0.2 && LEDGE_H < -D.movementZ)) warn('back: the ledge does not reach under the movement\'s edge');
-  if (!(TEXT_R - TEXT_CAP / 2 > D.backFlatR + 0.3 && TEXT_R + TEXT_CAP / 2 < CONE_R1 - 0.3)) warn('back: the engraving runs off the cone');
+  if (!(-D.rotorZ <= GLASS_H - D.backGlassThick - 0.4 + 1e-9)) warn('back: the rotor is under 0.4 mm from the glass');
+  if (!(LEDGE_IN <= D.movementR - 0.2 && LEDGE_H < -D.ringZ)) warn('back: the ledge does not reach under the movement\'s edge');
+  if (!(TEXT_R - TEXT_CAP / 2 > CHAMFER_R + 0.3 && TEXT_R + TEXT_CAP / 2 < PLATE_R - 0.5)) warn('back: the engraving runs off the plate');
+  if (!(DOME_OUT > DOME_IN)) warn('back: the plate\'s curve is hollow');
   if (!(EAR_R > BORE_R + 0.4)) warn('back: the ear leaves no steel round its screw');
   let earOut = 0, earLow = Infinity, earHigh = Infinity;
   for (const e of ears) {
@@ -423,5 +442,5 @@ export async function buildBack({ M, report }) {
     textR: TEXT_R, textCap: TEXT_CAP, pictureTurn: PICTURE_TURN,
     earBelowLug: +earLow.toFixed(2), rimPoints: rim.length,
   };
-  return { group, dispose() { for (const t of textures) t.dispose(); steel.dispose(); pane.dispose(); } };
+  return { group, wall, dispose() { for (const t of textures) t.dispose(); steel.dispose(); pane.dispose(); turnedSteel.dispose(); } };
 }

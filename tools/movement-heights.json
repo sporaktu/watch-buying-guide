@@ -1,0 +1,18 @@
+{
+  "about": "What each built movement's heights should be, in mm, for tools/movement-depth.mjs --check. Each figure: [value, how far off it may be, mark]. Marks: S stated by the maker (or its supplier), M measured on a named picture, E an estimate, with its ground in the watch's NOTES.md. A figure is measured on the shapes, from the outer face of the case back's glass inward; see the tool's header for what each name means.",
+  "movements": {
+    "farer-resolute-iii": {
+      "calibre": "La Joux-Perret G101",
+      "sources": "maker's drawing of the G100's oscillating mass, G100.1143 (rotor); maker's casing document MLJP-G100 V.07 (air behind the rotor, 0.40 at least, under a glass taken as 1.0 thick); Farer's slanted picture of the back (bridges and below, by a solved camera and by eye)",
+      "figures": {
+        "rotor.radius": [12.7, 0.06, "S"],
+        "rotor.plate": [0.48, 0.03, "S"],
+        "rotor.thickest": [1.58, 0.08, "S"],
+        "rotor.face": [1.44, 0.06, "M"],
+        "works.p10": [2.08, 0.1, "E"],
+        "works.p90": [3.4, 0.25, "E"],
+        "works.deepest": [4.4, 0.4, "E"]
+      }
+    }
+  }
+}

@@ -50,20 +50,24 @@ export const D = {
   // --- case back (back.js) and movement (movement.js): everything below z = 0 ---
   backR: 17.4,          // the mid-case's underside is closed in to here (the case's own bore); the plate covers it
   backPlateR: 18.45,    // the round back plate's edge at z = 0, measured on both back pictures (no step at 17.4)...
-  backRimZ: -0.55,      // ...a polished bevel down to here at backR - 0.6, then a shallow cone down to
-  backZ: -1.6,          // the flat ring round the window: the lowest point of the head
-  backFlatR: 14.4,      // the cone ends and that flat ring begins here
+  backRimZ: -0.55,      // the back plate's edge, and its four ears; from there one polished curve runs down to
+  backZ: -1.6,          // the ring round the window: the lowest point of the head
   backGlassR: 13.0,     // sapphire window, its outer face 0.12 above (inside) the ring's face, at -1.48...
-  backGlassThick: 0.5,  // ...and its inner face at -0.98
-  backTextR: 15.8,      // mid-line of the engraved ring of words, on the cone
+  backGlassThick: 1.0,  // ...and its inner face at -0.48 (its thickness is an estimate; see rotorZ)
+  backTextR: 15.8,      // mid-line of the engraved ring of words, on that curve
   backTextCap: 0.95,
   backScrewR: 18.9,     // four slotted screws in ears of the plate that reach under the lug roots...
   backScrewDeg: 38,     // ...this far either side of the 12-6 axis
   backScrewHeadR: 1.0,
   movementR: 12.8,      // La Joux-Perret G101 (25.6 across): movement.js owns everything inside this radius behind
                         // the glass; back.js owns the wall and ledge from here out to the glass's edge
-  movementZ: -0.3,      // the bridges' flat face, the one seen through the back (the movement fills z from here up)
-  rotorZ: -0.7,         // the rotor's face nearest the glass: nothing of the movement is lower than this
+  // The movement's heights are the maker's own drawings (research/watch3d/farer-resolute-iii.md): 4.45 from the rotor's
+  // face to the dial's seat, the rotor's plate 0.48 thick and its rim 1.58, and at least 0.40 of air before the glass.
+  rotorZ: -0.04,        // the rotor's flat face, nearest the glass: 0.44 of air (measured on Farer's slanted picture of the
+                        // back: it looks 1.04 below the glass's outer face, which through 1.0 of sapphire is 1.44)
+  movementZ: 0.6,       // the striped bridges' face: 0.16 under the rotor's plate, 0.06 under its hub (estimate)
+  ringZ: 1.66,          // the frosted ring round them, 1.06 lower: the rotor's heavy rim hangs down there, outside the bridges
+  movementH: 4.45,      // the whole calibre, rotor included: it ends at z 4.41, behind the dial
   // --- dial (dial.js) ---
   dialZ: 6.8,           // the dial's flat gloss face
   dialR: 16.95,         // its edge, under the foot of the rehaut (case.js: an upright pale ring at glassInnerR
@@ -184,11 +188,11 @@ export function checkDims() {
   need(lugTop(D.barY) - D.barZ >= D.barR + 0.4 && D.barZ - lugUnder(D.barY) >= D.barR + 0.1, 'the spring bar is not inside the lug');
   need(lugOuterX(D.barY) - D.lugGap / 2 >= 1.8, 'the lug is too narrow at the spring bar');
   need(Math.abs(lugOuterX(9.5) - Math.sqrt(D.caseR ** 2 - 9.5 ** 2)) < 0.02, 'the lug\'s flank does not start on the case\'s circle');
-  need(D.backGlassR < D.backFlatR && D.backFlatR < D.backTextR - D.backTextCap / 2 - 0.3 && D.backTextR + D.backTextCap / 2 + 0.3 < D.backR - 0.6, 'the case back rings are out of order');
+  need(D.backGlassR + 0.5 < D.backTextR - D.backTextCap / 2 - 0.3 && D.backTextR + D.backTextCap / 2 + 0.3 < D.backR - 0.6, 'the case back rings are out of order');
   need(D.backR < D.backPlateR && D.backPlateR < D.caseFootR, 'the back plate is wider than the mid-case\'s foot');
   need(D.backZ < D.backRimZ && D.backRimZ < 0, 'the case back steps are out of order');
-  need(D.movementR < D.backGlassR && D.rotorZ < D.movementZ && D.movementZ < 0, 'the movement is out of place');
-  need(D.rotorZ - (D.backZ + 0.12 + D.backGlassThick) >= 0.2, 'the rotor is under 0.2 mm from the back glass');
+  need(D.movementR < D.backGlassR && D.rotorZ < D.movementZ && D.movementZ < D.ringZ && D.rotorZ + D.movementH < D.dialZ - 0.4, 'the movement is out of place');
+  need(D.rotorZ - (D.backZ + 0.12 + D.backGlassThick) >= 0.4 - 1e-9, 'the rotor is under 0.4 mm from the back glass');
   // A back screw must sit under the lug root, inside the case's outline seen from above.
   const sx = D.backScrewR * Math.sin(D.backScrewDeg * Math.PI / 180), sy = D.backScrewR * Math.cos(D.backScrewDeg * Math.PI / 180);
   need(sx + D.backScrewHeadR + 0.5 < lugOuterX(sy), `a back screw (x ${sx.toFixed(2)}, y ${sy.toFixed(2)}) is not under the lug root`);
