@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, insetPoly, polyArea, merge } from '../../kit/geo.js';
 import { gearOutline } from '../../kit/finishes.js';
+import { underside } from '../../kit/deep-wall.js';
 import { wordmark, letters, place, sheet } from './logo.js';
 import * as P from './movement-parts.js';
 
@@ -11,7 +12,6 @@ export const ccw = (l) => (polyArea(l) < 0 ? l.slice().reverse() : l);
 /** Any geometry as loose triangles with only what the finishes read. */
 export const loose = (g) => {
   const o = g.index ? g.toNonIndexed() : g;
-  if (o.attributes.color) return o;                // a shade: it keeps its alpha and needs no more
   for (const k of Object.keys(o.attributes)) if (!['position', 'normal', 'uv', 'finCentre'].includes(k)) o.deleteAttribute(k);
   if (!o.attributes.uv) o.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(o.attributes.position.count * 2), 2));
   return o;
@@ -73,55 +73,53 @@ export function turned(at, profile, segs = 40) {
   g.rotateX(Math.PI / 2); g.translate(at[0], at[1], 0);
   return g;
 }
-/** Shade in the corner under a plate: a strip round its outline, w wide, dark at the wall and gone at its far edge (its colour's alpha). w and inner negative: inside a hole. */
-export function shade(outline, z, w = 0.42, dark = 0.8, inner = 0.06) {
-  const l = ccw(outline), n = l.length, rows = [[inset(l, inner), dark], [l, dark], [inset(l, -w * 0.4), dark * 0.42], [inset(l, -w), 0]], p = [], c = [];
-  for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n, [A, a] = rows[k], [B, b] = rows[k + 1];
-    const flip = w < 0, quad = [[A[i], a], [B[i], b], [B[j], b], [A[i], a], [B[j], b], [A[j], a]];
-    for (const [q, t] of flip ? quad.reverse() : quad) { const r = Math.hypot(q[0], q[1]), f = r > 18.23 ? 18.23 / r : 1; p.push(q[0] * f, q[1] * f, z); c.push(0, 0, 0, t); }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
-  return g;
-}
-/** A lathe part over a part of a turn: degrees, anticlockwise from the right. */
-export const sector = (profile, a0, a1, segs = 60) => { const g = new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(p[0], p[1])).reverse(), segs, (a0 + 90) * TAU / 360, (a1 - a0) * TAU / 360); g.rotateX(Math.PI / 2); return g; };
 export const ring = (r, n = 64, at = [0, 0]) => Array.from({ length: n }, (_, i) => [at[0] + r * Math.cos(TAU * i / n), at[1] + r * Math.sin(TAU * i / n)]);
 /** Letters laid on a face at z: the gilt sheet and a darker one a hair under it and up to the left, the shaded wall of the cut. */
 export const inlay = (contours, z, d = 0.022) => ({ gilt: sheet(contours, z + 0.022), shade: sheet(place(contours, { x: -d, y: d }), z + 0.011) });
 
-/** The rotor, its middle at the origin. mats: sun, turned, edge, wall, gap, gilt, shade, mark, under. z: { hub, weight, under, pinion } heights. */
+/** The polished wall of the hollow in the weight: from its inner arc, radius r at z1, down and in to the hub plate's outline at z0. */
+function hollow(r, z1, z0, inner) {
+  const p = [], n = [], rows = [];
+  for (let q = 181.5; q <= 358.5; q += 1.5) { const a = q * TAU / 360, b = Math.min(r - 0.004, inner(q)), l = Math.hypot(z1 - z0, r - b), c = Math.cos(a), s = Math.sin(a), m = [-(z1 - z0) / l * c, -(z1 - z0) / l * s, (r - b) / l]; rows.push([[r * c, r * s, z1], [b * c, b * s, z0], m]); }
+  for (let i = 0; i + 1 < rows.length; i++) { const [A, B, m] = rows[i], [C, E, k] = rows[i + 1]; for (const [v, w] of [[A, m], [E, k], [B, m], [A, m], [C, k], [E, k]]) { p.push(...v); n.push(...w); } }
+  return buffer(p, n);
+}
+
+/**
+ * The rotor, its middle at the origin: a half-moon of platinum a millimetre thick, hollowed in the middle down to a thin plate that carries the bearing,
+ * with the toothed ring below that. mats: sun, turned, edge, side, gap, gilt, shade, mark. z: heights (movement.js).
+ */
 export function buildRotor({ mats, z }) {
-  const group = new THREE.Group(), [cx, cy] = px(P.ROTOR.at), H = P.HUB, R = (k) => len(H[k]), o = [0, 0], bag = {};
+  const group = new THREE.Group(), [cx, cy] = px(P.ROTOR.at), H = P.HUB, R = (k) => len(H[k]), o = [0, 0], bag = {}, BEVEL = 0.05;
   const add = (k, ...g) => { for (const q of g) if (q) (bag[k] ||= []).push(loose(q)); };
-  // the half-moon: heavy, flat on top, its rim bevelled, with the wordmark in gilt
-  const w = cut(P.WEIGHT.map(([x, y]) => [x - cx, y - cy]), { z0: z.under, z1: z.weight, b: 0.08 });
-  add('sun', w.top); add('edge', w.bevel); add('wall', w.wall);
+  // the half-moon: heavy, flat on top, its edge broken, with the wordmark in gilt
+  const shape = P.WEIGHT.map(([x, y]) => [x - cx, y - cy]), w = cut(shape, { z0: z.under, z1: z.face, b: BEVEL });
+  add('sun', w.top); add('edge', w.bevel); add('side', w.wall, underside(ccw(shape), z.under));
   const at = (p) => { const [x, y] = px(p); return { x: x - cx, y: y - cy }; }, W = P.WORDS;
-  const name = inlay(place(wordmark(len(W.name.cap), { width: len(W.name.width) }), at(W.name.at)), z.weight, 0.028);
+  const name = inlay(place(wordmark(len(W.name.cap), { width: len(W.name.width) }), at(W.name.at)), z.face, 0.028);
   add('gilt', name.gilt); add('shade', name.shade);
   const t = letters('Pt 950', len(W.metal.cap), { w: 0.15, gap: 0.24, space: 0.34 }), k = len(W.metal.width) / t.width, m = at(W.metal.at);
-  add('mark', sheet(t.list.flatMap(l => place(l.contours, { x: m.x + l.x * k, y: m.y })), z.weight + 0.012));
-  // the hub: a turned plate with a pointed ear on each side where it lies on the weight, and a dark gap between the two below it
-  const plateOf = Array.from({ length: 360 }, (_, i) => {
-    const q = i + 0.5, off = Math.min(Math.abs(q - 1.5), Math.abs(q - 361.5), Math.abs(q - 178.5)) / H.earDeg, r = len(H.disc + (H.ear - H.disc) * Math.max(0, 1 - off) ** 1.5);
-    return [r * Math.cos(q * TAU / 360), r * Math.sin(q * TAU / 360)];
-  });
-  const hub = cut(plateOf, { holes: [{ loop: ring(R('race'), 96), b: 0 }], z0: z.weight + 0.004, z1: z.hub - 0.02, b: 0.045 });
-  add('turned', hub.top); add('edge', hub.bevel); add('wall', hub.wall);
-  add('gap', sector([[R('disc') - 0.1, z.pinion + 0.015], [R('gap'), z.pinion + 0.015]], 180, 360));
-  add('wall', turned(o, [[R('disc') - 0.01, z.weight + 0.004], [R('disc') - 0.01, z.pinion - 0.05]], 90), turned(o, [[R('disc') - 0.05, z.pinion + 0.012], [R('disc') + 0.07, z.pinion + 0.012]], 90));
-  const gear = cut(gearOutline(R('teeth'), H.n, 0.2), { z0: z.pinion - 0.18, z1: z.pinion, b: 0 });
-  add('turned', gear.top); add('wall', gear.wall);
-  // the bearing's outer ring turns with it: a bright round lip
-  const a = R('race0'), b = R('race'), h = z.hub;
-  add('edge', turned(o, [[a, h - 0.3], [a, h - 0.03], [a + 0.03, h - 0.005], [(a + b) / 2, h], [b - 0.03, h - 0.005], [b, h - 0.03]], 96));
-  for (let i = 0; i < 11; i++) {                     // balls and the dark windows of the cage between them
-    const q = TAU * i / 11 + 0.2, r = (R('inner') + a) / 2, s = new THREE.SphereGeometry(0.095, 10, 8); s.translate(r * Math.cos(q), r * Math.sin(q), h - 0.1);
-    add('edge', s);
+  add('mark', sheet(t.list.flatMap(l => place(l.contours, { x: m.x + l.x * k, y: m.y })), z.face + 0.012));
+  // the hub: a thin turned plate at the bottom of the hollow, with a pointed ear on each side where it runs into the weight
+  const reach = (q) => { const off = Math.min(Math.abs(q - 1.5), Math.abs(q - 361.5), Math.abs(q - 178.5)) / H.earDeg; return len(H.disc + (H.ear - H.disc) * Math.max(0, 1 - off) ** 1.5); };
+  const plateOf = Array.from({ length: 240 }, (_, i) => { const q = (i + 0.5) * 1.5, r = reach(q); return [r * Math.cos(q * TAU / 360), r * Math.sin(q * TAU / 360)]; }), race = ring(R('race'), 96);
+  const hub = cut(plateOf, { holes: [{ loop: race, b: 0 }], z0: z.hub - 0.2, z1: z.hub, b: 0.045 });
+  add('turned', hub.top); add('edge', hub.bevel, hollow(len(72), z.face - BEVEL, z.hub, reach)); add('side', hub.wall, underside(plateOf, z.hub - 0.2, [race]));
+  // below it a polished skirt that widens to the toothed ring
+  add('edge', turned(o, [[R('disc') - 0.06, z.hub - 0.19], [R('disc') - 0.02, z.hub - 0.24], [R('teeth') - 0.25, z.gear + 0.01]], 96));
+  const gear = cut(gearOutline(R('teeth'), H.n, 0.2), { holes: [{ loop: race, b: 0 }], z0: z.gearLow, z1: z.gear, b: 0 });
+  add('turned', gear.top); add('side', gear.wall, underside(gearOutline(R('teeth'), H.n, 0.2), z.gearLow, [race]));
+  // the bearing's outer ring turns with it: a bright round lip in a thin dark groove
+  const a = R('race0'), b = R('lip'), h = z.race;
+  add('edge', turned(o, [[a, z.gearLow], [a, h - 0.03], [a + 0.03, h - 0.005], [(a + b) / 2, h], [b - 0.03, h - 0.005], [b, h - 0.05], [b, h - 0.12]], 96));
+  add('gap', turned(o, [[b - 0.01, h - 0.1], [R('race') + 0.01, h - 0.1]], 96));
+  for (let i = 0; i < H.balls; i++) {                // the balls, each in a gap of a light cage
+    const q = H.ball + 360 * i / H.balls, t = q * TAU / 360, r = (R('inner') + a) / 2, s = new THREE.SphereGeometry(0.085, 12, 8), c0 = R('inner') + 0.02, c1 = R('cage'), p = 7.5;
+    s.translate(r * Math.cos(t), r * Math.sin(t), z.cage - 0.03); add('side', s);
+    const arc = (rad, from, to) => Array.from({ length: 11 }, (_, k) => { const u = (from + (to - from) * k / 10) * TAU / 360; return [rad * Math.cos(u), rad * Math.sin(u)]; }), on = q + 360 / H.balls - p;
+    add('turned', face([...arc(c1, q + p, on), ...arc(c0, on, q + p)], [], z.cage + 0.05));
   }
-  add('under', shade(P.WEIGHT.map(([x, y]) => [x - cx, y - cy]), z.under - 0.01, 0.42, 0.62));
-  for (const [k2, list] of Object.entries(bag)) { const mesh = new THREE.Mesh(merge(list), mats[k2]); mesh.name = `rotor ${k2}`; mesh.castShadow = k2 === 'sun' || k2 === 'turned'; mesh.receiveShadow = k2 !== 'under'; mesh.renderOrder = k2 === 'under' ? 2 : 0; group.add(mesh); }
+  for (const [k2, list] of Object.entries(bag)) { const mesh = new THREE.Mesh(merge(list), mats[k2]); mesh.name = `rotor ${k2}`; mesh.castShadow = k2 === 'sun' || k2 === 'turned'; mesh.receiveShadow = true; group.add(mesh); }
   group.position.set(cx, cy, 0); group.name = 'rotor';
   return group;
 }

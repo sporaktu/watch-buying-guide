@@ -116,23 +116,44 @@ const segDist = (loop, x, y) => {
   }
   return Math.sqrt(best) * (inside ? 1 : -1);
 };
+/** segDist for the points of one small square alone: c its middle, t the way to a corner. Of the loop's sides it asks only those that can matter there, so a depth of more than `far` inside comes out as far. */
+const segNear = (loop, c, t, far) => {
+  const near = [], level = [];       // five numbers a side: a, the way to b, its length squared
+  for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+    const [ax, ay] = loop[j], [bx, by] = loop[i], dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((c[0] - ax) * dx + (c[1] - ay) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(ax + dx * u - c[0], ay + dy * u - c[1]) < t + far) near.push(ax, ay, dx, dy, dx * dx + dy * dy || 1);
+    if (Math.min(ay, by) <= c[1] + t && Math.max(ay, by) >= c[1] - t) level.push(ax, ay, bx, by);
+  }
+  return (x, y) => {
+    let best = far * far, inside = false;
+    for (let i = 0; i < near.length; i += 5) {
+      const ax = near[i], ay = near[i + 1], dx = near[i + 2], dy = near[i + 3], u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / near[i + 4])), qx = ax + dx * u - x, qy = ay + dy * u - y, q = qx * qx + qy * qy;
+      if (q < best) best = q;
+    }
+    for (let i = 0; i < level.length; i += 4) { const ay = level[i + 1], by = level[i + 3]; if ((ay > y) !== (by > y) && x < (level[i + 2] - level[i]) * (y - ay) / (by - ay) + level[i]) inside = !inside; }
+    return Math.sqrt(best) * (inside ? 1 : -1);
+  };
+};
 export const inLoop = (loop, x, y) => segDist(loop, x, y) > 0;
 /** The sunk squares of a bridge as loops: every cell of the net less the bridge's border, its openings and its plain discs. */
 export function pockets(outline, windows, discs) {
   const H = 0.055, G = GRID, out = [], xs = outline.map(p => p[0]), ys = outline.map(p => p[1]);
-  const field = (x, y, cx, cy) => {
+  const field = (x, y, cx, cy, rim, holes) => {
     let f = Math.min(G.pitch / 2 - G.rib / 2 - Math.abs(x - cx), G.pitch / 2 - G.rib / 2 - Math.abs(y - cy));
     if (f < -H * 2) return f;
     for (const [a, b, r] of discs) f = Math.min(f, Math.hypot(x - a, y - b) - r);
     if (f < -H * 2) return f;
-    f = Math.min(f, segDist(outline, x, y) - G.edge);
-    for (const w of windows) f = Math.min(f, -segDist(w, x, y) - G.edge);
+    f = Math.min(f, rim(x, y) - G.edge);
+    for (const w of holes) f = Math.min(f, -w(x, y) - G.edge);
     return f;
   };
   const k0 = Math.floor((Math.min(...xs) - G.x) / G.pitch), k1 = Math.ceil((Math.max(...xs) - G.x) / G.pitch), l0 = Math.floor((Math.min(...ys) - G.y) / G.pitch), l1 = Math.ceil((Math.max(...ys) - G.y) / G.pitch);
   for (let k = k0; k < k1; k++) for (let l = l0; l < l1; l++) {
     const cx = G.x + (k + 0.5) * G.pitch, cy = G.y + (l + 0.5) * G.pitch;
-    out.push(...contour((x, y) => field(x, y, cx, cy), cx - 1.05, cy - 1.05, 2.1, H));
+    // no square is deeper than half its width, so nothing farther off than that and the border can cut it; and one wholly off the bridge holds no pocket
+    const t = 1.05 * Math.SQRT2; if (segDist(outline, cx, cy) < -t) continue;
+    const near = (l) => segNear(l, [cx, cy], t, G.pitch / 2 + G.edge), rim = near(outline), holes = windows.map(near);
+    out.push(...contour((x, y) => field(x, y, cx, cy, rim, holes), cx - 1.05, cy - 1.05, 2.1, H));
   }
   return out;
 }
@@ -143,7 +164,8 @@ function contour(f, x0, y0, size, h) {
   const next = new Map(), pt = new Map(), key = (i, j, d) => (j * n + i) * 2 + d;
   const edge = (i, j, d) => { const k = key(i, j, d); if (!pt.has(k)) { const a = v[j * n + i], b = d ? v[(j + 1) * n + i] : v[j * n + i + 1], t = a / (a - b); pt.set(k, [x0 + (i + (d ? 0 : t)) * h, y0 + (j + (d ? t : 0)) * h]); } return k; };
   for (let j = 0; j + 1 < n; j++) for (let i = 0; i + 1 < n; i++) {
-    const c = [v[j * n + i] > 0, v[j * n + i + 1] > 0, v[(j + 1) * n + i + 1] > 0, v[(j + 1) * n + i] > 0];
+    const k0 = j * n + i, in0 = v[k0] > 0; if (v[k0 + 1] > 0 === in0 && v[k0 + n + 1] > 0 === in0 && v[k0 + n] > 0 === in0) continue;      // no line through it
+    const c = [in0, v[k0 + 1] > 0, v[k0 + n + 1] > 0, v[k0 + n] > 0];
     const e = [[i, j, 0], [i + 1, j, 1], [i, j + 1, 0], [i, j, 1]];
     // walking the square's edges anticlockwise: the line enters where the field falls and leaves where it rises
     for (let s = 0; s < 4; s++) if (c[s] && !c[(s + 1) % 4]) { let q = (s + 3) % 4; while (!(!c[q] && c[(q + 1) % 4])) q = (q + 3) % 4; next.set(edge(...e[s]), edge(...e[q])); }

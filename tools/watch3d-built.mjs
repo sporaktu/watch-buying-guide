@@ -19,7 +19,9 @@ const BLANK = '<!doctype html><style>html,body{margin:0;height:100%}#s{position:
 
 /** The text of a module with those names, found in the bundles: a class by what it says of itself, which the build does not shorten. */
 const found = (bundles) => `${bundles.map((b, i) => `import * as b${i} from ${JSON.stringify(b)};`).join('\n')}
-const all = [${bundles.map((_, i) => `...Object.values(b${i})`).join(', ')}], classes = all.filter((x) => typeof x === 'function'), things = all.filter((x) => x && typeof x === 'object');
+const all = [${bundles.map((_, i) => `...Object.values(b${i})`).join(', ')}], things = all.filter((x) => x && typeof x === 'object');
+// with each class all that it is made from: a bundle keeps Object3D to itself when nothing outside it makes a bare one, but every mesh comes of it
+const classes = [...new Set(all.filter((x) => typeof x === 'function').flatMap((f) => { const line = []; for (let q = f; typeof q === 'function' && q !== Function.prototype; q = Object.getPrototypeOf(q)) line.push(q); return line; }))];
 // one that is not there is missed only by a tool that uses it, and then by its name
 const none = (name) => { const no = () => { throw new Error('THREE.' + name + ' is not in the bundles of the built site'); }; return new Proxy(function () {}, { construct: no, apply: no, get: no }); };
 // these only do sums, and the bundles keep them to themselves: a second copy of them does no harm, as one of anything that is drawn would

@@ -1,6 +1,9 @@
 // A watch lying in an open hand: where its head comes to rest, how its bracelet or strap lies across the palm, how far the fingers close
 // round it and how the skin gives under it (docs/watch3d-wrist-view.md, "In the hand"). Numbers only, no three.js, so node can check it.
 //
+// What takes long here is a generator: it yields every so often, so that it can be done a little at a time while the watch is worn
+// (layAhead() in wrist.js), and atOnce() (work.js) runs it to its end.
+//
 // Everything is worked out in the watch's own x and y, with u for up, out of the palm: u is the watch's z with the dial up, and -z with
 // the back up. The watch keeps its place; the hand is brought to it.
 const { abs, atan2, ceil, cos, exp, floor, hypot, max, min, round, sin, sqrt, PI } = Math, D = PI / 180;
@@ -27,10 +30,10 @@ export function cover(map, way, ax, ay, au, bx, by, bu, cx, cy, cu) {
     const u = au + (bu - au) * b + (cu - au) * c, o = j * SIDE + i; if (way * u > way * map[o]) map[o] = u;
   }
 }
-export function blur(map, mm) {
+export function* blur(map, mm) {
   const r = mm / CELL, n = ceil(2.5 * r), g = Array.from({ length: 2 * n + 1 }, (_, i) => exp(-0.5 * ((i - n) / r) ** 2)), sum = g.reduce((a, b) => a + b, 0);
-  const pass = (src, step) => { const out = new Float32Array(src.length); for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) { let s = 0; for (let k = -n; k <= n; k++) { const q = (step === 1 ? i : j) + k; if (q >= 0 && q < SIDE) s += src[step === 1 ? j * SIDE + q : q * SIDE + i] * g[k + n]; } out[j * SIDE + i] = s / sum; } return out; };
-  return pass(pass(map, 1), SIDE);
+  const pass = function* (src, step) { const out = new Float32Array(src.length); for (let j = 0; j < SIDE; j++) { for (let i = 0; i < SIDE; i++) { let s = 0; for (let k = -n; k <= n; k++) { const q = (step === 1 ? i : j) + k; if (q >= 0 && q < SIDE) s += src[step === 1 ? j * SIDE + q : q * SIDE + i] * g[k + n]; } out[j * SIDE + i] = s / sum; } if (j % 16 === 15) yield; } return out; };
+  return yield* pass(yield* pass(map, 1), SIDE);
 }
 /** Each square takes the most there is within mm of it. */
 export function spread(map, mm) {
@@ -56,7 +59,7 @@ export const put = ({ m, at }, x, y, z, out = []) => { for (let i = 0; i < 3; i+
 /** How the head comes to rest: the plane it can lie on lowest, [lean along x, along y, height]. skin: the palm's sheet, under: the head's
  *  underside. gives: how far the skin gives where it carries it. */
 const WEIGHT = 150;      // in mm pressed in times mm² of skin
-export function rest(skin, under, gives) {
+export function* rest(skin, under, gives) {
   const at = []; for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) { const o = j * SIDE + i; if (Number.isFinite(under[o]) && skin[o] > -60) at.push([i * CELL - HALF, j * CELL - HALF, skin[o] - under[o]]); }
   // The palm is a soft bed: every square millimetre pushes back by as much as it is pressed in, and the watch lies where those pushes carry its
   // weight evenly round its middle. That has one answer, and a hair's change of the skin changes it by a hair. (On hard ground it would stand
@@ -65,7 +68,7 @@ export function rest(skin, under, gives) {
   for (let n = 0; n < 40; n++) {
     const S = [[1e-3, 0, 0], [0, 1e-3, 0], [0, 0, 1e-3]], f = [0, 0, -WEIGHT];
     for (const [x, y, z] of at) { const d = z - a * x - b * y - h; if (d <= 0) continue; const e = [x, y, 1]; for (let i = 0; i < 3; i++) { f[i] += d * e[i]; for (let j = 0; j < 3; j++) S[i][j] += e[i] * e[j]; } }
-    if (S[2][2] < 1) { h -= 0.5; continue; }      // not down on it yet
+    yield; if (S[2][2] < 1) { h -= 0.5; continue; }      // not down on it yet
     const det = (A) => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]), D0 = det(S);
     const by = [0, 1, 2].map((k) => det(S.map((r, i) => r.map((q, j) => (j === k ? f[i] : q)))) / D0), slow = min(1, 0.06 / max(abs(by[0]), abs(by[1]), 1e-9), 2 / max(abs(by[2]), 1e-9));
     a += by[0] * slow; b += by[1] * slow; h += by[2] * slow; if (max(abs(by[0]), abs(by[1])) < 1e-5 && abs(by[2]) < 1e-3) break;
@@ -77,9 +80,9 @@ export function rest(skin, under, gives) {
 // ---- The bracelet or strap
 
 /** How far a place in the plane of the band is from the hand, for the whole width of the band: far(x, y, u) asked every STEP mm and read between. */
-function around(far, wide, side) {
+function* around(far, wide, side) {
   const STEP = 3, Y0 = 8, NY = 34, U0 = -84, NU = 44, g = new Float32Array(NY * NU).fill(1e3), xs = [-1, -0.5, 0, 0.5, 1].map((k) => k * wide);
-  for (let j = 0; j < NU; j++) for (let i = 0; i < NY; i++) for (const x of xs) { const o = j * NY + i, d = far(x, side * (Y0 + i * STEP), U0 + j * STEP, g[o]); if (d < g[o]) g[o] = d; }
+  for (let j = 0; j < NU; j++) { for (let i = 0; i < NY; i++) for (const x of xs) { const o = j * NY + i, d = far(x, side * (Y0 + i * STEP), U0 + j * STEP, g[o]); if (d < g[o]) g[o] = d; } yield; }
   return (y, u) => { const f = clamp((y - Y0) / STEP, 0, NY - 1.001), h = clamp((u - U0) / STEP, 0, NU - 1.001), i = floor(f), j = floor(h), a = f - i, b = h - j, o = j * NY + i; return (g[o] * (1 - a) + g[o + 1] * a) * (1 - b) + (g[o + NY] * (1 - a) + g[o + NY + 1] * a) * b; };
 }
 /**
@@ -95,7 +98,7 @@ function around(far, wide, side) {
  * @param {(y: number, u: number) => number} far
  * Returns { at(s): [y, u, how far it is turned], line, deep: the deepest it lies in the skin }.
  */
-function hang({ built, from, length, rigid, pitch, whole, links, bends, thick, back, far }) {
+function* hang({ built, from, length, rigid, pitch, whole, links, bends, thick, back, far }) {
   const n = ceil(length), P = Array.from({ length: n + 2 }, (_, i) => built(i)), way = (i) => atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]), W0 = P.slice(0, -1).map((_, i) => way(i)), L = P.slice(0, -1).map((p, i) => hypot(P[i + 1][0] - p[0], P[i + 1][1] - p[1]));
   for (let i = 1; i < W0.length; i++) W0[i] -= 2 * PI * round((W0[i] - W0[i - 1]) / (2 * PI));
   const close = back ? 1 : -1, joints = []; for (let s = from; s < min(rigid, length) - pitch * 0.4 || !joints.length; s += pitch) joints.push(s);
@@ -129,7 +132,7 @@ function hang({ built, from, length, rigid, pitch, whole, links, bends, thick, b
       const by = sign * step * D; for (let j = k; j < (all ? K : k + 1); j++) turn[j] += by;
       const e = cost(turn, 0); if (e < best - 1e-6) { best = e; more = true; } else for (let j = k; j < (all ? K : k + 1); j++) turn[j] -= by;
     }
-    if (!more) break;
+    yield; if (!more) break;
   }
   cost(turn, 0);
   const at = (s) => { const f = clamp(s, 0, n - 1e-3), i = floor(f), a = f - i, o = 3 * i; return [line[o] + (line[o + 3] - line[o]) * a, line[o + 1] + (line[o + 4] - line[o + 1]) * a, s >= rigid ? line[3 * min(n, ceil(rigid)) + 2] : links ? line[3 * min(n, round(s)) + 2] : line[o + 2] + (line[o + 5] - line[o + 2]) * a]; };
@@ -137,4 +140,6 @@ function hang({ built, from, length, rigid, pitch, whole, links, bends, thick, b
 }
 
 /** Both halves. halves: [the one from 6, the one from 12], each { built, from, length, rigid, pitch, bends, thick, wide }. far(x, y, u): the distance to the hand. */
-export const layBand = (halves, back, far) => halves.map((h, k) => h && { ...h, ...hang({ ...h, back, far: around(far, h.wide, k ? 1 : -1) }) });
+export function* layBand(halves, back, far) {
+  const out = []; for (const [k, h] of halves.entries()) out.push(h && { ...h, ...(yield* hang({ ...h, back, far: yield* around(far, h.wide, k ? 1 : -1) })) }); return out;
+}
