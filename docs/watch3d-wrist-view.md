@@ -474,7 +474,9 @@ from the watch:
    Links drawn as copies of one shape (`InstancedMesh`, such as the rows of a woven mesh) cannot be moved corner by corner: one
    that would lie deeper than 0.27 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
    A flat face with corners at its ends only, such as a blade of a folding clasp, can lie deeper in its middle: everything along
-   it is then lifted together.
+   it is then lifted together. A strap that goes round twice lies in two turns beside each other, and the line of step 1 is that of
+   the turn under the watch: where the other turn would come down into the arm, it is lifted with its whole thickness (`lifted`).
+   Moved out corner by corner it was pressed flat, and the skin showed through it.
 8. Soft cushions under a strap are pressed flat between it and the skin. A strap's shape says where it is soft: `give`, for each
    corner the way to where it lies once pressed quite flat (nought where it is hard). The watch is set down with the cushions a
    quarter of their height, and each then stands as far out as there is room for. Without this the Oysterflex's cushions, up to
