@@ -6,7 +6,7 @@
 // options take the place of the page-address parameters, and the loop can be stopped and the whole thing disposed.
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { makeEnvironment, roomFor } from './env.js';
+import { makeEnvironment, roomFor, askTheMap } from './env.js';
 import { bring, join } from './load.js';
 import { makeMaterials, prepareBrush } from './materials.js';
 import { makeNight } from './night.js';
@@ -621,6 +621,7 @@ export async function mount(container, options = {}) {
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
     const classic = options.light === 'classic'; let realRoom = options.light === 'real';
     const room = look ? Math.max(look.room, roomFor(renderer, quality)) : roomFor(renderer, quality);
+    if (room !== 512) askTheMap();      // the wrist's map is 512 on every screen
     const display = makeDisplay({ renderer, scene, room, graded: !!look });
     const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key, ready: () => { if (!raf && ready) redraw(); if (ready && typeof options.onLook === 'function') options.onLook(); } }) : null;
     if (sharp) undo.push(() => sharp.dispose());
@@ -2325,7 +2326,7 @@ export async function mount(container, options = {}) {
         const kit = await join('./wrist.js'), early = await armSoon;
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ early, renderer, scene, camera, container, look: lookAsked, mm: typeof to === 'number' ? to : null, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, frozen, addSceneSection, addWristSection, ask: {
+          wrist = kit.makeWrist({ early, renderer, scene, camera, container, look: lookAsked, mm: typeof to === 'number' ? to : null, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, caseRoom: room, shell: baked, frozen, addSceneSection, addWristSection, ask: {
             stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook, drawn: () => { if (!raf) redraw(); },

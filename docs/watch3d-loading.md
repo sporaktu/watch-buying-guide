@@ -20,6 +20,15 @@ straight away compiles them one after another while the page waits.
 
 A face with a still (`site/watch3d/stills/`) is not lit by `dial3d.js` as well, unless its picture cannot be loaded.
 
+## One set of shaders for maps of two sizes
+
+On a phone the display case's reflection map is 256 a side and the wrist's 512. three.js writes the number of a map's levels into every
+shader that reads the map, and into the name it keeps the shader under, so a page that opened on the wrist made 20 to 30 shaders of the
+watch twice, the second time right after the first picture. Where the two sizes differ, `kit/env.js` now has the shaders ask the map itself
+(`askTheMap()`, before the first shader is made) and gives the wrist's map the name of one of the case's size (`goesBy()`). The maps keep
+their size and the picture stays as it was, which a smaller map for the wrist would not do: the window bars in polished steel turn to
+steps. With maps of one size, as on a computer, neither is called. A new kind of map of another size on the same page needs `goesBy()` too.
+
 ## The movement comes after the first picture
 
 A movement behind a glass back is a fifth to two fifths of a watch's draw calls, and much of its shaders, and the first picture is of the front, where none of it
