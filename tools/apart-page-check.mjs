@@ -20,7 +20,6 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
-// how many px are free between the words of Names, with their underline, and the line of words at the picture's foot (kit/mark.js); null where there is none
 const CALIBRES = { 'farer-resolute-iii': 'g101', 'farer-pembroke-iii': 'sw221', 'datejust-41-126300': '3235' }, PLAIN = 'datejust-36-126233', TIME = 'time=10:09:36&date=2026-12-30';
 
 await lib.run(async () => {

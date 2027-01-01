@@ -136,11 +136,13 @@ the Explorers wear the same.
 [docs/watch3d-apart.md](../../../../docs/watch3d-apart.md) tells how the three views work. `site/watch3d/families/datejust/apart.js` has the watch's own parts, `look-3235.js` beside it the calibre's finishes, its
 rotor and its kits, `site/watch3d/calibres/3235.js` the shapes. Sources: `research/watch3d/datejust-41-126300.md`.
 
-- **As photographed:** circular graining on the plate, on both faces of the calendar plate and on the barrel bridge; gilt engraving (THIRTY-ONE, 31 JEWELS, ADJ., 5 POS.+TEMP., 3235, ROLEX GENEVA
+- **As photographed:** perlage on the plate, on both faces of the calendar plate and on the bridges' lower fields, its spots set in rings about the middle (in the barrel's pocket about the barrel), each ring over the next one out; gilt engraving (THIRTY-ONE, 31 JEWELS, ADJ., 5 POS.+TEMP., 3235, ROLEX GENEVA
   SWISS); two reversing wheels with wine-red rings; gilt wheels on steel pinions; blued screws on the dial side and plain ones behind; rotor with a dark heavy rim and a gilt coronet.
 - **Date ring:** all 31 dates in the watch's own figures, on its own white ground, in the order photographed.
 - **Train:** barrel 98 teeth; centre wheel 80 on a pinion of 12; third wheel 99 on 12; seconds wheel 84 on 11; escape wheel 20 on 7: one turn of the centre wheel an hour, 28,800 half swings an hour. The teeth of
   the barrel, third wheel and escape wheel were counted; those of the centre and seconds wheels and of the pinions follow from these.
+- **Date jumper:** a lever with its own thin spring, behind the calendar plate in a channel of the main plate. Its nose, a round stud with two flats, stands through the plate between two teeth of the date ring. Its outline is
+  read from a photograph of the calendar plate's back, to about 0.1 mm; its heights are estimates. The small bar beside it is riveted to the calendar plate and stays on it.
 - **Winding by the rotor:** its gear of 54 teeth (counted on a film frame that shows it from below, good to one tooth) drives a small gold wheel of 23 (22 or 23 fit the photograph). The rotor's underside, a thick
   outer band and a step in to the thin plate, follows the same frame; its heights are estimates.
 - **Estimates:** the case's bore (r 15.55) and thread, the seals' sections, the spring bars, the crown tube, and that the dial has no feet (none was seen). With the stem on the crown's axis there are 0.9 mm between the dial and its

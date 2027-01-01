@@ -43,6 +43,7 @@ One set of parts, laid out three ways. Nothing is modelled twice.
 | `site/watch3d/kit/solids.js` | Makes closed shapes of that data: plates with holes and recesses, wheels with their teeth, turned parts, stones |
 | `site/watch3d/kit/apart.js` | Lays the parts out, moves them, and says which is under a pointer. Parts of one material are drawn together |
 | `site/watch3d/kit/apart-watch.js` | What the watches' own files share: the strap's pieces laid flat, gaskets, the movement's shade on both sides, and the rotor held in its swing |
+| `site/watch3d/kit/perlage-rings.js` | perlage with its spots in rings about a centre, for round plates |
 | `site/watch3d/watches/<id>/apart.js` | What the watch's own parts are (case, glass, dial, hands, strap), what each is made of, and its rotor weight |
 | `site/watch3d/families/datejust/apart.js`, `look-3235.js` | The same for a Datejust, whose versions change while it is apart; and what its calibre is finished in |
 | `site/watch3d/kit/apart-page.js`, `site/watch3d/apart.css` | The slider, the names and the pointer |
