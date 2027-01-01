@@ -140,7 +140,13 @@ missing wall, or have it drawn from both sides with `bothSides()` (`kit/both-sid
 
 **Going to and from these stops is a cut.** The watch comes off the wrist, which no camera path shows. The first time costs a
 hand of 38,000 corners, so a worker makes it once the watch has been worn for a second (`wrist-ahead.js`); if the reader is
-quicker the page waits for it without standing still. After that, laying a watch in the hand takes about 0.4 s of the page's time.
+quicker the page waits for it without standing still. Laying the watch in that hand needs the watch itself, which a worker does not
+have. So for `handback`, the stop that is asked for most, the page does it ahead (`layAhead()` in `wrist.js`): once the first picture is
+there and the hand has come, in turns of about 5 ms after a frame is drawn. The functions that do the work (`wrist-palm.js`, `wrist-held.js`,
+`rebend()`, `sweep()`) are therefore generators, left at every `yield` and gone on with in the next frame; `between()` in `work.js` runs them so, and
+`atOnce()` to the end. For each turn the meshes get back the shapes they were built with, and the worn ones again after it, so nothing
+of this is seen. Asked for sooner, the rest is done at once. A new size, strap, arm or ring begins it again. `handle.wrist.ahead` says
+how far it is: `begun`, `laying`, `done`.
 `again()` in `stage.js` draws the picture once more when the skin's program is ready: a single frame drawn before that had no ring.
 
 **What is still weaker than a photograph**: the skin is smoother than a real palm, the web beside
@@ -200,7 +206,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-open.js` | The open hand: how its fingers and thumb lie, the relief of the palm and its folds. Measures and numbers only; `wrist-arm.js` builds it |
 | `wrist-held.js` | How a head rests on a soft palm, and how half a band hangs over the hand's edge. Numbers only |
 | `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
-| `wrist-ahead.js` | Works out in a worker what would hold the page up: the arm's skin while the watch is still being built, for a page that opens on the wrist, and the open hand's while the watch is on the wrist |
+| `wrist-ahead.js` | Works out in a worker what would hold the page up: the arm's skin while the watch is still being built, for a page that opens on the wrist, and the open hand's while the watch is on the wrist. What needs the watch itself is done between the frames, by `layAhead()` in `wrist.js` |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist-light.js` | Every light the wrist can be seen in, as numbers, and what they do to a room's shader and to the finished picture. See The light |
 | `dome.js` | What a domed crystal does to the light that falls through it: the crystal read from the built watch, the rays, and the shader. See The crystal as a lens |
