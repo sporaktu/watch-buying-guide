@@ -155,7 +155,7 @@ export default (size) => {
         const t = i / 8, g = mix(from, 1 - from, t), w = Math.PI * ((j / 7) * 1.2 - 0.1), rr = r * Math.sin(Math.PI * (0.08 + 0.84 * t)) ** 0.35, y = lean * (1 - 2 * t) + rr * Math.cos(w), s = a[0] + d[0] * l * g - d[1] * y, x = a[1] + d[1] * l * g + d[0] * y, f = line(piece, s);
         const lift = (face > 0 ? -0.3 : -0.26) + 0.24 * Math.sin(Math.PI * t) ** 0.35 + rr * Math.sin(w), slope = 0.9 * (0.5 - t) ** 3 * 8;
         put(piece, s, x, face > 0 ? outside(piece, s, x) + 0.05 + lift : -(U(piece, s) + LINED + 0.02 + lift), v.p);
-        const c = Math.cos(w), e = Math.sin(w) * face, ns = -d[1] * c - d[0] * slope, nx = d[0] * c - d[1] * slope; v.n = [nx, e * f.N[0] + ns * f.T[0], e * f.N[1] + ns * f.T[1]]; v.uv = [t * l, j / 7]; v.shade = 0.75 + 0.25 * Math.sin(Math.PI * t) - 0.16 * Math.abs(Math.sin((t * l / 0.5 + j / 7) * Math.PI));
+        const c = Math.cos(w), e = Math.sin(w) * face, ns = -d[1] * c - d[0] * slope, nx = d[0] * c - d[1] * slope; v.n = [nx, e * f.N[0] + ns * f.T[0], e * f.N[1] + ns * f.T[1]]; v.uv = [t * l, j / 7]; v.shade = 0.75 + 0.25 * Math.sin(Math.PI * t);
       }));
     };
     const sew = (piece, path, n, faces) => { const { run } = runs.get(path), all = run[run.length - 1], spot = (d) => { let i = 1; while (i < run.length - 1 && run[i] < d) i++; const t = (d - run[i - 1]) / (run[i] - run[i - 1]); return path[i - 1].map((q, c) => mix(q, path[i][c], t)); };

@@ -50,7 +50,7 @@ export default (size) => {
       const rings = run.map(section), m = rings.length, mid = (g) => [0, 1, 2].map((c) => g.reduce((t, p) => t + p[c], 0) / g.length);
       for (let f = 0; f < 8; f++) { const g = (f + 1) % 8, split = f === 2 || f === 6 ? 6 : 1;
         frame.push(sheet(m, split + 1, (i, j, v) => {
-          const a = rings[i][f], b = rings[i][g], t = j / split, pt = (r) => [0, 1, 2].map((c) => mix(r[f][c], r[g][c], t)), P = pt(rings[i]), P0 = pt(rings[Math.max(0, i - 1)]), P1 = pt(rings[Math.min(m - 1, i + 1)]), d = P1.map((x, c) => x - P0[c]), u = b.map((x, c) => x - a[c]);
+          const a = rings[i][f], b = rings[i][g], t = j / split, K = f === 2 ? TOP : UNDER, pt = (r, y = t) => { const q = [0, 1, 2].map((c) => mix(r[f][c], r[g][c], y)); if (split > 1) q[2] = level(K, q[1]); return q; }, P = pt(rings[i]), P0 = pt(rings[Math.max(0, i - 1)]), P1 = pt(rings[Math.min(m - 1, i + 1)]), d = P1.map((x, c) => x - P0[c]), near = split > 1 ? [pt(rings[i], Math.max(0, t - 0.05)), pt(rings[i], Math.min(1, t + 0.05))] : [a, b], u = near[1].map((x, c) => x - near[0][c]);      // the two faces follow the curve the words are laid on
           if (run === rail && i > m - 2) { d[0] = -1; d[1] = d[2] = 0; }
           let n = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]]; const c = mid(rings[i]), s = mid([a, b]).map((x, l) => x - c[l]); if (Math.hypot(...n) < 1e-7) n = s; if (n[0] * s[0] + n[1] * s[1] + n[2] * s[2] < 0) n = n.map((x) => -x);
           at(k * P[0], P[1], P[2], v.p); v.n = way(k * n[0], n[1], n[2]);
@@ -86,7 +86,7 @@ export default (size) => {
       const cut = engraved(T.polished, map, { tone }); own.push(cut); add(name, g, cut).castShadow = false;
     };
     word('buckle, name', 1, 12.9, 3.6, [{ text: 'HAMILTON', set: ROUND, h: 1.5 * k0, wide: 1.35, y: 1.65, pen: 0.17, starts: [0, 2.6, 5, 7.95, 8.8, 9.75, 12, 13.95] }], 0.22);
-    if (model.case !== 'pvd') word('buckle, inside', -1, 12.9, 4.2, [{ text: 'STAINLESS STEEL', set: PLAIN, h: 1.3 * k0, y: 0.85, gap: 0.2, pen: 0.2 }, { text: 'FH0526  428', set: PLAIN, h: 1.3 * k0, y: 2.55, gap: 0.2, pen: 0.2 }], 0.8);
+    if (model.case !== 'pvd') word('buckle, inside', -1, 12.9, 4.2, [{ text: 'STAINLESS STEEL', set: PLAIN, h: 1.3 * k0, y: 0.85, gap: 0.2, pen: 0.2 }, { text: 'FH0526  428', set: PLAIN, h: 1.3 * k0, y: 2.55, gap: 0.2, pen: 0.2 }], 0.16);
     report.buckle = { triangles: group.children.reduce((t, m) => t + m.geometry.index.count / 3, 0), wide: +(2 * armOut(CORNER)).toFixed(1) };
     return { group, dispose: () => { for (const x of own) x.dispose(); } };
   }

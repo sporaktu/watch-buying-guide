@@ -7,8 +7,8 @@ import { kept } from '../../kit/kept.js';
 import { even } from '../heure-h/leathers.js';
 
 export const LEATHERS = {
-  black: { hide: 0x35373a, thread: 0x2b2b2d, sewn: 0x9c8b6b, lining: 0xe2d2b0, rough: 0.5, grain: 1.25 },
-  brown: { hide: 0x885e48, thread: 0x8c6246, sewn: 0x8d7c5e, lining: 0xe2d2b0, rough: 0.47, grain: 0.6 },
+  black: { hide: 0x35373a, thread: 0x37373a, sewn: 0xad9a76, lining: 0xe2d2b0, rough: 0.5, grain: 1.25 },
+  brown: { hide: 0x885e48, thread: 0xc79f88, sewn: 0xb8966c, lining: 0xe2d2b0, rough: 0.47, grain: 0.6 },
 };
 export const TILE = 22;
 const PX = 1024, CELLS = 60;                     // [R] the pores stand about 0.37 mm apart
@@ -51,10 +51,13 @@ export async function makeLeather(id, { M }) {
   const pores = new Uint8Array(data.length); for (let i = 0; i < data.length; i += 4) { pores.fill(data[i + 3], i, i + 3); pores[i + 3] = 255; }
   const tone = keep(new THREE.DataTexture(pores, PX, PX)), tile = keep(new THREE.DataTexture(data, PX, PX));
   for (const t of [tone, tile]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = M.maxAniso || 8; t.needsUpdate = true; }
+  // the thread's twist: two strands laid round each other, so slanting lines along it [R]. Its sheets count mm along and 0 to 1 across
+  const ply = new Uint8Array(32 * 32 * 4); for (let i = 0; i < 1024; i++) { const q = Math.abs(Math.sin(((i % 32) / 32 + (i >> 5) / 32) * Math.PI)) ** 0.6; ply.set([255 * (0.36 + 0.64 * q), 255 * (0.3 + 0.7 * q), 255 * (0.32 + 0.68 * q), 255], 4 * i); }
+  const twist = keep(new THREE.DataTexture(ply, 32, 32)); twist.wrapS = twist.wrapT = THREE.RepeatWrapping; twist.repeat.set(TILE / 0.42, TILE); twist.colorSpace = THREE.SRGBColorSpace; twist.generateMipmaps = true; twist.minFilter = THREE.LinearMipmapLinearFilter; twist.magFilter = THREE.LinearFilter; twist.anisotropy = M.maxAniso || 8; twist.needsUpdate = true;
   const skin = (color, depth, roughness, more = {}) => keep(even(new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 0, vertexColors: true, normalMap: depth ? tile : null, normalScale: new THREE.Vector2(depth, depth), ...more })));
   return {
     hide: skin(L.hide, L.grain, L.rough, { specularIntensity: 0.75, map: tone }), lining: skin(L.lining, 0.1, 0.9, { specularIntensity: 0.2 }),
-    thread: skin(L.thread, 0, 0.62, { specularIntensity: 0.6 }), sewn: skin(L.sewn, 0, 0.7, { specularIntensity: 0.4 }),
+    thread: skin(L.thread, 0, 0.62, { specularIntensity: 0.6, map: twist }), sewn: skin(L.sewn, 0, 0.7, { specularIntensity: 0.4, map: twist }),
     hole: keep(new THREE.MeshStandardMaterial({ color: 0x0d0b0a, metalness: 0, roughness: 0.95, side: THREE.DoubleSide })),
     dispose() { for (const x of own) x.dispose(); },
   };
