@@ -191,7 +191,7 @@ html[data-page="home"] .r-low[data-gaps="small"] .r-gap{margin-left:-12px}
 .r-low[data-stack="yes"] .btn-set>button{flex-direction:column;gap:2px;padding:1px 9px 0;font-size:12.5px;line-height:15px}
 .r-low[data-stack="yes"] .r-main:not(.r-back-cmp){flex-direction:column;justify-content:center;gap:2px;padding:0 10px;font-size:12.5px;line-height:15px}
 .r-low[data-stack="yes"] :is(.btn-set,.r-main) svg{width:20px;height:20px}
-.r-low[data-stack="yes"] :not([data-id="configure"])>.r-w>.r-w2{display:none}
+.r-low[data-stack="yes"] :not([data-id="configure"],[data-id="apart"])>.r-w>.r-w2{display:none}
 .r-main:focus-visible{outline:2px solid var(--r-blue);outline-offset:2px}
 .r-menu{position:fixed;z-index:60;bottom:var(--r-low);min-width:216px;padding:8px 0;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
 .r-opt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;width:100%;min-height:var(--r-hit);padding:0 24px;border:0;border-radius:0;background:none;color:inherit;font:400 16px/24px var(--font);text-align:left;white-space:nowrap;cursor:pointer}
@@ -364,11 +364,11 @@ html[data-page="home"] .r-low[data-gaps="small"] .r-gap{margin-left:-6px}
 .r-low .btn-set+.r-gap+.btn-set{flex:0 1 auto}
 .r-low .btn-set svg,.r-main svg{width:20px;height:20px}
 .r-w2{display:none}
-/* Configure watch says what it is about even here, on two short lines, for which the line's buttons are a little taller. */
+/* Configure watch and Take apart say what they are about even here, on two short lines, for which the line's buttons are a little taller. */
 .r-low :is(.btn-set,.r-main){height:52px}
-.r-low .btn-set>[data-id="configure"]{gap:1px}
-.r-low .btn-set>[data-id="configure"] svg{width:18px;height:18px}
-.r-low [data-id="configure"] :is(.r-w,.r-w2){display:block;line-height:13px;text-align:center}
+.r-low .btn-set>:is([data-id="configure"],[data-id="apart"]){gap:1px}
+.r-low .btn-set>:is([data-id="configure"],[data-id="apart"]) svg{width:18px;height:18px}
+.r-low :is([data-id="configure"],[data-id="apart"]) :is(.r-w,.r-w2){display:block;line-height:13px;text-align:center}
 .r-main{padding:0 9px}
 .r-main.r-back-cmp{gap:6px;padding:0 12px 0 8px;font-size:15px}
 .r-head{padding-left:16px}
