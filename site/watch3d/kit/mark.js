@@ -10,7 +10,7 @@ export function pictureMark() {
   el.className = 'w3-mark';
   el.hidden = true;
   // Its own looks, so it reads the same over the light ground, the dark rooms and the compare view.
-  el.style.cssText = 'position:absolute;z-index:2;left:50%;top:var(--w3-mark-top,auto);bottom:var(--w3-mark-bottom,6px);transform:translateX(-50%);margin:0;padding:2px 8px;'
+  el.style.cssText = 'position:absolute;z-index:2;left:50%;top:var(--w3-mark-top,auto);bottom:var(--w3-mark-bottom,26px);transform:translateX(-50%);margin:0;padding:2px 8px;'
     + 'max-width:calc(100% - 12px);box-sizing:border-box;width:max-content;text-align:center;font:500 12px/1.35 Jost,sans-serif;'
     + 'color:#fff;background:rgba(24,24,26,.82);border-radius:3px;pointer-events:none';
   const say = (words) => {
@@ -20,4 +20,17 @@ export function pictureMark() {
   };
   say('');
   return { el, say };
+}
+
+export const UNOFFICIAL = 'Unofficial. Not affiliated with any brand shown';
+
+/** The line that goes with every 3D picture, small, at its foot. As pictureMark, its words already said. */
+export function unofficialLine() {
+  const { el, say } = pictureMark();
+  el.classList.add('w3-unofficial');
+  el.style.cssText = 'position:absolute;z-index:2;left:50%;top:var(--w3-line-top,auto);bottom:var(--w3-line-bottom,6px);transform:translateX(-50%);margin:0;padding:1px 6px;'
+    + 'max-width:calc(100% - 12px);box-sizing:border-box;width:max-content;text-align:center;font:400 11px/1.35 Jost,sans-serif;'
+    + 'color:rgba(255,255,255,.85);background:rgba(24,24,26,.55);border-radius:3px;pointer-events:none';
+  const shown = (on) => { say(on ? UNOFFICIAL : ''); };
+  return { el, shown };
 }
