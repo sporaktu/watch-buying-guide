@@ -29,7 +29,9 @@ export default (size) => {
   /** The long piece over the buckle's own level at a: its outside in the middle (1), its flat edge (0), its underside (-1). */
   const lie = (a, side) => { const s = S.sP - a, f = S.longLine(s), e = S.faces(s), d = side > 0 ? e.top : side < 0 ? -e.under : e.flange; return (f.P[0] + f.N[0] * d - q.P[0]) * q.N[0] + (f.P[1] + f.N[1] * d - q.P[1]) * q.N[1]; };
   const bow = (x) => mix(BOW, CORNER, (x / (half + ARM[1])) ** 2) - 0.35 * smooth((x / (half + ARM[1]) - 0.93) / 0.07);      // a hair off the corner itself
-  const level = (K, a) => (a < 0 ? (K === TOP ? 1 : -1) * Math.sqrt(Math.max(0, R * R - a * a)) : along(K, a));
+  // where a size's leather falls away less than the 34's, the buckle's front tips up just enough to lie on it, top and underside alike
+  const tip = Math.max(0, ...range(12.6, 18, 12).map((a) => (lie(a, 1) + 0.05 - along(UNDER, a)) / smooth((a - 8) / 8)));
+  const level = (K, a) => (a < 0 ? (K === TOP ? 1 : -1) * Math.sqrt(Math.max(0, R * R - a * a)) : along(K, a) + tip * smooth((a - 8) / 8));
 
   function buildBuckle({ trim, model, report }) {
     const T = trim(model), group = new THREE.Group(), frame = [], dull = []; group.name = 'buckle';
