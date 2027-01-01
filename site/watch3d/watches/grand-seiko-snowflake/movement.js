@@ -390,13 +390,13 @@ export async function buildMovement({ F, frozen, report }) {
   if (!(Z.rotorUnder - Z.arc >= 0.15)) report.warnings.push('movement: the rotor touches the arc bridge');
   if (D.rotorR + 0.1 > 14.9) report.warnings.push('movement: the rotor touches the back\'s wall');
 
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5, rotor, clear: 11 });
   return {
     group,
     spin(v) { if (!frozen) hang.kick(v); },   // index.js calls this when the back is pressed; keep it
     tick(date, dt, camera) {
-      if (frozen) return;
       rotor.rotation.z = hang.step(dt, camera, works, frozen);
+      if (frozen) return;
       glide.rotation.z = -TAU * ((date.getTime() % 125) / 125);
     },
     dispose() { for (const m of [...Object.values(mats), ...Object.values(rotMats), dusk, armMat, ringGold]) if (!Object.values(F).includes(m)) m.dispose(); },

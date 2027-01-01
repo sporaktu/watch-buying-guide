@@ -15,6 +15,7 @@ import { readOptions } from './options.js';
 import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
 import { expect } from './kept.js';
+import { rotorOf, rotorWay } from './rotor.js';
 import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures, pickLook, pickBaked } from './quality.js';
 export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
 
@@ -268,6 +269,9 @@ export function freeGroup(group, shared, own) {
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
+ *        rotor: how the rotor of an automatic movement behind a glass back stands to begin with: 'clear' (parked out of the way of the
+ *                balance), 'hidden' (taken off, where the movement is finished under it), or the whole degrees it was turned to; free by default
+ *        onRotor: called with the same words, or 'free', when the reader has turned it by hand (see The rotor, below)
  *        wrist: true, or the wrist's size in mm (130 to 230; 125 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
  *                stop to open at, 'wearer', 'far', 'above', 'side', 'cuff', 'hand' or 'handback'
  *        onWrist: called with { on, mm, stop, arm, skin, ring } when the reader goes in or out of that view, or changes any of them
@@ -307,6 +311,11 @@ export function freeGroup(group, shared, own) {
  * drifting, so polished facets snap from dark to brilliant as they pass one, with a little glare on the hottest pixels,
  * while brushed parts and the dial stay calm. Night is the studio gone dark, so the lamps' glints do not show in it: the
  * case fades out and the rooms change over once it is dark. kit/display.js has the details, and the sparkle tag.
+ *
+ * The rotor: of a movement behind a glass back it hangs by its weight and follows the watch. Dragging it turns it about its bearing, and there
+ * it stays; a tap on it gives it a push; a drag anywhere else turns the watch. setRotor('clear' | 'hidden' | 'free' | degrees) parks it, takes
+ * it off or lets it go, and `rotor` on the handle says how it stands, or is null for a watch with none. Parked or taken off, it is so on the
+ * next watch too. kit/rotor.js says what a movement gives for it.
  *
  * On the wrist: the first button (View on wrist, then Back to watch) and the W key put the watch at its true size on an arm in a room, with camera stops of its own
  * and a control for the size of the wrist. kit/wrist.js does it, and is fetched when it is first asked for. The room is then
@@ -953,6 +962,31 @@ export async function mount(container, options = {}) {
     function told() {
       tellNight();
     }
+    // The rotor (see The rotor, above): how the reader wants it, and the one of the watch showing. An angle it was turned to is that watch's own.
+    let rotor = null, rotorFor = { way: rotorWay(options.rotor), id: null };
+    /** How it stands: what was asked for, as far as this watch can do it. */
+    const rotorNow = () => {
+      const { way, id } = rotorFor;
+      if (!rotor || (typeof way === 'number' && id !== null && id !== current.about.id)) return 'free';
+      if (way === 'hidden' && !rotor.hides) return rotor.clear === null ? 'free' : 'clear';
+      return way === 'clear' && rotor.clear === null ? 'free' : way;
+    };
+    /** Puts the rotor of the watch showing as it was asked for. After a change of the watch's parts it may be another one. */
+    function fitRotor(atOnce) {
+      rotor = current ? rotorOf(current.group) : null;
+      if (!rotor) return;
+      const way = rotorNow();
+      if (typeof way === 'number' && rotorFor.id === null) rotorFor.id = current.about.id;
+      rotor.hide(way === 'hidden');
+      if (way === 'free') rotor.free(); else if (typeof way === 'number') rotor.hold(way * Math.PI / 180, atOnce); else if (rotor.clear !== null) rotor.hold(rotor.clear, atOnce || way === 'hidden');
+    }
+    function setRotor(asked) {
+      if (disposed) return;
+      rotorFor = { way: rotorWay(asked), id: current ? current.about.id : null };
+      const now = reducedMotion || frozen || !raf;
+      hold(); fitRotor(now); tellControls();
+      if (now && ready && current) redraw();
+    }
     /** Night as the page's address has it: another light on the wrist is in the address by its own name. */
     const isNight = () => (worn ? wrist.look.lit === 'dusk' : night.on);
     const tellNight = () => { if (typeof options.onNight === 'function') { try { options.onNight(isNight()); } catch (err) { console.error(err); } } };
@@ -1510,16 +1544,50 @@ export async function mount(container, options = {}) {
       }
       return o.children.some(c => covers(c, parts));
     };
-    const hit = (ev) => {
-      const press = current ? current.press : null;
-      if (!press || !press.length) return null;
+    // The rotor is pressed as such a part is, from behind: dragged, it turns about its bearing and stays where it is left; a tap gives it a push.
+    const TAP = 4, PUSH = 16, axis = new THREE.Vector3(), plane = new THREE.Plane(), grip = { rotor: true, object: null, id: 0, x: 0, y: 0, moved: false, was: 0, from: 0 };
+    const behind = () => !!current && at.copy(camera.position).applyMatrix4(inverse.copy(current.group.matrixWorld).invert()).z < 0;
+    const pointAt = (ev) => {
       const r = canvas.getBoundingClientRect();
       ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, camera); ray.far = Infinity;
+    };
+    /** The pointer's direction from the bearing, in the plane the rotor was taken hold of in; null where the plane is seen from its edge. */
+    const around = (ev) => {
+      pointAt(ev);
+      if (!ray.ray.intersectPlane(plane, at)) return null;
+      rotor.rotor.parent.worldToLocal(at).sub(rotor.rotor.position);
+      return Math.hypot(at.x, at.y) > 0.3 ? Math.atan2(at.y, at.x) : null;
+    };
+    const take = (ev) => {
+      Object.assign(grip, { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, was: rotor.angle });
+      axis.set(0, 0, 1).transformDirection(rotor.rotor.parent.matrixWorld); plane.setFromNormalAndCoplanarPoint(axis, grip.at);
+      grip.from = around(ev);
+    };
+    const pull = (ev) => {
+      if (!grip.moved && Math.hypot(ev.clientX - grip.x, ev.clientY - grip.y) < TAP) return;
+      const now = around(ev); grip.moved = true;
+      if (now === null) return;
+      if (grip.from !== null) { grip.was += wrap(now - grip.from); rotor.hold(grip.was, true); }
+      grip.from = now; canvas.style.cursor = 'grabbing';
+      if (!raf) redraw();
+    };
+    const letGo = () => {
+      if (!grip.moved) { if (rotorNow() === 'free' && rotor.kick) rotor.kick(PUSH); return; }
+      rotorFor = { way: ((Math.round(grip.was * 180 / Math.PI) % 360) + 360) % 360, id: current.about.id };
+      tellControls();
+      if (typeof options.onRotor === 'function') { try { options.onRotor(rotorFor.way); } catch (err) { console.error(err); } }
+    };
+    const hit = (ev) => {
+      let press = current ? current.press : null;
+      if (rotor && !options.embedded && rotor.rotor.visible && behind()) { grip.object = rotor.rotor; press = [...press || [], grip]; }
+      if (!press || !press.length) return null;
+      pointAt(ev);
       const targets = press.map(p => p.object);
       const found = ray.intersectObjects(targets, true)[0];
       if (!found) return null;
       ray.far = found.distance - 0.01;   // mm: a zone laid on a surface is not under it
+      grip.at = found.point;
       if (covers(scene, targets)) return null;
       let o = found.object;
       while (o && !targets.includes(o)) o = o.parent;
@@ -1528,22 +1596,26 @@ export async function mount(container, options = {}) {
     let held = null;
     // capture phase, so the orbit controls can be told to sit this gesture out before they see it
     listen(canvas, 'pointerdown', (ev) => {
+      if (held && held.rotor && ev.pointerId !== held.id) { release(); return; }   // a second finger: the two of them zoom, and the rotor stays where it was brought
       held = hit(ev);
       if (!held) return;
       hold();
+      if (held.rotor) { controls.enableRotate = false; take(ev); return; }   // not the controls as a whole: a second finger may still come
       controls.enabled = false;
       try { held.down(); } catch (err) { broken(err); }   // as an error in tick: the watch is stopped and freed
     }, { capture: true });
     const release = () => {
       if (!held) return;
       const was = held;
-      held = null; controls.enabled = true;
+      held = null; controls.enabled = true; controls.enableRotate = true;
       hold();
+      if (was.rotor) { canvas.style.cursor = 'grab'; letGo(); return; }
       if (typeof was.up === 'function') { try { was.up(); } catch (err) { broken(err); } }
     };
     listen(window, 'pointerup', release);
     listen(window, 'pointercancel', release);
     listen(canvas, 'pointermove', (ev) => {
+      if (held && held.rotor && ev.pointerId === held.id) pull(ev);
       if (ev.buttons === 0) canvas.style.cursor = hit(ev) ? 'pointer' : 'grab';
     });
 
@@ -1930,7 +2002,8 @@ export async function mount(container, options = {}) {
       for (const m of made || []) { try { m.dispose(); } catch (e) { /* freed already */ } }
     }
     function unload() {
-      if (held) { held = null; controls.enabled = true; }
+      if (held) { held = null; controls.enabled = true; controls.enableRotate = true; }
+      rotor = null;
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
       if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); if (sharp) sharp.bare(); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } if (baked) baked.drop(); freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
@@ -2073,6 +2146,7 @@ export async function mount(container, options = {}) {
       syncStraps();
       syncPrice();
       syncOptions(true);
+      fitRotor(true);
       if (full.on) reframe();   // the picker, if open, has closed for a watch with no options
       if (full.on && !keep) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
       try {
@@ -2157,6 +2231,7 @@ export async function mount(container, options = {}) {
       night.adopt(null); if (worn) wrist.fit(was.group);
       shrinkData(was.group, quality, shared, texturesOf);
       dress(was.group);   // the new strap's materials, by day, then shaded for the level
+      fitRotor(true);
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
       syncStraps();
@@ -2324,6 +2399,9 @@ export async function mount(container, options = {}) {
       reframe: () => { if (!disposed && (resize() || reframe()) && ready && !raf) redraw(); },   // the size first: the page may hear of a new window before the stage does
       get night() { return isNight(); },
       setNight, setLight,
+      /** How the rotor stands: { way: 'free', 'clear', 'hidden' or the degrees it was turned to, hides: it can be taken off, seen: the watch is seen from behind }, or null. */
+      get rotor() { return rotor ? { way: rotorNow(), hides: rotor.hides, seen: behind() } : null; },
+      setRotor,
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
       setWrist,
       setWristLook,

@@ -264,7 +264,7 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   }
 
   // ---- motion: the escapement keeps the clock's time; the rotor hangs towards whatever is down on the screen
-  const hang = rotorSwing({ heavy: -Math.PI / 2 - REST, rest: REST, pull: 16, drag: 1.7 }), SWING = 1.25, sit = (s, step) => { balance.rotation.z = S.BALANCE_TURN * DEG + SWING * s; spring.userData.wind(SWING * s); escape.rotation.z = -step * TAU / (TEETH * 2); };
+  const hang = rotorSwing({ heavy: -Math.PI / 2 - REST, rest: REST, pull: 16, drag: 1.7, rotor, clear: 126, bare: [] }), SWING = 1.25, sit = (s, step) => { balance.rotation.z = S.BALANCE_TURN * DEG + SWING * s; spring.userData.wind(SWING * s); escape.rotation.z = -step * TAU / (TEETH * 2); };
   rotor.rotation.z = REST; sit(0, 0);
   const tick = (date, dt, camera) => {
     rotor.rotation.z = hang.step(dt, camera, calibre, frozen);
