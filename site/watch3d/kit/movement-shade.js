@@ -68,9 +68,9 @@ function texture(name, fill) {
 
 /**
  * The shade of one movement.
- *   frame   the object whose axis is the rotor's and whose +Z is toward the case back's glass; heights below are its z, in mm
+ *   frame   the movement's own object, whose axis is the works' and whose +Z is toward the case back's glass; heights below are its z, in mm
  *   still   the meshes that do not move (or only turn on the spot): bridges, plates, screws, and the wheels if wanted
- *   rotor   the group that turns about the frame's axis, or null
+ *   rotor   the group that turns, about its own middle (a micro-rotor stands beside the frame's axis), or null
  *   wall    { r, h }: the case back's ring stands round the works from radius r outward, as high as h
  *   floor   the lowest height that counts (what is not covered by anything lies there)
  * Returns { on(material, { as }), update(), dispose(), maps }. on() gives back a copy of the material with the shade in it, the material itself
@@ -99,10 +99,12 @@ export function movementShade({ frame, still, rotor = null, wall, floor }) {
     uMvStill: { value: maps[0] }, uMvRotor: { value: maps[1] || null },
     uMvFrame: { value: new THREE.Matrix4() },                    // from the world to the movement
     uMvTurn: { value: new THREE.Vector2(1, 0) },                 // the rotor's turn: its cosine and sine
+    uMvAxis: { value: new THREE.Vector2() },                     // and where its axis stands
     uMvLamp: { value: new THREE.Vector2() },                     // how far a shadow is thrown aside for each mm it falls
     uMvSize: { value: new THREE.Vector4(1 / span, scale, floor, rotorTop) }, uMvTop: { value: top },   // values, not text: one program does for every movement
   };
   const v = new THREE.Vector3();
+  if (rotor) { rotor.getWorldPosition(v).applyMatrix4(new THREE.Matrix4().copy(frame.matrixWorld).invert()); uniforms.uMvAxis.value.set(v.x, v.y); }
 
   const update = () => {
     uniforms.uMvFrame.value.copy(frame.matrixWorld).invert();
@@ -113,11 +115,11 @@ export function movementShade({ frame, still, rotor = null, wall, floor }) {
 
   const rotorPart = !rotor ? '' : /* glsl */`
           mat2 mvTurn = mat2( uMvTurn.x, -uMvTurn.y, uMvTurn.y, uMvTurn.x );
-          vec3 mvOver = texture2D( uMvRotor, mvTurn * vMv.xy * uMvSize.x + 0.5 ).rgb;
+          vec3 mvOver = texture2D( uMvRotor, ( mvTurn * ( vMv.xy - uMvAxis ) + uMvAxis ) * uMvSize.x + 0.5 ).rgb;
           float mvGap = mvOver.b * uMvSize.y + uMvSize.z - vMv.z;
           float mvBelow = smoothstep( 0.0, 0.05, mvGap ), mvDrop = uMvSize.w - vMv.z;
           mvAir *= 1.0 - mvBelow * min( 0.92, 0.6 * mvOver.r + 0.85 * mvOver.g );
-          vec3 mvCast = texture2D( uMvRotor, mvTurn * ( vMv.xy + uMvLamp * mvDrop * 0.8 ) * uMvSize.x + 0.5 ).rgb;
+          vec3 mvCast = texture2D( uMvRotor, ( mvTurn * ( vMv.xy - uMvAxis + uMvLamp * mvDrop * 0.8 ) + uMvAxis ) * uMvSize.x + 0.5 ).rgb;
           float mvShadow = mvBelow * mix( mvCast.r, mvCast.g, smoothstep( 0.3, 1.8, mvDrop ) );
           mvAir *= 1.0 - 0.58 * mvShadow; mvLit *= 1.0 - 0.85 * mvShadow;
           mvAir *= 1.0 - 0.6 * uMvAs.x * smoothstep( 0.0, 0.9, mvDrop );`;
@@ -141,7 +143,7 @@ export function movementShade({ frame, still, rotor = null, wall, floor }) {
         #endif
         vMv = ( uMvFrame * modelMatrix * mvAt ).xyz;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D uMvStill;\nuniform vec4 uMvSize;\nuniform float uMvTop;\nuniform vec2 uMvAs;${rotor ? '\nuniform sampler2D uMvRotor;\nuniform vec2 uMvTurn, uMvLamp;' : ''}\nvarying vec3 vMv;`)
+        uniform sampler2D uMvStill;\nuniform vec4 uMvSize;\nuniform float uMvTop;\nuniform vec2 uMvAs;${rotor ? '\nuniform sampler2D uMvRotor;\nuniform vec2 uMvTurn, uMvAxis, uMvLamp;' : ''}\nvarying vec3 vMv;`)
         .replace('#include <aomap_fragment>', /* glsl */`#include <aomap_fragment>
         float mvAir = 1.0, mvLit = 1.0;
         if ( uMvAs.y > 0.5 ) { mvAir = 1.0 - 0.78 * smoothstep( 0.1, uMvSize.y * 0.75, uMvTop - vMv.z ); mvLit = mvAir; }
