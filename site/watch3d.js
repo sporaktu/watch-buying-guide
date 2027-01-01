@@ -303,7 +303,39 @@
   } catch (e) { return { classic: false, real: false, low: false }; } })();
   const lightWord = () => lightAsked.classic ? 'classic' : lightAsked.real ? 'real' : null;   // what the address says of it: nothing for the jewel box
   const sharpAsked = (() => { try { return new URLSearchParams(location.search).get('look') === 'sharp'; } catch (e) { return false; } })();   // the sharper look (watch3d/kit/sharp.js)
-  const partsAsked = (() => { try { const q = new URLSearchParams(location.search), p = q.get('parts'); return q.get('wrist') === '0' && ['exploded', 'movement', 'table'].includes(p) ? p : null; } catch (e) { return null; } })();   // the watch taken apart (watch3d/kit/apart.js), by itself only
+  // The watch taken apart (watch3d/kit/apart.js), by itself only: ?parts=exploded, movement or table with wrist=0. It is the watch's it was asked for.
+  let partsAsked = null, partsTurn = 0, partsOn = false;   // partsOn: the stage is at it
+  const readParts = q => { const p = q && q.get('parts'); partsAsked = q && q.get('wrist') === '0' && ['exploded', 'movement', 'table'].includes(p) ? p : null; };
+  try { readParts(new URLSearchParams(location.search)); } catch (e) { /* an old browser */ }
+  /** Brings the watch showing to what was asked. Until its parts are here the watch stays, with the loading dial small beside it. */
+  async function sendParts() {
+    const h = handle, mine = ++partsTurn;
+    if (!h.apart) partsAsked = null;
+    const way = partsAsked;
+    if (!partsOn && (h.parts ? h.parts.way : null) === way) return;
+    partsOn = true; let done = false;
+    if (way && !h.parts) waiting('Taking it apart', 'page', true);
+    try { done = await h.setParts(way); } catch (err) { console.warn('The watch could not be taken apart.', err); }
+    if (mine !== partsTurn) return;
+    partsOn = false;
+    if (handle !== h || pending) return;   // another watch has the page's words now
+    waiting('');
+    if (!done && way && partsAsked === way) { partsAsked = null; partsFailed(); }
+    writeReport(); mark();
+  }
+  /** Said where it can be seen too: the button is there to be pressed again. */
+  function partsFailed() {
+    const words = 'The parts did not load. Try Take apart again.', note = document.createElement('span');
+    note.className = 'dial-wait'; note.setAttribute('aria-hidden', 'true'); note.textContent = words;
+    note.style.left = 'calc(var(--fx, 0px) + var(--fw, 100%) / 2)'; note.style.top = 'calc(var(--fy, 0px) + var(--fh, 100%) / 2)'; stage.append(note);   // over the watch, wherever the page has put it
+    setTimeout(() => note.remove(), 6000); say(words);
+  }
+  /** Take apart, in the dark room's line. From the wrist the watch comes off it first. */
+  function setParts(way) {
+    if (!handle || pending || !handle.apart) return;
+    act(); partsAsked = way; mark(); sendParts();   // the address follows the choice at once; from the wrist, once the watch is off it
+    say({ exploded: 'The watch is drawn apart along its axis. A slider puts it together.', movement: 'The movement by itself.', table: 'The parts on a table.' }[way] || 'The whole watch.');
+  }
   if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
   // Shooting mode (?shot=1, for tools/watch3d-shots.sh and tools/watch3d-closeup.mjs): keeps the pre-room layout
   // (style.css) with the page's chrome hidden, so the watch stands alone and centred on the plain backdrop at the same
@@ -413,7 +445,7 @@
         for (const k in wristLook) if (wristLook[k] !== undefined && wristLook[k] !== null && wristLook[k] !== 'usual' && k !== 'usual' && k !== 'seed') u.set(k, wristLook[k]);
       }
     } else {
-      if (fullArm || aloneSaid) u.set('wrist', 0);   // a copied link says which view it is of, whichever opens by itself
+      if (fullArm || aloneSaid || partsAsked) u.set('wrist', 0);   // a copied link says which view it is of, whichever opens by itself
       if (!fullArm && wristSeed) u.set('seed', wristSeed);
     }
     const ro = rotorOf(id); if (ro !== null) u.set('rotor', ro);
@@ -701,6 +733,7 @@
     caption();
     straps(); opts();
     writeReport();
+    if (!wristAsked) sendParts();
     if (!quiet) say(was ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to rotate it, or choose a view.');
     run();
     // Back or Forward asked for another model while this one was being built.
@@ -941,6 +974,7 @@
     straps(); opts();
     if (!wristAsked) view.value = 'hero';
     if (!inPop && typeof rotorAsked === 'number') rotorAsked = null;   // turned by hand: that watch's own
+    if (!inPop) partsAsked = null;
     mark(true);
     handle.show(id, { model: refOf(id), strap }).then(async () => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
@@ -999,7 +1033,6 @@
       light: lightWord(),
       glare: !lightAsked.low,
       look: sharpAsked ? 'sharp' : null,
-      parts: partsAsked,
       onLook: () => { if (handle) writeReport(); },   // it comes in after the watch has shown, and the report names its parts
       wrist: wristAsked,
       wristStop,
@@ -1013,6 +1046,7 @@
           if (!wristPinned && wristSeed) wristPinned = true;
           wristAsked = wristPinned && typeof wristAsked === 'number' && wristAsked > 1 ? wristAsked : true;
           wristStop = w.stop !== 'wearer' ? w.stop : null;
+          partsAsked = null;   // on the wrist it is whole
           wristLook = nonArmLook(w);
         }
         if (w.on !== was) { wasListed = null; unturn(); if (w.on) view.value = ''; else if (!view.value) view.value = 'hero'; }
@@ -1272,7 +1306,7 @@
       price: d ? { kind: d.kind, price: d.price, pay: d.entry } : null, market: m ? m.lines : [], sources: () => [...cost.childNodes].map(n => n.cloneNode(true)),
       fail: failRow.hidden ? null : { words: cap.textContent, buttons: [againBtn, lightBtn].filter(b => !b.hidden).map(b => ({ label: b.textContent, act: () => b.click() })) },
       configure: optBtn.hidden ? null : !!optPicker && !optPicker.el.hidden, soon: !!id && optsOpen() && !optsAside && / versions$/.test(rowOf(id).choices),
-      straps: up && about.straps || [], strap: up && up.strap, pinned: dials.pinned() === face, share: copyBtn && copyBtn.dataset.label || 'Copy link',
+      straps: up && about.straps || [], strap: up && up.strap, apart: up && up.apart ? partsAsked || '' : null, pinned: dials.pinned() === face, share: copyBtn && copyBtn.dataset.label || 'Copy link',
     };
   }
   // The mark of a cool movement (js/cool.js): what it says of the watch showing, and whether the watch is turned to it now.
@@ -1318,7 +1352,7 @@
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
         view: look, light: setLight, rotor: setRotor, cool: showCool, backCompare: backToCompare,
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
-        configure: wantOpts, aside: yes => { if (optsAside !== yes) { optsAside = yes; opts(); } }, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
+        apart: setParts, configure: wantOpts, aside: yes => { if (optsAside !== yes) { optsAside = yes; opts(); } }, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },
     });
     opts();   // on a phone, open to begin with now that it has a place
@@ -1360,7 +1394,7 @@
       refAsked = { id: pw, ref: readRef(qs) };
       const n = qs.get('night');
       nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
-      readRotor(qs); if (handle && want === pw) handle.setRotor(rotorAsked);   // another watch has it when it is up: open()
+      readParts(qs); readRotor(qs); if (handle && want === pw) handle.setRotor(rotorAsked);   // another watch has it when it is up: open()
       readWrist(qs);
       readFromCmp(qs, history.state, pw);
       const f = faceOf(pw);

@@ -2494,6 +2494,8 @@ export async function mount(container, options = {}) {
       setWristLook,
       /** The watch taken apart (setParts): { way, amount (how far, 0 to 1), named }, or null while it is whole. */
       get parts() { return taken ? taken.report : null; },
+      /** Whether the watch showing comes with its parts, so that it can be taken apart. */
+      get apart() { return !!(current && current.apart); },
       setParts,
       takeApart: (amount, instant) => { if (taken) taken.take(amount, instant); },
       /** The movement behind a glass back, which is drawn a moment after the first picture (kit/later.js). whole: it is in the watch. ready: a promise,
