@@ -507,6 +507,8 @@ export async function mount(container, options = {}) {
   expect(options.watch);
   const brush = prepareBrush();
   brush.catch(() => {});
+  // Opening on the wrist: the wrist's files come beside the watch's, and its arm is worked out on another thread while the watch is built.
+  const armSoon = options.wrist ? join('./wrist.js').then((kit) => kit.soonOn(options.wristLook, typeof options.wrist === 'number' ? options.wrist : null)).catch(() => null) : null;
   const reducedMotion = !!options.reducedMotion;
   const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
   // The sharper look (?look=sharp, or options.look): fetched only when it is asked for, and not for a picture in a page's frame.
@@ -2214,10 +2216,10 @@ export async function mount(container, options = {}) {
       if (wait && wait.begun) await wait.begun;
       if (disposed) return false;
       if (to !== false && !wrist) {
-        const kit = await join('./wrist.js');
+        const kit = await join('./wrist.js'), early = await armSoon;
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, mm: typeof to === 'number' ? to : null, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, frozen, addSceneSection, addWristSection, ask: {
+          wrist = kit.makeWrist({ early, renderer, scene, camera, container, look: lookAsked, mm: typeof to === 'number' ? to : null, fine: { full: 1, tablet: 0.8 }[quality.id] || 0.6, shell: baked, frozen, addSceneSection, addWristSection, ask: {
             stop: (name) => setWrist(true, name),
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
             look: setWristLook, drawn: () => { if (!raf) redraw(); },

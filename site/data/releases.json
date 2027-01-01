@@ -18,6 +18,14 @@
   ]
  },
  {
+  "id": 348,
+  "date": "2026-12-31",
+  "title": "The wrist view opens sooner",
+  "notes": [
+   "A link that opens a watch on the wrist now makes the arm ready while the watch is still loading. On a desktop the watch is there about two seconds sooner, and on a slow phone about seven. Nothing looks different."
+  ]
+ },
+ {
   "id": 346,
   "date": "2026-12-31",
   "title": "The Resolute III's movement has its depth",
