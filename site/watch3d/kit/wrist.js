@@ -635,7 +635,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       for (let i = 0; i < p.count; i++) {
         const k = part.of[from[i]]; if (k < 0) continue;
         v.fromBufferAttribute(p, i).applyMatrix4(part.o.matrixWorld);
-        const [y, z] = W.carry(v.y, v.z, off[i], part.us[from[i]], part.pieces[k].tip), [a, b] = cell(v.x, y, z), i0 = Math.min(NX - 1, Math.max(0, Math.round(a))) * NT + Math.round(b) % NT;
+        const [y, z] = W.carry(v.y, v.z, off[i], part.us[from[i]], part.pieces[k].tip || part.pieces[k].sinks), [a, b] = cell(v.x, y, z), i0 = Math.min(NX - 1, Math.max(0, Math.round(a))) * NT + Math.round(b) % NT;
         deep[i0] = Math.max(deep[i0], radiusOf(section, y, z - mid) - 0.2 - Math.hypot(y, z - mid));
       }
     }
