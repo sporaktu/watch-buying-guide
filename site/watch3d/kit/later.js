@@ -28,10 +28,14 @@ export function partsOf(group, id) {
 
 /** key: the lamp that throws shadows. */
 export function makeLater({ renderer, scene, camera, key }) {
-  let list = [], parts = [], asked = null, all = false, slice = SLICE, news = false, tell = () => {}, ready = Promise.resolve(true), lamps = [], stopped = false;
-  const made = () => renderer.info.programs.every((p) => p.isReady());
-  const none = { traverseVisible() {} };      // the lights are taken from the scene itself
-  const ask = (some) => renderer.compile({ ...none, traverse: (f) => some.forEach(f) }, camera, scene);
+  let list = [], parts = [], slice = SLICE, news = false, tell = () => {}, ready = Promise.resolve(true), lamps = [], stopped = false;
+  /** Asks for the shaders of these parts in the light there is now: true once all are there. Theirs only: on the wrist the page has its own on order for
+   *  seconds. And each time anew: the lamps can have changed since, and then it is others that are needed. */
+  const made = (some) => {
+    const used = renderer.compile({ traverse: (f) => some.forEach(f), traverseVisible() {} }, camera, scene);   // the lights are taken from the scene itself
+    for (const m of used) for (const p of renderer.properties.get(m).programs.values()) if (!p.isReady()) return false;
+    return true;
+  };
 
   // A part that is not drawn yet throws its shadow from the first picture on. The list of what a picture has is made before its shadows are
   // (three.js, render()), so a part put in when the lamp is asked for its place is in the shadows alone.
@@ -57,7 +61,7 @@ export function makeLater({ renderer, scene, camera, key }) {
     }
   }
   const lit = () => { lamps = []; scene.traverse((o) => { if (o.isLight) lamps.push(o); }); };
-  function whole() { for (const o of parts) o.layers.enable(0); shade(false); list = []; parts = []; asked = null; stopped = false; news = true; }
+  function whole() { for (const o of parts) o.layers.enable(0); shade(false); list = []; parts = []; stopped = false; news = true; }
   const later = {
     get waiting() { return parts.length > 0; },
     get left() { return list.length; },
@@ -76,18 +80,15 @@ export function makeLater({ renderer, scene, camera, key }) {
       if (!parts.length) return;
       const until = performance.now() + slice; lit();
       do {
-        const o = list[0];
-        if (asked !== o) { asked = o; const n = renderer.info.programs.length; ask([o]); if (renderer.info.programs.length > n) return; }
-        if (!made()) return;
-        alone([o]); list.shift();
+        if (!made([list[0]])) return;
+        alone([list.shift()]);
       } while (list.length && performance.now() < until);
       if (!list.length) whole();
     },
     /** For a picture from behind while the watch moves: true while it has to wait. The page stays free until the shaders are there. */
     stops() {
       if (!parts.length || !stopped) return false;
-      if (!all) { all = true; ask(list); }
-      if (!made()) return true;
+      if (!made(list)) return true;
       later.finish(); return false;
     },
     /** That picture is asked for. */
@@ -99,7 +100,7 @@ export function makeLater({ renderer, scene, camera, key }) {
     /** From now on this many ms of each frame: for a motion of the watch that hides its coming. */
     hurry(ms = SLICE) { slice = Math.max(1, +ms || SLICE); return ready; },
     /** The watch goes, or its parts do: as they were. */
-    drop() { if (parts.length) { whole(); tell(false); } news = false; all = false; slice = SLICE; },
+    drop() { if (parts.length) { whole(); tell(false); } news = false; slice = SLICE; },
   };
   return later;
 }

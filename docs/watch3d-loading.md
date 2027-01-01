@@ -46,4 +46,5 @@ For a page or a motion that wants to know, the stage's handle has `movement`:
 
 `node tools/later-check.mjs` looks at all of this. A new watch needs nothing for it if its movement is in a group called `back movement`,
 `movement`, `works`, `rotor` or `calibre ...`. Run the check on it in a browser: where the front is not the same, name the part that shows in
-`kit/later-kept.js`.
+`kit/later-kept.js`. A movement that is built anew gives its parts new names, and the list goes stale with the old ones: run the check
+again then. Without a browser it names those that are gone.
