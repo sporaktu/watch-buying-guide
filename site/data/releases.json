@@ -1,5 +1,13 @@
 [
  {
+  "id": 0,
+  "date": "2027-01-01",
+  "title": "Low marks from me",
+  "notes": [
+   "The brand map's label for brands I rate low now says \"Low marks from me\", which is what it is: my own ratings."
+  ]
+ },
+ {
   "id": 377,
   "date": "2027-01-01",
   "title": "The made-up Royals say what they are",
