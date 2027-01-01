@@ -63,7 +63,6 @@ Where the 0.43 mm less than the Date goes (all in the dome of the glass), how de
 
 - A soft bend stays in the reflection on the first center link when the watch is seen almost straight on.
 - The brushed steel is a little darker than the GMT-Master II's beside it.
-- The movement's bridges are a little lighter than on photographs.
 - The page says "Reference polished-links", because the kit always writes "Reference" before a version's name.
 - Inherited from the Date: the clasp's slide has no plus mark and short toothed rails.
 

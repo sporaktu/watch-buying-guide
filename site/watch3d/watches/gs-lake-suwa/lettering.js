@@ -25,6 +25,10 @@ const ring = (x, l, r, b, t) => {
 const G = {
   A: [0.72, (x, w, h) => { line(x, h * 0.75, -0.06, w / 2 - h * 0.35, 1.06); line(x, w - h * 0.75, -0.06, w / 2 + h * 0.35, 1.06); line(x, w * 0.2, 0.3, w * 0.8, 0.3); }],
   B: [0.66, (x, w, h) => { line(x, h, -0.1, h, 1.1); bowl(x, h, w - h * 1.6, 1 - h, 0.53); bowl(x, h, w - h, 0.53, h); }],
+  C: [0.7, (x, w, h) => {
+    const cx = w * 0.52, cy = 0.5;
+    x.moveTo(w - h * 1.1, 0.71); bend(x, w - h * 1.1, 0.71, cx, 1 - h, false); bend(x, cx, 1 - h, h, cy, true); bend(x, h, cy, cx, h, false); bend(x, cx, h, w - h * 1.1, 0.29, true);
+  }],
   D: [0.7, (x, w, h) => { line(x, h, -0.1, h, 1.1); bowl(x, h, w - h, 1 - h, h); }],
   E: [0.6, (x, w, h) => { line(x, h, -0.1, h, 1.1); line(x, h, 1 - h, w, 1 - h); line(x, h, 0.53, w * 0.95, 0.53); line(x, h, h, w, h); }],
   G: [0.76, (x, w, h) => {
@@ -32,12 +36,14 @@ const G = {
     x.moveTo(w - h * 1.1, 0.7); bend(x, w - h * 1.1, 0.7, cx, 1 - h, false); bend(x, cx, 1 - h, h, cy, true); bend(x, h, cy, cx, h, false);
     bend(x, cx, h, w - h * 1.6, 0.44, true); line(x, cx + 0.03, 0.44, w - h, 0.44, w - h, -0.1);
   }],
+  H: [0.68, (x, w, h) => { line(x, h, -0.1, h, 1.1); line(x, w - h, -0.1, w - h, 1.1); line(x, h, 0.52, w - h, 0.52); }],
   I: [0, (x, w, h) => line(x, h, -0.1, h, 1.1)],
   J: [0.52, (x, w, h) => { x.moveTo(w - h, 1.1); x.lineTo(w - h, 0.3); bend(x, w - h, 0.3, w / 2, h, false); bend(x, w / 2, h, h, 0.33, true); }],
   K: [0.7, (x, w, h) => { line(x, h, -0.1, h, 1.1); line(x, w - h * 1.6, 1.1, h, 0.36); line(x, w * 0.38, 0.6, w - h, -0.08); }],
   L: [0.55, (x, w, h) => line(x, h, 1.1, h, h, w, h)],
   M: [0.84, (x, w, h) => { line(x, h, -0.1, h, 1.1); line(x, w - h, -0.1, w - h, 1.1); line(x, h * 1.3, 1.06, w / 2, -0.03); line(x, w - h * 1.3, 1.06, w / 2, -0.03); }],
   N: [0.72, (x, w, h) => { line(x, h, -0.1, h, 1.1); line(x, w - h, -0.1, w - h, 1.1); line(x, h * 1.2, 1.03, w - h * 1.2, -0.03); }],
+  O: [0.76, (x, w, h) => ring(x, h, w - h, h, 1 - h)],
   P: [0.64, (x, w, h) => { line(x, h, -0.1, h, 1.1); bowl(x, h, w - h, 1 - h, 0.44); }],
   R: [0.69, (x, w, h) => { line(x, h, -0.1, h, 1.1); bowl(x, h, w - h * 1.2, 1 - h, 0.47); line(x, w * 0.56, 0.47, w - h * 1.15, 0.3, w - h, -0.1); }],
   S: [0.66, (x, w, h) => {
@@ -64,6 +70,7 @@ const G = {
   8: [0.6, (x, w, h) => { ring(x, h * 1.5, w - h * 1.5, 0.53, 1 - h); ring(x, h, w - h, h, 0.53); }],
   9: [0.6, (x, w, h) => { ring(x, h, w - h, 0.38, 1 - h); x.moveTo(w - h, 0.67); x.bezierCurveTo(w - h, 0.2, w * 0.72, h, w * 0.45, h); bend(x, w * 0.45, h, h * 1.3, 0.23, true); }],
   '-': [0.42, (x, w) => line(x, 0, 0.42, w, 0.42)],
+  '.': [0.16, (x, w, h) => line(x, w / 2, -0.1, w / 2, h * 2)],
   ' ': [0.24, () => {}],
 };
 
