@@ -60,6 +60,8 @@ await lib.run(async () => {
   check(horage.notes.join(' ').includes('Duty included, says Horage.') && !horage.notes.join(' ').includes('state tax'), 'and says duty is included');
   same(sum(priceOf('horage-supersede-dual-time'), 4), 6926.48, '', 6926.48, 'Horage Supersede Dual Time');
   same(sum(priceOf('horage-decaflux'), 4), 3688.73, '', 3688.73, 'Horage DecaFlux');
+  same(sum(first('hamilton-cushion-34'), 4), 995, 'tax 39.8', 1034.8, 'Hamilton Cushion 34 mm, Hamilton’s US price');
+  same(sum(first('hamilton-cushion-30'), 4), 995, 'tax 39.8', 1034.8, 'Hamilton Cushion 30 mm, Hamilton’s US price');
   same(sum(first('anordain-model-1-porcelain'), 4), 2810.51, 'duty 351.31, fees 52.08', 3213.9, 'anOrdain Model 1 porcelain, £2,200');
   same(sum(first('anordain-model-1-plum-fume'), 4), 3826.12, 'duty 478.27, fees 52.08', 4356.47, 'anOrdain Model 1 plum fumé, £2,995');
   same(sum(first('baltic-aquascaphe-blue-gilt'), 4), 711.22, 'duty 88.9, fees 18.88, tax 28.45', 847.45, 'Baltic Aquascaphe, €665');
