@@ -20,7 +20,7 @@
 // ones, which are looked at close up; both are sRGB with the metadata dropped.
 
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build } from './data.mjs';
@@ -70,6 +70,11 @@ async function main() {
     if (!fresh(out, src)) jobs.push(async () => { await make(src, out, w0, 82); made++; });
   }));
   await pool(jobs);
+
+  // The Side projects pictures live here too, and are tools/project-picture.mjs's (data/projects.json names them).
+  for (const { picture } of JSON.parse(readFileSync(path.join(repo, 'site', 'data', 'projects.json'), 'utf8')).projects) {
+    for (const f of [`${picture}.webp`, `${picture}-800w.webp`]) want.add(path.join(OUT, f));
+  }
 
   let gone = 0;
   for (const dir of [OUT, path.join(OUT, 'full')]) {

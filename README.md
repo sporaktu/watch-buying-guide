@@ -191,6 +191,28 @@ Every pull request that changes what readers see adds an entry at the top of `si
 
 Preview locally with `python3 -m http.server -d site 8000`, or `node tools/serve.mjs` (port 8780), which compresses what it sends the way GitHub Pages does. `node tools/page-weight.mjs <url>` reports what a page downloads on first load and after scrolling to the end, on a desktop or (with `--profile phone`) a slowed mid-range phone, with its paint times and any console errors, and can save screenshots of every page to compare two versions (`--shots DIR`, then `--compare DIR-A DIR-B`). `node tools/app-check.mjs` checks the installable app: it serves three stamped copies of `site/` in turn, as three deploys, and checks the install, offline use, a page open across a deploy, and reloads after one.
 
+### Taking something down
+
+In a clean checkout of `main`, on a new branch:
+
+```
+node tools/takedown.mjs --watch <id>                     # one 3D watch, and any pick that links to it
+node tools/takedown.mjs --brand-photos <brand>           # every photo of one brand
+node tools/takedown.mjs --photo site/img/<name>.webp     # one photo
+```
+
+Add `--dry-run` to see every file and line that would change and change nothing. Without it the command makes the change, regenerates the data files, pages and share pictures (it needs Chromium and Pillow), and runs the data and share checks. It does not commit. Some watches are refused before anything is written (another watch imports its code; it is on a share picture; it is a benchmark's featured or only build; it lends its price to another watch; or a check reads its page by name). The message says why and what to do by hand. Sentences in `picks.json` or `brands.json` that name the watch do not stop it: it lists them, to reword if they should go too.
+
+Afterwards: read the lines it lists as still naming the thing, look at the share pictures it names, correct the counts of watches and dial designs under Layout after `--watch`, then push, open the pull request and merge when CI passes. The site changes when `main` deploys.
+
+It does not reach:
+- the repository's history, and public forks and clones of it;
+- the repository files that are not the site: research notes, `docs/`, the check tools;
+- words about a brand or a model line that do not use the watch's full name;
+- share pictures that other sites and apps have already copied;
+- copies in Cloudflare's cache and in visitors' browsers, which `cloudflare/_headers` lets live this long after the deploy: pages are checked on each visit; `/watch3d/` files 10 minutes; share pictures (`/og/`) 1 hour, and shown stale for up to a day more while a new one is fetched; photos (`/img/`) and watch stills 1 day, and up to 7 more the same way;
+- the offline copy a visitor's browser holds (`site/sw.js`) until that browser is next online at the site.
+
 ## Security
 
 - Content-Security-Policy is set in a `<meta>` tag (GitHub Pages can't send custom headers): scripts, styles, images and fonts only from this site, no forms, data fetched only from this site (`connect-src 'self'`; the Headquarters page may also ask the map's tile server, and `tools/data.mjs` fails when its policy and `site/js/map-source.js` disagree), and the web manifest and service worker only from this site (`manifest-src 'self'; worker-src 'self'`).

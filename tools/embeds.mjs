@@ -35,6 +35,7 @@ import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-
 import { PAGES, MOVED, pathOf } from '../site/js/pages.js';   // the site's own list
 import { flat, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
 import { LAB } from '../site/js/data/labs.js';
+import { markWords } from '../site/watch3d/kit/mark.js';   // what a made-up version's picture says
 import { SITE_URL, SITE_NAME } from '../site/js/site.js';   // the one setting for the site's address
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -527,7 +528,7 @@ function inputHashes(data) {
   for (const w of watches) {
     out.watches[w.id] = sha(JSON.stringify({ v: CARD_VERSION, id: w.id, name: w.written, cam: PREVIEW_CAM }));
   }
-  for (const m of data.madeUp) out.watches[m.key] = sha(JSON.stringify({ v: CARD_VERSION, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea], cam: PREVIEW_CAM }));
+  for (const m of data.madeUp) out.watches[m.key] = sha(JSON.stringify({ v: CARD_VERSION, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea], mark: markWords({ ...m, reimagined: true }), cam: PREVIEW_CAM }));
   for (const b of brands) {
     if (b.previewKind === 'watch') continue; // reuses watch image
     const pickInfo = b.previewKind === 'pick'
@@ -950,7 +951,7 @@ run(async () => {
   const { watches, brands } = data;
   data.madeUp = await madeUp(watches);
   // The pictures of watches: one of each, and one of each made-up version
-  const cards = [...watches.map((w) => ({ key: w.id, id: w.id })), ...data.madeUp.map((m) => ({ key: m.key, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea] }))];
+  const cards = [...watches.map((w) => ({ key: w.id, id: w.id })), ...data.madeUp.map((m) => ({ key: m.key, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea], mark: markWords({ ...m, reimagined: true }) }))];
   const own = (id) => new Set(['index.html', ...data.madeUp.filter((m) => m.w.id === id).map((m) => m.ref)]);   // what a watch's folder holds
   const counts = {
     watches: watches.length,
@@ -1073,7 +1074,8 @@ run(async () => {
           document.body.style.background = '#e7e7e2';
           document.body.style.overflow = 'hidden';
           const st = document.createElement('style');
-          st.textContent = '#renderStage button, #renderStage select, #renderStage > div { display: none !important; } #renderStage canvas { display: block !important; width: ${CARD_W}px !important; height: ${CARD_H}px !important; }'
+          st.textContent = '#renderStage button, #renderStage select, #renderStage > div, #renderStage > .w3-mark { display: none !important; } #renderStage canvas { display: block !important; width: ${CARD_W}px !important; height: ${CARD_H}px !important; }'
+            + '#madeUp strong { font-weight: 500; }'
             + '#madeUp { position: fixed; left: 0; right: 0; bottom: 0; padding: 18px 40px 20px; background: #18181a; color: #fff; font: 400 26px/1.3 Jost, sans-serif; } #madeUp b { display: block; font-weight: 500; font-size: 38px; } #madeUp[hidden] { display: none; }';
           document.head.appendChild(st);
           const band = document.createElement('div'); band.id = 'madeUp'; band.hidden = true; document.body.append(band);
@@ -1095,7 +1097,7 @@ run(async () => {
             }
             const words = ${JSON.stringify(w.words || null)}, band = document.getElementById('madeUp');
             band.hidden = !words;
-            if (words) { const b = document.createElement('b'); b.textContent = words[0]; band.replaceChildren(b, words[1]); await Promise.all([document.fonts.load('500 38px Jost'), document.fonts.load('400 26px Jost')]); }
+            if (words) { const b = document.createElement('b'); b.textContent = words[0]; const n = document.createElement('strong'); n.textContent = ${JSON.stringify(w.mark || '')} + '. '; band.replaceChildren(b, n, words[1]); await Promise.all([document.fonts.load('500 38px Jost'), document.fonts.load('400 26px Jost')]); }
             window.__stageHandle.stop();
             return window.__stageHandle.about.id + (words ? '--' + window.__stageHandle.model : '');
           })()`);
@@ -1144,13 +1146,14 @@ run(async () => {
 
       // The other pages' cards, each when it is missing or its words change: the words on the left, a picture on the right
       manifest.pages = manifest.pages || {};
-      const photosOf = (names) => names.map((n) => `<i style="background-image:url('${baseUrl}img/${n}.webp')"></i>`).join('');
+      // A list that has lost a name (tools/takedown.mjs) leaves an empty cell.
+      const photosOf = (names, cells) => names.map((n) => `<i style="background-image:url('${baseUrl}img/${n}.webp')"></i>`).join('') + '<i></i>'.repeat(Math.max(0, cells - names.length));
       const links = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8')).links;
       const PICTURE = {
         home: () => `<img src="${baseUrl}og/watch/${HOME_WATCH}.webp">`,
         guide: () => `<ol>${['The brand, or its dealers', 'Discount sites', 'Used'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>`,
-        picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS)}</section>`,
-        brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
+        picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS, 4)}</section>`,
+        brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img), 9)}</section>`,
         hq: () => worldSvgMarkup(data.pins),
         side: () => `<section><img src="${baseUrl}img/${data.projects[0].picture}.webp"></section>`,
         legal: () => `<ol><li><b>1</b>Unofficial</li><li><b>2</b>Not affiliated with any brand shown</li><li><b>3</b>Credit links and screenshots</li></ol>`,
@@ -1186,7 +1189,7 @@ run(async () => {
           .hq div b{grid-column:1/-1;align-self:center} .hq h1{margin:0 0 0 -5px;font-size:92px} .hq p{font-size:24px;padding-bottom:2px}
         </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div>${id === 'hq' ? '<small>© OpenStreetMap contributors</small>' : ''}</body></html>`;
         await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
-        await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
+        await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i[style]')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
         const shot = await page.send('Page.captureScreenshot', { format: 'png' });
         pngToWebp(Buffer.from(shot.data, 'base64'), out, 86);
         manifest.pages[id] = { input: wantInputs.pages[id], sha: sha(readFileSync(out)) };
