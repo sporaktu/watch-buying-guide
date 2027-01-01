@@ -5,6 +5,7 @@
 //   SLOPE   the bezel's slopes and the ring on them: tones read round Hamilton's front of H36129730, by the direction a front view mirrors there
 //   BODY    the bowed flank and the lugs: light above, a dark horizon, a paler floor
 //   ROUND   crown and buckle: broad stripes of light and dark
+//   END     the crown's outer face: pale all over, a little lighter above
 //   PLATE   the flat back: one slow run from light to gray, so that the face is never one even tone
 //
 // The rooms stand still while the camera goes round, so their lights slide over the metal. In the display case families/datejust/caselight.js
@@ -39,15 +40,19 @@ const SLOPE = `${HELP}
 float room( vec3 d ) {
   float low = lowOf( d ), v = around( turnOf( d ) + 0.5 * ( low - 88.0 ) );
   v = mix( v, 1.25, 0.55 * ( 1.0 - smoothstep( 20.0, 52.0, low ) ) );
+  // tipped towards the eye a side mirrors the upper half of the room, and on Hamilton's slanted pictures a crisp dark patch lies there
+  v *= 1.0 - 0.88 * ( 1.0 - smoothstep( 64.0, 80.0, low ) ) * band( mod( turnOf( d ), 90.0 ), 32.0, 47.0, 2.5 );
   return v * mix( 1.0, 0.45, smoothstep( 108.0, 135.0, low ) );
 }`;
 const BODY = `${HELP}
 float room( vec3 d ) {
-  float low = lowOf( d ), a = turnOf( d ), v = mix( 1.55, 1.05, smoothstep( 18.0, 70.0, low ) );
-  v *= 1.0 - 0.5 * band( mod( a + 0.5 * low + 8.0, 90.0 ), 30.0, 47.0, 7.0 );
-  v = mix( v, 0.07, smoothstep( 76.0, 86.0, low ) );
-  v = mix( v, 0.95, smoothstep( 97.0, 106.0, low ) );
-  return mix( v, 0.5, smoothstep( 128.0, 165.0, low ) );
+  float low = lowOf( d ), a = turnOf( d ), v = mix( 1.65, 1.15, smoothstep( 18.0, 66.0, low ) );
+  v *= 1.0 - 0.8 * band( mod( a + 0.5 * low + 8.0, 90.0 ), 30.0, 45.0, 3.5 );
+  v = mix( v, 0.05, smoothstep( 77.0, 83.0, low ) );
+  v = mix( v, 1.4, smoothstep( 97.0, 101.0, low ) );
+  v *= 1.0 - 0.8 * smoothstep( 95.0, 103.0, low ) * band( mod( a + 8.0, 90.0 ), 32.0, 46.0, 3.0 );
+  v = mix( v, 0.1, smoothstep( 129.0, 134.0, low ) );
+  return mix( v, 0.6, smoothstep( 144.0, 158.0, low ) );
 }`;
 const ROUND = `${HELP}
 float room( vec3 d ) {
@@ -59,6 +64,9 @@ float room( vec3 d ) {
   float u = degrees( atan( 0.8 * d.y + 0.6 * d.x, abs( d.z ) + 0.0001 ) ), w = 0.5 + 0.5 * sin( radians( u * 9.0 + 35.0 ) );
   return mix( 0.5, 1.35, w * w * ( 3.0 - 2.0 * w ) );
 }`;
+
+const END = `${HELP}
+float room( vec3 d ) { return mix( 1.05, 1.6, smoothstep( - 0.75, 0.75, 0.8 * d.y + 0.5 * d.z ) ); }`;
 
 function baked(renderer, room, side) {
   const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene(), ball = new THREE.SphereGeometry(50, 48, 32);
@@ -74,9 +82,9 @@ function baked(renderer, room, side) {
   return target;
 }
 
-/** The rooms: { slope, body, round, plate }, each { map, text }: the map to mirror, and the room as text for the display case. */
+/** The rooms: { slope, body, round, plate, end }, each { map, text }: the map to mirror, and the room as text for the display case. */
 export function makeRooms(renderer) {
   const made = [], out = {};
-  for (const [name, text, side] of [['slope', SLOPE, 512], ['body', BODY, 512], ['round', ROUND, 256], ['plate', PLATE, 256]]) { const t = baked(renderer, text, side); made.push(t); out[name] = { map: t.texture, text }; }
+  for (const [name, text, side] of [['slope', SLOPE, 512], ['body', BODY, 512], ['round', ROUND, 256], ['plate', PLATE, 256], ['end', END, 128]]) { const t = baked(renderer, text, side); made.push(t); out[name] = { map: t.texture, text }; }
   return { ...out, dispose() { for (const t of made) t.dispose(); } };
 }

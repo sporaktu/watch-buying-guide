@@ -10,9 +10,9 @@ import { makeRooms } from './rooms.js';
 // metals, so the yellow could be read against the steel pixel by pixel [R]: 114,000 pixels of bezel and case, off by 4 of 255 on average.
 const PVD = { dark: [1.0, 0.53, 0.21], low: [1.85, 1.16, 0.42], high: [1.03, 0.87, 0.35], from: [0, 0, 0] };
 const GLARE = 0.75;              // the share of the studio's hard lamps taken off: they lay one white sheet over a flat face
-const IN_CASE = { slope: 3.5, body: 2.6, round: 2.3, plate: 2.3 };      // the display case keeps a dim copy of each room: how much brighter than the Datejust's [E]
+const IN_CASE = { slope: 3.5, body: 2.6, round: 2.3, plate: 2.3, end: 7 };      // the display case keeps a dim copy of each room: how much brighter than the Datejust's [E]
 
-/** { steel, pvd }, each { polished, slope, flank, lug, plate, round, inner, sunk }, and rooms. sunk: the bottom of an engraved letter. */
+/** { steel, pvd }, each { polished, slope, flank, lug, plate, round, end, inner, sunk }, and rooms. end: the crown's outer face; sunk: the bottom of an engraved letter. */
 export function makeTrims(M, renderer) {
   const rooms = makeRooms(renderer);
   const like = (room, rough, gold, { sparkle = 0.8 } = {}) => {
@@ -23,7 +23,7 @@ export function makeTrims(M, renderer) {
     return gold ? golden(m, 'hamilton cushion', null, PVD) : m;
   };
   const set = (gold) => ({
-    polished: like('body', 0.055, gold), slope: like('slope', 0.045, gold), flank: like('body', 0.05, gold), lug: like('body', 0.055, gold), plate: like('plate', 0.05, gold), round: like('round', 0.06, gold),
+    polished: like('body', 0.055, gold), slope: like('slope', 0.045, gold), flank: like('body', 0.05, gold), lug: like('body', 0.055, gold), plate: like('plate', 0.05, gold), round: like('round', 0.06, gold), end: like('end', 0.13, gold, { sparkle: 0.3 }),
     inner: like('body', 0.3, gold, { sparkle: 0.3 }), sunk: like('plate', 0.5, gold, { sparkle: 0.2 }),
   });
   const trims = { steel: set(false), pvd: set(true), rooms };

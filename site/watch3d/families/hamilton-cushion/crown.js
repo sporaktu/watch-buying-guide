@@ -50,9 +50,9 @@ export default (size) => ({
     neck.grid([cone(BACK[1][0], BACK[1][1], 9), cone(BACK[0][0], BACK[1][1] - 0.02, 9)], { closed: true, flip: true });
     neck.grid([cone(BACK[0][0], BACK[1][1] - 0.02, 0), cone(BACK[0][0], BACK[0][1] - 0.3, 0)], { closed: true, flip: true });
     // the star's matt floor gives back about half the light of the dome round it [R]
-    const matt = twin(T.sunk); matt.onBeforeRender = T.sunk.onBeforeRender; matt.color.multiplyScalar(0.5);
+    const matt = twin(T.end); matt.onBeforeRender = T.end.onBeforeRender; matt.roughness = 0.5; matt.color.multiplyScalar(0.45);
     const add = (name, part, material) => { const g = new THREE.Mesh(part.geometry(), material); g.name = name; g.castShadow = g.receiveShadow = true; group.add(g); };
-    add('crown', body, T.round); add('crown cone', neck, T.polished); add('crown dome', cap, T.polished); add('crown star', star, matt);
+    add('crown', body, T.round); add('crown cone', neck, T.polished); add('crown dome', cap, T.end); add('crown star', star, matt);
     return { group, dispose() { matt.dispose(); } };
   },
 });
