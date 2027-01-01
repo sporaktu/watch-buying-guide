@@ -97,12 +97,18 @@ export function figures(field, { s0, c, turned = false }, lands = []) {
 // ---- the fixed parts
 export const R_C = 9.06;                    // [R] the train bridges' edge
 export const R_B = 11.45, R_P = 12.45;      // NOT IN DIMS: the ring's edge (plateMvR has 11.65) and, a step lower, the plate's grained border, which dims.js has no figure for [R] back-tt.png
-export const BARREL = { at: [-1.85, 6.65], r: 3.46 }, LEFT = { at: [-5.65, 4.3], r: 2.0 }, REV = { at: [-1.67, 3.05], r: 1.2, hole: 1.42 };
+export const BARREL = { at: [-1.85, 6.65], r: 3.46 }, LEFT = { at: [-5.65, 4.3], r: 2.0 }, REV = { at: [-1.67, 3.05], r: 1.09, hole: 1.25 };
 export const THIRD = { at: [4.9, -2.8], r: 3.15 }, FOURTH = { at: [-2.0, 0.3], r: 2.15 };       // behind the slot by H1837 and at the lower right edge; FOURTH: its teeth show over the balance [E]
 export const BAL = { at: [-4.93, -4.15], r: 3.88 };
 const LOBE = [[-5.98, 0.3], [-5.52, 0.85], [-5.42, 1.4], [-5.58, 1.95], [-6.05, 2.4], [-6.72, 2.62], [-7.2, 2.48], [-7.62, 2.08], [-8.5, 1.12], [-8.98, 0.95]];
-export const TRAIN = soft([[9.05, 0.15], [6.2, -0.2], [3.5, -0.5], [1.5, -0.9], [-2, -0.6], [-3.4, -0.06], [-5.98, -0.05], ...LOBE, ...arcs(R_C, 173.6, 151, [0, 0], 2), [-7.4, 4.72], [-6.98, 5.2], [-6.66, 5.85], ...arcs(R_C, 136, 1.2, [0, 0], 2)], 0.22);
+// Under the rotor's hub the bridge bulges round the axis [R] movement-parts-revolution-5, the bridge by itself
+export const TRAIN = soft([[9.05, 0.15], [6.2, -0.2], [3.5, -0.5], ...arcs(2.86, -13, -174, [0, 0], 4), [-3.4, -0.06], [-5.98, -0.05], ...LOBE, ...arcs(R_C, 173.6, 151, [0, 0], 2), [-7.4, 4.72], [-6.98, 5.2], [-6.66, 5.85], ...arcs(R_C, 136, 1.2, [0, 0], 2)], 0.22);
 export const RIGHT = soft([[-0.72, -2.8], [-0.72, -6.2], [-0.52, -6.6], [1.05, -8.0], [1.28, -8.35], [1.28, -8.96], ...arcs(R_C, -81.5, -41, [0, 0], 2), ...[[8.7, -39.6], [8.46, -36], [8.36, -30], [8.46, -24], [8.7, -20.4]].map(([q, a]) => polar(q, a)), ...arcs(R_C, -19, -2, [0, 0], 2), [6.2, -0.65], [5.6, -0.95], [4.6, -1.95], [3, -2], [1.8, -2.4]], 0.22);
+/** [R] The round sink the rotor's pinion turns in, run together with the small wheel's own. 50 teeth against 20 over the 3.48 between them: pitch circles of 2.49 and 0.99. */
+export const SINK = 2.7, SINKS = (() => {
+  const d = Math.hypot(...REV.at), to = Math.atan2(REV.at[1], REV.at[0]) / RAD, k = (d * d + SINK ** 2 - REV.hole ** 2) / (2 * d), a = Math.acos(k / SINK) / RAD, b = Math.acos((d - k) / REV.hole) / RAD;
+  return [...arcs(SINK, to + a, to + 360 - a, [0, 0], 4), ...arcs(REV.hole, to + 180 + b, to + 540 - b, REV.at, 8).slice(1, -1)];
+})();
 const SCREW_C = [-2.03, -8.98];
 export const COCK = cut(ccw(soft([[-4.3, -4.0], [-3.4, -4.45], [0.7, -8.5], [0.8, -8.85], [0.58, -9.06], [-1.3, -8.96], ...arcs(0.7, 12, 148, SCREW_C, 12), [-2.78, -8.5], [-3.6, -8.2], [-3.69, -8.0], [-3.69, -7.42], [-4.0, -6.92], [-5.1, -5.86], [-5.3, -5.0]], 0.2)), circle(BAL.at, 1.2, 60), true)[0];
 export const HEAD = soft([...arcs(1.53, -160, 92, BAL.at, 5), [-6.3, -2.74], [-7.0, -2.42], [-7.35, -2.45], [-7.62, -2.85], [-7.4, -3.55], [-6.95, -4.2]], 0.4);
@@ -137,6 +143,12 @@ const side = [[-10.97, -0.08], [-10.4, -0.13], [-9.95, -0.45], [-9.66, -1.0], [-
 export const WEB = soft([...side, ...arcs(ROTOR.hub, 200, -20, [0, 0], 3), ...flip(side), ...arcs(ROTOR.face, -0.4, -179.6, [0, 0], 2).slice(1, -1)], 0.4);
 /** Where the rim's rounded end lies at radius r: its height. */
 export const tipY = (r) => -0.08 - 1.25 * Math.max(0, (r - 11.15) / 1.47) ** 2.2;
+/** [E] The heavy part of the rotor, under its rim: from the step at about 9.3 out to the lip (the step as on the VMF 3002, the same maker's sister calibre). */
+export const STEP = 9.3, WEIGHT = (() => {
+  const out = [[-9.2, -1.55], [-9.32, -1.48], [-9.66, -1.0], [-9.95, -0.45], [-10.4, -0.13], [-10.97, -0.08], ...Array.from({ length: 9 }, (_, i) => { const r = 11.15 + (ROTOR.lip - 11.15) * i / 8, y = tipY(r); return [-Math.sqrt(r * r - y * y), y]; })];
+  const a = Math.atan2(out[0][1], out[0][0]) / RAD + 360, e = out[out.length - 1], b = Math.atan2(e[1], e[0]) / RAD + 360;
+  return [...arcs(STEP, a, 540 - a, [0, 0], 2), ...flip(out).reverse().slice(1), ...arcs(ROTOR.lip, 540 - b, b, [0, 0], 2).slice(1, -1), ...out.slice(1).reverse()];
+})();
 const cusp = [[-9.7, -2.06], [-5.05, -3.4], [-3.5, -2.13], [-3.0, -2.13]];
 export const FIELD = soft([...cusp, ...arcs(ROTOR.inner, 219, 321, [0, 0], 3), ...flip(cusp), ...arcs(ROTOR.groove, -13.2, -166.8, [0, 0], 2)], 0.3);
 export const FRAME = [[-3.93, -4.63], [3.93, -4.63], [3.93, -6.83], [2.21, -6.83], [2.21, -8.0], [-2.21, -8.0], [-2.21, -6.83], [-3.93, -6.83]];

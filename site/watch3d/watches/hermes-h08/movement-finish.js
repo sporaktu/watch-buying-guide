@@ -17,6 +17,7 @@ export function makeMetals(M) {
     pearl: tag(K.perlage({ pitch: 1.05, spot: 1.05, dish: 0.08, tone: 0.1, color: 0xc4c4c6, roughness: 0.42, anisotropy: 0.6 }), 0.72),
     ray: tag(K.sunburst({ rays: 520, color: 0xd4d4d6, roughness: 0.3 }), 0.9),
     gold: tag(K.grain({ centre: [0, 0], fine: 0.05, color: 0xf0c470, roughness: 0.27, relief: 0.05, tone: 0.12, anisotropy: 0.5 }), 0.95),
+    sink: tag(K.grain({ centre: [0, 0], fine: 0.05, color: 0xaab0ac, roughness: 0.36, relief: 0.05, tone: 0.12, anisotropy: 0.6 }), 0.8),      // [R] circular, a little greener than the bridge
     steel: plain(0xc9c9cc, 0.3, 0.9),
     dark: tag(new THREE.MeshStandardMaterial({ color: 0x232326, metalness: 0.4, roughness: 0.55 }), 0.8),
     stone: tag(new THREE.MeshPhysicalMaterial({ color: 0x7a2a9c, metalness: 0.45, roughness: 0.14, ior: 1.77, clearcoat: 0.35, clearcoatRoughness: 0.05, emissive: 0x2c0838, emissiveIntensity: 0.2 }), 0.9),

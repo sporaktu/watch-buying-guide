@@ -83,15 +83,16 @@ export async function measure(id, ref = null) {
   const turn = (q) => Math.hypot((q % N + 0.5) * PITCH - REACH - axis[0], (Math.floor(q / N) + 0.5) * PITCH - REACH - axis[1]);
   let edge = 0, top = Infinity; for (let q = 0; q < N * N; q++) if (R.near[q] < Infinity) { edge = Math.max(edge, turn(q)); top = Math.min(top, R.near[q]); }
   if (rotor.length && edge > 2) {
-    const bins = Math.ceil(edge / 0.25), thick = Array.from({ length: bins }, () => []), face = Array.from({ length: bins }, () => []), under = new Float64Array(bins).fill(-Infinity), over = new Float64Array(bins).fill(Infinity);
-    for (let q = 0; q < N * N; q++) { const r = turn(q), b = Math.floor(r / 0.25); if (b >= bins) continue;
-      if (R.near[q] < Infinity) { thick[b].push(R.far[q] - R.near[q]); face[b].push(R.near[q]); under[b] = Math.max(under[b], R.far[q]); } if (r < edge - 0.06 && O.near[q] < over[b] && O.near[q] > top + 0.02) over[b] = O.near[q]; }      // the back's own ring stands before the rotor, not under it
+    const bins = Math.ceil(edge / 0.25), thick = Array.from({ length: bins }, () => []), face = Array.from({ length: bins }, () => []), FINE = 0.08, rings = Math.ceil(edge / FINE) + 1, under = new Float64Array(rings).fill(-Infinity), over = new Float64Array(rings).fill(Infinity);   // the air is taken in finer rings: a weight may begin 0.15 mm outside a bridge's edge
+    for (let q = 0; q < N * N; q++) { const r = turn(q), b = Math.floor(r / 0.25), f = Math.floor(r / FINE); if (b >= bins) continue;
+      if (R.near[q] < Infinity) { thick[b].push(R.far[q] - R.near[q]); face[b].push(R.near[q]); under[f] = Math.max(under[f], R.far[q]); } if (r < edge - 0.06 && O.near[q] < over[f] && O.near[q] > top + 0.02) over[f] = O.near[q]; }      // the back's own ring stands before the rotor, not under it
     // a rotor drawn without its underside is only as thick as its walls say: cells with one face alone are left out
     const solid = (list) => list.filter((t) => t > 0.02), band_ = (a, b) => { const t = []; for (let k = Math.floor(a * bins); k < Math.min(bins, Math.ceil(b * bins)); k++) t.push(...solid(thick[k])); return r3(mid(t, 0.9)); };   // the most it comes to: a bevel's cells say less
     const cells = thick.flat(), closed = solid(cells).length / cells.length;
-    const profile = []; for (let k = 0; k < bins; k++) if (thick[k].length) profile.push([r3((k + 0.5) * 0.25), r3(mid(face[k]) - glass), r3(mid(solid(thick[k]), 0.9)), r3(over[k] - under[k])]);
+    const airAt = (k) => { let g = Infinity; for (let f = 0; f < rings; f++) if (Math.floor((f + 0.5) * FINE / 0.25) === k && over[f] < Infinity && under[f] > -Infinity) g = Math.min(g, over[f] - under[f]); return g; };
+    const profile = []; for (let k = 0; k < bins; k++) if (thick[k].length) profile.push([r3((k + 0.5) * 0.25), r3(mid(face[k]) - glass), r3(mid(solid(thick[k]), 0.9)), r3(airAt(k))]);
     const gaps = profile.filter(([r]) => r > 0.32 * edge).map((p) => p[3]).filter((g) => g != null);
-    out.rotor = { axis: axis.map(r3), radius: r3(edge), face: r3(top - glass), plate: band_(0.4, 0.75), rim: band_(0.9, 0.98), gap: r3(Math.min(...gaps)), gapMid: r3(mid(gaps)), thickest: r3(Math.max(...profile.map((p) => p[2] ?? 0))), underside: closed > 0.5, parts: [...new Set(rotor.map((m) => m.name))].slice(0, 12), profile };
+    out.rotor = { axis: axis.map(r3), radius: r3(edge), face: r3(top - glass), plate: band_(0.4, 0.7), rim: band_(0.9, 0.98), gap: r3(Math.min(...gaps)), gapMid: r3(mid(gaps)), thickest: r3(Math.max(...profile.map((p) => p[2] ?? 0))), underside: closed > 0.5, parts: [...new Set(rotor.map((m) => m.name))].slice(0, 12), profile };
   }
   // the works without the rotor
   const d = []; for (let q = 0; q < N * N; q++) if (radius(q) < window_ && O.near[q] < Infinity) d.push(O.near[q] - glass);

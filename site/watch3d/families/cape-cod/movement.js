@@ -3,13 +3,15 @@
 //
 // Everything is thought from behind with 12 up: u to the right (which is -x), v up, w towards the viewer, so w is -z. The group is
 // turned at the end. Places are [R], solved from two press pictures of the titanium watch together, whose cameras agree on every jewel
-// and screw to 0.05 mm; the pin in the middle comes out at 0, 0. Heights are how deep each part SEEMS to lie behind the glass, as the
-// pictures show it: the model's glass bends no light, so this is what lays the parts over the pictures from any side.
+// and screw to 0.05 mm; the pin in the middle comes out at 0, 0. Heights were solved again from the same two pictures on 31 December 2026
+// (NOTES.md has the table); a flat glass shifts all that lies under it alike, so how the parts lie to each other is not touched by it.
 // Never seen on any picture [E]: the bridge right of the middle and the plate under the rotor, which come into view when the rotor
-// hangs. They go on as they begin, without jewels, screws or words of their own.
+// hangs. They go on as they begin, without jewels, screws or words of their own. The sink and the boss under the rotor's bearing are those of the
+// H1837, the same maker's calibre of the same layout, whose bridge was photographed by itself.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, merge, polyArea } from '../../kit/geo.js';
 import { makeFinishes, plate, wheel, jewel, screw, hairspring, beat, rotorSwing, ringPts, gearOutline } from '../../kit/finishes.js';
+import { movementShade } from '../../kit/movement-shade.js';
 import { LETTERS, inset, line, stroke, between } from './numerals.js';
 
 // ------------------------------------------------------------------------------------------ outlines
@@ -141,12 +143,17 @@ function pattern(free, [x0, y0, x1, y1], from, lying) {
 }
 
 // ------------------------------------------------------------------------------------------ what the pictures give
-// depths behind the plane of the corner screws (D.screwZ), as they seem
-const DEEP = { rotor: 0.6, relief: 0.075, rotorUnder: 0.74, bridge: 0.82, bridgeUnder: 1.36, tongue: 0.92, cock: 1.02, cockUnder: 1.45, plate: 1.85, wheel: 1.88, floor: 2.75 };
+// depths behind the plane of the corner screws (D.screwZ). The rotor's is from the pictures against those screws, the others are told from the rotor's
+const DEEP = { rotor: 0.6, relief: 0.075, rotorUnder: 0.95, bridge: 1.38, bridgeUnder: 2.16, tongue: 1.48, cock: 1.56, cockUnder: 2.1, plate: 2.2, balance: 2.48, floor: 3.4 };
 const BRIDGE_R = 9.42, FOOT_R = 9.5, PLATE_R = 11.67;
 const BALANCE = [-5.18, -4.41], JEWELS = [[[-1.94, 6.92], 0.47], [[-5.9, 4.5], 0.4], [[-5.24, 2.32], 0.4], [[0.04, -6.28], 0.44], [[3.33, -6.32], 0.44]];
 const LAND = 0.24;       // the plain round left beside a jewel's sink
 const CROWN_SCREW = [-6.73, 1.23], STEM_SCREW = [-8.62, -0.04], SMALL = [-1.87, 3.28];
+// the round sink the rotor's pinion turns in, run together with the small wheel's own. 50 teeth against 20 over the 3.78 between them: pitch circles of 2.70 and 1.08
+const SINK = 2.88, SMALL_R = 1.3, SINKS = (() => {
+  const d = Math.hypot(...SMALL), to = Math.atan2(SMALL[1], SMALL[0]) / DEG, k = (d * d + SINK ** 2 - SMALL_R ** 2) / (2 * d), a = Math.acos(k / SINK) / DEG, b = Math.acos((d - k) / SMALL_R) / DEG;
+  return [...bow(SINK, to + a, to + 360 - a, [0, 0], 4), ...bow(SMALL_R, to + 180 + b, to + 540 - b, SMALL, 8).slice(1, -1)];
+})();
 // screws in the plate: centre, radius of the head, of its hole, the slot's direction
 const SCREWS = [[[-6.84, 8.05], 0.62, 0.72, 86], [[-10.94, 1.66], 0.38, 0.43, 88], [[-10.27, -2.72], 0.56, 0.7, -22], [[-3.71, -10.42], 0.94, 1.05, 32], [[-2.23, -9.47], 0.57, 0.64, 84], [[-1.42, -10.65], 0.5, 0.62, 30]];
 const PINS = [[-5.17, -9.67], [0.12, -10.87]];
@@ -192,7 +199,7 @@ function shapes() {
   // the great bridge: from the notch of the stem's screw up its left edge, a bite over the small wheel, the circle all the way round [E
   // where the rotor hides it], the slanting edge beside the cock, and back under the rotor's hub to the balance
   const bridge = loop(flow([[-9.39, 0.76, 1], [-9.24, 1.87], [-9.04, 2.87], [-8.74, 3.75], [-8.34, 4.45], [-8.06, 4.84, 1], [-7.6, 4.93], [-7.18, 5.28], [-6.88, 5.85], [-6.82, 6.5, 1]]),
-    bow(BRIDGE_R, 136.4, -82.4), [[1.2, -8.94], [-0.66, -6.86], [-0.78, -6.62], [-0.78, -2.4]], bow(1.1, 180, 90, [0.32, -1.3], 15), [[-1.2, -0.12], [-1.9, -0.06]],
+    bow(BRIDGE_R, 136.4, -82.4), [[1.2, -8.94], [-0.66, -6.86], [-0.78, -6.62], [-0.78, -2.94]], bow(3.02, 254.8, 181.2, [0, 0], 4),
     flow([[-3.7, -0.06], [-6.7, -0.06, 1], [-7.12, -0.12], [-7.45, -0.4], [-7.75, -0.86], [-8.3, -1.42], [-8.75, -1.95], [-8.98, -2.27, 1]]), [[-9.03, -2.33], [-9.1, -2.35], [-9.17, -2.32]], flow([[-9.21, -2.25, 1], [-9.32, -1.6], [-9.42, -0.9, 1]]),
     [[-8.6, -0.88]], bow(0.84, -90, 90, STEM_SCREW, 9));
   // the foot of the cock, slanting along the great bridge, hollowed for a screw
@@ -225,13 +232,13 @@ export default (size) => ({
       land: lit(F.sunburst({ rays: 520, color: 0xd6d7d9, roughness: 0.3, tone: 0.2, relief: 0.07 })), matt: plain(0xa6a7ab, 0.55), pale: plain(0xc9cacd, 0.6), black: plain(0x34353a, 0.12), edge: plain(0xd2d4d7, 0.16), wall: plain(0x9b9da2, 0.3), hold: plain(0x4d4c50, 0.5),
       ring: lit(F.grain({ color: 0xb4b5b9, roughness: 0.34 })), floor: lit(F.snail({ arms: 9, twist: 0.5, color: 0x9fa0a4, roughness: 0.36, centre: BALANCE })), brushed: lit(F.brushed({ angle: -30 * DEG, color: 0xd4d5d8, roughness: 0.28 })),
       steel: plain(0xc3c5c9, 0.24), dark: keep(new THREE.MeshStandardMaterial({ color: 0x141518, metalness: 0.4, roughness: 0.7 })), grey: plain(0x6f7175, 0.36), gilt: lit(F.grain({ color: 0xd8ae7e, roughness: 0.27 })),
-      ruby: keep(F.ruby), disc: lit(F.sunburst({ rays: 420, color: 0xbfc1c5, roughness: 0.24, tone: 0.24 })),
+      ruby: keep(F.ruby), sink: lit(F.grain({ color: 0xaab0ac, roughness: 0.36 })), disc: lit(F.sunburst({ rays: 420, color: 0xbfc1c5, roughness: 0.24, tone: 0.24 })),
     };
     mats.ruby.color.set(0x560930); mats.ruby.emissive.set(0x2a0418);
     for (const m of [F.gold, F.rose, F.blued, F.shadow]) keep(m);
     const still = Object.fromEntries(Object.keys(mats).map((k) => [k, []])), put = (p, top) => { still[top].push(p.top); still.edge.push(p.edge); };
-    const disc = (c, r, w, mat = 'dark') => still[mat].push(sheet(ringPts(r, 36, ...c), w));
-    const drive = (c, r, w0, w1, deg, slot = 0.13) => { const s = screw(c, r, w0, w1, deg, { slot }), N = s.head.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getZ(i) > 0.9) { const x = N.getX(i) * 0.2, y = N.getY(i) * 0.2; N.setXYZ(i, x, y, Math.sqrt(1 - x * x - y * y)); } still.steel.push(s.head); still.grey.push(s.slot); };
+    const disc = (c, r, w, mat = 'dark', to = still) => to[mat].push(sheet(ringPts(r, 36, ...c), w));
+    const drive = (c, r, w0, w1, deg, slot = 0.13, to = still) => { const s = screw(c, r, w0, w1, deg, { slot }), N = s.head.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getZ(i) > 0.9) { const x = N.getX(i) * 0.2, y = N.getY(i) * 0.2; N.setXYZ(i, x, y, Math.sqrt(1 - x * x - y * y)); } to.steel.push(s.head); to.grey.push(s.slot); };
     const stone = (c, r, w) => { const j = jewel(c, r, w, { segs: 28 }); still.ruby.push(j.stone); still.edge.push(j.pivot); };
 
     // --- a bridge: its top with the hollows cut out of it, a matt sheet under them, polished sinks
@@ -249,11 +256,15 @@ export default (size) => ({
 
     // the great bridge
     const crownSink = [[CROWN_SCREW, 0.88], [[-7.12, 1.72], 0.9]], bed = crownSink.map(([c, r]) => ((x, y) => Math.hypot(x - c[0], y - c[1]) - r)), pear = contours((x, y) => Math.min(bed[0](x, y), bed[1](x, y)), [-8.4, 0, -5.6, 3], 0.05, 0.004)[0];
-    const sinks = [...JEWELS.map(([c, r]) => [c, r + 0.02, r > 0.45 ? 0.17 : 0.12]), [SMALL, 1.3, 0.09]], keepOff = [...JEWELS.map(([c, r]) => [c, r + LAND]), [SMALL, 1.42], ...crownSink.map(([c, r]) => [c, r + 0.12]), [STEM_SCREW, 0.98]];
+    const sinks = JEWELS.map(([c, r]) => [c, r + 0.02, r > 0.45 ? 0.17 : 0.12]), keepOff = [...JEWELS.map(([c, r]) => [c, r + LAND]), [SMALL, 1.42], [[0, 0], 3.12], ...crownSink.map(([c, r]) => [c, r + 0.12]), [STEM_SCREW, 0.98]];
     const cells = pattern(free(S.bridge, keepOff), [-9.5, -9.5, 9.5, 9.5], [-4 * TILE, 5 * TILE], true);
-    top('great bridge', S.bridge, Z.bridge, Z.bridgeUnder, { sinks, cells, deep: [pear] });
+    top('great bridge', S.bridge, Z.bridge, Z.bridgeUnder, { sinks, cells, deep: [pear, SINKS] });
     still.ring.push(sheet(inset(pear, -0.03), Z.bridge - 0.42));
     for (const [c, r] of JEWELS) { stone(c, r, Z.bridge - 0.12); disc(c, r + 0.05, Z.bridge - 0.3); }
+    // the sinks' turned floors, and the polished boss the rotor's bearing is screwed to, round the middle's stone
+    { const f = Z.bridge - 0.3, taps = [98, 218, 338].map((a) => rad(0.86, a)), boss = plate(ringPts(1.4, 72), { holes: [ringPts(0.37, 32), ...taps.map((c) => ringPts(0.2, 20, ...c))], z0: f - 0.02, z1: Z.bridge, bevel: 0.07, holeBevel: 0.03 });
+      still.sink.push(sheet(ringPts(SINK + 0.03, 90), f, [ringPts(1.34, 60)]), sheet(ringPts(SMALL_R + 0.03, 48, ...SMALL), f - 0.06)); still.disc.push(boss.top); still.edge.push(boss.edge);
+      for (const c of taps) disc(c, 0.22, f); stone([0, 0], 0.34, Z.bridge - 0.03); }
     // the screw of the ratchet wheel, with three slots because it turns the other way
     { const [c, r] = [CROWN_SCREW, 0.82], cuts = [-0.36, 0.02, 0.4].map((y) => [y - 0.055, y + 0.055]), a = 14 * DEG, spin = ([x, y]) => [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)];
       const slices = [[-r + 0.004, cuts[0][0]], [cuts[0][1], cuts[1][0]], [cuts[1][1], cuts[2][0]], [cuts[2][1], r - 0.004]];
@@ -308,15 +319,15 @@ export default (size) => ({
     still.brushed.push(sheet(ringPts(3.8, 72, ...barrel), Z.plate - 0.34));
     // the small one in its round opening, on a steel core; and the wheels of which only a few teeth show
     const small = turning(SMALL, 'small wheel');
-    small.add(mesh(join([...teeth(1.07, 24, 0.22, Z.bridge - 0.42, Z.bridge - 0.3, [ringPts(0.5, 32)]), turned([[[0.62, Z.bridge - 0.3], [0.6, Z.bridge - 0.26]], [[0.6, Z.bridge - 0.26], [0.5, Z.bridge - 0.26]], [[0.5, Z.bridge - 0.26], [0.5, Z.bridge - 0.42]]], [0, 0], 40)]), mats.gilt, 'small wheel'));
-    disc(SMALL, 1.36, Z.bridge - 0.52); drive(SMALL, 0.46, Z.bridge - 0.5, Z.bridge - 0.32, 78);
+    small.add(mesh(join([...teeth(1.17, 20, 0.2, Z.bridge - 0.3, Z.bridge - 0.18, [ringPts(0.5, 32)]), turned([[[0.62, Z.bridge - 0.18], [0.6, Z.bridge - 0.14]], [[0.6, Z.bridge - 0.14], [0.5, Z.bridge - 0.14]], [[0.5, Z.bridge - 0.14], [0.5, Z.bridge - 0.3]]], [0, 0], 40)]), mats.gilt, 'small wheel'));
+    drive(SMALL, 0.46, Z.bridge - 0.36, Z.bridge - 0.2, 78);
     still.gilt.push(...teeth(2.22, 42, 0.24, Z.bridgeUnder - 0.16, Z.bridgeUnder - 0.04).map((g) => g.translate(-5.9, 4.5, 0)), ...teeth(3.3, 84, 0.24, Z.bridgeUnder - 0.36, Z.bridgeUnder - 0.24).map((g) => g.translate(-2.5, 1.95, 0)));
     // the wheel on the stem, seen from its edge
     { const list = []; for (let i = -7; i <= 7; i++) { const a = i * 11.5 * DEG, v = 0.11 + 0.98 * Math.sin(a), w = Z.plate - 0.62 + 0.56 * Math.cos(a), h = 0.075 * Math.cos(a) + 0.01; list.push(plate([[-10.04, v - h], [-9.64, v - h], [-9.64, v + h], [-10.04, v + h]], { z0: w - 0.2, z1: w, bevel: 0.02 })); } for (const p of list) still.grey.push(p.top, p.edge); }
     still.dark.push(sheet([[-10.2, -1.1], [-9.5, -1.1], [-9.5, 1.3], [-10.2, 1.3]], Z.plate - 0.66));
 
     // --- the balance: a gilt ring on four arms that end in weights, and its spring
-    const balance = turning(BALANCE, 'balance'), b1 = Z.plate - 0.13, b0 = b1 - 0.2;
+    const balance = turning(BALANCE, 'balance'), b1 = Z.balance, b0 = b1 - 0.3;
     { const R = 4.02, arms = [0, 1, 2, 3].map((k) => k * 90 + 43), holes = arms.map((a) => { const n = a + 90, half = 0.25; return [...bow(3.72, a + 6.4, n - 6.4, [0, 0], 4), ...bow(0.62, n - 26, a + 26, [0, 0], 14)].map((p) => p) && loop(bow(3.72, a + 4, n - 4, [0, 0], 4), [rad(0.7, n - Math.asin(half / 0.7) / DEG), rad(0.7, a + Math.asin(half / 0.7) / DEG)]); });
       const w = plate(ringPts(R, 128), { holes, z0: b0, z1: b1, bevel: 0.05, holeBevel: 0.035 }), list = [w.top, w.edge];
       for (const a of arms) { const c = rad(3.14, a), p = plate(ringPts(0.4, 32, ...c), { holes: [ringPts(0.15, 18, ...c)], z0: b0, z1: b1 + 0.1, bevel: 0.04 }); list.push(p.top, p.edge, turned([[[0.15, b0], [0.15, b1 + 0.06], [0.1, b1 + 0.1]], [[0.1, b1 + 0.1], [0, b1 + 0.1]]], c, 18)); }
@@ -326,14 +337,15 @@ export default (size) => ({
     spring.position.set(BALANCE[0], BALANCE[1], 0); spring.rotation.z = 190 * DEG; keep(spring.material); group.add(spring);
 
     // --- the middle, which stands still while the rotor goes round it: a cup of polished steps, the balls, a disc held by three screws
-    const r0 = Z.rotor, step = (list) => list.map(([a, wa, b, wb]) => [[a, r0 - wa], [b, r0 - wb]]);
-    still.edge.push(turned(step([[3.1, 0.03, 2.88, 0.075], [2.74, 0.07, 2.66, 0.11], [2.42, 0.11, 2.38, 0.08], [2.16, 0.08, 2.1, 0.17]]), [0, 0], 128));
-    still.ring.push(turned(step([[2.88, 0.075, 2.74, 0.07], [2.66, 0.11, 2.42, 0.11], [2.38, 0.08, 2.16, 0.08]]), [0, 0], 128));
-    still.dark.push(turned(step([[2.12, 0.165, 1.8, 0.165]]), [0, 0], 96));
-    for (let i = 0; i < 56; i++) { const g = new THREE.SphereGeometry(0.062, 8, 5, 0, TAU, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.translate(...rad(1.99, i * 360 / 56), r0 - 0.165); still.edge.push(g); }
+    // All of it is screwed to the boss, and comes off with the rotor
+    const mid = Object.fromEntries(Object.keys(mats).map((k) => [k, []])), r0 = Z.rotor, step = (list) => list.map(([a, wa, b, wb]) => [[a, r0 - wa], [b, r0 - wb]]);
+    mid.edge.push(turned(step([[3.07, 0.03, 2.88, 0.075], [2.74, 0.07, 2.66, 0.11], [2.42, 0.11, 2.38, 0.08], [2.16, 0.08, 2.1, 0.17]]), [0, 0], 128));
+    mid.ring.push(turned(step([[2.88, 0.075, 2.74, 0.07], [2.66, 0.11, 2.42, 0.11], [2.38, 0.08, 2.16, 0.08]]), [0, 0], 128));
+    mid.dark.push(turned(step([[2.12, 0.165, 1.8, 0.165]]), [0, 0], 96));
+    for (let i = 0; i < 56; i++) { const g = new THREE.SphereGeometry(0.062, 8, 5, 0, TAU, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.translate(...rad(1.99, i * 360 / 56), r0 - 0.165); mid.edge.push(g); }
     const three = [98, 218, 338].map((a) => rad(0.86, a)), hub = plate(ringPts(1.88, 96), { holes: [ringPts(0.3, 28), ...three.map((c) => ringPts(0.43, 32, ...c))], z0: r0 - 0.18, z1: r0 - 0.09, bevel: 0.035, holeBevel: 0.02 });
-    still.disc.push(hub.top); still.edge.push(hub.edge); three.forEach((c, i) => { drive(c, 0.395, r0 - 0.19, r0 - 0.1, [32, 24, 52][i], 0.12); disc(c, 0.45, r0 - 0.17); });
-    disc([0, 0], 0.33, r0 - 0.18); still.grey.push(turned([[[0.13, r0 - 0.18], [0.13, r0 - 0.12], [0.08, r0 - 0.1], [0, r0 - 0.1]]], [0, 0], 20));
+    mid.disc.push(hub.top); mid.edge.push(hub.edge); three.forEach((c, i) => { drive(c, 0.395, r0 - 0.19, r0 - 0.1, [32, 24, 52][i], 0.12, mid); disc(c, 0.45, r0 - 0.17, 'dark', mid); });
+    disc([0, 0], 0.33, r0 - 0.18, 'dark', mid); mid.grey.push(turned([[[0.13, r0 - 0.18], [0.13, r0 - 0.12], [0.08, r0 - 0.1], [0, r0 - 0.1]]], [0, 0], 20));
 
     // --- the rotor
     const rotor = new THREE.Group(); rotor.name = 'rotor'; group.add(rotor);
@@ -346,7 +358,7 @@ export default (size) => ({
       const under = sheet(outer, w0, [ringPts(3.08, 96)], true); lands.push(under);
       edges.push(turned([[[3.12, w1], [3.08, w1 - 0.04], [3.08, w0]]], [0, 0], 128));
       // the weight: the same line with a thick rim outside the bridges, its upper edge sloping out
-      const brim = [...LOBE.slice(5).map(([x, y]) => [x, y - 0.02]), ...flow([[11.0, -0.3], [11.32, -0.62], [11.53, -1.0], rad(RIM_R, -6.6)], 4), ...bow(RIM_R, -6.6, -90, [0, 0], 2)], heavy = both([...bow(9.62, -90, -8, [0, 0], 3), ...brim]);
+      const brim = [...LOBE.slice(6).map(([x, y]) => [x, y - 0.02]), ...flow([[11.0, -0.3], [11.32, -0.62], [11.53, -1.0], rad(RIM_R, -6.6)], 4), ...bow(RIM_R, -6.6, -90, [0, 0], 2)], heavy = both([...bow(9.76, -90, -8, [0, 0], 3), ...brim]);
       const high = ([x, y]) => w1 - 0.03 - 0.62 * Math.max(0, (Math.hypot(x, y) - TOP_R) / (RIM_R - TOP_R)), base = w1 - 1.12, P = [], N = [];
       // its wall, as high as the slope lets it be
       const smooth = heavy.map((p, i) => { const a = heavy.at(i - 1), b = heavy[(i + 1) % heavy.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, (a[0] - b[0]) / l]; });
@@ -359,13 +371,9 @@ export default (size) => ({
       for (let i = 0; i + 1 < whole.length; i++) { const [p, q] = [whole[i], whole[i + 1]], at = (o, up) => { const l = Math.hypot(...o), n = [0.72 * o[0] / l, 0.72 * o[1] / l, 0.69]; return up ? [[o[0] / l * (TOP_R - 0.04), o[1] / l * (TOP_R - 0.04), w1 - 0.03], n] : [[...o, high(o)], n]; }; quad([at(p), at(q), at(q, 1), at(p, 1)]); }
       lands.push(solid(P, N), sheet(heavy, base, [], true));
       rotor.add(mesh(join(lands), mats.land, 'rotor'), mesh(sheet(outer, floor, [ringPts(3.1, 96)]), mats.pale, 'rotor hollows'), mesh(join(edges), mats.edge, 'rotor edges'), mesh(join(walls), mats.wall, 'rotor hollow walls'));
-      // its shadow on what lies below: darkest under the edge, gone 0.7 mm further out; a net over the band round the line, so that it
-      // never folds where the line turns inward
-      const off = outside(outer), H = 0.2, Pn = [], C = [], I = [], at = new Map(), dark = (d) => 0.6 * Math.max(0, 1 - Math.max(0, d) / 0.7) ** 1.5;
-      const point = (i, j) => { const k = i * 1000 + j; if (!at.has(k)) { const d = off(i * H, j * H); at.set(k, { d, n: Pn.length / 3 }); Pn.push(i * H, j * H, 0); C.push(0, 0, 0, dark(d)); } return at.get(k); };
-      for (let j = -62; j < 24; j++) for (let i = -62; i < 62; i++) { const q = [point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1)]; if (q.some((o) => o.d < 0.7) && q.some((o) => o.d > -0.25)) I.push(q[0].n, q[1].n, q[2].n, q[0].n, q[2].n, q[3].n); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(Pn, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Pn.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Pn.filter((_, i) => i % 3 < 2), 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); g.translate(0, 0, Z.bridge + 0.012);
-      const shade = mesh(g, keep(new THREE.MeshBasicMaterial({ color: 0x000000, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false })), "rotor's shadow"); shade.renderOrder = 2; rotor.add(shade); }
+      // [E] the pinion under its hub, and the hub's wall down to it; 50 teeth counted on the sister calibre
+      const f = Z.bridge - 0.3, pinion = plate(gearOutline(2.8, 50, 0.2), { holes: [ringPts(2.4, 60)], z0: f + 0.06, z1: Z.bridge - 0.04, bevel: 0 });
+      rotor.add(mesh(join([pinion.top, pinion.edge, turned([[[2.66, w0], [2.66, Z.bridge - 0.04]]], [0, 0], 72)]), mats.steel, 'rotor pinion')); }
 
     // --- what closes the movement towards the dial: a dark can with a floor, out to where the case begins
     const can = own('CAN', { r: 12.9, top: 1.95, floor: 6.0 }), base = -Math.min(can.floor, D.dialZ - 0.45);
@@ -375,15 +383,20 @@ export default (size) => ({
     const parts = new THREE.Group(); parts.name = 'plates and bridges';
     for (const [k, list] of Object.entries(still)) if (list.length) parts.add(mesh(join(list), mats[k], `movement ${k}`));
     group.add(parts);
+    const bearing = new THREE.Group(); bearing.name = 'rotor bearing, still'; group.add(bearing);
+    for (const [k, list] of Object.entries(mid)) if (list.length) bearing.add(mesh(join(list), mats[k], `bearing ${k}`));
 
     // --- the motion: 28,800 beats an hour [M]; the rotor hangs, and turns the small wheel
-    const REST = own('REST', REST_AT) * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 32, drag: 1.5, rotor, clear: 88, bare: [] }), SWING = 2.4;
+    const REST = own('REST', REST_AT) * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 32, drag: 1.5, rotor, clear: 88, bare: [bearing] }), SWING = 2.4;
     const tick = (date, dt, camera) => {
       const b = frozen ? 0 : beat(date, 4).swing * SWING, a = hang.step(dt, camera, group, frozen);
-      balance.rotation.z = b; spring.userData.wind(b); rotor.rotation.z = a; small.rotation.z = -2.6 * (a - REST); great.rotation.z = 0.02 * (a - REST);
+      balance.rotation.z = b; spring.userData.wind(b); rotor.rotation.z = a; small.rotation.z = -2.5 * (a - REST); great.rotation.z = 0.02 * (a - REST); shade.update();
     };
-    group.rotation.y = Math.PI; tick(new Date(0), 0, null);
-    return { group, tick, dispose() { for (const m of bin) m.dispose(); } };
+    group.rotation.y = Math.PI;
+    const shade = movementShade({ frame: group, still: [...parts.children, ...bearing.children, ...great.children, ...small.children, ...balance.children], rotor, bare: bearing.children, wall: { r: 12.05, h: -0.1 }, floor: Z.floor });     // the window's ring: window.js
+    group.traverse((o) => { if (o.isMesh && o !== spring && o.material !== mats.dark) o.material = shade.on(o.material); });
+    tick(new Date(0), 0, null);
+    return { group, tick, dispose() { shade.dispose(); for (const m of bin) m.dispose(); } };
   },
 });
 const ringish = () => 1.72;     // the pattern on the cock begins this far from the staff
