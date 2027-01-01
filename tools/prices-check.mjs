@@ -178,7 +178,7 @@ export function checkPrices(bad = (msg) => { throw new Error(msg); }) {
   const htmlPages = [
     'index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html',
     'common-complications/index.html', 'brands/index.html', 'map/index.html',
-    'headquarters/index.html', 'benchmarks/index.html', 'side-projects/index.html',
+    'headquarters/index.html', 'benchmarks/index.html', 'side-projects/index.html', 'legal/index.html',
   ];
   for (const rel of htmlPages) {
     const full = path.join(SITE, rel);

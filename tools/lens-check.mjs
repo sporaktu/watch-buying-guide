@@ -2,10 +2,12 @@
 // Checks what a domed crystal does to hard light (docs/watch3d-wrist-view.md, "The crystal as a lens"), with the stage put on an empty page (headless Chromium):
 //   1. a flat crystal has none of it, in any light: the Explorer's shaders stay as they are,
 //   2. the Farer Resolute III has it in the sun: part of the dial in shade and the rest at full light, moving as the sun moves,
-//   3. one pattern for each lamp that is hard enough: one in the sun, two under the desk lamp, three in the office; none under cloud,
-//   4. going back to day leaves no trace: the same picture to the pixel as before,
+//   3. in every light of every place the crystal bends what lights the dial there and nothing else: one pattern for each lamp or window with a width, none where the
+//      light comes from the whole sky or from under the dial, and never a trace of it under a flat crystal,
+//   4. going to a light without it and back leaves no trace: the same picture as before,
 //   5. the edge of the lit disc is a circle at every height of the light, as the rim that throws it is round and level: only its place on the dial changes,
-//   6. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
+//   6. on a running clock, where the table is made in slices after the picture, it comes in by itself and is the same,
+//   7. the watches that write shader text of their own, and those whose crystal is not round, take it without an error.
 //
 //   node tools/lens-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every watch in the sun
 // With watch ids (or all of them) only those are opened in the sun, each is listed with what its crystal does, and none may let out more light than it takes in.
@@ -22,7 +24,7 @@ await lib.run(async () => {
     const reasons = [], ev = (x) => page.evaluate(x); let checked = 0; await standIn(page, base);
     const holds = (what, ok, saw = '') => { checked++; if (!ok) { reasons.push(what); console.log('FAIL', what, saw === '' ? '' : JSON.stringify(saw)); } };
     const faults = () => page.messages.filter((m) => /error|exception/i.test(m.kind) || /shader|WebGL.*(INVALID|error)|not valid/i.test(m.text)).filter((m) => !/favicon|GPU stall/.test(m.text)).map((m) => m.text.slice(0, 300));
-    const open = async (watch) => {
+    const open = async (watch, running = false) => {
       await page.goto(`${base}blank`);
       const said = await ev(`(async () => {
         for (const k of Object.keys(localStorage)) localStorage.removeItem(k);
@@ -31,12 +33,13 @@ await lib.run(async () => {
         T.Object3D.prototype.add = function (...all) { if (this.isScene && all.some((o) => o && o.isDirectionalLight)) window.SCENE = this; return add.apply(this, all); };
         const { mount } = await import('/watch3d/kit/stage.js');
         window.long = () => { const all = new Set(); SCENE.traverse((o) => [].concat(o.material || []).forEach((m) => { if (m.defines && 'DOME_LENS' in m.defines) all.add(m); })); return all; };
-        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, time: '10:08:30', date: '2026-12-30' }); await H.setWrist(true); await H.setWristLook({ seed: 'usual', scene: 'studio' }); return ''; } catch (e) { return String(e && e.stack || e); }
+        try { window.H = await mount(document.getElementById('s'), { watch: ${JSON.stringify(watch)}, ${running ? '' : "time: '10:08:30', date: '2026-12-30', "}wristLook: { seed: 'usual' } }); await H.setWrist(true); await H.setWristLook({ scene: 'studio' }); return ''; } catch (e) { return String(e && e.stack || e); }
       })()`);
       if (said) throw new Error(`${watch} did not open: ${said}`);
       await page.frames(4, 60);
     };
-    const look = async (l) => { await ev(`H.setWristLook(${JSON.stringify(l)})`); await page.frames(4, 60); await lib.sleep(250); return ev(`({ dome: H.wrist.dome, long: long().size })`); };
+    const look = async (l) => { await ev(`H.setWristLook(${JSON.stringify(l)})`); for (const t = Date.now(); l.scene && Date.now() - t < 20000 && await ev(`H.wrist.scene !== ${JSON.stringify(l.scene)}`); await lib.sleep(60)) ;      // a scene with something in the hand comes when that has come
+      await page.frames(4, 60); await lib.sleep(250); return ev(`({ dome: H.wrist.dome, long: long().size })`); };
     /** The lit disc's edge under this watch's own crystal, with the light at some heights: the circle nearest to it, and how far off that it runs. In mm; null for a crystal that is not round. */
     const circles = () => ev(`(async () => {
       const K = await import('/watch3d/kit/dome.js'); let g = null; SCENE.traverse((o) => { if (!g && o.isGroup && /^(case|dial|head)/.test(o.name)) g = o; }); while (g && g.parent && !g.parent.isScene) g = g.parent;
@@ -75,17 +78,31 @@ await lib.run(async () => {
         console.log(`${id}: ${dome ? `falls ${dome.drop.toFixed(2)} mm${dome.round ? '' : ', not round'}, sun ${dome.lamps[0] ? `${dome.lamps[0].high} degrees over the dial, leaves ${dome.lamps[0].least} to ${dome.lamps[0].most}` : 'too low for the dial'}` : 'flat'}${edge.length ? `; its edge a circle of ${edge.map((e) => `${e.R} (off ${e.off}) at ${e.high}`).join(', ')} degrees` : ''}`);
       }
     } else {
-      await open(FLAT); for (const lit of ['sun', 'desk', 'golden']) { const s = await look({ lit, sun: null }); holds(`${FLAT}, ${lit}: none of it`, s.dome === null && s.long === 0, s); }
+      const { SCENES } = await import(new URL('../site/watch3d/kit/wrist.js', import.meta.url).href), { resolve } = await import(new URL('../site/watch3d/kit/wrist-light.js', import.meta.url).href), places = Object.entries(SCENES).flatMap(([scene, { lights }]) => lights.map((lit) => [scene, lit]));
+      await open(FLAT); for (const [scene, lit] of places) { const s = await look({ scene, lit, sun: null }); holds(`${FLAT}, ${scene}, ${lit}: none of it`, s.dome === null && s.long === 0, s); }
 
-      await open(DOMED); const day = await picture(), s0 = await ev('long().size'); holds(`${DOMED}, day: none of it`, s0 === 0, s0);
+      await open(DOMED); const day = (await look({ lit: 'day' }), await picture());
       const sun = await look({ lit: 'sun', sun: null }), [a, ...rest] = sun.dome ? sun.dome.lamps : [];
       holds(`${DOMED}, sun: one pattern, part shade and part full light`, !!a && rest.every((x) => !x) && a.least < 0.35 && a.most > 0.9 && a.most < 3 && sun.long > 3, sun);
       const edge = round(DOMED, await circles(), sun.dome ? sun.dome.drop : 0); holds(`${DOMED}: that circle is seen from a low sun to a high one, and slides back as it rises`, edge.length === 4 && edge.every((e, i) => !i || e.pushed < edge[i - 1].pushed), edge); console.log(`${DOMED}: ${edge.map((e) => `at ${e.high} degrees a circle of ${e.R} mm, pushed ${e.pushed}, off by ${e.off}`).join('; ')}`);
       const lit = await picture(`${DOMED}-sun`), bare = await without(), d = apart(lit, bare); holds(`${DOMED}, sun: seen in the picture as shade on the dial`, d.darker > 3000, d);
       await look({ lit: 'overcast' }); const turned = await look({ lit: 'sun', sun: '52,20' }), b = turned.dome && turned.dome.lamps[0];
       holds(`${DOMED}: turns and rises with the sun`, !!a && !!b && Math.abs(a.way - b.way) > 25 && b.high > a.high + 5 && b.least > a.least, { a, b });
-      for (const [l, n] of [['desk', 2], ['office', 3], ['golden', 1], ['overcast', 0], ['shade', 0]]) { const s = await look({ lit: l, sun: null }), seen = s.dome && s.long ? s.dome.lamps.filter(Boolean).length : 0; holds(`${DOMED}, ${l}: ${n} lamps with a pattern`, seen === n, s); }
-      const back = await look({ lit: 'day' }), again = apart(await picture(), day); holds(`${DOMED}, day again: the shaders and the picture as before`, back.long === 0 && again.any <= 40 && again.most <= 4, { long: back.long, ...again });      // this watch's own noise: up to 14 points by 3 levels with no lens in between
+      const tally = {};
+      for (const [scene, lit] of places) {
+        const s = await look({ scene, lit, sun: null }), l = resolve({ lit }, SCENES[scene], lit), lamps = s.dome && s.long ? s.dome.lamps : [];
+        // as many as have a width and stand over the dial; those under its plane, or level with it, give it no light
+        const want = l.lens ? [l.key, l.rim, l.back].filter((k) => k.share > 0 && k.wide).length : 0, seen = lamps.filter(Boolean).length;
+        holds(`${DOMED}, ${scene}, ${lit}: ${want ? `up to ${want} patterns` : 'no pattern'}`, want ? s.long > 0 && seen <= want : seen === 0, s); (tally[scene] ||= []).push(`${lit} ${seen ? lamps.filter(Boolean).map((q) => `${q.high.toFixed(0)}° ${q.least} to ${q.most}`).join(' and ') : 'none'}`);
+      }
+      for (const [scene, all] of Object.entries(tally)) console.log(`${DOMED}, ${scene}: ${all.join('; ')}`);
+      await look({ scene: 'studio', lit: 'overcast' });
+      const back = await look({ lit: 'day' }), again = apart(await picture(), day); holds(`${DOMED}, day again: the picture as before`, again.any <= 40 && again.most <= 4, { long: back.long, ...again });      // this watch's own noise: up to 14 points by 3 levels with no lens in between
+
+      const still = (await look({ scene: 'studio', lit: 'desk', sun: null })).dome; await open(DOMED, true); await ev('H.start && H.start()'); let come = null;
+      await ev(`H.setWristLook({ lit: 'desk' })`); for (const t = Date.now(); Date.now() - t < 15000 && !(come && come.on && come.lamps[0] && come.lamps[1]); await lib.sleep(50)) come = await ev('H.wrist.dome');
+      const same = (p, q) => !!p && !!q && Math.abs(p.high - q.high) < 0.3 && Math.abs(p.least - q.least) < 0.05 && Math.abs(p.most - q.most) < 0.15;
+      holds(`${DOMED}, on a running clock: both patterns of the desk lamp come in by themselves, as on a still one`, !!come && come.on && !!still && same(come.lamps[0], still.lamps[0]) && same(come.lamps[1], still.lamps[1]), { still, come });
 
       for (const id of OTHERS) { await open(id); const s = await look({ lit: 'sun', sun: null }); await picture(`${id}-sun`); holds(`${id}, sun: has it`, !!s.dome && s.long > 0, s); }
       holds('no error in all of it', faults().length === 0, faults());

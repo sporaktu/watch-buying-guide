@@ -2,6 +2,7 @@
 // version makes a new set with new parts. A part that needs a map of its own clones a material here and adds the map; it changes neither
 // the colour nor the roughness. (A clone of a lifted() material must be lifted again: three.js does not copy it.)
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 
 /**
  * Colours, sRGB, read off the maker's own pictures (medians of lit areas); research/watch3d/patek-6119.md. The gold is the ratio of its three
@@ -29,19 +30,20 @@ export const LOOKS = {
  *   facet         { lo, hi, box }: for small flat facets, which each show one single spot of the room. The least light then runs from lo to hi
  *                 of the metal's own brightness with the direction the facet mirrors (up and to the left is bright), as in a workshop's
  *                 window light, so that neighbouring facets part into three tones at any angle. box: the share of it in the display case
- * Night leaves next to no room at all, and there the lift goes with it.
+ * Night leaves next to no room at all, and there the lift goes with it; on the wrist it goes down as the light does (kit/left.js).
  * The page's tone curve takes a little off all three channels alike, which turns dark gold to olive; the last line gives it back first.
  */
 export function lifted(m, studio = 0.13, box = 0.11, facet = null) {
   const f = (v) => v.toFixed(3);
   m.onBeforeCompile = (s) => {
+    fade(s);
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
-      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), room = step( 0.6, envMapIntensity ), lit = smoothstep( 0.05, 0.1, envMapIntensity );
+      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), room = step( 0.6, envMapIntensity / left ), lit = smoothstep( 0.05, 0.1, envMapIntensity );
         float least = mix( ${f(box)}, ${f(studio)}, room ), mine = max( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
         ${facet ? `vec3 seen = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix );
         least = max( least, mine * mix( ${f(facet.lo)}, ${f(facet.hi)}, smoothstep( 0.3, 0.93, dot( seen, vec3( -0.451, 0.551, 0.702 ) ) ) ) * mix( ${f(facet.box)}, 1.0, room ) );` : ''}
-        least = max( least * lit, 1e-4 );
+        least = max( least * lit * left, 1e-4 );
         float up = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
         vec3 deep = pow( diffuseColor.rgb, vec3( 1.0 + 0.55 * clamp( 1.0 - up / mine, 0.0, 1.0 ) ) );      // gold that mirrors gold: redder as it darkens
         outgoingLight = mix( deep / max( dot( deep, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ) * up, outgoingLight * ( up / light ), clamp( light / least, 0.0, 1.0 ) );
@@ -50,15 +52,15 @@ export function lifted(m, studio = 0.13, box = 0.11, facet = null) {
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `6119 lifted ${studio} ${box} ${facet ? Object.values(facet).join(' ') : ''}`;
-  return m;
+  m.customProgramCacheKey = () => `6119 lifted 2 ${studio} ${box} ${facet ? Object.values(facet).join(' ') : ''}`;
+  return fading(m);
 }
 
 /** Shader line for leather and thread: the light a bright room scatters onto their unlit side, which the page's lamps leave nearly
- *  black. keep is a factor in the shader (the shade in a hole). It goes out at night as the lift does. */
+ *  black. keep is a factor in the shader (the shade in a hole). It goes out at night as the lift does: the shader must fade() and its material be fading(). */
 export const scattered = (keep = '1.0', studio = 0.24, box = 0.3) => `
   #ifdef USE_ENVMAP
-  outgoingLight += diffuseColor.rgb * ${keep} * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
+  outgoingLight += diffuseColor.rgb * ${keep} * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity / left ) ) * smoothstep( 0.05, 0.1, envMapIntensity ) * left;
   #endif
   #include <opaque_fragment>`;
 

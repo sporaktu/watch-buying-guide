@@ -8,6 +8,7 @@
 // the loops: red and green are the slopes, blue the shade in the furrows, alpha the slopes' square, from which the shader knows how much
 // relief a far view has averaged away and dulls the gloss by as much.
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 import { TAU, DEG, gridGeo, lathe, merge, rng } from '../../kit/geo.js';
 import { smooth } from './band.js';
 import { scattered } from './finish.js';
@@ -407,6 +408,7 @@ export async function buildStrap({ M, F, D, S, renderer, report }) {
   const hide = (map) => {
     const m = keep(new THREE.MeshPhysicalMaterial({ color: F.COL.leather, normalMap: keep(map), metalness: 0, roughness: 0.36, specularIntensity: 1, clearcoat: 0.5, clearcoatRoughness: 0.2 }));
     m.onBeforeCompile = (s) => {
+      fade(s);
       const swap = (name, text) => { s.fragmentShader = s.fragmentShader.replace(`#include <${name}>`, text); };
       swap('color_fragment', '#include <color_fragment>\nvec4 hide = texture2D( normalMap, vNormalMapUv );\nvec2 leant = ( hide.xy - 0.5 ) * 3.0;\nfloat lost = max( 0.0, hide.w * 2.0 - dot( leant, leant ) - 0.012 );\ndiffuseColor.rgb *= mix( 0.35, 1.0, hide.z );');
       swap('normal_fragment_maps', 'normal = normalize( normal + normalize( tbn[0] ) * leant.x + normalize( tbn[1] ) * leant.y );');
@@ -415,9 +417,9 @@ export async function buildStrap({ M, F, D, S, renderer, report }) {
       swap('lights_physical_fragment', '#include <lights_physical_fragment>\nmaterial.roughness = min( 1.0, sqrt( sqrt( pow4( material.roughness ) + lost ) ) );\nmaterial.clearcoatRoughness = min( 1.0, sqrt( sqrt( pow4( material.clearcoatRoughness ) + lost ) ) );\nmaterial.clearcoat *= hide.z;');
       swap('opaque_fragment', `outgoingLight *= mix( 0.22, 1.0, hide.z );\n${scattered('hide.z')}`);
     };
-    m.customProgramCacheKey = () => 'marlin lizard'; return m;
+    m.customProgramCacheKey = () => 'marlin lizard 2'; return fading(m);
   };
-  const inRoom = (m, studio, box, key) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `marlin ${key}`; return keep(m); };
+  const inRoom = (m, studio, box, key) => { m.onBeforeCompile = (p) => { fade(p); p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `marlin ${key} 2`; return keep(fading(m)); };
   add(leather.long, hide(maps.long), 'strap-long'); add(leather.short, hide(maps.short), 'strap-short'); add(leather.loops, hide(maps.loops), 'strap-loops');
   add(lining, inRoom(new THREE.MeshPhysicalMaterial({ color: TAN, ...napMaps, metalness: 0, roughness: 0.8, specularIntensity: 0.4 }), 0.16, 0.18, 'lining'), 'strap-lining');
   const cut = add(edge, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.strapEdge, metalness: 0, roughness: 0.62, specularIntensity: 0.32 }), 0.3, 0.36, 'edge'), 'strap-edges');

@@ -12,7 +12,7 @@ const TOP = -0.215, DESK = [-0.98, 0.98, -0.10, 0.78];                          
 const SCREEN = { at: [0.40, 0.60], half: 0.33, low: TOP + 0.10, high: TOP + 0.47, turn: -0.16 };      // its middle, half its width, its lower and upper edge, and how it is turned
 const PANES = [[LEFT, -0.30, 1.75], [LEFT, 1.95, 3.15]], SILL = -0.12, HEAD = 1.32;      // the windows in the wall on the left: y from, to; and one ahead (AT)
 const AT = [-1.55, -0.12];                                                     // the window in the wall ahead: x from, to
-const KIND = { wall: 1, floor: 2, desk: 3, plain: 4, key: 5, screen: 6, window: 7, mat: 8, leaf: 9, paper: 10, ceiling: 11, metal: 12 };
+const KIND = { wall: 1, floor: 2, desk: 3, plain: 4, key: 5, screen: 6, window: 7, mat: 8, leaf: 9, paper: 10, ceiling: 11, metal: 12, glaze: 13, print: 14 };
 
 function buildMesh() {
   const { add, quad, box, soft, turned, done } = builder(), rand = rng(9), F = FLOOR, T = TOP;
@@ -35,9 +35,9 @@ function buildMesh() {
     soft([kx + w / 2, ky + h / 2, T + 0.0095], [w / 2 + 0.006, h / 2 + 0.006, 0.0065], ALU, KIND.metal, 0.14);
     const ROWS = [[1, 1, 1, 1, 1.2, 1, 6.2, 1.2, 1, 1], [1.9, ...Array(10).fill(1), 2.4], [1.6, ...Array(11).fill(1), 1.9], [1.4, ...Array(12).fill(1), 1.1], [1, ...Array(12).fill(1), 1.6], Array(15).fill(1)];
     ROWS.forEach((r, j) => { const all = r.reduce((a, b) => a + b, 0), unit = w / all; let x = kx; for (const k of r) { const g = 0.0022; box(x + g, x + k * unit - g, ky + j * row + g, ky + (j + 1) * row - g, T + 0.014, T + 0.0195 + 0.0006 * j, j === 0 && k > 5 ? [0.74, 0.74, 0.73] : [0.78, 0.78, 0.77], KIND.key); x += k * unit; } }); }
-  soft([0.345, 0.185, T + 0.015], [0.031, 0.054, 0.0165], [0.70, 0.70, 0.695], KIND.plain, 0.75);                                           // a mouse
+  soft([0.345, 0.185, T + 0.015], [0.031, 0.054, 0.0165], [0.70, 0.70, 0.695], KIND.glaze, 0.75);                                           // a mouse
   box(-0.70, -0.51, 0.20, 0.47, T, T + 0.013, [0.075, 0.120, 0.150], KIND.plain); box(-0.695, -0.515, 0.206, 0.464, T + 0.013, T + 0.0145, [0.74, 0.72, 0.67], KIND.paper);      // a notebook, open at a page, and a pen
-  turned(-0.33, 0.56, [[0.034, T], [0.040, T + 0.012], [0.041, T + 0.092], [0.037, T + 0.092], [0.035, T + 0.02]], [0.62, 0.205, 0.095], KIND.plain, 36); turned(-0.33, 0.56, [[0.0372, T + 0.080], [0, T + 0.080]], [0.085, 0.040, 0.018], KIND.plain, 30);      // a mug of coffee
+  turned(-0.33, 0.56, [[0.034, T], [0.040, T + 0.012], [0.041, T + 0.092], [0.037, T + 0.092], [0.035, T + 0.02]], [0.56, 0.170, 0.075], KIND.glaze, 36); turned(-0.33, 0.56, [[0.0372, T + 0.080], [0, T + 0.080]], [0.060, 0.026, 0.012], KIND.glaze, 30);      // a mug of coffee
   { const M = 20, p = [], n = [], idx = []; for (let i = 0; i <= M; i++) { const a = -0.5 * Math.PI + i / M * Math.PI, c = Math.cos(a), s = Math.sin(a); for (let j = 0; j <= 8; j++) { const g = j / 8 * 2 * Math.PI, r = 0.024 + 0.006 * Math.cos(g); p.push([-0.33 - 0.038 - r * c, 0.56 + 0.006 * Math.sin(g), T + 0.048 + r * s]); n.push([-Math.cos(g) * c, Math.sin(g), Math.cos(g) * s]); } if (i) for (let j = 0; j < 8; j++) { const o = (i - 1) * 9 + j; idx.push(o, o + 1, o + 10, o, o + 10, o + 9); } } add(p, n, idx, [0.62, 0.205, 0.095], KIND.plain); }
   { const a = [-0.655, 0.235], b = [-0.545, 0.330], z = T + 0.019, d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d), s = [-d[1] / l * 0.0045, d[0] / l * 0.0045]; quad([a[0] - s[0], a[1] - s[1], z], [b[0] - s[0], b[1] - s[1], z], [b[0] + s[0], b[1] + s[1], z], [a[0] + s[0], a[1] + s[1], z], [0, 0, 1], INK, KIND.plain); }
 
@@ -53,11 +53,16 @@ function buildMesh() {
   box(0.55, 2.35, 1.95, 2.65, F + 0.705, F + 0.735, BIRCH, KIND.desk); for (const x of [0.62, 2.23]) box(x, x + 0.05, 2.25, 2.33, F, F + 0.705, [0.42, 0.42, 0.43], KIND.plain);
   soft([0.98, 1.62, F + 0.47], [0.24, 0.23, 0.045], [0.085, 0.125, 0.150], KIND.plain, 0.5); soft([0.98, 1.38, F + 0.78], [0.22, 0.035, 0.24], [0.085, 0.125, 0.150], KIND.plain, 0.5); turned(0.98, 1.62, [[0.03, F + 0.06], [0.03, F + 0.43]], [0.3, 0.3, 0.31], KIND.metal, 14); turned(0.98, 1.62, [[0.27, F + 0.03], [0.05, F + 0.09]], [0.05, 0.05, 0.055], KIND.plain, 10);
   for (let j = 0; j < 4; j++) { const z = F + 0.35 + j * 0.42; box(2.45, 3.15, AHEAD - 0.30, AHEAD, z, z + 0.025, BIRCH, KIND.desk); let x = 2.5; while (x < 3.0) { const w = 0.022 + rand() * 0.03, h = 0.20 + rand() * 0.1, hue = rand(); box(x, x + w - 0.003, AHEAD - 0.26, AHEAD - 0.05, z + 0.025, z + 0.025 + h, [[0.10, 0.17, 0.22], [0.42, 0.14, 0.09], [0.60, 0.57, 0.50], [0.055, 0.058, 0.065], [0.45, 0.33, 0.12]][Math.floor(hue * 5)], KIND.plain); x += w; if (rand() < 0.1) x += 0.1; } }
+  { const z = F + 0.66, y0_ = AHEAD - 0.42, y1_ = AHEAD - 0.02, OAK = [0.215, 0.120, 0.060];      // a low cabinet along the far wall, what stands on it, and two prints over it
+    box(-1.62, 0.02, y0_, y1_, F + 0.10, z, OAK, KIND.desk); box(-1.60, 0.0, y0_ + 0.06, y1_, F, F + 0.10, [0.05, 0.05, 0.052], KIND.plain); for (const x of [-1.21, -0.80, -0.39]) box(x - 0.004, x + 0.004, y0_ - 0.002, y0_, F + 0.11, z - 0.012, [0.020, 0.012, 0.008], KIND.plain);
+    let x = -1.50; while (x < -1.02) { const w = 0.026 + rand() * 0.03, h = 0.19 + rand() * 0.10, c = [[0.10, 0.17, 0.22], [0.42, 0.13, 0.08], [0.55, 0.50, 0.40], [0.16, 0.20, 0.14], [0.62, 0.60, 0.56]][Math.floor(rand() * 5)]; box(x, x + w - 0.003, y0_ + 0.10, y0_ + 0.30, z, z + h, c, KIND.plain); x += w; }
+    turned(-0.62, AHEAD - 0.22, [[0.05, z], [0.085, z + 0.06], [0.075, z + 0.15], [0.035, z + 0.21], [0.042, z + 0.24]], [0.16, 0.24, 0.27], KIND.glaze, 26); }
+  across(0.62, 1.10, 0.42, 1.06, AHEAD - 0.024, -1, [0.80, 0.79, 0.75], KIND.print); across(1.24, 1.72, 0.42, 1.06, AHEAD - 0.024, -1, [0.80, 0.79, 0.75], KIND.print); for (const x of [0.62, 1.24]) { box(x - 0.018, x, AHEAD - 0.03, AHEAD, 0.402, 1.078, [0.045, 0.045, 0.048], KIND.plain); box(x + 0.48, x + 0.498, AHEAD - 0.03, AHEAD, 0.402, 1.078, [0.045, 0.045, 0.048], KIND.plain); box(x, x + 0.48, AHEAD - 0.03, AHEAD, 1.06, 1.078, [0.045, 0.045, 0.048], KIND.plain); box(x, x + 0.48, AHEAD - 0.03, AHEAD, 0.402, 0.42, [0.045, 0.045, 0.048], KIND.plain); }
   // a plant on the sill's side of the desk, and a tall one in the corner
   const P = [], N = [], I = [], blade = (p, d, long, wide, colour) => { const l = Math.hypot(...d), e = d.map((v) => v / l), s = Math.hypot(e[0], e[1]) || 1, a = [-e[1] / s, e[0] / s, 0], o = P.length; for (let k = 0; k <= 5; k++) { const t = k / 5, w = wide * Math.sin(Math.PI * Math.min(0.96, 0.12 + 0.88 * t)) ** 0.7, q = [p[0] + e[0] * long * t, p[1] + e[1] * long * t, p[2] + e[2] * long * t - long * 0.55 * t * t]; for (const m of [-1, 1]) { P.push([q[0] + m * a[0] * w, q[1] + m * a[1] * w, q[2]]); N.push([e[0] * -0.3 + m * a[0] * 0.3, e[1] * -0.3 + m * a[1] * 0.3, 0.9]); } if (k) I.push(o + 2 * k - 2, o + 2 * k - 1, o + 2 * k + 1, o + 2 * k - 2, o + 2 * k + 1, o + 2 * k); } if (P.length > 200) add(P.splice(0), N.splice(0), I.splice(0), colour, KIND.leaf); };
   const flush = (colour) => { if (P.length) add(P.splice(0), N.splice(0), I.splice(0), colour, KIND.leaf); };
-  turned(-0.80, 0.62, [[0.050, T], [0.066, T + 0.10], [0.060, T + 0.10], [0, T + 0.085]], [0.70, 0.69, 0.66], KIND.plain, 28); for (let i = 0; i < 26; i++) { const a = i * 2.4, u = 0.5 + rand() * 1.3; blade([-0.80 + 0.02 * Math.cos(a), 0.62 + 0.02 * Math.sin(a), T + 0.09], [Math.cos(a), Math.sin(a), u], 0.17 + rand() * 0.10, 0.013, [0.09, 0.19, 0.065]); } flush([0.10, 0.21, 0.07]);
-  turned(0.22, 2.95, [[0.14, F], [0.18, F + 0.34], [0.165, F + 0.34], [0, F + 0.31]], [0.40, 0.40, 0.40], KIND.plain, 28); for (let i = 0; i < 44; i++) { const a = i * 2.4, u = 1.0 + rand() * 1.9; blade([0.22, 2.95, F + 0.32 + rand() * 0.35], [Math.cos(a), Math.sin(a), u], 0.55 + rand() * 0.45, 0.042, [0.055, 0.125, 0.045]); } flush([0.065, 0.140, 0.050]);
+  turned(-0.80, 0.62, [[0.050, T], [0.066, T + 0.10], [0.060, T + 0.10], [0, T + 0.085]], [0.70, 0.69, 0.66], KIND.glaze, 28); for (let i = 0; i < 26; i++) { const a = i * 2.4, u = 0.5 + rand() * 1.3; blade([-0.80 + 0.02 * Math.cos(a), 0.62 + 0.02 * Math.sin(a), T + 0.09], [Math.cos(a), Math.sin(a), u], 0.17 + rand() * 0.10, 0.013, [0.09, 0.19, 0.065]); } flush([0.10, 0.21, 0.07]);
+  turned(0.22, 2.95, [[0.14, F], [0.18, F + 0.34], [0.165, F + 0.34], [0, F + 0.31]], [0.34, 0.33, 0.32], KIND.glaze, 28); for (let i = 0; i < 44; i++) { const a = i * 2.4, u = 1.0 + rand() * 1.9; blade([0.22, 2.95, F + 0.32 + rand() * 0.35], [Math.cos(a), Math.sin(a), u], 0.55 + rand() * 0.45, 0.042, [0.055, 0.125, 0.045]); } flush([0.065, 0.140, 0.050]);
   return done();
 }
 
@@ -84,17 +89,37 @@ const material = (state) => new THREE.ShaderMaterial({
           o = mix( out_, pale, max( slat * here, rail ) );
         } else if ( ${is(KIND.screen)} ) {      // a page of writing in a pale window, a darker column beside it
           vec2 v = vec2( ( vP.x - ${f(SCREEN.at[0])} ) * ${f(Math.cos(turn))} + ( vP.y - ${f(SCREEN.at[1])} ) * ${f(Math.sin(turn))}, vP.z - ${f(SCREEN.low)} ) / vec2( ${f(SCREEN.half)}, ${f(SCREEN.high - SCREEN.low)} );
-          float line = floor( v.y * 26.0 ), text = step( 0.30, fract( v.y * 26.0 ) ) * step( v.x, -0.30 + 0.95 * hash( vec2( line, 5.0 ) ) ) * step( -0.42, v.x ) * step( 0.12, hash( vec2( line, 1.0 ) ) ) * step( v.y, 0.86 );
-          vec3 page = mix( vec3( 0.95, 0.96, 0.97 ), vec3( 0.42, 0.44, 0.48 ), text ); page = mix( page, vec3( 0.13, 0.16, 0.21 ), step( v.x, -0.56 ) ); page = mix( page, vec3( 0.32, 0.36, 0.42 ), step( 0.93, v.y ) );
+          float y = 1.0 - v.y, line = floor( y * 38.0 ), body = step( 0.36, fract( y * 38.0 ) );
+          vec3 page = vec3( 0.90, 0.905, 0.91 );
+          if ( v.x < -0.60 ) {      // the list at its side, one of it chosen
+            page = vec3( 0.040, 0.052, 0.075 ); float row = floor( y * 15.0 ); vec2 q = vec2( ( v.x + 0.95 ) / 0.30, fract( y * 15.0 ) );
+            if ( row == 4.0 ) page = vec3( 0.055, 0.135, 0.235 ); page = mix( page, vec3( 0.36, 0.40, 0.47 ), step( 1.5, row ) * step( row, 11.5 ) * step( 0.0, q.x ) * step( q.x, 0.35 + 0.55 * hash( vec2( row, 3.0 ) ) ) * smoothstep( 0.20, 0.10, abs( q.y - 0.5 ) ) );
+          } else if ( y < 0.075 ) page = mix( vec3( 0.80, 0.81, 0.825 ), vec3( 0.66, 0.67, 0.69 ), step( abs( v.x - 0.15 ), 0.32 ) * smoothstep( 0.022, 0.016, abs( y - 0.038 ) ) );
+          else {
+            float left = v.x + 0.52, w = 1.42; vec3 ink = vec3( 0.20, 0.215, 0.245 );
+            if ( y > 0.115 && y < 0.165 ) page = mix( page, vec3( 0.07, 0.08, 0.10 ), step( 0.0, left ) * step( left, 0.86 ) * step( 0.12, fract( left * 6.1 ) + 0.1 ) );
+            else if ( y > 0.215 && y < 0.56 && left > 0.0 && left < 0.88 ) {      // a chart: bars, and a line over them
+              vec2 q = vec2( left / 0.88, ( 0.56 - y ) / 0.345 ); float b = floor( q.x * 14.0 ), high = 0.22 + 0.5 * q.x * hash( vec2( b, 9.0 ) ) + 0.18 * hash( vec2( b, 4.0 ) );
+              page = mix( vec3( 0.95 ), vec3( 0.84, 0.85, 0.86 ), step( 0.965, fract( q.y * 5.0 ) ) ); page = mix( page, mix( vec3( 0.12, 0.34, 0.56 ), vec3( 0.80, 0.36, 0.12 ), step( 10.5, b ) ), step( q.y, high ) * step( 0.22, fract( q.x * 14.0 ) ) );
+            } else if ( y > 0.215 && left > 0.94 && left < w ) page = mix( page, ink, 0.75 * body * step( left - 0.94, 0.22 + 0.25 * hash( vec2( line, 6.0 ) ) ) * step( 0.18, hash( vec2( line, 2.0 ) ) ) );
+            else if ( y > 0.60 && y < 0.95 && left > 0.0 && left < 0.88 ) page = mix( page, ink, 0.75 * body * step( left, 0.60 + 0.28 * hash( vec2( line, 5.0 ) ) ) * step( 0.16, hash( vec2( line, 1.0 ) ) ) );
+          }
           if ( vP.y > 1.5 ) page = vec3( 0.55, 0.62, 0.70 );
-          o = page * lamps + 0.012 + 0.03 * openOn( n );
+          o = page * lamps * ( 0.72 + 0.28 * max( dot( n, e ), 0.0 ) ) + 0.012 + 0.03 * openOn( n );
         } else {
           float ao = 1.0;
-          if ( ${is(KIND.desk)} ) { c *= 0.84 + 0.30 * noise( vec2( vP.x * 5.0, vP.y * 80.0 ) ) * noise( vec2( vP.x * 2.0, vP.y * 24.0 ) ) + 0.06 * noise( vP.xy * 3.0 ); }
+          if ( ${is(KIND.desk)} ) {      // boards, each with its own figure
+            vec2 q = abs( n.y ) > 0.5 ? vP.xz : vP.xy; float board = floor( q.y / 0.147 + 40.0 ), bend = noise( vec2( q.x * 1.6 + board * 7.0, q.y * 9.0 ) );
+            c *= 0.80 + 0.13 * hash( vec2( board, 2.0 ) ) + 0.20 * noise( vec2( q.x * 4.0 + board * 3.0, q.y * 90.0 + bend * 5.0 ) ) + 0.12 * noise( vec2( q.x * 26.0, q.y * 420.0 ) );
+            c *= mix( vec3( 1.0 ), vec3( 0.80, 0.70, 0.60 ), smoothstep( 0.62, 0.95, sin( ( q.y * 14.0 + bend * 1.7 + board ) * 6.2832 ) * 0.5 + 0.5 ) * 0.5 ); c *= 1.0 - 0.30 * smoothstep( 0.0016, 0.0004, min( fract( q.y / 0.147 + 40.0 ), 1.0 - fract( q.y / 0.147 + 40.0 ) ) * 0.147 );
+          }
+          else if ( ${is(KIND.print)} ) { vec2 q = vec2( fract( ( vP.x - 0.62 ) / 0.62 ) * 0.62 / 0.48, ( vP.z - 0.42 ) / 0.64 ); float second = step( 1.2, vP.x ); vec2 m = abs( q - 0.5 );      // two prints: a sun over hills, and the hills alone
+            if ( m.x < 0.36 && m.y < 0.38 ) { float hill = 0.36 + 0.09 * sin( q.x * 7.0 + second * 2.0 ) + 0.04 * sin( q.x * 17.0 ), low = 0.24 + 0.05 * sin( q.x * 11.0 + 1.0 + second ); c = mix( vec3( 0.66, 0.56, 0.42 ), vec3( 0.40, 0.52, 0.56 ), second ); if ( length( ( q - vec2( 0.60, 0.66 ) ) * vec2( 0.75, 1.0 ) ) < 0.10 ) c = vec3( 0.62, 0.20, 0.08 ); if ( q.y < hill ) c = vec3( 0.16, 0.25, 0.27 ); if ( q.y < low ) c = vec3( 0.07, 0.12, 0.13 ); } }
           else if ( ${is(KIND.mat)} ) c *= 0.80 + 0.40 * noise( vP.xy * 190.0 );
           else if ( ${is(KIND.floor)} ) c *= ( 0.80 + 0.40 * noise( vP.xy * 70.0 ) ) * mix( 0.93, 1.07, step( 0.5, fract( ( floor( vP.x / 0.5 ) + floor( vP.y / 0.5 ) ) * 0.5 ) ) );      // carpet, in squares
           else if ( ${is(KIND.paper)} ) c = mix( c, vec3( 0.40, 0.41, 0.46 ), smoothstep( 0.55, 0.65, fract( vP.y * 52.0 ) ) * smoothstep( 1.0, 0.9, fract( vP.y * 52.0 ) ) * step( - 0.675, vP.x ) * step( vP.x, -0.575 + 0.035 * hash( vec2( floor( vP.y * 52.0 ), 2.0 ) ) ) * step( 0.29, vP.y ) * step( vP.y, 0.44 ) );
-          else if ( ${is(KIND.leaf)} ) ao = 0.85;
+          else if ( ${is(KIND.leaf)} ) { float foot = vP.y > 2.0 ? ( vP.z - ${f(FLOOR + 0.35)} ) / 0.75 : ( vP.z - ${f(TOP + 0.08)} ) / 0.17; ao = 0.42 + 0.52 * smoothstep( 0.0, 1.0, foot ); c *= 0.8 + 0.5 * noise( vP.xz * 30.0 ); }
+          else if ( ${is(KIND.glaze)} ) ao = 0.62 + 0.38 * smoothstep( -0.9, 0.5, n.z );
           if ( vP.y < 0.80 && vP.z < ${f(TOP + 0.004)} && n.z > 0.5 && vP.z > ${f(TOP - 0.01)} ) {      // soft shade round what lies on the desk
             ao *= under( off( vP.xy, vec4( -0.197, 0.247, 0.123, 0.265 ) ), 0.018 ) * under( length( vP.xy - vec2( -0.33, 0.56 ) ) - 0.036, 0.05 ) * under( off( vP.xy, vec4( -0.70, -0.51, 0.20, 0.47 ) ), 0.02 ) * under( length( vP.xy - vec2( -0.80, 0.62 ) ) - 0.05, 0.08 ) * under( length( ( vP.xy - vec2( 0.345, 0.185 ) ) * vec2( 1.6, 1.0 ) ) - 0.05, 0.02 );
             ao *= under( off( vP.xy, vec4( 0.285, 0.515, 0.545, 0.715 ) ), 0.05 );
@@ -109,7 +134,12 @@ const material = (state) => new THREE.ShaderMaterial({
           { vec3 w = ${v3([SCREEN.at[0], SCREEN.at[1] - 0.02, (SCREEN.low + SCREEN.high) / 2])} - vP; float d2 = dot( w, w ) + 0.03; w *= inversesqrt( d2 ); l += lamps * ao * vec3( 0.052, 0.056, 0.064 ) * max( dot( n, w ), 0.0 ) * max( w.y, 0.0 ) / d2; }      // the screen's own light on the desk
           o = c * l;
           float to = pow( 1.0 - max( dot( n, e ), 0.0 ), 5.0 );      // a little of the room in the lacquer, the keys and the metal
-          if ( ${is(KIND.desk)} || ${is(KIND.key)} || ${is(KIND.metal)} ) { vec3 r = reflect( - e, n ); o += ( 0.028 + 0.35 * to ) * ( hor + 0.5 * zen ) * ao + ( src == 2.0 ? 0.10 : 0.0 ) * to * lamp * smoothstep( 0.2, 0.8, - r.x ); }
+          vec3 r = reflect( - e, n );
+          if ( ${is(KIND.desk)} || ${is(KIND.key)} || ${is(KIND.metal)} ) o += ( 0.028 + 0.35 * to ) * ( hor + 0.5 * zen ) * ao + ( src == 2.0 ? 0.10 : 0.0 ) * to * lamp * smoothstep( 0.2, 0.8, - r.x );
+          if ( ! map && ( ${is(KIND.glaze)} || ${is(KIND.desk)} ) ) {      // what is over the desk, sharp in a glaze and drawn out in the oil on the wood
+            vec3 q = r; bool wood = ${is(KIND.desk)}; vec3 up = openAt( q ); if ( wood ) { up *= 0.34; for ( int i = 0; i < 4; i ++ ) { float t = i < 2 ? float( i ) - 2.0 : float( i ) - 1.0; up += 0.165 * openAt( normalize( r + vec3( 0.02 * t, 0.10 * t, 0.0 ) ) ); } }
+            o += min( up, vec3( 9.0 ) ) * ( wood ? 0.022 + 0.30 * to : 0.040 + 0.55 * to ) * ( wood ? ao : 1.0 );
+          }
           if ( map ) o = mix( o, vec3( dot( o, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.4 );
         }
         if ( map ) {

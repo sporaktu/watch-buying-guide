@@ -72,3 +72,9 @@ main:has(#stage[data-look=dark]) button:focus-visible{outline-color:#8fc0ff}
 .back:focus-visible{opacity:1;outline:2px solid #1163c4;outline-offset:2px}
 main:has(#stage[data-look=dark]) .back:focus-visible{outline-color:#8fc0ff}
 :root:fullscreen .back{display:none}
+/* the small link to the Legal page, in the strip under the buttons */
+.legal-foot{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);margin:0;font-size:12px;line-height:16px}
+.legal-foot a{display:block;color:inherit;opacity:.72}
+.docked .legal-foot{right:calc(clamp(280px,30vw,360px) + 24px)}
+@media (max-width:560px){.legal-foot{right:16px}.docked .legal-foot{display:none}}
+:root:fullscreen .legal-foot{display:none}

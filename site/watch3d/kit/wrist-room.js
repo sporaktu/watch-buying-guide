@@ -4,7 +4,7 @@
 // blurred, behind the watch, and once all round into the map that the steel and the skin are lit by.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
-import { lightly, makeShine, shine, WEARER } from './wrist-light.js';
+import { DUSK, lightly, makeShine, shine, WEARER } from './wrist-light.js';
 
 const FLOOR = -1.12, CEILING = 1.5, AHEAD = 3.6, LEFT = -3, RIGHT = 3.1, BEHIND = -2.4;
 const DOOR = [-2.45, 0.15, 1.02];                 // the sliding door in the wall ahead: from, to, its top (it starts at the floor)
@@ -16,8 +16,6 @@ export const SUN = new THREE.Vector3(-0.5, -0.62, 0.6).normalize();
 const ROOF = [-2.55, -0.45, -1.95, -0.5];         // the roof windows: x from, to, y from, to; a beam between them
 /** The sea's edge, as the slope down to it: a little under true level, so that the wearer, looking down, has sky in view. */
 const HORIZON = -0.1;
-/** What the room keeps of its light at dusk. The dusk map is baked this much brighter, so the swap does not show. */
-export const DUSK = 0.085;
 /** How much brighter the door and the sun are in what the steel mirrors: a picture cannot show how bright a window is. */
 const GLARE = 2.4;
 
@@ -296,27 +294,28 @@ function plainArm(state, LIT) {
  *  the lights of wrist-light.js (null: its own day and dusk). open: { material, LIT }, for a room that has another shader for those; real: its shader sees to the metal itself (STEEL); apart: how far its brightness is pulled apart for metal, and round what. */
 export function roomOf(geometry, material, LIT, GLARE, open = null, real = false, apart = [APART, MIDDLE]) {
   const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, own: { value: 1 }, toRoom: { value: new THREE.Matrix3() }, turned: { value: new THREE.Matrix3() }, skin: { value: new THREE.Vector3() } };
-  const mesh = new THREE.Mesh(geometry, material(state)), scene = new THREE.Scene(), armSkin = plainArm(state, LIT), own = mesh.material, sky = makeShine(); let other = null, otherArm = null;
-  const lit = (make) => { const m = make({ ...state, ...sky }); if (!open) { m.userData.plain = m.fragmentShader; m.fragmentShader = lightly(m.fragmentShader); } return m; }, isLit = () => mesh.material !== own;
+  const mesh = new THREE.Mesh(geometry, material(state)), scene = new THREE.Scene(), armSkin = plainArm(state, LIT), own = mesh.material, sky = makeShine(), sets = {}; let now = null;      // sets: its shaders for the lights of wrist-light.js, made when first wanted: under its own lamps and windows, and (open) under a sky
+  const lit = (make, under) => { const m = make({ ...state, ...sky }); if (!under) { m.userData.plain = m.fragmentShader; m.fragmentShader = lightly(m.fragmentShader); } return m; };
   mesh.frustumCulled = false; scene.add(mesh);
   const steels = new Map();
   /** The same material as metal is to mirror it. */
-  const steely = (m) => { if (!steels.has(m)) { const c = m.clone(), was = m.userData.plain || m.fragmentShader, text = real || (open && isLit()) ? was : forSteel(was, ...apart); c.uniforms = m.uniforms; c.fragmentShader = m.userData.plain ? lightly(text) : text; c.defines = { ...m.defines, STEEL: '' }; steels.set(m, c); } return steels.get(m); };
+  const steely = (m) => { if (!steels.has(m)) { const c = m.clone(), was = m.userData.plain || m.fragmentShader, text = real || (now && now.under) ? was : forSteel(was, ...apart); c.uniforms = m.uniforms; c.fragmentShader = m.userData.plain ? lightly(text) : text; c.defines = { ...m.defines, STEEL: '' }; steels.set(m, c); } return steels.get(m); };
   const turn = new THREE.Matrix4();
   return {
     scene, state, sky, triangles: geometry.index.count / 3,
     light(l) {
-      if (!l) { mesh.material = own; return; }
-      if (!other) { other = lit(open ? open.material : material); otherArm = lit((s) => plainArm(s, open ? open.LIT : LIT)); }
-      mesh.material = other; shine(sky, l);
+      if (!l) { mesh.material = own; now = null; return; }
+      const under = open && l.open.zen ? open : null, k = under ? 'sky' : 'lamps';      // a light with no sky of its own is made of the room's own day and evening
+      now = sets[k] ||= { under, room: lit(under ? under.material : material, under), arm: lit((s) => plainArm(s, under ? under.LIT : LIT), under) };
+      mesh.material = now.room; shine(sky, l);
     },
     pose(q) { mesh.quaternion.copy(q); mesh.updateMatrixWorld(true); state.toRoom.value.setFromMatrix4(turn.makeRotationFromQuaternion(q).transpose()); },
     get steel() { return true; },      // metal has a map of its own
     /** The room all round the watch, the arm in it, as a map to light things by. */
     bake(renderer, arm, at, over = null, steel = false, held = null) {      // over: a sleeve, { mesh, plain: its colour }; steel: the map for metal; held: what the hand holds, the same, in the arm's own millimetres
-      const stand = new THREE.Mesh(arm.geometry, isLit() ? otherArm : armSkin), pmrem = new THREE.PMREMGenerator(renderer);
+      const stand = new THREE.Mesh(arm.geometry, now ? now.arm : armSkin), pmrem = new THREE.PMREMGenerator(renderer);
       stand.position.copy(arm.position).multiplyScalar(0.001); stand.scale.copy(arm.scale).multiplyScalar(0.001); stand.quaternion.copy(arm.quaternion); state.turned.value.setFromMatrix4(turn.makeRotationFromQuaternion(arm.quaternion)); stand.frustumCulled = false; scene.add(stand);
-      const plain = (what) => { const cloth = (s) => plainArm({ ...s, skin: { value: what.plain } }, isLit() && open ? open.LIT : LIT); return new THREE.Mesh(what.mesh.geometry, isLit() ? lit(cloth) : cloth(state)); }, sleeve = over && plain(over), thing = held && plain(held);
+      const plain = (what) => { const cloth = (s) => plainArm({ ...s, skin: { value: what.plain } }, now && now.under ? now.under.LIT : LIT); return new THREE.Mesh(what.mesh.geometry, now ? lit(cloth, now.under) : cloth(state)); }, sleeve = over && plain(over), thing = held && plain(held);
       if (thing) { thing.position.copy(stand.position); thing.quaternion.copy(stand.quaternion); thing.scale.copy(stand.scale); thing.frustumCulled = false; scene.add(thing); }
       if (sleeve) { sleeve.position.copy(stand.position); sleeve.quaternion.copy(stand.quaternion); sleeve.scale.setScalar(0.001); sleeve.frustumCulled = false; scene.add(sleeve); }
       const wore = new Map(); if (steel) for (const o of [mesh, stand, sleeve, thing]) if (o) { wore.set(o, o.material); o.material = steely(o.material); }
@@ -327,7 +326,7 @@ export function roomOf(geometry, material, LIT, GLARE, open = null, real = false
       stand.removeFromParent(); pmrem.dispose(); for (const o of [sleeve, thing]) if (o) { o.removeFromParent(); const c = steels.get(o.material); if (c) { c.dispose(); steels.delete(o.material); } o.material.dispose(); }
       return map;
     },
-    dispose() { for (const c of steels.values()) c.dispose(); geometry.dispose(); own.dispose(); armSkin.dispose(); if (other) { other.dispose(); otherArm.dispose(); } },
+    dispose() { for (const c of steels.values()) c.dispose(); geometry.dispose(); own.dispose(); armSkin.dispose(); for (const k in sets) { sets[k].room.dispose(); sets[k].arm.dispose(); } },
   };
 }
 

@@ -183,7 +183,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     ownLight.hidden = given.some((g) => g.id === 'light' && !g.sec.hidden);
     lights.set(now.worn ? '' : now.handle ? now.handle.light : 'case');
     const night = control('night'); hours.set(!!night && night.on);
-    put(dark, now.worn ? 'At night the room is at dusk, and the lume shows.' : 'At night the lights go out, and the lume shows.'); noRoom.hidden = !!now.worn;
+    put(dark, now.worn ? 'At night only the moon is left, and the lume glows.' : 'At night the lights go out, and the lume shows.'); noRoom.hidden = !!now.worn;
   }
   /** The row of rooms from the wrist (watch3d/kit/wrist.js), as pictures with their whole names. A room with no picture has its name alone. */
   function rooms(row) {

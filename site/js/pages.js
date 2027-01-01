@@ -16,6 +16,7 @@ export const PAGES = [
   {id: 'hq', path: 'headquarters/', label: 'Headquarters', title: 'Brand headquarters on a world map'},
   {id: 'benchmarks', path: 'benchmarks/', label: 'Benchmarks', title: 'Benchmarks'},
   {id: 'side', path: 'side-projects/', label: 'Side projects', title: 'Side projects'},
+  {id: 'legal', path: 'legal/', label: 'Legal', title: 'Legal'},
 ];
 // Addresses a page used to have. tools/embeds.mjs writes a small page at each that sends the reader on, keeping the rest of the
 // address (go.js does the sending; sw.js does it offline).
