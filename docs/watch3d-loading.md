@@ -19,3 +19,32 @@ The shaders of what shows are compiled before the first frame (`compiled()` in `
 straight away compiles them one after another while the page waits.
 
 A face with a still (`site/watch3d/stills/`) is not lit by `dial3d.js` as well, unless its picture cannot be loaded.
+
+## The movement comes after the first picture
+
+A movement behind a glass back is a fifth to two fifths of a watch's draw calls, and much of its shaders, and the first picture is of the front, where none of it
+shows. So the first picture does not wait for it (`kit/later.js`). It is built with the rest of the watch. Then its parts come a few at a time
+between the pictures: the shaders of one part are asked for, and once they are there the part is drawn by itself under that frame's picture. When
+the last has been drawn, all of them are in the watch at once.
+
+- **The front is the same picture before and after.** Parts that show through a crack beside the bezel or the crown, and the whole movement of a
+  watch whose dial is cut open, are in the first picture. `kit/later-kept.js` names them. The shadows of the others are in it too.
+- **The back is never shown without all of it.** While the watch moves, a picture from behind waits until the shaders are there; a single picture
+  brings everything in on the spot. This is decided where pictures are made, so it holds however the camera got there. A page that opens on the
+  back (`opens` in the stage's options, or the wrist's Case back) has the movement in its first picture.
+- **With a pinned time nothing is put off.** That is how the tools take pictures. Without one, `tools/watch3d-browser.mjs` waits until the
+  report no longer has `coming`, the number of parts still to be drawn.
+
+For a page or a motion that wants to know, the stage's handle has `movement`:
+
+- `movement.whole`: it is in the watch.
+- `movement.ready`: a promise, kept with `true` when it has been drawn, and with `false` if that watch went first. It comes only while the
+  loop runs.
+- `movement.hurry(ms)`: that many milliseconds of each frame for it from now on, instead of 4, until this watch goes. Returns `ready`.
+- `movement.now()`: all of it at once.
+- `movement.seen`: the watch is seen from behind, whatever back it has.
+
+`node tools/later-check.mjs` looks at all of this. A new watch needs nothing for it if its movement is in a group called `back movement`,
+`movement`, `works`, `rotor` or `calibre ...`. Run the check on it in a browser: where the front is not the same, name the part that shows in
+`kit/later-kept.js`. A movement that is built anew gives its parts new names, and the list goes stale with the old ones: run the check
+again then. Without a browser it names those that are gone.

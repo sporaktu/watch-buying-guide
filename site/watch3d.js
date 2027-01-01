@@ -1023,6 +1023,7 @@
       frame: () => (room ? room.frame() : null),   // the part of the window the watch has, in the dark room
       onControls: tellRoom,
       onNear: yes => { if (room) room.near(yes); },
+      opens: camAsked || view.value,
       rotor: rotorAsked, onRotor: way => { rotorAsked = way === 'free' ? null : way; act(); if (on) mark(); },
       onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
