@@ -105,7 +105,8 @@ Bracelet's droop angle at the lugs (40 degrees on the wrist).
 The date jumping at midnight in one step; the adjusting clasp's movement; the rubber straps.
 
 ## Measures
-244,927 triangles, 97 draw calls, 82 geometries, 11 textures, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Movement 83,574 triangles, bracelet
+234,204 triangles and 91 draw calls since the movement has its real depth, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Before it 244,927 and 97, with
+82 geometries and 11 textures: movement 83,574 triangles, bracelet
 and clasp 70,189, back 30,418, bezel 12,556, case and crown 11,142, hands 2,006.
 
 ## Checks run
