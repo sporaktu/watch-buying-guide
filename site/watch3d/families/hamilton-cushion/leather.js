@@ -1,4 +1,4 @@
-// The leather of the Hamilton Cushion's straps: soft calf with a small pebbled grain, black or brown, and its cream nubuck lining. The
+// The leather of the Hamilton Cushion's straps: smooth calf with small drop-shaped pores, black or brown, and its cream nubuck lining. The
 // grain is made here as a tile of slopes that repeats. Coordinates on a hide are mm: along the piece, and across it.
 // [R] colors off Hamilton's straight fronts (the strap under 6, in even light) and its back pictures; the grain off the same front at 32 px/mm.
 import * as THREE from '../../vendor/three.module.js';
@@ -7,11 +7,11 @@ import { kept } from '../../kit/kept.js';
 import { even } from '../heure-h/leathers.js';
 
 export const LEATHERS = {
-  black: { hide: 0x232224, thread: 0x1d1c1e, sewn: 0x3a3532, lining: 0xe2d2b0, rough: 0.5, grain: 0.5 },
-  brown: { hide: 0x83492a, thread: 0x8a5a38, sewn: 0x8d7c5e, lining: 0xe2d2b0, rough: 0.47, grain: 0.36 },
+  black: { hide: 0x232224, thread: 0x1d1c1e, sewn: 0x9c8b6b, lining: 0xe2d2b0, rough: 0.5, grain: 0.8 },
+  brown: { hide: 0x85543a, thread: 0x8a5a38, sewn: 0x8d7c5e, lining: 0xe2d2b0, rough: 0.47, grain: 0.6 },
 };
 export const TILE = 22;
-const PX = 1024, CELLS = 46;                     // [R] pebbles a little under half a millimetre
+const PX = 1024, CELLS = 52;                     // [R] the pores stand about 0.45 mm apart
 
 const soft = (t) => t * t * (3 - 2 * t);
 /** Smooth noise from -1 to 1 on n by n cells that closes on itself. */
@@ -23,23 +23,23 @@ function noise(r, n) {
   }
   return out;
 }
-/** RGBA: the slopes along and across, and in alpha a tone. Small drop-shaped pebbles, longer along the strap, some of them run together. */
+/** RGBA: the slopes along and across, and in alpha a tone. Smooth hide with pores in it: small drops, steep and dark at their round end, running out the other way. */
 function draw() {
-  const r = rng(1926), bend = noise(r, 24), bend2 = noise(r, 24), cloud = noise(r, 9), fine = noise(r, 250), h = new Float32Array(PX * PX), out = new Uint8Array(PX * PX * 4);
-  const U = CELLS, V = Math.round(CELLS * 1.25), P = Float32Array.from({ length: U * V * 3 }, () => r()), du = TILE / U, dv = TILE / V;
-  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
-    const e = y * PX + x, u = (x / PX) * U + 0.6 * bend[e], v = (y / PX) * V + 0.6 * bend2[e], i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, top = 1;
-    for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
-      const k = 3 * ((((j + q) % V) + V) % V * U + ((((i + p) % U) + U) % U)), dx = (i + p + 0.1 + 0.8 * P[k] - u) * du * 0.8, dy = (j + q + 0.1 + 0.8 * P[k + 1] - v) * dv, d = Math.hypot(dx, dy);
-      if (d < a) { b = a; a = d; top = P[k + 2]; } else if (d < b) b = d;
+  const r = rng(1926), cloud = noise(r, 9), swell = noise(r, 44), fine = noise(r, 250), h = new Float32Array(PX * PX), tone = new Float32Array(PX * PX).fill(1), out = new Uint8Array(PX * PX * 4), k = PX / TILE, m = PX - 1;
+  for (let e = 0; e < h.length; e++) h[e] = 0.016 * cloud[e] + 0.008 * swell[e] + 0.0012 * fine[e];
+  for (let j = 0; j < CELLS; j++) for (let i = 0; i < CELLS; i++) {
+    if (r() < 0.06) { r(); continue; }
+    const x0 = ((i + 0.5 * (j & 1) + 0.12 + 0.76 * r()) / CELLS) * PX, y0 = ((j + 0.12 + 0.76 * r()) / CELLS) * PX, big = 0.55 + 0.4 * r(), turn = (r() - 0.5) * 0.9, c = Math.cos(turn), s = Math.sin(turn), R = Math.ceil(0.42 * big * k);
+    for (let q = -R; q <= R; q++) for (let p = -R; p <= R; p++) {
+      const u = (p * c + q * s) / k / big, v = (q * c - p * s) / k / big;          // mm, along the strap and across it
+      const e = ((Math.round(y0) + q) & m) * PX + ((Math.round(x0) + p) & m), pit = Math.hypot(u > 0 ? u / 0.1 : u / 0.22, v / 0.14), lip = Math.hypot((u - 0.13) / 0.1, v / 0.15);
+      if (pit < 1) { const d = soft(1 - pit); h[e] -= 0.026 * big * d; tone[e] = Math.min(tone[e], 1 - 0.4 * d); }
+      if (lip < 1) h[e] += 0.008 * soft(1 - lip);
     }
-    const gap = b - a, mound = Math.min(1, gap / 0.16);
-    h[e] = 0.03 * (0.45 + 0.55 * top) * soft(mound) + 0.012 * cloud[e] + 0.0022 * fine[e];
   }
-  const k = PX / TILE / 2, m = PX - 1;
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
-    const a = -(h[y * PX + ((x + 1) & m)] - h[y * PX + ((x - 1) & m)]) * k, b = -(h[((y + 1) & m) * PX + x] - h[((y - 1) & m) * PX + x]) * k, l = Math.hypot(a, b, 1), e = 4 * (y * PX + x);
-    out[e] = 127.5 + (127 * a) / l; out[e + 1] = 127.5 + (127 * b) / l; out[e + 2] = 127.5 + 127 / l; out[e + 3] = 255;
+    const a = -(h[y * PX + ((x + 1) & m)] - h[y * PX + ((x - 1) & m)]) * k / 2, b = -(h[((y + 1) & m) * PX + x] - h[((y - 1) & m) * PX + x]) * k / 2, l = Math.hypot(a, b, 1), e = 4 * (y * PX + x);
+    out[e] = 127.5 + (127 * a) / l; out[e + 1] = 127.5 + (127 * b) / l; out[e + 2] = 127.5 + 127 / l; out[e + 3] = 255 * tone[e >> 2];
   }
   return out;
 }
@@ -47,11 +47,13 @@ function draw() {
 /** The materials of one strap: { hide, lining, thread, sewn, hole, dispose }. Shade comes with the shapes, as their corners' color. */
 export async function makeLeather(id, { M }) {
   const L = LEATHERS[id]; if (!L) throw new Error(`no leather called ${id}`);
-  const own = [], keep = (x) => { own.push(x); return x; }, data = await kept('hamilton-cushion', 'leather', [1926, 2], () => draw());
-  const tile = keep(new THREE.DataTexture(data, PX, PX)); tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.generateMipmaps = true; tile.minFilter = THREE.LinearMipmapLinearFilter; tile.magFilter = THREE.LinearFilter; tile.anisotropy = M.maxAniso || 8; tile.needsUpdate = true;
+  const own = [], keep = (x) => { own.push(x); return x; }, data = await kept('hamilton-cushion', 'leather', [1926, 5], () => draw());
+  const pores = new Uint8Array(data.length); for (let i = 0; i < data.length; i += 4) { pores.fill(data[i + 3], i, i + 3); pores[i + 3] = 255; }
+  const tone = keep(new THREE.DataTexture(pores, PX, PX)), tile = keep(new THREE.DataTexture(data, PX, PX));
+  for (const t of [tone, tile]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = M.maxAniso || 8; t.needsUpdate = true; }
   const skin = (color, depth, roughness, more = {}) => keep(even(new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 0, vertexColors: true, normalMap: depth ? tile : null, normalScale: new THREE.Vector2(depth, depth), ...more })));
   return {
-    hide: skin(L.hide, L.grain, L.rough, { specularIntensity: 0.75 }), lining: skin(L.lining, 0.1, 0.9, { specularIntensity: 0.2 }),
+    hide: skin(L.hide, L.grain, L.rough, { specularIntensity: 0.75, map: tone }), lining: skin(L.lining, 0.1, 0.9, { specularIntensity: 0.2 }),
     thread: skin(L.thread, 0, 0.62, { specularIntensity: 0.6 }), sewn: skin(L.sewn, 0, 0.7, { specularIntensity: 0.4 }),
     hole: keep(new THREE.MeshStandardMaterial({ color: 0x0d0b0a, metalness: 0, roughness: 0.95, side: THREE.DoubleSide })),
     dispose() { for (const x of own) x.dispose(); },

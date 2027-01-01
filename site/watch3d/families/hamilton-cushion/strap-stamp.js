@@ -1,27 +1,9 @@
 // What is pressed into the nubuck lining [R]: on the long piece, from the case on, the strap's width in mm and HAMILTON in the round letters
 // of Hamilton's straps; on the short one the width again and the maker's code. Read off Fratello's picture of both backs, about 40 px a mm.
 import * as THREE from '../../vendor/three.module.js';
+import { ROUND as GLYPH } from './plain.js';
 
 const PX = 48;
-/** The letters as strokes in a box one high: [width, draw(x, w)]. Left shoulders are square, right ones round. */
-const arch = (x, a, b) => { x.moveTo(a, 1); x.lineTo(b - 0.28, 1); x.quadraticCurveTo(b, 1, b, 0.72); x.lineTo(b, 0); };
-export const GLYPH = {
-  H: [0.86, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); x.moveTo(0.86, 0); x.lineTo(0.86, 1); x.moveTo(0, 0.5); x.lineTo(0.86, 0.5); }],
-  A: [0.84, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); arch(x, 0, 0.84); x.moveTo(0, 0.42); x.lineTo(0.84, 0.42); }],
-  M: [1.5, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); arch(x, 0, 1.5); x.moveTo(0.75, 0); x.lineTo(0.75, 1); }],
-  I: [0, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); }],
-  L: [0.45, (x) => { x.moveTo(0, 1); x.lineTo(0, 0.2); x.quadraticCurveTo(0, 0, 0.2, 0); x.lineTo(0.45, 0); }],
-  T: [0.86, (x) => { x.moveTo(0, 1); x.lineTo(0.86, 1); x.moveTo(0.43, 0); x.lineTo(0.43, 1); }],
-  O: [0.84, (x) => { x.ellipse(0.42, 0.5, 0.42, 0.5, 0, 0, 2 * Math.PI); }],
-  N: [0.86, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); arch(x, 0, 0.86); }],
-  D: [0.55, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); x.lineTo(0.25, 1); x.quadraticCurveTo(0.55, 1, 0.55, 0.5); x.quadraticCurveTo(0.55, 0, 0.25, 0); x.lineTo(0, 0); }],
-  0: [0.5, (x) => { x.ellipse(0.25, 0.5, 0.25, 0.5, 0, 0, 2 * Math.PI); }],
-  1: [0.28, (x) => { x.moveTo(0, 0.74); x.lineTo(0.28, 1); x.lineTo(0.28, 0); }],
-  2: [0.5, (x) => { x.moveTo(0.02, 0.74); x.bezierCurveTo(0.06, 1.1, 0.5, 1.06, 0.48, 0.7); x.bezierCurveTo(0.46, 0.46, 0.1, 0.26, 0, 0); x.lineTo(0.5, 0); }],
-  6: [0.5, (x) => { x.ellipse(0.25, 0.3, 0.25, 0.3, 0, 0, 2 * Math.PI); x.moveTo(0.42, 1); x.bezierCurveTo(0.2, 0.9, 0, 0.62, 0, 0.3); }],
-  8: [0.52, (x) => { x.ellipse(0.26, 0.27, 0.26, 0.27, 0, 0, 2 * Math.PI); x.moveTo(0.46, 0.76); x.ellipse(0.26, 0.77, 0.2, 0.23, 0, 0, 2 * Math.PI); }],
-};
-
 /** One word, middle at (s, x): cap height h, starts of its letters `at` or an even gap; along: which way it is read, 's', 'x' or '-x'. */
 const words = (size, S, { TURN }) => {
   const w = String(size.D.strapW), k = size.D.strapW / 18;

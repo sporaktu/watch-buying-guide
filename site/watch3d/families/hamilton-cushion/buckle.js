@@ -7,8 +7,9 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, merge } from '../../kit/geo.js';
 import { smooth, solveStrap } from './band.js';
+import { engraved } from './finish.js';
 import { sheet } from './strap.js';
-import { GLYPH } from './strap-stamp.js';
+import { PLAIN, ROUND } from './plain.js';
 
 const R = 2.05;                                                            // the arms' round ends
 const TOP = [[0, R], [3, 2.72], [6.5, 3.05], [10, 2.9], [12.6, 2.52], [16, 1.8], [18.1, 1.25]];      // the upper line of an arm and the rail, a h
@@ -20,15 +21,6 @@ const TANG = { w: 0.72, t: 0.36, tip: 15.1 };
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), mix = (a, b, t) => a + (b - a) * t;
 const spline = (K, t) => { const i = Math.max(0, Math.min(K.length - 2, Math.floor(t))), f = t - i, at = (k) => K[Math.min(K.length - 1, Math.max(0, k))]; return K[0].map((_, c) => { const [a, b, d, e] = [-1, 0, 1, 2].map((k) => at(i + k)[c]); return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f ** 3); }); };
 const along = (K, a) => { let i = 0; while (i < K.length - 2 && K[i + 1][0] < a) i++; return spline(K, i + (a - K[i][0]) / (K[i + 1][0] - K[i][0]))[1]; };
-
-/** The plain capitals and figures inside, as strokes in a box one high. */
-const PLAIN = {
-  ...GLYPH, N: [0.66, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); x.lineTo(0.66, 0); x.lineTo(0.66, 1); }], A: [0.74, (x) => { x.moveTo(0, 0); x.lineTo(0.37, 1); x.lineTo(0.74, 0); x.moveTo(0.13, 0.33); x.lineTo(0.61, 0.33); }],
-  H: [0.66, (x) => { x.moveTo(0, 0); x.lineTo(0, 1); x.moveTo(0.66, 0); x.lineTo(0.66, 1); x.moveTo(0, 0.53); x.lineTo(0.66, 0.53); }], L: [0.5, (x) => { x.moveTo(0, 1); x.lineTo(0, 0); x.lineTo(0.5, 0); }], T: [0.68, GLYPH.T[1]],
-  E: [0.58, (x) => { x.moveTo(0.58, 1); x.lineTo(0, 1); x.lineTo(0, 0); x.lineTo(0.58, 0); x.moveTo(0, 0.53); x.lineTo(0.53, 0.53); }], F: [0.54, (x) => { x.moveTo(0.54, 1); x.lineTo(0, 1); x.lineTo(0, 0); x.moveTo(0, 0.51); x.lineTo(0.47, 0.51); }],
-  S: [0.64, (x) => { x.moveTo(0.61, 0.75); x.bezierCurveTo(0.57, 1.08, 0.05, 1.08, 0.05, 0.75); x.bezierCurveTo(0.05, 0.42, 0.64, 0.6, 0.64, 0.27); x.bezierCurveTo(0.64, -0.09, 0.02, -0.09, 0, 0.28); }],
-  4: [0.54, (x) => { x.moveTo(0.42, 0); x.lineTo(0.42, 1); x.lineTo(0, 0.26); x.lineTo(0.54, 0.26); }], 5: [0.52, (x) => { x.moveTo(0.48, 1); x.lineTo(0.1, 1); x.lineTo(0.04, 0.5); x.bezierCurveTo(0.2, 0.7, 0.52, 0.62, 0.52, 0.32); x.bezierCurveTo(0.52, -0.1, 0.03, -0.1, 0, 0.25); }],
-};
 
 export default (size) => {
   const S = solveStrap(size), { D } = size, o = S.o, q = S.loop(S.uP), half = D.buckleW / 2 + 0.2, k0 = D.buckleW / 16;
@@ -77,7 +69,7 @@ export default (size) => {
     const eye = 1.12; for (const [r0, r1, x0, x1] of [[eye, eye, -TANG.w, TANG.w], [eye, 0.74, TANG.w, TANG.w], [0.74, eye, -TANG.w, -TANG.w]]) frame.push(sheet(25, 2, (i, j, v) => { const w = (TAU * i) / 24, r = j ? r1 : r0; at(j ? x1 : x0, r * Math.cos(w), r * Math.sin(w), v.p); v.n = x0 === x1 ? way(Math.sign(x0), 0, 0) : way(0, Math.cos(w), Math.sin(w)); }));
 
     const add = (name, g, mat) => { const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; }, own = [];
-    add('buckle, frame', merge(frame), T.polished);
+    add('buckle, frame', merge(frame), T.plate);
 
     // ---- what is cut into the rail: HAMILTON outside [R], the maker's code and the steel inside (photographed on a steel one only)
     const word = (name, side, a0, high, list, tone) => {
@@ -89,9 +81,9 @@ export default (size) => {
       }
       const map = new THREE.CanvasTexture(c); map.anisotropy = 8; own.push(map);
       const g = sheet(13, 7, (i, j, v) => { const u = i / 12, t = j / 6, xx = (u - 0.5) * W, a = a0 + t * high, d = 0.02, K = side > 0 ? TOP : UNDER, slope = (level(K, a + d) - level(K, a - d)) / (2 * d); at(side * xx, a, level(K, a) + side * 0.012, v.p); v.n = way(0, -slope * side, side); v.uv = [u, t]; }, 1);
-      const cut = T.polished.clone(); cut.alphaMap = map; cut.transparent = true; cut.depthWrite = false; cut.roughness = 0.55; cut.color.multiplyScalar(tone); own.push(cut); add(name, g, cut).castShadow = false;
+      const cut = engraved(T.polished, map, { tone }); own.push(cut); add(name, g, cut).castShadow = false;
     };
-    word('buckle, name', 1, 12.9, 3.6, [{ text: 'HAMILTON', set: GLYPH, h: 1.5 * k0, wide: 1.35, y: 1.65, pen: 0.17, starts: [0, 2.6, 5, 7.95, 8.8, 9.75, 12, 13.95] }], 0.42);
+    word('buckle, name', 1, 12.9, 3.6, [{ text: 'HAMILTON', set: ROUND, h: 1.5 * k0, wide: 1.35, y: 1.65, pen: 0.17, starts: [0, 2.6, 5, 7.95, 8.8, 9.75, 12, 13.95] }], 0.22);
     if (model.case !== 'pvd') word('buckle, inside', -1, 12.9, 4.2, [{ text: 'STAINLESS STEEL', set: PLAIN, h: 1.3 * k0, y: 0.85, gap: 0.2, pen: 0.2 }, { text: 'FH0526  428', set: PLAIN, h: 1.3 * k0, y: 2.55, gap: 0.2, pen: 0.2 }], 0.8);
     report.buckle = { triangles: group.children.reduce((t, m) => t + m.geometry.index.count / 3, 0), wide: +(2 * armOut(CORNER)).toFixed(1) };
     return { group, dispose: () => { for (const x of own) x.dispose(); } };
