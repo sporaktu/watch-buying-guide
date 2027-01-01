@@ -41,8 +41,8 @@ bearing in it (teardown photographs of the G100, its sister with a date). What i
 screw holes, and a jewel.
 
 **The others that can be taken off** (looked at from straight behind with the rotor gone, 31 December 2026): both Horage Supersedes, Formex Aria, Grand Seiko Lake Suwa, Hermès H08,
-Hermès Cape Cod, both automatic Serpenti Tubogas, Octo Finissimo, both Jaeger-LeCoultre Master Controls, both Royal Oak Jumbos, Happy Sport and Alpine Eagle. The two Hermès rotors and the Serpenti's take their bearing with them, as
-the H1837's bridge and a picture of the BVS 100 without its rotor show; the others' bearings' middles stay on the bridge with their screws. The rest still show a black ring or a hole where the bearing sat, no seat for it, or
+Hermès Cape Cod, both automatic Serpenti Tubogas, Universal Genève Polerouter, Octo Finissimo, both Jaeger-LeCoultre Master Controls, both Royal Oak Jumbos, Happy Sport and Alpine Eagle. The two Hermès rotors, the Serpenti's and the Polerouter's take their bearing with them, as
+the H1837's bridge and a picture of the BVS 100 without its rotor show (the UG-110's seat under it is an estimate: no picture shows it); the others' bearings' middles stay on the bridge with their screws. The rest still show a black ring or a hole where the bearing sat, no seat for it, or
 plain plates, and get `bare` when that is built.
 
 ## Checks

@@ -22,18 +22,18 @@ export const D = {
   crownX0: 19.65,       // [R]
   crownX1: 22.54,       // [R] top of the domed end
   // --- case back (back.js): everything below z = 0 inside backRingR ---
-  backRingR: 17.6,      // [E]
-  backGlassR: 14.9,     // [E] the sapphire; the maker's animation shows nearly the whole 32 mm movement
+  backRingR: 19.2,      // [P] its flange, from films of real watches (back.js)
+  backGlassR: 15.7,     // [P] the sapphire, from the same films
   backGlassZ: -1.45,    // [E] its inner face
   backZ: -2.0,          // [E] the lowest point
   // --- movement (movement.js), seen from the back with 12 up and the crown on the left ---
   moveR: 16.0,          // [M] 32 mm
   moveZ0: -1.2,         // [E] its lowest part, the rotor
   moveZ1: 2.6,          // [M] 3.8 mm high
-  rotorX: 3.46,         // [P] the rotor's axis, x to the right and y to 12 as the back is seen
-  rotorY: 3.39,         // [P]
-  rotorR: 10.85,        // [E] reads 11.6 on the picture, but stands nearer the camera: it has to turn inside the opening below
-  rotorHole: 11.05,     // [P] the arc cut round it in the bridges reads 11.02, centred on the same axis
+  rotorX: 3.48,         // [P] the rotor's axis, x to the right and y to 12 as the back is seen
+  rotorY: 2.36,         // [P]
+  rotorR: 11.43,        // [P] these two and the axis with the press picture's own tilt of 18 degrees taken out, from the movement's middle (plan.js)
+  rotorHole: 11.8,      // [P] the opening cut round it in the bridges
   // --- bezel (bezel.js) ---
   bezelZ0: 4.4,         // [E]
   bezelR: 18.95,        // [R] outer edge
@@ -116,12 +116,13 @@ export function checkDims() {
   need(Math.abs(2 * flankX(0) - 39) < 0.02, `the case is ${(2 * flankX(0)).toFixed(2)} across, not 39.00`);
   need(Math.abs(D.moveZ1 - D.moveZ0 - 3.8) < 0.01, 'the movement is not 3.8 high');
   need(D.rotorR < D.rotorHole - 0.1, 'the rotor does not fit the opening in the bridges');
-  need(Math.hypot(D.rotorX, D.rotorY) + D.rotorHole <= D.moveR + 0.05, 'the rotor sweeps past the edge of the movement');
+  need(Math.hypot(D.rotorX, D.rotorY) + D.rotorR <= D.moveR, 'the rotor sweeps past the edge of the movement');
   rising([D.backZ, D.backGlassZ, D.moveZ0, D.moveZ1, D.dateDiscZ, D.dialZ - D.dialDrop, D.dialZ, D.ringZ1], 'back, movement and dial heights');
   rising([D.seatZ, D.bezelZ0, D.bezelTop, D.glassEdgeZ, D.glassTop], 'bezel and crystal heights');
   rising([D.dialStepR, D.trackR, D.dialR, D.markerR0, D.markerR1, D.ringR1, D.glassR, D.bezelInnerR, D.bezelFaceR0, D.bezelFaceR1, D.bezelR, D.caseR], 'radii from dial to case');
   rising([D.dateR0, D.dateOpen0, D.dateOpen1, D.dateR1], 'date frame radii');
   rising([D.backGlassR, D.moveR, D.backRingR], 'case back radii');
+  need(Math.hypot(D.rotorX, D.rotorY) + D.rotorR < D.backGlassR, 'the rotor sweeps past the edge of the back glass');
   need(D.markerTop <= D.glassUnder - 0.5, 'the markers reach the crystal');
   need(D.dateTop <= D.minuteZ - 0.4, 'the minute hand meets the date frame');
   need(D.hourLen < D.dateR0, 'the hour hand reaches the date frame');

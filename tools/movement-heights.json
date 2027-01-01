@@ -121,6 +121,20 @@
         "works.p90": [3.62, 0.2, "M"],
         "works.deepest": [4.27, 0.3, "M"]
       }
+    },
+    "ug-polerouter": {
+      "calibre": "Universal Genève UG-110",
+      "sources": "The maker's press picture, tilted 18 degrees, and two frames of the maker's film, their cameras solved together, for the plan and the levels (good to about 0.15, the balance to 0.3); the half under the rotor from four frames of real watches; how far all of it lies under the glass, and the thickness of the rotor's plate, are estimates inside the maker's 3.8 mm",
+      "passes": [3.5, 11.3],
+      "figures": {
+        "rotor.radius": [11.43, 0.1, "M"],
+        "rotor.plate": [0.54, 0.06, "E"],
+        "rotor.rim": [1.2, 0.12, "M"],
+        "rotor.face": [0.75, 0.1, "E"],
+        "works.p10": [1.64, 0.15, "M"],
+        "works.p90": [3.15, 0.2, "M"],
+        "works.deepest": [3.59, 0.3, "E"]
+      }
     }
   }
 }

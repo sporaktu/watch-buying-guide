@@ -31,9 +31,10 @@ lead of the same model mended the bracelet on the wrist and the polish in the di
 - **Dial** (`dial.js`): the blue disc in four quarters brushed two ways, crosshair, raised emblem and hour dots, print, a steel ring of
   300 ribs, eleven hours of applied markers (two at 12), the date in its frame at 3.
 - **Hands** (`hands.js`): dauphine hour and minute hands with sunk lume, a round seconds hand with a counterweight.
-- **Back** (`back.js`): polished steel ring and flat sapphire.
-- **Movement** (`movement.js`): striped bridges, circular-grained plate, two barrels, train wheels, jewels, screws, the balance with its
-  hairspring under a cock, and the rose gold micro-rotor in its opening.
+- **Back** (`back.js`): a polished steel ring of fifteen flats with a rounded lip, its flange, and the flat sapphire.
+- **Movement** (`movement.js`, with its plan and heights in `plan.js` and its lettering in `letters.js`): striped bridges, circular-grained plates, two
+  barrels, train wheels, jewels, screws, the balance with its hairspring under a cock, and the rose gold micro-rotor in its opening. All of it is
+  built whole, under the rotor too.
 - **Bracelet** (`band.js`, `bracelet.js`): 15 hinged rows a half, each of four stepped bricks between two side bars, plain plates on the
   wrist side, one slotted screw.
 - **Clasp** (`clasp.js`): two more rows a side, the black plate with the emblem, and inside it the centre block, two push tabs and two
@@ -106,13 +107,9 @@ room (`roomLevel` in finish.js); in every other light they are as they were.
 ## Estimates
 
 - How the 9.5 mm of height is split between back, case, bezel and crystal.
-- The back's steel ring. No picture shows it whole, so it is a plain polished slope with a flat lip beside the glass: no key notches
-  and no lettering.
-- The rotor's radius. It measures 11.6 on the maker's picture, but it stands nearer the camera there and could not turn at that size.
-  It is 10.85, inside the 11.05 opening cut round it in the bridges, and `checkDims()` fails if it is made too large to turn.
-- The movement's heights: the maker shows it straight on only. One hard fact holds them: the rotor turns the whole way round, so
-  nothing inside its sweep may stand in its way. The lower half of the second barrel and of the grey bridge is hidden by the rotor on
-  every picture and is a guess, as is how far the balance swings. The two casing tabs are left out and their screws kept.
+- Every height of the back's steel ring; its plan is measured ("The case back", below).
+- What is marked [E] among the movement's heights below, the low ring its bearing is screwed to, and how far the balance swings. The two casing tabs
+  are left out, their screws and the recesses these stand in kept.
 - The hands stand about 1 mm higher over the dial at the hub than a fit to three tilted pictures suggests. The minute hand has to
   pass over the date frame, whose own height is an estimate.
 - The bracelet's thickness (2.4 mm), the seam between two rows, and the joints and undersides of the plates at the wrist.
@@ -125,6 +122,46 @@ room (`roomLevel` in finish.js); in every other light they are as they were.
   16.8 and 14.1); 16 cannot be ruled out. The depth of the flutes and the height of the domed end are estimates.
 - One slotted screw head, on the first free link of the 6 o'clock half, is all a picture shows. The other bars are left plain.
 
+## The movement's heights
+
+Rebuilt 2027-01-01 at their real depth; before, the picture it was drawn from was taken for a straight one, and every height was an estimate. In mm over
+the striped bridges, positive toward the glass. [R]: the maker's picture, tilted 18 degrees, and two frames of the maker's film, their cameras solved together;
+good to about 0.15, the balance to 0.3. The published height is 3.8 mm.
+
+| Part | Height | |
+|---|---|---|
+| Rotor's face; its plate's thickness; its rim's | 0.84; 0.54; 1.20 | [R] 0.81 to 0.94; [E]; [R] 1.17, and 1.3 on the film |
+| Cock; balance's stone | 0.55; 0.40 | [R]; [R] 0.32 |
+| Bearing's middle | 0.50 | [R] 0.45 to 0.52 |
+| Brushed plate under the hub; grey bridge | -0.18; -0.43 | [R] -0.18 to -0.28; [R] -0.44 |
+| Winding wheel; click | -0.60; -0.92 | [E]; [R] -0.85 |
+| Circular-grained plates | -0.80 | [R] -0.78 |
+| Balance's rim | -0.88 | [R] -0.5 to -0.9 |
+| Recess and step under the rotor | -0.95; -1.22 | [E] |
+| Third wheel; fourth wheel | -0.97; -1.36 | [R] its stone -0.95; [E] |
+| Barrels: lid; teeth | -1.08; -1.19 | [R] -1.14; [R] |
+| Floors | -1.95 and -2.90 | [E] |
+
+The rotor's axis is at (3.48, 2.36) from the movement's middle and its radius 11.43, so its rim passes 15.6 from the middle, inside the plate's 16 and the
+back glass's 15.7. That middle lies 0.48 mm toward 12 from the one first read off the maker's picture (`MID` in plan.js): at a slant, a plate that lies deep
+looks like one that lies off, and only the round window on films of real watches tells the two apart.
+`tools/movement-depth.mjs --check` compares the built shapes with these. The shade under the rotor and in the wells is
+`site/watch3d/kit/movement-shade.js`, and it follows the rotor round.
+
+**With the rotor off** its bearing goes too. The half under it is drawn from frames of real watches whose rotors stand elsewhere (see the research file):
+the second barrel, the train bridge with its opening over the fourth wheel, the click and the jewels there. Those are early pieces with 26 jewels; where both
+show a part they agree with the maker's picture of the 28 jewel movement, which is the one built.
+
+**The stripes** run from dark at one edge to light at the other with a hard step to the next: the cutter's scratches lie aslant over each (`leaning()`).
+
+## The case back
+
+Its plan is measured on five frames of real watches, four of them nearly straight on and one at a slant (the films in the research file), solved together
+with the movement behind the glass; the fit is good to 1.3 px, about 0.05 mm. In mm from the middle: glass to 15.7; a rounded lip to 16.5; a polished slope
+to an edge of **fifteen** flats, 18.4 to their middles and 18.8 to their corners; a round flange to 19.2. It carries no lettering. Where a corner stands is
+taken from one watch: the ring is screwed in, so it stops anywhere. Heights are estimates: the frames look down on it, and the one at a slant is good to 0.2
+to 0.5 mm. The wider lip presses a little further out on the wrist than the old ring did, and the bracelet moves there by a twentieth of a pixel.
+
 ## Known faults
 
 - The bezel's dark sweeps are paler than the maker's: 106 against 56 at 4 o'clock, 91 against 10 at 9. Part of it is meant: the site
@@ -133,27 +170,28 @@ room (`roomLevel` in finish.js); in every other light they are as they were.
 - The lug tops are brighter than the maker's from the front, by 14 and 22 levels of 255.
 - The seconds hand's counterweight is too pale on its dark side: 108 against 43.
 - A small notch where the lug's ridge meets the bezel is not modelled, and each lug tip has a thin pale crescent at its outer corner.
-- The movement's lettering is the site's Jost squeezed to width, not the maker's own letters.
+- The case's foot, an estimate, is a circle of 18.84, where the real one must reach the back's flange at 19.2. So the flange is drawn in to 18.86 under the
+  flanks (`tucked()` in back.js) and has its real size only between the lugs.
 
 ## Not done
 
-- The clasp does not open, and nothing on the case back's ring is engraved: no picture shows either well enough.
+- The clasp does not open: no picture shows it well enough.
 - The squared lug at the clasp's closing end, about 3 mm, is left out.
 
 ## Measures
 
-13 files, about 3,180 lines. The page counts 618,368 triangles and 127 draw calls, 87 geometries, 21 textures (NVIDIA RTX 5090 through
+15 files, about 3,340 lines. Before the movement was rebuilt the page counted 618,368 triangles and 127 draw calls, 87 geometries, 21 textures (NVIDIA RTX 5090 through
 ANGLE). That takes in the shadow pass. The parts alone come to about 377,000:
 
 | Part | Triangles | Meshes |
 |---|---|---|
 | Bracelet | 110,242 | 8 |
-| Movement | 83,214 | 25 |
+| Movement | 69,096 (83,214 before) | 29 (25) |
 | Case and crown | 59,320 | 5 |
 | Dial | 36,720 | 25 |
 | Bezel and crystal | 36,568 | |
 | Clasp | 36,272 | 6 |
-| Back | 13,152 | |
+| Back | 16,700 (13,152 before) | 6 |
 | Hands | 1,564 | |
 
 ## Checks run on the finished watch
@@ -177,8 +215,8 @@ ANGLE). That takes in the shadow pass. The parts alone come to about 377,000:
   of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
 - Ribbed ring: at the size visitors see it (about 5 px/mm) 300 ribs fall under a pixel each and beat against the pixels. The shader now
   averages over one whole rib from a fixed start once ribs are that small. It does not show in 2x pictures, so judge the ring at 1x.
-- Movement, real part: 83,214 triangles in 25 meshes. Swept through a whole turn in node, the rotor keeps at least 0.11 mm of air to
-  every other part; the check's self-test covers parts below, beside, above and in the way.
+- Movement, real part: swept through a whole turn in node, the rotor keeps at least 0.4 mm of air over what it passes; by plan.js it has 0.37 mm to the opening's
+  wall.
 - Clasp, real part: 36,272 triangles in 6 meshes. Measured against the bracelet's real mesh, the folded frames keep at least 0.09 mm of
   air on both halves; pushed 0.4 mm toward the links on purpose, the same check fails.
 - Case, real part: 59,320 triangles in 5 meshes. In node: 0.05 mm under the bezel, 0.10 mm of air each side of the end links, 0.37 mm
