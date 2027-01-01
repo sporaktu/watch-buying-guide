@@ -965,7 +965,7 @@ export async function mount(container, options = {}) {
     // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
     // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
     function setNight(on, instant) {
-      const two = worn && wrist.own(); if (two) { setWristLook({ lit: two[on > 0.5 || on === true ? 1 : 0] }); tellNight(); return; }      // a scene whose day and night are two of its lights; the page is told so even when that light is on already, or it goes on asking
+      if (worn) { setWristLook({ night: on === true || on > 0.5 }); tellNight(); return; }      // there night is one of the scene's lights, and the day whichever was on before it; the page is told so even when that light is on already, or it goes on asking
       const to = typeof on === 'number' ? Math.max(0, Math.min(1, on)) : (on ? 1 : 0);
       const now = !!instant || reducedMotion || frozen || !raf;
       night.set(to, now);
@@ -1007,8 +1007,9 @@ export async function mount(container, options = {}) {
       hold(); fitRotor(now); tellControls();
       if (now && ready && current) redraw();
     }
-    /** Night as the page's address has it: another light on the wrist is in the address by its own name. */
-    const isNight = () => (worn ? wrist.look.lit === 'dusk' : night.on);
+    let nightThen = false;      // whether it was night when the watch was last taken off the wrist
+    /** Night as the N key and the page's address have it: on the wrist one light of them all, and another dark one is in the address by its own name. */
+    const isNight = () => (worn ? wrist.night : night.on);
     const tellNight = () => { if (typeof options.onNight === 'function') { try { options.onNight(isNight()); } catch (err) { console.error(err); } } };
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
@@ -1229,7 +1230,7 @@ export async function mount(container, options = {}) {
       turn.able && { id: 'turn', keys: [' '], hint: 'Space', onWatch: true, act: () => setTurn(!turn.on), state: () => turn.on,   // on a button, space presses it
         off: { icon: 'turn', label: 'Turn', title: 'Turn the watch slowly', name: 'Turn the watch slowly' },
         on: { icon: 'stop', label: 'Stop turning', title: 'Stop turning' } },
-      { id: 'night', keys: ['n'], hint: 'N', act: () => turnNight(), state: () => night.on,
+      { id: 'night', keys: ['n'], hint: 'N', act: () => turnNight(), state: () => isNight(),
         off: { icon: 'moon', label: 'Night', title: 'See the lume in the dark', name: 'Night view' },
         on: { icon: 'sun', label: 'Day', title: 'Back to the light', name: 'Day view' } },
       typeof options.onCompare === 'function' && { id: 'compare', keys: ['c'], hint: 'C', act: () => options.onCompare(),
@@ -1238,8 +1239,8 @@ export async function mount(container, options = {}) {
         off: { icon: 'full', label: 'Full screen', title: 'Full screen' },
         on: { icon: 'exit', label: 'Exit full screen', title: 'Exit full screen', hint: 'F or Esc' } },
     ].filter(Boolean);
-    /** Day and night by turns, on the wrist the room's own day and evening. */
-    function turnNight() { setNight(!(worn ? wrist.hour > 0.3 || wrist.own()[1] === wrist.look.lit : night.on)); told(); }
+    /** Day and night by turns; on the wrist, moonlight and the light that was on before it. */
+    function turnNight() { setNight(!isNight()); told(); }
     const tiles = CONTROLS.map((c) => tile(keyRow, c));
     // Wrist settings: the button is there on the wrist, and opens the wrist's own rows (kit/wrist.js) under the controls. Closed
     // to begin with; left open or closed, it stays so for the visit. The button, Escape or a click elsewhere closes it, not a
@@ -2413,9 +2414,9 @@ export async function mount(container, options = {}) {
         if (full.saved) full.saved.watch = null;   // leaving full screen then has no camera to go back to
         flight = null; night.adopt(null); if (sharp) sharp.bare(); display.bare();
         worn = on;
-        const two = wrist.own(); if (on && two && night.on && wrist.look.lit === two[0]) wrist.setLook({ lit: two[1] });      // night goes with the watch
+        if (on && night.on !== nightThen) wrist.setLook({ night: night.on });      // night goes with the watch, where it was turned on or off since it was last worn
         if (on) wrist.open(current && current.group, stop || 'wearer'); else wrist.close();
-        night.set(on ? wrist.hour : wrist.look.lit === 'dusk' ? 1 : 0, true); wrist.turned();
+        night.set(on ? wrist.hour : wrist.night ? 1 : 0, true); nightThen = !on && night.on; wrist.turned();
         controls.maxDistance = on ? wrist.far : FARTHEST; controls.minDistance = NEAREST;   // guard() sets the wrist's own
         views = on ? wrist.views : current ? viewsOf(current.about) : VIEWS;
         keepOut.makeEmpty(); measured = false;
@@ -2436,7 +2437,6 @@ export async function mount(container, options = {}) {
     /** Which arm, its skin tone, wedding band and shirt (kit/wrist-look.js): { arm, skin, hair, ring, shirt, cloth, cuff }, any of them. Kept until the wrist is asked for. */
     function setWristLook(look, passing = false) {
       if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
-      if (look.scene && !look.lit && worn && wrist.own(look.scene) && isNight()) look = { ...look, lit: wrist.own(look.scene)[1] };
       const wait = worn && !passing ? waitFor('look') : null;   // a slider on its way waits for nothing
       const mine = look.scene ? ++sceneAsked : sceneAsked, first = worn && !passing ? wrist.before(look) : null;      // a hand that holds something is fetched first, and the scene there stays until it is here
       const begun = first ? Promise.all([first, wait && wait.begun]) : wait && wait.begun, go = () => { if (!disposed) putLook(mine === sceneAsked || !look.scene ? look : { ...look, scene: undefined }, passing, wait); };

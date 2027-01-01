@@ -3629,8 +3629,8 @@
    "sha": "c19c7cf350088ecc"
   },
   "hq": {
-   "input": "a1dc083ed38e3c8d",
-   "sha": "f7e8b1f91a63958f"
+   "input": "d5fe6029f353d110",
+   "sha": "2102a0387eb44936"
   },
   "lab": {
    "input": "879dfe36927fd606",
@@ -3643,6 +3643,10 @@
   "side": {
    "input": "75a198cbdc9d05a8",
    "sha": "2eea0172068fdea2"
+  },
+  "legal": {
+   "input": "6ba1d267c616e56a",
+   "sha": "e306206564364379"
   }
  }
 }

@@ -32,7 +32,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
-import { PAGES, MOVED } from '../site/js/pages.js';   // the site's own list
+import { PAGES, MOVED, pathOf } from '../site/js/pages.js';   // the site's own list
 import { flat, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
 import { LAB } from '../site/js/data/labs.js';
 import { SITE_URL, SITE_NAME } from '../site/js/site.js';   // the one setting for the site's address
@@ -207,6 +207,13 @@ function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type 
 const navBlock = (current, up) => '<!-- nav:start -->\n<nav class="jump" aria-label="Pages">'
   + PAGES.map((p) => `<a href="${up + p.path || './'}"${p.id === current ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`).join('')
   + '</nav>\n<!-- nav:end -->';
+// The small link to the Legal page at the foot of every page; on the home and watch pages room.css sets it under the line
+// of buttons. tools/data.mjs checks that no page is without it (the garage's is written into its page by hand).
+const legalFoot = (html, file) => {
+  const up = file === '404.html' ? new URL(SITE_URL).pathname : '../'.repeat(file.split('/').length - 1);
+  const block = `<!-- legal:start -->\n<p class="legal-foot"><a href="${esc(up + pathOf('legal'))}">Legal</a></p>\n<!-- legal:end -->`;
+  return html.includes('<!-- legal:start -->') ? between(html, 'legal', block, file) : html.replace('</body>', () => `${block}\n</body>`);
+};
 function between(html, name, block, where) {
   const re = new RegExp(`<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->`);
   if (!re.test(html)) throw new Error(`${where} has no <!-- ${name}:start --> ... <!-- ${name}:end -->`);
@@ -250,6 +257,8 @@ const CARD_LINES = {
     line: "A world map with a pin on each watch brand's head office. Zoom in on a town, or find a brand by name." },
   side: { title: 'Side projects', big: 'side projects', alt: 'A 3D model of a blue Ford Bronco Raptor',
     line: "Other things I've built alongside the watches, each on a page of its own." },
+  legal: { title: 'Legal', big: 'legal', alt: "The word legal beside the notice: unofficial, and not affiliated with any brand shown",
+    line: "Who runs Gray's watch box, what you may do with it, and what it keeps about you." },
 };
 const pageCard = (id) => `og/${(PAGES.find((p) => p.id === id).path || 'home/').slice(0, -1)}.webp`;
 const HOME_WATCH = 'black-bay-chrono', PICK_PHOTOS = ['formex', 'farer', 'tissot', 'stowa'];
@@ -391,7 +400,7 @@ function buildPages(data) {
     return html;
   };
   const indexNext = own('home'), brandsPage = own('brands');
-  for (const id of ['guide', 'picks', 'lab', 'hq', 'benchmarks', 'side']) own(id);
+  for (const id of ['guide', 'picks', 'lab', 'hq', 'benchmarks', 'side', 'legal']) own(id);
   files.set('404.html', notFoundPageHtml());
   for (const [from, id] of Object.entries(MOVED)) files.set(from + 'index.html', movedPageHtml(id));
 
@@ -484,6 +493,8 @@ function buildPages(data) {
     if (b.was) files.set(`brand/${slugify(b.was)}/index.html`, page);
   }
 
+  for (const [file, html] of files) files.set(file, legalFoot(html, file));
+
   // A field that has gone missing would be written into every page, and --check would agree with it, as it makes the pages the same way.
   for (const [file, html] of files) {
     const bad = html.slice(0, html.indexOf('</head>')).split('\n').find((l) => /\b(?:undefined|NaN|null)\b/.test(l));
@@ -509,7 +520,7 @@ function inputHashes(data) {
     pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, big: c.big, line: c.line,
       ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES },
         side: { picture: sha(readFileSync(path.join(SITE, 'img', `${data.projects[0].picture}.webp`))) },
-        hq: { drawing: 2, pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
+        hq: { drawing: 4, pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
     watches: {},
     brands: {},
   };
@@ -1142,6 +1153,7 @@ run(async () => {
         brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
         hq: () => worldSvgMarkup(data.pins),
         side: () => `<section><img src="${baseUrl}img/${data.projects[0].picture}.webp"></section>`,
+        legal: () => `<ol><li><b>1</b>Unofficial</li><li><b>2</b>Not affiliated with any brand shown</li><li><b>3</b>Credit links and screenshots</li></ol>`,
         // The working model as its page draws it
         lab: async () => {
           await page.goto(`${baseUrl}common-complications/#lab-moon`);
@@ -1170,8 +1182,9 @@ run(async () => {
           .long h1{font-size:78px}
           .side section{width:640px;overflow:hidden;background:#dfe2e5} .side section img{width:760px;height:475px;right:-60px;top:78px;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 95%,transparent)}
           .hq svg{position:absolute;left:0;bottom:0;border-top:2px solid #18181a} .hq div{top:0;right:64px;bottom:auto;width:auto;height:188px;display:grid;grid-template-columns:auto 1fr;gap:0 48px;align-items:end;border:0;padding:0 0 22px}
+          .hq small{position:absolute;left:16px;bottom:10px;font-size:19px;color:#5d5d59}
           .hq div b{grid-column:1/-1;align-self:center} .hq h1{margin:0 0 0 -5px;font-size:92px} .hq p{font-size:24px;padding-bottom:2px}
-        </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
+        </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div>${id === 'hq' ? '<small>© OpenStreetMap contributors</small>' : ''}</body></html>`;
         await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
         await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
         const shot = await page.send('Page.captureScreenshot', { format: 'png' });

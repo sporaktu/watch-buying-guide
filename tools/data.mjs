@@ -490,6 +490,21 @@ async function watchList(prices, bad) {
 }
 
 // ---- The side projects (docs/side-projects.md): what tools/embeds.mjs makes the Side projects page's cards from.
+// Every page, hand-written or made, links to the Legal page at its foot (tools/embeds.mjs writes the link; a side project's
+// page, such as the garage, has it written in by hand).
+function checkLegalFoot(bad) {
+  const site = path.join(repo, 'site'), legal = path.join(site, 'legal', 'index.html');
+  const pages = readdirSync(site, { recursive: true }).filter((f) => f.endsWith('.html'));
+  const without = pages.filter((f) => {
+    const href = (/<p class="legal-foot"><a href="([^"]*)">Legal<\/a><\/p>/.exec(readFileSync(path.join(site, f), 'utf8')) || [])[1];
+    if (!href) return true;
+    // 404.html is shown at any address, so its link starts at the site's root.
+    const to = href.startsWith('/') ? path.join(site, href) : path.join(site, path.dirname(f), href);
+    return path.join(to, 'index.html') !== legal;
+  });
+  if (without.length) bad(`no "Legal" link at the foot of ${without.length} of ${pages.length} pages: ${without.slice(0, 5).join(', ')}`);
+}
+
 function checkProjects(bad) {
   const { projects } = JSON.parse(read('projects')), KEYS = ['title', 'line', 'picture', 'alt', 'address'], seen = new Set();
   if (!Array.isArray(projects) || !projects.length) return bad('projects.json: projects should list at least one project');
@@ -581,6 +596,7 @@ export async function build({ check = false } = {}) {
 
   checkBenchmarks(D.benchmarks, bad);
   checkProjects(bad);
+  checkLegalFoot(bad);
   await checkFamilies(bad);
   await checkPicks3d(P.picks, bad);
   await checkMovements(D.movements, bad);

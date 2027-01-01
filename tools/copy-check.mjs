@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const JSON_FILES = ['picks', 'brands', 'models', 'releases', 'watch-prices', 'benchmarks', 'projects'].map(n => `site/data/${n}.json`);
-const HTML_FILES = ['', 'brands/', 'how-to-buy/', 'picks/', 'common-complications/', 'benchmarks/', 'side-projects/'].map(d => `site/${d}index.html`);
+const HTML_FILES = ['', 'brands/', 'how-to-buy/', 'picks/', 'common-complications/', 'benchmarks/', 'side-projects/', 'legal/'].map(d => `site/${d}index.html`);
 const isJs = (f) => /^site\/(js\/.*|watch3d\/(kit|watches|families)\/.*|watch3d|watches)\.js$/.test(f) || f === 'tools/embeds.mjs';
 
 /* ---------- Reading ---------- */
