@@ -370,6 +370,13 @@ html[data-page="map"] #mapToggle{display:none}
   .rail-hint{display:block;padding:18px 16px;color:var(--muted);max-width:44ch}
   .fg-h{padding:14px 16px 6px 16px}
   .fr{grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;min-height:48px;padding:7px 16px 7px 12px;font-size:17px}
+  /* Little is left above the keyboard on a phone lying down (js/nav.js): the matches stand in columns, without their headings. */
+  .rail.find.kb-low .rail-q{padding-block:4px}
+  .rail.find.kb-low .rail-res:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-content:start}
+  .rail.find.kb-low .fg{display:contents}
+  .rail.find.kb-low .fg-h{display:none}
+  .rail.find.kb-low .fr-none{grid-column:1 / -1}
+  .rail.kb-low:not(.find) .rail-head{display:none}
   .fr-n,.fr-s{grid-column:1}
   .fr-s{font-size:14px}
   .fr-k{display:block;grid-column:2;grid-row:1 / span 2;font-size:13px;letter-spacing:.02em;text-transform:lowercase;color:var(--muted);white-space:nowrap}
@@ -730,6 +737,23 @@ select[hidden]+.wl-btn{display:none!important}
 .wl[hidden],.wl [hidden]{display:none!important}
 .wl.sheet{left:0;right:0;bottom:0;height:min(620px,82vh);height:min(620px,82dvh);border-width:1px 0 0;box-shadow:0 0 0 100vmax rgba(22,22,24,.6);padding-bottom:env(safe-area-inset-bottom,0px)}
 html:has(.wl.sheet){overflow:hidden}
+/* With a phone's keyboard up (js/watch-list.js) only the search and what it finds stay. */
+.wl.wl.kb{padding-top:env(safe-area-inset-top,0px);padding-bottom:0}
+.wl.kb :is(.wl-pay,.wl-filters,.wl-rail,.wl-why,.wl-steel-why){display:none}
+.wl.wl.kb-low{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.wl.kb-low :is(.wl-head,.wl-brand,.wl-more,.wl-note,.wl-choices){display:none}
+.wl.kb-low .wl-top{margin:5px 10px}
+.wl.wl.kb-low>.wl-find{margin:5px 10px}
+.wl.kb-low .wl-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));align-content:start}
+.wl.kb-low .wl-group{display:contents}
+.wl.kb-low .wl-name::before{content:attr(data-brand) " "}
+/* The brands a search or a budget keeps, over the page while a phone's keyboard is up (js/brands.js). */
+.kb-hits{position:fixed;left:0;right:0;z-index:60;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-content:start;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--paper);border-top:2px solid var(--ink)}
+.kb-hits[hidden]{display:none}
+.kb-hits>*{display:flex;align-items:baseline;gap:8px;min-width:0;min-height:40px;box-sizing:border-box;margin:0;padding:9px 16px;border:0;border-bottom:1px solid var(--rule);background:none;color:var(--ink);font:400 16px/1.35 var(--font);text-align:left;text-decoration:none;white-space:nowrap}
+.kb-hits b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.kb-hits span{overflow:hidden;text-overflow:ellipsis;font-size:14px;opacity:.7}
+.kb-hits button{color:var(--blue);cursor:pointer}
 .wl-head{flex:none;display:flex;align-items:center;gap:7px;padding-left:12px;border-bottom:1px solid var(--ink)}
 .wl-head p{margin:0;font-weight:500;white-space:nowrap}
 .wl-count{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
@@ -1212,6 +1236,7 @@ html[data-shot="yes"]:not(:has(#dialStage.classic)) body{background:#0b0b0e}
 .pay-note{font-size:14px;color:var(--muted)}
 .pay-dlg{box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px 18px 16px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 15px/1.4 var(--font);text-align:left}
 .pay-dlg::backdrop{background:rgba(0,0,0,.55)}
+.pay-dlg.kb{margin-block:0;overflow-y:auto;overscroll-behavior:contain}   /* in what a phone's keyboard leaves (js/pay-view.js) */
 .pay-dlg h2{margin:0 0 10px;font-size:19px;font-weight:500}
 .pay-dlg label{display:block;margin:0 0 10px;font-size:14px;color:var(--muted)}
 .pay-dlg input{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:3px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:400 17px/1 var(--font)}

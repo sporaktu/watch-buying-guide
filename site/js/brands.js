@@ -10,6 +10,7 @@ import { setAddress, urlOf, listPage } from './sections.js';
 import { PAGES } from './pages.js';
 import { data } from './data.js';
 import { showRateNote, usdHtml } from './usd.js';
+import { keyboard, watchKeyboard } from './keyboard.js';
 
 // data/brands.json: the price tiers and their rows ([name, country, what it's known for, typical new price, standout
 // watch, note]), each brand's links and photo, its ratings, which brands are microbrands, why each is worth a look, and which
@@ -135,6 +136,43 @@ function pushBrandPath(slug, push){
   window.WBMTitle();
 }
 addEventListener('popstate', () => clearTimeout(writeT));
+// With a phone's keyboard up for the search or the budget, the list they filter is far below, or, on the map's page, there is
+// none. So the box goes to the top of what the keyboard leaves and the brands it keeps are listed under it (.kb-hits).
+function findsUnder(boxes){
+  let panel = null, stop = null;
+  const foot = document.createElement('div');   // room to scroll a box near the end of a short page up to the top
+  function draw(){
+    const more = tail[0], rest = more ? `<button type="button">${more} more in the full list</button>` : '';
+    panel.innerHTML = BRAND_INDEX.order.map(x => `<a href="${brandUrl(brandSlug(x.r[0]))}" data-b="${x.i}"><b>${esc(x.r[0])}</b><span>${esc(x.r[1])} · ${usdHtml(x.r[3])}</span></a>`).join('')
+      + (BRAND_INDEX.order.length ? '' : '<p>No brands match.</p>') + rest;
+    panel.scrollTop = 0;
+  }
+  function place(){
+    const box = document.activeElement, room = boxes.includes(box) && keyboard();
+    if (!room) { if (panel) panel.hidden = true; foot.remove(); return; }
+    if (!panel) {
+      panel = document.body.appendChild(Object.assign(document.createElement('div'), {className: 'kb-hits', hidden: true}));
+      panel.addEventListener('mousedown', e => e.preventDefault());   // the keyboard stays while a finger is on the list
+      panel.addEventListener('click', e => {
+        if (e.target.closest('button')) { showEl.querySelector('[data-k="all"]').click(); draw(); return; }
+        const a = e.target.closest('a'); if (!a) return;
+        e.preventDefault(); document.activeElement.blur(); panel.hidden = true;
+        BRAND_INDEX.reveal(all.find(x => x.i === +a.dataset.b), false);
+      });
+    }
+    if (!foot.isConnected) { foot.style.height = `${document.documentElement.clientHeight}px`; document.body.append(foot); }
+    const off = box.getBoundingClientRect().top - room.top - 8;
+    if (Math.abs(off) > 4) scrollBy({top: off, behavior: 'instant'});
+    if (panel.hidden) { draw(); panel.hidden = false; }
+    const top = box.getBoundingClientRect().bottom + 6;
+    panel.style.top = `${top}px`; panel.style.height = `${Math.max(0, room.top + room.height - top)}px`;
+  }
+  boxes.forEach(box => {
+    box.addEventListener('focus', () => { stop = stop || watchKeyboard(place); place(); });
+    box.addEventListener('blur', () => { if (stop) stop(); stop = null; if (panel) panel.hidden = true; foot.remove(); });
+    box.addEventListener('input', () => { if (panel && !panel.hidden) { draw(); place(); } });
+  });
+}
 // A change to the filters starts the list again at its first page.
 function changed(later){ pages = {a: 1, b: 1}; render(); write(later); }
 
@@ -155,6 +193,7 @@ export function controls(){
   [minEl,maxEl].forEach(el => el.addEventListener('input', () => { if (minEl.value || maxEl.value) tier = 'all'; changed(true); }));
   qEl.addEventListener('input', () => changed(true));
   sel.addEventListener('change', () => changed());
+  findsUnder([qEl, minEl, maxEl]);
   $('reset').addEventListener('click', () => {
     tier = 'all'; show = SHOW0; sort = sortEl.value = 'tier'; minEl.value = maxEl.value = ''; qEl.value = ''; sel.value = '';
     saveTier(); changed();

@@ -13,6 +13,8 @@
 // lower-quality render; more for a line of anything else.
 // window.WBMRow (watches.js) makes one from a watch's id. Its look is .wl in style.css.
 
+import { keyboard, watchKeyboard } from './keyboard.js';
+
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[“”"'’]/g, '').toLowerCase();
 const byName = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;
@@ -103,7 +105,8 @@ export function makeList(owner) {
         if (row.total) s.append(' · ', make('b', 'wl-total', row.total));
         return s;
       };
-      const words = make('span', 'wl-words', make('span', 'wl-name', row.name));
+      const name = make('span', 'wl-name', row.name); name.dataset.brand = row.brand || '';   // shown where the brands' headings aren't
+      const words = make('span', 'wl-words', name);
       if (row.cool || row.steel) {
         const line = [];
         if (row.price) line.push(priceSpan(row.price));
@@ -215,7 +218,7 @@ export function makeList(owner) {
   // Where it stands. On a narrow screen: along the bottom, over everything. Else beside what is to stay in sight, or under or
   // over the button, wherever there is more room; with little of either, from the top of the screen to its foot.
   const WIDE = 420, TALL = 660, LEAST = 360, GAP = 8;
-  function place() {
+  function stand() {
     const own = owner.fixed ? owner.fixed() : '';
     if (own) { el.classList.remove('sheet'); el.style.cssText = own; return; }
     const w = innerWidth, h = innerHeight, sheet = w <= 600;
@@ -233,6 +236,23 @@ export function makeList(owner) {
     else { height = Math.min(TALL, over); top = at.top - GAP - height; }
     el.style.cssText = `left:${x}px;top:${top}px;width:${width}px;height:${height}px`;
   }
+  // With a phone's keyboard up for the search field, the panel fills what is left above it; with little left it takes the
+  // window's whole width too, and the entries stand in columns (.wl.kb in style.css). What was scrolled to comes back.
+  let held = null;
+  function place() {
+    const room = find && keyboard(), up = !!room && (!!held || document.activeElement === find), low = up && room.height < 400;
+    if (up && !held) held = { top: list.scrollTop, text: find.value };
+    stand();
+    el.classList.toggle('kb', up); el.classList.toggle('kb-low', low);
+    if (up) {
+      Object.assign(el.style, { top: `${room.top}px`, bottom: 'auto', height: `${room.height}px` });
+      if (low) Object.assign(el.style, { left: '0', right: '0', width: 'auto' });
+    } else if (held) {
+      if (find.value === held.text) list.scrollTop = held.top;
+      held = null;
+    }
+  }
+  let unwatch = null;
   const away = (ev) => {
     if (el.contains(ev.target) || anchor.contains(ev.target) || (owner.hold && owner.hold())) return;
     shut(false); if (owner.onClose) owner.onClose('away');
@@ -247,11 +267,14 @@ export function makeList(owner) {
     // On a touch screen the search field would bring the keyboard up over the list.
     (find && !matchMedia('(pointer:coarse)').matches ? find : list).focus({ preventScroll: true });
     document.addEventListener('pointerdown', away, true); addEventListener('resize', place); addEventListener('scroll', onScroll, true);
+    if (find) unwatch = watchKeyboard(place);
   }
   /** Puts it away. back: the focus goes to the button, unless the reader has gone elsewhere. */
   function shut(back = true) {
     if (el.hidden) return;
     el.hidden = true; el.remove(); letGo(); anchor.setAttribute('aria-expanded', 'false');
+    if (unwatch) unwatch();
+    unwatch = held = null; el.classList.remove('kb', 'kb-low');
     document.removeEventListener('pointerdown', away, true); removeEventListener('resize', place); removeEventListener('scroll', onScroll, true);
     if (back) anchor.focus({ preventScroll: true });
   }

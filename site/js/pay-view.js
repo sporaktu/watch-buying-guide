@@ -5,6 +5,7 @@
 import { data } from './data.js';
 import { MAX_RATE, OFF, STATE_TAX, cleanTax, coins, dayWords, getTax, money, openWords, payFor, setBooks, setTax, sumWords, useWords, whole, wholeLines, withTax } from './pay.js';
 import { startRates } from './usd.js';
+import { keyboard, watchKeyboard } from './keyboard.js';
 
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter((k) => k != null && k !== '')); return e; };
 const FIELDS = ['amount', 'currency', 'state', 'by', 'about', 'direct', 'offer', 'vat'];
@@ -139,8 +140,25 @@ function makeBox() {
   el.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === el) el.close(); });   // a press on the shade
   return { el, fill };
 }
+// With a phone's keyboard up for one of its fields, the window stands at the top of what is left, no taller than it, and
+// scrolls to the field.
+function fitTax() {
+  const el = box.el, room = el.open && keyboard();
+  el.classList.toggle('kb', !!room);
+  if (!room) { el.style.top = el.style.bottom = el.style.maxHeight = ''; return; }
+  Object.assign(el.style, { top: `${room.top}px`, bottom: 'auto', maxHeight: `${room.height}px` });
+  const field = document.activeElement;
+  if (field.tagName !== 'INPUT' || !el.contains(field)) return;
+  const r = field.closest('label').getBoundingClientRect(), over = r.bottom + 8 - (room.top + room.height);
+  if (over > 0) el.scrollTop += over;
+}
 export function openTax() {
-  if (!box) box = makeBox();
+  if (!box) {
+    box = makeBox();
+    let stop = null;
+    box.el.addEventListener('focusin', () => { stop = stop || watchKeyboard(fitTax); fitTax(); });
+    box.el.addEventListener('close', () => { if (stop) stop(); stop = null; box.el.scrollTop = 0; fitTax(); });
+  }
   (document.fullscreenElement || document.body).append(box.el);
   box.fill(getTax());
   if (!box.el.open) box.el.showModal();
