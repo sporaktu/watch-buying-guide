@@ -91,7 +91,7 @@ export async function measure(id, ref = null) {
     const cells = thick.flat(), closed = solid(cells).length / cells.length;
     const profile = []; for (let k = 0; k < bins; k++) if (thick[k].length) profile.push([r3((k + 0.5) * 0.25), r3(mid(face[k]) - glass), r3(mid(solid(thick[k]), 0.9)), r3(over[k] - under[k])]);
     const gaps = profile.filter(([r]) => r > 0.32 * edge).map((p) => p[3]).filter((g) => g != null);
-    out.rotor = { axis: axis.map(r3), radius: r3(edge), face: r3(top - glass), plate: band_(0.4, 0.75), rim: band_(0.9, 0.98), gap: r3(Math.min(...gaps)), gapMid: r3(mid(gaps)), thickest: r3(Math.max(...profile.map((p) => p[2] ?? 0))), underside: closed > 0.5, parts: [...new Set(rotor.map((m) => m.name))].slice(0, 12), profile };
+    out.rotor = { axis: axis.map(r3), radius: r3(edge), face: r3(top - glass), plate: band_(0.4, 0.7), rim: band_(0.9, 0.98), gap: r3(Math.min(...gaps)), gapMid: r3(mid(gaps)), thickest: r3(Math.max(...profile.map((p) => p[2] ?? 0))), underside: closed > 0.5, parts: [...new Set(rotor.map((m) => m.name))].slice(0, 12), profile };
   }
   // the works without the rotor
   const d = []; for (let q = 0; q < N * N; q++) if (radius(q) < window_ && O.near[q] < Infinity) d.push(O.near[q] - glass);
