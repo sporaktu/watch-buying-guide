@@ -247,6 +247,8 @@ export async function withPage({ width = 1400, height = 900, scale = 1, tour = f
       render, messages, width, height, scale,
       send: call,
       evaluate,
+      /** Calls fn with what the browser says each time this happens on the page ('Fetch.requestPaused'). Its domain has to be enabled with send. */
+      on: (method, fn) => { listeners.add((m) => { if (m.method === method && m.sessionId === sessionId) fn(m.params); }); },
 
       /** Loads an address and waits for the page's load event. */
       async goto(url) {

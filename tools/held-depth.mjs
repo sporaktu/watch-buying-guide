@@ -2,7 +2,7 @@
 // "In hand" (dial up) and "Case back" (turned over), then measures the finished meshes against the finished skin. tools/wrist-depth.mjs
 // does the same for a watch round the wrist.
 //
-//   watch3d-render 170 node tools/held-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]
+//   watch3d-render 170 node tools/held-depth.mjs [--root DIR | --site URL] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]
 //   e.g. watch3d-render 170 node tools/held-depth.mjs --part 1/4 all
 //
 // <watch> is the folder's name in site/watch3d/watches/, or all of them; --part 2/4 takes every fourth one, from the second, so that a few can run
@@ -33,11 +33,12 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { run, withPage, steadyShot, UsageError } from './watch3d-browser.mjs';
+import { standIn } from './watch3d-built.mjs';
 import { seams } from './watch3d-seams.mjs';
 import { through } from './watch3d-through.mjs';
 import { bandSeen } from './watch3d-band.mjs';
 
-const LIMIT = 0.29, GIVES = 2, LIFT = 1.5, LIES = 0.5, HOLE = 0.25, BAND_ARC = 20, BAND_ERR = 0.8, COIL_RUN = 12, COIL_SUM = 20, USAGE = 'usage: node tools/held-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]';
+const LIMIT = 0.29, GIVES = 2, LIFT = 1.5, LIES = 0.5, HOLE = 0.25, BAND_ARC = 20, BAND_ERR = 0.8, COIL_RUN = 12, COIL_SUM = 20, USAGE = 'usage: node tools/held-depth.mjs [--root DIR | --site URL] [--shots DIR] [--arm m|f] [--part 1/4] <watch>[=<version>] ... | all [mm ...]';
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 /** The site's files on a free port, and an empty page at /blank. */
@@ -148,7 +149,7 @@ async function inPage(seams, through, bandSeen) {
 
 await run(async () => {
   const args = process.argv.slice(2), take = (flag) => { const i = args.indexOf(flag); return i < 0 ? null : args.splice(i, 2)[1] || (() => { throw new UsageError(USAGE); })(); };
-  const root = path.resolve(take('--root') || path.join(import.meta.dirname, '..')), shots = take('--shots'), one = take('--arm'), part = take('--part'), folder = path.join(root, 'site/watch3d/watches');
+  const root = path.resolve(take('--root') || path.join(import.meta.dirname, '..')), shots = take('--shots'), site = (take('--site') || '').replace(/\/$/, ''), one = take('--arm'), part = take('--part'), folder = path.join(root, 'site/watch3d/watches');
   const sizes = args.filter(a => /^\d+$/.test(a)).map(Number); let watches = args.filter(a => !/^\d+$/.test(a));
   if (watches.includes('all')) watches = readdirSync(folder).filter(n => existsSync(path.join(folder, n, 'index.js'))).sort();
   if (part) { const [, i, n] = /^(\d+)\/(\d+)$/.exec(part) || (() => { throw new UsageError(USAGE); })(); watches = watches.filter((_, j) => j % n === i - 1); }
@@ -157,7 +158,7 @@ await run(async () => {
   const { ARMS } = await import(path.join(root, 'site/watch3d/kit/wrist-look.js')); if (one && !ARMS[one]) throw new UsageError(`--arm is one of ${Object.keys(ARMS).join(', ')}`);
   const hands = (one ? [one] : Object.keys(ARMS)).flatMap(arm => (sizes.length ? sizes.filter(n => n >= ARMS[arm].least && n <= ARMS[arm].most) : [ARMS[arm].home]).map(mm => ({ arm, mm }))); if (!hands.length) throw new UsageError('no arm has a wrist of that size');
   if (shots) mkdirSync(shots, { recursive: true });
-  const { server, base } = await serve(path.join(root, 'site')), bad = [], n2 = (x) => (x < -9 ? 'clear' : x.toFixed(2));
+  const at = site ? { base: site } : await serve(path.join(root, 'site')), { base } = at, bad = [], n2 = (x) => (x < -9 ? 'clear' : x.toFixed(2));
 
   const widthBad = (w) => (w.coil ? w.missedRunMm >= COIL_RUN || w.missedMm >= COIL_SUM : w.missedRunDeg >= BAND_ARC || w.maxErr > BAND_ERR);
   const widthWhy = (w) => {
@@ -169,6 +170,7 @@ await run(async () => {
   };
 
   await withPage({ width: 700, height: 700 }, async (page) => {
+    if (site) await standIn(page, `${site}/`);
     await page.goto(`${base}/blank`);
     await page.evaluate(`(${inPage})(${seams}, ${through}, ${bandSeen})`);
     const ask = (call) => page.evaluate(`Promise.resolve(HELD.${call}).then(r => JSON.stringify(r) || 'null')`).then(JSON.parse);
@@ -201,7 +203,7 @@ await run(async () => {
     }
     for (const m of page.messages) if (m.kind !== 'warning') bad.push(`the page reported: [${m.kind}] ${m.text}`);
   });
-  server.close();
+  if (at.server) at.server.close();
   console.log(bad.length ? `\nFAIL\n  ${bad.join('\n  ')}` : `\nPASS: ${watches.length} watches`);
   return bad.length ? 1 : 0;
 });
