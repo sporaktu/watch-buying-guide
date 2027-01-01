@@ -7,16 +7,16 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const ring = (at, r, n, a0 = 0) => Array.from({ length: n }, (_, i) => [at[0] + r * Math.cos(a0 + TAU * i / n), at[1] + r * Math.sin(a0 + TAU * i / n)]);
 export const inside = (p, loop) => { let k = false; for (let i = 0, n = loop.length; i < n; i++) { const a = loop[i], b = loop[(i + 1) % n]; if (a[1] > p[1] !== b[1] > p[1] && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) k = !k; } return k; };
 
-/** Triangles of one material. tint: how light the next ones are (it multiplies the metal); at: the middle their circular grain runs round. */
+/** Triangles of one material. milled: what comes next is smooth, and takes no blasted grain. tint: how light the next ones are (it multiplies the metal); at: the middle their circular grain runs round. */
 export class Heap {
-  constructor() { this.p = []; this.n = []; this.c = []; this.m = []; this.tint = 1; this.at = [0, 0]; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.m = []; this.u = []; this.tint = 1; this.at = [0, 0]; this.milled = false; }
   tri(a, b, c, na, nb, nc, ta = this.tint, tb = ta, tc = ta) {       // turned so that it faces the way its normals do
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
     if (x * x + y * y + z * z < 1e-16) return;
     const ok = x * (na[0] + nb[0] + nc[0]) + y * (na[1] + nb[1] + nc[1]) + z * (na[2] + nb[2] + nc[2]) > 0;
     for (const [q, k, t] of ok ? [[a, na, ta], [b, nb, tb], [c, nc, tc]] : [[a, na, ta], [c, nc, tc], [b, nb, tb]]) {
-      this.p.push(q[0], q[1], q[2]); this.n.push(k[0], k[1], k[2]); this.m.push(this.at[0], this.at[1]);
+      this.p.push(q[0], q[1], q[2]); this.n.push(k[0], k[1], k[2]); this.m.push(this.at[0], this.at[1]); this.u.push(this.milled ? 0 : 1);
       if (Array.isArray(t)) this.c.push(t[0], t[1], t[2]); else this.c.push(t, t, t);
     }
   }
@@ -29,7 +29,7 @@ export class Heap {
   get count() { return this.p.length / 9; }
   mesh(name, material) {
     const g = new THREE.BufferGeometry(), n = this.p.length / 3, uv = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) { uv[i * 2] = this.p[i * 3] + this.p[i * 3 + 2] * 0.7; uv[i * 2 + 1] = this.p[i * 3 + 1] + this.p[i * 3 + 2] * 0.4; }
+    for (let i = 0; i < n; i++) { uv[i * 2] = this.u[i] * this.p[i * 3]; uv[i * 2 + 1] = this.u[i] * this.p[i * 3 + 1]; }
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     if (material.vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     if (material.defines && 'FIN_OWN_CENTRE' in material.defines) g.setAttribute('finCentre', new THREE.Float32BufferAttribute(this.m, 2));
@@ -62,7 +62,7 @@ export function slab({ top, edge, wall = edge }, loop, { holes = [], z, foot, ea
     for (let i = 0; i < n; i++) {
       if (off[i]) continue; const j = (i + 1) % n, a = line[i], b = line[j], [u, v] = no[i], A = [sgn * u[0], sgn * u[1]], B = [sgn * v[0], sgn * v[1]], za = h(a[0], a[1]), zb = h(b[0], b[1]), fa = f(a[0], a[1]), fb = f(b[0], b[1]);
       if (e) { const lean = (m, s, c) => [m[0] * c, m[1] * c, s]; edge.quad([...a, za - e], [...b, zb - e], [...inner[j], zb], [...inner[i], za], lean(A, 0.42, 0.91), lean(B, 0.42, 0.91), lean(B, 0.91, 0.42), lean(A, 0.91, 0.42)); }
-      if (fa < za - e) w.quad([...a, fa], [...b, fb], [...b, zb - e], [...a, za - e], [...A, 0], [...B, 0], [...B, 0], [...A, 0], dark * w.tint, dark * w.tint, w.tint, w.tint);
+      w.milled = true; if (fa < za - e) w.quad([...a, fa], [...b, fb], [...b, zb - e], [...a, za - e], [...A, 0], [...B, 0], [...B, 0], [...A, 0], dark * w.tint, dark * w.tint, w.tint, w.tint); w.milled = false;
     }
     return inner;
   };

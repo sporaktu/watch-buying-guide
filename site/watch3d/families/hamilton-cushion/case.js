@@ -9,7 +9,7 @@ import { flankLeaves, slopePanels } from './engraving.js';
 const SECTION = [[1.13, 0], [0.85, 0], [0.6, 0.02], [0.36, 0.09], [0.16, 0.24], [0.05, 0.5], [0, 0.95], [0.02, 1.25], [0.1, 1.58], [0.25, 1.86], [0.5, 2.1], [0.9, 2.31]];
 const COLLAR = 2.53, GROOVE = 2.6, FOOT = 0.13;      // [R] the collar's top; the bezel's foot, and how far it stands inside D.line
 const SEAT = 3.66, LEDGE = 0.2, SEAL = 0.05;         // [E] the ledge under the crystal; the gap for its seal
-const LUG_EASE = 0.12, INSIDE_EASE = 0.07, FLARE = 0.36;        // [R] the lug's rounded long edges; the hollow where its outer side leaves the case
+const LUG_EASE = 0.12, INSIDE_EASE = 0.07, FLARE = 0.26;        // [R] the lug's rounded long edges; the hollow where its outer side leaves the case
 const COLLARS = [[2.31, 0.9, 1.39], [2.44, 0.96, 0.9], [2.5, 1, 0.4], [2.53, 1.05, 0.4]];       // the collar: [z, share of the way to D.line, its corner radius]
 
 // NOT IN DIMS: read again on Hamilton's fronts, each scaled and centered on its own minute track, and through the two solved cameras.

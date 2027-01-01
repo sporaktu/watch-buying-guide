@@ -17,7 +17,7 @@ function wheel(key, name, S) {
   slab({ top: face, edge }, line, { z: w.h, foot: lo, ease: key === 'centre' ? 0.018 : 0, dark: 0.5, holes: openings(0.62, w.rim, w.arms, w.arm, w.turn, w.arm * 1.25).map((loop) => ({ loop, foot: lo, ease: key === 'centre' ? 0.018 : 0 })) });
   const p = j.pivot, top = j.h - 0.03;
   turned(axle, O, [[[0, top], [p * 0.55, top - 0.01], [p, top - 0.06]], [[p, top - 0.06], [p, w.h + 0.12]], [[p, w.h + 0.12], [0.3, w.h + 0.1]], [[0.3, w.h + 0.1], [0.3, w.h - 0.3]]], { segs: 20 });
-  const list = [face.mesh(key === 'escape' ? `${name}, steel` : `${name}, gilt`, key === 'escape' ? S.ring : S.gilt), axle.mesh(`${name}, arbor`, S.polish)]; if (edge !== face) list.push(edge.mesh(`${name}, edges`, S.giltEdge));
+  const list = [face.mesh(key === 'escape' ? `${name}, steel` : `${name}, gilt`, key === 'escape' ? S.core : S.gilt), axle.mesh(`${name}, arbor`, S.polish)]; if (edge !== face) list.push(edge.mesh(`${name}, edges`, S.giltEdge));
   return placed(name, w.at, ...list);
 }
 

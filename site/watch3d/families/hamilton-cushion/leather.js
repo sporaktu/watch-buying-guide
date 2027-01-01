@@ -8,7 +8,7 @@ import { even } from '../heure-h/leathers.js';
 
 export const LEATHERS = {
   black: { hide: 0x1e2023, thread: 0x1d1c1e, sewn: 0x9c8b6b, lining: 0xe2d2b0, rough: 0.5, grain: 0.8 },
-  brown: { hide: 0x85543a, thread: 0x8a5a38, sewn: 0x8d7c5e, lining: 0xe2d2b0, rough: 0.47, grain: 0.6 },
+  brown: { hide: 0x885e48, thread: 0x8c6246, sewn: 0x8d7c5e, lining: 0xe2d2b0, rough: 0.47, grain: 0.6 },
 };
 export const TILE = 22;
 const PX = 1024, CELLS = 52;                     // [R] the pores stand about 0.45 mm apart

@@ -3,7 +3,7 @@
 // and screws. The engraving is cut into the faces, 0.05 deep with a matt floor.
 import * as THREE from '../../vendor/three.module.js';
 import { Heap, ring, inside, screw, slab, turned } from './movement-shapes.js';
-import { BALANCE, H, JEWELS, R, SCREW, SCREWS, SMALL, footAt } from './movement-data.js';
+import { H, JEWELS, R, SCREW, SCREWS, SMALL, footAt } from './movement-data.js';
 import * as O from './movement-outlines.js';
 import * as L from './movement-letters.js';
 
@@ -20,7 +20,7 @@ const jewelSink = (edge, j, z = H.face) => sink(edge, j.at, j.sink, j.stone - 0.
 /** A letter cut into a face: its floor; the walls come with the face's holes. */
 const engraved = (wall, loops, z) => {
   const ccw = (l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0, outer = loops.filter(ccw), holes = loops.filter((l) => !ccw(l));
-  wall.tint = 0.6; for (const o of outer) wall.flat(o, holes.filter((h) => inside(h[0], o)), z - CUT); wall.tint = 1;
+  wall.tint = 0.46; for (const o of outer) wall.flat(o, holes.filter((h) => inside(h[0], o)), z - CUT); wall.tint = 1;
 };
 
 function bridge(name, S, shape, { jewels = [], words = [], screws = [], extra = null }) {
@@ -69,7 +69,7 @@ function plate(S) {
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n, a = l[i], b = l[j]; if (Math.hypot(a[0] + b[0], a[1] + b[1]) / 2 > R.out - 0.08) continue;
         const mix = (u, v) => { if (u[0] * v[0] + u[1] * v[1] < 0.7) return [...u, 0]; const k = Math.hypot(u[0] + v[0], u[1] + v[1]); return [(u[0] + v[0]) / k, (u[1] + v[1]) / k, 0]; }, na = mix(e[i], e[(i + n - 1) % n]), nb = mix(e[i], e[j]);
-        f.quad([...a, z], [...b, z], [...b, up], [...a, up], na, nb, nb, na, 0.4, 0.4, 0.75, 0.75);
+        f.milled = true; f.quad([...a, z], [...b, z], [...b, up], [...a, up], na, nb, nb, na, 0.4, 0.4, 0.75, 0.75); f.milled = false;
       }
     }
   }
@@ -104,4 +104,3 @@ export function buildBridges({ S }) {
     screws('barrel bridge screws', SCREWS.barrel, S), screws('train wheel bridge screws', SCREWS.train, S), screws('balance bridge screw', SCREWS.balance, S), screws('pallet bridge screw', [{ ...SMALL.pallet, h: H.palletScrew }], S));
   return { group };
 }
-void BALANCE;

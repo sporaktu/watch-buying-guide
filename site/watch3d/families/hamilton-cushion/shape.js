@@ -206,7 +206,7 @@ function edges(loop, others) {
  * steel gets the face, the islands' tops and the walls with their rounded edges; black gets the lacquer, which climbs the walls a little.
  * ease: radius of the rounded edges; wall: how deep the steel goes; depth: the lacquer's level; creep: how wide its rising rim is.
  */
-export function engraved({ steel, black, surf, outer, holes = [], cuts = [], lines, flip = false, ease = 0.035, wall = 0.085, depth = 0.12, creep = 0.13 }) {
+export function engraved({ steel, black, surf, outer, holes = [], cuts = [], lines, flip = false, ease = 0.05, wall = 0.095, depth = 0.12, creep = 0.13 }) {
   const all = cuts.flatMap((c) => [c.line, ...(c.islands || [])]).concat(holes, [outer]), lands = [];
   const sunk = (dir, d, n) => (pt) => { const f = surf(pt[0], pt[1]), v = unit([0, 1, 2].map((i) => f.ta[i] * dir[0] + f.tb[i] * dir[1])); return { p: f.p.map((x, i) => x - f.n[i] * d), n: unit(f.n.map((x, i) => x * n[0] + v[i] * n[1])), u: f.u }; };
   const walls = (loop, sign) => {                   // sign 1: the recess lies inside the loop; -1: outside it (an island)

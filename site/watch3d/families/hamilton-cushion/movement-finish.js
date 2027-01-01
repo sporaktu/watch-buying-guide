@@ -15,8 +15,8 @@ export function makeMetals(M) {
   const steel = (roughness, color, sparkle, more = {}) => { const m = M.polished.clone(); m.roughness = roughness; if (color) m.color.set(color); m.vertexColors = true; Object.assign(m, more); return keep(m, sparkle); };
   const gold = (roughness, color, sparkle) => { const m = K.gold.clone(); m.roughness = roughness; m.color.set(color); m.vertexColors = true; return keep(m, sparkle); };
   const S = {
-    bridge: keep(K.brushed({ angle: 90 * DEG, fine: 0.04, color: 0xe8e8e7, roughness: 0.35, tone: 0.2, relief: 0.07 }), { strength: 0.85 }),
-    lever: keep(K.brushed({ angle: -48 * DEG, fine: 0.035, color: 0xd6d7d9, roughness: 0.34, tone: 0.2, relief: 0.06 }), { strength: 0.8 }),      // the pallet bridge, brushed aslant
+    bridge: keep(K.brushed({ angle: 90 * DEG, fine: 0.015, color: 0xe6e6e5, roughness: 0.35, tone: 0.3, relief: 0.06 }), { strength: 0.85 }),
+    lever: keep(K.brushed({ angle: -48 * DEG, fine: 0.015, color: 0xcfd0d1, roughness: 0.36, tone: 0.26, relief: 0.05 }), { strength: 0.8 }),      // the pallet bridge, brushed aslant
     frost: steel(0.56, 0xc4c5c7, { strength: 0.75 }),
     polish: steel(0.13, 0xe4e5e7, { room: 'sharp', strength: 0.9 }),
     plain: steel(0.24, 0xdfe0e2, { strength: 0.85 }),                         // satin steel: regulator, click, stud
@@ -31,12 +31,13 @@ export function makeMetals(M) {
     dark: keep(Object.assign(M.polished.clone(), { roughness: 0.34 }), { strength: 0.5 }),
     spring: 0x8b8f98,
   };
-  S.ruby.color.set(0x7a3262); S.ruby.emissive.set(0x4c2244); S.ruby.emissiveIntensity = 0.42; S.ruby.clearcoat = 0.3; S.dark.color.set(0x77787c);
+  S.ruby.color.set(0x8a3e6e); S.ruby.emissive.set(0x5c2c50); S.ruby.emissiveIntensity = 0.38; S.ruby.roughness = 0.28; S.ruby.clearcoat = 0.3; S.dark.color.set(0x77787c);
   // the blasted floors: a tile of small random leans, so that the matt metal glitters a little as it turns. Coordinates are in mm
   const N = 128, d = new Uint8Array(N * N * 4), roll = rng(7001);
   for (let i = 0; i < N * N; i++) { d[4 * i] = 128 + (roll() - 0.5) * 150; d[4 * i + 1] = 128 + (roll() - 0.5) * 150; d[4 * i + 2] = 225; d[4 * i + 3] = 255; }
+  for (const i of [0, N - 1, N * (N - 1), N * N - 1]) { d[4 * i] = d[4 * i + 1] = 128; }      // the corner lies flat: walls are milled, not blasted, and take their one texel from there
   const blasted = new THREE.DataTexture(d, N, N); blasted.wrapS = blasted.wrapT = THREE.RepeatWrapping; blasted.repeat.set(1 / 2.6, 1 / 2.6); blasted.magFilter = THREE.LinearFilter; blasted.minFilter = THREE.LinearMipmapLinearFilter; blasted.generateMipmaps = true; blasted.needsUpdate = true;
-  S.frost.normalMap = blasted; S.frost.normalScale.set(0.55, 0.55);
+  S.frost.normalMap = blasted; S.frost.normalScale.set(0.42, 0.42);
   S.dispose = () => { blasted.dispose(); for (const m of made) m.dispose(); for (const m of [K.gold, K.rose, K.blued, K.ruby, K.shadow]) m.dispose(); };
   return S;
 }
