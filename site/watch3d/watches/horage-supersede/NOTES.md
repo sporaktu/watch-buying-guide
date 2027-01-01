@@ -42,8 +42,8 @@ date it is 3.6, and the rest lies on the dial's side.
 |---|---|---|
 | ribbed bridge, grid bridges | 0.60, 0.62 | [R] level to 0.02 |
 | screws' heads down their holes | 0.17 under the face | [R] |
-| rotor's face; foot of its weight | 0.65; -1.33 | [R] 2.0 deep at the rim |
-| rotor's plate, over the toothed wheel | 0.65 to -0.90 | [E] |
+| rotor's face; foot of its weight | 0.70; -1.30 | [R] 2.0 deep at the rim; the face read 0.65 to 0.72 |
+| rotor's plate, over the toothed wheel | 0.70 to -0.90 | [E] |
 | toothed wheel under the rotor, top | -1.02 | [R] |
 | floor of the rotor's well | -1.50 | [R] |
 | reversing wheel, in a pocket of that floor | -1.39 | [R] that it lies under the rotor's foot; [E] the figure |
@@ -57,6 +57,9 @@ date it is 3.6, and the rest lies on the dial's side.
 `tools/movement-depth.mjs --check` compares the built shapes with these. Seen through the maker's own camera the built movement lies on its picture. Two
 things of that drawing are not built, because photographs of real watches show otherwise: its 23 jewels, and its reversing wheel's place, 16 degrees
 further round. The barrel's teeth show in the window of the well's wall, as in the drawing.
+
+The wrist view lays the bracelet by the lowest parts near the head's middle, and here those are the movement's: 0.05 mm on the rotor's face moved the Dual
+Time's bracelet by a pixel. Look at the wrist again after changing the rotor's face or the grid bridges.
 
 The shade under the rotor, in the wells and along the walls is `site/watch3d/kit/movement-shade.js`; it follows the rotor round.
 

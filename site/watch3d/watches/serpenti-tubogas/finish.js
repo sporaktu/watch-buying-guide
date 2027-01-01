@@ -35,6 +35,17 @@ const YELLOW_TONES = `#ifdef USE_ENVMAP
     gl_FragColor.rgb = mix( c, tone, 0.97 * lit * ( 1.0 - smoothstep( 1.3, 2.6, v ) ) ); }
 #endif`;
 
+/** How much of a day's light is left where the watch is: 1 by day and everywhere but on the wrist, where the scene's strength says it. The rooms painted
+ *  here are not in the scene, so without this the steel stays as bright by evening as at noon. Below 1 it stands in place of the display case's own dimming,
+ *  or the light would be taken twice. lights(m): the material reads it; a clone must ask again. */
+const left = { value: 1 };
+export function lights(m) {
+  m.onBeforeRender = (_, scene) => { left.value = scene.children.some((o) => o.name === 'wrist') ? Math.min(1, scene.environmentIntensity) : 1; };
+  return m;
+}
+/** The shader s with that number in it, as dayLeft. */
+export const withLight = (s) => { s.uniforms.dayLeft = left; s.fragmentShader = `uniform float dayLeft;\n${s.fragmentShader}`; };
+
 /** The metal m with that room in it. `studio`: how much of what is seen it makes up in the plain light. In the display case and on the wrist,
  *  dark rooms with small lamps, it is laid under what the lamps give, with a wider dark band: `box` is its brightness there. white: what the metal's brightest
  *  channel shows where the room is brightest. level: the least brightness off the dark band, black: the band's own (flat tops that all
@@ -50,14 +61,15 @@ export function roomed(m, { studio = 0.92, box = 0.78, white = 1.02, level = 0, 
         // a curve so tight that a pixel holds the whole room shows the room's mean, or its dark band breaks up into dots
         float drawn = mix( photoRoom( seen, ${f(level)}, ${f(black)}, ( 1.0 - plain ) * ${f(wide)}, ${f(behind)} ), 0.5, smoothstep( 0.12, 0.5, max( turn.y, max( turn.x, turn.z ) ) ) );
         // gold is deeper where it mirrors shade and goes pale where it mirrors light; more so in the dark rooms, where the lamps' own light pales it
-        vec3 room = pow( diffuseColor.rgb * ${f(bright)}, vec3( mix( clamp( 3.35 - 3.2 * drawn, 0.62, 2.6 ), mix( 2.1, 0.6, sqrt( drawn ) ), plain ) ) ); room = mix( room, vec3( max( room.r, max( room.g, room.b ) ) ), 0.4 * smoothstep( 0.82, 1.0, drawn ) ) * drawn;
-        outgoingLight = mix( outgoingLight * mix( 0.3, 1.0, drawn ) + room * smoothstep( ${f(-soft)}, ${f(0.7 - soft / 2)}, drawn ) * ${f(box)} * lit, mix( outgoingLight, room, ${f(studio)} ), plain ); }
+        vec3 room = pow( diffuseColor.rgb * ${f(bright)}, vec3( mix( clamp( 3.35 - 3.2 * drawn, 0.62, 2.6 ), mix( 2.1, 0.6, sqrt( drawn ) ), plain ) ) ); room = mix( room, vec3( max( room.r, max( room.g, room.b ) ) ), 0.4 * smoothstep( 0.82, 1.0, drawn ) ) * drawn * dayLeft;
+        outgoingLight = mix( outgoingLight * mix( 0.3, 1.0, drawn ) + room * smoothstep( ${f(-soft)}, ${f(0.7 - soft / 2)}, drawn ) * ( dayLeft < 1.0 ? 1.0 : ${f(box)} * lit ), mix( outgoingLight, room, ${f(studio)} ), plain ); }
       #endif
       #include <opaque_fragment>`)}`;
+    withLight(s);
     if (tones) s.fragmentShader = s.fragmentShader.replace('#include <tonemapping_fragment>', `${tones}\n#include <tonemapping_fragment>`);
   };
-  m.customProgramCacheKey = () => `tubogas room 7${tones ? ' yellow' : ''} ${studio} ${box} ${f(bright)} ${level} ${black} ${wide} ${behind} ${soft}`;
-  return m;
+  m.customProgramCacheKey = () => `tubogas room 9${tones ? ' yellow' : ''} ${studio} ${box} ${f(bright)} ${level} ${black} ${wide} ${behind} ${soft}`;
+  return lights(m);
 }
 
 /** The metals steel, rose and yellow, each { metal, coil (with vertex shading), edge (small facets: markers and hands),
