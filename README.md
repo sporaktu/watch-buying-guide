@@ -191,7 +191,11 @@ Every pull request that changes what readers see adds an entry at the top of `si
 
 Preview locally with `python3 -m http.server -d site 8000`, or `node tools/serve.mjs` (port 8780), which compresses what it sends the way GitHub Pages does. `node tools/page-weight.mjs <url>` reports what a page downloads on first load and after scrolling to the end, on a desktop or (with `--profile phone`) a slowed mid-range phone, with its paint times and any console errors, and can save screenshots of every page to compare two versions (`--shots DIR`, then `--compare DIR-A DIR-B`). `node tools/app-check.mjs` checks the installable app: it serves three stamped copies of `site/` in turn, as three deploys, and checks the install, offline use, a page open across a deploy, and reloads after one.
 
-### Taking something down
+### Crediting a photo
+
+A photo says "Photo: <brand>" by itself, from the brand it is listed under, linked to the brand's site (`site/js/photo.js`, `creditHtml`). Add a line to `site/js/photo-credits.js` only if the photo isn't the brand's, or is a picture the site drew itself, and add a new name to "Photo credits" on the Legal page.
+
+## Taking something down
 
 In a clean checkout of `main`, on a new branch:
 

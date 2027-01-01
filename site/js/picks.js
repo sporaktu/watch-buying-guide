@@ -1,6 +1,6 @@
 // The picks page: the cards, their filter, and their pages.
 import { $, esc, quietFocus, SITE_BASE } from './util.js';
-import { photoAttrs } from './photo.js';
+import { photoAttrs, creditHtml } from './photo.js';
 import { openShot, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
 import { setAddress, urlOf } from './sections.js';
@@ -81,7 +81,7 @@ export function cardBody(p){
 function card(p){
   const alt = esc(p.brand + ' ' + p.model);
   return `<article class="card" data-key="${esc(p.key)}">
-    <div class="photo">${p.img ? `<button type="button" class="zoom" data-pick="${esc(p.key)}" aria-label="${alt}: larger photo and full details"><img ${photoAttrs(p.img, 'pick')} alt="${alt}" loading="lazy" decoding="async" width="800" height="600"></button>` : `<span class="nophoto">Photo on the brand's website</span>`}${view3d(p, alt)}${coolMark(p, alt)}</div>
+    <div class="photo">${p.img ? `<button type="button" class="zoom" data-pick="${esc(p.key)}" aria-label="${alt}: larger photo and full details"><img ${photoAttrs(p.img, 'pick')} alt="${alt}" loading="lazy" decoding="async" width="800" height="600"></button>${creditHtml(p.img, p.brand, p.site && p.site.url)}` : `<span class="nophoto">Photo on the brand's website</span>`}${view3d(p, alt)}${coolMark(p, alt)}</div>
     ${cardBody(p)}
   </article>`;
 }
@@ -153,7 +153,7 @@ export function init(){
     const z = e.target.closest('.zoom[data-pick]'); if (!z) return;
     const p = PICKS.find(q => q.key === z.dataset.pick); if (!p) return;
     const alt = esc(p.brand + ' ' + p.model);
-    openShot(`<div class="shot-grid"><div class="photo"><img ${photoAttrs(p.img, 'shot')} alt="${alt}" width="800" height="600">${view3d(p, alt)}${coolMark(p, alt)}</div>${cardBody(p)}</div>`, p.brand + ' ' + p.model);
+    openShot(`<div class="shot-grid"><div class="photo"><img ${photoAttrs(p.img, 'shot')} alt="${alt}" width="800" height="600">${creditHtml(p.img, p.brand, p.site && p.site.url)}${view3d(p, alt)}${coolMark(p, alt)}</div>${cardBody(p)}</div>`, p.brand + ' ' + p.model);
     document.querySelectorAll('#shot details.buy:not(.how)').forEach(d => { d.open = true; });
   });
   draw();

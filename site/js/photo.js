@@ -1,5 +1,6 @@
 import { esc, SITE_BASE } from './util.js';
 import { data } from './data.js';
+import { OWN, PAGES, FROM } from './photo-credits.js';
 
 const { photos: PHOTOS, full: FULL } = await data('photos');
 
@@ -25,5 +26,17 @@ export function photoAttrs(name, size){
   const set = ws.length > 1 ? ` srcset="${ws.map((w, i) => esc(i === ws.length - 1 ? photoLargest(name) : `${SITE_BASE}img/${name}-${w}w.webp`) + ' ' + w + 'w').join(', ')}" sizes="${PHOTO_SIZES[size]}"` : '';
   return `src="${esc(photoLargest(name))}"${set} data-photo="${esc(name)}"`;
 }
+// Who a photo is by, said where the photo shows: "Photo: <brand>", linked to the page it came from where that is known, and
+// otherwise to the brand's site. Pictures the site drew itself carry none (photo-credits.js). `said` keeps each for the
+// inspector, which is handed only the photo's name.
+const said = new Map();
+export function creditHtml(name, brand, site){
+  if (!name || OWN.has(name)) return '';
+  const [who, url] = FROM[name] || [brand, PAGES[name] || site];
+  const words = 'Photo: ' + who;
+  said.set(name, words);
+  return url ? `<a class="credit" href="${esc(url)}" target="_blank" rel="noopener">${esc(words)}</a>` : `<span class="credit">${esc(words)}</span>`;
+}
+export const creditWords = name => said.get(name) || '';
 // The larger copy the inspector loads in place of the page's, img/full/<name>.webp, and its width; or null where there is none.
 export const fullCopy = name => FULL[name] ? {src: `${SITE_BASE}img/full/${name}.webp`, w: FULL[name]} : null;
