@@ -8,7 +8,7 @@ import { makeRooms } from './rooms.js';
 
 // The coating is steel with a color for every brightness. Hamilton's fronts of H36129730 (steel) and H36139520 (PVD) are one picture in two
 // metals, so the yellow could be read against the steel pixel by pixel [R]: 114,000 pixels of bezel and case, off by 4 of 255 on average.
-const PVD = { dark: [1.0, 0.53, 0.21], low: [1.85, 1.16, 0.42], high: [1.03, 0.87, 0.35], from: [0, 0, 0] };
+const PVD = { dark: [1.0, 0.482, 0.21], low: [1.85, 1.067, 0.42], high: [1.03, 0.800, 0.35], from: [0, 0, 0] };
 const GLARE = 0.75;              // the share of the studio's hard lamps taken off: they lay one white sheet over a flat face
 const IN_CASE = { slope: 3.5, body: 2.6, round: 2.3, plate: 2.3, end: 7 };      // the display case keeps a dim copy of each room: how much brighter than the Datejust's [E]
 
