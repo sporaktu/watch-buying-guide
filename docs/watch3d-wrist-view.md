@@ -605,8 +605,13 @@ While a slider moves, the lamps, the shadows and the room follow at once, and th
 the scene's own day and evening, out of any light.
 
 `tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing. It also stands
-a white and a polished ball beside seven watches that bring light of their own (`tools/watch-glow.mjs`) and fails when a part is over three times as bright as both in the
-dark. For another watch: `node tools/light-check.mjs <site-url> <watch id>`.
+a white and a polished ball beside eight watches that bring light of their own (`tools/watch-glow.mjs`) and fails when a part is over three times as bright as both in the
+dark, or when by evening or at blue hour the watch's metal keeps clearly more of its daylight than the white ball does. For another watch:
+`node tools/light-check.mjs <site-url> <watch id>`.
+
+A shader that draws light of its own (a room painted into it, a least brightness for its metal) must take it down with the scene's: `kit/left.js`
+gives it `left`, 1 by day and off the wrist. Such shaders often tell the studio, the display case and the night apart by `envMapIntensity`; on the wrist they must
+read `envMapIntensity / left`, or a dim evening passes for the display case at full strength.
 
 ### The crystal as a lens
 

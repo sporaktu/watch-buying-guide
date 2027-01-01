@@ -5,6 +5,7 @@
 // a brushed groove lights up when it lies square to the way half between the two. The minute marks are drawn there as well and stay sharp at
 // any distance; TIMEX and the code come from one canvas.
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 import { lathe, flatRing } from '../../kit/geo.js';
 import { lifted } from './finish.js';
 import { NUMERALS } from './numerals.js';
@@ -124,11 +125,13 @@ const BODY = (D) => `{
   // the light that falls here by day is 1; a shadow is warm ([R] quillandpad-17: (177,156,128) under the counterweight)
   float day = ${f(DAY)}, warm = 1.0;
   #ifdef USE_ENVMAP
-    day = mix( ${f(DAY_CASE)}, day, smoothstep( 0.15, 0.6, envMapIntensity ) );
-    warm = smoothstep( 0.05, 0.1, envMapIntensity );         // at night the whole dial is dark, not in a warm shadow
+    day = mix( ${f(DAY_CASE)}, day, smoothstep( 0.15, 0.6, envMapIntensity / left ) );
+    warm = smoothstep( 0.05, 0.1, envMapIntensity / left );         // at night the whole dial is dark, not in a warm shadow
   #endif
-  float lit = min( dot( outgoingLight, LIGHT ) / day, 1.03 );
-  outgoingLight = min( tone * pow( vec3( max( lit, 1e-4 ) ), mix( vec3( 1.0 ), vec3( 0.7, 1.1, 1.75 ), warm ) ), vec3( 0.755 ) );
+  // in the lights of an evening on the wrist (left below 1) shade is what is darker than that light, a lamp may be brighter than it, and its colour tells
+  float full = dot( outgoingLight, LIGHT ) / ( day * left ), lit = min( full, 1.03 ), lamp = left < 1.0 ? max( full / 1.03, 1.0 ) : 1.0;
+  vec3 hue = mix( vec3( 1.0 ), outgoingLight / max( dot( outgoingLight, LIGHT ), 1e-5 ), 1.0 - left );
+  outgoingLight = min( tone * pow( vec3( max( lit, 1e-4 ) ), mix( vec3( 1.0 ), vec3( 0.7, 1.1, 1.75 ), warm ) ) * left * lamp * hue, vec3( 0.755 ) );
   outgoingLight = mix( sent( outgoingLight ), outgoingLight, uDeep );      // the page darkens deep shade once more, and in the dark this dial must not escape it
 }
 #include <opaque_fragment>`;
@@ -136,9 +139,9 @@ const BODY = (D) => `{
 /** Puts lines into three.js's own shader; a line it no longer has is an error, not a silent miss. */
 function hook(m, key, { uniforms = {}, vertex = [], head = '', swaps = [] }) {
   const put = (src, [from, to]) => { if (!src.includes(from)) throw new Error(`the page's shader has no ${from}`); return src.replace(from, () => to); };
-  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, uniforms); s.vertexShader = vertex.reduce(put, s.vertexShader); s.fragmentShader = [['void main() {', `${head}\nvoid main() {`], ...swaps].reduce(put, s.fragmentShader); };
-  m.customProgramCacheKey = () => `marlin ${key}`;
-  return m;
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, uniforms); fade(s); s.vertexShader = vertex.reduce(put, s.vertexShader); s.fragmentShader = [['void main() {', `${head}\nvoid main() {`], ...swaps].reduce(put, s.fragmentShader); };
+  m.customProgramCacheKey = () => `marlin ${key} 2`;
+  return fading(m);
 }
 const PLACE = (D) => [['void main() {', 'varying vec3 vAt; varying vec3 vAcross; varying vec3 vUp; varying vec3 vMiddle;\nvoid main() {'], ['#include <begin_vertex>', `#include <begin_vertex>
   vAt = position; vMiddle = ( modelViewMatrix * vec4( 0.0, 0.0, ${f(D.dialTop)}, 1.0 ) ).xyz;
@@ -248,10 +251,10 @@ export function buildDial({ F, D, renderer, report }) {
       #ifdef USE_ENVMAP
         float out_ = length( vAt.xy );
         outgoingLight /= 1.0 + dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / 0.24;
-        outgoingLight = max( outgoingLight, ( uRoll + 0.04 ) * smoothstep( 11.85, 12.4, out_ ) * smoothstep( 0.6, 0.86, abs( vAt.y ) / out_ ) * smoothstep( 0.05, 0.1, envMapIntensity ) );
+        outgoingLight = max( outgoingLight, ( uRoll + 0.04 ) * smoothstep( 11.85, 12.4, out_ ) * smoothstep( 0.6, 0.86, abs( vAt.y ) / out_ ) * smoothstep( 0.05, 0.1, envMapIntensity / left ) * left );
       #endif
       #include <opaque_fragment>`]],
-  }); own.push(ink);
+  }); own.push(fading(ink));
   add('pressed numerals and bars', set.black, ink);
 
   for (const g of own) if (g.attributes) for (const key of ['position', 'normal']) if (!g.attributes[key].array.every(Number.isFinite)) report.warnings.push(`dial: a broken ${key}`);
