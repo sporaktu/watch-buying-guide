@@ -204,8 +204,8 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   const spring = hairspring({ r0: P.BALANCE.spring[0], r1: P.BALANCE.spring[1], turns: 12, width: 0.04, height: 0.1, z: Z.spring, color: 0x2c3244 });
   spring.position.set(B[0], B[1], 0); spring.rotation.z = P.BALANCE.stud; mv.add(spring);   // its fixed end at the stud
 
-  // ---- the rotor; and the toothed wheel with the bearing's outer half, which turn with it but are a part of their own: the rotor is held on that wheel by two
-  // screws, as photographs of its sister calibre show (the Formex FX01), so the wheel stays, with the two threaded holes, when the rotor is taken off
+  // ---- the rotor; and the toothed wheel with the bearing's outer half, which turn with it but are a part of their own: the rotor is held on that wheel at two
+  // bores, as photographs of its sister calibre show (the Formex FX01), so the wheel stays, with two holes in it, when the rotor is taken off
   const rotor = new THREE.Group(); rotor.name = 'rotor'; rotor.position.set(Q[0], Q[1], 0); mv.add(rotor);
   const drive = new THREE.Group(); drive.name = 'toothed wheel and bearing'; drive.position.copy(rotor.position); mv.add(drive); wheels.drive = drive;
   {
@@ -216,12 +216,13 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80)], dull = [], dark = [], clip = [];
     for (let k = 0; k < 12; k++) bright.push(turned([1.0 * Math.cos(k * TAU / 12), 1.0 * Math.sin(k * TAU / 12)], [[0, zh + 0.045], [0.035, zh + 0.03], [0.05, zh - 0.02]], 10));
     for (let k = 0; k < 4; k++) { const a = (k * 90 + 45) * DEG, l = [[1.24, -0.2], [1.45, -0.2], [1.45, 0.2], [1.24, 0.2]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); clip.push(face(l, [], zh + 0.04)); }
-    for (const c of R.screws) { const g = screw(c, 0.36, 0, 0.3, 40, { slot: 0.16, bevel: 0.05 }); dull.push(g.head, turned(c, [[0.4, 0.14], [R.screwR + 0.02, 0.16]], 32)); dark.push(g.slot, turned(c, [[0.35, 0.1], [0.42, 0.11]], 28)); }
+    // what holds the rotor: at the foot of each bore a round stepped pin, without a slot (Horage's two pictures and Fratello's close one)
+    for (const c of R.screws) { dull.push(turned(c, [[0, 0.2], [0.2, 0.2], [0.25, 0.17], [0.25, 0.08], [0.37, 0.08], [0.41, 0.04], [0.41, -0.06]], 36)); dark.push(turned(c, [[0.4, -0.05], [R.screwR + 0.02, -0.05]], 36)); }
     const top = Z.drive[1], wheel = [gear({ ...P.DRIVE, depth: 0.22, rim: 1 }, ...Z.drive)], holes = [];
     for (const c of R.screws) { wheel.push(turned(c, [[0.3, top + 0.005], [0.33, top + 0.02], [0.43, top + 0.02], [0.46, top]], 32)); holes.push(face(circle(c, 0.31, 28), [], top + 0.006)); }
     const turnedSteel = K.grain({ color: 0xc4c2bf, fine: 0.04, roughness: 0.3, tone: 0.1 });
     drive.add(mesh(bright.map(g => loose(g)), mat.bevel, 'bearing-balls-and-race'), mesh(wheel.map(g => loose(g)), turnedSteel, 'toothed-wheel-steel'), mesh([...clip, ...holes].map(g => loose(g)), F.shadow, 'bearing-dark'));
-    rotor.add(mesh(dull.map(g => loose(g)), turnedSteel, 'rotor-steel'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
+    rotor.add(mesh(dull.map(g => loose(g)), own(F.polished, 0xd9a860, 0.2), 'rotor-pins-gold'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
   }
 
   // ---- the shade: under and beside the rotor, down the bridges' walls, in the wells, along the foot of the case back's wall
