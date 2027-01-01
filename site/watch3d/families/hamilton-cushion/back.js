@@ -44,6 +44,8 @@ export default (size) => {
       heads.push(put(lathe([[[SCREW.r, z - 0.3], [SCREW.r, z - 0.07]], [[SCREW.r, z - 0.07], [SCREW.r - 0.07, z]]], { segs: 48 })));
       const w = SCREW.r - 0.05; slots.push(put(gridGeo(2, 2, (p, q, o) => { const u = (2 * p - 1) * w, v = (2 * q - 1) * cut; o[0] = u * c - v * s; o[1] = u * s + v * c; o[2] = z - 0.16; })));
     });
+    // a lid under each hole, both ways up: lamplight came through the open hole on to the strap
+    for (const [x, y] of at) for (const k of [1, -1]) { const g = gridGeo(2, 33, (p, q, o) => { const a = (TAU * q) / 32, r = p * (SCREW.hole + 0.1); o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = top - 0.34 - 0.01 * k; }, null, { flip: k < 0 }); holes.push(g.translate(x, y, 0)); }
     add('back screws', merge(heads), T.polished); add('back screws, holes', merge(holes), T.sunk); add('back screws, slots', merge(slots), M.dark);
 
     // ---- the glass

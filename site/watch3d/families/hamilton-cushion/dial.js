@@ -271,6 +271,7 @@ function plateShape(size, P) {
     put(face, [...low[i], z - SUNK], N(i)); put(face, [...high[i], z], N(i)); put(face, [...high[j], z], N(j)); put(face, [...low[i], z - SUNK], N(i)); put(face, [...high[j], z], N(j)); put(face, [...low[j], z - SUNK], N(j));
   }
   flat(bare, out, [middle, small], under, -1); wall(bare, out, under, z, 1); wall(bare, middle, under, z, -1); wall(bare, small, under, z - SUNK, -1);
+  for (const h of [middle, small]) { flat(bare, h, [], under, -1); flat(bare, h, [], under + 0.02, 1); }      // the movement's tubes fill the holes on the real watch; open, they let lamplight through on to the strap
   return [face, bare].map(({ pos, nor }) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return g; });
 }
 
@@ -281,7 +282,7 @@ export default (size) => ({
 
     const half = Math.max(D.dialOpen[0], D.dialOpen[1]) + 0.05, print = printed(size, face, P, half, renderer), m = plateMaterial(print, half, face, P); own.push(print, m);
     const [top, bare] = plateShape(size, P), metal = M.polished.clone(); metal.roughness = 0.55; metal.userData.sparkle = { room: 'soft', strength: 0.8 }; own.push(metal);
-    m.side = THREE.FrontSide; add(top, m, 'dial plate').castShadow = false; add(bare, metal, 'dial, underside').castShadow = false;      // the print is seen from the front only
+    m.side = THREE.FrontSide; add(top, m, 'dial plate').castShadow = false; add(bare, metal, 'dial, underside');      // the print is seen from the front only; the underside throws the shadow for both, or lamplight falls through the watch on to the strap
 
     // the numerals: lines and fillings, sorted into shapes
     let line, lume = [];
