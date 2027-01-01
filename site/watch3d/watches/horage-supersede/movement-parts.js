@@ -29,8 +29,14 @@ export function face(outline, holes, z) {
   }
   return buffer(p, n);
 }
-/** The wall and polished bevel of a loop from z0 to z1, smooth along curves. inside: the loop is an opening. part: 'wall' or 'bevel' alone. */
+/** A loop with a point at least every `step` mm. */
+const dense = (l, step = 0.3) => l.flatMap((a, i) => { const b = l[(i + 1) % l.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n }, (_, k) => [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); });
+/**
+ * The wall and polished bevel of a loop from z0 to z1, smooth along curves. inside: the loop is an opening. part: 'wall' or 'bevel' alone.
+ * z0 may be a function of a point of the loop: a bridge is thinner where it passes over a wheel.
+ */
 export function rim(loop, z0, z1, b, inside = false, part = '') {
+  const deep = typeof z0 === 'function' ? z0 : null; if (deep && part === 'wall') loop = dense(loop);
   const l = inside ? ccw(loop).slice().reverse() : ccw(loop), n = l.length, top = b > 0 ? insetPoly(l, b) : l, p = [], nn = [];
   const out = l.map((a, i) => { const q = l[(i + 1) % n], d = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1; return [(q[1] - a[1]) / d, (a[0] - q[0]) / d]; });
   const soft = (a, c) => { if (a[0] * c[0] + a[1] * c[1] < 0.75) return a; const d = Math.hypot(a[0] + c[0], a[1] + c[1]); return [(a[0] + c[0]) / d, (a[1] + c[1]) / d]; };
@@ -40,7 +46,8 @@ export function rim(loop, z0, z1, b, inside = false, part = '') {
       const put = (q, z, m, t) => { p.push(q[0], q[1], z); nn.push(m[0] * Math.cos(t), m[1] * Math.cos(t), Math.sin(t)); };
       put(A, za, na, lo); put(B, za, nb, lo); put(C, zb, nb, hi); put(A, za, na, lo); put(C, zb, nb, hi); put(E, zb, na, hi);
     };
-    if (z1 - b > z0 + 1e-6 && part !== 'bevel') quad(l[i], l[j], l[j], l[i], z0, z1 - b, 0, 0);
+    const foot = deep ? Math.max(deep(l[i]), deep(l[j])) : z0;
+    if (z1 - b > foot + 1e-6 && part !== 'bevel') quad(l[i], l[j], l[j], l[i], foot, z1 - b, 0, 0);
     if (b > 0 && part !== 'wall') quad(l[i], l[j], top[j], top[i], z1 - b, z1, 28 * DEG, 62 * DEG);
   }
   return buffer(p, nn);
@@ -131,14 +138,18 @@ const cutBy = (p, a, b, c) => {
   return o;
 };
 /**
- * The rotor about its own middle with its weight towards -Y: { top, edge, floor }. A half disc whose face carries three rows of raised
- * tiles in a sunk field, and the H of blocks in a sunk plaque, all level with the face.
+ * The rotor about its own middle with its weight towards -Y: { top, edge, wall, floor, frost }. A half disc whose face carries three rows of raised
+ * tiles in a sunk field, and the H of blocks in a sunk plaque, all level with the face. Its plate goes down to `zp`; outside radius `deepR`
+ * the weight hangs on down to z0, round the toothed wheel under the plate.
  */
-export function rotorParts(R, z0, z1, sink = 0.09) {
+export function rotorParts(R, z0, zp, deepR, z1, sink = 0.09) {
   const top = [], edge = [], arcAt = (r, y, n) => { const a = Math.asin(-y / r); return Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI + a + (Math.PI - 2 * a) * i / n; return [r * Math.cos(t), r * Math.sin(t)]; }); };
   const [r0, , , r3] = R.rows, field = [...arcAt(r3 + 0.05, -R.border, 90), ...arcAt(r0 - 0.05, -R.border, 60).reverse()];
-  const body = bridge([...arcAt(R.r, -0.02, 130), ...arcAt(R.notch, -0.02, 40).reverse()], [{ loop: field, b: 0.025, deep: sink + 0.01 }, ...R.screws.map(s => ({ loop: circle(s, R.screwR), b: 0.05 }))], z0, z1, 0.06);
-  top.push(body.top); edge.push(...body.walls, ...body.edges);
+  const body = bridge([...arcAt(R.r, -0.02, 130), ...arcAt(R.notch, -0.02, 40).reverse()], [{ loop: field, b: 0.025, deep: sink + 0.01 }, ...R.screws.map(s => ({ loop: circle(s, R.screwR), b: 0.05 }))], zp, z1, 0.06);
+  top.push(body.top); edge.push(...body.walls.slice(1), ...body.edges);
+  const weight = [...arcAt(R.r, -0.02, 130), ...arcAt(deepR, -0.02, 70).reverse()], down = (l, z) => face(l.map(([x, y]) => [x, -y]), [], -z).rotateX(Math.PI);
+  const wall = [body.walls[0], rim(weight, z0, zp, 0, false, 'wall')].map(g => loose(g));
+  edge.push(down(weight, z0), down([...arcAt(deepR, -0.02, 70), ...arcAt(R.notch, -0.02, 40).reverse()], zp));
   const P = R.plaque, hx = P.w / 2, hy = P.h / 2;
   const tile = (p) => {
     const q = p.filter((a, i) => { const b = p[(i + 1) % p.length]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.012; });
@@ -161,7 +172,7 @@ export function rotorParts(R, z0, z1, sink = 0.09) {
   const c = 0.28, pl = []; for (const [sx, sy, s] of [[1, -1, 270], [1, 1, 0], [-1, 1, 90], [-1, -1, 180]]) for (let i = 0; i <= 5; i++) { const t = (s + i * 18) * DEG; pl.push([sx * (hx - 0.05 - c) + c * Math.cos(t), P.y + sy * (hy - 0.05 - c) + c * Math.sin(t)]); }
   const floor = [face(field, [], z1 - sink)], frost = [face(pl, [], z1 - sink + 0.02)];
   for (const b of emblem(P.cap)) { const q = b.map(([x, y]) => [x, y + P.y]); top.push(face(insetPoly(ccw(q), 0.022), [], z1)); edge.push(rim(q, z1 - sink, z1, 0.022)); }
-  return { top: top.map(g => loose(g)), edge: edge.map(g => loose(g)), floor, frost };
+  return { top: top.map(g => loose(g)), edge: edge.map(g => loose(g)), wall, floor, frost };
 }
 
 /** The balance: a thin rim on four arms, each arm with a round eye and a gold weight screwed across it. About its own middle. */

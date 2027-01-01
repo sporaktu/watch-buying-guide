@@ -74,20 +74,24 @@ export async function measure(id, ref = null) {
   const R = raster(T, rotor.map((m) => m.o), inv), O = raster(T, rest.map((m) => m.o), inv);
   let lowest = Infinity; for (const z of O.near) if (z < lowest) lowest = z;
   const pane = panes[0] || null, r0 = pane ? pane.r : null, glass = pane ? pane.z0 : lowest;
-  const window_ = r0 ? r0 - 0.4 : 12, out = { id, ref: v.key, glass: pane ? { name: pane.name, outer: r3(pane.z0), inner: r3(pane.z1), radius: r3(pane.r) } : null, lowest: r3(lowest), panes: panes.length };
+  // what is seen: inside the opening of the metal before the glass, which may run on under it
+  let open = r0 ?? 12.4; if (pane) { const n = new Int32Array(200), cut = new Int32Array(200); for (let q = 0; q < N * N; q++) { const b = Math.floor(radius(q) / 0.1); if (b < 200) { n[b]++; if (O.near[q] < pane.z0 - 0.02) cut[b]++; } } const b = n.findIndex((k, i) => i > 40 && k && cut[i] > k / 2); if (b > 0) open = Math.min(open, b * 0.1); }
+  const window_ = open - 0.4, out = { id, ref: v.key, glass: pane ? { name: pane.name, outer: r3(pane.z0), inner: r3(pane.z1), radius: r3(pane.r) } : null, lowest: r3(lowest), panes: panes.length };
   let dialZ = Infinity; for (let q = 0; q < N * N; q++) if (radius(q) < 6 && O.far[q] > -Infinity) dialZ = Math.min(dialZ, O.far[q]);
-  // the rotor, by the radius
-  let edge = 0, top = Infinity; for (let q = 0; q < N * N; q++) if (R.near[q] < Infinity) { edge = Math.max(edge, radius(q)); top = Math.min(top, R.near[q]); }
+  // the rotor, by the radius from its own axis: a micro-rotor turns beside the middle of the watch, so the place of the group that turns is taken
+  const axis = [0, 0]; { let g = null; for (let q = rotor[0] && rotor[0].o; q && q !== built.group; q = q.parent) if (ROTOR.test(q.name || '') && !q.isMesh) g = q; if (g) { const p = new T.Vector3().setFromMatrixPosition(g.matrixWorld).applyMatrix4(inv); axis[0] = p.x; axis[1] = p.y; } }
+  const turn = (q) => Math.hypot((q % N + 0.5) * PITCH - REACH - axis[0], (Math.floor(q / N) + 0.5) * PITCH - REACH - axis[1]);
+  let edge = 0, top = Infinity; for (let q = 0; q < N * N; q++) if (R.near[q] < Infinity) { edge = Math.max(edge, turn(q)); top = Math.min(top, R.near[q]); }
   if (rotor.length && edge > 2) {
     const bins = Math.ceil(edge / 0.25), thick = Array.from({ length: bins }, () => []), face = Array.from({ length: bins }, () => []), under = new Float64Array(bins).fill(-Infinity), over = new Float64Array(bins).fill(Infinity);
-    for (let q = 0; q < N * N; q++) { const r = radius(q), b = Math.floor(r / 0.25); if (b >= bins) continue;
-      if (R.near[q] < Infinity) { thick[b].push(R.far[q] - R.near[q]); face[b].push(R.near[q]); under[b] = Math.max(under[b], R.far[q]); } if (O.near[q] < over[b] && O.near[q] > top + 0.02) over[b] = O.near[q]; }      // the back's own ring stands before the rotor, not under it
+    for (let q = 0; q < N * N; q++) { const r = turn(q), b = Math.floor(r / 0.25); if (b >= bins) continue;
+      if (R.near[q] < Infinity) { thick[b].push(R.far[q] - R.near[q]); face[b].push(R.near[q]); under[b] = Math.max(under[b], R.far[q]); } if (r < edge - 0.06 && O.near[q] < over[b] && O.near[q] > top + 0.02) over[b] = O.near[q]; }      // the back's own ring stands before the rotor, not under it
     // a rotor drawn without its underside is only as thick as its walls say: cells with one face alone are left out
     const solid = (list) => list.filter((t) => t > 0.02), band_ = (a, b) => { const t = []; for (let k = Math.floor(a * bins); k < Math.min(bins, Math.ceil(b * bins)); k++) t.push(...solid(thick[k])); return r3(mid(t, 0.9)); };   // the most it comes to: a bevel's cells say less
     const cells = thick.flat(), closed = solid(cells).length / cells.length;
     const profile = []; for (let k = 0; k < bins; k++) if (thick[k].length) profile.push([r3((k + 0.5) * 0.25), r3(mid(face[k]) - glass), r3(mid(solid(thick[k]), 0.9)), r3(over[k] - under[k])]);
     const gaps = profile.filter(([r]) => r > 0.32 * edge).map((p) => p[3]).filter((g) => g != null);
-    out.rotor = { radius: r3(edge), face: r3(top - glass), plate: band_(0.4, 0.75), rim: band_(0.9, 0.98), gap: r3(Math.min(...gaps)), gapMid: r3(mid(gaps)), thickest: r3(Math.max(...profile.map((p) => p[2] ?? 0))), underside: closed > 0.5, parts: [...new Set(rotor.map((m) => m.name))].slice(0, 12), profile };
+    out.rotor = { axis: axis.map(r3), radius: r3(edge), face: r3(top - glass), plate: band_(0.4, 0.75), rim: band_(0.9, 0.98), gap: r3(Math.min(...gaps)), gapMid: r3(mid(gaps)), thickest: r3(Math.max(...profile.map((p) => p[2] ?? 0))), underside: closed > 0.5, parts: [...new Set(rotor.map((m) => m.name))].slice(0, 12), profile };
   }
   // the works without the rotor
   const d = []; for (let q = 0; q < N * N; q++) if (radius(q) < window_ && O.near[q] < Infinity) d.push(O.near[q] - glass);
@@ -117,7 +121,9 @@ export function faults(got, want) {
   const out = [], at = (name) => name.split('.').reduce((o, k) => (o == null ? o : o[k]), got);
   for (const [name, [value, give, mark]] of Object.entries(want.figures)) { const v = at(name);
     if (v == null) out.push(`${name} is not there: ${value} wanted (${mark})`); else if (Math.abs(v - value) > give + 1e-9) out.push(`${name} is ${v}, not ${value} +/- ${give} (${mark})`); }
-  if (got.rotor && got.rotor.gap <= 0) out.push(`the rotor goes ${-got.rotor.gap} mm into what it passes over`);
+  // `passes`: the radii in which the rotor passes over the works, where a wheel under it has teeth in another wheel's
+  const air = got.rotor && (want.passes ? Math.min(...got.rotor.profile.filter(([r, , , g]) => g != null && r >= want.passes[0] && r <= want.passes[1]).map((p) => p[3])) : got.rotor.gap);
+  if (got.rotor && !(air > 0)) out.push(`the rotor goes ${-air} mm into what it passes over`);
   if (got.rotor && !got.rotor.underside) out.push('the rotor has no underside');
   return out;
 }
