@@ -61,3 +61,18 @@ that is not there, in a comment too.
 
 This is not in `docs/watch3d-playbook.md` because that file is part of the frozen benchmark (`docs/watch3d-benchmark.md`): put it
 there when the next benchmark version is frozen.
+
+## The on-screen keyboard
+
+iOS Safari lays the keyboard over the page: the window, `dvh` and `position:fixed` boxes keep their full height, and only
+`window.visualViewport` gets shorter (and may move down, `offsetTop`). Chrome on Android does the same by default. So anything
+with a text box in it that is anchored to the bottom or the middle of the window ends up under the keyboard.
+
+`site/js/keyboard.js` says how much is left while a keyboard is up, and nothing otherwise, so a page with no keyboard is drawn
+as it always was. The watch list, the search sheet, the Pages sheet, the sales-tax box and the Headquarters search take their
+place from it, and the brand list's boxes show their matches under the box being typed in. A new text box needs the same, a
+font of 16 px or more (iOS zooms a smaller one in), and a line in `tools/keyboard-check.mjs`.
+
+`node tools/keyboard-check.mjs <site-url>` fakes the keyboard by shortening and moving the visual viewport. It proves the
+layout against those numbers; it does not prove what a real phone reports, or where Safari's own bars over the keyboard lie.
+Only a phone shows that.
