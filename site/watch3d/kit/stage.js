@@ -16,6 +16,7 @@ import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
 import { expect } from './kept.js';
 import { rotorOf, rotorWay } from './rotor.js';
+import { makeLater } from './later.js';
 import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures, pickLook, pickBaked } from './quality.js';
 export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
 
@@ -271,6 +272,8 @@ export function freeGroup(group, shared, own) {
  *                address can follow
  *        rotor: how the rotor of an automatic movement behind a glass back stands to begin with: 'clear' (parked out of the way of the
  *                balance), 'hidden' (taken off, where the movement is finished under it), or the whole degrees it was turned to; free by default
+ *        opens: where the page will turn the camera as soon as the watch is here, a view's name or a camera (parseCam()): from behind,
+ *                the first picture has the movement in it (see docs/watch3d-loading.md); the front by default
  *        onRotor: called with the same words, or 'free', when the reader has turned it by hand (see The rotor, below)
  *        wrist: true, or the wrist's size in mm (130 to 230; 125 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
  *                stop to open at, 'wearer', 'far', 'above', 'side', 'cuff', 'hand' or 'handback'
@@ -760,6 +763,7 @@ export async function mount(container, options = {}) {
     }
     const clock = makeClock(options.time, options.date);
     const frozen = !!options.time;
+    const later = makeLater({ renderer, scene, camera, key });   // the movement, drawn a moment after the front. Not with a pinned time, which is for pictures: there it is in the first one
 
     // The watch showing: { about, group, tick, press, idle }, or null while there is none.
     let current = null;
@@ -1632,11 +1636,33 @@ export async function mount(container, options = {}) {
       if (display.on) display.glare();   // also while it fades to night: what is no longer hot has none
       if (worn) wrist.see();
       if (night.level > 0) { if (worn) wrist.mute(true); night.halo(); if (worn) wrist.mute(false); }
+      if (later.fresh() && current) whole();
+    }
+    /** The movement has come (kit/later.js): the report counts it from now on, and what it was painted from is let go. */
+    function whole() {
+      current.report = account(current.given, current.about.id);
+      if (raf) lookIn = 30; else enough();      // asking the graphics card waits until it has done all it was given: a while later that is nothing
+      if (!quality.keep && !current.setModel) forgetPictures(renderer, current.group, shared, texturesOf, current.setStrap ? BAND : null);
+      if (typeof options.onLook === 'function') options.onLook();
+    }
+    let lookIn = 0;
+    const enough = () => { lookIn = 0; if (shortOfMemory()) throw Object.assign(new Error('The graphics card ran out of memory while the movement was drawn'), { code3d: 'W3' }); };
+    /** Out of memory without losing the context: textures would be missing from the picture. */
+    function shortOfMemory() {
+      const gl = renderer.getContext(); let wrong, short = false;
+      for (let i = 0; i < 8 && (wrong = gl.getError()) !== gl.NO_ERROR; i++) short = short || wrong === gl.OUT_OF_MEMORY;
+      return short;
+    }
+    /** Whether the page is about to look at the back of the watch being shown first. */
+    function opensBehind() {
+      const to = options.wrist ? options.wristStop : options.opens, v = typeof to !== 'string' ? null : options.wrist ? null : Object.prototype.hasOwnProperty.call(views, to) ? views[to] : parseCam(to);
+      return to === 'handback' || (!!v && v.target[2] + v.dist * v.dir[2] / Math.hypot(...v.dir) < 0);
     }
     function renderOnce() {
       controls.update();
       guard();
       if (current) current.tick(clock(), 0, camera);
+      if (later.waiting && behind()) later.finish();
       draw();
     }
     /** Has the shaders of all that shows compiled, side by side and with the page free, before the first frame needs them. Drawn
@@ -1646,7 +1672,7 @@ export async function mount(container, options = {}) {
       guard();
       if (current) current.tick(clock(), 0, camera);
       // Only what shows: a watch's hidden parts would be compiled too. The lights are taken from the scene itself.
-      const shown = { traverse: f => scene.traverseVisible(f), traverseVisible() {} };
+      const shown = { traverse: f => scene.traverseVisible(o => { if (!later.has(o)) f(o); }), traverseVisible() {} };
       renderer.compile(shown, camera, scene);
       // Not renderer.compileAsync: it goes on asking after a watch that has been freed, and throws. Nor for ever.
       const mine = current, until = performance.now() + 20000;
@@ -1942,6 +1968,8 @@ export async function mount(container, options = {}) {
     let near = false;   // told by onNear
     function step(now) {
       const took = Math.max(0, (now - last) / 1000), dt = Math.min(0.1, took); last = now;
+      if (later.stops()) return;   // the picture is to be one from behind, and waits for the movement where it is
+      if (lookIn && !--lookIn) enough();
       if (flight) {
         flight.t = Math.min(1, flight.t + dt / 1.1);
         const k = ease(flight.t);
@@ -1966,7 +1994,8 @@ export async function mount(container, options = {}) {
       if (current) current.tick(clock(), dt, camera);
       if (night.step(dt)) relight();   // out of the case once it is dark
       stepped = dt;
-      if (!frozen) { if (!sharp || !sharp.pace(took)) display.pace(dt); if (!reducedMotion) display.drift(dt); }
+      if (later.waiting) { if (behind()) later.stop(); else if (ready) later.work(); if (later.stops()) return; }
+      else if (!frozen) { if (!sharp || !sharp.pace(took)) display.pace(dt); if (!reducedMotion) display.drift(dt); }
       draw();
     }
     // The loop runs only with a watch to show; show() stops it, and the caller starts it again when it wants it.
@@ -2002,6 +2031,7 @@ export async function mount(container, options = {}) {
       for (const m of made || []) { try { m.dispose(); } catch (e) { /* freed already */ } }
     }
     function unload() {
+      later.drop(); lookIn = 0;
       if (held) { held = null; controls.enabled = true; controls.enableRotate = true; }
       rotor = null;
       canvas.style.cursor = 'grab';
@@ -2035,6 +2065,7 @@ export async function mount(container, options = {}) {
         ...given, watch: id,
         triangles: drawn.triangles, drawCalls: drawn.calls,
         geometries: info.memory.geometries, textures: info.memory.textures,
+        ...(later.waiting ? { coming: later.left } : {}),   // parts of the movement still to be drawn: the counts go up when they are
         warnings: [...problems, ...warnings],
       };
     }
@@ -2158,6 +2189,8 @@ export async function mount(container, options = {}) {
           full.saved = { pos: camera.position.clone(), target: controls.target.clone(),
             home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
         }
+        if (!frozen && !(ready ? behind() : opensBehind())) later.take(current.group, id);
+
         const mine = current;
         await compiled();
         if (disposed || current !== mine) return;   // freed meanwhile
@@ -2174,10 +2207,7 @@ export async function mount(container, options = {}) {
         unload();
         throw Object.assign(new Error('The WebGL context was lost while the watch was being built'), { code3d: 'W2' });
       }
-      // Out of memory without losing the context: textures would be missing from the picture.
-      let wrong, short = false;
-      for (let i = 0; i < 8 && (wrong = gl.getError()) !== gl.NO_ERROR; i++) short = short || wrong === gl.OUT_OF_MEMORY;
-      if (short) {
+      if (shortOfMemory()) {
         unload();
         throw Object.assign(new Error('The graphics card ran out of memory while the watch was being built'), { code3d: 'W3' });
       }
@@ -2232,6 +2262,7 @@ export async function mount(container, options = {}) {
       shrinkData(was.group, quality, shared, texturesOf);
       dress(was.group);   // the new strap's materials, by day, then shaded for the level
       fitRotor(true);
+      if (!frozen && ready && !behind()) later.take(was.group, was.about.id);
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
       syncStraps();
@@ -2409,6 +2440,11 @@ export async function mount(container, options = {}) {
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
       setWrist,
       setWristLook,
+      /** The movement behind a glass back, which is drawn a moment after the first picture (kit/later.js). whole: it is in the watch. ready: a promise,
+       *  kept with true once it has been drawn (false: that watch went first); it comes while the loop runs. hurry(ms): gives it that much of each
+       *  frame from now on, for a motion of the watch that hides its coming, and returns ready. now(): all of it at once, with a picture.
+       *  seen: the watch is seen from behind, whatever back it has. */
+      movement: { get whole() { return !later.waiting; }, get seen() { return behind(); }, get ready() { return later.ready; }, hurry: later.hurry, now() { if (later.waiting) { later.finish(); if (!raf) redraw(); } } },
       get light() { return classic ? 'classic' : realRoom ? 'real' : 'case'; },
       get glare() { return display.glareOn; },
       /** The parts of the sharper look that are drawn now; null when it was not asked for. */

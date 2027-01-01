@@ -131,7 +131,8 @@ const READY = `(() => {
   const canvas = document.querySelector('canvas.watch3d');
   const shown = stage.classList.contains('full') && !stage.classList.contains('loading');
   const why = !shown ? 'the stage is not showing the 3D watch (class: ' + stage.className + ')'
-    : !canvas ? 'no 3D watch canvas in the page' : canvas.hidden ? 'the 3D watch canvas is hidden' : '';
+    : !canvas ? 'no 3D watch canvas in the page' : canvas.hidden ? 'the 3D watch canvas is hidden'
+    : /"coming":/.test(stage.dataset.watch3dReport || '') ? 'parts of the movement are still to be drawn' : '';   // kit/later.js; never with a pinned time
   return { how: 'stage', ready: !why, why, says: (stage.innerText || '').trim().split('\\n').filter(Boolean).slice(0, 3).join(' / ') };
 })()`;
 

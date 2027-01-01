@@ -143,7 +143,7 @@ async function build(l, words = 'Loading the watch') {
     const kit = await load.fresh(['./stage.js', `../watches/${l.id}/index.js`], undefined, (n, of) => { if (wanted()) l.dial.at('files', n, of); });
     l.kit = kit;
     const made = mounting.then(() => wanted() ? kit.mount(l.stage, {
-      watch: l.id, model: l.ref, families: window.WBMFamilies,
+      watch: l.id, model: l.ref, families: window.WBMFamilies, opens: l.cool ? l.cool.dataset.view : undefined,
       embedded: true, wheelZoom: 'modifier', fullscreen: false, shadowSize: 2048,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onInteract: () => { if (live === l) turned(l, null); },
