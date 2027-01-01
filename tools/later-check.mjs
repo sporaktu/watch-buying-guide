@@ -40,7 +40,7 @@ await lib.run(async () => {
   const [url, ...ids] = args, base = url.replace(/\/?$/, '/'), reasons = [], watches = ids.length ? ids : ['farer-resolute-iii', 'octo-finissimo', 'gs-birch'];
   const check = (ok, words, why = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${words}${why ? ` (${why})` : ''}`); if (!ok) reasons.push(words); };
   await lib.withPage({ width: 900, height: 900 }, async (page) => {
-    await page.goto(`${base}watch3d/kit/later.js`);
+    await page.goto(`${base}watch3d/kit/stage.js`);   // a file the published site has too (kit/later.js is joined to others there, and the page for a missing file lets no script run)
     await page.evaluate(`(${inPage})(${JSON.stringify(base)})`);
     for (const id of watches) {
       const [watch, model] = id.split('@');

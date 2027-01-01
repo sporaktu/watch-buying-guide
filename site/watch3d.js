@@ -303,6 +303,7 @@
   } catch (e) { return { classic: false, real: false, low: false }; } })();
   const lightWord = () => lightAsked.classic ? 'classic' : lightAsked.real ? 'real' : null;   // what the address says of it: nothing for the jewel box
   const sharpAsked = (() => { try { return new URLSearchParams(location.search).get('look') === 'sharp'; } catch (e) { return false; } })();   // the sharper look (watch3d/kit/sharp.js)
+  const partsAsked = (() => { try { const q = new URLSearchParams(location.search), p = q.get('parts'); return q.get('wrist') === '0' && ['exploded', 'movement', 'table'].includes(p) ? p : null; } catch (e) { return null; } })();   // the watch taken apart (watch3d/kit/apart.js), by itself only
   if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
   // Shooting mode (?shot=1, for tools/watch3d-shots.sh and tools/watch3d-closeup.mjs): keeps the pre-room layout
   // (style.css) with the page's chrome hidden, so the watch stands alone and centred on the plain backdrop at the same
@@ -421,6 +422,7 @@
     if (lightWord()) u.set('light', lightWord());
     if (lightAsked.low) u.set('display', 'low');
     if (sharpAsked) u.set('look', 'sharp');
+    if (partsAsked && !wristAsked) u.set('parts', partsAsked);
     if (shotAsked) u.set('shot', '1');
     if (steelFilterAsked) u.set('steel', '904l');
     if (coolFilterAsked) u.set('cool', '1');
@@ -997,6 +999,7 @@
       light: lightWord(),
       glare: !lightAsked.low,
       look: sharpAsked ? 'sharp' : null,
+      parts: partsAsked,
       onLook: () => { if (handle) writeReport(); },   // it comes in after the watch has shown, and the report names its parts
       wrist: wristAsked,
       wristStop,
