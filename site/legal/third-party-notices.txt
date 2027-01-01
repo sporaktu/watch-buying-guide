@@ -904,8 +904,16 @@ Data
 Map data © OpenStreetMap contributors and © OpenMapTiles; map by OpenFreeMap.
 Street positions © OpenStreetMap contributors, available under the Open Database
 License (https://www.openstreetmap.org/copyright).
-Town centers from GeoNames (https://www.geonames.org/), CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/).
+Town centers from GeoNames (https://www.geonames.org/), licensed under the
+Creative Commons Attribution 4.0 International license
+(https://creativecommons.org/licenses/by/4.0/). Changes made: only each town's
+latitude and longitude are used, some of them rounded to four decimals and some
+spread a little so that brands in one town don't sit on top of each other, and
+they are joined to brand names. The coordinates are in /data/brands.json.
 World outline made with Natural Earth.
 Exchange rates: European Central Bank euro reference rates; U.S. dollar values are
 calculated from them.
+
+3D models contributed by others
+Omega Seamaster Diver 300M "007 First Light": contributed by Polymathical
+(https://github.com/Polymathical).

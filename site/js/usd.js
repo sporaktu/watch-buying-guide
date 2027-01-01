@@ -184,19 +184,19 @@ export function rateDateLabel(dateStr) {
 /** Hover tooltip text for a live dollar figure. */
 export function rateTitle(ratesData = active) {
   const d = ratesData && rateDateLabel(ratesData.date);
-  return d ? `ECB reference rate, ${d}` : '';
+  return d ? `Calculated from ECB euro rates, ${d}` : '';
 }
 
 /** Quiet single-line disclosure for pages with prose/list prices. */
 export function rateNote(ratesData = active) {
   const d = ratesData && rateDateLabel(ratesData.date);
-  return d ? `Dollar figures in parentheses are approximate (ECB rates, ${d}).` : '';
+  return d ? `Dollar figures in parentheses are approximate, calculated from ECB euro rates of ${d}.` : '';
 }
 
 /** Quiet single-line disclosure for 3D watch price details. */
 export function rateNoteShort(ratesData = active) {
   const d = ratesData && rateDateLabel(ratesData.date);
-  return d ? `Dollar figures use the ECB rate from ${d}.` : '';
+  return d ? `Dollar figures are calculated from ECB euro rates of ${d}.` : '';
 }
 
 /** Finds every unambiguous non-USD money amount (or range, including million/billion/m/bn/k scales) in plain text. */

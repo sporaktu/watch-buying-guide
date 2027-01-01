@@ -1,4 +1,5 @@
 {
+ "notice": "Coordinates in hq: street positions (precise: address) © OpenStreetMap contributors, Open Database License (https://www.openstreetmap.org/copyright). Town centers (precise: city) from GeoNames (https://www.geonames.org/), Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/); only latitude and longitude are used, some rounded to four decimals or spread a little, joined to brand names.",
  "tiers": [
   {
    "id": "t1",
