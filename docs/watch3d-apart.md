@@ -30,7 +30,7 @@ With `wrist=0`, and only then:
 For example `/watch/farer-resolute-iii/?wrist=0&parts=exploded`. The button writes the same, so a link copied then opens what is shown. A watch that cannot be taken apart opens
 as always, and its address loses the word.
 
-Pointing at a part, or tapping it, gives its name and the maker's number. Names shows them all.
+Pointing at a part, or tapping it, gives its name, the maker's number, and how sure its shape is: `Shape from drawings, height estimated`. Names shows all the names.
 
 ## How it is made
 
@@ -65,7 +65,7 @@ materials of its own, which get no such line.
 
 The maker's drawings give outlines, places and teeth, and most sections. They do not give the depth of every recess, nor the height of each wheel. What only photographs show (the shock setting, the bearing's balls) is placed from them, and its depth is an estimate. Those are marked
 `estimate` in the calibre's file. The insides of the case, the two gaskets, the shanks of the case back's screws and the thickness of the glass are estimates too, and
-are listed in the watch's `apart.js`. So is the bare brass of the dial's back: no photograph of the back of a Farer dial was found, and it follows other makers' painted dials.
+are named in the watch's `apart.js` (`SURE`). The card of each part says it: `sureOf` in `kit/apart.js` for the calibre's, from form, height and place, `surely` in `kit/apart-watch.js` for the watch's own. So is the bare brass of the dial's back: no photograph of the back of a Farer dial was found, and it follows other makers' painted dials.
 Its hole and its two feet are from the calibre's casing sheet.
 
 Sellita publishes no document for the SW221-2. Its base movement follows that of the SW200-2, its sister of the same generation without the date hand, and the side of the hands and the

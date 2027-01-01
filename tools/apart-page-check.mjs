@@ -63,7 +63,7 @@ await lib.run(async () => {
     check(much(far, half) > 3 && much(half, shut) > 3, 'the slider takes it apart and puts it together', `${much(far, half).toFixed(1)}%, ${much(half, shut).toFixed(1)}%`);
 
     // 3
-    await slide(1); await settle(800); { const p = await findPart(); if (check(!!p, 'a part under the mouse says its name and the maker\'s number', await card())) { console.log(`     ${p[2]}`); await press(p[0], p[1]); await mouse('mouseMoved', 5, 5); await settle(300); check(/part \d/.test(await card()), 'and keeps saying it once pressed', await card()); await shot('named'); } }
+    await slide(1); await settle(800); { const p = await findPart(); if (check(!!p, 'a part under the mouse says its name and the maker\'s number', await card())) { console.log(`     ${p[2]}`); check(/Shape (from|estimated)/.test(p[2]), 'and how sure its shape is', p[2]); await press(p[0], p[1]); await mouse('mouseMoved', 5, 5); await settle(300); check(/part \d/.test(await card()), 'and keeps saying it once pressed', await card()); await shot('named'); } }
     await ev(`document.querySelector('.apart-all').click()`); await settle(500); { const n = await written(); check(n > 12, `Names writes them along the watch (${n})`, `${n}`); await shot('exploded-names'); }
 
     // 4

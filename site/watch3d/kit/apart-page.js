@@ -33,8 +33,8 @@ export async function openParts(S) {
   const buttonsWas = { ...controls.mouseButtons }, touchesWas = { ...controls.touches };
 
   // ---- what the page shows over the picture
-  const ui = el('div', 'apart'), names = el('div', 'apart-names'), card = el('p', 'apart-card'), cardName = el('b'), cardNote = el('span'), bar = el('div', 'apart-bar'), slide = el('input', 'apart-slide'), all = el('button', 'apart-all', 'Names');
-  names.setAttribute('aria-hidden', 'true'); card.setAttribute('aria-live', 'polite'); card.append(cardName, cardNote);
+  const ui = el('div', 'apart'), names = el('div', 'apart-names'), card = el('p', 'apart-card'), cardName = el('b'), cardNote = el('span'), cardSure = el('span'), bar = el('div', 'apart-bar'), slide = el('input', 'apart-slide'), all = el('button', 'apart-all', 'Names');
+  names.setAttribute('aria-hidden', 'true'); card.setAttribute('aria-live', 'polite'); card.append(cardName, cardNote, cardSure);
   Object.assign(slide, { type: 'range', min: 0, max: 1000, step: 1, value: 0 }); slide.setAttribute('aria-label', 'Take the watch apart');
   all.type = 'button'; all.setAttribute('aria-pressed', 'false');
   bar.append(slide, all); ui.append(names, card, bar); container.append(ui);
@@ -161,7 +161,7 @@ export async function openParts(S) {
     if (!parts.mark(it)) return;
     if (!it) { card.hidden = true; return; }
     const { item } = it, n = item.pieces.length;
-    cardName.textContent = Cap(named(item)); cardNote.textContent = [item.n ? `${parts.maker} part ${item.n}` : '', n > 1 ? `${n} of them` : ''].filter(Boolean).join(', '); card.hidden = false;
+    cardName.textContent = Cap(named(item)); cardNote.textContent = [item.n ? `${parts.maker} part ${item.n}` : '', n > 1 ? `${n} of them` : ''].filter(Boolean).join(', '); cardSure.textContent = item.sure || ''; card.hidden = false;
   }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   /** The part under a place on the picture, or null. */

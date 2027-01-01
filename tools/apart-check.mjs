@@ -114,6 +114,7 @@ for (const [id, L] of Object.entries(LISTS)) {
   const api = await built.apart.make((p) => import(path.join(W, 'kit', p)), async () => {}), camera = new T.PerspectiveCamera(); camera.position.set(0, 0, 150); built.apart.show(true);
   for (const i of api.items) if (!i.name) bad(`${id}: a part has no name`);
   if (new Set(api.items.map((i) => i.n || i.name)).size !== api.items.length) bad(`${id}: two parts have the same number or name`);
+  for (const i of api.items) if (!/^Shape (from|estimated)/.test(i.sure || '') || /undefined/.test(i.sure)) bad(`${id}: the card of ${i.n || i.name} does not say how sure its shape is`);
   const ofCalibre = api.items.filter((i) => i.calibre), count = L.lines.reduce((s, [, k]) => s + k, 0);
   if (ofCalibre.length !== L.lines.length || ofCalibre.reduce((s, i) => s + i.pieces.length, 0) !== count) bad(`${id}: the layouts have ${ofCalibre.length} parts of the calibre in ${ofCalibre.reduce((s, i) => s + i.pieces.length, 0)} pieces, not ${L.lines.length} in ${count}`);
   const pose = (way, amount = 1) => { api.setWay(way, true); api.setAmount(amount); if (way === 'table') api.lay(1.2); built.tick(S.moment(), 0, camera); return api.pieces.filter((p) => p.shown); };

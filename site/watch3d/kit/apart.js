@@ -15,6 +15,7 @@
 //                with others of its material, or { at, object, own? } for an object with meshes of its own (own: its box, if that is not its shape's).
 //                live: an object of the watch whose turn is followed (a hand). away: { p, q, on } where it stands once it has left sideways, and how
 //                much farther it goes while the movement comes apart; then bend(k): told how far it has (a strap, which straightens), with ownFlat its box when it is straight
+//   sure         how far its shape can be trusted, in a few words, for its card
 //   flat         how it lies on the table: { over: true } upside down, { turn: degrees }, { q: Quaternion } any other way
 // Parts that wear the same material are drawn together (a BatchedMesh), so the hundred pieces of a movement cost a dozen draw calls.
 import * as THREE from '../vendor/three.module.js';
@@ -29,6 +30,10 @@ const LATE = 0.16;                                 // and the last part of the s
 /** How much of each step is done: [the watch's, its movement's]. */
 export const stepsOf = (a) => [clamp(a / WATCH), clamp((a - WATCH) / (1 - WATCH))];
 
+const FORM = { drawing: 'Shape from drawings', measured: 'Shape from drawings', photographs: 'Shape from photographs', estimate: 'Shape estimated' }, HEIGHT = { stated: 'height as the maker states it', measured: 'height measured', estimate: 'height estimated' };
+/** How sure a part of the maker's list is, for its card: of the weakest of what its form, height and place come from. */
+export const sureOf = ({ form, height, place }) => [FORM[form], HEIGHT[height], place === 'estimate' ? 'place estimated' : ''].filter(Boolean).join(', ').replace('height estimated, place estimated', 'height and place estimated');
+
 /** The maker's list as items. dress(part, slot, way): the material of a face, or [material above z, material below, z]. own: { number: { object, own } } for what
  *  the watch has a shape of its own for. pause(): awaited after each part, so that the page is not held up. */
 export async function itemsOf(parts, { frame, dress, own = {}, flat = {}, pause }) {
@@ -41,7 +46,7 @@ export async function itemsOf(parts, { frame, dress, own = {}, flat = {}, pause 
       const [hi, lo, z] = m, [a, b] = splitAt(g, z); if (a) solids.push([a, hi]); if (b) solids.push([b, lo]);
     }
     out.push({
-      n: p.n, name: p.name, kit: p.kit, far: p.far / 1000, along: p.side > 1 ? 'stem' : p.side > 0 ? 'front' : p.side < 0 ? 'back' : 'still', step: p.step, calibre: true, lost: made.lost,
+      n: p.n, name: p.name, kit: p.kit, far: p.far / 1000, along: p.side > 1 ? 'stem' : p.side > 0 ? 'front' : p.side < 0 ? 'back' : 'still', step: p.step, calibre: true, lost: made.lost, sure: sureOf(p),
       pieces: p.at.map((at) => ({ at: new THREE.Matrix4().multiplyMatrices(frame, placeOf(at, p.axis)), ...(mine || { solids }) })), flat: flat[p.n] || {},
     });
     if (pause) await pause();
