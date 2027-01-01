@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { rng } from '../../kit/geo.js';
 import { BAND, DEG, solveBand, bandWidth } from './band.js';
 import { mesher } from './solids.js';
-import { addBlock, addCap, addConnector, ends } from './links.js';
+import { addBlock, addCap, addConnector, ends, wristFace } from './links.js';
 
 export const BRACELET = BAND;   // the written figures, for the loop check
 
@@ -21,7 +21,7 @@ export function buildBracelet({ F = {}, report }) {
   report.bracelet = L.summary;
   L.failures.forEach(warn);
 
-  const K = mesher(), r = rng(4141);
+  const K = mesher(), r = rng(4141), inside = [];      // inside: the middle of each link's wrist face, one wide flat with corners at its edges only. The wrist view lays the links by it
   for (const side of [0, 1]) {
     // The first connector comes out of the case's end: it runs 23 degrees down there [R].
     const h0 = -23 * DEG, b0 = 1.5, p0 = BRACELET.pin0;
@@ -30,11 +30,12 @@ export function buildBracelet({ F = {}, report }) {
     for (const l of L.links) {
       K.set(placer(l.A, l.heading, side), [r(), r()]);
       addBlock(K, l);
+      for (const y of wristFace(l)) inside.push(new THREE.Vector3(0, y, -BRACELET.thicknessDown).applyMatrix4(placer(l.A, l.heading, side)).toArray());
       addCap(K, ...ends(l));
       K.set(placer(l.next.from, l.next.heading, side), [r(), r()]);
       addConnector(K, l.next.b, bandWidth(l.sB) / 2);
     }
   }
-  for (const [name, g] of Object.entries(K.geometries())) { const m = new THREE.Mesh(g, F[name]); m.name = `links ${name}`; group.add(m); }
+  for (const [name, g] of Object.entries(K.geometries())) { const m = new THREE.Mesh(g, F[name]); m.name = `links ${name}`; if (name === 'polishedAO') m.userData.inside = inside; group.add(m); }
   return { group };
 }

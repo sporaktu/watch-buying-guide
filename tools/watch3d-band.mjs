@@ -131,6 +131,7 @@ export function bandSeen(THREE) {
       if (r < arr[side][i]) { arr[side][i] = r; if (mArr) mArr[side][i] = name; }
     };
 
+    let stray = 0; const strays = new Set();
     for (const b of meshes) {
       const { o, P, n, copies, head, band } = b, ix = o.geometry.index, count = ix ? ix.count : n;
       const along = !head && !o.isInstancedMesh && (isStrap || n < 600), name = meshName(o, watch);
@@ -146,6 +147,13 @@ export function bandSeen(THREE) {
             }
           }
         }
+      }
+      // Points a part states for a wide face with no corner near its middle (userData.inside, read by kit/wrist.js). Each must lie on the part.
+      for (const q of blind && !head && band ? [] : o.userData.inside || []) {
+        const at = new THREE.Vector3(...q).applyMatrix4(o.matrixWorld), tri = new THREE.Triangle(), near = new THREE.Vector3(); let off = Infinity;
+        for (let t = 0; t + 2 < count; t += 3) { [tri.a, tri.b, tri.c].forEach((v, j) => v.fromArray(P, 3 * (ix ? ix.getX(t + j) : t + j))); off = Math.min(off, tri.closestPointToPoint(at, near).distanceTo(at)); }
+        if (off > 0.05) { stray = Math.max(stray, off); strays.add(name); }
+        mark(nearKit, null, '', at.y, at.z);
       }
       if (head || !band) continue;
       for (let i = 0; i < P.length; i += 3) mark(nearAll, nearAllMesh, name, P[i + 1], P[i + 2]);
@@ -217,6 +225,8 @@ export function bandSeen(THREE) {
         }
       }
     }
+    for (const name of strays) note(name, stray);
+    maxErr = Math.max(maxErr, stray);
     const meshesOut = [...byMesh.values()].sort((a, b) => (b.maxErr - a.maxErr) || (b.bins - a.bins)).map((e) => ({ name: e.name, deg: e.bins * 2, maxErr: e.maxErr ? +e.maxErr.toFixed(2) : null }));
     return { coil: false, missedMm: 0, missedRunMm: 0, missedDeg: missed * 2, missedRunDeg: missedRun * 2, maxErr: +maxErr.toFixed(2), errDeg: errBins * 2, meshes: meshesOut };
   }

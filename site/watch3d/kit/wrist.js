@@ -12,7 +12,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 import { join } from './load.js';
-import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
+import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, settles, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
 import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf, SCENE_KEEP, clampMm, armEqual, randomArm, saveArm, forgetArm, rerollVisitArm, keepVisitArm, handSetHair, switchedHair, initialArm } from './wrist-look.js';
 import { makeBulk } from './wrist-over.js';
@@ -204,6 +204,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       near[side][i] = Math.min(near[side][i], Math.hypot(y, z - mid));
     };
     for (const b of meshes) {
+      for (const q of b.o.userData.inside || []) { v.set(...q).applyMatrix4(b.o.matrixWorld); mark(v.x, v.y, v.z); }      // a wide face with no corner near its middle: where it lies there (docs/watch3d-wrist-view.md)
       const p = [], along = !b.head && !b.o.isInstancedMesh && (strap || b.o.geometry.getAttribute('position').count < 600);
       corners(b.o, (x, y, z) => { mark(x, y, z); if (along) p.push(x, y, z); });
       // A plate of a clasp may have corners at its ends only: its long edges are followed too, and all of them where a strap has
@@ -384,6 +385,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         let on6 = 0, on12 = 0; q.part.each(q, (x, y, z) => { const g = grid.get(key(y, z)) || 0; if (g & 2) on6++; if (g & 1) on12++; });
         mine(q.long < 8 && (same || q.size < 6) && on6 > on12);
       }
+      // A free end that lay under the short half and has slid out from there: the short half, and the clasp's blade on it, come down.
+      const short_ = six6 ? twelve : six, still = (u, slid) => { const by = slid ? slide : 0; return (six6 ? u >= tail + by : u <= buckle - by) ? on.low(u) : Infinity; };
+      const sunk = settles(line(short_), line(all.filter(q => !q.tip && !short_.includes(q))), still, has, (section.a + section.b) / 2);
+      for (const q of all) q.sinks = q.tip ? null : sunk;      // a name of its own: in the open hand (wrist-palm.js) tip tells the long half from the short one
       return { W, how: 'strap', links: 0, pitch: 0, slid: slide, loose: 0, drawn: W.ease([[3, c0 + held_], [c1 + held_, has + slide - 3]], slide) };
     }
     const flip = all.map(q => ({ ...q, u: has - q.u })), end = has * 0.5 + 4;
@@ -514,7 +519,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         const now = new THREE.Matrix4(); o.getMatrixAt(i, now); now.premultiply(o.matrixWorld); v.copy(c).applyMatrix4(now);
         // the finishes of one link turn about one point, the middle of them all
         if (q.body.of && q.body.of.length > 1) { const all = q.body.of, n = all.reduce((s, r) => s + r.n, 0); v.y = all.reduce((s, r) => s + r.y, 0) / n; v.z = all.reduce((s, r) => s + r.z, 0) / n; }
-        const u = W.locate(v.y, v.z), [y, z, a] = W.carry(v.y, v.z, off, u, q.tip);
+        const u = W.locate(v.y, v.z), [y, z, a] = W.carry(v.y, v.z, off, u, q.tip || q.sinks);
         now.premultiply(M.makeTranslation(0, -v.y, -v.z)).premultiply(M.makeRotationX(a)).premultiply(M.makeTranslation(0, y, z));
         let deep = 0;
         for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(now); deep = Math.max(deep, radiusOf(section, v.y, v.z - mid) - Math.hypot(v.y, v.z - mid)); }
@@ -537,7 +542,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         v.applyMatrix4(o.matrixWorld);
         const k = part.of[src[i]], even = leans && k >= 0 && part.pieces[k].even; let by = 0;
         if (even) { let ty, tz; [leans[3 * i], by, ty, tz] = even(v.x, v.y, v.z, copy[i]); v.x += by; leans[3 * i + 1] = ty; leans[3 * i + 2] = tz; }
-        const u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip));
+        const u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip || part.pieces[k].sinks));
         let [y, z, a] = put(v);
         // a cushion stands as far out of the strap as there is room for between it and the skin
         if (gives) {
