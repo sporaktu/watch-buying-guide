@@ -612,7 +612,7 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   }
 
   // ---- motion
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 34, drag: 1.5 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 34, drag: 1.5, rotor, clear: 220, bare: [] });
   const AMPLITUDE = 2.4;            // [E] the balance swings about 140 degrees either side
   const tick = (date, dt, camera) => {
     const b = beat(date, 4), ms = date.getTime();      // 28,800 beats an hour [M]

@@ -1,7 +1,7 @@
 // Does skin show through the cloth of the wrist view? Every sleeve is looked at from all round the arm, near and far, and the skin that
 // shows where cloth should cover it is counted.
 //
-//   watch3d-render 580 node tools/skin-check.mjs [--root DIR] [--arm m|f] [--shots DIR] [mm ...]      all wrist sizes and both arms, if none are named
+//   watch3d-render 580 node tools/skin-check.mjs [--root DIR | --site URL] [--arm m|f] [--shots DIR] [mm ...]      all wrist sizes and both arms, if none are named
 //
 // The page puts the sleeve on (site/watch3d/kit/stage.js); the arm and the sleeve are then drawn alone, with the skin that lies under the
 // sleeve in one signal color and all else black. Both ends of the sleeve are closed with a lid, since one may look into a cuff. Cameras stand
@@ -12,8 +12,9 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { run, withPage, UsageError } from './watch3d-browser.mjs';
+import { standIn } from './watch3d-built.mjs';
 
-const USAGE = 'usage: node tools/skin-check.mjs [--root DIR] [--arm m|f] [--shots DIR] [mm ...]', SIZES = { m: [130, 160, 193, 215, 230], f: [125, 150, 175, 200] }, WATCH = 'nomos-ludwig-38-enamel';
+const USAGE = 'usage: node tools/skin-check.mjs [--root DIR | --site URL] [--arm m|f] [--shots DIR] [mm ...]', SIZES = { m: [130, 160, 193, 215, 230], f: [125, 150, 175, 200] }, WATCH = 'nomos-ludwig-38-enamel';
 const WORN = [{ shirt: 'short', cloth: 'gray' }, { shirt: 'short', cloth: 'green' }, { shirt: 'long', cloth: 'gray' }, { shirt: 'long', cloth: 'oxford' }, { shirt: 'dress', cloth: 'white' }, { shirt: 'rolled', cloth: 'white' }, { shirt: 'blouse', cloth: 'ivory' }, { shirt: 'suit', cloth: 'navy' }, { shirt: 'fleece', cloth: 'gray' }]
   .flatMap((l) => (/short|rolled/.test(l.shirt) ? [l] : [{ ...l, cuff: 'back' }, { ...l, cuff: 'over' }]));
 const OLD = [['tee', 'short'], ['tee', 'long'], ['polo', 'short'], ['polo', 'long'], ['oxford', 'short'], ['oxford', 'long'], ['dress', 'long'], ['suit', 'long']].map(([shirt, sleeve]) => ({ shirt, sleeve }));      // --root: a checkout from before the styles
@@ -80,7 +81,7 @@ async function inPage() {
 
 await run(async () => {
   const args = process.argv.slice(2), take = (flag) => { const i = args.indexOf(flag); return i < 0 ? null : args.splice(i, 2)[1] || (() => { throw new UsageError(USAGE); })(); };
-  const given = take('--root'), root = path.resolve(given || path.join(import.meta.dirname, '..')), only = take('--arm'), shots = take('--shots'), sizes = args.map(Number); if (sizes.some((n) => !(n >= 125 && n <= 230)) || only && !SIZES[only]) throw new UsageError(USAGE);
+  const given = take('--root'), root = path.resolve(given || path.join(import.meta.dirname, '..')), only = take('--arm'), shots = take('--shots'), at = take('--site'), sizes = args.map(Number); if (sizes.some((n) => !(n >= 125 && n <= 230)) || only && !SIZES[only]) throw new UsageError(USAGE);
   const site = path.join(root, 'site'), looks = readFileSync(path.join(site, 'watch3d/kit/wrist-look.js'), 'utf8').includes('STYLES') ? WORN : OLD; if (shots) mkdirSync(shots, { recursive: true });
   const server = createServer((req, res) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname), file = path.join(site, rel);
@@ -88,9 +89,10 @@ await run(async () => {
     if (!file.startsWith(site + path.sep) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(readFileSync(file));
   });
-  await new Promise((d) => server.listen(0, '127.0.0.1', d)); let bad = 0, all = 0, looked = 0;
+  await new Promise((d) => server.listen(0, '127.0.0.1', d)); const base = at ? at.replace(/\/?$/, '/') : `http://127.0.0.1:${server.address().port}/`; let bad = 0, all = 0, looked = 0;
   await withPage({ width: 600, height: 450 }, async (page) => {
-    await page.goto(`http://127.0.0.1:${server.address().port}/blank?quality=light`); await page.evaluate(`(${inPage})()`);
+    if (at) await standIn(page, base);
+    await page.goto(`${base}blank?quality=light`); await page.evaluate(`(${inPage})()`);
     for (const arm of only ? [only] : ['m', 'f']) {
       const mms = sizes.length ? sizes.filter((n) => n >= SIZES[arm][0] && n <= SIZES[arm].at(-1)) : SIZES[arm]; if (!mms.length) continue;
       await page.evaluate(`SKIN.open('${WATCH}', ${JSON.stringify({ arm, ...looks[0] })}, ${mms[0]})`); let tried = false;

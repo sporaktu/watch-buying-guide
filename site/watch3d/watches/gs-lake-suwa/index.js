@@ -26,7 +26,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'gs-lake-suwa',
   label: '3D model of a steel watch with a dark blue rippled dial, broad faceted hands, a date at 3, a steel bracelet and a display caseback over the movement. Drag to rotate.',
-  hint: 'Drag to rotate. Click the rotor on the back to spin it.',
+  hint: 'Drag to rotate. Drag the rotor on the back to turn it.',
   caption: 'After the Grand Seiko Evolution 9 Spring Drive 5 Days, ref. SLGA021.',
 };
 
@@ -68,13 +68,8 @@ export async function build({ M, renderer, frozen = false }) {
   }
   const ticking = Object.values(built).filter(p => p.tick);
   report.parts = Object.keys(built);
-
-  // Pressing the rotor, seen through the back, pushes it; it swings and settles again.
-  const press = [], rotor = built.movement?.group.getObjectByName('rotor');
-  if (rotor && built.movement.spin) press.push({ object: rotor, down() { built.movement.spin(); }, up() {} });
-  else if (built.movement) report.warnings.push('movement: no rotor to press');
   return {
-    group, press, report,
+    group, report,
     tick(date, dt, camera) { for (const part of ticking) part.tick(date, dt, camera); },
   };
 }

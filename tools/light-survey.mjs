@@ -16,6 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { withPage, run, UsageError } from './watch3d-browser.mjs';
+import { standIn } from './watch3d-built.mjs';
 
 const ANGLES = [-45, -32, -19, -6, 6, 19, 32, 45], ELEVATION = 12, DISTANCE = 130, SIZE = 1000, FOV = 26;
 const VIEWS = { case: {}, real: { light: 'real' }, classic: { light: 'classic' }, night: { night: 1 }, wrist: { wrist: {} }, 'wrist-beach': { wrist: { scene: 'beach' } }, 'wrist-studio': { wrist: { scene: 'studio' } }, 'wrist-stone': { wrist: { scene: 'stone' } } };
@@ -86,13 +87,13 @@ run(async () => {
     mkdirSync(dir, { recursive: true });
     try {
       await withPage({ width: SIZE, height: SIZE, scale: 1 }, async (page) => {
-        const said = { watch, ref: ref || null, views: {} };
+        const said = { watch, ref: ref || null, views: {} }; await standIn(page, base);
         let light;
         for (const view of listing ? ['case'] : [...views].sort((a, b) => !!VIEWS[a].light - !!VIEWS[b].light)) {   // another light has the watch opened anew, so these come last
           const v = VIEWS[view];
           if (light === undefined || (v.light || null) !== light) {
             light = v.light || null;
-            await page.goto(`${base}watch3d/kit/geo.js?n=${Date.now()}`);
+            await page.goto(`${base}blank?n=${Date.now()}`);
             await page.evaluate(open(base, watch, ref, light));
             said.options = await page.evaluate('(() => { const a = H.about || {}; return { name: a.name, options: a.options ? { axes: a.options.axes.map((x) => ({ id: x.id, name: x.name, choices: x.choices.map((c) => c.id) })), models: a.options.models } : null, straps: (a.straps || []).map((s) => s.id) }; })()');
             if (code) await page.evaluate(`(async () => { ${code}\n })()`);

@@ -23,7 +23,7 @@ export const about = {
   id: 'jlc-master-control-chronometre-date',
   name: 'Jaeger-LeCoultre Master Control Chronometre Date',
   label: '3D model of a Jaeger-LeCoultre Master Control Chronometre Date in steel on its integrated bracelet, with a blue-gray sunray dial, polished numerals at 12, 6 and 9, a date at 3 and dauphine hands showing the current time',
-  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Flip it over to see the movement, and drag the rotor to turn it.',
   caption: 'Jaeger-LeCoultre Master Control Chronometre Date, 38 mm, in 3D',
 };
 
@@ -40,7 +40,6 @@ const PARTS = [
 ];
 // What the group is called when it differs from the part's name (flat.js leaves out groups named back, bracelet, clasp).
 const GROUP_NAME = { movement: 'back movement' };
-const PUSH = 22;   // rad/s given to the rotor by a press on the back
 
 // ?only=: see above. Read from the page's address, when there is a page.
 const only = (() => {
@@ -83,14 +82,5 @@ export async function build({ M, renderer, frozen = false }) {
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
     for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
   };
-  // A press on the case back or on the movement behind its glass gives the rotor a push, as a flick of the wrist
-  // does: it turns once or twice and settles.
-  const press = [];
-  let way = 1;   // one way, then the other
-  if (built.movement && built.movement.spin) {
-    for (const name of ['back', 'movement']) {
-      if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
-    }
-  }
-  return { group, tick, press, report, dispose };
+  return { group, tick, report, dispose };
 }

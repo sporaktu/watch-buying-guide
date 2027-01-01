@@ -71,19 +71,24 @@ function texture(name, fill) {
  *   frame   the movement's own object, whose axis is the works' and whose +Z is toward the case back's glass; heights below are its z, in mm
  *   still   the meshes that do not move (or only turn on the spot): bridges, plates, screws, and the wheels if wanted
  *   rotor   the group that turns, about its own middle (a micro-rotor stands beside the frame's axis), or null
+ *   bare    those of the still meshes that come off with the rotor (its bearing), where the reader can take it off
  *   wall    { r, h }: the case back's ring stands round the works from radius r outward, as high as h
  *   floor   the lowest height that counts (what is not covered by anything lies there)
  * Returns { on(material, { as }), update(), dispose(), maps }. on() gives back a copy of the material with the shade in it, the material itself
  * where it had it already: kit materials are shared with the rest of the watch, which must not change. as: 'side' for a rotor's own walls, which
  * darken toward their foot; 'wall' for the case back's ring, which darkens by its depth alone. Call update() whenever the rotor has turned.
  */
-export function movementShade({ frame, still, rotor = null, wall, floor }) {
+export function movementShade({ frame, still, rotor = null, bare = [], wall, floor }) {
   frame.updateWorldMatrix(true, true);
   const span = 2 * (wall.r + 1), top = wall.h, scale = top - floor, unit = (z) => (z - floor) / scale;
-  const works = heights(still, frame, span, floor).high;
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (Math.hypot(i + 0.5 - N / 2, j + 0.5 - N / 2) * span / N > wall.r) works[j * N + i] = wall.h;
-  const near = soften(works, NEAR, span), far = soften(works, FAR, span);
-  const maps = [texture('movement shade', (q) => [unit(near[q]), unit(far[q]), 0])];
+  const worksMap = (meshes) => {
+    const works = heights(meshes, frame, span, floor).high;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (Math.hypot(i + 0.5 - N / 2, j + 0.5 - N / 2) * span / N > wall.r) works[j * N + i] = wall.h;
+    const near = soften(works, NEAR, span), far = soften(works, FAR, span);
+    return texture('movement shade', (q) => [unit(near[q]), unit(far[q]), 0]);
+  };
+  const maps = [worksMap(still)];
+  let naked = bare.length ? null : maps[0];                      // the works without the bearing: drawn when the rotor is first taken off
   let rotorTop = floor;
   if (rotor) {
     const list = [], turn = rotor.rotation.z;
@@ -95,6 +100,7 @@ export function movementShade({ frame, still, rotor = null, wall, floor }) {
     const c0 = soften(cover, NEAR, span), c1 = soften(cover, WIDE, span), u = soften(under, WIDE, span);
     maps.push(texture('rotor shade', (q) => [c0[q], c1[q], c1[q] > 0.004 ? u[q] / c1[q] : 1]));
   }
+  const none = rotor ? new THREE.DataTexture(new Uint8Array([0, 0, 255, 255]), 1, 1) : null; if (none) none.needsUpdate = true;      // for a rotor taken off: it covers nothing
   const uniforms = {
     uMvStill: { value: maps[0] }, uMvRotor: { value: maps[1] || null },
     uMvFrame: { value: new THREE.Matrix4() },                    // from the world to the movement
@@ -108,7 +114,9 @@ export function movementShade({ frame, still, rotor = null, wall, floor }) {
 
   const update = () => {
     uniforms.uMvFrame.value.copy(frame.matrixWorld).invert();
-    if (rotor) uniforms.uMvTurn.value.set(Math.cos(rotor.rotation.z), Math.sin(rotor.rotation.z));
+    if (rotor) { uniforms.uMvTurn.value.set(Math.cos(rotor.rotation.z), Math.sin(rotor.rotation.z)); uniforms.uMvRotor.value = rotor.visible ? maps[1] : none; }
+    if (rotor && !rotor.visible && !naked) { naked = worksMap(still.filter((o) => !bare.includes(o))); maps.push(naked); }
+    uniforms.uMvStill.value = rotor && !rotor.visible ? naked : maps[0];
     v.copy(LAMP).transformDirection(uniforms.uMvFrame.value);    // the lamp stands still in the room
     if (v.z > 0.2) uniforms.uMvLamp.value.set(v.x / v.z, v.y / v.z); else uniforms.uMvLamp.value.set(0, 0);
   };
@@ -161,5 +169,5 @@ export function movementShade({ frame, still, rotor = null, wall, floor }) {
     return c;
   };
   update();
-  return { on, update, maps, dispose: () => maps.forEach((t) => t.dispose()) };
+  return { on, update, maps, dispose: () => { maps.forEach((t) => t.dispose()); if (none) none.dispose(); } };
 }
