@@ -174,3 +174,21 @@ engraving, 18 mm wide, which is an estimate.
 
 **Still unknown.** The buckle's shape, finish and engraving; keepers, holes, the strap's width at the buckle and
 its thickness; the lining's stamp; the steel watch's own number on the back; true side heights.
+
+## The calibre, for the watch taken apart
+
+Read on 1 January 2027.
+
+| What | Address |
+|---|---|
+| Technical document of the SW221-1, revision 04 of 6 September 2017: parts list, every part from above, assembly page by page, dial and hands | https://www.sellita.ch/scripts/calibres/images/Brochure_technique-SW221-1_19.pdf |
+| The same of the SW200-2, revision 06 of 2 February 2026: the newer generation, without the date hand | https://www.sellita.ch/scripts/calibres/images/DocTec_SW200-2.pdf |
+| Sellita's information sheet no. 33, what changed from the SW200-1 to the SW200-2: colours of the train, shock settings, regulator, the plate's marking | https://www.sellita.ch/scripts/calibres/images/IS%2033_Evolution%20SW200-1%20%C3%A0%20SW200-2_3.pdf |
+| The number on an SW220-1's plate | https://www.swissmade-watches.com/ebay/movements/SELLITA/SW-220-1/SW220-1-TOP-GR-main-REV.jpg |
+| An SW200-1 taken apart, photographs (finishes, colours) | https://thewatchprofessional.co.uk/2021/11/28/watch-service-oris-aquis-date-cal-sellita-sw200-1/ |
+
+- Sellita has no document for the SW221-2. The two above were put together: parts 1 to 31 from the SW200-2, 32 to 47 from the SW221-1.
+- The parts are drawn life size from above, the assembly pages at a slant: outlines and places are good to about 0.05 mm, heights read from the
+  slanted ones to about 0.1 mm. Where a height could not be read it was set so that the parts mesh and nothing touches.
+- Not found: a picture of the number engraved on an SW221-2 or an SW220-2.
+- Not found: a photograph of the movement in any Pembroke III, so not whether its rotor weight carries Farer's name.
