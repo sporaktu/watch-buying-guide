@@ -7,7 +7,7 @@ import { kept } from '../../kit/kept.js';
 import { even } from '../heure-h/leathers.js';
 
 export const LEATHERS = {
-  black: { hide: 0x232224, thread: 0x1d1c1e, sewn: 0x9c8b6b, lining: 0xe2d2b0, rough: 0.5, grain: 0.8 },
+  black: { hide: 0x1e2023, thread: 0x1d1c1e, sewn: 0x9c8b6b, lining: 0xe2d2b0, rough: 0.5, grain: 0.8 },
   brown: { hide: 0x85543a, thread: 0x8a5a38, sewn: 0x8d7c5e, lining: 0xe2d2b0, rough: 0.47, grain: 0.6 },
 };
 export const TILE = 22;

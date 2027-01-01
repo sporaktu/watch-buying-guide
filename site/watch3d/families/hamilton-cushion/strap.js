@@ -133,9 +133,9 @@ export default (size) => {
       // round the case's bar, and the short piece round the buckle's
       for (const w of [{ s: 0, dir: -1, y: S.foldY, x0: 0 }, ...(piece === 'short' ? [{ s: S.uP, dir: 1, y: o.foldR, x0: SLOT.half }] : [])]) {
         const q = line(piece, w.s), h = halfAt[piece](w.s), up = F(piece, w.s), dn = U(piece, w.s), cols = [...range(w.x0, h - RT, 6).map((x) => [x, 0]), ...range(0, 90, 4).slice(1).map((a) => [h - RT + RT * Math.sin(a * DEG), a])];
-        const spot = (a, x, less, v) => { const c = Math.cos(a), e = Math.sin(a), ry = c > 0 ? up : dn, nl = Math.hypot(c / ry, e / w.y), n0 = c / ry / nl, n1 = e / w.y / nl, hh = c * ry - n0 * less, y = (e * w.y - n1 * less) * w.dir; v.p = [x, q.P[0] + q.N[0] * hh + q.T[0] * y, q.P[1] + q.N[1] * hh + q.T[1] * y]; return [n0, n1 * w.dir]; };
+        const spot = (a, x, less, v) => { const c = Math.cos(a), e = Math.sin(a), ry = c > 0 ? up : dn, wy = w.y + (w.s ? 0 : o.sag * (x / 9) ** 2), nl = Math.hypot(c / ry, e / wy), n0 = c / ry / nl, n1 = e / wy / nl, hh = c * ry - n0 * less, y = (e * wy - n1 * less) * w.dir; v.p = [x, q.P[0] + q.N[0] * hh + q.T[0] * y, q.P[1] + q.N[1] * hh + q.T[1] * y]; return [n0, n1 * w.dir, w.s ? 0 : -n1 * e * o.sag * (2 * x) / 81]; };
         for (const k of [1, -1]) {
-          into(hide, sheet(17, cols.length, (i, j, v) => { const a = (Math.PI * i) / 16, [x, c] = cols[j], [n0, n1] = spot(a, k * x, RT * (1 - Math.cos(c * DEG)), v), f = Math.cos(c * DEG); v.n = [k * Math.sin(c * DEG), f * (n0 * q.N[0] + n1 * q.T[0]), f * (n0 * q.N[1] + n1 * q.T[1])]; v.uv = [w.s + w.dir * 1.3 * a, k * x + shift[piece]]; }));
+          into(hide, sheet(17, cols.length, (i, j, v) => { const a = (Math.PI * i) / 16, [x, c] = cols[j], [n0, n1, nx] = spot(a, k * x, RT * (1 - Math.cos(c * DEG)), v), f = Math.cos(c * DEG); v.n = [k * Math.sin(c * DEG) + f * nx, f * (n0 * q.N[0] + n1 * q.T[0]), f * (n0 * q.N[1] + n1 * q.T[1])]; v.uv = [w.s + w.dir * 1.3 * a, k * x + shift[piece]]; }));
           into(hide, sheet(17, 2, (i, j, v) => { spot((Math.PI * i) / 16, k * h, j ? RT : Math.min(up, dn, w.y) - 0.02, v); v.n = [k, 0, 0]; v.uv = [w.s, k * h + shift[piece]]; }));
           if (w.x0) into(`${hide}, holes`, sheet(17, 2, (i, j, v) => { spot((Math.PI * i) / 16, k * w.x0, j ? 0.02 : 1, v); v.n = [-k, 0, 0]; }));
         }

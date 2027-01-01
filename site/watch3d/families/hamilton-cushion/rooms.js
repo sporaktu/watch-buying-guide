@@ -18,9 +18,10 @@ const lightFor = (tone) => {
   return (v <= 0.76 ? x : 0.0576 / (1 - v) + 0.56) / STEEL;
 };
 // [R] Hamilton's front of H36129730, the middle of the slope: [direction round the watch in degrees, counterclockwise from 3; tone]. A side
-// faces 30 degrees to either hand of 3, 12, 9 or 6, so the directions between are only met by the corners' edges.
-const ROUND_ABOUT = [[-30, 30], [-24, 44], [-20, 130], [-14, 209], [-9, 237], [0, 240], [20, 242], [29, 245], [45, 190], [61, 145], [66, 185], [72, 218], [80, 236], [90, 240], [100, 237], [110, 222], [119, 204],
-  [135, 110], [151, 62], [157, 128], [163, 190], [168, 224], [180, 246], [192, 242], [208, 241], [225, 195], [241, 172], [248, 204], [256, 226], [270, 234], [288, 226], [299, 234], [315, 120], [330, 30]];
+// faces 30 degrees to either hand of 3, 12, 9 or 6, so the directions between are only met by the corners' edges. The dark ends are drawn some
+// 5 degrees wider than they read: from as near as a visitor looks, a side's far end mirrors that much less.
+const ROUND_ABOUT = [[-30, 30], [-22, 42], [-16, 110], [-10, 200], [-4, 236], [6, 241], [20, 242], [29, 245], [45, 190], [61, 128], [69, 172], [77, 216], [85, 236], [92, 240], [101, 237], [110, 222], [119, 204],
+  [135, 90], [151, 50], [159, 104], [166, 176], [172, 222], [182, 246], [193, 243], [209, 241], [225, 190], [241, 150], [250, 196], [259, 226], [270, 234], [288, 226], [299, 232], [315, 110], [330, 30]];
 const around = ROUND_ABOUT.map(([at, tone], i) => (i ? `  v = mix( v, ${lightFor(tone).toFixed(3)}, smoothstep( ${ROUND_ABOUT[i - 1][0].toFixed(1)}, ${at.toFixed(1)}, a ) );` : `  float v = ${lightFor(tone).toFixed(3)};`)).join('\n');
 
 const HELP = `
@@ -36,7 +37,7 @@ float band( float v, float a, float b, float e ) { return smoothstep( a - e, a +
 // A front view mirrors the horizon in the slopes (low 80 to 95). Tipping the watch moves that up or down, and the run slides along with it.
 const SLOPE = `${HELP}
 float room( vec3 d ) {
-  float low = lowOf( d ), v = around( turnOf( d ) + 0.9 * ( low - 88.0 ) );
+  float low = lowOf( d ), v = around( turnOf( d ) + 0.5 * ( low - 88.0 ) );
   v = mix( v, 1.25, 0.55 * ( 1.0 - smoothstep( 20.0, 52.0, low ) ) );
   return v * mix( 1.0, 0.45, smoothstep( 108.0, 135.0, low ) );
 }`;

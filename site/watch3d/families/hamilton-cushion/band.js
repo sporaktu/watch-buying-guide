@@ -16,6 +16,7 @@ const STRAP = {
   flange: 1.0, flangeEnd: 0.85, under: 1.1, underEnd: 1.0,     // [E] the flat edges over the middle line, and what lies under it, at the case and at the buckle
   pad: 0.95, padEnd: 0.12, pad0: 1.6, pad1: 4.4, thin0: 16, thin1: 58,     // [R] the padded middle stands this far over the edges; where it starts and how it runs out
   slope: [2.35, 3.35],                                    // [R] from the strap's edge: where the padding begins to rise and where it is up
+  sag: 1.25,                                              // [R] the end at the case is cut hollow, to follow it: this much longer at x 9 than in the middle
   foldR: 1.15, pivotR: 0.62, gap: 0.06,                   // [E] the fold round the buckle's bar, the bar, the air between the two pieces
   stitchIn: 2.05, stitch: 2.6, stitchAt: 3.2,             // [R] the row from the edge, stitch to stitch, the first one from the bar
   first: 46.9, step: 7, holes: 8, inUse: 6, holeR: 0.85,  // [R] eight holes 7 mm apart; [E] the one in use on this wrist
