@@ -1,7 +1,7 @@
 // How deep does each part of a watch lie in the skin, on a small, a middling and a large wrist? It puts the watch on the
 // wrist as the page does (site/watch3d/kit/wrist.js), then measures the finished bracelet, part by part.
 //
-//   watch3d-render 170 node tools/wrist-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]
+//   watch3d-render 170 node tools/wrist-depth.mjs [--root DIR | --site URL] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]
 //   e.g. watch3d-render 170 node tools/wrist-depth.mjs pelagos-39 pelagos-39=rubber
 //
 // <watch> is the folder's name in site/watch3d/watches/. =<strap or version> picks one of its about.straps or about.options
@@ -29,10 +29,11 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { run, withPage, steadyShot, UsageError } from './watch3d-browser.mjs';
+import { standIn } from './watch3d-built.mjs';
 import { seams } from './watch3d-seams.mjs';
 import { bandSeen } from './watch3d-band.mjs';
 
-const LIMIT = 0.29, BAND_ARC = 20, BAND_ERR = 0.8, COIL_RUN = 12, COIL_SUM = 20, BURIED_AREA = 1.0, VANISHED_ARC = 5, SIZES = [160, 193, 215], USAGE = 'usage: node tools/wrist-depth.mjs [--root DIR] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]';
+const LIMIT = 0.29, BAND_ARC = 20, BAND_ERR = 0.8, COIL_RUN = 12, COIL_SUM = 20, BURIED_AREA = 1.0, VANISHED_ARC = 5, SIZES = [160, 193, 215], USAGE = 'usage: node tools/wrist-depth.mjs [--root DIR | --site URL] [--shots DIR] [--arm m|f] <watch>[=<strap or version>] ... [mm ...]';
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 /** The site's files on a free port, and an empty page at /blank. */
@@ -128,14 +129,14 @@ async function inPage(seams, bandSeen) {
 
 await run(async () => {
   const args = process.argv.slice(2), take = (flag) => { const i = args.indexOf(flag); return i < 0 ? null : args.splice(i, 2)[1] || (() => { throw new UsageError(USAGE); })(); };
-  const root = path.resolve(take('--root') || path.join(import.meta.dirname, '..')), shots = take('--shots'), arm = take('--arm') || 'm';
+  const root = path.resolve(take('--root') || path.join(import.meta.dirname, '..')), shots = take('--shots'), site = (take('--site') || '').replace(/\/$/, ''), arm = take('--arm') || 'm';
   const sizes = args.filter(a => /^\d+$/.test(a)).map(Number), watches = args.filter(a => !/^\d+$/.test(a)).map(a => a.split('='));
   if (!watches.length) throw new UsageError(USAGE);
   for (const [id] of watches) if (!existsSync(path.join(root, 'site/watch3d/watches', id, 'index.js'))) throw new UsageError(`there is no watch "${id}" in ${root}/site/watch3d/watches\n${USAGE}`);
   const { ARMS } = await import('../site/watch3d/kit/wrist-look.js'), { least, most, name: whose } = ARMS[arm] || (() => { throw new UsageError(`--arm is one of ${Object.keys(ARMS).join(', ')}`); })();
   if (sizes.some(n => n < least || n > most)) throw new UsageError(`the ${whose.toLowerCase()} arm's wrist is ${least} to ${most} mm round`);
   if (shots) mkdirSync(shots, { recursive: true });
-  const { server, base } = await serve(path.join(root, 'site')), mms = sizes.length ? sizes : arm === 'm' ? SIZES : [least, ARMS[arm].home, most], bad = [], n2 = (x) => x.toFixed(2);
+  const at = site ? { base: site } : await serve(path.join(root, 'site')), { base } = at, mms = sizes.length ? sizes : arm === 'm' ? SIZES : [least, ARMS[arm].home, most], bad = [], n2 = (x) => x.toFixed(2);
 
   const widthBad = (w) => (w.coil ? w.missedRunMm >= COIL_RUN || w.missedMm >= COIL_SUM : w.missedRunDeg >= BAND_ARC || w.maxErr > BAND_ERR);
   const widthWhy = (w) => {
@@ -147,6 +148,7 @@ await run(async () => {
   };
 
   await withPage({ width: 900, height: 900 }, async (page) => {
+    if (site) await standIn(page, `${site}/`);
     await page.goto(`${base}/blank`);
     await page.evaluate(`(${inPage})(${seams}, ${bandSeen})`);
     const ask = (call) => page.evaluate(`Promise.resolve(DEPTH.${call}).then(r => JSON.stringify(r) || 'null')`).then(JSON.parse);
@@ -187,7 +189,7 @@ await run(async () => {
     }
     for (const m of page.messages) if (m.kind !== 'warning') bad.push(`the page reported: [${m.kind}] ${m.text}`);
   });
-  server.close();
+  if (at.server) at.server.close();
   console.log(bad.length ? `\nFAIL\n  ${bad.join('\n  ')}` : '\nPASS');
   return bad.length ? 1 : 0;
 });
