@@ -35,7 +35,7 @@ const FORM = { drawing: 'Shape from drawings', measured: 'Shape from drawings', 
 /** How sure a part of the maker's list is, for its card: of the weakest of what its form, height and place come from. */
 export const sureOf = ({ form, height, place }) => [FORM[form], HEIGHT[height], place === 'estimate' ? 'place estimated' : ''].filter(Boolean).join(', ').replace('height estimated, place estimated', 'height and place estimated');
 
-/** The maker's list as items. dress(part, slot, way): the material of a face, or [material above z, material below, z]. own: { number: { object, own } } for what
+/** The maker's list as items. dress(part, slot, way): the material of a face, or [material above z, material below, z], either of which may be such a list again. own: { number: { object, own } } for what
  *  the watch has a shape of its own for. pause(): awaited after each part, so that the page is not held up. */
 export async function itemsOf(parts, { frame, dress, own = {}, flat = {}, pause }) {
   const out = [];
@@ -43,8 +43,8 @@ export async function itemsOf(parts, { frame, dress, own = {}, flat = {}, pause 
     const solids = [], mine = own[p.n], made = mine ? { shapes: {}, lost: 0 } : solidsOf(p);
     for (const [key, g] of Object.entries(made.shapes)) {
       const [slot, way] = key.split(' '), m = dress(p, slot, way);
-      if (!Array.isArray(m)) { solids.push([g, m]); continue; }
-      const [hi, lo, z] = m, [a, b] = splitAt(g, z); if (a) solids.push([a, hi]); if (b) solids.push([b, lo]);
+      const lay = (h, to) => { if (!Array.isArray(to)) { solids.push([h, to]); return; } const [hi, lo, z] = to, [a, b] = splitAt(h, z); if (a) lay(a, hi); if (b) lay(b, lo); };
+      lay(g, m);
     }
     out.push({
       n: p.n, word: !!p.word, name: p.name, kit: p.kit, far: p.far / 1000, along: p.side > 1 ? 'stem' : p.side > 0 ? 'front' : p.side < 0 ? 'back' : 'still', step: p.step, calibre: true, lost: made.lost, sure: sureOf(p),
