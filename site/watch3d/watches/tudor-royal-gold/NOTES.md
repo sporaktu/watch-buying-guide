@@ -143,7 +143,8 @@ towards 6, and from the stage's own cameras the bottom of the bracelet sat behin
 
 ## Estimates
 - **All heights but the total.** The thickness (11.4 [P]) is held; the split between back, case, bezel and crystal is read
-  off levelled side photographs of the 36 mm watch. The crystal is drawn slightly domed.
+  off levelled side photographs of the 36 mm watch. The crystal is flat: its top runs in one straight line with
+  the bezel's in every side picture found, of the 2020 watch and of the 2026 one.
 - **The back's sizes** come from the 36 mm back, photographed at an angle, unrolled and scaled.
 - **The bezel's inner end:** groove depth 0.36 and crest drop 0.18 there; the outer ends were measured on the silhouette.
 - **The clasp's arc, wall height, cover thickness and blades.** Length, width, plate positions and shield were measured.

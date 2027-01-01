@@ -27,6 +27,7 @@ export const D = {
   // crystal
   glassR: 17.05, glassEdgeZ: 8.05, glassTopR: 16.45,   // [R] its side leans in from 17.05 to 16.45
   glassZ: 9.75,         // [R] the dome's top (10.0 read), set by [P] 10.6 over all
+  shoulderZ: 0.5, shoulderR: 1.3,   // [R] the last of that height is a rounded shoulder: fitted to the maker's level side view, 0.02 mm off along the edge
   glassThick: 1.3,      // [E]
   // dial
   dialR: 16.0,          // [R] edge seen inside the crystal's edge
@@ -118,8 +119,10 @@ export function ringOf(Q, n = 60, passes = 6) {
 }
 /** The crystal's outer and inner dome: height at r. */
 const dome = (top, edge, R) => { const h = top - edge, S = (R * R + h * h) / (2 * h); return (r) => top - S + Math.sqrt(S * S - r * r); };
-export const glassZ = dome(D.glassZ, D.glassEdgeZ, D.glassTopR);
-export const glassInZ = dome(D.glassZ - D.glassThick, D.glassEdgeZ - D.glassThick, D.glassTopR);
+const crown = dome(D.glassZ, D.glassEdgeZ + D.shoulderZ, D.glassTopR);
+/** The shoulder: a quarter round, wider than it is high, that the crown stands on. */
+export const glassZ = (r) => crown(r) - D.shoulderZ * (1 - Math.sqrt(1 - Math.max(0, 1 - (D.glassTopR - r) / D.shoulderR) ** 2));
+export const glassInZ = (r) => crown(r) - D.glassThick;
 /** The dial's face at r: flat, the ring sunk, then the bowl. */
 export const dialZ = (r) => (r <= D.bowlR ? D.dialZ - (r > D.ring0 && r < D.ring1 ? D.ringDrop : 0)
   : D.dialZ + (D.bowlZ - D.dialZ) * (1 - Math.sqrt(Math.max(0, 1 - Math.min(1, (r - D.bowlR) / (D.dialR - D.bowlR)) ** 2))));

@@ -35,6 +35,7 @@ import { makeModule } from './module.js';
 export const about = {
   id: 'casio-ga2100',
   name: 'Casio G-Shock GA-2100-1A1',
+  crystal: 'mineral',
   label: '3D model of an all-black resin G-Shock with an octagonal bezel, black hands with pale green panels, a day pointer at 9 and a small light-on-dark digital display, on a ribbed black resin strap. Drag to rotate.',
   hint: 'Drag to rotate. Click the four steel buttons: LIGHT lights the display, START swaps time and date, and MODE steps through world time, stopwatch, timer and alarm.',
   caption: 'After the Casio G-Shock GA-2100-1A1.',

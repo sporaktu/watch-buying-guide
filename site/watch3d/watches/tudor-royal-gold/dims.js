@@ -39,7 +39,7 @@ const D = {
   backCoinR: 15.5,      // [R] outer edge of the ring of pointed teeth: two photographs of a 40's back, straightened by its foot
   backCoinR0: 14.75,    // [R] its inner edge
   backTextR: 11.65,     // [R] middle of the engraved ring
-  backZ: -2.8,          // [E] its flat centre, the lowest point
+  backZ: -3.2,          // [E] its flat centre, the lowest point: what the thickness leaves under case, bezel and crystal
   // --- bezel, inner steel ring, crystal (bezel.js): everything above the case top ---
   bezelZ0: 5.34,        // [E] underside, 0.04 above the case top
   bezelR: 20.0,         // [M] 40.0 across
@@ -53,8 +53,8 @@ const D = {
   bezelRibs: 5,         // [R] sharp V ridges in each ribbed section
   bezelRibPitch: 1.5,   // [R] degrees between ridges, so a ribbed section is 7.5 degrees and a flat 7.5
   glassR: 16.95,        // [R]
-  glassTop: 8.6,        // [E] middle of the slightly domed crystal; 11.4 above the back
-  glassEdgeZ: 8.2,      // [E] its upper edge
+  glassTop: 8.2,        // [R] a flat sapphire, level with the bezel's inner edge but for 0.2; 11.4 above the back
+  glassEdgeZ: 8.2,      // [R] its upper edge
   glassUnder: 7.35,     // [E]
   ringR1: 16.9,         // [R] polished steel ring under the crystal's edge...
   ringR0: 16.0,         // [R]

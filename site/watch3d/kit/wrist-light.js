@@ -38,7 +38,7 @@ export const LIGHTS = {
   dusk: { said: 'Evening, lamps lit', word: 'Evening', sun: [52, -50], key: [1.30, 0xffebc6, 3.5, 1], lens: 36, rim: { at: [21, 109], share: 0.10, color: 0xffd9b0, wide: 20 }, mirror: 1.9,
     room: { day: [0, 0, 0], dusk: [1.12, 1.30, 1.50], sun: 0 }, dark: 0.4, lume: 0.02, rods: 0.03, hair: 0.45, grey: [1.03, 0.99, 0.93] },
   desk: { said: 'Desk lamp', word: 'Lamp', sun: [53, -12], key: [1.75, 0xffead0, 4, 0.95], moves: 'lamp', lens: 1, mirror: 3.4, rim: { at: [32, 73], share: 2, color: 0xffe2c2, wide: 0.4 },
-    room: { day: [0.02, 0.022, 0.028], dusk: [0.92, 0.94, 0.98], sun: 0 }, open: { zen: [0.044, 0.040, 0.035], hor: [0.055, 0.050, 0.042], ground: [0.048, 0.043, 0.037], src: 3, lamp: [17, 14.2, 10.8] },
+    room: { day: [0.02, 0.022, 0.028], dusk: [0.92, 0.94, 0.98], sun: 0 }, open: { zen: [0.038, 0.041, 0.045], hor: [0.048, 0.050, 0.053], ground: [0.042, 0.043, 0.044], src: 3, lamp: [17, 14.2, 10.8] },
     hair: 0.6, grey: [1.06, 1.0, 0.92] },
   office: { said: 'Office panels', word: 'Office', sun: [68, -122], key: [0.50, 0xf0f6ff, 6, 0.5], lens: 26, rim: { at: [51, 105], share: 0.42, color: 0xf0f6ff, wide: 22 },
     open: { zen: [0.32, 0.335, 0.345], hor: [0.30, 0.312, 0.32], ground: [0.19, 0.194, 0.194], src: 1, lamp: [7.4, 7.9, 8.2] }, hair: 0.8 },
