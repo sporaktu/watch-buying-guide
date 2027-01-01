@@ -20,7 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
-const CALIBRES = { 'farer-resolute-iii': 'g101', 'farer-pembroke-iii': 'sw221' }, PLAIN = 'datejust-41-126300', TIME = 'time=10:09:36&date=2026-12-30';
+const CALIBRES = { 'farer-resolute-iii': 'g101', 'farer-pembroke-iii': 'sw221', 'datejust-41-126300': '3235' }, PLAIN = 'datejust-36-126233', TIME = 'time=10:09:36&date=2026-12-30';
 
 await lib.run(async () => {
   const words = process.argv.slice(2), just = words.at(-1) === 'button' && !!words.pop(), WATCH = (words.find((w) => w.startsWith('watch=')) || 'watch=farer-resolute-iii').slice(6), [url, dir, ...more] = words.filter((w) => !w.startsWith('watch='));
