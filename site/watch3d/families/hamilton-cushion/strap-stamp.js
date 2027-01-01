@@ -1,6 +1,7 @@
 // What is pressed into the nubuck lining [R]: on the long piece, from the case on, the strap's width in mm and HAMILTON in the round letters
 // of Hamilton's straps; on the short one the width again and the maker's code. Read off Fratello's picture of both backs, about 40 px a mm.
 import * as THREE from '../../vendor/three.module.js';
+import { merge } from '../../kit/geo.js';
 import { ROUND as GLYPH } from './plain.js';
 
 const PX = 48;
@@ -26,7 +27,9 @@ export function stamp(size, S, at) {
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     // read from behind: towards 6 the watch's own x runs to the left
     const spot = (u, v) => { const a = (u - 0.5) * W, b = (v - 0.5) * H; return along === 's' ? [s + a + W / 2 - 0.5, -b] : along === '-x' ? [s - b, -a] : [s - b, a]; };
-    out.push({ piece, map, make: (put, sheet) => { const g = sheet(along === 's' ? 29 : 13, along === 's' ? 5 : 9, (i, j, q) => { const u = along === 's' ? i / 28 : i / 12, v = j / (along === 's' ? 4 : 8); put(...spot(u, v), q); q.uv = [u, v]; }, 1); return g; } });
+    // a word longer than 25 mm is laid in two, parted between letters: the hand view takes any piece that long for half a strap (kit/wrist.js)
+    const long = along === 's', cut = (from[text.length >> 1] + 0.38) / W, runs = long ? [[0, cut, 15], [cut + 0.002, 1, 15]] : [[0, 1, 13]], rows = long ? 5 : 9;
+    out.push({ piece, map, make: (put, sheet) => merge(runs.map(([a, b, n]) => sheet(n, rows, (i, j, q) => { const u = a + ((b - a) * i) / (n - 1), v = j / (rows - 1); put(...spot(u, v), q); q.uv = [u, v]; }, 1))) });
   }
   return out;
 }
