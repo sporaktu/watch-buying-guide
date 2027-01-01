@@ -134,7 +134,8 @@ export function payFor(price, tax = getTax(), book = books) {
   const estimate = lines.some((l) => l.id === 'duty' || l.id === 'fees' || l.id === 'charge');
   if (seller) {
     if (seller.vat && currency !== 'USD') notes.push(seller.vat);
-    notes.push('Shipping the seller may charge and your card’s exchange fee are not counted.');
+    // A flat charge is the seller’s own for shipping and duty together, so shipping is counted there.
+    notes.push(seller.duty === 'flat' ? 'Your card’s exchange fee is not counted.' : 'Shipping the seller may charge and your card’s exchange fee are not counted.');
   }
   const offer = price.offer > 0 ? payFor({ ...price, amount: price.offer, offer: undefined }, tax, book) : null;
   return {
