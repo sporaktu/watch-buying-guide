@@ -4,7 +4,8 @@
 //   1. nothing of it is fetched or shown without the address's `parts`, nor with it on the wrist;
 //   2. exploded: the watch comes apart by itself, the slider puts it together and takes it apart, and the whole watch is then where it was;
 //   3. a part under the mouse, and one tapped, says its name and the maker's number; Names writes them on the parts;
-//   4. table: a drag slides the table, and the names are there;
+//   4. table: the movement's parts fill the picture, a drag slides the table, and the names are there; under the wheel's pointer and under each of two
+//      fingers that part and turn the same part stays;
 //   5. movement: a drag on the rotor turns it, one beside it turns the movement, and Camera's Free, Out of the way and Hidden work;
 //   6. on the wrist the watch is whole again and the address says so; on a phone a finger taps and slides, and no part lies under the slider,
 //      on a short screen either (an iPhone's with the browser's bars showing);
@@ -62,6 +63,7 @@ await lib.run(async () => {
 
     // 4
     await open(`wrist=0&parts=table&${TIME}`); check(await until(`document.querySelector('.apart')?.dataset.way === 'table'`), 'parts=table shows them on the table'); await settle(1200); { const a = await picture('table'); await ev(`document.querySelector('.apart-all').click()`); await settle(500); const n = await written(); check(n > 50, `its parts have their names (${n})`, `${n}`); await shot('table-names');
+      { const p = await findPart(); if (check(!!p, 'on the table a part under the mouse says its name')) { for (let k = 0; k < 3; k++) await mouse('mouseWheel', p[0], p[1], { deltaX: 0, deltaY: -120 }); await settle(1200); await mouse('mouseMoved', p[0] + 1, p[1]); await settle(200); const c = await card(); check(c === p[2], `the wheel goes nearer to what is under it (${p[2]})`, c); } }
       const [X, Y, W, H] = await stage(); for (let k = 0; k < 5; k++) await mouse('mouseWheel', X + W / 2, Y + H / 2, { deltaX: 0, deltaY: -300 }); await settle(1500); const b = await picture(); await drag(X + W / 2, Y + H / 2, 160, 60); const c = await picture('table-near'); check(much(a, b) > 3 && much(b, c) > 3, 'the wheel goes nearer and a drag slides it', `${much(a, b).toFixed(1)}%, ${much(b, c).toFixed(1)}%`); }
 
     // 5
@@ -81,6 +83,17 @@ await lib.run(async () => {
     { const [X, Y, W, H] = await stage(); let c = ''; for (let j = 2; j < 14 && !c; j++) for (let i = 3; i < 8 && !c; i++) { const q = [{ x: X + W * i / 10, y: Y + H * j / 18, id: 1 }]; await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: q }); await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.frames(3, 80); c = await card(); } check(!!c, `on a phone a tap names a part (${c})`, 'none'); await shot('phone-named');
       const b = await ev(`(() => { const r = document.querySelector('.apart-slide').getBoundingClientRect(), n = document.querySelector('.apart-all').getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width, r.height, n.height]; })()`); check(b[3] >= 44 && b[4] >= 44, 'the slider and Names are 44 px high', `${b[3]}, ${b[4]}`);
       await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0] + b[2] - 12, y: b[1], id: 1 }] }); for (let i = 1; i <= 16; i++) { await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b[0] + b[2] - 12 - (b[2] - 24) * 0.6 * i / 16, y: b[1], id: 1 }] }); await lib.sleep(16); } await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(500); const a = await amount(); check(a > 0.25 && a < 0.55, `a finger on the slider puts it together (${a})`); await shot('phone-half'); }
+    // two fingers on the table: each on a part, parting by half and turning by 25 degrees; a tap where each ends names the part it began on
+    await open(`wrist=0&parts=table&${TIME}`); await until(`document.querySelector('.apart')?.dataset.way === 'table'`); await settle(1200); {
+      const touch = (type, pts) => page.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id: id + 1 })) }), tap = async (x, y) => { await touch('touchStart', [[x, y]]); await touch('touchEnd', []); await page.frames(3, 80); return card(); };
+      const [X, Y, W, H] = await stage(), found = []; for (let j = 4; j < 14; j++) for (let i = 2; i < 9; i++) { const x = X + W * i / 10, y = Y + H * j / 20, c = await tap(x, y); if (/part \d/.test(c) && !found.some((f) => f[2] === c)) found.push([x, y, c]); }
+      const pairs = found.flatMap((a, i) => found.slice(i + 1).map((b) => [a, b, Math.hypot(a[0] - b[0], a[1] - b[1])])).filter(([, , d]) => d > 50 && d < 130).sort((a, b) => Math.hypot(a[0][0] + a[1][0] - 2 * (X + W / 2), a[0][1] + a[1][1] - 2 * (Y + H * 0.42)) - Math.hypot(b[0][0] + b[1][0] - 2 * (X + W / 2), b[0][1] + b[1][1] - 2 * (Y + H * 0.42))), [a, b] = pairs[0] || [];
+      if (check(!!a, `on a phone the table has parts under two fingers (${found.length} found)`)) {
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, at = ([x, y], k) => { const s = 1 + 0.5 * k, r = 25 * Math.PI / 180 * k, u = x - mx, v = y - my; return [mx + s * (u * Math.cos(r) - v * Math.sin(r)) + 14 * k, my + s * (u * Math.sin(r) + v * Math.cos(r)) + 8 * k]; };
+        await touch('touchStart', [a]); await touch('touchStart', [a, b]); for (let i = 1; i <= 24; i++) { await touch('touchMove', [at(a, i / 24), at(b, i / 24)]); await lib.sleep(16); } await touch('touchEnd', []); await settle(900); await shot('phone-table-turned');
+        const got = [await tap(...at(a, 1)), await tap(...at(b, 1))]; check(got[0] === a[2] && got[1] === b[2], `two fingers part and turn the table and keep hold of ${a[2]} and ${b[2]}`, got.join(' and '));
+      }
+    }
     // the picture alone, its strip under the slider: nothing there but the ground, which has no edges
     for (const [w, h] of [[390, 664], [375, 553], [390, 844]]) for (const as of ['exploded', 'table']) {
       await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true }); await open(`wrist=0&parts=${as}&${TIME}`); await until(`document.querySelector('.apart[data-way]')`); if (as === 'exploded') await slide(1); await settle(1000); await shot(`phone-${w}x${h}-${as}`);

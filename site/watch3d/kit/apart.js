@@ -1,16 +1,20 @@
 // A watch taken apart: one set of parts, shown three ways.
-//   exploded   the whole watch, its parts drawn off along its own axis (the winding stem sideways), from together (0) to wholly apart (1)
+//   exploded   the whole watch, its parts drawn off along its own axis (the winding stem sideways), from together (0) to wholly apart (1), in two
+//              steps: as far as WATCH the watch comes apart round its movement, which stays whole; then the movement does, and the rest makes room.
+//              All its parts in one line are six times as long as they are wide. Where the frame is not, they stand in two or three lines side by
+//              side (fold), as the makers' own drawings have them: the movement lifts off in blocks, each goes to its place, and there it opens
 //   movement   the movement by itself, both sides, its rotor hanging or held (kit/rotor.js)
-//   table      every part flat on a table, sorted by the kits the maker sells them in
+//   table      every part of the movement flat on a table, sorted by the kits the maker sells them in; the watch's own parts beside them
 // A watch's own apart.js says what its parts are; this lays them out, moves them and says which one is under a pointer. It knows nothing of
 // the page: kit/apart-page.js has the slider, the names and the pointer.
 //
 // An item is one line of the list: { n, name, kit, far, along, late, pieces, flat }
-//   far, along   how far it goes when all is apart, and which way: 'front', 'back', 'stem' or 'still'. late: along the stem, but only at the end
+//   far, along   how far it goes when its step is done, and which way: 'front', 'back', 'stem' or 'still'. late: along the stem, but only at the end.
+//                What is the watch's own (not `calibre`) then goes on as far as the movement's outermost part does, so the air between them stays
 //   pieces       where each of it is when the watch is together: { at: Matrix4, solids: [[geometry, material, Matrix4?]...] } for what is drawn
 //                with others of its material, or { at, object, own? } for an object with meshes of its own (own: its box, if that is not its shape's).
-//                live: an object of the watch whose turn is followed (a hand). away: { p, q } where it stands once it has left sideways, and then
-//                bend(k): told how far it has (a strap, which straightens), with ownFlat its box when it is straight
+//                live: an object of the watch whose turn is followed (a hand). away: { p, q, on } where it stands once it has left sideways, and how
+//                much farther it goes while the movement comes apart; then bend(k): told how far it has (a strap, which straightens), with ownFlat its box when it is straight
 //   flat         how it lies on the table: { over: true } upside down, { turn: degrees }, { q: Quaternion } any other way
 // Parts that wear the same material are drawn together (a BatchedMesh), so the hundred pieces of a movement cost a dozen draw calls.
 import * as THREE from '../vendor/three.module.js';
@@ -19,7 +23,11 @@ import { solidsOf, placeOf } from './solids.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Z = V(0, 0, 1), X = V(1, 0, 0);
 const ease = (t) => t * t * (3 - 2 * t), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const FLIGHT = 1.1;                                // s, from one way of showing them to another
-const SIDE = 0.16;                                 // the part of the way in which what leaves sideways does so, before the case can lift off
+export const WATCH = 0.4;                          // how far along the slider the watch is apart and its movement still whole
+const SIDE = 0.4;                                  // the part of that first step in which what leaves sideways does so, before the case can lift off
+const LATE = 0.16;                                 // and the last part of the second, in which the winding pinions leave
+/** How much of each step is done: [the watch's, its movement's]. */
+export const stepsOf = (a) => [clamp(a / WATCH), clamp((a - WATCH) / (1 - WATCH))];
 
 /** The maker's list as items. dress(part, slot, way): the material of a face, or [material above z, material below, z]. own: { number: { object, own } } for what
  *  the watch has a shape of its own for. pause(): awaited after each part, so that the page is not held up. */
@@ -70,7 +78,7 @@ export function keep(g, list) {
 
 // ------------------------------------------------------------------------------------------- the table
 
-const GAP = 2.6, NOTE = 2.3, LEAST = 4.4, BETWEEN = 6;     // mm: between parts, under each for its name, the least width a part is given, between kits
+const GAP = 2.2, NOTE = 2.3, LEAST = 4.2, BETWEEN = 5, APART = 26;     // mm: between parts, under each for its name, the least width a part is given, between kits, between the movement and the watch's own parts
 
 /** Lays boxes out. blocks: [[{ w, h, item }...]...], a kit each. Returns { w, h, at: Map(item -> [x, y]) }, the middle of each, the whole about the origin. aspect: width over height wanted.
  *  A first kit far higher than the others (a strap) stands at the left of all of them, if that makes the whole smaller. */
@@ -106,6 +114,12 @@ function rowsOf(blocks, aspect) {
   }
   return { w: best.w, h: best.h, at };
 }
+/** As spread(), with what is left of the height shared out between the rows, so that the picture is filled both ways. */
+function filled(blocks, aspect) {
+  // in the order given, or the tallest kits first, so that what shares a row is of a height: whichever lets the camera closer
+  const need = (s) => Math.max(s.w / aspect, s.h), tall = (l) => Math.max(...l.map((b) => b.h)), s = [blocks, [...blocks].sort((a, b) => tall(b) - tall(a))].map((l) => spread(l, aspect)).sort((a, b) => need(a) - need(b))[0], more = s.w / aspect - s.h; if (more < 1) return s;
+  const k = (s.h + more) / s.h, rows = new Map(); for (const [, [, y]] of s.at) rows.set(y, y * k); return { w: s.w, h: s.h * k, at: new Map([...s.at].map(([i, [x, y]]) => [i, [x, rows.get(y)]])) };
+}
 /** Pieces of one item side by side: columns and rows nearest to a square, and where each goes. */
 function clump(n, w, h) { const c = Math.min(n, Math.ceil(Math.sqrt(n * (h + 0.9) / (w + 0.9)))), r = Math.ceil(n / c); return { w: c * (w + 0.9) - 0.9, h: r * (h + 0.9) - 0.9, at: (i) => [((i % c) - (c - 1) / 2) * (w + 0.9), ((r - 1) / 2 - Math.floor(i / c)) * (h + 0.9)] }; }
 
@@ -135,25 +149,57 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
     root.add(b);
   }
   const batches = root.children.filter((o) => o.isBatchedMesh);
+  // ---- the outermost corners of a piece, each way: what the camera fits and the lines are spaced by (its box would claim a quarter more of a round part)
+  const WAYS = []; for (let i = 0; i < 12; i++) for (const z of [-0.6, 0.6]) WAYS.push(V(Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6), z)); WAYS.push(V(0, 0, 1), V(0, 0, -1));
+  const outer = new Map(), outermost = (g) => {
+    if (outer.has(g)) return outer.get(g);
+    const P = g.getAttribute('position'), every = Math.max(1, Math.floor(P.count / 1600)), best = WAYS.map(() => [-Infinity, 0]), v = V(0, 0, 0);
+    for (let i = 0; i < P.count; i += every) { v.fromBufferAttribute(P, i); for (let k = 0; k < WAYS.length; k++) { const d = v.dot(WAYS[k]); if (d > best[k][0]) best[k] = [d, i]; } }
+    const l = [...new Set(best.map((b) => b[1]))].map((i) => V(0, 0, 0).fromBufferAttribute(P, i)); outer.set(g, l); return l;
+  };
+  for (const it of pieces) it.hull = () => (it.hulled ||= it.object ? (() => { const out = [], back = new THREE.Matrix4(); it.node.updateWorldMatrix(true, true); back.copy(it.node.matrixWorld).invert(); it.object.traverse((o) => { if (o.isMesh) for (const v of outermost(o.geometry)) out.push(v.clone().applyMatrix4(o.matrixWorld).applyMatrix4(back)); }); return out; })() : it.solids.flatMap(([g, , local]) => outermost(g).map((v) => (local ? v.clone().applyMatrix4(local) : v))));
 
   // ---- where everything is, for each way of showing it
-  const reach = { front: 0, back: 0, stem: 0, still: 0 }; for (const i of items) reach[i.along] = Math.max(reach[i.along], i.far);
+  const none = () => ({ front: 0, back: 0, stem: 0, still: 0 }), reach = { watch: none(), calibre: none() }; for (const i of items) { const r = reach[i.calibre ? 'calibre' : 'watch']; r[i.along] = Math.max(r[i.along], i.far); }
   const DIR = { front: V(0, 0, 1), back: V(0, 0, -1), stem: V(1, 0, 0), still: V(0, 0, 0) };
-  /** How far along its way a part is when the watch is apart by a: the last ones on leave first, and each starts when the one over it has room. */
-  const gone = (item, a) => {
-    if (item.along === 'stem') return item.far * ease(item.late ? clamp((a - 1 + SIDE) / SIDE) : clamp(a / SIDE));
-    const t = clamp((a - SIDE * 0.6) / (1 - SIDE * 0.6));
-    return item.far ? Math.max(0, item.far - (1 - t) * reach[item.along]) : 0;
+  // The movement's lines. Along the axis a part's place is `u`: 0 the plate, above it what comes off on the bridges' side, below it on the dial's.
+  const placed = (i) => (i.along === 'back' ? i.far : i.along === 'front' ? -i.far : 0), LINE = new Map(), LIFT = 12, ROOM = 48, BESIDE = 4;      // mm: a block's way up before it goes aside, the air it is given by the watch's own parts, and between lines
+  let lines = { n: 1, list: [] };
+  /** Puts the movement's parts into n lines side by side, square to the way the camera looks (dir, in the watch's frame). */
+  function fold(n, dir) {
+    const mine = items.filter((i) => i.calibre && i.along !== 'stem'), ups = mine.filter((i) => i.along === 'back').sort((a, b) => a.far - b.far), of = (i) => pieces.filter((p) => p.item === i);
+    const side = V(-dir[1], dir[0], 0).normalize().negate(), span = (i, d) => { let lo = 1e9, hi = -1e9; for (const it of of(i)) for (const q of it.hull()) { const s = p1.copy(q).applyMatrix4(m.compose(it.home.p, it.home.q, it.home.s)).dot(d); lo = Math.min(lo, s); hi = Math.max(hi, s); } return [lo, hi]; };
+    LINE.clear(); lines = { n, list: [] }; if (n < 2) return;
+    // a line starts at the first thing over the plate, or at something broad that the rest stands on: where they start is chosen so that the longest is as short as can be
+    const broad = ups.filter((i, k) => { const [a, b] = span(i, X), [c, d] = span(i, V(0, 1, 0)); return !k || Math.max(b - a, d - c) > 16; }).map((i) => i.far), ends = [-Math.max(0, ...mine.filter((i) => i.along === 'front').map((i) => i.far)), ups.length ? ups[ups.length - 1].far : 0];
+    let best = null; const long = (cuts) => Math.max(...[ends[0], ...cuts].map((from, k) => (cuts[k] ?? ends[1]) - from));
+    for (const a of broad) for (const b of n > 2 ? broad : [null]) { if (b !== null && b <= a) continue; const cuts = b === null ? [a] : [a, b], l = long(cuts); if (!best || l < best[0]) best = [l, cuts]; }
+    if (!best) return; let x = 0;
+    for (const [k, from] of [-Infinity, ...best[1]].entries()) {
+      const to = best[1][k] ?? Infinity, list = mine.filter((i) => placed(i) >= from && placed(i) < to), low = k ? Math.min(...list.map(placed)) : 0, high = Math.max(...list.map(placed)), line = { k, low, long: high - low, x: 0, h: 0 }; let w0 = 1e9, w1 = -1e9, h0 = 1e9, h1 = -1e9;
+      for (const i of k ? list : [...list, ...items.filter((i) => i.along === 'stem')]) { const [a, b] = span(i, side), [c, d] = span(i, V(0, 0, -1)), out = i.along === 'stem' ? i.far * side.x : 0, up = i.along === 'stem' ? 0 : placed(i) - low; LINE.set(i, line); w0 = Math.min(w0, a + out); w1 = Math.max(w1, b + out); h0 = Math.min(h0, c + up); h1 = Math.max(h1, d + up); }
+      line.x = x - w0; x += w1 - w0 + BESIDE; line.h = -(h0 + h1) / 2; lines.list.push(line);
+    }
+    for (const l of lines.list) { l.x -= (x - BESIDE) / 2; l.to = side.clone().multiplyScalar(l.x); }
+  }
+  /** Where a part is when the watch is apart by a, from where it is at home. In each step the last ones on leave first, and each starts when the one over it has room. */
+  const moved = (item, a, out) => {
+    const [w, c] = stepsOf(a), { along, far } = item, line = c > 0 ? LINE.get(item) : null, leave = (v, long) => Math.max(0, far - (1 - v) * long);
+    if (along === 'stem') out.set(far * ease(item.late ? clamp((c - 1 + LATE) / LATE) : clamp(w / SIDE)), 0, 0);
+    else if (!item.calibre) out.copy(DIR[along]).multiplyScalar(far ? leave(clamp((w - SIDE * 0.6) / (1 - SIDE * 0.6)), reach.watch[along]) + (1 - (1 - c) ** 2) * (reach.calibre[along] + ROOM) : 0);
+    else { const v = line ? clamp((c - 0.42) / 0.58) : c; out.copy(DIR[along]).multiplyScalar(far ? (line && line.k ? Math.max(0, far - line.low - (1 - v) * line.long) : leave(v, line && along === 'back' ? line.long : reach.calibre[along])) : 0); }
+    if (line) { const up = ease(clamp(c / 0.25)) * LIFT * line.k, s = ease(clamp((c - 0.42) / 0.3)); out.addScaledVector(line.to, ease(clamp((c - 0.15) / 0.35))); out.z -= up + (line.h - up) * s; }
+    return out;
   };
   const state = { way: 'exploded', amount: 0, flight: null, sized: null };
-  const q1 = new THREE.Quaternion(), p1 = V(0, 0, 0), OVER = new THREE.Quaternion().setFromAxisAngle(X, Math.PI);
+  const q1 = new THREE.Quaternion(), p1 = V(0, 0, 0), step = V(0, 0, 0), OVER = new THREE.Quaternion().setFromAxisAngle(X, Math.PI);
   function goal(it, p, q) {
     const { item } = it;
     if (it.live) { it.live.updateMatrix(); q1.setFromRotationMatrix(it.live.matrix); }
     if (state.way === 'table') { p.copy(it.table.p); q.copy(it.table.q); return; }
     p.copy(it.home.p); q.copy(it.live ? q1 : it.home.q);
     if (state.way !== 'exploded') return;
-    if (it.away) { const k = ease(clamp(state.amount / SIDE)); p.lerp(it.away.p, k); q.slerp(it.away.q, k); } else p.addScaledVector(DIR[item.along], gone(item, state.amount));
+    if (it.away) { const [w, c] = stepsOf(state.amount), k = ease(clamp(w / SIDE)); p.lerp(it.away.p, k); q.slerp(it.away.q, k); if (it.away.on) p.addScaledVector(it.away.on, ease(c)); } else p.add(moved(item, state.amount, step));
   }
   const byName = new Map(items.map((i) => [i.n || i.name, i]));
   const shows = (it) => !it.off && (state.way !== 'movement' || !!it.item.calibre);
@@ -166,7 +212,7 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
       goal(it, p1, it.node.quaternion);
       if (f && f.t < 1) { const k = ease(f.t); q1.copy(it.node.quaternion); it.node.quaternion.slerpQuaternions(it.from.q, q1, k); it.node.position.lerpVectors(it.from.p, p1, k); it.node.position.z += Math.sin(Math.PI * k) * f.lift; } else it.node.position.copy(p1);
       if (it.turn) it.node.quaternion.multiply(it.turn);          // its own motion: a balance that swings
-      if (it.bend) { const k = state.way === 'table' ? 1 : state.way === 'exploded' ? ease(clamp(state.amount / SIDE)) : 0; it.bend(it.bent = f && f.t < 1 ? it.from.bent + (k - it.from.bent) * ease(f.t) : k); }
+      if (it.bend) { const k = state.way === 'table' ? 1 : state.way === 'exploded' ? ease(clamp(stepsOf(state.amount)[0] / SIDE)) : 0; it.bend(it.bent = f && f.t < 1 ? it.from.bent + (k - it.from.bent) * ease(f.t) : k); }
       it.node.updateMatrix(); it.node.matrixWorldNeedsUpdate = true;
       for (const [b, id, local] of it.draws) b.setMatrixAt(id, local ? m.multiplyMatrices(it.node.matrix, local) : it.node.matrix);
     }
@@ -182,14 +228,21 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
       const b = it.ownFlat.clone().applyMatrix4(m.makeRotationFromQuaternion(q)); boxes.set(it, b);
     }
     const blocks = kits.map((list) => list.map((n) => { const item = byName.get(n), l = of.get(item), b = boxes.get(l[0]), c = clump(l.length, b.max.x - b.min.x, b.max.y - b.min.y); item.clump = c; return { item, w: c.w, h: c.h }; }));
-    const s = spread(blocks, aspect);
-    for (const [item, list] of of) { const at = s.at.get(item); if (!at) continue; for (const it of list) { const b = boxes.get(it), [x, y] = item.clump.at(it.i); it.table.p.set(at[0] + x - (b.min.x + b.max.x) / 2, at[1] + y - (b.min.y + b.max.y) / 2, -b.min.z); } item.note = V(at[0], at[1] - item.clump.h / 2 - NOTE / 2, 0); item.room = Math.max(item.clump.w + GAP, LEAST); }
-    state.sized = { aspect, w: s.w, h: s.h }; return state.sized;
+    // the movement's own kits in the middle, and the watch's to the right of them or above, out of the picture the table opens with (on a wide page its words are at the left)
+    const own = (list) => list.some((b) => b.item.calibre); for (const l of blocks) for (const b of l) b.item.beside = !own(l);
+    const s = filled(blocks.filter(own), aspect), rest = blocks.filter((l) => !own(l)), at = new Map(s.at); let w = s.w, h = s.h, mid = [0, 0];
+    if (rest.length) {
+      const wide = aspect > 1, o = rest.length && [0.5, 0.7, 0.9, 1.2, 1.6, 2.2, 3].map((a) => spread(rest, a)).sort((a, b) => (wide ? Math.max(a.h, s.h) * (a.w + 40) - Math.max(b.h, s.h) * (b.w + 40) : Math.max(a.w, s.w) * (a.h + 40) - Math.max(b.w, s.w) * (b.h + 40)))[0], off = wide ? [(s.w + o.w) / 2 + APART, 0] : [0, (s.h + o.h) / 2 + APART];
+      for (const [i, [x, y]] of o.at) at.set(i, [x + off[0], y + off[1]]);
+      if (wide) { mid = [(o.w + APART) / 2, 0]; w += o.w + APART; h = Math.max(h, o.h); } else { mid = [0, (o.h + APART) / 2]; h += o.h + APART; w = Math.max(w, o.w); }
+    }
+    for (const [item, list] of of) { const [X, Y] = at.get(item) || []; if (X === undefined) continue; for (const it of list) { const b = boxes.get(it), [x, y] = item.clump.at(it.i); it.table.p.set(X + x - (b.min.x + b.max.x) / 2, Y + y - (b.min.y + b.max.y) / 2, -b.min.z); } item.note = V(X, Y - item.clump.h / 2 - NOTE / 2, 0); item.room = Math.max(item.clump.w + GAP, LEAST); }
+    state.sized = { aspect, w: s.w, h: s.h, all: { x0: mid[0] - w / 2, x1: mid[0] + w / 2, y0: mid[1] - h / 2, y1: mid[1] + h / 2 } }; return state.sized;
   }
   /** The box of a piece where it is now, in the watch's frame. */
   const part = (it) => box.copy(it.bent > 0.5 ? it.ownFlat : it.own).applyMatrix4(it.node.matrix);
-  /** The corners of the boxes of all that shows, in the watch's frame, for the camera to fit. */
-  function corners() { const out = []; for (const it of pieces) { if (!it.shown) continue; part(it); for (let k = 0; k < 8; k++) out.push(V(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z)); } return out; }
+  /** The outermost corners of all that shows, or of those of it that `of` wants, in the watch's frame, for the camera to fit. */
+  function corners(of = null) { const out = []; for (const it of pieces) { if (!it.shown || (of && !of(it))) continue; if (!it.bend) { for (const v of it.hull()) out.push(v.clone().applyMatrix4(it.node.matrix)); continue; } part(it); for (let k = 0; k < 8; k++) out.push(V(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z)); } return out; }
   /** A view from `dir`, `up` uppermost, in which every corner has its place in a window of this shape: { dir, dist, target, up }. */
   function fitTo(list, dir, up, aspect, { fov = 26, fill = 0.9 } = {}) {
     const d = V(...dir).normalize(), r = V(...up).cross(d).normalize(), u = d.clone().cross(r), th = Math.tan(fov * Math.PI / 360) * fill, tw = th * aspect, t = V(0, 0, 0); let dist = 0;
@@ -236,7 +289,7 @@ export function makeApart({ items, kits, name = 'parts', tick = null, rotor = nu
   }
 
   const api = {
-    root, items, pieces, batches, state, rotor, lay, pick, mark, corners, fitTo, boxOf: (it) => part(it).clone(), byName,
+    root, items, pieces, batches, state, rotor, lay, pick, mark, corners, fitTo, boxOf: (it) => part(it).clone(), byName, steps: stepsOf, WATCH, fold, lineOf: (item) => LINE.get(item) || null,
     get named() { return named; },
     /** How far the watch is taken apart, 0 to 1. */
     setAmount(a) { state.amount = clamp(a); },

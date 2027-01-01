@@ -65,13 +65,13 @@ function within(geometries, m) {
 }
 /** How far two pieces stand in one another: the side of the largest cube that fits in what they share, to a grid line; a graze along a wall, however high, counts as little as it is wide. */
 const STEPS = [0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 1];
-function clash(a, b) {
+function clash(a, b, up = 0) {      // up: how much higher b is than where its spans say
   const x0 = Math.max(a.x0, b.x0), x1 = Math.min(a.x0 + a.nx, b.x0 + b.nx), y0 = Math.max(a.y0, b.y0), y1 = Math.min(a.y0 + a.ny, b.y0 + b.ny); if (x1 - x0 < 2 || y1 - y0 < 2) return null;
   const n = x1 - x0, sides = STEPS.map(() => [new Uint16Array(n + 1), new Uint16Array(n + 1)]); let worst = null;
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const i = (y - a.y0) * a.nx + x - a.x0, j = (y - b.y0) * b.nx + x - b.x0, c = x - x0 + 1; let h = 0;
-      for (let p = a.from[i]; p < a.from[i + 1]; p += 2) for (let q = b.from[j]; q < b.from[j + 1]; q += 2) h = Math.max(h, Math.min(a.spans[p + 1], b.spans[q + 1]) - Math.max(a.spans[p], b.spans[q]));
+      for (let p = a.from[i]; p < a.from[i + 1]; p += 2) for (let q = b.from[j]; q < b.from[j + 1]; q += 2) h = Math.max(h, Math.min(a.spans[p + 1], b.spans[q + 1] + up) - Math.max(a.spans[p], b.spans[q] + up));
       STEPS.forEach((t, k) => { const [now, was] = sides[k]; now[c] = h >= t - 1e-6 ? 1 + Math.min(now[c - 1], was[c], was[c - 1]) : 0; const d = Math.min(h, (now[c] - 1) * PITCH); if (d > (worst ? worst.h : 0)) worst = { h: Math.min(d, (STEPS[k + 1] || 9) - 1e-6), x: x * PITCH, y: y * PITCH }; });
     }
     for (const s of sides) { s.reverse(); s[0].fill(0); }
@@ -109,13 +109,19 @@ for (const [id, L] of Object.entries(LISTS)) {
   const ofCalibre = api.items.filter((i) => i.calibre), count = L.lines.reduce((s, [, k]) => s + k, 0);
   if (ofCalibre.length !== L.lines.length || ofCalibre.reduce((s, i) => s + i.pieces.length, 0) !== count) bad(`${id}: the layouts have ${ofCalibre.length} parts of the calibre in ${ofCalibre.reduce((s, i) => s + i.pieces.length, 0)} pieces, not ${L.lines.length} in ${count}`);
   const pose = (way, amount = 1) => { api.setWay(way, true); api.setAmount(amount); if (way === 'table') api.lay(1.2); built.tick(S.moment(), 0, camera); return api.pieces.filter((p) => p.shown); };
-  for (const [way, want] of [['exploded', api.items], ['table', api.items], ['movement', ofCalibre]]) {
-    const shown = pose(way), set = new Set(shown.map((p) => p.item || p.it || p)), need = want.reduce((s, i) => s + i.pieces.length, 0);
-    if (shown.length !== need) bad(`${id}: ${way} shows ${shown.length} pieces, not ${need}`); if (way !== 'movement' && set.size !== api.items.length) bad(`${id}: ${way} shows ${set.size} parts, not ${api.items.length}`);
+  for (const [way, want, lines] of [['exploded', api.items, 1], ['exploded', api.items, 2], ['exploded', api.items, 3], ['table', api.items], ['movement', ofCalibre]]) {
+    if (lines) api.fold(lines, [0.85, 0.42, -0.5]);
+    const shown = pose(way), set = new Set(shown.map((p) => p.item || p.it || p)), need = want.reduce((s, i) => s + i.pieces.length, 0), as = lines > 1 ? `exploded in ${lines} lines` : way;
+    if (shown.length !== need) bad(`${id}: ${as} shows ${shown.length} pieces, not ${need}`); if (way !== 'movement' && set.size !== api.items.length) bad(`${id}: ${as} shows ${set.size} parts, not ${api.items.length}`);
     if (way === 'movement') continue;
-    const B = shown.map((p) => [p.item, api.boxOf(p)]);
+    const B = shown.map((p) => [p.item, api.boxOf(p), p]), drawn = (k) => pieces.find((q) => q.p.n === B[k][0].n && q.i === B[k][2].i), went = (k) => B[k][2].node.position.z - B[k][2].home.p.z, line = (k) => api.lineOf(B[k][0]);
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) if (way === 'table' || B[i][0] !== B[j][0]) {
-      const c = B[i][1].clone().intersect(B[j][1]); if (!c.isEmpty() && Math.min(...c.getSize(V()).toArray()) > 0.01) bad(`${id}: ${way}: ${B[i][0].name} and ${B[j][0].name} lie over one another`);
+      const c = B[i][1].clone().intersect(B[j][1]); if (c.isEmpty() || Math.min(...c.getSize(V()).toArray()) <= 0.01) continue;
+      // two parts of the movement side by side, one in the bay of another, or in lines beside one another: the shapes are looked at, not their boxes
+      const a = drawn(i), b = drawn(j), by = line(i) && line(j) && line(i) !== line(j) && line(j).to.clone().sub(line(i).to);
+      if (way === 'exploded' && by) { const d = by.length(), far = (k, s) => Math.max(...B[k][2].hull().map((v) => s * v.clone().applyMatrix4(B[k][2].node.matrix).dot(by) / d)); if (far(i, 1) < -far(j, -1)) continue; }
+      if (way === 'exploded' && !by && a && b && a.p.side !== 2 && b.p.side !== 2 && !clash(a.w, b.w, went(i) - went(j))) continue;      // the calibre's own heights run the other way
+      bad(`${id}: ${as}: ${B[i][0].name} and ${B[j][0].name} lie over one another`);
     }
     if (way === 'table') for (const [i, b] of B) if (Math.abs(b.min.z) > 0.02) bad(`${id}: ${i.name} is ${b.min.z.toFixed(2)} mm off the table`);
   }
