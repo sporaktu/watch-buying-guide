@@ -17,7 +17,7 @@ It is not the 34 made smaller. Read off its own fronts at 31.63 px to the millim
 
 - The bezel is as wide as the 34's in millimetres, so it looks heavier round a smaller dial. The numerals have their own outlines
   (`numerals-30.js`), and so do the Roman ones. The small seconds are 3.34 in radius (the 34: 4.10) and stand 6.60 under the middle.
-- The movement is the same 23.3 mm H-42 and fills more of the back: the window is as large as the 34's.
+- The movement is the same 23.3 mm H-42 and fills more of the back: the window and the letters round it are as large as the 34's.
 - The crown is 5.6 across (the 34: 5.7), so it too looks larger on this case.
 - Lugs 16 apart, 34 from tip to tip, buckle 14 inside. The strap is as long as the 34's.
 - The crystal's sphere is 98 mm, so that its edge stands as on the 34. The stack of heights is the same and adds up to 8.1.

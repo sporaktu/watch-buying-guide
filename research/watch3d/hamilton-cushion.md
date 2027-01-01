@@ -86,6 +86,10 @@ pixels. Mid tones: steel 212 212 212 is 237 204 127 in PVD, steel 84 is 130 101 
 - Back plate, polished, letters round the window, left: WATER RESISTANT 5 bar/72.5 psi; right: SWISS MADE and the case number, H361490 on
   H36149710, H361290 on H36129730, H361390 on H36139520, H361190 on H36119520 and H361090 on both steel 30 mm, each read off Hamilton's own
   picture of that back [R]. Two small dots. Press watches also say SAMPLE; the ones Hamilton pictures do not.
+  The plate's measures come from Hamilton's `07-back.jpg` of H36149710 and H36109720, laid flat with their cameras solved on the movement's jewels
+  and the four screws (rms 1.4 and 1.0 px at 33 px/mm), good to about 0.1 mm: letters' foot 11.08, 0.78 high; dots 11.37; window edge 10.6, its
+  roll from 10.95; flat face to 14.5 | 14.25 | 16.55 (34) and 13.2 | 13.05 | 15.25 (30); seam at 15.27 | 15.2 | 17.05 and 13.75 | 13.65 | 15.55; screws
+  10.9 and 10.03 from the middle each way, in holes 1.75 across. Time+Tide's straight picture agrees at 16.4 px/mm, not the 15.5 first taken.
 - Strap lining, pressed in: on the long piece the width between the lugs (18 or 16) and HAMILTON, on the short one the width and a date code,
   DD0626 [R] (`press/fratello/...-05.jpg`).
 - Movement: SEVENTEEN 17 JEWELS SWISS round the ratchet wheel, the winged star and HAMILTON on the train bridge, - and + on the balance bridge,

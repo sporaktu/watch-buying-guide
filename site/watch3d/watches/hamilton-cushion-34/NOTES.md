@@ -61,6 +61,13 @@ ETA's drawings and from Hamilton's own slanted picture of a loose H-42, laid fla
 
 It has no entry in `site/data/movements.json`: that list is for a movement with more to it than a stock calibre behind glass.
 
+## The back
+
+Measured twice. The first reading took the scale of one photograph 6 % too small, which drew the letters and the window too large. Hamilton's pictures
+of both sizes' backs were then laid flat round the middle with their cameras solved on the movement's own jewels and screws (rms 1.0 and 1.4 px), and
+the two sizes agree: letters with their foot at radius 11.08 and 0.78 high, dots at 11.37, the window's edge at 10.6, screw holes 1.75 across. The plate
+rolls down softly to a fine seam 0.8 inside its wall, and the wall has a roll of its own. The ring inside the window is pale on the yellow version too.
+
 ## Wording on the watch
 
 Dial: winged star, HAMILTON, SWISS MADE; 60 10 20 30 40 50. Crown: winged star. Back: WATER RESISTANT 5 bar/72.5 psi, SWISS MADE, and the version's
@@ -69,7 +76,7 @@ HAMILTON, DD0626.
 
 ## Light and metal
 
-All the metal is the kit's `M.polished` with settings and four rooms of this watch's own (`rooms.js`): slope, body, round, plate. The slope's tones
+All the metal is the kit's `M.polished` with settings and five rooms of this watch's own (`rooms.js`): slope, body, round, plate, and end for the crown's flat face. The slope's tones
 were read round Hamilton's front of H36129730, so each side runs from light to dark and the corners show. The real room and the wrist put their own
 light in place of these. There is no steel tone of its own.
 
@@ -121,7 +128,7 @@ The small seconds hand, the print and the track do not glow.
 - The black hide is a few levels darker in the display case than on Hamilton's fronts (16 to 33 of 255, theirs 35 to 46).
 - The silver sheen is gentler than in Hamilton's video, and the silver small seconds are bright at 3 and 9, where one picture has 12 and 6.
 - Seen from the crown's side, the bezel's upright wall is darker than on the photographs: that is the room it mirrors.
-- The brushing on the bridges reads in bands a little wider than the real hairlines, and the jewels lack depth.
+- The jewels lack the depth of real stones, and the words on the movement are a little darker than on the photographs.
 - The lens effect takes the crystal for round, though it is a cushion; its heights are right.
 
 ## Not done
@@ -130,8 +137,8 @@ The view taken apart. Winding at the crown.
 
 ## Measures
 
-2,967 lines in 31 shared files. Engraved 34: 813,510 triangles, 174 draw calls; the other 34s about 412,000 and 172; the 30s 409,000 to 434,000. The
-first build takes 1.1 to 2.4 s on an RTX 5090.
+3,122 lines in the 31 shared files and the two watches' own. Engraved 34: 822,850 triangles, 178 draw calls; the other 34s about 422,000 and 176; the
+30s 419,000 to 444,000. The first build takes 1.1 to 2.4 s on an RTX 5090.
 
 ## Checks run
 
