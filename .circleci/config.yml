@@ -9,7 +9,8 @@
 #
 # Workflows:
 #   checks        : every non-`main` branch / PR push. Runs the third-party/CSP page check, `data.mjs --check`,
-#                   `movement-depth.mjs --check`, `movement-rotor.mjs --check` and `embeds.mjs --check` (zero npm deps, never deploys).
+#                   `movement-depth.mjs --check`, `movement-rotor.mjs --check`, `apart-check.mjs` and `embeds.mjs --check`
+#                   (zero npm deps, never deploys).
 #   deploy        : pushes to `main` only. Runs `npm ci`, data + embeds checks, `npm run build`
 #                   (stamping CIRCLE_SHA1 and refreshing ECB rates fail-safe into dist/data/rates.json),
 #                   and `npx wrangler deploy` when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set.
@@ -124,6 +125,9 @@ commands:
           environment:
             TMPDIR: /tmp/watch3d-bakes
           command: node tools/movement-rotor.mjs --check
+      - run:
+          name: Check the watches that come apart against the maker's list
+          command: node tools/apart-check.mjs
       - save_cache:
           key: bakes-v1-{{ checksum "/tmp/bake-cache.key" }}
           paths:

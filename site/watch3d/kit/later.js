@@ -28,7 +28,7 @@ export function partsOf(group, id) {
 
 /** key: the lamp that throws shadows. */
 export function makeLater({ renderer, scene, camera, key }) {
-  let list = [], parts = [], slice = SLICE, news = false, tell = () => {}, ready = Promise.resolve(true), lamps = [], stopped = false;
+  let list = [], parts = [], then = null, slice = SLICE, news = false, tell = () => {}, ready = Promise.resolve(true), lamps = [], stopped = false;
   /** Asks for the shaders of these parts in the light there is now: true once all are there. Theirs only: on the wrist the page has its own on order for
    *  seconds. And each time anew: the lamps can have changed since, and then it is others that are needed. */
   const made = (some) => {
@@ -61,9 +61,11 @@ export function makeLater({ renderer, scene, camera, key }) {
     }
   }
   const lit = () => { lamps = []; scene.traverse((o) => { if (o.isLight) lamps.push(o); }); };
-  function whole() { for (const o of parts) o.layers.enable(0); shade(false); list = []; parts = []; stopped = false; news = true; }
+  function whole() { const swap = then; for (const o of parts) o.layers.enable(0); shade(false); list = []; parts = []; then = null; stopped = false; news = true; if (swap) swap(); }
   const later = {
     get waiting() { return parts.length > 0; },
+    /** What waits is not missing from the picture: it is to take the place of what is in it (bring()). */
+    get extra() { return !!then; },
     get left() { return list.length; },
     /** Resolves true when the movement of the watch showing is in it and has been drawn, and false if that watch went first. */
     get ready() { return ready; },
@@ -74,6 +76,13 @@ export function makeLater({ renderer, scene, camera, key }) {
       parts = partsOf(group, id).filter((o) => o.layers.isEnabled(0)); if (!parts.length) return;
       list = [...parts]; for (const o of parts) o.layers.disable(0);
       shade(true); ready = new Promise((done) => { tell = done; });
+    },
+    /** The same for the watch's own parts (kit/apart.js), which are to take its place: once they can all be drawn, swap() is called, and the next picture has them. */
+    bring(group, swap) {
+      later.drop(); then = swap;
+      group.traverseVisible((o) => { if (drawable(o) && o.layers.isEnabled(0)) parts.push(o); }); if (!parts.length) { then = null; return Promise.resolve(false); }
+      list = [...parts]; for (const o of parts) o.layers.disable(0);
+      return (ready = new Promise((done) => { tell = done; }));
     },
     /** Some of it, between two pictures: the next picture has to follow in the same frame. */
     work() {
@@ -100,7 +109,7 @@ export function makeLater({ renderer, scene, camera, key }) {
     /** From now on this many ms of each frame: for a motion of the watch that hides its coming. */
     hurry(ms = SLICE) { slice = Math.max(1, +ms || SLICE); return ready; },
     /** The watch goes, or its parts do: as they were. */
-    drop() { if (parts.length) { whole(); tell(false); } news = false; slice = SLICE; },
+    drop() { then = null; if (parts.length) { whole(); tell(false); } news = false; slice = SLICE; },
   };
   return later;
 }
