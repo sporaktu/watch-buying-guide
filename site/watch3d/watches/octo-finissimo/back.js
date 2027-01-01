@@ -66,5 +66,7 @@ export function buildBack({ F, M }) {
   const T = new Faces(), r = D.backGlassR, z = D.backGlassZ0;
   T.turned([[r, z + 0.12, 0.7, -0.7], [r - 0.12, z, 0.4, -0.9]], 128); T.turned([[r - 0.12, z, 0, -1], [0, z, 0, -1]], 128);
   const c = T.mesh(glass, 'crystal back', { cast: false, receive: false }); c.renderOrder = 20; g.add(c);
+  // the glass has corners at its edge only. The wrist view lays the watch by these places in its middle (docs/watch3d-wrist-view.md)
+  c.userData.inside = [[0.892, 0.825], [1.86, 0.81], [2.654, 0.825], [3.511, 0.825]].map(([y, z]) => [0, y, z]);
   return { group: g, dispose() { glass.dispose(); } };
 }

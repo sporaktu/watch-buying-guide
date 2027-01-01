@@ -65,6 +65,16 @@ reading below is its share of the disc radius (209.19 px), converted once.
 Calibre, `timeandwatches/caliber_ug110.jpg` (1600 x 1067): outline fitted at (806.5, 523.7), half-widths 483.5 by
 468.4 px, so 30.2 px/mm across and 29.3 px/mm up for the 32 mm plate.
 
+That picture is not straight on. On 2027-01-01 its camera was solved together with two frames of the maker's film: it is tilted 18 degrees about
+the level axis, about 400 mm away, at 30.4 px/mm. So a part's place on it depends on its height, and the two films' frames give the heights. Plan and
+levels are in the watch's NOTES.md, "The movement's heights".
+
+The half under the rotor is read off frames of real watches whose rotors stand elsewhere: Time+Tide, https://www.youtube.com/watch?v=Bf8h9ykwLz8
+(rotor at 2, 4, 5 and 11), and Horas y Minutos, https://www.youtube.com/watch?v=-94Zvui4QlU (at 7). Those are early pieces: they read UG-110 without
+CAL., P142, P154 or P162, and TWENTY-SIX (26) JEWELS. The maker's picture, CAL. UG-110, P41 and 28 TWENTY-EIGHT JEWELS, is what is built; where both show a
+part, they agree. No picture of the calibre without its rotor was found. On those watches the case back's ring
+shows whole: fifteen flats round a rounded lip, a flange below them, no lettering; measured on five frames, in NOTES.md, "The case back".
+
 Bracelet, `timeandwatches/ugpo002_003_bracelet.jpg` turned 18 degrees, and the maker's clasp animation, frames 9 and 12:
 
 - Four brick rows across. On the 6 o'clock half 20 rows follow the end link, counted one by one.

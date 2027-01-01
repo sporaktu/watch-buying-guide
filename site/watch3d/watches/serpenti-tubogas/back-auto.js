@@ -9,13 +9,10 @@ import { place, sheet } from '../octo-finissimo/logo.js';
 import { D, dropAt } from './dims.js';
 import { underAt } from './case.js';
 import { word, bvlgari, straight, round, star, scales, dog, dots, moved } from './movement-print.js';
+import { WINDOW, rimZ } from './window.js';
 
 const { PI, cos, sin, min, max, hypot, sqrt, atan2 } = Math, TAU = 2 * PI;
 
-// NOT IN DIMS. The window lies round the hands' middle; its rim, seat and glass follow the wrist: bent along the watch, straight across.
-export const WINDOW = { toe: 10.85, crest: 10.32, seat: 9.76, clear: 9.66, low: -0.35, bend: 0.0035, mid: 0.8, glass: 0.5, floor: 1.57 };
-/** The height of the window's rim at y: its lowest place is the watch's. */
-export const rimZ = (y) => WINDOW.low + WINDOW.bend * (y - WINDOW.mid) ** 2;
 const EDGE = 0.35;                                             // the plate's edge stands in from the bezel's outline by this, as the quartz one's
 const LEVEL = 0.5, SWELL = 4.6;                                // the plate's height away from the window [R] side; how far out the swelling runs
 const SCREW = { r: 0.84, slot: 0.1, top: 17.4, low: [4.95, -12.9], neck: [4.85, -16.4] };
@@ -78,10 +75,10 @@ function plate(holes) {
 const hoop = (rows, n = 200) => gridGeo(rows.length, n, (i, j, out) => { const a = TAU * j / n, [r, h] = rows[i]; out[0] = r * sin(a); out[1] = r * cos(a); out[2] = typeof h === 'function' ? h(a) : rimZ(out[1]) + h; }, null, { closedJ: true, flip: true });
 function windowRim() {
   // two steps up from the plate and a rounded crest, then down to the seat
-  const { toe: T, crest: C, seat: S, clear, floor } = WINDOW, step = (r, k) => [r, (a) => rimZ(r * cos(a)) + toe(a) * k];
+  const { toe: T, crest: C, seat: S, clear, ledge, bore, floor } = WINDOW, step = (r, k) => [r, (a) => rimZ(r * cos(a)) + toe(a) * k];
   const gold = [step(T, 1.12), step(T - 0.03, 0.8), step(T - 0.06, 0.62), step(T - 0.1, 0.55), step(T - 0.24, 0.48), step(T - 0.27, 0.44), step(T - 0.31, 0.2), step(T - 0.36, 0.07), step(T - 0.42, 0.01), step(C + 0.03, 0), [C, 0.02], [C - 0.01, 0.09]];
-  const seat = [[C + 0.01, 0.055], [S, 0.055]], lip = [[S, 0.055], [S - 0.025, 0.07], [clear + 0.015, 0.13], [clear, 0.2]], wall = [[clear, 0.2], [clear, () => 1.0], [clear, () => floor]];
-  return { gold: hoop(gold), seat: hoop(seat), lip: hoop(lip), wall: hoop(wall) };
+  const seat = [[C + 0.01, 0.055], [S, 0.055]], lip = [[S, 0.055], [S - 0.025, 0.07], [clear + 0.015, 0.13], [clear, 0.2]], wall = [[clear, 0.2], [clear, () => ledge]], room = [[bore, () => ledge], [bore, () => floor]];     // behind the lip the room is wider: the rotor's rim runs on in there
+  return { gold: hoop(gold), seat: hoop(seat), lip: hoop(lip), wall: hoop(wall), room: merge([hoop([[clear, () => ledge], [bore, () => ledge]]), hoop(room)]) };
 }
 /** One face of the sapphire, r wide and `deep` behind the rim. */
 const glassFace = (r, deep) => gridGeo(9, 96, (i, j, out) => { const a = TAU * j / 96, q = r * i / 8; out[0] = q * sin(a); out[1] = q * cos(a); out[2] = rimZ(out[1]) + deep; }, null, { closedJ: true });
@@ -132,11 +129,11 @@ function buildBackAuto({ M, steel, body, model }) {
   const group = new THREE.Group(); group.name = 'back'; const { metal, plate: mirror } = body(model);         // mirror: calmer, for broad faces
   const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; group.add(o); return o; };
   const std = (color, metalness, roughness, more) => new THREE.MeshPhysicalMaterial({ color, metalness, roughness, ...more });
-  const mine = { shade: std(0x3a1c10, 0.7, 0.45), ink: std(0x5a2320, 0.25, 0.6), lip: std(0xfbe3d2, 0.9, 0.3), seat: std(0x77706f, 0.75, 0.36), bright: std(0xd8d4d2, 1, 0.16), wall: std(0x85543f, 1, 0.36) };
+  const mine = { shade: std(0x3a1c10, 0.7, 0.45), ink: std(0x5a2320, 0.25, 0.6), lip: std(0xfbe3d2, 0.9, 0.3), seat: std(0x77706f, 0.75, 0.36), bright: std(0xd8d4d2, 1, 0.16), wall: std(0x85543f, 1, 0.36), room: std(0x3d2a22, 1, 0.42) };
 
   const { top, low: [lx, ly], neck: [nx, ny], r } = SCREW, onPlate = [[0, top], [lx, ly], [-lx, ly]], inNeck = [[nx, ny], [-nx, ny]];
   const p = plate(onPlate.map(([x, y]) => [x, y, r])), rim = windowRim();
-  add(p.face, mirror, 'back plate'); add(p.seam, M.gasket, 'back seam'); add(rim.gold, metal, 'back window rim'); add(rim.seat, mine.seat, 'back window seat'); add(rim.lip, mine.bright, 'back window lip'); add(rim.wall, mine.wall, 'back window wall');
+  add(p.face, mirror, 'back plate'); add(p.seam, M.gasket, 'back seam'); add(rim.gold, metal, 'back window rim'); add(rim.seat, mine.seat, 'back window seat'); add(rim.lip, mine.bright, 'back window lip'); add(rim.wall, mine.wall, 'back window wall'); add(rim.room, mine.room, 'back window room');
   add(neckPiece(inNeck.map(([x, y]) => [x, y, r])), mirror, 'back neck piece'); add(neckGroove(), M.gasket, 'back neck groove');
   const gold = onPlate.map((q, i) => screw(q, plateZ, [91, 88, 92][i])), grey = inNeck.map((q, i) => screw(q, neckZ, [92, 89][i], (x, y) => underAt(x, y) - 0.012));
   add(merge(gold.map((s) => s.heads)), metal, 'back screws'); add(merge(grey.map((s) => s.heads)), steel.metal, 'back neck screws'); add(merge([...gold, ...grey].map((s) => s.dark)), mine.shade, 'back screw bores');

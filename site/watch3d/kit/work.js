@@ -26,6 +26,22 @@ export function rng(seed) {
   };
 }
 
+// What cannot leave the page's own thread, because it needs the watch itself, can be done a little at a time: it is then a generator that
+// yields wherever it can be left for a while.
+/** Such a job done at once, to its end. Returns what it returns. */
+export function atOnce(job) { for (;;) { const { done, value } = job.next(); if (done) return value; } }
+/** Such a job done in what the frames leave over, at most `ms` of each, after the frame has been drawn. each(go): called for every one of those
+ *  turns, go() does the work (to set things up for it and put them back). Returns { stop() }, which leaves the job where it is. then: called with what it returned. */
+export function between(job, ms, each, then) {
+  let on = true;
+  const turn = () => requestAnimationFrame(() => setTimeout(() => {
+    if (!on) return; let end = null;
+    each(() => { const t = performance.now(); do { const r = job.next(); if (r.done) { end = r; break; } } while (performance.now() - t < ms); });
+    if (end) { on = false; then(end.value); } else if (on) turn();
+  }));
+  turn(); return { stop() { on = false; } };
+}
+
 /** The address of a sibling module at the same deploy version (?v=...) and path spelling as base (import.meta.url). */
 export const moduleAt = (rel, base) => new URL(`${rel}${new URL(base).search}`, base).href;
 

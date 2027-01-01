@@ -63,6 +63,20 @@ export function makeEnvironment(renderer, size = 512) {
   return rt.texture;
 }
 
+// three.js writes how many levels a reflection map has into every shader that reads it, and into the name it keeps the shader
+// under. With maps of two sizes on one page (on a phone the display case's is 256 and the wrist's 512) a watch's shaders are
+// therefore made twice, 20 to 30 of them. These two put an end to that: the shaders ask the map itself, and the map of the other
+// size goes by the same name. What is drawn stays the same. Where all maps have one size neither is called.
+const LEVELS = '( floor( log2( float( textureSize( envMap, 0 ).x ) ) + 0.5 ) - 3.0 )';      // the last level is 8 a side
+/** From here on the shaders read the number of levels from the map. Before the first one is made. */
+export function askTheMap() {
+  for (const name of ['envmap_common_pars_fragment', 'envmap_physical_pars_fragment']) THREE.ShaderChunk[name] = THREE.ShaderChunk[name].replaceAll('ENVMAP_MAX_LOD', LEVELS);
+}
+/** A finished map (a render target of PMREMGenerator) goes by the name of one that is `size` a side. */
+export function goesBy(map, size) {
+  map.texture.mipmaps = Array.from({ length: Math.log2(size) - 2 }, (_, i) => ({ width: size >> i, height: size >> i })); return map;
+}
+
 // Adaptive reflection map size on weak GPUs (256 px instead of 512 px when PMREM blurs slowly).
 // Enabled by default; pass ?adapt-room=0 to force it off (?adapt-room=1 forces it on).
 const ADAPT_ROOM = true;

@@ -49,12 +49,35 @@ What the Small's notes say holds here too. For this size alone:
   estimates; the steel clasp copies the titanium one.
 - The serial number on the titanium back is one read in a press photograph.
 - The chain relief under the rubber is painted with light and shade, not cut.
-- The movement's far side, the wheels under the bridges and the winding work are not modelled.
+- The movement's far side, the wheels under the bridges and most of the winding work are not modelled.
+
+## The movement's heights
+
+Rebuilt 2026-12-31 at their real depth, the same in steel and in titanium. In mm from the bridges' tops, plus toward the back glass. [M]: measured on
+SJX's slanted macro and Monochrome's nearly straight picture of the titanium watch, their cameras solved together from jewels and screws (0.8 pixels in
+both, at 34 and 42 to the millimetre); good to about 0.15. [E]: an estimate.
+
+| Part | Height | |
+|---|---|---|
+| Rotor's face | +0.8 | [M] |
+| Bearing's hub | +0.5 | [M] |
+| Rotor: plate, and weight at its rim | 0.35 and 1.1 thick | [E] from a teardown of Vaucher's VMF 3002, of the same family |
+| Cock's jewel | -0.17 | [M] |
+| Balance's rim | -1.1 | [M] to 0.2 |
+| Outer plate, by its screws | -0.8 | [M] |
+| Main plate | -2.0 | [E] |
+| How far all of it lies under the glass | | [E] |
+
+`tools/movement-depth.mjs --check` compares the built shapes with these. The shade is `site/watch3d/kit/movement-shade.js`: it follows the rotor round.
+
+**With the rotor off** its bearing goes too. No picture of an H1912 without its rotor was found; the grained sink, the boss with three threaded holes
+and the jewel are the H1837's, which a photograph of its bare bridge shows. The small wheel's 20 teeth are counted on the H1912 itself.
 
 ## Measures
 
 The front beside Hermès's W044344WW00: case edges within 0.35 mm (2.2%), lug height 0.4% short, crown 1.1% short. The quartz watch on a strap has
-507,106 triangles and 66 draw calls, the steel automatic 565,793 and 101, the titanium one 350,118 and 89.
+507,106 triangles and 66 draw calls, the steel automatic 565,793 and 101, the titanium one 350,118 and 89. Since the movement has its real depth
+the titanium one has 347,817 and 96.
 
 ## Checks run, and what was not checked
 

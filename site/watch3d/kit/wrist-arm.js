@@ -4,6 +4,7 @@
 // x along the arm to the hand, y across to the little finger's side (12 o'clock; it is a left arm), z out of its back.
 import { WIDE, DEEP, SQUARE } from './wrist-fit.js';
 import { DIGITS, FINGER, THUMB, BAND, makeHand, sweep } from './wrist-hand.js';
+import { atOnce } from './work.js';
 
 const D = Math.PI / 180, { min, max, abs, hypot, sqrt, exp, sin, cos, floor, PI } = Math;
 const clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -173,7 +174,7 @@ export function makeArm(form) {
 
   // form.skin: another hand on this arm (the open one, wrist-open.js), made from the same parts. It takes over where the hand begins. tuck: how
   // deep a finger's root and the hand must lie in one another before what is out of sight there is left out.
-  const other = form.skin && form.skin({ limb, section, digits, palm, cone, ball, melt }), tuck = form.tuck || [1.6, 0.7];
+  const other = form.skin && form.skin({ limb, section, digits, palm, cone, ball, melt, table: form.table }), tuck = form.tuck || [1.6, 0.7];
   /** The distance to the skin of the arm and hand, without the fingers and thumb, which are surfaces of their own. */
   function skinAt(x, y, z) {
     if (other && x > 0) return other(x, y, z);
@@ -284,7 +285,7 @@ export function makeArm(form) {
     for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [index[i], index[i + 1], index[i + 2]]; if (!(sunk[a] && sunk[b] && sunk[c])) to.index.push(a, b, c); }
     upper(to, face);
     const own = pos.length / 3, from = to.index.length; const banded = [0, 0];
-    const ranges = digits.map((f) => { const a = pos.length / 3; if (f.band !== null) banded[0] = a; sweep(f, skinAt, to); if (f.band !== null) banded[1] = pos.length / 3; return [a, pos.length / 3]; });
+    const ranges = digits.map((f) => { const a = pos.length / 3; if (f.band !== null) banded[0] = a; atOnce(sweep(f, skinAt, to)); if (f.band !== null) banded[1] = pos.length / 3; return [a, pos.length / 3]; });
     const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -tuck[1] ? 1 : 0; }
     const roots = to.index.splice(from); for (let i = 0; i < roots.length; i += 3) { const [a, b, c] = [roots[i], roots[i + 1], roots[i + 2]]; if (!(under[a - own] && under[b - own] && under[c - own])) to.index.push(a, b, c); }
     // Finger and palm are two skins that cross at the root. The palm's takes on the way the finger's faces there, or their crossing shows as a jagged step in tone.
@@ -306,17 +307,18 @@ export function makeArm(form) {
   /** The finger that wears the band as it is without one: position, normal, finger and open for the corners from banded[0] to
    *  banded[1] of the mesh, whose triangles stay. */
   function bareFinger() {
-    const to = { pos: [], nor: [], fin: [], index: [] }; sweep(digits.find(f => f.band !== null), skinAt, to, true);
+    const to = { pos: [], nor: [], fin: [], index: [] }; atOnce(sweep(digits.find(f => f.band !== null), skinAt, to, true));
     const { pos: p, nor: g } = to, open = new Float32Array(p.length / 3);
     for (let i = 0; i < open.length; i++) open[i] = openAt(p[3 * i], p[3 * i + 1], p[3 * i + 2], g[3 * i], g[3 * i + 1], g[3 * i + 2]);
     return { position: new Float32Array(p), normal: new Float32Array(g), finger: new Float32Array(to.fin), open };
   }
 
   /** The digits again, bent otherwise: list as form.hand.digits. For each: position, normal and finger for its own corners of the mesh
-   *  (ranges), whose triangles stay; and where the ring is then. bare: without what a band does to its finger. */
-  function rebend(list, bare) {
-    const now = makeHand({ ...form.hand, digits: list });
-    return { digits: now.digits, ring: now.ring, corners: now.digits.map((f, i) => { if (list[i] === form.hand.digits[i]) return null; const to = { pos: [], nor: [], fin: [], index: [] }; sweep(f, skinAt, to, bare); return { position: new Float32Array(to.pos), normal: new Float32Array(to.nor), finger: new Float32Array(to.fin) }; }) };
+   *  (ranges), whose triangles stay; and where the ring is then. bare: without what a band does to its finger. A generator, as sweep() is. */
+  function* rebend(list, bare) {
+    const now = makeHand({ ...form.hand, digits: list }), corners = []; yield;
+    for (const [i, f] of now.digits.entries()) { if (list[i] === form.hand.digits[i]) { corners.push(null); continue; } const to = { pos: [], nor: [], fin: [], index: [] }; yield* sweep(f, skinAt, to, bare); corners.push({ position: new Float32Array(to.pos), normal: new Float32Array(to.nor), finger: new Float32Array(to.fin) }); }
+    return { digits: now.digits, ring: now.ring, corners };
   }
 
   // ---- Skin. The first two maps are laid round the arm: across them x from MAP.x0 to MAP.x1, up them the angle round from the
@@ -449,5 +451,5 @@ export function makeArm(form) {
       return out;
     };
   }
-  return { size: form.palm.size, RING, STUMP, UPPER, LAST, digits, skinAt, skinOut, bend, armMesh, bareFinger, rebend, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs, moreHairs };
+  return { table: other && other.table, size: form.palm.size, RING, STUMP, UPPER, LAST, digits, skinAt, skinOut, bend, armMesh, bareFinger, rebend, hands: (list) => makeHand({ ...form.hand, digits: list }).digits, skinMaps, hairs, moreHairs };
 }

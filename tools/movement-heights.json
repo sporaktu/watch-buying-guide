@@ -65,6 +65,90 @@
         "works.p90": [4.15, 0.15, "M"],
         "works.deepest": [6.23, 0.3, "M"]
       }
+    },
+    "hermes-h08@W049427WW00": {
+      "calibre": "Hermès H1837, made by Vaucher",
+      "sources": "Revolution's slanted macro of the bare H1837 and Beyond the Dial's picture of a cased one, their cameras solved together (1.5 and 1.3 px rms, 43 px per mm of height; levels good to about 0.2), with the steadier figures of its sister H1912; the rotor's two thicknesses from the teardown of Vaucher's VMF 3002, of the same family, so estimates; how far all of it lies under the glass is an estimate",
+      "passes": [2.75, 12.6],
+      "figures": {
+        "rotor.radius": [12.65, 0.1, "M"],
+        "rotor.plate": [0.3, 0.05, "E"],
+        "rotor.thickest": [1.0, 0.1, "E"],
+        "rotor.face": [1.93, 0.1, "E"],
+        "works.p10": [2.63, 0.15, "M"],
+        "works.p90": [4.53, 0.3, "E"],
+        "works.deepest": [5.48, 0.4, "E"]
+      }
+    },
+    "cape-cod-41@W408196WW00": {
+      "calibre": "Hermès H1912, made by Vaucher",
+      "sources": "SJX's slanted macro and Monochrome's near-square picture of the titanium watch, their cameras solved together from jewels and screws (0.8 px rms in both, 28 px per mm of height; levels good to about 0.1, the balance to 0.3); the rotor's two thicknesses from the teardown of Vaucher's VMF 3002, so estimates; how far all of it lies under the glass is an estimate",
+      "passes": [3.25, 11.7],
+      "figures": {
+        "rotor.radius": [11.68, 0.1, "M"],
+        "rotor.plate": [0.35, 0.05, "E"],
+        "rotor.rim": [1.12, 0.1, "E"],
+        "rotor.face": [2.1, 0.1, "E"],
+        "works.p10": [2.88, 0.1, "M"],
+        "works.p90": [3.98, 0.2, "M"],
+        "works.deepest": [4.9, 0.4, "E"]
+      }
+    },
+    "serpenti-tubogas@103903": {
+      "calibre": "Bulgari BVS 100",
+      "sources": "Three pictures, their cameras solved together from the movement's screws, pins and stones (about 100 readings; levels good to about 0.15, the balance to 0.3): a magazine's with the rotor off, another's nearly square, and the maker's macro; in the model's mm, 1.07 to 1.09 of the movement's own, as the watch's picture has it; how far all of it lies under the glass is an estimate",
+      "passes": [2.6, 9.8],
+      "figures": {
+        "rotor.radius": [9.95, 0.08, "M"],
+        "rotor.plate": [0.47, 0.05, "M"],
+        "rotor.rim": [1.42, 0.1, "M"],
+        "rotor.face": [0.82, 0.1, "E"],
+        "works.p10": [1.03, 0.15, "E"],
+        "works.p90": [3.62, 0.2, "M"],
+        "works.deepest": [4.27, 0.3, "M"]
+      }
+    },
+    "serpenti-tubogas@103905": {
+      "calibre": "Bulgari BVS 100",
+      "sources": "Three pictures, their cameras solved together from the movement's screws, pins and stones (about 100 readings; levels good to about 0.15, the balance to 0.3): a magazine's with the rotor off, another's nearly square, and the maker's macro; in the model's mm, 1.07 to 1.09 of the movement's own, as the watch's picture has it; how far all of it lies under the glass is an estimate",
+      "passes": [2.6, 9.8],
+      "figures": {
+        "rotor.radius": [9.95, 0.08, "M"],
+        "rotor.plate": [0.47, 0.05, "M"],
+        "rotor.rim": [1.42, 0.1, "M"],
+        "rotor.face": [0.82, 0.1, "E"],
+        "works.p10": [1.03, 0.15, "E"],
+        "works.p90": [3.62, 0.2, "M"],
+        "works.deepest": [4.27, 0.3, "M"]
+      }
+    },
+    "ug-polerouter": {
+      "calibre": "Universal Genève UG-110",
+      "sources": "The maker's press picture, tilted 18 degrees, and two frames of the maker's film, their cameras solved together, for the plan and the levels (good to about 0.15, the balance to 0.3); the half under the rotor from four frames of real watches; how far all of it lies under the glass, and the thickness of the rotor's plate, are estimates inside the maker's 3.8 mm",
+      "passes": [3.5, 11.3],
+      "figures": {
+        "rotor.radius": [11.43, 0.1, "M"],
+        "rotor.plate": [0.54, 0.06, "E"],
+        "rotor.rim": [1.2, 0.12, "M"],
+        "rotor.face": [0.75, 0.1, "E"],
+        "works.p10": [1.64, 0.15, "M"],
+        "works.p90": [3.15, 0.2, "M"],
+        "works.deepest": [3.59, 0.3, "E"]
+      }
+    },
+    "octo-finissimo": {
+      "calibre": "Bulgari BVL 138",
+      "sources": "Five slanted photographs of real watches (Fratello, Monochrome, aBlogtoWatch), their cameras solved from the screws and stones of the maker's straight back picture, for the levels (good to about 0.15, the recess's floor to 0.2); the rotor's underside and how far all of it lies under the glass are estimates inside the maker's 2.23 mm",
+      "passes": [3.2, 6.4],
+      "figures": {
+        "rotor.radius": [6.42, 0.06, "M"],
+        "rotor.plate": [1.02, 0.1, "E"],
+        "rotor.rim": [1.0, 0.1, "E"],
+        "rotor.face": [0.87, 0.1, "M"],
+        "works.p10": [0.79, 0.1, "E"],
+        "works.p90": [2.49, 0.2, "M"],
+        "works.deepest": [2.71, 0.2, "E"]
+      }
     }
   }
 }

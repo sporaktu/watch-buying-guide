@@ -95,11 +95,11 @@ in each.
 
 ## Estimates
 
-- Heights inside the case: dial, hands, crystal thickness, movement. Good to about 0.4 mm.
+- Heights inside the case: dial, hands, crystal thickness, and how far the whole movement lies under its glass. Good to about 0.4 mm.
 - Undersides of the lugs: about 0.3 mm.
 - The clasps' insides: no picture shows either clasp open. The hidden halves of the blades, the arms' ends, the feet and the catch are guesses.
 - The blade under the bracelet: its width, 17 mm, is good to 1 mm.
-- Movement: all heights, the pattern's 0.07 mm depth, the train wheels under the bridges, and the bridges under the rotor (0.3 mm).
+- Movement: the pattern's 0.07 mm depth, the train wheels under the bridges, and the heights marked [E] in the table below.
 - Webbing: the length of the tail and the holes' spacing.
 
 ## Known faults
@@ -110,6 +110,29 @@ in each.
 - The rotor's rim lacks the darker ribbed band inside it.
 - The coarse grain of the fiber versions' dials is a little rockier than the real one.
 
+## The movement's heights
+
+Rebuilt 2026-12-31 at their real depth. In mm from the bridges' tops, plus toward the back glass. [M]: measured on Revolution's slanted macro of the
+bare H1837 and Beyond the Dial's picture of a cased one, their cameras solved together from jewels and screws (1.5 and 1.3 pixels at about 70 to the
+millimetre); good to about 0.2, or to 0.3 where it says weak. [E]: an estimate.
+
+| Part | Measured | Built | |
+|---|---|---|---|
+| Rotor's face | +0.5 | +0.65 | [M] 0.3 to 0.7 by which points are used |
+| Bearing's hub | +0.6 | +0.65 | [M] |
+| Rotor: plate, and weight at its rim | | 0.3 and 1.0 thick | [E] from a teardown of Vaucher's VMF 3002, the same maker's sister calibre; the plate's cut edge shows at least 0.22 here |
+| Cock's jewel | -0.45 | -0.26 | [M] weak |
+| Balance's rim | -1.4, or 0.95 under the jewel | -1.2 | [M] |
+| Outer plate, by its screws | -1.0 | -1.0 | [M] weak |
+| Main plate | | -1.9 | [E] |
+
+Where built and measured differ, the built one lies between this calibre's own figure and that of its sister, the H1912, whose pictures are steadier: its
+rotor is at +0.8 and its cock's jewel at -0.17 (`../cape-cod-41/NOTES.md`). `tools/movement-depth.mjs --check` compares the built shapes with these. The shade is
+`site/watch3d/kit/movement-shade.js`: it follows the rotor round.
+
+**With the rotor off** its bearing goes too. What is left is on a photograph of the bare H1837 bridge: a shallow sink with a grey-green grain, and in
+it a polished boss with three threaded holes round a jewel. The black ring that was drawn there does not exist. The small wheel's 20 teeth are counted.
+
 ## Not done
 
 W049433, W408395 and W408201 are listed by the maker but look the same as W057303, W408396 and W408231 in its pictures, so they have no version of their
@@ -117,8 +140,8 @@ own. No stones: no list showed any.
 
 ## Measures
 
-The stage's own count, hero view, on an NVIDIA GeForce RTX 5090: bracelet 416,826 triangles in 105 draw calls; rubber 533,855 in 115; webbing 624,423 in
-119. 74 to 78 geometries, 9 to 12 textures (more in the display case and at night, which are the kit's). On screen after about 2 s.
+The stage's own count on an NVIDIA GeForce RTX 5090: bracelet 406,641 triangles in 104 draw calls and rubber 523,670 in 114 since the movement has its
+real depth; before it, in the hero view, 416,826 in 105, 533,855 in 115, and webbing 624,423 in 119. 74 to 78 geometries, 9 to 12 textures (more in the display case and at night, which are the kit's). On screen after about 2 s.
 Front view against the maker's own front picture (W049628WW00, 40 px/mm): case, lugs, bezel, dial, numerals, bars, words, date and hands lie within
 about 1%.
 

@@ -52,8 +52,9 @@ The Fable 5.2 build of this watch, on branch `sporaktu/pembroke-fable`, cut from
 - **Hands** (`hands.js`): navy sword hour and minute hands with lume panels; a needle seconds hand with a lume
   lollipop, a blue-painted tip and a wedge counterweight; under them all, the pointer-date hand, a hair-thin ivory
   needle ending in a red open "A"; a navy centre pin.
-- **Case back** (`back.js`): solid, circular-brushed, six tool slots in its sloped rim, the ring wording and the
-  frosted centre disc with the mountain, FARER and the waves, engraved by a height map.
+- **Case back** (`back.js`): solid, brushed in circles, six tool slots with frosted floors in its sloped rim. The ring
+  wording, the motto, the circle, the mountain and the sea are sunk and frosted; the mountain's shaded faces, FARER and
+  the wave lines stand in them at the face's height. All of it is bare steel, engraved by a height map.
 - **Straps** (`strap.js`, `band.js`): two-piece, 20 mm at the lugs tapering to 18, on quick-release spring bars,
   draped in a closed loop and buckled on the fourth hole; two keepers.
 - **Buckle** (`buckle.js`): a steel pin buckle, brushed with polished chamfers, with its tang through the strap.
@@ -64,9 +65,10 @@ All taken from the maker's render or the press pictures; nothing is invented.
 
 - Dial: `FARER`, `UNIVERSAL`, `150m 492ft`, `SWISS MADE`, the hour numerals and the dates 1 to 31. There is no
   "AUTOMATIC" on this dial.
-- Case back ring: `FD3.1-0-042 • BRITISH DESIGN • SWISS MADE SAPPHIRE GLASS • 316L ST/STL • 15ATM`. The first group
-  was read on the Pembroke Midnight's back; on the only picture of the steel watch's back a lug hides it. It may
-  differ on the steel watch.
+- Case back ring: `FD3.1-042 • BRITISH DESIGN • SWISS MADE  SAPPHIRE GLASS • 316L ST/STL • 15ATM`, as on Farer's own
+  straight view of a steel Series III back, where the first group is plain to read. It had `FD3.1-0-042` until
+  2026-12-31, misread on a small picture. A reviewer's Midnight reads `FD3.3-042`. What the figures stand for is not
+  known, and Farer may show one sample back for every steel model.
 - Case back disc: `ON LAND AND WATER`, `FARER`.
 - Crown: the "A".
 - Buckle and strap lining: left plain. No picture of the Series III buckle was found, and the lining's stamp could
@@ -139,7 +141,14 @@ Tags in `finish.js`; the site's night view reads them.
 - **Crown flutes:** 20 (14 to 18 were guessed on a press picture; 20 matches the render's spacing).
 - **Spring bars** at 20.8 from the centre. The maker's "43 mm pin to pin" (21.5) would leave 0.5 mm of steel beyond
   the hole in a lug 22.0 long, so it was not used.
-- **Case back:** the mountain, snow caps and waves are drawn from the pictures by eye, not traced.
+- **Case back's size:** 19.2 mm in radius, so that it nearly fills the mid-case's foot; the slope begins at 16.4, and the slots run
+  from 17.1 to 19.0 and are 2.1 wide. All four are read on Farer's straight view, scaled by the 20 mm between the lugs; the
+  plate against the circle on it was checked on two more pictures, one of them a reviewer's. It was 17.6 until 2026-12-31.
+  How far the slope falls (0.65) is an estimate.
+- **Case back:** the picture, the letters' widths and the words' places are traced on Farer's straight view (2026-12-31). The cuts' walls are
+  as wide as the thin dark lines on that view (about 0.07 mm), and `trueWalls` gives them their slope in mm at every distance.
+  How deep the cuts are (0.07) is an estimate, and so is which parts stand: it is read from the brushing, which runs on over them.
+  No owner's photograph of a steel Series III back was found, only Farer's pictures and a reviewer's of the Midnight.
 - **Strap and buckle:** thickness, taper (20 to 18), the seven holes, the two keepers, the tail's length, the
   lining and the whole buckle. The maker's renders show only the first 10 mm of strap from in front.
 - **Typefaces:** the page carries only Jost. FARER is Jost with a hand-drawn A; the hour numerals 0 4 5 7 8 and
@@ -160,8 +169,6 @@ Tags in `finish.js`; the site's night view reads them.
   pebble is very faint. The **tan leather's** grain is more regular than hide.
 - **The emblem** under the 12 triangle is subtler than on the render. `150m 492ft` is soft in the Front view at
   twice the page's size (it is 0.4 mm tall) and sharp in any close-up.
-- **Case back:** the mountain and waves are drawn by eye; the snow caps are pale grey, not frosted white; the six
-  slots are faint in the whole-back view.
 - **Crown letter:** the model's "A" stands with 12 o'clock up. Press pictures show it with its apex toward the dial
   on a screwed-down crown, which is only where that crown happened to stop.
 - **Crystal:** near edge-on (under about 8 degrees) its top goes white and veils the dial.
@@ -197,7 +204,7 @@ Tags in `finish.js`; the site's night view reads them.
 
   By part: case 54,434; bezel and crystal 14,960; dial 3,082; hands 11,049; back 9,904; buckle 16,592; strap
   98,590 (sailcloth) or 89,018 (tan).
-- **Textures:** the dial 4096 colour and 2048 surface; the back 4096 and 2048; each strap 4096 x 3072 colour and
+- **Textures:** the dial 4096 colour and 2048 surface; the back 4096 for height and polish and 2048 for its colour; each strap 4096 x 3072 colour and
   2048 x 1536 surface, painted in about 2 s.
 
 ## Checks run on the finished watch
