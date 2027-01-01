@@ -437,7 +437,7 @@ export function buildMovement({ M, frozen = false }) {
   //
   // The escapement runs off the clock, so a frozen clock gives a still movement and two screenshots match. The
   // rotor hangs toward the bottom of the screen. The chronograph parts follow the stopwatch the pushers drive.
-  const swing = rotorSwing({ heavy: -Math.PI / 2, rest: 0, rotor });
+  const swing = rotorSwing({ heavy: -Math.PI / 2, rest: 0, rotor, clear: 203 });
   const chronoState = { presses: 0, running: null, back: null, column: 0, coupling: 0, hammer: 0 };
   const ease = (from, to, dt, rate) => (frozen ? to : from + (to - from) * Math.min(1, dt * rate));
 

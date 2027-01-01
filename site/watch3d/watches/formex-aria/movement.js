@@ -205,7 +205,7 @@ export function buildMovement({ M, tooth, frozen }) {
   film(disc(7.66, Z.wheels + 0.03, [0, 0], 80), under, 'dusk under the rotor', rotor);   // turns with it, over wheels and floor
 
   // ---- the motion: the escapement keeps the clock's time, the rotor hangs toward whatever is down on the screen
-  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 34, drag: 1.4, rotor }), AMPLITUDE = 2.4;
+  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 34, drag: 1.4, rotor, clear: 88 }), AMPLITUDE = 2.4;
   rotor.rotation.z = rest;
   const tick = (date, dt, camera, parent) => {
     const b = beat(date, 3.5), s = date.getTime() / 1000, turn = (b.beats % (TEETH * 2)) - 1 + b.step;

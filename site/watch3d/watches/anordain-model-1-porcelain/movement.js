@@ -287,7 +287,7 @@ export async function buildMovement({ F, D, frozen = false, report }) {
   // back, never far enough to cover the balance. The balance swings about 270 degrees either way, four times a second.
   let speed = 0, angle = 0, before = null, back = false;
   const SWING = 0.16, look = new THREE.Vector3();                      // the most it leaves its rest, radians
-  const hold = holdRotor(rotor, { kick: (v) => { speed += Math.sign(v) * 0.5; } });
+  const hold = holdRotor(rotor, { clear: 329, kick: (v) => { speed += Math.sign(v) * 0.5; } });
   const tick = (date, dt, camera) => {
     if (frozen || hold.held) { angle = rotor.rotation.z = turn.value = hold.at(0, dt); speed = 0; before = null; back = true; }
     if (frozen) return;

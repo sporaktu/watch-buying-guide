@@ -23,7 +23,7 @@ export const about = {
   id: 'jlc-master-control-chronometre-date',
   name: 'Jaeger-LeCoultre Master Control Chronometre Date',
   label: '3D model of a Jaeger-LeCoultre Master Control Chronometre Date in steel on its integrated bracelet, with a blue-gray sunray dial, polished numerals at 12, 6 and 9, a date at 3 and dauphine hands showing the current time',
-  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Flip it over to see the movement, and drag the rotor to turn it.',
   caption: 'Jaeger-LeCoultre Master Control Chronometre Date, 38 mm, in 3D',
 };
 
@@ -40,7 +40,6 @@ const PARTS = [
 ];
 // What the group is called when it differs from the part's name (flat.js leaves out groups named back, bracelet, clasp).
 const GROUP_NAME = { movement: 'back movement' };
-const PUSH = 22;   // rad/s given to the rotor by a press on the back
 
 // ?only=: see above. Read from the page's address, when there is a page.
 const only = (() => {

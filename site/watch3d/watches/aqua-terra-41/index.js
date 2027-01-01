@@ -35,7 +35,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'aqua-terra-41',
   label: '3D model of a steel watch with a horizontally lined silver dial, blackened markers and hands, an orange seconds hand and a steel bracelet. Drag to rotate.',
-  hint: 'Drag to rotate. Click the rotor on the back to spin it.',
+  hint: 'Drag to rotate. Drag the rotor on the back to turn it.',
   caption: 'After the Omega Seamaster Aqua Terra 150M, ref. 220.10.41.21.02.005.',
   // 14 degrees round and 11 up: the kit's own angle looks through the loop at the wrist side of the closed clasp
   views: { hero: { dir: [0.2375, 0.1908, 0.9525], dist: 172, target: [0, 0, -9] } },

@@ -238,7 +238,7 @@ export async function buildMovement({ M, F, frozen }) {
   for (let i = 0; i < 4; i++) { bar(3.95 + i * 0.29, 4.1 + i * 0.29, -2.08, -0.25); const x = 6.85 + i * 0.29; bar(x, x + 0.15, 0.05, Math.min(2.08, (8.42 - x - 0.15) * 2.0)); }
   put(lines.flatMap(p => [p.top, p.edge]), steel, 'shield lines', rotor, false);
 
-  const swing = rotorSwing({ heavy: 0, rest: REST, rotor });
+  const swing = rotorSwing({ heavy: 0, rest: REST, rotor, clear: 19 });
   const tick = (date, dt, camera) => {
     const t = beat(date, 4), a = t.swing * 2.4;
     balance.rotation.z = a + 47 * DEG; spring.userData.wind(a); escape.rotation.z = -(t.beats % 40 + t.step) * Math.PI / 20;

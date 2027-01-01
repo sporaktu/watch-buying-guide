@@ -21,7 +21,7 @@
 // A part is built again only when what it depends on changes: KEY below says what that is.
 // The flat still reads the groups by name: glass is meshes whose names contain 'crystal', each hand is one child of the hands
 // group, and the bracelet, clasp, back and 'back movement' are left out by their names.
-// The one thing to press is the back: it gives the rotor a push. For work on one part at a time: ?only=case-bezel.
+// The reader can turn the rotor or park it (kit/rotor.js). For work on one part at a time: ?only=case-bezel.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
@@ -32,7 +32,7 @@ export const about = {
   id: 'gs-birch',
   name: 'Grand Seiko White Birch',
   label: '3D model of a Grand Seiko with a dial pressed like birch bark, broad faceted hands and markers, a date at 3, a steel or titanium bracelet and a glass back over the movement, showing the current time. The caption below names the version. Drag to rotate.',
-  hint: 'Drag to rotate. Click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Drag the rotor on the back to turn it.',
   caption: 'After the Grand Seiko Evolution 9 White Birch.',
   options: { axes, models },
   // The kit's own opening and back views cut the bracelet off at the picture's edge. These keep its directions and hold the
@@ -60,7 +60,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp', l => l.metal],
 ];
 const GROUP_NAME = { movement: 'back movement' };
-const PUSH = 22;   // radians a second: one to two turns before the rotor settles
 
 const only = (() => {
   try {

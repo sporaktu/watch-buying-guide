@@ -15,7 +15,7 @@ export const about = {
   id: 'horage-supersede-dual-time',
   name: 'Horage Supersede Dual Time',
   label: '3D model of a Horage Supersede Dual Time in steel on its integrated bracelet, with a blue dial brushed like denim, a red seconds hand, a large date at 3, a second time zone on a 24-hour disc in a window at 9, a fixed toothed bezel, and hands showing the current time',
-  hint: 'Drag to rotate. The disc at 9 shows a second time zone, UTC to begin with: click the crown to move it on by one hour. Flip the watch over and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. The disc at 9 shows a second time zone, UTC to begin with: click the crown to move it on by one hour. Flip the watch over and drag the rotor to turn it.',
   caption: 'Horage Supersede Dual Time, in 3D',
   views: { back: { dir: [0.6, 0.1, -0.79], dist: 180, target: [-4, 0, -11] } },       // the stage's own stands so near that the bracelet's lower bend is cut off
   options: {
@@ -39,7 +39,6 @@ const HEAD = [
 /** What the finish of the centre links changes. */
 const LINKS = [['ends', () => import('./ends.js'), 'buildEnds'], ['bracelet', () => import('./bracelet.js'), 'buildBracelet']];
 const GROUP_NAME = { movement: 'back movement', ends: 'case ends' };   // flat.js leaves out groups named back, bracelet, clasp
-const PUSH = 20;                                                       // rad/s given to the rotor by a press on the back
 const BACK_TURN = 209.6;                                               // [R] degrees: the engraved ring screws in, and on the maker's picture of this watch it stands this much further round than on the Date's
 const BLUE = [0.2, 0.36, 0.62];                                        // what the foot of the rehaut mirrors of the dial
 

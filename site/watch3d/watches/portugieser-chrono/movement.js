@@ -565,7 +565,7 @@ export function buildMovement({ M, aniso, frozen }) {
   group.add(rotor);
 
   // ---- the motion
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: ROTOR_REST, pull: 34, drag: 1.5, rotor });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: ROTOR_REST, pull: 34, drag: 1.5, rotor, clear: 230 });
   const AMPLITUDE = 2.3;          // the balance swings about 130 degrees either side of rest
   const FORK = 11 * DEG;
   let chrono = null;

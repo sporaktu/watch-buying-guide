@@ -37,7 +37,7 @@ export const about = {
   id: 'alpine-eagle-41',
   name: 'Chopard Alpine Eagle 41',
   label: '3D model of a Chopard Alpine Eagle 41 in Lucent Steel on its integrated bracelet, with a blue dial stamped with rays like an eagle\'s iris, Roman numerals at the quarters, a date between 4 and 5, a round bezel with eight screws, and hands showing the current time',
-  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Flip it over to see the movement, and drag the rotor to turn it.',
   caption: 'Chopard Alpine Eagle 41, in 3D',
 };
 
@@ -54,7 +54,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement' };   // flat.js leaves out groups named back, bracelet, clasp
-const PUSH = 20;   // rad/s given to the rotor by a press on the back
 
 const only = (() => {
   try {

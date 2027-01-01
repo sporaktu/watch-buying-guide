@@ -59,6 +59,22 @@ export function viewTiles(list, act) {
   el.style.setProperty('--cols', list.length > 6 ? 4 : 3); el.append(...all.map(([, b]) => b));
   return { el, set(now) { for (const [id, b] of all) b.setAttribute('aria-pressed', String(id === now)); } };
 }
+// A movement from behind with its rotor: hanging by its weight; turned up, so that the balance shows; and gone.
+const BALANCE = '<circle cx="24" cy="31.500" r="6"/><path d="M18 31.500h12M24 30.500v2"/>', HALF = 'M8.500 24a15.500 15.500 0 0 1 31 0h-10a5.500 5.500 0 0 0-11 0z';
+const ROTORS = {
+  free: `<circle cx="24" cy="24" r="19.500"/><g transform="rotate(200 24 24)"><path d="${HALF}" fill="currentColor"/></g><circle cx="24" cy="24" r="2"/>`,
+  clear: `<circle cx="24" cy="24" r="19.500"/><path d="${HALF}" fill="currentColor"/><circle cx="24" cy="24" r="2"/>${BALANCE}`,
+  hidden: `<circle cx="24" cy="24" r="19.500"/>${BALANCE}<circle cx="17" cy="16.500" r="4.500"/><circle cx="31.500" cy="17.500" r="3"/>`,
+};
+/** How the rotor of an automatic movement stands. act('free' | 'clear' | 'hidden'). set(rotor) marks it from the stage's own words for it (kit/stage.js, `rotor`): none of them for one turned by hand. */
+export function rotorTiles(act) {
+  const all = [['free', 'Free', 'Rotor free'], ['clear', 'Out of the way', 'Rotor out of the way of the balance'], ['hidden', 'Hidden', 'Rotor hidden']].map(([id, words, name]) => [id, tile(drawing(ROTORS[id], 40, 48), words, () => act(id), name)]);
+  const el = make('div', 'sm-grid', ...all.map(([, b]) => b)); el.dataset.rotor = '';
+  return { el, set({ way, hides }) {
+    el.style.setProperty('--cols', hides ? 3 : 2);
+    for (const [id, b] of all) { b.hidden = id === 'hidden' && !hides; b.setAttribute('aria-pressed', String(id === way)); }
+  } };
+}
 /** The two lights by day. act('case') for the jewel box, act('real') for the real room. set(light) marks it, or hides both for any other light. */
 export function lightTiles(act) {
   const box = tile(mark('gem', 22), 'Jewel box', () => act('case')), room = tile(mark('window', 22), 'Real room', () => act('real')), el = make('div', 'sm-grid sm-wide', box, room);

@@ -41,7 +41,7 @@ export const about = {
   id: 'jlc-master-control-chronograph-calendar',
   name: 'Jaeger-LeCoultre Master Control Chronograph Calendar',
   label: '3D model of a Jaeger-LeCoultre Master Control Chronograph Calendar in steel on its steel bracelet, with a silver sunray dial, two chronograph subdials, day and month windows under an applied 12, a date ring around a blue moon phase, blued chronograph hands, a pulsometer scale, and hands showing the current time',
-  hint: 'Drag to rotate. Click the pushers to run the chronograph, or flip it over and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Click the pushers to run the chronograph, or flip it over and drag the rotor to turn it.',
   caption: 'Jaeger-LeCoultre Master Control Chronograph Calendar, in 3D',
 };
 
@@ -58,7 +58,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement', endlinks: 'bracelet end links' };
-const PUSH = 20;          // rad/s given to the rotor by a press on the back
 const PRESS_S = 0.09;     // seconds a pusher takes to go in, and to come out
 
 const only = (() => {

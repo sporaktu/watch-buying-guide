@@ -260,7 +260,7 @@ export default (size) => {
     if (report) report.movement = { triangles: Math.round(triangles), calls, rotor: R, ms: Math.round(performance.now() - began) };
 
     // ----------------------------------------------------------------------------------------------- motion: 36,000 beats an hour [M]
-    const hang = rotorSwing({ heavy: -Math.PI / 2, rest: S.REST * DEG, pull: 26, drag: 1.5, rotor }); rotor.rotation.z = S.REST * DEG;
+    const hang = rotorSwing({ heavy: -Math.PI / 2, rest: S.REST * DEG, pull: 26, drag: 1.5, rotor, clear: 330 }); rotor.rotation.z = S.REST * DEG;
     const tick = (date, dt, camera) => {
       rotor.rotation.z = hang.step(dt || 0, camera, cal, frozen);
       if (frozen) return;

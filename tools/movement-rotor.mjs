@@ -68,11 +68,10 @@ export async function look(id, ref = null) {
   const R = raster(T, mine, flip), O = raster(T, rest_, flip), at = [rotor.position.x, rotor.position.y], cell = (x, y) => { const i = Math.floor((x + REACH) / PITCH), j = Math.floor((y + REACH) / PITCH); return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
   const worth = rest_.map((o) => { const n = names(o).slice(0, 3).join(' '); return (WORTH.find(([, re]) => re.test(n)) || [PLAIN])[0]; }), turned = rotor.rotation.z;
   // the balance's own circle: what lies over it, its bridge and its jewel, is looked at with it
-  let reach = 0; const pts = [], box = new T.Box3(), wheelAt = rest_.filter((o) => names(o).some((n) => /^balance( wheel| rim)?$/i.test(n))).map((o) => { box.makeEmpty(); const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); return box.copy(g.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(flip, o.matrixWorld)).clone(); });
+  let reach = 0; const pts = [], box = new T.Box3(), wheelAt = rest_.filter((o) => names(o).some((n) => /^(movement: )?balance( wheel| rim)?$|^glide wheel$|^wheel (cool|polished)$/i.test(n))).map((o) => { box.makeEmpty(); const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); return box.copy(g.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(flip, o.matrixWorld)).clone(); });
   box.makeEmpty(); for (const b of wheelAt) box.union(b);
   const mid = [(box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2], r2 = wheelAt.length ? ((box.max.x - box.min.x) / 2) ** 2 : 0, balance = wheelAt.length && Math.sqrt(r2) < 8 ? r2 : 0;
   out.balance = balance ? { at: mid.map((v) => +v.toFixed(2)), r: +Math.sqrt(balance).toFixed(2) } : null;
-  if (!balance) bad('no part of it is called the balance');
   for (let q = 0; q < N * N; q++) if (R.near[q] < Infinity) reach = Math.max(reach, Math.hypot((q % N + 0.5) * PITCH - REACH - at[0], (Math.floor(q / N) + 0.5) * PITCH - REACH - at[1]));
   for (let q = 0; q < N * N; q++) { const x = (q % N + 0.5) * PITCH - REACH - at[0], y = (Math.floor(q / N) + 0.5) * PITCH - REACH - at[1]; if (Math.hypot(x, y) < reach && O.who[q] >= 0) pts.push([x, y, (x + at[0] - mid[0]) ** 2 + (y + at[1] - mid[1]) ** 2 < balance ? 10 : worth[O.who[q]], q]); }
   const cover = (deg) => { const t = turned - deg * TAU / 360, c = Math.cos(t), s = Math.sin(t); let sum = 0; for (const [x, y, w] of pts) { const q = cell(x * c - y * s + at[0], x * s + y * c + at[1]); if (q >= 0 && R.near[q] < Infinity) sum += w; } return sum * PITCH * PITCH; };
@@ -112,7 +111,7 @@ if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
   if (argv.some((a) => a.startsWith('-'))) { console.error('usage: node tools/movement-rotor.mjs [--check] [<watch id>[@<reference>] ...]'); process.exit(2); }
   const { graphOf } = await import('./bake/check.mjs'), uses = (id) => { const seen = new Set(), walk = (f) => { if (seen.has(f) || !existsSync(f)) return false; seen.add(f); const t = readFileSync(f, 'utf8'); if (!f.includes('/kit/') && /rotorSwing\(|holdRotor\(/.test(t)) return true; return [...t.matchAll(/\b(?:from|import)\s*\(?\s*(['"`])(\.\.?\/[^'"`]+\.js)\1/g)].some((m) => walk(path.resolve(path.dirname(f), m[2]))); }; return walk(path.join(W, 'watches', id, 'index.js')); };
   // the versions whose movement is another one
-  const MORE = { 'gs-birch': ['SLGB009', 'SLGH031'], 'anordain-model-1-porcelain': ['G101', 'A1'], 'constellation-29': [null] };
+  const MORE = { 'gs-birch': ['SLGB009', 'SLGH031'], 'anordain-model-1-porcelain': ['G101', 'A1'], 'cape-cod-41': ['W408196WW00'], 'serpenti-tubogas': ['103903'] };   // the two last are not behind glass in the version they open with
   const ids = argv.length ? argv.map((a) => a.split('@')) : readdirSync(path.join(W, 'watches')).filter((id) => existsSync(path.join(W, 'watches', id, 'index.js')) && uses(id)).flatMap((id) => (MORE[id] || [null]).map((r) => [id, r]));
   const file = path.join(tmpdir(), `watch3d-rotors-${process.getuid?.() ?? ''}.json`), me = readFileSync(fileURLToPath(import.meta.url), 'utf8'); let good = {}; if (check) try { good = JSON.parse(readFileSync(file, 'utf8')); } catch { /* none yet */ }
   const key = ([id]) => createHash('sha256').update(me + graphOf(id)).digest('hex').slice(0, 20), name = ([id, ref]) => id + (ref ? `@${ref}` : '');
@@ -120,7 +119,7 @@ if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
   let failed = 0;
   got.forEach((g, k) => {
     if (g.faults.length) { failed++; for (const f of g.faults) console.log(`FAIL ${name(todo[k])}: ${f}`); } else good[name(todo[k])] = { key: key(todo[k]), bare: !g.none && g.under.offered, none: !!g.none };
-    if (!check && g.rotor) console.log(`${name(todo[k])}: rotor r ${g.rotor.radius}, at rest ${g.rotor.rest}; covers ${g.rotor.least} to ${g.rotor.most}, at rest ${g.rotor.atRest}; best parked at ${g.rotor.best}${g.rotor.clear === undefined ? '' : ` (clear ${g.rotor.clear}: ${g.rotor.atClear})`}; under it ${g.under.parts} parts, ${g.under.holes}% holes, ${g.under.dark}% dark${g.under.offered ? ', can be taken off' : ''}`);
+    if (!check && g.rotor) console.log(`${name(todo[k])}: rotor r ${g.rotor.radius}, at rest ${g.rotor.rest}; ${g.balance ? `balance r ${g.balance.r} at ${g.balance.at}` : 'no balance shows, so its wheels and jewels count'}; covers ${g.rotor.least} to ${g.rotor.most}, at rest ${g.rotor.atRest}; best parked at ${g.rotor.best}${g.rotor.clear === undefined ? '' : ` (clear ${g.rotor.clear}: ${g.rotor.atClear})`}; under it ${g.under.parts} parts, ${g.under.holes}% holes, ${g.under.dark}% dark${g.under.offered ? ', can be taken off' : ''}`);
   });
   if (check) {
     try { mkdirSync(path.dirname(file), { recursive: true }); writeFileSync(file, JSON.stringify(good)); } catch { /* it is only remembered */ }

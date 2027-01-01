@@ -95,6 +95,9 @@ const HUB_R = 3.97, FILLET_X = 7.1;   // the round middle, and where its hollow 
 const BOSS_R = 3.4;               // the seat let into the hub, which the bearing is pressed into
 const RACE_R = 3.05, CORE_R = 2.31, BALL_R = 2.39;   // the bearing: outer race, the turned middle, the balls' circle
 const BALLS = 7, BALL_DEG = -26;
+// the bearing's seat in the bridge, seen with the rotor off (teardown photographs, scaled by its three screw holes; how deep: estimate)
+const SEAT_R = 1.58, SEAT_TURN = 2.1, SEAT_OUT = 3.3, Z_SEAT = under(0.76);
+const SEAT_RUBIES = [[[-2.05, 1.95], 0.34], [[-2.78, -0.93], 0.3]];   // the two jewels in its frosted ring, beside the winding wheel (from two of those photographs, which agree to 0.1)
 const ROTOR_SCREW_R = 0.935, ROTOR_SCREW_HEAD = 0.61, ROTOR_SCREW_DEG = 3.5, ROTOR_SLOTS = [76.6, 111, 13.5];
 const PATCHES = 7, PATCH_PITCH = 25.25, PATCH_WIDE = 20.5, PATCH_R0 = 8.0, PATCH_R1 = 9.3;   // frosted patches
 const ROTOR_HALF = 12.9;          // half-extent of the rotor's painted canvas, mm
@@ -149,17 +152,6 @@ function eased(pts, times = 2) {
     p = q;
   }
   return p;
-}
-
-/** What is left of a closed outline on the side of a line where n . p >= d. */
-function cutBy(pts, n, d) {
-  const out = [], side = p => n[0] * p[0] + n[1] * p[1] - d;
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[i], b = pts[(i + 1) % pts.length], sa = side(a), sb = side(b);
-    if (sa >= 0) out.push(a);
-    if ((sa >= 0) !== (sb >= 0)) { const t = sa / (sa - sb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
-  }
-  return out;
 }
 
 /** The outline of a bar that follows a run of points, `w` wide (one width, or one for each point), with round ends. */
@@ -240,6 +232,22 @@ function sector(r0, r1, c0, c1, z, at = [0, 0], step = 3) {
   return flat([...arcC(r1, c0, c1, at, step), ...arcC(r0, c1, c0, at, step)], z);
 }
 
+/** An outline with another taken out of it, where the two cross at just two places (a notch in its edge). */
+function notch(poly, cut) {
+  const turn = l => { let a = 0; l.forEach((p, k) => { const q = l[(k + 1) % l.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a < 0 ? l.slice().reverse() : l; };
+  const P = turn(poly), C = turn(cut), hits = [];
+  P.forEach((a, i) => { const b = P[(i + 1) % P.length]; C.forEach((c, k) => {
+    const d = C[(k + 1) % C.length], ux = b[0] - a[0], uy = b[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], det = ux * vy - uy * vx; if (Math.abs(det) < 1e-12) return;
+    const t = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / det, w = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / det;
+    if (t >= 0 && t < 1 && w >= 0 && w < 1) hits.push({ i, k, at: [a[0] + t * ux, a[1] + t * uy], into: ux * vy - uy * vx < 0 });
+  }); });
+  if (hits.length !== 2 || hits[0].into === hits[1].into) return null;
+  const go = hits.find(h => h.into), back = hits.find(h => !h.into), out = [back.at];
+  for (let i = (back.i + 1) % P.length; ; i = (i + 1) % P.length) { out.push(P[i]); if (i === go.i) break; }
+  out.push(go.at);
+  for (let k = go.k; k !== back.k; k = (k + C.length - 1) % C.length) out.push(C[k]);
+  return tidy(out, 0.005);
+}
 /** A round hole in a plate, as its outline. */
 const hole = (at, r, n = 24) => ringPts(r, n, at[0], at[1]);
 
@@ -360,7 +368,7 @@ function cockOutline() {
   ]);
 }
 
-/** The opening the winding wheel shows in: round, let out at the top, cut straight where the bridge runs over the wheel. */
+/** The pocket the winding wheel turns in: round, and let out at the top (teardown photographs: with the rotor off the whole wheel is seen). */
 function wheelOpening() {
   const step = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   const pts = [];
@@ -368,8 +376,7 @@ function wheelOpening() {
     const c = -180 + 3 * i;
     pts.push(add(W, polar(3.05 + 0.2 * step(-17, -8, c) * (1 - step(21, 30, c)), c)));
   }
-  // the straight edge from (-3.2, 2.3) to (-5.8, 0.42), and the one along the bottom
-  return tidy(cutBy(cutBy(pts, [-0.586, 0.81], 3.738), [0, 1], 0.15));
+  return tidy(pts);
 }
 
 /** A round bay let into the rim from outside at clock angle c: its points, and half the angle it takes from the rim. */
@@ -559,13 +566,16 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   const still = { stripes: [], frostRing: [], frostPlate: [], frostFloor: [], frostDrum: [], steel: [], grainy: [], wheel: [], screwHead: [], polished: [], gold: [], gilt: [], giltDeep: [], copper: [], ruby: [], rubyDeep: [], matt: [], shadow: [], dark: [] };
   const mats = { stripes, frostRing, frostPlate, frostFloor, frostDrum, steel, grainy: steelGrain, wheel: wheelGrain, screwHead: screwSteel, polished: F.polished, gold, gilt, giltDeep, copper, ruby, rubyDeep, matt, shadow: F.shadow, dark: M.dark };
   // a bridge's side: the bevel is polished, the wall down into the moat only turned, so it does not flash like a mirror
-  const bridgeSide = (outline, foot) => {
+  const bridgeSide = (outline, foot, top = null) => {
     const levels = [[0, 0, Z_FACE], [0.03, 0.03, Z_FACE - 0.03], [BEVEL, 0.03, Z_FACE - BEVEL], [GROOVE_R - BRIDGE_R, 0.03, foot]];
-    still.polished.push(skirt(outline, along, levels.slice(0, 3))); still.frostDrum.push(skirt(outline, along, levels.slice(2)));
+    const sides = [skirt(outline, along, levels.slice(0, 3)), skirt(outline, along, levels.slice(2))];
+    // where something is milled into the face at its edge, the side begins lower
+    if (top) for (const g of sides) { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) p.setZ(i, Math.min(p.getZ(i), top([p.getX(i), p.getY(i)]))); }
+    still.polished.push(sides[0]); still.frostDrum.push(sides[1]);
   };
   const put = (part, top) => { still[top].push(part.top); still.polished.push(part.edge); return part; };
   // a screw: its slot's floor is grey in the picture, not black
-  const fix = (at, r, z1, deg, z0 = z1 - 0.3) => { const s = screw(at, r, z0, z1, deg, { slot: SLOT }); still.screwHead.push(s.head); still.frostPlate.push(s.slot); };
+  const fix = (at, r, z1, deg, z0 = z1 - 0.3, into = still) => { const s = screw(at, r, z0, z1, deg, { slot: SLOT }); into.screwHead.push(s.head); into.frostPlate.push(s.slot); };
   const pin = (at, r, z1) => { const p = plate(hole(at, r, 22), { z0: z1 - 0.3, z1, bevel: 0.05 }); still.polished.push(domed(p.top, at, r, 0.3), p.edge); };
 
   // ---- the dark body, the lower plate and the floor of the well
@@ -608,14 +618,30 @@ export async function buildMovement({ M, renderer, frozen, report }) {
       ...BUSHES.map(at => hole(at, 0.47, 20)), ...STUDS.map(at => hole(at, 0.3, 16)), block(OBLONG.at, 1.0, 0.56, OBLONG.deg, 0.27),
     ];
     const outline = bridgeOutline(), foot = under(1.66), wheelHole = wheelOpening();
-    const face = plate(outline, { holes: [wheelHole, hole(PINS[0][0], 0.3, 20), ...openings], z0: under(1.12), z1: Z_FACE, bevel: 0, holeBevel: 0.04 });
+    // the rotor's seat is milled into the face, out to the balance's well, and runs together with the pocket of the winding wheel
+    const edge = [[ringPts(SEAT_OUT, 120)], [wheelHole]].reduce((l, [cut]) => l && notch(l, cut), outline);
+    const seat = [[hole(B, WELL_R, 120)], [wheelHole]].reduce((l, [cut]) => l && notch(l, cut), ringPts(SEAT_OUT + 0.02, 120));
+    if (!edge || !seat) warn("the rotor's seat does not meet the bridge's edge as it should");
+    const face = plate(edge || outline, { holes: [hole(PINS[0][0], 0.3, 20), ...openings], z0: under(1.12), z1: Z_FACE, bevel: 0, holeBevel: 0.04 });
     put(face, 'stripes');
-    bridgeSide(outline, foot);
+    bridgeSide(outline, foot, ([x, y]) => (Math.hypot(x, y) < SEAT_OUT + 0.06 ? Z_SEAT : Z_FACE));
     still.shadow.push(flatDisc(0.32, 20, under(1.0), PINS[0][0]));
+    // the rotor's seat, seen when the rotor is off: a frosted ring milled into the stripes, a second turn in it, and the striped middle left
+    // standing, with the holes of the bearing's three screws and the centre wheel's jewel
+    {
+      const at = [0, 1, 2].map(k => polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k));
+      put(plate(seat || ringPts(2.6, 72), { holes: [ringPts(SEAT_TURN, 72), ...SEAT_RUBIES.map(([at, r]) => hole(at, r + 0.03, 28))], z0: Z_SEAT - 0.3, z1: Z_SEAT, bevel: 0, holeBevel: 0.03 }), 'frostRing');
+      for (const [at, r] of SEAT_RUBIES) { const j = jewel(at, r, Z_SEAT - 0.03, { segs: 24 }); still.rubyDeep.push(j.stone); still.polished.push(j.pivot); }
+      put(plate(ringPts(SEAT_TURN + 0.02, 72), { z0: Z_SEAT - 0.3, z1: Z_SEAT - 0.05, bevel: 0 }), 'frostRing');
+      put(plate(ringPts(SEAT_R, 64), { holes: [...at.map(p => hole(p, 0.36, 24)), hole([0, 0], 0.31, 24)], z0: Z_SEAT - 0.1, z1: Z_FACE, bevel: 0.03, holeBevel: 0.04 }), 'stripes');
+      for (const p of at) still.shadow.push(flatDisc(0.38, 20, Z_SEAT - 0.04, p));
+      const j = jewel([0, 0], 0.3, Z_FACE - 0.05, { segs: 24 });
+      still.rubyDeep.push(j.stone); still.polished.push(j.pivot);
+    }
     // the hollow the winding wheel turns in
     still.frostRing.push(flat(wheelHole.map(p => add(W, [(p[0] - W[0]) * 1.02, (p[1] - W[1]) * 1.02])), under(1.12)));
     // between its teeth it is dark all the way down
-    still.shadow.push(plate(cutBy(cutBy(ringPts(3.0, 72).map(p => add(W, p)), [-0.586, 0.81], 3.76), [0, 1], 0.17), { holes: [ringPts(2.15, 48).map(p => add(W, p))], z0: under(1.12), z1: under(1.112), bevel: 0 }).top);
+    still.shadow.push(plate(ringPts(3.0, 72).map(p => add(W, p)), { holes: [ringPts(2.15, 48).map(p => add(W, p))], z0: under(1.12), z1: under(1.112), bevel: 0 }).top);
     // jewels pressed into the plate, the barrel arbor's the biggest, with the arbor's end in it
     RUBIES.forEach(([at, r], k) => {
       const j = jewel(at, r, Z_FACE - 0.03, { segs: 24 });
@@ -740,23 +766,28 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   }
 
   // ---- the middle of the rotor's bearing, which its three screws hold to the plate (the plate's three holes are in
-  // the teardown photographs, where Farer's picture has the screws): it stays while the rotor turns round it
+  // the teardown photographs, where Farer's picture has the screws): it stays while the rotor turns round it, and comes off with it
+  const bearing = new THREE.Group();
+  bearing.name = 'rotor bearing, still';
   {
+    const part = { grainy: [], matt: [], polished: [], shadow: [], screwHead: [], frostPlate: [] };
     const z0 = Z_FACE, z1 = TOP - 0.06;                           // it stands on the bridge and ends a hair under the rotor's face
     const inner = plate(ringPts(2.8, 64), { holes: [ringPts(CORE_R + 0.13, 64)], z0, z1: z1 - 0.01, bevel: 0.03 });
     const core = plate(ringPts(CORE_R, 64), {
       holes: [0, 1, 2].map(k => hole(polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k), ROTOR_SCREW_HEAD + 0.05, 24)), z0, z1, bevel: 0.05, holeBevel: 0.03,
     });
-    still.grainy.push(inner.top); still.matt.push(core.top);
-    still.polished.push(inner.edge, core.edge);
-    still.shadow.push(flatDisc(RACE_R, 64, TOP - 0.36));
+    part.grainy.push(inner.top); part.matt.push(core.top);
+    part.polished.push(inner.edge, core.edge);
+    part.shadow.push(flatDisc(RACE_R, 64, TOP - 0.36));
     for (let k = 0; k < BALLS; k++) {
       const at = polar(BALL_R, BALL_DEG + 360 * k / BALLS), ball = new THREE.SphereGeometry(0.075, 10, 8);
       ball.translate(at[0], at[1], z1 - 0.1);
-      still.polished.push(ball);
+      part.polished.push(ball);
     }
-    [0, 1, 2].forEach(k => fix(polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k), ROTOR_SCREW_HEAD, z1 - 0.01, ROTOR_SLOTS[k], TOP - 0.36));
+    [0, 1, 2].forEach(k => fix(polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k), ROTOR_SCREW_HEAD, z1 - 0.01, ROTOR_SLOTS[k], TOP - 0.36, part));
+    for (const [key, list] of Object.entries(part)) bearing.add(mesh(join(list), mats[key], `bearing-${key}`));
   }
+  turned.add(bearing);
 
   // ---- the still meshes
   const fixed = new THREE.Group();
@@ -822,8 +853,8 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   turned.add(rotor);
 
   // ---- the shade: under the rotor, down the bridges' walls, in the openings, along the foot of the case back's wall
-  const shade = movementShade({ frame: turned, still: [...fixed.children, ...winder.children, ...pinion.children], rotor, wall: { r: D.movementR + 0.05, h: -D.backZ - 0.16 }, floor: Z_FLOOR });
-  for (const part of [fixed, balance, spring, winder, pinion, rotor]) part.traverse(o => {
+  const shade = movementShade({ frame: turned, still: [...fixed.children, ...bearing.children, ...winder.children, ...pinion.children], rotor, bare: bearing.children, wall: { r: D.movementR + 0.05, h: -D.backZ - 0.16 }, floor: Z_FLOOR });
+  for (const part of [fixed, bearing, balance, spring, winder, pinion, rotor]) part.traverse(o => {
     if (o.isMesh && o.material !== F.shadow && o.material !== M.dark) o.material = shade.on(o.material, { as: o.name.startsWith('rotor-p') && o.name !== 'rotor-patches' ? 'side' : '' });
   });
 
@@ -836,7 +867,7 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   // the rotor goes all the way round: nothing it passes over may stand as high as its underside
   const REST = BACK_TURN * DEG;   // where it hangs, in the movement's frame, when 12 o'clock is up
   rotor.rotation.z = REST;
-  const gap = clearance([fixed, balance, spring, winder, pinion], turned);
+  const gap = clearance([fixed, bearing, balance, spring, winder, pinion], turned);
   if (gap.air < 0.03) warn(`${gap.part} stands ${gap.air.toFixed(3)} mm under the rotor at radius ${gap.r.toFixed(2)}: it would touch`);
   report.movement = {
     triangles: Math.round(size.triangles), reach: +size.reach.toFixed(3), lowestZ: +size.low.toFixed(3), highestZ: +size.high.toFixed(3),
@@ -846,7 +877,7 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   // ---- the motion
   // At rest the heavy half hangs toward 6 o'clock in a back view with 12 up, the print reading upright as in Farer's
   // picture: that is the pose when the time is frozen, and where the swing settles in that view.
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 30, drag: 1.6, rotor });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 30, drag: 1.6, rotor, clear: 27, bare: [bearing] });
   const tick = (date, dt, camera) => {
     // the escapement keeps the clock's time; with the time frozen the balance stands as the picture has it
     const swing = frozen ? 0 : AMPLITUDE * beat(date, 4).swing;

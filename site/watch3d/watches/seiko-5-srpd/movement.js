@@ -202,7 +202,7 @@ export function buildMovement({ M, F, renderer = null, frozen = false }) {
   shades.forEach(([to, m, z], i) => { m.position.z = z; m.renderOrder = 1 + i; to.add(m); });
 
   for (const [k, list] of bins) { const [to, mat] = k.split('|'), m = new THREE.Mesh(merge(list), mats[mat]); m.name = `${to} ${mat}`; ({ still: group, rotor, wheel })[to].add(m); }
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, rotor });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, rotor, clear: 350 });
   return {
     group,
     tick(date, dt = 0, camera = null) {

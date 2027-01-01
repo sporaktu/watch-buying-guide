@@ -8,7 +8,7 @@
 // It holds nothing itself: watch3d.js says how things stand (info()), is told what the reader pressed, and calls sync() when
 // anything has changed. The stage's buttons are drawn from its own table of controls (handle.controls).
 import { makeList } from './watch-list.js';
-import { makeSideMenu, viewTiles, hourTiles, lightTiles, mark, tile } from './side-menu.js';
+import { makeSideMenu, viewTiles, rotorTiles, hourTiles, lightTiles, mark, tile } from './side-menu.js';
 
 export const ROOM = '(scripting:enabled)';   // a browser too old to know the last part (Safari before 17) keeps the page of style.css, in both files
 const STOPS = [['wearer', 'Wearer'], ['far', 'Room'], ['above', 'Above'], ['side', 'Side', 'lift'], ['cuff', 'Cuff'], ['hand', 'In hand'], ['handback', 'Case back']];
@@ -194,13 +194,15 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
 
   // Camera
   const angles = viewTiles([...view.options].filter((x) => x.value).map((x) => [x.value, x.textContent]), (id) => act.view(id)), stops = viewTiles(STOPS, (id) => stopAt(id));
-  const where = sides.camera.section('where', 'Angle', angles.el, stops.el), moves = {}, movers = make('div', 'sm-grid sm-moves');
+  const where = sides.camera.section('where', 'Angle', angles.el, stops.el), rotors = rotorTiles((way) => act.rotor(way)), rotor = sides.camera.section('rotor', 'Rotor', rotors.el), moves = {}, movers = make('div', 'sm-grid sm-moves');
   for (const id of ['zoom-in', 'zoom-out', 'reset', 'turn']) { moves[id] = tile('', '', () => { const c = control(id); if (c && now.handle) c.act(); }); movers.append(moves[id]); }
   const move = sides.camera.section('move', 'Zoom', movers);
   /** The view the watch is in, or set out from when it began to turn by itself: the view list's empty line then has that one's name. */
   const angleNow = () => { const at = view.selectedOptions[0]; return view.value || ([...view.options].find((x) => x.value && at && x.textContent === at.textContent) || { value: '' }).value; };
   function drawCamera() {
     const angle = angleNow(), worn = !!now.worn;
+    const spun = !worn && now.handle && now.handle.rotor; rotor.hidden = !spun;
+    if (spun) { rotors.set(spun); rotor.now(typeof spun.way === 'number' ? 'Turned by hand' : ''); }
     angles.el.hidden = worn; stops.el.hidden = !worn; angles.set(angle); stops.set(stopNow());
     where.name(worn ? 'Where you look from' : 'Angle'); where.now(worn || angle ? '' : 'Custom angle'); move.name(worn || !control('turn') ? 'Zoom' : 'Zoom and turn');   // no turn at a time the address froze
    

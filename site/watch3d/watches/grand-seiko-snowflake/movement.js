@@ -390,7 +390,7 @@ export async function buildMovement({ F, frozen, report }) {
   if (!(Z.rotorUnder - Z.arc >= 0.15)) report.warnings.push('movement: the rotor touches the arc bridge');
   if (D.rotorR + 0.1 > 14.9) report.warnings.push('movement: the rotor touches the back\'s wall');
 
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5, rotor });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5, rotor, clear: 11 });
   return {
     group,
     spin(v) { if (!frozen) hang.kick(v); },   // index.js calls this when the back is pressed; keep it

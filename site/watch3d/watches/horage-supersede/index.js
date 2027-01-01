@@ -32,7 +32,7 @@ export const about = {
   id: 'horage-supersede',
   name: 'Horage Supersede Date',
   label: '3D model of a Horage Supersede Date in steel on its integrated bracelet, with a sunray blue dial, an orange seconds hand, a large date at 3, a rotating bezel with two rows of polished teeth, and hands showing the current time',
-  hint: 'Drag to rotate. Click the bezel\'s teeth to turn it one minute. Flip the watch over and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Click the bezel\'s teeth to turn it one minute. Flip the watch over and drag the rotor to turn it.',
   caption: 'Horage Supersede Date, in 3D',
 };
 
@@ -50,7 +50,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement' };   // flat.js leaves out groups named back, bracelet, clasp
-const PUSH = 20;   // rad/s given to the rotor by a press on the back
 
 const only = (() => {
   try {

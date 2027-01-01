@@ -18,7 +18,6 @@
 // The flat stills read the groups by name: glass is meshes whose names contain 'crystal', each hand is one child of the
 // hands group, and the bracelet, clasp and back (the movement is 'back movement') are left out by their names. Every part's
 // group stands straight in the watch's, where the stage, the compare view and the flat still look for them.
-// The one thing to press is the back: it gives the rotor a push.
 // For work on one part at a time: ?only=case-bezel builds just those.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
@@ -30,7 +29,7 @@ export const about = {
   id: 'sinn-556-i',
   name: 'Sinn 556',
   label: '3D model of a Sinn 556 in satin steel, with a black dial, white lumed markers, a small date, a steel bracelet of H-shaped links and a display caseback over the automatic movement, showing the current time. The caption below names the version. Drag to rotate.',
-  hint: 'Drag to rotate. Click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Drag the rotor on the back to turn it.',
   caption: 'After the Sinn 556.',
   options: { axes, models },
   // The kit's own views cut the bracelet or the clasp off at the picture's edge. These keep its directions and hold the whole
@@ -58,7 +57,6 @@ const FACE = [
   ['hands', () => import('./hands.js'), 'buildHands'],
 ];
 const GROUP_NAME = { movement: 'back movement' };
-const PUSH = 22;   // radians a second: one to two turns before the rotor settles
 
 const only = (() => {
   try {
@@ -139,5 +137,5 @@ export async function build({ M, renderer, frozen = false, model = null }) {
     for (const p of Object.values(built)) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } }
     for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
   };
-  return { group, tick, press, dispose, report, setModel, get model() { return worn.ref; } };
+  return { group, tick, dispose, report, setModel, get model() { return worn.ref; } };
 }

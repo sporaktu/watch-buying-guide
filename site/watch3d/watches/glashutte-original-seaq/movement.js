@@ -260,7 +260,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   }
 
   // ---- the motion: the escapement keeps the clock's time, the rotor hangs toward whatever is down on the screen
-  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: 0, rest, pull: 32, drag: 1.5, rotor }), AMPLITUDE = 2.3;
+  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: 0, rest, pull: 32, drag: 1.5, rotor, clear: 257 }), AMPLITUDE = 2.3;
   rotor.rotation.z = rest;
   const tick = (date, dt, camera, parent) => {
     const b = beat(date, 4), ms = date.getTime();

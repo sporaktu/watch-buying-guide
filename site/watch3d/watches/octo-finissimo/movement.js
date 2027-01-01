@@ -336,7 +336,7 @@ export function buildMovement({ M, F, frozen = false, report }) {
   if (report) report.movement = { triangles: Math.round(tris), meshes: all.length };
 
   // ---- the motion: the balance at 3 Hz and the train from the clock; the rotor hangs, and runs down when it is pushed
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 9, drag: 1.15, rotor });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 9, drag: 1.15, rotor, clear: 33 });
   const tick = (date, dt, camera) => {
     const ms = date.getTime(), b = beat(date, 3), s = SWING * b.swing, turn = (period) => TAU * (((ms % period) + period) % period) / period;
     balance.rotation.z = s; spring.userData.wind(s);

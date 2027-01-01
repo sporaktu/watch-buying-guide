@@ -520,7 +520,7 @@ export async function buildMovement({ M, F: WF, renderer, frozen = false, report
   // ---- motion
   const FORK = 7 * DEG, SWING = 2.4;
   let turn = 0, speed = 0;                                          // the rotor's angle from its rest, radians
-  const hold = holdRotor(rotor, { kick: v => { speed += v; } });
+  const hold = holdRotor(rotor, { clear: 175, kick: v => { speed += v; } });
   const tick = (date, dt) => {
     if (frozen) { rotor.rotation.z = hold.at(ROTOR_REST, dt); return; }
     const b = beat(date, 3.5);                                      // 25,200 an hour

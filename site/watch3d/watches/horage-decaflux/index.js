@@ -33,7 +33,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'horage-decaflux',
   label: '3D model of a steel watch with a deep blue sunray dial, a light blue lightning-bolt seconds hand, a steel bracelet and a display caseback over the movement. Drag to rotate.',
-  hint: 'Drag to rotate. Click the rotor on the back to spin it.',
+  hint: 'Drag to rotate. Drag the rotor on the back to turn it.',
   caption: 'After the Horage DecaFlux PR, Sunray Blue.',
   views: {   // the bracelet is as long as it is sold, so the kit's own distances cut it off
     hero: { dir: [0.38, 0.41, 0.83], dist: 187, target: [0, 7, -12] },

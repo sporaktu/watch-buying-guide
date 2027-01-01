@@ -31,7 +31,7 @@ import { FACES } from './faces.js';
 export const about = {
   id: 'hermes-h08',
   label: 'Hermès H08 with a cushion-shaped titanium case and bezel, black dial with rounded white numerals, orange-tipped seconds hand, date between 4 and 5, titanium bracelet and display caseback',
-  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Flip it over to see the movement, and drag the rotor to turn it.',
   caption: 'After the Hermès H08, ref. W049427WW00.',
   options: { axes: AXES, models: MODELS },
   flat: { outline: ringOf(BEZEL_Q, 40).map((p) => [p.x, p.y]) },      // the flat picture is cut to the bezel's cushion, not to a circle
@@ -70,7 +70,6 @@ const UNITS = {
   band: { key: (m) => `${m.band} ${m.buckle}`, parts: (m) => (m.band === 'bracelet' ? ['bracelet', 'clasp'] : ['strap', 'buckle']) },
 };
 const NAMES = { movement: 'back movement' };   // flat.js leaves out groups named back, bracelet, clasp, strap, buckle
-const PUSH = 16;                               // rad/s given to the rotor by a press on the back
 
 // ?only=case-dial builds those parts alone, for work on one part. The page rewrites its address before this loads, so the address it was
 // opened with is read as well.

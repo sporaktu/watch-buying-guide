@@ -261,7 +261,7 @@ export function buildMovement({ M, F, chrono, frozen, report }) {
   for (const key of Object.keys(L)) if (L[key].length) group.add(mesh(join(L[key]), MAT[key], `movement ${key}`));
 
   // ------------------------------------------------------------------------------------------------ the motion
-  const REST = 0, hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 32, drag: 1.5, rotor });
+  const REST = 0, hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 32, drag: 1.5, rotor, clear: 6 });
   const SWING = 2.3;                                      // the balance swings about 130 degrees either side of rest
   let ran = chrono ? chrono.running : false, steps = 0, turned = 0;
   const tick = (date, dt, camera) => {

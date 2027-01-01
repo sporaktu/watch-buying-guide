@@ -26,7 +26,7 @@ import { axes, models } from './models.js';
 export const about = {
   id: 'citizen-tsuyosa',
   label: 'Citizen Tsuyosa Automatic 40mm with a turquoise sunray dial, steel case, three-link steel bracelet, crown at 4 o\'clock and display caseback',
-  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Flip it over to see the movement, and drag the rotor to turn it.',
   caption: 'Citizen Tsuyosa Automatic, in 3D',
   views: { back: { dir: [0.6, 0.1, -0.79], dist: 215, target: [-7.5, -1.5, -14] } },   // the bracelet is as long as it is sold: the kit's own distance cuts it off
   options: { axes, models },
@@ -47,7 +47,6 @@ const FACE = [
   ['hands', () => import('./hands.js'), 'buildHands'],
 ];
 const GROUP_NAME = { movement: 'back movement' };   // flat.js leaves out groups named back, bracelet, clasp
-const PUSH = 18;   // rad/s given to the rotor by a press on the back
 
 // ?only=case-dial builds those parts alone, for work on one part. The page rewrites its address before this loads, so the address it
 // was opened with is read as well.
