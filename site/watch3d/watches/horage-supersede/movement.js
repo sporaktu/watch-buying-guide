@@ -40,18 +40,19 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   mv.name = 'calibre K2'; mv.rotation.y = Math.PI; group.add(mv);
   const K = makeFinishes(M);
 
-  // ---- the metals. Dark rhodium in four tones: ribbed bridge, brushed ribs, blasted squares, the well
+  // ---- the metals. Black gold plating (Horage's words), a neutral anthracite in four tones: ribbed bridge, brushed ribs, blasted squares, the well. Toned
+  // against the case's brushed steel as on photographs of real watches (NOTES.md); the maker's product pages show it paler, but those are renders
   const own = (m, color, roughness) => { const c = m.clone(); c.color.setHex(color); if (roughness != null) c.roughness = roughness; return c; };
   const metal = (color, roughness, o = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...o });
   const mat = {
-    ribs: ribbed({ color: 0x7e7975, x0: P.STRIPE.x, w: P.STRIPE.w }),
-    grid: K.brushed({ color: 0xa6a4a4, angle: 90 * DEG, fine: 0.045, roughness: 0.34, anisotropy: 0.6, tone: 0.16 }),
-    cock: K.brushed({ color: 0x767373, angle: 90 * DEG, fine: 0.05, roughness: 0.36, anisotropy: 0.6, tone: 0.18 }),
-    pocket: blast({ color: 0x6b6a6c, grain: 0.018, depth: 0.07, tone: 0.04 }),
-    well: K.grain({ color: 0x7a7676, centre: P.ROTOR.at, fine: 0.05, roughness: 0.5, anisotropy: 0.35, relief: 0.03, tone: 0.07 }),
-    bevel: own(F.polished, 0xc4bfbc, 0.1),
-    wall: metal(0x6b6563, 0.32),
-    soft: own(F.polished, 0x9c9592, 0.24),                  // the small edges round the squares
+    ribs: ribbed({ color: 0x666667, x0: P.STRIPE.x, w: P.STRIPE.w }),
+    grid: K.brushed({ color: 0x7e7e80, angle: 90 * DEG, fine: 0.045, roughness: 0.34, anisotropy: 0.6, tone: 0.16 }),
+    cock: K.brushed({ color: 0x6e6f71, angle: 90 * DEG, fine: 0.05, roughness: 0.36, anisotropy: 0.6, tone: 0.18 }),
+    pocket: blast({ color: 0x78787a, grain: 0.05, depth: 0.16, tone: 0.16 }),
+    well: K.grain({ color: 0x57585a, centre: P.ROTOR.at, fine: 0.05, roughness: 0.5, anisotropy: 0.35, relief: 0.03, tone: 0.07 }),
+    bevel: own(F.polished, 0xabacae, 0.1),
+    wall: metal(0x505153, 0.32),
+    soft: own(F.polished, 0x868789, 0.24),                  // the small edges round the squares
     screw: metal(0xc6c3bf, 0.36),
     gilt: K.brushed({ color: 0xe8c88f, angle: 30 * DEG, fine: 0.04, roughness: 0.34, anisotropy: 0.4, tone: 0.08, envMapIntensity: 1.1 }),
     balance: metal(0xe8c184, 0.22, { envMapIntensity: 1.1 }),
@@ -222,7 +223,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     for (const c of R.screws) { wheel.push(turned(c, [[0.3, top + 0.005], [0.33, top + 0.02], [0.43, top + 0.02], [0.46, top]], 32)); holes.push(face(circle(c, 0.31, 28), [], top + 0.006)); }
     const turnedSteel = K.grain({ color: 0xc4c2bf, fine: 0.04, roughness: 0.3, tone: 0.1 });
     drive.add(mesh(bright.map(g => loose(g)), mat.bevel, 'bearing-balls-and-race'), mesh(wheel.map(g => loose(g)), turnedSteel, 'toothed-wheel-steel'), mesh([...clip, ...holes].map(g => loose(g)), F.shadow, 'bearing-dark'));
-    rotor.add(mesh(dull.map(g => loose(g)), own(F.polished, 0xd9a860, 0.2), 'rotor-pins-gold'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
+    rotor.add(mesh(dull.map(g => loose(g)), own(F.polished, 0xb4b5b7, 0.34), 'rotor-pins-steel'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
   }
 
   // ---- the shade: under and beside the rotor, down the bridges' walls, in the wells, along the foot of the case back's wall
