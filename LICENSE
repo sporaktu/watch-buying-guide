@@ -1,0 +1,81 @@
+Copyright (c) 2026-2027 Karegenix Innovations, LLC. All rights reserved.
+
+1. What this covers
+This notice covers the rights that Karegenix Innovations, LLC ("Karegenix") holds in
+the material in this repository, including its history, and on
+https://grayswatchbox.com/ (the "Material"): for example source code, 3D models and
+geometry, textures and artwork, renders and other pictures made from them, writing,
+the selection and arrangement of content, and data compilations. It claims nothing in
+anything listed in section 4, in facts, ideas or methods, or in anything the law does
+not protect.
+
+2. No license
+This is not an open-source license. Except as section 3 says, no permission is given
+to copy, modify, publish, distribute, display, perform, sell, sublicense or make
+derivative works of the Material, in whole or in part; to use it in another website,
+app, game, product or publication; or to use it to train or evaluate machine-learning
+models. Access to this repository or to the website gives you no license.
+
+3. What is allowed
+(a) Viewing and using the website, including the copies your browser and device make
+    to show it and to use it offline.
+(b) Linking to any page, and ordinary search engine indexing and link previews.
+(c) Sharing screenshots of the website, not sold and not used
+    in advertising, with this credit shown with them:
+    Gray's watch box, https://grayswatchbox.com/ (unofficial)
+    This covers only Karegenix's rights. It gives no rights in anything in section 4
+    that appears in the picture.
+(d) Any use the law allows without permission, such as fair use.
+(e) Where this repository is public on GitHub, GitHub's Terms of Service give GitHub
+    and its users certain rights, such as viewing and forking it through GitHub's own
+    features. Nothing here limits those rights or adds to them.
+
+4. Not covered: these belong to their owners and keep their own terms
+(a) three.js in site/watch3d/vendor/ and wherever it is copied into built files (MIT
+    License, see site/watch3d/vendor/LICENSE-three.txt), and the earcut code inside it
+    (ISC License).
+(b) MapLibre GL JS and the libraries bundled in it, in site/maplibre/6.23.1/.
+(c) The Jost font files in site/fonts/ and the letter outlines taken from Michroma,
+    Liberation and Open Sans (SIL Open Font License 1.1) and from TeX Gyre Heros
+    (GUST Font License), in these files under site/watch3d/watches/ and anything built
+    from them: hydroconquest-2026/lettering.js,
+    jlc-master-control-chronograph-calendar/serif.js,
+    glashutte-original-seaq/movement-glyphs.js, glashutte-original-seaq/back-glyphs.js,
+    damasko-dk36-2/glyphs.js, studio-underd0g-watermel0n/lettering.js.
+(d) Map data, styles and tiles: OpenStreetMap data (Open Database License), including
+    positions in site/data/brands.json and pictures made from them; OpenMapTiles and
+    OpenFreeMap material, including the style rules adapted in site/js/hq-map.js and
+    the tiles in tools/hq-tiles/; GeoNames data (CC BY 4.0); Natural Earth data
+    (public domain).
+(e) European Central Bank reference rates in site/data/rates.json.
+(f) Photographs and other pictures made by brands, shops, reviewers or anyone else,
+    wherever they are, including in photos/, site/img/ and site/og/.
+(g) Names, trademarks, logos, wordmarks, emblems, lettering, characters and product
+    designs of watch brands, Ford, parts makers, Disney and others, including where
+    they appear in the Material.
+(h) Documents, quotations, product names, part numbers and other material from makers
+    and other sources, including in research/.
+(i) Contributions by other people, including those of GitHub user Polymathical in
+    pull request #266 (commit 1409be723): the files that pull request added
+    (site/watch3d/watches/seamaster-first-light/, site/watch/seamaster-first-light/,
+    site/watch3d/stills/seamaster-first-light.webp,
+    site/og/watch/seamaster-first-light.webp,
+    photos/omega-seamaster-diver-300m-007-first-light.jpg,
+    site/img/omega-seamaster-diver-300m-007-first-light.webp and -480w.webp,
+    research/watch3d/seamaster-first-light.md) and that pull request's changes to
+    files that already existed.
+Full notices: site/legal/third-party-notices.txt.
+
+5. Contributions
+Karegenix does not ask for contributions. If you submit one (pull request, patch or
+otherwise), you grant Karegenix Innovations, LLC a perpetual, irrevocable, worldwide,
+royalty-free, sublicensable license to use, copy, change, publish and distribute it
+under any terms, and you confirm that you have the right to grant this. This is a
+separate agreement for the purposes of section D.6 of GitHub's Terms of Service.
+
+6. No warranty
+The Material is provided "as is", without warranty of any kind, express or implied. To
+the extent the law allows, Karegenix is not liable for any claim, damages or other
+liability arising from the Material or its use.
+
+Brand and rights-owner contact: info@grayswatchbox.com
