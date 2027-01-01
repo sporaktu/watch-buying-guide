@@ -549,7 +549,7 @@ export function buildMovement({ M, F: W, frozen, report }) {
   report.movement = { triangles: Math.round(size.triangles), reach: +size.reach.toFixed(2), top: +size.top.toFixed(3), underDisc: +size.underDisc.toFixed(3), underRim: +size.underRim.toFixed(3) };
 
   // ---- the motion: at rest the heavy half hangs toward 6 o'clock, the script upright, as the maker shows it
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 30, drag: 1.6 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 30, drag: 1.6, rotor, clear: 0 });
   const tick = (date, dt, camera) => {
     const swing = frozen ? 0 : AMPLITUDE * beat(date, 4).swing;
     balance.rotation.z = swing;

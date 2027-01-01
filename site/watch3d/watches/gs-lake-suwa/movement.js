@@ -476,7 +476,7 @@ export async function buildMovement({ M, F, frozen, report }) {
     if (WEIGHT[0] < WHEELS + 0.1) report.warnings.push('movement: the rotor\'s weight runs into the barrels');
   }
     body.rotation.y = Math.PI;
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 1.1 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 1.1, rotor, clear: 100 });
   // a push from the reader's finger: about one full turn, then it swings to rest
   const spin = (v = SPIN) => { if (!frozen) hang.kick(v); };
   return { group, spin, tick(date, dt, camera) { rotor.rotation.z = hang.step(dt, camera, body, frozen); } };

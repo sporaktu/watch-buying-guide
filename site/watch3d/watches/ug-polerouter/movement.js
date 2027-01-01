@@ -553,7 +553,7 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
   }
 
   // ---- the motion
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0 }), SWING = 2.4;      // the balance swings about 137 degrees either way [E]
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, rotor, clear: 74 }), SWING = 2.4;      // the balance swings about 137 degrees either way [E]
   const tick = (date, dt, camera) => {
     const now = beat(date, 4);                                                 // from the clock, so a frozen clock gives a still movement
     balance.rotation.z = SWING * now.swing; spring.userData.wind(SWING * now.swing);
