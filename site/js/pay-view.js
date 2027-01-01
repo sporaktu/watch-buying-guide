@@ -143,12 +143,11 @@ function makeBox() {
 // With a phone's keyboard up for one of its fields, the window stands at the top of what is left, no taller than it, and
 // scrolls to the field.
 function fitTax() {
-  const el = box.el, room = el.open && keyboard();
+  const el = box.el, field = document.activeElement, typing = field.tagName === 'INPUT' && el.contains(field);
+  const room = el.open && typing && keyboard();
   el.classList.toggle('kb', !!room);
   if (!room) { el.style.top = el.style.bottom = el.style.maxHeight = ''; return; }
   Object.assign(el.style, { top: `${room.top}px`, bottom: 'auto', maxHeight: `${room.height}px` });
-  const field = document.activeElement;
-  if (field.tagName !== 'INPUT' || !el.contains(field)) return;
   const r = field.closest('label').getBoundingClientRect(), over = r.bottom + 8 - (room.top + room.height);
   if (over > 0) el.scrollTop += over;
 }
@@ -157,6 +156,7 @@ export function openTax() {
     box = makeBox();
     let stop = null;
     box.el.addEventListener('focusin', () => { stop = stop || watchKeyboard(fitTax); fitTax(); });
+    box.el.addEventListener('focusout', () => setTimeout(fitTax, 250));
     box.el.addEventListener('close', () => { if (stop) stop(); stop = null; box.el.scrollTop = 0; fitTax(); });
   }
   (document.fullscreenElement || document.body).append(box.el);

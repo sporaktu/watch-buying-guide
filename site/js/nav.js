@@ -421,11 +421,11 @@ export function start(){
   let scrolled = null;   // where the Pages sheet stood before the keyboard moved it
   function fit(){
     const open = vv && rail.classList.contains('open') && vv.scale < 1.01, room = open && keyboard();
-    const box = document.activeElement, typing = !!room && mode === 'secs' && box.tagName === 'INPUT' && rail.contains(box);
+    const box = document.activeElement, typed = box.tagName === 'INPUT' && rail.contains(box), typing = !!room && mode === 'secs' && typed;
     const on = (open && mode === 'find') || typing;
     rail.style.height = on ? vv.height + 'px' : ''; rail.style.top = on ? vv.offsetTop + 'px' : '';
     rail.style.bottom = typing ? 'auto' : ''; rail.style.maxHeight = typing ? 'none' : '';
-    rail.classList.toggle('kb-low', on && !!room && room.height < 400);
+    rail.classList.toggle('kb-low', on && typed && !!room && room.height < 400);
     if (typing) {
       if (scrolled === null) scrolled = rail.scrollTop;
       const under = head.offsetHeight ? head.getBoundingClientRect().bottom : rail.getBoundingClientRect().top;

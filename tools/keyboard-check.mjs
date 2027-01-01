@@ -5,7 +5,8 @@
 //   1. the box lies inside what is left, and nothing lies over it;
 //   2. at least three results do too, where the box has results (one case also shrinks the page itself, as some installed
 //      apps are said to);
-//   3. closing the keyboard puts the sheet or the page's parts back as they were;
+//   3. closing the keyboard puts the sheet or the page's parts back as they were, with the box still focused, or left while
+//      the window is still reported short;
 //   4. the box's text is 16 px or more, so that iOS doesn't zoom in.
 // What this doesn't show: that a real phone reports those figures. No headless browser has a keyboard.
 //
@@ -48,7 +49,7 @@ const BOXES = {
   'map: search': { url: 'map/', box: '#q', text: 'se', results: HITS },
   'map: budget from': { url: 'map/', box: '#pmin', text: '500', results: HITS },
   'map: budget to': { url: 'map/', box: '#pmax', text: '900', results: HITS },
-  'search the guide': { url: 'brands/', open: ['.dock-find'], box: '#railQ', text: 'sei', results: '#railRes [role=option]', hold: '.rail' },
+  'search the guide': { url: 'brands/', open: ['.dock-find'], box: '#railQ', text: 'sei', results: '#railRes [role=option]', hold: '.rail', follows: true },
   'pages: budget from': { url: 'brands/', open: ['.dock button', '.rail-fbtn'], box: '.rail-money input:nth-of-type(1)', text: '500', with: '.rail-count', hold: '.rail' },
   'pages: budget to': { url: 'brands/', open: ['.dock button', '.rail-fbtn'], box: '.rail-money input:nth-of-type(2)', text: '900', with: '.rail-count', hold: '.rail' },
   'headquarters: find': { url: 'headquarters/', box: '#hqQ', text: 'sa', results: '.hq-hit', hold: '.hq-top', enabled: true },
@@ -80,6 +81,7 @@ await lib.run(async () => {
       for (const [name, c] of Object.entries(BOXES)) {
         if (only && !only.includes(name)) continue;
         const words = `${device}, ${name}`, faults = [];
+        let spare = null;
         const q = JSON.stringify(c.box);
         try {
           await size(d.h);
@@ -113,13 +115,12 @@ await lib.run(async () => {
 
           // The keyboard comes up.
           const top = d.shrinks ? 0 : d.pan, height = d.h - d.kb;
-          if (d.shrinks) await size(height);
-          else {
-            await ev(`(()=>{const v=visualViewport;
+          const raise = () => (d.shrinks ? size(height) : ev(`(()=>{const v=visualViewport;
               Object.defineProperty(v,'height',{configurable:true,get:()=>${height}});
               Object.defineProperty(v,'offsetTop',{configurable:true,get:()=>${top}});
-              v.dispatchEvent(new Event('resize')); v.dispatchEvent(new Event('scroll'))})()`);
-          }
+              v.dispatchEvent(new Event('resize')); v.dispatchEvent(new Event('scroll'))})()`));
+          const lower = () => (d.shrinks ? size(d.h) : ev(`(()=>{const v=visualViewport; delete v.height; delete v.offsetTop; v.dispatchEvent(new Event('resize')); v.dispatchEvent(new Event('scroll'))})()`));
+          await raise();
           await settle(500);
           await ev(`document.querySelector(${q}).value=''`);
           await page.send('Input.insertText', { text: c.text });
@@ -131,7 +132,9 @@ await lib.run(async () => {
             const box=document.querySelector(${q}), r=box.getBoundingClientRect();
             const all=${c.results ? `[...document.querySelectorAll(${JSON.stringify(c.results)})].filter(e=>e.offsetHeight)` : '[]'};
             return {box:inSight(box), with:${c.with ? `inSight(document.querySelector(${JSON.stringify(c.with)}))` : 'true'}, at:[Math.round(r.top),Math.round(r.bottom)], typed:box.value, results:all.filter(inSight).length, of:all.length,
-              crushed:all.filter(e=>e.clientHeight&&e.scrollHeight>e.clientHeight+1).length}})()`);
+              crushed:all.filter(e=>e.clientHeight&&e.scrollHeight>e.clientHeight+1).length,
+              spare:Math.round(bottom-Math.max(r.bottom,...all.filter(inSight).map(e=>e.getBoundingClientRect().bottom).sort((a,b)=>a-b).slice(0,3)))}})()`);
+          spare = seen.spare;
           if (!seen.box) faults.push(`the box (${seen.at.join('–')}) is not all in sight (${top}–${top + height})`);
           if (!seen.with) faults.push(`${c.with} is not in sight`);
           if (seen.typed !== c.text) faults.push(`the box reads ${JSON.stringify(seen.typed)}, not ${JSON.stringify(c.text)}`);
@@ -139,15 +142,24 @@ await lib.run(async () => {
           if (seen.crushed) faults.push(`${seen.crushed} results are squeezed into their neighbours`);
 
           // The keyboard goes away: the field is emptied first, so that only the keyboard differs from before.
-          await ev(`(()=>{const e=document.querySelector(${q}); if(!e.closest('dialog')){e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}))} e.blur()})()`);
-          if (d.shrinks) await size(d.h);
-          else await ev(`(()=>{const v=visualViewport; delete v.height; delete v.offsetTop; v.dispatchEvent(new Event('resize')); v.dispatchEvent(new Event('scroll'))})()`);
-          await settle(700);
-          const now = await snapshot();
-          if (c.hold && now !== was) { let i = 0; while (was[i] === now[i]) i++; faults.push(`not as before once the keyboard is gone: …${was.slice(Math.max(0, i - 60), i + 60)}… became …${now.slice(Math.max(0, i - 60), i + 60)}…`); }
-          if (await ev(`!!document.querySelector('.kb,.kb-low,.kb-hits:not([hidden])')`)) faults.push('something for the keyboard is left on the page');
+          await ev(`(()=>{const e=document.querySelector(${q}); if(!e.closest('dialog')){e.value=''; e.dispatchEvent(new Event('input',{bubbles:true}))}})()`);
+          const leave = () => ev(`document.querySelector(${q}).blur()`);
+          const same = async (when, compare = true) => {
+            await settle(700);
+            const now = await snapshot();
+            if (compare && c.hold && now !== was) { let i = 0; while (was[i] === now[i]) i++; faults.push(`not as before ${when}: …${was.slice(Math.max(0, i - 60), i + 60)}… became …${now.slice(Math.max(0, i - 60), i + 60)}…`); }
+            if (await ev(`!!document.querySelector('.kb,.kb-low,.kb-hits:not([hidden])')`)) faults.push(`something for the keyboard is left on the page ${when}`);
+          };
+          if (!d.shrinks) {
+            // Android's back button closes the keyboard and leaves the box focused.
+            await lower(); await same('with the keyboard gone and the box still focused');
+            // iOS can go on reporting the short window after the keyboard has gone (WebKit bugs 218983, 297779). The search
+            // sheet has always followed that figure, so only what this added is looked for there.
+            await raise(); await settle(500); await leave(); await same('with the box left and the window still short', c.follows !== true);
+          }
+          await leave(); await lower(); await same('once the keyboard is gone');
         } catch (e) { faults.push(e.message); }
-        console.log(`${faults.length ? 'FAIL' : 'ok  '} ${words}${faults.length ? `: ${faults.join('; ')}` : ''}`);
+        console.log(`${faults.length ? 'FAIL' : 'ok  '} ${words}${faults.length ? `: ${faults.join('; ')}` : ` (${spare} px to spare)`}`);
         if (faults.length) reasons.push(words);
       }
     });

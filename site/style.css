@@ -762,7 +762,7 @@ html:has(.wl.sheet){overflow:hidden}
 .wl.wl.kb-low>.wl-find{margin:5px 10px}
 .wl.kb-low .wl-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:max-content;align-content:start}
 .wl.kb-low .wl-group{display:contents}
-.wl.kb-low .wl-row{padding-block:2px;line-height:1.2}
+.wl.kb .wl-row{padding-block:2px;line-height:1.2}
 .wl.kb-low .wl-name::before{content:attr(data-brand) " "}
 @media (max-width:599.98px){.wl.kb-low .wl-rows{grid-template-columns:1fr}}   /* upright: one column */
 /* The brands a search or a budget keeps, over the page while a phone's keyboard is up (js/brands.js). */

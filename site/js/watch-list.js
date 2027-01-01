@@ -240,7 +240,8 @@ export function makeList(owner) {
   // window's whole width too, and the entries stand in columns (.wl.kb in style.css). What was scrolled to comes back.
   let held = null, downAt = -1e9;
   function place() {
-    const room = find && keyboard(), up = !!room && (!!held || document.activeElement === find), low = up && room.height < 400;
+    // Only while the field has the focus: iOS can go on reporting the short window after its keyboard has gone.
+    const room = find && keyboard(), up = !!room && document.activeElement === find, low = up && room.height < 400;
     if (up && !held) held = { top: list.scrollTop, text: find.value };
     stand();
     el.classList.toggle('kb', up); el.classList.toggle('kb-low', low);
@@ -253,6 +254,8 @@ export function makeList(owner) {
     }
   }
   let unwatch = null;
+  // A moment after the field is left, so that what was being pressed doesn't move from under the finger.
+  el.addEventListener('focusout', () => setTimeout(() => { if (!el.hidden) place(); }, 250));
   const away = (ev) => {
     if (el.contains(ev.target) || anchor.contains(ev.target) || (owner.hold && owner.hold())) return;
     shut(false); if (owner.onClose) owner.onClose('away');
