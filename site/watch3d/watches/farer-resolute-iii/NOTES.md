@@ -216,6 +216,8 @@ are in the research file.
 the maker's list for the G100, less what belongs to its date and its 24 hour hand (22.4 to 22.9 and 23); that the black holding plate 24.1 stays in the G101 is assumed.
 The rotor weight is this watch's own, with Farer's print; only there the step under it starts at 10.125 mm from the middle instead of 9.875, or it would graze the
 maker's bridge. The screws are plain steel, as on Farer's pictures. Recesses whose depth no drawing gives are cut so that what sits in them has 0.02 mm of air.
+The shock setting's spring and stone, the reduction wheel's sunk pinion of 20 teeth and the bearing's groove with its seven balls are placed from photographs of the
+calibre; their depths are estimates.
 
 ## Checks and counts
 

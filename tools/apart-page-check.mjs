@@ -30,7 +30,7 @@ await lib.run(async () => {
     const until = async (x, ms = 40000) => { for (const t = Date.now(); Date.now() - t < ms; await lib.sleep(80)) if (await ev(`!!(${x})`)) return true; return false; };
     const shot = async (name) => { const png = await page.screenshot(); if (dir) writeFileSync(path.join(dir, `${name}.png`), png); return png; };
     const picture = async (name) => {
-      await ev(`(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = 'body *{visibility:hidden!important;transition:none!important}canvas.watch3d{visibility:visible!important}'; document.head.append(s); })()`);
+      await ev(`(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = 'body *{visibility:hidden!important;transition:none!important}canvas.watch3d,#s>canvas{visibility:visible!important}'; document.head.append(s); })()`);
       await page.frames(3, 60); const png = await page.screenshot(); await ev(`document.getElementById('bare').remove()`); if (dir && name) writeFileSync(path.join(dir, `${name}.png`), png); return lib.readPng(png);
     };
     const much = (a, b) => lib.diffStats(a, b).over8;
@@ -46,7 +46,7 @@ await lib.run(async () => {
     const findPart = async () => { const [X, Y, W, H] = await stage(); for (let j = 1; j < 8; j++) for (let i = 1; i < 12; i++) { const x = X + W * i / 12, y = Y + H * (0.12 + 0.72 * j / 8); await mouse('mouseMoved', x, y); await page.frames(2, 40); const c = await card(); if (/part \d/.test(c)) return [x, y, c]; } return null; };
 
     // 1
-    await open(`wrist=0&${TIME}`); await settle(1500); const plain = await picture('whole');
+    await open(`wrist=0&${TIME}`); await settle(1500);
     check(await way() === null && await fetched() === '', 'without `parts` in the address nothing of it is fetched or shown', await fetched());
     await open(`parts=exploded`); await settle(2500); check(await way() === null && await fetched() === '', 'nor on the wrist', await fetched());
 
@@ -55,7 +55,6 @@ await lib.run(async () => {
     check(await until(`document.querySelector('.apart-slide').value === '1000'`, 20000) && early < 0.95, 'the watch comes apart by itself', `${early}, then ${await amount()}`); await settle(800); const far = await picture('exploded');
     await slide(0.5); await settle(500); const half = await picture('exploded-half'); await slide(0); await settle(700); const shut = await picture('exploded-together');
     check(much(far, half) > 3 && much(half, shut) > 3, 'the slider takes it apart and puts it together', `${much(far, half).toFixed(1)}%, ${much(half, shut).toFixed(1)}%`);
-    await open(`wrist=0&parts=exploded&${TIME}`); await until(`document.querySelector('.apart')`); await slide(0); await settle(600); { const d = much(plain, await picture('together-fixed')); check(d < 12, `put together, it stands where the watch stands (${d.toFixed(1)}% differs)`); }
 
     // 3
     await slide(1); await settle(800); { const p = await findPart(); if (check(!!p, 'a part under the mouse says its name and the maker\'s number', await card())) { console.log(`     ${p[2]}`); await press(p[0], p[1]); await mouse('mouseMoved', 5, 5); await settle(300); check(/part \d/.test(await card()), 'and keeps saying it once pressed', await card()); await shot('named'); } }
@@ -96,6 +95,14 @@ await lib.run(async () => {
       const wait = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise((y) => setTimeout(y, 50)); }, say = () => ({ way: H.parts && H.parts.way, amount: H.parts && H.parts.amount, triangles: H.report.triangles }), whole = H.report.triangles, out = [];
       await wait(() => H.parts && H.parts.amount === 1); out.push(say()); await H.setParts('movement'); out.push(say()); await H.setParts('table'); out.push(say()); await H.setParts(null); out.push(say()); H.dispose(); return JSON.stringify({ whole, out }); })()`));
     { const [e, m, t, none] = told.out; check(e.way === 'exploded' && e.amount === 1 && m.way === 'movement' && t.way === 'table' && none.way === null && m.triangles < e.triangles && t.triangles !== m.triangles, 'the stage says which way they are shown, and counts what is drawn', JSON.stringify(told)); }
+
+    // 8: put together, it is the watch: both from one camera, which the page's own views are not. A twentieth of the way apart must show, or this looks at nothing.
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1000, height: 800, deviceScaleFactor: 1, mobile: false }); await page.goto(`${base}watch3d/kit/stage.js`);
+    await ev(`(async () => { document.documentElement.innerHTML = '<head><style>.apart{visibility:hidden}</style></head><body style="margin:0"><div id="s" style="position:fixed;inset:0"></div></body>';
+      window.H = await (await import('${new URL(base).pathname}watch3d/kit/stage.js')).mount(document.getElementById('s'), { watch: '${WATCH}', fullscreen: false, time: '10:09:36', date: '2026-12-30' }); })()`);
+    const CAMS = { front: '0,0,120,0,0,0', side: '90,0,120,0,0,0', above: '25,12,150,0,0,0' }, from = async (as) => { const out = {}; for (const k in CAMS) { await ev(`window.H.setCamera('${CAMS[k]}', true)`); await settle(900); out[k] = await picture(`one-camera-${as}-${k}`); } return out; };
+    await from('first'); const whole = await from('whole'); await ev(`(async () => { await window.H.setParts('exploded', true); window.H.takeApart(0, true); })()`); const joined = await from('together'); await ev('window.H.takeApart(0.05, true)'); const ajar = await from('ajar');
+    for (const k in CAMS) { const d = much(whole[k], joined[k]), e = much(whole[k], ajar[k]), most = k === 'above' ? 1 : 0.05; check(d < most && e > most * 2, `put together it is the watch, from the ${k} (${d.toFixed(3)}% differs; ${e.toFixed(1)}% when a twentieth apart)`); }
 
     const bad = page.messages.filter((m) => m.kind !== 'warning'); check(!bad.length, 'no errors', bad.map((m) => m.text).join('; ').slice(0, 400));
   });

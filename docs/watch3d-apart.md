@@ -41,7 +41,7 @@ range, with its finishing; the parts need every side and every hidden face, at t
 
 ## What is an estimate
 
-The maker's drawings give outlines, places and teeth, and most sections. They do not give the depth of every recess, nor the height of each wheel. Those are marked
+The maker's drawings give outlines, places and teeth, and most sections. They do not give the depth of every recess, nor the height of each wheel. What only photographs show (the shock setting, the bearing's balls) is placed from them, and its depth is an estimate. Those are marked
 `estimate` in the calibre's file. The insides of the case, the two gaskets, the shanks of the case back's screws and the thickness of the glass are estimates too, and
 are listed in the watch's `apart.js`.
 

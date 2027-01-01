@@ -191,6 +191,7 @@ export async function makeParts({ built, worn, M, watch, frozen, pause = async (
   const dress = (p, slot, way) => {
     if (slot === 'ruby') return p.n === '19.2.5' ? m.ruby : m.rubyDeep;
     if (slot === 'spring') return coil;
+    if (slot === 'dark') return m.shadow;
     if (slot === 'brass') return way === 'edge' ? m.gold : m.gilt;
     if (slot !== 'main') return slot === 'screw' && way === 'top' ? m.screwHead : side;
     const f = faces[p.n] || [m.grainy, side]; return way === 'edge' ? f[1] : f[0];
