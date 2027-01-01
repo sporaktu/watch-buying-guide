@@ -9,7 +9,7 @@ export const D = {
   glass: [12.35, 12.5, 14.15],                      // [R]
   dialOpen: [11.85, 12.05, 13.5],                   // [R]
   trackOut: [11.57, 11.57, 13.11], trackIn: [10.72, 10.72, 12.15],      // [R]
-  backPlate: [14.4, 14.35, 15.9], backFlat: [13.8, 13.75, 15.25],    // [R]
+  backPlate: [14.4, 14.35, 15.9], backSeam: [13.75, 13.65, 15.55], backFlat: [13.2, 13.05, 15.25],    // [R]
   backZ: -1.85, middleTop: 2.6, slopeZ: 3.65, ringZ: 5.15,            // [R]
   glassTop: 6.25, glassThick: 1.5, domeR: 98,                        // [R]; [E] thickness
   dialZ: 2.98, dialThick: 0.4, movementThick: 2.5,                   // [R] [S] [S]
@@ -21,7 +21,7 @@ export const D = {
   strapW: 16, buckleW: 14, barY: 15.8, barZ: -0.35,                  // [M] [M] [E] [E]
   recess: { at: 14.42, r: 1.85, lean: 1 }, crownR: 2.8, crownX0: 15.35, crownX1: 17.55, crownZ: 1.33,         // [R]; [S]
   minuteLen: 11.0, hourLen: 8.95, subY: -6.6, subR: 3.34,            // [R]
-  windowR: 10.15, screwAt: [9.75, 9.75],                             // [R]
+  windowR: 10.15, screwAt: [10.03, 10.03],                             // [R]
 };
 
 /** What its strap has of its own (families/hamilton-cushion/band.js): the same wrist, from bars that stand closer together. [R] [E] */

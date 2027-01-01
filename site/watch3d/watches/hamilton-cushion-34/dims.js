@@ -11,7 +11,7 @@ export const D = {
   glass: [13.87, 13.87, 15.6],                       // [R] the crystal's edge
   dialOpen: [13.35, 13.35, 15.0],                   // [R] what is seen of the dial
   trackOut: [12.72, 12.73, 14.24], trackIn: [11.83, 11.8, 13.24],     // [R] the middles of the railway track's two lines
-  backPlate: [16.15, 15.95, 17.85], backFlat: [15.55, 15.35, 17.2],  // [R] the back plate where it meets the case, and its flat face
+  backPlate: [16.15, 15.95, 17.85], backSeam: [15.27, 15.2, 17.05], backFlat: [14.5, 14.25, 16.55],  // [R] the back: its wall at the case, the seam round the plate, the plate's flat face
   // --- heights, held to Hamilton's 8.1 mm
   backZ: -1.85, middleTop: 2.6, slopeZ: 3.65, ringZ: 5.15,            // [R] two side-on photographs: 1.85 + 2.6 + 2.55
   glassTop: 6.25, glassThick: 1.5, domeR: 120,                       // [R] top 1.1 over the ring, its edge 0.2 taller at 3 than at a corner; [E] thickness
