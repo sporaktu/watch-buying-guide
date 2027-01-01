@@ -20,6 +20,15 @@ there when the next benchmark version is made.
 3. Look for a dial you cannot read, a faceted hand or marker that stays grey, and a stone that does not glint. The tag
    below mends the last two.
 
+## Under a domed crystal
+
+The stage's own lamp, the one that throws the hands' shadows, goes through the crystal: a domed one leaves a soft grey crescent along the
+side of the dial that faces the lamp, in both lights and in the comparison. It is the wrist's method (`docs/watch3d-wrist-view.md`, "The crystal as a lens"),
+with one table for each watch, because that lamp never moves against it. The many small lamps and the room's windows add nothing: light that comes from all
+sides fills in what each of them takes away. A flat crystal gets nothing, also one with a date magnifier. The classic light and the night have none, so the stills and the share pictures do not change.
+
+The table is made after the first picture, in slices of five thousandths of a second, and the crescent fades in over half a second. With a pinned time it is there at once.
+
 ## The sparkle tag
 
 The stage gives material below roughness 0.2 the sharp lamps, which flash, and everything rougher a blurred copy, so

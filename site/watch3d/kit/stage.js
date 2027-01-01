@@ -11,6 +11,7 @@ import { bring, join } from './load.js';
 import { makeMaterials, prepareBrush } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
+import { makeDome, keyOnly, CASE } from './dome.js';
 import { readOptions } from './options.js';
 import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
@@ -629,10 +630,16 @@ export async function mount(container, options = {}) {
     if (room !== 512) askTheMap();      // the wrist's map is 512 on every screen
     const display = makeDisplay({ renderer, scene, room, graded: !!look });
     const sharp = look ? sharpKit.makeSharp({ renderer, scene, camera, level: look, frozen: !!options.time, keyLight: lamps.key, ready: () => { if (!raf && ready) redraw(); if (ready && typeof options.onLook === 'function') options.onLook(); } }) : null;
+    // The key lamp's light through a domed crystal, in the display case. Its table is made after the first picture, which does not wait for it.
+    const bend = makeDome({ renderer, scene, camera, frozen: !!options.time, domes: true, size: CASE, whole: () => lid() === 1, ready: () => { if (!raf && ready) redraw(); } });
+    const lid = () => (taken ? taken.lid : 1);      // how far the crystal is over its dial: less as the watch comes apart (kit/apart-page.js)
+    let bends = !!options.time, bentAt = 0;      // a pinned time is for pictures: there it is in the first one
+    const bendSoon = () => { const mine = current; if (bends) return;
+      bend.prepare(keyOnly(lamps.key), () => { if (disposed || current !== mine) return; bends = true; bentAt = raf ? performance.now() : 0; if (ready && !raf) redraw(); }); };
     if (sharp) undo.push(() => sharp.dispose());
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
-    undo.push(() => { night.adopt(null); display.dispose(); scene.environment = dayMap; });
+    undo.push(() => { night.adopt(null); bend.dispose(); display.dispose(); scene.environment = dayMap; });
     // The studio's reflections, drawn when they are first asked for: the display case has its own, and most visits never leave it.
     let dayMap = null;
     function dayRoom() {
@@ -734,6 +741,7 @@ export async function mount(container, options = {}) {
       night.adopt(null);   // night's notes of the materials are taken again below, in the new light
       if (sharp) sharp.bare();
       if (wrist) wrist.bare();
+      bend.bare();
       night.mood = worn ? wrist.mood : null;
       display.set(on, realRoom);
       if (on) showcase();
@@ -751,9 +759,11 @@ export async function mount(container, options = {}) {
     // The light of the place on a watch's materials: the case's room or the wrist's, then the night's shade over that. A watch may copy a material while it is
     // so dressed, to build another strap or model: the copy is then of the material itself, not of its dressing, or the new part
     // would be dimmed twice.
-    function dress(group) {
+    // parts: only the same watch's parts are new (setParts), which are of its materials, so its crystal is not read again.
+    function dress(group, parts = false) {
       display.wear(group, studio);
       if (worn) wrist.wear(group, studio);
+      if (display.on && !parts) bend.wear(group);
       if (sharp) sharp.wear(group);
       night.adopt(group);
       group.traverse((o) => {
@@ -1656,6 +1666,7 @@ export async function mount(container, options = {}) {
     let stepped = 0;   // seconds since the frame before
     function draw() {
       if (worn) { if (wrist.evening(night.level)) night.set(night.level, true); wrist.backdrop(); }
+      if (display.on && bends) { if (lid()) bend.before(keyOnly(lamps.key, bentAt, lid())); else bend.rest(); }
       if (sharp && sharp.before(night.level, !raf)) { renderer.render(scene, camera); sharp.again(); }
       renderer.render(scene, camera);
       drawn.triangles = renderer.info.render.triangles; drawn.calls = renderer.info.render.calls;
@@ -2065,7 +2076,7 @@ export async function mount(container, options = {}) {
       rotor = null;
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
-      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); if (sharp) sharp.bare(); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } if (baked) baked.drop(); freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
+      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); if (sharp) sharp.bare(); display.bare(); bend.bare(); bends = !!options.time; if (wrist) { wrist.bare(); wrist.unfit(); } if (baked) baked.drop(); freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
       views = worn ? wrist.views : VIEWS;
       keepOut.makeEmpty(); measured = false;
       restoreSettings();
@@ -2226,6 +2237,7 @@ export async function mount(container, options = {}) {
         if (disposed || current !== mine) return;   // freed meanwhile
         onStep('ready');
         renderOnce();
+        bendSoon();
       } catch (err) {
         unload();
         throw err;
@@ -2366,7 +2378,7 @@ export async function mount(container, options = {}) {
         const page = await kit.openParts({ parts, container, canvas, camera, controls, home, key, scene, VIEWS, frame: () => framed() || { x: 0, y: 0, w: width, h: height }, fit: () => fit, place: placeAt,
           clock, upright, stop: () => { flight = null; zoomLeft = 0; }, moved: () => { keepOut.makeEmpty(); measured = false; }, held: () => !!held || turn.dragging, hold, standing: () => !raf, redraw: () => { if (ready && !raf) redraw(); } });
         if (late()) { page.dispose(); return false; }
-        shrinkData(parts.root, quality, shared, texturesOf); dress(was.group);
+        shrinkData(parts.root, quality, shared, texturesOf); dress(was.group, true);
         const swap = () => { was.apart.show(true); taken = page; reach = page.reach; controls.maxDistance = page.farthest; flight = null; zoomLeft = 0; keepOut.makeEmpty(); measured = false; };
         parts.root.visible = true;
         const shown = later.bring(parts.root, swap); if (!raf) { later.finish(); later.fresh(); }

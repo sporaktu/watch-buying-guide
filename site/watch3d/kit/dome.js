@@ -181,16 +181,16 @@ export function read(group, any = false) {
     if (isClear(o, group)) { box.setFromObject(o).applyMatrix4(toWatch); if (box.max.z > 1) { glass.push(o); all.union(box); } } else if (matOf(o) && !matOf(o).transparent) rest.push(o);
   });
   if (!glass.length) return null;
-  const reach = Math.max(all.max.x, all.max.y, -all.min.x, -all.min.y) + 0.2, clear = corners(glass, toWatch), cuts = [17, 62, 107].map((a) => section(clear, a * D, reach)), ends = cuts.map(({ top }) => { let j = top.length - 1; while (j > 0 && top[j] < -100) j--; return j * FINE; });
+  const reach = Math.max(all.max.x, all.max.y, -all.min.x, -all.min.y) + 0.2, clear = corners(glass, toWatch), cuts = [17, 45, 62, 107].map((a) => section(clear, a * D, reach * Math.SQRT2)), ends = cuts.map(({ top }) => { let j = top.length - 1; while (j > 0 && top[j] < -100) j--; return j * FINE; });
   // the dial and what holds the crystal, by what stands highest at some spots within its outline and just past it
-  const spot = (r) => (a) => [r * Math.cos(a * D), r * Math.sin(a * D)], R = Math.min(...ends), within = [0.35, 0.5, 0.62].flatMap((k) => [23, 97, 141, 203, 262, 319].map(spot(k * R))), past = [17, 62, 107, 197, 287].map(spot(Math.max(...ends) + 0.35));
+  const spot = (r) => (a) => [r * Math.cos(a * D), r * Math.sin(a * D)], R = Math.min(...ends), within = [0.35, 0.5, 0.62].flatMap((k) => [23, 97, 141, 203, 262, 319].map(spot(k * R))), past = [17, 62, 107, 197, 287].map(spot(Math.max(ends[0], ends[2], ends[3]) + 0.35));
   const z = heights(corners(rest.filter((o) => { box.setFromObject(o).applyMatrix4(toWatch); return box.max.z > 1 && box.min.x < reach && box.max.x > -reach && box.min.y < reach && box.max.y > -reach; }), toWatch), [...within, ...past]), middle = (l) => { const k = l.filter((v) => v !== null).sort((x, y) => x - y); return k.length ? k[k.length >> 1] : null; };
   const dial = middle(z.slice(0, within.length)), bezel = middle(z.slice(within.length));
   if (dial === null) return null;
   const given = { bezel: bezel === null ? all.min.z : bezel, dial, n: GLASS[group.userData.crystal] || GLASS.sapphire };
-  // round: as far to its edge every way, and as high (a round one can still be bent from 12 to 6 only, with its case)
+  // round: as far to its edge every way, a cushion's corner too, and as high (a round one can still be bent from 12 to 6 only, with its case)
   const isRound = Math.max(...ends) - R < 0.35 && [0.45, 0.7, 0.88].every((k) => { const h = cuts.map(({ top }) => top[Math.round(k * R / FINE)]); return Math.max(...h) - Math.min(...h) < 0.05; });
-  const made = isRound ? round({ ...cuts[0], ...given }) : shaped(clear, { reach, ...given });
+  const made = isRound ? round({ ...cuts[0], ...given }) : shaped(clear, { reach, ...given, bezel: all.min.z });      // light comes in over the whole face of that one: an arched glass stands lower at its ends than the bezel beside it
   made.lens = magnifier(group, toWatch, made.top(0, 0)); made.flat = !(made.drop >= FLAT && made.high > dial + 0.5);
   return any || made.lens || !made.flat ? made : null;
 }
@@ -348,17 +348,18 @@ function smear(f, m, step, sigma) {
 const chunk = THREE.ShaderChunk, INFO = 'getDirectionalLightInfo( directionalLight, directLight );';
 chunk.lights_pars_begin += `
 #ifdef DOME_LENS
-	uniform sampler2D domeMap; uniform mat4 domeFrom;   // the table; from what the eye sees to the watch's own axes
-	uniform vec4 domeSize;                              // how wide it is under the glass, how high, the dial's height, half the table's width
+	uniform sampler2D domeMap; uniform mat4 domeFrom;   // the table, and in its fourth part the outline of a glass that is not round; from what the eye sees to the watch's own axes
+	uniform vec4 domeSize;                              // how wide it is under the glass (less than nothing: see its outline), how high, the dial's height, half the table's width
 	uniform vec4 domeLamp[ 3 ];                         // the way to each lamp in those axes, and whether it has a table
 	float domeLens( const in int lamp, const in vec3 seen ) {
 		vec4 L = domeLamp[ lamp ];
 		if ( L.w == 0.0 ) return 1.0;
 		vec3 p = ( domeFrom * vec4( seen, 1.0 ) ).xyz;
-		if ( length( p.xy ) > domeSize.x || p.z > domeSize.y || p.z < domeSize.z - 4.0 ) return 1.0;
+		if ( length( p.xy ) > abs( domeSize.x ) || p.z > domeSize.y || p.z < domeSize.z - 4.0 ) return 1.0;
+		float much = domeSize.x < 0.0 ? L.w * texture2D( domeMap, p.xy / ( 2.0 * domeSize.w ) + 0.5 ).a : L.w;
 		p.xy -= L.xy * ( p.z - domeSize.z ) / L.z;        // where its light would have met the dial
 		vec2 way = normalize( L.xy + vec2( 1e-6, 0.0 ) );
-		return mix( 1.0, texture2D( domeMap, vec2( dot( p.xy, way ), way.x * p.y - way.y * p.x ) / ( 2.0 * domeSize.w ) + 0.5 )[ lamp ], L.w );
+		return mix( 1.0, texture2D( domeMap, vec2( dot( p.xy, way ), way.x * p.y - way.y * p.x ) / ( 2.0 * domeSize.w ) + 0.5 )[ lamp ], much );
 	}
 #endif
 `;
@@ -373,13 +374,27 @@ Object.assign(THREE.ShaderLib.physical.uniforms, blank());
 /** When the page has a moment free. */
 export const soon = (f) => { if (typeof requestIdleCallback === 'function') requestIdleCallback(f, { timeout: 500 }); else setTimeout(f, 60); };
 const FADE = 500;      // it comes in over half a second where it was not there before
+/** Runs a generator in slices of 5 ms, each in a free moment, and hands on what it made; nothing when it is no longer wanted. */
+const sliced = (run, wanted, done) => soon(function slice() {
+  if (!wanted()) { done(null); return; }
+  for (const until = performance.now() + 5; performance.now() < until;) { const { done: made, value } = run.next(); if (made) { done(value); return; } }
+  soon(slice);
+});
 
 /** The lens of the watch that is worn. frozen: the clock is held, for pictures: nothing is left for later.
  *  ready: told when its shaders have been built, as a frame must then be drawn. size: the most cells a side of its table. */
-/** gently: a lamp's first table under a glass is made in slices of a few milliseconds, and what it does then comes in slowly: the view that opens is not held for it. */
-export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, gently = false }) {
+/** What the stage's key lamp does under a domed crystal in the watch-only view (kit/stage.js) and in the comparison (kit/bench.js): about as soft as
+ *  the shadows it throws. The room's many small lamps and its windows add nothing: from all sides at once, what one takes from a place another gives back. */
+export const keyOnly = (key, since = 0, much = 1) => [{ dir: key.position.clone().sub(key.target.position).toArray(), share: 1, wide: 4, much: much * Math.min(1, Math.max(0.01, (performance.now() - since) / FADE)) }, NONE, NONE];
+const NONE = { dir: [0, 0, 1], share: 0, wide: 0 };
+export const CASE = 384;      // cells a side for that lamp: it never moves against the watch, so its table is made once
+
+/** gently: a lamp's first table under a glass is made in slices of a few milliseconds, and what it does then comes in slowly: the view that opens is not held for it.
+ *  domes: only what a domed crystal does, and nothing for a magnifier on a flat one.
+ *  whole(): whether the crystal is where it belongs, over the dial. It is never read while it is not. */
+export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, gently = false, domes = false, whole = () => true }) {
   const given = blank(), { domeMap, domeFrom, domeSize, domeLamp } = given, inv = new THREE.Matrix4(), v = new THREE.Vector3();
-  let half = null, across = 0, group = null, glass, under = null, ties = new Map(), on = false, building = null, cost = 0, last = 0, has = ['', '', ''], tables = [null, null, null], coming = ['', '', ''], born = [0, 0, 0], come = false, rising = 0;
+  let half = null, across = 0, outlined = null, group = null, glass, under = null, ties = new Map(), on = false, building = null, cost = 0, last = 0, has = ['', '', ''], tables = [null, null, null], coming = ['', '', ''], born = [0, 0, 0], come = false, rising = 0;
   const long = (m) => !!m.defines && 'DOME_LENS' in m.defines;
   const compile = (o, i, m) => {      // m on that part alone, in the light of the whole scene
     const was = o.material; o.material = Array.isArray(was) ? was.map((x, k) => (k === i ? m : x)) : m;
@@ -392,14 +407,17 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
     group.traverse((o) => {
       if (!o.isMesh || !o.geometry.attributes.position) return; const list = [].concat(o.material || []); if (!list.some((m) => m.isMeshStandardMaterial && !found.has(m))) return;
       box.setFromObject(o).applyMatrix4(inv); if (box.max.z < glass.dial - 1 || box.min.z > glass.high || box.min.x > glass.W || box.max.x < -glass.W || box.min.y > glass.W || box.max.y < -glass.W || isClear(o, group)) return;
-      let is = !!o.isInstancedMesh; const at = o.geometry.attributes.position, e = m4.multiplyMatrices(inv, o.matrixWorld).elements;
-      for (let i = 0; i < at.count && !is; i++) { const x = at.getX(i), y = at.getY(i), z = at.getZ(i); is = lies(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); }
+      let is = !!o.isInstancedMesh; const at = o.geometry.attributes.position, index = o.geometry.index, e = m4.multiplyMatrices(inv, o.matrixWorld).elements;
+      const has = (x, y, z) => lies(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]);
+      for (let i = 0; i < at.count && !is; i++) is = has(at.getX(i), at.getY(i), at.getZ(i));
+      // a square dial without a hole in it has all its corners outside the circle: the middle of a face tells
+      if (!glass.round) for (let i = 0, n = index ? index.count : at.count; i + 2 < n && !is; i += 3) { const [a, b, c] = index ? [index.getX(i), index.getX(i + 1), index.getX(i + 2)] : [i, i + 1, i + 2]; is = has((at.getX(a) + at.getX(b) + at.getX(c)) / 3, (at.getY(a) + at.getY(b) + at.getY(c)) / 3, (at.getZ(a) + at.getZ(b) + at.getZ(c)) / 3); }
       if (is) list.forEach((m, i) => { if (m.isMeshStandardMaterial && !found.has(m)) found.set(m, [o, i]); });
     });
     return found;
   }
   /** Reads the crystal and finds what lies under it. */
-  function study() { if (!group || glass !== undefined) return; glass = read(group); if (glass) { under = find(); ties = new Map([...under.keys()].map((m) => [m, null])); } }
+  function study() { if (!group || glass !== undefined || !whole()) return; glass = read(group); if (domes && glass && glass.flat) glass = null; if (glass) { under = find(); ties = new Map([...under.keys()].map((m) => [m, null])); } }
   const lengthen = (m, [o, i]) => { if (long(m)) return; m.defines = { ...m.defines, DOME_LENS: '' }; m.needsUpdate = true; compile(o, i, m); };
   /** The longer shaders, each built on a stand-in for its material while the picture goes on (as in kit/sharp.js). */
   function build() {
@@ -423,22 +441,17 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
   function shorten() { cancel(); if (under) for (const m of under.keys()) if (long(m)) { m.defines = { ...m.defines }; delete m.defines.DOME_LENS; m.needsUpdate = true; } on = false; }
   /** One lamp's table in free moments. It is dropped when another is asked for meanwhile, or the watch is taken off. */
   function slowly(k, key, how) {
-    if (coming[k] === key) return; coming[k] = key; const run = traced(...how);
-    const slice = () => {
-      if (coming[k] !== key) return;
-      for (const until = performance.now() + 5; performance.now() < until;) { const { done, value } = run.next(); if (done) { tables[k] = value; has[k] = key; coming[k] = ''; born[k] = performance.now(); come = true; ready(); return; } }
-      soon(slice);
-    };
-    soon(slice);
+    if (coming[k] === key) return; coming[k] = key;
+    sliced(traced(...how), () => coming[k] === key, (made) => { if (!made) return; tables[k] = made; has[k] = key; coming[k] = ''; born[k] = performance.now(); come = true; ready(); });
   }
   /** What each lamp's light does under this glass, as far as it is not known yet. passing: the lamps are on their way, and it may be a little behind. */
   function work(lamps, passing) {
     let fresh = come, young = false; come = false; const now = performance.now(), wait = passing && now - last < cost * 8;
-    lamps.forEach(({ dir, share, wide }, k) => {
+    lamps.forEach(({ dir, share, wide, much = 1 }, k) => {
       const w = domeLamp.value[k]; v.set(...dir).transformDirection(inv); const high = Math.asin(v.z) / D;
       if (!(share > 0) || !wide || high < 2) { w.set(0, 0, 1, 0); return; }
       const turn = glass.round && !glass.lens ? 0 : Math.atan2(v.y, v.x), key = `${high.toFixed(passing ? 0 : 1)}|${wide}|${(turn / D).toFixed(0)}|${passing && has[k] ? 'loosely' : ''}`;
-      const much = born[k] ? Math.min(1, Math.max(0.01, (now - born[k]) / FADE)) : 1; w.set(v.x, v.y, v.z, much); young ||= much < 1;
+      const rise = born[k] ? Math.min(1, Math.max(0.01, (now - born[k]) / FADE)) : 1; w.set(v.x, v.y, v.z, much * rise); young ||= rise < 1;
       if (gently && !frozen && !has[k]) { w.w = 0; slowly(k, key, [glass, high, wide, turn, size, false]); return; }
       coming[k] = '';
       if (key === has[k] || (wait && has[k])) return;
@@ -448,21 +461,39 @@ export function makeDome({ renderer, scene, camera, frozen, ready, size = SIZE, 
     if (!fresh && domeMap.value) return;
     // all of them in one picture, as large as the finest of them
     const n = Math.max(96, ...tables.map((t, k) => (t && domeLamp.value[k].w ? t.n : 0)));
-    if (n !== across) { across = n; half = new Uint16Array(n * n * 4); if (domeMap.value) domeMap.value.dispose(); domeMap.value = new THREE.DataTexture(half, n, n, THREE.RGBAFormat, THREE.HalfFloatType); domeMap.value.minFilter = domeMap.value.magFilter = THREE.LinearFilter; }
+    if (n !== across) { across = n; half = new Uint16Array(n * n * 4); if (domeMap.value) domeMap.value.dispose(); domeMap.value = new THREE.DataTexture(half, n, n, THREE.RGBAFormat, THREE.HalfFloatType); domeMap.value.minFilter = domeMap.value.magFilter = THREE.LinearFilter; outlined = null; }
+    if (!glass.round && outlined !== glass) {      // what stands beside it may be lower than its middle, on an arched case, and is not under it
+      outlined = glass; const w = WIDE * glass.R, at = (i) => ((i + 0.5) / n * 2 - 1) * w, [is, not] = [1, 0].map(THREE.DataUtils.toHalfFloat);
+      for (let y = 0, i = 3; y < n; y++) for (let x = 0; x < n; x++, i += 4) half[i] = glass.low(at(x), at(y)) > -100 ? is : not;
+    }
     tables.forEach((t, k) => { if (t) for (let y = 0, i = k; y < n; y++) for (let x = 0; x < n; x++, i += 4) half[i] = THREE.DataUtils.toHalfFloat(t.n === n ? t.data[y * n + x] : between(t.data, t.n, (x + 0.5) / n, (y + 0.5) / n)); });
     domeMap.value.needsUpdate = true;
   }
   return {
     wear(g) { this.bare(); group = g; glass = undefined; if (gently) study(); },
     bare() { shorten(); for (const [m, u] of ties) if (u) Object.assign(u, blank()); ties = new Map(); under = null; group = null; has = ['', '', '']; tables.fill(null); coming = ['', '', '']; born = [0, 0, 0]; clearTimeout(rising); rising = 0; },
+    /** Reads the crystal, finds what lies under it and makes one lamp's table, all in free moments: before() then finds it made. done: when it is, or when there is
+     *  nothing to make, or the watch was taken off meanwhile. */
+    prepare([lamp], done) {
+      const mine = group, same = () => !!mine && group === mine;
+      soon(() => {
+        if (same()) study(); if (!same() || !glass) { done(); return; }
+        soon(() => {
+          if (!same() || !glass) { done(); return; }
+          inv.copy(group.matrixWorld).invert(); const way = new THREE.Vector3(...lamp.dir).transformDirection(inv), high = Math.asin(way.z) / D, turn = glass.round && !glass.lens ? 0 : Math.atan2(way.y, way.x);
+          sliced(traced(glass, high, lamp.wide, turn, size, false), () => same() && glass, (made) => { if (made) { tables[0] = made; has[0] = `${high.toFixed(1)}|${lamp.wide}|${(turn / D).toFixed(0)}|`; } done(); });
+        });
+      });
+    },
+    /** Instead of before(), while the crystal is off the dial: nothing of it is seen, and all is kept for when it is back. */
+    rest() { for (const w of domeLamp.value) w.w = 0; },
     /** Before every frame. lamps: the stage's three in their order, each { dir, share, wide }: the way to it in the scene, how strong it
      *  is, and how many degrees across; or null in a light that is too soft or too even for any of this. */
     before(lamps, passing) {
       if (!lamps || !group) { if (on) shorten(); return; }
-      study();
-      if (!glass) return;
+      study(); if (!glass) return;
       inv.copy(group.matrixWorld).invert(); camera.updateMatrixWorld(); domeFrom.value.multiplyMatrices(inv, camera.matrixWorld);
-      domeSize.value.set(glass.W + 0.4, glass.low(0, 0), glass.dial, WIDE * glass.R);
+      domeSize.value.set(glass.round ? glass.W + 0.4 : -glass.W - 0.4, glass.low(0, 0), glass.dial, WIDE * glass.R);
       work(lamps, passing);
       if (!on) {
         on = true;

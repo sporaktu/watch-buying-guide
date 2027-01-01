@@ -18,6 +18,7 @@ import { makeEnvironment, roomFor } from './env.js';
 import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
+import { makeDome, keyOnly, CASE } from './dome.js';
 import { makeOverlay } from './overlay.js';
 import { BAND, makeLamps, makeClock, clearGlass, freeGroup, optionsOf, soldAs, pixelRatioFor, texturesOf } from './stage.js';
 import { pickQuality, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
@@ -160,6 +161,7 @@ export async function makeBench(canvas, options) {
     const on = !options.classic && !(night.on && night.level === 1);
     if (on === display.on && !anew) return;
     night.adopt(null);
+    for (const s of seats) if (s.bend) s.bend.bare();
     display.set(on, realRoom);
     scene.environment = on ? display.room : dayRoom;
     if (!on) scene.environmentRotation.set(0, 0, 0);
@@ -177,6 +179,7 @@ export async function makeBench(canvas, options) {
   function dress() {
     night.adopt(null);
     display.wear(root, studio);
+    if (display.on) for (const s of seats) if (s.group) s.bend.wear(s.group);
     night.adopt(root);
     root.traverse((o) => {
       for (const m of [].concat(o.material || [])) {
@@ -240,7 +243,7 @@ export async function makeBench(canvas, options) {
       };
       if (over()) { seat.free(); return false; }
       step('parts');
-      Object.assign(seat, { about: a, sold, straps, built, group: built.group });
+      Object.assign(seat, { about: a, sold, straps, built, group: built.group, bends: frozen, bentAt: 0, bend: makeDome({ renderer, scene, camera, frozen, domes: true, size: CASE, ready: () => { dirty = true; } }) });
       root.add(built.group);
       refit(seat);
       slow.n = slow.t = 0;
@@ -281,7 +284,7 @@ export async function makeBench(canvas, options) {
     return true;
   }
   function empty(seat) {
-    if (seat.group) { night.adopt(null); display.bare(); seat.free(); seat.group = seat.built = null; dress(); }
+    if (seat.group) { night.adopt(null); display.bare(); seat.bend.dispose(); seat.free(); seat.group = seat.built = seat.bend = null; dress(); }
     overlay.drop(seat);
     dirty = true;
   }
@@ -435,13 +438,16 @@ export async function makeBench(canvas, options) {
 
   // ---- Drawing -------------------------------------------------------------------------------------------------------
   const drawn = { triangles: 0, calls: 0 };
+  let bending = false;
   /** The scene with one watch in it, where the renderer now points. The camera is set already. */
   function paint(seat) {
     for (const s of seats) if (s.group) s.group.visible = s === seat;
     lamps.key.shadow.map = seat.shadow;
     renderer.shadowMap.needsUpdate = seat.due || !seat.shadow;
+    if (display.on && seat.bends) seat.bend.before(keyOnly(lamps.key, seat.bentAt));
     renderer.render(scene, camera);
     seat.shadow = lamps.key.shadow.map; seat.due = false;
+    if (!seat.bends && !bending) { bending = true; const now = seat.bend; now.prepare(keyOnly(lamps.key), () => { bending = false; if (seat.bend === now) { seat.bends = dirty = true; seat.bentAt = raf ? performance.now() : 0; } }); }      // after its first picture, one watch at a time
     // Its pictures are on the graphics card now: on a phone or a tablet the painted canvases are let go, as in the stage.
     if (seat.painted && !quality.keep && !seat.sold) forgetPictures(renderer, seat.group, shared, texturesOf, seat.straps ? BAND : null);
     seat.painted = false;
@@ -661,7 +667,7 @@ export async function makeBench(canvas, options) {
       endWatch();
       stop();
       night.adopt(null); display.bare();
-      for (const s of seats.splice(0)) { s.gone = true; if (s.free && s.group) s.free(); }
+      for (const s of seats.splice(0)) { s.gone = true; if (s.free && s.group) { s.bend.dispose(); s.free(); } }
       overlay.dispose(); restTile(); blitGeo.dispose(); blitMat.dispose(); night.dispose(); display.dispose();
       for (const x of shared) x.dispose();
       M.brushN?.dispose(); M.brushC?.dispose();
