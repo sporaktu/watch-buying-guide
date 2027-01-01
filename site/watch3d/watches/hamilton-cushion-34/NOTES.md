@@ -37,7 +37,8 @@ ones whose cameras were solved.
 | **together** | **8.10** | [M] |
 
 Two checks that were not put in: the steel alone measures 1.85 (back) + 2.6 (middle) + 2.55 (bezel), which leaves 1.1 for the crystal over the ring;
-and the back's face lies 1.94 over the bridges on Hamilton's picture, where the stack gives 1.93.
+and the back's face lies 1.94 over the bridges on Hamilton's picture, where the stack gives 1.93. (The back glass lies 0.06 under the steel's face,
+so the depth tool, which measures from the glass, reads 1.87.)
 
 ## The crystal's shape
 
@@ -79,3 +80,70 @@ coating, and the page says so.
 
 - The strap's pressed name is laid in two sheets: the hand view takes any piece of a strap longer than 25 mm for half of it.
 - The ring that holds the movement shows only at a slant; no photograph shows it, so it is a plain ring [E].
+
+## How it was built
+
+One lead, three builders (case with engraving, crown and crystal; dials and hands; movement) and runners for the research and the lists. The lead
+measured, and built strap, buckle, back, metals and rooms.
+
+## Behaviour
+
+Hour, minute and small seconds hand show the real time. The small seconds runs in steps of a sixth, as 21,600 beats an hour do. The balance swings
+and the train turns at its true rates. Nothing is pressed: the watch is wound by hand at the crown, and the crown does not turn here.
+
+## Lume
+
+| Part | Color | Source |
+|---|---|---|
+| square numerals, hands of the beige and black dials | green | Hamilton's night picture of H36129730 |
+| numerals and hands of the silver dial | green | no night picture; Hamilton's press text, Fratello and Time+Tide call them Super-LumiNova |
+| Roman dial: hands only | green | its numerals are black print |
+
+The small seconds hand, the print and the track do not glow.
+
+## Estimates
+
+- The crystal's thickness and dome, the back glass, the ring round the movement, the recesses' depth (0.12), the leaves at 9 and 12 (they repeat those
+  at 3 and 6), the lower ends of the leaves (good to 0.15 mm).
+- In the movement: third, fourth and escape wheel, barrel, the floors of the recesses, the balance's arms and spring, and the 270 degree swing.
+- Behind the hands on every picture: part of the 10's 0, the left shoulder of the silver 2, parts of HAMILTON.
+- The strap's length and holes, from a flat picture of all six watches, good to about 2 mm.
+
+## Where the sources disagree
+
+- ETA puts the small seconds 6.45 under the middle; on all six of Hamilton's fronts the circle stands at 6.57 to 6.63. The dial follows the
+  pictures, so the hand's pin is about 0.16 mm off the wheel that carries it.
+- The black dial's small seconds hand is bright steel on the photographs; the other dials' is black.
+- Hamilton's names for the pictures of H36109710 and H36109720 are swapped. The dials here follow the reference on the product page.
+
+## Known faults
+
+- The black hide is a few levels darker in the display case than on Hamilton's fronts (16 to 33 of 255, theirs 35 to 46).
+- The silver sheen is gentler than in Hamilton's video, and the silver small seconds are bright at 3 and 9, where one picture has 12 and 6.
+- Seen from the crown's side, the bezel's upright wall is darker than on the photographs: that is the room it mirrors.
+- The brushing on the bridges reads in bands a little wider than the real hairlines, and the jewels lack depth.
+- The lens effect takes the crystal for round, though it is a cushion; its heights are right.
+
+## Not done
+
+The view taken apart. Winding at the crown.
+
+## Measures
+
+2,967 lines in 31 shared files. Engraved 34: 813,510 triangles, 174 draw calls; the other 34s about 412,000 and 172; the 30s 409,000 to 434,000. The
+first build takes 1.1 to 2.4 s on an RTX 5090.
+
+## Checks run
+
+Headless Chromium on an NVIDIA RTX 5090, unless it says node.
+
+- `checkDims()` in node, both sizes; seen to fail on a wrong height.
+- `tools/wrist-depth.mjs` at 160, 193, 215 mm and on the feminine arm at 125 and 150, both sizes: deepest 0.25 mm. `tools/held-depth.mjs`: head 0.02,
+  band 0.00. `tools/cloth-check.mjs`: 450 sleeves clear, nearest 0.40 mm.
+- `tools/movement-depth.mjs --check`, `tools/later-check.mjs`, `tools/lens-check.mjs`, `tools/light-check.mjs`, `tools/price-check.mjs`.
+- Versions put on one after another against fresh ones: no pixel differs, nothing left behind.
+- Six views, close-ups, display case, real room, studio, wrist, palm and night: no warnings.
+
+## Not checked
+
+A phone, Safari, Firefox, a slow graphics card. The watch against a real one in daylight.
