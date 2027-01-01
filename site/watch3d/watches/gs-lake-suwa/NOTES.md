@@ -46,8 +46,10 @@ the rest at the same time: case and bezel; movement and back; bracelet and clasp
   000000, which is what the maker's own pictures show in place of a serial number.
 - **Back crystal:** Grand Seiko round the lion. **Bridge:** GS, Grand Seiko, 5 DAYS. **Crown and clasp:** GS.
   **End links:** 117.
-- **Left plain:** the inside of the clasp blades, which no picture shows. The movement's outer plate ("SEIKO TIME CORP." and
-  more) is hidden by the back ring, so its text is not drawn.
+- **Movement's outer plate:** SEIKO TIME CORP., filled with blue, seen past the back's ring from the side.
+- **Left plain:** the inside of the clasp blades, which no picture shows. The movement's outer plate carries two more lines across
+  from the crown. The maker's macro shows only their beginnings, "THIRTY E" and "9RA2A J"; no picture has the rest, so they are
+  not drawn. Back ring and rotor cover the place.
 
 ## Straps
 
@@ -83,8 +85,34 @@ no page says "no lume" in so many words.
 - From sister watches with the same case and bracelet: the side profile (SLGA025), link length, clasp and its GS plaque
   (SLGH005, SLGA025). No photograph of this watch's own clasp was found, so its steel letters are not confirmed.
 - By eye: depth of the ripple; the inner facet of the lugs; crown chamfer; heights of hands and markers above the dial; everything
-  inside the clasp; depths inside the movement.
+  inside the clasp; the hidden depths inside the movement (next section).
 
+
+## The movement's heights
+
+Rebuilt 2026-12-31 at their real depth. In mm against the raised middle of the bridge, plus toward the glass. [R]: measured on the
+maker's low view of the bare 9RA5, the same movement without the reserve display, its camera solved from the bridge's bores (0.6 to
+1.0 pixels at 34 to 37 to the millimetre), good to about 0.1. SJX and Time+Tide show two crops of that one picture, so it is one view
+and not two. Check: from the bearing's top to the movement's lower edge it gives 4.98; the maker says 5.0.
+
+| Part | Height | |
+|---|---|---|
+| Bearing: toothed ring; still middle | +1.03; +0.87 | [R] |
+| Rotor's weight: face; foot | +0.86; -0.47 | [R] 1.33 thick, its outer edge cut off at 45 degrees, 0.41 deep |
+| Rotor's arms: face; underside | +0.47; +0.14 | [R] |
+| Bridge: raised middle; lower rim; underside | 0; -0.40; -1.05 | [R] |
+| Floor of the reserve display | -0.50 | [E] |
+| Drum on the crown's side, teeth's top | -1.35 | [R] to 0.3 |
+| Big barrel, teeth's top; its lid | -2.26; -1.25 | [R] to 0.25; [E] |
+| Main plate | -2.60 | [R] |
+| Glass over the bearing | 1.57 | [E] |
+
+`tools/movement-depth.mjs --check` compares the built shapes with these. The shade under the rotor and down the bores is
+`site/watch3d/kit/movement-shade.js`, and it follows the rotor round.
+
+**With the rotor off** the bearing's still middle stays on the bridge with its three holes and hollow screw. No picture of the calibre
+without its rotor was found, so the turned shoulder round its foot is [E]. The dark ring with the balls in it belongs to the running
+bearing and goes with the rotor. The bores that the rotor covers were traced from the other pictures of the plan.
 ## Known faults
 
 - On the back ring, "STAINLESS STEEL" and "9RA2-0AB0" fade when the ring catches the light square-on.

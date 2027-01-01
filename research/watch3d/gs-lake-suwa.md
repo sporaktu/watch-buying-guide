@@ -71,3 +71,5 @@ All figures are in `dims.js` and `band.js`, each marked with how it was got. How
 - **Colour of the clasp letters**: Monochrome's data table says 18k gold, its own text says no gold touches, Time+Tide says
   no gold logo. The open steel siblings SLGA025 and SLGH005 have steel letters. Built in steel.
 - No picture of the inside of a closed clasp, of the bracelet laid flat, or of the 9RA2 without its rotor.
+- The movement's levels were measured on 2026-12-31 on the maker's low view of the bare 9RA5; the table is in the watch's NOTES.md.
+- The outer plate's two lines across from the crown begin "THIRTY E" and "9RA2A J" (maker's macro); the rest is on no picture found.

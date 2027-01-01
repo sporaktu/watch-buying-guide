@@ -42,3 +42,33 @@ export function underside(outline, z, holes = []) {
   }
   return buffer(p, n, u);
 }
+
+/**
+ * A bar bent round the axis from angle a0 to a1 (radians, a1 > a0), such as a rotor's heavy rim. profile: its section, [[radius, height], ...] in
+ * turn with the metal on the left of each step (out along the foot, up the outer side, in along the top, down the inner side). Returns { faces: one
+ * geometry for each step of the section, in order, ends: the two cut ends }. UVs in millimetres: the plan on faces that look up or down, along and
+ * up on the others.
+ */
+export function bentBar(profile, a0, a1, segs = 120) {
+  const faces = profile.map((A, i) => {
+    const B = profile[(i + 1) % profile.length], l = Math.hypot(B[0] - A[0], B[1] - A[1]), nr = (B[1] - A[1]) / l, nz = (A[0] - B[0]) / l, flat = Math.abs(nz) > 0.5, p = [], n = [], u = [];
+    for (let k = 0; k < segs; k++) {
+      const s = a0 + (a1 - a0) * k / segs, t = a0 + (a1 - a0) * (k + 1) / segs;
+      for (const [q, a] of [[A, s], [A, t], [B, t], [A, s], [B, t], [B, s]]) {
+        const c = Math.cos(a), d = Math.sin(a); p.push(q[0] * c, q[0] * d, q[1]); n.push(nr * c, nr * d, nz);
+        if (flat) u.push(q[0] * c, q[0] * d); else u.push(a * profile[0][0], q[1]);
+      }
+    }
+    return buffer(p, n, u);
+  });
+  const p = [], n = [], u = [], shape = profile.map(q => new THREE.Vector2(q[0], q[1]));
+  for (const [a, way] of [[a0, -1], [a1, 1]]) {
+    const c = Math.cos(a), d = Math.sin(a);
+    for (const tri of THREE.ShapeUtils.triangulateShape(shape, [])) {
+      const [A, B, C] = tri.map(i => profile[i]), up = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]) > 0;
+      // seen along +a, the radius runs to the right and height up: that face looks back, toward a0
+      for (const q of up === (way < 0) ? [A, B, C] : [A, C, B]) { p.push(q[0] * c, q[0] * d, q[1]); n.push(-way * d, way * c, 0); u.push(q[0], q[1]); }
+    }
+  }
+  return { faces, ends: buffer(p, n, u) };
+}

@@ -52,6 +52,19 @@
         "works.p90": [3.29, 0.2, "M"],
         "works.deepest": [3.56, 0.3, "E"]
       }
+    },
+    "gs-lake-suwa": {
+      "calibre": "Grand Seiko 9RA2",
+      "sources": "The maker's low view of the bare 9RA5, the same movement without the reserve display (SJX's and Time+Tide's crops of one press picture), its camera solved from the bridge's bores (0.6 to 1.0 px rms at 34 to 37 px/mm; levels good to about 0.1, the drums to 0.3); bearing to lower edge comes out at 4.98 where the maker gives 5.0; how far the movement lies under the glass is an estimate",
+      "figures": {
+        "rotor.radius": [16.28, 0.12, "M"],
+        "rotor.plate": [0.33, 0.05, "M"],
+        "rotor.rim": [1.33, 0.1, "M"],
+        "rotor.face": [2.6, 0.1, "E"],
+        "works.p10": [3.63, 0.1, "E"],
+        "works.p90": [4.23, 0.15, "M"],
+        "works.deepest": [6.23, 0.3, "M"]
+      }
     }
   }
 }
