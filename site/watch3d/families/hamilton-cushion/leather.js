@@ -7,11 +7,11 @@ import { kept } from '../../kit/kept.js';
 import { even } from '../heure-h/leathers.js';
 
 export const LEATHERS = {
-  black: { hide: 0x1e2023, thread: 0x1d1c1e, sewn: 0x9c8b6b, lining: 0xe2d2b0, rough: 0.5, grain: 0.8 },
+  black: { hide: 0x35373a, thread: 0x2b2b2d, sewn: 0x9c8b6b, lining: 0xe2d2b0, rough: 0.5, grain: 1.25 },
   brown: { hide: 0x885e48, thread: 0x8c6246, sewn: 0x8d7c5e, lining: 0xe2d2b0, rough: 0.47, grain: 0.6 },
 };
 export const TILE = 22;
-const PX = 1024, CELLS = 52;                     // [R] the pores stand about 0.45 mm apart
+const PX = 1024, CELLS = 60;                     // [R] the pores stand about 0.37 mm apart
 
 const soft = (t) => t * t * (3 - 2 * t);
 /** Smooth noise from -1 to 1 on n by n cells that closes on itself. */
@@ -47,7 +47,7 @@ function draw() {
 /** The materials of one strap: { hide, lining, thread, sewn, hole, dispose }. Shade comes with the shapes, as their corners' color. */
 export async function makeLeather(id, { M }) {
   const L = LEATHERS[id]; if (!L) throw new Error(`no leather called ${id}`);
-  const own = [], keep = (x) => { own.push(x); return x; }, data = await kept('hamilton-cushion', 'leather', [1926, 5], () => draw());
+  const own = [], keep = (x) => { own.push(x); return x; }, data = await kept('hamilton-cushion', 'leather', [1926, 6], () => draw());
   const pores = new Uint8Array(data.length); for (let i = 0; i < data.length; i += 4) { pores.fill(data[i + 3], i, i + 3); pores[i + 3] = 255; }
   const tone = keep(new THREE.DataTexture(pores, PX, PX)), tile = keep(new THREE.DataTexture(data, PX, PX));
   for (const t of [tone, tile]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = M.maxAniso || 8; t.needsUpdate = true; }
