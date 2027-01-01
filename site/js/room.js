@@ -29,8 +29,8 @@ const SHUFFLE = 'M3 7h4l10 10h4M18 14l3 3-3 3M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 
  * @param {{ stage: HTMLElement, view: HTMLSelectElement, info(): object, rows(): object[], current(): string, count(): string, filters?: object, act: object }} o
  *        info(): { handle (null while a watch is being built, and then waiting is true), waiting, flat, worn, brand, name, said, hint, ref, made, price: { kind, price } | null,
  *                market: [{ name, range }], sources(): Node[], fail: { words, buttons: [{ label, act }] } | null, configure: true, false or null (none), soon (Configure will be open once the watch is built),
- *                straps: [{ id, name }], strap, pinned, share, cool: { word, why, seen } | null (js/cool.js; seen: the watch is turned to its movement), steel: { word, detail } | null (js/steel.js) }
- *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), configure(open), aside(yes), pin(), random(), cool() }
+ *                straps: [{ id, name }], strap, apart: how the watch is taken apart ('exploded', 'movement', 'table'), '' while it is whole, null for a watch that does not come apart, pinned, share, cool: { word, why, seen } | null (js/cool.js; seen: the watch is turned to its movement), steel: { word, detail } | null (js/steel.js) }
+ *        act: { pick(id), step(by), flat(), solid(), share(button), view(name), strap(id), apart(way, or null for the whole watch), configure(open), aside(yes), pin(), random(), cool() }
  *             aside: Configure gives way to another menu, or may be open again; unlike configure(false), nothing is kept of it
  * @returns {{ on: boolean, sync(): void, frame(): object | null, near(yes: boolean): void, home(): void, refreshList(): void }}
  */
@@ -124,13 +124,15 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
   parts.scene.title = 'Scene: the room and the light (S)'; parts.camera.title = 'Camera: where you look from (V)';
   // The stage closes Wrist settings at a click outside them: these are not outside.
   line('wrist-set', menus, 'Wrist| settings').addEventListener('click', (ev) => { ev.stopPropagation(); const arm = control('wrist-set'); if (arm && !arm.open) only('arm'); press('wrist-set'); });
+  const apartB = line('apart', menus, 'Take| apart', mark('apart'));
+  apartB.title = 'Take the watch apart: exploded, its movement, or its parts on a table';
   const strapB = line('strap', menus, 'Strap', mark('strap'));
   line('pin', menus, 'Pin').addEventListener('click', () => act.pin());
   low.append(make('span', 'r-gap'));
   const QUIET = ['compare', 'full'], quiet = box();
   // What gives way when the line is short, in this order: the gaps close, these two lose their words, every
   // word goes under its mark (as it always is on an upright phone), a control goes into More.
-  const GO = ['gaps', 'words', 'stack', 'compare', 'full', 'wrist', 'strap', 'wrist-set', 'camera', 'scene', 'configure'];   // Configure watch is the last to go
+  const GO = ['gaps', 'words', 'stack', 'compare', 'full', 'wrist', 'strap', 'wrist-set', 'camera', 'scene', 'apart', 'configure'];   // Configure watch is the last to go
   for (const id of QUIET) line(id, quiet, id).addEventListener('click', () => press(id));
   const moreB = line('more', quiet, 'More', mark('more'));
   const stopNow = () => (now.handle && now.handle.wrist ? now.handle.wrist.stop : '');
@@ -213,7 +215,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     }
   }
 
-  // ---- The menus over the foot line: Strap and More
+  // ---- The menus over the foot line: Take apart, Strap and More
   const gone = new Set();   // what the line had no room for
   let menu = null;   // { el, by } while one is open
   function shut(back) {
@@ -246,13 +248,18 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
       if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); shut(true); }   // only the menu, not full screen with it
     });
   }
-  for (const b of [strapB, moreB]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); }
+  for (const b of [apartB, strapB, moreB]) { b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); }
   const straps = () => open(strapB, 'Strap of the watch', () => now.straps.map((s) => ({ words: s.name, on: s.id === now.strap, act: () => act.strap(s.id) })));
   strapB.addEventListener('click', straps);
+  // The way back stands in it only while there is something to come back from.
+  const WAYS = [['exploded', 'Exploded'], ['movement', 'Movement'], ['table', 'Parts on a table']];
+  const takeApart = () => open(apartB, 'Take apart', () => [...WAYS.map(([id, words]) => ({ words, on: now.apart === id, act: () => act.apart(id) })), ...(now.apart ? [{ words: 'Whole watch', act: () => act.apart(null) }] : [])]);
+  apartB.addEventListener('click', takeApart);
   moreB.addEventListener('click', () => open(moreB, 'More', () => {
     const all = [];
     if (now.cool && !cool.b.offsetWidth && !barCool.b.offsetWidth) all.push({ words: now.cool.word, on: now.cool.seen, act: () => act.cool() });
     if (gone.has('wrist')) { const c = control('wrist'); if (c) all.push({ words: c.label, key: c.hint, act: () => press('wrist') }); }
+    if (gone.has('apart')) all.push({ words: 'Take apart', act: takeApart });
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
     if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure watch' : 'Configure watch', act: () => openConfigure(!now.configure) });
     for (const id of ['scene', 'camera']) if (gone.has(id)) all.push({ words: sides[id].title, key: id === 'scene' ? 'S' : 'V', act: () => openSide(id) });
@@ -457,6 +464,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
       for (const id of QUIET) parts[id].hidden = !control(id) || gone.has(id) || (id === 'full' && filled);
       const w = control('wrist');
       main.hidden = (!w && !now.flat) || (now.backCompare && gone.has('wrist'));
+      apartB.hidden = now.flat || now.apart === null || gone.has('apart');
       strapB.hidden = !(!now.flat && now.controls.length) || now.straps.length < 2 || gone.has('strap');
       parts.configure.hidden = now.configure === null || gone.has('configure');
       parts['wrist-set'].hidden = !now.worn || !control('wrist-set') || gone.has('wrist-set');
@@ -507,7 +515,7 @@ export function makeRoom({ stage, view, info, rows, current, count, filters, act
     const before = now;
     now = info();
     // Between two watches there is no stage: the line and Configure's place stay as they were, so nothing jumps.
-    if (now.waiting && before.controls) Object.assign(now, { controls: before.controls, configure: before.configure, straps: before.straps });
+    if (now.waiting && before.controls) Object.assign(now, { controls: before.controls, configure: before.configure, straps: before.straps, apart: before.apart });
     else now.controls = now.handle ? now.handle.controls : [];
     // The browser's own bars take the room's colour on a phone. The pages' tags keep theirs: link cards in chats are tinted by it.
     const tint = getComputedStyle(root).getPropertyValue('--r-bg').trim(); if (hue && tint && !tint.startsWith('var')) hue.content = tint;
