@@ -78,3 +78,8 @@ main:has(#stage[data-look=dark]) .back:focus-visible{outline-color:#8fc0ff}
 .docked .legal-foot{right:calc(clamp(280px,30vw,360px) + 24px)}
 @media (max-width:560px){.legal-foot{right:16px}.docked .legal-foot{display:none}}
 :root:fullscreen .legal-foot{display:none}
+/* The words at the foot of the picture (watch3d/kit/mark.js) stand above the buttons. */
+#stage>.w3-mark{--w3-line-bottom:calc(max(22px,env(safe-area-inset-bottom)) + 52px)}
+@media (max-width:860px){#stage>.w3-mark{--w3-line-bottom:calc(max(22px,env(safe-area-inset-bottom)) + 106px)}}
+@media (max-width:560px){#stage>.w3-mark{--w3-line-bottom:calc(max(22px,env(safe-area-inset-bottom)) + 158px)}}
+@media (max-width:860px){.docked #stage>.w3-mark{--w3-line-bottom:6px}}

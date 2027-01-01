@@ -54,7 +54,7 @@ html.comparing{overflow:hidden!important}
 .cmp-tile .ld-small{--d:56px;top:auto}
 .cmp-stage{--ld-ink:var(--on)}
 /* As wide as so many millimetres of watch. */
-.cmp-mm{position:absolute;left:14px;bottom:10px;height:6px;border:1px solid var(--soft);border-top:0;color:var(--soft);font-size:12.5px;pointer-events:none}
+.cmp-mm{position:absolute;left:14px;bottom:28px;height:6px;border:1px solid var(--soft);border-top:0;color:var(--soft);font-size:12.5px;pointer-events:none}
 .cmp-mm span{position:absolute;left:0;bottom:7px;white-space:nowrap}
 .cmp-note{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100% - 32px);padding:10px 14px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);z-index:3}
 /* In the overlay one tile takes the pointer, and the panel has the names. */
@@ -216,7 +216,7 @@ html.comparing{overflow:hidden!important}
   .cmp.configuring .cmp-acts{gap:0 12px}
   .cmp.configuring .cmp-tile .cmp-acts button{font-size:14px}
   .cmp.configuring .cmp-tile .cmp-acts button[aria-expanded="true"]::before{left:-7px}
-  .cmp.configuring .cmp-mm{left:10px;bottom:6px}
+  .cmp.configuring .cmp-mm{left:10px}
 }
 @media (max-width:560px) and (orientation:portrait){
   .cmp>.watch-opts{height:min(312px,38dvh)}
