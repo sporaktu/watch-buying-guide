@@ -253,16 +253,18 @@ export function layers(long, short, has, end) {
 
 /** A strap whose free end is tucked in under its short half, not on top: slid along, that end leaves from there, and the short half comes
  *  down to the skin where it lay. body, held: [u, height] of many points of the short half, and of what is fastened to it (a clasp, its
- *  blade); free(u): the height of the underside of the free end where there still is some at u once slid, else Infinity; round: how far the
- *  skin is from the middle of the wrist. Returns the `tip` for carry for all that is on the short half, as layers() does for the long
- *  one; or null where it comes down by less than half a millimetre, as on a strap whose end lies on top. */
+ *  blade); free(u, slid): the height of the underside of the free end where there is some at u, as built or once slid, else Infinity; round:
+ *  how far the skin is from the middle of the wrist. Returns the `tip` for carry for all that is on the short half, as layers() does for
+ *  the long one; or null for a strap whose end lies on top, or where it comes down by less than half a millimetre. */
 export function settles(body, held, free, has, round) {
   const n = Math.ceil(has) + 1, bin = (list) => { const r = new Array(n).fill(Infinity); for (const [u, h] of list) { const i = Math.round(u); if (i >= 0 && i < n) r[i] = Math.min(r[i], h); } return r; };
   const own = bin(body), on = bin(held), last = own.findLastIndex(Number.isFinite), first = own.findIndex(Number.isFinite); if (first < 0) return null;
+  let lap = 0, under = 0; own.forEach((h, i) => { const f = free(i, false); if (Number.isFinite(h) && Number.isFinite(f)) { lap++; if (h - f > 0.5) under++; } });
+  if (under < 10 || under < lap / 2) return null;      // tucked in under at least half of where the two lay over each other
   for (let i = 0; i < n; i++) if (!Number.isFinite(own[i])) own[i] = own[i < first ? first : i > last ? last : i - 1];
   const G = [0.03, 0.11, 0.22, 0.28, 0.22, 0.11, 0.03], soft = (r) => r.map((_, i) => G.reduce((s, g, j) => s + g * r[Math.max(0, Math.min(n - 1, i + j - 3))], 0)), line = soft(own);
   // What it lies on, each as high as it was built. Pulled taut over that, it leaves for the skin along a straight line, which meets a round wrist so.
-  const stands = line.map((h, i) => (i > last ? h : Math.max(0, h - Math.min(h, on[i], free(i))))), lies = line.map((_, i) => {
+  const stands = line.map((h, i) => (i > last ? h : Math.max(0, h - Math.min(h, on[i], free(i, true))))), lies = line.map((_, i) => {
     let most = 0; for (let j = 0; j < n; j++) if (stands[j] > 0.02) most = Math.max(most, Math.sqrt(2 * round * stands[j]) - Math.abs(i - j)); return most * most / (2 * round); });
   const now = soft(line.map((h, i) => Math.min(h, lies[i])));
   if (!line.some((h, i) => h - now[i] > 0.5)) return null;

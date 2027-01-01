@@ -387,7 +387,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         mine(q.long < 8 && (same || q.size < 6) && on6 > on12);
       }
       // A free end that lay under the short half and has slid out from there: the short half, and the clasp's blade on it, come down.
-      const short_ = six6 ? twelve : six, still = (u) => ((six6 ? u >= tail + slide : u <= buckle - slide) ? on.low(u) : Infinity);
+      const short_ = six6 ? twelve : six, still = (u, slid) => { const by = slid ? slide : 0; return (six6 ? u >= tail + by : u <= buckle - by) ? on.low(u) : Infinity; };
       const sunk = settles(line(short_), line(all.filter(q => !q.tip && !short_.includes(q))), still, has, (section.a + section.b) / 2);
       for (const q of all) q.sinks = q.tip ? null : sunk;      // a name of its own: in the open hand (wrist-palm.js) tip tells the long half from the short one
       return { W, how: 'strap', links: 0, pitch: 0, slid: slide, loose: 0, drawn: W.ease([[3, c0 + held_], [c1 + held_, has + slide - 3]], slide) };
