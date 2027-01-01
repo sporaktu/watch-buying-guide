@@ -1144,13 +1144,14 @@ run(async () => {
 
       // The other pages' cards, each when it is missing or its words change: the words on the left, a picture on the right
       manifest.pages = manifest.pages || {};
-      const photosOf = (names) => names.map((n) => `<i style="background-image:url('${baseUrl}img/${n}.webp')"></i>`).join('');
+      // A list that has lost a name (tools/takedown.mjs) leaves an empty cell.
+      const photosOf = (names, cells) => names.map((n) => `<i style="background-image:url('${baseUrl}img/${n}.webp')"></i>`).join('') + '<i></i>'.repeat(Math.max(0, cells - names.length));
       const links = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8')).links;
       const PICTURE = {
         home: () => `<img src="${baseUrl}og/watch/${HOME_WATCH}.webp">`,
         guide: () => `<ol>${['The brand, or its dealers', 'Discount sites', 'Used'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>`,
-        picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS)}</section>`,
-        brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
+        picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS, 4)}</section>`,
+        brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img), 9)}</section>`,
         hq: () => worldSvgMarkup(data.pins),
         side: () => `<section><img src="${baseUrl}img/${data.projects[0].picture}.webp"></section>`,
         legal: () => `<ol><li><b>1</b>Unofficial</li><li><b>2</b>Not affiliated with any brand shown</li><li><b>3</b>Credit links and screenshots</li></ol>`,
@@ -1186,7 +1187,7 @@ run(async () => {
           .hq div b{grid-column:1/-1;align-self:center} .hq h1{margin:0 0 0 -5px;font-size:92px} .hq p{font-size:24px;padding-bottom:2px}
         </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div>${id === 'hq' ? '<small>© OpenStreetMap contributors</small>' : ''}</body></html>`;
         await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
-        await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
+        await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i[style]')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
         const shot = await page.send('Page.captureScreenshot', { format: 'png' });
         pngToWebp(Buffer.from(shot.data, 'base64'), out, 86);
         manifest.pages[id] = { input: wantInputs.pages[id], sha: sha(readFileSync(out)) };
