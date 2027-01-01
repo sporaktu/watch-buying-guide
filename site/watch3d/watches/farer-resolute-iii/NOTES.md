@@ -217,7 +217,7 @@ the maker's list for the G100, less what belongs to its date and its 24 hour han
 The rotor weight is this watch's own, with Farer's print; only there the step under it starts at 10.125 mm from the middle instead of 9.875, or it would graze the
 maker's bridge. The screws are plain steel, as on Farer's pictures. Recesses whose depth no drawing gives are cut so that what sits in them has 0.02 mm of air.
 The shock setting's spring and stone, the reduction wheel's sunk pinion of 20 teeth and the bearing's groove with its seven balls are placed from photographs of the
-calibre; their depths are estimates.
+calibre; their depths are estimates. The stones' holes were half as wide as drawn until the Pembroke III was taken apart; they are right now.
 
 ## Checks and counts
 

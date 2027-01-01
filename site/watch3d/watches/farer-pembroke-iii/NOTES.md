@@ -180,12 +180,30 @@ Tags in `finish.js`; the site's night view reads them.
   phone, and the tool `watch3d-loopcheck.mjs`, which expects a bracelet (the strap's own checks in `band.js` and
   `strap.js` stand in for it and all pass).
 
+## Taken apart
+
+`apart.js` says what each part is and wears, [`docs/watch3d-apart.md`](../../../../docs/watch3d-apart.md) how it is opened and made. The movement's 63 parts in 72 pieces follow Sellita's
+lists: the base movement the SW200-2's, the side of the hands and the date the SW221-1's.
+
+- The movement sits where the crown puts it: the stem is 2.29 mm behind the dial's seat. The dial of the watch as shown then stands 1.3 mm higher than that seat. Both the dial's and the
+  crown's height are estimates here (`dims.js`), so one of them is off; taken apart, nobody sees the gap, and put together the watch is as it was.
+- The rotor weight is plain brushed steel. Farer may well have its name on it; no picture shows it.
+- Blasted nickel plates, grey barrel and crown wheel, two dark polished screws: from photographs of the SW200 family taken apart.
+- The centre, third and fourth wheels are grey with gilt teeth. Sellita's information sheet no. 33 says so of the SW200-2; those of the SW200-1 are gilt all over.
+- The regulator lies in a recess of the balance bridge, flush with its top, and its corrector stands between the prongs of the fork, beside five marks with a + and a -. From the
+  same sheet and the SW200-2's document.
+- The plate is engraved with Sellita's lines and "SW221-2". That is inferred: the sheet shows "SW200-2" there, and an SW220-1 carries its own number; no picture of an SW221-2 was found.
+  The date code that real ones carry as well is left out, because it differs from one movement to the next.
+- Sellita's drawings are made of dots 0.064 mm apart, so a traced outline goes in steps. The edges were drawn again as the fewest lines and arcs that stay within 0.07 mm of them.
+- The upper wheels of the two reversers have 28 teeth, from the pitch of the wheel they run in, not counted.
+- A hair of the black gasket shows between the dial's ring and the crystal's seat, as on the watch, so that gasket is drawn while the watch is together too.
+
 ## Not done
 
 - The other six straps and the Milanese bracelet. Navy St. Venere, Pilot Blue Granolo and the three suedes would be
   new looks on the same strap; the rubber strap and the mesh bracelet need their own geometry.
 - The Pembroke Midnight, Lomond III and Lomond Midnight.
-- The movement: the back is solid, so nothing of the SW221-2 is modelled.
+- A movement behind the back: the back is solid. The SW221-2 is there only when the watch is taken apart (below).
 - The crown does not unscrew or set the hands.
 
 ## Measures
