@@ -504,7 +504,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (did.how === 'strap' && !strap) return fit(group, true, same);
     // Nothing goes deeper into the skin than it gives.
     const lie = (y, z) => { const r = Math.hypot(y, z - mid), need = radiusOf(section, y, z - mid) - 0.25; return r < need ? need / (r || 1) : 1; };
-    const beside = parts.some(p => p.o.userData.straight) ? lifted(parts, W, section, mid) : null;
+    const beside = goesTwice(parts) ? lifted(parts, W, section, mid) : null;
     // Links drawn from one shape are turned and set down whole. One that would lie deeper is lifted out whole, and with it all else
     // that is drawn at its place along the bracelet, so that a row keeps together.
     const links = [];
@@ -611,6 +611,13 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     held = { top, section, back, lug, short: W.needs - did.loose - W.has, how: did.how, links: did.links, pitch: did.pitch, drawn: did.drawn, loose: did.loose, slid: did.slid || 0 };
     if (same && press && shaded && shaded.press === press && shaded.group === group && shaded.mm === mm) return;      // back from the hand: it is still there
     shade(meshes, section, mid); shaded = { group, mm, press };
+  }
+  /** Whether the strap goes round twice: its second turn lies to one side of the first, where a strap that goes round once is as wide on
+   *  either side of the watch's middle. (userData.straight does not tell: a single turn with a long end may have it too.) */
+  function goesTwice(parts) {
+    const box = new THREE.Box3(), all = new THREE.Box3();
+    for (const { o } of parts) if (o.userData.straight) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); all.union(box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); }
+    return !all.isEmpty() && Math.abs(all.min.x + all.max.x) > 0.25 * (all.max.x - all.min.x);
   }
   /** A strap that goes round twice (wrist-twice.js) lies in two turns beside each other, and the line the band is fitted by is that of what
    *  lies under the watch's middle. Where the other turn was made lower than that line it would come down into the arm, and its leather be
