@@ -6,6 +6,7 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'cartier-tank-16-5',
+  crystal: 'mineral',
   label: '3D model of a very small rectangular yellow gold watch with Roman numerals, blue hands and a blue stone in its crown, on a black leather strap. The caption below names the version. Drag to rotate.',
   hint: 'Drag to rotate.',
   caption: 'After the Cartier Tank Louis Cartier, ref. WGTA0352.',

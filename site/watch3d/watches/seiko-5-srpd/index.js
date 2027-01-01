@@ -24,6 +24,7 @@ import { AXES, MODELS, modelOf } from './models.js';
 export const about = {
   id: 'seiko-5-srpd',
   name: 'Seiko 5 Sports SRPD',
+  crystal: 'mineral',      // Hardlex, a hardened mineral glass
   label: '3D model of a Seiko 5 Sports SRPD dive-style watch in steel, with a sunray dial, large round lume plots, the day and date at 3, a rotating bezel, a crown at 4, a three-link steel bracelet and a display caseback over the automatic movement, showing the current time. Drag to rotate.',
   hint: 'Drag to rotate. Click the bezel\'s ribbed edge to turn it one minute, or drag it around. It only turns counterclockwise.',
   caption: 'After the Seiko 5 Sports SRPD, 42.5 mm.',

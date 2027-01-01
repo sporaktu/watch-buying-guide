@@ -28,7 +28,7 @@ DUW 4001, on a brown Horween Genuine Shell Cordovan strap" [M: nomos-glashuette.
 | --- | --- | --- |
 | Case across, lug to lug, thickness, strap | 37.5, 47.5, 6.7 (237: 6.8), 19 mm | [M] |
 | Case | stainless steel, tripartite, polished; steel back (237: sapphire crystal back) | [M] |
-| Glass | domed sapphire, anti-reflective inside | [M] |
+| Glass | sapphire crystal glass (the maker's page for 236 and 237 says no more; "domed" stands only with the neomatik 282); its side view is level | [M] |
 | Dial | enamel white; tempered blue hands | [M] |
 | Lume | none | [M: none named], [R: none seen] |
 | Strap | Horween Genuine Shell Cordovan, brown, 19 mm, length M | [M] |
