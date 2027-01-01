@@ -78,7 +78,7 @@ How the estimate is worked:
   reason: the fee line stays and is marked "may not apply".
 - Sales tax, and the use tax named under a total, are on what the seller charges for the watch (and its flat charge). Duty
   and fees billed on their own are left out of it; Georgia's own words on this were not found.
-- Shipping and the card's exchange fee are not counted.
+- Shipping and the card's exchange fee are not counted. A seller's flat charge for shipping and import duty is counted.
 
 Sorting, filters, price groups, share pictures, link previews and anything stored stay on the list price.
 
