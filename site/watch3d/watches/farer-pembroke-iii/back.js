@@ -169,8 +169,9 @@ function paintSlots(x) {
 
 let space = 0;
 /** Two canvases laid flat over the whole back. data: red is height (white the face), green is roughness as a share of the material's. colour: the steel's own, lighter where it is frosted. */
-function engraving(aniso) {
-  const size = 4096, half = 2048, cuts = mmCanvas(size), rough = mmCanvas(size), low = mmCanvas(half), colour = mmCanvas(half), rand = rng(7);
+function engraving(aniso, most = 4096) {
+  // most: the widest texture the page takes, 2048 on a phone, where more would only be thrown away
+  const size = Math.min(4096, most), half = Math.min(2048, size), cuts = mmCanvas(size), rough = mmCanvas(size), low = mmCanvas(half), colour = mmCanvas(half), rand = rng(7);
   space = paintCuts(cuts.x);
   const flat = (x, style) => { x.fillStyle = style; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF); }, raw = (x, draw) => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); draw(); x.restore(); };
   /** A canvas of the cuts' shape filled by draw(x). */
@@ -181,12 +182,17 @@ function engraving(aniso) {
     const r = HALF * Math.sqrt(0.002 + 0.998 * rand()), a = TAU * rand(), len = (0.12 + 0.5 * rand()) * Math.min(3, 10 / r), up = rand() < 0.5, w = 0.01 + 0.018 * rand();
     for (const [x, tone] of [[rough.x, up ? 'rgba(0,70,0,0.5)' : 'rgba(0,112,0,0.5)'], [colour.x, up ? 'rgba(255,255,255,0.12)' : 'rgba(40,44,50,0.09)']]) { x.strokeStyle = tone; x.lineWidth = w; x.beginPath(); x.arc(0, 0, r, a, a + len); x.stroke(); }
   }
-  // what is frosted: a matt grain, lighter than the brushed steel
-  const grain = (x, base, tones, step, n) => { flat(x, base); for (let i = 0; i < n; i++) { const r = (RM + 0.3) * Math.sqrt(rand()), a = TAU * rand(); x.fillStyle = tones[i % tones.length]; x.fillRect(r * Math.cos(a), r * Math.sin(a), step, step); } };
-  const deep = inCuts((x) => grain(x, 'rgb(20,0,0)', ['rgb(44,0,0)', 'rgb(4,0,0)'], 0.05, 40000));
+  // what is frosted: a matt grain, lighter than the brushed steel. One small tile of it is drawn and laid over and over: speck by speck it took a fifth of a second
+  const grain = (x, base, tones, step) => {
+    const t = document.createElement('canvas'), px = Math.max(1, step * x.canvas.width / (2 * HALF)), side = t.width = t.height = x.canvas.width / 8, g = t.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = base; g.fillRect(0, 0, side, side);
+    for (let i = 0; i < 4200; i++) { g.fillStyle = tones[i % tones.length]; g.fillRect(rand() * side, rand() * side, px, px); }
+    raw(x, () => { x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, x.canvas.width, x.canvas.height); });
+  };
+  const deep = inCuts((x) => grain(x, 'rgb(20,0,0)', ['rgb(44,0,0)', 'rgb(4,0,0)'], 0.05));
   cuts.x.fillStyle = '#fff'; paintSlots(cuts.x);           // the slots' floors are frosted too, but their depth is in the shapes
-  const pale = inCuts((x) => grain(x, '#f1f1f2', ['#f6f6f7', '#e9e9ea'], 0.04, 24000));
-  cuts.x.globalCompositeOperation = 'source-atop'; grain(cuts.x, 'rgb(0,244,0)', ['rgb(0,255,0)', 'rgb(0,226,0)'], 0.03, 60000);
+  const pale = inCuts((x) => grain(x, '#f1f1f2', ['#f6f6f7', '#e9e9ea'], 0.04));
+  cuts.x.globalCompositeOperation = 'source-atop'; grain(cuts.x, 'rgb(0,244,0)', ['rgb(0,255,0)', 'rgb(0,226,0)'], 0.03);
   raw(rough.x, () => rough.x.drawImage(cuts.c, 0, 0)); raw(colour.x, () => colour.x.drawImage(pale, 0, 0));
   // the heights, with a soft edge that makes the cuts' walls
   raw(low.x, () => { low.x.filter = 'blur(1.8px)'; low.x.drawImage(deep, 0, 0); low.x.filter = 'none'; });
@@ -258,18 +264,22 @@ export async function buildBack({ M, F, renderer, frozen, report }) {
 
   // the engraved face: its own steel, grained in circles, with the lettering and the picture sunk into it and frosted. The part inside the
   // circle is a mesh of its own, and the seam lies in the circle's floor
-  const cut = engraving(M.maxAniso), f = face();
+  const cut = engraving(M.maxAniso, renderer?.capabilities?.maxTextureSize || 4096), f = face();
   const steel = new THREE.MeshPhysicalMaterial({
     color: 0xeceef1, metalness: 1, roughness: 0.86, anisotropy: 0.55,
     map: cut.map, bumpMap: cut.data, bumpScale: WALL, roughnessMap: cut.data, vertexColors: true,
   });
   group.add(part(f.geo, steel, 'back face'));
-  // One point in the middle and 160 round its edge, which stands 0.002 over the face so that no crack shows: the wrist view lays the strap by
-  // these corners (kit/wrist.js, measure), and with them elsewhere it lies a pixel or two off
-  const middle = new THREE.CircleGeometry(RM, 160), flatP = middle.attributes.position, flatU = middle.attributes.uv;
+  // A fan of 160 from the very middle to its edge, which stands 0.002 over the face so that no crack shows: the wrist view lays the strap by these
+  // corners (kit/wrist.js, measure), and with them elsewhere it lies a pixel or two off. The middle is a corner of its own for each slice, with the
+  // slice's own grain: one corner for all would have no direction, and a grain without one turns the whole disc black
+  const middle = new THREE.RingGeometry(0, RM, 160, 1), flatP = middle.attributes.position, flatU = middle.attributes.uv, n = 161;
   for (let i = 0; i < flatP.count; i++) { flatP.setZ(i, H + 0.002); flatU.setXY(i, 0.5 + flatP.getX(i) / (2 * HALF), 0.5 + flatP.getY(i) / (2 * HALF)); }
   middle.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * flatP.count).fill(1), 3));
-  group.add(part(outward(middle), steel, 'back picture'));
+  middle.setIndex(Array.from({ length: 160 }, (_, k) => [n + k, n + k + 1, k]).flat());
+  outward(middle); const grainAt = middle.attributes.tangent; for (let k = 0; k < n; k++) grainAt.setXYZW(k, grainAt.getX(n + k), grainAt.getY(n + k), 0, 1);
+  group.add(part(middle, steel, 'back picture'));
+  for (const g of [f.geo, middle]) { const t = g.attributes.tangent; for (let i = 0; i < t.count; i++) if (!(Math.hypot(t.getX(i), t.getY(i)) > 0.9)) { warn('a corner of the face has no direction of grain: what it touches comes out black'); break; } }
 
   // the edge wall, up into the mid-case
   group.add(part(lathe([[[D.backR, -TUCK], [D.backR, H - RIM_DROP]]], { segs: 240 }), M.brushed, 'back edge'));
