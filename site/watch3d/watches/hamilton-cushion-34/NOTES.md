@@ -129,7 +129,9 @@ The small seconds hand, the print and the track do not glow.
 - The silver sheen is gentler than in Hamilton's video, and the silver small seconds are bright at 3 and 9, where one picture has 12 and 6.
 - Seen from the crown's side, the bezel's upright wall is darker than on the photographs: that is the room it mirrors.
 - The jewels lack the depth of real stones, and the words on the movement are a little darker than on the photographs.
-- The lens effect takes the crystal for round, though it is a cushion; its heights are right.
+- On the wrist under the desk lamp a round shadow edge crosses the dial, plainest on the silver one. `kit/dome.js` measures a crystal at 17, 62 and 107
+  degrees, where this cushion is nearly round, and never at its corner, so it takes it for round. The crystal's own shape and heights are right. It
+  waits on a change to the kit.
 
 ## Not done
 
@@ -149,7 +151,7 @@ Headless Chromium on an NVIDIA RTX 5090, unless it says node.
   band 0.00. `tools/cloth-check.mjs`: 450 sleeves clear, nearest 0.40 mm.
 - `tools/movement-depth.mjs --check`, `tools/later-check.mjs`, `tools/lens-check.mjs`, `tools/light-check.mjs`, `tools/price-check.mjs`.
 - Versions put on one after another against fresh ones: no pixel differs, nothing left behind.
-- Six views, close-ups, display case, real room, studio, wrist, palm and night: no warnings.
+- Six views of all six versions in the display case and the real room, close-ups, wrist, palm and night: no warnings.
 
 ## Not checked
 
