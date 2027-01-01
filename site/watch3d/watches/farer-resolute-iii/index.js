@@ -103,6 +103,8 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
     wear(known(strap) ? strap : about.straps[0].id),
   ]);
   const built = head.parts;
+  // the wall the movement lies behind takes the movement's shade
+  if (built.back && built.back.wall && built.movement && built.movement.shade) built.back.wall.material = built.movement.shade.on(built.back.wall.material, { as: 'wall' });
   const headWarnings = report.warnings.slice();
   const headEntries = Object.keys(report);
 
