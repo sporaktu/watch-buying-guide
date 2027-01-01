@@ -67,6 +67,8 @@ export function addBlock(K, l, o = BAND) {
   const a = uA[4], b = uB[4], w = (y) => half(y) - UNDER;
   K.face('polishedAO', [[-w(a[0]), ...a], [w(a[0]), ...a], [w(b[0]), ...b], [-w(b[0]), ...b]], [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [i * WRIST[0], j * WRIST[1], -1]));                 // wrist face
 }
+/** Where along y that wrist face begins, its middle, and where it ends. */
+export const wristFace = (l, o = BAND) => { const [y0, y1] = ends(l, o), d = UEND[UEND.length - 1][0]; return [y0 + d, (y0 + y1) / 2, y1 - d]; };
 /** The clasp links' second, small pin, near the seam: 1.1 in from it and 1.0 across [R]. */
 export const circlePin = (l) => arc(l.a - 1.1, 0, 360, 0.5, 28).slice(0, -1);
 
