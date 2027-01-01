@@ -65,6 +65,7 @@ other calibers. No version on any list read carries stones.
 | Crystals | sapphire, front and back | [P] |
 | Caliber | H1837, made by Vaucher, automatic, date | [P] |
 | Caliber's size | 25.6 mm across (the rotor), 23.3 mm (the plate), 3.7 mm thick | [P] Monochrome 2021; Deployant, 7 July 2021 |
+| Caliber's heights | measured on two photographs 2026-12-31: see `site/watch3d/watches/hermes-h08/NOTES.md`, "The movement's heights" | [R] |
 | Beat, reserve, jewels | 28,800 an hour, 50 hours, 28 jewels, 193 parts | [P] Monochrome; the jewels are engraved on the rotor |
 
 **How the scale was settled.** Two readings of the front picture give both a "39" and a "42": the case 39 wide and 42 with its crown, or the case

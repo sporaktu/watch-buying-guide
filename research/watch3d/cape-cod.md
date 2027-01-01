@@ -116,7 +116,8 @@ W408331WW00, W408373WW00, W408375WW00 and W408376WW00.
 
 - Quartz: the maker says "Quartz movement, Swiss Made" and does not name it.
 - Automatic: Hermès H1912, made by Vaucher, 23.8 mm across and 3.9 mm thick, 28 jewels, 28,800 vibrations an hour, 45 hours [P]. Its rim is
-  marked "TWENTY-EIGHT (28) JEWELS ADJUSTED FIVE POSITIONS SWISS MADE" on a press photograph.
+  marked "TWENTY-EIGHT (28) JEWELS ADJUSTED FIVE POSITIONS SWISS MADE" on a press photograph. Its heights were measured on two
+  photographs on 2026-12-31: see `site/watch3d/watches/cape-cod-41/NOTES.md`, "The movement's heights". Other press gives 3.7 mm.
 
 ## Not found
 

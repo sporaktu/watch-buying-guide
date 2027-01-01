@@ -18,8 +18,8 @@ import { makeMetals, loose, shade, sheet, sunk, turned } from './movement-finish
 // Heights. D.mvZ0 is the rotor's highest point; the rest was measured on two photographs solved together (NOTES.md has the table with what is
 // measured and what is not), and told from the bridges' face, which lies 0.65 under the rotor's.
 const TOP = -D.mvZ0, H_ROTOR = TOP - 0.1, H_WEB = H_ROTOR - 0.3, H_RIM = H_ROTOR - 0.42, H_RIMFOOT = H_ROTOR - 1.0;
-const H_TRAIN = H_ROTOR - 0.65, H_COCK = H_TRAIN, H_HEAD = H_TRAIN + 0.06, H_COVER = H_TRAIN - 0.6, H_RING = H_TRAIN - 1.0, H_LOW = H_RING - 0.04, H_UNDER = H_TRAIN - 0.9;
-const H_BAL = H_TRAIN - 1.1, H_SPRING = H_BAL + 0.21, H_WHEEL = H_TRAIN - 1.25, H_PLATE = H_TRAIN - 1.9, H_WELL = H_TRAIN - 2.45, H_FLOOR = H_TRAIN - 2.85;
+const H_TRAIN = H_ROTOR - 0.65, H_COCK = H_TRAIN - 0.25, H_COCKFOOT = H_COCK - 0.58, H_HEAD = H_COCK + 0.06, H_COVER = H_TRAIN - 0.6, H_RING = H_TRAIN - 1.0, H_LOW = H_RING - 0.04, H_UNDER = H_TRAIN - 0.9;
+const H_BAL = H_TRAIN - 1.2, H_SPRING = H_BAL + 0.21, H_WHEEL = H_TRAIN - 1.25, H_PLATE = H_TRAIN - 1.9, H_WELL = H_TRAIN - 2.45, H_FLOOR = H_TRAIN - 2.85;
 const H_SINK = H_TRAIN - 0.3;      // the floor under the rotor's pinion
 const DEEP = 0.07;                 // [E] how deep the pattern is sunk
 const WALL_R = D.windowR + 0.3;    // the dark floor runs on under the back's wall
@@ -98,14 +98,14 @@ export function buildMovement({ M, frozen = false, report = {} }) {
       const x0 = N.at[0] + x, l = c === '3' ? THREE_.map((q) => q.map(([u, v]) => [x0 + u * N.cap, N.at[1] + (v - 0.5) * N.cap])) : line(c, N.cap, { x: x0 + w * N.cap / 2, y: N.at[1] }); x += w * N.cap + 0.277; return l; });
     add('dark', groove(word, 0.085, H_TRAIN + 0.006, 0.4), 2.2); add('dark', groove([[...box, box[0]]], N.line, H_TRAIN + 0.006, 0.4), 2.2);
     patterned('face', S.RIGHT, H_TRAIN, { holes: S.JEWELS.right.map((j) => setStone(j, H_TRAIN)), figs: S.figures(field(S.RIGHT), S.PATTERN.right, [...lands(S.JEWELS.right), S.circle([0, 0], 3.3, 60)]) });
-    patterned('face', S.COCK, H_COCK, { figs: S.figures(field(S.COCK), S.PATTERN.cock, [S.circle(S.BAL.at, 1.62, 60)]), under: H_COCK - 0.7 });
+    patterned('face', S.COCK, H_COCK, { figs: S.figures(field(S.COCK), S.PATTERN.cock, [S.circle(S.BAL.at, 1.62, 60)]), under: H_COCKFOOT });
     const big = S.SCREWS.big;
     lay('face', plate(S.COVER, { z0: H_PLATE, z1: H_COVER, bevel: 0.07 }), H_COVER); S.SCREWS.cover.forEach((s) => setScrew(s, H_COVER)); setScrew(big, H_COVER, 0.1, 0.06); add('edge', turned(big[0], [[big[1] + 0.05, H_COVER + 0.003], [big[1] + 0.17, H_COVER + 0.012]], 48), 0.55);
     for (const k of [-0.42, 0.42]) add('dark', groove([[[-0.62, k], [0.62, k]].map(([x, y]) => { const a = big[2] * DEG; return [big[0][0] + x * Math.cos(a) - y * Math.sin(a), big[0][1] + x * Math.sin(a) + y * Math.cos(a)]; })], 0.07, H_COVER + 0.112), 1);     // [R] two more lines beside its slot
     add('steel', turned([-6.55, -0.12], [[0, H_COVER - 0.03], [0.17, H_COVER - 0.03], [0.24, H_COVER + 0.03], [0.27, H_COVER - 0.04]], 24), 0.9);
     // the polished head of the balance bridge: its arm with the stud, the ring round the shock setting
     const c = S.BAL.at;
-    const head = plate(S.HEAD, { holes: [S.circle(c, 0.98, 48), S.circle(S.STUD, 0.2, 20)], z0: H_COCK - 0.7, z1: H_HEAD, bevel: 0.1, holeBevel: 0.05 }); add('steel', head.top, 1.05); add('edge', head.edge, wall(H_HEAD));
+    const head = plate(S.HEAD, { holes: [S.circle(c, 0.98, 48), S.circle(S.STUD, 0.2, 20)], z0: H_COCKFOOT, z1: H_HEAD, bevel: 0.1, holeBevel: 0.05 }); add('steel', head.top, 1.05); add('edge', head.edge, wall(H_HEAD));
     add('steel', turned(S.STUD, [[0, H_HEAD - 0.03], [0.17, H_HEAD - 0.05]], 20), 0.85);
     add('dark', groove([S.arcs(1.13, -60, 245, c, 6)], 0.045, H_HEAD + 0.006), 1); add('dark', groove([[S.polar(1.13, -40, c), S.polar(1.5, -40, c)]], 0.05, H_HEAD + 0.006), 1);
     add('steel', turned(c, [[0.72, H_HEAD - 0.16], [0.8, H_HEAD - 0.05], [0.98, H_HEAD - 0.05]], 48), 0.95); add('dark', turned(c, [[0, H_HEAD - 0.24], [0.8, H_HEAD - 0.24]], 40), 0.8);
