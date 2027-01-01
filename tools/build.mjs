@@ -73,6 +73,9 @@ function parseArgs(argv) {
   return { outDir, version, refreshRates };
 }
 
+// At the head of every script and style the build writes. A file may be mostly or wholly someone else's code (a shared chunk
+// of three.js), so it claims only what is original and points at the notices.
+const NOTICE = "/*! Original parts of this file: Copyright 2026-2027 Karegenix Innovations, LLC. All rights reserved. It may consist largely or wholly of third-party code under its own licenses. Notices: https://grayswatchbox.com/legal/third-party-notices.txt Terms: https://grayswatchbox.com/legal/ */";
 const sha = (buf, len = 8) => createHash('sha256').update(buf).digest('hex').slice(0, len);
 const posix = (p) => p.split(path.sep).join('/');
 const tagUrl = (url, version) => `${url}?v=${encodeURIComponent(version)}`;
@@ -202,6 +205,10 @@ async function main() {
     path.join(SITE, 'watch3d', 'vendor', 'LICENSE-three.txt'),
     path.join(outDir, 'watch3d', 'vendor', 'LICENSE-three.txt'),
   );
+  // The notices owed to others (three.js, MapLibre, the fonts, the map data): the built files drop their headers' context,
+  // and the Legal page and the banner on every script and style point here.
+  mkdirSync(path.join(outDir, 'legal'), { recursive: true });
+  cpSync(path.join(SITE, 'legal', 'third-party-notices.txt'), path.join(outDir, 'legal', 'third-party-notices.txt'));
   for (const f of ['favicon.ico', 'favicon.svg', 'manifest.webmanifest']) {
     cpSync(path.join(SITE, f), path.join(outDir, f));
   }
@@ -221,7 +228,8 @@ async function main() {
       loader: 'css',
       minify: true,
       charset: 'utf8',
-      legalComments: 'none',
+      legalComments: 'eof',
+      banner: NOTICE,
       sourcefile: rel,
     });
     const hash = sha(res.code);
@@ -239,7 +247,8 @@ async function main() {
       minify: true,
       charset: 'utf8',
       target: 'es2022',
-      legalComments: 'none',
+      legalComments: 'eof',
+      banner: NOTICE,
       sourcefile: rel,
     });
     const hash = sha(res.code);
@@ -271,7 +280,8 @@ async function main() {
     charset: 'utf8',
     target: 'es2022',
     sourcemap: false,
-    legalComments: 'none',
+    legalComments: 'eof',
+    banner: { js: NOTICE },
     metafile: true,
     entryNames: '[name]-[hash]',
     chunkNames: 'c/[name]-[hash]',
@@ -346,7 +356,8 @@ async function main() {
     minify: true,
     charset: 'utf8',
     target: 'es2022',
-    legalComments: 'none',
+    legalComments: 'eof',
+    banner: NOTICE,
     sourcefile: 'viewer.js',
   });
   const assetsDir = path.join(outDir, 'assets');
@@ -417,7 +428,8 @@ async function main() {
     charset: 'utf8',
     target: 'es2022',
     sourcemap: false,
-    legalComments: 'none',
+    legalComments: 'eof',
+    banner: { js: NOTICE },
     metafile: true,
     entryNames: '[dir]/[name]',
     chunkNames: 'kit/c-[hash]',
@@ -509,7 +521,8 @@ async function main() {
     charset: 'utf8',
     target: 'es2022',
     sourcemap: false,
-    legalComments: 'none',
+    legalComments: 'eof',
+    banner: { js: NOTICE },
     metafile: true,
     entryNames: '[name]-[hash]',
     chunkNames: 'garage-[hash]',
@@ -603,7 +616,7 @@ async function main() {
   // (html_handling: auto-trailing-slash) serves every precached page 200 OK without 307 redirects.
   const ownDirs = [
     '', 'how-to-buy/', 'picks/', 'common-complications/',
-    'brands/', 'map/', 'headquarters/', 'benchmarks/', 'side-projects/',
+    'brands/', 'map/', 'headquarters/', 'benchmarks/', 'side-projects/', 'legal/',
   ];
   const underDist = (dir, test = () => true) => walkFiles(path.join(outDir, dir))
     .map((f) => posix(path.relative(outDir, f)))
@@ -652,7 +665,8 @@ async function main() {
     minify: true,
     charset: 'utf8',
     target: 'es2022',
-    legalComments: 'none',
+    legalComments: 'eof',
+    banner: NOTICE,
     sourcefile: 'sw.js',
   });
   writeFileSync(path.join(outDir, 'sw.js'), swCompiled.code);
@@ -670,7 +684,7 @@ async function main() {
   if (maps.length) throw new Error(`unexpected source maps in dist/: ${maps.join(', ')}`);
   const md = allDist.filter((f) => f.endsWith('.md'));
   if (md.length) throw new Error(`unexpected markdown files in dist/: ${md.join(', ')}`);
-  for (const rel of ['index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html', 'brands/index.html', 'map/index.html', 'headquarters/index.html', 'garage/index.html', 'benchmarks/index.html', 'side-projects/index.html', 'watch/explorer/index.html', 'brand/tudor/index.html']) {
+  for (const rel of ['index.html', '404.html', 'how-to-buy/index.html', 'picks/index.html', 'common-complications/index.html', 'brands/index.html', 'map/index.html', 'headquarters/index.html', 'garage/index.html', 'benchmarks/index.html', 'side-projects/index.html', 'legal/index.html', 'watch/explorer/index.html', 'brand/tudor/index.html']) {
     const html = readFileSync(path.join(outDir, rel), 'utf8');
     for (const [tag] of html.matchAll(/<(?:script|link|img|iframe)[^>]+(?:src|href)="(?:https?:)?\/\/[^"]*"[^>]*>/gi)) {
       if (/^<link\b[^>]*\brel="canonical"/i.test(tag)) continue;
