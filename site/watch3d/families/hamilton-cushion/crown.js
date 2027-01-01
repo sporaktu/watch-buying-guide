@@ -4,9 +4,8 @@ import * as THREE from '../../vendor/three.module.js';
 import { twin } from '../datejust/finish.js';
 import { builder, engraved, surface, unit } from './shape.js';
 
-// NOT IN DIMS: the crown's outer end. [R] Hamilton's fronts at 125 px/mm, each centered on its minute track, and the star's place in two
+// The crown's outer end: [R] Hamilton's fronts at 125 px/mm, each centered on its minute track, and the star's place in two
 // pictures whose cameras were solved
-const TIP = { 34: 19.15, 30: 17.55 };
 const TEETH = 32, DEEP = 0.22, RIDGE = 0.16;         // [R] H36129730 from the crown's side: 11.27 degrees a tooth; grooves; a ridge's share of its tooth
 const DOME = 6.06, SHOULDER = 2.78, ROUND = 0.07;    // [R] the dome's radius in mm; where its rim begins to round over
 const BACK = [[1.2, -2.95], [1.68, -2.75], [2.32, -1.99]], RIM = -1.42;       // [R] the cone at the back: [radius, mm from the tip]; where its rim begins
@@ -15,7 +14,7 @@ const STAR = [[0.286, -0.015], [0.789, 1.155], [0.863, 0.092], [1.66, 0.235], [0
 
 export default (size) => ({
   async buildCrown({ trim, model }) {
-    const { D } = size, T = trim(model), R = D.crownR + 0.05, tip = TIP[size.over.across] ?? D.crownX1, cz = D.crownZ, group = new THREE.Group(); group.name = 'crown';
+    const { D } = size, T = trim(model), R = D.crownR, tip = D.crownX1, cz = D.crownZ, group = new THREE.Group(); group.name = 'crown';
     const body = builder(), cap = builder(), star = builder(), sphere = (r) => tip - DOME + Math.sqrt(DOME ** 2 - r * r);
     const front = (r) => { if (r <= SHOULDER) return sphere(r); const k = Math.min(1, (r - SHOULDER) / (R - SHOULDER)); return sphere(SHOULDER) - ((R - SHOULDER) * SHOULDER) / DOME * k - ROUND * (1 - Math.sqrt(1 - k * k)); };
     const back = (r) => tip + BACK[2][1] + ((r - BACK[2][0]) / (R - BACK[2][0])) * (RIM - BACK[2][1]);

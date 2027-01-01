@@ -12,19 +12,11 @@ const SEAT = 3.66, LEDGE = 0.2, SEAL = 0.05;         // [E] the ledge under the 
 const LUG_EASE = 0.12, INSIDE_EASE = 0.07, FLARE = 0.26;        // [R] the lug's rounded long edges; the hollow where its outer side leaves the case
 const COLLARS = [[2.31, 0.9, 1.39], [2.44, 0.96, 0.9], [2.5, 1, 0.4], [2.53, 1.05, 0.4]];       // the collar: [z, share of the way to D.line, its corner radius]
 
-// NOT IN DIMS: read again on Hamilton's fronts, each scaled and centered on its own minute track, and through the two solved cameras.
-const READ = {
-  34: { middle: [16.93, 16.65, 18.75], slopeIn: [14.4, 14.4, 16.2], slopeOut: [15.85, 15.85, 17.68], glass: [13.87, 13.87, 15.6], dialOpen: [13.35, 13.35, 15.0], slopeZ: 3.65, recess: { at: 16.3, r: 1.85, lean: 1 } },
-  30: { middle: [15.08, 14.87, 17.0], slopeOut: [14.1, 14.12, 15.92], slopeZ: 3.65, recess: { at: 14.42, r: 1.85, lean: 1 } },
-};
-/** The lines and heights the head is built on: the size's own, with the figures read again. */
-export const headOf = (size) => ({ ...size.D, ...READ[size.over.across] });
-
 const steps = (from, to, step) => { const n = Math.max(1, Math.round((to - from) / step)); return Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n); };
 const grow = (L, d) => [L[0] + d, L[1] + d, L[2] + d * 1.12];
 
 export default (size) => {
-  const D = headOf(size), run = around(D.middle, D.middleRound), sec = curve(SECTION, [D.middle[0] - D.line[0], 1]), W = sec.length;
+  const { D } = size, run = around(D.middle, D.middleRound), sec = curve(SECTION, [D.middle[0] - D.line[0], 1]), W = sec.length;
   const level = (f) => mix(D.middle, D.line, f), round = (f) => D.middleRound - 0.9 * f;
   /** The flank: s along the case from the middle of side q, h up its section. */
   const flankAt = (q) => surface((s, h) => { const [f, z] = sec.at(h); return [...run.at(level(f), round(f), q, s), z]; }, { b: [0, W] });

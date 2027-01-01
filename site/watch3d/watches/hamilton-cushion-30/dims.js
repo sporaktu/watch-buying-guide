@@ -3,14 +3,14 @@
 import { sizeOf } from '../../families/hamilton-cushion/size.js';
 
 export const D = {
-  middle: [15.03, 14.87, 16.7], middleRound: 2.0,   // [M] 30 across; [R]
+  middle: [15.08, 14.87, 17.0], middleRound: 2.0,   // [M] 30 across; [R]
   line: [14.5, 14.5, 16.05],                        // [R]
-  slopeOut: [13.95, 14.1, 15.8], slopeIn: [12.65, 12.75, 14.35],     // [R]
+  slopeOut: [14.1, 14.12, 15.92], slopeIn: [12.65, 12.75, 14.35],     // [R]
   glass: [12.35, 12.5, 14.15],                      // [R]
   dialOpen: [11.85, 12.05, 13.5],                   // [R]
-  trackOut: [11.65, 11.7, 13.3], trackIn: [10.8, 10.85, 12.35],      // [R]
+  trackOut: [11.57, 11.57, 13.11], trackIn: [10.72, 10.72, 12.15],      // [R]
   backPlate: [14.4, 14.35, 15.9], backFlat: [13.8, 13.75, 15.25],    // [R]
-  backZ: -1.85, middleTop: 2.6, slopeZ: 3.8, ringZ: 5.15,            // [R]
+  backZ: -1.85, middleTop: 2.6, slopeZ: 3.65, ringZ: 5.15,            // [R]
   glassTop: 6.25, glassThick: 1.5, domeR: 98,                        // [R]; [E] thickness
   dialZ: 2.98, dialThick: 0.4, movementThick: 2.5,                   // [R] [S] [S]
   backGlass: 1.0,                                                    // [E]
@@ -19,8 +19,8 @@ export const D = {
   lugTop: [[12.2, 2.45], [13.5, 2.5], [14.9, 2.2], [16.0, 1.35], [16.75, 0.25], [17, -0.8]],    // [R]
   lugUnder: [[12.2, 0.45], [13.4, 0.4], [14.4, -0.05], [15.3, -0.95], [16.1, -1.8], [16.8, -1.6]],      // [R]
   strapW: 16, buckleW: 14, barY: 15.8, barZ: -0.35,                  // [M] [M] [E] [E]
-  crownR: 2.75, crownX0: 15.35, crownX1: 18.4, crownZ: 1.33,         // [R]; [S]
-  minuteLen: 11.2, hourLen: 7.5, subY: -6.45, subR: 3.25,            // [R]; [S]
+  recess: { at: 14.42, r: 1.85, lean: 1 }, crownR: 2.8, crownX0: 15.35, crownX1: 17.55, crownZ: 1.33,         // [R]; [S]
+  minuteLen: 11.0, hourLen: 8.95, subY: -6.6, subR: 3.34,            // [R]
   windowR: 10.15, screwAt: [9.75, 9.75],                             // [R]
 };
 

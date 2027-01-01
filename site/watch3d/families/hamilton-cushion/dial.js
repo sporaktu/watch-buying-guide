@@ -15,24 +15,22 @@ import { SQUARE as SQUARE_30, ROMAN } from './numerals-30.js';
 
 const f = (v) => v.toFixed(5), TAU = 2 * Math.PI;
 
-// NOT IN DIMS: where things stand on the dial [R] Hamilton's fronts at the scales of research/watch3d/hamilton-cushion.md, each line's middle; the 34's from three
+// Where things stand on the dial [R] Hamilton's fronts at the scales of research/watch3d/hamilton-cushion.md, each line's middle; the 34's from three
 // fronts, the 30's from three, within 0.05 mm of each other.
-//   subY      the round's middle. D.subY is ETA's 6.45; the six fronts give 6.57 to 6.63 both for the round and for the pin of its hand
-//   out, in   the middles of the track's two lines, [at 3 and 9, at 12 and 6, corner]: D.trackOut and D.trackIn lie 0.1 to 0.2 mm further out
 //   line, thin, thick   how wide the lines, the minute marks and the five minute marks are
 //   dots, short, long   the small seconds: [distance, radius], [from, to, width], [from, to, width]
 //   rim       the sunk round: where its slope begins and ends. name, swiss: how far the traced words move to lie on the fronts
 const PLACES = {
-  34: { subY: -6.62, out: [12.72, 12.73, 14.24], in: [11.83, 11.8, 13.24], line: 0.116, thin: 0.085, thick: 0.305, dots: [3.667, 0.186], short: [3.425, 3.88, 0.1], long: [2.715, 3.88, 0.138], rim: [4.1, 3.95], figures: 1.237,
+  34: { line: 0.116, thin: 0.085, thick: 0.305, dots: [3.667, 0.186], short: [3.425, 3.88, 0.1], long: [2.715, 3.88, 0.138], rim: [4.1, 3.95], figures: 1.237,
     name: [-0.02, -0.034], swiss: [0.018, -0.004] },
-  30: { subY: -6.6, out: [11.57, 11.57, 13.11], in: [10.72, 10.72, 12.15], line: 0.114, thin: 0.085, thick: 0.28, dots: [2.967, 0.146], short: [2.783, 3.133, 0.091], long: [2.21, 3.14, 0.112], rim: [3.34, 3.24], figures: 1,
+  30: { line: 0.114, thin: 0.085, thick: 0.28, dots: [2.967, 0.146], short: [2.783, 3.133, 0.091], long: [2.21, 3.14, 0.112], rim: [3.34, 3.24], figures: 1,
     name: [-0.027, -0.13], swiss: [0.02, -0.03] },
 };
 const HOLE = [0.7, 0.26];      // [E] the holes for the hour hand's tube and for the small seconds' pin
 const SUNK = 0.1;            // [E] how deep the small seconds lie; its slope is 0.15 wide on the 34 [R]
 const RING = 0.0926;         // [R] from circle to circle: silver 0.0927, black 0.0925, beige 0.0923
 const RISE = { line: 0.035, lume: 0.05, roman: 0.035 };      // [R] about 0.05, from the edges' light in Fratello's macros 24 and 30
-export const placesOf = (size) => PLACES[size.over.across];
+export const placesOf = ({ D, over }) => ({ subY: D.subY, out: D.trackOut, in: D.trackIn, ...PLACES[over.across] });
 
 // ------------------------------------------------------------------------------------------------- the light
 

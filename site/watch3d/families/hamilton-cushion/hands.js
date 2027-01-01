@@ -10,10 +10,9 @@ import { faceOf } from './faces.js';
 
 const DEG = Math.PI / 180, BEAT = 6;      // steps a second: 21,600 beats an hour [S]
 
-// NOT IN DIMS: the hands [R] each hand of Hamilton's fronts turned upright and read row by row, 31.6 to 32.1 px a mm: the 34's from H36139520 and
+// The hands [R] each hand of Hamilton's fronts turned upright and read row by row, 31.6 to 32.1 px a mm: the 34's from H36139520 and
 // H36149710, the 30's from H36109720 and H36109710, the mean of both pictures and both sides. Half widths and heights from the axis: [half width, y].
 // A list is a smooth line; where one ends and the next begins there is a corner. The frame's lines run from the hub up to the point, which ends round.
-// Their reach: hour 9.62 and 8.95, minute 12.05 and 11.0 (D.hourLen 8.3 and 7.5, D.minuteLen 12.35 and 11.2).
 // windows: the fillings, from their foot up; round: the radius of a window's corners. hub: the radius of the hour hand's and of the minute hand's.
 // second: reach, where its point begins, half width, hub, counterweight [distance, radius]
 const HANDS = {

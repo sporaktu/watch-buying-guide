@@ -2,13 +2,12 @@
 // dark seal under it. Its clear faces are seen only by what they reflect.
 import * as THREE from '../../vendor/three.module.js';
 import { builder, cross, sharpAt, unit } from './shape.js';
-import { headOf } from './case.js';
 
 const BEVEL = 0.11, SEAT = 3.68, AROUND = 20, ACROSS = 26;      // [R] the gray line round the edge; [E] the ledge it lies on; the mesh
 
 export default (size) => ({
   async buildCrystal({ M }) {
-    const D = headOf(size), group = new THREE.Group(), mesh = (name, part, material) => { const m = new THREE.Mesh(part.geometry(), material); m.name = name; m.castShadow = m.receiveShadow = false; group.add(m); return m; };
+    const { D } = size, group = new THREE.Group(), mesh = (name, part, material) => { const m = new THREE.Mesh(part.geometry(), material); m.name = name; m.castShadow = m.receiveShadow = false; group.add(m); return m; };
     group.name = 'crystal';
     const ts = Array.from({ length: AROUND * 2 + 1 }, (_, i) => i / AROUND - 1), bevel = [D.glass[0] - BEVEL, D.glass[1] - BEVEL, D.glass[2] - BEVEL * 1.12];
     const dome = (f, s) => (x, y) => { const r = Math.hypot(x, y), k = 1 / Math.sqrt(D.domeR ** 2 - r * r), n = unit([x * k * s, y * k * s, s]); return { p: [x, y, f(r)], n }; };
