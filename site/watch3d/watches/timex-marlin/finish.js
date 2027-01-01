@@ -1,6 +1,7 @@
 // The Marlin's materials beside the kit's (M). index.js makes them once and hands them to every part as F. A part that needs a map of its own
 // clones a material here and adds the map. (A clone of a lifted() material must be lifted again: three.js does not copy it.)
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 
 /** Colours read off the pictures (medians of lit areas), sRGB; research/watch3d/timex-marlin.md. */
 export const COL = {
@@ -19,33 +20,34 @@ export const COL = {
  * watch stands in a tent of white cloth: its steel is bright where it mirrors the sides, darker where it mirrors the camera. So the darkest
  * reflections are lifted to such a room, in neutral greys, while brighter ones keep their own value.
  *   studio, box   the room's middle brightness in the studio and in the display case
- * Night leaves next to no room at all, and there the lift goes with it.
+ * Night leaves next to no room at all, and there the lift goes with it; on the wrist it goes down as the light does (kit/left.js).
  */
 export function lifted(m, studio = 0.16, box = 0.17) {
   m.onBeforeCompile = (s) => {
+    fade(s);
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
         vec3 to = inverseTransformDirection( reflect( - normalize( vViewPosition ), normal ), viewMatrix );
         float round = atan( to.y, to.x ), sides = 1.0 - smoothstep( 0.15, 0.95, abs( to.z ) );
         float room = 0.62 + sides * ( 1.35 + 0.75 * sin( 2.0 * round + 0.9 ) + 0.4 * sin( 5.0 * round + 2.0 ) );
-        float least = room * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
+        float least = room * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity / left ) ) * smoothstep( 0.05, 0.1, envMapIntensity / left ) * left;
         float lit = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
         outgoingLight = mix( vec3( 1.0, 0.992, 0.978 ) * lit, outgoingLight * lit / light, light / lit ); }
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `marlin lifted ${studio} ${box}`;
-  return m;
+  m.customProgramCacheKey = () => `marlin lifted 2 ${studio} ${box}`;
+  return fading(m);
 }
 
 /**
  * Shader line for leather and thread: the light a bright room scatters onto their unlit side, without which the page's lamps leave them nearly black.
- * `keep` is a factor in the shader (the shade in the holes). It goes out at night as the lift does.
+ * `keep` is a factor in the shader (the shade in the holes). It goes out at night as the lift does, so the shader must fade() and its material be fading().
  */
 export const scattered = (keep = '1.0', studio = 0.3, box = 0.36) => `
   #ifdef USE_ENVMAP
-  outgoingLight += diffuseColor.rgb * ${keep} * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
+  outgoingLight += diffuseColor.rgb * ${keep} * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity / left ) ) * smoothstep( 0.05, 0.1, envMapIntensity / left ) * left;
   #endif
   #include <opaque_fragment>`;
 

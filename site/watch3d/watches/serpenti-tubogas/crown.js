@@ -2,6 +2,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { lights, withLight } from './finish.js';
 
 const { PI, cos, sin, min, max, sqrt } = Math, TAU = 2 * PI, C = D.crown;
 const ease = (t) => { t = min(1, max(0, t)); return t * t * (3 - 2 * t); };
@@ -66,12 +67,12 @@ export function stoneMaterial() {
         { float plain = smoothstep( 0.45, 0.7, envMapIntensity ), lit = smoothstep( 0.04, 0.12, envMapIntensity );
           vec3 size = vec3( ${f(STONE.r)}, ${f(STONE.r)}, ${f(STONE.high)} ), n = normalize( ( vStone - vec3( 0.0, 0.0, ${f(STONE.foot)} ) ) / ( size * size ) ), r = reflect( normalize( vStone - vEye ), n );
           float window = smoothstep( 0.95, 0.965, dot( r, normalize( vec3( - 0.45, 0.75, 0.5 ) ) ) ) + 0.5 * smoothstep( 0.975, 0.985, dot( r, normalize( vec3( 0.6, - 0.1, 0.8 ) ) ) );
-          outgoingLight += lit * ( through( vStone, vEye ) * mix( 0.72, 1.0, plain ) + 0.6 * window * ( 1.0 - plain ) ); }
+          outgoingLight += ( dayLeft < 1.0 ? dayLeft : lit ) * ( through( vStone, vEye ) * mix( 0.72, 1.0, plain ) + 0.6 * window * ( 1.0 - plain ) ); }
       #endif
-      #include <opaque_fragment>`)}`;
+      #include <opaque_fragment>`)}`; withLight(s);
   };
-  m.customProgramCacheKey = () => 'serpenti cabochon 3';
-  return m;
+  m.customProgramCacheKey = () => 'serpenti cabochon 5';
+  return lights(m);
 }
 
 function buildCrown({ model, trim }) {

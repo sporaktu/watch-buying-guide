@@ -8,7 +8,8 @@
 //   6. a scene that is always under one of its lights opens in the first, goes to its evening with N, and passes over one it has not got,
 //   7. the wrist is the same after a look at the watch in the open hand, which has a ring of its own,
 //   8. nothing but lume shines without light: under every dark light, and in the night view off the wrist, no part of a watch is far brighter than a white and a
-//      polished ball beside it (watch-glow.mjs), on watches whose metal, dial or rehaut brings a small room of its own.
+//      polished ball beside it (watch-glow.mjs), on watches whose metal, dial or rehaut brings a small room of its own; and by evening and at blue hour the watch's
+//      metal goes down with the light, as the white ball does.
 //
 //   node tools/light-check.mjs http://127.0.0.1:8000/ [watch ids… | all]      SHOTS=/some/folder: a picture of every light in every scene
 // With watch ids (or all of them) only the eighth is checked, on those.
@@ -16,7 +17,7 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { glowing } from './watch-glow.mjs';
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
-const OWN_ROOM = ['tudor-royal-gold', 'patek-6119', 'ug-polerouter', 'tissot-prx-40-quartz', 'land-dweller-40-127334', 'citizen-tsuyosa', 'timex-marlin'];
+const OWN_ROOM = ['tudor-royal-gold', 'patek-6119', 'ug-polerouter', 'tissot-prx-40-quartz', 'land-dweller-40-127334', 'citizen-tsuyosa', 'timex-marlin', 'serpenti-tubogas'];
 const WATCH = 'explorer', AT = '&time=10:08:30&date=2026-12-30';
 
 await lib.run(async () => {
@@ -44,7 +45,9 @@ await lib.run(async () => {
 
     const dark = async (watches, LIGHTS) => {
       const lights = [...Object.keys(LIGHTS).filter((id) => LIGHTS[id].dark), 'night']; checked += watches.length * lights.length;
-      for (const w of watches) { const found = await glowing(page, base, w, lights); for (const l of lights) { const some = found.filter((f) => f[0] === l).sort((a, b) => b[2] - a[2]); if (some.length) { reasons.push(`${w}, ${l}: ${some.length} parts glow, ${some[0][1]} ${some[0][2]} times as bright as the brighter ball`); console.log('FAIL', reasons.at(-1)); } } if (!found.length) console.log(`${w}: nothing but its lume shines in the dark`); }
+      for (const w of watches) { const found = await glowing(page, base, w, lights); for (const l of lights) { const some = found.filter((f) => f[0] === l).sort((a, b) => b[2] - a[2]); if (!some.length) continue; const whole = some.find((f) => !f[1]), glow = some.filter((f) => f[1]);
+        reasons.push(`${w}, ${l}: ${[whole && `its metal keeps ${whole[2]} times as much of its daylight as a white ball beside it`, glow.length && `${glow.length} parts glow, ${glow[0][1]} ${glow[0][2]} times as bright as the brighter ball`].filter(Boolean).join('; ')}`); console.log('FAIL', reasons.at(-1)); }
+        if (!found.length) console.log(`${w}: it goes down with the light, and nothing but its lume shines in the dark`); }
     };
     const done = () => { same('no error in all of it', faults(), []); console.log(reasons.length ? `${reasons.length} of ${checked} failed` : `all ${checked} hold`); return reasons.length ? 1 : 0; };
 

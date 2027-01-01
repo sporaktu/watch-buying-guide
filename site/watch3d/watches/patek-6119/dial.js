@@ -4,6 +4,7 @@
 // One canvas holds the print of both, as coverage only: the shader lays the ink's colour over the metal, so that white print on the dark
 // dial stays white paint and does not turn into a mirror. Grain, brushing and turning are slopes worked out for each pixel.
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 import { lathe, merge, rng } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
 import { kept } from '../../kit/kept.js';
@@ -71,7 +72,7 @@ function metalOf(F, D, map, grain, white) {
   const m = new THREE.MeshPhysicalMaterial({ color: F.L.dial, map, metalness: white ? 0.6 : 0.5, roughness: white ? 0.4 : 0.46, anisotropy: white ? 1 : 0 });
   const ink = new THREE.Color(F.L.ink), f = (v) => v.toFixed(4);
   m.onBeforeCompile = (s) => {
-    s.uniforms.uGrain = { value: grain }; s.uniforms.uInk = { value: ink };
+    s.uniforms.uGrain = { value: grain }; s.uniforms.uInk = { value: ink }; fade(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt; varying vec3 vAtX, vAtY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position.xy; vAtX = normalMatrix * vec3( 1.0, 0.0, 0.0 ); vAtY = normalMatrix * vec3( 0.0, 1.0, 0.0 );');
     s.fragmentShader = s.fragmentShader
@@ -114,11 +115,11 @@ function metalOf(F, D, map, grain, white) {
           float low = max( min( outgoingLight.r, min( outgoingLight.g, outgoingLight.b ) ), 0.0 );      // the page's tone curve would tint a dark grey: give back what it takes
           outgoingLight += smoothstep( 0.05, 0.1, envMapIntensity ) * 0.8 * ( low < 0.04 ? sqrt( low / 6.25 ) - low : 0.04 );
           // the studio's room is bluish and the display case's neutral and dimmer: the charcoal is brought to the same grey in both
-          outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 1.75, 1.9, 1.9 ), vec3( 0.97, 0.9, 0.86 ), step( 0.6, envMapIntensity ) ), ( 1.0 - inked ) * smoothstep( 0.05, 0.1, envMapIntensity ) );` : ''} }
+          outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 1.75, 1.9, 1.9 ), vec3( 0.97, 0.9, 0.86 ), step( 0.6, envMapIntensity / left ) ), ( 1.0 - inked ) * smoothstep( 0.05, 0.1, envMapIntensity ) );` : ''} }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `6119 dial ${white}`;
-  return m;
+  m.customProgramCacheKey = () => `6119 dial 2 ${white}`;
+  return fading(m);
 }
 
 /** Flat facets from corner points: faces are lists of indices, anticlockwise seen from outside. */
