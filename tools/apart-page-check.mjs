@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// Checks the views of a watch taken apart as a reader has them (docs/watch3d-apart.md), in headless Chromium with real pointer and touch
+// events. What the parts are, and that none stands in another, is looked at by tools/apart-check.mjs in plain node. It fails unless
+//   1. nothing of it is fetched or shown without the address's `parts`, nor with it on the wrist;
+//   2. exploded: the watch comes apart by itself, the slider puts it together and takes it apart, and the whole watch is then where it was;
+//   3. a part under the mouse, and one tapped, says its name and the maker's number; Names writes them on the parts;
+//   4. table: a drag slides the table, and the names are there;
+//   5. movement: a drag on the rotor turns it, one beside it turns the movement, and Camera's Free, Out of the way and Hidden work;
+//   6. on the wrist the watch is whole again and the address says so; on a phone a finger taps and slides;
+//   7. nothing is reported as an error.
+//
+//   node tools/apart-page-check.mjs http://127.0.0.1:8000/ [<dir for pictures>]      (settings: see tools/watch3d-browser.mjs)
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
+const WATCH = 'farer-resolute-iii', TIME = 'time=10:09:36&date=2026-12-30';
+
+await lib.run(async () => {
+  const [url, dir, ...more] = process.argv.slice(2);
+  if (!url || more.length) throw new lib.UsageError('usage: node tools/apart-page-check.mjs <site-url> [<dir for pictures>]');
+  const base = url.replace(/\/?$/, '/'), reasons = []; if (dir) mkdirSync(dir, { recursive: true });
+  const check = (ok, words, why = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${words}${ok || !why ? '' : ` (${why})`}`); if (!ok) reasons.push(words); return ok; };
+
+  await lib.withPage({ width: 1440, height: 900 }, async (page) => {
+    const ev = (x) => page.evaluate(x), settle = (ms = 500) => page.frames(4, ms);
+    const open = async (q) => { await page.goto(`${base}watch/${WATCH}/?${q}`); const s = await page.waitForWatch(); if (!s.ready) throw new Error(`${q}: ${s.why}`); await settle(600); };
+    const until = async (x, ms = 40000) => { for (const t = Date.now(); Date.now() - t < ms; await lib.sleep(80)) if (await ev(`!!(${x})`)) return true; return false; };
+    const shot = async (name) => { const png = await page.screenshot(); if (dir) writeFileSync(path.join(dir, `${name}.png`), png); return png; };
+    const picture = async (name) => {
+      await ev(`(() => { const s = document.createElement('style'); s.id = 'bare'; s.textContent = 'body *{visibility:hidden!important;transition:none!important}canvas.watch3d{visibility:visible!important}'; document.head.append(s); })()`);
+      await page.frames(3, 60); const png = await page.screenshot(); await ev(`document.getElementById('bare').remove()`); if (dir && name) writeFileSync(path.join(dir, `${name}.png`), png); return lib.readPng(png);
+    };
+    const much = (a, b) => lib.diffStats(a, b).over8;
+    const way = () => ev(`document.querySelector('.apart')?.dataset.way || null`), fetched = () => ev(`performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/(apart|solids|g101)[^/]*$/.test(n)).map((n) => n.split('/').pop()).join(' ')`);
+    const slide = (v) => ev(`(() => { const s = document.querySelector('.apart-slide'); s.value = ${v * 1000}; s.dispatchEvent(new Event('input', { bubbles: true })); })()`), amount = () => ev(`document.querySelector('.apart-slide').value / 1000`);
+    const mouse = (type, x, y, o = {}) => page.send('Input.dispatchMouseEvent', { type, x, y, button: 'none', ...o });
+    const press = async (x, y) => { await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); await mouse('mouseReleased', x, y, { button: 'left', clickCount: 1 }); await settle(200); };
+    const drag = async (x, y, dx, dy, round = null) => { await mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }); for (let i = 1; i <= 20; i++) { const [u, v] = round ? round(i / 20) : [x + dx * i / 20, y + dy * i / 20]; await mouse('mouseMoved', u, v, { button: 'left', buttons: 1 }); await lib.sleep(16); } const [u, v] = round ? round(1) : [x + dx, y + dy]; await mouse('mouseReleased', u, v, { button: 'left', clickCount: 1 }); await settle(500); };
+    const card = () => ev(`(() => { const c = document.querySelector('.apart-card'); return c && !c.hidden ? c.innerText.replace(/\\s+/g, ' ').trim() : ''; })()`);
+    const stage = () => ev(`(() => { const b = document.querySelector('.apart').getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })()`);
+    const written = () => ev(`[...document.querySelectorAll('.apart-names span')].filter((s) => !s.hidden && s.offsetWidth && !s.parentNode.hidden).length`);
+    /** A place with a part that says its name: looked for with the mouse over the middle of the picture. */
+    const findPart = async () => { const [X, Y, W, H] = await stage(); for (let j = 1; j < 8; j++) for (let i = 1; i < 12; i++) { const x = X + W * i / 12, y = Y + H * (0.12 + 0.72 * j / 8); await mouse('mouseMoved', x, y); await page.frames(2, 40); const c = await card(); if (/part \d/.test(c)) return [x, y, c]; } return null; };
+
+    // 1
+    await open(`wrist=0&${TIME}`); await settle(1500); const plain = await picture('whole');
+    check(await way() === null && await fetched() === '', 'without `parts` in the address nothing of it is fetched or shown', await fetched());
+    await open(`parts=exploded`); await settle(2500); check(await way() === null && await fetched() === '', 'nor on the wrist', await fetched());
+
+    // 2
+    await open(`wrist=0&parts=exploded`); check(await until(`document.querySelector('.apart')?.dataset.way === 'exploded'`), 'parts=exploded shows it'); const early = await amount();
+    check(await until(`document.querySelector('.apart-slide').value === '1000'`, 20000) && early < 0.95, 'the watch comes apart by itself', `${early}, then ${await amount()}`); await settle(800); const far = await picture('exploded');
+    await slide(0.5); await settle(500); const half = await picture('exploded-half'); await slide(0); await settle(700); const shut = await picture('exploded-together');
+    check(much(far, half) > 3 && much(half, shut) > 3, 'the slider takes it apart and puts it together', `${much(far, half).toFixed(1)}%, ${much(half, shut).toFixed(1)}%`);
+    await open(`wrist=0&parts=exploded&${TIME}`); await until(`document.querySelector('.apart')`); await slide(0); await settle(600); { const d = much(plain, await picture('together-fixed')); check(d < 12, `put together, it stands where the watch stands (${d.toFixed(1)}% differs)`); }
+
+    // 3
+    await slide(1); await settle(800); { const p = await findPart(); if (check(!!p, 'a part under the mouse says its name and the maker\'s number', await card())) { console.log(`     ${p[2]}`); await press(p[0], p[1]); await mouse('mouseMoved', 5, 5); await settle(300); check(/part \d/.test(await card()), 'and keeps saying it once pressed', await card()); await shot('named'); } }
+    await ev(`document.querySelector('.apart-all').click()`); await settle(500); { const n = await written(); check(n > 12, `Names writes them along the watch (${n})`, `${n}`); await shot('exploded-names'); }
+
+    // 4
+    await open(`wrist=0&parts=table&${TIME}`); check(await until(`document.querySelector('.apart')?.dataset.way === 'table'`), 'parts=table shows them on the table'); await settle(1200); { const a = await picture('table'); await ev(`document.querySelector('.apart-all').click()`); await settle(500); const n = await written(); check(n > 50, `its parts have their names (${n})`, `${n}`); await shot('table-names');
+      const [X, Y, W, H] = await stage(); for (let k = 0; k < 5; k++) await mouse('mouseWheel', X + W / 2, Y + H / 2, { deltaX: 0, deltaY: -300 }); await settle(1500); const b = await picture(); await drag(X + W / 2, Y + H / 2, 160, 60); const c = await picture('table-near'); check(much(a, b) > 3 && much(b, c) > 3, 'the wheel goes nearer and a drag slides it', `${much(a, b).toFixed(1)}%, ${much(b, c).toFixed(1)}%`); }
+
+    // 5
+    await open(`wrist=0&parts=movement&rotor=180&${TIME}`); check(await until(`document.querySelector('.apart')?.dataset.way === 'movement'`), 'parts=movement shows the movement by itself'); await settle(1500);
+    const says = () => ev(`new URLSearchParams(location.search).get('rotor')`), set = async (name) => { await ev(`document.querySelector('.r-low [data-id="camera"]')?.getAttribute('aria-expanded') === 'true' || document.querySelector('.r-low [data-id="camera"]').click()`); await settle(400); await ev(`[...document.querySelectorAll('#roomCamera [data-rotor] .sm-tile')].find((t) => t.textContent.trim() === ${JSON.stringify(name)})?.click()`); await settle(1800); };
+    { const [X, Y, W, H] = await stage(), cx = X + W / 2, cy = Y + H / 2, r = Math.min(W, H) * 0.24; let hit = null;
+      for (const d0 of [90, 0, 180, 270]) { const at = (k) => { const d = (d0 + 70 * k) * Math.PI / 180; return [cx + r * Math.cos(d), cy + r * Math.sin(d)]; }, a = await picture(), [x, y] = at(0); await drag(x, y, 0, 0, at); const now = await says(); if (now !== '180') { hit = [now, much(a, await picture('movement-rotor'))]; break; } }
+      check(!!hit && hit[1] > 0.3, `a drag on the rotor turns it (from 180 to ${hit && hit[0]})`, 'nowhere did it move'); const s = await says(), a = await picture(); await drag(X + W * 0.06, Y + H * 0.3, 160, 0); check(await says() === s && much(a, await picture('movement-turned')) > 3, 'one beside it turns the movement'); }
+    { const a = await picture(); await set('Out of the way'); const b = await picture('movement-clear'); check(await says() === 'clear' && much(a, b) > 1, 'Out of the way parks it', await says()); await set('Hidden'); const c = await picture('movement-hidden'); check(await says() === 'hidden' && much(b, c) > 0.5, 'Hidden takes it off', await says()); await set('Free'); check(await says() === null && await way() === 'movement', 'Free lets it go', await says()); }
+    await ev(`[...document.querySelectorAll('#roomCamera .sm-tile, #roomCamera button')].find((t) => t.textContent.trim() === 'Front')?.click()`); await settle(1800); await picture('movement-dial-side');
+
+    // 6
+    await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => /view on wrist/i.test(x.textContent + (x.getAttribute('aria-label') || '')) && x.getClientRects().length); b?.click(); })()`); await until(`!document.querySelector('.apart')`, 15000); await settle(1500);
+    check(await way() === null && !await ev(`new URLSearchParams(location.search).get('parts')`), 'on the wrist the watch is whole again, and the address says so', await ev('location.search')); await shot('wrist');
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+    await open(`wrist=0&parts=exploded&${TIME}`); await until(`document.querySelector('.apart')`); await slide(1); await settle(1000); await shot('phone');
+    { const [X, Y, W, H] = await stage(); let c = ''; for (let j = 2; j < 14 && !c; j++) for (let i = 3; i < 8 && !c; i++) { const q = [{ x: X + W * i / 10, y: Y + H * j / 18, id: 1 }]; await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: q }); await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.frames(3, 80); c = await card(); } check(!!c, `on a phone a tap names a part (${c})`, 'none'); await shot('phone-named');
+      const b = await ev(`(() => { const r = document.querySelector('.apart-slide').getBoundingClientRect(), n = document.querySelector('.apart-all').getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width, r.height, n.height]; })()`); check(b[3] >= 44 && b[4] >= 44, 'the slider and Names are 44 px high', `${b[3]}, ${b[4]}`);
+      await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0] + b[2] - 12, y: b[1], id: 1 }] }); for (let i = 1; i <= 16; i++) { await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b[0] + b[2] - 12 - (b[2] - 24) * 0.6 * i / 16, y: b[1], id: 1 }] }); await lib.sleep(16); } await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(500); const a = await amount(); check(a > 0.25 && a < 0.55, `a finger on the slider puts it together (${a})`); await shot('phone-half'); }
+
+    const bad = page.messages.filter((m) => m.kind !== 'warning'); check(!bad.length, 'no errors', bad.map((m) => m.text).join('; ').slice(0, 400));
+  });
+  console.log(reasons.length ? `\nFAILED: ${reasons.length}` : '\nAll passed.');
+  return reasons.length ? 1 : 0;
+});

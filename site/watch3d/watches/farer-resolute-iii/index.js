@@ -145,8 +145,9 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   let parts = null, making = null;
   const whole = () => [...Object.values(built), worn].map(p => p.group);
   const apart = {
-    /** The parts, laid in the watch's group but not shown yet. pause(): awaited as they are made. */
-    make: (pause) => (making ||= import('./apart.js').then(mod => mod.makeParts({ built, worn, M, watch: group, frozen, pause })).then((p) => {
+    /** The parts, laid in the watch's group but not shown yet. join: brings a file by its path from kit/ (kit/load.js), which an import() here would have
+     *  fetched ahead with the watch's own files. pause(): awaited as they are made. */
+    make: (join, pause) => (making ||= join('../watches/farer-resolute-iii/apart.js').then(mod => mod.makeParts({ built, worn, M, watch: group, frozen, pause })).then((p) => {
       if (disposed) { p.dispose(); return null; }
       parts = p; parts.root.visible = false; group.add(parts.root); return parts;
     }).catch((err) => { making = null; throw err; })),

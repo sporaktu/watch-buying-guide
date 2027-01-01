@@ -103,7 +103,7 @@ for (const [id, L] of Object.entries(LISTS)) {
   // ---- 4. to 6. the watch taken apart
   const mod = await import(path.join(W, 'watches', id, 'index.js')), built = await S.buildAt(mod, S.versionsOf(mod.about)[0], { makeMaterials, renderer: makeRenderer(), camera: new T.PerspectiveCamera(), frozen: true });
   for (const w of built.report.warnings || []) if (!/^dial: the print/.test(w)) bad(`${id}: ${w}`);      // node's canvases draw nothing, so the print cannot be read back
-  const api = await built.apart.make(async () => {}), camera = new T.PerspectiveCamera(); camera.position.set(0, 0, 150); built.apart.show(true);
+  const api = await built.apart.make((p) => import(path.join(W, 'kit', p)), async () => {}), camera = new T.PerspectiveCamera(); camera.position.set(0, 0, 150); built.apart.show(true);
   for (const i of api.items) if (!i.name) bad(`${id}: a part has no name`);
   if (new Set(api.items.map((i) => i.n || i.name)).size !== api.items.length) bad(`${id}: two parts have the same number or name`);
   const ofCalibre = api.items.filter((i) => i.calibre), count = L.lines.reduce((s, [, k]) => s + k, 0);

@@ -370,6 +370,7 @@ async function main() {
     'kit/stage': path.join(SITE, 'watch3d', 'kit', 'stage.js'),
     'kit/compare': path.join(SITE, 'watch3d', 'kit', 'compare.js'),
     'kit/sharp': path.join(SITE, 'watch3d', 'kit', 'sharp.js'),
+    'kit/apart-page': path.join(SITE, 'watch3d', 'kit', 'apart-page.js'),
     'kit/baked': path.join(SITE, 'watch3d', 'kit', 'baked.js'),
     'kit/wrist': path.join(SITE, 'watch3d', 'kit', 'wrist.js'),
     'kit/wrist-shirt': path.join(SITE, 'watch3d', 'kit', 'wrist-shirt.js'),
@@ -397,6 +398,8 @@ async function main() {
   }
   for (const id of watchIds) {
     watch3dEntries[`watches/${id}/index`] = path.join(SITE, 'watch3d', 'watches', id, 'index.js');
+    // Its parts, where it can be taken apart: brought by kit/load.js's join(), only when they are asked for.
+    if (existsSync(path.join(SITE, 'watch3d', 'watches', id, 'apart.js'))) watch3dEntries[`watches/${id}/apart`] = path.join(SITE, 'watch3d', 'watches', id, 'apart.js');
   }
 
   const prints = stamped ? computePrints() : {};

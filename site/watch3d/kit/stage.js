@@ -2334,7 +2334,7 @@ export async function mount(container, options = {}) {
       if (!taken) {
         const kit = await join('./apart-page.js'); if (late()) return false;
         let from = performance.now();
-        const parts = await was.apart.make(async () => { if (raf && performance.now() - from > 6) { await new Promise(done => setTimeout(done)); from = performance.now(); } });
+        const parts = await was.apart.make(join, async () => { if (raf && performance.now() - from > 6) { await new Promise(done => setTimeout(done)); from = performance.now(); } });
         if (late() || !parts) return false;
         if (later.waiting) { if (raf) await later.ready; else later.finish(); if (late()) return false; }      // the watch's own movement first
         const page = await kit.openParts({ parts, container, canvas, camera, controls, home, key, scene, VIEWS, frame: () => framed() || { x: 0, y: 0, w: width, h: height }, fit: () => fit, place: placeAt,
