@@ -19,13 +19,13 @@ const { Z } = P, O = [0, 0], LEVEL = 1.74;                     // the bridge's t
  *  throws back under a ceiling, before the pattern's own light and dark are laid on it (as the Octo's movement does). The shade of movement-shade.js
  *  (mvAir, and mvLit for the rotor's own shadow) is taken off first and laid on again after, or the ceiling would level it out. */
 function calm(m, knee, span, tone = '1.0') {
-  const base = m.onBeforeCompile, key = m.customProgramCacheKey();
-  m.onBeforeCompile = (s, r) => { base.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{
-    vec3 thrown = outgoingLight / ( ${tone} * max( mvAir, 0.04 ) ); float top = max( thrown.r, max( thrown.g, thrown.b ) ), over = max( top - ${knee.toFixed(3)}, 0.0 );
-    if ( over > 0.0 ) outgoingLight *= ( ${knee.toFixed(3)} + ${span.toFixed(3)} * ( 1.0 - exp( - over / ${span.toFixed(3)} ) ) ) / top; }
+  const base = m.onBeforeCompile, key = m.customProgramCacheKey(), cap = { value: new THREE.Vector2(knee, span) };      // values, not text: metals of one kind share a program
+  m.onBeforeCompile = (s, r) => { base.call(m, s, r); s.uniforms.uCalm = cap; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uCalm;').replace('#include <opaque_fragment>', `{
+    vec3 thrown = outgoingLight / ( ${tone} * max( mvAir, 0.04 ) ); float top = max( thrown.r, max( thrown.g, thrown.b ) ), over = max( top - uCalm.x, 0.0 );
+    if ( over > 0.0 ) outgoingLight *= ( uCalm.x + uCalm.y * ( 1.0 - exp( - over / uCalm.y ) ) ) / top; }
   outgoingLight *= 0.45 + 0.55 * mvLit;
   #include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => `${key}-calm${knee}-${span}-${tone}`; return m;
+  m.customProgramCacheKey = () => `${key}-calm${tone}`; return m;
 }
 /** The openings between a wheel's spokes, their corners at the rim rounded by `soft`: the spokes widen into it. */
 function spokes(r0, r1, n, wide, soft, phase) {
