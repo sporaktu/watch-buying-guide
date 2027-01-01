@@ -1,6 +1,7 @@
-// The open hand's skin, worked out before it is asked for, on a thread of its own (kit/work.js): it takes a second and a half
-// on a fast computer and several on a phone, and the page would stand still for as long. wrist.js asks for it once the watch
-// is on the wrist, and waits for it if the hand is wanted sooner. Without a worker it is worked out when it is wanted.
+// The arm's skin and the open hand's, worked out before they are asked for, on a thread of their own (kit/work.js): each takes a
+// second and a half on a fast computer and several on a phone, and the page would stand still for as long. A page that opens on the
+// wrist asks for the arm while the watch is still being built (soonOn() in wrist.js); wrist.js asks for the hand once the watch
+// is on the wrist, and waits for it if it is wanted sooner. Without a worker each is worked out when it is wanted.
 
 import { rng, work, moduleAt } from './work.js';
 import { MAN, makeArm } from './wrist-arm.js';
@@ -11,6 +12,13 @@ export async function makeOpen(is) {
   const form = is === 'f' ? (await import(moduleAt('./wrist-woman.js', import.meta.url))).WOMAN : MAN, mesh = makeArm(open(form)).armMesh(), palm = palmMap(rng(PALM_SEED));
   return { value: { mesh, palm }, transfer: [...['position', 'normal', 'finger', 'open', 'index'].map((n) => mesh[n].buffer), palm.data.buffer] };
 }
+export const SKIN_SEED = 5;
+/** In the worker: { mesh: the armMesh() of the arm that wears the watch, maps: its skinMaps() }; without the mesh, for a hand that is round something, { maps }. */
+export async function makePlain(is, round) {
+  const form = is === 'f' ? (await import(moduleAt('./wrist-woman.js', import.meta.url))).WOMAN : MAN, arm = makeArm(form), mesh = round ? null : arm.armMesh(), maps = arm.skinMaps(rng(SKIN_SEED));
+  return { value: { mesh, maps }, transfer: [...(mesh ? ['position', 'normal', 'finger', 'open', 'index'].map((n) => mesh[n].buffer) : []), ...[maps.under, maps.tone, maps.grain].map((a) => a.buffer)] };
+}
+export const plainAhead = (is, round) => work(moduleAt('./wrist-ahead.js', import.meta.url), 'makePlain', [is, round], { fallback: () => null }).catch(() => null);
 /** In the worker: the hand that holds the cup of the scene `latte`, and the cup: gripped() of wrist-latte.js. */
 export async function makeGrip(is) {
   const [form, L] = await Promise.all([is === 'f' ? import(moduleAt('./wrist-woman.js', import.meta.url)).then((m) => m.WOMAN) : MAN, import(moduleAt('./wrist-latte.js', import.meta.url))]), value = L.gripped(makeArm(L.grip(form, is)), is);
