@@ -101,6 +101,7 @@ Frame: +Z out of the dial, +Y 12, +X 3, z = 0 the underside of the mid-case. All
   Watch no. 7. Seen from behind, 12 up: rotor centre (7.47, 1.67) radius 6.99, balance (4.2, -9.3).
 - Its heights (measured 2026-12-31 on the same tilted picture, no sheet of the K2 is public): the rotor is 2.0 deep at its rim and lies level with the
   bridges, its well 2.1 deep; the table is in the watch's NOTES.md [R]. https://www.horage.com/k2 gives the calibre as 2.9, 3.3 or 3.6 high by complication [M].
+  Its bridges are black gold plated [M, same page] and look anthracite on every photograph of a real watch; the product pages' pale ones are renders.
 
 ## Wording
 Dial: HORAGE / K2-DATE / CHRONOMETER / OFFICIALLY CERTIFIED / BIEL / BIENNE. Bezel: 15, 30, 45. Back ring: as above; SG0000 is the serial on the

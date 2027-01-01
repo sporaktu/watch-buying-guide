@@ -48,7 +48,7 @@ export const AT = {
 };
 export const R = {
   edge: 15.25,          // the bridges' rim: 15.25 to 15.4 on the pictures' scale, where the maker gives 30 across
-  well: 7.66, rotor: 7.42, pit: 5.17, barrel: 6.3, centre: 3.8, third: 3.77, fourth: 2.88, escape: 2.2, balance: 4.35, winder: 2.15, reverser: 3.5,
+  well: 7.66, rotor: 7.42, pit: 5.17, barrel: 6.3, centre: 3.8, third: 3.77, fourth: 2.88, escape: 2.2, balance: 4.35, winder: 2.22, reverser: 3.57,
 };
 const E = R.edge, W = (a0, a1) => arcPts(R.well, a0, a1, AT.rotor, 2.5);
 
