@@ -129,12 +129,27 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   group.add(worn.group);
   account(worn);
   let asked = 0, disposed = false;
+  // The watch taken apart (apart.js, kit/apart.js), made when it is first asked for. While its parts are shown the watch itself is not.
+  let parts = null, making = null;
+  const whole = () => [...Object.values(built).flatMap(p => [p.group, p.below]), worn.group].filter(Boolean);
+  const apart = {
+    /** The parts, laid in the watch's group but not shown yet. join: brings a file by its path from kit/ (kit/load.js), which an import() here would have
+     *  fetched ahead with the watch's own files. pause(): awaited as they are made. */
+    make: (join, pause) => (making ||= join('../watches/farer-pembroke-iii/apart.js').then(mod => mod.makeParts({ built, worn, M, watch: group, frozen, pause })).then((p) => {
+      if (disposed) { p.dispose(); return null; }
+      parts = p; parts.root.visible = false; group.add(parts.root); return parts;
+    }).catch((err) => { making = null; throw err; })),
+    show(on) { for (const g of whole()) g.visible = !on; if (parts) parts.root.visible = on; },
+    /** Put away: another strap is put on, and its parts are others. */
+    drop() { apart.show(false); if (parts) parts.dispose(); parts = making = null; },
+  };
   const setStrap = async (id) => {
     if (!STRAPS[id]) return false;
     const ticket = ++asked;
     if (worn.id === id) return true;
     const next = await wear(id);
     if (ticket !== asked || disposed) { release(next.group); return false; }
+    if (making) { await making.catch(() => null); apart.drop(); }
     release(worn.group);
     worn = next;
     group.add(worn.group);
@@ -144,12 +159,13 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
 
   const tick = (date, dt, camera) => {
     for (const part of [...Object.values(built), ...Object.values(worn.parts)]) if (part.tick) part.tick(date, dt, camera);
+    if (parts) parts.tick(date, dt, camera);
   };
 
   // The stage frees the group, the strap worn included; a strap still being built is freed when it is ready.
-  const dispose = () => { disposed = true; asked++; };
+  const dispose = () => { disposed = true; asked++; if (parts) parts.dispose(); };
   return {
-    group, tick, press: [], report, dispose, setStrap,
+    group, tick, press: [], report, dispose, setStrap, apart,
     get strap() { return worn.id; },
   };
 }
