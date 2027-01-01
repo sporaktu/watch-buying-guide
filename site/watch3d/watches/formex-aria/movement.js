@@ -74,20 +74,22 @@ export function buildMovement({ M, tooth, frozen }) {
   };
   const steel = (color, roughness) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness });
   const purple = K.ruby.clone(); purple.color.set(0x560c3a); purple.emissive.set(0x3c062a); purple.emissiveIntensity = 0.3;   // these stones are purple, not red
+  // The movement's grays are neutral to cool and lighter than the titanium round them (three photographs: Monochrome 01 and 07, A Blog to Watch 13); the
+  // display case's lamps are warm, so the colours here lean the other way.
   const mats = {
-    top: K.brushed({ color: 0x9b958c, angle: up, roughness: 0.5, fine: 0.045, tone: 0.26, relief: 0.07, glare }),
-    bevel: steel(0xc6c2bc, 0.1), field: grained(0x928c84, 0.56, 0.4), floor: grained(0x6e6a64, 0.6, 0.45), wall: steel(0x4e4b47, 0.34),
-    screw: steel(0x9f9a93, 0.2),
-    satin: K.brushed({ color: 0x99948c, angle: 0.5, roughness: 0.4, glare }), polished: M.polished, shadow: K.shadow,
-    gold: K.gold, ruby: purple, cap: K.grain({ color: 0xbcb7af, roughness: 0.36, centre: AT.balance, glare }),
+    top: K.brushed({ color: 0xb2b6bf, angle: up, roughness: 0.5, fine: 0.045, tone: 0.26, relief: 0.07, glare }),
+    bevel: steel(0xc8cad0, 0.1), field: grained(0x9da1aa, 0.56, 0.4), floor: grained(0x7c7f87, 0.6, 0.45), wall: steel(0x5a5c62, 0.34),
+    screw: steel(0xa9abb1, 0.2),
+    satin: K.brushed({ color: 0xa6a9b1, angle: 0.5, roughness: 0.4, glare }), polished: M.polished, shadow: K.shadow,
+    gold: K.gold, ruby: purple, cap: K.grain({ color: 0xc2c5cc, roughness: 0.36, centre: AT.balance, glare }),
   };
   const spare = {
-    gilt: K.grain({ color: 0xd2a656, roughness: 0.32, ownCentre: true, glare: 0.3 }), black: K.grain({ color: 0x4c4844, roughness: 0.3, ownCentre: true, glare }),
+    gilt: K.grain({ color: 0xcfae6e, roughness: 0.32, ownCentre: true, glare: 0.3 }), black: K.grain({ color: 0x4c4d50, roughness: 0.3, ownCentre: true, glare }), toothed: K.grain({ color: 0xa3a7b0, roughness: 0.42, ownCentre: true, glare }),
     silicon: new THREE.MeshPhysicalMaterial({ color: 0x2f6f96, metalness: 0.75, roughness: 0.16, iridescence: 0.45, iridescenceIOR: 1.8, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 260 }),
-    balance: K.brushed({ color: 0x777470, angle: 0.4, roughness: 0.34, glare: 0.3 }),
-    tungsten: K.brushed({ color: 0xb7b1a8, angle: up, roughness: 0.5, fine: 0.045, tone: 0.2, glare }), tungstenField: grained(0xa9a49c, 0.55, 0.32), tungstenWall: K.brushed({ color: 0xa09b93, angle: 0, roughness: 0.36, fine: 0.045, tone: 0.16, glare: 0.2 }),
+    balance: K.brushed({ color: 0x7c7e84, angle: 0.4, roughness: 0.34, glare: 0.3 }),
+    tungsten: K.brushed({ color: 0xcdd0d8, angle: up, roughness: 0.5, fine: 0.045, tone: 0.2, glare }), tungstenField: grained(0xbcc0c9, 0.55, 0.32), tungstenWall: K.brushed({ color: 0xa9acb4, angle: 0, roughness: 0.36, fine: 0.045, tone: 0.16, glare: 0.2 }),
   };
-  for (const m of [mats.top, mats.field, mats.floor, mats.satin, mats.cap, spare.tungsten, spare.tungstenField, spare.tungstenWall, spare.balance]) calm(m);
+  for (const m of [mats.top, mats.field, mats.floor, mats.satin, mats.cap, spare.tungsten, spare.tungstenField, spare.tungstenWall, spare.balance, spare.toothed]) calm(m);
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const put = (p, top, edge = 'bevel') => { still[top].push(p.top); still[edge].push(p.edge); };
   const fix = (at, r, z0, z1, deg) => { const s = screw(at, r, z0, z1, deg, { slot: 0.13 }); still.screw.push(s.head); still.shadow.push(s.slot); };
@@ -175,15 +177,24 @@ export function buildMovement({ M, tooth, frozen }) {
   spring.position.set(...AT.balance, 0); spring.rotation.z = STUD_ANGLE; group.add(spring);
 
   // the automatic's wheels in their recess
-  const reverser = turner(AT.rotor, 'reversing wheel', spare.black, { r: R.reverser, teeth: 76, depth: 0.24, spokes: 0, z0: Z.drive[0], z1: Z.drive[1], bevel: 0.03 });
+const reverser = turning(AT.rotor, 'reversing wheel');
+  {
+    // a flat satin disc; the rotor is held on it by its two screws, whose threaded holes are all that stays when the rotor is taken off
+    const top = Z.drive[1], bored = [], rims = [], on = (g, mat, name) => add(g, mat, name, reverser).geometry.rotateZ(S.ROTOR_REST * DEG);
+    for (const p of S.ROTOR_SCREWS) { bored.push(disc(0.34, top + 0.006, p, 28)); rims.push(...both(plate(ring(0.44, p, 28), { holes: [ring(0.34, p, 28)], z0: top - 0.02, z1: top + 0.014, bevel: 0.01 }))); }
+    on(centred(join(both(wheel({ r: R.reverser, teeth: 76, depth: 0.24, spokes: 0, z0: Z.drive[0], z1: top, bevel: 0.03 }))), [0, 0]), spare.toothed, 'reversing wheel');
+    on(join(bored), K.shadow, 'threaded holes'); on(join(rims), M.polished, 'threaded holes, rims');
+  }
   const winder = turner(AT.winder, 'winding wheel', spare.gilt, { r: 2.1, teeth: 44, depth: 0.24, spokes: 0, z0: Z.winder[0], z1: Z.winder[1], bevel: 0.03 });
   {
     const w = Z.winder[1], d = Z.drive[1], on = (at, r, hole, z0, z) => both(plate(ring(r, at, 56), { holes: hole ? [ring(hole, at, 48)] : [], z0: z0 - 0.05, z1: z, bevel: 0.04 }));
     still.shadow.push(disc(1.45, w + 0.015, AT.winder, 56)); still.polished.push(...on(AT.winder, 1.5, 1.37, w, w + 0.1), ...on(AT.winder, 1.08, 0.96, w, w + 0.12));
     still.gold.push(...on(AT.winder, 0.76, 0.52, w, w + 0.15)); fix(AT.winder, 0.49, w - 0.05, w + 0.14, 8);
-    // the rotor's bearing, down in the notch of the rotor: outer race, balls, inner race, screw
-    still.shadow.push(disc(1.45, d + 0.015, AT.rotor, 48)); still.polished.push(...on(AT.rotor, 1.5, 1.34, d, d + 0.3), ...on(AT.rotor, 0.97, 0.82, d, d + 0.38)); fix(AT.rotor, 0.78, d + 0.1, d + 0.45, 37);
-    for (let i = 0; i < 9; i++) { const b = new THREE.SphereGeometry(0.105, 12, 8).toNonIndexed(), a = TAU * i / 9; b.translate(AT.rotor[0] + 1.135 * Math.cos(a), AT.rotor[1] + 1.135 * Math.sin(a), d + 0.25); still.polished.push(b); }
+    // the rotor's bearing, which stands still in the notch of the rotor: a collar, an open clip round it (its gap at 97 degrees) and one big slotted screw, whose
+    // face lies at -0.75 by the camera of Monochrome's slanted photograph
+    const c = AT.rotor, clip = ccw([...arcPts(1.56, 106, 448, c), ...arcPts(1.34, 448, 106, c)]);
+    still.shadow.push(disc(1.6, d + 0.012, c, 56)); still.polished.push(...both(plate(clip, { z0: d, z1: d + 0.13, bevel: 0.035 })));
+    still.satin.push(...both(plate(ring(1.26, c, 64), { holes: [ring(0.99, c, 56)], z0: d, z1: d + 0.17, bevel: 0.045 }))); still.shadow.push(disc(1.02, d + 0.03, c, 48)); fix(c, 0.95, d + 0.05, d + 0.33, 31);
   }
 
   // ---- the still meshes
