@@ -2350,7 +2350,7 @@ export async function mount(container, options = {}) {
       views = taken.views; taken.set(way, instant || reducedMotion || frozen || !raf);
       reach = taken.reach; controls.maxDistance = taken.farthest; keepOut.makeEmpty(); measured = false;
       fitRotor(true); tellControls(); syncList('hero');
-      if (ready && !raf) redraw();
+      if (!raf) { if (ready) redraw(); } else { await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); if (late() || !taken) return false; }      // once drawn, it can be counted
       was.report = account(was.given, was.about.id);
       return true;
     }

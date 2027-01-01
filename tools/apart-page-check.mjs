@@ -7,7 +7,8 @@
 //   4. table: a drag slides the table, and the names are there;
 //   5. movement: a drag on the rotor turns it, one beside it turns the movement, and Camera's Free, Out of the way and Hidden work;
 //   6. on the wrist the watch is whole again and the address says so; on a phone a finger taps and slides;
-//   7. nothing is reported as an error.
+//   7. the stage says how the parts are shown, and counts the triangles of that view and no other;
+//   8. nothing is reported as an error.
 //
 //   node tools/apart-page-check.mjs http://127.0.0.1:8000/ [<dir for pictures>]      (settings: see tools/watch3d-browser.mjs)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -80,6 +81,13 @@ await lib.run(async () => {
     { const [X, Y, W, H] = await stage(); let c = ''; for (let j = 2; j < 14 && !c; j++) for (let i = 3; i < 8 && !c; i++) { const q = [{ x: X + W * i / 10, y: Y + H * j / 18, id: 1 }]; await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: q }); await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.frames(3, 80); c = await card(); } check(!!c, `on a phone a tap names a part (${c})`, 'none'); await shot('phone-named');
       const b = await ev(`(() => { const r = document.querySelector('.apart-slide').getBoundingClientRect(), n = document.querySelector('.apart-all').getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width, r.height, n.height]; })()`); check(b[3] >= 44 && b[4] >= 44, 'the slider and Names are 44 px high', `${b[3]}, ${b[4]}`);
       await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0] + b[2] - 12, y: b[1], id: 1 }] }); for (let i = 1; i <= 16; i++) { await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: b[0] + b[2] - 12 - (b[2] - 24) * 0.6 * i / 16, y: b[1], id: 1 }] }); await lib.sleep(16); } await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await settle(500); const a = await amount(); check(a > 0.25 && a < 0.55, `a finger on the slider puts it together (${a})`); await shot('phone-half'); }
+
+    // 7: what the stage says of it, which pages and tools count by
+    await page.goto(`${base}watch3d/kit/stage.js`); const told = JSON.parse(await ev(`(async () => {
+      document.documentElement.innerHTML = '<body><div id="s" style="position:fixed;inset:0"></div></body>'; const H = await (await import('${new URL(base).pathname}watch3d/kit/stage.js')).mount(document.getElementById('s'), { watch: '${WATCH}', fullscreen: false, parts: 'exploded' }); H.start();
+      const wait = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise((y) => setTimeout(y, 50)); }, say = () => ({ way: H.parts && H.parts.way, amount: H.parts && H.parts.amount, triangles: H.report.triangles }), whole = H.report.triangles, out = [];
+      await wait(() => H.parts && H.parts.amount === 1); out.push(say()); await H.setParts('movement'); out.push(say()); await H.setParts('table'); out.push(say()); await H.setParts(null); out.push(say()); H.dispose(); return JSON.stringify({ whole, out }); })()`));
+    { const [e, m, t, none] = told.out; check(e.way === 'exploded' && e.amount === 1 && m.way === 'movement' && t.way === 'table' && none.way === null && m.triangles < e.triangles && t.triangles !== m.triangles, 'the stage says which way they are shown, and counts what is drawn', JSON.stringify(told)); }
 
     const bad = page.messages.filter((m) => m.kind !== 'warning'); check(!bad.length, 'no errors', bad.map((m) => m.text).join('; ').slice(0, 400));
   });

@@ -144,8 +144,9 @@ export async function openParts(S) {
   function look() { const it = under(...point); point = null; if (it === over) return; over = it; canvas.style.cursor = it ? 'pointer' : ''; tell(it || pinned); }
 
   // ------------------------------------------------------------------------------------- what the stage calls
+  const report = () => ({ way: page.way, amount: +state.amount.toFixed(3), named: parts.named ? full(parts.named.item) : null, parts: parts.items.length, pieces: parts.pieces.length, names: listed });
+  Object.defineProperty(page, 'report', { get: report, enumerable: true });      // not in the list below: Object.assign would read it once and keep that
   Object.assign(page, {
-    get report() { return { way: page.way, amount: +state.amount.toFixed(3), named: parts.named ? full(parts.named.item) : null, parts: parts.items.length, pieces: parts.pieces.length, names: listed }; },
     /** Another way of showing them. */
     set(way, instant) {
       const first = page.way === null; page.way = way; page.still = way !== 'movement'; page.farthest = 520; pinned = over = null; tell(null); run = 0;
