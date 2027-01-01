@@ -89,5 +89,6 @@ ticks do not.
   on the 3 o'clock side. The other half's are put on the 9 o'clock side by symmetry [E].
 - The wrist side of the folded clasp: no picture shows it, so it is plain. TITANIUM is engraved on the face that lies against
   the links and shows only when the clasp is open.
-- The heights inside the case (dial, hands, movement) are estimates that fit the maker's totals.
-- The movement's lower storeys, seen only as dark shapes.
+- The heights inside the case (dial, hands) are estimates that fit the maker's totals.
+- The movement's levels were measured on 2026-12-31 from Monochrome 01 (see the watch's NOTES.md). What lies under the rotor's half is not in
+  any picture.

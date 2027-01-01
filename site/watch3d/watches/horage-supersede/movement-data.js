@@ -40,7 +40,7 @@ function path(pts, r0 = 0.12) {
 const polar = (c, r, a) => [c[0] + r * Math.cos(a * DEG), c[1] + r * Math.sin(a * DEG)];
 
 export const ROTOR = { at: [7.47, 1.67], r: 6.99, rest: 35.2 * DEG, well: 7.35, notch: 1.5, border: 0.43, rows: [3.5, 4.5, 5.5, 6.55], cell: 6 * DEG, groove: 0.09,
-  screws: [[-2.08, -1.05], [2.08, -1.05]], screwR: 0.58, plaque: { y: -5.1, w: 1.72, h: 2.24, cap: 1.68 } };
+  screws: [[-2.08, -1.05], [2.08, -1.05]], screwR: 0.67, plaque: { y: -5.1, w: 1.72, h: 2.24, cap: 1.68 } };
 export const BALANCE = { at: [4.2, -9.3], r: 4.38, arms: [33, 123, 213, 303].map(a => a * DEG), spring: [0.5, 2.55], stud: -117.5 * DEG };
 const Q = ROTOR.at, B = BALANCE.at;
 

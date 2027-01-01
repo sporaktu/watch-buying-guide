@@ -86,7 +86,7 @@ export function gear({ r, teeth, depth, spokes = 0, spokeW, rim: w, phase = 0, h
  * right), cut across by fine even lines that slant `lean` from upright (Fratello no. 10, and the maker's plan). Worked out a pixel at a
  * time, in the part's own millimetres, and faded before a line gets thinner than a pixel.
  */
-export function ribbed({ color, x0, w, pitch = 0.105, lean = 37 * DEG, tilt = 0.12, cut = 0.3, roughness = 0.3, envMapIntensity = 1 }) {
+export function ribbed({ color, x0, w, pitch = 0.105, lean = 37 * DEG, tilt = 0.16, cut = 0.3, roughness = 0.3, envMapIntensity = 1 }) {
   const m = new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, envMapIntensity }), f = (v) => v.toFixed(5);
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vRib; varying vec3 vRibX; varying vec3 vRibY;')
@@ -101,7 +101,7 @@ export function ribbed({ color, x0, w, pitch = 0.105, lean = 37 * DEG, tilt = 0.
         float ribFar = 1.0 - smoothstep( 0.25, 0.6, ribPx / ${f(pitch)} );
         float ribW = 6.2831853 * ribS / ${f(pitch)};
         float ribEdge = 1.0 - smoothstep( 0.012, 0.012 + max( ribPx * 1.2, 0.012 ), min( ribF, 1.0 - ribF ) * ${f(w)} );
-        diffuseColor.rgb *= ( 0.74 + 0.5 * ribF * ribF ) * ( 1.0 + 0.16 * ribFar * cos( ribW ) ) * ( 1.0 + 0.55 * ribEdge );
+        diffuseColor.rgb *= ( 0.52 + 0.95 * ribF * ribF ) * ( 1.0 + 0.16 * ribFar * cos( ribW ) ) * ( 1.0 + 0.55 * ribEdge );
         roughnessFactor = mix( roughnessFactor + 0.1, roughnessFactor, ribFar );`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec2 ribG = ribN * ${f(cut)} * ribFar * sin( ribW ) + vec2( ${f(tilt)} * ( ribF * 2.0 - 1.0 ), 0.0 );

@@ -63,8 +63,17 @@ Time's bracelet by a pixel. Look at the wrist again after changing the rotor's f
 
 The shade under the rotor, in the wells and along the walls is `site/watch3d/kit/movement-shade.js`; it follows the rotor round.
 
-**With the rotor off** the toothed wheel and the bearing's outer half go with it. The one screw and the bearing's still middle stay on their post, and the well's floor shows two
-turned steps. No picture of a K2 without its rotor was found, so the post's shape and the steps are estimates; the screw, the reversing wheel, the serial number and the barrel's
+**The bridges' colour** is a neutral anthracite: "black gold plating and yellow gold lettering" on https://www.horage.com/k2. Set on 31 December 2026 from photographs of real
+watches, by their brightness against the brushed steel of the case back ring (linear light): ribbed bridge about 0.5 in daylight (aBlogtoWatch 7 and 14), and from near black to
+silver with the angle alone; the blasted floor of the grid the steadiest, mostly 0.2 to 0.7. Ours in the display case: 0.47 and 0.41. Numbered watches in owners' and reviewers'
+videos (SG0400, SG0461) agree with the press samples. The pale silver-grey bridges on Horage's product pages are renders. For the Dual Time the only certain source is Horage's own
+video of it, which shows the same black.
+
+**The rotor's two fixings** are round bores through it, with a stepped steel end at the foot of each and no slot (Fratello 10; the same on watch SG0461).
+
+**With the rotor off** the toothed wheel and the bearing stay. The rotor is held on that wheel at two bores, and two holes are left in it: the clearest photographs of the
+Formex FX01, which is built on the K2, show the wheel run on under the rotor's screws. No picture of a K2 without its rotor was found, so the holes' size, the post under the
+bearing and the two turned steps in the well's floor are estimates; the screw, the reversing wheel, the serial number and the barrel's
 window in the wall are on photographs.
 
 ## Straps

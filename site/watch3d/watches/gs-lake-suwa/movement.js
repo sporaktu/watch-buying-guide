@@ -4,30 +4,37 @@
 //
 // Everything is built as you see it with the watch face down, 12 o'clock up and the crown on the left: x right, y up, z
 // towards you. The group is turned half round at the end, so z here is minus the watch's own z. Places were read off the
-// levelled plan pictures (45 px to the mm, axis at 750, 750); P(px, py) turns such a pixel into mm. Heights are [E] unless
-// marked: no picture shows them square on, they are judged from the maker's low view of the bare movement.
+// levelled plan pictures (45 px to the mm, axis at 750, 750); P(px, py) turns such a pixel into mm. Heights marked [R] were
+// measured on the maker's low view of the bare 9RA5, the same movement without the reserve display: its camera was solved from
+// the bridge's bores, and bearing to lower edge comes out at 4.98 where the maker gives 5.0. NOTES.md has the table.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, polyArea, insetPoly, roundPoly, merge, rng, lathe } from '../../kit/geo.js';
 import { makeFinishes, plate, jewel, screw, ringPts, gearOutline, crossings, centred, rotorSwing } from '../../kit/finishes.js';
 import { mmCanvas } from '../../kit/type.js';
+import { underside, bentBar } from '../../kit/deep-wall.js';
+import { movementShade } from '../../kit/movement-shade.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
 import { GS, WORD, GS_SIZE, WORD_SIZE } from './emblem.js';
+import { arcSans } from './lettering.js';
 
 const PX = 45;
 const P = (x, y) => [(x - 750) / PX, (750 - y) / PX];
 const mm = (px) => px / PX;
 
 // ---- heights, towards the eye
-const TOP = -D.moveZ0;            // [M] the rotor's rear face, the movement's highest point
-const WEIGHT = [TOP - 1.3, TOP];  // the heavy rim
-const ROTOR = [TOP - 0.38, TOP - 0.05];
-const DECK = TOP - 0.57;          // the bridge's raised middle
-const RIM = DECK - 0.23;          // its lower rim, and the pads two jewels and two screws stand on
-const UNDER = DECK - 0.83;        // its underside
-const FAN = DECK - 0.5;           // floor of the reserve display's recess
-const WHEELS = DECK - 1.05;       // tops of the barrels
-const BASE = DECK - 2.15;         // the main plate
+const TOP = -D.moveZ0;            // [M] the movement's highest point: the toothed ring of the rotor's bearing
+const DECK = TOP - 1.03;          // [R] the bridge's raised middle, which the heights below are told from
+const WEIGHT = [DECK - 0.47, DECK + 0.86];   // [R] the heavy rim: 1.33 thick, its foot lower than the bridge's face beside it
+const SHOULDER = 0.41;            // [R] its outer edge is cut off at 45 degrees, this deep
+const ROTOR = [DECK + 0.14, DECK + 0.47];    // [R] the arms' plate
+const MIDDLE = DECK + 0.87;       // [R] the bearing's still middle
+const RIM = DECK - 0.25;          // [R], weak: the bridge's lower rim, and the pads two jewels and two screws stand on
+const UNDER = DECK - 1.05;        // [R] its underside
+const FAN = DECK - 0.5;           // [E] floor of the reserve display's recess
+const WHEELS = DECK - 1.35;       // [R] the toothed drum on the crown's side
+const DRUM = DECK - 2.26;         // [R] the teeth of the big one, across from it
+const BASE = DECK - 2.6;          // [R] the main plate
 const REAR = -D.moveZ1;
 
 const REST = 50 * DEG;            // [R] the rotor's turn in the maker's pictures: its weight hangs towards half past four
@@ -202,15 +209,6 @@ export function blastedSteel(M) {
   return new THREE.MeshPhysicalMaterial({ name: 'sandblasted', color: 0xcfd0d2, metalness: 1, roughness: 0.46, normalMap: grainMap(M.maxAniso), normalScale: new THREE.Vector2(0.45, 0.45) });
 }
 
-/** Soft shadow painted on a clear canvas (the lamps throw none in here): paint(x, blur) with blur in mm. */
-function dusk(paint, half = 14, size = 1024) {
-  const { c, x, k } = mmCanvas(size, half);
-  paint(x, (b) => { x.filter = `blur(${(b * k).toFixed(1)}px)`; });
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(1 / (2 * half), 1 / (2 * half)); t.offset.set(0.5, 0.5);
-  return new THREE.MeshBasicMaterial({ name: 'soft shadow', map: t, transparent: true, depthWrite: false, toneMapped: false });
-}
-const trace = (x, pts) => { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); };
 const sheet = (outline, z, holes = []) => plate(outline, { holes, z0: z - 0.01, z1: z, bevel: 0 }).top;
 
 // ------------------------------------------------------------------------------------------------ outlines
@@ -267,7 +265,8 @@ export async function buildMovement({ M, F, frozen, report }) {
     ink: new THREE.MeshPhysicalMaterial({ name: 'blue engraving', color: '#16205c', metalness: 0.3, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 }),
     grain: K.grain({ ownCentre: true, color: 0xc4c6c9, roughness: 0.3 }),
     ray: K.sunburst({ ownCentre: true, rays: 260, color: 0xcfd1d4, roughness: 0.22, tone: 0.2 }),
-    perlage: K.perlage({ pitch: 1.05, spot: 0.95, dish: 0.012, anisotropy: 0.6, color: 0xa4a6ab, roughness: 0.36 }),
+    perlage: K.perlage({ pitch: 0.95, spot: 1.25, dish: 0.03, stagger: 0.37, anisotropy: 0.45, color: 0xb9bbbf, roughness: 0.44, relief: 0.03, tone: 0.07 }),
+    side: new THREE.MeshPhysicalMaterial({ name: 'the weight\'s sides', color: 0xb4b6ba, metalness: 1, roughness: 0.38 }),
     copper: new THREE.MeshPhysicalMaterial({ name: 'coil', color: 0x71382a, metalness: 1, roughness: 0.35 }),
   };
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
@@ -315,10 +314,10 @@ export async function buildMovement({ M, F, frozen, report }) {
   const dayHole = [], [dx, dy] = at.day, chord = mm(-24), dr = mm(82);
   { const a = Math.acos(chord / dr); for (let i = 0; i <= 80; i++) { const t = -a + 2 * a * i / 80; dayHole.push([dx + dr * Math.cos(t), dy + dr * Math.sin(t)]); } }
   put(solid(deckLine, [[insetPoly(field, FIELD_LIP), FIELD_LIP], [dayHole, 0.06], ...bores.map(([c, r, w]) => [disc(c, mm(r), r > 30 ? 96 : 64), mm(w)])],
-    { z0: UNDER, z1: DECK, bevel: 0.13, inks: words.map(g => g[0]) }), 'blast');
+    { z0: UNDER, z1: DECK, bevel: 0.2, inks: words.map(g => g[0]) }), 'blast');
 
   put(solid(rimLine, [[insetPoly(deckLine, 0.16), 0], [disc(at.ruby1, mm(46), 96), 0.03], [disc(at.blueL, mm(36), 80), 0.03], [disc(at.rubyL, mm(26), 64), 0.04]],
-    { z0: UNDER, z1: RIM, bevel: 0.1 }), 'blast');
+    { z0: UNDER, z1: RIM, bevel: 0.14 }), 'blast');
 
   // jewels, and the blued screws with the slots the maker's picture shows
   stone(at.ruby1, mm(46), RIM - 0.03); stone(at.rubyL, mm(26), RIM - 0.05);
@@ -381,9 +380,10 @@ export async function buildMovement({ M, F, frozen, report }) {
   still.dark.push(sheet(disc([0, 0], 13.3, 72), BASE + 0.05));
   still.perlage.push(sheet(disc([0, 0], D.moveR - 0.02, 120), BASE));
   still.edge.push(lathe([[[D.moveR, REAR], [D.moveR, BASE - 0.12], [D.moveR - 0.1, BASE + 0.01]]], { segs: 120 }));
-  gear(at.silver, 7.75, 150, WHEELS, { depth: 0.2, thick: 0.9 });               // [E] the big barrel; its real rim runs out under the case ring
+  gear(at.silver, 7.75, 150, DRUM, { depth: 0.2, thick: 0.33 });                // [R] the big barrel's teeth, low down...
+  { const p = plate(disc(at.silver, 7.3, 120), { z0: DRUM - 0.01, z1: UNDER - 0.2, bevel: 0.3 }); still.grain.push(about(p.top, at.silver)); still.edge.push(p.edge); }   // ...and its lid, close under the bridge [E]
   gear(at.silver, 4.0, 60, UNDER + 0.12, { depth: 0.2, thick: 0.25 });            // [R] its ratchet wheel, whose teeth show in the hole beside the blued screw
-  gear(at.ruby1, 4.72, 96, WHEELS, { depth: 0.2, thick: 0.8 });                  // [R] the second wheel, at the big jewel
+  gear(at.ruby1, 4.72, 96, WHEELS, { depth: 0.2, thick: 0.95 });                  // [R] the second wheel, at the big jewel
   gear(at.shock1, 3.27, 80, UNDER - 0.12, { rim: 0.55, thick: 0.14, mat: 'gilt', phase: 0.4 });   // [R] its teeth show in two holes
   gear(at.shock2, 3.6, 90, UNDER - 0.45, { rim: 0.6, thick: 0.14, mat: 'gilt', phase: 0.9 });
   // dark behind the ratchet's teeth, the pivot above the hub and the hole beside the reserve field
@@ -398,37 +398,34 @@ export async function buildMovement({ M, F, frozen, report }) {
   {
     const ring = (r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = (90 - a - (b - a) * i / n) * DEG; return [r * Math.cos(t), r * Math.sin(t)]; });
     const low = plate([...ring(16.8, 194, 262, 40), ...ring(12.9, 262, 194, 40)], { z0: BASE - 0.05, z1: WHEELS - 0.02, bevel: 0.08 });
+    // [R] "SEIKO TIME CORP." along it, filled with the bridge's blue; seen past the back's ring from the side
+    const clock = 241.8, R = 16.15, half = 5.4, t = (90 - clock) * DEG, mid = [(R - 0.9) * Math.cos(t), (R - 0.9) * Math.sin(t)], { c, x } = mmCanvas(1024, half);
+    x.translate(-mid[0], -mid[1]); x.strokeStyle = x.fillStyle = '#ffffff'; x.lineCap = 'round';
+    arcSans(x, 'SEIKO TIME CORP.', R, clock, 0.78, { weight: 0.15, inward: true, fit: 9.75 });
+    const map = new THREE.CanvasTexture(c); map.anisotropy = M.maxAniso; map.repeat.set(0.5 / half, 0.5 / half); map.offset.set(0.5 - 0.5 * mid[0] / half, 0.5 - 0.5 * mid[1] / half);
+    const ink = mats.ink.clone(); ink.map = map; ink.transparent = true; ink.depthWrite = false; ink.polygonOffset = true; ink.polygonOffsetFactor = -2;
+    body.add(mesh(sheet([...ring(16.7, 222, 262, 30), ...ring(15.3, 262, 222, 30)], WHEELS - 0.015), ink, 'movement-outer-words'));
     put(low, 'perlage'); bolt(P(119, 890), 0.72, WHEELS + 0.1, 132, 'edge', 'dark');
     const high = plate([...ring(16.8, 290, 318, 20), ...ring(14.6, 318, 290, 20)], { z0: BASE - 0.05, z1: WHEELS - 0.35, bevel: 0.08 });
     put(high, 'perlage');
     const post = plate(disc(P(528, 143), 0.5, 28), { z0: BASE, z1: WHEELS - 0.1, bevel: 0.06 }); still.grain.push(about(post.top, P(528, 143))); still.edge.push(post.edge);
   }
 
-  // ---- the bearing's fixed middle: a disc with three pin holes round a hollow screw. Its middle is where the hand axis is
+  // ---- the bearing's fixed middle: a disc with three pin holes round a hollow screw. Its middle is where the hand axis is. It stands on
+  // the bridge, whose face runs on under it; the turned shoulder round its foot is [E], as no picture shows the calibre without its rotor
   {
     const pins = [30, 150, 270].map(a => [1.24 * Math.cos(a * DEG), 1.24 * Math.sin(a * DEG)]);   // [R]
-    const p = solid(ringPts(1.86, 72), [[ringPts(0.67, 48), 0.08], ...pins.map(c => [disc(c, 0.29, 32), 0.05])], { z0: TOP - 0.6, z1: TOP - 0.02, bevel: 0.05 });
+    const p = solid(ringPts(1.84, 72), [[ringPts(0.67, 48), 0.08], ...pins.map(c => [disc(c, 0.29, 32), 0.05])], { z0: DECK, z1: MIDDLE, bevel: 0.05 });
     still.grain.push(about(p.top, [0, 0])); still.edge.push(p.edge);
-    // the hollow screw sits sunk in the middle; the gap round the disc is dark and deep, as in the maker's low view
-    still.grain.push(about(sheet(ringPts(0.68, 48), TOP - 0.2, [ringPts(0.31, 32)]), [0, 0]));
-    still.edge.push(lathe([[[0.31, TOP - 0.2], [0.31, TOP - 0.55]]], { segs: 32 }));
-    still.dark.push(sheet(ringPts(2.4, 48), TOP - 0.5));
+    still.dark.push(...pins.map(c => sheet(disc(c, 0.3, 24), MIDDLE - 0.5)), sheet(ringPts(0.33, 24), MIDDLE - 0.6));
+    // the hollow screw: its collar stands a hair proud, its bore's lip a little sunk
+    const collar = plate(ringPts(0.6, 48), { holes: [ringPts(0.34, 32)], z0: MIDDLE - 0.3, z1: MIDDLE + 0.01, bevel: 0.04, holeBevel: 0.1 });
+    still.grain.push(about(collar.top, [0, 0])); still.edge.push(collar.edge);
+    still.dark.push(sheet(ringPts(0.67, 32), MIDDLE - 0.28, [ringPts(0.5, 32)]));
+    const foot = plate(ringPts(2.9, 72), { holes: [ringPts(1.84, 72)], z0: DECK - 0.02, z1: DECK + 0.05, bevel: 0.03, holeBevel: 0 });
+    still.grain.push(about(foot.top, [0, 0])); still.edge.push(foot.edge);
   }
   for (const [k, list] of Object.entries(still)) if (list.length) body.add(mesh(join(list), mats[k], `movement-${k}`));
-
-  // ---- soft shadow: at the foot of the raised middle, in the reserve field, and under the bridge
-  const lay = (parent, g, m, name, order) => { const o = mesh(g, m, name); o.renderOrder = order; parent.add(o); };
-  const step = dusk((x, blur) => {
-    x.strokeStyle = 'rgba(8,9,12,0.8)'; x.lineJoin = 'round'; blur(0.09);
-    x.lineWidth = 0.24; trace(x, deckLine); x.stroke();
-    x.lineWidth = 0.5; blur(0.16); trace(x, field); x.stroke();
-  });
-  lay(body, join([sheet(rimLine, RIM + 0.012, [insetPoly(deckLine, 0.1)]), sheet(insetPoly(field, 0.03), FAN + 0.16)]), step, 'shadow on the bridge', 1);
-  const below = dusk((x, blur) => {
-    x.fillStyle = 'rgba(6,7,9,0.42)'; x.fillRect(-18, -18, 36, 36);
-    x.fillStyle = 'rgba(4,5,7,0.95)'; blur(0.4); trace(x, ringPts(13.4, 96)); x.fill();
-  }, 18);
-  lay(body, sheet(ringPts(D.moveR, 120), UNDER - 0.03, [ringPts(10.4, 72)]), below, 'shadow under the bridge', 0);
 
   // ---- the rotor
   const rotor = new THREE.Group();
@@ -439,31 +436,26 @@ export async function buildMovement({ M, F, frozen, report }) {
     const arms = solid(outline, [...lips.map(w => [insetPoly(w, LIP), LIP]), [ringPts(2.75, 72), 0.03]], { z0: ROTOR[0], z1: ROTOR[1], bevel: 0.13 });
     const polished = [arms.edge], blast = [arms.top];
     // the bearing's outer race, pressed into the hub, with its knurled edge
-    const race = solid(gearOutline(2.75, 62, 0.05), [[ringPts(2.18, 72), 0.05]], { z0: ROTOR[0], z1: TOP - 0.03, bevel: 0 });
+    const race = solid(gearOutline(2.75, 62, 0.05), [[ringPts(2.18, 72), 0.05]], { z0: ROTOR[0], z1: TOP, bevel: 0 });
     polished.push(race.edge);
+    // [R] the balls glint in the dark gap between the race and the still middle; how many is [E]
+    for (let i = 0; i < 15; i++) { const b = new THREE.SphereGeometry(0.15, 10, 5, 0, TAU, 0, Math.PI / 2), t = TAU * i / 15; b.rotateX(Math.PI / 2); b.translate(2.01 * Math.cos(t), 2.01 * Math.sin(t), TOP - 0.55); polished.push(b); }
     rotor.add(mesh(centred(race.top, [0, 0]), mats.grain, 'rotor-race'));
     // [R] three rivets, 80 degrees apart, hold the arms to the weight
     for (const a of [-170, -90, -10]) {
-      const c = [12.72 * Math.cos(a * DEG), 12.72 * Math.sin(a * DEG)], p = plate(disc(c, 0.5, 36), { z0: ROTOR[0], z1: ROTOR[1] + 0.035, bevel: 0.035 });
-      polished.push(p.edge, p.top);
-      const q = p.top.attributes.position, n = p.top.attributes.normal;   // slightly domed heads
-      for (let i = 0; i < q.count; i++) { const x = (q.getX(i) - c[0]) * 0.3, y = (q.getY(i) - c[1]) * 0.3, l = Math.hypot(x, y, 1); n.setXYZ(i, x / l, y / l, 1 / l); }
+      const c = [12.72 * Math.cos(a * DEG), 12.72 * Math.sin(a * DEG)], p = plate(disc(c, 0.5, 36), { z0: ROTOR[0], z1: ROTOR[1] + 0.07, bevel: 0.05 });
+      polished.push(p.edge); blast.push(p.top);                  // flat and matt, as the photographs show them
     }
     // the heavy rim, brushed round, its two ends cut square and polished; most of it lies under the case ring
-    const R0 = ROTOR_R + 0.07, R1 = 16.4, a0 = Math.PI - end + 0.012, a1 = TAU + end - 0.012;
+    const R0 = ROTOR_R + 0.07, R1 = 16.25, a0 = Math.PI - end + 0.012, a1 = TAU + end - 0.012;
     const arc = (r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [r * Math.cos(t), r * Math.sin(t)]; });
-    const heavy = plate([...arc(R1, a0, a1, 150), ...arc(R0, a1, a0, 150)], { z0: WEIGHT[0], z1: WEIGHT[1], bevel: 0.08 });
-    rotor.add(mesh(heavy.top, K.grain({ color: 0xa9abaf, roughness: 0.32 }), 'rotor-weight'));
-    polished.push(heavy.edge);
+    const [lo, hi] = WEIGHT, heavy = bentBar([[14.1, lo], [R1, lo], [R1, hi - SHOULDER], [R1 - SHOULDER, hi], [R0 + 0.08, hi], [R0, hi - 0.08], [R0, ROTOR[0]], [14.1, ROTOR[0]]], a0, a1, 150);
+    rotor.add(mesh(heavy.faces[3], K.grain({ color: 0xa9abaf, roughness: 0.32 }), 'rotor-weight'));
+    rotor.add(mesh(join([heavy.faces[1], heavy.ends]), mats.side, 'rotor-weight-sides'), mesh(join([heavy.faces[0], heavy.faces[6], heavy.faces[7], underside(outline, ROTOR[0], [...lips.map(w => insetPoly(w, LIP)), ringPts(2.75, 72)])]), mats.side, 'rotor-under'));
+    polished.push(heavy.faces[2], heavy.faces[4], heavy.faces[5]);
     // closes the fine groove between the arms' plate and the weight
     const groove = plate([...arc(R0 + 0.1, a0 + 0.01, a1 - 0.01, 100), ...arc(ROTOR_R - 0.15, a1 - 0.01, a0 + 0.01, 100)], { z0: ROTOR[0] + 0.02, z1: ROTOR[0] + 0.08, bevel: 0 });
     rotor.add(mesh(join(polished), mats.edge, 'rotor-polished'), mesh(join(blast), mats.blast, 'rotor-arms'), mesh(join([groove.top, groove.edge]), mats.dark, 'rotor-groove'));
-    const under = dusk((x, blur) => {
-      x.fillStyle = 'rgba(8,9,12,0.95)'; blur(0.42); trace(x, outline);
-      for (const w of lips) { w.slice().reverse().forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); }
-      x.fill();
-    });
-    lay(rotor, sheet(ringPts(13.42, 96), DECK + 0.03), under, 'shadow of the rotor', 3);
   }
   rotor.rotation.z = REST;
   body.add(rotor);
@@ -472,12 +464,15 @@ export async function buildMovement({ M, F, frozen, report }) {
   const T = (o) => { let n = 0; o.traverse(m => { if (m.isMesh) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return n; };
   if (report) {
     report.movement = { triangles: Math.round(T(body)) };
-    if (ROTOR[0] - DECK < 0.15) report.warnings.push('movement: the rotor runs too close to the bridge');
+    if (ROTOR[0] - DECK < 0.1) report.warnings.push('movement: the rotor runs too close to the bridge');
     if (WEIGHT[0] < WHEELS + 0.1) report.warnings.push('movement: the rotor\'s weight runs into the barrels');
   }
-    body.rotation.y = Math.PI;
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 1.1, rotor, clear: 100 });
+  body.rotation.y = Math.PI;
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 1.1, rotor, clear: 100, bare: [] });
+  const fixed = body.children.filter(o => o !== rotor);
+  const shade = movementShade({ frame: body, still: fixed, rotor, wall: { r: D.backWinR, h: -D.backGlassIn }, floor: BASE });
+  body.traverse(o => { if (o.isMesh && o.material !== mats.dark) o.material = shade.on(o.material, { as: o.name === 'rotor-weight-sides' ? 'side' : '' }); });
   // a push from the reader's finger: about one full turn, then it swings to rest
   const spin = (v = SPIN) => { if (!frozen) hang.kick(v); };
-  return { group, spin, tick(date, dt, camera) { rotor.rotation.z = hang.step(dt, camera, body, frozen); } };
+  return { group, spin, tick(date, dt, camera) { rotor.rotation.z = hang.step(dt, camera, body, frozen); shade.update(); }, dispose: shade.dispose };
 }

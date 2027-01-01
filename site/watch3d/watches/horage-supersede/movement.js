@@ -40,18 +40,19 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   mv.name = 'calibre K2'; mv.rotation.y = Math.PI; group.add(mv);
   const K = makeFinishes(M);
 
-  // ---- the metals. Dark rhodium in four tones: ribbed bridge, brushed ribs, blasted squares, the well
+  // ---- the metals. Black gold plating (Horage's words), a neutral anthracite in four tones: ribbed bridge, brushed ribs, blasted squares, the well. Toned
+  // against the case's brushed steel as on photographs of real watches (NOTES.md); the maker's product pages show it paler, but those are renders
   const own = (m, color, roughness) => { const c = m.clone(); c.color.setHex(color); if (roughness != null) c.roughness = roughness; return c; };
   const metal = (color, roughness, o = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...o });
   const mat = {
-    ribs: ribbed({ color: 0x7e7975, x0: P.STRIPE.x, w: P.STRIPE.w }),
-    grid: K.brushed({ color: 0xa6a4a4, angle: 90 * DEG, fine: 0.045, roughness: 0.34, anisotropy: 0.6, tone: 0.16 }),
-    cock: K.brushed({ color: 0x767373, angle: 90 * DEG, fine: 0.05, roughness: 0.36, anisotropy: 0.6, tone: 0.18 }),
-    pocket: blast({ color: 0x6b6a6c, grain: 0.018, depth: 0.07, tone: 0.04 }),
-    well: K.grain({ color: 0x7a7676, centre: P.ROTOR.at, fine: 0.05, roughness: 0.5, anisotropy: 0.35, relief: 0.03, tone: 0.07 }),
-    bevel: own(F.polished, 0xc4bfbc, 0.1),
-    wall: metal(0x6b6563, 0.32),
-    soft: own(F.polished, 0x9c9592, 0.24),                  // the small edges round the squares
+    ribs: ribbed({ color: 0x666667, x0: P.STRIPE.x, w: P.STRIPE.w }),
+    grid: K.brushed({ color: 0x7e7e80, angle: 90 * DEG, fine: 0.045, roughness: 0.34, anisotropy: 0.6, tone: 0.16 }),
+    cock: K.brushed({ color: 0x6e6f71, angle: 90 * DEG, fine: 0.05, roughness: 0.36, anisotropy: 0.6, tone: 0.18 }),
+    pocket: blast({ color: 0x78787a, grain: 0.05, depth: 0.16, tone: 0.16 }),
+    well: K.grain({ color: 0x57585a, centre: P.ROTOR.at, fine: 0.05, roughness: 0.5, anisotropy: 0.35, relief: 0.03, tone: 0.07 }),
+    bevel: own(F.polished, 0xabacae, 0.1),
+    wall: metal(0x505153, 0.32),
+    soft: own(F.polished, 0x868789, 0.24),                  // the small edges round the squares
     screw: metal(0xc6c3bf, 0.36),
     gilt: K.brushed({ color: 0xe8c88f, angle: 30 * DEG, fine: 0.04, roughness: 0.34, anisotropy: 0.4, tone: 0.08, envMapIntensity: 1.1 }),
     balance: metal(0xe8c184, 0.22, { envMapIntensity: 1.1 }),
@@ -204,24 +205,29 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   const spring = hairspring({ r0: P.BALANCE.spring[0], r1: P.BALANCE.spring[1], turns: 12, width: 0.04, height: 0.1, z: Z.spring, color: 0x2c3244 });
   spring.position.set(B[0], B[1], 0); spring.rotation.z = P.BALANCE.stud; mv.add(spring);   // its fixed end at the stud
 
-  // ---- the rotor, with the toothed wheel and the bearing that turn with it
+  // ---- the rotor; and the toothed wheel with the bearing's outer half, which turn with it but are a part of their own: the rotor is held on that wheel at two
+  // bores, as photographs of its sister calibre show (the Formex FX01), so the wheel stays, with two holes in it, when the rotor is taken off
   const rotor = new THREE.Group(); rotor.name = 'rotor'; rotor.position.set(Q[0], Q[1], 0); mv.add(rotor);
+  const drive = new THREE.Group(); drive.name = 'toothed wheel and bearing'; drive.position.copy(rotor.position); mv.add(drive); wheels.drive = drive;
   {
     const R = P.ROTOR, [r0, r1] = Z.rotor, parts = rotorParts(R, r0, Z.plate, DEEP_R, r1), o = [0, 0], zh = BEARING_Z;
     const gold = K.brushed({ color: 0xf0d9b0, angle: 8 * DEG, fine: 0.05, roughness: 0.32, anisotropy: 0.55, tone: 0.1, relief: 0.05, envMapIntensity: 1.2 });
     const deep = metal(0xb99e74, 0.58), shine = own(F.polished, 0xf0d29a, 0.13);
     rotor.add(mesh(parts.top, gold, 'rotor-gold'), mesh(parts.edge, shine, 'rotor-edges'), mesh(parts.wall, metal(0xdcb67a, 0.38), 'rotor-wall'), mesh([...parts.floor, ...parts.frost].map(g => loose(g)), deep, 'rotor-floor'));
-    const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80)], dull = [], dark = [];
+    const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80)], dull = [], dark = [], clip = [];
     for (let k = 0; k < 12; k++) bright.push(turned([1.0 * Math.cos(k * TAU / 12), 1.0 * Math.sin(k * TAU / 12)], [[0, zh + 0.045], [0.035, zh + 0.03], [0.05, zh - 0.02]], 10));
-    for (let k = 0; k < 4; k++) { const a = (k * 90 + 45) * DEG, l = [[1.24, -0.2], [1.45, -0.2], [1.45, 0.2], [1.24, 0.2]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); dark.push(face(l, [], zh + 0.04)); }
-    for (const c of R.screws) { const g = screw(c, 0.36, 0, 0.3, 40, { slot: 0.16, bevel: 0.05 }); dull.push(g.head, turned(c, [[0.4, 0.14], [R.screwR + 0.02, 0.16]], 32)); dark.push(g.slot, turned(c, [[0.35, 0.1], [0.42, 0.11]], 28)); }
-    dull.push(gear({ ...P.DRIVE, depth: 0.22, rim: 1 }, ...Z.drive));
+    for (let k = 0; k < 4; k++) { const a = (k * 90 + 45) * DEG, l = [[1.24, -0.2], [1.45, -0.2], [1.45, 0.2], [1.24, 0.2]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); clip.push(face(l, [], zh + 0.04)); }
+    // what holds the rotor: at the foot of each bore a round stepped pin, without a slot (Horage's two pictures and Fratello's close one)
+    for (const c of R.screws) { dull.push(turned(c, [[0, 0.2], [0.2, 0.2], [0.25, 0.17], [0.25, 0.08], [0.37, 0.08], [0.41, 0.04], [0.41, -0.06]], 36)); dark.push(turned(c, [[0.4, -0.05], [R.screwR + 0.02, -0.05]], 36)); }
+    const top = Z.drive[1], wheel = [gear({ ...P.DRIVE, depth: 0.22, rim: 1 }, ...Z.drive)], holes = [];
+    for (const c of R.screws) { wheel.push(turned(c, [[0.3, top + 0.005], [0.33, top + 0.02], [0.43, top + 0.02], [0.46, top]], 32)); holes.push(face(circle(c, 0.31, 28), [], top + 0.006)); }
     const turnedSteel = K.grain({ color: 0xc4c2bf, fine: 0.04, roughness: 0.3, tone: 0.1 });
-    rotor.add(mesh(bright.map(g => loose(g)), mat.bevel, 'rotor-bearing'), mesh(dull.map(g => loose(g)), turnedSteel, 'rotor-steel'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
+    drive.add(mesh(bright.map(g => loose(g)), mat.bevel, 'bearing-balls-and-race'), mesh(wheel.map(g => loose(g)), turnedSteel, 'toothed-wheel-steel'), mesh([...clip, ...holes].map(g => loose(g)), F.shadow, 'bearing-dark'));
+    rotor.add(mesh(dull.map(g => loose(g)), own(F.polished, 0xb4b5b7, 0.34), 'rotor-pins-steel'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
   }
 
   // ---- the shade: under and beside the rotor, down the bridges' walls, in the wells, along the foot of the case back's wall
-  const shade = movementShade({ frame: mv, still: [...still.children, ...Object.values(wheels)], rotor, wall: { r: D.bevelR0, h: -D.backZ - 0.68 }, floor: Z.floor });
+  const shade = movementShade({ frame: mv, still: [...still.children, ...Object.values(wheels).flatMap(w => (w.isMesh ? [w] : w.children))], rotor, wall: { r: D.bevelR0, h: -D.backZ - 0.68 }, floor: Z.floor });
   mv.traverse(o => { if (o.isMesh && o.material !== F.shadow) o.material = shade.on(o.material, { as: o.name === 'rotor-wall' ? 'side' : '' }); });
 
   // ---- the checks
@@ -235,7 +241,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(k); if (!Number.isFinite(v.x + v.y + v.z)) { bad++; continue; }
       hi = Math.max(hi, v.z); lo = Math.min(lo, v.z); far = Math.max(far, Math.hypot(v.x, v.y));
-      const q = Math.hypot(v.x - Q[0], v.y - Q[1]); if (m.parent !== rotor && q < P.ROTOR.r + 0.05 && q > 1.45) { if (q > DEEP_R - 0.05) way = Math.max(way, v.z); else inner = Math.max(inner, v.z); }
+      const q = Math.hypot(v.x - Q[0], v.y - Q[1]); if (m.parent !== rotor && m.parent !== drive && q < P.ROTOR.r + 0.05 && q > 1.45) { if (q > DEEP_R - 0.05) way = Math.max(way, v.z); else inner = Math.max(inner, v.z); }
       if (m === balance) { weights = Math.max(weights, v.z); if (Math.hypot(v.x - B[0], v.y - B[1]) < P.BALANCE.spring[1] + 0.2) wheelTop = Math.max(wheelTop, v.z); } if (m === spring) coilTop = Math.max(coilTop, v.z);
     }
   }
@@ -261,7 +267,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     wheels.third.rotation.z = -slow(date, 450e3);
     wheels.second.rotation.z = slow(date, 3600e3);
     const a = hang.step(dt, camera, mv, frozen);
-    rotor.rotation.z = a; shade.update(); wheels.reverser.rotation.z = -(a - P.ROTOR.rest) * P.DRIVE.r / P.REVERSER.r;
+    rotor.rotation.z = drive.rotation.z = a; shade.update(); wheels.reverser.rotation.z = -(a - P.ROTOR.rest) * P.DRIVE.r / P.REVERSER.r;
   };
   const spin = (speed = PUSH) => { if (!frozen) hang.kick(speed); };
   const mats = new Set(all.map(m => m.material)); for (const m of Object.values(F)) mats.delete(m);
