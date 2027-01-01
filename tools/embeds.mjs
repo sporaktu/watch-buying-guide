@@ -35,7 +35,7 @@ import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-
 import { PAGES, MOVED, pathOf } from '../site/js/pages.js';   // the site's own list
 import { flat, readMap, pinsOf, clusterer } from '../site/js/hq-geo.js';   // the Headquarters page's own map
 import { LAB } from '../site/js/data/labs.js';
-import { markWords } from '../site/watch3d/kit/mark.js';   // what a made-up version's picture says
+import { markWords, UNOFFICIAL } from '../site/watch3d/kit/mark.js';   // what a made-up version's picture says
 import { SITE_URL, SITE_NAME } from '../site/js/site.js';   // the one setting for the site's address
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,6 +43,7 @@ const SITE = path.join(ROOT, 'site');
 const OG_DIR = path.join(SITE, 'og');
 const MANIFEST_PATH = path.join(OG_DIR, 'manifest.json');
 if (!/^https?:\/\/[^?#]+\/$/.test(SITE_URL)) throw new Error(`site/js/site.js: SITE_URL must be an http(s) URL ending in "/", got ${JSON.stringify(SITE_URL)}`);
+const FOOT = 40;   // the watch cards' strip for the line that says the site is unofficial
 const CARD_W = 1200, CARD_H = 630;
 const CARD_VERSION = 'v1';
 
@@ -178,6 +179,7 @@ async function madeUp(watches) {
   }
   return out;
 }
+const SKIP_WORDS = 'Low marks from me';   // what the map (js/map.js) and a brand's picture say of a brand with low ratings
 const notReal = (m) => `Reimagined: not ${/^[AEIOU]/.test(m.brand) ? 'an' : 'a'} ${m.brand} reference`;
 
 function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type = 'website' }) {
@@ -517,18 +519,18 @@ function inputHashes(data) {
   };
   const out = {
     map: sha(JSON.stringify(mapPayload)),
-    benchmarks: sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, line: BENCH_LINE, watch: BENCH_WATCH })),
+    benchmarks: sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, line: BENCH_LINE, watch: BENCH_WATCH, foot: UNOFFICIAL })),
     pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, big: c.big, line: c.line,
-      ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES },
-        side: { picture: sha(readFileSync(path.join(SITE, 'img', `${data.projects[0].picture}.webp`))) },
+      ...({ home: { watch: HOME_WATCH, foot: UNOFFICIAL }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES },
+        side: { foot: UNOFFICIAL, picture: sha(readFileSync(path.join(SITE, 'img', `${data.projects[0].picture}.webp`))) },
         hq: { drawing: 4, pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
     watches: {},
     brands: {},
   };
   for (const w of watches) {
-    out.watches[w.id] = sha(JSON.stringify({ v: CARD_VERSION, id: w.id, name: w.written, cam: PREVIEW_CAM }));
+    out.watches[w.id] = sha(JSON.stringify({ v: CARD_VERSION, id: w.id, name: w.written, cam: PREVIEW_CAM, foot: UNOFFICIAL }));
   }
-  for (const m of data.madeUp) out.watches[m.key] = sha(JSON.stringify({ v: CARD_VERSION, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea], mark: markWords({ ...m, reimagined: true }), cam: PREVIEW_CAM }));
+  for (const m of data.madeUp) out.watches[m.key] = sha(JSON.stringify({ v: CARD_VERSION, id: m.w.id, ref: m.ref, words: [notReal(m), m.idea], mark: markWords({ ...m, reimagined: true }), cam: PREVIEW_CAM, foot: UNOFFICIAL }));
   for (const b of brands) {
     if (b.previewKind === 'watch') continue; // reuses watch image
     const pickInfo = b.previewKind === 'pick'
@@ -537,7 +539,7 @@ function inputHashes(data) {
     out.brands[b.slug] = sha(JSON.stringify({
       v: CARD_VERSION, site: SITE_NAME, ...(b.open ? { label: 'from' } : {}), kind: b.previewKind, name: b.name, country: b.country, knownFor: b.knownFor,
       priceText: b.priceText, known: b.known, value: b.value, cred: b.cred, cool: b.cool,
-      des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip,
+      des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip && SKIP_WORDS,
       unusual: b.unusual, micro: b.micro, steel: b.steel ? b.steel.level : '', pickCount: b.picks.length,
       standout: b.standout, pickInfo, ...(b.status ? { status: b.status.label } : {}),
     }));
@@ -771,7 +773,7 @@ function tagsHtml(b) {
   if (b.unusual) tags.push('<span class="tag u">Unusual</span>');
   if (b.micro) tags.push('<span class="tag">Microbrand</span>');
   if (b.steel) tags.push(`<span class="tag st">${b.steel.level === 'own' ? 'High-grade steel' : '904L steel'}</span>`);
-  if (b.skip) tags.push('<span class="tag sk">Mostly sells a logo</span>');
+  if (b.skip) tags.push(`<span class="tag sk">${SKIP_WORDS}</span>`);
   return tags.join('');
 }
 
@@ -1069,16 +1071,19 @@ run(async () => {
         console.log(`Rendering ${targetWatches.length} 3D watch preview(s) at cam=${PREVIEW_CAM} (day view, 10:08:30, Asia/Tokyo)...`);
         await page.goto(baseUrl + '?gl=0');
         await page.evaluate(`(() => {
-          document.body.innerHTML = '<div id="renderStage" style="position:fixed;inset:0;width:${CARD_W}px;height:${CARD_H}px;background:#e7e7e2"></div>';
+          document.body.innerHTML = '<div id="renderStage" style="position:fixed;left:0;top:0;width:${CARD_W}px;height:${CARD_H - FOOT}px;background:#e7e7e2"></div>';
           document.body.style.margin = '0';
           document.body.style.background = '#e7e7e2';
           document.body.style.overflow = 'hidden';
           const st = document.createElement('style');
-          st.textContent = '#renderStage button, #renderStage select, #renderStage > div, #renderStage > .w3-mark { display: none !important; } #renderStage canvas { display: block !important; width: ${CARD_W}px !important; height: ${CARD_H}px !important; }'
+          st.textContent = '#renderStage button, #renderStage select, #renderStage > div, #renderStage > .w3-mark { display: none !important; } #renderStage canvas { display: block !important; width: ${CARD_W}px !important; height: ${CARD_H - FOOT}px !important; }'
+            + '#foot { position: fixed; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font: 400 20px/1.3 Jost, sans-serif; color: #55554f; }'
+            + '#madeUp #foot { position: absolute; left: auto; right: 40px; top: 30px; bottom: auto; color: #c9c9c4; }'
             + '#madeUp strong { font-weight: 500; }'
             + '#madeUp { position: fixed; left: 0; right: 0; bottom: 0; padding: 18px 40px 20px; background: #18181a; color: #fff; font: 400 26px/1.3 Jost, sans-serif; } #madeUp b { display: block; font-weight: 500; font-size: 38px; } #madeUp[hidden] { display: none; }';
           document.head.appendChild(st);
           const band = document.createElement('div'); band.id = 'madeUp'; band.hidden = true; document.body.append(band);
+          const foot = document.createElement('p'); foot.id = 'foot'; foot.textContent = ${JSON.stringify(UNOFFICIAL)}; document.body.append(foot); window.__foot = foot;
         })()`);
         for (const w of targetWatches) {
           const gotId = await page.evaluate(`(async () => {
@@ -1098,6 +1103,8 @@ run(async () => {
             const words = ${JSON.stringify(w.words || null)}, band = document.getElementById('madeUp');
             band.hidden = !words;
             if (words) { const b = document.createElement('b'); b.textContent = words[0]; const n = document.createElement('strong'); n.textContent = ${JSON.stringify(w.mark || '')} + '. '; band.replaceChildren(b, n, words[1]); await Promise.all([document.fonts.load('500 38px Jost'), document.fonts.load('400 26px Jost')]); }
+            (words ? band : document.body).append(window.__foot);   // on a made-up version, in its band
+            await document.fonts.load('400 20px Jost');
             window.__stageHandle.stop();
             return window.__stageHandle.about.id + (words ? '--' + window.__stageHandle.model : '');
           })()`);
@@ -1155,7 +1162,7 @@ run(async () => {
         picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS, 4)}</section>`,
         brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img), 9)}</section>`,
         hq: () => worldSvgMarkup(data.pins),
-        side: () => `<section><img src="${baseUrl}img/${data.projects[0].picture}.webp"></section>`,
+        side: () => `<section><img src="${baseUrl}img/${data.projects[0].picture}.webp"></section><span class="foot">${esc(UNOFFICIAL)}</span>`,
         legal: () => `<ol><li><b>1</b>Unofficial</li><li><b>2</b>Not affiliated with any brand shown</li><li><b>3</b>Credit links and screenshots</li></ol>`,
         // The working model as its page draws it
         lab: async () => {
@@ -1182,6 +1189,7 @@ run(async () => {
           div{position:absolute;left:64px;top:64px;bottom:64px;width:470px;display:flex;flex-direction:column;border-top:6px solid #18181a;padding-top:22px;box-sizing:border-box}
           div b{font-weight:500;font-size:26px;color:#24408e} h1{font-weight:300;font-size:100px;line-height:.9;letter-spacing:-.045em;margin:auto 0 24px -5px}
           p{font-size:29px;line-height:1.3;margin:0}
+          .foot{position:absolute;right:0;bottom:14px;width:${CARD_H}px;text-align:center;font-size:20px;color:#55554f}
           .long h1{font-size:78px}
           .side section{width:640px;overflow:hidden;background:#dfe2e5} .side section img{width:760px;height:475px;right:-60px;top:78px;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 95%,transparent)}
           .hq svg{position:absolute;left:0;bottom:0;border-top:2px solid #18181a} .hq div{top:0;right:64px;bottom:auto;width:auto;height:188px;display:grid;grid-template-columns:auto 1fr;gap:0 48px;align-items:end;border:0;padding:0 0 22px}
