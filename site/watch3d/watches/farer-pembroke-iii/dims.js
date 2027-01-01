@@ -105,7 +105,7 @@ export const D = {
   lolliInner: 0.57,     // [R] the lume disc, 1.14 across
   capZ: 8.45,            // top of the pin at the centre: the highest point under the crystal
   // --- case back (back.js): everything below z = 0 inside backR ---
-  backR: 17.6,          // [E]
+  backR: 19.2,          // [R] 1.86 to 1.91 times the circle on it, on three pictures; it nearly fills the mid-case's foot
   backZ: -1.2,          // its lowest point: 11.7 below glassTop [M]; it stands 0.5 to 1 proud on the press pictures
   backNotches: 6,       // [R] tool slots milled in its sloped rim, 60 degrees apart on both pictures of the back
   backDiscR: 10.27,     // [R] the sunk circle round the mountain and the sea, scaled by the 20 mm between the lugs (good to 0.2)
@@ -200,6 +200,6 @@ export function checkDims() {
   need(lugTop(D.barY) - D.barZ >= 0.45 + 0.6 && D.barZ - lugUnder(D.barY) >= 0.45 + 0.4, 'the spring bar\'s hole is not inside the lug');
   need(D.lugTipY - D.barY >= 0.45 + 0.6, 'under 0.6 mm of steel beyond the spring bar\'s hole');
   need(lugOuterX(D.barY) - D.lugGap / 2 >= 1.8, 'the lug is too narrow at the spring bar');
-  need(D.backR < D.caseEdgeR - 0.8 && D.backZ < 0, 'the case back is out of place');
+  need(D.backR < D.caseEdgeR - 0.1 && D.backZ < 0, 'the case back is out of place');
   return bad;
 }

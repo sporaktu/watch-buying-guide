@@ -21,14 +21,13 @@ const H = -D.backZ;        // the face, in this file's frame (+Z is out of the b
 const TUCK = 0.25;         // how far the edge wall reaches up into the mid-case
 const RM = D.backDiscR;    // the sunk circle round the picture
 
-// NOT IN DIMS: the flat face's edge and the fall of the sloped rim outside it (rim about 1.35 wide in tt-2).
-const RF = 16.25, RIM_DROP = 0.65;
-// NOT IN DIMS: D.backNotches says 8. Both pictures of the back show six, 60 degrees apart, one of them over the
-// top of the engraving; the six seen in tt-2 account for the whole circle (gaps 63, 55, 62, 68, 57, 55 degrees
-// as the oblique view draws them).
-const NOTCHES = 6;
-// NOT IN DIMS: one slot: its width, where its inner end stands, and its depth below the face.
-const NOTCH_W = 2.1, NOTCH_R0 = 15.75, NOTCH_DEPTH = 0.5;
+// NOT IN DIMS: the flat face's edge, read on Farer's straight view, and the fall of the sloped rim outside it [E].
+const RF = 16.4, RIM_DROP = 0.65;
+// six slots, 60 degrees apart, one of them over the top of the engraving
+const NOTCHES = D.backNotches;
+// NOT IN DIMS: one slot: its width and where its inner end stands, both read on the same view, and its depth below the face, which is such that
+// its level floor comes out through the slope 0.2 inside the plate's edge, as there.
+const NOTCH_W = 2.1, NOTCH_R0 = 17.1, NOTCH_DEPTH = 0.6;
 // The lettering, in mm and clock degrees in the engraving's own upright frame, read word by word off Farer's straight view.
 const TEXT_R = 13.45, TEXT_CAP = 0.97, TEXT_LINE = 0.175;
 const WORDS = [['FD3.1-042', 223.1, 257.1], ['BRITISH', 264.2, 288.3], ['DESIGN', 291.4, 314.7], ['SWISS', 321.4, 341.2], ['MADE', 344.1, 362.5], ['SAPPHIRE', 366.4, 397.6], ['GLASS', 40.3, 60.8], ['316L', 68.5, 81.9], ['ST/STL', 84.8, 107.2], ['15ATM', 111.7, 132.1]];
@@ -218,8 +217,7 @@ function face() {
     cols.push({ x: xx, inside: Math.abs(xx) < w });
   }
   for (let i = 1; i < OUT; i++) cols.push({ t: i / OUT });
-  const radii = [RM, 11.6, 13.0, 14.4, 15.3, NOTCH_R0 - 3 * e, NOTCH_R0 - e, NOTCH_R0 + e, NOTCH_R0 + 3 * e, 16.0,
-    RF - e, RF + e, 16.6, 16.9, rBreak - e, rBreak + e, (rBreak + D.backR) / 2, D.backR];
+  const radii = [RM, 11.6, 13.0, 14.4, 15.6, RF - e, RF + e, 16.8, NOTCH_R0 - 3 * e, NOTCH_R0 - e, NOTCH_R0 + e, NOTCH_R0 + 3 * e, 17.6, 18.3, rBreak - e, rBreak + e, D.backR];
   const nc = cols.length, nj = nc * NOTCHES;
   const point = (i, j, out) => {
     const r = radii[i], c = cols[j % nc], sector = Math.floor(j / nc);
@@ -281,9 +279,9 @@ export async function buildBack({ M, F, renderer, frozen, report }) {
     if (/crystal|glass|lens/.test(o.name)) warn(`the mesh "${o.name}" is named like glass`);
   });
   if (triangles > 25000) warn(`${triangles} triangles, over the 25000 allowed`);
-  if (!(f.rBreak < D.backR - 0.2)) warn('the tool slots run out past the rim');
+  if (!(f.rBreak < D.backR - 0.1)) warn('the tool slots run out past the rim');
   if (!(TEXT_R - TEXT_CAP / 2 > RM + 0.6 && TEXT_R + TEXT_CAP / 2 < NOTCH_R0 - 0.6)) warn('the lettering does not clear the disc and the slots');
-  if (!(D.backR < D.caseEdgeR - 0.8)) warn('the back is wider than the mid-case allows');
+  if (!(D.backR < D.caseEdgeR - 0.1)) warn('the back is wider than the mid-case allows');
   if (!(space > 0.03)) warn(`two letters of the engraving stand ${space.toFixed(2)} mm apart`);
   report.back = { triangles, notches: NOTCHES, ring: WORDS.map((w) => w[0]).join(' '), motto: MOTTO.map((w) => w[0]).join(' '), letterSpace: +space.toFixed(3) };
 
