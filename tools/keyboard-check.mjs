@@ -18,6 +18,7 @@ const DEVICES = {
   iphone: { w: 390, h: 750, kb: 340, pan: 0 },
   'iphone-panned': { w: 390, h: 750, kb: 340, pan: 250 },
   'iphone-small': { w: 375, h: 553, kb: 260, pan: 0 },
+  'iphone-wide': { w: 402, h: 750, kb: 380, pan: 0 },   // an upright phone with little left: the short layouts, upright
   'home-screen': { w: 390, h: 844, kb: 390, pan: 0 },
   lying: { w: 844, h: 390, kb: 210, pan: 0 },
   'lying-small': { w: 667, h: 325, kb: 170, pan: 60 },

@@ -376,6 +376,7 @@ html[data-page="map"] #mapToggle{display:none}
   .rail.find.kb-low .fg{display:contents}
   .rail.find.kb-low .fg-h{display:none}
   .rail.find.kb-low .fr-none{grid-column:1 / -1}
+  @media (max-width:599.98px){.rail.find.kb-low .rail-res:not([hidden]){grid-template-columns:1fr}}
   .rail.kb-low:not(.find) .rail-head{display:none}
   .fr-n,.fr-s{grid-column:1}
   .fr-s{font-size:14px}
@@ -763,6 +764,7 @@ html:has(.wl.sheet){overflow:hidden}
 .wl.kb-low .wl-group{display:contents}
 .wl.kb-low .wl-row{padding-block:2px;line-height:1.2}
 .wl.kb-low .wl-name::before{content:attr(data-brand) " "}
+@media (max-width:599.98px){.wl.kb-low .wl-rows{grid-template-columns:1fr}}   /* upright: one column */
 /* The brands a search or a budget keeps, over the page while a phone's keyboard is up (js/brands.js). */
 .kb-hits{position:fixed;left:0;right:0;z-index:60;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-content:start;padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);background:var(--paper);border-top:2px solid var(--ink)}
 .kb-hits[hidden]{display:none}
