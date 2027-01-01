@@ -11,6 +11,7 @@
 // Nothing of a watch is scaled, and a watch needs to do nothing for it, unless its case is very short (userData.caseEnd, in measure()).
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
+import { goesBy } from './env.js';
 import { join } from './load.js';
 import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, settles, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
@@ -27,7 +28,8 @@ import { makeDome } from './dome.js';
 import { LIGHTS, FIRST as PLAIN, lightOf, inWords, resolve, warmth, brighter, lumeAfter, makeEye } from './wrist-light.js';
 import { open as opened, palmMap, PALM } from './wrist-open.js';
 import { layIn, LIES, SHEET } from './wrist-palm.js';
-import { openAhead, gripAhead, plainAhead, PALM_SEED, SKIN_SEED } from './wrist-ahead.js';
+import { openAhead, gripAhead, plainAhead, PALM_SEED, SKIN_SEED, HAIR_SEED } from './wrist-ahead.js';
+import { atOnce, between } from './work.js';
 import * as LATTE from './wrist-latte.js';
 import { coilsOf, freePath, relay, wornPath } from './coil.js';
 
@@ -93,8 +95,8 @@ const SHADOW = `#include <shadowmap_pars_fragment>
             #define HELD
           #endif`;
 
-/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any; early: what soonOn() gave, if the page opened on the wrist. */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false, early = null }) {
+/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any; early: what soonOn() gave, if the page opened on the wrist; caseRoom: a side of the display case's map, 512 but on a phone (env.js says why it matters here). */
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false, early = null, caseRoom = 512 }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -145,19 +147,21 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // Soft cushions under a strap (its shape has `give`: the way from each corner to where it is when pressed quite flat) lie pressed
   // under the wrist, down to this share of their height.
   const PRESSED = 0.25;
-  /** Calls fn(x, y, z, vertex, copy) for every corner of a mesh, in the watch's axes, its cushions pressed. */
-  function corners(o, fn) {
-    const p = o.geometry.getAttribute('position'), w = o.geometry.getAttribute('give'), n = o.isInstancedMesh ? o.count : 1;
-    for (let c = 0; c < n; c++) {
+  /** Calls fn(x, y, z, vertex, copy) for every corner of a mesh, in the watch's axes, its cushions pressed. from, to: only for those, counted on through its copies. */
+  function corners(o, fn, from = 0, to = Infinity) {
+    const p = o.geometry.getAttribute('position'), w = o.geometry.getAttribute('give'), n = o.isInstancedMesh ? o.count : 1, per = p.count;
+    for (let c = Math.floor(from / (per || 1)); c < n && c * per < to; c++) {
       M.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(c, one); M.multiply(one); }
       const e = M.elements;
-      for (let i = 0; i < p.count; i++) {
+      for (let i = Math.max(0, from - c * per), end = Math.min(per, to - c * per); i < end; i++) {
         let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
         if (w) { x += w.getX(i) * (1 - PRESSED); y += w.getY(i) * (1 - PRESSED); z += w.getZ(i) * (1 - PRESSED); }
         fn(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], i, c);
       }
     }
   }
+  /** The same as a generator that can be left after every few thousand. */
+  function* turns(o, fn) { const n = o.geometry.getAttribute('position').count * (o.isInstancedMesh ? o.count : 1), MANY = 4000; let from = 0; do { corners(o, fn, from, from + MANY); yield; } while ((from += MANY) < n); }
   const BINS = 90;
   /** What the fit needs to know of a watch, taken from its finished shape: the lowest point of the head, how far out its lugs
    *  reach, and the inside line of its bracelet on each side. */
@@ -229,38 +233,38 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   /** Where one mesh of the band ends and another goes on: [piece, piece, mm of edge they share]. A link of two finishes is two such pieces or more.
    *  kept: the band's meshes that belong to the case and never move; all of them are the one piece CASE. */
   const CASE = { case: true };
-  function meeting(moving, kept) {
+  function* meeting(moving, kept) {
     const parts = [...moving, ...kept.map(o => ({ o, of: new Int32Array(o.geometry.getAttribute('position').count), pieces: o.isInstancedMesh ? new Array(o.count).fill(CASE) : [CASE] }))];
     // Corners at one place, to 1/200 mm as in tools/watch3d-seams.mjs, get one number; `two`: more than one piece has a corner there. Only an edge between two such places can be shared.
-    const places = new Map(), first = [], two = [], numbers = parts.map((b) => {
+    const places = new Map(), first = [], two = [], numbers = []; for (const b of parts) {
       const n = b.o.geometry.getAttribute('position').count, many = b.o.isInstancedMesh, of = new Int32Array(n * (many ? b.o.count : 1)).fill(-1), at = new Float32Array(3 * of.length);
-      corners(b.o, (x, y, z, i, c) => {
+      yield* turns(b.o, (x, y, z, i, c) => {
         const j = many ? c * n + i : i, k = many ? c : b.of[i]; at[3 * j] = x; at[3 * j + 1] = y; at[3 * j + 2] = z; if (k < 0) return;
         const key = ((Math.round(x * 200) + 65536) * 131072 + Math.round(y * 200) + 65536) * 131072 + Math.round(z * 200) + 65536, q = b.pieces[k];
         let w = places.get(key); if (w === undefined) { w = first.length; places.set(key, w); first.push(q); two.push(false); } else if (first[w] !== q) two[w] = true; of[j] = w;
       });
-      return { b, n, many, of, at };
-    });
+      numbers.push({ b, n, many, of, at });
+    }
     const edges = new Map(), pairs = new Map();
-    for (const { b, n, many, of, at } of numbers) for (let c = 0; c < of.length / n; c++) faces(b.o.geometry, (t) => {
+    for (const { b, n, many, of, at } of numbers) for (let c = 0, all = b.o.geometry.index ? b.o.geometry.index.count : n, MANY = 9000, done = 0; c < of.length / n; c++) for (let from = 0; from < all; from += MANY) { faces(b.o.geometry, (t) => {
       const q = b.pieces[many ? c : b.of[t[0]]];
       for (let j = 0; j < 3; j++) {
         const i = t[j] + c * n, k = t[(j + 1) % 3] + c * n, v = of[i], w = of[k]; if (v === w || !two[v] || !two[w]) continue;
         const id = Math.min(v, w) * first.length + Math.max(v, w); let e = edges.get(id); if (!e) edges.set(id, e = { long: Math.hypot(at[3 * i] - at[3 * k], at[3 * i + 1] - at[3 * k + 1], at[3 * i + 2] - at[3 * k + 2]), on: [] }); e.on.push(q);
       }
-    });
+    }, from, from + MANY); if ((done += Math.min(MANY, all - from)) >= MANY) { done = 0; yield; } }
     // an edge with one face of each of two pieces: both are open there, and each closes the other
     for (const { long, on: [p, q, more] } of edges.values()) { if (!q || more || p === q) continue; if (!pairs.has(p)) pairs.set(p, new Map()); const m = pairs.get(p).has(q) || !pairs.has(q) || !pairs.get(q).has(p) ? pairs.get(p) : pairs.get(q), k = m === pairs.get(p) ? q : p; m.set(k, (m.get(k) || 0) + long); }
     return [...pairs].flatMap(([p, m]) => [...m].map(([q, long]) => [p, q, long])).sort((a, b) => b[2] - a[2]);
   }
   /** Gives each piece its `body`: the link it is a part of, as { u, long, of: its pieces, tied: it goes on in a part of the case }. All of a link goes
    *  where its body goes, or it opens at the edge between two finishes and one looks through it. most: no body is longer; a strip of shade that runs
-   *  on under the next link does not tie the two together. */
-  function embody(parts, kept, has, most, apart) {
+   *  on under the next link does not tie the two together. A generator, as what it asks is. */
+  function* embody(parts, kept, has, most, apart) {
     // Within the case the loop may turn back on itself, and a place there can count as far behind the lug: 10 mm is as far as an end piece goes.
     const body = (u0, u1, of, tied) => { const b = { u0, u1, u: (u0 + u1) / 2, long: u1 - u0, of, tied }; for (const q of of) q.body = b; return b; }, within = (u) => Math.max(-10, Math.min(has + 10, u));
     for (const b of parts) for (const q of b.pieces) if (q.n) body(within(q.u0), within(q.u1), [q], false);
-    for (const [p, q] of meeting(parts, kept)) {
+    for (const [p, q] of yield* meeting(parts, kept)) {
       if (p === CASE || q === CASE) { (p === CASE ? q : p).body.tied = true; continue; }
       const a = p.body, b = q.body, u0 = Math.min(a.u0, b.u0), u1 = Math.max(a.u1, b.u1);
       if (a !== b && u1 - u0 <= most && apart(p) === apart(q)) body(u0, u1, [...a.of, ...b.of], a.tied || b.tied);
@@ -387,7 +391,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (right && left && Math.abs(right.pitch / left.pitch - 1) < 0.1) {
       // Links. As many whole ones as bring it nearest; a link more and a little slack where it would else be drawn out too far.
       const pitch = (right.pitch + left.pitch) / 2, GIVE = 0.08;
-      embody(parts, kept, has, pitch * 1.7, q => isClasp(q.part.o));
+      atOnce(embody(parts, kept, has, pitch * 1.7, q => isClasp(q.part.o)));
       // The clasp moves as one: a link whose middle lies under its lid is part of it, and is neither copied nor taken out.
       const lids = all.filter(q => q.long > pitch * 2.2 && q.long < has * 0.6 && q.size > 6 && q.u0 < has / 2 && q.u1 > has / 2);
       // A hidden clasp has no lid, or a short one: what the watch calls its clasp goes with it too.
@@ -426,10 +430,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const clasp = Math.min(18, (has / 2 - sides[1]) * 0.3);
     return { W, how: 'drawn', links: 0, pitch: 0, loose: 0, drawn: W.ease([[Math.min(sides[1], has * 0.36), has / 2 - clasp], [has / 2 + clasp, has - Math.min(sides[0], has * 0.36)]], 0) };
   }
-  /** Calls fn([a, b, c]) for every triangle of a shape but those without area, which only tie its parts together. */
-  function faces(g, fn) {
-    const ix = g.index, n = ix ? ix.count : g.getAttribute('position').count;
-    for (let i = 0; i + 2 < n; i += 3) { const t = [i, i + 1, i + 2].map(j => (ix ? ix.getX(j) : j)); if (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[0]) fn(t); }
+  /** Calls fn([a, b, c]) for every triangle of a shape but those without area, which only tie its parts together. from, to: only for those corners of its list. */
+  function faces(g, fn, from = 0, to = Infinity) {
+    const ix = g.index, n = Math.min(to, ix ? ix.count : g.getAttribute('position').count);
+    for (let i = from; i + 2 < n; i += 3) { const t = [i, i + 1, i + 2].map(j => (ix ? ix.getX(j) : j)); if (t[0] !== t[1] && t[1] !== t[2] && t[2] !== t[0]) fn(t); }
   }
   /** A shape with its pieces slid, copied and taken out: the corners to make, [corner, slide, which copy], and the triangles over them. */
   const traces = new WeakMap();      // for the baked shade (shell: kit/baked.js), which goes on after the bending: the corners such a shape's corners were made from
@@ -492,11 +496,12 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   let shaded = null;      // what the shade round the wrist was last drawn for: { group, mm, press }
   function fit(group, strap = false, same = false) {
-    unfit();
+    forget(); unfit();
     worn = group;
     const coils = coilsOf(group); if (coils.length) return wind(group, coils, same);
-    const { meshes, back, lug, section, top, mid, parts, did } = taken(group, strap), W = did.W;
+    const t = taken(group, strap), { meshes, back, lug, section, top, mid, parts, did } = t, W = did.W;
     if (did.how === 'strap' && !strap) return fit(group, true, same);
+    measured = { group, mm, t };      // the hand asks for the same
     // Nothing goes deeper into the skin than it gives.
     const lie = (y, z) => { const r = Math.hypot(y, z - mid), need = radiusOf(section, y, z - mid) - 0.25; return r < need ? need / (r || 1) : 1; };
     const beside = goesTwice(parts) ? lifted(parts, W, section, mid) : null;
@@ -645,32 +650,75 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** That coil laid round the arm: the same length of it on every wrist, so it goes less far round a larger one. */
   function wind(group, coils, same) {
-    const { meshes, back, lug, section, top, mid } = sprung(group), k = mm / GIRTH, skin = (x, y, z) => k * made.skinAt(x / k, y / k, (z - mid) / k);
-    fitted.push(...relay(coils, (band) => wornPath(band, { skin, mid })));
+    const t = sprung(group), { meshes, back, lug, section, top, mid } = t, k = mm / GIRTH, skin = (x, y, z) => k * made.skinAt(x / k, y / k, (z - mid) / k);
+    measured = { group, mm, t }; fitted.push(...relay(coils, (band) => wornPath(band, { skin, mid })));
     arm.scale.setScalar(k); arm.position.set(0, 0, mid); arm.updateMatrixWorld(true);
     held = { top, section, back, lug, short: 0, how: 'coil', links: 0, pitch: 0, drawn: 1, loose: 0, slid: 0 };
     if (same && press && shaded && shaded.press === press && shaded.group === group && shaded.mm === mm) return;
     shade(meshes, section, mid); shaded = { group, mm, press };
   }
   const ASIDE = 22;         // mm: how far a coil is drawn open in the hand, for its case back to be seen
-  let measured = null;      // what hold() found of the watch: { group, mm, t }
-  /** The watch laid in the open hand (wrist-palm.js), and the hand brought to it. same: it is the watch that was there, with the same band. */
-  function hold(group, same) {
-    unfit(); worn = group;
-    let t = same && measured && measured.group === group && measured.mm === mm ? measured.t : null;      // only turned over
+  let measured = null;      // what the last fit or hold() found of the watch: { group, mm, t }
+  const bareNow = () => !BANDS[look.ring].swatch;
+  /** The watch laid in the open hand (wrist-palm.js) as it is at the stop `at`, and how far the hand comes to it: { t, r }. hand: { made, mesh } of the
+   *  open arm. t: what taken() found of the watch, if that is known. A generator: it can be left at every yield, and wants the watch as it was built
+   *  each time it goes on. It changes nothing but the shapes of the band. */
+  function* laying(group, at, { made, mesh }, t = null) {
     const coils = coilsOf(group);
     if (!t) {
       if (coils.length) t = sprung(group);
-      else { t = taken(group, false); if (t.did.how === 'strap') t = taken(group, true); if (t.did.how !== 'links') embody(t.parts, t.kept, t.W.has, 0, () => 0); }
-      measured = { group, mm, t };
+      else { t = taken(group, false); if (t.did.how === 'strap') t = taken(group, true); }
     }
-    const back = !!STOPS[stop].over, drawn = back ? relay(coils, (band) => freePath(band, { open: ASIDE })) : [], r = lain = layIn({ kit: { corners, faces }, made, list: made.list, mesh, t, k: mm / GIRTH, back, lies: STOPS[stop].lies, bare: !BANDS[look.ring].swatch }), g = arm.geometry.attributes;
+    if (!coils.length && t.did.how !== 'links' && !t.whole) { yield* embody(t.parts, t.kept, t.W.has, 0, () => 0); t.whole = true; }
+    const back = !!STOPS[at].over, drawn = back ? relay(coils, (band) => freePath(band, { open: ASIDE })) : [];
+    const r = yield* layIn({ kit: { corners, faces, turns }, made, list: made.list, mesh, t, k: mm / GIRTH, back, lies: STOPS[at].lies, bare: bareNow() });
+    r.fitted.unshift(...drawn); return { t, r };
+  }
+  /** The watch laid in the open hand, and the hand brought to it. same: it is the watch that was there, with the same band. */
+  function hold(group, same) {
+    const job = laid && laid.going && suits(laid, group) && laid.at === stop && laid.mesh === mesh ? laid : null; forget();
+    unfit(); worn = group; if (job) put(job.shapes.filter((s) => job.band.has(s.o)));      // as far as it was done ahead
+    const { t, r } = job ? job.done || atOnce(job.going) : atOnce(laying(group, stop, { made, mesh }, same && measured && measured.group === group && measured.mm === mm ? measured.t : null)), g = arm.geometry.attributes;
+    measured = { group, mm, t }; lain = r;
     for (const n of ['position', 'normal', 'finger']) { g[n].array.set(r[n]); g[n].needsUpdate = true; } arm.geometry.boundingSphere = null;
-    fitted = [...drawn, ...r.fitted]; r.bare = !BANDS[look.ring].swatch; r.matrix.decompose(arm.position, arm.quaternion, v); arm.scale.setScalar(mm / GIRTH); arm.updateMatrixWorld(true); follow();
+    fitted = r.fitted; r.bare = bareNow(); r.matrix.decompose(arm.position, arm.quaternion, v); arm.scale.setScalar(mm / GIRTH); arm.updateMatrixWorld(true); follow();
     if (!press) { press = new THREE.DataTexture(new Uint8Array(SHEET.side ** 2), SHEET.side, SHEET.side, THREE.RedFormat); press.minFilter = press.magFilter = THREE.LinearFilter; press.unpackAlignment = 1; arm.material.userData.press.value = press; }
     press.image.data.set(r.shade); press.needsUpdate = true; seat(r.ring);
     held = { top: r.report.up, section: t.section, back: t.back, lug: t.lug, short: 0, how: t.did.how, links: 0, pitch: t.did.pitch, drawn: 1, loose: 0, slid: 0, hand: r.report };
     behindDial.at.set(0, 0, t.back); behindDial.r = dial.r;
+  }
+  // ---- Ahead of the tap. Turned over in the hand is the view that takes longest to come, and nearly all of it can be known before it is asked for: so
+  // once the watch has been worn for a moment, and is in the picture, it is laid in the open hand in what the frames leave over, unseen. hold() takes
+  // that; tapped before it is done, it does the rest at once, as it does all of it where nothing was done ahead.
+  const NEXT = 'handback', SPARE = 5;      // the stop it is done for; ms of each frame
+  let laid = null;         // { group, mm, is, bare, at, run: between(), mesh: the hand's, going: laying(), band: the meshes it bends, shapes: every mesh of the watch as it has come to be there, done }
+  const suits = (job, group) => job.group === group && job.mm === mm && job.is === look.arm && job.bare === bareNow();
+  function forget() { if (laid) laid.run.stop(); laid = null; }
+  /** The shapes the meshes have now, and given back to them. */
+  const shapesOf = (list) => list.map((o) => ({ o, now: { geometry: o.geometry, ...(o.isInstancedMesh ? { instanceMatrix: o.instanceMatrix, count: o.count, instanceColor: o.instanceColor, boundingSphere: o.boundingSphere, boundingBox: o.boundingBox } : null) } }));
+  const put = (shapes) => { for (const { o, now } of shapes) Object.assign(o, now); };
+  function asBuilt(list) {
+    const now = shapesOf(list); if (shell) shell.off();
+    for (const { o, was, matrices, count, tint } of fitted) if (matrices) Object.assign(o, { instanceMatrix: matrices, count, instanceColor: tint, boundingSphere: null, boundingBox: null }); else o.geometry = was;
+    const built = shapesOf(list); put(now); if (shell) shell.on((g) => traces.get(g)); return built;
+  }
+  /** The open hand that is laid by, dressed as the arm that is worn and its shaders asked for; made first, if it is not there yet. */
+  function* readyHand() {
+    if (other && other.is !== look.arm) { free(other); other = null; }
+    if (!other) { const own = opened(is === 'f' ? woman.WOMAN : MAN, ahead.table); ahead.made = makeArm(own); ahead.made.list = own.hand.digits; yield; }
+    const meanwhile = (fn) => { const now = state(); take(other); other = now; holds = true; try { fn(); } finally { other = arm ? state() : null; take(now); holds = false; } };
+    meanwhile(build); yield; meanwhile(() => { lain = null; wearLook(); hems(); renderer.compile(arm, camera, scene); });
+  }
+  function layAhead() {
+    if (!on || holds || !worn || is !== look.arm || !(handOf(is) || (ahead && ahead.is === is && ahead.mesh))) return;
+    if (!pictures) { later = setTimeout(layAhead, 300); return; }      // the first picture comes first
+    if (laid && laid.going && suits(laid, worn)) { atOnce(readyHand()); return; }      // only the look has changed
+    forget(); const job = laid = { group: worn, mm, is, bare: bareNow(), at: NEXT, done: null };
+    job.run = between(readyHand(), SPARE, (go) => go(), () => {
+      if (!measured || measured.group !== job.group || measured.mm !== mm) { laid = null; return; }
+      const { t } = measured; job.mesh = other.mesh; job.band = new Set([...t.parts.map((p) => p.o), ...coilsOf(job.group)]); job.shapes = asBuilt(t.meshes.map((b) => b.o)); job.going = laying(job.group, job.at, other, t);
+      job.run = between(job.going, SPARE, (go) => { const now = shapesOf(job.shapes.map((s) => s.o)); put(job.shapes); try { go(); } finally { job.shapes = shapesOf(job.shapes.map((s) => s.o)); put(now); } }, (got) => { job.done = got; });
+    });
   }
   /** The watch as it was built: its own geometry again. A strap taken off meanwhile only has what it left here freed. */
   function unfit() {
@@ -901,7 +949,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // The slider (wrist-look.js, hairOf): at HAIR they are the ones there always were; below it some of those, shorter; above it all of
   // them and others between them, longer and a little thicker. None reaches the watch: one that would is cut off a millimetre from it.
   function hairShape() {
-    const { many, long: far } = hairOf(look.hair), own = grown.own ||= made.hairs(rng(9)), n = Math.round(own.length * Math.min(1, many)), extra = Math.round(own.length * Math.max(0, many - 1) * fine), k = mm / GIRTH;
+    const { many, long: far } = hairOf(look.hair), own = grown.own ||= made.hairs(rng(HAIR_SEED)), n = Math.round(own.length * Math.min(1, many)), extra = Math.round(own.length * Math.max(0, many - 1) * fine), k = mm / GIRTH;
     grown.more ||= made.moreHairs(rng(23));
     const list = extra ? [...own, ...grown.more(extra).slice(0, extra)] : own.slice(0, n), stop = worn && !holds ? watchFrom / k - 1 : Infinity;
     const P = new Float32Array(list.length * 24), T = new Float32Array(list.length * 24), N = new Float32Array(list.length * 24), E = new Float32Array(list.length * 16), I = new Uint32Array(list.length * 18); let v = 0, q = 0;
@@ -922,8 +970,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (!hair) return; const key = `${look.hair}|${look.hair > HAIR ? `${mm}|${worn && !holds ? watchFrom.toFixed(1) : ''}` : ''}`; if (key === grown.key) return;
     grown.key = key; const g = hairShape(); hair.geometry.dispose(); hair.geometry = g; hair.material.uniforms.thick.value = hairOf(look.hair).wide;
   }
-  function makeHair() {
-    grown = { own: null, more: null, key: '' }; const g = new THREE.BufferGeometry();
+  function makeHair(own = null) {      // own: its hairs, where a worker has them
+    grown = { own, more: null, key: '' }; const g = new THREE.BufferGeometry();
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: { pixel: { value: 1 }, thick: { value: 1 }, sun: { value: new THREE.Vector3() }, sky: { value: new THREE.Vector3() }, day: { value: 1 }, strand: { value: new THREE.Vector3() }, gleam: { value: 1 }, hemAt: arm.material.userData.hemAt, hemWay: arm.material.userData.hemWay },
       vertexShader: `attribute vec3 way; attribute vec2 edge; uniform float pixel, thick; uniform vec3 hemAt, hemWay; varying vec3 vWay, vN, vE; varying float vA;
@@ -1061,7 +1109,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       for (const k in maps) if (!k.endsWith(shinesFor)) { maps[k].dispose(); delete maps[k]; }      // one light's at a time
       room.pose(poseOf(name)); room.state.gain.value = 1 / shines.env;
       if (room.taken) room.taken(grips);
-      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, steel, cup && { mesh: cup, plain: CLAY });
+      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, steel, cup && { mesh: cup, plain: CLAY }); if (caseRoom !== 512) goesBy(maps[key], caseRoom);
       room.state.gain.value = 1; room.pose(pose);
     }
     return maps[key].texture;
@@ -1327,6 +1375,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if ((dress || sized_) && on) clothe();
       if (skin || scene_ || dress || sized_) { freeMaps(); if (on) hang(); }   // the steel mirrors the arm
     }
+    if (on && !holds) { if (laid && !suits(laid, worn)) forget(); soon(); }
     tell(); return true;
   }
   /** Puts the chosen arm on the watch that is worn, if what it needs is here. */
@@ -1349,12 +1398,12 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const was = kept; kept = state(); arm.removeFromParent(); take(was && was.is === id && was.grips === round ? was : null); if (arm) return; if (was) free(was);
     } else { if (!holds && kept) { free(kept); kept = null; } drop(); }
     grips = round;
-    is = id; const form = is === 'f' ? woman.WOMAN : MAN, own = holds ? opened(form) : grips ? LATTE.grip(form, id) : form, got = holds && ahead && ahead.is === id ? ahead : grips && clasp && clasp.is === id && clasp.mesh ? clasp : null; made = makeArm(own); made.list = own.hand.digits;
+    is = id; const form = is === 'f' ? woman.WOMAN : MAN, got = holds && ahead && ahead.is === id ? ahead : grips && clasp && clasp.is === id && clasp.mesh ? clasp : null, own = holds ? opened(form, got && got.table) : grips ? LATTE.grip(form, id) : form; made = got && got.made; if (!made) { made = makeArm(own); made.list = own.hand.digits; }
     if (holds) ahead = null; const round_ = grips ? got || LATTE.gripped(made, id) : null; if (grips) clasp = null;
     const m = round_ ? round_.mesh : got && got.mesh || !holds && soon_('mesh') || made.armMesh(), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setAttribute('finger', new THREE.BufferAttribute(m.finger, 4)); g.setAttribute('open', new THREE.BufferAttribute(m.open, 1)); g.setIndex(new THREE.BufferAttribute(m.index, 1));
     if (holds) mesh = { ...m, position: m.position.slice(), normal: m.normal.slice(), finger: m.finger.slice() };
-    arm = new THREE.Mesh(g, skin(got && got.palm)); arm.receiveShadow = arm.castShadow = true; arm.name = 'wrist'; banded = m.banded; makeHair(); makeRing(); if (round_) makeCup(round_);
+    arm = new THREE.Mesh(g, skin(got && got.palm)); arm.receiveShadow = arm.castShadow = true; arm.name = 'wrist'; banded = m.banded; makeHair(got && got.hairs); makeRing(); if (round_) makeCup(round_);
     wearLook();
   }
   /** Whether the hand is to be round a cup. */
@@ -1409,10 +1458,12 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       sleeve.wear(shirt, cloth, mm / GIRTH, edge, over); sleeve.as = `${is} ${shirt} ${cloth} ${cuff}`; sleeve.of = is; follow(); scene.add(sleeve.mesh);
       warm(); m.userData.hemAt.value.set(...sleeve.cut.hem.at); m.userData.hemWay.value.set(...sleeve.cut.hem.way);
     }
-    if (arm) for (const o of [arm, hair]) if (!!sleeve !== 'SLEEVED' in (o.material.defines ||= {})) { if (sleeve) o.material.defines.SLEEVED = ''; else delete o.material.defines.SLEEVED; o.material.needsUpdate = true; }
+    if (arm) hems();
     if (hair && worn && !holds) { watchFrom = Infinity; worn.traverse((o) => { if (shown(o)) corners(o, (x) => { if (x < watchFrom) watchFrom = x; }); }); } grow(); tell();
   }
 
+  /** Whether the arm's shaders are to leave out what is under a sleeve. */
+  const hems = () => { for (const o of [arm, hair]) if (!!sleeve !== 'SLEEVED' in (o.material.defines ||= {})) { if (sleeve) o.material.defines.SLEEVED = ''; else delete o.material.defines.SLEEVED; o.material.needsUpdate = true; } };
   /** The sleeve goes where the arm is. */
   const follow = () => { if (sleeve) { sleeve.mesh.position.copy(arm.position); sleeve.mesh.quaternion.copy(arm.quaternion); } };
 
@@ -1443,7 +1494,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     other = now.arm ? now : null; holds = !holds;
   }
   /** Lays the watch as the stop asks: round the wrist or in the hand. */
-  const settle = (group, same) => { felt = null; if (shell) shell.off(); if (holds) hold(group, same); else fit(group, false, same); if (shell) shell.on((g) => traces.get(g)); };
+  const settle = (group, same) => { felt = null; if (shell) shell.off(); if (holds) hold(group, same); else { fit(group, false, same); soon(); } if (shell) shell.on((g) => traces.get(g)); };
   /** The arm for the stop that is asked for now, if the other one is there. True when it changed. */
   function change() {
     if (!!STOPS[stop].lies === holds) return false;
@@ -1453,7 +1504,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   /** What the chosen arm still needs, as a promise, or null. If it cannot be had the arm goes back to the first one. */
   let coming = null;
   // The open hand's skin comes from a worker (wrist-ahead.js): ahead is what it gave, { is, mesh, palm }, or only { is } where there is none.
-  let ahead = null, asking = null, later = 0;
+  let ahead = null, asking = null, later = 0, pictures = 0;      // pictures: how many have been drawn since the watch was put on
   const handOf = (id) => (holds ? is : other && other.is) === id;
   /** Whether a stop is in the hand and the chosen arm's open hand has yet to be asked for. */
   const lacks = (at) => (STOPS[at].lies ? !handOf(look.arm) && !(ahead && ahead.is === look.arm) : grip_(look.scene));
@@ -1468,8 +1519,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const id = look.arm; if (asking && asking.is === id) return asking.job;
     const mine = asking = { is: id, job: openAhead(id).then((r) => { if (asking !== mine) return; asking = null; ahead = { is: id, ...r }; }) }; return mine.job;
   }
-  /** Asks for it once the reader has had the watch on the wrist for a moment. */
-  function soon() { clearTimeout(later); later = setTimeout(() => { if (on && lacks('hand')) fetchHand().then(() => { if (ahead && !ahead.mesh) ahead = null; }); }, 1200); }
+  /** Asks for it once the reader has had the watch on the wrist for a moment, and then lays the watch in it. */
+  function soon() {
+    clearTimeout(later); later = setTimeout(() => { if (on && lacks('hand')) fetchHand().then(() => { if (ahead && !ahead.mesh) ahead = null; layAhead(); }); else layAhead(); }, 1200);
+  }
   /** at: the stop that is wanted, if it is not the one that is there. */
   function ready(at) {
     const { shirt, cloth } = look, jobs = [];
@@ -1556,7 +1609,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     /** How far into the night the light chosen is, 0 to 1, or null where the room has its own day and evening. */
     get hour() { return shone().dark; },
     /** The eye over the finished picture (wrist-light.js); box: the part of it that is this watch's. */
-    see(box) { const { rods } = shone(); if (rods || look.warm) (retina ||= makeEye(renderer)).look({ rods, tint: look.warm ? warmth(look.warm) : null }, box); },
+    see(box) { pictures++; const { rods } = shone(); if (rods || look.warm) (retina ||= makeEye(renderer)).look({ rods, tint: look.warm ? warmth(look.warm) : null }, box); },
     wants: (at) => !!STOPS[at] && lacks(at), views, mood, panel, choices, sections, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group, at) {
@@ -1569,11 +1622,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       girth(); clothe(); soon();
     },
     /** Down again. What was made is kept for the next time; dispose() frees it. */
-    close() { if (!on) return; on = false; for (const { k, l } of lit || []) if (k === 'key' && l.shadow) { l.shadow.radius = 2.2; l.shadow.intensity = 1; } measured = shaded = null; clearTimeout(later); bare(); this.unfit(); arm.removeFromParent(); if (sleeve) sleeve.mesh.removeFromParent(); behind.removeFromParent(); panel.style.display = choices.style.display = 'none'; },
+    close() { if (!on) return; on = false; for (const { k, l } of lit || []) if (k === 'key' && l.shadow) { l.shadow.radius = 2.2; l.shadow.intensity = 1; } measured = shaded = null; pictures = 0; clearTimeout(later); forget(); bare(); this.unfit(); arm.removeFromParent(); if (sleeve) sleeve.mesh.removeFromParent(); behind.removeFromParent(); panel.style.display = choices.style.display = 'none'; },
     fit(group) { if (on) { shaded = null; settle(group); clothe(); } },
     /** Whether the way to this stop is a cut: the watch is taken off the wrist, put back on, or turned over in the hand. */
     cuts(name) { return name !== stop && !!(STOPS[name].lies || STOPS[stop].lies); },
-    unfit() { unfit(); if (shell) shell.on(); }, wear, bare, strip, light, backdrop,
+    unfit() { forget(); unfit(); if (shell) shell.on(); }, wear, bare, strip, light, backdrop,
     resize(to_) {
       const a = ARMS[look.arm], n = Math.round(Math.max(a.least, Math.min(a.most, Number(to_) || a.home)));
       if (n === mm) return false;
@@ -1635,7 +1688,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (C) { clear(); camera.lookAt(target); for (let i = 0; i < 40 && p.distanceTo(target) > 90 && inSight(); i++) { p.sub(target).multiplyScalar(0.95).add(target); clear(); camera.lookAt(target); } }
     },
     get report() {
-      return { dome: dome.now, mm, ...look, ...(held && held.hand ? { hand: held.hand } : {}), top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
+      return { dome: dome.now, mm, ...look, ...(held && held.hand ? { hand: held.hand } : {}), ahead: laid && (laid.done ? 'done' : laid.going ? 'laying' : 'begun'), top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
         triangles: room && arm ? (arm.geometry.index.count + hair.geometry.index.count) / 3 + trisOf(ring) + (cup ? trisOf(cup) : 0) + (sleeve ? trisOf(sleeve.mesh) : 0) + room.triangles + 2 : 0, passes: drawn.calls + (is === 'f' ? 6 : 5) + (sleeve ? 1 : 0), cuffAt: sleeve && +sleeve.cut.from.toFixed(1), eye: held && !holds && arm ? +eyeOver().toFixed(1) : null, under: under && { stops: under.stops, girth: +under.girth.toFixed(1), cuff: +under.cuff.toFixed(1) } };
     },
     dispose() {

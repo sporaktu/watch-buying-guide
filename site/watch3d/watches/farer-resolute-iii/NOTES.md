@@ -210,6 +210,15 @@ are in the research file.
 - **Not built:** the Milanese bracelet, the rubber straps, the other eleven leather colours, the Subway Edition.
 - The strap's fibre tile (a 1 MB array, not a texture) is kept for the page's life, not freed with a strap.
 
+## Taken apart
+
+`apart.js` says what each part is and wears, [`docs/watch3d-apart.md`](../../../../docs/watch3d-apart.md) how it is opened and made. The movement's 59 parts in 80 pieces follow
+the maker's list for the G100, less what belongs to its date and its 24 hour hand (22.4 to 22.9 and 23); that the black holding plate 24.1 stays in the G101 is assumed.
+The rotor weight is this watch's own, with Farer's print; only there the step under it starts at 10.125 mm from the middle instead of 9.875, or it would graze the
+maker's bridge. The screws are plain steel, as on Farer's pictures. Recesses whose depth no drawing gives are cut so that what sits in them has 0.02 mm of air.
+The shock setting's spring and stone, the reduction wheel's sunk pinion of 20 teeth and the bearing's groove with its seven balls are placed from photographs of the
+calibre; their depths are estimates.
+
 ## Checks and counts
 
 Run on 2026-12-11 on the graphics card (ANGLE, NVIDIA GeForce RTX 5090), clock frozen at 10:08:30.

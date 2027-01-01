@@ -1,0 +1,52 @@
+# A watch taken apart: exploded, its movement by itself, and its parts on a table
+
+The owner's words, 1 January 2027: "I want to add an exploded view of a watch with all the parts. I want to do that plus have a view of the movement on its own for
+each watch, even if it has a closed case back. I want there also to be a view of all the parts in a movement on a table."
+
+The Farer Resolute III is the first. There is no button for it yet: it is opened by its address.
+
+## In the address
+
+With `wrist=0`, and only then:
+
+| | |
+|---|---|
+| `parts=exploded` | The whole watch drawn off along its own axis, the winding stem sideways. It comes apart by itself on opening; the slider takes it together and apart again |
+| `parts=movement` | The movement out of its case, both sides. The rotor can be dragged, put out of the way or taken off, as on the watch ([watch3d-rotor.md](watch3d-rotor.md)) |
+| `parts=table` | Every part lying on a table, sorted by the kits the maker sells them in. A drag slides the table, the wheel or two fingers zoom, the right button turns it |
+
+For example `/watch/farer-resolute-iii/?wrist=0&parts=exploded`. A watch that cannot be taken apart opens as always. View on wrist puts the watch together first, and the
+address loses the word.
+
+Pointing at a part, or tapping it, gives its name and the maker's number. Names shows them all.
+
+## How it is made
+
+One set of parts, laid out three ways. Nothing is modelled twice.
+
+| File | What is in it |
+|---|---|
+| `site/watch3d/calibres/<calibre>.js` | The maker's list as data: number, name, kit, the order of taking apart, where each piece sits, its shape, and for form, height and place whether it is from a drawing, stated, measured or an estimate |
+| `site/watch3d/kit/solids.js` | Makes closed shapes of that data: plates with holes and recesses, wheels with their teeth, turned parts, stones |
+| `site/watch3d/kit/apart.js` | Lays the parts out, moves them, and says which is under a pointer. Parts of one material are drawn together |
+| `site/watch3d/watches/<id>/apart.js` | What the watch's own parts are (case, glass, dial, hands, strap), what each is made of, and its rotor weight |
+| `site/watch3d/kit/apart-page.js`, `site/watch3d/apart.css` | The slider, the names and the pointer |
+
+The watch's `index.js` returns `apart: { make(join, pause), show, drop }`. `make` must bring `apart.js` with the `join` it is given, never with `import('./apart.js')`:
+the loader fetches every file it finds named that way ahead, before the first picture, and the parts are 460 KB.
+
+The movement seen through the glass back stays the watch's own, `movement.js`. The parts are a second model, fetched when asked for. The glass shows one side at close
+range, with its finishing; the parts need every side and every hidden face, at ten times the corners. They are brought with the same loader as the movement
+([watch3d-loading.md](watch3d-loading.md)).
+
+## What is an estimate
+
+The maker's drawings give outlines, places and teeth, and most sections. They do not give the depth of every recess, nor the height of each wheel. What only photographs show (the shock setting, the bearing's balls) is placed from them, and its depth is an estimate. Those are marked
+`estimate` in the calibre's file. The insides of the case, the two gaskets, the shanks of the case back's screws and the thickness of the glass are estimates too, and
+are listed in the watch's `apart.js`.
+
+## Checks
+
+- `node tools/apart-check.mjs`: plain node, a few seconds, on every pull request. The parts are the maker's list line by line, every shape is closed, no two stand in
+  one another by more than 0.05 mm, the rotor weight turns free, and each part is there once in each layout with nothing over it. `--list` prints the list against the parts.
+- `node tools/apart-page-check.mjs <site-url> [<dir for pictures>]`: the page, with a real mouse and a finger.

@@ -60,7 +60,7 @@ Each with its page in `site/data/watch-prices.json`. Prices are the newest dated
 | Bracelet | sizes S 135 mm and L 145 mm; two strips wound side by side, about 65 ribs a turn, 2.55 mm each; 17 mm wide at the case, about 7 at the tail | [M], [R] |
 | Free coil | a circle of 24.1 mm inside radius and 28.5 outside; the single ends about 519 degrees after the neck, the double about 874 | [R] |
 | Quartz movement | "Quartz" from the maker; calibre B033 | [M], [P] WPZ |
-| Automatic | calibre BVS 100, 19 mm across, 3 Hz | [M], [P] |
+| Automatic | calibre BVS 100, 19 mm across, 3.9 high, 28 jewels, 3 Hz | [M], [P] |
 | Lume | none seen on any picture | [R] |
 
 ## Measured on the pictures
@@ -100,6 +100,9 @@ the back of every other metal carries no code.
 ## Behavior
 
 Hours and minutes only; no seconds hand, no date, so the quartz ones have no movement to be seen. The automatic's rotor turns freely.
+
+The BVS 100's plan and levels were measured on 2027-01-01 from three pictures, one of them with the rotor off; see "The movement's heights" in the watch's
+NOTES.md.
 
 ## Not found
 

@@ -38,6 +38,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&shirt=tee`, `polo`, `oxford`, `&sleeve=short`, `long` | From before there were styles, and still read: the T-shirt, the green polo and the blue oxford are now colors of the short and the long sleeve (`WAS` in `wrist-look.js`), with the cuff pushed back |
 | `&back=compare=...` | The comparison this wrist view was opened from (its address query, with `&at=` for which watch's cell and optional `&pose=` for a custom angle or zoom). Shows the Back to comparison button, which returns to that comparison with any reference, size or strap change made on the wrist carried back to that cell; left out, the wrist view has no such button |
 | `&rotor=clear`, `&rotor=hidden`, `&rotor=120` | The rotor of an automatic watch, in the 360° view: out of the way, taken off, or turned by hand to so many degrees. It says nothing of which view opens. See [`watch3d-rotor.md`](watch3d-rotor.md) |
+| `&parts=exploded`, `movement`, `table` | The watch taken apart, its movement by itself, or its parts on a table. Only with `wrist=0`. See [`watch3d-apart.md`](watch3d-apart.md) |
 | `&tour=0` | No tour for a first visit. For checks and pictures, and for a page shown inside another. It stays in the page's own address and is left out of a link that is copied. See The tour |
 
 **An address that names no view** opens the watch by itself today. The wrist is to become the view that opens first, and from then on such an address, an old link or a typed one, opens on the wrist, unless it holds something only the watch by itself has: `view=`, `cam=`, `light=`, `display=` or `shot=1`. Those go on opening the watch by itself. `ref=`, `strap=`, `night=` and `seed=` belong to both views and do not decide. So a tool, a check or a link that needs one view says which, with `wrist=0` or `wrist=1`; `tools/view-address-check.mjs` checks what each address opens.
@@ -142,7 +143,19 @@ missing wall, or have it drawn from both sides with `bothSides()` (`kit/both-sid
 
 **Going to and from these stops is a cut.** The watch comes off the wrist, which no camera path shows. The first time costs a
 hand of 38,000 corners, so a worker makes it once the watch has been worn for a second (`wrist-ahead.js`); if the reader is
-quicker the page waits for it without standing still. After that, laying a watch in the hand takes about 0.4 s of the page's time.
+quicker the page waits for it without standing still. Laying the watch in that hand needs the watch itself, which a worker does not
+have. So for `handback`, the stop that is asked for most, the page does it ahead (`layAhead()` in `wrist.js`): once the first picture is
+there and the hand has come, in turns of about 5 ms after a frame is drawn. The functions that do the work (`wrist-palm.js`, `wrist-held.js`,
+`rebend()`, `sweep()`) are therefore generators, left at every `yield` and gone on with in the next frame; `between()` in `work.js` runs them so, and
+`atOnce()` to the end. For each turn the meshes get back the shapes they were built with, and the worn ones again after it, so nothing
+of this is seen. Asked for sooner, the rest is done at once. A new size, strap, arm or ring begins it again. `handle.wrist.ahead` says
+how far it is: `begun`, `laying`, `done`.
+On a phone-sized page slowed four times the picture stood still for 1.9 to 2.6 s after the tap and now does for about 0.2 s; on a desktop page for 0.7 to
+0.9 s and now 0.12. The hand is ready 6 to 8 s after the first picture (about 3 s on a desktop page), which comes no later than before. Tapped half-way,
+the stop is shorter by what was done. One frame of about 0.1 s falls while the hand is made ready, always on a desktop page and in about half of all visits on a
+phone-sized one: the browser finishing the hand's shaders, which no call of the page moves or splits (asking late, asking early, `gl.flush()` and starting
+sooner were tried). In the other visits that tenth falls on the tap. Until the tap the page holds 19 to 24 MB more than it did. `hand`, the dial up, is not laid
+ahead, but gains from the hand's being there: 1.4 s where it was 2.4.
 `again()` in `stage.js` draws the picture once more when the skin's program is ready: a single frame drawn before that had no ring.
 
 **What is still weaker than a photograph**: the skin is smoother than a real palm, the web beside
@@ -202,7 +215,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-open.js` | The open hand: how its fingers and thumb lie, the relief of the palm and its folds. Measures and numbers only; `wrist-arm.js` builds it |
 | `wrist-held.js` | How a head rests on a soft palm, and how half a band hangs over the hand's edge. Numbers only |
 | `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
-| `wrist-ahead.js` | Works out in a worker what would hold the page up: the arm's skin while the watch is still being built, for a page that opens on the wrist, and the open hand's while the watch is on the wrist |
+| `wrist-ahead.js` | Works out in a worker what would hold the page up: the arm's skin while the watch is still being built, for a page that opens on the wrist, and the open hand's while the watch is on the wrist. What needs the watch itself is done between the frames, by `layAhead()` in `wrist.js` |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist-light.js` | Every light the wrist can be seen in, as numbers, and what they do to a room's shader and to the finished picture. See The light |
 | `dome.js` | What a domed crystal does to the light that falls through it: the crystal read from the built watch, the rays, and the shader. See The crystal as a lens |

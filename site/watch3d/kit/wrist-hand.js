@@ -113,8 +113,9 @@ export function makeHand({ digits: list, finger, thumb, band, folds = [1, 1] }) 
 }
 
 /** One digit as triangles, added to `to` ({ pos, nor, fin, index }). hand(x, y, z): the distance to the skin of the hand it
- *  grows from. bare: with no wedding band, so without what a band does to its finger; the corners are the same ones. */
-export function sweep(f, hand, to, bare) {
+ *  grows from. bare: with no wedding band, so without what a band does to its finger; the corners are the same ones. A generator: it can be
+ *  left after each ring (atOnce() in work.js runs it to its end). */
+export function* sweep(f, hand, to, bare) {
   const { knots, L, S0, sn } = f, COL = f.thumb ? 60 : 34, rows = [], m2 = [0, 0], soft = f.soft || 9, last = f.thumb ? knots[1] + 27 : knots[1] * 0.82, first = f.thumb ? knots[1] - 7 : S0 + 3;
   // rings: closest at the joints, on the nail and round the tip
   const cap = f.cap;
@@ -157,6 +158,7 @@ export function sweep(f, hand, to, bare) {
         mx += 113.6; }
       to.pos.push(...p); to.nor.push(...n); to.fin.push(mx, my, r * b, s < last ? ease(0, 7, away) : 1);
     }
+    yield;
   }
   for (let i = 0; i < R - 1; i++) for (let q = 0; q < COL; q++) { const a = base + i * COL + q, b = base + i * COL + (q + 1) % COL, c = a + COL, d_ = b + COL; to.index.push(a, d_, b, a, c, d_); }
   return R;

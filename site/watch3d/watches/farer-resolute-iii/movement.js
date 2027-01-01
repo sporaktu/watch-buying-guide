@@ -902,5 +902,5 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   const spin = (v = SPIN) => { if (!frozen) hang.kick(v); };
 
   const moving = { balance, hairspring: spring, rotor, winder, pinion };
-  return { group, tick, spin, moving, shade, dispose: shade.dispose };
+  return { group, tick, spin, moving, shade, mats: { ...mats, frostPatch, sunray, sunrayRim }, dispose: shade.dispose };   // mats: without the shade, for its parts by themselves (apart.js)
 }

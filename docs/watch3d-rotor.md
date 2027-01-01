@@ -40,9 +40,10 @@ With the time frozen and the rotor free, `step()` gives the angle it always rest
 bearing in it (teardown photographs of the G100, its sister with a date). What is left is its seat: a frosted ring milled into the stripes, a striped middle with three
 screw holes, and a jewel.
 
-**The others that can be taken off** (looked at from straight behind with the rotor gone, 31 December 2026): both Horage Supersedes, Formex Aria, Grand Seiko Lake Suwa, Octo Finissimo, Cape Cod, both Jaeger-LeCoultre Master Controls, both
-Royal Oak Jumbos, Happy Sport and Alpine Eagle. Their bearings' middles stay on the bridge with their screws. The rest still show a black ring or a hole where the bearing sat, no
-seat for it, or plain plates, and get `bare` when that is built.
+**The others that can be taken off** (looked at from straight behind with the rotor gone, 31 December 2026): both Horage Supersedes, Formex Aria, Grand Seiko Lake Suwa, Hermès H08,
+Hermès Cape Cod, both automatic Serpenti Tubogas, Universal Genève Polerouter, Octo Finissimo, both Jaeger-LeCoultre Master Controls, both Royal Oak Jumbos, Happy Sport and Alpine Eagle. The two Hermès rotors, the Serpenti's, the Polerouter's and the Octo's take their bearing with them, as
+the H1837's bridge and a picture of the BVS 100 without its rotor show (the seats under the UG-110's and the BVL 138's are estimates: no picture shows them); the others' bearings' middles stay on the bridge with their screws. The rest still show a black ring or a hole where the bearing sat, no seat for it, or
+plain plates, and get `bare` when that is built.
 
 ## Checks
 
