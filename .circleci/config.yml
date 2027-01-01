@@ -9,7 +9,7 @@
 #
 # Workflows:
 #   checks        : every non-`main` branch / PR push. Runs the third-party/CSP page check, `data.mjs --check`,
-#                   and `embeds.mjs --check` (zero npm deps, never deploys).
+#                   `movement-depth.mjs --check` and `embeds.mjs --check` (zero npm deps, never deploys).
 #   deploy        : pushes to `main` only. Runs `npm ci`, data + embeds checks, `npm run build`
 #                   (stamping CIRCLE_SHA1 and refreshing ECB rates fail-safe into dist/data/rates.json),
 #                   and `npx wrangler deploy` when CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are set.
@@ -92,6 +92,7 @@ commands:
               import { readdirSync, readFileSync, writeFileSync } from "node:fs";
               import path from "node:path";
               const h = createHash("sha256");
+              h.update(readFileSync("tools/movement-depth.mjs")).update(readFileSync("tools/movement-heights.json"));
               for (const dir of ["site/watch3d", "tools/bake"]) {
                 const files = readdirSync(dir, { recursive: true, withFileTypes: true })
                   .filter((e) => e.isFile() && /\.(?:js|json)$/.test(e.name))
@@ -113,6 +114,11 @@ commands:
           command: |
             mkdir -p "$TMPDIR"
             node tools/data.mjs --check
+      - run:
+          name: Check the movements' heights
+          environment:
+            TMPDIR: /tmp/watch3d-bakes
+          command: node tools/movement-depth.mjs --check
       - save_cache:
           key: bakes-v1-{{ checksum "/tmp/bake-cache.key" }}
           paths:
