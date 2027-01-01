@@ -141,8 +141,13 @@ Tags in `finish.js`; the site's night view reads them.
 - **Crown flutes:** 20 (14 to 18 were guessed on a press picture; 20 matches the render's spacing).
 - **Spring bars** at 20.8 from the centre. The maker's "43 mm pin to pin" (21.5) would leave 0.5 mm of steel beyond
   the hole in a lug 22.0 long, so it was not used.
-- **Case back:** the picture, the letters' widths and the words' places are traced on Farer's straight view (2026-12-31). How
-  deep the cuts are is an estimate, and so is which parts stand: it is read from the brushing, which runs on over them.
+- **Case back's size:** 19.2 mm in radius, so that it nearly fills the mid-case's foot; the slope begins at 16.4, and the slots run
+  from 17.1 to 19.0 and are 2.1 wide. All four are read on Farer's straight view, scaled by the 20 mm between the lugs; the
+  plate against the circle on it was checked on two more pictures, one of them a reviewer's. It was 17.6 until 2026-12-31.
+  How far the slope falls (0.65) is an estimate.
+- **Case back:** the picture, the letters' widths and the words' places are traced on Farer's straight view (2026-12-31). The cuts' walls are
+  as wide as the thin dark lines on that view (about 0.07 mm), and `trueWalls` gives them their slope in mm at every distance.
+  How deep the cuts are (0.07) is an estimate, and so is which parts stand: it is read from the brushing, which runs on over them.
   No owner's photograph of a steel Series III back was found, only Farer's pictures and a reviewer's of the Midnight.
 - **Strap and buckle:** thickness, taper (20 to 18), the seven holes, the two keepers, the tail's length, the
   lining and the whole buckle. The maker's renders show only the first 10 mm of strap from in front.
@@ -164,8 +169,6 @@ Tags in `finish.js`; the site's night view reads them.
   pebble is very faint. The **tan leather's** grain is more regular than hide.
 - **The emblem** under the 12 triangle is subtler than on the render. `150m 492ft` is soft in the Front view at
   twice the page's size (it is 0.4 mm tall) and sharp in any close-up.
-- **Case back:** the plate is too small. On three pictures it is about 19.3 mm in radius and nearly fills the case; ours is
-  17.6, and the slots begin at 15.75 where the picture has 17.0.
 - **Crown letter:** the model's "A" stands with 12 o'clock up. Press pictures show it with its apex toward the dial
   on a screwed-down crown, which is only where that crown happened to stop.
 - **Crystal:** near edge-on (under about 8 degrees) its top goes white and veils the dial.
