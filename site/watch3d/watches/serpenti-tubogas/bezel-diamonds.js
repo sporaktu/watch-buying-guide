@@ -201,10 +201,10 @@ function beadMetal(metal) {
       #ifdef USE_ENVMAP
       { float plain = smoothstep( 0.45, 0.7, envMapIntensity ), lit = smoothstep( 0.02, 0.1, envMapIntensity ), seen = beadRoom( inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix ) );
         vec3 room = pow( diffuseColor.rgb * ${white.toFixed(3)}, vec3( mix( 2.2, 1.0, min( seen, 1.0 ) ) ) ) * seen * dayLeft;      // gold is deeper where it mirrors shade
-        outgoingLight = mix( outgoingLight * 0.6 + room * 0.6 * lit, mix( outgoingLight, room, 0.92 ), plain ); }
+        outgoingLight = mix( outgoingLight * 0.6 + room * ( dayLeft < 1.0 ? 1.0 : 0.6 * lit ), mix( outgoingLight, room, 0.92 ), plain ); }
       #endif
       #include <opaque_fragment>`)}`; withLight(s);
-  }, `tubogas bead ${white.toFixed(3)}`);
+  }, `tubogas bead 2 ${white.toFixed(3)}`);
 }
 
 function buildDiamondBezel({ model, trim, report }) {
