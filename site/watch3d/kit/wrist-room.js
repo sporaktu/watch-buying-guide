@@ -277,6 +277,9 @@ const forSteel = (fragment, apart, middle_) => fragment.replace(/void main\(\)\s
       gl_FragColor = vec4( c + g * middle * vec3( 1.0, 0.96, 0.90 ), seen_.a );
     }`;
 
+// The two shaders three.js blurs a map with are kept for the next one: made anew for each, they held the page up for a twentieth of a second.
+const blurs = new WeakMap();      // renderer -> [the one for what is rough, the one for what is roughest]
+
 /** The arm as the steel mirrors it: plain skin under the room's light, darker where the watch covers it. Its geometry is
  *  the arm's own, in millimetres and in the watch's axes. */
 function plainArm(state, LIT) {
@@ -317,9 +320,10 @@ export function roomOf(geometry, material, LIT, GLARE, open = null, real = false
       if (thing) { thing.position.copy(stand.position); thing.quaternion.copy(stand.quaternion); thing.scale.copy(stand.scale); thing.frustumCulled = false; scene.add(thing); }
       if (sleeve) { sleeve.position.copy(stand.position); sleeve.quaternion.copy(stand.quaternion); sleeve.scale.setScalar(0.001); sleeve.frustumCulled = false; scene.add(sleeve); }
       const wore = new Map(); if (steel) for (const o of [mesh, stand, sleeve, thing]) if (o) { wore.set(o, o.material); o.material = steely(o.material); }
-      state.glare.value = GLARE;
+      state.glare.value = GLARE; if (blurs.has(renderer)) [pmrem._ggxMaterial, pmrem._integrationMaterial] = blurs.get(renderer);
       const map = pmrem.fromScene(scene, 0, 0.002, 40, { size: 512, position: new THREE.Vector3(0, 0, at / 1000) });
       state.glare.value = 1; for (const [o, m] of wore) o.material = m;
+      if (pmrem._ggxMaterial) { const two = [pmrem._ggxMaterial, pmrem._integrationMaterial]; for (const m of two) m.uniforms.envMap.value = null; blurs.set(renderer, two); pmrem._ggxMaterial = pmrem._integrationMaterial = null; }
       stand.removeFromParent(); pmrem.dispose(); for (const o of [sleeve, thing]) if (o) { o.removeFromParent(); const c = steels.get(o.material); if (c) { c.dispose(); steels.delete(o.material); } o.material.dispose(); }
       return map;
     },
