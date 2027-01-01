@@ -94,13 +94,15 @@ await lib.run(async () => {
     // two fingers on the table: each on a part, parting by half and turning by 25 degrees; a tap where each ends names the part it began on
     await open(`wrist=0&parts=table&${TIME}`); await until(`document.querySelector('.apart')?.dataset.way === 'table'`); await settle(1200); {
       const touch = (type, pts) => page.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id: id + 1 })) }), tap = async (x, y) => { await touch('touchStart', [[x, y]]); await touch('touchEnd', []); await page.frames(3, 80); return card(); };
-      const [X, Y, W, H] = await stage(), found = [], firm = new Map(); for (let j = 4; j < 14; j++) for (let i = 2; i < 9; i++) { const x = X + W * i / 10, y = Y + H * j / 20, c = await tap(x, y); if (c && !/screw|link/i.test(c)) found.push([x, y, c]); }      // a part may have only a name; screws and links are many of one name
+      const [X, Y, W, H] = await stage(), firm = new Map(); let a, b, found;
+      // on a grid of taps, and where no two of its parts will do on one twice as fine: the more parts, the smaller they lie
+      for (const fine of [1, 2]) { if (a) break; found = []; for (let j = 4 * fine; j < 14 * fine; j++) for (let i = 2 * fine; i < 9 * fine; i++) { const x = X + W * i / (10 * fine), y = Y + H * j / (20 * fine), c = await tap(x, y); if (c && !/screw|link/i.test(c)) found.push([x, y, c]); }      // a part may have only a name; screws and links are many of one name
       // each to the middle of its part, across and then down: the search meets the small ones near an edge
       for (const f of found) for (const k of [0, 1, 0]) { const end = async (s) => { let n = 0; while (n < 30 && await tap(f[0] + (k ? 0 : s * (n + 3)), f[1] + (k ? s * (n + 3) : 0)) === f[2]) n += 3; return n; }; f[k] += (await end(1) - await end(-1)) / 2; }
       const pairs = found.flatMap((a, i) => found.slice(i + 1).filter((b) => b[2] !== a[2]).map((b) => [a, b, Math.hypot(a[0] - b[0], a[1] - b[1])])).filter(([, , d]) => d > 50 && d < 130).sort((a, b) => Math.hypot(a[0][0] + a[1][0] - 2 * (X + W / 2), a[0][1] + a[1][1] - 2 * (Y + H * 0.42)) - Math.hypot(b[0][0] + b[1][0] - 2 * (X + W / 2), b[0][1] + b[1][1] - 2 * (Y + H * 0.42)));
       // a pixel from a part's edge is no hold: both must be the same part 3 px to every side
       const held = async (f) => { if (!firm.has(f)) { let ok = true; for (const [u, v] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (ok) ok = await tap(f[0] + u, f[1] + v) === f[2] || await tap(f[0] + u, f[1] + v) === f[2]; firm.set(f, ok); } return firm.get(f); };
-      let a, b; for (const p of pairs) if (await held(p[0]) && await held(p[1])) { [a, b] = p; break; }
+      for (const p of pairs) if (await held(p[0]) && await held(p[1])) { [a, b] = p; break; } }
       if (check(!!a, `on a phone the table has parts under two fingers (${new Set(found.map((f) => f[2])).size} found)`)) {
         const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, at = ([x, y], k) => { const s = 1 + 0.5 * k, r = 25 * Math.PI / 180 * k, u = x - mx, v = y - my; return [mx + s * (u * Math.cos(r) - v * Math.sin(r)) + 14 * k, my + s * (u * Math.sin(r) + v * Math.cos(r)) + 8 * k]; };
         await touch('touchStart', [a]); await touch('touchStart', [a, b]); for (let i = 1; i <= 24; i++) { await touch('touchMove', [at(a, i / 24), at(b, i / 24)]); await lib.sleep(16); } await touch('touchEnd', []); await settle(900); await shot('phone-table-turned');
