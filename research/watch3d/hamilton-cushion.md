@@ -70,7 +70,13 @@ Crystal: a low dome. Its wall over the ring is about 0.3 mm high in the middle o
 which a sphere of about 120 mm gives on the 34 (98 on the 30), and the same dome brings the height to 8.1. From 3 degrees below, the top of such a dome is
 hidden behind its edge, and it is. A reflection bends across it in `press/timeandtide-handson/...-40.jpg`. Good to about 0.25 mm of dome.
 
-Colors and engraving: see the part files' own notes.
+The strap, off Man of Many's flat picture of all six watches (`press/manofmany/...-9.jpg`), scaled by each watch's length over its lugs, good to
+about 1.5 mm: the long piece 111 to 116 from the lugs' tips, the short one 71 to 78, eight holes 6.7 to 7.1 apart, two loops 5.1 wide. Off
+Hamilton's front: stitches 2.6 long in a row 2.03 from the edge, a padded middle 13.1 wide that stands about a millimetre over flat edges,
+smooth hide with small drop-shaped pores, and an end cut hollow to follow the case.
+
+The coating: H36129730 and H36139520 are one picture in two metals, so the yellow could be read against the steel pixel by pixel on 114,000
+pixels. Mid tones: steel 212 212 212 is 237 204 127 in PVD, steel 84 is 130 101 41.
 
 ## Wording
 
@@ -78,8 +84,10 @@ Colors and engraving: see the part files' own notes.
 - Crown: the winged star. Buckle: HAMILTON on the front bar, and inside it "FH0526 428" and "STAINLESS STEEL" on a 34 mm's black strap [R]
   (`press/timeandtide-handson/...-6.jpg`).
 - Back plate, polished, letters round the window, left: WATER RESISTANT 5 bar/72.5 psi; right: SWISS MADE and the case number, H361490 on
-  H36149710 and H361390 on H36139520 [R]. Two small dots. The other versions' numbers must be read off their own pictures.
-- Strap lining, pressed in: the width between the lugs (18 or 16) and the winged star.
+  H36149710, H361290 on H36129730, H361390 on H36139520, H361190 on H36119520 and H361090 on both steel 30 mm, each read off Hamilton's own
+  picture of that back [R]. Two small dots. Press watches also say SAMPLE; the ones Hamilton pictures do not.
+- Strap lining, pressed in: on the long piece the width between the lugs (18 or 16) and HAMILTON, on the short one the width and a date code,
+  DD0626 [R] (`press/fratello/...-05.jpg`).
 - Movement: SEVENTEEN 17 JEWELS SWISS round the ratchet wheel, the winged star and HAMILTON on the train bridge, - and + on the balance bridge,
   numbers on the main plate under the balance.
 
