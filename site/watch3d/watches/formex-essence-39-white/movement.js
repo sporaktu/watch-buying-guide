@@ -256,7 +256,7 @@ export function buildMovement({ M, F, frozen, into }) {
   film(flat(ring(11.7, [0, 0], 96), Z.rotorFoot - 0.035), dusk([{ shapes: [S.ROTOR], holes: [insetPoly(ccw(S.ROTOR_OPENING), 0.02)], blur: 0.32, dark: 0.8 }], aniso, 12, 1024), 'dusk under the rotor', rotor);
 
   // ---- the motion
-  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 34, drag: 1.4 }), AMPLITUDE = 2.4, twist = S.ARM * DEG;
+  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 34, drag: 1.4, rotor }), AMPLITUDE = 2.4, twist = S.ARM * DEG;
   const still0 = [9, 9].map(a => a * DEG);
   const tick = (date, dt, camera, parent) => {
     const b = frozen ? { swing: 0 } : beat(date, 4), a = hang.step(dt, camera, parent, frozen);

@@ -230,7 +230,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
 
   // ---- the motion. The balance, the escape wheel and the train keep the clock's time; the rotor hangs, and swings when pushed.
   // The fourth wheel goes round once a minute (420 beats); the escape wheel lets half a tooth by a beat. The slower wheels' rates are [E].
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: P.ROTOR.rest, pull: 30, drag: 1.6 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: P.ROTOR.rest, pull: 30, drag: 1.6, rotor });
   const slow = (date, period) => TAU * (date.getTime() % period) / period;
   const tick = (date, dt, camera) => {
     const b = beat(date, HZ), s = AMPLITUDE * b.swing;

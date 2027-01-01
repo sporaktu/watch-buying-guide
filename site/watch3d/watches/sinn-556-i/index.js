@@ -134,13 +134,6 @@ export async function build({ M, renderer, frozen = false, model = null }) {
   await setModel(model) || await setModel(models[0]);
 
   const tick = (date, dt, camera) => { for (const p of Object.values(built)) if (p.tick) p.tick(date, dt, camera); };
-  const press = [];
-  let way = 1;   // one way, then the other
-  if (steel.movement && steel.movement.spin) {
-    for (const name of ['back', 'movement']) {
-      if (steel[name]) press.push({ object: steel[name].group, down() { way = -way; steel.movement.spin(PUSH * way); } });
-    }
-  }
   const dispose = () => {
     disposed = true; asked++;
     for (const p of Object.values(built)) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } }

@@ -108,7 +108,5 @@ export async function build({ M, renderer, frozen = false, model }) {
     zone.name = 'crown, for a press'; zone.rotation.z = Math.PI / 2; zone.position.set((D.crownX0 + D.crownX1) / 2 + 0.25, 0, D.crownZ + 0.5); group.add(zone);
     press.push({ object: zone, down: built.dial.jump });
   }
-  let way = 1;
-  if (built.movement && built.movement.spin) for (const name of ['back', 'movement']) if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
   return { group, tick, press, dispose, report, setModel, get model() { return worn.model.ref; } };
 }

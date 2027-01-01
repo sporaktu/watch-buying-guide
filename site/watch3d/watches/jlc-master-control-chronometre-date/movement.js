@@ -808,7 +808,7 @@ export async function buildMovement({ M, F: WF, renderer, frozen, report }) {
   // ---- the motion
   // The rotor is built hanging toward 6 o'clock as the press picture has it, its stripes in line with the bridges':
   // that is the pose when the time is frozen, and where the swing settles in a back view with 12 up.
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 30, drag: 1.6 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 30, drag: 1.6, rotor });
   const tick = (date, dt, camera) => {
     // the escapement keeps the clock's time: 4 Hz, the escape wheel let through half a tooth a beat
     const b = beat(date, 4);

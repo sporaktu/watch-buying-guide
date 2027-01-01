@@ -242,7 +242,7 @@ export default (size) => {
     bad(WEIGHT + 0.1 < H - 0.2 && WEB + 0.26 + 0.1 < H - 0.2, 'the rotor touches the glass');
     bad(Math.hypot(...BALANCE) + BALANCE_R < 9.62, 'the balance does not fit inside the movement');
 
-    const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 26, drag: 1.5 });
+    const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 26, drag: 1.5, rotor });
     const tick = (date, dt, camera) => {
       rotor.rotation.z = hang.step(dt || 0, camera, cal, frozen);
       if (frozen) return;

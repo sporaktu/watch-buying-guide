@@ -94,11 +94,5 @@ export async function build({ M, renderer, frozen = false }) {
     for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
     room.dispose();
   };
-  // A press on the case back or the movement behind it gives the rotor a push, one way and then the other.
-  const press = [];
-  let way = 1;
-  if (built.movement && built.movement.spin) {
-    for (const name of ['back', 'movement']) if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
-  }
-  return { group, tick, press, report, dispose };
+  return { group, tick, report, dispose };
 }

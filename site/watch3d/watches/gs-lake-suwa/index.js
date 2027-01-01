@@ -68,13 +68,8 @@ export async function build({ M, renderer, frozen = false }) {
   }
   const ticking = Object.values(built).filter(p => p.tick);
   report.parts = Object.keys(built);
-
-  // Pressing the rotor, seen through the back, pushes it; it swings and settles again.
-  const press = [], rotor = built.movement?.group.getObjectByName('rotor');
-  if (rotor && built.movement.spin) press.push({ object: rotor, down() { built.movement.spin(); }, up() {} });
-  else if (built.movement) report.warnings.push('movement: no rotor to press');
   return {
-    group, press, report,
+    group, report,
     tick(date, dt, camera) { for (const part of ticking) part.tick(date, dt, camera); },
   };
 }

@@ -190,7 +190,7 @@ export function buildMovement({ M, frozen = false, report = {} }) {
   mv.add(rotor);
 
   // ---- the motion. Everything but the rotor follows the clock, so a pinned clock gives one still picture; the rotor hangs, or stands as photographed
-  const rest = S.REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest: frozen ? rest : 0, pull: 30, drag: 1.6 });
+  const rest = S.REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest: frozen ? rest : 0, pull: 30, drag: 1.6, rotor });
   const tick = (date, dt, camera) => {
     const t = beat(date, D.beats / 2), turns = (t.beats + t.step) % (D.beats * 3600) / (D.beats * 60);     // minutes, within the hour
     balance.rotation.z = AMPLITUDE * t.swing; spring.userData.wind(balance.rotation.z);

@@ -155,9 +155,5 @@ export async function build({ M, renderer, frozen = false, model }) {
     for (const p of parts()) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } }
     for (const x of inside(F)) x.dispose();
   };
-  // A press on the back's glass, or on the movement behind it, gives the rotor a push, one way and then the other.
-  const press = [], movement = worn.fixed.parts.movement;
-  let way = 1;
-  if (movement && movement.spin) press.push({ object: movement.group, down() { way = -way; movement.spin(PUSH * way); } });
-  return { group, tick, press, report, dispose, setModel, get model() { return wears.ref; } };
+  return { group, tick, report, dispose, setModel, get model() { return wears.ref; } };
 }

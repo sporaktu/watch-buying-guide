@@ -437,7 +437,7 @@ export async function buildRotor({ M, F, frozen, report }) {
   if (z1 + 0.35 > -D.backZ - D.backGlassThick) report.warnings.push('rotor: the medallion is too close to the back\'s sapphire');
 
   // --- behaviour: it hangs, and swings when the watch is turned; the wheel goes on by a tooth for every sixth of a turn of the rotor ---
-  const rest = (180 - ROTOR.axis) * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 30, drag: 1.6 });
+  const rest = (180 - ROTOR.axis) * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 30, drag: 1.6, rotor });
   let was = rest, wound = 0;
   rotor.rotation.z = rest;
   const tick = (date, dt, camera) => {

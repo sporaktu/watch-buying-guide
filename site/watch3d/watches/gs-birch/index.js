@@ -142,15 +142,11 @@ export async function build({ M, renderer, frozen = false, model = null }) {
   await setModel(model) || await setModel(models[0]);
 
   const tick = (date, dt, camera) => { for (const { part } of Object.values(built)) if (part.tick) part.tick(date, dt, camera); };
-  let way = 1;   // one way, then the other
-  const push = { down() { way = -way; const mv = built.movement && built.movement.part; if (mv && mv.spin) mv.spin(PUSH * way); } };
-  // the back and the movement change with the version, so what is pressed is looked up each time the stage asks
-  const press = ['back', 'movement'].filter(n => built[n]).map(n => ({ get object() { return built[n].part.group; }, down: push.down }));
   const dispose = () => {
     disposed = true; asked++;
     for (const { part } of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
     for (const m of [...Object.values(F), ...Object.values(F.sets).flatMap(s => Object.values(s))]) if (m && m.isMaterial) m.dispose();
     F.dispose();
   };
-  return { group, tick, press, dispose, report, setModel, get model() { return worn.ref; } };
+  return { group, tick, dispose, report, setModel, get model() { return worn.ref; } };
 }

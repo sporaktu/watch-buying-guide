@@ -117,15 +117,13 @@ export async function build({ M, renderer, frozen = false }) {
     for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera);
   };
 
-  // What a press does: the pushers, and a push for the rotor on the back.
+  // What a press does: the pushers.
   const press = [];
   if (pushers) {
     const wire = (k, act) => press.push({ object: pushers[k].object, down() { travel[k].to = 1; travel[k].held = true; act(); }, up() { travel[k].held = false; travel[k].to = 0; } });
     wire('start', () => chrono.startStop());
     wire('reset', () => chrono.reset());
   }
-  let way = 1;
-  if (built.movement && built.movement.spin) for (const name of ['back', 'movement']) if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
 
   // The stage frees the group; a part frees what it keeps outside it, and this watch's own materials and rooms are freed here.
   const dispose = () => {

@@ -533,7 +533,7 @@ export async function build9RB2({ M, F, S: steel, frozen, report }) {
   body.rotation.y = Math.PI;
 
   // the rotor hangs, its weight towards whatever is down; stopped, it stands as in the maker's picture
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 2.2 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 26, drag: 2.2, rotor });
   let glideTurn = 0;
   const spin = (speed) => { if (!frozen) hang.kick(speed); };
   const tick = (date, dt, camera) => {

@@ -846,7 +846,7 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   // ---- the motion
   // At rest the heavy half hangs toward 6 o'clock in a back view with 12 up, the print reading upright as in Farer's
   // picture: that is the pose when the time is frozen, and where the swing settles in that view.
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 30, drag: 1.6 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 30, drag: 1.6, rotor });
   const tick = (date, dt, camera) => {
     // the escapement keeps the clock's time; with the time frozen the balance stands as the picture has it
     const swing = frozen ? 0 : AMPLITUDE * beat(date, 4).swing;

@@ -15,6 +15,7 @@ import { TAU, DEG, roundPoly, merge, rng } from '../../kit/geo.js';
 import { polar, mmCanvas } from '../../kit/type.js';
 import { kept } from '../../kit/kept.js';
 import { makeFinishes, plate, wheel, jewel, screw, hairspring, beat, ringPts, gearOutline, domed } from '../../kit/finishes.js';
+import { holdRotor } from '../../kit/rotor.js';
 import { D } from './dims.js';
 import { ceiling, RED, calm } from './finish.js';
 import { OMEGA, scaled, fillShapes } from './emblem.js';
@@ -519,15 +520,17 @@ export async function buildMovement({ M, F: WF, renderer, frozen = false, report
   // ---- motion
   const FORK = 7 * DEG, SWING = 2.4;
   let turn = 0, speed = 0;                                          // the rotor's angle from its rest, radians
-  const spin = v => { if (!frozen) speed += v; };
+  const hold = holdRotor(rotor, { kick: v => { speed += v; } });
   const tick = (date, dt) => {
-    if (frozen) return;
+    if (frozen) { rotor.rotation.z = hold.at(ROTOR_REST, dt); return; }
     const b = beat(date, 3.5);                                      // 25,200 an hour
     balance.rotation.z = SWING * b.swing; spring.userData.wind(SWING * b.swing);
     escape.rotation.z = -((b.beats % (TEETH * 2)) - 1 + b.step) * TAU / (TEETH * 2);
     fork.rotation.z = FORK * (b.beats % 2 ? 1 : -1) * (2 * b.step - 1);
     for (let left = Math.min(dt || 0, 0.1); left > 1e-5; left -= 1 / 240) { const h = Math.min(left, 1 / 240); speed += (-7 * Math.sin(turn) - 0.9 * speed) * h; turn += speed * h; }
-    rotor.rotation.z = ROTOR_REST + turn + 0.045 * Math.sin(TAU * (date.getTime() % 7000) / 7000);
+    const rock = 0.045 * Math.sin(TAU * (date.getTime() % 7000) / 7000), a = hold.at(ROTOR_REST + turn + rock, dt);
+    if (hold.held) { turn = a - ROTOR_REST - rock; speed = 0; }          // let go, it swings back from where it was left
+    rotor.rotation.z = a;
   };
   rotor.rotation.z = ROTOR_REST;
 
@@ -535,5 +538,5 @@ export async function buildMovement({ M, F: WF, renderer, frozen = false, report
   cal.traverse(o => { if (o.isMesh) { draws++; triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } });
   report.movement = { triangles: Math.round(triangles), draws, buildMs: Math.round(performance.now() - started) };
   const dispose = () => { cal.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); own.forEach(o => o.dispose()); };
-  return { group, tick, spin, dispose };
+  return { group, tick, dispose };
 }

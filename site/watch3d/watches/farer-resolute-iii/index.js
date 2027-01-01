@@ -166,17 +166,8 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
     disposed = true; asked++;
     for (const part of [...Object.values(built), ...Object.values(worn.parts)]) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
   };
-  // A press on the case back or on the movement behind its glass gives the rotor a push, as a flick of the wrist
-  // does: it turns once or twice and settles, and the balance it hangs over at rest shows as it passes.
-  const press = [];
-  let way = 1;   // one way, then the other
-  if (built.movement && built.movement.spin) {
-    for (const name of ['back', 'movement']) {
-      if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
-    }
-  }
   return {
-    group, tick, press, report, dispose, setStrap,
+    group, tick, report, dispose, setStrap,
     get strap() { return worn.id; },
   };
 }

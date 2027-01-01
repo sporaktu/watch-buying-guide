@@ -56,33 +56,12 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement' };   // the flat still leaves out the back, and this with it
-const PUSH = 18;                                    // radians a second one press gives the rotor
 
 /** ?only=case-dial in the address builds only those parts, for working on one; anything else builds them all. */
 function wanted() {
   const opened = globalThis.performance?.getEntriesByType?.('navigation')[0]?.name || '';   // the page has tidied its address by now
   const only = /[?&]only=([a-z-]+)/.exec(opened), names = only ? only[1].split('-') : [];
   return PARTS.some(p => names.includes(p[0])) ? PARTS.filter(p => names.includes(p[0])) : PARTS;
-}
-
-/** Something to press that draws nothing: the back's glass, met from outside with none of `covers` in front of it, and only
- *  while the watch is off the wrist. The movement itself is not in the press list, or a drag on the dial would find it. */
-function backGlass(covers) {
-  const glass = new THREE.Object3D(), inv = new THREE.Matrix4(), ray = new THREE.Ray(), at = new THREE.Vector3();
-  glass.name = 'back glass, for a press';
-  glass.raycast = (caster, hits) => {
-    ray.copy(caster.ray).applyMatrix4(inv.copy(glass.matrixWorld).invert());
-    const t = (D.backGlassZ - ray.origin.z) / ray.direction.z;
-    if (!(ray.direction.z > 0) || !(t > 0)) return;
-    ray.at(t, at);
-    if (Math.hypot(at.x, at.y) > D.backGlassR) return;
-    let top = glass;
-    while (top.parent) top = top.parent;
-    if (top.children.some(o => o.name === 'wrist')) return;
-    const point = at.applyMatrix4(glass.matrixWorld).clone(), distance = point.distanceTo(caster.ray.origin);
-    if (!caster.intersectObjects(covers, true).some(h => h.distance < distance)) hits.push({ distance, point, object: glass });
-  };
-  return glass;
 }
 
 /** frozen: the time is pinned for a screenshot; nothing may then move by dt. */
@@ -102,15 +81,8 @@ export async function build({ M, renderer, frozen = false }) {
       report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
     }
   }
-  const press = [];
-  if (built.movement?.spin) {
-    const glass = backGlass(['bracelet', 'clasp'].filter(n => built[n]).map(n => built[n].group));
-    let way = 1;
-    group.add(glass);
-    press.push({ object: glass, down: () => { if (!frozen) { built.movement.spin(PUSH * way); way = -way; } } });
-  }
   const tick = (date, dt, camera) => { for (const p of Object.values(built)) if (p.tick) p.tick(date, frozen ? 0 : dt, camera); };
   const dispose = () => { for (const p of Object.values(built)) if (p.dispose) p.dispose(); F.dispose(); };
   report.parts = Object.keys(built);
-  return { group, tick, press, dispose, report };
+  return { group, tick, dispose, report };
 }

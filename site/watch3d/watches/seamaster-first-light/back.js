@@ -250,7 +250,7 @@ export function buildBack({ M, frozen, report }) {
   const logo = new THREE.MeshPhysicalMaterial({ color: 0x050506, alphaMap: texture(fc, M, false), transparent: true, roughness: 0.25, metalness: 0.4, depthWrite: false }); logo.name = 'back FIRST LIGHT';
   add(discUV(new THREE.CircleGeometry(R - 0.1, 120), R).translate(0, 0, rimZ - 0.05), logo, 'back FIRST LIGHT');
 
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 30, drag: 1.6 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 30, drag: 1.6, rotor });
   const tick = (date, dt, camera) => { if (camera) rotor.rotation.z = hang.step(dt || 0, camera, face, frozen); };
 
   let triangles = 0;

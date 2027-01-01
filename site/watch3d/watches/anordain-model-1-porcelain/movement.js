@@ -9,6 +9,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, merge } from '../../kit/geo.js';
 import { plate, screw, centred, hairspring, beat } from '../../kit/finishes.js';
+import { holdRotor } from '../../kit/rotor.js';
 import * as P from './movement-parts.js';
 import { fanned, blasted, turned, plain, bridgeGrey } from './movement-finish.js';
 
@@ -284,18 +285,22 @@ export async function buildMovement({ F, D, frozen = false, report }) {
 
   // ---- the motion. The rotor rests where the maker's picture has it; when the watch is turned it lags a little and settles
   // back, never far enough to cover the balance. The balance swings about 270 degrees either way, four times a second.
-  let speed = 0, angle = 0, before = null;
+  let speed = 0, angle = 0, before = null, back = false;
   const SWING = 0.16, look = new THREE.Vector3();                      // the most it leaves its rest, radians
+  const hold = holdRotor(rotor, { kick: (v) => { speed += Math.sign(v) * 0.5; } });
   const tick = (date, dt, camera) => {
+    if (frozen || hold.held) { angle = rotor.rotation.z = turn.value = hold.at(0, dt); speed = 0; before = null; back = true; }
     if (frozen) return;
     const b = beat(date, 4).swing * 4.7;
     balance.rotation.z = b; spring.userData.wind(b);
-    if (camera) {
+    if (camera && !hold.held) {
       camera.getWorldDirection(look); const az = Math.atan2(look.x, look.z), h = Math.min(dt, 0.05);
       if (before !== null) speed += Math.max(-1.2, Math.min(1.2, Math.atan2(Math.sin(az - before), Math.cos(az - before)) * 1.4)) * Math.hypot(look.x, look.z);
       before = az; speed += (-9 * angle - 1.1 * speed) * h; angle += speed * h;
-      if (Math.abs(angle) > SWING) { angle = Math.sign(angle) * SWING; speed *= -0.2; }
-      rotor.rotation.z = turn.value = angle;
+      // let go far from its rest, it comes back the short way round before it is held to its little swing
+      angle -= TAU * Math.round(angle / TAU);
+      if (Math.abs(angle) > SWING) { if (back) speed -= 4 * speed * h; else { angle = Math.sign(angle) * SWING; speed *= -0.2; } } else back = false;
+      rotor.rotation.z = turn.value = hold.at(angle);
     }
   };
   return { group, tick };

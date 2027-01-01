@@ -83,14 +83,5 @@ export async function build({ M, renderer, frozen = false }) {
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
     for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
   };
-  // A press on the case back or on the movement behind its glass gives the rotor a push, as a flick of the wrist
-  // does: it turns once or twice and settles.
-  const press = [];
-  let way = 1;   // one way, then the other
-  if (built.movement && built.movement.spin) {
-    for (const name of ['back', 'movement']) {
-      if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
-    }
-  }
-  return { group, tick, press, report, dispose };
+  return { group, tick, report, dispose };
 }

@@ -569,7 +569,7 @@ export async function buildMovement({ M, F, frozen, report }) {
   group.add(rotor);
 
   // ---- the motion
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5, rotor });
   const SWING = 2.4, turn = (ms, period) => TAU * (((ms % period) + period) % period) / period;
   const tick = (date, dt, camera, parent) => {
     const b = beat(date, 4), ms = date.getTime();

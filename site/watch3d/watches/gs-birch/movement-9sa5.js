@@ -605,7 +605,7 @@ export async function build9SA5({ M, F, S, frozen, report }) {
     if (BALANCE - 0.14 - COCK_UNDER < 0.15) report.warnings.push('movement: the balance runs too close to its bridge');
   }
 
-  const hang = rotorSwing({ heavy: -Math.PI / 2 - REST, rest: REST, pull: 26, drag: 2.2 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2 - REST, rest: REST, pull: 26, drag: 2.2, rotor });
   const tick = (date, dt, camera) => {
     rotor.rotation.z = hang.step(dt, camera, body, frozen);
     if (frozen) return;
