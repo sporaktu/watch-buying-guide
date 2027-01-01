@@ -38,6 +38,8 @@ the axes may be ones that no choice under Configure has (`plated-18k`); `build()
 - `refName()` in `site/watch3d/kit/picker.js` is the only place that words what a version goes by. For these it says "Reimagined: not a
   Tudor reference" and never shows `ref`. Use it for any new line that names a version.
 - In full screen the thin bar with that mark stays in view with Configure closed.
+- Over the picture itself, wherever the stage or the comparison shows one, and in the band of its share picture:
+  "Not a <brand> product" (`site/watch3d/kit/mark.js`). The stills show no made-up version.
 - Each entry has the word "Reimagined" in a box as well as a dashed edge, so it is not told by color alone.
 - `site/js/watch-prices.js` answers with no price for a `reimagined-` version.
 - The address is `/watch/<watch>/<ref>/` and not `?ref=`, because a link's preview is read from the page at that address: its title

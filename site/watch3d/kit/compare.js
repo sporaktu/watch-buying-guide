@@ -10,6 +10,7 @@ import { makeList } from '../../js/watch-list.js';
 import { makeSideMenu, viewTiles, hourTiles, lightTiles, mark } from '../../js/side-menu.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { makePicker, modelLine } from './picker.js';
+import { pictureMark, markWords } from './mark.js';
 import { SIZES } from '../sizes.js';
 import { pickQuality, stepDown } from './quality.js';
 
@@ -111,6 +112,7 @@ export async function openCompare(page) {
   const { ask } = page, most = mostWatches();
   const canvas = el('canvas', 'cmp-canvas'), tiles = el('div', 'cmp-tiles'), stage = el('div', 'cmp-stage', canvas, tiles);
   const live = el('p', 'cmp-live'); live.setAttribute('role', 'status');
+  const allOver = pictureMark(); stage.append(allOver.el);
   const say = (text) => { live.textContent = text; };
   let bench = null, closed = false, begun = false, openPicker = null, first = ask.items[0]?.id;
   let panelAnim = null;   // smooth ease of the Configure panel: { raf, el, vertical, end() }
@@ -225,7 +227,8 @@ export async function openCompare(page) {
     const t = head(), r = head();
     const turnOne = button('cmp-lb', 'Turn slowly', () => { touch(seat); turn(!seat.turning); }, icon(PLAY, SOLID), 'Turn');
     const ring = el('div', 'cmp-ring'), bar = el('div', 'cmp-mm', el('span'));
-    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), el('div', 'cmp-acts', wristT, t.wear, turnOne, dropT)), ring, bar), dial = loadingDial(tile);
+    const says = pictureMark();   // the words that go with this watch's picture (kit/mark.js)
+    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), el('div', 'cmp-acts', wristT, t.wear, turnOne, dropT)), ring, bar, says.el), dial = loadingDial(tile);
     tile.tabIndex = 0; tile.setAttribute('role', 'group');
     const eye = button('cmp-eye', 'Show', () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
     const style = choice('How it’s drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
@@ -235,7 +238,7 @@ export async function openCompare(page) {
     const dot = el('i', 'cmp-dot');
     const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.cost, r.size)),
       el('div', 'cmp-ctl', eye, wristR, r.wear, dropR), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
-    return { tile, row, t, r, turnOne, wrists: [wristT, wristR], drops: [dropT, dropR], ring, dial, bar, eye, style, range, pct, dot, picker: null };
+    return { tile, row, t, r, turnOne, wrists: [wristT, wristR], drops: [dropT, dropR], ring, dial, bar, eye, style, range, pct, dot, says, picker: null };
   }
   /** Names the seat's watch, also when it has become another size of its family. */
   function called(seat) {
@@ -548,7 +551,16 @@ export async function openCompare(page) {
     const zooms = bench.seats.map(s => s.pose.zoom), apart = Math.max(...zooms) / Math.min(...zooms) > 1.005;
     match.hidden = !(apart && bench.mode === 'side');
   }
+  /** The words over each picture (kit/mark.js): on its own tile side by side, once over them all in the overlay. */
+  function marks() {
+    const words = (seat) => (seat.group && seat.sold ? markWords(seat.sold.model(seat.ref)) : '');
+    const over = bench.mode === 'overlay';
+    for (const seat of bench.seats) ui.get(seat)?.says.say(over ? '' : words(seat));
+    const laid = over ? bench.seats.filter((s) => s.shown).map(words).filter(Boolean) : [];
+    allOver.say(!laid.length ? '' : bench.seats.filter((s) => s.shown).length > 1 ? `One of these is ${laid[0].replace(/^Not/, 'not')}` : laid[0]);
+  }
   function sync() {
+    marks();
     if (closed) return;
     const m = bench.mode, over = m === 'overlay', free = !over && !bench.linked, n = bench.seats.length;
     modes.set(m); aligns.set(bench.align); views.set(viewNow());
