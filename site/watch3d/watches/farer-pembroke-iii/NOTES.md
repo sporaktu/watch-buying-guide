@@ -145,8 +145,9 @@ Tags in `finish.js`; the site's night view reads them.
   from 17.1 to 19.0 and are 2.1 wide. All four are read on Farer's straight view, scaled by the 20 mm between the lugs; the
   plate against the circle on it was checked on two more pictures, one of them a reviewer's. It was 17.6 until 2026-12-31.
   How far the slope falls (0.65) is an estimate.
-- **Case back:** the picture, the letters' widths and the words' places are traced on Farer's straight view (2026-12-31). How
-  deep the cuts are is an estimate, and so is which parts stand: it is read from the brushing, which runs on over them.
+- **Case back:** the picture, the letters' widths and the words' places are traced on Farer's straight view (2026-12-31). The cuts' walls are
+  as wide as the thin dark lines on that view (about 0.07 mm), and `trueWalls` gives them their slope in mm at every distance.
+  How deep the cuts are (0.07) is an estimate, and so is which parts stand: it is read from the brushing, which runs on over them.
   No owner's photograph of a steel Series III back was found, only Farer's pictures and a reviewer's of the Midnight.
 - **Strap and buckle:** thickness, taper (20 to 18), the seven holes, the two keepers, the tail's length, the
   lining and the whole buckle. The maker's renders show only the first 10 mm of strap from in front.

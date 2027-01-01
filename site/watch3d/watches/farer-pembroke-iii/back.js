@@ -90,7 +90,7 @@ const RIM = 0.967;       // the mountain and the sea end here, a narrow brushed 
 const CIRCLE = 0.033;     // the circle's width
 
 const HALF = D.backR + 0.2;      // the canvases reach this far, mm
-const WALL = 2.6;                // how steep the cuts' walls look; they are in the height map, a tenth of a millimetre wide as on Farer's view. Not a depth: this three.js reads heights by the pixel
+const CUT = 0.07;                 // how deep the cuts go, mm [E]. Their walls, in the height map, are about 0.07 wide, as the thin dark lines on Farer's view are
 
 /** A millimetre canvas (+Y up) drawn by the processor: the graphics card's canvas came back blank on this machine. */
 function mmCanvas(size) {
@@ -200,6 +200,29 @@ function engraving(aniso, most = 4096) {
   return { map: texture(colour.c, true, aniso), data: texture(rough.c, false, aniso) };
 }
 
+/** Gives a material's height map its true slope, in mm on mm. three.js's own goes by the pixel of the screen, so the cuts flattened as one came closer; and the walls,
+ *  which the cutter left smooth, take the room's light on one side and its dark on the other. Down in a cut they see a little less of it. */
+function trueWalls(m) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <bumpmap_pars_fragment>', /* glsl */`
+      uniform sampler2D bumpMap;\nuniform float bumpScale;\nfloat cutWall = 0.0;
+      vec2 dHdxy_fwd() {
+        vec2 dx = dFdx( vBumpMapUv ), dy = dFdy( vBumpMapUv );
+        return 0.5 * bumpScale * vec2( texture2D( bumpMap, vBumpMapUv + dx ).x - texture2D( bumpMap, vBumpMapUv - dx ).x, texture2D( bumpMap, vBumpMapUv + dy ).x - texture2D( bumpMap, vBumpMapUv - dy ).x );
+      }
+      vec3 perturbNormalArb( vec3 at, vec3 n, vec2 dh, float facing ) {
+        vec3 sx = dFdx( at ), sy = dFdy( at ), r1 = cross( sy, n ), r2 = cross( n, sx );
+        float det = dot( sx, r1 ) * facing; vec3 rise = sign( det ) * ( dh.x * r1 + dh.y * r2 ) / max( abs( det ), 1e-9 );
+        cutWall = smoothstep( 0.12, 0.7, length( rise ) ); return normalize( n - rise );
+      }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      roughnessFactor = mix( roughnessFactor, 0.3, cutWall );`).replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      { float open = 1.0 - 0.36 * cutWall; reflectedLight.indirectSpecular *= open; reflectedLight.indirectDiffuse *= open; reflectedLight.directSpecular *= open; reflectedLight.directDiffuse *= open; }`);
+    if (!s.fragmentShader.includes('cutWall =')) console.error('back: the walls did not take');
+  };
+  m.customProgramCacheKey = () => 'pembroke back, true walls';
+  return m;
+}
+
 /** Tangents that point outward, across the grain, which is the way a circular grain spreads its highlight. */
 function outward(g) {
   const pos = g.attributes.position, tan = new Float32Array(pos.count * 4);
@@ -223,7 +246,8 @@ function face() {
     cols.push({ x: xx, inside: Math.abs(xx) < w });
   }
   for (let i = 1; i < OUT; i++) cols.push({ t: i / OUT });
-  const radii = [RM, 11.6, 13.0, 14.4, 15.6, RF - e, RF + e, 16.8, NOTCH_R0 - 3 * e, NOTCH_R0 - e, NOTCH_R0 + e, NOTCH_R0 + 3 * e, 17.6, 18.3, rBreak - e, rBreak + e, D.backR];
+  const radii = [RM - 0.01, 11.6,      // it runs on a hair under the picture's disc, whose edge is straight from corner to corner
+     13.0, 14.4, 15.6, RF - e, RF + e, 16.8, NOTCH_R0 - 3 * e, NOTCH_R0 - e, NOTCH_R0 + e, NOTCH_R0 + 3 * e, 17.6, 18.3, rBreak - e, rBreak + e, D.backR];
   const nc = cols.length, nj = nc * NOTCHES;
   const point = (i, j, out) => {
     const r = radii[i], c = cols[j % nc], sector = Math.floor(j / nc);
@@ -265,8 +289,9 @@ export async function buildBack({ M, F, renderer, frozen, report }) {
   const cut = engraving(M.maxAniso, renderer?.capabilities?.maxTextureSize || 4096), f = face();
   const steel = new THREE.MeshPhysicalMaterial({
     color: 0xeceef1, metalness: 1, roughness: 0.86, anisotropy: 0.55,
-    map: cut.map, bumpMap: cut.data, bumpScale: WALL, roughnessMap: cut.data, vertexColors: true,
+    map: cut.map, bumpMap: cut.data, bumpScale: CUT, roughnessMap: cut.data, vertexColors: true,
   });
+  trueWalls(steel);
   group.add(part(f.geo, steel, 'back face'));
   // A fan of 160 from the very middle to its edge, which stands 0.002 over the face so that no crack shows: the wrist view lays the strap by these
   // corners (kit/wrist.js, measure), and with them elsewhere it lies a pixel or two off. The middle is a corner of its own for each slice, with the
