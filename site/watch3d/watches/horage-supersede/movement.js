@@ -239,7 +239,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(k); if (!Number.isFinite(v.x + v.y + v.z)) { bad++; continue; }
       hi = Math.max(hi, v.z); lo = Math.min(lo, v.z); far = Math.max(far, Math.hypot(v.x, v.y));
-      const q = Math.hypot(v.x - Q[0], v.y - Q[1]); if (m.parent !== rotor && q < P.ROTOR.r + 0.05 && q > 1.45) { if (q > DEEP_R - 0.05) way = Math.max(way, v.z); else inner = Math.max(inner, v.z); }
+      const q = Math.hypot(v.x - Q[0], v.y - Q[1]); if (m.parent !== rotor && m.parent !== drive && q < P.ROTOR.r + 0.05 && q > 1.45) { if (q > DEEP_R - 0.05) way = Math.max(way, v.z); else inner = Math.max(inner, v.z); }
       if (m === balance) { weights = Math.max(weights, v.z); if (Math.hypot(v.x - B[0], v.y - B[1]) < P.BALANCE.spring[1] + 0.2) wheelTop = Math.max(wheelTop, v.z); } if (m === spring) coilTop = Math.max(coilTop, v.z);
     }
   }
