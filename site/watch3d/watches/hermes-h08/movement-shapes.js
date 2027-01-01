@@ -23,24 +23,28 @@ export function soft(l, r = 0.15, n = 4) {
   });
 }
 
+/** An outline moved by a hair, so that no corner of another lies on its side, and the box round it. Kept for each outline, for one field cuts hundreds of figures. */
+const HAIR = new WeakMap(), boxOf = (l) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const [x, y] of l) { if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; } return [a - 1e-6, b + 1e-6, c - 1e-6, d + 1e-6]; };
+const hair = (B) => { let k = HAIR.get(B); if (!k) { const l = B.map((p, i) => [p[0] + 1.7e-6 * Math.sin(i * 7.1 + 1), p[1] + 1.3e-6 * Math.cos(i * 5.3 + 2)]); HAIR.set(B, k = { l, box: boxOf(l) }); } return k; };
 /** Outline A cut by outline B (Greiner and Hormann): what of A lies in B, or with `out` what lies outside it. Returns loops. */
 export function cut(A, B, out = false) {
-  const S = A.map((p) => ({ p })), C = B.map((p, i) => ({ p: [p[0] + 1.7e-6 * Math.sin(i * 7.1 + 1), p[1] + 1.3e-6 * Math.cos(i * 5.3 + 2)] }));   // moved by a hair, so that no corner lies on a side
-  const c0 = C.map((v) => v.p), hits = S.map(() => []), back = C.map(() => []); let any = false;
-  for (let i = 0; i < S.length; i++) {
-    const a = S[i].p, b = S[(i + 1) % S.length].p;
-    for (let j = 0; j < C.length; j++) {
-      const c = c0[j], d = c0[(j + 1) % C.length], k = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
+  const { l: c0, box } = hair(B), own = boxOf(A); if (own[0] > box[1] || own[1] < box[0] || own[2] > box[3] || own[3] < box[2]) return out ? [A] : [];
+  const hits = A.map(() => []), back = []; let any = false;
+  for (let i = 0; i < A.length; i++) {
+    const a = A[i], b = A[(i + 1) % A.length], x0 = Math.min(a[0], b[0]) - 1e-6, x1 = Math.max(a[0], b[0]) + 1e-6, y0 = Math.min(a[1], b[1]) - 1e-6, y1 = Math.max(a[1], b[1]) + 1e-6;
+    for (let j = 0; j < c0.length; j++) {
+      const c = c0[j], d = c0[j + 1 === c0.length ? 0 : j + 1]; if ((c[0] < x0 && d[0] < x0) || (c[0] > x1 && d[0] > x1) || (c[1] < y0 && d[1] < y0) || (c[1] > y1 && d[1] > y1)) continue;
+      const k = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0]);
       if (Math.abs(k) < 1e-14) continue;
       const t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / k, u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / k;
       if (t <= 0 || t >= 1 || u <= 0 || u >= 1) continue;
       const p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], x = { p, t, hit: true }, y = { p, t: u, hit: true };
-      x.twin = y; y.twin = x; hits[i].push(x); back[j].push(y); any = true;
+      x.twin = y; y.twin = x; hits[i].push(x); (back[j] ??= []).push(y); any = true;
     }
   }
   if (!any) return within(A[0], c0) !== out ? [A] : [];
-  const chain = (V, H) => { const l = V.flatMap((v, i) => [v, ...H[i].sort((a, b) => a.t - b.t)]); l.forEach((v, i) => { v.next = l[(i + 1) % l.length]; v.prev = l[(i + l.length - 1) % l.length]; }); return l; };
-  const ls = chain(S, hits), lc = chain(C, back), mark = (l, inside) => { let e = !inside; for (const v of l) if (v.hit) { v.entry = e; e = !e; } };
+  const chain = (V, H) => { const l = V.flatMap((p, i) => (H[i] ? [{ p }, ...H[i].sort((a, b) => a.t - b.t)] : [{ p }])); l.forEach((v, i) => { v.next = l[(i + 1) % l.length]; v.prev = l[(i + l.length - 1) % l.length]; }); return l; };
+  const ls = chain(A, hits), lc = chain(c0, back), mark = (l, inside) => { let e = !inside; for (const v of l) if (v.hit) { v.entry = e; e = !e; } };
   mark(ls, within(A[0], c0) !== out); mark(lc, within(c0[0], A));
   const loops = [];
   for (const s of ls) {

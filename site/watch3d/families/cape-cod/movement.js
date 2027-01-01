@@ -32,11 +32,14 @@ const flow = (pts, steps = 5) => {
 /** How far a point lies outside a closed line, negative inside it. */
 export const outside = (poly) => {
   const n = poly.length, E = poly.map((a, i) => { const b = poly[(i + 1) % n], x = b[0] - a[0], y = b[1] - a[1]; return [a[0], a[1], x, y, 1 / (x * x + y * y || 1), b[1]]; });
-  const by = (near, level) => (x, y) => {
-    let d = 1e6, c = false;
-    for (const [ax, ay, ex, ey, k] of near) { const px = x - ax, py = y - ay, t = Math.max(0, Math.min(1, (px * ex + py * ey) * k)), qx = px - t * ex, qy = py - t * ey, q = qx * qx + qy * qy; if (q < d) d = q; }
-    for (const [ax, ay, ex, ey, , end] of level) if ((ay > y) !== (end > y) && x - ax < ex * (y - ay) / ey) c = !c;
-    return c ? -Math.sqrt(d) : Math.sqrt(d);
+  const by = (near, level) => {
+    const N = near.flat(), L = level.flat(), nn = N.length, nl = L.length;       // six numbers a side, in one row: a letter or a pattern asks some hundred thousand times
+    return (x, y) => {
+      let d = 1e6, c = false;
+      for (let i = 0; i < nn; i += 6) { const ex = N[i + 2], ey = N[i + 3], px = x - N[i], py = y - N[i + 1], t = Math.max(0, Math.min(1, (px * ex + py * ey) * N[i + 4])), qx = px - t * ex, qy = py - t * ey, q = qx * qx + qy * qy; if (q < d) d = q; }
+      for (let i = 0; i < nl; i += 6) { const ay = L[i + 1]; if ((ay > y) !== (L[i + 5] > y) && x - L[i] < L[i + 2] * (y - ay) / L[i + 3]) c = !c; }
+      return c ? -Math.sqrt(d) : Math.sqrt(d);
+    };
   };
   // the same for a small square about c, t to each side, right as far as `far` from the line: only the sides that can matter are asked
   const far = 0.4;
@@ -77,23 +80,31 @@ export const RIM = { ...LETTERS.sans,
   2: [[[0, 0.74], ['v', 0.5, 1], ['h', 1, 0.72], [1, 0.45, 0.1, 0.4, 0, 0], [1, 0]]], 8: [[[0.5, 0.53], ['h', 0.07, 0.77], ['v', 0.5, 1], ['h', 0.93, 0.77], ['v', 0.5, 0.53]], [[0.5, 0.53], ['h', 0, 0.27], ['v', 0.5, 0], ['h', 1, 0.27], ['v', 0.5, 0.53]]] };
 // how wide each letter of the rim is, in parts of its height
 const WIDE = { I: 0.13, '-': 0.5, '(': 0.24, ')': 0.24, J: 0.55, L: 0.6, E: 0.62, F: 0.6, W: 1.12, M: 0.95, N: 0.76, 2: 0.6, 8: 0.62, T: 0.68, Y: 0.72, S: 0.66, P: 0.64, D: 0.74, U: 0.72, A: 0.8, O: 0.84, G: 0.82, H: 0.76, V: 0.76 };
-/** One letter as closed lines: its strokes s wide run into one, in a box w wide and h tall from 0, 0. */
+/** One letter as closed lines: its strokes s wide run into one, in a box w wide and h tall from 0, 0. Kept, for the words share their letters: not to be changed by who asks. */
 export function letter(paths, w, h, s) {
-  const put = ([a, b]) => [s / 2 + a * (w - s), s / 2 + b * (h - s)], S = [];
+  const kept = DRAWN.get(paths) ?? DRAWN.set(paths, new Map()).get(paths), k = `${w} ${h} ${s}`;
+  if (!kept.has(k)) kept.set(k, drawn(paths, w, h, s)); return kept.get(k);
+}
+const DRAWN = new WeakMap();
+function drawn(paths, w, h, s) {
+  // the pieces of its strokes, each with a box no part of which lies farther out than it does; `near` is how far beyond the box a piece can still matter to the line
+  const net = Math.min(s / 5, h / 40), near = net * 1.5, S = [], piece = (f, pts, r) => { const x = pts.map((p) => p[0]), y = pts.map((p) => p[1]); S.push([f, Math.min(...x) - r - near, Math.max(...x) + r + near, Math.min(...y) - r - near, Math.max(...y) + r + near]); };
+  const put = ([a, b]) => [s / 2 + a * (w - s), s / 2 + b * (h - s)];
   for (const p of paths) {
-    if (p[0] === '/') { S.push(outside(between(stroke(p.slice(1).map(put), s, 2 * s), 0, h))); continue; }
+    if (p[0] === '/') { const l = between(stroke(p.slice(1).map(put), s, 2 * s), 0, h); piece(outside(l), l, 0); continue; }
     // a thick stroke round a tight bend would run into itself, so it is put together: straight pieces, round joints, mitred corners
     // (a path that begins with '|' is cut off level at the foot and the head of its letter)
     const level_ = p[0] === '|', l = line(level_ ? p.slice(1) : p, 8).map(put).filter((q, i, o) => !i || Math.hypot(q[0] - o[i - 1][0], q[1] - o[i - 1][1]) > 1e-4), way = (q, r) => { const n = Math.hypot(r[0] - q[0], r[1] - q[1]); return [(r[0] - q[0]) / n, (r[1] - q[1]) / n, n]; };
     for (let i = 0; i + 1 < l.length; i++) {
       const o = l[i], [ux, uy, n] = way(o, l[i + 1]);
-      S.push((x, y) => { const px = x - o[0], py = y - o[1], a = px * ux + py * uy, along_ = Math.max(-a - (i ? 0 : s / 2), a - n - (i + 2 === l.length ? s / 2 : 0)), beside = Math.abs(px * uy - py * ux) - s / 2; const d = along_ > 0 && beside > 0 ? Math.hypot(along_, beside) : Math.max(along_, beside); return level_ ? Math.max(d, -y, y - h) : d; });
+      piece((x, y) => { const px = x - o[0], py = y - o[1], a = px * ux + py * uy, along_ = Math.max(-a - (i ? 0 : s / 2), a - n - (i + 2 === l.length ? s / 2 : 0)), beside = Math.abs(px * uy - py * ux) - s / 2; const d = along_ > 0 && beside > 0 ? Math.hypot(along_, beside) : Math.max(along_, beside); return level_ ? Math.max(d, -y, y - h) : d; }, [o, l[i + 1]], s);
       if (!i) continue;
       const [vx, vy, m] = way(o, l[i - 1]), k = Math.min(n, 0.8 * s), j = Math.min(m, 0.8 * s);
-      S.push(ux * vx + uy * vy < -0.8 ? (x, y) => Math.hypot(x - o[0], y - o[1]) - s / 2 : outside(stroke([[o[0] + vx * j, o[1] + vy * j], o, [o[0] + ux * k, o[1] + uy * k]], s)));
+      if (ux * vx + uy * vy < -0.8) piece((x, y) => Math.hypot(x - o[0], y - o[1]) - s / 2, [o], s / 2);
+      else { const bend = stroke([[o[0] + vx * j, o[1] + vy * j], o, [o[0] + ux * k, o[1] + uy * k]], s); piece(outside(bend), bend, 0); }
     }
   }
-  const net = Math.min(s / 5, h / 40); return contours((x, y) => { let d = 1e9; for (const f of S) d = Math.min(d, f(x, y)); return d; }, [-0.1 * h, -0.2 * h, w + 0.1 * h, 1.2 * h], net, net / 8);
+  return contours((x, y) => { let d = 1e9; for (const p of S) if (x > p[1] && x < p[2] && y > p[3] && y < p[4]) { const q = p[0](x, y); if (q < d) d = q; } return d; }, [-0.1 * h, -0.2 * h, w + 0.1 * h, 1.2 * h], net, net / 8);
 }
 /** A word along a circle, its feet outward or (tops) its tops: from the angle a to b, both to the outer edges of its first and last letter. */
 export function along(text, set, wide, r, a, b, h, s, tops = false) {
@@ -135,8 +146,8 @@ function pattern(free, [x0, y0, x1, y1], from, lying) {
     for (const shape of (i + j) % 2 ? raised : sunk) {
       const l = shape.map(([a, b]) => [a + c[0], b + c[1]]);
       if (d < -TILE * 0.71 || l.every((p) => here(...p) < 0)) { out.push(l); continue; }
-      const own = outside(l);
-      for (const k of contours((x, y) => { const q = own(x, y); return q > 0.08 ? q : Math.max(q, here(x, y)); }, [c[0] - t, c[1] - t, c[0] + t, c[1] + t], 0.035, 0.005)) { const q = blunt(k); if (polyArea(q) > 0.03) out.push(q); }
+      const own = outside(l), X = l.map((p) => p[0]), Y = l.map((p) => p[1]), x0_ = Math.min(...X) - 0.08, x1_ = Math.max(...X) + 0.08, y0_ = Math.min(...Y) - 0.08, y1_ = Math.max(...Y) + 0.08;
+      for (const k of contours((x, y) => { if (x < x0_ || x > x1_ || y < y0_ || y > y1_) return 0.08; const q = own(x, y); return q > 0.08 ? q : Math.max(q, here(x, y)); }, [c[0] - t, c[1] - t, c[0] + t, c[1] + t], 0.035, 0.005)) { const q = blunt(k); if (polyArea(q) > 0.03) out.push(q); }
     }
   }
   return out;
