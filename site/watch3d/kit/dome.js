@@ -181,14 +181,14 @@ export function read(group, any = false) {
     if (isClear(o, group)) { box.setFromObject(o).applyMatrix4(toWatch); if (box.max.z > 1) { glass.push(o); all.union(box); } } else if (matOf(o) && !matOf(o).transparent) rest.push(o);
   });
   if (!glass.length) return null;
-  const reach = Math.max(all.max.x, all.max.y, -all.min.x, -all.min.y) + 0.2, clear = corners(glass, toWatch), cuts = [17, 62, 107].map((a) => section(clear, a * D, reach)), ends = cuts.map(({ top }) => { let j = top.length - 1; while (j > 0 && top[j] < -100) j--; return j * FINE; });
+  const reach = Math.max(all.max.x, all.max.y, -all.min.x, -all.min.y) + 0.2, clear = corners(glass, toWatch), cuts = [17, 45, 62, 107].map((a) => section(clear, a * D, reach * Math.SQRT2)), ends = cuts.map(({ top }) => { let j = top.length - 1; while (j > 0 && top[j] < -100) j--; return j * FINE; });
   // the dial and what holds the crystal, by what stands highest at some spots within its outline and just past it
-  const spot = (r) => (a) => [r * Math.cos(a * D), r * Math.sin(a * D)], R = Math.min(...ends), within = [0.35, 0.5, 0.62].flatMap((k) => [23, 97, 141, 203, 262, 319].map(spot(k * R))), past = [17, 62, 107, 197, 287].map(spot(Math.max(...ends) + 0.35));
+  const spot = (r) => (a) => [r * Math.cos(a * D), r * Math.sin(a * D)], R = Math.min(...ends), within = [0.35, 0.5, 0.62].flatMap((k) => [23, 97, 141, 203, 262, 319].map(spot(k * R))), past = [17, 62, 107, 197, 287].map(spot(Math.max(ends[0], ends[2], ends[3]) + 0.35));
   const z = heights(corners(rest.filter((o) => { box.setFromObject(o).applyMatrix4(toWatch); return box.max.z > 1 && box.min.x < reach && box.max.x > -reach && box.min.y < reach && box.max.y > -reach; }), toWatch), [...within, ...past]), middle = (l) => { const k = l.filter((v) => v !== null).sort((x, y) => x - y); return k.length ? k[k.length >> 1] : null; };
   const dial = middle(z.slice(0, within.length)), bezel = middle(z.slice(within.length));
   if (dial === null) return null;
   const given = { bezel: bezel === null ? all.min.z : bezel, dial, n: GLASS[group.userData.crystal] || GLASS.sapphire };
-  // round: as far to its edge every way, and as high (a round one can still be bent from 12 to 6 only, with its case)
+  // round: as far to its edge every way, a cushion's corner too, and as high (a round one can still be bent from 12 to 6 only, with its case)
   const isRound = Math.max(...ends) - R < 0.35 && [0.45, 0.7, 0.88].every((k) => { const h = cuts.map(({ top }) => top[Math.round(k * R / FINE)]); return Math.max(...h) - Math.min(...h) < 0.05; });
   const made = isRound ? round({ ...cuts[0], ...given }) : shaped(clear, { reach, ...given });
   made.lens = magnifier(group, toWatch, made.top(0, 0)); made.flat = !(made.drop >= FLAT && made.high > dial + 0.5);
