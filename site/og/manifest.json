@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "6c03c385ff625d3b",
-  "sha": "b2e50495310241c1"
+  "sha": "df958159feb0c432"
  },
  "watches": {
   "alpine-eagle-41": {
@@ -475,6 +475,14 @@
   "horage-supersede-dual-time": {
    "input": "daf90e7766ecff0c",
    "sha": "94d83631170a3a17"
+  },
+  "hamilton-cushion-34": {
+   "input": "dfd1876ce8eff849",
+   "sha": "9313f26dbe32279d"
+  },
+  "hamilton-cushion-30": {
+   "input": "d89a1134a81b6186",
+   "sha": "d53537334289bca4"
   }
  },
  "brands": {
