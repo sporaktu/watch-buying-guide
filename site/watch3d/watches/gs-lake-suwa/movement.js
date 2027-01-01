@@ -29,7 +29,7 @@ const WEIGHT = [DECK - 0.47, DECK + 0.86];   // [R] the heavy rim: 1.33 thick, i
 const SHOULDER = 0.41;            // [R] its outer edge is cut off at 45 degrees, this deep
 const ROTOR = [DECK + 0.14, DECK + 0.47];    // [R] the arms' plate
 const MIDDLE = DECK + 0.87;       // [R] the bearing's still middle
-const RIM = DECK - 0.4;           // [R] the bridge's lower rim, and the pads two jewels and two screws stand on
+const RIM = DECK - 0.25;          // [R], weak: the bridge's lower rim, and the pads two jewels and two screws stand on
 const UNDER = DECK - 1.05;        // [R] its underside
 const FAN = DECK - 0.5;           // [E] floor of the reserve display's recess
 const WHEELS = DECK - 1.35;       // [R] the toothed drum on the crown's side
@@ -314,10 +314,10 @@ export async function buildMovement({ M, F, frozen, report }) {
   const dayHole = [], [dx, dy] = at.day, chord = mm(-24), dr = mm(82);
   { const a = Math.acos(chord / dr); for (let i = 0; i <= 80; i++) { const t = -a + 2 * a * i / 80; dayHole.push([dx + dr * Math.cos(t), dy + dr * Math.sin(t)]); } }
   put(solid(deckLine, [[insetPoly(field, FIELD_LIP), FIELD_LIP], [dayHole, 0.06], ...bores.map(([c, r, w]) => [disc(c, mm(r), r > 30 ? 96 : 64), mm(w)])],
-    { z0: UNDER, z1: DECK, bevel: 0.24, inks: words.map(g => g[0]) }), 'blast');
+    { z0: UNDER, z1: DECK, bevel: 0.2, inks: words.map(g => g[0]) }), 'blast');
 
   put(solid(rimLine, [[insetPoly(deckLine, 0.16), 0], [disc(at.ruby1, mm(46), 96), 0.03], [disc(at.blueL, mm(36), 80), 0.03], [disc(at.rubyL, mm(26), 64), 0.04]],
-    { z0: UNDER, z1: RIM, bevel: 0.2 }), 'blast');
+    { z0: UNDER, z1: RIM, bevel: 0.14 }), 'blast');
 
   // jewels, and the blued screws with the slots the maker's picture shows
   stone(at.ruby1, mm(46), RIM - 0.03); stone(at.rubyL, mm(26), RIM - 0.05);

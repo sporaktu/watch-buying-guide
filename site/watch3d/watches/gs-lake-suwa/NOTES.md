@@ -93,14 +93,16 @@ no page says "no lume" in so many words.
 Rebuilt 2026-12-31 at their real depth. In mm against the raised middle of the bridge, plus toward the glass. [R]: measured on the
 maker's low view of the bare 9RA5, the same movement without the reserve display, its camera solved from the bridge's bores (0.6 to
 1.0 pixels at 34 to 37 to the millimetre), good to about 0.1. SJX and Time+Tide show two crops of that one picture, so it is one view
-and not two. Check: from the bearing's top to the movement's lower edge it gives 4.98; the maker says 5.0.
+and not two. The maker's macro of the 9RA5 (`movement-9ra5-04`), from the other side and solved more coarsely (5 pixels), agrees on the
+bearing and the rotor within 0.2. Check: from the bearing's top to the movement's lower edge it gives 4.98; the maker says 5.0.
 
 | Part | Height | |
 |---|---|---|
 | Bearing: toothed ring; still middle | +1.03; +0.87 | [R] |
 | Rotor's weight: face; foot | +0.86; -0.47 | [R] 1.33 thick, its outer edge cut off at 45 degrees, 0.41 deep |
 | Rotor's arms: face; underside | +0.47; +0.14 | [R] |
-| Bridge: raised middle; lower rim; underside | 0; -0.40; -1.05 | [R] |
+| Bridge: raised middle; underside | 0; -1.05 | [R] |
+| Bridge's lower rim | -0.25 | [R], weak: the two views disagree (-0.40 and +0.1); an error of 0.35 in four traced places would explain both, with the rim here |
 | Floor of the reserve display | -0.50 | [E] |
 | Drum on the crown's side, teeth's top | -1.35 | [R] to 0.3 |
 | Big barrel, teeth's top; its lid | -2.26; -1.25 | [R] to 0.25; [E] |
