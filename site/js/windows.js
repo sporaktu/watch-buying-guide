@@ -1,7 +1,7 @@
 // The two windows a photo opens over the page: the watch's window (shot), with the photo larger beside everything the
 // page knows about that watch, and the inspector (lens), the photo alone over the whole screen.
 import { $, esc } from './util.js';
-import { photoLargest, fullCopy } from './photo.js';
+import { photoLargest, fullCopy, creditWords } from './photo.js';
 
 // A photo opens a window over the page: the photo larger, with everything the page knows about that watch. For a pick
 // that is the whole card; for a line in Main models it is the line's type, sizes, movement, price and description.
@@ -50,7 +50,7 @@ export function openLens(photo, name){
     <a class="lens-file" href="${esc(big)}" target="_blank" rel="noopener">Open the file<span></span></a>
     <button type="button" class="news-close" aria-label="Close">×</button></div>
     <div class="lens-stage"><img src="${esc(src)}" alt="${esc(name || '')}" draggable="false"></div>
-    <p class="lens-hint">Drag the slider, scroll or pinch to zoom in. Drag the photo to move it.</p>`;
+    <p class="lens-hint">${creditWords(photo) ? esc(creditWords(photo)) + '. ' : ''}Drag the slider, scroll or pinch to zoom in. Drag the photo to move it.</p>`;
   const im = lens.querySelector('.lens-stage img'), note = lens.querySelector('.lens-file span');
   LENS.s = 1; LENS.x = LENS.y = 0; LENS.pts.clear(); im.dataset.w = im.dataset.h = 1;
   const ready = () => { im.dataset.w = im.naturalWidth || 1; im.dataset.h = im.naturalHeight || 1; note.textContent = `${im.naturalWidth} × ${im.naturalHeight} pixels`; lensFit(); };
