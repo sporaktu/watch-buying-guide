@@ -218,8 +218,6 @@ html[data-page="home"] body>.wl{border-width:1px 1px 1px 0;box-shadow:none}
 @media (min-width:860px) and (max-width:1000px) and (min-height:440.02px){html[data-page="home"]{--r-side:352px;--r-pane:320px}}
 /* The menu and search: the rail as a panel over the room, the menu at the left edge and search at the right, each where its button is. Upright it is the sheet of style.css. */
 @media (min-width:860px) and (scripting:enabled),(max-height:440.01px) and (scripting:enabled){
-/* The words over a made-up watch (watch3d/kit/mark.js): here the stage runs under the bar at its foot, so they go at the top. */
-#dialStage:not(:has(>.watch3d-zoom.full))>.w3-mark{--w3-mark-top:calc(var(--r-top) + 6px);--w3-mark-bottom:auto;--w3-line-bottom:calc(var(--r-low) + 4px)}
 html[data-page="home"] .rail,html[data-page="home"] .rail.find{inset:0 0 0 auto;width:var(--r-side);height:auto;max-height:none;transform:none;transition:none;border-width:0 0 0 1px;border-color:var(--ink);border-style:solid;visibility:hidden}
 html[data-page="home"] .rail:not(.find){inset:0 auto 0 0;border-width:0 1px 0 0}   /* the menu, under its button */
 html[data-page="home"] .rail.open{visibility:visible}
