@@ -338,7 +338,7 @@ function takePhotos(names) {
   return {
     patterns: names.flatMap((n) => {
       const e = escapeRe(n);
-      return [new RegExp(`img/(full/)?${e}(-\\d+w)?\\.webp`), new RegExp(`(data-photo=|"img": ?|"pic": ?)"${e}"`), ...(n.includes('-') ? [new RegExp(`(?<![\\w-])${e}(?![\\w-])`)] : [])];
+      return [new RegExp(`img/(full/)?${e}(-\\d+w)?\\.webp`), new RegExp(`(data-photo=|"img": ?|"pic": ?)"${e}"`)];
     }),
   };
 }
