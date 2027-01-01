@@ -3,7 +3,16 @@
 The owner's words, 1 January 2027: "I want to add an exploded view of a watch with all the parts. I want to do that plus have a view of the movement on its own for
 each watch, even if it has a closed case back. I want there also to be a view of all the parts in a movement on a table."
 
-The Farer Resolute III is the first. There is no button for it yet: it is opened by its address.
+The Farer Resolute III is the first.
+
+## The button
+
+The owner's words, 1 January 2027: "There's no button to activate the exploded view". Take apart, on the line along the foot, opens a small menu: Exploded, Movement, Parts on a
+table, and Whole watch while it is apart. Only a watch that comes with its parts has it (`apart` on the stage's handle); any other has no such button, not a grey one. On the
+wrist it is there too, and takes the watch off it. View on wrist, or another watch, puts it together.
+
+It stands after Camera. Where the line is short it goes into More just before Configure watch, which is the last to go. On an upright phone its word is on two lines, as
+Configure watch has it.
 
 ## In the address
 
@@ -15,8 +24,8 @@ With `wrist=0`, and only then:
 | `parts=movement` | The movement out of its case, both sides. The rotor can be dragged, put out of the way or taken off, as on the watch ([watch3d-rotor.md](watch3d-rotor.md)) |
 | `parts=table` | Every part lying on a table, sorted by the kits the maker sells them in. The movement's fill the view; the watch's own lie beside them, a slide away. A drag slides the table, the wheel goes nearer to what is under it, the right button turns it, and two fingers hold it like a sheet of paper |
 
-For example `/watch/farer-resolute-iii/?wrist=0&parts=exploded`. A watch that cannot be taken apart opens as always. View on wrist puts the watch together first, and the
-address loses the word.
+For example `/watch/farer-resolute-iii/?wrist=0&parts=exploded`. The button writes the same, so a link copied then opens what is shown. A watch that cannot be taken apart opens
+as always, and its address loses the word.
 
 Pointing at a part, or tapping it, gives its name and the maker's number. Names shows them all.
 
@@ -53,4 +62,5 @@ Its hole and its two feet are from the calibre's casing sheet.
 
 - `node tools/apart-check.mjs`: plain node, a few seconds, on every pull request. The parts are the maker's list line by line, every shape is closed, no two stand in
   one another by more than 0.05 mm, the rotor weight turns free, and each part is there once in each layout with nothing over it. `--list` prints the list against the parts.
-- `node tools/apart-page-check.mjs <site-url> [<dir for pictures>]`: the page, with a real mouse and a finger.
+- `node tools/apart-page-check.mjs <site-url> [<dir for pictures>] [button]`: the page, with a real mouse and a finger. With `button` at the end, only the button: on a desktop,
+  two phones upright and one lying down, in full screen, from the wrist, on a watch without parts, and when the parts do not arrive.
