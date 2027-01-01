@@ -6,6 +6,7 @@
 // face to the lug's inner one; both edges are broken by a hairline round.
 // Sources: dims.js; the maker's straight side, back and front pictures; pp6119g_206446 and SJX's lug-back picture for the edges.
 import * as THREE from '../../vendor/three.module.js';
+import { fade, fading } from '../../kit/left.js';
 import { lathe, merge, arc, TAU } from '../../kit/geo.js';
 import { lugHalf } from './dims.js';
 import { STAMPS } from './lettering.js';
@@ -42,6 +43,7 @@ export const ROOM = 'mix( 0.13, 1.05, smoothstep( -0.3, 1.0, 0.68 * way.y + 0.5 
  */
 export function roomy(m, { floor = ROOM, box = 0.42, shade = '' } = {}) {
   m.onBeforeCompile = (s) => {
+    fade(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 glow; varying vec2 vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGlow;').replace('#include <opaque_fragment>', `
       ${shade}
@@ -49,8 +51,8 @@ export function roomy(m, { floor = ROOM, box = 0.42, shade = '' } = {}) {
       { const vec3 eye = vec3( 0.2126, 0.7152, 0.0722 );
         float light = max( dot( outgoingLight, eye ), 1e-5 ), lit = smoothstep( 0.05, 0.1, envMapIntensity ), mine = max( dot( diffuseColor.rgb, eye ), 1e-4 );
         vec3 way = inverseTransformDirection( reflect( - geometryViewDir, normal ), viewMatrix );
-        float room = step( 0.6, envMapIntensity ), share = mix( max( vGlow.x, 0.26 ), vGlow.x, room );       // in the dark display case no face may go black
-        float least = max( mine * share * ( ${floor} ) * mix( ${box.toFixed(3)}, 1.0, room ) * lit, 1e-4 );
+        float room = step( 0.6, envMapIntensity / left ), share = mix( max( vGlow.x, 0.26 ), vGlow.x, room );       // in the dark display case no face may go black
+        float least = max( mine * share * ( ${floor} ) * mix( ${box.toFixed(3)}, 1.0, room ) * lit * left, 1e-4 );
         float up = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 ), over = up / mine;
         vec3 tone = pow( diffuseColor.rgb, vec3( 1.0 + 0.85 * clamp( 1.0 - over, 0.0, 1.0 ) - 0.45 * clamp( over - 0.75, 0.0, 1.0 ) ) );
         outgoingLight = mix( tone / max( dot( tone, eye ), 1e-4 ) * up, outgoingLight * ( up / light ), clamp( light / least - 0.5, 0.0, 1.0 ) );
@@ -59,12 +61,12 @@ export function roomy(m, { floor = ROOM, box = 0.42, shade = '' } = {}) {
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `6119 roomy ${floor} ${box} ${shade}`;
-  return m;
+  m.customProgramCacheKey = () => `6119 roomy 2 ${floor} ${box} ${shade}`;
+  return fading(m);
 }
 
 /** Gives a shape its corners' share of the room's floor, a number or a function of (x, y, z), and how much of all its light it keeps (KEEP reads it). */
-export const KEEP = 'outgoingLight *= mix( max( vGlow.y, 0.4 ), vGlow.y, step( 0.6, envMapIntensity ) );';
+export const KEEP = 'outgoingLight *= mix( max( vGlow.y, 0.4 ), vGlow.y, step( 0.6, envMapIntensity / left ) );';
 export function glow(g, share = 1, keep = 1) {
   const p = g.attributes.position, v = new Float32Array(p.count * 2).fill(keep);
   for (let i = 0; i < p.count; i++) v[i * 2] = typeof share === 'number' ? share : share(p.getX(i), p.getY(i), p.getZ(i));

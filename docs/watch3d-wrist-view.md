@@ -25,7 +25,8 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&from=cuff` | The camera stop beside a cuff and the watch under it, from the thumb's side |
 | `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
 | `&scene=kyoto`, `&scene=latte`, `&scene=beach`, `&scene=garden`, `&scene=office`, `&scene=studio`, `&scene=stone` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), the same with a cup of latte in the hand that wears the watch, the beach home, a garden path, an office desk, or a photographer's plain backdrop in charcoal or in stone |
-| `&lit=desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light. Left out, it is the scene's own day, or with `&night=1` its own evening. A light the scene has not got is passed over. See The light |
+| `&lit=dusk`, `desk`, `office`, `window`, `sun`, `overcast`, `shade`, `golden`, `blue`, `moon`, `dark`, `street`, `candle` | The light; `dusk` is evening. Left out, it is the scene's own day. A light the scene has not got is passed over. See The light |
+| `&night=1` | Night, which is the full moon: the light the N key goes to. `&lit=` beside it is the light N goes back to. `&lit=moon` opens the same and is written as `&night=1` |
 | `&sun=42,-18` | With `&lit=`: where the sun, the moon or the lamp stands, in degrees: how high, and which way (0 straight ahead, 90 to the right, 180 behind). Left out, it is where that light is best. With `&lit=dark` it is one number, the minutes since the lume was last in the light |
 | `&bright=-100` to `&bright=100`, `&warm=-100` to `&warm=100` | How much brighter or darker, warmer or cooler than the light is by itself. 50 is one stop. 0 goes unsaid |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
@@ -106,6 +107,8 @@ colour as a map (`palmMap`). Its lines are furrows, seen by their colour more th
 through. This arm is turned palm up in the scene, so the relief in its shader has to turn with it (`normalMatrix`); tilted by the camera alone, the lines along the hand were lit as ridges. All of it is scaled by the arm's `palm.size`. Bent more than this (36 and 50 degrees at the forefinger's joints,
 for 26 and 35), the fingers looked too short from the holder's eyes. Tone 1 has a palm colour of its own, paler and pinker than the back of the hand. A cuff stops where the hand bends, so the wrist is bare.
 The two arms of the other four stops are untouched: `armMesh()` and `skinMaps()` give the same numbers as before.
+The palm's finest lines (`palmMap`) lie in faint sets side by side and are colour alone: bolder or astray they look like hairs. Where a finger grows out of the open hand two skins cross;
+within 2.5 mm of a finger the palm's takes on the way the finger's faces (`ROOT` in `wrist-arm.js`), or the crossing shows as a jagged step in tone.
 
 **The band is laid across the hand in its two halves**, and hangs over both edges. A closed loop was not used: it stands up under
 the head by 4 cm or more, so the head would balance on it far above the palm, and no photograph shows that. The halves part at
@@ -162,7 +165,7 @@ the thumb is a little shallow and has a low ridge in it, and the hold is one hol
 ## The Scene menu
 
 Scene, on the line along the foot (or S), has all there is of the room and the light: the rooms, on the wrist only, and Day or
-Night. Night on the wrist is dusk in the room; it is one state with the N key. Wrist settings has only what is about the person.
+Night. On the wrist the lights take the place of those two, and N goes to the full moon and back (The light, below). Wrist settings has only what is about the person.
 The menu is `sides.scene` in `site/js/room.js`. What it holds besides day and night comes from the stage:
 
     addSceneSection({ id, name, el, shown })      // in kit/stage.js, given to makeWrist(), and on the handle mount() returns
@@ -190,7 +193,7 @@ The first time a visitor has a watch on the wrist, three short cards show how to
 |---|---|---|
 | Change the watch | the picker along the top, and Configure when it is in sight | the arrows, the list, Random, and this watch's versions |
 | Change the arm | Wrist settings | size, skin, sleeve and band; with a random arm, that Save this arm keeps it |
-| Change the room | Scene | the room, and day or evening; then how to look around and zoom |
+| Change the room | Scene | the room, and the light, from day to moonlight; then how to look around and zoom |
 
 - It opens no menu and dims nothing. The page works as ever under it. A menu or full screen puts it aside, and closing the step's own menu brings the next step. Opening Scene at the last step ends it.
 - A button with no room on the line is in More, so the step points at More and says so.
@@ -384,7 +387,9 @@ small creases the shader draws are long and run along the sleeve.
 
 `wrist-shirt.js` draws the cloth: one mesh, one draw call. The weave, the stitches and the buttons are worked out in the shader from
 where on the cloth a point is, so nothing is stretched, and fade to their own average (`MEAN`) where they are finer than the picture.
-At dusk the cloth takes the lamp's colour (`CLOTHLIT` in `wrist.js`): else a white cuff looks grey-blue beside warm skin.
+Each cloth takes light in its own way (`nap`): poplin is flat and bright, and its folds stay near white; wool drinks light and shows its nap only where light grazes it, so navy is never
+black; fleece is soft all round. Where a cuff lies over the watch the cloth is bent as slowly as stiff cloth bends (`lay` in `wrist-over.js`). A flat top there catches a low sun as one
+round bright disc.
 
 The sleeve is in the room's reflection in the steel, goes black while the lume's glow is drawn (`mute`), keeps the camera out of it
 (`guard`), hides the hairs under it, and lays a shade on the skin at its edge (`SLEEVED` in the skin's shader). With `&shirt=none` none
@@ -549,19 +554,25 @@ of the above fits it, so it has a way of its own (`coil.js`; `wind()` and `sprun
 
 ## Light, day and dusk
 
-This is each scene's own day and evening, which every other light starts from. What the reader can change is under The light, below.
-
 On the wrist neither the display case nor the classic studio is used: the room is the light. It is drawn once into a map,
 with a plain arm in it, and the steel, the crystal and the skin are lit by that; the arm in the map is what gives polished
 steel its warm underside. The map is made again when the size of the wrist or the height of the watch on it changes (`mapped`), so
-the light never depends on which size was shown first. The stage's three lamps become the sun through the roof windows (`SUN`), the sky in the door and the bounce
-from the floor. The sun's patches on the floor are worked out in the room's shader, with the shadows of the table, the
-sofa, the palm and the arm in them. Night is the same room at dusk with a lamp on. Only lume lights up: its halo is much smaller than in the ordinary
+the light never depends on which size was shown first. The stage's three lamps become the light's own: the sun or the lamp that casts the shadows, and two that fill. The sun's patches on
+the floor are worked out in the room's shader, with the shadows of the table, the sofa, the palm and the arm in them. Only lume lights up at night: its halo is much smaller than in the ordinary
 night, because the watch is small in the picture and a wide one would lay a blue haze over the steel and the dial
 (`mood.core` and `mood.halo` in `night.js`). Leaving brings back the light the page had.
 
+**The light the view opens in.** The owner's words: "I want the most realistic view possible for the main room light when it first opens." So Day is daylight that comes in from
+one side, low enough to give the arm a bright side and a shadow side and to lay the watch's shadow on the skin, and Evening is a lamp on that side with a dimmer room round it. Both were
+set beside photographs of wrists in window light and at a desk: the shadow side of skin has a quarter to a third of the light on the bright side, and is redder. A light that
+comes from everywhere alike makes the watch look pasted on. In the evening the arm and the room have to agree: a bright arm before a dark room looks like a photograph taken with a
+flash. So the lamp that lights the watch hangs in the room (`hung`, in metres off) and lights the table, the floor and the walls behind it too, less the further off they are.
+
 Matt paint takes more of the room's light here than polished parts do (`PAINT` in `wrist.js`), or cream and beige dials come out
-tan. At dusk every paint also takes the lamp's colour (`LAMPLIT`), or a white dial looks lit from within.
+tan. `grey` in a light takes a little of the lamp's colour out of paint, as the eye does.
+
+**Skin and light.** Skin is lit past the edge of the shadow, and that rim of light is red (`sent` in the skin's shader), because light goes in and comes out a little further on. It shines a
+little where light grazes it. Its grain is kept from further off (`px`), or the skin looks airbrushed. The hairs take the colour and the direction of the same lamp.
 
 ### The light
 
@@ -569,11 +580,17 @@ The owner's words: "I also want adjustable lighting. indoor lighting, outdoor su
 else to really show off in the real world."
 
 `LIGHTS` in `wrist-light.js` lists the conditions, as numbers. A light is no room and builds nothing: the watch, the arm and the room stay as they are, and
-the lamps, the room's shader and one map are given other figures. `day` and `dusk` are in the list without figures: they are drawn
-by the same programs as before there was a choice, and look the same to the pixel. Each scene says in `SCENES` which lights make sense in it (`lights`), and
-may put its own figures over a light's (`lit`), for a window that faces another way. The studio offers all of them.
+the lamps, the room's shader and one map are given other figures. Each scene says in `SCENES` which lights make sense in it (`lights`),
+which two are its day and its evening (`own`: the first is the one it opens in, the second what evening in another scene becomes here), and may put its own figures over a light's (`lit`), for a window that faces
+another way. The studio offers all of them. Two are not in the address by name: nothing said is day, and `?night=1` is the full moon.
 
-**Light adds up.** A room is written with a day and a dusk. For another light its shader is used twice (`lightly`): what comes in at the
+**Night.** The owner's words, asked what evening should be: "Lamp-lit room, faint lume; the N key goes to a dark light with the glow." So Evening is a light like the others,
+and N goes to `NIGHT` in `wrist-light.js`, the full moon, out of any light in any scene, and back to that light as it was left (`under` in `lightOf`). The full moon, because
+lume glows there at three quarters of its strength and more, and the arm, the watch and the place can still be seen. By a new moon the lume is stronger, but it is all there is, and the picture could be
+of any watch anywhere; by blue hour lume hardly shows. Every scene must have `moon` among its lights. Night goes with the watch: to another scene, off the wrist into the
+view of the watch alone, whose night is what it always was, and back. Evening stays on the wrist, for off it there is none.
+
+**Light adds up.** A room is written with a day and a dusk. For every light its shader is used twice (`lightly`): what comes in at the
 windows, what its own lamps give, and the sun's patches on the floor, each weighed and coloured (`room: { day, dusk, sun }`) and added.
 So a new scene gets every light from the two it is written with, as long as its shader has the line that weighs the sun's patches. A room without
 windows (the studio) is lit by the light itself (`open`): the sky overhead and at the horizon, the ground, the glow round the sun, and the lamps.
@@ -581,6 +598,11 @@ windows (the studio) is lit by the light itself (`open`): the sky overhead and a
 **What steel needs.** Beside photographs taken in each kind of light, polished steel is white next to black. A map that is equally bright all round
 makes it grey plastic. So every map has something dark in it: the skyline, doors and shelves in a room, and the wearer's own head
 and shoulders. The sun itself is in the map (`hot`), small and very bright, for the sharp glint on polish and the long streak on brushed steel.
+
+**Where the light comes from.** A light in a room with windows of its own stands where something in that room could send it. The dial faces the wearer, so a
+window behind the wearer's shoulder or a lamp over the table reaches it, and a door straight ahead lies under the dial's plane and does not. Metal has to see that
+window or lamp as well as be lit by it, and `pane` says how large and how bright it looks from the watch: metal alone sees it, since paint has the lamp's light already and would be lit twice. In
+the open and in the studio the sky, the panels or the soft boxes are in the map as it is.
 
 **The eye gets used to it.** Real light spans a million to one, from 0.001 lux without a moon to 100,000 in the sun. The figures are what is left after the
 eye has adapted: a white dial comes to about 0.9 in the sun and 0.09 by the full moon. By moonlight the eye sees with its rods, which know no
@@ -599,12 +621,18 @@ dark the shadow: almost none under cloud, sharp in the sun. A low sun loses stre
 
 **The control** is `makeLightPanel` in `light-panel.js`: one block that takes the state it shows and a way to ask for another. On the wrist it is the Scene
 menu's Light section (`addSceneSection`, id `light`); on a page without that menu it stands at the end of Wrist settings.
-While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. N goes between
-the scene's own day and evening, out of any light.
+While a slider moves, the lamps, the shadows and the room follow at once, and the map the steel mirrors when it is let go. The button for
+the full moon has the N beside it, where there is a keyboard.
 
-`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing. It also stands
-a white and a polished ball beside seven watches that bring light of their own (`tools/watch-glow.mjs`) and fails when a part is over three times as bright as both in the
-dark. For another watch: `node tools/light-check.mjs <site-url> <watch id>`.
+`tools/light-check.mjs` opens every light in every scene, reads the address back, and tries words that mean nothing. It presses N in every scene and out of several lights, and
+fails unless that is the full moon with the lume glowing, the lume hardly shows by evening, and the next N brings back the light before. It also stands
+a white and a polished ball beside eight watches that bring light of their own (`tools/watch-glow.mjs`) and fails when a part is over three times as bright as both in the
+dark, or when by evening or at blue hour the watch's metal keeps clearly more of its daylight than the white ball does. For another watch:
+`node tools/light-check.mjs <site-url> <watch id>`.
+
+A shader that draws light of its own (a room painted into it, a least brightness for its metal) must take it down with the scene's: `kit/left.js`
+gives it `left`, 1 by day and off the wrist. Such shaders often tell the studio, the display case and the night apart by `envMapIntensity`; on the wrist they must
+read `envMapIntensity / left`, or a dim evening passes for the display case at full strength.
 
 ### The crystal as a lens
 
@@ -624,7 +652,16 @@ subtle from another light hitting it at another angle but all converge at the sa
    a flat pane lets through, and then blurred by the light's own width in the sky. For a round crystal only the light's height matters, so turning it
    costs nothing. One table takes about a tenth of a second.
 3. **Draw**: three.js multiplies each lamp's light by its table at the place where the ray through that point meets the dial. The text is in the shader chunks behind
-   `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. Day, Evening and every other view keep the programs they had.
+   `DOME_LENS`, and only parts under the crystal get it, and only in a light that has it. A wide light is followed with a third of the beams, since its width smooths the rest away, and
+   what a watch opens with is one set of shaders, not two.
+4. **Come in** (`gently`): the crystal is read while the view is still being built. The first table is made in slices of 5 thousandths of a second in free moments
+   after the first picture, and what it does then comes in over half a second. A phone is not held for it: made in one go it held a slowed one for half a second. With the
+   time pinned, as for pictures and checks, it is there at once. A light chosen later gets its table in one go.
+
+**In every light, as much as it would.** Each light says how many degrees across its source is (`lens`, and `wide` for the second and third lamp), measured from the
+watch: half a degree for the sun and the moon, 1 to 3 for a lamp, 22 for a window in the coffee shop, 36 for the studio's large soft box, 44 for a window close by. So the sun draws a sharp circle, a
+window by day a faint, broad crescent, and light from high over the dial, such as ceiling panels, little but a shade in the last millimetres before the rim. Cloud, open shade, the blue hour out of doors
+and a night without a moon come from the whole sky at once, and the crystal does nothing visible with them: they have no `lens`.
 
 **What is seen.** The dome itself hardly gathers light: 3 to 6 per cent. The picture comes from the edge. Light that comes in through the upright
 side or the shoulder of a box crystal is mostly thrown back inside, so a dark crescent lies some way in from the rim on the light's side, and the lit disc looks pushed away
@@ -659,14 +696,13 @@ beside photographs, and are the same for every watch. A crystal that is not roun
 
 Left out: the magnifier over a date, and the coloured flash of the coating against reflections.
 
-`tools/lens-check.mjs` checks that a flat crystal has none, that the Resolute has it in the sun and that it turns with the light, and that
+`tools/lens-check.mjs` checks that a flat crystal has none in any light of any scene, that the Resolute has one pattern there for each source with a width and none from the whole sky, that it turns with the light, and that
 the lit disc's edge is a circle of nearly one size at four heights of the light; with `all` it opens every watch and does the same there.
 
 ### The scenes
 
-`SCENES` in `wrist.js` lists them: a name, the function that makes the room, its lamps, its evening and its lights. A new one is one more file
-with those things, one more line there and a picture for the menu; the panel, the address and the memory follow. `DUSK` must be the same for all,
-because `night.js` has read it by the time a scene is changed.
+`SCENES` in `wrist.js` lists them: a name, the function that makes the room, and its lights. A new one is one more file
+with those things, one more line there and a picture for the menu; the panel, the address and the memory follow.
 
 **The Kyoto coffee shop** is the owner's: "Let's make the scene background based on this amazing Kyoto coffee shop that's in an
 old noble house with an enclosed courtyard filled with plants". The photograph is private, like the one of the wrist: it is not in this
@@ -686,16 +722,15 @@ of people holding a wide cup. The cup is in focus, so it is no part of the room 
   the picture cuts. The arm it replaces is kept (`kept`), so going back and forth is quick.
 - Hand and cup darken each other where they are close, and the table has a soft shade under both; no shadow map reaches that far.
 
-**The garden path and the office** came later than the lights and have no day and evening apart from them: they are always under one of the lights, so
-each has one shader and not two. `own` names the two that stand for day and evening, for N, for `&night=1` and for a link that says nothing: sunny
+**The garden path and the office** came later than the lights, so each has one shader and not two. Their day and evening (`own`) are two of the other lights: sunny
 day and blue hour in the garden, ceiling panels and the desk lamp in the office. Their shaders share `PLACE` (what the arm keeps from the light, `held`) and
 `METAL` with each other and with the studio. `lit` gives a light what it needs in that place: `beyond`, how bright it is past the arm (a sunlit lawn seen from
 the shade, the street behind the blinds), and `lamps`, the scene's own (the low lamps along the path, the screen on the desk).
 
 The garden is gravel between two mown lawns, a clipped hedge with flowers under it, a bench, trees at the edge and a wood far off, all under open sky, so
 that sun, cloud, shade, evening and moon all reach the steel. In the sun the trees throw a broken shade on the grass. The office is a birch desk with a
-felt mat, a keyboard, a mouse, a notebook, a mug and a turned screen with lines of nothing on it, windows with blinds on the left and ahead, and panels
-in the ceiling. No maker's name is on anything. Both draw their edges with four samples for a dot (`fine`), because white keys and slats against the dark have
+felt mat, a keyboard, a mouse, a notebook, a glazed mug and a turned screen with a page of nothing on it, a low oak cabinet with books and two prints along the far wall, windows
+with blinds on the left and ahead, and panels in the ceiling. What hangs over the desk is seen in its glazed things and, drawn out, in its wood. No maker's name is on anything. Both draw their edges with four samples for a dot (`fine`), because white keys and slats against the dark have
 steps that the blur does not hide.
 
 **The jewel box** (`jewel` in `LIGHTS`: rows of small lamps all round and two soft boxes) is built but in no scene's list: that light belongs to the

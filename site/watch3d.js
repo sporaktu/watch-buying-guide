@@ -286,6 +286,8 @@
     if (wristSeed) wristLook.seed = wristSeed;
     if (wristAsked) for (const k of ARM_URL_KEYS) if (q.get(k)) wristPinnedArm[k] = q.get(k);
     wristPinned = !!(wristAsked && (wristAsked > 1 || wristSeed || Object.keys(wristPinnedArm).length));
+    if (wristAsked && wristLook.lit === 'moon') { nightAsked = true; delete wristLook.lit; }   // on the wrist night is the full moon (NIGHT in kit/wrist-light.js), by either word
+    if (wristAsked && nightAsked === true) wristLook.night = '1';
     if (wristAsked) for (const k of ['lit', 'sun', 'bright', 'warm']) wristLook[k] ||= 'usual';   // an address that says nothing of the light means the room's own
     if (wristAsked && wristLook.ring) wristLook.wear ||= 'new';   // and a band with no word of its wear is a new one
     if (wristAsked > 1 && !wristLook.arm) wristLook.arm = 'm';   // an address with a size and no arm was copied from the first one,

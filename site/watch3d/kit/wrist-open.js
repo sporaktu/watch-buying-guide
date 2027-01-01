@@ -144,6 +144,11 @@ export function palmMap(rand) {
   // the heel, the ball of the thumb and the pads are red, the hollow is pale and a little yellow; blotches over all of it
   for (const [x, y, r, v] of [[52, 30, 13, 0.34], [70, 34, 12, 0.3], [88, 36, 10, 0.24], [54, -40, 17, 0.17], [70, -46, 15, 0.17], [112, -18, 7, 0.26], [116, 3, 7, 0.26], [110, 23, 7, 0.28], [104, 36, 7, 0.26], [110, -34, 8, 0.18], [82, -2, 15, -0.2], [66, -4, 11, -0.12]]) dab(pink, x, y, r, v);
   for (let i = 0; i < 420; i++) dab(pink, PALM.x0 + rand() * PALM.size, PALM.y0 + rand() * PALM.size, 1.6 + rand() * rand() * 7, (rand() - 0.5) * 0.26);
+  // Finer ones still, in sets that run side by side, most of them on the ball of the thumb. Straight, faint, and colour alone: bolder or astray they look like hairs, and in relief like scratches
+  for (let i = 0; i < 64; i++) {
+    const ball = i % 3 > 0, x = ball ? 34 + rand() * 52 : 40 + rand() * 76, y = ball ? -58 + rand() * 46 : -8 + rand() * 46, a = (ball ? (i % 2 ? 0.62 : 1.25) : 1.5) + (rand() - 0.5) * 0.3, gap = 0.9 + 0.7 * rand();
+    for (let k = 0; k < 6; k++) { const l = 5 + 8 * rand(), o = (k - 2.5) * gap + 0.4 * rand(), u = x - Math.sin(a) * o + 2 * rand(), v = y + Math.cos(a) * o, b = a + (rand() - 0.5) * 0.12; line([[u, v], [u + Math.cos(a) * l / 2, v + Math.sin(a) * l / 2], [u + Math.cos(b) * l, v + Math.sin(b) * l]], 0, 0.17, 0.15, 0.05 + 0.07 * rand()); }
+  }
   const data = new Uint8Array(4 * N * N), byte = (v) => max(0, min(255, Math.round(v * 255))), at = (x, y) => high[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = 4 * (j * N + i), edge = min(i, j, N - 1 - i, N - 1 - j) < 2 ? 0 : 1; data[o] = byte(0.50196 + edge * (at(i + 1, j) - at(i - 1, j)) / (2 * mm) / 2); data[o + 1] = byte(0.50196 + edge * (at(i, j + 1) - at(i, j - 1)) / (2 * mm) / 2); data[o + 2] = byte(0.35 + edge * pink[j * N + i] * 0.5); data[o + 3] = byte(edge * min(1, red[j * N + i])); }
   return { data, w: N, h: N };
