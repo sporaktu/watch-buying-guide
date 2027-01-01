@@ -29,6 +29,7 @@ const Z = {
   holder: 0.18, gate: [-0.86, -0.22],
 };
 const AMPLITUDE = 4.7;            // the balance's swing either way, radians (270 degrees) [E]
+const BEARING_Z = 0.42;            // the face of the rotor's bearing
 const PUSH = 20;                  // rad/s, when spin() is called without a speed
 const HZ = 3.5;                   // [M]
 const GATE = [146 * DEG, 166 * DEG];   // the window in the well's wall [R]
@@ -135,7 +136,13 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   {
     const pit = circle([6.55, -4.3], 0.3, 28), V = P.REVERSER, b = bridge(P.WELL, [{ loop: pit, b: 0.04 }, { loop: circle(V.at, V.r + 0.16, 72), b: 0.05, deep: Z.well - Z.pocket2 }], Z.floor, Z.well, 0.04);
     add('well', b.top); add('soft', ...b.edges); add('floor', ...b.walls);
-    const bed = turned(Q, [[P.DRIVE.r - 0.35, Z.well + 0.004], [P.DRIVE.r + 0.16, Z.well + 0.005]], 90); add('shadow', bed); add('floor', turned(V.at, [[0, Z.pocket2], [V.r + 0.17, Z.pocket2]], 60));
+    // what the rotor leaves when it is taken off: two turned steps in the well's floor and, on a post in the middle, the bearing's still part with the one screw
+    // that holds it, which does not turn with the rotor (no picture of a K2 without its rotor was found: the steps and the post are estimates)
+    const zh = BEARING_Z, hold = screw(Q, 0.72, zh - 0.3, zh + 0.12, 25, { slot: 0.1, bevel: 0.05 });
+    add('soft', turned(Q, [[P.DRIVE.r + 0.1, Z.well + 0.03], [P.DRIVE.r + 0.14, Z.well + 0.03], [P.DRIVE.r + 0.17, Z.well]], 120), turned(Q, [[2.05, Z.well + 0.03], [2.09, Z.well + 0.03], [2.12, Z.well]], 90));
+    add('wall', turned(Q, [[0.97, zh - 0.02], [0.97, Z.well + 0.2], [1.3, Z.well + 0.2], [1.34, Z.well + 0.16], [1.34, Z.well]], 72));
+    add('bevel', turned(Q, [[0.74, zh - 0.2], [0.78, zh + 0.05], [0.94, zh + 0.05], [0.98, zh]], 72)); add('screw', hold.head); add('shadow', hold.slot);
+    add('floor', turned(V.at, [[0, Z.pocket2], [V.r + 0.17, Z.pocket2]], 60));
     const ring = (z0, z1, a, b) => add('wall', move(loose(lathe([[[7.42, z1], [7.42, z0]]], { segs: Math.ceil((b - a) * 24), phi0: a, phiLen: b - a })), Q[0], Q[1]));
     ring(Z.well - 0.05, 0.3, -90 * DEG, GATE[0]); ring(Z.well - 0.05, 0.3, GATE[1], 237 * DEG); ring(Z.well - 0.05, Z.gate[0], ...GATE);
     add('plate', turned([0, 0], [[0, Z.floor], [14.72, Z.floor]], 120));
@@ -200,14 +207,13 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   // ---- the rotor, with the toothed wheel and the bearing that turn with it
   const rotor = new THREE.Group(); rotor.name = 'rotor'; rotor.position.set(Q[0], Q[1], 0); mv.add(rotor);
   {
-    const R = P.ROTOR, [r0, r1] = Z.rotor, parts = rotorParts(R, r0, Z.plate, DEEP_R, r1), o = [0, 0], zh = 0.42;
+    const R = P.ROTOR, [r0, r1] = Z.rotor, parts = rotorParts(R, r0, Z.plate, DEEP_R, r1), o = [0, 0], zh = BEARING_Z;
     const gold = K.brushed({ color: 0xf0d9b0, angle: 8 * DEG, fine: 0.05, roughness: 0.32, anisotropy: 0.55, tone: 0.1, relief: 0.05, envMapIntensity: 1.2 });
     const deep = metal(0xb99e74, 0.58), shine = own(F.polished, 0xf0d29a, 0.13);
     rotor.add(mesh(parts.top, gold, 'rotor-gold'), mesh(parts.edge, shine, 'rotor-edges'), mesh(parts.wall, metal(0xdcb67a, 0.38), 'rotor-wall'), mesh([...parts.floor, ...parts.frost].map(g => loose(g)), deep, 'rotor-floor'));
-    const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80), turned(o, [[0.74, zh - 0.2], [0.78, zh + 0.05], [0.94, zh + 0.05], [0.98, zh]], 72)], dull = [], dark = [];
+    const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80)], dull = [], dark = [];
     for (let k = 0; k < 12; k++) bright.push(turned([1.0 * Math.cos(k * TAU / 12), 1.0 * Math.sin(k * TAU / 12)], [[0, zh + 0.045], [0.035, zh + 0.03], [0.05, zh - 0.02]], 10));
     for (let k = 0; k < 4; k++) { const a = (k * 90 + 45) * DEG, l = [[1.24, -0.2], [1.45, -0.2], [1.45, 0.2], [1.24, 0.2]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); dark.push(face(l, [], zh + 0.04)); }
-    const s = screw(o, 0.72, zh - 0.3, zh + 0.12, 25, { slot: 0.1, bevel: 0.05 }); dull.push(s.head); dark.push(s.slot);
     for (const c of R.screws) { const g = screw(c, 0.36, 0, 0.3, 40, { slot: 0.16, bevel: 0.05 }); dull.push(g.head, turned(c, [[0.4, 0.14], [R.screwR + 0.02, 0.16]], 32)); dark.push(g.slot, turned(c, [[0.35, 0.1], [0.42, 0.11]], 28)); }
     dull.push(gear({ ...P.DRIVE, depth: 0.22, rim: 1 }, ...Z.drive));
     const turnedSteel = K.grain({ color: 0xc4c2bf, fine: 0.04, roughness: 0.3, tone: 0.1 });
@@ -245,7 +251,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
 
   // ---- the motion. The balance, the escape wheel and the train keep the clock's time; the rotor hangs, and swings when pushed.
   // The fourth wheel goes round once a minute (420 beats); the escape wheel lets half a tooth by a beat. The slower wheels' rates are [E].
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: P.ROTOR.rest, pull: 30, drag: 1.6, rotor, clear: 79 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: P.ROTOR.rest, pull: 30, drag: 1.6, rotor, clear: 79, bare: [] });
   const slow = (date, period) => TAU * (date.getTime() % period) / period;
   const tick = (date, dt, camera) => {
     const b = beat(date, HZ), s = AMPLITUDE * b.swing;

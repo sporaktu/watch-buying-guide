@@ -60,6 +60,10 @@ further round. The barrel's teeth show in the window of the well's wall, as in t
 
 The shade under the rotor, in the wells and along the walls is `site/watch3d/kit/movement-shade.js`; it follows the rotor round.
 
+**With the rotor off** the toothed wheel and the bearing's outer half go with it. The one screw and the bearing's still middle stay on their post, and the well's floor shows two
+turned steps. No picture of a K2 without its rotor was found, so the post's shape and the steps are estimates; the screw, the reversing wheel, the serial number and the barrel's
+window in the wall are on photographs.
+
 ## Straps
 The steel bracelet only. The maker also sells rubber straps and brushed centre links; not built.
 
@@ -105,7 +109,7 @@ Bracelet's droop angle at the lugs (40 degrees on the wrist).
 The date jumping at midnight in one step; the adjusting clasp's movement; the rubber straps.
 
 ## Measures
-234,204 triangles and 91 draw calls since the movement has its real depth, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Before it 244,927 and 97, with
+235,440 triangles and 91 draw calls since the movement has its real depth, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Before it 244,927 and 97, with
 82 geometries and 11 textures: movement 83,574 triangles, bracelet
 and clasp 70,189, back 30,418, bezel 12,556, case and crown 11,142, hands 2,006.
 
