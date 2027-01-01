@@ -32,7 +32,7 @@ export const about = {
   id: 'seamaster-first-light',
   label: '3D model of a steel dive chronograph with a black wave dial, a bronze-gold counter at 3 o\'clock, a small seconds at 9, a date at 6 and a black ceramic bezel, on a black, grey and beige NATO strap. Drag to rotate.',
   hint: 'Drag to rotate. The chronograph is running: click the pusher at 2 o\'clock to stop or start it, and the one at 4 o\'clock to reset it once stopped. Click or drag the bezel\'s edge to turn it.',
-  caption: 'After the Omega Seamaster Diver 300M Chronograph "007 First Light", ref. 210.32.44.51.01.002.',
+  caption: 'After the Omega Seamaster Diver 300M Chronograph "007 First Light", ref. 210.32.44.51.01.002. 3D model contributed by Polymathical.',
 };
 
 // name, loader, the function the file exports, and whether it is part of the scaled head
