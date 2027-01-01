@@ -486,7 +486,7 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
   mv.add(rotor);
 
   // ---- the motion: the balance keeps the clock's time; the rotor hangs, and swings back when pushed
-  const rest = Math.PI / 2 - REST * DEG - HEAVY, hang = rotorSwing({ heavy: HEAVY, rest: frozen ? rest : 0, pull: 30, drag: 1.6 });
+  const rest = Math.PI / 2 - REST * DEG - HEAVY, hang = rotorSwing({ heavy: HEAVY, rest: frozen ? rest : 0, pull: 30, drag: 1.6, rotor, clear: 245 });
   const tick = (date, dt, camera) => {
     const s = AMPLITUDE * beat(date, D.beatHz).swing;
     balance.rotation.z = s; spring.userData.wind(s);

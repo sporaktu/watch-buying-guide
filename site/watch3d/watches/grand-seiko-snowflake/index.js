@@ -31,7 +31,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'grand-seiko-snowflake',
   label: '3D model of a titanium watch with a white dial textured like wind-blown snow, faceted markers, a power reserve indicator and a blue seconds hand that glides without ticking, on a titanium bracelet. Drag to rotate.',
-  hint: 'Drag to rotate. Click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Drag the rotor on the back to turn it.',
   caption: 'After the Grand Seiko Snowflake, ref. SBGA211.',
 };
 
@@ -72,22 +72,6 @@ export async function build({ M, renderer, frozen = false }) {
   report.parts = Object.keys(built);
   const all = Object.values(built);
   const press = all.flatMap((p) => p.press || []);
-  let way = -1;
-  if (built.movement && !built.movement.spin) report.warnings.push('movement: has no spin(), so the rotor cannot be pressed');
-  if (built.movement && built.movement.spin) {
-    // What is pressed is an unseen disc over the back. The stage asks only the pressable parts whether the pointer meets
-    // them, not what lies in front, so with the movement itself a drag begun on the dial spun the rotor. The disc has one
-    // side, so it is met from behind only, and it lets go of a ray that meets the bracelet or the clasp first.
-    const zone = new THREE.Mesh(new THREE.CircleGeometry(D.backR, 64).rotateY(Math.PI).translate(0, 0, D.backZ - 0.02), new THREE.MeshBasicMaterial({ visible: false }));
-    const over = ['clasp', 'bracelet'].filter((n) => built[n]).map((n) => built[n].group);
-    zone.name = 'back, pressed';
-    zone.raycast = (ray, hits) => {
-      const mine = []; THREE.Mesh.prototype.raycast.call(zone, ray, mine);
-      if (mine.length && !ray.intersectObjects(over, true).some((h) => h.distance < mine[0].distance)) hits.push(mine[0]);
-    };
-    group.add(zone);
-    press.push({ object: zone, down() { way = -way; built.movement.spin(20 * way); } });
-  }
   return {
     group, report,
     press,

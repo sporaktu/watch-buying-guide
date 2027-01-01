@@ -380,13 +380,13 @@ export async function buildMovement({ M, renderer, frozen = false, report = {} }
   need(JEWELS.r + JEWELS.cap / 2 < R_BRIDGE - 0.3, 'the jewels\' number runs over the bridge\'s edge');
 
   // ---- motion. dt = 0 means stand still
-  const SWING = 2.4, swing = rotorSwing({ heavy: -Math.PI / 2, rest: REST });
+  const SWING = 2.4, swing = rotorSwing({ heavy: -Math.PI / 2, rest: REST, rotor, clear: 226 });
   const spin = v => { if (!frozen) swing.kick(v); };
   const tick = (date, dt, camera) => {
+    rotor.rotation.z = swing.step(dt, camera, cal, frozen);
     if (frozen || !dt) return;
     const a = SWING * beat(date, 3.5).swing;                        // 25,200 an hour [M]
     balance.rotation.z = a; spring.userData.wind(a);
-    rotor.rotation.z = swing.step(dt, camera, cal, false);
   };
 
   let triangles = 0, draws = 0;

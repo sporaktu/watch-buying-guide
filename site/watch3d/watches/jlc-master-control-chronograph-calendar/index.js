@@ -41,7 +41,7 @@ export const about = {
   id: 'jlc-master-control-chronograph-calendar',
   name: 'Jaeger-LeCoultre Master Control Chronograph Calendar',
   label: '3D model of a Jaeger-LeCoultre Master Control Chronograph Calendar in steel on its steel bracelet, with a silver sunray dial, two chronograph subdials, day and month windows under an applied 12, a date ring around a blue moon phase, blued chronograph hands, a pulsometer scale, and hands showing the current time',
-  hint: 'Drag to rotate. Click the pushers to run the chronograph, or flip it over and click the caseback to spin the rotor.',
+  hint: 'Drag to rotate. Click the pushers to run the chronograph, or flip it over and drag the rotor to turn it.',
   caption: 'Jaeger-LeCoultre Master Control Chronograph Calendar, in 3D',
 };
 
@@ -58,7 +58,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement', endlinks: 'bracelet end links' };
-const PUSH = 20;          // rad/s given to the rotor by a press on the back
 const PRESS_S = 0.09;     // seconds a pusher takes to go in, and to come out
 
 const only = (() => {
@@ -117,15 +116,13 @@ export async function build({ M, renderer, frozen = false }) {
     for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera);
   };
 
-  // What a press does: the pushers, and a push for the rotor on the back.
+  // What a press does: the pushers.
   const press = [];
   if (pushers) {
     const wire = (k, act) => press.push({ object: pushers[k].object, down() { travel[k].to = 1; travel[k].held = true; act(); }, up() { travel[k].held = false; travel[k].to = 0; } });
     wire('start', () => chrono.startStop());
     wire('reset', () => chrono.reset());
   }
-  let way = 1;
-  if (built.movement && built.movement.spin) for (const name of ['back', 'movement']) if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
 
   // The stage frees the group; a part frees what it keeps outside it, and this watch's own materials and rooms are freed here.
   const dispose = () => {
