@@ -36,6 +36,7 @@ const outline = [...QUARTER, ...QUARTER.slice(0, -1).reverse().map(([x, y]) => [
 export const about = {
   id: 'casio-abl-100',
   name: 'Casio Vintage ABL-100',
+  crystal: 'acrylic',      // a clear resin
   label: '3D model of a Casio digital watch with an eight-sided plated case, four side buttons, a gray liquid crystal display and a slim metal bracelet, showing the current time, day and date. The caption below names the version. Drag to turn.',
   hint: 'Drag to rotate. The four buttons work: ADJUST shows the steps, LIGHT the backlight.',
   caption: 'After the Casio Vintage ABL-100.',
