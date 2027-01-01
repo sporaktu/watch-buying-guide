@@ -149,6 +149,26 @@
         "works.p90": [2.49, 0.2, "M"],
         "works.deepest": [2.71, 0.2, "E"]
       }
+    },
+    "hamilton-cushion-34": {
+      "calibre": "Hamilton H-42, on the ETA 7001",
+      "sources": "ETA's sheets for the 7001, IH 7001 FDE 320633 and CT 7001 FDE 289015 (2.50 high, the plate 1.6, the slope of the bridges); Hamilton's slanted picture of the loose H-42 and its straight one of the back, their cameras solved, for the wheels, the jewels and how far the bridges lie under the back (1.94 with the glass); the floor under the balance is an estimate",
+      "figures": {
+        "works.nearest": [1.78, 0.08, "S"],
+        "works.median": [1.87, 0.08, "S"],
+        "works.p90": [2.85, 0.2, "M"],
+        "works.deepest": [3.77, 0.25, "E"]
+      }
+    },
+    "hamilton-cushion-30": {
+      "calibre": "Hamilton H-42, on the ETA 7001",
+      "sources": "the same movement as the 34 mm's, at the same heights",
+      "figures": {
+        "works.nearest": [1.78, 0.08, "S"],
+        "works.median": [1.87, 0.08, "S"],
+        "works.p90": [2.85, 0.2, "M"],
+        "works.deepest": [3.77, 0.25, "E"]
+      }
     }
   }
 }
