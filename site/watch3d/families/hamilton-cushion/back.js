@@ -10,6 +10,7 @@ import { PLAIN } from './plain.js';
 const LIP = { out: 11.12, in: 10.55, deep: 0.26 };         // [R] the bright bevel down to the glass
 const LINE = { foot: 11.58, cap: 0.84, pen: 0.115 };       // [R] the lettering's foot, its height, [E] the cutter's width
 const WORDS = [['WATER', 242.5, 259.3], ['RESISTANT', 263, 292.4], ['5', 295.9, 299], ['bar/72.5', 301.6, 323.6], ['psi', 326.2, 333.4], ['SWISS', 405.4, 423.2], ['MADE', 425.4, 440.9]], NUMBER = [447, 473.6], DOTS = [343.2, 398.6];      // [R]
+const HOLD = { r: 11.93, z: 0.5 };                         // [E] the movement is 11.85 in radius at its widest [S]
 const SCREW = { r: 0.72, hole: 0.84, slot: 0.19, turn: [62, 118, 64, 20] };      // [R] heads 1.4 across
 
 export default (size) => {
@@ -17,7 +18,7 @@ export default (size) => {
   // the part is drawn looking at it from behind, 12 up, its face towards +z, and turned round at the end
   const turned = (sides, grow = 0) => size.cushion(sides, { round: D.middleRound, n: 24, grow });
 
-  async function buildBack({ trim, model, M, renderer }) {
+  async function buildBack({ trim, trims, model, M, renderer }) {
     const group = new THREE.Group(), T = trim(model), own = [], body = new THREE.Group(); group.name = 'back'; body.rotation.y = Math.PI; group.add(body);
     const add = (name, g, m, { glass = false, order = 0 } = {}) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = !glass; o.renderOrder = order; body.add(o); return o; };
     const top = -D.backZ, at = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y], i) => { const r = D.screwAt[i % 2]; return [x * r, y * r]; });
@@ -28,6 +29,9 @@ export default (size) => {
     add('back plate', face(flat, top, { holes: [circle(LIP.out), ...at.map(([x, y]) => circle(SCREW.hole, 36, x, y))] }), T.plate);
     add('back plate, shoulder', wall(rows, { sharp: 40 }), T.flank);
     add('back plate, lip', lathe([[[LIP.in, top - LIP.deep], [LIP.out, top]], [[D.windowR, top - LIP.deep - 0.02], [LIP.in, top - LIP.deep]], [[D.windowR, top - 1.45], [D.windowR, top - D.backGlass]]], { segs: 160 }), T.round);
+    // ---- the ring that holds the movement in the case. Only its inner edge can be seen, at a slant; no picture shows it, so it is plain [E]
+    const hold = size.cushion(D.dialOpen, { n: 24, round: D.middleRound, grow: 0.9 });
+    add('back, movement ring', merge([face(hold, -HOLD.z, { holes: [circle(HOLD.r)] }), lathe([[[HOLD.r, -(D.dialZ - D.dialThick - 0.03)], [HOLD.r, -HOLD.z]]], { segs: 128 })]), trims.steel.inner);
     add('gasket back', lathe([[[D.windowR, top - LIP.deep - 0.01], [LIP.in, top - LIP.deep + 0.01]]], { segs: 128 }), M.gasket);
 
     // ---- four screws in their holes
