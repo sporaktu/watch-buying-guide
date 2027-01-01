@@ -509,7 +509,7 @@ function inputHashes(data) {
     pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, site: SITE_NAME, big: c.big, line: c.line,
       ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES },
         side: { picture: sha(readFileSync(path.join(SITE, 'img', `${data.projects[0].picture}.webp`))) },
-        hq: { drawing: 2, pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
+        hq: { drawing: 4, pins: data.pins.map((p) => [p.lat, p.lon]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) } }[id] || {}) }))])),
     watches: {},
     brands: {},
   };
@@ -1170,8 +1170,9 @@ run(async () => {
           .long h1{font-size:78px}
           .side section{width:640px;overflow:hidden;background:#dfe2e5} .side section img{width:760px;height:475px;right:-60px;top:78px;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 95%,transparent)}
           .hq svg{position:absolute;left:0;bottom:0;border-top:2px solid #18181a} .hq div{top:0;right:64px;bottom:auto;width:auto;height:188px;display:grid;grid-template-columns:auto 1fr;gap:0 48px;align-items:end;border:0;padding:0 0 22px}
+          .hq small{position:absolute;left:16px;bottom:10px;font-size:19px;color:#5d5d59}
           .hq div b{grid-column:1/-1;align-self:center} .hq h1{margin:0 0 0 -5px;font-size:92px} .hq p{font-size:24px;padding-bottom:2px}
-        </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
+        </style></head><body class="${id}">${await PICTURE[id]()}<div${/\w{11}/.test(c.big) ? ' class="long"' : ''}><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div>${id === 'hq' ? '<small>© OpenStreetMap contributors</small>' : ''}</body></html>`;
         await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
         await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
         const shot = await page.send('Page.captureScreenshot', { format: 'png' });
