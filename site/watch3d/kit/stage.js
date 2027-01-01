@@ -1516,7 +1516,7 @@ export async function mount(container, options = {}) {
       // In the stage's own full screen the controls lie over its foot, so the words stand above them.
       // Elsewhere they are at the foot, unless the page says otherwise (room.css, whose bar lies there).
       mark.el.style.top = ownFull() ? 'auto' : 'var(--w3-mark-top, auto)';
-      mark.el.style.bottom = ownFull() ? `${ui.offsetHeight + 26}px` : 'var(--w3-mark-bottom, 26px)';
+      mark.el.style.bottom = ownFull() ? `${ui.offsetHeight + 26}px` : 'var(--w3-mark-bottom, calc(var(--w3-line-bottom, 6px) + 20px))';
       line.shown(!canvas.hidden && !!current);
       line.el.style.top = ownFull() ? 'auto' : 'var(--w3-line-top, auto)';
       line.el.style.bottom = ownFull() ? `${ui.offsetHeight + 6}px` : 'var(--w3-line-bottom, 6px)';
