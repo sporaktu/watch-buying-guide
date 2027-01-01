@@ -35,7 +35,7 @@ export const about = {
   id: 'octo-finissimo',
   name: 'Bulgari Octo Finissimo Automatic',
   label: '3D model of a Bulgari Octo Finissimo Automatic in satin-polished steel, 40mm across and 6.4mm thick, with a many-faceted eight-sided case under a round bezel, a matte black dial with applied polished markers and small seconds, an integrated steel bracelet, and hands showing the current time',
-  hint: 'Drag to rotate. Flip it over to see the movement, and click the caseback to spin the micro-rotor.',
+  hint: 'Drag to rotate. Flip it over to see the movement, and drag the micro-rotor to turn it.',
   caption: 'Bulgari Octo Finissimo Automatic, in 3D',
 };
 
@@ -50,7 +50,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 const GROUP_NAME = { movement: 'back movement' };   // so that the flat drawing leaves it out
-const PUSH = 16;   // rad/s given to the micro-rotor by a press on the back
 
 function partsAsked() {
   try {
@@ -89,11 +88,5 @@ export async function build({ M, renderer, frozen = false }) {
     for (const p of Object.values(built)) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } }
     F.dispose();
   };
-  // A press on the case back or the movement sets the micro-rotor turning, one way and then the other.
-  const press = [];
-  let way = 1;
-  if (built.movement && built.movement.spin) {
-    for (const name of ['back', 'movement']) if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
-  }
-  return { group, tick, press, report, dispose };
+  return { group, tick, report, dispose };
 }
