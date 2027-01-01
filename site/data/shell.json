@@ -30,6 +30,7 @@
   "js/hq-geo.js",
   "js/hq-map.js",
   "js/hq.js",
+  "js/keyboard.js",
   "js/lab.js",
   "js/lab/alarm.js",
   "js/lab/bezel.js",
