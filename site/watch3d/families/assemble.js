@@ -12,8 +12,9 @@ import * as THREE from '../vendor/three.module.js';
  *   finish   (M, renderer, size) => { F, dress(material) -> F in that metal, dispose() }: the watch's own materials. An F with an M of
  *            its own gives the parts that one in place of the kit's (a solid gold watch, whose brushed faces are gold)
  *   after    optional, (unit, { M, F, group }) => Promise: adds to a unit what needs its finished parts (the date lens)
+ *   apart    optional, the file that takes the watch apart (kit/apart.js), by its path from kit/. Its makeParts() is given the parts as they are worn
  */
-export function assemble(size, models, { parts: PARTS, units: UNITS, finish, after }) {
+export function assemble(size, models, { parts: PARTS, units: UNITS, finish, after, apart: APART = null }) {
   /** frozen: the time is pinned for a screenshot. model: the version to wear, one of models (the first by default). */
   return async function build({ M, renderer, frozen = false, model }) {
     const group = new THREE.Group();
@@ -92,22 +93,38 @@ export function assemble(size, models, { parts: PARTS, units: UNITS, finish, aft
       const ticket = ++asked;
       const next = await Promise.all(Object.keys(UNITS).filter((n) => !worn[n] || worn[n].key !== UNITS[n].key(m)).map((n) => makeUnit(n, m)));
       if (ticket !== asked || disposed) { next.forEach(release); return false; }
+      if (making) { await making.catch(() => null); if (ticket !== asked || disposed) { next.forEach(release); return false; } apart.drop(); }
       for (const u of next) { if (worn[u.name]) release(worn[u.name]); worn[u.name] = u; group.add(u.group); }
       for (const p of all()) if (p.wear) p.wear(m);
       wears = m;
       account();
       return true;
     };
+    // The watch taken apart, made when it is first asked for and for the version then worn. While its parts are shown the watch itself is not.
+    let parts = null, making = null;
+    const stand = (on) => { for (const g of [...Object.values(built).map((p) => p.group), ...Object.values(worn).map((u) => u.group)]) g.visible = on; };
+    const apart = APART && {
+      /** The parts, laid in the watch's group but not shown yet. join: brings a file by its path from kit/ (kit/load.js), which an import() here would have
+       *  fetched ahead with the watch's own files. pause(): awaited as they are made. */
+      make: (join, pause) => (making ||= join(APART).then((mod) => { const G = dressed(wears.material); return mod.makeParts({ size, built, worn, model: wears, M: G.M || M, F: G, watch: group, stand, frozen, join, pause }); }).then((p) => {
+        if (disposed) { p.dispose(); return null; }
+        parts = p; parts.root.visible = false; group.add(parts.root); return parts;
+      }).catch((err) => { making = null; throw err; })),
+      show(on) { stand(!on); if (parts) { parts.root.visible = parts.bodies.visible = parts.shown = on; } },
+      /** Put away: another version is put on, and its parts are others. */
+      drop() { apart.show(false); if (parts) parts.dispose(); parts = making = null; },
+    };
     await setModel(find(model) || models[0]);
 
-    const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); };
+    const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); if (parts) parts.tick(date, dt, camera); };
     // The stage frees the group. A part that keeps anything on the graphics card outside its group frees it in its own dispose().
     const dispose = () => {
       disposed = true; asked++;
+      if (parts) parts.dispose();
       for (const p of all()) if (p.dispose) p.dispose();
       for (const G of metals.values()) for (const m of G.made || []) m.dispose();
       undress();
     };
-    return { group, tick, press: [], report, dispose, setModel, get model() { return wears.ref; } };
+    return { group, tick, press: [], report, dispose, setModel, ...(apart ? { apart } : {}), get model() { return wears.ref; } };
   };
 }

@@ -152,6 +152,7 @@ uniform mat4 uLensFromWatch;
       const out = mats.map(m => pair(m, wall, uniforms)[0]), inn = mats.map(m => pair(m, wall, uniforms)[1]);
       // The figures are drawn through the lens only: from a steep angle a second, small piece of them showed beside it.
       if (o.userData.plainBeside) for (const m of out) { m.map = null; m.color.set(o.userData.plainBeside); }
+      o.userData.plain = o.material;      // what it wears without a lens over it: for the watch taken apart (apart.js)
       o.material = many ? out : out[0];
       o.onBeforeRender = place;   // the watch may have been turned since the tick
       if (!seen) continue;

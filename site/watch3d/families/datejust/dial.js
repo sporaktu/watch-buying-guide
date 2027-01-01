@@ -366,11 +366,11 @@ export default (size) => {
    * The plate with its window. The window's side rolls over from the flat dial, steeper and steeper, to a crisp foot; or, on the sunray
    * dials, it is cut as a frame of four flat faces that meet in sharp mitres [R, the bare dials].
    */
-  function plateGeometry(frame = 'soft') {
+  function plateGeometry(frame = 'soft', hole = 0) {      // hole: the radius of the one in its middle, which the hands hide (apart.js)
     const m = mesher(), z = D.dialZ, at = (l) => l.map(([x, y]) => [x + D.dateX, y]);
     const ring = Array.from({ length: 220 }, (_, i) => [PLATE_R * Math.cos(TAU * i / 220), PLATE_R * Math.sin(TAU * i / 220)]);
     const inner = frameOutline(D.dateInX, D.dateInY, WINDOW.inner, WINDOW.bowIn), outer = frameOutline(D.dateHalfX, D.dateHalfY, frame === 'bevel' ? 0.03 : WINDOW.soft, WINDOW.bow), n = inner.length;
-    face(m, z, ring, at(outer));
+    face(m, z, ring, at(outer), ...(hole ? [Array.from({ length: 48 }, (_, i) => [hole * Math.cos(TAU * i / 48), hole * Math.sin(TAU * i / 48)])] : []));
     const END = 72 * DEG, rows = [];
     if (frame === 'bevel') {
       const wide = [D.dateHalfX - D.dateInX, D.dateHalfY - D.dateInY], low = z - D.dateDepth;
@@ -782,7 +782,9 @@ export default (size) => {
     report.dial = { face: (model && model.dial) || 'white', triangles, meshes: group.children.length, paintMs: Math.round(painted), ms: Math.round(performance.now() - began), minuteMarks: MARKS.length, top: +top.toFixed(3) };
     if (MARKS.length !== 46) report.warnings.push(`dial: ${MARKS.length} minute marks, not 46`);
     if (top > D.hourZ - 0.25 + 1e-6) report.warnings.push(`dial: the markers reach ${top.toFixed(3)}, too near the hour hand`);
-    return { group, tick };
+    /** For the watch taken apart: the plate with the hole for the hands, and the outline of its window there. */
+    const apart = (hole) => ({ plate: plateGeometry(face.frame, hole), window: frameOutline(D.dateInX, D.dateInY, WINDOW.inner, WINDOW.bowIn).map(([x, y]) => [x + D.dateX, y]) });
+    return { group, tick, apart };
   }
 
   return { buildDial };

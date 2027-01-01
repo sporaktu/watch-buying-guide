@@ -95,7 +95,8 @@ export default (size) => {
   /** The bins, one for each finish, and the two ways to fill them. */
   function workshop(line) {
     const bins = {}, seen = { low: 0, high: 0 };
-    const put = (name, ...list) => (bins[name] ||= []).push(...list.flat(Infinity));
+    const now = { piece: 'cover', joint: false };      // which piece of the clasp is being made, and whether it only closes a joint: for the clasp taken apart (apart.js)
+    const put = (name, ...list) => { for (const g of list.flat(Infinity)) { Object.assign(g.userData, now); (bins[name] ||= []).push(g); } };
     const lay = (u, h) => { const p = line.at(u); return [p.y - h * p.s, p.o + h * p.c]; };
 
     /** A grid of ni by nj points, at(i, j) -> [x, u, h, nx, nu, nh, grey]. The triangles are wound to agree with the normals. */
@@ -157,7 +158,7 @@ export default (size) => {
         });
       }
     }
-    return { bins, seen, put, lay, sheet, barrel, plate };
+    return { bins, seen, now, put, lay, sheet, barrel, plate };
   }
 
   // ---------------------------------------------------------------------------------------------------------------------
@@ -402,11 +403,13 @@ export default (size) => {
       S.put('side', seat(end.steel)); S.put('dark', seat(end.dark));
     }
     // The pin in the open gap before the centre piece, a dark sheet through its middle, and dark behind the lines between the rows.
+    S.now.joint = true;
     for (const [v, h] of PINS) S.barrel(S.centreUnder, ROWS[1].x0 - BURY, ROWS[1].x1 + BURY, e * (PIN - v), h, PIN_R, { grey: 0.9, segs: 20 });
     const slab = (ua, ub, h) => [lay(ua, -h), lay(ub, -h), lay(ub, h), lay(ua, h)];
     S.put('dark', filler(slab(PIN - R + 0.4, start - 0.4, 0.05), ROWS[1].x0 - BURY, ROWS[1].x1 + BURY));
     const disc = Array.from({ length: 24 }, (_, i) => { const a = 2 * Math.PI * i / 24; return [p.y + (R - 0.17) * Math.cos(a), p.o + (R - 0.17) * Math.sin(a)]; });
     for (const s of [-1, 1]) for (const poly of [disc, slab(start - 0.9, STUB_IN + 0.1, 1.05)]) S.put('dark', filler(poly, s * (ROWS[1].x1 - BURY), s * (ROWS[2].x0 + BURY)));
+    S.now.joint = false;
   }
 
   // ---------------------------------------------------------------------------------------------------------------------
@@ -422,6 +425,7 @@ export default (size) => {
     for (let i = 1; i < 12; i++) { const a = Q - Math.PI * i / 12, m = (B.high + lowAt(B.u1)) / 2, r = (B.high - lowAt(B.u1)) / 2; rail.push(S.lay(B.u1 + eye * Math.cos(a), m + r * Math.sin(a))); }
     for (const u of [...us].reverse()) rail.push(S.lay(u, lowAt(u)));
     for (let i = 1; i < 12; i++) { const a = -Q - Math.PI * i / 12, m = (B.high + B.low) / 2, r = (B.high - B.low) / 2; rail.push(S.lay(B.u0 + r * Math.cos(a), m + r * Math.sin(a))); }
+    S.now.piece = 'outer blade';
     for (const s of [-1, 1]) {
       const g = extrude(rail, B.rail, { edge: 0.1, center: s * (B.half - B.rail / 2) });
       for (const q of [g.skin, g.capA, g.capB]) S.put('edges', tint(q, 1));
@@ -429,36 +433,48 @@ export default (size) => {
     const inner = B.half - B.rail;
     S.plate('blade', 'edges', inner + 0.1, B.u0, B.u1 - 0.6, -2.12 + o, B.high - 0.02, { rc: 0.3, r: 0.06 });
     // The inner blade, which lies in the channel against the wrist.
+    S.now.piece = 'inner blade';
     S.plate('blade', 'edges', inner - 0.12, B.u0 + 1.5, B.u1 - 1.9, -2.78 + o, -2.24 + o, { rc: 1.0, r: 0.14 });
     // The hinge between them, under the last link: three barrels on one pin, whose round heads show in the rails.
     const h = (B.high + lowAt(B.u1)) / 2;
+    S.now.piece = 'outer blade';
     for (const [a, b] of [[-inner + 0.05, -I.middle - 0.1], [-I.middle, I.middle], [I.middle + 0.1, inner - 0.05]]) S.barrel('edges', a, b, B.u1, h, B.hinge);
     S.barrel('edges', -B.half - 0.2, B.half + 0.2, B.u1, h, I.pinR, { ease: 0.2 });
+    S.now.piece = 'inner blade';
     S.plate('blade', 'edges', I.tongue, B.u1 - 2.3, B.u1 - 0.3, h - 0.3, h + 0.25, { rc: 0.2, r: 0.08 });
     // And the bar at the fold by the 6 o'clock end.
+    S.now.piece = 'outer blade';
     S.barrel('edges', -inner + 0.05, inner - 0.05, B.u0 + 0.15, -2.42 + o, 0.56);
     S.plate('blade', 'edges', I.tongue, B.u0 + 0.2, B.u0 + 2.2, -2.62 + o, -2.2 + o, { rc: 0.2, r: 0.08 });
     // The core between the blades and the lid: steel, a little in the shade.
+    S.now.piece = 'cover';
     S.plate('inside', 'inside', ...I.core, { rc: 0.4, r: 0.12, grey: 0.6 });
     // The Easylink, folded away by the 12 o'clock stub: a plain link on two pins.
+    S.now.piece = 'Easylink';
     S.plate('blade', 'edges', ...I.easy, { rc: 0.5, r: 0.5 });
     for (const u of I.easyPins) S.barrel('edges', -I.easyHalf, I.easyHalf, u, -0.2, I.easyR);
+    S.now.piece = 'cover';
   }
 
   // ---------------------------------------------------------------------------------------------------------------------
 
   async function buildClasp({ M, F, report, model = null }) {
-    const loop = solveBand(), { halves, tilt } = loop, seam = halves[0].seam, line = middleLine(loop), S = workshop(line);
+    const loop = solveBand(), { halves, tilt } = loop, seam = halves[0].seam, line = middleLine(loop);
     const warn = (t) => { if (report) (report.warnings ||= []).push(`clasp: ${t}`); };
     // the centre pieces' wrist side and pins, in the metal of the row where that is gold right through (bracelet.js)
     const gold = size.own('bracelet', 'SOLID_ROW', false) && M?.brushedAO && (model?.material === 'yellow' || model?.material === 'everose');
-    S.centreUnder = gold ? 'gold' : 'brushed';
-    buildCover(S);
-    const high = S.seen.high;
-    buildStub(S, line, 1);
-    buildStub(S, line, -1);
-    buildInside(S);
-    buildCoronet(S, line);
+    const filled = () => {
+      const S = workshop(line);
+      S.centreUnder = gold ? 'gold' : 'brushed';
+      buildCover(S);
+      const high = S.seen.high;
+      buildStub(S, line, 1);
+      buildStub(S, line, -1);
+      buildInside(S);
+      buildCoronet(S, line);
+      return { S, high };
+    };
+    const { S, high } = filled();
 
     // The clasp's two screws have to be the last screws of the two halves.
     halves.forEach((L, k) => {
@@ -510,7 +526,9 @@ export default (size) => {
       size: { length: +(COVER.end12 - PIECES[0].a.at(0, 2)).toFixed(2), width: 2 * W, thickness: +(high - S.seen.low).toFixed(2), pinToPin: 2 * PIN },
       triangles, meshes: group.children.length, outsideLinks: +(high - R).toFixed(2),
     };
-    return { group };
+    /** For the watch taken apart (apart.js): the clasp in pieces, made anew, each shape with the material it wears here. */
+    const apart = () => ({ at: set, shapes: Object.entries(filled().S.bins).flatMap(([name, list]) => list.map((g) => [g, finishes[name][0]])) });
+    return { group, apart };
   }
 
   return { buildClasp };
