@@ -262,9 +262,11 @@ export async function buildBack({ M, F, renderer, frozen, report }) {
     map: cut.map, bumpMap: cut.data, bumpScale: WALL, roughnessMap: cut.data, vertexColors: true,
   });
   group.add(part(f.geo, steel, 'back face'));
-  const rings = [0.002, RM - 0.06, RM + 0.07], spokes = 96, q = [0, 0, 0];    // its edge runs on a hair under the face, so that no crack shows
-  const polar = (i, j, out) => { const a = TAU * j / spokes; out[0] = rings[i] * Math.cos(a); out[1] = rings[i] * Math.sin(a); out[2] = i === 2 ? H - 0.004 : H; };
-  const middle = gridGeo(rings.length, spokes, polar, (i, j, out) => { polar(i, j % spokes, q); out[0] = 0.5 + q[0] / (2 * HALF); out[1] = 0.5 + q[1] / (2 * HALF); }, { closedJ: true, color: (i, j, out) => { out[0] = out[1] = out[2] = 1; } });
+  // One point in the middle and 160 round its edge, which stands 0.002 over the face so that no crack shows: the wrist view lays the strap by
+  // these corners (kit/wrist.js, measure), and with them elsewhere it lies a pixel or two off
+  const middle = new THREE.CircleGeometry(RM, 160), flatP = middle.attributes.position, flatU = middle.attributes.uv;
+  for (let i = 0; i < flatP.count; i++) { flatP.setZ(i, H + 0.002); flatU.setXY(i, 0.5 + flatP.getX(i) / (2 * HALF), 0.5 + flatP.getY(i) / (2 * HALF)); }
+  middle.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * flatP.count).fill(1), 3));
   group.add(part(outward(middle), steel, 'back picture'));
 
   // the edge wall, up into the mid-case
