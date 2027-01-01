@@ -176,7 +176,7 @@ the viewer sooner, so it looks narrower; along the band itself the links' widths
 
 ## Measures
 
-18 JavaScript files, 2,222 lines. The page counts 744,443 triangles and 126 draw calls since the movement has its real depth; before it 742,883 triangles, 127 draw calls, 89 geometries and 20 textures (13 in the
+18 JavaScript files, 2,222 lines. The page counts 745,619 triangles and 126 draw calls since the movement has its real depth; before it 742,883 triangles, 127 draw calls, 89 geometries and 20 textures (13 in the
 original light, 22 by night). The watch shows 2.8 seconds after the page opens.
 
 | Part | Triangles |

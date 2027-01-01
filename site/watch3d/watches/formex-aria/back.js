@@ -52,8 +52,8 @@ export async function buildBack({ M, F, frozen, report }) {
   add(p.walls, F.pol, 'case back flats');
   add(lathe([[[STEP_R + 0.02, STEP_Z - 0.01], [STEP_R - 0.06, STEP_Z + 0.02], [STEP_R - 0.16, STEP_Z + 0.08], [RING_R + 0.14, TOP - 0.05], [RING_R, TOP]], [[RING_R, TOP], [D.backGlassR, TOP]]], { segs }), F.ti, 'case back ring');
   add(lathe([[[D.backGlassR, TOP], [D.backGlassR - 0.05, TOP - 0.02], [D.backGlassR - 0.28, TOP - 0.17]], [[D.backGlassR - 0.28, TOP - 0.17], [D.windowR + 0.1, TOP - 0.24], [D.windowR, TOP - 0.36], [D.windowR, 0.95]]], { segs }), F.pol, 'case back glass rim', false);
-  add(lathe([[[D.windowR + 0.02, 0.97], [D.windowR - 0.02, 0.6], [D.windowR - 0.04, -0.4]]], { segs }), F.gap, 'ring round the movement', false);
-  add(lathe([[[D.windowR + 0.02, -0.1], [15.2, -0.1]]], { segs }), F.gap, 'gap round the movement', false);
+  add(lathe([[[D.windowR + 0.02, 0.97], [D.windowR - 0.02, 0.6], [D.windowR - 0.04, -0.4], [D.windowR - 0.04, -1.62]]], { segs }), F.gap, 'ring round the movement', false);
+  add(lathe([[[D.windowR + 0.02, -1.6], [15.2, -1.6]]], { segs }), F.gap, 'gap round the movement', false);
 
   const s = SLOTS.map(([x, y, deg]) => screw([x * D.screwXY, y * D.screwXY], D.screwR, SEAT - 0.05, SEAT + 0.3, deg, { slot: 0.12, bevel: 0.14 }));
   add(merge(s.map(v => v.head)), M.polished, 'case back screws'); add(merge(s.map(v => v.slot)), F.gap, 'case back screw slots', false);

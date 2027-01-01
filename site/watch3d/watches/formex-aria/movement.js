@@ -98,7 +98,9 @@ export function buildMovement({ M, tooth, frozen }) {
   // ---- the plate at the bottom, its rim, and the well with its wall
   const wellAt = (r) => within(ring(r, AT.rotor, 120));
   still.floor.push(disc(R.edge, Z.base, [0, 0], 96));
-  still.wall.push(...both(plate(ring(R.edge, [0, 0], 160), { holes: [ring(R.edge - 0.12, [0, 0], 160)], z0: Z.low, z1: Z.foot - 0.01, bevel: 0 })));
+  // the rim stands up to the bridges, but not beside the rotor, whose weight passes over the movement's very edge: there the well is open to the side
+  still.wall.push(...both(plate(ring(R.edge, [0, 0], 160), { holes: [ring(R.edge - 0.12, [0, 0], 160)], z0: Z.low, z1: Z.wellFloor - 0.02, bevel: 0 })));
+  still.wall.push(...both(plate(ccw([...arcPts(R.edge, 27.8, 357.8), ...arcPts(R.edge - 0.12, 357.8, 27.8)]), { z0: Z.wellFloor - 0.05, z1: Z.foot - 0.01, bevel: 0 })));
   still.floor.push(flat([...arcPts(R.edge - 0.05, 27.8, 357.8), ...arcPts(7.74, 342.3, 43.4, AT.rotor)], Z.floor));
   const recess = S.twoRings(AT.winder, 2.42, AT.rotor, 3.78);
   put(plate(wellAt(7.74), { holes: [recess], z0: Z.recess, z1: Z.wellFloor, bevel: 0, holeBevel: 0.05 }), 'floor', 'wall');
