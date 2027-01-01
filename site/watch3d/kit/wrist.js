@@ -11,6 +11,7 @@
 // Nothing of a watch is scaled, and a watch needs to do nothing for it, unless its case is very short (userData.caseEnd, in measure()).
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
+import { goesBy } from './env.js';
 import { join } from './load.js';
 import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, settles, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
@@ -102,8 +103,8 @@ const SHADOW = `#include <shadowmap_pars_fragment>
             #define getShadow wideShadow
           #endif`;
 
-/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any; early: what soonOn() gave, if the page opened on the wrist. */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false, early = null }) {
+/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any; early: what soonOn() gave, if the page opened on the wrist; caseRoom: a side of the display case's map, 512 but on a phone (env.js says why it matters here). */
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false, early = null, caseRoom = 512 }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -1109,7 +1110,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (l) for (const k in maps) if (k.includes('|lit ') && !k.endsWith(shinesFor)) { maps[k].dispose(); delete maps[k]; }      // one light's at a time
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = l ? 1 / l.env : dusk ? 1 / DUSK : 1;
       if (room.taken) room.taken(grips);
-      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, steel, cup && { mesh: cup, plain: CLAY });
+      maps[key] = room.bake(renderer, arm, holds ? (STOPS[name].over ? -14 : 14) : eyeOver(), sleeve, steel, cup && { mesh: cup, plain: CLAY }); if (caseRoom !== 512) goesBy(maps[key], caseRoom);
       room.state.gain.value = 1; room.pose(pose);
     }
     return maps[key].texture;
