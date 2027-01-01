@@ -201,7 +201,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-open.js` | The open hand: how its fingers and thumb lie, the relief of the palm and its folds. Measures and numbers only; `wrist-arm.js` builds it |
 | `wrist-held.js` | How a head rests on a soft palm, and how half a band hangs over the hand's edge. Numbers only |
 | `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
-| `wrist-ahead.js` | Works the open hand's skin out in a worker while the watch is still on the wrist |
+| `wrist-ahead.js` | Works out in a worker what would hold the page up: the arm's skin while the watch is still being built, for a page that opens on the wrist, and the open hand's while the watch is on the wrist |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist-light.js` | Every light the wrist can be seen in, as numbers, and what they do to a room's shader and to the finished picture. See The light |
 | `dome.js` | What a domed crystal does to the light that falls through it: the crystal read from the built watch, the rays, and the shader. See The crystal as a lens |

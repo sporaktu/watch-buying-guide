@@ -27,7 +27,7 @@ import { makeDome } from './dome.js';
 import { LIGHTS, FIRST as PLAIN, lightOf, inWords, resolve, warmth, brighter, lumeAfter, makeEye } from './wrist-light.js';
 import { open as opened, palmMap, PALM } from './wrist-open.js';
 import { layIn, LIES, SHEET } from './wrist-palm.js';
-import { openAhead, gripAhead, PALM_SEED } from './wrist-ahead.js';
+import { openAhead, gripAhead, plainAhead, PALM_SEED, SKIN_SEED } from './wrist-ahead.js';
 import * as LATTE from './wrist-latte.js';
 import { coilsOf, freePath, relay, wornPath } from './coil.js';
 
@@ -93,8 +93,8 @@ const SHADOW = `#include <shadowmap_pars_fragment>
             #define HELD
           #endif`;
 
-/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any. */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false }) {
+/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any; early: what soonOn() gave, if the page opened on the wrist. */
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false, early = null }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -119,8 +119,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   let felt = null, under = null;                       // felt: the watch worn as a cuff feels it; under: what became of the cuff that was to go over it
   const init = initialArm(asked, mmAsked);
   let saved = init.saved, armSource = init.source, saveErr = false;
-  let keptScene = 'kyoto'; try { keptScene = sceneOf({ scene: localStorage.getItem(SCENE_KEEP) }); } catch (e) { /* no storage */ }
-  const startScene = sceneOf(asked, keptScene);
+  const startScene = firstScene(asked);
   let look = { ...init.look, scene: startScene, ...lightOf(asked, PLAIN, SCENES[startScene]) };
   look.words = inWords(look);
   const visitMm = { m: ARMS.m.home, f: ARMS.f.home }; visitMm[look.arm] = init.mm;
@@ -684,8 +683,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
 
   // ---- The skin --------------------------------------------------------------------------------------------------------
   const vec = (a) => `vec3( ${a.map(q => q.toFixed(4)).join(', ')} )`;
+  /** What soonOn() had ready for this arm, 'mesh' or 'maps', to be used once; or null. */
+  const soon_ = (what) => { const it = early && early.is === is && early[what] || null; if (it) early[what] = null; return it; };
   function skin(palm) {
-    const RING = made.RING, shared = other && other.is === is ? other.arm.material.userData : kept && kept.is === is ? kept.arm.material.userData : null, { under, tone, grain, size } = shared ? {} : (holds || grips ? makeArm(is === 'f' ? woman.WOMAN : MAN) : made).skinMaps(rng(5)), map = (d, w, h, mips) => {
+    const RING = made.RING, shared = other && other.is === is ? other.arm.material.userData : kept && kept.is === is ? kept.arm.material.userData : null, { under, tone, grain, size } = shared ? {} : soon_('maps') || (holds || grips ? makeArm(is === 'f' ? woman.WOMAN : MAN) : made).skinMaps(rng(SKIN_SEED)), map = (d, w, h, mips) => {
       const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
       t.generateMipmaps = mips; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; if (mips) t.wrapS = THREE.RepeatWrapping;
       t.anisotropy = 4; t.needsUpdate = true; return t;
@@ -1312,7 +1313,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     grips = round;
     is = id; const form = is === 'f' ? woman.WOMAN : MAN, own = holds ? opened(form) : grips ? LATTE.grip(form, id) : form, got = holds && ahead && ahead.is === id ? ahead : grips && clasp && clasp.is === id && clasp.mesh ? clasp : null; made = makeArm(own); made.list = own.hand.digits;
     if (holds) ahead = null; const round_ = grips ? got || LATTE.gripped(made, id) : null; if (grips) clasp = null;
-    const m = round_ ? round_.mesh : got && got.mesh || made.armMesh(), g = new THREE.BufferGeometry();
+    const m = round_ ? round_.mesh : got && got.mesh || !holds && soon_('mesh') || made.armMesh(), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setAttribute('finger', new THREE.BufferAttribute(m.finger, 4)); g.setAttribute('open', new THREE.BufferAttribute(m.open, 1)); g.setIndex(new THREE.BufferAttribute(m.index, 1));
     if (holds) mesh = { ...m, position: m.position.slice(), normal: m.normal.slice(), finger: m.finger.slice() };
     arm = new THREE.Mesh(g, skin(got && got.palm)); arm.receiveShadow = arm.castShadow = true; arm.name = 'wrist'; banded = m.banded; makeHair(); makeRing(); if (round_) makeCup(round_);
@@ -1604,4 +1605,21 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); far_.dispose(); soften.dispose(); if (retina) retina.dispose(); }
     },
   };
+}
+
+/** The scene a wrist opens in: the address's, or the one last chosen. */
+function firstScene(asked) {
+  let kept = 'kyoto'; try { kept = sceneOf({ scene: localStorage.getItem(SCENE_KEEP) }); } catch (e) { /* no storage */ }
+  return sceneOf(asked, kept);
+}
+/**
+ * For a page that opens on the wrist: starts, while the watch is still being built, what its arm will need. The skin is worked out
+ * on another thread, and the files of the feminine arm and of the sleeve are fetched; open() asks for both itself if they do not come.
+ * asked, mm: as for makeWrist(). Gives a promise of makeWrist()'s `early`: { is: which arm, mesh, maps }, or null.
+ */
+export function soonOn(asked, mm = null) {
+  const { look } = initialArm(asked, mm), is = look.arm;
+  if (ARMS[is].file) join(ARMS[is].file).catch(() => {});
+  if (look.shirt !== 'none') join('./wrist-shirt.js').then((m) => m.fetchDrapes(look.shirt, look.cloth)).catch(() => {});
+  return plainAhead(is, !!SCENES[firstScene(asked)].cup).then((made) => made && { is, ...made });
 }
