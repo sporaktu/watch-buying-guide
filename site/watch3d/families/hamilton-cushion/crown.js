@@ -1,6 +1,7 @@
 // The crown of the Hamilton Cushion: a cone off the case, a rim with 32 straight V grooves between narrow ridges, and a low polished
 // dome into which the grooves run out, with Hamilton's winged star sunk into it, its floor matt. One crown serves both sizes.
 import * as THREE from '../../vendor/three.module.js';
+import { twin } from '../datejust/finish.js';
 import { builder, engraved, surface, unit } from './shape.js';
 
 // NOT IN DIMS: the crown's outer end. [R] Hamilton's fronts at 125 px/mm, each centered on its minute track, and the star's place in two
@@ -49,8 +50,10 @@ export default (size) => ({
     body.grid([cone(BACK[2][0], BACK[2][1], slopeOf(BACK[1], BACK[2])), cone(BACK[1][0], BACK[1][1], slopeOf(BACK[1], BACK[2]))], { closed: true, flip: true });
     body.grid([cone(BACK[1][0], BACK[1][1], 9), cone(BACK[0][0], BACK[1][1] - 0.02, 9)], { closed: true, flip: true });
     body.grid([cone(BACK[0][0], BACK[1][1] - 0.02, 0), cone(BACK[0][0], BACK[0][1] - 0.3, 0)], { closed: true, flip: true });
+    // the star's matt floor gives back about half the light of the dome round it [R]
+    const matt = twin(T.sunk); matt.onBeforeRender = T.sunk.onBeforeRender; matt.color.multiplyScalar(0.5);
     const add = (name, part, material) => { const g = new THREE.Mesh(part.geometry(), material); g.name = name; g.castShadow = g.receiveShadow = true; group.add(g); };
-    add('crown', body, T.round); add('crown dome', cap, T.polished); add('crown star', star, T.sunk);
-    return { group };
+    add('crown', body, T.round); add('crown dome', cap, T.polished); add('crown star', star, matt);
+    return { group, dispose() { matt.dispose(); } };
   },
 });

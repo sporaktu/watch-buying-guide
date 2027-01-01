@@ -115,11 +115,29 @@ function touched(loops, lines) {
   return { on, contours, na, nb };
 }
 
+const spot = (p) => `${p[0].toFixed(7)} ${p[1].toFixed(7)}`;
+/** Triangles again, with the points that `extra` lists for an edge put into it. extra: Map of 'from|to' -> [point, ...]. */
+function mended(tris, extra) {
+  if (!extra.size) return tris;
+  return tris.flatMap((t) => {
+    const k = t.map(spot), on = k.map((a, i) => { const b = k[(i + 1) % 3], there = extra.get(`${a}|${b}`); return there || [...(extra.get(`${b}|${a}`) || [])].reverse(); }), n = on.filter((l) => l.length).length;
+    if (!n) return [t];
+    if (n === 1) { const i = on.findIndex((l) => l.length), c = t[(i + 2) % 3], row = [t[i], ...on[i], t[(i + 1) % 3]]; return row.slice(1).map((q, j) => [row[j], q, c]); }
+    const c = [0, 1].map((j) => (t[0][j] + t[1][j] + t[2][j]) / 3), ring = t.flatMap((p, i) => [p, ...on[i]]); return ring.map((p, i) => [p, ring[(i + 1) % ring.length], c]);
+  });
+}
+/** The points of the loops that no triangle uses (they lie on a straight edge), listed by the edge they lie on. */
+function dropped(loops, tris) {
+  const used = new Set(tris.flat().map(spot)), extra = new Map();
+  for (const loop of loops) { const keep = loop.map((p) => used.has(spot(p))), n = loop.length; if (keep.every(Boolean)) continue; for (let i = 0; i < n; i++) if (keep[i] && !keep[(i + 1) % n]) { const row = []; let j = i + 1; while (!keep[j % n]) { row.push(loop[j % n]); j++; } extra.set(`${spot(loop[i])}|${spot(loop[j % n])}`, row); } }
+  return extra;
+}
+
 /** Fills `outer` less `holes` (flat polygons) with triangles that are cut along lines.a and lines.b, so that they follow a curved face. The
  *  cells no edge runs through are filled as they are. net: the outer edge is the net's own frame. */
-function fill(out, outer, holes, lines, place, flip, net = false) {
+function fill(out, outer, holes, lines, place, flip, net = false, extra = new Map()) {
   const loops = [...(net ? [] : [ccw(outer)]), ...holes.map((h) => [...ccw(h)].reverse())], T = touched(loops, lines), seen = new Map(), V = (p) => new THREE.Vector2(p[0], p[1]);
-  const inside = (p) => (net || within(p, outer)) && !holes.some((h) => within(p, h)), id = (p) => { const key = `${p[0].toFixed(7)} ${p[1].toFixed(7)}`; if (!seen.has(key)) seen.set(key, out.vert(place(p[0], p[1]))); return seen.get(key); };
+  const inside = (p) => (net || within(p, outer)) && !holes.some((h) => within(p, h)), id = (p) => { const key = spot(p); if (!seen.has(key)) seen.set(key, out.vert(place(p[0], p[1]))); return seen.get(key); };
   const put = (t) => { const [a, b, c] = t.map(id); if (area(t) > 0 !== flip) out.tri(a, b, c); else out.tri(a, c, b); };
   const [A, B] = lines;
   for (let i = 0; i < T.na; i++) for (let j = 0; j < T.nb; j++) {
@@ -134,6 +152,7 @@ function fill(out, outer, holes, lines, place, flip, net = false) {
     const all = [o.l, ...o.holes].flat(); let tris = THREE.ShapeUtils.triangulateShape(o.l.map(V), o.holes.map((h) => h.map(V))).map((t) => t.map((i) => all[i]));
     const want = o.a + o.holes.reduce((s, h) => s + area(h), 0), got = tris.reduce((s, t) => s + Math.abs(area(t)), 0);
     if (Math.abs(got - want) > 1e-3 * want + 1e-6) throw new Error(`a cut face covers ${got.toFixed(4)} of ${want.toFixed(4)} mm2`);
+    tris = mended(tris, dropped([o.l, ...o.holes], tris));
     for (const k of [0, 1]) for (const c of lines[k]) {
       const next = [];
       for (const t of tris) {
@@ -149,7 +168,7 @@ function fill(out, outer, holes, lines, place, flip, net = false) {
       }
       tris = next;
     }
-    tris.forEach(put);
+    mended(tris, extra).forEach(put);
   }
 }
 /** Where the edge p q crosses the line c of axis k: the same number whichever way round the edge is given. */
@@ -207,7 +226,7 @@ function edges(loop, others) {
  * ease: radius of the rounded edges; wall: how deep the steel goes; depth: the lacquer's level; creep: how wide its rising rim is.
  */
 export function engraved({ steel, black, surf, outer, holes = [], cuts = [], lines, flip = false, ease = 0.05, wall = 0.095, depth = 0.12, creep = 0.13 }) {
-  const all = cuts.flatMap((c) => [c.line, ...(c.islands || [])]).concat(holes, [outer]), lands = [];
+  const all = cuts.flatMap((c) => [c.line, ...(c.islands || [])]).concat(holes, [outer]), lands = [], extra = new Map();      // extra: places of a wall's rows that only the other edge of the wall needs
   const sunk = (dir, d, n) => (pt) => { const f = surf(pt[0], pt[1]), v = unit([0, 1, 2].map((i) => f.ta[i] * dir[0] + f.tb[i] * dir[1])); return { p: f.p.map((x, i) => x - f.n[i] * d), n: unit(f.n.map((x, i) => x * n[0] + v[i] * n[1])), u: f.u }; };
   const walls = (loop, sign) => {                   // sign 1: the recess lies inside the loop; -1: outside it (an island)
     const E = edges(loop, all), N = loop.length, push = (d) => loop.map((p, i) => { const { m, k } = E.dir[i], v = d(i) * k * sign; return [p[0] + m[0] * v, p[1] + m[1] * v]; });
@@ -229,15 +248,16 @@ export function engraved({ steel, black, surf, outer, holes = [], cuts = [], lin
     const make = ([pts, d, a, b], isWet) => st.map((s) => { const q = (s[0] + 1) % loop.length, m = unit(mix(E.dir[s[0]].m, E.dir[q].m, s[1])), ee = e[s[0]] + (e[q] - e[s[0]]) * s[1]; return sunk([-m[0] * sign, -m[1] * sign], isWet ? d * depth : d(ee), [a, b])(along(pts, s)); });
     steel.grid(rows.map((r) => make(r, false)), { closed: true, flip: (sign > 0) === flip });
     black.grid(wet.map((r) => make(r, true)), { closed: true, flip: (sign > 0) === flip });
+    for (const pts of [top, low]) { const own = new Set(stations([pts], lines).map(([i, t]) => spot(along(pts, [i, t])))), list = st.map((x) => along(pts, x)), n = list.length, at0 = list.findIndex((p) => own.has(spot(p))); let from = list[at0], row = []; for (let i = 1; i <= n; i++) { const p = list[(at0 + i) % n]; if (own.has(spot(p))) { if (row.length) extra.set(`${spot(from)}|${spot(p)}`, row); from = p; row = []; } else row.push(p); } }
     return { top, low };
   };
   for (const c of cuts) {
     const line = ccw(c.line), isles = (c.islands || []).map(ccw);
     const w = walls(line, 1), inner = isles.map((i) => walls(i, -1)); lands.push(w.top);
-    fill(black, w.low, inner.map((i) => i.low), lines, (a, b) => { const f = surf(a, b); return { p: f.p.map((x, i) => x - f.n[i] * depth), n: f.n, u: f.u }; }, flip);
-    for (const i of inner) fill(steel, i.top, [], lines, surf, flip);
+    fill(black, w.low, inner.map((i) => i.low), lines, (a, b) => { const f = surf(a, b); return { p: f.p.map((x, i) => x - f.n[i] * depth), n: f.n, u: f.u }; }, flip, false, extra);
+    for (const i of inner) fill(steel, i.top, [], lines, surf, flip, false, extra);
   }
-  fill(steel, outer, [...holes, ...lands], lines, surf, flip, true);
+  fill(steel, outer, [...holes, ...lands], lines, surf, flip, true, extra);
 }
 /** A strip that shares its first edge with an opening of engraved(): inner(i) gives the far point { p, n } that belongs to point i of the loop. */
 export function lip(out, surf, loop, lines, far, { flip = false } = {}) {

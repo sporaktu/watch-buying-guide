@@ -14,8 +14,8 @@ const COLLARS = [[2.31, 0.9, 1.39], [2.44, 0.96, 0.9], [2.5, 1, 0.4], [2.53, 1.0
 
 // NOT IN DIMS: read again on Hamilton's fronts, each scaled and centered on its own minute track, and through the two solved cameras.
 const READ = {
-  34: { slopeIn: [14.4, 14.4, 16.2], slopeOut: [15.85, 15.85, 17.68], glass: [13.87, 13.87, 15.6], dialOpen: [13.35, 13.35, 15.0], slopeZ: 3.65, recess: { at: 16.3, r: 1.85, lean: 1 } },
-  30: { slopeZ: 3.65, recess: { at: 14.42, r: 1.85, lean: 1 } },
+  34: { middle: [16.93, 16.65, 18.75], slopeIn: [14.4, 14.4, 16.2], slopeOut: [15.85, 15.85, 17.68], glass: [13.87, 13.87, 15.6], dialOpen: [13.35, 13.35, 15.0], slopeZ: 3.65, recess: { at: 16.3, r: 1.85, lean: 1 } },
+  30: { middle: [15.08, 14.87, 17.0], slopeOut: [14.1, 14.12, 15.92], slopeZ: 3.65, recess: { at: 14.42, r: 1.85, lean: 1 } },
 };
 /** The lines and heights the head is built on: the size's own, with the figures read again. */
 export const headOf = (size) => ({ ...size.D, ...READ[size.over.across] });
