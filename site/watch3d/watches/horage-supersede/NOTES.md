@@ -63,8 +63,9 @@ Time's bracelet by a pixel. Look at the wrist again after changing the rotor's f
 
 The shade under the rotor, in the wells and along the walls is `site/watch3d/kit/movement-shade.js`; it follows the rotor round.
 
-**With the rotor off** the toothed wheel and the bearing's outer half go with it. The one screw and the bearing's still middle stay on their post, and the well's floor shows two
-turned steps. No picture of a K2 without its rotor was found, so the post's shape and the steps are estimates; the screw, the reversing wheel, the serial number and the barrel's
+**With the rotor off** the toothed wheel and the bearing stay. The rotor is held on that wheel by two screws, whose threaded holes are left in it: the clearest photographs of the
+Formex FX01, which is built on the K2, show the wheel run on under the rotor's screws. No picture of a K2 without its rotor was found, so the holes' size, the post under the
+bearing and the two turned steps in the well's floor are estimates; the screw, the reversing wheel, the serial number and the barrel's
 window in the wall are on photographs.
 
 ## Straps

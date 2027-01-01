@@ -204,24 +204,28 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   const spring = hairspring({ r0: P.BALANCE.spring[0], r1: P.BALANCE.spring[1], turns: 12, width: 0.04, height: 0.1, z: Z.spring, color: 0x2c3244 });
   spring.position.set(B[0], B[1], 0); spring.rotation.z = P.BALANCE.stud; mv.add(spring);   // its fixed end at the stud
 
-  // ---- the rotor, with the toothed wheel and the bearing that turn with it
+  // ---- the rotor; and the toothed wheel with the bearing's outer half, which turn with it but are a part of their own: the rotor is held on that wheel by two
+  // screws, as photographs of its sister calibre show (the Formex FX01), so the wheel stays, with the two threaded holes, when the rotor is taken off
   const rotor = new THREE.Group(); rotor.name = 'rotor'; rotor.position.set(Q[0], Q[1], 0); mv.add(rotor);
+  const drive = new THREE.Group(); drive.name = 'toothed wheel and bearing'; drive.position.copy(rotor.position); mv.add(drive); wheels.drive = drive;
   {
     const R = P.ROTOR, [r0, r1] = Z.rotor, parts = rotorParts(R, r0, Z.plate, DEEP_R, r1), o = [0, 0], zh = BEARING_Z;
     const gold = K.brushed({ color: 0xf0d9b0, angle: 8 * DEG, fine: 0.05, roughness: 0.32, anisotropy: 0.55, tone: 0.1, relief: 0.05, envMapIntensity: 1.2 });
     const deep = metal(0xb99e74, 0.58), shine = own(F.polished, 0xf0d29a, 0.13);
     rotor.add(mesh(parts.top, gold, 'rotor-gold'), mesh(parts.edge, shine, 'rotor-edges'), mesh(parts.wall, metal(0xdcb67a, 0.38), 'rotor-wall'), mesh([...parts.floor, ...parts.frost].map(g => loose(g)), deep, 'rotor-floor'));
-    const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80)], dull = [], dark = [];
+    const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80)], dull = [], dark = [], clip = [];
     for (let k = 0; k < 12; k++) bright.push(turned([1.0 * Math.cos(k * TAU / 12), 1.0 * Math.sin(k * TAU / 12)], [[0, zh + 0.045], [0.035, zh + 0.03], [0.05, zh - 0.02]], 10));
-    for (let k = 0; k < 4; k++) { const a = (k * 90 + 45) * DEG, l = [[1.24, -0.2], [1.45, -0.2], [1.45, 0.2], [1.24, 0.2]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); dark.push(face(l, [], zh + 0.04)); }
+    for (let k = 0; k < 4; k++) { const a = (k * 90 + 45) * DEG, l = [[1.24, -0.2], [1.45, -0.2], [1.45, 0.2], [1.24, 0.2]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]); clip.push(face(l, [], zh + 0.04)); }
     for (const c of R.screws) { const g = screw(c, 0.36, 0, 0.3, 40, { slot: 0.16, bevel: 0.05 }); dull.push(g.head, turned(c, [[0.4, 0.14], [R.screwR + 0.02, 0.16]], 32)); dark.push(g.slot, turned(c, [[0.35, 0.1], [0.42, 0.11]], 28)); }
-    dull.push(gear({ ...P.DRIVE, depth: 0.22, rim: 1 }, ...Z.drive));
+    const top = Z.drive[1], wheel = [gear({ ...P.DRIVE, depth: 0.22, rim: 1 }, ...Z.drive)], holes = [];
+    for (const c of R.screws) { wheel.push(turned(c, [[0.3, top + 0.005], [0.33, top + 0.02], [0.43, top + 0.02], [0.46, top]], 32)); holes.push(face(circle(c, 0.31, 28), [], top + 0.006)); }
     const turnedSteel = K.grain({ color: 0xc4c2bf, fine: 0.04, roughness: 0.3, tone: 0.1 });
-    rotor.add(mesh(bright.map(g => loose(g)), mat.bevel, 'rotor-bearing'), mesh(dull.map(g => loose(g)), turnedSteel, 'rotor-steel'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
+    drive.add(mesh(bright.map(g => loose(g)), mat.bevel, 'bearing-balls-and-race'), mesh(wheel.map(g => loose(g)), turnedSteel, 'toothed-wheel-steel'), mesh([...clip, ...holes].map(g => loose(g)), F.shadow, 'bearing-dark'));
+    rotor.add(mesh(dull.map(g => loose(g)), turnedSteel, 'rotor-steel'), mesh(dark.map(g => loose(g)), F.shadow, 'rotor-dark'));
   }
 
   // ---- the shade: under and beside the rotor, down the bridges' walls, in the wells, along the foot of the case back's wall
-  const shade = movementShade({ frame: mv, still: [...still.children, ...Object.values(wheels)], rotor, wall: { r: D.bevelR0, h: -D.backZ - 0.68 }, floor: Z.floor });
+  const shade = movementShade({ frame: mv, still: [...still.children, ...Object.values(wheels).flatMap(w => (w.isMesh ? [w] : w.children))], rotor, wall: { r: D.bevelR0, h: -D.backZ - 0.68 }, floor: Z.floor });
   mv.traverse(o => { if (o.isMesh && o.material !== F.shadow) o.material = shade.on(o.material, { as: o.name === 'rotor-wall' ? 'side' : '' }); });
 
   // ---- the checks
@@ -261,7 +265,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     wheels.third.rotation.z = -slow(date, 450e3);
     wheels.second.rotation.z = slow(date, 3600e3);
     const a = hang.step(dt, camera, mv, frozen);
-    rotor.rotation.z = a; shade.update(); wheels.reverser.rotation.z = -(a - P.ROTOR.rest) * P.DRIVE.r / P.REVERSER.r;
+    rotor.rotation.z = drive.rotation.z = a; shade.update(); wheels.reverser.rotation.z = -(a - P.ROTOR.rest) * P.DRIVE.r / P.REVERSER.r;
   };
   const spin = (speed = PUSH) => { if (!frozen) hang.kick(speed); };
   const mats = new Set(all.map(m => m.material)); for (const m of Object.values(F)) mats.delete(m);
