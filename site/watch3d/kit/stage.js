@@ -14,6 +14,7 @@ import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
 import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
+import { pictureMark, markWords } from './mark.js';
 import { expect } from './kept.js';
 import { rotorOf, rotorWay } from './rotor.js';
 import { makeLater } from './later.js';
@@ -1008,6 +1009,7 @@ export async function mount(container, options = {}) {
     let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
     let closeWatches = () => {};   // put the open watch list away
     let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
+    let remark = () => {};   // the words over the picture (kit/mark.js), kept up with what is shown
     let syncOptions = () => {}; // (fit): the full-screen picker follows the watch showing and its model; fit: and finds its place
 
     // Zoom. On the wrist all of it goes to the middle of the dial (see guard). Off it the wheel zooms towards the pointer, the
@@ -1495,17 +1497,29 @@ export async function mount(container, options = {}) {
       syncFull();
     }
     const barSize = new ResizeObserver(() => {
-      leaveRoom(); fitTall();
+      leaveRoom(); fitTall(); remark();
       if (full.on && ready && !disposed && reframe() && !raf) redraw();
     });
     barSize.observe(ui);
     undo.push(() => { barSize.disconnect(); container.style.removeProperty('--w3-bar'); });
     undo.push(() => { ui.remove(); });
     container.append(ui);
+    // The words that go with the picture (kit/mark.js): after the controls, so nothing of theirs is drawn over them.
+    const mark = pictureMark();
+    container.append(mark.el);
+    undo.push(() => mark.el.remove());
+    remark = () => {
+      mark.say(canvas.hidden || !current || !current.options || !current.model ? '' : markWords(current.options.model(current.model())));
+      // In the stage's own full screen the controls lie over its foot, so the words stand above them.
+      // Elsewhere they are at the foot, unless the page says otherwise (room.css, whose bar lies there).
+      mark.el.style.top = ownFull() ? 'auto' : 'var(--w3-mark-top, auto)';
+      mark.el.style.bottom = ownFull() ? `${ui.offsetHeight + 6}px` : 'var(--w3-mark-bottom, 6px)';
+    };
     // (display rather than hidden, which the inline display would override)
     const follow = () => {
       const off = canvas.hidden || !ready || options.embedded;
       ui.style.display = off ? 'none' : 'flex';
+      remark();
       if (off && full.on) setFull(false);
     };
     const mo = new MutationObserver(follow);
@@ -2186,6 +2200,7 @@ export async function mount(container, options = {}) {
       syncStraps();
       syncPrice();
       syncOptions(true);
+      remark();
       fitRotor(true);
       if (full.on) reframe();   // the picker, if open, has closed for a watch with no options
       if (full.on && !keep) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
@@ -2302,6 +2317,7 @@ export async function mount(container, options = {}) {
       } finally { wait.done(); was.changing--; if (wanted === mine) want(null); }
       if (!done || late()) return false;
       refit(was, shades);
+      remark();
       return true;
     }
 

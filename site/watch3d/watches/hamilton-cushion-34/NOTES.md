@@ -81,8 +81,9 @@ were read round Hamilton's front of H36129730, so each side runs from light to d
 light in place of these. There is no steel tone of its own.
 
 The yellow is a curve over the same steel (`finish.js`), fitted to 114,000 pixels of two Hamilton pictures that differ only in the metal. On the watch it
-then read 3 to 4 degrees of hue too yellow, so its green was taken down by 8 to 9 %. On the bezel's slope it is now, from dark to bright, 36.0, 37.3 and 39.2
-degrees in the display case; Hamilton's front has 36.3, 37.4 and 40.2. It is a coating, and the page says so.
+then read a little too yellow, so its green was taken down by 4 %. On the bezel's slope the middle tones are now within half a degree of hue of Hamilton's
+front in the display case and within a degree or two in the real room. Over the whole slope Hamilton's is 41.5, ours 42.7 and 39.3. Half of Hamilton's slope is nearly white: a comparison
+that leaves the brightest pixels out makes the yellow look too green. It is a coating, and the page says so.
 
 ## Tricks, stated
 
