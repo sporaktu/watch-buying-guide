@@ -2,10 +2,11 @@
 // M.brushedAO, M.satin, M.polished ...), unchanged. Colours were sampled on Tissot's pictures of the blue PRX; the research file
 // has the patches. A part that needs a map of its own clones the material and adds the map; it does not retune the finish.
 import * as THREE from '../../vendor/three.module.js';
+import { leftIn } from '../../kit/left.js';
 
 /** How strong the light is now for what is drawn and not mirrored: 1 by day, less at night. by: 8 for a part the display case has dressed (its day is an eighth).
- *  On the wrist it goes out with the light: under a new moon nothing is left. */
-export const lightLeft = (scene, by = 8) => { const s = scene.environmentIntensity; return Math.min(1, by * s) * (scene.children.some((o) => o.name === 'wrist') ? Math.min(1, s / 0.085) : 1); };
+ *  On the wrist it goes down as the light does. */
+export const lightLeft = (scene, by = 8) => Math.min(1, by * scene.environmentIntensity, leftIn(scene));
 
 export const PRINT = '#eef0f1';                              // the dial's white print
 // The hour markers and the hour and minute hands. Tissot says Super-LumiNova and gives no grade; the colour is read off a night

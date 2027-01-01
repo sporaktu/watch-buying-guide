@@ -32,6 +32,41 @@ Dial: HORAGE, K2-DATE, CHRONOMETER, OFFICIALLY CERTIFIED, BIEL, BIENNE. Bezel: 1
 Movement, in gold: HORAGE in blocks, CALIBRE K2, TWENTY-FIVE (25) JEWELS - SWISS MADE along the ratchet wheel's window; the rotor carries the H of
 blocks over a grid. The maker's own drawing says TWENTY-THREE (23); every photograph of a real watch says 25, so 25 is built. Letters are drawn as strokes or as the maker's blocks (`strokes.js`, `logo.js`), not set in a font.
 
+## The movement's heights
+Rebuilt 2026-12-31 at their real depth. In mm toward the glass, with the ribbed bridge's face at 0.60. [R]: measured on Horage's slanted picture of the
+bare K2 (`13-k2-movement`), its camera solved from fifteen jewels and screws whose places are on the plan (1.8 pixels at 43 to the millimetre), good to
+0.1 to 0.2. The same picture makes the whole movement 2.7 to 3.0 high, which agrees with the 2.9 Horage gives the K2 without a complication; with the
+date it is 3.6, and the rest lies on the dial's side.
+
+| part | height | |
+|---|---|---|
+| ribbed bridge, grid bridges | 0.60, 0.62 | [R] level to 0.02 |
+| screws' heads down their holes | 0.17 under the face | [R] |
+| rotor's face; foot of its weight | 0.70; -1.30 | [R] 2.0 deep at the rim; the face read 0.65 to 0.72 |
+| rotor's plate, over the toothed wheel | 0.70 to -0.90 | [E] |
+| toothed wheel under the rotor, top | -1.02 | [R] |
+| floor of the rotor's well | -1.50 | [R] |
+| reversing wheel, in a pocket of that floor | -1.39 | [R] that it lies under the rotor's foot; [E] the figure |
+| second wheel, top | 0.18 | [R] |
+| fourth wheel, under the bridge | 0.17 | [R] |
+| balance's rim; its spring | -0.22; -0.13 | [E] under the fourth wheel, which the picture shows it pass |
+| third wheel, barrel, escape wheel, lever | -0.36, -0.30, -0.98, -0.81 | [E] |
+| main plate | -1.90 | [E] |
+| outer face of the back's glass | 1.45 | [E] |
+
+`tools/movement-depth.mjs --check` compares the built shapes with these. Seen through the maker's own camera the built movement lies on its picture. Two
+things of that drawing are not built, because photographs of real watches show otherwise: its 23 jewels, and its reversing wheel's place, 16 degrees
+further round. The barrel's teeth show in the window of the well's wall, as in the drawing.
+
+The wrist view lays the bracelet by the lowest parts near the head's middle, and here those are the movement's: 0.05 mm on the rotor's face moved the Dual
+Time's bracelet by a pixel. Look at the wrist again after changing the rotor's face or the grid bridges.
+
+The shade under the rotor, in the wells and along the walls is `site/watch3d/kit/movement-shade.js`; it follows the rotor round.
+
+**With the rotor off** the toothed wheel and the bearing's outer half go with it. The one screw and the bearing's still middle stay on their post, and the well's floor shows two
+turned steps. No picture of a K2 without its rotor was found, so the post's shape and the steps are estimates; the screw, the reversing wheel, the serial number and the barrel's
+window in the wall are on photographs.
+
 ## Straps
 The steel bracelet only. The maker also sells rubber straps and brushed centre links; not built.
 
@@ -62,7 +97,7 @@ page says nothing of the click, so one minute a click is [E].
 `about.light` unchanged.
 
 ## Estimates
-Depths in section (hands, markers, bezel cuts, dial layers), the crystal's dome height, lug underside, clasp inside, hidden wheels' tooth counts.
+Depths in section (hands, markers, bezel cuts, dial layers; the movement's are in the table above), the crystal's dome height, lug underside, clasp inside, hidden wheels' tooth counts.
 Bracelet's droop angle at the lugs (40 degrees on the wrist).
 
 ## Known faults
@@ -77,7 +112,8 @@ Bracelet's droop angle at the lugs (40 degrees on the wrist).
 The date jumping at midnight in one step; the adjusting clasp's movement; the rubber straps.
 
 ## Measures
-244,927 triangles, 97 draw calls, 82 geometries, 11 textures, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Movement 83,574 triangles, bracelet
+235,440 triangles and 91 draw calls since the movement has its real depth, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Before it 244,927 and 97, with
+82 geometries and 11 textures: movement 83,574 triangles, bracelet
 and clasp 70,189, back 30,418, bezel 12,556, case and crown 11,142, hands 2,006.
 
 ## Checks run
