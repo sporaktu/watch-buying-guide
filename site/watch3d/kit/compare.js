@@ -10,7 +10,7 @@ import { makeList } from '../../js/watch-list.js';
 import { makeSideMenu, viewTiles, hourTiles, lightTiles, mark } from '../../js/side-menu.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { makePicker, modelLine } from './picker.js';
-import { pictureMark, markWords } from './mark.js';
+import { pictureMark, markWords, unofficialLine } from './mark.js';
 import { SIZES } from '../sizes.js';
 import { pickQuality, stepDown } from './quality.js';
 
@@ -113,6 +113,7 @@ export async function openCompare(page) {
   const canvas = el('canvas', 'cmp-canvas'), tiles = el('div', 'cmp-tiles'), stage = el('div', 'cmp-stage', canvas, tiles);
   const live = el('p', 'cmp-live'); live.setAttribute('role', 'status');
   const allOver = pictureMark(); stage.append(allOver.el);
+  const line = unofficialLine(); line.shown(true); stage.append(line.el);
   const say = (text) => { live.textContent = text; };
   let bench = null, closed = false, begun = false, openPicker = null, first = ask.items[0]?.id;
   let panelAnim = null;   // smooth ease of the Configure panel: { raf, el, vertical, end() }
