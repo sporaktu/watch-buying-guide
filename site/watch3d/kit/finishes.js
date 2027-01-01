@@ -21,6 +21,7 @@
 //   beat(date), rotorSwing(...)                    the escapement's rhythm and a rotor that hangs
 import * as THREE from '../vendor/three.module.js';
 import { TAU, DEG, polyArea, insetPoly, merge } from './geo.js';
+import { holdRotor } from './rotor.js';
 
 // ------------------------------------------------------------------------------------------- the materials
 
@@ -647,14 +648,17 @@ export function beat(date, hz = 4) {
  * A rotor that hangs: a damped pendulum on the movement's axis, pulled toward whichever way is down on the screen.
  * `heavy` is the direction (radians, in the rotor's own frame) of its mass at rotation 0; `rest` is the rotation
  * it holds when the clock is frozen. Call swing.step(dt, camera, parent, frozen) and it returns the rotation.
+ * `rotor` is the object that turns; with it the reader can hold the rotor still or take it off (`clear`, `bare`: see rotor.js).
  */
-export function rotorSwing({ heavy = -Math.PI / 2, rest = 0, pull = 30, drag = 1.6 } = {}) {
+export function rotorSwing({ heavy = -Math.PI / 2, rest = 0, pull = 30, drag = 1.6, rotor = null, clear = null, bare = null } = {}) {
   const down = new THREE.Vector3(), q = new THREE.Quaternion();
   const state = { angle: rest, speed: 0 };
+  const hold = rotor && holdRotor(rotor, { clear, bare, kick: (v) => { state.speed += v; } });
   return {
     state,
     step(dt, camera, parent, frozen) {
-      if (frozen || !camera) { state.angle = rest; state.speed = 0; return rest; }
+      if (hold && hold.held) { state.speed = 0; return (state.angle = hold.at(state.angle, dt)); }
+      if (frozen || !camera) { state.angle = rest; state.speed = 0; return hold ? hold.at(rest) : rest; }
       // down on the screen, in the frame the rotor turns in
       down.set(0, -1, 0).applyQuaternion(camera.quaternion);
       parent.getWorldQuaternion(q).invert();
@@ -667,7 +671,7 @@ export function rotorSwing({ heavy = -Math.PI / 2, rest = 0, pull = 30, drag = 1
         state.angle += state.speed * h;
         left -= h;
       }
-      return state.angle;
+      return hold ? hold.at(state.angle) : state.angle;
     },
     kick(v) { state.speed += v; },
   };

@@ -377,7 +377,7 @@ export default (size) => ({
     group.add(parts);
 
     // --- the motion: 28,800 beats an hour [M]; the rotor hangs, and turns the small wheel
-    const REST = own('REST', REST_AT) * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 32, drag: 1.5 }), SWING = 2.4;
+    const REST = own('REST', REST_AT) * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 32, drag: 1.5, rotor, clear: 88, bare: [] }), SWING = 2.4;
     const tick = (date, dt, camera) => {
       const b = frozen ? 0 : beat(date, 4).swing * SWING, a = hang.step(dt, camera, group, frozen);
       balance.rotation.z = b; spring.userData.wind(b); rotor.rotation.z = a; small.rotation.z = -2.6 * (a - REST); great.rotation.z = 0.02 * (a - REST);

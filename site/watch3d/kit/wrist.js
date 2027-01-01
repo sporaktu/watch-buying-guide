@@ -12,7 +12,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 import { join } from './load.js';
-import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, topOf } from './wrist-fit.js';
+import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, settles, topOf } from './wrist-fit.js';
 import { MAP, MAN, makeArm } from './wrist-arm.js';
 import { ARMS, TONES, BANDS, WEARS, STYLES, CUFFS, HAIR, hairOf, hairSaid, lookOf, SCENE_KEEP, clampMm, armEqual, randomArm, saveArm, forgetArm, rerollVisitArm, keepVisitArm, handSetHair, switchedHair, initialArm } from './wrist-look.js';
 import { makeBulk } from './wrist-over.js';
@@ -27,7 +27,7 @@ import { makeDome } from './dome.js';
 import { LIGHTS, FIRST as PLAIN, lightOf, inWords, resolve, warmth, brighter, lumeAfter, makeEye } from './wrist-light.js';
 import { open as opened, palmMap, PALM } from './wrist-open.js';
 import { layIn, LIES, SHEET } from './wrist-palm.js';
-import { openAhead, gripAhead, PALM_SEED } from './wrist-ahead.js';
+import { openAhead, gripAhead, plainAhead, PALM_SEED, SKIN_SEED } from './wrist-ahead.js';
 import * as LATTE from './wrist-latte.js';
 import { coilsOf, freePath, relay, wornPath } from './coil.js';
 
@@ -101,8 +101,8 @@ const SHADOW = `#include <shadowmap_pars_fragment>
             #define getShadow wideShadow
           #endif`;
 
-/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any. */
-export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false }) {
+/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }), arm(action, next?) }, called for a press; fine: 1, or less for a coarser sleeve; look: the scene, and the arm, tone and band asked for (wrist-look.js); mm: wrist size from the address, if any; early: what soonOn() gave, if the page opened on the wrist. */
+export function makeWrist({ renderer, scene, camera, container, ask, look: asked, mm: mmAsked = null, fine = 1, shell = null, addSceneSection = null, addWristSection = null, frozen = false, early = null }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, wardrobe = null, sleeve = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman and wardrobe: wrist-woman.js and wrist-shirt.js, once wanted; sleeve: what is worn
      fitted = [], worn = null, press = null, girths = null, held = null;
@@ -128,8 +128,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   let felt = null, under = null;                       // felt: the watch worn as a cuff feels it; under: what became of the cuff that was to go over it
   const init = initialArm(asked, mmAsked);
   let saved = init.saved, armSource = init.source, saveErr = false;
-  let keptScene = 'kyoto'; try { keptScene = sceneOf({ scene: localStorage.getItem(SCENE_KEEP) }); } catch (e) { /* no storage */ }
-  const startScene = sceneOf(asked, keptScene);
+  const startScene = firstScene(asked);
   let look = { ...init.look, scene: startScene, ...lightOf(asked, PLAIN, SCENES[startScene]) };
   look.words = inWords(look);
   const visitMm = { m: ARMS.m.home, f: ARMS.f.home }; visitMm[look.arm] = init.mm;
@@ -205,6 +204,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       near[side][i] = Math.min(near[side][i], Math.hypot(y, z - mid));
     };
     for (const b of meshes) {
+      for (const q of b.o.userData.inside || []) { v.set(...q).applyMatrix4(b.o.matrixWorld); mark(v.x, v.y, v.z); }      // a wide face with no corner near its middle: where it lies there (docs/watch3d-wrist-view.md)
       const p = [], along = !b.head && !b.o.isInstancedMesh && (strap || b.o.geometry.getAttribute('position').count < 600);
       corners(b.o, (x, y, z) => { mark(x, y, z); if (along) p.push(x, y, z); });
       // A plate of a clasp may have corners at its ends only: its long edges are followed too, and all of them where a strap has
@@ -385,6 +385,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         let on6 = 0, on12 = 0; q.part.each(q, (x, y, z) => { const g = grid.get(key(y, z)) || 0; if (g & 2) on6++; if (g & 1) on12++; });
         mine(q.long < 8 && (same || q.size < 6) && on6 > on12);
       }
+      // A free end that lay under the short half and has slid out from there: the short half, and the clasp's blade on it, come down.
+      const short_ = six6 ? twelve : six, still = (u, slid) => { const by = slid ? slide : 0; return (six6 ? u >= tail + by : u <= buckle - by) ? on.low(u) : Infinity; };
+      const sunk = settles(line(short_), line(all.filter(q => !q.tip && !short_.includes(q))), still, has, (section.a + section.b) / 2);
+      for (const q of all) q.sinks = q.tip ? null : sunk;      // a name of its own: in the open hand (wrist-palm.js) tip tells the long half from the short one
       return { W, how: 'strap', links: 0, pitch: 0, slid: slide, loose: 0, drawn: W.ease([[3, c0 + held_], [c1 + held_, has + slide - 3]], slide) };
     }
     const flip = all.map(q => ({ ...q, u: has - q.u })), end = has * 0.5 + 4;
@@ -504,6 +508,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     if (did.how === 'strap' && !strap) return fit(group, true, same);
     // Nothing goes deeper into the skin than it gives.
     const lie = (y, z) => { const r = Math.hypot(y, z - mid), need = radiusOf(section, y, z - mid) - 0.25; return r < need ? need / (r || 1) : 1; };
+    const beside = goesTwice(parts) ? lifted(parts, W, section, mid) : null;
     // Links drawn from one shape are turned and set down whole. One that would lie deeper is lifted out whole, and with it all else
     // that is drawn at its place along the bracelet, so that a row keeps together.
     const links = [];
@@ -515,7 +520,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         const now = new THREE.Matrix4(); o.getMatrixAt(i, now); now.premultiply(o.matrixWorld); v.copy(c).applyMatrix4(now);
         // the finishes of one link turn about one point, the middle of them all
         if (q.body.of && q.body.of.length > 1) { const all = q.body.of, n = all.reduce((s, r) => s + r.n, 0); v.y = all.reduce((s, r) => s + r.y, 0) / n; v.z = all.reduce((s, r) => s + r.z, 0) / n; }
-        const u = W.locate(v.y, v.z), [y, z, a] = W.carry(v.y, v.z, off, u, q.tip);
+        const u = W.locate(v.y, v.z), [y, z, a] = W.carry(v.y, v.z, off, u, q.tip || q.sinks);
         now.premultiply(M.makeTranslation(0, -v.y, -v.z)).premultiply(M.makeRotationX(a)).premultiply(M.makeTranslation(0, y, z));
         let deep = 0;
         for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(now); deep = Math.max(deep, radiusOf(section, v.y, v.z - mid) - Math.hypot(v.y, v.z - mid)); }
@@ -538,7 +543,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         v.applyMatrix4(o.matrixWorld);
         const k = part.of[src[i]], even = leans && k >= 0 && part.pieces[k].even; let by = 0;
         if (even) { let ty, tz; [leans[3 * i], by, ty, tz] = even(v.x, v.y, v.z, copy[i]); v.x += by; leans[3 * i + 1] = ty; leans[3 * i + 2] = tz; }
-        const u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip));
+        const u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip || part.pieces[k].sinks));
         let [y, z, a] = put(v);
         // a cushion stands as far out of the strap as there is room for between it and the skin
         if (gives) {
@@ -546,6 +551,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
           for (let j = 0; j < 7; j++) { const t = j ? (lo + hi) / 2 : 1, cy = y + (fy - y) * t, cz = z + (fz - z) * t; if (Math.hypot(cy, cz - mid) >= radiusOf(section, cy, cz - mid) - 0.1) { lo = t; if (!j) break; } else hi = t; }
           y += (fy - y) * lo; z += (fz - z) * lo;
         }
+        if (beside && k >= 0 && o.userData.straight) { const m = beside(v.x, y, z); y *= m; z = mid + (z - mid) * m; }
         const l = k < 0 ? 1 : lie(y, z);
         same[i] = k < 0 || (!gives && !by && a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
         xyz[3 * i] = v.x; xyz[3 * i + 1] = y * l; xyz[3 * i + 2] = (z - mid) * l;
@@ -609,6 +615,37 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     held = { top, section, back, lug, short: W.needs - did.loose - W.has, how: did.how, links: did.links, pitch: did.pitch, drawn: did.drawn, loose: did.loose, slid: did.slid || 0 };
     if (same && press && shaded && shaded.press === press && shaded.group === group && shaded.mm === mm) return;      // back from the hand: it is still there
     shade(meshes, section, mid); shaded = { group, mm, press };
+  }
+  /** Whether the strap goes round twice: its second turn lies to one side of the first, where a strap that goes round once is as wide on
+   *  either side of the watch's middle. (userData.straight does not tell: a single turn with a long end may have it too.) */
+  function goesTwice(parts) {
+    const box = new THREE.Box3(), all = new THREE.Box3();
+    for (const { o } of parts) if (o.userData.straight) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); all.union(box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); }
+    return !all.isEmpty() && Math.abs(all.min.x + all.max.x) > 0.25 * (all.max.x - all.min.x);
+  }
+  /** A strap that goes round twice (wrist-twice.js) lies in two turns beside each other, and the line the band is fitted by is that of what
+   *  lies under the watch's middle. Where the other turn was made lower than that line it would come down into the arm, and its leather be
+   *  pressed flat to keep out. This says how far to lift it there, all its thickness alike: (x, y, z) => a factor from the middle line. */
+  function lifted(parts, W, section, mid) {
+    const X = 4, TURN = Math.PI / 60, NX = 40, NT = 120, deep = new Float32Array(NX * NT), v = new THREE.Vector3();
+    const cell = (x, y, z) => [x / X + NX / 2, (Math.atan2(y, z - mid) / TURN + NT) % NT];
+    for (const part of parts) {
+      if (!part.o.userData.straight) continue;
+      const { now, from, off } = relaid(part.o.geometry, part), p = now.getAttribute('position');
+      for (let i = 0; i < p.count; i++) {
+        const k = part.of[from[i]]; if (k < 0) continue;
+        v.fromBufferAttribute(p, i).applyMatrix4(part.o.matrixWorld);
+        const [y, z] = W.carry(v.y, v.z, off[i], part.us[from[i]], part.pieces[k].tip || part.pieces[k].sinks), [a, b] = cell(v.x, y, z), i0 = Math.min(NX - 1, Math.max(0, Math.round(a))) * NT + Math.round(b) % NT;
+        deep[i0] = Math.max(deep[i0], radiusOf(section, y, z - mid) - 0.2 - Math.hypot(y, z - mid));
+      }
+    }
+    // the deepest near by, then evened out, so that the strap rises and comes down again gently
+    const near = (src, n, fn) => src.map((_, i) => { const a = Math.floor(i / NT), b = i % NT, all = []; for (let d = -n; d <= n; d++) for (let e = -1; e <= 1; e++) if (a + e >= 0 && a + e < NX) all.push(src[(a + e) * NT + (b + d + NT) % NT]); return fn(all); });
+    const most = near(deep, 3, (l) => Math.max(...l)), even = near(most, 3, (l) => l.reduce((s, q) => s + q, 0) / l.length);
+    return (x, y, z) => {
+      const [a, b] = cell(x, y, z), i = Math.min(NX - 2, Math.max(0, Math.floor(a))), j = Math.floor(b), f = Math.min(1, Math.max(0, a - i)), g = b - j, at = (m, n) => even[m * NT + n % NT];
+      return 1 + ((at(i, j) * (1 - g) + at(i, j + 1) * g) * (1 - f) + (at(i + 1, j) * (1 - g) + at(i + 1, j + 1) * g) * f) / (Math.hypot(y, z - mid) || 1);
+    };
   }
   /** A watch on a sprung coil (coil.js), as taken() gives any other: a coil has no links to add, no clasp and no two halves, so nothing of it is a part to move. */
   function sprung(group) {
@@ -693,8 +730,10 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
 
   // ---- The skin --------------------------------------------------------------------------------------------------------
   const vec = (a) => `vec3( ${a.map(q => q.toFixed(4)).join(', ')} )`;
+  /** What soonOn() had ready for this arm, 'mesh' or 'maps', to be used once; or null. */
+  const soon_ = (what) => { const it = early && early.is === is && early[what] || null; if (it) early[what] = null; return it; };
   function skin(palm) {
-    const RING = made.RING, shared = other && other.is === is ? other.arm.material.userData : kept && kept.is === is ? kept.arm.material.userData : null, { under, tone, grain, size } = shared ? {} : (holds || grips ? makeArm(is === 'f' ? woman.WOMAN : MAN) : made).skinMaps(rng(5)), map = (d, w, h, mips) => {
+    const RING = made.RING, shared = other && other.is === is ? other.arm.material.userData : kept && kept.is === is ? kept.arm.material.userData : null, { under, tone, grain, size } = shared ? {} : soon_('maps') || (holds || grips ? makeArm(is === 'f' ? woman.WOMAN : MAN) : made).skinMaps(rng(SKIN_SEED)), map = (d, w, h, mips) => {
       const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
       t.generateMipmaps = mips; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; if (mips) t.wrapS = THREE.RepeatWrapping;
       t.anisotropy = 4; t.needsUpdate = true; return t;
@@ -1322,7 +1361,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     grips = round;
     is = id; const form = is === 'f' ? woman.WOMAN : MAN, own = holds ? opened(form) : grips ? LATTE.grip(form, id) : form, got = holds && ahead && ahead.is === id ? ahead : grips && clasp && clasp.is === id && clasp.mesh ? clasp : null; made = makeArm(own); made.list = own.hand.digits;
     if (holds) ahead = null; const round_ = grips ? got || LATTE.gripped(made, id) : null; if (grips) clasp = null;
-    const m = round_ ? round_.mesh : got && got.mesh || made.armMesh(), g = new THREE.BufferGeometry();
+    const m = round_ ? round_.mesh : got && got.mesh || !holds && soon_('mesh') || made.armMesh(), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setAttribute('finger', new THREE.BufferAttribute(m.finger, 4)); g.setAttribute('open', new THREE.BufferAttribute(m.open, 1)); g.setIndex(new THREE.BufferAttribute(m.index, 1));
     if (holds) mesh = { ...m, position: m.position.slice(), normal: m.normal.slice(), finger: m.finger.slice() };
     arm = new THREE.Mesh(g, skin(got && got.palm)); arm.receiveShadow = true; arm.name = 'wrist'; banded = m.banded; makeHair(); makeRing(); if (round_) makeCup(round_);
@@ -1614,4 +1653,21 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); far_.dispose(); soften.dispose(); if (retina) retina.dispose(); }
     },
   };
+}
+
+/** The scene a wrist opens in: the address's, or the one last chosen. */
+function firstScene(asked) {
+  let kept = 'kyoto'; try { kept = sceneOf({ scene: localStorage.getItem(SCENE_KEEP) }); } catch (e) { /* no storage */ }
+  return sceneOf(asked, kept);
+}
+/**
+ * For a page that opens on the wrist: starts, while the watch is still being built, what its arm will need. The skin is worked out
+ * on another thread, and the files of the feminine arm and of the sleeve are fetched; open() asks for both itself if they do not come.
+ * asked, mm: as for makeWrist(). Gives a promise of makeWrist()'s `early`: { is: which arm, mesh, maps }, or null.
+ */
+export function soonOn(asked, mm = null) {
+  const { look } = initialArm(asked, mm), is = look.arm;
+  if (ARMS[is].file) join(ARMS[is].file).catch(() => {});
+  if (look.shirt !== 'none') join('./wrist-shirt.js').then((m) => m.fetchDrapes(look.shirt, look.cloth)).catch(() => {});
+  return plainAhead(is, !!SCENES[firstScene(asked)].cup).then((made) => made && { is, ...made });
 }

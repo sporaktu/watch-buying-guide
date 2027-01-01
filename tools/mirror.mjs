@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withPage, run, UsageError } from './watch3d-browser.mjs';
+import { standIn } from './watch3d-built.mjs';
 
 const ANGLES = [-45, -32, -19, -6, 6, 19, 32, 45], HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -23,7 +24,7 @@ run(async () => {
   const base = url.replace(/\/?$/, '/'), list = names ? [] : groups.split(/,(?=\w+:)/).map((g) => [g.slice(0, g.indexOf(':')), g.slice(g.indexOf(':') + 1)]);
   if (!names) mkdirSync(out, { recursive: true });
   const bad = await withPage({ width: 1200, height: 1200, scale: 1 }, async (page) => {
-    await page.goto(`${base}watch3d/kit/geo.js?n=${Date.now()}`);
+    await standIn(page, base); await page.goto(`${base}blank?n=${Date.now()}`);
     await page.evaluate(`(async () => {
       document.documentElement.innerHTML = '<head><link rel="stylesheet" href="${base}fonts/fonts.css"><style>html,body{margin:0;height:100%}#s{position:fixed;inset:0}button,select,.watch-opts,.w3-ref{display:none!important}</style></head><body><div id="s"></div></body>';
       const T = window.T = await import('${base}watch3d/vendor/three.module.js'), add = T.Object3D.prototype.add;

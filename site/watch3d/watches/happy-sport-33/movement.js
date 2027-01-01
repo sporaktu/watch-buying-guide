@@ -212,7 +212,7 @@ function buildMovement({ F, frozen = false, report }) {
   need(whole.lo >= -D.moveTop - 1e-6, `it goes up to ${(-whole.lo).toFixed(2)}, into the dial's room`);
 
   // ---- the motion: the balance keeps the clock's time; the rotor hangs from its axis and swings back. Frozen, both stand as in Chopard's picture
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 26, drag: 1.4 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 26, drag: 1.4, rotor, clear: 326, bare: [] });
   const tick = (date, dt, camera) => { const a = frozen ? 0 : AMPLITUDE * beat(date, HZ).swing; balance.rotation.z = a; spring.userData.wind(a); rotor.rotation.z = hang.step(dt, camera, mv, frozen); balls.rotation.z = rotor.rotation.z / 2; };
   return { group, tick, dispose() { S.dispose(); spring.material.dispose(); } };
 }

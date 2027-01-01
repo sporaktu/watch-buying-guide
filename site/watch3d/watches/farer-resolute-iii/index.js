@@ -2,7 +2,7 @@
 // them. Each part is its own file and takes its sizes from dims.js (band.js for the strap), so the parts meet.
 // The watch has no date, a fixed bezel and a screwed-down crown. What moves is the three hands (hands.js, from the
 // time it is given) and, behind the glass back, the rotor and the balance (movement.js, never when the time is
-// frozen). The one thing the reader can press is the back: it gives the rotor a push.
+// frozen). The reader can turn the rotor, park it or take it off (kit/rotor.js).
 //
 // The contract between this file and a part:
 //   export async function build<Part>({ M, F, renderer, frozen, report, look? })
@@ -46,8 +46,6 @@ const PARTS = [
 ];
 // The flat dial leaves out whatever is named as being behind the head (site/watch3d/flat.js); the movement is.
 const GROUP_NAME = { movement: 'back movement' };
-// A press on the back pushes the rotor at this speed (radians a second): one to two turns before it settles.
-const PUSH = 22;
 const STRAP_PARTS = [
   ['strap', () => import('./strap.js'), 'buildStrap'],
   ['buckle', () => import('./buckle.js'), 'buildBuckle'],
@@ -166,17 +164,8 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
     disposed = true; asked++;
     for (const part of [...Object.values(built), ...Object.values(worn.parts)]) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
   };
-  // A press on the case back or on the movement behind its glass gives the rotor a push, as a flick of the wrist
-  // does: it turns once or twice and settles, and the balance it hangs over at rest shows as it passes.
-  const press = [];
-  let way = 1;   // one way, then the other
-  if (built.movement && built.movement.spin) {
-    for (const name of ['back', 'movement']) {
-      if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });
-    }
-  }
   return {
-    group, tick, press, report, dispose, setStrap,
+    group, tick, report, dispose, setStrap,
     get strap() { return worn.id; },
   };
 }

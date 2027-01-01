@@ -262,6 +262,15 @@
   // its cuff is pulled (kit/wrist-look.js); the stage says what they came to. Older addresses have a garment in ?shirt= and ?sleeve=.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   const ARM_URL_KEYS = ['arm', 'skin', 'hair', 'ring', 'wear', 'shirt', 'sleeve', 'cloth', 'cuff'];
+  // The rotor of an automatic movement: ?rotor=clear parks it out of the way of the balance, ?rotor=hidden takes it off (kit/stage.js, The rotor), and a
+  // number of degrees is where it was turned to by hand. The first two hold for every watch of the visit that has one. Left out, it hangs free.
+  let rotorAsked = null;
+  const readRotor = q => { const r = q && q.get('rotor'); rotorAsked = r === 'clear' || r === 'hidden' ? r : /^\d{1,3}$/.test(r || '') && +r < 360 ? +r : null; };
+  /** As the watch showing has it: without one it goes unsaid, and where it cannot be taken off it is parked. Before it is up, as asked. */
+  function rotorOf(id) {
+    if (!handle || pending || !handle.about || handle.about.id !== id) return rotorAsked;
+    return handle.rotor && handle.rotor.way !== 'free' ? handle.rotor.way : null;
+  }
   let wristAsked = false, wristStop = null, wristLook = {}, wristSeed = null, wristPinned = false, wristPinnedArm = {};
   let aloneSaid = false;   // the address said ?wrist=0, and goes on saying so
   const nonArmLook = w => ({ scene: w.scene, ...w.words });
@@ -406,6 +415,7 @@
       if (fullArm || aloneSaid) u.set('wrist', 0);   // a copied link says which view it is of, whichever opens by itself
       if (!fullArm && wristSeed) u.set('seed', wristSeed);
     }
+    const ro = rotorOf(id); if (ro !== null) u.set('rotor', ro);
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (wristAsked && fromCmp) u.set('back', fromCmp.back);
     if (lightWord()) u.set('light', lightWord());
@@ -928,10 +938,12 @@
     strapAsked = null; strapFor = null;
     straps(); opts();
     if (!wristAsked) view.value = 'hero';
+    if (!inPop && typeof rotorAsked === 'number') rotorAsked = null;   // turned by hand: that watch's own
     mark(true);
     handle.show(id, { model: refOf(id), strap }).then(async () => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
       if (handle.night !== !!nightAsked) handle.setNight(!!nightAsked, true);
+      if (handle.rotor && handle.rotor.way !== (rotorAsked === null ? 'free' : rotorAsked)) handle.setRotor(rotorAsked);
       if (wristAsked) {
         if (Object.keys(wristLook).length) handle.setWristLook(wristLook);
         if (!handle.wrist || (wristStop || 'wearer') !== handle.wrist.stop || (typeof wristAsked === 'number' && handle.wrist.mm !== wristAsked)) {
@@ -1011,6 +1023,7 @@
       frame: () => (room ? room.frame() : null),   // the part of the window the watch has, in the dark room
       onControls: tellRoom,
       onNear: yes => { if (room) room.near(yes); },
+      rotor: rotorAsked, onRotor: way => { rotorAsked = way === 'free' ? null : way; act(); if (on) mark(); },
       onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -1282,6 +1295,14 @@
     look(c.view);
     say(`${view.selectedOptions[0].textContent}. ${c.why}. ${c.here ? '' : sayPrice()}`.trim());
   }
+  /** The rotor, from the Camera menu. It is on the back, so unless that is what shows, the watch is turned to it. */
+  function setRotor(way) {
+    if (!handle || !handle.rotor) return;
+    rotorAsked = way === 'free' ? null : way; act();
+    handle.setRotor(way);
+    if (way !== 'free' && !handle.rotor.seen) look('back'); else if (on) mark();
+    say({ free: 'The rotor hangs free.', clear: 'The rotor is out of the way of the balance.', hidden: 'The rotor is hidden.' }[way]);
+  }
   const roomPick = face => { if (on) pickFace(face); else { act(); dials.choose(face); } };
   if (!shotAsked) import('./js/room.js').then(m => {
     room = m.makeRoom({
@@ -1291,7 +1312,7 @@
         pick: id => roomPick(faceOf(id)),
         step: by => { const all = [...picker.options].map(o => o.value), n = all.indexOf(lineOf(dials.current())); roomPick(all[(n + by + all.length) % all.length]); },
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
-        view: look, light: setLight, cool: showCool, backCompare: backToCompare,
+        view: look, light: setLight, rotor: setRotor, cool: showCool, backCompare: backToCompare,
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
         configure: wantOpts, aside: yes => { if (optsAside !== yes) { optsAside = yes; opts(); } }, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },
@@ -1335,6 +1356,7 @@
       refAsked = { id: pw, ref: readRef(qs) };
       const n = qs.get('night');
       nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
+      readRotor(qs); if (handle && want === pw) handle.setRotor(rotorAsked);   // another watch has it when it is up: open()
       readWrist(qs);
       readFromCmp(qs, history.state, pw);
       const f = faceOf(pw);
@@ -1367,6 +1389,7 @@
     refAsked = { id: firstId, ref: readRef(asked) };
     const n = asked && asked.get('night');
     nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
+    readRotor(asked);
     readWrist(asked);
     readFromCmp(asked, history.state, firstId);
     enter(initialWatchId ? faceOf(initialWatchId) : undefined, false);

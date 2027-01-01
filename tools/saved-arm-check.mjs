@@ -95,14 +95,14 @@ await lib.run(async () => {
       const save = document.querySelector('.w3-wrist .w3-save');
       const btns = [...save.querySelectorAll('button')].filter(b => !b.hidden).map(b => [b.textContent.trim(), b.getAttribute('aria-label')]);
       return {
-        arm: on('Arm'), size: line('Wrist size'), sleeve: on('Sleeve'), color: on('Color'), cuff: line('Cuff'),
+        arm: on('Arm'), size: line('Wrist size'), sleeve: on('Sleeve'), color: on('Color'), cuff: line('Cuff'), cuffSet: on('Cuff'),      // what is said of the cuff depends on the watch ("Stops at the case"); how it is set does not
         skin: on('Skin tone'), hair: Number(s.value), ring: on('Wedding band'), wear: on('Band wear'),
         stateTop: save.querySelector('.w3-name b').textContent.trim(),
         stateNow: save.querySelector('.w3-name .w3-now').textContent.trim(),
         buttons: btns,
       };
     })()`);
-    const armSig = (a) => JSON.stringify([a.arm, a.size, a.sleeve, a.color, a.cuff, a.skin, a.hair, a.ring, a.wear]);
+    const armSig = (a) => JSON.stringify([a.arm, a.size, a.sleeve, a.color, a.cuffSet, a.skin, a.hair, a.ring, a.wear]);
     const copyLink = () => ev(`(() => {
       let got = '';
       const orig = navigator.clipboard && navigator.clipboard.writeText;

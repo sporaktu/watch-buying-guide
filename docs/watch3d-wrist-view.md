@@ -37,6 +37,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `&hair=0` to `&hair=100` | The hair on the arm, none to heavy. 30 is as it always was, and goes unsaid. An address with a size and no `&hair=` has 30 |
 | `&shirt=tee`, `polo`, `oxford`, `&sleeve=short`, `long` | From before there were styles, and still read: the T-shirt, the green polo and the blue oxford are now colors of the short and the long sleeve (`WAS` in `wrist-look.js`), with the cuff pushed back |
 | `&back=compare=...` | The comparison this wrist view was opened from (its address query, with `&at=` for which watch's cell and optional `&pose=` for a custom angle or zoom). Shows the Back to comparison button, which returns to that comparison with any reference, size or strap change made on the wrist carried back to that cell; left out, the wrist view has no such button |
+| `&rotor=clear`, `&rotor=hidden`, `&rotor=120` | The rotor of an automatic watch, in the 360° view: out of the way, taken off, or turned by hand to so many degrees. It says nothing of which view opens. See [`watch3d-rotor.md`](watch3d-rotor.md) |
 | `&tour=0` | No tour for a first visit. For checks and pictures, and for a page shown inside another. It stays in the page's own address and is left out of a link that is copied. See The tour |
 
 **An address that names no view** opens the watch by itself today. The wrist is to become the view that opens first, and from then on such an address, an old link or a typed one, opens on the wrist, unless it holds something only the watch by itself has: `view=`, `cam=`, `light=`, `display=` or `shot=1`. Those go on opening the watch by itself. `ref=`, `strap=`, `night=` and `seed=` belong to both views and do not decide. So a tool, a check or a link that needs one view says which, with `wrist=0` or `wrist=1`; `tools/view-address-check.mjs` checks what each address opens.
@@ -199,7 +200,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-open.js` | The open hand: how its fingers and thumb lie, the relief of the palm and its folds. Measures and numbers only; `wrist-arm.js` builds it |
 | `wrist-held.js` | How a head rests on a soft palm, and how half a band hangs over the hand's edge. Numbers only |
 | `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
-| `wrist-ahead.js` | Works the open hand's skin out in a worker while the watch is still on the wrist |
+| `wrist-ahead.js` | Works out in a worker what would hold the page up: the arm's skin while the watch is still being built, for a page that opens on the wrist, and the open hand's while the watch is on the wrist |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist-light.js` | Every light the wrist can be seen in, as numbers, and what they do to a room's shader and to the finished picture. See The light |
 | `dome.js` | What a domed crystal does to the light that falls through it: the crystal read from the built watch, the rays, and the shader. See The crystal as a lens |
@@ -444,7 +445,8 @@ smaller than 193 mm, so a rigid one would cut into the sides of the wrist where 
 from the watch:
 
 1. The inside line of the loop is measured from the finished meshes (`innerLine`), each side by itself: from their
-   corners, and along the long edges of simple plates, which have corners only at their ends.
+   corners, along the long edges of simple plates, which have corners only at their ends, and from the points a part states for
+   itself (`userData.inside`, below).
 2. The skin is set against the case back, or as much lower as the lugs, or a crown that hangs below the back, need.
 3. From the lug the bracelet runs straight to where it first lies flat on the skin, and then follows it (`wrap`).
 4. Every corner of the bracelet moves from the old line to the new one: the same distance along it, the same height off it
@@ -462,12 +464,16 @@ from the watch:
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
    drawn out. The climb over the buckle belongs to the buckle, not to the leather (`layers`): each bit of the long half takes the
    height of the place it slides to, and past its own end that of the short half under it. Whatever is named clasp or buckle,
-   by its group or its mesh, stays with the short half and is never drawn out.
+   by its group or its mesh, stays with the short half and is never drawn out. Where the free end is tucked in under the short
+   half instead (the Seamaster 007's mesh), it slides out from there, and the short half comes down to the skin with the
+   clasp's blade that is on it (`settles`).
 7. Nothing of the bracelet may lie deeper than a quarter of a millimetre in the skin; a corner that would is moved out to it.
    Links drawn as copies of one shape (`InstancedMesh`, such as the rows of a woven mesh) cannot be moved corner by corner: one
    that would lie deeper than 0.27 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
    A flat face with corners at its ends only, such as a blade of a folding clasp, can lie deeper in its middle: everything along
-   it is then lifted together.
+   it is then lifted together. A strap that goes round twice lies in two turns beside each other, and the line of step 1 is that of
+   the turn under the watch: where the other turn would come down into the arm, it is lifted with its whole thickness (`lifted`).
+   Moved out corner by corner it was pressed flat, and the skin showed through it.
 8. Soft cushions under a strap are pressed flat between it and the skin. A strap's shape says where it is soft: `give`, for each
    corner the way to where it lies once pressed quite flat (nought where it is hard). The watch is set down with the cushions a
    quarter of their height, and each then stands as far out as there is room for. Without this the Oysterflex's cushions, up to
@@ -523,6 +529,7 @@ of the above fits it, so it has a way of its own (`coil.js`; `wind()` and `sprun
 - A clasp or buckle that is named so, by its group or its meshes: it is told by that name.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
 - Band points across the width, not only at the edges: the wrist and hand views measure the inside line from points within 9 mm of the watch's middle (`|x| <= 9` mm), so a wider strap or bracelet must carry points across that middle strip (for example at `-6`, `0` and `6` mm on both faces) along its whole length, and a sprung coil across its flat width. A strap with points only near its two outer edges goes unmeasured and sinks into the arm; `wrist-depth.mjs` and `held-depth.mjs` both check this.
+- A wide flat on the wrist side with corners at its edges only (an Alpine Eagle link's back, the floor of the Seamaster 007's clasp) may state where its middle lies instead of carrying corners there: `userData.inside` on the mesh, a list of `[x, y, z]` in the mesh's own frame. Use this for a watch that is already baked, since new corners would change its baked shade. Both checks read the points too, and fail when one does not lie on the part.
 - Nothing that moves a bracelet's corners in `tick`.
 - A dial whose part, or the group it is in, has a name that begins with `dial`: every zoom goes to its middle.
 - A strap with soft pads or cushions under it: the attribute `give` on its shape, as `kit/oysterflex.js` makes it.

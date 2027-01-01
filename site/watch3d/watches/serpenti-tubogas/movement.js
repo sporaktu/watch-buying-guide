@@ -136,7 +136,7 @@ function buildMovement({ M, frozen, report }) {
   if (report) { report.movement = { triangles: Math.round(triangles), meshes }; for (const [bad, line] of [[!(far <= P.R), `reaches ${far.toFixed(2)} out`], [!(hi < 0.01), `stands ${hi.toFixed(2)} over the hub`], [!(lo > Z.floor - 0.01), `reaches ${lo.toFixed(2)} down`]]) if (bad) report.warnings.push(`movement: ${line}`); }
 
   // ---- the motion, all from the clock: the balance at 3 Hz, six steps a second; the rotor hangs, and swings only when the watch is turned over
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 9, drag: 1.3 });
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 9, drag: 1.3, rotor, clear: 203 });
   const tick = (date, dt, camera) => {
     const { swing, beats, step } = beat(date, 3), n = 360;     // the train wheel goes round once a minute [E]
     bal.rotation.z = 4.4 * swing; train.rotation.z = -TAU * ((((beats % n) + n) % n) + step) / n;
