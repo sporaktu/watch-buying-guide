@@ -5,16 +5,27 @@
 //   movement-train.js     wheels, pallet fork, balance and spring, jewels, regulator, shock setting
 //   movement-shapes.js, movement-finish.js   how shapes are made, and the metals
 //
-// THE STACK OF LEVELS, in mm over the dial seat, sourced (ETA's sheets) or read off two pictures, or estimated:
-//   0      the dial seat                         sourced     1.28  the balance's rim, lower edge            estimated
-//   0.45   the flange, lower edge                sourced     1.5   the balance's arms                       estimated
-//   0.72   the plate's floor under the balance   estimated   1.6   the main plate; the balance's rim, top   sourced; read
-//   1.0    the flange, upper edge                sourced     1.7   the third wheel                          estimated
-//   1.08   the pallet bridge                     read        1.95  the balance spring                       estimated
-//   1.25   the winding stem's middle             sourced     2.05  the center wheel                         read
-//   2.08   the floor of the winding wheels       estimated   2.43  jewels and screws                        read
-//   2.50   THE BRIDGES' FACES                    sourced     2.51, 2.56  ratchet wheel, crown wheel         read
-//   2.59   the regulator                         sourced
+// THE STACK OF LEVELS, in mm over the dial seat: sourced (ETA's sheets), read off two of Hamilton's pictures, or estimated.
+//   0     the dial seat                               sourced
+//   0.45  the flange, lower edge                      sourced
+//   0.6   the plate's lower floor under the balance   read
+//   1.0   the flange, upper edge                      sourced
+//   1.05  the plate's upper floor                     read
+//   1.08  the pallet bridge                           read
+//   1.2   the balance's rim, lower edge               estimated
+//   1.25  the winding stem's middle                   sourced
+//   1.5   the balance's arms                          estimated
+//   1.6   the main plate                              sourced
+//   1.6   the balance's rim, upper edge               read
+//   1.7   the third wheel                             estimated
+//   1.95  the balance spring                          estimated
+//   2.05  the center wheel                            read
+//   2.08  the floor of the winding wheels             estimated
+//   2.43  jewels and bridge screws                    read
+//   2.50  THE BRIDGES' FACES                          sourced
+//   2.51  the ratchet wheel                           read
+//   2.56  the crown wheel                             read
+//   2.59  the regulator                               sourced
 // The bridges slope down 17 degrees outside radius 10.31, to 2.15 at 11.45 (sourced and read).
 import * as THREE from '../../vendor/three.module.js';
 import { beat } from '../../kit/finishes.js';
@@ -37,7 +48,7 @@ export default (size) => {
       // the shade: from how high what stands still, or turns on the spot, is over each point. The balance's arms and the fork swing, so they only receive it
       const all = [], swings = new Set(); for (const o of train.moving) o.traverse((q) => { if (q.name !== 'balance, rim') swings.add(q); });
       group.traverse((o) => { if (o.isMesh) all.push(o); });
-      const shade = movementShade({ frame: group, still: all.filter((o) => !swings.has(o)), wall: { r: D.windowR + 0.2, h: group.position.z - (D.backZ + D.backGlass) }, floor: -2 });
+      const shade = movementShade({ frame: group, still: all.filter((o) => !swings.has(o)), wall: { r: D.windowR + 0.2, h: group.position.z - (D.backZ + D.backGlass) }, floor: -2.1 });
       for (const o of all) if (o !== train.coil) o.material = shade.on(o.material);
       return {
         group,

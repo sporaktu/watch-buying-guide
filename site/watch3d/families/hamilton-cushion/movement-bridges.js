@@ -55,7 +55,7 @@ function screws(name, list, S) {
 }
 
 function plate(S) {
-  const f = new Heap(), depth = [[-1.9, 0.42], [-1.6, 0.62], [-1.4, 0.6], [-1, 0.62], [0, 0.85]];
+  const f = new Heap(), depth = [[-2, 0.4], [-1.6, 0.58], [-1.4, 0.7], [-1, 0.62], [0, 0.85]];
   const levels = O.FLOORS.map(([z]) => z);
   for (const [z, loops] of O.FLOORS) {
     f.tint = depth.find(([d]) => z < d)[1]; const area = (l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), outer = loops.filter((l) => area(l) > 0), holes = loops.filter((l) => area(l) < 0);
@@ -75,7 +75,7 @@ function plate(S) {
   }
   f.tint = 1;
   turned(f, [0, 0], [[[R.out - 0.35, H.flangeTop], [R.flange, H.flangeTop]], [[R.flange, H.flangeTop], [R.flange, H.flangeLow]], [[R.flange, H.flangeLow], [R.seat, H.seat]], [[R.seat, H.seat], [0.5, H.seat]], [[R.out, H.plate], [R.out, H.flangeTop]], [[0, H.seat + 0.05], [R.out, H.seat + 0.05]]], { segs: 96, tint: [0.9, 0.9, 0.8, 0.7, 0.7, 0.14] });
-  f.tint = 0.3; for (const l of L.ON_PLATE.filter((l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0)) f.flat(l, L.ON_PLATE.filter((h) => h !== l && inside(h[0], l)), H.floor + 0.02);
+  f.tint = 0.3; for (const l of L.ON_PLATE.filter((l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0)) f.flat(l, L.ON_PLATE.filter((h) => h !== l && inside(h[0], l)), (l[0][0] < 6 ? H.ledge : H.floor) + 0.02);
   return f.mesh('main plate', S.frost);
 }
 

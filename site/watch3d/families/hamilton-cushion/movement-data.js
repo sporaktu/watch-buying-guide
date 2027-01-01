@@ -31,7 +31,7 @@ export const H = {
   palletBridge: -1.42, palletScrew: -1.49,      // [R]
   escape: -1.5, fork: -1.6,                     // [E] [R]
   flangeTop: -1.5, flangeLow: -2.05,            // [S] 1.0 and 0.45 over the dial seat
-  floor: -1.78,           // [E] the plate under the balance
+  ledge: -1.45, floor: -1.9,                    // [R] the plate under the balance: its upper floor, with 7001 on it, and the lower one, with V8 and ZH30 (the numbers, in both pictures)
   seat: -2.5,             // [S] where the dial lies
 };
 export const R = { flat: 10.31, out: 11.45, flange: 11.85, seat: 9.5 };      // [R] [S] [S] [S]: 23.7 across, 19 at the dial seat
@@ -65,7 +65,7 @@ export const WHEELS = {
   fourth: { at: FOURTH, tip: 2.75, root: 2.59, teeth: 96, rim: 2.28, arms: 4, arm: 0.3, turn: 45, h: H.fourth, thick: 0.1 },
   escape: { at: ESCAPE, tip: 2.6, root: 2.22, teeth: 15, rim: 1.95, arms: 4, arm: 0.26, turn: 10, h: H.escape, thick: 0.12 },
 };
-export const BALANCEWHEEL = { r: 4.75, flat: 4.6, in: 4.4, h: H.balance, thick: 0.4, arms: 3, arm: 0.45, armWide: 1.15, turn: 180 };      // [S] 9.5 across; [R]
+export const BALANCEWHEEL = { r: 4.75, flat: 4.6, in: 4.4, h: H.balance, thick: 0.4, arms: 3, arm: 0.42, armWide: 0.98, turn: 180 };      // [S] 9.5 across; [R]
 export const SPRING = { r0: 0.55, r1: 2.42, turns: 13, last: 2.67, wide: 0.032, from: -128, key: -95.5, stud: -11.5 };      // [R] five coils seen 0.14 apart; [E] the rest
 export const SHOCK = { ring: [0.97, 1.2], cap: 0.615 };      // [R]
 export const HZ = 3, SWING = 270;              // [S] 21,600 beats an hour; [E] degrees either way

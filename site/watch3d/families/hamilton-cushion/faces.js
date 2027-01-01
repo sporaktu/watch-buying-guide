@@ -14,8 +14,8 @@ export const FACES = {
   // front: (247,243,234) in the light, (190,185,175) in the shade; close picture (212,209,203) and (168,165,158)
   silver: { finish: 'sunray', ground: 0xf0ece4, shade: 0xbab6ae, numerals: 'leaning', line: 0x151516, ink: 0x1a1a1b, bold: 0.004, rings: 1, lume: 0xf7f3e9, handLume: 0xf9f6ee, glow: '#8fe6b8' },
   // (11,12,14) to (22,23,25) on the front, an even (40,40,40) in the close picture
-  black: { finish: 'gloss', ground: 0x1c1c1e, shade: 0x0e0e10, numerals: 'square', line: 0x7b7e74, ink: 0xeeeeec, bold: 0.008, rings: 1, lume: 0xcfdf9c, handLume: 0xe2ebb9, seconds: 'steel', glow: '#8dffb0' },
-  beige: { finish: 'matt', ground: 0xe4e0d2, numerals: 'square', line: 0x1b1a18, ink: 0x1f1e1c, bold: 0, rings: 0.07, lume: 0xd2dca2, handLume: 0xe6edba, glow: '#8dffb0' },
+  black: { finish: 'gloss', ground: 0x1c1c1e, shade: 0x0e0e10, numerals: 'square', line: 0x7b7b7a, ink: 0xeeeeec, bold: 0.008, rings: 1, lume: 0xcfdf9c, handLume: 0xe2ebb9, seconds: 'steel', glow: '#8dffb0' },
+  beige: { finish: 'matt', ground: 0xe4e0d2, numerals: 'square', line: 0x1b1a18, ink: 0x1f1e1c, bold: 0, rings: 0.12, lume: 0xd2dca2, handLume: 0xe6edba, glow: '#8dffb0' },
   roman: { finish: 'enamel', ground: 0xf7f6f4, numerals: 'roman', line: 0x141415, ink: 0x1c1c1d, bold: 0, rings: 0, handLume: 0xf1f3ea, glow: '#8fe6b8' },
 };
 export const faceOf = (name) => { const f = FACES[name]; if (!f) throw new Error(`no face ${name}`); return f; };

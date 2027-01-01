@@ -154,9 +154,9 @@ function plateMaterial(print, half, face, P) {
   vec3 tone = uGround;
   if ( far < uSub.z ) { ${g.round} } else { ${g.flat} }
   if ( far < uSub.z ) ink *= 1.0 - 0.13 * uRings * smoothstep( 0.2, 1.0, rings( far, dots ) );      // [R] the print lies thinner over the circles' crests
-  // the slope round the small seconds turns towards the lamp or away from it
+  // the slope round the small seconds turns towards the lamp or away from it: [R] on the pale dials 8 to 15 % darker at the top, 5 % lighter at the foot
   vec3 lamp = normalize( ( viewMatrix * vec4( -70.0, 89.0, 122.0, 0.0 ) ).xyz );      // the page's key lamp, kit/stage.js
-  if ( vFace.z < 0.95 ) tone *= ${face.finish === 'gloss' ? '1.4' : '1.02'} * exp( ${face.finish === 'enamel' ? '0.05' : face.finish === 'matt' ? '0.1' : '0.4'} * dot( vFace.xy, vec2( dot( lamp, vAcross ), dot( lamp, vUp ) ) ) );
+  if ( vFace.z < 0.95 ) tone *= ${face.finish === 'gloss' ? '1.4' : face.finish === 'sunray' ? '1.02' : '0.98'} * exp( ${face.finish === 'enamel' ? '0.28' : face.finish === 'matt' ? '0.3' : '0.4'} * dot( vFace.xy, vec2( dot( lamp, vAcross ), dot( lamp, vUp ) ) ) );
   vec3 shown = mix( tone, uInk, ink ) * lit;
   ${most ? `shown += ${f(most)} * gloss / ( 1.0 + gloss ) * ( 1.0 - ink * 0.5 );` : ''}
   outgoingLight = sent( shown );
@@ -279,8 +279,7 @@ export default (size) => ({
     const { D } = size, P = placesOf(size), face = faceOf(model.dial), big = size.over.across === 34, group = new THREE.Group(), own = []; group.name = 'dial';
     const add = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; own.push(g); group.add(o); return o; };
 
-    const half = Math.max(D.dialOpen[0], D.dialOpen[1]) + 0.05, began = performance.now(), print = printed(size, face, P, half, renderer), m = plateMaterial(print, half, face, P); own.push(print, m);
-    report.dialPaintMs = Math.round(performance.now() - began);
+    const half = Math.max(D.dialOpen[0], D.dialOpen[1]) + 0.05, print = printed(size, face, P, half, renderer), m = plateMaterial(print, half, face, P); own.push(print, m);
     const [top, bare] = plateShape(size, P), metal = M.polished.clone(); metal.roughness = 0.55; metal.userData.sparkle = { room: 'soft', strength: 0.8 }; own.push(metal);
     m.side = THREE.FrontSide; add(top, m, 'dial plate').castShadow = false; add(bare, metal, 'dial, underside').castShadow = false;      // the print is seen from the front only
 

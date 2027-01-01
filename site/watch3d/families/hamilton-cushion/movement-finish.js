@@ -16,7 +16,7 @@ export function makeMetals(M) {
   const gold = (roughness, color, sparkle) => { const m = K.gold.clone(); m.roughness = roughness; m.color.set(color); m.vertexColors = true; return keep(m, sparkle); };
   const S = {
     bridge: keep(K.brushed({ angle: 90 * DEG, fine: 0.015, color: 0xe6e6e5, roughness: 0.35, tone: 0.3, relief: 0.06 }), { strength: 0.85 }),
-    lever: keep(K.brushed({ angle: -48 * DEG, fine: 0.015, color: 0xcfd0d1, roughness: 0.36, tone: 0.26, relief: 0.05 }), { strength: 0.8 }),      // the pallet bridge, brushed aslant
+    lever: keep(K.brushed({ angle: -48 * DEG, fine: 0.015, color: 0xa9aaab, roughness: 0.38, tone: 0.26, relief: 0.05 }), { strength: 0.65 }),      // the pallet bridge, brushed aslant
     frost: steel(0.56, 0xc4c5c7, { strength: 0.75 }),
     polish: steel(0.13, 0xe4e5e7, { room: 'sharp', strength: 0.9 }),
     plain: steel(0.24, 0xdfe0e2, { strength: 0.85 }),                         // satin steel: regulator, click, stud
