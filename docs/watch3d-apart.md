@@ -64,7 +64,7 @@ by side, whichever lets the camera closest in a frame of that shape. On a phone 
 A watch with versions builds its parts from the version worn. Choosing another puts the parts away and brings the new ones, in the same view and with the slider where it
 was. Until the slider has left the end the watch itself is drawn and not its parts, which close no joints and have no date lens.
 
-A bracelet hangs as the strap does, link by link, and the clasp comes apart into its cover, its blades and its spring bars. The bracelet's own file gives the pieces (`apart()` in
+A bracelet hangs as the strap does, link by link, and the clasp comes apart into its cover, its blades and, where it has one, its Easylink. The bracelet's own file gives the pieces (`apart()` in
 `families/datejust/bracelet.js`, `jubilee.js`, `clasp.js`, `jubilee-clasp.js`).
 
 A closed case back changes nothing here: the watch then has no `movement.js`, and the parts are its only movement. Its rotor still hangs, turns and comes off in the movement view.
@@ -89,8 +89,8 @@ Rolex publishes neither a drawing nor a list of parts of the 3235. Its parts are
 stages were solved together, so that one place seen from two sides gives its height: the plate's two faces, the barrel's floor and the seat of the bridges are measured so, to about 0.2 mm,
 and most other heights are estimates. Its size is not the 28.5 mm that is repeated everywhere: the movement photographed in the open case of a Datejust 41, beside a case and a crown of
 known size, comes out at 30.5 mm across the plate's rim, within 2 percent. Thirty parts have a number that a seller's listing gives; the other 49 show a name and no number. Never seen in
-any photograph, and so drawn from what they must do: the rotor's own teeth, the undersides of most bridges, and the teeth of some pinions. Nor were a bore and a thread of the case, the underside of
-the hands, or a Datejust 41's own case-back seal; the case's inside follows photographs of 36 mm watches.
+any photograph, and so drawn from what they must do: the undersides of most bridges, and the teeth of some pinions. Nor were a bore and a thread of the case, the underside of the hands, or a
+Datejust 41's own case-back seal; the case's inside follows photographs of 36 mm watches. The rotor's underside and its own gear follow one frame of a film: 54 teeth, good to one tooth.
 
 ## Checks
 

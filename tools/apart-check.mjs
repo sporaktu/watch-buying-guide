@@ -49,7 +49,7 @@ const LISTS = {
       ['screw-crown', 1], ['screw-date-large', 2], ['screw-date-small', 2], ['screw-datewheel', 1], ['screw-jumper', 1], ['screw-keyless', 2], ['screw-pallet', 2], ['screw-ratchet', 1], ['screw-train', 3],
       ['setting-idler', 1], ['small-gold', 1], ['star-black', 1], ['star-click', 1], ['star-grey', 1], ['winding-idler', 1], ['yellow-holed', 1], ['yoke', 1]],
     without: {}, touch: { '3230-201+3230-204': 0.1, '3230-201+3230-205': 0.1 }, weight: '3235-570', bearing: ['rotor-nut'],
-    drives: ['auto-small-gold', 3.15],      // the wheel the rotor's own teeth are in mesh with, out to their tips, mm
+    drives: ['auto-small-gold', 3.2],      // the wheel the rotor's own teeth are in mesh with, out to their tips, mm
   },
 };
 

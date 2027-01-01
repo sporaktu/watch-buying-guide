@@ -139,8 +139,10 @@ rotor and its kits, `site/watch3d/calibres/3235.js` the shapes. Sources: `resear
 - **As photographed:** circular graining on the plate, on both faces of the calendar plate and on the barrel bridge; gilt engraving (THIRTY-ONE, 31 JEWELS, ADJ., 5 POS.+TEMP., 3235, ROLEX GENEVA
   SWISS); two reversing wheels with wine-red rings; gilt wheels on steel pinions; blued screws on the dial side and plain ones behind; rotor with a dark heavy rim and a gilt coronet.
 - **Date ring:** all 31 dates in the watch's own figures, on its own white ground, in the order photographed.
-- **Train:** 98/12, 80/12, 99/12, 84/11 and a 20-tooth escape wheel: one turn of the centre wheel an hour, 28,800 half swings an hour. The teeth of the barrel, third wheel and escape wheel were counted; those of the
-  centre and seconds wheels and of the pinions follow from these.
+- **Train:** barrel 98 teeth; centre wheel 80 on a pinion of 12; third wheel 99 on 12; seconds wheel 84 on 11; escape wheel 20 on 7: one turn of the centre wheel an hour, 28,800 half swings an hour. The teeth of
+  the barrel, third wheel and escape wheel were counted; those of the centre and seconds wheels and of the pinions follow from these.
+- **Winding by the rotor:** its gear of 54 teeth (counted on a film frame that shows it from below, good to one tooth) drives a small gold wheel of 23 (22 or 23 fit the photograph). The rotor's underside, a thick
+  outer band and a step in to the thin plate, follows the same frame; its heights are estimates.
 - **Estimates:** the case's bore (r 15.55) and thread, the seals' sections, the spring bars, the crown tube, and that the dial has no feet (none was seen). With the stem on the crown's axis there are 0.9 mm between the dial and its
   seat on the calibre, because the height of the stem is only good to 0.4 mm. Nothing shows it.
 

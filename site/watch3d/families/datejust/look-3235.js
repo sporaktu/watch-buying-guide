@@ -20,7 +20,7 @@ export const LOOK = {
       'pallet-bridge': [fine, edge], '3235-125': plain, '3235-450': plain, 'keyless-cover': plain, '3235-2557': [turned, edge], '3235-210': [turned, steel], 'winding-idler': [turned, steel], '3230-250': [turned, steel], 'setting-idler': [turned, steel],
       '3235-410': [metal(0xd6d8dc, 0.22, 'escape wheel'), steel], '3235-421': [black, black], 'black-pinion': [dark, dark], '3230-201': [dark, dark], 'balance-stop': [gilt, gold], '3235-432': [gilt, gold], 'bridge-nut': [gilt, gold], '3235-540': [turned, steel], 'rotor-nut': [[turned, mirror, 5.86], steel], 'date-driver': [turned, steel],
     };
-    const weights = { main: named(F.sunburst({ rays: 420, color: 0xb9bbbf, roughness: 0.3 }), 'oscillating weight'), heavy: named(F.grain({ color: 0x636468, roughness: 0.34 }), 'heavy rim'), letters: metal(0xe0b768, 0.24, 'gilt coronet'), steel: metal(0xc0c2c6, 0.22, 'ball bearing'), edge: metal(0xc2c1be, 0.24, 'edges of the oscillating weight'), rim: metal(0x77787c, 0.24, 'edges of the heavy rim') };
+    const weights = { main: named(F.sunburst({ rays: 420, color: 0xb9bbbf, roughness: 0.3 }), 'oscillating weight'), heavy: named(F.grain({ color: 0x636468, roughness: 0.34 }), 'heavy rim'), letters: metal(0xe0b768, 0.24, 'gilt coronet'), steel: metal(0xc0c2c6, 0.22, 'ball bearing'), gear: metal(0x85878b, 0.26, 'gear of the rotor'), edge: metal(0xc2c1be, 0.24, 'edges of the oscillating weight'), rim: metal(0x77787c, 0.24, 'edges of the heavy rim') };
     return {
       dress(p, slot, way) {
         if (slot === 'ruby') return stone;
