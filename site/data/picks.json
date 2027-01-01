@@ -5409,6 +5409,52 @@
    },
    "watch3d": "cape-cod-31",
    "watch3dRef": "W040243WW00"
+  },
+  {
+   "key": "hamilton-cushion-34",
+   "img": "hamilton-cushion-34",
+   "brand": "Hamilton",
+   "brandKey": "Hamilton",
+   "origin": "Switzerland",
+   "model": "American Classic Cushion Mechanical 34mm, white dial (H36149710)",
+   "price": "$995",
+   "priceNote": " on leather strap",
+   "chips": ["Hand-wound","34mm","Display back"],
+   "why": "Hamilton has brought back a cushion shape from 1926. It is 8.1mm thin, and you can see the hand-wound movement through the back. The 34mm white version has its bezel and sides engraved and filled with black, while the gold-colored one is steel with a yellow PVD coating, not gold.",
+   "reserveH": 57,
+   "buy": [
+    {
+     "name": "Hamilton website",
+     "url": "https://www.hamiltonwatch.com/en-us/h36149710-american-classic-cushion-small-second-mechanical.html",
+     "note": "$995, available soon (January 2027)"
+    },
+    {
+     "name": "Exquisite Timepieces",
+     "url": "https://www.exquisitetimepieces.com/products/hamilton-american-classic-cushion-mechanical-34mm-h36149710",
+     "note": "$995 new, in stock"
+    }
+   ],
+   "greyOk": false,
+   "grey": "I don't have a reliable grey market price.",
+   "used": "I don't have a reliable used price.",
+   "site": {
+    "name": "hamiltonwatch.com",
+    "url": "https://www.hamiltonwatch.com/en-us/h36149710-american-classic-cushion-small-second-mechanical.html"
+   },
+   "tags": ["light","budget"],
+   "tier": "core",
+   "specs": {
+    "movement": "Hamilton H-42",
+    "movementNote": "Hand-wound, 57-hour power reserve",
+    "case": "34mm x 34mm stainless steel, 8.1mm thick, 38mm lug-to-lug",
+    "water": "50m",
+    "crystal": "Sapphire with an anti-reflective coating, display back",
+    "lug": "18mm",
+    "band": "Black leather strap, 16mm pin buckle",
+    "adjust": "No: pin buckle"
+   },
+   "watch3d": "hamilton-cushion-34",
+   "watch3dRef": "H36149710"
   }
  ],
  "foot": "Prices move, so confirm before you buy. I checked the first 25 picks on November 14–15, 2026, and some of them again on November 17. The 14 larger picks (41mm and up) and the six chronographs were added on November 19. I checked the seven extra picks with hardened cases on November 21, and the Tudor Black Bay Chrono \"Flamingo Blue\", the Tudor Black Bay GMT and the six travel watches (Jack Mason, Mido, Christopher Ward, Longines, the Black Bay 58 GMT and Grand Seiko) on November 22. The Trafford Crossroads S 40 in Fern was checked on November 23, when it was sold out, and the seven hand-wound picks with display backs were added on November 24. Be extra careful with the 14 larger picks and those seven hand-wound ones, because their prices come from search listings and some of the hand-wound ones are launch prices. The picks I added with my 3D models carry the latest price I have for each. Some of those are from earlier in 2026, and the Oyster Perpetual 41's and Sinn 104's are from 2025. Their photos are pictures of those models. Several of the hardened watches are sold out or built to order, and US buyers pay shipping and import duty on top for the ones sold from Germany. Stock was checked the same days as prices and changes often. Used prices are mostly asking prices, not final sale prices, and some of the used and grey market figures are price-tracker estimates. Specs, clasp details and photos come from the makers, the shops that sell the watches and hands-on reviews, and hardness figures are the makers' and dealers' own. Where a card says \"none listed\", the maker doesn't describe any adjustment, which is no proof there isn't one. Prices in the brand index are typical ranges from general knowledge, good for placing a brand but not for setting a budget.",
@@ -5930,6 +5976,7 @@
    ["calendar","The calendar is set with correctors in the case sides."],
    ["moon","The moon is in the subdial at 6 o'clock, inside the date ring."]
   ],
+  "hamilton-cushion-34": [["seconds","The small dial is at 6 o'clock."]],
   "patek-philippe-calatrava-6119r": [
    ["seconds","The small dial is at 6 o'clock."]
   ],
